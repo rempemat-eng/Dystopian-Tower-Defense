@@ -37,7 +37,7 @@ const TYPES := {
 	},
 	"mortar": {
 		"name": "Stovepipe", "cost": 120, "range": 4.7, "damage": 48, "rate": 0.65,
-		"description": "Blast hits buried Augers. Jams +35%, heavy splash +15%. Misses Gliders."
+		"description": "Hits buried Augers. Half blast radius over cover. Misses Gliders."
 	},
 	"winch": {
 		"name": "Tow hook", "cost": 100, "range": 4.1, "damage": 15, "rate": 1.45,
@@ -284,14 +284,23 @@ func _spark(tower: Dictionary, target: Dictionary) -> void:
 	elif tower.level == 3 and target.jammed:
 		for unit in enemies:
 			if unit.id != target.id and unit.type != "kite" and _targetable("arc", unit) and _in_range(unit, target, 2.4):
-				_trace(tower, unit, target, "ice")
+				_trace(tower, unit, target, "ice", tower.radius)
 				_slow(unit, 0.5, 1.0, tower)
 
 
+# A blind lob still lands at the aim point. Its smaller footprint applies
+# to collateral damage, Rumble strip and Core drill equally. Dust does not
+# count as solid cover. Compute once per shell, never per potential target.
+func blast_radius(tower: Dictionary, target: Dictionary) -> float:
+	var clear := map.line_clear(Vector2(tower.x,tower.z), Vector2(target.x,target.z))
+	return tower.radius if clear else tower.radius * 0.5
+
+
 func _blast(tower: Dictionary, target: Dictionary) -> void:
-	_hit(tower, target, tower.damage)
+	var reach := blast_radius(tower, target)
+	_hit(tower, target, tower.damage, true, {}, "", reach)
 	for unit in enemies.duplicate():
-		if unit.id != target.id and _targetable("mortar", unit) and _in_range(unit, target, tower.radius):
+		if unit.id != target.id and _targetable("mortar", unit) and _in_range(unit, target, reach):
 			_hit(tower, unit, roundi(tower.base_damage * 0.5) if tower.branch == 1 else tower.base_damage, false)
 
 
@@ -369,22 +378,22 @@ static func _decay_slows(enemy: Dictionary) -> void:
 				enemy.slow = left
 
 
-func _trace(tower: Dictionary, enemy: Dictionary, source: Dictionary, extra: String) -> void:
+func _trace(tower: Dictionary, enemy: Dictionary, source: Dictionary, extra: String, radius: float) -> void:
 	var origin := tower if source.is_empty() else source
 	events.append({
 		"kind": "shot", "type": tower.type, "x": origin.x, "z": origin.z, "extra": extra,
 		"tower_id": tower.id, "target_id": enemy.id, "level": tower.level,
-		"branch": tower.branch, "radius": tower.radius,
+		"branch": tower.branch, "radius": radius,
 		"jump": not source.is_empty(), "origin_flying": origin.type == "kite",
 		"tx": enemy.x, "tz": enemy.z, "flying": enemy.type == "kite"
 	})
 
 
-func _hit(tower: Dictionary, enemy: Dictionary, damage: int, show_shot := true, source := {}, extra := "") -> void:
+func _hit(tower: Dictionary, enemy: Dictionary, damage: int, show_shot := true, source := {}, extra := "", radius := -1.0) -> void:
 	if enemy.hp <= 0:
 		return
 	if show_shot:
-		_trace(tower, enemy, source, extra)
+		_trace(tower, enemy, source, extra, tower.radius if radius < 0.0 else radius)
 	if enemy.armor > 0:
 		enemy.armor -= 1
 		events.append({"kind": "plate", "x": enemy.x, "z": enemy.z})

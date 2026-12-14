@@ -15,6 +15,7 @@ func _initialize() -> void:
 	_ratchet()
 	_spark()
 	_stovepipe()
+	_cover()
 	_tow_hook()
 	_burning_glass()
 	_plates()
@@ -206,6 +207,31 @@ func _stovepipe() -> void:
 		"Core drill reveals buried Augers in the blast")
 	second.exposed = 0
 	check(not Game._targetable("repeater", second), "Expiry restores soft ground cover")
+
+
+func _cover() -> void:
+	for branch in 2:
+		setup("mortar", 3, branch)
+		var pump: Vector2 = g.map.SCENERY[3][1]
+		tower.x = pump.x - 1.9
+		tower.z = pump.y
+		var lead := unit("r", pump.x + 1.9)
+		var inside := unit("c", lead.x + tower.radius * 0.5 - 0.01)
+		var edge := unit("c", lead.x + tower.radius * 0.5 + 0.01)
+		for vehicle in g.enemies:
+			vehicle.z = pump.y
+			vehicle.burrowed = vehicle.type == "crawler"
+		shoot()
+		check(lead.hp == 1000 - tower.damage and inside.hp < 1000 and edge.hp == 1000,
+			"Blind lob still lands but only hits within half radius")
+		check(g.events.front().radius == tower.radius * 0.5 and not edge.slow and not edge.exposed,
+			"Blast ring, slow and reveal all obey the cover boundary")
+		tower.z -= 2.0
+		for vehicle in g.enemies:
+			vehicle.z -= 2.0
+		shoot()
+		check(edge.hp < 1000 and (edge.exposed > 0 if branch == 1 else edge.slow > 0),
+			"Clear bearing restores both collateral damage and capstone reach")
 
 
 func _tow_hook() -> void:

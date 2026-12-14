@@ -67,7 +67,7 @@ const BRANCH_NOTES={
 const TOWER_TIPS={
 	"repeater":"Place on the exit of a long bend. Set Weakest to finish damaged vehicles before they break away.",
 	"arc":"Catch the head of a convoy just before a blast zone. The first slow bunches the traffic behind it.",
-	"mortar":"Reach over tall machinery. Fire into a packed bend to catch several chassis with one shell.",
+	"mortar":"Jams add 35% damage, or 15% on heavy splash. Striped arcs mean half blast radius behind machinery.",
 	"winch":"Press R to toggle the automatic reel. Click first if a heavy is about to crush the load.",
 	"flare":"Give the lens a long view of one target. Changing priority breaks its lock.",
 	"axle":"A new arrival counts once, even if it stalls. Cover the entry to a busy pad to keep the pulse firing."

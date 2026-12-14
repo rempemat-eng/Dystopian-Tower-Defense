@@ -84,7 +84,13 @@ func _init(index:=0, difficulty:=1, kit:=0, custom:Dictionary={},trial:=false) -
 	if mode==0:
 		free_spill=true
 		sweep=restriction!="manual"
-		for row in waves:row.scale*=map.equipment.get("relief",53)/100.
+		# On roads with a taper, retain the full allowance for the
+		# opening lessons. Gradually remove it over the last four waves.
+		var start:int=map.equipment.get("relief",53)
+		var finish:int=map.equipment.get("relief_end",start)
+		for i in waves.size():
+			var ramp:=clampf((i+5-waves.size())/4.0,0.0,1.0)
+			waves[i].scale*=lerpf(start,finish,ramp)/100.
 		hook_seconds=3.
 	elif mode==2:
 		water=15

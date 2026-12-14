@@ -11,6 +11,15 @@ func check(ok:bool,label:String):
 
 func _initialize():
 	quit(1)
+	for stop in Road.MAPS.size():
+		for mode in Game.MODES.size():
+			_wave_load(Game.new(stop,mode))
+	var assisted:=Game.new(1,0)
+	var standard:=Game.new(1)
+	for i in 10:
+		var pct:float=[61,61,61,61,61,61,70,79,88,97][i]
+		check(is_equal_approx(assisted.waves[i].scale,standard.waves[i].scale*pct/100.0),
+			"Cut Relief lets the final four trains close the gap gradually")
 	var pass_run:=Game.new()
 	var data:=Road.Pass.definition()
 	data.id="fixture"
@@ -49,3 +58,17 @@ func _initialize():
 			check(row.gap>0 and row.spacing>0 and row.scale>0,"Positive timing and health")
 	print("Map data: %d checks, %d failed"%[checks,failed])
 	quit(1 if failed else 0)
+
+# A cheap floor on convoy load, using the same per-vehicle rounding as
+# _spawn. Actual difficulty depends on grouping, timing and tower coverage,
+# so we also run every purchase order through all ten waves in matrix_test.
+func _wave_load(run:Game) -> void:
+	var previous := 0
+	for wave in run.waves:
+		var hp := 0
+		for key in wave.formation:
+			if key != " ":
+				hp += roundi(run.convoy[key].hp * wave.scale)
+		check(hp > previous, "%s %s: %s must raise the total incoming HP" % [
+			run.map.title,Game.MODES[run.mode],wave.name])
+		previous = hp

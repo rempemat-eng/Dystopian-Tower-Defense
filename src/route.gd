@@ -770,7 +770,10 @@ func _footer():
 		h._key("mode"+str(i),r,h.IRON,active)
 		h.label(r.position.x+14,r.position.y+27,MODES[i],19,text,-1,h.heavy)
 		var rule:String=RULES[i]
-		if i==0:rule=rule.replace("53%",str(site.equipment.get("relief",53))+"%")
+		if i==0:
+			var opening:=str(site.equipment.get("relief",53))
+			if site.equipment.has("relief_end"):opening+="–"+str(site.equipment.relief_end)
+			rule=rule.replace("53%",opening+"%")
 		if i==1 and h.app.fitting==3:rule=rule.replace("1 water","2 water")
 		if i==2:rule=site.equipment.get("hard_rule",rule)
 		h.label(r.position.x+118,r.position.y+27,rule,17,text,-1,h.book)

@@ -52,7 +52,7 @@ func _draw():
 	var tower:Dictionary = game.tower_at(app.selected)
 	if app.chosen!="" and app.on_board(app.cursor):
 		var valid:bool = game.can_build(Map.ground(app.cursor-position))
-		_range(Map.screen(game.rules.snap(game.map,Map.ground(app.cursor-position))),game.tower_spec(app.chosen).range,ICE if valid else Color("ff4b48"),not game.tower_spec(app.chosen).get("through",app.chosen=="mortar"))
+		_range(Map.screen(game.rules.snap(game.map,Map.ground(app.cursor-position))),game.tower_spec(app.chosen).range,ICE if valid else Color("ff4b48"),not game.tower_spec(app.chosen).get("through",app.chosen=="mortar"),app.chosen=="mortar")
 	elif tower:
 		var radius:float = tower.range
 		var hover:String = app.overlay.hit(app.cursor)
@@ -60,27 +60,36 @@ func _draw():
 			var branch:int = tower.branch if tower.level==2 else int(hover=="alternate")
 			radius = game.tower_stats(tower.type,tower.level+1,branch).range
 		var center:=Map.screen(Vector2(tower.x,tower.z))
-		_range(center,radius,ICE,tower.type!="mortar" and not tower.get("detector",false))
+		_range(center,radius,ICE,tower.type!="mortar" and not tower.get("detector",false),tower.type=="mortar")
 		if tower.type=="flare" and (tower.branch==1 or (tower.level==1 and hover=="alternate")):
 			draw_set_transform(center,0,Vector2(1,.75))
 			for i in 60:
 				draw_arc(Vector2.ZERO,32*(radius+Game.HIGH_BEAM),TAU*i/60.,TAU*(i+.6)/60.,5,GOLD,2)
 			draw_set_transform(Vector2.ZERO)
 
-func _range(p:Vector2,radius:float,c:Color,clip:bool):
+func _range(p:Vector2,radius:float,c:Color,clip:bool,lob:=false):
 	var safe:bool=app.prefs.colorblind
 	var invalid:=c==Color("ff4b48")
 	if safe: c=Color("ffb536") if invalid else Color("92f8ff")
 	var origin:=Map.ground(p)
 	var points:=PackedVector2Array()
 	var blocked:=false
+	var stripes:=PackedVector2Array()
 	for i in 121:
 		var dir:=Vector2.from_angle(TAU*i/120.)
-		var reach:float=app.game.map.sight_limit(origin,dir,radius) if clip else radius
+		var reach:float=app.game.map.sight_limit(origin,dir,radius) if clip or lob else radius
+		if lob and reach<radius:
+			if not invalid and i%2==0:
+				stripes.append(p+dir*reach*Map.SCALE)
+				stripes.append(p+dir*radius*Map.SCALE)
+			reach=radius
 		if reach<radius: blocked=true
 		points.append(p+dir*reach*Map.SCALE)
 	if not Geometry2D.triangulate_polygon(points).is_empty():
 		draw_colored_polygon(points,Color(c,.12))
+	if stripes:
+		draw_multiline(stripes,Color("241a24"),4.)
+		draw_multiline(stripes,Color("ffe256") if safe else GOLD,2.)
 	if safe: draw_polyline(points,Color("241a24"),5)
 	draw_polyline(points,c,2)
 	draw_set_transform(p,0,Vector2(1,.75))

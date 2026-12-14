@@ -23,7 +23,7 @@ const TRAINS=[
 	["Short blocks",4.74,.66,5.1,"brhdsb kccrcb rbrhrdb bhrcsb rbckrb brbhdr brrrhds ccrbbbr"],
 	["Sun in the cab",6.22,.63,5.0,"bkbrkhb bhrdcbr rrbbrrk cbrbrcb hrbdbbk cbrkhbr bbkrrbh chrbdbr"],
 	["Empty return",8.84,.59,4.95,"hbrdcsb drbbhdb bcccbrbr rbhdrkb hrdcbsb ccbrrkb hbrsrdkb rbbhrdb"],
-	["No free track",7.32,.61,5.0,"rrhbrdb bcchdsb kbbrkkbc brrhrcb bbhdcrds rbhXrbc hdskkbrc cccckkkkkbbbb"]
+	["No free track",7.32,.61,5.0,"rrhbrdb bcchdsb kbbrkkbc brrhrcb bbhdcrds rbhXrbc hdskkbrc cccckkkkkbbbbcrr"]
 ]
 
 static func definition() -> Dictionary:

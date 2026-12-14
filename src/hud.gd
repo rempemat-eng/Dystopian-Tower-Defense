@@ -896,6 +896,7 @@ func hint():
 		if game.can_build(point):
 			var spec:Dictionary=game.tower_spec(app.chosen)
 			msg="Place %s    /    %d scrap    •    Esc to cancel"%[spec.name,spec.cost]
+			if app.chosen=="mortar":msg+="    •    Stripes halve blast radius"
 			tint=ICE
 		else:
 			msg=game.map.reason(game.rules.snap(game.map,point))
@@ -954,8 +955,8 @@ func field_notes() -> Array:
 			"and slow ground traffic 70%% in %s m for %s s."%[game.spill_radius(false),game.spill_seconds(false)],
 			"Aim at blue grates for %s m and %s s."%[game.spill_radius(true),game.spill_seconds(true)]],
 		["BUILD    /    1–%d"%game.tower_types().size(),
-			"Only numbered pads carry towers. Each third" if pads else "Tall machinery hides ground traffic except from",
-			"arrival fires the Axle counter through obstacles." if pads else "Stovepipe. T cycles priority on aimed towers.",
+			"Only numbered pads carry towers. Each third" if pads else "Machinery blocks direct shots. Stripes mark",
+			"arrival fires the Axle counter through obstacles." if pads else "half blast radius. T cycles target priority.",
 			binding]
 	]
 

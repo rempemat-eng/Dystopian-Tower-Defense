@@ -28,6 +28,7 @@ func check(ok:bool,what:String):
 func run(stop:int,mode:int):
 	var active_wins:=0
 	var banks:=[]
+	var leaking := [0,0]
 	var passive_wins:=0
 	var common:=Game.new(stop).tower_types()
 	var plans:Dictionary=[D.PLANS,D.QUARRY,D.SALT,D.COAST][stop]
@@ -51,6 +52,12 @@ func run(stop:int,mode:int):
 				check(d.elapsed>=720 and d.elapsed<=900,name+" duration")
 				if stop in [2,3]:check(g.water>=5 and g.water<=14+g.repairs,name+" water after repairs")
 				banks.append(g.scrap)
+				# Count lines breached, not the water spent to activate the
+				# Spillway or bought back. One swamped order counts only once
+				# per wave. Compare two equal three-wave windows.
+				for row in d.logs:
+					if row[0]>=5 and not row[5].is_empty():
+						leaking[int(row[0]>=8)]+=1
 			active_wins+=1
 			if mode==1:
 				for type in common.duplicate():
@@ -60,7 +67,11 @@ func run(stop:int,mode:int):
 			check(false,name+" expected a Standard clear")
 	if mode==1:
 		banks.sort()
+		print("Breached Standard orders in W5–7 and W8–10: ",leaking)
+		check(leaking[1]>leaking[0],"The last three trains test more Standard lines than the middle three")
 		check(banks.size()==6 and banks[2]+banks[3]<200,"Typical closing balance stays below 100")
 		check(common.is_empty(),"No universal tower in the six clears. Remaining "+str(common))
-	if mode==0:check(passive_wins>=1 and active_wins>=4,"Relief forgives missed actions")
+	if mode==0:
+		check(passive_wins>=1 and active_wins>=4,"Relief forgives missed actions")
+		if stop==1:check(passive_wins<4,"The quarry still tests fan and salvage on Relief")
 	if mode==2:check(active_wins>=(4 if stop==2 else 1) and active_wins<ACTIVE[stop].size(),"Drought rewards preparation")

@@ -64,10 +64,10 @@ const WAVES := [
 		"formation":"hrrhbb crrrhrb brrbssb rrccrkk hrrbrbb crrhssr rkkcrrb hrbbrrc"},
 	{"name":"Breaker yard", "scale":7.78, "spacing":0.67, "gap":5.0,
 		"formation":"hhsrrbb ccrkkkkbr rrrcrrhs bbrrc rrsrrcc hrrssbr ckrhbbk rrccrrsb"},
-	{"name":"Dust ceiling", "scale":10.3, "spacing":0.64, "gap":4.8,
-		"formation":"bbbbhrr kkkkkbb rsccrrrc hhrsbbr kkkkkbb ccrrrrbb kkkrbbb hsrrrhbrc"},
+	{"name":"Dust ceiling", "scale":9.6, "spacing":0.65, "gap":5.0,
+		"formation":"bbbbhrr kkkkkbb rsccrrrc hhrsbbr kkkkkbb crrbrbb kkrbbb hsrrrhbrc"},
 	{"name":"The toll road", "scale":7.72, "spacing":0.64, "gap":4.7,
-		"formation":"hhscrrb kkkbbbr rrrrscc rrhkkkbb crrbrsb brrhXrrh ccckksr rhrrbbkk"}
+		"formation":"hhscrrb kkkbbbr rrrrscc rrhkkkbb crrbrsb brrhXrrh ccckksr rhrrbbkkrrkh"}
 ]
 
 static func definition() -> Dictionary:

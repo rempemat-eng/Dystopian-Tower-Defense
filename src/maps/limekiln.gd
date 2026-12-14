@@ -59,7 +59,7 @@ static func definition() -> Dictionary:
 		"high_from":8,"soft":SOFT_ZONES,"grates":SPILL_SITES,
 		"scenery":SCENERY,"blocks":[0,2,4,5,6],"rocks":[],"reservoir":Vector2.ZERO,"basin":Vector2.ZERO,
 		"bounds":Rect2(-18.35,-8.35,36.7,16.78),"clearance":1.94,
-		"waves":waves,"convoy":roster,"equipment":{"restriction":"fixed","relief":61,"fan":{"x":FAN.x,"z":FAN.y,"angle":2.7}},
+		"waves":waves,"convoy":roster,"equipment":{"restriction":"fixed","relief":61,"relief_end":97,"fan":{"x":FAN.x,"z":FAN.y,"angle":2.7}},
 		"palette":{"chalk":Color("b9bdae"),"slate":Color("556669"),"amber":Color("ffac3e"),"blue":Color("156088"),"sky":Color("62eacd")},
 		"star_water":11,"goal":0,"objective":"NO LEAKS IN WAVE 10"
 	}
