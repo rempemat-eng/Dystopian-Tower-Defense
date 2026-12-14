@@ -11,6 +11,9 @@ const HOOK_SECONDS := 2.0
 const WARNING_SECONDS := 2.0
 const SPILL_SECONDS := 5.0
 const SPILL_RADIUS := 4.0
+const VALVE_RADIUS := 5.5
+const VALVE_SECONDS := 10.0
+const SHOULDER_SPEED := 1.40
 const DELAY_LIMIT := 12.0
 const HEAVIES := ["hauler", "crawler", "boss"]
 const CONVOY := {
@@ -18,7 +21,7 @@ const CONVOY := {
 	"r": {"type": "buggy", "hp": 84, "speed": 3.2, "length": 1.45, "reward": 2, "damage": 2},
 	"h": {"type": "hauler", "hp": 160, "speed": 2.55, "length": 2.0, "reward": 0, "damage": 3},
 	"s": {"type": "scrapper", "hp": 78, "speed": 3.8, "length": 1.4, "reward": 2, "damage": 2},
-	"k": {"type": "kite", "hp": 44, "speed": 4.6, "length": 1.4, "reward": 2, "damage": 1},
+	"k": {"type": "kite", "hp": 39, "speed": 3.7, "length": 1.4, "reward": 2, "damage": 1},
 	"c": {"type": "crawler", "hp": 122, "speed": 2.9, "length": 2.0, "reward": 3, "damage": 3},
 	"X": {"type": "boss", "hp": 540, "speed": 2.2, "length": 2.6, "reward": 50, "damage": 20}
 }
@@ -181,7 +184,11 @@ func use_spill(point: Vector2) -> bool:
 		return false
 	charged = false
 	water -= 1
-	spill = {"x":point.x,"z":point.y,"time":SPILL_SECONDS}
+	var site:=Map.valve(point)
+	var duration:=VALVE_SECONDS if site>=0 else SPILL_SECONDS
+	if site>=0: point=Map.road[site]
+	spill = {"x":point.x,"z":point.y,"time":duration,"duration":duration,
+		"radius":VALVE_RADIUS if site>=0 else SPILL_RADIUS}
 	_signal("spill",spill,1)
 	for e in enemies:
 		if _wet(e): _wash(e)
@@ -189,7 +196,7 @@ func use_spill(point: Vector2) -> bool:
 
 
 func _wet(e: Dictionary) -> bool:
-	return not spill.is_empty() and e.type != "kite" and _in_range(e,spill,SPILL_RADIUS)
+	return not spill.is_empty() and e.type != "kite" and _in_range(e,spill,spill.get("radius",SPILL_RADIUS))
 
 
 func _wash(e: Dictionary) -> void:
@@ -247,6 +254,16 @@ func collect(id: int) -> bool:
 
 
 func _position(enemy: Dictionary) -> void:
+	if enemy.get("type","")=="kite":
+		var d:float=enemy.distance/Map.glide_ratio(wave)
+		var distances:=Map.ridge_distances if wave>=8 else Map.sky_distances
+		var path:=Map.ridge if wave>=8 else Map.sky
+		var i:=clampi(distances.bsearch(d)-1,0,path.size()-2)
+		var p:=path[i].lerp(path[i+1],inverse_lerp(distances[i],distances[i+1],d))
+		enemy.x=p.x
+		enemy.z=p.y
+		enemy.angle=path[i].angle_to_point(path[i+1])
+		return
 	while _distances[enemy.segment + 1] < enemy.distance:
 		enemy.segment += 1
 	var road := Map.road
@@ -277,6 +294,8 @@ func _spawn() -> void:
 	for i in range(enemies.size()-1,-1,-1):
 		var rear := enemies[i]
 		if rear.distance > 3.0: break
+		if (unit.type=="kite") != (rear.type=="kite"): continue
+		if unit.type=="kite" and rear.distance<_gap(rear,unit)*Map.glide_ratio(wave): return
 		if rear.distance < _gap(rear,unit): return
 	var hp := roundi(unit.hp * config.scale)
 	_make_enemy(unit,hp)
@@ -346,8 +365,10 @@ func _drive(e: Dictionary) -> float:
 	if e.rush > 0: return 5.8
 	# Control effects have a finite budget per chassis. Queue spacing remains
 	# physical, but an exhausted front vehicle cannot be slowed again.
+	var pace:float=e.speed
+	if wave>=6 and e.type=="bike" and e.weave>.6: pace*=SHOULDER_SPEED
 	if e.delay >= DELAY_LIMIT and e.type != "scrapper":
-		return e.speed
+		return pace
 	var factor:float = minf(0.30 if wet else 1.0,e.drag)
 	if e.warning > 0: factor = minf(factor,0.2)
 	if e.tow >= 0: factor = minf(factor,0.45)
@@ -359,7 +380,7 @@ func _drive(e: Dictionary) -> float:
 			return 0.0
 		if absf(gap) <= 2.1 and e.delay<DELAY_LIMIT and e.type != "bike" and e.type not in HEAVIES:
 			factor = minf(0.48,factor)
-	return e.speed*factor if e.delay<DELAY_LIMIT else (2.2 if e.tow>=0 else e.speed)
+	return pace*factor if e.delay<DELAY_LIMIT else (2.2 if e.tow>=0 else e.speed)
 
 
 func _cross(e: Dictionary, next: float) -> void:
@@ -421,6 +442,7 @@ func _move() -> void:
 	var overtaken := false
 	for e in enemies:
 		var next: float = e.distance + e.velocity*TICK
+		if e.type=="kite": next=e.distance+e.velocity*Map.glide_ratio(wave)*TICK
 		if e.type == "bike":
 			# Riders can pass trucks, but share one narrow shoulder with other riders.
 			if bike: next = clampf(bike.distance-_gap(e,bike),e.distance,next)

@@ -85,6 +85,7 @@ func _campaign() -> void:
 			player.act()
 			water-=before-g.water
 			player.elapsed+=.25
+			player.clock+=.25
 			g.step(.25)
 			ticks+=1
 			peak=maxi(peak,g.enemies.size())
@@ -92,7 +93,8 @@ func _campaign() -> void:
 			var car := {}
 			for e in g.enemies:
 				var last:float=seen.get(e.id,0.0)
-				if e.distance>ahead or e.distance<last or e.distance>last+1.46: movement_ok=false
+				var max_step:float=.25*(e.speed*Map.glide_ratio(wave) if e.type=="kite" else maxf(5.8,e.speed*Game.SHOULDER_SPEED))
+				if e.distance>ahead or e.distance<last or e.distance>last+max_step+.001: movement_ok=false
 				seen[e.id]=e.distance
 				ahead=e.distance
 				if e.type not in ["kite","bike"]:

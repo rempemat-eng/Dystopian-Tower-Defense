@@ -11,6 +11,7 @@ func _initialize() -> void:
 	_economy()
 	_timing()
 	_traffic()
+	_pass()
 	_edge_targets()
 	_boss()
 	_overlapping_slows()
@@ -331,3 +332,50 @@ func _defeat():
 	_unit(g,"b",g._distances.back()-.01)
 	g.step(Game.TICK)
 	_check(g.phase=="lost" and g.water==0 and not g.start_wave() and not g.build(Map.start_site,"arc"),"Loss is terminal")
+
+func _pass():
+	for i in Map.SPILL_SITES:
+		var g:=_road()
+		var p:=Map.road[i]
+		_check(Map.valve(p+Vector2(2.25,0))==i and Map.valve(p+Vector2(2.26,0))<0,"Valve snap boundary")
+		_check(g.use_spill(p+Vector2(0,1.8)) and Vector2(g.spill.x,g.spill.z)==p,"Shoulder valve releases water at road center")
+		_check(g.spill.radius==5.5 and g.spill.time==10. and g.water==19,"Valve lasts twice as long at normal cost")
+		var unit:=_unit(g,"r",3)
+		unit.x=p.x+5.45
+		unit.z=p.y
+		_check(g._wet(unit),"Boosted reach")
+		unit.x=p.x+5.6
+		_check(not g._wet(unit),"Boosted limit")
+		g.step(10)
+		_check(not g.spill,"Reservoir drains")
+	for wave in [5,6]:
+		var g:=_road()
+		g.wave=wave
+		var rider:=_unit(g,"b",10)
+		rider.weave=.8
+		_check(is_equal_approx(g._drive(rider),4.3*(1.4 if wave==6 else 1.)),"Fast shoulder starts wave six")
+		rider.weave=0.
+		_check(g._drive(rider)==rider.speed,"Speed boost ends with pass")
+	for wave in [4,7,8,10]:
+		var g:=_road()
+		g.wave=wave
+		var glider:=_unit(g,"k",0)
+		var duration:float=g._distances.back()/Map.glide_ratio(wave)/glider.speed
+		g.step(duration*.5)
+		_check(absf(glider.distance-g._distances.back()*.5)<.18,"Air priority uses progress toward depot")
+		_check(glider.z< -2.8 if wave>=8 else glider.z> -1.,"Approach switches from lake to ridge")
+		g.step(duration*.5+.02)
+		_check(g.water==19 and not g.enemies and duration<14,"Shortcut exits exactly once")
+	var sim:=_road()
+	var pump:Vector2=Map.SCENERY[3][1]
+	var a:=pump-Vector2(1.9,0)
+	var b:=pump+Vector2(1.9,0)
+	_check(not Map.line_clear(a,b) and Map.line_clear(a+Vector2.UP,b+Vector2.UP),"Pump shadow and clear tangent")
+	var car:=_unit(sim,"r",5)
+	car.x=b.x
+	car.z=b.y
+	sim._place(a,"repeater")
+	sim._place(a,"mortar")
+	_check(sim._target(sim.towers[0]).is_empty() and sim._target(sim.towers[1])==car,"Only lobbed shot clears pump")
+	car.type="kite"
+	_check(sim._target(sim.towers[0])==car and not sim._target(sim.towers[1]),"Air ignores scenery")

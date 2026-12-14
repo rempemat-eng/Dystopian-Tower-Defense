@@ -7,8 +7,8 @@ var failed:=0
 
 func _initialize():
 	quit(1)
-	for name in ["Legacy","Foundry","Twin","Broker","Tow","Air","Glass","Yard"]:
-		var active:bool=name in ["Tow","Air","Glass","Yard"]
+	for name in ["Legacy","Foundry","Twin","Broker","Bowl","Tow","Air","Glass","Yard"]:
+		var active:bool=name in ["Tow","Air","Glass","Yard","Bowl"]
 		var d:=Defense.new(name,active)
 		d.run()
 		var g:=d.g
@@ -17,7 +17,12 @@ func _initialize():
 		print(name," ",d.logs," ",g.phase," ",l," spills ",d.spills)
 		check(gross-l.spent==g.scrap,name+" reconciles to the last nut")
 		check(d.logs.all(func(row):return row[7]<150),name+" no stalled convoy")
-		if active:
+		if name=="Bowl":
+			check(g.phase=="lost" and l.salvage>500,"Same air-focused orders in the first bowl lack finishing coverage")
+		elif active:
+			var regions:={}
+			for t in g.towers:regions[0 if t.x< -5 else (1 if t.x<5 else 2)]=true
+			check(regions.size()==3,"Covers the bowl, the reservoir and the eastern bends")
 			check(g.phase=="won" and d.elapsed>=720 and d.elapsed<=900,name+" clears in 12 to 15 minutes")
 			check(d.spills>=1,name+" uses spillway")
 			check(l.salvage>=gross*.27 and l.salvage<=gross*.41,name+" manual salvage matters")

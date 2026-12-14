@@ -1,6 +1,7 @@
 extends RefCounted
 ## Tower behavior shared by the live road and the combat fixtures.
 ## The traffic simulation owns payouts, wrecks and cable release.
+const Sight=preload("res://src/map.gd")
 const TICK := 1.0 / 60
 const VISIBLE_FROM := -19.25
 const STANDARD_MARK := 1
@@ -170,6 +171,8 @@ func _target(tower: Dictionary) -> Dictionary:
 	var priority: String = tower.get("priority", "first")
 	for enemy in enemies:
 		if not _targetable(tower.type, enemy) or not _in_range(tower, enemy, tower.range):
+			continue
+		if tower.type!="mortar" and enemy.type!="kite" and not Sight.line_clear(Vector2(tower.x,tower.z),Vector2(enemy.x,enemy.z)):
 			continue
 		var candidate := _specialty(tower, enemy)
 		if candidate > rank or (candidate == rank and _outranks(priority, enemy, best)):

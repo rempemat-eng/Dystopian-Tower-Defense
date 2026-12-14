@@ -51,8 +51,24 @@ static func _static_init():
 		Vector2(15.7,-1.85),Vector2(15.52,1.64),Vector2(16.2,3.72),
 		Vector2(17.5,4.5)
 	]
+	var path:=[points.front(),Vector2(-16,-4.85),Vector2(-11.1,-2.6),Vector2(-6.7,-2.1),
+		Vector2(-.2,.12),Vector2(6.9,.4),Vector2(12.7,-1.5),Vector2(15.8,.5),points.back()]
+	var high:=[points.front(),Vector2(-16,-6.1),Vector2(-11.4,-6.95),Vector2(-6,-6.1),
+		Vector2(-.8,-3.7),Vector2(6.4,-3.6),Vector2(12.9,-4.5),Vector2(16.4,-1.4),points.back()]
+	_append_curve(ridge,high)
+	ridge.append(high.back())
+	for i in range(1,ridge.size()):
+		ridge_distances.append(ridge_distances.back()+ridge[i].distance_to(ridge[i-1]))
+	_append_curve(sky,path)
+	sky.append(path.back())
+	for i in range(1,sky.size()):
+		sky_distances.append(sky_distances.back()+sky[i].distance_to(sky[i-1]))
 	_append_curve(road,points)
 	road.append(points.back())
+	var length:=0.0
+	for j in range(1,road.size()): length+=road[j-1].distance_to(road[j])
+	air_ratio=length/sky_distances.back()
+	ridge_ratio=length/ridge_distances.back()
 	for i in range(0,road.size()-1,2):
 		spans.append([road[i],road[i+2]])
 
@@ -97,5 +113,45 @@ static func soft(segment:int) -> bool:
 		if segment >= zone.x and segment < zone.y: return true
 	return false
 
+const SPILL_SITES := [103,212,393]
+const VALVE_REACH := 2.25
+
+static func valve(point:Vector2) -> int:
+	for i in SPILL_SITES:
+		if point.distance_squared_to(road[i]) <= VALVE_REACH*VALVE_REACH: return i
+	return -1
+
 static func spill_site(point:Vector2) -> bool:
-	return point.is_finite() and absf(point.x)<=19.25 and distance_to_road(point)<=1.18
+	return point.is_finite() and absf(point.x)<=19.25 and (valve(point)>=0 or distance_to_road(point)<=1.18)
+
+# Low wrecks, thin poles and flags cast no targeting shadow. The footprints
+# of the four tall machines and depot also drive the clipped range preview.
+const BLOCKERS := [0,1,3,4,6,11]
+
+static func sight_limit(start:Vector2,dir:Vector2,reach:float) -> float:
+	for i in BLOCKERS:
+		var p:Array=SCENERY[i]
+		var offset:Vector2=p[1]-start
+		var r:float=minf(p[2].x,p[2].y)*.92
+		var along:=offset.dot(dir)
+		if along<=0 or along>=reach+r: continue
+		var side:=dir.cross(offset)
+		if absf(side)<r:
+			reach=minf(reach,maxf(0.,along-sqrt(r*r-side*side)))
+	return reach
+
+static func line_clear(a:Vector2,b:Vector2) -> bool:
+	var length:=a.distance_to(b)
+	return sight_limit(a,a.direction_to(b),length)>=length-.00001
+
+# Air and ground share a progress scale for priority ordering. Distance
+# along the shorter flight path still advances at the Glider's actual speed.
+static var sky:Array[Vector2]=[]
+static var sky_distances:Array[float]=[0.]
+static var air_ratio:=1.
+static var ridge:Array[Vector2]=[]
+static var ridge_distances:Array[float]=[0.]
+static var ridge_ratio:=1.
+
+static func glide_ratio(wave:int) -> float:
+	return ridge_ratio if wave>=8 else air_ratio

@@ -24,6 +24,7 @@ run_suite test/hud_test.gd
 run_suite test/fx_test.gd
 run_suite test/model_test.gd
 run_suite test/terrain_test.gd
+run_suite test/road_guide_test.gd
 run_suite test/stress_test.gd
 run_suite test/balance_test.gd
 run_suite test/audio_test.gd

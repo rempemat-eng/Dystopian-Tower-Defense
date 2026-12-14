@@ -1,0 +1,73 @@
+extends SceneTree
+## Confirm the painted guide marks line up with the simulated road.
+const Guide = preload("res://src/soft_ground.gd")
+const Map = preload("res://src/map.gd")
+var checks := 0
+var failed := 0
+var points:PackedVector3Array
+var colors:PackedColorArray
+
+func _initialize():
+	call_deferred("_run")
+
+func _check(ok:bool, label:String):
+	checks += 1
+	if not ok:
+		failed += 1
+		push_error(label)
+
+# ArrayMesh stores vertex colors in eight-bit channels.
+func _paint_near(p:Vector3,radius:float,paint:Color) -> int:
+	var tint := paint.srgb_to_linear()
+	var count := 0
+	for index in points.size():
+		if points[index].distance_squared_to(p)>radius*radius: continue
+		var delta := colors[index]-tint
+		if maxf(absf(delta.r),maxf(absf(delta.g),absf(delta.b))) < .005:
+			count += 1
+	return count
+
+func _clickable(index:int,valve:Vector3) -> bool:
+	# Project the valve and its couplings to the ground with the same 3/4
+	# pitch as the game camera, then check every visible corner.
+	for vertex in points:
+		if valve.distance_squared_to(vertex)>.95*.95: continue
+		var projected := Vector2(vertex.x,vertex.z-vertex.y*sqrt(1.-.75*.75)/.75)
+		if Map.valve(projected)!=index: return false
+	return true
+
+func _run():
+	quit(1)
+	var guide := Guide.new()
+	root.add_child(guide)
+	var model := guide.get_child(0) as MeshInstance3D
+	_check(guide.get_child_count()==1 and model.mesh.get_surface_count()==1,"Guide uses one static world mesh")
+	var data := model.mesh.surface_get_arrays(0)
+	points = data[Mesh.ARRAY_VERTEX]
+	colors = data[Mesh.ARRAY_COLOR]
+	var sound_geometry := true
+	for i in range(0,points.size(),3):
+		var normal := (points[i+1]-points[i]).cross(points[i+2]-points[i])
+		if not normal.is_finite() or normal.length_squared()<.00000000001:
+			sound_geometry=false
+			break
+	_check(sound_geometry,"Finite triangles on every bend and pipe coupling")
+	for zone in Map.SOFT_ZONES:
+		var p := Guide.warning_anchor(zone)
+		_check(Map.soft(zone.x) and not Map.soft(zone.y),"Sign starts inside the dive zone")
+		_check(_paint_near(p+Vector3.UP*.67,.55,Guide.AMBER)>0,"Yellow sign at soft-ground entrance")
+		_check(_paint_near(p+Vector3.UP*.67,.34,Guide.INK)>=24,"Two black dive chevrons on the warning sign")
+		var i:int = (zone.x+zone.y)/2
+		for side in [-1,1]:
+			var q:Vector3 = Guide._point(i)+Guide.edge(i)*side
+			_check(_paint_near(q,.85,Guide.INK)>0 and _paint_near(q,.85,Guide.AMBER)>0,"Black and amber bands down both shoulders")
+	for i in Map.SPILL_SITES:
+		var p := Guide._point(i)
+		var valve := Guide.spill_anchor(i)
+		_check(not Map.soft(i) and _paint_near(p,.34,Guide.DRAIN)>0,"Blue drain across the spill site on clear asphalt")
+		_check(_paint_near(valve,.85,Guide.PIPE)>0,"Feed pipe on the correct shoulder")
+		_check(_paint_near(valve,.8,Guide.ENAMEL)>0,"Water drop on the valve cap")
+		_check(not Map.buildable(Vector2(valve.x,valve.z)),"A tower cannot be built on the water feed")
+		_check(_clickable(i,valve),"Clicks on raised valve also snap to the spill center")
+	print("Road guides: %d checks, %d failed"%[checks,failed])
+	quit(1 if failed else 0)

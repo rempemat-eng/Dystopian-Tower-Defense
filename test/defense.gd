@@ -8,10 +8,11 @@ const PLANS={
 	"Broker":"w2 u2 v1 m3 u3 u3 u1 f7 u4 u4 r6 u5 u5 m8 v6 u6 u2",
 	"Twin":"v1 m2 v2 u2 u1 r6 v3 u3 f7 u4 u4 m3 u5 u5 r8",
 	"Foundry":"v1 m2 v2 u2 u1 m3 v3 u3 m6 v4 u4",
-	"Tow":"w2 m3 v1 r6 u3 u1 u3 a7 u4 u2 v5 m9 v6 u6 u4 u5 u2",
-	"Air":"m2 v1 u2 r6 u1 u2 v3 m7 v4 f8 u5 u3 u4 u5 a3 u6",
-	"Glass":"a2 m3 v1 u3 u3 r6 v4 u1 f8 u5 u4 u5 v2 u2 m7 v6",
-	"Yard":"w2 v1 m3 v3 u1 u3 r6 v4 m8 u5 u4 u5 v2 a7 u6 u2",
+	"Tow":"w2 m3 v1 r5 u3 u1 u3 r8 v4 u2 v5 m7 v6 u4 u6 u5 u2 a9 v7",
+	"Bowl":"m2 v1 u2 r3 u1 u2 v3 m4 v4 f11 u5 u3 u4 u5 a1 u6",
+	"Air":"m2 v1 u2 r5 u1 u2 v3 m7 v4 f8 u5 u3 u4 u5 a3 u6",
+	"Glass":"a2 m3 v1 u3 u3 r5 v4 u1 f9 u5 u4 u5 v2 u2 m7 v6",
+	"Yard":"w2 v1 m3 v3 u1 u3 r5 v4 r9 v5 u4 u5 v2 m7 v6 u6 u2 r6",
 }
 const TYPES={"r":"repeater","m":"mortar","w":"winch","a":"arc","f":"flare"}
 var orders:PackedStringArray
@@ -49,10 +50,11 @@ func prepare():
 
 func act():
 	if not active or g.phase!="wave":return
+	if g.wave>=9 and clock>0 and int(clock*4)%60==0: buy()
 	for w in g.wrecks.duplicate():
 		if not births.has(w.id):births[w.id]=elapsed
 		var age:float=elapsed-births[w.id]
-		if age<0.75:continue
+		if age<1.0 or int(elapsed*4)%4!=0:continue
 		if w.hooked:continue
 		var danger:bool=w.owner>=0
 		for e in g.enemies:
@@ -63,7 +65,7 @@ func act():
 			break
 	if g.charged:
 		for e in g.enemies:
-			if e.warning>0 or (g.wave==2 and e.tow>=0) or (g.wave>=5 and g.wave<10 and e.jammed and e.x>-10):
+			if (e.warning>0 and e.warning<=1.3) or (g.wave==2 and e.tow>=0) or (g.wave>=5 and g.wave<10 and e.jammed and e.x>-10):
 				if g.use_spill(Vector2(e.x,e.z)):
 					spills+=1
 					break
