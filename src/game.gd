@@ -9,6 +9,7 @@ const WRECK_BASE := 18
 const WRECK_STEP := 6
 const WRECK_CAP := 42
 const TOWER_SPACING := 2.05
+const REEL_SECONDS := 2.25
 const HOOK_SECONDS := 2.0
 const WARNING_SECONDS := 2.0
 const SPILL_SECONDS := 5.0
@@ -45,10 +46,10 @@ const WAVES := [
 		"formation":"hbbbbbb rkkbbbb rrrbsbc hrcbbbb kkbbbbb brbrbsc ccrbbbb hrbbhbb"},
 	{"name":"Tailback", "scale":5.12, "spacing":0.71, "gap":5.2,
 		"formation":"hrrhbb crrrhrb brrbssb rrccrkk hrrbrbb crrhssr rkkcrrb hrbbrrc"},
-	{"name":"Breaker yard", "scale":7.45, "spacing":0.67, "gap":5.0,
-		"formation":"hhsrrbb ccrkkbr rrrcrrhs kkbbrrc rrsrrcc hrrssbr ckrhbbk rrccrrsb"},
-	{"name":"Dust ceiling", "scale":7.4, "spacing":0.64, "gap":4.8,
-		"formation":"bbbbhrr kkkkkkk rsccrrrc kkkkkkk hhrsbbr ccrrrrbb kkkkkkk hsrrrhbrc"},
+	{"name":"Breaker yard", "scale":7.78, "spacing":0.67, "gap":5.0,
+		"formation":"hhsrrbb ccrkkkkbr rrrcrrhs bbrrc rrsrrcc hrrssbr ckrhbbk rrccrrsb"},
+	{"name":"Dust ceiling", "scale":10.3, "spacing":0.64, "gap":4.8,
+		"formation":"bbbbhrr kkkkkbb rsccrrrc hhrsbbr kkkkkbb ccrrrrbb kkkrbbb hsrrrhbrc"},
 	{"name":"The toll road", "scale":7.72, "spacing":0.64, "gap":4.7,
 		"formation":"hhscrrb kkkbbbr rrrrscc rrhkkkbb crrbrsb brrhXrrh ccckksr rhrrbbkk"}
 ]
@@ -90,8 +91,9 @@ func _init() -> void:
 
 func _place(pos: Vector2, type: String) -> void:
 	var tower := {
-		"id": _next_tower, "x": pos.x, "z": pos.y, "type": type,
+		"id": _next_tower, "reel": false, "x": pos.x, "z": pos.y, "type": type,
 		"dealt": 0, "kills": 0,
+		"braking": 0.0, "marks": 0, "rescues": 0, "salvage": 0,
 		"level": 1, "priority": "first", "branch": -1, "angle": PI, "cooldown": 0.0, "focus": 0, "lock": -1
 	}
 	tower.merge(stats(type, 1))
@@ -157,8 +159,10 @@ func sell(id: int) -> bool:
 	var tower := tower_at(id)
 	if not _active() or tower.is_empty():
 		return false
+	tower.sold = true
 	sold_best = _leading_tower(sold_best, tower)
 	_earn("sales", tower.refund)
+	_cut_reels(tower.id)
 	towers.erase(tower)
 	return true
 
@@ -233,6 +237,8 @@ func _start_hook(e: Dictionary, w: Dictionary) -> void:
 	e.hook = w.id
 	e.hook_time = 0.0
 	e.attempted = true
+	w.reeling=-1
+	w.wound=0.
 	w.owner = e.id
 	_signal("hook",w,w.value)
 
@@ -249,6 +255,44 @@ func _release(e: Dictionary) -> void:
 	e.tow = -1
 	e.hook_time = 0.0
 
+
+func toggle_reel(id:int) -> bool:
+	var tower:=tower_at(id)
+	if not _active() or not tower or tower.type!="winch":return false
+	tower.reel=not tower.reel
+	if not tower.reel:_cut_reels(id)
+	return true
+
+func _cut_reels(id:int):
+	for w in wrecks:
+		if w.get("reeling",-1)==id:
+			w.reeling=-1
+			w.wound=0.
+
+func _reel():
+	# Newest eligible wreck gets one line. Cables never stack or displace
+	# a Picker, and a new operator must wind from scratch.
+	var busy:={}
+	for i in range(wrecks.size()-1,-1,-1):
+		var w:=wrecks[i]
+		if w.owner>=0 or w.hooked:continue
+		var operator:Dictionary={}
+		for t in towers:
+			if t.get("reel",false) and not busy.has(t.id) and _in_range(t,w,t.range):
+				operator=t
+				break
+		if not operator:
+			w.reeling=-1
+			w.wound=0.
+			continue
+		busy[operator.id]=true
+		if w.get("reeling",-1)!=operator.id:
+			w.reeling=operator.id
+			w.wound=0.
+		w.wound+=TICK
+		if w.wound+.000001>=REEL_SECONDS and collect(w.id):
+			_credit_salvage(operator,w.value)
+			events.back().reel=operator.id
 
 func collect(id: int) -> bool:
 	if not _active(): return false
@@ -363,6 +407,7 @@ func _boss(e: Dictionary) -> void:
 
 
 func _drive(e: Dictionary) -> float:
+	e.erase("brake_owner")
 	if e.type == "kite": return e.speed
 	var wet := _wet(e)
 	if wet: _wash(e)
@@ -382,7 +427,7 @@ func _drive(e: Dictionary) -> float:
 	if wave>=6 and e.type=="bike" and e.weave>.6: pace*=SHOULDER_SPEED
 	if e.delay >= DELAY_LIMIT and e.type != "scrapper":
 		return pace
-	var factor:float = minf(0.30 if wet else 1.0,e.drag)
+	var factor:float = 0.30 if wet else 1.0
 	if e.warning > 0: factor = minf(factor,0.2)
 	if e.tow >= 0: factor = minf(factor,0.45)
 	for w in wrecks:
@@ -393,7 +438,16 @@ func _drive(e: Dictionary) -> float:
 			return 0.0
 		if absf(gap) <= 2.1 and e.delay<DELAY_LIMIT and e.type != "bike" and e.type not in HEAVIES:
 			factor = minf(0.48,factor)
-	return pace*factor if e.delay<DELAY_LIMIT else (2.2 if e.tow>=0 else e.speed)
+	if e.delay >= DELAY_LIMIT:
+		return 2.2 if e.tow >= 0 else e.speed
+	# Store the pace without tower interference, including the Buggy's
+	# own brake sail. Queue constraints are only known after shunting.
+	var free_factor := minf(factor, 0.55) if e.chute > 0 else factor
+	if e.drag < free_factor and e.has("brakes") and e.brakes.get(e.drag):
+		e.brake_owner = e.brakes[e.drag]
+		e.brake_pace = pace
+		e.free_speed = pace * free_factor
+	return pace * minf(factor, e.drag)
 
 
 func _cross(e: Dictionary, next: float) -> void:
@@ -463,6 +517,8 @@ func _move() -> void:
 	var overtaken := false
 	for e in enemies:
 		var next: float = e.distance + e.velocity*TICK
+		if e.has("brake_owner"):
+			_credit_braking(e, bike if e.type == "bike" else ahead)
 		if e.type=="kite": next=e.distance+e.velocity*Map.glide_ratio(wave)*TICK
 		if e.type == "bike":
 			# Riders can pass trucks, but share one narrow shoulder with other riders.
@@ -516,6 +572,9 @@ func _kill(enemy: Dictionary) -> void:
 	enemies.erase(enemy)
 	_earn("bounty",enemy.reward)
 	_earn("tags",enemy.marked)
+	for source in enemy.get("markers", []):
+		source.marks = source.get("marks", 0) + 1
+		_update_sold(source)
 	events.append({"kind":"kill","tag_bonus":enemy.marked,"flying":enemy.type=="kite",
 		"x":enemy.x,"z":enemy.z,"value":enemy.reward+enemy.marked})
 	if enemy.type == "hauler":
@@ -534,6 +593,8 @@ func _finish_wave() -> void:
 		# Release any orphaned link in one bounded pass. No payout
 		# callbacks and no dependence on an array shrinking.
 		for w in wrecks:
+			w.reeling=-1
+			w.wound=0.
 			w.owner=-1
 			w.hooked=false
 	spill.clear()
@@ -564,17 +625,59 @@ func step(dt: float) -> void:
 			_finish_wave()
 			break
 		for tower in towers: _shoot(tower)
+		if wrecks: _reel()
 		if enemies.is_empty() and _cursor == WAVES[wave-1].formation.length():
 			_finish_wave()
 
 
+func _credit_braking(e: Dictionary, leader: Dictionary) -> void:
+	# Compare travel in this tick with and without the strongest active
+	# tower slow. A jam, spill or shunt may leave that difference at zero.
+	var room: float = _distances.back() - e.distance
+	if leader:
+		room = minf(room, leader.distance - _gap(e, leader) - e.distance)
+	var held: float = minf(room, e.free_speed * TICK) - minf(room, e.velocity * TICK)
+	var used: float = e.get("credited_delay", 0.0)
+	var seconds := minf(BRAKING_CAP - used, held / float(e.brake_pace))
+	if seconds > 0:
+		e.credited_delay = used + seconds
+		e.brake_owner.braking = e.brake_owner.get("braking", 0.0) + seconds
+		_update_sold(e.brake_owner)
+
+
+func _credit_rescue(tower: Dictionary, enemy: Dictionary) -> void:
+	var w := _wreck(maxi(enemy.hook, enemy.tow))
+	if w and w.owner == enemy.id and not w.get("rescued", false):
+		w.rescued = true
+		tower.rescues = tower.get("rescues", 0) + 1
+
+
+func _credit_salvage(tower: Dictionary, value: int) -> void:
+	# Called once following a successful automatic collection.
+	tower.salvage += clampi(value, 0, WRECK_CAP)
+
+
+func _update_sold(tower: Dictionary) -> void:
+	# Marks and slows may pay out after the tower itself has been sold.
+	if tower.get("sold", false):
+		sold_best = _leading_tower(sold_best, tower)
+
+
+static func award_score(t: Dictionary) -> int:
+	return (int(t.get("dealt", t.get("damage", 0))) + roundi(t.braking * POINTS_PER_SECOND)
+		+ t.marks * POINTS_PER_MARK + t.rescues * POINTS_PER_RESCUE + t.salvage * POINTS_PER_SCRAP)
+
+
 static func _leading_tower(best: Dictionary, tower: Dictionary) -> Dictionary:
-	if tower.dealt <= 0:
+	var score := award_score(tower)
+	if score <= 0 or (best and best.score > score):
 		return best
-	if best.is_empty() or tower.dealt > best.damage or (tower.dealt == best.damage and tower.kills > best.kills):
-		return {"type": tower.type, "level": tower.level, "branch": tower.branch,
-			"kills": tower.kills, "damage": tower.dealt}
-	return best
+	if best and best.score == score:
+		if best.damage > tower.dealt or (best.damage == tower.dealt and best.kills >= tower.kills):
+			return best
+	return {"type": tower.type, "level": tower.level, "branch": tower.branch, "score": score,
+		"kills": tower.kills, "damage": tower.dealt, "braking": tower.braking,
+		"marks": tower.marks, "rescues": tower.rescues, "salvage": tower.salvage}
 
 
 func run_summary() -> Dictionary:

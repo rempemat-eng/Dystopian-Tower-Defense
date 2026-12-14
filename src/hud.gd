@@ -500,6 +500,7 @@ func wreck_hint(wreck:Dictionary) -> String:
 		return "In tow    /    Destroy the Picker or cut its line with the Spillway to recover %d scrap"%wreck.value
 	if wreck.get("owner",-1)>=0:
 		return "Picker attaching    /    Click now for %d scrap or break the hook with the Spillway"%wreck.value
+	if wreck.get("reeling",-1)>=0: return "Reeling    /    %.1f s left    •    Click to take %d scrap now"%[Game.REEL_SECONDS-wreck.wound,wreck.value]
 	return "Salvage %d scrap    /    Light ground vehicles add %d per pass    /    Heavy vehicles crush wrecks"%[wreck.value,Game.WRECK_STEP]
 
 func performance(stats:Dictionary) -> String:
@@ -517,8 +518,14 @@ func workshop(t:Dictionary):
 	label(left,669,Game.TYPES[t.type].name.to_upper()+"   /   L%d"%t.level,18,CHALK,-1,heavy)
 	label(left,686,performance(t),16,IVORY,-1,book)
 	var target_x:=9 if wide else left
-	_key("priority",Rect2(target_x,689,start-target_x-8,28),GOLD)
-	label(target_x,708,"[T]   TARGET    "+t.priority.to_upper(),16,STAMP,start-target_x-8)
+	var select_width:=start-target_x-8
+	if t.type=="winch":
+		select_width-=85
+		_key("reel",Rect2(start-89,689,81,28),ICE if t.reel else IRON)
+		label(start-89,708,"[R] REEL "+("ON" if t.reel else "OFF"),14,STAMP if t.reel else CHALK,81)
+	_key("priority",Rect2(target_x,689,select_width,28),GOLD)
+	var caption:String="[T]   "+("" if t.type=="winch" else "TARGET    ")+t.priority.to_upper()
+	label(target_x,708,caption,16,STAMP,select_width)
 	var step:=245 if wide else 288
 	for i in (2 if t.level==1 else 1):
 		var branch:int = i if t.level==1 else t.branch
@@ -590,6 +597,8 @@ func hint():
 		msg="P    /    Pause and settings"
 	elif key=="help":
 		msg="H    /    Field guide"
+	elif key=="reel":
+		msg="R    /    Wind in a loose wreck in range after 2.25 s. Pickers interrupt. Click early to beat a crush."
 	elif key=="priority":
 		var t:Dictionary=game.tower_at(app.selected)
 		msg=priority_hint(t)+"Then first, last, strongest or weakest by current HP"
@@ -855,24 +864,31 @@ func pause_panel():
 	label(286,561,copy,18,SUB,708,book)
 
 func _best_tower(best:Dictionary):
-	var hub:=Vector2(536,309)
+	var hub:=Vector2(536,301)
 	# The medal carries the actual chassis and fitted branch of the lead tower.
-	draw_circle(hub,76,WELL)
-	draw_circle(hub,71,IRON)
+	draw_circle(hub,66,WELL)
+	draw_circle(hub,62,IRON)
 	for i in 24:
 		var dir:=Vector2.from_angle(TAU*i/24.)
-		draw_line(hub+dir*45,hub+dir*66,EDGE,2)
-	draw_circle(hub,57,BASE)
+		draw_line(hub+dir*40,hub+dir*58,EDGE,2)
+	draw_circle(hub,49,BASE)
 	if best.is_empty():
-		label(421,316,"NO HITS",21,SUB,230)
+		label(421,308,"NO SCORE",21,SUB,230)
 		return
 	var name:String=Game.TYPES[best.type].name
 	if best.level>1:
 		var path:Dictionary=Game.BRANCHES[best.type][best.branch]
 		name+= "    /    "+(path.cap_name if best.level==3 else path.name)
-	portrait(TYPES.find(best.type),474,247,124,best.branch,best.level)
-	label(407,410,name.to_upper(),17,IVORY,258,heavy)
-	label(409,435,"%d DAMAGE   /   %d KILLS"%[best.damage,best.kills],17,CHALK,254)
+	portrait(TYPES.find(best.type),480,245,112,best.branch,best.level)
+	label(407,386,name.to_upper(),17,IVORY,258,heavy)
+	if (_zone * Rect2(407,203,252,164)).has_point(app.cursor):
+		label(409,406,"1 / HP     •     %d / SECOND HELD"%Game.POINTS_PER_SECOND,16,GOLD,254)
+		label(409,426,"%d / MARK SCRAP     •     %d / RESCUE"%[Game.POINTS_PER_MARK,Game.POINTS_PER_RESCUE],15,CHALK,254)
+		label(409,446,"%d / REELED SCRAP"%Game.POINTS_PER_SCRAP,16,CHALK,254)
+	else:
+		label(409,406,"%d DAMAGE   /   %d KILLS"%[best.damage,best.kills],16,CHALK,254)
+		label(409,426,"%.1f s HELD   /   %d MARK SCRAP"%[best.braking,best.marks],16,CHALK,254)
+		label(409,446,"%d RESCUED   /   %d REELED SCRAP"%[best.rescues,best.salvage],16,CHALK,254)
 
 func _earnings():
 	var d:Dictionary=game.ledger
@@ -910,7 +926,8 @@ func outcome():
 	box(240,194,795,1,EDGE)
 	box(663,210,1,240,EDGE)
 	label(228,223,"DEPOT",18,IVORY,169)
-	label(408,223,"BEST TOWER",18,IVORY,258)
+	var medal:Dictionary = _summary.best
+	label(408,223,"BEST TOWER" if medal.is_empty() else "BEST TOWER    /    %d PTS"%medal.score,18,IVORY,258)
 	label(694,223,"SCRAP LEDGER",18,IVORY)
 	_gauge(Vector2(315,309),game.water,smoothstep(0,.7,_summary_time))
 	label(228,410,"1 WRECK SAVED" if _summary.saved==1 else "%d WRECKS SAVED"%_summary.saved,17,IVORY,175,heavy)

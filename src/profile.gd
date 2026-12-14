@@ -145,7 +145,8 @@ static func _encode(game: Game) -> Dictionary:
 		result.towers.append({
 			"id": t.id, "type": t.type, "level": t.level, "branch": t.branch,
 			"priority": t.priority, "x": t.x, "z": t.z, "angle": t.angle,
-			"dealt": t.dealt, "kills": t.kills
+			"dealt": t.dealt, "kills": t.kills, "reel": t.get("reel", false),
+			"braking": t.braking, "marks": t.marks, "rescues": t.rescues, "salvage": t.salvage
 		})
 	for w in game.wrecks:
 		# The road is empty until the next launch clears uncollected wrecks.
@@ -165,6 +166,18 @@ static func _loadout(t: Dictionary) -> bool:
 	if not t.get("type") is String or not Game.TYPES.has(t.type) or not _whole(t.get("level"), 1, 3):
 		return false
 	return _whole(t.get("branch"), -1, -1) if t.level == 1 else _whole(t.get("branch"), 0, 1)
+
+
+static func _support(row: Dictionary, target: Dictionary) -> bool:
+	# Version-one saves before the support award omit these counters.
+	if not _number(row.get("braking", 0.0), 0.0, 9999.0):
+		return false
+	target.braking = float(row.get("braking", 0.0))
+	for key in ["marks", "rescues", "salvage"]:
+		if not _whole(row.get(key, 0), 0, 99999):
+			return false
+		target[key] = int(row.get(key, 0))
+	return target.type == "winch" or (target.marks == 0 and target.salvage == 0)
 
 
 static func _decode(data: Dictionary) -> Game:
@@ -199,10 +212,15 @@ static func _decode(data: Dictionary) -> Game:
 		return null
 	var sold: Dictionary = data.sold_best
 	if not sold.is_empty():
-		if not _loadout(sold) or not _whole(sold.get("damage"), 1, 9999999) or not _whole(sold.get("kills"), 0, 9999):
+		if not _loadout(sold) or not _whole(sold.get("damage"), 0, 9999999) or not _whole(sold.get("kills"), 0, 9999):
 			return null
 		game.sold_best = {"type": sold.type, "level": int(sold.level), "branch": int(sold.branch),
 			"kills": int(sold.kills), "damage": int(sold.damage)}
+		if not _support(sold, game.sold_best):
+			return null
+		game.sold_best.score = Game.award_score(game.sold_best)
+		if game.sold_best.score == 0:
+			return null
 	game.towers.clear()
 	for row in data.towers:
 		if not row is Dictionary or not _loadout(row) or not _whole(row.get("id"), 1, int(data.next_tower) - 1):
@@ -225,6 +243,11 @@ static func _decode(data: Dictionary) -> Game:
 		t.angle = float(row.angle)
 		t.kills = int(row.kills)
 		t.dealt = int(row.dealt)
+		if not _support(row, t) or not row.get("reel", false) is bool:
+			return null
+		t.reel = row.get("reel", false)
+		if t.reel and t.type != "winch":
+			return null
 		t.merge(Game.stats(t.type, t.level, t.branch), true)
 	game._next_tower = int(data.next_tower)
 	game._next_id = int(data.next_enemy)

@@ -27,6 +27,12 @@ func _initialize():
 			check(g.phase=="won" and d.elapsed>=720 and d.elapsed<=900,name+" clears in 12 to 15 minutes")
 			if g.water>=5 and g.water<=12:on_target+=1
 			check(d.spills>=1,name+" uses spillway")
+			check(g.water>=5 and g.water<=12,name+" finishes in band")
+			if name=="Tow": check(g.run_summary().best.type=="winch","Recovery can outscore the west Stovepipe")
+			if name=="Tow": check(d.reels>=12,"Reel clears more than a dozen routine loads")
+			if name=="Yard":
+				check(d.logs[8][5].has("buggy") and d.logs[8][5].has("kite"),"Both ground and air get past the direct-hit line")
+			print("  Pickups ",g.pickups,"  Auto ",d.reels,"  Medal ",g.run_summary().best)
 			check(l.salvage>=gross*.27 and l.salvage<=gross*.41,name+" manual salvage matters")
 			check(l.tags<=gross*.09,name+" marks remain a side income")
 			if name in ["Air","Glass"]:

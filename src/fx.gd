@@ -490,6 +490,15 @@ func _wreck(w: Dictionary, picker: Dictionary, time: float) -> void:
 	var p := Map.screen(Vector2(w.x,w.z)).round()
 	var hover: bool = app.cursor.distance_squared_to(p) < 22*22
 	var tint := EMBER if w.hooked else GOLD
+	if w.get("reeling",-1)>=0:
+		var t:Dictionary=app.game.tower_at(w.reeling)
+		if t:
+			var drum:=Map.screen(Vector2(t.x,t.z))-Vector2(0,20)
+			var f:float=clampf(w.wound/Game.REEL_SECONDS,0,1)
+			draw_line(drum,p,INK,4)
+			draw_dashed_line(drum,p,GOLD,2,6)
+			draw_circle(p.lerp(drum,f),4,LIGHT)
+			draw_arc(p,23,-PI/2,TAU*f-PI/2,32,GOLD,3)
 	# Small plate below the exposed wreck. Leave room to see its hitch.
 	var c := p + Vector2(0,5)
 	draw_rect(Rect2(c-Vector2(20,11),Vector2(40,23)),INK)

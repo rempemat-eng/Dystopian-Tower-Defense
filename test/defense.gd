@@ -23,6 +23,7 @@ var clock:=0.0
 var births:={}
 
 var logs:=[]
+var reels:=0
 var g:=Game.new()
 
 func _init(plan:String,play:bool):
@@ -44,6 +45,7 @@ func prepare():
 	buy()
 	if active:
 		for t in g.towers:
+			if t.type=="winch" and not t.reel: g.toggle_reel(t.id)
 			if t.type=="flare" or (t.type=="mortar" and t.branch==1):
 				g.set_priority(t.id,"strongest")
 	clock=0.0
@@ -60,6 +62,7 @@ func act():
 		for e in g.enemies:
 			if e.type in Game.HEAVIES and e.distance<w.distance and e.distance>w.distance-5:
 				danger=true
+		if not danger and w.get("reeling",-1)>=0: continue
 		if danger or age>=2.5 or w.value>=Game.WRECK_BASE+2*Game.WRECK_STEP:
 			g.collect(w.id)
 			break
@@ -83,6 +86,7 @@ func run():
 			clock+=.25
 			elapsed+=.25
 			for e in g.events:
+				if e.has("reel"): reels+=1
 				if e.kind=="leak":
 					var key:String=e.get("type",str(e.value))
 					leaked[key]=leaked.get(key,0)+1

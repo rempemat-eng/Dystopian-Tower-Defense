@@ -305,6 +305,10 @@ func action(key:String):
 				cancel()
 				spilling = true
 				sound.play("select")
+		"reel":
+			if game.toggle_reel(selected):
+				checkpoint()
+				note("Reel on    /    2.25 s for clear loads" if game.tower_at(selected).reel else "Reel off    /    Click to collect")
 		"priority":
 			var t := game.tower_at(selected)
 			if t:
@@ -411,6 +415,7 @@ func _input(event):
 			KEY_U: action("upgrade")
 			KEY_I: action("alternate")
 			KEY_B: action("spill")
+			KEY_R: action("reel")
 			KEY_T: action("priority")
 			KEY_F: action("speed")
 			KEY_M: action("sound")

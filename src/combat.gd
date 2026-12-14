@@ -9,6 +9,11 @@ const PARTS_MARK := 2
 const PRIORITIES := ["first", "last", "strongest", "weakest"]
 const JAM_MULTIPLIER := 1.35
 const HOP := 3.0
+const POINTS_PER_SECOND := 360
+const POINTS_PER_MARK := 250
+const POINTS_PER_RESCUE := 1000
+const POINTS_PER_SCRAP := 180
+const BRAKING_CAP := 3.0
 
 const TYPES := {
 	"repeater": {
@@ -238,7 +243,7 @@ func _spark(tower: Dictionary, target: Dictionary) -> void:
 		for unit in enemies:
 			if unit.id != target.id and unit.type != "kite" and _targetable("arc", unit) and _in_range(unit, target, 2.4):
 				_trace(tower, unit, target, "ice")
-				_slow(unit, 0.5, 1.0)
+				_slow(unit, 0.5, 1.0, tower)
 
 
 func _blast(tower: Dictionary, target: Dictionary) -> void:
@@ -271,7 +276,7 @@ func _glass(tower: Dictionary, target: Dictionary) -> void:
 		target.flashes[tower.id] = true
 		damage = tower.damage if fresh else tower.min_damage
 		if fresh and tower.level == 3 and target.armor <= 0:
-			_slow(target, 0.4, 0.8)
+			_slow(target, 0.4, 0.8, tower)
 	else:
 		var ramp := 0.5 if tower.branch == 0 else 0.25
 		damage = mini(tower.max_damage, roundi(tower.base_damage * (1 + ramp * tower.focus)))
@@ -283,12 +288,18 @@ func _glass(tower: Dictionary, target: Dictionary) -> void:
 				break
 
 
-static func _slow(enemy: Dictionary, factor: float, seconds: float) -> void:
+static func _slow(enemy: Dictionary, factor: float, seconds: float, source := {}) -> void:
 	if enemy.type == "kite":
 		return
 	# Each strength has an independent expiry. A short strong effect must
 	# never erase the remainder of a longer one. The strongest wins.
 	var expiry := maxf(seconds, enemy.slows.get(factor, 0.0))
+	# One source per strength, just as there is only one active timer per
+	# strength. A refresh never earns points until traffic really slows.
+	if not enemy.has("brakes"):
+		enemy.brakes = {}
+	if seconds >= expiry:
+		enemy.brakes[factor] = source
 	enemy.slows[factor] = expiry
 	if factor <= enemy.drag:
 		enemy.drag = factor
@@ -302,6 +313,8 @@ static func _decay_slows(enemy: Dictionary) -> void:
 		var left: float = enemy.slows[factor] - TICK
 		if left <= 0.000001:
 			enemy.slows.erase(factor)
+			if enemy.has("brakes"):
+				enemy.brakes.erase(factor)
 		else:
 			enemy.slows[factor] = left
 			if factor < enemy.drag:
@@ -332,26 +345,37 @@ func _hit(tower: Dictionary, enemy: Dictionary, damage: int, show_shot := true, 
 	match tower.type:
 		"arc":
 			if tower.branch == 1:
-				_slow(enemy, 0.35, 2.6)
+				_slow(enemy, 0.35, 2.6, tower)
 			else:
-				_slow(enemy, 0.7 if tower.branch == 0 else 0.5, 1.6)
+				_slow(enemy, 0.7 if tower.branch == 0 else 0.5, 1.6, tower)
 		"mortar":
 			if enemy.jammed:
 				damage = roundi(damage * JAM_MULTIPLIER)
 			if tower.level == 3:
 				if tower.branch == 0:
-					_slow(enemy, 0.7, 1.0)
+					_slow(enemy, 0.7, 1.0, tower)
 				elif enemy.burrowed:
 					enemy.exposed = 1.5
 		"winch":
 			if _markable(enemy):
-				enemy.marked = maxi(enemy.marked, PARTS_MARK if tower.branch == 0 else STANDARD_MARK)
+				var value := PARTS_MARK if tower.branch == 0 else STANDARD_MARK
+				if value > enemy.marked:
+					if not enemy.has("markers"):
+						enemy.markers = []
+					# Upgrading a mark earns only the difference, on payout.
+					for point in value - enemy.marked:
+						enemy.markers.append(tower)
+					enemy.marked = value
 			if tower.branch == 1:
-				if tower.level == 3 and _has_cable(enemy):
-					_release(enemy)
-				_slow(enemy, 0.4, 2.0)
+				_slow(enemy, 0.4, 2.0, tower)
 			else:
-				_slow(enemy, 0.7, 1.0)
+				_slow(enemy, 0.7, 1.0, tower)
+	if _has_cable(enemy):
+		var shear: bool = tower.type == "winch" and tower.level == 3 and tower.branch == 1
+		if shear or damage >= enemy.hp:
+			_credit_rescue(tower, enemy)
+		if shear:
+			_release(enemy)
 	# Credit only removed HP. Armor, marks, overkill and upgrades cannot
 	# inflate a tower's contribution to the end-of-run report.
 	tower.dealt = tower.get("dealt", 0) + mini(enemy.hp, damage)
@@ -362,6 +386,10 @@ func _hit(tower: Dictionary, enemy: Dictionary, damage: int, show_shot := true, 
 
 
 func _release(_enemy: Dictionary) -> void:
+	pass
+
+
+func _credit_rescue(_tower: Dictionary, _enemy: Dictionary) -> void:
 	pass
 
 
