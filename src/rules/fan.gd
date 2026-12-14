@@ -28,7 +28,7 @@ static func step(game) -> void:
 		if dust[i].time < 0.00001:
 			dust.remove_at(i)
 	for e in game.enemies:
-		if e.type != "tipper" or e.x < game.VISIBLE_FROM or e.velocity < 0.01:
+		if e.type != "tipper" or absf(e.x) > -game.VISIBLE_FROM or e.velocity < 0.01:
 			continue
 		e.emit_time = e.get("emit_time", 0.0) - game.TICK
 		if e.emit_time > 0.00001:

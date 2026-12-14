@@ -44,9 +44,21 @@ func windup(g,e:Dictionary)->bool:
 	return e.distance>=g.map.merge-9. and e.distance<g.map.merge+8.
 
 
+# Use metres from the seam so a longer run-in never pushes the outer
+# chalk vents out of fan range. The rake and its warning share these.
+func rake_sites(map) -> Array[Vector2]:
+	var sites:Array[Vector2] = []
+	for offset in [4.25, 2.1]:
+		for grade in 2:
+			var lengths: Array = map.lengths(grade)
+			sites.append(map.route(grade)[lengths.bsearch(map.merge-offset)])
+	sites.append(map.road[map.distances.bsearch(map.merge)])
+	return sites
+
+
 func resolve(g,e:Dictionary)->bool:
 	if e.get("machine","")!="rake":return false
-	for p in [g.map.road[91],g.map.road[99],g.map.lower[91],g.map.lower[99],g.map.road[108]]:
+	for p in rake_sites(g.map):
 		if Fan.covers(g.fan,p,g.fan.angle):
 			g.events.append({"kind":"scour","x":p.x,"z":p.y})
 		else:

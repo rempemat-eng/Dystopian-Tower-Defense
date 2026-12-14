@@ -4,6 +4,9 @@ extends Node2D
 const Game=preload("res://src/game.gd")
 const Map=Game.Map
 const COAST_TOWER:="repeater"
+# Surveyed positions that can see both passes, both grades, the approach
+# to the train crossing or the bank under the bridge, respectively.
+const FIRST_SITE:={"deadwater":2,"limekiln":10,"salt":8,"coast":6}
 const HEAD=preload("res://art/fonts/barlow-900.ttf")
 const BODY=preload("res://art/fonts/barlow-condensed.ttf")
 const INK=Color("291d23")
@@ -16,9 +19,15 @@ var step:=""
 var live:Game
 var driver:Dictionary
 var age:=0.
-var aim:Vector2
+var _aim_ground:Vector2
+var aim:Vector2:
+	get:return Map.screen(_aim_ground)
+var _focus_area:=Rect2()
 var warn:=0.
 var ticks:=0
+
+func first_site(map:Map) -> Vector2:
+	return map.sites[FIRST_SITE[map.id]]
 
 func begin():
 	if app.game.challenge or practicing() or app.profile.lesson_complete(app.game.stop):return
@@ -59,11 +68,12 @@ func launched():
 	driver=g._make_enemy(g.convoy.s,g.convoy.s.hp)
 	driver.distance=bowser.distance-1.5
 	g._position(driver)
-	aim=Map.screen(app.game.map.road[app.game.map.SPILL_SITES[1]])
+	_aim_ground=app.game.map.road[app.game.map.SPILL_SITES[1]]
 	app.effects.clear()
 	step="hook"
 	age=0.
 	warn=0.
+
 
 # Rehearse on a spare copy of the board before dispatching train two.
 # Never move, fire or spend resources on the saved board.
@@ -108,7 +118,7 @@ func _exchange():
 	driver=g._make_enemy(g.convoy.d,g.convoy.d.hp)
 	driver.distance=load.distance-4.2
 	g._position(driver)
-	aim=Map.screen(Vector2(load.x,load.z))
+	_aim_ground=Vector2(load.x,load.z)
 	step="repair"
 
 # One continuous train. The first Tender takes the flooded shoulder. At
@@ -132,9 +142,9 @@ func _coast():
 		lead=rear
 	driver=lead
 	# Point to unobstructed water. The grate is under the front truck.
-	var bank:int=g.map.equipment.pockets[0].x+12
+	var bank:int=g.map.equipment.pockets[0].x+8
 	var outward:=g.map.road[bank].direction_to(g.map.road[bank+1]).orthogonal()
-	aim=Map.screen(g.map.road[bank]+outward*1.72*g.map.equipment.sides[0])
+	_aim_ground=g.map.road[bank]+outward*1.72*g.map.equipment.sides[0]
 	step="flood"
 
 func _pump(point:Vector2):
@@ -178,7 +188,10 @@ func advance(dt:float):
 		while ticks<mini(floori(age/Game.TICK),stop):
 			if step=="flood" and ticks==33:
 				var spec:Dictionary=app.game.convoy.t
-				app.game._make_enemy(spec,spec.hp)
+				var second:Dictionary=app.game._make_enemy(spec,spec.hp)
+				var start:int=app.game.map.equipment.pockets[0].x
+				second.distance=maxf(0.,app.game.map.distances[start]-5.8)
+				app.game._position(second)
 			app.game._move()
 			ticks+=1
 		if ticks==stop:
@@ -204,7 +217,7 @@ func advance(dt:float):
 			ticks+=1
 		if ticks==192:
 			var cloud:Dictionary=app.game.dust.back()
-			aim=Map.screen(Vector2(cloud.x,cloud.z))
+			_aim_ground=Vector2(cloud.x,cloud.z)
 			step="vent"
 	elif step=="swept":
 		if age>=1.45:finish()
@@ -238,7 +251,7 @@ func click(point:Vector2):
 			app.sound.play("error")
 	elif step=="vent" and app.aiming:
 		var bearing:float=app.wind.angle(point)
-		if not g.fan_covers(Map.ground(aim),bearing):
+		if not g.fan_covers(_aim_ground,bearing):
 			warn=1.
 			app.sound.play("error")
 			return
@@ -258,7 +271,7 @@ func click(point:Vector2):
 			app.cancel()
 			step="take"
 			age=0.
-			aim=Map.screen(Vector2(g.wrecks[0].x,g.wrecks[0].z))
+			_aim_ground=Vector2(g.wrecks[0].x,g.wrecks[0].z)
 		else:
 			warn=1.
 			app.sound.play("error")
@@ -293,6 +306,7 @@ func skip_rect() -> Rect2:
 	return Rect2(1116,73,124,33)
 
 func _focus(p:Vector2,r:float,paint:Color):
+	_focus_area=Rect2(p,Vector2.ZERO).grow(r+10)
 	var pulse:=sin(app.clock*5.)*3.
 	for i in 4:
 		var a:=PI*.5*i+.15
@@ -312,6 +326,7 @@ func _card(key:String):
 
 func _draw():
 	if not step or app.modal: return
+	_focus_area=Rect2()
 	var header:=""
 	var task:=""
 	var cue:=GOLD
@@ -320,40 +335,41 @@ func _draw():
 	var coast:bool=app.game.map.id=="coast"
 	match step:
 		"place":
+			var at:=Map.screen(first_site(app.game.map))
 			if coast:
-				header="01   /   COVER THE TIDE ROAD"
+				header="01   /   COVER THE BRIDGE"
 				if not app.chosen:
-					task="Try a second Ratchet between banks 1 and 2."
+					task="Try a second Ratchet by the east bridge."
 					_card(COAST_TOWER)
 				elif app.chosen==COAST_TOWER:
-					task="Click the ring to cover both approaches."
-				else:task="Click open ground. Keep the banks clear."
-				_focus(Map.screen(app.game.map.sites[2]),34,GOLD)
+					task="The ring covers bank 2 and the deck above."
+				else:task="Click dry ground beside the bridge."
 			elif salt:
 				header="01   /   COUNT THE AXLES"
 				if not app.chosen:
 					task="Try the Axle counter. Pick card 6 below."
 					_card("axle")
-				else:task="Try pad 2 or build on any other open pad."
-				_focus(Map.screen(app.game.map.sites[1])-Vector2(0,5),49,GOLD)
+				else:task="Try pad %02d before the train gates."%(FIRST_SITE.salt+1)
 			elif app.game.fan:
 				header="01   /   HOLD THE WEIGHBRIDGE"
 				if not app.chosen:
-					task="Choose Spark gap to bunch the two lines of traffic."
+					task="Try Spark gap between the two grades."
 					_card("arc")
-				else:task="The marked pad reaches both grades before they join."
-				_focus(Map.screen(app.game.map.sites[1]),34,GOLD)
+				else:task="The ring reaches both slopes before they join."
 			else:
-				header="01   /   COVER THE BEND"
+				header="01   /   COVER THE CROSSING"
 				if not app.chosen:
-					task="Try Stovepipe. Its blast hits harder in jams."
+					task="Try Stovepipe. Blast the crossing from the ring."
 					_card("mortar")
 				else:
-					task="Click open sand. The ring covers two turns." if app.chosen=="mortar" else "Click open sand beside the bend."
-				_focus(Map.screen(app.game.map.sites[2]),34,GOLD)
+					task="Click the ring to cover both trips through the X."
+			if Rect2(22,70,1236,505).has_point(at):
+				_focus(at,34,GOLD)
+			else:
+				task="Press Home or 0 to bring the ring back into view."
 		"launch":
 			header="01   /   FIRST SHIFT"
-			task="Press Space or start the wave to meet the convoy."
+			task="Press Space or select Start wave to meet the convoy."
 			_card("launch")
 		"flood":
 			header="02   /   HIGH WATER"
@@ -396,7 +412,7 @@ func _draw():
 			_focus(aim,26,GOLD)
 		"banked":
 			header="04   /   +%d SCRAP"%Game.WRECK_CAP
-			task="The crane lifts one loose wreck per wave."
+			task="Lift once per wave. Keep jams near closed gates."
 		"chalk":
 			header="02   /   LIME TIPPER"
 			task="Its dust cuts direct ground fire beyond 3 m."
@@ -416,12 +432,12 @@ func _draw():
 			task="The wind also stops shoulder sprints inside the arc."
 		"hook":
 			header="02   /   TOW DRILL"
-			task="Watch the Picker attach its cable."
+			task="Watch the Picker hook a wreck at the grate."
 			_focus(aim,55,GOLD)
 		"rescue":
 			header="02   /   CUT THE LINE"
 			if app.spilling:
-				task="Click the blue valve below the Picker." if not warn else "Aim for the pulsing valve under the Picker."
+				task="Click the blue grate by the Picker." if not warn else "Aim for the blue grate inside the ring."
 				cue=PIPE
 			else:
 				task="Press B or select Spillway to break the tow."
@@ -437,7 +453,10 @@ func _draw():
 	if live: anchor=Vector2(698,438) if app.game.fan else Vector2(370,424)
 	if salt:anchor=Vector2(762,450)
 	if coast:anchor=Vector2(747,384)
-	var rect:=Rect2(anchor,Vector2(422,104))
+	var size:=Vector2(422,104)
+	if Rect2(anchor,size).intersects(_focus_area):
+		anchor.x=55 if _focus_area.get_center().x>640 else 795
+	var rect:=Rect2(anchor,size)
 	draw_rect(rect.grow(3),INK)
 	draw_rect(rect.grow(1),RUST)
 	draw_rect(rect,INK)
@@ -446,6 +465,7 @@ func _draw():
 	draw_string(HEAD,anchor+Vector2(19,25),header,HORIZONTAL_ALIGNMENT_LEFT,-1,22,INK)
 	draw_string(BODY,anchor+Vector2(19,62),task,HORIZONTAL_ALIGNMENT_LEFT,398,19,PAPER)
 	var foot:String="Practice only    /    No water spent" if live else Game.MODES[app.game.mode]+"    /    Protect the water depot through 10 waves"
+	if step=="hook":foot="Practice    /    A wreck in the crossing slows both passes."
 	if live and app.game.fan:foot="Practice    /    Keep this aim or adjust before wave 2"
 	if coast and live:
 		if step=="flood":foot="Practice    /    Tenders pass on flooded shoulders."
@@ -454,7 +474,7 @@ func _draw():
 	if salt:
 		if step=="release":foot="Practice paused    /    The flatbed has locked this wreck."
 		elif live:foot="Practice    /    Water, scrap and crane charges reset."
-		elif step=="place":foot="Every third ground arrival pulses the whole pad."
+		elif step=="place":foot="Three ground arrivals fire a pulse. The train stops traffic."
 	draw_string(BODY,anchor+Vector2(19,87),foot,HORIZONTAL_ALIGNMENT_LEFT,-1,16,Color("d2b29a"))
 	if step not in ["clear","swept","banked","dry"]:
 		var skip:=skip_rect()

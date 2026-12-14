@@ -1,0 +1,68 @@
+extends SceneTree
+## Keep the scale comparison reproducible against 1.0, including both quarry grades.
+const Game=preload("res://src/game.gd")
+const Map=Game.Map
+var checks:=0
+var failed:=0
+
+func check(ok:bool, label:String):
+	checks+=1
+	if not ok:
+		failed+=1
+		push_error(label)
+
+func _survey():
+	for i in 4:
+		var m=Map.new(i)
+		for grade in (2 if m.merge>=0 else 1):
+			var lengths:Array=m.lengths(grade)
+			var ratio:float=(lengths.back()-lengths[0])/[85.31,71.08 if grade==0 else 72.96,58.39,87.05][i]
+			check(ratio>=1.5 and ratio<=2.,m.title+" road length")
+			for p in m.route(grade):
+				if absf(p.x)<=Map.ENTRY_LIMIT:
+					check(Rect2(0,86,1280,524).has_point(Map.screen(p)),m.title+" visible lane at fit")
+		for valve in m.SPILL_SITES:
+			check(m.valve(m.road[valve])==valve and m.spill_site(m.road[valve]),"Usable grates")
+		for site in m.sites:
+			check(m.buildable(site),m.title+" placement "+str(site))
+		if m.equipment.restriction=="pad":
+			check(m.sites.size()==11,"Rail yard uses eleven pads")
+		else:
+			# Half-metre sample for the quick test. The report uses 0.25 m.
+			var area:=0.
+			for x in range(-54,55):
+				for z in range(-26,27):
+					if m.buildable(Vector2(x,z)*.5): area+=.25
+			var ratio:float=area/[192.8125,157.625,1.,156.1875][i]
+			check(ratio>1.5 and ratio<2.,m.title+" usable building area")
+	var g:=Game.new(1)
+	for grade in 2:
+		var e:=g._make_enemy(g.convoy.r,100,grade)
+		check(not Game._targetable("arc",e),"An unseen approach grants no free shots")
+		e.x=Map.ENTRY_LIMIT*(1 if grade else -1)
+		check(Game._targetable("arc",e),"Both margins open on the same frame")
+
+func _overpass():
+	var g:=Game.new(3)
+	g.start_wave()
+	var top:=g._make_enemy(g.convoy.h,100)
+	var bank:=g._make_enemy(g.convoy.h,100)
+	top.distance=g.map.distances[317]
+	bank.distance=g.map.distances[120]
+	g._position(top)
+	g._position(bank)
+	check(Game._in_range(top,bank,1.) and top.height>2.4 and bank.height==0.,"Intake return crosses the tidal bank")
+	check(Map.actor(bank).y-Map.actor(top).y>20.,"Overlapping traffic projects at two heights")
+	check(g.use_spill(Vector2(bank.x,bank.z)) and g._wet(bank) and not g._wet(top),"A flood reaches the lower road only")
+	g._kill(top)
+	var w:Dictionary=g.wrecks.front()
+	check(Map.actor(w)==Map.actor(top),"New wreck holds its deck position")
+	check(not g.contested(w),"No cross-deck contest")
+	g._cross(bank,bank.distance+.5)
+	check(g.wrecks.size()==1,"Lower convoy cannot crush a deck load")
+
+func _initialize():
+	_survey()
+	_overpass()
+	print("Road layouts: %d checks, %d failed"%[checks,failed])
+	quit(int(failed>0))

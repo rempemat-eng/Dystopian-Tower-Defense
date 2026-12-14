@@ -1,5 +1,5 @@
 extends "res://src/rules/road.gd"
-## Seven concrete islands on a salt bed. A passing chassis closes the
+## Eleven concrete islands on a salt bed. A passing chassis closes the
 ## detector once, regardless of braking, rebuilds or the number of ticks.
 const Recovery=preload("res://src/rules/recovery.gd")
 const AXLE={"name":"Axle counter","cost":110,"range":4.35,"damage":74,"rate":1.,
@@ -72,12 +72,14 @@ func decode(g,state:Dictionary)->bool:
 	return true
 
 func step(g)->void:
+	g.map.traffic.tick(g)
 	rebuilds+=Recovery.step(g)
 
 func remove(g,e:Dictionary)->void:
 	Recovery.remove(g,e)
 
 func finish_wave(g)->void:
+	g.map.traffic.reset()
 	for t in g.towers:
 		if t.type=="axle":t.ticks=0
 

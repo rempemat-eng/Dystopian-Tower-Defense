@@ -154,3 +154,10 @@ func build_reason(map,point:Vector2)->String:
 			if point.distance_squared_to(Geometry2D.get_closest_point_to_segment(point,edge,edge+along))<.95*.95:
 				return "Keep the tidal channel clear"
 	return ""
+
+# Chainage keeps the two roads at the crossing unambiguous. Both the
+# expansion joints and vehicle wheels sample this same vertical profile.
+func elevation(map,distance:float)->float:
+	var rise:=smoothstep(map.distances[288],map.distances[306],distance)
+	var fall:=smoothstep(map.distances[324],map.distances[342],distance)
+	return 2.48*rise*(1.-fall)

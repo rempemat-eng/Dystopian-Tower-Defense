@@ -60,7 +60,7 @@ func _geometry(s:Salt):
 		_check(painted,"Each signed soft stretch has a warning marker")
 
 func _pads(s:Salt):
-	_check(s.numbers.size()==7 and s.plaques.size()==7,"Seven pad stencils with one matching front plate each")
+	_check(s.numbers.size()==11 and s.plaques.size()==11,"Eleven pad stencils with one matching front plate each")
 	var patterns:={}
 	var positions:=[]
 	for i in s.map.sites.size():
@@ -74,7 +74,7 @@ func _pads(s:Salt):
 		for j in s.map.sites.size():
 			if s.numbers[j].visible!=(j>i) or s.plaques[j].visible!=(j<=i): correct=false
 		_check(correct,"Each tower moves just its own number to the front plate")
-	_check(patterns.size()==7,"Each pad has a distinct stencil")
+	_check(patterns.size()==11,"Each pad has a distinct stencil")
 	s.occupancy([])
 	for i in s.map.sites.size():
 		_check(s.numbers[i].visible and not s.plaques[i].visible,"Emptying pad %d restores the stencil"%(i+1))

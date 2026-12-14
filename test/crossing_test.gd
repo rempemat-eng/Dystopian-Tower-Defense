@@ -1,0 +1,136 @@
+extends SceneTree
+## The Pass has one queue and two visits to the same patch of road.
+const Game := preload("res://src/game.gd")
+const Traffic := preload("res://src/rules/pass_traffic.gd")
+var failed := 0
+var checks := 0
+
+func _initialize():
+	quit(1)
+	_survey()
+	for arm in 2:
+		_salvage(arm)
+		_right_of_way(arm)
+		_rescue(arm)
+	print("Level crossing: %d checks, %d failed"%[checks,failed])
+	quit(int(failed>0))
+
+func check(ok: bool, label: String):
+	checks += 1
+	if not ok:
+		failed += 1
+		push_error(label)
+
+func _road() -> Game:
+	var g:=Game.new()
+	g.towers.clear()
+	g.start_wave()
+	g._spawn_in = 115.
+	return g
+
+func _unit(g:Game,key:String,m:float) -> Dictionary:
+	var e:=g._make_enemy(g.convoy[key],999)
+	e.distance=m
+	g._position(e)
+	return e
+
+func _survey():
+	var map:=Game.Map.new()
+	check(map.distances.back()>85.30*1.5 and map.distances.back()<85.30*2,"Longer journey")
+	var area:=0.
+	for x in range(-103,104):
+		for z in range(-46,47):
+			if map.buildable(Vector2(x,z)*.25):
+				area+=.0625
+	check(area>192.8125*1.5 and area<192.8125*2,"Buildable area on the quarter-metre grid")
+	check(map.sites.all(func(p):return map.buildable(p)),"All surveyed placements legal")
+	check(map.road[126]==map.road[270] and map.road[126]==Vector2.ZERO,"Both visits cross the same plate")
+	check(map.valve(Vector2.ZERO)>=0,"Crossing is a charged spill site")
+
+func _salvage(arm:int):
+	var g:=_road()
+	var cuts:PackedFloat64Array=g.map.traffic.cuts
+	var first:=cuts[arm]
+	var second:=cuts[1-arm]
+	g._kill(_unit(g,"h",first+.4))
+	var w:Dictionary=g.wrecks.front()
+	var runner:=_unit(g,"r",second-.3)
+	check(g._drive(runner)<runner.speed,"A wreck slows traffic from the other approach")
+	g.step(.3)
+	check(w.value==Game.WRECK_BASE+Game.WRECK_STEP,"One strip from the crossing")
+	# Revisit with the same id after a loop, with the budget spent.
+	runner.distance=first-.1
+	runner.delay=Game.DELAY_LIMIT
+	runner.segment=0
+	g._position(runner)
+	check(g._drive(runner)==runner.speed,"A loop never refreshes the delay allowance")
+	g.step(.25)
+	check(w.value==Game.WRECK_BASE+Game.WRECK_STEP,"Same chassis cannot strip again")
+	check(g.collect(w.id) and not g.collect(w.id) and g.pickups.saved==1 and g.ledger.salvage==w.value,
+		"One wreck has one receipt")
+	g=_road()
+	g._kill(_unit(g,"h",first-.19))
+	w=g.wrecks.front()
+	_unit(g,"c",second-1.5)
+	check(g.contested(w),"An approaching Auger on either leg keeps the crew off the road")
+	g.step(.9)
+	check(not g.wrecks and not g.collect(w.id) and g.pickups.crushed==1,"A heavy on the other pass crushes once")
+	g=_road()
+	g._kill(_unit(g,"h",first+Traffic.PATCH+.03))
+	_unit(g,"h",second-.2)
+	g.step(.2)
+	check(g.wrecks.size()==1 and not g.pickups.crushed,"Only the shared patch can be crushed across lanes")
+
+func _right_of_way(arm:int):
+	var g:=_road()
+	var cuts:PackedFloat64Array=g.map.traffic.cuts
+	var occupied:=cuts[arm]
+	var other:=cuts[1-arm]
+	var front:=_unit(g,"r",occupied)
+	var car:=_unit(g,"r",other-Traffic.STOP)
+	Game._slow(car,.35,5.)
+	var heavy:=_unit(g,"h",car.distance-1.91)
+	var rider:=_unit(g,"b",car.distance-.1)
+	g.enemies.sort_custom(g._ahead)
+	g.step(.5)
+	check(car.pushing and car.jammed and car.distance<=other-Traffic.STOP,"Heavy cannot shunt the queue through another train")
+	check(car.distance-heavy.distance>=Game._gap(car,heavy)-.00001,"Shunt preserves room at stop bar")
+	check(rider.distance<=other-Traffic.STOP and rider.weave>0.6,"Shoulder traffic waits as well")
+	check(front.distance>occupied,"Through traffic has right of way")
+	g.step(6.)
+	check(car.distance>other+Traffic.STOP and heavy.distance>other and rider.distance>other,"Waiting queue clears")
+	check(car.delay>0 and car.delay<=Game.DELAY_LIMIT,"Waiting counts towards one chassis budget")
+	g=_road()
+	var a:=_unit(g,"r",cuts[1]-Traffic.STOP)
+	var b:=_unit(g,"r",cuts[0]-Traffic.STOP)
+	g.step(.3)
+	check((a.distance>cuts[1]-Traffic.STOP)!=(b.distance>cuts[0]-Traffic.STOP),"Simultaneous arrivals cannot both enter")
+	g.step(5.)
+	check(a.distance>cuts[1] and b.distance>cuts[0],"A tie does not deadlock")
+
+func _rescue(arm:int):
+	var g:=_road()
+	var cuts:PackedFloat64Array=g.map.traffic.cuts
+	var first:=cuts[arm]
+	var second:=cuts[1-arm]
+	g._kill(_unit(g,"h",first+.3))
+	var w:Dictionary=g.wrecks.front()
+	w.value+=Game.WRECK_STEP
+	var picker:=_unit(g,"s",second-1.4)
+	var truck:=_unit(g,"r",first-Traffic.STOP)
+	g.enemies.sort_custom(g._ahead)
+	g.step(1.)
+	check(picker.hook==w.id and w.owner==picker.id and not w.hooked,"Picker across the plate must still wind the hook")
+	g.step(1.1)
+	check(picker.tow==w.id and w.hooked and absf(w.distance-second)<1.,"Load pivots onto the correct arm")
+	g.step(2.35)
+	check(picker.distance>second+Traffic.STOP and truck.distance<=first-Traffic.STOP,"Trailer holds the stop bar")
+	g._kill(picker)
+	check(g.collect(w.id) and g.ledger.salvage==Game.WRECK_BASE+Game.WRECK_STEP,"Killed claimant drops the original load")
+	g.step(.35)
+	check(truck.distance>first-Traffic.STOP,"Rescue immediately unblocks the crossing")
+	g=_road()
+	g._kill(_unit(g,"h",first-.2))
+	picker=_unit(g,"s",second+.01)
+	g.step(.25)
+	check(picker.hook==-1,"Picker ahead of the crossing cannot steal backwards")

@@ -108,9 +108,9 @@ func _stone(p:Vector3,r:float,h:float):
 func _ground(p:Vector2) -> Color:
 	var w := dust.get_noise_2d(p.x,p.y*1.28+.47*sin(p.x*.84))
 	var grain := dust.get_noise_2d(p.x*2.1,p.y*5.2)
-	var rim := smoothstep(7.,11.4,absf(p.y))+.6*smoothstep(15.,20.,absf(p.x))
-	var slurry := 1.-smoothstep(1.0,6.,absf(p.y+.7*sin(p.x*.72))+.29*absf(p.x+12.))
-	var grade := .6+.34*w+.12*grain+.24*slurry-.31*rim
+	var rim := smoothstep(11.,16.2,absf(p.y))+.6*smoothstep(22.,29.,absf(p.x))
+	var slurry := 1.-smoothstep(1.0,6.,absf(p.y-2.+.7*sin(p.x*.72))+.29*absf(p.x+19.))
+	var grade := .64+.34*w+.12*grain+.24*slurry-.31*rim
 	return clay.sample(snappedf(clampf(grade,.02,.99),.04))
 
 func _floor():
@@ -118,24 +118,25 @@ func _floor():
 	dust.seed=799
 	dust.fractal_octaves=3
 	clay.offsets=PackedFloat32Array([.0,.23,.48,.7,1.])
-	clay.colors=PackedColorArray([Color("263047"),Color("454652"),slate,Color("838e7f"),chalk])
+	clay.colors=PackedColorArray([Color("263047"),Color("454652"),slate,Color("89928a"),chalk])
 	var prev := PackedColorArray()
-	for j in 62:
+	const TILE := .625
+	for j in 78:
 		var row := PackedColorArray()
-		for i in 89:
-			var p:=Vector2(-22+.5*i,-14+.5*j)
+		for i in 103:
+			var p:=Vector2(-31.875+TILE*i,-23+TILE*j)
 			row.append(_ground(p))
 			if i==0 or j==0: continue
 			var a := _at(p,-.06)
-			b.quad(a-(X+Z)*.5,a-Z*.5,a,a-X*.5,row[i])
+			b.quad(a-(X+Z)*TILE,a-Z*TILE,a,a-X*TILE,row[i])
 			b.colors[-6]=prev[i-1]
 			b.colors[-5]=prev[i]
 			b.colors[-2]=row[i-1]
 			b.colors[-1]=prev[i-1]
 		prev=row
 	# Parallel saw marks, flakes of calcite and compressed wheel tracks.
-	for j in 530:
-		var p:=Vector2(rng.randf_range(-20,20),rng.randf_range(-10,10))
+	for j in 875:
+		var p:=Vector2(rng.randf_range(-28,28),rng.randf_range(-14,14))
 		var tint:=_ground(p)
 		var near:=_at(p,-.056+.000022*j)
 		var d:=(X+Z*.31).rotated(UP,.42*roundf(p.x*.25))
@@ -179,7 +180,7 @@ func _lane(path:Array,last:int,paint:Color):
 			section.append(p+n*offset+UP*(h-p.y))
 		if i>0:
 			length+=prev.distance_to(p)
-			var colors:=[slate,INK,Color("877f77"),Color("4a4351"),Color("32303f"),Color("443b4a")]
+			var colors:=[slate,INK,Color("aca090"),Color("443a49"),Color("282636"),Color("3b3241")]
 			for j in 12:
 				b.quad(old[j],section[j],section[j+1],old[j+1],colors[mini(j,11-j)])
 			if fmod(length,1.4)<.66:
@@ -212,7 +213,7 @@ func _lane(path:Array,last:int,paint:Color):
 		old=section
 		prev=p
 		normal=n
-	for i in [9,11,13]:
+	for i in [12,14,16]:
 		var center:=_at(path[i],.05)
 		var away:=_at(path[i]-path[i+1]).normalized()
 		for side in [-1,1]:
@@ -248,35 +249,33 @@ func _bench(p:Vector3,w:float,d:float,h:float,yaw:float):
 
 func _faces():
 	# Terraced quarry benches with two uneven cuts for the approaches.
-	for data in [
-		[-20.,-10.7,2.5,1.5,2.2,-.22],[-17.7,-10.16,2.4,1.28,2.72,.23],
-		[-14.3,-11.52,2.3,1.68,3.44,.12],[-11.2,-11.2,2.61,1.45,1.72,-.08],
-		[-8.2,-10.73,1.25,1.45,2.63,-.16],[-6.55,-10.87,1.81,1.37,1.68,.12],
-		[-3.3,-11.44,1.87,1.57,2.36,.05],[-.8,-11.43,1.89,1.33,2.19,.12],
-		[1.4,-11.02,1.63,1.42,1.91,-.28],[4.9,-11.59,2.9,1.46,2.91,.04],
-		[8.2,-11.4,1.6,1.53,1.52,.29],[10.1,-11.7,1.71,1.27,2.79,-.14],
-		[13.54,-10.8,2.77,1.44,3.72,.19],[18.31,-11.05,3.12,1.47,3.17,.23],
-		[19.5,-10.63,1.6,1.4,4.1,.23],[-20.87,-8.64,1.74,1.55,1.9,-.22],
-		[-21.2,-.55,1.7,2.05,2.25,-.17],[-20.35,7.61,1.13,1.85,2.05,.12],
-		[-20.34,10.1,1.53,1.38,1.64,.19],[20.87,-7.3,1.55,2.05,2.38,-.14],
-		[20.82,.78,1.28,2.49,2.1,-.02],[20.66,4.31,1.57,1.28,1.85,.07],
-		[20.16,7.53,1.,2.42,2.47,.12],[20.73,11.26,1.53,1.92,2.95,-.05],
-		[-18.07,12.79,3.41,.99,1.13,.07],[-14.3,12.95,1.1,1.15,1.56,.02],
-		[-10.29,12.71,3.69,1.03,.72,-.04],[-5.33,13.02,1.91,.97,1.17,-.13],
-		[-1.61,12.77,2.32,1.21,.84,.09],[1.49,12.66,1.26,.91,1.12,.07],
-		[4.4,12.88,2.37,1.18,.93,.03],[8.7,12.84,2.72,.92,1.05,-.07],
-		[12.2,13.02,1.62,.97,1.34,.11],[16.2,12.77,3.33,1.09,.92,-.01]
-	]:
-		_bench(Vector3(data[0],-.074,data[1]),data[2],data[3],data[4],data[5])
-	var ledge:Vector3=origins.face
+	for side in [-1,1]:
+		var x := -30.
+		while x<31.:
+			var w:=rng.randf_range(1.51,3.61)
+			var z:=rng.randf_range(-15.1,-14.3) if side<0 else rng.randf_range(16.8,17.6)
+			var h:=rng.randf_range(1.64,4.1) if side<0 else rng.randf_range(.8,2.08)
+			_bench(Vector3(x,-.074,z),w,rng.randf_range(1.27,1.88),h,rng.randf_range(-.24,.2))
+			x+=w*1.54
+		for j in 7:
+			var p:=Vector3(side*rng.randf_range(28.,28.9),-.06,-4.16+j*3.12)
+			_bench(p,rng.randf_range(1.45,2.2),2.28,rng.randf_range(2.23,3.77),rng.randf_range(-.22,.19))
+	# Exposed overburden on the inside of the headland and the two
+	# disconnected work ledges. Keep the turning arcs open.
+	var ledge:Vector3=origins.terrace
+	for i in 3:
+		_bench(ledge+X*2.43*(i-1),1.42,1.1,[1.22,1.72,1.36][i],-.08+i*.09)
+	_bench(origins.tailings-X*1.21,1.21,1.17,2.26,-.16)
+	_bench(origins.tailings+X*1.1,1.26,1.02,1.68,.14)
+	ledge=origins.face
 	_bench(ledge-X*1.46,.98,.82,1.84,.17)
 	_bench(ledge+X*.05,1.06,.81,2.54,-.04)
 	_bench(ledge+X*1.77,.83,.99,1.76,-.25)
-	for x in [-19.5,-16.,-13.63,-10.8,-6.33,.3,4.34,8.2,11.,14.1,18.1]:
+	for x in [-24.8,-18.7,-14.64,-8.13,-5.02,.3,4.34,8.2,14.9,19.1,24.8]:
 		for j in 12:
-			var q:=Vector3(x+rng.randf_range(-1.29,1.39),-.057,-9.52+rng.randf_range(-.43,.34))
+			var q:=Vector3(x+rng.randf_range(-1.29,1.39),-.057,-12.75+rng.randf_range(-.43,.34))
 			_stone(q,rng.randf_range(.09,.41),rng.randf_range(.057,.31))
-	for p in [Vector3(-18,0,-8.85),Vector3(-8,0,-9.42),Vector3(12.41,0,-7.41),Vector3(19.51,0,3.6)]:
+	for p in [Vector3(-16,0,-9.61),Vector3(-7.5,0,-13.09),Vector3(11.46,0,3.12),Vector3(19.51,0,-13.45)]:
 		for side in [-1,1]:
 			b.pipe(p+X*.21*side,p+X*.21*side+UP*1.96,.038,RUST)
 		for k in 9:
@@ -525,6 +524,105 @@ func _service():
 	_crusher(origins.crusher)
 	_settling_pond(origins.cut)
 	_gantry(origins.gantry)
+	_stack(origins.stack)
+	_slaker(origins.slaker)
+	_duct(origins.duct)
+	_switch_house(origins.head)
+
+# Rejects pile up in the loading bay. Courses of cut blocks make the
+# pile read differently from the sawed benches on the quarry walls.
+func _stack(p:Vector3) -> void:
+	for z in 2:
+		for i in 5:
+			var base:=p+X*1.14*(i-2)+Z*1.18*(z-.5)
+			for side in [-1,1]:
+				var skid:Vector3=base+X*.36*side
+				b.box(skid+UP*.068,Vector3(.118,.161,1.13),RUST)
+			var h:=rng.randi_range(1,3)
+			for j in h:
+				var q:=base+UP*(.358+.46*j)
+				b.block(q,Vector3(1.06,.438,.992),.09,_pick([chalk,IVORY,DUST]),rng.randf_range(-.051,.051))
+			var top:=base+UP*(.16+.46*h)
+			for side in [-1,1]:
+				var strap:Vector3=top+X*.32*side
+				b.line(strap-Z*.5,strap+Z*.5,.066,IRON)
+				b.beam(strap+Z*.508,strap+Z*.508-UP*.46*h,.066,.026,IRON)
+
+# Return lines join the safety-coloured mixing columns beyond
+# the basin. Overflow pipes discharge back across its retaining wall.
+func _slaker(p:Vector3) -> void:
+	b.block(p+UP*.098,Vector3(6.87,.21,2.97),.34,slate)
+	for i in 3:
+		var base:=p+X*2.08*(i-1)+UP*.18
+		var h:=2.61 if i==0 else 2.07
+		b.pipe(base,base+UP*.65,.41,PLATE,12,.94)
+		b.pipe(base+UP*.65,base+UP*h,.927,DUST,12)
+		b.pipe(base+UP*h,base+UP*(h+.38),.966,VERDIGRIS,12,.329)
+		b.pipe(base+UP*(h+.38),base+UP*(h+.54),.23,IRON)
+		for y in [.61,.79,1.37,h-.09]:
+			var ring:Vector3=base+UP*y
+			b.pipe(ring,ring+UP*.108,.972,RUST if y==1.37 else TIN,12)
+		for side in [-1,1]:
+			var post:Vector3=base+X*.62*side+Z*.63
+			b.beam(post,post+UP*.7,.132,.135,IRON)
+		for j in (i+1):
+			var dash:=base+UP*1.79+Z*.931+X*.17*(j-i*.5)
+			b.box(dash,Vector3(.102,.33,.054),RED)
+		var pipe:=base+UP*.43
+		b.pipe(pipe,pipe+Z*1.34,.106,IRON)
+	b.pipe(p+X*2.32+Z*1.34+UP*.61,p-X*5.42+Z*1.34+UP*.61,.145,VERDIGRIS)
+	var elbow:=p-X*5.42+Z*1.34+UP*.61
+	b.pipe(elbow,elbow-Z*2.59,.145,VERDIGRIS)
+	b.pipe(elbow-Z*2.59,elbow-Z*2.59-UP*.59,.145,IRON)
+	for i in 7:
+		var u:=elbow+X*(.27+i*1.18)
+		b.pipe(u,u+X*.13,.184,TIN)
+		b.box(u-UP*.33,Vector3(.21,.64,.134),PLATE)
+	_lamp(p-X*3.31+Z*1.15,1.37)
+
+# A pair of clinker cooling drums on a common cradle. The two discharge
+# ends run at different heights to fit the narrow bench by the depot.
+func _duct(p:Vector3) -> void:
+	for row in 2:
+		var a:=p-X*2.95+Z*1.12*(row-.5)+UP*.74
+		var d:=X*5.88+UP*(.51-.27*row)
+		b.pipe(a,a+d,.472,PLATE if row else RUST,12)
+		for j in 9:
+			var ring:=a+d*(.048+.114*j)
+			b.pipe(ring,ring+d*.02,.531,TIN if j%3 else INK,12)
+			if j%3==0:
+				var foot:=Vector3(ring.x,0,ring.z)
+				b.box(foot+UP*ring.y*.28,Vector3(.35,ring.y*.61,1.),slate)
+		b.pipe(a+d,a+d+X*.16,.396,INK,12)
+		glow.pipe(a+d+X*.16,a+d+X*.18,.228,FIRE,12)
+		glow.pool(a+d+Z*.41,Vector2(1.27,.72),Color(FIRE,.56))
+	for side in [-1,1]:
+		var vent:Vector3=p+X*side*1.27-Z*.55+UP*.64
+		b.pipe(vent,vent+UP*1.86,.191,TIN)
+		b.pipe(vent+UP*1.75,vent+UP*1.86,.234,amber)
+		b.pipe(vent+UP*1.86,vent+UP*1.89,.191,INK)
+
+# The switch house watches both rims of the cut. A continuous row of
+# windows and a traversing access stair distinguish it from a depot.
+func _switch_house(p:Vector3) -> void:
+	b.block(p+UP*.52,Vector3(5.91,1.09,2.39),.08,PLATE)
+	b.box(p+UP*1.156,Vector3(6.08,.181,2.58),VERDIGRIS)
+	b.block(p+UP*1.74-X*.37,Vector3(4.29,1.04,2.28),.11,IRON)
+	b.block(p+UP*2.31-X*.37,Vector3(4.61,.139,2.47),.16,DUST)
+	for j in 9:
+		var window:=p+X*(.445*(j-4)-.37)+Z*1.155+UP*1.8
+		b.box(window,Vector3(.394,.555,.069),LAMP if j in [4,5,6] else VERDIGRIS)
+	for j in 6:
+		var step:=p+X*(3.11-.17*j)+Z*1.34+UP*(.11+.19*j)
+		b.box(step,Vector3(.187,.174,.58),TIN)
+	var mast:=p-X*1.61+UP*2.33
+	b.pipe(mast,mast+UP*1.93,.061,RUST)
+	glow.box(mast+UP*1.94,Vector3(.147,.138,.138),FIRE)
+	for j in 3:
+		var bar:=mast+UP*(.83+.39*j)
+		b.beam(bar-X*.31,bar+X*.31,.077,.058,IRON)
+	_lamp(p-X*2.81+Z*1.27,1.88)
+
 
 func _depot(p:Vector3):
 	# The road ends at the same droplet mark as the relief valves. Keep
@@ -540,7 +638,7 @@ func _depot(p:Vector3):
 			b.line(a,a+n*.201,.199,IVORY if (i+j)%2 else INK)
 	for side in [-1,1]:
 		_lamp(line+n*1.194*side,.86)
-	var body:=p+X*.562
+	var body:=p-X*.89
 	b.block(body+UP*.243,Vector3(2.04,.53,2.47),.291,IRON)
 	for side in [-1,1]:
 		var a:Vector3=body+Z*.759*side
@@ -586,16 +684,16 @@ func _depot(p:Vector3):
 func _rail():
 	# A narrow-gauge line beyond the playable boundary. Sleepers, ballast
 	# and a single direction of traffic keep it distinct from the lanes.
-	var track:=Z*10.55
-	b.box(track-UP*.041,Vector3(43.,.072,1.45),INK)
-	for i in 75:
-		var p:=track+X*.583*(i-37)
+	var track:=Z*14.02
+	b.box(track-UP*.041,Vector3(62.,.072,1.45),INK)
+	for i in 107:
+		var p:=track+X*.583*(i-53)
 		b.box(p+UP*.038,Vector3(.174,.11,1.21),PLATE)
 		if i%17==7:
 			_lamp(p+Z*.72,.49)
 	for side in [-1.,1.]:
-		b.box(track+Z*.385*side+UP*.136,Vector3(43.,.125,.116),TIN)
-		b.box(track+Z*.385*side+UP*.201,Vector3(43.,.039,.078),DUST)
+		b.box(track+Z*.385*side+UP*.136,Vector3(62.,.125,.116),TIN)
+		b.box(track+Z*.385*side+UP*.201,Vector3(62.,.039,.078),DUST)
 	var train:=Batch.new()
 	for k in 3:
 		var p:=track-X*1.86*k
@@ -657,7 +755,7 @@ func advance(time:float):
 		loads[i].position=belt_base.lerp(belt_top,fmod(time*.16+float(i)/loads.size(),1.))+UP*.18
 	for i in rollers.size():
 		rollers[i].rotation.z=(1-2*i)*fmod(time*1.51,TAU)
-	carts.position.x=fmod(time*1.17+12.7,48.)-21.
+	carts.position.x=fmod(time*1.17+12.7,68.)-31.
 	for i in sparks.multimesh.visible_instance_count:
 		var p:Vector3
 		var size:Vector3
@@ -729,7 +827,7 @@ func _plume(i:int,f:float) -> Vector3:
 
 static func _gust(i:int,j:int,f:float) -> Vector3:
 	var lift:=.129*sin(i*1.58+j+f*4.7)
-	return RIMS[i]+X*(6.4*f-j*.68)+UP*(lift+.107*j)+Z*(.08-.082*j)
+	return RIMS[i]*Vector3(1.4,1.,1.38)+X*(8.7*f-j*.68)+UP*(lift+.107*j)+Z*(.08-.082*j)
 
 func _wind(time:float):
 	var id:=0

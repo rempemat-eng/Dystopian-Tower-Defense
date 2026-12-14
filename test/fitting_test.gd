@@ -27,7 +27,7 @@ func _backflush() -> void:
 	for kit in [0, 1, 3]:
 		for valve in [true, false]:
 			var g := Game.new(0, 1, kit)
-			var point := g.map.road[g.map.SPILL_SITES[0] if valve else 39]
+			var point := g.map.road[g.map.SPILL_SITES[0] if valve else 91]
 			var duration := (10.0 if valve else 5.0) * (2.0 if kit == 3 else 0.5 if kit == 1 else 1.0)
 			var radius := (5.5 if valve else 4.0) * (1.5 if kit == 1 else 1.0)
 			var cost := 2 if kit == 3 else 1

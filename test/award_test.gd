@@ -193,11 +193,10 @@ func _checkpoint() -> void:
 	var sold := Profile._encode(g)
 	sold.sold_best.score = 9000000
 	check(Profile._decode(sold).run_summary() == g.run_summary(), "Sold support persists, and score is recomputed")
-	for row in old.towers:
-		for key in ["reel", "braking", "marks", "rescues", "salvage"]:
-			row.erase(key)
+	for key in ["reel", "braking", "marks", "rescues", "salvage"]:
+		var incomplete := old.duplicate(true)
+		incomplete.towers[1].erase(key)
+		check(Profile._decode(incomplete) == null, "Require a complete support record including " + key)
 	old.sold_best = {"type": "arc", "level": 1, "branch": -1, "damage": 40, "kills": 1}
-	check(Profile._decode(old) == null, "The current format must include reel state")
-	restored = Profile._decode(old, 0, 1)
-	check(restored.sold_best.score == 40 and not restored.tower_at(2).reel and restored.tower_at(2).marks == 0,
-		"Pre-award checkpoints keep damage, with no invented support")
+	check(Profile._decode(old) == null, "Sold support needs all award counters too")
+	check(Profile._decode(old, 0, 1) == null, "Pre-roadwork awards cannot restore a displaced board")

@@ -70,12 +70,12 @@ func _legacy() -> void:
 	_write({"version": 2, "records": [[], [null, {"stars": 2, "wins": 1, "best_water": 17}]],
 		"tutorial_complete": true, "kiln_complete": false, "checkpoint": old})
 	var p := Profile.new(path)
-	var continued := p.restore()
-	check(p.total_stars() == 2 and p.lesson_complete(0) and not p.lesson_complete(1), "v2 records and lessons")
-	check(continued != null and continued.sweep and not continued.free_spill, "Missing sweep uses the mode default and preserves a spent charge")
-	check(continued.fan.angle == -0.8, "Legacy bearing survives")
-	continued.sweep = false
-	check(p.save_run(continued) and not Profile.new(path).restore().sweep, "Relief can save sweep off")
+	check(p.total_stars() == 2 and not p.lesson_complete(0) and not p.lesson_complete(1), "Keep v2 records and reset drills")
+	check(p.restore() == null and "Roads" in p.checkpoint_notice, "Do not restore the v2 fan bearing on the new grades")
+	game.sweep = false
+	check(p.save_run(game), "Save a replacement Relief board")
+	var continued := Profile.new(path).restore()
+	check(not continued.sweep and not continued.free_spill and continued.fan.angle == -0.8, "Keep sweep off, spent charge and fan angle")
 	game = Game.new()
 	game.sweep = true
 	check(p.save_run(game) and Profile.new(path).restore().sweep, "Standard can save sweep on")
@@ -195,17 +195,15 @@ func _exchange() -> void:
 		_write({"version": 3, "checkpoint": old})
 		for iteration in 2:
 			var disk := Profile.new(path)
-			var run := disk.restore()
-			check(run != null and run.pickups.stolen == 1 and run.pickups.rebuilt == 2,
-				"Old Exchange losses separate two rebuilds from a Picker theft exactly once")
-			check(not run.challenge_met() and not run.ledger.repairs and not run.repairs, "Legacy saves preserve their goal and start without repair bills")
-			check(disk.save(), "Persist the migrated checkpoint")
+			check(disk.restore() == null and (not disk.checkpoint_notice.is_empty()) == (iteration == 0), "Discard the old Exchange once")
+			check(disk.save(), "Persist the migrated profile")
+		var current := Profile._encode(g)
 		for bad in [-1, 1.5, 4, "2", null]:
-			old.rules.rebuilds = bad
-			check(Profile._decode(old, 0, 3) == null, "Reject invalid old rebuild counts")
-		old.rules.rebuilds = 2
-		old.pickups.rebuilt = 1
-		check(Profile._decode(old, 0, 3) == null, "Reject conflicting rebuild counters")
+			current.rules.rebuilds = bad
+			check(Profile._decode(current) == null, "Reject invalid rebuild counts in a current save")
+		current.rules.rebuilds = 1
+		current.pickups.erase("rebuilt")
+		check(Profile._decode(current) == null, "Never infer rebuild counts from a theft total")
 
 
 func _repairs() -> void:
@@ -317,11 +315,7 @@ func _coast_migration() -> void:
 		"challenge_wins": {"coast": 7}, "checkpoint": old})
 	for iteration in 2:
 		var p := Profile.new(path)
-		var run := p.restore()
-		check(run != null and run.map.id == "coast" and not run.challenge and p.lesson_complete(run.stop),
-			"Version three Coast progress follows its map ID across both loads")
-		check(run.rules.escaped == 1 and not run.challenge_met() and run.last_leak == g.last_leak, "Do not invent a clean coast on migration")
-		check(not p.can_challenge(run.stop) and not p.challenge_wins(run.stop), "A tutorial or legacy counter grants no clear")
-		run.start_wave()
-		check(run.rules.pump(run, 0), "The regular Coast still has its pump")
+		check(p.stop == 3 and not p.lesson_complete(3), "Coast selection follows its map ID and its drill reopens")
+		check(p.restore() == null and (not p.checkpoint_notice.is_empty()) == (iteration == 0), "A pre-bridge Coast board cannot resume")
+		check(not p.can_challenge(3) and not p.challenge_wins(3), "A tutorial or legacy counter grants no clear")
 		check(p.save(), "Write migrated Coast progress")

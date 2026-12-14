@@ -38,16 +38,16 @@ func tap(key:String):
 	app.click(r.get_center())
 
 func check_opening():
-	# The placement card promises coverage on both approaches. Use real
+	# The placement card promises coverage above and below the bridge. Use real
 	# target selection with a single cab, independent of convoy order.
 	var g:=Game.new(STOP)
-	var site:Vector2=g.map.sites[2]
+	var site:Vector2=app.tutor.first_site(g.map)
 	var pick:String=app.tutor.COAST_TOWER
-	check(pick!="mortar" and g.build(site,pick),"Works opening teaches a new fit between the first two banks")
+	check(pick!="mortar" and g.build(site,pick),"Works opening covers the bridge")
 	var tower:Dictionary=g.towers.back()
 	var driver:=g._make_enemy(g.convoy.t,g.convoy.t.hp)
 	for i in 2:
-		var stretch:Vector2i=g.map.equipment.pockets[i]
+		var stretch:Vector2i=g.map.equipment.pockets[1] if i==0 else Vector2i(306,324)
 		var covered:=false
 		for j in range(stretch.x,stretch.y):
 			driver.distance=g.map.distances[j]
@@ -55,7 +55,7 @@ func check_opening():
 			if g._target(tower)==driver:
 				covered=true
 				break
-		check(covered,"Suggested tower covers the approach at bank %d"%(i+1))
+		check(covered,"Suggested tower covers bridge level %d"%(i+1))
 	for mode in 3:
 		var opening:=Game.new(STOP,mode)
 		check(opening.build(site,pick) and opening.start_wave(),"Suggested first tower is affordable in "+Game.MODES[mode])
@@ -77,7 +77,7 @@ func run():
 	check_opening()
 	check(app.lesson=="place" and live.map.id=="coast","Low Tide Works starts with a build prompt")
 	tap("mortar")
-	app.click(Map.screen(live.map.sites[2]))
+	app.click(Map.screen(app.tutor.first_site(live.map)))
 	check(app.lesson=="launch" and live.towers.back().type=="mortar","Marked spot accepts Stovepipe")
 	press(KEY_SPACE)
 	check(live.phase=="wave" and not app.lesson,"Ready for unassisted traffic")
@@ -131,7 +131,7 @@ func run():
 	check(drill.rules.pumped==0 and not drill.rules.flooded(0) and drill.rules.left>0,"Actual pump drains pocket one")
 	advance(26)
 	check(wet.afloat and wet.distance==beside,"Drained Tender waits off-road for a safe gap")
-	check(not dry.afloat and dry.jammed and dry.distance<buggy.distance and dry.distance>=drill.map.distances[29],"Second Tender queues in the drained stretch")
+	check(not dry.afloat and dry.jammed and dry.distance<buggy.distance and dry.distance>=drill.map.distances[drill.map.equipment.pockets[0].x],"Second Tender queues in the drained stretch")
 	check(drill.enemies.size()==5 and drill.towers.back().dealt==live.towers.back().dealt,"No practice shots or losses")
 	advance(13)
 	check(app.game==live and live.phase=="build" and not app.lesson and not app.wave_intro,"Back to the second build without automatic launch")

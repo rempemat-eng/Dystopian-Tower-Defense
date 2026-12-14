@@ -9,7 +9,8 @@ var rules: Rules
 var traffic: Traffic
 var outside: String
 const ORIGIN := Vector2(640,337)
-const SCALE := Vector2(32,24)
+const SCALE := Vector2(32,24)/1.4
+const ENTRY_LIMIT := 27.0
 const STEP := 18
 var id:String
 var title:String
@@ -116,6 +117,12 @@ static func screen(p:Vector2) -> Vector2:
 static func ground(p:Vector2) -> Vector2:
 	return (p-ORIGIN)/SCALE
 
+static func lift(height:float) -> Vector2:
+	return Vector2(0,height*sqrt(1.-.75*.75)*SCALE.x)
+
+static func actor(item:Dictionary) -> Vector2:
+	return screen(Vector2(item.x,item.z))-lift(item.get("height",0.))
+
 func distance_to_road(p:Vector2) -> float:
 	var best := INF
 	for seg in spans:
@@ -154,7 +161,7 @@ func valve(point:Vector2) -> int:
 	return -1
 
 func spill_site(point:Vector2) -> bool:
-	return point.is_finite() and absf(point.x)<=19.25 and (valve(point)>=0 or distance_to_road(point)<=1.18)
+	return point.is_finite() and absf(point.x)<=ENTRY_LIMIT and (valve(point)>=0 or distance_to_road(point)<=1.18)
 
 # Low wrecks, thin poles and flags cast no targeting shadow. The footprints
 # of the four tall machines and depot also drive the clipped range preview.

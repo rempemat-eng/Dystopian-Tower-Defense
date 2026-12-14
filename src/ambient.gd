@@ -23,17 +23,18 @@ func advance(time:float):
 		var color:Color
 		if i<14:
 			var f := fmod(time*.48+i*.38,1.)
-			pos = Vector3(-.7+2.14*cos(3.1*i+f*.51),.09,1.5+sin(1.34*i+f*.26))
+			pos = Vector3(14.+3.05*cos(3.1*i+f*.51),.09,-1.+1.64*sin(1.34*i+f*.26))
 			shape = Vector3(.09+sin(f*PI)*.33,.015,.049)
 			color = Color(.49,1.,.89,.48*sin(f*PI))
 		elif i<24:
 			var f := fmod(time*.65+i*.276,1.)
-			pos = Vector3(-.19+.27*cos(i*1.45)+f*f*1.07,1.31+f*1.46,-7.98+sin(i*3.5)*.26)
+			var oven := Vector2(-1.8,-9.23) if i%2 else Vector2(13.8,-5.64)
+			pos = Vector3(oven.x-.19+.27*cos(i*1.45)+f*f*1.07,1.31+f*1.46,oven.y+.25+sin(i*3.5)*.26)
 			shape = Vector3(.056,.082,.044)
 			color = Color(1,.43,.09,1.-f)
 		else:
 			var f := fmod(time*.17+i*.21,1.)
-			pos = Vector3(fmod(i*19.13,45.)-25+f*7,.18+.23*f,sin(i*2.27)*9+.19*sin(f*PI))
+			pos = Vector3(fmod(i*19.13,55.)-29+f*7,.18+.23*f,sin(i*2.27)*12+.19*sin(f*PI))
 			shape = Vector3(.11+.42*f,.024,.016)
 			color = Color(1,.63,.38,.42*sin(f*PI))
 		multimesh.set_instance_transform(i,Transform3D(Basis.from_scale(shape),pos))
@@ -43,9 +44,9 @@ func advance(time:float):
 # Let wind lift a thin sheet of dust in a few dry stretches. These are
 # depth-tested, translucent planes only a handspan over the actual sand.
 const WINDBEDS := [
-	Vector2(-20,-6), Vector2(-15,-3.9), Vector2(-12,3.8), Vector2(-18,6.2),
+	Vector2(-25,-6), Vector2(-16,-3.9), Vector2(-13,3.8), Vector2(-22,6.2),
 	Vector2(-9.3,-8.1), Vector2(-8,8.3), Vector2(-3,-2.4), Vector2(1.3,-8),
-	Vector2(1.2,5.7), Vector2(8.8,7.1), Vector2(9.2,-5.4), Vector2(10.3,.7)
+	Vector2(1.2,5.7), Vector2(10.8,9.6), Vector2(13.2,-7.4), Vector2(18.9,3.7)
 ]
 var veils := MultiMeshInstance3D.new()
 var veil_count:=3

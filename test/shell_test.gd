@@ -49,8 +49,15 @@ func run():
 	app.action("mortar")
 	app.click(Map.screen(Map.LAKE))
 	check(app.lesson=="place","An invalid placement teaches nothing")
-	app.click(Map.screen(Map.sites[2]))
+	app.click(Map.screen(app.tutor.first_site(app.game.map)))
 	check(app.lesson=="launch" and app.game.scrap==40,"Build instruction uses real shop")
+	var tower:Dictionary=app.game.towers.back()
+	for approach in app.game.map.traffic.cuts:
+		var driver:Dictionary=app.game._make_enemy(app.game.convoy.r,1)
+		driver.distance=approach
+		app.game._position(driver)
+		check(app.game._target(tower)==driver,"The marked site covers each trip through the crossing")
+		app.game.enemies.erase(driver)
 	app.action("pause")
 	app.action("settings")
 	app.action("resume")

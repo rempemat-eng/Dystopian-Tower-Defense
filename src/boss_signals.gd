@@ -53,7 +53,7 @@ static func paint(layer, e: Dictionary, time: float) -> void:
 
 
 static func rake_sites(map) -> Array[Vector2]:
-	return [map.road[91],map.lower[91],map.road[99],map.lower[99],map.road[108]]
+	return map.rules.rake_sites(map)
 
 
 static func _rake(layer, time: float) -> void:
@@ -117,7 +117,7 @@ static func _jack(layer, e: Dictionary, w: Dictionary, time: float) -> void:
 
 
 static func wake(e: Dictionary, u: float) -> PackedVector2Array:
-	var bow := Map.screen(Vector2(e.x,e.z))
+	var bow := Map.actor(e)
 	var axis := Vector2.from_angle(e.angle)
 	var edge := PackedVector2Array()
 	for j in range(-5,6):

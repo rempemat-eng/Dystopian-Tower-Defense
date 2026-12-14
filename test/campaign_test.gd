@@ -25,7 +25,7 @@ func run():
 	for kit in [0,1]:
 		for site in [true,false]:
 			var g:=Game.new(0,0,kit)
-			var at:Vector2=g.map.road[g.map.SPILL_SITES[0] if site else 39]
+			var at:Vector2=g.map.road[g.map.SPILL_SITES[0] if site else 91]
 			g.start_wave()
 			check(g.use_spill(at) and g.water==20 and not g.free_spill,"One free spill")
 			check(not g.use_spill(at),"Charge still spent")

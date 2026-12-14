@@ -236,10 +236,11 @@ func _setup(view:SubViewport,dimensions:Vector2i,origin:Vector2):
 	var camera := Camera3D.new()
 	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
 	camera.keep_aspect = Camera3D.KEEP_WIDTH
-	camera.far = 56
-	camera.size = dimensions.x/32.0
+	camera.far = 90
+	camera.size = 56. if view==self else dimensions.x/32.0
 	view.add_child(camera)
 	var center := Vector3((dimensions.x/2.0-origin.x)/32.0,0,(dimensions.y/2.0-origin.y)/24.0)
+	if view==self: center.z=(dimensions.y/2.0-origin.y)/Map.SCALE.y
 	camera.position = center + Vector3(0,.75,sqrt(1-.75*.75))*35
 	camera.look_at(center)
 	var env := Environment.new()
@@ -475,7 +476,7 @@ func _vehicle(e: Dictionary, time: float, dt: float) -> void:
 		rig.submerged = move_toward(rig.submerged,1.0 if e.burrowed else 0.0,dt*5.0)
 		h = lerpf(h,-.63,smoothstep(0,1,rig.submerged))
 		pitch += sin(PI*rig.submerged)*(-.185 if e.burrowed else .185)
-	rig.position = Vector3(e.x,h,e.z)
+	rig.position = Vector3(e.x,h+e.get("height",0.),e.z)
 	rig.rotation = Vector3(roll,yaw,pitch)
 	if rig.machine:
 		rig.machine.advance(e,time,dt)
@@ -492,7 +493,7 @@ func _vehicle(e: Dictionary, time: float, dt: float) -> void:
 			_active_plate(panel,i,i<e.get("armor",0),dt,rig.machine!=null)
 	if e.type!="kite":
 		var width:float = .46 if e.type=="bike" else (.99 if e.type=="boss" else .744)
-		_ground(rig,e.x,e.z,yaw,e.length*.664,width)
+		_ground(rig,e.x,e.z,yaw,e.length*.664,width,.069+e.get("height",0.))
 		rig.shade.visible = not e.burrowed
 
 static func _active_plate(panel:MeshInstance3D,index:int,attached:bool,dt:float,flank:=false) -> void:
@@ -542,6 +543,7 @@ func sync(game: Game,time: float) -> void:
 			stage_camera.environment.ambient_light_energy=.53
 		set_quality(_quality)
 	if _session != game.get_instance_id():
+		if scenery and scenery.has_method("bind_traffic"): scenery.bind_traffic(game.map.traffic)
 		for rig in instances.values():
 			rig.queue_free()
 		instances.clear()
@@ -575,8 +577,8 @@ func sync(game: Game,time: float) -> void:
 			wreck = _attach(key,"hauler")
 			wreck.scale = Vector3(.68,.52,.8)
 		wreck.rotation = Vector3(.25,-w.angle-.35,PI)
-		wreck.position = Vector3(w.x,.54,w.z)
-		_ground(wreck,w.x,w.z,-w.angle,.901,.639)
+		wreck.position = Vector3(w.x,.54+w.get("height",0.),w.z)
+		_ground(wreck,w.x,w.z,-w.angle,.901,.639,.069+w.get("height",0.))
 		wreck.seen = _frame
 	# One draw for all contact shadows. Compact away buried, airborne and
 	# retired rigs before upload, keeping the allocation between waves.

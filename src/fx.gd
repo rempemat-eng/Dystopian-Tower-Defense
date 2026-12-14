@@ -123,7 +123,7 @@ func _fly_scrap() -> void:
 			var f := (t-.82)/.18
 			flights.draw_arc(destination,11+7*f,0,TAU,24,Color(GOLD,1-f),2)
 			continue
-		var start := Map.screen(Vector2(fx.x,fx.z))-Vector2(0,47 if fx.get("flying",false) else 14)
+		var start := Map.actor(fx)-Vector2(0,47 if fx.get("flying",false) else 14)
 		var tip := _flight_point(start,destination,t)
 		var trail := _flight_point(start,destination,t-.022)
 		var tail := tip.move_toward(trail,21)
@@ -143,7 +143,7 @@ func _fly_scrap() -> void:
 # Estimate crowding in screen space: an empty bend stays quiet even when
 # the other side of the map is jammed. The falloff avoids grid boundaries.
 static func _point(item: Dictionary) -> Vector2:
-	return Map.screen(Vector2(item.x,item.z))
+	return Map.actor(item)
 
 func _pressure(p: Vector2) -> float:
 	var score := 0.0
@@ -166,7 +166,7 @@ func _survey(game: Game) -> void:
 	var cursor := to_local(app.cursor)
 	var nearest := 20.0*20.0
 	for e in game.enemies:
-		if e.x < Game.VISIBLE_FROM: continue
+		if absf(e.x) > -Game.VISIBLE_FROM: continue
 		var p := _point(e) - Vector2(0,47 if e.type=="kite" else 11)
 		var d := p.distance_squared_to(cursor)
 		if bars.has(e.id) and bars[e.id].has_point(cursor): d = 0.0
@@ -189,7 +189,7 @@ func _survey(game: Game) -> void:
 		_samples += 1
 	for fx in app.effects:
 		if fx.kind != "shot": continue
-		var p := Map.screen(Vector2(fx.tx,fx.tz))
+		var p := Map.screen(Vector2(fx.tx,fx.tz))-Map.lift(fx.get("target_height",0.))
 		_density[_samples] = Vector3(p.x,p.y,.42*(1.-fx.age/fx.duration))
 		_samples += 1
 	if game.enemies.size()+game.wrecks.size() < 5 and app.effects.size() < 5:
@@ -319,7 +319,7 @@ static func _priority_axis(priority: String) -> Vector2:
 
 func _sight(t: Dictionary, target: Dictionary) -> void:
 	var base := _point(t).round()
-	var end := Map.screen(Vector2(target.x,target.z))-Vector2(0,47 if target.type=="kite" else 11)
+	var end := Map.actor(target)-Vector2(0,47 if target.type=="kite" else 11)
 	var start := base-Vector2(0,_muzzle(t.type,t.level).y)
 	var dir := start.direction_to(end)
 	if start.distance_squared_to(end)>22*22:
@@ -371,11 +371,11 @@ func _puff(at: Vector2, size: float, color: Color) -> void:
 	draw_rect(Rect2(p.x-k,p.y+k,2*k,r-k),color)
 
 func _dust(e: Dictionary, time: float) -> void:
-	if e.type == "kite" or e.x < Game.VISIBLE_FROM: return
+	if e.type == "kite" or absf(e.x) > -Game.VISIBLE_FROM: return
 	if tier == 0 and not e.burrowed and not e.jammed:
 		_brakes(e,time)
 		return
-	var p := Map.screen(Vector2(e.x,e.z))
+	var p := Map.actor(e)
 	var travel := Vector2.from_angle(e.angle) * PERSPECTIVE
 	var dirt: bool = e.burrowed
 	var load := _pressure(p)
@@ -397,7 +397,7 @@ static func _lights(e: Dictionary) -> PackedVector2Array:
 	if not e.jammed or e.type == "kite" or e.burrowed:
 		return []
 	var tail := Vector2.from_angle(e.angle)
-	var center := Map.screen(Vector2(e.x,e.z) - tail*e.length*.44)
+	var center := Map.screen(Vector2(e.x,e.z) - tail*e.length*.44)-Map.lift(e.get("height",0.))
 	center.y -= 9 if e.type != "boss" else 14
 	if e.type == "bike":
 		return [center.round()]
@@ -413,7 +413,7 @@ func _brakes(e: Dictionary, time: float) -> void:
 			draw_rect(Rect2(lamp-Vector2(2,1),Vector2(4,2)),Color(LIGHT,.7+.26*sin(time*12)))
 	if e.exposed>0 and e.type=="crawler":
 		# Core drill reveals the burrower's exact position through the soil.
-		var p := Map.screen(Vector2(e.x,e.z))
+		var p := Map.actor(e)
 		draw_set_transform(p,0,PERSPECTIVE)
 		for i in 4:
 			draw_arc(Vector2.ZERO,21,i*PI*.5+.14,i*PI*.5+.97,9,Color(GOLD,minf(1,e.exposed*3)),3)
@@ -460,7 +460,7 @@ func _outrun(e: Dictionary, time: float) -> void:
 		draw_polyline(stripe,paint,4)
 		draw_polyline(stripe,LIGHT,1)
 	if not preparing:
-		var p := Map.screen(Vector2(e.x,e.z))
+		var p := Map.actor(e)
 		var aim := Vector2.from_angle(e.angle)
 		for i in 8:
 			var t := fmod(time*3.2+i/8.,1.)
@@ -501,7 +501,7 @@ func _breakup(p: Vector2, t: float, armor: bool) -> void:
 		draw_line(at-edge*.8,at,Color(LIGHT,1-t*t),2)
 
 func _smoke(w: Dictionary, time: float) -> void:
-	var p := Map.screen(Vector2(w.x,w.z))
+	var p := Map.actor(w)
 	var fade := 1.-.58*_pressure(p)
 	var amount := _count(6)
 	for i in amount:
@@ -527,7 +527,7 @@ static func _delay_caption(e: Dictionary) -> String:
 	return "DELAY  %.1f / %d s"%[floorf(e.delay*10)/10,Game.DELAY_LIMIT]
 
 func _vent(e: Dictionary) -> void:
-	var engine:Vector2 = Map.screen(Vector2(e.x,e.z)) + Vector2.from_angle(e.angle)*PERSPECTIVE*e.length*7
+	var engine:Vector2 = Map.actor(e) + Vector2.from_angle(e.angle)*PERSPECTIVE*e.length*7
 	engine.y -= 11 if e.type!="boss" else 17
 	draw_circle(engine,12+sin(app.clock*8)*2,Color(EMBER,.42))
 	draw_circle(engine,7,Color(GOLD,.58))
@@ -642,8 +642,8 @@ static func _cable_path(a: Vector2, b: Vector2, progress: float) -> PackedVector
 	return points
 
 func _cable(w: Dictionary, picker: Dictionary, time: float) -> void:
-	var cab := Map.screen(Vector2(picker.x,picker.z)) - Vector2(0,13)
-	var hitch := Map.screen(Vector2(w.x,w.z)) - Vector2(0,11)
+	var cab := Map.actor(picker) - Vector2(0,13)
+	var hitch := Map.actor(w) - Vector2(0,11)
 	var f := _hook_progress(w,picker)
 	var path := _cable_path(cab,hitch,f)
 	if cab.distance_squared_to(path[-1]) < 2:
@@ -670,7 +670,7 @@ func _snap(p: Vector2, t: float) -> void:
 		_sparks(tip,Vector2(side,-1),t,GOLD,4,18)
 
 func _wreck(w: Dictionary, driver: Dictionary, time: float) -> void:
-	var p := Map.screen(Vector2(w.x,w.z)).round()
+	var p := Map.actor(w).round()
 	var repair := Exchange.rebuilding(driver)
 	var hover: bool = not repair and to_local(app.cursor).distance_squared_to(p) < 22*22
 	var tint := EMBER if w.hooked else GOLD
@@ -763,6 +763,7 @@ func _wash(spill: Dictionary, time: float) -> void:
 func _wet_lane(road:Array,center:Vector2,reach:float,secondary:=false):
 	for i in range(0,road.size()-1,2):
 		if secondary and app.game.map.lower_distances[i]>=app.game.map.merge:break
+		if app.game.rules.elevation(app.game.map,app.game.map.lengths(int(secondary))[i]) > .35: continue
 		var point:Vector2 = road[i]
 		if center.distance_squared_to(point) >= reach*reach: continue
 		var dir := point.direction_to(road[i+1])
@@ -819,7 +820,7 @@ func _crossfire(fx: Dictionary, end: Vector2) -> float:
 	return _pressure(end)
 
 func _shot(fx: Dictionary, p: Vector2, t: float) -> void:
-	var q := Map.screen(Vector2(fx.tx,fx.tz))
+	var q := Map.screen(Vector2(fx.tx,fx.tz))-Map.lift(fx.get("target_height",0.))
 	var aim := (q-p) / Map.SCALE
 	var jumping: bool = fx.get("jump",false)
 	if jumping:
@@ -1096,7 +1097,7 @@ func _reward(fx: Dictionary) -> void:
 		return
 	var t := clampf(fx.age / fx.duration,0,1)
 	var alpha := minf(1,4*(1-t))
-	var p := Map.screen(Vector2(fx.x,fx.z)) - Vector2(0,23+28*t)
+	var p := Map.actor(fx) - Vector2(0,23+28*t)
 	var label := "%+d" % int(fx.get("value",0))
 	var tint := GOLD
 	var width := 34

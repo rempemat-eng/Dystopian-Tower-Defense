@@ -39,7 +39,7 @@ void fragment() {
 		}
 	}
 	if (!channel) {
-		float edge = max(abs(p.y)-8.95,abs(p.x)-19.06);
+		float edge = max(abs(p.y)-12.81,abs(p.x)-26.93);
 		float surf = 1.-smoothstep(.04,1.15,abs(edge-.117*lee-.224*swell));
 		foam = max(foam,surf*smoothstep(-.52,.63,ripple+swell*.91)*.81);
 	}

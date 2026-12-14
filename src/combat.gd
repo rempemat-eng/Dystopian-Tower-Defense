@@ -13,7 +13,7 @@ const DUST_RADIUS := Fan.DUST_RADIUS
 const DUST_REACH := Fan.DUST_REACH
 
 const TICK := 1.0 / 60
-const VISIBLE_FROM := -19.25
+const VISIBLE_FROM := -RoadMap.ENTRY_LIMIT
 const STANDARD_MARK := 1
 const PARTS_MARK := 2
 const PRIORITIES := ["first", "last", "strongest", "weakest"]
@@ -170,7 +170,7 @@ static func _in_range(a: Dictionary, b: Dictionary, radius: float) -> bool:
 
 
 static func _targetable(type: String, enemy: Dictionary) -> bool:
-	if enemy.x < VISIBLE_FROM:
+	if absf(enemy.x) > -VISIBLE_FROM:
 		return false
 	if type == "mortar":
 		return enemy.type != "kite"
@@ -385,6 +385,7 @@ func _trace(tower: Dictionary, enemy: Dictionary, source: Dictionary, extra: Str
 		"tower_id": tower.id, "target_id": enemy.id, "level": tower.level,
 		"branch": tower.branch, "radius": radius,
 		"jump": not source.is_empty(), "origin_flying": origin.type == "kite",
+		"height": origin.get("height",0.), "target_height": enemy.get("height",0.),
 		"tx": enemy.x, "tz": enemy.z, "flying": enemy.type == "kite"
 	})
 
@@ -396,7 +397,7 @@ func _hit(tower: Dictionary, enemy: Dictionary, damage: int, show_shot := true, 
 		_trace(tower, enemy, source, extra, tower.radius if radius < 0.0 else radius)
 	if enemy.armor > 0:
 		enemy.armor -= 1
-		events.append({"kind": "plate", "x": enemy.x, "z": enemy.z})
+		events.append({"kind": "plate", "height": enemy.get("height",0.), "x": enemy.x, "z": enemy.z})
 		return
 	match tower.type:
 		"arc":

@@ -40,7 +40,7 @@ func _earth(p:Vector2) -> Color:
 	var bend := sin(.31*p.x+.21*p.y)+.52*sin(.73*p.x-.4*p.y)
 	var grade := silt.get_noise_2d(p.x,p.y*1.76+bend)
 	var grit := silt.get_noise_2d(p.x*2.9,p.y*9.8)
-	var rim := smoothstep(6.8,11.9,absf(p.y)) + .68*smoothstep(14.8,20.7,absf(p.x))
+	var rim := smoothstep(10.5,16.85,absf(p.y)) + .68*smoothstep(21.3,29.91,absf(p.x))
 	var salt := 1.0-smoothstep(.85,1.73,((p-Map.LAKE)/Map.BASIN).length()+.18*grade)
 	var seam := smoothstep(.1,.76,grade + .17*grit)
 	var depth := .57 + .21*grade + .16*grit + .1*seam - .32*rim + .29*salt
@@ -53,15 +53,15 @@ func _sand():
 	clay.offsets = PackedFloat32Array([0,.22,.38,.64,.79,1])
 	clay.colors = PackedColorArray([c("713537"),c("9e5133"),c("b87440"),c("d1914f"),c("dfad68"),c("e5c17f")])
 	var prev := PackedColorArray()
-	for j in 62:
+	for j in 69:
 		var row := PackedColorArray()
-		for i in 89:
-			var p := Vector2(i*.5-22,j*.5-14)
+		for i in 91:
+			var p := Vector2(i*.7-31.5,j*.7-22.4)
 			row.append(_earth(p))
 			if i==0 or j==0: continue
 			var a := at(p,-.06)
-			var r := Vector3.RIGHT*.5
-			var d := Vector3.BACK*.5
+			var r := Vector3.RIGHT*.7
+			var d := Vector3.BACK*.7
 			b.quad(a-r-d,a-d,a,a-r,row[i])
 			b.colors[-6] = prev[i-1]
 			b.colors[-5] = prev[i]
@@ -70,8 +70,8 @@ func _sand():
 		prev = row
 	# Tapered drifts with a small slip face. Grease, dust and repairs near
 	# the road are drawn above this layer.
-	for i in 375:
-		var p := Vector2(rng.randf_range(-21,21),rng.randf_range(-11,11))
+	for i in 516:
+		var p := Vector2(rng.randf_range(-30,30),rng.randf_range(-16,16))
 		var tone := _earth(p)
 		var length := rng.randf_range(.28,1.52)
 		var ridge := at(p,-.056+i*.000031)
@@ -85,8 +85,8 @@ func _sand():
 		b.triangle(rear,ridge-across*.38,crest,tone.lerp(c("893e36"),.27))
 		if i%3==0:
 			b.line(rear+across*.7,crest+across,.035,tone.lerp(c("ffd78e"),.29))
-	for i in 470:
-		var p := Vector2(rng.randf_range(-20,20),rng.randf_range(-11,11))
+	for i in 616:
+		var p := Vector2(rng.randf_range(-28,28),rng.randf_range(-16,16))
 		if Map.distance_to_road(p)<1.3 or ((p-Map.LAKE)/Map.BASIN).length()<1.12: continue
 		for j in 3:
 			var pos := p+Vector2(rng.randf_range(-.23,.23),rng.randf_range(-.12,.12))
@@ -120,7 +120,7 @@ func _road(route:Array,first:int,last:int):
 			section.append(p+n*(offset+(rng.randf_range(-.13,.13) if absf(offset)>1.23 else 0))+UP*(h-p.y))
 		if i>first:
 			length += old.distance_to(p)
-			var palette := ["b76c40","935536","472f36","704940","624944","503f3c","624b44"]
+			var palette := ["bd7041","976042","352833","5a3f3b","45383c","393038","504041"]
 			for j in 14:
 				var col := c(palette[mini(j,13-j)])
 				b.quad(previous[j],section[j],section[j+1],previous[j+1],col)
@@ -137,7 +137,7 @@ func _road(route:Array,first:int,last:int):
 				for k in 4:
 					var point := p+n*rng.randf_range(-.65,.65)
 					b.line(point,point-d*rng.randf_range(.09,.39),.03,c("392f34"))
-			if -3.8 < p.x and p.x<2.6 and p.z< -3 and (i-first)%3==0:
+			if 81 < i and i < 101 and (i-first)%3==0:
 				# Salvaged rail on the high side of the spillway.
 				var signum := -1
 				var base := p+n*signum*1.06
@@ -249,8 +249,8 @@ func _border():
 		[4.26,11.75,1.45,1.29,1.2,-.31,2],[5.77,11.74,1.21,1.22,1.05,.01,2],
 		[7.93,12.34,1.56,1.12,.82,.28,2],[11.64,12.2,3.71,1.39,.87,.04,1],
 		[15.18,12.09,1.81,1.18,1.43,.13,1],[18.37,12,2.56,1.66,2.04,-.15,0],
-		[-20.7,-9.02,1.47,1.57,2.88,.13,0],[-21.2,-.68,1.86,3.04,1.48,.07,2],
-		[-20.7,1.91,1.76,1.27,3.45,-.18,0],[-21.2,4.17,1.64,1.72,2.5,.27,0],
+		[-20.7,-9.02,1.47,1.57,2.88,.13,0],[-21.2,-1.38,1.86,2.89,1.48,.07,2],
+		[-20.7,-5.91,1.76,1.27,3.45,-.18,0],[-21.2,6.17,1.64,1.72,2.5,.27,0],
 		[-20.9,8.74,1.82,2.97,2.92,-.1,1],[20.83,-8.82,1.58,2.72,2.71,-.29,2],
 		[21.04,-6.13,1.47,1.11,4.37,.1,0],[21.1,-3.1,1.9,2.28,1.96,-.15,2],
 		[21.4,.74,1.63,2.73,3.27,.04,2],[21.43,5.7,1.61,2.52,2.22,.1,1],
@@ -261,15 +261,15 @@ func _border():
 		[-16.,-10.23,2.24,.64,.87,-.35,2],[-6.7,-11.23,1.4,1,3.6,.44,0],
 		[7.31,-10.66,1.11,.73,.83,-.04,1],[13.8,-11.68,1.43,1.68,1.27,-.46,1]
 	]:
-		_ledge(slab[0],slab[1],slab[2],slab[3],slab[4],slab[5],slab[6])
+		_ledge(slab[0]*1.4,slab[1]*1.35,slab[2]*1.4,slab[3]*1.35,slab[4]*1.19,slab[5],slab[6])
 	# Collapsed sections. These talus fans ease the transition to open sand.
 	for center in [Vector2(-18.5,-9.97),Vector2(-12.3,-9.58),Vector2(-10.5,-9.57),
 			Vector2(-4.4,-9.74),Vector2(4.5,-10),Vector2(8.4,-10.44),Vector2(13.5,-10.1),
 			Vector2(18.1,-9.6),Vector2(-18.7,9.8),Vector2(-14.7,10.6),Vector2(-9.54,10.28),
 			Vector2(-4.3,10.9),Vector2(3.8,10.25),Vector2(6.2,10.1),Vector2(17.9,9.9),
-			Vector2(-19.68,2.4),Vector2(19.92,-6.84)]:
+			Vector2(-19.68,-2.4),Vector2(19.92,-6.84)]:
 		for i in 11:
-			var p:Vector2 = center+Vector2(rng.randf_range(-1.32,1.23),rng.randf_range(-.44,.55))
+			var p:Vector2 = center*Vector2(1.4,1.35)+Vector2(rng.randf_range(-1.32,1.23),rng.randf_range(-.44,.55))
 			var r := rng.randf_range(.1,.68) if i<4 else rng.randf_range(.08,.25)
 			_rock(p,r,r*rng.randf_range(.48,1.35))
 	for p in Map.CACTI:
@@ -289,23 +289,102 @@ func _cactus(p:Vector2,h:float):
 		if s: b.box(q-Vector3(s*.14,0,0),Vector3(.4,.154,.148),tint)
 
 func _industry():
-	# Pipeline at the southern edge and poles running to the depot.
-	for z in [9.85,10.24]:
-		b.box(Vector3(13,.18,z),Vector3(12,.31,.31),c("76534a"))
-		b.box(Vector3(13,.34,z-.07),Vector3(12,.044,.14),c("b48160"))
-		for x in range(7,20):
-			b.box(Vector3(x,.18,z),Vector3(.13,.46,.44),c("43333c"))
-	for sx in [-.564,.564]:
-		var previous := Vector3.ZERO
-		for i in 17:
-			var t := i/16.0
-			var p := Vector3(18.5+.4*t+sx,2.97-2.5*t*(1-t),-3.6+t*3.8)
-			if i: b.line(previous,p,.042,c("292230"))
-			previous = p
-	# Entry arrows.
-	for x in [-19.68,-19.22,-18.76]:
-		for d in [-1,1]:
-			b.line(Vector3(x,.044,-5.6+d*.51),Vector3(x+.32,.044,-5.6),.145,c("ffe891"))
+	# The depot's return main and the bare pressure pipe share a saddle.
+	for z in [12.45,12.97]:
+		b.box(Vector3(-1,.18,z),Vector3(49,.36,.36),c("583c3d"))
+		b.box(Vector3(-1,.34,z),Vector3(49,.12,.29),c("397779" if z<12.7 else "bd6840"))
+		for x in range(-25,24,2):
+			b.box(Vector3(x,.24,z),Vector3(.16,.53,.52),c("43333c"))
+			b.box(Vector3(x,.49,z),Vector3(.16,.06,.34),c("9e7852"))
+	# Twin sand filters feed the boiler from either side of the red isolator.
+	var valve := Map.SCENERY[16][1] as Vector2
+	for side in [-1,1]:
+		var x:float=valve.x+1.22*side
+		var z:=valve.y
+		var foot:=b.ring(x,-.03,z,.61,.61,10)
+		for band in [[.18,.61,"453344"],[.28,.48,"cab794"],[1.57,.48,"247382"],
+				[1.71,.5,"f2cc8a"],[1.82,.46,"423843"],[1.97,.22,"d2985b"]]:
+			var top:=b.ring(x,band[0],z,band[1],band[1],10)
+			b.band(foot,top,c(band[2]))
+			foot=top
+		b.cap(foot,c("ffe1a6"))
+		b.box(Vector3(x,.99,z+.48),Vector3(.11,1.,.06),c("ded29c"))
+		b.box(Vector3(x,.63,z+.51),Vector3(.11,.39,.05),c("ff703b"))
+	b.box(at(valve,.39),Vector3(3.,.21,.21),c("89543e"))
+	for poles in [[7,8],[13,14]]:
+		var start := at(Map.SCENERY[poles[0]][1],2.97)
+		var end := at(Map.SCENERY[poles[1]][1],2.97)
+		for sx in [-.564,.564]:
+			var previous := Vector3.ZERO
+			for i in 17:
+				var t := i/16.0
+				var p := start.lerp(end,t)+Vector3(sx,-2.5*t*(1-t),0)
+				if i: b.line(previous,p,.042,c("292230"))
+				previous=p
+	_header()
+	_crossroads()
+	# Pairs of worn chevrons give the direction on both approaches.
+	for i in [11,49,97,117,136,183,211,254,280,312]:
+		var along := at(Map.road[i].direction_to(Map.road[i+1]),0)
+		var lateral := along.cross(UP)
+		for j in 2:
+			var point:=at(Map.road[i],.058)+along*(j*.43)
+			for side in [-1,1]:
+				b.line(point+lateral*(.4*side),point+along*.29,.126,c("ffd689"))
+
+func _crossroads():
+	# Flush, octagonal load plate with a cross-hatched keep-clear box.
+	# Extending above the camber of BOTH ribbons prevents coplanar shimmer.
+	b.cap(b.ring(0,.059,0,1.84,1.84,8,PI/8),c("322934"))
+	b.cap(b.ring(0,.061,0,1.56,1.56,8,PI/8),c("473d42"))
+	for k in [-1,1]:
+		var axis := Vector3(k,0,1).normalized()
+		var side := axis.cross(UP)
+		for lane in [-1,1]:
+			var start:Vector3 = UP*.066+side*lane*.88
+			b.line(start-axis*1.34,start+axis*1.34,.096,c("fac571"))
+		for j in [-1,0,1]:
+			var stripe:Vector3 = UP*.064+side*j*.45
+			b.line(stripe-axis*.8,stripe+axis*.8,.043,c("c18956"))
+		var bar := UP*.068-axis*2.22
+		for i in 5:
+			var tooth := bar+side*(i-2)*.346
+			b.line(tooth,tooth+axis*.22,.194,c("f7d697"))
+
+func _header():
+	# Twin flocculation drums feed the pump jack west of the crossing.
+	var pad := Map.SCENERY[12][1] as Vector2
+	b.box(at(pad,.005),Vector3(5.2,.15,2.88),c("634d49"))
+	for side in [-1,1]:
+		var x:float=pad.x+1.54*side
+		var z:=pad.y
+		var prev:=b.ring(x,.08,z,1,1,12)
+		for row in [[.26,.98,"362c36"],[.35,.94,"bd8b61"],[1.31,.94,"255669"],
+				[1.44,.95,"f0c371"],[1.56,.92,"272736"],[1.58,.83,"8c6956"],[1.8,.24,"325261"]]:
+			var rim:=b.ring(x,row[0],z,row[1],row[1],12)
+			b.band(prev,rim,c(row[2]))
+			prev=rim
+		b.cap(prev,c("deb360"))
+		for j in 7:
+			b.box(Vector3(x,.26+j*.185,z+.964),Vector3(.4,.052,.07),c("c0aa76"))
+		for k in [-1,1]:
+			b.box(Vector3(x+.225*k,.93,z+.964),Vector3(.056,1.62,.073),c("5d4141"))
+		b.box(Vector3(x,.24,z-1.9),Vector3(.24,.24,2.13),c("543331"))
+		b.box(Vector3(x,.36,z-1.9),Vector3(.13,.07,2.13),c("d5884d"))
+	# Gauge shelter at the reservoir intake. The pipe stays inside the basin.
+	for z in [-.18,.29]:
+		b.box(Vector3(15.52,.16,z),Vector3(4.62,.16,.22),c("284753"))
+		b.box(Vector3(15.52,.25,z),Vector3(4.62,.08,.16),c("b38457"))
+		for j in 6:
+			b.box(Vector3(13.43+j*.76,.24,z),Vector3(.13,.18,.27),c("3a3641"))
+	b.box(Vector3(13.53,.32,.05),Vector3(1.1,.18,1.38),c("4a3941"))
+	b.box(Vector3(13.53,.77,.05),Vector3(.78,.76,.95),c("b76835"))
+	b.box(Vector3(13.53,1.13,.05),Vector3(1.1,.22,1.3),c("7a462f"))
+	for row in range(5):
+		b.box(Vector3(13.53,1.25,.05+(row-2)*.25),Vector3(1.12,.08,.215),c("eeb55a"))
+	b.box(Vector3(13.23,1.42,-.29),Vector3(.15,.44,.15),c("2d3841"))
+	b.box(Vector3(13.23,1.61,-.29),Vector3(.22,.11,.22),c("e94523"))
+	b.box(Vector3(13.53,.88,.55),Vector3(.56,.28,.088),c("293644"))
 
 func _wear():
 	# Repaired stretches, chewed-up shoulders and braking marks at tight bends.
@@ -328,7 +407,7 @@ func _wear():
 		for j in 3:
 			var q := p+n*rng.randf_range(-.84,.84)
 			b.line(at(q,.039),at(q+d*rng.randf_range(.04,.14),.039),.032,pick(["75544a","49383a","835b49"]))
-		if i in [54,132,192,300,379,425]:
+		if i in [32,72,146,177,218,278]:
 			for s in [-1,1]:
 				for j in 9:
 					var u := Map.road[i+j]
@@ -336,19 +415,19 @@ func _wear():
 					var off:Vector2 = n*s*.45
 					b.line(at(u+off,.045),at(v+off,.045),.077,c("443438"))
 	# Riveted plates on the narrow causeway beside the reservoir.
-	for i in range(245,266):
+	for i in range(180,193):
 		var center := at(Map.road[i],.057)
 		var axis := at(Map.road[i].direction_to(Map.road[i+1]),0)
 		var lateral := axis.cross(UP)
 		var yaw := atan2(-axis.z,axis.x)
 		for side in [-1,1]:
 			var rail:Vector3 = center+lateral*side*1.1
-			b.box(rail,Vector3(.255,.17,.17),c("533e39"),yaw)
+			b.box(rail,Vector3(.48,.17,.17),c("533e39"),yaw)
 			if i%4==0:
 				b.box(rail+.17*UP,Vector3(.13,.41,.18),c("322633"),yaw)
 				b.box(rail+.35*UP,Vector3(.15,.065,.2),c("ffb645"),yaw)
-			b.box(rail+.23*UP,Vector3(.25,.109,.1),c("9f6240"),yaw)
-		if i in [245,246,264,265]:
+			b.box(rail+.23*UP,Vector3(.49,.109,.1),c("9f6240"),yaw)
+		if i in [180,181,191,192]:
 			b.box(center,Vector3(.23,.018,2.1),c("463942"),yaw)
 			for side in range(-4,5):
 				b.box(center+lateral*.215*side+.014*UP,Vector3(.16,.021,.088),c("d09551"),yaw+.4)
@@ -377,20 +456,12 @@ func _footings():
 			b.cap(ring,[base_color,c("924736"),c("5a3032"),c("422834")][j])
 	for cactus in Map.CACTI:
 		b.cap(b.ring(cactus.x+.18,-.026,cactus.y+.04,.64,.34,7),c("7c3b34"))
-	# The disused water main runs from the weigh house to the basin.
-	for x in [-1.68,-1.35]:
-		for i in 7:
-			var z := 3.77+i*.57
-			b.box(Vector3(x,.064,z),Vector3(.25,.18,.58),c("775044"))
-			b.box(Vector3(x-.053,.163,z),Vector3(.12,.021,.57),c("bf7651"))
-			if i%2==0:
-				b.box(Vector3(x,.104,z-.24),Vector3(.31,.28,.085),c("40323b"))
 	# Interrupted service tracks between the machinery and the road.
-	_tracks([Vector2(-15.9,7.43),Vector2(-12.48,8.04),Vector2(-10.85,7.88),Vector2(-8.24,5.36)])
-	_tracks([Vector2(-4.63,4.06),Vector2(-3.8,5.86),Vector2(-3.57,7.83),Vector2(.65,8.62)])
-	_tracks([Vector2(17.4,5.45),Vector2(14.32,5.66),Vector2(11.43,8.72),Vector2(13.81,9.6)])
-	_tracks([Vector2(-11.54,-5.2),Vector2(-11.82,-6.52),Vector2(-16.31,-8.31),Vector2(-13.21,-2.86)])
-	_tracks([Vector2(5.67,-7.48),Vector2(7.77,-7.9),Vector2(8.23,-5.25),Vector2(8.81,-3.77)])
+	_tracks([Vector2(-8.41,10.54),Vector2(-9.4,10.18),Vector2(-10.5,9.9),Vector2(-11.8,8.42)])
+	_tracks([Vector2(-14.6,-1.2),Vector2(-16.1,.2),Vector2(-17.5,.54),Vector2(-20.1,.11)])
+	_tracks([Vector2(17.4,2.18),Vector2(18.1,4.7),Vector2(19.43,5.32),Vector2(20.47,6.03)])
+	_tracks([Vector2(-11.54,-3.2),Vector2(-11.82,-6.52),Vector2(-14.31,-8.31),Vector2(-17.21,-8.86)])
+	_tracks([Vector2(1.65,11.13),Vector2(2.66,8.6),Vector2(5.12,7.31),Vector2(7.7,6.18)])
 
 func _tracks(points:Array[Vector2]):
 	var trail := Curve2D.new()

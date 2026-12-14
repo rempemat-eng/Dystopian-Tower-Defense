@@ -98,7 +98,7 @@ func rapid_input():
 	app.new_run()
 	await redraw()
 	var g: Game = app.game
-	var site := Map.screen(Vector2(-10.77, 2.55))
+	var site := Map.screen(Vector2(.06,3.49))
 	mouse(app.overlay.controls.repeater.get_center(), true)
 	key(KEY_3)
 	mouse(site, false)
@@ -276,7 +276,8 @@ func challenges():
 			# Full opening wave at 2x, compared against a separate 1x simulation.
 			var control := Profile.new(path).restore()
 			control.start_wave()
-			for i in 450:
+			# Allow two minutes for the longest Relief approach.
+			for i in 600:
 				if g.phase != "wave":break
 				app._process(.1)
 				control.step(.1)

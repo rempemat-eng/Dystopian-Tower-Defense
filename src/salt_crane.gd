@@ -14,7 +14,7 @@ const CAP:=Color("f7e8c1")
 const TEAL:=Color("1b7878")
 const JOINT:=Vector3(0,1.52,-.71)
 const TIP:=Vector3(3.51,1.494,0)
-const REST:=-2.876
+const REST:=-.36
 var map: MapDef
 var arm:MeshInstance3D
 var wire:MeshInstance3D

@@ -10,6 +10,10 @@ func setup(_game) -> void:
 	pass
 
 
+func elevation(_map, _distance: float) -> float:
+	return 0.0
+
+
 func build_reason(_map, _point: Vector2) -> String:
 	return ""
 

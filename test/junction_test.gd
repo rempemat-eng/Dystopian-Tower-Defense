@@ -9,6 +9,7 @@ var failed := 0
 func _initialize() -> void:
 	quit(1)
 	_entrances()
+	_benches()
 	_wrecks()
 	_hook_and_drop()
 	_tow_to_exit()
@@ -149,7 +150,7 @@ func _delay() -> void:
 func _stopped_tipper() -> void:
 	var g := Game.new(1)
 	var m := g.map.merge
-	g.aim_fan(-PI / 2.0)
+	g.aim_fan(PI / 2.0)  # Aim away from both north-facing inlets.
 	_wreck(g, 0, m + 0.4)
 	var picker := _car(g, "s", 0, m - 0.8)
 	var tipper := _car(g, "t", 1, m - Traffic.THROAT)
@@ -203,3 +204,51 @@ func _full_train() -> void:
 		if g.phase != "wave": break
 	_check(spaced and exclusive and budget, "Full Drought finale preserves both shoulder gaps, the single admission and each delay budget")
 	_check(g.phase == "won" and g.final_leaks == count and not g.challenge_met(), "Every unopposed vehicle reaches the depot exactly once")
+
+func _benches() -> void:
+	var g := Game.new(1)
+	var m := g.map
+	_check(m.road[0].x < Game.VISIBLE_FROM and m.lower[0].x > -Game.VISIBLE_FROM, "The grades enter from opposite rims")
+	for grade in 2:
+		var lane := m.route(grade)
+		var lengths := m.lengths(grade)
+		var t := _car(g, "t", grade, lengths[0])
+		_check(not Game._targetable("repeater",t) and not m.spill_site(lane[0]), "No targeting beyond the rim on grade %d" % grade)
+		t.velocity = t.speed
+		g._dust_step()
+		_check(g.dust.is_empty(), "No dust emission beyond the rim")
+		t.distance += 6.
+		g._position(t)
+		g._dust_step()
+		_check(Game._targetable("repeater",t) and g.dust.size()==1, "A tipper crossing the rim is live and visible")
+		g.enemies.clear()
+		g.dust.clear()
+	var vents: Array = m.rules.rake_sites(m)
+	var fan := Vector2(g.fan.x,g.fan.z)
+	for p in vents:
+		_check(g.fan_covers(p,fan.angle_to_point(p)), "Every chalk valve is reachable")
+	_check(not g.fan_covers(vents[1],fan.angle_to_point(vents[0])), "One grade can be cleared independently")
+	for i in [0,1]:
+		var from: Vector2 = m.sites[1] if i==0 else m.sites[5]
+		var runs := 0
+		var near := false
+		for p in m.road:
+			var hit := from.distance_to(p) <= 4.3
+			if hit and not near: runs += 1
+			near = hit
+		_check(runs>=2,"A tower on terrace %d covers two separated passes" % (i+1))
+
+	# Pull one load through both bends. The trailer must sample the
+	# same arc even where two sections return to within sight.
+	var load := _wreck(g,1,m.merge+9.)
+	var picker := _car(g,"s",0,load.distance-.2)
+	var bounded := true
+	var previous: float = load.distance
+	for i in 3000:
+		g._move()
+		if picker.distance > m.distances.back()-6.: break
+		if absf(load.distance - previous) > .12: bounded=false
+		previous = load.distance
+		var gap := Vector2(picker.x,picker.z).distance_to(Vector2(load.x,load.z))
+		if load.hooked and gap > Traffic.TRAILER+.11: bounded=false
+	_check(bounded and load.hooked and picker.distance > m.distances.back()-6., "Both hairpins keep the same trailer on the road")

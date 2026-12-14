@@ -32,8 +32,11 @@ func build(surface:Batch,lighting:Batch,anchors:Dictionary):
 	_hall(anchors.hall)
 	_gate(anchors.gate)
 	_beacon(anchors.beacon)
-	_harbour_lamp(Vector3(-5.997,0,-9.639))
-	_harbour_lamp(Vector3(15.177,0,9.626))
+	_feed(anchors.manifold,anchors.outfall)
+	_lock(anchors.penstock)
+	_accumulator(anchors.tanks)
+	_harbour_lamp(Vector3(-8.45,0,-13.88))
+	_harbour_lamp(Vector3(21.39,0,13.86))
 	_depot(anchors.depot)
 	b=null
 	glow=null
@@ -158,7 +161,7 @@ func _hall(p:Vector3):
 	# Main compression manifold and paired elbows enter through the west.
 	for s in [-1.,1.]:
 		var at:Vector3=p-X*1.689-Z*.523+Z*.253*s+Y*.732
-		var bend:=at-X*1.329
+		var bend:=at-X*.578
 		_pipe(at,bend,.192,RED)
 		_pipe(bend,bend-Z*1.556,.193,OXIDE)
 		b.pipe(bend-Y*.149,bend+Y*.152,.233,OXIDE)
@@ -298,3 +301,78 @@ func _harbour_lamp(p:Vector3):
 		b.pipe(q,q+Y*.122,.162,CREAM)
 	b.pipe(p+Y*1.504,p+Y*1.61,.216,INK)
 	_projector(p+Y*1.846,3.668)
+
+# The long western feed is an old, bolted casting. Amber valve handwheels
+# sit above the shutoffs where the two shore lines meet the street main.
+func _feed(p:Vector3,outfall:Vector3):
+	_wall(p,5.21,4.48)
+	for i in 3:
+		var valve:=p+X*(i-1)*1.42+Y*.77
+		var low:=valve+Z*1.49
+		var high:=valve-Z*1.68
+		_pipe(high,low,.274,RED if i==1 else OXIDE)
+		b.pipe(low-Y*.81,low+Y*.063,.307,STEEL)
+		b.pipe(high-Y*.822,high+Y*.081,.311,STEEL)
+		b.pipe(valve-Y*.103,valve+Y*.475,.324,BLACK)
+		b.pipe(valve+Y*.461,valve+Y*.864,.138,HARD)
+		var wheel:=valve+Y*.874
+		var rim:=b.ring(wheel.x,wheel.y,wheel.z,.496,.496,12)
+		for j in 12:
+			b.beam(rim[j],rim[(j+1)%12],.081,.092,AMBER)
+			if j%3==0:b.beam(rim[j],wheel,.078,.094,RED)
+		b.pipe(wheel-Y*.093,wheel+Y*.073,.153,INK)
+		var end:=outfall+X*(i-1)*1.71+Z*(.22*i-.636)
+		var elbow:=end+Y*(1.11-.14*i)
+		var shore:=elbow+Z*6.28
+		_pipe(shore,elbow,.375,OXIDE)
+		_pipe(elbow+Y*.12,end+Y*.417,.369,STEEL)
+		b.pipe(end+Y*.285,end+Y*.47,.492,BLACK)
+		b.pipe(shore-Y*2.18,shore+Y*.147,.377,STEEL)
+		b.pipe(shore+Y*.115,shore+Y*.234,.409,RED)
+		for j in 3:
+			var brace:=end+Z*(2.36+j*.73)
+			b.block(brace+Y*.283,Vector3(.743,.71,.262),.063,INK)
+	_pipe(p-X*2.467-Z*1.68+Y*.716,p+X*2.438-Z*1.68+Y*.716,.338,STEEL)
+
+# Twin chain hoists lift the debris screen on the north quay.
+func _lock(p:Vector3):
+	for i in [-1.,1.]:
+		var foot:Vector3=p+X*3.48*i
+		var high:=foot+Y*2.829
+		for side in [-1.,1.]:
+			var toe:Vector3=foot+Z*1.892*side
+			b.block(toe+Y*.176,Vector3(.965,.373,.83),.135,INK)
+			b.beam(toe+Y*.291,high,.288,.315,RED)
+			b.beam(toe.lerp(high,.45),high-Y*.431,.092,.112,HARD)
+		b.block(high,Vector3(.762,.82,1.067),.093,OXIDE)
+		_light(high+Y*.441+Z*.256)
+	b.beam(p-X*3.98+Y*2.94,p+X*3.98+Y*2.94,.531,.542,INK)
+	for i in 21:
+		var a:=p+X*(i-10)*.342
+		b.beam(a-Z*.767+Y*.094,a+Y*1.321,.132,.15,STEEL)
+		if i%2==0:b.box(a+Z*.288+Y*2.964,Vector3(.346,.224,.064),AMBER)
+	b.beam(p-X*3.29+Y*1.306,p+X*3.29+Y*1.306,.355,.326,RED)
+	for i in [-1.,1.]:
+		var drum:Vector3=p+X*1.765*i+Y*3.297
+		b.pipe(drum-X*.591,drum+X*.59,.326,TEAL)
+		for j in [-1.,1.]:
+			var ring:Vector3=drum+X*.475*j
+			b.pipe(ring-X*.045,ring+X*.045,.393,OXIDE)
+			b.beam(ring,ring-Y*1.936,.058,.072,BLACK)
+
+func _accumulator(p:Vector3):
+	_wall(p,3.329,4.734)
+	for i in [-1.,1.]:
+		var foot:Vector3=p+Z*1.15*i
+		var cap:Vector3=foot+Y*(1.502-.334*i)
+		b.pipe(foot,cap,1.093,TEAL,14)
+		b.pipe(cap,cap+Y*.189,1.103,HARD,14,.852)
+		b.pipe(cap+Y*.18,cap+Y*.245,.847,STEEL,14)
+		for amount in [.11,.591,.974]:
+			var ring:=foot.lerp(cap,amount)
+			b.pipe(ring,ring+Y*.085,1.119,INK,14)
+		var crown:=cap+Y*.413
+		b.pipe(cap,crown,.251,OXIDE)
+		_pipe(crown,crown-X*1.463,.114,RED)
+		_pipe(crown-X*1.463,foot-X*1.463,.117,RED)
+		_ladder(foot+Z*1.069+Y*.065,6 if i<0 else 5)

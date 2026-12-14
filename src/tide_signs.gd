@@ -10,13 +10,13 @@ const DRY:=Color("b4c5b7")
 const WET:=Color("6cebcf")
 const WARN:=Color("ffc147")
 const RUN:=Color("e2ef69")
-const OFFSETS:=[Vector2(-61,38),Vector2(-8,44),Vector2(39,71)]
+const OFFSETS:=[Vector2(-88,-2),Vector2(69,2),Vector2(-32,-35)]
 
 static func _pivot(map:MapDef,i:int)->Vector2:
 	var sample:int=map.SPILL_SITES[i]
 	var n:=Signs.edge(sample,map.road)
 	var p:Vector2=map.road[sample]-Vector2(n.x,n.z)*2.689*map.equipment.sides[i]
-	return (MapDef.screen(p)-Vector2(0,10)).round()
+	return (MapDef.screen(p)-MapDef.lift(.61)).round()
 
 static func plate(map:MapDef,i:int,aiming:bool)->Rect2:
 	var half:=Vector2(53,16) if aiming else Vector2(44,13)

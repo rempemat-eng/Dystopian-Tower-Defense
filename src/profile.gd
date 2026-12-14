@@ -2,7 +2,10 @@ extends RefCounted
 ## Build-phase saves contain decisions, counters and balances. Stats and road
 ## coordinates are re-derived from the game, never deserialized as objects.
 const Game = preload("res://src/game.gd")
-const VERSION := 4
+const VERSION := 5
+# v1.1 moved every pad, lane and spill site. Board coordinates and drill
+# completion refer to the old roads. Route records still follow stop IDs.
+const NEW_ROADS := 5
 # The first two file formats identified stops by position only.
 const LEGACY_STOPS := ["deadwater", "limekiln"]
 const FITTING_STARS := [0, 2, 4, 6, 8, 10]
@@ -38,6 +41,7 @@ var record: Dictionary:
 	get: return record_for(_stop_ids.find("deadwater"))
 var _records: Array[Array] = []
 var checkpoint := {}
+var checkpoint_notice := ""
 var path: String
 var _finished: WeakRef
 
@@ -130,11 +134,9 @@ func _load_progress(data: Dictionary, saved_ids: Array) -> void:
 	var challenges: Variant = data.get("challenge_wins") if current else null
 	_lessons.clear()
 	_records.clear()
-	var lessons: Variant = data.get("lessons")
-	if not lessons is Dictionary:
-		lessons = {"deadwater": data.get("tutorial_complete"), "limekiln": data.get("kiln_complete")}
+	var lessons: Variant = data.get("lessons") if data.get("version", 0) >= NEW_ROADS else null
 	for id in _stop_ids:
-		_lessons[id] = lessons.get(id) is bool and lessons[id]
+		_lessons[id] = lessons is Dictionary and lessons.get(id) is bool and lessons[id]
 		var route := saved_ids.find(id)
 		var modes: Variant = records[route] if route >= 0 and records is Array and records.size() > route else null
 		var row := []
@@ -260,13 +262,19 @@ func reload() -> bool:
 		fitting = int(data.fitting)
 	# A broken run should not erase preferences, tutorial progress or wins.
 	checkpoint = {}
+	checkpoint_notice = ""
 	if data.get("checkpoint") is Dictionary and not data.checkpoint.is_empty():
+		if data.version < NEW_ROADS:
+			checkpoint_notice = "Roads rebuilt. Old checkpoint cleared. Records and settings kept."
+			return true
 		var run: Dictionary = data.checkpoint
-		if run.has("stop") or data.version < 4:
+		if run.has("stop"):
 			run.stop = _current_stop(run.get("stop", 0), saved_ids)
 		var game := _resume(run, int(data.version))
 		if game != null:
 			checkpoint = _encode(game)
+		else:
+			checkpoint_notice = "Checkpoint damaged. Records and settings kept."
 	return true
 
 
@@ -317,11 +325,13 @@ func save_run(game: Game) -> bool:
 	if not _playable(game) or game.phase != "build" or not game.enemies.is_empty():
 		return false
 	checkpoint = _encode(game)
+	checkpoint_notice = ""
 	return save()
 
 
 func clear_run() -> bool:
 	checkpoint = {}
+	checkpoint_notice = ""
 	return save()
 
 
@@ -386,14 +396,13 @@ static func _loadout(game: Game, t: Dictionary) -> bool:
 
 
 static func _support(row: Dictionary, target: Dictionary) -> bool:
-	# Version-one saves before the support award omit these counters.
-	if not _number(row.get("braking", 0.0), 0.0, 9999.0):
+	if not _number(row.get("braking"), 0.0, 9999.0):
 		return false
-	target.braking = float(row.get("braking", 0.0))
+	target.braking = float(row.get("braking"))
 	for key in ["marks", "rescues", "salvage"]:
-		if not _whole(row.get(key, 0), 0, 99999):
+		if not _whole(row.get(key), 0, 99999):
 			return false
-		target[key] = int(row.get(key, 0))
+		target[key] = int(row.get(key))
 	return target.type == "winch" or (target.marks == 0 and target.salvage == 0)
 
 
@@ -409,9 +418,7 @@ static func _known_leak(game: Game, name: Variant) -> bool:
 
 
 static func _decode(data: Dictionary, stars := 0, version := VERSION, unlocked := false) -> Game:
-	# Only legacy saves need missing-field defaults. In a current save
-	# they could change mode or give back a spent free Spillway use.
-	if version >= 4 and not data.has_all(["stop", "mode", "fitting", "challenge", "free_spill", "sweep", "rules"]):
+	if version < NEW_ROADS or version > VERSION or not data.has_all(["stop", "mode", "fitting", "challenge", "free_spill", "sweep", "rules"]):
 		return null
 	if not _whole(data.get("stop", 0), 0, playable_count() - 1) or not _whole(data.get("mode", 1), 0, Game.MODES.size() - 1):
 		return null
@@ -421,29 +428,25 @@ static func _decode(data: Dictionary, stars := 0, version := VERSION, unlocked :
 	if stars < FITTING_STARS[kit]:
 		return null
 	var challenge: Variant = data.get("challenge", false)
-	if not challenge is bool or (challenge and (version < 4 or not unlocked)):
+	if not challenge is bool or (challenge and not unlocked):
 		return null
 	var game := Game.new(int(data.get("stop", 0)), int(data.get("mode", 1)), kit, {}, challenge)
 	# Use the map's own restriction. A flipped flag must not relabel a run.
 	if data.get("restriction", "") != game.restriction:
 		return null
-	return _restore_build(game, data, version < 4)
+	return _restore_build(game, data)
 
 
-static func _restore_build(game: Game, data: Dictionary, legacy := false) -> Game:
+static func _restore_build(game: Game, data: Dictionary) -> Game:
 	if not _whole(data.get("wave"), 1, game.waves.size()) or not _whole(data.get("water"), 1, game.water):
 		return null
-	if game.fitting != 0 and not data.has("free_spill"):
+	if not data.get("free_spill") is bool or (data.free_spill and not game.free_spill):
 		return null
-	if data.has("free_spill"):
-		if not data.free_spill is bool or (data.free_spill and not game.free_spill):
-			return null
-		game.free_spill = data.free_spill
-	if data.has("sweep"):
-		if not data.sweep is bool:
-			return null
-		game.sweep = data.sweep
-	if not legacy and game.fan.has("angle") and not data.has("fan_angle"):
+	if not data.get("sweep") is bool:
+		return null
+	game.free_spill = data.free_spill
+	game.sweep = data.sweep
+	if game.fan.has("angle") and not data.has("fan_angle"):
 		return null
 	if data.has("fan_angle"):
 		if not game.fan.has("angle") or not _number(data.fan_angle, -PI, PI):
@@ -464,9 +467,6 @@ static func _restore_build(game: Game, data: Dictionary, legacy := false) -> Gam
 		if not data.get(section) is Dictionary:
 			return null
 		for key in game[section]:
-			# Checkpoints through v0.7 have neither repair costs nor a separate rebuild count.
-			if legacy and key in ["repairs", "rebuilt"] and not data[section].has(key):
-				continue
 			if not _whole(data[section].get(key), 0, 99999):
 				return null
 			game[section][key] = int(data[section][key])
@@ -527,9 +527,9 @@ static func _restore_build(game: Game, data: Dictionary, legacy := false) -> Gam
 		t.angle = float(row.angle)
 		t.kills = int(row.kills)
 		t.dealt = int(row.dealt)
-		if not _support(row, t) or not row.get("reel", false if legacy else null) is bool:
+		if not _support(row, t) or not row.get("reel") is bool:
 			return null
-		t.reel = row.get("reel", false)
+		t.reel = row.reel
 		if t.reel and t.type != "winch":
 			return null
 		var spec := game.tower_stats(t.type, t.level, t.branch)
@@ -541,9 +541,9 @@ static func _restore_build(game: Game, data: Dictionary, legacy := false) -> Gam
 	for row in data.wrecks:
 		if not row is Dictionary or not _whole(row.get("id"), 1, game._next_id - 1) or not game._wreck(int(row.id)).is_empty():
 			return null
-		if not _whole(row.get("value"), Game.WRECK_BASE, Game.WRECK_CAP) or not _whole(row.get("grade", 0 if legacy else null), 0, 1):
+		if not _whole(row.get("value"), Game.WRECK_BASE, Game.WRECK_CAP) or not _whole(row.get("grade"), 0, 1):
 			return null
-		var grade := int(row.get("grade", 0))
+		var grade := int(row.grade)
 		if grade == 1 and game.map.lower.is_empty():
 			return null
 		var first: float = game.map.lower_distances[0] if grade else 0.0
@@ -558,13 +558,6 @@ static func _restore_build(game: Game, data: Dictionary, legacy := false) -> Gam
 	var state: Variant = data.get("rules", {})
 	if not state is Dictionary:
 		return null
-	# v3 included Flatbed rebuilds in stolen. Check the old count before
-	# splitting the losses. The next save carries both counters separately.
-	if legacy and game.map.id == "salt" and not data.pickups.has("rebuilt"):
-		if not _whole(state.get("rebuilds", 0), 0, game.pickups.stolen):
-			return null
-		game.pickups.rebuilt = int(state.get("rebuilds", 0))
-		game.pickups.stolen -= game.pickups.rebuilt
 	if not game.rules.decode(game, state.duplicate(true)) or not _valid_restriction(game):
 		return null
 	return game

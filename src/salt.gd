@@ -1,6 +1,6 @@
 extends Node3D
 ## Salt Exchange. The saline bed sits below the simulation plane. Only the
-## road and the seven piles come up to tyre and foundation height.
+## road and the eleven piles come up to tyre and foundation height.
 const MapDef := preload("res://src/map.gd")
 const Batch := preload("res://src/quarry_mesh.gd")
 const Signs := preload("res://src/soft_ground.gd")
@@ -42,10 +42,12 @@ func light(sun:DirectionalLight3D,camera:Camera3D):
 	sun.position=Vector3(-13.,8.4,-7.)
 	sun.look_at(Vector3.ZERO)
 	sun.light_color=Color("ffdf9e")
-	sun.light_energy=1.098
+	sun.light_energy=1.02
 	camera.environment.ambient_light_color=Color("d5d8ff")
 	camera.environment.ambient_light_energy=.64
 
+const Freight:=preload("res://src/freight.gd")
+var freight:Freight
 var fixed_surface:MeshInstance3D
 
 func _ready():
@@ -54,6 +56,8 @@ func _ready():
 	_pans()
 	_extraction()
 	_causeway()
+	freight=Freight.new(map,b)
+	add_child(freight)
 	for i in map.sites.size():
 		_foundation(i,_at(map.sites[i]))
 	_yard()
@@ -92,12 +96,12 @@ func _salt_bed():
 	grit.seed=172
 	grit.frequency=.071
 	grit.fractal_octaves=2
-	b.box(Vector3(0,BED-.073,0),Vector3(51,.12,37),Color("c59e8d"))
+	b.box(Vector3(0,BED-.073,0),Vector3(68,.12,52),Color("c59e8d"))
 	var seeds:={}
 	for row in range(-12,13):
 		for col in range(-16,17):
 			var p:=Vector2(col+rng.randf_range(-.38,.38),row+rng.randf_range(-.40,.4))
-			seeds[Vector2i(col,row)]=p*1.65
+			seeds[Vector2i(col,row)]=p*2.31
 	for row in range(-10,11):
 		for col in range(-14,15):
 			var key:=Vector2i(col,row)
@@ -191,17 +195,21 @@ func _pan(x:float,z:float,w:float,h:float,yaw:float,color:Color):
 	sunlit.pool(p+Y*.091-axis*(w-1.),Vector2(1.61,h*.82),Color("ffdbb14d"))
 
 func _pans():
-	_pan(-17.4,-8.,4.3,1.44,.04,Color("d56174"))
-	_pan(-18.12,-.79,2.77,1.94,.06,Color("e78285"))
-	_pan(-5.67,-2.66,3.32,2.82,-.083,Color("d17872"))
-	_pan(.96,-2.37,2.97,2.51,-.088,Color("ed989c"))
-	_pan(17.31,-4.84,3.95,3.98,.065,Color("d86580"))
-	_pan(-2.93,6.67,4.36,1.66,.054,Color("e37e92"))
-	_pan(7.53,2.45,3.22,2.14,.086,Color("eb8580"))
-	_pan(17.75,7.07,4.33,1.85,-.083,Color("dd7190"))
-	_pan(-13.23,12.4,8.8,1.58,.02,Color("bd5378"))
-	_pan(6.68,12.36,9.74,1.82,-.017,Color("d16d87"))
-	_pan(7.61,-12.4,6.61,1.82,-.062,Color("d45a77"))
+	_pan(-25.6,-12.6,4.83,3.56,.023,Color("c55877"))
+	_pan(-25.45,-1.96,4.07,3.49,.038,Color("e57a86"))
+	_pan(-16.6,-2.52,3.86,2.73,.017,Color("d26e7b"))
+	_pan(-4.96,-11.42,3.33,2.61,-.042,Color("d15a78"))
+	_pan(-22.38,8.29,7.98,3.64,-.033,Color("ce557d"))
+	_pan(-16.4,18.3,13.33,3.22,.009,Color("e6797c"))
+	_pan(-6.71,10.41,4.93,1.724,-.022,Color("e47c8c"))
+	_pan(5.27,-11.64,3.62,2.69,-.058,Color("e98688"))
+	_pan(15.37,-11.37,5.804,2.83,-.006,Color("d05a79"))
+	_pan(25.57,-11.238,4.054,3.011,.023,Color("c75978"))
+	_pan(24.15,-1.887,5.31,5.948,.016,Color("d46c84"))
+	_pan(8.23,2.617,3.41,2.34,-.051,Color("e67d80"))
+	_pan(7.58,10.415,5.944,1.823,.015,Color("d46283"))
+	_pan(11.02,18.4,8.617,3.712,.023,Color("b44570"))
+	_pan(24.64,18.1,4.419,3.671,-.018,Color("c4577a"))
 
 # The blacktop is poured above the brine. The worn red lip, concrete
 # abutments and striped joints show its depth even without cast shadows.
@@ -247,7 +255,7 @@ func _causeway():
 		prev=p
 		prev_n=n
 		previous=row
-	for i in [10,12,14]:
+	for i in [13,15,17,113,119,276,281,413,415,417]:
 		var p:=_at(map.road[i],.051)
 		var n:=Signs.edge(i,map.road)
 		for side in [-1,1]:
@@ -268,10 +276,15 @@ const STENCILS := [
 	[[2.44,1.,.17,4.2,.17,5.22,4.1,5.22],[3.1,2.67,3.1,7.32]],
 	[[3.99,1.,.58,1.,.58,3.76,2.8,3.76,3.67,4.47,3.67,6.26,2.94,7.,1.,7.,.2,6.23]],
 	[[3.5,1.,1.45,1.,.38,2.11,.38,6.09,1.24,7.,2.95,7.,3.72,6.13,3.72,4.59,2.92,3.8,.38,3.8]],
-	[[.17,2.,.17,1.,3.79,1.,3.79,1.97,1.19,7.19]]
+	[[.17,2.,.17,1.,3.79,1.,3.79,1.97,1.19,7.19]],
+	[[1.,1.,3.,1.,3.7,1.7,3.7,3.,.3,5.,.3,6.3,1.,7.,3.,7.,3.7,6.3,3.7,5.,.3,3.,.3,1.7,1.,1.]],
+	[[.8,7.,2.6,7.,3.7,5.6,3.7,1.8,2.8,1.,1.,1.,.3,1.8,.3,3.4,1.,4.1,3.7,4.1]],
+	[[-1.,2.,0.,1.,0.,7.],[2.4,1.,4.7,1.,5.3,2.,5.3,6.,4.7,7.,2.4,7.,1.8,6.,1.8,2.,2.4,1.]],
+	[[-1.,2.,0.,1.,0.,7.],[3.,2.,4.,1.,4.,7.]]
 ]
 
 func _digits(batch:Batch,i:int,p:Vector3,down:Vector3,unit:float,paint:Color):
+	if i>=9:unit*=.84
 	var normal:=down.cross(X).normalized()
 	for stroke in STENCILS[i]:
 		var prev:=Vector3.ZERO
@@ -458,16 +471,22 @@ func _gantry(p:Vector3,w:float):
 	tracks.append(rail+Y*.258)
 
 func _yard():
-	_track([Vector2(-22,-9.74),Vector2(22,-9.74)])
-	_track([Vector2(-22,9.6),Vector2(22,9.6)])
-	_track([Vector2(-22,5.35),Vector2(-15.23,5.35),Vector2(-14.21,5.52),
-		Vector2(-13.38,6.08),Vector2(-11.42,8.23),Vector2(-9.92,9.21),Vector2(-8.24,9.57)])
-	_track([Vector2(-1.29,-9.77),Vector2(2.84,-10.29),Vector2(7.24,-11.7),Vector2(19.8,-11.7)])
-	_switch(Vector3(-8.2,BED,8.41),-1.)
-	_switch(Vector3(-2.977,BED,-8.605),1.)
-	_switch(Vector3(-13.6,BED,4.6),-1.)
-	_switch(Vector3(13.45,BED,8.59),1.)
-	_gantry(Vector3(11.22,0,-9.58),2.17)
+	_track([Vector2(-31,-15.8),Vector2(31,-15.8)])
+	_track([Vector2(-31,13.36),Vector2(31,13.36)])
+	_track([Vector2(-31,2.21),Vector2(-15.5,2.21),Vector2(-13.72,2.62),
+		Vector2(-12.92,3.92),Vector2(-12.42,9.42),Vector2(-11.28,11.43),
+		Vector2(-9.21,12.97),Vector2(-7.3,13.36)])
+	_track([Vector2(8.,-15.8),Vector2(8.93,-15.3),Vector2(9.32,-14.43),
+		Vector2(9.43,-9.13),Vector2(9.96,-8.1),Vector2(10.83,-7.62),Vector2(17.36,-7.62)])
+	_switch(Vector3(-9.226,BED,11.707),-1.)
+	_switch(Vector3(-14.15,BED,1.386),1.)
+	_switch(Vector3(10.94,BED,-6.457),-1.)
+	_switch(Vector3(14.79,BED,12.348),1.)
+	_boxcar(Vector3(-24.11,BED+.446,2.21),3.81,TEAL)
+	_boxcar(Vector3(-20.08,BED+.446,2.21),3.83,RUST)
+	_boxcar(Vector3(16.77,BED+.455,13.36),4.7,RED)
+	_boxcar(Vector3(21.33,BED+.455,13.36),3.82,BLUE)
+	_gantry(Vector3(14.34,0,-7.592),2.17)
 	for item in map.SCENERY:
 		var p:=_at(item[1])
 		match item[0]:
@@ -523,7 +542,13 @@ func _depot(p:Vector3):
 		sunlit.triangle(drop,drop+(X*cos(a)-rise*sin(a))*.299,drop+(X*cos(next)-rise*sin(next))*.299,WATER)
 
 
+# The renderer reuses scenery between runs. Bind the new timetable even
+# when a replay starts at the same stop and no scenery swap is needed.
+func bind_traffic(traffic):
+	freight.traffic=traffic
+
 func advance(time:float):
+	freight.update()
 	crane.advance(time)
 	_weather(time)
 	for i in trolleys.size():
@@ -574,17 +599,17 @@ func _sluice(p:Vector3,yaw:float):
 		if j%2==0: b.beam(top,rim[j],.048,.05,RUST)
 
 func _extraction():
-	for row in [[-18.41,2.71,1.521,.903],[-17.14,2.82,.839,.573],
-		[-15.75,-6.65,1.15,.716],[-14.74,-6.73,.685,.407],
-		[3.71,6.744,1.66,1.062],[2.35,7.41,1.06,.64],
-		[-1.38,8.142,.826,.481],[12.432,6.52,1.018,.63],
-		[18.31,-9.01,1.426,.727],[-12.54,11.88,.983,.927]]:
+	for row in [[-28.7,3.24,1.58,.89],[-27.1,3.55,.88,.488],[-17.1,-11.94,1.47,.81],
+		[-15.74,-11.28,.91,.512],[-15.39,-12.164,1.043,.679],[-11.11,-3.346,.821,.539],
+		[-7.751,-3.946,.977,.56],[-10.54,8.854,1.436,.825],[-9.661,9.12,.831,.522],
+		[8.741,4.911,.868,.616],[15.4,10.18,1.61,.926],[17.223,10.081,.971,.576],
+		[12.2,.045,1.156,.831],[13.11,.551,.74,.467],[25.51,10.248,1.266,.836]]:
 		_heap(Vector3(row[0],BED,row[1]),row[2],row[3])
 	# The run of iron pipes follows the headwalls, with two meter boxes
 	# over the lip at each pair of shallow basins.
-	for line in [[-8.81,-5.441,-1.59,-5.441],[-1.58,-5.439,-1.58,-4.759],
-		[-1.58,-4.759,2.54,-4.759],[13.73,4.615,19.73,4.615],
-		[-18.692,-2.72,-15.68,-2.72],[5.13,4.797,9.739,4.797]]:
+	for line in [[-28.34,-5.29,-13.61,-5.29],[-13.61,-5.29,-13.61,-3.09],
+		[22.45,4.155,28.84,4.155],[2.06,12.179,13.41,12.179],
+		[-28.71,4.25,-15.69,4.25],[10.91,-8.64,27.996,-8.64]]:
 		var a:=Vector3(line[0],BED+.424,line[1])
 		var end:=Vector3(line[2],BED+.424,line[3])
 		var d:=a.direction_to(end)
@@ -594,14 +619,15 @@ func _extraction():
 			var q:=a.lerp(end,float(j)/span)
 			b.pipe(q,q+d*.146,.158,STEEL)
 			b.box(q-Y*.223,Vector3(.169,.331,.226),TIE)
-	_sluice(Vector3(-5.24,BED,-5.416),.0)
-	_sluice(Vector3(1.71,BED,-4.811),.0)
-	_sluice(Vector3(6.06,BED,4.833),PI)
-	_sluice(Vector3(16.55,BED,4.637),.0)
-	_sluice(Vector3(-16.8,BED,-2.69),.0)
-	# A few worn drag trails from the piles, separate from the dark road.
-	for trace in [[2.21,6.64,-5.73,8.69],[-16.21,3.46,-20.,2.51],
-				[11.818,6.53,9.96,7.99],[-11.26,-7.23,-15.642,-6.481]]:
+	_sluice(Vector3(-24.72,BED,-5.29),.0)
+	_sluice(Vector3(-17.5,BED,-5.29),.0)
+	_sluice(Vector3(-19.12,BED,4.25),.0)
+	_sluice(Vector3(8.65,BED,12.179),PI)
+	_sluice(Vector3(23.9,BED,4.155),PI)
+	_sluice(Vector3(15.18,BED,-8.64),PI)
+	# Worn drag trails from the piles, separate from the dark road.
+	for trace in [[15.71,10.61,19.77,10.01],[-16.21,-12.01,-13.11,-9.11],
+				[25.11,10.,27.,6.501],[-11.23,-3.06,-9.14,-4.91]]:
 		var p:=Vector3(trace[0],BED+.03,trace[1])
 		var end:=Vector3(trace[2],BED+.03,trace[3])
 		var n:=p.direction_to(end).cross(Y)
@@ -642,7 +668,7 @@ func _drift():
 	template.free()
 
 static func _crosswind(i:int,t:float)->Vector3:
-	return _at(DRIFTS[i]+Vector2(t*6.,-.71*t+.09*sin(13.*t+i)),BED+.43+.16*t)
+	return _at(DRIFTS[i]*1.33+Vector2(t*6.,-.71*t+.09*sin(13.*t+i)),BED+.43+.16*t)
 
 var layers:=4
 

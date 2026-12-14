@@ -35,7 +35,7 @@ func _initialize():
 		var stretch:=14.*14.*.8
 		check(absf(area(offset,9)-1.7998*stretch)<.01 and absf(area(offset+9,15)-2.651*stretch)<.01,"Cast shadow and chalk body keep their area")
 		check(absf(area(offset+24,9)-.48105*stretch)<.01 and area(offset+33,12)==8.,"Concave highlight and both grit chips stay intact")
-		check(is_equal_approx(wind._colours[(count-1)*255].a,.19/count),"Density weighting still applies to each puff")
+		check(is_equal_approx(wind._colours[(count-1)*255].a,.19*.8/count),"Density weighting still applies to each puff")
 	var opening:=wind._points.duplicate()
 	wind._cloud(0,Vector2(220,308),1.,1.)
 	check(wind._points!=opening and wind._colours[0].a<.06,"Deposit drifts and fades")

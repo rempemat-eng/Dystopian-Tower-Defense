@@ -271,7 +271,7 @@ func use_spill(point: Vector2) -> bool:
 
 
 func _wet(e: Dictionary) -> bool:
-	return not spill.is_empty() and e.type != "kite" and _in_range(e,spill,spill.get("radius",SPILL_RADIUS))
+	return not spill.is_empty() and e.type != "kite" and e.get("height",0.) <= .35 and _in_range(e,spill,spill.get("radius",SPILL_RADIUS))
 
 
 func _wash(e: Dictionary) -> void:
@@ -287,7 +287,7 @@ func _wash(e: Dictionary) -> void:
 
 func _signal(kind: String, item: Dictionary, value := 0) -> void:
 	if kind=="warning":item.warning_seconds=item.warning
-	events.append({"kind":kind,"x":item.x,"z":item.z,"value":value})
+	events.append({"kind":kind,"height":item.get("height",0.),"x":item.x,"z":item.z,"value":value})
 
 
 func _wreck(id: int) -> Dictionary:
@@ -382,7 +382,8 @@ func contested(w:Dictionary)->bool:
 	if w.owner>=0 or w.hooked or not rules.can_collect(self,w):return true
 	for e in enemies:
 		if e.type!="scrapper" and e.type not in HEAVIES and not (e.get("claims_load",false) and not e.attempted):continue
-		if e.distance<w.distance and e.distance>=w.distance-APPROACH and _shares_road(e,w):return true
+		var at := map.traffic.wreck_distance(e,w)
+		if e.distance<at and e.distance>=at-APPROACH and _shares_road(e,w):return true
 	return false
 
 func _sweep():
@@ -446,6 +447,7 @@ func _position(enemy: Dictionary) -> void:
 	enemy.x = point.x
 	enemy.z = point.y
 	enemy.angle = bearing
+	enemy.height = rules.elevation(map,enemy.distance)
 
 
 static func _gap(a: Dictionary, b: Dictionary) -> float:
@@ -492,7 +494,7 @@ func _make_enemy(unit: Dictionary,hp:int,grade:=0) -> Dictionary:
 	}, true)
 	if mode == 2 and enemy.type == "boss":
 		# Approaches may start at different distances from the junction.
-		enemy.drought_line = enemy.distance + DROUGHT_LINE
+		enemy.drought_line = enemy.distance + map.equipment.get("drought_line", DROUGHT_LINE)
 	_next_id += 1
 	_position(enemy)
 	enemies.append(enemy)
@@ -509,7 +511,7 @@ func _shares_road(e:Dictionary,w:Dictionary) -> bool:
 
 func _boss(e: Dictionary) -> void:
 	# Never spend the telegraph off screen, even behind a gate queue.
-	if e.x < VISIBLE_FROM: return
+	if absf(e.x) > -VISIBLE_FROM: return
 	# Replace only the first Drought windup. Water still covering the
 	# approach counts, but a wash that dried up earlier cannot cancel it.
 	if e.has("drought_line") and not e.warning:
@@ -542,7 +544,8 @@ func _boss(e: Dictionary) -> void:
 			_signal("warning",e)
 	else:
 		for w in wrecks:
-			if _shares_road(e,w) and w.owner == -1 and w.distance > e.distance and w.distance <= e.distance+7.0:
+			var at := map.traffic.wreck_distance(e,w)
+			if _shares_road(e,w) and w.owner == -1 and at > e.distance and at <= e.distance+7.0:
 				e.warning = WARNING_SECONDS
 				break
 		if not e.warning:
@@ -580,7 +583,7 @@ func _drive(e: Dictionary) -> float:
 	if e.tow >= 0: factor = minf(factor,0.45)
 	for w in wrecks:
 		if e.get("afloat",false) or w.hooked or not _shares_road(e,w): continue
-		var gap:float = w.distance-e.distance
+		var gap:float = map.traffic.wreck_distance(e,w)-e.distance
 		if gap > 0 and gap <= 1.7 and e.type == "scrapper" and not wet and not e.attempted and w.owner == -1:
 			_start_hook(e,w)
 			return 0.0
@@ -606,7 +609,8 @@ func _cross(e: Dictionary, next: float) -> void:
 	# its wreck and a second Picker cannot claim it until released.
 	for i in range(wrecks.size()-1,-1,-1):
 		var w := wrecks[i]
-		if not _shares_road(e,w) or w.owner != -1 or e.distance >= w.distance or next < w.distance: continue
+		var at := map.traffic.wreck_distance(e,w)
+		if not _shares_road(e,w) or w.owner != -1 or e.distance >= at or next < at: continue
 		if e.type in HEAVIES:
 			wrecks.remove_at(i)
 			pickups.crushed += 1
@@ -621,12 +625,12 @@ func _cross(e: Dictionary, next: float) -> void:
 
 
 func _jam(e: Dictionary) -> void:
-	if not e.was_jammed and not e.jammed and e.horn <= 0 and e.x >= VISIBLE_FROM:
+	if not e.was_jammed and not e.jammed and e.horn <= 0 and absf(e.x) <= -VISIBLE_FROM:
 		_signal("jam",e)
 		e.horn = 2.5
 	# A single brake sail opens on first contact. Momentum from a
 	# heavy can still push the Buggy, and immunity suppresses braking.
-	if wave>=3 and e.type=="buggy" and not e.chute_used and e.delay<DELAY_LIMIT and e.x>=VISIBLE_FROM:
+	if wave>=3 and e.type=="buggy" and not e.chute_used and e.delay<DELAY_LIMIT and absf(e.x)<=-VISIBLE_FROM:
 		e.chute=1.5
 		e.chute_used=true
 		_slow(e,.55,1.5)
@@ -700,11 +704,11 @@ func _kill(enemy: Dictionary) -> void:
 		source.marks = source.get("marks", 0) + 1
 		_update_sold(source)
 	events.append({"kind":"kill","tag_bonus":enemy.marked,"flying":enemy.type=="kite",
-		"x":enemy.x,"z":enemy.z,"value":enemy.reward+enemy.marked})
+		"x":enemy.x,"z":enemy.z,"height":enemy.get("height",0.),"value":enemy.reward+enemy.marked})
 	var wreck := {}
 	if enemy.type == "hauler":
 		var payout:=WRECK_BASE + (2*WRECK_STEP if enemy.get("sorted_load",false) else 0)
-		wreck = {"id":enemy.id,"x":enemy.x,"z":enemy.z,"distance":enemy.distance,
+		wreck = {"id":enemy.id,"x":enemy.x,"z":enemy.z,"height":enemy.get("height",0.),"distance":enemy.distance,
 			"segment":enemy.segment,"grade":enemy.grade,"angle":enemy.angle,"value":payout,"owner":-1,"hooked":false,"passed":{}}
 		wrecks.append(wreck)
 	rules.kill(self, enemy, wreck)

@@ -28,7 +28,7 @@ const VEHICLE_NOTES={
 	"buggy":["From wave 3, a brake chute opens at the first jam. It can deploy only once.",
 		"The chute holds up the line behind it. Catch that pack in a blast."],
 	"hauler":["Shunts slower cars. It crushes loose wrecks on contact and leaves one when destroyed.",
-		"Collect before the next heavy crosses or risk losing the whole payout."],
+		"One wreck at the Pass crossing slows both trips. Collect before a heavy reaches it from either side."],
 	"scrapper":["Stops behind a wreck to hook it. After 2 s, or 3 s on Relief, it tows the load away.",
 		"Click during the hook. Once attached, destroy the tow vehicle or soak it to free the wreck."],
 	"kite":["Takes a shortcut through the air. Ground congestion and standing water cannot stop it.",
@@ -70,7 +70,7 @@ const TOWER_TIPS={
 	"mortar":"Jams add 35% damage, or 15% on heavy splash. Striped arcs mean half blast radius behind machinery.",
 	"winch":"Press R to toggle the automatic reel. Click first if a heavy is about to crush the load.",
 	"flare":"Give the lens a long view of one target. Changing priority breaks its lock.",
-	"axle":"A new arrival counts once, even if it stalls. Cover the entry to a busy pad to keep the pulse firing."
+	"axle":"A stalled truck counts once. Place before the train gates so new arrivals reach the pad."
 }
 
 @onready var app=get_parent()
@@ -146,13 +146,13 @@ func _index():
 		"Repairs cost 80, 125 and 180 scrap. Check the ledger before committing to the next one.")
 	_equipment("FAN","Crosswind fan","Limekiln Cut","G","Build phase","No cost","9.5 m reach",
 		"Select the fan and click the road to set its bearing. The arc stays fixed during the wave.",
-		"Aim at the merge to clear dust from both grades. The wind also stops shoulder sprints in the arc.")
+		"Aim where the two grades join above the hairpins. The arc clears chalk and stops shoulder sprints.")
 	_equipment("CRANE","Yard crane","Salt Exchange","C","Once a wave","No cost","42 scrap",
 		"Select the crane, then click a loose wreck. It pays full value even if no traffic has crossed it.",
-		"Free an occupied load first. A lift also clears the obstacle, so check the vehicles behind it.")
+		"Train gates close south to north every 19 s. Free a claimed load first. Lifting it also clears a jam.")
 	_equipment("PUMP","Sump pump","Low Tide Works","C","Once a wave","No cost","16 seconds",
 		"Keep one bank dry, even before a rise. The pump leaves Spillway water in the road.",
-		"Pick the stretch where wet shoulders would let vehicles escape a jam.")
+		"Bank 2 floods under the bridge. Pump it to block Tenders below while the deck stays dry.")
 
 func _equipment(id:String,title:String,place:String,key:String,when_:String,cost:String,effect:String,text:String,tip:String):
 	_insert(3,"e:"+id,{"title":title,"tag":place,"part":id,
@@ -316,12 +316,14 @@ func _basics():
 	var keys=[
 		["1–6","Choose a build card"],["SPACE","Start the next convoy"],["T","Cycle target priority"],
 		["U / I","Choose a refit"],["F","Toggle speed"],["M","Toggle sound"],
-		["P","Pause or resume"],["H","Open quick help"],["ESC","Cancel or go back"]]
+		["P","Pause or resume"],["H","Open quick help"],["ESC","Cancel or go back"],
+		["PAN","Arrows, middle drag or two-finger scroll"],
+		["ZOOM","Wheel, pinch or + −"],["HOME / 0","Return to the whole map"]]
 	for i in keys.size():
-		var y:=243+i*33
-		_slab(Rect2(721,y,76,26),IRON,3)
-		_txt(721,y+19,keys[i][0],16,PAPER,TITLE,76)
-		_txt(817,y+20,keys[i][1],18,PAPER,BODY)
+		var y:=238+i*26
+		_slab(Rect2(721,y,76,23),IRON,3)
+		_txt(721,y+17,keys[i][0],15,PAPER,TITLE,76)
+		_txt(812,y+17,keys[i][1],16,PAPER,BODY)
 	_txt(721,562,"Click a tower to inspect it. Right-click or",17,SUB,BODY)
 	_txt(721,582,"Control-click on Mac to cancel.",17,SUB,BODY)
 

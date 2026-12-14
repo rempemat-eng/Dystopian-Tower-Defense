@@ -53,7 +53,7 @@ func run():
 	check(app.chosen=="axle","Sixth card selects the counter")
 	app.click(Map.screen(live.map.road[100]))
 	check(app.lesson=="place","Missed placement leaves the prompt up")
-	app.click(Map.screen(live.map.sites[1]))
+	app.click(Map.screen(app.tutor.first_site(live.map)))
 	check(app.lesson=="launch" and live.towers.back().type=="axle","The highlighted pad takes an Axle counter")
 	await refresh()
 	tap("launch")

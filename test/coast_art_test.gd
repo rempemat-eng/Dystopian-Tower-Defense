@@ -31,8 +31,14 @@ func _geometry(coast:Coast):
 	var world:=coast.get_node("SeaWall") as MeshInstance3D
 	var lane:={}
 	for p in world.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
-		if absf(p.y-.024)<.0001: lane[Vector2(p.x,p.z)]=true
-	_check(lane.has_all(map.road),"Dry road follows every simulated centreline sample")
+		lane[Vector2(p.x,p.z)]=p.y
+	var follows:=true
+	for i in map.road.size():
+		var p:=map.road[i]
+		if not lane.has(p) or absf(lane[p]-map.rules.elevation(map,map.distances[i])-.024)>.0001:
+			follows=false
+	_check(follows,"Tyres and dry lane follow every sample, including both ramps")
+	_check(lane[map.road[317]]-lane[map.road[120]]>2.4,"Deck clears the storm channel")
 	for entry in map.SCENERY:
 		var p:Vector3=coast.machine[entry[0]]
 		_check(Vector2(p.x,p.z)==entry[1] and not map.buildable(entry[1]),"Reserved site for "+entry[0])

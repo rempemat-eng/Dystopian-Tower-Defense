@@ -609,7 +609,7 @@ func wreck_at(p:Vector2) -> Dictionary:
 	# vehicles break down at almost the same place.
 	for i in range(game.wrecks.size()-1,-1,-1):
 		var w := game.wrecks[i]
-		if (p-layer.position).distance_squared_to(Map.screen(Vector2(w.x,w.z))) < 22*22:
+		if (p-layer.position).distance_squared_to(Map.actor(w)) < 22*22:
 			return w
 	return {}
 

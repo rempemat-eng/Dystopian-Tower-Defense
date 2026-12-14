@@ -58,8 +58,8 @@ func _economy() -> void:
 		"Rebuilding never reuses old IDs")
 	_check(_ledger_matches(g) and g.ledger.sales > 0 and g.ledger.spent > 0, "Purchases, upgrades and sales reconcile")
 	g = Game.new()
-	g.build(Map.sites[2], "winch")
-	g._place(Map.sites[3],"mortar")
+	g.build(Map.sites[3], "winch")
+	g._place(Map.sites[2],"mortar")
 	g.wave = 2
 	g.start_wave()
 	g.step(110)
@@ -72,7 +72,7 @@ func _edge_targets() -> void:
 		var g := Game.new()
 		g.sell(1)
 		g.wave = 8
-		_check(g.build(Vector2(-17.25, -2.65), type), "Place tower near entry")
+		_check(g.build(Vector2(-24.6, 6.35), type), "Place tower near entry")
 		g.scrap = g.tower_at(2).upgrade_cost
 		g.upgrade(2)
 		g.start_wave()
@@ -81,8 +81,8 @@ func _edge_targets() -> void:
 			if g.events.any(func(e): return e.kind=="shot"):
 				break
 		var hits := g.events.filter(func(e): return e.kind=="shot")
-		_check(hits.size() == 1 and hits[0].tx >= -19.25, "No offscreen primary hit")
-		_check(g.enemies[1].x < -19.25 and g.enemies[1].hp == g.enemies[1].max_hp,
+		_check(hits.size() == 1 and hits[0].tx >= Game.VISIBLE_FROM, "No offscreen primary hit")
+		_check(g.enemies[1].x < Game.VISIBLE_FROM and g.enemies[1].hp == g.enemies[1].max_hp,
 			"No offscreen splash or jump")
 		var tower := g.towers[0]
 		var remaining: float = tower.cooldown * tower.rate
@@ -266,11 +266,11 @@ func g_stub() -> Dictionary:
 
 func _boss():
 	var gate:=_road()
-	_wreck(gate,4.0)
+	_wreck(gate,5.0)
 	var entering:=_unit(gate,"X",0)
 	gate.step(1.0)
 	_check(entering.x<Game.VISIBLE_FROM and entering.warning==0 and not entering.rush,"No hidden warning at spawn")
-	gate.step(.4)
+	gate.step(.94)
 	_check(entering.x>=Game.VISIBLE_FROM and entering.warning>1.8,"Visible truck starts fresh warning")
 	var g:=_road()
 	var w:=_wreck(g,15)
@@ -386,7 +386,7 @@ func _pass():
 		_check(absf(glider.distance-g._distances.back()*.5)<.18,"Air priority uses progress toward depot")
 		_check(glider.z< -2.8 if wave>=8 else glider.z> -1.,"Approach switches from lake to ridge")
 		g.step(duration*.5+.02)
-		_check(g.water==19 and not g.enemies and duration<14,"Shortcut exits exactly once")
+		_check(g.water==19 and not g.enemies and duration<21,"Shortcut exits exactly once")
 	var sim:=_road()
 	var pump:Vector2=Map.SCENERY[3][1]
 	var a:=pump-Vector2(1.9,0)

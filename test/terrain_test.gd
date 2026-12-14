@@ -22,7 +22,7 @@ func _run():
 	var model := field.get_child(0) as MeshInstance3D
 	_check(model.mesh.get_surface_count()==1,"Terrain and cliff faces share one surface")
 	var box := model.get_aabb()
-	_check(box.has_point(Vector3(-20,0,-12)) and box.has_point(Vector3(20,0,13)),"Sand covers the playing area")
+	_check(box.has_point(Vector3(-30,0,-22)) and box.has_point(Vector3(30,0,24)),"Sand covers the playing area")
 	var data := model.mesh.surface_get_arrays(0)
 	var vertices:PackedVector3Array=data[Mesh.ARRAY_VERTEX]
 	_check(vertices.size()%3==0 and vertices.size()==data[Mesh.ARRAY_COLOR].size(),"Each triangle has vertex paint")

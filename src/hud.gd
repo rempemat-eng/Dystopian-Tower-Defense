@@ -384,7 +384,11 @@ func title():
 	_key("credits",Rect2(177,y+9,159,32),BASE)
 	label(177,y+31,"ENDING  /  CREDITS" if app.profile.seen_ending else "CREDITS",15,PAPER,159)
 	label(349,377,"SPACE    /    ENTER",16,PAPER)
-	label(350,y+31,"1.0 RC1",16,PAPER)
+	label(350,y+31,"1.1 RC1",16,PAPER)
+	if app.profile.checkpoint_notice:
+		box(66,y+54,502,39,BASE)
+		box(66,y+54,5,39,ORANGE)
+		label(81,y+80,app.profile.checkpoint_notice,19,PAPER)
 	survey.badge(self)
 
 static func vehicle_slot(spec:Dictionary)->int:
@@ -926,7 +930,7 @@ func hint():
 		msg="Drought    /    Spill on the first boss warning to prevent %d extra plates."%Game.DROUGHT_PLATES
 	elif game.phase=="build" and game.wave==1 and game.towers.size()<=1 and app.selected<0:
 		msg="Cover both grades.   G aims the fan between waves." if game.fan else "Protect the water depot.   Drag a tower onto open ground to build."
-		if game.map.equipment.has("piled"):msg="Seven foundations    /    Drag a tower to a numbered pad."
+		if game.map.equipment.has("piled"):msg="%d foundations    /    Drag a tower to a numbered pad."%game.map.sites.size()
 		if game.challenge:msg="Challenge    /    "+preload("res://src/route.gd").ORDERS[game.map.id]
 	if msg:
 		var w:=font.get_string_size(msg,HORIZONTAL_ALIGNMENT_LEFT,-1,18).x+40
@@ -946,6 +950,13 @@ func button(key,x,y,w,msg,primary:=false):
 	_key(key,Rect2(x,y,w,40),IRON,primary)
 	label(x,y+27,msg,19,DARK if primary else PAPER,w)
 
+const ROAD_NOTES:={
+	"deadwater":"A wreck in the crossing slows both passes.",
+	"limekiln":"Watch the two grades join above the hairpins.",
+	"salt":"Train gates close south to north every 19 s.",
+	"coast":"Bank 2 floods below the dry bridge."
+}
+
 func field_notes() -> Array:
 	var pads:bool=game.map.equipment.has("piled")
 	var binding:="G aims wind to clear dust and stop bike sprints." if game.fan else "U or I picks a branch. R toggles the Tow reel."
@@ -958,7 +969,8 @@ func field_notes() -> Array:
 		"dry":binding="No pump. Cover the flooded banks."
 	return [
 		["PROTECT THE DEPOT","Hold %d waves. Kills, marks and salvage earn scrap."%game.waves.size(),
-			"Waves 1–%d pay %d each. Keep water above zero."%[game.waves.size()-1,Game.CLEAR_BONUS]],
+			"Waves 1–%d pay %d each. Keep water above zero."%[game.waves.size()-1,Game.CLEAR_BONUS],
+			ROAD_NOTES[game.map.id]],
 		["READ THE QUEUE","Jam +%d%% blast. Heavy splash gets +15%%."%roundi((Game.JAM_MULTIPLIER-1)*100),
 			"Amber below HP tracks lost time. At %.0f s, heat"%Game.DELAY_LIMIT,
 			"signals slow immunity. Hover to check the limit."],
@@ -1012,12 +1024,13 @@ func guide():
 	for row in field_notes():
 		label(680,y,row[0],19,ORANGE)
 		for j in range(1,row.size()):
-			y+=22
+			y+=21
 			label(680,y,row[j],18,PAPER,-1,book)
-		y+=31
+		y+=29
 	box(197,594,880,1,EDGE)
-	label(0,620,"Space   Start wave       F   Speed       P   Pause       M   Sound       H   Quick help       F11   Full screen       F3   Performance",17,PAPER,1280)
-	label(0,642,"%s     /     Esc   Pause or cancel     /     Right-click or Ctrl + click on Mac to cancel"%("Manual salvage only" if game.restriction=="manual" else "V   Auto-collect safe wrecks"),17,SUB,1280)
+	label(0,614,"Space   Start wave       F   Speed       P   Pause       M   Sound       H   Quick help       F11   Full screen       F3   Performance",17,PAPER,1280)
+	label(0,633,"%s     /     Esc   Pause or cancel     /     Right-click or Ctrl + click on Mac to cancel"%("Manual salvage only" if game.restriction=="manual" else "V   Auto-collect safe wrecks"),17,SUB,1280)
+	label(0,652,"Pan   /   Arrows, middle drag or two-finger scroll       Zoom   /   + −, wheel or pinch       Home or 0   /   Whole map",17,GOLD,1280)
 
 # The running ledger and the final accounts share one signed breakdown.
 func ledger_rows() -> Array:

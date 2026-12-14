@@ -29,6 +29,14 @@ func shares_road(_map, _a: Dictionary, _b: Dictionary) -> bool:
 	return true
 
 
+func wreck_distance(_enemy: Dictionary, wreck: Dictionary) -> float:
+	return wreck.distance
+
+
+func barrier(_g, _e: Dictionary, next: float) -> float:
+	return next
+
+
 func align_tow(_enemy: Dictionary, _wreck: Dictionary) -> void:
 	pass
 
@@ -92,6 +100,7 @@ func advance(g) -> void:
 		else:
 			if ahead: next = clampf(ahead.distance - g._gap(e, ahead), e.distance, next)
 			ahead = e
+		next = barrier(g, e, next)
 		g._advance_vehicle(e, next)
 		if next > previous: overtaken = true
 		previous = next

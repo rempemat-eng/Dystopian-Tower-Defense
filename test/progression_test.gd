@@ -10,6 +10,7 @@ var failed := 0
 func _initialize() -> void:
 	quit(1)
 	_migration()
+	_rebuilt_roads()
 	_records()
 	_runs()
 	_corruption()
@@ -55,7 +56,7 @@ func _migration() -> void:
 	game.wave = 4
 	game.water = 17
 	game.upgrade(1, 1)
-	var w := _wreck(game)
+	_wreck(game)
 	var old := Profile._encode(game)
 	for key in ["stop", "mode", "fitting", "free_spill", "fan_angle", "challenge", "repairs"]:
 		old.erase(key)
@@ -72,16 +73,34 @@ func _migration() -> void:
 		check(p.record == record and p.record_for(0, 1) == record, "Legacy wins belong to Standard Pass and count once")
 		check(p.record_for(0, 0) == Profile.EMPTY_RECORD and p.record_for(0, 2) == Profile.EMPTY_RECORD, "Other modes start empty")
 		check(p.total_stars() == 3 and p.can_fit(1) and not p.can_fit(2), "Old progress counts towards fittings")
-		check(p.prefs.effects == 29 and p.tutorial_complete and not p.kiln_complete, "Distinct drill flags and legacy preferences")
+		check(p.prefs.effects == 29 and not p.tutorial_complete and not p.kiln_complete, "Keep preferences and offer the new drills")
 		check(p.stop == 0 and p.mode == 1 and p.fitting == 0, "Missing choices default to Standard Pass")
-		var run := p.restore()
-		check(run != null and run.stop == 0 and run.mode == 1 and run.fitting == 0, "Restore old run on Standard Pass")
-		check(run.wave == 4 and run.water == 17 and run.scrap == game.scrap and run.ledger == game.ledger, "No currency or wave reset on migration")
-		check(run.tower_at(1).branch == 1 and not run.tower_at(1).reel, "Load old refit without adding new automation")
-		check(run.sold_best.damage == 49 and run.sold_best.score == 49 and run.sold_best.braking == 0.0, "Recompute old sold tower score without inventing support")
-		check(run.wrecks[0].grade == 0 and run.collect(w.id) and run.scrap == game.scrap + w.value, "Old wreck defaults to ordinary and pays once")
+		check(p.restore() == null and (not p.checkpoint_notice.is_empty()) == (iteration == 0), "Reset the displaced v1 checkpoint once")
 		check(p.save(), "Save migrated profile")
 		p = Profile.new(path)
+
+
+func _rebuilt_roads() -> void:
+	for stop in Profile.playable_count():
+		var g := Game.new(stop, 1)
+		var id: String = g.map.id
+		var save := {"version": 4, "records": [[null, {"wins": 2, "best_water": 16, "stars": 3}]],
+			"stop": 0, "stop_ids": [id], "lessons": {id: true}, "prefs": {"effects": 41, "scale": 115, "graphics": 0},
+			"seen_intro": true, "seen_ending": true, "challenge_wins": {id: 2}, "met": ["axle"], "fitting": 1}
+		_write(save)
+		check(Profile.new(path).checkpoint_notice.is_empty(), "No reset message without a board")
+		save.checkpoint = Profile._encode(g)
+		save.checkpoint.stop = 0
+		_write(save)
+		var p := Profile.new(path)
+		check(p.stop == stop and p.fitting == 1 and not p.lesson_complete(stop), "Reopen drills and keep equipment")
+		check(p.prefs.scale == 115 and p.prefs.effects == 41 and p.prefs.graphics == 0, "Keep graphics, audio and scale")
+		check(p.seen_intro and p.seen_ending and p.knows("axle"), "Keep story and discoveries")
+		check(p.challenge_wins(stop) == 2 and p.record_for(stop).stars == 3, "Keep challenge and star records")
+		check(p.restore() == null and "Roads" in p.checkpoint_notice, "Warn even if the old board looks valid")
+		p.set_lesson_complete(stop)
+		check(p.save_run(g) and p.checkpoint_notice.is_empty(), "A new board clears the notice")
+		check(p.reload() and p.lesson_complete(stop) and p.restore().stop == stop, "Retain new boards and drills")
 
 
 func _win(p: Profile, route: int, difficulty: int, water: int, saved := 0) -> void:
@@ -238,7 +257,7 @@ func _challenges() -> void:
 	check(not p.can_challenge(-1) and not p.challenge_wins(Profile.playable_count()), "Unknown stops have no challenges")
 	var old := Profile._encode(Game.new(0, 1, 0, {}, true))
 	old.stop = 1
-	var save := {"version": 4, "stop_ids": ["limekiln", "deadwater"], "stop": 0,
+	var save := {"version": Profile.VERSION, "stop_ids": ["limekiln", "deadwater"], "stop": 0,
 		"records": [[], [before]], "challenge_wins": {"deadwater": 9, "limekiln": 4}, "checkpoint": old}
 	_write(save)
 	check(p.reload() and p.challenge_wins(0) == 9 and not p.challenge_wins(1) and p.restore().challenge,

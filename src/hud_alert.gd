@@ -40,6 +40,9 @@ func read(g):
 		if cue:
 			left=maxi(1,ceili(10.*first))
 			return
+		if g.map.traffic.has_method("freight_alarm"):
+			left=g.map.traffic.freight_alarm()
+			if left:cue="freight"
 	if g.rules.has_method("pump"):_tide(g.rules)
 
 func _tide(sea):
@@ -66,6 +69,7 @@ func _tide(sea):
 func text(g)->String:
 	match cue:
 		"":return ""
+		"freight":return "ORE TRAIN    /    GATES IN %d s"%left if left>0 else "ORE TRAIN    /    GATES DOWN"
 		"tide":
 			var pattern:="BANK %d    /    FLOODS %d s AFTER START" if g.phase=="build" else "BANK %d    /    FLOODS IN %d s"
 			return pattern%[bank+1,left]
