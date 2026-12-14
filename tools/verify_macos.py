@@ -10,7 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_ZIP = ROOT / "exports" / "Dustline-macOS.zip"
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 CONTENTS = "Dustline.app/Contents/"
 PACK = CONTENTS + "Resources/Dustline.pck"
 ARCHITECTURES = {0x0100000C: "arm64", 0x01000007: "x86_64"}

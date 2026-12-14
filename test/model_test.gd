@@ -123,7 +123,15 @@ func _mainline():
 		for v in part.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
 			if not Rect2(14,14,1252,692).has_point(camera.unproject_position(pose*v)):
 				in_frame = false
-	check(in_frame,"Block 04 marker and pump truck inside the title safe area")
+	check(in_frame,"Block 01 marker and pump truck inside the title safe area")
+	var runner:MeshInstance3D = menu.view.get_node("Bike/Paint")
+	var rider_clear:=true
+	for point in runner.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+		var screen:=camera.unproject_position(runner.global_transform*point)
+		for zoom in [.9,1.,1.15]:
+			var local:Vector2=(screen-Vector2(66,510))/zoom+Vector2(66,510)
+			if Rect2(338,355,112,28).has_point(local):rider_clear=false
+	check(rider_clear,"Title Runner clears the keyboard prompt at every interface size")
 	var pass_marker:Node3D = rigs.world.find_child("MainMarker",true,false)
 	check(marker.mesh==pass_marker.get_node("Paint").mesh,"Menu and road carry the same enamel panel")
 	check(tanker.mesh==rigs.portraits.get_node("PumpTruck/Paint").mesh,"Convoy portrait reuses the menu truck")

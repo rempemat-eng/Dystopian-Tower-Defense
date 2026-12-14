@@ -87,6 +87,13 @@ func run():
 			check(plate!=null and old!=plate and plate.resolution==rigs.size,label+" invalidates old cache")
 			check(not plate.source.visible and plate.visible,label+" draws the terrain once")
 			check(plate.source.get_parent()==(rigs.scenery if rigs.scenery else rigs.terrain),label+" uses current map")
+			if stop==0:
+				check(plate.source.find_child("MainMarker",true,false)!=null,label+" includes stationary roadside signs")
+				for moving in [rigs.beam,rigs.rotor,rigs.buoy]:
+					check(moving.is_visible_in_tree() and not plate.source.is_ancestor_of(moving),label+" moving gear stays live")
+				var batches:=1+plate.source.find_children("*","MeshInstance3D",true,false).size()
+				for capture in plate.get_children():
+					check(capture.find_children("*","MeshInstance3D",true,false).size()==batches,label+" matches colour and depth batches")
 			var particles:=_weather()
 			check(particles>previous,label+" particle budget")
 			previous=particles

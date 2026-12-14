@@ -59,7 +59,7 @@ func _ready():
 	_roadside()
 	rig = _place("boss",Vector3(1.17,0,0),-2.2,1.04)
 	_place("buggy",Vector3(3.49,0,-2.7),-2.21,1.22)
-	_place("bike",Vector3(-.94,0,-1.65),-2.2,1.22)
+	_place("bike",Vector3(-.79,0,-.04),-2.2,.99)
 	_place("flag",Vector3(5.348,0,-6.53),-.35,1.012)
 	_place("hauler",Vector3(.16,0,-10.8),-2.13,1.24)
 	_place("bike",Vector3(2.05,0,-9.7),-2.32,1.18)
