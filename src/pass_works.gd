@@ -365,7 +365,7 @@ func _depot():
 	pipe(down+Y*.113,down+Y*2.753,.078,TEAL)
 	pipe(down+Y*2.7,down+Y*2.7+X*.268,.084,ENAMEL)
 	for h in [.44,1.85,2.44]:pipe(down+Y*h,down+Y*(h+.076),.111,OXIDE)
-	pipe(down+Y*.207,Vector3(-1.601,.227,2.587),.081,PATINA)
+	pipe(down+Y*.207,Vector3(-1.601,.227,1.58),.081,PATINA)
 	# The truck docks below a leaning corrugated canopy, with one bay
 	# open. There is no closed block or painted-in shadow under this roof.
 	for x in [.654,1.512]:
@@ -398,7 +398,7 @@ func waterworks(root:Node3D,kind:String,x:float):
 		_kiln(x>0.)
 	else:
 		_isolator()
-		if x<3.:
+		if x<6.0:
 			_tanks(x>0.)
 	_part(root,"Plumbing")
 

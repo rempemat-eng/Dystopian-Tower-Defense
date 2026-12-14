@@ -63,18 +63,18 @@ func _embankment(b:MeshBatch):
 
 func _crossing(b:MeshBatch,z:float,sign_x:float):
 	var center:=Z*z
-	var stop:=center-X*sign_x*(Rail.LINE-.96)
+	var stop:=center-X*sign_x*Rail.GATE_OFFSET
 	# Leave two black wheel channels; orange chevrons point up the track.
 	for x in [-.768,0.,.768]:
-		b.box(center+X*x+Y*.041,Vector3(.66 if x==0. else .491,.015,2.32),IRON)
+		b.box(center+X*x+Y*.041,Vector3(.66 if x==0. else .491,.015,2.79),IRON)
 	for i in 3:
 		var q:=center+Y*.051+Z*(i*.656-.83)
 		for k in [-1.,1.]:
 			b.line(q,q+X*k*.298+Z*.258,.091,GOLD)
-	b.line(stop-Z*1.01+Y*.056,stop+Z*1.01+Y*.056,.141,CREAM)
+	b.line(stop-Z*1.345+Y*.056,stop+Z*1.345+Y*.056,.141,CREAM)
 	var light_mesh:=MeshBatch.new()
 	for side in [-1.,1.]:
-		var a:Vector3=stop+Z*side*1.431
+		var a:Vector3=stop+Z*side*1.692
 		b.block(a-Y*.302,Vector3(.421,1.039,.384),.076,IRON)
 		b.block(a+Y*.174,Vector3(.431,.135,.358),.031,GOLD)
 		b.pipe(a+Y*.212,a+Y*.773,.096,RUST,8,.076)
@@ -96,11 +96,11 @@ func _crossing(b:MeshBatch,z:float,sign_x:float):
 	add_child(lamps_on)
 	lamps.append(lamps_on)
 	var gate:=MeshBatch.new()
-	gate.box(Vector3.ZERO,Vector3(.121,.23,2.669),INK)
-	for i in 9:
-		gate.box(Y*.087+Z*((i-4.)*.29),Vector3(.174,.176,.291),RED if i%2 else CREAM)
+	gate.box(Vector3.ZERO,Vector3(.121,.23,3.226),INK)
+	for i in 11:
+		gate.box(Y*.087+Z*((i-5.)*.29),Vector3(.174,.176,.291),RED if i%2 else CREAM)
 	for s:float in [-1.,1.]:
-		var lug:=Z*s*1.29
+		var lug:=Z*s*1.573
 		gate.pipe(lug-X*.114,lug+X*.114,.106,STEEL)
 		gate.box(lug+Y*.174,Vector3(.193,.047,.142),GOLD)
 	var arm:=gate.finish("LiftingGate")
@@ -233,4 +233,4 @@ func update():
 		lamps[i].visible=closed or (not traffic.retreat and left>0 and left<144 and left%30<17)
 		var t:=1. if traffic.retreat else smoothstep(0.,22.,minf(-left,Rail.CLOSED+left))
 		gates[i].position.y=.588*t
-		gates[i].visible=closed
+		gates[i].visible=closed and not traffic.occupied&(1<<i)

@@ -35,13 +35,13 @@ static func spill_anchor(i:int,layout=Map) -> Vector3:
 	# At the final crest the pipe faces uphill. Tuck it closer to the kerb
 	# so the entire projected cap still falls inside the spill snap radius.
 	var offset := -1.31 if i==layout.SPILL_SITES.back() else 1.49
-	if layout.equipment.has("sides"):offset=1.39*layout.equipment.sides[layout.SPILL_SITES.find(i)]
+	if layout.equipment.has("sides"):offset=layout.equipment.get("service_offset",1.39)*layout.equipment.sides[layout.SPILL_SITES.find(i)]
 	return _point(i,layout.road)+edge(i,layout.road)*offset
 
 static func warning_anchor(zone:Vector2i,path:Array=Map.road,layout=Map) -> Vector3:
 	var i := zone.x+1
 	var side := -1 if zone==layout.SOFT_ZONES[1] else 1
-	return _point(i,path)+edge(i,path)*1.43*side
+	return _point(i,path)+edge(i,path)*float(layout.equipment.get("service_offset",1.43))*side
 
 func _ready():
 	var b := Batch.new()
@@ -142,7 +142,7 @@ func _spillway(b:Batch,i:int):
 		b.line(center-along*.24+UP*.003,tip,.036,Color("68837f"))
 		if slot%3==1:
 			b.triangle(tip+side*.049,tip-side*.049,tip-along*.154+UP*.003,Color("a06443"))
-	var end := p+side*1.06
+	var end := p+side*(1.419 if _layout.equipment.has("service_offset") else 1.06)
 	_tube(b,end+UP*.109,pipe+UP*.109,.128,PIPE)
 	_tube(b,end+side*.05+UP*.109,end+side*.15+UP*.109,.166,STEEL)
 	for s in [-1,1]:

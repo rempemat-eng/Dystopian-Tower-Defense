@@ -37,14 +37,14 @@ func build(surface:Batch,lighting:Batch,anchors:Dictionary):
 	_lock(anchors.penstock)
 	_accumulator(anchors.tanks)
 	# The cable follows the quay, tucked behind the open valve gallery.
-	var taps:=b.feed([Vector3(-25.791,0,-4.355),Vector3(-25.922,0,.346),Vector3(-25.526,0,5.396)])
-	b.lead(taps[-1],Vector3(-23.723,1.312,3.598),.437)
+	var taps:=b.feed([Vector3(-26.76,0,-4.355),Vector3(-26.85,0,.346),Vector3(-26.68,0,3.238)])
+	b.lead(taps[-1],anchors.beacon-X*.83+Y*1.12+Z*.674,.437)
 	b.fence(Vector3(-25.376,-.046,-.309),Vector3(-21.149,-.063,-.243),4)
 	b.lead(anchors.gate+Y*2.717-X*1.182,anchors.gate+Y*2.681+X*1.145,.411)
-	b.supply(Vector3(8.557,.286,-5.019),Vector3(6.181,.314,-5.076),.133,.0)
-	b.fence(Vector3(18.39,-.067,-5.178),Vector3(23.691,-.086,-5.111),4)
-	_harbour_lamp(Vector3(-8.45,0,-13.88))
-	_harbour_lamp(Vector3(21.39,0,13.86))
+	b.supply(anchors.hall+X*1.94+Y*.318,anchors.intake-X*1.46-Z*1.64+Y*.314,.133,-.07)
+	b.fence(Vector3(17.92,-.067,-6.44),Vector3(20.21,-.086,-6.44),3)
+	_harbour_lamp(Vector3(-8.45,0,-15.81))
+	_harbour_lamp(Vector3(21.39,0,12.49))
 	_depot(anchors.depot)
 	b=null
 	glow=null
@@ -489,7 +489,7 @@ func _feed(p:Vector3,outfall:Vector3):
 			for sign_x in [-1.,1.]:
 				var toe:Vector3=saddle+X*.309*sign_x
 				Yard._strut(b,toe-Y*.358,toe+Y*.057,.064,STEEL)
-		var end:=outfall+X*(i-1)*1.71+Z*(.22*i-.636)
+		var end:=outfall+X*(i-1)*1.41+Z*(.22*i-.636)
 		var elbow:=end+Y*(1.11-.14*i)
 		var shore:=elbow+Z*6.28
 		main(b,shore,elbow,.375,OXIDE)

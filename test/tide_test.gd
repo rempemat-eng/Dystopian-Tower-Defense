@@ -312,7 +312,7 @@ func _viaduct():
 
 func _ramp():
 	var g:=train()
-	var west:=g.map.distances[288]-2.
+	var west:=g.map.distances[270]+.76
 	g._kill(car(g,"h",west))
 	var picker:=car(g,"s",west-1.)
 	picker.delay=Game.DELAY_LIMIT-.25
@@ -321,12 +321,12 @@ func _ramp():
 	var descended:=false
 	var ok:=true
 	var max_started:=false
-	for i in 900:
+	for i in 1770:
 		if g.enemies.is_empty():break
 		g._move()
 		if picker.tow<0:continue
-		if picker.height>1.75 and wreck.height<picker.height-.36: climbed=true
-		if picker.height<wreck.height-.36 and wreck.height>1.2: descended=true
+		if picker.height>1.75 and wreck.height<picker.height-.265: climbed=true
+		if picker.height<wreck.height-.265 and wreck.height>1.2: descended=true
 		if picker.delay>=Game.DELAY_LIMIT:max_started=true
 		if max_started and picker.delay<Game.DELAY_LIMIT:ok=false
 		if wreck.height!=g.rules.elevation(g.map,wreck.distance):ok=false

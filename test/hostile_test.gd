@@ -98,7 +98,7 @@ func rapid_input():
 	app.new_run()
 	await redraw()
 	var g: Game = app.game
-	var site := Map.screen(Vector2(.06,3.49))
+	var site := Map.screen(app.game.map.sites[2])
 	mouse(app.overlay.controls.repeater.get_center(), true)
 	key(KEY_3)
 	mouse(site, false)

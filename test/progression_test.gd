@@ -81,6 +81,7 @@ func _migration() -> void:
 
 
 func _rebuilt_roads() -> void:
+	_migrate_pass()
 	for stop in Profile.playable_count():
 		var g := Game.new(stop, 1)
 		var id: String = g.map.id
@@ -289,3 +290,16 @@ func _fittings() -> void:
 	check(spent != null and spent.repairs == 1 and not spent.can_repair(), "Continue does not refill a spent reserve tank")
 	saved_tank.repairs = 2
 	check(Profile._decode(saved_tank, 10) == null, "No second repair at zero cost after the reserve tank runs dry")
+
+func _migrate_pass():
+	var old:=Profile._encode(Game.new())
+	var backup:=path+".v5.bak"
+	if FileAccess.file_exists(backup):DirAccess.remove_absolute(backup)
+	_write({"version":5,"checkpoint":old,"prefs":{"music":32},"lessons":{"deadwater":true}})
+	var contents:=FileAccess.get_file_as_bytes(path)
+	var now:=Profile.new(path)
+	check(not now.has_run() and "Roads" in now.checkpoint_notice,"A v5 tower must never drop onto the new service track")
+	check(now.prefs.music==32 and not now.tutorial_complete,"Keep options, reopen the new drill")
+	check(now.save() and FileAccess.get_file_as_bytes(backup)==contents,"Archive v5 before the first write")
+	check(now.save() and FileAccess.get_file_as_bytes(backup)==contents,"A later save cannot replace the original")
+	if FileAccess.file_exists(backup):DirAccess.remove_absolute(backup)

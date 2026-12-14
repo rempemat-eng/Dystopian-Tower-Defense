@@ -3,6 +3,7 @@ extends Node3D
 static var Map := preload("res://src/map.gd").new()
 const Batch = preload("res://src/quarry_mesh.gd")
 const UP = Vector3.UP
+const Service := preload("res://src/pass_service.gd")
 var rng := RandomNumberGenerator.new()
 var b := Batch.new()
 
@@ -26,6 +27,7 @@ func _ready():
 	_border()
 	_industry()
 	_footings()
+	Service.new().paint(self)
 	fixed_surface=b.mesh()
 	add_child(fixed_surface)
 	b = null
@@ -70,7 +72,7 @@ func _sand():
 		old = points
 	for i in 685:
 		var p := Vector2(rng.randf_range(-28,28),rng.randf_range(-15,16))
-		if Map.distance_to_road(p)<1.38 or ((p-Map.LAKE)/Map.BASIN).length()<1.13: continue
+		if Map.distance_to_road(p)<1.7 or ((p-Map.LAKE)/Map.BASIN).length()<1.46: continue
 		var dense := silt.get_noise_2dv(p*1.38)
 		var r := rng.randf_range(.04,.127)
 		_debris(p,r,rng.randi_range(3,12) if dense>.02 else 2)
@@ -149,9 +151,9 @@ func _road(route:Array,first:int,last:int):
 					var q:Vector3 = p+n*side*rng.randf_range(1.222,1.627)
 					var u := Vector2(q.x,q.z)
 					_debris(u,rng.randf_range(.049,.127),rng.randi_range(3,9))
-					if rng.randf()<.36: _brush(u,rng.randf_range(.091,.19))
-			if 81<i and i<101 and i%3==0:
-				var base := p-n*1.06
+					if rng.randf()<.36 and Map.distance_to_road(u)>1.37: _brush(u,rng.randf_range(.091,.19))
+			if 405<i and i<421 and i%4==0:
+				var base := p+n*1.56
 				var yaw := atan2(-d.z,d.x)
 				b.box(base+UP*.13,Vector3(.109,.35,.109),c("574a40"),yaw)
 				b.box(base+UP*.28,Vector3(.42,.109,.11),c("cda15d") if i%2 else c("483d34"),yaw+.04)
@@ -188,20 +190,11 @@ func _kerb(a:Vector3,z:Vector3,slump:float):
 func _reservoir():
 	# Surveyed bank relative to the reservoir centre. The northwest inlet,
 	# windward shingle bars and collapsed spill edge have different slopes.
-	var bends := [
-		Vector2(4.45,.05),Vector2(4.09,.57),Vector2(4.17,1.03),Vector2(3.46,1.29),
-		Vector2(3.01,2.18),Vector2(2.46,2.57),Vector2(1.82,2.46),Vector2(1.28,2.87),
-		Vector2(.51,3.05),Vector2(.31,2.74),Vector2(-.38,2.98),Vector2(-1.23,3.09),
-		Vector2(-1.67,2.68),Vector2(-2.38,2.34),Vector2(-3.11,2.25),Vector2(-3.36,1.67),
-		Vector2(-4.15,1.4),Vector2(-4.38,.56),Vector2(-4.09,-.07),Vector2(-4.62,-.6),
-		Vector2(-4.33,-1.24),Vector2(-3.76,-1.46),Vector2(-3.57,-2.08),Vector2(-2.83,-2.18),
-		Vector2(-1.94,-2.92),Vector2(-1.01,-2.66),Vector2(-.19,-2.99),Vector2(1.14,-2.97),
-		Vector2(1.77,-2.46),Vector2(2.38,-2.67),Vector2(3.03,-2.21),Vector2(3.18,-1.87),
-		Vector2(3.93,-1.59),Vector2(4.37,-.95),Vector2(4.23,-.57)]
+	var bends := Service.BANK
 	var shore := PackedVector2Array()
 	for j in bends.size():
-		var a:Vector2 = bends[j]
-		var z:Vector2 = bends[(j+1)%bends.size()]
+		var a:Vector2 = bends[j]*Service.SHORE_SCALE
+		var z:Vector2 = bends[(j+1)%bends.size()]*Service.SHORE_SCALE
 		var count := maxi(2,roundi(a.distance_to(z)/.18))
 		for k in count:
 			shore.append(a.lerp(z,k/float(count))+a.normalized()*rng.randf_range(-.067,.057))
@@ -273,8 +266,9 @@ func _border():
 	var sand := [c("543c32"),c("875c44"),c("b88a62"),c("ceb68d")]
 	geology.escarpment(b,Vector3(31.,-.065,-12.91),Vector3(-31.,-.065,-13.44),2.78,sand)
 	geology.escarpment(b,Vector3(-31.,-.066,14.583),Vector3(31.,-.066,14.78),1.03,sand)
-	geology.escarpment(b,Vector3(-27.33,-.064,-15.84),Vector3(-26.67,-.064,2.608),2.86,sand)
-	geology.escarpment(b,Vector3(-26.98,-.064,5.541),Vector3(-27.72,-.064,16.9),2.13,sand)
+	geology.escarpment(b,Vector3(-27.33,-.064,-15.84),Vector3(-26.8,-.064,-3.97),2.86,sand)
+	geology.escarpment(b,Vector3(-26.98,-.064,-.53),Vector3(-27.09,-.064,6.55),2.07,sand)
+	geology.escarpment(b,Vector3(-27.12,-.064,10.43),Vector3(-27.72,-.064,16.9),2.13,sand)
 	geology.escarpment(b,Vector3(27.23,-.064,16.67),Vector3(26.884,-.064,-15.72),2.601,sand)
 	# Collapsed sections. These talus fans ease the transition to open sand.
 	for center in [Vector2(-18.5,-9.97),Vector2(-12.3,-9.58),Vector2(-10.5,-9.57),
@@ -285,12 +279,13 @@ func _border():
 		for i in 11:
 			var p:Vector2 = center*Vector2(1.4,1.35)+Vector2(rng.randf_range(-1.32,1.23),rng.randf_range(-.44,.55))
 			var r := rng.randf_range(.1,.68) if i<4 else rng.randf_range(.08,.25)
-			_rock(p,r,r*rng.randf_range(.48,1.35))
+			if Map.distance_to_road(p)>1.48+r*1.5 and absf(p.y-13.27)>r+.35: _rock(p,r,r*rng.randf_range(.48,1.35))
 	for p in Map.CACTI:
 		var angle := rng.randf_range(-PI,PI)
 		for i in rng.randi_range(6,13):
 			var spot:Vector2 = p+Vector2.from_angle(angle+rng.randfn(.0,1.224))*rng.randf_range(.17,.79)
 			var r := rng.randf_range(.146,.398) if i<4 else rng.randf_range(.044,.158)
+			if Map.distance_to_road(spot)<1.36+r*1.26: continue
 			_rock(spot,r,r*rng.randf_range(.46,1.193))
 			_debris(spot,.089,4)
 			if rng.randf()<.28: _brush(spot,rng.randf_range(.09,.247))
@@ -387,25 +382,29 @@ func _seal(p:Vector3):
 
 func _industry():
 	var teal := c("2f726b")
-	var last := Vector3(-26.22,.25,12.62)
-	while last.x<24.5:
-		var x := last.x+rng.randf_range(1.331,2.93)
-		var bypass := smoothstep(-4.86,-.76,x)*(1.-smoothstep(4.,8.8,x))
-		var end := Vector3(x,rng.randf_range(.225,.259),12.62+.69*bypass+rng.randf_range(-.076,.076))
-		_run(last,end,.119,teal.lerp(c("366159"),rng.randf()))
-		last=end
-	# A branch at the tank and a short drop to the main.
-	_run(Vector3(3.44,.253,11.67),Vector3(3.44,.243,13.31),.089,teal)
-	_handwheel(Vector3(3.44,.251,13.29),.19)
-	# The paired access covers explain where this feed dives under the bend.
-	var pipe := [Vector3(17.83,.21,1.23),Vector3(17.78,.213,2.331),
-		Vector3(16.26,.234,2.386),Vector3(14.134,.222,2.337),
-		Vector3(14.17,.209,4.379),Vector3(14.148,.22,6.59)]
-	for i in pipe.size()-1: _run(pipe[i],pipe[i+1],.078,teal)
-	_run(Vector3(14.19,.193,9.365),Vector3(14.167,.24,10.795),.078,teal)
-	_run(Vector3(14.167,.24,10.795),Vector3(14.121,.226,12.611),.078,teal)
-	_handwheel(Vector3(14.121,.241,12.607),.209)
-	for p in [Vector3(14.148,0,6.58),Vector3(14.19,0,9.396)]: _seal(p)
+	for route in Service.MAIN:
+		for j in range(1,route.size()):
+			var length:float=route[j].distance_to(route[j-1])
+			var spans:=ceili(length/2.12)
+			var start:=at(route[j-1],.225)
+			for i in range(1,spans+1):
+				var end:=at(route[j-1].lerp(route[j],i/float(spans)),.225)
+				if i!=spans:end+=Vector3.RIGHT.rotated(UP,1.52)*rng.randf_range(-.04,.04)
+				_run(start,end,.104,teal)
+				start=end
+	for p in [Service.MAIN[1][0],Service.MAIN[1][-1],Service.MAIN[2][0],Service.MAIN[2][-1]]:
+		_seal(at(p,0.))
+	# Buried sleeve under the meter platform. The vertical take-off runs
+	# down to the coast. A small branch supplies the repair shop.
+	_seal(Vector3(6.09,0,8.15))
+	_run(Vector3(-4.9,.225,13.27),Vector3(-4.93,.225,11.04),.094,teal)
+	_run(Vector3(-6.02,.225,13.27),Vector3(-6.09,.226,14.95),.11,teal)
+	_handwheel(Vector3(-6.02,.225,13.27),.208)
+	_run(Vector3(-21.09,.225,6.67),Vector3(-21.07,.225,5.43),.11,teal)
+	_run(Vector3(-21.07,.225,5.43),Vector3(-22.25,.225,5.45),.11,teal)
+	_seal(Vector3(-21.09,0,6.67))
+	# Wind pump overflows at the waterline.
+	_run(Vector3(18.41,.225,2.86),Vector3(18.41,-.071,2.86),.104,teal)
 	# Twin sand filters feed the boiler from either side of the red isolator.
 	var valve := Map.SCENERY[16][1] as Vector2
 	for side in [-1,1]:
@@ -422,22 +421,10 @@ func _industry():
 		b.box(Vector3(x,.99,z+.48),Vector3(.11,1.,.06),c("ded29c"))
 		b.box(Vector3(x,.63,z+.51),Vector3(.11,.39,.05),c("dc6435"))
 	b.box(at(valve,.39),Vector3(3.,.21,.21),c("89543e"))
-	for poles in [[7,8],[13,14]]:
-		for sx in [-.564,0.,.564]:
-			var start:Vector3 = at(Map.SCENERY[poles[0]][1],2.97)+Vector3.RIGHT*sx
-			var end:Vector3 = at(Map.SCENERY[poles[1]][1],2.97)+Vector3.RIGHT.rotated(UP,Map.SCENERY[poles[1]][3])*sx
-			var previous := start
-			var drop := rng.randf_range(1.409,2.639)
-			var offset := rng.randf_range(-.357,.626)
-			for i in range(1,24):
-				var t := i/23.
-				var p := start.lerp(end,t)+Vector3(offset,-drop,offset*.37)*t*(1.-t)
-				b.line(previous,p,.022,c("282420"))
-				previous=p
 	_header()
 	_crossroads()
 	# Pairs of worn chevrons give the direction on both approaches.
-	for i in [11,49,97,117,136,183,211,254,280,312]:
+	for i in [11,73,135,174,227,262,314,408,449,519,566,616]:
 		var along := at(Map.road[i].direction_to(Map.road[i+1]),0)
 		var lateral := along.cross(UP)
 		for j in 2:
@@ -446,23 +433,24 @@ func _industry():
 				Asphalt.stripe(b,point+lateral*(.251*side),point+along*.222,.068,c("d6b881"))
 
 func _crossroads():
-	# Flush, octagonal load plate with a cross-hatched keep-clear box.
-	# Extending above the camber of BOTH ribbons prevents coplanar shimmer.
-	b.cap(b.ring(0,.059,0,1.84,1.84,8,PI/8),c("322934"))
-	b.cap(b.ring(0,.061,0,1.56,1.56,8,PI/8),c("473d42"))
-	for k in [-1,1]:
-		var axis := Vector3(k,0,1).normalized()
-		var side := axis.cross(UP)
-		for lane in [-1,1]:
-			var start:Vector3 = UP*.066+side*lane*.88
-			b.line(start-axis*1.34,start+axis*1.34,.096,c("d5b266"))
-		for j in [-1,0,1]:
-			var stripe:Vector3 = UP*.064+side*j*.45
-			b.line(stripe-axis*.8,stripe+axis*.8,.043,c("ad865a"))
-		var bar := UP*.068-axis*2.22
+	# Flush scale, surveyed stop bars and a keep-clear box. The south
+	# approach and westbound return are straight through the centre.
+	b.block(UP*.032,Vector3(2.65,.057,2.65),.292,c("48403b"))
+	for axis in [Vector3.BACK,Vector3.LEFT]:
+		var side:Vector3=axis.cross(UP)
+		for lane in [-1.,1.]:
+			var start:Vector3 = UP*.066+side*lane*.96
+			b.line(start-axis*.98,start+axis*.98,.063,c("d5b266"))
+		var bar:Vector3 = UP*.068-axis*2.25
 		for i in 5:
-			var tooth := bar+side*(i-2)*.346
-			b.line(tooth,tooth+axis*.22,.194,c("dec697"))
+			var tooth:Vector3 = bar+side*(i-2)*.346
+			b.line(tooth,tooth+axis*.18,.207,c("dec697"))
+	for k in [-1.,1.]:
+		var axis := Vector3(k,0,1).normalized()
+		for i in range(-2,3):
+			var center:=UP*.065+axis.cross(UP)*i*.446
+			var arm:=axis*(1.34-absf(i)*.446)
+			b.line(center-arm,center+arm,.033,c("b59150"))
 
 func _header():
 	# Twin flocculation drums feed the pump jack west of the crossing.
@@ -496,32 +484,21 @@ func _header():
 		for k in [-1,1]:
 			b.box(Vector3(x+.225*k,.93,z+.964),Vector3(.056,1.62,.073),c("5d4141"))
 		_run(Vector3(x,.266,z-.856),Vector3(x,.245,z-2.92),.161,c("996d39" if side==-1 else "336b65"))
-	# The two pressured feeds are carried above the water on trestles.
-	for z in [-.18,.29]:
-		_run(Vector3(13.23,.27,z),Vector3(14.77,.279,z+.02),.089,c("2e645e"))
-		_run(Vector3(14.77,.279,z+.02),Vector3(17.812,.289,z),.089,c("2e645e"))
-		for x in [13.41,14.72,16.15,17.49]:
-			b.box(Vector3(x,.135,z),Vector3(.119,.273,.228),c("49443a"))
-	b.box(Vector3(13.53,.32,.05),Vector3(1.1,.18,1.38),c("4a3941"))
-	b.box(Vector3(13.53,.77,.05),Vector3(.78,.76,.95),c("886449"))
-	b.box(Vector3(13.53,1.13,.05),Vector3(1.036,.066,1.218),c("48372c"))
-	for row in range(23):
-		var z := .05+(row-11)*.054
-		var a := Vector3(12.983,1.18,z)
-		var end := a+Vector3(rng.randf_range(1.08,1.14),.054,.0)
-		b.beam(a,end,.057,.046,pick(["845039","6e4837","97543a","8e4f38"]))
-		b.pipe(a+UP*.023,end+UP*.023,.014,c("a56945"),5)
-		if row%4==1:
-			var mark := a.lerp(end,rng.randf_range(.04,.49))+UP*.039
-			b.line(mark,mark+Vector3.RIGHT*rng.randf_range(.24,.49),.022,c("5e4a39"))
-	for j in 6:
-		var z := -.323+j*.155
-		b.box(Vector3(13.109,.781,z),Vector3(.056,.691,.142),pick(["806147","786046","916d47"]))
-	for j in 3:
-		b.box(Vector3(13.53,.77+j*.077,.603),Vector3(.513,.037,.051),c("997958"))
-	b.box(Vector3(13.23,1.42,-.29),Vector3(.15,.44,.15),c("2d3841"))
-	b.box(Vector3(13.23,1.61,-.29),Vector3(.22,.11,.22),c("c1482a"))
-	b.box(Vector3(13.53,.88,.55),Vector3(.56,.28,.088),c("293644"))
+	# A short supported pier follows the intake line. Its uprights stand on
+	# the bed, with a hinged gate, centre bearer and two shoreside valves.
+	for x in [7.31,8.52,9.78]:
+		for z in [4.26,5.29]:
+			b.pipe(Vector3(x,-.12,z),Vector3(x,.54,z),.085,c("644739"),8)
+			b.pipe(Vector3(x,.37,z),Vector3(x,.44,z),.108,c("8f6239"),8)
+		b.beam(Vector3(x,.47,4.14),Vector3(x,.47,5.42),.125,.121,c("514338"))
+	for i in 18:
+		var x:=7.08+i*.164
+		b.box(Vector3(x,.588,4.8),Vector3(.159,.12,1.19+rng.randf_range(-.04,.052)),pick(["7d5b41","977557","917655"]))
+	for z in [4.26,5.29]:
+		for x in [7.31,8.52,9.78]:
+			b.pipe(Vector3(x,.58,z),Vector3(x,1.06,z),.023,c("57473c"),6)
+		b.pipe(Vector3(7.28,1.04,z),Vector3(9.83,1.04,z),.026,c("bf914b"),6)
+	_run(Vector3(9.91,.225,4.68),Vector3(9.91,-.25,4.68),.134,c("366059"))
 
 # Cast iron leaches under the collars. Draw the drips on the facets of the tank.
 func _rust(x:float,z:float,r:float,h:float,count:int,side:int):
@@ -538,23 +515,22 @@ func _rust(x:float,z:float,r:float,h:float,count:int,side:int):
 func _wear():
 	preload("res://src/asphalt.gd").new().lay(b,Map.road,.038,c("876548"),c("a38a63"),418,
 		[32,72,112,146,177,218,278,321])
-	# Riveted plates on the narrow causeway beside the reservoir.
-	for i in range(180,193):
-		var center := at(Map.road[i],.057)
-		var axis := at(Map.road[i].direction_to(Map.road[i+1]),0)
-		var lateral := axis.cross(UP)
-		var yaw := atan2(-axis.z,axis.x)
-		for side in [-1,1]:
-			var rail:Vector3 = center+lateral*side*1.1
-			b.box(rail,Vector3(.48,.17,.17),c("533e39"),yaw)
-			if i%4==0:
-				b.box(rail+.17*UP,Vector3(.13,.41,.18),c("322633"),yaw)
-				b.box(rail+.35*UP,Vector3(.15,.065,.2),c("ffb645"),yaw)
-			b.box(rail+.23*UP,Vector3(.49,.109,.1),c("9f6240"),yaw)
-		if i in [180,181,191,192]:
-			b.box(center,Vector3(.23,.018,2.1),c("463942"),yaw)
-			for side in range(-4,5):
-				b.box(center+lateral*.215*side+.014*UP,Vector3(.16,.021,.088),c("d09551"),yaw+.4)
+	# Two short culverts over the dry wash. Posts sit clear of riders.
+	for distance in [Map.distances[60],Map.distances[622]]:
+		var first:=Map.distances.bsearch(distance-.91)
+		var last:=Map.distances.bsearch(distance+.83)
+		for side in [-1.,1.]:
+			var prev:=Vector3.ZERO
+			for i in range(first,last+1):
+				var axis:=at(Map.road[i-1].direction_to(Map.road[i+1]),0)
+				var q:Vector3=at(Map.road[i],0.)+axis.cross(UP)*side*1.52
+				if i>first:
+					b.beam(prev+UP*.08,q+UP*.08,.177,.274,c("756553"))
+					b.beam(prev+UP*.35,q+UP*.35,.071,.082,c("bb8541"))
+				if i==first or i==last or i==(first+last)/2:
+					b.box(q+UP*.19,Vector3(.113,.418,.113),c("45372d"))
+					b.box(q+UP*.354,Vector3(.137,.081,.137),c("d8bc7d"))
+				prev=q
 
 func _footings():
 	# Soil crushed beneath each foundation fades out into the existing
@@ -580,20 +556,12 @@ func _footings():
 				b.colors[-1]=_earth(Vector2(q.x,q.z)).darkened(.06)
 			if j and rng.randf()<.45: _debris(edge,.076,rng.randi_range(3,6))
 			prev=q
-	# Interrupted service tracks between the machinery and the road.
-	_tracks([Vector2(-8.41,10.54),Vector2(-9.4,10.18),Vector2(-10.5,9.9),Vector2(-11.8,8.42)])
-	_tracks([Vector2(-14.6,-1.2),Vector2(-16.1,.2),Vector2(-17.5,.54),Vector2(-20.1,.11)])
-	_tracks([Vector2(17.4,2.18),Vector2(18.1,4.7),Vector2(19.43,5.32),Vector2(20.47,6.03)])
-	_tracks([Vector2(-11.54,-3.2),Vector2(-11.82,-6.52),Vector2(-14.31,-8.31),Vector2(-17.21,-8.86)])
-	_tracks([Vector2(1.65,11.13),Vector2(2.66,8.6),Vector2(5.12,7.31),Vector2(7.7,6.18)])
-
-	# Deliveries overlap at the shed and turn back along the utility line.
-	_tracks([Vector2(10.6,8.88),Vector2(10.88,9.68),Vector2(11.41,10.38),Vector2(11.48,11.16),Vector2(11.29,12.08),Vector2(10.77,12.95)])
-	_tracks([Vector2(11.44,10.4),Vector2(10.38,11.15),Vector2(9.32,11.41),Vector2(7.31,11.6),Vector2(4.59,11.19)])
-	_tracks([Vector2(7.91,6.71),Vector2(6.17,6.53),Vector2(5.6,6.19),Vector2(4.61,5.28),Vector2(4.13,4.55)])
-	_tracks([Vector2(14.8,1.73),Vector2(13.77,2.21),Vector2(12.83,2.97),Vector2(12.12,4.39),Vector2(12.23,5.33),Vector2(13.16,6.94)])
+	for trail in Service.TRAILS:
+		var line:Array[Vector2]=[]
+		line.assign(trail)
+		_tracks(line)
 
 func _tracks(points:Array[Vector2]):
 	var paint := Asphalt.new()
 	var soil := _earth(points[1]).lerp(_earth(points[2]),.5)
-	paint.tracks(b,points,-.009,soil,c("473730"),rng.randi_range(0,2741))
+	paint.tracks(b,points,.009,soil,c("473730"),rng.randi_range(0,2741))

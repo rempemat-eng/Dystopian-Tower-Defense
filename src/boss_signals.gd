@@ -64,7 +64,7 @@ static func _rake(layer, time: float) -> void:
 		var covered := game.fan_covers(sites[i],game.fan.angle)
 		var pulse := fmod(time*1.5 + .18*floori(i*.5),1.)
 		# Stay along the outer banks, clear of vehicles and the merge.
-		var along := p.direction_to(Map.screen(sites[mini(i+2,4)] if i<4 else game.map.road[113]))
+		var along := p.direction_to(Map.screen(sites[mini(i+2,4)] if i<4 else game.map.road[game.map.distances.bsearch(game.map.merge + 1.)]))
 		var bank := along.orthogonal()*(1. if i%2==0 else -1.)
 		var at := (p+bank*(27.-5.*pulse)).round()
 		if covered:

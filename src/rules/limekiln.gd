@@ -10,7 +10,13 @@ func setup(game) -> void:
 
 func build_reason(map, point: Vector2) -> String:
 	var fan: Dictionary = map.equipment.fan
-	return "Keep the fan clear" if point.distance_to(Vector2(fan.x, fan.z)) < 2.05 else ""
+	if point.distance_to(Vector2(fan.x, fan.z)) < 2.05: return "Keep the fan clear"
+	if point.x < -18.59 and point.y > 8.43: return "Filling bay"
+	if point.y > 10.38 and point.x > 10.4: return "Mineral siding"
+	if point.x > 15.05 and point.x < 17.38 and point.y > -3.6: return "Wash main"
+	if point.x > 16.25 and point.y > -6.87: return "Slaker services"
+	if point.x < -24.88 and point.y < -7.07: return "Adit portal"
+	return ""
 
 
 func before_advance(game, enemy: Dictionary, next: float) -> void:
@@ -65,7 +71,7 @@ func windup(g,e:Dictionary)->bool:
 # chalk vents out of fan range. The rake and its warning share these.
 func rake_sites(map) -> Array[Vector2]:
 	var sites:Array[Vector2] = []
-	for offset in [4.25, 2.1]:
+	for offset in [4.75, 2.4]:
 		for grade in 2:
 			var lengths: Array = map.lengths(grade)
 			sites.append(map.route(grade)[lengths.bsearch(map.merge-offset)])

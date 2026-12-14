@@ -36,6 +36,10 @@ func after_move(_game) -> void:
 	pass
 
 
+func rider_lane(game, _bike: Dictionary) -> float:
+	return game.map.shoulder
+
+
 func shoulder_clear(_game, _bike: Dictionary) -> bool:
 	return true
 

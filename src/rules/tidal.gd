@@ -1,5 +1,6 @@
 extends "res://src/rules/road.gd"
 
+const Span:=preload("res://src/bank_span.gd")
 var ticks:=0
 var surge:=0
 var pumped:=-1
@@ -88,7 +89,7 @@ func finish_wave(_g)->void:
 	levels.fill(0.)
 
 func windup(g,e:Dictionary)->bool:
-	return e.distance>=g.map.distances[40] and e.distance<g.map.distances[319] and not surge
+	return e.distance>=g.map.distances[40] and e.distance<g.map.distances[Span.TOE] and not surge
 
 func resolve(_g,e:Dictionary)->bool:
 	if e.get("machine","")!="tug":return false
@@ -104,6 +105,16 @@ func pocket(g,e:Dictionary)->int:
 func shoulder_clear(g,bike:Dictionary)->bool:
 	var p:=pocket(g,bike)
 	return p<0 or not flooded(p)
+
+func rider_lane(g,bike:Dictionary)->float:
+	# Cross to the dry verge before the first kerb peg, even if the
+	# approaching Tender has not left the running lane yet.
+	for i in 3:
+		if not flooded(i):continue
+		var zone:Vector2i=g.map.equipment.pockets[i]
+		if bike.distance>=g.map.distances[zone.x]-2.9 and bike.distance<=g.map.distances[zone.y]+.47:
+			return -g.map.shoulder*g.map.equipment.sides[i]
+	return g.map.shoulder
 
 func channel(g,e:Dictionary)->void:
 	# Boats stay alongside their own chainage. Once drained they yield
@@ -142,7 +153,33 @@ func channel(g,e:Dictionary)->void:
 	e.edge=edge
 	g._signal("launch_boat",e)
 
+func on_quay(edges:Array,point:Vector2,radius:float)->bool:
+	if point.x<13.25-radius or point.y<2.8-radius:return true
+	if point.y>=14.1 and point.x>=18.07:return false
+	for n in edges.size()-1:
+		var a:Vector2=edges[n]
+		var b:Vector2=edges[n+1]
+		if point.y>=b.y and point.y<=a.y and (b-a).cross(point-a)>0.:return false
+		if point.x>=a.x and point.x<=b.x and (b-a).cross(point-a)>0.:return false
+		if point.distance_squared_to(Geometry2D.get_closest_point_to_segment(point,a,b))<radius*radius:return false
+	return true
+
 func build_reason(map,point:Vector2)->String:
+	if point.x>Span.WEST-1. and point.x<Span.EAST+1. and absf(point.y-.4)<2.378:
+		return "Keep the return walls clear"
+	if point.x<-25.54 and point.y<4.:return "Cable trench"
+	if not on_quay(map.equipment.inlet,point,1.05):return "Outside the sea wall"
+	for track in map.equipment.tracks:
+		for n in track.size()-1:
+			if point.distance_squared_to(Geometry2D.get_closest_point_to_segment(point,track[n],track[n+1]))<1.24*1.24:
+				return "Keep the service gates clear"
+	# Crest lights and the three valve caps have their own reserved footings.
+	for i in 3:
+		var valve:int=map.SPILL_SITES[i]
+		var p:Vector2=map.road[valve]
+		var offset:Vector2=map.road[valve-1].direction_to(map.road[valve+1]).orthogonal()*map.equipment.sides[i]
+		if point.distance_squared_to(p+offset*2.69)<1.42*1.42 or point.distance_squared_to(p-offset*1.39)<1.1*1.1:
+			return "Pump service space"
 	# A tower footing must be legal at the highest water, even at low tide.
 	for i in 3:
 		var a:Vector2i=map.equipment.pockets[i]
@@ -151,13 +188,28 @@ func build_reason(map,point:Vector2)->String:
 			var along:Vector2=map.road[j+1]-at
 			var side:Vector2=along.normalized().orthogonal()*map.equipment.sides[i]
 			var edge:=at+side*1.85
-			if point.distance_squared_to(Geometry2D.get_closest_point_to_segment(point,edge,edge+along))<.95*.95:
+			if point.distance_squared_to(Geometry2D.get_closest_point_to_segment(point,edge,edge+along))<1.8*1.8:
 				return "Keep the tidal channel clear"
 	return ""
 
 # Chainage keeps the two roads at the crossing unambiguous. Both the
 # expansion joints and vehicle wheels sample this same vertical profile.
 func elevation(map,distance:float)->float:
-	var rise:=smoothstep(map.distances[288],map.distances[306],distance)
-	var fall:=smoothstep(map.distances[324],map.distances[342],distance)
-	return 2.48*rise*(1.-fall)
+	return Span.above(map,distance)
+
+func _trim(item:Dictionary)->void:
+	if item.get("height",0.)>0.:
+		item.incline=Span.incline(item.x,item.get("length",1.8)*.74)
+	elif item.has("incline"):item.erase("incline")
+
+func after_move(g)->void:
+	for e in g.enemies:
+		if e.segment>=Span.TOE or e.has("incline"):_trim(e)
+	for w in g.wrecks:
+		if w.get("hooked",false):_trim(w)
+
+func kill(_g,e:Dictionary,w:Dictionary)->void:
+	if w and e.has("incline"):w.incline=e.incline
+
+func under_deck(_g,e:Dictionary)->bool:
+	return e.type!="kite" and e.segment<Span.TOE and absf(e.x-Span.CROSS)<Span.ABUTMENT and absf(e.z-.4)<1.31

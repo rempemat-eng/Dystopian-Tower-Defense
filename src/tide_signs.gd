@@ -10,7 +10,7 @@ const DRY:=Color("b4c5b7")
 const WET:=Color("6cebcf")
 const WARN:=Color("ffc147")
 const RUN:=Color("e2ef69")
-const OFFSETS:=[Vector2(-88,-2),Vector2(69,2),Vector2(-32,-35)]
+const OFFSETS:=[Vector2(-88,-2),Vector2(69,2),Vector2(-65,-26)]
 
 static func _pivot(map:MapDef,i:int)->Vector2:
 	var sample:int=map.SPILL_SITES[i]

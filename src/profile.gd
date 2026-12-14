@@ -2,10 +2,10 @@ extends RefCounted
 ## Build-phase saves contain decisions, counters and balances. Stats and road
 ## coordinates are re-derived from the game, never deserialized as objects.
 const Game = preload("res://src/game.gd")
-const VERSION := 5
-# v1.1 moved every pad, lane and spill site. Board coordinates and drill
+const VERSION := 6
+# v1.3 moved every pad, lane and spill site. Board coordinates and drill
 # completion refer to the old roads. Route records still follow stop IDs.
-const NEW_ROADS := 5
+const NEW_ROADS := 6
 # The first two file formats identified stops by position only.
 const LEGACY_STOPS := ["deadwater", "limekiln"]
 const FITTING_STARS := [0, 2, 4, 6, 8, 10]
@@ -42,6 +42,7 @@ var record: Dictionary:
 var _records: Array[Array] = []
 var checkpoint := {}
 var checkpoint_notice := ""
+var _legacy_version := 0
 var path: String
 var _finished: WeakRef
 
@@ -198,6 +199,14 @@ func save() -> bool:
 		return true
 	if not _valid_path():
 		return false
+	if _legacy_version>0:
+		# Preserve the original before the first write, including exports of
+		# settings on the title screen. Never overwrite an older backup.
+		var backup:=path+".v%d.bak"%_legacy_version
+		var dir:=DirAccess.open("user://")
+		if dir.is_link(backup.get_file()):return false
+		if not FileAccess.file_exists(backup) and dir.copy(path,backup)!=OK:return false
+		_legacy_version=0
 	var data := JSON.stringify({
 		"version": VERSION, "prefs": prefs, "records": _records,
 		"stop": stop, "mode": mode, "fitting": fitting,
@@ -235,6 +244,7 @@ func reload() -> bool:
 	var data: Dictionary = parser.data
 	if not _whole(data.get("version"), 1, VERSION):
 		return false
+	_legacy_version = int(data.version) if data.version < NEW_ROADS else 0
 	prefs = DEFAULTS.duplicate()
 	if data.get("prefs") is Dictionary:
 		for key in prefs:

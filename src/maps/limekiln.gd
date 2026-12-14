@@ -1,33 +1,51 @@
 extends RefCounted
 const PLAY_FOCUS := Vector2(-1.4,.25)
-# Both grades feed the same scale. Only the shared benches run west to the depot.
-const TOP=[Vector2(-30,-11),Vector2(-23,-9),Vector2(-19,-5),Vector2(-15,-5),Vector2(-10,-10),Vector2(-5,-9),Vector2(0,-3)]
-const LOW=[Vector2(30,-8),Vector2(23,-9),Vector2(19,-4),Vector2(14,-10),Vector2(10,-11),Vector2(5,-6),Vector2(0,-3)]
-# A tower on the narrow bench can fire on the descent and the return.
-const SHARED=[Vector2(0,-3),Vector2(0,-1.1),Vector2(-2,0),Vector2(-6,0),Vector2(-10,0),
-	Vector2(-12.4,.8),Vector2(-13.5,2.6),Vector2(-12.5,4.45),Vector2(-10,5),
-	Vector2(-5,5),Vector2(0,5),Vector2(5,5),Vector2(9,5),Vector2(11.8,5.85),
-	Vector2(13,8),Vector2(11.6,10.25),Vector2(9,11),Vector2(4,11),Vector2(-2,11),
-	Vector2(-8,11),Vector2(-14,11),Vector2(-20,11)]
-const FAN=Vector2(3,0)
-const START=Vector2(-2.75,-2.25)
-const SOFT_ZONES=[Vector2i(39,67),Vector2i(151,185),Vector2i(310,349)]
-const SPILL_SITES=[76,119,357]
+# The spur and rail approach end at the same station. The common road
+# has a straight run onto the scale before the turn by the kiln.
+const TOP := [
+	Vector2(-31.3, -10.0), Vector2(-23.0, -9.36), Vector2(-19.0, -9.26), Vector2(-16.0, -9.23),
+	Vector2(-11.0, -9.16), Vector2(-8.0, -9.101), Vector2(-5.5, -8.95), Vector2(-3.197, -8.297),
+	Vector2(-1.426, -7.155), Vector2(-0.853, -5.871), Vector2(-1.072, -4.608), Vector2(-2.0, -3.25),
+]
+const LOW := [
+	Vector2(32.1, -10.86), Vector2(22.3, -9.99), Vector2(18.74, -9.39), Vector2(16.24, -8.94),
+	Vector2(14.09, -8.61), Vector2(12.0, -8.29), Vector2(9.94, -7.98), Vector2(8.11, -7.51),
+	Vector2(6.615, -6.991), Vector2(3.727, -5.781), Vector2(0.855, -4.536), Vector2(-2.0, -3.25),
+]
+const SHARED := [
+	Vector2(-2.0, -3.25), Vector2(-4.104, -2.302), Vector2(-6.17, -1.333), Vector2(-8.37, -0.599),
+	Vector2(-10.438, 0.771), Vector2(-11.234, 2.903), Vector2(-10.548, 4.654), Vector2(-8.487, 5.706),
+	Vector2(-5.981, 5.426), Vector2(-3.811, 4.884), Vector2(-1.527, 4.616), Vector2(0.764, 4.313),
+	Vector2(3.048, 4.019), Vector2(5.336, 3.766), Vector2(7.55, 3.475), Vector2(10.061, 3.12),
+	Vector2(12.458, 3.852), Vector2(13.706, 5.449), Vector2(13.811, 7.708), Vector2(12.727, 9.4),
+	Vector2(10.479, 10.312), Vector2(7.885, 10.147), Vector2(5.686, 10.001), Vector2(3.386, 10.067),
+	Vector2(1.084, 10.073), Vector2(-1.221, 10.085), Vector2(-3.525, 10.132), Vector2(-5.825, 10.243),
+	Vector2(-8.121, 10.423), Vector2(-10.414, 10.661), Vector2(-12.704, 10.939), Vector2(-14.996, 11.177),
+	Vector2(-17.295, 11.271), Vector2(-19.6, 11.24),
+]
+const FAN := Vector2(1.9,-.59)
+const START := Vector2(-3.84,-5.69)
+const SOFT_ZONES := [Vector2i(46,69),Vector2i(249,278),Vector2i(406,443)]
+const SPILL_SITES := [119,202,546]
 const Base=preload("res://src/maps/deadwater.gd")
 const SCENERY=[
-	["kiln",Vector2(-19.35,2.15),Vector2(2.05,1.37),0.],
-	["conveyor",Vector2(-24,1.90),Vector2(2.65,.61),0.],
-	["crusher",Vector2(-9,-4.55),Vector2(1.54,1.05),0.],
-	["cut",Vector2(14,-2),Vector2(2.86,1.86),0.],
-	["gantry",Vector2(20.82,5.35),Vector2(1.97,1.83),0.],
-	["face",Vector2(-16.5,-10.5),Vector2(2.71,.87),0.],
-	["depot",Vector2(-20.25,11),Vector2(1.85,1.81),0.],
-	["slaker",Vector2(21.75,.5),Vector2(3.6,1.56),0.],
-	["stack",Vector2(17.95,9.7),Vector2(3.12,1.57),0.],
-	["duct",Vector2(-21.12,6.5),Vector2(3.41,1.16),0.],
-	["head",Vector2(.6,-10.7),Vector2(3.2,1.51),0.],
-	["terrace",Vector2(10.96,2),Vector2(3.73,1.33),0.],
-	["tailings",Vector2(-23.24,-3.23),Vector2(2.54,1.29),0.]
+	["kiln",Vector2(-19.35,.54),Vector2(2.06,1.37),0.],
+	["conveyor",Vector2(-24,.42),Vector2(2.65,.72),0.],
+	["crusher",Vector2(-11,-4.72),Vector2(1.6,1.05),0.],
+	["cut",Vector2(13.27,-2.38),Vector2(2.86,1.86),0.],
+	["gantry",Vector2(19,9.87),Vector2(1.98,1.83),0.],
+	["face",Vector2(4.89,-10.4),Vector2(2.71,.87),0.],
+	["depot",Vector2(-22.8,14.04),Vector2(2.06,1.24),0.],
+	["slaker",Vector2(22.37,-3.67),Vector2(3.6,1.56),0.],
+	["stack",Vector2(25.5,4.12),Vector2(3.12,1.57),0.],
+	["duct",Vector2(-21.12,7.16),Vector2(3.41,1.16),0.],
+	["head",Vector2(-18.11,-4.9),Vector2(3.36,1.71),0.],
+	["terrace",Vector2(6.73,-1.91),Vector2(3.69,1.38),0.],
+	["tailings",Vector2(-23.68,-4.35),Vector2(2.54,1.29),0.],
+	["office",Vector2(-7.26,-4.49),Vector2(1.32,.748),0.],
+	["tow_bay",Vector2(-3.56,3.32),Vector2(2.91,.62),.151],
+	["service",Vector2(-21.32,3.55),Vector2(5.9,1.93),0.],
+	["apron",Vector2(21.92,4.34),Vector2(4.65,5.61),0.],
 ]
 # Dispatch sheet. Upper case enters on the high grade, lower case on the
 # rail grade. Gliders use the western rim. Spaces leave gaps between trains.
@@ -61,17 +79,18 @@ static func definition() -> Dictionary:
 		"traffic": preload("res://src/rules/junction.gd"),
 		"outside": "Outside the quarry",
 		"id":"limekiln","title":"Limekiln Cut","backdrop":"res://src/quarry.gd","start":START,
-		"sites":[START,Vector2(-2,2.32),Vector2(-6.8,2.58),Vector2(2,7.73),Vector2(-9,8),
-			Vector2(-5.5,7.88),Vector2(8,8),Vector2(-10,2.4),Vector2(-13,8),Vector2(1,2.8),
-			Vector2(-.25,-6.91),Vector2(-4.3,2.45),Vector2(-14.6,-2.36),Vector2(4.8,2.61),
-			Vector2(-2,8),Vector2(5,8)],
+		"sites":[START, Vector2(-6.23, 2.10), Vector2(-1.04, 0.64), Vector2(2.22, 7.23),
+			Vector2(-9.0, 8.19), Vector2(-5.55, 7.82), Vector2(8.34, 6.83),
+			Vector2(-13.97, 1.22), Vector2(-13.0, 8.23), Vector2(11.43, 6.68),
+			Vector2(1.24, -7.34), Vector2(-4.77, 0.48), Vector2(-14.42, -1.32),
+			Vector2(5.24, 1.49), Vector2(-2.08, 7.45), Vector2(5.02, 7.0)],
 		"depot":SHARED.back(),"road":TOP,"lower":LOW,"out":SHARED,"shoulder":.98,"shoulder_run":5,
-		"sky":[TOP[0],Vector2(-18,-8),Vector2(-10,-5),Vector2(-3,0),Vector2(-4,4),Vector2(-11,8),SHARED.back()],
-		"ridge":[TOP[0],Vector2(-17,-9),Vector2(-6,-8),Vector2(1,-3),Vector2(0,4),Vector2(-7,7),Vector2(-13,8),SHARED.back()],
+		"sky":[TOP[0],Vector2(-18,-8),Vector2(-8,-7.15),Vector2(-2,-3),Vector2(-4,4),Vector2(-11,8),SHARED.back()],
+		"ridge":[TOP[0],Vector2(-17,-10),Vector2(-6,-8),Vector2(1,-3),Vector2(0,4),Vector2(-7,7),Vector2(-13,8),SHARED.back()],
 		"high_from":8,"soft":SOFT_ZONES,"grates":SPILL_SITES,
-		"scenery":SCENERY,"blocks":[0,2,4,5,6,7,8,10,11,12],"rocks":[],"reservoir":Vector2.ZERO,"basin":Vector2.ZERO,
-		"bounds":Rect2(-24.75,-10.85,49.5,21.6),"clearance":1.94,
-		"waves":waves,"convoy":roster,"equipment":{"restriction":"fixed","relief":78,"relief_end":100,"fan":{"x":FAN.x,"z":FAN.y,"angle":2.7}},
+		"scenery":SCENERY,"blocks":[0,2,4,5,6,7,8,10,11,12,13],"rocks":[],"reservoir":Vector2.ZERO,"basin":Vector2.ZERO,
+		"bounds":Rect2(-25.50,-12.47,51.,25.12),"clearance":1.94,
+		"waves":waves,"convoy":roster,"equipment":{"restriction":"fixed","sides":[1,-1,-1],"relief":78,"relief_end":100,"fan":{"x":FAN.x,"z":FAN.y,"angle":2.7}},
 		"palette":{"chalk":Color("a4aba3"),"slate":Color("5c6c71"),"amber":Color("e4aa54"),"blue":Color("335c6e"),"sky":Color("7fc8b7")},
 		"star_water":11,"goal":0,"objective":"NO LEAKS IN WAVES 9–10"
 	}

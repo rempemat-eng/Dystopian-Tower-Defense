@@ -47,7 +47,7 @@ func align_tow(enemy: Dictionary, wreck: Dictionary) -> void:
 func heading(map, enemy: Dictionary, road: Array, lengths: Array) -> float:
 	if absf(enemy.distance - map.merge) >= 1.25:
 		return super.heading(map, enemy, road, lengths)
-	# Average tangents across one bike length at the sharp rail approach.
+	# Blend bearings over one wheelbase before the straight scale approach.
 	var seam := lengths.bsearch(map.merge)
 	var approach: float = road[seam - 1].angle_to_point(road[seam])
 	var exit_angle: float = road[seam].angle_to_point(road[seam + 1])
@@ -59,5 +59,5 @@ func tangent(_enemy: Dictionary, _road: Array, bearing: float) -> Vector2:
 
 
 func advance(game) -> void:
-	Queue.advance(game)
+	Queue.advance(game, true)
 	game.enemies.sort_custom(game._ahead)

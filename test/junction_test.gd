@@ -168,11 +168,18 @@ func _shoulder() -> void:
 		var truck := _car(g, "h", 1 - grade, m + 0.2)
 		var bike := _car(g, "b", grade, m - 1.15)
 		var jump := 0.0
-		for i in 65:
+		var held := true
+		var passed := false
+		for i in 240:
 			var before := Vector2(bike.x, bike.z)
 			g._move()
+			if bike.distance >= m and bike.distance <= m+Traffic.SCALE_EXIT:
+				held = held and bike.distance < truck.distance and bike.weave == 0.
+			if bike.distance > truck.distance and bike.weave > .9:
+				passed = true
 			jump = maxf(jump, before.distance_to(Vector2(bike.x, bike.z)))
-		_check(bike.distance > truck.distance and bike.weave > 0.9, "A rider can overtake an opposite-grade truck after admission")
+		_check(held, "Riders take the weighbridge in single file")
+		_check(passed, "A rider can overtake an opposite-grade truck after clearing the deck")
 		_check(jump < 0.3, "Grade %d shoulder must not teleport at the seam (max %.3f m in one tick)" % [grade, jump])
 
 

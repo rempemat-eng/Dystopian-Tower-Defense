@@ -20,8 +20,11 @@ var arm:MeshInstance3D
 var wire:MeshInstance3D
 var magnet:MeshInstance3D
 var wreck:Node3D
-var _last:=Vector2.INF
-var _road_angle:=0.
+# Salvage is booked at the road, then handled at the east transfer slab.
+# A fixed jib cannot reach fifty metres across a live freight line.
+const TRANSFER:=Vector3(3.22,-.361,.118)
+const HOPPER:=Vector3(0.,.137,.548)
+var carriage:MeshInstance3D
 var _active:=false
 var _time:=0.
 
@@ -156,6 +159,10 @@ func _jib():
 	for i in 5:
 		var coil:=drive-X*(.283-i*.131)
 		b.pipe(coil,coil+X*.049,.201,PLATE,8)
+	carriage=b.finish("SlewingDeck")
+	carriage.position=JOINT
+	add_child(carriage)
+	b=Batch.new()
 	for s in [-1.,1.]:
 		var side:Vector3=Z*.319*s
 		var heel:=X*.218+Y*.034+side
@@ -226,44 +233,31 @@ func _parked() -> Vector3:
 func advance(time:float):
 	_time=time
 	if not _active:
-		arm.rotation.y=REST+.049*sin(time*.35)
+		arm.rotation=Vector3(0,REST+.049*sin(time*.35),0)
+		carriage.rotation.y=arm.rotation.y
 		magnet.position=_parked()
 		_connect()
 
-func _tangent(source:Vector2) -> float:
-	var best:=INF
-	var result:=0.
-	for i in map.road.size()-1:
-		var a:=map.road[i]
-		var z:=map.road[i+1]
-		var distance:=Geometry2D.get_closest_point_to_segment(source,a,z).distance_squared_to(source)
-		if distance<best:
-			best=distance
-			result=(z-a).angle()
-	return -result-.35
-
-func hoist(source:Vector2,phase:float):
+func hoist(_source:Vector2,phase:float):
 	_active=phase>=0. and phase<=1.
 	wreck.visible=_active
 	if not _active:
 		advance(_time)
 		return
-	if _last!=source:
-		_road_angle=_tangent(source)
-		_last=source
-	var start:=Vector3(source.x,.54,source.y)-position
-	var shift:=smoothstep(.128,.88,phase)
-	var lift:=smoothstep(.086,.268,phase)*(1.-smoothstep(.739,.91,phase))
+	# Lift vertically off the transfer slab before traversing the hopper.
+	# The arm pitches around its trunnion, independently of the level cab.
+	var shift:=smoothstep(.283,.712,phase)
+	var lift:=smoothstep(.086,.277,phase)*(1.-smoothstep(.727,.91,phase))
 	var swing:=sin(phase*TAU)*lift
-	# A taut first lift, short lateral swing under load and a last drop
-	# below the striped lip. The same transform works after a seek.
-	wreck.position=start.lerp(Y*.11,shift)+Y*(lift*1.86)+X*.21*swing
-	wreck.rotation=Vector3(.25+.217*swing,lerp_angle(_road_angle,0.,shift),PI-.084*swing)
-	magnet.position=wreck.position+Y*.661
-	arm.rotation.y=-atan2(start.z-JOINT.z,start.x)
-	var reach:=smoothstep(0.,.188,phase)*(1.-smoothstep(.849,1.,phase))
-	if reach<1.:
-		arm.rotation.y=lerp_angle(REST+.049*sin(_time*.35),arm.rotation.y,reach)
 	var contact:=smoothstep(0.,.086,phase)*(1.-smoothstep(.91,1.,phase))
-	if contact<1.: magnet.position=_parked().lerp(magnet.position,contact)
+	wreck.position=TRANSFER.lerp(HOPPER,shift)+Y*(lift*2.318)+Z*.068*swing
+	wreck.rotation=Vector3(.25+.126*swing,lerp_angle(-.31,0.,shift),PI-.069*swing)
+	var hand:=wreck.position+Y*.661
+	var aim:=hand-JOINT
+	var reach:=Vector2(aim.x,aim.z).length()
+	var pitch:=acos(clampf(reach/TIP.length(),0.,1.))-atan2(TIP.y,TIP.x)
+	var rest_angle:=REST+.049*sin(_time*.35)
+	arm.rotation=Vector3(0,lerp_angle(rest_angle,-atan2(aim.z,aim.x),contact),pitch*contact)
+	carriage.rotation.y=arm.rotation.y
+	magnet.position=_parked().lerp(hand,contact)
 	_connect()

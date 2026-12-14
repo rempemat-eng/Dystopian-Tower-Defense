@@ -381,7 +381,7 @@ func toggle_sweep() -> bool:
 func contested(w:Dictionary)->bool:
 	if w.owner>=0 or w.hooked or not rules.can_collect(self,w):return true
 	for e in enemies:
-		if e.type!="scrapper" and e.type not in HEAVIES and not (e.get("claims_load",false) and not e.attempted):continue
+		if (e.type!="scrapper" and e.type not in HEAVIES and not (e.get("claims_load",false) and not e.attempted)) or e.get("burrowed",false) or e.get("afloat",false):continue
 		var at := map.traffic.wreck_distance(e,w)
 		if e.distance<at and e.distance>=at-APPROACH and _shares_road(e,w):return true
 	return false
@@ -428,6 +428,9 @@ func _position(enemy: Dictionary) -> void:
 		var distances:=map.ridge_distances if wave>=map.high_from else map.sky_distances
 		var path:=map.ridge if wave>=map.high_from else map.sky
 		var i:=clampi(distances.bsearch(d)-1,0,path.size()-2)
+		# Cruise above the highest gantry and bridge. Arc length remains
+		# the ground projection so no camera change alters a leak time.
+		enemy.height=2.55
 		var p:=path[i].lerp(path[i+1],inverse_lerp(distances[i],distances[i+1],d))
 		enemy.x=p.x
 		enemy.z=p.y
@@ -435,6 +438,11 @@ func _position(enemy: Dictionary) -> void:
 		return
 	var grade: int = enemy.get("grade", 0)
 	var lengths := map.lengths(grade)
+	# Recovery can move a load onto an earlier span, including
+	# the first arm of a two-visit junction. Never extrapolate a
+	# later tangent back through the inside of a bend.
+	if enemy.segment>=lengths.size()-1 or enemy.distance<lengths[enemy.segment]:
+		enemy.segment=clampi(lengths.bsearch(enemy.distance)-1,0,lengths.size()-2)
 	while enemy.segment+1<lengths.size()-1 and lengths[enemy.segment+1] < enemy.distance:
 		enemy.segment += 1
 	var road := map.route(grade)
@@ -575,14 +583,14 @@ func _drive(e: Dictionary) -> float:
 	# Control effects have a finite budget per chassis. Queue spacing remains
 	# physical, but an exhausted front vehicle cannot be slowed again.
 	var pace:float=e.water_speed if e.get("afloat",false) else e.speed
-	if wave>=map.shoulder_run and e.type=="bike" and e.weave>.6 and rules.shoulder_clear(self, e): pace*=SHOULDER_SPEED
+	if wave>=map.shoulder_run and e.type=="bike" and absf(e.weave)>.6 and rules.shoulder_clear(self, e): pace*=SHOULDER_SPEED
 	if e.delay >= DELAY_LIMIT and e.type != "scrapper":
 		return pace
 	var factor:float = 0.30 if wet else 1.0
 	if e.warning > 0: factor = minf(factor,0.2)
 	if e.tow >= 0: factor = minf(factor,0.45)
 	for w in wrecks:
-		if e.get("afloat",false) or w.hooked or not _shares_road(e,w): continue
+		if e.burrowed or e.get("afloat",false) or w.hooked or not _shares_road(e,w): continue
 		var gap:float = map.traffic.wreck_distance(e,w)-e.distance
 		if gap > 0 and gap <= 1.7 and e.type == "scrapper" and not wet and not e.attempted and w.owner == -1:
 			_start_hook(e,w)
@@ -610,7 +618,7 @@ func _cross(e: Dictionary, next: float) -> void:
 	for i in range(wrecks.size()-1,-1,-1):
 		var w := wrecks[i]
 		var at := map.traffic.wreck_distance(e,w)
-		if not _shares_road(e,w) or w.owner != -1 or e.distance >= at or next < at: continue
+		if e.get("burrowed",false) or not _shares_road(e,w) or w.owner != -1 or e.distance >= at or next < at: continue
 		if e.type in HEAVIES:
 			wrecks.remove_at(i)
 			pickups.crushed += 1
@@ -666,9 +674,9 @@ func _advance_vehicle(e:Dictionary,next:float):
 		if e.tow >= 0:
 			var w := _wreck(e.tow)
 			# Reel the wreck past one side of the Picker and keep its badge
-			# in reach even when an early tow starts right at the entrance.
+			# behind the truck even when towing starts at the entrance.
 			var origin := map.lengths(e.grade)[0]
-			var trailing := maxf(origin+3.,next - map.traffic.TRAILER)
+			var trailing := maxf(origin,next - map.traffic.TRAILER)
 			w.distance = move_toward(w.distance,trailing,TICK*4.0)
 			w.weave = maxf(0.0,1.0-absf(w.distance-next)/1.72)*0.9
 			map.traffic.align_tow(e, w)
@@ -769,7 +777,7 @@ func _credit_braking(e: Dictionary, leader: Dictionary) -> void:
 	# tower slow. A jam, spill or shunt may leave that difference at zero.
 	var room: float = _distances.back() - e.distance
 	if leader:
-		room = minf(room, leader.distance - _gap(e, leader) - e.distance)
+		room = minf(room, leader.distance - _gap(e, leader) - e.distance - (map.traffic.TRAILER if leader.get("tow",-1)>=0 else 0.))
 	var held: float = minf(room, e.free_speed * TICK) - minf(room, e.velocity * TICK)
 	var used: float = e.get("credited_delay", 0.0)
 	var seconds := minf(BRAKING_CAP - used, held / float(e.brake_pace))

@@ -3,6 +3,7 @@ extends Node3D
 ## The weighbridge is the seam between the two feeder grades and the road
 ## to the water silo. Static detail shares one mesh, with a second for light.
 const Wear := preload("res://src/asphalt.gd")
+const Scale := preload("res://src/grade_traffic.gd")
 const MapDef := preload("res://src/map.gd")
 const Batch := preload("res://src/fieldworks.gd")
 const Signs := preload("res://src/soft_ground.gd")
@@ -65,12 +66,11 @@ func _ready():
 		merge+=1
 	_lane(map.lower,merge,sky)
 	_lane(map.road,map.road.size()-1,amber)
-	# Chalk deposits stop at the weighbridge. The lower cut has a sharp
-	# hairpin and gets a separate skid path before the shared lane.
+	# Stop the wheel paths before the common scale plate.
 	var wear := preload("res://src/asphalt.gd").new(true)
-	wear.lay(b,map.lower.slice(0,merge-4),.037,slate,DUST,316,[20,33,77])
-	wear.lay(b,map.road.slice(0,merge-4),.037,slate,DUST,221,[11,80])
-	wear.lay(b,map.road.slice(merge+16),.037,slate,DUST,485,[18,83,177,241,322])
+	wear.lay(b,map.lower.slice(0,merge-4),.037,slate,DUST,316,[43,112,155])
+	wear.lay(b,map.road.slice(0,merge-4),.037,slate,DUST,221,[62,98,137])
+	wear.lay(b,map.road.slice(merge+16),.037,slate,DUST,485,[25,72,112,196,295,352,476])
 	_bridge(merge)
 	_return_arrows(merge)
 	_foundry()
@@ -156,6 +156,7 @@ func _floor():
 			var r:=rng.randf_range(.045,.2)
 			b.quad(near-d*r,near-n*r*.35,near+d*r,near+n*r*.45,tint.lerp(_pick([IRON,chalk,IVORY]),.43))
 	for prop in map.SCENERY:
+		if prop[0] in ["service","apron","tow_bay"]: continue
 		var p:=_at(prop[1],-.04)
 		var r:Vector2=prop[2]
 		for k in 3:
@@ -176,13 +177,15 @@ func _floor():
 		for i in 15:
 			var a := rng.randf_range(0.,TAU)
 			var v:=p+Vector3(r.x*cos(a),0,r.y*sin(a))*rng.randf_range(.86,1.31)
-			_stone(v,rng.randf_range(.06,.21),rng.randf_range(.07,.22))
+			if map.distance_to_road(Vector2(v.x,v.z))>1.7:
+				_stone(v,rng.randf_range(.06,.21),rng.randf_range(.07,.22))
 
 func _lane(path:Array,last:int,paint:Color):
 	var old: Array[Vector3] = []
 	var length:=0.
 	var prev:=Vector3.ZERO
 	var normal:=Vector3.ZERO
+	var seam:=map.distances.bsearch(map.merge)
 	for i in range(last+1):
 		var p:=_at(path[i],.034)
 		var d:=_at(path[mini(last,i+1)]-path[maxi(0,i-1)]).normalized()
@@ -209,22 +212,23 @@ func _lane(path:Array,last:int,paint:Color):
 			for side in [-1.,1.]:
 				var a:Vector3=prev+normal*.887*side
 				var u:Vector3=p+n*.887*side
-				if i%17:
+				var on_apron:=i>seam-44 and i<seam+10
+				if i%17 and not on_apron:
 					Wear.stripe(b,a,u,.035,Color("c7b991"))
-				if i%4==0:
-					var lamp:Vector3 = p+n*1.077*side
+				if i%6==0 and not on_apron and not (i>seam and i<seam+47):
+					var lamp:Vector3 = p+n*1.36*side
 					b.box(lamp,Vector3(.114,.08,.114),INK)
 					var lens:=lamp+UP*.051
 					b.line(lens-X*.043,lens+X*.043,.078,paint)
-				if i%3:
-					var chip:Vector3=p+n*side*rng.randf_range(1.15,1.39)
+				if i%4==1 and not on_apron:
+					var chip:Vector3=p+n*side*rng.randf_range(1.39,1.48)
 					_stone(chip-UP*.088,rng.randf_range(.071,.163),rng.randf_range(.071,.16))
 				var patch:Vector3=p+n*side*rng.randf_range(.08,.74)
 				b.line(patch,patch+d*.13,.034,_pick([Color("666562"),Color("252629")]))
 		old=section
 		prev=p
 		normal=n
-	for i in [12,14,16]:
+	for i in [15,17,19]:
 		var center:=_at(path[i],.05)
 		var away:=_at(path[i]-path[i+1]).normalized()
 		for side in [-1,1]:
@@ -279,10 +283,13 @@ func _terrace(ledge:Vector3):
 
 func _faces():
 	var lime:=[Color("374049"),Color("647074"),Color("a4a79b"),Color("cdbfa0")]
-	geology.escarpment(b,Vector3(31.,-.071,-13.423),Vector3(-31.,-.071,-13.367),2.431,lime,true)
-	geology.escarpment(b,Vector3(-31.,-.078,14.91),Vector3(31.,-.078,15.18),1.41,lime,true)
-	geology.escarpment(b,Vector3(-27.53,-.073,-7.97),Vector3(-27.25,-.073,17.46),2.37,lime,true)
-	geology.escarpment(b,Vector3(27.41,-.073,17.51),Vector3(27.69,-.073,-6.53),2.78,lime,true)
+	geology.escarpment(b,Vector3(31.,-.071,-15.47),Vector3(-31.,-.071,-15.394),2.431,lime,true)
+	geology.escarpment(b,Vector3(-31.,-.078,17.65),Vector3(31.,-.078,17.77),1.41,lime,true)
+	# Leave deliberate cuts at the high adit, the yard approaches and the
+	# depot road. The moving freight consist also needs a clear through line.
+	for stretch in [[-28.,-7.17,1.14],[-28.,5.83,7.39],[28.,-.87,-7.36],[28.,7.34,4.98]]:
+		geology.escarpment(b,Vector3(stretch[0],-.073,stretch[1]),
+			Vector3(stretch[0]+.18,-.073,stretch[2]),2.24,lime,true)
 	# Exposed overburden on the inside of the headland and the two
 	# disconnected work ledges. Keep the turning arcs open.
 	_terrace(origins.terrace)
@@ -294,9 +301,9 @@ func _faces():
 	_bench(ledge+X*1.77,.83,.99,1.76,-.25)
 	for x in [-24.8,-18.7,-14.64,-8.13,-5.02,.3,4.34,8.2,14.9,19.1,24.8]:
 		for j in 12:
-			var q:=Vector3(x+rng.randf_range(-1.29,1.39),-.057,-12.75+rng.randf_range(-.43,.34))
+			var q:=Vector3(x+rng.randf_range(-1.29,1.39),-.057,-14.03+rng.randf_range(-.43,.34))
 			_stone(q,rng.randf_range(.09,.41),rng.randf_range(.057,.31))
-	for p in [Vector3(-16,0,-9.61),Vector3(-7.5,0,-13.09),Vector3(11.46,0,3.12),Vector3(19.51,0,-13.45)]:
+	for p in [Vector3(-16,0,-13.75),Vector3(-7.5,0,-13.817),Vector3(19.51,0,-13.738)]:
 		for side in [-1,1]:
 			b.pipe(p+X*.21*side,p+X*.21*side+UP*1.96,.038,RUST)
 		for k in 9:
@@ -396,20 +403,31 @@ func _lamp(p:Vector3,height:float):
 	glow.pool(head+Z*.21,Vector2(.58,.61),Color(amber,.43))
 
 func _bridge(i:int):
-	var p:=_at(map.road[i],.049)
-	# The scale deck runs parallel to the common throat. Thin surface
-	# plates preserve the apparent height of the ground contact shadows.
-	var d:=_at(map.road[i+13]-map.road[i]).normalized()
+	# Both stop lines use swept distances, not fixed sample indices.
+	var seam:=_at(map.road[i],.045)
+	for grade in 2:
+		var path:=map.route(grade)
+		var station:=map.lengths(grade).bsearch(map.merge-Scale.THROAT)
+		var t:=_at(path[station-1]).direction_to(_at(path[station+1]))
+		var edge:=t.cross(UP)
+		var bar:=_at(path[station],.052)
+		b.line(bar-edge*.89,bar+edge*.89,.12,IVORY)
+		for s:float in [-1.,1.]:
+			b.line(bar+edge*.18*s-t*.117,bar+edge*.82*s-t*.117,.06,amber)
+		var vent:=bar-t*.82+edge*(1.46 if grade==0 else -1.46)
+		# Embedded baghouse louvres, flush with the shoulder.
+		b.line(vent-t*.345,vent+t*.345,.439,IRON)
+		for j in 5:
+			var louvre:=vent+t*(j-2)*.13+UP*.01
+			b.line(louvre-edge*.183,louvre+edge*.183,.045,TIN)
+	var d:=_at(map.road[i+26]-map.road[i]).normalized()
 	var n:=d.cross(UP)
-	# The apron covers the seam where the two edge stripes meet. A
-	# broken stop line distinguishes the gate from the other grates.
-	var apron:=p-d*.39
-	b.pipe(apron-UP*.016,apron-UP*.008,1.24,Color("363536"),12)
-	for side in [-1,1]:
-		var from:Vector3=p+X*.43*side-Z*.94
-		var to:Vector3=from+X*.79*side+Z*.58
-		b.line(from,to,.117,IVORY)
-		b.line(from+Z*.16,to+Z*.16,.048,amber)
+	var p:=seam+d*Scale.SCALE_ENTRY
+	# One dry, unmarked, level island covers the two overlapping road ends.
+	b.line(seam-d*1.71,p,2.05,Color("353637"))
+	for s:float in [-1.,1.]:
+		var tip:=seam+d*.98+UP*.002
+		b.line(tip,tip-d*.51+n*.38*s,.072,IVORY)
 	b.line(p,p+d*1.98,2.04,IRON)
 	for k in 10:
 		var q:=p+d*(.14+.183*k)+UP*.004
@@ -424,7 +442,7 @@ func _bridge(i:int):
 			var tip:Vector3=q+n*.63*side+UP*.005
 			b.line(tip-n*.094,tip+n*.094,.061,INK)
 	for side in [-1,1]:
-		var beam:Vector3=p+n*1.076*side
+		var beam:Vector3=p+n*1.25*side
 		b.beam(beam,beam+d*2.05,.17,.16,INK)
 		for k in 10:
 			var u:=beam+d*.206*k+UP*.084
@@ -435,7 +453,7 @@ func _bridge(i:int):
 # Two faded chevrons at the approach and exit of each turning bench
 # make the direction of the return leg legible before the first train.
 func _return_arrows(merge:int) -> void:
-	for station in [8,11,17,20]:
+	for station in [3,7,12,19,21,27,30]:
 		var index: int = merge+station*MapDef.STEP
 		var p:=_at(map.road[index],.053)
 		var d:=_at(map.road[index+1]-map.road[index-1]).normalized()
@@ -738,26 +756,25 @@ func _gantry(p:Vector3):
 func _service():
 	_crusher(origins.crusher)
 	_settling_pond(origins.cut)
+	# The loading jib faces the mineral siding, not the traffic. Keep the
+	# local carriage rails on a fixed plinth whose corners all land on fill.
+	var pier:Vector3=origins.gantry+X*.681+Z*.104
+	b.block(pier-UP*.013,Vector3(3.46,.138,2.652),.088,slate)
+	var start:=b.verts.size()
+	var lamps:=glow.verts.size()
 	_gantry(origins.gantry)
+	for batch:Batch in [b,glow]:
+		var first:=start if batch==b else lamps
+		for k in range(first,batch.verts.size()):
+			batch.verts[k]=pier+(batch.verts[k]-pier).rotated(UP,PI/2)
+			batch.normals[k]=batch.normals[k].rotated(UP,PI/2)
 	_stack(origins.stack)
 	_slaker(origins.slaker)
 	_duct(origins.duct)
-	# Dust-sealed motor shelter, railings and a return pipe at the slaker.
-	var plant:Vector3=origins.slaker
-	b.fence(plant-X*2.831-Z*1.316,plant+X*3.126-Z*1.392,5)
-	var taps:=b.feed([plant+X*3.199-Z*1.166,plant+X*1.088+Z*2.967,plant+X*.727+Z*6.619])
-	var shed:=Vector3(19.131,-.076,9.699)
-	b.bay(shed,[TIN,PLATE,TIN,DUST,TIN,TIN,RUST])
-	_tag(shed+Vector3(-.922,1.262,1.043),.335,"02",REPAIR)
-	Shop._case(b,shed+Vector3(.21,.243,.749),.25,.158,.336,PLATE)
-	var drain:=shed+Vector3(1.806,.04,1.017)
-	Shop._strut(b,drain,drain+UP*1.376,.069,RUST)
-	Shop._strut(b,drain+UP*1.362,drain+UP*1.378-X*3.633,.07,TIN)
-	b.supply(plant+X*1.103+Z*1.34+UP*.382,Vector3(22.754,.294,6.907),.103,-.064)
-	b.supply(Vector3(22.754,.294,6.907),Vector3(21.018,.302,9.533),.103,-.064)
-	b.fence(Vector3(15.31,-.052,11.051),Vector3(17.447,-.073,11.254),2)
-	b.lead(taps[-1],Vector3(20.92,1.54,8.704),.483)
 	_switch_house(origins.head)
+	_yards()
+	_water_and_power()
+	_bay_and_scale()
 
 # Rejects pile up in the loading bay. Courses of cut blocks make the
 # pile read differently from the sawed benches on the quarry walls.
@@ -955,13 +972,13 @@ func _depot(p:Vector3):
 	var nose:=_at(road[-1],.067)
 	var out:=_at(road[-1]-road[-4]).normalized()
 	var n:=out.cross(UP)
-	var line:=nose-out*1.34
+	var line:=nose-out*.18
 	for j in 2:
 		for i in 10:
 			var a:=line+out*j*.2+n*(i*.2-1.)
 			b.line(a,a+n*.201,.199,IVORY if (i+j)%2 else INK)
 	for side in [-1,1]:
-		_lamp(line+n*1.194*side,.86)
+		_lamp(line+n*1.52*side,.86)
 	var body:=p-X*.89
 	b.block(body+UP*.104,Vector3(2.17,.246,2.42),.186,slate)
 	for s:float in [-1.,1.]:
@@ -1011,7 +1028,8 @@ func _depot(p:Vector3):
 func _rail():
 	# A narrow-gauge line beyond the playable boundary. Sleepers, ballast
 	# and a single direction of traffic keep it distinct from the lanes.
-	var track:=Z*14.02
+	var track:=Z*15.83
+	_loading_siding(track)
 	b.box(track-UP*.041,Vector3(62.,.072,1.45),INK)
 	for i in 107:
 		var p:=track+X*(.583*(i-53)+rng.randf_range(-.047,.064))+Z*rng.randf_range(-.041,.051)
@@ -1090,7 +1108,7 @@ func advance(time:float):
 		loads[i].position=belt_base.lerp(belt_top,fmod(time*.16+float(i)/loads.size(),1.))+UP*.18
 	for i in rollers.size():
 		rollers[i].rotation.z=(1-2*i)*fmod(time*1.51,TAU)
-	carts.position.x=fmod(time*1.17+12.7,68.)-31.
+	carts.position.x=37.-fmod(time*1.17+12.7,68.)
 	for i in sparks.multimesh.visible_instance_count:
 		var p:Vector3
 		var size:Vector3
@@ -1162,7 +1180,7 @@ func _plume(i:int,f:float) -> Vector3:
 
 static func _gust(i:int,j:int,f:float) -> Vector3:
 	var lift:=.129*sin(i*1.58+j+f*4.7)
-	return RIMS[i]*Vector3(1.4,1.,1.38)+X*(8.7*f-j*.68)+UP*(lift+.107*j)+Z*(.08-.082*j)
+	return RIMS[i]*Vector3(1.4,1.,1.49)+X*(8.7*f-j*.68)+UP*(lift+.107*j)+Z*(.08-.082*j)
 
 func _wind(time:float):
 	var id:=0
@@ -1181,3 +1199,189 @@ func _wind(time:float):
 			var tint:=Color(IVORY,.16*sin(f*PI)*(1.-.25*j))
 			_cloud(id,_gust(i,j,f),1.31+.62*j+.66*f,.164+.117*j+.084*f,tint)
 			id+=1
+
+# Local roads use folded gravel shoulders, different paint and narrower
+# wheel tracks so they never suggest a third entrance to the convoy.
+func _track(points:Array, width:=1.22):
+	var prev:=Vector3.ZERO
+	var side:=Vector3.ZERO
+	for i in points.size():
+		var p:Vector3 = points[i]+UP*.004
+		var tangent:Vector3=points[maxi(i-1,0)].direction_to(points[mini(i+1,points.size()-1)])
+		var edge:=tangent.cross(UP)
+		if i>0:
+			for width_mul:float in [1.15,1.]:
+				var w:=width*.5*width_mul
+				var rise:=UP*(.004 if width_mul==1. else 0.)
+				b.quad(prev-side*w+rise,p-edge*w+rise,p+edge*w+rise,prev+side*w+rise,
+					Color("676864") if width_mul==1. else Color("888a7e"))
+			for s:float in [-1.,1.]:
+				var a:=prev+side*.28*width*s+UP*.009
+				var end:=p+edge*.28*width*s+UP*.009
+				b.line(a,end,.074,Color("565954"))
+		prev=p
+		side=edge
+
+func _gate(p:Vector3,width:=1.62):
+	for s:float in [-1.,1.]:
+		var foot:=p+Z*width*.5*s
+		b.block(foot+UP*.195,Vector3(.203,.483,.224),.054,TIN)
+		b.pipe(foot+UP*.398,foot+UP*.842,.065,IRON,6)
+		Shop._disk(b,foot+UP*.857,UP,.074,amber)
+	var a:=p-Z*width*.5+UP*.679
+	b.beam(a,a+Z*width,.095,.085,IVORY)
+	for k in 4:
+		var at:=a+Z*width*.25*k
+		b.beam(at,at+Z*width*.123,.102,.092,BRICK)
+
+func _pickup(p:Vector3,paint:Color):
+	for s:float in [-1.,1.]:
+		for k:float in [-1.,1.]:
+			var axle:=p+Z*s*.39+UP*.154+X*k*.278
+			b.pipe(axle-X*.074,axle+X*.074,.141,SOOT,9)
+			Shop._disk(b,axle+X*k*.078,X*k,.08,TIN)
+	b.block(p+UP*.308,Vector3(.651,.247,1.36),.078,paint)
+	b.block(p+UP*.493+Z*.163,Vector3(.582,.282,.492),.072,IRON)
+	Shop._face(b,p+UP*.541+Z*.413,X*.219,UP*.077,Color("60787c"))
+	Shop._panel(b,p+UP*.658+Z*.168,X*.308,-Z*.28,.042,IVORY)
+	Shop._stamp(b,p+UP*.666+Z*.168,X*.18,-Z*.129,"06")
+	Shop._face(b,p+UP*.434-Z*.357,X*.26,-Z*.246,PLATE)
+	Shop._case(b,p+UP*.44-Z*.41,.142,.121,.172,REPAIR)
+	b.beam(p-X*.331+UP*.204+Z*.676,p+X*.331+UP*.204+Z*.676,.072,.082,INK)
+	for s:float in [-1.,1.]:
+		Shop._face(b,p+X*s*.221+UP*.353+Z*.685,X*.056,UP*.043,IVORY)
+
+func _yards():
+	# Adit cut from solid rock. Both posts have shoulders outside the
+	# painted lane. Plate ties and the deep lintel carry the upper bench.
+	var mouth:=Vector3(-26.27,0,-9.61)
+	for s:float in [-1.,1.]:
+		var foot:=mouth+Z*1.79*s
+		b.block(foot+UP*1.17,Vector3(1.94,2.48,.57),.124,TIN)
+		for k in 3:
+			var post:=foot+X*.615*(k-1)
+			b.beam(post,post+UP*2.24,.157,.715,IRON)
+		_type_stripes(foot+X*.989+UP*.59,Z*.18,UP*.42)
+		b.beam(foot+UP*2.24-X*1.04,foot+UP*2.24+X*1.04,.741,.259,INK)
+	Shop._panel(b,mouth+UP*2.67,X*1.18,-Z*2.22,.27,PLATE)
+	for i in 8:
+		var a:=mouth+UP*2.696+Z*(i-3.5)*.509
+		b.beam(a-X*1.064,a+X*1.038,.122,.068,TIN)
+	_tag(mouth+UP*2.635+Z*2.23,.45,"02",REPAIR)
+	# Rail grade open on shift. Both barrier arms are upright.
+	for s:float in [-1.,1.]:
+		var hinge:=Vector3(26.63,.38,-10.39+1.59*s)
+		b.block(hinge-UP*.193,Vector3(.281,.48,.261),.042,TIN)
+		for k in 6:
+			var a:=hinge+UP*.239*k
+			b.beam(a,a+UP*.24,.119,.089,IVORY if k%2 else RED)
+	# Western service loop and parking. The duct is behind the parking row.
+	_track([Vector3(-31,0,2.51),Vector3(-18.3,0,2.51),Vector3(-17.42,0,2.87),
+		Vector3(-17.36,0,3.47),Vector3(-18.18,0,3.96),Vector3(-31.,0,3.96)],1.11)
+	_gate(Vector3(-25.7,0,2.51),1.36)
+	_gate(Vector3(-26.29,0,3.96),1.36)
+	for k in 5:
+		var bay:=Vector3(-24.12+k*1.13,.026,5.09)
+		b.line(bay-Z*.665,bay+Z*.679,.99,TIN)
+		b.line(bay+X*.492-Z*.664+UP*.011,bay+X*.492+Z*.674+UP*.011,.045,DUST)
+		if k in [0,2,3]: _pickup(bay,VERDIGRIS if k==0 else BRICK)
+	# Loading yard has separate entry and exit gates and a fenced back edge.
+	_track([Vector3(31,0,1.29),Vector3(21.66,0,1.29),Vector3(20.46,0,1.81),
+		Vector3(20.15,0,3.11),Vector3(20.18,0,5.76),Vector3(21.22,0,6.85),
+		Vector3(22.68,0,7.06),Vector3(31,0,7.06)],1.6)
+	_gate(Vector3(25.81,0,1.29),1.95)
+	_gate(Vector3(25.14,0,7.06),1.95)
+	b.fence(Vector3(17.124,0,.48),Vector3(17.251,0,8.56),7)
+	b.fence(Vector3(17.124,0,.48),Vector3(25.87,0,.36),7)
+	b.bay(Vector3(24.108,-.076,9.405),[TIN,PLATE,TIN,DUST,TIN,TIN,RUST])
+	_tag(Vector3(23.18,1.18,10.446),.335,"02",REPAIR)
+
+func _bay_and_scale():
+	# Recovery slip broadens along the shoulder, leaving both tapers open.
+	var bay:Vector3=origins.tow_bay
+	var axis:=(X-Z*.157).normalized()
+	var side:=axis.cross(UP)
+	var a:=bay-axis*1.878
+	var end:=bay+axis*1.737
+	var v:=a-axis*1.336+side*.949
+	var u:=end+axis*1.346+side*.914
+	b.quad(v,a-side*.627,end-side*.614,u,TIN)
+	b.quad(v,u,u+side*.39,v+side*.392,TIN)
+	for j in 8:
+		var bar:=a.lerp(end,j/8.)-side*.416+UP*.028
+		b.line(bar,bar+axis*.269,.049,IVORY)
+	# The dispatcher can see both grades through the wide southern pane.
+	var office:Vector3=origins.office
+	b.block(office+UP*.503,Vector3(2.49,1.12,1.414),.13,REPAIR)
+	for k in 4:
+		var pane:=office+UP*.704+Z*.713+X*(k-1.5)*.527
+		Shop._face(b,pane,X*.229,UP*.192,INK)
+		Shop._face(b,pane+Z*.009,X*.207,UP*.165,LAMP if k==1 else COLD)
+	b.roof(office+UP*1.345-Z*.791,Z*1.59-UP*.221,2.681,[TIN,DUST,TIN,IRON,PLATE])
+	_tag(office+Z*.746+UP*.257,.278,"05",BRICK)
+	var panel:=office+X*1.235+UP*.53
+	b.pipe(panel,panel+X*.263,.059,INK)
+	b.pipe(panel+X*.263,panel+X*.263-UP*.592,.059,TIN)
+	for step in 3:
+		var cover:=panel+X*.263-UP*.501+Z*(.671+.312*step)
+		b.line(cover-X*.14,cover+X*.14,.126,TIN)
+	# Beyond the checker the truck can leave the main lane, draw its
+	# release and rejoin the town road. The fill pipe is sleeved below it.
+	var nose:=_at(map.DEPOT)
+	_track([nose,Vector3(-24.,0,11.23),Vector3(-31.,0,11.19)],1.86)
+	_track([nose-X*.1,Vector3(-21.8,0,9.48),Vector3(-24.81,0,9.48),
+		Vector3(-27.49,0,11.21)],1.3)
+	b.pipe(Vector3(-23.46,0,8.674),Vector3(-23.46,1.046,8.674),.108,VERDIGRIS)
+	_flange(Vector3(-23.46,.61,8.674),UP,.147,IVORY)
+	b.beam(Vector3(-23.581,1.06,8.674),Vector3(-23.225,1.06,8.674),.18,.144,REPAIR)
+
+func _water_and_power():
+	var slaker:Vector3=origins.slaker
+	b.fence(slaker-X*2.82-Z*1.78,slaker+X*3.086-Z*1.797,5)
+	var taps:=b.feed([Vector3(30,0,-6.19), Vector3(25.694,0,-5.938), Vector3(17.31,0,-5.78)])
+	b.lead(taps[1],slaker+X*2.64+UP*2.08,.271)
+	b.pipe(taps[2],Vector3(17.31,.041,-6.098),.046,IRON)
+	# The wash header ends at the settling basin. The buried connection
+	# crosses the siding under a sleeve, then the exposed main turns west.
+	var elbow:=slaker-X*5.42+Z*1.34+UP*.61
+	b.supply(elbow,Vector3(16.2,.494,-2.33),.122,-.057)
+	b.pipe(Vector3(16.2,.494,-2.33),Vector3(15.37,.272,-2.33),.121,REPAIR)
+	b.supply(Vector3(16.2,.494,-2.33),Vector3(16.157,.302,10.56),.123,-.054)
+	b.pipe(Vector3(16.157,.302,10.56),Vector3(16.157,-.061,10.56),.147,IRON)
+	b.pipe(Vector3(16.157,-.061,13.72),Vector3(16.157,.302,13.72),.147,IRON)
+	# The main changes sides of the turnout in a second buried sleeve.
+	var west:=Vector3(5.39,.339,13.72)
+	var east:=Vector3(10.69,.33,13.72)
+	b.supply(Vector3(16.157,.302,13.72),east,.137,-.053)
+	b.supply(west,Vector3(-24.887,.359,13.72),.137,-.053)
+	for elbow_end:Vector3 in [west,east]:
+		b.pipe(elbow_end,elbow_end-UP*.41,.146,IRON)
+		_flange(elbow_end-UP*.211,UP,.171,REPAIR)
+	b.pipe(Vector3(-24.887,.359,13.72),Vector3(-24.887,.359,14.04),.147,IRON)
+
+func _loading_siding(track:Vector3):
+	# A real branch from the through line, with throw lever, dead-end beam
+	# and a stationary wagon parked under the hook.
+	var p:=track+X*1.24
+	for i in range(1,41):
+		var t:=i/40.
+		var q:=Vector3(1.24+25.1*t,0,lerpf(track.z,11.953,smoothstep(0.,.524,t)))
+		var side:=p.direction_to(q).cross(UP)
+		b.line(p+UP*.011,q+UP*.011,1.23,SOOT)
+		b.beam(q-side*.59+UP*.057,q+side*.595+UP*.057,.168,.098,PLATE)
+		for sign_side:float in [-1.,1.]:
+			b.beam(p+side*.385*sign_side+UP*.153,q+side*.385*sign_side+UP*.153,.089,.09,TIN)
+		p=q
+	b.beam(p-Z*.61+UP*.414,p+Z*.61+UP*.414,.257,.264,BRICK)
+	for s:float in [-1.,1.]:
+		b.beam(p+Z*.48*s,p+Z*.48*s+UP*.43,.117,.12,IRON)
+	b.pipe(track+X*1.435-Z*.834,track+X*1.287-Z*.834+UP*.566,.047,OCHRE)
+	for x:float in [17.54,19.61,21.688,23.763]:
+		var at:=Vector3(x,0,11.953)
+		for s:float in [-1.,1.]:
+			var axle:=at+UP*.367+X*.515*s
+			b.pipe(axle-Z*.494,axle+Z*.494,.171,INK)
+		b.block(at+UP*.551,Vector3(1.934,.219,1.09),.074,PLATE)
+		for s:float in [-1.,1.]:
+			b.beam(at+Z*.533*s+UP*.667-X*.86,at+Z*.533*s+UP*.667+X*.86,.054,.068,TIN)
+			b.beam(at+X*.888*s+UP*.837-Z*.517,at+X*.888*s+UP*.837+Z*.517,.071,.449,TIN)

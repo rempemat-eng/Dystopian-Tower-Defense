@@ -1,46 +1,49 @@
 extends RefCounted
 const PLAY_FOCUS := Vector2(-8.85,.75)
 ## Authored map data. Lengths are in metres on the X/Z plane.
-const start_site := Vector2(-21.5, 6.5)
+const start_site := Vector2(-21.5, .18)
 const STAR_WATER := 10
 const STAR_WRECKS := 33
-const DEPOT := Vector2(-24, 10)
-const CACTI := [Vector2(-23.7,-4),Vector2(-16.4,4.4),Vector2(-7.4,-11),
-			Vector2(3.63,-10.84),Vector2(7.25,10.9),Vector2(22.4,10.1),Vector2(-.6,9.7),
-			Vector2(-15.3,-5.2),Vector2(24,-7.6),Vector2(-6.85,2.15)]
+# Crossing the scale spends the draw. The truck then clears the site to town.
+const DEPOT := Vector2(-23.15, 8.48)
+const CACTI := [Vector2(-18.8,2.26),Vector2(-17.84,-10.66),Vector2(-6.23,-5.12),
+		Vector2(5.1,-10.84),Vector2(17.02,11.34),Vector2(24.85,8.89),
+		Vector2(-2.63,8.34),Vector2(-8.01,3.41),Vector2(24,-8.46),Vector2(10.62,-2.98)]
 const SCENERY := [
 	# Model, position, footprint radii, yaw in radians.
-	["yard",Vector2(1.4,11.24),Vector2(1.9,.95),.09],
+	["yard",Vector2(-6.71,10.51),Vector2(2.25,1.2),.05],
 	["derrick",Vector2(-23.85,-9.62),Vector2(1.24,.86),.14],
-	["flag",Vector2(-25.6,1.15),Vector2(.8,.7),.15],
-	["pump",Vector2(-11,-2),Vector2(2.05,1),-.23],
-	["boiler",Vector2(-1.8,-9.23),Vector2(1.7,1.1),-.1],
-	["wreck",Vector2(-7.8,10.5),Vector2(1.7,.9),.23],
-	["mill",Vector2(24,7.8),Vector2(.9,.8),-.19],
-	["pole",Vector2(25.3,-4.6),Vector2(.35,.35),0],
-	["pole",Vector2(25.6,2.8),Vector2(.35,.35),.05],
-	["valve",Vector2(17.8,1.05),Vector2(1.2,.9),-.35],
-	["buoy",Vector2(12.35,-.88),Vector2(.6,.6),.4],
-	["depot",DEPOT,Vector2(1.9,1.85),PI],
-	["valve",Vector2(-11.5,1.65),Vector2(2.6,1.5),0],
-	["pole",Vector2(-18.4,-11.3),Vector2(.35,.35),0],
-	["pole",Vector2(-24.68,-7.25),Vector2(.35,.35),0],
-	["boiler",Vector2(13.8,-5.64),Vector2(1.55,.92),.1],
-	["valve",Vector2(1.4,-11.24),Vector2(1.7,.95),-.06],
+	["flag",Vector2(-25.45,-4.33),Vector2(.62,.51),.15],
+	["pump",Vector2(-11.9,-2.45),Vector2(2.19,1),0.],
+	["boiler",Vector2(-24,-6.65),Vector2(1.7,1.1),-.1],
+	["wreck",Vector2(-6.23,7.18),Vector2(1.7,.9),.11],
+	["mill",Vector2(20.34,-.94),Vector2(1.03,.89),-.19],
+	["pole",Vector2(4.48,7.99),Vector2(.35,.35),0],
+	["pole",Vector2(4.52,12.11),Vector2(.35,.35),-.77],
+	["valve",Vector2(8.53,7.73),Vector2(1.43,.85),0.],
+	["buoy",Vector2(13.5,3.88),Vector2(.6,.6),.4],
+	["depot",Vector2(-22.68,4.63),Vector2(1.91,1.74),PI],
+	["valve",Vector2(-11.9,.75),Vector2(2.62,1.5),0],
+	["pole",Vector2(-6.51,12.16),Vector2(.35,.35),-PI/2],
+	["pole",Vector2(-20.38,12.19),Vector2(.35,.35),-PI/2],
+	["boiler",Vector2(17.46,-5.49),Vector2(1.55,.92),.1],
+	["valve",Vector2(4.85,4.65),Vector2(1.97,1.12),0.],
 ]
-const LAKE := Vector2(14, -1)
-const BASIN := Vector2(4.65, 3.15)
-# Example locations for automated playtests only. Play uses continuous coordinates.
+const LAKE := Vector2(14, 3.67)
+# Only the inner pool is always underwater. The rule tests the surveyed shoreline.
+const BASIN := Vector2(4.23, 2.34)
 const sites = [
-	start_site, Vector2(-18.8,6.55), Vector2(0,3.46), Vector2(-3.6,0),
-	Vector2(0,-3.65),Vector2(3.55,0),Vector2(9.65,4.06),
-	Vector2(19.58,3.4),Vector2(20.4,-1.81),Vector2(16.57,-6.45),Vector2(8,-5.41),
-	Vector2(-16.84,-2.1),Vector2(12,4.4),Vector2(-22.8,-.84),
-	Vector2(-11.68,5.3),Vector2(-6.54,-2.58),Vector2(3.24,8.43),Vector2(-12.36,-6.6)
+	start_site, Vector2(-18.79,.28), Vector2(-2.59,2.64), Vector2(-2.63,-2.61),
+	Vector2(2.63,-2.59),Vector2(2.68,2.54),Vector2(8.94,-.53),
+	Vector2(21.35,8.67),Vector2(25.32,-5.14),Vector2(15.35,-7.51),Vector2(9.21,-6.89),
+	Vector2(-17.83,4.82),Vector2(12,7.96),Vector2(-19.90,-9.19),
+	Vector2(-12.19,4.48),Vector2(-6.15,-2.01),Vector2(2.75,-6.25),Vector2(-11.68,-7.31)
 ]
-const SOFT_ZONES := [Vector2i(60,82),Vector2i(153,174),Vector2i(226,246)]
-const SPILL_SITES := [44,122,198,302]
+# Cut, east throat, uphill lane. Keep both approaches to the crossing at grade.
+const SOFT_ZONES := [Vector2i(47,65),Vector2i(352,383),Vector2i(479,502)]
+const SPILL_SITES := [105,190,406,601]
 const BLOCKERS := [0,1,3,4,6,11,12,15,16]
+const CROSSING := Vector2i(11*18,30*18)
 const CONVOY := {
 	"b": {"type": "bike", "hp": 48, "speed": 4.3, "length": 1.2, "reward": 1, "damage": 1},
 	"r": {"type": "buggy", "hp": 84, "speed": 3.2, "length": 1.45, "reward": 2, "damage": 2},
@@ -77,28 +80,44 @@ const WAVES := [
 ]
 
 static func definition() -> Dictionary:
+	# Twelve signed sections. Straight segments lead into and out of the box
+	# on both visits. The bend by the meter is the only way to the headland.
 	var points := [
-		Vector2(-31,4),Vector2(-24,4),Vector2(-20,2),Vector2(-20,-5),
-		Vector2(-17,-9),Vector2(-11,-10),Vector2(-6,-7),Vector2(0,0),
-		Vector2(7,6),Vector2(14,8),Vector2(21,6),Vector2(23,-2),
-		Vector2(19,-9),Vector2(10,-10),Vector2(5,-6),Vector2(0,0),
-		Vector2(-6,6),Vector2(-14,10),DEPOT
+		# Inbound scale, wash crossing, canyon bench and rock shelf.
+		Vector2(-31,-2.2),Vector2(-25,-2.2),Vector2(-21,-2.2),Vector2(-18.95,-3.61),
+		Vector2(-16.27,-8.05),Vector2(-13.86,-9.62),Vector2(-10.48,-9.69),
+		Vector2(-6.91,-8.39),Vector2(-3.15,-8.14),Vector2(-.71,-6.71),
+		Vector2(0,-3.86),Vector2.ZERO,
+		# South turn, draw ticket and high bank.
+		Vector2(0,4.18),Vector2(.63,7.19),Vector2(2.71,9.38),Vector2(6.16,10.04),
+		Vector2(12.28,10.04),Vector2(14.58,9.67),Vector2(18.24,7.52),
+		Vector2(21.78,6.14),Vector2(23.04,4.26),Vector2(23.49,.11),
+		# East cut, kiln ridge, return grade and second visit.
+		Vector2(23.12,-5.07),Vector2(21.82,-8.19),Vector2(19.1,-9.99),
+		Vector2(15.03,-10.09),Vector2(12.68,-9.15),Vector2(10.96,-5.81),
+		Vector2(6.19,-.99),Vector2(3.41,0),Vector2.ZERO,
+		# Repair gate, west culvert, release scale.
+		Vector2(-3.71,0),Vector2(-6.53,1.05),Vector2(-9.65,5.42),
+		Vector2(-12.21,7.21),Vector2(-17.5,8.39),DEPOT
 	]
-	# Gliders cut past the west bank of the reservoir and return along the main.
-	var path:=[points.front(),Vector2(-21,3.15),Vector2(-14,.12),Vector2(-6,-.4),
-		Vector2(1,.64),Vector2(6,3.8),Vector2(0,6.36),Vector2(-14,8.5),DEPOT]
-	var high:=[points.front(),Vector2(-22,-1.8),Vector2(-14,-7),Vector2(-3,-6.4),
-		Vector2(5,-4.4),Vector2(.4,1.5),Vector2(-12,6.3),DEPOT]
+	# Both wing routes launch from the western cut. Their landing strip runs
+	# parallel to the approach to the depot, south of the receiving tower.
+	var path := [points.front(),Vector2(-21,-2.61),Vector2(-16.35,3.49),
+		Vector2(-8.45,3.22),Vector2(.79,.02),Vector2(4.2,.48),Vector2(1.14,2.48),
+		Vector2(-7.51,3.89),Vector2(-12.66,6.38),Vector2(-17.42,8.77),DEPOT]
+	var high := [points.front(),Vector2(-21,-2.68),Vector2(-13.39,-7.81),
+		Vector2(-2.71,-7.04),Vector2(4.96,-4.56),Vector2(.68,-.72),
+		Vector2(-9.15,4.95),Vector2(-16.61,8.22),DEPOT]
 	return {
 		"rules": preload("res://src/rules/deadwater.gd"),
 		"traffic": preload("res://src/rules/pass_traffic.gd"),
-		"crossing":Vector2i(126,270),
+		"crossing":CROSSING,
 		"outside": "Outside the pass",
 		"id":"deadwater","title":"Deadwater Pass","start":start_site,"sites":sites,
 		"depot":DEPOT,"road":points,"shoulder":.98,"shoulder_run":6,
 		"sky":path,"ridge":high,"high_from":8,"soft":SOFT_ZONES,"grates":SPILL_SITES,
 		"scenery":SCENERY,"blocks":BLOCKERS,"rocks":CACTI,"reservoir":LAKE,"basin":BASIN,
-		"bounds":Rect2(-24.94,-10.6,49.88,21.2),"clearance":1.94,
+		"bounds":Rect2(-25.51,-11.51,51.02,23.02),"clearance":1.94,
 		"waves":WAVES,"convoy":CONVOY,"equipment":{"restriction":"manual","relief":53,"quota":24},
 		"palette":{"sand":Color("ce7450"),"salt":Color("ffe899"),"edge":Color("602542")},
 		"star_water":STAR_WATER,"goal":STAR_WRECKS,"objective":"SAVE %d WRECKS"%STAR_WRECKS

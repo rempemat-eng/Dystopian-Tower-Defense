@@ -58,7 +58,7 @@ func _ready():
 	_extraction()
 	_causeway()
 	# Three successive freight crossings leave parallel scars where brakes lock.
-	var skids := [55,135,280,316]
+	var skids := [56,167,214,404,441,557]
 	for i in map.equipment.crossings: skids.append(i-14)
 	preload("res://src/asphalt.gd").new(true).lay(b,map.road,.036,Color("918575"),CAST,671,skids)
 	freight=Freight.new(map,b)
@@ -235,25 +235,23 @@ func _pan(x:float,z:float,w:float,h:float,yaw:float,color:Color):
 		sunlit.line(a,a+X*rng.randf_range(.15,1.03),.064,Color("ecd5ae69"))
 	sunlit.pool(p+Y*.091-axis*(w-1.),Vector2(1.61,h*.82),Color("ebb78632"))
 
+const SaltMap:=preload("res://src/maps/salt.gd")
+
 func _pans():
-	_pan(-25.6,-12.6,4.83,3.56,.023,Color("c55877"))
-	_pan(-25.45,-1.96,4.07,3.49,.038,Color("e57a86"))
-	_pan(-16.6,-2.52,3.86,2.73,.017,Color("d26e7b"))
-	_pan(-4.96,-11.42,3.33,2.61,-.042,Color("d15a78"))
-	_pan(-22.38,8.29,7.98,3.64,-.033,Color("ce557d"))
-	_pan(-16.4,18.3,13.33,3.22,.009,Color("e6797c"))
-	_pan(-6.71,10.41,4.93,1.724,-.022,Color("e47c8c"))
-	_pan(5.27,-11.64,3.62,2.69,-.058,Color("e98688"))
-	_pan(15.37,-11.37,5.804,2.83,-.006,Color("d05a79"))
-	_pan(25.57,-11.238,4.054,3.011,.023,Color("c75978"))
-	_pan(24.15,-1.887,5.31,5.948,.016,Color("d46c84"))
-	_pan(8.23,2.617,3.41,2.34,-.051,Color("e67d80"))
-	_pan(7.58,10.415,5.944,1.823,.015,Color("d46283"))
-	_pan(11.02,18.4,8.617,3.712,.023,Color("b44570"))
-	_pan(24.64,18.1,4.419,3.671,-.018,Color("c4577a"))
+	for cell in SaltMap.PANS:
+		_pan(cell[0],cell[1],cell[2],cell[3],cell[4],Color(cell[5]))
 
 # The blacktop is poured above the brine. The worn red lip, concrete
 # abutments and striped joints show its depth even without cast shadows.
+func _clear_kerb(p:Vector3)->bool:
+	for span in [[13.712,-1.535],[-14.342,4.31],[-13.113,-8.383],[20.873,6.553]]:
+		if p.distance_to(Vector3(span[0],0,span[1]))<2.375:return false
+	for index in map.SPILL_SITES:
+		if p.distance_to(_at(map.road[index]))<1.325:return false
+	for zone in map.SOFT_ZONES:
+		if p.distance_to(_at(map.road[zone.x+1]))<.881:return false
+	return true
+
 func _causeway():
 	var previous: Array[Vector3]=[]
 	var prev:=Vector3.ZERO
@@ -265,10 +263,10 @@ func _causeway():
 		var n:=Signs.edge(i,map.road)
 		var d:=Y.cross(n)
 		var row: Array[Vector3]=[]
-		for layer in [[1.061,-.811],[1.061,-.47],[1.17,-.387],[1.17,-.18],[1.17,-.02],
-				[1.046,.024],[.979,.024],[.734,.024],[.448,.024],[0.,.024],
-				[-.448,.024],[-.734,.024],[-.979,.024],[-1.046,.024],[-1.17,-.02],
-				[-1.17,-.18],[-1.17,-.387],[-1.061,-.47],[-1.061,-.811]]:
+		for layer in [[1.354,-.892],[1.354,-.47],[1.472,-.387],[1.472,-.18],[1.472,-.02],
+				[1.387,.024],[1.282,.024],[.734,.024],[.448,.024],[0.,.024],
+				[-.448,.024],[-.734,.024],[-1.282,.024],[-1.387,.024],[-1.472,-.02],
+				[-1.472,-.18],[-1.472,-.387],[-1.354,-.47],[-1.354,-.892]]:
 			var jitter:=rng.randf_range(-.024,.024) if absf(layer[0])>.917 else 0.
 			row.append(p+n*(layer[0]+jitter)+Y*layer[1])
 		if i:
@@ -286,24 +284,44 @@ func _causeway():
 				var width:=rng.randf_range(.31,.721)
 				var chip:Vector3=q+n*side*width
 				b.line(chip,chip-d*rng.randf_range(.06,.24),.033,STEEL if i%3 else INK)
-				Wear.stripe(b,a+prev_n*.951*side,q+n*.951*side,.036,CAST)
-			if map.distances[i]>next_joint:
+				Wear.stripe(b,a+prev_n*.917*side,q+n*.917*side,.036,CAST)
+			if map.distances[i]>next_joint and absf(p.x)>1.62 and _clear_kerb(p):
 				next_joint=map.distances[i]+rng.randf_range(3.84,5.26)
-				b.line(q-n*1.042,q+n*1.042,.073,INK)
+				b.line(q-n*1.36,q+n*1.36,.073,INK)
 				for side in [-1.,1.]:
-					var foot:Vector3=p+n*1.16*side
+					var foot:Vector3=p+n*1.54*side
 					b.beam(foot-Y*.819,foot-Y*.022,.31,.28,STEEL)
 					b.beam(foot-Y*.15,foot+Y*.07,.306,.291,INK)
 					b.beam(foot+Y*.067,foot+Y*.136,.239,.258,GOLD)
 		prev=p
 		prev_n=n
 		previous=row
-	for i in [13,15,17,113,119,276,281,413,415,417]:
+	for i in [44,46,48,151,154,259,411,413,495,497,602,605]:
 		var p:=_at(map.road[i],.051)
 		var n:=Signs.edge(i,map.road)
 		for side in [-1,1]:
 			Wear.stripe(b,p,p+n*side*.558-Y.cross(n)*.37,.119,GOLD)
+	# Outbound continuation through the tank court reaches the east highway.
+	for idx in [map.SPILL_SITES[0],map.SPILL_SITES[1],map.SPILL_SITES[2]]:
+		var key:=Signs.spill_anchor(idx,map)
+		b.block(key-Y*.454,Vector3(1.911,.841,.851),.131,STEEL,-Y.cross(Signs.edge(idx,map.road)).angle_to(X)*signf(Signs.edge(idx,map.road).x))
+		b.pipe(key-Y*.374,key-Y*.021,.193,TEAL)
+		# Cast drain sleeves and sluices are separate from the clean main.
+	for zone in map.SOFT_ZONES:
+		var q:=Signs.warning_anchor(zone,map.road,map)
+		b.block(q-Y*.454,Vector3(.418,.881,.446),.036,STEEL)
 	var exit:=_at(map.road[-1],.05)
+	var start:=exit-Y*.027
+	var end:=Vector3(33.,start.y,start.z)
+	b.beam(start-Y*.455,end-Y*.455,2.799,.91,Color("413d3c"))
+	b.line(start+Y*.01,end+Y*.01,.07,CAST)
+	for s:float in [-1.,1.]:
+		var foot:=start+X*.428+Z*1.749*s
+		b.block(foot-Y*.13,Vector3(.522,1.563,.574),.044,INK)
+		b.beam(foot+Y*.488,foot+Y*1.023,.239,.231,RED)
+		b.beam(foot+Y*.696,foot+Y*.798,.255,.255,CAP)
+		b.beam(foot+Y*.538,foot+X*1.298+Y*.871,.097,.117,GOLD)
+		b.line(start+Z*s*1.22+Y*.01,end+Z*s*1.22+Y*.01,.05,CAST)
 	var out:=Signs.edge(map.road.size()-1,map.road)
 	for row in 2:
 		for j in 10:
@@ -573,6 +591,9 @@ var trolleys: Array[Node3D]=[]
 var tracks: Array[Vector3]=[]
 
 func _gantry(p:Vector3,w:float):
+	# Build in local axes and turn the entire hoist, including ladder and
+	# carriage. The outer foot beams now sit parallel to the siding rails.
+	var vertex_start:=b.verts.size()
 	var rail:=p+Y*(BED+2.59)
 	for side in [-1.,1.]:
 		var foot:Vector3=p+X*side*w+Y*(BED+.148)
@@ -651,35 +672,49 @@ func _gantry(p:Vector3,w:float):
 		bridge.block(sack,Vector3(.261,.236,.576),.068,CAST if i==0 else FROST,.076*(1-i))
 		bridge.line(sack+Y*.121-Z*.166,sack+Y*.121+Z*.166,.034,TIE)
 	var trolley:=bridge.finish("Spreader")
+	for i in range(vertex_start,b.verts.size()):
+		b.verts[i]=p+(b.verts[i]-p).rotated(Y,PI*.5)
+		b.normals[i]=b.normals[i].rotated(Y,PI*.5)
+	trolley.rotation.y=PI*.5
 	add_child(trolley)
 	trolleys.append(trolley)
 	tracks.append(rail+Y*.258)
 
 func _yard():
-	_track([Vector2(-31,-15.8),Vector2(31,-15.8)])
-	_track([Vector2(-31,13.36),Vector2(31,13.36)])
-	_track([Vector2(-31,2.21),Vector2(-15.5,2.21),Vector2(-13.72,2.62),
-		Vector2(-12.92,3.92),Vector2(-12.42,9.42),Vector2(-11.28,11.43),
-		Vector2(-9.21,12.97),Vector2(-7.3,13.36)])
-	_track([Vector2(8.,-15.8),Vector2(8.93,-15.3),Vector2(9.32,-14.43),
-		Vector2(9.43,-9.13),Vector2(9.96,-8.1),Vector2(10.83,-7.62),Vector2(17.36,-7.62)])
-	_switch(Vector3(-9.226,BED,11.707),-1.)
-	_switch(Vector3(-14.15,BED,1.386),1.)
-	_switch(Vector3(10.94,BED,-6.457),-1.)
-	_switch(Vector3(14.79,BED,12.348),1.)
-	_boxcar(Vector3(-24.11,BED+.446,2.21),3.81,TEAL)
-	_boxcar(Vector3(-20.08,BED+.446,2.21),3.83,RUST)
-	_boxcar(Vector3(16.77,BED+.455,13.36),4.7,RED)
-	_boxcar(Vector3(21.33,BED+.455,13.36),3.82,BLUE)
-	_gantry(Vector3(14.34,0,-7.592),2.17)
+	# Two dead-end sidings, fed from opposite boundaries. No track
+	# disappears into the higher live freight embankment.
+	for lane in [[-32.,-16.61,1.44,1.],[32.,19.47,-7.87,-1.]]:
+		var z:float=lane[2]
+		_track([Vector2(lane[0],z),Vector2(lane[1],z)])
+		var end:=Vector3(lane[1],BED,z)
+		for side:float in [-1.,1.]:
+			var q:=end+Z*.4*side
+			b.beam(q-X*.6*lane[3]+Y*.321,q+Y*.89,.123,.144,RED)
+			b.beam(q+Y*.174,q+Y*.894,.162,.136,TIE)
+		b.beam(end-Z*.75+Y*.842,end+Z*.75+Y*.842,.236,.198,RED)
+		b.beam(end-Z*.296+Y*.85,end+Z*.296+Y*.85,.245,.207,CAP)
+		_switch(end-X*lane[3]*.617+Z*lane[3]*1.21,lane[3])
+	for row in [[-27.736,1.44,3.81,TEAL],[-23.71,1.44,3.83,RUST],[27.74,-7.87,4.07,BLUE]]:
+		var base:=Vector3(row[0],BED+.578,row[1])
+		_boxcar(base,row[2],row[3])
+		# Steel rail wheels meet the actual railheads.
+		b.block(base-Y*.036,Vector3(row[2]+.108,.118,1.093),.051,INK)
+		for side:float in [-1.,1.]:
+			var hub:Vector3=base+X*side*(row[2]*.5-.586)-Y*.114
+			b.pipe(hub-Z*.578,hub+Z*.578,.061,STEEL)
+			for flank:float in [-1.,1.]:
+				var axle:=hub+Z*.399*flank
+				b.pipe(axle-Z*.061,axle+Z*.061,.127,INK)
 	for item in map.SCENERY:
 		var p:=_at(item[1])
 		match item[0]:
 			"stack": _stack(p)
-			"gantry": _gantry(p,1.39)
+			"gantry":
+				b.block(p+Y*(BED+.008),Vector3(2.731,.171,3.876),.12,CAST)
+				_gantry(p,1.594)
 			"crane": _crane(p)
 			"depot": _depot(p)
-
+			"shed","pump","shop","gate","assay": _shed(p,item[0])
 
 const Crane:=preload("res://src/salt_crane.gd")
 var crane:Crane
@@ -781,7 +816,7 @@ func advance(time:float):
 	crane.advance(time)
 	_weather(time)
 	for i in trolleys.size():
-		trolleys[i].position=tracks[i]+X*(1.19-i*.546)*sin(time*.67+i*2.4)
+		trolleys[i].position=tracks[i]+Z*(.799-i*.136)*sin(time*.67+i*2.4)
 
 # Irregular loose salt, with a hard cap and leeward streaks. The
 # stockpiles sit below the causeway and out of the sight-blocker list.
@@ -837,49 +872,151 @@ func _sluice(p:Vector3,yaw:float):
 		b.line(hatch-z*.139,hatch+z*.139,.095,STEEL)
 		b.triangle(hatch+Y*.005,hatch-x*.056+Y*.005,hatch-z*.181+Y*.005,TIE)
 
+# The surface marks are tied to actual handover bays. Keep the main blacktop
+# high and the feed tracks down on the salt, climbing only at the apron.
+const ACCESS:=BED+.092
+func _trackway(points:Array,width:float):
+	for i in range(1,points.size()):
+		var a:Vector3=points[i-1]
+		var end:Vector3=points[i]
+		var n:=a.direction_to(end).cross(Y).normalized()
+		var extension:=a.direction_to(end)*.118
+		b.beam(a-extension-Y*.059,end+extension-Y*.059,width,.115,TIE)
+		b.beam(a-extension-Y*.043,end+extension-Y*.043,width-.095,.098,Color("a58f7c"))
+		for s:float in [-1.,1.]:
+			var shift:=n*width*s*.258
+			var mid:=a.lerp(end,rng.randf_range(.28,.712))+n*rng.randf_range(-.042,.031)
+			b.line(a+Y*.016+shift,mid+Y*.019+shift,.109,Color("837063"))
+			b.line(mid+Y*.019+shift,end+Y*.016+shift,.088,Color("857365"))
+		for j in range(ceili(a.distance_to(end))):
+			var seam:=a.lerp(end,j/ceilf(a.distance_to(end)))+Y*.013
+			b.line(seam,seam+extension*2.617,.04,FROST)
+	# Turnout kerbs travel right up to the dry apron. No isolated road ends.
+	for j in range(1,points.size()-1):
+		b.pipe(points[j]-Y*.122,points[j],width*.47,CAST,10)
+
+func _service_gate(p:Vector3,dir:Vector3):
+	var side:=dir.cross(Y)
+	for s:float in [-1.,1.]:
+		var foot:=p+side*s*.869
+		b.block(foot+Y*.08,Vector3(.295,.286,.278),.057,INK)
+		b.pipe(foot,foot+Y*.876,.079,STEEL)
+		b.pipe(foot+Y*.641,foot+Y*.775,.087,CAP)
+		b.pipe(foot+Y*.839,foot+Y*.952,.089,GOLD)
+		for i in 5:
+			var a:=foot+Y*.441-side*s*(.156*i)
+			b.beam(a,a-side*s*.156,.077,.129,RED if i%2==0 else FROST)
+	b.line(p+dir*.394+side*.659+Y*.029,p+dir*.394-side*.659+Y*.029,.102,CAP)
+
+func _shed(position3:Vector3,job:String):
+	var p:=position3+Y*ACCESS
+	b.block(p-Y*.031,Vector3(4.318,.244,2.637),.201,TIE)
+	b.block(p+Y*.084,Vector3(4.226,.083,2.574),.117,CAST)
+	var panels:=[BLUE,STEEL,STEEL,CAST,RED,BLUE,STEEL]
+	if job in ["shop","gate"]: panels=[RUST,RED,RUST,CAST,TIE,RUST,RED]
+	if job=="pump":panels=[TEAL,INK,TEAL,TEAL,STEEL,BLUE,TEAL]
+	b.bay(p+Y*.12,panels)
+	var badge:=p+Z*1.071+Y*1.37-X*.211
+	b.block(badge,Vector3(1.287,.293,.072),.021,TEAL if job=="pump" else BLUE)
+	# Inspection stamps distinguish the assay hut from the pump annex.
+	for j in 5:
+		var a:=badge+Z*.046+X*(j*.18-.426)
+		b.beam(a-Y*.073,a+Y*.077+X*.068,.031,.089,CAST if j%2 else CAP)
+	b.block(p+X*2.121+Z*.692+Y*.554,Vector3(.261,.717,.382),.056,STEEL)
+	b.beam(p+X*2.179+Z*.692,p+X*2.179+Z*.692+Y*.425,.083,.069,INK)
+
+func _parking(p:Vector3,spaces:int,used:int):
+	var pickup:=preload("res://src/buggy.gd").new()
+	pickup.setup({})
+	for i in spaces:
+		var spot:=p+X*i*1.127
+		b.block(spot-Y*.054,Vector3(1.122,.121,1.938),.038,Color("655c57"))
+		b.line(spot-X*.524-Z*.895+Y*.017,spot-X*.524+Z*.927+Y*.017,.058,CAST)
+		b.block(spot-Z*.847+Y*.058,Vector3(.657,.113,.156),.031,GOLD)
+		if i!=used: continue
+		# Stamp the same rolling stock into the static batch. No wheel
+		# animation, draw call or per-frame scene traversal for parked cabs.
+		var pose:=Transform3D(Basis(Y,1.597),spot+Y*.014)
+		for part in pickup.get_children():
+			if not part.visible: continue
+			var data:Array=part.mesh.surface_get_arrays(0)
+			var v:PackedVector3Array=pose*part.transform*data[Mesh.ARRAY_VERTEX]
+			var order:PackedInt32Array=data[Mesh.ARRAY_INDEX]
+			for j in range(0,order.size(),3):
+				var paint:Color=data[Mesh.ARRAY_COLOR][order[j]]
+				b.triangle(v[order[j]],v[order[j+1]],v[order[j+2]],paint.linear_to_srgb())
+	pickup.free()
+
 func _extraction():
-	for row in [[-28.7,3.24,1.58,.89],[-27.1,3.55,.88,.488],[-17.1,-11.94,1.47,.81],
-		[-15.74,-11.28,.91,.512],[-15.39,-12.164,1.043,.679],[-11.11,-3.346,.821,.539],
-		[-7.751,-3.946,.977,.56],[-10.54,8.854,1.436,.825],[-9.661,9.12,.831,.522],
-		[8.741,4.911,.868,.616],[15.4,10.18,1.61,.926],[17.223,10.081,.971,.576],
-		[12.2,.045,1.156,.831],[13.11,.551,.74,.467],[25.51,10.248,1.266,.836]]:
+	for row in [[-18.816,-13.72,1.212,.739],[-17.529,-13.166,.789,.476],
+		[4.856,-11.119,1.821,1.08],[7.03,-11.016,1.193,.661],[6.02,-12.682,.939,.71],
+		[26.49,2.44,.892,.614],[-10.627,8.95,.892,.529],[-9.21,9.602,.513,.409]]:
 		_heap(Vector3(row[0],BED,row[1]),row[2],row[3])
-	# The run of iron pipes follows the headwalls, with two meter boxes
-	# over the lip at each pair of shallow basins.
-	for line in [[-28.34,-5.29,-13.61,-5.29],[-13.61,-5.29,-13.61,-3.09],
-		[22.45,4.155,28.84,4.155],[2.06,12.179,13.41,12.179],
-		[-28.71,4.25,-15.69,4.25],[10.91,-8.64,27.996,-8.64]]:
-		var a:=Vector3(line[0],BED+.424,line[1])
-		var end:=Vector3(line[2],BED+.424,line[3])
-		b.supply(a,end,.111,BED,PLUM.lerp(TEAL,.58))
-	# Line shed in the gap between the western siding and the salt flats.
-	# The tower sockets at x=-13.5 and the gate swing stay unobstructed.
-	var shop:=Vector3(-15.292,BED+.27,7.416)
-	# A strip of compacted salt extends over the tail of the old brine pan.
-	b.block(shop-Y*.241,Vector3(4.347,.501,2.989),.211,TIE,-.019)
-	b.block(shop-Y*.036,Vector3(4.316,.131,2.811),.146,CAST,-.019)
-	for i in 22:
-		var crumb:=shop+X*rng.randf_range(-1.96,1.343)+Z*rng.randf_range(1.356,1.624)
-		b.block(crumb-Y*rng.randf_range(.051,.124),Vector3(.234,.204,.148),.066,FROST,rng.randf_range(-1.215,1.01))
-	b.bay(shop,[BLUE,STEEL,STEEL,CAST,RED,BLUE,STEEL])
-	b.supply(Vector3(-15.73,BED+.424,4.24),shop+Y*.383+Z*.082,.121,BED)
-	var taps:=b.feed([Vector3(-26.209,BED,3.816),Vector3(-20.132,BED,3.671),Vector3(-15.648,BED,4.732)])
-	b.lead(taps[-1]+Z*.636,shop+Y*1.624-X*1.41-Z*.77,.341)
-	b.fence(shop-X*2.061+Z*1.353,shop-X*.271+Z*1.317,2)
-	_sluice(Vector3(-24.72,BED,-5.29),.0)
-	_sluice(Vector3(-17.5,BED,-5.29),.0)
-	_sluice(Vector3(-19.12,BED,4.25),.0)
-	_sluice(Vector3(8.65,BED,12.179),PI)
-	_sluice(Vector3(23.9,BED,4.155),PI)
-	_sluice(Vector3(15.18,BED,-8.64),PI)
-	# Worn drag trails from the piles, separate from the dark road.
-	for trace in [[15.71,10.61,19.77,10.01],[-16.21,-12.01,-13.11,-9.11],
-				[25.11,10.,27.,6.501],[-11.23,-3.06,-9.14,-4.91]]:
-		var p:=Vector3(trace[0],BED+.03,trace[1])
-		var end:=Vector3(trace[2],BED+.03,trace[3])
-		var n:=p.direction_to(end).cross(Y)
-		for j in 3:
-			b.line(p+n*.123*j,end+n*.123*j,.058,Color("a27861"))
+	# Staff and gate office above the northern road.
+	_trackway([Vector3(-15.71,ACCESS,-21),Vector3(-15.18,ACCESS,-10.11),
+		Vector3(-14.31,ACCESS,-9.17),Vector3(-12.8,ACCESS,-8.87),Vector3(-12.49,-.087,-7.97)],1.42)
+	_service_gate(Vector3(-15.67,ACCESS,-14.81),Z)
+	_parking(Vector3(-16.759,ACCESS,-10.926),1,0)
+	b.fence(Vector3(-8.03,BED,-9.14),Vector3(-3.741,BED,-9.11),3)
+	# West loading bay, weighing hut and lower yard drive.
+	_trackway([Vector3(-32.,ACCESS,8.57),Vector3(-19.197,ACCESS,8.386),
+		Vector3(-17.61,ACCESS,7.428),Vector3(-16.548,ACCESS,5.861),
+		Vector3(-14.336,-.011,4.278)],1.716)
+	_trackway([Vector3(-17.78,ACCESS,7.549),Vector3(-17.43,ACCESS,4.451),Vector3(-17.89,ACCESS,3.48)],1.108)
+	_service_gate(Vector3(-26.62,ACCESS,8.494),X)
+	_parking(Vector3(-21.189,ACCESS,5.736),3,2)
+	b.fence(Vector3(-27.241,BED,-.313),Vector3(-21.629,BED,-.43),4)
+	# East assay bay. Park the swinging head over a dedicated handover
+	# slab and carry the shop feed beneath the siding in a sealed duct.
+	_trackway([Vector3(32.,ACCESS,-.146),Vector3(19.311,ACCESS,.039),
+		Vector3(17.341,ACCESS,-.09),Vector3(15.71,-.396,-.527),Vector3(13.556,-.082,-1.711)],1.513)
+	_service_gate(Vector3(26.554,ACCESS,-.095),-X)
+	_parking(Vector3(22.142,ACCESS,1.991),3,0)
+	_trackway([Vector3(28.693,ACCESS,-21),Vector3(28.656,ACCESS,-13.49),
+		Vector3(27.889,ACCESS,-11.066),Vector3(26.137,ACCESS,-10.259)],1.571)
+	_service_gate(Vector3(28.681,ACCESS,-14.458),Z)
+	_trackway([Vector3(28.693,ACCESS,-15.105),Vector3(19.928,ACCESS,-14.541),
+		Vector3(18.286,ACCESS,-12.328),Vector3(18.279,ACCESS,-10.462)],1.442)
+	b.block(Vector3(21.768,BED+.069,-2.569),Vector3(2.16,.193,2.733),.139,STEEL)
+	for j in 6:
+		var tick:=Vector3(20.896+.313*j,BED+.184,-1.494)
+		b.line(tick,tick+X*.143-Z*.267,.13,GOLD)
+	b.fence(Vector3(21.81,BED,-5.257),Vector3(26.48,BED,-5.176),3)
+	# Utility junctions. A sagging pair follows the west loading apron.
+	# At the east shop buried, capped feeds run under the siding to the lab.
+	var taps:=b.feed([Vector3(-31.,BED,3.251),Vector3(-26.662,BED,3.254),Vector3(-21.289,BED,3.857)])
+	b.lead(taps[1],Vector3(-26.358,.652,5.17),.378)
+	b.lead(taps[2],Vector3(-20.16,1.587,2.925),.116)
+	for cap in [Vector2(-3.018,-13.52),Vector2(25.545,-10.068),Vector2(25.525,-5.756),
+			Vector2(21.549,-5.492),Vector2(19.992,-4.612),Vector2(20.48,9.557)]:
+		var at:=_at(cap,BED+.134)
+		b.block(at-Y*.049,Vector3(.514,.228,.408),.066,STEEL)
+		b.block(at+Y*.083,Vector3(.422,.048,.372),.039,INK)
+		b.line(at-X*.066-Z*.086+Y*.112,at+X*.066+Z*.086+Y*.112,.058,GOLD)
+	# Pump house loop and tank bund. The main and return are visible
+	# where the two feeds come back out above the buried drive sleeve.
+	_trackway([Vector3(16.079,ACCESS,21.),Vector3(16.202,ACCESS,12.972),
+		Vector3(19.527,ACCESS,11.486),Vector3(20.847,ACCESS,9.934),Vector3(20.82,-.018,6.224)],1.612)
+	_service_gate(Vector3(20.816,-.221,7.267),Z)
+	for side:float in [-1.,1.]:
+		var a:=Vector3(22.129,BED+.403,9.54+side*.548)
+		var end:=Vector3(23.376,.077,9.54+side*.548)
+		b.supply(a,end,.111,BED,TEAL)
+		b.pipe(a-Y*.473,a+Y*.082,.119,TEAL)
+		b.pipe(end-Y*.086,end+Y*.266,.116,TEAL)
+		var rise:=Vector3(19.57,BED+.482,9.54+side*.548)
+		b.pipe(rise-Y*.591,rise+Y*.101,.114,TEAL)
+		b.pipe(rise-X*.69,rise+X*.072,.111,TEAL)
+		var corner:=Vector3(24.47+side*1.984,BED+.121,9.59)
+		b.beam(corner-Z*1.965,corner+Z*1.932,.174,.41,CAST)
+	for face:float in [-1.,1.]:
+		var corner:=Vector3(24.47,BED+.128,9.59+face*1.946)
+		b.beam(corner-X*1.982,corner+X*1.982,.188,.423,CAST)
+	# Three drain outlets align with the three on-road grates. The
+	# pressure main at the depot never returns the brine to a town.
+	_sluice(Vector3(-21.267,BED,-3.461),0.)
+	_sluice(Vector3(7.785,BED,1.441),0.)
+	_sluice(Vector3(8.85,BED,8.777),0.)
 
 var wind:MultiMeshInstance3D
 var glints:MultiMeshInstance3D

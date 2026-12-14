@@ -16,6 +16,7 @@ func _initialize():
 	_freight()
 	_crossings()
 	_interlock()
+	_deck_clearance()
 	_drought()
 	_crane()
 	_detector()
@@ -279,3 +280,36 @@ func _drought():
 	alert.read(g)
 	check(boss.warning==G.WARNING_SECONDS and alert.cue=="spill" and boss.x>1.9 and boss.x<2.1,"On-screen armor warning just beyond the northern rails")
 	check(g.use_spill(Vector2(boss.x,boss.z)) and not boss.has("drought_line"),"Spillway can cancel the yard boss at its signal")
+
+func _deck_clearance():
+	for i in 3:
+		var g:=_yard()
+		var r:Rail=g.map.traffic
+		var at:=r.centers[i]
+		var bill:=Rail.FIRST+i*Rail.STRIDE+Rail.APPROACH
+		r.rail_tick=bill-1
+		g._kill(_unit(g,"h",at))
+		var first:=g.wrecks[0]
+		first.value=G.WRECK_BASE+G.WRECK_STEP
+		first.reeling=1
+		g._kill(_unit(g,"h",at+3.4))
+		var second:Dictionary=g.wrecks.back()
+		g.events.clear()
+		r.tick(g)
+		check(g.wrecks.has(first) and not g.ledger.salvage,"The closing gate leaves the last manual pickup window")
+		r.tick(g)
+		check(g.events.size()==1 and g.events[0].kind=="salvage" and g.events[0].deck==i,"A single salvage cue records the rail sweep")
+		check(g.ledger.salvage==first.value and g.pickups.saved==1 and not g.rules.last_lift and not g.rules.bank(g,first.id),"A deck payment cannot be sold again or consume a crane charge")
+		check(g.wrecks==[second] and g.rules.bank(g,second.id),"Outside the freight clearance envelope the load remains available")
+		check(g.ledger.salvage==first.value+G.WRECK_CAP and g.pickups.saved==2,"Independent crane payment and rail transfer reconcile")
+		g=_yard()
+		r=g.map.traffic
+		r.rail_tick=bill-1
+		g._kill(_unit(g,"h",at+.11))
+		var reserved:=g.wrecks[0]
+		var worker:=_unit(g,"d",at-1.29)
+		g.step(.31)
+		check(worker.working and reserved.owner==worker.id and r.hold>0 and not g.ledger.salvage,"A live repair blocks the train and cannot be cashed out")
+		check(r.occupied&(1<<i)!=0,"The arm stays retracted under a committed chassis")
+		g.step(5.)
+		check(not r.hold and r.rail_tick>bill and g.pickups.rebuilt==1 and not g.ledger.salvage,"A completed flatbed job releases the signal and never pays twice")

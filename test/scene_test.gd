@@ -81,7 +81,7 @@ func run():
 	check(app.modal=="ledger","Ledger pauses")
 	press(KEY_ESCAPE)
 	await refresh()
-	var site := Vector2(.06,3.49)
+	var site := Vector2(-2.59,2.64)
 	tap(center("mortar"))
 	tap(Map.screen(Map.LAKE))
 	check(app.game.towers.size()==1 and app.chosen=="mortar","Keep placement active over water")

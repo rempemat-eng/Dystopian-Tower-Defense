@@ -1,4 +1,5 @@
 extends MultiMeshInstance3D
+const Pass := preload("res://src/maps/deadwater.gd")
 ## Two instanced meshes keep grain, low dust, boiler sparks and ripples on one clock.
 func _ready():
 	var cube := BoxMesh.new()
@@ -23,12 +24,12 @@ func advance(time:float):
 		var color:Color
 		if i<14:
 			var f := fmod(time*.48+i*.38,1.)
-			pos = Vector3(14.+3.05*cos(3.1*i+f*.51),.09,-1.+1.64*sin(1.34*i+f*.26))
+			pos = Vector3(Pass.LAKE.x+3.05*cos(3.1*i+f*.51),.09,Pass.LAKE.y+1.64*sin(1.34*i+f*.26))
 			shape = Vector3(.09+sin(f*PI)*.33,.015,.049)
 			color = Color(.52,.84,.81,.41*sin(f*PI))
 		elif i<24:
 			var f := fmod(time*.65+i*.276,1.)
-			var oven := Vector2(-1.8,-9.23) if i%2 else Vector2(13.8,-5.64)
+			var oven:Vector2 = Pass.SCENERY[4 if i%2 else 15][1]
 			pos = Vector3(oven.x-.19+.27*cos(i*1.45)+f*f*1.07,1.31+f*1.46,oven.y+.25+sin(i*3.5)*.26)
 			shape = Vector3(.056,.082,.044)
 			color = Color(.91,.47,.18,1.-f)

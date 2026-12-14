@@ -8,6 +8,7 @@ var checks := 0
 func _initialize():
 	quit(1)
 	_survey()
+	_clearances()
 	for arm in 2:
 		_salvage(arm)
 		_right_of_way(arm)
@@ -46,7 +47,7 @@ func _survey():
 				area+=.0625
 	check(area>192.8125*1.5 and area<192.8125*2,"Buildable area on the quarter-metre grid")
 	check(map.sites.all(func(p):return map.buildable(p)),"All surveyed placements legal")
-	check(map.road[126]==map.road[270] and map.road[126]==Vector2.ZERO,"Both visits cross the same plate")
+	check(map.road[map.Pass.CROSSING.x]==map.road[map.Pass.CROSSING.y] and map.road[map.Pass.CROSSING.x]==Vector2.ZERO,"Both visits cross the same plate")
 	check(map.valve(Vector2.ZERO)>=0,"Crossing is a charged spill site")
 
 func _salvage(arm:int):
@@ -170,3 +171,36 @@ func _round_trip():
 	check(car.distance>cuts[1] and car.delay>first_delay and w.value==Game.WRECK_BASE+Game.WRECK_STEP,
 		"A full reservoir loop brakes twice and strips once")
 	check(g.collect(w.id) and not g.collect(w.id),"Loop does not duplicate ownership")
+
+func _clearances():
+	var map:=Game.Map.new()
+	const Service=preload("res://src/pass_service.gd")
+	const Joint=Game.Map.Pass.CROSSING
+	var south:=map.road[Joint.x-1].direction_to(map.road[Joint.x+1])
+	var west:=map.road[Joint.y-1].direction_to(map.road[Joint.y+1])
+	check(south.dot(Vector2.DOWN)>.999 and west.dot(Vector2.LEFT)>.999,"Straight through the box on both visits")
+	check(map.reason(Vector2(2.04,2.06))=="Keep the crossing in sight","Leave the observation triangle clear")
+	check(map.DEPOT.distance_to(map.SCENERY[11][1])>3.75,"Release scale outside the tank farm")
+	for fixture in map.SCENERY:
+		var dry:=100.
+		var air:=100.
+		for lane in [map.road,map.ridge,map.sky]:
+			for point:Vector2 in lane:
+				var gap:float=((point-fixture[1]).rotated(fixture[3]).abs()-fixture[2]).max(Vector2.ZERO).length()
+				if is_same(lane,map.road): dry=minf(dry,gap)
+				else: air=minf(air,gap)
+		check(dry>1.39,"Passing shoulder past "+fixture[0])
+		check(air>.89,"Both Glider approaches clear "+fixture[0])
+	var radius:=100.
+	for i in range(1,map.road.size()-1):
+		var a:=map.road[i]-map.road[i-1]
+		var b:=map.road[i+1]-map.road[i]
+		radius=minf(radius,a.length()*b.length()*(a+b).length()/maxf(.000001,2.*absf(a.cross(b))))
+	check(radius>1.69,"Neither shoulder folds back on the wall and yard turns")
+	for p in Service.BANK:
+		check(not map.buildable(map.LAKE+p*Service.SHORE_SCALE),"Footings respect the actual waterline")
+	for path in Service.TRAILS+Service.MAIN+[Service.WASH]:
+		for p in path:
+			check(not map.buildable(p),"Keep access, water and utility lines clear")
+	for i in [60,622]:
+		check(Service.near(map.road[i],Service.WASH,.32),"Culvert sits on the crossing of road and wash")

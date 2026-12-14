@@ -306,16 +306,8 @@ func _yard() -> void:
 	paint.cull_mode=BaseMaterial3D.CULL_DISABLED
 	shed.material_override=paint
 	add_child(shed)
-	var rail:=preload("res://src/fieldworks.gd").new()
-	# Fence panels flank the entrance, leaving a route for the pump truck.
-	rail.fence(Vector3(-5.872,-.086,1.004),Vector3(-2.371,-.071,1.358),3)
-	rail.fence(Vector3(3.021,-.081,1.316),Vector3(6.715,-.089,1.284),3)
-	var taps:=rail.feed([Vector3(-7.234,.0,1.471),Vector3(-2.406,.0,1.597)])
-	# The drop terminates at the west eave. Keep the sign and the repair
-	# sheet in the opening between spans, with a second spur to the east.
-	rail.feed([Vector3(3.983,.0,1.794),Vector3(10.67,.0,2.534)])
-	rail.lead(taps[-1],Vector3(-1.401,1.19,.877),.413)
-	add_child(rail.finish("YardPerimeter"))
+	# Yard fencing and leads are surveyed together with the service road
+	# in PassService, so the old perimeter cannot hang over the wash.
 
 func _derrick() -> void:
 	# Remains of a wellhead. The middle main has torn forwards out of its

@@ -92,7 +92,7 @@ func _recovery(s:Salt):
 	var sweep:=true
 	for point in s.map.road:
 		s.hoist(point,0.)
-		if not c.wreck.visible or not c.wreck.global_position.is_equal_approx(Vector3(point.x,.54,point.y)):
+		if not c.wreck.visible or not c.wreck.position.is_equal_approx(c.TRANSFER):
 			sweep=false
 		for phase in [.0,.25,.54,.85,1.]:
 			s.hoist(point,phase)
@@ -102,8 +102,12 @@ func _recovery(s:Salt):
 				linked=false
 			if not c.wire.transform.is_finite() or c.wire.transform.basis.determinant()<=.0001: linked=false
 			if phase==.54 and c.wreck.position.y<2.: sweep=false
-		if c.wreck.position.distance_to(Vector3.UP*.11)>.001: sweep=false
-	_check(sweep,"Pickups across the whole causeway lift clear and finish in the hopper")
+			if phase>0. and phase<1.:
+				if head.y<hand.y or Vector2(head.x-hand.x,head.z-hand.z).length()>.01:sweep=false
+			if c.wire.transform.basis.x.length()>4.5:sweep=false
+			if absf(c.carriage.rotation.z)>.001:sweep=false
+		if c.wreck.position.distance_to(c.HOPPER)>.001: sweep=false
+	_check(sweep,"All site requests hand over at the dry bench, lift clear and finish in the hopper")
 	_check(linked,"Cable spans the moving boom and magnet at all phases")
 	s.hoist(s.map.road[168],.36)
 	var now:=[c.wreck.transform,c.magnet.transform,c.wire.transform]
@@ -143,6 +147,7 @@ func _run():
 	var s:=Salt.new(MapDef.new(2))
 	root.add_child(s)
 	_geometry(s)
+	_clearances(s)
 	_pads(s)
 	_recovery(s)
 	_weather(s)
@@ -163,7 +168,7 @@ func _freight(s:Salt):
 		r.down=1<<i
 		s.advance(.4)
 		var dir:=1. if i==1 else -1.
-		_check(f.gates[i].visible and f.gates[i].position.x*dir>1.7 and f.gates[i].position.z==p.y,"Barrier rises across the correct approach")
+		_check(f.gates[i].visible and is_equal_approx(f.gates[i].position.x*dir,r.GATE_OFFSET) and r.LINE-r.GATE_OFFSET>1.39 and f.gates[i].position.z==p.y,"Barrier rises across the correct approach")
 		_check(f.loco.visible and is_equal_approx(f.loco.position.z,p.y+2.4),"Shunter nose stops short of occupied deck")
 		var old:=f.loco.position
 		s.advance(15.)
@@ -175,3 +180,47 @@ func _freight(s:Salt):
 	s.bind_traffic(r)
 	r.reset()
 	s.advance(0.)
+
+# The causeway and the two service sidings have independent datums.
+# Sample the actual cubic road at game resolution, including the outside
+# corners of a 2.6 m machine, the 0.98 m shoulder and a trailing load.
+func _clearances(s:Salt):
+	var m:=s.map
+	var passable:=true
+	var dry:=true
+	var open:=true
+	for i in range(1,m.road.size()-1):
+		var here:=m.road[i]
+		var tangent:=m.road[i-1].direction_to(m.road[i+1])
+		var outside:=Vector2(-tangent.y,tangent.x)
+		for offset:Vector2 in [Vector2(1.30,.65),Vector2(1.30,-.65),Vector2(-1.30,.65),Vector2(-1.30,-.65),Vector2(.46,1.19),Vector2(-.46,1.19)]:
+			var p:=here+tangent*offset.x+outside*offset.y
+			for site in m.sites:
+				if maxf(absf(p.x-site.x),absf(p.y-site.y))<=1.3:passable=false
+			for item in m.SCENERY:
+				var v:Vector2=(p-item[1]).abs()-item[2]
+				if maxf(v.x,v.y)<.04:passable=false
+		for pan in Salt.SaltMap.PANS:
+			var q:Vector2=(here-Vector2(pan[0],pan[1])).rotated(pan[4]).abs()-Vector2(pan[2],pan[3])
+			if q.max(Vector2.ZERO).length()<1.45:dry=false
+		if m.soft(i):
+			if absf(here.x)<2.8 or absf(here.x)>11.99 and here.y>-4.7:open=false
+	_check(passable,"Machine corners and shoulder wheels miss piles and structures through both turns")
+	_check(dry,"Every causeway station has a continuous dry margin to each pan")
+	_check(open,"No gallery mouths or soft ground under the shunter or at the bend apices")
+	for site in m.sites:
+		var clear:=true
+		for pan in Salt.SaltMap.PANS:
+			var d:Vector2=(site-Vector2(pan[0],pan[1])).rotated(pan[4]).abs()-Vector2(pan[2],pan[3])
+			if maxf(d.x,d.y)<1.21:clear=false
+		_check(clear,"Dry numbered footing at "+str(site))
+	for i in s.trolleys.size():
+		var at:=s.trolleys[i].position
+		s.advance(1.33+i*.87)
+		var moved:=s.trolleys[i].position
+		_check(is_equal_approx(at.x,moved.x) and not is_equal_approx(at.z,moved.z),"Spreader traverses across a siding")
+	for j in 31:
+		s.hoist(m.road[j],j/30.)
+		var at:=s.crane.wreck.global_position
+		_check(m.distance_to_road(Vector2(at.x,at.z))>2.52 and absf(at.x)>1.8,"Transfer swing stays off road and rail")
+	s.hoist(Vector2.ZERO,-1.)

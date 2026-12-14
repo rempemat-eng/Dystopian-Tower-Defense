@@ -2,9 +2,12 @@ extends RefCounted
 ## Movement at a two-grade junction. Both roads reach the merge at the
 ## same distance. The caller supplies vehicles sorted front to back.
 
-# Keep the waiting line one full chassis clear of the shared road. Even
-# two 2.6 m vehicles need only 2.72 m nose-to-nose spacing.
-const THROAT := 2.72
+# On the acute spur, 3.9 m upstream is the first safe stop line. The
+# two cabs are over three metres apart here, including on the inside turn.
+const THROAT := 3.9
+const SCALE_ENTRY := 1.68
+const SCALE_LENGTH := 2.05
+const SCALE_EXIT := SCALE_ENTRY + SCALE_LENGTH + .65
 const TRAILER := 1.72
 const SHARED := 2
 
@@ -61,7 +64,7 @@ static func _lane(e: Dictionary, merge: float, admitted: int) -> int:
 	return SHARED if e.distance >= merge or e.grade == admitted else e.grade
 
 
-static func advance(g) -> void:
+static func advance(g, weigh := false) -> void:
 	var merge: float = g.map.merge
 	var line := merge - THROAT
 	var holder := {}
@@ -90,6 +93,10 @@ static func advance(g) -> void:
 	# One lane and one independent passing shoulder per approach. Both
 	# shoulder queues feed the same shoulder on the far side of the line.
 	var fronts := [{}, {}, {}, {}, {}, {}]
+	# A narrow deck takes riders in line. The rider still uses the shoulder
+	# up to the gate, then eases in during the approach to the deck. Track
+	# the last chassis of either kind past the line until its trailer clears.
+	var deck_lead := {}
 	for e in g.enemies:
 		var next: float = e.distance + e.velocity * g.TICK
 		if e.type == "kite":
@@ -97,10 +104,17 @@ static func advance(g) -> void:
 			continue
 		var i := _lane(e, merge, admitted)
 		if e.type == "bike":
-			_weave(g, e, merge)
+			if weigh and e.distance > line and e.distance <= merge + SCALE_EXIT:
+				e.weave = move_toward(e.weave, 0., 4.2 * g.TICK)
+			else:
+				_weave(g, e, merge)
 			i += 3
 		var lead: Dictionary = fronts[i]
 		var limit: float = lead.distance - gap(g, e, lead) if lead else INF
+		if weigh and e.distance <= merge + SCALE_EXIT and deck_lead and (e.distance > line or (holder and e.id == holder.id)):
+			limit = minf(limit, deck_lead.distance - gap(g, e, deck_lead))
+			if next > limit:
+				g._jam(e)
 		if holder and e.distance < merge and e.id != holder.id:
 			limit = minf(limit, line)
 			if next > line and limit == line:
@@ -117,3 +131,5 @@ static func advance(g) -> void:
 		# If a cable deploys inside an existing gap, wait for the new
 		# spacing to open naturally. Never reverse across a wreck twice.
 		g._advance_vehicle(e, maxf(e.distance, minf(next, limit)))
+		if weigh and e.distance > line:
+			deck_lead = e

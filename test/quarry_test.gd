@@ -120,6 +120,40 @@ func _motion(q:Quarry):
 	q.advance(3.25)
 	_check(home==[q.loads.front().position,q.carts.position,q.rollers.front().rotation,q.sparks.multimesh.get_instance_transform(0)],"Clock rewind restores the same machinery and particles")
 
+func _haul_roads(map:MapDef):
+	const Queue = preload("res://src/grade_traffic.gd")
+	var bars:Array[Vector2]=[]
+	for grade in 2:
+		var lane:=map.route(grade)
+		var lengths:=map.lengths(grade)
+		var seam:=lengths.bsearch(map.merge)
+		bars.append(lane[lengths.bsearch(map.merge-Queue.THROAT)])
+		var radius:=INF
+		var obstacle:=INF
+		for i in range(1,lane.size()-1):
+			# The unstriped apron is a junction, not an offset bend.
+			if i!=seam:
+				var u:=lane[i-1]-lane[i]
+				var v:=lane[i+1]-lane[i]
+				if absf(u.cross(v))>1.e-8:
+					radius=minf(radius,u.length()*v.length()*(u-v).length()/(2.*absf(u.cross(v))))
+			for item in map.SCENERY:
+				if item[0]=="tow_bay":continue # Flat gravel widens the shoulder.
+				var delta:Vector2=(lane[i]-item[1]).rotated(item[3]).abs()-item[2]
+				obstacle=minf(obstacle,delta.max(Vector2.ZERO).length())
+		_check(radius>1.65,"The gravel skirt can follow every bend without folding")
+		_check(obstacle>1.65,"Through route avoids all solid service structures")
+	_check(bars[0].distance_to(bars[1])>3.,"Opposite queues stop clear of each other")
+	var first:=map.distances.bsearch(map.merge+Queue.SCALE_ENTRY)
+	var last:=map.distances.bsearch(map.merge+Queue.SCALE_ENTRY+Queue.SCALE_LENGTH)
+	var alignment:=true
+	for i in range(first,last):
+		var p:=map.road[i]
+		alignment=alignment and Geometry2D.get_closest_point_to_segment(p,map.road[first],map.road[last]).distance_to(p)<.035
+	_check(alignment,"Entire scale lies on one tangent beyond the merge")
+	for p in [Vector2(16.2,3.),Vector2(20.2,11.95),Vector2(-22.49,9.65),Vector2(-3.47,3.32)]:
+		_check(not map.buildable(p),"Keep water main, siding, filling and recovery access clear")
+
 func _run():
 	quit(1)
 	var map:=MapDef.new(1)
@@ -132,6 +166,7 @@ func _run():
 	for entry in map.SCENERY:
 		var p:Vector3=q.origins[entry[0]]
 		_check(not map.buildable(Vector2(p.x,p.z)),"Reserved space under "+entry[0])
+	_haul_roads(map)
 	_guides(q,map)
 	_motion(q)
 	_lighting(q)

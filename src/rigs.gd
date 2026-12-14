@@ -336,11 +336,13 @@ static func _shadow_mesh() -> MeshInstance3D:
 	shape.material_override.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	return shape
 
-func _ground(rig:Rig,x:float,z:float,angle:float,half_length:float,half_width:float,h:=.069):
+func _ground(rig:Rig,x:float,z:float,angle:float,half_length:float,half_width:float,h:=.069,incline:=0.):
 	if not rig.shade:
 		rig.shade=Contact.new()
 		rig.shade.batch=contacts
-	var shape := Basis(Vector3.UP,angle).scaled_local(Vector3(half_length,1,half_width))
+	var shape := Basis(Vector3.UP,angle)
+	if incline:shape*=Basis(Vector3.BACK,incline)
+	shape=shape.scaled_local(Vector3(half_length,1,half_width))
 	rig.shade.transform = Transform3D(shape,Vector3(x,h,z))
 
 func _setup(view:SubViewport,dimensions:Vector2i,origin:Vector2):
@@ -619,7 +621,7 @@ func _vehicle(e: Dictionary, time: float, dt: float) -> void:
 		h = lerpf(h,-.63,smoothstep(0,1,rig.submerged))
 		pitch += sin(PI*rig.submerged)*(-.185 if e.burrowed else .185)
 	rig.position = Vector3(e.x,h+e.get("height",0.),e.z)
-	rig.rotation = Vector3(roll,yaw,pitch)
+	rig.rotation = Vector3(roll,yaw,pitch+e.get("incline",0.))
 	if rig.machine:
 		rig.machine.advance(e,time,dt)
 	elif rig.truck:
@@ -638,7 +640,7 @@ func _vehicle(e: Dictionary, time: float, dt: float) -> void:
 	if e.type!="kite":
 		var width:float = .215 if e.type=="bike" else (.75 if e.type=="boss" else .48)
 		var half:float = .364 if e.type=="bike" else e.length*.58
-		_ground(rig,e.x,e.z,yaw,half,width,.069+e.get("height",0.))
+		_ground(rig,e.x,e.z,yaw,half,width,.069+e.get("height",0.),e.get("incline",0.))
 		rig.shade.visible = not e.burrowed
 
 static func _active_plate(panel:MeshInstance3D,index:int,attached:bool,dt:float,flank:=false) -> void:
@@ -730,9 +732,9 @@ func sync(game: Game,time: float) -> void:
 		if not wreck:
 			wreck = _attach(key,"hauler")
 			wreck.scale = Vector3(.68,.52,.8)
-		wreck.rotation = Vector3(.25,-w.angle-.35,PI)
+		wreck.rotation = Vector3(.25,-w.angle-.35,PI+w.get("incline",0.))
 		wreck.position = Vector3(w.x,.54+w.get("height",0.),w.z)
-		_ground(wreck,w.x,w.z,-w.angle,.901,.639,.069+w.get("height",0.))
+		_ground(wreck,w.x,w.z,-w.angle,.901,.639,.069+w.get("height",0.),w.get("incline",0.))
 		wreck.seen = _frame
 	# One draw for all contact shadows. Compact away buried, airborne and
 	# retired rigs before upload, keeping the allocation between waves.

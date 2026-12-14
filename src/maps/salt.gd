@@ -1,26 +1,57 @@
 extends RefCounted
 const PLAY_FOCUS := Vector2(-.82,-.18)
-# Three embankments across the freight line. Keep a control point at each
-# crossing so the train, signals and stop lines use the same chainage.
+# Lease scale -> assay bend -> manifest siding -> Main 06. Each pass
+# through the live freight line has its own tangent and stop distance.
 const ROAD=[
-	Vector2(-29,-7),Vector2(-21,-7),Vector2(-14,-7),Vector2(-8,-7),Vector2(-3,-7),Vector2(0,-7),
-	Vector2(3,-7),Vector2(5,-7),Vector2(7,-6),Vector2(8,-4),Vector2(7.5,-1.5),Vector2(5,0),
-	Vector2(2.5,0),Vector2(0,0),Vector2(-3,0),Vector2(-6,0),Vector2(-8,1),Vector2(-9,3),
-	Vector2(-8.5,5.5),Vector2(-6,7),Vector2(-3,7),Vector2(0,7),Vector2(4,7),
-	Vector2(10,7),Vector2(17,7),Vector2(24,7)]
+	Vector2(-29.5,-5.25),Vector2(-24,-5.25),Vector2(-20,-5.32),Vector2(-16,-6.58),
+	Vector2(-13,-7.0),Vector2(-8,-7),Vector2(-4,-7),Vector2(0,-7),
+	Vector2(4,-7),Vector2(7,-7.04),Vector2(9.2,-6.82),Vector2(11.35,-6.14),
+	Vector2(12.81,-4.94),Vector2(13.2,-3.49),Vector2(12.59,-2.06),Vector2(11.01,-1.04),
+	Vector2(8.12,-0.29),Vector2(5,0),Vector2(2.5,0),Vector2(0,0),
+	Vector2(-3,0),Vector2(-6,-0.22),Vector2(-8.61,-0.71),Vector2(-10.67,-0.39),
+	Vector2(-12.33,0.81),Vector2(-12.99,2.84),Vector2(-12.21,4.77),Vector2(-10.12,6.18),
+	Vector2(-7.24,6.9),Vector2(-3.5,7),Vector2(0,7),Vector2(4,7),
+	Vector2(8,6.71),Vector2(13,5.64),Vector2(17,5.34),Vector2(21,5.3),
+	Vector2(25.15,5.3)]
 const MAX_REBUILDS:=2
 const SITES=[
-	Vector2(-3.7,-3.5),Vector2(4.4,-3.5),Vector2(-6.1,3.45),Vector2(-9,-3.5),
-	Vector2(-2.85,3.55),Vector2(3.9,3.35),Vector2(12.4,4.1),
-	Vector2(-18.8,-10.),Vector2(-13.5,-4.),Vector2(10.9,-3.2),Vector2(20.,10.)]
-const SOFT_ZONES=[Vector2i(23,45),Vector2i(153,179),Vector2i(409,435)]
-const SPILL_SITES=[59,202,353]
+	Vector2(-3.7,-3.5),Vector2(4.4,-3.5),Vector2(-8,3.05),Vector2(-10.38,-3.98),
+	Vector2(-2.85,3.55),Vector2(3.9,3.35),Vector2(10.6,2.68),Vector2(-18.8,-9.84),
+	Vector2(-13.5,-3.38),Vector2(16.23,-6.69),Vector2(12.9,9.09)]
+# The soft haul strips are outside the two reversals, gates and drains.
+const SOFT_ZONES=[Vector2i(12,26),Vector2i(268,283),Vector2i(556,568)]
+const SPILL_SITES=[36,299,579]
 const SCENERY=[
-	["gantry",Vector2(-17,2),Vector2(1.45,1.85),0.],
-	["stack",Vector2(-11,-11.2),Vector2(2.45,1.15),0.],
-	["crane",Vector2(15,-2.7),Vector2(1.75,1.5),0.],
-	["stack",Vector2(17.,3.4),Vector2(2.1,1.15),0.],
-	["depot",Vector2(24,7),Vector2(1.44,1.56),0.]
+	["gantry",Vector2(-19.3,1.44),Vector2(1.34,1.91),0.],
+	["stack",Vector2(-11,-11.2),Vector2(2.45,1.31),0.],
+	["crane",Vector2(18.61,-2.61),Vector2(1.93,1.56),0.],
+	["stack",Vector2(18.62,2.),Vector2(2.1,1.31),0.],
+	["depot",Vector2(24,9.54),Vector2(1.54,1.78),0.],
+	["gantry",Vector2(23.,-7.87),Vector2(1.34,1.91),0.],
+	["shed",Vector2(-25.,5.62),Vector2(2.,1.1),0.],
+	["pump",Vector2(17.19,9.41),Vector2(2.,1.1),0.],
+	["assay",Vector2(25.41,-3.18),Vector2(2.,1.1),0.],
+	["shop",Vector2(23.11,-11.77),Vector2(2.,1.1),0.],
+	["gate",Vector2(-5.14,-10.96),Vector2(2.,1.1),0.]
+]
+# Dry cells are left between these high-water footprints for docks,
+# service routes and the two independent, buffer-ended sidings.
+const PANS=[
+	[-26.6,-11.6,5.1,4.11,.052,"c55877"],
+	[-25.41,-1.997,5.32,1.02,.029,"e57a86"],
+	[-17.891,-2.14,1.638,1.15,.201,"d26e7b"],
+	[-20.24,13.198,9.11,2.43,-.009,"ce557d"],
+	[-16.4,19.3,13.33,2.68,.009,"e6797c"],
+	[-5.83,11.57,4.18,2.31,-.022,"e47c8c"],
+	[-7.08,-3.85,1.362,1.345,.042,"c24a88"],
+	[-5.501,3.134,1.003,1.442,-.087,"c75978"],
+	[8.361,-3.697,1.721,1.19,.062,"da6477"],
+	[7.26,3.255,1.65,1.419,-.072,"e67d80"],
+	[14.41,2.29,1.25,1.249,.119,"cc6371"],
+	[13.871,-12.19,3.471,2.736,-.049,"c75978"],
+	[6.12,11.57,4.43,2.38,.043,"d46283"],
+	[8.52,18.4,6.92,3.72,.023,"b44570"],
+	[26.3,18.1,4.419,3.671,-.018,"c4577a"]
 ]
 const Base=preload("res://src/maps/deadwater.gd")
 # The first six trains introduce the axle count, salvage race, tow line,
@@ -52,12 +83,12 @@ static func definition() -> Dictionary:
 		"rules":preload("res://src/rules/exchange.gd"),
 		"id":"salt","title":"Salt Exchange","start":SITES[0],"sites":SITES,"backdrop":"res://src/salt.gd",
 		"depot":ROAD.back(),"road":ROAD,"shoulder":.98,"shoulder_run":5,
-		"sky":[ROAD[0],Vector2(-19,-5.5),Vector2(-9,-2.9),Vector2(-3,2.7),Vector2(4,4.1),Vector2(11,5.7),ROAD.back()],
-		"ridge":[ROAD[0],Vector2(-16,-7.5),Vector2(-8,-5.8),Vector2(-2,-3.5),Vector2(4,-1.2),Vector2(12,2.6),ROAD.back()],
+		"sky":[ROAD[0],Vector2(-19,-4.2),Vector2(-9,-1.25),Vector2(-3,1.53),Vector2(4,2.06),Vector2(11,4.52),ROAD.back()],
+		"ridge":[ROAD[0],Vector2(-16,-6.25),Vector2(-8,-5.68),Vector2(-2,-3.08),Vector2(4,-1.39),Vector2(12,.45),ROAD.back()],
 		"high_from":8,"soft":SOFT_ZONES,"grates":SPILL_SITES,"outside":"Beyond the salt beds",
-		"scenery":SCENERY,"blocks":[0,1,2,3,4],"rocks":[],"reservoir":Vector2.ZERO,"basin":Vector2.ZERO,
+		"scenery":SCENERY,"blocks":[0,1,2,3,4,5,6,7,8,9,10],"rocks":[],"reservoir":Vector2.ZERO,"basin":Vector2.ZERO,
 		"bounds":Rect2(-25.7,-11.7,51.4,23.4),"clearance":1.94,
-		"waves":waves,"convoy":roster,"equipment":{"restriction":"pad","relief":75,"piled":true,"rebuild_limit":MAX_REBUILDS,"drought_line":31.,"sides":[1,-1,1],"crossings":[378,234,90],"late_hp":1.075,"hard_rule":"15 water  •  Escorts  •  +7.5% HP W6+  •  Spill on boss","tool":{"key":"C","label":"CRANE",
+		"waves":waves,"convoy":roster,"equipment":{"restriction":"pad","relief":75,"piled":true,"rebuild_limit":MAX_REBUILDS,"sides":[1,-1,1],"service_offset":1.755,"crossings":[540,342,126],"late_hp":1.075,"hard_rule":"15 water  •  Escorts  •  +7.5% HP W6+  •  Spill on boss","tool":{"key":"C","label":"CRANE",
 			"guide":"One loose wreck at full value each wave.","hint":"Lift a free wreck for 42 scrap"}},
 		"palette":{"halite":Color("e0ccb0"),"brine":Color("bc7377"),"iron":Color("433636")},
 		"star_water":12,"goal":0,"objective":"%d REBUILDS MAX"%MAX_REBUILDS

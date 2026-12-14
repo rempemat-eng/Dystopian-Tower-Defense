@@ -134,7 +134,7 @@ func _checkpoint() -> void:
 	g.upgrade(1, 0)
 	g.sell(1)
 	g.sell(2)
-	var position := Vector2(-3.621, 0.273)
+	var position := Vector2(-2.621, 2.673)
 	g.build(position, "arc")
 	g._earn("bounty", 300)
 	g.upgrade(3, 1)

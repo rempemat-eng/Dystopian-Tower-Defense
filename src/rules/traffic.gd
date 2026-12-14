@@ -59,10 +59,10 @@ func advance(g) -> void:
 		var e: Dictionary = g.enemies[i]
 		if e.type in ["kite", "bike"] or e.get("afloat",false): continue
 		var pushing := false
-		if behind and e.distance - behind.distance <= g._gap(e, behind) + 0.21:
+		if behind and e.distance - behind.distance <= Queue.gap(g, behind, e) + 0.21:
 			g._jam(e)
 			g._jam(behind)
-			if push > e.velocity and e.hook == -1 and not e.warning and not e.get("working",false) and not g._wet(e):
+			if push > e.velocity and e.hook == -1 and e.tow == -1 and not e.warning and not e.get("working",false) and not g._wet(e):
 				e.velocity = push
 				pushing = true
 				if not e.pushing: g._signal("shunt", e)
@@ -93,12 +93,21 @@ func advance(g) -> void:
 			var lane := 0.0
 			for other in g.enemies:
 				if other.type not in ["bike", "kite"] and absf(e.distance - other.distance) < 2.7:
-					lane = g.map.shoulder
+					lane = g.rules.rider_lane(g, e)
 					break
-			if boat and boat.weave>0 and absf(e.distance-boat.distance)<2.7:lane=-g.map.shoulder
+			# A tender can be approaching from either end of a flooded
+			# shoulder. During DRAIN it can still be waiting to rejoin.
+			if lane:
+				for passing in g.enemies:
+					if passing.get("afloat",false) and absf(e.distance-passing.distance)<2.7 and passing.weave*lane>0:
+						lane = -lane
+						break
 			e.weave = move_toward(e.weave, lane, 4.2 * g.TICK)
 		else:
-			if ahead: next = clampf(ahead.distance - g._gap(e, ahead), e.distance, next)
+			# Reserve the physical trailer gap on single roads as on a
+			# merge. Deploying a cable in an existing jam must never
+			# reverse the following truck over a claimed load.
+			if ahead: next = maxf(e.distance, minf(next, ahead.distance - Queue.gap(g, e, ahead)))
 			ahead = e
 		next = barrier(g, e, next)
 		g._advance_vehicle(e, next)

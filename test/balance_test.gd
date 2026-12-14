@@ -31,7 +31,7 @@ func _initialize():
 			if name=="Tow": check(g.run_summary().best.type=="winch","Recovery can outscore the crossing Stovepipe")
 			if name=="Tow": check(d.reels>=12,"Reels clear at least a dozen routine loads")
 			if name=="Yard":
-				check(d.logs[8][5].has("buggy") and d.logs[8][5].has("kite"),"Both ground and air get past the direct-hit line")
+				check(d.logs.size() >= 9 and d.logs[8][5].has("buggy") and d.logs[8][5].has("kite"),"Both ground and air get past the direct-hit line")
 			print("  Pickups ",g.pickups,"  Auto ",d.reels,"  Medal ",g.run_summary().best)
 			check(l.salvage>=gross*.27 and l.salvage<=gross*.41,name+" wreck recovery matters")
 			check(l.tags<=gross*.09,name+" marks remain a side income")

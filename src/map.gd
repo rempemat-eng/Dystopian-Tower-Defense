@@ -186,19 +186,35 @@ func valve(point:Vector2) -> int:
 func spill_site(point:Vector2) -> bool:
 	return point.is_finite() and absf(point.x)<=ENTRY_LIMIT and (valve(point)>=0 or distance_to_road(point)<=1.18)
 
-# Low wrecks, thin poles and flags cast no targeting shadow. The footprints
-# of the four tall machines and depot also drive the clipped range preview.
-
+# Clip both the survey arc and live sight lines against the oriented
+# footprint of each high structure. The old inscribed circles let fire
+# pass through the ends of a shed. An exactly tangent ray is clear.
 func sight_limit(start:Vector2,dir:Vector2,reach:float) -> float:
 	for i in BLOCKERS:
-		var p:Array=SCENERY[i]
-		var offset:Vector2=p[1]-start
-		var r:float=minf(p[2].x,p[2].y)*.92
-		var along:=offset.dot(dir)
-		if along<=0 or along>=reach+r: continue
-		var side:=dir.cross(offset)
-		if absf(side)<r:
-			reach=minf(reach,maxf(0.,along-sqrt(r*r-side*side)))
+		var block:Array=SCENERY[i]
+		var extent:Vector2=block[2]
+		var relative:Vector2=start-block[1]
+		if relative.length_squared()>pow(reach+extent.x+extent.y,2):continue
+		var local:=relative.rotated(block[3])
+		var ray:=dir.rotated(block[3])
+		var near:=0.
+		var far:=reach
+		if absf(ray.x)<.000001:
+			if absf(local.x)>=extent.x-.000001:continue
+		else:
+			var a:=(-extent.x-local.x)/ray.x
+			var b:=(extent.x-local.x)/ray.x
+			near=maxf(near,minf(a,b))
+			far=minf(far,maxf(a,b))
+			if near>=far:continue
+		if absf(ray.y)<.000001:
+			if absf(local.y)>=extent.y-.000001:continue
+		else:
+			var a:=(-extent.y-local.y)/ray.y
+			var b:=(extent.y-local.y)/ray.y
+			near=maxf(near,minf(a,b))
+			far=minf(far,maxf(a,b))
+		if far>near+.000001:reach=near
 	return reach
 
 func line_clear(a:Vector2,b:Vector2) -> bool:
