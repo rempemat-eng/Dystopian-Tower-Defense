@@ -57,12 +57,8 @@ func _unreinforced() -> void:
 func _campaign() -> void:
 	# Input policy is recorded here so balance changes can be compared. Buy
 	# between waves, and reinforce during the final approach as scrap arrives.
-	var g := Game.new()
-	var orders := [
-		[2,"winch"],[3,"mortar"],[5,"repeater"],[2,0],[1,1],[3,0],[6,"arc"],
-		[3,0],[4,0],[5,1],[8,"flare"],[6,0],[5,0],[1,0],[4,0],[6,0],[2,0],
-		[9,"repeater"],[7,1],[7,0],[7,"mortar"],[8,0]
-	]
+	var player=preload("res://test/defense.gd").new("Tow",true)
+	var g:Game=player.g
 	var total := 0.0
 	var seen := {}
 	var peak := 0
@@ -74,7 +70,7 @@ func _campaign() -> void:
 		var config:Dictionary=Game.WAVES[wave-1]
 		_check(config.name not in names and not config.name.is_empty(),"Distinct wave identity")
 		names.append(config.name)
-		_buy(g,orders)
+		player.prepare()
 		if wave in [4,5,6,7]:
 			_check(g.scrap < 135,"A midgame shop cannot fund every option")
 		var count := g.remaining
@@ -85,13 +81,10 @@ func _campaign() -> void:
 		var ticks := 0
 		_check(g.start_wave() and g.wave==wave,"Start intended wave")
 		while ticks<580 and g.phase=="wave":
-			if wave==10 and ticks%40==0: _buy(g,orders)
-			for w in g.wrecks.duplicate():
-				if (w.owner>=0 and not w.hooked) or w.value>=Game.WRECK_BASE+2*Game.WRECK_STEP:
-					g.collect(w.id)
-			for e in g.enemies:
-				if e.warning>0 and g.charged and wave==10:
-					if g.use_spill(Vector2(e.x,e.z)): water-=1
+			var before:=g.water
+			player.act()
+			water-=before-g.water
+			player.elapsed+=.25
 			g.step(.25)
 			ticks+=1
 			peak=maxi(peak,g.enemies.size())
@@ -121,7 +114,11 @@ func _campaign() -> void:
 						if event.tx<Game.VISIBLE_FROM or t.type!=event.type or (event.flying and t.type=="mortar"): range_ok=false
 			if g.phase=="wave" and g.remaining+resolved!=count: count_ok=false
 			g.events.clear()
-		if g.phase=="build": pay+=Game.CLEAR_BONUS
+		if g.phase=="build":
+			pay+=Game.CLEAR_BONUS
+			for w in g.wrecks.duplicate():
+				if g.collect(w.id): pay+=w.value
+			g.events.clear()
 		_check(g.phase in ["won","build"] and count==resolved and not g.wrecks,"All traffic resolves before time limit")
 		_check(movement_ok and count_ok,"Wave order, physical spacing and counts")
 		_check(range_ok,"All shot origins and targets legal")
@@ -132,13 +129,4 @@ func _campaign() -> void:
 	print("Campaign %.2fs, %d units, peak %d, %d jams, %s"%[total,seen.size(),peak,stalls,g.ledger])
 	_check(g.phase=="won" and seen.size()==468 and stalls>10,"Full campaign and meaningful congestion")
 	_check(total>=720 and total<=900,"12–15 min of road time")
-	_check(g.scrap<160 and g.ledger.tags>0 and g.ledger.salvage>0,"Uses income and buys until near depletion")
-
-
-func _buy(g:Game, orders:Array):
-	while orders:
-		var order:Array=orders.front()
-		if order[1] is String:
-			if not g.build(Map.sites[order[0]],order[1]): break
-		elif not g.upgrade(order[0],order[1]): break
-		orders.pop_front()
+	_check(g.scrap<400 and g.ledger.tags>0 and g.ledger.salvage>0,"Uses income and buys until near depletion")

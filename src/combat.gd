@@ -24,7 +24,7 @@ const TYPES := {
 	},
 	"winch": {
 		"name": "Tow hook", "cost": 100, "range": 4.1, "damage": 15, "rate": 1.45,
-		"description": "Kill marks pay +1 except on Runners and Gliders. Ground speed -30% for 1 s."
+		"description": "Kill marks +1 on Bowsers, Augers and the boss. Ground speed -30% for 1 s."
 	},
 	"flare": {
 		"name": "Burning glass", "cost": 135, "range": 4.3, "damage": 6, "rate": 5.0,
@@ -67,7 +67,7 @@ const BRANCHES := {
 	],
 	"winch": [
 		{"name": "Parts bin", "description": "Marks pay 2 instead of 1",
-		 "cap_name": "Sorting tray", "cap_description": "Also marks a second vehicle within 3 m of the hit."},
+		 "cap_name": "Sorting tray", "cap_description": "Also marks a second heavy within 3 m of the hit."},
 		{"name": "Vice grip", "description": "Ground speed -60% for 2 s",
 		 "cap_name": "Cable shear", "cap_description": "Prioritizes and cuts active Picker hooks and tows."}
 	],
@@ -140,7 +140,7 @@ static func _targetable(type: String, enemy: Dictionary) -> bool:
 
 
 static func _markable(enemy: Dictionary) -> bool:
-	return enemy.type != "bike" and enemy.type != "kite"
+	return enemy.type in ["hauler", "crawler", "boss"]
 
 
 static func _specialty(tower: Dictionary, enemy: Dictionary) -> int:

@@ -2,10 +2,10 @@ extends "res://src/combat.gd"
 ## Deadwater Pass. Movement, transactions and combat all share a fixed 60 Hz clock.
 const Map = preload("res://src/map.gd")
 const START_SCRAP := 160
-const CLEAR_BONUS := 25
-const WRECK_BASE := 6
-const WRECK_STEP := 4
-const WRECK_CAP := 22
+const CLEAR_BONUS := 27
+const WRECK_BASE := 18
+const WRECK_STEP := 6
+const WRECK_CAP := 42
 const TOWER_SPACING := 2.05
 const HOOK_SECONDS := 2.0
 const WARNING_SECONDS := 2.0
@@ -14,12 +14,12 @@ const SPILL_RADIUS := 4.0
 const DELAY_LIMIT := 12.0
 const HEAVIES := ["hauler", "crawler", "boss"]
 const CONVOY := {
-	"b": {"type": "bike", "hp": 48, "speed": 4.3, "length": 1.2, "reward": 2, "damage": 1},
-	"r": {"type": "buggy", "hp": 84, "speed": 3.2, "length": 1.45, "reward": 3, "damage": 2},
+	"b": {"type": "bike", "hp": 48, "speed": 4.3, "length": 1.2, "reward": 1, "damage": 1},
+	"r": {"type": "buggy", "hp": 84, "speed": 3.2, "length": 1.45, "reward": 2, "damage": 2},
 	"h": {"type": "hauler", "hp": 160, "speed": 2.55, "length": 2.0, "reward": 0, "damage": 3},
-	"s": {"type": "scrapper", "hp": 78, "speed": 3.8, "length": 1.4, "reward": 3, "damage": 2},
-	"k": {"type": "kite", "hp": 44, "speed": 4.6, "length": 1.4, "reward": 3, "damage": 1},
-	"c": {"type": "crawler", "hp": 122, "speed": 2.9, "length": 2.0, "reward": 4, "damage": 3},
+	"s": {"type": "scrapper", "hp": 78, "speed": 3.8, "length": 1.4, "reward": 2, "damage": 2},
+	"k": {"type": "kite", "hp": 44, "speed": 4.6, "length": 1.4, "reward": 2, "damage": 1},
+	"c": {"type": "crawler", "hp": 122, "speed": 2.9, "length": 2.0, "reward": 3, "damage": 3},
 	"X": {"type": "boss", "hp": 540, "speed": 2.2, "length": 2.6, "reward": 50, "damage": 20}
 }
 
@@ -29,23 +29,23 @@ const WAVES := [
 	{"name":"First shift", "scale":0.75, "spacing":1.15, "gap":5.3,
 		"formation":"bbb rbb rbbb brbrb rrbbb rbbbr"},
 	{"name":"Water carriers", "scale":0.91, "spacing":1.0, "gap":5.5,
-		"formation":"rbbb hrbb bbrhbb hrbrb hbrbb rrhbbbr"},
+		"formation":"hrbb hsbbr rbrbbb brbrb rrbbr hrbbrr"},
 	{"name":"Hook and haul", "scale":1.23, "spacing":0.9, "gap":5.4,
-		"formation":"hrbsb rrbbhs hrbrsb hbsbbrr bhrrsb hsbbrrb"},
+		"formation":"hrbsb rrbbhs rrbrsb hbsbbrr brrrsb rsbbrrb"},
 	{"name":"Crosswinds", "scale":1.58, "spacing":0.83, "gap":5.5,
-		"formation":"rkkbb hrkrbb rkkkbb hrsbbr bhrrkk kkbbrs hrbbkkb"},
-	{"name":"Loose ground", "scale":2.04, "spacing":0.81, "gap":5.2,
-		"formation":"crrbb hsrckk hbbbrc ccrbbbr hrscbbr kkrccbb hcrbbrs"},
-	{"name":"Shoulder run", "scale":2.6, "spacing":0.76, "gap":5.2,
-		"formation":"hbbbbbb rkkbbbb hrrbsbc hrcbbbb kkbbbbb hrbrbsc ccrbbbb rrbbhbb"},
-	{"name":"Tailback", "scale":3.35, "spacing":0.71, "gap":5.2,
-		"formation":"hrrhbb crrrhrb hrrbssb hrccrkk hrrbhbb crrhssr hkkcrrb hrbbrrc"},
-	{"name":"Breaker yard", "scale":4.2, "spacing":0.67, "gap":5.0,
-		"formation":"hhsrrbb ccrkkbh hrrcrrhs kkbbrrc hhsrrcc hrrssbh ckrhbbk hrccrrsb"},
-	{"name":"Dust ceiling", "scale":5.3, "spacing":0.64, "gap":4.8,
-		"formation":"bbbbhrr kkkkkkk rsccrrhc kkkkkkk hhrsbbr ccrhrrbb kkkkkkk hsrrrhbrc"},
-	{"name":"The toll road", "scale":6.6, "spacing":0.64, "gap":4.7,
-		"formation":"hhscrrb kkkbbbr hrrrscc rrhkkkbb crrhhsb hrrhXrrh ccckksr hhrrbbkk"}
+		"formation":"rkkbb hrkrbb rkkkbb rrsbbr hrkkrr kkbbrs hrbbkkb"},
+	{"name":"Loose ground", "scale":2.16, "spacing":0.81, "gap":5.2,
+		"formation":"crrbb hsrckk hbbbrc ccrbbbr rrscbbr kkrccbb hcrbbrs"},
+	{"name":"Shoulder run", "scale":2.97, "spacing":0.76, "gap":5.2,
+		"formation":"hbbbbbb rkkbbbb rrrbsbc hrcbbbb kkbbbbb brbrbsc ccrbbbb hrbbhbb"},
+	{"name":"Tailback", "scale":5.12, "spacing":0.71, "gap":5.2,
+		"formation":"hrrhbb crrrhrb brrbssb rrccrkk hrrbrbb crrhssr rkkcrrb hrbbrrc"},
+	{"name":"Breaker yard", "scale":7.45, "spacing":0.67, "gap":5.0,
+		"formation":"hhsrrbb ccrkkbr rrrcrrhs kkbbrrc rrsrrcc hrrssbr ckrhbbk rrccrrsb"},
+	{"name":"Dust ceiling", "scale":7.4, "spacing":0.64, "gap":4.8,
+		"formation":"bbbbhrr kkkkkkk rsccrrrc kkkkkkk hhrsbbr ccrrrrbb kkkkkkk hsrrrhbrc"},
+	{"name":"The toll road", "scale":7.72, "spacing":0.64, "gap":4.7,
+		"formation":"hhscrrb kkkbbbr rrrrscc rrhkkkbb crrbrsb brrhXrrh ccckksr rhrrbbkk"}
 ]
 
 var phase := "build"
@@ -152,6 +152,9 @@ func sell(id: int) -> bool:
 func start_wave() -> bool:
 	if phase != "build":
 		return false
+	# Road crews clear anything still unclaimed when the new train departs.
+	for w in wrecks: _signal("discard",w,w.value)
+	wrecks.clear()
 	phase = "wave"
 	_spawn_in = 0
 	for tower in towers:
@@ -460,6 +463,7 @@ func _move() -> void:
 		water = maxi(0,water-escaped.damage)
 		var end:Vector2 = Map.road.back()
 		_signal("leak",{"x":end.x,"z":end.y},escaped.damage)
+		events.back().type = escaped.type
 
 
 func _kill(enemy: Dictionary) -> void:
@@ -475,10 +479,9 @@ func _kill(enemy: Dictionary) -> void:
 
 
 func _finish_wave() -> void:
-	# A wreck that survives the traffic pays its full value automatically.
-	if water:
-		while wrecks: collect(wrecks.back().id)
-	else:
+	# Between trains the player may still click loose wrecks. Terminal
+	# states never sell them, even if a stale tow is still attached.
+	if not water or wave == WAVES.size():
 		wrecks.clear()
 	spill.clear()
 	_elapsed = 0.0

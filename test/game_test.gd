@@ -58,6 +58,8 @@ func _economy() -> void:
 	_check(_ledger_matches(g) and g.ledger.sales > 0 and g.ledger.spent > 0, "Purchases, upgrades and sales reconcile")
 	g = Game.new()
 	g.build(Map.sites[2], "winch")
+	g._place(Map.sites[3],"mortar")
+	g.wave = 2
 	g.start_wave()
 	g.step(110)
 	_check(g.ledger.tags > 0 and g.ledger.bounty > 0 and _ledger_matches(g), "Tag bonuses are separate from bounties")
@@ -220,7 +222,20 @@ func _salvage():
 	w=_wreck(g)
 	w.value=Game.WRECK_CAP
 	g._finish_wave()
-	_check(g.ledger.salvage==Game.WRECK_CAP and not g.wrecks,"Wave close settles surviving scrap in full")
+	_check(g.ledger.salvage==0 and g.wrecks.size()==1,"No passive payment between waves")
+	_check(g.collect(w.id) and g.ledger.salvage==Game.WRECK_CAP,"Clicking during the break still pays")
+	g=_road()
+	w=_wreck(g)
+	g._finish_wave()
+	_check(g.start_wave() and g.wrecks.is_empty() and not g.ledger.salvage and not g.collect(w.id),"Next departure clears all loose wrecks once")
+	g=_road()
+	w=_wreck(g)
+	w.hooked=true
+	g.wave=Game.WAVES.size()
+	g._finish_wave()
+	_check(g.phase=="won" and not g.wrecks and not g.ledger.salvage,"Stale tow never blocks finish or pays out")
+	_check(Game.WRECK_BASE==18 and Game.WRECK_STEP==6 and Game.WRECK_CAP==42,"Salvage price ladder")
+	_check(Game.WAVES[1].formation.count("h")>=2 and "hs" in Game.WAVES[1].formation,"Second convoy demonstrates salvage and theft")
 
 
 func g_stub() -> Dictionary:

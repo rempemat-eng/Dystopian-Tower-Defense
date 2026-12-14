@@ -572,7 +572,7 @@ func field_notes() -> Array:
 			"shunt traffic. After %.0f s of delay, vehicles resist slows."%Game.DELAY_LIMIT],
 		["SALVAGE","Wrecks start at %d. Light ground traffic adds %d"%[Game.WRECK_BASE,Game.WRECK_STEP],
 			"per pass, up to %d. Click before a heavy crushes"%Game.WRECK_CAP,
-			"it. Surviving wrecks pay out at wave end."],
+			"it or the next wave clears the road."],
 		["SPILLWAY    /    B","Spend 1 water once per wave. Click the road",
 			"to cut tow lines and slow ground traffic 70%","within %.0f m for %.0f s. Keep your last water."%[Game.SPILL_RADIUS,Game.SPILL_SECONDS]],
 		["BUILD    /    1–5","Click a tower. T cycles targets. U or I selects",

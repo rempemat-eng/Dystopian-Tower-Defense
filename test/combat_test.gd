@@ -213,43 +213,56 @@ func _tow_hook() -> void:
 	var runner := unit("b", 0.5)
 	var glider := unit("k", 1.0)
 	var buggy := unit("r", 1.5)
+	var scavenger := unit("s", 1.75)
 	var tanker := unit("h", 2.0)
+	var auger := unit("c", 3.0)
 	shoot()
-	check(buggy.hp < 1000 and tanker.marked == 2 and tanker.hp == 1000, "Mark priority and Sorting tray skip light traffic")
+	check(tanker.hp < 1000 and tanker.marked == 2 and auger.marked == 2 and auger.hp == 1000,
+		"Mark priority and Sorting tray favor heavy vehicles")
+	check(buggy.marked == 0 and scavenger.marked == 0 and glider.marked == 0 and runner.marked == 0,
+		"Sorting tray never marks lighter targets")
 	shoot()
 	check(runner.hp < 1000 and runner.marked == 0 and runner.drag == 0.7, "Runners can be hit and slowed but never marked")
 	g.enemies.erase(runner)
 	shoot()
 	check(glider.hp < 1000 and glider.marked == 0 and glider.slow == 0, "Gliders take Tow hook damage without marks or slow")
-	for pair in [["b", 0], ["k", 0], ["h", 1], ["c", 1], ["s", 1], ["r", 1], ["X", 1]]:
-		setup("winch")
-		unit(pair[0], 0.5, 1)
-		shoot()
-		check(g.ledger.tags == pair[1], "Kill mark eligibility for %s" % pair[0])
+	for key in Game.CONVOY:
+		for branch in [-1, 0, 1]:
+			setup("winch", 1 if branch == -1 else 2, branch)
+			unit(key, 0.5, 1)
+			shoot()
+			var expected := 2 if branch == 0 else 1
+			if key not in ["h", "c", "X"]:
+				expected = 0
+			check(g.ledger.tags == expected, "Kill mark payout for %s, branch %d" % [key, branch])
 	setup("winch")
-	var lead := unit("r", 1.0)
+	var lead := unit("h", 1.0)
 	shoot()
 	check(lead.marked == 1 and lead.drag == 0.7 and lead.slow == 1.0, "Stock Tow hook grants +1 and brakes ground targets")
 	g.upgrade(tower.id, 0)
-	var nearby := unit("r", 3.5)
-	var far := unit("r", 4.1)
+	var nearby := unit("c", 3.5)
+	var far := unit("X", 4.1)
 	shoot()
 	check(lead.marked == 2 and nearby.marked == 0, "Parts bin improves the original mark once")
 	g.upgrade(tower.id)
 	shoot()
-	check(nearby.marked == 2 and far.marked == 2 and far.hp == 1000, "Sorting tray marks a neighbor without damage")
+	check(nearby.marked == 2 and far.marked == 2 and far.hp == 1000, "Sorting tray marks a heavy neighbor without damage")
 	shoot()
 	check(lead.marked == 2 and nearby.marked == 2, "Marks do not grow beyond the cap")
 	setup("winch", 3, 0)
-	lead = unit("r", 1.0)
-	far = unit("r", 4.01)
+	lead = unit("h", 1.0)
+	far = unit("c", 4.01)
 	shoot()
 	check(far.marked == 0, "Sorting tray cannot reach beyond 3 m")
+	setup("winch", 2, 1)
+	lead = unit("c", 0.5)
+	lead.marked = 2
+	shoot()
+	check(lead.marked == 2, "Vice grip preserves an existing Parts bin mark")
 	for hooked in [false, true]:
 		setup("winch", 3, 1)
-		lead = unit("r", 0.5)
+		lead = unit("h", 0.5)
 		var picker := unit("s", 1.0)
-		picker.marked = 2
 		g._kill(g._make_enemy(Game.CONVOY.h, 1))
 		var wreck := g.wrecks[0]
 		wreck.value = Game.WRECK_BASE + Game.WRECK_STEP
@@ -261,8 +274,8 @@ func _tow_hook() -> void:
 		shoot()
 		check(picker.hook == -1 and picker.tow == -1 and not wreck.hooked and wreck.owner == -1 and wreck.value == Game.WRECK_BASE + Game.WRECK_STEP,
 			"Cable shear breaks both hook and tow, preserving salvage")
-		check(lead.hp == 1000 and picker.marked == 2 and picker.drag == 0.4 and picker.slow == 2.0,
-			"Vice grip does not erase a stronger mark and prefers attached Pickers over unmarked vehicles")
+		check(lead.hp == 1000 and picker.marked == 0 and picker.drag == 0.4 and picker.slow == 2.0,
+			"Cable shear favors attached Pickers over unmarked heavies without granting a Picker mark")
 		check(g.collect(wreck.id) and g.ledger.salvage == Game.WRECK_BASE + Game.WRECK_STEP, "Released load becomes collectible")
 
 
