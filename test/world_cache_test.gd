@@ -79,7 +79,8 @@ func run():
 		for tier in 3:
 			var label:="stop %d %s"%[stop,Quality.NAMES[tier]]
 			var old:=rigs.plate
-			rigs.size=[Vector2i(768,432),Vector2i(960,540),Vector2i(1280,720)][tier]
+			# Resize the physical window alongside the tier to exercise cache invalidation.
+			rigs.size=Quality.native_size([Vector2i(1280,720),Vector2i(1920,1080),Vector2i(2560,1440)][tier])
 			rigs.set_quality(tier)
 			rigs.sync(g,1.25)
 			var plate:=rigs.plate

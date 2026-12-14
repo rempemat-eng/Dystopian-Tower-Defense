@@ -1,121 +1,121 @@
-stop,difficulty,challenge_plan,result,wave,water,scrap
-Deadwater Pass,Relief,Air,won,1,20,100
-Deadwater Pass,Relief,Air,won,2,20,169
-Deadwater Pass,Relief,Air,won,3,20,195
-Deadwater Pass,Relief,Air,won,4,20,148
-Deadwater Pass,Relief,Air,won,5,20,161
-Deadwater Pass,Relief,Air,won,6,20,266
-Deadwater Pass,Relief,Air,won,7,20,303
-Deadwater Pass,Relief,Air,won,8,20,269
-Deadwater Pass,Relief,Air,won,9,20,204
-Deadwater Pass,Relief,Air,won,10,20,77
-Deadwater Pass,Standard,Air,won,1,20,100
-Deadwater Pass,Standard,Air,won,2,20,175
-Deadwater Pass,Standard,Air,won,3,20,201
-Deadwater Pass,Standard,Air,won,4,20,178
-Deadwater Pass,Standard,Air,won,5,20,167
-Deadwater Pass,Standard,Air,won,6,20,254
-Deadwater Pass,Standard,Air,won,7,19,288
-Deadwater Pass,Standard,Air,won,8,17,264
-Deadwater Pass,Standard,Air,won,9,12,161
-Deadwater Pass,Standard,Air,won,10,12,52
-Deadwater Pass,Drought,Air,won,1,15,100
-Deadwater Pass,Drought,Air,won,2,15,175
-Deadwater Pass,Drought,Air,won,3,15,201
-Deadwater Pass,Drought,Air,won,4,15,166
-Deadwater Pass,Drought,Air,won,5,15,197
-Deadwater Pass,Drought,Air,won,6,15,182
-Deadwater Pass,Drought,Air,won,7,14,336
-Deadwater Pass,Drought,Air,won,8,12,342
-Deadwater Pass,Drought,Air,won,9,7,72
-Deadwater Pass,Drought,Air,won,10,8,11
-Limekiln Cut,Relief,Latch,won,1,20,102
-Limekiln Cut,Relief,Latch,won,2,20,161
-Limekiln Cut,Relief,Latch,won,3,20,202
-Limekiln Cut,Relief,Latch,won,4,20,173
-Limekiln Cut,Relief,Latch,won,5,20,202
-Limekiln Cut,Relief,Latch,won,6,19,255
-Limekiln Cut,Relief,Latch,won,7,18,105
-Limekiln Cut,Relief,Latch,won,8,17,66
-Limekiln Cut,Relief,Latch,won,9,15,92
-Limekiln Cut,Relief,Latch,won,10,16,68
-Limekiln Cut,Standard,Latch,won,1,20,102
-Limekiln Cut,Standard,Latch,won,2,20,167
-Limekiln Cut,Standard,Latch,won,3,20,232
-Limekiln Cut,Standard,Latch,won,4,20,197
-Limekiln Cut,Standard,Latch,won,5,19,232
-Limekiln Cut,Standard,Latch,won,6,18,185
-Limekiln Cut,Standard,Latch,won,7,11,115
-Limekiln Cut,Standard,Latch,won,8,10,70
-Limekiln Cut,Standard,Latch,won,9,7,94
-Limekiln Cut,Standard,Latch,won,10,8,82
-Limekiln Cut,Drought,Latch,won,1,15,102
-Limekiln Cut,Drought,Latch,won,2,15,161
-Limekiln Cut,Drought,Latch,won,3,15,226
-Limekiln Cut,Drought,Latch,won,4,15,180
-Limekiln Cut,Drought,Latch,won,5,14,227
-Limekiln Cut,Drought,Latch,won,6,13,197
-Limekiln Cut,Drought,Latch,won,7,9,107
-Limekiln Cut,Drought,Latch,won,8,8,63
-Limekiln Cut,Drought,Latch,won,9,6,49
-Limekiln Cut,Drought,Latch,won,10,7,109
-Salt Exchange,Relief,Ballast,won,1,20,97
-Salt Exchange,Relief,Ballast,won,2,20,183
-Salt Exchange,Relief,Ballast,won,3,20,249
-Salt Exchange,Relief,Ballast,won,4,20,164
-Salt Exchange,Relief,Ballast,won,5,20,223
-Salt Exchange,Relief,Ballast,won,6,19,229
-Salt Exchange,Relief,Ballast,won,7,18,279
-Salt Exchange,Relief,Ballast,won,8,17,314
-Salt Exchange,Relief,Ballast,won,9,16,175
-Salt Exchange,Relief,Ballast,won,10,17,91
-Salt Exchange,Standard,Ballast,won,1,20,97
-Salt Exchange,Standard,Ballast,won,2,20,177
-Salt Exchange,Standard,Ballast,won,3,20,237
-Salt Exchange,Standard,Ballast,won,4,20,257
-Salt Exchange,Standard,Ballast,won,5,19,211
-Salt Exchange,Standard,Ballast,won,6,18,217
-Salt Exchange,Standard,Ballast,won,7,17,249
-Salt Exchange,Standard,Ballast,won,8,16,296
-Salt Exchange,Standard,Ballast,won,9,11,153
-Salt Exchange,Standard,Ballast,won,10,9,69
-Salt Exchange,Drought,Ballast,lost,1,15,97
-Salt Exchange,Drought,Ballast,lost,2,15,195
-Salt Exchange,Drought,Ballast,lost,3,15,273
-Salt Exchange,Drought,Ballast,lost,4,15,206
-Salt Exchange,Drought,Ballast,lost,5,14,283
-Salt Exchange,Drought,Ballast,lost,6,13,222
-Salt Exchange,Drought,Ballast,lost,7,12,235
-Salt Exchange,Drought,Ballast,lost,8,11,398
-Salt Exchange,Drought,Ballast,lost,9,10,82
-Salt Exchange,Drought,Ballast,lost,10,0,154
-Low Tide Works,Relief,Cable,won,1,20,133
-Low Tide Works,Relief,Cable,won,2,20,228
-Low Tide Works,Relief,Cable,won,3,20,236
-Low Tide Works,Relief,Cable,won,4,20,247
-Low Tide Works,Relief,Cable,won,5,20,262
-Low Tide Works,Relief,Cable,won,6,19,239
-Low Tide Works,Relief,Cable,won,7,18,385
-Low Tide Works,Relief,Cable,won,8,17,265
-Low Tide Works,Relief,Cable,won,9,16,138
-Low Tide Works,Relief,Cable,won,10,17,90
-Low Tide Works,Standard,Cable,won,1,20,133
-Low Tide Works,Standard,Cable,won,2,20,222
-Low Tide Works,Standard,Cable,won,3,20,224
-Low Tide Works,Standard,Cable,won,4,20,229
-Low Tide Works,Standard,Cable,won,5,19,244
-Low Tide Works,Standard,Cable,won,6,18,227
-Low Tide Works,Standard,Cable,won,7,17,382
-Low Tide Works,Standard,Cable,won,8,16,262
-Low Tide Works,Standard,Cable,won,9,13,145
-Low Tide Works,Standard,Cable,won,10,8,77
-Low Tide Works,Drought,Cable,won,1,15,133
-Low Tide Works,Drought,Cable,won,2,15,241
-Low Tide Works,Drought,Cable,won,3,15,256
-Low Tide Works,Drought,Cable,won,4,15,280
-Low Tide Works,Drought,Cable,won,5,14,245
-Low Tide Works,Drought,Cable,won,6,13,312
-Low Tide Works,Drought,Cable,won,7,12,371
-Low Tide Works,Drought,Cable,won,8,11,304
-Low Tide Works,Drought,Cable,won,9,5,117
-Low Tide Works,Drought,Cable,won,10,7,53
+Stop,Mode,Challenge build,Wave,Water,Scrap,Result
+Deadwater Pass,Relief,Air,1,20,100,build
+Deadwater Pass,Relief,Air,2,20,187,build
+Deadwater Pass,Relief,Air,3,20,143,build
+Deadwater Pass,Relief,Air,4,20,208,build
+Deadwater Pass,Relief,Air,5,20,185,build
+Deadwater Pass,Relief,Air,6,20,140,build
+Deadwater Pass,Relief,Air,7,19,276,build
+Deadwater Pass,Relief,Air,8,18,236,build
+Deadwater Pass,Relief,Air,9,17,141,build
+Deadwater Pass,Relief,Air,10,17,86,won
+Deadwater Pass,Standard,Air,1,20,100,build
+Deadwater Pass,Standard,Air,2,20,193,build
+Deadwater Pass,Standard,Air,3,20,155,build
+Deadwater Pass,Standard,Air,4,20,196,build
+Deadwater Pass,Standard,Air,5,19,173,build
+Deadwater Pass,Standard,Air,6,18,266,build
+Deadwater Pass,Standard,Air,7,17,306,build
+Deadwater Pass,Standard,Air,8,15,270,build
+Deadwater Pass,Standard,Air,9,10,185,build
+Deadwater Pass,Standard,Air,10,11,47,won
+Deadwater Pass,Drought,Air,1,15,100,build
+Deadwater Pass,Drought,Air,2,15,178,build
+Deadwater Pass,Drought,Air,3,15,210,build
+Deadwater Pass,Drought,Air,4,15,169,build
+Deadwater Pass,Drought,Air,5,14,146,build
+Deadwater Pass,Drought,Air,6,13,239,build
+Deadwater Pass,Drought,Air,7,12,279,build
+Deadwater Pass,Drought,Air,8,10,243,build
+Deadwater Pass,Drought,Air,9,4,169,build
+Deadwater Pass,Drought,Air,10,5,43,won
+Limekiln Cut,Relief,Latch,1,20,102,build
+Limekiln Cut,Relief,Latch,2,20,161,build
+Limekiln Cut,Relief,Latch,3,20,220,build
+Limekiln Cut,Relief,Latch,4,20,173,build
+Limekiln Cut,Relief,Latch,5,20,202,build
+Limekiln Cut,Relief,Latch,6,19,258,build
+Limekiln Cut,Relief,Latch,7,18,116,build
+Limekiln Cut,Relief,Latch,8,17,95,build
+Limekiln Cut,Relief,Latch,9,16,64,build
+Limekiln Cut,Relief,Latch,10,17,117,won
+Limekiln Cut,Standard,Latch,1,20,102,build
+Limekiln Cut,Standard,Latch,2,20,167,build
+Limekiln Cut,Standard,Latch,3,20,220,build
+Limekiln Cut,Standard,Latch,4,20,179,build
+Limekiln Cut,Standard,Latch,5,19,214,build
+Limekiln Cut,Standard,Latch,6,18,239,build
+Limekiln Cut,Standard,Latch,7,17,124,build
+Limekiln Cut,Standard,Latch,8,16,79,build
+Limekiln Cut,Standard,Latch,9,13,109,build
+Limekiln Cut,Standard,Latch,10,14,106,won
+Limekiln Cut,Drought,Latch,1,15,102,build
+Limekiln Cut,Drought,Latch,2,15,167,build
+Limekiln Cut,Drought,Latch,3,15,238,build
+Limekiln Cut,Drought,Latch,4,15,203,build
+Limekiln Cut,Drought,Latch,5,14,263,build
+Limekiln Cut,Drought,Latch,6,13,236,build
+Limekiln Cut,Drought,Latch,7,12,70,build
+Limekiln Cut,Drought,Latch,8,11,66,build
+Limekiln Cut,Drought,Latch,9,10,147,build
+Limekiln Cut,Drought,Latch,10,12,69,won
+Salt Exchange,Relief,Ballast,1,20,97,build
+Salt Exchange,Relief,Ballast,2,20,177,build
+Salt Exchange,Relief,Ballast,3,20,261,build
+Salt Exchange,Relief,Ballast,4,20,245,build
+Salt Exchange,Relief,Ballast,5,20,217,build
+Salt Exchange,Relief,Ballast,6,19,223,build
+Salt Exchange,Relief,Ballast,7,18,237,build
+Salt Exchange,Relief,Ballast,8,17,260,build
+Salt Exchange,Relief,Ballast,9,16,127,build
+Salt Exchange,Relief,Ballast,10,17,37,won
+Salt Exchange,Standard,Ballast,1,20,97,build
+Salt Exchange,Standard,Ballast,2,20,177,build
+Salt Exchange,Standard,Ballast,3,20,237,build
+Salt Exchange,Standard,Ballast,4,20,257,build
+Salt Exchange,Standard,Ballast,5,19,193,build
+Salt Exchange,Standard,Ballast,6,18,205,build
+Salt Exchange,Standard,Ballast,7,17,213,build
+Salt Exchange,Standard,Ballast,8,13,311,build
+Salt Exchange,Standard,Ballast,9,12,67,build
+Salt Exchange,Standard,Ballast,10,12,102,won
+Salt Exchange,Drought,Ballast,1,15,97,build
+Salt Exchange,Drought,Ballast,2,15,201,build
+Salt Exchange,Drought,Ballast,3,15,297,build
+Salt Exchange,Drought,Ballast,4,15,212,build
+Salt Exchange,Drought,Ballast,5,14,271,build
+Salt Exchange,Drought,Ballast,6,13,234,build
+Salt Exchange,Drought,Ballast,7,12,235,build
+Salt Exchange,Drought,Ballast,8,11,398,build
+Salt Exchange,Drought,Ballast,9,10,88,build
+Salt Exchange,Drought,Ballast,10,0,37,lost
+Low Tide Works,Relief,Cable,1,18,131,build
+Low Tide Works,Relief,Cable,2,18,226,build
+Low Tide Works,Relief,Cable,3,18,204,build
+Low Tide Works,Relief,Cable,4,18,191,build
+Low Tide Works,Relief,Cable,5,18,224,build
+Low Tide Works,Relief,Cable,6,17,315,build
+Low Tide Works,Relief,Cable,7,16,356,build
+Low Tide Works,Relief,Cable,8,15,334,build
+Low Tide Works,Relief,Cable,9,14,66,build
+Low Tide Works,Relief,Cable,10,15,112,won
+Low Tide Works,Standard,Cable,1,18,131,build
+Low Tide Works,Standard,Cable,2,18,226,build
+Low Tide Works,Standard,Cable,3,18,204,build
+Low Tide Works,Standard,Cable,4,18,197,build
+Low Tide Works,Standard,Cable,5,17,236,build
+Low Tide Works,Standard,Cable,6,16,321,build
+Low Tide Works,Standard,Cable,7,15,362,build
+Low Tide Works,Standard,Cable,8,14,349,build
+Low Tide Works,Standard,Cable,9,13,99,build
+Low Tide Works,Standard,Cable,10,14,139,won
+Low Tide Works,Drought,Cable,1,13,131,build
+Low Tide Works,Drought,Cable,2,13,245,build
+Low Tide Works,Drought,Cable,3,13,218,build
+Low Tide Works,Drought,Cable,4,13,212,build
+Low Tide Works,Drought,Cable,5,12,241,build
+Low Tide Works,Drought,Cable,6,11,286,build
+Low Tide Works,Drought,Cable,7,10,324,build
+Low Tide Works,Drought,Cable,8,9,246,build
+Low Tide Works,Drought,Cable,9,6,122,build
+Low Tide Works,Drought,Cable,10,7,200,won

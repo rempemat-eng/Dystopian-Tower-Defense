@@ -206,6 +206,9 @@ func run():
 	check(Map.actor(upper).distance_to(deck*Surveyor.FRAME/Vector2(app.rigs.size))<.1,"Deck height follows the camera")
 	button(Map.actor(upper),MOUSE_BUTTON_LEFT)
 	check(g.wrecks.size()==1 and g.wrecks.front()==lower,"Deck salvage leaves the lower bank intact")
+	# Let the last pickup voice leave the mixer before retiring the scene.
+	app.sound.mute(true)
+	await create_timer(.3).timeout
 	app.queue_free()
 	await process_frame
 	await process_frame

@@ -1,256 +1,242 @@
-# Dustline · 1.0 RC1
+# Dustline · 1.1 RC1
 
-**Candidate for Mac testing.** The four stops and forty waves are intact. The biggest improvement is on shadowless presets. The biggest unknown is how a Mac actually presents frames, particularly on a Retina display. This build has had no physical Mac run or first-time player session.
+**Four larger roads, one water main.** All 24 active Standard runs cleared their stop. All 16 passive defences failed by wave eight. The biggest remaining design weakness is how well a Stovepipe and Sky dish defence carries over from the Pass to the Cut.
 
-![The Works at peak traffic, Low at 100% UI](review/Works-Low.png)
+The universal Mac app has passed packaging checks. **No Mac hardware has been tested.** The performance numbers below come from Linux software rendering. [Controls and five-minute Mac test](README.md) · [Run ledger](review/Runs.csv) · [Wave ledger](review/Waves.csv) · [Drought controls](review/Controls.csv) · [Checkpoint races](review/Speed.csv) · [Frame samples](review/Frames.csv)
 
-## Performance
+## Four road plans
 
-I replayed the same four Standard orders on the same Linux host with the same 1280 × 720 output, 60 FPS limit, dummy audio, Godot 4.7.2 Standard, Compatibility and Mesa 25.0.7 llvmpipe on an AMD EPYC 9V74. Each column uses 120 consecutive presentation intervals from the F3 clock per stop. The numbers are **mean / 95th percentile, in milliseconds**, lower is better. These are software-rendered frame intervals. They include presentation and simulation work, with no claim to predict Apple hardware.
+The sketches show the proposed topology with final landmark positions. White dots mark entrances, D marks the depot and gold marks conflicts. Follow the arrows. Each adjacent image is the actual entire board at fit, followed by a late-wave capture. Open the images at full size to inspect them.
 
-| Stop | 0.8 | High | Medium | Low |
+| Stop | RC1 → 1.1 road length | Ratio | RC1 → 1.1 legal building space | Ratio |
 |---|---|---|---|---|
-| Deadwater Pass | 135.4 / 155.5 | 130.3 / 165.5 | 45.4 / 66.4 | 35.8 / 47.6 |
-| Limekiln Cut | 153.3 / 207.2 | 119.7 / 131.3 | 46.5 / 59.8 | 40.9 / 64.4 |
-| Salt Exchange | 119.8 / 141.5 | 110.8 / 124.4 | 32.7 / 41.8 | 26.9 / 32.4 |
-| Low Tide Works | 108.4 / 142.3 | 103.2 / 123.2 | 40.8 / 47.7 | 40.8 / 53.4 |
+| Deadwater Pass | 85.3 → 137.1 m | 1.61× | 192.8 → 370.4 m² | 1.92× |
+| Limekiln Cut, high / rail | 71.1 → 118.2 m / 73.0 → 119.8 m | 1.66× / 1.64× | 157.6 → 299.7 m² | 1.90× |
+| Salt Exchange | 58.4 → 95.2 m | 1.63× | 7 → 11 numbered pads | 1.57× |
+| Low Tide Works | 87.1 → 144.0 m | 1.65× | 156.2 → 258.9 m² | 1.66× |
 
-Mean draw calls and thousands of primitives per frame
+Road lengths follow the simulation spline, including run-in. The Cut counts the common exit once per route. Free building area counts points accepted by the map on a 0.25 m grid before tower spacing. At Salt the limiting resource is a legal pad. The checks also test the visible road, grates, sample sites and a coarser 0.5 m area survey.
 
-| Stop | 0.8 | High | Medium | Low |
-|---|---|---|---|---|
-| Deadwater Pass | 716 / 240.9k | 350 / 240.6k | 291 / 63.0k | 290 / 62.5k |
-| Limekiln Cut | 1308 / 225.6k | 418 / 225.3k | 344 / 52.6k | 339 / 52.0k |
-| Salt Exchange | 651 / 177.6k | 332 / 177.4k | 287 / 31.6k | 286 / 30.8k |
-| Low Tide Works | 788 / 193.6k | 449 / 193.0k | 367 / 49.1k | 366 / 48.5k |
+### 01 · Deadwater Pass
 
-[All 1,920 intervals and rendering counters](review/Frames.csv) · [Profiler](test/performance.gd)
+| Figure eight | Crossing and reservoir |
+|---|---|
+| ![Pass plan](review/Plan0.png) | ![Pass at fit](review/Pass-Plan.png) |
 
-**Reproduction.** The before pack is 2b06f5a, the after pack is 5b63cf9. That is the last build with all the rendering and HUD work and the original waves. Using those two versions keeps the content fixed. The balance pass later changed the Pass and Salt finales. The release screenshots below use the revised waves. The profiler uses the same script for both packs, with the test driver outside the exported bundle. Run the new profiler with `--matched`, auto disabled and tier 2, 1 or 0. Each presentation advances three simulation ticks, six simulated seconds per window. The scanner looks at every tick in all ten waves, preferring the later wave in a tie. It chose wave ten on all four roads. The order, wave endpoints, peak, simulation tick and live vehicle count matched across every row of the four captures. This isolates scene cost. A fixed-step sample cannot measure missed inputs or actual real-time play at 2×.
+The familiar double pass becomes a level crossing between the pump yard and a reservoir circuit. A Bowser wreck in the box can slow the same convoy twice. Both approaches can claim or crush it, so a heavy coming back from the reservoir can spoil a profitable hold.
 
-| Stop | Order | Simulation window | Peak vehicles |
-|---|---|---|---|
-| Pass | Tow | 70.15–76.10 s | 16 |
-| Cut | Lift | 73.35–79.30 s | 16 |
-| Exchange | Points | 75.50–81.45 s | 13 |
-| Works | Lock | 80.00–85.95 s | 21 |
+The crossing lies 45.2 m and 109.6 m along the road. A patch extending 1.06 m on either arm addresses the same load. Stop lines 2.25 m out give the occupied arm priority until the trailer clears. A vehicle keeps its delay budget around the entire circuit. Gliders cut back across the western bank. The early Stovepipe lesson points to the crossing, and towers on the rim have clear views of the shoulder and the marked Auger runs.
 
-Across equally weighted scenes, the mean interval fell from **129.3 ms to 116.0 ms on High, 41.3 ms on Medium and 36.1 ms on Low**. The average draw count at the Cut dropped from 1308 to 418 on High. The largest practical saving came from switching off live shadows and caching terrain. Even Low misses the 20 ms target on this software renderer. High still carries most of the original geometry.
+![Breaker Yard, 32 vehicles in the peak train](review/Pass.png)
 
-There were regressions in the tails. On High, the Pass's 95th percentile rose from 155.5 to 165.5 ms. Low and Medium tied to one decimal place at the Works and Low had a worse 95th percentile there and at the Cut. Dropping resolution cannot remove the fixed cost of live traffic, the HUD or weather. Low is a fallback, with no guarantee of a speedup on every board.
+### 02 · Limekiln Cut
 
-### What actually changed
+| Two entries and a Y merge | Scale and switchbacks |
+|---|---|
+| ![Quarry plan](review/Plan1.png) | ![Quarry at fit](review/Cut-Plan.png) |
 
-- High renders 1280 × 720 with optional live directional shadows, ink edges and heat shimmer. Medium renders 960 × 540 with ink edges. Low uses 768 × 432 and a single scene sample. All use the same 1280 × 720 canvas for HUD, indicators and hit testing.
-- Shadowless worlds capture the static opaque colour and depth once per map and resolution. Dynamic traffic, wet banks, cranes and weather keep rendering. Contact shadows share one instanced draw. High with live shadows still renders the moving shadows against live terrain.
-- The first pass on the Cut still averaged **991 calls on High**. Its fan was drawing three polygons for every chalk puff. The revised fan submits the cloud geometry together. In a separate 18-deposit comparison, the fan layer fell from 810 calls to 19 with zero differing pixels. The full terrain-cache comparison sampled 196,704 pixels across twelve map and resolution pairs. Seventeen differed by over 10% in a colour channel.
-- The HUD retains plate meshes, compares changed values and caches dispatch counts. Stationary range previews reuse their canvas drawings. Effect storage, receipt positions and spill geometry are reused. Per-frame budgets are **16 / 32 / 56** active effects and **32 / 88 / 180** optional particles from Low to High. Gameplay warnings come directly from live state. Short-lived cosmetic effects can be displaced.
-- Automatic mode reduces one level after three consecutive one-second windows averaging above 20 ms during live waves. Pauses, practice, build time and suspension do not build up a reduction. Clicking a preset retries it and restarting restores the saved ceiling. The graphical [fallback test](test/adaptive_test.gd) deliberately delayed frames on a live 2× Works run. Medium engaged after 3.375 s and Low 3.191 s later. A Settings click restored High. Those induced delays are excluded from the timing table.
+Two opposing approaches feed a single scale above long return benches. This combines a converging entrance with switchbacks. Buy at the throat to catch a shunt, or trade early shots for several passes through one tower’s range lower down.
 
-**Limits of the counters.** The Compatibility shadow draw counter returned zero even for a shadowed board. The CSV preserves that reading. I verified the light and viewport settings directly and used aggregate draw and primitive counts. Static memory is a snapshot. It cannot establish an allocation rate. The pool and buffer tests check reuse and bounds. One capture per tier is poor evidence for tiny differences or rare hitches.
+The fan can clear a grade, protect the merge or cover a return lane. A fixed return bearing left ten clouds across two Kiln rake bursts in the test. Rotating before the last wave with the same earlier orders left two. The grade arrows now point inward from the correct edges. High flights cross the western rim, away from much of the return fire.
 
-### Mac renderer decision
+![Night freight at the weighbridge and lower benches](review/Cut.png)
 
-Keep **Compatibility** for RC1. This orthographic scene needs one directional light, vertex colours, a simple post-process and reliable viewport depth. Godot's OpenGL path covers a wide range of Intel Macs and runs on Apple silicon. macOS OpenGL is deprecated. The Apple driver and older Intel integrated graphics are both risks, especially for the cached depth texture.
+### 03 · Salt Exchange
 
-**Mobile** is the most promising alternative on Apple silicon. It can use Godot's RenderingDevice and Metal on supported hardware. A switch needs tests of attachment formats, colour conversion, reverse depth and canvas blending on both Mac families. **Forward+** brings more demanding lighting and compute features that this game barely uses. No cross-renderer Mac timing exists. The choice keeps the tested path and limits this release's risk. A hardware comparison should start with Compatibility and Mobile on the same late convoy.
+| Rail ladder | Three gate lines and eleven pads |
+|---|---|
+| ![Exchange plan](review/Plan2.png) | ![Exchange at fit](review/Exchange-Plan.png) |
 
-## Controls and readability
+Three causeways cross the freight line in opposite directions. The timed railway brings a moving bottleneck to a fixed-pad defence. Holding a wreck can extend a queue beyond a red light, while lifting it with the crane keeps it out of a Flatbed’s reach.
 
-Equipment stays below the depot counters. Crew and the local fan, crane or pump show their keys and state. Water repair joins that row in wave seven. The centre deadline shows the boss first, then the nearest hook or rebuild, then the surge or next bank. Inspect or aim at a numbered bank for local timing. The Spillway keeps its position beside dispatch. Pause shows the star or challenge objective and an explicit description of what Continue restores.
+The south gate closes first, four seconds into the schedule. The next two follow at 1.75 s intervals. Each normally holds for five seconds on a 19 s cycle. A committed vehicle or trailer can delay the train. If the queue locks across two crossings for five seconds, the locomotive backs out. Ground traffic and shoulder riders obey the gates. Gliders fly over. The Axle counter lesson now uses pad 09.
 
-The Pass lesson explains a jam bonus. The Works now teaches a second Ratchet covering two approaches. That opening held full water in all three modes. The crew is available from setup. Manual salvage progress occupies its slot on the Pass challenge. The route, workshop, guide, ending and title carry their own navigation hints.
+![No free track at the freight line](review/Exchange.png)
 
-## Difficulty and replay evidence
+### 04 · Low Tide Works
 
-The Stovepipe can still lob over solid scenery. Its blast radius and both capstones' area halve on blocked shots, keeping the direct hit. A 2.4 m radius becomes 1.2 m, or 3.6 m becomes 1.8 m with Bell mouth. Stripes mark cover. Chalk is a separate targeting rule.
+| Outer loop and rising return | Intake and dry flyover |
+|---|---|
+| ![Works plan](review/Plan3.png) | ![Works at fit](review/Works-Plan.png) |
 
-The Pass eases wave nine and puts a longer tail behind the Toll collector. Salt sends extra escorts in the final train. Quarry Relief retains 61% of local Standard health for six waves, then rises through 70%, 79%, 88% and 97%. It previously gave four passive wins with full water. It now gives three wins and one loss. The active orders spend water even when a spill may be unnecessary.
+A perimeter spiral wraps the storm gates and intake, then climbs over flooded bank 2. Like a grade-separated crossing, the flyover gives one tower two firing opportunities. A pump on the lower lane decides whether a Tender can bypass the queue.
 
-| Stop | Mode | Active /6 | Passive /4 | Water¹ | Median scrap¹ | Max scrap¹ |
-|---|---|---|---|---|---|---|
-| Deadwater Pass | Relief | 6 | 2 | 19.3 | 101.5 | 128 |
-| Deadwater Pass | Standard | 6 | 0 | 9.8 | 87.5 | 123 |
-| Deadwater Pass | Drought | 5 | 0 | 5.8 | 34 | 106 |
-| Limekiln Cut | Relief | 6 | 3 | 15.5 | 104.5 | 137 |
-| Limekiln Cut | Standard | 6 | 0 | 10.5 | 60.5 | 118 |
-| Limekiln Cut | Drought | 5 | 0 | 5.4 | 102 | 147 |
-| Salt Exchange | Relief | 6 | 2 | 17.7 | 68.0 | 123 |
-| Salt Exchange | Standard | 6 | 0 | 9.7 | 68.0 | 86 |
-| Salt Exchange | Drought | 5 | 0 | 6.8 | 107 | 142 |
-| Low Tide Works | Relief | 6 | 1 | 16.8 | 73.0 | 155 |
-| Low Tide Works | Standard | 6 | 0 | 8.7 | 96.0 | 162 |
-| Low Tide Works | Drought | 4 | 0 | 6 | 96.0 | 123 |
+The deck reaches 2.48 m. Towers can cover both levels. Wreck crossings, shunts and tows follow road distance and cannot jump between them. Water reaches the lower road and the foot of the ramps. It cannot wet the upper deck. The first placement drill here covers the approach to the crossing. The pump halls, settling basins, intake screens and penstocks mark the turns.
 
-¹ Mean water and scrap statistics use winning active runs. Median Standard water falls **11.5 → 10.5 → 9 → 8.5** along the route. The mean Pass-to-Cut gap shrank from 2.17 to 0.67 water. The Sun order at the Pass still ends on three. Relief and Drought means do not fall consistently. The six orders differ by stop and cannot stand in for the same human playing the campaign.
+![Green water on the tidal spiral](review/Works.png)
 
-Each increase in wave number now raises total incoming health in every mode. The meaningful check is how often the same Standard defences actually leak. Of 18 opportunities per three-wave group, the number with a leak rose from **0 to 12** at the Pass, **3 to 6** at the Cut, **4 to 7** at Salt and **1 to 11** at the Works from waves 5–7 to 8–10.
+## Sharpness at 100 percent
 
-**The curve is still uneven within the last three waves.** The table counts vehicles, so a single fatal boss can matter more than several riders. The last column replays the same orders with only the final Spillway withheld. All 24 pairs match through wave nine and at the opening bank of wave ten. To reproduce the control, use the Standard active orders in [the matrix](test/matrix_test.gd) and set the [driver](test/defense.gd) flag `use_spills` to false only for wave ten.
+The main defect was measurable. On a 2560 × 1440 display, the previous root canvas and High world were 1280 × 720. Lower presets also reduced the 3D buffer. Stretching that image softened lettering and broke fine edges. The ink shader displaced samples over time. Neither bloom nor depth of field was active.
 
-| Stop | Wave 9 leaks | Wave 10 leaks | Standard wins without final spill |
-|---|---:|---:|---:|
-| Pass | 20, down from 29 | 1 | 0/6 |
-| Cut | 8 | 1 | 6/6 |
-| Exchange | 7 | 9 | 5/6 |
-| Works | 11 | 6 | 6/6 |
+The window now draws text and the HUD directly at display resolution. Every preset allocates the 3D viewport to the physical 16:9 content rectangle. The title view follows it. Pixel artwork uses nearest sampling. The shader reads texel centres, snaps paint grain to whole physical pixels and adds ink only to the dark side of an edge. Stronger contrast, less opaque coastal rain and lighter airborne chalk leave the road visible. There is no world-scale blur pass.
 
-The Toll collector escaped in all six no-spill controls. At the Cut a well-aimed fan still removes much of the finale's pressure. At the Works **all six builds actually kept more water** without the scripted final spill. It is possible to waste a spill or break a useful jam. This test isolates the decision to spend at the driver's chosen time, without proving which interaction caused each leak. I kept this limitation visible instead of rating every final train as harder.
+**Left is 1.0 RC1. Right is 1.1 rendering.** These are unscaled pixel samples taken before moving any roads. Both sides use the same original map, display, High preset, camera, tower placement and 4.25 s simulation time. Each world half is 540 × 360 pixels. Each HUD half is 500 × 145. Open the source PNG at actual size if your viewer scales it to fit.
 
-[Per-build outcomes](review/Runs.csv) · [1,089 wave records](review/Waves.csv) · [Drought controls](review/Controls.csv) · [24 paired finals](review/FinalSpill.csv) · [2× challenge outcomes](review/Speed.csv)
+![HUD typography, before and after](review/Crisp-HUD.png)
 
-## Quality checks
+**Deadwater Pass**
 
-The [default command](test/check.sh) passed **9,889 assertions in 58 suites**, then startup. Additional checks passed across 120 regular campaigns (396 assertions), 72 Drought comparisons (188), four Standard challenge clears (8), twelve speed comparisons (268), live and cached terrain (80 graphical assertions, including the 68 in the default run) and adaptive presentation (12). No destructive player-save tests were run against a real profile.
+![Pass, before and after](review/Crisp-0.png)
 
-The speed suite reloaded from disk 108 times. All 120 wave states matched the 1× controls. Eleven challenge runs won. Salt's Ballast line lost Drought wave ten at both speeds. The Pass challenge finished Standard with 33 hand collections and 12 water.
+**Limekiln Cut**
 
-### Hostile play and save recovery
+![Cut, before and after](review/Crisp-1.png)
 
-The supported resume point is the last build phase. Pausing preserves a live wave, while leaving for the title and choosing Continue rolls back to dispatch. The tests use a disposable JSON file in Godot's user folder and send mouse and keyboard events to the same scene used for play.
+**Salt Exchange**
 
-| Reproduction | Cause and correction |
-| --- | --- |
-| Hold a Ratchet card, switch to Stovepipe with 3 and release on a valid site. | The drag flag survived the change of purchase. Cancelling or replacing the selection now ends the drag. |
-| Drag a tower over Skip in the first lesson. | The release went through the ordinary click handler and recorded completion. A placement release no longer activates Skip or purchases through a HUD button. |
-| Double-click a refit before redraw. | The first branch and its capstone occupy the same space and use the same action. The dock now verifies the level actually shown before accepting a price. |
-| Double-click depot repairs with several water missing. | Each purchase immediately increased the charge even while the old price remained visible. A second pointer purchase waits for the new offer to be drawn. |
-| Arm a tower and spend its scrap on water with J. | The preview checked geometry, then reported a spacing error when the purchase failed. An unaffordable selection now clears on a successful repair. |
-| Press Enter on a migrated player's title. | Older profiles have stars and no intro flag. The keyboard and title now use the same test for first launch, so both enter Campaign. |
-| Remove run fields from a current JSON file. | Old migration defaults could change a mode, restore a used free spill, reset a fan bearing, drop a reel order or move a load between grades. Current saves require those fields. Damaged Continue data is isolated from preferences and records. |
-| Record one escaped Tender with only one lost water. | The loader compared a vehicle count to a water total. It now uses the Tender's actual two-water damage and accounts for repairs. |
+![Exchange, before and after](review/Crisp-2.png)
 
-The short suite covers launch and sell spam, rebuilding during combat, focus loss mid-drag, pauses and preference saves mid-hook, mid-tow, on the first flooded tick, during a Drought telegraph and at every map's practice decision. These checks visit Campaign from the title and directly from Pause, change the selected stop and mode, then restore the original run through Continue. All twelve combinations of challenge and difficulty run the opening at 2× against a 1× control.
+**Low Tide Works**
 
-The longer speed check runs each challenge plan in each mode, reloads the checkpoint from disk between waves, and compares saved state and the run summary after every wave against an uninterrupted 1× simulation with the same orders. Godot's JSON round trip changed a braking total by seven quadrillionths of a second. Braking time is compared to the nearest nanosecond, while awards, water, damage, scrap and all other counters must match exactly. Run it using `godot --headless -s test/speed_test.gd` or set `FULL_SPEED=1` with `bash test/check.sh`. Both suites use synthetic frame intervals. They exercise the game and save path and do not measure rendering speed or physical trackpad behavior.
+![Works, before and after](review/Crisp-3.png)
 
-### Further faults and regression coverage
+## One moment at three distances
 
-| Fault | Cause and correction | Check |
+The camera moves the orthographic view. The HUD stays put. Use pinch or the wheel over the road to zoom towards the pointer. Two-finger scroll, middle drag and arrows pan. Use + or − to zoom from the keyboard. The centre of the zoom control, Home, 0 or a double middle click returns to fit.
+
+At the edges, select a callout to bring a leader, Glider, boss, imminent leak or disputed load into view. Similar calls in the same direction share a count. A DEPOT alert warns about an approaching leak. LEAK confirms that water has already been lost. Clicking a callout moves the camera without spending or collecting.
+
+| Fit · 100% | 175% | 300% |
 |---|---|---|
-| Some wreck value marks did not match payment | Four equal increments were drawn after the economy changed to six diminishing steps. The marks now follow 24, 30, 33, 36, 39 and 42. | Effect pool |
-| Free Spillway feedback was missing | A generic filter dropped zero-value receipts before it could draw FREE. Spills now bypass it. | Effect pool on all tiers |
-| Drought help omitted the opening penalty on three machines | Local hints returned first. The opening equipment check now takes priority. | HUD warnings |
-| The flatbed drill claimed all salvage was blocked | Its text described a global lock where only one load is reserved. Guide and drill name the affected load. | Recovery and field guide |
-| A cached manifest counted the wrong board during practice | A lesson replaced the live game between redraws. Counts now consult the current board and exclude the drill actor. | Shell and HUD cache |
-| A pause immediately after launch could leave a live viewport drawing | The previous visibility flag could still describe the title. Title and new-run transitions now synchronise it explicitly. | Graphics |
-| A first depth-cache prototype occluded objects incorrectly | Colour conversion disturbed encoded depth. The final shader reserves rounding room in each channel. | World cache across all twelve pairs |
+| ![Pass at fit](review/Pass.png) | ![Pass at 175%](review/Pass-175.png) | ![Pass at 300%](review/Pass-300.png) |
+| ![Works at fit](review/Works.png) | ![Works at 175%](review/Works-175.png) | ![Works at 300%](review/Works-300.png) |
 
-Test maintenance also caught two stale assumptions. The pre-award save fixture must identify itself as version 1, while the current format rejects a missing reel field. The revised Pass has 470 vehicles instead of 468. The stress check still counts all distinct vehicles, checks spacing, reconciles income and enforces 12–15 minutes.
+## Balance and goals
 
-## Cold review
+Every stop has ten named trains. The larger routes required new deployment times, approach spacing, air routes, grates, buried sections and build orders. Standard active clears lasted **12:56–14:59** of simulation. Standard median spare scrap was **88**. Recovery supplied **43.5%** of earned Standard income across active wins, excluding the starting grant and sales.
 
-The [independent desk review and RC response](AUDIT.md) retain all 89 incoming scores and ten ranked concerns. Overall **3/5**. The strongest work is the harbour, connected infrastructure and readable rescue choices. The most conspicuous weaknesses are the shared Glider schedule, repeated Drought opener, wave-nine spikes and hand-pickup quota. Short labels and effects still crowd the tightest groups. No fresh human playtest, listening session or Mac run justifies revising those scores upward.
+| Stop | Water star | Local star | Challenge after clearing | Standard three-star builds |
+|---|---|---|---|---|
+| Pass | 10 | Save 33 wrecks, including automatic recovery | Collect 24 by hand, no crew or reels | Tow, Air, Plate |
+| Cut | 11 | No leaks in waves 9 and 10 | Fan fixed towards the return | Lift, Pier, High |
+| Exchange | 12 | At most two Flatbed rebuilds | Pad 02 closed beside the north gate | Press |
+| Works | 13 | No Tender reaches the depot | Sump pump isolated | Lock, Cable, Sluice |
 
-## Release
+A regular clear always earns the first star. The two optional goals are independent. The Cut’s old final-wave-only goal passed every Standard line, while a perfect rebuild record at Salt passed none. The manual challenge used to fail on Relief with water left. Its smaller quota keeps attention on threatened wrecks. The no-pump challenge retains the Spillway.
 
-The universal ZIP contains ad hoc signed x86_64 and arm64 binaries. The verifier checked 21,117 Intel and 20,084 ARM code pages, bundle hashes, metadata, Retina support, licenses and game data. The extracted pack completed 90 headless frames and rendered the captures below on Linux. The app has a numeric 1.0.0 bundle version. The title, source version and tag identify RC1. No Developer ID or Apple notarization. See the [Mac test checklist](README.md).
+### Results by mode
 
-`Dustline-1.0-rc1-macOS.zip` SHA-256
-`5619a5877a72f3abec0223d2b9256acf8abf479b3f5778df3b8d465f08467dc8`
+Six active orders and four passive orders were replayed per cell. The passive orders still buy between waves. They issue no combat commands. On Relief the free crew can still collect. Active orders use normal prices, targeting, repairs, equipment and timed pickups. The same orders run in each mode. Water is the mean after purchases among active clears. Both scrap columns also cover active clears only.
 
-## Screenshots
+| Stop | Mode | Active /6 | Passive /4 | Water | Median scrap | Max scrap |
+|---|---|---|---|---|---|---|
+| Deadwater Pass | Relief | 6 | 2 | 17 | 83.5 | 161 |
+| Deadwater Pass | Standard | 6 | 0 | 11 | 94.5 | 109 |
+| Deadwater Pass | Drought | 4 | 0 | 7.5 | 74.5 | 118 |
+| Limekiln Cut | Relief | 6 | 3 | 14.7 | 89.5 | 101 |
+| Limekiln Cut | Standard | 6 | 0 | 12.3 | 91.0 | 129 |
+| Limekiln Cut | Drought | 5 | 0 | 9.6 | 56 | 127 |
+| Salt Exchange | Relief | 6 | 2 | 16.8 | 75.0 | 121 |
+| Salt Exchange | Standard | 6 | 0 | 11.7 | 51.0 | 102 |
+| Salt Exchange | Drought | 4 | 0 | 8.8 | 46.5 | 96 |
+| Low Tide Works | Relief | 6 | 4 | 14.8 | 98.0 | 174 |
+| Low Tide Works | Standard | 6 | 0 | 12.5 | 87.5 | 162 |
+| Low Tide Works | Drought | 5 | 0 | 9.4 | 128 | 171 |
 
-These are in-engine 1280 × 720 captures from the release pack. Each triplet shows the same instant with **Low at 100% UI, Medium at 115%, High at 90%**. The three Settings captures keep 100% UI. Try the small vehicle badges, road edges, tower bases and bank numbers when judging Low.
+The full matrix contains 120 runs and 1,104 wave results. The Works rows combine two batches. Only Lock and Lee changed, so those two orders were rerun in every mode and checked with the other eight. All 16 passive Standard runs ended by wave eight. Drought produced 18 active wins out of 24. In the paired controls, all 24 runs without the Spillway and all 24 without salvage lost.
 
-### Settings
+## Performance on the larger boards
 
-![Settings · High](review/Settings-High.png)
+The exported pack ran on Linux, AMD EPYC 9V74, Mesa 25.0.7 llvmpipe, LLVM 19.1.7, OpenGL Compatibility at 1280 × 720. This is CPU rendering. The Mac app is built for the same renderer. No GPU or Retina performance is inferred from these numbers.
 
-![Settings · Medium](review/Settings-Medium.png)
+The existing profiler now accepts `--matched --tiers`. It scans all ten waves for each selected Standard defence, then replays the densest interval. Peak is the maximum number of simultaneous vehicles. Each row uses 120 live F3 intervals per preset, three simulation ticks per presentation with automatic switching off. Traffic counts and ticks match across presets. Each cell gives **mean / 95th percentile in milliseconds**. [Raw frame data](review/Frames.csv)
 
-![Settings · Low](review/Settings-Low.png)
+| Stop | Build | Wave | Peak | High | Medium | Low |
+|---|---|---|---|---|---|---|
+| Deadwater Pass | Tow | 8 | 32 | 123.5 / 140.5 | 46.9 / 57.4 | 43.2 / 50.1 |
+| Limekiln Cut | Lift | 9 | 25 | 129.1 / 145.3 | 42.5 / 54.3 | 41.5 / 50.6 |
+| Salt Exchange | Points | 10 | 22 | 133.8 / 152.7 | 40.8 / 50.2 | 37.4 / 43.3 |
+| Low Tide Works | Lock | 9 | 24 | 112.0 / 136.3 | 39.8 / 44.9 | 43.0 / 57.5 |
+
+Mean draw calls / thousands of primitives
+
+| Stop | High | Medium | Low |
+|---|---|---|---|
+| Deadwater Pass | 449 / 263.8k | 354 / 83.4k | 352 / 82.8k |
+| Limekiln Cut | 422 / 271.9k | 341 / 53.8k | 340 / 53.2k |
+| Salt Exchange | 408 / 268.8k | 339 / 49.4k | 339 / 48.6k |
+| Low Tide Works | 437 / 250.5k | 362 / 53.6k | 360 / 53.0k |
+
+Low averaged 37.4–43.2 ms here. At the Works it ran slower than Medium on this pass. Neither met a 20 ms frame budget on this software renderer. The shadow-call counter returned zero even with shadows visibly enabled on High. It is retained in the raw file and excluded from the comparison above.
+
+High keeps live directional shadows. Medium uses the ink pass and a cached opaque stage at fit. Low also reduces effects and drops the extra ink samples. Zooming restores live geometry where the cached camera no longer applies. The live automatic test stepped down twice at 2× play speed without reducing resolution or resetting the run. These timings cover fit. Sustained zoomed performance and high-density Mac displays remain unmeasured.
+
+| Pass on Low | Cut on Low |
+|---|---|
+| ![Pass Low](review/Pass-Low.png) | ![Cut Low](review/Cut-Low.png) |
+
+| Exchange on Low | Works on Low |
+|---|---|
+| ![Exchange Low](review/Exchange-Low.png) | ![Works Low](review/Works-Low.png) |
+
+## Verification and remaining risk
+
+All **12,458 checks in 61 headless suites** passed, followed by a clean startup. The same suites listed in the project runner were distributed over four processes. The graphical terrain comparison passed 80 checks, and the automatic preset test passed 12. Long challenge, balance, Drought and speed comparisons are additional runs. [Suite counts](review/Checks.csv) · [Test runner](test/check.sh)
+
+- **Camera and input.** A second wheel tick could aim at stale ground. A missed middle-button release could trap the pointer. Grabbing the view could inherit an earlier glide. The input handler now uses the visible pose, cancels momentum and recovers on motion or focus loss. Tests cover pinch, two-finger scroll, mouse and keyboard, dragging a card through a zoom and recoil, switching presets under pause and fitting the camera for a drill.
+- **Salvage.** A hit radius could reach past the screen or under a control. A badge could survive a restart. A pair of wrecks on different decks could select the wrong load. Hidden centres are excluded, new sessions clear calls and the closest visible badge wins. Exact ties use paint order. Height follows the cab, shadow, load, cable, shot and click point.
+- **Traffic.** The crossing tests cover the same vehicle passing twice, one strip credit, both queues, tows, crushes, shared water and the delay ceiling. The Cut checks both grades, merge spacing, dust, shunts and towing around the benches. The Exchange checks red lights, committed trailers, retreat, rebuilds and timetable reset on replay. The Works checks shielding between levels, flood timing, merging Tenders, pump and Spillway. Old pump signs that covered the new lane and a rail arrow pointing out of the quarry were repositioned.
+- **Saves.** Profile format 5 preserves valid records, stars, challenge wins, discoveries, settings and the ending. Workshop access still follows stars. Earlier placement checkpoints are cleared with a title message, and the changed lessons reopen. Corrupt data, malformed counters, wrong pads and attempts to bypass challenge restrictions are tested. Continue restores the last build phase.
+- **Hostile play.** The run was interrupted during hooks, tows, tide changes, a boss warning and lessons. Rapid builds, selling, pause, scale and profile changes were exercised. The four challenge orders ran in all three modes at 2× with a disk reload between waves. Each of 120 wave-end states matched a separate uninterrupted 1× simulation. Eleven challenges cleared. Ballast lost at Salt on Drought at both speeds. [Speed traces](review/Speed.csv) record balances before between-wave salvage. The regular matrix records them after the pilot collects.
+- **Distribution.** Godot 4.7.2 Standard exported a universal 1.1.0 app. The verifier checked both architecture slices, signed pages, resources, Retina flag, game pack and license notices. The pack completed a 90-frame Linux smoke test. The ad hoc signature is for testing. There is no Apple notarization. Pinch and scroll tests injected Godot events. Native gestures, Gatekeeper, Mac audio and hardware timing still need a device run.
+
+### What still feels samey
+
+The Pass and Cut both reward overlapping arcs near the centre. Using Air’s Pass orders on the Cut gave a leak-free win. A pair of Stovepipes and a Sky dish still travels unusually well. Plate cleared the Pass without a leak. Glass failed on the Cut in wave eight, so the transfer advantage is specific to the build.
+
+The Exchange and Works also reuse the same crew, water purchase and spill rhythm. A shunter creates a real queue at Salt, but the pilot still benefits from planting early and spending heavily around the same two middle bends. On the coast, Lock and Sluice open alike and all four passive builds win Relief. I would test those openings with new players before claiming a steadily rising difficulty curve. At fit, small vehicles can still disappear briefly under the bridge or behind a tall tower at a busy crossing.
+
+## All 120 runs
+
+Each cell shows **water / scrap** after the wave. P marks passive input. Zero water ends the run and a dash means the wave was never reached. The [wave ledger](review/Waves.csv) also breaks down leaks by vehicle, tower count, spend and elapsed time.
 
 ### Deadwater Pass
 
-![Pass · Low](review/Pass-Low.png)
-
-![Pass · Medium](review/Pass-Medium.png)
-
-![Pass · High](review/Pass-High.png)
-
-### Limekiln Cut
-
-![Cut · Low](review/Cut-Low.png)
-
-![Cut · Medium](review/Cut-Medium.png)
-
-![Cut · High](review/Cut-High.png)
-
-### Salt Exchange
-
-![Exchange · Low](review/Exchange-Low.png)
-
-![Exchange · Medium](review/Exchange-Medium.png)
-
-![Exchange · High](review/Exchange-High.png)
-
-### Low Tide Works
-
-The Low view opens this report.
-
-![Works · Medium](review/Works-Medium.png)
-
-![Works · High](review/Works-High.png)
-
-### Pause and navigation
-
-![Pause](review/Pause.png)
-
-![Title](review/Title.png)
-
-![Survey](review/Survey.png)
-
-## All campaign orders
-
-Each cell gives remaining water / scrap. P marks the passive orders. A dash follows a defeat. Active drivers issue orders at quarter-second intervals. The recorded bank includes that wave's income before the next purchases.
-
-### Deadwater Pass
-
 **Relief**
 
 | Build | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Tow | 20/120 | 20/140 | 20/141 | 20/180 | 20/226 | 20/243 | 20/264 | 20/316 | 20/174 | 20/128 |
-| Air | 20/100 | 20/169 | 20/195 | 20/166 | 20/161 | 20/287 | 20/306 | 20/272 | 20/213 | 20/86 |
-| Glass | 20/130 | 20/150 | 20/226 | 20/275 | 20/224 | 20/230 | 20/113 | 20/48 | 19/145 | 19/94 |
-| Yard | 20/120 | 20/207 | 20/223 | 20/155 | 20/308 | 20/166 | 20/287 | 20/302 | 19/193 | 19/64 |
-| Sun | 20/65 | 20/211 | 20/141 | 20/182 | 20/207 | 20/279 | 20/351 | 19/317 | 18/80 | 19/109 |
-| Plate | 20/145 | 20/150 | 20/188 | 20/224 | 20/219 | 20/222 | 20/214 | 20/143 | 19/226 | 19/117 |
-| Legacy · P | 20/120 | 20/140 | 20/208 | 20/204 | 20/209 | 20/279 | 20/256 | 19/271 | 19/230 | 19/242 |
-| Foundry · P | 20/155 | 20/169 | 20/195 | 20/188 | 20/231 | 20/245 | 20/333 | 14/223 | 2/241 | 0/113 |
-| Twin · P | 20/155 | 20/169 | 20/195 | 20/188 | 20/161 | 20/230 | 20/340 | 20/294 | 18/274 | 18/243 |
-| Broker · P | 20/120 | 20/147 | 20/227 | 20/263 | 20/268 | 20/237 | 20/335 | 14/315 | 2/213 | 0/70 |
+| Tow | 20/120 | 20/137 | 20/143 | 20/212 | 20/279 | 19/214 | 18/307 | 17/349 | 16/177 | 17/34 |
+| Air | 20/100 | 20/187 | 20/143 | 20/211 | 20/188 | 20/161 | 19/279 | 18/239 | 17/144 | 17/89 |
+| Glass | 20/130 | 20/144 | 20/220 | 20/269 | 20/206 | 19/194 | 18/89 | 17/115 | 16/133 | 16/161 |
+| Yard | 20/120 | 20/207 | 20/228 | 20/181 | 20/158 | 20/202 | 19/345 | 18/254 | 17/90 | 17/78 |
+| Sun | 20/65 | 20/217 | 20/153 | 20/221 | 20/228 | 20/276 | 19/348 | 18/314 | 17/101 | 18/136 |
+| Plate | 20/145 | 20/132 | 20/164 | 20/200 | 20/195 | 19/186 | 18/166 | 17/92 | 16/187 | 17/49 |
+| Legacy · P | 20/120 | 20/140 | 20/211 | 20/194 | 20/203 | 20/245 | 20/214 | 20/320 | 14/238 | 0/211 |
+| Foundry · P | 20/155 | 20/187 | 20/213 | 20/194 | 20/213 | 20/215 | 20/303 | 20/187 | 14/247 | 14/310 |
+| Twin · P | 20/155 | 20/187 | 20/213 | 20/194 | 20/143 | 20/200 | 20/280 | 20/186 | 14/176 | 14/278 |
+| Broker · P | 20/120 | 20/177 | 20/253 | 20/152 | 20/276 | 20/140 | 20/208 | 20/259 | 17/169 | 0/320 |
 
 **Standard**
 
 | Build | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Tow | 20/120 | 20/125 | 20/198 | 20/174 | 20/228 | 20/257 | 19/302 | 17/257 | 12/93 | 12/92 |
-| Air | 20/100 | 20/175 | 20/201 | 20/178 | 20/167 | 20/272 | 19/288 | 17/264 | 12/161 | 12/52 |
-| Glass | 20/130 | 20/132 | 20/202 | 20/245 | 20/182 | 20/176 | 19/59 | 15/93 | 8/72 | 8/118 |
-| Yard | 20/120 | 20/216 | 20/234 | 20/169 | 20/152 | 20/193 | 19/303 | 15/333 | 11/67 | 11/123 |
-| Sun | 20/65 | 20/214 | 20/144 | 20/185 | 19/198 | 18/276 | 17/312 | 13/298 | 2/66 | 3/83 |
-| Plate | 20/145 | 20/132 | 20/158 | 20/200 | 20/183 | 20/353 | 19/178 | 14/97 | 13/198 | 13/35 |
-| Legacy · P | 20/120 | 20/71 | 20/85 | 19/178 | 16/143 | 13/145 | 0/80 | – | – | – |
-| Foundry · P | 20/155 | 20/103 | 20/184 | 20/161 | 20/267 | 18/204 | 8/211 | 0/116 | – | – |
-| Twin · P | 20/155 | 20/103 | 20/184 | 20/161 | 20/267 | 18/204 | 13/143 | 0/104 | – | – |
-| Broker · P | 20/120 | 20/99 | 20/121 | 20/99 | 4/205 | 1/207 | 0/84 | – | – | – |
+| Tow | 20/120 | 20/125 | 20/210 | 20/174 | 19/245 | 18/274 | 17/273 | 16/297 | 13/121 | 14/109 |
+| Air | 20/100 | 20/193 | 20/155 | 20/214 | 19/173 | 18/284 | 17/306 | 15/270 | 10/185 | 11/47 |
+| Glass | 20/130 | 20/138 | 20/214 | 20/251 | 19/164 | 18/257 | 17/53 | 16/85 | 11/47 | 12/94 |
+| Yard | 20/120 | 20/213 | 20/234 | 20/181 | 19/159 | 18/213 | 17/338 | 15/269 | 8/227 | 9/100 |
+| Sun | 20/65 | 20/220 | 20/150 | 20/209 | 19/198 | 18/270 | 17/318 | 9/298 | 4/159 | 4/95 |
+| Plate | 20/145 | 20/150 | 20/170 | 20/206 | 19/201 | 18/192 | 17/202 | 16/119 | 15/59 | 16/10 |
+| Legacy · P | 20/120 | 20/68 | 20/151 | 20/176 | 20/144 | 20/149 | 0/86 | – | – | – |
+| Foundry · P | 20/155 | 20/103 | 20/184 | 20/161 | 20/267 | 20/206 | 16/216 | 0/175 | – | – |
+| Twin · P | 20/155 | 20/103 | 20/184 | 20/161 | 20/267 | 20/206 | 17/147 | 0/134 | – | – |
+| Broker · P | 20/120 | 20/99 | 20/121 | 20/95 | 15/216 | 15/221 | 0/99 | – | – | – |
 
 **Drought**
 
 | Build | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Tow | 15/120 | 15/126 | 15/200 | 15/177 | 14/238 | 14/173 | 13/278 | 8/369 | 3/128 | 4/106 |
-| Air | 15/100 | 15/175 | 15/201 | 15/190 | 15/197 | 15/200 | 14/336 | 12/342 | 7/72 | 8/11 |
-| Glass | 15/130 | 15/150 | 15/226 | 15/269 | 15/218 | 15/230 | 14/143 | 12/100 | 6/88 | 4/11 |
-| Yard | 15/120 | 15/208 | 15/227 | 15/163 | 14/336 | 14/206 | 13/347 | 7/298 | 5/148 | 6/34 |
-| Sun | 15/65 | 13/203 | 13/253 | 13/174 | 12/169 | 11/241 | 9/293 | 3/290 | 0/47 | – |
-| Plate | 15/145 | 15/132 | 15/164 | 15/248 | 15/255 | 15/234 | 14/67 | 10/72 | 9/110 | 7/37 |
-| Legacy · P | 15/120 | 15/72 | 15/87 | 15/183 | 12/150 | 9/154 | 0/87 | – | – | – |
-| Foundry · P | 15/155 | 15/103 | 15/184 | 15/161 | 15/267 | 14/205 | 5/213 | 0/113 | – | – |
-| Twin · P | 15/155 | 15/103 | 15/184 | 15/161 | 15/267 | 14/205 | 6/144 | 0/97 | – | – |
-| Broker · P | 15/120 | 13/99 | 13/123 | 13/103 | 0/155 | – | – | – | – | – |
+| Tow | 15/120 | 15/126 | 15/200 | 15/165 | 14/238 | 13/275 | 12/264 | 11/278 | 8/158 | 9/106 |
+| Air | 15/100 | 15/178 | 15/210 | 15/187 | 14/146 | 13/257 | 12/279 | 10/243 | 4/187 | 5/43 |
+| Glass | 15/130 | 15/138 | 15/214 | 15/251 | 14/164 | 13/269 | 12/71 | 11/97 | 6/83 | 0/79 |
+| Yard | 15/120 | 15/214 | 15/236 | 15/186 | 14/164 | 13/199 | 12/323 | 11/237 | 4/226 | 5/11 |
+| Sun | 15/65 | 15/217 | 15/165 | 15/206 | 14/195 | 13/279 | 12/357 | 0/277 | – | – |
+| Plate | 15/145 | 15/150 | 15/176 | 15/212 | 14/231 | 13/258 | 12/85 | 11/75 | 10/137 | 11/118 |
+| Legacy · P | 15/120 | 15/68 | 15/152 | 15/178 | 15/146 | 15/153 | 0/83 | – | – | – |
+| Foundry · P | 15/155 | 15/103 | 15/184 | 15/161 | 15/267 | 15/206 | 12/217 | 0/145 | – | – |
+| Twin · P | 15/155 | 15/103 | 15/184 | 15/161 | 15/267 | 15/206 | 15/150 | 0/129 | – | – |
+| Broker · P | 15/120 | 15/101 | 15/125 | 15/101 | 10/222 | 7/224 | 0/106 | – | – | – |
 
 ### Limekiln Cut
 
@@ -258,46 +244,46 @@ Each cell gives remaining water / scrap. P marks the passive orders. A dash foll
 
 | Build | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Lift | 20/132 | 20/148 | 20/257 | 20/223 | 20/279 | 19/292 | 18/279 | 17/238 | 16/87 | 17/51 |
-| Pier | 20/102 | 19/225 | 19/219 | 19/220 | 19/276 | 18/357 | 17/327 | 16/299 | 12/162 | 11/121 |
-| Latch | 20/102 | 20/161 | 20/220 | 20/191 | 20/202 | 19/273 | 18/105 | 17/212 | 14/89 | 15/29 |
-| High | 20/152 | 20/162 | 20/206 | 20/257 | 20/268 | 19/275 | 18/274 | 17/246 | 16/191 | 16/108 |
-| Bus | 20/67 | 20/191 | 20/274 | 20/215 | 20/256 | 19/330 | 18/256 | 17/241 | 16/77 | 17/101 |
-| Prism | 20/147 | 20/136 | 20/201 | 20/257 | 20/268 | 19/285 | 18/101 | 17/112 | 16/82 | 17/137 |
-| Needle · P | 20/157 | 20/167 | 20/208 | 20/197 | 20/268 | 20/181 | 20/160 | 20/214 | 20/306 | 20/273 |
-| Brake · P | 20/102 | 20/136 | 20/236 | 20/269 | 20/195 | 20/183 | 20/193 | 20/280 | 20/155 | 14/253 |
-| Blast · P | 20/102 | 20/232 | 20/208 | 20/191 | 20/253 | 20/280 | 20/178 | 20/268 | 17/343 | 17/274 |
-| Chain · P | 20/132 | 20/148 | 20/233 | 20/181 | 20/243 | 20/220 | 20/286 | 20/231 | 20/195 | 0/176 |
+| Lift | 20/132 | 20/163 | 20/181 | 20/244 | 20/300 | 19/211 | 18/330 | 17/280 | 16/117 | 16/52 |
+| Pier | 20/102 | 20/238 | 20/232 | 20/233 | 20/289 | 19/205 | 18/340 | 17/300 | 16/157 | 16/100 |
+| Latch | 20/102 | 20/161 | 20/220 | 20/191 | 20/202 | 19/275 | 18/96 | 17/228 | 16/121 | 17/85 |
+| High | 20/152 | 20/168 | 20/206 | 20/269 | 20/286 | 19/202 | 18/310 | 17/300 | 16/92 | 17/73 |
+| Bus | 20/122 | 20/184 | 20/297 | 20/322 | 20/283 | 19/67 | 18/161 | 17/128 | 8/289 | 9/101 |
+| Prism | 20/147 | 20/154 | 20/207 | 20/263 | 20/280 | 19/237 | 17/88 | 14/161 | 12/107 | 13/94 |
+| Needle · P | 20/157 | 20/191 | 20/232 | 20/239 | 20/247 | 20/256 | 20/201 | 20/244 | 20/264 | 20/402 |
+| Brake · P | 20/102 | 20/148 | 20/233 | 20/266 | 20/192 | 20/162 | 20/283 | 20/259 | 18/279 | 18/245 |
+| Blast · P | 20/102 | 20/232 | 20/214 | 20/203 | 20/283 | 20/127 | 20/148 | 20/214 | 18/239 | 18/278 |
+| Chain · P | 20/132 | 20/163 | 20/163 | 20/208 | 20/264 | 20/277 | 20/186 | 20/228 | 20/150 | 0/309 |
 
 **Standard**
 
 | Build | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Lift | 19/131 | 19/135 | 19/265 | 19/243 | 18/299 | 17/192 | 16/317 | 15/285 | 14/146 | 14/45 |
-| Pier | 20/102 | 17/223 | 17/223 | 17/224 | 16/286 | 15/184 | 14/295 | 13/279 | 9/148 | 8/95 |
-| Latch | 20/102 | 20/167 | 20/232 | 20/215 | 19/232 | 18/203 | 17/91 | 16/46 | 13/94 | 14/16 |
-| High | 20/152 | 20/162 | 20/200 | 20/257 | 19/268 | 18/281 | 14/313 | 13/285 | 12/95 | 13/64 |
-| Bus | 20/67 | 19/190 | 19/273 | 19/214 | 18/255 | 17/323 | 13/234 | 12/348 | 7/135 | 8/57 |
-| Prism | 20/147 | 20/154 | 20/219 | 20/287 | 19/298 | 18/291 | 9/93 | 7/185 | 5/155 | 6/118 |
-| Needle · P | 20/157 | 20/107 | 20/185 | 20/164 | 20/268 | 17/224 | 0/143 | – | – | – |
-| Brake · P | 20/102 | 20/82 | 20/95 | 17/186 | 14/175 | 14/134 | 0/83 | – | – | – |
-| Blast · P | 20/102 | 20/172 | 20/135 | 20/164 | 9/263 | 9/222 | 0/125 | – | – | – |
-| Chain · P | 19/131 | 19/81 | 19/94 | 19/103 | 18/206 | 10/207 | 0/97 | – | – | – |
+| Lift | 20/132 | 20/166 | 20/184 | 20/235 | 19/297 | 18/208 | 16/308 | 14/257 | 13/103 | 14/85 |
+| Pier | 20/102 | 20/241 | 20/229 | 20/230 | 19/292 | 18/172 | 17/307 | 16/303 | 15/154 | 15/97 |
+| Latch | 20/102 | 20/167 | 20/220 | 20/197 | 19/214 | 18/256 | 17/113 | 16/56 | 13/104 | 14/68 |
+| High | 20/152 | 20/162 | 20/200 | 20/251 | 19/274 | 18/221 | 17/232 | 16/307 | 15/113 | 15/30 |
+| Bus | 20/122 | 20/184 | 20/306 | 20/340 | 19/301 | 18/85 | 17/170 | 16/161 | 7/140 | 8/107 |
+| Prism | 20/147 | 20/148 | 20/201 | 20/269 | 19/313 | 18/150 | 11/110 | 9/81 | 7/142 | 8/129 |
+| Needle · P | 20/157 | 20/107 | 20/185 | 20/164 | 12/263 | 11/221 | 0/139 | – | – | – |
+| Brake · P | 20/102 | 20/82 | 20/95 | 20/189 | 20/178 | 20/137 | 0/101 | – | – | – |
+| Blast · P | 20/102 | 20/172 | 20/135 | 20/164 | 18/266 | 18/225 | 0/143 | – | – | – |
+| Chain · P | 20/132 | 20/82 | 20/95 | 20/104 | 17/205 | 2/202 | 0/109 | – | – | – |
 
 **Drought**
 
 | Build | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Lift | 14/131 | 14/153 | 14/171 | 14/264 | 13/338 | 12/249 | 11/356 | 10/219 | 9/94 | 5/112 |
-| Pier | 15/102 | 12/247 | 12/247 | 12/248 | 11/195 | 10/226 | 9/199 | 8/291 | 4/172 | 3/38 |
-| Latch | 15/102 | 15/161 | 15/226 | 15/198 | 14/215 | 13/209 | 12/122 | 11/108 | 10/108 | 11/147 |
-| High | 15/152 | 15/162 | 15/206 | 15/275 | 14/181 | 13/208 | 3/277 | 2/249 | 1/71 | 2/52 |
-| Bus | 15/67 | 14/214 | 14/195 | 14/274 | 13/223 | 12/252 | 8/243 | 7/357 | 5/113 | 6/102 |
-| Prism | 15/147 | 15/148 | 15/225 | 15/287 | 14/316 | 13/189 | 0/142 | – | – | – |
-| Needle · P | 15/157 | 15/107 | 15/185 | 15/164 | 15/268 | 12/224 | 0/129 | – | – | – |
-| Brake · P | 15/102 | 15/82 | 15/95 | 3/180 | 0/97 | – | – | – | – | – |
-| Blast · P | 15/102 | 15/172 | 15/135 | 15/164 | 0/232 | – | – | – | – | – |
-| Chain · P | 14/131 | 14/81 | 14/94 | 14/103 | 3/202 | 0/122 | – | – | – | – |
+| Lift | 15/132 | 15/190 | 15/232 | 15/301 | 14/222 | 13/304 | 12/318 | 11/310 | 10/167 | 11/56 |
+| Pier | 15/102 | 15/253 | 15/259 | 15/278 | 14/249 | 13/286 | 12/325 | 11/264 | 10/67 | 11/47 |
+| Latch | 15/102 | 15/167 | 15/238 | 15/221 | 14/269 | 13/265 | 12/81 | 11/95 | 10/65 | 12/56 |
+| High | 15/152 | 15/168 | 15/206 | 15/263 | 14/316 | 13/214 | 12/322 | 11/330 | 10/164 | 11/127 |
+| Bus | 15/122 | 15/189 | 15/343 | 15/272 | 14/378 | 13/92 | 12/123 | 11/170 | 1/122 | 0/17 |
+| Prism | 15/147 | 15/172 | 15/243 | 15/311 | 14/373 | 13/270 | 4/108 | 3/98 | 2/185 | 3/97 |
+| Needle · P | 15/157 | 15/107 | 15/185 | 15/164 | 1/260 | 0/146 | – | – | – | – |
+| Brake · P | 15/102 | 15/82 | 15/95 | 15/189 | 15/178 | 15/137 | 0/102 | – | – | – |
+| Blast · P | 15/102 | 15/172 | 15/135 | 15/164 | 5/264 | 0/184 | – | – | – | – |
+| Chain · P | 15/132 | 15/82 | 15/95 | 15/104 | 8/207 | 0/144 | – | – | – | – |
 
 ### Salt Exchange
 
@@ -305,46 +291,46 @@ Each cell gives remaining water / scrap. P marks the passive orders. A dash foll
 
 | Build | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Fuse | 20/107 | 20/169 | 20/245 | 20/239 | 20/346 | 20/302 | 20/324 | 19/321 | 18/90 | 18/123 |
-| Cargo | 20/62 | 20/213 | 20/201 | 20/257 | 20/224 | 20/240 | 20/288 | 19/299 | 18/202 | 19/80 |
-| Ballast | 20/97 | 20/183 | 20/273 | 20/164 | 20/241 | 19/247 | 18/279 | 17/332 | 16/193 | 17/91 |
-| Points | 20/97 | 20/177 | 20/237 | 20/215 | 20/218 | 20/332 | 18/312 | 17/348 | 16/175 | 17/11 |
-| Press | 20/97 | 20/177 | 20/237 | 20/215 | 20/218 | 20/332 | 19/313 | 18/351 | 17/59 | 18/56 |
-| Ray | 20/127 | 20/272 | 20/226 | 20/277 | 20/304 | 19/254 | 18/268 | 17/279 | 16/151 | 17/53 |
-| Mirror · P | 20/62 | 20/189 | 20/255 | 20/167 | 20/208 | 20/272 | 20/270 | 20/271 | 12/186 | 12/291 |
-| Turnout · P | 20/97 | 20/153 | 20/153 | 20/278 | 20/202 | 20/233 | 20/317 | 20/258 | 18/199 | 0/206 |
-| Siding · P | 20/97 | 20/159 | 20/201 | 20/185 | 20/180 | 20/175 | 20/171 | 20/259 | 20/199 | 0/179 |
-| Flint · P | 20/127 | 20/248 | 20/166 | 20/205 | 20/178 | 20/337 | 20/227 | 20/188 | 6/182 | 6/286 |
+| Fuse | 20/107 | 20/187 | 20/275 | 20/176 | 20/253 | 19/362 | 18/288 | 17/264 | 16/67 | 16/104 |
+| Cargo | 20/62 | 20/207 | 20/195 | 20/251 | 20/218 | 19/246 | 18/246 | 17/365 | 16/84 | 17/121 |
+| Ballast | 20/97 | 20/177 | 20/261 | 20/263 | 20/235 | 19/241 | 18/237 | 17/260 | 16/127 | 17/37 |
+| Points | 20/97 | 20/177 | 20/255 | 20/251 | 20/248 | 19/356 | 18/237 | 17/378 | 16/129 | 17/120 |
+| Press | 20/97 | 20/177 | 20/255 | 20/251 | 20/248 | 19/362 | 18/237 | 17/378 | 16/51 | 17/18 |
+| Ray | 20/142 | 20/158 | 20/236 | 20/293 | 20/310 | 19/228 | 18/330 | 17/260 | 16/62 | 17/46 |
+| Mirror · P | 20/62 | 20/183 | 20/267 | 20/179 | 20/214 | 20/209 | 20/177 | 20/266 | 20/290 | 20/254 |
+| Turnout · P | 20/97 | 20/153 | 20/189 | 20/173 | 20/238 | 20/146 | 20/293 | 19/202 | 7/257 | 0/297 |
+| Siding · P | 20/97 | 20/153 | 20/213 | 20/149 | 20/235 | 20/241 | 20/175 | 20/292 | 20/259 | 20/338 |
+| Flint · P | 20/142 | 20/140 | 20/182 | 20/179 | 20/136 | 20/295 | 20/147 | 20/250 | 20/268 | 0/175 |
 
 **Standard**
 
 | Build | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Fuse | 19/106 | 19/186 | 19/274 | 19/187 | 19/270 | 18/373 | 17/281 | 16/227 | 8/190 | 8/12 |
-| Cargo | 20/62 | 20/207 | 20/195 | 20/251 | 20/224 | 20/240 | 19/258 | 18/331 | 17/187 | 6/67 |
-| Ballast | 20/97 | 20/177 | 20/255 | 20/257 | 19/229 | 18/241 | 17/249 | 16/296 | 11/171 | 9/69 |
-| Points | 20/97 | 20/183 | 20/243 | 20/227 | 20/224 | 20/320 | 16/293 | 15/331 | 14/57 | 15/86 |
-| Press | 20/97 | 20/183 | 20/243 | 20/227 | 20/224 | 17/317 | 14/268 | 11/304 | 10/145 | 11/29 |
-| Ray | 20/127 | 20/272 | 20/220 | 20/277 | 19/310 | 18/236 | 16/243 | 13/362 | 9/76 | 9/85 |
-| Mirror · P | 20/62 | 20/129 | 20/123 | 20/86 | 17/184 | 0/137 | – | – | – | – |
-| Turnout · P | 20/97 | 20/99 | 20/178 | 20/146 | 14/239 | 11/175 | 1/170 | 0/79 | – | – |
-| Siding · P | 20/97 | 20/99 | 20/178 | 20/146 | 9/236 | 9/176 | 0/41 | – | – | – |
-| Flint · P | 20/127 | 20/194 | 20/138 | 20/111 | 20/99 | 6/190 | 5/115 | 0/138 | – | – |
+| Fuse | 20/107 | 20/187 | 20/263 | 20/164 | 19/247 | 18/314 | 17/222 | 13/333 | 9/180 | 7/16 |
+| Cargo | 20/62 | 20/207 | 20/177 | 20/233 | 19/310 | 18/228 | 17/246 | 13/322 | 12/160 | 13/39 |
+| Ballast | 20/97 | 20/177 | 20/255 | 20/257 | 19/211 | 18/205 | 17/213 | 13/311 | 12/67 | 12/102 |
+| Points | 20/97 | 20/177 | 20/243 | 20/239 | 19/248 | 18/356 | 17/249 | 14/451 | 11/84 | 12/63 |
+| Press | 20/97 | 20/183 | 20/267 | 20/263 | 19/260 | 18/219 | 17/247 | 13/394 | 12/94 | 13/91 |
+| Ray | 20/142 | 20/158 | 20/242 | 20/305 | 19/340 | 18/258 | 17/360 | 16/290 | 12/139 | 13/8 |
+| Mirror · P | 20/62 | 20/129 | 20/123 | 20/86 | 19/182 | 18/180 | 2/139 | 0/47 | – | – |
+| Turnout · P | 20/97 | 20/99 | 20/178 | 20/146 | 18/240 | 17/178 | 16/182 | 0/107 | – | – |
+| Siding · P | 20/97 | 20/99 | 20/178 | 20/146 | 20/244 | 20/184 | 16/116 | 0/80 | – | – |
+| Flint · P | 20/142 | 20/74 | 20/153 | 14/109 | 4/201 | 0/129 | – | – | – | – |
 
 **Drought**
 
 | Build | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Fuse | 14/106 | 14/210 | 13/333 | 13/216 | 13/299 | 12/229 | 11/340 | 10/316 | 8/82 | 8/107 |
-| Cargo | 15/62 | 15/225 | 15/231 | 15/311 | 14/302 | 14/248 | 13/259 | 12/283 | 6/137 | 1/79 |
-| Ballast | 15/97 | 15/195 | 15/291 | 15/206 | 14/301 | 13/246 | 12/235 | 11/398 | 10/100 | 0/154 |
-| Points | 15/97 | 15/201 | 15/285 | 15/188 | 15/320 | 11/300 | 9/355 | 8/373 | 7/150 | 8/142 |
-| Press | 15/97 | 15/201 | 15/285 | 15/188 | 15/320 | 12/283 | 11/335 | 10/365 | 9/132 | 10/110 |
-| Ray | 15/127 | 12/272 | 12/244 | 12/325 | 11/382 | 10/247 | 8/375 | 7/428 | 6/148 | 7/72 |
-| Mirror · P | 15/62 | 15/129 | 15/123 | 15/86 | 6/181 | 0/83 | – | – | – | – |
-| Turnout · P | 15/97 | 15/99 | 15/178 | 15/146 | 6/236 | 0/111 | – | – | – | – |
-| Siding · P | 15/97 | 15/99 | 15/178 | 15/146 | 5/237 | 0/140 | – | – | – | – |
-| Flint · P | 15/127 | 15/194 | 15/138 | 15/111 | 14/98 | 0/117 | – | – | – | – |
+| Fuse | 15/107 | 15/205 | 15/293 | 15/194 | 14/295 | 13/231 | 12/300 | 8/264 | 7/103 | 5/12 |
+| Cargo | 15/62 | 15/225 | 15/231 | 15/293 | 14/242 | 13/294 | 12/350 | 11/427 | 10/140 | 12/96 |
+| Ballast | 15/97 | 15/201 | 15/297 | 15/212 | 14/289 | 13/234 | 12/235 | 11/398 | 10/88 | 0/37 |
+| Points | 15/97 | 15/195 | 15/285 | 15/194 | 14/326 | 13/297 | 12/335 | 8/402 | 7/207 | 9/41 |
+| Press | 15/97 | 15/201 | 15/303 | 15/218 | 14/239 | 13/327 | 12/228 | 9/369 | 8/104 | 9/52 |
+| Ray | 15/142 | 15/176 | 15/278 | 15/188 | 14/233 | 13/231 | 12/271 | 6/283 | 0/117 | – |
+| Mirror · P | 15/62 | 15/129 | 15/123 | 15/86 | 13/180 | 12/178 | 3/144 | 0/49 | – | – |
+| Turnout · P | 15/97 | 15/99 | 15/178 | 15/146 | 13/240 | 12/178 | 10/180 | 0/87 | – | – |
+| Siding · P | 15/97 | 15/99 | 15/178 | 15/146 | 8/240 | 3/175 | 0/33 | – | – | – |
+| Flint · P | 15/142 | 15/74 | 15/153 | 9/109 | 1/200 | 0/111 | – | – | – | – |
 
 ### Low Tide Works
 
@@ -352,43 +338,43 @@ Each cell gives remaining water / scrap. P marks the passive orders. A dash foll
 
 | Build | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Lock | 20/113 | 20/207 | 20/270 | 20/178 | 20/224 | 20/326 | 20/300 | 19/241 | 18/141 | 19/94 |
-| Jetty | 20/78 | 20/249 | 20/222 | 20/283 | 20/219 | 20/247 | 19/248 | 18/306 | 17/134 | 18/68 |
-| Cable | 20/133 | 20/252 | 20/236 | 20/247 | 20/262 | 19/233 | 18/367 | 17/259 | 16/126 | 17/78 |
-| Sluice | 20/113 | 20/207 | 20/270 | 20/166 | 20/257 | 20/253 | 20/237 | 14/217 | 13/112 | 14/52 |
-| Beacon | 20/158 | 20/203 | 20/272 | 20/328 | 20/332 | 20/228 | 20/185 | 19/165 | 15/82 | 16/50 |
-| Relay | 20/98 | 20/278 | 20/305 | 20/187 | 20/233 | 20/327 | 20/283 | 18/247 | 16/89 | 17/155 |
-| Lee · P | 20/113 | 20/189 | 20/234 | 20/247 | 20/152 | 20/254 | 20/186 | 20/196 | 18/181 | 0/245 |
-| Ferry · P | 20/78 | 20/225 | 20/180 | 20/241 | 20/251 | 20/354 | 20/220 | 18/315 | 0/249 | – |
-| Quay · P | 20/113 | 20/189 | 20/234 | 20/235 | 20/203 | 20/313 | 20/280 | 15/179 | 10/182 | 10/300 |
-| Skiff · P | 20/158 | 20/173 | 20/224 | 20/280 | 20/242 | 20/258 | 20/230 | 20/254 | 0/159 | – |
+| Lock | 20/113 | 20/213 | 20/288 | 20/184 | 20/196 | 20/283 | 20/278 | 17/239 | 16/145 | 17/57 |
+| Jetty | 20/78 | 20/252 | 20/225 | 20/286 | 20/222 | 20/244 | 19/316 | 18/262 | 16/71 | 17/93 |
+| Cable | 20/133 | 20/258 | 20/218 | 20/229 | 20/244 | 19/248 | 18/266 | 17/287 | 16/101 | 17/141 |
+| Sluice | 20/113 | 20/213 | 20/288 | 20/184 | 20/196 | 20/283 | 20/288 | 17/269 | 16/141 | 16/174 |
+| Beacon | 17/155 | 17/191 | 17/260 | 17/316 | 17/338 | 17/228 | 16/53 | 15/175 | 14/60 | 14/103 |
+| Relay | 20/98 | 19/280 | 19/289 | 19/270 | 19/217 | 19/314 | 15/270 | 8/288 | 7/59 | 8/93 |
+| Lee · P | 20/113 | 20/207 | 20/264 | 20/265 | 20/221 | 20/223 | 20/277 | 17/375 | 17/218 | 17/370 |
+| Ferry · P | 20/78 | 20/252 | 20/225 | 20/286 | 20/204 | 20/208 | 20/250 | 13/322 | 6/170 | 6/308 |
+| Quay · P | 20/113 | 20/207 | 20/264 | 20/265 | 20/221 | 20/223 | 20/298 | 18/228 | 16/279 | 16/335 |
+| Skiff · P | 14/152 | 14/176 | 14/251 | 14/307 | 14/293 | 14/309 | 14/263 | 14/345 | 14/251 | 14/305 |
 
 **Standard**
 
 | Build | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Lock | 20/113 | 20/207 | 20/270 | 20/178 | 20/230 | 20/344 | 19/342 | 17/315 | 10/99 | 8/162 |
-| Jetty | 20/78 | 20/252 | 20/231 | 20/292 | 20/240 | 19/274 | 18/266 | 16/316 | 8/143 | 9/80 |
-| Cable | 20/133 | 20/246 | 20/224 | 20/229 | 19/244 | 18/221 | 17/382 | 16/268 | 15/135 | 10/73 |
-| Sluice | 20/113 | 20/207 | 20/270 | 20/166 | 20/257 | 20/253 | 19/231 | 13/281 | 12/76 | 7/112 |
-| Beacon | 20/158 | 20/194 | 20/263 | 20/325 | 20/347 | 20/249 | 19/95 | 13/199 | 12/101 | 13/57 |
-| Relay | 20/98 | 20/284 | 20/305 | 20/187 | 20/239 | 19/330 | 15/283 | 11/230 | 4/153 | 5/133 |
-| Lee · P | 20/113 | 20/123 | 20/96 | 20/190 | 20/134 | 20/128 | 0/112 | – | – | – |
-| Ferry · P | 20/78 | 20/153 | 20/156 | 20/130 | 20/134 | 20/233 | 0/122 | – | – | – |
-| Quay · P | 20/113 | 20/123 | 20/96 | 20/190 | 20/134 | 20/128 | 8/144 | 0/86 | – | – |
-| Skiff · P | 20/158 | 20/98 | 20/186 | 15/155 | 15/154 | 0/188 | – | – | – | – |
+| Lock | 20/113 | 20/207 | 20/276 | 20/178 | 20/172 | 20/265 | 19/233 | 15/256 | 14/110 | 15/34 |
+| Jetty | 20/78 | 20/261 | 20/234 | 20/295 | 20/231 | 19/259 | 18/221 | 12/261 | 6/60 | 7/82 |
+| Cable | 20/133 | 20/258 | 20/224 | 20/241 | 19/256 | 18/263 | 17/287 | 16/284 | 15/86 | 16/132 |
+| Sluice | 20/113 | 20/207 | 20/276 | 20/178 | 20/172 | 20/265 | 19/243 | 15/246 | 14/148 | 15/56 |
+| Beacon | 17/155 | 17/185 | 17/254 | 17/310 | 17/332 | 16/240 | 15/50 | 13/159 | 12/44 | 12/93 |
+| Relay | 20/98 | 17/272 | 17/281 | 17/262 | 17/209 | 16/300 | 15/259 | 11/277 | 10/119 | 10/162 |
+| Lee · P | 20/113 | 20/123 | 20/96 | 20/190 | 20/134 | 20/128 | 13/148 | 0/111 | – | – |
+| Ferry · P | 20/78 | 20/153 | 20/156 | 20/130 | 20/134 | 20/233 | 0/133 | – | – | – |
+| Quay · P | 20/113 | 20/123 | 20/96 | 20/190 | 20/134 | 20/128 | 13/148 | 0/111 | – | – |
+| Skiff · P | 14/152 | 14/92 | 9/175 | 8/152 | 4/147 | 0/173 | – | – | – | – |
 
 **Drought**
 
 | Build | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Lock | 15/113 | 15/207 | 15/288 | 15/196 | 15/248 | 15/221 | 14/342 | 12/297 | 3/37 | 2/89 |
-| Jetty | 15/78 | 15/270 | 15/261 | 15/187 | 15/264 | 14/280 | 7/275 | 3/317 | 0/144 | – |
-| Cable | 15/133 | 15/265 | 15/262 | 15/286 | 14/233 | 13/282 | 12/341 | 11/268 | 6/96 | 7/49 |
-| Sluice | 15/113 | 15/207 | 15/288 | 15/184 | 15/208 | 15/289 | 12/293 | 6/273 | 3/46 | 4/103 |
-| Beacon | 15/158 | 15/191 | 15/260 | 15/316 | 15/356 | 15/258 | 14/98 | 11/235 | 10/161 | 11/123 |
-| Relay | 15/98 | 13/270 | 13/297 | 13/179 | 13/225 | 13/316 | 12/272 | 7/276 | 0/133 | – |
-| Lee · P | 15/113 | 15/123 | 15/96 | 15/190 | 15/134 | 15/128 | 0/89 | – | – | – |
-| Ferry · P | 15/78 | 15/153 | 15/156 | 15/130 | 15/134 | 15/233 | 0/118 | – | – | – |
-| Quay · P | 15/113 | 15/123 | 15/96 | 15/190 | 15/134 | 15/128 | 0/66 | – | – | – |
-| Skiff · P | 15/158 | 15/98 | 15/186 | 10/155 | 10/154 | 0/174 | – | – | – | – |
+| Lock | 15/113 | 15/207 | 15/276 | 15/196 | 15/208 | 15/307 | 14/323 | 13/217 | 12/102 | 13/154 |
+| Jetty | 15/78 | 15/273 | 15/264 | 15/208 | 15/279 | 14/313 | 13/305 | 8/377 | 3/51 | 3/100 |
+| Cable | 15/133 | 15/259 | 15/229 | 15/241 | 14/276 | 13/294 | 12/338 | 11/260 | 10/111 | 11/171 |
+| Sluice | 15/113 | 15/207 | 15/276 | 15/196 | 15/208 | 15/307 | 14/339 | 13/253 | 12/112 | 13/128 |
+| Beacon | 12/155 | 12/197 | 12/266 | 12/322 | 12/344 | 11/264 | 10/110 | 7/75 | 6/65 | 7/114 |
+| Relay | 15/98 | 6/251 | 6/266 | 6/247 | 6/188 | 5/291 | 1/277 | 0/94 | – | – |
+| Lee · P | 15/113 | 15/123 | 15/96 | 15/190 | 15/134 | 15/128 | 10/153 | 0/116 | – | – |
+| Ferry · P | 15/78 | 15/153 | 15/156 | 15/130 | 15/134 | 15/233 | 0/135 | – | – | – |
+| Quay · P | 15/113 | 15/123 | 15/96 | 15/190 | 15/134 | 15/128 | 10/153 | 0/116 | – | – |
+| Skiff · P | 9/152 | 9/92 | 4/175 | 3/152 | 0/74 | – | – | – | – | – |
