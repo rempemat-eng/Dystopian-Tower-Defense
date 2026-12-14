@@ -476,7 +476,8 @@ func _boss_badge(e: Dictionary, bar: Rect2) -> void:
 		draw_rect(Rect2(p,Vector2(12,5)), GOLD)
 		draw_rect(Rect2(p,Vector2(12,2)), LIGHT)
 	var cue := BossSignals.warning(app.game,e)
-	var caption := BossSignals.caption(e,cue)
+	# The HUD carries the countdown. Keep the cab identified and flashing.
+	var caption := BossSignals.caption(e,"miss" if cue=="miss" else "")
 	var accent := LIGHT if e.rush > 0 else GOLD
 	if cue: accent = LIGHT.lerp(FOAM if cue=="tug" else GOLD,.5+.5*sin(app.clock*18))
 	var pos := _label_slot(bar.get_center()-Vector2(0,21),106)

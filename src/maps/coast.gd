@@ -43,7 +43,7 @@ static func definition()->Dictionary:
 		"scenery":SCENERY,"blocks":[0,1,2,3,4],"rocks":[],"reservoir":Vector2.ZERO,"basin":Vector2.ZERO,
 		"bounds":Rect2(-18.35,-8.35,36.7,16.78),"clearance":2.1,
 		"waves":waves,"convoy":roster,"equipment":{"outfall":true,"restriction":"dry","relief":90,"pockets":POCKETS,"sides":SIDES,
-			"tool":{"key":"C","label":"PUMP","guide":"Dry one numbered pocket for 16 s each wave.","hint":"Choose a bank to keep dry"}},
+			"tool":{"key":"C","label":"PUMP","guide":"Dry one numbered bank for 16 s each wave.","hint":"Choose a bank to keep dry"}},
 		"palette":{"foam":Color("d9f8e1"),"estuary":Color("19877f"),"iron":Color("304549")},
 		"star_water":13,"goal":0,"objective":"STOP EVERY TENDER"
 	}

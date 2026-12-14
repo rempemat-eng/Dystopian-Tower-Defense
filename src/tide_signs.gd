@@ -22,6 +22,24 @@ static func plate(map:MapDef,i:int,aiming:bool)->Rect2:
 	var half:=Vector2(53,16) if aiming else Vector2(44,13)
 	return Rect2(_pivot(map,i)+OFFSETS[i]-half,half*2.)
 
+# The painted number stays anchored when a pointer opens the detailed plate.
+# Keep the full target even if the small sign is the only thing drawn.
+static func visible_plate(map:MapDef,i:int,aiming:bool,focus:int)->Rect2:
+	var box:=plate(map,i,aiming)
+	if focus==i:return box
+	var size:=Vector2(46,28) if aiming else Vector2(36,22)
+	return Rect2(box.get_center()-size*.5,size)
+
+static func focus_bank(app)->int:
+	if app.lifting:
+		var bank:=hit(app,app.cursor)
+		if bank>=0:return bank
+		return app.game.rules.nearest(app.game,MapDef.ground(app.cursor-app.layer.position))
+	for i in 3:
+		if visible_plate(app.game.map,i,false,-1).grow(3).has_point(app.cursor-app.layer.position):
+			return i
+	return -1
+
 static func hit(app,screen_point:Vector2)->int:
 	if app.game.map.id!="coast" or not app.lifting: return -1
 	var p:Vector2=screen_point-app.layer.position
@@ -49,6 +67,31 @@ static func readout(rules,i:int,aiming:bool)->Array:
 	if next<=180 or aiming:
 		return ["RISE %ds"%ceili(next/60.), WARN if next<=180 else DRY]
 	return ["DRY", DRY]
+
+static func signal_paint(rules,i:int)->Color:
+	if rules.pumped==i and rules.left>0:return RUN
+	if rules.flooded(i):return WET
+	return WARN if rules.wait(i)<=180 else DRY
+
+# One non-colour cue per gauge. A level dash means dry, two waterlines mean
+# wet, a rising chevron means imminent tide and a down arrow marks the pump.
+static func _marker(layer,box:Rect2,i:int,paint:Color,aiming:bool):
+	var mid:=box.get_center()
+	var p:=mid+Vector2(7,0)
+	_panel(layer,box,WARN if aiming else STEEL)
+	_panel(layer,box.grow(-2),INK)
+	layer.draw_string(layer.FONT,mid+Vector2(-15,6),str(i+1),HORIZONTAL_ALIGNMENT_CENTER,13,18,CREAM)
+	if paint==WARN or paint==RUN:
+		var sign_y:=1. if paint==RUN else -1.
+		var tip:=p+Vector2(0,5*sign_y)
+		layer.draw_line(p-Vector2(0,5*sign_y),tip,paint,2)
+		layer.draw_line(tip,tip+Vector2(-5,-5*sign_y),paint,2)
+		layer.draw_line(tip,tip+Vector2(5,-5*sign_y),paint,2)
+	elif paint==WET:
+		layer.draw_rect(Rect2(p+Vector2(-5,-4),Vector2(10,2)),paint)
+		layer.draw_rect(Rect2(p+Vector2(-5,2),Vector2(10,2)),paint)
+	else:
+		layer.draw_rect(Rect2(p+Vector2(-5,-1),Vector2(10,2)),paint)
 
 static func _panel(layer,box:Rect2,fill:Color):
 	var p:=box.position
@@ -87,16 +130,16 @@ static func paint(layer,app):
 	var game=app.game
 	if game.map.id!="coast":return
 	var aiming:bool=app.lifting
-	var hover:=-1
-	if aiming:
-		hover=hit(app,app.cursor)
-		if hover<0: hover=game.rules.nearest(game,MapDef.ground(app.cursor-app.layer.position))
+	var hover:=focus_bank(app)
 	for i in 3:
-		var box:=plate(game.map,i,aiming)
+		var box:=visible_plate(game.map,i,aiming,hover)
 		var anchor:=_pivot(game.map,i)
 		var stem:=anchor.move_toward(box.get_center(),13.)
 		var edge:=box.get_center()
 		layer.draw_line(stem,edge,INK,5)
 		layer.draw_line(stem,edge,WARN if hover==i else STEEL,2)
-		_paint_plate(layer,box,i,readout(game.rules,i,aiming),aiming,hover==i)
+		if hover==i:
+			_paint_plate(layer,box,i,readout(game.rules,i,true),aiming,aiming)
+		else:
+			_marker(layer,box,i,signal_paint(game.rules,i),aiming)
 		layer.occupied.append(box.grow(3))

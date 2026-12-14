@@ -38,6 +38,8 @@ func refresh():
 	renderer="%s   /   %s"%[method.replace("gl_compatibility","Compatibility"),driver.to_upper()]
 	var size:=get_window().size
 	var world:Vector2i=get_parent().rigs.size
+	var quality=get_parent().quality
+	renderer+="   /   "+quality.NAMES[quality.tier].to_upper()
 	resolution="WINDOW   %d × %d     /     WORLD   %d × %d"%[size.x,size.y,world.x,world.y]
 
 func sample(now:int) -> bool:

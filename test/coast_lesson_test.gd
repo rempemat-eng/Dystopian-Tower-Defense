@@ -37,6 +37,32 @@ func tap(key:String):
 	check(r.has_area(),key+" is on the HUD")
 	app.click(r.get_center())
 
+func check_opening():
+	# The placement card promises coverage on both approaches. Use real
+	# target selection with a single cab, independent of convoy order.
+	var g:=Game.new(STOP)
+	var site:Vector2=g.map.sites[2]
+	var pick:String=app.tutor.COAST_TOWER
+	check(pick!="mortar" and g.build(site,pick),"Works opening teaches a new fit between the first two banks")
+	var tower:Dictionary=g.towers.back()
+	var driver:=g._make_enemy(g.convoy.t,g.convoy.t.hp)
+	for i in 2:
+		var stretch:Vector2i=g.map.equipment.pockets[i]
+		var covered:=false
+		for j in range(stretch.x,stretch.y):
+			driver.distance=g.map.distances[j]
+			g._position(driver)
+			if g._target(tower)==driver:
+				covered=true
+				break
+		check(covered,"Suggested tower covers the approach at bank %d"%(i+1))
+	for mode in 3:
+		var opening:=Game.new(STOP,mode)
+		check(opening.build(site,pick) and opening.start_wave(),"Suggested first tower is affordable in "+Game.MODES[mode])
+		opening.step(110.)
+		check(opening.wave==2 and opening.phase=="build" and opening.rules.escaped==0,
+			"Suggested opening reaches the pump drill without a lost Tender in "+Game.MODES[mode])
+
 func run():
 	app=preload("res://main.tscn").instantiate()
 	app.profile_path=""
@@ -48,6 +74,7 @@ func run():
 	app.new_run(false,[STOP,1,0])
 	await refresh()
 	var live:Game=app.game
+	check_opening()
 	check(app.lesson=="place" and live.map.id=="coast","Low Tide Works starts with a build prompt")
 	tap("mortar")
 	app.click(Map.screen(live.map.sites[2]))
@@ -58,8 +85,8 @@ func run():
 		advance(1)
 		if live.phase!="wave":break
 	await refresh()
-	check(live.phase=="build" and live.wave==2 and live.towers.back().dealt>0,"Suggested placement sees real traffic and reaches the next build")
-	check(app.lesson=="flood" and app.tutor.practicing(),"Pocket drill begins before dispatch")
+	check(live.phase=="build" and live.wave==2 and live.towers.back().dealt>0,"Alternative Stovepipe placement still sees traffic and reaches the next build")
+	check(app.lesson=="flood" and app.tutor.practicing(),"Bank drill begins before dispatch")
 	if app.lesson!="flood":
 		quit(1)
 		return
@@ -100,7 +127,7 @@ func run():
 	tap("tool")
 	app.click(water)
 	app.click(water)
-	check(app.lesson=="dry" and not app.lifting and app.tutor.driver==dry,"Correct pocket resumes the train and highlights the second Tender")
+	check(app.lesson=="dry" and not app.lifting and app.tutor.driver==dry,"Correct bank resumes the train and highlights the second Tender")
 	check(drill.rules.pumped==0 and not drill.rules.flooded(0) and drill.rules.left>0,"Actual pump drains pocket one")
 	advance(26)
 	check(wet.afloat and wet.distance==beside,"Drained Tender waits off-road for a safe gap")

@@ -89,6 +89,7 @@ func _approach() -> void:
 	var bed := _car(g, "d", 10.0)
 	Recovery.step(g)
 	check(near.owner == bed.id and far.owner == -1, "Nearest reachable wreck wins regardless of creation order")
+	check(g.collect(far.id) and not g.collect(near.id) and bed.working, "A recovery crew locks only its own wreck")
 	g = _road(1, true)
 	var other := _load(g, 10.5, 1)
 	bed = _car(g, "d", 10.0)

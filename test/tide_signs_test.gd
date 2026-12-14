@@ -78,10 +78,38 @@ func _position(map:MapDef):
 	app.lifting=false
 	_check(Board.hit(app,Board.plate(map,1,true).get_center())==-1,"Passive indicators do not capture input")
 
+func _compact(map:MapDef):
+	var rules=map.rules
+	var app:={"game":{"map":map,"rules":rules},"layer":{"position":Vector2(0,3)},"lifting":false,"cursor":Vector2.ZERO}
+	_check(Board.focus_bank(app)==-1,"No countdown until a bank is inspected")
+	for i in 3:
+		var first:int=rules.START+i*rules.INTERVAL
+		var counter:=Board.plate(map,i,false)
+		var marker:=Board.visible_plate(map,i,false,-1)
+		_check(counter.get_center()==marker.get_center() and marker.get_area()<counter.get_area()*.4,"Quiet gauges use under 40 percent of the plate area")
+		app.cursor=counter.get_center()+app.layer.position
+		_check(Board.focus_bank(app)==i and Board.hit(app,app.cursor)==-1,"Hover inspects a single bank without capturing clicks")
+		rules.ticks=first-181
+		_check(Board.signal_paint(rules,i)==Board.DRY,"No premature rising arrow")
+		rules.ticks+=1
+		_check(Board.signal_paint(rules,i)==Board.WARN,"Arrow starts with the HUD forecast")
+		rules.ticks=first
+		_check(Board.signal_paint(rules,i)==Board.WET,"Waterline follows the actual shoulder")
+		rules.pumped=i
+		rules.left=1
+		_check(Board.signal_paint(rules,i)==Board.RUN,"Pumped bank takes precedence over the wet shoulder")
+		rules.left=0
+		rules.pumped=-1
+		app.lifting=true
+		app.cursor=Board.plate(map,i,true).end+app.layer.position
+		_check(Board.focus_bank(app)==i,"Full-size click target remains active at the edge")
+		app.lifting=false
+
 func _initialize():
 	quit(1)
 	var map:=MapDef.new(3)
 	_clocks(map)
 	_position(map)
+	_compact(map)
 	print("Tide signs: %d checks, %d failed"%[checks,failed])
 	quit(1 if failed else 0)

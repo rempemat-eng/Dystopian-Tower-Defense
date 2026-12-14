@@ -42,6 +42,7 @@ run_suite test/hud_test.gd
 run_suite test/quality_test.gd
 run_suite test/world_cache_test.gd
 run_suite test/hud_cache_test.gd
+run_suite test/hud_alert_test.gd
 run_suite test/effect_pool_test.gd
 run_suite test/dock_test.gd
 run_suite test/fx_test.gd
@@ -60,6 +61,7 @@ run_suite test/coast_lesson_test.gd
 run_suite test/grade_traffic_test.gd
 run_suite test/junction_test.gd
 run_suite test/wind_test.gd
+run_suite test/dust_batch_test.gd
 run_suite test/road_guide_test.gd
 run_suite test/stress_test.gd
 run_suite test/balance_test.gd

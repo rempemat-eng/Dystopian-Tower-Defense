@@ -43,6 +43,7 @@ class Readout:
 		index+=1
 
 var _readout:=Readout.new()
+var alarm:=preload("res://src/hud_alert.gd").new()
 var _plates:={}
 const PLATE_LIMIT:=128
 const Plate=preload("res://src/hud_plate.gd")
@@ -89,9 +90,11 @@ func refresh():
 			r.observe(tower.reel)
 	if game.map.equipment.has("tool"):
 		r.observe(tool_status())
-	if game.rules.has_method("pump"):
-		r.observe(ceili(game.rules.ticks/60.))
-		r.observe(ceili(game.rules.surge/60.))
+	alarm.read(game)
+	r.observe(alarm.cue)
+	r.observe(alarm.left)
+	r.observe(alarm.bank)
+	if game.fan:r.observe(app.wind.hit(app.cursor))
 	# Ground targets, moving wrecks and held reels have live context text.
 	var live:bool=app.spilling or app.chosen!="" or (not game.wrecks.is_empty() and app.on_board(app.cursor) and not app.wreck_at(app.cursor).is_empty())
 	r.observe(live)
@@ -210,43 +213,51 @@ func _draw():
 		top_bar()
 		dock()
 		if not app.tutor.practicing():
+			_crew()
 			if game.mode==0:_preview()
-			if game.challenge or game.wave>1 or game.wrecks or game.map.equipment.has("tool"): _crew()
-		elif app.lesson in ["lift","pump"]:_crew()
-		if app.lesson=="" and not app.aiming: hint()
+			if not app.lesson:_dispatch()
+		elif app.lesson in ["lift","pump","vent"]:_crew()
+		if app.lesson=="":hint()
 	_space()
 
 func tool_status() -> String:
 	return game.rules.call("tool_status",game)
 
 func _crew():
+	# Orders stay bolted below the depot at every scale and on every stop.
+	# During hands-on drills expose just the piece of kit being taught.
 	_space(Vector2.ZERO,ui_zoom())
-	var y:=85 if game.mode==0 else 48
-	if game.restriction=="manual":
-		slab(Rect2(7,y,143,29),WELL,3)
-		label(7,y+20,"%d / %d BY HAND"%[game.pickups.saved,game.map.equipment.quota],16,GOLD,143,heavy)
-	else:
-		_key("sweep",Rect2(7,y,143,29),IRON,game.sweep)
-		label(7,y+20,"[V]   CREW   "+("ON" if game.sweep else "OFF"),16,STAMP if game.sweep else PAPER,143,heavy)
-	if game.map.equipment.has("tool"):
-		var tool:Dictionary=game.map.equipment.tool
-		var state:="PICK" if app.lifting else tool_status()
-		_key("tool",Rect2(157,y,178,29),IRON)
-		label(167,y+20,"[%s]   %s"%[tool.key,tool.label],16,CHALK,-1,heavy)
-		slab(Rect2(254,y+4,76,20),WELL,3)
-		label(254,y+20,state,15,SUB if state=="SPENT" else GOLD,76,heavy)
-	if game.rules.has_method("pump") and not app.tutor.practicing():
-		var soon:=0
-		for i in [1,2]:
-			if game.rules.wait(i)<game.rules.wait(soon):soon=i
-		var forecast:="TIDE   /   %d IN %ds"%[soon+1,ceili(game.rules.wait(soon)/60.)]
-		if game.rules.surge:forecast="SURGE   /   %ds"%ceili(game.rules.surge/60.)
-		slab(Rect2(7,y+32,143,24),WELL,3)
-		label(7,y+50,forecast,16,AQUA,143,heavy)
-	if game.wave>=Game.REPAIR_WAVE:
-		# Anchor under the speed controls, clear of dispatch banners and tools.
-		_space(Vector2(1280,0),ui_zoom())
-		_repair_plate(1073,48)
+	var y:=50
+	var practice:bool=app.tutor.practicing()
+	var x:=7
+	if not practice:
+		var r:=Rect2(x,y,130,30)
+		if game.restriction=="manual":
+			slab(r,WELL,3)
+			label(x,y+21,"%d / %d BY HAND"%[game.pickups.saved,game.map.equipment.quota],16,GOLD,130,heavy)
+		else:
+			_key("sweep",r,IRON,game.sweep)
+			label(x,y+21,"[V]  CREW   "+("ON" if game.sweep else "OFF"),16,STAMP if game.sweep else PAPER,130,heavy)
+	x+=135
+	if game.fan or game.map.equipment.has("tool"):
+		var state:String
+		var nameplate:String
+		if game.fan:
+			state="SET" if app.aiming else "AIM" if game.phase=="build" else "RUNNING"
+			if game.restriction=="fixed":state="FIXED"
+			nameplate="[G]   FAN"
+		else:
+			var tool:Dictionary=game.map.equipment.tool
+			state="PICK" if app.lifting else tool_status()
+			nameplate="[%s]  %s"%[tool.key,tool.label]
+		var ready:=state in ["AIM","SET","READY","PICK"]
+		var active:bool=app.lifting or app.aiming
+		_key("aim" if game.fan else "tool",Rect2(x,y,150,30),IRON,active)
+		label(x+9,y+21,nameplate,16,STAMP if active else CHALK,-1,heavy)
+		slab(Rect2(x+77,y+4,68,21),WELL,3)
+		label(x+77,y+20,state,15,GOLD if ready else SUB,68,heavy)
+		x+=155
+	if not practice and game.wave>=Game.REPAIR_WAVE:_repair_plate(x,y)
 	_space()
 
 func repair_status() -> String:
@@ -256,7 +267,7 @@ func repair_status() -> String:
 
 func repair_hint() -> String:
 	if game.repairs>=game.repair_limit():return "All depot repairs used this run."
-	if game.water>=game.starting_water():return "Depot full    /    Holds %d water"%game.starting_water()
+	if game.water>=game.starting_water():return "J    /    Spend scrap to restore 1 water. Depot full at %d."%game.starting_water()
 	var cost:int=game.repair_cost()
 	var text:="Repair %d of %d    /    Spend %d scrap to restore 1 water"%[game.repairs+1,game.repair_limit(),cost]
 	if game.scrap<cost:text+="    /    Need %d more scrap"%(cost-game.scrap)
@@ -264,26 +275,51 @@ func repair_hint() -> String:
 
 func _repair_plate(x:int,y:int):
 	var ready:bool=game.can_repair()
-	_key("repair",Rect2(x,y,200,29),AQUA if ready else IRON)
-	label(x+10,y+20,"[J]  +1 WATER",16,STAMP if ready else SUB,-1,heavy)
-	# Three punched slots mark repairs remaining on this run.
-	for i in game.repair_limit():
-		var center:=Vector2(x+106+i*8,y+14)
-		draw_line(center+Vector2(1,-6),center+Vector2(-2,6),STAMP if i<game.repairs else CHALK,4)
-	slab(Rect2(x+133,y+4,62,20),WELL,3)
+	_key("repair",Rect2(x,y,165,30),AQUA if ready else IRON)
+	label(x+8,y+21,"[J]  +1 WATER",16,STAMP if ready else SUB,-1,heavy)
+	slab(Rect2(x+101,y+4,59,21),WELL,3)
 	var status:=repair_status()
 	if status.is_valid_int():
-		nut(x+146,y+14,7,GOLD if ready else SUB)
-		label(x+154,y+20,status,16,GOLD if ready else ORANGE,36,heavy)
-	else:label(x+133,y+20,status,15,SUB,62,heavy)
+		nut(x+113,y+14,7,GOLD if ready else SUB)
+		label(x+122,y+20,status,16,GOLD if ready else ORANGE,36,heavy)
+	else:label(x+101,y+20,status,15,SUB,59,heavy)
 
 func _preview():
 	var group:String=game.preview_train()
-	if group.is_empty():return
-	_space(Vector2(0,0),ui_zoom())
-	_enamel(Rect2(7,50,61+group.length()*30,32),BASE)
-	label(16,71,"NEXT",15,GOLD,-1,heavy)
-	for i in group.length(): portrait(vehicle_slot(game.convoy[group[i]]),60+30*i,51,29)
+	if group.is_empty() or app.lesson!="":return
+	_space(Vector2(1280,0),ui_zoom())
+	var pitch:=mini(27,212/group.length())
+	var x:=1273-58-group.length()*pitch
+	_enamel(Rect2(x,50,1273-x,30),BASE)
+	label(x+9,71,"NEXT",15,GOLD,-1,heavy)
+	for i in group.length(): portrait(vehicle_slot(game.convoy[group[i]]),x+52+pitch*i,65-pitch/2,pitch)
+	_space()
+
+func _dispatch():
+	# The launch card gives way to the next deadline. Keep this space
+	# clear of commands at 115% and clear of the Relief train on the right.
+	alarm.read(game)
+	var text:String=alarm.text(game)
+	var opening:bool=app.wave_intro>0 and game.phase=="wave" and alarm.cue in ["","tide"]
+	var tint:=ORANGE
+	var y:=50.
+	if opening:
+		var slide:=sin(PI*.5*clampf(minf(app.wave_intro,1.55-app.wave_intro)/.24,0,1))
+		y=45.+slide*5.
+		if y<=45:return
+		text="WAVE  %02d    /    %s    /    %d INBOUND"%[game.wave,game.waves[game.wave-1].name.to_upper(),_dispatch_size]
+		tint=GOLD
+	elif not text:return
+	elif alarm.cue=="tide":tint=GOLD if alarm.left<=3 else AQUA
+	elif alarm.cue=="surge":tint=AQUA
+	var width:=heavy.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,17).x+38
+	var zoom:=minf(ui_zoom(),380./width)
+	_space(Vector2(734,0),zoom)
+	var x:=734.-width*.5
+	slab(Rect2(x,y,width,30),WELL)
+	for side in [-1,1]:
+		box(732+side*(width/2-7),y+7,4,16,tint)
+	label(x,y+21,text,17,tint,width,heavy)
 	_space()
 
 func title():
@@ -322,6 +358,7 @@ func title():
 		var r:=Rect2(66,y,270,41)
 		_key(key,r,BASE,i==0)
 		label(83,y+29,titles[i],23,DARK if i==0 else PAPER,-1,heavy)
+		if key=="help":label(230,y+27,"[L]",17,GOLD,58)
 		if key=="continue" and app.save_wave>0:
 			var site:String=["PASS","CUT","SALT","WORKS"][app.profile.checkpoint.get("stop",0)]
 			label(184,y+27,"%s  /  WAVE %02d"%[site,app.save_wave],15,DARK,110)
@@ -329,10 +366,11 @@ func title():
 			_triangle(Vector2(306+(5 if controls[key].has_point(app.cursor) else 0),y+20),10,DARK if i==0 else GOLD)
 		y+=46
 	_key("sound",Rect2(66,y+9,101,32),BASE)
-	label(66,y+31,"SOUND   "+("OFF" if app.muted else "ON"),15,PAPER,101)
+	label(66,y+31,"[M]   "+("UNMUTE" if app.muted else "MUTE"),15,PAPER,101)
 	_key("credits",Rect2(177,y+9,159,32),BASE)
 	label(177,y+31,"ENDING  /  CREDITS" if app.profile.seen_ending else "CREDITS",15,PAPER,159)
-	label(350,y+31,"V0.8",16,PAPER)
+	label(349,377,"SPACE    /    ENTER",16,PAPER)
+	label(350,y+31,"1.0 RC1",16,PAPER)
 	survey.badge(self)
 
 static func vehicle_slot(spec:Dictionary)->int:
@@ -630,7 +668,7 @@ func dock():
 	var left:=x+(40 if wide else 47)
 	_key("spill",Rect2(x,651,139 if wide else 152,65),IRON,app.spilling)
 	_valve(x+21 if wide else x+26,682,available)
-	label(left,678,"SPILLWAY",19,STAMP if app.spilling else CHALK,95,heavy)
+	label(left,678,"[B]  SPILLWAY",17,STAMP if app.spilling else CHALK,95,heavy)
 	label(left,698,spill_status(),15,STAMP if app.spilling else (GOLD if available else IVORY),95,font)
 	x=949 if wide else 1095
 	var w:=160 if wide else 180
@@ -663,7 +701,7 @@ func spill_status() -> String:
 	if game.water<=game.spill_cost(): return "LAST WATER"
 	if game.phase!="wave": return "IN WAVE"
 	if not game.charged: return "SPENT"
-	return "AIM AT ROAD" if app.spilling else ("B    /    FREE" if game.free_spill else "B    /    %d WATER"%game.spill_cost())
+	return "AIM AT ROAD" if app.spilling else ("FREE" if game.free_spill else "%d WATER"%game.spill_cost())
 
 func priority_hint(t:Dictionary) -> String:
 	match t.type:
@@ -749,7 +787,7 @@ func workshop(t:Dictionary):
 	_key("sell",Rect2(at,653,84,28),RUST)
 	label(at,673,"SELL  +%d"%t.refund,16,CHALK,84)
 	_key("close",Rect2(at,686,84,28),IRON)
-	label(at,706,"BACK",16,CHALK,84)
+	label(at,706,"ESC  BACK",16,CHALK,84)
 
 func unclaimed_value() -> int:
 	var total:=0
@@ -762,6 +800,16 @@ func vehicle_hint(id:int)->String:
 	var spec:Dictionary=game.convoy.values()[id]
 	var wave:Dictionary=game.waves[game.wave-1]
 	return "%s    /    %d left    /    %d HP    /    %d water      •      %s"%[vehicle_name(spec),lineup_counts()[spec.type],roundi(spec.hp*wave.scale),spec.damage,behavior(id)]
+
+func equipment_hint()->String:
+	if game.fan:
+		if game.restriction=="fixed":return "Challenge    /    Fixed fan. Its wind still clears dust and stops bike sprints."
+		if app.aiming:return "Click to set the fan    /    Cover the road to clear dust and stop bike sprints. Esc cancels."
+		return "G    /    Aim between waves. Wind clears dust and stops bike sprints in the highlighted area."
+	if game.restriction=="dry":return "Challenge    /    No sump pump. The Spillway stays available."
+	if game.rules.has_method("pump"):
+		return "C    /    Dry one numbered bank for 16 s each wave. The Spillway still works there."
+	return "C    /    Once per wave, lift one loose wreck for %d scrap. Lifting clears the jam."%Game.WRECK_CAP
 
 func hint():
 	var key:=hit(app.cursor)
@@ -788,9 +836,8 @@ func hint():
 		if t.level==1:
 			msg+="    •    Level 3    /    "+game.tower_paths(t.type)[branch].cap_name
 		if t.upgrade_cost>game.scrap: msg+="     /     Need %d more scrap"%(t.upgrade_cost-game.scrap)
-	elif key=="tool":
-		var tool:Dictionary=game.map.equipment.tool
-		msg="Challenge    /    No sump pump. The Spillway stays available." if game.restriction=="dry" else "%s    /    %s    •    %s"%[tool.key,tool.get("hint",tool.label),tool_status()]
+	elif key in ["aim","tool"] or (game.fan and (app.aiming or app.wind.hit(app.cursor))):
+		msg=equipment_hint()
 		tint=GOLD
 	elif key=="sweep":
 		msg="V   /   Crew banks a wreck after 3 clear seconds. Click if a Picker or heavy is within 5 m behind."
@@ -820,7 +867,7 @@ func hint():
 			msg="Starting now discards %d scrap. Click each wreck to recover it first."%unclaimed_value()
 			tint=ORANGE
 	elif key=="spill":
-		msg="One spill per wave    /    Cut cables, stop rams, slow traffic 70%%    /    %s s on road, %s s on blue grates"%[game.spill_seconds(false),game.spill_seconds(true)]
+		msg="B    /    One spill per wave    /    Cut cables, stop rams, slow traffic 70%%    /    %s s on road, %s s on blue grates"%[game.spill_seconds(false),game.spill_seconds(true)]
 		if game.water<=game.spill_cost(): msg="Keep the last water in the depot"
 		elif not game.charged: msg="Spillway recharges next wave"
 		tint=GOLD
@@ -861,7 +908,7 @@ func hint():
 		msg=app.notice
 		tint=GOLD
 	elif game.mode==2 and game.wave==10 and game.charged and app.selected<0:
-		msg="Drought    /    Spill on the first boss warning to prevent 36 extra plates."
+		msg="Drought    /    Spill on the first boss warning to prevent %d extra plates."%Game.DROUGHT_PLATES
 	elif game.phase=="build" and game.wave==1 and game.towers.size()<=1 and app.selected<0:
 		msg="Cover both grades.   G aims the fan between waves." if game.fan else "Protect the water depot.   Drag a tower onto open ground to build."
 		if game.map.equipment.has("piled"):msg="Seven foundations    /    Drag a tower to a numbered pad."
@@ -871,18 +918,6 @@ func hint():
 		_space(Vector2(640,720),minf(ui_zoom(),1240./w))
 		slab(Rect2(640-w/2,606,w,33),Color("1b1821f2"))
 		label(0,629,msg,18,tint,1280)
-	if app.wave_intro>0 and game.phase=="wave":
-		_space(Vector2(640,0),ui_zoom())
-		var slide:=sin(PI*.5*clampf(minf(app.wave_intro,1.55-app.wave_intro)/.24,0,1))
-		var y:float=-6+slide*68
-		if y<=45:return
-		var wave:Dictionary = game.waves[game.wave-1]
-		var caption:="WAVE  %02d    /    %s    /    %d VEHICLES"%[game.wave,wave.name.to_upper(),wave.formation.replace(" ","").length()]
-		var width:=font.get_string_size(caption,HORIZONTAL_ALIGNMENT_LEFT,-1,20).x+52
-		slab(Rect2(640-width/2,y,width,36),INK)
-		for side in [-1,1]:
-			box(638+side*(width/2-7),y+8,4,20,ORANGE)
-		label(0,y+25,caption,20,GOLD,1280)
 
 func frame(x,y,w,h,heading):
 	slab(Rect2(x-3,y,w+6,h+6),DARK,9)
@@ -926,31 +961,37 @@ func field_notes() -> Array:
 
 func behavior(i:int) -> String:
 	var spec:Dictionary=game.convoy.values()[i]
+	if spec.type=="boss" and game.mode==2:return "Spill on first warning or face %d extra plates."%Game.DROUGHT_PLATES
 	if spec.has("hint"): return spec.hint
-	if spec.type=="boss" and game.mode==2:return "Spill on first warning or face 36 extra plates."
 	if spec.type=="kite" and game.fan: return "Cuts over the kilns. Flies high from wave %d."%game.map.high_from
 	if spec.type=="tipper": return "Dust blocks direct ground shots beyond 3 m."
 	if spec.type=="scrapper": return "Hooks in %s s. Break its cable to free the load."%game.hook_seconds
 	if spec.type=="bike": return "Passes jams. Faster on shoulders from wave %d."%game.map.shoulder_run
 	return BEHAVIOR[vehicle_slot(spec)-5] if vehicle_slot(spec)<12 else ""
 
+func guide_behavior(index:int)->String:
+	var spec:Dictionary=game.convoy.values()[index]
+	if not app.profile.knows("v:"+spec.get("machine",spec.type)):return ""
+	return behavior(index)
+
 func guide():
 	frame(175,58,930,603,"QUICK HELP     /     "+game.map.title.to_upper())
 	button("catalog",734,71,219,"L    /    FIELD GUIDE")
-	button("resume",963,71,118,"BACK")
+	button("resume",963,71,118,"ESC   BACK")
 	var step:=58 if game.convoy.size()==8 else 66
 	for i in game.convoy.size():
 		var y:int=124+i*step
 		var spec:Dictionary=game.convoy.values()[i]
 		if i%2==0: box(196,y,456,step-1,WELL)
-		if not app.profile.knows("v:"+spec.get("machine",spec.type)):
+		var note:=guide_behavior(i)
+		if not note:
 			label(270,y+36,"NOT YET SEEN",16,SUB)
 			continue
 		portrait(vehicle_slot(spec),196,y,step-1)
 		var heading:=vehicle_name(spec).to_upper()
 		label(270,y+23,heading,19,ICE if spec.type=="kite" else GOLD)
 		label(525,y+23,"-%d WATER"%spec.damage,15,SUB,108)
-		label(270,y+44,behavior(i),17,PAPER,-1,book)
+		label(270,y+44,note,17,PAPER,-1,book)
 		if spec.type=="boss" and step==66: label(270,y+63,"Wrecks refill 4 one-hit plates. Spillway stops rams.",16,SUB,-1,book)
 	var y:=143
 	for row in field_notes():
@@ -960,7 +1001,7 @@ func guide():
 			label(680,y,row[j],18,PAPER,-1,book)
 		y+=31
 	box(197,594,880,1,EDGE)
-	label(0,620,"Space   Start wave       F   Speed       P   Pause       M   Sound       H   Quick help       F11   Full screen",17,PAPER,1280)
+	label(0,620,"Space   Start wave       F   Speed       P   Pause       M   Sound       H   Quick help       F11   Full screen       F3   Performance",17,PAPER,1280)
 	label(0,642,"%s     /     Esc   Pause or cancel     /     Right-click or Ctrl + click on Mac to cancel"%("Manual salvage only" if game.restriction=="manual" else "V   Auto-collect safe wrecks"),17,SUB,1280)
 
 # The running ledger and the final accounts share one signed breakdown.
@@ -1000,7 +1041,7 @@ func ledger():
 	var w:Dictionary=game.pickups
 	label(432,543,"WRECKS    /    %d SAVED    /    %d STOLEN    /    %d REBUILT"%[w.saved,w.stolen,w.rebuilt],17,IVORY,416)
 	label(432,564,"%d CRUSHED    /    %d LEFT BEHIND"%[w.crushed,w.discarded],17,SUB,416)
-	button("resume",436,582,408,"BACK",true)
+	button("resume",436,582,408,"ESC    /    BACK",true)
 
 # Enamel fascia with pressed screws and a folded hazard stripe. The sill is
 # shared by the scale selector, pause controls and the end of a shift.
@@ -1137,6 +1178,15 @@ func _gauge(p:Vector2,amount:int,progress:float):
 	draw_line(p+needle*51,p+needle*72,CHALK,3)
 	for s in [-1,1]: _stud(p.x+43*s,p.y+45)
 
+func objective_line()->String:
+	if game.challenge:
+		if game.restriction=="manual":return "CHALLENGE    /    %d OF %d BY HAND"%[game.pickups.saved,game.map.equipment.quota]
+		return "CHALLENGE    /    "+survey.ORDERS[game.map.id].to_upper()
+	var status:="ON TRACK" if game.challenge_met() else "MISSED"
+	if game.map.goal>0:status="%d SAVED"%game.pickups.saved
+	elif game.fan and game.wave<game.waves.size():status="PENDING"
+	return "WATER GOAL    %d       •       %s    /    %s"%[game.map.star_water,game.map.objective,status]
+
 func pause_panel():
 	_fascia(Rect2(286,127,708,466),"PAUSED",game.map.title.to_upper())
 	var wave:Dictionary=game.waves[game.wave-1]
@@ -1147,9 +1197,9 @@ func pause_panel():
 	nut(382,487,12,GOLD)
 	label(405,495,"%d   SCRAP"%game.scrap,22,GOLD)
 	box(604,223,1,294,EDGE)
-	button("resume",632,226,325,"RESUME",true)
+	button("resume",632,226,325,"P    /    RESUME",true)
 	button("settings",632,275,325,"SETTINGS")
-	button("help",632,324,325,"FIELD GUIDE")
+	button("help",632,324,325,"L    /    FIELD GUIDE")
 	if app.quality.tier==2:
 		button("shadows",632,373,325,"CAST SHADOWS     /     "+("ON" if app.rigs.sun.shadow_enabled else "OFF"))
 	else:
@@ -1159,7 +1209,8 @@ func pause_panel():
 	button("menu",632,471,325,"MAIN MENU")
 	box(323,530,634,1,EDGE)
 	var copy:="Continue restores the start of this wave." if game.phase=="wave" else "Continue restores your latest build."
-	label(286,561,copy,18,SUB,708,book)
+	label(286,550,objective_line(),17,GOLD,708)
+	label(286,571,copy,18,SUB,708,book)
 
 func _best_tower(best:Dictionary):
 	var hub:=Vector2(536,301)

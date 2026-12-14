@@ -134,6 +134,8 @@ func _navigation() -> void:
 			_r(0x645871,1023+i*36,y,30,3)
 			var part := 1. if i<page else (age/PAGE_SECONDS if i==page else 0.)
 			_r(0x73e8d4,1023+i*36,y,30*part,3)
+	_r(INK,862,676,374,27,.88)
+	_text(875,695,"CLICK  /  SPACE  /  ENTER  /  RIGHT      •      ESC   "+("CLOSE" if page==CREDITS else "CREDITS"),16,LIGHT,false)
 	var action: String = ["NEXT","NEXT","CREDITS","DONE"][page]
 	draw_string(HEAVY,Vector2(1120,y+8),action,HORIZONTAL_ALIGNMENT_RIGHT,81,19,_c(LIGHT))
 	_l(FLAME,3,[1212,y-6,1219,y+1,1212,y+8])

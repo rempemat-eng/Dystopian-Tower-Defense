@@ -29,7 +29,7 @@ var guide_origin:=""
 
 func _discover():
 	if game.wave>=Game.REPAIR_WAVE and not profile.knows("e:REPAIR"):game.sightings["e:REPAIR"]=true
-	if (game.sweep or game.wave>=2 or game.wrecks or game.map.equipment.has("tool")) and not profile.knows("e:CREW"):game.sightings["e:CREW"]=true
+	if game.restriction!="manual" and not profile.knows("e:CREW"):game.sightings["e:CREW"]=true
 	var changed:=false
 	for key in game.sightings:
 		if profile.discover(key):changed=true
@@ -173,7 +173,9 @@ func _apply_graphics():
 	effect_pool.advance(0.,tier)
 	if title_scene:title_scene.set_quality(tier,cast)
 	elif modal!="":rigs.render_target_update_mode=SubViewport.UPDATE_ONCE
-	if diagnostics.visible:diagnostics.refresh()
+	if diagnostics.visible:
+		diagnostics.refresh()
+		diagnostics.queue_redraw()
 	overlay.queue_redraw()
 
 func _update_pref(key:String):

@@ -665,7 +665,8 @@ func _route():
 	h._space(Vector2(19,17),z)
 	h._enamel(Rect2(19,17,266,55),h.BASE)
 	h._drop(Vector2(49,43),h.AQUA)
-	h.label(74,54,"THE WATER MAIN",28,h.CHALK,-1,h.heavy)
+	h.label(74,44,"THE WATER MAIN",24,h.CHALK,-1,h.heavy)
+	h.label(74,63,"BEST ACROSS ALL MODES",15,h.GOLD,-1,h.font)
 	h._stud(272,28)
 	h._stud(272,60)
 	h._space(Vector2(1261,17),z)
@@ -673,7 +674,7 @@ func _route():
 	h._star(Vector2(1028,41),14,true)
 	h.label(1047,49,_star_count(h.app.profile.total_stars()),19,h.CHALK,71,h.heavy)
 	h._key("resume",Rect2(1132,17,129,50),h.BASE)
-	h.label(1132,50,"BACK",21,h.CHALK,129,h.heavy)
+	h.label(1132,49,"ESC   /   BACK",17,h.CHALK,129,h.heavy)
 	for i in JOINTS.size(): _stop(i)
 	_footer()
 
@@ -782,7 +783,8 @@ func _footer():
 	h.label(x+57,y+116,FITS[h.app.fitting],17,h.IVORY)
 	h._triangle(Vector2(w-49,y+101),8,h.CHALK)
 	h._key("depart",Rect2(x,y+136,span,52),h.GOLD)
-	h.label(x,y+170,"START CHALLENGE" if challenge else "START RUN",23,h.STAMP,span-21,h.heavy)
+	h.label(x,y+160,"START CHALLENGE" if challenge else "START RUN",21,h.STAMP,span-21,h.heavy)
+	h.label(x,y+179,"SPACE   /   ENTER",15,h.STAMP,span-21,h.font)
 	h._triangle(Vector2(w-51,y+162),9,h.STAMP)
 
 func _flag(p:Vector2,paint:Color):
@@ -830,7 +832,7 @@ func _shop():
 	for i in FITS.size():
 		_fitting(i)
 	h.label(139,623,"EQUIPPED     /     "+FITS[h.app.fitting],19,h.IVORY,-1,h.heavy)
-	h.button("route",806,596,334,"BACK TO THE LINE",true)
+	h.button("route",806,596,334,"ESC    /    BACK TO THE LINE",true)
 
 func _fitting(i:int):
 	var x:=136+i%2*512

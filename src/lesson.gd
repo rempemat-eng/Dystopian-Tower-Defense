@@ -3,6 +3,7 @@ extends Node2D
 ## suspension, salvage, cable and water rules without touching the run.
 const Game=preload("res://src/game.gd")
 const Map=Game.Map
+const COAST_TOWER:="repeater"
 const HEAD=preload("res://art/fonts/barlow-900.ttf")
 const BODY=preload("res://art/fonts/barlow-condensed.ttf")
 const INK=Color("291d23")
@@ -322,9 +323,11 @@ func _draw():
 			if coast:
 				header="01   /   COVER THE TIDE ROAD"
 				if not app.chosen:
-					task="Pick Stovepipe below or choose another tower."
-					_card("mortar")
-				else:task="Build on the marked spot or find another opening."
+					task="Try a second Ratchet between banks 1 and 2."
+					_card(COAST_TOWER)
+				elif app.chosen==COAST_TOWER:
+					task="Click the ring to cover both approaches."
+				else:task="Click open ground. Keep the banks clear."
 				_focus(Map.screen(app.game.map.sites[2]),34,GOLD)
 			elif salt:
 				header="01   /   COUNT THE AXLES"
@@ -343,10 +346,10 @@ func _draw():
 			else:
 				header="01   /   COVER THE BEND"
 				if not app.chosen:
-					task="Pick Stovepipe below or choose another tower."
+					task="Try Stovepipe. Its blast hits harder in jams."
 					_card("mortar")
 				else:
-					task="Click open sand. The marked spot covers two turns."
+					task="Click open sand. The ring covers two turns." if app.chosen=="mortar" else "Click open sand beside the bend."
 				_focus(Map.screen(app.game.map.sites[2]),34,GOLD)
 		"launch":
 			header="01   /   FIRST SHIFT"
@@ -358,7 +361,7 @@ func _draw():
 			cue=PIPE
 			_focus(Map.screen(Vector2(driver.x,driver.z))-Vector2(0,8),38,PIPE)
 		"pump":
-			header="03   /   DRAIN POCKET 1"
+			header="03   /   DRAIN BANK 1"
 			if app.lifting:
 				task="Click bank 1 or the water in the ring." if not warn else "Try the ring on the flooded left bank."
 			else:
@@ -400,11 +403,13 @@ func _draw():
 			_focus(Map.screen(Vector2(driver.x,driver.z)),34,GOLD)
 		"vent":
 			header="03   /   CLEAR THE SCALES"
-			task="Press G or click the fan to turn it before dispatch."
+			task="Press G or select Fan. Aim before dispatch."
 			if app.aiming:
 				task="Click the ring to blow the dust off the bridge." if not warn else "Cover the ring with the fan’s wedge."
 				_focus(aim,32,PIPE)
-			else:_focus(Map.screen(Vector2(app.game.fan.x,app.game.fan.z)),45,PIPE)
+			else:
+				_card("aim")
+				_focus(Map.screen(Vector2(app.game.fan.x,app.game.fan.z)),45,PIPE)
 			cue=PIPE
 		"swept":
 			header="04   /   FAN SET"
@@ -444,10 +449,10 @@ func _draw():
 	if live and app.game.fan:foot="Practice    /    Keep this aim or adjust before wave 2"
 	if coast and live:
 		if step=="flood":foot="Practice    /    Tenders pass on flooded shoulders."
-		elif step=="pump":foot="Practice paused    /    Dry one pocket for 16 seconds."
+		elif step=="pump":foot="Practice paused    /    Dry one bank for 16 seconds."
 		else:foot="Stranded Tenders rejoin the road at the first gap."
 	if salt:
-		if step=="release":foot="Practice paused    /    A working flatbed blocks all pickups."
+		if step=="release":foot="Practice paused    /    The flatbed has locked this wreck."
 		elif live:foot="Practice    /    Water, scrap and crane charges reset."
 		elif step=="place":foot="Every third ground arrival pulses the whole pad."
 	draw_string(BODY,anchor+Vector2(19,87),foot,HORIZONTAL_ALIGNMENT_LEFT,-1,16,Color("d2b29a"))

@@ -41,12 +41,12 @@ const VEHICLE_NOTES={
 		"Aim the fan before dispatch. Overhead blasts and shots at air targets ignore dust."],
 	"rake":["Blows chalk across both grades near the scales. Spill in the 2.5 s warning to stop it.",
 		"Aim the fan at the merge. On Drought, spill on the 2 s opening warning to prevent 36 plates."],
-	"flatbed":["Locks one wreck for 2.5 s and rebuilds it into a fresh Buggy. No pickup works during the repair.",
+	"flatbed":["Locks one wreck for 2.5 s and rebuilds it into a fresh Buggy. Only that wreck is locked.",
 		"Soak or destroy the flatbed, then collect. Each flatbed gets just one attempt."],
 	"jack":["Marks a loose wreck for lifting. A successful lift adds eight armor plates.",
 		"Bank before lift. On Drought, spill on the 2 s opening warning to prevent 36 plates."],
 	"tender":["Passes slow traffic on a flooded shoulder at 5.25 m/s. It waits for room before merging.",
-		"Dry the pocket before the convoy arrives. Cover the shoulder if the pump is spent."],
+		"Dry the bank before the convoy arrives. Cover the shoulder if the pump is spent."],
 	"tug":["The tug floods all banks for 10 s. Spill on it during the 2.5 s warning to keep the gates shut.",
 		"Pump a bank. On Drought, spill on the 2 s opening warning to prevent 36 plates."]
 }
@@ -290,11 +290,11 @@ func _draw():
 		else:_sealed()
 	draw_line(Vector2(157,608),Vector2(1123,608),EDGE,1)
 	_txt(158,636,"1–4    SECTIONS",16,IVORY)
-	_txt(322,636,"TAB    NEXT SECTION",16,IVORY)
+	_txt(295,636,"LEFT / RIGHT    OR    TAB    CHANGE SECTION",16,IVORY)
 	if page:
-		_txt(527,636,"UP / DOWN    BROWSE",16,IVORY)
-		_txt(736,636,"BASE VALUES",16,SUB)
-	_txt(907,636,"L    CLOSE FIELD GUIDE",16,IVORY)
+		_txt(610,636,"UP / DOWN    BROWSE",16,IVORY)
+		_txt(805,636,"BASE VALUES",16,SUB)
+	_txt(942,636,"L / H    CLOSE GUIDE",16,IVORY)
 	for x in [147,1132]:_rivet(Vector2(x,641))
 
 func _basics():

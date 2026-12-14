@@ -25,6 +25,7 @@ func run():
 	root.add_child(app)
 	current_scene=app
 	app.set_process(false)
+	app.prefs.muted=true
 	app.sound.mute(true)
 	for i in 4:app.profile.set_lesson_complete(i)
 	ui=app.overlay

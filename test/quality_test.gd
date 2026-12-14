@@ -47,9 +47,11 @@ func run():
 	var saved=Profile.new(app.profile_path)
 	check(saved.prefs.graphics==0 and not saved.prefs.auto_graphics,"Persist both settings")
 	app.action("resume")
+	app.diagnostics.toggle()
 	for stop in 4:
 		app.profile.set_lesson_complete(stop,true)
 		app.new_run(false,[stop,1,0])
+		check(app.profile.knows("e:CREW"),"Crew is visible from the opening setup")
 		app.action("speed")
 		app.action("launch")
 		app._process(.1)
@@ -64,6 +66,7 @@ func run():
 			await process_frame
 			check(app.rigs.size==Quality.SIZES[tier] and app.effects_layer.tier==tier,"World and effects")
 			check(app.rigs.sun.shadow_enabled==(tier==2),"Only High uses directional shadows")
+			check(Quality.NAMES[tier].to_upper() in app.diagnostics.renderer,"F3 shows active preset")
 			check(app.ink.get_shader_parameter("detail")==tier,"Ink preset")
 			check((Vector2(app.rigs.size)*app.layer.scale).is_equal_approx(Vector2(1280,720)),"Clicks and overlay in native coordinates")
 			check(app.game._spawn_in==ticks and app.profile.checkpoint==checkpoint,"No simulation or checkpoint changes in Settings")

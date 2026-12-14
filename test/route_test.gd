@@ -68,6 +68,9 @@ func run():
 	for title in Route.FITS: fits(title,ui.heavy,21,181)
 	fits("CHALLENGE  /  999999 WINS",ui.heavy,19,244)
 	fits("START CHALLENGE",ui.heavy,23,218)
+	fits("ESC   /   BACK",ui.heavy,17,129)
+	fits("BEST ACROSS ALL MODES",ui.font,15,190)
+	fits("SPACE   /   ENTER",ui.font,15,218)
 	fits(Route._best_water({"stars":3,"water":20}),ui.font,15,126)
 	for title in Route.STOPS: fits(title,ui.heavy,22,232)
 	for note in Route.NOTES:
