@@ -18,12 +18,12 @@ Import `project.godot` in **Godot 4.7.2 Standard**. Wait for asset import and pr
 | Esc | Deselect, go back or pause |
 | F11 or Ctrl + Cmd + F | Toggle full screen |
 
+The first nine clears pay 50 each. A Bowser leaves a wreck that slows traffic for eight seconds. Pickers can steal it. If it expires or the wave ends, you receive just 12. Tow hook marks pay separately on a kill. Selling returns 65% of the total invested, rounded down.
+
 ## Check from the project directory
 
 ```sh
 bash test/check.sh
 ```
 
-Engine and font notices are in `GODOT-NOTICES.txt` and `art/fonts/`.
-
-The first nine clears pay 50 each. A Bowser leaves a wreck that slows traffic for eight seconds. Pickers can steal it. If it expires or the wave ends, you receive just 12. Tow hook marks pay separately on a kill. Selling returns 65% of the total invested, rounded down.
+Engine and font notices are in `GODOT-NOTICES.txt` and `art/fonts/`. See [macOS export and verification](tools/README.md) for the universal build.
