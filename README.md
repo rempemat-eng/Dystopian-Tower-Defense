@@ -27,3 +27,5 @@ bash test/check.sh
 ```
 
 Engine and font notices are in `GODOT-NOTICES.txt` and `art/fonts/`. See [macOS export and verification](tools/README.md) for the universal build.
+
+[Read the 0.3 review, screenshots and feature audit](REVIEW.md)
