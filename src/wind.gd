@@ -12,6 +12,10 @@ const CHALK:=Color("fff6ce")
 const SLATE:=Color("504453")
 const HIT_RADIUS:=42.
 @onready var app=get_parent()
+# FX reserves these rectangles before placing optional HP and payout labels.
+var markers: Array[Rect2] = []
+var _silhouettes: Array[Rect2] = []
+var _previous := PackedVector2Array()
 
 func _origin()->Vector2:
 	return Vector2(app.game.fan.x,app.game.fan.z)
@@ -33,6 +37,11 @@ func angle(screen_point:Vector2)->float:
 	return offset.angle() if offset.length_squared()>.00001 else app.game.fan.angle
 
 func _draw():
+	_previous.clear()
+	for marker in markers:
+		if marker.size.x<=28: _previous.append(marker.get_center())
+	markers.clear()
+	_silhouettes.clear()
 	var g=app.game
 	if g.fan.is_empty() or app.modal!="": return
 	var p:=Map.screen(_origin())
@@ -157,6 +166,7 @@ func _gusts(origin:Vector2,a:float,tint:Color):
 		var side:=step.orthogonal().normalized()
 		var arc:=sin(t*PI)
 		var nose:=origin+step*lerpf(1.3,Game.FAN_RANGE,t)-Vector2(0,21*(1.-t))
+		if not _silhouettes.is_empty() and _blocked(Rect2(nose-Vector2(8,6),Vector2(16,12))): continue
 		var tail:=nose-step*arc*(1.3+.21*i)
 		var elbow:=nose.lerp(tail,.33)+side*(1.5*arc)
 		draw_colored_polygon([tail,elbow+side*1.6,nose,elbow-side*1.6],Color(tint if i%2 else ICE,.90*arc))
@@ -178,7 +188,52 @@ func _scour(origin:Vector2,tint:Color):
 			if i%3==0:
 				draw_line(next-axis*(6.+27.*sin(PI*t)),next,Color(tint,1.-t),2)
 
+func _blocked(box: Rect2) -> bool:
+	for actor in _silhouettes:
+		if box.intersects(actor): return true
+	for other in markers:
+		if box.intersects(other): return true
+	return false
+
+func _keep_clear() -> void:
+	for e in app.game.enemies:
+		var p:=Map.screen(Vector2(e.x,e.z))
+		if e.type=="kite": p.y-=38
+		if e.type=="boss":
+			_silhouettes.append(Rect2(p-Vector2(54,88),Vector2(108,103)))
+		else:
+			_silhouettes.append(Rect2(p-Vector2(21,42),Vector2(42,53)))
+	for t in app.game.towers:
+		var p:=Map.screen(Vector2(t.x,t.z))
+		_silhouettes.append(Rect2(p-Vector2(22,52),Vector2(44,77)))
+	for w in app.game.wrecks:
+		var p:=Map.screen(Vector2(w.x,w.z))
+		_silhouettes.append(Rect2(p-Vector2(22,18),Vector2(44,38)))
+		if w.owner>=0: _silhouettes.append(Rect2(p-Vector2(41,65),Vector2(82,30)))
+
+# Pin one crossed eye to the clearest visible edge of each connected
+# deposit. Try another puff in the same trail before covering a cab.
+func _pin(group: Array) -> Vector2:
+	var best:=Vector2.INF
+	var cost:=INF
+	for cloud in group:
+		var side:=0.
+		for offset in [Vector2(0,34),Vector2(-29,28),Vector2(29,28),Vector2(-47,6),Vector2(47,6),Vector2(0,-39)]:
+			var at:Vector2=(cloud.at+offset).round()
+			var box:=Rect2(at-Vector2(14,14),Vector2(28,28))
+			# Keep an eye on a clear, still-present puff until another
+			# candidate is noticeably better. Avoid flicker at ties.
+			var score:float=cloud.score+side-(.16 if at in _previous else 0.)
+			if score<cost and Rect2(4,54,1272,559).encloses(box) and not _blocked(box):
+				best=at
+				cost=score
+			side+=.09
+	return best
+
 func _dust(clouds:Array):
+	if clouds.is_empty(): return
+	var packed:bool=app.game.enemies.size()+app.game.wrecks.size()>=5
+	if packed: _keep_clear()
 	# Join intersecting deposits. One crossed sight marker per trail and a
 	# density cap keep overlapping drops from painting over a queue.
 	var extent:=4.*Game.DUST_RADIUS*Game.DUST_RADIUS
@@ -200,19 +255,38 @@ func _dust(clouds:Array):
 			var old:=groups[j]
 			for k in i:
 				if groups[k]==old: groups[k]=groups[i]
-	var markers:={}
+	var trails:={}
 	for i in clouds.size():
 		var t:=clampf(1.-clouds[i].time/Game.DUST_TIME,0.,1.)
 		var p:=Map.screen(centers[i])
 		var cover:=1.
-		for e in app.game.enemies:
-			var cab:=Map.screen(Vector2(e.x,e.z))-Vector2(0,12)
-			cover=minf(cover,.47+.53*smoothstep(10.,43.,cab.distance_to(p)))
+		if packed:
+			cover=_opacity(p)
+		else:
+			for e in app.game.enemies:
+				var cab:=Map.screen(Vector2(e.x,e.z))-Vector2(0,12)
+				cover=minf(cover,.47+.53*smoothstep(10.,43.,cab.distance_to(p)))
 		_cloud(p,t,cover/overlap[i])
 		var group:=groups[i]
-		if not markers.has(group) or absf(t-.55)<markers[group].score:
-			markers[group]={"score":absf(t-.55),"at":p}
-	for mark in markers.values(): _blind(mark.at+Vector2(0,34))
+		if not trails.has(group): trails[group]=[]
+		trails[group].append({"score":absf(t-.55),"at":p})
+	for trail in trails.values():
+		var at:=_pin(trail)
+		if not at.is_finite():continue
+		var compact:=packed and _opacity(at)<.96
+		var half:=Vector2.ONE*(11 if compact else 14)
+		markers.append(Rect2(at-half,half*2))
+		_blind(at,compact)
+
+func _opacity(p:Vector2) -> float:
+	var cover:=1.
+	var weight:=0.
+	for actor in _silhouettes:
+		var d:=p.distance_to(actor.get_center())
+		cover=minf(cover,.34+.66*smoothstep(15.,60.,d))
+		weight+=1.-smoothstep(35.,115.,d)
+	# Preserve a visible haze over the road without bleaching the truck.
+	return cover*(1.-.49*smoothstep(1.,4.,weight))
 
 func _cloud(p:Vector2,t:float,weight:float):
 	var seed:=p.x*.237+p.y*.913
@@ -237,8 +311,12 @@ func _cloud(p:Vector2,t:float,weight:float):
 		draw_rect(Rect2(chip,Vector2(2+i%3,2)),Color(CHALK,.96*strength))
 		if i%2==0: draw_rect(Rect2(chip+Vector2(4,-3),Vector2(2,2)),Color(CHALK,.71*strength))
 
-func _blind(p:Vector2):
+func _blind(p:Vector2,compact:bool):
 	# Occupy the near edge, leaving the health bars above the trucks.
+	var at_world:=p
+	if compact:
+		draw_set_transform(p,0,Vector2(.76,.76))
+		p=Vector2.ZERO
 	var eye:=PackedVector2Array([p-Vector2(9,0),p-Vector2(3,5),p+Vector2(3,-5),p+Vector2(9,0),p+Vector2(3,5),p+Vector2(-3,5),p-Vector2(9,0)])
 	draw_circle(p,13,Color(INK,.9))
 	draw_polyline(eye,CHALK,2)
@@ -246,7 +324,12 @@ func _blind(p:Vector2):
 	var slash:=Vector2(8,8)
 	draw_line(p-slash,p+slash,INK,5)
 	draw_line(p-slash,p+slash,Color("ffa944"),2)
+	if compact:
+		draw_set_transform(Vector2.ZERO)
+		p=at_world
 	if to_local(app.cursor).distance_to(p)<15:
-		var at:=Vector2(clampf(p.x-140,8,992),p.y+19)
-		draw_rect(Rect2(at,Vector2(280,24)),INK)
+		var at:=Vector2(clampf(p.x-140,8,992),minf(p.y+19,596.))
+		var tip:=Rect2(at,Vector2(280,24))
+		markers.append(tip)
+		draw_rect(tip,INK)
 		draw_string(FONT,at+Vector2(0,18),"DUST   /   Blocks direct ground shots past %.0f m"%Game.DUST_REACH,HORIZONTAL_ALIGNMENT_CENTER,280,16,CHALK)

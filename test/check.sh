@@ -26,6 +26,8 @@ run_suite test/crew_test.gd
 run_suite test/award_test.gd
 run_suite test/hud_test.gd
 run_suite test/fx_test.gd
+run_suite test/readability_test.gd
+run_suite test/chart_test.gd
 run_suite test/model_test.gd
 run_suite test/terrain_test.gd
 run_suite test/quarry_test.gd

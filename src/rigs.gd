@@ -93,7 +93,7 @@ func _ready():
 		var glow := StandardMaterial3D.new()
 		glow.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		glow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		glow.albedo_color = Color(1.0,.71,.38,i*.057)
+		glow.albedo_color = Color(1.0,.71,.38,i*.039)
 		_flashes.append(glow)
 	add_child(portraits)
 	_setup(portraits,Vector2i(1400,332),Vector2(600,66))
@@ -148,8 +148,8 @@ static func _shadow_mesh() -> MeshInstance3D:
 	var p := preload("res://src/props.gd").new()
 	var core := p.ring(0,0,0,.52,.52,14)
 	var edge := p.ring(0,0,0,1,1,14)
-	p.cap(core,Color("100b18c9"))
-	p.band(core,edge,Color("100b18c9"))
+	p.cap(core,Color("100b18d8"))
+	p.band(core,edge,Color("100b18d8"))
 	for i in p.verts.size():
 		if p.verts[i].length_squared()>.8: p.colors[i].a = 0
 	var shape := p.mesh()
@@ -283,7 +283,7 @@ func _tower(game: Game, t: Dictionary, time: float, dt: float) -> void:
 		if t.id != 1 or t.level > 1:
 			rig.created = time
 		var reach:float = .945+.106*t.level
-		_ground(rig,t.x,t.z,0,reach,reach,-.018)
+		_ground(rig,t.x,t.z,0,reach*1.11,reach*1.11,-.018)
 		rig.head = rig.find_child("Head",true,false)
 		rig.plinth = rig.find_child("Plinth",true,false)
 		rig.seat = rig.head.position
