@@ -7,6 +7,23 @@ const ICE = Color("79fff0")
 const GOLD = Color("ffbe50")
 const FONT = preload("res://art/fonts/barlow-condensed.ttf")
 
+# Retain the CanvasItem between changes. Idle pointers otherwise force
+# 121 line-of-sight queries and polygon triangulation every frame.
+var _previous: Array
+func refresh():
+	var g=app.game
+	var t:Dictionary=g.tower_at(app.selected)
+	var preview:bool=app.chosen!="" or app.spilling
+	var state:=[g.get_instance_id(),g.phase,g.wave,app.modal,app.prefs.colorblind,
+		app.selected,t.get("level",0),t.get("branch",-1),app.chosen,app.spilling,
+		app.cursor-position if preview else Vector2.ZERO,
+		app.overlay.hit(app.cursor) if t else "",
+		not app.wreck_at(app.cursor).is_empty() if (t or preview) and not app.dragging else false,
+		app.dragging,g.towers.size(),g.scrap if preview else 0]
+	if state!=_previous:
+		_previous=state
+		queue_redraw()
+
 func _draw():
 	var game = app.game
 	if app.modal!="": return

@@ -10,7 +10,8 @@ const MAX_BYTES := 256 * 1024
 const SCALES := [90, 100, 115]
 const DEFAULTS := {
 	"music": 65, "effects": 85, "scale": 100, "fullscreen": false,
-	"colorblind": false, "shadows": true, "muted": false
+	"colorblind": false, "shadows": true, "muted": false,
+	"graphics": 2, "auto_graphics": true
 }
 const RECORD_LIMITS := {"stars": 3, "wins": 999999, "best_water": 20}
 const EMPTY_RECORD := {"stars": 0, "wins": 0, "best_water": 0}
@@ -234,6 +235,8 @@ func reload() -> bool:
 			if prefs[key] is bool:
 				if value is bool:
 					prefs[key] = value
+			elif key == "graphics":
+				if _whole(value, 0, 2):prefs.graphics=int(value)
 			elif key == "scale":
 				if _whole(value, 90, 115) and int(value) in SCALES:
 					prefs.scale = int(value)

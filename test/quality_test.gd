@@ -1,0 +1,92 @@
+extends SceneTree
+
+const Quality=preload("res://src/quality.gd")
+const Profile=preload("res://src/profile.gd")
+var checks:=0
+var failed:=0
+
+func check(ok:bool,what:String):
+	checks+=1
+	if not ok:
+		failed+=1
+		push_error(what)
+
+func _initialize():call_deferred("run")
+
+func run():
+	var q:=Quality.new()
+	var now:=0
+	for dt in [20000,16667,25000,25000,16667,25000,25000,1100000]:
+		for frame in (1 if dt>1000000 else ceili(1e6/dt)):
+			now+=dt
+			check(not q.sample(now,true),"Boundary, isolated slow frames, healthy windows and suspend")
+	for i in 2:
+		for frame in 90:
+			now+=25000
+			check(not q.sample(now,true),"Short burst")
+		q.sample(now,false)
+	for tier in [2,1]:
+		for frame in 121:
+			now+=25000
+			check(q.sample(now,true)==(frame==120),"Step down only at 3 consecutive seconds")
+		check(q.tier==tier-1,"Only one preset at a time")
+	for f in 200:q.sample(now+f*33000,true)
+	check(q.tier==0,"Low floor")
+	q.configure(2,false)
+	for f in 200:q.sample(now+f*33000,true)
+	check(q.tier==2,"Manual setting")
+	var app=preload("res://main.tscn").instantiate()
+	app.profile_path="user://quality-test-%s.json"%OS.get_process_id()
+	root.add_child(app)
+	app.set_process(false)
+	app.action("sound")
+	app.action("settings")
+	app.action("auto_graphics")
+	app.action("graphics0")
+	check(not app.quality.automatic and app.title_scene.view.size==Quality.SIZES[0],"Settings also resize menu")
+	var saved=Profile.new(app.profile_path)
+	check(saved.prefs.graphics==0 and not saved.prefs.auto_graphics,"Persist both settings")
+	app.action("resume")
+	for stop in 4:
+		app.profile.set_lesson_complete(stop,true)
+		app.new_run(false,[stop,1,0])
+		app.action("speed")
+		app.action("launch")
+		app._process(.1)
+		app.action("pause")
+		app.action("settings")
+		var ticks:float=app.game._spawn_in
+		var checkpoint:Dictionary=app.profile.checkpoint.duplicate(true)
+		for tier in [1,2,0,2]:
+			app.action("graphics%d"%tier)
+			app.action("scale_down" if tier==2 else "scale_up")
+			app._process(.1)
+			await process_frame
+			check(app.rigs.size==Quality.SIZES[tier] and app.effects_layer.tier==tier,"World and effects")
+			check(app.rigs.sun.shadow_enabled==(tier==2),"Only High uses directional shadows")
+			check(app.ink.get_shader_parameter("detail")==tier,"Ink preset")
+			check((Vector2(app.rigs.size)*app.layer.scale).is_equal_approx(Vector2(1280,720)),"Clicks and overlay in native coordinates")
+			check(app.game._spawn_in==ticks and app.profile.checkpoint==checkpoint,"No simulation or checkpoint changes in Settings")
+		app.action("resume")
+		app.action("resume")
+		app._process(.1)
+		check(app.game._spawn_in<ticks and app.speed==2,"Continue at 2x")
+	app.quality.configure(2,true)
+	for i in 121:app.quality.sample(i*25000,true)
+	app._apply_graphics()
+	check(app.quality.tier==1 and app.prefs.graphics==2,"Reduction never overwrites player selection")
+	app.action("pause")
+	app.action("settings")
+	app.action("graphics2")
+	check(app.quality.tier==2,"Explicit selection retries")
+	for prefs in [{},{"graphics":-1,"auto_graphics":"true"},{"graphics":3},{"graphics":1.5}]:
+		var file=FileAccess.open(app.profile_path,FileAccess.WRITE)
+		file.store_string(JSON.stringify({"version":4,"prefs":prefs}))
+		file.close()
+		var recovered=Profile.new(app.profile_path)
+		check(recovered.prefs.graphics==2 and recovered.prefs.auto_graphics,"Old or corrupt preset defaults")
+	DirAccess.remove_absolute(app.profile_path)
+	app.queue_free()
+	await process_frame
+	print("Graphics: %d checks, %d failed"%[checks,failed])
+	quit(int(failed>0))

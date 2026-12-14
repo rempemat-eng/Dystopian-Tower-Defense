@@ -110,7 +110,7 @@ func _settings() -> void:
 	var p := Profile.new(path)
 	check(p.prefs == Profile.DEFAULTS and p.record == Profile.EMPTY_RECORD and not p.tutorial_complete, "First boot defaults")
 	check(not p.has_run() and p.restore() == null, "No phantom continue slot")
-	p.prefs = {"music": 0, "effects": 100, "scale": 115, "fullscreen": true, "colorblind": true, "muted": true, "shadows": false}
+	p.prefs = {"music": 0, "effects": 100, "scale": 115, "fullscreen": true, "colorblind": true, "muted": true, "shadows": false, "graphics": 1, "auto_graphics": false}
 	p.tutorial_complete = true
 	check(p.save() and not FileAccess.file_exists(path + ".tmp"), "Atomic settings write leaves no temporary file")
 	var restored := Profile.new(path)

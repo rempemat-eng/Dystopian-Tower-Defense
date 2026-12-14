@@ -46,6 +46,8 @@ func light(sun:DirectionalLight3D,camera:Camera3D):
 	camera.environment.ambient_light_color=Color("d5d8ff")
 	camera.environment.ambient_light_energy=.64
 
+var fixed_surface:MeshInstance3D
+
 func _ready():
 	rng.seed=138
 	_salt_bed()
@@ -55,12 +57,14 @@ func _ready():
 	for i in map.sites.size():
 		_foundation(i,_at(map.sites[i]))
 	_yard()
-	add_child(b.finish("SaltAndIron"))
+	fixed_surface=b.finish("SaltAndIron")
+	add_child(fixed_surface)
 	add_child(sunlit.finish("Reflections",true))
 	add_child(Signs.new(map))
 	b=null
 	sunlit=null
 	_drift()
+	set_quality(2)
 	advance(0.)
 
 static func _at(p:Vector2,h:=0.) -> Vector3:
@@ -325,8 +329,9 @@ func occupancy(towers:Array):
 			if map.sites[i].distance_squared_to(Vector2(t.x,t.z))<.01:
 				occupied=true
 				break
-		plaques[i].visible=occupied
-		numbers[i].visible=not occupied
+		if plaques[i].visible!=occupied:
+			plaques[i].visible=occupied
+			numbers[i].visible=not occupied
 
 # Raised freight lines and a turnout by the loading gantry. Separate the
 # little paddle from the broad yellow facing plates on road soft spots.
@@ -639,16 +644,23 @@ func _drift():
 static func _crosswind(i:int,t:float)->Vector3:
 	return _at(DRIFTS[i]+Vector2(t*6.,-.71*t+.09*sin(13.*t+i)),BED+.43+.16*t)
 
+var layers:=4
+
+func set_quality(tier:int):
+	layers=[1,2,4][tier]
+	wind.multimesh.visible_instance_count=DRIFTS.size()*layers
+	glints.multimesh.visible_instance_count=pans.size()+[18,42,84][tier]
+
 func _weather(time:float):
 	for i in DRIFTS.size():
 		var f:=fmod(time*(.203+.023*(i%4))+i*.327,1.)
-		for j in 4:
+		for j in layers:
 			var origin:=_crosswind(i,f)-X*.447*j+Z*.161*sin(1.4*j+f*5.)-Y*.017*j
 			var radii:=Vector3(.96+.337*j+.83*f,1.,.176+.066*j+.051*f)
 			var basis:=Basis.from_scale(radii).rotated(Y,.093+.055*cos(4.*f+.43*j))
-			wind.multimesh.set_instance_transform(i*4+j,Transform3D(basis,origin))
-			wind.multimesh.set_instance_color(i*4+j,Color(halite,.204*sin(f*PI)))
-	for i in glints.multimesh.instance_count:
+			wind.multimesh.set_instance_transform(i*layers+j,Transform3D(basis,origin))
+			wind.multimesh.set_instance_color(i*layers+j,Color(halite,.204*sin(f*PI)))
+	for i in glints.multimesh.visible_instance_count:
 		var origin:Vector3
 		var dims:Vector3
 		var tint:Color

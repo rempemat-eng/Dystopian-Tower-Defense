@@ -8,10 +8,13 @@ const Final = preload("res://src/final_rigs.gd")
 const Kiln = preload("res://src/kiln_rigs.gd")
 const Buggy = preload("res://src/buggy.gd")
 const Game = preload("res://src/game.gd")
+const StaticStage = preload("res://src/static_stage.gd")
 var exchange := Exchange.new()
 var machinery := Final.new(exchange)
 var kiln := Kiln.new()
 var fittings := Fittings.new()
+var terrain:=preload("res://src/terrain.gd").new()
+var plate:StaticStage
 var dust := preload("res://src/ambient.gd").new()
 var sun:DirectionalLight3D
 var models := {}
@@ -34,6 +37,14 @@ var green := StandardMaterial3D.new()
 var _ghost_meshes: Array[Node] = []
 var _ghost_valid := false
 
+# Each rig stores only a contact pose. The shared MultiMesh owns the shadow.
+class Contact extends RefCounted:
+	var transform:Transform3D
+	var visible:=true
+	var batch:MultiMeshInstance3D
+	var cast_shadow:int:
+		get:return batch.cast_shadow
+
 # A presentation-only rig owns the imported model. Cache its joints once so
 # the simulation, portraits and other instances of the mesh stay untouched.
 class Rig extends Node3D:
@@ -55,9 +66,11 @@ class Rig extends Node3D:
 	var flatbed:Exchange.Flatbed
 	var machine:Final.Machine
 	var plates: Array[MeshInstance3D] = []
-	var shade: MeshInstance3D
+	var shade:Contact
+	var aim:=0.
+	var sample_at:=-INF
 
-var _contact: MeshInstance3D
+var contacts:=MultiMeshInstance3D.new()
 var _last_time := 0.0
 var _session := 0
 var _frame := 0
@@ -66,13 +79,44 @@ var _shots: Dictionary[int, float] = {}
 var _hits: Dictionary[int, float] = {}
 var _flashes: Array[StandardMaterial3D] = []
 
+var _quality := 2
+
+func set_quality(tier:int):
+	_quality=tier
+	if not stage_camera:return
+	# A change in Settings can expose previously unused slots. Fill them
+	# at the paused clock, without advancing the simulation or animations.
+	if scenery:
+		scenery.set_quality(tier)
+		scenery.advance(_last_time)
+	else:
+		dust.set_quality(tier)
+		dust.advance(_last_time)
+	var surface:MeshInstance3D=terrain.fixed_surface if not scenery else scenery.fixed_surface
+	if plate:
+		if not sun.shadow_enabled and plate.source==surface and plate.resolution==size:return
+		plate.source.show()
+		plate.hide()
+		plate.queue_free()
+		plate=null
+	if not sun.shadow_enabled:
+		plate=StaticStage.new(surface,stage_camera,sun,size)
+		world.add_child(plate)
+
 func _ready():
-	_contact = _shadow_mesh()
-	_contact.visible = false
-	add_child(_contact)
 	_setup(self,Vector2i(1280,720),Map.ORIGIN)
+	var shape:=_shadow_mesh()
+	contacts.multimesh=MultiMesh.new()
+	contacts.multimesh.transform_format=MultiMesh.TRANSFORM_3D
+	contacts.multimesh.mesh=shape.mesh
+	contacts.material_override=shape.material_override
+	contacts.cast_shadow=shape.cast_shadow
+	contacts.multimesh.instance_count=48
+	contacts.multimesh.visible_instance_count=0
+	world.add_child(contacts)
+	shape.free()
 	world.add_child(pass_world)
-	pass_world.add_child(preload("res://src/terrain.gd").new())
+	pass_world.add_child(terrain)
 	pass_world.add_child(preload("res://src/soft_ground.gd").new())
 	pass_world.add_child(dust)
 	for item in Map.Pass.SCENERY:
@@ -180,12 +224,8 @@ static func _shadow_mesh() -> MeshInstance3D:
 
 func _ground(rig:Rig,x:float,z:float,angle:float,half_length:float,half_width:float,h:=.069):
 	if not rig.shade:
-		rig.shade = MeshInstance3D.new()
-		rig.shade.mesh = _contact.mesh
-		rig.shade.material_override = _contact.material_override
-		rig.shade.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		rig.shade.top_level = true
-		rig.add_child(rig.shade)
+		rig.shade=Contact.new()
+		rig.shade.batch=contacts
 	var shape := Basis(Vector3.UP,angle).scaled_local(Vector3(half_length,1,half_width))
 	rig.shade.transform = Transform3D(shape,Vector3(x,h,z))
 
@@ -334,9 +374,15 @@ func _tower(game: Game, t: Dictionary, time: float, dt: float) -> void:
 	# Hold the firing line briefly, then follow the next legal target while
 	# recharging. Simulation targeting and damage are never delayed by motion.
 	if not rig.counter and since > .09 and not game.enemies.is_empty():
-		var target := game._target(t)
-		if not target.is_empty():
-			yaw = -atan2(target.z-t.z,target.x-t.x)
+		# Only the idle tracking animation is sampled. A firing event always
+		# takes precedence, even when it lands between visual samples.
+		if time >= rig.sample_at:
+			var target := game._target(t)
+			rig.aim = yaw if target.is_empty() else -atan2(target.z-t.z,target.x-t.x)
+			rig.sample_at=time+1./(12.+6.*_quality)
+		yaw=rig.aim
+	else:
+		rig.sample_at=-INF
 	yaw = lerp_angle(rig.head.rotation.y,yaw,1.0-exp(-dt*(39.0 if since < .09 else 19.0)))
 
 	var base_lift := 1.0
@@ -494,6 +540,7 @@ func sync(game: Game,time: float) -> void:
 			sun.light_energy=1.18
 			stage_camera.environment.ambient_light_color=Color("e0cffd")
 			stage_camera.environment.ambient_light_energy=.53
+		set_quality(_quality)
 	if _session != game.get_instance_id():
 		for rig in instances.values():
 			rig.queue_free()
@@ -531,9 +578,20 @@ func sync(game: Game,time: float) -> void:
 		wreck.position = Vector3(w.x,.54,w.z)
 		_ground(wreck,w.x,w.z,-w.angle,.901,.639)
 		wreck.seen = _frame
+	# One draw for all contact shadows. Compact away buried, airborne and
+	# retired rigs before upload, keeping the allocation between waves.
+	var batch:=contacts.multimesh
+	if instances.size()>batch.instance_count:
+		batch.instance_count=maxi(instances.size(),batch.instance_count*2)
+	var count:=0
 	for key in instances:
-		if instances[key].seen != _frame:
+		var rig:Rig=instances[key]
+		if rig.seen != _frame:
 			_expired.append(key)
+		elif rig.shade and rig.shade.visible:
+			batch.set_instance_transform(count,rig.shade.transform)
+			count+=1
+	batch.visible_instance_count=count
 	for key in _expired:
 		instances[key].queue_free()
 		instances.erase(key)

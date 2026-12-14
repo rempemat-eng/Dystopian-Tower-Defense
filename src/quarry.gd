@@ -49,6 +49,8 @@ func _init(layout: MapDef):
 	sky=map.palette.get("sky",Color("62eacd"))
 	amber=map.palette.get("amber",Color("ffac3e"))
 
+var fixed_surface:MeshInstance3D
+
 func _ready():
 	rng.seed = 27
 	for item in map.SCENERY:
@@ -67,13 +69,15 @@ func _ready():
 	_service()
 	_depot(origins.depot)
 	_rail()
-	add_child(b.finish("ChalkAndSteel"))
+	fixed_surface=b.finish("ChalkAndSteel")
+	add_child(fixed_surface)
 	add_child(glow.finish("FurnaceLight",true))
 	add_child(Signs.new(map))
 	_ash()
 	_weather()
 	b = null
 	glow = null
+	set_quality(2)
 	advance(0.)
 
 func light(sun:DirectionalLight3D,camera:Camera3D):
@@ -638,6 +642,15 @@ func _ash():
 
 # The scene follows simulation time, so planning holds the belt, train and
 # particles in place. No particles, lights or timers are spawned per frame.
+var wisps:=WISPS
+var puffs:=PUFFS
+
+func set_quality(tier:int):
+	wisps=tier+1
+	puffs=[3,4,PUFFS][tier]
+	haze.multimesh.visible_instance_count=kilns.size()*puffs+RIMS.size()*wisps
+	sparks.multimesh.visible_instance_count=[26,39,61][tier]
+
 func advance(time:float):
 	_wind(time)
 	for i in loads.size():
@@ -645,7 +658,7 @@ func advance(time:float):
 	for i in rollers.size():
 		rollers[i].rotation.z=(1-2*i)*fmod(time*1.51,TAU)
 	carts.position.x=fmod(time*1.17+12.7,48.)-21.
-	for i in sparks.multimesh.instance_count:
+	for i in sparks.multimesh.visible_instance_count:
 		var p:Vector3
 		var size:Vector3
 		var tint:Color
@@ -721,8 +734,8 @@ static func _gust(i:int,j:int,f:float) -> Vector3:
 func _wind(time:float):
 	var id:=0
 	for k in kilns.size():
-		for j in PUFFS:
-			var f:=fmod(time*(.33+.042*k)+float(j)/PUFFS+.138*k,1.)
+		for j in puffs:
+			var f:=fmod(time*(.33+.042*k)+float(j)/puffs+.138*k,1.)
 			var width:=(.262+f*.665)*(.66 if k==2 else 1.)
 			var smoke:=Color("eb8655").lerp(Color("3c3850"),smoothstep(.08,.41,f))
 			if k==2: smoke=Color("d7ccc8")
@@ -731,7 +744,7 @@ func _wind(time:float):
 			id+=1
 	for i in RIMS.size():
 		var f:=fmod(time*(.139+.014*(i%4))+.614*i,1.)
-		for j in WISPS:
+		for j in wisps:
 			var tint:=Color(IVORY,.27*sin(f*PI)*(1.-.25*j))
 			_cloud(id,_gust(i,j,f),1.31+.62*j+.66*f,.164+.117*j+.084*f,tint)
 			id+=1

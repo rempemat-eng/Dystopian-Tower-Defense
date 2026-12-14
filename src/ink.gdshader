@@ -4,6 +4,7 @@ render_mode unshaded;
 // shade bands without temporal noise, and a one-texel edge darkens silhouettes.
 uniform float dusk : hint_range(0.,1.) = 0.;
 uniform float heat_time = 0.;
+uniform int detail = 2;
 
 // Use the simulation clock so pausing freezes the effect. A thin shimmer
 // only rises above the boiler, the pipeline and two sun-baked shoulders.
@@ -14,7 +15,7 @@ float hot_air(vec2 point, vec2 center, vec2 size) {
 
 void fragment() {
 	vec2 sample_uv = UV;
-	if (dusk == 0.0 && heat_time > 0.0) {
+	if (detail == 2 && heat_time > 0.0) {
 		float heat = hot_air(UV, vec2(.50,.119), vec2(.065,.091))
 		           + hot_air(UV, vec2(.825,.769), vec2(.162,.076))
 		           + hot_air(UV, vec2(.125,.137), vec2(.133,.068))
@@ -29,9 +30,14 @@ void fragment() {
 	vec2 pixel = floor(UV / TEXTURE_PIXEL_SIZE);
 	vec2 w = vec2(TEXTURE_PIXEL_SIZE.x,0.);
 	vec2 h = vec2(0.,TEXTURE_PIXEL_SIZE.y);
-	vec3 near_color = max(texture(TEXTURE,sample_uv+w).rgb,texture(TEXTURE,sample_uv+h).rgb);
-	float edge = smoothstep(.26,.82,length(near_color-tex.rgb));
-	vec3 shade = pow(max(tex.rgb,vec3(.0)),vec3(.545));
+	// Preserve the same paint on the low-cost single-sample path.
+	float edge = 0.;
+	if (detail > 0) {
+		vec3 near_color = max(texture(TEXTURE,sample_uv+w).rgb,texture(TEXTURE,sample_uv+h).rgb);
+		edge = smoothstep(.26,.82,length(near_color-tex.rgb));
+	}
+	vec3 root = sqrt(max(tex.rgb,vec3(0.)));
+	vec3 shade = root * (.85 + .15 * root);
 	float value = dot(shade,vec3(.24,.64,.12));
 	float tooth = mod(pixel.x+pixel.y,2.)*.36-.18;
 	vec3 hue = floor(shade*27.+.5+tooth)/27.;

@@ -14,9 +14,10 @@ func _ready():
 	multimesh.instance_count = 64
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_build_veils(mat)
+	set_quality(2)
 
 func advance(time:float):
-	for i in 64:
+	for i in multimesh.visible_instance_count:
 		var pos:Vector3
 		var shape:Vector3
 		var color:Color
@@ -47,6 +48,12 @@ const WINDBEDS := [
 	Vector2(1.2,5.7), Vector2(8.8,7.1), Vector2(9.2,-5.4), Vector2(10.3,.7)
 ]
 var veils := MultiMeshInstance3D.new()
+var veil_count:=3
+
+func set_quality(tier:int):
+	veil_count=tier+1
+	veils.multimesh.visible_instance_count=WINDBEDS.size()*veil_count
+	multimesh.visible_instance_count=[28,44,64][tier]
 
 func _build_veils(material:StandardMaterial3D):
 	var sheet := preload("res://src/props.gd").new()
@@ -80,11 +87,11 @@ func _advance_veils(time:float):
 		var phase := _phase(i,time)
 		var alpha := .22*sin(phase*PI)
 		var p := _drift(i,phase)
-		for j in 3:
+		for j in veil_count:
 			var center := Vector3(p.x-j*.38,.19+.03*j,p.y+.31*sin(phase*3.+j*3.5+i))
 			var shape := Vector3(1.45+.77*j+phase,1.,.16+.23*j+.22*phase)
 			var yaw := .07*sin(i+phase*1.45 + float(j)*.22)
 			var basis := Basis.from_scale(shape).rotated(Vector3.UP,yaw)
 			var tint := Color(1.,.74,.39,alpha*(1.-.23*j))
-			veils.multimesh.set_instance_transform(i*3+j,Transform3D(basis,center))
-			veils.multimesh.set_instance_color(i*3+j,tint)
+			veils.multimesh.set_instance_transform(i*veil_count+j,Transform3D(basis,center))
+			veils.multimesh.set_instance_color(i*veil_count+j,tint)

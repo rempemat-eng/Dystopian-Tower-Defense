@@ -56,6 +56,8 @@ func light(sun:DirectionalLight3D,camera:Camera3D):
 	camera.environment.ambient_light_color=Color("b1e3ee")
 	camera.environment.ambient_light_energy=.69
 
+var fixed_surface:MeshInstance3D
+
 func _ready():
 	rng.seed=986
 	for entry in map.SCENERY:
@@ -66,13 +68,15 @@ func _ready():
 		_channel(i)
 		_pump(i)
 	_station()
-	add_child(b.finish("SeaWall"))
+	fixed_surface=b.finish("SeaWall")
+	add_child(fixed_surface)
 	add_child(glow.finish("WorkLights",true))
 	add_child(Signs.new(map))
 	b=null
 	glow=null
 	_squall()
 	tide([0.,0.,0.],-1)
+	set_quality(2)
 	advance(0.)
 
 static func _at(p:Vector2,h:=0.) -> Vector3:
@@ -273,12 +277,18 @@ func _staff(p:Vector3):
 	glow.pipe(p+Y*.83,p+Y*.941,.118,BULB)
 	glow.pool(p+Y*.984,Vector2(.464,.45),Color(BULB,.29))
 
+var _last_levels:Array[float]=[]
+
 func tide(levels:Array,pump:int):
-	if pump!=current_pump:
+	var changed:=pump!=current_pump
+	if changed:
 		current_pump=pump
 		_spin()
 	for i in pools.size():
 		var f:=clampf(levels[i],0.,1.)
+		if _last_levels.size()<=i:_last_levels.append(-1.)
+		if not changed and _last_levels[i]==f:continue
+		_last_levels[i]=f
 		signals[i].visible=pump==i
 		pools[i].visible=f>.0
 		pools[i].position.y=lerpf(LOW,HIGH,f)
@@ -482,9 +492,12 @@ func _squall():
 	add_child(mist)
 	template.free()
 
+func set_quality(tier:int):
+	mist.multimesh.visible_instance_count=[16,36,62][tier]
+
 func _weather(time:float):
 	shower.set_shader_parameter("clock",time)
-	for j in mist.multimesh.instance_count:
+	for j in mist.multimesh.visible_instance_count:
 		var cycle:=time*(.768+.102*(j%4))+j*.616
 		var f:=fmod(cycle,1.)
 		var key:=floorf(cycle)+j*3.41

@@ -22,6 +22,81 @@ var drawn_modal := ""
 var drawn_selection := -1
 var drawn_scale := 0
 
+# Godot retains drawing commands. Only invalidate the live HUD for a change
+# the player can see. Reuse the sample storage, including on still frames.
+class Readout:
+	var data:=[]
+	var index:=0
+	var changed:=false
+
+	func begin():
+		index=0
+		changed=false
+
+	func observe(value):
+		if index==data.size():
+			data.append(value)
+			changed=true
+		elif typeof(data[index])!=typeof(value) or data[index]!=value:
+			data[index]=value
+			changed=true
+		index+=1
+
+var _readout:=Readout.new()
+var _plates:={}
+const PLATE_LIMIT:=128
+const Plate=preload("res://src/hud_plate.gd")
+
+func refresh():
+	# Menus include the animated survey, result gauges and hover controls.
+	if app.modal!="" or drawn_modal!="" or game!=app.game:
+		queue_redraw()
+		return
+	var r:=_readout
+	r.begin()
+	r.observe(game.get_instance_id())
+	r.observe(game.wave)
+	r.observe(game.phase)
+	r.observe(game._cursor)
+	r.observe(game.enemies.size())
+	r.observe(game.pickups.rebuilt)
+	r.observe(game.pickups.saved)
+	r.observe(game.scrap)
+	r.observe(game.water)
+	r.observe(game.repairs)
+	r.observe(game.sweep)
+	r.observe(game.wrecks.size())
+	r.observe(game.charged)
+	r.observe(app.prefs.scale)
+	r.observe(app.speed)
+	r.observe(app.muted)
+	r.observe(app.selected)
+	r.observe(app.chosen)
+	r.observe(app.lifting)
+	r.observe(app.spilling)
+	r.observe(app.aiming)
+	r.observe(app.dragging)
+	r.observe(app.lesson)
+	r.observe(app.wave_intro)
+	r.observe(app.notice)
+	r.observe(app.duration>0.)
+	r.observe(hit(app.cursor))
+	if app.selected>=0:
+		var tower:Dictionary=game.tower_at(app.selected)
+		if tower:
+			r.observe(tower.level)
+			r.observe(tower.priority)
+			r.observe(tower.reel)
+	if game.map.equipment.has("tool"):
+		r.observe(tool_status())
+	if game.rules.has_method("pump"):
+		r.observe(ceili(game.rules.ticks/60.))
+		r.observe(ceili(game.rules.surge/60.))
+	# Ground targets, moving wrecks and held reels have live context text.
+	var live:bool=app.spilling or app.chosen!="" or (not game.wrecks.is_empty() and app.on_board(app.cursor) and not app.wreck_at(app.cursor).is_empty())
+	r.observe(live)
+	if live or r.changed or drawn_selection!=app.selected or drawn_scale!=app.prefs.scale:queue_redraw()
+
 func hit(p:Vector2) -> String:
 	# A second input can arrive before the next redraw.
 	if drawn_modal!=app.modal or drawn_selection!=app.selected or drawn_scale!=app.prefs.scale: return ""
@@ -327,35 +402,17 @@ func _stud(x,y):
 	box(x-1,y-1,2,1,CHALK)
 	draw_line(Vector2(x-1,y+1),Vector2(x+2,y-1),BASE,1)
 
-func _wear(r:Rect2):
-	# Nicks on the rolled edges and short bare-metal streaks in the paint.
-	var x:=r.position.x
-	var y:=r.position.y
-	var w:=r.size.x
-	var h:=r.size.y
-	var grit:=Color("2b10144c")
-	var bright:=Color("fff4bc4c")
-	for i in 7:
-		var d:=fmod(i*19.0+x*1.7+y*.63,w-21)
-		var left:=int(x+6+d)
-		var width:=2+i%4
-		box(left,y+(i%3),width,1,grit)
-		box(left-1,y+h-4+i%3,width+1,1,bright)
-		if i%2==0:
-			box(left+3,y+h-3,i+1,1,grit)
-			box(left+1,y+2,i+2,1,bright)
-	for i in 3:
-		var p := Vector2(x+9+fmod(i*26.+y*.77+x*.69,w-28),y+5+fmod(6+i*7.55+x*1.8,h-12)).round()
-		draw_line(p,p+Vector2(5-i,-2),Color("1d131820"),1)
-		box(p.x-2,p.y+1,1,1,grit)
-
 func _enamel(r:Rect2,paint:Color,notch:int=5):
-	slab(Rect2(r.position+Vector2(0,3),r.size),DARK,notch)
-	slab(r,paint.darkened(.49),notch)
-	slab(Rect2(r.position,r.size-Vector2(0,2)),paint.lightened(.41),notch)
-	slab(Rect2(r.position+Vector2(1,1),r.size-Vector2(2,3)),paint,notch-1)
-	box(r.position.x+notch,r.end.y-5,r.size.x-2*notch,2,Color("4e151817"))
-	_wear(r)
+	# A fixed vocabulary of plate sizes, keyed by local position rather
+	# than screen coordinates. Zoom, window size and wave do not add copies.
+	var style:=(paint.to_rgba32()<<8)|notch
+	if not _plates.has(r):
+		if _plates.size()>=PLATE_LIMIT:_plates.clear()
+		_plates[r]={}
+	var options:Dictionary=_plates[r]
+	if not options.has(style):
+		options[style]=Plate.new().make(r,paint,notch)
+	draw_mesh(options[style],null)
 
 func _key(id:String,r:Rect2,paint:Color,active:=false):
 	var hot:=_register(id,r)
@@ -410,15 +467,44 @@ func _counter(x:int,caption:String,value:int,tint:Color):
 
 # Keep the same portrait slots when a type runs out. Units already on the
 # road and entries waiting at the gate both count toward the live total.
-func lineup_counts() -> Dictionary:
-	var counts:={}
-	var pending:String=game.waves[app.game.wave-1].formation.substr(app.game._cursor)
-	for key in game.convoy:
-		counts[game.convoy[key].type]=pending.count(key)
+var _convoy:=[]
+var _codes:=[]
+var _pending:={}
+var _traffic:={}
+var _lineup:=PackedInt32Array()
+var _formation:=""
+var _dispatch_index:=-1
+var _manifest_id:=-1
+var _dispatch_size:=0
+var _remaining:=0
+
+func _read_counts():
+	# Lessons swap boards before the next draw. Count the active manifest.
+	var live=app.game
+	var formation:String=live.waves[live.wave-1].formation
+	if _manifest_id!=live.get_instance_id() or _convoy.size()!=live.convoy.size():
+		_manifest_id=live.get_instance_id()
+		_convoy=live.convoy.values()
+		_codes=live.convoy.keys()
+		_dispatch_index=-1
+		_pending.clear()
+		_traffic.clear()
+		_lineup.resize(_codes.size())
+	if _formation!=formation or _dispatch_index!=live._cursor:
+		_formation=formation
+		_dispatch_index=live._cursor
+		_dispatch_size=0
+		for i in _codes.size():
+			var code:String=_codes[i]
+			_pending[_convoy[i].type]=formation.count(code,_dispatch_index)
+			_dispatch_size+=formation.count(code)
+	for type in _pending:_traffic[type]=_pending[type]
 	if not app.tutor.practicing():
-		for unit in app.game.enemies:
-			counts[unit.type]+=1
-	return counts
+		for unit in live.enemies:_traffic[unit.type]+=1
+
+func lineup_counts() -> Dictionary:
+	_read_counts()
+	return _traffic.duplicate()
 
 func top_bar():
 	_space(Vector2.ZERO,ui_zoom())
@@ -440,21 +526,23 @@ func top_bar():
 	nut(SCRAP_HUB.x,SCRAP_HUB.y,12,GOLD)
 	_counter(246,"SCRAP",_display.y,GOLD)
 	var wave:Dictionary=game.waves[game.wave-1]
-	var lineup:=[]
-	var remaining:=lineup_counts()
-	for i in game.convoy.size():
-		var code:String=game.convoy.keys()[i]
-		if code in wave.formation or remaining[game.convoy[code].type]>0:
-			lineup.append([i,remaining[game.convoy[code].type]])
+	_read_counts()
+	var total:=0
+	_remaining=0
+	for i in _codes.size():
+		var amount:int=_traffic[_convoy[i].type]
+		_remaining+=amount
+		if _codes[i] in wave.formation or amount>0:
+			_lineup[total]=i
+			total+=1
 	# Keep the full roster legible at maximum size by tightening the spacing.
 	_space(Vector2(688,0),ui_zoom())
-	var pitch:=(48 if _large() else 66) if lineup.size()==8 else (54 if _large() else 72)
+	var pitch:=(48 if _large() else 66) if total==8 else (54 if _large() else 72)
 	var span:=159 if _large() else 202
-	var width:int=span+lineup.size()*pitch
+	var width:int=span+total*pitch
 	var left:int=688-width/2
 	_enamel(Rect2(left,-7,width,52),BASE,8)
-	slab(Rect2(left+3,-4,span-33,46),Color("b95632"))
-	_wear(Rect2(left+4,-2,span-38,43))
+	_enamel(Rect2(left+3,-4,span-33,46),Color("b95632"))
 	var start:=left+(13 if _large() else 30)
 	if not _large():
 		box(left+17,6,4,27,IVORY)
@@ -463,13 +551,15 @@ func top_bar():
 	label(start,18,"WAVE  %02d / %02d"%[game.wave,game.waves.size()],15,CHALK,-1,heavy)
 	label(start,36,wave.name.to_upper(),16 if _large() else 17,CHALK,-1,heavy)
 	var x:=left+span-15
-	for entry in lineup:
-		var id:String="enemy"+str(entry[0])
+	for j in total:
+		var index:=_lineup[j]
+		var amount:int=_traffic[_convoy[index].type]
+		var id:String="enemy"+str(index)
 		if _register(id,Rect2(x,0,pitch,43)): box(x,0,pitch,42,IRON)
-		var size:=(28 if _large() else 41) if lineup.size()==8 else (33 if _large() else 46)
-		portrait(vehicle_slot(game.convoy.values()[entry[0]]),x,21-size/2,size)
-		if entry[1]==0: box(x,0,size,42,Color(BASE,.66))
-		label(x+size,29,str(entry[1]),17 if _large() else 19,CHALK if entry[1] else BRASS,-1,heavy)
+		var size:=(28 if _large() else 41) if total==8 else (33 if _large() else 46)
+		portrait(vehicle_slot(_convoy[index]),x,21-size/2,size)
+		if amount==0: box(x,0,size,42,Color(BASE,.66))
+		label(x+size,29,str(amount),17 if _large() else 19,CHALK if amount else BRASS,-1,heavy)
 		x+=pitch
 	_stud(left+span-22,21)
 	_stud(left+width-10,21)
@@ -558,13 +648,13 @@ func dock():
 		label(x+34,700,"LOSE %d SCRAP"%unclaimed_value() if unclaimed else "SPACE",15,STAMP,w-34)
 	else:
 		_enamel(Rect2(x,651,w,65),IRON)
-		var count:int=game.waves[game.wave-1].formation.replace(" ","").length()
+		var count:=_dispatch_size
 		slab(Rect2(x+9,660,w-18,33),WELL)
-		label(x+11,684,"%02d / %02d"%[game.remaining,count],22,CHALK,80,heavy)
+		label(x+11,684,"%02d / %02d"%[_remaining,count],22,CHALK,80,heavy)
 		label(x+88,682,"REMAIN",15,IVORY,w-99)
 		for i in 20:
 			var pitch:=7 if wide else 8
-			box(x+11+i*pitch,699,pitch-2,6,GOLD if i*count<game.remaining*20 else WELL)
+			box(x+11+i*pitch,699,pitch-2,6,GOLD if i*count<_remaining*20 else WELL)
 
 func can_spill() -> bool:
 	return game.phase=="wave" and game.charged and game.water>game.spill_cost()
@@ -986,26 +1076,43 @@ func _switch(key:String,y:int,enabled:bool):
 	if enabled:
 		draw_polyline([Vector2(800,y+20),Vector2(805,y+25),Vector2(814,y+14)],CHALK,3)
 
+const PRESETS:=["LOW","MEDIUM","HIGH"]
+const DETAIL:=[
+	"768 × 432     /     Contact shadows     /     Reduced effects",
+	"960 × 540     /     Contact shadows     /     Richer effects",
+	"1280 × 720     /     Optional cast shadows     /     Heat haze"
+]
+
 func settings():
-	_fascia(Rect2(257,92,766,536),"SETTINGS",game.map.title.to_upper())
-	_meter("music",189,"MUSIC")
-	_meter("effects",243,"EFFECTS")
-	var mute_label:="UNMUTE" if app.muted else "MUTE ALL"
-	button("sound",300,300,141,mute_label)
-	label(461,327,"Muted    /    Your levels are saved" if app.muted else "Click the meter or use the step buttons.",18,SUB,-1,book)
-	box(300,353,672,1,EDGE)
-	label(300,394,"FULL SCREEN",21,PAPER,-1,heavy)
-	label(486,393,"F11",18,SUB)
-	_switch("fullscreen",367,app.prefs.fullscreen)
-	label(300,449,"INTERFACE SCALE",21,PAPER,-1,heavy)
-	_adjuster("scale",422,783,930)
-	label(825,450,"%d%%"%app.prefs.scale,21,GOLD,105,heavy)
-	label(300,502,"COLOR-BLIND MARKERS",21,PAPER,-1,heavy)
-	label(300,524,"High-contrast symbols on placement, ranges and health bars.",17,SUB,-1,book)
-	_switch("colorblind",480,app.prefs.colorblind)
-	box(300,542,672,1,EDGE)
-	label(300,582,"Changes save automatically.",18,SUB,-1,book)
-	button("resume",783,556,189,"BACK",true)
+	_fascia(Rect2(257,60,766,600),"SETTINGS",game.map.title.to_upper())
+	_meter("music",146,"MUSIC")
+	_meter("effects",194,"EFFECTS")
+	button("sound",300,243,159,"M    /    UNMUTE" if app.muted else "M    /    MUTE ALL")
+	label(480,270,"Muted    /    Your levels are saved" if app.muted else "Click a meter or use the step buttons.",18,SUB,-1,book)
+	box(300,291,672,1,EDGE)
+	label(300,327,"FULL SCREEN",21,PAPER,-1,heavy)
+	label(486,326,"F11",18,SUB)
+	_switch("fullscreen",299,app.prefs.fullscreen)
+	label(300,374,"INTERFACE SCALE",21,PAPER,-1,heavy)
+	_adjuster("scale",346,783,930)
+	label(825,374,"%d%%"%app.prefs.scale,21,GOLD,105,heavy)
+	label(300,421,"COLOR-BLIND MARKERS",21,PAPER,-1,heavy)
+	label(530,420,"High-contrast range and health cues",17,SUB,-1,book)
+	_switch("colorblind",393,app.prefs.colorblind)
+	box(300,444,672,1,EDGE)
+	label(300,482,"GRAPHICS",21,PAPER,-1,heavy)
+	for i in PRESETS.size():
+		button("graphics"+str(i),506+157*i,454,152,PRESETS[i],app.prefs.graphics==i)
+	var tier:int=app.quality.tier
+	var note:String=DETAIL[tier]
+	label(300,521,"RUNNING    /    "+PRESETS[tier],17,AQUA,-1,heavy)
+	label(506,521,note,18,IVORY,-1,book)
+	label(300,561,"AUTO STEP DOWN",21,PAPER,-1,heavy)
+	label(300,582,"Reduces detail if frames stay above 20 ms. Keeps the HUD sharp.",17,SUB,-1,book)
+	_switch("auto_graphics",537,app.prefs.auto_graphics)
+	box(300,592,672,1,EDGE)
+	label(300,627,"Changes save automatically.",18,SUB,-1,book)
+	button("resume",783,601,189,"ESC    /    BACK",true)
 
 func _gauge(p:Vector2,amount:int,progress:float):
 	# Match the depot's capacity, including the smaller Drought supply.
@@ -1043,7 +1150,11 @@ func pause_panel():
 	button("resume",632,226,325,"RESUME",true)
 	button("settings",632,275,325,"SETTINGS")
 	button("help",632,324,325,"FIELD GUIDE")
-	button("shadows",632,373,325,"SHADOWS     /     "+("ON" if app.rigs.sun.shadow_enabled else "OFF"))
+	if app.quality.tier==2:
+		button("shadows",632,373,325,"CAST SHADOWS     /     "+("ON" if app.rigs.sun.shadow_enabled else "OFF"))
+	else:
+		_enamel(Rect2(632,373,325,40),WELL)
+		label(632,400,"CAST SHADOWS     /     HIGH ONLY",18,SUB,325)
 	button("restart",632,422,325,"RETRY")
 	button("menu",632,471,325,"MAIN MENU")
 	box(323,530,634,1,EDGE)

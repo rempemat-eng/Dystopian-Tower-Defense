@@ -119,6 +119,7 @@ func seek(target: Dictionary):
 			# step (150 ms), eight warm-up frames and a short margin. If
 			# peak falls near wave end, move the window earlier.
 			var lead := 630 + maxi(0, 558 - (target.wave_ticks - target.peak_tick))
+			if options.has("--matched"):lead=225
 			var frames := maxi(0, floori(float(target.peak_tick - lead) / TICKS))
 			for j in frames:
 				advance(d, TICKS)
@@ -140,7 +141,7 @@ func measure(target: Dictionary):
 	app.profile.set_lesson_complete(target.stop, true)
 	app.new_run(false, [target.stop, 1, 0])
 	app.game = g
-	if app.rigs.sun.shadow_enabled == options.has("--no-shadows"):
+	if app.rigs.sun.shadow_enabled == (options.has("--no-shadows") or int(options.get("--tier",2))<2):
 		error("Shadow setting mismatch")
 		return
 	app.clock = d.elapsed
@@ -152,13 +153,15 @@ func measure(target: Dictionary):
 	var f = app.diagnostics
 	if f.visible: f.toggle()
 	f.toggle()
-	app.set_process(true)
+	var matched := options.has("--matched")
+	app.set_process(not matched)
 	var samples := []
 	var prior := 0
 	var crossed := false
 	var after := 0
 	var frame := 0
 	while frame < 2400:
+		if matched:app._process(.05)
 		await process_frame
 		frame += 1
 		var now: int = f.previous
@@ -169,7 +172,11 @@ func measure(target: Dictionary):
 		if frame <= 8: continue # first live frames
 		if not crossed and g.ticks >= target.peak_tick: crossed = true
 		if crossed: after += 1
-		samples.append([interval, g.ticks, g.enemies.size()])
+		samples.append([interval, g.ticks, g.enemies.size(),
+			int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)),
+			int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)),
+			app.rigs.get_render_info(Viewport.RENDER_INFO_TYPE_SHADOW,Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME),
+			app.effects.size(),int(Performance.get_monitor(Performance.MEMORY_STATIC))])
 		if samples.size() > SAMPLES: samples.pop_front()
 		if samples.size() == SAMPLES and after >= SAMPLES/2: break
 	app.set_process(false)
@@ -202,10 +209,11 @@ func measure(target: Dictionary):
 		print("PERF ", JSON.stringify(report))
 		print("F3 ",f.renderer," ",f.resolution," | ",RenderingServer.get_video_adapter_name())
 		var variant := "" if app.prefs.shadows else "-unshadowed"
-		var handle := FileAccess.open("user://dustline-frame-%d%s.csv"%[target.stop,variant],FileAccess.WRITE)
+		var path:String=options.get("--out","user://dustline-frame")
+		var handle := FileAccess.open("%s-%d%s.csv"%[path,target.stop,variant],FileAccess.WRITE)
 		if handle:
-			handle.store_line("frame_us,sim_tick,vehicles")
-			for row in samples: handle.store_line("%d,%d,%d" % row)
+			handle.store_line("frame_us,sim_tick,vehicles,calls,primitives,shadow_calls,effects,static_bytes")
+			for row in samples: handle.store_line("%d,%d,%d,%d,%d,%d,%d,%d" % row)
 			handle.close()
 	f.toggle()
 
@@ -234,6 +242,11 @@ func run():
 	app.profile_path = ""
 	root.add_child(app)
 	current_scene = app
+	if "quality" in app:
+		app.prefs.graphics=int(options.get("--tier",2))
+		app.prefs.auto_graphics=false
+		app.quality.configure(app.prefs.graphics,false)
+		app._apply_settings()
 	if options.has("--no-shadows"):
 		app.prefs.shadows=false
 		app._apply_settings()

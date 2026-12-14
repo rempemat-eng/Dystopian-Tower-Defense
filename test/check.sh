@@ -39,6 +39,10 @@ run_suite test/reel_test.gd
 run_suite test/crew_test.gd
 run_suite test/award_test.gd
 run_suite test/hud_test.gd
+run_suite test/quality_test.gd
+run_suite test/world_cache_test.gd
+run_suite test/hud_cache_test.gd
+run_suite test/effect_pool_test.gd
 run_suite test/dock_test.gd
 run_suite test/fx_test.gd
 run_suite test/readability_test.gd

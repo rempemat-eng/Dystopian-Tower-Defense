@@ -15,6 +15,8 @@ func pick(palette:Array) -> Color:
 func at(p:Vector2,y:float) -> Vector3:
 	return Vector3(p.x,y,p.y)
 
+var fixed_surface:MeshInstance3D
+
 func _ready():
 	rng.seed = 944
 	_sand()
@@ -24,7 +26,8 @@ func _ready():
 	_border()
 	_industry()
 	_footings()
-	add_child(b.mesh())
+	fixed_surface=b.mesh()
+	add_child(fixed_surface)
 	b = null
 
 # Long, wind-stretched seams rather than independent spots of noise.

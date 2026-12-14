@@ -108,7 +108,14 @@ var kick_age := 1.0
 var cursor := Vector2(-10,-10)
 var notice := ""
 var duration := 0.0
-var effects: Array[Dictionary] = []
+var effect_pool := preload("res://src/effect_pool.gd").new()
+var effects: Array[Dictionary] = effect_pool.active
+var quality := preload("res://src/quality.gd").new()
+var _applied := -1
+var _world_live := false
+var _last_modal := ""
+var _heat := false
+const SHOT_LIFE = {"arc":.23,"repeater":.14,"mortar":.44,"flare":.19,"winch":.28}
 
 func _ready():
 	profile=Profile.new(profile_path)
@@ -116,6 +123,7 @@ func _ready():
 	mode=profile.mode
 	fitting=profile.fitting
 	prefs=profile.prefs
+	quality.configure(prefs.graphics,prefs.auto_graphics)
 	record=profile.record
 	if DisplayServer.get_name() != "headless":
 		var usable := DisplayServer.screen_get_usable_rect()
@@ -145,14 +153,42 @@ func _apply_settings(window_change:=false):
 	muted=prefs.muted
 	sound.set_levels(prefs.music,prefs.effects)
 	sound.mute(muted)
-	rigs.sun.shadow_enabled=prefs.shadows
+	_apply_graphics()
 	if window_change and DisplayServer.get_name()!="headless":
 		get_window().mode=Window.MODE_FULLSCREEN if prefs.fullscreen else Window.MODE_WINDOWED
+
+func _apply_graphics():
+	var tier := quality.tier
+	var cast:bool=tier==2 and prefs.shadows
+	if _applied==tier and rigs.sun.shadow_enabled==cast:return
+	_applied=tier
+	rigs.sun.shadow_enabled=cast
+	rigs.size=quality.SIZES[tier]
+	layer.scale=Vector2(1280,720)/Vector2(rigs.size)
+	ink.set_shader_parameter("detail",tier)
+	_heat=tier==2 and not game.map.backdrop
+	if not _heat:ink.set_shader_parameter("heat_time",0.)
+	rigs.set_quality(tier)
+	effects_layer.tier=tier
+	effect_pool.advance(0.,tier)
+	if title_scene:title_scene.set_quality(tier,cast)
+	elif modal!="":rigs.render_target_update_mode=SubViewport.UPDATE_ONCE
+	if diagnostics.visible:diagnostics.refresh()
+	overlay.queue_redraw()
 
 func _update_pref(key:String):
 	match key:
 		"sound": prefs.muted=not prefs.muted
-		"shadows","colorblind","fullscreen": prefs[key]=not prefs[key]
+		"graphics0","graphics1","graphics2":
+			prefs.graphics=int(key.right(1))
+			quality.configure(prefs.graphics,prefs.auto_graphics)
+		"auto_graphics":
+			prefs.auto_graphics=not prefs.auto_graphics
+			quality.configure(prefs.graphics,prefs.auto_graphics)
+		"shadows":
+			if quality.tier<2:return
+			prefs.shadows=not prefs.shadows
+		"colorblind","fullscreen": prefs[key]=not prefs[key]
 		"music","effects": prefs[key]=overlay.volume_at(key,cursor)
 		"music_up","music_down","effects_up","effects_down":
 			var channel:=key.get_slice("_",0)
@@ -178,6 +214,7 @@ func show_title():
 	modal = "menu"
 	title_scene = preload("res://src/title.gd").new()
 	add_child(title_scene)
+	title_scene.set_quality(quality.tier,rigs.sun.shadow_enabled)
 	move_child(title_scene,overlay.get_index())
 	rigs.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	if DisplayServer.get_name()!="headless": sound.play("menu")
@@ -206,6 +243,10 @@ func new_run(resume:=false,setup:=[0,1,0]):
 	clock = 0
 	kick_age = 1.0
 	_camera(0)
+	quality.reset_window()
+	_heat=quality.tier==2 and not game.map.backdrop
+	if not _heat:ink.set_shader_parameter("heat_time",0.)
+	rigs.render_target_update_mode=SubViewport.UPDATE_WHEN_VISIBLE
 	rigs.sync(game,clock)
 	tutor.begin()
 	checkpoint()
@@ -218,15 +259,23 @@ func earned() -> int:
 	return d.bounty+d.salvage+d.tags+d.waves
 
 func _process(delta):
-	if modal.is_empty():
+	# Real presentation intervals only. No speed multiplier, artificial test
+	# ticks, paused time or cold scene load can lower the selected setting.
+	var playing:=modal.is_empty()
+	if quality.automatic and quality.tier>0 and DisplayServer.get_name()!="headless":
+		if quality.sample(Time.get_ticks_usec(),playing and game.phase=="wave" and not tutor.practicing()):
+			_apply_graphics()
+			note("Graphics    /    Auto switched to "+quality.NAMES[quality.tier])
+	if playing!=_world_live:
+		_world_live=playing
+		if not title_scene:
+			rigs.render_target_update_mode=SubViewport.UPDATE_WHEN_VISIBLE if playing else SubViewport.UPDATE_ONCE
+	if playing:
 		var dt:float = minf(delta,.15)*speed
 		clock += dt
 		duration -= delta
 		wave_intro = maxf(0,wave_intro-delta)
-		for i in range(effects.size()-1,-1,-1):
-			effects[i].age += dt
-			if effects[i].age >= effects[i].duration:
-				effects.remove_at(i)
+		effect_pool.advance(dt,quality.tier)
 		var old_phase := game.phase
 		var practicing:=tutor.practicing()
 		if practicing: tutor.advance(minf(delta,.15))
@@ -244,11 +293,11 @@ func _process(delta):
 			if e.kind=="shot":
 				rigs.animate(e,clock)
 				if e.type=="mortar": kick_age = 0.0
-				e.duration = {"arc":.23,"repeater":.14,"mortar":.44,"flare":.19,"winch":.28}[e.type]
+				e.duration = SHOT_LIFE[e.type]
 				if not e.jump: sound.play(e.type)
 			else:
 				sound.play(e.kind)
-			effects.append(e)
+			effect_pool.push(e)
 		game.events.clear()
 		if old_phase!=game.phase and not practicing:
 			lifting=false
@@ -281,14 +330,18 @@ func _process(delta):
 	if DisplayServer.get_name()!="headless":
 		if ending:sound.sync_music("credits" if ending.page==3 else "ending",false)
 		else:sound.sync_music("menu" if title_scene else game.phase,modal!="",game.map.id)
-	tutor.queue_redraw()
-	var preview_type := chosen if modal=="" and on_board(cursor) and (dragging or not wreck_at(cursor)) else ""
-	var pos := game.rules.snap(game.map,Map.ground(cursor-layer.position))
-	rigs.preview(preview_type,pos,preview_type!="" and game.can_build(pos))
-	ground.queue_redraw()
-	overlay.queue_redraw()
-	wind.queue_redraw()
-	effects_layer.queue_redraw()
+	overlay.refresh()
+	if playing or _last_modal!=modal:
+		tutor.queue_redraw()
+		if chosen!="" and modal=="" and on_board(cursor) and (dragging or not wreck_at(cursor)):
+			var pos := game.rules.snap(game.map,Map.ground(cursor-layer.position))
+			rigs.preview(chosen,pos,game.can_build(pos))
+		else:
+			rigs.preview("",Vector2.ZERO,false)
+		ground.refresh()
+		wind.queue_redraw()
+		effects_layer.queue_redraw()
+	_last_modal=modal
 
 func _camera(delta:float):
 	# An immediate downward impact, one small rebound, and rest. The HUD
@@ -301,7 +354,7 @@ func _camera(delta:float):
 	ground.position = layer.position
 	effects_layer.position = layer.position
 	wind.position=layer.position
-	ink.set_shader_parameter("heat_time",0. if game.map.backdrop else clock)
+	if _heat:ink.set_shader_parameter("heat_time",clock)
 
 func note(message:String,cue:String="select"):
 	duration = 2.4

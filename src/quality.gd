@@ -1,0 +1,48 @@
+extends RefCounted
+## The saved preset is a ceiling. Adaptive reductions last for this session.
+## Clicking a preset retries it. A new process starts at the saved ceiling.
+const SIZES := [Vector2i(768,432),Vector2i(960,540),Vector2i(1280,720)]
+const NAMES := ["Low","Medium","High"]
+const LIMIT_US := 20000
+const WINDOW_US := 1000000
+const WINDOWS := 3
+var tier := 2
+var automatic := true
+var _previous := -1
+var _elapsed := 0
+var _frames := 0
+var _slow := 0
+
+func configure(selected:int,enabled:bool):
+	tier=clampi(selected,0,2)
+	automatic=enabled
+	reset_window()
+
+func reset_window():
+	_previous=-1
+	_frames=0
+	_elapsed=0
+	_slow=0
+
+func sample(now:int,active:bool)->bool:
+	if not active or not automatic or tier==0:
+		if _previous>=0:reset_window()
+		return false
+	var elapsed:=now-_previous
+	var first:=_previous<0
+	_previous=now
+	if first or elapsed<=0:return false
+	# A suspended machine or a long blocking OS dialog is not a slow frame.
+	if elapsed>1000000:
+		reset_window()
+		return false
+	_elapsed+=elapsed
+	_frames+=1
+	if _elapsed<WINDOW_US:return false
+	_slow=_slow+1 if _elapsed>LIMIT_US*_frames else 0
+	_elapsed=0
+	_frames=0
+	if _slow<WINDOWS:return false
+	tier-=1
+	reset_window()
+	return true

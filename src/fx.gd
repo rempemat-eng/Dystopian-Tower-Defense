@@ -21,9 +21,50 @@ var occupied: Array[Rect2] = []
 var bars := {} # Last frame's hit boxes keep a small bar inspectable.
 var _faces: Array[Rect2] = []
 var _density := PackedVector3Array()
+var _samples := 0
 var _focus := {}
 var _inspect := -1
 var _rewards: Array[Dictionary] = []
+var _drivers := {}
+var _first: Array[Dictionary] = []
+var _rest: Array[Dictionary] = []
+var _receipts: Array[Dictionary] = []
+var _wet_marks := PackedVector3Array()
+var _last_spill: Dictionary = {}
+var _quad := PackedVector2Array([Vector2.ZERO,Vector2.ZERO,Vector2.ZERO,Vector2.ZERO])
+var _paint := PackedColorArray([Color.WHITE])
+var _uv := PackedVector2Array()
+var _hex := PackedVector2Array()
+var _trail := PackedVector2Array()
+var _arc := PackedVector2Array()
+const EMPTY := {}
+const METAL := [Color("892a32"),Color("d67537"),ASH,Color("bc8b63")]
+const LOST := {"theft":"STOLEN","crush":"CRUSHED","drop":"RELEASED"}
+const NEAR_X := [0,-7,7]
+const NEAR_Y := [0,-8,-16]
+const DEBRIS := [32,88,180]
+const PERCENT := [32,64,100]
+var tier := 2
+var _particles := 0
+
+# One shared allowance for secondary smoke, sparks and loose metal. The
+# main trace, impact ring, brake lamps and gameplay signals bypass it.
+func _count(wanted: int) -> int:
+	var affordable := mini(DEBRIS[tier]-_particles,ceili(wanted*PERCENT[tier]*.01))
+	_particles += affordable
+	return affordable
+
+static func _notches() -> Array[int]:
+	var values: Array[int] = []
+	var value := Game.WRECK_BASE
+	while value < Game.WRECK_CAP:
+		var gain := Game.crossing_gain(value)
+		if gain <= 0: break
+		value += gain
+		values.append(value)
+	return values
+
+var _steps := _notches()
 
 const BRAKE := Color("ff3429")
 const SALT := Color("e7ffd5")
@@ -49,12 +90,16 @@ static func _muzzle(type: String, level: int) -> Vector2:
 var flights := Node2D.new()
 
 func _ready() -> void:
+	_hex.resize(6)
+	_trail.resize(16)
 	add_child(flights)
 	flights.z_index = 1
 	flights.draw.connect(_fly_scrap)
 
 func _process(_dt: float) -> void:
-	flights.queue_redraw()
+	# Erase the last flight on the first empty frame, then leave this canvas
+	# untouched between volleys.
+	if _rewards or app.effects: flights.queue_redraw()
 
 static func _paid(fx: Dictionary) -> bool:
 	return fx.kind in ["kill","salvage","sell"] and fx.value > 0
@@ -88,12 +133,11 @@ func _fly_scrap() -> void:
 		# upper edge as it rolls over. A whole wreck gets the larger part.
 		var r := (8 if fx.kind == "salvage" else 6)*minf(1,(t-.08)*12)
 		if r < 2: continue
-		var rim := PackedVector2Array()
 		for i in 6:
-			rim.append(tip + Vector2.from_angle(t*9+i*PI/3.)*r)
+			_hex[i] = tip + Vector2.from_angle(t*9+i*PI/3.)*r
 		flights.draw_circle(tip,r+1.4,INK)
-		flights.draw_colored_polygon(rim,GOLD)
-		flights.draw_line(rim[0],rim[1],LIGHT,2)
+		flights.draw_colored_polygon(_hex,GOLD)
+		flights.draw_line(_hex[0],_hex[1],LIGHT,2)
 		flights.draw_circle(tip,roundf(r*.44),INK)
 
 # Estimate crowding in screen space: an empty bend stays quiet even when
@@ -103,16 +147,21 @@ static func _point(item: Dictionary) -> Vector2:
 
 func _pressure(p: Vector2) -> float:
 	var score := 0.0
-	for sample in _density:
+	for i in _samples:
+		var sample := _density[i]
 		var distance := p.distance_squared_to(Vector2(sample.x,sample.y))
 		if distance < 128*128:
 			score += sample.z*(1.0-distance/(128*128.0))
+			if score >= 4.5: return 1.
 	return smoothstep(2.25,4.5,score)
 
 func _survey(game: Game) -> void:
-	_density.clear()
+	_samples = 0
+	var capacity: int = game.enemies.size()+game.towers.size()+game.wrecks.size()+app.effects.size()
+	if _density.size() < capacity:
+		_density.resize(maxi(capacity,2*_density.size()))
 	_faces.clear()
-	_focus = {}
+	_focus = EMPTY
 	_inspect = -1
 	var cursor := to_local(app.cursor)
 	var nearest := 20.0*20.0
@@ -124,23 +173,27 @@ func _survey(game: Game) -> void:
 		if d < nearest:
 			nearest = d
 			_inspect = e.id
-		_density.append(Vector3(p.x,p.y,1.0))
+		_density[_samples] = Vector3(p.x,p.y,1.0)
+		_samples += 1
 		_faces.append(Rect2(p-Vector2(15,9),Vector2(30,18)))
 	bars.clear()
 	for tower in game.towers:
 		if app.selected == tower.id: _focus = game._target(tower)
 		var p := _point(tower)
-		_density.append(Vector3(p.x,p.y-15,.65))
+		_density[_samples] = Vector3(p.x,p.y-15,.65)
+		_samples += 1
 		_faces.append(Rect2(p-Vector2(15,35),Vector2(30,49)))
 	for w in game.wrecks:
 		var p := _point(w)
-		_density.append(Vector3(p.x,p.y,1.0))
+		_density[_samples] = Vector3(p.x,p.y,1.0)
+		_samples += 1
 	for fx in app.effects:
 		if fx.kind != "shot": continue
 		var p := Map.screen(Vector2(fx.tx,fx.tz))
-		_density.append(Vector3(p.x,p.y,.42*(1.-fx.age/fx.duration)))
+		_density[_samples] = Vector3(p.x,p.y,.42*(1.-fx.age/fx.duration))
+		_samples += 1
 	if game.enemies.size()+game.wrecks.size() < 5 and app.effects.size() < 5:
-		_density.clear()
+		_samples = 0
 
 func _urgent(e: Dictionary) -> bool:
 	if e.type == "boss" or e.hook >= 0 or e.tow >= 0 or Exchange.rebuilding(e): return true
@@ -154,28 +207,29 @@ func _draw() -> void:
 	var game: Game = app.game
 	var time: float = app.clock
 	occupied.clear()
+	_particles = 0
 	_survey(game)
 	if game.map.equipment.has("pockets"):preload("res://src/tide_signs.gd").paint(self,app)
 	if not game.spill.is_empty():
 		_wash(game.spill, time)
-	var drivers := {}
-	var first: Array[Dictionary] = []
-	var rest: Array[Dictionary] = []
+	_drivers.clear()
+	_first.clear()
+	_rest.clear()
 	var prefs = app.get("prefs")
 	var contrast: bool = prefs != null and prefs.get("colorblind")
 	for e in game.enemies:
 		if Exchange.rebuilding(e):
 			_brakes(e,time)
-			drivers[e.id] = e
+			_drivers[e.id] = e
 		else:
 			_dust(e,time)
 			if e.type == "scrapper" and (e.hook != -1 or e.tow != -1):
-				drivers[e.id] = e
+				_drivers[e.id] = e
 		if e.type == "boss": continue
 		if _urgent(e):
-			first.append(e)
+			_first.append(e)
 		elif e.hp < e.max_hp or _heat(e)>0:
-			rest.append(e)
+			_rest.append(e)
 	for w in game.wrecks: _smoke(w, time)
 	for fx in app.effects:
 		var p := _point(fx)
@@ -200,8 +254,8 @@ func _draw() -> void:
 	if _focus: _sight(game.tower_at(app.selected),_focus)
 	for tower in game.towers: _platform(tower)
 	for w in game.wrecks:
-		if drivers.has(w.owner):
-			var driver: Dictionary = drivers[w.owner]
+		if _drivers.has(w.owner):
+			var driver: Dictionary = _drivers[w.owner]
 			if Exchange.rebuilding(driver): Exchange.weld(self,w,driver)
 			else: _cable(w,driver,time)
 		occupied.append(Rect2(_point(w).round()-Vector2(21,13),Vector2(42,30)))
@@ -209,16 +263,17 @@ func _draw() -> void:
 		if e.type != "boss": continue
 		if e.warning > 0 or e.rush > 0: BossSignals.paint(self,e,time)
 		_health(e,contrast,true)
-	for w in game.wrecks: _wreck(w,drivers.get(w.owner,{}),time)
+	for w in game.wrecks: _wreck(w,_drivers.get(w.owner,EMPTY),time)
+	var cursor := to_local(app.cursor)
 	for tower in game.towers:
-		var hovered := to_local(app.cursor).distance_squared_to(_point(tower)+Vector2(19,15)) < 12*12
+		var hovered := cursor.distance_squared_to(_point(tower)+Vector2(19,15)) < 12*12
 		_priority(tower,app.selected == tower.id,hovered)
-	for e in first: _health(e,contrast,true)
-	_rewards = _payments(app.effects)
+	for e in _first: _health(e,contrast,true)
+	_payments(app.effects,true)
 	for fx in _rewards:
 		if fx.kind not in ["kill","strip"]: _reward(fx)
 	if game.fan and app.get("wind"): occupied.append_array(app.wind.markers)
-	for e in rest: _health(e,contrast,false)
+	for e in _rest: _health(e,contrast,false)
 	for fx in _rewards:
 		if fx.kind in ["kill","strip"]: _reward(fx)
 
@@ -283,7 +338,7 @@ func _priority(t: Dictionary, selected: bool, hovered: bool) -> void:
 		return
 	if not selected and not hovered and t.priority == "first": return
 	var base := _point(t).round()
-	var target := _focus if selected else {}
+	var target := _focus if selected else EMPTY
 	var p := base+Vector2(19,15)
 	if hovered or selected:
 		var caption := _aim_reason(t,target)
@@ -309,21 +364,22 @@ func _puff(at: Vector2, size: float, color: Color) -> void:
 	var p := at.round()
 	var r := maxf(2, roundf(size))
 	var k := maxf(1, roundf(r*.5))
-	draw_colored_polygon([
-		p + Vector2(-k,-r),p + Vector2(k,-r),p + Vector2(k,-k),
-		p + Vector2(r,-k),p + Vector2(r,k),p + Vector2(k,k),
-		p + Vector2(k,r),p + Vector2(-k,r),p + Vector2(-k,k),
-		p + Vector2(-r,k),p + Vector2(-r,-k),p + Vector2(-k,-k)
-	],color)
+	# Three non-overlapping rectangles batch with the brake lamps. A 12-point
+	# concave polygon here forced CPU triangulation for every wisp at 60 Hz.
+	draw_rect(Rect2(p.x-r,p.y-k,2*r,2*k),color)
+	draw_rect(Rect2(p.x-k,p.y-r,2*k,r-k),color)
+	draw_rect(Rect2(p.x-k,p.y+k,2*k,r-k),color)
 
 func _dust(e: Dictionary, time: float) -> void:
-	if e.type == "kite":
+	if e.type == "kite" or e.x < Game.VISIBLE_FROM: return
+	if tier == 0 and not e.burrowed and not e.jammed:
+		_brakes(e,time)
 		return
 	var p := Map.screen(Vector2(e.x,e.z))
 	var travel := Vector2.from_angle(e.angle) * PERSPECTIVE
 	var dirt: bool = e.burrowed
 	var load := _pressure(p)
-	var n := 6 if dirt else ((5 if e.jammed else 3)-roundi(load*2.))
+	var n := (2+tier*2) if dirt else _count((5 if e.jammed else 3)-roundi(load*2.))
 	for i in n:
 		var t := fmod(time * (3 if dirt else 2) + i / float(n) + e.id*.37, 1.0)
 		var side := travel.orthogonal() * sin(i*4.6 + e.id)
@@ -349,11 +405,12 @@ static func _lights(e: Dictionary) -> PackedVector2Array:
 	return [(center+wing).round(), (center-wing).round()]
 
 func _brakes(e: Dictionary, time: float) -> void:
-	for lamp in _lights(e):
-		draw_circle(lamp,8,Color(BRAKE,.21))
-		draw_rect(Rect2(lamp-Vector2(4,3),Vector2(8,6)),INK)
-		draw_rect(Rect2(lamp-Vector2(3,2),Vector2(6,4)),BRAKE)
-		draw_rect(Rect2(lamp-Vector2(2,1),Vector2(4,2)),Color(LIGHT,.7+.26*sin(time*12)))
+	if e.jammed:
+		for lamp in _lights(e):
+			draw_circle(lamp,8,Color(BRAKE,.21))
+			draw_rect(Rect2(lamp-Vector2(4,3),Vector2(8,6)),INK)
+			draw_rect(Rect2(lamp-Vector2(3,2),Vector2(6,4)),BRAKE)
+			draw_rect(Rect2(lamp-Vector2(2,1),Vector2(4,2)),Color(LIGHT,.7+.26*sin(time*12)))
 	if e.exposed>0 and e.type=="crawler":
 		# Core drill reveals the burrower's exact position through the soil.
 		var p := Map.screen(Vector2(e.x,e.z))
@@ -364,7 +421,7 @@ func _brakes(e: Dictionary, time: float) -> void:
 
 func _skid(p: Vector2, t: float, rush: bool) -> void:
 	var load := _pressure(p)
-	for i in (10 if rush else 4-roundi(2.*load)):
+	for i in _count(10 if rush else 4-roundi(2.*load)):
 		var dir := Vector2.from_angle(i*2.4)
 		var loc := p + dir*PERSPECTIVE*(18+t*(36 if rush else 11))-Vector2(0,t*15)
 		_puff(loc, 4+t*7, Color(SAND if i%2 else EARTH,(1-t)*.64*(1.-.45*load)))
@@ -433,7 +490,7 @@ func _breakup(p: Vector2, t: float, armor: bool) -> void:
 	if t < .47:
 		_glint(center,23*(1-t),GOLD,1-2*t)
 	_sparks(center,Vector2.UP,t,GOLD,7,42)
-	for i in (3 if armor else 8):
+	for i in _count(3 if armor else 8):
 		var dir := Vector2.from_angle(i*2.41+p.x)
 		var at := center+PERSPECTIVE*dir*(34+7*(i%3))*t
 		at.y += (25 if armor else 10)*t*t - 4*t*(1-t)*(28+7*(i%4))
@@ -445,8 +502,9 @@ func _breakup(p: Vector2, t: float, armor: bool) -> void:
 func _smoke(w: Dictionary, time: float) -> void:
 	var p := Map.screen(Vector2(w.x,w.z))
 	var fade := 1.-.58*_pressure(p)
-	for i in 6:
-		var t := fmod(time*.72 + i/6.0 + w.id*.246, 1.0)
+	var amount := _count(6)
+	for i in amount:
+		var t := fmod(time*.72 + i/float(amount) + w.id*.246, 1.0)
 		var loc := p + Vector2(9+18*t+sin(11*t)*5, -6-60*t)
 		_puff(loc, 6+7*t, Color(INK, .88*(1-t)*fade))
 		_puff(loc-Vector2(3,4), 4+6*t, Color(ASH, .82*(1-t)*fade))
@@ -494,8 +552,8 @@ func _free(region: Rect2) -> bool:
 # Routine markers may move a few pixels but may never stack so far that
 # they appear attached to another cab. Hover always restores the full bar.
 func _local_slot(region: Rect2) -> Rect2:
-	for dy in [0,-8,-16]:
-		for dx in [0,-7,7]:
+	for dy in NEAR_Y:
+		for dx in NEAR_X:
 			var slot := Rect2(region.position+Vector2(dx,dy),region.size)
 			if Rect2(3,57,1274,556).encloses(slot) and _free(slot): return slot
 	return Rect2()
@@ -561,10 +619,9 @@ func _health(e: Dictionary, high_contrast: bool, urgent: bool) -> void:
 			draw_string(FONT,pos-Vector2(0,2),_delay_caption(e),HORIZONTAL_ALIGNMENT_CENTER,106,15,GOLD)
 
 func _nut(at: Vector2, radius: float, paint: Color) -> void:
-	var points := PackedVector2Array()
 	for i in 6:
-		points.append((at+Vector2.from_angle(i*TAU/6)*radius).round())
-	draw_colored_polygon(points, paint)
+		_hex[i] = (at+Vector2.from_angle(i*TAU/6)*radius).round()
+	draw_colored_polygon(_hex, paint)
 	draw_rect(Rect2(at-Vector2.ONE*floorf(radius*.4), Vector2.ONE*floorf(radius*.4)*2), Color(INK,paint.a))
 
 # During hookup the driver can still take the scrap. A taut chain means
@@ -633,10 +690,10 @@ func _wreck(w: Dictionary, driver: Dictionary, time: float) -> void:
 	else: _nut(c+Vector2(-10,1),6,tint)
 	draw_string(FONT,c+Vector2(-3,7),str(w.value),HORIZONTAL_ALIGNMENT_CENTER,19,17,LIGHT)
 	# Each crossing fills a notch. No countdown on unattended wrecks.
-	var steps := ceili(float(Game.WRECK_CAP-Game.WRECK_BASE)/Game.WRECK_STEP)
+	var steps := _steps.size()
 	for i in steps:
 		var notch := Rect2(c+Vector2(-19+i*38./steps,10),Vector2(38./steps-1,2))
-		var filled:bool = w.value>Game.WRECK_BASE+i*Game.WRECK_STEP
+		var filled:bool = w.value>=_steps[i]
 		draw_rect(notch, tint if filled else ASH)
 	if hover:
 		draw_arc(p,22,0,TAU,32,LIGHT,1)
@@ -682,22 +739,35 @@ func _wash(spill: Dictionary, time: float) -> void:
 	draw_arc(Vector2.ZERO,radius,0,TAU,64,Color(WATER,.66*alpha),2)
 	draw_arc(Vector2.ZERO,radius,-PI/2,TAU*remaining-PI/2,64,Color(FOAM,alpha),2)
 	draw_set_transform(Vector2.ZERO)
-	_wet_lane(app.game.map.road,center,alpha,reach,time)
-	if app.game.map.merge>=0:_wet_lane(app.game.map.lower,center,alpha,reach,time,true)
+	# Only the foam travels. Project the relevant sections and their tangents
+	# once at placement, even when the pool covers both quarry approaches.
+	if not is_same(spill,_last_spill):
+		_last_spill = spill
+		_wet_marks.clear()
+		_wet_lane(app.game.map.road,center,reach)
+		if app.game.map.merge>=0: _wet_lane(app.game.map.lower,center,reach,true)
+	var stride := 3-tier
+	for j in range(0,_wet_marks.size(),stride*2):
+		var origin := _wet_marks[j]
+		var axis := _wet_marks[j+1]
+		var i := int(origin.z)
+		var dir := Vector2(axis.x,axis.y)
+		var swell := fmod(time*1.7+i*.296,1.)
+		var scale := (1-swell)*alpha
+		var a := Vector2(origin.x,origin.y)+PERSPECTIVE*dir.orthogonal()*axis.z*(26-5*swell)
+		var b := a + dir*PERSPECTIVE*(6+13*swell)
+		if tier > 0: _streak(a,b,4,Color(WATER,scale))
+		draw_line(a,b,Color(FOAM if i%3 else SALT,scale),2)
 
-func _wet_lane(road:Array,center:Vector2,alpha:float,reach:float,time:float,secondary:=false):
+func _wet_lane(road:Array,center:Vector2,reach:float,secondary:=false):
 	for i in range(0,road.size()-1,2):
 		if secondary and app.game.map.lower_distances[i]>=app.game.map.merge:break
 		var point:Vector2 = road[i]
-		if center.distance_squared_to(point) >= reach*reach:
-			continue
+		if center.distance_squared_to(point) >= reach*reach: continue
 		var dir := point.direction_to(road[i+1])
-		var swell := fmod(time*1.7+i*.296,1.)
-		var scale := (1-swell)*alpha
-		var a := Map.screen(point)+PERSPECTIVE*dir.orthogonal()*sin(i*4.31)*(26-5*swell)
-		var b := a + dir*PERSPECTIVE*(6+13*swell)
-		_streak(a,b,4,Color(WATER,scale))
-		draw_line(a,b,Color(FOAM if i%3 else SALT,scale),2)
+		var pixel := Map.screen(point)
+		_wet_marks.append(Vector3(pixel.x,pixel.y,i))
+		_wet_marks.append(Vector3(dir.x,dir.y,sin(i*4.31)))
 
 func _splash(p: Vector2, t: float, radius: float) -> void:
 	var r := radius*(1-pow(1-t,3))
@@ -706,8 +776,9 @@ func _splash(p: Vector2, t: float, radius: float) -> void:
 	draw_arc(Vector2.ZERO,r,0,TAU,64,Color(FOAM,alpha*.82),5)
 	draw_arc(Vector2.ZERO,r*.83,0,TAU,64,Color(WATER,alpha),3)
 	draw_set_transform(Vector2.ZERO)
-	for i in 34:
-		var dir := Vector2.from_angle(i*TAU/34)
+	var drops := _count(34)
+	for i in drops:
+		var dir := Vector2.from_angle(i*TAU/drops)
 		var a := p + PERSPECTIVE*dir*r*(.84+.145*sin(i*12.27))
 		a.y -= (8+i%6*8)*4*t*(1-t)
 		_puff(a,4,Color(WATER,alpha))
@@ -718,7 +789,13 @@ func _streak(a: Vector2, b: Vector2, half_width: float, color: Color) -> void:
 	if a.distance_squared_to(b) < 1:
 		return
 	var side := a.direction_to(b).orthogonal() * half_width
-	draw_colored_polygon([a,a.lerp(b,.68)+side,b,a.lerp(b,.68)-side],color)
+	var peak := a.lerp(b,.68)
+	_quad[0] = a
+	_quad[1] = peak+side
+	_quad[2] = b
+	_quad[3] = peak-side
+	_paint[0] = color
+	draw_primitive(_quad,_paint,_uv)
 
 func _glint(at: Vector2, radius: float, tint: Color, alpha: float) -> void:
 	var p := at.round()
@@ -728,7 +805,7 @@ func _glint(at: Vector2, radius: float, tint: Color, alpha: float) -> void:
 
 func _sparks(p: Vector2, direction: Vector2, t: float, tint: Color, count: int, reach: float) -> void:
 	var phase := p.x*.12+p.y*.45
-	for i in count:
+	for i in _count(count):
 		var a := direction.rotated(sin(i*3.763+phase)*1.54)
 		var r := reach*(.76+.24*cos(i*7.25+phase))
 		var tip := p + a*r*(1-(1-t)*(1-t)) + Vector2(0,reach*t*(t-.76))
@@ -784,16 +861,17 @@ func _shot(fx: Dictionary, p: Vector2, t: float) -> void:
 			return
 	match fx.type:
 		"arc":
-			var path := PackedVector2Array([p.round()])
 			var side := d.orthogonal()
-			var steps := clampi(roundi(p.distance_to(q)/13),4,14)
+			var steps := clampi(roundi(p.distance_to(q)/13),4,8+tier*3)
+			_arc.resize(steps+1)
+			_arc[0] = p.round()
 			for i in range(1,steps):
 				var bend := sin(36.7*i+floorf(t*5)+q.y*.1)*8*width
-				path.append((p.lerp(q,float(i)/steps)+side*bend).round())
-			path.append(q.round())
-			draw_polyline(path,Color(SKY,.66*a),5*width)
-			draw_polyline(path,Color(ICE,a),3*width)
-			draw_polyline(path,Color(Color.WHITE,a),1)
+				_arc[i] = (p.lerp(q,float(i)/steps)+side*bend).round()
+			_arc[steps] = q.round()
+			draw_polyline(_arc,Color(SKY,.66*a),5*width)
+			draw_polyline(_arc,Color(ICE,a),3*width)
+			draw_polyline(_arc,Color(Color.WHITE,a),1)
 			_glint(q, 9*a, ICE, a)
 			_sparks(q,d,t,ICE,ceili(5*width),20*width)
 		"flare":
@@ -825,13 +903,12 @@ func _shock(p: Vector2, q: Vector2, t: float, radius: float, load: float) -> voi
 	# The hit has already happened. Erase the arcing afterimage from impact
 	# back towards the tower, with no projectile waiting to arrive.
 	if t < .58:
-		var tail := PackedVector2Array()
 		var fade := 1-t/.58
 		for i in 16:
 			var s := fade*i/15.0
-			tail.append(p.lerp(q,s) - Vector2(0,4*s*(1-s)*48))
-		draw_polyline(tail,Color(EMBER,fade*.73),4)
-		draw_polyline(tail,Color(LIGHT,fade),2)
+			_trail[i] = p.lerp(q,s) - Vector2(0,4*s*(1-s)*48)
+		draw_polyline(_trail,Color(EMBER,fade*.73),4)
+		draw_polyline(_trail,Color(LIGHT,fade),2)
 	var origin := q + Vector2(0,8)
 	var spread := radius*Map.SCALE.x * (1-(1-t)*(1-t))
 	var alpha := (1-t)*(1.-.55*load)
@@ -839,7 +916,7 @@ func _shock(p: Vector2, q: Vector2, t: float, radius: float, load: float) -> voi
 	draw_arc(Vector2.ZERO,spread+5,0,TAU,48,Color(GOLD,alpha),2)
 	draw_arc(Vector2.ZERO,spread+1,0,TAU,48,Color(EMBER,.64*alpha),5)
 	draw_set_transform(Vector2.ZERO)
-	var pieces := 14-roundi(8*load)
+	var pieces := _count(14-roundi(8*load))
 	for i in pieces:
 		var dir := Vector2.from_angle(i*TAU/pieces)
 		var loc := origin + dir*PERSPECTIVE*spread*(.8+.1*sin(i*8.2))
@@ -851,7 +928,7 @@ func _shock(p: Vector2, q: Vector2, t: float, radius: float, load: float) -> voi
 		var f := t/.68
 		if f < .33:
 			_glint(p,17*(1-3*f),GOLD,1.-3*f)
-		for i in 5:
+		for i in _count(5):
 			var dir := Vector2.from_angle(i*TAU/5.)
 			var smoke := p+dir*PERSPECTIVE*(3+12*f)-Vector2(0,f*14)
 			_puff(smoke,3+4*f,Color(SAND if i%2 else ASH,.76*(1-f)))
@@ -865,8 +942,9 @@ func _blast(p: Vector2, t: float, airborne: bool) -> void:
 	var smoke := (1.-.60*load)*(1.-t)
 	var spread := 1-(1-t)*(1-t)*(1-t)
 	var age := minf(1,t*2.2)
-	for i in 5:
-		var normal := Vector2.from_angle(i*TAU/5)
+	var clouds := _count(5)
+	for i in clouds:
+		var normal := Vector2.from_angle(i*TAU/clouds)
 		var loc := p + normal*spread*19 - Vector2(0,t*26)
 		var size := 5 + 6*sin(t*PI)
 		_puff(loc,size,Color(INK,.85*smoke))
@@ -879,7 +957,7 @@ func _blast(p: Vector2, t: float, airborne: bool) -> void:
 		_sparks(p,Vector2.UP,age,EMBER,9,34)
 	# Airborne fragments need to fall all the way to the road.
 	var height := 47. if airborne else 8.
-	var pieces := 7-roundi(4.*load)
+	var pieces := _count(7-roundi(4.*load))
 	for i in pieces:
 		var dir := Vector2.from_angle(i*TAU/pieces + p.x*.671)
 		var velocity := dir*(50+16*cos(i*4.27))
@@ -903,13 +981,16 @@ func _metal(ground: Vector2, velocity: Vector2, t: float, i: int, height: float,
 	var axis := velocity.normalized().rotated((11+i%4*4)*travel)
 	var side := axis.orthogonal()*(1.8+i%3*.6)
 	axis *= 3+i%3
-	var panel := PackedVector2Array([center-axis-side,center+axis-side,center+axis+side,center-axis+side])
-	var paint := [Color("892a32"),Color("d67537"),ASH,Color("bc8b63")]
+	_quad[0] = center-axis-side
+	_quad[1] = center+axis-side
+	_quad[2] = center+axis+side
+	_quad[3] = center-axis+side
+	_paint[0] = Color(METAL[i%4],alpha)
 	var opacity := alpha*clampf(.65-h*.009,.13,.65)
 	draw_line(shadow-Vector2(5,0),shadow+Vector2(5,0),Color(INK,opacity),3)
-	draw_colored_polygon(panel,Color(paint[i%4],alpha))
-	draw_line(panel[0],panel[1],Color(LIGHT,alpha),1)
-	draw_line(panel[2],panel[3],Color(INK,alpha),2)
+	draw_primitive(_quad,_paint,_uv)
+	draw_line(_quad[0],_quad[1],Color(LIGHT,alpha),1)
+	draw_line(_quad[2],_quad[3],Color(INK,alpha),2)
 
 func _construction(p: Vector2, kind: String, t: float) -> void:
 	var reverse := kind == "sell"
@@ -974,11 +1055,15 @@ func _text(pos: Vector2, label: String, tint: Color, alpha: float, width: int) -
 
 # Only coalesce kills from the same frame and neighbourhood. Each volley
 # then counts down as a single exact payment, including its separate marks.
-func _payments(effects: Array) -> Array[Dictionary]:
-	var result: Array[Dictionary] = []
+func _payments(effects: Array, reuse := false) -> Array[Dictionary]:
+	var result: Array[Dictionary]
+	if reuse:
+		result = _rewards
+		result.clear()
+	var group := 0
 	for fx in effects:
-		if fx.kind in ["shot","pulse","returned","crane"]: continue
-		if _density.is_empty() or fx.kind != "kill" or not _paid(fx):
+		if fx.kind not in ["kill","strip","salvage","drop","theft","crush","spill","leak","build","upgrade","sell"]: continue
+		if _samples == 0 or fx.kind != "kill" or not _paid(fx):
 			result.append(fx)
 			continue
 		var joined := false
@@ -990,11 +1075,23 @@ func _payments(effects: Array) -> Array[Dictionary]:
 			other.tag_bonus = other.get("tag_bonus",0) + fx.get("tag_bonus",0)
 			joined = true
 			break
-		if not joined: result.append(fx.duplicate())
+		if not joined:
+			# The underlying shot and its payout are immutable. Only a private
+			# aggregate may be changed as more hits join the same receipt.
+			if not reuse:
+				result.append(fx.duplicate())
+				continue
+			if group == _receipts.size(): _receipts.append({})
+			var receipt := _receipts[group]
+			receipt.merge(fx,true)
+			receipt.tag_bonus = fx.get("tag_bonus",0)
+			receipt.flying = fx.get("flying",false)
+			result.append(receipt)
+			group += 1
 	return result
 
 func _reward(fx: Dictionary) -> void:
-	if not fx.get("value",0) and fx.kind not in ["drop","crush"]:
+	if not fx.get("value",0) and fx.kind not in ["drop","crush","spill"]:
 		return
 	var t := clampf(fx.age / fx.duration,0,1)
 	var alpha := minf(1,4*(1-t))
@@ -1024,7 +1121,7 @@ func _reward(fx: Dictionary) -> void:
 			# immediately. The payment alone is the important feedback.
 			if fx.kind == "drop" and not app.game.wrecks.any(func(w): return w.x == fx.x and w.z == fx.z):
 				return
-			label = {"theft":"STOLEN","crush":"CRUSHED","drop":"RELEASED"}[fx.kind]
+			label = LOST[fx.kind]
 			width = 74
 			tint = LIGHT if fx.kind=="drop" else EMBER
 		"spill":

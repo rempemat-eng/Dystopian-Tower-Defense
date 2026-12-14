@@ -8,6 +8,16 @@ var beam:Node3D
 var rig:Node3D
 var age := 0.0
 
+var light := DirectionalLight3D.new()
+var layer := Sprite2D.new()
+var ink := ShaderMaterial.new()
+
+func set_quality(tier:int,cast:bool):
+	view.size=preload("res://src/quality.gd").SIZES[tier]
+	light.shadow_enabled=cast
+	layer.scale=Vector2(1280,720)/Vector2(view.size)
+	ink.set_shader_parameter("detail",tier)
+
 func _ready():
 	view.size = Vector2i(1280,720)
 	view.own_world_3d = true
@@ -24,7 +34,6 @@ func _ready():
 	env.ambient_light_color = Color("dfbbd8")
 	env.ambient_light_energy = .63
 	camera.environment = env
-	var light := DirectionalLight3D.new()
 	view.add_child(light)
 	light.position = Vector3(4,4,-6)
 	light.look_at(Vector3.ZERO)
@@ -39,10 +48,8 @@ func _ready():
 	key.look_at(Vector3.ZERO)
 	key.light_energy = .63
 	key.light_color = Color("ffd79f")
-	var ink := ShaderMaterial.new()
 	ink.shader = preload("res://src/ink.gdshader")
 	ink.set_shader_parameter("dusk",.8)
-	var layer := Sprite2D.new()
 	layer.centered = false
 	layer.texture = view.get_texture()
 	layer.material = ink
