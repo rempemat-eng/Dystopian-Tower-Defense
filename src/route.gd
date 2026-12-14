@@ -1,6 +1,7 @@
 extends RefCounted
 ## Water-main survey. Stop labels, altitude, pipes and the painted landmarks
 ## share one coordinate system. Only the interface scales with preferences.
+const Map=preload("res://src/map.gd")
 const STOPS:=["DEADWATER PASS","LIMEKILN CUT","SALT EXCHANGE","LOW TIDE WORKS"]
 const JOINTS:=[Vector2(168,359),Vector2(476,245),Vector2(792,359),Vector2(1101,245)]
 const MODES:=["RELIEF","STANDARD","DROUGHT"]
@@ -664,7 +665,7 @@ func _stop(i:int):
 	h._space(joint,h.ui_zoom())
 	var key:="stop"+str(i)
 	var chosen:bool=i==h.app.stop
-	var locked:=i>=2
+	var locked:=i>=Map.MAPS.size()
 	var x:=joint.x
 	var y:=joint.y
 	var r:=Rect2(x-121,y+21,242,64 if not locked else 49)
@@ -721,7 +722,8 @@ func _footer():
 		h._stud(x,y+187)
 	h.label(28,y+42,STOPS[stop],25,h.IVORY,-1,h.heavy)
 	h.label(28,y+67,"10 WAVES     /     %d WATER     /     160 SCRAP"%(15 if mode==2 else 20),17,h.SUB)
-	var goals:=["Hold the depot","Keep at least 10 water","Save 20 wrecks" if stop==0 else "No leaks in wave 10"]
+	var site:Dictionary=Map.MAPS[stop].definition()
+	var goals:=["Hold the depot","Keep at least %d water"%site.star_water,site.objective.capitalize()]
 	for i in 3:
 		h._star(Vector2(39,y+94+i*33),10,true)
 		h.label(62,y+101+i*33,goals[i],20,h.CHALK,-1,h.book)
@@ -906,11 +908,11 @@ func badge(hud):
 	var stars:int=hud.app.profile.total_stars()
 	if not stars: return
 	hud._space(Vector2(1230,675),hud.ui_zoom())
-	hud._enamel(Rect2(924,565,306,110),hud.BASE)
+	hud._enamel(Rect2(924,565,306,46+32*Map.MAPS.size()),hud.BASE)
 	hud.label(944,591,"CAMPAIGN",18,hud.GOLD,-1,hud.heavy)
 	hud.label(1116,591,_star_count(stars),18,hud.GOLD,94,hud.heavy)
 	hud.box(944,600,264,1,hud.EDGE)
-	for i in 2:
+	for i in Map.MAPS.size():
 		var best:Dictionary=hud.app.profile.best_for(i)
 		hud.label(944,625+31*i,STOPS[i],18,hud.CHALK,-1,hud.font)
 		for n in 3:

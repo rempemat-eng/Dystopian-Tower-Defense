@@ -2,9 +2,9 @@ extends RefCounted
 ## Build-phase saves contain decisions, counters and balances. Stats and road
 ## coordinates are re-derived from the game, never deserialized as objects.
 const Game = preload("res://src/game.gd")
-const VERSION := 2
-const STOP_COUNT := 2
-const MODE_COUNT := 3
+const VERSION := 3
+# The first two file formats identified stops by position only.
+const LEGACY_STOPS := ["deadwater", "limekiln"]
 const FITTING_STARS := [0, 2, 4]
 const MAX_BYTES := 256 * 1024
 const SCALES := [90, 100, 115]
@@ -19,11 +19,18 @@ var prefs := DEFAULTS.duplicate()
 var stop := 0
 var mode := 1
 var fitting := 0
-var tutorial_complete := false
-var kiln_complete := false
+var _stop_ids: Array[String] = []
+var _lessons := {}
+# The original lesson scenes still use these accessors.
+var tutorial_complete: bool:
+	get: return lesson_complete(_stop_ids.find("deadwater"))
+	set(value): set_lesson_complete(_stop_ids.find("deadwater"), value)
+var kiln_complete: bool:
+	get: return lesson_complete(_stop_ids.find("limekiln"))
+	set(value): set_lesson_complete(_stop_ids.find("limekiln"), value)
 # The original title screen reads the all-time Deadwater Pass totals.
 var record: Dictionary:
-	get: return record_for(0)
+	get: return record_for(_stop_ids.find("deadwater"))
 var _records: Array[Array] = []
 var checkpoint := {}
 var path: String
@@ -32,12 +39,35 @@ var _finished: WeakRef
 
 func _init(filename := "user://profile.json") -> void:
 	path = filename
+	for registration in Game.Map.MAPS:
+		_stop_ids.append(registration.definition().id)
 	if not reload():
-		_load_records({})
+		_load_progress({}, _stop_ids)
 
 
 static func playable_count() -> int:
-	return mini(STOP_COUNT, Game.Map.MAPS.size())
+	return Game.Map.MAPS.size()
+
+
+static func stop_name(route: int) -> String:
+	if route < 0 or route >= playable_count():
+		return ""
+	return Game.Map.MAPS[route].definition().title
+
+
+func lesson_complete(route: int) -> bool:
+	return route >= 0 and route < _stop_ids.size() and _lessons.get(_stop_ids[route], false)
+
+
+func set_lesson_complete(route: int, complete := true) -> void:
+	if route >= 0 and route < _stop_ids.size():
+		_lessons[_stop_ids[route]] = complete
+
+
+func _current_stop(index: Variant, saved_ids: Array) -> int:
+	if not _whole(index, 0, saved_ids.size() - 1) or not saved_ids[int(index)] is String:
+		return -1
+	return _stop_ids.find(saved_ids[int(index)])
 
 
 static func _read_record(saved: Variant, difficulty: int) -> Dictionary:
@@ -52,16 +82,22 @@ static func _read_record(saved: Variant, difficulty: int) -> Dictionary:
 	return entry
 
 
-func _load_records(data: Dictionary) -> void:
+func _load_progress(data: Dictionary, saved_ids: Array) -> void:
 	var records: Variant = data.get("records")
 	if data.get("version") == 1:
 		# All pre-campaign wins were Pass, Standard.
 		records = [[null, data.get("record")]]
+	_lessons.clear()
 	_records.clear()
-	for route in STOP_COUNT:
-		var modes: Variant = records[route] if records is Array and records.size() > route else null
+	var lessons: Variant = data.get("lessons")
+	if not lessons is Dictionary:
+		lessons = {"deadwater": data.get("tutorial_complete"), "limekiln": data.get("kiln_complete")}
+	for id in _stop_ids:
+		_lessons[id] = lessons.get(id) is bool and lessons[id]
+		var route := saved_ids.find(id)
+		var modes: Variant = records[route] if route >= 0 and records is Array and records.size() > route else null
 		var row := []
-		for difficulty in MODE_COUNT:
+		for difficulty in Game.MODES.size():
 			var saved: Variant = modes[difficulty] if modes is Array and modes.size() > difficulty else null
 			row.append(_read_record(saved, difficulty))
 		_records.append(row)
@@ -69,7 +105,7 @@ func _load_records(data: Dictionary) -> void:
 
 func record_for(route: int, difficulty := -1) -> Dictionary:
 	var result := EMPTY_RECORD.duplicate()
-	if route < 0 or route >= STOP_COUNT or difficulty < -1 or difficulty >= MODE_COUNT:
+	if route < 0 or route >= playable_count() or difficulty < -1 or difficulty >= Game.MODES.size():
 		return result
 	if difficulty != -1:
 		return _records[route][difficulty].duplicate()
@@ -86,7 +122,7 @@ func best_for(route: int) -> Dictionary:
 	var totals := record_for(route)
 	var hardest := 1
 	if totals.wins:
-		for difficulty in MODE_COUNT:
+		for difficulty in Game.MODES.size():
 			if _records[route][difficulty].wins:
 				hardest = difficulty
 	return {"stars": totals.stars, "water": totals.best_water, "wins": totals.wins, "mode": hardest}
@@ -94,7 +130,7 @@ func best_for(route: int) -> Dictionary:
 
 func total_stars() -> int:
 	var stars := 0
-	for route in STOP_COUNT:
+	for route in playable_count():
 		stars += record_for(route).stars
 	return stars
 
@@ -120,7 +156,7 @@ func save() -> bool:
 	var data := JSON.stringify({
 		"version": VERSION, "prefs": prefs, "records": _records,
 		"stop": stop, "mode": mode, "fitting": fitting,
-		"tutorial_complete": tutorial_complete, "kiln_complete": kiln_complete,
+		"stop_ids": _stop_ids, "lessons": _lessons,
 		"checkpoint": checkpoint
 	}, "", true, true)
 	if data.to_utf8_buffer().size() > MAX_BYTES:
@@ -164,18 +200,23 @@ func reload() -> bool:
 					prefs.scale = int(value)
 			elif _whole(value, 0, 100):
 				prefs[key] = int(value)
-	tutorial_complete = data.get("tutorial_complete") is bool and data.tutorial_complete
-	kiln_complete = data.get("kiln_complete") is bool and data.kiln_complete
-	_load_records(data)
-	stop = int(data.stop) if _whole(data.get("stop"), 0, playable_count() - 1) else 0
-	mode = int(data.mode) if _whole(data.get("mode"), 0, MODE_COUNT - 1) else 1
+	# Registration order may change between releases. Resolve both selectors
+	# independently since the campaign menu need not point to the saved run.
+	var saved_ids: Array = LEGACY_STOPS if data.version < 3 else _stop_ids
+	if data.version >= 3 and data.get("stop_ids") is Array:
+		saved_ids = data.stop_ids
+	_load_progress(data, saved_ids)
+	stop = maxi(0, _current_stop(data.get("stop", 0), saved_ids))
+	mode = int(data.mode) if _whole(data.get("mode"), 0, Game.MODES.size() - 1) else 1
 	fitting = 0
 	if _whole(data.get("fitting"), 0, FITTING_STARS.size() - 1) and can_fit(int(data.fitting)):
 		fitting = int(data.fitting)
 	# A broken run should not erase preferences, tutorial progress or wins.
 	checkpoint = {}
 	if data.get("checkpoint") is Dictionary and not data.checkpoint.is_empty():
-		var game := _decode(data.checkpoint, total_stars())
+		var run: Dictionary = data.checkpoint
+		run.stop = _current_stop(run.get("stop", 0), saved_ids)
+		var game := _decode(run, total_stars())
 		if game != null:
 			checkpoint = _encode(game)
 	return true
@@ -191,7 +232,8 @@ func restore() -> Game:
 
 func _playable(game: Game) -> bool:
 	return game != null and game.stop >= 0 and game.stop < playable_count() \
-		and game.mode >= 0 and game.mode < MODE_COUNT and can_fit(game.fitting)
+		and game.map.id == _stop_ids[game.stop] and game.mode >= 0 \
+		and game.mode < Game.MODES.size() and can_fit(game.fitting)
 
 
 func save_run(game: Game) -> bool:
@@ -224,6 +266,7 @@ static func _encode(game: Game) -> Dictionary:
 	var result := {
 		"stop": game.stop, "mode": game.mode, "fitting": game.fitting,
 		"free_spill": game.free_spill, "sweep": game.sweep,
+		"rules": game.rules.encode(game).duplicate(true),
 		"wave": game.wave, "water": game.water, "scrap": game.scrap,
 		"ledger": game.ledger.duplicate(), "pickups": game.pickups.duplicate(),
 		"last_leak": game.last_leak, "sold_best": game.sold_best.duplicate(),
@@ -253,8 +296,10 @@ static func _whole(value: Variant, low: int, high: int) -> bool:
 	return _number(value, low, high) and int(value) == value
 
 
-static func _loadout(t: Dictionary) -> bool:
-	if not t.get("type") is String or not Game.TYPES.has(t.type) or not _whole(t.get("level"), 1, 3):
+static func _loadout(game: Game, t: Dictionary) -> bool:
+	if not t.get("type") is String or t.type not in game.tower_types():
+		return false
+	if game.tower_spec(t.type).is_empty() or not _whole(t.get("level"), 1, 3):
 		return false
 	return _whole(t.get("branch"), -1, -1) if t.level == 1 else _whole(t.get("branch"), 0, 1)
 
@@ -271,9 +316,20 @@ static func _support(row: Dictionary, target: Dictionary) -> bool:
 	return target.type == "winch" or (target.marks == 0 and target.salvage == 0)
 
 
+static func _known_leak(game: Game, name: Variant) -> bool:
+	if not name is String:
+		return false
+	if name.is_empty():
+		return true
+	for unit in game.convoy.values():
+		if name == unit.get("name", Game.LEAK_NAMES.get(unit.type, unit.type)):
+			return true
+	return false
+
+
 static func _decode(data: Dictionary, stars := 0) -> Game:
 	# Pre-campaign checkpoints omit setup, special actions and wreck grade.
-	if not _whole(data.get("stop", 0), 0, playable_count() - 1) or not _whole(data.get("mode", 1), 0, MODE_COUNT - 1):
+	if not _whole(data.get("stop", 0), 0, playable_count() - 1) or not _whole(data.get("mode", 1), 0, Game.MODES.size() - 1):
 		return null
 	if not _whole(data.get("fitting", 0), 0, FITTING_STARS.size() - 1):
 		return null
@@ -281,17 +337,22 @@ static func _decode(data: Dictionary, stars := 0) -> Game:
 	if stars < FITTING_STARS[kit]:
 		return null
 	var game := Game.new(int(data.get("stop", 0)), int(data.get("mode", 1)), kit)
+	return _restore_build(game, data)
+
+
+static func _restore_build(game: Game, data: Dictionary) -> Game:
 	if not _whole(data.get("wave"), 1, game.waves.size()) or not _whole(data.get("water"), 1, game.water):
 		return null
-	if kit != 0 and not data.has("free_spill"):
+	if game.fitting != 0 and not data.has("free_spill"):
 		return null
 	if data.has("free_spill"):
 		if not data.free_spill is bool or (data.free_spill and not game.free_spill):
 			return null
 		game.free_spill = data.free_spill
 	if data.has("sweep"):
-		if not data.sweep is bool:return null
-		game.sweep=data.sweep
+		if not data.sweep is bool:
+			return null
+		game.sweep = data.sweep
 	if data.has("fan_angle"):
 		if not game.fan.has("angle") or not _number(data.fan_angle, -PI, PI):
 			return null
@@ -317,14 +378,14 @@ static func _decode(data: Dictionary, stars := 0) -> Game:
 	var accounts := game.ledger
 	if game.scrap != Game.START_SCRAP + accounts.bounty + accounts.tags + accounts.salvage + accounts.waves + accounts.sales - accounts.spent:
 		return null
-	if not data.get("last_leak") is String or (data.last_leak != "" and data.last_leak not in Game.LEAK_NAMES.values()):
+	if not _known_leak(game, data.get("last_leak")):
 		return null
 	game.last_leak = data.last_leak
 	if not data.get("sold_best") is Dictionary:
 		return null
 	var sold: Dictionary = data.sold_best
 	if not sold.is_empty():
-		if not _loadout(sold) or not _whole(sold.get("damage"), 0, 9999999) or not _whole(sold.get("kills"), 0, 9999):
+		if not _loadout(game, sold) or not _whole(sold.get("damage"), 0, 9999999) or not _whole(sold.get("kills"), 0, 9999):
 			return null
 		game.sold_best = {"type": sold.type, "level": int(sold.level), "branch": int(sold.branch),
 			"kills": int(sold.kills), "damage": int(sold.damage)}
@@ -335,9 +396,9 @@ static func _decode(data: Dictionary, stars := 0) -> Game:
 			return null
 	game.towers.clear()
 	for row in data.towers:
-		if not row is Dictionary or not _loadout(row) or not _whole(row.get("id"), 1, int(data.next_tower) - 1):
+		if not row is Dictionary or not _loadout(game, row) or not _whole(row.get("id"), 1, int(data.next_tower) - 1):
 			return null
-		if not _number(row.get("x"), -20, 20) or not _number(row.get("z"), -10, 10) or not _number(row.get("angle"), -TAU, TAU):
+		if not _number(row.get("x"), -INF, INF) or not _number(row.get("z"), -INF, INF) or not _number(row.get("angle"), -TAU, TAU):
 			return null
 		if not _whole(row.get("kills"), 0, 9999) or not _whole(row.get("dealt"), 0, 9999999):
 			return null
@@ -360,7 +421,10 @@ static func _decode(data: Dictionary, stars := 0) -> Game:
 		t.reel = row.get("reel", false)
 		if t.reel and t.type != "winch":
 			return null
-		t.merge(Game.stats(t.type, t.level, t.branch), true)
+		var spec := game.tower_stats(t.type, t.level, t.branch)
+		if spec.is_empty():
+			return null
+		t.merge(spec, true)
 	game._next_tower = int(data.next_tower)
 	game._next_id = int(data.next_enemy)
 	for row in data.wrecks:
@@ -378,4 +442,9 @@ static func _decode(data: Dictionary, stars := 0) -> Game:
 			"value": int(row.value), "owner": -1, "hooked": false, "passed": {}}
 		game._position(wreck)
 		game.wrecks.append(wreck)
+	# Local rules may reference a restored tower or wreck. Never let them
+	# retain a mutable reference to the Continue slot.
+	var state: Variant = data.get("rules", {})
+	if not state is Dictionary or not game.rules.decode(game, state.duplicate(true)):
+		return null
 	return game

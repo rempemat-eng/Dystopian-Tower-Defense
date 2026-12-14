@@ -6,15 +6,13 @@ const heavy = preload("res://art/fonts/barlow-900.ttf")
 const book = preload("res://art/fonts/barlow-500.ttf")
 const INK = Color("2b1e20")
 const DARK = Color("16151d")
-const METAL = Color("543736")
 const EDGE = Color("916047")
 const PAPER = Color("fff0ca")
 const SUB = Color("d6bda5")
 const GOLD = Color("ffc350")
 const ORANGE = Color("ff8337")
 const ICE = Color("90d3cf")
-const TYPES = ["repeater","arc","mortar","winch","flare"]
-const TIPS = ["Rapid","Slow","Blast","Mark","Heat"]
+const TIPS = ["Rapid","Slow","Blast","Mark","Heat","Count"]
 @onready var app = get_parent()
 var controls := {}
 var survey:=preload("res://src/route.gd").new()
@@ -46,13 +44,6 @@ func slab(rect:Rect2,color:Color,r:int=5):
 	var h := Vector2(0,s.y)
 	draw_colored_polygon([p+a,p+w-a,p+w+b,p+s-b,p+s-a,p+h+a,p+h-b,p+b],color)
 
-func plate(key:String,r:Rect2,face:Color=METAL,edge:Color=EDGE):
-	var hot:=_register(key,r)
-	slab(r.grow(1),DARK)
-	slab(r,PAPER if hot else edge)
-	slab(r.grow(-2),face.lightened(.12) if hot else face,4)
-	box(r.position.x+6,r.end.y-4,r.size.x-12,2,Color("100e193b"))
-
 func nut(x,y,r,c):
 	var p := Vector2(x,y)
 	var poly := PackedVector2Array()
@@ -71,8 +62,10 @@ func logo():
 		box(x+1,15,5,18,ORANGE)
 	draw_texture_rect(preload("res://art/icon.svg"),Rect2(22,2,44,44),false)
 
-# Listed in convoy order so the counts, portraits and guide share a key.
-const NAMES = ["Runner","Buggy","Bowser","Picker","Glider","Auger","Toll collector","Lime tipper"]
+# The dry dock's fixed atlas slots are independent of map roster order.
+const VEHICLE_SLOT = {"bike":5,"buggy":6,"hauler":7,"scrapper":8,"kite":9,"crawler":10,"boss":11,"tipper":12}
+const LOCAL_TOWER = 14
+const LOCAL_VEHICLE = 15
 const BEHAVIOR = [
 	"Passes jams. Faster on shoulders from wave 6.",
 	"From wave 3, a brake chute stalls its first jam.",
@@ -107,7 +100,9 @@ func _space(anchor:=Vector2.ZERO, zoom:=1.0):
 	draw_set_transform_matrix(_zone)
 
 func _register(id:String,rect:Rect2) -> bool:
-	controls[id]=_zone*rect
+	# Project adjoining edges identically at non-integer interface scales.
+	var start:=_zone*rect.position
+	controls[id]=Rect2(start,_zone*rect.end-start)
 	return controls[id].has_point(app.cursor)
 
 func _draw():
@@ -139,15 +134,25 @@ func _draw():
 		dock()
 		if not app.tutor.practicing():
 			if game.mode==0:_preview()
-			if game.wave>1 or game.wrecks:_crew()
+			if game.wave>1 or game.wrecks or game.map.equipment.has("tool"): _crew()
 		if app.lesson=="" and not app.aiming: hint()
 	_space()
+
+func tool_status() -> String:
+	return game.rules.call("tool_status",game)
 
 func _crew():
 	_space(Vector2.ZERO,ui_zoom())
 	var y:=85 if game.mode==0 else 48
 	_key("sweep",Rect2(7,y,143,29),IRON,game.sweep)
 	label(7,y+20,"[V]   CREW   "+("ON" if game.sweep else "OFF"),16,STAMP if game.sweep else PAPER,143,heavy)
+	if game.map.equipment.has("tool"):
+		var tool:Dictionary=game.map.equipment.tool
+		var state:=tool_status()
+		_key("tool",Rect2(157,y,178,29),IRON)
+		label(167,y+20,"[%s]   %s"%[tool.key,tool.label],16,CHALK,-1,heavy)
+		slab(Rect2(254,y+4,76,20),WELL,3)
+		label(254,y+20,state,15,SUB if state=="SPENT" else GOLD,76,heavy)
 	_space()
 
 func _preview():
@@ -156,7 +161,7 @@ func _preview():
 	_space(Vector2(0,0),ui_zoom())
 	_enamel(Rect2(7,50,61+group.length()*30,32),BASE)
 	label(16,71,"NEXT",15,GOLD,-1,heavy)
-	for i in group.length():portrait(5+game.convoy.keys().find(group[i]),60+30*i,51,29)
+	for i in group.length(): portrait(vehicle_slot(game.convoy[group[i]]),60+30*i,51,29)
 	_space()
 
 func title():
@@ -200,6 +205,17 @@ func title():
 	label(66,y+31,"SOUND   "+("OFF" if app.muted else "ON"),15,PAPER,101)
 	label(181,y+31,"/    V0.6",16,PAPER)
 	survey.badge(self)
+
+static func vehicle_slot(spec:Dictionary)->int:
+	return VEHICLE_SLOT.get(spec.type,LOCAL_VEHICLE)
+
+static func vehicle_name(spec:Dictionary)->String:
+	return spec.get("name",Game.LEAK_NAMES.get(spec.type,spec.type.capitalize()))
+
+# The sixth stock portrait follows the fan. Refit portraits occupy the next
+# pair of branch cells instead, after the first five towers' ten refits.
+static func tower_slot(index:int,branch:int=-1)->int:
+	return LOCAL_TOWER if index==5 and branch<0 else index
 
 func portrait(index:int,x,y,size,branch:=-1,level:=2):
 	var source := Rect2(index*100,0,100,100) if branch<0 else Rect2((index*2+branch)*120,100+(level-2)*116,120,116)
@@ -247,7 +263,7 @@ const CHALK = Color("fff0ca")
 const WELL = Color("22181a")
 const RUST = Color("98402c")
 const AQUA = Color("83d7d4")
-const PAINT = [Color("f1492d"),Color("55ddd2"),Color("f4e1b5"),Color("ffb726"),Color("b48bff")]
+const PAINT = [Color("f1492d"),Color("55ddd2"),Color("f4e1b5"),Color("ffb726"),Color("b48bff"),Color("d7fc43")]
 
 func _stud(x,y):
 	box(x-2,y-2,5,6,Color("130e11"))
@@ -394,7 +410,7 @@ func top_bar():
 		var id:String="enemy"+str(entry[0])
 		if _register(id,Rect2(x,0,pitch,43)): box(x,0,pitch,42,IRON)
 		var size:=(28 if _large() else 41) if lineup.size()==8 else (33 if _large() else 46)
-		portrait(entry[0]+5,x,21-size/2,size)
+		portrait(vehicle_slot(game.convoy.values()[entry[0]]),x,21-size/2,size)
 		if entry[1]==0: box(x,0,size,42,Color(BASE,.66))
 		label(x+size,29,str(entry[1]),17 if _large() else 19,CHALK if entry[1] else BRASS,-1,heavy)
 		x+=pitch
@@ -415,35 +431,41 @@ func _valve(x:int,y:int,available:bool):
 	for i in 5: draw_line(p,p+Vector2.from_angle(i*TAU/5-.35)*14,color,3)
 	nut(x,y,6,IVORY)
 
-func _build_card(i:int):
-	var key:String=TYPES[i]
-	var t:Dictionary=Game.TYPES[key]
+# Fit six keys into the same strip as five. Leave the Spillway and wave
+# controls in place so the pointer targets stay fixed across stops.
+func card_layout(count:int)->Vector3i:
+	if count==6:
+		return Vector3i(131,40,14) if _large() else Vector3i(153,48,16)
+	return Vector3i(158,49,17) if _large() else Vector3i(184,63,18)
+
+func _build_card(i:int,key:String,layout:Vector3i):
+	var t:Dictionary=game.tower_spec(key)
 	var active:bool=app.chosen==key
 	var available:bool=t.cost<=game.scrap
-	var pitch:=158 if _large() else 184
+	var pitch:=layout.x
 	var x:=8+i*pitch
 	var y:=655
 	var r:=Rect2(x,y,pitch-3,58)
 	_key(key,r,IVORY if available else Color("bd926c"),active)
-	var c:Color=PAINT[i]
+	var c:Color=t.get("accent",PAINT[i])
 	# Dark mounting recess with a chassis-specific paint stripe and key tab.
-	var span:=49 if _large() else 63
+	var span:=layout.y
 	draw_colored_polygon([Vector2(x+1,y+6),Vector2(x+6,y+1),Vector2(x+span,y+1),
 		Vector2(x+span-13,y+55),Vector2(x+5,y+55),Vector2(x+1,y+51)],BASE)
 	draw_line(Vector2(x+span-1,y+2),Vector2(x+span-13,y+55),c,3)
-	portrait(i,x-2,y+27-span/2,span)
+	portrait(tower_slot(i),x-2,y+27-span/2,span)
 	box(x+2,y+38,15,17,c)
 	label(x+2,y+52,str(i+1),15,STAMP if i!=0 else CHALK,15,heavy)
 	var at:=x+span
-	label(at+3,y+23,t.name.to_upper(),17 if _large() else 18,STAMP,-1,heavy)
+	label(at+3,y+23,t.name.to_upper(),layout.z,STAMP,-1,heavy)
 	var paint:=STAMP if available else Color("762216")
 	nut(at+6,y+39,7,paint)
 	draw_circle(Vector2(at+6,y+39),3,IVORY)
 	label(at+17,y+46,str(t.cost),19,paint,-1,heavy)
-	label(at+54,y+45,TIPS[i],16,STAMP,-1,font)
+	label(at+(47 if pitch<158 else 54),y+45,t.get("tip",TIPS[i]),16,STAMP,-1,font)
 	if active:
 		box(x+6,y-3,pitch-15,3,GOLD)
-	if not _large(): _stud(x+170,y+43)
+	if pitch==184: _stud(x+170,y+43)
 
 func dock():
 	var wide:=_large()
@@ -453,7 +475,9 @@ func dock():
 	if selected:
 		workshop(selected)
 	else:
-		for i in TYPES.size(): _build_card(i)
+		var types:Array=game.tower_types()
+		var layout:=card_layout(types.size())
+		for i in types.size(): _build_card(i,types[i],layout)
 	var available:=can_spill()
 	var x:=804 if wide else 936
 	var left:=x+(40 if wide else 47)
@@ -516,6 +540,7 @@ func wreck_hint(wreck:Dictionary) -> String:
 	return "Salvage %d scrap    /    Light ground vehicles add %d per pass    /    Heavy vehicles crush wrecks"%[wreck.value,Game.WRECK_STEP]
 
 func performance(stats:Dictionary) -> String:
+	if stats.has("summary"):return stats.summary
 	var floor_damage:int=stats.get("min_damage",stats.damage)
 	var damage:=str(floor_damage)
 	if stats.max_damage>floor_damage: damage+="-"+str(stats.max_damage)
@@ -523,11 +548,12 @@ func performance(stats:Dictionary) -> String:
 
 func workshop(t:Dictionary):
 	var wide:=_large()
-	var index:=TYPES.find(t.type)
+	var index:int=game.tower_types().find(t.type)
+	var spec:Dictionary=game.tower_spec(t.type)
 	var left:=55 if wide else 74
 	var start:=220 if wide else 263
-	portrait(index,3,652,44 if wide else 65,t.branch,t.level)
-	label(left,669,Game.TYPES[t.type].name.to_upper()+"   /   L%d"%t.level,18,CHALK,-1,heavy)
+	portrait(tower_slot(index,t.branch),3,652,44 if wide else 65,t.branch,t.level)
+	label(left,669,spec.name.to_upper()+"   /   L%d"%t.level,18,CHALK,-1,heavy)
 	label(left,686,performance(t),16,IVORY,-1,book)
 	var target_x:=9 if wide else left
 	var select_width:=start-target_x-8
@@ -535,13 +561,16 @@ func workshop(t:Dictionary):
 		select_width-=85
 		_key("reel",Rect2(start-89,689,81,28),ICE if t.reel else IRON)
 		label(start-89,708,"[R] REEL "+("ON" if t.reel else "OFF"),14,STAMP if t.reel else CHALK,81)
-	_key("priority",Rect2(target_x,689,select_width,28),GOLD)
-	var caption:String="[T]   "+("" if t.type=="winch" else "TARGET    ")+t.priority.to_upper()
-	label(target_x,708,caption,16,STAMP,select_width)
+	if index==5:
+		label(target_x,708,spec.get("hint","%.1f m range"%t.range),15,GOLD,select_width)
+	else:
+		_key("priority",Rect2(target_x,689,select_width,28),GOLD)
+		var caption:String="[T]   "+("" if t.type=="winch" else "TARGET    ")+t.priority.to_upper()
+		label(target_x,708,caption,16,STAMP,select_width)
 	var step:=245 if wide else 288
 	for i in (2 if t.level==1 else 1):
 		var branch:int = i if t.level==1 else t.branch
-		var path:Dictionary = Game.BRANCHES[t.type][branch]
+		var path:Dictionary = game.tower_paths(t.type)[branch]
 		var x:=start+step*i
 		var w:=step-4 if t.level==1 else 2*step-4
 		var box_rect:=Rect2(x,652,w,64)
@@ -565,7 +594,7 @@ func workshop(t:Dictionary):
 		if game.fitting==2 and t.type=="winch" and t.level>1 and t.branch==0:
 			detail="Safety cable    /    +1.5 s to hook nearby wrecks. No prepaid passes."
 		label(x+size,690,detail,15,STAMP,-1,book)
-		label(x+size,708,performance(Game.stats(t.type,mini(3,t.level+1),branch)),16,STAMP)
+		label(x+size,708,performance(game.tower_stats(t.type,mini(3,t.level+1),branch)),16,STAMP)
 	var at:=start+step*2
 	_key("sell",Rect2(at,653,84,28),RUST)
 	label(at,673,"SELL  +%d"%t.refund,16,CHALK,84)
@@ -586,21 +615,28 @@ func hint():
 		var id:=int(key.right(1))
 		var spec:Dictionary=game.convoy.values()[id]
 		var wave:Dictionary=game.waves[game.wave-1]
-		msg="%s    /    %d of %d left    /    %d HP    /    %d water      •      %s"%[NAMES[id],lineup_counts()[spec.type],wave.formation.count(game.convoy.keys()[id]),roundi(spec.hp*wave.scale),spec.damage,behavior(id)]
-	elif key in TYPES:
-		var t:Dictionary=Game.TYPES[key]
-		msg=t.description+"     /     "+performance(Game.stats(key,1))
+		msg="%s    /    %d of %d left    /    %d HP    /    %d water      •      %s"%[vehicle_name(spec),lineup_counts()[spec.type],wave.formation.count(game.convoy.keys()[id]),roundi(spec.hp*wave.scale),spec.damage,behavior(id)]
+	elif key in game.tower_types():
+		var t:Dictionary=game.tower_spec(key)
+		msg=t.description+"     /     "+performance(game.tower_stats(key,1))
 		if t.cost>game.scrap:
 			msg+="     /     Need %d more scrap"%(t.cost-game.scrap)
 			tint=GOLD
 	elif key in ["upgrade","alternate"]:
 		var t:Dictionary=game.tower_at(app.selected)
 		var branch:int=t.branch if t.level>1 else int(key=="alternate")
-		var b:Dictionary=Game.stats(t.type,t.level+1,branch)
-		msg="Level %d    /    %d opening hit    /    %.2f shots/s    /    %.1f m"%[t.level+1,b.damage,b.rate,b.range]
+		var b:Dictionary=game.tower_stats(t.type,t.level+1,branch)
+		if b.has("summary"):
+			msg="Level %d    /    %s    /    %.1f m"%[t.level+1,b.summary,b.range]
+		else:
+			msg="Level %d    /    %d opening hit    /    %.2f shots/s    /    %.1f m"%[t.level+1,b.damage,b.rate,b.range]
 		if t.level==1:
-			msg+="    •    Level 3    /    "+Game.BRANCHES[t.type][branch].cap_name
+			msg+="    •    Level 3    /    "+game.tower_paths(t.type)[branch].cap_name
 		if t.upgrade_cost>game.scrap: msg+="     /     Need %d more scrap"%(t.upgrade_cost-game.scrap)
+	elif key=="tool":
+		var tool:Dictionary=game.map.equipment.tool
+		msg="%s    /    %s    •    %s"%[tool.key,tool.get("hint",tool.label),tool_status()]
+		tint=GOLD
 	elif key=="sweep":
 		msg="V   /   Crew banks a wreck after 3 clear seconds. Click if a Picker or heavy is within 5 m behind."
 	elif key=="ledger":
@@ -649,7 +685,8 @@ func hint():
 	elif app.chosen!="" and app.on_board(app.cursor):
 		var point:=Map.ground(app.cursor-app.layer.position)
 		if game.can_build(point):
-			msg="Place %s    /    %d scrap    •    Esc to cancel"%[Game.TYPES[app.chosen].name,Game.TYPES[app.chosen].cost]
+			var spec:Dictionary=game.tower_spec(app.chosen)
+			msg="Place %s    /    %d scrap    •    Esc to cancel"%[spec.name,spec.cost]
 			tint=ICE
 		else:
 			msg=game.map.reason(point)
@@ -694,6 +731,10 @@ func button(key,x,y,w,msg,primary:=false):
 	label(x,y+27,msg,19,DARK if primary else PAPER,w)
 
 func field_notes() -> Array:
+	var binding:="G aims wind to clear dust and stop bike sprints." if game.fan else "U or I picks a branch. R toggles the Tow reel."
+	if game.map.equipment.has("tool"):
+		var tool:Dictionary=game.map.equipment.tool
+		binding="%s    /    %s"%[tool.key,tool.get("guide",tool.label)]
 	return [
 		["PROTECT THE DEPOT","Hold %d waves. Kills, marks and salvage earn scrap."%game.waves.size(),
 			"Waves 1–%d pay %d each. Keep water above zero."%[game.waves.size()-1,Game.CLEAR_BONUS]],
@@ -706,31 +747,34 @@ func field_notes() -> Array:
 		["SPILLWAY    /    B","Click the road once per wave to cut cables",
 			"and slow ground traffic 70%% in %s m for %s s."%[game.spill_radius(false),game.spill_seconds(false)],
 			"Aim at blue grates for %s m and %s s."%[game.spill_radius(true),game.spill_seconds(true)]],
-		["BUILD    /    1–5","Tall machinery hides ground traffic except from",
-			"Stovepipe. Click a tower. T cycles priority.",
-			"G aims wind to clear dust and stop bike sprints." if game.fan else "U or I picks a branch. R toggles the Tow reel."]
+		["BUILD    /    1–%d"%game.tower_types().size(),"Tall machinery hides ground traffic except from",
+			"Stovepipe. T cycles priority on aimed towers.",
+			binding]
 	]
 
 func behavior(i:int) -> String:
-	if i==4 and game.fan:return "Cuts over the kilns. Flies high from wave %d."%game.map.high_from
-	if i==7:return "Dust blocks direct ground shots beyond 3 m."
-	if i==3:return "Hooks in %s s. Break its cable to free the load."%game.hook_seconds
-	if i==0:return "Passes jams. Faster on shoulders from wave %d."%game.map.shoulder_run
-	return BEHAVIOR[i]
+	var spec:Dictionary=game.convoy.values()[i]
+	if spec.has("hint"): return spec.hint
+	if spec.type=="kite" and game.fan: return "Cuts over the kilns. Flies high from wave %d."%game.map.high_from
+	if spec.type=="tipper": return "Dust blocks direct ground shots beyond 3 m."
+	if spec.type=="scrapper": return "Hooks in %s s. Break its cable to free the load."%game.hook_seconds
+	if spec.type=="bike": return "Passes jams. Faster on shoulders from wave %d."%game.map.shoulder_run
+	return BEHAVIOR[vehicle_slot(spec)-5] if vehicle_slot(spec)<12 else ""
 
 func guide():
 	frame(175,58,930,603,"FIELD GUIDE     /     "+game.map.title.to_upper())
 	button("resume",963,71,118,"BACK")
+	var step:=58 if game.convoy.size()==8 else 66
 	for i in game.convoy.size():
-		var y:int=124+i*(58 if game.fan else 66)
+		var y:int=124+i*step
 		var spec:Dictionary=game.convoy.values()[i]
-		if i%2==0: box(196,y,456,57 if game.fan else 65,WELL)
-		portrait(5+i,196,y,57 if game.fan else 65)
-		var heading:String=NAMES[i].to_upper()
+		if i%2==0: box(196,y,456,step-1,WELL)
+		portrait(vehicle_slot(spec),196,y,step-1)
+		var heading:=vehicle_name(spec).to_upper()
 		label(270,y+23,heading,19,ICE if spec.type=="kite" else GOLD)
 		label(525,y+23,"-%d WATER"%spec.damage,15,SUB,108)
 		label(270,y+44,behavior(i),17,PAPER,-1,book)
-		if spec.type=="boss" and not game.fan: label(270,y+63,"Wrecks refill 4 one-hit plates. Spillway stops rams.",16,SUB,-1,book)
+		if spec.type=="boss" and step==66: label(270,y+63,"Wrecks refill 4 one-hit plates. Spillway stops rams.",16,SUB,-1,book)
 	var y:=143
 	for row in field_notes():
 		label(680,y,row[0],19,ORANGE)
@@ -902,11 +946,11 @@ func _best_tower(best:Dictionary):
 	if best.is_empty():
 		label(421,308,"NO SCORE",21,SUB,230)
 		return
-	var name:String=Game.TYPES[best.type].name
+	var name:String=game.tower_spec(best.type).name
 	if best.level>1:
-		var path:Dictionary=Game.BRANCHES[best.type][best.branch]
+		var path:Dictionary=game.tower_paths(best.type)[best.branch]
 		name+= "    /    "+(path.cap_name if best.level==3 else path.name)
-	portrait(TYPES.find(best.type),480,245,112,best.branch,best.level)
+	portrait(tower_slot(game.tower_types().find(best.type),best.branch),480,245,112,best.branch,best.level)
 	label(407,386,name.to_upper(),17,IVORY,258,heavy)
 	if (_zone * Rect2(407,203,252,164)).has_point(app.cursor):
 		label(409,406,"1 / HP     •     %d / SECOND HELD"%Game.POINTS_PER_SECOND,16,GOLD,254)

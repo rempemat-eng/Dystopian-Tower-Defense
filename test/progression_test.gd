@@ -92,7 +92,7 @@ func _records() -> void:
 	for route in Profile.playable_count():
 		check(p.best_for(route) == {"stars": 0, "water": 0, "wins": 0, "mode": 1}, "Empty route starts on Standard")
 		for difficulty in 3:
-			check(p.save_run(Game.new(route, difficulty, 0)), "Both stops support all modes at zero stars")
+			check(p.save_run(Game.new(route, difficulty, 0)), "All stops support all modes at zero stars")
 	check(p.can_fit(0) and not p.can_fit(1) and not p.can_fit(2), "Only the stock fitting is available at zero")
 	check(not p.can_fit(-1) and not p.can_fit(3), "Unknown fitting cannot be selected")
 	check(not p.save_run(Game.new(0, 1, 1)) and p.restore().stop == Profile.playable_count() - 1, "Locked fitting cannot replace Continue")
@@ -121,7 +121,7 @@ func _records() -> void:
 	var copy := p.record_for(0, 0)
 	copy.wins = 99
 	check(p.record_for(0, 0).wins == 2, "Records are snapshots")
-	check(p.record_for(-1) == Profile.EMPTY_RECORD and p.best_for(2).wins == 0, "Out-of-range route has no progress")
+	check(p.record_for(-1) == Profile.EMPTY_RECORD and p.best_for(Profile.playable_count()).wins == 0, "Out-of-range route has no progress")
 
 
 func _runs() -> void:
@@ -161,14 +161,14 @@ func _runs() -> void:
 
 
 func _corruption() -> void:
-	var data := Profile._encode(Game.new(Profile.playable_count() - 1, 2, 0))
-	for bad in [{"stop": -1}, {"stop": 2}, {"mode": 1.2}, {"mode": 3}, {"fitting": -1}, {"fitting": 3},
+	var data := Profile._encode(Game.new(1, 2, 0))
+	for bad in [{"stop": -1}, {"stop": Profile.playable_count()}, {"mode": 1.2}, {"mode": 3}, {"fitting": -1}, {"fitting": 3},
 			{"fitting": 1}, {"fitting": 2}, {"water": 16}, {"free_spill": "yes"}, {"free_spill": true},
 			{"fan_angle": PI + 0.01}, {"fan_angle": -PI - 0.01}, {"fan_angle": INF}, {"fan_angle": []}]:
 		var broken := data.duplicate(true)
 		broken.merge(bad, true)
 		check(Profile._decode(broken) == null, "Reject unsupported setup, resources, charge or angle")
-	var game := Game.new(Profile.playable_count() - 1)
+	var game := Game.new(1)
 	if not game.map.lower.is_empty():
 		_wreck(game)
 		data = Profile._encode(game)
@@ -182,7 +182,7 @@ func _corruption() -> void:
 		data.wrecks[0].grade = grade
 		check(Profile._decode(data) == null, "Reject malformed wreck grade")
 	_write({"version": Profile.VERSION, "records": [[], [null, {"wins": 1, "stars": 1, "best_water": 7}, {"best_water": 16}]],
-		"stop": 2, "mode": true, "fitting": 1, "kiln_complete": "true", "checkpoint": Profile._encode(Game.new(0, 1, 1))})
+		"stop": Profile.playable_count(), "mode": true, "fitting": 1, "kiln_complete": "true", "checkpoint": Profile._encode(Game.new(0, 1, 1))})
 	var p := Profile.new(path)
 	check(p.stop == 0 and p.mode == 1 and p.fitting == 0 and not p.kiln_complete, "Ignore bad selectors and locked fitting")
 	check(not p.has_run() and p.record_for(1, 1).wins == 1 and p.total_stars() == 1, "Locked checkpoint cannot bypass fitting costs or erase wins")

@@ -29,13 +29,13 @@ func _draw():
 	var tower:Dictionary = game.tower_at(app.selected)
 	if app.chosen!="" and app.on_board(app.cursor):
 		var valid:bool = game.can_build(Map.ground(app.cursor-position))
-		_range(app.cursor-position,Game.TYPES[app.chosen].range,ICE if valid else Color("ff4b48"),app.chosen!="mortar")
+		_range(Map.screen(game.rules.snap(game.map,Map.ground(app.cursor-position))),game.tower_spec(app.chosen).range,ICE if valid else Color("ff4b48"),app.chosen!="mortar")
 	elif tower:
 		var radius:float = tower.range
 		var hover:String = app.overlay.hit(app.cursor)
 		if hover in ["upgrade","alternate"] and tower.level<3:
 			var branch:int = tower.branch if tower.level==2 else int(hover=="alternate")
-			radius = Game.stats(tower.type,tower.level+1,branch).range
+			radius = game.tower_stats(tower.type,tower.level+1,branch).range
 		var center:=Map.screen(Vector2(tower.x,tower.z))
 		_range(center,radius,ICE,tower.type!="mortar")
 		if tower.type=="flare" and (tower.branch==1 or (tower.level==1 and hover=="alternate")):

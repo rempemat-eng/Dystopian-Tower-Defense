@@ -19,12 +19,15 @@ run_suite() {
 }
 run_godot --import
 run_suite test/game_test.gd
+run_suite test/rules_test.gd
+run_suite test/profile_rules_test.gd
 run_suite test/map_test.gd
 run_suite test/combat_test.gd
 run_suite test/reel_test.gd
 run_suite test/crew_test.gd
 run_suite test/award_test.gd
 run_suite test/hud_test.gd
+run_suite test/dock_test.gd
 run_suite test/fx_test.gd
 run_suite test/readability_test.gd
 run_suite test/chart_test.gd

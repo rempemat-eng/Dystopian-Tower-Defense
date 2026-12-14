@@ -2,12 +2,15 @@ extends RefCounted
 ## Tower behavior shared by the live road and the combat fixtures.
 ## The traffic simulation owns payouts, wrecks and cable release.
 const RoadMap=preload("res://src/map.gd")
-var map:RoadMap
-var fitting:=0
-var dust:Array[Dictionary]=[]
-const DUST_TIME:=3.
-const DUST_RADIUS:=1.65
-const DUST_REACH:=3.
+const Fan = preload("res://src/rules/fan.gd")
+var map: RoadMap
+var rules: RoadMap.Rules
+var fitting := 0
+# Retain the public measurements used by the action preview and HUD.
+var dust: Array[Dictionary] = []
+const DUST_TIME := Fan.DUST_TIME
+const DUST_RADIUS := Fan.DUST_RADIUS
+const DUST_REACH := Fan.DUST_REACH
 
 const TICK := 1.0 / 60
 const VISIBLE_FROM := -19.25
@@ -98,6 +101,26 @@ var enemies: Array[Dictionary] = []
 var events: Array[Dictionary] = []
 
 
+# The static tables remain the baseline for existing fixtures. A map can
+# supply additional equipment without modifying a shared table or save.
+func tower_types() -> Array:
+	return TYPES.keys() + rules.tower_specs.keys()
+
+
+func tower_spec(type: String) -> Dictionary:
+	return TYPES[type] if TYPES.has(type) else rules.tower_specs.get(type, {})
+
+
+func tower_paths(type: String) -> Array:
+	return BRANCHES[type] if BRANCHES.has(type) else rules.paths.get(type, [])
+
+
+func tower_stats(type: String, level: int, branch := 0) -> Dictionary:
+	if TYPES.has(type):
+		return stats(type, level, branch)
+	return rules.tower_stats(type, level, branch)
+
+
 static func stats(type: String, level: int, branch := 0) -> Dictionary:
 	var base: Dictionary = TYPES[type]
 	var second: int = PRICES[type][0]
@@ -179,16 +202,9 @@ static func _outranks(priority: String, candidate: Dictionary, incumbent: Dictio
 	return false
 
 
-# A cloud only occludes a long direct ground shot. Short-range
-# acquisition, overhead shots and arcing splash retain their uses.
-func obscured(tower:Dictionary,enemy:Dictionary) -> bool:
-	if tower.type=="mortar" or enemy.type=="kite" or _in_range(tower,enemy,DUST_REACH):return false
-	var a:=Vector2(tower.x,tower.z)
-	var b:=Vector2(enemy.x,enemy.z)
-	for cloud in dust:
-		var p:=Vector2(cloud.x,cloud.z)
-		if Geometry2D.get_closest_point_to_segment(p,a,b).distance_squared_to(p)<=DUST_RADIUS*DUST_RADIUS:return true
-	return false
+func obscured(tower: Dictionary, enemy: Dictionary) -> bool:
+	return rules.obscured(self, tower, enemy)
+
 
 func _target(tower: Dictionary) -> Dictionary:
 	var best := {}
@@ -200,7 +216,8 @@ func _target(tower: Dictionary) -> Dictionary:
 			continue
 		if tower.type!="mortar" and enemy.type!="kite" and not map.line_clear(Vector2(tower.x,tower.z),Vector2(enemy.x,enemy.z)):
 			continue
-		if dust and obscured(tower,enemy):continue
+		if not rules.can_target(self, tower, enemy) or obscured(tower, enemy):
+			continue
 		var candidate := _specialty(tower, enemy)
 		if candidate > rank or (candidate == rank and _outranks(priority, enemy, best)):
 			best = enemy
@@ -228,6 +245,7 @@ func _shoot(tower: Dictionary) -> void:
 		"mortar": _blast(tower, target)
 		"winch": _hook(tower, target)
 		"flare": _glass(tower, target)
+		_: rules.fire(self, tower, target)
 
 
 func _ratchet(tower: Dictionary, target: Dictionary) -> void:

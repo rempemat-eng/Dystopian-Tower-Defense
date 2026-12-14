@@ -1,8 +1,9 @@
 extends RefCounted
 ## Authored map data. Lengths are in metres on the X/Z plane.
 const start_site := Vector2(-11, 0)
+const STAR_WATER := 10
+const STAR_WRECKS := 20
 const DEPOT := Vector2(18, 4.5)
-const STEP := 18
 const CACTI := [Vector2(-18.9,-2.55),Vector2(-18.7,5.64),Vector2(-7.4,-8.9),
 			Vector2(3.63,-9.04),Vector2(7.25,9.9),Vector2(16.9,8.6),Vector2(-4.6,9.7),
 			Vector2(-8.0,-5.2),Vector2(16.72,-8.25),Vector2(-3.83,3.26)]
@@ -87,6 +88,9 @@ static func definition() -> Dictionary:
 	var high:=[points.front(),Vector2(-16,-6.1),Vector2(-11.4,-8.35),Vector2(-6,-7.7),
 		Vector2(-.8,-3.7),Vector2(6.4,-3.6),Vector2(12.9,-4.5),Vector2(16.4,-1.4),points.back()]
 	return {
+		"rules": preload("res://src/rules/deadwater.gd"),
+		"traffic": preload("res://src/rules/traffic.gd"),
+		"outside": "Outside the pass",
 		"id":"deadwater","title":"Deadwater Pass","start":start_site,"sites":sites,
 		"depot":DEPOT,"road":points,"shoulder":.98,"shoulder_run":6,
 		"sky":path,"ridge":high,"high_from":8,"soft":SOFT_ZONES,"grates":SPILL_SITES,
@@ -94,5 +98,5 @@ static func definition() -> Dictionary:
 		"bounds":Rect2(-18.35,-8.35,36.7,17.45),"clearance":1.94,
 		"waves":WAVES,"convoy":CONVOY,"equipment":{},
 		"palette":{"sand":Color("ce7450"),"salt":Color("ffe899"),"edge":Color("602542")},
-		"star_water":10,"challenge":"salvage","goal":20,"objective":"SAVE 20 WRECKS"
+		"star_water":STAR_WATER,"goal":STAR_WRECKS,"objective":"SAVE 20 WRECKS"
 	}

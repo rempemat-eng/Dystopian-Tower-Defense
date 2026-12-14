@@ -189,7 +189,7 @@ func _process(delta):
 			if game.phase=="build":
 				checkpoint()
 				note("Wave %02d clear     +%d scrap     /     Includes %d clear bonus" % [game.wave-1,earned()-wave_income,Game.CLEAR_BONUS],"clear")
-				if game.fan and game.wave==2:tutor.begin()
+				if game.wave==2:tutor.begin()
 			else:
 				modal = game.phase
 				tutor.close()
@@ -203,7 +203,7 @@ func _process(delta):
 		sound.sync_music("menu" if title_scene else game.phase,modal!="",game.map.id)
 	tutor.queue_redraw()
 	var preview_type := chosen if modal=="" and on_board(cursor) and (dragging or not wreck_at(cursor)) else ""
-	var pos := Map.ground(cursor-layer.position)
+	var pos := game.rules.snap(game.map,Map.ground(cursor-layer.position))
 	rigs.preview(preview_type,pos,preview_type!="" and game.can_build(pos))
 	ground.queue_redraw()
 	overlay.queue_redraw()
@@ -221,7 +221,7 @@ func _camera(delta:float):
 	ground.position = layer.position
 	effects_layer.position = layer.position
 	wind.position=layer.position
-	ink.set_shader_parameter("heat_time",0. if game.fan else clock)
+	ink.set_shader_parameter("heat_time",0. if game.map.backdrop else clock)
 
 func note(message:String,cue:String="select"):
 	duration = 2.4
@@ -236,7 +236,7 @@ func tower_at_pixel(p:Vector2) -> int:
 	var distance := 32.0
 	for t in game.towers:
 		var offset := p-layer.position-Map.screen(Vector2(t.x,t.z))
-		var top:float = {"arc":52,"flare":45,"mortar":48,"winch":32,"repeater":25}[t.type]
+		var top:float = {"arc":52,"flare":45,"mortar":48,"winch":32,"repeater":25}.get(t.type,40)
 		top *= 1+.13*(t.level-1)
 		var d := offset.distance_to(Vector2(0,clampf(offset.y,-top,0.))) + absf(offset.y)*.12
 		if d<distance:
@@ -254,8 +254,8 @@ func cancel():
 func choose(type:String):
 	if chosen==type:
 		cancel()
-	elif game.scrap<Game.TYPES[type].cost:
-		note("Need %d more scrap" % (Game.TYPES[type].cost-game.scrap),"error")
+	elif game.scrap<game.tower_spec(type).cost:
+		note("Need %d more scrap" % (game.tower_spec(type).cost-game.scrap),"error")
 	else:
 		cancel()
 		chosen = type
@@ -282,7 +282,7 @@ func _route_control(key:String) -> bool:
 	elif modal=="route":
 		match key:
 			"resume","menu":modal="menu"
-			"stop0","stop1":stop=int(key.right(1))
+			_ when key.begins_with("stop") and key.substr(4).is_valid_int() and int(key.substr(4)) in range(Map.MAPS.size()):stop=int(key.substr(4))
 			"mode0","mode1","mode2":mode=int(key.right(1))
 			"shop":modal="shop"
 			_:return false
@@ -401,7 +401,7 @@ func action(key:String):
 			if game.upgrade(selected,int(key=="alternate")):
 				checkpoint()
 				transaction("upgrade",t,-price)
-				note("%s    /    %s    •    Level %d" % [Game.TYPES[t.type].name,Game.BRANCHES[t.type][t.branch].name,t.level],"select")
+				note("%s    /    %s    •    Level %d" % [game.tower_spec(t.type).name,game.tower_paths(t.type)[t.branch].name,t.level],"select")
 			elif price>0: note("Need %d more scrap"%(price-game.scrap),"error")
 		"sell":
 			var t := game.tower_at(selected)
@@ -410,7 +410,7 @@ func action(key:String):
 				transaction("sell",t,t.refund)
 				cancel()
 		"close": cancel()
-		"repeater","arc","mortar","winch","flare":
+		_ when key in game.tower_types():
 			aiming=false
 			choose(key)
 
@@ -460,7 +460,7 @@ func click(p:Vector2,placing_only:=false):
 		if game.build(pos,chosen):
 			tutor.placed()
 			checkpoint()
-			transaction("build",game.towers.back(),-Game.TYPES[chosen].cost)
+			transaction("build",game.towers.back(),-game.tower_spec(chosen).cost)
 			cancel()
 		else:
 			var why := game.map.reason(pos)
@@ -481,7 +481,7 @@ func _input(event):
 		if event.button_index==MOUSE_BUTTON_LEFT and not (OS.get_name()=="macOS" and event.ctrl_pressed):
 			var card:String = overlay.hit(cursor)
 			click(cursor)
-			dragging = card in Game.TYPES and chosen==card and modal==""
+			dragging = card in game.tower_types() and chosen==card and modal==""
 		elif event.button_index in [MOUSE_BUTTON_LEFT,MOUSE_BUTTON_RIGHT]:
 			cancel()
 	if event is InputEventMouseButton and not event.pressed and event.button_index==MOUSE_BUTTON_LEFT:
@@ -501,7 +501,9 @@ func _input(event):
 			KEY_P: action("resume" if modal!="" else "pause")
 			KEY_H: action("resume" if modal=="help" else "help")
 			KEY_SPACE, KEY_ENTER: action(("continue" if has_save else "play") if modal=="menu" else ("depart" if modal=="route" else "launch"))
-			KEY_1, KEY_2, KEY_3, KEY_4, KEY_5: action(Game.TYPES.keys()[event.keycode-KEY_1])
+			KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6:
+				var index:=int(event.keycode-KEY_1)
+				if index<game.tower_types().size():action(game.tower_types()[index])
 			KEY_U: action("upgrade")
 			KEY_I: action("alternate")
 			KEY_G: action("aim")

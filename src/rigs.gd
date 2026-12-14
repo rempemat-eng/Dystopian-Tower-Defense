@@ -14,10 +14,10 @@ var models := {}
 var _buggy_meshes := {}
 var instances := {}
 var pass_world:=Node3D.new()
-const Quarry=preload("res://src/quarry.gd")
-var quarry:Quarry
+var scenery:Node3D
+var backdrops:={}
+var current_set:=""
 var stage_camera:Camera3D
-var in_quarry:=false
 var world := Node3D.new()
 var beam:Node3D
 var rotor:Node3D
@@ -416,17 +416,20 @@ func _fan(data:Dictionary,running:bool,dt:float):
 	rig.fan.advance(data.angle,running,dt)
 
 func sync(game: Game,time: float) -> void:
-	if game.fan.is_empty()==in_quarry:
-		in_quarry=not in_quarry
-		pass_world.visible=not in_quarry
-		if in_quarry:
-			if not quarry:
-				quarry=Quarry.new(game.map)
-				world.add_child(quarry)
-			quarry.show()
-			quarry.light(sun,stage_camera)
+	if game.map.backdrop!=current_set:
+		if scenery:scenery.hide()
+		current_set=game.map.backdrop
+		pass_world.visible=current_set.is_empty()
+		if current_set:
+			if not backdrops.has(current_set):
+				var site:Node3D=load(current_set).new(game.map)
+				world.add_child(site)
+				backdrops[current_set]=site
+			scenery=backdrops[current_set]
+			scenery.show()
+			scenery.light(sun,stage_camera)
 		else:
-			quarry.hide()
+			scenery=null
 			sun.position=Vector3(-9,14,-7)
 			sun.look_at(Vector3.ZERO)
 			sun.light_color=Color("ffedcc")
@@ -442,8 +445,8 @@ func sync(game: Game,time: float) -> void:
 	var dt := maxf(0,time-_last_time)
 	_last_time = time
 	_frame += 1
-	if in_quarry:
-		quarry.advance(time)
+	if scenery:
+		scenery.advance(time)
 	else:
 		dust.advance(time)
 		beam.rotation.z = sin(time*1.3)*.23

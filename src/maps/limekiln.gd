@@ -45,7 +45,10 @@ static func definition() -> Dictionary:
 			grades+=" " if ch==" " else ("0" if ch==ch.to_upper() or ch=="k" else "1")
 		waves.append({"name":row[0],"scale":row[1],"spacing":row[2],"gap":row[3],"formation":formation,"grades":grades})
 	return {
-		"id":"limekiln","title":"Limekiln Cut","start":START,
+		"rules": preload("res://src/rules/limekiln.gd"),
+		"traffic": preload("res://src/rules/junction.gd"),
+		"outside": "Outside the quarry",
+		"id":"limekiln","title":"Limekiln Cut","backdrop":"res://src/quarry.gd","start":START,
 		"sites":[START,Vector2(-6.57,.50),Vector2(4.64,-3.5),Vector2(7.3,2.38),
 			Vector2(-.42,-4.61),Vector2(10.05,-1.25),Vector2(9.2,3.28),Vector2(-7.45,1.69),
 			Vector2(-.24,4.41),Vector2(14.95,-1.4),Vector2(4.33,-1.8),Vector2(-8.5,-.37),
@@ -58,5 +61,5 @@ static func definition() -> Dictionary:
 		"bounds":Rect2(-18.35,-8.35,36.7,16.78),"clearance":1.94,
 		"waves":waves,"convoy":roster,"equipment":{"fan":{"x":FAN.x,"z":FAN.y,"angle":2.7}},
 		"palette":{"chalk":Color("b9bdae"),"slate":Color("556669"),"amber":Color("ffac3e"),"blue":Color("156088"),"sky":Color("62eacd")},
-		"star_water":10,"challenge":"clean_merge","goal":0,"objective":"NO LEAKS IN WAVE 10"
+		"star_water":10,"goal":0,"objective":"NO LEAKS IN WAVE 10"
 	}

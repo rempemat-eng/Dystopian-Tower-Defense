@@ -3,6 +3,11 @@ extends RefCounted
 ## two games, including a paused game and its driving lesson.
 const Pass=preload("res://src/maps/deadwater.gd")
 const MAPS=[Pass,preload("res://src/maps/limekiln.gd")]
+const Rules = preload("res://src/rules/road.gd")
+const Traffic = preload("res://src/rules/traffic.gd")
+var rules: Rules
+var traffic: Traffic
+var outside: String
 const ORIGIN := Vector2(640,337)
 const SCALE := Vector2(32,24)
 const STEP := 18
@@ -29,7 +34,7 @@ var convoy:Dictionary
 var equipment:Dictionary
 var goal:int
 var star_water:int
-var challenge:String
+var backdrop:String
 var objective:String
 var road:Array[Vector2]=[]
 var lower:Array[Vector2]=[]
@@ -47,6 +52,9 @@ var ridge_ratio:=1.
 func _init(index:=0,custom:Dictionary={}):
 	var d:Dictionary=MAPS[index].definition() if custom.is_empty() else custom
 	d=d.duplicate(true)
+	rules = d.get("rules", Rules).new()
+	traffic = d.get("traffic", Traffic).new()
+	outside = d.get("outside", "Outside the roadworks")
 	id=d.id
 	title=d.title
 	start_site=d.start
@@ -70,26 +78,10 @@ func _init(index:=0,custom:Dictionary={}):
 	palette=d.palette
 	star_water=d.star_water
 	goal=d.goal
-	challenge=d.challenge
+	backdrop=d.get("backdrop","")
 	objective=d.objective
 	_compile(d.road,road,distances)
-	if d.has("lower"):
-		_compile(d.lower,lower,lower_distances)
-		# Shift the lower origin so both grades count the same metres to
-		# the gate. Vehicles keep their own grade and never teleport.
-		merge=distances.back()
-		var shift:float=merge-lower_distances.back()
-		for i in lower_distances.size():lower_distances[i]+=shift
-		lower_distances[-1]=merge
-		for i in range(0,lower.size()-1,2):spans.append([lower[i],lower[i+2]])
-		var shared:Array[Vector2]=[]
-		var lengths:Array[float]=[0.]
-		_compile(d.out,shared,lengths)
-		for i in range(1,shared.size()):
-			road.append(shared[i])
-			lower.append(shared[i])
-			distances.append(merge+lengths[i])
-			lower_distances.append(merge+lengths[i])
+	traffic.compile_approaches(self, d)
 	_compile(d.sky,sky,sky_distances)
 	_compile(d.ridge,ridge,ridge_distances)
 	air_ratio=distances.back()/sky_distances.back()
@@ -99,6 +91,9 @@ func _init(index:=0,custom:Dictionary={}):
 
 func glide_ratio(wave:int) -> float:
 	return ridge_ratio if wave>=high_from else air_ratio
+
+func lengths(grade: int) -> Array[float]:
+	return lower_distances if grade else distances
 
 func route(grade:int) -> Array[Vector2]:
 	return lower if grade else road
@@ -129,11 +124,11 @@ func distance_to_road(p:Vector2) -> float:
 
 func reason(p:Vector2) -> String:
 	if not p.is_finite() or p.x<bounds.position.x or p.x>bounds.end.x or p.y<bounds.position.y or p.y>bounds.end.y:
-		return "Outside the quarry" if merge>=0 else "Outside the pass"
+		return outside
 	if distance_to_road(p)<clearance: return "Keep the road clear"
 	if BASIN!=Vector2.ZERO and ((p-LAKE)/(BASIN+Vector2(.85,.85))).length()<1: return "Reservoir"
-	if equipment.has("fan") and p.distance_to(Vector2(equipment.fan.x,equipment.fan.z))<2.05:
-		return "Keep the fan clear"
+	var blocked := rules.build_reason(self, p)
+	if not blocked.is_empty(): return blocked
 	for cactus in CACTI:
 		if p.distance_to(cactus)<1.32: return "Too close to the rocks"
 	for item in SCENERY:

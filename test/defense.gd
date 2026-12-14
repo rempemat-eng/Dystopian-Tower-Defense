@@ -2,7 +2,6 @@ extends RefCounted
 ## All commands go through the same API as a click. r/m/w/a/f followed by
 ## a map site buys a tower. u/v followed by its ID takes branch A/B or tier 3.
 const Game=preload("res://src/game.gd")
-var Map := preload("res://src/map.gd").new()
 const PLANS={
 	"Sun":"a2 u1 u2 u2 u1 f8 u3 u3 f6 u4 u4 f9 v5 u5",
 	"Reed":"f2 u2 v1 u2 u1 f6 u3 u3 f8 u4 u4 a4 u5 u5",

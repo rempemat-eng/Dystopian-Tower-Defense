@@ -1,0 +1,92 @@
+extends RefCounted
+## Default road with one passing shoulder. The traffic controller owns
+## the geometry and queue order. Game owns effects, earnings and exits.
+const Queue = preload("res://src/grade_traffic.gd")
+const TRAILER := Queue.TRAILER
+
+
+func compile_approaches(_map, _data: Dictionary) -> void:
+	pass
+
+
+func grade(_train: Dictionary, _cursor: int) -> int:
+	return 0
+
+
+func reinforce(train: Dictionary, at: int) -> void:
+	train.formation = train.formation.insert(at + 1, train.formation[at])
+
+
+func entry_gap(game, unit: Dictionary, rear: Dictionary) -> float:
+	return Queue.gap(game, unit, rear)
+
+
+func spawned(_game) -> void:
+	pass
+
+
+func shares_road(_map, _a: Dictionary, _b: Dictionary) -> bool:
+	return true
+
+
+func align_tow(_enemy: Dictionary, _wreck: Dictionary) -> void:
+	pass
+
+
+func heading(_map, enemy: Dictionary, road: Array, _lengths: Array) -> float:
+	return road[enemy.segment].angle_to_point(road[enemy.segment + 1])
+
+
+func tangent(enemy: Dictionary, road: Array, _bearing: float) -> Vector2:
+	return road[enemy.segment].direction_to(road[enemy.segment + 1])
+
+
+func advance(g) -> void:
+	for e in g.enemies:
+		e.was_jammed = e.jammed
+		e.jammed = false
+	var behind := {}
+	var push := 0.0
+	for i in range(g.enemies.size() - 1, -1, -1):
+		var e: Dictionary = g.enemies[i]
+		if e.type in ["kite", "bike"]: continue
+		var pushing := false
+		if behind and e.distance - behind.distance <= g._gap(e, behind) + 0.21:
+			g._jam(e)
+			g._jam(behind)
+			if push > e.velocity and e.hook == -1 and not e.warning and not e.get("working",false) and not g._wet(e):
+				e.velocity = push
+				pushing = true
+				if not e.pushing: g._signal("shunt", e)
+		if not pushing: push = 0.0
+		e.pushing = pushing
+		if e.type in g.HEAVIES and not e.warning and e.velocity >= 2.0:
+			push = maxf(push, e.velocity)
+		behind = e
+	var ahead := {}
+	var bike := {}
+	var previous := INF
+	var overtaken := false
+	for e in g.enemies:
+		var next: float = e.distance + e.velocity * g.TICK
+		if e.has("brake_owner"):
+			g._credit_braking(e, bike if e.type == "bike" else ahead)
+		if e.type == "kite":
+			next = e.distance + e.velocity * g.map.glide_ratio(g.wave) * g.TICK
+		elif e.type == "bike":
+			# Riders can pass trucks, but share a narrow shoulder with other riders.
+			if bike: next = clampf(bike.distance - g._gap(e, bike), e.distance, next)
+			bike = e
+			var lane := 0.0
+			for other in g.enemies:
+				if other.type not in ["bike", "kite"] and absf(e.distance - other.distance) < 2.7:
+					lane = g.map.shoulder
+					break
+			e.weave = move_toward(e.weave, lane, 4.2 * g.TICK)
+		else:
+			if ahead: next = clampf(ahead.distance - g._gap(e, ahead), e.distance, next)
+			ahead = e
+		g._advance_vehicle(e, next)
+		if next > previous: overtaken = true
+		previous = next
+	if overtaken: g.enemies.sort_custom(g._ahead)

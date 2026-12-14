@@ -33,6 +33,7 @@ func check(ok:bool,why:String):
 		push_error(why)
 
 func _initialize():
+	quit(1)
 	var route:=Route.new()
 	var sky:=SkySampler.new()
 	route.h=sky
@@ -53,7 +54,7 @@ func _initialize():
 	var profile:=Profile.new("")
 	var blank:=profile.best_for(0)
 	check(Route._best_water(blank)=="NO CLEAR" and Route._hardest(blank)=="","No implied clear for a fresh run")
-	profile._load_records({"records":[[{},{"wins":2,"best_water":18,"stars":3},{"wins":1,"best_water":12,"stars":2}]]})
+	profile._load_progress({"records":[[{},{"wins":2,"best_water":18,"stars":3},{"wins":1,"best_water":12,"stars":2}]]},Profile.LEGACY_STOPS)
 	var best:=profile.best_for(0)
 	check(Route._best_water(best)=="BEST WATER   18","Site plate reports the highest water separately")
 	check(Route._hardest(best).ends_with("DROUGHT"),"Difficulty shows the hardest clear")
