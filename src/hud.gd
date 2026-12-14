@@ -80,11 +80,11 @@ func logo():
 # Listed in convoy order so the counts, portraits and guide share a key.
 const NAMES = ["Runner","Buggy","Bowser","Picker","Glider","Auger","Toll collector"]
 const BEHAVIOR = [
-	"Weaves past a jam on the shoulder.",
-	"Gets trapped in queues. Worth marking for scrap.",
+	"Passes on the shoulder. Faster from wave six.",
+	"Gets trapped in queues. Vulnerable to blasts.",
 	"Leaves a wreck. Shoves traffic and crushes scrap.",
 	"Hooks for %.0f s. Destroy it to recover its tow."%Game.HOOK_SECONDS,
-	"Ignores jams and slows. Only Stovepipe misses it.",
+	"Cuts corners. Follows the ridge from wave eight.",
 	"Burrows at yellow stripes. Blasts reach it there.",
 	"Jam or wreck ahead? %.0f s warning, then a 3 s ram."%Game.WARNING_SECONDS
 ]
@@ -505,7 +505,7 @@ func hint():
 		var t:Dictionary=game.tower_at(app.selected)
 		msg=priority_hint(t)+"Then first, last, strongest or weakest by current HP"
 	elif key=="launch":
-		msg="Space    /    Send wave %02d    •    %s"%[game.wave,Game.WAVES[game.wave-1].name]
+		msg="Unclaimed wrecks will be lost" if game.wrecks else "Space    /    Send wave %02d    •    %s"%[game.wave,Game.WAVES[game.wave-1].name]
 	elif key=="spill":
 		msg="Spend 1 water once per wave    /    Cut cables, stop rams and slow ground traffic 70%% within %.0f m for %.0f s"%[Game.SPILL_RADIUS,Game.SPILL_SECONDS]
 		if game.water<=1: msg="Keep the last water in the depot"

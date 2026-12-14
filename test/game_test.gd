@@ -235,6 +235,14 @@ func _salvage():
 	g.wave=Game.WAVES.size()
 	g._finish_wave()
 	_check(g.phase=="won" and not g.wrecks and not g.ledger.salvage,"Stale tow never blocks finish or pays out")
+	g=_road()
+	w=_wreck(g)
+	w.hooked=true
+	w.owner=9999
+	_check(not g.collect(w.id),"Stale tow is initially uncollectable")
+	g._finish_wave()
+	_check(g.phase=="build" and not g.ledger.salvage and w.owner<0 and g.collect(w.id),"Orphaned tow becomes loose without automatic income")
+	_check(not g.collect(w.id),"No orphan duplicate credit")
 	_check(Game.WRECK_BASE==18 and Game.WRECK_STEP==6 and Game.WRECK_CAP==42,"Salvage price ladder")
 	_check(Game.WAVES[1].formation.count("h")>=2 and "hs" in Game.WAVES[1].formation,"Second convoy demonstrates salvage and theft")
 

@@ -9,6 +9,8 @@ class Meter extends Node2D:
 
 class Board extends Node2D:
 	var modal := ""
+	var selected := 1
+	var prefs := {"colorblind":true}
 	var overlay := Meter.new()
 	var game := Game.new()
 	var clock := 0.0
@@ -27,7 +29,58 @@ func _check(condition: bool, reason: String):
 		failed += 1
 		push_error(reason)
 
+func _readability() -> void:
+	var game := Game.new()
+	var car := game._make_enemy(Game.CONVOY.r,30)
+	var bike := game._make_enemy(Game.CONVOY.b,20)
+	var wing := game._make_enemy(Game.CONVOY.k,35)
+	var heavy := game._make_enemy(Game.CONVOY.h,80)
+	var thief := game._make_enemy(Game.CONVOY.s,65)
+	car.delay = 1e-11
+	_check(is_zero_approx(Fx._heat(car)) and Fx._heat(car)==0., "Do not show phantom delays from travel rounding")
+	_check(not Fx._slow_visible(car) and Fx._slow_visible(car,true), "Spillway wetness also paints a slow")
+	car.slow = 1.0
+	_check(Fx._slow_visible(car) and not Fx._heat(car), "Initial slow has no delay debt yet")
+	car.delay = Game.DELAY_LIMIT*.5
+	_check(Fx._heat(car)==.5 and Fx._delay_caption(car).begins_with("DELAY"), "Resistance gauge shows measured travel lost")
+	car.delay = Game.DELAY_LIMIT-.001
+	_check(Fx._slow_visible(car) and Fx._heat(car)<1., "Do not round an almost-full gauge up")
+	car.delay = Game.DELAY_LIMIT
+	_check(not Fx._slow_visible(car,true) and Fx._delay_caption(car)=="SLOW IMMUNE", "An immune engine cannot be painted slowed")
+	wing.delay = Game.DELAY_LIMIT
+	_check(Fx._heat(wing)==0 and not Fx._slow_visible(wing), "Air units never display ground resistance")
+	var arrows := []
+	for priority in Game.PRIORITIES:
+		var axis := Fx._priority_axis(priority)
+		_check(axis.is_normalized() and axis not in arrows, "Distinct icon for "+priority)
+		arrows.append(axis)
+	# The shot picker is the source of truth, including persistent locks
+	# and specialist preferences that beat the manual targeting rule.
+	for unit in game.enemies:
+		unit.x = Map.start_site.x+1.
+		unit.z = Map.start_site.y
+	var tower := game.towers[0]
+	game.set_priority(tower.id,"weakest")
+	_check(game._target(tower)==bike and Fx._aim_reason(tower,bike)=="WEAKEST", "Priority tracks the current target")
+	tower.level=3
+	tower.branch=1
+	_check(game._target(tower)==wing and Fx._aim_reason(tower,wing)=="GLIDER FIRST", "Sky dish shows its air override")
+	tower.type="flare"
+	tower.lock=car.id
+	_check(game._target(tower)==car and Fx._aim_reason(tower,car)=="HEAT LOCK","Active glass lock is visible")
+	tower.type="winch"
+	_check(game._target(tower)==heavy and Fx._aim_reason(tower,heavy)=="MARK HEAVY", "Mark priority explains the override")
+	thief.hook=5
+	_check(game._target(tower)==thief and Fx._aim_reason(tower,thief)=="CUT CABLE", "An active cable beats marks")
+	_check(Fx._aim_reason(tower,{})=="WEAKEST", "No phantom override without a target")
+	_check(Fx._health_fill(true,false).get_luminance()>.95 and Fx._health_fill(true,true)!=Fx._health_fill(true,false), "High contrast uses bright distinct fills")
+	var upgraded := {"radius":5.25,"duration":8.,"time":4.}
+	_check(is_equal_approx(Fx._wash_radius(upgraded),5.25*Map.SCALE.x), "Valve reaches match boosted spill radius")
+	_check(Fx._wash_remaining(upgraded)==.5, "Valve timer uses actual spill duration")
+	_check(Fx._wash_remaining({"time":Game.SPILL_SECONDS*.5})==.5, "Default timer still uses the base duration")
+
 func _test():
+	_readability()
 	var board := Board.new()
 	root.add_child(board)
 	board.add_child(board.overlay)
@@ -82,6 +135,7 @@ func _test():
 	_check(slack[6].y>taut[6].y and taut[6].distance_to(a.lerp(b,.5))<=1.01, "Chain pulls taut")
 	_check(Fx._lights(picker).is_empty(), "No brake lamps in free traffic")
 	picker.jammed = true
+	picker.delay = Game.DELAY_LIMIT
 	var lamps := Fx._lights(picker)
 	_check(lamps.size()==2, "Jammed trucks show both lights")
 	for lamp in lamps:
@@ -95,6 +149,8 @@ func _test():
 	boss.distance = 37.0
 	boss.armor = 3
 	boss.warning = Game.WARNING_SECONDS
+	boss.delay = Game.DELAY_LIMIT*.5
+	boss.slow = 1.0
 	game._position(boss)
 	var marks := Fx._route_marks(boss.segment,.5)
 	_check(marks.size()==6,"Three boss chevrons ahead")

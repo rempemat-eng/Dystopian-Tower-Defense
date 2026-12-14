@@ -115,7 +115,7 @@ func _draw() -> void:
 			"kill": _blast(p - Vector2(0,47 if fx.get("flying",false) else 8), t, fx.get("flying",false))
 			"build", "upgrade", "sell": _construction(p, fx.kind, t)
 			"salvage": _pickup(p, t)
-			"spill": _splash(p,t)
+			"spill": _splash(p,t,_wash_radius(game.spill))
 			"drop": _snap(p,t)
 			"crush","plate": _breakup(p, t, fx.kind == "plate")
 			"shunt","rush","jam": _skid(p,t,fx.kind == "rush")
@@ -125,9 +125,15 @@ func _draw() -> void:
 		occupied.append(Rect2(p-Vector2(21,13),Vector2(42,30)))
 	for w in game.wrecks:
 		_wreck(w, pickers.get(w.owner,{}), time)
+	for tower in game.towers:
+		var base := Map.screen(Vector2(tower.x,tower.z))
+		var hovered := to_local(app.cursor).distance_squared_to(base+Vector2(19,15)) < 12*12
+		_priority(tower,app.selected == tower.id,hovered)
+	var prefs = app.get("prefs")
+	var high_contrast: bool = prefs != null and prefs.get("colorblind")
 	for e in game.enemies:
-		if e.hp < e.max_hp or e.type == "boss":
-			_health(e)
+		if e.hp < e.max_hp or e.type == "boss" or _heat(e)>0:
+			_health(e,high_contrast)
 	for fx in app.effects:
 		if fx.kind != "shot":
 			_reward(fx)
@@ -141,6 +147,63 @@ func _platform(tower: Dictionary) -> void:
 			draw_rect(Rect2(pin-Vector2.ONE, Vector2(8,7)), INK)
 			draw_rect(Rect2(pin, Vector2(6,5)), paint)
 			draw_rect(Rect2(pin, Vector2(6,1)), LIGHT)
+
+# The stamp records the player's setting. The adjoining caption and sight
+# line use the same live selection as the tower, including specialist rules.
+static func _aim_reason(t: Dictionary, target: Dictionary) -> String:
+	if not target.is_empty():
+		match Game._specialty(t,target):
+			2: return "CUT CABLE"
+			1:
+				match t.type:
+					"repeater": return "GLIDER FIRST"
+					"winch": return "MARK HEAVY"
+					"flare": return "HEAT LOCK"
+	return t.priority.to_upper()
+
+static func _priority_axis(priority: String) -> Vector2:
+	match priority:
+		"last": return Vector2.LEFT
+		"strongest": return Vector2.UP
+		"weakest": return Vector2.DOWN
+	return Vector2.RIGHT
+
+func _priority(t: Dictionary, selected: bool, hovered: bool) -> void:
+	if not selected and not hovered and t.priority == "first": return
+	var base := Map.screen(Vector2(t.x,t.z)).round()
+	var target: Dictionary = app.game._target(t) if selected else {}
+	if not target.is_empty():
+		var end := Map.screen(Vector2(target.x,target.z))-Vector2(0,47 if target.type=="kite" else 11)
+		var start := base-Vector2(0,_muzzle(t.type,t.level).y)
+		var dir := start.direction_to(end)
+		if start.distance_squared_to(end)>22*22:
+			draw_line(start,end-dir*15,Color(INK,.78),4)
+			draw_dashed_line(start,end-dir*15,LIGHT,2,6)
+		# Keep the center open so heat vents, the cab and damage flashes
+		# remain visible even on a small bike.
+		for i in 4:
+			var a := PI*.5*i+.26
+			draw_arc(end,16,a,a+1.06,7,INK,5)
+			draw_arc(end,16,a,a+1.06,7,GOLD,2)
+	var p := base+Vector2(19,15)
+	if hovered or selected:
+		var caption := _aim_reason(t,target)
+		var width := ceili(FONT.get_string_size(caption,HORIZONTAL_ALIGNMENT_LEFT,-1,14).x)+27
+		var pos := _label_slot(base+Vector2(0,37),width)
+		draw_rect(Rect2(pos-Vector2(0,16),Vector2(width,19)),INK)
+		draw_string(FONT,pos+Vector2(20,-2),caption,HORIZONTAL_ALIGNMENT_CENTER,width-22,14,LIGHT)
+		p = pos+Vector2(10,-7)
+	else:
+		occupied.append(Rect2(p-Vector2(9,9),Vector2(18,18)))
+		draw_circle(p,9,INK)
+	var axis := _priority_axis(t.priority)
+	var wing := axis.orthogonal()*4
+	if axis.x == 0:
+		draw_line(p+axis*5,p-axis*6,GOLD,2)
+		p += axis*2
+	else:
+		draw_polyline([p-axis*5-wing,p-axis,p-axis*5+wing], GOLD,2)
+	draw_polyline([p-wing,p+axis*5,p+wing],GOLD,2)
 
 # Stepped, flat-shaded pixel clusters. Keep their corners sharp at native size.
 func _puff(at: Vector2, size: float, color: Color) -> void:
@@ -292,39 +355,84 @@ func _smoke(w: Dictionary, time: float) -> void:
 			var ember := (loc + Vector2(6,-3)).round()
 			draw_rect(Rect2(ember,Vector2(2,3)), Color(GOLD,1-t))
 
-func _health(e: Dictionary) -> void:
+# Delay is accrued travel time lost, not the duration of any single debuff.
+# At the limit a vehicle can still queue, but further slows have no effect.
+static func _heat(e: Dictionary) -> float:
+	if e.type == "kite" or is_zero_approx(e.delay): return 0.
+	return clampf(e.delay/Game.DELAY_LIMIT,0.,1.)
+
+static func _slow_visible(e: Dictionary, wet := false) -> bool:
+	return e.type != "kite" and (e.slow > 0 or wet) and e.rush <= 0 and _heat(e)<1.
+
+static func _delay_caption(e: Dictionary) -> String:
+	if _heat(e)>=1.: return "SLOW IMMUNE"
+	return "DELAY  %.1f / %d s"%[floorf(e.delay*10)/10,Game.DELAY_LIMIT]
+
+func _vent(e: Dictionary) -> void:
+	var engine:Vector2 = Map.screen(Vector2(e.x,e.z)) + Vector2.from_angle(e.angle)*PERSPECTIVE*e.length*7
+	engine.y -= 11 if e.type!="boss" else 17
+	draw_circle(engine,12+sin(app.clock*8)*2,Color(EMBER,.42))
+	draw_circle(engine,7,Color(GOLD,.58))
+	# Three wavy coils are recognizable by shape even without the orange.
+	for i in 3:
+		var base := engine+Vector2(5*i-5,2)
+		var sway := 1.8*sin(app.clock*7+i*.9)
+		var line := PackedVector2Array([base,base+Vector2(-sway,-4),base+Vector2(sway,-8),base+Vector2(0,-12)])
+		draw_polyline(line,INK,4)
+		draw_polyline(line,LIGHT,2)
+
+static func _health_fill(high_contrast: bool, slowed: bool) -> Color:
+	if high_contrast: return Color("6ae5ff") if slowed else Color.WHITE
+	return ICE if slowed else Color("ff5841")
+
+func _health(e: Dictionary, high_contrast: bool) -> void:
 	var p := Map.screen(Vector2(e.x,e.z))
 	var boss: bool = e.type == "boss"
 	var length := 52 if boss else 25
-	var height := 5 if boss else 3
+	var height := (5 if boss else 3)+(2 if high_contrast else 0)
+	var heat := _heat(e)
 	var lift: float = 67 if e.type == "kite" else (16 if e.burrowed else e.length*15+9)
 	var bar := Rect2((p-Vector2(length*.5,lift)).round(), Vector2(length,height))
-	var reserve := 9 if boss else 1
+	var left := 11 if e.marked else 2
+	var above := 9 if boss else 2
+	var below := 6 if heat>0 else 2
+	var seat := bar.grow_individual(left,above,2,below)
 	for i in range(occupied.size()+1):
 		var moved := false
 		for badge in occupied:
-			if bar.grow(reserve).intersects(badge):
-				bar.position.y = badge.position.y-height-reserve-1
+			if seat.intersects(badge):
+				seat.position.y = badge.position.y-seat.size.y-1
 				moved = true
 				break
-		if not moved:
-			break
-	if boss:
-		occupied.append(Rect2(bar.position-Vector2(2,8),bar.size+Vector2(4,10)))
-		_boss_badge(e,bar)
-	else:
-		occupied.append(bar.grow(2))
-	draw_rect(bar.grow(1), INK)
-	draw_rect(bar, Color("533345"))
+		if not moved: break
+	bar.position = seat.position + Vector2(left,above)
+	occupied.append(seat)
+	if boss: _boss_badge(e,bar)
 	var amount := maxi(1,roundi(length*float(e.hp)/e.max_hp))
-	var fill := ICE if e.slow>0 else Color("ff5841")
-	draw_rect(Rect2(bar.position,Vector2(amount,height)), fill)
+	var slowed := _slow_visible(e,app.game._wet(e))
+	draw_rect(bar.grow(2 if high_contrast else 1), INK)
+	draw_rect(bar,Color.BLACK if high_contrast else Color("533345"))
+	draw_rect(Rect2(bar.position,Vector2(amount,height)), _health_fill(high_contrast,slowed))
+	if high_contrast and slowed:
+		for i in range(4,amount,5):
+			var corner := bar.position+Vector2(i,0)
+			draw_line(corner,corner+Vector2(-3,height),INK,1)
 	if boss:
 		draw_rect(Rect2(bar.position,Vector2(amount,1)), Color(LIGHT,.75))
 		for i in range(1,4):
 			draw_rect(Rect2(bar.position+Vector2(i*13,0),Vector2(1,height)),INK)
 	if e.marked:
 		_nut(bar.position+Vector2(-6,1),4,GOLD)
+	if heat>0:
+		var gauge := bar.position+Vector2(0,height+1)
+		draw_rect(Rect2(gauge-Vector2.ONE,Vector2(length+2,5)),INK)
+		draw_rect(Rect2(gauge,Vector2(maxi(1,floori(length*heat)),3)),GOLD)
+		if heat>=1.: _vent(e)
+		var cursor := to_local(app.cursor)
+		if seat.has_point(cursor) or cursor.distance_squared_to(p-Vector2(0,11))<16*16:
+			var pos := _label_slot(bar.get_center()-Vector2(0,46 if boss else 18),106)
+			draw_rect(Rect2(pos-Vector2(0,16),Vector2(106,19)),INK)
+			draw_string(FONT,pos-Vector2(0,2),_delay_caption(e),HORIZONTAL_ALIGNMENT_CENTER,106,15,GOLD)
 
 func _nut(at: Vector2, radius: float, paint: Color) -> void:
 	var points := PackedVector2Array()
@@ -419,14 +527,18 @@ func _wreck(w: Dictionary, picker: Dictionary, time: float) -> void:
 
 # A thin edge at the exact reach of the water, with streaks and white
 # caps confined to the road. A heavy full-screen tint would hide traffic.
-static func _wash_radius() -> float:
-	return Game.SPILL_RADIUS*Map.SCALE.x
+static func _wash_radius(spill: Dictionary = {}) -> float:
+	return spill.get("radius",Game.SPILL_RADIUS)*Map.SCALE.x
+
+static func _wash_remaining(spill: Dictionary) -> float:
+	return clampf(spill.time/spill.get("duration",Game.SPILL_SECONDS),0,1)
 
 func _wash(spill: Dictionary, time: float) -> void:
 	var center := Vector2(spill.x,spill.z)
 	var p := Map.screen(center)
-	var radius := _wash_radius()
-	var remaining := clampf(spill.time/Game.SPILL_SECONDS,0,1)
+	var radius := _wash_radius(spill)
+	var remaining := _wash_remaining(spill)
+	var reach := radius/Map.SCALE.x
 	var alpha := minf(1.,remaining*10.)
 	draw_set_transform(p,0,PERSPECTIVE)
 	draw_circle(Vector2.ZERO,radius,Color(WATER,.17*alpha))
@@ -435,7 +547,7 @@ func _wash(spill: Dictionary, time: float) -> void:
 	draw_set_transform(Vector2.ZERO)
 	for i in range(0,Map.road.size()-1,2):
 		var point:Vector2 = Map.road[i]
-		if center.distance_squared_to(point) >= Game.SPILL_RADIUS*Game.SPILL_RADIUS:
+		if center.distance_squared_to(point) >= reach*reach:
 			continue
 		var dir := point.direction_to(Map.road[i+1])
 		var swell := fmod(time*1.7+i*.296,1.)
@@ -445,8 +557,8 @@ func _wash(spill: Dictionary, time: float) -> void:
 		_streak(a,b,4,Color(WATER,scale))
 		draw_line(a,b,Color(FOAM if i%3 else SALT,scale),2)
 
-func _splash(p: Vector2, t: float) -> void:
-	var r := _wash_radius()*(1-pow(1-t,3))
+func _splash(p: Vector2, t: float, radius: float) -> void:
+	var r := radius*(1-pow(1-t,3))
 	var alpha := 1-t
 	draw_set_transform(p,0,PERSPECTIVE)
 	draw_arc(Vector2.ZERO,r,0,TAU,64,Color(FOAM,alpha*.82),5)

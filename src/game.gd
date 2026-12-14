@@ -505,6 +505,12 @@ func _finish_wave() -> void:
 	# states never sell them, even if a stale tow is still attached.
 	if not water or wave == WAVES.size():
 		wrecks.clear()
+	else:
+		# Release any orphaned link in one bounded pass. No payout
+		# callbacks and no dependence on an array shrinking.
+		for w in wrecks:
+			w.owner=-1
+			w.hooked=false
 	spill.clear()
 	_elapsed = 0.0
 	if not water:
