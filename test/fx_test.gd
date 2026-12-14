@@ -67,8 +67,11 @@ func _readability() -> void:
 	_check(game._target(tower)==wing and Fx._aim_reason(tower,wing)=="GLIDER FIRST", "Sky dish shows its air override")
 	tower.type="flare"
 	tower.lock=car.id
+	_check(game._target(tower)==wing and Fx._aim_reason(tower,wing)=="GLIDER FIRST","First light switches away from a ground lock")
+	tower.branch=0
 	_check(game._target(tower)==car and Fx._aim_reason(tower,car)=="HEAT LOCK","Active glass lock is visible")
 	tower.type="winch"
+	tower.branch=1
 	_check(game._target(tower)==heavy and Fx._aim_reason(tower,heavy)=="MARK HEAVY", "Mark priority explains the override")
 	thief.hook=5
 	_check(game._target(tower)==thief and Fx._aim_reason(tower,thief)=="CUT CABLE", "An active cable beats marks")

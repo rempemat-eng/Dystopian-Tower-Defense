@@ -27,13 +27,14 @@ const TRAINS=[
 	["Runaway grade",2.49,.73,5.4,"bBBrbbr thBBbR hTbrbBR rbbbsRb TBrRBBb rHBbsrr bbtbHBb RbKkbRb"],
 	["Under the belt",3.25,.70,5.1,"CrTBrb cBhsrB CTbcbrb Rccbrb HbbcrrT crHTcbr kkbcrBB cthbBrs"],
 	["Scale queue",5.64,.65,5.1,"HhTrrbc CrsrbcB HcrRbTB ccrBtkb bbrrhSB rthbrCB CrbRRrb hRctbrs"],
-	["Blind siding",7.42,.61,4.95,"TbrthSB rTHrrctb TBkrkbrb bbrtHbc TrbrrBt bctHbsb rTcBThbr BbcrTrrb"],
+	["Blind siding",6.63,.61,4.95,"TbrthSB rTHrrctb TBkrkbrb bbrtHbc TrbrrBt bctHbsb rTcBThbr BbcrTrrb"],
 	["Night freight",8.47,.58,4.90,"brTHBcbr KkRbrct TCHbrssr cBrkkrb rbThBrbb rCBtcBrb kkbrrbC cTrhbrsb"],
-	["Last firing",8.07,.61,5.0,"TchrbrB rrhTBbc KkbRRTbb HRsscBrc trCBhbrb bthXBrbr crTHrcsb hbRktbrc"]
+	["Last firing",8.13,.61,5.0,"TchrbrB rrhTBbc KkbRRTbb HRsscBrc crHBhbrb bthXBrbr crTHrcsb hTTshhrc"]
 ]
 
 static func definition() -> Dictionary:
 	var roster:=Base.CONVOY.duplicate(true)
+	roster.X.hp=590
 	roster.t={"type":"tipper","hp":136,"speed":2.7,"length":2.15,"reward":3,"damage":3}
 	var waves:=[]
 	for row in TRAINS:

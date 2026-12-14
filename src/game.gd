@@ -13,6 +13,9 @@ const WRECK_BASE := 18
 const WRECK_STEP := 6
 const WRECK_CAP := 42
 const TOWER_SPACING := 2.05
+const SWEEP_SECONDS:=3.0
+const APPROACH:=5.0
+var sweep:=false
 const REEL_SECONDS := 2.25
 const HOOK_SECONDS := 2.0
 const WARNING_SECONDS := 2.0
@@ -72,6 +75,8 @@ func _init(index:=0, difficulty:=1, kit:=0, custom:Dictionary={}) -> void:
 	fan=map.equipment.get("fan",{}).duplicate()
 	if mode==0:
 		free_spill=true
+		sweep=true
+		for row in waves:row.scale*=.53
 		hook_seconds=3.
 	elif mode==2:
 		water=15
@@ -306,6 +311,29 @@ func _reel():
 		if w.wound+.000001>=REEL_SECONDS and collect(w.id):
 			_credit_salvage(operator,w.value)
 			events.back().reel=operator.id
+
+# The crew never wins a contested pickup. A local reel goes first.
+func toggle_sweep() -> bool:
+	if not _active():return false
+	sweep=not sweep
+	for w in wrecks:w.erase("safe_time")
+	return true
+
+func contested(w:Dictionary)->bool:
+	if w.owner>=0 or w.hooked:return true
+	for e in enemies:
+		if e.type!="scrapper" and e.type not in HEAVIES:continue
+		if e.distance<w.distance and e.distance>=w.distance-APPROACH and _shares_road(e,w):return true
+	return false
+
+func _sweep():
+	for w in wrecks.duplicate():
+		if w.get("reeling",-1)>=0 or contested(w):
+			w.erase("safe_time")
+			continue
+		w.safe_time=w.get("safe_time",0.)+TICK
+		if w.safe_time+.000001>=SWEEP_SECONDS and collect(w.id):
+			events.back().sweep=true
 
 func collect(id: int) -> bool:
 	if not _active(): return false
@@ -682,6 +710,7 @@ func step(dt: float) -> void:
 			break
 		for tower in towers: _shoot(tower)
 		if wrecks: _reel()
+		if sweep and wrecks:_sweep()
 		if enemies.is_empty() and _cursor == waves[wave-1].formation.length():
 			_finish_wave()
 

@@ -22,6 +22,7 @@ run_suite test/game_test.gd
 run_suite test/map_test.gd
 run_suite test/combat_test.gd
 run_suite test/reel_test.gd
+run_suite test/crew_test.gd
 run_suite test/award_test.gd
 run_suite test/hud_test.gd
 run_suite test/fx_test.gd
@@ -46,3 +47,4 @@ run_suite test/kiln_scene_test.gd
 run_suite test/shell_test.gd
 run_godot --quit-after 90
 echo 'Startup passed'
+if [[ "${FULL_MATRIX:-0}" == 1 ]]; then bash test/matrix.sh; fi

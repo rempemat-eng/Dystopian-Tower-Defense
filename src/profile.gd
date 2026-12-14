@@ -223,7 +223,7 @@ func finish(game: Game) -> bool:
 static func _encode(game: Game) -> Dictionary:
 	var result := {
 		"stop": game.stop, "mode": game.mode, "fitting": game.fitting,
-		"free_spill": game.free_spill,
+		"free_spill": game.free_spill, "sweep": game.sweep,
 		"wave": game.wave, "water": game.water, "scrap": game.scrap,
 		"ledger": game.ledger.duplicate(), "pickups": game.pickups.duplicate(),
 		"last_leak": game.last_leak, "sold_best": game.sold_best.duplicate(),
@@ -289,6 +289,9 @@ static func _decode(data: Dictionary, stars := 0) -> Game:
 		if not data.free_spill is bool or (data.free_spill and not game.free_spill):
 			return null
 		game.free_spill = data.free_spill
+	if data.has("sweep"):
+		if not data.sweep is bool:return null
+		game.sweep=data.sweep
 	if data.has("fan_angle"):
 		if not game.fan.has("angle") or not _number(data.fan_angle, -PI, PI):
 			return null

@@ -152,6 +152,7 @@ func _platform(tower: Dictionary) -> void:
 # line use the same live selection as the tower, including specialist rules.
 static func _aim_reason(t: Dictionary, target: Dictionary) -> String:
 	if not target.is_empty():
+		if t.type=="flare" and t.branch==1 and target.type=="kite":return "GLIDER FIRST"
 		match Game._specialty(t,target):
 			2: return "CUT CABLE"
 			1:

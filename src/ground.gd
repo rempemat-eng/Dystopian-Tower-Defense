@@ -36,7 +36,13 @@ func _draw():
 		if hover in ["upgrade","alternate"] and tower.level<3:
 			var branch:int = tower.branch if tower.level==2 else int(hover=="alternate")
 			radius = Game.stats(tower.type,tower.level+1,branch).range
-		_range(Map.screen(Vector2(tower.x,tower.z)),radius,ICE,tower.type!="mortar")
+		var center:=Map.screen(Vector2(tower.x,tower.z))
+		_range(center,radius,ICE,tower.type!="mortar")
+		if tower.type=="flare" and (tower.branch==1 or (tower.level==1 and hover=="alternate")):
+			draw_set_transform(center,0,Vector2(1,.75))
+			for i in 60:
+				draw_arc(Vector2.ZERO,32*(radius+Game.HIGH_BEAM),TAU*i/60.,TAU*(i+.6)/60.,5,GOLD,2)
+			draw_set_transform(Vector2.ZERO)
 
 func _range(p:Vector2,radius:float,c:Color,clip:bool):
 	var safe:bool=app.prefs.colorblind

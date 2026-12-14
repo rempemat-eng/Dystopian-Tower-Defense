@@ -137,8 +137,17 @@ func _draw():
 	else:
 		top_bar()
 		dock()
-		if game.mode==0 and not app.tutor.practicing():_preview()
+		if not app.tutor.practicing():
+			if game.mode==0:_preview()
+			if game.wave>1 or game.wrecks:_crew()
 		if app.lesson=="" and not app.aiming: hint()
+	_space()
+
+func _crew():
+	_space(Vector2.ZERO,ui_zoom())
+	var y:=85 if game.mode==0 else 48
+	_key("sweep",Rect2(7,y,143,29),IRON,game.sweep)
+	label(7,y+20,"[V]   CREW   "+("ON" if game.sweep else "OFF"),16,STAMP if game.sweep else PAPER,143,heavy)
 	_space()
 
 func _preview():
@@ -492,7 +501,7 @@ func priority_hint(t:Dictionary) -> String:
 			return "Unmarked heavies first    /    "
 		"repeater":
 			if t.branch==1: return "Gliders first    /    "
-		"flare": return "Changing priority breaks the lock    /    "
+		"flare": return "Gliders first at +2.2 m    /    " if t.branch==1 else "Changing priority breaks the lock    /    "
 	return "Targets in range    /    "
 
 func wreck_hint(wreck:Dictionary) -> String:
@@ -501,6 +510,9 @@ func wreck_hint(wreck:Dictionary) -> String:
 	if wreck.get("owner",-1)>=0:
 		return "Picker attaching    /    Click now for %d scrap or break the hook with the Spillway"%wreck.value
 	if wreck.get("reeling",-1)>=0: return "Reeling    /    %.1f s left    •    Click to take %d scrap now"%[Game.REEL_SECONDS-wreck.wound,wreck.value]
+	if game.sweep and game.phase=="wave":
+		if game.contested(wreck):return "Crew waiting    /    Click now for %d scrap"%wreck.value
+		return "Crew arriving in %.1f s    /    Click for %d scrap"%( [(Game.SWEEP_SECONDS-wreck.get("safe_time",0.)),wreck.value] )
 	return "Salvage %d scrap    /    Light ground vehicles add %d per pass    /    Heavy vehicles crush wrecks"%[wreck.value,Game.WRECK_STEP]
 
 func performance(stats:Dictionary) -> String:
@@ -589,6 +601,8 @@ func hint():
 		if t.level==1:
 			msg+="    •    Level 3    /    "+Game.BRANCHES[t.type][branch].cap_name
 		if t.upgrade_cost>game.scrap: msg+="     /     Need %d more scrap"%(t.upgrade_cost-game.scrap)
+	elif key=="sweep":
+		msg="V   /   Crew banks a wreck after 3 clear seconds. Click if a Picker or heavy is within 5 m behind."
 	elif key=="ledger":
 		msg="Open scrap ledger"
 	elif key=="speed":
@@ -726,7 +740,7 @@ func guide():
 		y+=31
 	box(197,594,880,1,EDGE)
 	label(0,620,"Space   Start wave       F   Speed       P   Pause       M   Sound       H   Guide       F11   Full screen",17,PAPER,1280)
-	label(0,642,"Esc   Cancel or pause       /       Right-click or Ctrl + click on Mac to cancel",17,SUB,1280)
+	label(0,642,"V   Auto-collect safe wrecks     /     Esc   Pause or cancel     /     Right-click or Ctrl + click on Mac to cancel",17,SUB,1280)
 
 func ledger():
 	frame(435,125,410,470,"SCRAP LEDGER")

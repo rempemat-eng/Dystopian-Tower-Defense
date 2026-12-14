@@ -15,6 +15,7 @@ const STANDARD_MARK := 1
 const PARTS_MARK := 2
 const PRIORITIES := ["first", "last", "strongest", "weakest"]
 const JAM_MULTIPLIER := 1.35
+const HIGH_BEAM:=2.2
 const HOP := 3.0
 const POINTS_PER_SECOND := 360
 const POINTS_PER_MARK := 250
@@ -87,8 +88,8 @@ const BRANCHES := {
 	"flare": [
 		{"name": "Petal array", "description": "1x, then +0.5x per hit to 3.5x",
 		 "cap_name": "Split lens", "cap_description": "At full heat a half-strength ray forks up to 3 m."},
-		{"name": "First light", "description": "3x per new target, then 1.5x",
-		 "cap_name": "Flashbulb", "cap_description": "First hit per ground vehicle slows it by 60% for 0.8 s."}
+		{"name": "First light", "description": "Air first, 3x. Ground 3x then 1.5x",
+		 "cap_name": "Flashbulb", "cap_description": "60% ground slow on first hit for 0.8 s. Also lights a second Glider within 3 m."}
 	]
 }
 
@@ -158,6 +159,7 @@ static func _markable(enemy: Dictionary) -> bool:
 
 static func _specialty(tower: Dictionary, enemy: Dictionary) -> int:
 	if tower.type == "flare":
+		if tower.branch==1 and enemy.type=="kite":return 2+int(enemy.id==tower.lock)
 		return int(enemy.id == tower.lock)
 	if tower.type == "winch":
 		if tower.branch == 1 and tower.level == 3 and _has_cable(enemy):
@@ -193,7 +195,8 @@ func _target(tower: Dictionary) -> Dictionary:
 	var rank := -1
 	var priority: String = tower.get("priority", "first")
 	for enemy in enemies:
-		if not _targetable(tower.type, enemy) or not _in_range(tower, enemy, tower.range):
+		var high:bool=tower.type=="flare" and tower.branch==1 and enemy.type=="kite"
+		if not _targetable(tower.type, enemy) or not _in_range(tower, enemy, tower.range+(HIGH_BEAM if high else 0.)):
 			continue
 		if tower.type!="mortar" and enemy.type!="kite" and not map.line_clear(Vector2(tower.x,tower.z),Vector2(enemy.x,enemy.z)):
 			continue
@@ -293,13 +296,18 @@ func _glass(tower: Dictionary, target: Dictionary) -> void:
 			target.flashes = {}
 		var fresh: bool = not target.flashes.has(tower.id)
 		target.flashes[tower.id] = true
-		damage = tower.damage if fresh else tower.min_damage
+		damage = tower.damage if fresh or target.type=="kite" else tower.min_damage
 		if fresh and tower.level == 3 and target.armor <= 0:
 			_slow(target, 0.4, 0.8, tower)
 	else:
 		var ramp := 0.5 if tower.branch == 0 else 0.25
 		damage = mini(tower.max_damage, roundi(tower.base_damage * (1 + ramp * tower.focus)))
 	_hit(tower, target, damage)
+	if tower.level==3 and tower.branch==1 and target.type=="kite":
+		for unit in enemies:
+			if unit.type=="kite" and unit.id!=target.id and _targetable("flare",unit) and _in_range(unit,target,HOP) and _in_range(tower,unit,tower.range+HIGH_BEAM):
+				_hit(tower,unit,damage,true,target,"fork")
+				break
 	if tower.level == 3 and tower.branch == 0 and damage == tower.max_damage:
 		for unit in enemies:
 			if unit.id != target.id and _targetable("flare", unit) and _in_range(unit, target, HOP):

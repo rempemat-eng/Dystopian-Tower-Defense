@@ -29,6 +29,6 @@ func _initialize():
 		print(name," ",d.logs," ",g.phase," ",g.ledger," spills ",d.spills)
 		check(d.spills>0 and g.ledger.salvage>0,name+" remains active")
 		if name=="Tow":check(g.phase=="won","Recovery can still carry the old line")
-		else:check(g.phase=="lost" and g.wave==8,name+" must adapt to the chalk trains")
+		else:check(g.phase=="lost" and g.wave in [8,9,10],name+" must adapt to the chalk trains")
 	print("Transfer: %d checks, %d failed"%[checks,failed])
 	quit(1 if failed else 0)

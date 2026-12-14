@@ -379,6 +379,10 @@ func action(key:String):
 				cancel()
 				spilling = true
 				sound.play("select")
+		"sweep":
+			if game.toggle_sweep():
+				checkpoint()
+				note("Crew collects after 3 clear seconds    /    Click contested wrecks" if game.sweep else "Crew stood down    /    Hold wrecks for traffic")
 		"reel":
 			if game.toggle_reel(selected):
 				checkpoint()
@@ -502,6 +506,7 @@ func _input(event):
 			KEY_I: action("alternate")
 			KEY_G: action("aim")
 			KEY_B: action("spill")
+			KEY_V: action("sweep")
 			KEY_R: action("reel")
 			KEY_T: action("priority")
 			KEY_F: action("speed")

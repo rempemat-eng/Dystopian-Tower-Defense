@@ -27,7 +27,7 @@ func _initialize():
 		elif name in ["Fixed","OffAxis"]:
 			check(g.phase=="lost" and g.wave in [8,9],"Uncleared scales cost the Latch line its endgame")
 		elif name=="Stock":
-			check(g.phase=="won" and g.water>=5,"Leaving the stock angle can be right for a different line")
+			check(g.phase=="lost" and g.wave==10 and g.scrap>300,"Blind stock angle and idle bank fail against Last firing")
 		else:
 			check(g.phase=="won" and d.elapsed>=720 and d.elapsed<=900,name+" clears in 12 to 15 minutes")
 			check(d.spills>=1,name+" uses spillway")

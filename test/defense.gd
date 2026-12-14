@@ -4,6 +4,9 @@ extends RefCounted
 const Game=preload("res://src/game.gd")
 var Map := preload("res://src/map.gd").new()
 const PLANS={
+	"Sun":"a2 u1 u2 u2 u1 f8 u3 u3 f6 u4 u4 f9 v5 u5",
+	"Reed":"f2 u2 v1 u2 u1 f6 u3 u3 f8 u4 u4 a4 u5 u5",
+	"Plate":"s1 m2 f3 u2 v3 u2 u3 m5 u4 u4 f7 u5 u5 f8 v6",
 	"Legacy":"w2 m3 r5 u2 v1 u3 a6 u3 u4 v5 f8 u6 u5 u1 u4 u6 u2 r9 v7 u7 m7 u8",
 	"Broker":"w2 u2 v1 m3 u3 u3 u1 f7 u4 u4 r6 u5 u5 m8 v6 u6 u2",
 	"Twin":"v1 m2 v2 u2 u1 r6 v3 u3 f7 u4 u4 m3 u5 u5 r8",
@@ -15,6 +18,8 @@ const PLANS={
 	"Yard":"w2 v1 m3 v3 u1 u3 r5 v4 r9 v5 u4 u5 v2 m7 v6 u6 u2 r6",
 }
 const QUARRY={
+	"Bus":"a1 u1 u2 u2 u1 f13 u3 u3 r11 u4 u4 f10 v5 u5 a14 u6 u6",
+	"Prism":"s1 m2 f1 u2 v3 u2 u3 m3 v4 u4 m5 u5 f14 u6 u6",
 	"Chain":"a1 m2 v1 u2 u3 u2 u3 m3 v4 f5 u5 u1 u4 a6 v6 u6",
 	"Brake":"m1 a2 v1 u2 u2 u3 u3 r5 v4 u1 m3 v5 u5 u4",
 	"Needle":"v1 m2 v2 u2 u1 m3 v3 u3 r5 v4 u4 f14 u5 u5",
@@ -38,6 +43,9 @@ var births:={}
 
 var logs:=[]
 var reels:=0
+var swept:=0
+var use_crew:=false
+var use_spills:=true
 var g:=Game.new()
 
 func _init(plan:String,play:bool):
@@ -50,12 +58,15 @@ func buy():
 	while orders:
 		var op:=orders[0][0]
 		var idx:=int(orders[0].substr(1))
-		if op in ["u","v"]:
+		if op=="s":
+			if not g.sell(idx):break
+		elif op in ["u","v"]:
 			if not g.upgrade(idx,int(op=="v")):break
 		elif not g.build(g.map.sites[idx],TYPES[op]): break
 		orders.remove_at(0)
 
 func prepare():
+	if use_crew and not g.sweep:g.toggle_sweep()
 	if active and g.fan and aim: g.aim_fan(bearings[g.wave-1])
 	if active:
 		for w in g.wrecks.duplicate(): g.collect(w.id)
@@ -79,11 +90,11 @@ func act():
 		for e in g.enemies:
 			if e.type in Game.HEAVIES and g._shares_road(e,w) and e.distance<w.distance and e.distance>w.distance-5:
 				danger=true
-		if not danger and w.get("reeling",-1)>=0: continue
+		if not danger and (g.sweep or w.get("reeling",-1)>=0): continue
 		if danger or age>=2.5 or w.value>=Game.WRECK_BASE+2*Game.WRECK_STEP:
 			g.collect(w.id)
 			break
-	if g.charged:
+	if use_spills and g.charged:
 		for e in g.enemies:
 			if (e.warning>0 and e.warning<=1.3) or (g.wave==2 and e.tow>=0) or (g.wave>=5 and g.wave<10 and e.jammed and e.x>-10):
 				if g.use_spill(Vector2(e.x,e.z)):
@@ -104,6 +115,7 @@ func run():
 			elapsed+=.25
 			for e in g.events:
 				if e.has("reel"): reels+=1
+				if e.has("sweep"):swept+=1
 				if e.kind=="leak":
 					var key:String=e.get("type",str(e.value))
 					leaked[key]=leaked.get(key,0)+1
