@@ -9,11 +9,11 @@ const COAST_TOWER:="repeater"
 const FIRST_SITE:={"deadwater":2,"limekiln":10,"salt":8,"coast":6}
 const HEAD=preload("res://art/fonts/barlow-900.ttf")
 const BODY=preload("res://art/fonts/barlow-condensed.ttf")
-const INK=Color("291d23")
-const RUST=Color("853d31")
-const GOLD=Color("ffc552")
-const PAPER=Color("ffe7b5")
-const PIPE=Color("93ede9")
+const HUD=preload("res://src/hud.gd")
+const INK=HUD.INK
+const GOLD=HUD.GOLD
+const PAPER=HUD.PAPER
+const PIPE=HUD.AQUA
 @onready var app=get_parent()
 var step:=""
 var live:Game
@@ -460,11 +460,9 @@ func _draw():
 	if Rect2(anchor,size).intersects(_focus_area):
 		anchor.x=55 if _focus_area.get_center().x>640 else 795
 	var rect:=Rect2(anchor,size)
-	draw_rect(rect.grow(3),INK)
-	draw_rect(rect.grow(1),RUST)
-	draw_rect(rect,INK)
-	draw_rect(Rect2(anchor,Vector2(7,104)),cue)
-	draw_rect(Rect2(anchor+Vector2(7,0),Vector2(415,35)),cue)
+	draw_mesh(app.overlay.plate_mesh(rect.grow(3),INK,8),null)
+	draw_mesh(app.overlay.plate_mesh(Rect2(anchor,Vector2(422,37)),cue,6),null)
+	draw_rect(Rect2(anchor+Vector2(3,40),Vector2(4,56)),cue)
 	draw_string(HEAD,anchor+Vector2(19,25),header,HORIZONTAL_ALIGNMENT_LEFT,-1,22,INK)
 	draw_string(BODY,anchor+Vector2(19,62),task,HORIZONTAL_ALIGNMENT_LEFT,398,19,PAPER)
 	var foot:String="Practice only    /    No water spent" if live else Game.MODES[app.game.mode]+"    /    Protect the water depot through 10 waves"
@@ -478,9 +476,8 @@ func _draw():
 		if step=="release":foot="Practice paused    /    The flatbed has locked this wreck."
 		elif live:foot="Practice    /    Water, scrap and crane charges reset."
 		elif step=="place":foot="Three ground arrivals fire a pulse. The train stops traffic."
-	draw_string(BODY,anchor+Vector2(19,87),foot,HORIZONTAL_ALIGNMENT_LEFT,-1,16,Color("d2b29a"))
+	draw_string(BODY,anchor+Vector2(19,87),foot,HORIZONTAL_ALIGNMENT_LEFT,-1,16,HUD.SUB)
 	if step not in ["clear","swept","banked","dry"]:
 		var skip:=skip_rect()
-		draw_rect(skip.grow(2),INK)
-		draw_rect(skip,PAPER if skip.has_point(app.cursor) else Color("623637"))
+		draw_mesh(app.overlay.plate_mesh(skip,PAPER if skip.has_point(app.cursor) else HUD.RUST,5),null)
 		draw_string(BODY,skip.position+Vector2(0,23),"SKIP TRAINING",HORIZONTAL_ALIGNMENT_CENTER,skip.size.x,17,INK if skip.has_point(app.cursor) else PAPER)

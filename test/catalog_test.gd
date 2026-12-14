@@ -76,7 +76,40 @@ func verify_card(key:String):
 		var height:=Catalog.BODY.get_multiline_string_size(line,HORIZONTAL_ALIGNMENT_LEFT,538,18).y
 		check(height<=60,"Detail fits the inspection plate for "+key)
 
+func inspect_cell():
+	# No atlas-sized source image is stretched to fill the large detail pane.
+	var atlas:SubViewport=app.rigs.portraits
+	var item:Dictionary=book.entries.get(book.selected,{})
+	var slots:=0
+	if item and (not item.has("part") or item.part=="FAN"):
+		slots=2 if item.has("branch") else 1
+	for i in 2:
+		var detail:=book._details[i]
+		check(detail.visible==(i<slots),"Only known model close-ups are visible")
+		if i>=slots:continue
+		var expected:=roundi((172 if slots==1 else 124)*app.prefs.scale*.01*app.rigs.size.x/1280.)
+		check(detail.cell.size==Vector2i.ONE*expected and detail.cell.find_world_3d()==atlas.find_world_3d(),"Native size and shared dry dock")
+		var src:=Rect2(item.get("slot",13)*100,0,100,100)
+		if slots==2:src=Rect2((item.slot*2+item.branch)*120,100+i*116,120,116)
+		var center:=atlas.get_camera_3d().project_position(src.get_center(),25.)
+		var actual:=detail.camera.unproject_position(center)
+		check(actual.distance_to(Vector2(detail.cell.size)*.5)<.01,"Inspection camera centers the corresponding model")
+
+func contrast():
+	# Linear relative luminance for the dock and guide, including hover paint.
+	const H=Catalog.HUD
+	for pair in [[H.PAPER,H.IRON],[H.SUB,H.IRON],[H.PAPER,H.RUST],[H.GOLD,H.IRON],[H.ORANGE,H.BASE],[H.AQUA,H.IRON],[H.STAMP,H.GOLD],[H.INK,H.IVORY]]:
+		for light in [0.,.09]:
+			var fg:float=pair[0].srgb_to_linear().get_luminance()+.05
+			var bg:float=pair[1].lightened(light).srgb_to_linear().get_luminance()+.05
+			check(maxf(fg,bg)/minf(fg,bg)>=4.5,"Chalk and enamel legibility")
+	for i in H.PAINT.size():
+		var fg:float=(H.CHALK if i==0 else H.STAMP).srgb_to_linear().get_luminance()+.05
+		var bg:float=H.PAINT[i].srgb_to_linear().get_luminance()+.05
+		check(maxf(fg,bg)/minf(fg,bg)>=4.5,"Number stencil legibility")
+
 func run():
+	contrast()
 	app=preload("res://main.tscn").instantiate()
 	app.profile_path=""
 	root.add_child(app)
@@ -89,6 +122,7 @@ func run():
 	var roster:={}
 	for group in [1,2,3]:
 		await click("tab"+str(group))
+		inspect_cell()
 		check(book.selected=="" and book.controls.size()==5,"Unseen page shows no names or selectable entries")
 		await press(KEY_DOWN)
 		check(book.selected=="","Keyboard cannot browse undiscovered entries")
@@ -126,6 +160,7 @@ func run():
 		await process_frame
 		for group in 4:
 			await click("tab"+str(group))
+			inspect_cell()
 			bounds()
 			check(book.controls.size()==5+book.pages[group].size(),"Every discovered card is selectable")
 			if scale==100:
@@ -133,6 +168,7 @@ func run():
 					await click(key)
 					check(book.selected==key,"Clicked card displays correct record")
 					verify_card(key)
+					inspect_cell()
 	await click("back")
 	check(finished_count==2,"Back closes the book")
 	book.queue_free()

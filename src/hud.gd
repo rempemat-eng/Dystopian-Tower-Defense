@@ -4,14 +4,16 @@ const Game = preload("res://src/game.gd")
 const font = preload("res://art/fonts/barlow-condensed.ttf")
 const heavy = preload("res://art/fonts/barlow-900.ttf")
 const book = preload("res://art/fonts/barlow-500.ttf")
-const INK = Color("2b1e20")
-const DARK = Color("16151d")
-const EDGE = Color("916047")
-const PAPER = Color("fff0ca")
-const SUB = Color("d6bda5")
-const GOLD = Color("ffc350")
-const ORANGE = Color("ff8337")
-const ICE = Color("90d3cf")
+# Pressed steel, chalk stencils and red lead. Reserve gold for orders
+# and payment, and waterline green for the depot and its equipment.
+const INK = Color("1a2224")
+const DARK = Color("0d1315")
+const EDGE = Color("697472")
+const PAPER = Color("ebe9df")
+const SUB = Color("bdc9c4")
+const GOLD = Color("eac05c")
+const ORANGE = Color("ef9a7f")
+const ICE = Color("a2cec8")
 const TIPS = ["Rapid","Slow","Blast","Mark","Heat","Count"]
 @onready var app = get_parent()
 var controls := {}
@@ -213,7 +215,7 @@ func _draw():
 	elif app.modal in ["route","shop"]:
 		survey.draw(self)
 	elif app.modal!="":
-		box(0,0,1280,720,Color("160f20af"))
+		box(0,0,1280,720,Color("080f12ac"))
 		_space(CENTER,ui_zoom())
 		match app.modal:
 			"help":
@@ -349,7 +351,7 @@ func title():
 	label(166,138,"T H E     W A T E R     M A I N",19,PAPER)
 	for y in [10,5,0]:
 		draw_set_transform_matrix(Transform2D(Vector2.RIGHT,Vector2(-.145,1),Vector2(64,284+y)))
-		label(0,0,"DUSTLINE",153,[PAPER,Color("bb4726"),DARK][y/5],-1,heavy)
+		label(0,0,"DUSTLINE",153,[PAPER,Color("95513c"),DARK][y/5],-1,heavy)
 	draw_set_transform(Vector2.ZERO)
 	box(66,305,458,4,ORANGE)
 	for i in 7:
@@ -383,8 +385,10 @@ func title():
 	label(66,y+31,"[M]   "+("UNMUTE" if app.muted else "MUTE"),15,PAPER,101)
 	_key("credits",Rect2(177,y+9,159,32),BASE)
 	label(177,y+31,"ENDING  /  CREDITS" if app.profile.seen_ending else "CREDITS",15,PAPER,159)
-	label(349,377,"SPACE    /    ENTER",16,PAPER)
-	label(350,y+31,"1.1 RC1",16,PAPER)
+	slab(Rect2(338,355,112,28),Color(DARK,.86),4)
+	label(338,375,"SPACE    /    ENTER",16,PAPER,112)
+	slab(Rect2(338,y+9,72,28),Color(DARK,.86),4)
+	label(338,y+29,"1.2 RC1",16,SUB,72)
 	if app.profile.checkpoint_notice:
 		box(66,y+54,502,39,BASE)
 		box(66,y+54,5,39,ORANGE)
@@ -440,25 +444,29 @@ func _process(delta):
 	_display = Vector2i(_source.lerp(_target,1.-pow(1.-_tick/TICK_TIME,2.)).round())
 	queue_redraw()
 
-const STAMP = Color("332022")
-const BASE = Color("302124")
-const IRON = Color("4f3530")
-const BRASS = Color("c08955")
-const IVORY = Color("f0c987")
-const CHALK = Color("fff0ca")
-const WELL = Color("22181a")
-const RUST = Color("98402c")
-const AQUA = Color("83d7d4")
-const PAINT = [Color("f1492d"),Color("55ddd2"),Color("f4e1b5"),Color("ffb726"),Color("b48bff"),Color("d7fc43")]
+const STAMP = Color("141b1c")
+const BASE = Color("263134")
+const IRON = Color("354345")
+const BRASS = Color("c4a37c")
+const IVORY = Color("c4cdc4")
+const CHALK = Color("ebe9df")
+const WELL = Color("12191b")
+const RUST = Color("814034")
+const AQUA = Color("85d4c5")
+const PAINT = [Color("ab4934"),Color("83beae"),Color("c1b8a5"),Color("dda453"),Color("adc4cf"),Color("a7b985")]
 
 func _stud(x,y):
-	box(x-2,y-2,5,6,Color("130e11"))
+	box(x-2,y-2,5,6,Color("0f1618"))
 	box(x-1,y-2,3,5,BRASS)
 	box(x-2,y-1,5,3,BRASS)
 	box(x-1,y-1,2,1,CHALK)
 	draw_line(Vector2(x-1,y+1),Vector2(x+2,y-1),BASE,1)
 
 func _enamel(r:Rect2,paint:Color,notch:int=5):
+	draw_mesh(plate_mesh(r,paint,notch),null)
+
+# The field guide has its own Control but shares this material cache.
+func plate_mesh(r:Rect2,paint:Color,notch:int)->ArrayMesh:
 	# A fixed vocabulary of plate sizes, keyed by local position rather
 	# than screen coordinates. Zoom, window size and wave do not add copies.
 	var style:=(paint.to_rgba32()<<8)|notch
@@ -468,14 +476,14 @@ func _enamel(r:Rect2,paint:Color,notch:int=5):
 	var options:Dictionary=_plates[r]
 	if not options.has(style):
 		options[style]=Plate.new().make(r,paint,notch)
-	draw_mesh(options[style],null)
+	return options[style]
 
 func _key(id:String,r:Rect2,paint:Color,active:=false):
 	var hot:=_register(id,r)
 	if active:
 		_enamel(r,GOLD.lightened(.15) if hot else GOLD)
 	else:
-		_enamel(r,paint.lightened(.13) if hot else paint)
+		_enamel(r,paint.lightened(.09) if hot else paint)
 
 func _triangle(center:Vector2,size:int,c:Color):
 	draw_colored_polygon([center+Vector2(-size*.56,-size),center+Vector2(size*.87,0),center+Vector2(-size*.56,size)],c)
@@ -516,8 +524,8 @@ func _control_glyph(id:String,r:Rect2):
 
 func _counter(x:int,caption:String,value:int,tint:Color):
 	box(x,7,63,28,WELL)
-	box(x+1,34,61,1,Color("906251"))
-	box(x+1,8,61,11,Color("8e653223"))
+	box(x+1,34,61,1,Color("637576"))
+	box(x+1,8,61,11,Color("8eaaa81c"))
 	label(x,29,"%02d"%value,24,tint,62,heavy)
 	label(x-52,27,caption,16,IVORY)
 
@@ -578,7 +586,7 @@ func top_bar():
 		box(42+left,36,roundi(100.*(j+1)/capacity)-left-1,2,AQUA if j<game.water else WELL)
 	var receipt:=Rect2(163,0,146,42)
 	if _register("ledger",receipt):
-		slab(receipt,Color("ffd07c29"))
+		slab(receipt,Color("c2be9d29"))
 	nut(SCRAP_HUB.x,SCRAP_HUB.y,12,GOLD)
 	_counter(246,"SCRAP",_display.y,GOLD)
 	var wave:Dictionary=game.waves[game.wave-1]
@@ -598,7 +606,7 @@ func top_bar():
 	var width:int=span+total*pitch
 	var left:int=688-width/2
 	_enamel(Rect2(left,-7,width,52),BASE,8)
-	_enamel(Rect2(left+3,-4,span-33,46),Color("b95632"))
+	_enamel(Rect2(left+3,-4,span-33,46),Color("833f30"))
 	var start:=left+(13 if _large() else 30)
 	if not _large():
 		box(left+17,6,4,27,IVORY)
@@ -628,7 +636,7 @@ func top_bar():
 
 func _valve(x:int,y:int,available:bool):
 	var p:=Vector2(x,y)
-	var color:=Color("fc6137") if available else Color("976152")
+	var color:=Color("d9674b") if available else Color("796c61")
 	draw_circle(p,18,WELL)
 	draw_arc(p,14,0,TAU,20,color,4)
 	for i in 5: draw_line(p,p+Vector2.from_angle(i*TAU/5-.35)*14,color,3)
@@ -641,31 +649,37 @@ func card_layout(count:int)->Vector3i:
 		return Vector3i(131,40,14) if _large() else Vector3i(153,48,16)
 	return Vector3i(158,49,17) if _large() else Vector3i(184,63,18)
 
+# A slash across an empty nut also flags unaffordable orders in greyscale.
+func _cost_mark(x,y,paint:Color,available:bool,active:=false):
+	nut(x,y,7,paint)
+	if not available:draw_line(Vector2(x-6,y+6),Vector2(x+6,y-6),paint,2)
+	elif active:draw_circle(Vector2(x,y),3,GOLD)
+
 func _build_card(i:int,key:String,layout:Vector3i):
 	var t:Dictionary=game.tower_spec(key)
 	var active:bool=app.chosen==key
 	var available:bool=t.cost<=game.scrap
+	var text:=STAMP if active else CHALK
 	var pitch:=layout.x
 	var x:=8+i*pitch
 	var y:=655
 	var r:=Rect2(x,y,pitch-3,58)
-	_key(key,r,IVORY if available else Color("bd926c"),active)
-	var c:Color=t.get("accent",PAINT[i])
+	_key(key,r,IRON if available else BASE,active)
+	var c:Color=PAINT[i]
 	# Dark mounting recess with a chassis-specific paint stripe and key tab.
 	var span:=layout.y
 	draw_colored_polygon([Vector2(x+1,y+6),Vector2(x+6,y+1),Vector2(x+span,y+1),
-		Vector2(x+span-13,y+55),Vector2(x+5,y+55),Vector2(x+1,y+51)],BASE)
+		Vector2(x+span-13,y+55),Vector2(x+5,y+55),Vector2(x+1,y+51)],WELL)
 	draw_line(Vector2(x+span-1,y+2),Vector2(x+span-13,y+55),c,3)
 	portrait(tower_slot(i),x-2,y+27-span/2,span)
 	box(x+2,y+38,15,17,c)
 	label(x+2,y+52,str(i+1),15,STAMP if i!=0 else CHALK,15,heavy)
 	var at:=x+span
-	label(at+3,y+23,t.name.to_upper(),layout.z,STAMP,-1,heavy)
-	var paint:=STAMP if available else Color("762216")
-	nut(at+6,y+39,7,paint)
-	draw_circle(Vector2(at+6,y+39),3,IVORY)
+	label(at+3,y+23,t.name.to_upper(),layout.z,text,-1,heavy)
+	var paint:=STAMP if active else (GOLD if available else ORANGE)
+	_cost_mark(at+6,y+39,paint,available,active)
 	label(at+17,y+46,str(t.cost),19,paint,-1,heavy)
-	label(at+(47 if pitch<158 else 54),y+45,t.get("tip",TIPS[i]),16,STAMP,-1,font)
+	label(at+(47 if pitch<158 else 54),y+45,t.get("tip",TIPS[i]),16,STAMP if active else SUB,-1,font)
 	if active:
 		box(x+6,y-3,pitch-15,3,GOLD)
 	if pitch==184: _stud(x+170,y+43)
@@ -782,25 +796,24 @@ func workshop(t:Dictionary):
 		var box_rect:=Rect2(x,652,w,64)
 		var available:bool=t.upgrade_cost<=game.scrap
 		if t.level<3:
-			_key("alternate" if i else "upgrade",box_rect,IVORY if available else Color("bd926c"))
+			_key("alternate" if i else "upgrade",box_rect,IRON if available else BASE)
 		else:
-			_enamel(box_rect,Color("d9b67e"))
+			_enamel(box_rect,BASE)
 		var size:=43 if wide and t.level==1 else 65
 		portrait(index,x,683-size/2,size,branch,mini(3,t.level+1))
 		var choice:String="[%s]  "%("I" if i else "U")+path.name.to_upper()
 		if t.level>1:
 			choice=("[U]  " if t.level==2 else "MAX    /    ")+path.cap_name.to_upper()+"    /    "+path.name.to_upper()
-		label(x+size,671,choice,17,STAMP,-1,heavy)
+		label(x+size,671,choice,17,PAPER,-1,heavy)
 		if t.level<3:
-			var paint:=STAMP if available else Color("762216")
-			nut(x+w-46,665,7,paint)
-			draw_circle(Vector2(x+w-46,665),3,IVORY)
+			var paint:=GOLD if available else ORANGE
+			_cost_mark(x+w-46,665,paint,available)
 			label(x+w-34,671,str(t.upgrade_cost),17,paint,-1,heavy)
 		var detail:String = path.cap_description if t.level>1 else path.description
 		if game.fitting==2 and t.type=="winch" and t.level>1 and t.branch==0:
 			detail="Safety cable    /    +1.5 s to hook nearby wrecks. No prepaid passes."
-		label(x+size,690,detail,15,STAMP,-1,book)
-		label(x+size,708,performance(game.tower_stats(t.type,mini(3,t.level+1),branch)),16,STAMP)
+		label(x+size,690,detail,15,PAPER,-1,book)
+		label(x+size,708,performance(game.tower_stats(t.type,mini(3,t.level+1),branch)),16,SUB)
 	var at:=start+step*2
 	_key("sell",Rect2(at,653,84,28),RUST)
 	label(at,673,"SELL  +%d"%t.refund,16,CHALK,84)
@@ -937,7 +950,7 @@ func hint():
 	if msg:
 		var w:=font.get_string_size(msg,HORIZONTAL_ALIGNMENT_LEFT,-1,18).x+40
 		_space(Vector2(640,720),minf(ui_zoom(),1240./w))
-		slab(Rect2(640-w/2,606,w,33),Color("1b1821f2"))
+		slab(Rect2(640-w/2,606,w,33),Color("0c1417f7"))
 		label(0,629,msg,18,tint,1280)
 
 func frame(x,y,w,h,heading):

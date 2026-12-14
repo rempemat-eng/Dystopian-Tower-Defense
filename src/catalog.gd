@@ -19,7 +19,7 @@ const IVORY=HUD.IVORY
 const BASE=HUD.BASE
 const WELL=HUD.WELL
 const TAB_NAMES=["BASICS","VEHICLES","TOWERS","EQUIPMENT"]
-const ACCENTS=[IVORY,Color("ff9361"),GOLD,AQUA]
+const ACCENTS=[IVORY,Color("e29a78"),GOLD,AQUA]
 const PANEL=Rect2(134,63,1012,594)
 const CENTER=Vector2(640,360)
 const VEHICLE_NOTES={
@@ -83,11 +83,56 @@ var _view:=Transform2D.IDENTITY
 var _cursor:=Vector2(-1,-1)
 var _closed:=false
 
+# The list uses small atlas thumbnails. For a close-up, reframe that same
+# model with one orthographic camera per detail cell. Both views share the
+# atlas world and render once, only on a new selection or a physical resize.
+class Detail extends Sprite2D:
+	var cell:=SubViewport.new()
+	var camera:=Camera3D.new()
+	var last_slot:=Rect2()
+
+	func _init(atlas:SubViewport,finish:ShaderMaterial):
+		cell.world_3d=atlas.find_world_3d()
+		cell.render_target_update_mode=SubViewport.UPDATE_DISABLED
+		cell.transparent_bg=true
+		add_child(cell)
+		camera.environment=atlas.get_camera_3d().environment
+		camera.keep_aspect=Camera3D.KEEP_WIDTH
+		camera.projection=Camera3D.PROJECTION_ORTHOGONAL
+		cell.add_child(camera)
+		texture=cell.get_texture()
+		texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST
+		material=finish
+		centered=false
+		hide()
+
+	func frame(atlas:SubViewport,slot:Rect2,area:Rect2,density:float):
+		var pixels:=Vector2i((area.size*density).round()).max(Vector2i.ONE)
+		position=(area.position*density).round()/density
+		scale=Vector2.ONE/density
+		show()
+		if slot==last_slot and pixels==cell.size:return
+		last_slot=slot
+		cell.size=pixels
+		var source:=atlas.get_camera_3d()
+		var unit:=source.size/atlas.size.x
+		var offset:=(slot.get_center()-Vector2(atlas.size)*.5)*unit
+		camera.transform=source.transform.translated_local(Vector3(offset.x,-offset.y,0))
+		camera.size=slot.size.x*unit
+		cell.render_target_update_mode=SubViewport.UPDATE_ONCE
+
+var _details:Array[Detail]=[]
+
 func _ready():
 	mouse_filter=Control.MOUSE_FILTER_IGNORE
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST
 	_index()
+	get_window().size_changed.connect(queue_redraw)
+	for i in 2:
+		var detail:=Detail.new(app.rigs.portraits,app.ink)
+		add_child(detail)
+		_details.append(detail)
 	queue_redraw()
 
 func _insert(group:int,key:String,data:Dictionary):
@@ -235,10 +280,7 @@ func _slab(r:Rect2,paint:Color,cut:=5):
 		Vector2(q.x,q.y-cut),Vector2(q.x-cut,q.y),Vector2(p.x+cut,q.y),Vector2(p.x,q.y-cut),Vector2(p.x,p.y+cut)],paint)
 
 func _plate(r:Rect2,paint:Color):
-	_slab(Rect2(r.position+Vector2(0,3),r.size),DARK)
-	_slab(r,paint.lightened(.35))
-	_slab(r.grow(-1),paint,4)
-	draw_line(Vector2(r.position.x+5,r.end.y-2),r.end-Vector2(5,2),paint.darkened(.35),2)
+	draw_mesh(app.overlay.plate_mesh(r,paint,5),null)
 
 func _txt(x,y,text:String,px:int,paint:=PAPER,face:Font=TITLE,width:=-1.):
 	draw_string(face,Vector2(x,y),text,HORIZONTAL_ALIGNMENT_CENTER if width>0 else HORIZONTAL_ALIGNMENT_LEFT,width,px,paint)
@@ -254,8 +296,9 @@ func _lock(p:Vector2,paint:Color):
 	draw_circle(p+Vector2(0,3),2,WELL)
 
 func _draw():
+	for detail in _details:detail.hide()
 	controls.clear()
-	draw_rect(Rect2(0,0,1280,720),Color("170e17c9"))
+	draw_rect(Rect2(0,0,1280,720),Color("080e11ce"))
 	var scale_:float=app.prefs.scale*.01
 	_view=Transform2D(0,Vector2.ONE*scale_,0,CENTER*(1.-scale_))
 	draw_set_transform_matrix(_view)
@@ -277,7 +320,7 @@ func _draw():
 		var r:=Rect2(150+246*i,138,241,42)
 		var hot:=_control("tab"+str(i),r)
 		var active:=i==page
-		_plate(r,ACCENTS[i] if active else (IRON.lightened(.15) if hot else IRON))
+		_plate(r,ACCENTS[i] if active else (IRON.lightened(.09) if hot else IRON))
 		var p:=r.position
 		_slab(Rect2(p+Vector2(9,8),Vector2(26,26)),WELL,3)
 		_txt(p.x+9,p.y+27,str(i+1),17,ACCENTS[i],TITLE,26)
@@ -352,8 +395,8 @@ func _row(key:String,r:Rect2,compact:bool):
 	var p:=r.position
 	var center:=r.get_center()
 	if not entries.has(key):
-		_slab(r,Color("32242a"),4)
-		var light:=Color("b09987")
+		_slab(r,Color("263033"),4)
+		var light:=Color("a4b0ac")
 		if compact:
 			_lock(center,light)
 		elif page==3:
@@ -393,9 +436,9 @@ func _sealed():
 func _drawing_ground(r:Rect2,hub:=Vector2.ZERO):
 	_slab(r,WELL)
 	for i in range(12,int(r.size.x),20):
-		draw_line(r.position+Vector2(i,6),r.position+Vector2(i,r.size.y-6),Color("3a2a2a"))
+		draw_line(r.position+Vector2(i,6),r.position+Vector2(i,r.size.y-6),Color("2a3537"))
 	for i in range(12,int(r.size.y),20):
-		draw_line(r.position+Vector2(6,i),r.position+Vector2(r.size.x-6,i),Color("3a2a2a"))
+		draw_line(r.position+Vector2(6,i),r.position+Vector2(r.size.x-6,i),Color("2a3537"))
 	var c:=r.get_center() if hub==Vector2.ZERO else hub
 	for i in 4:
 		var angle:=i*PI/2
@@ -437,7 +480,12 @@ func _art(item:Dictionary,p:Vector2,size_:float,level:=2):
 	var src:=Rect2(slot*100,0,100,100)
 	if item.has("branch"):src=Rect2((slot*2+item.branch)*120,100+(level-2)*116,120,116)
 	var box:=Rect2((p-Vector2.ONE*(size_*.5)).round(),Vector2.ONE*size_)
-	draw_texture_rect_region(app.rigs.portraits.get_texture(),box,src)
+	if size_>=120:
+		var density:float=app.rigs.size.x/1280.
+		var area:=Rect2(p-box.size*.5,box.size)
+		_details[level-2].frame(app.rigs.portraits,src,_view*area,density)
+	else:
+		draw_texture_rect_region(app.rigs.portraits.get_texture(),box,src)
 
 # Painted machinery plates use the same 100-unit cells as the vehicle atlas.
 func _bar(a:Vector2,b:Vector2,width:float,paint:Color):
@@ -457,10 +505,10 @@ func _wheel(p:Vector2,r:float,paint:Color):
 	draw_circle(p,r*.18,IVORY)
 
 func _part(id:String):
-	const STEEL=Color("80a5aa")
-	const WHITE=Color("fff0d1")
-	const RED=Color("db5439")
-	const TEAL=Color("329591")
+	const STEEL=Color("819fa0")
+	const WHITE=Color("e1dfd0")
+	const RED=Color("b8563a")
+	const TEAL=Color("49867e")
 	match id:
 		"Spillway":
 			_bar(Vector2(9,66),Vector2(89,66),21,TEAL)
@@ -480,7 +528,7 @@ func _part(id:String):
 			_slab(Rect2(8,35,84,44),DARK,11)
 			_slab(Rect2(10,37,80,40),TEAL,10)
 			draw_rect(Rect2(15,42,70,5),AQUA)
-			draw_rect(Rect2(14,66,72,6),Color("27606b"))
+			draw_rect(Rect2(14,66,72,6),Color("2e5055"))
 			for x in [23,77]:_bar(Vector2(x,35),Vector2(x,79),6,STEEL)
 			_slab(Rect2(36,44,28,27),DARK,5)
 			draw_rect(Rect2(47,47,6,21),WHITE)
