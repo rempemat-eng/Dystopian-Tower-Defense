@@ -17,29 +17,31 @@ func at(p:Vector2,y:float) -> Vector3:
 
 func _ready():
 	rng.seed = 944
-	b.box(Vector3(0,-.31,0),Vector3(47,.5,28),c("eda765"))
+	b.box(Vector3(0,-.31,0),Vector3(47,.5,28),c("dea063"))
 	_sand()
 	_road(Map.road,0,Map.road.size()-1)
+	_wear()
 	_reservoir()
 	_border()
 	_industry()
+	_footings()
 	add_child(b.mesh())
 	b = null
 
 func _sand():
-	for i in 530:
+	for i in 265:
 		var p := Vector2(rng.randf_range(-21,21),rng.randf_range(-12,12))
 		var r := rng.randf_range(.14,1.42)
-		var tint := pick(["e7a05b","eaa05a","f3b46b","f5b96d","e79953","f2aa5d"])
+		var tint := pick(["e3a865","d18e52","e9ab6a","edb46d","df9855","da9759"])
 		b.cap(b.ring(p.x,-.057+i*.000023,p.y,r,r*rng.randf_range(.16,.62),7,r),tint)
-	for i in 720:
+	for i in 470:
 		var p := Vector2(rng.randf_range(-20,20),rng.randf_range(-11,11))
 		if Map.distance_to_road(p)<1.2 or ((p-Map.LAKE)/Map.BASIN).length()<1.12: continue
 		for j in 3:
 			var pos := p+Vector2(rng.randf_range(-.23,.23),rng.randf_range(-.12,.12))
 			b.cap(b.ring(pos.x,-.036+j*.001,pos.y,rng.randf_range(.05,.16),.048,5),pick(["cd8245","ffce81","d38952","e39856"]))
-		if i%5==0: _rock(p,rng.randf_range(.07,.26),rng.randf_range(.06,.23))
-		elif i%4==0: _brush(p,rng.randf_range(.09,.26))
+		if i%5==0: _rock(p,rng.randf_range(.07,.2),rng.randf_range(.06,.15))
+		elif i%4==0: _brush(p,rng.randf_range(.08,.17))
 
 func _brush(p:Vector2,s:float):
 	for i in 7:
@@ -67,12 +69,12 @@ func _road(route:Array,first:int,last:int):
 			section.append(p+n*(offset+(rng.randf_range(-.13,.13) if absf(offset)>1.23 else 0))+UP*(h-p.y))
 		if i>first:
 			length += old.distance_to(p)
-			var palette := ["c88044","9c5737","47313a","765044","6c5148","594342","694c45"]
+			var palette := ["b76c40","935536","472f36","704940","624944","503f3c","624b44"]
 			for j in 14:
 				var col := c(palette[mini(j,13-j)])
 				b.quad(previous[j],section[j],section[j+1],previous[j+1],col)
-			if fmod(length,1.34)<.65:
-				b.line(old,p,.075,c("efba66"))
+			if fmod(length,1.36)<.74 and i%37!=3:
+				b.line(old,p,.084,pick(["de9f50","d7a45a","f6bb65"]))
 			for signum in [-1,1]:
 				if fmod(length,2.0)<1.8:
 					b.line(old+old_n*.88*signum,p+n*.88*signum,.047,c("c88b5c"))
@@ -131,20 +133,27 @@ func _mesa(x:float,z:float,r:float,h:float):
 		var edge := b.ring(x-r*.09*entry[0],h*entry[0],z,r*entry[1],r*.8*entry[1],7,yaw)
 		b.band(last,edge,c(entry[2]))
 		last = edge
-	b.cap(last,c("f19a50"))
+	b.cap(last,c("df8749"))
+	for j in range(4):
+		var a := last[j]
+		var q := last[j+1]
+		var flake := a.lerp(q,.32)
+		var inner := Vector3(x,h,z)
+		b.triangle(flake+UP*.006,q+UP*.006,flake.lerp(inner,.24)+UP*.006,c("f3a356"))
+		if j%2==0: b.line(flake+UP*.01,flake.lerp(inner,.39)+UP*.01,.039,c("ac593a"))
 
 func _border():
 	for side in [-1,1]:
 		for i in 34:
 			var x := -21+i*1.28
-			var z:float = side*rng.randf_range(11.07,11.7)
+			var z:float = side*(11.43+sin(i*.75)*.43+rng.randf_range(-.15,.27))
 			var h := rng.randf_range(.95,3.62)
-			if side>0: h *= .48
+			if side>0: h *= .31 if absf(x)<4.1 else .48
 			_mesa(x,z,rng.randf_range(.85,2.13),h)
 			for j in 4:
 				_rock(Vector2(x+j*.28,z-side*1.07),rng.randf_range(.15,.59),rng.randf_range(.2,.63))
 		for i in 17:
-			var pos := Vector2(20.8*side,-11+i*1.42)
+			var pos := Vector2((21.14+sin(i*1.19)*.57)*side,-11+i*1.42)
 			if Map.distance_to_road(pos)>2.08:
 				_mesa(pos.x,pos.y,1.84,rng.randf_range(1.5,3.5))
 				_rock(pos-Vector2(1.18*side,0),.78,.71)
@@ -182,3 +191,77 @@ func _industry():
 	for x in [-19.68,-19.22,-18.76]:
 		for d in [-1,1]:
 			b.line(Vector3(x,.044,-5.6+d*.51),Vector3(x+.32,.044,-5.6),.145,c("ffe891"))
+
+func _wear():
+	# Repaired stretches, chewed-up shoulders and braking marks at tight bends.
+	for i in range(4,Map.road.size()-4):
+		var p := Map.road[i]
+		var d := p.direction_to(Map.road[i+1])
+		var n := d.orthogonal()
+		if i%19==5:
+			var q := p+n*rng.randf_range(-.9,.28)
+			for k in 6:
+				var r := q+n*.12+d*rng.randf_range(-.18,.18)
+				b.line(at(q,.048),at(r,.048),.038,c("382d32"))
+				if k==3: b.line(at(q,.047),at(q-n*.09+d*.16,.047),.029,c("452f32"))
+				q = r
+		if i%7==0:
+			var shoulder := p+n*(1.44 if sin(i*.13)>0 else -1.44)
+			for j in 5:
+				var q := shoulder+Vector2(rng.randf_range(-.23,.23),rng.randf_range(-.25,.25))
+				b.cap(b.ring(q.x,.013+j*.001,q.y,.035+rng.randf()*.068,.036,5),pick(["d8964c","94513a","ab6639"]))
+		for j in 3:
+			var q := p+n*rng.randf_range(-.84,.84)
+			b.line(at(q,.039),at(q+d*rng.randf_range(.04,.14),.039),.032,pick(["75544a","49383a","835b49"]))
+		if i in [54,132,192,300,379,425]:
+			for s in [-1,1]:
+				for j in 9:
+					var u := Map.road[i+j]
+					var v := Map.road[i+j+1]
+					var off:Vector2 = n*s*.45
+					b.line(at(u+off,.045),at(v+off,.045),.077,c("443438"))
+	# Riveted plates on the narrow causeway beside the reservoir.
+	for i in range(245,266):
+		var center := at(Map.road[i],.057)
+		var axis := at(Map.road[i].direction_to(Map.road[i+1]),0)
+		var lateral := axis.cross(UP)
+		var yaw := atan2(-axis.z,axis.x)
+		for side in [-1,1]:
+			var rail:Vector3 = center+lateral*side*1.1
+			b.box(rail,Vector3(.255,.17,.17),c("533e39"),yaw)
+			if i%4==0:
+				b.box(rail+.17*UP,Vector3(.13,.41,.18),c("322633"),yaw)
+				b.box(rail+.35*UP,Vector3(.15,.065,.2),c("ffb645"),yaw)
+			b.box(rail+.23*UP,Vector3(.25,.109,.1),c("9f6240"),yaw)
+		if i in [245,246,264,265]:
+			b.box(center,Vector3(.23,.018,2.1),c("463942"),yaw)
+			for side in range(-4,5):
+				b.box(center+lateral*.215*side+.014*UP,Vector3(.16,.021,.088),c("d09551"),yaw+.4)
+
+func _footings():
+	# Cold packed earth beneath machinery. Keep subtle streaks confined to
+	# the service aprons and give every installation a visible foundation.
+	for prop in Map.SCENERY:
+		if prop[0] in ["buoy","valve","flag"]: continue
+		var p:Vector2 = prop[1]
+		var r:Vector2 = prop[2]
+		for j in 2:
+			var k := 1.0-j*.22
+			b.cap(b.ring(p.x,-.028+.003*j,p.y,(r.x+.55)*k,(r.y+.51)*k,9,.23),c("b86d40" if j==0 else "894738"))
+		for j in 13:
+			var a := p+Vector2.from_angle(j*2.39)*(r+Vector2(.45,.48))
+			b.cap(b.ring(a.x,-.019,a.y,.13,.06,6),pick(["955138","df924e","e8a453"]))
+	# The disused water main runs from the weigh house to the basin.
+	for x in [-1.68,-1.35]:
+		for i in 7:
+			var z := 3.77+i*.57
+			b.box(Vector3(x,.064,z),Vector3(.25,.18,.58),c("775044"))
+			b.box(Vector3(x-.053,.163,z),Vector3(.12,.021,.57),c("bf7651"))
+			if i%2==0:
+				b.box(Vector3(x,.104,z-.24),Vector3(.31,.28,.085),c("40323b"))
+	# Tire ruts from the salvage yard, interrupted where the sand has drifted.
+	for s in [-1,1]:
+		for i in 36:
+			var p := Vector2(-15.25+i*.154,7.65+s*.45+sin(i*.177)*.34)
+			if i%11<8:
+				b.box(at(p,-.019),Vector3(.082,.013,.18),c("bd7e4c"),.27*s)

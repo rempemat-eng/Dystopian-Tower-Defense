@@ -2,7 +2,9 @@ extends SubViewport
 ## Every object in the pass, from tarmac to aircraft, shares one orthographic
 ## camera, a directional shadow map, the same vertex paint and the same grade.
 const Map = preload("res://src/map.gd")
+const Fittings = preload("res://src/fittings.gd")
 const Game = preload("res://src/game.gd")
+var dust := preload("res://src/ambient.gd").new()
 var sun:DirectionalLight3D
 var models := {}
 var instances := {}
@@ -19,9 +21,10 @@ var green := StandardMaterial3D.new()
 func _ready():
 	_setup(self,Vector2i(1280,720),Map.ORIGIN)
 	world.add_child(preload("res://src/terrain.gd").new())
+	world.add_child(dust)
 	for item in Map.SCENERY:
 		var model:Node3D
-		if item[0] in ["pole","wreck","boiler","valve","buoy"]:
+		if item[0] in ["pole","wreck","boiler","valve","buoy","yard","derrick"]:
 			model = preload("res://src/scenery.gd").new()
 			model.make(item[0])
 			world.add_child(model)
@@ -38,7 +41,7 @@ func _ready():
 		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		mat.albedo_color = Color("ff5547ae") if mat==red else Color("57ffdfbc")
 	add_child(portraits)
-	_setup(portraits,Vector2i(1200,100),Vector2(600,66))
+	_setup(portraits,Vector2i(1200,216),Vector2(600,66))
 	portraits.transparent_bg = true
 	portraits.render_target_update_mode = SubViewport.UPDATE_ONCE
 	for i in Game.TYPES.size():
@@ -46,6 +49,13 @@ func _ready():
 		model.position = Vector3((i*100-550)/32.0,0,0)
 		model.rotation.y = -.68
 		model.scale *= 1.12
+		for branch in 2:
+			var type:String = Game.TYPES.keys()[i]
+			var preview_model := spawn(type+"2",portraits)
+			Fittings.fit(preview_model,type,branch,2)
+			preview_model.position = Vector3(((i*2+branch)*120-540)/32.0,0,115.0/24.0)
+			preview_model.rotation.y = -.82
+			preview_model.scale *= 1.19
 	for i in Game.CONVOY.size():
 		var spec = Game.CONVOY.values()[i]
 		var car := spawn(spec.type,portraits)
@@ -113,15 +123,17 @@ func preview(type:String,pos:Vector2,valid:bool):
 			part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 func sync(game,time:float):
+	dust.advance(time)
 	beam.rotation.z = sin(time*1.3)*.23
 	rotor.rotation.z = -time*1.3
 	buoy.position.y = .053+sin(time*2.8)*.035
 	buoy.rotation.z = cos(time*2.8)*.07
 	var visible_ids := {}
 	for t in game.towers:
-		var key := "%d_%s%d" % [t.id,t.type,t.level]
+		var key := "%d_%s%d_%d" % [t.id,t.type,t.level,t.branch]
 		if not instances.has(key):
 			var node := spawn(t.type+str(t.level))
+			Fittings.fit(node,t.type,t.branch,t.level)
 			node.position = Vector3(t.x,0,t.z)
 			node.set_meta("head",node.find_child("Head",true,false))
 			instances[key] = node

@@ -6,10 +6,12 @@ const start_site := Vector2(-11, 0)
 const DEPOT := Vector2(18, 4.5)
 const STEP := 18
 const CACTI := [Vector2(-18.9,-2.55),Vector2(-18.7,5.64),Vector2(-7.4,-8.9),
-			Vector2(5.5,-8.95),Vector2(7.25,9.9),Vector2(16.9,8.6),Vector2(-4.6,9.7),
+			Vector2(3.63,-9.04),Vector2(7.25,9.9),Vector2(16.9,8.6),Vector2(-4.6,9.7),
 			Vector2(-8.0,-5.2),Vector2(16.72,-8.25),Vector2(-3.83,3.26)]
 const SCENERY := [
 	# Model, position, footprint radii, yaw in radians.
+	["yard",Vector2(.0,8.66),Vector2(1.9,.95),.09],
+	["derrick",Vector2(6.24,-7.62),Vector2(1.24,.86),.14],
 	["flag",Vector2(-17.7,-7.25),Vector2(.8,.7),.15],
 	["pump",Vector2(-10.5,-5.2),Vector2(2.05,1),-.23],
 	["boiler",Vector2(0,-8.23),Vector2(1.7,1.1),-.1],
@@ -28,8 +30,8 @@ const sites = [
 	start_site, Vector2(-16,0), Vector2(-10.35,2.65), Vector2(-8.7,-1.35),
 	Vector2(-3,-2),Vector2(.1,-2.25),Vector2(7.05,-.3),
 	Vector2(8.2,2.35),Vector2(12.97,-2.5),Vector2(13.45,1.45),Vector2(17.95,-1.76),
-	Vector2(-6.21,-6.25),Vector2(5.55,-5.85),Vector2(12.7,6.3),
-	Vector2(-4,6.2),Vector2(-9,8.1),Vector2(2,8.1),Vector2(8.8,8.2)
+	Vector2(-6.21,-6.25),Vector2(5.55,-5.36),Vector2(12.7,6.3),
+	Vector2(-4,6.2),Vector2(-9,8.1),Vector2(3.24,8.43),Vector2(8.8,8.2)
 ]
 # One freight road. The first bowl, long dam wall and narrow final switchback
 # offer different trade-offs between single-pass range and repeated coverage.
