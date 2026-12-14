@@ -124,7 +124,7 @@ func _campaign() -> void:
 		_check(g.phase in ["won","build"] and count==resolved and not g.wrecks,"All traffic resolves before time limit")
 		_check(movement_ok and count_ok,"Wave order, physical spacing and counts")
 		_check(range_ok,"All shot origins and targets legal")
-		_check(g.scrap==pay-g.ledger.spent and water==g.water,"Income, costs, spills and leaks balance")
+		_check(g.scrap==pay-g.ledger.spent-g.ledger.repairs and water==g.water,"Income, costs, spills and leaks balance")
 		total+=ticks*.25
 		print("Wave %02d %s %.2fs, %d scrap, %d water"%[wave,config.name,ticks*.25,g.scrap,g.water])
 		if g.phase!="build": break

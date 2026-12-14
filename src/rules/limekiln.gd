@@ -36,3 +36,19 @@ func finish_wave(game) -> void:
 
 func challenge_met(game) -> bool:
 	return game.wave == game.waves.size() and game.final_leaks == 0
+
+
+func windup(g,e:Dictionary)->bool:
+	# The leading rake operates a manifold along both grades, even when
+	# queued behind another truck at the scales.
+	return e.distance>=g.map.merge-9. and e.distance<g.map.merge+8.
+
+
+func resolve(g,e:Dictionary)->bool:
+	if e.get("machine","")!="rake":return false
+	for p in [g.map.road[91],g.map.road[99],g.map.lower[91],g.map.lower[99],g.map.road[108]]:
+		if Fan.covers(g.fan,p,g.fan.angle):
+			g.events.append({"kind":"scour","x":p.x,"z":p.y})
+		else:
+			g.dust.append({"x":p.x,"z":p.y,"time":Fan.DUST_TIME})
+	return true

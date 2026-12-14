@@ -41,13 +41,16 @@ const LEAK_NAMES := {
 	"bike": "Runner", "buggy": "Buggy", "hauler": "Bowser", "scrapper": "Picker",
 	"kite": "Glider", "crawler": "Auger", "boss": "Toll collector","tipper":"Lime tipper"
 }
-var pickups := {"saved": 0, "stolen": 0, "crushed": 0, "discarded": 0}
+var repairs:=0
+const REPAIR_WAVE:=7
+const REPAIR_PRICES:=[80,125,180]
+var pickups := {"rebuilt":0, "saved": 0, "stolen": 0, "crushed": 0, "discarded": 0}
 var last_leak := ""
 var sold_best := {}
 var phase := "build"
 var wave := 1
 var scrap := START_SCRAP
-var ledger := {"bounty": 0, "tags": 0, "salvage": 0, "waves": 0, "sales": 0, "spent": 0}
+var ledger := {"repairs":0, "bounty": 0, "tags": 0, "salvage": 0, "waves": 0, "sales": 0, "spent": 0}
 var water := 20
 var wrecks: Array[Dictionary] = []
 var charged := true
@@ -169,6 +172,25 @@ func sell(id: int) -> bool:
 	return true
 
 
+func starting_water()->int:
+	return 15 if mode==2 else 20
+
+func repair_cost()->int:
+	return REPAIR_PRICES[repairs] if repairs<REPAIR_PRICES.size() else 0
+
+func can_repair()->bool:
+	return _active() and water>0 and wave>=REPAIR_WAVE and water<starting_water() and repair_cost()>0 and scrap>=repair_cost()
+
+func repair()->bool:
+	if not can_repair():return false
+	var bill:=repair_cost()
+	scrap-=bill
+	ledger.repairs+=bill
+	repairs+=1
+	water+=1
+	_signal("repair",{"x":map.DEPOT.x,"z":map.DEPOT.y},bill)
+	return true
+
 func start_wave() -> bool:
 	if phase != "build":
 		return false
@@ -232,13 +254,16 @@ func _wet(e: Dictionary) -> bool:
 func _wash(e: Dictionary) -> void:
 	if e.hook >= 0 or e.tow >= 0: _release(e)
 	if e.type == "boss":
-		if e.warning > 0: e.erase("drought_line")
+		if e.warning > 0:
+			e.erase("drought_line")
+			e.erase("claim")
 		e.rush = 0.0
 		e.warning = 0.0
 		e.rest = maxf(e.rest,3.0)
 
 
 func _signal(kind: String, item: Dictionary, value := 0) -> void:
+	if kind=="warning":item.warning_seconds=item.warning
 	events.append({"kind":kind,"x":item.x,"z":item.z,"value":value})
 
 
@@ -452,6 +477,7 @@ func _boss(e: Dictionary) -> void:
 	if e.has("drought_line") and not e.warning:
 		if e.distance < e.drought_line: return
 		e.rest = 0.0
+		rules.windup(self,e)
 		e.warning = WARNING_SECONDS
 		_signal("warning", e)
 		return
@@ -461,15 +487,22 @@ func _boss(e: Dictionary) -> void:
 		e.warning -= TICK
 		if e.warning < 0.000001:
 			e.warning = 0.0
+			var local:bool=rules.resolve(self,e)
 			if e.erase("drought_line"):
 				e.armor += DROUGHT_PLATES
 				e.rush = DROUGHT_RUSH
+			elif local:
+				e.rest=6.
 			else:
 				e.rush = 3.0
 			_signal("rush",e)
 	elif e.rush > 0:
 		e.rush = maxf(0.0,e.rush-TICK)
 		if not e.rush: e.rest = 8.0
+	elif e.has("machine"):
+		if rules.windup(self,e):
+			e.warning=2.5
+			_signal("warning",e)
 	else:
 		for w in wrecks:
 			if _shares_road(e,w) and w.owner == -1 and w.distance > e.distance and w.distance <= e.distance+7.0:
@@ -528,6 +561,9 @@ func _drive(e: Dictionary) -> float:
 	return pace * minf(factor, e.drag)
 
 
+static func crossing_gain(value:int)->int:
+	return mini(WRECK_CAP-value,WRECK_STEP if value<WRECK_BASE+2*WRECK_STEP else 3)
+
 func _cross(e: Dictionary, next: float) -> void:
 	# A crossing, never mere proximity, changes the payout. A hook reserves
 	# its wreck and a second Picker cannot claim it until released.
@@ -538,10 +574,10 @@ func _cross(e: Dictionary, next: float) -> void:
 			wrecks.remove_at(i)
 			pickups.crushed += 1
 			_signal("crush",w,w.value)
-			if e.type == "boss": e.armor = maxi(4, e.armor)
+			if e.type == "boss" and not e.has("machine"): e.armor = maxi(4, e.armor)
 		elif w.value < WRECK_CAP and not w.passed.has(e.id):
 			w.passed[e.id] = true
-			w.value = mini(WRECK_CAP,w.value+WRECK_STEP)
+			w.value = w.value+crossing_gain(w.value)
 			_signal("strip",w,w.value)
 
 
@@ -743,8 +779,8 @@ func run_summary() -> Dictionary:
 	if phase == "won":
 		stars = 1 + int(water >= map.star_water) + int(challenge_met())
 	return {
-		"stars": stars, "saved": pickups.saved, "stolen": pickups.stolen, "crushed": pickups.crushed,
-		"lost": pickups.stolen + pickups.crushed + pickups.discarded, "last_leak": last_leak, "best": best
+		"stars": stars, "rebuilt":pickups.rebuilt, "saved": pickups.saved, "stolen": pickups.stolen, "crushed": pickups.crushed,
+		"lost": pickups.rebuilt + pickups.stolen + pickups.crushed + pickups.discarded, "last_leak": last_leak, "best": best
 	}
 
 

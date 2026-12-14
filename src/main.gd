@@ -178,6 +178,7 @@ func _process(delta):
 			e.duration = .75
 			if e.kind=="pulse":e.duration=.54
 			if e.kind=="crane":e.duration=2.
+			if e.kind=="rush":rigs.animate(e,clock)
 			if e.kind=="shot":
 				rigs.animate(e,clock)
 				if e.type=="mortar": kick_age = 0.0
@@ -402,6 +403,11 @@ func action(key:String):
 				cancel()
 				lifting=true
 				sound.play("select")
+		"repair":
+			if game.repair():
+				checkpoint()
+				note("Depot patched    /    +1 water","select")
+			else:note(overlay.repair_hint() if game.wave>=Game.REPAIR_WAVE else "Repairs open in wave 7","error")
 		"sweep":
 			if game.toggle_sweep():
 				checkpoint()
@@ -538,6 +544,7 @@ func _input(event):
 			KEY_G: action("aim")
 			KEY_B: action("spill")
 			KEY_V: action("sweep")
+			KEY_J: action("repair")
 			KEY_C: action("tool")
 			KEY_R: action("reel")
 			KEY_T: action("priority")

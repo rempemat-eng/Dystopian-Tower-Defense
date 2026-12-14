@@ -39,14 +39,14 @@ func run(stop:int,mode:int):
 		var l:=g.ledger
 		var name:String=g.map.title+" "+Game.MODES[mode]+" "+title
 		print("RUN ",JSON.stringify([stop,mode,title,active,g.phase,d.logs,l,d.spills,g.pickups,d.reels,d.swept]))
-		check(Game.START_SCRAP+l.sales+l.bounty+l.tags+l.salvage+l.waves-l.spent==g.scrap,name+" ledger")
+		check(Game.START_SCRAP+l.sales+l.bounty+l.tags+l.salvage+l.waves-l.spent-l.repairs==g.scrap,name+" ledger")
 		check(g.phase in ["won","lost"] and d.logs.all(func(row):return row[7]<150),name+" terminates")
 		if not active:
 			check(d.spills==0 and not d.reels and g.pickups.saved==d.swept,name+" no inputs during waves")
 			if g.phase=="won":passive_wins+=1
 			if mode!=0:check(g.phase=="lost" and g.wave<=8,name+" passive defence overrun")
 		elif g.phase=="won":
-			if stop==2 and mode==1:check(g.water in range(5,13) and d.elapsed>=720 and d.elapsed<=900,name+" water and duration")
+			if stop==2 and mode==1:check(g.water in range(5,15+g.repairs) and d.elapsed>=720 and d.elapsed<=900,name+" water and duration")
 			active_wins+=1
 			if mode==1:
 				for type in common.duplicate():
@@ -56,4 +56,4 @@ func run(stop:int,mode:int):
 			check(false,name+" expected a Standard clear")
 	if mode==1:check(common.is_empty(),"No universal tower in the six clears. Remaining "+str(common))
 	if mode==0:check(passive_wins>=1 and active_wins>=4,"Relief forgives missed actions")
-	if mode==2:check(active_wins>=1 and active_wins<ACTIVE[stop].size(),"Drought rewards preparation")
+	if mode==2:check(active_wins>=(4 if stop==2 else 1) and active_wins<ACTIVE[stop].size(),"Drought rewards preparation")

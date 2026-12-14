@@ -4,6 +4,7 @@ extends Node2D
 const Map = preload("res://src/map.gd")
 const Game = preload("res://src/game.gd")
 const Exchange = preload("res://src/exchange_fx.gd")
+const BossSignals = preload("res://src/boss_signals.gd")
 const FONT = preload("res://art/fonts/barlow-condensed.ttf")
 const INK := Color("211824")
 const ASH := Color("50404a")
@@ -205,7 +206,7 @@ func _draw() -> void:
 		occupied.append(Rect2(_point(w).round()-Vector2(21,13),Vector2(42,30)))
 	for e in game.enemies:
 		if e.type != "boss": continue
-		if e.warning > 0 or e.rush > 0: _outrun(e,time)
+		if e.warning > 0 or e.rush > 0: BossSignals.paint(self,e,time)
 		_health(e,contrast,true)
 	for w in game.wrecks: _wreck(w,drivers.get(w.owner,{}),time)
 	for tower in game.towers:
@@ -416,17 +417,12 @@ func _boss_badge(e: Dictionary, bar: Rect2) -> void:
 		draw_rect(Rect2(p-Vector2.ONE,Vector2(14,7)), INK)
 		draw_rect(Rect2(p,Vector2(12,5)), GOLD)
 		draw_rect(Rect2(p,Vector2(12,2)), LIGHT)
-	var caption := "TOLL COLLECTOR"
-	if e.armor>4:caption="%d PLATES"%e.armor
-	var accent := GOLD
-	if e.warning > 0:
-		caption = ("SPILL   %.1f" if e.has("drought_line") else "RAM IN  %.1f") % (ceilf(10*e.warning)/10.)
-		accent = LIGHT.lerp(GOLD,.5+.5*sin(app.clock*18))
-	elif e.rush > 0:
-		caption = "RAM   •   %d PLATES"%e.armor if e.armor>4 else "RAMMING"
-		accent = LIGHT
+	var cue := BossSignals.warning(app.game,e)
+	var caption := BossSignals.caption(e,cue)
+	var accent := LIGHT if e.rush > 0 else GOLD
+	if cue: accent = LIGHT.lerp(FOAM if cue=="tug" else GOLD,.5+.5*sin(app.clock*18))
 	var pos := _label_slot(bar.get_center()-Vector2(0,21),106)
-	var hot:bool = e.warning > 0 or e.rush > 0
+	var hot:bool = (e.warning > 0 and cue != "miss") or e.rush > 0
 	draw_rect(Rect2(pos-Vector2(0,17),Vector2(106,21)), Color("912834") if hot else INK)
 	draw_rect(Rect2(pos-Vector2(0,17),Vector2(3,21)),accent)
 	draw_string(FONT,pos-Vector2(0,1),caption,HORIZONTAL_ALIGNMENT_CENTER,106,15,accent)
@@ -516,6 +512,7 @@ func _health(e: Dictionary, high_contrast: bool, urgent: bool) -> void:
 	var height := (5 if boss else (2 if compact else 3))+(2 if high_contrast else 0)
 	var gauge_visible := heat > 0 and (not compact or heat >= .6)
 	var lift: float = 67 if e.type == "kite" else (16 if e.burrowed else e.length*15+9)
+	if boss: lift = BossSignals.clearance(e,lift)
 	if e.get("chute",0.0)>0: lift=49.0
 	var bar := Rect2((p-Vector2(length*.5,lift)).round(), Vector2(length,height))
 	var left := 11 if e.marked else 2

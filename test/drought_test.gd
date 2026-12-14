@@ -134,4 +134,4 @@ func _replays(stop: int) -> void:
 			if variant=="no_salvage":check(not d.g.ledger.salvage and not d.g.pickups.saved,"Salvage disabled")
 			if d.g.phase == "won": wins[2 if variant=="no_salvage" else int(spill)] += 1
 			print("%s %s %s wave=%d water=%d" % [name, variant, d.g.phase, d.g.wave, d.g.water])
-	check(not wins[2] and not wins[0] and wins[1] >= 2 and wins[1] <= 4, "Timely spills give multiple builds a viable clear")
+	check(not wins[2] and not wins[0] and wins[1] >= 2 and wins[1] < Matrix.ACTIVE[stop].size(), "Timely spills give multiple builds a viable clear")

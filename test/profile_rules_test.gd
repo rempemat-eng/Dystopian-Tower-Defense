@@ -37,6 +37,7 @@ func _initialize() -> void:
 	_registrations()
 	_local()
 	_exchange()
+	_repairs()
 	for file in [path, path + ".tmp"]:
 		if FileAccess.file_exists(file):
 			DirAccess.remove_absolute(file)
@@ -167,18 +168,73 @@ func _exchange() -> void:
 		check(g.upgrade(2, 1) and g.upgrade(2), "Refit the counter before saving")
 		g.wave = 4
 		g.last_leak = g.convoy.d.name
-		g.pickups.stolen = 1
+		g.pickups.rebuilt = 1
 		g.rules.rebuilds = 1
 		check(p.save_run(g), "Save the Exchange after a rebuild")
 		var resumed := Profile.new(path).restore()
 		check(resumed != null and resumed.stop == stop and resumed.last_leak == g.last_leak, "Resume on the Exchange with a local leak")
-		check(resumed.rules.rebuilds == 1 and not resumed.rules.challenge_met(resumed), "Continue cannot undo a rebuild")
+		check(resumed.pickups.rebuilt == 1 and not resumed.pickups.stolen and not resumed.rules.challenge_met(resumed), "Continue cannot undo a rebuild")
 		var tower := resumed.tower_at(2)
 		check(Vector2(tower.x, tower.z) == pad and tower.type == "axle" and tower.level == 3 and tower.branch == 1,
 			"Restore the counter on the snapped pad with its capstone")
 		var data := Profile._encode(g)
 		data.rules.rebuilds = 2
-		check(Profile._decode(data) == null, "Rebuild count cannot exceed lost loads")
+		check(Profile._decode(data) == null, "Rebuild count must match the pickup counter")
 		data.rules.rebuilds = 1
 		data.towers[1].x += 0.5
 		check(Profile._decode(data) == null, "Checkpoint coordinates must already lie on the pad")
+
+		var old := Profile._encode(g)
+		old.erase("repairs")
+		old.ledger.erase("repairs")
+		old.pickups.erase("rebuilt")
+		old.pickups.stolen = 3
+		old.rules.rebuilds = 2
+		_write({"version": 3, "checkpoint": old})
+		for iteration in 2:
+			var disk := Profile.new(path)
+			var run := disk.restore()
+			check(run != null and run.pickups.stolen == 1 and run.pickups.rebuilt == 2,
+				"Old Exchange losses separate two rebuilds from a Picker theft exactly once")
+			check(not run.challenge_met() and not run.ledger.repairs and not run.repairs, "Legacy saves preserve their goal and start without repair bills")
+			check(disk.save(), "Persist the migrated checkpoint")
+		for bad in [-1, 1.5, 4, "2", null]:
+			old.rules.rebuilds = bad
+			check(Profile._decode(old, 0, 3) == null, "Reject invalid old rebuild counts")
+		old.rules.rebuilds = 2
+		old.pickups.rebuilt = 1
+		check(Profile._decode(old, 0, 3) == null, "Reject conflicting rebuild counters")
+
+
+func _repairs() -> void:
+	var g := Game.new()
+	g.wave = Game.REPAIR_WAVE
+	g.water = 12
+	g._earn("bounty", 500)
+	var p := Profile.new("")
+	p.path = path
+	for cost in [80, 125, 180]:
+		check(g.repair_cost() == cost and g.repair(), "Buy a repair at the scheduled price")
+		check(p.save_run(g), "Save after a repair")
+		var restored := Profile.new(path).restore()
+		check(restored != null and restored.repairs == g.repairs and restored.ledger == g.ledger,
+			"Continue retains the repair count and expense separately from tower spending")
+		check(restored.scrap == g.scrap and restored.water == g.water, "Repairs are charged exactly once")
+	for bad in [-1, 1, 2.5, 4, "3", null]:
+		var data := Profile._encode(g)
+		data.repairs = bad
+		check(Profile._decode(data) == null, "Reject invalid or underreported repair counts")
+	var tampered := Profile._encode(g)
+	tampered.wave = Game.REPAIR_WAVE - 1
+	check(Profile._decode(tampered) == null, "No repair before the crew becomes available")
+	tampered = Profile._encode(g)
+	tampered.ledger.repairs -= 1
+	tampered.scrap += 1
+	check(Profile._decode(tampered) == null, "A reconciled balance cannot hide an incorrect repair price")
+	tampered = Profile._encode(g)
+	tampered.scrap += g.ledger.repairs
+	check(Profile._decode(tampered) == null, "Reject uncharged repairs")
+	for bad in [-1, 0.25, "1", null]:
+		tampered = Profile._encode(g)
+		tampered.pickups.rebuilt = bad
+		check(Profile._decode(tampered) == null, "Reject invalid rebuilt totals")

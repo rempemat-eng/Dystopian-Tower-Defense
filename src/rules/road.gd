@@ -95,3 +95,11 @@ func tool_status(_game) -> String:
 
 func snap(_map, point: Vector2) -> Vector2:
 	return point
+
+
+func windup(_g,_e:Dictionary)->bool:
+	return false
+
+
+func resolve(_g,_e:Dictionary)->bool:
+	return false

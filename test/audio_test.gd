@@ -5,7 +5,7 @@ const CUES := [
 	"strip", "theft", "winch", "flare", "select", "build", "spill", "repeater",
 	"arc", "mortar", "kill", "error", "start", "leak", "salvage", "clear", "won",
 	"lost", "menu", "upgrade", "sell", "hook", "tow", "drop", "crush", "jam",
-	"shunt", "warning", "rush", "plate", "aim_fan", "scour", "pulse", "rebuild", "returned", "crane",
+	"shunt", "warning", "rush", "plate", "aim_fan", "scour", "pulse", "rebuild", "returned", "crane", "repair",
 ]
 var checks := 0
 var failed := 0
@@ -29,27 +29,53 @@ func check_traffic(audio: Audio) -> void:
 	var boss := {"id": 103, "hook": -1, "hook_time": 0.0, "warning": 1.4}
 	var cable := audio._alerts.hook
 	var horn := audio._alerts.warning
+	var arc := audio._alerts.rebuild
+	var truck := {"id": 104, "hook": -1, "warning": 0., "working": true, "repair": .29}
 	audio.sync_traffic([b, a, boss], 1, false)
-	check(cable.playing and horn.playing, "Hook and boss warning can sound together")
-	check(audio._owners.hook == a.id, "Most urgent hook gets the winch voice")
-	audio.sync_traffic([b, a, boss], 2, false)
-	check(cable.pitch_scale == 2 and horn.pitch_scale == 2, "Alert speed follows 2x")
+	check(not cable.playing and horn.playing, "Boss owns the foreground")
+	audio.sync_traffic([truck, b, a, boss], 2, false)
+	check(not cable.playing and not arc.playing and horn.pitch_scale == 2, "2x keeps one urgent voice")
+	audio.sync_traffic([boss, a, truck, b], 1, false)
+	check(audio._owner == boss.id and horn.pitch_scale == 1, "Order independent. Return to normal speed")
+	audio.sync_traffic([boss, a, truck, b], 1, true)
+	check(not cable.playing and not horn.playing and not arc.playing, "Pause silences all alerts")
+	audio.sync_traffic([boss, a, truck, b], 1, false)
+	check(horn.playing and not cable.playing, "Resume only the active telegraph")
+	boss.warning = 0.
+	audio.sync_traffic([truck, a, b], 2, false)
+	check(not horn.playing and not cable.playing and not arc.playing, "Leave room after a charge")
+	audio._process(Audio.ALERT_GAP * .9)
+	audio.sync_traffic([truck, a, b], 2, false)
+	check(not cable.playing, "2x still uses a real-time gap")
+	audio._process(Audio.ALERT_GAP * .11)
+	audio.sync_traffic([truck, a, b], 2, false)
+	check(cable.playing and not arc.playing and audio._owner == a.id, "Most urgent hook before the welder")
+	check(cable.pitch_scale == 2, "Winch follows 2x")
 	a.hook = -1
-	audio.sync_traffic([a, b, boss], 1, false)
-	check(audio._owners.hook == b.id and cable.playing, "Hand off after the first cable drops")
-	check(cable.pitch_scale == 1 and horn.pitch_scale == 1, "Alerts return to normal speed")
-	audio.sync_traffic([a, b, boss], 1, true)
-	check(not cable.playing and not horn.playing, "Pause silences both alerts")
-	audio.sync_traffic([a, b, boss], 1, false)
-	check(cable.playing and horn.playing, "Resume restores active telegraphs")
+	audio.sync_traffic([truck, a, b], 1, false)
+	check(not cable.playing, "Handoff is not instantaneous")
+	audio._process(Audio.ALERT_GAP)
+	audio.sync_traffic([truck, a, b], 1, false)
+	check(audio._owner == b.id and cable.playing, "Handoff to the remaining cable")
+	check(cable.pitch_scale == 1, "Alerts return to normal speed")
 	b.hook = -1
-	audio.sync_traffic([a, b, boss], 1, false)
-	check(not cable.playing and horn.playing, "Released wreck stops its winch only")
-	boss.warning = 0.0
-	audio.sync_traffic([a, b, boss], 1, false)
-	check(not horn.playing, "Charge ends the warning")
+	audio.sync_traffic([truck], 2, false)
+	audio._process(Audio.ALERT_GAP)
+	audio.sync_traffic([truck], 2, false)
+	check(not cable.playing and arc.playing, "Repair takes over at current progress")
+	boss.warning = 1.5
+	audio.sync_traffic([truck, boss], 2, false)
+	check(not arc.playing and horn.playing, "Boss interrupts repair without waiting")
+	boss.warning = 0.
+	audio.sync_traffic([truck], 2, false)
+	audio._process(Audio.ALERT_GAP)
+	audio.sync_traffic([], 2, false)
+	check(not arc.playing and not horn.playing, "No stale alarm when a repair stops during the gap")
 	a.hook = 2
-	audio.sync_traffic([a], 1, false)
+	a.hook_seconds = 3.5
+	b.hook = 3
+	audio.sync_traffic([a, b], 1, false)
+	check(audio._owner == b.id, "Safety cable loses priority to a hook completing sooner")
 	audio.sync_traffic([], 1, false)
 	check(not cable.playing, "Defeated Picker leaves no lingering cable sound")
 	audio.mute(true)
@@ -58,7 +84,7 @@ func check_traffic(audio: Audio) -> void:
 	audio.mute(false)
 	audio.sync_traffic([a], 1, false)
 	audio.reset_traffic()
-	check(not cable.playing and audio._owners.hook == -1, "Reset forgets previous run")
+	check(not cable.playing and audio._owner == -1, "Reset forgets previous run")
 
 
 func check_busy_mix(audio: Audio) -> void:
@@ -76,6 +102,9 @@ func check_busy_mix(audio: Audio) -> void:
 	check(audio._players[8].playing and audio._players[9].playing, "Traffic can still be heard")
 	check(audio._next.jam - started > 2500, "Nearby jams share a horn cooldown")
 	check(audio._next.shunt - started > 750, "Shunts cannot chatter every frame")
+	audio.play("leak")
+	audio.play("rush")
+	check(not audio._next.has("leak") and not audio._next.has("rush"), "Road horns never stack")
 	audio.play("scour")
 	check(not audio._players[10].playing, "Clearing lime cannot consume player feedback slots")
 	audio.play("plate")
@@ -87,8 +116,15 @@ func check_busy_mix(audio: Audio) -> void:
 	audio.play("hook")
 	audio.play("warning")
 	audio.play("rebuild")
-	check(audio._alerts.rebuild.playing, "A repair is audible over all twelve one-shots")
-	check(audio._alerts.hook.playing and audio._alerts.warning.playing, "Warnings survive full mix")
+	check(not audio._alerts.rebuild.playing and not audio._alerts.warning.playing, "Batch resolves after movement")
+	var truck := {"id": 104, "hook": -1, "warning": 0., "working": true, "repair": .29}
+	audio.sync_traffic([truck], 2, false)
+	check(audio._alerts.rebuild.playing and not audio._players[8].playing, "Repair displaces the jam horn")
+	audio.play("rush")
+	check(not audio._next.has("rush"), "Active repair suppresses incidental horns")
+	truck.warning = .85
+	audio.sync_traffic([truck], 2, false)
+	check(not audio._alerts.rebuild.playing and audio._alerts.warning.playing, "One warning survives the full mix")
 	audio.mute(true)
 	check(not audio._alerts.rebuild.playing, "Mute cancels the welder")
 	audio.mute(false)
@@ -257,15 +293,18 @@ func check_exchange(audio: Audio) -> void:
 	var arc := audio._alerts.rebuild
 	audio.sync_traffic([truck, first], 2, false)
 	audio._process(.15)
-	check(arc.playing and arc.pitch_scale == 2 and audio._owners.rebuild == first.id, "Most advanced repair follows convoy speed")
+	check(arc.playing and arc.pitch_scale == 2 and audio._owner == first.id, "Most advanced repair follows convoy speed")
 	check(music.volume_linear < full and music.pitch_scale == 1, "Spot welding lowers the band at constant tempo")
 	first.working = false
 	audio.sync_traffic([first, truck], 1, false)
-	check(arc.playing and arc.pitch_scale == 1 and audio._owners.rebuild == truck.id, "Handoff after a repair is interrupted")
+	check(not arc.playing, "Leave room when a repair is interrupted")
+	audio._process(Audio.ALERT_GAP)
+	audio.sync_traffic([first, truck], 1, false)
+	check(arc.playing and arc.pitch_scale == 1 and audio._owner == truck.id, "Handoff after a repair is interrupted")
 	audio.sync_traffic([truck], 1, true)
-	check(not arc.playing and audio._owners.rebuild == -1, "Pausing releases the welder")
+	check(not arc.playing and audio._owner == -1, "Pausing releases the welder")
 	audio.sync_traffic([truck], 1, false)
-	check(arc.playing and audio._owners.rebuild == truck.id, "Resuming picks up the repair")
+	check(arc.playing and audio._owner == truck.id, "Resuming picks up the repair")
 	audio.sync_traffic([], 1, false)
 	audio._process(.6)
 	check(not arc.playing and is_equal_approx(music.volume_linear, full), "Defeating the flatbed brings music back")
@@ -306,6 +345,8 @@ func run() -> void:
 		unique[hash(pcm)] = true
 		if cue == "aim_fan":
 			check(clip.get_length() > .3 and clip.get_length() < .4, "Fan bearing seats within a short turn")
+		if cue == "repair":
+			check(clip.get_length() < Audio.COOLDOWN_MS.repair / 1000.0, "Repeated refills leave room for the coupler")
 		if cue == "scour":
 			check(clip.get_length() < Audio.COOLDOWN_MS.scour / 1000.0, "One gust at a time across adjacent dust patches")
 		if cue == "rebuild":
@@ -317,6 +358,8 @@ func run() -> void:
 		var player: AudioStreamPlayer = audio._alerts.get(cue, audio._players[0])
 		audio.mute(false)
 		audio.play(cue)
+		if cue in audio._alerts:
+			audio._follow(cue, 1, 0., 1.)
 		check(player.playing and player.stream == clip, cue + " failed to start")
 		audio.play(cue)
 		check(not audio._players[1].playing, cue + " cooldown")

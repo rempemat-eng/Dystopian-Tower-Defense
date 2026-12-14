@@ -64,7 +64,7 @@ func encode(_g)->Dictionary:
 
 func decode(g,state:Dictionary)->bool:
 	var n=state.get("rebuilds",0)
-	if typeof(n) not in [TYPE_INT,TYPE_FLOAT] or not is_finite(n) or n<0 or n>g.pickups.stolen or n!=int(n):return false
+	if typeof(n) not in [TYPE_INT,TYPE_FLOAT] or not is_finite(n) or n<0 or n!=g.pickups.rebuilt or n!=int(n):return false
 	rebuilds=int(n)
 	return true
 
@@ -113,3 +113,26 @@ func pulse(g,t:Dictionary,at:float)->void:
 	g._signal("pulse",t,t.level)
 	g.events.back().links=links
 	g.events.back().branch=t.branch
+
+
+func windup(g,e:Dictionary)->bool:
+	var reach:=14.
+	e.erase("claim")
+	for w in g.wrecks:
+		var gap:float=w.distance-e.distance
+		if w.owner<0 and not w.hooked and gap>1.5 and gap<=reach:
+			e.claim=w.id
+			reach=gap
+	return e.has("claim")
+
+
+func resolve(g,e:Dictionary)->bool:
+	if e.get("machine","")!="jack":return false
+	var w:Dictionary=g._wreck(e.get("claim",-1))
+	e.erase("claim")
+	if w and w.owner<0 and not w.hooked:
+		g.wrecks.erase(w)
+		g.pickups.stolen+=1
+		g._signal("theft",w,w.value)
+		e.armor+=8
+	return true

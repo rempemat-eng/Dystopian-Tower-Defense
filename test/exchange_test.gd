@@ -53,7 +53,7 @@ func _pads():
 		check(valid,"Authored formation resolves in "+wave.name)
 	var hard:=G.new(2,2)
 	for i in 10:
-		check(is_equal_approx(hard.waves[i].scale,g.waves[i].scale*(1.13 if i>=5 else 1.)),"Hardened second half only on Salt Drought")
+		check(is_equal_approx(hard.waves[i].scale,g.waves[i].scale*(1.075 if i>=5 else 1.)),"Hardened second half only on Salt Drought")
 
 func _crane():
 	var g=G.new(2)

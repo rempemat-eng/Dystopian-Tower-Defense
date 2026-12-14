@@ -63,7 +63,8 @@ func logo():
 	draw_texture_rect(preload("res://art/icon.svg"),Rect2(22,2,44,44),false)
 
 # The dry dock's fixed atlas slots are independent of map roster order.
-const VEHICLE_SLOT = {"bike":5,"buggy":6,"hauler":7,"scrapper":8,"kite":9,"crawler":10,"boss":11,"tipper":12}
+const VEHICLE_SLOT = {"bike":5,"buggy":6,"hauler":7,"scrapper":8,"kite":9,"crawler":10,"boss":11,"tipper":12,"tender":19}
+const BOSS_SLOT = {"rake":16,"jack":17,"tug":18}
 const LOCAL_TOWER = 14
 const LOCAL_VEHICLE = 15
 const BEHAVIOR = [
@@ -154,7 +155,39 @@ func _crew():
 		label(167,y+20,"[%s]   %s"%[tool.key,tool.label],16,CHALK,-1,heavy)
 		slab(Rect2(254,y+4,76,20),WELL,3)
 		label(254,y+20,state,15,SUB if state=="SPENT" else GOLD,76,heavy)
+	if game.wave>=Game.REPAIR_WAVE:
+		# Anchor under the speed controls, clear of dispatch banners and tools.
+		_space(Vector2(1280,0),ui_zoom())
+		_repair_plate(1073,48)
 	_space()
+
+func repair_status() -> String:
+	if game.repairs>=Game.REPAIR_PRICES.size():return "USED"
+	if game.water>=game.starting_water():return "FULL"
+	return str(game.repair_cost())
+
+func repair_hint() -> String:
+	if game.repairs>=Game.REPAIR_PRICES.size():return "All three depot repairs used this run."
+	if game.water>=game.starting_water():return "Depot full    /    Holds %d water"%game.starting_water()
+	var cost:int=game.repair_cost()
+	var text:="Repair %d of %d    /    Spend %d scrap to restore 1 water"%[game.repairs+1,Game.REPAIR_PRICES.size(),cost]
+	if game.scrap<cost:text+="    /    Need %d more scrap"%(cost-game.scrap)
+	return text
+
+func _repair_plate(x:int,y:int):
+	var ready:bool=game.can_repair()
+	_key("repair",Rect2(x,y,200,29),AQUA if ready else IRON)
+	label(x+10,y+20,"[J]  +1 WATER",16,STAMP if ready else SUB,-1,heavy)
+	# Three punched slots mark repairs remaining on this run.
+	for i in Game.REPAIR_PRICES.size():
+		var center:=Vector2(x+106+i*8,y+14)
+		draw_line(center+Vector2(1,-6),center+Vector2(-2,6),STAMP if i<game.repairs else CHALK,4)
+	slab(Rect2(x+133,y+4,62,20),WELL,3)
+	var status:=repair_status()
+	if status.is_valid_int():
+		nut(x+146,y+14,7,GOLD if ready else SUB)
+		label(x+154,y+20,status,16,GOLD if ready else ORANGE,36,heavy)
+	else:label(x+133,y+20,status,15,SUB,62,heavy)
 
 func _preview():
 	var group:String=game.preview_train()
@@ -208,6 +241,7 @@ func title():
 	survey.badge(self)
 
 static func vehicle_slot(spec:Dictionary)->int:
+	if spec.type=="boss":return BOSS_SLOT.get(spec.get("machine",""),VEHICLE_SLOT.boss)
 	return VEHICLE_SLOT.get(spec.type,LOCAL_VEHICLE)
 
 static func vehicle_name(spec:Dictionary)->String:
@@ -376,8 +410,10 @@ func top_bar():
 	_stud(317,34)
 	_drop(Vector2(26,21),AQUA)
 	_counter(94,"WATER",_display.x,AQUA if _display.x>5 else ORANGE)
-	for j in 20:
-		box(42+j*5,36,4,2,AQUA if j<game.water else WELL)
+	var capacity:int=game.starting_water()
+	for j in capacity:
+		var left:=roundi(100.*j/capacity)
+		box(42+left,36,roundi(100.*(j+1)/capacity)-left-1,2,AQUA if j<game.water else WELL)
 	var receipt:=Rect2(163,0,146,42)
 	if _register("ledger",receipt):
 		slab(receipt,Color("ffd07c29"))
@@ -539,7 +575,9 @@ func wreck_hint(wreck:Dictionary) -> String:
 	if game.sweep and game.phase=="wave":
 		if game.contested(wreck):return "Crew waiting    /    Click now for %d scrap"%wreck.value
 		return "Crew arriving in %.1f s    /    Click for %d scrap"%( [(Game.SWEEP_SECONDS-wreck.get("safe_time",0.)),wreck.value] )
-	return "Salvage %d scrap    /    Light ground vehicles add %d per pass    /    Heavy vehicles crush wrecks"%[wreck.value,Game.WRECK_STEP]
+	var gain:=Game.crossing_gain(wreck.value)
+	var payout:="Full value" if wreck.value>=Game.WRECK_CAP else "Next light crossing adds %d    /    Limit %d"%[gain,Game.WRECK_CAP]
+	return "Salvage %d scrap    /    %s    /    Heavy vehicles crush wrecks"%[wreck.value,payout]
 
 func performance(stats:Dictionary) -> String:
 	if stats.has("summary"):return stats.summary
@@ -648,6 +686,9 @@ func hint():
 		msg="V   /   Crew banks a wreck after 3 clear seconds. Click if a Picker or heavy is within 5 m behind."
 		if game.map.equipment.has("piled"):
 			msg="V   /   Crew waits for 3 clear seconds. Pickers, flatbeds and heavies within 5 m behind stop the clock."
+	elif key=="repair":
+		msg=repair_hint()
+		tint=AQUA if game.can_repair() else GOLD
 	elif key=="ledger":
 		msg="Open scrap ledger"
 	elif key=="speed":
@@ -753,11 +794,11 @@ func field_notes() -> Array:
 	return [
 		["PROTECT THE DEPOT","Hold %d waves. Kills, marks and salvage earn scrap."%game.waves.size(),
 			"Waves 1–%d pay %d each. Keep water above zero."%[game.waves.size()-1,Game.CLEAR_BONUS]],
-		["READ THE QUEUE","Packed traffic takes %d%% more blast damage."%roundi((Game.JAM_MULTIPLIER-1)*100),
+		["READ THE QUEUE","Jam +%d%% blast. Heavy splash gets +15%%."%roundi((Game.JAM_MULTIPLIER-1)*100),
 			"Amber below HP tracks lost time. At %.0f s, heat"%Game.DELAY_LIMIT,
 			"signals slow immunity. Hover to check the limit."],
-		["SALVAGE","Wrecks start at %d. Light traffic adds %d per pass"%[Game.WRECK_BASE,Game.WRECK_STEP],
-			"up to %d. Click before a heavy crushes the wreck."%Game.WRECK_CAP,
+		["SALVAGE","Wrecks start at %d. Light traffic adds 6 on the"%Game.WRECK_BASE,
+			"first two, then 3 up to %d. Heavies crush them."%Game.WRECK_CAP,
 			"The next wave or the end of the run clears it."],
 		["SPILLWAY    /    B","Click the road once per wave to cut cables",
 			"and slow ground traffic 70%% in %s m for %s s."%[game.spill_radius(false),game.spill_seconds(false)],
@@ -803,17 +844,44 @@ func guide():
 	label(0,620,"Space   Start wave       F   Speed       P   Pause       M   Sound       H   Guide       F11   Full screen",17,PAPER,1280)
 	label(0,642,"V   Auto-collect safe wrecks     /     Esc   Pause or cancel     /     Right-click or Ctrl + click on Mac to cancel",17,SUB,1280)
 
-func ledger():
-	frame(435,125,410,470,"SCRAP LEDGER")
+# The running ledger and the final accounts share one signed breakdown.
+func ledger_rows() -> Array:
 	var d:Dictionary=game.ledger
-	var lines:=[["Opening stock",Game.START_SCRAP],["Kill bounties",d.bounty],["Tow hook marks",d.tags],["Wreck salvage",d.salvage],["Cleared roads",d.waves],["Sold towers",d.sales],["Built and upgraded",-d.spent]]
+	return [["Opening stock",Game.START_SCRAP],["Kill bounties",d.bounty],
+		["Tow hook marks",d.tags],["Wreck salvage",d.salvage],["Cleared roads",d.waves],
+		["Tower sales",d.sales],["Builds and refits",-d.spent],
+		["Depot repairs    /    %d of %d"%[game.repairs,Game.REPAIR_PRICES.size()],-d.repairs]]
+
+func _accounts(x:int,right:int,start:int,pitch:int,size:int):
+	var lines:=ledger_rows()
 	for i in lines.size():
-		label(462,219+i*35,lines[i][0],20,PAPER,-1,book)
-		label(720,219+i*35,"%+d"%lines[i][1],20,ORANGE if i==6 else SUB,93)
-	box(462,450,350,1,EDGE)
-	label(462,487,"AVAILABLE",23,GOLD)
-	label(720,487,str(game.scrap),23,GOLD,93)
-	button("resume",462,526,356,"BACK",true)
+		var y:=start+pitch*i
+		var amount:int=lines[i][1]
+		label(x,y,lines[i][0],size,PAPER,-1,book)
+		label(right,y,"%+d"%amount if amount else "0",size,ORANGE if amount<0 else IVORY,94)
+
+static func loss_line(summary:Dictionary) -> String:
+	var abandoned:int=summary.lost-summary.crushed-summary.stolen-summary.rebuilt
+	return "%d STOLEN     /     %d REBUILT     /     %d CRUSHED     /     %d LEFT BEHIND"%[
+		summary.stolen,summary.rebuilt,summary.crushed,abandoned]
+
+func ledger():
+	frame(407,76,466,568,"SCRAP LEDGER")
+	_accounts(436,750,171,28,20)
+	box(436,381,408,1,EDGE)
+	label(436,412,"AVAILABLE",23,GOLD)
+	nut(755,404,10,GOLD)
+	label(750,412,str(game.scrap),23,GOLD,94,heavy)
+	slab(Rect2(433,426,414,50),WELL)
+	_drop(Vector2(457,452),AQUA)
+	var cost:="All three repairs used" if game.repairs>=Game.REPAIR_PRICES.size() else "Next repair    /    %d scrap for 1 water"%game.repair_cost()
+	label(481,457,cost,19,AQUA)
+	label(432,502,"[J]   Repair before or during waves %d–%d."%[Game.REPAIR_WAVE,game.waves.size()],17,SUB,416,book)
+	box(436,518,408,1,EDGE)
+	var w:Dictionary=game.pickups
+	label(432,543,"WRECKS    /    %d SAVED    /    %d STOLEN    /    %d REBUILT"%[w.saved,w.stolen,w.rebuilt],17,IVORY,416)
+	label(432,564,"%d CRUSHED    /    %d LEFT BEHIND"%[w.crushed,w.discarded],17,SUB,416)
+	button("resume",436,582,408,"BACK",true)
 
 # Enamel fascia with pressed screws and a folded hazard stripe. The sill is
 # shared by the scale selector, pause controls and the end of a shift.
@@ -911,23 +979,25 @@ func settings():
 	button("resume",783,556,189,"BACK",true)
 
 func _gauge(p:Vector2,amount:int,progress:float):
-	# A dial on a riveted tank, calibrated in the same 20 units as the HUD.
+	# Match the depot's capacity, including the smaller Drought supply.
+	var capacity:int=game.starting_water()
+	var tick:=PI*1.5/capacity
 	var fill:=AQUA if amount>5 else ORANGE
 	draw_circle(p,82,DARK)
 	draw_circle(p,78,EDGE)
 	draw_circle(p,73,WELL)
 	draw_circle(p,66,BASE)
-	for i in 20:
-		var angle:=PI*.75+i*PI*.075
+	for i in capacity:
+		var angle:=PI*.75+i*tick
 		var paint:=fill if i<amount*progress else EDGE
-		draw_arc(p,60,angle+.026,angle+.20,4,paint,7)
+		draw_arc(p,60,angle+.026,angle+tick-.035,4,paint,7)
 		if i%5==0:
 			var spoke:=Vector2.from_angle(angle)
 			draw_line(p+spoke*67,p+spoke*71,CHALK,2)
 	_drop(p-Vector2(0,32),fill)
 	label(p.x-50,p.y+13,"%02d"%amount,42,PAPER,100,heavy)
 	label(p.x-40,p.y+37,"WATER",16,SUB,80)
-	var needle:=Vector2.from_angle(PI*.75+amount*progress*PI*.075)
+	var needle:=Vector2.from_angle(PI*.75+amount*progress*tick)
 	draw_line(p+needle*51,p+needle*72,CHALK,3)
 	for s in [-1,1]: _stud(p.x+43*s,p.y+45)
 
@@ -979,14 +1049,7 @@ func _best_tower(best:Dictionary):
 		label(409,446,"%d RESCUED   /   %d REELED SCRAP"%[best.rescues,best.salvage],16,CHALK,254)
 
 func _earnings():
-	var d:Dictionary=game.ledger
-	var lines:=[["Opening stock",Game.START_SCRAP],["Kill bounties",d.bounty],
-		["Tow hook marks",d.tags],["Wreck salvage",d.salvage],["Cleared roads",d.waves],
-		["Tower sales",d.sales],["Builds and refits",-d.spent]]
-	for i in lines.size():
-		var y:=257+25*i
-		label(694,y,lines[i][0],18,PAPER,-1,book)
-		label(913,y,"%+d"%lines[i][1],18,ORANGE if i==6 else IVORY,94)
+	_accounts(694,913,250,22,18)
 	box(693,419,314,1,EDGE)
 	label(694,444,"SCRAP LEFT",19,GOLD)
 	label(913,444,str(game.scrap),21,GOLD,94,heavy)
@@ -1027,8 +1090,7 @@ func outcome():
 	_earnings()
 	box(240,458,795,1,EDGE)
 	_rating(won)
-	var abandoned:int=maxi(0,_summary.lost-_summary.crushed-_summary.stolen)
-	label(205,559,"%d STOLEN     /     %d CRUSHED     /     %d LEFT BEHIND"%[_summary.stolen,_summary.crushed,abandoned],17,SUB,870)
+	label(205,559,loss_line(_summary),17,SUB,870)
 	button("menu",241,579,219,"MAIN MENU")
 	button("restart",474,579,207,"RETRY")
 	button("route",695,579,339,"BACK TO THE LINE",true)

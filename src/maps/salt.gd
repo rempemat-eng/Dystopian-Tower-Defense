@@ -28,7 +28,7 @@ const TRAINS=[
 
 static func definition() -> Dictionary:
 	var roster:=Base.CONVOY.duplicate(true)
-	roster.X.hp=493
+	roster.X.merge({"hp":452,"machine":"jack","name":"Rail jack","hint":"Lifts wrecks for armor. Bank the marked load."},true)
 	roster.b.speed=4.71
 	roster.k.hint="Skims the pans. Takes the upper line from wave 8."
 	roster.d={"type":"flatbed","name":"Recovery flatbed","claims_load":true,"hint":"Rebuilds in 2.5 s. Wet it to free the wreck.","hp":107,"speed":3.15,"length":2.18,"reward":2,"damage":2,"working":false,"repair":0.}
@@ -44,7 +44,7 @@ static func definition() -> Dictionary:
 		"high_from":8,"soft":SOFT_ZONES,"grates":SPILL_SITES,"outside":"Beyond the salt beds",
 		"scenery":SCENERY,"blocks":[0,1,2,3,4],"rocks":[],"reservoir":Vector2.ZERO,"basin":Vector2.ZERO,
 		"bounds":Rect2(-18.35,-8.35,36.7,16.78),"clearance":1.94,
-		"waves":waves,"convoy":roster,"equipment":{"piled":true,"late_hp":1.13,"hard_rule":"15 water  •  Escorts  •  +13% HP W6+  •  Spill on boss","tool":{"key":"C","label":"CRANE",
+		"waves":waves,"convoy":roster,"equipment":{"piled":true,"late_hp":1.075,"hard_rule":"15 water  •  Escorts  •  +7.5% HP W6+  •  Spill on boss","tool":{"key":"C","label":"CRANE",
 			"guide":"One loose wreck at full value each wave.","hint":"Lift a free wreck for 42 scrap"}},
 		"palette":{"halite":Color("fff1d5"),"brine":Color("de7183"),"iron":Color("402e44")},
 		"star_water":9,"goal":0,"objective":"DENY ALL REBUILDS"

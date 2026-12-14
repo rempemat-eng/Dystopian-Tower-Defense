@@ -16,7 +16,7 @@ func _initialize():
 		var l:=g.ledger
 		var gross:int=Game.START_SCRAP+l.bounty+l.salvage+l.waves+l.tags
 		print(name," ",d.logs," ",g.phase," ",l," spills ",d.spills)
-		check(gross-l.spent==g.scrap,name+" reconciles to the last nut")
+		check(gross-l.spent-l.repairs==g.scrap,name+" reconciles to the last nut")
 		check(d.logs.all(func(row):return row[7]<150),name+" no stalled convoy")
 		if name=="Bowl":
 			check(g.phase=="lost" and l.salvage>500,"Same air-focused orders in the first bowl lack finishing coverage")

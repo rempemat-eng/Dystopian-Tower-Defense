@@ -5,7 +5,7 @@ const Game=preload("res://src/game.gd")
 const PLANS={
 	"Sun":"a2 u1 u2 u2 u1 f8 u3 u3 f6 u4 u4 f9 v5 u5",
 	"Reed":"f2 u2 v1 u2 u1 f6 u3 u3 f8 u4 u4 a4 u5 u5",
-	"Plate":"s1 m2 f3 u2 v3 u2 u3 m5 u4 u4 f7 u5 u5 f8 v6",
+	"Plate":"s1 m2 f3 u2 v3 u2 u3 m5 v4 u4 f8 u5 u5",
 	"Legacy":"w2 m3 r5 u2 v1 u3 a6 u3 u4 v5 f8 u6 u5 u1 u4 u6 u2 r9 v7 u7 m7 u8",
 	"Broker":"w2 u2 v1 m3 u3 u3 u1 f7 u4 u4 r6 u5 u5 m8 v6 u6 u2",
 	"Twin":"v1 m2 v2 u2 u1 r6 v3 u3 f7 u4 u4 m3 u5 u5 r8",
@@ -45,6 +45,9 @@ const TYPES={"r":"repeater","m":"mortar","w":"winch","a":"arc","f":"flare","x":"
 const FAN_AIMS=[1.9,2.85,1.38,.36,1.65,1.1,2.7,1.27,.26,1.36]
 var orders:PackedStringArray
 var active:bool
+var field_orders:=9
+var late_hold:=.68
+var cancel_local:=true
 var aim:=true
 var bearings:=FAN_AIMS.duplicate()
 var spills:=0
@@ -57,11 +60,13 @@ var reels:=0
 var swept:=0
 var use_crew:=false
 var use_spills:=true
+var use_repairs:=true
 var g:=Game.new()
 
 func _init(plan:String,play:bool):
 	orders=PLANS.get(plan,plan).split(" ",false)
 	active=play
+	if plan in [PLANS.Glass,"Glass",PLANS.Plate,"Plate",QUARRY.Latch,QUARRY.Prism]:field_orders=7
 	# Cable shear needs the exit of the scale clear for wave seven.
 	if plan==QUARRY.Latch:bearings[6]=.70
 
@@ -91,9 +96,9 @@ func prepare():
 
 func act():
 	if not active or g.phase!="wave":return
-	if g.wave>=9 and clock>0 and int(clock*4)%60==0: buy()
+	if g.wave>=field_orders and clock>0 and int(clock*4)%60==0: buy()
 	for w in g.wrecks.duplicate():
-		if g.map.equipment.has("tool") and g.rules.bank(g,w.id):break
+		if g.rules.has_method("bank") and g.rules.bank(g,w.id):break
 		if not births.has(w.id):births[w.id]=elapsed
 		var age:float=elapsed-births[w.id]
 		if age<1.0 or int(elapsed*4)%4!=0:continue
@@ -106,9 +111,11 @@ func act():
 		if danger or age>=2.5 or w.value>=Game.WRECK_BASE+2*Game.WRECK_STEP:
 			g.collect(w.id)
 			break
+	if use_repairs and g.wave==10 and clock>55. and int(clock*4)%4==0 and g.can_repair():
+		g.repair()
 	if use_spills and g.charged:
 		for e in g.enemies:
-			if (e.warning>0 and e.warning<=1.3) or (g.wave==2 and e.tow>=0) or (g.wave>=5 and g.wave<10 and e.jammed and e.x>-10):
+			if (g.wave==10 and e.type=="boss" and e.distance>g.map.distances.back()*late_hold and not e.warning) or (e.warning>0 and e.warning<=1.3 and (cancel_local or not e.has("machine") or e.has("drought_line"))) or (g.wave==2 and e.tow>=0) or (g.wave>=5 and g.wave<10 and e.jammed and e.x>-10):
 				if g.use_spill(Vector2(e.x,e.z)):
 					spills+=1
 					break

@@ -58,7 +58,7 @@ static func remove(g, e: Dictionary) -> void:
 static func _return_buggy(g, e: Dictionary, wreck: Dictionary) -> void:
 	wreck.owner = -1
 	g.wrecks.erase(wreck)
-	g.pickups.stolen += 1
+	g.pickups.rebuilt += 1
 	_clear(e)
 	# Swap the chassis, never the entity. Keep the driver's ID, queue slot,
 	# spent delay budget, active slows and any local accounting flags.

@@ -184,7 +184,7 @@ func _rebuild() -> void:
 		var hp := maxi(1, roundi(g.convoy.r.hp * g.waves[g.wave - 1].scale))
 		check(bed.type == "buggy" and bed.max_hp == hp and bed.hp == hp and not bed.working, "Full current-wave Buggy HP on mode %d" % mode)
 		check(bed.speed == g.convoy.r.speed and bed.length == g.convoy.r.length and bed.damage == g.convoy.r.damage, "Use actual Buggy travel and leak stats")
-		check(g.ledger == before and g.wrecks.is_empty() and g.pickups.stolen == 1 and g.run_summary().lost == 1, "Spend the load once without paying a bounty")
+		check(g.ledger == before and g.wrecks.is_empty() and g.pickups.rebuilt == 1 and g.pickups.stolen == 0 and g.run_summary().lost == 1, "Spend the load once without paying a bounty")
 		check(_events(g, "rebuild") == 1 and _events(g, "returned") == 1 and _events(g, "drop") == 0, "One start and one success signal")
 		g._jam(bed)
 		check(bed.chute_used and bed.chute > 0.0, "Returned Buggy can deploy its brake sail")
@@ -205,7 +205,7 @@ func _simultaneous() -> void:
 	_car(g, "d", 14.0)
 	_car(g, "d", 10.0)
 	for tick in 151: g._move()
-	check((g.rules as Crew).rebuilds == 2 and g.pickups.stolen == 2, "Two independent crews may complete on the same tick")
+	check((g.rules as Crew).rebuilds == 2 and g.pickups.rebuilt == 2 and g.pickups.stolen == 0, "Two independent crews may complete on the same tick")
 	check(g.wrecks.is_empty() and g.enemies.all(func(e): return e.type == "buggy"), "No duplicated or stranded load")
 
 
@@ -232,4 +232,4 @@ func _train() -> void:
 	g.step(120.0)
 	check(g.phase == "build" and g.wave == 5 and not g.enemies, "A real train ends without a stranded worker")
 	check(g.last_leak == "Buggy" and g.water == 20 - g.convoy.r.damage, "The replacement leaks as a Buggy")
-	check(g.pickups.stolen == 1 and not g.ledger.bounty and not g.ledger.salvage, "No phantom earnings on a rebuilt leak")
+	check(g.pickups.rebuilt == 1 and g.pickups.stolen == 0 and not g.ledger.bounty and not g.ledger.salvage, "No phantom earnings on a rebuilt leak")

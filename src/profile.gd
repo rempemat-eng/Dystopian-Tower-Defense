@@ -216,7 +216,7 @@ func reload() -> bool:
 	if data.get("checkpoint") is Dictionary and not data.checkpoint.is_empty():
 		var run: Dictionary = data.checkpoint
 		run.stop = _current_stop(run.get("stop", 0), saved_ids)
-		var game := _decode(run, total_stars())
+		var game := _decode(run, total_stars(), int(data.version))
 		if game != null:
 			checkpoint = _encode(game)
 	return true
@@ -267,7 +267,7 @@ static func _encode(game: Game) -> Dictionary:
 		"stop": game.stop, "mode": game.mode, "fitting": game.fitting,
 		"free_spill": game.free_spill, "sweep": game.sweep,
 		"rules": game.rules.encode(game).duplicate(true),
-		"wave": game.wave, "water": game.water, "scrap": game.scrap,
+		"wave": game.wave, "water": game.water, "scrap": game.scrap, "repairs": game.repairs,
 		"ledger": game.ledger.duplicate(), "pickups": game.pickups.duplicate(),
 		"last_leak": game.last_leak, "sold_best": game.sold_best.duplicate(),
 		"next_tower": game._next_tower, "next_enemy": game._next_id,
@@ -327,7 +327,7 @@ static func _known_leak(game: Game, name: Variant) -> bool:
 	return false
 
 
-static func _decode(data: Dictionary, stars := 0) -> Game:
+static func _decode(data: Dictionary, stars := 0, version := VERSION) -> Game:
 	# Pre-campaign checkpoints omit setup, special actions and wreck grade.
 	if not _whole(data.get("stop", 0), 0, playable_count() - 1) or not _whole(data.get("mode", 1), 0, Game.MODES.size() - 1):
 		return null
@@ -337,10 +337,10 @@ static func _decode(data: Dictionary, stars := 0) -> Game:
 	if stars < FITTING_STARS[kit]:
 		return null
 	var game := Game.new(int(data.get("stop", 0)), int(data.get("mode", 1)), kit)
-	return _restore_build(game, data)
+	return _restore_build(game, data, version < 4)
 
 
-static func _restore_build(game: Game, data: Dictionary) -> Game:
+static func _restore_build(game: Game, data: Dictionary, legacy := false) -> Game:
 	if not _whole(data.get("wave"), 1, game.waves.size()) or not _whole(data.get("water"), 1, game.water):
 		return null
 	if game.fitting != 0 and not data.has("free_spill"):
@@ -372,11 +372,26 @@ static func _restore_build(game: Game, data: Dictionary) -> Game:
 		if not data.get(section) is Dictionary:
 			return null
 		for key in game[section]:
+			# Checkpoints through v0.7 have neither repair costs nor a separate rebuild count.
+			if legacy and key in ["repairs", "rebuilt"] and not data[section].has(key):
+				continue
 			if not _whole(data[section].get(key), 0, 99999):
 				return null
 			game[section][key] = int(data[section][key])
 	var accounts := game.ledger
-	if game.scrap != Game.START_SCRAP + accounts.bounty + accounts.tags + accounts.salvage + accounts.waves + accounts.sales - accounts.spent:
+	var count: Variant = data.get("repairs", 0)
+	if data.has("repairs") != data.ledger.has("repairs") or not _whole(count, 0, Game.REPAIR_PRICES.size()):
+		return null
+	if count > 0 and game.wave < Game.REPAIR_WAVE:
+		return null
+	var paid := 0
+	for i in int(count):
+		paid += game.repair_cost()
+		game.repairs += 1
+	if accounts.repairs != paid:
+		return null
+	var income: int = accounts.bounty + accounts.tags + accounts.salvage + accounts.waves + accounts.sales
+	if game.scrap != Game.START_SCRAP + income - accounts.spent - accounts.repairs:
 		return null
 	if not _known_leak(game, data.get("last_leak")):
 		return null
@@ -446,6 +461,15 @@ static func _restore_build(game: Game, data: Dictionary) -> Game:
 	# Local rules may reference a restored tower or wreck. Never let them
 	# retain a mutable reference to the Continue slot.
 	var state: Variant = data.get("rules", {})
-	if not state is Dictionary or not game.rules.decode(game, state.duplicate(true)):
+	if not state is Dictionary:
+		return null
+	# v3 included Flatbed rebuilds in stolen. Check the old count before
+	# splitting the losses. The next save carries both counters separately.
+	if legacy and game.map.id == "salt" and not data.pickups.has("rebuilt"):
+		if not _whole(state.get("rebuilds", 0), 0, game.pickups.stolen):
+			return null
+		game.pickups.rebuilt = int(state.get("rebuilds", 0))
+		game.pickups.stolen -= game.pickups.rebuilt
+	if not game.rules.decode(game, state.duplicate(true)):
 		return null
 	return game

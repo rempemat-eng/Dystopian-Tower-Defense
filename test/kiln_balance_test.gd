@@ -13,25 +13,32 @@ func _initialize():
 		var d:=Defense.new(Defense.QUARRY[plan],active)
 		d.g=Game.new(1)
 		d.aim=name not in ["Stock","Fixed"]
+		if name in ["Stock","Fixed","OffAxis"]:
+			d.field_orders=9
+			d.use_repairs=false
+			d.late_hold=1.
+			d.cancel_local=false
 		if name=="OffAxis":d.bearings[6]=2.7
 		d.run()
 		var g:=d.g
 		var l:=g.ledger
 		var gross:int=Game.START_SCRAP+l.bounty+l.salvage+l.waves+l.tags
 		print(name," ",d.logs," ",g.phase," ",l," spills ",d.spills)
-		check(gross-l.spent==g.scrap,name+" balanced books")
+		check(gross-l.spent-l.repairs==g.scrap,name+" balanced books")
 		check(d.logs.all(func(row):return row[7]<150),name+" no stalled convoy")
 		if not active:
 			check(not d.spills and not l.salvage and g.towers.all(func(t):return t.priority=="first"),name+" no wave actions")
 			check(g.phase=="lost" and g.wave in [7,8],name+" defeated by the eighth train")
-		elif name in ["Fixed","OffAxis"]:
-			check(g.phase=="lost" and g.wave in [8,9],"Uncleared scales cost the Latch line its endgame")
+		elif name=="Fixed":
+			check(g.phase=="lost" and g.wave==10 and g.last_leak=="Kiln rake","Stock fan and no wash lose the last train to the rake")
+		elif name=="OffAxis":
+			check(g.phase=="won" and g.water==5 and d.logs[8][5].has("kite"),"A missed alignment is survivable at the cost of the water star")
 		elif name=="Stock":
 			check(g.phase=="lost" and g.wave==10 and g.scrap>300,"Blind stock angle and idle bank fail against Last firing")
 		else:
 			check(g.phase=="won" and d.elapsed>=720 and d.elapsed<=900,name+" clears in 12 to 15 minutes")
 			check(d.spills>=1,name+" uses spillway")
-			check(g.water>=5 and g.water<=12,name+" finishes in band")
+			check(g.water>=5 and g.water<=14+g.repairs,name+" finishes in band")
 			check(l.salvage>=gross*.27 and l.salvage<=gross*.41,name+" salvage matters")
 			check(l.tags<=gross*.09,name+" marks remain a side income")
 			print("  Pickups ",g.pickups,"  Auto ",d.reels,"  Medal ",g.run_summary().best)

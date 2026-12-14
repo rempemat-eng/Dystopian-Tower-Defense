@@ -37,7 +37,7 @@ const TYPES := {
 	},
 	"mortar": {
 		"name": "Stovepipe", "cost": 120, "range": 4.7, "damage": 48, "rate": 0.65,
-		"description": "2.4 m blast hits buried Augers. +35% in jams. Misses Gliders."
+		"description": "Blast hits buried Augers. Jams +35%, heavy splash +15%. Misses Gliders."
 	},
 	"winch": {
 		"name": "Tow hook", "cost": 100, "range": 4.1, "damage": 15, "rate": 1.45,
@@ -78,7 +78,7 @@ const BRANCHES := {
 	],
 	"mortar": [
 		{"name": "Bell mouth", "description": "Blast radius 2.4 to 3.6 m",
-		 "cap_name": "Rumble strip", "cap_description": "All blast victims slow by 30% for 1 s."},
+		 "cap_name": "Rumble strip", "cap_description": "Slow 30% for 1 s, or 0.4 s on heavy splash."},
 		{"name": "Peep sight", "description": "2x direct hit, half splash",
 		 "cap_name": "Core drill", "cap_description": "Blast reveals buried Augers to all towers for 1.5 s."}
 	],
@@ -397,10 +397,10 @@ func _hit(tower: Dictionary, enemy: Dictionary, damage: int, show_shot := true, 
 				_slow(enemy, 0.7 if tower.branch == 0 else 0.5, 1.6, tower)
 		"mortar":
 			if enemy.jammed:
-				damage = roundi(damage * JAM_MULTIPLIER)
+				damage = roundi(damage * (1.15 if not show_shot and _markable(enemy) else JAM_MULTIPLIER))
 			if tower.level == 3:
 				if tower.branch == 0:
-					_slow(enemy, 0.7, 1.0, tower)
+					_slow(enemy, 0.7, 0.4 if not show_shot and _markable(enemy) else 1.0, tower)
 				elif enemy.burrowed:
 					enemy.exposed = 1.5
 		"winch":

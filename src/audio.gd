@@ -20,7 +20,7 @@ const COOLDOWN_MS := {
 	"theft": 270, "strip": 125,
 	"jam": 2850, "shunt": 810, "plate": 145, "crush": 215,
 	"tow": 140, "drop": 115, "rush": 740, "aim_fan": 80, "scour": 1150,
-	"pulse": 200, "returned": 320, "crane": 880,
+	"pulse": 200, "returned": 320, "crane": 880, "repair": 630,
 }
 const COMBAT := ["repeater", "arc", "mortar", "flare", "winch", "kill", "pulse"]
 const ROAD := ["jam", "shunt", "plate", "crush", "strip", "tow", "drop", "rush", "scour", "returned"]
@@ -28,7 +28,14 @@ const ROAD := ["jam", "shunt", "plate", "crush", "strip", "tow", "drop", "rush",
 var _clips: Dictionary[String, AudioStreamWAV] = {}
 var _players: Array[AudioStreamPlayer] = []
 var _alerts: Dictionary[String, AudioStreamPlayer] = {}
-var _owners := {"hook": -1, "warning": -1, "rebuild": -1}
+# Only one warning can occupy the listener's foreground. The gap is
+# measured in real seconds, including when the convoy runs at 2x.
+const ALERT_GAP := .12
+const HORNS := ["jam", "rush", "leak"]
+var _active := ""
+var _owner := -1
+var _rest := 0.0
+var _horn_wait := 0.0
 var _next: Dictionary[String, int] = {}
 var _muted := false
 var _rng := RandomNumberGenerator.new()
@@ -54,7 +61,7 @@ func _ready() -> void:
 		add_child(player)
 		_players.append(player)
 	# Reserve a voice for each telegraph even in a dense blast sequence.
-	for cue in _owners:
+	for cue in ["warning", "hook", "rebuild"]:
 		var alert := AudioStreamPlayer.new()
 		add_child(alert)
 		_alerts[cue] = alert
@@ -73,6 +80,13 @@ func _ready() -> void:
 	# Preserve impact pitch variation on the first two stops.
 	var pitch_state := _rng.state
 	_exchange_cues()
+	# A seated coupler, then water rising in a short section of pipe.
+	_tick(0, 260, .31)
+	_air(.045, 812, .346, .31)
+	for i in 4:
+		_tone(.076 + .084 * i, 216 + 71 * i, 334 + 96 * i, .159, .136)
+	_plate(.363, 582, .25, .117)
+	_finish("repair")
 	_rng.state = pitch_state
 
 
@@ -132,6 +146,8 @@ func sync_music(phase: String, paused: bool, map_id: String = "") -> void:
 
 
 func _process(delta: float) -> void:
+	_rest = maxf(0., _rest - delta)
+	_horn_wait = maxf(0., _horn_wait - delta)
 	if _muted or _music_level == 0 or _phase.is_empty():
 		return
 	# The stops have different meters. Fade out before changing downbeats
@@ -157,64 +173,87 @@ func _process(delta: float) -> void:
 		target = .35
 	elif _paused and _phase != "menu":
 		target = .52
-	elif _owners.warning >= 0 or _owners.hook >= 0 or _owners.rebuild >= 0:
+	elif _active != "":
 		target = .6
 	if _gain != target:
 		_gain = move_toward(_gain, target, delta * (5.0 if target < _gain else 1.35))
 		_music.volume_db = _music_db()
 
 
+func _quiet_horns() -> void:
+	if _horn_wait <= 0.:
+		return
+	for player in _players:
+		if not player.playing:
+			continue
+		for cue in HORNS:
+			if player.stream == _clips[cue]:
+				player.stop()
+				break
+	_horn_wait = 0.
+
+
 func reset_traffic() -> void:
-	for cue in _alerts:
-		if _alerts[cue].playing:
-			_alerts[cue].stop()
-		_owners[cue] = -1
+	_quiet_horns()
+	if _active != "":
+		_alerts[_active].stop()
+	_active = ""
+	_owner = -1
+	_rest = 0.
 
 
 func sync_traffic(enemies: Array, speed: int, paused: bool) -> void:
-	# A collected or dropped wreck, pause or restart must silence the winch.
-	# If two Pickers hook at once, follow whichever is closest to towing.
+	# Resolve once after movement. A hook that was interrupted in the
+	# same frame never reaches the mixer, even with multiple 2x ticks.
 	if paused or _muted or _effects_level == 0:
 		reset_traffic()
 		return
-	var picker := -1
-	var winding := -1.0
-	var rate:=1.0
-	var collector := -1
-	var warning := 0.0
-	var flatbed := -1
-	var repaired := -1.0
+	var boss := {}
+	var picker := {}
+	var flatbed := {}
+	var soonest := INF
 	for e in enemies:
-		var factor:float=2.0/e.get("hook_seconds",2.0)
-		if e.hook >= 0 and e.hook_time*factor > winding:
-			picker = e.id
-			winding = e.hook_time*factor
-			rate=factor
-		if e.warning > 0:
-			collector = e.id
-			warning = e.warning
-		if e.get("working", false) and e.repair > repaired:
-			flatbed = e.id
-			repaired = e.repair
-	_follow("rebuild", flatbed, repaired, speed)
-	_follow("hook", picker, winding, speed*rate)
-	_follow("warning", collector, 2.0 - warning, speed)
+		if e.warning > 0 and (not boss or e.warning < boss.warning):
+			boss = e
+		if e.hook >= 0:
+			# Safety cable and Relief can change hook length independently.
+			var left: float = e.get("hook_seconds", 2.) - e.hook_time
+			if left < soonest:
+				soonest = left
+				picker = e
+		if e.get("working", false) and (not flatbed or e.repair > flatbed.repair):
+			flatbed = e
+	if boss:
+		_follow("warning", boss.id, boss.get("warning_seconds",2.) - boss.warning, speed)
+	elif picker:
+		var rate: float = 2. / picker.get("hook_seconds", 2.)
+		_follow("hook", picker.id, picker.hook_time * rate, speed * rate)
+	elif flatbed:
+		_follow("rebuild", flatbed.id, flatbed.repair, speed)
+	else:
+		_follow("", -1, 0., 1.)
 
 
 func _follow(cue: String, owner: int, elapsed: float, speed: float) -> void:
+	if _active != "" and (_active != cue or _owner != owner):
+		_alerts[_active].stop()
+		_active = ""
+		_owner = -1
+		_rest = ALERT_GAP
+	if cue == "":
+		return
+	_quiet_horns()
+	# Cut directly to a boss warning. Otherwise leave a breath between
+	# handoffs, then seek to live progress instead of replaying old cues.
+	if _rest > 0. and cue != "warning":
+		return
 	var player := _alerts[cue]
-	if owner < 0:
-		if player.playing:
-			player.stop()
-	elif _owners[cue] != owner:
-		# The first event starts the clip. Resume or hand off at the correct
-		# position when play continues midway through an existing action.
-		if _owners[cue] >= 0 or not player.playing:
-			player.stream = _clips[cue]
-			player.play(maxf(elapsed, 0.0))
-	if owner >= 0 and player.pitch_scale != speed:
-		player.pitch_scale = speed
-	_owners[cue] = owner
+	player.pitch_scale = speed
+	if _active == "":
+		player.stream = _clips[cue]
+		player.play(maxf(elapsed, 0.))
+		_active = cue
+		_owner = owner
 
 
 func play(cue: String) -> void:
@@ -222,10 +261,9 @@ func play(cue: String) -> void:
 	if _muted or _effects_level == 0 or not _clips.has(cue) or now < _next.get(cue, 0):
 		return
 	if cue in _alerts:
-		var alert := _alerts[cue]
-		if not alert.playing:
-			alert.stream = _clips[cue]
-			alert.play()
+		# sync_traffic chooses the highest-priority action after movement.
+		return
+	if cue in HORNS and (_active != "" or _rest > 0. or _horn_wait > 0.):
 		return
 	# Repeated impacts and road noise cannot take all the player feedback slots.
 	var battle := cue in COMBAT
@@ -234,6 +272,8 @@ func play(cue: String) -> void:
 		var player := _players[i]
 		if not player.playing:
 			_next[cue] = now + COOLDOWN_MS.get(cue, 50)
+			if cue in HORNS:
+				_horn_wait = _clips[cue].get_length() + ALERT_GAP
 			player.stream = _clips[cue]
 			player.pitch_scale = _rng.randf_range(0.92, 1.07) if battle else 1.0
 			player.play()

@@ -4,10 +4,12 @@ extends SubViewport
 const Map = preload("res://src/map.gd")
 const Fittings = preload("res://src/fittings.gd")
 const Exchange = preload("res://src/exchange_rigs.gd")
+const Final = preload("res://src/final_rigs.gd")
 const Kiln = preload("res://src/kiln_rigs.gd")
 const Buggy = preload("res://src/buggy.gd")
 const Game = preload("res://src/game.gd")
 var exchange := Exchange.new()
+var machinery := Final.new(exchange)
 var kiln := Kiln.new()
 var fittings := Fittings.new()
 var dust := preload("res://src/ambient.gd").new()
@@ -51,6 +53,7 @@ class Rig extends Node3D:
 	var fan:Kiln.Fan
 	var counter:Exchange.Counter
 	var flatbed:Exchange.Flatbed
+	var machine:Final.Machine
 	var plates: Array[MeshInstance3D] = []
 	var shade: MeshInstance3D
 
@@ -100,7 +103,7 @@ func _ready():
 		glow.albedo_color = Color(1.0,.71,.38,i*.039)
 		_flashes.append(glow)
 	add_child(portraits)
-	_setup(portraits,Vector2i(1600,332),Vector2(600,66))
+	_setup(portraits,Vector2i(1600+Final.PORTRAITS.size()*100,332),Vector2(600,66))
 	portraits.transparent_bg = true
 	portraits.render_target_update_mode = SubViewport.UPDATE_ONCE
 	for i in Game.TYPES.size():
@@ -133,6 +136,10 @@ func _ready():
 			counter.advance(2,0,0,.5)
 			var slot := Rect2(1400,0,100,100) if level==1 else Rect2((10+branch)*120,100+(level-2)*116,120,116)
 			_portrait(counter,slot,Exchange.YAW)
+	for i in Final.PORTRAITS.size():
+		var machine := spawn(Final.PORTRAITS[i],portraits) as Final.Machine
+		machine.advance({"warning":0,"rush":0},.4,.5)
+		_portrait(machine,Rect2(1600+i*100,0,100,100),-.57)
 
 # Calculate the silhouette only once, at atlas creation. The two taller
 # capstones otherwise bleed into their neighbours or lose their top pixels.
@@ -217,6 +224,10 @@ func _setup(view:SubViewport,dimensions:Vector2i,origin:Vector2):
 	light.shadow_normal_bias = 1.4
 
 func spawn(key:String,container:Node=world,branch:=-1) -> Node3D:
+	if key in Final.PORTRAITS:
+		var equipment := machinery.make(key)
+		container.add_child(equipment)
+		return equipment
 	if key=="flatbed" or key.begins_with("axle"):
 		var rig:Node3D = exchange.flatbed() if key=="flatbed" else exchange.counter(int(key.right(1)),branch)
 		container.add_child(rig)
@@ -268,6 +279,12 @@ func preview(type:String,pos:Vector2,valid:bool):
 # Events arrive before sync. A new tower may already have fired or the target
 # may have died during this tick. Store IDs only until their next render pass.
 func animate(event: Dictionary, time: float) -> void:
+	# Local machines discharge in place. Their one "rush" cue still fires,
+	# but the rush movement timer only runs on a Drought breakthrough.
+	if event.kind == "rush":
+		for rig in instances.values():
+			if rig.machine is Final.Boss:
+				rig.machine.discharge_at=time
 	if event.kind != "shot":
 		return
 	if not event.get("jump",false):
@@ -368,11 +385,15 @@ func _vehicle(e: Dictionary, time: float, dt: float) -> void:
 		rig.queue_free()
 		rig=null
 	if not rig:
-		rig = _attach(e.id,e.type)
+		var key:String=e.type
+		if key=="boss" and e.get("machine","") in Final.BOSSES: key=e.machine
+		rig = _attach(e.id,key)
 		rig.head = rig.find_child("Paint",true,false)
 		rig.rotation.y = -e.angle
 		rig.hp = e.max_hp
-		if e.type=="buggy":
+		if rig.head.get_parent() is Final.Machine:
+			rig.machine = rig.head.get_parent()
+		elif e.type=="buggy":
 			rig.racer = rig.head.get_parent()
 		elif e.type=="flatbed":
 			rig.flatbed = rig.head.get_parent()
@@ -410,7 +431,9 @@ func _vehicle(e: Dictionary, time: float, dt: float) -> void:
 		pitch += sin(PI*rig.submerged)*(-.185 if e.burrowed else .185)
 	rig.position = Vector3(e.x,h,e.z)
 	rig.rotation = Vector3(roll,yaw,pitch)
-	if rig.racer:
+	if rig.machine:
+		rig.machine.advance(e,time,dt)
+	elif rig.racer:
 		rig.racer.advance(e.distance,e.get("chute",0.0),yaw)
 	elif rig.flatbed:
 		rig.flatbed.advance(e.distance,e.get("working",false),time,dt)
@@ -420,20 +443,21 @@ func _vehicle(e: Dictionary, time: float, dt: float) -> void:
 	if e.type=="boss":
 		for i in 4:
 			var panel := rig.plates[i]
-			_active_plate(panel,i,i<e.get("armor",0),dt)
+			_active_plate(panel,i,i<e.get("armor",0),dt,rig.machine!=null)
 	if e.type!="kite":
 		var width:float = .46 if e.type=="bike" else (.99 if e.type=="boss" else .744)
 		_ground(rig,e.x,e.z,yaw,e.length*.664,width)
 		rig.shade.visible = not e.burrowed
 
-static func _active_plate(panel:MeshInstance3D,index:int,attached:bool,dt:float) -> void:
+static func _active_plate(panel:MeshInstance3D,index:int,attached:bool,dt:float,flank:=false) -> void:
 	var side := -1 if index%2==0 else 1
 	var at := Vector3(-.742+.478*floorf(index/2.0),1.461,.522*side)
+	if flank: at = Vector3(-.519+.478*floorf(index/2.0),1.175,.651*side)
 	if attached:
 		if not panel.visible:
 			panel.position = at+Vector3(0,.36,.28*side)
 		panel.position = panel.position.lerp(at,1-exp(-dt*12))
-		panel.rotation.x = .499*side
+		panel.rotation.x = (1.046 if flank else .499)*side
 	panel.visible = attached
 
 # The preinstalled blower occupies ID 0. Its turntable follows the wind
