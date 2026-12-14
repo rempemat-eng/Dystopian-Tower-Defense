@@ -37,7 +37,7 @@ func clock_checks():
 			var boss:=g._make_enemy(g.convoy.X,100)
 			boss.warning=1.23
 			boss.claim=91
-			g.wrecks.append({"id":91,"owner":-1,"hooked":false})
+			g.wrecks.append({"id":91,"owner":-1,"hooked":false,"distance":boss.distance+2.4,"grade":boss.grade})
 			a.read(g)
 			check(a.cue==("spill" if mode==2 else ["ram","rake","jack","tug"][stop]) and a.left==13,"Boss warning supersedes the work clock")
 			check(("36" in a.text(g))==(mode==2),"Only the first Drought warning adds plates")

@@ -1,4 +1,5 @@
 extends RefCounted
+const Ticket = preload("res://src/dispatch.gd")
 ## Limekiln Cut machinery. All shells in the convoy and the HUD share meshes,
 ## but each set of hinges, axles and streamers moves independently.
 const P = preload("res://src/props.gd")
@@ -151,7 +152,7 @@ static func _cab(p:P):
 	p.box(Vector3(.624,.98,.289),Vector3(.501,.006,.09),WHITE)
 	p.box(Vector3(.621,.626,.411),Vector3(.386,.158,.023),TEAL)
 	p.box(Vector3(.502,.67,.427),Vector3(.081,.018,.018),IRON)
-	Shop.seal(p,Vector3(.709,.631,.426),Z,Y,.081)
+	Ticket.ticket(p,Vector3(.714,.996,.064),X*.129,Z*.097,7)
 	Shop.wear(p,Vector3(.768,.702,.427),-X*.13,-Y*.079,FOG)
 	Shop.wear(p,Vector3(.405,.98,.367),X*.125,-Z*.113,FOG)
 	Shop.wear(p,Vector3(.871,.985,.331),-Z*.072,-X*.156,RUST)
@@ -234,6 +235,19 @@ static func _tray(p:P):
 	# Chalk is powdery. Soften the small slopes and keep the tray edges hard.
 	for i in range(load_start,p.normals.size()):
 		p.normals[i]=p.normals[i].lerp(Y,.61).normalized()
+	# Ragged two-piece cover held at the side boards. Tailward gap
+	# exposes the stone, with fines trailing from the loose clasp.
+	for side:float in [-1.,1.]:
+		var a:=Vector3(.082,.505,.494*side)
+		var c:=Vector3(.159,.625,.284*side)
+		for i in 7:
+			var x:=.095+.13*(i+1)
+			var b:=Vector3(x,.522+.032*x,.495*side)
+			var flap:=Vector3(x,.54+.186*sin(PI*x),side*(.23+.099*sin(i*2.61+side)))
+			p.quad(a,b,flap,c,GREEN if i!=4 else SHALE)
+			if i%2==0:p.triangle(c,flap,c.lerp(flap,.49)+Vector3(.037,-.043,-.052*side),SHALE)
+			a=b
+			c=flap
 	Works.form(p,Vector3(1.,.816,.759))
 
 static func _gate(p:P):
@@ -241,7 +255,9 @@ static func _gate(p:P):
 	p.box(Vector3(0,0,0),Vector3(.068,.057,.882),FIRE)
 	for i in 4:
 		p.box(Vector3(-.035,-.152,-.337+i*.222),Vector3(.022,.235,.044),FIRE)
-	Shop.seal(p,Vector3(-.034,-.137,0),-X,Y,.108)
+	for i in 4:
+		var tip:=Vector3(-.048,-.073,.024+.016*i)
+		p.triangle(tip,tip+Z*.021,tip-Y*(.16+.021*(i%2)),FOG if i else WHITE)
 
 # A centrifugal fan lets the player read both the rotor speed and outlet
 # direction from above, including when the nozzle points up the screen.

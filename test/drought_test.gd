@@ -84,8 +84,8 @@ func _missed() -> void:
 		"Missed warning grants armor and a longer ram")
 	g._kill(_place(g, "h", boss.distance + 0.05))
 	g.step(Game.TICK)
-	check(not g.wrecks and boss.armor == Game.DROUGHT_PLATES, "Crushing scrap cannot downgrade armor")
-	check(g.use_spill(Vector2(boss.x, boss.z)) and boss.rush == 0 and boss.armor == Game.DROUGHT_PLATES,
+	check(not g.wrecks and boss.armor == Game.DROUGHT_PLATES+4, "Four doors deploy independently of Drought plates")
+	check(g.use_spill(Vector2(boss.x, boss.z)) and boss.rush == 0 and boss.armor == Game.DROUGHT_PLATES+4,
 		"Late water stops the ram but leaves the plates")
 
 

@@ -124,7 +124,7 @@ func _fly_scrap() -> void:
 			var f := (t-.82)/.18
 			flights.draw_arc(destination,11+7*f,0,TAU,24,Color(GOLD,1-f),2,true)
 			continue
-		var start := Map.actor(fx)-Vector2(0,47 if fx.get("flying",false) else 14)*Map.model_scale()
+		var start := Map.actor(fx)-Vector2(0,lerpf(10.,47.,fx.get("flight",1.)) if fx.get("flying",false) else 14)*Map.model_scale()
 		var tip := _flight_point(start,destination,t)
 		var trail := _flight_point(start,destination,t-.022)
 		var tail := tip.move_toward(trail,21)
@@ -168,7 +168,7 @@ func _survey(game: Game) -> void:
 	var nearest := 20.0*20.0
 	for e in game.enemies:
 		if absf(e.x) > -Game.VISIBLE_FROM: continue
-		var p := _point(e) - Vector2(0,47 if e.type=="kite" else 11)*Map.model_scale()
+		var p := _point(e) - Vector2(0,lerpf(10.,47.,e.get("flight",1.)) if e.type=="kite" else 11.)*Map.model_scale()
 		var d := p.distance_squared_to(cursor)
 		if bars.has(e.id) and bars[e.id].has_point(cursor): d = 0.0
 		if d < nearest:
@@ -253,7 +253,7 @@ func _draw() -> void:
 			"impact": _shock(p,t,fx.radius,_pressure(p))
 			"returned": Exchange.restart(self,p,t)
 			"crane": Exchange.hoist(self,p,t)
-			"kill": _blast(p - Vector2(0,47 if fx.get("flying",false) else 8)*Map.model_scale(), t, fx.get("flying",false))
+			"kill": _blast(p - Vector2(0,lerpf(10.,47.,fx.get("flight",1.)) if fx.get("flying",false) else 8)*Map.model_scale(), t, fx.get("flying",false))
 			"build", "upgrade", "sell": _construction(p, fx.kind, t)
 			"salvage": _pickup(p, t)
 			"spill": _splash(p,t,_wash_radius(game.spill))
@@ -595,9 +595,9 @@ func _health(e: Dictionary, high_contrast: bool, urgent: bool) -> void:
 	var length := 52 if boss else (18 if compact else 25)
 	var height := (5 if boss else (2 if compact else 3))+(2 if high_contrast else 0)
 	var gauge_visible := heat > 0 and (not compact or heat >= .6)
-	var lift: float = 61 if e.type == "kite" else (13 if e.burrowed else e.length*11.+8.)
+	var lift: float = lerpf(26.,61.,e.get("flight",1.)) if e.type == "kite" else (13 if e.burrowed else e.length*11.+8.)
 	if boss: lift = BossSignals.clearance(e,e.length*15+9)
-	if e.get("chute",0.0)>0: lift=49.0
+	if e.get("chute",0.0)>0: lift=33.0
 	lift*=Map.model_scale()
 	if e.type!="kite" and not e.burrowed: lift*=Map.vehicle_height()
 	var bar := Rect2((p-Vector2(length*.5,lift)).round(), Vector2(length,height))
@@ -1042,12 +1042,12 @@ func _shot(fx: Dictionary, p: Vector2, t: float) -> void:
 	var height := 0.
 	var jumping: bool = fx.get("jump",false)
 	if jumping:
-		p.y -= (47 if fx.get("origin_flying",false) else 8.*Map.vehicle_height())*Map.model_scale()
+		p.y -= (lerpf(10.,47.,fx.get("origin_flight",1.)) if fx.get("origin_flying",false) else 8.*Map.vehicle_height())*Map.model_scale()
 	else:
 		var offset := _muzzle(fx.type,fx.level,fx.get("branch",-1),heading.angle())
 		height = Map.lift(offset.y).y
 		p += Vector2(offset.x,offset.z)*Map.pixels() - Vector2(0,height)
-	q.y -= (47 if fx.flying else 8.*Map.vehicle_height())*Map.model_scale()
+	q.y -= (lerpf(10.,47.,fx.get("flight",1.)) if fx.flying else 8.*Map.vehicle_height())*Map.model_scale()
 	var load := _crossfire(fx,q)
 	var width := 1.-.55*load
 	var extra: String = fx.get("extra","")

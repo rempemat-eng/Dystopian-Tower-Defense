@@ -61,24 +61,37 @@ func remove(g,e:Dictionary)->void:
 func finish_wave(g)->void:
 	g.map.traffic.reset()
 
+# The short bridle can reach the forward end of one loose load. Never
+# claim through a shut gate, over another truck or from under a Picker.
+const REACH:=3.1
+func liftable(g,e:Dictionary,w:Dictionary)->bool:
+	if not w or w.owner>=0 or w.hooked or not g._shares_road(e,w):return false
+	var gap:float=w.distance-e.distance
+	if gap<1.65 or gap>REACH:return false
+	for other in g.enemies:
+		if other.type not in ["kite","bike"] and e.distance<other.distance and other.distance<w.distance:return false
+	return true
+
 func windup(g,e:Dictionary)->bool:
-	var reach:=14.
+	var reach:=REACH
 	e.erase("claim")
+	if e.get("rack_full",false):return false
 	for w in g.wrecks:
 		var gap:float=w.distance-e.distance
-		if w.owner<0 and not w.hooked and gap>1.5 and gap<=reach:
+		if gap<=reach and liftable(g,e,w):
 			e.claim=w.id
 			reach=gap
 	return e.has("claim")
-
 
 func resolve(g,e:Dictionary)->bool:
 	if e.get("machine","")!="jack":return false
 	var w:Dictionary=g._wreck(e.get("claim",-1))
 	e.erase("claim")
-	if w and w.owner<0 and not w.hooked:
+	if not e.get("rack_full",false) and liftable(g,e,w):
 		g.wrecks.erase(w)
 		g.pickups.stolen+=1
 		g._signal("theft",w,w.value)
 		e.armor+=8
+		e.fold_time=.65
+		e.rack_full=true
 	return true

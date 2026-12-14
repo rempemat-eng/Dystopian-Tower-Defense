@@ -1,6 +1,7 @@
 extends Node3D
-## A fleet pickup with an improvised brake. The shared shell, axles and fabric are built
-## once per world. Local +X is forward and the brake packs behind the seat.
+## The patrol pickup doubles as a recovery carrier in the Exchange.
+## Its rigid queue board folds forward over the tailgate on a pinned hinge.
+const Board=preload("res://src/dispatch.gd")
 const Batch = preload("res://src/props.gd")
 const INK := Color("211f1d")
 const RUBBER := Color("383530")
@@ -19,7 +20,7 @@ const IRON := Color("53483f")
 const UNIT := .277
 const FRONT := .378*UNIT
 const REAR := .388*UNIT
-const PACK := Vector3(-1.073,1.358,0)*UNIT
+const PACK := Vector3(-2.315,1.249,0)*UNIT
 var front:MeshInstance3D
 var rear:MeshInstance3D
 var brake:MeshInstance3D
@@ -29,11 +30,11 @@ func setup(cache:Dictionary):
 		cache.body = _body()
 		cache.front = _tires(FRONT)
 		cache.rear = _tires(REAR)
-		cache.brake = _cloth()
+		cache.brake = _board()
 	_part(cache.body,"Paint",Vector3.ZERO)
 	front = _part(cache.front,"Front",Vector3(1.535*UNIT,FRONT,0))
 	rear = _part(cache.rear,"Rear",Vector3(-1.405*UNIT,REAR,0))
-	brake = _part(cache.brake,"DragChute",PACK)
+	brake = _part(cache.brake,"BrakeBoard",PACK)
 	brake.visible = false
 	brake.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
@@ -46,21 +47,14 @@ func _part(data:Dictionary,label:String,at:Vector3) -> MeshInstance3D:
 	add_child(node)
 	return node
 
-func advance(metres:float,remaining:float,yaw:float):
+func advance(metres:float,remaining:float,_yaw:float):
 	front.rotation.z = -metres/FRONT
 	rear.rotation.z = -metres/REAR
 	brake.visible = remaining>0
 	if not brake.visible: return
-	# The shrouds stay anchored at the pack. The hem opens after the initial
-	# lift. Bias the canopy to the outer shoulder on north/south stretches,
-	# keeping the next driver's roof and passing bikes visible.
-	var t := maxf(0,1.5-remaining)
-	var lift := lerpf(.08,1,smoothstep(0,.145,t)*smoothstep(0,.16,remaining))
-	var spread := lerpf(.09,1,smoothstep(.037,.222,t)*smoothstep(.038,.143,remaining))
-	var crosswind := absf(sin(yaw))
-	var flutter := sin(t*23)*.055
-	var upright := Vector3(.22*crosswind+flutter,1+.046*cos(t*18),.91*crosswind+flutter)
-	brake.basis = Basis(Vector3.RIGHT*lift,upright*lift,Vector3(0,flutter,1)*spread)
+	var t:=maxf(0,1.5-remaining)
+	var raised:=smoothstep(0,.194,t)*smoothstep(0,.164,remaining)
+	brake.rotation.z=lerpf(-PI*.5,-.085,raised)
 
 static func _batch(p:Batch) -> Dictionary:
 	for i in p.colors.size():
@@ -162,6 +156,10 @@ static func arch(p:Batch,x:float,y:float,s:float,width:float,r:float,c:Color):
 
 static func _body() -> Dictionary:
 	var p:=Batch.new()
+	shell(p,false)
+	return _batch(p)
+
+static func shell(p:Batch,recovery:bool):
 	var glass:=Color("344653")
 	var primer:=Color("79785d")
 	var lip:=Color("b6ada0")
@@ -190,7 +188,7 @@ static func _body() -> Dictionary:
 		plate(p,Vector3(.09,.761,.897*s),X*.621,Y*.302,INK)
 		plate(p,Vector3(.09,.761,.904*s),X*.596,Y*.281,primer if s>0 else BLUE)
 		plate(p,Vector3(-.311,.946,.916*s),X*.093,Y*.029,INK)
-		seal(p,Vector3(.357,.763,.918*s),Z*s,Y,.175)
+		if s<0:seal(p,Vector3(.357,.763,.918*s),Z*s,Y,.175)
 		p.box(Vector3(.092,.392,.883*s),Vector3(1.476,.061,.229),STEEL)
 		wear(p,Vector3(-.39,.497,.923*s),X*.557,Y*.097,RUST)
 		wear(p,Vector3(-1.89,.921,.894*s),X*.41,-Y*.079,RUST)
@@ -232,7 +230,7 @@ static func _body() -> Dictionary:
 	p.band(deck(.854,2.331,.955,.891,.093),hood,BLUE)
 	p.cap(hood,BLUE)
 	var slope:=Vector3(1,-.045,0)
-	seal(p,Vector3(1.63,1.087,.112),Z.cross(slope).normalized(),slope.normalized(),.364)
+	Board.ticket(p,Vector3(1.68,1.093,.082),slope*.416,Z*.329,2)
 	for s:float in [-1.,1.]:
 		plate(p,Vector3(1.573,1.082,.662*s),slope*.633,Z*.014,lip)
 		for i in 3:
@@ -252,7 +250,7 @@ static func _body() -> Dictionary:
 	for s:float in [-1.,1.]:
 		p.box(Vector3(2.421,.491,.451*s),Vector3(.106,.241,.092),INK)
 		plate(p,Vector3(2.186,.887,.916*s),X*.067,Y*.031,ORANGE)
-	# Ribbed open bed with a strapped brake parcel at the headboard,
+	# Ribbed open bed with a hose roll at the headboard,
 	# spare utility wheel, battered jerry cans and planked side rails.
 	p.box(Vector3(-1.521,.632,0),Vector3(1.65,.106,1.67),STEEL)
 	for i in 10:plate(p,Vector3(-1.491,.694,.133*i-.598),X*.784,Z*.024,IRON)
@@ -267,6 +265,12 @@ static func _body() -> Dictionary:
 		_tube(p,Vector3(-.811,1.092,.694*s),Vector3(-.813,1.654,.651*s),.042,STEEL,4)
 		wear(p,Vector3(-2.298,1.112,.836*s),X*.493,Z*.038*s,RUST)
 	_tube(p,Vector3(-.813,1.654,-.681),Vector3(-.813,1.654,.681),.039,STEEL,4)
+	if recovery:
+		p.verts=Transform3D(Basis.IDENTITY.scaled(Vector3.ONE*UNIT),Vector3.ZERO)*p.verts
+		return
+	_tube(p,Vector3(-2.315,1.249,-.869),Vector3(-2.315,1.249,.869),.05,STEEL,7)
+	for side:float in [-1.,1.]:
+		_tube(p,Vector3(-2.315,1.064,.779*side),Vector3(-2.315,1.25,.779*side),.048,RUST,4)
 	var hub:=Vector3(-1.767,.942,-.184)
 	_tube(p,hub-Y*.241,hub,.381,RUBBER,14)
 	disk(p,hub+Y*.011,Y,.196,GOLD,12)
@@ -281,30 +285,17 @@ static func _body() -> Dictionary:
 	for s:float in [-1.,1.]:
 		_tube(p,Vector3(-1.073,1.214,.269*s),Vector3(-1.073,1.214,.352*s),.161,IRON,9)
 	p.verts=Transform3D(Basis.IDENTITY.scaled(Vector3.ONE*UNIT),Vector3.ZERO)*p.verts
-	return _batch(p)
 
-# Each gore curves over the crown and back underneath the high outer lip.
-# Two rows of shrouds share the same local origin as the packed fabric.
-static func _cloth() -> Dictionary:
-	var p := Batch.new()
-	var sections := [
-		Vector2(.033,.179),Vector2(-.212,.291),Vector2(-.278,.483),
-		Vector2(-.18,.664),Vector2(.113,.714),Vector2(.191,.696)]
-	var previous := PackedVector3Array()
-	for i in 6:
-		var panel := PackedVector3Array()
-		var z := (i-2.5)*.211
-		for xy in sections:
-			panel.append(Vector3(xy.x+z*z*.382,xy.y-z*z*.584,z))
-		if i>0:
-			for j in sections.size()-1:
-				var paint := BONE if i%2==0 else ORANGE
-				if j==sections.size()-2: paint=RUST
-				p.quad(previous[j],previous[j+1],panel[j+1],panel[j],paint)
-		if i in [0,5]:
-			for j in sections.size()-1:
-				_tube(p,panel[j],panel[j+1],.017,RUST,4)
-			_tube(p,Vector3.ZERO,panel[0],.018,BONE,4)
-			_tube(p,Vector3.ZERO,panel[5],.016,INK,4)
-		previous = panel
+static func _board() -> Dictionary:
+	var p:=Batch.new()
+	p.box(Y*.119,Vector3(.019,.237,.483),IRON)
+	for s:float in [-1.,1.]:
+		var face:=Vector3(s*.011,.12,0)
+		plate(p,face,Y*.097,Z*.227,BONE)
+		for z:float in [-.195,-.086,.023,.132]:
+			var a:=face+Z*z-Y*.097+X*s*.003
+			var b:=a+Y*.194+Z*.046
+			p.quad(a,a+Z*.046,b+Z*.046,b,ORANGE)
+		wear(p,face+X*s*.005-Y*.097+Z*.074,-Z*.103,Y*.034,IRON)
+		p.box(Vector3(0,.024,.178*s),Vector3(.031,.064,.051),STEEL)
 	return _batch(p)

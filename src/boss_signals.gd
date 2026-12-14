@@ -12,7 +12,7 @@ static func claim(game, e: Dictionary) -> Dictionary:
 	var id: int = e.get("claim",-1)
 	if id < 0 or e.warning <= 0 or e.has("drought_line") or e.get("machine")!="jack": return {}
 	var w: Dictionary = game._wreck(id)
-	if w.is_empty() or w.owner >= 0 or w.hooked: return {}
+	if not game.rules.liftable(game,e,w):return {}
 	return w
 
 
@@ -101,8 +101,8 @@ static func _jack(layer, e: Dictionary, w: Dictionary, time: float) -> void:
 	for i in 17:
 		var u := i/16.
 		cable.append(start.lerp(end,u)+Vector2(0,32.*slack*u*(1.-u)))
-	layer.draw_polyline(cable,layer.INK,5,true)
-	layer.draw_polyline(cable,layer.EMBER,3,true)
+	layer.draw_polyline(cable,layer.INK,3,true)
+	layer.draw_polyline(cable,layer.EMBER,1.5,true)
 	for i in range(floori(time*12.)%4,16,4):
 		layer.draw_line(cable[i],cable[i+1],layer.LIGHT,2,true)
 	# Jaws close around the exact value plate, leaving the click target open.
@@ -112,8 +112,8 @@ static func _jack(layer, e: Dictionary, w: Dictionary, time: float) -> void:
 		var top := corner-Vector2(0,14)
 		var bottom := corner+Vector2(0,14)
 		var jaw := PackedVector2Array([top-lip,top,bottom,bottom-lip])
-		layer.draw_polyline(jaw,layer.INK,5,true)
-		layer.draw_polyline(jaw,layer.GOLD,2,true)
+		layer.draw_polyline(jaw,layer.INK,3,true)
+		layer.draw_polyline(jaw,layer.GOLD,1.35,true)
 
 
 static func wake(e: Dictionary, u: float) -> PackedVector2Array:

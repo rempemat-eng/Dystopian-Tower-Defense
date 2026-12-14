@@ -555,6 +555,7 @@ func _trace(tower: Dictionary, enemy: Dictionary, source: Dictionary, extra: Str
 		"tower_id": tower.id, "target_id": enemy.id, "level": tower.level,
 		"branch": tower.branch, "radius": radius,
 		"jump": not source.is_empty(), "origin_flying": origin.type == "kite",
+		"origin_flight":origin.get("flight",1.),"flight":enemy.get("flight",1.),
 		"height": origin.get("height",0.), "target_height": enemy.get("height",0.),
 		"tx": enemy.x, "tz": enemy.z, "flying": enemy.type == "kite"
 	})

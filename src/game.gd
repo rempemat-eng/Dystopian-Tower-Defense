@@ -423,9 +423,9 @@ func toggle_sweep() -> bool:
 func contested(w:Dictionary)->bool:
 	if w.owner>=0 or w.hooked or not rules.can_collect(self,w):return true
 	for e in enemies:
-		if (e.type!="scrapper" and e.type not in HEAVIES and not (e.get("claims_load",false) and not e.attempted)) or e.get("burrowed",false) or e.get("afloat",false):continue
+		if (e.type!="scrapper" and e.type not in HEAVIES and not (e.get("claims_load",false) and not e.attempted)) or e.get("afloat",false):continue
 		var at := map.traffic.wreck_distance(e,w)
-		if e.distance<at and e.distance>=at-APPROACH and _shares_road(e,w):return true
+		if e.distance<at and e.distance>=at-APPROACH and not map.gallery(e,at) and _shares_road(e,w):return true
 	return false
 
 func _sweep():
@@ -472,7 +472,11 @@ func _position(enemy: Dictionary) -> void:
 		var i:=clampi(distances.bsearch(d)-1,0,path.size()-2)
 		# Cruise above the highest gantry and bridge. Arc length remains
 		# the ground projection so no camera change alters a leak time.
-		enemy.height=2.55
+		var from_strip:=minf(d,distances.back()-d)
+		var ascent:=smoothstep(0.,3.71,maxf(0.,from_strip))
+		var apron:float=map.airfield.get("high",.06) if d<distances.back()*.5 else .06
+		enemy.flight=ascent
+		enemy.height=lerpf(apron,2.55,ascent)
 		var p:=path[i].lerp(path[i+1],inverse_lerp(distances[i],distances[i+1],d))
 		enemy.x=p.x
 		enemy.z=p.y
@@ -615,6 +619,9 @@ func _drive(e: Dictionary) -> float:
 	if e.type == "boss":
 		if not e.warning:e.erase("call_spent")
 		_boss(e)
+		if e.has("claim") or e.get("fold_time",0.)>0:
+			e.fold_time=maxf(0.,e.get("fold_time",0.)-TICK)
+			return 0.
 	if e.hook != -1:
 		e.hook_time += TICK
 		if e.hook_time + 0.000001 < e.get("hook_seconds",hook_seconds): return 0.0
@@ -634,7 +641,7 @@ func _drive(e: Dictionary) -> float:
 	if e.warning > 0: factor = minf(factor,0.2)
 	if e.tow >= 0: factor = minf(factor,0.45)
 	for w in wrecks:
-		if e.burrowed or e.get("afloat",false) or w.hooked or not _shares_road(e,w): continue
+		if e.get("gallery",false) or map.gallery(e,map.traffic.wreck_distance(e,w)) or e.get("afloat",false) or w.hooked or not _shares_road(e,w): continue
 		var gap:float = map.traffic.wreck_distance(e,w)-e.distance
 		if gap > 0 and gap <= 1.7 and e.type == "scrapper" and not wet and not e.attempted and w.owner == -1:
 			_start_hook(e,w)
@@ -662,13 +669,15 @@ func _cross(e: Dictionary, next: float) -> void:
 	for i in range(wrecks.size()-1,-1,-1):
 		var w := wrecks[i]
 		var at := map.traffic.wreck_distance(e,w)
-		if e.get("burrowed",false) or not _shares_road(e,w) or w.owner != -1 or e.distance >= at or next < at: continue
+		if map.gallery(e,at) or not _shares_road(e,w) or w.owner != -1 or e.distance >= at or next < at: continue
 		if e.type in HEAVIES:
 			if w.erase("protected"):continue
 			wrecks.remove_at(i)
 			pickups.crushed += 1
 			_signal("crush",w,w.value)
-			if e.type == "boss" and not e.has("machine"): e.armor = maxi(4, e.armor)
+			if e.type=="boss" and not e.has("machine") and not e.get("doors_spent",false):
+				e.armor+=4
+				e.doors_spent=true
 		elif w.get("gross",w.value)<WRECK_CAP and not w.passed.has(e.id):
 			w.passed[e.id] = true
 			var old:int=w.value
@@ -687,7 +696,7 @@ func _jam(e: Dictionary) -> void:
 	if not e.was_jammed and not e.jammed and e.horn <= 0 and absf(e.x) <= -VISIBLE_FROM:
 		_signal("jam",e)
 		e.horn = 2.5
-	# A single brake sail opens on first contact. Momentum from a
+	# A striped tailboard rises on first contact. Momentum from a
 	# heavy can still push the Buggy, and immunity suppresses braking.
 	if wave>=3 and e.type=="buggy" and not e.chute_used and e.delay<DELAY_LIMIT and absf(e.x)<=-VISIBLE_FROM:
 		e.chute=1.5
@@ -729,7 +738,8 @@ func _advance_vehicle(e:Dictionary,next:float):
 	if next < _distances.back():
 		_position(e)
 		if e.type=="crawler":
-			e.burrowed = e.exposed <= 0 and map.soft(e.segment)
+			e.gallery = map.gallery(e,next)
+			e.burrowed = e.exposed <= 0 and e.gallery
 		if e.tow >= 0:
 			var w := _wreck(e.tow)
 			# Reel the wreck past one side of the Picker and keep its badge
@@ -771,7 +781,7 @@ func _kill(enemy: Dictionary) -> void:
 	for source in enemy.get("markers", []):
 		source.marks = source.get("marks", 0) + 1
 		_update_sold(source)
-	events.append({"kind":"kill","tag_bonus":enemy.marked,"flying":enemy.type=="kite",
+	events.append({"kind":"kill","tag_bonus":enemy.marked,"flying":enemy.type=="kite","flight":enemy.get("flight",1.),
 		"x":enemy.x,"z":enemy.z,"height":enemy.get("height",0.),"value":enemy.reward+enemy.marked})
 	var wreck := {}
 	if enemy.type == "hauler":

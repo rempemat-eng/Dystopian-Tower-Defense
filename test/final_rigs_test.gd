@@ -43,7 +43,7 @@ func _boss(key:String,slot:int):
 	rigs.sync(game,0)
 	rigs.sync(game,.6)
 	var rig:Rigs.Rig=rigs.instances[e.id]
-	check(rig.plates.size()==4 and rig.plates[3].visible,"Four bolted plates on "+key)
+	check(rig.plates.size()==(8 if key=="jack" else 4) and rig.plates[3].visible,"Four bolted plates on "+key)
 	if key=="":
 		check(rig.machine==null and rig.head!=null,"Pass keeps its original Toll collector")
 		return

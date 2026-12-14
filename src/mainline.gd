@@ -1,4 +1,5 @@
 extends RefCounted
+const Ticket = preload("res://src/dispatch.gd")
 ## Block 01. The route marker and six-wheel pump truck carry the same
 ## pressure flange and two-tone waterline as the depot's stamped seal.
 const P = preload("res://src/props.gd")
@@ -126,7 +127,7 @@ static func _chassis(p:P):
 			var hub := Vector3(x,.298,0)
 			# The axle keeps round sidewalls after the cabinet is fitted.
 			var start:=p.verts.size()
-			Works.wheel(p,hub,side,.291,.394,.681,DULL,20)
+			Works.wheel(p,hub,side,.291,.394,.681,DULL,17)
 			Shop.disk(p,hub+z*.699,z,.087,OXIDE,10)
 			Shop.disk(p,hub+z*.713,z,.054,CHROME,8)
 			for bolt in 6:
@@ -155,7 +156,12 @@ static func _cab(p:P):
 	Works.press(p,Vector3(.684,.802,0),Vector3(.804,.324,1.081),FIRE,.034)
 	Works.screen(p,Vector3(.697,1.095,0),Vector3(.755,.304,1.045),.103,OXIDE)
 	Works.press(p,Vector3(.657,1.279,0),Vector3(.849,.111,1.128),FIRE,.032)
-	p.box(Vector3(.654,1.339,.214),Vector3(.764,.014,.191),IVORY)
+	Ticket.ticket(p,Vector3(.655,1.344,.259),X*.25,Z*.164,0)
+	for i in 2:
+		for side:float in [-1.,1.]:
+			var pin:=Vector3(-.73+.478*i,1.423,.449*side)
+			Steel._shaft(p,pin-X*.182,pin+X*.182,.038,IRON,-1,5)
+			Shop.wear(p,pin+Y*.04-X*.103,X*.086,Z*.037,RUST)
 	p.box(Vector3(1.099,1.255,0),Vector3(.124,.069,1.151),OXIDE)
 	Steel._brace(p,Vector3(1.073,.967,0),Vector3(.989,1.22,0),.032,IRON)
 	# A stamped air intake occupies the offside half of the cab roof.

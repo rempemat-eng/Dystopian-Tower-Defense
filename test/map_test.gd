@@ -51,7 +51,7 @@ func _initialize():
 	for i in Road.MAPS.size():
 		var g:=Game.new(i)
 		check(g.map.buildable(g.map.start_site),"Starter on open land")
-		check(g.map.sky.back()==g.map.road.back() and g.map.ridge.back()==g.map.road.back(),"Routes terminate at the same depot")
+		check(g.map.sky.back()==g.map.ridge.back() and g.map.sky.back().distance_to(g.map.road.back())<6.2,"Both approaches serve the depot landing")
 		for row in g.waves:
 			for code in row.formation.replace(" ",""):
 				if not g.convoy.has(code):check(false,"Unknown vehicle "+code)

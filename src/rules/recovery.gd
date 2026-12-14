@@ -64,9 +64,11 @@ static func _return_buggy(g, e: Dictionary, wreck: Dictionary) -> void:
 	# spent delay budget, active slows and any local accounting flags.
 	var buggy: Dictionary = g.convoy.r
 	e.erase("name")
+	var old_hp:int=e.hp
+	var fraction:=clampf(float(e.hp)/maxi(1,e.max_hp),0.,1.)
 	e.merge(buggy, true)
-	e.hp = maxi(1, roundi(buggy.hp * g.waves[g.wave - 1].scale))
-	e.max_hp = e.hp
+	e.max_hp = maxi(1, roundi(buggy.hp * g.waves[g.wave - 1].scale))
+	e.hp = maxi(1, mini(old_hp,roundi(fraction*e.max_hp)))
 	g._signal("returned", e)
 
 

@@ -36,7 +36,7 @@ static func _pressure(g, lane: Array) -> void:
 	for i in range(lane.size() - 1, -1, -1):
 		var e: Dictionary = lane[i]
 		var pushing := false
-		if rear and e.distance - rear.distance <= gap(g, rear, e) + 0.21:
+		if rear and rear.get("gallery",false)==e.get("gallery",false) and e.distance - rear.distance <= gap(g, rear, e) + 0.21:
 			g._jam(e)
 			g._jam(rear)
 			if push > e.velocity and e.hook == -1 and not e.warning and not g._wet(e) and not cancel_shunt(g,rear):

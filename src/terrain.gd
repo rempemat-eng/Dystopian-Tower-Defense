@@ -267,8 +267,8 @@ func _border():
 	geology.escarpment(b,Vector3(31.,-.065,-12.91),Vector3(-31.,-.065,-13.44),2.78,sand)
 	geology.escarpment(b,Vector3(-31.,-.066,14.583),Vector3(31.,-.066,14.78),1.03,sand)
 	geology.escarpment(b,Vector3(-27.33,-.064,-15.84),Vector3(-26.8,-.064,-3.97),2.86,sand)
-	geology.escarpment(b,Vector3(-26.98,-.064,-.53),Vector3(-27.09,-.064,6.55),2.07,sand)
-	geology.escarpment(b,Vector3(-27.12,-.064,10.43),Vector3(-27.72,-.064,16.9),2.13,sand)
+	geology.escarpment(b,Vector3(-26.98,-.064,2.27),Vector3(-27.09,-.064,6.55),2.07,sand)
+	geology.escarpment(b,Vector3(-27.12,-.064,12.53),Vector3(-27.72,-.064,16.9),2.13,sand)
 	geology.escarpment(b,Vector3(27.23,-.064,16.67),Vector3(26.884,-.064,-15.72),2.601,sand)
 	# Collapsed sections. These talus fans ease the transition to open sand.
 	for center in [Vector2(-18.5,-9.97),Vector2(-12.3,-9.58),Vector2(-10.5,-9.57),

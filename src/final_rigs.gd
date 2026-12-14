@@ -1,4 +1,5 @@
 extends RefCounted
+const Ticket = preload("res://src/dispatch.gd")
 ## Machinery is fitted to a vehicle at spawn, independent of map selection.
 ## Only the small articulated parts move. The atlas shares all baked meshes.
 const P = preload("res://src/props.gd")
@@ -195,7 +196,7 @@ static func _furnace(p:P):
 	p.box(Vector3(.679,1.456,0),Vector3(.089,.024,.921),IVORY)
 	p.box(Vector3(.29,1.452,0),Vector3(.316,.035,.59),SEA)
 	p.box(Vector3(.531,1.461,0),Vector3(.079,.036,.613),SOOT)
-	Shop.seal(p,Vector3(.32,1.473,0),Y,X,.119)
+	Ticket.ticket(p,Vector3(.32,1.473,0),X*.229,Z*.167,1)
 	Shop.wear(p,Vector3(.785,1.457,.437),-X*.14,-Z*.226,SOOT)
 	Shop.wear(p,Vector3(.204,1.472,.203),X*.147,-Z*.201,STEEL)
 	Shop.wear(p,Vector3(.714,1.471,-.39),-X*.072,Z*.221,OIL)
@@ -222,6 +223,7 @@ static func _comb(p:P):
 		Iron._brace(p,at,at+Vector3(.176,-.279,0),.137,ALLOY if i%3==0 else STEEL)
 		p.box(at+Vector3(.192,-.25,0),Vector3(.138,.058,.142),STEEL if i==4 else ALLOY)
 		Shop.disk(p,at+Vector3(.118,.068,0),X,.026,INK,5)
+		Shop.plate(p,at+Vector3(.261,-.243,0),Y*.012,Z*.064,IVORY)
 
 static func _embers(p:P):
 	for side in [-1,1]:
@@ -275,7 +277,7 @@ static func _switcher(p:P):
 		Shop.wear(p,Vector3(.941,.692,.747*side),-X*.273,-Y*.121,OIL)
 		Shop.wear(p,Vector3(-.202,1.461,.662*side),-X*.273,-Y*.085,STEEL)
 	p.box(Vector3(-.174,1.471,.163),Vector3(.514,.046,.273),DEEP)
-	Shop.seal(p,Vector3(-.178,1.5,.162),Y,X,.143)
+	Ticket.ticket(p,Vector3(-.178,1.5,.162),X*.24,Z*.156,2)
 	Shop.wear(p,Vector3(-.914,1.517,.476),X*.419,-Z*.131,BRICK)
 	Shop.wear(p,Vector3(-.778,1.517,-.488),X*.213,Z*.093,STEEL)
 	for z in [-.444,.444]:
@@ -321,13 +323,15 @@ static func _truss(p:P):
 
 static func _magnet(p:P):
 	for z in [-.073,.073]:
-		Works.tube(p,Z*z,Z*z-Y*.533,.023,INK,5)
+		Works.tube(p,Z*z,Z*z-Y*.533,.023,INK,4)
 		for x in [-.257,.257]:
 			Iron._brace(p,Z*z-Y*.39,Vector3(x,-.625,2.*z),.045,STEEL)
-	Iron._drum(p,-Y*.809,.225,.447,DEEP,.313,12)
+	Iron._drum(p,-Y*.809,.225,.447,DEEP,.313,10)
 	Iron._drum(p,-Y*.752,.092,.466,TANGERINE,.415,12)
 	Iron._drum(p,-Y*.844,.081,.458,INK,-1,12)
 	Iron._drum(p,-Y*.589,.082,.166,BLUE)
+	Shop.disk(p,Vector3(0,-.778,.459),Z,.041,ALLOY,7)
+	Shop.wear(p,Vector3(.087,-.769,.452),-X*.139,-Y*.064,STEEL)
 	for i in 6:
 		var at:=X.rotated(Y,i*TAU/6)
 		Works.tube(p,at*.407-Y*.781,at*.262-Y*.606,.043,INK,4)
@@ -448,10 +452,10 @@ static func _wheelhouse(p:P):
 		# Each funnel carries the bright orange flood-service band.
 		var flue_start:=p.verts.size()
 		var foot:=Vector3(-.923,.786,.426*side)
-		Works.tube(p,foot,foot+.464*Y,.161,INK,12)
-		Works.tube(p,foot+Y*.46,foot+Y*.676,.169,TANGERINE,12)
-		Works.tube(p,foot+Y*.666,foot+Y*.759,.17,IVORY,12)
-		Works.collar(p,foot+Y*.756,.111,.164,INK,12)
+		Works.tube(p,foot,foot+.464*Y,.161,INK,10)
+		Works.tube(p,foot+Y*.46,foot+Y*.676,.169,TANGERINE,10)
+		Works.tube(p,foot+Y*.666,foot+Y*.759,.17,IVORY,10)
+		Works.collar(p,foot+Y*.756,.111,.164,INK,10)
 		Shop.disk(p,foot+Y*.87,Y,.138,OIL)
 		Works.turning_radius(p,flue_start,foot,Works.BOSS_SIZE.z)
 		# Short chafe guards on the gunwales wear through to the iron.
@@ -479,6 +483,11 @@ static func _wheelhouse(p:P):
 		Iron._brace(p,Vector3(.246,1.198,.223*side),Vector3(.327,1.414,.223*side),.036,IVORY)
 	Works.press(p,Vector3(-.173,1.467,0),Vector3(1.108,.129,1.296),IVORY,.039)
 	Works.press(p,Vector3(-.195,1.554,0),Vector3(.974,.088,1.157),TANGERINE,.032)
+	Ticket.ticket(p,Vector3(-.046,1.61,-.084),X*.203,Z*.131,3)
+	var mast:=Vector3(-.441,1.608,.295)
+	Works.tube(p,mast,mast+Y*.37,.024,STEEL,4)
+	Iron._drum(p,mast+Y*.256,.085,.069,GOLD,-1,6)
+	Iron._brace(p,mast+Y*.174-X*.125,mast+Y*.174+X*.125,.022,STEEL)
 	p.box(Vector3(-.437,1.605,0),Vector3(.157,.043,1.098),IVORY)
 	Shop.wear(p,Vector3(-.481,1.628,.53),X*.101,-Z*.265,OIL)
 	Shop.wear(p,Vector3(.245,1.602,.23),-X*.13,Z*.279,BRICK)
@@ -537,7 +546,15 @@ static func _skiff(p:P):
 	p.box(Vector3(.328,.755,.12),Vector3(.157,.027,.165),PETROL)
 	p.box(Vector3(.327,.769,.119),Vector3(.122,.022,.131),STEEL)
 	Shop.wear(p,Vector3(.458,.747,-.219),-X*.124,Z*.148,SOOT)
-	Shop.seal(p,Vector3(.293,.748,-.094),Y,X,.108)
+	Ticket.ticket(p,Vector3(.293,.753,-.094),X*.108,Z*.091,9)
+	# Stern drive protected by a cage. The ring stays above the lane
+	# in travel position, just below the waterline when afloat.
+	var stern:=Vector3(-.932,.196,0)
+	Works.tube(p,stern+X*.091,stern,.061,STEEL,5)
+	p.band(Iron._loop(stern,-X,.13,12),Iron._loop(stern,-X,.154,12),INK)
+	for i in 3:
+		var spoke:=Y.rotated(X,i*TAU/3.)
+		Iron._brace(p,stern-X*.017,stern-X*.017+spoke*.121,.034,ALLOY)
 	for side:float in [-1.,1.]:
 		p.box(Vector3(.137,.615,.251*side),Vector3(.031,.182,.025),PETROL)
 		p.box(Vector3(.821,.487,.122*side),Vector3(.082,.073,.091),IVORY)
@@ -545,16 +562,16 @@ static func _skiff(p:P):
 		# Low stainless spray rail on the after deck.
 		var a:=Vector3(-.743,.456,.264*side)
 		var b:=a+.612*X
-		Works.tube(p,a,a+.122*Y,.013,STEEL,5)
-		Works.tube(p,b,b+.122*Y,.013,STEEL,5)
+		Works.tube(p,a,a+.122*Y,.013,STEEL,4)
+		Works.tube(p,b,b+.122*Y,.013,STEEL,4)
 		Works.tube(p,a+.122*Y,b+.122*Y,.014,ALLOY,5)
 	# Segmented life belt lashed to the service locker.
 	var center:=Vector3(-.407,.524,0)
-	var low:=p.ring(center.x,center.y,0,.222,.222,20)
-	var high:=p.ring(center.x,center.y+.062,0,.214,.214,20)
-	var inner:=p.ring(center.x,center.y+.071,0,.133,.133,20)
-	for i in 20:
-		var paint:=IVORY if i%5==1 else TANGERINE
+	var low:=p.ring(center.x,center.y,0,.222,.222,16)
+	var high:=p.ring(center.x,center.y+.062,0,.214,.214,16)
+	var inner:=p.ring(center.x,center.y+.071,0,.133,.133,16)
+	for i in 16:
+		var paint:=IVORY if i%4==1 else TANGERINE
 		p.quad(low[i-1],low[i],high[i],high[i-1],paint)
 		p.quad(high[i-1],high[i],inner[i],inner[i-1],paint)
 		p.quad(inner[i-1],inner[i],inner[i]-Y*.071,inner[i-1]-Y*.071,paint)
@@ -565,11 +582,12 @@ static func _axles(p:P):
 			Works.wheel(p,Vector3(x,.159,0),side,.161,.19,.351,STEEL,10)
 
 static func _pontoon(p:P):
-	Works.tube(p,-X*.647,X*.647,.147,INDIGO,12)
+	Works.tube(p,-X*.647,X*.647,.147,INDIGO,10)
 	for side:float in [-1.,1.]:
-		Iron._shaft(p,X*.643*side,X*.857*side,.148,INK,.073,10)
-		Works.tube(p,X*.399*side,X*.476*side,.153,TANGERINE,10)
+		Iron._shaft(p,X*.643*side,X*.857*side,.148,INK,.073,8)
+		Works.tube(p,X*.399*side,X*.476*side,.153,TANGERINE,8)
 		p.box(Vector3(.319*side,.072,-.206),Vector3(.059,.046,.35),ALLOY)
 	p.box(Vector3(0,.139,0),Vector3(.627,.038,.071),IVORY)
 	Shop.wear(p,Vector3(.295,.162,.032),-X*.162,-Z*.057,INDIGO)
+	Shop.wear(p,Vector3(.429,.15,.034),-X*.085,-Z*.06,ALLOY)
 	p.box(Vector3(-.101,.014,.143),Vector3(.194,.063,.021),OIL)

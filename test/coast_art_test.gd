@@ -42,6 +42,18 @@ func _geometry(coast:Coast):
 	for entry in map.SCENERY:
 		var p:Vector3=coast.machine[entry[0]]
 		_check(Vector2(p.x,p.z)==entry[1] and not map.buildable(entry[1]),"Reserved site for "+entry[0])
+	# Both flight levels are at apron height near landing and launch.
+	# All low flight samples need lateral clearance at those ends.
+	for route in [map.sky,map.ridge]:
+		for end in [0,-1]:
+			var margin:=INF
+			for point:Vector2 in route:
+				if point.distance_to(route[end])>3.71:continue
+				margin=minf(margin,map.distance_to_road(point))
+				for entry in map.SCENERY:
+					var local:Vector2=(point-entry[1]).rotated(entry[3])
+					margin=minf(margin,(local.abs()-entry[2]).max(Vector2.ZERO).length())
+			_check(margin>=.93,"Low wing clears the vehicle lanes and storage cradles")
 	var signs:Signs
 	for child in coast.get_children():
 		if child is Signs: signs=child

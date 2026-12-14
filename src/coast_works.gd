@@ -25,6 +25,12 @@ var impellers:Array[Node3D]=[]
 var lamps:Array[Node3D]=[]
 var drums:Array[Node3D]=[]
 var sluice:Node3D
+var receiver:MeshInstance3D
+var aperture:=0.
+
+func receive_order(level:float,dispatched:bool):
+	aperture=clampf(level,0.,1.)
+	receiver.visible=dispatched
 
 func build(surface:Batch,lighting:Batch,anchors:Dictionary):
 	b=surface
@@ -290,6 +296,17 @@ func _gate(p:Vector3):
 	for j in 9:
 		var top:=p+Y*2.732+X*(j-4)*.247
 		b.beam(top-Z*.299,top+Z*.299,.141,.057,STEEL)
+	# The gate operator acknowledges a surge with the same amber mast
+	# as the tug. The drums follow measured water at the outfalls.
+	var foot:=p+Y*2.745-X*.64
+	b.pipe(foot,foot+Y*.811,.04,STEEL,7)
+	b.beam(foot+Y*.48-X*.213,foot+Y*.48+X*.213,.035,.035,INK)
+	b.pipe(foot+Y*.677,foot+Y*.827,.118,OXIDE,8)
+	var lamp:=Batch.new()
+	lamp.pipe(foot+Y*.715,foot+Y*.804,.127,BULB,8)
+	receiver=lamp.finish("DispatchReceived",true)
+	add_child(receiver)
+	receiver.hide()
 	var deck:=p+Y*2.744
 	rail(b,deck-X*.879-Z*.356,deck+X*.879-Z*.356)
 	b.beam(deck-X*1.01+Z*.478,deck+X*1.01+Z*.478,.124,.422,INK)
@@ -448,9 +465,9 @@ func advance(time:float):
 		fan.basis=Basis(X,Signs.RISE,Signs.FACE)*Basis(Z,-time*1.672)
 	for i in lamps.size():
 		lamps[i].rotation.y=-(.732+i*1.25+time*(.578+.144*i))
-	sluice.position.y=1.24+.179*sin(time*.382)
+	sluice.position.y=1.083+.452*aperture+.014*sin(time*.382)
 	for i in drums.size():
-		drums[i].rotation.z=sin(time*.382)*(.77 if i else -.77)
+		drums[i].rotation.z=(aperture*2.58+.067*sin(time*.382))*(1. if i else -1.)
 
 func _harbour_lamp(p:Vector3):
 	b.block(p+Y*.152,Vector3(.696,.398,.738),.119,INK)

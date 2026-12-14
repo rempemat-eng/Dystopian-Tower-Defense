@@ -625,7 +625,7 @@ func _vehicle(e: Dictionary, time: float, dt: float) -> void:
 		elif e.type=="tipper":
 			rig.tipper = rig.head.get_parent()
 		if e.type=="boss":
-			for i in 4:
+			for i in (8 if e.get("machine")=="jack" else 4):
 				var panel := fittings.plate()
 				panel.visible = false
 				rig.head.add_child(panel)
@@ -649,12 +649,12 @@ func _vehicle(e: Dictionary, time: float, dt: float) -> void:
 	var roll := .034*sin(phase*.61) + turn*(.55 if e.type!="bike" else -1.85)
 	var h := .054 + sin(phase)*.019 - impact*.032
 	if e.type == "kite":
-		h = 1.7+.16*sin(time*3+e.id) - impact*.09
+		h=lerpf(.024,1.7+.16*sin(time*3+e.id)-impact*.09,e.get("flight",1.))
 		roll = .094*sin(time*3+e.id) - turn*1.93
 	elif e.type == "crawler":
-		rig.submerged = move_toward(rig.submerged,1.0 if e.burrowed else 0.0,dt*5.0)
+		rig.submerged = move_toward(rig.submerged,1.0 if e.get("gallery",e.burrowed) else 0.0,dt*5.0)
 		h = lerpf(h,-.63,smoothstep(0,1,rig.submerged))
-		pitch += sin(PI*rig.submerged)*(-.185 if e.burrowed else .185)
+		pitch += sin(PI*rig.submerged)*(-.285 if e.get("gallery",e.burrowed) else .285)
 	rig.position = Vector3(e.x,h+e.get("height",0.),e.z)
 	rig.rotation = Vector3(roll,yaw,pitch+e.get("incline",0.))
 	if rig.machine:
@@ -669,16 +669,17 @@ func _vehicle(e: Dictionary, time: float, dt: float) -> void:
 		rig.tipper.advance(e.distance,dt)
 		rig.tipper.bed.material_overlay = glow
 	if e.type=="boss":
-		for i in 4:
+		var stowed:bool=not rig.machine and not e.get("doors_spent",false) and not e.armor
+		for i in rig.plates.size():
 			var panel := rig.plates[i]
-			_active_plate(panel,i,i<e.get("armor",0),dt,rig.machine!=null)
+			_active_plate(panel,i,i<e.get("armor",0),dt,rig.machine!=null,stowed)
 	if e.type!="kite":
 		var width:float = .215 if e.type=="bike" else (.75 if e.type=="boss" else .48)
 		var half:float = .364 if e.type=="bike" else e.length*.58
 		_ground(rig,e.x,e.z,yaw,half,width,.069+e.get("height",0.),e.get("incline",0.))
-		rig.shade.visible = not e.burrowed
+		rig.shade.visible = not e.get("gallery",e.burrowed)
 
-static func _active_plate(panel:MeshInstance3D,index:int,attached:bool,dt:float,flank:=false) -> void:
+static func _active_plate(panel:MeshInstance3D,index:int,attached:bool,dt:float,flank:=false,stowed:=false) -> void:
 	const Coachwork = preload("res://src/coachwork.gd")
 	var side := -1 if index%2==0 else 1
 	var at := Vector3(-.742+.478*floorf(index/2.0),1.429,.449*side)
@@ -689,12 +690,17 @@ static func _active_plate(panel:MeshInstance3D,index:int,attached:bool,dt:float,
 	else:
 		at *= Coachwork.BOSS_SIZE
 		panel.scale = Coachwork.BOSS_SIZE
-	if attached:
+	# Rack lids travel flattened against the tank. A hinge rolls them
+	# outward, with no break in the axis when the head turns mid-fold.
+	if attached or stowed:
 		if not panel.visible:
-			panel.position = at+Vector3(0,.36,.28*side)
-		panel.position = panel.position.lerp(at,1-exp(-dt*12))
-		panel.rotation.x = (1.046 if flank else .499)*side
-	panel.visible = attached
+			panel.position=at+Vector3(0,.156,-.145*side)
+			panel.rotation.x=0.
+		var angle:float=0. if stowed else (1.046 if flank else .954)*side
+		panel.rotation.x=move_toward(panel.rotation.x,angle,dt*2.66)
+		var fold:=1.-absf(sin(panel.rotation.x))
+		panel.position=at+Vector3(0,.156*fold,-.145*side*fold)
+	panel.visible=attached or stowed
 
 # The preinstalled blower occupies ID 0. Its turntable follows the wind
 # control, independent of tower upgrades and weapon target selection.
@@ -745,7 +751,8 @@ func sync(game: Game,time: float) -> void:
 	_frame += 1
 	if scenery:
 		scenery.advance(time)
-		if scenery.has_method("tide"):scenery.tide(game.rules.levels,game.rules.pumped if game.rules.left else -1)
+		if scenery.has_method("tide"):scenery.tide(game.rules.levels,game.rules.pumped if game.rules.left else -1,game.rules.surge>0)
+		if scenery.has_method("returns"):scenery.returns(game.rules.rebuilds)
 		if scenery.has_method("occupancy"):scenery.occupancy(game.towers)
 	else:
 		dust.advance(time)

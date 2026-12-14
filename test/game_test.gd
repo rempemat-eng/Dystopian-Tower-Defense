@@ -72,7 +72,7 @@ func _edge_targets() -> void:
 		var g := Game.new()
 		g.sell(1)
 		g.wave = 8
-		_check(g.build(Vector2(-24.6, .15), type), "Place tower near entry")
+		_check(g.build(Vector2(-23.36, .15), type), "Place tower near entry")
 		g.scrap = g.tower_at(2).upgrade_cost
 		g.upgrade(2)
 		g.start_wave()
@@ -223,8 +223,8 @@ func _salvage():
 	_check(not g.wrecks and not g.ledger.salvage and g.events.any(func(e):return e.kind=="theft"),"Only a Picker reaching depot takes the wreck away")
 	for key in ["h","c","X"]:
 		g=_road()
-		w=_wreck(g)
-		_unit(g,key,11.98)
+		w=_wreck(g,19.)
+		_unit(g,key,18.98)
 		g.step(.1)
 		_check(not g.wrecks and not g.ledger.salvage,"Heavy %s destroys value"%key)
 	g=_road()

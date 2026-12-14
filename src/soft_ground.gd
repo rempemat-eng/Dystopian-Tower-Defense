@@ -44,7 +44,11 @@ static func warning_anchor(zone:Vector2i,path:Array=Map.road,layout=Map) -> Vect
 	return _point(i,path)+edge(i,path)*float(layout.equipment.get("service_offset",1.43))*side
 
 func _ready():
-	var b := Batch.new()
+	var b := preload("res://src/fieldworks.gd").new()
+	if _layout.airfield:
+		const Strip=preload("res://src/air_strip.gd")
+		Strip.strip(b,_layout,true)
+		Strip.strip(b,_layout,false)
 	for zone in _layout.SOFT_ZONES:
 		_wash(b,zone,_layout.road)
 		_warning(b,warning_anchor(zone,_layout.road,_layout))
@@ -62,6 +66,8 @@ func _wash(b:Batch,zone:Vector2i,path:Array):
 	# carries the road paint, brake scars, aggregate and the underlying repairs.
 	var roll := RandomNumberGenerator.new()
 	roll.seed = zone.x*97
+	_ramp(b,path,zone.x,1.)
+	_ramp(b,path,zone.y,-1.)
 	var lane := path.slice(zone.x,zone.y+1)
 	var wear := preload("res://src/asphalt.gd").new(true)
 	wear.tracks(b,lane,.062,Color("504942"),Color("2d2925"),zone.x,true)
@@ -97,6 +103,29 @@ func _wash(b:Batch,zone:Vector2i,path:Array):
 				for j in 2:
 					var tip := a.lerp(z,.23+j*.36)+UP*.011
 					b.line(tip,tip-n*side*.166+along*.085,.054,Color("e5c58a"))
+
+# Flush sliding lids over each end of the inspection ramp. The dark
+# reveal and paired track guides are let into the paving. Surface wheels
+# and trailers keep the full width, even through a posted gallery.
+func _ramp(b:Batch,path:Array,index:int,sign_dir:float):
+	var p:=_point(index,path)+UP*.07
+	var n:=edge(index,path)
+	var t:=UP.cross(n)*sign_dir
+	var hinge:=p+t*.494
+	b.line(p-t*.117,hinge+t*.189,1.554,INK)
+	for i in 4:
+		var seam:=p+t*(.612-i*.126)+UP*.004
+		b.line(seam-n*.743,seam+n*.743,.111,STEEL.lightened(.038*i))
+	for side:float in [-1.,1.]:
+		var a:=p+n*.612*side+UP*.009
+		b.line(a,a+t*.64,.034,Color("a99476"))
+		for i in 3:
+			var tooth:=a+t*.168*i
+			b.line(tooth,tooth+t*.079-n*.131*side,.063,AMBER)
+		var lamp:=p+n*.798*side
+		b.box(lamp,Vector3(.163,.063,.153),STEEL)
+		b.box(lamp+UP*.039,Vector3(.113,.019,.101),Color("ffcc71"))
+		b.line(p+t*.032+n*.629*side+UP*.018,p+t*.032+n*.139*side+UP*.018,.047,ENAMEL)
 
 # A hand-cut hazard sign, the same symbol at every soft-ground entrance.
 func _warning(b:Batch,p:Vector3):

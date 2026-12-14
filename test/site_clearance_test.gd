@@ -52,7 +52,18 @@ func _survey(g:Game, grade:int):
 		var mid:=lane[i].lerp(lane[i+1],.5)
 		check(cab.segment==i and mid.distance_to(Vector2(cab.x,cab.z))<.002,label+" reprojects behind a bend")
 	var wing:=g._make_enemy(g.convoy.k,100)
-	check(wing.height+1.7>4.,label+" flight clears work decks")
+	for duty in [1,10]:
+		g.wave=duty
+		var distances:Array=m.sky_distances if duty<m.high_from else m.ridge_distances
+		var clear:=true
+		for span in distances:
+			wing.distance=span*m.glide_ratio(duty)
+			g._position(wing)
+			if span>=3.71 and span<=distances.back()-3.71:
+				if wing.height+1.7*wing.flight<=4.:clear=false
+			elif span==0. or span==distances.back():
+				check(wing.flight<.001 and not m.buildable(Vector2(wing.x,wing.z)),label+" landing and launch decks reserved")
+		check(clear,label+" cruise clears work decks on both routes")
 
 func vehicle(g:Game, code:String, at:float, grade:int):
 	var unit:=g._make_enemy(g.convoy[code],999,grade)
@@ -89,4 +100,11 @@ func _gallery(stop:int, grade:int):
 	check(g.wrecks.size()==1 and not g.contested(g.wrecks[0]),g.map.title+" load above a gallery is free")
 	crawler.burrowed=false
 	g._cross(crawler,d+.075)
+	check(g.wrecks.size()==1,g.map.title+" sighting through an inspection cut never grants physical contact")
+	g.wrecks.clear()
+	var portal:float=g.map.lengths(grade)[g.map.SOFT_ZONES[0].y]
+	crawler.distance=portal+.01
+	g._position(crawler)
+	g._kill(vehicle(g,"h",portal+.04,grade))
+	g._cross(crawler,portal+.075)
 	check(not g.wrecks and g.pickups.crushed==1,g.map.title+" surface contact can crush")

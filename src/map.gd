@@ -66,6 +66,7 @@ var spans:=[]
 var distances:Array[float]=[0.]
 var lower_distances:Array[float]=[0.]
 var merge:=-1.
+var airfield:Dictionary={}
 var sky:Array[Vector2]=[]
 var sky_distances:Array[float]=[0.]
 var air_ratio:=1.
@@ -106,6 +107,7 @@ func _init(index:=0,custom:Dictionary={}):
 	objective=d.objective
 	_compile(d.road,road,distances)
 	traffic.compile_approaches(self, d)
+	airfield=d.get("airfield",{})
 	_compile(d.sky,sky,sky_distances)
 	_compile(d.ridge,ridge,ridge_distances)
 	air_ratio=distances.back()/sky_distances.back()
@@ -155,6 +157,10 @@ func distance_to_road(p:Vector2) -> float:
 func reason(p:Vector2) -> String:
 	if not p.is_finite() or p.x<bounds.position.x or p.x>bounds.end.x or p.y<bounds.position.y or p.y>bounds.end.y:
 		return outside
+	if airfield:
+		for path in [sky,ridge]:
+			if p.distance_to(Geometry2D.get_closest_point_to_segment(p,path[0],path[0].move_toward(path[16],2.09)))<1.84 or p.distance_to(Geometry2D.get_closest_point_to_segment(p,path[-1],path[-1].move_toward(path[-17],1.89)))<1.84:
+				return "Glider strip"
 	if distance_to_road(p)<clearance: return "Keep the road clear"
 	if BASIN!=Vector2.ZERO and ((p-LAKE)/(BASIN+Vector2(.85,.85))).length()<1: return "Reservoir"
 	var blocked := rules.build_reason(self, p)
@@ -174,6 +180,16 @@ func buildable(p:Vector2) -> bool:
 func soft(segment:int) -> bool:
 	for zone in SOFT_ZONES:
 		if segment >= zone.x and segment < zone.y: return true
+	return false
+
+# A scout can reveal a covered Auger to weapons. Its tracks still run
+# below the road, independently of sight. Query the contact point itself
+# on the tick that crosses a portal instead of using the previous segment.
+func gallery(e:Dictionary,distance:float)->bool:
+	if e.type!="crawler":return false
+	var chain:=lengths(e.get("grade",0))
+	for zone in SOFT_ZONES:
+		if distance>=chain[zone.x] and distance<chain[zone.y]:return true
 	return false
 
 const VALVE_REACH := 2.25

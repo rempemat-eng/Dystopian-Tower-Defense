@@ -102,12 +102,12 @@ static func definition() -> Dictionary:
 	]
 	# Both wing routes launch from the western cut. Their landing strip runs
 	# parallel to the approach to the depot, south of the receiving tower.
-	var path := [points.front(),Vector2(-21,-2.61),Vector2(-16.35,3.49),
+	var path := [Vector2(-28.24,.313),Vector2(-23.16,.408),Vector2(-16.35,3.49),
 		Vector2(-8.45,3.22),Vector2(.79,.02),Vector2(4.2,.48),Vector2(1.14,2.48),
-		Vector2(-7.51,3.89),Vector2(-12.66,6.38),Vector2(-17.42,8.77),DEPOT]
-	var high := [points.front(),Vector2(-21,-2.68),Vector2(-13.39,-7.81),
+		Vector2(-7.51,3.89),Vector2(-12.66,6.38),Vector2(-18.34,10.328),Vector2(-23.18,10.54),Vector2(-28.42,10.54)]
+	var high := [Vector2(-28.24,.313),Vector2(-23.16,.408),Vector2(-18.64,-4.18),Vector2(-13.39,-7.81),
 		Vector2(-2.71,-7.04),Vector2(4.96,-4.56),Vector2(.68,-.72),
-		Vector2(-9.15,4.95),Vector2(-16.61,8.22),DEPOT]
+		Vector2(-9.15,4.95),Vector2(-18.34,10.328),Vector2(-23.18,10.54),Vector2(-28.42,10.54)]
 	return {
 		"rules": preload("res://src/rules/deadwater.gd"),
 		"traffic": preload("res://src/rules/pass_traffic.gd"),
@@ -115,6 +115,7 @@ static func definition() -> Dictionary:
 		"outside": "Outside the pass",
 		"id":"deadwater","title":"Deadwater Pass","start":start_site,"sites":sites,
 		"depot":DEPOT,"road":points,"shoulder":.98,"shoulder_run":6,
+		"airfield":{"high":.679},
 		"sky":path,"ridge":high,"high_from":8,"soft":SOFT_ZONES,"grates":SPILL_SITES,
 		"scenery":SCENERY,"blocks":BLOCKERS,"rocks":CACTI,"reservoir":LAKE,"basin":BASIN,
 		"bounds":Rect2(-25.51,-11.51,51.02,23.02),"clearance":1.94,

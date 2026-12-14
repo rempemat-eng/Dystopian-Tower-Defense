@@ -66,6 +66,7 @@ func _ready():
 	for i in map.sites.size():
 		_foundation(i,_at(map.sites[i]))
 	_yard()
+	_return_bay()
 	fixed_surface=b.finish("SaltAndIron")
 	add_child(fixed_surface)
 	add_child(sunlit.finish("Reflections",true))
@@ -680,6 +681,30 @@ func _gantry(p:Vector3,w:float):
 	trolleys.append(trolley)
 	tracks.append(rail+Y*.258)
 
+# A loose slide is taken to the marked west return bay. Only the
+# uppermost set of runners shows. It never occupies a live road slot.
+var returned_tray:MeshInstance3D
+func _return_bay():
+	var p:=Vector3(-18.687,BED,5.776)
+	b.block(p+Y*.061,Vector3(1.422,.179,1.228),.038,INK)
+	for side:float in [-1.,1.]:
+		b.block(p+Y*.151+Z*.308*side,Vector3(1.13,.147,.099),.022,STEEL)
+		b.block(p+Y*.176+X*.628*side,Vector3(.139,.232,1.157),.029,RED)
+		for i in 4:
+			var tick:=p+Y*.298+X*.566*side+Z*(.234*i-.411)
+			b.line(tick,tick+X*.128*side+Z*.081,.079,CAP)
+	b.block(p+Y*.316-Z*.556,Vector3(.855,.457,.114),.021,STEEL)
+	preload("res://src/dispatch.gd").ticket(b,p+Y*.326-Z*.493,X*.271,-Y*.149,8)
+	var tray:=Batch.new()
+	preload("res://src/exchange_rigs.gd")._ramp(tray)
+	returned_tray=tray.finish("ReturnedSlide")
+	returned_tray.position=p+Y*.281+X*.22
+	add_child(returned_tray)
+	returns(0)
+
+func returns(count:int):
+	returned_tray.visible=count>0
+
 func _yard():
 	# Two dead-end sidings, fed from opposite boundaries. No track
 	# disappears into the higher live freight embankment.
@@ -971,7 +996,7 @@ func _extraction():
 	_trackway([Vector3(32.,ACCESS,-.146),Vector3(19.311,ACCESS,.039),
 		Vector3(17.341,ACCESS,-.09),Vector3(15.71,-.396,-.527),Vector3(13.556,-.082,-1.711)],1.513)
 	_service_gate(Vector3(26.554,ACCESS,-.095),-X)
-	_parking(Vector3(22.142,ACCESS,1.991),3,0)
+	_parking(Vector3(22.142,ACCESS,1.991),1,0)
 	_trackway([Vector3(28.693,ACCESS,-21),Vector3(28.656,ACCESS,-13.49),
 		Vector3(27.889,ACCESS,-11.066),Vector3(26.137,ACCESS,-10.259)],1.571)
 	_service_gate(Vector3(28.681,ACCESS,-14.458),Z)

@@ -37,7 +37,7 @@ const SCENERY=[
 # Dry cells are left between these high-water footprints for docks,
 # service routes and the two independent, buffer-ended sidings.
 const PANS=[
-	[-26.6,-11.6,5.1,4.11,.052,"c55877"],
+	[-26.93,-11.8,4.3,3.79,.052,"c55877"],
 	[-25.41,-1.997,5.32,1.02,.029,"e57a86"],
 	[-17.891,-2.14,1.638,1.15,.201,"d26e7b"],
 	[-20.24,13.198,9.11,2.43,-.009,"ce557d"],
@@ -83,8 +83,9 @@ static func definition() -> Dictionary:
 		"rules":preload("res://src/rules/exchange.gd"),
 		"id":"salt","title":"Salt Exchange","start":SITES[0],"sites":SITES,"backdrop":"res://src/salt.gd",
 		"depot":ROAD.back(),"road":ROAD,"shoulder":.98,"shoulder_run":5,
-		"sky":[ROAD[0],Vector2(-19,-4.2),Vector2(-9,-1.25),Vector2(-3,1.53),Vector2(4,2.06),Vector2(11,4.52),ROAD.back()],
-		"ridge":[ROAD[0],Vector2(-16,-6.25),Vector2(-8,-5.68),Vector2(-2,-3.08),Vector2(4,-1.39),Vector2(12,.45),ROAD.back()],
+		"airfield":{"high":.06,"tow":true,"ground":-.845},
+		"sky":[Vector2(-20.38,-7.683),Vector2(-16.55,-7.891),Vector2(-9,-1.25),Vector2(-3,1.53),Vector2(4,2.06),Vector2(11,4.52),Vector2(21,2.371),Vector2(26.142,2.36)],
+		"ridge":[Vector2(-20.38,-7.683),Vector2(-16.55,-7.891),Vector2(-8,-5.68),Vector2(-2,-3.08),Vector2(4,-1.39),Vector2(12,.45),Vector2(21,2.37),Vector2(26.142,2.36)],
 		"high_from":8,"soft":SOFT_ZONES,"grates":SPILL_SITES,"outside":"Beyond the salt beds",
 		"scenery":SCENERY,"blocks":[0,1,2,3,4,5,6,7,8,9,10],"rocks":[],"reservoir":Vector2.ZERO,"basin":Vector2.ZERO,
 		"bounds":Rect2(-25.7,-11.7,51.4,23.4),"clearance":1.94,

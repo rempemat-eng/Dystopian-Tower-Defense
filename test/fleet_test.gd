@@ -40,11 +40,19 @@ func _budget():
 		var model := rigs.spawn(key)
 		var triangles := 0
 		var surfaces := 0
-		# Charge even hidden parts, such as a packed chute or an idle
+		var ticket:=false
+		# Charge even hidden parts, such as a folded brake board or an idle
 		# warning light. Deploying those parts never adds new geometry.
 		for child:MeshInstance3D in model.find_children("*","MeshInstance3D",true,false):
 			triangles += _triangles(child.mesh)
 			surfaces += child.mesh.get_surface_count()
+			var inks:PackedColorArray=child.mesh.surface_get_arrays(0)[Mesh.ARRAY_COLOR]
+			var expected:=preload("res://src/dispatch.gd").RUST.srgb_to_linear()
+			for color in inks:
+				if absf(color.r-expected.r)<.005 and absf(color.g-expected.g)<.005 and absf(color.b-expected.b)<.005:
+					ticket=true
+					break
+		check(ticket,key+" carries the Board dispatch mark")
 		check(triangles>0 and triangles<=BUDGETS[key][0],"%s: %d triangles"%[key,triangles])
 		check(surfaces>0 and surfaces<=BUDGETS[key][1],"%s: %d surfaces"%[key,surfaces])
 		model.free()

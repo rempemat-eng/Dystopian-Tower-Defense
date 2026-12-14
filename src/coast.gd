@@ -322,7 +322,8 @@ func _staff(p:Vector3):
 
 var _last_levels:Array[float]=[]
 
-func tide(levels:Array,pump:int):
+func tide(levels:Array,pump:int,dispatched:=false):
+	works.receive_order(levels.max(),dispatched)
 	var changed:=pump!=current_pump
 	if changed:
 		current_pump=pump
@@ -866,7 +867,7 @@ func _service():
 	# Each bay has a set of turned loading skids, removable stops and one
 	# uninterrupted strip of hardstand. Loading is possible from either end.
 	b.bay(machine.wash,[TURQUOISE,STEEL,STEEL,OXIDE])
-	for c:Vector3 in [Vector3(-22.6,0.,-10.7),Vector3(22.68,0.,-6.63)]:
+	for c:Vector3 in [machine.cradles,machine.stores]:
 		b.block(c-Y*.065,Vector3(3.809,.084,1.67),.165,INK)
 		for j in 5:
 			var head:=c+X*(j-2.)*.865

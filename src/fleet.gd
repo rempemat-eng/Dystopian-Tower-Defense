@@ -1,4 +1,5 @@
 extends RefCounted
+const Ticket = preload("res://src/dispatch.gd")
 ## Road crews. Geometry is built once per livery, shared between the atlas
 ## portraits and moving traffic. Local +X points down the road.
 const Batch = preload("res://src/props.gd")
@@ -91,6 +92,9 @@ func _rolling(radius:float,axles:Array,bike:=false) -> Dictionary:
 			var across:=Z.cross(tip)*.06
 			wheels.triangle(tip-across,tip+across,Vector3.ZERO,STEEL)
 		wheels.band(far_edge,outer,TAR)
+		for i in 8:
+			var tread:=Y.rotated(Z,i*TAU/8)
+			Shop.plate(wheels,tread*(radius+.002),Z*.057+tread.cross(Z)*.023,tread.cross(Z)*.022,TYRE)
 		for s:float in [-1.,1.]:
 			for i in vertices:
 				var j:=(i+1)%vertices
@@ -159,7 +163,11 @@ func _runner():
 	_box(-.407,.821,0,.617,.115,.214,Color("624639"))
 	_box(-.829,.858,0,.337,.058,.178,RED)
 	_box(-.954,.819,0,.098,.063,.077,AMBER)
-	_bar(Vector3(-.771,1.001,-.251),Vector3(-.771,1.001,.251),.111,CANVAS,8)
+	# Waxed dispatch pouch tied across the carrier.
+	_box(-.771,1.001,0,.314,.245,.531,RED)
+	Shop.plate(p,Vector3(-.931,1.046,0),Y*.064,Z*.243,RUST)
+	Shop.plate(p,Vector3(-.936,1.032,0),Y*.027,Z*.046,STEEL)
+	Ticket.ticket(p,Vector3(-.771,1.128,0),X*.143,Z*.096,1)
 	for s:float in [-1.,1.]:
 		_bar(Vector3(-.738,.346,.089*s),Vector3(-.162,.473,.092*s),.034,STEEL)
 		_bar(Vector3(-.804,.843,.089*s),Vector3(.189,.438,.086*s),.024,RED)
@@ -167,7 +175,7 @@ func _runner():
 		_bar(Vector3(.738,.348,.09*s),Vector3(.453,1.096,.09*s),.032,STEEL)
 		_bar(Vector3(.583,.753,.093*s),Vector3(.442,1.085,.093*s),.044,RUST)
 		_bar(Vector3(.487,1.078,0),Vector3(.408,1.121,.401*s),.023,IRON)
-		_bar(Vector3(-.771,1.001,.103*s),Vector3(-.771,1.001,.146*s),.12,IRON,6)
+		Shop.plate(p,Vector3(-.771,1.129,.171*s),X*.157,Z*.022,IRON)
 		_bar(Vector3(.028,.484,.136*s),Vector3(-.848,.792,.127*s),.045,STEEL)
 	# Raised front mudguard doubles as the headlight's splash screen.
 	var prev:=Vector3(.337,.729,0)
@@ -259,8 +267,7 @@ func _cab(shift:float,enamel:Color):
 		Shop.wear(p,Vector3(1.992,1.176,1.17*s),X*.534,Y*.163,RUST)
 	_box(2.039,2.934,.287,.629,.113,.683,RUST)
 	for i in 4:Shop.plate(p,Vector3(1.891+i*.101,2.999,.289),X*.028,Z*.26,IRON)
-	if shift==0.:
-		Shop.plate(p,Vector3(2.326,2.891,-.407),X*.792,Z*.153,PAINT)
+	Ticket.ticket(p,Vector3(2.221,2.891,-.439),X*.466,Z*.311,3 if shift==0. else 4)
 	Shop.wear(p,Vector3(3.053,2.902,-.257),-X*.374,-Z*.114,RUST)
 	for z:float in [-.809,-.298,0.,.298,.809]:
 		_box(3.06,2.912,z,.119,.079,.086,AMBER)
@@ -318,6 +325,11 @@ func _bowser():
 	for x:float in [-2.741,-1.657,-1.085,-.493]:
 		Shop.plate(p,Vector3(x,1.463,1.061),X*.043,Z*.066,STEEL)
 	var spindle:=Vector3(-2.202,1.582,1.241)
+	var meter:=Vector3(-.892,1.447,1.209)
+	Shop.disk(p,meter,Z,.174,AMBER,9)
+	Shop.disk(p,meter+.011*Z,Z,.122,PAINT,9)
+	Shop.plate(p,meter+.026*Z,X*.019,Y*.081,IRON)
+	Shop.plate(p,spindle+Y*.225+Z*.007,Y*.041,X*.092,STEEL)
 	for i in 10:
 		var a:=Y.rotated(Z,i*TAU/10.)
 		var b:=Y.rotated(Z,(i+1)*TAU/10.)
@@ -374,9 +386,11 @@ func _picker():
 	_box(-2.345,2.123,0,.224,.269,.225,ochre)
 	_bar(Vector3(-2.437,2.058,0),Vector3(-2.286,1.842,0),.053,STEEL)
 	_bar(Vector3(-2.286,1.842,0),Vector3(-2.089,1.946,0),.049,STEEL)
+	_bar(Vector3(-2.229,2.088,0),Vector3(-2.089,1.946,0),.026,AMBER,4)
 	for s:float in [-1.,1.]:
-		_bar(Vector3(-.769,1.591,.421*s),Vector3(-.769,1.591,.578*s),.319,RUST,8)
-		Shop.disk(p,Vector3(-.77,1.59,.598*s),Z*s,.195,IRON,8)
+		Shop.disk(p,Vector3(-2.205,2.813,.299*s),Z*s,.042,RIM,6)
+		_bar(Vector3(-.769,1.591,.421*s),Vector3(-.769,1.591,.578*s),.319,RUST,6)
+		Shop.disk(p,Vector3(-.77,1.59,.598*s),Z*s,.195,IRON,6)
 		Shop.disk(p,Vector3(-1.711,2.984,.398*s),Z*s,.093,STEEL,8)
 		var arm:=Vector3(-.794,1.692,.539*s)
 		var hinge:=Vector3(-1.711,2.994,.225*s)
@@ -390,6 +404,7 @@ func _glider() -> Dictionary:
 	# Cut a fabric delta from unequal replacement gores. Both halves
 	# share the same leading spar, but the port sail is heavily patched.
 	var nose := Vector3(.65,.798,0)
+	_bar(Vector3(-.112,.148,.123),Vector3(.291,.162,.123),.037,CANVAS,4)
 	var tail := Vector3(-.114,.738,0)
 	for side:float in [-1.,1.]:
 		var previous := nose
@@ -422,7 +437,12 @@ func _glider() -> Dictionary:
 			p.quad(e+Y*.004,f0+Y*.004,f0+lip,e+lip,IRON)
 			if i==3:
 				var centre:Vector3=crease.lerp(fold,.53)+Y*.024
-				Shop.seal(p,centre,Y,X,.079)
+				if side>0:
+					Ticket.ticket(p,centre,X*.114,Z*.085,5)
+				else:
+					for j in 5:
+						var stitch:=crease.lerp(fold,j*.194)+Y*.009
+						Shop.plate(p,stitch,X*.013,Z*.004,PAINT)
 			if i==2:
 				var u := (c-d)*.254
 				var v := (last-leading if side<0 else back-seam)*.49
@@ -432,11 +452,11 @@ func _glider() -> Dictionary:
 			# Terminate both struts at the fabric seam, including the
 			# sag of this gore, so the rear stay never crosses the sail.
 			if i==2:
-				_bar(front,Vector3(.147,.164,.119*side),.014,IRON)
-				_bar(Vector3(-.231,.331,.099*side),back,.013,STEEL)
+				_bar(front,Vector3(.147,.164,.119*side),.014,IRON,3)
+				_bar(Vector3(-.231,.331,.099*side),back,.013,STEEL,3)
 			previous = front
 			last = back
-		_bar(nose,previous,.023,IRON)
+		_bar(nose,previous,.023,IRON,3)
 		_bar(Vector3(.13,.15,.143*side),Vector3(.335,.083,.042*side),.027,IRON)
 		_bar(Vector3(-.06,.446,.064*side),Vector3(.21,.274,.116*side),.036,CANVAS)
 		_bar(Vector3(-.132,.212,.056*side),Vector3(.184,.129,.117*side),.041,IRON)
@@ -532,7 +552,9 @@ func _auger() -> Dictionary:
 	_bar(Vector3(-.128,.405,.343),Vector3(-.157,.567,.335),.011,IRON)
 	_bar(Vector3(-.4,.412,-.288),Vector3(-.432,.583,-.288),.019,STEEL,6)
 	_bar(Vector3(-.452,.581,-.288),Vector3(-.419,.581,-.288),.021,TAR,6)
-	Shop.plate(p,Vector3(-.226,.616,.171),X*.186,Z*.049,PAINT)
+	Ticket.ticket(p,Vector3(-.226,.616,.134),X*.158,Z*.094,6)
+	for s:float in [-1.,1.]:
+		Shop.disk(p,Vector3(.031,.582,.164+s*.122),X,.035,AMBER,6)
 	Shop.plate(p,Vector3(-.226,.616,.242),X*.186,Z*.009,PAINT)
 	Shop.wear(p,Vector3(-.434,.62,.311),X*.224,-Z*.079,RUST)
 	var cover:=Shop.deck(-.954,-.468,.418,.302,.043)
