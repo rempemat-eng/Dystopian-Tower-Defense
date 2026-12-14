@@ -6,6 +6,7 @@ const Game = preload("res://src/game.gd")
 const Exchange = preload("res://src/exchange_fx.gd")
 const BossSignals = preload("res://src/boss_signals.gd")
 const FONT = preload("res://art/fonts/barlow-condensed.ttf")
+const KEYLINE := Color("0e1213")
 const INK := Color("181e20")
 const ASH := Color("55585a")
 const SAND := Color("cba573")
@@ -28,6 +29,7 @@ var _density := PackedVector2Array()
 var _weights := PackedFloat32Array()
 var _samples := 0
 var _focus := {}
+var _firing := {}
 var _inspect := -1
 var _rewards: Array[Dictionary] = []
 var _drivers := {}
@@ -88,7 +90,7 @@ static func _muzzle(type: String, level: int) -> Vector2:
 	var mount: Vector3 = MOUNTS[type]
 	var head := 1+.085*(level-1)
 	var base := 1+.17*(level-1)
-	return Vector2(mount.x*head,(mount.y*base+mount.z*head)*sqrt(1.-.75*.75))*32.
+	return Vector2(mount.x*head,(mount.y*base+mount.z*head)*sqrt(1.-.75*.75))*32.*Map.tower_scale()
 
 # One reusable draw surface lets the loose nuts travel over the HUD. No
 # extra objects per kill and no income logic in the animation.
@@ -223,6 +225,7 @@ func _draw() -> void:
 	if not game.spill.is_empty():
 		_wash(game.spill, time)
 	_drivers.clear()
+	_firing.clear()
 	_first.clear()
 	_rest.clear()
 	var prefs = app.get("prefs")
@@ -245,8 +248,18 @@ func _draw() -> void:
 		var p := _point(fx)
 		var t := clampf(fx.age / fx.duration, 0, 1)
 		match fx.kind:
-			"shot": _shot(fx, p, t)
-			"pulse": Exchange.pulse(self,fx,p,t)
+			"shot":
+				if not fx.get("jump",false) and fx.has("tower_id"):
+					# Several traces can coexist. Keep the most recent stroke
+					# even when the pool recycles an older slot out of order.
+					var strength := 1.-smoothstep(.48,1.,t)
+					_firing[fx.tower_id] = maxf(strength,_firing.get(fx.tower_id,0.))
+				_shot(fx,p,t)
+			"pulse":
+				# The axle event records a pad rather than a tower ID.
+				var pad := p.round()
+				_firing[pad] = maxf(1.-smoothstep(.25,.67,t),_firing.get(pad,0.))
+				Exchange.pulse(self,fx,p,t)
 			"returned": Exchange.restart(self,p,t)
 			"crane": Exchange.hoist(self,p,t)
 			"kill": _blast(p - Vector2(0,47 if fx.get("flying",false) else 8)*Map.model_scale(), t, fx.get("flying",false))
@@ -262,7 +275,7 @@ func _draw() -> void:
 	for e in game.enemies:
 		if _heat(e) >= 1.: _vent(e)
 	if _focus: _sight(game.tower_at(app.selected),_focus)
-	for tower in game.towers: _platform(tower)
+	for tower in game.towers: _platform(tower,contrast)
 	for w in game.wrecks:
 		if _drivers.has(w.owner):
 			var driver: Dictionary = _drivers[w.owner]
@@ -273,7 +286,7 @@ func _draw() -> void:
 		if e.type != "boss": continue
 		if e.warning > 0 or e.rush > 0: BossSignals.paint(self,e,time)
 		_health(e,contrast,true)
-	for w in game.wrecks: _wreck(w,_drivers.get(w.owner,EMPTY),time)
+	for w in game.wrecks: _wreck(w,_drivers.get(w.owner,EMPTY),time,contrast)
 	var cursor := to_local(app.cursor)
 	for tower in game.towers:
 		var hovered := cursor.distance_squared_to(_point(tower)+Vector2(19,15)) < 12*12
@@ -287,21 +300,34 @@ func _draw() -> void:
 	for fx in _rewards:
 		if fx.kind in ["kill","strip"]: _reward(fx)
 
-func _platform(tower: Dictionary) -> void:
+# A selected machine carries a wide enamel collar. Only a direct
+# stroke lights the front lip. Jumps and shrapnel do not light a second cab.
+func _platform(tower: Dictionary, contrast: bool) -> void:
 	var p := Map.screen(Vector2(tower.x,tower.z)).round()
-	# A narrow front lip grounds a turret where road dust washes over its
-	# base. The upper half remains open to the model's own contact shadow.
-	var load := _pressure(p)
+	if not _MARGIN.has_point(p):return
+	var selected:bool = app.selected == tower.id
+	var firing:float = _firing.get(p if tower.type=="axle" else tower.id,0.)
+	# A common steel lip separates a tower from the map's idle machinery.
+	# Let the casting speak for itself once the camera closes in.
+	var load := 1. if selected else maxf(Map.fit_boost(),maxf(firing,_pressure(p)))
+	var radius:float = Map.pixels().x*Map.tower_scale()*(.95+.045*(tower.level-1))
 	if load > 0.:
-		var lip := Color("cfd7d0") if app.game.fan else SAND
-		draw_set_transform(p+Vector2(0,5),0,PERSPECTIVE)
-		draw_arc(Vector2.ZERO,22,.38,PI-.38,14,Color(INK,.87*load),5)
-		draw_arc(Vector2.ZERO,22,.38,PI-.38,14,Color(lip,.75*load),2)
+		var lip := LIGHT if not contrast else Color.WHITE
+		var start := .18
+		if selected:
+			start = -.48
+			lip = Color("92f8ff") if contrast else ICE
+		draw_set_transform(p+Vector2(0,2),0,PERSPECTIVE)
+		draw_arc(Vector2.ZERO,radius,start,PI-start,24,Color(KEYLINE,load),7.)
+		draw_arc(Vector2.ZERO,radius,start,PI-start,24,Color(lip,load),4. if selected else 2.5)
+		# Keep the ends in the selection colour during a shot.
+		if firing > 0.:
+			draw_arc(Vector2.ZERO,radius,.21,PI-.21,22,Color(Color.WHITE if contrast else GOLD,firing),5.)
 		draw_set_transform(Vector2.ZERO)
 	if tower.level > 1:
 		var paint := EMBER if tower.branch == 0 else LIGHT
 		for i in tower.level:
-			var pin := p + Vector2(i*7 - floori(3.5*tower.level),20)
+			var pin := p + Vector2(i*7 - floori(3.5*tower.level),roundf(radius*.75))
 			draw_rect(Rect2(pin-Vector2.ONE, Vector2(8,7)), INK)
 			draw_rect(Rect2(pin, Vector2(6,5)), paint)
 			draw_rect(Rect2(pin, Vector2(6,1)), LIGHT)
@@ -329,8 +355,10 @@ static func _priority_axis(priority: String) -> Vector2:
 
 func _sight(t: Dictionary, target: Dictionary) -> void:
 	var base := _point(t).round()
-	var end := Map.actor(target)-Vector2(0,47 if target.type=="kite" else 11)*Map.model_scale()
-	var start := base-Vector2(0,_muzzle(t.type,t.level).y*Map.model_scale())
+	var end := Map.actor(target)-Vector2(0,47. if target.type=="kite" else 11.*Map.vehicle_height())*Map.model_scale()
+	var heading := Vector2(target.x-t.x,target.z-t.z).normalized()
+	var mount := _muzzle(t.type,t.level)*Map.model_scale()
+	var start := base+heading*PERSPECTIVE*mount.x-Vector2(0,mount.y)
 	var dir := start.direction_to(end)
 	if start.distance_squared_to(end)>22*22:
 		draw_line(start,end-dir*15,Color(INK,.78),4)
@@ -357,7 +385,7 @@ func _priority(t: Dictionary, selected: bool, hovered: bool) -> void:
 	if hovered or selected:
 		var caption := _aim_reason(t,target)
 		var width := ceili(FONT.get_string_size(caption,HORIZONTAL_ALIGNMENT_LEFT,-1,14).x)+27
-		var pos := _label_slot(base+Vector2(0,37),width)
+		var pos := _label_slot(base+Vector2(0,maxf(37.,Map.pixels().x*Map.tower_scale()*.8+17.)),width)
 		draw_rect(Rect2(pos-Vector2(0,16),Vector2(width,19)),INK)
 		draw_string(FONT,pos+Vector2(20,-2),caption,HORIZONTAL_ALIGNMENT_CENTER,width-22,14,LIGHT)
 		p = pos+Vector2(10,-7)
@@ -582,7 +610,7 @@ func _vent(e: Dictionary) -> void:
 
 static func _health_fill(high_contrast: bool, slowed: bool) -> Color:
 	if high_contrast: return Color("6ae5ff") if slowed else Color.WHITE
-	return ICE if slowed else Color("f8684d")
+	return Color("90decb") if slowed else Color("f87c5d")
 
 func _free(region: Rect2) -> bool:
 	for r in occupied:
@@ -617,6 +645,7 @@ func _health(e: Dictionary, high_contrast: bool, urgent: bool) -> void:
 	if boss: lift = BossSignals.clearance(e,lift)
 	if e.get("chute",0.0)>0: lift=49.0
 	lift*=Map.model_scale()
+	if e.type!="kite" and not e.burrowed: lift*=Map.vehicle_height()
 	var bar := Rect2((p-Vector2(length*.5,lift)).round(), Vector2(length,height))
 	var left := 11 if e.marked else 2
 	var above := 9 if boss else 2
@@ -639,10 +668,15 @@ func _health(e: Dictionary, high_contrast: bool, urgent: bool) -> void:
 	bars[e.id] = seat
 	if boss: _boss_badge(e,bar)
 	var amount := maxi(1,roundi(length*float(e.hp)/e.max_hp))
-	var alpha := 1.0 if high_contrast else 1.-.14*load
-	draw_rect(bar.grow(2 if high_contrast else 1), Color(INK,alpha))
-	draw_rect(bar,Color.BLACK if high_contrast else Color("4c3e38",alpha))
-	draw_rect(Rect2(bar.position,Vector2(amount,height)),Color(_health_fill(high_contrast,slowed),alpha))
+	# Use the existing reserved slot, including its two-pixel side rails.
+	# The compact fill gains a row without changing any hover or crowd bounds.
+	var rail := bar.grow(2)
+	if not high_contrast and not boss:
+		bar = bar.grow_side(SIDE_TOP,1.)
+		height += 1
+	draw_rect(rail,KEYLINE)
+	draw_rect(bar,Color.BLACK if high_contrast else Color("3b4546"))
+	draw_rect(Rect2(bar.position,Vector2(amount,height)),_health_fill(high_contrast,slowed))
 	if high_contrast and slowed:
 		for i in range(4,amount,5):
 			var corner := bar.position+Vector2(i,0)
@@ -652,7 +686,7 @@ func _health(e: Dictionary, high_contrast: bool, urgent: bool) -> void:
 		for i in range(1,4):
 			draw_rect(Rect2(bar.position+Vector2(i*13,0),Vector2(1,height)),INK)
 	if e.marked:
-		_nut(bar.position+Vector2(-6,1),4,GOLD)
+		_nut(bar.position+Vector2(-6,2),4,GOLD)
 	if gauge_visible:
 		var gauge := bar.position+Vector2(0,height+1)
 		draw_rect(Rect2(gauge-Vector2.ONE,Vector2(length+2,5)),INK)
@@ -712,15 +746,15 @@ func _snap(p: Vector2, t: float) -> void:
 		draw_line(tip,end,Color(GOLD,1-t),2)
 		_sparks(tip,Vector2(side,-1),t,GOLD,4,18)
 
-func _wreck(w: Dictionary, driver: Dictionary, time: float) -> void:
+func _wreck(w: Dictionary, driver: Dictionary, time: float, contrast: bool) -> void:
 	var p := Map.actor(w).round()
 	var repair := Exchange.rebuilding(driver)
 	var hover: bool = not repair and to_local(app.cursor).distance_squared_to(p) < 22*22
-	var tint := EMBER if w.hooked else GOLD
+	var tint := (Color.WHITE if contrast else EMBER) if w.hooked else GOLD
 	if w.get("reeling",-1)>=0:
 		var t:Dictionary=app.game.tower_at(w.reeling)
 		if t:
-			var drum:=Map.screen(Vector2(t.x,t.z))-Vector2(0,20)*Map.model_scale()
+			var drum:=Map.screen(Vector2(t.x,t.z))-Vector2(0,20)*Map.model_scale()*Map.tower_scale()
 			var f:float=clampf(w.wound/app.game.reel_seconds(),0,1)
 			draw_line(drum,p,INK,4)
 			draw_dashed_line(drum,p,GOLD,2,6)
@@ -728,11 +762,13 @@ func _wreck(w: Dictionary, driver: Dictionary, time: float) -> void:
 			draw_arc(p,23,-PI/2,TAU*f-PI/2,32,GOLD,3)
 	# Small plate below the exposed wreck. Leave room to see its hitch.
 	var c := p + Vector2(0,5)
-	draw_rect(Rect2(c-Vector2(20,11),Vector2(40,23)),INK)
-	draw_rect(Rect2(c-Vector2(19,10),Vector2(38,2)),LIGHT if hover else tint)
+	# The brass edge keys off pale salt as well as the Works' deep shadows.
+	draw_rect(Rect2(c-Vector2(21,13),Vector2(42,25)),KEYLINE)
+	draw_rect(Rect2(c-Vector2(20,12),Vector2(40,21)),LIGHT if hover else tint)
+	draw_rect(Rect2(c-Vector2(18,9),Vector2(36,18)),INK)
 	if repair: Exchange.padlock(self,c-Vector2(10,1))
-	else: _nut(c+Vector2(-10,1),6,tint)
-	draw_string(FONT,c+Vector2(-3,7),str(w.value),HORIZONTAL_ALIGNMENT_CENTER,19,17,LIGHT)
+	else: _nut(c+Vector2(-10,0),6,tint)
+	draw_string(FONT,c+Vector2(-3,7),str(w.value),HORIZONTAL_ALIGNMENT_CENTER,19,19,Color.WHITE if contrast else LIGHT)
 	# Each crossing fills a notch. No countdown on unattended wrecks.
 	var steps := _steps.size()
 	for i in steps:
@@ -740,7 +776,8 @@ func _wreck(w: Dictionary, driver: Dictionary, time: float) -> void:
 		var filled:bool = w.value>=_steps[i]
 		draw_rect(notch, tint if filled else ASH)
 	if hover:
-		draw_arc(p,22,0,TAU,32,LIGHT,1)
+		draw_arc(p,22,0,TAU,32,KEYLINE,4)
+		draw_arc(p,22,0,TAU,32,LIGHT,2)
 	if driver.is_empty() or not _visible_anchor(p):
 		return
 	var f := Exchange.progress(driver) if repair else _hook_progress(w,driver)
@@ -941,12 +978,12 @@ func _shot(fx: Dictionary, p: Vector2, t: float) -> void:
 	var height := 0.
 	var jumping: bool = fx.get("jump",false)
 	if jumping:
-		p.y -= (47 if fx.get("origin_flying",false) else 8)*Map.model_scale()
+		p.y -= (47 if fx.get("origin_flying",false) else 8.*Map.vehicle_height())*Map.model_scale()
 	else:
 		var offset := _muzzle(fx.type,fx.level)*Map.model_scale()
 		height = offset.y
 		p += heading*PERSPECTIVE*offset.x - Vector2(0,height)
-	q.y -= (47 if fx.flying else 8)*Map.model_scale()
+	q.y -= (47 if fx.flying else 8.*Map.vehicle_height())*Map.model_scale()
 	var load := _crossfire(fx,q)
 	var width := 1.-.55*load
 	var extra: String = fx.get("extra","")
@@ -1012,7 +1049,7 @@ func _shock(p: Vector2, q: Vector2, t: float, radius: float, load: float) -> voi
 			var s := (i+.5)/vapour
 			var at := p.lerp(q,s)-Vector2(-5.*t,4.*s*(1.-s)*48.+8.*t)
 			_puff(at,2.+5.*t,Color(STEAM if i%2 else ASH,.68*fade))
-	var origin := q + Vector2(0,8)*Map.model_scale()
+	var origin := q + Vector2(0,8.*Map.vehicle_height())*Map.model_scale()
 	var spread := radius*Map.pixels().x * (1-(1-t)*(1-t))
 	var alpha := (1-t)*(1.-.55*load)
 	draw_set_transform(origin,0,PERSPECTIVE)

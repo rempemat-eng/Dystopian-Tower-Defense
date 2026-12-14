@@ -18,6 +18,8 @@ var kiln := Kiln.new()
 var fittings := Fittings.new()
 var terrain:=preload("res://src/terrain.gd").new()
 var plate:StaticStage
+var finish:=preload("res://src/traffic_paint.gd").new()
+var _zoom:=1.
 var dust := preload("res://src/ambient.gd").new()
 var sun:DirectionalLight3D
 var models := {}
@@ -89,6 +91,12 @@ var _moved := false
 
 func set_view(zoom:float,translation:Vector2):
 	if not stage_camera:return
+	if zoom!=_zoom:
+		_zoom=zoom
+		finish.set_zoom(zoom)
+		for id:int in instances:
+			_size(instances[id],id)
+		if ghost_type:ghost.scale=Vector3.ONE*Map.tower_scale(zoom)
 	var pixels:=Map.SCALE*zoom
 	var center:=(Vector2(640,360)-Map.ORIGIN-translation)/pixels
 	stage_camera.size=1280./pixels.x
@@ -228,14 +236,14 @@ static func _portrait(model:Node3D,slot:Rect2,yaw:float) -> void:
 	model.scale *= k
 
 # Ground contact remains when directional shadows are disabled. Share the
-# same feathered fan across rigs and counteract pitch and banking by keeping
+# same dark core across rigs and counteract pitch and banking by keeping
 # it in world space. Only the silhouette above it casts a directional shadow.
 static func _shadow_mesh() -> MeshInstance3D:
 	var p := preload("res://src/props.gd").new()
-	var core := p.ring(0,0,0,.52,.52,14)
+	var core := p.ring(0,0,0,.77,.77,14)
 	var edge := p.ring(0,0,0,1,1,14)
-	p.cap(core,Color("100b18d8"))
-	p.band(core,edge,Color("100b18d8"))
+	p.cap(core,Color("030407f7"))
+	p.band(core,edge,Color("030407f7"))
 	for i in p.verts.size():
 		if p.verts[i].length_squared()>.8: p.colors[i].a = 0
 	var shape := p.mesh()
@@ -332,6 +340,7 @@ func preview(type:String,pos:Vector2,valid:bool):
 		ghost_type = type
 		if type:
 			ghost = spawn(type+"1")
+			ghost.scale=Vector3.ONE*Map.tower_scale(_zoom)
 			ghost.rotation.y = Exchange.YAW if type=="axle" else PI
 			_ghost_meshes = ghost.find_children("*","MeshInstance3D",true,false)
 	if type:
@@ -357,10 +366,29 @@ func animate(event: Dictionary, time: float) -> void:
 		_shots[event.tower_id] = time
 	_hits[event.target_id] = time
 
+# The longitudinal envelope must still fit bumper-to-bumper traffic.
+# Local X follows the road. The fan and overturned tanks keep their scale.
+func _size(rig:Rig,key:int):
+	if key<0:
+		rig.scale=Vector3.ONE*Map.tower_scale(_zoom)
+		if rig.plinth:_feet(rig)
+	elif key>0 and key<(1<<32):
+		rig.scale=Vector3(1.,Map.vehicle_height(_zoom),1.+.05*Map.fit_boost(_zoom))
+
+# Each upgraded depot plinth grows from a radius of .87. Keep the
+# largest ones inside the original placement radius, even mid-zoom.
+func _feet(rig:Rig):
+	var radius:=.87*(1.+.085*(rig.level-1))*rig.scale.x
+	var width:=minf(1.,Game.TOWER_SPACING*.5/radius)
+	rig.plinth.scale=Vector3(width,rig.plinth.scale.y,width)
+
 func _attach(key: int, model: String, branch:=-1) -> Rig:
 	var rig := Rig.new()
 	world.add_child(rig)
-	spawn(model,rig,branch)
+	var body:=spawn(model,rig,branch)
+	if key!=0 and key<(1<<32):
+		finish.mount(body,model.left(-1) if key<0 else model,key<0)
+		_size(rig,key)
 	instances[key] = rig
 	return rig
 
@@ -382,10 +410,11 @@ func _tower(game: Game, t: Dictionary, time: float, dt: float) -> void:
 		rig.level = t.level
 		if t.id != 1 or t.level > 1:
 			rig.created = time
-		var reach:float = .945+.106*t.level
-		_ground(rig,t.x,t.z,0,reach*1.11,reach*1.11,-.018)
+		var reach:float = 1.07+.081*t.level
+		_ground(rig,t.x,t.z,0,reach*1.11,reach*1.11,.018)
 		rig.head = rig.find_child("Head",true,false)
 		rig.plinth = rig.find_child("Plinth",true,false)
+		_feet(rig)
 		rig.seat = rig.head.position
 		if t.type=="repeater" and t.level>1 and t.branch==0:
 			rig.drum=rig.head.get_node("Fittings")
@@ -424,7 +453,7 @@ func _tower(game: Game, t: Dictionary, time: float, dt: float) -> void:
 			pulse = sin(PI*age/.42)
 			head_lift += .135*pulse
 			base_lift += .056*pulse
-	rig.plinth.scale = Vector3(1.0,base_lift,1.0)
+	rig.plinth.scale.y = base_lift
 	rig.head.scale = Vector3.ONE*head_lift
 	var glow := _flashes[roundi(pulse*6)]
 	if rig.head.material_overlay != glow:
@@ -576,6 +605,7 @@ func sync(game: Game,time: float) -> void:
 			stage_camera.environment.ambient_light_energy=.45
 		set_quality(_quality)
 	if _session != game.get_instance_id():
+		finish.set_map(game.map.id)
 		if scenery and scenery.has_method("bind_traffic"): scenery.bind_traffic(game.map.traffic)
 		for rig in instances.values():
 			rig.queue_free()

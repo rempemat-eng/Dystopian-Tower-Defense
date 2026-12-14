@@ -60,14 +60,14 @@ func _draw():
 			var branch:int = tower.branch if tower.level==2 else int(hover=="alternate")
 			radius = game.tower_stats(tower.type,tower.level+1,branch).range
 		var center:=Map.screen(Vector2(tower.x,tower.z))
-		_range(center,radius,ICE,tower.type!="mortar" and not tower.get("detector",false),tower.type=="mortar")
+		_range(center,radius,ICE,tower.type!="mortar" and not tower.get("detector",false),tower.type=="mortar",false)
 		if tower.type=="flare" and (tower.branch==1 or (tower.level==1 and hover=="alternate")):
 			draw_set_transform(center,0,Vector2(1,.75))
 			for i in 60:
 				draw_arc(Vector2.ZERO,Map.pixels().x*(radius+Game.HIGH_BEAM),TAU*i/60.,TAU*(i+.6)/60.,5,GOLD,2)
 			draw_set_transform(Vector2.ZERO)
 
-func _range(p:Vector2,radius:float,c:Color,clip:bool,lob:=false):
+func _range(p:Vector2,radius:float,c:Color,clip:bool,lob:=false,placement:=true):
 	var safe:bool=app.prefs.colorblind
 	var invalid:=c==Color("ff4b48")
 	if safe: c=Color("ffb536") if invalid else Color("92f8ff")
@@ -94,8 +94,10 @@ func _range(p:Vector2,radius:float,c:Color,clip:bool,lob:=false):
 	draw_polyline(points,c,2)
 	draw_set_transform(p,0,Vector2(1,.75))
 	if blocked: draw_arc(Vector2.ZERO,radius*Map.pixels().x,0,TAU,100,Color(c,.45),1.)
-	draw_arc(Vector2.ZERO,30,0,TAU,36,c,2)
-	if safe:
+	# The live tower has its own collar. Draw the central validity glyph
+	# only while placing hardware or choosing a Spillway target.
+	if placement: draw_arc(Vector2.ZERO,30,0,TAU,36,c,2)
+	if placement and safe:
 		var glyph:=[Vector2(-12,1),Vector2(-3,9),Vector2(13,-10)]
 		if invalid: glyph=[Vector2(-10,-10),Vector2(10,10)]
 		for paint in [Color.BLACK,c]:

@@ -75,12 +75,12 @@ func _run():
 		b.effects.append({"kind":"shot","type":type,"level":3,"x":-2.,"z":0.,"tx":1.,"tz":0.,
 			"target_height":2.,"flying":false,"age":0.,"duration":.28})
 	var cable:=Fx.MOUNTS.winch
-	for zoom in [1.,3.]:
+	for zoom in [1.,1.375,1.75,3.]:
 		Map.magnification=zoom
-		var reach:=cable.x*Map.pixels().x*1.17
-		var rise:=Map.lift(cable.y*1.34+cable.z*1.17)
+		var reach:=cable.x*Map.pixels().x*1.17*Map.tower_scale()
+		var rise:=Map.lift((cable.y*1.34+cable.z*1.17)*Map.tower_scale())
 		var start:=Map.screen(Vector2(-2,0))+Vector2(reach,0)-rise
-		var end:=Map.screen(Vector2(1,0))-Map.lift(2.)-Vector2(0,8.)*Map.model_scale()
+		var end:=Map.screen(Vector2(1,0))-Map.lift(2.)-Vector2(0,8.)*Map.model_scale()*Map.vehicle_height()
 		for tier in 3:
 			b.fx.tier=tier
 			await b.paint(0.)
@@ -92,6 +92,18 @@ func _run():
 			check(b.fx._line[2].distance_to(start)<.3*end.distance_to(start),"Line recoils to its mounting")
 			check(b.fx._particles<=Fx.DEBRIS[tier],"Shared effect budget")
 	Map.magnification=1.
+	var shot:=b.effects[0]
+	shot.tower_id=b.game.towers[0].id
+	shot.jump=false
+	await b.paint(.1)
+	check(b.fx._firing.get(shot.tower_id,0.)==1.,"A live stroke picks out its own firing base")
+	shot.jump=true
+	await b.paint(.1)
+	check(b.fx._firing.is_empty(),"A jump between vehicles never lights the base a second time")
+	b.effects.clear()
+	b.selected=shot.tower_id
+	await b.paint(0.)
+	check(b.fx._firing.is_empty(),"Selecting a tower leaves it idle")
 	b.free()
 	print("Physical effects: %d checks, %d failed"%[checks,failed])
 	quit(int(failed>0))

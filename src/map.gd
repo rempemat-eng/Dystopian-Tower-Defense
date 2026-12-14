@@ -19,6 +19,17 @@ static var translation := Vector2.ZERO
 static func pixels() -> Vector2:
 	return SCALE*magnification
 
+# At fit, recover a few pixels of machinery on the enlarged boards.
+# Only the art and its attachment points change. Travel stays in metres.
+static func fit_boost(zoom:=magnification) -> float:
+	return 1.0 - smoothstep(1.,1.75,zoom)
+
+static func tower_scale(zoom:=magnification) -> float:
+	return 1.0 + .12*fit_boost(zoom)
+
+static func vehicle_height(zoom:=magnification) -> float:
+	return 1.0 + .07*fit_boost(zoom)
+
 static func model_scale() -> float:
 	return pixels().x/32.
 
