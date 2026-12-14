@@ -3,9 +3,9 @@ extends "res://src/combat.gd"
 const Map = preload("res://src/map.gd")
 const START_SCRAP := 160
 const CLEAR_BONUS := 25
-const WRECK_BASE := 12
-const WRECK_STEP := 3
-const WRECK_CAP := 24
+const WRECK_BASE := 6
+const WRECK_STEP := 4
+const WRECK_CAP := 22
 const TOWER_SPACING := 2.05
 const HOOK_SECONDS := 2.0
 const WARNING_SECONDS := 2.0
@@ -43,7 +43,7 @@ const WAVES := [
 	{"name":"Breaker yard", "scale":4.2, "spacing":0.67, "gap":5.0,
 		"formation":"hhsrrbb ccrkkbh hrrcrrhs kkbbrrc hhsrrcc hrrssbh ckrhbbk hrccrrsb"},
 	{"name":"Dust ceiling", "scale":5.3, "spacing":0.64, "gap":4.8,
-		"formation":"kkkkbbb hsccrrk cckkkkrr hhsrrkk kkbbbrk hcrrskkk bbbhcrrk kkrrrhhk"},
+		"formation":"bbbbhrr kkkkkkk rsccrrhc kkkkkkk hhrsbbr ccrhrrbb kkkkkkk hsrrrhbrc"},
 	{"name":"The toll road", "scale":6.6, "spacing":0.64, "gap":4.7,
 		"formation":"hhscrrb kkkbbbr hrrrscc rrhkkkbb crrhhsb hrrhXrrh ccckksr hhrrbbkk"}
 ]

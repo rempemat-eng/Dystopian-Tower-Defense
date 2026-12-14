@@ -192,14 +192,14 @@ func _salvage():
 	_check(g.collect(w.id) and picker.hook==-1,"Collect during hook to counter theft")
 	g=_road()
 	w=_wreck(g)
-	w.value+=3
+	w.value+=Game.WRECK_STEP
 	picker=_unit(g,"s",10.5)
 	g.step(2.1)
 	_check(picker.tow==w.id and w.hooked and not g.collect(w.id),"Attached load cannot be clicked")
 	g.step(2)
 	_check(w.distance<picker.distance and picker.velocity<picker.speed,"Tow trails and slows Picker")
 	g._hit(g_stub(),picker,9999,false)
-	_check(w.owner==-1 and g.collect(w.id) and g.ledger.salvage==Game.WRECK_BASE+3,"Killing Picker restores exactly the attached value")
+	_check(w.owner==-1 and g.collect(w.id) and g.ledger.salvage==Game.WRECK_BASE+Game.WRECK_STEP,"Killing Picker restores exactly the attached value")
 	g=_road()
 	w=_wreck(g)
 	picker=_unit(g,"s",10.5)

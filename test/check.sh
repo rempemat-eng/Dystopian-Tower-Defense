@@ -25,6 +25,7 @@ run_suite test/fx_test.gd
 run_suite test/model_test.gd
 run_suite test/terrain_test.gd
 run_suite test/stress_test.gd
+run_suite test/balance_test.gd
 run_suite test/audio_test.gd
 run_suite test/scene_test.gd
 run_godot --quit-after 90

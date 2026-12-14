@@ -197,10 +197,11 @@ func _stovepipe() -> void:
 	far = unit("r", 3.41)
 	lead.jammed = true
 	shoot()
-	check(lead.hp == 1000 - 216 and second.hp == 1000 - 80 and far.hp == 1000 and second.exposed == 0,
-		"Peep sight doubles the direct hit before congestion and keeps splash at 2.4 m")
+	check(lead.hp == 1000 - 216 and second.hp == 1000 - 40 and far.hp == 1000 and second.exposed == 0,
+		"Peep sight doubles the direct hit before congestion and halves splash within 2.4 m")
 	g.upgrade(tower.id)
 	shoot()
+	check(second.hp == 1000 - 40 - 66, "Core drill keeps half splash damage")
 	check(second.exposed == 1.5 and Game._targetable("repeater", second) and Game._targetable("flare", second),
 		"Core drill reveals buried Augers in the blast")
 	second.exposed = 0

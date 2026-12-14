@@ -62,7 +62,7 @@ const BRANCHES := {
 	"mortar": [
 		{"name": "Bell mouth", "description": "Blast radius 2.4 to 3.6 m",
 		 "cap_name": "Rumble strip", "cap_description": "All blast victims slow by 30% for 1 s."},
-		{"name": "Peep sight", "description": "Double damage on direct hits",
+		{"name": "Peep sight", "description": "2x direct hit, half splash",
 		 "cap_name": "Core drill", "cap_description": "Blast reveals buried Augers to all towers for 1.5 s."}
 	],
 	"winch": [
@@ -242,7 +242,7 @@ func _blast(tower: Dictionary, target: Dictionary) -> void:
 	_hit(tower, target, tower.damage)
 	for unit in enemies.duplicate():
 		if unit.id != target.id and _targetable("mortar", unit) and _in_range(unit, target, tower.radius):
-			_hit(tower, unit, tower.base_damage, false)
+			_hit(tower, unit, roundi(tower.base_damage * 0.5) if tower.branch == 1 else tower.base_damage, false)
 
 
 static func _has_cable(enemy: Dictionary) -> bool:

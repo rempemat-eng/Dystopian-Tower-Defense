@@ -173,13 +173,13 @@ func run():
 	app.new_run()
 	# Two wrecks on the same pixel must collect front to back, once each.
 	for j in 2:
-		app.game.wrecks.append({"id":j,"x":0.0,"z":-5.25,"owner":-1,"hooked":false,"angle":0.0,"value":12+3*j})
+		app.game.wrecks.append({"id":j,"x":0.0,"z":-5.25,"owner":-1,"hooked":false,"angle":0.0,"value":6+4*j})
 	await refresh()
 	press(KEY_2)
 	tap(Map.screen(Vector2(0,-5.25)))
-	check(app.game.scrap==175 and app.game.wrecks.size()==1 and app.chosen=="arc","Topmost wreck wins over placement")
+	check(app.game.scrap==170 and app.game.wrecks.size()==1 and app.chosen=="arc","Topmost wreck wins over placement")
 	tap(Map.screen(Vector2(0,-5.25)))
-	check(app.game.scrap==187 and app.game.wrecks.is_empty(),"Underlying wreck still collectible")
+	check(app.game.scrap==176 and app.game.wrecks.is_empty(),"Underlying wreck still collectible")
 	app.new_run()
 	press(KEY_SPACE)
 	app.game.water=2

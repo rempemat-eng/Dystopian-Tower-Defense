@@ -21,7 +21,7 @@ Open `project.godot` in **Godot 4.7.2 Standard**, wait for import and press **F5
 
 Bikes pass queues on the shoulder. Brake lights identify packed vehicles taking 35% extra blast damage. Yellow-striped shoulders mark where Augers dive. Only Stovepipe misses Gliders.
 
-Wrecks start at 12 scrap. Every passing light ground vehicle adds 3 up to 24. Intact wrecks settle at full value between waves. A Picker takes two seconds to attach. Destroy it, use Cable shear or open the spillway to recover a tow. Once per wave the spillway slows traffic in a 4 m radius for 5 seconds and interrupts the Toll collector’s ram. You must keep one water.
+Wrecks start at 6 scrap. Every passing light ground vehicle adds 4 up to 22. Intact wrecks settle at full value between waves. A Picker takes two seconds to attach. Destroy it, use Cable shear or open the spillway to recover a tow. Once per wave the spillway slows traffic in a 4 m radius for 5 seconds and interrupts the Toll collector’s ram. You must keep one water.
 
 ## Checks and builds
 
