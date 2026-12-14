@@ -1,6 +1,16 @@
 # Deadwater Pass · the art study
 
-[One-page art bible, A4](Art-Bible.pdf) · [Palette and rules, PNG](Art-Bible.png)
+[Art bible · A4 rules and illustrated detail plate](Art-Bible.pdf) · [Palette and rules, PNG](Art-Bible.png) · [Design proposals](roster/README.md)
+
+## Detail by job
+
+A good miniature reads twice. At Play, see the whole form, what moves and what supplies it. Up close, find evidence of the hands that built it. Use a seam at a change of panel, a bracket at a support, tread on the loaded tyre, a worn handle, a hose with two ends. Group grime in recesses and leave one generous surface quiet. Preserve the same painted light, scale and edge contrast from a cab to a shed to the road. Avoid both toy simplicity and photographic clutter.
+
+**The middle Standpipe sets the standard.** Stripping it hides the control and the feed. Extra bands and a collection of labels make the feed harder to follow. Keep the gauge, a readable handwheel, one work number and wear around the couplings. All three views use the same body, lighting and camera. The lower row keeps the source pixels of the game camera.
+
+![One Standpipe with too little detail, the intended finish and too much detail](roster/DetailRule.png)
+
+Apply the same budget to the ground. Where the traffic turns, break the asphalt seam, polish a wheel path and collect grit along one edge. Let the stretch between turns go quiet. Use a hinge and a latch to explain how a service gate opens. Keep a long shadow or an unbroken face beside the detail so it still reads at Play. Remove any repeated pattern that shimmers in motion, even if it looks good on a sheet.
 
 ## Every release · sharpness and consistency
 

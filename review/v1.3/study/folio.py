@@ -63,7 +63,7 @@ def bible(pdf=None):
     p.seal(103,102,61)
     T(190,78,'DUSTLINE     /     ART BIBLE',29,ice,'b')
     T(187,151,'THE WATER MAIN',81,chalk,'x')
-    T(1382,75,'FIELD COPY      01   /   01',24,brass,'b','r')
+    T(1382,75,'FIELD COPY      01   /   02',24,brass,'b','r')
     T(1382,112,'V1.3     •     FOR REVIEW',22,fade,'r','r')
     T(58,209,'A patched teal main links the canyon reservoir to the sea, with numbered valve boxes where it dives under the road.',31,chalk,'r',limit=1325)
     T(58,253,'The same split drop travels from a crew’s shed to a tanker door and a watch deck built from that shed’s spare parts.',31,chalk,'r',limit=1325)
@@ -96,7 +96,7 @@ def bible(pdf=None):
             yi=W(x,yi+31,634,body,25,28.2)+14
         print(title,round(yi-38))
     block(58,862,'02    /    MATERIAL AND WEAR',[
-    ('METAL AND GLASS','Fold and bevel sheet edges. Flake enamel at latches, carry rust below bolts and leave a bright rubbed step. Glass reflects the sky in one narrow plane.'),
+    ('DETAIL BY JOB    /    SEE PLATE 02','Read the silhouette first. Pick one joint and one supply cue. Chip enamel on handles, stain below bolts. One sky glint on glass. Leave broad faces quiet.'),
     ('FIBRE AND WOOD','Show grain along the plank, sags between ties and weight in each sandbag. See through chain-link. Keep corrugations broad enough to survive at fit.'),
     ('GROUND AND LIGHT','Low sun or cloud, soft shadows, contact shade. Native pixels and clean edges on every preset. Keep haze off the road. No dither.')])
     block(748,862,'03    /    PROPORTION AND FORM',[
@@ -130,6 +130,22 @@ def bible(pdf=None):
     R(58,1964,1324,1.7,'606e6e')
     T(58,2007,'REVIEW TEST',24,brass,'x')
     T(243,2007,'All stops · Low and High · Play and 300% · Inspect 1× and 2× pixels. Read the bike, rig level and depot at Play.',25,chalk,'r',limit=1140)
+    if pdf:
+        plate=Path('../roster/DetailRule.png')
+        if not plate.exists():
+            plate=Path('out/DetailRule.png')
+        if not plate.exists():
+            raise FileNotFoundError('The Standpipe example is required for page two.')
+        source=cairo.ImageSurface.create_from_png(str(plate))
+        w,h=source.get_width(),source.get_height()
+        scale=1190.55/w
+        p.c.show_page()
+        p.surface.set_size(w*scale, h*scale)
+        p.c.identity_matrix()
+        p.c.scale(scale,scale)
+        p.c.set_source_surface(source)
+        p.c.get_source().set_filter(cairo.FILTER_NEAREST)
+        p.c.paint()
     p.close('Art-Bible')
 if __name__=='__main__':
     bible();bible('out/Art-Bible.pdf')
