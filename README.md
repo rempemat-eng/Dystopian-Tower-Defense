@@ -1,4 +1,4 @@
-# Dustline · 1.3 RC1
+# Dustline · 1.3 STUDY
 
 Protect a water main from the canyon reservoir to the harbour. Leave a Bowser wreck on the road to slow a convoy and earn more scrap, or pull it clear before a Picker hooks it or a heavy crushes it. Four stops, forty waves, six towers, three difficulties and four local challenges. Plays offline.
 

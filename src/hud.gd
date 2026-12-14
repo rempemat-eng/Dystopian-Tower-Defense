@@ -394,7 +394,7 @@ func title():
 	slab(Rect2(338,355,112,28),Color(DARK,.86),4)
 	label(338,375,"SPACE    /    ENTER",16,PAPER,112)
 	slab(Rect2(338,y+9,72,28),Color(DARK,.86),4)
-	label(338,y+29,"1.3 RC1",16,SUB,72)
+	label(338,y+29,"1.3 STUDY",16,SUB,72)
 	if app.profile.checkpoint_notice:
 		box(66,y+54,502,39,BASE)
 		box(66,y+54,5,39,ORANGE)
@@ -1168,9 +1168,9 @@ func _switch(key:String,y:int,enabled:bool):
 
 const PRESETS:=["LOW","MEDIUM","HIGH"]
 const DETAIL:=[
-	"Native    /    Contact shadows    /    Reduced effects",
-	"Native    /    Ink edges    /    Contact shadows",
-	"Native    /    Ink edges    /    Optional cast shadows"
+	"Native    /    2× MSAA    /    Reduced effects",
+	"Native    /    2× MSAA    /    Contact shadows",
+	"Native    /    4× MSAA    /    Optional cast shadows"
 ]
 
 func settings():

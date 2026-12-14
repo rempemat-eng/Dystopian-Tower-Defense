@@ -1,0 +1,83 @@
+suite,passed,failed
+Game simulation,145,0
+Camera controls,54,0
+Fittings,57,0
+Field guide,724,0
+Ending sequence,21,0
+Completed line,63,0
+Repair HUD,1575,0
+Boss signals,43,0
+Final rigs,43,0
+Final threats,52,0
+Local rules,28,0
+Recovery,74,0
+Exchange,141,0
+Drought,22,0
+Exchange signals,25,0
+Profile rules,127,0
+Map data,187,0
+Road layouts,2147,0
+Level crossing,62,0
+Combat,166,0
+Reels,11,0
+Crew and glass,38,0
+Award,36,0
+HUD,942,0
+Graphics,876,0
+World cache,86,0
+HUD cache,369,0
+HUD warnings,276,0
+Effect pool,43,0
+Dock,109,0
+Road effects,66,0
+Physical effects,83,0
+Road readability,33,0
+Survey,71,0
+Portraits,130,0
+Sharpness,437,0
+Chart,14,0
+Tower models,314,0
+Traffic paint,149,0
+Fleet,92,0
+Exchange rigs,41,0
+Exchange lesson,39,0
+Terrain,13,0
+Quarry art,62,0
+Salt art,69,0
+Coast art,43,0
+Tide signs,89,0
+Tidal simulation,89,0
+Coast lesson,40,0
+Grade traffic,34,0
+Junction,50,0
+Crosswind,130,0
+Chalk batch,32,0
+Road guides,37,0
+Stress,99,0
+Balance,57,0
+Kiln balance,68,0
+Transfer,32,0
+Audio cues,411,0
+Mechanical foley,12,0
+Profile,96,0
+Progression,791,0
+Route,1037,0
+Campaign,95,0
+Scene controls,81,0
+Hostile input,155,0
+Quarry controls,134,0
+Shell,33,0
+Full speed,268,0
+Road challenges,8,0
+00  Balance matrix,25,0
+02  Balance matrix,33,0
+01  Balance matrix,37,0
+10  Balance matrix,26,0
+11  Balance matrix,37,0
+12  Balance matrix,34,0
+20  Balance matrix,25,0
+21  Balance matrix,43,0
+22  Balance matrix,33,0
+32  Balance matrix,34,0
+31  Balance matrix,43,0
+30  Balance matrix,25,0

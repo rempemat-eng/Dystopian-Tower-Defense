@@ -264,6 +264,12 @@ func _check_screens():
 
 
 func _check_compact_type():
+	for tier in 3:
+		app.rigs.set_quality(tier)
+		var samples:=4 if app.rigs.msaa_3d==Viewport.MSAA_4X else 2
+		check(("%d× MSAA"%samples) in panel.DETAIL[tier],"Graphics caption agrees with world sampling")
+		fits(panel.DETAIL[tier],panel.book,18,466)
+	app.rigs.set_quality(app.quality.tier)
 	for wave in Game.WAVES:
 		fits(wave.name.to_upper(),panel.heavy,16,119)
 		fits(wave.name.to_upper(),panel.heavy,29,279)
