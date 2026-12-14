@@ -120,11 +120,48 @@ func _states(coast:Coast):
 		if not is_equal_approx(mat.get_shader_parameter("clock"),3.4): sync=false
 	_check(sync and is_equal_approx(coast.shower.get_shader_parameter("clock"),3.4),"Ocean, channels and rain share that clock")
 
+func _civil(coast:Coast):
+	var map:=coast.map
+	var rules=map.rules
+	var span:=preload("res://src/bank_span.gd")
+	var last:=0.
+	var profile:=true
+	for i in range(1,141):
+		var rise:=span.ramp_metres(i)
+		if rise<last or rise-last>.060001:profile=false
+		last=rise
+	_check(profile and is_equal_approx(last,7.2),"20/100/20 approach reaches 7.20 m without exceeding six percent in survey chainage")
+	_check(is_equal_approx(span.height(span.LEFT),span.RISE) and is_zero_approx(span.height(span.WEST)) and is_zero_approx(span.height(span.EAST)),"Joints and toes share a smooth wheel profile")
+	var levels:=true
+	for i in range(288,361):
+		var p:=map.road[i]
+		if absf(p.y-.4)>.001 or absf(span.height(p.x)-span.above(map,map.distances[i]))>.001:levels=false
+	_check(levels,"Straight girder and both approaches under the same wheel axis")
+	for track in map.equipment.tracks:
+		_check(map.distance_to_road(track[0])<.54,"Service track reaches the haul road")
+		for j in track.size()-1:
+			_check(not map.buildable(track[j].lerp(track[j+1],.5)),"No crew footing in a service gate")
+	var storm:=true
+	for i in range(108,133):
+		var p:=map.road[i]
+		if absf(p.y-.4)<1.42 and p.x+Coast.OUTSIDE+.19>span.CROSS+3.53-.38:storm=false
+	_check(storm,"The east foundation clears the full tidal channel")
+	_check(not map.buildable(Vector2(23,11)) and map.buildable(Vector2(14,10)),"Build follows the dry projection of the inlet")
+	var under:={"x":span.CROSS,"z":.4,"segment":120,"type":"hauler"}
+	_check(rules.under_deck(null,under),"Steel occludes the lower carriageway")
+	under.segment=317
+	_check(not rules.under_deck(null,under),"Upper traffic remains in open air")
+	coast.tide([1.,1.,1.],-1)
+	var lifted:=coast.outfall_gates[1].position.y
+	coast.tide([1.,0.,1.],1)
+	_check(coast.outfall_gates[1].position.y<lifted and coast.outfall_gates[2].position.y==lifted,"Pumping shuts the correct drain and preserves adjacent flow")
+
 func _run():
 	quit(1)
 	var coast:=Coast.new(MapDef.new(3))
 	root.add_child(coast)
 	_geometry(coast)
+	_civil(coast)
 	_channels(coast)
 	_states(coast)
 	print("Coast art: %d checks, %d failed"%[checks,failed])

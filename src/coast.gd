@@ -856,11 +856,11 @@ func _service():
 		for n in 4:
 			var q:=post+Y*.437-X*(n*.283+.042)
 			b.beam(q,q-X*.141,.084,.126,AMBER)
-	# The keeper’s access crosses the inlet head in a short box culvert.
-	var head:=Vector3(-21.1,.108,1.44)
-	b.block(head,Vector3(1.87,.159,.871),.046,STEEL)
+	# The keeper’s access crosses the inlet culvert in a short box culvert.
+	var culvert:=Vector3(-21.1,.108,1.44)
+	b.block(culvert,Vector3(1.87,.159,.871),.046,STEEL)
 	for side:float in [-1.,1.]:
-		var edge:=head+Z*side*.422
+		var edge:=culvert+Z*side*.422
 		b.beam(edge+Y*.093-X*.902,edge+Y*.093+X*.902,.087,.171,OXIDE)
 		b.beam(edge+Y*.191-X*.902,edge+Y*.191+X*.902,.072,.066,SAFE)
 	# Each bay has a set of turned loading skids, removable stops and one

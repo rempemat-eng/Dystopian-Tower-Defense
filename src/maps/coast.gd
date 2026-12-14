@@ -48,7 +48,7 @@ const TRACKS = [
 ]
 # The tidal inlet opens through the southeast breakwater. This same line
 # excludes cropped slab tiles, tower pads and shore-side service markers.
-const INLET=[Vector2(18.07,14.1),Vector2(17.6,9.72),Vector2(14.02,6.81),
+const INLET=[Vector2(18.4,14.1),Vector2(18.3,9.72),Vector2(15.04,6.81),
  Vector2(13.25,3.31),Vector2(14.05,2.83),Vector2(17.07,2.83),Vector2(18.7,5.73),
  Vector2(22.7,9.67),Vector2(27.32,9.26)]
 const SITES=[

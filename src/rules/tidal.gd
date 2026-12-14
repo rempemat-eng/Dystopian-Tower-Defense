@@ -155,12 +155,12 @@ func channel(g,e:Dictionary)->void:
 
 func on_quay(edges:Array,point:Vector2,radius:float)->bool:
 	if point.x<13.25-radius or point.y<2.8-radius:return true
-	if point.y>=14.1 and point.x>=18.07:return false
+	var wet:=PackedVector2Array(edges)
+	wet.append(Vector2(27.32,14.1))
+	if Geometry2D.is_point_in_polygon(point,wet):return false
 	for n in edges.size()-1:
 		var a:Vector2=edges[n]
 		var b:Vector2=edges[n+1]
-		if point.y>=b.y and point.y<=a.y and (b-a).cross(point-a)>0.:return false
-		if point.x>=a.x and point.x<=b.x and (b-a).cross(point-a)>0.:return false
 		if point.distance_squared_to(Geometry2D.get_closest_point_to_segment(point,a,b))<radius*radius:return false
 	return true
 
