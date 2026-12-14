@@ -1,0 +1,102 @@
+extends RefCounted
+## Riveted number boards fixed to the seaward side of each pump. Their
+## positions stay put through a tide change and while choosing a bank.
+const MapDef:=preload("res://src/map.gd")
+const Signs:=preload("res://src/soft_ground.gd")
+const INK:=Color("151d27")
+const STEEL:=Color("617475")
+const CREAM:=Color("fff2ce")
+const DRY:=Color("b4c5b7")
+const WET:=Color("6cebcf")
+const WARN:=Color("ffc147")
+const RUN:=Color("e2ef69")
+const OFFSETS:=[Vector2(-61,38),Vector2(-8,44),Vector2(39,71)]
+
+static func _pivot(map:MapDef,i:int)->Vector2:
+	var sample:int=map.SPILL_SITES[i]
+	var n:=Signs.edge(sample,map.road)
+	var p:Vector2=map.road[sample]-Vector2(n.x,n.z)*2.689*map.equipment.sides[i]
+	return (MapDef.screen(p)-Vector2(0,10)).round()
+
+static func plate(map:MapDef,i:int,aiming:bool)->Rect2:
+	var half:=Vector2(53,16) if aiming else Vector2(44,13)
+	return Rect2(_pivot(map,i)+OFFSETS[i]-half,half*2.)
+
+static func hit(app,screen_point:Vector2)->int:
+	if app.game.map.id!="coast" or not app.lifting: return -1
+	var p:Vector2=screen_point-app.layer.position
+	for i in 3:
+		if plate(app.game.map,i,true).grow(3).has_point(p): return i
+	return -1
+
+# A surge may run into the next opening. Count to the first dry tick
+# rather than dropping to zero while the bank is still under water.
+static func wet_left(rules,i:int)->int:
+	var age:int=rules.ticks-rules.START-i*rules.INTERVAL
+	var remaining:int=rules.surge
+	if age>=0:
+		remaining=maxi(remaining,rules.LENGTH-age%(3*rules.INTERVAL))
+	var next:int=rules.wait(i)
+	if next<=remaining: remaining=maxi(remaining,next+rules.LENGTH)
+	return remaining
+
+static func readout(rules,i:int,aiming:bool)->Array:
+	if rules.pumped==i and rules.left>0:
+		return ["PUMP %ds"%ceili(rules.left/60.), RUN]
+	if rules.flooded(i):
+		return ["WET %ds"%ceili(wet_left(rules,i)/60.), WET]
+	var next:int=rules.wait(i)
+	if next<=180 or aiming:
+		return ["RISE %ds"%ceili(next/60.), WARN if next<=180 else DRY]
+	return ["DRY", DRY]
+
+static func _panel(layer,box:Rect2,fill:Color):
+	var p:=box.position
+	var q:=box.end
+	layer.draw_colored_polygon([
+		p+Vector2(4,0),Vector2(q.x-4,p.y),Vector2(q.x,p.y+4),q-Vector2(0,4),
+		q-Vector2(4,0),Vector2(p.x+4,q.y),Vector2(p.x,q.y-4),p+Vector2(0,4)
+	],fill)
+
+static func _paint_plate(layer,box:Rect2,i:int,readout_data:Array,aiming:bool,hovered:bool):
+	var label:String=readout_data[0]
+	var paint:Color=readout_data[1]
+	var h:=box.size.y
+	var left:=box.position
+	var top:=left.y
+	var x:=left.x
+	var index_width:=h-3.
+	var mid:=box.get_center().y
+	_panel(layer,Rect2(left+Vector2(1,2),box.size),Color(INK,.71))
+	_panel(layer,box,CREAM if hovered else (WARN if aiming else STEEL))
+	_panel(layer,box.grow(-2 if aiming else -1),INK)
+	_panel(layer,Rect2(left+Vector2(3,3),Vector2(index_width-2,h-6)),paint)
+	layer.draw_string(layer.FONT,Vector2(x+2,mid+(7 if aiming else 6)),str(i+1),
+		HORIZONTAL_ALIGNMENT_CENTER,index_width,21 if aiming else 18,INK)
+	layer.draw_string(layer.FONT,Vector2(x+index_width+2,mid+(6 if aiming else 5)),label,
+		HORIZONTAL_ALIGNMENT_CENTER,box.size.x-index_width-7,18 if aiming else 16,CREAM if hovered else paint)
+	layer.draw_line(Vector2(x+index_width+6,top+3),Vector2(box.end.x-7,top+3),STEEL,1)
+	layer.draw_circle(Vector2(box.end.x-5,mid),1.35,STEEL)
+	if hovered:
+		for side in [-1.,1.]:
+			var q:Vector2=box.get_center()+Vector2(side*(box.size.x*.5+4),0)
+			layer.draw_polyline([q+Vector2(side*4,-6),q,q+Vector2(side*4,6)],INK,6)
+			layer.draw_polyline([q+Vector2(side*4,-6),q,q+Vector2(side*4,6)],WARN,3)
+
+static func paint(layer,app):
+	var game=app.game
+	if game.map.id!="coast":return
+	var aiming:bool=app.lifting
+	var hover:=-1
+	if aiming:
+		hover=hit(app,app.cursor)
+		if hover<0: hover=game.rules.nearest(game,MapDef.ground(app.cursor-app.layer.position))
+	for i in 3:
+		var box:=plate(game.map,i,aiming)
+		var anchor:=_pivot(game.map,i)
+		var stem:=anchor.move_toward(box.get_center(),13.)
+		var edge:=box.get_center()
+		layer.draw_line(stem,edge,INK,5)
+		layer.draw_line(stem,edge,WARN if hover==i else STEEL,2)
+		_paint_plate(layer,box,i,readout(game.rules,i,aiming),aiming,hover==i)
+		layer.occupied.append(box.grow(3))

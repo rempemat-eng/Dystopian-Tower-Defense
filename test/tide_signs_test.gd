@@ -1,0 +1,87 @@
+extends SceneTree
+## Verify the in-world clocks against the gameplay predicates. In
+## particular the end of a surge is not always the next dry instant.
+const Board:=preload("res://src/tide_signs.gd")
+const MapDef:=preload("res://src/map.gd")
+const Signs:=preload("res://src/soft_ground.gd")
+var checks:=0
+var failed:=0
+
+func _check(ok:bool,label:String):
+	checks+=1
+	if not ok:
+		failed+=1
+		push_error(label)
+
+func _duration(rules,i:int)->int:
+	var start:int=rules.ticks
+	var surge:int=rules.surge
+	while rules.flooded(i) and rules.ticks-start<2400:
+		rules.ticks+=1
+		rules.surge=maxi(0,rules.surge-1)
+	var result:int=rules.ticks-start
+	rules.ticks=start
+	rules.surge=surge
+	return result
+
+func _clocks(map:MapDef):
+	var rules=map.rules
+	for i in 3:
+		var first:int=rules.START+i*rules.INTERVAL
+		rules.ticks=first-181
+		_check(Board.readout(rules,i,false)[0]=="DRY","A distant dry bank stays quiet")
+		_check(Board.readout(rules,i,true)[0]=="RISE 4s","Choosing a pump exposes even distant openings")
+		rules.ticks+=1
+		_check(Board.readout(rules,i,false)==["RISE 3s",Board.WARN],"Warning starts on the same tick as the tide cue")
+		rules.ticks=first
+		_check(Board.readout(rules,i,false)==["WET 16s",Board.WET],"Opening changes the forecast to time remaining")
+		rules.ticks+=rules.LENGTH-1
+		_check(Board.readout(rules,i,true)[0]=="WET 1s","Never display zero while flooded")
+		rules.ticks+=1
+		_check(Board.readout(rules,i,false)[0]=="DRY","No stale wet label after ebb")
+		var matches:=true
+		for offset in [-601,-600,-84,0,241,801,960,1712,2160]:
+			rules.ticks=first+offset+rules.INTERVAL*3
+			rules.surge=600
+			if Board.wet_left(rules,i)!=_duration(rules,i): matches=false
+		_check(matches,"Countdown bridges scheduled openings and the Gate tug surge")
+		rules.pumped=i
+		rules.left=61
+		_check(Board.readout(rules,i,false)==["PUMP 2s",Board.RUN],"Active pump overrides a surge")
+		rules.left=0
+		_check(Board.readout(rules,i,false)[1]==Board.WET,"Spent pump yields to live conditions")
+		rules.surge=0
+		rules.pumped=-1
+
+func _position(map:MapDef):
+	var shake:=Vector2(0,3)
+	var app:={"game":{"map":map},"layer":{"position":shake},"lifting":true}
+	for i in 3:
+		var box:=Board.plate(map,i,true)
+		_check(Rect2(6,97,1268,517).encloses(box),"Pump selection fits the board at the largest HUD scale")
+		var clickable:=true
+		for at in [box.position,box.end,box.get_center()]:
+			if Board.hit(app,at+shake)!=i: clickable=false
+		_check(clickable,"Full sign remains clickable through camera kick")
+		var clear:=true
+		var pocket:Vector2i=map.equipment.pockets[i]
+		for j in map.road.size()-1:
+			var p:=map.road[j]
+			if box.grow(25).has_point(MapDef.screen(p)): clear=false
+			if j>=pocket.x and j<pocket.y:
+				var n:Vector2=p.direction_to(map.road[j+1]).orthogonal()*map.equipment.sides[i]
+				if box.grow(17).has_point(MapDef.screen(p+n*1.41)): clear=false
+		_check(clear,"Widest sign leaves the road and Tender path clear")
+		var valve:=Signs.spill_anchor(map.SPILL_SITES[i],map)
+		var pixel:=MapDef.screen(Vector2(valve.x,valve.z))
+		_check(not box.grow(24).has_point(pixel),"No cover over the existing valve icon")
+	app.lifting=false
+	_check(Board.hit(app,Board.plate(map,1,true).get_center())==-1,"Passive indicators do not capture input")
+
+func _initialize():
+	quit(1)
+	var map:=MapDef.new(3)
+	_clocks(map)
+	_position(map)
+	print("Tide signs: %d checks, %d failed"%[checks,failed])
+	quit(1 if failed else 0)

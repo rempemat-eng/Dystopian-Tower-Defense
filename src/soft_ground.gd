@@ -35,6 +35,7 @@ static func spill_anchor(i:int,layout=Map) -> Vector3:
 	# At the final crest the pipe faces uphill. Tuck it closer to the kerb
 	# so the entire projected cap still falls inside the spill snap radius.
 	var offset := -1.31 if i==layout.SPILL_SITES.back() else 1.49
+	if layout.equipment.has("sides"):offset=1.39*layout.equipment.sides[layout.SPILL_SITES.find(i)]
 	return _point(i,layout.road)+edge(i,layout.road)*offset
 
 static func warning_anchor(zone:Vector2i,path:Array=Map.road,layout=Map) -> Vector3:

@@ -27,6 +27,7 @@ func begin():
 		match app.game.map.id:
 			"limekiln":_quarry()
 			"salt":_exchange()
+			"coast":_coast()
 
 func practicing() -> bool:
 	return live!=null
@@ -109,6 +110,46 @@ func _exchange():
 	aim=Map.screen(Vector2(load.x,load.z))
 	step="repair"
 
+# One continuous train. The first Tender takes the flooded shoulder. At
+# the pump cue the second is still approaching the mouth of pocket one.
+func _coast():
+	var g:=_practice_board()
+	g.scrap=live.scrap
+	g.ledger=live.ledger.duplicate()
+	g.start_wave()
+	g.rules.ticks=g.rules.START
+	var mouth:float=g.map.distances[g.map.equipment.pockets[0].x]
+	# One Bowser braking ahead of two nose-to-tail Buggies.
+	var lead:=g._make_enemy(g.convoy.h,g.convoy.h.hp)
+	lead.distance=mouth+4.58
+	g._position(lead)
+	Game._slow(lead,.5,7.)
+	for key in ["r","r","t"]:
+		var rear:=g._make_enemy(g.convoy[key],g.convoy[key].hp)
+		rear.distance=lead.distance-Game._gap(rear,lead)
+		g._position(rear)
+		lead=rear
+	driver=lead
+	# Point to unobstructed water. The grate is under the front truck.
+	var bank:int=g.map.equipment.pockets[0].x+12
+	var outward:=g.map.road[bank].direction_to(g.map.road[bank+1]).orthogonal()
+	aim=Map.screen(g.map.road[bank]+outward*1.72*g.map.equipment.sides[0])
+	step="flood"
+
+func _pump(point:Vector2):
+	var g:Game=app.game
+	var pocket:int=g.rules.nearest(g,Map.ground(point-app.layer.position))
+	if pocket!=0 or not g.rules.pump(g,pocket):
+		warn=1.
+		app.sound.play("error")
+		return
+	app.cancel()
+	driver=g.enemies.back()
+	step="dry"
+	age=0.
+	ticks=0
+	warn=0.
+
 func _release(point:Vector2):
 	var g:Game=app.game
 	var p:=Map.ground(point-app.layer.position)
@@ -129,7 +170,20 @@ func _release(point:Vector2):
 func advance(dt:float):
 	age+=dt
 	warn=maxf(0.,warn-dt)
-	if step=="repair":
+	if step in ["flood","dry"]:
+		# Use the real queue and tide without spawning the regular train
+		# or letting a tower destroy either example during the comparison.
+		var stop:=118 if step=="flood" else 210
+		while ticks<mini(floori(age/Game.TICK),stop):
+			if step=="flood" and ticks==33:
+				var spec:Dictionary=app.game.convoy.t
+				app.game._make_enemy(spec,spec.hp)
+			app.game._move()
+			ticks+=1
+		if ticks==stop:
+			if step=="flood":step="pump"
+			else:finish()
+	elif step=="repair":
 		# Movement alone runs the recovery simulation. Freeze mid-repair
 		# to give the player unlimited time to inspect and interrupt it.
 		while ticks<floori(age/Game.TICK):
@@ -167,7 +221,9 @@ func advance(dt:float):
 
 func click(point:Vector2):
 	var g:Game=app.game
-	if step=="release" and app.spilling:
+	if step=="pump" and app.lifting:
+		_pump(point)
+	elif step=="release" and app.spilling:
 		_release(point)
 	elif step=="lift" and app.lifting:
 		var w:Dictionary=app.wreck_at(point)
@@ -260,9 +316,17 @@ func _draw():
 	var cue:=GOLD
 	var anchor:=Vector2(791,383)
 	var salt:bool=app.game.map.id=="salt"
+	var coast:bool=app.game.map.id=="coast"
 	match step:
 		"place":
-			if salt:
+			if coast:
+				header="01   /   COVER THE TIDE ROAD"
+				if not app.chosen:
+					task="Pick Stovepipe below or choose another tower."
+					_card("mortar")
+				else:task="Build on the marked spot or find another opening."
+				_focus(Map.screen(app.game.map.sites[2]),34,GOLD)
+			elif salt:
 				header="01   /   COUNT THE AXLES"
 				if not app.chosen:
 					task="Try the Axle counter. Pick card 6 below."
@@ -288,6 +352,23 @@ func _draw():
 			header="01   /   FIRST SHIFT"
 			task="Press Space or start the wave to meet the convoy."
 			_card("launch")
+		"flood":
+			header="02   /   HIGH WATER"
+			task="Watch the Tender slip past the queue on its floats."
+			cue=PIPE
+			_focus(Map.screen(Vector2(driver.x,driver.z))-Vector2(0,8),38,PIPE)
+		"pump":
+			header="03   /   DRAIN POCKET 1"
+			if app.lifting:
+				task="Click the water inside the ring." if not warn else "Try the ring on the flooded left bank."
+			else:
+				task="Press C or select Pump to close the passing lane."
+				_card("tool")
+			_focus(aim,27,GOLD)
+		"dry":
+			header="04   /   DRY SHOULDER"
+			task="One Tender is stranded. The next joins the queue."
+			_focus(Map.screen(Vector2(driver.x,driver.z))-Vector2(0,8),38,GOLD)
 		"repair":
 			header="02   /   RECOVERY FLATBED"
 			task="In 2.5 seconds it turns that wreck into a Buggy."
@@ -350,6 +431,7 @@ func _draw():
 			task="Training complete. Your water and scrap are restored."
 	if live: anchor=Vector2(698,438) if app.game.fan else Vector2(370,424)
 	if salt:anchor=Vector2(762,450)
+	if coast:anchor=Vector2(747,384)
 	var rect:=Rect2(anchor,Vector2(422,104))
 	draw_rect(rect.grow(3),INK)
 	draw_rect(rect.grow(1),RUST)
@@ -360,12 +442,16 @@ func _draw():
 	draw_string(BODY,anchor+Vector2(19,62),task,HORIZONTAL_ALIGNMENT_LEFT,398,19,PAPER)
 	var foot:String="Practice only    /    No water spent" if live else Game.MODES[app.game.mode]+"    /    Protect the water depot through 10 waves"
 	if live and app.game.fan:foot="Practice    /    Keep this aim or adjust before wave 2"
+	if coast and live:
+		if step=="flood":foot="Practice    /    Tenders pass on flooded shoulders."
+		elif step=="pump":foot="Practice paused    /    Dry one pocket for 16 seconds."
+		else:foot="Stranded Tenders rejoin the road at the first gap."
 	if salt:
 		if step=="release":foot="Practice paused    /    A working flatbed blocks all pickups."
 		elif live:foot="Practice    /    Water, scrap and crane charges reset."
 		elif step=="place":foot="Every third ground arrival pulses the whole pad."
 	draw_string(BODY,anchor+Vector2(19,87),foot,HORIZONTAL_ALIGNMENT_LEFT,-1,16,Color("d2b29a"))
-	if step not in ["clear","swept","banked"]:
+	if step not in ["clear","swept","banked","dry"]:
 		var skip:=skip_rect()
 		draw_rect(skip.grow(2),INK)
 		draw_rect(skip,PAPER if skip.has_point(app.cursor) else Color("623637"))

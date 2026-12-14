@@ -138,7 +138,7 @@ func _ready():
 			_portrait(counter,slot,Exchange.YAW)
 	for i in Final.PORTRAITS.size():
 		var machine := spawn(Final.PORTRAITS[i],portraits) as Final.Machine
-		machine.advance({"warning":0,"rush":0},.4,.5)
+		machine.advance({"warning":0,"rush":0,"afloat":true},.4,.5)
 		_portrait(machine,Rect2(1600+i*100,0,100,100),-.57)
 
 # Calculate the silhouette only once, at atlas creation. The two taller
@@ -505,6 +505,7 @@ func sync(game: Game,time: float) -> void:
 	_frame += 1
 	if scenery:
 		scenery.advance(time)
+		if scenery.has_method("tide"):scenery.tide(game.rules.levels,game.rules.pumped if game.rules.left else -1)
 		if scenery.has_method("occupancy"):scenery.occupancy(game.towers)
 	else:
 		dust.advance(time)

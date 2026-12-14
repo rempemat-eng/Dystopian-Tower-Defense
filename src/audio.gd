@@ -12,7 +12,11 @@ const EXCHANGE := [
 	preload("res://art/music/glass_float.ogg"),
 	preload("res://art/music/points_locked.ogg"),
 ]
-const SCORES := {"deadwater": THEMES, "limekiln": QUARRY, "salt": EXCHANGE}
+const COAST := [
+	preload("res://art/music/slack_water.ogg"),
+	preload("res://art/music/breakers.ogg"),
+]
+const SCORES := {"deadwater": THEMES, "limekiln": QUARRY, "salt": EXCHANGE, "coast": COAST}
 const RATE := 18000
 const COOLDOWN_MS := {
 	"flare": 195, "winch": 195, "repeater": 85, "arc": 145, "mortar": 185,
@@ -20,7 +24,7 @@ const COOLDOWN_MS := {
 	"theft": 270, "strip": 125,
 	"jam": 2850, "shunt": 810, "plate": 145, "crush": 215,
 	"tow": 140, "drop": 115, "rush": 740, "aim_fan": 80, "scour": 1150,
-	"pulse": 200, "returned": 320, "crane": 880, "repair": 630,
+	"pulse": 200, "returned": 320, "crane": 880, "repair": 630, "pump": 1130, "tide": 1600,
 }
 const COMBAT := ["repeater", "arc", "mortar", "flare", "winch", "kill", "pulse"]
 const ROAD := ["jam", "shunt", "plate", "crush", "strip", "tow", "drop", "rush", "scour", "returned"]
@@ -31,7 +35,7 @@ var _alerts: Dictionary[String, AudioStreamPlayer] = {}
 # Only one warning can occupy the listener's foreground. The gap is
 # measured in real seconds, including when the convoy runs at 2x.
 const ALERT_GAP := .12
-const HORNS := ["jam", "rush", "leak"]
+const HORNS := ["jam", "rush", "leak", "tide"]
 var _active := ""
 var _owner := -1
 var _rest := 0.0
@@ -87,6 +91,7 @@ func _ready() -> void:
 		_tone(.076 + .084 * i, 216 + 71 * i, 334 + 96 * i, .159, .136)
 	_plate(.363, 582, .25, .117)
 	_finish("repair")
+	_coast_cues()
 	_rng.state = pitch_state
 
 
@@ -224,7 +229,9 @@ func sync_traffic(enemies: Array, speed: int, paused: bool) -> void:
 		if e.get("working", false) and (not flatbed or e.repair > flatbed.repair):
 			flatbed = e
 	if boss:
-		_follow("warning", boss.id, boss.get("warning_seconds",2.) - boss.warning, speed)
+		# A local machine can give more notice than a Drought charge.
+		var rate: float = 2. / boss.get("warning_seconds", 2.)
+		_follow("warning", boss.id, 2. - boss.warning * rate, speed * rate)
 	elif picker:
 		var rate: float = 2. / picker.get("hook_seconds", 2.)
 		_follow("hook", picker.id, picker.hook_time * rate, speed * rate)
@@ -570,6 +577,27 @@ func _exchange_cues() -> void:
 	_plate(.72, 713, .43, .128)
 	_plate(.837, 952, .51, .111)
 	_finish("crane")
+
+
+func _coast_cues() -> void:
+	# Check valve rattles twice as the impeller catches.
+	_plate(0, 139, .36, .24)
+	_tick(.088, 337, .23)
+	_horn(.05, 55, 164, .81, .143)
+	for i in 8:
+		var at := .038 + .136 * i - .006 * i * i
+		_air(at, 550 + 72 * i, .314, .196)
+		_tone(at + .028, 89, 57, .153, .136)
+	_plate(.781, 318, .312, .135)
+	_finish("pump")
+
+	# Buoy bell: the return stroke is a little sharp.
+	_air(0, 670, .79, .164)
+	for at in [0., .317]:
+		var hz := 685.0 if at == 0. else 697.0
+		_plate(at, hz, .75, .205)
+		_tone(at + .012, hz * .5, hz * .5, .695, .156)
+	_finish("tide")
 
 
 func _tick(at: float, hz: float, gain: float) -> void:

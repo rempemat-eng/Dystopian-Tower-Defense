@@ -6,7 +6,7 @@ out=${1:-$(mktemp -d)}
 mkdir -p "$out"
 export out
 export GODOT=${GODOT:-godot}
-for stop in 0 1 2; do
+for stop in 0 1 2 3; do
     for mode in 0 1 2; do echo "$stop $mode"; done
 done | xargs -P "${JOBS:-3}" -n 2 bash -c '
   f="$out/$1$2"

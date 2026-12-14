@@ -121,7 +121,7 @@ func _washed() -> void:
 
 
 func _replays(stop: int) -> void:
-	var table: Dictionary = [Defense.PLANS, Defense.QUARRY, Defense.SALT][stop]
+	var table: Dictionary = [Defense.PLANS, Defense.QUARRY, Defense.SALT,Defense.COAST][stop]
 	var wins := [0, 0, 0]
 	for name in Matrix.ACTIVE[stop]:
 		for variant in ["active","dry","no_salvage"]:

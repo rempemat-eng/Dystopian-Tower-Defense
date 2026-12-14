@@ -45,6 +45,10 @@ run_suite test/salt_lesson_test.gd
 run_suite test/terrain_test.gd
 run_suite test/quarry_test.gd
 run_suite test/salt_art_test.gd
+run_suite test/coast_art_test.gd
+run_suite test/tide_signs_test.gd
+run_suite test/tide_test.gd
+run_suite test/coast_lesson_test.gd
 run_suite test/grade_traffic_test.gd
 run_suite test/junction_test.gd
 run_suite test/wind_test.gd

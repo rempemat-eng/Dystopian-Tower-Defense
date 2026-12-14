@@ -52,6 +52,7 @@ func _boss(key:String,slot:int):
 	check(_fits(rig.machine,e.length),"Road footprint at rest for "+key)
 	var rake:=rig.machine as Final.Rake
 	var jack:=rig.machine as Final.Jack
+	var tug:=rig.machine as Final.Tug
 	e.warning=.9
 	e.armor=1
 	e.hp-=8
@@ -65,6 +66,9 @@ func _boss(key:String,slot:int):
 	elif jack:
 		check(jack.shoes[1].position.z>.9 and jack.field.visible and jack.hook.position.y<2,
 			"Spread outriggers and lower charged magnet")
+	elif tug:
+		check(tug.lens.visible and tug.turns>.8 and tug.winches[0].rotation.y>0 and tug.winches[1].rotation.y<0,
+			"Warning lights lamp and draws in both gate chains")
 	var parts:=rig.machine.find_children("*","Node3D",true,false)
 	var poses:=parts.map(func(node):return node.transform)
 	rigs.sync(game,1)
@@ -79,6 +83,9 @@ func _boss(key:String,slot:int):
 	elif jack:
 		check(jack.shoes[1].position.z<.7 and jack.hook.position.y>2.21 and jack.hook.rotation==Vector3.ZERO,
 			"Crane lifts on a plumb cable and retracts shoes")
+	elif tug:
+		check(tug.lens.visible and absf(tug.lantern.rotation.y)<.06 and tug.turns>4.9,
+			"Searchlight centers forward as gate opens and winches accelerate")
 	e.rush=.4
 	rigs.sync(game,2.)
 	check(rig.machine.actuating(e,2.),"Drought rush sustains discharge on "+key)
@@ -86,12 +93,52 @@ func _boss(key:String,slot:int):
 	rigs.sync(game,2.8)
 	if rake: check(not rake.grate.visible and not rake.jets[0].visible,"Furnace idles")
 	if jack: check(not jack.field.visible and jack.hook.position.y<2.17,"Magnet discharges")
+	if tug:
+		var at_rest:=tug.turns
+		rigs.sync(game,3.)
+		check(not tug.lens.visible and is_equal_approx(tug.turns,at_rest),"Winches stop between surges")
+
+func _tender():
+	# The rendering interface needs only type, hull length and afloat.
+	var game:=Game.new()
+	var spec:Dictionary=game.convoy.r.duplicate()
+	spec.type="tender"
+	spec.length=1.85
+	var e:=game._make_enemy(spec,83)
+	rigs.sync(game,0)
+	var rig:Rigs.Rig=rigs.instances[e.id]
+	var tender:=rig.machine as Final.Tender
+	var icon:=rigs.portraits.get_node("Tender") as Final.Tender
+	check(icon.deployment==1 and icon.get_node("Paint").mesh==rig.head.mesh and _in_slot(icon,19),
+		"Tender portrait shows her afloat in slot 19")
+	check(_fits(tender,1.85) and tender.deployment==0 and tender.running.position.y==0,
+		"Tender rides on wheels in the absence of water")
+	var parked:=tender.floats[0].position
+	e.afloat=true
+	rigs.sync(game,.12)
+	check(tender.deployment>0 and tender.deployment<1 and tender.floats[0].position.y<parked.y,
+		"Skirts unfold through a partial stroke")
+	rigs.sync(game,.44)
+	check(tender.floats[0].position.z>.6 and tender.floats[1].position.z<-.6 and tender.running.position.y>.15,
+		"Both pontoons extend clear of the retracted wheels")
+	check(_fits(tender,1.85),"Tender fits lane length afloat")
+	var afloat:=tender.transform
+	rigs.sync(game,.44)
+	check(afloat.is_equal_approx(tender.transform),"Pausing freezes the waterline")
+	rigs.sync(game,.73)
+	check(not afloat.is_equal_approx(tender.transform),"Tender bobs afloat")
+	e.afloat=false
+	rigs.sync(game,1.2)
+	check(tender.floats[0].position==parked and tender.transform.is_equal_approx(Transform3D.IDENTITY),
+		"Pontoons restow on dry road")
 
 func run():
 	root.add_child(rigs)
 	_boss("",11)
 	_boss("rake",16)
 	_boss("jack",17)
+	_boss("tug",18)
+	_tender()
 	rigs.queue_free()
 	await process_frame
 	print("Final rigs: %d checks, %d failed"%[checks,failed])

@@ -155,6 +155,7 @@ func _draw() -> void:
 	var time: float = app.clock
 	occupied.clear()
 	_survey(game)
+	if game.map.equipment.has("pockets"):preload("res://src/tide_signs.gd").paint(self,app)
 	if not game.spill.is_empty():
 		_wash(game.spill, time)
 	var drivers := {}

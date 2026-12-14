@@ -1,0 +1,125 @@
+extends SceneTree
+## Audit the physical mesh against the live map, including the handedness
+## of every Tender lane, all pump states, and deterministic squalls.
+const Coast:=preload("res://src/coast.gd")
+const MapDef:=preload("res://src/map.gd")
+const Signs:=preload("res://src/soft_ground.gd")
+var checks:=0
+var failed:=0
+
+func _initialize():
+	call_deferred("_run")
+
+func _check(ok:bool,label:String):
+	checks+=1
+	if not ok:
+		failed+=1
+		push_error(label)
+
+func _geometry(coast:Coast):
+	var map:=coast.map
+	var valid:=true
+	for node in coast.find_children("*","MeshInstance3D",true,false):
+		var data:Array=node.mesh.surface_get_arrays(0)
+		var points:PackedVector3Array=data[Mesh.ARRAY_VERTEX]
+		for i in range(0,points.size(),3):
+			var a:=(points[i+1]-points[i]).cross(points[i+2]-points[i])
+			if not a.is_finite() or a.length_squared()<1e-15:
+				valid=false
+				break
+	_check(valid,"All machinery, weather and channel triangles have finite area")
+	var world:=coast.get_node("SeaWall") as MeshInstance3D
+	var lane:={}
+	for p in world.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+		if absf(p.y-.024)<.0001: lane[Vector2(p.x,p.z)]=true
+	_check(lane.has_all(map.road),"Dry road follows every simulated centreline sample")
+	for entry in map.SCENERY:
+		var p:Vector3=coast.machine[entry[0]]
+		_check(Vector2(p.x,p.z)==entry[1] and not map.buildable(entry[1]),"Reserved site for "+entry[0])
+	var signs:Signs
+	for child in coast.get_children():
+		if child is Signs: signs=child
+	var guides:=(signs.get_child(0) as MeshInstance3D).mesh.surface_get_arrays(0)
+	for i in map.SPILL_SITES:
+		var anchor:=Signs.spill_anchor(i,map)
+		var found:=false
+		var clickable:=true
+		for p in guides[Mesh.ARRAY_VERTEX]:
+			if p.distance_squared_to(anchor)>.95*.95:continue
+			found=true
+			var projected:=Vector2(p.x,p.z-p.y*sqrt(1.-.75*.75)/.75)
+			if map.valve(projected)!=i: clickable=false
+		_check(found and clickable,"Valve projects to the same spill site")
+	for zone in map.SOFT_ZONES:
+		var anchor:=Signs.warning_anchor(zone,map.road,map)
+		var found:=false
+		for p in guides[Mesh.ARRAY_VERTEX]:
+			if p.distance_to(anchor+Vector3.UP*.67)<.51:
+				found=true
+				break
+		_check(found,"Signed stretch begins with a warning marker")
+
+func _channels(coast:Coast):
+	var map:=coast.map
+	_check(coast.pools.size()==3 and coast.pumps.size()==3 and coast.signals.size()==3,"One surface, impeller and lamp per tidal pocket")
+	for k in 3:
+		var zone:Vector2i=map.equipment.pockets[k]
+		var water:=coast.pools[k]
+		var points:PackedVector3Array=water.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+		_check(points.size()==(zone.y-zone.x)*6,"Water starts and stops at the signed range for pocket %d"%(k+1))
+		var covers:=true
+		for i in range(zone.x,zone.y):
+			var p:=map.road[i]
+			var n:Vector2=p.direction_to(map.road[i+1]).orthogonal()*map.equipment.sides[k]
+			var a:=points[(i-zone.x)*6]
+			var z:=points[(i-zone.x)*6+4]
+			# The inner edge must stay outside tyres on the main lane,
+			# but extend under a Tender at the 1.36 m offset.
+			var near:=n.dot(Vector2(a.x,a.z)-p)
+			var far:=n.dot(Vector2(z.x,z.z)-p)
+			if near<.91 or near>1.36 or far<1.9: covers=false
+		_check(covers,"Flood lies on the Tender side, clear of the running lane")
+		var site:int=map.SPILL_SITES[k]
+		var rotor:=coast.pumps[k].position
+		var offset:=Vector2(rotor.x,rotor.z)-map.road[site]
+		_check(offset.length()>2.5 and offset.length()<3.1,"Pump clears the Tender while staying on the reserved bank")
+
+func _states(coast:Coast):
+	coast.tide([0.,0.,0.],-1)
+	for i in 3:
+		_check(not coast.pools[i].visible and not coast.signals[i].visible,"Low water exposes a dry bed")
+	coast.tide([1.,.35,.72],1)
+	_check(coast.pools[0].position.y>coast.pools[2].position.y and coast.pools[2].position.y>coast.pools[1].position.y,"Independent levels displace the three meshes")
+	_check(coast.pools[0].position.y>.024 and coast.pools[0].position.y<.069,"High tide reaches the shoulder below contact shadows")
+	for choice in [-1,0,1,2]:
+		coast.tide([1.,1.,1.],choice)
+		coast.advance(.5)
+		var before:=[coast.pumps[0].basis,coast.pumps[1].basis,coast.pumps[2].basis]
+		coast.advance(.75)
+		var ok:=true
+		for i in 3:
+			var on:bool=i==choice
+			if coast.signals[i].visible!=on or coast.water[i+1].get_shader_parameter("pumping")!=on: ok=false
+			if (coast.pumps[i].basis!=before[i])!=on:ok=false
+		_check(ok,"Exactly the requested pump lights and spins (%d)"%choice)
+	var works:=coast.works
+	coast.advance(3.4)
+	var frame:=[works.lamps[0].transform,works.impellers[0].basis,works.sluice.position]
+	coast.advance(5.6)
+	_check(frame[0]!=works.lamps[0].transform and frame[1]!=works.impellers[0].basis and frame[2]!=works.sluice.position,"Work lights, intake and gate move with the simulation")
+	coast.advance(3.4)
+	_check(frame==[works.lamps[0].transform,works.impellers[0].basis,works.sluice.position],"Seeking the same time restores the machinery")
+	var sync:=true
+	for mat in coast.water:
+		if not is_equal_approx(mat.get_shader_parameter("clock"),3.4): sync=false
+	_check(sync and is_equal_approx(coast.shower.get_shader_parameter("clock"),3.4),"Ocean, channels and rain share that clock")
+
+func _run():
+	quit(1)
+	var coast:=Coast.new(MapDef.new(3))
+	root.add_child(coast)
+	_geometry(coast)
+	_channels(coast)
+	_states(coast)
+	print("Coast art: %d checks, %d failed"%[checks,failed])
+	quit(1 if failed else 0)

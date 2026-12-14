@@ -404,7 +404,7 @@ func _position(enemy: Dictionary) -> void:
 	var t: float = (enemy.distance - lengths[i]) / (lengths[i + 1] - lengths[i])
 	var point: Vector2 = road[i].lerp(road[i + 1], t)
 	var bearing := map.traffic.heading(map, enemy, road, lengths)
-	if enemy.get("weave", 0.0) > 0.0:
+	if enemy.get("weave", 0.0) != 0.0:
 		point += map.traffic.tangent(enemy, road, bearing).orthogonal() * enemy.weave
 	enemy.x = point.x
 	enemy.z = point.y
@@ -477,7 +477,6 @@ func _boss(e: Dictionary) -> void:
 	if e.has("drought_line") and not e.warning:
 		if e.distance < e.drought_line: return
 		e.rest = 0.0
-		rules.windup(self,e)
 		e.warning = WARNING_SECONDS
 		_signal("warning", e)
 		return
@@ -487,7 +486,7 @@ func _boss(e: Dictionary) -> void:
 		e.warning -= TICK
 		if e.warning < 0.000001:
 			e.warning = 0.0
-			var local:bool=rules.resolve(self,e)
+			var local:bool=not e.has("drought_line") and rules.resolve(self,e)
 			if e.erase("drought_line"):
 				e.armor += DROUGHT_PLATES
 				e.rush = DROUGHT_RUSH
@@ -534,7 +533,7 @@ func _drive(e: Dictionary) -> float:
 	if e.rush > 0: return 5.8
 	# Control effects have a finite budget per chassis. Queue spacing remains
 	# physical, but an exhausted front vehicle cannot be slowed again.
-	var pace:float=e.speed
+	var pace:float=e.get("water_speed",e.speed) if e.get("afloat",false) else e.speed
 	if wave>=map.shoulder_run and e.type=="bike" and e.weave>.6 and rules.shoulder_clear(self, e): pace*=SHOULDER_SPEED
 	if e.delay >= DELAY_LIMIT and e.type != "scrapper":
 		return pace
@@ -542,7 +541,7 @@ func _drive(e: Dictionary) -> float:
 	if e.warning > 0: factor = minf(factor,0.2)
 	if e.tow >= 0: factor = minf(factor,0.45)
 	for w in wrecks:
-		if w.hooked or not _shares_road(e,w): continue
+		if e.get("afloat",false) or w.hooked or not _shares_road(e,w): continue
 		var gap:float = w.distance-e.distance
 		if gap > 0 and gap <= 1.7 and e.type == "scrapper" and not wet and not e.attempted and w.owner == -1:
 			_start_hook(e,w)
@@ -613,7 +612,7 @@ func _move() -> void:
 func _advance_vehicle(e:Dictionary,next:float):
 	rules.before_advance(self, e, next)
 	if e.type != "kite":
-		if wrecks: _cross(e,next)
+		if wrecks and not e.get("afloat",false): _cross(e,next)
 		e.delay = minf(DELAY_LIMIT,e.delay+maxf(0.0,TICK-(next-e.distance)/e.speed))
 	e.distance = next
 	if next < _distances.back():

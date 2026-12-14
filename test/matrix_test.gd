@@ -3,8 +3,8 @@ extends SceneTree
 ## buying, priority and input policies run on every mode of a stop.
 const D=preload("res://test/defense.gd")
 const Game=preload("res://src/game.gd")
-const ACTIVE=[["Tow","Air","Glass","Yard","Sun","Plate"],["Lift","Pier","Latch","High","Bus","Prism"],["Fuse", "Cargo", "Ballast", "Points", "Press", "Ray"]]
-const PASSIVE=[["Legacy","Foundry","Twin","Broker"],["Needle","Brake","Blast","Chain"],["Mirror", "Turnout", "Siding", "Flint"]]
+const ACTIVE=[["Tow","Air","Glass","Yard","Sun","Plate"],["Lift","Pier","Latch","High","Bus","Prism"],["Fuse", "Cargo", "Ballast", "Points", "Press", "Ray"],["Lock","Jetty","Cable","Sluice","Beacon","Relay"]]
+const PASSIVE=[["Legacy","Foundry","Twin","Broker"],["Needle","Brake","Blast","Chain"],["Mirror", "Turnout", "Siding", "Flint"],["Lee","Ferry","Quay","Skiff"]]
 var checks:=0
 var failed:=0
 
@@ -29,7 +29,7 @@ func run(stop:int,mode:int):
 	var active_wins:=0
 	var passive_wins:=0
 	var common:=Game.new(stop).tower_types()
-	var plans:Dictionary=[D.PLANS,D.QUARRY,D.SALT][stop]
+	var plans:Dictionary=[D.PLANS,D.QUARRY,D.SALT,D.COAST][stop]
 	for title in ACTIVE[stop]+PASSIVE[stop]:
 		var active:bool=title in ACTIVE[stop]
 		var d:=D.new(plans[title],active)

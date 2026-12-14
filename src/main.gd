@@ -360,7 +360,7 @@ func action(key:String):
 	if tutor.practicing() and key not in ["sound","pause","spill","help","ledger","aim","tool"]: return
 	if key=="aim" and tutor.practicing() and lesson!="vent":return
 	if key=="spill" and tutor.practicing() and lesson not in ["rescue","release"]:return
-	if key=="tool" and tutor.practicing() and lesson!="lift":return
+	if key=="tool" and tutor.practicing() and lesson not in ["lift","pump"]:return
 	match key:
 		"pause","help","ledger":
 			dragging = false
@@ -397,8 +397,8 @@ func action(key:String):
 		"tool":
 			if not game.map.equipment.has("tool"):return
 			if lifting:cancel()
-			elif game.phase!="wave":note("The crane runs during waves","error")
-			elif game.rules.tool_status(game)=="SPENT":note("One lift per wave","error")
+			elif game.phase!="wave":note("Equipment runs during waves","error")
+			elif game.rules.tool_status(game)!="READY":note("One use per wave","error")
 			else:
 				cancel()
 				lifting=true
@@ -475,6 +475,12 @@ func click(p:Vector2,placing_only:=false):
 		action("aim")
 		return
 	if lifting:
+		if game.rules.has_method("pump"):
+			var bank:=preload("res://src/tide_signs.gd").hit(self,p)
+			if bank<0:bank=game.rules.nearest(game,Map.ground(p-layer.position))
+			if game.rules.pump(game,bank):cancel()
+			else:note("Choose a numbered bank","error")
+			return
 		var load:=wreck_at(p)
 		if load and game.rules.bank(game,load.id):cancel()
 		else:note("Choose a loose wreck. Free occupied loads first.","error")

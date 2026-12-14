@@ -19,8 +19,12 @@ const GOLD := Color("ffc234")
 const DEEP := Color("243371")
 const BLUE := Color("4072cd")
 const GLASS := Color("6de4f8")
-const BOSSES := ["rake","jack"]
-const PORTRAITS := BOSSES
+const INDIGO := Color("2e294f")
+const PETROL := Color("0e3c55")
+const SEA := Color("147996")
+const TANGERINE := Color("ff6322")
+const BOSSES := ["rake","jack","tug"]
+const PORTRAITS := BOSSES+["tender"]
 var shop:Workshop
 
 func _init(workshop:Workshop):
@@ -87,6 +91,8 @@ func make(key:String) -> Machine:
 	match key:
 		"rake": rig=_rake()
 		"jack": rig=_jack()
+		"tug": rig=_tug()
+		"tender": rig=_tender()
 	rig.name=key.capitalize()
 	return rig
 
@@ -268,3 +274,189 @@ static func _shoe(p:P):
 	for x in [-.79,.79]:
 		Iron._drum(p,Vector3(x,-.213,0),.371,.126,GOLD)
 		p.box(Vector3(x,-.229,0),Vector3(.302,.121,.231),INK)
+# The deck fairleads stay put. The two striped capstans counter-rotate
+# as they take up the slack, then spin through a full gate stroke.
+class Tug extends Boss:
+	var lantern:MeshInstance3D
+	var lens:MeshInstance3D
+	var winches:Array[MeshInstance3D]=[]
+	var turns:=0.
+
+	func advance(e:Dictionary,time:float,dt:float):
+		var drawing:=actuating(e,time)
+		var searching:bool=e.warning>0
+		var sweep:=1.39*sin(time*6.7) if searching else .56*sin(time*1.4)
+		lantern.rotation.y=lerp_angle(lantern.rotation.y,0. if drawing else sweep,1.-exp(-dt*19.))
+		lantern.rotation.z=.13 if drawing else -.11
+		lens.visible=searching or drawing
+		turns=fmod(turns+dt*(13.8 if drawing else (2.3 if searching else 0.)),TAU)
+		for i in winches.size(): winches[i].rotation.y=turns*(1 if i==0 else -1)
+
+# On dry road the rubber pontoons sit folded over the wheels. At the
+# waterline they unfold and take the weight as the running gear tucks in.
+class Tender extends Machine:
+	var floats:Array[MeshInstance3D]=[]
+	var running:MeshInstance3D
+	var deployment:=0.
+
+	func advance(e:Dictionary,time:float,dt:float):
+		var afloat:bool=e.get("afloat",false)
+		deployment=move_toward(deployment,1. if afloat else 0.,dt*3.42)
+		var t:=smoothstep(0.,1.,deployment)
+		var swell:=sin(3.64*time+e.get("id",0))
+		position.y=(-.08+.017*swell)*t
+		rotation.z=(.032+.018*swell)*t
+		rotation.x=.036*sin(time*3.1)*t
+		running.position.y=.174*t
+		for i in floats.size():
+			var side:=1 if i==0 else -1
+			var pontoon:=floats[i]
+			pontoon.position=Vector3(0,.541-.283*t,(.39+.222*t)*side)
+			pontoon.rotation.x=-.93*(1.-t)
+			pontoon.scale=Vector3(1.,.57+.43*t,.694+.306*t)
+
+func _tug() -> Tug:
+	var rig:=Tug.new()
+	shop._part(rig,"Paint",Vector3.ZERO,_wheelhouse)
+	rig.lantern=shop._part(rig,"Searchlight",Vector3(-.034,1.914,0),_searchlight)
+	rig.lens=shop._part(rig.lantern,"Lamp",Vector3(.248,0,0),_beam,"",true)
+	for side in [-1,1]:
+		rig.winches.append(shop._part(rig,"Capstan"+str(side),Vector3(.683,.797,.328*side),_capstan))
+	rig.advance({"warning":0,"rush":0},.4,.5)
+	return rig
+
+func _tender() -> Tender:
+	var rig:=Tender.new()
+	shop._part(rig,"Paint",Vector3.ZERO,_skiff)
+	rig.running=shop._part(rig,"Bogie",Vector3.ZERO,_axles)
+	for side in [1,-1]:
+		var tube:=shop._part(rig,"Skirt"+str(side),Vector3.ZERO,_pontoon)
+		if side<0: tube.rotation.y=PI
+		rig.floats.append(tube)
+	rig.advance({},0,.5)
+	return rig
+
+# Faceted marine hull, chamfered at the stern with a raised bow.
+static func _chine(at:Vector3,half_length:float,half_beam:float,rise:float) -> PackedVector3Array:
+	var x:=X*half_length
+	var z:=Z*half_beam
+	var bow:=at+x+rise*Y
+	return PackedVector3Array([bow-z*.49,bow+z*.49,at+x*.686+z,at-x*.844+z,at-x+z*.73,at-x-z*.73,at-x*.844-z,at+x*.686-z])
+
+static func _wheelhouse(p:P):
+	var keel:=_chine(Y*.166,1.142,.453,.149)
+	var boot:=_chine(Y*.468,1.22,.627,.101)
+	var band:=_chine(Y*.604,1.246,.682,.082)
+	var deck:=_chine(Y*.796,1.25,.71,.034)
+	p.band(keel,boot,INK)
+	p.band(boot,band,TANGERINE)
+	p.band(band,deck,SEA)
+	p.cap(deck,PETROL)
+	for side in [-1,1]:
+		# Deep tyre pockets and rubbing strakes around the gunwale.
+		for i in 3:
+			var at:=Vector3(-.847+i*.825,.298,.517*side)
+			Iron._shaft(p,at-Z*.157,at+Z*.157,.308,INK)
+			Iron._shaft(p,at-Z*.172,at+Z*.172,.187,STEEL)
+			Iron._shaft(p,at-Z*.181,at+Z*.181,.099,PETROL)
+		p.box(Vector3(-.091,.691,.687*side),Vector3(1.96,.094,.112),IVORY)
+		p.box(Vector3(-.184,.856,.642*side),Vector3(1.69,.126,.117),SEA)
+		# Each funnel carries the bright orange flood-service band.
+		var foot:=Vector3(-.923,.786,.426*side)
+		Iron._drum(p,foot,.464,.181,INK)
+		Iron._drum(p,foot+Y*.46,.216,.188,TANGERINE)
+		Iron._drum(p,foot+Y*.666,.093,.19,IVORY)
+		Iron._drum(p,foot+Y*.756,.111,.184,INK)
+		Iron._drum(p,foot+Y*.865,.027,.132,OIL)
+		var fairlead:=Vector3(1.093,.879,.27*side)
+		Iron._drum(p,fairlead-Y*.061,.235,.099,ALLOY)
+		Iron._drum(p,fairlead+Y*.164,.052,.126,INK)
+		Iron._shaft(p,fairlead+Y*.056,Vector3(.75,.935,.139*side),.042,ALLOY)
+		Iron._shaft(p,fairlead+Y*.056,Vector3(1.29,.93,.28*side),.041,ALLOY)
+	# High wheelhouse with a wrapped strip of forward-leaning glazing.
+	p.box(Vector3(-.257,.945,0),Vector3(.991,.335,1.046),SEA)
+	p.box(Vector3(-.213,1.135,0),Vector3(1.013,.143,1.133),IVORY)
+	p.box(Vector3(-.211,1.299,0),Vector3(1.017,.217,1.1),INK)
+	p.box(Vector3(-.209,1.339,0),Vector3(1.036,.104,1.117),GLASS)
+	for side in [-1,1]:
+		for x in [-.593,-.264,.191]:
+			p.box(Vector3(x,1.304,.563*side),Vector3(.068,.254,.056),SEA)
+		p.box(Vector3(.304,1.304,.236*side),Vector3(.053,.236,.069),IVORY)
+	p.box(Vector3(-.173,1.467,0),Vector3(1.108,.129,1.296),IVORY)
+	p.box(Vector3(-.195,1.554,0),Vector3(.974,.088,1.157),TANGERINE)
+	p.box(Vector3(-.437,1.605,0),Vector3(.157,.043,1.098),IVORY)
+	# Reflectors on the wheelhouse roof and a pair of stern fenders.
+	for side in [-1,1]:
+		var at:=Vector3(-.06,1.589,.448*side)
+		Iron._drum(p,at,.097,.101,PETROL)
+		Iron._drum(p,at+Y*.081,.072,.078,GOLD)
+		var stern:=Vector3(-1.242,.601,.22*side)
+		Iron._rim(p,stern,X,.151,.087,INK)
+		Iron._brace(p,stern+Y*.108,stern+Y*.296+X*.077,.049,ALLOY)
+	p.box(Vector3(-.203,1.631,0),Vector3(.513,.117,.482),PETROL)
+	Iron._drum(p,Vector3(-.034,1.58,0),.287,.117,ALLOY)
+	p.box(Vector3(1.222,.556,0),Vector3(.139,.246,.66),INK)
+	p.box(Vector3(1.281,.569,0),Vector3(.061,.098,.536),GOLD)
+
+static func _searchlight(p:P):
+	Iron._shaft(p,-X*.251,X*.134,.161,SEA,.223)
+	Iron._shaft(p,-X*.128,X*.021,.205,GOLD)
+	Iron._shaft(p,X*.128,X*.231,.237,INK)
+	Iron._shaft(p,X*.219,X*.242,.184,IVORY)
+	for side in [-1,1]:
+		Iron._brace(p,Vector3(0,-.193,0),Vector3(0,0,.192*side),.069,STEEL)
+		Iron._shaft(p,Z*.164*side,Z*.251*side,.079,TANGERINE)
+
+static func _beam(p:P):
+	Iron._shaft(p,Vector3.ZERO,X*.096,.217,GOLD,.198)
+	Iron._shaft(p,X*.091,X*.147,.179,IVORY,.103)
+
+static func _capstan(p:P):
+	Iron._drum(p,Vector3.ZERO,.066,.272,INK)
+	Iron._drum(p,Y*.054,.196,.201,OIL)
+	for i in 3: Iron._drum(p,Y*(.076+i*.064),.042,.218,ALLOY)
+	Iron._drum(p,Y*.242,.092,.278,TANGERINE)
+	Iron._drum(p,Y*.324,.079,.141,INK)
+	Iron._drum(p,Y*.386,.042,.091,GOLD,-1,6)
+	for side in [-1,1]:
+		p.box(Vector3(.196*side,.342,0),Vector3(.126,.038,.123),IVORY)
+
+static func _skiff(p:P):
+	var keel:=_chine(Y*.182,.753,.311,.099)
+	var deck:=_chine(Y*.517,.898,.427,.097)
+	p.band(keel,deck,INDIGO)
+	p.cap(deck,IVORY)
+	p.box(Vector3(-.377,.56,0),Vector3(.83,.165,.761),TANGERINE)
+	p.box(Vector3(-.39,.647,0),Vector3(.723,.062,.643),INDIGO)
+	p.box(Vector3(.324,.606,0),Vector3(.714,.158,.669),TANGERINE)
+	p.box(Vector3(.274,.747,0),Vector3(.586,.219,.656),INK)
+	p.box(Vector3(.282,.782,0),Vector3(.603,.068,.665),GLASS)
+	p.box(Vector3(.253,.88,0),Vector3(.677,.115,.697),IVORY)
+	p.box(Vector3(.098,.958,0),Vector3(.139,.048,.582),TANGERINE)
+	for side in [-1,1]:
+		p.box(Vector3(.844,.666,.131*side),Vector3(.139,.11,.114),IVORY)
+		p.box(Vector3(-.884,.516,.203*side),Vector3(.091,.116,.135),BRICK)
+		p.box(Vector3(.409,.742,.323*side),Vector3(.066,.227,.065),INDIGO)
+	# A four-band flotation ring on the rear equipment locker.
+	var center:=Vector3(-.438,.744,0)
+	Iron._rim(p,center,Y,.239,.131,TANGERINE)
+	for i in 4:
+		var axis:=X.rotated(Y,i*PI*.5)
+		Iron._brace(p,center+axis*.159,center+axis*.317,.149,IVORY)
+
+static func _axles(p:P):
+	for x in [-.523,.549]:
+		for side in [-1,1]:
+			var at:=Vector3(x,.219,.351*side)
+			Iron._shaft(p,at-Z*.123,at+Z*.123,.229,INK)
+			Iron._shaft(p,at-Z*.135,at+Z*.135,.124,STEEL)
+			Iron._shaft(p,at-Z*.145,at+Z*.145,.078,GOLD)
+
+static func _pontoon(p:P):
+	Iron._shaft(p,-X*.679,X*.679,.223,INDIGO)
+	for side in [-1,1]:
+		Iron._shaft(p,X*.673*side,X*.888*side,.219,INK,.116)
+		Iron._shaft(p,X*.41*side,X*.539*side,.234,TANGERINE)
+		p.box(Vector3(.342*side,.143,-.147),Vector3(.116,.105,.283),ALLOY)
+	p.box(Vector3(0,.203,0),Vector3(.641,.065,.116),IVORY)
+	p.box(Vector3(0,.119,.184),Vector3(.599,.071,.035),SEA)

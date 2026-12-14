@@ -42,6 +42,18 @@ const QUARRY={
 	"Pier":"m1 u2 v1 u2 m2 u3 u3 u1 m3 v4 u4 a5 u5 u5 r4 v6 u6",
 }
 const TYPES={"r":"repeater","m":"mortar","w":"winch","a":"arc","f":"flare","x":"axle"}
+const COAST={
+	"Lock":"m2 v1 u2 u2 u1 r4 v3 u3 f6 u4 u4 a7 u5 u5 f9 u6 u6",
+	"Jetty":"a1 u1 u2 u2 u1 f3 u3 u3 f5 u4 u4 f7 u5 u5 f10 v6 u6",
+	"Cable":"w2 v1 m3 u3 u3 u1 u2 r5 v4 u4 f7 u5 u5 r9 u6 u6 a6 u7 u7",
+	"Sluice":"m1 u1 u2 u2 u1 a3 u3 u3 m6 v4 u4 r7 v5 u5 a9 u6 u6",
+	"Beacon":"s1 m2 f1 u2 v3 u2 u3 m4 v4 u4 f6 u5 u5 f7 u6 u6",
+	"Relay":"f2 u2 v1 u2 u1 f4 u3 u3 a5 u4 u4 r6 v5 u5 f7 u6 u6",
+	"Lee":"m2 v1 u2 u2 u1 r4 v3 u3 f6 u4 u4 a7 u5 u5 f9 u6 u6",
+	"Ferry":"a1 u1 u2 u2 u1 f3 u3 u3 f5 u4 u4 f7 u5 u5 f10 v6 u6",
+	"Quay":"m1 u1 u2 u2 u1 a3 u3 u3 m6 v4 u4 r7 v5 u5 a9 u6 u6",
+	"Skiff":"s1 m2 f1 u2 v3 u2 u3 m4 v4 u4 f6 u5 u5 f7 u6 u6",
+}
 const FAN_AIMS=[1.9,2.85,1.38,.36,1.65,1.1,2.7,1.27,.26,1.36]
 var orders:PackedStringArray
 var active:bool
@@ -66,7 +78,7 @@ var g:=Game.new()
 func _init(plan:String,play:bool):
 	orders=PLANS.get(plan,plan).split(" ",false)
 	active=play
-	if plan in [PLANS.Glass,"Glass",PLANS.Plate,"Plate",QUARRY.Latch,QUARRY.Prism]:field_orders=7
+	if plan in [PLANS.Glass,"Glass",PLANS.Plate,"Plate",QUARRY.Latch,QUARRY.Prism,COAST.Beacon]:field_orders=7
 	# Cable shear needs the exit of the scale clear for wave seven.
 	if plan==QUARRY.Latch:bearings[6]=.70
 
@@ -96,6 +108,11 @@ func prepare():
 
 func act():
 	if not active or g.phase!="wave":return
+	if g.rules.has_method("pump") and g.rules.pumped<0:
+		for boat in g.enemies:
+			if boat.get("afloat",false):
+				g.rules.pump(g,boat.bank)
+				break
 	if g.wave>=field_orders and clock>0 and int(clock*4)%60==0: buy()
 	for w in g.wrecks.duplicate():
 		if g.rules.has_method("bank") and g.rules.bank(g,w.id):break

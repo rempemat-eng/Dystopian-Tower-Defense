@@ -49,7 +49,7 @@ func advance(g) -> void:
 	var push := 0.0
 	for i in range(g.enemies.size() - 1, -1, -1):
 		var e: Dictionary = g.enemies[i]
-		if e.type in ["kite", "bike"]: continue
+		if e.type in ["kite", "bike"] or e.get("afloat",false): continue
 		var pushing := false
 		if behind and e.distance - behind.distance <= g._gap(e, behind) + 0.21:
 			g._jam(e)
@@ -65,14 +65,19 @@ func advance(g) -> void:
 		behind = e
 	var ahead := {}
 	var bike := {}
+	var boat:={}
 	var previous := INF
 	var overtaken := false
 	for e in g.enemies:
 		var next: float = e.distance + e.velocity * g.TICK
 		if e.has("brake_owner"):
-			g._credit_braking(e, bike if e.type == "bike" else ahead)
+			g._credit_braking(e, boat if e.get("afloat",false) else (bike if e.type == "bike" else ahead))
 		if e.type == "kite":
 			next = e.distance + e.velocity * g.map.glide_ratio(g.wave) * g.TICK
+		elif e.get("afloat",false):
+			next=minf(e.edge,next)
+			if boat:next=clampf(boat.distance-g._gap(e,boat),e.distance,next)
+			boat=e
 		elif e.type == "bike":
 			# Riders can pass trucks, but share a narrow shoulder with other riders.
 			if bike: next = clampf(bike.distance - g._gap(e, bike), e.distance, next)
@@ -82,6 +87,7 @@ func advance(g) -> void:
 				if other.type not in ["bike", "kite"] and absf(e.distance - other.distance) < 2.7:
 					lane = g.map.shoulder
 					break
+			if boat and boat.weave>0 and absf(e.distance-boat.distance)<2.7:lane=-g.map.shoulder
 			e.weave = move_toward(e.weave, lane, 4.2 * g.TICK)
 		else:
 			if ahead: next = clampf(ahead.distance - g._gap(e, ahead), e.distance, next)

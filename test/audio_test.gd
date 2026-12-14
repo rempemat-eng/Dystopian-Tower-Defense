@@ -5,7 +5,7 @@ const CUES := [
 	"strip", "theft", "winch", "flare", "select", "build", "spill", "repeater",
 	"arc", "mortar", "kill", "error", "start", "leak", "salvage", "clear", "won",
 	"lost", "menu", "upgrade", "sell", "hook", "tow", "drop", "crush", "jam",
-	"shunt", "warning", "rush", "plate", "aim_fan", "scour", "pulse", "rebuild", "returned", "crane", "repair",
+	"shunt", "warning", "rush", "plate", "aim_fan", "scour", "pulse", "rebuild", "returned", "crane", "repair", "pump", "tide",
 ]
 var checks := 0
 var failed := 0
@@ -41,6 +41,10 @@ func check_traffic(audio: Audio) -> void:
 	check(not cable.playing and not horn.playing and not arc.playing, "Pause silences all alerts")
 	audio.sync_traffic([boss, a, truck, b], 1, false)
 	check(horn.playing and not cable.playing, "Resume only the active telegraph")
+	boss.warning_seconds = 2.5
+	audio.sync_traffic([boss], 2, false)
+	check(is_equal_approx(horn.pitch_scale, 1.6), "Longer machine signal finishes on the last tick at 2x")
+	boss.erase("warning_seconds")
 	boss.warning = 0.
 	audio.sync_traffic([truck, a, b], 2, false)
 	check(not horn.playing and not cable.playing and not arc.playing, "Leave room after a charge")
@@ -323,6 +327,37 @@ func check_exchange(audio: Audio) -> void:
 	music.stop()
 
 
+func check_coast(audio: Audio) -> void:
+	audio.mute(false)
+	audio.sync_music("build", false, "coast")
+	audio._process(1)
+	var score := audio._score
+	var clock := audio._music.get_stream_playback()
+	check(score.stream_count == 2 and score.get_sync_stream(0) != score.get_sync_stream(1), "Two Works arrangements")
+	for i in 2:
+		var layer := score.get_sync_stream(i) as AudioStreamOggVorbis
+		check(layer == Audio.COAST[i] and layer not in Audio.EXCHANGE, "Dedicated coastal arrangement")
+		check(layer.loop and layer.loop_offset == 0 and is_equal_approx(layer.get_length(), 96.0), "Both coastal loops wrap after 48 bars")
+		check(layer.bpm == 90 and layer.beat_count == 144 and layer.bar_beats == 3, "Three chain clicks per turn")
+	audio.sync_music("wave", false, "coast")
+	audio._process(60.0 / 90)
+	var a := db_to_linear(score.get_sync_stream_volume(0))
+	var b := db_to_linear(score.get_sync_stream_volume(1))
+	check(is_equal_approx(a, b) and is_equal_approx(a*a+b*b, 1), "Both meters meet at full power")
+	audio._process(60.0 / 90)
+	check(audio._music.get_stream_playback() == clock and score.get_sync_stream_volume(1) == 0, "Breakers joins in time")
+	audio._next.clear()
+	audio.play("tide")
+	audio.play("rush")
+	check(audio._next.has("tide") and not audio._next.has("rush"), "Tide bell holds off incidental road horns")
+	audio.sync_traffic([{"id": 9, "warning": .5, "hook": -1}], 2, false)
+	check(not audio._players[0].playing and audio._alerts.warning.playing, "Boss cuts through the tide bell")
+	audio.play("pump")
+	check(audio._players[0].playing and audio._players[0].stream == audio._clips.pump, "Pump response survives alerts")
+	audio.mute(true)
+	audio._music.stop()
+
+
 func run() -> void:
 	var audio := Audio.new()
 	var start := Time.get_ticks_msec()
@@ -381,6 +416,7 @@ func run() -> void:
 	check_score(audio)
 	check_quarry(audio)
 	check_exchange(audio)
+	check_coast(audio)
 	await create_timer(.3).timeout
 	audio.queue_free()
 	await process_frame

@@ -136,7 +136,7 @@ func _draw():
 		if not app.tutor.practicing():
 			if game.mode==0:_preview()
 			if game.wave>1 or game.wrecks or game.map.equipment.has("tool"): _crew()
-		elif app.lesson=="lift":_crew()
+		elif app.lesson in ["lift","pump"]:_crew()
 		if app.lesson=="" and not app.aiming: hint()
 	_space()
 
@@ -155,6 +155,14 @@ func _crew():
 		label(167,y+20,"[%s]   %s"%[tool.key,tool.label],16,CHALK,-1,heavy)
 		slab(Rect2(254,y+4,76,20),WELL,3)
 		label(254,y+20,state,15,SUB if state=="SPENT" else GOLD,76,heavy)
+	if game.rules.has_method("pump") and not app.tutor.practicing():
+		var soon:=0
+		for i in [1,2]:
+			if game.rules.wait(i)<game.rules.wait(soon):soon=i
+		var forecast:="TIDE   /   %d IN %ds"%[soon+1,ceili(game.rules.wait(soon)/60.)]
+		if game.rules.surge:forecast="SURGE   /   %ds"%ceili(game.rules.surge/60.)
+		slab(Rect2(7,y+32,143,24),WELL,3)
+		label(7,y+50,forecast,16,AQUA,143,heavy)
 	if game.wave>=Game.REPAIR_WAVE:
 		# Anchor under the speed controls, clear of dispatch banners and tools.
 		_space(Vector2(1280,0),ui_zoom())
@@ -230,7 +238,7 @@ func title():
 		_key(key,r,BASE,i==0)
 		label(83,y+29,titles[i],23,DARK if i==0 else PAPER,-1,heavy)
 		if key=="continue" and app.save_wave>0:
-			var site:String=["PASS","CUT","SALT"][app.profile.checkpoint.get("stop",0)]
+			var site:String=["PASS","CUT","SALT","WORKS"][app.profile.checkpoint.get("stop",0)]
 			label(184,y+27,"%s  /  WAVE %02d"%[site,app.save_wave],15,GOLD,110)
 		if i==0 or controls[key].has_point(app.cursor):
 			_triangle(Vector2(306+(5 if controls[key].has_point(app.cursor) else 0),y+20),10,DARK if i==0 else GOLD)
@@ -526,7 +534,7 @@ func dock():
 	var w:=160 if wide else 180
 	if app.tutor.practicing():
 		_enamel(Rect2(x,651,w,65),IRON)
-		label(x,681,"FAN DRILL" if game.fan else ("CRANE DRILL" if game.map.equipment.has("tool") else "TOW DRILL"),22,CHALK,w,heavy)
+		label(x,681,"FAN DRILL" if game.fan else ("PUMP DRILL" if game.rules.has_method("pump") else "CRANE DRILL" if game.map.equipment.has("tool") else "TOW DRILL"),22,CHALK,w,heavy)
 		label(x,700,"PRACTICE",15,GOLD,w)
 	elif game.phase=="build":
 		var unclaimed:bool=not game.wrecks.is_empty()
@@ -717,7 +725,7 @@ func hint():
 	elif key=="sell":
 		msg="Recover 65% of the tower and its upgrades, rounded down"
 	elif app.lifting:
-		msg="Yard crane    /    Choose a loose wreck for 42 scrap    /    Lifting clears the jam"
+		msg="Sump pump    /    Choose bank 1, 2 or 3 to dry for 16 s. Spillway stays active." if game.rules.has_method("pump") else "Yard crane    /    Choose a loose wreck for 42 scrap    /    Lifting clears the jam"
 	elif app.spilling:
 		var point:=Map.ground(app.cursor-app.layer.position)
 		msg=("Click the road for a free spill" if game.free_spill else "Click the road to release 1 water")+"    /    Esc to cancel"

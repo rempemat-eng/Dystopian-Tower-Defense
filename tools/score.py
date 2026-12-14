@@ -527,6 +527,109 @@ def exchange(wave):
     return track
 
 
+# Breakers and Slack water. The winch turns in three, then the drums
+# pull against it in two. Let the gears fall silent in the eye of the storm.
+SWELL = 60 / 90
+TIDAL_CHANGES = (
+    'd d9 d/c gm b9 f/a csus c '
+    'd d/f gm b9 d/c e a7 a '
+    'gm d/f e d9 b f/a gm c '
+    'd d/c b b9 f/a c d9 a7 '
+    'b9 c gm d/f gm e dim a7 '
+    'd c gm b9 d/f e a7 a'
+).split()
+# Bar -> pickup, MIDI pitch, length (beats), scoop in semitones.
+SOUNDINGS = {
+    1: [(1, 74, 3, -2)], 2: [(1, 72, 1, 0), (2, 69, 1.5, 2)],
+    3: [(1, 67, 1, 0), (2, 65, 4, 2)],
+    5: [(2.5, 69, .5, -1)], 6: [(0, 67, 3.5, 2)],
+    8: [(1, 62, 1, -2), (2, 65, 1.5, -1)],
+    9: [(1, 69, 1, 0), (2, 72, 1, -2)], 10: [(0, 70, 3.5, 2)],
+    12: [(0, 69, 1.5, 1), (1.5, 65, 1.5, 0)],
+    13: [(0, 62, 2.5, 3)], 14: [(0, 61, 3.5, 1)],
+    17: [(0, 69, 2, -1), (2, 65, 2, 0)], 18: [(1, 64, 4.5, 1)],
+    21: [(0, 65, 1, -1), (1, 69, 1, -2), (2, 72, 2, -2)],
+    22: [(1, 70, 2, 2)], 23: [(0, 67, 1, 0), (1, 64, 1.5, 3)],
+    24: [(0, 62, 3.5, 2)], 25: [(1, 65, 1.5, -1)],
+    26: [(0, 69, 1.5, -2), (1.5, 70, 1.5, 0)], 27: [(0, 72, 3.5, -2)],
+    29: [(1, 67, 1, 2), (2, 72, 1, -2)], 30: [(0, 69, 3, 3)],
+    32: [(0, 77, 2.5, -2)], 33: [(0, 76, 2.5, 1)],
+    34: [(0, 74, 4, 2)], 35: [(1.5, 69, 1.5, -2)],
+    36: [(0, 70, 1.5, 0), (1.5, 67, 1.5, 2)], 37: [(0, 64, 3, 1)],
+    38: [(1, 61, 2, -1)], 39: [(0, 57, 2, 2)],
+    41: [(1, 72, 1, -1), (2, 69, 1, 0)], 42: [(0, 67, 4, 2)],
+    44: [(0, 65, 2.5, 2)], 45: [(0, 64, 4, 1)],
+}
+
+
+def reeds(note):
+    """Double reed in a steel pipe, with the air supply drifting out of tune."""
+    t = clock(2.52)
+    phase = TAU * 440 * 2 ** ((note - 69) / 12) * t
+    phase += .18 * np.sin(TAU * 3.4 * t) * t
+    x = np.sin(phase) + .66 * np.sin(.996 * phase)
+    x += .28 * np.sin(phase * 2) + .25 * np.sin(phase * 3.002)
+    x += .061 * noise(t, 310, 1430)
+    return x * envelope(t, .51, .8)
+
+
+def wash(track, at, pan, gain):
+    t = clock(4.3)
+    ground = noise(t, 80, 302) * envelope(t, .73, 3.5)
+    foam = noise(t, 385, 3630) * envelope(t, 1.54, 2.73)
+    layer(track, at, ground + .45 * foam, gain, pan)
+
+
+def coast(wave):
+    track = np.zeros((len(TIDAL_CHANGES) * 2 * SR, 2))
+
+    def play(pos, sound, gain, pan=0):
+        at = 2 * bar + pos * SWELL + rng.uniform(-.009, .009)
+        layer(track, at, sound, gain, pan)
+
+    for bar, name in enumerate(TIDAL_CHANGES):
+        bass, low, middle, top, high = CHORD[name]
+        eye = 16 <= bar <= 19 or bar >= 46
+        turning = bar % 8 == 7
+        pull = wave and not eye
+        if bar % 2 == 0:
+            wash(track, bar * 2 - .8, .76 if bar % 4 else -.72, .024 if pull else .016)
+        for i, note in enumerate([middle, top, high if not pull else low]):
+            play(-.3, reeds(note), .04 if pull else .049, (-1) ** (i + bar) * .54)
+        for pos, note, length, slide in SOUNDINGS.get(bar, []):
+            play(pos, steel(note - 12 * pull, length * SWELL / STEP, slide),
+                 .213 if pull else .146, .16)
+        play(0, string(bass, 'bass'), .39 if pull else .26)
+        if not pull:
+            if not eye:
+                play(.55, string(low, 'open'), .194, -.43)
+                play(1, string(top if bar % 4 else high, 'open'), .17, -.31)
+                play(2.07, string(middle, 'open'), .15, -.39)
+            if bar % 8 in (0, 1, 3, 6):
+                play(1.56, percussion('chain'), .04, .69)
+                play(2, percussion('drum'), .132, .31)
+            continue
+        # The heaviest stroke lands halfway through a bar while the
+        # hanging chain marks all three clicks of the ratchet.
+        for pos in (0, 1, 2):
+            play(pos + .048, percussion('chain'), .099 if pos == 0 else .066, -.61)
+            play(pos + .518, string(middle, 'muted'), .127, -.33)
+        for pos in (0, 1.5):
+            play(pos, percussion('boot'), .48, .07)
+            play(pos, string(low, 'drive'), .262, .47)
+        play(1.5, string(bass, 'bass'), .294)
+        play(1.5, percussion('rim'), .196, -.27)
+        if turning:
+            for pos in (1, 1.25, 2, 2.5, 2.75):
+                play(pos, percussion('drum'), .253, (pos - 2) * .57)
+        elif bar % 2:
+            play(2.25, percussion('drum'), .246, .31)
+            play(2.5, string(bass + 12, 'drive'), .18, .47)
+        else:
+            play(.75, percussion('drum'), .216, -.31)
+    return track
+
+
 def master(track, wave, echo=STEP * 3):
     # Circular echoes and room tails wrap into bar one.
     size = len(track)
@@ -560,8 +663,10 @@ if __name__ == '__main__':
     ROOT.mkdir(parents=True, exist_ok=True)
     songs = [('Windlass', arrange, False), ('Cut loose', arrange, True),
              ('First draw', quarry, False), ('Wheel slip', quarry, True),
-             ('Glass float', exchange, False), ('Points locked', exchange, True)]
-    echoes = {arrange: STEP * 3, quarry: EIGHTH * 2, exchange: BEAT * .75}
+             ('Glass float', exchange, False), ('Points locked', exchange, True),
+             ('Slack water', coast, False), ('Breakers', coast, True)]
+    echoes = {arrange: STEP * 3, quarry: EIGHTH * 2, exchange: BEAT * .75,
+              coast: SWELL * .75}
     for title, session, wave in songs:
         pcm = master(session(wave), wave, echo=echoes[session])
         subprocess.run([
