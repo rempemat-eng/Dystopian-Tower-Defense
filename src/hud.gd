@@ -2,7 +2,8 @@ extends Node2D
 const Map = preload("res://src/map.gd")
 const Game = preload("res://src/game.gd")
 const font = preload("res://art/fonts/barlow-condensed.ttf")
-const stencil = preload("res://art/fonts/black-ops-one.ttf")
+const heavy = preload("res://art/fonts/barlow-900.ttf")
+const book = preload("res://art/fonts/barlow-500.ttf")
 const INK = Color("211c26")
 const DARK = Color("16151d")
 const METAL = Color("3b3540")
@@ -13,12 +14,17 @@ const GOLD = Color("ffc350")
 const ORANGE = Color("ff8337")
 const ICE = Color("60e1e6")
 const TYPES = ["repeater","arc","mortar","winch","flare"]
-const TIPS = ["Rapid fire","Slows targets","Area damage","Mark for scrap","Focus beam"]
+const TIPS = ["Rapid fire","Slow","Blast","Tag for scrap","Heat"]
 @onready var app = get_parent()
 var controls := {}
 var game
 
+var drawn_modal := ""
+var drawn_selection := -1
+
 func hit(p:Vector2) -> String:
+	# A second input can arrive before the next redraw.
+	if drawn_modal!=app.modal or drawn_selection!=app.selected: return ""
 	for key in controls:
 		if controls[key].has_point(p): return key
 	return ""
@@ -40,7 +46,7 @@ func slab(rect:Rect2,color:Color,r:int=5):
 
 func plate(key:String,r:Rect2,face:Color=METAL,edge:Color=EDGE):
 	controls[key] = r
-	var hot:bool = r.has_point(app.cursor) and app.modal.is_empty()
+	var hot:bool = r.has_point(app.cursor)
 	slab(r.grow(1),DARK)
 	slab(r,PAPER if hot else edge)
 	slab(r.grow(-2),face.lightened(.12) if hot else face,4)
@@ -73,250 +79,298 @@ func logo():
 	draw_colored_polygon([Vector2(38,20),Vector2(45,22),Vector2(44,26),Vector2(39,25)],DARK)
 	draw_colored_polygon([Vector2(54,20),Vector2(47,22),Vector2(48,26),Vector2(53,25)],DARK)
 	box(45,26,2,3,DARK)
-	label(89,32,"DUSTLINE",29,PAPER,-1,stencil)
-	for i in 4:
-		var p := Vector2(260+i*9,11)
-		draw_line(p,p+Vector2(-10,26),Color("6d4840"),4)
 
-func top_bar():
-	box(0,0,1280,65,Color("2c182b70"))
-	box(0,0,1280,62,DARK)
-	box(0,0,1280,58,INK)
-	box(0,57,1280,2,EDGE)
-	box(0,59,283,3,ORANGE)
-	draw_set_transform(Vector2(3,5))
-	logo()
-	draw_set_transform(Vector2.ZERO)
-	for x in [432,590,741]:
-		box(x,12,1,34,EDGE)
-	box(310,15,3,30,ORANGE)
-	for i in 4:
-		for j in 3:
-			box(312+i*6,15+j*6,6,6,PAPER if (i+j)%2==0 else Color("a25237"))
-	label(348,24,"WAVE",15,SUB)
-	label(347,47,"%02d / %d"%[game.wave,Game.WAVES.size()],25)
-	var p := Vector2(468,30)
-	draw_circle(p+Vector2(0,3),12,ICE)
-	draw_colored_polygon([p+Vector2(0,-18),p+Vector2(11,0),p+Vector2(-11,0)],ICE)
-	draw_line(p+Vector2(-8,2),p+Vector2(-5,8),PAPER,2)
-	label(497,24,"WATER",15,SUB)
-	label(496,47,"%02d / 20"%game.water,25,ICE if game.water>5 else ORANGE)
-	nut(627,30,16,GOLD)
-	label(657,24,"SCRAP",15,SUB)
-	label(656,47,str(game.scrap),25,GOLD)
-	label(765,25,"DEADWATER PASS",20,PAPER)
-	label(765,46,"BUILD" if game.phase=="build" else "%d INBOUND"%game.remaining,16,SUB)
-	for i in 5:
-		plate(["speed","sound","help","fullscreen","pause"][i],Rect2(1007+53*i,9,46,41),METAL,Color("55494b"))
-	label(1007,37,"%dx"%app.speed,22,PAPER,46)
-	draw_set_transform(Vector2(258,5))
-	draw_colored_polygon([Vector2(815,21),Vector2(819,21),Vector2(826,15),Vector2(826,33),Vector2(819,27),Vector2(815,27)],PAPER)
-	if not app.muted:
-		for r in [5,9]: draw_arc(Vector2(825,24),r,-.89,.89,9,PAPER,2)
-	else:
-		draw_line(Vector2(815,34),Vector2(834,14),ORANGE,3)
-	draw_set_transform(Vector2.ZERO)
-	label(1113,37,"?",23,PAPER,46)
-	for sx in [-1,1]:
-		for sy in [-1,1]:
-			var corner := Vector2(1189+sx*10,29+sy*9)
-			draw_polyline([corner-Vector2(sx*7,0),corner,corner-Vector2(0,sy*7)],PAPER,2)
-	for x in [1235,1244]: box(x,20,5,19,PAPER)
-
-func bottom_bar():
-	box(0,609,1280,111,DARK)
-	box(0,611,1280,109,INK)
-	box(0,611,1280,2,EDGE)
-	var selected:Dictionary = game.tower_at(app.selected)
-	if selected:
-		upgrade_panel(selected)
-	else:
-		for i in TYPES.size():
-			var type:String = TYPES[i]
-			var x := 12+i*166
-			var tower = Game.TYPES[type]
-			var chosen:bool = app.chosen==type
-			var can:bool = game.scrap>=tower.cost
-			plate(type,Rect2(x,624,159,83),Color("325556") if chosen else METAL,ICE if chosen else EDGE)
-			slab(Rect2(x+3,627,61,77),Color("262631"),4)
-			draw_texture_rect_region(app.rigs.portraits.get_texture(),Rect2(x,634,67,68),Rect2(i*100+4,3,92,94))
-			box(x+4,628,15,17,DARK)
-			label(x+4,642,str(i+1),14,SUB,15)
-			label(x+67,651,tower.name.to_upper(),17,PAPER if can else SUB)
-			label(x+67,670,TIPS[i],15,SUB)
-			nut(x+76,688,8,GOLD if can else EDGE)
-			label(x+89,695,str(tower.cost),19,GOLD if can else Color("ed9070"))
-	var charged:bool = game.charged and game.phase=="wave"
-	var active:bool = game.overdrive>0
-	var color := ICE if charged or active else Color("92b7bb")
-	plate("boost",Rect2(851,624,169,83),Color("20505c") if charged or active else Color("29333e"),color.darkened(.35))
-	draw_circle(Vector2(878,665),19,DARK)
-	draw_arc(Vector2(878,665),19,-PI/2,TAU*(game.overdrive/5 if active else 1.0)-PI/2,36,color,2)
-	bolt(Vector2(878,665),color)
-	label(905,660,"OVERDRIVE",19,color)
-	var sub := "Once per wave"
-	if active: sub = "%.1fs left" % game.overdrive
-	elif not game.charged: sub = "Recharging"
-	elif charged: sub = "[B]  Double fire"
-	label(905,683,sub,16,PAPER)
-	if game.phase=="build":
-		plate("launch",Rect2(1034,624,233,83),Color("ff9335"),Color("ffce70"))
-		for i in 2:
-			var p := Vector2(1053+i*11,663)
-			draw_polyline([p+Vector2(-4,-10),p+Vector2(4,0),p+Vector2(-4,10)],INK,5)
-		label(1078,662,"START WAVE",23,INK,181,stencil)
-		label(1078,686,"%d RAIDERS    /    SPACE"%game.remaining,16,INK,181)
-	else:
-		slab(Rect2(1034,624,233,83),Color("553738"))
-		label(1034,662,"WAVE  %02d"%game.wave,24,ORANGE,233,stencil)
-		label(1034,686,"%d RAIDERS LEFT"%game.remaining,17,PAPER,233)
-
-func upgrade_panel(tower:Dictionary):
-	label(20,647,"%s  /  LV %d" % [Game.TYPES[tower.type].name.to_upper(),tower.level],21,ICE)
-	label(20,671,"%d DMG    %.1f/s    %.1f RANGE"%[tower.damage,tower.rate,tower.range],15,PAPER)
-	var branches:Array = Game.BRANCHES[tower.type]
-	label(20,695,"Choose a specialty" if tower.level==1 else branches[tower.branch].name.to_upper(),16,SUB)
-	if tower.level==1:
-		for i in 2:
-			var x := 220+i*222
-			var branch = branches[i]
-			plate("alternate" if i else "upgrade",Rect2(x,624,214,83),METAL,EDGE)
-			label(x+12,649,branch.name.to_upper(),19,GOLD)
-			label(x+12,670,branch.description,15)
-			label(x+12,695,"%d SCRAP   [%s]"%[tower.upgrade_cost,"I" if i else "U"],16,GOLD if game.scrap>=tower.upgrade_cost else Color("e6937d"))
-	elif tower.level==2:
-		var stats = Game.stats(tower.type,3,tower.branch)
-		plate("upgrade",Rect2(220,624,436,83))
-		label(220,660,"LEVEL 3   /   %d SCRAP   [U]"%tower.upgrade_cost,20,GOLD,436)
-		label(220,685,"%d DMG    %.1f/s    %.1f RANGE"%[stats.damage,stats.rate,stats.range],16,PAPER,436)
-	else:
-		label(220,661,"MAX LEVEL",20,GOLD,436)
-		label(220,685,branches[tower.branch].description,16,PAPER,436)
-	plate("sell",Rect2(668,624,94,83))
-	label(668,660,"SELL",18,PAPER,94)
-	label(668,684,"+%d"%tower.refund,19,GOLD,94)
-	plate("close",Rect2(773,624,59,83))
-	label(773,672,"X",23,PAPER,59)
-
-const INTEL = [
-	"Bikes   /   Fast, fragile. Each costs 1 water.",
-	"Buggies   /   Standard raiders. Each costs 2 water.",
-	"Haulers   /   Leave wrecks worth up to 44 scrap. Each costs 3 water.",
-	"Scrappers   /   Steal nearby wrecks. Each costs 2 water.",
-	"Gliders   /   Immune to slows and mortars. Each costs 1 water.",
-	"Crawlers   /   Mortars can hit them underground. Each costs 3 water.",
-	"War Rig   /   Lose all 20 water if it reaches your tank."
+# Listed in convoy order so the counts, portraits and guide share a key.
+const NAMES = ["Runner","Buggy","Bowser","Picker","Glider","Auger","Toll collector"]
+const BEHAVIOR = [
+	"Fast on clear tarmac. Bunches up in a queue.",
+	"Carries off two water. Tougher than a Runner.",
+	"Leaves a wreck. No bounty without a mark.",
+	"Steals a wreck on approach. Salvage early.",
+	"Flies past queues and slowdowns. Evades blasts.",
+	"Digs for 1.5 s at a time. Only blasts reach it underground.",
+	"One crossing drains the entire depot."
 ]
-
-func scout() -> String:
-	var formation:String = Game.WAVES[game.wave-1].formation
-	var x := 1265
-	var tip := ""
-	for i in range(Game.CONVOY.size()-1,-1,-1):
-		var count := formation.count(Game.CONVOY.keys()[i])
-		if count==0: continue
-		x -= 66
-		var hovered := Rect2(x,563,66,46).has_point(app.cursor)
-		if hovered: tip = INTEL[i]
-		slab(Rect2(x,564,65,44),METAL if hovered else INK)
-		draw_texture_rect_region(app.rigs.portraits.get_texture(),Rect2(x+1,565,44,44),Rect2(500+i*100,0,100,100))
-		label(x+43,593,str(count),18,GOLD)
-	slab(Rect2(x-93,564,92,44),INK)
-	label(x-93,591,"INCOMING",17,SUB,92)
-	return tip
-
-func hint():
-	var text := ""
-	var hover := hit(app.cursor)
-	var intel := ""
-	var planning:bool = game.phase=="build" and app.chosen=="" and app.selected==-1 and app.modal==""
-	if planning: intel = scout()
-	if intel: text = intel
-	elif app.duration>0: text = app.notice
-	elif hover in TYPES: text = Game.TYPES[hover].description
-	elif hover=="boost": text = "Double fire rate for 5 seconds, once per wave."
-	elif hover in ["fullscreen","sound","pause","help","speed"]:
-		text = {"fullscreen":"Toggle fullscreen","sound":"Toggle sound   [M]","pause":"Pause   [P]","help":"Field guide   [H]","speed":"Toggle 1x / 2x speed   [F]"}[hover]
-	elif app.chosen!="":
-		text = Game.TYPES[app.chosen].description+"    Click clear ground to build."
-		if app.on_board(app.cursor) and not game.can_build(Map.ground(app.cursor)):
-			text = Map.reason(Map.ground(app.cursor))
-			if not text: text = "Too close to another tower"
-	elif app.selected>=0:
-		text = "Click either upgrade to specialize this tower." if game.tower_at(app.selected).get("level",0)==1 else "Click open ground to return to construction."
-	elif game.phase=="build":
-		text = [
-			"Deadwater Pass    /    Choose a tower below, then click open ground.",
-			"Haulers leave wrecks. Click for 24 scrap. Each passing truck adds 4.",
-			"Scrappers steal wrecks. Salvage before the purple truck arrives.",
-			"Gliders ignore slows and mortar blasts. Try a Skywatch repeater.",
-			"Burrowing crawlers can still be hit by mortars.",
-			"Let traffic strip the wreck. Collect up to 44 before it clears.",
-			"A Winch tags raiders for bonus scrap. Pair it with a fast tower.",
-			"Upgrade your best towers. Click one to choose a specialty.",
-			"Gliders incoming. Check your air defenses.",
-			"Last convoy! The War Rig drains all 20 water if it reaches the depot."
-		][game.wave-1]
-	elif game.wrecks: text = "Click to salvage. Each passing ground vehicle adds 4 scrap, up to 44."
-	if text!="":
-		var w := font.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,17).x+36
-		var left:float = 15.0 if planning else 640-floorf(w/2)
-		slab(Rect2(left,570,w,34),Color("201926f5"))
-		label(left+18,593,text,17,PAPER)
-
-func dialog():
-	controls.clear()
-	box(0,0,1280,720,Color("100f1bd9"))
-	var mode:String = app.modal
-	var title = {"help":"FIELD GUIDE","pause":"PAUSED","won":"PASS SECURED","lost":"DEPOT LOST"}[mode]
-	var message := "Deadwater Pass   /   Wave %02d   /   %d water left"%[game.wave,game.water]
-	if mode=="won": message = "The last convoy fell. You saved %d water."%game.water
-	if mode=="lost": message = "The raiders drained your last tank on wave %d."%game.wave
-	var help:bool = mode=="help"
-	var y := 63 if help else (204 if mode=="pause" else 239)
-	slab(Rect2(275,y,730,720-2*y),EDGE,10)
-	slab(Rect2(277,y+2,726,716-2*y),INK,9)
-	label(275,y+55,title,33,ORANGE,730,stencil)
-	if help:
-		var lines := [
-			["HOLD THE PASS","Stop ten convoys. The final War Rig takes all 20 water."],
-			["BUILD   1-5","Select a tower and click clear ground. Red means blocked."],
-			["UPGRADE   U / I","Click a tower to specialize it or sell it for 65%."],
-			["WRECKS","Hauler wrecks slow traffic. Click to salvage for 24 scrap."],
-			["LOOSE PARTS","Each passing ground vehicle adds 4, up to 44."],
-			["CLEANUP","After 8 seconds or wave end, you collect just 12."],
-			["SCRAPPERS","Purple trucks steal wrecks. Cash in before they arrive."],
-			["GLIDERS","Fly above traffic and dodge mortars. Try Skywatch."],
-			["CRAWLERS","Only mortar blasts reach them while they burrow."],
-			["OVERDRIVE   B","Double the fire rate for 5 seconds, once per wave."],
-			["CONTROLS","Space  Start      F  Speed      P  Pause      M  Sound"],
-			["","Esc  Deselect or pause       H  Field guide"]
-		]
-		for i in lines.size():
-			label(317,161+32*i,lines[i][0],18,ICE)
-			label(505,161+32*i,lines[i][1],18)
-	else: label(275,y+103,message,22,PAPER,730)
-	if mode=="pause":
-		plate("shadows",Rect2(485,341,310,44))
-		label(485,370,"DYNAMIC SHADOWS    /    "+("ON" if app.rigs.sun.shadow_enabled else "OFF"),19,ICE,310)
-	var keys := ["resume"] if help else (["resume","restart","quit"] if mode=="pause" else ["restart","quit"])
-	for i in keys.size():
-		var x := 640-92*keys.size()+i*184
-		var key:String = keys[i]
-		var r := Rect2(x+5,720-y-83,174,49)
-		plate(key,r,ORANGE if i==0 else METAL,PAPER if r.has_point(app.cursor) else EDGE)
-		label(x,720-y-51,"GOT IT" if help else key.to_upper(),20,INK if i==0 else PAPER,184)
 
 func _draw():
 	game = app.game
 	controls.clear()
-	top_bar()
-	bottom_bar()
-	hint()
-	if app.modal!="": dialog()
-	var hot := hit(app.cursor)!=""
-	if app.modal=="" and not hot:
-		hot = app.tower_at_pixel(app.cursor)!=-1
-		for w in game.wrecks:
-			if app.cursor.distance_to(Map.screen(Vector2(w.x,w.z)))<22: hot = true
-	Input.set_default_cursor_shape(Input.CURSOR_POINTING_HAND if hot else Input.CURSOR_ARROW)
+	drawn_modal = app.modal
+	drawn_selection = app.selected
+	if app.modal=="menu":
+		title()
+	elif app.modal!="":
+		box(0,0,1280,720,Color("160f20af"))
+		match app.modal:
+			"help": guide()
+			"ledger": ledger()
+			_: pause_panel()
+	else:
+		top_bar()
+		dock()
+		hint()
+
+func title():
+	# An angled wash behind the print lets the convoy roll under the lettering.
+	for i in 70:
+		var p := Vector2(i*12,0)
+		var a := Vector2(12,0)
+		var b := Vector2(-110,720)
+		draw_colored_polygon([p,p+a,p+a+b,p+b],Color(DARK,.94*pow(1-i/70.,1.32)))
+	draw_set_transform(Vector2(54,100),0,Vector2(1.26,1.26))
+	logo()
+	draw_set_transform(Vector2.ZERO)
+	label(166,138,"D E A D W A T E R     P A S S",19,PAPER)
+	for y in [10,5,0]:
+		draw_set_transform_matrix(Transform2D(Vector2.RIGHT,Vector2(-.145,1),Vector2(64,284+y)))
+		label(0,0,"DUSTLINE",153,[PAPER,Color("bb4726"),DARK][y/5],-1,heavy)
+	draw_set_transform(Vector2.ZERO)
+	box(66,305,458,4,ORANGE)
+	for i in 7:
+		var p := Vector2(534+12*i,305)
+		draw_line(p,p+Vector2(-5,4),ORANGE,5)
+	for i in 3:
+		var key:String = ["play","help","quit"][i]
+		var y := 372+i*66
+		var hot:bool = Rect2(66,y,281,54).has_point(app.cursor)
+		plate(key,Rect2(66,y,281,54),GOLD if i==0 else Color("251f29f0"),PAPER if i==0 else EDGE)
+		label(86,y+36,["DEFEND THE PASS","FIELD GUIDE","QUIT"][i],26,DARK if i==0 else PAPER,-1,heavy)
+		if i==0 or hot:
+			var p := Vector2(316+(4 if hot else 0),y+27)
+			draw_colored_polygon([p+Vector2(-4,-10),p+Vector2(8,0),p+Vector2(-4,10)],DARK if i==0 else GOLD)
+	plate("sound",Rect2(66,634,109,35),INK,EDGE)
+	label(66,657,"SOUND   "+("OFF" if app.muted else "ON"),16,PAPER,109)
+	label(185,657,"/    V0.3",16,SUB)
+
+func portrait(index:int,x,y,size,branch:=-1,level:=2):
+	var source := Rect2(index*100,0,100,100) if branch<0 else Rect2((index*2+branch)*120,100+(level-2)*116,120,116)
+	draw_texture_rect_region(app.rigs.portraits.get_texture(),Rect2(x,y,size,size),source)
+
+func top_bar():
+	box(0,0,1280,51,Color("33152255"))
+	box(0,0,1280,48,INK)
+	box(0,46,1280,2,EDGE)
+	box(0,46,128*game.wave,2,ORANGE)
+	var p := Vector2(26,23)
+	draw_circle(p+Vector2(0,3),10,ICE)
+	draw_colored_polygon([p+Vector2(0,-14),p+Vector2(9,0),p+Vector2(-9,0)],ICE)
+	draw_line(p+Vector2(-6,1),p+Vector2(-3,7),PAPER,2)
+	label(44,30,"WATER",17,SUB)
+	label(99,32,"%02d"%game.water,26,ICE if game.water>5 else ORANGE)
+	controls.ledger=Rect2(143,0,153,46)
+	if controls.ledger.has_point(app.cursor): box(143,0,153,46,METAL)
+	nut(164,23,13,GOLD)
+	label(184,30,"SCRAP",17,SUB)
+	label(234,32,str(game.scrap),26,GOLD)
+	for x in [141,296,413,972]:
+		box(x,9,1,28,EDGE)
+	label(312,30,"WAVE",17,SUB)
+	label(357,32,"%02d"%game.wave,26)
+	label(382,30,"/ 10",17,SUB)
+	label(430,29,"INBOUND" if game.phase=="build" else "LINEUP",17,GOLD)
+	var formation:String = Game.WAVES[game.wave-1].formation
+	var x:=495
+	for i in Game.CONVOY.size():
+		var key:String=Game.CONVOY.keys()[i]
+		var count:int=formation.count(key)
+		if count==0: continue
+		controls["enemy"+str(i)]=Rect2(x,0,63,46)
+		if controls["enemy"+str(i)].has_point(app.cursor): box(x,0,63,45,METAL)
+		portrait(i+5,x,-1,49)
+		label(x+47,30,str(count),20)
+		x+=64
+	for i in 4:
+		var left := 985+i*72
+		plate(["speed","sound","help","pause"][i],Rect2(left,7,66,32),METAL if i!=0 or app.speed==1 else Color("7c4328"),EDGE)
+		label(left,29,["%dx"%app.speed,"MUTE" if not app.muted else "UNMUTE","GUIDE","PAUSE"][i],16,PAPER,66)
+
+func dock():
+	box(0,629,1280,91,Color("28132270"))
+	box(0,632,1280,88,INK)
+	box(0,632,1280,2,EDGE)
+	var selected:Dictionary = game.tower_at(app.selected)
+	if selected:
+		workshop(selected)
+	else:
+		for i in TYPES.size():
+			var key:String=TYPES[i]
+			var spec:Dictionary=Game.TYPES[key]
+			var active:bool=app.chosen==key
+			var x:=10+185*i
+			plate(key,Rect2(x,642,179,70),Color("354b4b") if active else METAL,ICE if active else EDGE)
+			box(x+3,645,53,64,Color("28222f"))
+			portrait(i,x-5,642,67)
+			label(x+63,665,spec.name.to_upper(),18)
+			label(x+63,683,TIPS[i],16,SUB,-1,book)
+			nut(x+70,698,7,GOLD)
+			label(x+82,704,str(spec.cost),18,GOLD if game.scrap>=spec.cost else ORANGE)
+			label(x+148,704,str(i+1),15,SUB,24)
+	var boost:bool = game.charged and game.phase=="wave"
+	var running:bool = game.overdrive>0
+	plate("boost",Rect2(940,642,142,70),Color("285358") if boost or running else METAL,ICE if boost or running else EDGE)
+	label(940,670,"OVERDRIVE",19,ICE if boost or running else SUB,142)
+	label(940,695,("%.1f s"%game.overdrive) if running else ("B    /    5 SEC" if boost else ("IN WAVE" if game.charged else "SPENT")),16,PAPER,142)
+	if running: box(947,703,128*game.overdrive/5.,3,ICE)
+	if game.phase=="build":
+		plate("launch",Rect2(1090,642,180,70),GOLD,PAPER)
+		label(1090,674,"START WAVE",24,DARK,180,heavy)
+		label(1090,697,"SPACE",16,DARK,180)
+	else:
+		slab(Rect2(1090,642,180,70),DARK)
+		label(1090,674,"%02d   /   %02d"%[game.remaining,Game.WAVES[game.wave-1].formation.replace(" ","").length()],25,PAPER,180)
+		label(1090,697,"VEHICLES LEFT",16,SUB,180)
+
+func performance(stats:Dictionary) -> String:
+	var damage:=str(stats.damage)
+	if stats.max_damage>stats.damage: damage+="-"+str(stats.max_damage)
+	return "%s hit     %.2f/s     %.1f m" % [damage,stats.rate,stats.range]
+
+func workshop(t:Dictionary):
+	var name:String=Game.TYPES[t.type].name
+	var index:=TYPES.find(t.type)
+	portrait(index,5,640,73,t.branch,t.level)
+	label(78,661,name.to_upper(),21,PAPER,-1,heavy)
+	label(78,682,"LEVEL %d    /    "%t.level+("STOCK" if t.level==1 else Game.BRANCHES[t.type][t.branch].name.to_upper()),16,ICE)
+	label(78,704,performance(t),16,SUB,-1,book)
+	for i in (2 if t.level==1 else 1):
+		var branch:int = i if t.level==1 else t.branch
+		var path:Dictionary = Game.BRANCHES[t.type][branch]
+		var x:=270+285*i
+		var w:=279 if t.level==1 else 564
+		if t.level<3:
+			plate("alternate" if i else "upgrade",Rect2(x,641,w,72),METAL,EDGE)
+		else:
+			slab(Rect2(x,641,w,72),DARK)
+		portrait(index,x,644,65,branch,mini(3,t.level+1))
+		label(x+64,664,["[%s]  "%("I" if i else "U")+path.name.to_upper(),"[U]  OVERHAUL","FULLY UPGRADED"][t.level-1],18,ICE)
+		if t.level<3:
+			nut(x+w-45,658,7,GOLD)
+			label(x+w-34,664,str(t.upgrade_cost),17,GOLD if game.scrap>=t.upgrade_cost else ORANGE)
+		label(x+64,684,path.description,15,PAPER,-1,book)
+		label(x+64,703,performance(Game.stats(t.type,mini(3,t.level+1),branch)),16,SUB,-1,book)
+	plate("sell",Rect2(841,641,87,34),Color("62373a"),EDGE)
+	label(841,664,"SELL  +%d"%t.refund,16,PAPER,87)
+	plate("close",Rect2(841,679,87,34))
+	label(841,702,"BACK",16,PAPER,87)
+
+func hint():
+	var key:=hit(app.cursor)
+	var msg: String = ""
+	var tint:=PAPER
+	if key.begins_with("enemy"):
+		var id:=int(key.right(1))
+		var spec:Dictionary=Game.CONVOY.values()[id]
+		msg="%s    /    %d in wave    /    %d HP    /    %d water      •      %s"%[NAMES[id],Game.WAVES[game.wave-1].formation.count(Game.CONVOY.keys()[id]),roundi(spec.hp*Game.WAVES[game.wave-1].scale),spec.damage,BEHAVIOR[id]]
+	elif key in TYPES:
+		var t:Dictionary=Game.TYPES[key]
+		msg=t.description+"     /     "+performance(Game.stats(key,1))
+		if t.cost>game.scrap:
+			msg+="     /     Need %d more scrap"%(t.cost-game.scrap)
+			tint=GOLD
+	elif key in ["upgrade","alternate"]:
+		var t:Dictionary=game.tower_at(app.selected)
+		var branch:int=t.branch if t.level>1 else int(key=="alternate")
+		var b:Dictionary=Game.stats(t.type,t.level+1,branch)
+		msg="Level %d     /     +%d opening hit    +%.2f shots/s    +%.1f m"%[t.level+1,b.damage-t.damage,b.rate-t.rate,b.range-t.range]
+		if t.upgrade_cost>game.scrap: msg+="     /     Need %d more scrap"%(t.upgrade_cost-game.scrap)
+	elif key=="ledger":
+		msg="Open scrap ledger"
+	elif key=="boost":
+		msg="Double all fire rates for 5 s    /    Once per wave"
+	elif key=="sell":
+		msg="Recover 65% of the tower and its upgrades, rounded down"
+	elif app.chosen!="" and app.on_board(app.cursor):
+		var point:=Map.ground(app.cursor)
+		if game.can_build(point):
+			msg="Place %s    /    %d scrap    •    Esc to cancel"%[Game.TYPES[app.chosen].name,Game.TYPES[app.chosen].cost]
+			tint=ICE
+		else:
+			msg=Map.reason(point)
+			if not msg: msg="Too close to another tower"
+			tint=ORANGE
+	elif app.duration>0:
+		msg=app.notice
+		tint=GOLD
+	elif game.phase=="build" and game.wave==1 and game.towers.size()==1 and app.selected<0:
+		msg="Protect the water depot.   Drag a tower onto open ground to build."
+	if msg:
+		var w:=font.get_string_size(msg,HORIZONTAL_ALIGNMENT_LEFT,-1,18).x+40
+		slab(Rect2(640-w/2,591,w,33),Color("1b1821f2"))
+		label(0,614,msg,18,tint,1280)
+	if app.wave_intro>0:
+		var slide:=sin(PI*.5*clampf(minf(app.wave_intro,1.55-app.wave_intro)/.24,0,1))
+		var y:float=-6+slide*68
+		if y<=45:return
+		slab(Rect2(528,y,224,36),INK)
+		box(532,y+8,4,20,ORANGE)
+		box(744,y+8,4,20,ORANGE)
+		label(528,y+25,"WAVE   %02d     /     %d VEHICLES"%[game.wave,Game.WAVES[game.wave-1].formation.replace(" ","").length()],20,GOLD,224)
+
+func frame(x,y,w,h,heading):
+	slab(Rect2(x-3,y,w+6,h+6),DARK,9)
+	slab(Rect2(x,y,w,h),EDGE,8)
+	slab(Rect2(x+2,y+2,w-4,h-4),INK,6)
+	box(x+15,y,70,4,ORANGE)
+	label(x+24,y+45,heading,32,PAPER,-1,heavy)
+	box(x+24,y+60,w-48,1,EDGE)
+
+func button(key,x,y,w,msg,primary:=false):
+	plate(key,Rect2(x,y,w,40),GOLD if primary else METAL,PAPER if primary else EDGE)
+	label(x,y+27,msg,19,DARK if primary else PAPER,w)
+
+func guide():
+	frame(206,61,868,598,"FIELD GUIDE     /     DEADWATER PASS")
+	button("resume",932,74,118,"BACK",true)
+	for i in NAMES.size():
+		var y:=134+i*64
+		var spec:Dictionary=Game.CONVOY.values()[i]
+		if i%2==0: box(228,y,468,63,DARK)
+		portrait(5+i,228,y-3,69)
+		label(302,y+24,NAMES[i].to_upper(),19,ICE if spec.type=="kite" else GOLD)
+		label(302,y+47,BEHAVIOR[i],17,PAPER,-1,book)
+	var rows:=[
+		["THE WATER RUN","Stop ten convoys before the depot.","You lose if the water runs out."],
+		["SCRAP","Kills, marks and wrecks pay for towers.","Each of the first nine clears adds 50."],
+		["WORK A WRECK","It slows traffic for 8 s. Click for 24,","plus 4 per ground pass, up to 44.","Timeout or wave end pays only 12."],
+		["BUILD   /   1–5","Place on sand. Click a tower to refit.","Choose U or I, then U for level 3."],
+		["ON THE ROAD","Space   Start     B   Overdrive     F   Speed","P   Pause     M   Sound     H   Guide"]
+	]
+	var y:=155
+	for row in rows:
+		label(724,y,row[0],19,ORANGE)
+		for j in range(1,row.size()):
+			y+=22
+			label(724,y,row[j],18,PAPER,-1,book)
+		y+=43
+	box(229,597,822,1,EDGE)
+	label(230,633,"Esc   Cancel or pause      /      Ctrl + click   Cancel on Mac      /      F11   Full screen",18,SUB)
+
+func ledger():
+	frame(435,125,410,470,"SCRAP LEDGER")
+	var d:Dictionary=game.ledger
+	var lines:=[["Opening stock",Game.START_SCRAP],["Kill bounties",d.bounty],["Tow hook marks",d.tags],["Wreck salvage",d.salvage],["Cleared roads",d.waves],["Sold towers",d.sales],["Built and upgraded",-d.spent]]
+	for i in lines.size():
+		label(462,219+i*35,lines[i][0],20,PAPER,-1,book)
+		label(720,219+i*35,"%+d"%lines[i][1],20,ORANGE if i==6 else SUB,93)
+	box(462,450,350,1,EDGE)
+	label(462,487,"AVAILABLE",23,GOLD)
+	label(720,487,str(game.scrap),23,GOLD,93)
+	button("resume",462,526,356,"BACK",true)
+
+func pause_panel():
+	var paused:bool=app.modal=="pause"
+	var y:=141 if paused else 203
+	frame(455,y,370,434 if paused else 310,{"pause":"PAUSED","won":"DEPOT HELD","lost":"DEPOT DRY"}[app.modal])
+	label(455,y+91,"WAVE %02d     /     %d WATER     /     %d SCRAP"%[game.wave,game.water,game.scrap],19,SUB,370)
+	var at:=y+113
+	if paused:
+		button("resume",478,at,324,"RESUME",true)
+		button("shadows",478,at+49,324,"SHADOWS    /    "+("ON" if app.rigs.sun.shadow_enabled else "OFF"))
+		button("fullscreen",478,at+98,324,"TOGGLE FULL SCREEN")
+		button("sound",478,at+147,324,"SOUND    /    "+("OFF" if app.muted else "ON"))
+		at+=196
+	else:
+		label(455,at+23,"%d SALVAGED     /     %d FROM MARKS"%[game.ledger.salvage,game.ledger.tags],18,GOLD,370)
+		at+=51
+	button("restart",478,at,324,"RESTART PASS",not paused)
+	button("menu",478,at+49,324,"MAIN MENU")

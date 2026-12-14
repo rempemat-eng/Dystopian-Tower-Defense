@@ -1,0 +1,128 @@
+extends Node2D
+## A roadside camera beside the water convoy. The same miniatures and color
+## pass as the board, lit from the west. Only render while the menu is open.
+const Batch = preload("res://src/props.gd")
+var view := SubViewport.new()
+var rotor:Node3D
+var beam:Node3D
+var rig:Node3D
+var age := 0.0
+
+func _ready():
+	view.size = Vector2i(1280,720)
+	view.own_world_3d = true
+	view.transparent_bg = true
+	add_child(view)
+	var camera := Camera3D.new()
+	camera.fov = 34.0
+	view.add_child(camera)
+	camera.position = Vector3(0,1.44,5.65)
+	camera.look_at(Vector3(0,1.04,0))
+	var env := Environment.new()
+	env.background_mode = Environment.BG_COLOR
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Color("dfbbd8")
+	env.ambient_light_energy = .63
+	camera.environment = env
+	var light := DirectionalLight3D.new()
+	view.add_child(light)
+	light.position = Vector3(4,4,-6)
+	light.look_at(Vector3.ZERO)
+	light.light_color = Color("ffcd88")
+	light.light_energy = 2.13
+	light.shadow_enabled = true
+	light.directional_shadow_max_distance = 27
+	light.shadow_normal_bias = 1.3
+	var key := DirectionalLight3D.new()
+	view.add_child(key)
+	key.position = Vector3(-7,5,3)
+	key.look_at(Vector3.ZERO)
+	key.light_energy = .63
+	key.light_color = Color("ffd79f")
+	var ink := ShaderMaterial.new()
+	ink.shader = preload("res://src/ink.gdshader")
+	ink.set_shader_parameter("dusk",.8)
+	var layer := Sprite2D.new()
+	layer.centered = false
+	layer.texture = view.get_texture()
+	layer.material = ink
+	add_child(layer)
+	_roadside()
+	rig = _place("boss",Vector3(1.17,0,0),-2.2,1.04)
+	_place("buggy",Vector3(3.49,0,-2.7),-2.21,1.22)
+	_place("bike",Vector3(-.94,0,-1.65),-2.2,1.22)
+	_place("flag",Vector3(4.68,0,-4.75),-.52,1.38)
+	_place("hauler",Vector3(.16,0,-10.8),-2.13,1.24)
+	_place("bike",Vector3(2.05,0,-9.7),-2.32,1.18)
+	rotor = _place("mill",Vector3(5.7,0,-13.6),-.35,1.45).find_child("Rotor",true,false)
+	beam = _place("pump",Vector3(-2.83,0,-14),-.27,1.37).find_child("Beam",true,false)
+	_place("mill",Vector3(7.75,0,-16.3),-.18,.81)
+	_place("kite",Vector3(2.72,4.24,-18.6),-2.2,.94)
+
+func _place(type:String,pos:Vector3,yaw:float,magnitude:float) -> Node3D:
+	var node := get_parent().rigs.spawn(type,view) as Node3D
+	node.position = pos
+	node.rotation.y = yaw
+	node.scale *= magnitude
+	return node
+
+func _roadside():
+	var b := Batch.new()
+	b.box(Vector3(0,-.27,-24),Vector3(86,.4,65),Color("cc743a").srgb_to_linear())
+	var asphalt := Color("59373b").srgb_to_linear()
+	# The near lane angles across the frame under the lead vehicle.
+	var path := Vector3(.46,0,-1).normalized()
+	var across := path.cross(Vector3.UP)
+	var near := Vector3(-1,-.02,4)
+	var far := near+path*36
+	b.line(near,far,5.3,asphalt)
+	for s in [-1,1]:
+		var v:Vector3 = across*2.54*s+Vector3.UP*.012
+		b.line(near+v,far+v,.077,Color("d78847").srgb_to_linear())
+	for j in 16:
+		var p := near + path*(j*1.64)+Vector3.UP*.009
+		b.line(p,p+path*.8,.115,Color("efa04c").srgb_to_linear())
+	for j in 170:
+		var p := near+path*fmod(j*1.63,13.)+across*(sin(j*41.5)*2.56)+Vector3.UP*.005
+		b.line(p,p+path*(.07+.18*absf(sin(j*7.))),.018,Color("84534b").srgb_to_linear())
+	for item in [[-18,-23,12,10],[-10,-29,11,7],[-5,-35,4,4.2],[-2,-36,3,3],
+			[5,-39,5,2.5],[14,-35,5,5],[21,-30,7,8],[29,-23,9,13]]:
+		var x:float=item[0]
+		var z:float=item[1]
+		var r:float=item[2]
+		var h:float=item[3]
+		var base := b.ring(x,-.3,z,r,r,7)
+		for band in [[.31,.76,"ac5135"],[.49,.54,"753449"],[.87,.51,"a54a37"],[.95,.56,"693245"],[1,.49,"d76738"]]:
+			var edge := b.ring(x,h*band[0],z,r*band[1],r*band[1],7)
+			b.band(base,edge,Color(band[2]).srgb_to_linear())
+			base = edge
+	for i in 100:
+		var x := sin(5.2*i)*8
+		var z := -11.3+cos(i*1.5)*13
+		var r := .068+fmod(i*12.25,.22)
+		if absf(x+z*.46-1.0)<2.6: continue
+		var rim := b.ring(x,r*.58,z,r*.6,r*.62,6,x)
+		b.band(b.ring(x,-.11,z,r,r,6,x),rim,Color("9c4029").srgb_to_linear())
+		b.cap(rim,Color("fc994c").srgb_to_linear())
+	view.add_child(b.mesh())
+
+func _process(dt):
+	age += minf(dt,.1)
+	rotor.rotation.z = -.27*age
+	beam.rotation.z = .17*sin(age*.84)
+	rig.position.y = .003*sin(age*13)
+	queue_redraw()
+
+func _draw():
+	for row in 100:
+		var y := row*.014
+		var c := Color("73354b").lerp(Color("ed6236"),minf(1.,y*1.91))
+		draw_rect(Rect2(0,row*4,1280,4),c.lerp(Color("ffc560"),clampf((y-.47)*1.5,0,1)))
+	draw_rect(Rect2(0,400,1280,320),Color("f8ac55"))
+	draw_circle(Vector2(869,195),149,Color("ff9d4c60"))
+	draw_circle(Vector2(869,195),134,Color("ffe693"))
+	for i in 35:
+		var x := fmod(i*461.0+age*(i%3+1)*1.5,1670.)-360
+		var y := 21+fmod(i*77.,234)
+		var w := 45+i%7*38
+		draw_colored_polygon([Vector2(x,y),Vector2(x+w*.6,y-4),Vector2(x+w,y),Vector2(x+w*.3,y+3)],Color("ffad5b67"))

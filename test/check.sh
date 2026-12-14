@@ -19,6 +19,7 @@ run_suite() {
 }
 run_godot --import
 run_suite test/game_test.gd
+run_suite test/audio_test.gd
 run_suite test/scene_test.gd
 run_godot --quit-after 90
 echo 'Startup passed'

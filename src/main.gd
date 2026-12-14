@@ -9,7 +9,10 @@ var overlay := preload("res://src/hud.gd").new()
 var effects_layer := preload("res://src/fx.gd").new()
 var chosen := ""
 var selected := -1
-var modal := ""
+var modal := "menu"
+var title_scene:Node2D
+var wave_intro := 0.0
+var wave_income := 0
 var muted := false
 var dragging := false
 var speed := 1
@@ -40,12 +43,46 @@ func _ready():
 	add_child(effects_layer)
 	add_child(overlay)
 	add_child(sound)
+	show_title()
+
+func show_title():
+	cancel()
+	dragging = false
+	modal = "menu"
+	title_scene = preload("res://src/title.gd").new()
+	add_child(title_scene)
+	move_child(title_scene,overlay.get_index())
+	rigs.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	if DisplayServer.get_name()!="headless": sound.play("menu")
+
+func new_run():
+	if title_scene:
+		title_scene.queue_free()
+		title_scene = null
+		rigs.render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE
+	cancel()
+	dragging = false
+	game = Game.new()
+	effects.clear()
+	modal = ""
+	wave_intro = 0
+	speed = 1
+	clock = 0
+	rigs.sync(game,clock)
+
+func transaction(kind:String,t:Dictionary,value:int):
+	game.events.append({"kind":kind,"x":t.x,"z":t.z,"value":value})
+
+func earned() -> int:
+	var d := game.ledger
+	return d.bounty+d.salvage+d.tags+d.waves
 
 func _process(delta):
 	if modal.is_empty():
 		var dt:float = minf(delta,.15)*speed
 		clock += dt
 		duration -= delta
+		wave_intro = maxf(0,wave_intro-delta)
 		for i in range(effects.size()-1,-1,-1):
 			effects[i].age += dt
 			if effects[i].age >= effects[i].duration:
@@ -56,15 +93,16 @@ func _process(delta):
 			e.age = 0.0
 			e.duration = .75
 			if e.kind=="shot":
-				e.duration = {"arc":.17,"repeater":.1,"mortar":.32,"flare":.19,"winch":.23}[e.type]
-				sound.play(e.type)
+				rigs.animate(e,clock)
+				e.duration = {"arc":.23,"repeater":.14,"mortar":.44,"flare":.19,"winch":.28}[e.type]
+				if not e.jump: sound.play(e.type)
 			else:
 				sound.play(e.kind)
 			effects.append(e)
 		game.events.clear()
 		if old_phase!=game.phase:
 			if game.phase=="build":
-				note("Road clear!   +%d scrap     /     Prepare for wave %d" % [Game.CLEAR_BONUS,game.wave],"clear")
+				note("Wave %02d clear     +%d scrap     /     Includes %d for the road" % [game.wave-1,earned()-wave_income,Game.CLEAR_BONUS],"clear")
 			else:
 				modal = game.phase
 				sound.play(modal)
@@ -82,7 +120,7 @@ func note(message:String,cue:String="select"):
 	sound.play(cue)
 
 func on_board(p:Vector2) -> bool:
-	return p.x>=0 and p.x<1280 and p.y>=62 and p.y<606
+	return p.x>=0 and p.x<1280 and p.y>=48 and p.y<632
 
 func tower_at_pixel(p:Vector2) -> int:
 	var nearest := -1
@@ -126,23 +164,23 @@ func action(key:String):
 	if modal!="":
 		if key=="shadows" and modal=="pause":
 			rigs.sun.shadow_enabled = not rigs.sun.shadow_enabled
-		elif key=="resume" and modal in ["pause","help"]:
-			modal = ""
-		elif key=="restart" and modal!="help":
-			cancel()
-			game = Game.new()
-			effects.clear()
-			modal = ""
-			speed = 1
-			clock = 0
-		elif key=="quit" and modal!="help":
+		elif key=="resume" and modal in ["pause","help","ledger"]:
+			modal = "menu" if title_scene else ""
+		elif key=="help" and modal=="menu":
+			modal = "help"
+		elif key=="play" and modal=="menu" or key=="restart" and modal in ["pause","lost","won"]:
+			new_run()
+		elif key=="menu" and modal in ["pause","lost","won"]:
+			show_title()
+			return
+		elif key=="quit" and modal=="menu":
 			get_tree().quit()
 		else:
 			return
 		sound.play("select")
 		return
 	match key:
-		"pause","help":
+		"pause","help","ledger":
 			dragging = false
 			modal = key
 			sound.play("select")
@@ -152,6 +190,8 @@ func action(key:String):
 		"launch":
 			if game.start_wave():
 				cancel()
+				wave_income = earned()
+				wave_intro = 1.55
 				sound.play("start")
 		"boost":
 			if game.boost(): note("Overdrive!   Double fire rate for 5 seconds","boost")
@@ -159,11 +199,16 @@ func action(key:String):
 			else: note("Overdrive recharges next wave","error")
 		"upgrade","alternate":
 			if key=="alternate" and game.tower_at(selected).get("level",0)!=1: return
-			if game.upgrade(selected,int(key=="alternate")): sound.play("build")
-			elif game.tower_at(selected).get("upgrade_cost",0)>0: note("Not enough scrap","error")
+			var t := game.tower_at(selected)
+			var price:int = t.get("upgrade_cost",0)
+			if game.upgrade(selected,int(key=="alternate")):
+				transaction("upgrade",t,-price)
+				note("%s    /    %s    •    Level %d" % [Game.TYPES[t.type].name,Game.BRANCHES[t.type][t.branch].name,t.level],"select")
+			elif price>0: note("Need %d more scrap"%(price-game.scrap),"error")
 		"sell":
+			var t := game.tower_at(selected)
 			if game.sell(selected):
-				sound.play("salvage")
+				transaction("sell",t,t.refund)
 				cancel()
 		"close": cancel()
 		"repeater","arc","mortar","winch","flare": choose(key)
@@ -181,8 +226,8 @@ func click(p:Vector2,placing_only:=false):
 	if chosen!="":
 		var pos := Map.ground(p)
 		if game.build(pos,chosen):
+			transaction("build",game.towers.back(),-Game.TYPES[chosen].cost)
 			cancel()
-			sound.play("build")
 		else:
 			var why := Map.reason(pos)
 			note(why if why else "Too close to another tower","error")
@@ -221,7 +266,7 @@ func _input(event):
 				else: action("pause")
 			KEY_P: action("resume" if modal!="" else "pause")
 			KEY_H: action("resume" if modal=="help" else "help")
-			KEY_SPACE, KEY_ENTER: action("launch")
+			KEY_SPACE, KEY_ENTER: action("play" if modal=="menu" else "launch")
 			KEY_1, KEY_2, KEY_3, KEY_4, KEY_5: action(Game.TYPES.keys()[event.keycode-KEY_1])
 			KEY_U: action("upgrade")
 			KEY_I: action("alternate")

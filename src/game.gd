@@ -13,47 +13,54 @@ const TOWER_SPACING := 2.05
 const VISIBLE_FROM := -19.25
 const TYPES := {
 	"repeater": {
-		"name": "Repeater", "cost": 70, "range": 4.0, "damage": 8, "rate": 3.5,
-		"description": "Rapid fire against a single target."
+		"name": "Ratchet", "cost": 70, "range": 4.0, "damage": 8, "rate": 3.5,
+		"description": "Tracks the lead vehicle. Also hits gliders."
 	},
 	"arc": {
-		"name": "Arc Coil", "cost": 90, "range": 3.8, "damage": 14, "rate": 1.25,
-		"description": "Slows ground targets by 50% for 1.6s."
+		"name": "Spark gap", "cost": 90, "range": 3.8, "damage": 14, "rate": 1.25,
+		"description": "Halves ground speed for 1.6 s."
 	},
 	"mortar": {
-		"name": "Mortar", "cost": 120, "range": 4.7, "damage": 48, "rate": 0.65,
-		"description": "Ground splash. Hits burrowed crawlers."
+		"name": "Stovepipe", "cost": 120, "range": 4.7, "damage": 48, "rate": 0.65,
+		"description": "Ground blast reaches buried crawlers. Misses gliders."
 	},
 	"winch": {
-		"name": "Winch", "cost": 100, "range": 4.1, "damage": 15, "rate": 1.45,
-		"description": "Marks for +2 scrap. Slows ground by 30%."
+		"name": "Tow hook", "cost": 100, "range": 4.1, "damage": 15, "rate": 1.45,
+		"description": "Marks pay +2 on a kill. Slows ground traffic 30% for 1 s."
 	},
 	"flare": {
-		"name": "Solar Flare", "cost": 135, "range": 4.3, "damage": 6, "rate": 5.0,
-		"description": "Repeated hits focus up to 3x damage."
+		"name": "Burning glass", "cost": 135, "range": 4.3, "damage": 6, "rate": 5.0,
+		"description": "Stays on one target. Each hit adds heat up to 3x damage."
 	}
+}
+
+# Specialist and overhaul costs reflect what each installation earns or
+# controls. Avoid rounding every chassis to the same investment ratio.
+const PRICES := {
+	"repeater": [65, 105], "arc": [85, 120], "mortar": [115, 165],
+	"winch": [95, 125], "flare": [110, 185]
 }
 
 const BRANCHES := {
 	"repeater": [
-		{"name": "Redline", "description": "25% faster fire rate"},
-		{"name": "Skywatch", "description": "+1.4 range, 2x vs gliders"}
+		{"name": "Redline", "description": "25% faster than a standard drive"},
+		{"name": "Sky dish", "description": "Gliders first, double damage"}
 	],
 	"arc": [
-		{"name": "Chain Arc", "description": "Jumps to a second target"},
-		{"name": "Deep Freeze", "description": "Slows by 75% for 2.6s"}
+		{"name": "Twin posts", "description": "Jumps 3 m from the first hit"},
+		{"name": "Cold start", "description": "Cuts ground speed 75% for 2.6 s"}
 	],
 	"mortar": [
-		{"name": "Shockwave", "description": "50% larger blast radius"},
-		{"name": "Dead Center", "description": "Double damage on direct hits"}
+		{"name": "Bell mouth", "description": "Blast radius 2.4 to 3.6 m"},
+		{"name": "Peep sight", "description": "Double damage on direct hits"}
 	],
 	"winch": [
-		{"name": "Recycler", "description": "Marks pay +5 scrap per kill"},
-		{"name": "Lockjaw", "description": "Slows by 60% for 2s"}
+		{"name": "Parts bin", "description": "Tag payout rises from 2 to 5"},
+		{"name": "Vice grip", "description": "Cuts ground speed 60% for 2 s"}
 	],
 	"flare": [
-		{"name": "White Heat", "description": "Focus up to 5x damage"},
-		{"name": "Sunrise", "description": "Start at 2x damage"}
+		{"name": "Petal array", "description": "Sustained hits climb to 5x damage"},
+		{"name": "First light", "description": "Opens at 2x, climbs to 3x"}
 	]
 }
 
@@ -114,12 +121,13 @@ func _init() -> void:
 
 static func stats(type: String, level: int, branch := 0) -> Dictionary:
 	var base: Dictionary = TYPES[type]
-	var second := roundi(base.cost * 0.9 / 5) * 5
-	var third := roundi(base.cost * 1.4 / 5) * 5
+	var second:int = PRICES[type][0]
+	var third:int = PRICES[type][1]
 	var invested: int = base.cost + (second if level >= 2 else 0) + (third if level >= 3 else 0)
 	var base_damage := roundi(base.damage * [1.0, 1.65, 2.5][level - 1])
 	var result := {
 		"range": base.range + (level - 1) * 0.4,
+		"radius": 3.6 if branch==0 and level>1 else 2.4,
 		"base_damage": base_damage, "damage": base_damage, "max_damage": base_damage,
 		"rate": base.rate * (1 + (level - 1) * 0.12),
 		"upgrade_cost": [second, third, 0][level - 1],
@@ -401,7 +409,7 @@ func _shoot(tower: Dictionary) -> void:
 		damage = mini(tower.max_damage, roundi(damage + tower.base_damage * tower.focus * 0.25))
 	_hit(tower, target, damage)
 	if tower.type == "mortar":
-		var radius := 3.6 if tower.branch == 0 else 2.4
+		var radius:float = tower.radius
 		for enemy in enemies.duplicate():
 			if enemy.id != target.id and _targetable("mortar", enemy) and _in_range(enemy, target, radius):
 				_hit(tower, enemy, tower.base_damage, false)
@@ -426,6 +434,7 @@ func _hit(tower: Dictionary, enemy: Dictionary, damage: int, show_shot := true, 
 		var origin: Dictionary = tower if source.is_empty() else source
 		events.append({
 			"kind": "shot", "type": tower.type, "x": origin.x, "z": origin.z,
+			"tower_id": tower.id, "target_id": enemy.id, "branch": tower.branch, "radius": tower.radius,
 			"jump": not source.is_empty(), "origin_flying": origin.type == "kite",
 			"tx": enemy.x, "tz": enemy.z, "flying": enemy.type == "kite"
 		})
@@ -451,7 +460,7 @@ func _hit(tower: Dictionary, enemy: Dictionary, damage: int, show_shot := true, 
 	_earn("bounty", enemy.reward)
 	_earn("tags", enemy.marked)
 	var reward: int = enemy.reward + enemy.marked
-	events.append({"kind": "kill", "x": enemy.x, "z": enemy.z, "value": reward})
+	events.append({"kind": "kill", "tag_bonus": enemy.marked, "flying": enemy.type=="kite", "x": enemy.x, "z": enemy.z, "value": reward})
 	if enemy.type == "hauler":
 		wrecks.append({
 			"id": enemy.id, "x": enemy.x, "z": enemy.z, "distance": enemy.distance,

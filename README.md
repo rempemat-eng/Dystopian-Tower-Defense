@@ -9,12 +9,14 @@ Import `project.godot` in **Godot 4.7.2 Standard**. Wait for asset import and pr
 | Control | Action |
 | --- | --- |
 | 1–5, click or drag | Pick a tower and place on clear ground |
-| Click a tower, then U or I | Choose an upgrade |
+| Click a tower, then U or I | Choose a path, then U for the final overhaul |
 | Click a wreck | Take 24 scrap plus 4 per passing ground vehicle, up to 44 |
-| B | Double fire rate for five seconds |
+| B | Double fire rate for five seconds once per wave |
 | Space / F | Start a wave / toggle speed |
+| Click the scrap count | Pause and review earnings and spending |
 | P / H / M | Pause / field guide / sound |
-| Esc | Deselect or pause |
+| Esc | Deselect, go back or pause |
+| F11 or Ctrl + Cmd + F | Toggle full screen |
 
 ## Check from the project directory
 
@@ -23,3 +25,5 @@ bash test/check.sh
 ```
 
 Engine and font notices are in `GODOT-NOTICES.txt` and `art/fonts/`.
+
+The first nine clears pay 50 each. A Bowser leaves a wreck that slows traffic for eight seconds. Pickers can steal it. If it expires or the wave ends, you receive just 12. Tow hook marks pay separately on a kill. Selling returns 65% of the total invested, rounded down.
