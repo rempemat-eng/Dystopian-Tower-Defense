@@ -330,20 +330,28 @@ func _priority(t: Dictionary, selected: bool, hovered: bool) -> void:
 	if not selected and not hovered:return
 	var base:=_point(t).round()
 	var caption:=Survey.stamp(_aim_reason(t,_focus if selected else EMPTY))
-	var width:=ceili(FONT.get_string_size(caption,HORIZONTAL_ALIGNMENT_LEFT,-1,13).x)+6
-	var cap:=maxf(20.,Map.pixels().x*Map.tower_scale()*(1.28+.17*t.level))
-	var above:=base+Vector2(width*.5+7,-cap-4)
-	# Keep the leader attached at the top of a zoomed viewport.
-	if above.y<78.:above=base+Vector2(Map.pixels().x*.81+width*.5,0)
-	var pos:=_label_slot(above,width)
-	var tip:=pos+Vector2(-1,-5)
-	var attach:=base+Vector2(4,-cap*.79) if above.y<base.y else base+Vector2(Map.pixels().x*.52,0)
-	if tip.distance_squared_to(attach)<55*55:
+	const TYPE_SIZE:=12
+	var width:=ceili(FONT.get_string_size(caption,HORIZONTAL_ALIGNMENT_LEFT,-1,TYPE_SIZE).x)+6
+	var span:=Map.pixels().x*Map.tower_scale()
+	var cap:float=span*((1.07 if t.type=="winch" else 1.28)+.17*t.level)
+	# Try the dry side of the platform before allowing the label allocator
+	# to move the stencil up. Anchor the line on metal at every zoom.
+	var side_tag:=base.y-cap-4.<78.
+	var offset:=Vector2(width*.5+(span*.98 if side_tag else 7.),0 if side_tag else -cap-4.)
+	var left:=base+Vector2(-offset.x,offset.y)
+	var right:=base+offset
+	var half:=Vector2(width*.5,11)
+	var prefer_left:=right.x+half.x>1277 or (not _free(Rect2(right-half,half*2)) and _free(Rect2(left-half,half*2)))
+	var pos:=_label_slot(left if prefer_left else right,width)
+	var sign_x:float=-1. if prefer_left else 1.
+	var tip:=pos+Vector2(width-4 if prefer_left else -1,-5)
+	var attach:=base+Vector2(4*sign_x,-cap*.62) if not side_tag else base+Vector2(span*.48*sign_x,0)
+	if tip.distance_squared_to(attach)<pow(maxf(55.,span),2):
 		draw_line(attach,tip,KEYLINE,2.2,true)
 		draw_line(attach,tip,Survey.PAPER,1.,true)
-	draw_string_outline(FONT,pos,caption,HORIZONTAL_ALIGNMENT_LEFT,width,13,3,KEYLINE)
+	draw_string_outline(FONT,pos,caption,HORIZONTAL_ALIGNMENT_LEFT,width,TYPE_SIZE,3,KEYLINE)
 	var warmth:float=_firing.get(t.id,0.)
-	draw_string(FONT,pos,caption,HORIZONTAL_ALIGNMENT_LEFT,width,13,Survey.PAPER.lerp(GOLD,warmth))
+	draw_string(FONT,pos,caption,HORIZONTAL_ALIGNMENT_LEFT,width,TYPE_SIZE,Survey.PAPER.lerp(GOLD,warmth))
 
 # Torn wisps at the scale of a wheel. The two planes share the effect pool.
 func _puff(at: Vector2, size: float, color: Color) -> void:

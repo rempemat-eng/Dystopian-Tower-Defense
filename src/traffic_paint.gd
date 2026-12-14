@@ -4,12 +4,12 @@ extends RefCounted
 const Finish = preload("res://src/traffic_paint.gdshader")
 const Map = preload("res://src/map.gd")
 
-# Sky fill for towers / vehicles. Dark chassis on salt, pale roofs on shale.
+# Sky fill for towers / vehicles. Salt towers stand on dark timber. Keep their roofs lighter than the dock.
 const FILL := {
 	"deadwater": Vector2(.23,.28),
 	"limekiln": Vector2(.31,.30),
-	"salt": Vector2(.05,.22),
-	"coast": Vector2(.30,.29)
+	"salt": Vector2(.24,.22),
+	"coast": Vector2(.41,.29)
 }
 # Existing enamel swatch, road treatment. Both are specified as sRGB.
 const PAINT := {
