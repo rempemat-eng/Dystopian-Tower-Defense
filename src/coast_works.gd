@@ -6,18 +6,18 @@ const Signs:=preload("res://src/soft_ground.gd")
 const X:=Vector3.RIGHT
 const Y:=Vector3.UP
 const Z:=Vector3.BACK
-const INK:=Color("142536")
-const BLACK:=Color("162022")
-const STEEL:=Color("526a68")
-const BLUE:=Color("25477b")
-const TEAL:=Color("278b7b")
-const RED:=Color("c94e27")
-const OXIDE:=Color("763327")
-const HARD:=Color("abc1a8")
-const CREAM:=Color("eee5c4")
-const AMBER:=Color("ffa532")
-const BULB:=Color("ffe8a0")
-const MINT:=Color("70fbdb")
+const INK:=Color("1a292e")
+const BLACK:=Color("1e2422")
+const STEEL:=Color("586d6c")
+const BLUE:=Color("374f5b")
+const TEAL:=Color("386e65")
+const RED:=Color("a0583c")
+const OXIDE:=Color("774232")
+const HARD:=Color("a2ab94")
+const CREAM:=Color("d4cba9")
+const AMBER:=Color("dba143")
+const BULB:=Color("efcf8a")
+const MINT:=Color("7cd2bd")
 var b:Batch
 var glow:Batch
 var impellers:Array[Node3D]=[]
@@ -141,6 +141,17 @@ func _hall(p:Vector3):
 		for j in [-1,0,1]:
 			var delta:Vector3=X*.323*j+Y*.144
 			b.beam(high+delta,low+delta,.052,.091,STEEL)
+		# Streaks below the ridge and a scab of primer under one replaced sheet.
+		var pitch:=high.direction_to(low)
+		for k in range(4):
+			var end:=high+Y*.121+X*(k-1.5)*.275+pitch*.122
+			var length:=.36+.49*absf(cos(k*1.841+i))
+			b.triangle(end-X*.082,end+pitch*length,end+X*.069,OXIDE)
+			b.triangle(end+X*.069,end+pitch*length*.83,end+X*.101,RED)
+		if i==1:
+			var patch:=high.lerp(low,.821)+Y*.129-X*.159
+			b.line(patch-pitch*.193,patch+pitch*.21,.219,INK)
+			b.line(patch-pitch*.164+Y*.006,patch+pitch*.187+Y*.006,.184,STEEL)
 		# Roof hatches and a weathered strip on the windward seam.
 		var hatch:=high.lerp(low,.417)+Y*.172
 		b.block(hatch,Vector3(.67,.155,.826),.073,INK)
@@ -366,6 +377,14 @@ func _accumulator(p:Vector3):
 		var foot:Vector3=p+Z*1.15*i
 		var cap:Vector3=foot+Y*(1.502-.334*i)
 		b.pipe(foot,cap,1.093,TEAL,14)
+		# Brackish water creeps under the top band and eats the enamel.
+		for j in range(-3,4):
+			var radial:=Z.rotated(Y,j*TAU/14.)
+			var tangent:=radial.cross(Y)
+			var start:=cap+radial*1.074-Y*.028
+			var tip:=start-Y*(.24+.62*absf(sin(j*2.34+foot.x)))
+			b.triangle(start-tangent*.085,start+tangent*.064,tip,RED)
+			b.triangle(start+tangent*.071,start+tangent*.104,tip+tangent*.083,OXIDE)
 		b.pipe(cap,cap+Y*.189,1.103,HARD,14,.852)
 		b.pipe(cap+Y*.18,cap+Y*.245,.847,STEEL,14)
 		for amount in [.11,.591,.974]:

@@ -8,19 +8,19 @@ const X := Vector3.RIGHT
 const Y := Vector3.UP
 const Z := Vector3.BACK
 const BED := -.845
-const INK := Color("172138")
-const BLUE := Color("264363")
-const STEEL := Color("59637a")
-const TEAL := Color("228287")
-const WATER := Color("72eddf")
-const CAP := Color("fdf6d9")
-const CAST := Color("b7aba1")
-const RUST := Color("943c28")
-const RED := Color("d8522c")
-const GOLD := Color("ffac27")
-const PLUM := Color("653a4b")
-const TIE := Color("785054")
-const FROST := Color("fff3e9")
+const INK := Color("21262e")
+const BLUE := Color("354d5b")
+const STEEL := Color("60666c")
+const TEAL := Color("376e70")
+const WATER := Color("75bfac")
+const CAP := Color("ddd3b4")
+const CAST := Color("aa9e8d")
+const RUST := Color("824334")
+const RED := Color("a75036")
+const GOLD := Color("db9c40")
+const PLUM := Color("644146")
+const TIE := Color("684a44")
+const FROST := Color("ddcebd")
 var map: MapDef
 var b:=Batch.new()
 var sunlit:=Batch.new()
@@ -39,12 +39,12 @@ func _init(layout:MapDef):
 	iron=map.palette.iron
 
 func light(sun:DirectionalLight3D,camera:Camera3D):
-	sun.position=Vector3(-13.,8.4,-7.)
+	sun.position=Vector3(-15.,8.4,-8.5)
 	sun.look_at(Vector3.ZERO)
-	sun.light_color=Color("ffdf9e")
-	sun.light_energy=1.02
-	camera.environment.ambient_light_color=Color("d5d8ff")
-	camera.environment.ambient_light_energy=.64
+	sun.light_color=Color("f7d7ab")
+	sun.light_energy=1.
+	camera.environment.ambient_light_color=Color("cbd6e5")
+	camera.environment.ambient_light_energy=.54
 
 const Freight:=preload("res://src/freight.gd")
 var freight:Freight
@@ -56,6 +56,10 @@ func _ready():
 	_pans()
 	_extraction()
 	_causeway()
+	# Three successive freight crossings leave parallel scars where brakes lock.
+	var skids := [55,135,280,316]
+	for i in map.equipment.crossings: skids.append(i-14)
+	preload("res://src/asphalt.gd").new(true).lay(b,map.road,.036,Color("918575"),CAST,671,skids)
 	freight=Freight.new(map,b)
 	add_child(freight)
 	for i in map.sites.size():
@@ -96,7 +100,7 @@ func _salt_bed():
 	grit.seed=172
 	grit.frequency=.071
 	grit.fractal_octaves=2
-	b.box(Vector3(0,BED-.073,0),Vector3(68,.12,52),Color("c59e8d"))
+	b.box(Vector3(0,BED-.073,0),Vector3(68,.12,52),Color("987767"))
 	var seeds:={}
 	for row in range(-12,13):
 		for col in range(-16,17):
@@ -112,7 +116,7 @@ func _salt_bed():
 					if i or j: edge=_clip(edge,p,seeds[key+Vector2i(i,j)])
 			var n:=grit.get_noise_2dv(p)
 			var level:=BED+.006*n
-			var tint:=Color("d9c1ae").lerp(FROST,clampf(.48+.57*n+rng.randf_range(-.123,.123),.02,1.))
+			var tint:=Color("bca38e").lerp(FROST,clampf(.48+.57*n+rng.randf_range(-.123,.123),.02,1.))
 			var rim:=PackedVector3Array()
 			var inside:=PackedVector3Array()
 			var crack:=rng.randf_range(.002,.018)
@@ -134,7 +138,7 @@ func _salt_bed():
 # Flat wind-scoured pans have straight levees and salt scallops on their
 # leeward banks. The sun catches the western rim and picks out bubbles.
 func _pan(x:float,z:float,w:float,h:float,yaw:float,color:Color):
-	color=color.lerp(brine,.15)
+	color=color.lerp(brine,.21).lerp(TIE,.12)
 	var p:=Vector3(x,BED+.052,z)
 	var axis:=X.rotated(Y,yaw)
 	var crosswise:=Z.rotated(Y,yaw)
@@ -157,7 +161,7 @@ func _pan(x:float,z:float,w:float,h:float,yaw:float,color:Color):
 			var displacement:=.119*sin(at.x*1.22+at.z*.87+seed)+.094*cos(at.z*.94+at.x*.72)
 			if i==0 or i==6: at+=out*(displacement+rng.randf_range(-.085,.085))
 			edge.append(at)
-	for row in [[.09,.09,Color("be8f80")],[.17,.15,FROST],[.25,.13,Color("eec7b3")],
+	for row in [[.09,.09,Color("996f63")],[.17,.15,FROST],[.25,.13,Color("cba793")],
 			[.34,.031,color.darkened(.21)],[.49,.033,color.lightened(.12)]]:
 		var mid:Vector3=p+Y*row[1]
 		var section:=PackedVector3Array()
@@ -191,8 +195,8 @@ func _pan(x:float,z:float,w:float,h:float,yaw:float,color:Color):
 	for j in 11:
 		var k:=rng.randf_range(-.6,.6)
 		var a:=p+Y*(.049+j*.001)+axis*(.85-w)+crosswise*(h-1.)*k
-		sunlit.line(a,a+X*rng.randf_range(.15,1.03),.064,Color("fff5cb79"))
-	sunlit.pool(p+Y*.091-axis*(w-1.),Vector2(1.61,h*.82),Color("ffdbb14d"))
+		sunlit.line(a,a+X*rng.randf_range(.15,1.03),.064,Color("ecd5ae69"))
+	sunlit.pool(p+Y*.091-axis*(w-1.),Vector2(1.61,h*.82),Color("ebb78632"))
 
 func _pans():
 	_pan(-25.6,-12.6,4.83,3.56,.023,Color("c55877"))
@@ -217,7 +221,7 @@ func _causeway():
 	var previous: Array[Vector3]=[]
 	var prev:=Vector3.ZERO
 	var prev_n:=Vector3.ZERO
-	var paint:=[INK,STEEL,iron,CAST,RUST,CAP,Color("404054"),Color("262739"),Color("343448")]
+	var paint:=[INK,STEEL,iron,CAST,RUST,CAP,Color("494746"),Color("302f34"),Color("403e42")]
 	var next_joint:=.6
 	for i in map.road.size():
 		var p:=_at(map.road[i])
@@ -234,11 +238,12 @@ func _causeway():
 				var tint:Color=paint[mini(j,17-j)]
 				if j in [4,13] and i%7<=2: tint=CAP
 				if j in [5,12] and i%11==2: tint=STEEL
+				if j in [6,7,10,11]: tint=tint.darkened(.072*cos(i*.91+j*.89))
 				b.quad(previous[j+1],row[j+1],row[j],previous[j],tint)
 			var a:=prev+Y*.033
 			var q:=p+Y*.033
-			if fmod(map.distances[i],1.48)<.71:
-				b.line(a,q,.083,Color("f8c16b"))
+			if fmod(map.distances[i],1.48)<.71 and i%38!=6:
+				b.line(a,q,.083,Color("cfad76"))
 			for side in [-1.,1.]:
 				var width:=rng.randf_range(.31,.721)
 				var chip:Vector3=q+n*side*width
@@ -310,7 +315,12 @@ func _foundation(i:int,p:Vector3):
 		var dir:=X.rotated(Y,TAU*(k+.5)/12.)
 		var q:=p+dir*1.067
 		b.pipe(q-Y*.093,q-Y*.032,.067,INK,6)
-		b.pipe(q-Y*.029,q-Y*.023,.041,CAST,6)
+		# Bolt facets catch the sun. On the salt side the paint has spalled.
+		b.cap(b.ring(q.x,q.y-.023,q.z,.041,.041,6),CAST)
+		if (k+i)%3==1:
+			var split:=p+dir*1.111-Y*.051
+			var tangent:=dir.cross(Y)
+			b.triangle(split-dir*.076,split+dir*.056,split+tangent*.162,RUST)
 	for k in 4:
 		var dir:=X.rotated(Y,TAU*k/4.)
 		b.line(p+dir*.759-Y*.047,p+dir*1.218-Y*.047,.133,CAP)
@@ -358,15 +368,31 @@ func _track(path:Array):
 			var d:=old.direction_to(p)
 			var count:=ceili(old.distance_to(p)/.494)
 			var shoulder:=n*.781
-			b.quad(old-prev_n*.781,p-shoulder,p+shoulder,old+prev_n*.781,Color("82727a"))
+			b.quad(old-prev_n*.781,p-shoulder,p+shoulder,old+prev_n*.781,Color("736c69"))
 			for j in count:
 				var t:=float(j)/count
 				var q:=old.lerp(p,t)+Y*.045
 				var normal:=prev_n.lerp(n,t).normalized()
-				b.beam(q-normal*.661,q+normal*.661,.169,.117,TIE if j%4 else PLUM)
+				# The back and bottom of each sleeper are buried in ballast.
+				var left:=q-normal*.661+Y*.058
+				var right:=q+normal*.661+Y*.058
+				var lip:=normal.cross(Y)*.084
+				if lip.z<0.: lip=-lip
+				b.line(left,right,.169,TIE if j%4 else PLUM)
+				b.quad(left+lip,right+lip,right+lip-Y*.094,left+lip-Y*.094,iron)
+				for end in [left,right]:
+					b.quad(end-lip,end+lip,end+lip-Y*.094,end-lip-Y*.094,iron)
 				for k in 2:
 					var rock:=q+normal*(.713 if k else -.713)+d*.088
-					b.box(rock,Vector3(.201,.094,.13),CAST if rng.randf()>.42 else STEEL,rng.randf())
+					# Split ballast along the sleepers, with a dirty underside.
+					var tint:=CAST if rng.randf()>.42 else STEEL
+					var along:=d.rotated(Y,rng.randf())*.129
+					var across:=along.cross(Y)*.66
+					var crest:=rock+Y*.056
+					b.triangle(rock-along,rock-across,crest,tint)
+					b.triangle(rock-across,rock+along,crest,tint.darkened(.16))
+					b.triangle(rock+along,rock+across,crest,TIE)
+					b.triangle(rock+across,rock-along,crest,tint.darkened(.26))
 			for side in [-1,1]:
 				var a:Vector3=old+prev_n*.403*side+Y*.131
 				var z:Vector3=p+n*.403*side+Y*.131
@@ -404,9 +430,22 @@ func _boxcar(p:Vector3,length:float,c:Color):
 		var q:=left+X*length*j/count
 		b.box(q+Y*.538+Z*.534,Vector3(.071,.856,.049),c.darkened(.173))
 		b.box(q+Y*1.046,Vector3(.066,.052,.949),c.lightened(.087))
+		var bleed:=q+X*.036+Y*.96+Z*.539
+		if j%3!=2:
+			var end:=bleed-Y*(.19+.41*absf(sin(j+p.x)))
+			b.triangle(bleed,bleed+X*.079,end,RUST)
+			b.triangle(bleed+X*.086,bleed+X*.11,end+X*.072,TIE)
 		if j%3:
 			var lengthwise:=rng.randf_range(.062,.31)
 			b.line(q-Z*.44+Y*1.082,q+Z*(lengthwise-.44)+Y*1.082,.082,c.lerp(TIE,.46))
+	# Cut-out roof panel, welded seam and the serial stencil on the side.
+	var patch:=right-X*1.181+Y*1.084
+	b.line(patch-X*.469,patch+X*.469,.573,TIE)
+	patch+=Y*.006
+	b.line(patch-X*.421,patch+X*.421,.494,c.lerp(STEEL,.74))
+	for side in [-1.,1.]:
+		var edge:Vector3=patch+X*.412*side+Y*.007
+		b.line(edge-Z*.207,edge+Z*.201,.042,CAST)
 	for end in [left,right]:
 		for side in [-1,1]:
 			var a:Vector3=end+Z*.493*side
@@ -453,6 +492,10 @@ func _gantry(p:Vector3,w:float):
 		var step:=X*(w+.321)*.25
 		b.beam(a,a+step*8.,.18,.19,INK)
 		b.beam(a+Y*.48,a+step*8.+Y*.48,.148,.112,GOLD)
+		for j in [1,3,4,6]:
+			var weld:Vector3=a+step*j+Y*.541
+			b.triangle(weld-X*.186-Z*.061,weld+X*.254,weld+Z*.061,RUST)
+			b.line(weld-Z*.091+Y*.005,weld+Z*.091+Y*.005,.066,STEEL)
 		for j in 8:
 			var q:=a+step*j
 			b.beam(q,q+step+Y*.478,.092,.086,RED)
@@ -568,7 +611,7 @@ func _heap(p:Vector3,width:float,h:float):
 		last.append(top+ray*rng.randf_range(.083,.214))
 	for i in ring.size():
 		var j:=(i+1)%ring.size()
-		b.quad(ring[i],ring[j],middle[j],middle[i],Color("d9b7ab") if i%4 else CAST)
+		b.quad(ring[i],ring[j],middle[j],middle[i],Color("b19a83") if i%4 else CAST)
 		b.quad(middle[i],middle[j],last[j],last[i],FROST if i%3 else halite)
 		if i%2==0:
 			var base:=ring[i]+Y*.007
@@ -578,7 +621,12 @@ func _heap(p:Vector3,width:float,h:float):
 		var a:=TAU*float(i)/17.
 		var q:=p+Vector3(cos(a),.0,sin(a)*.68)*width*rng.randf_range(.871,1.34)
 		var r:=rng.randf_range(.032,.15)
-		b.block(q+Y*.091,Vector3(r*1.67,r,r*1.16),r*.43,halite,a)
+		var plate:=q+Y*(.091+r*.5)
+		var ridge:=X.rotated(Y,a)*r*.835
+		var side:=Z.rotated(Y,a)*r*.59
+		b.quad(plate-ridge,plate-side,plate+ridge,plate+side,halite)
+		b.triangle(plate-ridge,plate+side,plate-Y*r,CAST)
+		b.triangle(plate+side,plate+ridge,plate-Y*r,TIE)
 
 func _sluice(p:Vector3,yaw:float):
 	var x:=X.rotated(Y,yaw)
@@ -632,7 +680,7 @@ func _extraction():
 		var end:=Vector3(trace[2],BED+.03,trace[3])
 		var n:=p.direction_to(end).cross(Y)
 		for j in 3:
-			b.line(p+n*.123*j,end+n*.123*j,.058,Color("c49280"))
+			b.line(p+n*.123*j,end+n*.123*j,.058,Color("a27861"))
 
 var wind:MultiMeshInstance3D
 var glints:MultiMeshInstance3D
@@ -685,7 +733,7 @@ func _weather(time:float):
 			var radii:=Vector3(.96+.337*j+.83*f,1.,.176+.066*j+.051*f)
 			var basis:=Basis.from_scale(radii).rotated(Y,.093+.055*cos(4.*f+.43*j))
 			wind.multimesh.set_instance_transform(i*layers+j,Transform3D(basis,origin))
-			wind.multimesh.set_instance_color(i*layers+j,Color(halite,.204*sin(f*PI)))
+			wind.multimesh.set_instance_color(i*layers+j,Color(halite,.137*sin(f*PI)))
 	for i in glints.multimesh.visible_instance_count:
 		var origin:Vector3
 		var dims:Vector3
@@ -694,11 +742,11 @@ func _weather(time:float):
 			var f:=fmod(time*.488+i*.524,1.)
 			origin=pans[i]+X*.192*f
 			dims=Vector3(.187+f*.396,.029,.054)
-			tint=Color(Color("fff9d6"),.742*sin(f*PI))
+			tint=Color(Color("e8cd9e"),.462*sin(f*PI))
 		else:
 			var f:=fmod(time*.34+i*.215,1.)
 			origin=_crosswind(i%DRIFTS.size(),f)+Z*.49*sin(i*4.12)+Y*.098
 			dims=Vector3(.146+.074*(i%5),.032,.04)
-			tint=Color(FROST,.71*sin(f*PI))
+			tint=Color(FROST,.47*sin(f*PI))
 		glints.multimesh.set_instance_transform(i,Transform3D(Basis.from_scale(dims),origin))
 		glints.multimesh.set_instance_color(i,tint)

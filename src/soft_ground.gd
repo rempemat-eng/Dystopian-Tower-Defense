@@ -2,14 +2,14 @@ extends Node3D
 ## All roadway warnings and spill hardware are part of a single static mesh.
 static var Map := preload("res://src/map.gd").new()
 const Batch = preload("res://src/props.gd")
-const STEEL := Color("343039")
-const INK := Color("1d202d")
-const AMBER := Color("ffc232")
-const PIPE := Color("187eae")
-const DARK_BLUE := Color("154461")
-const WATER := Color("56d7db")
-const DRAIN := Color("266479")
-const ENAMEL := Color("fff8db")
+const STEEL := Color("373634")
+const INK := Color("1f2425")
+const AMBER := Color("edb93e")
+const PIPE := Color("2a747e")
+const DARK_BLUE := Color("20444f")
+const WATER := Color("71c6bd")
+const DRAIN := Color("315863")
+const ENAMEL := Color("eee7cf")
 const UP := Vector3.UP
 const RIGHT := Vector3.RIGHT
 # Tilt each enamel face toward the orthographic camera.
@@ -64,7 +64,7 @@ func _wash(b:Batch,zone:Vector2i,path:Array):
 		var along := start.direction_to(end)
 		var n := edge(i,path)
 		var m := edge(i+1,path)
-		var tint := Color("9e6943") if i%7 else Color("a7714d")
+		var tint := Color("996d4e").lerp(Color("b0805d"),.5+.5*sin(i*.57))
 		b.quad(start-n*.9,end-m*.9,end+m*.9,start+n*.9,tint)
 		for side in [-1,1]:
 			# Black kerb with amber slashes. Stagger the outside edge so each
@@ -81,17 +81,17 @@ func _wash(b:Batch,zone:Vector2i,path:Array):
 			# Compressed tracks and wind-blown chips.
 			var track:Vector3 = start+n*(.46+.05*cos(i*.46))*side+UP*.004
 			var finish:Vector3 = end+m*(.46+.05*cos((i+1)*.46))*side+UP*.004
-			b.line(track,finish,.18,Color("855438"))
+			b.line(track,finish,.18,Color("704b34"))
 			if i%5:
 				var mid := track.lerp(finish,.46)+UP*.004
-				b.line(mid-n*.092,mid+n*.092+along*.045,.039,Color("6c4436"))
+				b.line(mid-n*.092,mid+n*.092+along*.045,.039,Color("54352a"))
 			var chip:Vector3 = start+n*(.15+.56*absf(sin(i*43.+side)))*side+UP*.009
-			b.line(chip,chip+along*.065,.03,Color("c79259"))
+			b.triangle(chip,chip+along*.078,chip+n*.047,Color("c59665"))
 			# White paint brackets at both ends of the dive lane.
 			if i in [zone.x,zone.y-1]:
 				var tip:Vector3 = a-n*side*.24+UP*.012
 				for signum in [-1,1]:
-					b.line(tip,tip+n*side*.43+along*signum*.21,.083,Color("ffdf94"))
+					b.line(tip,tip+n*side*.43+along*signum*.21,.083,Color("d7b77d"))
 
 # A hand-cut hazard sign, the same symbol at every soft-ground entrance.
 func _warning(b:Batch,p:Vector3):
@@ -103,6 +103,13 @@ func _warning(b:Batch,p:Vector3):
 		var mid:Vector3 = center+FACE*layer[0]
 		var r:float = layer[1]
 		b.quad(mid+RISE*r,mid+RIGHT*r,mid-RISE*r,mid-RIGHT*r,layer[2])
+	# Chipped lower corners, with two fixing bolts clear of the chevrons.
+	for side in [-1.,1.]:
+		var pit:Vector3 = center+FACE*.05+RIGHT*.279*side
+		var rust := Color("6b472d")
+		b.triangle(pit-RISE*.084,pit+RIGHT*.049,pit+RISE*.036,rust)
+		var bolt := pit+FACE*.004
+		b.quad(bolt+RISE*.017,bolt+RIGHT*.048+RISE*.017,bolt+RIGHT*.048-RISE*.039,bolt-RISE*.039,STEEL)
 	for row in 2:
 		var v := center+FACE*.06+RISE*(.046-.155*row)
 		for side in [-1,1]:
@@ -126,7 +133,10 @@ func _spillway(b:Batch,i:int):
 	for slot in range(-5,6):
 		var center := line+side*.17*slot+UP*.005
 		b.line(center-along*.24,center+along*.24,.093,DRAIN)
-		b.line(center-along*.24+UP*.003,center+along*.24+UP*.003,.036,Color("508f97"))
+		var tip := center+along*.24+UP*.003
+		b.line(center-along*.24+UP*.003,tip,.036,Color("68837f"))
+		if slot%3==1:
+			b.triangle(tip+side*.049,tip-side*.049,tip-along*.154+UP*.003,Color("a06443"))
 	var end := p+side*1.06
 	_tube(b,end+UP*.109,pipe+UP*.109,.128,PIPE)
 	_tube(b,end+side*.05+UP*.109,end+side*.15+UP*.109,.166,STEEL)
@@ -136,8 +146,8 @@ func _spillway(b:Batch,i:int):
 		_tube(b,pipe+UP*.15,q+UP*.15,.17,PIPE)
 		_tube(b,q-along*.11*s+UP*.15,q+UP*.15,.19,STEEL)
 		_tube(b,q-along*.04*s+UP*.15,q+UP*.15,.195,WATER)
-	_tube(b,pipe-UP*.06,pipe+UP*.25,.33,STEEL)
-	_tube(b,pipe+UP*.12,pipe+UP*.35,.3,PIPE)
+	_tube(b,pipe-UP*.06,pipe+UP*.25,.33,STEEL,8)
+	_tube(b,pipe+UP*.12,pipe+UP*.35,.3,PIPE,8)
 	var top := pipe+UP*.35
 	_tube(b,top-FACE*.1,top+FACE*.027,.431,INK,12)
 	_tube(b,top+FACE*.027,top+FACE*.072,.397,WATER,12)
@@ -152,7 +162,7 @@ func _spillway(b:Batch,i:int):
 		b.triangle(lip,lip+(RIGHT*cos(a)-RISE*sin(a))*.183,
 			lip+(RIGHT*cos(next)-RISE*sin(next))*.183,ENAMEL)
 
-func _tube(b:Batch,start:Vector3,end:Vector3,radius:float,paint:Color,sides:=8):
+func _tube(b:Batch,start:Vector3,end:Vector3,radius:float,paint:Color,sides:=6):
 	var axis := start.direction_to(end)
 	var u := RIGHT if absf(axis.x)<.001 else axis.cross(UP).normalized()
 	var v := u.cross(axis)

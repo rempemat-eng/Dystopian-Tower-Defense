@@ -71,6 +71,6 @@ static func definition() -> Dictionary:
 		"scenery":SCENERY,"blocks":[0,2,4,5,6,7,8,10,11,12],"rocks":[],"reservoir":Vector2.ZERO,"basin":Vector2.ZERO,
 		"bounds":Rect2(-24.75,-10.85,49.5,21.6),"clearance":1.94,
 		"waves":waves,"convoy":roster,"equipment":{"restriction":"fixed","relief":78,"relief_end":100,"fan":{"x":FAN.x,"z":FAN.y,"angle":2.7}},
-		"palette":{"chalk":Color("b9bdae"),"slate":Color("637579"),"amber":Color("ffac3e"),"blue":Color("156088"),"sky":Color("62eacd")},
+		"palette":{"chalk":Color("a4aba3"),"slate":Color("5c6c71"),"amber":Color("e4aa54"),"blue":Color("335c6e"),"sky":Color("7fc8b7")},
 		"star_water":11,"goal":0,"objective":"NO LEAKS IN WAVES 9–10"
 	}

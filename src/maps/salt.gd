@@ -58,6 +58,6 @@ static func definition() -> Dictionary:
 		"bounds":Rect2(-25.7,-11.7,51.4,23.4),"clearance":1.94,
 		"waves":waves,"convoy":roster,"equipment":{"restriction":"pad","relief":75,"piled":true,"rebuild_limit":MAX_REBUILDS,"drought_line":31.,"sides":[1,-1,1],"crossings":[378,234,90],"late_hp":1.075,"hard_rule":"15 water  •  Escorts  •  +7.5% HP W6+  •  Spill on boss","tool":{"key":"C","label":"CRANE",
 			"guide":"One loose wreck at full value each wave.","hint":"Lift a free wreck for 42 scrap"}},
-		"palette":{"halite":Color("fff1d5"),"brine":Color("de7183"),"iron":Color("402e44")},
+		"palette":{"halite":Color("e0ccb0"),"brine":Color("bc7377"),"iron":Color("433636")},
 		"star_water":12,"goal":0,"objective":"%d REBUILDS MAX"%MAX_REBUILDS
 	}

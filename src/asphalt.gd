@@ -5,8 +5,21 @@ const Batch = preload("res://src/props.gd")
 const UP := Vector3.UP
 var b: Batch
 var rng := RandomNumberGenerator.new()
-var tar := Color("211f21").srgb_to_linear()
-var rubber := Color("272426").srgb_to_linear()
+var tar := Color("211f21")
+var rubber := Color("272426")
+var oil := Color("262629")
+var slick := Color("393a3b")
+var repair := Color("373536")
+
+# The Pass builds directly in linear colour. QuarryMesh on the other
+# three sites converts paint at the end of the complete scenery batch.
+func _init(srgb_batch:=false):
+	if not srgb_batch:
+		tar = tar.srgb_to_linear()
+		rubber = rubber.srgb_to_linear()
+		oil = oil.srgb_to_linear()
+		slick = slick.srgb_to_linear()
+		repair = repair.srgb_to_linear()
 
 func lay(batch:Batch, route:Array, height:float, drift:Color, grit:Color, seed_value:int, brakes:Array) -> void:
 	b = batch
@@ -75,13 +88,12 @@ func _oil(pos:Vector2,next:Vector2,h:float,offset:float):
 	var d := Vector3(ahead.x,0,ahead.y)
 	var n := d.cross(UP)
 	var start := Vector3(pos.x,h,pos.y)+n*offset
-	var oil := Color("262629").srgb_to_linear()
 	for j in 7:
 		var q := start+d*(.18*j)+n*rng.randf_range(-.12,.12)
 		var r := rng.randf_range(.14,.27)/(1.+j*.7)
 		b.cap(b.ring(q.x,h,q.z,r,r*.7,6),oil)
 		if j<3:
-			b.triangle(q-d*r,q+n*r*.4,q+UP*.003+d*r,Color("393a3b").srgb_to_linear())
+			b.triangle(q-d*r,q+n*r*.4,q+UP*.003+d*r,slick)
 
 func _patch(q:Vector3,d:Vector3,n:Vector3) -> void:
 	var x := d*rng.randf_range(.23,.59)
@@ -89,7 +101,7 @@ func _patch(q:Vector3,d:Vector3,n:Vector3) -> void:
 	# Square saw cut, dark seal and partly chipped corner.
 	b.quad(q-x-y,q+x-y,q+x+y,q-x+y,tar)
 	q += UP*.002
-	b.quad(q-x*.91-y*.83,q+x*.93-y*.86,q+x*.88+y*.85,q-x*.86+y*.78,Color("373536").srgb_to_linear())
+	b.quad(q-x*.91-y*.83,q+x*.93-y*.86,q+x*.88+y*.85,q-x*.86+y*.78,repair)
 	b.triangle(q-x*.89+y*.45+UP*.002,q-x*.89+y*.81+UP*.002,q-x*.58+y*.8+UP*.002,tar)
 
 func _pit(q:Vector3,d:Vector3,n:Vector3,grit:Color) -> void:

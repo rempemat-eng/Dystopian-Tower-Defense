@@ -8,18 +8,18 @@ const Signs := preload("res://src/soft_ground.gd")
 const X := Vector3.RIGHT
 const UP := Vector3.UP
 const Z := Vector3.BACK
-const INK := Color("1e2233")
-const IRON := Color("303441")
-const TIN := Color("636375")
-const DUST := Color("929490")
-const IVORY := Color("daced0")
-const MOSS := Color("38675f")
-const VERDIGRIS := Color("438583")
-const RUST := Color("ad4927")
-const RED := Color("8a2c28")
-const PLATE := Color("62404a")
-const LAMP := Color("ffe483")
-const FIRE := Color("ff6620")
+const INK := Color("212630")
+const IRON := Color("343841")
+const TIN := Color("606875")
+const DUST := Color("94988f")
+const IVORY := Color("c1bdaf")
+const MOSS := Color("3c5b52")
+const VERDIGRIS := Color("4a7972")
+const RUST := Color("934c32")
+const RED := Color("813931")
+const PLATE := Color("5d413c")
+const LAMP := Color("f3d896")
+const FIRE := Color("e66831")
 var map: MapDef
 var chalk: Color
 var slate: Color
@@ -43,11 +43,11 @@ var belt_top: Vector3
 
 func _init(layout: MapDef):
 	map=layout
-	chalk=map.palette.get("chalk",Color("b9bdae"))
-	slate=map.palette.get("slate",Color("556669"))
-	blue=map.palette.get("blue",Color("156088"))
-	sky=map.palette.get("sky",Color("62eacd"))
-	amber=map.palette.get("amber",Color("ffac3e"))
+	chalk=map.palette.get("chalk",Color("a4aba3"))
+	slate=map.palette.get("slate",Color("596971"))
+	blue=map.palette.get("blue",Color("335c6e"))
+	sky=map.palette.get("sky",Color("7fc8b7"))
+	amber=map.palette.get("amber",Color("e4aa54"))
 
 var fixed_surface:MeshInstance3D
 
@@ -64,6 +64,12 @@ func _ready():
 		merge+=1
 	_lane(map.lower,merge,sky)
 	_lane(map.road,map.road.size()-1,amber)
+	# Chalk deposits stop at the weighbridge. The lower cut has a sharp
+	# hairpin and gets a separate skid path before the shared lane.
+	var wear := preload("res://src/asphalt.gd").new(true)
+	wear.lay(b,map.lower.slice(0,merge-4),.037,slate,DUST,316,[20,33,77])
+	wear.lay(b,map.road.slice(0,merge-4),.037,slate,DUST,221,[11,80])
+	wear.lay(b,map.road.slice(merge+16),.037,slate,DUST,485,[18,83,177,241,322])
 	_bridge(merge)
 	_return_arrows(merge)
 	_foundry()
@@ -82,12 +88,12 @@ func _ready():
 	advance(0.)
 
 func light(sun:DirectionalLight3D,camera:Camera3D):
-	sun.position = Vector3(11,10,-5)
+	sun.position = Vector3(13,9,-5)
 	sun.look_at(Vector3.ZERO)
-	sun.light_color = Color("cee1ff")
-	sun.light_energy = .93
-	camera.environment.ambient_light_color = Color("bcbeff")
-	camera.environment.ambient_light_energy = .47
+	sun.light_color = Color("c9dcf3")
+	sun.light_energy = .97
+	camera.environment.ambient_light_color = Color("b1c4db")
+	camera.environment.ambient_light_energy = .44
 
 static func _at(p:Vector2,y:=0.0) -> Vector3:
 	return Vector3(p.x,y,p.y)
@@ -98,6 +104,19 @@ func _pick(paints:Array) -> Color:
 func _stone(p:Vector3,r:float,h:float):
 	var tilt := rng.randf_range(-.85,.85)
 	var ratio := rng.randf_range(.51,1.13)
+	# Crushed limestone stays faceted, even along the two fine shoulders.
+	# Small chips only need their exposed planes and a shaded slip face.
+	if r<.17:
+		var blade := X.rotated(UP,tilt)*r
+		var lip := blade.cross(UP)*ratio
+		var ridge := p+UP*h
+		var base := _pick([slate,IRON,TIN])
+		var face := _pick([chalk,DUST,slate])
+		b.triangle(p-blade,p-lip,ridge,face)
+		b.triangle(p-lip,p+blade,ridge,face.darkened(.135))
+		b.triangle(p+blade,p+lip,ridge,base)
+		b.triangle(p+lip,p-blade,ridge,face.darkened(.28))
+		return
 	var upper := b.rim(p+UP*h,r*.61,r*ratio*.82,r*.24,tilt)
 	for i in upper.size():
 		upper[i].y += (upper[i].x-p.x)*.17
@@ -119,7 +138,7 @@ func _floor():
 	dust.seed=799
 	dust.fractal_octaves=3
 	clay.offsets=PackedFloat32Array([.0,.23,.48,.7,1.])
-	clay.colors=PackedColorArray([Color("263047"),Color("454652"),slate,Color("89928a"),chalk])
+	clay.colors=PackedColorArray([Color("2b323c"),Color("434a50"),slate,Color("818b87"),chalk])
 	var prev := PackedColorArray()
 	const TILE := .625
 	for j in 78:
@@ -181,11 +200,13 @@ func _lane(path:Array,last:int,paint:Color):
 			section.append(p+n*offset+UP*(h-p.y))
 		if i>0:
 			length+=prev.distance_to(p)
-			var colors:=[slate,INK,Color("aca090"),Color("443a49"),Color("282636"),Color("3b3241")]
+			var colors:=[slate,INK,Color("988c77"),Color("3e4142"),Color("292b33"),Color("393b3c")]
 			for j in 12:
-				b.quad(old[j],section[j],section[j+1],old[j+1],colors[mini(j,11-j)])
-			if fmod(length,1.4)<.66:
-				b.line(prev,p,.085,Color("b59768"))
+				var tint:Color=colors[mini(j,11-j)]
+				if j in [3,4,7,8]: tint=tint.darkened(.081*sin(length*3.5+.95*j))
+				b.quad(old[j],section[j],section[j+1],old[j+1],tint)
+			if fmod(length,1.4)<.66 and i%39!=3:
+				b.line(prev,p,.085,Color("c0aa76"))
 			# Coloured castings in the first few metres match the arrows.
 			if i<21 and i%3:
 				for s in [-1.,1.]:
@@ -195,22 +216,17 @@ func _lane(path:Array,last:int,paint:Color):
 				var a:Vector3=prev+normal*.887*side
 				var u:Vector3=p+n*.887*side
 				if i%17:
-					b.line(a,u,.035,Color("c9bd95"))
+					b.line(a,u,.035,Color("c7b991"))
 				if i%4==0:
 					var lamp:Vector3 = p+n*1.077*side
 					b.box(lamp,Vector3(.114,.08,.114),INK)
-					b.box(lamp+UP*.049,Vector3(.083,.018,.076),paint)
+					var lens:=lamp+UP*.051
+					b.line(lens-X*.043,lens+X*.043,.078,paint)
 				if i%3:
 					var chip:Vector3=p+n*side*rng.randf_range(1.15,1.39)
 					_stone(chip-UP*.088,rng.randf_range(.071,.163),rng.randf_range(.071,.16))
 				var patch:Vector3=p+n*side*rng.randf_range(.08,.74)
-				b.line(patch,patch+d*.13,.034,_pick([Color("625567"),Color("241f33")]))
-			if i%22==6:
-				var q:=p+n*.86+UP*.011
-				for j in 9:
-					var r:=q+d*rng.randf_range(-.18,.18)-n*.177
-					b.line(q,r,.034,INK)
-					q=r
+				b.line(patch,patch+d*.13,.034,_pick([Color("666562"),Color("252629")]))
 		old=section
 		prev=p
 		normal=n
@@ -224,7 +240,7 @@ func _lane(path:Array,last:int,paint:Color):
 # blocks on the same bedding planes instead of independent piles of stones.
 func _bench(p:Vector3,w:float,d:float,h:float,yaw:float):
 	var base := b.rim(p,w,d,.46,yaw)
-	var face := _pick([Color("838c83"),Color("8d8b87"),Color("aaa48c")])
+	var face := _pick([Color("78817c"),Color("87837d"),Color("989581")])
 	for layer in [[.16,1.,INK],[.51,.934,slate],[.56,.953,DUST],
 			[.59,.954,IRON],[.90,.89,face],[.96,.88,TIN],[1.,.87,chalk]]:
 		var q:Vector3=p+UP*h*layer[0]+X*.14*layer[0]
@@ -301,7 +317,7 @@ func _bridge(i:int):
 	# The apron covers the seam where the two edge stripes meet. A
 	# broken stop line distinguishes the gate from the other grates.
 	var apron:=p-d*.39
-	b.pipe(apron-UP*.016,apron-UP*.008,1.24,Color("383444"),12)
+	b.pipe(apron-UP*.016,apron-UP*.008,1.24,Color("363536"),12)
 	for side in [-1,1]:
 		var from:Vector3=p+X*.43*side-Z*.94
 		var to:Vector3=from+X*.79*side+Z*.58
@@ -310,7 +326,13 @@ func _bridge(i:int):
 	b.line(p,p+d*1.98,2.04,IRON)
 	for k in 10:
 		var q:=p+d*(.14+.183*k)+UP*.004
-		b.line(q-n*.87,q+n*.87,.142,Color("615665"))
+		b.line(q-n*.87,q+n*.87,.142,Color("635e54"))
+		# Polished by the same wheel paths, oily where engines idle.
+		for off in [-.39,.39]:
+			var stripe:Vector3 = q+n*off+UP*.002
+			b.line(stripe-d*.067,stripe+d*.067,.155,TIN if k%3 else IRON)
+		var drip := q+UP*.003+n*.071*sin(k*1.92)
+		b.triangle(drip-n*.09,drip+n*.135,drip+d*.059,INK)
 		for side in [-1,1]:
 			var tip:Vector3=q+n*.63*side+UP*.005
 			b.line(tip-n*.094,tip+n*.094,.061,INK)
@@ -346,6 +368,16 @@ func _kiln(p:Vector3,r:float,h:float):
 		b.band(ring,next,row[2])
 		ring=next
 	b.cap(ring,INK)
+	# Tide marks of soot below the lip. Each facet has a different run length.
+	for k in 6:
+		var a := ring[k]
+		var v := ring[k+1]
+		var ray := (a.lerp(v,.5)-p-UP*h).normalized()
+		var top := a.lerp(v,.5)+ray*.025-UP*h*.082
+		var tangent := a.direction_to(v)
+		var end := top-UP*h*(.062+.071*absf(sin(p.x+k)))
+		b.triangle(top-tangent*.103,top+tangent*.11,end,INK)
+		b.triangle(top+tangent*.13,top+tangent*.173,end+tangent*.127,PLATE)
 	for k in 12:
 		var outward:=Vector3(cos(k*TAU/12.),0,sin(k*TAU/12.))
 		b.beam(p+outward*r*1.04+UP*h*.13,p+outward*r*.91+UP*h*.58,.085,.10,PLATE)
@@ -363,8 +395,8 @@ func _kiln(p:Vector3,r:float,h:float):
 	glow.box(door+Z*.211,Vector3(.41*r,.21*h,.025),LAMP)
 	for k in 3:
 		b.box(door+Z*.25+UP*(.17*k-.17),Vector3(.63*r,.044,.058),INK)
-	glow.pool(door+Z*.19-UP*.07,Vector2(.87,1.16),Color(FIRE,.55))
-	glow.pool(p+Z*(r+.34)+UP*.031,Vector2(1.52,1.06),Color(FIRE,.63))
+	glow.pool(door+Z*.19-UP*.07,Vector2(.87,1.16),Color(FIRE,.41))
+	glow.pool(p+Z*(r+.34)+UP*.031,Vector2(1.52,1.06),Color(FIRE,.38))
 
 func _foundry():
 	var p:Vector3 = origins.kiln
@@ -467,7 +499,7 @@ func _settling_pond(p:Vector3):
 		var next:=b.rim(p+UP*step[2]+Z*step[3],step[0],step[1],.65,-.019)
 		b.band(edge,next,step[4])
 		edge=next
-	b.cap(edge,Color("237c79"))
+	b.cap(edge,Color("366f66"))
 	for i in [-2,-1,0,1,2]:
 		var rear:Vector3=p+X*.72*i-Z*1.66+UP*.21
 		var front:Vector3=p+X*.72*i+Z*1.65+UP*.21
@@ -587,6 +619,14 @@ func _slaker(p:Vector3) -> void:
 		for side in [-1,1]:
 			var post:Vector3=base+X*.62*side+Z*.63
 			b.beam(post,post+UP*.7,.132,.135,IRON)
+		# Dust cakes on the upper ring. Rust in the seam runs down to the next one.
+		for j in 6:
+			var radial := Z.rotated(UP,(j-3)*PI/6.)
+			var left := radial.cross(UP)
+			var start := base+UP*1.374+radial*.907
+			var drip := start-UP*(.19+.225*absf(cos(i+j*1.74)))
+			b.triangle(start-left*.093,start+left*.054,drip,RUST)
+			b.triangle(start+left*.063,start+left*.09,drip+left*.077,PLATE)
 		for j in (i+1):
 			var dash:=base+UP*1.79+Z*.931+X*.17*(j-i*.5)
 			b.box(dash,Vector3(.102,.33,.054),RED)
@@ -857,14 +897,14 @@ func _wind(time:float):
 		for j in puffs:
 			var f:=fmod(time*(.33+.042*k)+float(j)/puffs+.138*k,1.)
 			var width:=(.262+f*.665)*(.66 if k==2 else 1.)
-			var smoke:=Color("eb8655").lerp(Color("3c3850"),smoothstep(.08,.41,f))
-			if k==2: smoke=Color("d7ccc8")
-			smoke.a=.61*sin(f*PI)
+			var smoke:=Color("bf7244").lerp(Color("464342"),smoothstep(.08,.41,f))
+			if k==2: smoke=Color("bebab1")
+			smoke.a=.53*sin(f*PI)
 			_cloud(id,_plume(k,f),width,width*.81,smoke)
 			id+=1
 	for i in RIMS.size():
 		var f:=fmod(time*(.139+.014*(i%4))+.614*i,1.)
 		for j in wisps:
-			var tint:=Color(IVORY,.27*sin(f*PI)*(1.-.25*j))
+			var tint:=Color(IVORY,.16*sin(f*PI)*(1.-.25*j))
 			_cloud(id,_gust(i,j,f),1.31+.62*j+.66*f,.164+.117*j+.084*f,tint)
 			id+=1

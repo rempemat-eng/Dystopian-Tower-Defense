@@ -7,6 +7,9 @@ uniform float clock = 0.;
 uniform float level = 0.;
 uniform bool channel = false;
 uniform bool pumping = false;
+uniform vec4 deep;
+uniform vec4 crest;
+uniform vec4 foam_colour;
 varying vec2 tile;
 varying float across;
 
@@ -24,12 +27,8 @@ void fragment() {
 	float wash = smoothstep(.43,1.04,swell + .35*ripple);
 	float shade = clamp(.28+.094*lee+.16*swell+.118*ripple+.25*wash,0.,1.);
 	shade = floor(shade*8.)*.125;
-	vec3 deep = vec3(.006,.076,.062);
-	vec3 crest = vec3(.037,.413,.241);
 	float foam = smoothstep(.961,.998,ripple)*smoothstep(.74,.95,swell+.26*lee);
 	if (channel) {
-		deep = vec3(.011,.21,.116);
-		crest = vec3(.14,.735,.404);
 		float bank = 1.-smoothstep(.0,.055,abs(across-.965-.025*swell));
 		float breaker = 1.-smoothstep(.023,.106,abs(across-(1.-level)+swell*.042));
 		foam = max(foam, max(breaker,bank)*smoothstep(-.75,.63,ripple+lee));
@@ -43,6 +42,6 @@ void fragment() {
 		float surf = 1.-smoothstep(.04,1.15,abs(edge-.117*lee-.224*swell));
 		foam = max(foam,surf*smoothstep(-.52,.63,ripple+swell*.91)*.81);
 	}
-	vec3 sea = mix(deep,crest,shade);
-	ALBEDO = mix(sea,vec3(.74,.91,.69),foam*.83);
+	vec3 sea = mix(deep.rgb,crest.rgb,shade);
+	ALBEDO = mix(sea,foam_colour.rgb,foam*.82);
 }

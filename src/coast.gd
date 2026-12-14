@@ -9,21 +9,21 @@ const Sea:=preload("res://src/coast_water.gdshader")
 const X:=Vector3.RIGHT
 const Y:=Vector3.UP
 const Z:=Vector3.BACK
-const INK:=Color("132836")
-const BLACK:=Color("172026")
-const STEEL:=Color("456266")
-const MOSS:=Color("536447")
-const TURQUOISE:=Color("389687")
-const COPPER:=Color("b14727")
-const OXIDE:=Color("6b3831")
-const RUST:=Color("883324")
+const INK:=Color("1c2c32")
+const BLACK:=Color("1d2224")
+const STEEL:=Color("4d6363")
+const MOSS:=Color("535d47")
+const TURQUOISE:=Color("407667")
+const COPPER:=Color("985136")
+const OXIDE:=Color("683c32")
+const RUST:=Color("82442f")
 const TIE:=Color("514240")
-const HARD:=Color("b3c7a8")
-const CHALK:=Color("eee4c7")
-const SAFE:=Color("d9e957")
-const AMBER:=Color("ffa534")
-const BULB:=Color("ffe896")
-const LENS:=Color("69fbd5")
+const HARD:=Color("a9b69d")
+const CHALK:=Color("d2ceb1")
+const SAFE:=Color("d7d473")
+const AMBER:=Color("e4a73d")
+const BULB:=Color("e8d092")
+const LENS:=Color("7ed1b3")
 const SEA_LEVEL:=-.734
 const DECK:=-.085
 const INSIDE:=.932
@@ -49,12 +49,12 @@ func _init(layout:MapDef):
 	sides=map.equipment.sides
 
 func light(sun:DirectionalLight3D,camera:Camera3D):
-	sun.position=Vector3(-8.3,11.,-6.4)
+	sun.position=Vector3(-10.8,9.2,-8.1)
 	sun.look_at(Vector3.ZERO)
-	sun.light_color=Color("f1f8d3")
-	sun.light_energy=1.06
-	camera.environment.ambient_light_color=Color("b1e3ee")
-	camera.environment.ambient_light_energy=.69
+	sun.light_color=Color("e6edce")
+	sun.light_energy=.99
+	camera.environment.ambient_light_color=Color("b2d2d5")
+	camera.environment.ambient_light_energy=.51
 
 var fixed_surface:MeshInstance3D
 
@@ -89,6 +89,14 @@ func _water(sheet:Batch,channel:bool) -> MeshInstance3D:
 	var mat:=ShaderMaterial.new()
 	mat.shader=Sea
 	mat.set_shader_parameter("channel",channel)
+	# Match the linear vertex paint on the shore in Compatibility as well as
+	# the other renderers. Bake the ocean and flood-bank tints once per pool.
+	var ink:Color=map.palette.estuary.srgb_to_linear()
+	var deep:=ink*Color(.94,1.22,1.04) if channel else ink*Color(.51,.41,.52)
+	var crest:=ink*Color(4.3,3.84,3.15) if channel else ink*Color(2.07,2.07,2.07)
+	mat.set_shader_parameter("deep",deep)
+	mat.set_shader_parameter("crest",crest)
+	mat.set_shader_parameter("foam_colour",map.palette.foam.srgb_to_linear())
 	body.name="Pocket%d"%(pools.size()+1) if channel else "Sea"
 	body.material_override=mat
 	body.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -107,9 +115,9 @@ func _shore():
 	field.seed=9238
 	field.frequency=.224
 	field.fractal_octaves=3
-	var ink:=Color("273c42")
-	var cast:=Color("657c72")
-	var ballast:=Color("837d5e")
+	var ink:Color=map.palette.iron.darkened(.17)
+	var cast:=Color("68786c")
+	var ballast:=Color("786b50")
 	var bank:=b.rim(Y*DECK,26.782,12.736,.71,0.)
 	b.band(b.rim(Y*-.86,26.782,12.736,.71,0.),bank,INK)
 	b.cap(bank,ink)
@@ -128,7 +136,14 @@ func _shore():
 				for corner in 6:
 					var at:=b.verts[-1-corner]
 					var wet:=field.get_noise_2d(at.x*1.49,at.z*1.55)
-					b.colors[-1-corner]=tint.lerp(HARD if wet>0 else INK,.466*absf(wet))
+					b.colors[-1-corner]=tint.lerp(HARD if wet>0 else INK,.558*absf(wet))
+			# Old bitumen seams in the breakwater and corner repairs on cracked slabs.
+			if (i+j*5)%11==3:
+				var patch:=p-X*.61+Z*.493+Y*.008
+				b.line(patch-X*.31,patch+X*.316,.343,BLACK)
+				b.line(patch-X*.286+Y*.003,patch+X*.286+Y*.003,.291,STEEL)
+				var rim:=patch-Z*.096+Y*.005
+				b.triangle(rim-X*.27,rim+X*.065,rim-X*.2+Z*.188,OXIDE)
 			if (j*13+i*7)%17<3:
 				var edge:=p-X*.643+Z*.541+Y*.004
 				b.line(edge-X*.292,edge+X*.292,.367,BLACK)
@@ -172,7 +187,7 @@ func _shore():
 func _asphalt():
 	var prev:Array[Vector3]=[]
 	var old:=Vector3.ZERO
-	var colors:=[INK,STEEL,BLACK,HARD,Color("30363a"),Color("171f27"),Color("2b3337")]
+	var colors:=[INK,STEEL,BLACK,HARD,Color("39403f"),Color("212729"),Color("333935")]
 	for i in map.road.size():
 		var p:=_at(map.road[i],map.rules.elevation(map,map.distances[i]))
 		var n:=Signs.edge(i,map.road)
@@ -187,22 +202,27 @@ func _asphalt():
 			for k in 14:
 				var index:=mini(k,13-k)
 				var tint:Color=colors[index]
-				if index==2 and i%6<3: tint=Color("ac8e53")
+				if index==2 and i%6<3: tint=Color("a08656")
 				if index==3 and i%14==3: tint=STEEL
+				if index>=4: tint=tint.darkened(.081*sin(i*.28+k*1.19))
 				b.quad(prev[k],row[k],row[k+1],prev[k+1],tint)
 			var q:=p+Y*.035
 			var a:=old+Y*.035
 			if fmod(map.distances[i],1.49)<.76:
-				b.line(a,q,.082,Color("e7bb60"))
+				b.line(a,q,.082,Color("cfaf69"))
 			for side in [-1.,1.]:
 				var chip:Vector3=q+n*side*rng.randf_range(.4,.77)
 				b.line(chip,chip+Y.cross(n)*rng.randf_range(.081,.20),.04,STEEL if i%3 else INK)
 				if i%6==0 and not _inlet(i,side):
 					var lamp:Vector3=p+n*1.039*side
 					b.box(lamp+Y*.044,Vector3(.159,.054,.109),INK)
-					glow.box(lamp+Y*.075,Vector3(.116,.021,.083),Color(BULB,.62))
+					glow.line(lamp+Y*.081-X*.058,lamp+Y*.081+X*.058,.083,Color(BULB,.62))
 		prev=row
 		old=p
+	# Keep debris on the lower deck and out of the air above the ramps.
+	# The silt lies below peak water, so the shoulder washes clean at high tide.
+	preload("res://src/asphalt.gd").new(true).lay(b,map.road.slice(0,287),.037,
+		Color("675c4d"),Color("877b61"),849,[22,88,118,142,187,212,234,272])
 	for i in [9,11,13]:
 		var q:=_at(map.road[i],.05)
 		var n:=Signs.edge(i,map.road)
@@ -318,29 +338,40 @@ func _puddle(p:Vector3,r:float):
 	var edge:=b.ring(p.x,p.y,p.z,r,.388*r,12)
 	for i in edge.size():
 		edge[i]=p+(edge[i]-p)*rng.randf_range(.614,1.093)
-	b.cap(edge,Color("334f52"))
-	var shimmer:=Color("6f8c87")
+	b.cap(edge,Color("2d4444"))
+	var shimmer:=Color("738780")
 	for i in 3:
 		var a:=p+X*(r*rng.randf_range(-.534,.139))+Z*(r*.138*(i-1))+Y*(.003+i*.001)
 		b.line(a,a+X*rng.randf_range(.044,r*.527),.041,shimmer)
 
 func _rock(p:Vector3,width:float,height:float):
 	var angle:=rng.randf_range(-.76,.64)
-	var r:=b.rim(p,width,width*.71,.272,angle)
-	var high:=b.rim(p+Y*height,width*.717,width*.568,.162,angle)
+	# Large blocks split along the corners. Smaller basalt breaks into fans.
+	var r:PackedVector3Array
+	var high:PackedVector3Array
+	if width<.59:
+		r=b.ring(p.x,p.y,p.z,width,width*.71,5,angle)
+		high=b.ring(p.x,p.y+height,p.z,width*.733,width*.57,5,angle+.069)
+	else:
+		r=b.rim(p,width,width*.71,.272,angle)
+		high=b.rim(p+Y*height,width*.717,width*.568,.162,angle)
 	for i in high.size():
 		high[i].y+=.351*(high[i].x-p.x)
 	var body:=STEEL.lerp(INK,rng.randf_range(.147,.789))
 	b.band(r,high,INK)
 	b.cap(high,body)
-	b.triangle(high[0],high[1],high[0].lerp(high[4],.43)+Y*.019,HARD.lerp(body,.722))
+	b.triangle(high[0],high[1],high[0].lerp(high[high.size()>>1],.43)+Y*.019,HARD.lerp(body,.722))
 
 func _rail(a:Vector3,z:Vector3):
 	var count:=ceili(a.distance_to(z)/.801)
 	for i in range(count+1):
 		var p:=a.lerp(z,float(i)/count)
-		b.pipe(p,p+Y*.486,.038,OXIDE,5)
-		b.pipe(p+Y*.451,p+Y*.561,.043,AMBER,5)
+		# Square-section stanchions. Unpainted caps mark failed repairs.
+		b.box(p+Y*.28,Vector3(.073,.56,.073),OXIDE)
+		var cap:=p+Y*.563+Z*.039
+		var paint:=AMBER if i%11!=6 else STEEL
+		b.quad(cap-X*.037,cap+X*.037,cap+X*.037-Y*.105,cap-X*.037-Y*.105,paint)
+		b.line(cap-Z*.079,cap,.074,paint)
 	b.beam(a+Y*.506,z+Y*.506,.061,.053,COPPER)
 	b.beam(a+Y*.25,z+Y*.25,.044,.031,INK)
 
@@ -350,7 +381,10 @@ func _span(a:Vector3,z:Vector3):
 	b.beam(a,z,.827,.233,BLACK)
 	for j in steps:
 		var p:=a.lerp(z,j/float(steps))
-		b.beam(p+n*.389+Y*.135,p-n*.389+Y*.135,.276,.055,STEEL)
+		var top:=p+Y*.163
+		b.line(top+n*.389,top-n*.389,.276,STEEL if j%13 else COPPER)
+		var rim:=top+a.direction_to(z)*.138
+		b.quad(rim+n*.389,rim-n*.389,rim-n*.389-Y*.05,rim+n*.389-Y*.05,INK)
 		if j%8==4:
 			b.pipe(p-Y*1.217,p,.21,INK)
 			b.pipe(p-Y*.317,p-Y*.212,.235,OXIDE)
@@ -414,7 +448,10 @@ func _coffers():
 		for i in 62:
 			var p:=Vector3(-26.108+i*.856,-.37,sign_z*12.72)
 			b.box(p,Vector3(.819,.662,.296),INK if i%5 else STEEL)
-			b.box(p+Y*.334,Vector3(.828,.112,.337),STEEL)
+			var cap:=p+Y*.39
+			b.line(cap-X*.414,cap+X*.414,.337,STEEL)
+			cap+=Z*.169
+			b.quad(cap-X*.414,cap+X*.414,cap+X*.414-Y*.112,cap-X*.414-Y*.112,STEEL)
 			if i%7==0:
 				b.pipe(p+Y*.464,p+Y*.644,.128,INK)
 				glow.pipe(p+Y*.634,p+Y*.744,.094,AMBER)
@@ -507,7 +544,7 @@ func _weather(time:float):
 		var p:=Vector3(sin(key*1.82)*25.892,.052,cos(key*2.611)*11.986)
 		var r:=.062+.157*f
 		mist.multimesh.set_instance_transform(j,Transform3D(Basis.from_scale(Vector3(r,1.,r)),p))
-		mist.multimesh.set_instance_color(j,Color(Color("b5dede"),.223*(1.-f)))
+		mist.multimesh.set_instance_color(j,Color(Color("a4beba"),.174*(1.-f)))
 
 # Concrete abutments sit outside both lanes, including the flooded
 # shoulder. The return deck is an independent span, never a junction.
@@ -519,6 +556,15 @@ func _viaduct():
 		var n:=Signs.edge(i,map.road)
 		var rib:=Y*.17
 		b.beam(prev-rib,p-rib,2.31,.281,INK)
+		# Wheels polish the incline. Rain runs down both ramps to the joints.
+		if i%13!=1:
+			for side in [-1.,1.]:
+				var shift:float=side*(.371+.058*sin(i*.45))
+				b.line(prev+normal*shift+Y*.04,p+n*shift+Y*.04,.112,BLACK)
+		if i in [292,306,324,337]:
+			var joint:=p+Y*.043
+			b.line(joint-n*.907,joint+n*.907,.118,BLACK)
+			b.line(joint-n*.889+Y*.004,joint+n*.889+Y*.004,.053,STEEL)
 		for side in [-1.,1.]:
 			var a:Vector3=prev+normal*1.13*side
 			var z:Vector3=p+n*1.13*side
