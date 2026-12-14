@@ -1,5 +1,5 @@
 extends RefCounted
-## All commands go through the same API as a click. r/m/w/a/f followed by
+## All commands go through the same API as a click. r/m/w/a/f/x followed by
 ## a map site buys a tower. u/v followed by its ID takes branch A/B or tier 3.
 const Game=preload("res://src/game.gd")
 const PLANS={
@@ -16,6 +16,18 @@ const PLANS={
 	"Glass":"a2 m3 v1 u3 u3 r5 v4 u1 f9 u5 u4 u5 v2 u2 m7 v6",
 	"Yard":"w2 v1 m3 v3 u1 u3 r5 v4 r9 v5 u4 u5 v2 m7 v6 u6 u2 r6",
 }
+const SALT={
+	"Fuse":"x1 u1 u2 u2 u1 f2 v3 u3 m3 v4 u4 f5 u5 u5 a4 u6 u6",
+	"Cargo":"a2 u1 u2 u2 u1 f1 u3 u3 w3 u4 u4 r5 v5 u5 f4 v6 u6",
+	"Ballast":"m2 v1 u2 u2 u1 r3 u3 u3 a5 v4 u4 x4 u5 u5 m6 v6 u6",
+	"Points":"m1 u1 v2 u2 u1 x2 v3 u3 w3 u4 u4 f5 v5 u5 f4 v6 u6",
+	"Press":"m1 u1 v2 u2 u1 x2 u3 u3 w3 u4 u4 f5 v5 u5 f4 v6 u6",
+	"Ray":"s1 f2 f1 u2 v3 u2 u3 a3 u4 u4 f5 u5 u5 x4 v6 u6",
+	"Mirror":"a2 u1 u2 u2 u1 f1 u3 u3 w3 u4 u4 r5 v5 u5 f4 v6 u6",
+	"Turnout":"m1 u1 v2 u2 u1 x2 v3 u3 w3 u4 u4 f5 v5 u5 f4 v6 u6",
+	"Siding":"m2 v1 u2 u2 u1 r3 u3 u3 a5 v4 u4 x4 u5 u5 m6 v6 u6",
+	"Flint":"s1 f2 f1 u2 v3 u2 u3 a3 u4 u4 f5 u5 u5 x4 v6 u6",
+}
 const QUARRY={
 	"Bus":"a1 u1 u2 u2 u1 f13 u3 u3 r11 u4 u4 f10 v5 u5 a14 u6 u6",
 	"Prism":"s1 m2 f1 u2 v3 u2 u3 m3 v4 u4 m5 u5 f14 u6 u6",
@@ -29,7 +41,7 @@ const QUARRY={
 	"Lift":"a1 m2 v1 u2 u3 u2 u3 m3 v4 f5 u5 u1 u4 a6 v6 u6 r4",
 	"Pier":"m1 u2 v1 u2 m2 u3 u3 u1 m3 v4 u4 a5 u5 u5 r4 v6 u6",
 }
-const TYPES={"r":"repeater","m":"mortar","w":"winch","a":"arc","f":"flare"}
+const TYPES={"r":"repeater","m":"mortar","w":"winch","a":"arc","f":"flare","x":"axle"}
 const FAN_AIMS=[1.9,2.85,1.38,.36,1.65,1.1,2.7,1.27,.26,1.36]
 var orders:PackedStringArray
 var active:bool
@@ -81,6 +93,7 @@ func act():
 	if not active or g.phase!="wave":return
 	if g.wave>=9 and clock>0 and int(clock*4)%60==0: buy()
 	for w in g.wrecks.duplicate():
+		if g.map.equipment.has("tool") and g.rules.bank(g,w.id):break
 		if not births.has(w.id):births[w.id]=elapsed
 		var age:float=elapsed-births[w.id]
 		if age<1.0 or int(elapsed*4)%4!=0:continue

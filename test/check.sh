@@ -20,6 +20,10 @@ run_suite() {
 run_godot --import
 run_suite test/game_test.gd
 run_suite test/rules_test.gd
+run_suite test/recovery_test.gd
+run_suite test/exchange_test.gd
+run_suite test/drought_test.gd
+run_suite test/exchange_fx_test.gd
 run_suite test/profile_rules_test.gd
 run_suite test/map_test.gd
 run_suite test/combat_test.gd
@@ -32,8 +36,11 @@ run_suite test/fx_test.gd
 run_suite test/readability_test.gd
 run_suite test/chart_test.gd
 run_suite test/model_test.gd
+run_suite test/exchange_rigs_test.gd
+run_suite test/salt_lesson_test.gd
 run_suite test/terrain_test.gd
 run_suite test/quarry_test.gd
+run_suite test/salt_art_test.gd
 run_suite test/grade_traffic_test.gd
 run_suite test/junction_test.gd
 run_suite test/wind_test.gd

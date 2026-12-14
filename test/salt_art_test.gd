@@ -1,0 +1,150 @@
+extends SceneTree
+## Check the installed Salt Exchange world and its live visual state
+## against map geometry. Headless rendering does not read pixels.
+const Salt:=preload("res://src/salt.gd")
+const Signs:=preload("res://src/soft_ground.gd")
+const MapDef:=preload("res://src/map.gd")
+var checks:=0
+var failed:=0
+
+func _initialize():
+	call_deferred("_run")
+
+func _check(ok:bool,label:String):
+	checks+=1
+	if not ok:
+		failed+=1
+		push_error(label)
+
+func _geometry(s:Salt):
+	var stages:=0
+	var valid:=true
+	for node in s.find_children("*","MeshInstance3D",true,false):
+		if s.crane.wreck.is_ancestor_of(node): continue
+		var data:Array=node.mesh.surface_get_arrays(0)
+		var points:PackedVector3Array=data[Mesh.ARRAY_VERTEX]
+		for i in range(0,points.size(),3):
+			var area:=(points[i+1]-points[i]).cross(points[i+2]-points[i])
+			if not area.is_finite() or area.length_squared()<1e-15:
+				valid=false
+				break
+		stages+=1
+	_check(valid and stages>0,"All generated salt, road, yard and stencil faces have finite area")
+	var world:=s.get_node("SaltAndIron") as MeshInstance3D
+	var asphalt:={}
+	for p in world.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+		if absf(p.y-.024)<.0001:
+			asphalt[Vector2(p.x,p.z)]=true
+	_check(asphalt.has_all(s.map.road),"Asphalt follows every sample of the simulated causeway")
+	var signs:Signs
+	for child in s.get_children():
+		if child is Signs: signs=child
+	var data:=(signs.get_child(0) as MeshInstance3D).mesh.surface_get_arrays(0)
+	for i in s.map.SPILL_SITES:
+		var anchor:=Signs.spill_anchor(i,s.map)
+		var clickable:=true
+		var nearby:=0
+		for p in data[Mesh.ARRAY_VERTEX]:
+			if p.distance_squared_to(anchor)>.95*.95: continue
+			nearby+=1
+			var at:=Vector2(p.x,p.z-p.y*sqrt(1.-.75*.75)/.75)
+			if s.map.valve(at)!=i: clickable=false
+		_check(nearby>0 and clickable,"Every projected valve surface selects its own grate")
+	for zone in s.map.SOFT_ZONES:
+		var anchor:=Signs.warning_anchor(zone,s.map.road,s.map)
+		var painted:=false
+		for p in data[Mesh.ARRAY_VERTEX]:
+			if p.distance_to(anchor+Vector3.UP*.67)<.51:
+				painted=true
+				break
+		_check(painted,"Each signed soft stretch has a warning marker")
+
+func _pads(s:Salt):
+	_check(s.numbers.size()==7 and s.plaques.size()==7,"Seven pad stencils with one matching front plate each")
+	var patterns:={}
+	var positions:=[]
+	for i in s.map.sites.size():
+		var site:Vector2=s.map.sites[i]
+		var center:=s.numbers[i].get_aabb().get_center()
+		_check(s.map.buildable(site) and site.distance_to(Vector2(center.x,center.z))<.1,"The stencil is centred on legal pad %d"%(i+1))
+		patterns[hash(Salt.STENCILS[i])]=true
+		positions.append({"x":site.x,"z":site.y})
+		s.occupancy(positions)
+		var correct:=true
+		for j in s.map.sites.size():
+			if s.numbers[j].visible!=(j>i) or s.plaques[j].visible!=(j<=i): correct=false
+		_check(correct,"Each tower moves just its own number to the front plate")
+	_check(patterns.size()==7,"Each pad has a distinct stencil")
+	s.occupancy([])
+	for i in s.map.sites.size():
+		_check(s.numbers[i].visible and not s.plaques[i].visible,"Emptying pad %d restores the stencil"%(i+1))
+
+func _recovery(s:Salt):
+	var c:=s.crane
+	var count:=c.get_child_count()
+	_check(not c.wreck.visible,"Idle magnet has no cargo")
+	var rest:=c.magnet.position
+	s.hoist(s.map.road[56],0.)
+	_check(c.magnet.position.is_equal_approx(rest),"Magnet departs from the resting pose")
+	s.hoist(s.map.road[56],1.)
+	_check(c.magnet.position.is_equal_approx(rest),"Magnet returns without a jump after release")
+	var linked:=true
+	var sweep:=true
+	for point in s.map.road:
+		s.hoist(point,0.)
+		if not c.wreck.visible or not c.wreck.global_position.is_equal_approx(Vector3(point.x,.54,point.y)):
+			sweep=false
+		for phase in [.0,.25,.54,.85,1.]:
+			s.hoist(point,phase)
+			var head:=c.arm.transform*c.TIP
+			var hand:=c.magnet.position+Vector3.UP*.194
+			if not c.wire.transform.origin.is_equal_approx(head) or not (c.wire.transform*Vector3.RIGHT).is_equal_approx(hand):
+				linked=false
+			if not c.wire.transform.is_finite() or c.wire.transform.basis.determinant()<=.0001: linked=false
+			if phase==.54 and c.wreck.position.y<2.: sweep=false
+		if c.wreck.position.distance_to(Vector3.UP*.11)>.001: sweep=false
+	_check(sweep,"Pickups across the whole causeway lift clear and finish in the hopper")
+	_check(linked,"Cable spans the moving boom and magnet at all phases")
+	s.hoist(s.map.road[168],.36)
+	var now:=[c.wreck.transform,c.magnet.transform,c.wire.transform]
+	s.advance(50.)
+	_check(now==[c.wreck.transform,c.magnet.transform,c.wire.transform],"Ambient motion cannot overwrite a paused hoist")
+	s.hoist(s.map.road[24],.66)
+	s.hoist(s.map.road[168],.36)
+	_check(now==[c.wreck.transform,c.magnet.transform,c.wire.transform],"Seeking back to an active lift restores its exact pose")
+	s.hoist(Vector2.ZERO,-1.)
+	_check(not c.wreck.visible and count==c.get_child_count(),"Reset hides the wreck without accumulating models")
+
+func _weather(s:Salt):
+	var camera:=Camera3D.new()
+	camera.environment=Environment.new()
+	var sun:=DirectionalLight3D.new()
+	s.add_child(camera)
+	s.add_child(sun)
+	s.light(sun,camera)
+	_check(sun.light_color.r>sun.light_color.b and absf(sun.position.x)>sun.position.y,"Low warm sun throws long shadows")
+	camera.free()
+	sun.free()
+	s.advance(.234)
+	var origin:=[s.trolleys[0].position,s.trolleys[1].position,s.crane.magnet.position]
+	s.advance(2.34)
+	_check(s.trolleys[0].position!=origin[0] and s.trolleys[1].position!=origin[1] and s.crane.magnet.position!=origin[2],"Both rail gantries and the parked magnet move")
+	s.advance(.234)
+	_check(origin==[s.trolleys[0].position,s.trolleys[1].position,s.crane.magnet.position],"The simulation clock also resets the yard motion")
+	var clear:=true
+	for i in Salt.DRIFTS.size():
+		var a:=Salt._crosswind(i,0.)
+		var z:=Salt._crosswind(i,1.)
+		if z.x<=a.x or maxf(a.y,z.y)>=0.: clear=false
+	_check(clear and s.wind.multimesh.instance_count==Salt.DRIFTS.size()*4,"Crosswind travels across the salt below the causeway deck")
+
+func _run():
+	quit(1)
+	var s:=Salt.new(MapDef.new(2))
+	root.add_child(s)
+	_geometry(s)
+	_pads(s)
+	_recovery(s)
+	_weather(s)
+	print("Salt art: %d checks, %d failed"%[checks,failed])
+	quit(1 if failed else 0)

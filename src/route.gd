@@ -7,7 +7,7 @@ const JOINTS:=[Vector2(168,359),Vector2(476,245),Vector2(792,359),Vector2(1101,2
 const MODES:=["RELIEF","STANDARD","DROUGHT"]
 const FITS:=["STOCK","WIDE SPILL","SAFETY CABLE"]
 const PRICE:=[0,2,4]
-const RULES:=["53% HP   /   Free first spill   /   3 s hooks","1 water per spill   /   2 s hooks   /   20 water","15 water   /   Extra heavy escorts"]
+const RULES:=["53% HP   /   Free first spill   /   3 s hooks","1 water per spill   /   2 s hooks   /   20 water","15 water  /  Escorts  /  Spill on boss warning"]
 const SHADE:=0x442737
 const IRON:=0x2c1f2c
 const RUST:=0xb94427
@@ -740,6 +740,7 @@ func _footer():
 		h._key("mode"+str(i),r,h.IRON,active)
 		h.label(r.position.x+14,r.position.y+27,MODES[i],19,text,-1,h.heavy)
 		var rule:String=RULES[i]
+		if i==2:rule=site.equipment.get("hard_rule",rule)
 		h.label(r.position.x+118,r.position.y+27,rule,17,text,-1,h.book)
 	h.label(b+21,y+34,"FITTING",18,h.IVORY,-1,h.heavy)
 	var span:=w-b-48

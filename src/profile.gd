@@ -403,6 +403,7 @@ static func _restore_build(game: Game, data: Dictionary) -> Game:
 		if not _whole(row.get("kills"), 0, 9999) or not _whole(row.get("dealt"), 0, 9999999):
 			return null
 		var point := Vector2(row.x, row.z)
+		if game.rules.snap(game.map, point) != point:return null
 		if not row.get("priority") is String or row.priority not in Game.PRIORITIES or not game.can_build(point):
 			return null
 		if not game.tower_at(int(row.id)).is_empty():

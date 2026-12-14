@@ -34,6 +34,7 @@ var effects_layer := preload("res://src/fx.gd").new()
 var aiming:=false
 var wind:=preload("res://src/wind.gd").new()
 var spilling := false
+var lifting:=false
 var chosen := ""
 var selected := -1
 var modal := "menu"
@@ -175,6 +176,8 @@ func _process(delta):
 		for e in game.events:
 			e.age = 0.0
 			e.duration = .75
+			if e.kind=="pulse":e.duration=.54
+			if e.kind=="crane":e.duration=2.
 			if e.kind=="shot":
 				rigs.animate(e,clock)
 				if e.type=="mortar": kick_age = 0.0
@@ -185,6 +188,7 @@ func _process(delta):
 			effects.append(e)
 		game.events.clear()
 		if old_phase!=game.phase and not practicing:
+			lifting=false
 			spilling = false
 			if game.phase=="build":
 				checkpoint()
@@ -197,6 +201,14 @@ func _process(delta):
 				record=profile.record_for(game.stop)
 				sound.play(modal)
 		rigs.sync(game,clock)
+		if rigs.scenery and rigs.scenery.has_method("hoist"):
+			var at:=Vector2.ZERO
+			var phase:=-1.
+			for fx in effects:
+				if fx.kind=="crane":
+					at=Vector2(fx.x,fx.z)
+					phase=fx.age/fx.duration
+			rigs.scenery.hoist(at,phase)
 		_camera(delta)
 	sound.sync_traffic(game.enemies,speed,modal!="")
 	if DisplayServer.get_name()!="headless":
@@ -245,6 +257,7 @@ func tower_at_pixel(p:Vector2) -> int:
 	return nearest
 
 func cancel():
+	lifting=false
 	aiming=false
 	spilling = false
 	selected = -1
@@ -343,9 +356,10 @@ func action(key:String):
 			return
 		sound.play("select")
 		return
-	if tutor.practicing() and key not in ["sound","pause","spill","help","ledger","aim"]: return
+	if tutor.practicing() and key not in ["sound","pause","spill","help","ledger","aim","tool"]: return
 	if key=="aim" and tutor.practicing() and lesson!="vent":return
-	if key=="spill" and tutor.practicing() and lesson!="rescue":return
+	if key=="spill" and tutor.practicing() and lesson not in ["rescue","release"]:return
+	if key=="tool" and tutor.practicing() and lesson!="lift":return
 	match key:
 		"pause","help","ledger":
 			dragging = false
@@ -378,6 +392,15 @@ func action(key:String):
 			else:
 				cancel()
 				spilling = true
+				sound.play("select")
+		"tool":
+			if not game.map.equipment.has("tool"):return
+			if lifting:cancel()
+			elif game.phase!="wave":note("The crane runs during waves","error")
+			elif game.rules.tool_status(game)=="SPENT":note("One lift per wave","error")
+			else:
+				cancel()
+				lifting=true
 				sound.play("select")
 		"sweep":
 			if game.toggle_sweep():
@@ -445,6 +468,11 @@ func click(p:Vector2,placing_only:=false):
 	if wind.hit(p) and not wreck_at(p) and tower_at_pixel(p)<0:
 		action("aim")
 		return
+	if lifting:
+		var load:=wreck_at(p)
+		if load and game.rules.bank(game,load.id):cancel()
+		else:note("Choose a loose wreck. Free occupied loads first.","error")
+		return
 	if spilling:
 		if game.use_spill(Map.ground(p-layer.position)):
 			cancel()
@@ -452,7 +480,8 @@ func click(p:Vector2,placing_only:=false):
 		return
 	var wreck := wreck_at(p)
 	if not placing_only and wreck:
-		if not game.collect(wreck.id): note("Break the tow line to recover the wreck","error")
+		if not game.rules.can_collect(game,wreck):note("Interrupt the repair with water or destroy the flatbed","error")
+		elif not game.collect(wreck.id): note("Break the tow line to recover the wreck","error")
 		else: checkpoint()
 		return
 	if chosen!="":
@@ -463,7 +492,7 @@ func click(p:Vector2,placing_only:=false):
 			transaction("build",game.towers.back(),-game.tower_spec(chosen).cost)
 			cancel()
 		else:
-			var why := game.map.reason(pos)
+			var why := game.map.reason(game.rules.snap(game.map,pos))
 			note(why if why else "Too close to another tower","error")
 		return
 	var id := tower_at_pixel(p)
@@ -496,7 +525,7 @@ func _input(event):
 		match event.keycode:
 			KEY_ESCAPE:
 				if modal!="": action("resume")
-				elif chosen!="" or selected>=0 or spilling or aiming: cancel()
+				elif chosen!="" or selected>=0 or spilling or aiming or lifting: cancel()
 				else: action("pause")
 			KEY_P: action("resume" if modal!="" else "pause")
 			KEY_H: action("resume" if modal=="help" else "help")
@@ -509,6 +538,7 @@ func _input(event):
 			KEY_G: action("aim")
 			KEY_B: action("spill")
 			KEY_V: action("sweep")
+			KEY_C: action("tool")
 			KEY_R: action("reel")
 			KEY_T: action("priority")
 			KEY_F: action("speed")

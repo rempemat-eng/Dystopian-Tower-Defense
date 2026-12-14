@@ -16,6 +16,9 @@ var sweep:=false
 const REEL_SECONDS := 2.25
 const HOOK_SECONDS := 2.0
 const WARNING_SECONDS := 2.0
+const DROUGHT_LINE := 19.5
+const DROUGHT_PLATES := 36
+const DROUGHT_RUSH := 8.0
 const SPILL_SECONDS := 5.0
 const SPILL_RADIUS := 4.0
 const VALVE_RADIUS := 5.5
@@ -185,7 +188,7 @@ func start_wave() -> bool:
 
 func set_priority(id: int, choice: String) -> bool:
 	var t := tower_at(id)
-	if not _active() or t.is_empty() or choice not in PRIORITIES:
+	if not _active() or t.is_empty() or t.get("detector",false) or choice not in PRIORITIES:
 		return false
 	if choice != t.priority:
 		t.priority = choice
@@ -229,6 +232,7 @@ func _wet(e: Dictionary) -> bool:
 func _wash(e: Dictionary) -> void:
 	if e.hook >= 0 or e.tow >= 0: _release(e)
 	if e.type == "boss":
+		if e.warning > 0: e.erase("drought_line")
 		e.rush = 0.0
 		e.warning = 0.0
 		e.rest = maxf(e.rest,3.0)
@@ -325,7 +329,7 @@ func toggle_sweep() -> bool:
 func contested(w:Dictionary)->bool:
 	if w.owner>=0 or w.hooked or not rules.can_collect(self,w):return true
 	for e in enemies:
-		if e.type!="scrapper" and e.type not in HEAVIES:continue
+		if e.type!="scrapper" and e.type not in HEAVIES and not (e.get("claims_load",false) and not e.attempted):continue
 		if e.distance<w.distance and e.distance>=w.distance-APPROACH and _shares_road(e,w):return true
 	return false
 
@@ -424,6 +428,9 @@ func _make_enemy(unit: Dictionary,hp:int,grade:=0) -> Dictionary:
 		"chute":0.0,"chute_used":false,"attempted":false, "armor":0, "warning":0.0, "rush":0.0, "rest":0.0,
 		"velocity":unit.speed,"delay":0.0,"pushing":false,"horn":0.0
 	}, true)
+	if mode == 2 and enemy.type == "boss":
+		# Approaches may start at different distances from the junction.
+		enemy.drought_line = enemy.distance + DROUGHT_LINE
 	_next_id += 1
 	_position(enemy)
 	enemies.append(enemy)
@@ -440,13 +447,25 @@ func _shares_road(e:Dictionary,w:Dictionary) -> bool:
 func _boss(e: Dictionary) -> void:
 	# Never spend the telegraph off screen, even behind a gate queue.
 	if e.x < VISIBLE_FROM: return
+	# Replace only the first Drought windup. Water still covering the
+	# approach counts, but a wash that dried up earlier cannot cancel it.
+	if e.has("drought_line") and not e.warning:
+		if e.distance < e.drought_line: return
+		e.rest = 0.0
+		e.warning = WARNING_SECONDS
+		_signal("warning", e)
+		return
 	if e.rest > 0:
 		e.rest = maxf(0.0,e.rest-TICK)
 	elif e.warning > 0:
 		e.warning -= TICK
 		if e.warning < 0.000001:
 			e.warning = 0.0
-			e.rush = 3.0
+			if e.erase("drought_line"):
+				e.armor += DROUGHT_PLATES
+				e.rush = DROUGHT_RUSH
+			else:
+				e.rush = 3.0
 			_signal("rush",e)
 	elif e.rush > 0:
 		e.rush = maxf(0.0,e.rush-TICK)
@@ -519,7 +538,7 @@ func _cross(e: Dictionary, next: float) -> void:
 			wrecks.remove_at(i)
 			pickups.crushed += 1
 			_signal("crush",w,w.value)
-			if e.type == "boss": e.armor = 4
+			if e.type == "boss": e.armor = maxi(4, e.armor)
 		elif w.value < WRECK_CAP and not w.passed.has(e.id):
 			w.passed[e.id] = true
 			w.value = mini(WRECK_CAP,w.value+WRECK_STEP)

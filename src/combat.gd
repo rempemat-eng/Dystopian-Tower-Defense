@@ -207,6 +207,7 @@ func obscured(tower: Dictionary, enemy: Dictionary) -> bool:
 
 
 func _target(tower: Dictionary) -> Dictionary:
+	if tower.get("detector",false):return {}
 	var best := {}
 	var rank := -1
 	var priority: String = tower.get("priority", "first")

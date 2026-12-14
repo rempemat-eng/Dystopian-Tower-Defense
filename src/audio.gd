@@ -8,6 +8,11 @@ const QUARRY := [
 	preload("res://art/music/first_draw.ogg"),
 	preload("res://art/music/wheel_slip.ogg"),
 ]
+const EXCHANGE := [
+	preload("res://art/music/glass_float.ogg"),
+	preload("res://art/music/points_locked.ogg"),
+]
+const SCORES := {"deadwater": THEMES, "limekiln": QUARRY, "salt": EXCHANGE}
 const RATE := 18000
 const COOLDOWN_MS := {
 	"flare": 195, "winch": 195, "repeater": 85, "arc": 145, "mortar": 185,
@@ -15,22 +20,23 @@ const COOLDOWN_MS := {
 	"theft": 270, "strip": 125,
 	"jam": 2850, "shunt": 810, "plate": 145, "crush": 215,
 	"tow": 140, "drop": 115, "rush": 740, "aim_fan": 80, "scour": 1150,
+	"pulse": 200, "returned": 320, "crane": 880,
 }
-const COMBAT := ["repeater", "arc", "mortar", "flare", "winch", "kill"]
-const ROAD := ["jam", "shunt", "plate", "crush", "strip", "tow", "drop", "rush", "scour"]
+const COMBAT := ["repeater", "arc", "mortar", "flare", "winch", "kill", "pulse"]
+const ROAD := ["jam", "shunt", "plate", "crush", "strip", "tow", "drop", "rush", "scour", "returned"]
 
 var _clips: Dictionary[String, AudioStreamWAV] = {}
 var _players: Array[AudioStreamPlayer] = []
 var _alerts: Dictionary[String, AudioStreamPlayer] = {}
-var _owners := {"hook": -1, "warning": -1}
+var _owners := {"hook": -1, "warning": -1, "rebuild": -1}
 var _next: Dictionary[String, int] = {}
 var _muted := false
 var _rng := RandomNumberGenerator.new()
 var _mix := PackedFloat32Array()
 
 var _score: AudioStreamSynchronized
-var _quarry := false
-var _next_quarry := false
+var _site := "deadwater"
+var _next_site := "deadwater"
 var _fade_seconds := 1.25
 var _music := AudioStreamPlayer.new()
 var _music_level := 65
@@ -64,6 +70,10 @@ func _ready() -> void:
 	_traffic()
 	_signals()
 	_quarry_cues()
+	# Preserve impact pitch variation on the first two stops.
+	var pitch_state := _rng.state
+	_exchange_cues()
+	_rng.state = pitch_state
 
 
 func set_levels(music: int, effects: int) -> void:
@@ -97,8 +107,8 @@ func _music_db() -> float:
 
 func _load_score() -> void:
 	_music.stop()
-	_quarry = _next_quarry
-	var pair := QUARRY if _quarry else THEMES
+	_site = _next_site
+	var pair: Array = SCORES[_site]
 	_score = AudioStreamSynchronized.new()
 	_score.stream_count = pair.size()
 	for i in pair.size():
@@ -114,8 +124,8 @@ func _load_score() -> void:
 func sync_music(phase: String, paused: bool, map_id: String = "") -> void:
 	_phase = phase
 	_paused = paused
-	_next_quarry = map_id == "limekiln" and phase != "menu"
-	if _quarry != _next_quarry and (_muted or not _music.playing or _music_level == 0):
+	_next_site = map_id if phase != "menu" and map_id in SCORES else "deadwater"
+	if _site != _next_site and (_muted or not _music.playing or _music_level == 0):
 		_load_score()
 	if not _muted and _music_level > 0 and not _music.playing:
 		_music.play()
@@ -126,7 +136,7 @@ func _process(delta: float) -> void:
 		return
 	# The stops have different meters. Fade out before changing downbeats
 	# and decode only the two arrangements for the current stop.
-	if _quarry != _next_quarry:
+	if _site != _next_site:
 		_gain = move_toward(_gain, 0.0, delta * 5.0)
 		_music.volume_db = _music_db()
 		if _gain == 0.0:
@@ -141,13 +151,13 @@ func _process(delta: float) -> void:
 		var angle := _blend * PI * .5
 		_score.set_sync_stream_volume(0, linear_to_db(maxf(.00001, cos(angle))))
 		_score.set_sync_stream_volume(1, linear_to_db(maxf(.00001, sin(angle))))
-	# Keep the two-second winch and ram signals in front of the band.
+	# Keep the winch, ram and rebuild signals in front of the band.
 	var target := 1.0
 	if _phase in ["lost", "won"]:
 		target = .35
 	elif _paused and _phase != "menu":
 		target = .52
-	elif _owners.warning >= 0 or _owners.hook >= 0:
+	elif _owners.warning >= 0 or _owners.hook >= 0 or _owners.rebuild >= 0:
 		target = .6
 	if _gain != target:
 		_gain = move_toward(_gain, target, delta * (5.0 if target < _gain else 1.35))
@@ -172,6 +182,8 @@ func sync_traffic(enemies: Array, speed: int, paused: bool) -> void:
 	var rate:=1.0
 	var collector := -1
 	var warning := 0.0
+	var flatbed := -1
+	var repaired := -1.0
 	for e in enemies:
 		var factor:float=2.0/e.get("hook_seconds",2.0)
 		if e.hook >= 0 and e.hook_time*factor > winding:
@@ -181,6 +193,10 @@ func sync_traffic(enemies: Array, speed: int, paused: bool) -> void:
 		if e.warning > 0:
 			collector = e.id
 			warning = e.warning
+		if e.get("working", false) and e.repair > repaired:
+			flatbed = e.id
+			repaired = e.repair
+	_follow("rebuild", flatbed, repaired, speed)
 	_follow("hook", picker, winding, speed*rate)
 	_follow("warning", collector, 2.0 - warning, speed)
 
@@ -472,6 +488,48 @@ func _quarry_cues() -> void:
 		var pitch := _rng.randf_range(1280, 3720)
 		_tone(at, pitch, .61 * pitch, .043, .065 - i * .003)
 	_finish("scour")
+
+
+func _exchange_cues() -> void:
+	# A relay closes. The rail rings under the pole, then down the track.
+	_tick(0, 937, .235)
+	_plate(.041, 338, .17, .16)
+	_tone(.045, 103, 64, .388, .27)
+	_tone(.066, 667, 439, .296, .091)
+	_tick(.127, 426, .14)
+	_finish("pulse")
+
+	# The ramp seats before the welder starts. Three progressively shorter
+	# seams. Traffic sync stops the arc as soon as a lift is interrupted.
+	_plate(0, 189, .22, .24)
+	_tick(.035, 450, .17)
+	for pass_at in [.1, 1.075, 1.88]:
+		var length := .86 if pass_at < 1 else (.705 if pass_at < 1.5 else .62)
+		_horn(pass_at, 231, 237, length, .074)
+		var n := floori(length * 20)
+		for i in n:
+			var spark: float = pass_at + (.05 * i) + _rng.randf_range(0, .019)
+			_air(spark, 4800, .048, _rng.randf_range(.115, .235))
+			_tone(spark, 1240, 353, .043, .053)
+	_finish("rebuild")
+
+	# The replacement engine turns over twice before it catches.
+	_tone(0, 172, 76, .19, .24)
+	_tone(.119, 195, 89, .17, .22)
+	_horn(.21, 102, 249, .462, .15)
+	_air(.253, 710, .4, .28)
+	_finish("returned")
+
+	# The lifting magnet bites. The cable sings under load. A two-note
+	# cab bell clears the line, above the coins landing in the tray.
+	_plate(0, 179, .26, .26)
+	_tone(.01, 150, 49, .4, .23)
+	_horn(.052, 188, 431, .81, .102)
+	for at in [.142, .31, .444, .54, .613]:
+		_tick(at, 527, .123)
+	_plate(.72, 713, .43, .128)
+	_plate(.837, 952, .51, .111)
+	_finish("crane")
 
 
 func _tick(at: float, hz: float, gain: float) -> void:

@@ -3,9 +3,11 @@ extends SubViewport
 ## camera, a directional shadow map, the same vertex paint and the same grade.
 const Map = preload("res://src/map.gd")
 const Fittings = preload("res://src/fittings.gd")
+const Exchange = preload("res://src/exchange_rigs.gd")
 const Kiln = preload("res://src/kiln_rigs.gd")
 const Buggy = preload("res://src/buggy.gd")
 const Game = preload("res://src/game.gd")
+var exchange := Exchange.new()
 var kiln := Kiln.new()
 var fittings := Fittings.new()
 var dust := preload("res://src/ambient.gd").new()
@@ -47,6 +49,8 @@ class Rig extends Node3D:
 	var racer:Buggy
 	var tipper:Kiln.Tipper
 	var fan:Kiln.Fan
+	var counter:Exchange.Counter
+	var flatbed:Exchange.Flatbed
 	var plates: Array[MeshInstance3D] = []
 	var shade: MeshInstance3D
 
@@ -96,7 +100,7 @@ func _ready():
 		glow.albedo_color = Color(1.0,.71,.38,i*.039)
 		_flashes.append(glow)
 	add_child(portraits)
-	_setup(portraits,Vector2i(1400,332),Vector2(600,66))
+	_setup(portraits,Vector2i(1600,332),Vector2(600,66))
 	portraits.transparent_bg = true
 	portraits.render_target_update_mode = SubViewport.UPDATE_ONCE
 	for i in Game.TYPES.size():
@@ -120,6 +124,15 @@ func _ready():
 	var fan := spawn("fan",portraits) as Kiln.Fan
 	fan.advance(0,true,.55)
 	_portrait(fan,Rect2(1300,0,100,100),-.86)
+	# Old atlas slots stay fixed. Salt-only equipment has its own cells.
+	var wagon := spawn("flatbed",portraits)
+	_portrait(wagon,Rect2(1500,0,100,100),-.54)
+	for level in [1,2,3]:
+		for branch in ([-1] if level==1 else [0,1]):
+			var counter := spawn("axle"+str(level),portraits,branch) as Exchange.Counter
+			counter.advance(2,0,0,.5)
+			var slot := Rect2(1400,0,100,100) if level==1 else Rect2((10+branch)*120,100+(level-2)*116,120,116)
+			_portrait(counter,slot,Exchange.YAW)
 
 # Calculate the silhouette only once, at atlas creation. The two taller
 # capstones otherwise bleed into their neighbours or lose their top pixels.
@@ -204,6 +217,10 @@ func _setup(view:SubViewport,dimensions:Vector2i,origin:Vector2):
 	light.shadow_normal_bias = 1.4
 
 func spawn(key:String,container:Node=world,branch:=-1) -> Node3D:
+	if key=="flatbed" or key.begins_with("axle"):
+		var rig:Node3D = exchange.flatbed() if key=="flatbed" else exchange.counter(int(key.right(1)),branch)
+		container.add_child(rig)
+		return rig
 	if key=="fan" or key=="tipper":
 		var machine:Node3D = kiln.fan() if key=="fan" else kiln.tipper()
 		container.add_child(machine)
@@ -238,7 +255,7 @@ func preview(type:String,pos:Vector2,valid:bool):
 		ghost_type = type
 		if type:
 			ghost = spawn(type+"1")
-			ghost.rotation.y = PI
+			ghost.rotation.y = Exchange.YAW if type=="axle" else PI
 			_ghost_meshes = ghost.find_children("*","MeshInstance3D",true,false)
 	if type:
 		ghost.position = Vector3(pos.x,.12,pos.y)
@@ -287,7 +304,10 @@ func _tower(game: Game, t: Dictionary, time: float, dt: float) -> void:
 		rig.head = rig.find_child("Head",true,false)
 		rig.plinth = rig.find_child("Plinth",true,false)
 		rig.seat = rig.head.position
-		rig.head.rotation.y = starting_angle
+		if t.type=="axle":
+			rig.counter = rig.head.get_parent()
+		else:
+			rig.head.rotation.y = starting_angle
 	rig.seen = _frame
 	if _shots.has(t.id):
 		rig.fired = _shots[t.id]
@@ -296,7 +316,7 @@ func _tower(game: Game, t: Dictionary, time: float, dt: float) -> void:
 	var yaw: float = -t.angle
 	# Hold the firing line briefly, then follow the next legal target while
 	# recharging. Simulation targeting and damage are never delayed by motion.
-	if since > .09 and not game.enemies.is_empty():
+	if not rig.counter and since > .09 and not game.enemies.is_empty():
 		var target := game._target(t)
 		if not target.is_empty():
 			yaw = -atan2(target.z-t.z,target.x-t.x)
@@ -320,6 +340,11 @@ func _tower(game: Game, t: Dictionary, time: float, dt: float) -> void:
 		rig.head.material_overlay = glow
 		rig.plinth.material_overlay = glow
 
+	if rig.counter:
+		rig.head.position = rig.seat*base_lift
+		rig.counter.advance(t.get("ticks",0),t.get("shots",0),time,dt)
+		return
+
 	# Each mechanism has a different return stroke. Smooth the first impulse
 	# and blend repeated shots instead of restarting a tween every shot.
 	var duration := .31 if t.type == "mortar" else .132
@@ -337,6 +362,11 @@ func _tower(game: Game, t: Dictionary, time: float, dt: float) -> void:
 
 func _vehicle(e: Dictionary, time: float, dt: float) -> void:
 	var rig: Rig = instances.get(e.id)
+	# A completed recovery changes chassis but keeps the simulation ID.
+	if rig and rig.flatbed and e.type!="flatbed":
+		rig.hide()
+		rig.queue_free()
+		rig=null
 	if not rig:
 		rig = _attach(e.id,e.type)
 		rig.head = rig.find_child("Paint",true,false)
@@ -344,6 +374,8 @@ func _vehicle(e: Dictionary, time: float, dt: float) -> void:
 		rig.hp = e.max_hp
 		if e.type=="buggy":
 			rig.racer = rig.head.get_parent()
+		elif e.type=="flatbed":
+			rig.flatbed = rig.head.get_parent()
 		elif e.type=="tipper":
 			rig.tipper = rig.head.get_parent()
 		if e.type=="boss":
@@ -380,6 +412,8 @@ func _vehicle(e: Dictionary, time: float, dt: float) -> void:
 	rig.rotation = Vector3(roll,yaw,pitch)
 	if rig.racer:
 		rig.racer.advance(e.distance,e.get("chute",0.0),yaw)
+	elif rig.flatbed:
+		rig.flatbed.advance(e.distance,e.get("working",false),time,dt)
 	elif rig.tipper:
 		rig.tipper.advance(e.distance,dt)
 		rig.tipper.bed.material_overlay = glow
@@ -447,6 +481,7 @@ func sync(game: Game,time: float) -> void:
 	_frame += 1
 	if scenery:
 		scenery.advance(time)
+		if scenery.has_method("occupancy"):scenery.occupancy(game.towers)
 	else:
 		dust.advance(time)
 		beam.rotation.z = sin(time*1.3)*.23

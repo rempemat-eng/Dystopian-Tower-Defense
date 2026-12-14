@@ -3,8 +3,8 @@ extends SceneTree
 ## buying, priority and input policies run on every mode of a stop.
 const D=preload("res://test/defense.gd")
 const Game=preload("res://src/game.gd")
-const ACTIVE=[["Tow","Air","Glass","Yard","Sun","Plate"],["Lift","Pier","Latch","High","Bus","Prism"]]
-const PASSIVE=[["Legacy","Foundry","Twin","Broker"],["Needle","Brake","Blast","Chain"]]
+const ACTIVE=[["Tow","Air","Glass","Yard","Sun","Plate"],["Lift","Pier","Latch","High","Bus","Prism"],["Fuse", "Cargo", "Ballast", "Points", "Press", "Ray"]]
+const PASSIVE=[["Legacy","Foundry","Twin","Broker"],["Needle","Brake","Blast","Chain"],["Mirror", "Turnout", "Siding", "Flint"]]
 var checks:=0
 var failed:=0
 
@@ -28,8 +28,8 @@ func check(ok:bool,what:String):
 func run(stop:int,mode:int):
 	var active_wins:=0
 	var passive_wins:=0
-	var common:=Game.TYPES.keys()
-	var plans:Dictionary=[D.PLANS,D.QUARRY][stop]
+	var common:=Game.new(stop).tower_types()
+	var plans:Dictionary=[D.PLANS,D.QUARRY,D.SALT][stop]
 	for title in ACTIVE[stop]+PASSIVE[stop]:
 		var active:bool=title in ACTIVE[stop]
 		var d:=D.new(plans[title],active)
@@ -46,6 +46,7 @@ func run(stop:int,mode:int):
 			if g.phase=="won":passive_wins+=1
 			if mode!=0:check(g.phase=="lost" and g.wave<=8,name+" passive defence overrun")
 		elif g.phase=="won":
+			if stop==2 and mode==1:check(g.water in range(5,13) and d.elapsed>=720 and d.elapsed<=900,name+" water and duration")
 			active_wins+=1
 			if mode==1:
 				for type in common.duplicate():

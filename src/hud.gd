@@ -135,6 +135,7 @@ func _draw():
 		if not app.tutor.practicing():
 			if game.mode==0:_preview()
 			if game.wave>1 or game.wrecks or game.map.equipment.has("tool"): _crew()
+		elif app.lesson=="lift":_crew()
 		if app.lesson=="" and not app.aiming: hint()
 	_space()
 
@@ -148,7 +149,7 @@ func _crew():
 	label(7,y+20,"[V]   CREW   "+("ON" if game.sweep else "OFF"),16,STAMP if game.sweep else PAPER,143,heavy)
 	if game.map.equipment.has("tool"):
 		var tool:Dictionary=game.map.equipment.tool
-		var state:=tool_status()
+		var state:="PICK" if app.lifting else tool_status()
 		_key("tool",Rect2(157,y,178,29),IRON)
 		label(167,y+20,"[%s]   %s"%[tool.key,tool.label],16,CHALK,-1,heavy)
 		slab(Rect2(254,y+4,76,20),WELL,3)
@@ -196,14 +197,14 @@ func title():
 		_key(key,r,BASE,i==0)
 		label(83,y+29,titles[i],23,DARK if i==0 else PAPER,-1,heavy)
 		if key=="continue" and app.save_wave>0:
-			var site:="CUT" if app.profile.checkpoint.get("stop",0)==1 else "PASS"
+			var site:String=["PASS","CUT","SALT"][app.profile.checkpoint.get("stop",0)]
 			label(184,y+27,"%s  /  WAVE %02d"%[site,app.save_wave],15,GOLD,110)
 		if i==0 or controls[key].has_point(app.cursor):
 			_triangle(Vector2(306+(5 if controls[key].has_point(app.cursor) else 0),y+20),10,DARK if i==0 else GOLD)
 		y+=46
 	_key("sound",Rect2(66,y+9,101,32),BASE)
 	label(66,y+31,"SOUND   "+("OFF" if app.muted else "ON"),15,PAPER,101)
-	label(181,y+31,"/    V0.6",16,PAPER)
+	label(181,y+31,"/    V0.7",16,PAPER)
 	survey.badge(self)
 
 static func vehicle_slot(spec:Dictionary)->int:
@@ -489,7 +490,7 @@ func dock():
 	var w:=160 if wide else 180
 	if app.tutor.practicing():
 		_enamel(Rect2(x,651,w,65),IRON)
-		label(x,681,"FAN DRILL" if game.fan else "TOW DRILL",22,CHALK,w,heavy)
+		label(x,681,"FAN DRILL" if game.fan else ("CRANE DRILL" if game.map.equipment.has("tool") else "TOW DRILL"),22,CHALK,w,heavy)
 		label(x,700,"PRACTICE",15,GOLD,w)
 	elif game.phase=="build":
 		var unclaimed:bool=not game.wrecks.is_empty()
@@ -532,6 +533,7 @@ func wreck_hint(wreck:Dictionary) -> String:
 	if wreck.get("hooked",false):
 		return "In tow    /    Destroy the Picker or cut its line with the Spillway to recover %d scrap"%wreck.value
 	if wreck.get("owner",-1)>=0:
+		if not game.rules.can_collect(game,wreck):return "Rebuilding    /    Use water or stop the flatbed before the load is lost"
 		return "Picker attaching    /    Click now for %d scrap or break the hook with the Spillway"%wreck.value
 	if wreck.get("reeling",-1)>=0: return "Reeling    /    %.1f s left    •    Click to take %d scrap now"%[Game.REEL_SECONDS-wreck.wound,wreck.value]
 	if game.sweep and game.phase=="wave":
@@ -666,6 +668,8 @@ func hint():
 		tint=GOLD
 	elif key=="sell":
 		msg="Recover 65% of the tower and its upgrades, rounded down"
+	elif app.lifting:
+		msg="Yard crane    /    Choose a loose wreck for 42 scrap    /    Lifting clears the jam"
 	elif app.spilling:
 		var point:=Map.ground(app.cursor-app.layer.position)
 		msg=("Click the road for a free spill" if game.free_spill else "Click the road to release 1 water")+"    /    Esc to cancel"
@@ -689,8 +693,8 @@ func hint():
 			msg="Place %s    /    %d scrap    •    Esc to cancel"%[spec.name,spec.cost]
 			tint=ICE
 		else:
-			msg=game.map.reason(point)
-			if not msg: msg="Too close to another tower"
+			msg=game.map.reason(game.rules.snap(game.map,point))
+			if not msg: msg="Pad occupied" if game.map.equipment.has("piled") else "Too close to another tower"
 			tint=ORANGE
 	elif game.phase=="build" and game.wrecks:
 		msg="Click the wrecks to recover %d scrap before the next wave."%unclaimed_value()
@@ -698,8 +702,11 @@ func hint():
 	elif app.duration>0:
 		msg=app.notice
 		tint=GOLD
+	elif game.mode==2 and game.wave==10 and game.charged and app.selected<0:
+		msg="Drought    /    Spill on the first boss warning to prevent 36 extra plates."
 	elif game.phase=="build" and game.wave==1 and game.towers.size()<=1 and app.selected<0:
 		msg="Cover both grades.   G aims the fan between waves." if game.fan else "Protect the water depot.   Drag a tower onto open ground to build."
+		if game.map.equipment.has("piled"):msg="Seven foundations    /    Drag a tower to a numbered pad."
 	if msg:
 		var w:=font.get_string_size(msg,HORIZONTAL_ALIGNMENT_LEFT,-1,18).x+40
 		_space(Vector2(640,720),minf(ui_zoom(),1240./w))
@@ -731,6 +738,7 @@ func button(key,x,y,w,msg,primary:=false):
 	label(x,y+27,msg,19,DARK if primary else PAPER,w)
 
 func field_notes() -> Array:
+	var pads:bool=game.map.equipment.has("piled")
 	var binding:="G aims wind to clear dust and stop bike sprints." if game.fan else "U or I picks a branch. R toggles the Tow reel."
 	if game.map.equipment.has("tool"):
 		var tool:Dictionary=game.map.equipment.tool
@@ -747,14 +755,16 @@ func field_notes() -> Array:
 		["SPILLWAY    /    B","Click the road once per wave to cut cables",
 			"and slow ground traffic 70%% in %s m for %s s."%[game.spill_radius(false),game.spill_seconds(false)],
 			"Aim at blue grates for %s m and %s s."%[game.spill_radius(true),game.spill_seconds(true)]],
-		["BUILD    /    1–%d"%game.tower_types().size(),"Tall machinery hides ground traffic except from",
-			"Stovepipe. T cycles priority on aimed towers.",
+		["BUILD    /    1–%d"%game.tower_types().size(),
+			"Only numbered pads carry towers. Each third" if pads else "Tall machinery hides ground traffic except from",
+			"arrival fires the Axle counter through obstacles." if pads else "Stovepipe. T cycles priority on aimed towers.",
 			binding]
 	]
 
 func behavior(i:int) -> String:
 	var spec:Dictionary=game.convoy.values()[i]
 	if spec.has("hint"): return spec.hint
+	if spec.type=="boss" and game.mode==2:return "Spill on first warning or face 36 extra plates."
 	if spec.type=="kite" and game.fan: return "Cuts over the kilns. Flies high from wave %d."%game.map.high_from
 	if spec.type=="tipper": return "Dust blocks direct ground shots beyond 3 m."
 	if spec.type=="scrapper": return "Hooks in %s s. Break its cable to free the load."%game.hook_seconds

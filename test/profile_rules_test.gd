@@ -36,6 +36,7 @@ func _initialize() -> void:
 	_legacy()
 	_registrations()
 	_local()
+	_exchange()
 	for file in [path, path + ".tmp"]:
 		if FileAccess.file_exists(file):
 			DirAccess.remove_absolute(file)
@@ -99,7 +100,7 @@ func _registrations() -> void:
 	var other := Game.new()
 	other.map.id = "absent"
 	check(not p.save_run(other), "Do not save an unregistered map under a different ID")
-	# A save made when an extra registration preceded the two current stops.
+	# A save made when a retired map preceded the original two stops.
 	var run := Profile._encode(Game.new(0))
 	run.stop = 2
 	var old := {"version": Profile.VERSION, "stop_ids": ["absent", "limekiln", "deadwater"],
@@ -151,3 +152,33 @@ func _local() -> void:
 	saved.sold_best.score = 999
 	resumed = Profile._restore_build(_fixture(), saved)
 	check(resumed != null and resumed.sold_best.type == "test_post" and resumed.sold_best.score == 45, "Derive sold local tower awards")
+
+
+func _exchange() -> void:
+	for stop in Profile.playable_count():
+		var g := Game.new(stop)
+		if g.map.id != "salt":
+			continue
+		var p := Profile.new("")
+		p.path = path
+		var pad: Vector2 = g.map.sites[1]
+		check(g.build(pad + Vector2(0.5, 0), "axle"), "Install a counter by snapping to an empty pad")
+		g._earn("waves", 300)
+		check(g.upgrade(2, 1) and g.upgrade(2), "Refit the counter before saving")
+		g.wave = 4
+		g.last_leak = g.convoy.d.name
+		g.pickups.stolen = 1
+		g.rules.rebuilds = 1
+		check(p.save_run(g), "Save the Exchange after a rebuild")
+		var resumed := Profile.new(path).restore()
+		check(resumed != null and resumed.stop == stop and resumed.last_leak == g.last_leak, "Resume on the Exchange with a local leak")
+		check(resumed.rules.rebuilds == 1 and not resumed.rules.challenge_met(resumed), "Continue cannot undo a rebuild")
+		var tower := resumed.tower_at(2)
+		check(Vector2(tower.x, tower.z) == pad and tower.type == "axle" and tower.level == 3 and tower.branch == 1,
+			"Restore the counter on the snapped pad with its capstone")
+		var data := Profile._encode(g)
+		data.rules.rebuilds = 2
+		check(Profile._decode(data) == null, "Rebuild count cannot exceed lost loads")
+		data.rules.rebuilds = 1
+		data.towers[1].x += 0.5
+		check(Profile._decode(data) == null, "Checkpoint coordinates must already lie on the pad")

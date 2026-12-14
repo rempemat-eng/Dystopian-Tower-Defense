@@ -5,7 +5,7 @@ const CUES := [
 	"strip", "theft", "winch", "flare", "select", "build", "spill", "repeater",
 	"arc", "mortar", "kill", "error", "start", "leak", "salvage", "clear", "won",
 	"lost", "menu", "upgrade", "sell", "hook", "tow", "drop", "crush", "jam",
-	"shunt", "warning", "rush", "plate", "aim_fan", "scour",
+	"shunt", "warning", "rush", "plate", "aim_fan", "scour", "pulse", "rebuild", "returned", "crane",
 ]
 var checks := 0
 var failed := 0
@@ -68,6 +68,7 @@ func check_busy_mix(audio: Audio) -> void:
 		audio._players[i].stream = audio._clips.menu
 		audio._players[i].play()
 	audio.play("repeater")
+	audio.play("pulse")
 	check(not audio._players[8].playing, "Combat leaves room for traffic")
 	var started := Time.get_ticks_msec()
 	audio.play("jam")
@@ -78,13 +79,24 @@ func check_busy_mix(audio: Audio) -> void:
 	audio.play("scour")
 	check(not audio._players[10].playing, "Clearing lime cannot consume player feedback slots")
 	audio.play("plate")
+	audio.play("returned")
 	check(not audio._players[10].playing, "Road effects leave two slots for player feedback")
 	audio.play("spill")
 	audio.play("select")
 	check(audio._players[10].playing and audio._players[11].playing, "Spill and menu feedback survive a jam")
 	audio.play("hook")
 	audio.play("warning")
+	audio.play("rebuild")
+	check(audio._alerts.rebuild.playing, "A repair is audible over all twelve one-shots")
 	check(audio._alerts.hook.playing and audio._alerts.warning.playing, "Warnings survive full mix")
+	audio.mute(true)
+	check(not audio._alerts.rebuild.playing, "Mute cancels the welder")
+	audio.mute(false)
+	for i in 10:
+		audio._players[i].stream = audio._clips.menu
+		audio._players[i].play()
+	audio.play("crane")
+	check(audio._players[10].playing and audio._players[10].stream == audio._clips.crane, "Crane feedback gets a player slot over traffic")
 	audio.mute(true)
 	check(not audio._alerts.hook.playing and not audio._alerts.warning.playing, "Mute stops both alerts")
 
@@ -218,6 +230,60 @@ func check_quarry(audio: Audio) -> void:
 	music.stop()
 
 
+func check_exchange(audio: Audio) -> void:
+	var music := audio._music
+	audio.set_levels(70, 70)
+	audio.sync_music("build", false, "salt")
+	audio._process(1)
+	var score := audio._score
+	var full := music.volume_linear
+	check(score.stream_count == 2 and score == music.stream and full > 0, "Exchange plays one synchronized pair")
+	for i in 2:
+		var layer := score.get_sync_stream(i) as AudioStreamOggVorbis
+		check(layer == Audio.EXCHANGE[i] and layer not in Audio.QUARRY and layer not in Audio.THEMES, "Exchange has its own arrangements")
+		check(layer.loop and layer.loop_offset == 0 and is_equal_approx(layer.get_length(), 100.0), "Both exchange loops wrap on bar 36")
+		check(layer.bpm == 108 and layer.beat_count == 180 and layer.bar_beats == 5, "The points change in five")
+	check(score.get_sync_stream(0) != score.get_sync_stream(1), "Exchange wave and build tracks differ")
+	var playback := music.get_stream_playback()
+	audio.sync_music("wave", false, "salt")
+	audio._process(60.0 / 108)
+	var a := db_to_linear(score.get_sync_stream_volume(0))
+	var b := db_to_linear(score.get_sync_stream_volume(1))
+	check(is_equal_approx(a, b) and is_equal_approx(a*a+b*b, 1), "One beat to the midpoint")
+	audio._process(60.0 / 108)
+	check(music.get_stream_playback() == playback and score.get_sync_stream_volume(1) == 0, "Points locked takes over without restarting")
+	var truck := {"id": 301, "hook": -1, "warning": 0, "working": true, "repair": .37}
+	var first := {"id": 297, "hook": -1, "warning": 0, "working": true, "repair": 1.93}
+	var arc := audio._alerts.rebuild
+	audio.sync_traffic([truck, first], 2, false)
+	audio._process(.15)
+	check(arc.playing and arc.pitch_scale == 2 and audio._owners.rebuild == first.id, "Most advanced repair follows convoy speed")
+	check(music.volume_linear < full and music.pitch_scale == 1, "Spot welding lowers the band at constant tempo")
+	first.working = false
+	audio.sync_traffic([first, truck], 1, false)
+	check(arc.playing and arc.pitch_scale == 1 and audio._owners.rebuild == truck.id, "Handoff after a repair is interrupted")
+	audio.sync_traffic([truck], 1, true)
+	check(not arc.playing and audio._owners.rebuild == -1, "Pausing releases the welder")
+	audio.sync_traffic([truck], 1, false)
+	check(arc.playing and audio._owners.rebuild == truck.id, "Resuming picks up the repair")
+	audio.sync_traffic([], 1, false)
+	audio._process(.6)
+	check(not arc.playing and is_equal_approx(music.volume_linear, full), "Defeating the flatbed brings music back")
+	audio.set_levels(70, 0)
+	audio.sync_traffic([truck], 1, false)
+	check(not arc.playing, "Zero effects level suppresses repair sound")
+	audio.set_levels(70, 70)
+	audio.sync_music("wave", false, "limekiln")
+	audio._process(.2)
+	check(audio._score.get_sync_stream(1) == Audio.QUARRY[1], "Direct Salt to quarry handoff keeps the wave")
+	audio.mute(true)
+	audio.sync_music("build", false, "salt")
+	check(not music.playing and audio._score.get_sync_stream(0) == Audio.EXCHANGE[0], "Muted handoff stays silent")
+	audio.sync_music("menu", true, "salt")
+	check(audio._score.get_sync_stream(0) == Audio.THEMES[0], "Leave Salt for the title arrangement")
+	music.stop()
+
+
 func run() -> void:
 	var audio := Audio.new()
 	var start := Time.get_ticks_msec()
@@ -242,6 +308,8 @@ func run() -> void:
 			check(clip.get_length() > .3 and clip.get_length() < .4, "Fan bearing seats within a short turn")
 		if cue == "scour":
 			check(clip.get_length() < Audio.COOLDOWN_MS.scour / 1000.0, "One gust at a time across adjacent dust patches")
+		if cue == "rebuild":
+			check(absf(clip.get_length() - 2.5) < .001, "Welding lasts exactly one repair")
 		if cue == "menu":
 			check(clip.get_length() >= 2 and clip.get_length() <= 4, "Title length")
 		if cue in ["hook", "warning"]:
@@ -269,6 +337,7 @@ func run() -> void:
 	check(not audio._players[0].playing, "One-shot playback stopped")
 	check_score(audio)
 	check_quarry(audio)
+	check_exchange(audio)
 	await create_timer(.3).timeout
 	audio.queue_free()
 	await process_frame

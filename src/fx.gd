@@ -3,6 +3,7 @@ extends Node2D
 ## affect debris, smoke and damage cues together, without per-particle nodes.
 const Map = preload("res://src/map.gd")
 const Game = preload("res://src/game.gd")
+const Exchange = preload("res://src/exchange_fx.gd")
 const FONT = preload("res://art/fonts/barlow-condensed.ttf")
 const INK := Color("211824")
 const ASH := Color("50404a")
@@ -141,7 +142,7 @@ func _survey(game: Game) -> void:
 		_density.clear()
 
 func _urgent(e: Dictionary) -> bool:
-	if e.type == "boss" or e.hook >= 0 or e.tow >= 0: return true
+	if e.type == "boss" or e.hook >= 0 or e.tow >= 0 or Exchange.rebuilding(e): return true
 	if e.id == _inspect or e.id == _focus.get("id",-1): return true
 	# Estimate the last two seconds at normal pace, including the sky route.
 	var g: Game = app.game
@@ -155,15 +156,19 @@ func _draw() -> void:
 	_survey(game)
 	if not game.spill.is_empty():
 		_wash(game.spill, time)
-	var pickers := {}
+	var drivers := {}
 	var first: Array[Dictionary] = []
 	var rest: Array[Dictionary] = []
 	var prefs = app.get("prefs")
 	var contrast: bool = prefs != null and prefs.get("colorblind")
 	for e in game.enemies:
-		_dust(e, time)
-		if e.type == "scrapper" and (e.hook != -1 or e.tow != -1):
-			pickers[e.id] = e
+		if Exchange.rebuilding(e):
+			_brakes(e,time)
+			drivers[e.id] = e
+		else:
+			_dust(e,time)
+			if e.type == "scrapper" and (e.hook != -1 or e.tow != -1):
+				drivers[e.id] = e
 		if e.type == "boss": continue
 		if _urgent(e):
 			first.append(e)
@@ -175,6 +180,9 @@ func _draw() -> void:
 		var t := clampf(fx.age / fx.duration, 0, 1)
 		match fx.kind:
 			"shot": _shot(fx, p, t)
+			"pulse": Exchange.pulse(self,fx,p,t)
+			"returned": Exchange.restart(self,p,t)
+			"crane": Exchange.hoist(self,p,t)
 			"kill": _blast(p - Vector2(0,47 if fx.get("flying",false) else 8), t, fx.get("flying",false))
 			"build", "upgrade", "sell": _construction(p, fx.kind, t)
 			"salvage": _pickup(p, t)
@@ -190,13 +198,16 @@ func _draw() -> void:
 	if _focus: _sight(game.tower_at(app.selected),_focus)
 	for tower in game.towers: _platform(tower)
 	for w in game.wrecks:
-		if pickers.has(w.owner): _cable(w, pickers[w.owner], time)
+		if drivers.has(w.owner):
+			var driver: Dictionary = drivers[w.owner]
+			if Exchange.rebuilding(driver): Exchange.weld(self,w,driver)
+			else: _cable(w,driver,time)
 		occupied.append(Rect2(_point(w).round()-Vector2(21,13),Vector2(42,30)))
 	for e in game.enemies:
 		if e.type != "boss": continue
 		if e.warning > 0 or e.rush > 0: _outrun(e,time)
 		_health(e,contrast,true)
-	for w in game.wrecks: _wreck(w,pickers.get(w.owner,{}),time)
+	for w in game.wrecks: _wreck(w,drivers.get(w.owner,{}),time)
 	for tower in game.towers:
 		var hovered := to_local(app.cursor).distance_squared_to(_point(tower)+Vector2(19,15)) < 12*12
 		_priority(tower,app.selected == tower.id,hovered)
@@ -265,6 +276,9 @@ func _sight(t: Dictionary, target: Dictionary) -> void:
 		draw_arc(end,16,a,a+1.06,7,GOLD,2)
 
 func _priority(t: Dictionary, selected: bool, hovered: bool) -> void:
+	if t.type == "axle":
+		if selected or hovered: Exchange.count(self,t)
+		return
 	if not selected and not hovered and t.priority == "first": return
 	var base := _point(t).round()
 	var target := _focus if selected else {}
@@ -397,18 +411,19 @@ func _outrun(e: Dictionary, time: float) -> void:
 			_streak(tarmac,tarmac-aim*PERSPECTIVE*14,1.8,Color(EMBER,1.-t))
 
 func _boss_badge(e: Dictionary, bar: Rect2) -> void:
-	for i in e.armor:
+	for i in mini(e.armor,4):
 		var p := bar.position + Vector2(13*i,-7)
 		draw_rect(Rect2(p-Vector2.ONE,Vector2(14,7)), INK)
 		draw_rect(Rect2(p,Vector2(12,5)), GOLD)
 		draw_rect(Rect2(p,Vector2(12,2)), LIGHT)
 	var caption := "TOLL COLLECTOR"
+	if e.armor>4:caption="%d PLATES"%e.armor
 	var accent := GOLD
 	if e.warning > 0:
-		caption = "RAM IN  %.1f" % (ceilf(10*e.warning)/10.)
+		caption = ("SPILL   %.1f" if e.has("drought_line") else "RAM IN  %.1f") % (ceilf(10*e.warning)/10.)
 		accent = LIGHT.lerp(GOLD,.5+.5*sin(app.clock*18))
 	elif e.rush > 0:
-		caption = "RAMMING"
+		caption = "RAM   •   %d PLATES"%e.armor if e.armor>4 else "RAMMING"
 		accent = LIGHT
 	var pos := _label_slot(bar.get_center()-Vector2(0,21),106)
 	var hot:bool = e.warning > 0 or e.rush > 0
@@ -598,9 +613,10 @@ func _snap(p: Vector2, t: float) -> void:
 		draw_line(tip,end,Color(GOLD,1-t),2)
 		_sparks(tip,Vector2(side,-1),t,GOLD,4,18)
 
-func _wreck(w: Dictionary, picker: Dictionary, time: float) -> void:
+func _wreck(w: Dictionary, driver: Dictionary, time: float) -> void:
 	var p := Map.screen(Vector2(w.x,w.z)).round()
-	var hover: bool = app.cursor.distance_squared_to(p) < 22*22
+	var repair := Exchange.rebuilding(driver)
+	var hover: bool = not repair and to_local(app.cursor).distance_squared_to(p) < 22*22
 	var tint := EMBER if w.hooked else GOLD
 	if w.get("reeling",-1)>=0:
 		var t:Dictionary=app.game.tower_at(w.reeling)
@@ -615,7 +631,8 @@ func _wreck(w: Dictionary, picker: Dictionary, time: float) -> void:
 	var c := p + Vector2(0,5)
 	draw_rect(Rect2(c-Vector2(20,11),Vector2(40,23)),INK)
 	draw_rect(Rect2(c-Vector2(19,10),Vector2(38,2)),LIGHT if hover else tint)
-	_nut(c+Vector2(-10,1),6,tint)
+	if repair: Exchange.padlock(self,c-Vector2(10,1))
+	else: _nut(c+Vector2(-10,1),6,tint)
 	draw_string(FONT,c+Vector2(-3,7),str(w.value),HORIZONTAL_ALIGNMENT_CENTER,19,17,LIGHT)
 	# Each crossing fills a notch. No countdown on unattended wrecks.
 	var steps := ceili(float(Game.WRECK_CAP-Game.WRECK_BASE)/Game.WRECK_STEP)
@@ -625,9 +642,9 @@ func _wreck(w: Dictionary, picker: Dictionary, time: float) -> void:
 		draw_rect(notch, tint if filled else ASH)
 	if hover:
 		draw_arc(p,22,0,TAU,32,LIGHT,1)
-	if picker.is_empty():
+	if driver.is_empty():
 		return
-	var f := _hook_progress(w,picker)
+	var f := Exchange.progress(driver) if repair else _hook_progress(w,driver)
 	var pos := _label_slot(p-Vector2(0,48),80)
 	var x := pos.x
 	var y := pos.y-17
@@ -642,8 +659,8 @@ func _wreck(w: Dictionary, picker: Dictionary, time: float) -> void:
 		draw_rect(Rect2(x+1,y+1,78,20),Color("943239"))
 		draw_string(FONT,pos,"TOWING",HORIZONTAL_ALIGNMENT_CENTER,80,16,LIGHT)
 	else:
-		draw_rect(Rect2(x+1,y+1,78,16),Color("622f5f"))
-		draw_string(FONT,pos-Vector2(0,2),"HOOKING",HORIZONTAL_ALIGNMENT_CENTER,80,15,LIGHT)
+		draw_rect(Rect2(x+1,y+1,78,16),Color("932d21") if repair else Color("622f5f"))
+		draw_string(FONT,pos-Vector2(0,2),"REBUILD" if repair else "HOOKING",HORIZONTAL_ALIGNMENT_CENTER,80,15,LIGHT)
 		draw_rect(Rect2(x+2,y+18,76,3),ASH)
 		draw_rect(Rect2(x+2,y+18,roundf(76*f),3),blink)
 
@@ -962,7 +979,7 @@ func _text(pos: Vector2, label: String, tint: Color, alpha: float, width: int) -
 func _payments(effects: Array) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	for fx in effects:
-		if fx.kind == "shot": continue
+		if fx.kind in ["shot","pulse","returned","crane"]: continue
 		if _density.is_empty() or fx.kind != "kill" or not _paid(fx):
 			result.append(fx)
 			continue

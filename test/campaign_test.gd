@@ -60,6 +60,7 @@ func run():
 	app.profile_path=""
 	root.add_child(app)
 	app.set_process(false)
+	app.sound.mute(true)
 	app.action("route")
 	app.action("mode2")
 	app.action("shop")
@@ -82,6 +83,27 @@ func run():
 	app.action("restart")
 	app.action("replace")
 	check(app.game.mode==2 and app.game.wave==1,"Retry keeps mode")
+	# Simulate the tick after each final convoy has been cleared. Follow the
+	# suggested route all the way to the last playable joint.
+	app.tutor.close()
+	var playable:=Game.Map.MAPS.size()
+	for stop in playable:
+		app.profile.set_lesson_complete(stop)
+	for stop in playable:
+		check(app.game.stop==stop and app.game.mode==2 and app.profile.restore().stop==stop,
+			"Suggested departure and Continue use the same road and difficulty")
+		app.game.wave=app.game.waves.size()
+		app.game.start_wave()
+		app.game._cursor=app.game.waves.back().formation.length()
+		app._process(Game.TICK)
+		check(app.modal=="won" and not app.has_save and app.profile.record_for(stop,2).wins==1,
+			"Each clear updates only its own stop and retires Continue")
+		app.action("route")
+		check(app.modal=="route" and app.stop==mini(stop+1,playable-1) and app.mode==2,
+			"A win advances to the next playable stop without selecting a locked joint")
+		if stop<playable-1:
+			app.action("depart")
+			await process_frame
 	app.queue_free()
 	await process_frame
 	await process_frame

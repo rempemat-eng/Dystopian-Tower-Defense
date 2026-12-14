@@ -20,12 +20,13 @@ var warn:=0.
 var ticks:=0
 
 func begin():
-	if app.game.fan:
-		if not app.profile.kiln_complete:
-			if app.game.wave==1:step="place" if app.game.towers.size()==1 else "launch"
-			elif app.game.wave==2:_quarry()
-	elif not app.profile.tutorial_complete and app.game.wave==1:
+	if practicing() or app.profile.lesson_complete(app.game.stop):return
+	if app.game.wave==1:
 		step="place" if app.game.towers.size()==1 else "launch"
+	elif app.game.wave==2:
+		match app.game.map.id:
+			"limekiln":_quarry()
+			"salt":_exchange()
 
 func practicing() -> bool:
 	return live!=null
@@ -35,7 +36,7 @@ func placed():
 
 func launched():
 	step=""
-	if app.game.fan or app.profile.tutorial_complete or app.game.wave!=2: return
+	if app.game.map.id!="deadwater" or app.profile.lesson_complete(app.game.stop) or app.game.wave!=2:return
 	live=app.game
 	var g:=Game.new(0,live.mode,live.fitting)
 	g.wave=2
@@ -63,31 +64,86 @@ func launched():
 	warn=0.
 
 # Rehearse on a spare copy of the board before dispatching train two.
-# Only the bearing transfers. The player can still build or turn it again.
-func _quarry():
+# Never move, fire or spend resources on the saved board.
+func _practice_board() -> Game:
 	live=app.game
 	var g:=Game.new(live.stop,live.mode,live.fitting)
 	g.wave=2
 	g.towers=live.towers.duplicate(true)
 	g.water=live.water
+	g.free_spill=live.free_spill
+	app.effects.clear()
+	app.cancel()
+	app.dragging=false
+	app.game=g
+	age=0.
+	ticks=0
+	warn=0.
+	return g
+
+func _quarry():
+	var g:=_practice_board()
 	g.scrap=live.scrap
 	g.ledger=live.ledger.duplicate()
 	g.aim_fan(-PI/2)
 	driver=g._make_enemy(g.convoy.t,g.convoy.t.hp)
 	driver.distance=g.map.merge-7.7
 	g._position(driver)
-	app.effects.clear()
-	app.cancel()
-	app.game=g
 	step="chalk"
+
+func _exchange():
+	var g:=_practice_board()
+	# Even a run on its last water can try the spill.
+	g.water=maxi(2,g.water)
+	g.start_wave()
+	var load:=g._make_enemy(g.convoy.h,1)
+	load.distance=g.map.distances[g.map.SPILL_SITES[1]]
+	g._position(load)
+	g._kill(load)
+	g.events.clear()
+	g.scrap=live.scrap
+	g.ledger=live.ledger.duplicate()
+	driver=g._make_enemy(g.convoy.d,g.convoy.d.hp)
+	driver.distance=load.distance-4.2
+	g._position(driver)
+	aim=Map.screen(Vector2(load.x,load.z))
+	step="repair"
+
+func _release(point:Vector2):
+	var g:Game=app.game
+	var p:=Map.ground(point-app.layer.position)
+	# A miss is retryable. Accept any real spill covering the crew,
+	# including one snapped to the grate under the wreck.
+	var site:=g.map.valve(p)
+	var center:Vector2=g.map.road[site] if site>=0 else p
+	if not Game._in_range(driver,{"x":center.x,"z":center.y},g.spill_radius(site>=0)) or not g.use_spill(p):
+		warn=1.
+		app.sound.play("error")
+		return
+	g._move() # The repair crew checks for water on its next movement tick.
+	app.cancel()
+	step="lift"
 	age=0.
-	ticks=0
 	warn=0.
 
 func advance(dt:float):
 	age+=dt
 	warn=maxf(0.,warn-dt)
-	if step=="chalk":
+	if step=="repair":
+		# Movement alone runs the recovery simulation. Freeze mid-repair
+		# to give the player unlimited time to inspect and interrupt it.
+		while ticks<floori(age/Game.TICK):
+			app.game._move()
+			ticks+=1
+			if driver.working and driver.repair>=1.1:
+				step="release"
+				break
+	elif step=="banked":
+		while ticks<floori(age/Game.TICK):
+			app.game._move()
+			ticks+=1
+		if age>=2.25:finish()
+	elif step=="chalk":
 		while ticks<mini(floori(age/Game.TICK),192):
 			app.game._move()
 			ticks+=1
@@ -111,7 +167,19 @@ func advance(dt:float):
 
 func click(point:Vector2):
 	var g:Game=app.game
-	if step=="vent" and app.aiming:
+	if step=="release" and app.spilling:
+		_release(point)
+	elif step=="lift" and app.lifting:
+		var w:Dictionary=app.wreck_at(point)
+		if w and g.rules.call("bank",g,w.id):
+			app.cancel()
+			step="banked"
+			age=0.
+			ticks=0
+		else:
+			warn=1.
+			app.sound.play("error")
+	elif step=="vent" and app.aiming:
 		var bearing:float=app.wind.angle(point)
 		if not g.fan_covers(Map.ground(aim),bearing):
 			warn=1.
@@ -157,12 +225,10 @@ func close():
 func finish():
 	var restart:=practicing()
 	close()
-	if app.game.fan:
-		app.profile.kiln_complete=true
-		app.checkpoint()
-	else:app.profile.tutorial_complete=true
+	app.profile.set_lesson_complete(app.game.stop)
+	if app.game.fan:app.checkpoint()
 	app.profile.save()
-	if restart and not app.game.fan:
+	if restart and app.game.phase=="wave":
 		app.wave_intro=1.55
 		app.sound.play("start")
 
@@ -182,8 +248,10 @@ func _card(key:String):
 	draw_rect(r.grow(-3),INK,false,5)
 	draw_rect(r.grow(-3),GOLD,false,3)
 	var p:=r.get_center()
-	p.y=r.position.y-6+3*sin(app.clock*6.)
-	draw_colored_polygon([p,p+Vector2(-10,-12),p+Vector2(10,-12)],GOLD)
+	var dir:=1 if p.y<360 else -1
+	p.y=(r.end.y if dir>0 else r.position.y)+dir*(6+3*sin(app.clock*6.))
+	draw_colored_polygon([p,p+Vector2(-13,dir*14),p+Vector2(13,dir*14)],INK)
+	draw_colored_polygon([p+Vector2(0,dir*3),p+Vector2(-8,dir*12),p+Vector2(8,dir*12)],GOLD)
 
 func _draw():
 	if not step or app.modal: return
@@ -191,9 +259,17 @@ func _draw():
 	var task:=""
 	var cue:=GOLD
 	var anchor:=Vector2(791,383)
+	var salt:bool=app.game.map.id=="salt"
 	match step:
 		"place":
-			if app.game.fan:
+			if salt:
+				header="01   /   COUNT THE AXLES"
+				if not app.chosen:
+					task="Try the Axle counter. Pick card 6 below."
+					_card("axle")
+				else:task="Try pad 2 or build on any other open pad."
+				_focus(Map.screen(app.game.map.sites[1])-Vector2(0,5),49,GOLD)
+			elif app.game.fan:
 				header="01   /   HOLD THE WEIGHBRIDGE"
 				if not app.chosen:
 					task="Choose Spark gap to bunch the two lines of traffic."
@@ -212,6 +288,31 @@ func _draw():
 			header="01   /   FIRST SHIFT"
 			task="Press Space or start the wave to meet the convoy."
 			_card("launch")
+		"repair":
+			header="02   /   RECOVERY FLATBED"
+			task="In 2.5 seconds it turns that wreck into a Buggy."
+			if driver.working:_focus(aim-Vector2(10,8),85,GOLD)
+			else:_focus(Map.screen(Vector2(driver.x,driver.z)),42,GOLD)
+		"release":
+			header="02   /   STOP THE REPAIR"
+			cue=PIPE
+			if app.spilling:
+				task="Click the grate to soak the flatbed." if not warn else "Aim inside the blue ring to reach the flatbed."
+			else:
+				task="Press B or select Spillway to free the wreck."
+				_card("spill")
+			_focus(aim-Vector2(10,8),85,PIPE)
+		"lift":
+			header="03   /   YARD CRANE"
+			if app.lifting:
+				task="Click the loose wreck to bank %d scrap."%Game.WRECK_CAP if not warn else "Click the wreck inside the gold ring."
+			else:
+				task="Press C or select Crane for a full payout."
+				_card("tool")
+			_focus(aim,26,GOLD)
+		"banked":
+			header="04   /   +%d SCRAP"%Game.WRECK_CAP
+			task="The crane lifts one loose wreck per wave."
 		"chalk":
 			header="02   /   LIME TIPPER"
 			task="Its dust cuts direct ground fire beyond 3 m."
@@ -248,6 +349,7 @@ func _draw():
 			header="04   /   LOAD RECOVERED"
 			task="Training complete. Your water and scrap are restored."
 	if live: anchor=Vector2(698,438) if app.game.fan else Vector2(370,424)
+	if salt:anchor=Vector2(762,450)
 	var rect:=Rect2(anchor,Vector2(422,104))
 	draw_rect(rect.grow(3),INK)
 	draw_rect(rect.grow(1),RUST)
@@ -258,8 +360,12 @@ func _draw():
 	draw_string(BODY,anchor+Vector2(19,62),task,HORIZONTAL_ALIGNMENT_LEFT,398,19,PAPER)
 	var foot:String="Practice only    /    No water spent" if live else Game.MODES[app.game.mode]+"    /    Protect the water depot through 10 waves"
 	if live and app.game.fan:foot="Practice    /    Keep this aim or adjust before wave 2"
+	if salt:
+		if step=="release":foot="Practice paused    /    A working flatbed blocks all pickups."
+		elif live:foot="Practice    /    Water, scrap and crane charges reset."
+		elif step=="place":foot="Every third ground arrival pulses the whole pad."
 	draw_string(BODY,anchor+Vector2(19,87),foot,HORIZONTAL_ALIGNMENT_LEFT,-1,16,Color("d2b29a"))
-	if step not in ["clear","swept"]:
+	if step not in ["clear","swept","banked"]:
 		var skip:=skip_rect()
 		draw_rect(skip.grow(2),INK)
 		draw_rect(skip,PAPER if skip.has_point(app.cursor) else Color("623637"))

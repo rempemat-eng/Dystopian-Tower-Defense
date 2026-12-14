@@ -2,7 +2,7 @@ extends RefCounted
 ## Per-run map. Geometry, formation data and road rules are never shared by
 ## two games, including a paused game and its driving lesson.
 const Pass=preload("res://src/maps/deadwater.gd")
-const MAPS=[Pass,preload("res://src/maps/limekiln.gd")]
+const MAPS=[Pass,preload("res://src/maps/limekiln.gd"),preload("res://src/maps/salt.gd")]
 const Rules = preload("res://src/rules/road.gd")
 const Traffic = preload("res://src/rules/traffic.gd")
 var rules: Rules
