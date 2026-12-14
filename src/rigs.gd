@@ -6,11 +6,14 @@ const Fittings = preload("res://src/fittings.gd")
 const Exchange = preload("res://src/exchange_rigs.gd")
 const Final = preload("res://src/final_rigs.gd")
 const Kiln = preload("res://src/kiln_rigs.gd")
+const Fleet = preload("res://src/fleet.gd")
 const Buggy = preload("res://src/buggy.gd")
 const Game = preload("res://src/game.gd")
 const StaticStage = preload("res://src/static_stage.gd")
+var depot := preload("res://src/depots.gd").new()
 var exchange := Exchange.new()
 var machinery := Final.new(exchange)
+var fleet := Fleet.new()
 var kiln := Kiln.new()
 var fittings := Fittings.new()
 var terrain:=preload("res://src/terrain.gd").new()
@@ -59,6 +62,7 @@ class Rig extends Node3D:
 	var hp := 0
 	var struck := -INF
 	var submerged := 0.0
+	var truck:Fleet.Drive
 	var racer:Buggy
 	var tipper:Kiln.Tipper
 	var fan:Kiln.Fan
@@ -260,15 +264,15 @@ func _setup(view:SubViewport,dimensions:Vector2i,origin:Vector2):
 	var env := Environment.new()
 	env.background_mode = Environment.BG_COLOR
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color("e0cffd")
-	env.ambient_light_energy = .53 if view==self else .88
+	env.ambient_light_color = Color("ced6df")
+	env.ambient_light_energy = .45 if view==self else .88
 	camera.environment = env
 	var light := DirectionalLight3D.new()
 	view.add_child(light)
-	light.position = Vector3(-9,14,-7)
+	light.position = Vector3(-14,10,-9)
 	light.look_at(Vector3.ZERO)
-	light.light_color = Color("ffedcc")
-	light.light_energy = 1.18
+	light.light_color = Color("ffe5be")
+	light.light_energy = 1.04
 	if view==self:
 		sun = light
 		stage_camera=camera
@@ -279,6 +283,7 @@ func _setup(view:SubViewport,dimensions:Vector2i,origin:Vector2):
 	light.shadow_normal_bias = 1.4
 
 func spawn(key:String,container:Node=world,branch:=-1) -> Node3D:
+	if key.begins_with("repeater"):return depot.spawn(key,container,branch)
 	if key in Final.PORTRAITS:
 		var equipment := machinery.make(key)
 		container.add_child(equipment)
@@ -291,6 +296,10 @@ func spawn(key:String,container:Node=world,branch:=-1) -> Node3D:
 		var machine:Node3D = kiln.fan() if key=="fan" else kiln.tipper()
 		container.add_child(machine)
 		return machine
+	if fleet.owns(key):
+		var chassis := fleet.make(key)
+		container.add_child(chassis)
+		return chassis
 	if key=="buggy":
 		var racer := Buggy.new()
 		racer.name = "Buggy"
@@ -454,6 +463,8 @@ func _vehicle(e: Dictionary, time: float, dt: float) -> void:
 		rig.hp = e.max_hp
 		if rig.head.get_parent() is Final.Machine:
 			rig.machine = rig.head.get_parent()
+		elif rig.head.get_parent() is Fleet.Drive:
+			rig.truck = rig.head.get_parent()
 		elif e.type=="buggy":
 			rig.racer = rig.head.get_parent()
 		elif e.type=="flatbed":
@@ -494,6 +505,8 @@ func _vehicle(e: Dictionary, time: float, dt: float) -> void:
 	rig.rotation = Vector3(roll,yaw,pitch)
 	if rig.machine:
 		rig.machine.advance(e,time,dt)
+	elif rig.truck:
+		rig.truck.advance(e.distance,time)
 	elif rig.racer:
 		rig.racer.advance(e.distance,e.get("chute",0.0),yaw)
 	elif rig.flatbed:
@@ -549,12 +562,12 @@ func sync(game: Game,time: float) -> void:
 			scenery.light(sun,stage_camera)
 		else:
 			scenery=null
-			sun.position=Vector3(-9,14,-7)
+			sun.position=Vector3(-14,10,-9)
 			sun.look_at(Vector3.ZERO)
-			sun.light_color=Color("ffedcc")
-			sun.light_energy=1.18
-			stage_camera.environment.ambient_light_color=Color("e0cffd")
-			stage_camera.environment.ambient_light_energy=.53
+			sun.light_color=Color("ffe5be")
+			sun.light_energy=1.04
+			stage_camera.environment.ambient_light_color=Color("ced6df")
+			stage_camera.environment.ambient_light_energy=.45
 		set_quality(_quality)
 	if _session != game.get_instance_id():
 		if scenery and scenery.has_method("bind_traffic"): scenery.bind_traffic(game.map.traffic)

@@ -2,21 +2,21 @@ extends Node3D
 ## Hand-built roadside miniatures, in metres. Batch the painted faces of each
 ## prop into one mesh and share it across all instances of that prop.
 
-const INK := Color("241d2b")
-const IRON := Color("41353d")
-const STEEL := Color("716568")
-const SILVER := Color("c4b397")
-const CREAM := Color("ffe2ad")
-const RED := Color("df3824")
-const WINE := Color("822424")
-const WOOD := Color("773c28")
-const RUST := Color("a54b28")
-const COPPER := Color("df7838")
-const GOLD := Color("ffb32a")
-const BLUE := Color("173444")
-const TEAL := Color("25868b")
-const MINT := Color("57c3b6")
-const ICE := Color("b5fbde")
+const INK := Color("242126")
+const IRON := Color("423738")
+const STEEL := Color("685f5a")
+const SILVER := Color("a69d8a")
+const CREAM := Color("d2c29e")
+const RED := Color("b4442d")
+const WINE := Color("723029")
+const WOOD := Color("6c402f")
+const RUST := Color("8e482d")
+const COPPER := Color("b76c3e")
+const GOLD := Color("d9a244")
+const BLUE := Color("203740")
+const TEAL := Color("316d6e")
+const MINT := Color("5e988c")
+const ICE := Color("acbfa3")
 const UP := Vector3.UP
 const X := Vector3.RIGHT
 const Z := Vector3.BACK
@@ -164,6 +164,13 @@ func _boiler() -> void:
 		_drum(IRON,base+UP*h,0.212,0.06)
 		_drum(INK,base+UP*(h+0.031),0.165,0.008)
 		_drum(COPPER,base+UP*1.2,0.255,0.08)
+	# Soot over the paint below each chimney cap.
+		for j in 4:
+			var normal := Z.rotated(UP,(j-2)*TAU/10.)
+			var start := base+UP*(h-.027)+normal*.174
+			var tip := start+normal*.03-UP*(.11+.13*absf(sin(i+j*7.12)))
+			_batch.set_color(INK.srgb_to_linear())
+			_face(start,tip,start+UP.cross(normal)*.072)
 	# Insulated vat, bolted lip and concentric orange-hot slag.
 	var vat := Vector3(-0.18,0,0.28)
 	_drum(INK, vat+UP*0.27,0.62,0.21,12)
@@ -172,7 +179,7 @@ func _boiler() -> void:
 	_drum(INK, vat+UP*1.09,0.724,0.145,12)
 	_drum(COPPER, vat+UP*1.173,0.687,0.032,12)
 	_drum(RED, vat+UP*1.196,0.594,0.023,12)
-	_drum(Color("ff6914"),vat+UP*1.213,0.505,0.019,12)
+	_drum(Color("df722a"),vat+UP*1.213,0.505,0.019,12)
 	_drum(GOLD,vat+UP*1.226-X*0.054,0.389,0.015,10)
 	_drum(CREAM,vat+UP*1.237-X*0.13,0.222,0.014,9)
 	for i in 8:
@@ -296,6 +303,12 @@ func _yard() -> void:
 		var tone := RUST if i < 3 else (STEEL if i < 10 else SILVER)
 		_box(tone,pos,Vector3(0.155,0.059,length),X*0.108)
 		_box(tone.lightened(0.144),pos+UP*0.052,Vector3(0.055,0.06,length),X*0.108)
+	# Pinholes and rust follow the folds of galvanised sheet down the roof pitch.
+		var drip := pos+UP*.036-X*.053
+		var length_down := length*(.14+.24*absf(sin(i*4.51)))
+		var fall := Z.rotated(X,.108)
+		_batch.set_color((WOOD if i%3 else IRON).srgb_to_linear())
+		_face(drip,drip+fall*length_down,drip+X*.039)
 	_pipe(IRON,Vector3(-1.839,1.29,0.437),Vector3(-1.18,1.406,0.417),0.064)
 	_box(COPPER,Vector3(-1.506,1.661,-0.601),Vector3(0.462,0.035,0.321),Vector3(0.11,0.18,0))
 	_box(WOOD,Vector3(-1.543,1.68,-0.559),Vector3(0.133,0.029,0.157),Vector3(0.11,-0.097,0))

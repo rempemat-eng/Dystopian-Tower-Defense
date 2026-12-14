@@ -1,17 +1,17 @@
 extends Node3D
-## A stripped salt-flat racer. The shared shell, axles and fabric are built
+## A fleet pickup with an improvised brake. The shared shell, axles and fabric are built
 ## once per world. Local +X is forward and the brake packs behind the seat.
 const Batch = preload("res://src/props.gd")
-const INK := Color("221c26")
-const RUBBER := Color("34303a")
+const INK := Color("211f1d")
+const RUBBER := Color("383530")
 const STEEL := Color("918479")
-const GOLD := Color("ffb63a")
-const BLUE := Color("45baff")
-const DEEP := Color("19508e")
-const BONE := Color("fff0bc")
-const ORANGE := Color("ed381d")
-const RUST := Color("aa301b")
-const WHITE := Color("fff9e2")
+const GOLD := Color("c78734")
+const BLUE := Color("628ca5")
+const DEEP := Color("35515b")
+const BONE := Color("dfd5b4")
+const ORANGE := Color("d25c2d")
+const RUST := Color("873820")
+const WHITE := Color("ffefbb")
 const FRONT := .175
 const REAR := .229
 const PACK := Vector3(-.416,.693,0)
@@ -95,52 +95,67 @@ static func _tires(radius:float,width:float,tread:float) -> Dictionary:
 			_tube(p,a+b,a+c,.024,RUBBER,4)
 	return _batch(p)
 
+# Interrupted drop stencil, cut through the waterline so the centre
+# stays on the stencil. Seats against an arbitrary panel normal.
+static func seal(p:Batch,at:Vector3,out:Vector3,up:Vector3,r:float):
+	var u := up.cross(out)*r
+	var v := up*r
+	p.triangle(at+v,at+u*.674,at-u*.674,BONE)
+	p.quad(at-u*.61-v*.166,at+u*.61-v*.166,at+u*.389-v*.627,at-u*.389-v*.627,Color("80c4b5"))
+
 static func _body() -> Dictionary:
 	var p := Batch.new()
-	# Exposed wheels, steel lower rails and two unpainted shocks.
-	p.box(Vector3(0,.22,0),Vector3(1.18,.143,.49),INK)
-	p.box(Vector3(-.11,.343,0),Vector3(.89,.205,.58),DEEP)
-	for side in [-1.,1.]:
-		var z:float = side*.26
-		_tube(p,Vector3(-.35,.267,z),Vector3(.51,.168,side*.342),.035,STEEL)
-		_tube(p,Vector3(.199,.381,z*.613),Vector3(.474,.189,side*.346),.044,GOLD)
-		p.box(Vector3(.053,.237,side*.325),Vector3(.453,.08,.114),GOLD)
-		p.box(Vector3(.021,.408,z),Vector3(.462,.188,.081),BLUE)
-	# Chopped nose with an off-center salvage stripe down the bonnet.
-	var nose := Vector3(.648,.345,0)
-	p.box(nose,Vector3(.12,.169,.448),INK)
-	_tube(p,Vector3(.684,.183,-.284),Vector3(.684,.183,.284),.038,STEEL)
-	for i in [-1.,1.]:
-		_tube(p,nose+Vector3(0,.046,.138*i),nose+Vector3(.069,.046,.138*i),.062,WHITE,8)
-	var cuts := [-.214,-.135,-.033,.214]
-	for j in 3:
-		var a := Vector3(.164,.53,cuts[j])
-		var b := Vector3(.621,.427,cuts[j]*.9)
-		var c := Vector3(.621,.427,cuts[j+1]*.9)
-		var d := Vector3(.164,.53,cuts[j+1])
-		p.quad(a,b,c,d,BONE if j==1 else BLUE)
-		if j==0: p.quad(a-Vector3.UP*.243,b-Vector3.UP*.193,b,a,DEEP)
-		if j==2: p.quad(c-Vector3.UP*.193,d-Vector3.UP*.243,d,c,DEEP)
-	# A replacement hinge and a pair of punched louvers in the hood.
-	p.box(Vector3(.589,.446,-.081),Vector3(.048,.016,.1),STEEL)
-	for slit in 2:
-		p.box(Vector3(.291+.076*slit,.504-.017*slit,.096),Vector3(.03,.022,.167),DEEP)
-	# Open cab. A yellow helmet peeks through the sun-bleached cage.
-	p.box(Vector3(-.06,.498,0),Vector3(.441,.15,.433),INK)
-	_tube(p,Vector3(-.094,.551,0),Vector3(-.094,.747,0),.137,GOLD,8)
-	p.box(Vector3(.014,.664,0),Vector3(.081,.086,.227),INK)
-	for side in [-1.,1.]:
-		var apex := Vector3(-.213,.814,side*.218)
-		_tube(p,Vector3(.225,.441,.249*side),apex,.038,BONE)
-		_tube(p,apex,Vector3(-.429,.426,.265*side),.042,BONE)
-		_tube(p,Vector3(-.568,.364,.211*side),Vector3(-.647,.607,.231*side),.046,STEEL)
-		p.box(Vector3(-.599,.409,.254*side),Vector3(.077,.095,.091),ORANGE)
-	_tube(p,Vector3(-.213,.814,-.224),Vector3(-.213,.814,.224),.048,BONE)
-	# The orange parcel opens into the same striped cloth under braking.
-	p.box(Vector3(-.431,.456,0),Vector3(.386,.086,.593),INK)
-	p.box(PACK-Vector3.UP*.091,Vector3(.247,.19,.572),ORANGE)
-	for side in [-1.,1.]:
-		p.box(PACK+Vector3(0,-.078,.137*side),Vector3(.253,.193,.069),BONE)
+	var glass := Color("253237")
+	var primer := Color("6c6653")
+	p.box(Vector3(0,.213,0),Vector3(1.308,.138,.468),INK)
+	p.box(Vector3(.017,.337,0),Vector3(1.287,.174,.552),DEEP)
+	# Short fleet bed. A single tail lamp was replaced by bare sheet.
+	p.box(Vector3(-.465,.452,0),Vector3(.427,.046,.646),INK)
+	p.box(Vector3(-.649,.501,0),Vector3(.062,.14,.734),DEEP)
+	p.box(Vector3(-.682,.45,0),Vector3(.04,.038,.314),STEEL)
+	for s:float in [-1.,1.]:
+		p.box(Vector3(-.451,.501,.347*s),Vector3(.405,.145,.073),BLUE if s>0 else primer)
+		p.box(Vector3(-.447,.575,.351*s),Vector3(.387,.026,.075),STEEL)
+		p.box(Vector3(-.689,.506,.298*s),Vector3(.036,.066,.097),ORANGE if s>0 else STEEL)
+		p.box(Vector3(.013,.25,.321*s),Vector3(.398,.066,.128),INK)
+		p.box(Vector3(.014,.229,.384*s),Vector3(.409,.032,.066),STEEL)
+		p.box(Vector3(0,.397,.307*s),Vector3(.442,.209,.063),primer if s>0 else BLUE)
+		p.box(Vector3(-.13,.459,.343*s),Vector3(.087,.028,.021),INK)
+		seal(p,Vector3(.076,.394,.344*s),Vector3.BACK*s,Vector3.UP,.086)
+	# Chopped hood, loose bonnet latch and a pair of punched louvers.
+	p.box(Vector3(.46,.383,0),Vector3(.443,.146,.69),BLUE)
+	p.box(Vector3(.651,.355,0),Vector3(.098,.154,.412),INK)
+	p.box(Vector3(.677,.24,0),Vector3(.088,.087,.778),STEEL)
+	p.box(Vector3(.702,.378,0),Vector3(.023,.02,.397),STEEL)
+	for s:float in [-1.,1.]:
+		p.box(Vector3(.452,.399,.358*s),Vector3(.449,.083,.064),DEEP)
+		p.box(Vector3(.686,.394,.256*s),Vector3(.056,.102,.096),WHITE)
+		p.box(Vector3(.68,.303,.256*s),Vector3(.049,.04,.088),GOLD)
+	p.box(Vector3(.419,.467,0),Vector3(.468,.032,.438),BLUE)
+	p.box(Vector3(.431,.491,-.104),Vector3(.448,.021,.107),BONE)
+	p.box(Vector3(.603,.507,-.081),Vector3(.05,.016,.096),STEEL)
+	for i in 3:
+		p.box(Vector3(.338+.07*i,.486,.093),Vector3(.028,.018,.139),DEEP)
+	# Squared steel cab with a raked windscreen and mismatched A posts.
+	p.box(Vector3(-.183,.591,0),Vector3(.097,.279,.621),DEEP)
+	p.box(Vector3(-.026,.568,0),Vector3(.419,.194,.593),glass)
+	for s:float in [-1.,1.]:
+		var a := Vector3(.276,.479,.302*s)
+		var b := Vector3(.139,.694,.279*s)
+		_tube(p,a,b,.034,BLUE,4)
+		p.box(Vector3(-.174,.591,.301*s),Vector3(.117,.274,.044),BLUE)
+		_tube(p,Vector3(.182,.502,.278*s),Vector3(.182,.532,.387*s),.016,INK)
+		p.box(Vector3(.184,.541,.394*s),Vector3(.052,.069,.048),STEEL)
+	p.quad(Vector3(.275,.475,.295),Vector3(.135,.698,.285),Vector3(.135,.698,-.285),Vector3(.275,.475,-.295),glass)
+	p.box(Vector3(-.032,.696,0),Vector3(.399,.073,.663),BLUE)
+	p.box(Vector3(-.029,.741,-.104),Vector3(.386,.019,.107),BONE)
+	p.box(Vector3(-.103,.745,.191),Vector3(.159,.026,.208),DEEP,.071)
+	p.box(Vector3(-.069,.76,.182),Vector3(.047,.017,.201),STEEL,.071)
+	# Cargo clips hold the brake parcel in the bed.
+	p.box(PACK-Vector3.UP*.111,Vector3(.241,.218,.568),ORANGE)
+	for s:float in [-1.,1.]:
+		p.box(PACK+Vector3(0,-.098,.137*s),Vector3(.252,.21,.065),BONE)
+		p.box(PACK+Vector3(-.082,.016,.137*s),Vector3(.059,.023,.082),INK)
 	return _batch(p)
 
 # Each gore curves over the crown and back underneath the high outer lip.
