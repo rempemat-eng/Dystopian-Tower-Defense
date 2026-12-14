@@ -101,6 +101,15 @@ func _run():
 	g.water=2
 	g.charged=false
 	check(not panel.can_spill() and panel.spill_status()=="SPENT","Spent spill is marked")
+	var salt:=Game.new(2)
+	for branch in 2:
+		var local:Dictionary=salt.tower_paths("axle")[branch]
+		fits(local.description,panel.book,15,198)
+		fits(local.cap_description,panel.book,15,415)
+		for level in range(1,4):
+			var stats:=salt.tower_stats("axle",level,branch)
+			fits(panel.performance(stats),panel.book,16,161)
+			check(panel.performance(stats).count(" m")==1,"One range for the axle counter")
 	for type in Game.TYPES:
 		var spec:Dictionary=Game.TYPES[type]
 		fits(spec.name.to_upper(),panel.font,18,109)
@@ -125,6 +134,26 @@ func _run():
 		app.action("upgrade")
 	app.new_run()
 	await _check_live_display()
+	app.profile.set_lesson_complete(2,true)
+	app.new_run(false,[2,1,0])
+	var rail=app.game
+	rail.wave=2
+	app.action("launch")
+	rail._spawn_in=200.
+	var load=rail._make_enemy(rail.convoy.h,1)
+	load.distance=27.
+	rail._position(load)
+	rail._kill(load)
+	var truck=rail._make_enemy(rail.convoy.d,999)
+	truck.distance=26.
+	rail._position(truck)
+	rail.step(2.6)
+	await refresh()
+	var id:int=rail.convoy.keys().find("r")
+	var live:int=rail.waves[1].formation.count("r")+1
+	check(truck.type=="buggy" and panel.lineup_counts().buggy==live,"A rebuilt Buggy joins pending traffic")
+	check(("%d left"%live) in panel.vehicle_hint(id) and not " of " in panel.vehicle_hint(id),"No obsolete dispatch ceiling after a rebuild")
+	app.new_run()
 	await _check_screens()
 	_check_compact_type()
 	print("HUD: %d checks, %d failed"%[checks,failures])

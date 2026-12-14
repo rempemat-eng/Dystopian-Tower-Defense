@@ -28,6 +28,7 @@ func _unit(g:G,k:String,d:float)->Dictionary:
 func _pads():
 	var g=G.new(2)
 	check(g.map.sites.size()==7 and g.map.distances.back()<60,"Short causeway with seven pads")
+	check(g.tower_stats("axel",1).is_empty(),"No fallback damage for a missing machine")
 	for i in g.map.sites.size():
 		var p:Vector2=g.map.sites[i]
 		check(g.map.reason(p)=="" and g.rules.snap(g.map,p+Vector2.ONE)==p,"Clear numbered pad and edge snap")

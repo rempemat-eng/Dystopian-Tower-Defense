@@ -6,9 +6,9 @@ const AXLE={"name":"Axle counter","cost":110,"range":4.35,"damage":74,"rate":1.,
 	"accent":Color("57df9c"),"through":true,"tip":"Count","hint":"Every third crossing",
 	"description":"Every third ground arrival pulses the whole pad. Misses buried traffic and Gliders."}
 const BRANCHES=[
-	{"name":"Double treadle","description":"Bowsers, Augers and the boss count twice.",
+	{"name":"Double treadle","description":"Heavy axles count twice.",
 	"cap_name":"Weigh ticket","cap_description":"Strip up to four plates before each hit."},
-	{"name":"Return line","description":"The pulse runs 3 m back behind the trigger.",
+	{"name":"Return line","description":"Pulse runs back 3 m.",
 	"cap_name":"Track circuit","cap_description":"Buried Augers now count and take the pulse."}
 ]
 var rebuilds:=0

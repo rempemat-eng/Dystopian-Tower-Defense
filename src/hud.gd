@@ -388,7 +388,7 @@ func top_bar():
 	var remaining:=lineup_counts()
 	for i in game.convoy.size():
 		var code:String=game.convoy.keys()[i]
-		if code in wave.formation:
+		if code in wave.formation or remaining[game.convoy[code].type]>0:
 			lineup.append([i,remaining[game.convoy[code].type]])
 	# Keep the full roster legible at maximum size by tightening the spacing.
 	_space(Vector2(688,0),ui_zoom())
@@ -608,6 +608,13 @@ func unclaimed_value() -> int:
 	for w in game.wrecks: total+=w.value
 	return total
 
+func vehicle_hint(id:int)->String:
+	# Rebuilds exchange a flatbed for a Buggy mid-wave. The dispatch
+	# sheet is no longer an upper bound for a live vehicle count.
+	var spec:Dictionary=game.convoy.values()[id]
+	var wave:Dictionary=game.waves[game.wave-1]
+	return "%s    /    %d left    /    %d HP    /    %d water      •      %s"%[vehicle_name(spec),lineup_counts()[spec.type],roundi(spec.hp*wave.scale),spec.damage,behavior(id)]
+
 func hint():
 	var key:=hit(app.cursor)
 	var msg: String = ""
@@ -615,9 +622,7 @@ func hint():
 	var wreck:Dictionary = app.wreck_at(app.cursor)
 	if key.begins_with("enemy"):
 		var id:=int(key.right(1))
-		var spec:Dictionary=game.convoy.values()[id]
-		var wave:Dictionary=game.waves[game.wave-1]
-		msg="%s    /    %d of %d left    /    %d HP    /    %d water      •      %s"%[vehicle_name(spec),lineup_counts()[spec.type],wave.formation.count(game.convoy.keys()[id]),roundi(spec.hp*wave.scale),spec.damage,behavior(id)]
+		msg=vehicle_hint(id)
 	elif key in game.tower_types():
 		var t:Dictionary=game.tower_spec(key)
 		msg=t.description+"     /     "+performance(game.tower_stats(key,1))
@@ -629,7 +634,7 @@ func hint():
 		var branch:int=t.branch if t.level>1 else int(key=="alternate")
 		var b:Dictionary=game.tower_stats(t.type,t.level+1,branch)
 		if b.has("summary"):
-			msg="Level %d    /    %s    /    %.1f m"%[t.level+1,b.summary,b.range]
+			msg="Level %d    /    %s"%[t.level+1,b.summary]
 		else:
 			msg="Level %d    /    %d opening hit    /    %.2f shots/s    /    %.1f m"%[t.level+1,b.damage,b.rate,b.range]
 		if t.level==1:
@@ -641,6 +646,8 @@ func hint():
 		tint=GOLD
 	elif key=="sweep":
 		msg="V   /   Crew banks a wreck after 3 clear seconds. Click if a Picker or heavy is within 5 m behind."
+		if game.map.equipment.has("piled"):
+			msg="V   /   Crew waits for 3 clear seconds. Pickers, flatbeds and heavies within 5 m behind stop the clock."
 	elif key=="ledger":
 		msg="Open scrap ledger"
 	elif key=="speed":

@@ -118,6 +118,7 @@ func tower_paths(type: String) -> Array:
 func tower_stats(type: String, level: int, branch := 0) -> Dictionary:
 	if TYPES.has(type):
 		return stats(type, level, branch)
+	if not rules.tower_specs.has(type):return {}
 	return rules.tower_stats(type, level, branch)
 
 
