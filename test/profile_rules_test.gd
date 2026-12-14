@@ -38,6 +38,8 @@ func _initialize() -> void:
 	_local()
 	_exchange()
 	_repairs()
+	_challenge_checkpoints()
+	_coast_migration()
 	for file in [path, path + ".tmp"]:
 		if FileAccess.file_exists(file):
 			DirAccess.remove_absolute(file)
@@ -238,3 +240,88 @@ func _repairs() -> void:
 		tampered = Profile._encode(g)
 		tampered.pickups.rebuilt = bad
 		check(Profile._decode(tampered) == null, "Reject invalid rebuilt totals")
+
+
+func _challenge_checkpoints() -> void:
+	var p := Profile.new("")
+	p.path = path
+	for stop in Profile.playable_count():
+		var regular := Game.new(stop)
+		regular.phase = "won"
+		check(p.finish(regular), "Unlock a challenge with a regular clear")
+		var best := p.record_for(stop)
+		var g := Game.new(stop, 0, 0, {}, true)
+		if g.map.id == "deadwater":
+			check(g.build(g.map.sites[2], "winch"), "Manual challenges still allow a winch")
+			g._kill(g._make_enemy(g.convoy.h, 1))
+			check(g.collect(g.wrecks[0].id), "Save legitimate manual salvage")
+		elif g.map.id == "coast":
+			g.rules.escaped = 1
+			g.water -= g.convoy.t.damage
+		g.wave = 3
+		check(p.save_run(g) and p.reload(), "Round-trip a challenge checkpoint through JSON")
+		var run := p.restore()
+		check(run != null and run.challenge and run.restriction == g.map.equipment.restriction,
+			"Continue derives restrictions from the selected map")
+		var clean := p.checkpoint.duplicate(true)
+		p.checkpoint.challenge = false
+		check(p.restore() == null, "A flipped challenge flag cannot turn a challenge into a regular clear")
+		p.checkpoint = Profile._encode(regular)
+		p.checkpoint.challenge = true
+		check(p.restore() == null, "A flipped flag cannot promote regular play to a challenge")
+		p.checkpoint = clean
+		match g.map.id:
+			"deadwater":
+				check(not run.toggle_sweep() and not run.toggle_reel(2) and run.pickups.saved == 1, "Manual orders survive Relief")
+				p.checkpoint.sweep = true
+				check(p.restore() == null, "Reject a forged sweep order")
+				p.checkpoint.sweep = false
+				p.checkpoint.towers[1].reel = true
+				check(p.restore() == null, "Reject a forged reel order")
+				p.checkpoint.towers[1].reel = false
+				p.checkpoint.towers[1].salvage = 18
+				check(p.restore() == null, "A manual winch cannot claim a reel award")
+				p.checkpoint.towers[1].salvage = 0
+				p.checkpoint.pickups.saved = g.map.equipment.quota
+				check(p.restore() == null, "The manual quota requires corresponding scrap income")
+			"limekiln":
+				check(not run.aim_fan(0.0) and run.fan.angle == g.fan.angle, "The default fan bearing remains locked")
+				p.checkpoint.fan_angle = 0.5
+				check(p.restore() == null, "Reject an edited bearing even inside the normal range")
+			"salt":
+				var pad: Vector2 = g.map.sites[1]
+				check(not run.can_build(pad) and regular.map.buildable(pad), "Pad 02 closes only for this challenge")
+				p.checkpoint.towers[0].x = pad.x
+				p.checkpoint.towers[0].z = pad.y
+				check(p.restore() == null, "Continue cannot smuggle a tower onto the closed pad")
+			"coast":
+				check(run.rules.escaped == 1 and not run.challenge_met(), "Restore the Tender loss")
+				run.start_wave()
+				check(not run.rules.pump(run, 0) and run.rules.pumped < 0, "Restarting the wave cannot restore the pump")
+				p.checkpoint.rules.escaped = 99
+				check(p.restore() == null, "Tender escapes remain bounded by lost water")
+		check(p.save() and p.reload() and not p.has_run(), "Drop invalid orders from Continue")
+		check(p.record_for(stop) == best and p.challenge_wins(stop) == 0, "Discarding an invalid run preserves regular credit and grants no challenge win")
+
+
+func _coast_migration() -> void:
+	var g := Game.new(3, 1)
+	g.wave = 4
+	g.water -= g.convoy.t.damage
+	g.rules.escaped = 1
+	g.last_leak = g.convoy.t.name
+	var old := Profile._encode(g)
+	old.erase("challenge")
+	old.stop = 0
+	_write({"version": 3, "stop_ids": ["coast", "deadwater"], "lessons": {"coast": true},
+		"challenge_wins": {"coast": 7}, "checkpoint": old})
+	for iteration in 2:
+		var p := Profile.new(path)
+		var run := p.restore()
+		check(run != null and run.map.id == "coast" and not run.challenge and p.lesson_complete(run.stop),
+			"Version three Coast progress follows its map ID across both loads")
+		check(run.rules.escaped == 1 and not run.challenge_met() and run.last_leak == g.last_leak, "Do not invent a clean coast on migration")
+		check(not p.can_challenge(run.stop) and not p.challenge_wins(run.stop), "A tutorial or legacy counter grants no clear")
+		run.start_wave()
+		check(run.rules.pump(run, 0), "The regular Coast still has its pump")
+		check(p.save(), "Write migrated Coast progress")

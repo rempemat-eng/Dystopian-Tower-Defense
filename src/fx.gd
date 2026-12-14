@@ -620,7 +620,7 @@ func _wreck(w: Dictionary, driver: Dictionary, time: float) -> void:
 		var t:Dictionary=app.game.tower_at(w.reeling)
 		if t:
 			var drum:=Map.screen(Vector2(t.x,t.z))-Vector2(0,20)
-			var f:float=clampf(w.wound/Game.REEL_SECONDS,0,1)
+			var f:float=clampf(w.wound/app.game.reel_seconds(),0,1)
 			draw_line(drum,p,INK,4)
 			draw_dashed_line(drum,p,GOLD,2,6)
 			draw_circle(p.lerp(drum,f),4,LIGHT)
@@ -1013,7 +1013,7 @@ func _reward(fx: Dictionary) -> void:
 					width += 29
 		"strip":
 			p += Vector2(32,12)
-			label = "WRECK +%d" % Game.WRECK_STEP
+			label = "WRECK +%d" % fx.get("gain",Game.WRECK_STEP)
 			width = 76
 			tint = LIGHT
 		"salvage":
@@ -1028,7 +1028,7 @@ func _reward(fx: Dictionary) -> void:
 			width = 74
 			tint = LIGHT if fx.kind=="drop" else EMBER
 		"spill":
-			label = "-1 WATER"
+			label = "-%d WATER"%fx.value if fx.value else "FREE"
 			width = 80
 			tint = FOAM
 		"leak":

@@ -5,7 +5,7 @@ const Game=preload("res://src/game.gd")
 const PLANS={
 	"Sun":"a2 u1 u2 u2 u1 f8 u3 u3 f6 u4 u4 f9 v5 u5",
 	"Reed":"f2 u2 v1 u2 u1 f6 u3 u3 f8 u4 u4 a4 u5 u5",
-	"Plate":"s1 m2 f3 u2 v3 u2 u3 m5 v4 u4 f8 u5 u5",
+	"Plate":"s1 m2 f3 u2 v3 u2 u3 m5 v4 u4 f8 u5 u5 a6",
 	"Legacy":"w2 m3 r5 u2 v1 u3 a6 u3 u4 v5 f8 u6 u5 u1 u4 u6 u2 r9 v7 u7 m7 u8",
 	"Broker":"w2 u2 v1 m3 u3 u3 u1 f7 u4 u4 r6 u5 u5 m8 v6 u6 u2",
 	"Twin":"v1 m2 v2 u2 u1 r6 v3 u3 f7 u4 u4 m3 u5 u5 r8",

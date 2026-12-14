@@ -19,9 +19,66 @@ var lesson:String:
 var game := Game.new()
 var stop:=0
 var mode:=1
+var challenge:=false
 var fitting:=0
 var launch_setup:=[0,1,0]
 var preview_game:Game
+var guide:Control
+var ending:Control
+var guide_origin:=""
+
+func _discover():
+	if game.wave>=Game.REPAIR_WAVE and not profile.knows("e:REPAIR"):game.sightings["e:REPAIR"]=true
+	if (game.wave>=2 or game.wrecks) and not profile.knows("e:CREW"):game.sightings["e:CREW"]=true
+	var changed:=false
+	for key in game.sightings:
+		if profile.discover(key):changed=true
+	game.sightings.clear()
+	# Save discoveries independently. Never replace a live checkpoint with
+	# the temporary practice board or a half-complete wave.
+	if changed:profile.save()
+
+func _log_loadout():
+	game.sightings["e:Spillway"]=true
+	if game.fan:game.sightings["e:FAN"]=true
+	if game.map.equipment.has("tool"):game.sightings["e:"+game.map.equipment.tool.label]=true
+	for t in game.towers:
+		game.sightings["t:"+t.type]=true
+		if t.branch>=0:game.sightings["b:%s:%d"%[t.type,t.branch]]=true
+	_discover()
+
+func show_guide():
+	if guide or ending or modal not in ["","menu","pause","help","route"]:return
+	if not modal or modal=="pause":_discover()
+	dragging=false
+	guide_origin=modal
+	modal="help"
+	guide=preload("res://src/catalog.gd").new()
+	guide.finished.connect(close_guide)
+	add_child(guide)
+	overlay.queue_redraw()
+
+func close_guide():
+	if not guide:return
+	guide.queue_free()
+	guide=null
+	modal=guide_origin
+	overlay.queue_redraw()
+
+func show_ending(credits_only:=false):
+	if ending:return
+	ending=preload("res://src/ending.gd").new()
+	ending.finished.connect(close_ending)
+	add_child(ending)
+	if credits_only:ending.show_credits()
+	sound.sync_music("ending",false)
+
+func close_ending():
+	if not ending:return
+	ending.queue_free()
+	ending=null
+	if modal=="won":overlay._summary_time=0.
+
 
 func checkpoint_preview()->Game:
 	return preview_game if preview_game else game
@@ -109,6 +166,7 @@ func _update_pref(key:String):
 	sound.play("select")
 
 func checkpoint():
+	_discover()
 	if game.phase=="build" and not tutor.practicing() and not profile.save_run(game):
 		note("Could not save this checkpoint","error")
 
@@ -133,11 +191,14 @@ func new_run(resume:=false,setup:=[0,1,0]):
 		rigs.render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE
 	cancel()
 	dragging = false
-	game = profile.restore() if resume else Game.new(setup[0],setup[1],setup[2])
+	game = profile.restore() if resume else Game.new(setup[0],setup[1],setup[2],{},setup.size()>3 and setup[3])
 	if game==null:
 		game=Game.new()
 		note("The checkpoint could not be restored","error")
 	record=profile.record_for(game.stop)
+	profile.seen_intro=true
+	challenge=game.challenge
+	_log_loadout()
 	effects.clear()
 	modal = ""
 	wave_intro = 0
@@ -170,7 +231,8 @@ func _process(delta):
 		var practicing:=tutor.practicing()
 		if practicing: tutor.advance(minf(delta,.15))
 		else: game.step(dt)
-		if spilling and game.water<=1 and not game.free_spill:
+		if game.sightings:_discover()
+		if spilling and game.water<=game.spill_cost():
 			cancel()
 			note("Keep the last water in the depot","error")
 		for e in game.events:
@@ -201,6 +263,10 @@ func _process(delta):
 				if not profile.finish(game): push_warning("Could not save the result")
 				record=profile.record_for(game.stop)
 				sound.play(modal)
+				if game.phase=="won" and game.map.equipment.get("outfall",false) and not game.challenge:
+					profile.seen_ending=true
+					profile.save()
+					show_ending()
 		rigs.sync(game,clock)
 		if rigs.scenery and rigs.scenery.has_method("hoist"):
 			var at:=Vector2.ZERO
@@ -213,7 +279,8 @@ func _process(delta):
 		_camera(delta)
 	sound.sync_traffic(game.enemies,speed,modal!="")
 	if DisplayServer.get_name()!="headless":
-		sound.sync_music("menu" if title_scene else game.phase,modal!="",game.map.id)
+		if ending:sound.sync_music("credits" if ending.page==3 else "ending",false)
+		else:sound.sync_music("menu" if title_scene else game.phase,modal!="",game.map.id)
 	tutor.queue_redraw()
 	var preview_type := chosen if modal=="" and on_board(cursor) and (dragging or not wreck_at(cursor)) else ""
 	var pos := game.rules.snap(game.map,Map.ground(cursor-layer.position))
@@ -287,6 +354,7 @@ func _remember_route():
 func _route_control(key:String) -> bool:
 	if key=="route" and modal in ["menu","shop","lost","won"]:
 		if modal in ["lost","won"]:
+			challenge=false
 			stop=mini(game.stop+int(modal=="won"),Map.MAPS.size()-1)
 			mode=game.mode
 			fitting=game.fitting
@@ -296,14 +364,17 @@ func _route_control(key:String) -> bool:
 	elif modal=="route":
 		match key:
 			"resume","menu":modal="menu"
-			_ when key.begins_with("stop") and key.substr(4).is_valid_int() and int(key.substr(4)) in range(Map.MAPS.size()):stop=int(key.substr(4))
+			_ when key.begins_with("stop") and key.substr(4).is_valid_int() and int(key.substr(4)) in range(Map.MAPS.size()):
+				if stop!=int(key.substr(4)):challenge=false
+				stop=int(key.substr(4))
+			"challenge" when profile.can_challenge(stop):challenge=not challenge
 			"mode0","mode1","mode2":mode=int(key.right(1))
 			"shop":modal="shop"
 			_:return false
 		_remember_route()
 	elif modal=="shop":
 		if key=="resume":modal="route"
-		elif key in ["fit0","fit1","fit2"] and profile.can_fit(int(key.right(1))):
+		elif key in ["fit0","fit1","fit2","fit3","fit4","fit5"] and profile.can_fit(int(key.right(1))):
 			fitting=int(key.right(1))
 			_remember_route()
 		else:return false
@@ -316,6 +387,22 @@ func _route_control(key:String) -> bool:
 	return true
 
 func action(key:String):
+	if ending:
+		if key=="route":close_ending()
+		else:return
+	if guide:
+		if key=="resume":close_guide()
+		return
+	if key=="catalog" or (key=="help" and modal in ["menu","pause"]):
+		show_guide()
+		return
+	if modal=="menu" and key=="credits":
+		show_ending(not profile.seen_ending)
+		return
+	if not modal:
+		if (key in ["sweep","reel"] and game.restriction=="manual") or (key=="aim" and game.restriction=="fixed") or (key=="tool" and game.restriction=="dry"):
+			note("Challenge    /    "+preload("res://src/route.gd").CHALLENGES[game.map.id],"error")
+			return
 	if key in ["sound","fullscreen"] or (modal=="pause" and key=="shadows"):
 		_update_pref(key)
 		return
@@ -333,12 +420,12 @@ func action(key:String):
 			return
 		elif (key=="play" and modal=="menu") or (key=="restart" and modal in ["pause","lost","won"]) or (key=="depart" and modal=="route"):
 			launch_setup=[0,1,0]
-			if key=="restart":launch_setup=[game.stop,game.mode,game.fitting]
+			if key=="restart":launch_setup=[game.stop,game.mode,game.fitting,game.challenge]
 			if key=="depart":
-				if stop>=Map.MAPS.size() or not profile.can_fit(fitting):
+				if stop>=Map.MAPS.size() or not profile.can_fit(fitting) or (challenge and not profile.can_challenge(stop)):
 					sound.play("error")
 					return
-				launch_setup=[stop,mode,fitting]
+				launch_setup=[stop,mode,fitting,challenge]
 			if has_save:
 				return_to=modal
 				preview_game=profile.restore()
@@ -388,7 +475,7 @@ func action(key:String):
 			if spilling:
 				cancel()
 			elif game.phase!="wave": note("Open the spillway during a wave","error")
-			elif game.water<=1 and not game.free_spill: note("Keep the last water in the depot","error")
+			elif game.water<=game.spill_cost(): note("Keep the last water in the depot","error")
 			elif not game.charged: note("The spillway refills next wave","error")
 			else:
 				cancel()
@@ -415,7 +502,7 @@ func action(key:String):
 		"reel":
 			if game.toggle_reel(selected):
 				checkpoint()
-				note("Reel on    /    2.25 s for clear loads" if game.tower_at(selected).reel else "Reel off    /    Click to collect")
+				note("Reel on    /    %s s for clear loads"%game.reel_seconds() if game.tower_at(selected).reel else "Reel off    /    Click to collect")
 		"priority":
 			var t := game.tower_at(selected)
 			if t:
@@ -516,6 +603,15 @@ func click(p:Vector2,placing_only:=false):
 		sound.play("select")
 
 func _input(event):
+	if guide:return
+	if ending:
+		if event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT:ending.advance()
+		if event is InputEventKey and event.pressed and not event.echo:
+			if event.keycode in [KEY_SPACE,KEY_ENTER,KEY_RIGHT]:ending.advance()
+			elif event.keycode==KEY_ESCAPE:
+				if ending.page==3:close_ending()
+				else:ending.show_credits()
+		return
 	if event is InputEventMouse:
 		cursor = event.position
 	if event is InputEventMouseButton and event.pressed:
@@ -540,8 +636,9 @@ func _input(event):
 				elif chosen!="" or selected>=0 or spilling or aiming or lifting: cancel()
 				else: action("pause")
 			KEY_P: action("resume" if modal!="" else "pause")
+			KEY_L: action("catalog")
 			KEY_H: action("resume" if modal=="help" else "help")
-			KEY_SPACE, KEY_ENTER: action(("continue" if has_save else "play") if modal=="menu" else ("depart" if modal=="route" else "launch"))
+			KEY_SPACE, KEY_ENTER: action(("continue" if has_save else ("route" if profile.seen_intro else "play")) if modal=="menu" else ("depart" if modal=="route" else "launch"))
 			KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6:
 				var index:=int(event.keycode-KEY_1)
 				if index<game.tower_types().size():action(game.tower_types()[index])

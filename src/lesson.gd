@@ -20,7 +20,7 @@ var warn:=0.
 var ticks:=0
 
 func begin():
-	if practicing() or app.profile.lesson_complete(app.game.stop):return
+	if app.game.challenge or practicing() or app.profile.lesson_complete(app.game.stop):return
 	if app.game.wave==1:
 		step="place" if app.game.towers.size()==1 else "launch"
 	elif app.game.wave==2:
@@ -37,12 +37,12 @@ func placed():
 
 func launched():
 	step=""
-	if app.game.map.id!="deadwater" or app.profile.lesson_complete(app.game.stop) or app.game.wave!=2:return
+	if app.game.challenge or app.game.map.id!="deadwater" or app.profile.lesson_complete(app.game.stop) or app.game.wave!=2:return
 	live=app.game
 	var g:=Game.new(0,live.mode,live.fitting)
 	g.wave=2
 	g.towers=live.towers.duplicate(true)
-	g.water=maxi(2,live.water)
+	g.water=maxi(1+g.spill_cost(),live.water)
 	g.scrap=live.scrap
 	g.ledger=live.ledger.duplicate()
 	g.start_wave()
@@ -95,7 +95,7 @@ func _quarry():
 func _exchange():
 	var g:=_practice_board()
 	# Even a run on its last water can try the spill.
-	g.water=maxi(2,g.water)
+	g.water=maxi(1+g.spill_cost(),g.water)
 	g.start_wave()
 	var load:=g._make_enemy(g.convoy.h,1)
 	load.distance=g.map.distances[g.map.SPILL_SITES[1]]

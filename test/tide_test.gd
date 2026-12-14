@@ -103,7 +103,7 @@ func _crossing(index:int):
 	Game._slow(blocker,.32,6.)
 	var start_cash:=g.scrap
 	for i in 3:g._move()
-	check(tender.afloat and tender.bank==index and tender.weave*g.map.equipment.sides[index]>1.,
+	check(tender.afloat and tender.bank==index and tender.weave*g.map.equipment.sides[index]>0. and absf(tender.weave)<.4,
 		"Tender takes the flooded side of pocket %d"%(index+1))
 	check(is_equal_approx(tender.velocity,tender.get("water_speed",tender.speed)),"A road wreck cannot slow a floating Tender")
 	for i in 60:g._move()

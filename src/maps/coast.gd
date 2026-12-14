@@ -15,15 +15,15 @@ const SITES=[Vector2(-11.,-.85),Vector2(-11.,-3.),Vector2(-10.99,1.84),Vector2(-
 const Base=preload("res://src/maps/deadwater.gd")
 const TRAINS=[
  ["First sounding",.73,1.08,5.45,"rrt btrb rbbt bbbrt rbbrr brrbb bbrt"],
- ["Wash over",.94,.96,5.14,"hrtt trbb hrtbb rbbrt hbbtr brrbt brrhbt"],
+ ["Washed cargo",.94,.96,5.14,"hrtt trbb hrtbb rbbrt hbbtr brrbt brrhbt"],
  ["A line astern",1.30,.87,5.20,"hrstb rbhsrt hrbtss bbrtrb rthbsb brbrtr hrtbsr"],
  ["Storm petrels",1.76,.80,5.15,"bktkrh rkbtkr brrhkt brkbkr rhtkbk rbtbrh kbbtkkb"],
  ["Silt trap",2.61,.75,5.04,"crrttb hbscrb rcthbr bcrrbt bbrbbct hrbsct rrcbbt bhrbtr"],
- ["Wind against",3.95,.69,4.9,"hbbbrt bbrbbb htrrbkb rbhrbtt bbbrrbs bbrthsb kbbrhbt brbbkbr"],
+ ["Dry shoulder",3.95,.69,4.9,"hbbbrt bbrbbb htrrbkb rbhrbtt bbbrrbs bbrthsb kbbrhbt brbbkbr"],
  ["The lock queue",5.86,.65,4.9,"hhtstrb cbcctrb bkrtkbb rcrhttb bbrhbtb cbbcrbr bhrsbtc rhtrbtr"],
  ["No moorings",7.92,.63,4.78,"bcchtrb trhbsrt kbktrbk ccrtbct rbhtbbt hrtbccr ckbkrrb hrbrtsb"],
  ["Green water",11.26,.61,4.7,"rthstbc brrttbk hbbhtrt bkbbkkt cttrhbb hsrcbtb bcrchrr ccbrrtk"],
- ["The last gate",9.48,.62,4.8,"crhbbtr bkktkbb hcbrsrt crrbbhr ccbhbbt hXtrrtt bkbrtkb htrsctb"]
+ ["The last gate",9.48,.62,4.8,"crhbbtr bkktkbb hcbrsrt crrbbhr ccbhbbt hXtrrtt bkbrtkb htrksctb brt"]
 ]
 static func definition()->Dictionary:
 	var roster:=Base.CONVOY.duplicate(true)
@@ -41,8 +41,8 @@ static func definition()->Dictionary:
 		"high_from":8,"soft":SOFT_ZONES,"grates":SPILL_SITES,"outside":"Beyond the sea wall",
 		"scenery":SCENERY,"blocks":[0,1,2,3,4],"rocks":[],"reservoir":Vector2.ZERO,"basin":Vector2.ZERO,
 		"bounds":Rect2(-18.35,-8.35,36.7,16.78),"clearance":2.1,
-		"waves":waves,"convoy":roster,"equipment":{"pockets":POCKETS,"sides":SIDES,
+		"waves":waves,"convoy":roster,"equipment":{"outfall":true,"restriction":"dry","relief":86,"pockets":POCKETS,"sides":SIDES,
 			"tool":{"key":"C","label":"PUMP","guide":"Dry one numbered pocket for 16 s each wave.","hint":"Choose a bank to keep dry"}},
 		"palette":{"foam":Color("d9f8e1"),"estuary":Color("19877f"),"iron":Color("304549")},
-		"star_water":8,"goal":0,"objective":"STOP EVERY TENDER"
+		"star_water":13,"goal":0,"objective":"STOP EVERY TENDER"
 	}

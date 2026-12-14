@@ -630,6 +630,40 @@ def coast(wave):
     return track
 
 
+def outfall(_wave):
+    """From D minor to D major. Take away the drums and let the surf return."""
+    tonic = (38, 50, 57, 66, 69)
+    ninth = (38, 50, 57, 64, 66)
+    changes = [CHORD[s] for s in 'd b9 f/a c gm a7'.split()]
+    changes += [tonic, ninth, CHORD['g'], CHORD['gm'], tonic, ninth]
+    # Pump whistle completes its ascent in the second phrase.
+    tune = {
+        0: [(1, 69, 1, -1), (2, 72, 1, -2)], 1: [(0, 74, 3, -2)],
+        2: [(0, 72, 1.5, 0), (1.5, 69, 1.5, 2)], 3: [(0, 67, 2.5, 2)],
+        4: [(0, 65, 1, 0), (1, 67, 1, -1), (2, 70, 1, -2)],
+        5: [(0, 69, 1, 0), (1, 73, 1, -2), (2, 76, 1, -2)],
+        6: [(0, 78, 3, -1)], 7: [(0, 76, 1, 0), (1, 74, 3, 2)],
+        8: [(1, 71, 2, 0)], 9: [(0, 70, 2.5, 1)], 10: [(0, 69, 3.5, 0)],
+    }
+    track = np.zeros((24 * SR, 2))
+    for bar, (bass, low, middle, top, high) in enumerate(changes):
+        start = 2 * bar
+        if bar % 2 == 0:
+            wash(track, start - 1, -.68 if bar % 4 else .68, .021)
+        for i, note in enumerate((low, middle, top, high)):
+            layer(track, start - .13, reeds(note), .051, .51 * (-1) ** i)
+        layer(track, start, string(bass, 'bass'), .264, .03)
+        for pos, note, dur, slide in tune.get(bar, []):
+            layer(track, start + pos * SWELL, steel(note, dur * SWELL / STEP, slide), .128, .14)
+        if bar < 10:
+            for i, note in enumerate((low, middle, top, high)):
+                layer(track, start + .35 * i, string(note, 'open'), .196, -.41)
+        elif bar == 10:
+            for i, note in enumerate((low, middle, top, high, 74)):
+                layer(track, start + .069 * i, string(note, 'open'), .231, -.36)
+    return track
+
+
 def master(track, wave, echo=STEP * 3):
     # Circular echoes and room tails wrap into bar one.
     size = len(track)
@@ -664,9 +698,10 @@ if __name__ == '__main__':
     songs = [('Windlass', arrange, False), ('Cut loose', arrange, True),
              ('First draw', quarry, False), ('Wheel slip', quarry, True),
              ('Glass float', exchange, False), ('Points locked', exchange, True),
-             ('Slack water', coast, False), ('Breakers', coast, True)]
+             ('Slack water', coast, False), ('Breakers', coast, True),
+             ('Outfall', outfall, False)]
     echoes = {arrange: STEP * 3, quarry: EIGHTH * 2, exchange: BEAT * .75,
-              coast: SWELL * .75}
+              coast: SWELL * .75, outfall: SWELL * .75}
     for title, session, wave in songs:
         pcm = master(session(wave), wave, echo=echoes[session])
         subprocess.run([

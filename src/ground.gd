@@ -10,6 +10,12 @@ const FONT = preload("res://art/fonts/barlow-condensed.ttf")
 func _draw():
 	var game = app.game
 	if app.modal!="": return
+	if game.restriction=="pad":
+		var p:=Map.screen(game.map.sites[1])
+		draw_circle(p,26,Color("24151ed5"))
+		for side in [-1,1]:
+			draw_line(p+Vector2(-15,-14*side),p+Vector2(15,14*side),Color("ff9141"),6)
+		draw_string(FONT,p+Vector2(-37,42),"02  CLOSED",HORIZONTAL_ALIGNMENT_CENTER,74,16,GOLD)
 	if game.phase=="build" and "k" in game.waves[game.wave-1].formation:
 		_flight_path(game.wave)
 	if app.spilling:

@@ -25,6 +25,7 @@ func _tag(at:Vector2)->Rect2:
 	return Rect2((at-Vector2(size.x*.5,48+size.y)).round(),size)
 
 func hit(screen_point:Vector2)->bool:
+	if app.game.restriction=="fixed":return false
 	if app.game.fan.is_empty() or app.game.phase!="build" or app.modal!="": return false
 	if app.aiming or app.chosen!="": return false
 	var p:=to_local(screen_point)
@@ -59,7 +60,7 @@ func _draw():
 			_road_marks(a,tint)
 		if active or app.selected<0:
 			_chevrons(p,a,tint)
-		_tag_paint(_tag(p),active,tint)
+		if g.restriction!="fixed":_tag_paint(_tag(p),active,tint)
 	elif g.phase=="wave":
 		_dust(g.dust)
 		_gusts(p,g.fan.angle,tint)

@@ -11,10 +11,12 @@ const BRANCHES=[
 	{"name":"Return line","description":"Pulse runs back 3 m.",
 	"cap_name":"Track circuit","cap_description":"Buried Augers now count and take the pulse."}
 ]
+var closed:=Vector2.INF
 var rebuilds:=0
 var last_lift:=0
 
 func setup(g)->void:
+	if g.restriction=="pad":closed=g.map.sites[1]
 	tower_specs.axle=AXLE
 	paths.axle=BRANCHES
 	if g.mode==2:
@@ -34,6 +36,7 @@ func snap(map,point:Vector2)->Vector2:
 	return point
 
 func build_reason(map,point:Vector2)->String:
+	if point==closed:return "Pad 02 closed for maintenance"
 	return "" if point in map.sites else "Choose an open concrete pad"
 
 func tool_status(g)->String:

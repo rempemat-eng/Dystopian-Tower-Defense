@@ -19,6 +19,10 @@ run_suite() {
 }
 run_godot --import
 run_suite test/game_test.gd
+run_suite test/fitting_test.gd
+run_suite test/catalog_test.gd
+run_suite test/ending_test.gd
+run_suite test/complete_test.gd
 run_suite test/repair_hud_test.gd
 run_suite test/boss_signals_test.gd
 run_suite test/final_rigs_test.gd
@@ -67,4 +71,5 @@ run_suite test/kiln_scene_test.gd
 run_suite test/shell_test.gd
 run_godot --quit-after 90
 echo 'Startup passed'
+if [[ "${FULL_MATRIX:-0}" == 1 ]]; then run_suite test/challenges_test.gd; fi
 if [[ "${FULL_MATRIX:-0}" == 1 ]]; then bash test/matrix.sh; fi

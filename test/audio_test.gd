@@ -358,6 +358,31 @@ func check_coast(audio: Audio) -> void:
 	audio._music.stop()
 
 
+func check_outfall(audio: Audio) -> void:
+	audio.mute(false)
+	audio.sync_music("won", true, "coast")
+	audio._process(1.)
+	var win := audio._music.volume_linear
+	audio.sync_music("ending", true, "coast")
+	audio._process(.21)
+	audio._process(1.)
+	var track := audio._score.get_sync_stream(0) as AudioStreamOggVorbis
+	check(audio._score.stream_count == 1 and track == Audio.OUTFALL, "Ending gives the band a coda")
+	check(track.loop and is_equal_approx(track.get_length(), 24.) and track.loop_offset == 0, "Coda loops through the credits")
+	check(track.bpm == 90 and track.beat_count == 36 and track.bar_beats == 3, "Coda stays in the Works meter")
+	check(audio._music.volume_linear > win and audio._gain == 1., "Illustrations bring the music up to full volume")
+	var clock := audio._music.get_stream_playback()
+	audio.sync_music("credits", true)
+	audio._process(1.)
+	check(audio._music.get_stream_playback() == clock, "Credits continue the final phrase")
+	audio.sync_music("menu", true)
+	audio._process(.21)
+	check(audio._score.stream_count == 2 and audio._score.get_sync_stream(0) == Audio.THEMES[0], "Leaving the coda restores the title arrangement")
+	audio.mute(true)
+	audio.sync_music("credits", true)
+	check(not audio._music.playing and audio._score.get_sync_stream(0) == track, "Credits from the title respect mute")
+
+
 func run() -> void:
 	var audio := Audio.new()
 	var start := Time.get_ticks_msec()
@@ -417,6 +442,7 @@ func run() -> void:
 	check_quarry(audio)
 	check_exchange(audio)
 	check_coast(audio)
+	check_outfall(audio)
 	await create_timer(.3).timeout
 	audio.queue_free()
 	await process_frame

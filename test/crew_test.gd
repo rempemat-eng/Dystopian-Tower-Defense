@@ -12,10 +12,10 @@ func check(ok:bool,label:String):
 
 func _initialize():
 	quit(1)
-	for index in 2:
+	for index in Game.Map.MAPS.size():
 		var g:=Game.new(index)
 		var r:=Game.new(index,0)
-		check(r.sweep and not g.sweep and is_equal_approx(r.waves[0].scale,g.waves[0].scale*.53),"Relief sends lighter traffic and dispatches the crew")
+		check(r.sweep and not g.sweep and is_equal_approx(r.waves[0].scale,g.waves[0].scale*g.map.equipment.relief/100.),"Relief sends lighter traffic and dispatches the crew")
 		check(g.toggle_sweep() and Profile._decode(Profile._encode(g)).sweep,"Save crew orders")
 		g.start_wave()
 		var h:=g._make_enemy(g.convoy.h,10)

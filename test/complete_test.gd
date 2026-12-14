@@ -1,0 +1,135 @@
+extends SceneTree
+## Use the real title, guide, shop and checkpoint API. Only the traffic is
+## omitted for the fast clear fixture. Whole runs live in matrix_test.gd.
+const G=preload("res://src/game.gd")
+var app
+var checks:=0
+var failed:=0
+
+func check(ok:bool,detail:String):
+	checks+=1
+	if not ok:
+		failed+=1
+		push_error(detail)
+
+func key(code:Key):
+	var e:=InputEventKey.new()
+	e.keycode=code
+	e.pressed=true
+	root.push_input(e,true)
+	e.pressed=false
+	root.push_input(e,true)
+
+func _initialize():
+	call_deferred("run")
+
+func finish():
+	app.tutor.close()
+	app.game.phase="wave"
+	app.game.wave=10
+	app.game._cursor=app.game.waves.back().formation.length()
+	app._process(.05)
+
+func run():
+	app=preload("res://main.tscn").instantiate()
+	app.profile_path=""
+	root.add_child(app)
+	current_scene=app
+	app.set_process(false)
+	app.sound.mute(true)
+	await process_frame
+	await process_frame
+	var p=app.profile
+	check(not p.seen_intro and app.overlay.controls.play.position.y<app.overlay.controls.route.position.y,"Direct first dispatch above route")
+	app.action("help")
+	check(app.guide and app.guide.entries.is_empty(),"Unvisited title cannot reveal entries")
+	key(KEY_ESCAPE)
+	check(app.modal=="menu" and not app.guide,"Guide key never launches a game")
+	key(KEY_ENTER)
+	check(app.game.stop==0 and p.seen_intro and app.lesson=="place","One key starts the placement exercise")
+	check(p.knows("t:repeater") and p.knows("e:Spillway") and not p.knows("v:bike"),"Only supplied equipment recorded")
+	app.action("arc")
+	app.click(G.Map.screen(app.game.map.sites[2]))
+	check(p.knows("t:arc") and not p.knows("b:arc:0"),"Building keeps branches sealed")
+	app.selected=1
+	app.action("alternate")
+	check(p.knows("b:repeater:1") and not p.knows("b:repeater:0"),"Only the fitted branch opens")
+	app.action("launch")
+	app._process(.1)
+	check(p.knows("v:bike") and not p.knows("v:boss"),"Dispatch reveals only vehicles that arrived")
+	var at:float=app.game.enemies[0].age
+	key(KEY_L)
+	app._process(.1)
+	check(app.guide and app.game.enemies[0].age==at and "v:bike" in app.guide.entries,"Browsing freezes traffic and shows new sightings")
+	key(KEY_L)
+	check(app.modal=="" and not app.guide,"Close back to battle")
+	app.action("pause")
+	app.action("menu")
+	app.action("route")
+	app.action("challenge")
+	check(not app.challenge,"Challenge unavailable before clear")
+	for i in 4:
+		p.set_lesson_complete(i)
+		app.new_run(false,[i,1,0])
+		var g:G=app.game
+		check(g.map.star_water==10+i,"Water reserve rises at each stop")
+		check(is_equal_approx(G.new(i,0).waves[0].scale,g.waves[0].scale*[.53,.61,.75,.86][i]),"Relief lowers local pressure")
+		if i==0:
+			g.pickups.saved=32
+			g.ledger.salvage=32*18
+		else:
+			var tool:String=["","FAN","CRANE","PUMP"][i]
+			check(p.knows("e:"+tool),"Local tool discovered")
+		var boss:=g._make_enemy(g.convoy.X,1)
+		g._kill(boss)
+		app._process(0.)
+		check(p.knows("v:"+boss.get("machine","boss")),"Short lived boss discovery survives removal")
+		finish()
+		check(p.can_challenge(i) and app.modal=="won","Result banked before story")
+		if i==3:
+			check(app.ending and p.seen_ending,"Water reaches the sea")
+			for page in 4:
+				check(app.ending.page==page,"Illustration or credit plate "+str(page))
+				key(KEY_SPACE)
+			check(not app.ending and app.modal=="won","Return to the Works result")
+		else:check(not app.ending,"No early ending")
+		app.action("route")
+		app.action("stop"+str(i))
+		app.action("challenge")
+		check(app.challenge,"Select unlocked restriction")
+		var stars:int=p.total_stars()
+		app.action("shop")
+		app.action("fit"+str(mini(5,stars/2)))
+		app.action("resume")
+		app.action("depart")
+		g=app.game
+		check(g.challenge and g.stop==i and g.fitting==mini(5,stars/2) and p.restore().challenge,"Constraint survives workshop and checkpoint")
+		match i:
+			0:
+				g._place(Vector2(-14,0),"winch")
+				check(not g.toggle_reel(2) and not g.toggle_sweep(),"Manual quota blocks both automations")
+				var miss:=G.new(0,0,0,{},true)
+				miss.wave=10
+				miss.pickups.saved=31
+				miss._finish_wave()
+				check(miss.phase=="lost" and miss.water>0 and not miss.sweep,"Missing quota loses even on Relief")
+				g.pickups.saved=32
+				g.ledger.salvage=32*18
+			1:check(not g.aim_fan(.5),"Fan remains fixed")
+			2:check(not g.can_build(g.map.sites[1]) and g.can_build(g.map.sites[2]),"Only pad two closed")
+			3:
+				g.start_wave()
+				check(not g.rules.pump(g,1) and g.rules.tool_status(g)=="LOCKED","No pump")
+		finish()
+		check(p.challenge_wins(i)==1 and p.total_stars()==stars and not app.ending,"Independent challenge score and no repeat ending")
+		app.action("route")
+		await process_frame
+	check(p.total_stars()==12 and p.can_fit(5),"All stops and all workshop tiers")
+	app.action("resume")
+	app.action("credits")
+	check(app.ending and app.ending.page==0,"Harbour replay from title")
+	key(KEY_ESCAPE)
+	key(KEY_ESCAPE)
+	check(not app.ending and app.modal=="menu","Skip to credits then close")
+	print("Completed line: %d checks, %d failed"%[checks,failed])
+	quit(int(failed>0))

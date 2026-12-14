@@ -36,11 +36,12 @@ func flooded(i:int)->bool:
 	return surge>0 or (since>=0 and since%(3*INTERVAL)<LENGTH)
 
 func tool_status(g)->String:
+	if g.restriction=="dry":return "LOCKED"
 	if pumped<0:return "READY" if g.phase=="wave" else "ON CALL"
 	return "%d s"%ceili(left/60.) if left else "SPENT"
 
 func pump(g,i:int)->bool:
-	if g.phase!="wave" or pumped>=0 or i<0 or i>=3:return false
+	if g.restriction=="dry" or g.phase!="wave" or pumped>=0 or i<0 or i>=3:return false
 	pumped=i
 	left=16*60
 	levels[i]=0.
@@ -71,7 +72,10 @@ func step(g)->void:
 			g._signal("tide",{"x":p.x,"z":p.y},i)
 		levels[i]=move_toward(levels[i],1. if flooded(i) else 0.,.04)
 	for e in g.enemies:
-		if e.type=="tender":channel(g,e)
+		if e.type=="tender":
+			channel(g,e)
+			var track:float=1.41*g.map.equipment.sides[e.bank] if e.afloat else 0.
+			e.weave=move_toward(e.weave,track,7.05*g.TICK)
 
 func surged_or_dry(i:int)->bool:
 	return surge>180 or (pumped==i and left>180)
@@ -114,7 +118,6 @@ func channel(g,e:Dictionary)->void:
 			if absf(dx)<g._gap(other,e)+(g.map.traffic.TRAILER if dx>=0 and other.tow>=0 else 0.)+.03:room=false
 		if room and (passed or not flooded(e.bank) or e.edge-e.distance<.2):
 			e.afloat=false
-			e.weave=0.
 			return
 		if not flooded(e.bank):e.edge=e.distance
 		return
@@ -137,7 +140,6 @@ func channel(g,e:Dictionary)->void:
 	e.bank=i
 	e.last_bank=i
 	e.edge=edge
-	e.weave=1.41*g.map.equipment.sides[i]
 	g._signal("launch_boat",e)
 
 func build_reason(map,point:Vector2)->String:

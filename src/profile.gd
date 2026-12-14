@@ -2,10 +2,10 @@ extends RefCounted
 ## Build-phase saves contain decisions, counters and balances. Stats and road
 ## coordinates are re-derived from the game, never deserialized as objects.
 const Game = preload("res://src/game.gd")
-const VERSION := 3
+const VERSION := 4
 # The first two file formats identified stops by position only.
 const LEGACY_STOPS := ["deadwater", "limekiln"]
-const FITTING_STARS := [0, 2, 4]
+const FITTING_STARS := [0, 2, 4, 6, 8, 10]
 const MAX_BYTES := 256 * 1024
 const SCALES := [90, 100, 115]
 const DEFAULTS := {
@@ -21,6 +21,10 @@ var mode := 1
 var fitting := 0
 var _stop_ids: Array[String] = []
 var _lessons := {}
+var _met := {}
+var _challenge_wins := {}
+var seen_intro := false
+var seen_ending := false
 # The original lesson scenes still use these accessors.
 var tutorial_complete: bool:
 	get: return lesson_complete(_stop_ids.find("deadwater"))
@@ -64,6 +68,27 @@ func set_lesson_complete(route: int, complete := true) -> void:
 		_lessons[_stop_ids[route]] = complete
 
 
+func knows(key: String) -> bool:
+	return _met.has(key)
+
+
+func discover(key: String) -> bool:
+	if key.is_empty() or knows(key):
+		return false
+	_met[key] = true
+	return true
+
+
+func can_challenge(route: int) -> bool:
+	return record_for(route).wins > 0
+
+
+func challenge_wins(route: int) -> int:
+	if route < 0 or route >= _stop_ids.size():
+		return 0
+	return _challenge_wins.get(_stop_ids[route], 0)
+
+
 func _current_stop(index: Variant, saved_ids: Array) -> int:
 	if not _whole(index, 0, saved_ids.size() - 1) or not saved_ids[int(index)] is String:
 		return -1
@@ -87,6 +112,16 @@ func _load_progress(data: Dictionary, saved_ids: Array) -> void:
 	if data.get("version") == 1:
 		# All pre-campaign wins were Pass, Standard.
 		records = [[null, data.get("record")]]
+	var current: bool = data.get("version", 0) >= 4
+	seen_intro = current and data.get("seen_intro") is bool and data.seen_intro
+	seen_ending = current and data.get("seen_ending") is bool and data.seen_ending
+	_met.clear()
+	if current and data.get("met") is Array:
+		for key in data.met:
+			if key is String:
+				discover(key)
+	_challenge_wins.clear()
+	var challenges: Variant = data.get("challenge_wins") if current else null
 	_lessons.clear()
 	_records.clear()
 	var lessons: Variant = data.get("lessons")
@@ -101,6 +136,8 @@ func _load_progress(data: Dictionary, saved_ids: Array) -> void:
 			var saved: Variant = modes[difficulty] if modes is Array and modes.size() > difficulty else null
 			row.append(_read_record(saved, difficulty))
 		_records.append(row)
+		if challenges is Dictionary and _whole(challenges.get(id), 1, RECORD_LIMITS.wins) and can_challenge(_records.size() - 1):
+			_challenge_wins[id] = int(challenges[id])
 
 
 func record_for(route: int, difficulty := -1) -> Dictionary:
@@ -157,6 +194,8 @@ func save() -> bool:
 		"version": VERSION, "prefs": prefs, "records": _records,
 		"stop": stop, "mode": mode, "fitting": fitting,
 		"stop_ids": _stop_ids, "lessons": _lessons,
+		"seen_intro": seen_intro, "seen_ending": seen_ending,
+		"met": _met.keys(), "challenge_wins": _challenge_wins,
 		"checkpoint": checkpoint
 	}, "", true, true)
 	if data.to_utf8_buffer().size() > MAX_BYTES:
@@ -216,7 +255,7 @@ func reload() -> bool:
 	if data.get("checkpoint") is Dictionary and not data.checkpoint.is_empty():
 		var run: Dictionary = data.checkpoint
 		run.stop = _current_stop(run.get("stop", 0), saved_ids)
-		var game := _decode(run, total_stars(), int(data.version))
+		var game := _resume(run, int(data.version))
 		if game != null:
 			checkpoint = _encode(game)
 	return true
@@ -226,14 +265,43 @@ func has_run() -> bool:
 	return not checkpoint.is_empty()
 
 
+func _resume(data: Dictionary, version: int) -> Game:
+	var route: Variant = data.get("stop", 0)
+	var unlocked := _whole(route, 0, playable_count() - 1) and can_challenge(int(route))
+	return _decode(data, total_stars(), version, unlocked)
+
+
 func restore() -> Game:
-	return _decode(checkpoint, total_stars()) if has_run() else null
+	return _resume(checkpoint, VERSION) if has_run() else null
+
+
+# Live controls enforce these restrictions when the player issues an order.
+# Loading writes those orders directly, so check the resulting setup too.
+static func _valid_restriction(game: Game) -> bool:
+	if not game.challenge:
+		return game.restriction.is_empty()
+	if game.restriction.is_empty() or game.restriction != game.map.equipment.get("restriction"):
+		return false
+	match game.restriction:
+		"manual":
+			if game.sweep or game.sold_best.get("salvage", 0) > 0:
+				return false
+			var saved: int = game.pickups.saved
+			if game.ledger.salvage < saved * Game.WRECK_BASE or game.ledger.salvage > saved * Game.WRECK_CAP:
+				return false
+			for tower in game.towers:
+				if tower.reel or tower.salvage > 0:
+					return false
+		"fixed":
+			return game.fan.angle == game.map.equipment.fan.angle
+	return true
 
 
 func _playable(game: Game) -> bool:
 	return game != null and game.stop >= 0 and game.stop < playable_count() \
 		and game.map.id == _stop_ids[game.stop] and game.mode >= 0 \
-		and game.mode < Game.MODES.size() and can_fit(game.fitting)
+		and game.mode < Game.MODES.size() and can_fit(game.fitting) \
+		and (not game.challenge or can_challenge(game.stop)) and _valid_restriction(game)
 
 
 func save_run(game: Game) -> bool:
@@ -254,7 +322,9 @@ func finish(game: Game) -> bool:
 	if _finished != null and _finished.get_ref() == game:
 		return save()
 	_finished = weakref(game)
-	if game.phase == "won":
+	if game.phase == "won" and game.challenge:
+		_challenge_wins[game.map.id] = mini(challenge_wins(game.stop) + 1, RECORD_LIMITS.wins)
+	elif game.phase == "won":
 		var result: Dictionary = _records[game.stop][game.mode]
 		result.wins = mini(result.wins + 1, RECORD_LIMITS.wins)
 		result.stars = maxi(result.stars, game.run_summary().stars)
@@ -264,7 +334,7 @@ func finish(game: Game) -> bool:
 
 static func _encode(game: Game) -> Dictionary:
 	var result := {
-		"stop": game.stop, "mode": game.mode, "fitting": game.fitting,
+		"stop": game.stop, "mode": game.mode, "fitting": game.fitting, "challenge": game.challenge,
 		"free_spill": game.free_spill, "sweep": game.sweep,
 		"rules": game.rules.encode(game).duplicate(true),
 		"wave": game.wave, "water": game.water, "scrap": game.scrap, "repairs": game.repairs,
@@ -273,6 +343,8 @@ static func _encode(game: Game) -> Dictionary:
 		"next_tower": game._next_tower, "next_enemy": game._next_id,
 		"towers": [], "wrecks": []
 	}
+	if game.challenge:
+		result.restriction = game.restriction
 	if game.fan.has("angle"):
 		result.fan_angle = game.fan.angle
 	for t in game.towers:
@@ -327,7 +399,7 @@ static func _known_leak(game: Game, name: Variant) -> bool:
 	return false
 
 
-static func _decode(data: Dictionary, stars := 0, version := VERSION) -> Game:
+static func _decode(data: Dictionary, stars := 0, version := VERSION, unlocked := false) -> Game:
 	# Pre-campaign checkpoints omit setup, special actions and wreck grade.
 	if not _whole(data.get("stop", 0), 0, playable_count() - 1) or not _whole(data.get("mode", 1), 0, Game.MODES.size() - 1):
 		return null
@@ -336,7 +408,13 @@ static func _decode(data: Dictionary, stars := 0, version := VERSION) -> Game:
 	var kit := int(data.get("fitting", 0))
 	if stars < FITTING_STARS[kit]:
 		return null
-	var game := Game.new(int(data.get("stop", 0)), int(data.get("mode", 1)), kit)
+	var challenge: Variant = data.get("challenge", false)
+	if not challenge is bool or (challenge and (version < 4 or not unlocked)):
+		return null
+	var game := Game.new(int(data.get("stop", 0)), int(data.get("mode", 1)), kit, {}, challenge)
+	# Use the map's own restriction. A flipped flag must not relabel a run.
+	if data.get("restriction", "") != game.restriction:
+		return null
 	return _restore_build(game, data, version < 4)
 
 
@@ -386,7 +464,10 @@ static func _restore_build(game: Game, data: Dictionary, legacy := false) -> Gam
 		return null
 	var paid := 0
 	for i in int(count):
-		paid += game.repair_cost()
+		var cost := game.repair_cost()
+		if cost <= 0:
+			return null
+		paid += cost
 		game.repairs += 1
 	if accounts.repairs != paid:
 		return null
@@ -470,6 +551,6 @@ static func _restore_build(game: Game, data: Dictionary, legacy := false) -> Gam
 			return null
 		game.pickups.rebuilt = int(state.get("rebuilds", 0))
 		game.pickups.stolen -= game.pickups.rebuilt
-	if not game.rules.decode(game, state.duplicate(true)):
+	if not game.rules.decode(game, state.duplicate(true)) or not _valid_restriction(game):
 		return null
 	return game

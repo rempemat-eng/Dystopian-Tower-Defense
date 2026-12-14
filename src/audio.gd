@@ -16,6 +16,7 @@ const COAST := [
 	preload("res://art/music/slack_water.ogg"),
 	preload("res://art/music/breakers.ogg"),
 ]
+const OUTFALL := preload("res://art/music/outfall.ogg")
 const SCORES := {"deadwater": THEMES, "limekiln": QUARRY, "salt": EXCHANGE, "coast": COAST}
 const RATE := 18000
 const COOLDOWN_MS := {
@@ -127,14 +128,15 @@ func _music_db() -> float:
 func _load_score() -> void:
 	_music.stop()
 	_site = _next_site
-	var pair: Array = SCORES[_site]
+	var pair: Array = [OUTFALL] if _site == "outfall" else SCORES[_site]
 	_score = AudioStreamSynchronized.new()
 	_score.stream_count = pair.size()
 	for i in pair.size():
 		_score.set_sync_stream(i, pair[i])
 	_fade_seconds = 120.0 / pair[0].bpm
 	_blend = 1.0 if _phase == "wave" else 0.0
-	_score.set_sync_stream_volume(0 if _phase == "wave" else 1, -100)
+	if pair.size() == 2:
+		_score.set_sync_stream_volume(0 if _phase == "wave" else 1, -100)
 	_gain = 0.0
 	_music.stream = _score
 	_music.volume_db = _music_db()
@@ -142,8 +144,12 @@ func _load_score() -> void:
 
 func sync_music(phase: String, paused: bool, map_id: String = "") -> void:
 	_phase = phase
-	_paused = paused
-	_next_site = map_id if phase != "menu" and map_id in SCORES else "deadwater"
+	if phase in ["ending", "credits"]:
+		_paused = false
+		_next_site = "outfall"
+	else:
+		_paused = paused
+		_next_site = map_id if phase != "menu" and map_id in SCORES else "deadwater"
 	if _site != _next_site and (_muted or not _music.playing or _music_level == 0):
 		_load_score()
 	if not _muted and _music_level > 0 and not _music.playing:

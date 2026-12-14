@@ -5,8 +5,20 @@ const Map=preload("res://src/map.gd")
 const STOPS:=["DEADWATER PASS","LIMEKILN CUT","SALT EXCHANGE","LOW TIDE WORKS"]
 const JOINTS:=[Vector2(168,359),Vector2(476,245),Vector2(792,359),Vector2(1101,245)]
 const MODES:=["RELIEF","STANDARD","DROUGHT"]
-const FITS:=["STOCK","WIDE SPILL","SAFETY CABLE"]
-const PRICE:=[0,2,4]
+const FITS:=["STOCK","WIDE SPILL","SAFETY CABLE","BACKFLUSH","QUICK WINCH","RESERVE TANK"]
+const PRICE:=preload("res://src/profile.gd").FITTING_STARS
+const CHALLENGES:={
+	"deadwater":"32 hand pickups",
+	"limekiln":"Fan direction locked",
+	"salt":"Pad 02 closed",
+	"coast":"No sump pump"
+}
+const ORDERS:={
+	"deadwater":"Bank 32 wrecks by hand.",
+	"limekiln":"Hold with a fixed fan.",
+	"salt":"Build around the closed pad.",
+	"coast":"Hold without the sump pump."
+}
 const RULES:=["53% HP   /   Free first spill   /   3 s hooks","1 water per spill   /   2 s hooks   /   20 water","15 water  /  Escorts  /  Spill on boss warning"]
 const SHADE:=0x442737
 const IRON:=0x2c1f2c
@@ -615,14 +627,19 @@ func _lighthouse():
 
 func _water_main():
 	_at()
-	var wet:=_points([-20,394,46,358,168,359,244,355,303,309,323,255,372,241,476,245])
-	var dry:=_points([476,245,590,244,637,271,652,321,708,356,792,359,882,350,936,296,952,268,986,244,1101,245])
-	for path in [wet,dry]:
+	var reaches:=[
+		_points([-20,394,46,358,168,359]),
+		_points([168,359,244,355,303,309,323,255,372,241,476,245]),
+		_points([476,245,590,244,637,271,652,321,708,356,792,359]),
+		_points([792,359,882,350,936,296,952,268,986,244,1101,245])
+	]
+	for reach in reaches.size():
+		var path:PackedVector2Array=reaches[reach]
 		h.draw_polyline(path,_tint(SHADE),23)
 		h.draw_polyline(path,_tint(0xaa4a2d),17)
 		h.draw_polyline(path,_tint(0xffad58),11)
 		h.draw_polyline(path,_tint(0x81413c),7)
-		if path==wet: h.draw_polyline(path,_tint(TEAL),6)
+		if reach<Map.MAPS.size(): h.draw_polyline(path,_tint(TEAL),6)
 		for i in range(1,path.size()):
 			var v:Vector2=path[i]-path[i-1]
 			var u:=v.normalized()
@@ -639,7 +656,7 @@ func _water_main():
 				h.draw_line(p-n*13,p+n*13,_tint(IRON),10)
 				h.draw_line(p-n*10,p+n*9,_tint(0x9c5850),5)
 				h.draw_line(p-n*3,p+n*9,_tint(CREAM),5)
-			if path==wet:
+			if reach<Map.MAPS.size():
 				var point:Vector2=path[i-1]+v*(.16+fmod(age*.6,.60))
 				h.draw_line(point,point+u*9,h.CHALK,4)
 
@@ -657,7 +674,7 @@ func _route():
 	h.label(1047,49,_star_count(h.app.profile.total_stars()),19,h.CHALK,71,h.heavy)
 	h._key("resume",Rect2(1132,17,129,50),h.BASE)
 	h.label(1132,50,"BACK",21,h.CHALK,129,h.heavy)
-	for i in 4: _stop(i)
+	for i in JOINTS.size(): _stop(i)
 	_footer()
 
 func _stop(i:int):
@@ -683,6 +700,8 @@ func _stop(i:int):
 	h.label(x-25,y+8,"%02d"%(i+1),19,h.GOLD if chosen else h.CHALK,50,h.heavy)
 	var text:Color=h.STAMP if chosen else h.CHALK
 	h.label(x-121,y+48,STOPS[i],22,text,242,h.heavy)
+	if h.app.profile.challenge_wins(i)>0:
+		_flag(Vector2(x+100,y+38),h.STAMP if chosen else h.AQUA)
 	var best:Dictionary=h.app.profile.best_for(i)
 	for n in 3:
 		if chosen: h.draw_circle(Vector2(x-95+n*21,y+65),11,h.STAMP)
@@ -723,10 +742,20 @@ func _footer():
 	h.label(28,y+42,STOPS[stop],25,h.IVORY,-1,h.heavy)
 	h.label(28,y+67,"10 WAVES     /     %d WATER     /     160 SCRAP"%(15 if mode==2 else 20),17,h.SUB)
 	var site:Dictionary=Map.MAPS[stop].definition()
-	var goals:=["Hold the depot","Keep at least %d water"%site.star_water,site.objective.capitalize()]
-	for i in 3:
-		h._star(Vector2(39,y+94+i*33),10,true)
-		h.label(62,y+101+i*33,goals[i],20,h.CHALK,-1,h.book)
+	var available:bool=h.app.profile.can_challenge(stop)
+	var challenge:bool=available and h.app.challenge
+	var restriction:String=CHALLENGES[site.id]
+	if challenge:
+		var wins:int=h.app.profile.challenge_wins(stop)
+		_flag(Vector2(40,y+97),h.AQUA)
+		h.label(62,y+102,"CHALLENGE  /  %d WIN%s"%[wins,"" if wins==1 else "S"],19,h.AQUA,-1,h.heavy)
+		h.label(28,y+137,ORDERS[site.id],21,h.CHALK,-1,h.book)
+		h.label(28,y+169,"Challenge runs award no stars.",18,h.SUB,-1,h.book)
+	else:
+		var goals:=["Hold the depot","Keep at least %d water"%site.star_water,site.objective.capitalize()]
+		for i in 3:
+			h._star(Vector2(39,y+94+i*33),10,true)
+			h.label(62,y+101+i*33,goals[i],20,h.CHALK,-1,h.book)
 	var width:=b-a-40
 	h.label(a+20,y+34,"DIFFICULTY",18,h.IVORY,-1,h.heavy)
 	var record:=_hardest(h.app.profile.best_for(stop))
@@ -740,19 +769,43 @@ func _footer():
 		h._key("mode"+str(i),r,h.IRON,active)
 		h.label(r.position.x+14,r.position.y+27,MODES[i],19,text,-1,h.heavy)
 		var rule:String=RULES[i]
+		if i==0:rule=rule.replace("53%",str(site.equipment.get("relief",53))+"%")
+		if i==1 and h.app.fitting==3:rule=rule.replace("1 water","2 water")
 		if i==2:rule=site.equipment.get("hard_rule",rule)
 		h.label(r.position.x+118,r.position.y+27,rule,17,text,-1,h.book)
-	h.label(b+21,y+34,"FITTING",18,h.IVORY,-1,h.heavy)
 	var span:=w-b-48
-	var fit:int=h.app.fitting
-	h._key("shop",Rect2(b+21,y+46,span,62),h.IRON)
-	_spanner(Vector2(b+53,y+77))
-	h.label(b+89,y+72,"WORKSHOP",20,h.CHALK,-1,h.heavy)
-	h.label(b+89,y+94,FITS[fit],17,h.IVORY)
-	h._triangle(Vector2(w-52,y+76),8,h.CHALK)
-	h._key("depart",Rect2(b+21,y+119,span,66),h.GOLD)
-	h.label(b+21,y+162,"START RUN",27,h.STAMP,span-21,h.heavy)
-	h._triangle(Vector2(w-65,y+151),11,h.STAMP)
+	var x:=b+21
+	_challenge(Rect2(x,y+14,span,53),available,challenge,restriction)
+	h._key("shop",Rect2(x,y+75,span,52),h.IRON)
+	_spanner(Vector2(x+28,y+101))
+	h.label(x+57,y+97,"WORKSHOP",19,h.CHALK,-1,h.heavy)
+	h.label(x+57,y+116,FITS[h.app.fitting],17,h.IVORY)
+	h._triangle(Vector2(w-49,y+101),8,h.CHALK)
+	h._key("depart",Rect2(x,y+136,span,52),h.GOLD)
+	h.label(x,y+170,"START CHALLENGE" if challenge else "START RUN",23,h.STAMP,span-21,h.heavy)
+	h._triangle(Vector2(w-51,y+162),9,h.STAMP)
+
+func _flag(p:Vector2,paint:Color):
+	h.draw_line(p+Vector2(-8,-11),p+Vector2(-8,12),paint,3)
+	h.draw_colored_polygon([p+Vector2(-6,-11),p+Vector2(13,-11),p+Vector2(8,-4),
+		p+Vector2(13,3),p+Vector2(-6,3)],paint)
+
+func _challenge(r:Rect2,available:bool,active:bool,rule:String):
+	var x:=r.position.x
+	var y:=r.position.y
+	if not available:
+		h._enamel(r,h.WELL)
+		_lock(Vector2(x+28,y+27))
+		h.label(x+57,y+23,"CHALLENGE",19,h.SUB,-1,h.heavy)
+		h.label(x+57,y+42,"Clear this stop to unlock",17,h.SUB,-1,h.book)
+		return
+	h._key("challenge",r,h.IRON,active)
+	var paint:Color=h.STAMP if active else h.CHALK
+	_flag(Vector2(x+28,y+26),h.STAMP if active else h.AQUA)
+	h.label(x+57,y+23,"CHALLENGE",19,paint,-1,h.heavy)
+	h.label(x+57,y+42,rule,17,paint,-1,h.book)
+	h.slab(Rect2(r.end.x-57,y+8,44,20),h.STAMP if active else h.WELL)
+	h.label(r.end.x-57,y+24,"ON" if active else "OFF",15,h.GOLD if active else h.PAPER,44,h.heavy)
 
 func _spanner(p:Vector2):
 	var d:=Vector2(11,-11)
@@ -763,60 +816,65 @@ func _spanner(p:Vector2):
 	h.draw_line(p+d,p+d*1.84,h.IRON,9)
 
 const NOTES:=[
-	["Standard spill lasts 5 s in a 4 m radius.","Blue valves give 10 s in a 5.5 m radius.","Sorting tray prepays two wreck passes."],
-	["50% more reach for half the time.","Road    /    6 m for 2.5 s","Blue valve    /    8.25 m for 5 s"],
-	["Pickers need 1.5 s longer to hook","within range of a Sorting tray.","Its wrecks lose both prepaid passes."]
+	["Spill for 5 s in a 4 m radius.","Valves give 10 s in a 5.5 m radius.","Sorting trays prepay two passes."],
+	["50% wider spills for half the time.","Roads    /    6 m for 2.5 s","Valves    /    8.25 m for 5 s"],
+	["Sorting trays delay Picker hooks","by 1.5 s within range. Their wrecks","lose both prepaid passes."],
+	["Double the spill duration.","10 s on roads, 20 s on valves.","Each spill costs 2 water."],
+	["Tow reels take 1 s per wreck.","Reels collect up to 18 scrap.","Manual salvage pays in full."],
+	["Repair the depot for 40 scrap","instead of 80. You can only","repair once per run."]
 ]
 
 func _shop():
-	var stars:int=h.app.profile.total_stars()
-	h._fascia(Rect2(118,74,1044,572),"WORKSHOP",_star_count(stars))
-	h.label(151,189,"Fit one part before departure. Swaps are free and you keep your stars.",21,h.CHALK,-1,h.book)
-	for i in 3:
-		_fitting(i,stars)
-	h.label(152,605,"EQUIPPED     /     "+FITS[h.app.fitting],19,h.IVORY,-1,h.heavy)
-	h.button("route",786,577,340,"BACK TO THE LINE",true)
+	h._fascia(Rect2(111,63,1058,594),"WORKSHOP",_star_count(h.app.profile.total_stars()))
+	h.label(139,169,"Choose one fitting. Swap it freely before departure. You keep your stars.",20,h.CHALK,-1,h.book)
+	for i in FITS.size():
+		_fitting(i)
+	h.label(139,623,"EQUIPPED     /     "+FITS[h.app.fitting],19,h.IVORY,-1,h.heavy)
+	h.button("route",806,596,334,"BACK TO THE LINE",true)
 
-func _fitting(i:int,stars:int):
-	var x:=151+i*332
+func _fitting(i:int):
+	var x:=136+i%2*512
+	var y:=185+floori(i/2.)*135
 	var active:bool=h.app.fitting==i
-	var locked:bool=stars<PRICE[i]
-	var card:=Rect2(x,210,312,346)
+	var locked:bool=not h.app.profile.can_fit(i)
+	var card:=Rect2(x,y,496,123)
 	var hot:bool=not locked and h._register("fit"+str(i),card)
-	h._enamel(card,h.IRON.lightened(.12) if hot else h.IRON)
-	if active: h.slab(card.grow(-1),h.GOLD)
-	h.slab(card.grow(-4),h.BASE)
-	h.slab(Rect2(x+8,218,296,144),h.WELL)
-	_blueprint(Vector2(x+156,290),i)
-	h.label(x,395,FITS[i],25,h.CHALK,312,h.heavy)
-	for j in 3:
-		h.label(x,425+j*23,NOTES[i][j],18,h.PAPER,312,h.book)
-	var button:=Rect2(x+11,493,290,51)
+	h._enamel(card,h.GOLD if active else h.IRON)
+	h.slab(card.grow(-4 if active else -2),h.IRON if hot else h.BASE)
+	h.slab(Rect2(x+9,y+9,157,105),h.WELL)
+	_blueprint(Vector2(x+87,y+61),i)
+	h.label(x+179,y+32,FITS[i],21,h.CHALK,-1,h.heavy)
+	for j in NOTES[i].size():
+		h.label(x+179,y+59+j*22,NOTES[i][j],18,h.SUB if locked else h.PAPER,-1,h.book)
+	var button:=Rect2(x+366,y+11,116,30)
 	h._enamel(button,h.WELL if locked else (h.GOLD if active else h.IVORY))
 	if locked:
-		_lock(Vector2(x+55,519))
-		h.label(x,526,"UNLOCK AT %d STARS"%PRICE[i],19,h.SUB,312,h.heavy)
+		_lock(Vector2(x+385,y+25))
+		h.label(x+397,y+32,"%d STARS"%PRICE[i],17,h.SUB,80,h.heavy)
+	elif active:
+		h.draw_polyline([Vector2(x+378,y+25),Vector2(x+383,y+30),Vector2(x+392,y+19)],h.STAMP,3)
+		h.label(x+395,y+32,"FITTED",17,h.STAMP,78,h.heavy)
 	else:
-		h.label(x,526,"EQUIPPED" if active else "FIT PART",20,h.STAMP,312,h.heavy)
-		if active:
-			h.draw_polyline([Vector2(x+50,517),Vector2(x+57,524),Vector2(x+69,510)],h.STAMP,5)
+		h.label(x+366,y+32,"FIT PART",17,h.STAMP,116,h.heavy)
 
 func _blueprint(center:Vector2,id:int):
-	# Isolate model coordinates. Restore the UI transform before placing hits.
-	h.draw_set_transform_matrix(h._zone*Transform2D(0,center))
+	# Each drawing shares the workshop's scale and its own centre.
+	var scale:=.61 if id==1 else .69
+	h.draw_set_transform_matrix(h._zone*Transform2D(0,Vector2.ONE*scale,0,center))
 	_dot(0x453033,0,0,65)
 	h.draw_arc(Vector2.ZERO,64,0,TAU,64,h.EDGE,2)
 	for i in 24:
 		var dir:=Vector2.from_angle(i*TAU/24)
-		h.draw_line(dir*56,dir*64,h.EDGE,1)
+		h.draw_line(dir*56,dir*64,h.EDGE,2)
 	for side in [-1,1]:
-		_l(0x684436,1,[93*side,0,132*side,0])
-		for x in [100,110,120,130]: _rect(0x684436,x*side,-4,1,8)
-		for y in [-59,59]: h._stud(134*side,y)
+		for y in [-58,58]: h._stud(96*side,y)
 	match id:
 		0: _gate()
 		1: _split()
 		2: _cable()
+		3: _backflush()
+		4: _winch()
+		5: _tank()
 	h.draw_set_transform_matrix(h._zone)
 
 func _wheel(x:int,y:int,r:int):
@@ -905,19 +963,101 @@ func _cable():
 	_l(0xfff1c9,4,[74,3,74,23,64,35,49,33,42,25])
 	_p(0xffe8bb,[35,18,46,7,48,18])
 
+func _backflush():
+	# Return bend and paired check valves. The white arrows follow the water.
+	var bend:=[-88,15,-88,-14,-61,-41,61,-41,88,-14,88,15]
+	_l(IRON,34,bend)
+	_l(0xaf4022,25,bend)
+	_l(0xe28242,19,bend)
+	_l(0xffdb7f,7,[-94,11,-94,-16,-62,-48,62,-48,94,-16,94,10])
+	for i in [-1,1]:
+		_rect(IRON,88*i-22,1,44,21)
+		_rect(0xee6936,88*i-18,5,36,12)
+		_rect(CREAM,88*i-15,5,9,12)
+		_l(0x558d90,11,[88*i,22,88*i,29,74*i,43,47*i,43])
+		_l(TEAL,5,[88*i,22,88*i,29,74*i,43,47*i,43])
+		_p(TEAL,[52*i,31,34*i,43,52*i,55])
+		_rect(IRON,42*i-6,-61,12,38)
+		_rect(CREAM,42*i-4,-56,8,30)
+	_rect(IRON,-30,-45,60,93)
+	_rect(0xb34a28,-25,-38,50,81)
+	_rect(0xf98a3a,-25,-38,50,58)
+	_wheel(0,-16,24)
+	h._drop(Vector2(0,30),h.AQUA)
+
+func _winch():
+	# Fast reel with a caged flywheel, cable drum and foot brake.
+	_rect(IRON,-94,36,180,20)
+	_rect(0xde6230,-90,40,171,10)
+	_rect(IRON,-55,-34,132,65)
+	for i in 8:
+		var x:=10+i*9
+		_l(0x795144,9,[x,-30,x-6,29])
+		_l(CREAM,4,[x-2,-30,x-8,28])
+	_rect(IRON,69,-44,19,85)
+	_rect(0xe45327,72,-39,12,76)
+	_rect(CREAM,72,-34,5,35)
+	_l(0x926044,8,[57,15,91,15,105,0])
+	h.nut(78,15,8,h.GOLD)
+	_dot(IRON,-29,-5,54)
+	for i in 12:
+		var dir:=Vector2.from_angle(i*PI/6)
+		h.draw_line(Vector2(-29,-5)+dir*46,Vector2(-29,-5)+dir*57,h.IVORY,9)
+	_dot(0xdb5d30,-29,-5,47)
+	_dot(0xef983e,-29,-5,40)
+	_dot(IRON,-29,-5,35)
+	h.draw_arc(Vector2(-29,-5),29,-1.3,1.7,18,h.AQUA,4)
+	_p(0xffe89a,[-28,-34,-11,-34,-27,-10,-11,-10,-38,26,-31,1,-48,1])
+	for i in 3:
+		_rect(TEAL,-108+i*6,-22+i*16,26-i*4,6)
+
+func _tank():
+	# Riveted pressure vessel with a sight glass and a single repair hose.
+	_l(IRON,22,[-40,-1,-77,-1,-89,11,-89,41])
+	_l(0xd56b37,14,[-40,-1,-77,-1,-89,11,-89,41])
+	_l(CREAM,4,[-40,-5,-78,-5,-93,9,-93,38])
+	_rect(IRON,-104,32,30,16)
+	_rect(0xf28e43,-100,35,22,8)
+	for x in [-31,33]:
+		_rect(IRON,x-10,28,20,29)
+		_rect(0xa85e41,x-6,38,12,15)
+	_p(IRON,[-62,-24,-46,-41,47,-41,62,-25,62,20,46,40,-46,40,-62,21])
+	_p(0x286771,[-56,-21,-43,-36,44,-36,56,-22,56,18,44,34,-44,34,-56,18])
+	_p(0x41a9a3,[-56,-21,-43,-36,43,-36,56,-22,56,10,-56,10])
+	_rect(0xabeee1,-48,-26,97,7)
+	for x in [-39,39]:
+		_rect(IRON,x-9,-40,18,78)
+		_rect(0xca6b30,x-6,-35,12,68)
+		_rect(CREAM,x-6,-28,12,8)
+		h.nut(x,20,6,h.IVORY)
+	_rect(IRON,-11,-58,22,20)
+	_rect(0xe25527,-24,-61,48,11)
+	_rect(CREAM,-18,-60,31,4)
+	_rect(0xfff9d5,-6,-19,12,37)
+	_rect(0xfff9d5,-18,-7,36,12)
+	_l(IRON,12,[58,9,81,9,81,-21])
+	_l(0xe6963d,6,[58,9,81,9,81,-21])
+	_dot(IRON,81,-28,24)
+	_dot(CREAM,81,-28,18)
+	h.draw_arc(Vector2(81,-28),13,-2.8,-.4,12,h.STAMP,4)
+	h.draw_line(Vector2(81,-28),Vector2(91,-42),h.RUST,4)
+	_dot(IRON,81,-28,4)
+
 func badge(hud):
 	var stars:int=hud.app.profile.total_stars()
 	if not stars: return
-	hud._space(Vector2(1230,675),hud.ui_zoom())
-	hud._enamel(Rect2(924,565,306,46+32*Map.MAPS.size()),hud.BASE)
-	hud.label(944,591,"CAMPAIGN",18,hud.GOLD,-1,hud.heavy)
-	hud.label(1116,591,_star_count(stars),18,hud.GOLD,94,hud.heavy)
-	hud.box(944,600,264,1,hud.EDGE)
+	var height:=46+32*Map.MAPS.size()
+	var top:=691-height
+	hud._space(Vector2(1230,691),hud.ui_zoom())
+	hud._enamel(Rect2(924,top,306,height),hud.BASE)
+	hud.label(944,top+26,"CAMPAIGN",18,hud.GOLD,-1,hud.heavy)
+	hud.label(1116,top+26,_star_count(stars),18,hud.GOLD,94,hud.heavy)
+	hud.box(944,top+35,264,1,hud.EDGE)
 	for i in Map.MAPS.size():
 		var best:Dictionary=hud.app.profile.best_for(i)
-		hud.label(944,625+31*i,STOPS[i],18,hud.CHALK,-1,hud.font)
+		hud.label(944,top+60+31*i,STOPS[i],18,hud.CHALK,-1,hud.font)
 		for n in 3:
-			hud._star(Vector2(1135+n*29,618+31*i),11,n<best.stars)
+			hud._star(Vector2(1135+n*29,top+53+31*i),11,n<best.stars)
 
 func _star_count(value:int)->String:
 	return "1 STAR" if value==1 else "%d STARS"%value

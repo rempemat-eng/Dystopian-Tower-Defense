@@ -27,6 +27,7 @@ func check(ok:bool,what:String):
 
 func run(stop:int,mode:int):
 	var active_wins:=0
+	var banks:=[]
 	var passive_wins:=0
 	var common:=Game.new(stop).tower_types()
 	var plans:Dictionary=[D.PLANS,D.QUARRY,D.SALT,D.COAST][stop]
@@ -46,7 +47,10 @@ func run(stop:int,mode:int):
 			if g.phase=="won":passive_wins+=1
 			if mode!=0:check(g.phase=="lost" and g.wave<=8,name+" passive defence overrun")
 		elif g.phase=="won":
-			if stop==2 and mode==1:check(g.water in range(5,15+g.repairs) and d.elapsed>=720 and d.elapsed<=900,name+" water and duration")
+			if mode==1:
+				check(d.elapsed>=720 and d.elapsed<=900,name+" duration")
+				if stop in [2,3]:check(g.water>=5 and g.water<=14+g.repairs,name+" water after repairs")
+				banks.append(g.scrap)
 			active_wins+=1
 			if mode==1:
 				for type in common.duplicate():
@@ -54,6 +58,9 @@ func run(stop:int,mode:int):
 			if mode==2:check(d.spills>0 and l.salvage>300,name+" salvage and water both in play")
 		elif mode==1:
 			check(false,name+" expected a Standard clear")
-	if mode==1:check(common.is_empty(),"No universal tower in the six clears. Remaining "+str(common))
+	if mode==1:
+		banks.sort()
+		check(banks.size()==6 and banks[2]+banks[3]<200,"Typical closing balance stays below 100")
+		check(common.is_empty(),"No universal tower in the six clears. Remaining "+str(common))
 	if mode==0:check(passive_wins>=1 and active_wins>=4,"Relief forgives missed actions")
 	if mode==2:check(active_wins>=(4 if stop==2 else 1) and active_wins<ACTIVE[stop].size(),"Drought rewards preparation")

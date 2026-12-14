@@ -124,7 +124,8 @@ func _draw():
 		box(0,0,1280,720,Color("160f20af"))
 		_space(CENTER,ui_zoom())
 		match app.modal:
-			"help": guide()
+			"help":
+				if not app.guide:guide()
 			"ledger": ledger()
 			"settings": settings()
 			"pause": pause_panel()
@@ -135,7 +136,7 @@ func _draw():
 		dock()
 		if not app.tutor.practicing():
 			if game.mode==0:_preview()
-			if game.wave>1 or game.wrecks or game.map.equipment.has("tool"): _crew()
+			if game.challenge or game.wave>1 or game.wrecks or game.map.equipment.has("tool"): _crew()
 		elif app.lesson in ["lift","pump"]:_crew()
 		if app.lesson=="" and not app.aiming: hint()
 	_space()
@@ -146,8 +147,12 @@ func tool_status() -> String:
 func _crew():
 	_space(Vector2.ZERO,ui_zoom())
 	var y:=85 if game.mode==0 else 48
-	_key("sweep",Rect2(7,y,143,29),IRON,game.sweep)
-	label(7,y+20,"[V]   CREW   "+("ON" if game.sweep else "OFF"),16,STAMP if game.sweep else PAPER,143,heavy)
+	if game.restriction=="manual":
+		slab(Rect2(7,y,143,29),WELL,3)
+		label(7,y+20,"%d / %d BY HAND"%[game.pickups.saved,game.map.equipment.quota],16,GOLD,143,heavy)
+	else:
+		_key("sweep",Rect2(7,y,143,29),IRON,game.sweep)
+		label(7,y+20,"[V]   CREW   "+("ON" if game.sweep else "OFF"),16,STAMP if game.sweep else PAPER,143,heavy)
 	if game.map.equipment.has("tool"):
 		var tool:Dictionary=game.map.equipment.tool
 		var state:="PICK" if app.lifting else tool_status()
@@ -170,15 +175,15 @@ func _crew():
 	_space()
 
 func repair_status() -> String:
-	if game.repairs>=Game.REPAIR_PRICES.size():return "USED"
+	if game.repairs>=game.repair_limit():return "USED"
 	if game.water>=game.starting_water():return "FULL"
 	return str(game.repair_cost())
 
 func repair_hint() -> String:
-	if game.repairs>=Game.REPAIR_PRICES.size():return "All three depot repairs used this run."
+	if game.repairs>=game.repair_limit():return "All depot repairs used this run."
 	if game.water>=game.starting_water():return "Depot full    /    Holds %d water"%game.starting_water()
 	var cost:int=game.repair_cost()
-	var text:="Repair %d of %d    /    Spend %d scrap to restore 1 water"%[game.repairs+1,Game.REPAIR_PRICES.size(),cost]
+	var text:="Repair %d of %d    /    Spend %d scrap to restore 1 water"%[game.repairs+1,game.repair_limit(),cost]
 	if game.scrap<cost:text+="    /    Need %d more scrap"%(cost-game.scrap)
 	return text
 
@@ -187,7 +192,7 @@ func _repair_plate(x:int,y:int):
 	_key("repair",Rect2(x,y,200,29),AQUA if ready else IRON)
 	label(x+10,y+20,"[J]  +1 WATER",16,STAMP if ready else SUB,-1,heavy)
 	# Three punched slots mark repairs remaining on this run.
-	for i in Game.REPAIR_PRICES.size():
+	for i in game.repair_limit():
 		var center:=Vector2(x+106+i*8,y+14)
 		draw_line(center+Vector2(1,-6),center+Vector2(-2,6),STAMP if i<game.repairs else CHALK,4)
 	slab(Rect2(x+133,y+4,62,20),WELL,3)
@@ -229,8 +234,13 @@ func title():
 	var actions:=["route","play","help","settings","quit"]
 	var titles:=["CAMPAIGN","QUICK PLAY","FIELD GUIDE","SETTINGS","QUIT"]
 	if app.has_save:
-		actions.insert(1,"continue")
-		titles.insert(1,"CONTINUE")
+		actions.insert(0,"continue")
+		titles.insert(0,"CONTINUE")
+	elif not app.profile.seen_intro and not app.profile.total_stars():
+		actions[0]="play"
+		actions[1]="route"
+		titles[0]="BEGIN AT DEADWATER"
+		titles[1]="CAMPAIGN"
 	var y:=350
 	for i in actions.size():
 		var key:String=actions[i]
@@ -239,13 +249,15 @@ func title():
 		label(83,y+29,titles[i],23,DARK if i==0 else PAPER,-1,heavy)
 		if key=="continue" and app.save_wave>0:
 			var site:String=["PASS","CUT","SALT","WORKS"][app.profile.checkpoint.get("stop",0)]
-			label(184,y+27,"%s  /  WAVE %02d"%[site,app.save_wave],15,GOLD,110)
+			label(184,y+27,"%s  /  WAVE %02d"%[site,app.save_wave],15,DARK,110)
 		if i==0 or controls[key].has_point(app.cursor):
 			_triangle(Vector2(306+(5 if controls[key].has_point(app.cursor) else 0),y+20),10,DARK if i==0 else GOLD)
 		y+=46
 	_key("sound",Rect2(66,y+9,101,32),BASE)
 	label(66,y+31,"SOUND   "+("OFF" if app.muted else "ON"),15,PAPER,101)
-	label(181,y+31,"/    V0.7",16,PAPER)
+	_key("credits",Rect2(177,y+9,159,32),BASE)
+	label(177,y+31,"ENDING  /  CREDITS" if app.profile.seen_ending else "CREDITS",15,PAPER,159)
+	label(350,y+31,"V0.8",16,PAPER)
 	survey.badge(self)
 
 static func vehicle_slot(spec:Dictionary)->int:
@@ -558,10 +570,10 @@ func can_spill() -> bool:
 	return game.phase=="wave" and game.charged and (game.water>1 or game.free_spill)
 
 func spill_status() -> String:
-	if game.water<=1 and not game.free_spill: return "LAST WATER"
+	if game.water<=game.spill_cost(): return "LAST WATER"
 	if game.phase!="wave": return "IN WAVE"
 	if not game.charged: return "SPENT"
-	return "AIM AT ROAD" if app.spilling else ("B    /    FREE" if game.free_spill else "B    /    1 WATER")
+	return "AIM AT ROAD" if app.spilling else ("B    /    FREE" if game.free_spill else "B    /    %d WATER"%game.spill_cost())
 
 func priority_hint(t:Dictionary) -> String:
 	match t.type:
@@ -579,7 +591,7 @@ func wreck_hint(wreck:Dictionary) -> String:
 	if wreck.get("owner",-1)>=0:
 		if not game.rules.can_collect(game,wreck):return "Rebuilding    /    Use water or stop the flatbed before the load is lost"
 		return "Picker attaching    /    Click now for %d scrap or break the hook with the Spillway"%wreck.value
-	if wreck.get("reeling",-1)>=0: return "Reeling    /    %.1f s left    •    Click to take %d scrap now"%[Game.REEL_SECONDS-wreck.wound,wreck.value]
+	if wreck.get("reeling",-1)>=0: return "Reeling    /    %.1f s left    •    Click to take %d scrap now"%[game.reel_seconds()-wreck.wound,wreck.value]
 	if game.sweep and game.phase=="wave":
 		if game.contested(wreck):return "Crew waiting    /    Click now for %d scrap"%wreck.value
 		return "Crew arriving in %.1f s    /    Click for %d scrap"%( [(Game.SWEEP_SECONDS-wreck.get("safe_time",0.)),wreck.value] )
@@ -708,7 +720,7 @@ func hint():
 	elif key=="help":
 		msg="H    /    Field guide"
 	elif key=="reel":
-		msg="R    /    Wind in a loose wreck in range after 2.25 s. Pickers interrupt. Click early to beat a crush."
+		msg="R    /    Quick winch    •    1 s for 18 scrap. Click first for full value." if game.fitting==4 else "R    /    Reel in one loose wreck in 2.25 s. Pickers interrupt. Click early to beat a crush."
 	elif key=="priority":
 		var t:Dictionary=game.tower_at(app.selected)
 		msg=priority_hint(t)+"Then first, last, strongest or weakest by current HP"
@@ -719,7 +731,7 @@ func hint():
 			tint=ORANGE
 	elif key=="spill":
 		msg="One spill per wave    /    Cut cables, stop rams, slow traffic 70%%    /    %s s on road, %s s on blue grates"%[game.spill_seconds(false),game.spill_seconds(true)]
-		if game.water<=1 and not game.free_spill: msg="Keep the last water in the depot"
+		if game.water<=game.spill_cost(): msg="Keep the last water in the depot"
 		elif not game.charged: msg="Spillway recharges next wave"
 		tint=GOLD
 	elif key=="sell":
@@ -728,7 +740,7 @@ func hint():
 		msg="Sump pump    /    Choose bank 1, 2 or 3 to dry for 16 s. Spillway stays active." if game.rules.has_method("pump") else "Yard crane    /    Choose a loose wreck for 42 scrap    /    Lifting clears the jam"
 	elif app.spilling:
 		var point:=Map.ground(app.cursor-app.layer.position)
-		msg=("Click the road for a free spill" if game.free_spill else "Click the road to release 1 water")+"    /    Esc to cancel"
+		msg=("Click the road for a free spill" if game.free_spill else "Click the road to release %d water"%game.spill_cost())+"    /    Esc to cancel"
 		tint=GOLD
 		if app.on_board(app.cursor):
 			if game.map.valve(point)>=0:
@@ -828,13 +840,17 @@ func behavior(i:int) -> String:
 	return BEHAVIOR[vehicle_slot(spec)-5] if vehicle_slot(spec)<12 else ""
 
 func guide():
-	frame(175,58,930,603,"FIELD GUIDE     /     "+game.map.title.to_upper())
+	frame(175,58,930,603,"QUICK HELP     /     "+game.map.title.to_upper())
+	button("catalog",734,71,219,"L    /    FIELD GUIDE")
 	button("resume",963,71,118,"BACK")
 	var step:=58 if game.convoy.size()==8 else 66
 	for i in game.convoy.size():
 		var y:int=124+i*step
 		var spec:Dictionary=game.convoy.values()[i]
 		if i%2==0: box(196,y,456,step-1,WELL)
+		if not app.profile.knows("v:"+spec.get("machine",spec.type)):
+			label(270,y+36,"NOT YET SEEN",16,SUB)
+			continue
 		portrait(vehicle_slot(spec),196,y,step-1)
 		var heading:=vehicle_name(spec).to_upper()
 		label(270,y+23,heading,19,ICE if spec.type=="kite" else GOLD)
@@ -858,7 +874,7 @@ func ledger_rows() -> Array:
 	return [["Opening stock",Game.START_SCRAP],["Kill bounties",d.bounty],
 		["Tow hook marks",d.tags],["Wreck salvage",d.salvage],["Cleared roads",d.waves],
 		["Tower sales",d.sales],["Builds and refits",-d.spent],
-		["Depot repairs    /    %d of %d"%[game.repairs,Game.REPAIR_PRICES.size()],-d.repairs]]
+		["Depot repairs    /    %d of %d"%[game.repairs,game.repair_limit()],-d.repairs]]
 
 func _accounts(x:int,right:int,start:int,pitch:int,size:int):
 	var lines:=ledger_rows()
@@ -882,7 +898,7 @@ func ledger():
 	label(750,412,str(game.scrap),23,GOLD,94,heavy)
 	slab(Rect2(433,426,414,50),WELL)
 	_drop(Vector2(457,452),AQUA)
-	var cost:="All three repairs used" if game.repairs>=Game.REPAIR_PRICES.size() else "Next repair    /    %d scrap for 1 water"%game.repair_cost()
+	var cost:="All repairs used" if game.repairs>=game.repair_limit() else "Next repair    /    %d scrap for 1 water"%game.repair_cost()
 	label(481,457,cost,19,AQUA)
 	label(432,502,"[J]   Repair before or during waves %d–%d."%[Game.REPAIR_WAVE,game.waves.size()],17,SUB,416,book)
 	box(436,518,408,1,EDGE)
@@ -1081,10 +1097,13 @@ func outcome():
 	var won:bool=app.modal=="won"
 	var caption:="DEPOT HELD" if won else "DEPOT DRY"
 	var stamp:String=wave_stamp(game.mode,game.wave,game.waves.size())
+	if game.challenge:caption="CHALLENGE CLEAR" if won else "CHALLENGE FAILED"
 	_fascia(Rect2(205,73,870,574),caption,stamp,IVORY if won else RUST)
 	var line:String="%s    /    %d of 3 stars"%[game.map.title,_summary.stars] if won else "0 stars    /    Last through the gate    /    %s"%_summary.last_leak
+	if game.challenge:line=game.map.title+"    /    "+survey.CHALLENGES[game.map.id]
 	label(238,181,line,20,CHALK)
-	label(713,181,"WINS   %d     /     BEST WATER   %02d"%[app.record.wins,app.record.best_water],17,SUB,318)
+	if game.challenge:label(713,181,"CHALLENGE WINS    %d"%app.profile.challenge_wins(game.stop),17,SUB,318)
+	else:label(713,181,"WINS   %d     /     BEST WATER   %02d"%[app.record.wins,app.record.best_water],17,SUB,318)
 	box(240,194,795,1,EDGE)
 	box(663,210,1,240,EDGE)
 	label(228,223,"DEPOT",18,IVORY,169)
@@ -1097,7 +1116,12 @@ func outcome():
 	_best_tower(_summary.best)
 	_earnings()
 	box(240,458,795,1,EDGE)
-	_rating(won)
+	if game.challenge:
+		var detail:String=survey.ORDERS[game.map.id]
+		if game.restriction=="manual":detail+="    /    %d banked"%game.pickups.saved
+		_enamel(Rect2(240,476,795,56),IRON)
+		label(240,511,detail,23,GOLD,795,heavy)
+	else:_rating(won)
 	label(205,559,loss_line(_summary),17,SUB,870)
 	button("menu",241,579,219,"MAIN MENU")
 	button("restart",474,579,207,"RETRY")

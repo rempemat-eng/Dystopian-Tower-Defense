@@ -44,8 +44,8 @@ static func definition() -> Dictionary:
 		"high_from":8,"soft":SOFT_ZONES,"grates":SPILL_SITES,"outside":"Beyond the salt beds",
 		"scenery":SCENERY,"blocks":[0,1,2,3,4],"rocks":[],"reservoir":Vector2.ZERO,"basin":Vector2.ZERO,
 		"bounds":Rect2(-18.35,-8.35,36.7,16.78),"clearance":1.94,
-		"waves":waves,"convoy":roster,"equipment":{"piled":true,"late_hp":1.075,"hard_rule":"15 water  •  Escorts  •  +7.5% HP W6+  •  Spill on boss","tool":{"key":"C","label":"CRANE",
+		"waves":waves,"convoy":roster,"equipment":{"restriction":"pad","relief":75,"piled":true,"late_hp":1.075,"hard_rule":"15 water  •  Escorts  •  +7.5% HP W6+  •  Spill on boss","tool":{"key":"C","label":"CRANE",
 			"guide":"One loose wreck at full value each wave.","hint":"Lift a free wreck for 42 scrap"}},
 		"palette":{"halite":Color("fff1d5"),"brine":Color("de7183"),"iron":Color("402e44")},
-		"star_water":9,"goal":0,"objective":"DENY ALL REBUILDS"
+		"star_water":12,"goal":0,"objective":"DENY ALL REBUILDS"
 	}

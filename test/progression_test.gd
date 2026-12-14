@@ -13,6 +13,9 @@ func _initialize() -> void:
 	_records()
 	_runs()
 	_corruption()
+	_discoveries()
+	_challenges()
+	_fittings()
 	for file in [path, path + ".tmp"]:
 		if FileAccess.file_exists(file):
 			DirAccess.remove_absolute(file)
@@ -54,11 +57,13 @@ func _migration() -> void:
 	game.upgrade(1, 1)
 	var w := _wreck(game)
 	var old := Profile._encode(game)
-	for key in ["stop", "mode", "fitting", "free_spill", "fan_angle"]:
+	for key in ["stop", "mode", "fitting", "free_spill", "fan_angle", "challenge", "repairs"]:
 		old.erase(key)
 	for key in ["reel", "marks", "salvage", "rescues", "braking"]:
 		old.towers[0].erase(key)
 	old.wrecks[0].erase("grade")
+	old.pickups.erase("rebuilt")
+	old.ledger.erase("repairs")
 	old.sold_best = {"type": "arc", "level": 1, "branch": -1, "damage": 49, "kills": 1}
 	var record := {"stars": 3, "wins": 7, "best_water": 18}
 	_write({"version": 1, "record": record, "checkpoint": old, "prefs": {"effects": 29}, "tutorial_complete": true})
@@ -94,7 +99,7 @@ func _records() -> void:
 		for difficulty in 3:
 			check(p.save_run(Game.new(route, difficulty, 0)), "All stops support all modes at zero stars")
 	check(p.can_fit(0) and not p.can_fit(1) and not p.can_fit(2), "Only the stock fitting is available at zero")
-	check(not p.can_fit(-1) and not p.can_fit(3), "Unknown fitting cannot be selected")
+	check(not p.can_fit(-1) and not p.can_fit(Profile.FITTING_STARS.size()), "Unknown fitting cannot be selected")
 	check(not p.save_run(Game.new(0, 1, 1)) and p.restore().stop == Profile.playable_count() - 1, "Locked fitting cannot replace Continue")
 	_win(p, 0, 0, 6)
 	_win(p, 0, 0, 7)
@@ -127,16 +132,22 @@ func _records() -> void:
 func _runs() -> void:
 	var p := _new_profile()
 	var perfect := {"stars": 3, "wins": 1, "best_water": 20}
-	_write({"version": Profile.VERSION, "records": [[null, perfect], [null, perfect]]})
-	check(p.reload() and p.total_stars() == 6 and p.can_fit(2), "Two perfect stops unlock every fitting")
+	var records := []
+	for route in Profile.playable_count():
+		records.append([null, perfect])
+	_write({"version": Profile.VERSION, "records": records})
+	check(p.reload() and p.total_stars() == 3 * records.size(), "Best scores on all registered stops contribute")
+	var kits := 0
+	while p.can_fit(kits):
+		kits += 1
 	p.kiln_complete = true
 	for route in Profile.playable_count():
 		for difficulty in 3:
-			for kit in 3:
+			for kit in kits:
 				var game := Game.new(route, difficulty, kit)
 				p.stop = Profile.playable_count() - 1 - route
 				p.mode = (difficulty + 1) % 3
-				p.fitting = (kit + 1) % 3
+				p.fitting = (kit + 1) % kits
 				game.wave = game.waves.size()
 				if game.fan.has("angle"):
 					game.fan.angle = [-PI, 0.5, PI][difficulty]
@@ -187,3 +198,75 @@ func _corruption() -> void:
 	check(p.stop == 0 and p.mode == 1 and p.fitting == 0 and not p.kiln_complete, "Ignore bad selectors and locked fitting")
 	check(not p.has_run() and p.record_for(1, 1).wins == 1 and p.total_stars() == 1, "Locked checkpoint cannot bypass fitting costs or erase wins")
 	check(p.record_for(1, 2).best_water == 0, "Drought record cannot exceed initial water")
+
+
+func _discoveries() -> void:
+	var p := _new_profile()
+	check(not p.seen_intro and not p.seen_ending and not p.knows("flatbed"), "A fresh profile starts with no discoveries")
+	check(p.discover("flatbed") and not p.discover("flatbed") and not p.discover(""), "Record each discovery once")
+	p.seen_intro = true
+	check(p.save() and p.reload() and p.knows("flatbed") and p.seen_intro and not p.seen_ending, "Discovery and introduction survive a restart")
+	p.seen_ending = true
+	check(p.save_run(Game.new()) and Profile.new(path).seen_ending, "Checkpoints preserve the ending flag")
+	_write({"version": 4, "met": ["", null, 5, "axle", "axle"], "seen_intro": 1, "seen_ending": "yes"})
+	check(p.reload() and p.knows("axle") and not p.knows("flatbed") and not p.knows(""), "Reload replaces discoveries and ignores malformed entries")
+	check(not p.seen_intro and not p.seen_ending, "Reject nonboolean story flags")
+	_write({"version": 3, "records": [[null, {"wins": 1, "stars": 1, "best_water": 7}]]})
+	check(p.reload() and p.can_challenge(0) and not p.challenge_wins(0) and not p.knows("axle"),
+		"An existing v3 clear unlocks a challenge without inventing discoveries")
+
+
+func _challenges() -> void:
+	var p := _new_profile()
+	var locked := Game.new(0, 1, 0, {}, true)
+	check(not p.can_challenge(0) and not p.save_run(locked), "No challenge checkpoint before a regular clear")
+	locked.phase = "won"
+	check(not p.finish(locked) and not p.can_challenge(0), "A locked challenge cannot unlock itself")
+	_win(p, 0, 0, 6)
+	check(p.can_challenge(0) and not p.can_challenge(1), "A regular clear unlocks only that stop")
+	var before := p.record_for(0)
+	var challenge := Game.new(0, 1, 0, {}, true)
+	p.stop = 1
+	check(p.save_run(challenge) and p.reload(), "Save an unlocked challenge with another stop selected")
+	var run := p.restore()
+	check(run != null and run.challenge and run.stop == 0, "Continue checks the saved stop's unlock")
+	run.phase = "won"
+	check(p.finish(run) and p.finish(run) and p.challenge_wins(0) == 1, "Credit one win per challenge")
+	check(not p.has_run() and p.record_for(0) == before and p.total_stars() == before.stars, "Challenge wins leave regular scores alone")
+	challenge.phase = "lost"
+	check(p.finish(challenge) and p.reload() and p.challenge_wins(0) == 1, "A loss preserves the challenge record")
+	check(not p.can_challenge(-1) and not p.challenge_wins(Profile.playable_count()), "Unknown stops have no challenges")
+	var old := Profile._encode(Game.new(0, 1, 0, {}, true))
+	old.stop = 1
+	var save := {"version": 4, "stop_ids": ["limekiln", "deadwater"], "stop": 0,
+		"records": [[], [before]], "challenge_wins": {"deadwater": 9, "limekiln": 4}, "checkpoint": old}
+	_write(save)
+	check(p.reload() and p.challenge_wins(0) == 9 and not p.challenge_wins(1) and p.restore().challenge,
+		"Challenge totals and unlocks follow map IDs, ignoring totals on locked roads")
+	save.records.clear()
+	_write(save)
+	check(p.reload() and not p.has_run() and not p.can_challenge(0), "A forged Continue cannot bypass an unlock")
+	save.records = [[], [before]]
+	old.challenge = 1
+	_write(save)
+	check(p.reload() and not p.has_run() and p.challenge_wins(0) == 9, "Malformed challenge flags invalidate only the checkpoint")
+
+
+func _fittings() -> void:
+	check(Profile.FITTING_STARS == [0, 2, 4, 6, 8, 10], "Workshop prices")
+	for kit in Profile.FITTING_STARS.size():
+		var needed: int = Profile.FITTING_STARS[kit]
+		var saved := Profile._encode(Game.new(0, 1, kit))
+		if needed > 0:
+			check(Profile._decode(saved, needed - 1) == null, "A locked fitting cannot be resumed early")
+		var resumed := Profile._decode(saved, needed)
+		check(resumed != null and resumed.fitting == kit, "Unlock each fitting at its exact price")
+	var tank := Game.new(0, 1, 5)
+	tank.wave = Game.REPAIR_WAVE
+	tank.water -= 2
+	check(tank.repair() and tank.ledger.repairs == 40, "Buy the reserve tank's single repair")
+	var saved_tank := Profile._encode(tank)
+	var spent := Profile._decode(saved_tank, 10)
+	check(spent != null and spent.repairs == 1 and not spent.can_repair(), "Continue does not refill a spent reserve tank")
+	saved_tank.repairs = 2
+	check(Profile._decode(saved_tank, 10) == null, "No second repair at zero cost after the reserve tank runs dry")

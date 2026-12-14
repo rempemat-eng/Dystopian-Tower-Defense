@@ -32,6 +32,9 @@ const WAVES=Map.Pass.WAVES
 var waves:Array
 var convoy:Dictionary
 const MODES=["Relief","Standard","Drought"]
+var sightings:={}
+var challenge:=false
+var restriction:=""
 var stop:=0
 var mode:=1
 var free_spill:=false
@@ -68,7 +71,8 @@ var _elapsed := 0.0
 var _spawn_in := 0.0
 
 
-func _init(index:=0, difficulty:=1, kit:=0, custom:Dictionary={}) -> void:
+func _init(index:=0, difficulty:=1, kit:=0, custom:Dictionary={},trial:=false) -> void:
+	challenge=trial
 	stop=index
 	mode=difficulty
 	fitting=kit
@@ -76,10 +80,11 @@ func _init(index:=0, difficulty:=1, kit:=0, custom:Dictionary={}) -> void:
 	waves=map.waves
 	convoy=map.convoy
 	rules = map.rules
+	if challenge:restriction=map.equipment.get("restriction","")
 	if mode==0:
 		free_spill=true
-		sweep=true
-		for row in waves:row.scale*=.53
+		sweep=restriction!="manual"
+		for row in waves:row.scale*=map.equipment.get("relief",53)/100.
 		hook_seconds=3.
 	elif mode==2:
 		water=15
@@ -101,6 +106,7 @@ func _place(pos: Vector2, type: String) -> void:
 	}
 	tower.merge(tower_stats(type, 1))
 	towers.append(tower)
+	sightings["t:"+type]=true
 	_next_tower += 1
 
 
@@ -154,6 +160,7 @@ func upgrade(id: int, branch := 0) -> bool:
 	var progress: float = tower.cooldown * tower.rate
 	if tower.level == 1:
 		tower.branch = branch
+	sightings["b:%s:%d"%[tower.type,tower.branch]]=true
 	tower.level += 1
 	tower.merge(tower_stats(tower.type, tower.level, tower.branch), true)
 	tower.cooldown = progress / tower.rate
@@ -175,8 +182,12 @@ func sell(id: int) -> bool:
 func starting_water()->int:
 	return 15 if mode==2 else 20
 
+func repair_limit()->int:
+	return 1 if fitting==5 else REPAIR_PRICES.size()
+
 func repair_cost()->int:
-	return REPAIR_PRICES[repairs] if repairs<REPAIR_PRICES.size() else 0
+	if repairs>=repair_limit():return 0
+	return 40 if fitting==5 else REPAIR_PRICES[repairs]
 
 func can_repair()->bool:
 	return _active() and water>0 and wave>=REPAIR_WAVE and water<starting_water() and repair_cost()>0 and scrap>=repair_cost()
@@ -227,13 +238,19 @@ func spill_radius(valve:bool) -> float:
 	return (VALVE_RADIUS if valve else SPILL_RADIUS)*(1.5 if fitting==1 else 1.)
 
 func spill_seconds(valve:bool) -> float:
-	return (VALVE_SECONDS if valve else SPILL_SECONDS)*(.5 if fitting==1 else 1.)
+	var duration:=VALVE_SECONDS if valve else SPILL_SECONDS
+	if fitting==1:return duration*.5
+	return duration*2. if fitting==3 else duration
+
+func spill_cost() -> int:
+	if free_spill:return 0
+	return 2 if fitting==3 else 1
 
 func use_spill(point: Vector2) -> bool:
-	if phase != "wave" or (water <= 1 and not free_spill) or not charged or not map.spill_site(point):
+	var cost:=spill_cost()
+	if phase != "wave" or water <= cost or not charged or not map.spill_site(point):
 		return false
 	charged = false
-	var cost:=0 if free_spill else 1
 	free_spill=false
 	water-=cost
 	var site:=map.valve(point)
@@ -302,7 +319,11 @@ func _release(e: Dictionary) -> void:
 	e.hook_time = 0.0
 
 
+func reel_seconds() -> float:
+	return 1.0 if fitting==4 else REEL_SECONDS
+
 func toggle_reel(id:int) -> bool:
+	if restriction=="manual":return false
 	var tower:=tower_at(id)
 	if not _active() or not tower or tower.type!="winch":return false
 	tower.reel=not tower.reel
@@ -340,12 +361,12 @@ func _reel():
 			w.reeling=operator.id
 			w.wound=0.
 		w.wound+=TICK
-		if w.wound+.000001>=REEL_SECONDS and collect(w.id):
-			_credit_salvage(operator,w.value)
-			events.back().reel=operator.id
+		if w.wound+.000001>=reel_seconds():
+			_collect(w.id,operator)
 
 # The crew never wins a contested pickup. A local reel goes first.
 func toggle_sweep() -> bool:
+	if restriction=="manual":return false
 	if not _active():return false
 	sweep=not sweep
 	for w in wrecks:w.erase("safe_time")
@@ -368,6 +389,10 @@ func _sweep():
 			events.back().sweep=true
 
 func collect(id: int) -> bool:
+	return _collect(id, {})
+
+
+func _collect(id: int, reel: Dictionary) -> bool:
 	if not _active(): return false
 	var wreck := _wreck(id)
 	if not wreck or wreck.hooked or not rules.can_collect(self, wreck): return false
@@ -379,8 +404,14 @@ func collect(id: int) -> bool:
 	wrecks.erase(wreck)
 	rules.collect(self, wreck)
 	pickups.saved += 1
-	_earn("salvage",wreck.value)
-	_signal("salvage",wreck,wreck.value)
+	# A manual pickup may interrupt a winding line for the full price.
+	# Price only a completed automatic pull, after local collection rules.
+	var paid: int = mini(wreck.value, WRECK_BASE) if reel and fitting==4 else wreck.value
+	_earn("salvage",paid)
+	_signal("salvage",wreck,paid)
+	if reel:
+		_credit_salvage(reel,paid)
+		events.back().reel=reel.id
 	return true
 
 
@@ -459,6 +490,7 @@ func _make_enemy(unit: Dictionary,hp:int,grade:=0) -> Dictionary:
 	_next_id += 1
 	_position(enemy)
 	enemies.append(enemy)
+	sightings["v:"+enemy.get("machine",enemy.type)]=true
 	map.traffic.spawned(self)
 	return enemy
 
@@ -533,7 +565,7 @@ func _drive(e: Dictionary) -> float:
 	if e.rush > 0: return 5.8
 	# Control effects have a finite budget per chassis. Queue spacing remains
 	# physical, but an exhausted front vehicle cannot be slowed again.
-	var pace:float=e.get("water_speed",e.speed) if e.get("afloat",false) else e.speed
+	var pace:float=e.water_speed if e.get("afloat",false) else e.speed
 	if wave>=map.shoulder_run and e.type=="bike" and e.weave>.6 and rules.shoulder_clear(self, e): pace*=SHOULDER_SPEED
 	if e.delay >= DELAY_LIMIT and e.type != "scrapper":
 		return pace
@@ -576,8 +608,10 @@ func _cross(e: Dictionary, next: float) -> void:
 			if e.type == "boss" and not e.has("machine"): e.armor = maxi(4, e.armor)
 		elif w.value < WRECK_CAP and not w.passed.has(e.id):
 			w.passed[e.id] = true
-			w.value = w.value+crossing_gain(w.value)
+			var gain:=crossing_gain(w.value)
+			w.value+=gain
 			_signal("strip",w,w.value)
+			events.back().gain=gain
 
 
 func _jam(e: Dictionary) -> void:
@@ -691,7 +725,7 @@ func _finish_wave() -> void:
 	if not water:
 		phase = "lost"
 	elif wave == waves.size():
-		phase = "won"
+		phase = "lost" if restriction=="manual" and pickups.saved<map.equipment.quota else "won"
 	else:
 		phase = "build"
 		charged = true
@@ -775,7 +809,7 @@ func run_summary() -> Dictionary:
 	for tower in towers:
 		best = _leading_tower(best, tower)
 	var stars := 0
-	if phase == "won":
+	if phase == "won" and not challenge:
 		stars = 1 + int(water >= map.star_water) + int(challenge_met())
 	return {
 		"stars": stars, "rebuilt":pickups.rebuilt, "saved": pickups.saved, "stolen": pickups.stolen, "crushed": pickups.crushed,
@@ -789,7 +823,7 @@ func challenge_met() -> bool:
 
 # Compatibility API for the existing fan controls, guide and test harness.
 func aim_fan(angle: float) -> bool:
-	return Fan.aim(self, angle)
+	return restriction!="fixed" and Fan.aim(self, angle)
 
 
 func fan_covers(p: Vector2, angle: float) -> bool:

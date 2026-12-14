@@ -96,7 +96,7 @@ static func definition() -> Dictionary:
 		"sky":path,"ridge":high,"high_from":8,"soft":SOFT_ZONES,"grates":SPILL_SITES,
 		"scenery":SCENERY,"blocks":BLOCKERS,"rocks":CACTI,"reservoir":LAKE,"basin":BASIN,
 		"bounds":Rect2(-18.35,-8.35,36.7,17.45),"clearance":1.94,
-		"waves":WAVES,"convoy":CONVOY,"equipment":{},
+		"waves":WAVES,"convoy":CONVOY,"equipment":{"restriction":"manual","relief":53,"quota":32},
 		"palette":{"sand":Color("ce7450"),"salt":Color("ffe899"),"edge":Color("602542")},
 		"star_water":STAR_WATER,"goal":STAR_WRECKS,"objective":"SAVE 20 WRECKS"
 	}
