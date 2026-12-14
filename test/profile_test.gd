@@ -53,7 +53,7 @@ func _summary() -> void:
 	check(summary.best.type == "repeater" and summary.best.damage == 11, "Sold tower can still win")
 	summary.best.damage = 12345
 	check(g.run_summary().best.damage == 11, "Summary is an independent snapshot")
-	for result in [[9, 19, 1], [10, 19, 2], [9, 20, 2], [10, 20, 3]]:
+	for result in [[9, 32, 1], [10, 32, 2], [9, 33, 2], [10, 33, 3]]:
 		g.water = result[0]
 		g.pickups.saved = result[1]
 		g.phase = "won"
@@ -177,7 +177,7 @@ func _finish() -> void:
 	check(not p.finish(g) and p.has_run(), "Ignore a nonterminal finish")
 	g.phase = "won"
 	g.water = 12
-	g.pickups.saved = 21
+	g.pickups.saved = g.map.goal
 	check(p.finish(g) and p.finish(g) and p.record.wins == 1, "One victory is recorded only once")
 	var saved := Profile.new(path)
 	check(saved.record.stars == 3 and saved.record.best_water == 12 and not saved.has_run(), "Victory persists bests and removes Continue")

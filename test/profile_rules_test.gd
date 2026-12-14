@@ -175,7 +175,7 @@ func _exchange() -> void:
 		check(p.save_run(g), "Save the Exchange after a rebuild")
 		var resumed := Profile.new(path).restore()
 		check(resumed != null and resumed.stop == stop and resumed.last_leak == g.last_leak, "Resume on the Exchange with a local leak")
-		check(resumed.pickups.rebuilt == 1 and not resumed.pickups.stolen and not resumed.rules.challenge_met(resumed), "Continue cannot undo a rebuild")
+		check(resumed.pickups.rebuilt == 1 and not resumed.pickups.stolen and resumed.rules.rebuilds==1 and resumed.rules.challenge_met(resumed), "Continue cannot undo a rebuild")
 		var tower := resumed.tower_at(2)
 		check(Vector2(tower.x, tower.z) == pad and tower.type == "axle" and tower.level == 3 and tower.branch == 1,
 			"Restore the counter on the snapped pad with its capstone")

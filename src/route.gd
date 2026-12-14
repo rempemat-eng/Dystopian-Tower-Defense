@@ -8,16 +8,16 @@ const MODES:=["RELIEF","STANDARD","DROUGHT"]
 const FITS:=["STOCK","WIDE SPILL","SAFETY CABLE","BACKFLUSH","QUICK WINCH","RESERVE TANK"]
 const PRICE:=preload("res://src/profile.gd").FITTING_STARS
 const CHALLENGES:={
-	"deadwater":"32 hand pickups",
+	"deadwater":"24 hand pickups",
 	"limekiln":"Fan direction locked",
 	"salt":"Pad 02 closed",
 	"coast":"No sump pump"
 }
 const ORDERS:={
-	"deadwater":"32 by hand. No reels or crew.",
-	"limekiln":"Hold with a fixed fan.",
-	"salt":"Build around the closed pad.",
-	"coast":"Hold without the sump pump."
+	"deadwater":"24 by hand. No reels or crew.",
+	"limekiln":"Fan locked on the return.",
+	"salt":"East rail pad 02 closed.",
+	"coast":"Defend all three wet banks."
 }
 const RULES:=["53% HP   /   Free first spill   /   3 s hooks","1 water per spill   /   2 s hooks   /   20 water","15 water  /  Escorts  /  Spill on boss warning"]
 const SHADE:=0x442737

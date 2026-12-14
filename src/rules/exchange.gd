@@ -58,8 +58,8 @@ func bank(g,id:int)->bool:
 func can_collect(g,w:Dictionary)->bool:
 	return not Recovery.reserved(g,w)
 
-func challenge_met(_game)->bool:
-	return rebuilds==0
+func challenge_met(game)->bool:
+	return rebuilds<=game.map.equipment.rebuild_limit
 
 func encode(_g)->Dictionary:
 	# The crane is recharged and the detector lamps go dark at the bell.

@@ -194,7 +194,7 @@ func measure(target: Dictionary):
 	if maxi(g.observed, shown) != target.peak or not (samples[0][1] <= target.peak_tick and samples[-1][1] >= target.peak_tick):
 		error("Live interval missed the reference peak in " + target.map)
 		return
-	var report := {"map":target.map, "plan":target.plan, "wave":target.wave,
+	var report := {"preset":app.quality.NAMES[app.quality.tier], "map":target.map, "plan":target.plan, "wave":target.wave,
 		"peak_simulated":target.peak, "peak_displayed":shown, "frames":SAMPLES,
 		"first_s":snappedf(samples[0][1]*G.TICK,.001), "last_s":snappedf(samples[-1][1]*G.TICK,.001),
 		"fps":snappedf(SAMPLES * 1e6 / total,.01),
@@ -210,6 +210,7 @@ func measure(target: Dictionary):
 		print("F3 ",f.renderer," ",f.resolution," | ",RenderingServer.get_video_adapter_name())
 		var variant := "" if app.prefs.shadows else "-unshadowed"
 		var path:String=options.get("--out","user://dustline-frame")
+		if options.has("--tiers"):path+="-"+report.preset.to_lower()
 		var handle := FileAccess.open("%s-%d%s.csv"%[path,target.stop,variant],FileAccess.WRITE)
 		if handle:
 			handle.store_line("frame_us,sim_tick,vehicles,calls,primitives,shadow_calls,effects,static_bytes")
@@ -229,7 +230,7 @@ func run():
 		if not book:
 			error("Missing plan for stop %d" % stop)
 			break
-		var key: String = options.get("--plan%d"%stop, ["Tow","Lift","Points",book.keys()[0]][stop])
+		var key: String = options.get("--plan%d"%stop, ["Tow","Lift","Points","Lock"][stop])
 		if not book.has(key):
 			error("Unknown plan " + key)
 			break
@@ -257,9 +258,18 @@ func run():
 	for i in 4: await process_frame
 	if not dry and root.size != Vector2i(1280,720):
 		error("Expected a 1280x720 window, got %s" % root.size)
-	for target in targets:
-		if failed: break
-		await measure(target)
+	# Reuse the reference wave scan. Each tier replays the same orders
+	# and checks every end-of-wave balance on the way to the sample.
+	var tiers:=[int(options.get("--tier",2))]
+	if options.has("--tiers"): tiers=[2,1,0]
+	for tier in tiers:
+		options["--tier"]=tier
+		app.prefs.graphics=tier
+		app.quality.configure(tier,false)
+		app._apply_settings()
+		for target in targets:
+			if failed: break
+			await measure(target)
 	app.sound.mute(true)
 	app.sound._music.stop()
 	await create_timer(.25).timeout

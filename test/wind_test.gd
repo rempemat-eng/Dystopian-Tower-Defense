@@ -1,4 +1,6 @@
 extends SceneTree
+const Wind=preload("res://src/wind.gd")
+const Map=preload("res://src/map.gd")
 const Game=preload("res://src/game.gd")
 var checks:=0
 var failed:=0
@@ -12,6 +14,7 @@ func check(ok:bool,msg:String):
 func _initialize():
 	quit(1)
 	var g:=Game.new(1)
+	_manifest(g.map)
 	check(not Game.new().aim_fan(0) and not g.aim_fan(NAN),"Fan needs a real bearing at the Cut")
 	var p:=Vector2(g.fan.x,g.fan.z)
 	for mode in 3:
@@ -87,3 +90,17 @@ func _initialize():
 	check(not g.dust,"Clean slate between trains")
 	print("Crosswind: %d checks, %d failed"%[checks,failed])
 	quit(1 if failed else 0)
+
+
+func _manifest(map:Map):
+	var original:=Map.translation
+	for grade in 2:
+		var entry:=Map.screen(map.route(grade)[10])
+		for scale in [.9,1.,1.15]:
+			for tippers in [0,2]:
+				var plate:=Wind.manifest_rect(map,grade,tippers,scale)
+				var edge:=plate.end.x if grade else plate.position.x
+				check(plate.has_area() and plate.end.y+Map.pixels().y<entry.y and absf(edge-entry.x)<1.,"Dispatch stays above its own approach")
+		Map.translation=Vector2(136 if grade else -136,0)
+		check(not Wind.manifest_rect(map,grade,2,1.).has_area(),"Panning out an entrance hides its plate")
+		Map.translation=original

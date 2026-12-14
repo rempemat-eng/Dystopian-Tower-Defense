@@ -12,6 +12,8 @@ func _initialize():
 		_salvage(arm)
 		_right_of_way(arm)
 		_rescue(arm)
+		_spill(arm)
+	_round_trip()
 	print("Level crossing: %d checks, %d failed"%[checks,failed])
 	quit(int(failed>0))
 
@@ -134,3 +136,37 @@ func _rescue(arm:int):
 	picker=_unit(g,"s",second+.01)
 	g.step(.25)
 	check(picker.hook==-1,"Picker ahead of the crossing cannot steal backwards")
+
+func _spill(arm:int):
+	var g:=_road()
+	var cuts:PackedFloat64Array=g.map.traffic.cuts
+	g._kill(_unit(g,"h",cuts[arm]+.22))
+	var w:Dictionary=g.wrecks.front()
+	var boss:=_unit(g,"X",cuts[1-arm]-4.2)
+	g.step(Game.TICK)
+	check(boss.warning>0,"Collector sees a wreck on the opposite approach")
+	var picker:=_unit(g,"s",cuts[arm]-1.4)
+	g.enemies.sort_custom(g._ahead)
+	g.step(.15)
+	check(picker.hook==w.id,"Picker winds while the other queue sees the Toll collector")
+	check(g.use_spill(Vector2.ZERO) and g.spill.duration==Game.VALVE_SECONDS,
+		"The painted crossing plate is in reach of its grate")
+	check(not boss.warning and picker.hook==-1 and w.owner==-1,
+		"One spill cancels claims on both arms")
+	check(g.collect(w.id) and g.pickups.saved==1,"Claimed wreck is still redeemable")
+
+func _round_trip():
+	var g:=_road()
+	var cuts:PackedFloat64Array=g.map.traffic.cuts
+	g._kill(_unit(g,"h",cuts[0]))
+	var w:Dictionary=g.wrecks.front()
+	var car:=_unit(g,"r",cuts[0]-.8)
+	g.step(.8)
+	var first_delay:float=car.delay
+	check(first_delay>0 and w.passed.has(car.id),"First visit brakes on the plate")
+	for i in 360:
+		if car.distance>=cuts[1]+2.4 or car not in g.enemies:break
+		g.step(.25)
+	check(car.distance>cuts[1] and car.delay>first_delay and w.value==Game.WRECK_BASE+Game.WRECK_STEP,
+		"A full reservoir loop brakes twice and strips once")
+	check(g.collect(w.id) and not g.collect(w.id),"Loop does not duplicate ownership")

@@ -158,12 +158,16 @@ func _ledger():
 	g._kill(_unit(g,"h",30.))
 	var e:=_unit(g,"d",29.)
 	g.step(2.6)
-	check(e.type=="buggy" and g.rules.rebuilds==1 and not g.challenge_met(),"Successful rebuild voids the optional goal")
+	check(e.type=="buggy" and g.rules.rebuilds==1 and g.challenge_met(),"First rebuild uses one of two allowances")
 	g._kill(e)
 	g._finish_wave()
 	var save:=P._encode(g)
 	var resumed:=P._decode(save)
-	check(resumed!=null and not resumed.challenge_met(),"Rebuild loss persists through a save")
+	check(resumed!=null and resumed.rules.rebuilds==1 and resumed.challenge_met(),"Rebuild count persists through a save")
+	resumed.rules.rebuilds=2
+	check(resumed.challenge_met(),"Two rebuilds still qualify")
+	resumed.rules.rebuilds=3
+	check(not resumed.challenge_met(),"Third rebuild loses the star")
 	save.rules.rebuilds=2
 	check(P._decode(save)==null,"Impossible rebuild totals fail closed")
 

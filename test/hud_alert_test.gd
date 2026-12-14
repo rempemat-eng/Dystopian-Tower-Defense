@@ -118,8 +118,8 @@ func run():
 		app.new_run(false,[stop,1,0,true])
 		await frame()
 		if stop==0:
-			app.game.pickups.saved=25
-			check("25 OF 32" in ui.objective_line() and not ui.controls.has("sweep"),"Manual quota stays visible without an invalid crew toggle")
+			app.game.pickups.saved=21
+			check("21 OF 24" in ui.objective_line() and not ui.controls.has("sweep"),"Manual quota stays visible without an invalid crew toggle")
 		if stop in [1,3]:check("Challenge" in ui.equipment_hint(),"Disabled gear explains its restriction")
 	print("HUD warnings: %d checks, %d failed"%[checks,failures])
 	quit(1 if failures else 0)

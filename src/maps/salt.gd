@@ -7,6 +7,7 @@ const ROAD=[
 	Vector2(2.5,0),Vector2(0,0),Vector2(-3,0),Vector2(-6,0),Vector2(-8,1),Vector2(-9,3),
 	Vector2(-8.5,5.5),Vector2(-6,7),Vector2(-3,7),Vector2(0,7),Vector2(4,7),
 	Vector2(10,7),Vector2(17,7),Vector2(24,7)]
+const MAX_REBUILDS:=2
 const SITES=[
 	Vector2(-3.7,-3.5),Vector2(4.4,-3.5),Vector2(-6.1,3.45),Vector2(-9,-3.5),
 	Vector2(-2.85,3.55),Vector2(3.9,3.35),Vector2(12.4,4.1),
@@ -55,8 +56,8 @@ static func definition() -> Dictionary:
 		"high_from":8,"soft":SOFT_ZONES,"grates":SPILL_SITES,"outside":"Beyond the salt beds",
 		"scenery":SCENERY,"blocks":[0,1,2,3,4],"rocks":[],"reservoir":Vector2.ZERO,"basin":Vector2.ZERO,
 		"bounds":Rect2(-25.7,-11.7,51.4,23.4),"clearance":1.94,
-		"waves":waves,"convoy":roster,"equipment":{"restriction":"pad","relief":75,"piled":true,"drought_line":31.,"sides":[1,-1,1],"crossings":[378,234,90],"late_hp":1.075,"hard_rule":"15 water  •  Escorts  •  +7.5% HP W6+  •  Spill on boss","tool":{"key":"C","label":"CRANE",
+		"waves":waves,"convoy":roster,"equipment":{"restriction":"pad","relief":75,"piled":true,"rebuild_limit":MAX_REBUILDS,"drought_line":31.,"sides":[1,-1,1],"crossings":[378,234,90],"late_hp":1.075,"hard_rule":"15 water  •  Escorts  •  +7.5% HP W6+  •  Spill on boss","tool":{"key":"C","label":"CRANE",
 			"guide":"One loose wreck at full value each wave.","hint":"Lift a free wreck for 42 scrap"}},
 		"palette":{"halite":Color("fff1d5"),"brine":Color("de7183"),"iron":Color("402e44")},
-		"star_water":12,"goal":0,"objective":"DENY ALL REBUILDS"
+		"star_water":12,"goal":0,"objective":"%d REBUILDS MAX"%MAX_REBUILDS
 	}

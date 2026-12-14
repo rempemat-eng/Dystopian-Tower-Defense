@@ -966,7 +966,7 @@ func field_notes() -> Array:
 		var tool:Dictionary=game.map.equipment.tool
 		binding="%s    /    %s"%[tool.key,tool.get("guide",tool.label)]
 	match game.restriction:
-		"manual":binding="Collect 32 by hand. Crew and reels are off."
+		"manual":binding="Collect %d by hand. Crew and reels are off."%game.map.equipment.quota
 		"fixed":binding="The fan stays fixed through all ten waves."
 		"dry":binding="No pump. Cover the flooded banks."
 	return [
@@ -1214,7 +1214,8 @@ func objective_line()->String:
 		return "CHALLENGE    /    "+survey.ORDERS[game.map.id].to_upper()
 	var status:="ON TRACK" if game.challenge_met() else "MISSED"
 	if game.map.goal>0:status="%d SAVED"%game.pickups.saved
-	elif game.fan and game.wave<game.waves.size():status="PENDING"
+	elif game.fan and game.wave<game.waves.size()-1:status="PENDING"
+	elif game.map.equipment.has("rebuild_limit"):status="%d REBUILT"%game.pickups.rebuilt
 	return "WATER GOAL    %d       •       %s    /    %s"%[game.map.star_water,game.map.objective,status]
 
 func pause_panel():

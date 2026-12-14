@@ -10,8 +10,8 @@ const PLANS={
 	"Broker":"w2 u2 v1 m11 u3 u3 u1 f7 u4 u4 r6 u5 u5 m8 v6 u6 u2",
 	"Twin":"v1 m2 v2 u2 u1 r6 v3 u3 f7 u4 u4 m3 u5 u5 r8",
 	"Foundry":"v1 m2 v2 u2 u1 m3 v3 u3 m6 v4 u4",
-	"Tow":"w3 m2 v1 r5 u3 u2 u3 r8 v4 u1 v5 m7 v6 u4 u6 u5 u2 a9 v7",
-	"Bowl":"m2 v1 u2 r11 u1 u2 v3 m13 v4 f17 u5 u3 u4 u5 a1 u6",
+	"Tow":"w3 m2 v1 r5 u3 u2 u3 w4 v4 u1 v5 m7 v6 u4 u6 u5 u2 a9 v7",
+	"Bowl":"m11 v1 u2 r13 u1 u2 v3 m14 v4 f17 u5 u3 u4 u5 a1 u6",
 	"Air":"m2 v1 u2 r5 u1 u2 v3 m7 v4 f8 u5 u3 u4 u5 a3 u6",
 	"Glass":"a2 m3 v1 u3 u3 r5 v4 u1 f8 u5 u4 u5 v2 u2 m7 v6",
 	"Yard":"w2 v1 m3 v3 u1 u3 r11 v4 r9 v5 u4 u5 v2 m7 v6 u6 u2 r6",
@@ -43,13 +43,13 @@ const QUARRY={
 }
 const TYPES={"r":"repeater","m":"mortar","w":"winch","a":"arc","f":"flare","x":"axle"}
 const COAST={
-	"Lock":"m2 v1 u2 u2 u1 r4 u3 u3 f6 u4 u4 a7 u5 u5 f9 u6 u6",
+	"Lock":"m1 u1 u2 u2 u1 a3 u3 u3 f6 u4 u4 r7 v5 u5 f9 u6 u6",
 	"Jetty":"a1 u1 u2 u2 u1 f3 u3 u3 f5 u4 u4 f7 u5 u5 f10 v6 u6",
 	"Cable":"w2 v1 m3 u3 u3 u1 u2 r5 v4 u4 f7 u5 u5 r9 u6 u6 a6 u7 u7",
 	"Sluice":"m1 u1 u2 u2 u1 a3 u3 u3 m6 v4 u4 r7 v5 u5 a9 u6 u6",
 	"Beacon":"s1 m2 f1 u2 v3 u2 u3 m4 v4 u4 f6 u5 u5 f7 u6 u6",
 	"Relay":"f2 u2 v1 u2 u1 f4 u3 u3 a5 u4 u4 r6 v5 u5 f7 u6 u6",
-	"Lee":"m2 v1 u2 u2 u1 r4 u3 u3 f6 u4 u4 a7 u5 u5 f9 u6 u6",
+	"Lee":"m1 u1 u2 u2 u1 a3 u3 u3 f6 u4 u4 r7 v5 u5 f9 u6 u6",
 	"Ferry":"a1 u1 u2 u2 u1 f3 u3 u3 f5 u4 u4 f7 u5 u5 f10 v6 u6",
 	"Quay":"m1 u1 u2 u2 u1 a3 u3 u3 m6 v4 u4 r7 v5 u5 a9 u6 u6",
 	"Skiff":"s1 m2 f1 u2 v3 u2 u3 m4 v4 u4 f6 u5 u5 f7 u6 u6",

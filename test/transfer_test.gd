@@ -28,7 +28,16 @@ func _initialize():
 		d.run()
 		print(name," ",d.logs," ",g.phase," ",g.ledger," spills ",d.spills)
 		check(d.spills>0 and g.ledger.salvage>0,name+" remains active")
-		if name=="Tow":check(g.phase=="won","Recovery can still carry the old line")
-		else:check(g.phase=="lost" and g.wave in [8,9,10],name+" must adapt to the chalk trains")
+		# The paired benches now reward the same sky and blast coverage
+		# that spans the Pass crossing. The salvage orders survive on
+		# repairs, but lose enough to tippers to forfeit the water star.
+		match name:
+			"Air":
+				check(g.phase=="won" and d.logs.all(func(row):return row[5].is_empty()),"Air covers the return benches and western flights")
+			"Tow","Yard":
+				check(g.phase=="won" and g.water<g.map.star_water and g.repairs>0,name+" needs repairs and still misses the water star")
+				check(d.logs.any(func(row):return row[5].has("tipper")),name+" lets lime tippers past the merge")
+			"Glass":
+				check(g.phase=="lost" and g.wave in [8,9,10] and d.logs.back()[5].has("tipper"),"Glass must reposition against the chalk trains")
 	print("Transfer: %d checks, %d failed"%[checks,failed])
 	quit(1 if failed else 0)

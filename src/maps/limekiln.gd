@@ -1,9 +1,8 @@
 extends RefCounted
-# Branches end at a weighbridge. The first common spline sample is at 0 m.
+# Both grades feed the same scale. Only the shared benches run west to the depot.
 const TOP=[Vector2(-30,-11),Vector2(-23,-9),Vector2(-19,-5),Vector2(-15,-5),Vector2(-10,-10),Vector2(-5,-9),Vector2(0,-3)]
 const LOW=[Vector2(30,-8),Vector2(23,-9),Vector2(19,-4),Vector2(14,-10),Vector2(10,-11),Vector2(5,-6),Vector2(0,-3)]
-# A spiral cut would hide the scale behind the rock face. Two level
-# benches let a single tower cover a fast descent and a slow return.
+# A tower on the narrow bench can fire on the descent and the return.
 const SHARED=[Vector2(0,-3),Vector2(0,-1.1),Vector2(-2,0),Vector2(-6,0),Vector2(-10,0),
 	Vector2(-12.4,.8),Vector2(-13.5,2.6),Vector2(-12.5,4.45),Vector2(-10,5),
 	Vector2(-5,5),Vector2(0,5),Vector2(5,5),Vector2(9,5),Vector2(11.8,5.85),
@@ -30,7 +29,7 @@ const SCENERY=[
 	["tailings",Vector2(-23.24,-3.23),Vector2(2.54,1.29),0.]
 ]
 # Dispatch sheet. Upper case enters on the high grade, lower case on the
-# rail grade. Each space leaves a working gap between the pair of trains.
+# rail grade. Gliders use the western rim. Spaces leave gaps between trains.
 const TRAINS=[
 	["Gate check",.69,1.22,4.0,"BBb rrb BBrr bbRBB rbRBb RbrBr"],
 	["White load",.89,1.00,3.95,"TBRbb hrbr TBrbb Hrrtb BBbrh rbRrr"],
@@ -71,7 +70,7 @@ static func definition() -> Dictionary:
 		"high_from":8,"soft":SOFT_ZONES,"grates":SPILL_SITES,
 		"scenery":SCENERY,"blocks":[0,2,4,5,6,7,8,10,11,12],"rocks":[],"reservoir":Vector2.ZERO,"basin":Vector2.ZERO,
 		"bounds":Rect2(-24.75,-10.85,49.5,21.6),"clearance":1.94,
-		"waves":waves,"convoy":roster,"equipment":{"restriction":"fixed","relief":61,"relief_end":97,"fan":{"x":FAN.x,"z":FAN.y,"angle":2.7}},
+		"waves":waves,"convoy":roster,"equipment":{"restriction":"fixed","relief":78,"relief_end":100,"fan":{"x":FAN.x,"z":FAN.y,"angle":2.7}},
 		"palette":{"chalk":Color("b9bdae"),"slate":Color("637579"),"amber":Color("ffac3e"),"blue":Color("156088"),"sky":Color("62eacd")},
-		"star_water":11,"goal":0,"objective":"NO LEAKS IN WAVE 10"
+		"star_water":11,"goal":0,"objective":"NO LEAKS IN WAVES 9–10"
 	}

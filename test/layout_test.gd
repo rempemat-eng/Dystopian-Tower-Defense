@@ -61,7 +61,26 @@ func _overpass():
 	g._cross(bank,bank.distance+.5)
 	check(g.wrecks.size()==1,"Lower convoy cannot crush a deck load")
 
+func _closing_trains():
+	var run:=Game.new(1)
+	run.wave=8
+	run.rules.leak(run,{})
+	run.wave=9
+	check(run.challenge_met(),"Eight does not count against the closing pair")
+	run.rules.leak(run,{})
+	var saved:=run.rules.encode(run)
+	check(not run.challenge_met() and not run.rules.decode(run,saved),"A previous leak cannot be injected before the ninth train")
+	var fresh:=Game.new(1)
+	fresh.wave=10
+	check(fresh.challenge_met() and fresh.rules.decode(fresh,saved) and not fresh.challenge_met(),"Save the ninth train verdict for the last dispatch")
+	check(not fresh.rules.decode(fresh,{"approach_leaked":"yes"}),"Reject corrupt quarry progress")
+	run=Game.new(1)
+	run.wave=10
+	run.final_leaks=1
+	check(not run.challenge_met(),"The last train still counts")
+
 func _initialize():
+	_closing_trains()
 	_survey()
 	_overpass()
 	print("Road layouts: %d checks, %d failed"%[checks,failed])

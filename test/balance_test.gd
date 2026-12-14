@@ -19,21 +19,21 @@ func _initialize():
 		check(gross-l.spent-l.repairs==g.scrap,name+" reconciles to the last nut")
 		check(d.logs.all(func(row):return row[7]<150),name+" no stalled convoy")
 		if name=="Bowl":
-			check(g.phase=="lost" and l.salvage>500,"Same air-focused orders in the first bowl lack finishing coverage")
+			check(g.phase=="lost" and l.salvage>500,"Same air-focused orders clustered at the pump leave the reservoir undefended")
 		elif active:
 			var regions:={}
 			for t in g.towers:regions[0 if t.x< -5 else (1 if t.x<5 else 2)]=true
-			check(regions.size()==3,"Covers the bowl, the reservoir and the eastern bends")
+			check(regions.size()==3,"Covers the pump, the crossing and the reservoir")
 			check(g.phase=="won" and d.elapsed>=720 and d.elapsed<=900,name+" clears in 12 to 15 minutes")
 			if g.water>=5 and g.water<=12:on_target+=1
 			check(d.spills>=1,name+" uses spillway")
-			check(g.water>=5 and g.water<=12,name+" finishes in band")
-			if name=="Tow": check(g.run_summary().best.type=="winch","Recovery can outscore the west Stovepipe")
-			if name=="Tow": check(d.reels>=12,"Reel clears more than a dozen routine loads")
+			check(g.water-g.repairs>=5 and g.water-g.repairs<=12,name+" defends 5–12 water before bought repairs")
+			if name=="Tow": check(g.run_summary().best.type=="winch","Recovery can outscore the crossing Stovepipe")
+			if name=="Tow": check(d.reels>=12,"Reels clear at least a dozen routine loads")
 			if name=="Yard":
 				check(d.logs[8][5].has("buggy") and d.logs[8][5].has("kite"),"Both ground and air get past the direct-hit line")
 			print("  Pickups ",g.pickups,"  Auto ",d.reels,"  Medal ",g.run_summary().best)
-			check(l.salvage>=gross*.27 and l.salvage<=gross*.41,name+" manual salvage matters")
+			check(l.salvage>=gross*.27 and l.salvage<=gross*.41,name+" wreck recovery matters")
 			check(l.tags<=gross*.09,name+" marks remain a side income")
 			if name in ["Air","Glass"]:
 				check(not l.tags and g.towers.all(func(t):return t.type!="winch"),name+" viable without a Tow hook")

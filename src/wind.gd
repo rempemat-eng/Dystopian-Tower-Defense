@@ -66,6 +66,18 @@ func _draw():
 		_gusts(p,g.fan.angle,tint)
 		_scour(p,tint)
 
+# Pin the dispatch plates above their own approach arrows. They follow
+# a panned entrance and disappear with it instead of covering other lanes.
+static func manifest_rect(map:Map,grade:int,tippers:int,ui:float) -> Rect2:
+	var lane:=map.route(grade)
+	var entry:=Map.screen(lane[10])
+	var width:=185 if tippers else 110
+	var p:=(entry-Vector2(width if grade else 0,31.+1.54*Map.pixels().y)).round()
+	var plate:=Rect2(p,Vector2(width,27))
+	if p.x<4 or plate.end.x>1276 or p.y<84.*ui or entry.y>720.-70.*ui:
+		return Rect2()
+	return plate
+
 func _manifest(wave:Dictionary):
 	for i in 2:
 		var count:=0
@@ -74,14 +86,18 @@ func _manifest(wave:Dictionary):
 			if wave.grades[n]!=str(i) or wave.formation[n]=="k":continue
 			count+=1
 			if wave.formation[n]=="t":tippers+=1
-		var p:=Vector2(10,353 if i else 165)
+		var plate:=manifest_rect(app.game.map,i,tippers,app.overlay.ui_zoom())
+		if not plate.has_area():continue
+		var p:=plate.position
 		var tint:=ICE if i else Color("ffbc52")
-		var width:=185 if tippers else 110
-		draw_rect(Rect2(p,Vector2(width,27)),Color("181e2bf2"))
-		draw_rect(Rect2(p,Vector2(4,27)),tint)
-		draw_string(HEAVY,p+Vector2(10,19),("RAIL" if i else "HIGH")+"   %02d"%count,HORIZONTAL_ALIGNMENT_LEFT,-1,17,tint)
-		if tippers:draw_string(FONT,p+Vector2(93,19),"%d TIPPER"%tippers+("S" if tippers!=1 else ""),HORIZONTAL_ALIGNMENT_LEFT,-1,16,CHALK)
-		draw_polyline([p+Vector2(width-13,8),p+Vector2(width-8,13),p+Vector2(width-13,18)],tint,3)
+		var text:=p+Vector2(24 if i else 10,19)
+		var tail:=p+Vector2(13 if i else plate.size.x-13,13)
+		var tip:=tail+Vector2(-5 if i else 5,0)
+		draw_rect(plate,Color("181e2bf2"))
+		draw_rect(Rect2(p+Vector2(plate.size.x-4 if i else 0,0),Vector2(4,27)),tint)
+		draw_string(HEAVY,text,("RAIL" if i else "HIGH")+"   %02d"%count,HORIZONTAL_ALIGNMENT_LEFT,-1,17,tint)
+		if tippers:draw_string(FONT,text+Vector2(80,0),"%d TIPPER"%tippers+("S" if tippers!=1 else ""),HORIZONTAL_ALIGNMENT_LEFT,-1,16,CHALK)
+		draw_polyline([tail-Vector2(0,5),tip,tail+Vector2(0,5)],tint,3)
 
 func _tag_paint(r:Rect2,tint:Color):
 	var p:=r.get_center()

@@ -17,7 +17,7 @@ func _initialize():
 	var assisted:=Game.new(1,0)
 	var standard:=Game.new(1)
 	for i in 10:
-		var pct:float=[61,61,61,61,61,61,70,79,88,97][i]
+		var pct:float=[78,78,78,78,78,78,83.5,89,94.5,100][i]
 		check(is_equal_approx(assisted.waves[i].scale,standard.waves[i].scale*pct/100.0),
 			"Cut Relief lets the final four trains close the gap gradually")
 	var pass_run:=Game.new()

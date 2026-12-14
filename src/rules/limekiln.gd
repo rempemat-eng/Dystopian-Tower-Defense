@@ -34,8 +34,25 @@ func finish_wave(game) -> void:
 	game.dust.clear()
 
 
+# Saved at the turn between the last two trains. A rewind to the start
+# of train ten must not repair a leak on the penultimate train.
+var approach_leaked := false
+
+func leak(game, _enemy:Dictionary) -> void:
+	if game.wave == game.waves.size()-1: approach_leaked = true
+
+func encode(_game) -> Dictionary:
+	return {"approach_leaked":approach_leaked}
+
+func decode(game, state:Dictionary) -> bool:
+	var lost = state.get("approach_leaked")
+	if state.size()!=1 or typeof(lost)!=TYPE_BOOL: return false
+	if lost and game.wave<game.waves.size(): return false
+	approach_leaked = lost
+	return true
+
 func challenge_met(game) -> bool:
-	return game.wave == game.waves.size() and game.final_leaks == 0
+	return game.wave >= game.waves.size()-1 and not approach_leaked and game.final_leaks == 0
 
 
 func windup(g,e:Dictionary)->bool:

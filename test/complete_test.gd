@@ -73,10 +73,10 @@ func run():
 		app.new_run(false,[i,1,0])
 		var g:G=app.game
 		check(g.map.star_water==10+i,"Water reserve rises at each stop")
-		check(is_equal_approx(G.new(i,0).waves[0].scale,g.waves[0].scale*[.53,.61,.75,.90][i]),"Relief lowers local pressure")
+		check(is_equal_approx(G.new(i,0).waves[0].scale,g.waves[0].scale*[.53,.78,.75,.90][i]),"Relief lowers local pressure")
 		if i==0:
-			g.pickups.saved=32
-			g.ledger.salvage=32*18
+			g.pickups.saved=g.map.goal
+			g.ledger.salvage=g.pickups.saved*18
 		else:
 			var tool:String=["","FAN","CRANE","PUMP"][i]
 			check(p.knows("e:"+tool),"Local tool discovered")
@@ -119,11 +119,11 @@ func run():
 				check(not g.toggle_reel(2) and not g.toggle_sweep(),"Manual quota blocks both automations")
 				var miss:=G.new(0,0,0,{},true)
 				miss.wave=10
-				miss.pickups.saved=31
+				miss.pickups.saved=miss.map.equipment.quota-1
 				miss._finish_wave()
 				check(miss.phase=="lost" and miss.water>0 and not miss.sweep,"Missing quota loses even on Relief")
-				g.pickups.saved=32
-				g.ledger.salvage=32*18
+				g.pickups.saved=g.map.equipment.quota
+				g.ledger.salvage=g.pickups.saved*18
 			1:check(not g.aim_fan(.5),"Fan remains fixed")
 			2:check(not g.can_build(g.map.sites[1]) and g.can_build(g.map.sites[2]),"Only pad two closed")
 			3:

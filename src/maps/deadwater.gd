@@ -2,7 +2,7 @@ extends RefCounted
 ## Authored map data. Lengths are in metres on the X/Z plane.
 const start_site := Vector2(-21.5, 6.5)
 const STAR_WATER := 10
-const STAR_WRECKS := 20
+const STAR_WRECKS := 33
 const DEPOT := Vector2(-24, 10)
 const CACTI := [Vector2(-23.7,-4),Vector2(-16.4,4.4),Vector2(-7.4,-11),
 			Vector2(3.63,-10.84),Vector2(7.25,10.9),Vector2(22.4,10.1),Vector2(-.6,9.7),
@@ -98,7 +98,7 @@ static func definition() -> Dictionary:
 		"sky":path,"ridge":high,"high_from":8,"soft":SOFT_ZONES,"grates":SPILL_SITES,
 		"scenery":SCENERY,"blocks":BLOCKERS,"rocks":CACTI,"reservoir":LAKE,"basin":BASIN,
 		"bounds":Rect2(-24.94,-10.6,49.88,21.2),"clearance":1.94,
-		"waves":WAVES,"convoy":CONVOY,"equipment":{"restriction":"manual","relief":53,"quota":32},
+		"waves":WAVES,"convoy":CONVOY,"equipment":{"restriction":"manual","relief":53,"quota":24},
 		"palette":{"sand":Color("ce7450"),"salt":Color("ffe899"),"edge":Color("602542")},
-		"star_water":STAR_WATER,"goal":STAR_WRECKS,"objective":"SAVE 20 WRECKS"
+		"star_water":STAR_WATER,"goal":STAR_WRECKS,"objective":"SAVE %d WRECKS"%STAR_WRECKS
 	}
