@@ -1,0 +1,119 @@
+extends RefCounted
+## Movement at a two-grade junction. Both roads reach the merge at the
+## same distance. The caller supplies vehicles sorted front to back.
+
+# Keep the waiting line one full chassis clear of the shared road. Even
+# two 2.6 m vehicles need only 2.72 m nose-to-nose spacing.
+const THROAT := 2.72
+const TRAILER := 1.72
+const SHARED := 2
+
+
+static func gap(g, rear: Dictionary, lead: Dictionary) -> float:
+	return g._gap(rear, lead) + (TRAILER if lead.tow >= 0 else 0.0)
+
+
+static func _next_in_line(g, line: float) -> Dictionary:
+	# Oldest arrival gets the next slot. Resolve same-frame ties by id,
+	# independently of sort order or which road the vehicle took.
+	var first := {}
+	for e in g.enemies:
+		if e.type == "kite" or e.distance > line: continue
+		if e.distance + e.velocity * g.TICK <= line: continue
+		var wait: int = e.get("merge_wait", 0)
+		if not first or wait > first.get("merge_wait", 0) or (
+				wait == first.get("merge_wait", 0) and e.id < first.id):
+			first = e
+	return first
+
+
+static func _pressure(g, lane: Array) -> void:
+	var rear := {}
+	var push := 0.0
+	for i in range(lane.size() - 1, -1, -1):
+		var e: Dictionary = lane[i]
+		var pushing := false
+		if rear and e.distance - rear.distance <= gap(g, rear, e) + 0.21:
+			g._jam(e)
+			g._jam(rear)
+			if push > e.velocity and e.hook == -1 and not e.warning and not g._wet(e):
+				e.velocity = push
+				pushing = true
+				if not e.pushing: g._signal("shunt", e)
+		if not pushing: push = 0.0
+		e.pushing = pushing
+		if e.type in g.HEAVIES and not e.warning and e.velocity >= 2.0:
+			push = maxf(push, e.velocity)
+		rear = e
+
+
+static func _weave(g, bike: Dictionary, merge: float) -> void:
+	var offset := 0.0
+	for e in g.enemies:
+		if e.type in ["bike", "kite"] or absf(e.distance - bike.distance) >= 2.7: continue
+		if e.grade == bike.grade or maxf(e.distance, bike.distance) >= merge:
+			offset = g.map.shoulder
+			break
+	bike.weave = move_toward(bike.weave, offset, 4.2 * g.TICK)
+
+
+static func _lane(e: Dictionary, merge: float, admitted: int) -> int:
+	return SHARED if e.distance >= merge or e.grade == admitted else e.grade
+
+
+static func advance(g) -> void:
+	var merge: float = g.map.merge
+	var line := merge - THROAT
+	var holder := {}
+	var admitted := -1
+
+	# Only the grade with the right of way transmits pressure into the
+	# common lane. Neither queue can push the other across open air.
+	var lanes := [[], [], []]
+	for e in g.enemies:
+		e.was_jammed = e.jammed
+		e.jammed = false
+		if e.type == "kite": continue
+		# Front-to-back order finds the occupant before its queue. Never
+		# leave a stale reservation when a Picker drops a load or dies.
+		if not holder and e.distance > line and e.distance < merge + (TRAILER if e.tow >= 0 else 0.0):
+			holder = e
+			if e.distance < merge: admitted = e.grade
+		if e.type != "bike":
+			lanes[_lane(e, merge, admitted)].append(e)
+	for lane in lanes: _pressure(g, lane)
+	# A shunt can bring a vehicle to an empty junction this tick.
+	if not holder:
+		holder = _next_in_line(g, line)
+		if holder: admitted = holder.grade
+
+	# One lane and one independent passing shoulder per approach. Both
+	# shoulder queues feed the same shoulder on the far side of the line.
+	var fronts := [{}, {}, {}, {}, {}, {}]
+	for e in g.enemies:
+		var next: float = e.distance + e.velocity * g.TICK
+		if e.type == "kite":
+			g._advance_vehicle(e, e.distance + e.velocity * g.map.glide_ratio(g.wave) * g.TICK)
+			continue
+		var i := _lane(e, merge, admitted)
+		if e.type == "bike":
+			_weave(g, e, merge)
+			i += 3
+		var lead: Dictionary = fronts[i]
+		var limit: float = lead.distance - gap(g, e, lead) if lead else INF
+		if holder and e.distance < merge and e.id != holder.id:
+			limit = minf(limit, line)
+			if next > line and limit == line:
+				e.merge_wait = e.get("merge_wait", 0) + 1
+				g._jam(e)
+		else:
+			e.erase("merge_wait")
+		if e.has("brake_owner"):
+			# Use the actual room left by the gate or trailer. Waiting at
+			# the line never awards a tower credit for additional delay.
+			var stop := {} if is_inf(limit) else {"distance": limit + g._gap(e, e), "length": e.length}
+			g._credit_braking(e, stop)
+		fronts[i] = e
+		# If a cable deploys inside an existing gap, wait for the new
+		# spacing to open naturally. Never reverse across a wreck twice.
+		g._advance_vehicle(e, maxf(e.distance, minf(next, limit)))

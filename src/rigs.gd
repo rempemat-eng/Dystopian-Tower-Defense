@@ -3,14 +3,21 @@ extends SubViewport
 ## camera, a directional shadow map, the same vertex paint and the same grade.
 const Map = preload("res://src/map.gd")
 const Fittings = preload("res://src/fittings.gd")
+const Kiln = preload("res://src/kiln_rigs.gd")
 const Buggy = preload("res://src/buggy.gd")
 const Game = preload("res://src/game.gd")
+var kiln := Kiln.new()
 var fittings := Fittings.new()
 var dust := preload("res://src/ambient.gd").new()
 var sun:DirectionalLight3D
 var models := {}
 var _buggy_meshes := {}
 var instances := {}
+var pass_world:=Node3D.new()
+const Quarry=preload("res://src/quarry.gd")
+var quarry:Quarry
+var stage_camera:Camera3D
+var in_quarry:=false
 var world := Node3D.new()
 var beam:Node3D
 var rotor:Node3D
@@ -38,6 +45,8 @@ class Rig extends Node3D:
 	var struck := -INF
 	var submerged := 0.0
 	var racer:Buggy
+	var tipper:Kiln.Tipper
+	var fan:Kiln.Fan
 	var plates: Array[MeshInstance3D] = []
 	var shade: MeshInstance3D
 
@@ -55,17 +64,18 @@ func _ready():
 	_contact.visible = false
 	add_child(_contact)
 	_setup(self,Vector2i(1280,720),Map.ORIGIN)
-	world.add_child(preload("res://src/terrain.gd").new())
-	world.add_child(preload("res://src/soft_ground.gd").new())
-	world.add_child(dust)
+	world.add_child(pass_world)
+	pass_world.add_child(preload("res://src/terrain.gd").new())
+	pass_world.add_child(preload("res://src/soft_ground.gd").new())
+	pass_world.add_child(dust)
 	for item in Map.Pass.SCENERY:
 		var model:Node3D
 		if item[0] in ["pole","wreck","boiler","valve","buoy","yard","derrick"]:
 			model = preload("res://src/scenery.gd").new()
 			model.make(item[0])
-			world.add_child(model)
+			pass_world.add_child(model)
 		else:
-			model = spawn(item[0])
+			model = spawn(item[0],pass_world)
 		model.position = Vector3(item[1].x,0,item[1].y)
 		model.rotation.y = item[3]
 		match item[0]:
@@ -86,7 +96,7 @@ func _ready():
 		glow.albedo_color = Color(1.0,.71,.38,i*.057)
 		_flashes.append(glow)
 	add_child(portraits)
-	_setup(portraits,Vector2i(1200,332),Vector2(600,66))
+	_setup(portraits,Vector2i(1400,332),Vector2(600,66))
 	portraits.transparent_bg = true
 	portraits.render_target_update_mode = SubViewport.UPDATE_ONCE
 	for i in Game.TYPES.size():
@@ -104,6 +114,12 @@ func _ready():
 		car.rotation.y = -.4
 		car.scale *= minf(1.32,2.26/spec.length)
 		if spec.type=="kite": car.scale *= .81
+	var tipper := spawn("tipper",portraits) as Kiln.Tipper
+	tipper.advance(1.0,.5)
+	_portrait(tipper,Rect2(1200,0,100,100),-.54)
+	var fan := spawn("fan",portraits) as Kiln.Fan
+	fan.advance(0,true,.55)
+	_portrait(fan,Rect2(1300,0,100,100),-.86)
 
 # Calculate the silhouette only once, at atlas creation. The two taller
 # capstones otherwise bleed into their neighbours or lose their top pixels.
@@ -163,7 +179,7 @@ func _setup(view:SubViewport,dimensions:Vector2i,origin:Vector2):
 	camera.far = 56
 	camera.size = dimensions.x/32.0
 	view.add_child(camera)
-	var center := Vector3(0,0,(dimensions.y/2.0-origin.y)/24.0)
+	var center := Vector3((dimensions.x/2.0-origin.x)/32.0,0,(dimensions.y/2.0-origin.y)/24.0)
 	camera.position = center + Vector3(0,.75,sqrt(1-.75*.75))*35
 	camera.look_at(center)
 	var env := Environment.new()
@@ -178,7 +194,9 @@ func _setup(view:SubViewport,dimensions:Vector2i,origin:Vector2):
 	light.look_at(Vector3.ZERO)
 	light.light_color = Color("ffedcc")
 	light.light_energy = 1.18
-	if view==self: sun = light
+	if view==self:
+		sun = light
+		stage_camera=camera
 	light.shadow_enabled = view==self
 	light.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 	light.directional_shadow_max_distance = 62
@@ -186,6 +204,10 @@ func _setup(view:SubViewport,dimensions:Vector2i,origin:Vector2):
 	light.shadow_normal_bias = 1.4
 
 func spawn(key:String,container:Node=world,branch:=-1) -> Node3D:
+	if key=="fan" or key=="tipper":
+		var machine:Node3D = kiln.fan() if key=="fan" else kiln.tipper()
+		container.add_child(machine)
+		return machine
 	if key=="buggy":
 		var racer := Buggy.new()
 		racer.name = "Buggy"
@@ -320,6 +342,8 @@ func _vehicle(e: Dictionary, time: float, dt: float) -> void:
 		rig.hp = e.max_hp
 		if e.type=="buggy":
 			rig.racer = rig.head.get_parent()
+		elif e.type=="tipper":
+			rig.tipper = rig.head.get_parent()
 		if e.type=="boss":
 			for i in 4:
 				var panel := fittings.plate()
@@ -354,6 +378,9 @@ func _vehicle(e: Dictionary, time: float, dt: float) -> void:
 	rig.rotation = Vector3(roll,yaw,pitch)
 	if rig.racer:
 		rig.racer.advance(e.distance,e.get("chute",0.0),yaw)
+	elif rig.tipper:
+		rig.tipper.advance(e.distance,dt)
+		rig.tipper.bed.material_overlay = glow
 	if e.type=="boss":
 		for i in 4:
 			var panel := rig.plates[i]
@@ -373,7 +400,37 @@ static func _active_plate(panel:MeshInstance3D,index:int,attached:bool,dt:float)
 		panel.rotation.x = .499*side
 	panel.visible = attached
 
+# The preinstalled blower occupies ID 0. Its turntable follows the wind
+# control, independent of tower upgrades and weapon target selection.
+func _fan(data:Dictionary,running:bool,dt:float):
+	var rig:Rig = instances.get(0)
+	if not rig:
+		rig = _attach(0,"fan")
+		rig.fan = rig.get_node("Fan")
+		rig.head = rig.fan.head
+		rig.position = Vector3(data.x,0,data.z)
+		_ground(rig,data.x,data.z,0,1.044,1.044,-.018)
+	rig.seen = _frame
+	rig.fan.advance(data.angle,running,dt)
+
 func sync(game: Game,time: float) -> void:
+	if game.fan.is_empty()==in_quarry:
+		in_quarry=not in_quarry
+		pass_world.visible=not in_quarry
+		if in_quarry:
+			if not quarry:
+				quarry=Quarry.new(game.map)
+				world.add_child(quarry)
+			quarry.show()
+			quarry.light(sun,stage_camera)
+		else:
+			quarry.hide()
+			sun.position=Vector3(-9,14,-7)
+			sun.look_at(Vector3.ZERO)
+			sun.light_color=Color("ffedcc")
+			sun.light_energy=1.18
+			stage_camera.environment.ambient_light_color=Color("e0cffd")
+			stage_camera.environment.ambient_light_energy=.53
 	if _session != game.get_instance_id():
 		for rig in instances.values():
 			rig.queue_free()
@@ -383,13 +440,18 @@ func sync(game: Game,time: float) -> void:
 	var dt := maxf(0,time-_last_time)
 	_last_time = time
 	_frame += 1
-	dust.advance(time)
-	beam.rotation.z = sin(time*1.3)*.23
-	rotor.rotation.z = -time*1.3
-	buoy.position.y = .053+sin(time*2.8)*.035
-	buoy.rotation.z = cos(time*2.8)*.07
+	if in_quarry:
+		quarry.advance(time)
+	else:
+		dust.advance(time)
+		beam.rotation.z = sin(time*1.3)*.23
+		rotor.rotation.z = -time*1.3
+		buoy.position.y = .053+sin(time*2.8)*.035
+		buoy.rotation.z = cos(time*2.8)*.07
 	# IDs are unique per session. Towers use negative keys, vehicles positive,
 	# and static wrecks use a separate range to avoid per-frame string keys.
+	if game.fan:
+		_fan(game.fan,game.phase=="wave",dt)
 	for t in game.towers:
 		_tower(game,t,time,dt)
 	for e in game.enemies:

@@ -1,9 +1,9 @@
-"""Render the two original Deadwater Pass music beds from the score below.
+"""Render the Deadwater Pass and Limekiln Cut music from the score below.
 
 Optional authoring tool. Use Python 3.10+, numpy, scipy and ffmpeg with
 libvorbis on PATH. Run 'python3 tools/score.py', then 'godot --headless --import'.
 All instruments are synthesized here. Playing or exporting the game needs
-only the committed Ogg files. Keep both arrangements the same length so a
+only the committed Ogg files. Match lengths within each map so a
 player calling a wave at any point hears a change on the current beat.
 """
 from functools import lru_cache
@@ -156,18 +156,24 @@ BOOT = [(0, 6, 10), (0, 3, 9, 14), (0, 6, 8, 11), (0, 7, 10, 14)]
 RIFF = [(0, 3, 6, 7, 10, 14), (0, 1, 6, 8, 11), (0, 3, 8, 10, 12, 15), (0, 6, 7, 10)]
 
 
+def layer(track, at, sound, gain, pan, spread=.06):
+    """Pan the part and wrap any overhanging notes into bar one."""
+    size = len(track)
+    start = round(at * SR) % size
+    pan += rng.uniform(-spread, spread)
+    stereo = sound[:, None] * gain * np.sqrt([.5 - pan / 2, .5 + pan / 2])
+    n = min(size - start, len(sound))
+    track[start:start+n] += stereo[:n]
+    track[:len(sound)-n] += stereo[n:]
+
+
 def arrange(wave):
     size = round(len(CHANGES) * 16 * STEP * SR)
     track = np.zeros((size, 2))
 
     def play(pos, sound, gain, pan=0):
         at = ((bar * 16 + pos) * STEP + .014 * (pos % 2)) + rng.uniform(-.006, .006)
-        start = round(at * SR) % size
-        pan += rng.uniform(-.06, .06)
-        stereo = sound[:, None] * gain * np.sqrt([.5 - pan / 2, .5 + pan / 2])
-        n = min(size - start, len(sound))
-        track[start:start+n] += stereo[:n]
-        track[:len(sound)-n] += stereo[n:]
+        layer(track, at, sound, gain, pan)
 
     for bar, name in enumerate(CHANGES):
         notes = CHORD[name]
@@ -223,7 +229,151 @@ def arrange(wave):
     return track
 
 
-def master(track, wave):
+# Limekiln Cut. The cart wheels divide each dotted beat into three. The
+# rails play across them in twos. A five-bar pause between the two descents
+# leaves space for the sound of the kiln drawing. 45 bars of 12/8 at 100.
+EIGHTH = 60 / 100 / 3
+GRADE = (
+    'd d9 g g c b9 gm a7 '
+    'd/f c d d/c b f/a g a7 '
+    'gm d/f e b9 a '
+    'd d9 g gm b9 f/a c dim '
+    'd c b9 b a7 gm d/f a '
+    'b d/c d d9 g gm a a7'
+).split()
+
+# The first three notes are the opening Pass whistle in reverse.
+# Here the instrument is a bank of kiln flues. The lower voice answers
+# from the other grade. Each event is (eighth, pitch, held eighths).
+FLUES = {
+    0: [(2, 74, 3), (6, 72, 2), (9, 69, 7)],
+    2: [(0, 67, 4), (6, 71, 4), (11, 69, 2)],
+    3: [(3, 67, 5)],
+    4: [(3, 64, 4), (9, 67, 2)],
+    5: [(0, 65, 6), (8, 62, 6)],
+    6: [(6, 58, 4), (11, 61, 8)],
+    8: [(2, 69, 3), (6, 67, 2), (9, 64, 7)],
+    10: [(5, 65, 3), (9, 69, 8)],
+    12: [(0, 70, 4), (6, 72, 2), (9, 77, 6)],
+    13: [(8, 72, 4)],
+    14: [(0, 71, 4), (6, 69, 3), (9, 67, 4)],
+    15: [(5, 64, 5)],
+    17: [(7, 57, 4), (11, 58, 6)],
+    19: [(0, 62, 4), (5, 65, 4), (9, 64, 7)],
+    21: [(0, 74, 4), (5, 72, 2), (9, 69, 7)],
+    23: [(0, 67, 3), (4, 71, 5), (9, 70, 7)],
+    24: [(6, 67, 2), (9, 65, 4)],
+    26: [(5, 69, 3), (9, 67, 8)],
+    28: [(2, 64, 3), (6, 61, 6)],
+    30: [(2, 67, 4), (8, 64, 3)],
+    31: [(0, 62, 7), (9, 65, 5)],
+    33: [(0, 69, 6), (8, 67, 4)],
+    34: [(4, 62, 8)],
+    35: [(0, 65, 7), (9, 64, 9)],
+    37: [(3, 62, 4), (9, 65, 2)],
+    38: [(1, 69, 3), (5, 72, 3), (9, 74, 9)],
+    40: [(0, 69, 3), (5, 65, 3), (9, 64, 3)],
+    41: [(0, 62, 7)],
+    42: [(2, 58, 4), (8, 62, 3)],
+    43: [(3, 61, 7), (11, 57, 6)],
+}
+
+
+def rail(note):
+    """Strike a suspended rail. The inharmonic modes damp before the pitch."""
+    t = clock(1.55)
+    p = TAU * (440 * 2 ** ((note - 69) / 12)) * t
+    x = .53 * np.sin(p) * np.exp(-3.5 * t)
+    x += .31 * np.sin(1.004 * p) * np.exp(-4.2 * t)
+    for ratio, amp, decay in ((2.76, .17, 9), (5.4, .06, 22), (8.93, .05, 37)):
+        x += amp * np.sin(p * ratio) * np.exp(-decay * t)
+    x += .075 * noise(t, 310, 3400) * np.exp(-75 * t)
+    return x * envelope(t, .002, .15)
+
+
+def flue(note, beats):
+    """Blown pipe, with a breath before the fundamental speaks."""
+    t = clock(beats * EIGHTH)
+    f = 440 * 2 ** ((note - 69) / 12)
+    p = TAU * f * (t + .00081 * np.exp(-19 * t) + .000055 * np.sin(24 * t))
+    air = filter_band(noise(t, 210, 5000), f * .8, f * 2.2)
+    x = np.sin(p) + .13 * np.sin(2 * p) + .23 * np.sin(3.001 * p)
+    x *= .89 + .11 * np.sin(TAU * (t * 3.9 + rng.uniform()))
+    x += air * (.9 * np.exp(-19 * t) + .14)
+    return x * envelope(t, .106, .19)
+
+
+def quarry(wave):
+    size = round(len(GRADE) * 12 * EIGHTH * SR)
+    track = np.zeros((size, 2))
+
+    def play(pos, sound, gain, pan=0):
+        at = (bar * 12 + pos) * EIGHTH + rng.uniform(-.004, .004)
+        layer(track, at, sound, gain, pan, .05)
+
+    for bar, name in enumerate(GRADE):
+        bass, low, mid, top, high = CHORD[name]
+        # Two wheelsets travel out of step until the last eight bars.
+        crossing = 16 <= bar <= 20
+        together = bar >= 37
+        if bar in (0, 8, 16, 21, 29, 37, 43):
+            t = clock(5.2)
+            draft = noise(t, 150, 500) + .38 * noise(t, 580, 2700)
+            play(-4, draft * envelope(t, 1.7, 3.1), .024, .36 * (-1)**bar)
+        for at, pitch, length in FLUES.get(bar, []):
+            if not wave or bar < 4 or crossing or bar in (10, 12, 14, 21, 23, 24, 28, 33, 38, 40, 43):
+                play(at, flue(pitch - 12 * wave, length), .165 if wave else .115, .27)
+        # One rail sounds from each bank. A gap opens in the fifth bar
+        # of the middle passage to let the drums pick up the second descent.
+        if crossing:
+            pins = [(0, low), (7, top)] if bar != 20 else []
+        elif together or bar in (6, 12, 14, 22, 32, 34):
+            pins = [(0, low), (2, mid), (4, top), (6, high), (8, top), (10, mid)]
+        elif bar % 2:
+            pins = [(2, top), (5, mid), (9, high)]
+        else:
+            pins = [(0, low), (3, mid), (5, top), (8, high)]
+        for i, (pos, note) in enumerate(pins):
+            play(pos, rail(note), .24 if not wave else .178, (-1)**i * .51)
+        if not wave:
+            play(0, string(bass, 'bass'), .32)
+            play(6, string(mid, 'open'), .16, -.31)
+            for pitch, pan in [(mid, -.56), (low, .45)]:
+                t = clock(3.9)
+                p = TAU * (440 * 2 ** ((pitch - 69) / 12)) * t
+                drone = np.sin(.998 * p) + .63 * np.sin(1.002 * p) + .28 * np.sin(3 * p)
+                play(-2, drone * envelope(t, .9, 1.5), .067, pan)
+            if 8 <= bar < 16 or 25 <= bar < 42:
+                play(0, percussion('boot'), .18)
+                play(5, percussion('rim'), .057, -.25)
+                play(8, percussion('drum'), .12, .3)
+            continue
+
+        # Short-long pairs are axles crossing joints, one on each side.
+        if not crossing:
+            for at in ([0, 3, 6, 9] if together else [0, 6]):
+                play(at, percussion('rim'), .20 if at % 2 == 0 else .36, -.11)
+                play(at + .37, percussion('rim'), .105, .44)
+            for at in range(12):
+                if at % 3 != 1:
+                    play(at, percussion('chain'), .036 if at % 3 == 0 else .05, -.54)
+        pulse = (0,) if crossing else ((0, 5, 6, 8, 11) if bar % 2 else (0, 2, 6, 9))
+        for at in pulse:
+            play(at, percussion('boot'), .47 if at == 0 else .3)
+            play(at, string(bass, 'bass'), .41 if at == 0 else .275)
+            play(at, string(low, 'drive' if at in (0, 6) else 'muted'), .22, -.41)
+            if at in (0, 6) and not crossing:
+                play(at + .05, string(mid, 'muted'), .16, .44)
+        if bar in (7, 15, 20, 28, 36, 44):
+            for at in (6, 7, 8, 10, 10.5, 11):
+                play(at, percussion('drum'), .18 + .021 * (at - 6), .24 * (at - 8))
+        elif not crossing:
+            play(3, percussion('drum'), .22, .36)
+            play(9, percussion('drum'), .27, .12)
+    return track
+
+
+def master(track, wave, echo=STEP * 3):
     # Circular echoes and room tails wrap into bar one.
     size = len(track)
     t = clock(1.6)
@@ -231,7 +381,7 @@ def master(track, wave):
         impulse = .004 * noise(t, 166, 4200) * np.exp(-4.3 * t)
         impulse[:500] = 0
         for k in range(1, 4):
-            impulse[round(k * STEP * 3 * SR) + side * 351] += .31 ** k
+            impulse[round(k * echo * SR) + side * 351] += .31 ** k
         tail = signal.oaconvolve(track[:, side], impulse)
         track[:, side] += tail[:size] * (.45 if wave else .84)
         track[:len(tail)-size, side] += tail[size:] * (.45 if wave else .84)
@@ -254,8 +404,10 @@ def master(track, wave):
 
 if __name__ == '__main__':
     ROOT.mkdir(parents=True, exist_ok=True)
-    for title, wave in [('Windlass', False), ('Cut loose', True)]:
-        pcm = master(arrange(wave), wave)
+    songs = [('Windlass', arrange, False), ('Cut loose', arrange, True),
+             ('First draw', quarry, False), ('Wheel slip', quarry, True)]
+    for title, session, wave in songs:
+        pcm = master(session(wave), wave, echo=EIGHTH * 2 if session == quarry else STEP * 3)
         subprocess.run([
             'ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '2',
             '-i', '-', '-c:a', 'libvorbis', '-q:a', '4', '-fflags', '+bitexact',

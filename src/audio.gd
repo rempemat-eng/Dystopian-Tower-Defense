@@ -1,8 +1,12 @@
 extends Node
-## One-shot foley, traffic alerts and the two synchronized score arrangements.
+## One-shot foley, traffic alerts and a synchronized pair of arrangements per stop.
 const THEMES := [
 	preload("res://art/music/windlass.ogg"),
 	preload("res://art/music/cut_loose.ogg"),
+]
+const QUARRY := [
+	preload("res://art/music/first_draw.ogg"),
+	preload("res://art/music/wheel_slip.ogg"),
 ]
 const RATE := 18000
 const COOLDOWN_MS := {
@@ -10,10 +14,10 @@ const COOLDOWN_MS := {
 	"kill": 125, "leak": 260, "salvage": 105, "select": 60, "error": 160,
 	"theft": 270, "strip": 125,
 	"jam": 2850, "shunt": 810, "plate": 145, "crush": 215,
-	"tow": 140, "drop": 115, "rush": 740,
+	"tow": 140, "drop": 115, "rush": 740, "aim_fan": 80, "scour": 1150,
 }
 const COMBAT := ["repeater", "arc", "mortar", "flare", "winch", "kill"]
-const ROAD := ["jam", "shunt", "plate", "crush", "strip", "tow", "drop", "rush"]
+const ROAD := ["jam", "shunt", "plate", "crush", "strip", "tow", "drop", "rush", "scour"]
 
 var _clips: Dictionary[String, AudioStreamWAV] = {}
 var _players: Array[AudioStreamPlayer] = []
@@ -24,7 +28,10 @@ var _muted := false
 var _rng := RandomNumberGenerator.new()
 var _mix := PackedFloat32Array()
 
-var _score := AudioStreamSynchronized.new()
+var _score: AudioStreamSynchronized
+var _quarry := false
+var _next_quarry := false
+var _fade_seconds := 1.25
 var _music := AudioStreamPlayer.new()
 var _music_level := 65
 var _effects_level := 85
@@ -48,18 +55,15 @@ func _ready() -> void:
 
 	# A single playback clock keeps both arrangements in the same bar
 	# through quick restarts, speed changes, long builds and trips to settings.
-	_score.stream_count = THEMES.size()
-	for i in THEMES.size():
-		_score.set_sync_stream(i, THEMES[i])
-	_score.set_sync_stream_volume(1, -100)
-	_music.stream = _score
 	add_child(_music)
+	_load_score()
 	set_levels(_music_level, _effects_level)
 
 	_controls()
 	_road()
 	_traffic()
 	_signals()
+	_quarry_cues()
 
 
 func set_levels(music: int, effects: int) -> void:
@@ -91,9 +95,28 @@ func _music_db() -> float:
 	return -6.0 + linear_to_db(maxf(.00001, _gain * _music_level / 100.0))
 
 
-func sync_music(phase: String, paused: bool) -> void:
+func _load_score() -> void:
+	_music.stop()
+	_quarry = _next_quarry
+	var pair := QUARRY if _quarry else THEMES
+	_score = AudioStreamSynchronized.new()
+	_score.stream_count = pair.size()
+	for i in pair.size():
+		_score.set_sync_stream(i, pair[i])
+	_fade_seconds = 120.0 / pair[0].bpm
+	_blend = 1.0 if _phase == "wave" else 0.0
+	_score.set_sync_stream_volume(0 if _phase == "wave" else 1, -100)
+	_gain = 0.0
+	_music.stream = _score
+	_music.volume_db = _music_db()
+
+
+func sync_music(phase: String, paused: bool, map_id: String = "") -> void:
 	_phase = phase
 	_paused = paused
+	_next_quarry = map_id == "limekiln" and phase != "menu"
+	if _quarry != _next_quarry and (_muted or not _music.playing or _music_level == 0):
+		_load_score()
 	if not _muted and _music_level > 0 and not _music.playing:
 		_music.play()
 
@@ -101,9 +124,18 @@ func sync_music(phase: String, paused: bool) -> void:
 func _process(delta: float) -> void:
 	if _muted or _music_level == 0 or _phase.is_empty():
 		return
+	# The stops have different meters. Fade out before changing downbeats
+	# and decode only the two arrangements for the current stop.
+	if _quarry != _next_quarry:
+		_gain = move_toward(_gain, 0.0, delta * 5.0)
+		_music.volume_db = _music_db()
+		if _gain == 0.0:
+			_load_score()
+			_music.play()
+		return
 	# Fade between arrangements over two beats. Never pitch-shift the
 	# music when doubling speed. Only telegraphs follow the convoy clock.
-	var blend := move_toward(_blend, 1.0 if _phase == "wave" else 0.0, delta / 1.25)
+	var blend := move_toward(_blend, 1.0 if _phase == "wave" else 0.0, delta / _fade_seconds)
 	if blend != _blend:
 		_blend = blend
 		var angle := _blend * PI * .5
@@ -418,6 +450,28 @@ func _signals() -> void:
 	_horn(1.624, 149, 145, .618, .064)
 	_plate(1.976, 220, .859, .064)
 	_finish("menu")
+
+
+func _quarry_cues() -> void:
+	# Pull the pin, pass two notches and seat it in the new bearing.
+	_tick(0, 875, .17)
+	_tone(.028, 158, 360, .23, .21)
+	_tick(.045, 1330, .11)
+	_tick(.083, 1200, .097)
+	_plate(.146, 214, .21, .23)
+	_tick(.161, 783, .2)
+	_finish("aim_fan")
+
+	# Three blades come up to speed. The last carries a spray of lime grains.
+	for at in [0.0, .12, .21]:
+		_air(at, 870, .55, .22)
+		_tone(at, 147, 95, .29, .092)
+	_air(.204, 4270, .63, .17)
+	for i in 16:
+		var at := .205 + .009 * i + .001 * i * i
+		var pitch := _rng.randf_range(1280, 3720)
+		_tone(at, pitch, .61 * pitch, .043, .065 - i * .003)
+	_finish("scour")
 
 
 func _tick(at: float, hz: float, gain: float) -> void:

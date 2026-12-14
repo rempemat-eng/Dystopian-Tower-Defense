@@ -31,6 +31,8 @@ var sound := preload("res://src/audio.gd").new()
 var ground := preload("res://src/ground.gd").new()
 var overlay := preload("res://src/hud.gd").new()
 var effects_layer := preload("res://src/fx.gd").new()
+var aiming:=false
+var wind:=preload("res://src/wind.gd").new()
 var spilling := false
 var chosen := ""
 var selected := -1
@@ -72,6 +74,7 @@ func _ready():
 	layer.material = ink
 	add_child(layer)
 	add_child(ground)
+	add_child(wind)
 	add_child(effects_layer)
 	add_child(overlay)
 	add_child(sound)
@@ -163,7 +166,8 @@ func _process(delta):
 			if effects[i].age >= effects[i].duration:
 				effects.remove_at(i)
 		var old_phase := game.phase
-		if tutor.practicing(): tutor.advance(minf(delta,.15))
+		var practicing:=tutor.practicing()
+		if practicing: tutor.advance(minf(delta,.15))
 		else: game.step(dt)
 		if spilling and game.water<=1 and not game.free_spill:
 			cancel()
@@ -180,11 +184,12 @@ func _process(delta):
 				sound.play(e.kind)
 			effects.append(e)
 		game.events.clear()
-		if old_phase!=game.phase and not tutor.practicing():
+		if old_phase!=game.phase and not practicing:
 			spilling = false
 			if game.phase=="build":
 				checkpoint()
 				note("Wave %02d clear     +%d scrap     /     Includes %d clear bonus" % [game.wave-1,earned()-wave_income,Game.CLEAR_BONUS],"clear")
+				if game.fan and game.wave==2:tutor.begin()
 			else:
 				modal = game.phase
 				tutor.close()
@@ -195,13 +200,14 @@ func _process(delta):
 		_camera(delta)
 	sound.sync_traffic(game.enemies,speed,modal!="")
 	if DisplayServer.get_name()!="headless":
-		sound.sync_music("menu" if title_scene else game.phase,modal!="")
+		sound.sync_music("menu" if title_scene else game.phase,modal!="",game.map.id)
 	tutor.queue_redraw()
 	var preview_type := chosen if modal=="" and on_board(cursor) and (dragging or not wreck_at(cursor)) else ""
 	var pos := Map.ground(cursor-layer.position)
 	rigs.preview(preview_type,pos,preview_type!="" and game.can_build(pos))
 	ground.queue_redraw()
 	overlay.queue_redraw()
+	wind.queue_redraw()
 	effects_layer.queue_redraw()
 
 func _camera(delta:float):
@@ -214,7 +220,8 @@ func _camera(delta:float):
 	layer.position = Vector2(0,roundf(lift))
 	ground.position = layer.position
 	effects_layer.position = layer.position
-	ink.set_shader_parameter("heat_time",clock)
+	wind.position=layer.position
+	ink.set_shader_parameter("heat_time",0. if game.fan else clock)
 
 func note(message:String,cue:String="select"):
 	duration = 2.4
@@ -238,6 +245,7 @@ func tower_at_pixel(p:Vector2) -> int:
 	return nearest
 
 func cancel():
+	aiming=false
 	spilling = false
 	selected = -1
 	chosen = ""
@@ -335,7 +343,8 @@ func action(key:String):
 			return
 		sound.play("select")
 		return
-	if tutor.practicing() and key not in ["sound","pause","spill","help","ledger"]: return
+	if tutor.practicing() and key not in ["sound","pause","spill","help","ledger","aim"]: return
+	if key=="aim" and tutor.practicing() and lesson!="vent":return
 	if key=="spill" and tutor.practicing() and lesson!="rescue":return
 	match key:
 		"pause","help","ledger":
@@ -346,6 +355,12 @@ func action(key:String):
 		"speed":
 			speed = 3-speed
 			sound.play("select")
+		"aim":
+			if game.fan and game.phase=="build":
+				var start:=not aiming
+				cancel()
+				aiming=start
+				sound.play("select")
 		"launch":
 			if game.phase=="build": checkpoint()
 			if game.start_wave():
@@ -391,7 +406,9 @@ func action(key:String):
 				transaction("sell",t,t.refund)
 				cancel()
 		"close": cancel()
-		"repeater","arc","mortar","winch","flare": choose(key)
+		"repeater","arc","mortar","winch","flare":
+			aiming=false
+			choose(key)
 
 func wreck_at(p:Vector2) -> Dictionary:
 	# Later wrecks are painted on top. Hit testing must agree when two
@@ -412,7 +429,17 @@ func click(p:Vector2,placing_only:=false):
 		return
 	if modal!="" or not on_board(p): return
 	if tutor.practicing():
-		tutor.click(p)
+		if wind.hit(p):action("aim")
+		else:tutor.click(p)
+		return
+	if aiming and game.fan:
+		if game.aim_fan(wind.angle(p)):
+			aiming=false
+			sound.play("aim_fan")
+			checkpoint()
+		return
+	if wind.hit(p) and not wreck_at(p) and tower_at_pixel(p)<0:
+		action("aim")
 		return
 	if spilling:
 		if game.use_spill(Map.ground(p-layer.position)):
@@ -465,7 +492,7 @@ func _input(event):
 		match event.keycode:
 			KEY_ESCAPE:
 				if modal!="": action("resume")
-				elif chosen!="" or selected>=0 or spilling: cancel()
+				elif chosen!="" or selected>=0 or spilling or aiming: cancel()
 				else: action("pause")
 			KEY_P: action("resume" if modal!="" else "pause")
 			KEY_H: action("resume" if modal=="help" else "help")
@@ -473,6 +500,7 @@ func _input(event):
 			KEY_1, KEY_2, KEY_3, KEY_4, KEY_5: action(Game.TYPES.keys()[event.keycode-KEY_1])
 			KEY_U: action("upgrade")
 			KEY_I: action("alternate")
+			KEY_G: action("aim")
 			KEY_B: action("spill")
 			KEY_R: action("reel")
 			KEY_T: action("priority")

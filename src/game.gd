@@ -1,6 +1,10 @@
 extends "res://src/combat.gd"
 ## Convoy simulation. Movement, transactions and combat all share a fixed 60 Hz clock.
 const Map = preload("res://src/map.gd")
+const GradeTraffic=preload("res://src/grade_traffic.gd")
+const FAN_HALF:=.48
+const FAN_RANGE:=9.5
+var final_leaks:=0
 const START_SCRAP := 160
 const STAR_WATER := 10
 const STAR_WRECKS := 20
@@ -32,7 +36,7 @@ var fan:Dictionary={}
 var hook_seconds:=HOOK_SECONDS
 const LEAK_NAMES := {
 	"bike": "Runner", "buggy": "Buggy", "hauler": "Bowser", "scrapper": "Picker",
-	"kite": "Glider", "crawler": "Auger", "boss": "Toll collector"
+	"kite": "Glider", "crawler": "Auger", "boss": "Toll collector","tipper":"Lime tipper"
 }
 var pickups := {"saved": 0, "stolen": 0, "crushed": 0, "discarded": 0}
 var last_leak := ""
@@ -65,6 +69,7 @@ func _init(index:=0, difficulty:=1, kit:=0, custom:Dictionary={}) -> void:
 	map=Map.new(index,custom)
 	waves=map.waves
 	convoy=map.convoy
+	fan=map.equipment.get("fan",{}).duplicate()
 	if mode==0:
 		free_spill=true
 		hook_seconds=3.
@@ -329,17 +334,28 @@ func _position(enemy: Dictionary) -> void:
 		enemy.z=p.y
 		enemy.angle=path[i].angle_to_point(path[i+1])
 		return
-	while _distances[enemy.segment + 1] < enemy.distance:
+	var lower:bool=enemy.get("grade",0)==1
+	var lengths:=map.lower_distances if lower else _distances
+	while enemy.segment+1<lengths.size()-1 and lengths[enemy.segment+1] < enemy.distance:
 		enemy.segment += 1
-	var road := map.road
+	var road := map.lower if lower else map.road
 	var i: int = enemy.segment
-	var t: float = (enemy.distance - _distances[i]) / (_distances[i + 1] - _distances[i])
+	var t: float = (enemy.distance - lengths[i]) / (lengths[i + 1] - lengths[i])
 	var point: Vector2 = road[i].lerp(road[i + 1], t)
+	var bearing:=road[i].angle_to_point(road[i+1])
+	if map.merge>=0 and absf(enemy.distance-map.merge)<1.25:
+		# Keep the shoulder continuous around the sharp rail approach.
+		# Average incoming and outgoing tangents across one bike length.
+		var seam:=lengths.bsearch(map.merge)
+		var approach:=road[seam-1].angle_to_point(road[seam])
+		var exit_angle:=road[seam].angle_to_point(road[seam+1])
+		bearing=lerp_angle(approach,exit_angle,smoothstep(-1.25,1.25,enemy.distance-map.merge))
 	if enemy.get("weave",0.0) > 0.0:
-		point += road[i].direction_to(road[i+1]).orthogonal()*enemy.weave
+		var tangent:=Vector2.from_angle(bearing) if map.merge>=0 else road[i].direction_to(road[i+1])
+		point += tangent.orthogonal()*enemy.weave
 	enemy.x = point.x
 	enemy.z = point.y
-	enemy.angle = road[i].angle_to_point(road[i + 1])
+	enemy.angle = bearing
 
 
 static func _gap(a: Dictionary, b: Dictionary) -> float:
@@ -355,15 +371,18 @@ func _spawn() -> void:
 	if _spawn_in > 0:
 		return
 	var unit: Dictionary = convoy[formation[_cursor]]
+	var grade:=int(config.grades[_cursor]) if map.merge>=0 else 0
+	var origin:float=map.lower_distances[0] if grade else 0.
 	# The newest arrival may have overtaken a larger, slower unit at the gate.
 	for i in range(enemies.size()-1,-1,-1):
 		var rear := enemies[i]
-		if rear.distance > 3.0: break
+		if rear.distance-origin > 5.0: break
+		if rear.grade!=grade:continue
 		if (unit.type=="kite") != (rear.type=="kite"): continue
 		if unit.type=="kite" and rear.distance<_gap(rear,unit)*map.glide_ratio(wave): return
-		if rear.distance < _gap(rear,unit): return
+		if rear.distance-origin < GradeTraffic.gap(self,unit,rear): return
 	var hp := maxi(1,roundi(unit.hp * config.scale))
-	_make_enemy(unit,hp)
+	_make_enemy(unit,hp,grade)
 	_cursor += 1
 	_spawn_in = config.spacing
 	if _cursor < formation.length() and formation[_cursor] == " ":
@@ -371,10 +390,10 @@ func _spawn() -> void:
 		_spawn_in += config.gap
 
 
-func _make_enemy(unit: Dictionary,hp:int) -> Dictionary:
+func _make_enemy(unit: Dictionary,hp:int,grade:=0) -> Dictionary:
 	var enemy := unit.duplicate()
 	enemy.merge({
-		"id": _next_id, "hp": hp, "max_hp": hp, "segment": 0, "distance": 0.0,
+		"id": _next_id, "hp": hp, "max_hp": hp, "segment": 0, "grade": grade, "distance": map.lower_distances[0] if grade else 0.,
 		"slow": 0.0, "drag": 1.0, "slows": {}, "marked": 0,
 		"burrowed": false, "age": 0.0, "exposed":0.0,
 		"jammed":false, "weave":0.0, "hook":-1, "hook_time":0.0, "tow":-1,
@@ -384,8 +403,15 @@ func _make_enemy(unit: Dictionary,hp:int) -> Dictionary:
 	_next_id += 1
 	_position(enemy)
 	enemies.append(enemy)
+	if map.merge>=0:enemies.sort_custom(_ahead)
 	return enemy
 
+
+static func _ahead(a:Dictionary,b:Dictionary) -> bool:
+	return a.distance>b.distance or (a.distance==b.distance and a.id<b.id)
+
+func _shares_road(e:Dictionary,w:Dictionary) -> bool:
+	return map.merge<0 or w.distance>=map.merge or e.get("grade",0)==w.get("grade",0)
 
 func _boss(e: Dictionary) -> void:
 	# Never spend the telegraph off screen, even behind a gate queue.
@@ -403,12 +429,12 @@ func _boss(e: Dictionary) -> void:
 		if not e.rush: e.rest = 8.0
 	else:
 		for w in wrecks:
-			if w.owner == -1 and w.distance > e.distance and w.distance <= e.distance+7.0:
+			if _shares_road(e,w) and w.owner == -1 and w.distance > e.distance and w.distance <= e.distance+7.0:
 				e.warning = WARNING_SECONDS
 				break
 		if not e.warning:
 			for lead in enemies:
-				if lead.jammed and lead.distance > e.distance and lead.distance <= e.distance+7.0:
+				if _shares_road(e,lead) and lead.jammed and lead.distance > e.distance and lead.distance <= e.distance+7.0:
 					e.warning = WARNING_SECONDS
 					break
 		if e.warning: _signal("warning",e)
@@ -432,14 +458,14 @@ func _drive(e: Dictionary) -> float:
 	# Control effects have a finite budget per chassis. Queue spacing remains
 	# physical, but an exhausted front vehicle cannot be slowed again.
 	var pace:float=e.speed
-	if wave>=map.shoulder_run and e.type=="bike" and e.weave>.6: pace*=SHOULDER_SPEED
+	if wave>=map.shoulder_run and e.type=="bike" and e.weave>.6 and (not fan or not fan_covers(Vector2(e.x,e.z),fan.angle)): pace*=SHOULDER_SPEED
 	if e.delay >= DELAY_LIMIT and e.type != "scrapper":
 		return pace
 	var factor:float = 0.30 if wet else 1.0
 	if e.warning > 0: factor = minf(factor,0.2)
 	if e.tow >= 0: factor = minf(factor,0.45)
 	for w in wrecks:
-		if w.hooked: continue
+		if w.hooked or not _shares_road(e,w): continue
 		var gap:float = w.distance-e.distance
 		if gap > 0 and gap <= 1.7 and e.type == "scrapper" and not wet and not e.attempted and w.owner == -1:
 			_start_hook(e,w)
@@ -463,7 +489,7 @@ func _cross(e: Dictionary, next: float) -> void:
 	# its wreck and a second Picker cannot claim it until released.
 	for i in range(wrecks.size()-1,-1,-1):
 		var w := wrecks[i]
-		if w.owner != -1 or e.distance >= w.distance or next < w.distance: continue
+		if not _shares_road(e,w) or w.owner != -1 or e.distance >= w.distance or next < w.distance: continue
 		if e.type in HEAVIES:
 			wrecks.remove_at(i)
 			pickups.crushed += 1
@@ -498,6 +524,15 @@ func _move() -> void:
 		if e.chute>0: e.chute=maxf(0.,e.chute-TICK)
 		if e.exposed > 0: e.exposed = maxf(0,e.exposed-TICK)
 		if e.horn > 0: e.horn = maxf(0,e.horn-TICK)
+	if map.merge>=0:
+		GradeTraffic.advance(self)
+		enemies.sort_custom(_ahead)
+		_dust_step()
+	else:
+		_single_lane()
+	_departures()
+
+func _single_lane():
 	for e in enemies:
 		e.was_jammed = e.jammed
 		e.jammed = false
@@ -541,26 +576,37 @@ func _move() -> void:
 		elif e.type != "kite":
 			if ahead: next = clampf(ahead.distance-_gap(e,ahead),e.distance,next)
 			ahead = e
-		if e.type != "kite":
-			if wrecks: _cross(e,next)
-			e.delay = minf(DELAY_LIMIT,e.delay+maxf(0.0,TICK-(next-e.distance)/e.speed))
-		e.distance = next
+		_advance_vehicle(e,next)
 		if next > previous: overtaken = true
 		previous = next
-		if next < _distances.back():
-			_position(e)
-			if e.type=="crawler":
-				e.burrowed = e.exposed <= 0 and map.soft(e.segment)
-			if e.tow >= 0:
-				var w := _wreck(e.tow)
-				# Reel the wreck past one side of the Picker and keep its badge
-				# in reach even when an early tow starts right at the entrance.
-				var trailing := maxf(3.0,next-1.72)
-				w.distance = move_toward(w.distance,trailing,TICK*4.0)
-				w.weave = maxf(0.0,1.0-absf(w.distance-next)/1.72)*0.9
-				w.segment = maxi(0,_distances.bsearch(w.distance)-1)
-				_position(w)
-	if overtaken: enemies.sort_custom(func(a,b): return a.distance>b.distance)
+	if overtaken: enemies.sort_custom(_ahead)
+
+func _advance_vehicle(e:Dictionary,next:float):
+	if e.type=="tipper":e.velocity=(next-e.distance)/TICK
+	if e.type != "kite":
+		if wrecks: _cross(e,next)
+		e.delay = minf(DELAY_LIMIT,e.delay+maxf(0.0,TICK-(next-e.distance)/e.speed))
+	e.distance = next
+	if next < _distances.back():
+		_position(e)
+		if e.type=="crawler":
+			e.burrowed = e.exposed <= 0 and map.soft(e.segment)
+		if e.tow >= 0:
+			var w := _wreck(e.tow)
+			# Reel the wreck past one side of the Picker and keep its badge
+			# in reach even when an early tow starts right at the entrance.
+			var origin:float=map.lower_distances[0] if e.grade else 0.
+			var trailing := maxf(origin+3.,next-GradeTraffic.TRAILER)
+			w.distance = move_toward(w.distance,trailing,TICK*4.0)
+			w.weave = maxf(0.0,1.0-absf(w.distance-next)/1.72)*0.9
+			if map.merge>=0:
+				w.distance=maxf(w.distance,next-GradeTraffic.TRAILER)
+				w.grade=e.grade
+			var path:=map.lower_distances if w.get("grade",0) else _distances
+			w.segment = maxi(0,path.bsearch(w.distance)-1)
+			_position(w)
+
+func _departures():
 	while enemies and enemies.front().distance >= _distances.back():
 		var escaped:Dictionary = enemies.pop_front()
 		if escaped.tow >= 0:
@@ -568,6 +614,7 @@ func _move() -> void:
 			wrecks.erase(w)
 			pickups.stolen += 1
 			_signal("theft",w,w.value)
+		if wave==waves.size():final_leaks+=1
 		last_leak = LEAK_NAMES[escaped.type]
 		water = maxi(0,water-escaped.damage)
 		var end:Vector2 = map.road.back()
@@ -588,7 +635,7 @@ func _kill(enemy: Dictionary) -> void:
 	if enemy.type == "hauler":
 		var payout:=WRECK_BASE + (2*WRECK_STEP if enemy.get("sorted_load",false) else 0)
 		wrecks.append({"id":enemy.id,"x":enemy.x,"z":enemy.z,"distance":enemy.distance,
-			"segment":enemy.segment,"angle":enemy.angle,"value":payout,"owner":-1,"hooked":false,"passed":{}})
+			"segment":enemy.segment,"grade":enemy.grade,"angle":enemy.angle,"value":payout,"owner":-1,"hooked":false,"passed":{}})
 
 
 func _finish_wave() -> void:
@@ -606,6 +653,7 @@ func _finish_wave() -> void:
 			w.owner=-1
 			w.hooked=false
 	spill.clear()
+	dust.clear()
 	_elapsed = 0.0
 	if not water:
 		phase = "lost"
@@ -702,4 +750,30 @@ func run_summary() -> Dictionary:
 
 
 func challenge_met() -> bool:
+	if map.challenge=="clean_merge":return wave==waves.size() and final_leaks==0
 	return map.challenge=="salvage" and pickups.saved>=map.goal
+
+func aim_fan(angle:float) -> bool:
+	if not fan or phase!="build" or not is_finite(angle):return false
+	fan.angle=wrapf(angle,-PI,PI)
+	return true
+
+func fan_covers(p:Vector2,angle:float) -> bool:
+	if not fan:return false
+	var dir:=p-Vector2(fan.x,fan.z)
+	return dir.length_squared()<=FAN_RANGE*FAN_RANGE and absf(angle_difference(angle,dir.angle()))<=FAN_HALF
+
+func _dust_step():
+	for i in range(dust.size()-1,-1,-1):
+		dust[i].time-=TICK
+		if dust[i].time<.00001:dust.remove_at(i)
+	for e in enemies:
+		if e.type!="tipper" or e.x<VISIBLE_FROM or e.velocity<.01: continue
+		e.emit_time=e.get("emit_time",0.)-TICK
+		if e.emit_time>.00001:continue
+		e.emit_time=.60
+		var p:=Vector2(e.x,e.z)-Vector2.from_angle(e.angle)*.85
+		if fan_covers(p,fan.angle):
+			events.append({"kind":"scour","x":p.x,"z":p.y})
+		else:
+			dust.append({"x":p.x,"z":p.y,"time":DUST_TIME})

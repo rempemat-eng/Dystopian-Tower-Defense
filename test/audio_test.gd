@@ -5,7 +5,7 @@ const CUES := [
 	"strip", "theft", "winch", "flare", "select", "build", "spill", "repeater",
 	"arc", "mortar", "kill", "error", "start", "leak", "salvage", "clear", "won",
 	"lost", "menu", "upgrade", "sell", "hook", "tow", "drop", "crush", "jam",
-	"shunt", "warning", "rush", "plate",
+	"shunt", "warning", "rush", "plate", "aim_fan", "scour",
 ]
 var checks := 0
 var failed := 0
@@ -75,6 +75,8 @@ func check_busy_mix(audio: Audio) -> void:
 	check(audio._players[8].playing and audio._players[9].playing, "Traffic can still be heard")
 	check(audio._next.jam - started > 2500, "Nearby jams share a horn cooldown")
 	check(audio._next.shunt - started > 750, "Shunts cannot chatter every frame")
+	audio.play("scour")
+	check(not audio._players[10].playing, "Clearing lime cannot consume player feedback slots")
 	audio.play("plate")
 	check(not audio._players[10].playing, "Road effects leave two slots for player feedback")
 	audio.play("spill")
@@ -166,6 +168,56 @@ func check_score(audio: Audio) -> void:
 	music.stop()
 
 
+func check_quarry(audio: Audio) -> void:
+	var music := audio._music
+	audio.set_levels(75, 75)
+	audio.sync_music("menu", true, "limekiln")
+	audio._process(1.0)
+	var full := music.volume_linear
+	check(audio._score.get_sync_stream(0) == Audio.THEMES[0], "Returning from the Cut plays the title score")
+	audio.sync_music("build", false, "limekiln")
+	audio._process(.1)
+	check(music.volume_linear < full and music.volume_linear > 0, "Fade out the old meter")
+	audio._process(.1)
+	var score := audio._score
+	check(score.stream_count == 2 and score == music.stream, "Only the current pair is active")
+	for i in 2:
+		var layer := score.get_sync_stream(i) as AudioStreamOggVorbis
+		check(layer == Audio.QUARRY[i] and layer not in Audio.THEMES, "Dedicated quarry arrangement")
+		check(layer.loop and layer.loop_offset == 0, "Quarry loops full length")
+		check(is_equal_approx(layer.get_length(), 108.0), "Quarry pair matches length")
+		check(layer.bpm == 100 and layer.beat_count == 180 and layer.bar_beats == 4, "45 bars in dotted beats")
+	check(score.get_sync_stream(0) != score.get_sync_stream(1), "Two distinct quarry arrangements")
+	audio._process(1.0)
+	check(is_equal_approx(music.volume_linear, full) and score.get_sync_stream_volume(1) < -90, "Fade in First draw")
+	var playback := music.get_stream_playback()
+	audio.sync_music("wave", false, "limekiln")
+	audio._process(.6)
+	var a := db_to_linear(score.get_sync_stream_volume(0))
+	var b := db_to_linear(score.get_sync_stream_volume(1))
+	check(is_equal_approx(a, b) and is_equal_approx(a*a + b*b, 1), "Equal power after one quarry beat")
+	audio._process(.6)
+	check(score.get_sync_stream_volume(0) < -90 and score.get_sync_stream_volume(1) == 0, "Wheel slip takes over after two quarry beats")
+	audio.sync_music("build", false, "limekiln")
+	audio._process(1.2)
+	check(music.get_stream_playback() == playback and audio._blend == 0, "Returning to the yard keeps phase")
+	audio.mute(true)
+	audio.sync_music("menu", true, "limekiln")
+	check(not music.playing and audio._score.get_sync_stream(0) == Audio.THEMES[0], "Exit while muted swaps scores silently")
+	audio.set_levels(0, 55)
+	audio.mute(false)
+	audio.sync_music("wave", false, "limekiln")
+	check(not music.playing and audio._score.get_sync_stream(1) == Audio.QUARRY[1], "Volume zero loads the right music silently")
+	audio.set_levels(65, 55)
+	audio.sync_music("wave", false, "limekiln")
+	audio._process(1.0)
+	check(music.playing and audio._score.get_sync_stream_volume(0) < -90, "Unmute in traffic starts with the wave")
+	audio.sync_music("build", false, "deadwater")
+	audio._process(.2)
+	check(music.playing and audio._score.get_sync_stream(0) == Audio.THEMES[0], "Replaying Deadwater restores its own score")
+	music.stop()
+
+
 func run() -> void:
 	var audio := Audio.new()
 	var start := Time.get_ticks_msec()
@@ -186,6 +238,10 @@ func run() -> void:
 		check(clip.loop_mode == AudioStreamWAV.LOOP_DISABLED, cue + " must play once")
 		check(not unique.has(hash(pcm)), cue + " duplicates another cue")
 		unique[hash(pcm)] = true
+		if cue == "aim_fan":
+			check(clip.get_length() > .3 and clip.get_length() < .4, "Fan bearing seats within a short turn")
+		if cue == "scour":
+			check(clip.get_length() < Audio.COOLDOWN_MS.scour / 1000.0, "One gust at a time across adjacent dust patches")
 		if cue == "menu":
 			check(clip.get_length() >= 2 and clip.get_length() <= 4, "Title length")
 		if cue in ["hook", "warning"]:
@@ -212,6 +268,7 @@ func run() -> void:
 	await create_timer(.3).timeout
 	check(not audio._players[0].playing, "One-shot playback stopped")
 	check_score(audio)
+	check_quarry(audio)
 	await create_timer(.3).timeout
 	audio.queue_free()
 	await process_frame

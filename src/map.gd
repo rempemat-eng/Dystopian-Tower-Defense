@@ -2,7 +2,7 @@ extends RefCounted
 ## Per-run map. Geometry, formation data and road rules are never shared by
 ## two games, including a paused game and its driving lesson.
 const Pass=preload("res://src/maps/deadwater.gd")
-const MAPS=[Pass]
+const MAPS=[Pass,preload("res://src/maps/limekiln.gd")]
 const ORIGIN := Vector2(640,337)
 const SCALE := Vector2(32,24)
 const STEP := 18
@@ -73,6 +73,23 @@ func _init(index:=0,custom:Dictionary={}):
 	challenge=d.challenge
 	objective=d.objective
 	_compile(d.road,road,distances)
+	if d.has("lower"):
+		_compile(d.lower,lower,lower_distances)
+		# Shift the lower origin so both grades count the same metres to
+		# the gate. Vehicles keep their own grade and never teleport.
+		merge=distances.back()
+		var shift:float=merge-lower_distances.back()
+		for i in lower_distances.size():lower_distances[i]+=shift
+		lower_distances[-1]=merge
+		for i in range(0,lower.size()-1,2):spans.append([lower[i],lower[i+2]])
+		var shared:Array[Vector2]=[]
+		var lengths:Array[float]=[0.]
+		_compile(d.out,shared,lengths)
+		for i in range(1,shared.size()):
+			road.append(shared[i])
+			lower.append(shared[i])
+			distances.append(merge+lengths[i])
+			lower_distances.append(merge+lengths[i])
 	_compile(d.sky,sky,sky_distances)
 	_compile(d.ridge,ridge,ridge_distances)
 	air_ratio=distances.back()/sky_distances.back()
@@ -112,9 +129,11 @@ func distance_to_road(p:Vector2) -> float:
 
 func reason(p:Vector2) -> String:
 	if not p.is_finite() or p.x<bounds.position.x or p.x>bounds.end.x or p.y<bounds.position.y or p.y>bounds.end.y:
-		return "Outside the pass"
+		return "Outside the quarry" if merge>=0 else "Outside the pass"
 	if distance_to_road(p)<clearance: return "Keep the road clear"
 	if BASIN!=Vector2.ZERO and ((p-LAKE)/(BASIN+Vector2(.85,.85))).length()<1: return "Reservoir"
+	if equipment.has("fan") and p.distance_to(Vector2(equipment.fan.x,equipment.fan.z))<2.05:
+		return "Keep the fan clear"
 	for cactus in CACTI:
 		if p.distance_to(cactus)<1.32: return "Too close to the rocks"
 	for item in SCENERY:

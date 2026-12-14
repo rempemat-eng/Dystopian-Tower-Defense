@@ -14,9 +14,23 @@ const PLANS={
 	"Glass":"a2 m3 v1 u3 u3 r5 v4 u1 f9 u5 u4 u5 v2 u2 m7 v6",
 	"Yard":"w2 v1 m3 v3 u1 u3 r5 v4 r9 v5 u4 u5 v2 m7 v6 u6 u2 r6",
 }
+const QUARRY={
+	"Chain":"a1 m2 v1 u2 u3 u2 u3 m3 v4 f5 u5 u1 u4 a6 v6 u6",
+	"Brake":"m1 a2 v1 u2 u2 u3 u3 r5 v4 u1 m3 v5 u5 u4",
+	"Needle":"v1 m2 v2 u2 u1 m3 v3 u3 r5 v4 u4 f14 u5 u5",
+	"Blast":"m2 u2 v1 u2 m3 v3 u3 u1 f5 u4 u4 a1 u5 u5",
+	"Ridge":"r1 m2 u2 v1 u3 u3 u2 a5 u4 u4 m3 v5 u5 u1",
+	"High":"r1 m2 u2 v1 u3 u3 u2 a5 u4 u4 m3 v5 u5 u1 f4 u6 u6",
+	"Latch":"m1 v1 u2 w2 v3 u2 u3 a5 u4 u4 m3 v5 u5 u1 r14 v6 u6",
+	"Lift":"a1 m2 v1 u2 u3 u2 u3 m3 v4 f5 u5 u1 u4 a6 v6 u6 r4",
+	"Pier":"m1 u2 v1 u2 m2 u3 u3 u1 m3 v4 u4 a5 u5 u5 r4 v6 u6",
+}
 const TYPES={"r":"repeater","m":"mortar","w":"winch","a":"arc","f":"flare"}
+const FAN_AIMS=[1.9,2.85,1.38,.36,1.65,1.1,2.7,1.27,.26,1.36]
 var orders:PackedStringArray
 var active:bool
+var aim:=true
+var bearings:=FAN_AIMS.duplicate()
 var spills:=0
 var elapsed:=0.0
 var clock:=0.0
@@ -29,6 +43,8 @@ var g:=Game.new()
 func _init(plan:String,play:bool):
 	orders=PLANS.get(plan,plan).split(" ",false)
 	active=play
+	# Cable shear needs the exit of the scale clear for wave seven.
+	if plan==QUARRY.Latch:bearings[6]=.70
 
 func buy():
 	while orders:
@@ -40,6 +56,7 @@ func buy():
 		orders.remove_at(0)
 
 func prepare():
+	if active and g.fan and aim: g.aim_fan(bearings[g.wave-1])
 	if active:
 		for w in g.wrecks.duplicate(): g.collect(w.id)
 	buy()
@@ -60,7 +77,7 @@ func act():
 		if w.hooked:continue
 		var danger:bool=w.owner>=0
 		for e in g.enemies:
-			if e.type in Game.HEAVIES and e.distance<w.distance and e.distance>w.distance-5:
+			if e.type in Game.HEAVIES and g._shares_road(e,w) and e.distance<w.distance and e.distance>w.distance-5:
 				danger=true
 		if not danger and w.get("reeling",-1)>=0: continue
 		if danger or age>=2.5 or w.value>=Game.WRECK_BASE+2*Game.WRECK_STEP:

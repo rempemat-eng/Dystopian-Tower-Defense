@@ -15,6 +15,16 @@ func check(condition:bool,label:String):
 		failed += 1
 		push_error(label)
 
+func _in_slot(portrait:Node3D,slot:Rect2) -> bool:
+	var camera := rigs.portraits.get_camera_3d()
+	for part in portrait.find_children("*","MeshInstance3D",true,false):
+		var pose:Transform3D = part.global_transform
+		for v in part.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+			var point := camera.unproject_position(pose*v)
+			if not slot.grow(-3).has_point(point):
+				return false
+	return true
+
 func _models():
 	var unique_feet := {}
 	var unique_tools := {}
@@ -59,15 +69,7 @@ func _models():
 							portrait = child
 							break
 				check(portrait!=null,key+" preview reuses live model")
-				var origin := Vector2(600,66)
-				var visible := true
-				for part in portrait.find_children("*","MeshInstance3D",true,false):
-					var pose:Transform3D = part.global_transform
-					for v in part.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
-						var world:Vector3 = pose*v
-						var pix := origin+Vector2(world.x,world.z*.75-world.y*sqrt(1-.75*.75))*32
-						if not slot.grow(-3).has_point(pix): visible = false
-				check(visible,key+" portrait clear of neighboring cells")
+				check(_in_slot(portrait,slot),key+" portrait clear of neighboring cells")
 				model.free()
 	check(unique_feet.size()==5 and unique_tools.size()==20,"Five footprints and twenty distinct specialist/cap meshes")
 	rigs.preview("mortar",Vector2.ZERO,true)
@@ -144,11 +146,71 @@ func _buggies():
 	rigs.sync(g,1.5)
 	check(not leader.brake.visible and not portrait.brake.visible,"Release hides the sail even if still jammed")
 
+func _envelope(model:Node3D,round_base:bool) -> float:
+	var reach := 0.0
+	for part in model.find_children("*","MeshInstance3D",true,false):
+		if part.name.begins_with("Streamer"): continue
+		var pose:Transform3D = model.global_transform.affine_inverse()*part.global_transform
+		for v in part.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+			var p:Vector3 = pose*v
+			reach = maxf(reach,Vector2(p.x,p.z).length() if round_base else absf(p.x))
+	return reach
+
+func _kiln():
+	var game := Game.new(1)
+	var e := game._make_enemy(game.convoy.t,game.convoy.t.hp)
+	rigs.sync(game,0)
+	var truck:Rigs.Kiln.Tipper = rigs.instances[e.id].tipper
+	var blower:Rigs.Kiln.Fan = rigs.instances[0].fan
+	var truck_icon := rigs.portraits.get_node("Tipper") as Rigs.Kiln.Tipper
+	var blower_icon := rigs.portraits.get_node("Fan") as Rigs.Kiln.Fan
+	check(_in_slot(truck_icon,Rect2(1200,0,100,100)) and _in_slot(blower_icon,Rect2(1300,0,100,100)),
+		"Kiln portraits stay inside the widened atlas")
+	check(truck_icon.bed.mesh==truck.bed.mesh and blower_icon.wheel.mesh==blower.wheel.mesh,
+		"Kiln portraits share the live bodywork")
+	check(blower.global_position.is_equal_approx(Vector3(game.fan.x,0,game.fan.z)),
+		"Crosswind fan sits on the preinstalled turntable")
+	var idle := truck.bed.rotation.z
+	var short_ram := truck.piston.scale.x
+	var ribbon := blower.strips[0].rotation.z
+	check(ribbon<-.85,"Cotton strips hang when idle")
+	for angle in [0.,PI*.5,PI,-.55]:
+		game.fan.angle = angle
+		rigs.sync(game,0)
+		var forward := blower.head.global_basis.x
+		check(Vector2(forward.x,forward.z).is_equal_approx(Vector2.from_angle(angle)),
+			"Fan outlet tracks the selected direction between waves")
+	check(_envelope(blower,true)<=Game.TOWER_SPACING*.5,"Fan housing clears neighboring equipment")
+	game.phase = "wave"
+	var length := 0.0
+	# At 120 Hz the presentation receives two copies of each movement sample.
+	for frame in range(1,61):
+		if frame%2==0: e.distance += .038
+		rigs.sync(game,frame/120.0)
+		if frame%10==0: length = maxf(length,_envelope(truck,false))
+	check(truck.bed.rotation.z>idle+.16 and truck.gate.rotation.z<-.25 and truck.piston.scale.x>short_ram,
+		"Tipper raises its load on the hydraulic piston and opens its gate at 120 Hz")
+	check(length<=e.length*.5,"Raised bed and tailgate stay inside convoy spacing")
+	var wheel := truck.front.rotation.z
+	var rotor := blower.wheel.rotation.y
+	check(absf(wheel)>.1 and blower.speed>8 and blower.strips[0].rotation.z>-.25,
+		"Wheels roll and cotton strips extend in the wind")
+	rigs.sync(game,.5)
+	check(is_equal_approx(rotor,blower.wheel.rotation.y),"No impeller motion on a frozen tick")
+	rigs.sync(game,.9)
+	check(not is_equal_approx(rotor,blower.wheel.rotation.y) and is_equal_approx(wheel,truck.front.rotation.z),
+		"Impeller keeps turning while truck is blocked")
+	check(is_equal_approx(truck.bed.rotation.z,idle) and truck.gate.rotation.z==0,
+		"Stopped tipper lowers its load and closes the gate")
+	rigs.sync(Game.new(),0)
+	check(not rigs.instances.has(0),"Returning to Deadwater removes the fan")
+
 func run():
 	root.add_child(rigs)
 	_models()
 	_animation()
 	_buggies()
+	_kiln()
 	rigs.queue_free()
 	await process_frame
 	print("Tower models: %d checks, %d failed"%[checks,failed])

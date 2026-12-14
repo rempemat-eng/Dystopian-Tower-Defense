@@ -27,15 +27,21 @@ run_suite test/hud_test.gd
 run_suite test/fx_test.gd
 run_suite test/model_test.gd
 run_suite test/terrain_test.gd
+run_suite test/quarry_test.gd
+run_suite test/grade_traffic_test.gd
+run_suite test/junction_test.gd
+run_suite test/wind_test.gd
 run_suite test/road_guide_test.gd
 run_suite test/stress_test.gd
 run_suite test/balance_test.gd
+run_suite test/kiln_balance_test.gd
 run_suite test/audio_test.gd
 run_suite test/profile_test.gd
 run_suite test/progression_test.gd
 run_suite test/route_test.gd
 run_suite test/campaign_test.gd
 run_suite test/scene_test.gd
+run_suite test/kiln_scene_test.gd
 run_suite test/shell_test.gd
 run_godot --quit-after 90
 echo 'Startup passed'

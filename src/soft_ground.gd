@@ -16,45 +16,53 @@ const RIGHT := Vector3.RIGHT
 const FACE := Vector3(0,.75,.661438)
 const RISE := Vector3(0,.661438,-.75)
 
+var _layout
+
+func _init(layout=Map):
+	_layout=layout
+
 # Shared normals at each joint keep the outer rim continuous around bends.
-static func edge(i:int) -> Vector3:
-	var a := Map.road[maxi(0,i-1)]
-	var b := Map.road[mini(i+1,Map.road.size()-1)]
+static func edge(i:int,path:Array=Map.road) -> Vector3:
+	var a:Vector2 = path[maxi(0,i-1)]
+	var b:Vector2 = path[mini(i+1,path.size()-1)]
 	return Vector3(b.x-a.x,0,b.y-a.y).normalized().cross(UP)
 
-static func _point(i:int) -> Vector3:
-	var p := Map.road[i]
+static func _point(i:int,path:Array=Map.road) -> Vector3:
+	var p:Vector2 = path[i]
 	return Vector3(p.x,0,p.y)
 
-static func spill_anchor(i:int) -> Vector3:
+static func spill_anchor(i:int,layout=Map) -> Vector3:
 	# At the final crest the pipe faces uphill. Tuck it closer to the kerb
 	# so the entire projected cap still falls inside the spill snap radius.
-	var offset := -1.31 if i==Map.SPILL_SITES.back() else 1.49
-	return _point(i)+edge(i)*offset
+	var offset := -1.31 if i==layout.SPILL_SITES.back() else 1.49
+	return _point(i,layout.road)+edge(i,layout.road)*offset
 
-static func warning_anchor(zone:Vector2i) -> Vector3:
+static func warning_anchor(zone:Vector2i,path:Array=Map.road,layout=Map) -> Vector3:
 	var i := zone.x+1
-	var side := -1 if zone==Map.SOFT_ZONES[1] else 1
-	return _point(i)+edge(i)*1.43*side
+	var side := -1 if zone==layout.SOFT_ZONES[1] else 1
+	return _point(i,path)+edge(i,path)*1.43*side
 
 func _ready():
 	var b := Batch.new()
-	for zone in Map.SOFT_ZONES:
-		_wash(b,zone)
-		_warning(b,warning_anchor(zone))
-	for i in Map.SPILL_SITES:
+	for zone in _layout.SOFT_ZONES:
+		_wash(b,zone,_layout.road)
+		_warning(b,warning_anchor(zone,_layout.road,_layout))
+		if not _layout.lower.is_empty() and _layout.lower[zone.x]!=_layout.road[zone.x]:
+			_wash(b,zone,_layout.lower)
+			_warning(b,warning_anchor(zone,_layout.lower,_layout))
+	for i in _layout.SPILL_SITES:
 		_spillway(b,i)
 	for i in b.colors.size():
 		b.colors[i] = b.colors[i].srgb_to_linear()
 	add_child(b.mesh())
 
-func _wash(b:Batch,zone:Vector2i):
+func _wash(b:Batch,zone:Vector2i,path:Array):
 	for i in range(zone.x,zone.y):
-		var start := _point(i)+UP*.063
-		var end := _point(i+1)+UP*.063
+		var start := _point(i,path)+UP*.063
+		var end := _point(i+1,path)+UP*.063
 		var along := start.direction_to(end)
-		var n := edge(i)
-		var m := edge(i+1)
+		var n := edge(i,path)
+		var m := edge(i+1,path)
 		var tint := Color("9e6943") if i%7 else Color("a7714d")
 		b.quad(start-n*.9,end-m*.9,end+m*.9,start+n*.9,tint)
 		for side in [-1,1]:
@@ -103,8 +111,8 @@ func _warning(b:Batch,p:Vector3):
 # Reinforced blue feed, mechanical couplings and a recessed drain through
 # the driving lane. The paint sits below the tyres and contact shadows.
 func _spillway(b:Batch,i:int):
-	var p := _point(i)
-	var pipe := spill_anchor(i)
+	var p := _point(i,_layout.road)
+	var pipe := spill_anchor(i,_layout)
 	var side := p.direction_to(pipe)
 	var along := side.cross(UP)
 	var line := p+UP*.054

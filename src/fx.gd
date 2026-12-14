@@ -556,8 +556,12 @@ func _wash(spill: Dictionary, time: float) -> void:
 	draw_arc(Vector2.ZERO,radius,0,TAU,64,Color(WATER,.66*alpha),2)
 	draw_arc(Vector2.ZERO,radius,-PI/2,TAU*remaining-PI/2,64,Color(FOAM,alpha),2)
 	draw_set_transform(Vector2.ZERO)
-	var road:Array=app.game.map.road
+	_wet_lane(app.game.map.road,center,alpha,reach,time)
+	if app.game.map.merge>=0:_wet_lane(app.game.map.lower,center,alpha,reach,time,true)
+
+func _wet_lane(road:Array,center:Vector2,alpha:float,reach:float,time:float,secondary:=false):
 	for i in range(0,road.size()-1,2):
+		if secondary and app.game.map.lower_distances[i]>=app.game.map.merge:break
 		var point:Vector2 = road[i]
 		if center.distance_squared_to(point) >= reach*reach:
 			continue

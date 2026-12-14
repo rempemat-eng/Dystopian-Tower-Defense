@@ -78,7 +78,7 @@ func logo():
 	box(45,26,2,3,DARK)
 
 # Listed in convoy order so the counts, portraits and guide share a key.
-const NAMES = ["Runner","Buggy","Bowser","Picker","Glider","Auger","Toll collector"]
+const NAMES = ["Runner","Buggy","Bowser","Picker","Glider","Auger","Toll collector","Lime tipper"]
 const BEHAVIOR = [
 	"Passes jams. Faster on shoulders from wave 6.",
 	"From wave 3, a brake chute stalls its first jam.",
@@ -144,7 +144,7 @@ func _draw():
 		top_bar()
 		dock()
 		if game.mode==0 and not app.tutor.practicing():_preview()
-		if app.lesson=="": hint()
+		if app.lesson=="" and not app.aiming: hint()
 	_space()
 
 func _preview():
@@ -372,7 +372,7 @@ func top_bar():
 			lineup.append([i,remaining[game.convoy[code].type]])
 	# Keep the full roster legible at maximum size by tightening the spacing.
 	_space(Vector2(688,0),ui_zoom())
-	var pitch:=54 if _large() else 72
+	var pitch:=(48 if _large() else 66) if lineup.size()==8 else (54 if _large() else 72)
 	var span:=159 if _large() else 202
 	var width:int=span+lineup.size()*pitch
 	var left:int=688-width/2
@@ -390,7 +390,7 @@ func top_bar():
 	for entry in lineup:
 		var id:String="enemy"+str(entry[0])
 		if _register(id,Rect2(x,0,pitch,43)): box(x,0,pitch,42,IRON)
-		var size:=33 if _large() else 46
+		var size:=(28 if _large() else 41) if lineup.size()==8 else (33 if _large() else 46)
 		portrait(entry[0]+5,x,21-size/2,size)
 		if entry[1]==0: box(x,0,size,42,Color(BASE,.66))
 		label(x+size,29,str(entry[1]),17 if _large() else 19,CHALK if entry[1] else BRASS,-1,heavy)
@@ -462,7 +462,7 @@ func dock():
 	var w:=160 if wide else 180
 	if app.tutor.practicing():
 		_enamel(Rect2(x,651,w,65),IRON)
-		label(x,681,"TOW DRILL",22,CHALK,w,heavy)
+		label(x,681,"FAN DRILL" if game.fan else "TOW DRILL",22,CHALK,w,heavy)
 		label(x,700,"PRACTICE",15,GOLD,w)
 	elif game.phase=="build":
 		var unclaimed:bool=not game.wrecks.is_empty()
@@ -654,7 +654,7 @@ func hint():
 		msg=app.notice
 		tint=GOLD
 	elif game.phase=="build" and game.wave==1 and game.towers.size()<=1 and app.selected<0:
-		msg="Protect the water depot.   Drag a tower onto open ground to build."
+		msg="Cover both grades.   G aims the fan between waves." if game.fan else "Protect the water depot.   Drag a tower onto open ground to build."
 	if msg:
 		var w:=font.get_string_size(msg,HORIZONTAL_ALIGNMENT_LEFT,-1,18).x+40
 		_space(Vector2(640,720),minf(ui_zoom(),1240./w))
@@ -700,27 +700,29 @@ func field_notes() -> Array:
 			"Aim at blue grates for %s m and %s s."%[game.spill_radius(true),game.spill_seconds(true)]],
 		["BUILD    /    1–5","Tall machinery hides ground traffic except from",
 			"Stovepipe. Click a tower. T cycles priority.",
-			"U or I picks a branch. U completes the refit."]
+			"G aims wind to clear dust and stop bike sprints." if game.fan else "U or I picks a branch. R toggles the Tow reel."]
 	]
 
 func behavior(i:int) -> String:
+	if i==4 and game.fan:return "Cuts over the kilns. Flies high from wave %d."%game.map.high_from
+	if i==7:return "Dust blocks direct ground shots beyond 3 m."
 	if i==3:return "Hooks in %s s. Break its cable to free the load."%game.hook_seconds
 	if i==0:return "Passes jams. Faster on shoulders from wave %d."%game.map.shoulder_run
 	return BEHAVIOR[i]
 
 func guide():
-	frame(175,58,930,603,"FIELD GUIDE     /     DEADWATER PASS")
+	frame(175,58,930,603,"FIELD GUIDE     /     "+game.map.title.to_upper())
 	button("resume",963,71,118,"BACK")
-	for i in NAMES.size():
-		var y:=124+i*66
+	for i in game.convoy.size():
+		var y:int=124+i*(58 if game.fan else 66)
 		var spec:Dictionary=game.convoy.values()[i]
-		if i%2==0: box(196,y,456,65,WELL)
-		portrait(5+i,196,y,65)
+		if i%2==0: box(196,y,456,57 if game.fan else 65,WELL)
+		portrait(5+i,196,y,57 if game.fan else 65)
 		var heading:String=NAMES[i].to_upper()
 		label(270,y+23,heading,19,ICE if spec.type=="kite" else GOLD)
 		label(525,y+23,"-%d WATER"%spec.damage,15,SUB,108)
 		label(270,y+44,behavior(i),17,PAPER,-1,book)
-		if spec.type=="boss": label(270,y+63,"Wrecks refill 4 one-hit plates. Spillway stops rams.",16,SUB,-1,book)
+		if spec.type=="boss" and not game.fan: label(270,y+63,"Wrecks refill 4 one-hit plates. Spillway stops rams.",16,SUB,-1,book)
 	var y:=143
 	for row in field_notes():
 		label(680,y,row[0],19,ORANGE)
@@ -815,7 +817,7 @@ func _switch(key:String,y:int,enabled:bool):
 		draw_polyline([Vector2(800,y+20),Vector2(805,y+25),Vector2(814,y+14)],CHALK,3)
 
 func settings():
-	_fascia(Rect2(257,92,766,536),"SETTINGS","DEADWATER PASS")
+	_fascia(Rect2(257,92,766,536),"SETTINGS",game.map.title.to_upper())
 	_meter("music",189,"MUSIC")
 	_meter("effects",243,"EFFECTS")
 	var mute_label:="UNMUTE" if app.muted else "MUTE ALL"
@@ -857,7 +859,7 @@ func _gauge(p:Vector2,amount:int,progress:float):
 	for s in [-1,1]: _stud(p.x+43*s,p.y+45)
 
 func pause_panel():
-	_fascia(Rect2(286,127,708,466),"PAUSED","DEADWATER PASS")
+	_fascia(Rect2(286,127,708,466),"PAUSED",game.map.title.to_upper())
 	var wave:Dictionary=game.waves[game.wave-1]
 	var status:="BUILD" if game.phase=="build" else "%d LEFT"%game.remaining
 	label(311,243,"WAVE  %02d     /     %s"%[game.wave,status],18,IVORY,279)

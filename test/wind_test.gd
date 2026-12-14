@@ -1,0 +1,89 @@
+extends SceneTree
+const Game=preload("res://src/game.gd")
+var checks:=0
+var failed:=0
+
+func check(ok:bool,msg:String):
+	checks+=1
+	if not ok:
+		failed+=1
+		push_error(msg)
+
+func _initialize():
+	quit(1)
+	var g:=Game.new(1)
+	check(not Game.new().aim_fan(0) and not g.aim_fan(NAN),"Fan needs a real bearing at the Cut")
+	var p:=Vector2(g.fan.x,g.fan.z)
+	for mode in 3:
+		var run:=Game.new(1,mode)
+		for wave in run.waves:
+			check(wave.formation.length()==wave.grades.length(),"Every entry has a grade")
+			var counts:=[0,0]
+			var valid:=true
+			for i in wave.formation.length():
+				var ch:String=wave.formation[i]
+				if ch==" ":
+					valid=valid and wave.grades[i]==" "
+				else:
+					valid=valid and ch in run.convoy and wave.grades[i] in ["0","1"]
+					if ch!="k":counts[int(wave.grades[i])]+=1
+					else:valid=valid and wave.grades[i]=="0"
+			check(valid,"Every vehicle, glider and working gap has the correct dispatch code")
+			check(counts.min()>=3,"Both approaches active")
+	check(g.aim_fan(-PI),"Choose bearing while preparing")
+	check(g.fan_covers(p+Vector2(-9.5,0),PI) and not g.fan_covers(p+Vector2(-9.51,0),PI),"Radial limit")
+	check(g.fan_covers(p+Vector2.from_angle(PI-.47)*5,-PI) and not g.fan_covers(p+Vector2.from_angle(PI-.49)*5,-PI),"Wrap around north-west")
+	g.wave=5
+	g.start_wave()
+	check(not g.aim_fan(.01) and is_equal_approx(g.fan.angle,-PI),"Bearing fixed for the train")
+	var bike:=g._make_enemy(g.convoy.b,10)
+	bike.weave=1.
+	bike.x=p.x-3
+	bike.z=p.y
+	check(is_equal_approx(g._drive(bike),bike.speed),"Wind cuts the shoulder bonus")
+	bike.x=p.x+3
+	check(is_equal_approx(g._drive(bike),bike.speed*1.4),"Runner sprints outside the wind")
+	g.enemies.clear()
+	var t:=g._make_enemy(g.convoy.t,100)
+	t.x=p.x-2
+	t.z=p.y
+	t.angle=0.
+	g._dust_step()
+	check(g.dust.is_empty() and g.events.back().kind=="scour","Scour instead of cloud")
+	t.x=p.x+4
+	for i in 35:g._dust_step()
+	check(g.dust.is_empty(),"No early emission")
+	g._dust_step()
+	check(g.dust.size()==1 and is_equal_approx(g.dust.front().x,t.x-.85),"Trail follows tailgate at 0.6 seconds")
+	g.enemies.clear()
+	for i in 179:g._dust_step()
+	check(g.dust.size()==1,"Dust lasts three seconds")
+	g._dust_step()
+	check(not g.dust,"Dust clears on time")
+	var e:=g._make_enemy(g.convoy.r,100)
+	e.x=6.
+	e.z=1.
+	var gun:={"branch":-1,"level":1,"type":"flare","x":2.,"z":1.,"range":6.,"lock":e.id,"focus":4,"cooldown":0.}
+	check(g._target(gun)==e,"Clear sight initially")
+	g.dust.append({"x":4.,"z":1.,"time":2.})
+	g._shoot(gun)
+	check(gun.focus==0 and gun.lock==-1 and e.hp==100,"Obstructed attack loses heat and lock")
+	for type in ["arc","winch","repeater","flare"]:
+		gun.type=type
+		e.x=5.01
+		check(not g._target(gun),"Direct fire blocked above three metres")
+		e.x=5.
+		check(g._target(gun)==e,"Close shots retain target")
+	e.x=6.
+	gun.type="mortar"
+	check(g._target(gun)==e,"Stovepipe shoots over chalk")
+	gun.type="repeater"
+	e.type="kite"
+	check(g._target(gun)==e,"Air stays visible")
+	e.type="buggy"
+	g.dust.front().x=8.
+	check(g._target(gun)==e,"Cloud beyond segment leaves shot clear")
+	g._finish_wave()
+	check(not g.dust,"Clean slate between trains")
+	print("Crosswind: %d checks, %d failed"%[checks,failed])
+	quit(1 if failed else 0)

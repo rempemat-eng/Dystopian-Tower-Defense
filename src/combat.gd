@@ -4,6 +4,11 @@ extends RefCounted
 const RoadMap=preload("res://src/map.gd")
 var map:RoadMap
 var fitting:=0
+var dust:Array[Dictionary]=[]
+const DUST_TIME:=3.
+const DUST_RADIUS:=1.65
+const DUST_REACH:=3.
+
 const TICK := 1.0 / 60
 const VISIBLE_FROM := -19.25
 const STANDARD_MARK := 1
@@ -172,6 +177,17 @@ static func _outranks(priority: String, candidate: Dictionary, incumbent: Dictio
 	return false
 
 
+# A cloud only occludes a long direct ground shot. Short-range
+# acquisition, overhead shots and arcing splash retain their uses.
+func obscured(tower:Dictionary,enemy:Dictionary) -> bool:
+	if tower.type=="mortar" or enemy.type=="kite" or _in_range(tower,enemy,DUST_REACH):return false
+	var a:=Vector2(tower.x,tower.z)
+	var b:=Vector2(enemy.x,enemy.z)
+	for cloud in dust:
+		var p:=Vector2(cloud.x,cloud.z)
+		if Geometry2D.get_closest_point_to_segment(p,a,b).distance_squared_to(p)<=DUST_RADIUS*DUST_RADIUS:return true
+	return false
+
 func _target(tower: Dictionary) -> Dictionary:
 	var best := {}
 	var rank := -1
@@ -181,6 +197,7 @@ func _target(tower: Dictionary) -> Dictionary:
 			continue
 		if tower.type!="mortar" and enemy.type!="kite" and not map.line_clear(Vector2(tower.x,tower.z),Vector2(enemy.x,enemy.z)):
 			continue
+		if dust and obscured(tower,enemy):continue
 		var candidate := _specialty(tower, enemy)
 		if candidate > rank or (candidate == rank and _outranks(priority, enemy, best)):
 			best = enemy

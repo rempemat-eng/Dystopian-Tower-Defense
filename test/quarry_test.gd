@@ -1,0 +1,140 @@
+extends SceneTree
+## Exercise the real painted meshes in headless mode. In particular the
+## grades meet at one seam, and every interactive valve still projects
+## inside the radius used to select it.
+const Quarry := preload("res://src/quarry.gd")
+const Signs := preload("res://src/soft_ground.gd")
+const MapDef := preload("res://src/map.gd")
+var checks := 0
+var failed := 0
+
+func _initialize():
+	call_deferred("_run")
+
+func _check(ok:bool,label:String):
+	checks+=1
+	if not ok:
+		failed+=1
+		push_error(label)
+
+func _paint(data:Array,p:Vector3,radius:float,c:Color) -> bool:
+	var points:PackedVector3Array=data[Mesh.ARRAY_VERTEX]
+	var colors:PackedColorArray=data[Mesh.ARRAY_COLOR]
+	var paint:=c.srgb_to_linear()
+	for i in points.size():
+		if p.distance_squared_to(points[i])>radius*radius: continue
+		var delta:=colors[i]-paint
+		if maxf(absf(delta.r),maxf(absf(delta.g),absf(delta.b)))<.005: return true
+	return false
+
+func _valid(mesh:Mesh) -> bool:
+	var points:PackedVector3Array=mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	for i in range(0,points.size(),3):
+		var n:=(points[i+1]-points[i]).cross(points[i+2]-points[i])
+		if not n.is_finite() or n.length_squared()<1e-15:
+			return false
+	return true
+
+func _covers(mesh:Mesh,map:MapDef) -> bool:
+	# Centreline vertices at asphalt height occur on both sides of
+	# each lane segment. After the junction only one surface is drawn.
+	var points:PackedVector3Array=mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	var count:={}
+	for p in points:
+		if absf(p.y-.024)>.0001: continue
+		var key:=Vector2i(roundi(p.x*1000.),roundi(p.z*1000.))
+		count[key]=count.get(key,0)+1
+	for lane in [map.road,map.lower]:
+		for i in range(1,lane.size()-1):
+			var key:=Vector2i(roundi(lane[i].x*1000.),roundi(lane[i].y*1000.))
+			var seam:bool=map.road[i]==map.lower[i] and map.road[i-1]!=map.lower[i-1]
+			if count.get(key,0)!=(9 if seam else 6):
+				return false
+	return true
+
+func _guides(q:Quarry,map:MapDef):
+	var signs:Signs
+	for child in q.get_children():
+		if child is Signs: signs=child
+	var data:=(signs.get_child(0) as MeshInstance3D).mesh.surface_get_arrays(0)
+	for zone in map.SOFT_ZONES:
+		for grade in 2:
+			if grade and map.road[zone.x]==map.lower[zone.x]: continue
+			var lane:=map.route(grade)
+			var post:=Signs.warning_anchor(zone,lane,map)
+			_check(_paint(data,post+Vector3.UP*.67,.5,Signs.AMBER),"Soft-ground sign at grade %d, segment %d" % [grade,zone.x])
+			var mid:int=(zone.x+zone.y)/2
+			for side in [-1,1]:
+				var edge:Vector3=Signs._point(mid,lane)+Signs.edge(mid,lane)*side
+				_check(_paint(data,edge,.86,Signs.AMBER) and _paint(data,edge,.86,Signs.INK),"Striped kerb on both sides of the dive zone")
+	for i in map.SPILL_SITES:
+		var pipe:=Signs.spill_anchor(i,map)
+		var valid:=true
+		for p in data[Mesh.ARRAY_VERTEX]:
+			if p.distance_squared_to(pipe)>.95*.95: continue
+			if map.valve(Vector2(p.x,p.z-p.y*sqrt(1.-.75*.75)/.75))!=i:
+				valid=false
+		_check(_paint(data,pipe,.8,Signs.ENAMEL) and valid,"Water feed projects to a valid spill click")
+		_check(_paint(data,Signs._point(i,map.road),.3,Signs.DRAIN),"Grate covers the actual spill site")
+		if map.road[i]!=map.lower[i]:
+			_check(not _paint(data,Signs._point(i,map.lower),.3,Signs.DRAIN),"No false grate on the lower grade")
+
+func _weather(q:Quarry,map:MapDef):
+	# Include the projected height of the tallest wisp. Quarry weather
+	# belongs only above the rock faces and clear of traffic.
+	var safe:=true
+	for i in Quarry.RIMS.size():
+		for j in Quarry.WISPS:
+			for step in 17:
+				var p:=Quarry._gust(i,j,step/16.)
+				var z:=p.z-p.y*sqrt(1.-.75*.75)/.75
+				if z>=map.bounds.position.y-.65 and z<=map.bounds.end.y+.65: safe=false
+	_check(safe,"Bench gusts stay outside the projected building area")
+	for i in q.kilns.size():
+		var start:=q._plume(i,0.)
+		var end:=q._plume(i,1.)
+		_check(start.distance_to(q.kilns[i])<.25 and end.y>start.y and end.x>start.x,"Each kiln vents from its mouth and drifts downwind")
+	_check(q.haze.multimesh.instance_count==Quarry.RIMS.size()*Quarry.WISPS+q.kilns.size()*Quarry.PUFFS,"Weather shares one fixed-size instance buffer")
+
+func _lighting(q:Quarry):
+	var camera:=Camera3D.new()
+	camera.environment=Environment.new()
+	var sun:=DirectionalLight3D.new()
+	q.add_child(camera)
+	q.add_child(sun)
+	q.light(sun,camera)
+	var fill:=camera.environment.ambient_light_color
+	_check(fill.b>fill.r and sun.light_color.b>sun.light_color.r,"Blue-hour grade reaches both ambient and direct light")
+	_check((-sun.basis.z).is_equal_approx(-sun.position.normalized()),"Raking light points into the cut")
+	camera.free()
+	sun.free()
+
+func _motion(q:Quarry):
+	q.advance(3.25)
+	var home:=[q.loads.front().position,q.carts.position,q.rollers.front().rotation,q.sparks.multimesh.get_instance_transform(0)]
+	q.advance(4.75)
+	_check(q.loads[0].position!=home[0] and q.carts.position!=home[1] and q.rollers[0].rotation!=home[2],"Belt, ore train and hopper move on the game clock")
+	for load in q.loads:
+		var target:=Geometry3D.get_closest_point_to_segment(load.position-Vector3.UP*.18,q.belt_base,q.belt_top)
+		_check(load.position.distance_to(target+Vector3.UP*.18)<.001,"Cargo stays on its inclined belt")
+	q.advance(3.25)
+	_check(home==[q.loads.front().position,q.carts.position,q.rollers.front().rotation,q.sparks.multimesh.get_instance_transform(0)],"Clock rewind restores the same machinery and particles")
+
+func _run():
+	quit(1)
+	var map:=MapDef.new(1)
+	var q:=Quarry.new(map)
+	root.add_child(q)
+	var rock:=q.get_node("ChalkAndSteel") as MeshInstance3D
+	_check(_covers(rock.mesh,map),"A single unbroken lane on both grades and after the merge")
+	for model in q.find_children("*","MeshInstance3D",true,false):
+		_check(_valid(model.mesh),"%s has finite non-degenerate triangles" % model.name)
+	for entry in map.SCENERY:
+		var p:Vector3=q.origins[entry[0]]
+		_check(not map.buildable(Vector2(p.x,p.z)),"Reserved space under "+entry[0])
+	_guides(q,map)
+	_motion(q)
+	_lighting(q)
+	_weather(q,map)
+	print("Quarry art: %d checks, %d failed"%[checks,failed])
+	quit(1 if failed else 0)

@@ -17,9 +17,14 @@ var driver:Dictionary
 var age:=0.
 var aim:Vector2
 var warn:=0.
+var ticks:=0
 
 func begin():
-	if not app.profile.tutorial_complete and app.game.wave==1:
+	if app.game.fan:
+		if not app.profile.kiln_complete:
+			if app.game.wave==1:step="place" if app.game.towers.size()==1 else "launch"
+			elif app.game.wave==2:_quarry()
+	elif not app.profile.tutorial_complete and app.game.wave==1:
 		step="place" if app.game.towers.size()==1 else "launch"
 
 func practicing() -> bool:
@@ -30,7 +35,7 @@ func placed():
 
 func launched():
 	step=""
-	if app.profile.tutorial_complete or app.game.wave!=2: return
+	if app.game.fan or app.profile.tutorial_complete or app.game.wave!=2: return
 	live=app.game
 	var g:=Game.new(0,live.mode,live.fitting)
 	g.wave=2
@@ -57,10 +62,42 @@ func launched():
 	age=0.
 	warn=0.
 
+# Rehearse on a spare copy of the board before dispatching train two.
+# Only the bearing transfers. The player can still build or turn it again.
+func _quarry():
+	live=app.game
+	var g:=Game.new(live.stop,live.mode,live.fitting)
+	g.wave=2
+	g.towers=live.towers.duplicate(true)
+	g.water=live.water
+	g.scrap=live.scrap
+	g.ledger=live.ledger.duplicate()
+	g.aim_fan(-PI/2)
+	driver=g._make_enemy(g.convoy.t,g.convoy.t.hp)
+	driver.distance=g.map.merge-7.7
+	g._position(driver)
+	app.effects.clear()
+	app.cancel()
+	app.game=g
+	step="chalk"
+	age=0.
+	ticks=0
+	warn=0.
+
 func advance(dt:float):
 	age+=dt
 	warn=maxf(0.,warn-dt)
-	if step=="hook":
+	if step=="chalk":
+		while ticks<mini(floori(age/Game.TICK),192):
+			app.game._move()
+			ticks+=1
+		if ticks==192:
+			var cloud:Dictionary=app.game.dust.back()
+			aim=Map.screen(Vector2(cloud.x,cloud.z))
+			step="vent"
+	elif step=="swept":
+		if age>=1.45:finish()
+	elif step=="hook":
 		app.game.step(dt)
 		if driver.tow>=0:
 			step="rescue"
@@ -74,7 +111,23 @@ func advance(dt:float):
 
 func click(point:Vector2):
 	var g:Game=app.game
-	if step=="rescue" and app.spilling:
+	if step=="vent" and app.aiming:
+		var bearing:float=app.wind.angle(point)
+		if not g.fan_covers(Map.ground(aim),bearing):
+			warn=1.
+			app.sound.play("error")
+			return
+		g.aim_fan(bearing)
+		live.aim_fan(bearing)
+		app.cancel()
+		app.sound.play("aim_fan")
+		for cloud in g.dust.duplicate():
+			if g.fan_covers(Vector2(cloud.x,cloud.z),bearing):
+				g.events.append({"kind":"scour","x":cloud.x,"z":cloud.z})
+				g.dust.erase(cloud)
+		step="swept"
+		age=0.
+	elif step=="rescue" and app.spilling:
 		var hit:=Map.ground(point-app.layer.position)
 		if app.game.map.valve(hit)==app.game.map.SPILL_SITES[1] and g.use_spill(hit):
 			app.cancel()
@@ -104,9 +157,12 @@ func close():
 func finish():
 	var restart:=practicing()
 	close()
-	app.profile.tutorial_complete=true
+	if app.game.fan:
+		app.profile.kiln_complete=true
+		app.checkpoint()
+	else:app.profile.tutorial_complete=true
 	app.profile.save()
-	if restart:
+	if restart and not app.game.fan:
 		app.wave_intro=1.55
 		app.sound.play("start")
 
@@ -137,17 +193,40 @@ func _draw():
 	var anchor:=Vector2(791,383)
 	match step:
 		"place":
-			header="01   /   COVER THE BEND"
-			if not app.chosen:
-				task="Pick Stovepipe below or choose another tower."
-				_card("mortar")
+			if app.game.fan:
+				header="01   /   HOLD THE WEIGHBRIDGE"
+				if not app.chosen:
+					task="Choose Spark gap to bunch the two lines of traffic."
+					_card("arc")
+				else:task="The marked pad reaches both grades before they join."
+				_focus(Map.screen(app.game.map.sites[1]),34,GOLD)
 			else:
-				task="Click open sand. The marked spot covers two turns."
-			_focus(Map.screen(app.game.map.sites[2]),34,GOLD)
+				header="01   /   COVER THE BEND"
+				if not app.chosen:
+					task="Pick Stovepipe below or choose another tower."
+					_card("mortar")
+				else:
+					task="Click open sand. The marked spot covers two turns."
+				_focus(Map.screen(app.game.map.sites[2]),34,GOLD)
 		"launch":
 			header="01   /   FIRST SHIFT"
 			task="Press Space or start the wave to meet the convoy."
 			_card("launch")
+		"chalk":
+			header="02   /   LIME TIPPER"
+			task="Its dust cuts direct ground fire beyond 3 m."
+			_focus(Map.screen(Vector2(driver.x,driver.z)),34,GOLD)
+		"vent":
+			header="03   /   CLEAR THE SCALES"
+			task="Press G or click the fan to turn it before dispatch."
+			if app.aiming:
+				task="Click the ring to blow the dust off the bridge." if not warn else "Cover the ring with the fan’s wedge."
+				_focus(aim,32,PIPE)
+			else:_focus(Map.screen(Vector2(app.game.fan.x,app.game.fan.z)),45,PIPE)
+			cue=PIPE
+		"swept":
+			header="04   /   FAN SET"
+			task="The wind also stops shoulder sprints inside the arc."
 		"hook":
 			header="02   /   TOW DRILL"
 			task="Watch the Picker attach its cable."
@@ -168,7 +247,7 @@ func _draw():
 		"clear":
 			header="04   /   LOAD RECOVERED"
 			task="Training complete. Your water and scrap are restored."
-	if live: anchor=Vector2(370,424)
+	if live: anchor=Vector2(698,438) if app.game.fan else Vector2(370,424)
 	var rect:=Rect2(anchor,Vector2(422,104))
 	draw_rect(rect.grow(3),INK)
 	draw_rect(rect.grow(1),RUST)
@@ -178,8 +257,9 @@ func _draw():
 	draw_string(HEAD,anchor+Vector2(19,25),header,HORIZONTAL_ALIGNMENT_LEFT,-1,22,INK)
 	draw_string(BODY,anchor+Vector2(19,62),task,HORIZONTAL_ALIGNMENT_LEFT,398,19,PAPER)
 	var foot:String="Practice only    /    No water spent" if live else Game.MODES[app.game.mode]+"    /    Protect the water depot through 10 waves"
+	if live and app.game.fan:foot="Practice    /    Keep this aim or adjust before wave 2"
 	draw_string(BODY,anchor+Vector2(19,87),foot,HORIZONTAL_ALIGNMENT_LEFT,-1,16,Color("d2b29a"))
-	if step!="clear":
+	if step not in ["clear","swept"]:
 		var skip:=skip_rect()
 		draw_rect(skip.grow(2),INK)
 		draw_rect(skip,PAPER if skip.has_point(app.cursor) else Color("623637"))
