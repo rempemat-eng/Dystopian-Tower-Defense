@@ -448,7 +448,7 @@ func _nut(at: Vector2, radius: float, paint: Color) -> void:
 static func _hook_progress(w: Dictionary, picker: Dictionary) -> float:
 	if picker.is_empty():
 		return 0.0
-	return 1.0 if w.hooked else clampf(picker.hook_time / Game.HOOK_SECONDS,0,1)
+	return 1.0 if w.hooked else clampf(picker.hook_time / picker.get("hook_seconds",Game.HOOK_SECONDS),0,1)
 
 static func _cable_path(a: Vector2, b: Vector2, progress: float) -> PackedVector2Array:
 	var points := PackedVector2Array()

@@ -32,7 +32,7 @@ func launched():
 	step=""
 	if app.profile.tutorial_complete or app.game.wave!=2: return
 	live=app.game
-	var g:=Game.new()
+	var g:=Game.new(0,live.mode,live.fitting)
 	g.wave=2
 	g.towers=live.towers.duplicate(true)
 	g.water=maxi(2,live.water)
@@ -177,7 +177,7 @@ func _draw():
 	draw_rect(Rect2(anchor+Vector2(7,0),Vector2(415,35)),cue)
 	draw_string(HEAD,anchor+Vector2(19,25),header,HORIZONTAL_ALIGNMENT_LEFT,-1,22,INK)
 	draw_string(BODY,anchor+Vector2(19,62),task,HORIZONTAL_ALIGNMENT_LEFT,398,19,PAPER)
-	var foot:="Practice only    /    The spill costs 1 water in battle" if live else "Standard    /    Protect the water depot through 10 waves"
+	var foot:String="Practice only    /    No water spent" if live else Game.MODES[app.game.mode]+"    /    Protect the water depot through 10 waves"
 	draw_string(BODY,anchor+Vector2(19,87),foot,HORIZONTAL_ALIGNMENT_LEFT,-1,16,Color("d2b29a"))
 	if step!="clear":
 		var skip:=skip_rect()

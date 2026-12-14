@@ -27,7 +27,7 @@ func _initialize():
 	data.goal=0
 	data.star_water=19
 	data.equipment={"probe":Vector2(4,-4)}
-	var trial:=Game.new(0,data)
+	var trial:=Game.new(0,1,0,data)
 	trial.convoy.r.hp=10
 	check(trial.remaining==1 and pass_run.remaining>1,"Local formation and roster")
 	check(trial.map.id=="fixture" and trial.map.equipment.has("probe") and trial.map.palette.has("salt"),"Definition carries equipment and palette")

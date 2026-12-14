@@ -137,20 +137,23 @@ func sync_traffic(enemies: Array, speed: int, paused: bool) -> void:
 		return
 	var picker := -1
 	var winding := -1.0
+	var rate:=1.0
 	var collector := -1
 	var warning := 0.0
 	for e in enemies:
-		if e.hook >= 0 and e.hook_time > winding:
+		var factor:float=2.0/e.get("hook_seconds",2.0)
+		if e.hook >= 0 and e.hook_time*factor > winding:
 			picker = e.id
-			winding = e.hook_time
+			winding = e.hook_time*factor
+			rate=factor
 		if e.warning > 0:
 			collector = e.id
 			warning = e.warning
-	_follow("hook", picker, winding, speed)
+	_follow("hook", picker, winding, speed*rate)
 	_follow("warning", collector, 2.0 - warning, speed)
 
 
-func _follow(cue: String, owner: int, elapsed: float, speed: int) -> void:
+func _follow(cue: String, owner: int, elapsed: float, speed: float) -> void:
 	var player := _alerts[cue]
 	if owner < 0:
 		if player.playing:

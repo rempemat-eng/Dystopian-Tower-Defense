@@ -3,6 +3,7 @@ extends RefCounted
 ## The traffic simulation owns payouts, wrecks and cable release.
 const RoadMap=preload("res://src/map.gd")
 var map:RoadMap
+var fitting:=0
 const TICK := 1.0 / 60
 const VISIBLE_FROM := -19.25
 const STANDARD_MARK := 1
@@ -259,7 +260,7 @@ static func _has_cable(enemy: Dictionary) -> bool:
 
 
 func _hook(tower: Dictionary, target: Dictionary) -> void:
-	var sorting:bool=tower.level==3 and tower.branch==0 and target.type=="hauler"
+	var sorting:bool=fitting!=2 and tower.level==3 and tower.branch==0 and target.type=="hauler"
 	if sorting: target.sorted_load=true
 	_hit(tower,target,tower.damage,true,{},"tray" if sorting else "")
 

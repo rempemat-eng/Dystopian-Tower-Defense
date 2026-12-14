@@ -24,7 +24,12 @@ const CONVOY=Map.Pass.CONVOY
 const WAVES=Map.Pass.WAVES
 var waves:Array
 var convoy:Dictionary
+const MODES=["Relief","Standard","Drought"]
 var stop:=0
+var mode:=1
+var free_spill:=false
+var fan:Dictionary={}
+var hook_seconds:=HOOK_SECONDS
 const LEAK_NAMES := {
 	"bike": "Runner", "buggy": "Buggy", "hauler": "Bowser", "scrapper": "Picker",
 	"kite": "Glider", "crawler": "Auger", "boss": "Toll collector"
@@ -53,11 +58,24 @@ var _elapsed := 0.0
 var _spawn_in := 0.0
 
 
-func _init(index:=0, custom:Dictionary={}) -> void:
+func _init(index:=0, difficulty:=1, kit:=0, custom:Dictionary={}) -> void:
 	stop=index
+	mode=difficulty
+	fitting=kit
 	map=Map.new(index,custom)
 	waves=map.waves
 	convoy=map.convoy
+	if mode==0:
+		free_spill=true
+		hook_seconds=3.
+	elif mode==2:
+		water=15
+		for row in waves:
+			var at:int=row.formation.find("h")
+			if at>=0:
+				# A second Bowser follows the first before the trailer can be picked clean.
+				row.formation=row.formation.insert(at+1,"h")
+				if row.has("grades"):row.grades=row.grades.insert(at+1,row.grades[at])
 	_distances=map.distances
 	_place(map.start_site, "repeater")
 
@@ -167,17 +185,29 @@ func set_priority(id: int, choice: String) -> bool:
 	return true
 
 
+func preview_train() -> String:
+	if mode!=0 or wave>waves.size():return ""
+	return waves[wave-1].formation.substr(_cursor).strip_edges().get_slice(" ",0)
+
+func spill_radius(valve:bool) -> float:
+	return (VALVE_RADIUS if valve else SPILL_RADIUS)*(1.5 if fitting==1 else 1.)
+
+func spill_seconds(valve:bool) -> float:
+	return (VALVE_SECONDS if valve else SPILL_SECONDS)*(.5 if fitting==1 else 1.)
+
 func use_spill(point: Vector2) -> bool:
-	if phase != "wave" or water <= 1 or not charged or not map.spill_site(point):
+	if phase != "wave" or (water <= 1 and not free_spill) or not charged or not map.spill_site(point):
 		return false
 	charged = false
-	water -= 1
+	var cost:=0 if free_spill else 1
+	free_spill=false
+	water-=cost
 	var site:=map.valve(point)
-	var duration:=VALVE_SECONDS if site>=0 else SPILL_SECONDS
+	var duration:=spill_seconds(site>=0)
 	if site>=0: point=map.road[site]
 	spill = {"x":point.x,"z":point.y,"time":duration,"duration":duration,
-		"radius":VALVE_RADIUS if site>=0 else SPILL_RADIUS}
-	_signal("spill",spill,1)
+		"radius":spill_radius(site>=0)}
+	_signal("spill",spill,cost)
 	for e in enemies:
 		if _wet(e): _wash(e)
 	return true
@@ -206,6 +236,12 @@ func _wreck(id: int) -> Dictionary:
 
 
 func _start_hook(e: Dictionary, w: Dictionary) -> void:
+	e.hook_seconds=hook_seconds
+	if fitting==2:
+		for t in towers:
+			if t.type=="winch" and t.level==3 and t.branch==0 and _in_range(t,w,t.range):
+				e.hook_seconds+=1.5
+				break
 	e.hook = w.id
 	e.hook_time = 0.0
 	e.attempted = true
@@ -386,7 +422,7 @@ func _drive(e: Dictionary) -> float:
 	if e.type == "boss": _boss(e)
 	if e.hook != -1:
 		e.hook_time += TICK
-		if e.hook_time + 0.000001 < HOOK_SECONDS: return 0.0
+		if e.hook_time + 0.000001 < e.get("hook_seconds",hook_seconds): return 0.0
 		var load := _wreck(e.hook)
 		load.hooked = true
 		e.tow = e.hook

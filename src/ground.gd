@@ -18,12 +18,12 @@ func _draw():
 			var valve:int=game.map.valve(point)
 			if valve>=0:
 				var center:=Map.screen(game.map.road[valve])
-				_range(center,Game.VALVE_RADIUS,ICE,false)
+				_range(center,game.spill_radius(true),ICE,false)
 				var pos:=center+Vector2(-76,59)
 				draw_rect(Rect2(pos,Vector2(152,23)),Color("33232a"))
-				draw_string(FONT,pos+Vector2(0,17),"VALVE   /   5.5 m    •    10 s",HORIZONTAL_ALIGNMENT_CENTER,152,16,ICE)
+				draw_string(FONT,pos+Vector2(0,17),"VALVE   /   %s m    •    %s s"%[game.spill_radius(true),game.spill_seconds(true)],HORIZONTAL_ALIGNMENT_CENTER,152,16,ICE)
 			else:
-				_range(app.cursor-position,Game.SPILL_RADIUS,ICE if game.map.spill_site(point) else Color("ff4b48"),false)
+				_range(app.cursor-position,game.spill_radius(false),ICE if game.map.spill_site(point) else Color("ff4b48"),false)
 		return
 	if not app.dragging and app.wreck_at(app.cursor): return
 	var tower:Dictionary = game.tower_at(app.selected)

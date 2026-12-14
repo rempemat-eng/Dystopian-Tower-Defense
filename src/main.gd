@@ -17,6 +17,15 @@ var diagnostics:=preload("res://src/diagnostics.gd").new()
 var lesson:String:
 	get:return tutor.step
 var game := Game.new()
+var stop:=0
+var mode:=1
+var fitting:=0
+var launch_setup:=[0,1,0]
+var preview_game:Game
+
+func checkpoint_preview()->Game:
+	return preview_game if preview_game else game
+
 var rigs := preload("res://src/rigs.gd").new()
 var sound := preload("res://src/audio.gd").new()
 var ground := preload("res://src/ground.gd").new()
@@ -43,6 +52,9 @@ var effects: Array[Dictionary] = []
 
 func _ready():
 	profile=Profile.new(profile_path)
+	stop=profile.stop
+	mode=profile.mode
+	fitting=profile.fitting
 	prefs=profile.prefs
 	record=profile.record
 	if DisplayServer.get_name() != "headless":
@@ -108,7 +120,7 @@ func show_title():
 	rigs.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	if DisplayServer.get_name()!="headless": sound.play("menu")
 
-func new_run(resume:=false):
+func new_run(resume:=false,setup:=[0,1,0]):
 	tutor.close()
 	sound.reset_traffic()
 	if title_scene:
@@ -117,10 +129,11 @@ func new_run(resume:=false):
 		rigs.render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE
 	cancel()
 	dragging = false
-	game = profile.restore() if resume else Game.new()
+	game = profile.restore() if resume else Game.new(setup[0],setup[1],setup[2])
 	if game==null:
 		game=Game.new()
 		note("The checkpoint could not be restored","error")
+	record=profile.record_for(game.stop)
 	effects.clear()
 	modal = ""
 	wave_intro = 0
@@ -152,7 +165,7 @@ func _process(delta):
 		var old_phase := game.phase
 		if tutor.practicing(): tutor.advance(minf(delta,.15))
 		else: game.step(dt)
-		if spilling and game.water<=1:
+		if spilling and game.water<=1 and not game.free_spill:
 			cancel()
 			note("Keep the last water in the depot","error")
 		for e in game.events:
@@ -176,7 +189,7 @@ func _process(delta):
 				modal = game.phase
 				tutor.close()
 				if not profile.finish(game): push_warning("Could not save the result")
-				record=profile.record
+				record=profile.record_for(game.stop)
 				sound.play(modal)
 		rigs.sync(game,clock)
 		_camera(delta)
@@ -243,11 +256,49 @@ func choose(type:String):
 func toggle_fullscreen():
 	_update_pref("fullscreen")
 
+func _remember_route():
+	profile.stop=stop
+	profile.fitting=fitting
+	profile.mode=mode
+	if not profile.save():push_warning("Could not save route selection")
+
+func _route_control(key:String) -> bool:
+	if key=="route" and modal in ["menu","shop","lost","won"]:
+		if modal in ["lost","won"]:
+			stop=mini(game.stop+int(modal=="won"),Map.MAPS.size()-1)
+			mode=game.mode
+			fitting=game.fitting
+			show_title()
+			_remember_route()
+		modal="route"
+	elif modal=="route":
+		match key:
+			"resume","menu":modal="menu"
+			"stop0","stop1":stop=int(key.right(1))
+			"mode0","mode1","mode2":mode=int(key.right(1))
+			"shop":modal="shop"
+			_:return false
+		_remember_route()
+	elif modal=="shop":
+		if key=="resume":modal="route"
+		elif key in ["fit0","fit1","fit2"] and profile.can_fit(int(key.right(1))):
+			fitting=int(key.right(1))
+			_remember_route()
+		else:return false
+	else:return false
+	if title_scene:
+		title_scene.visible=modal=="menu"
+		title_scene.set_process(title_scene.visible)
+		title_scene.view.render_target_update_mode=SubViewport.UPDATE_WHEN_VISIBLE if title_scene.visible else SubViewport.UPDATE_DISABLED
+	sound.play("select")
+	return true
+
 func action(key:String):
 	if key in ["sound","fullscreen"] or (modal=="pause" and key=="shadows"):
 		_update_pref(key)
 		return
 	if modal!="":
+		if _route_control(key):return
 		if key=="resume" and modal in ["confirm","help","settings"]:
 			modal=return_to
 		elif key=="resume" and modal in ["pause","ledger"]:
@@ -258,13 +309,21 @@ func action(key:String):
 		elif modal=="settings":
 			_update_pref(key)
 			return
-		elif (key=="play" and modal=="menu") or (key=="restart" and modal in ["pause","lost","won"]):
+		elif (key=="play" and modal=="menu") or (key=="restart" and modal in ["pause","lost","won"]) or (key=="depart" and modal=="route"):
+			launch_setup=[0,1,0]
+			if key=="restart":launch_setup=[game.stop,game.mode,game.fitting]
+			if key=="depart":
+				if stop>=Map.MAPS.size() or not profile.can_fit(fitting):
+					sound.play("error")
+					return
+				launch_setup=[stop,mode,fitting]
 			if has_save:
 				return_to=modal
+				preview_game=profile.restore()
 				modal="confirm"
-			else: new_run()
+			else: new_run(false,launch_setup)
 		elif key=="replace" and modal=="confirm":
-			new_run()
+			new_run(false,launch_setup)
 		elif key=="continue" and modal=="menu" and has_save:
 			new_run(true)
 		elif key=="menu" and modal in ["pause","lost","won"]:
@@ -299,7 +358,7 @@ func action(key:String):
 			if spilling:
 				cancel()
 			elif game.phase!="wave": note("Open the spillway during a wave","error")
-			elif game.water<=1: note("Keep the last water in the depot","error")
+			elif game.water<=1 and not game.free_spill: note("Keep the last water in the depot","error")
 			elif not game.charged: note("The spillway refills next wave","error")
 			else:
 				cancel()
@@ -410,7 +469,7 @@ func _input(event):
 				else: action("pause")
 			KEY_P: action("resume" if modal!="" else "pause")
 			KEY_H: action("resume" if modal=="help" else "help")
-			KEY_SPACE, KEY_ENTER: action(("continue" if has_save else "play") if modal=="menu" else "launch")
+			KEY_SPACE, KEY_ENTER: action(("continue" if has_save else "play") if modal=="menu" else ("depart" if modal=="route" else "launch"))
 			KEY_1, KEY_2, KEY_3, KEY_4, KEY_5: action(Game.TYPES.keys()[event.keycode-KEY_1])
 			KEY_U: action("upgrade")
 			KEY_I: action("alternate")
