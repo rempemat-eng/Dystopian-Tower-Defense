@@ -91,7 +91,7 @@ func run():
 			app.action("stop"+str(stop))
 			check(app.stop==stop and preview.stop==stop,"Route selection reaches the profile")
 			await panel("route")
-			for key in ["mode0","mode1","mode2","challenge","shop","depart","resume"]:
+			for key in ["mode0","mode1","mode2","challenge","shop","depart","resume","continue","catalog"]:
 				check(key in ui.controls,"Water main exposes "+key)
 			for i in Route.JOINTS.size():
 				var point:Vector2=Route.JOINTS[i]+Vector2(0,ui.survey.dy)

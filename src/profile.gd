@@ -60,6 +60,11 @@ static func stop_name(route: int) -> String:
 	return Game.Map.MAPS[route].definition().title
 
 
+func first_launch() -> bool:
+	# Earlier profiles recorded stars before they recorded the intro.
+	return not seen_intro and total_stars() == 0
+
+
 func lesson_complete(route: int) -> bool:
 	return route >= 0 and route < _stop_ids.size() and _lessons.get(_stop_ids[route], false)
 
@@ -257,7 +262,8 @@ func reload() -> bool:
 	checkpoint = {}
 	if data.get("checkpoint") is Dictionary and not data.checkpoint.is_empty():
 		var run: Dictionary = data.checkpoint
-		run.stop = _current_stop(run.get("stop", 0), saved_ids)
+		if run.has("stop") or data.version < 4:
+			run.stop = _current_stop(run.get("stop", 0), saved_ids)
 		var game := _resume(run, int(data.version))
 		if game != null:
 			checkpoint = _encode(game)
@@ -403,7 +409,10 @@ static func _known_leak(game: Game, name: Variant) -> bool:
 
 
 static func _decode(data: Dictionary, stars := 0, version := VERSION, unlocked := false) -> Game:
-	# Pre-campaign checkpoints omit setup, special actions and wreck grade.
+	# Only legacy saves need missing-field defaults. In a current save
+	# they could change mode or give back a spent free Spillway use.
+	if version >= 4 and not data.has_all(["stop", "mode", "fitting", "challenge", "free_spill", "sweep", "rules"]):
+		return null
 	if not _whole(data.get("stop", 0), 0, playable_count() - 1) or not _whole(data.get("mode", 1), 0, Game.MODES.size() - 1):
 		return null
 	if not _whole(data.get("fitting", 0), 0, FITTING_STARS.size() - 1):
@@ -434,6 +443,8 @@ static func _restore_build(game: Game, data: Dictionary, legacy := false) -> Gam
 		if not data.sweep is bool:
 			return null
 		game.sweep = data.sweep
+	if not legacy and game.fan.has("angle") and not data.has("fan_angle"):
+		return null
 	if data.has("fan_angle"):
 		if not game.fan.has("angle") or not _number(data.fan_angle, -PI, PI):
 			return null
@@ -516,7 +527,7 @@ static func _restore_build(game: Game, data: Dictionary, legacy := false) -> Gam
 		t.angle = float(row.angle)
 		t.kills = int(row.kills)
 		t.dealt = int(row.dealt)
-		if not _support(row, t) or not row.get("reel", false) is bool:
+		if not _support(row, t) or not row.get("reel", false if legacy else null) is bool:
 			return null
 		t.reel = row.get("reel", false)
 		if t.reel and t.type != "winch":
@@ -530,7 +541,7 @@ static func _restore_build(game: Game, data: Dictionary, legacy := false) -> Gam
 	for row in data.wrecks:
 		if not row is Dictionary or not _whole(row.get("id"), 1, game._next_id - 1) or not game._wreck(int(row.id)).is_empty():
 			return null
-		if not _whole(row.get("value"), Game.WRECK_BASE, Game.WRECK_CAP) or not _whole(row.get("grade", 0), 0, 1):
+		if not _whole(row.get("value"), Game.WRECK_BASE, Game.WRECK_CAP) or not _whole(row.get("grade", 0 if legacy else null), 0, 1):
 			return null
 		var grade := int(row.get("grade", 0))
 		if grade == 1 and game.map.lower.is_empty():

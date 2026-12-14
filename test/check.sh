@@ -73,9 +73,11 @@ run_suite test/progression_test.gd
 run_suite test/route_test.gd
 run_suite test/campaign_test.gd
 run_suite test/scene_test.gd
+run_suite test/hostile_test.gd
 run_suite test/kiln_scene_test.gd
 run_suite test/shell_test.gd
 run_godot --quit-after 90
 echo 'Startup passed'
+if [[ "${FULL_SPEED:-0}" == 1 ]]; then run_suite test/speed_test.gd; fi
 if [[ "${FULL_MATRIX:-0}" == 1 ]]; then run_suite test/challenges_test.gd; fi
 if [[ "${FULL_MATRIX:-0}" == 1 ]]; then bash test/matrix.sh; fi

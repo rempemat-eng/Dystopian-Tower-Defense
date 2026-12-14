@@ -20,6 +20,8 @@ var game
 
 var drawn_modal := ""
 var drawn_selection := -1
+var drawn_level := 0
+var drawn_repairs := 0
 var drawn_scale := 0
 
 # Godot retains drawing commands. Only invalidate the live HUD for a change
@@ -107,6 +109,16 @@ func hit(p:Vector2) -> String:
 		if controls[key].has_point(p): return key
 	return ""
 
+# Refit and repair buttons change price in place. Consume a second click
+# before redraw without buying the next offer or clicking through to the road.
+func current_offer(key: String) -> bool:
+	match key:
+		"upgrade","alternate","sell":
+			return drawn_level == app.game.tower_at(app.selected).get("level", 0)
+		"repair":
+			return drawn_repairs == app.game.repairs
+	return true
+
 func box(x,y,w,h,color):
 	draw_rect(Rect2(x,y,w,h),color)
 
@@ -192,6 +204,8 @@ func _draw():
 		_summary=game.run_summary() if app.modal in ["won","lost"] else {}
 	drawn_modal = app.modal
 	drawn_selection = app.selected
+	drawn_level = game.tower_at(app.selected).get("level", 0) if app.selected >= 0 else 0
+	drawn_repairs = game.repairs
 	drawn_scale = app.prefs.scale
 	_space()
 	if app.modal=="menu":
@@ -347,7 +361,7 @@ func title():
 	if app.has_save:
 		actions.insert(0,"continue")
 		titles.insert(0,"CONTINUE")
-	elif not app.profile.seen_intro and not app.profile.total_stars():
+	elif app.profile.first_launch():
 		actions[0]="play"
 		actions[1]="route"
 		titles[0]="BEGIN AT DEADWATER"
@@ -1207,7 +1221,8 @@ func pause_panel():
 		_enamel(Rect2(632,373,325,40),WELL)
 		label(632,400,"CAST SHADOWS     /     HIGH ONLY",18,SUB,325)
 	button("restart",632,422,325,"RETRY")
-	button("menu",632,471,325,"MAIN MENU")
+	button("route",632,471,159,"CAMPAIGN")
+	button("menu",798,471,159,"MAIN MENU")
 	box(323,530,634,1,EDGE)
 	var copy:="Continue restores the start of this wave." if game.phase=="wave" else "Continue restores your latest build."
 	label(286,550,objective_line(),17,GOLD,708)

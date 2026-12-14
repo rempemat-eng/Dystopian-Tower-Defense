@@ -197,6 +197,7 @@ func _checkpoint() -> void:
 		for key in ["reel", "braking", "marks", "rescues", "salvage"]:
 			row.erase(key)
 	old.sold_best = {"type": "arc", "level": 1, "branch": -1, "damage": 40, "kills": 1}
-	restored = Profile._decode(old)
+	check(Profile._decode(old) == null, "The current format must include reel state")
+	restored = Profile._decode(old, 0, 1)
 	check(restored.sold_best.score == 40 and not restored.tower_at(2).reel and restored.tower_at(2).marks == 0,
 		"Pre-award checkpoints keep damage, with no invented support")

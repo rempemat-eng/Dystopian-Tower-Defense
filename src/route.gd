@@ -670,6 +670,12 @@ func _route():
 	h._stud(272,28)
 	h._stud(272,60)
 	h._space(Vector2(1261,17),z)
+	if h.app.has_save:
+		var short_name:String=["PASS","CUT","SALT","WORKS"][h.app.profile.checkpoint.stop]
+		h._key("continue",Rect2(600,17,218,50),h.BASE)
+		h.label(600,49,"CONTINUE   /   %s   W%02d"%[short_name,h.app.save_wave],18,h.GOLD,218,h.heavy)
+	h._key("catalog",Rect2(826,17,170,50),h.BASE)
+	h.label(826,49,"L   /   FIELD GUIDE",18,h.CHALK,170,h.heavy)
 	h._enamel(Rect2(1004,17,120,50),h.BASE)
 	h._star(Vector2(1028,41),14,true)
 	h.label(1047,49,_star_count(h.app.profile.total_stars()),19,h.CHALK,71,h.heavy)

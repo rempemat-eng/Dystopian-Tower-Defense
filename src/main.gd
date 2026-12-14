@@ -219,6 +219,7 @@ func show_title():
 	title_scene.set_quality(quality.tier,rigs.sun.shadow_enabled)
 	move_child(title_scene,overlay.get_index())
 	rigs.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	_world_live=false
 	if DisplayServer.get_name()!="headless": sound.play("menu")
 
 func new_run(resume:=false,setup:=[0,1,0]):
@@ -249,6 +250,7 @@ func new_run(resume:=false,setup:=[0,1,0]):
 	_heat=quality.tier==2 and not game.map.backdrop
 	if not _heat:ink.set_shader_parameter("heat_time",0.)
 	rigs.render_target_update_mode=SubViewport.UPDATE_WHEN_VISIBLE
+	_world_live=true
 	rigs.sync(game,clock)
 	tutor.begin()
 	checkpoint()
@@ -384,6 +386,7 @@ func tower_at_pixel(p:Vector2) -> int:
 	return nearest
 
 func cancel():
+	dragging=false
 	lifting=false
 	aiming=false
 	spilling = false
@@ -414,7 +417,16 @@ func _remember_route():
 	if not profile.save():push_warning("Could not save route selection")
 
 func _route_control(key:String) -> bool:
-	if key=="route" and modal in ["menu","shop","lost","won"]:
+	if key=="route" and modal in ["menu","shop","pause","lost","won"]:
+		if modal=="pause":
+			# Continue belongs to the dispatched run, even after changing
+			# the route, mode, workshop or challenge preview.
+			stop=game.stop
+			mode=game.mode
+			fitting=game.fitting
+			challenge=game.challenge
+			show_title()
+			_remember_route()
 		if modal in ["lost","won"]:
 			challenge=false
 			stop=mini(game.stop+int(modal=="won"),Map.MAPS.size()-1)
@@ -497,7 +509,7 @@ func action(key:String):
 			else: new_run(false,launch_setup)
 		elif key=="replace" and modal=="confirm":
 			new_run(false,launch_setup)
-		elif key=="continue" and modal=="menu" and has_save:
+		elif key=="continue" and modal in ["menu","route"] and has_save:
 			new_run(true)
 		elif key=="menu" and modal in ["pause","lost","won"]:
 			show_title()
@@ -556,6 +568,7 @@ func action(key:String):
 				sound.play("select")
 		"repair":
 			if game.repair():
+				if chosen!="" and game.scrap<game.tower_spec(chosen).cost: cancel()
 				checkpoint()
 				note("Depot patched    /    +1 water","select")
 			else:note(overlay.repair_hint() if game.wave>=Game.REPAIR_WAVE else "Repairs open in wave 7","error")
@@ -605,11 +618,11 @@ func wreck_at(p:Vector2) -> Dictionary:
 
 func click(p:Vector2,placing_only:=false):
 	if not modal and lesson and tutor.skip_rect().has_point(p):
-		tutor.finish()
+		if not placing_only: tutor.finish()
 		return
 	var key:String = overlay.hit(p)
-	if key!="" and not placing_only:
-		action(key)
+	if key!="":
+		if not placing_only and overlay.current_offer(key): action(key)
 		return
 	if modal!="" or not on_board(p): return
 	if tutor.practicing():
@@ -701,7 +714,7 @@ func _input(event):
 			KEY_P: action("resume" if modal!="" else "pause")
 			KEY_L: action("catalog")
 			KEY_H: action("resume" if modal=="help" else "help")
-			KEY_SPACE, KEY_ENTER: action(("continue" if has_save else ("route" if profile.seen_intro else "play")) if modal=="menu" else ("depart" if modal=="route" else "launch"))
+			KEY_SPACE, KEY_ENTER: action(("continue" if has_save else ("play" if profile.first_launch() else "route")) if modal=="menu" else ("depart" if modal=="route" else "launch"))
 			KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6:
 				var index:=int(event.keycode-KEY_1)
 				if index<game.tower_types().size():action(game.tower_types()[index])

@@ -18,7 +18,7 @@ func encode(_g)->Dictionary:
 
 func decode(g,state:Dictionary)->bool:
 	var n=state.get("escaped",-1)
-	if typeof(n) not in [TYPE_INT,TYPE_FLOAT] or not is_finite(n) or n!=int(n) or n<0 or n>g.starting_water()+g.repairs-g.water:return false
+	if typeof(n) not in [TYPE_INT,TYPE_FLOAT] or not is_finite(n) or n!=int(n) or n<0 or n*g.convoy.t.damage>g.starting_water()+g.repairs-g.water:return false
 	escaped=int(n)
 	return true
 
