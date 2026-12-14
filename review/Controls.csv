@@ -2,13 +2,13 @@ Stop,Build,Policy,Result,Wave,Water
 Deadwater Pass,Tow,active,won,10,4
 Deadwater Pass,Tow,dry,lost,10,0
 Deadwater Pass,Tow,no_salvage,lost,7,0
-Deadwater Pass,Air,active,won,10,6
+Deadwater Pass,Air,active,won,10,8
 Deadwater Pass,Air,dry,lost,10,0
 Deadwater Pass,Air,no_salvage,lost,8,0
-Deadwater Pass,Glass,active,won,10,6
+Deadwater Pass,Glass,active,won,10,4
 Deadwater Pass,Glass,dry,lost,10,0
 Deadwater Pass,Glass,no_salvage,lost,8,0
-Deadwater Pass,Yard,active,won,10,4
+Deadwater Pass,Yard,active,won,10,6
 Deadwater Pass,Yard,dry,lost,10,0
 Deadwater Pass,Yard,no_salvage,lost,8,0
 Deadwater Pass,Sun,active,lost,9,0
@@ -50,7 +50,7 @@ Salt Exchange,Points,no_salvage,lost,5,0
 Salt Exchange,Press,active,won,10,10
 Salt Exchange,Press,dry,lost,10,0
 Salt Exchange,Press,no_salvage,lost,5,0
-Salt Exchange,Ray,active,won,10,8
+Salt Exchange,Ray,active,won,10,7
 Salt Exchange,Ray,dry,lost,10,0
 Salt Exchange,Ray,no_salvage,lost,6,0
 Low Tide Works,Lock,active,won,10,2

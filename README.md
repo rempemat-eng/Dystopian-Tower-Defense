@@ -1,84 +1,55 @@
-# Dustline · 0.8
+# Dustline · 1.0 RC1
 
-Defend a water main from a canyon reservoir to a working harbour. Forty authored waves cover four stops. Each stop takes roughly thirteen minutes of traffic at 1×, plus time spent building. The game runs offline.
+Protect a water main from the canyon reservoir to the harbour. Leave a Bowser wreck on the road to slow a convoy and earn more scrap, or pull it clear before a Picker hooks it or a heavy crushes it. Four stops, forty waves, six towers, three difficulties and four local challenges. Plays offline.
+
+![Low Tide Works, wave ten](review/Works-Medium.png)
 
 ## Play
 
-Open `project.godot` in **Godot 4.7.2 Standard**, wait for import and press **F5**. On a Mac, you can also extract the release ZIP in Finder and open **Dustline.app**. The app includes Apple silicon and Intel executables. This is an ad hoc signed test build without Apple notarization. If Gatekeeper stops it, record the message and use the Godot project.
+Open `project.godot` in **Godot 4.7.2 Standard** and press **F5** after import. On a Mac, extract the universal ZIP in Finder and open **Dustline.app**. This is an ad hoc signed test build. If Gatekeeper blocks it, record the message and run the Godot project.
 
-**First run** — Press Space on the title or click **Begin at Deadwater**. Select a tower, put it on the marked bend and press Space. Before the second convoy, try the tow rescue. Practice uses its own board. Press H for quick help or L to open the field guide.
+On first launch press Space, place a tower at the bend and start the convoy. At the next stop, follow the local equipment drill. Campaign lets you choose any stop. Clear a stop to open its challenge. Stars unlock workshop fittings. A regular Works clear plays the ending.
 
-**Campaign** — Follow the four stops in order or select any stop. A clear opens that stop’s challenge. A regular clear at Low Tide Works plays the illustrated ending, which you can replay from the title. **Quick Play** starts the Pass on Standard with stock equipment. **Continue** restores your latest build. Quitting during combat rolls back to just before that wave. Starting another run asks before replacing this checkpoint.
+**P** freezes a live wave. **Campaign → Continue** or **Main menu → Continue** restores your last build. Leaving during combat rolls back to dispatch, including purchases and water spent during that wave. The next new run asks before replacing a checkpoint. Settings, progress and one run live in `user://profile.json`.
 
-| Control | Action |
+## Controls
+
+| Input | Action |
 |---|---|
-| 1–5, click or drag | Place a tower on open ground. Preview its coverage and obstructions. |
-| 6 at Salt Exchange | Build the local Axle counter. All towers here snap to numbered pads. |
-| Select a tower, U or I | Fit the first or second branch. U buys its final fitting. |
-| T | Cycle First, Last, Strongest and Weakest within special targeting rules. The Axle counter detects crossings automatically. |
-| Click a wreck | Take the displayed value. If a Picker has already taken it, destroy the Picker, use Cable shear or soak the tow before collecting. |
-| R on a Tow hook | Toggle the reel. One loose load in range takes 2.25 s with stock equipment. |
-| V | Toggle the road crew. It collects after 3 clear seconds. A nearby claim or approaching heavy can reset the clock. |
-| B, then click the road | Open the Spillway once per wave. Esc cancels before spending. |
-| G, then click a direction | Aim the Crosswind fan between waves at Limekiln Cut. |
-| C, then click a loose wreck | At Salt Exchange the yard crane lifts one loose load per wave for 42 scrap. |
-| C, then click a number or bank | At Low Tide Works the sump pump keeps one pocket dry for 16 s, once per wave. |
-| J | From wave 7, buy one missing water. Stock repairs cost 80, 125 and 180 scrap in order. |
-| Scrap counter | Pause and inspect the ledger. |
-| Space / F | Start the next wave / toggle 1× and 2×. |
-| P / M | Pause / mute. |
-| H / L | Quick help / field guide. Meet a vehicle, place a tower or fit a branch to open its page. |
-| Esc or secondary click | Cancel a selection. Esc also goes back or pauses. Control-click works on Mac. |
-| F11 or Control + Command + F | Toggle fullscreen. |
-| F3 | Toggle live frame times, renderer and resolution. |
-
-A Bowser wreck starts at 18 scrap. Light crossings raise it to 24, 30, 33, 36, 39 and finally 42. Heavy vehicles crush it. Collect leftovers before the next launch. The run ending clears any still on the road. Brake lights mark a jam. Stovepipe gets +35% against jammed traffic, reduced to +15% for secondary hits on heavy vehicles. Hot engines resist further slows. Augers dive between yellow signs. Stovepipe and Axle counter miss Gliders. Sky dish and First light favour them.
-
-With stock fittings, one spill costs one water. It slows ground traffic by 70%, cuts cables and interrupts a warning. Keep one water in reserve. The pool lasts 5 s within 4 m on the road, or 10 s within 5.5 m at a blue grate.
-
-| Stop | Watch for | Third star | Challenge after clearing |
-|---|---|---|---|
-| Deadwater Pass | Salvage before a heavy arrives. A Toll collector that crushes a load refills its plates. | Save 20 wrecks | Bank at least 32 by hand without crew or reels |
-| Limekiln Cut | Aim at the merge or one grade. Chalk breaks ground shots beyond 3 m. The Kiln rake can dust both approaches. | No leaks in wave 10 | Fixed fan |
-| Salt Exchange | A recovery flatbed rebuilds in 2.5 s. Interrupt it before lifting. Take a Rail jack’s marked load to deny eight plates. | Deny every rebuild | Pad 02 closed |
-| Low Tide Works | Banks 1, 2 and 3 flood at 6, 18 and 30 s and repeat every 36 s. A flooded bank lets tenders pass a queue. The Gate tug can flood all three. | Stop every tender | No sump pump |
-
-Each clear earns one star. Keep **10 / 11 / 12 / 13 water** respectively for a second and meet the local goal for another. The two bonuses are independent. Your best count per stop unlocks workshop fittings at 2, 4, 6, 8 and 10 stars. Fit one before departure. Stars stay on your record. Challenge wins count separately.
-
-- **Relief** gives 20 water, a free first spill, a staffed crew, traffic previews and 3 s Picker hooks. Convoys have 53%, 61%, 75% and 90% of local Standard health in route order.
-- **Standard** gives 20 water and 2 s Picker hooks.
-- **Drought** starts at 15. A second Bowser follows the first on waves with one. Salt adds 7.5% health from wave six. Spill during the first boss warning to avoid 36 plates and an eight-second rush.
-
-Settings, records, discoveries, lessons, route choices and the single checkpoint live in `user://profile.json`. Older records migrate by stop. The guide fills as you encounter entries in this version.
+| Space or Enter · F | Start the highlighted run or next wave · Switch 1× and 2× |
+| Click, drag or 1–5 · 6 at Salt | Choose a tower and place on open ground. At Salt use the numbered pads. The sixth card is the Axle counter. |
+| Select tower · U / I · T | Choose the upper or lower branch, then U for the capstone. T cycles target priority on aimed towers. Stripes mark half Stovepipe blast radius behind cover. |
+| Click a wreck · V · R | Salvage before a hook finishes. V toggles automatic collection of safe wrecks. R switches the selected Tow hook’s reel. |
+| B, then click the road | Spill once per wave. Water slows ground traffic, cuts a tow and can interrupt a repair or boss warning. Blue grates widen and lengthen the pool. |
+| G at the Cut | Aim the fan between waves. Click the direction to set. |
+| C at Salt or the Works | Lift a loose wreck at full value or select a bank to keep dry for 16 s. Once per wave. |
+| J · Click scrap | Buy one water from wave seven at the displayed price · Inspect the ledger |
+| Esc · Secondary click | Cancel, go back or pause · Cancel selection. Control-click works on Mac. |
+| P · M · H · L | Pause · Mute · Quick help during play · Field guide |
+| F11 or Control + Command + F · F3 | Toggle fullscreen · Show FPS, mean and peak frame time, renderer, active preset and resolution |
 
 ## Five-minute Mac test
 
-Use Campaign to enter Low Tide Works for this check. Keep any existing checkpoint you want to preserve.
+Use a disposable run on **Low Tide Works**. Keep a checkpoint you care about. For function keys try Fn if macOS intercepts them.
 
-| Minute | What to try | What to record |
+| Minute | Action | Record |
 |---|---|---|
-| 0–1 | Cold launch. Press F3 or Fn + F3 if Mission Control takes the key. | Launch warning, renderer and driver, window and world sizes. Check for black terrain or missing models. |
-| 1–2 | Open Settings. Toggle fullscreen, try 90% and 115% UI and switch on colour-blind markers. | Look for clipped labels, misplaced clicks and unreadable signs on a Retina display. |
-| 2–3 | Add Stovepipe at the marked bend. Launch with Space. Try the trackpad, F, P and M. | Compare FPS, average and peak frame time at 1× and 2×. Check pause, music transition and mute. |
-| 3–4 | Before wave two, watch the tender pass. Press C, click bank 1, then check that the next tender queues. | Check rain, water, the pump cue and the dry shoulder. Listen for the switch from the build theme on launch. |
-| 4–5 | Pause, visit Settings, change music and effects separately, return to the menu, quit, relaunch and Continue. | Check settings and the map, wave, bank markers, towers, scrap and water. Record any hitch or audio dropout. |
+| 0–1 | Launch cold. Press F3. | Gatekeeper message, renderer, window and world size. Check that the title truck and horizon appear. |
+| 1–2 | In Settings try High, Medium and Low. Switch fullscreen and 90% / 115% UI. | Look for a blank world, bad depth, clipped text or clicks landing off-centre. Check the active preset under Graphics. |
+| 2–3 | Start a wave. Try the trackpad, F, P and M. | F3 FPS, average and peak ms at both speeds. Listen for dropouts and check that the road freezes on pause. |
+| 3–4 | Try the pump drill. C then bank 1. Enable safe markers. | Verify the wet shoulder drains, the Tender queues and the road stays visible. Check the numbered bank, timer and Spillway. |
+| 4–5 | Change preset in a paused wave, then resume. Return to Campaign, quit and relaunch. | Confirm saved settings and Continue at the start of the wave with the expected build and balances. |
 
-Send the Mac model, chip, RAM, macOS version, display and scaling, window mode, shadow setting, F3 screenshot during play, wave and steps to reproduce any issue. F3 reports wall-clock intervals over roughly half a second. The world renders at 1280 × 720 independent of the window.
+Please include Mac model and chip, RAM, macOS, screen scaling, fullscreen state, preset, automatic setting, wave and an F3 capture. If you have a late checkpoint, repeat at wave ten.
+
+## Known issues
+
+- The Intel and Apple silicon slices have passed package checks. Actual Mac performance, input and audio are unverified. This build lacks Apple notarization.
+- Automatic mode drops one tier after three consecutive slow seconds during combat. It stays down for the session. Click a preset to retry. Low preserves the HUD and bank markers, with coarser silhouettes. Older GPUs may still miss 50 FPS.
+- The Pass and Cut can punish wave nine more than a well-rehearsed finale. The Pass challenge still asks for 32 manual pickups. See the [release report](REVIEW.md) and [cold review](AUDIT.md).
 
 ## Checks and builds
 
-Run `bash test/check.sh` with Godot on PATH or set `GODOT` to its executable. Set `FULL_MATRIX=1` to add challenge clears and the four-stop matrix. These commands also run individual parts.
+Run `bash test/check.sh` with Godot on PATH or set `GODOT` to the executable. Set `FULL_MATRIX=1` to include challenges and 120 campaigns, and `FULL_SPEED=1` for 2× checkpoint comparisons. With a display, `godot -s test/world_cache_test.gd` compares cached and live terrain. `godot -s test/adaptive_test.gd` deliberately delays frames to exercise fallback.
 
-```sh
-bash test/matrix.sh /tmp/dustline-results
-godot --headless -s test/challenges_test.gd
-for stop in 0 1 2 3
-do
-    godot --headless -s test/drought_test.gd -- "$stop"
-done
-godot --resolution 1280x720 -s test/performance.gd
-```
-
-The matrix runs 120 campaigns. The Drought controls repeat active orders without spills and without salvage. The graphical timing script uses an in-memory profile, scans each Standard replay for peak traffic and writes 120 live F3 intervals per stop under `user://dustline-frame-*.csv`. Add `-- --stop=3` to select only the Works or `-- --no-shadows` to run all four without directional shadows. Use `--headless` for the simulation scan alone. See [Mac export instructions](tools/README.md). Engine and font notices live in `GODOT-NOTICES.txt` and `art/fonts/`.
-
-[Review, screenshots and balance tables](REVIEW.md) · [Design audit](AUDIT.md) · [Campaign design](PLAN.md)
+For live profiling use `godot --resolution 1280x720 -s test/performance.gd -- --tier=2`. Choose 2, 1 or 0 for High, Medium or Low. Add `--matched` for three simulation ticks per presentation and `--stop=1` for just the Cut. CSV output goes under `user://dustline-frame-*`. The simulation scan alone works headless. See the [Mac build instructions](tools/README.md), `GODOT-NOTICES.txt` and the font license in `art/fonts/`.

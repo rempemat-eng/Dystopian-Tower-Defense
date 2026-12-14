@@ -1,191 +1,209 @@
-# Dustline 0.8 · The water reaches the sea
+# Dustline · 1.0 RC1
 
-**Four playable stops, forty waves, four local finales.** Low Tide Works is the first stop where keeping the road dry can help the wrong vehicle. A tender loses its passing lane, but a Runner gets its sprint back. Watch the centre bank in the pump sequence below.
+**Candidate for Mac testing.** The four stops and forty waves are intact. The biggest improvement is on shadowless presets. The biggest unknown is how a Mac actually presents frames, particularly on a Retina display. This build has had no physical Mac run or first-time player session.
 
-![Storm surge at Low Tide Works, with tenders afloat beside the convoy](review/coast-high.png)
+![The Works at peak traffic, Low at 100% UI](review/Works-Low.png)
 
-[Controls and Mac test](README.md) · [Campaign design](PLAN.md) · [Whole-game design audit](AUDIT.md) · [120 results](review/Runs.csv) · [1,089 wave records](review/Waves.csv) · [Drought controls](review/Controls.csv) · [F3 samples](review/Frames.csv)
+## Performance
 
-## The last shift
+I replayed the same four Standard orders on the same Linux host with the same 1280 × 720 output, 60 FPS limit, dummy audio, Godot 4.7.2 Standard, Compatibility and Mesa 25.0.7 llvmpipe on an AMD EPYC 9V74. Each column uses 120 consecutive presentation intervals from the F3 clock per stop. The numbers are **mean / 95th percentile, in milliseconds**, lower is better. These are software-rendered frame intervals. They include presentation and simulation work, with no claim to predict Apple hardware.
 
-At low tide three numbered boards mark the channels. The intake, pump hall, beacon, storm gate and depot block ground sight lines. Squalls pass across the intake screens and the work lamps turn over the wet deck. **Slack Water** and **Breakers** share a clock, so the wave can take over from the build theme in time.
+| Stop | 0.8 | High | Medium | Low |
+|---|---|---|---|---|
+| Deadwater Pass | 135.4 / 155.5 | 130.3 / 165.5 | 45.4 / 66.4 | 35.8 / 47.6 |
+| Limekiln Cut | 153.3 / 207.2 | 119.7 / 131.3 | 46.5 / 59.8 | 40.9 / 64.4 |
+| Salt Exchange | 119.8 / 141.5 | 110.8 / 124.4 | 32.7 / 41.8 | 26.9 / 32.4 |
+| Low Tide Works | 108.4 / 142.3 | 103.2 / 123.2 | 40.8 / 47.7 | 40.8 / 53.4 |
 
-![The last gate, 2.75 seconds after dispatch with all three banks dry](review/coast-low.png)
+Mean draw calls and thousands of primitives per frame
 
-At **6, 18 and 30 seconds** after each dispatch, banks 1, 2 and 3 rise. Each repeats after 36 seconds. Sixteen wet seconds give four seconds of overlap. The boards warn three seconds before an unprotected bank rises. The plates count through a surge that overlaps the next tide.
+| Stop | 0.8 | High | Medium | Low |
+|---|---|---|---|---|
+| Deadwater Pass | 716 / 240.9k | 350 / 240.6k | 291 / 63.0k | 290 / 62.5k |
+| Limekiln Cut | 1308 / 225.6k | 418 / 225.3k | 344 / 52.6k | 339 / 52.0k |
+| Salt Exchange | 651 / 177.6k | 332 / 177.4k | 287 / 31.6k | 286 / 30.8k |
+| Low Tide Works | 788 / 193.6k | 449 / 193.0k | 367 / 49.1k | 366 / 48.5k |
 
-The amphibious tender needs a slower vehicle and a flooded shoulder. It unfolds its floats, moves out over 0.2 seconds, passes at 5.25 m/s and looks for a safe gap. Empty water gives it no boost. In **Green water** two tenders are afloat 22.25 seconds into the wave.
+[All 1,920 intervals and rendering counters](review/Frames.csv) · [Profiler](test/performance.gd)
 
-![Two tenders afloat in wave nine](review/tender.png)
+**Reproduction.** The before pack is 2b06f5a, the after pack is 5b63cf9. That is the last build with all the rendering and HUD work and the original waves. Using those two versions keeps the content fixed. The balance pass later changed the Pass and Salt finales. The release screenshots below use the revised waves. The profiler uses the same script for both packs, with the test driver outside the exported bundle. Run the new profiler with `--matched`, auto disabled and tier 2, 1 or 0. Each presentation advances three simulation ticks, six simulated seconds per window. The scanner looks at every tick in all ten waves, preferring the later wave in a tie. It chose wave ten on all four roads. The order, wave endpoints, peak, simulation tick and live vehicle count matched across every row of the four captures. This isolates scene cost. A fixed-step sample cannot measure missed inputs or actual real-time play at 2×.
 
-**C** arms the sump pump. Click the number or the bank itself to keep one pocket dry for 16 seconds, once per wave. Pre-draining works. The pump never removes a road spill. The lesson before wave two lets one tender pass, freezes for the pump choice and shows the second one queue.
+| Stop | Order | Simulation window | Peak vehicles |
+|---|---|---|---|
+| Pass | Tow | 70.15–76.10 s | 16 |
+| Cut | Lift | 73.35–79.30 s | 16 |
+| Exchange | Points | 75.50–81.45 s | 13 |
+| Works | Lock | 80.00–85.95 s | 21 |
 
-![Choosing pocket two during a three-bank surge](review/pump-aim.png)
+Across equally weighted scenes, the mean interval fell from **129.3 ms to 116.0 ms on High, 41.3 ms on Medium and 36.1 ms on Low**. The average draw count at the Cut dropped from 1308 to 418 on High. The largest practical saving came from switching off live shadows and caching terrain. Even Low misses the 20 ms target on this software renderer. High still carries most of the original geometry.
 
-One second later the centre lane is dry. The other two are wet. Twenty vehicles are still on screen. A stranded tender waits beside traffic until there is enough space for its body and the trailer of any passing tow.
+There were regressions in the tails. On High, the Pass's 95th percentile rose from 155.5 to 165.5 ms. Low and Medium tied to one decimal place at the Works and Low had a worse 95th percentile there and at the Cut. Dropping resolution cannot remove the fixed cost of live traffic, the HUD or weather. Low is a fallback, with no guarantee of a speedup on every board.
 
-![Pump running on bank two with the other pockets still wet](review/pump.png)
+### What actually changed
 
-The ten trains introduce waterborne passing, salvage, a tow blocking a merge, air coverage, buried traffic, Runner sprints, heavy queues, the high flight path, a mixed rush and the last gate. An early version of the final group included two Bowsers. Their wrecks pushed the Standard median above 100 scrap. The second Bowser gave way to a buried Auger, so the last push now tests both the channel and the exit from soft ground.
+- High renders 1280 × 720 with optional live directional shadows, ink edges and heat shimmer. Medium renders 960 × 540 with ink edges. Low uses 768 × 432 and a single scene sample. All use the same 1280 × 720 canvas for HUD, indicators and hit testing.
+- Shadowless worlds capture the static opaque colour and depth once per map and resolution. Dynamic traffic, wet banks, cranes and weather keep rendering. Contact shadows share one instanced draw. High with live shadows still renders the moving shadows against live terrain.
+- The first pass on the Cut still averaged **991 calls on High**. Its fan was drawing three polygons for every chalk puff. The revised fan submits the cloud geometry together. In a separate 18-deposit comparison, the fan layer fell from 810 calls to 19 with zero differing pixels. The full terrain-cache comparison sampled 196,704 pixels across twelve map and resolution pairs. Seventeen differed by over 10% in a colour channel.
+- The HUD retains plate meshes, compares changed values and caches dispatch counts. Stationary range previews reuse their canvas drawings. Effect storage, receipt positions and spill geometry are reused. Per-frame budgets are **16 / 32 / 56** active effects and **32 / 88 / 180** optional particles from Low to High. Gameplay warnings come directly from live state. Short-lived cosmetic effects can be displaced.
+- Automatic mode reduces one level after three consecutive one-second windows averaging above 20 ms during live waves. Pauses, practice, build time and suspension do not build up a reduction. Clicking a preset retries it and restarting restores the saved ceiling. The graphical [fallback test](test/adaptive_test.gd) deliberately delayed frames on a live 2× Works run. Medium engaged after 3.375 s and Low 3.191 s later. A Settings click restored High. Those induced delays are excluded from the timing table.
 
-## Four closing threats
+**Limits of the counters.** The Compatibility shadow draw counter returned zero even for a shadowed board. The CSV preserves that reading. I verified the light and viewport settings directly and used aggregate draw and primitive counts. Static memory is a snapshot. It cannot establish an allocation rate. The pool and buffer tests check reuse and bounds. One capture per tier is poor evidence for tiny differences or rare hitches.
 
-All four have separate geometry, portraits, warning art and effects. The following pictures come from live Standard runs with the player deliberately letting the machines start their work.
+### Mac renderer decision
 
-**Deadwater Pass · Toll collector.** Over a sunlit canyon bend a two-second warning buys time to clear the road. The collector rams for three seconds. Crushing a load brings its armor back up to at least four plates.
+Keep **Compatibility** for RC1. This orthographic scene needs one directional light, vertex colours, a simple post-process and reliable viewport depth. Godot's OpenGL path covers a wide range of Intel Macs and runs on Apple silicon. macOS OpenGL is deprecated. The Apple driver and older Intel integrated graphics are both risks, especially for the cached depth texture.
 
-![The collector signalling a ram by the reservoir](review/toll-collector.png)
+**Mobile** is the most promising alternative on Apple silicon. It can use Godot's RenderingDevice and Metal on supported hardware. A switch needs tests of attachment formats, colour conversion, reverse depth and canvas blending on both Mac families. **Forward+** brings more demanding lighting and compute features that this game barely uses. No cross-renderer Mac timing exists. The choice keeps the tested path and limits this release's risk. A hardware comparison should start with Compatibility and Mobile on the same late convoy.
 
-**Limekiln Cut · Kiln rake.** The double stack warns for 2.5 seconds before sending chalk to five outlets across both grades and the scale. Aim the fan at the merge during construction or soak the cab before the release. A poor bearing can blind one grade while the other is clear.
+## Controls and readability
 
-![Chalk warning at the two blue-hour quarry approaches](review/kiln-rake.png)
+Equipment stays below the depot counters. Crew and the local fan, crane or pump show their keys and state. Water repair joins that row in wave seven. The centre deadline shows the boss first, then the nearest hook or rebuild, then the surge or next bank. Inspect or aim at a numbered bank for local timing. The Spillway keeps its position beside dispatch. Pause shows the star or challenge objective and an explicit description of what Continue restores.
 
-**Salt Exchange · Rail jack.** The lifting frame selects the nearest loose load 1.5–14 m ahead. Its cable points to the exact wreck. You have 2.5 seconds to click, crane or interrupt. A completed lift adds eight plates. A claimed load cannot pay twice.
+The Pass lesson explains a jam bonus. The Works now teaches a second Ratchet covering two approaches. That opening held full water in all three modes. The crew is available from setup. Manual salvage progress occupies its slot on the Pass challenge. The route, workshop, guide, ending and title carry their own navigation hints.
 
-![Rail jack reaching for a 30-scrap load on the causeway](review/rail-jack.png)
+## Difficulty and replay evidence
 
-**Low Tide Works · Gate tug.** Twin winches give 2.5 seconds of notice. A completed pull opens every storm gate for ten seconds. A spill interrupts the pull and a pumped bank stays dry through it. Letting this warning finish produced the three-bank surge in the opening picture.
+The Stovepipe can still lob over solid scenery. Its blast radius and both capstones' area halve on blocked shots, keeping the direct hit. A 2.4 m radius becomes 1.2 m, or 3.6 m becomes 1.8 m with Bell mouth. Stripes mark cover. Chalk is a separate targeting rule.
 
-![Gate tug signalling the coming surge](review/gate-tug.png)
-
-On **Drought**, every boss first gives a separate two-second warning after 19.5 m. Missing it adds 36 plates and an eight-second rush. A late spill stops the rush but leaves those plates. That shared opening still makes holding water predictable. The four local attacks follow their own rules after it.
-
-## Following the main
-
-![The first launch with a direct route to Deadwater](review/Title.png)
-
-Clicking **Begin at Deadwater** or pressing Space puts a new player directly at the Pass with a Ratchet, a marked bend and enough scrap for a second tower. The safe second-wave drill lets the player free an actual tow. Returning players can resume their last build or choose a new departure.
-
-![The first placement prompt](review/First.png)
-
-All four stops are available for direct play. The numbered line gives the intended order. A normal win at the Works plays the ending even if you came straight to the coast. This keeps individual maps easy to test. The chart below uses a temporary completed profile to show the twelve-star state.
-
-![All four stops and stars on the water main](review/Route.png)
-
-![Restricted run selected after clearing the Works](review/Challenge.png)
-
-The workshop offers one fitting per run. Six stars unlock **Backflush**, twice the duration for twice the water. Eight unlock **Quick winch**, a one-second automatic pull capped at 18 scrap. Manual collection still pays in full. Ten unlock **Reserve tank**, a single 40-scrap patch in place of the three regular repairs. Stock, Wide spill and Safety cable remain available at their original thresholds.
-
-![The six workshop fittings and their trade-offs](review/Workshop.png)
-
-**H** opens the current road’s quick help. **L** opens the field guide. It records 13 vehicles, six towers, twelve branches and six equipment entries. Unseen entries have no name or selectable portrait. A branch page shows the two levels of that fork. The other fork stays hidden until fitted. Discoveries survive losing a run. The guide quotes base specifications, with the live HUD showing the current fitting and cost.
-
-![Gate tug in the completed field guide](review/Guide.png)
-
-![Axle counter branch at both fitted levels](review/Branches.png)
-
-![Sump pump operation and its equipment key](review/Guide-pump.png)
-
-Each cleared stop unlocks a restricted return job. These wins are separate from campaign stars. The following Standard runs cleared all ten waves under the restrictions.
-
-| Stop | Restriction | Build | Water | Scrap |
-|---|---|---|---:|---:|
-| Pass | 32 manual pickups required, 34 achieved | Air | 11 | 31 |
-| Cut | Fixed fan | Latch | 8 | 82 |
-| Exchange | Pad 02 closed | Ballast | 9 | 62 |
-| Works | No sump pump | Cable | 8 | 77 |
-
-## Economy and difficulty
-
-**Median closing scrap was 75.5 on Standard and 80 across all 67 active wins.** Eighteen of the 24 Standard wins ended below 100. The largest active bank was 162. Higher balances still occur when the last useful upgrade or repair is unaffordable. Across all 76 wins, including passives, the median was **89**. All nine passive Relief clears finished with at least 200, topping out at 308. Those drivers never buy repairs.
-
-- A wreck now rises through **18, 24, 30, 33, 36, 39, 42**. Early crossings matter most. Sorting tray prepays two, so a freshly sorted load is worth 30. A successful flatbed conversion has a separate rebuild count. The loss total counts each wreck once.
-- Stovepipe was collecting full jam damage and a full second of stagger on every secondary heavy. Those jam hits now get +15% and Rumble strip holds those heavies for 0.4 s. Direct impact keeps +35% in a jam and the full second. The tower still dominates a few blind bends. **Sun, Bus, Cargo and Jetty** each win Standard without it. No tower appears in all six Standard winners on any stop.
-- From wave seven, **J** restores one missing water for 80, 125 and then 180 scrap. Spending before a wave can cost a refit. Holding off risks dying before the next repair. There is no post-result spending or automatic conversion. The active benchmark chooses to wait until 55 seconds into wave ten before trying repairs.
-- Salvage accounted for **44.1%** of earned Standard income in these active runs, excluding starting scrap and resale. That share is high. The driver watches every wreck. A slower response can change the income mix substantially.
-
-### Reading the results
+The Pass eases wave nine and puts a longer tail behind the Toll collector. Salt sends extra escorts in the final train. Quarry Relief retains 61% of local Standard health for six waves, then rises through 70%, 79%, 88% and 97%. It previously gave four passive wins with full water. It now gives three wins and one loss. The active orders spend water even when a spill may be unnecessary.
 
 | Stop | Mode | Active /6 | Passive /4 | Water¹ | Median scrap¹ | Max scrap¹ |
 |---|---|---|---|---|---|---|
-| Deadwater Pass | Relief | 6 | 2 | 19.3 | 86.0 | 125 |
-| Deadwater Pass | Standard | 6 | 0 | 8.3 | 72.0 | 146 |
-| Deadwater Pass | Drought | 5 | 0 | 5.4 | 52 | 103 |
-| Limekiln Cut | Relief | 6 | 4 | 16.7 | 104.5 | 152 |
+| Deadwater Pass | Relief | 6 | 2 | 19.3 | 101.5 | 128 |
+| Deadwater Pass | Standard | 6 | 0 | 9.8 | 87.5 | 123 |
+| Deadwater Pass | Drought | 5 | 0 | 5.8 | 34 | 106 |
+| Limekiln Cut | Relief | 6 | 3 | 15.5 | 104.5 | 137 |
 | Limekiln Cut | Standard | 6 | 0 | 10.5 | 60.5 | 118 |
 | Limekiln Cut | Drought | 5 | 0 | 5.4 | 102 | 147 |
-| Salt Exchange | Relief | 6 | 2 | 17.5 | 78.5 | 127 |
-| Salt Exchange | Standard | 6 | 0 | 9.7 | 70.0 | 90 |
-| Salt Exchange | Drought | 5 | 0 | 7 | 100 | 133 |
+| Salt Exchange | Relief | 6 | 2 | 17.7 | 68.0 | 123 |
+| Salt Exchange | Standard | 6 | 0 | 9.7 | 68.0 | 86 |
+| Salt Exchange | Drought | 5 | 0 | 6.8 | 107 | 142 |
 | Low Tide Works | Relief | 6 | 1 | 16.8 | 73.0 | 155 |
 | Low Tide Works | Standard | 6 | 0 | 8.7 | 96.0 | 162 |
 | Low Tide Works | Drought | 4 | 0 | 6 | 96.0 | 123 |
 
-¹ Active wins only. Water is the arithmetic mean. Scrap is left in the bank after paid repairs. The win columns count clears out of six active and four passive purchase orders.
+¹ Mean water and scrap statistics use winning active runs. Median Standard water falls **11.5 → 10.5 → 9 → 8.5** along the route. The mean Pass-to-Cut gap shrank from 2.17 to 0.67 water. The Sun order at the Pass still ends on three. Relief and Drought means do not fall consistently. The six orders differ by stop and cannot stand in for the same human playing the campaign.
 
-**Salt Drought now has five clears.** The shared Points and Press openings still win. Cargo opens with Spark gap and Burning glass, fits a Tow hook on pad 04 and never buys a Stovepipe. It spends all three repairs and gets out with one water. Ray sells the starter Ratchet, opens two Burning glasses and adds an Axle counter, with neither a Tow hook nor a Stovepipe. It finishes with eight. Fuse begins with an Axle counter and finishes with eight. Ballast still fails in wave ten. There are four distinct openings among the five wins.
+Each increase in wave number now raises total incoming health in every mode. The meaningful check is how often the same Standard defences actually leak. Of 18 opportunities per three-wave group, the number with a leak rose from **0 to 12** at the Pass, **3 to 6** at the Cut, **4 to 7** at Salt and **1 to 11** at the Works from waves 5–7 to 8–10.
 
-**The difficulty curve has a bump.** Assistance on Relief tapers from 53% of local health through 61% and 75% to 90%. On every mode the water goals rise from 10 to 13 and the route adds a new placement or timing problem at each stop. Standard keeps the depot at 20 water and Drought at 15. The last Salt train splits ground, air and buried coverage. Extending the last Works group reduced the Standard mean there from 10.7 to 8.7 water. The Works is the only stop with two failed active Drought runs and only one successful passive Relief run.
+**The curve is still uneven within the last three waves.** The table counts vehicles, so a single fatal boss can matter more than several riders. The last column replays the same orders with only the final Spillway withheld. All 24 pairs match through wave nine and at the opening bank of wave ten. To reproduce the control, use the Standard active orders in [the matrix](test/matrix_test.gd) and set the [driver](test/defense.gd) flag `use_spills` to false only for wave ten.
 
-Raw finishing water **does not decline at every stop**. The Pass still has the sharpest Standard air check and the quarry is generous to passive Relief orders. Precise salvage timing also gives the Salt drivers an advantage. I kept the old Pass orders and tested new formations against their original constraints. The figures measure rehearsed lines with different sites and spending. They do not establish first-time human difficulty.
+| Stop | Wave 9 leaks | Wave 10 leaks | Standard wins without final spill |
+|---|---:|---:|---:|
+| Pass | 20, down from 29 | 1 | 0/6 |
+| Cut | 8 | 1 | 6/6 |
+| Exchange | 7 | 9 | 5/6 |
+| Works | 11 | 6 | 6/6 |
 
-**Drought controls.** In 72 Drought runs the same 24 active policies produced 19 wins, then zero without the Spillway and zero without salvage. A blocked collection transaction also prevents the crane or an automatic pickup substituting for the missing income. In the main matrix, every passive Standard and Drought run ended by wave eight. Relief’s road crew can still collect without player input.
+The Toll collector escaped in all six no-spill controls. At the Cut a well-aimed fan still removes much of the finale's pressure. At the Works **all six builds actually kept more water** without the scripted final spill. It is possible to waste a spill or break a useful jam. This test isolates the decision to spend at the driver's chosen time, without proving which interaction caused each leak. I kept this limitation visible instead of rating every final train as harder.
 
-## Checks and corrections
+[Per-build outcomes](review/Runs.csv) · [1,089 wave records](review/Waves.csv) · [Drought controls](review/Controls.csv) · [24 paired finals](review/FinalSpill.csv) · [2× challenge outcomes](review/Speed.csv)
 
-- **7,877 assertions across 51 default suites**, plus startup, 391 matrix checks, 188 Drought checks and eight challenge checks. Re-ran affected suites and whole-stop replays after the last formation change. [Orders](test/defense.gd) · [Tidal tests](test/tide_test.gd) · [Campaign flow](test/complete_test.gd) · [Final threats](test/finale_test.gd)
-- **Queues and water.** Tested exact rise and drain boundaries, overlaps and forced surges. A pump does not free a tow, collect a wreck, change a tower or cancel a Spillway pool. Footings respect the highest waterline. The tender can pass a real jam, yields to a trailer and keeps the time it already lost to slowing. The channel has a finite end. No repeat entry in the same pocket.
-- **Controls and copy.** Found a Backflush button that could light at two water and a practice pump that accepted the water but missed the sign. Both now use the same checks as play. Tested the late HUD across four stops, six fittings and three scales. Corrected H versus L, the salt Runner speed, the coastal flight path and Drought opening guidance. The locked pump and fixed fan no longer invite the forbidden action in quick help.
-- **Continue.** Restoring a challenge could silently change a different stop’s departure. Saved play and chart selection are now independent. Quick winch is disabled during manual-only salvage. Loading that challenge cannot reopen the crew or put a reel back on.
-- **Sound.** A boss warning takes precedence over a live hook, which takes precedence over welding. Lower-priority handoffs leave 120 ms before resuming at the correct point. The boss can interrupt immediately. Horns yield to alerts. Music keeps its tempo at 2×. Automated tests check timing and priority. I did not judge the mix through laptop speakers.
+## Quality checks
 
-## Linux frame times
+The [default command](test/check.sh) passed **9,889 assertions in 58 suites**, then startup. Additional checks passed across 120 regular campaigns (396 assertions), 72 Drought comparisons (188), four Standard challenge clears (8), twelve speed comparisons (268), live and cached terrain (80 graphical assertions, including the 68 in the default run) and adaptive presentation (12). No destructive player-save tests were run against a real profile.
 
-The [F3 replay](test/performance.gd) scans all ten waves of one winning Standard order per stop at 60 simulation ticks per second. It chooses the most simultaneous live vehicles, breaking ties toward the later wave. Wave ten was busiest on all four, including a tie with wave eight at the Cut. The sample is 120 consecutive F3 intervals spanning that peak, after warm-up, at 1×. Each shadow setting uses an independent pass with the same orders. “Peak” below is the simulated vehicle count. A vehicle can enter and leave the peak between rendered frames.
+The speed suite reloaded from disk 108 times. All 120 wave states matched the 1× controls. Eleven challenge runs won. Salt's Ballast line lost Drought wave ten at both speeds. The Pass challenge finished Standard with 33 hand collections and 12 water.
 
-Linux Godot 4.7.2 ran the exported game pack at 1280 × 720 with the Compatibility renderer, OpenGL 4.5, Mesa 25.0.7 llvmpipe, an AMD EPYC 9V74 host and a four-CPU quota. V-sync control was unavailable. Audio used the dummy driver. This is a **software rasterizer**. The default configuration feels sluggish here. Timing includes scene updates and rendering and excludes the scanner and loading screens.
+### Hostile play and save recovery
 
-| Stop | Build | Peak | Shadows | FPS | Mean ms | Median ms | P95 ms | Max ms |
-|---|---|---:|---|---:|---:|---:|---:|---:|
-| Deadwater Pass | Tow | 16 | On | 7.33 | 136.40 | 132.12 | 161.46 | 194.55 |
-| Deadwater Pass | Tow | 16 | Off | 9.74 | 102.62 | 100.77 | 119.95 | 166.77 |
-| Limekiln Cut | Lift | 16 | On | 7.21 | 138.76 | 133.91 | 177.94 | 227.69 |
-| Limekiln Cut | Lift | 16 | Off | 8.81 | 113.55 | 111.15 | 146.61 | 156.74 |
-| Salt Exchange | Points | 13 | On | 8.57 | 116.71 | 116.08 | 128.94 | 135.78 |
-| Salt Exchange | Points | 13 | Off | 11.12 | 89.97 | 88.20 | 106.18 | 119.21 |
-| Low Tide Works | Lock | 21 | On | 9.56 | 104.56 | 103.75 | 119.52 | 130.83 |
-| Low Tide Works | Lock | 21 | Off | 12.71 | 78.67 | 77.86 | 89.61 | 102.70 |
+The supported resume point is the last build phase. Pausing preserves a live wave, while leaving for the title and choosing Continue rolls back to dispatch. The tests use a disposable JSON file in Godot's user folder and send mouse and keyboard events to the same scene used for play.
 
-Disabling shadows reduced mean time by 18–25% on this machine. Even the best case remained below 13 FPS. The coastal simulation briefly reached 21 vehicles between frames, with 20 in the busiest displayed frame. The game clamps long updates to 150 ms, so the slowest frames can also slow the action. These numbers cannot predict Apple silicon performance.
+| Reproduction | Cause and correction |
+| --- | --- |
+| Hold a Ratchet card, switch to Stovepipe with 3 and release on a valid site. | The drag flag survived the change of purchase. Cancelling or replacing the selection now ends the drag. |
+| Drag a tower over Skip in the first lesson. | The release went through the ordinary click handler and recorded completion. A placement release no longer activates Skip or purchases through a HUD button. |
+| Double-click a refit before redraw. | The first branch and its capstone occupy the same space and use the same action. The dock now verifies the level actually shown before accepting a price. |
+| Double-click depot repairs with several water missing. | Each purchase immediately increased the charge even while the old price remained visible. A second pointer purchase waits for the new offer to be drawn. |
+| Arm a tower and spend its scrap on water with J. | The preview checked geometry, then reported a spacing error when the purchase failed. An unaffordable selection now clears on a successful repair. |
+| Press Enter on a migrated player's title. | Older profiles have stars and no intro flag. The keyboard and title now use the same test for first launch, so both enter Campaign. |
+| Remove run fields from a current JSON file. | Old migration defaults could change a mode, restore a used free spill, reset a fan bearing, drop a reel order or move a load between grades. Current saves require those fields. Damaged Continue data is isolated from preferences and records. |
+| Record one escaped Tender with only one lost water. | The loader compared a vehicle count to a water total. It now uses the Tender's actual two-water damage and accounts for repairs. |
 
-## What still feels weak
+The short suite covers launch and sell spam, rebuilding during combat, focus loss mid-drag, pauses and preference saves mid-hook, mid-tow, on the first flooded tick, during a Drought telegraph and at every map's practice decision. These checks visit Campaign from the title and directly from Pause, change the selected stop and mode, then restore the original run through Continue. All twelve combinations of challenge and difficulty run the opening at 2× against a 1× control.
 
-The [design audit](AUDIT.md) scores 174 items. Of 30 rough drafts and inherited issues rated 3 or 4, 24 finished at 2 and six at 1 after rework. It is a developer assessment. There was no external player panel.
+The longer speed check runs each challenge plan in each mode, reloads the checkpoint from disk between waves, and compares saved state and the run summary after every wave against an uninterrupted 1× simulation with the same orders. Godot's JSON round trip changed a braking total by seven quadrillionths of a second. Braking time is compared to the nearest nanosecond, while awards, water, damage, scrap and all other counters must match exactly. Run it using `godot --headless -s test/speed_test.gd` or set `FULL_SPEED=1` with `bash test/check.sh`. Both suites use synthetic frame intervals. They exercise the game and save path and do not measure rendering speed or physical trackpad behavior.
 
-1. The 2.5D work lights, shadows and weather look cohesive. Performance on the CPU renderer is poor. A real Mac check is still the priority for frame pacing, Gatekeeper, Retina input and sound.
-2. Several rehearsed tower combinations can make the train after the pass feel easier. Stovepipe remains a particularly forgiving first choice behind scenery. Relief on the Cut is still the least demanding passive defence.
-3. A tender stranded beside a tow looks stopped until a gap opens. At 2× the bank clocks compete with the boss countdown, and the reason a Runner suddenly got faster after pumping can be hard to read.
-4. The four stops share a late air check and Drought’s opening boss warning. The Pass hand-collection challenge is deliberately demanding on the pointer. It is the return job I would watch most closely in playtests.
+### Further faults and regression coverage
 
-## Mac build and image provenance
+| Fault | Cause and correction | Check |
+|---|---|---|
+| Some wreck value marks did not match payment | Four equal increments were drawn after the economy changed to six diminishing steps. The marks now follow 24, 30, 33, 36, 39 and 42. | Effect pool |
+| Free Spillway feedback was missing | A generic filter dropped zero-value receipts before it could draw FREE. Spills now bypass it. | Effect pool on all tiers |
+| Drought help omitted the opening penalty on three machines | Local hints returned first. The opening equipment check now takes priority. | HUD warnings |
+| The flatbed drill claimed all salvage was blocked | Its text described a global lock where only one load is reserved. Guide and drill name the affected load. | Recovery and field guide |
+| A cached manifest counted the wrong board during practice | A lesson replaced the live game between redraws. Counts now consult the current board and exclude the drill actor. | Shell and HUD cache |
+| A pause immediately after launch could leave a live viewport drawing | The previous visibility flag could still describe the title. Title and new-run transitions now synchronise it explicitly. | Graphics |
+| A first depth-cache prototype occluded objects incorrectly | Colour conversion disturbed encoded depth. The final shader reserves rounding room in each channel. | World cache across all twelve pairs |
 
-Dustline.app **0.8.0** is a universal, ad hoc signed test build. Both Mach-O slices, signing hashes, Retina flag, game pack, license contents and ZIP integrity passed verification. The exported pack completed a 90-frame startup test. The app has no Apple notarization and has not run on physical Mac hardware here. Gatekeeper can block it. See the [five-minute test](README.md).
+Test maintenance also caught two stale assumptions. The pre-award save fixture must identify itself as version 1, while the current format rejects a missing reel field. The revised Pass has 470 vehicles instead of 468. The stress check still counts all distinct vehicles, checks spacing, reconciles income and enforces 12–15 minutes.
 
-`Dustline-0.8-macOS.zip` SHA-256
+## Cold review
 
-`f1f442e30b9b7afb70632e3cd889c955e9eede8c1cb3e52e553813c9308fa9ab`
+The [independent desk review and RC response](AUDIT.md) retain all 89 incoming scores and ten ranked concerns. Overall **3/5**. The strongest work is the harbour, connected infrastructure and readable rescue choices. The most conspicuous weaknesses are the shared Glider schedule, repeated Drought opener, wave-nine spikes and hand-pickup quota. Short labels and effects still crowd the tightest groups. No fresh human playtest, listening session or Mac run justifies revising those scores upward.
 
-All gameplay images came from the release pack at 1280 × 720. The screenshot driver fast-forwarded normal fixed ticks from wave one, saved the pump for the surge and left loads out for the jack. These examples use different choices from the balance matrix. The menu and book use an in-memory review profile. The following comparison sheet is a separate render of the production models.
+## Release
 
-![Comparison of all four final machines and the tender in transport and active states](review/Machines.png)
+The universal ZIP contains ad hoc signed x86_64 and arm64 binaries. The verifier checked 21,117 Intel and 20,084 ARM code pages, bundle hashes, metadata, Retina support, licenses and game data. The extracted pack completed 90 headless frames and rendered the captures below on Linux. The app has a numeric 1.0.0 bundle version. The title, source version and tag identify RC1. No Developer ID or Apple notarization. See the [Mac test checklist](README.md).
 
-## Ending and credits · spoilers
+`Dustline-1.0-rc1-macOS.zip` SHA-256
+`5619a5877a72f3abec0223d2b9256acf8abf479b3f5778df3b8d465f08467dc8`
 
-The last three pictures play to **Outfall**. A radio call returns to the first stop, the outfall turns the wheel and the harbour responds. Space or a click advances each scene. Esc goes to the credits. The result has already been recorded when the first frame appears.
+## Screenshots
 
-![The valve at the head of the main](review/Valve.png)
+These are in-engine 1280 × 720 captures from the release pack. Each triplet shows the same instant with **Low at 100% UI, Medium at 115%, High at 90%**. The three Settings captures keep 100% UI. Try the small vehicle badges, road edges, tower bases and bank numbers when judging Low.
 
-![The outfall turning the paddlewheel](review/Wheel.png)
+### Settings
 
-![The lit harbour answering the Pass](review/Ending.png)
+![Settings · High](review/Settings-High.png)
 
-![Credits and the complete score](review/Credits.png)
+![Settings · Medium](review/Settings-Medium.png)
 
-## Per-wave balance matrices
+![Settings · Low](review/Settings-Low.png)
 
-Every cell shows **water / scrap** at the close of the wave, before the next build. Zero water is defeat. A dash means the run ended. **P** means purchases between waves only. Active orders issue choices at quarter-second intervals using the ordinary transaction functions. They can set priority, purchase in late waves, collect wrecks, reel, use local equipment, spill and repair. All orders use stock workshop settings. The same orders repeat in each mode. The replays are deterministic. Repeating one checks for regressions.
+### Deadwater Pass
 
-Build names identify the [purchase orders](test/defense.gd). In the order strings, r, m, w, a, f and x buy a Ratchet, Stovepipe, Tow hook, Spark gap, Burning glass and Axle counter respectively. A number after a purchase identifies a zero-based site in that map’s definition. U and V use the tower ID to choose a branch, S sells it. For example, Salt’s Ray starts with `s1 f2 f1`, selling the starting tower and placing glass on pads 03 and 02. The order strings are test notation. Use the [player controls](README.md) in game.
+![Pass · Low](review/Pass-Low.png)
+
+![Pass · Medium](review/Pass-Medium.png)
+
+![Pass · High](review/Pass-High.png)
+
+### Limekiln Cut
+
+![Cut · Low](review/Cut-Low.png)
+
+![Cut · Medium](review/Cut-Medium.png)
+
+![Cut · High](review/Cut-High.png)
+
+### Salt Exchange
+
+![Exchange · Low](review/Exchange-Low.png)
+
+![Exchange · Medium](review/Exchange-Medium.png)
+
+![Exchange · High](review/Exchange-High.png)
+
+### Low Tide Works
+
+The Low view opens this report.
+
+![Works · Medium](review/Works-Medium.png)
+
+![Works · High](review/Works-High.png)
+
+### Pause and navigation
+
+![Pause](review/Pause.png)
+
+![Title](review/Title.png)
+
+![Survey](review/Survey.png)
+
+## All campaign orders
+
+Each cell gives remaining water / scrap. P marks the passive orders. A dash follows a defeat. Active drivers issue orders at quarter-second intervals. The recorded bank includes that wave's income before the next purchases.
 
 ### Deadwater Pass
 
@@ -193,27 +211,27 @@ Build names identify the [purchase orders](test/defense.gd). In the order string
 
 | Build | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Tow | 20/120 | 20/140 | 20/141 | 20/180 | 20/226 | 20/243 | 20/264 | 20/316 | 20/176 | 20/125 |
-| Air | 20/100 | 20/169 | 20/195 | 20/166 | 20/161 | 20/287 | 20/306 | 20/272 | 20/195 | 20/44 |
-| Glass | 20/130 | 20/150 | 20/226 | 20/275 | 20/224 | 20/230 | 20/113 | 20/48 | 19/151 | 19/94 |
-| Yard | 20/120 | 20/207 | 20/223 | 20/155 | 20/308 | 20/166 | 20/287 | 20/302 | 19/200 | 19/46 |
-| Sun | 20/65 | 20/211 | 20/141 | 20/182 | 20/207 | 20/279 | 20/351 | 19/317 | 18/92 | 19/91 |
-| Plate | 20/145 | 20/150 | 20/188 | 20/224 | 20/219 | 20/222 | 20/214 | 20/143 | 19/214 | 19/81 |
-| Legacy · P | 20/120 | 20/140 | 20/208 | 20/204 | 20/209 | 20/279 | 20/256 | 19/271 | 17/228 | 17/214 |
-| Foundry · P | 20/155 | 20/169 | 20/195 | 20/188 | 20/231 | 20/245 | 20/333 | 14/223 | 1/251 | 0/121 |
-| Twin · P | 20/155 | 20/169 | 20/195 | 20/188 | 20/161 | 20/230 | 20/340 | 20/294 | 18/280 | 18/243 |
-| Broker · P | 20/120 | 20/147 | 20/227 | 20/263 | 20/268 | 20/237 | 20/335 | 14/315 | 1/219 | 0/74 |
+| Tow | 20/120 | 20/140 | 20/141 | 20/180 | 20/226 | 20/243 | 20/264 | 20/316 | 20/174 | 20/128 |
+| Air | 20/100 | 20/169 | 20/195 | 20/166 | 20/161 | 20/287 | 20/306 | 20/272 | 20/213 | 20/86 |
+| Glass | 20/130 | 20/150 | 20/226 | 20/275 | 20/224 | 20/230 | 20/113 | 20/48 | 19/145 | 19/94 |
+| Yard | 20/120 | 20/207 | 20/223 | 20/155 | 20/308 | 20/166 | 20/287 | 20/302 | 19/193 | 19/64 |
+| Sun | 20/65 | 20/211 | 20/141 | 20/182 | 20/207 | 20/279 | 20/351 | 19/317 | 18/80 | 19/109 |
+| Plate | 20/145 | 20/150 | 20/188 | 20/224 | 20/219 | 20/222 | 20/214 | 20/143 | 19/226 | 19/117 |
+| Legacy · P | 20/120 | 20/140 | 20/208 | 20/204 | 20/209 | 20/279 | 20/256 | 19/271 | 19/230 | 19/242 |
+| Foundry · P | 20/155 | 20/169 | 20/195 | 20/188 | 20/231 | 20/245 | 20/333 | 14/223 | 2/241 | 0/113 |
+| Twin · P | 20/155 | 20/169 | 20/195 | 20/188 | 20/161 | 20/230 | 20/340 | 20/294 | 18/274 | 18/243 |
+| Broker · P | 20/120 | 20/147 | 20/227 | 20/263 | 20/268 | 20/237 | 20/335 | 14/315 | 2/213 | 0/70 |
 
 **Standard**
 
 | Build | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Tow | 20/120 | 20/125 | 20/198 | 20/174 | 20/228 | 20/257 | 19/302 | 17/257 | 12/77 | 12/146 |
-| Air | 20/100 | 20/175 | 20/201 | 20/178 | 20/167 | 20/272 | 19/288 | 17/264 | 10/199 | 11/31 |
-| Glass | 20/130 | 20/132 | 20/202 | 20/245 | 20/182 | 20/176 | 19/59 | 15/93 | 6/93 | 6/115 |
-| Yard | 20/120 | 20/216 | 20/234 | 20/169 | 20/152 | 20/193 | 19/303 | 15/333 | 9/65 | 9/96 |
-| Sun | 20/65 | 20/214 | 20/144 | 20/185 | 19/198 | 18/276 | 17/312 | 13/298 | 5/49 | 6/48 |
-| Plate | 20/145 | 20/132 | 20/158 | 20/200 | 20/183 | 20/353 | 19/178 | 14/97 | 5/208 | 6/40 |
+| Tow | 20/120 | 20/125 | 20/198 | 20/174 | 20/228 | 20/257 | 19/302 | 17/257 | 12/93 | 12/92 |
+| Air | 20/100 | 20/175 | 20/201 | 20/178 | 20/167 | 20/272 | 19/288 | 17/264 | 12/161 | 12/52 |
+| Glass | 20/130 | 20/132 | 20/202 | 20/245 | 20/182 | 20/176 | 19/59 | 15/93 | 8/72 | 8/118 |
+| Yard | 20/120 | 20/216 | 20/234 | 20/169 | 20/152 | 20/193 | 19/303 | 15/333 | 11/67 | 11/123 |
+| Sun | 20/65 | 20/214 | 20/144 | 20/185 | 19/198 | 18/276 | 17/312 | 13/298 | 2/66 | 3/83 |
+| Plate | 20/145 | 20/132 | 20/158 | 20/200 | 20/183 | 20/353 | 19/178 | 14/97 | 13/198 | 13/35 |
 | Legacy · P | 20/120 | 20/71 | 20/85 | 19/178 | 16/143 | 13/145 | 0/80 | – | – | – |
 | Foundry · P | 20/155 | 20/103 | 20/184 | 20/161 | 20/267 | 18/204 | 8/211 | 0/116 | – | – |
 | Twin · P | 20/155 | 20/103 | 20/184 | 20/161 | 20/267 | 18/204 | 13/143 | 0/104 | – | – |
@@ -223,12 +241,12 @@ Build names identify the [purchase orders](test/defense.gd). In the order string
 
 | Build | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Tow | 15/120 | 15/126 | 15/200 | 15/177 | 14/238 | 14/173 | 13/278 | 8/369 | 3/124 | 4/52 |
-| Air | 15/100 | 15/175 | 15/201 | 15/190 | 15/197 | 15/200 | 14/336 | 12/342 | 6/133 | 6/82 |
-| Glass | 15/130 | 15/150 | 15/226 | 15/269 | 15/218 | 15/230 | 14/143 | 12/100 | 5/92 | 6/18 |
-| Yard | 15/120 | 15/208 | 15/227 | 15/163 | 14/336 | 14/206 | 13/347 | 7/298 | 4/141 | 4/103 |
-| Sun | 15/65 | 13/203 | 13/253 | 13/174 | 12/169 | 11/241 | 9/293 | 3/290 | 0/50 | – |
-| Plate | 15/145 | 15/132 | 15/164 | 15/248 | 15/255 | 15/234 | 14/67 | 10/72 | 9/116 | 7/37 |
+| Tow | 15/120 | 15/126 | 15/200 | 15/177 | 14/238 | 14/173 | 13/278 | 8/369 | 3/128 | 4/106 |
+| Air | 15/100 | 15/175 | 15/201 | 15/190 | 15/197 | 15/200 | 14/336 | 12/342 | 7/72 | 8/11 |
+| Glass | 15/130 | 15/150 | 15/226 | 15/269 | 15/218 | 15/230 | 14/143 | 12/100 | 6/88 | 4/11 |
+| Yard | 15/120 | 15/208 | 15/227 | 15/163 | 14/336 | 14/206 | 13/347 | 7/298 | 5/148 | 6/34 |
+| Sun | 15/65 | 13/203 | 13/253 | 13/174 | 12/169 | 11/241 | 9/293 | 3/290 | 0/47 | – |
+| Plate | 15/145 | 15/132 | 15/164 | 15/248 | 15/255 | 15/234 | 14/67 | 10/72 | 9/110 | 7/37 |
 | Legacy · P | 15/120 | 15/72 | 15/87 | 15/183 | 12/150 | 9/154 | 0/87 | – | – | – |
 | Foundry · P | 15/155 | 15/103 | 15/184 | 15/161 | 15/267 | 14/205 | 5/213 | 0/113 | – | – |
 | Twin · P | 15/155 | 15/103 | 15/184 | 15/161 | 15/267 | 14/205 | 6/144 | 0/97 | – | – |
@@ -240,16 +258,16 @@ Build names identify the [purchase orders](test/defense.gd). In the order string
 
 | Build | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Lift | 20/132 | 20/148 | 20/257 | 20/223 | 20/279 | 19/292 | 18/297 | 17/265 | 16/114 | 17/120 |
-| Pier | 20/102 | 19/225 | 19/219 | 19/220 | 19/276 | 18/357 | 17/309 | 16/281 | 15/150 | 16/69 |
-| Latch | 20/102 | 20/161 | 20/220 | 20/191 | 20/202 | 19/273 | 18/105 | 17/223 | 16/101 | 16/123 |
-| High | 20/152 | 20/162 | 20/206 | 20/257 | 20/268 | 19/275 | 18/286 | 17/258 | 16/68 | 17/13 |
-| Bus | 20/67 | 20/191 | 20/274 | 20/215 | 20/256 | 19/330 | 18/256 | 17/241 | 16/65 | 17/89 |
-| Prism | 20/147 | 20/136 | 20/201 | 20/257 | 20/268 | 19/285 | 18/119 | 17/91 | 16/73 | 17/152 |
-| Needle · P | 20/157 | 20/167 | 20/208 | 20/197 | 20/268 | 20/181 | 20/160 | 20/214 | 20/282 | 20/231 |
-| Brake · P | 20/102 | 20/136 | 20/236 | 20/269 | 20/195 | 20/183 | 20/217 | 20/286 | 20/197 | 20/298 |
-| Blast · P | 20/102 | 20/232 | 20/208 | 20/191 | 20/253 | 20/280 | 20/154 | 20/244 | 20/307 | 20/244 |
-| Chain · P | 20/132 | 20/148 | 20/233 | 20/181 | 20/243 | 20/220 | 20/304 | 20/261 | 20/201 | 20/308 |
+| Lift | 20/132 | 20/148 | 20/257 | 20/223 | 20/279 | 19/292 | 18/279 | 17/238 | 16/87 | 17/51 |
+| Pier | 20/102 | 19/225 | 19/219 | 19/220 | 19/276 | 18/357 | 17/327 | 16/299 | 12/162 | 11/121 |
+| Latch | 20/102 | 20/161 | 20/220 | 20/191 | 20/202 | 19/273 | 18/105 | 17/212 | 14/89 | 15/29 |
+| High | 20/152 | 20/162 | 20/206 | 20/257 | 20/268 | 19/275 | 18/274 | 17/246 | 16/191 | 16/108 |
+| Bus | 20/67 | 20/191 | 20/274 | 20/215 | 20/256 | 19/330 | 18/256 | 17/241 | 16/77 | 17/101 |
+| Prism | 20/147 | 20/136 | 20/201 | 20/257 | 20/268 | 19/285 | 18/101 | 17/112 | 16/82 | 17/137 |
+| Needle · P | 20/157 | 20/167 | 20/208 | 20/197 | 20/268 | 20/181 | 20/160 | 20/214 | 20/306 | 20/273 |
+| Brake · P | 20/102 | 20/136 | 20/236 | 20/269 | 20/195 | 20/183 | 20/193 | 20/280 | 20/155 | 14/253 |
+| Blast · P | 20/102 | 20/232 | 20/208 | 20/191 | 20/253 | 20/280 | 20/178 | 20/268 | 17/343 | 17/274 |
+| Chain · P | 20/132 | 20/148 | 20/233 | 20/181 | 20/243 | 20/220 | 20/286 | 20/231 | 20/195 | 0/176 |
 
 **Standard**
 
@@ -287,27 +305,27 @@ Build names identify the [purchase orders](test/defense.gd). In the order string
 
 | Build | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Fuse | 20/107 | 20/169 | 20/245 | 20/239 | 20/346 | 20/302 | 20/324 | 19/321 | 18/90 | 18/116 |
-| Cargo | 20/62 | 20/213 | 20/201 | 20/257 | 20/224 | 20/240 | 20/288 | 19/299 | 18/202 | 19/73 |
-| Ballast | 20/97 | 20/183 | 20/273 | 20/164 | 20/241 | 19/247 | 18/279 | 17/332 | 16/193 | 17/84 |
-| Points | 20/97 | 20/177 | 20/237 | 20/215 | 20/218 | 20/332 | 18/312 | 17/348 | 16/175 | 16/127 |
-| Press | 20/97 | 20/177 | 20/237 | 20/215 | 20/218 | 20/332 | 19/313 | 18/351 | 17/59 | 18/47 |
-| Ray | 20/127 | 20/272 | 20/226 | 20/277 | 20/304 | 19/254 | 18/268 | 17/279 | 16/151 | 17/46 |
-| Mirror · P | 20/62 | 20/189 | 20/255 | 20/167 | 20/208 | 20/272 | 20/270 | 20/271 | 12/186 | 12/284 |
+| Fuse | 20/107 | 20/169 | 20/245 | 20/239 | 20/346 | 20/302 | 20/324 | 19/321 | 18/90 | 18/123 |
+| Cargo | 20/62 | 20/213 | 20/201 | 20/257 | 20/224 | 20/240 | 20/288 | 19/299 | 18/202 | 19/80 |
+| Ballast | 20/97 | 20/183 | 20/273 | 20/164 | 20/241 | 19/247 | 18/279 | 17/332 | 16/193 | 17/91 |
+| Points | 20/97 | 20/177 | 20/237 | 20/215 | 20/218 | 20/332 | 18/312 | 17/348 | 16/175 | 17/11 |
+| Press | 20/97 | 20/177 | 20/237 | 20/215 | 20/218 | 20/332 | 19/313 | 18/351 | 17/59 | 18/56 |
+| Ray | 20/127 | 20/272 | 20/226 | 20/277 | 20/304 | 19/254 | 18/268 | 17/279 | 16/151 | 17/53 |
+| Mirror · P | 20/62 | 20/189 | 20/255 | 20/167 | 20/208 | 20/272 | 20/270 | 20/271 | 12/186 | 12/291 |
 | Turnout · P | 20/97 | 20/153 | 20/153 | 20/278 | 20/202 | 20/233 | 20/317 | 20/258 | 18/199 | 0/206 |
 | Siding · P | 20/97 | 20/159 | 20/201 | 20/185 | 20/180 | 20/175 | 20/171 | 20/259 | 20/199 | 0/179 |
-| Flint · P | 20/127 | 20/248 | 20/166 | 20/205 | 20/178 | 20/337 | 20/227 | 20/188 | 6/182 | 6/279 |
+| Flint · P | 20/127 | 20/248 | 20/166 | 20/205 | 20/178 | 20/337 | 20/227 | 20/188 | 6/182 | 6/286 |
 
 **Standard**
 
 | Build | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Fuse | 19/106 | 19/186 | 19/274 | 19/187 | 19/270 | 18/373 | 17/281 | 16/227 | 8/190 | 8/90 |
-| Cargo | 20/62 | 20/207 | 20/195 | 20/251 | 20/224 | 20/240 | 19/258 | 18/331 | 17/187 | 6/58 |
-| Ballast | 20/97 | 20/177 | 20/255 | 20/257 | 19/229 | 18/241 | 17/249 | 16/296 | 11/171 | 9/62 |
-| Points | 20/97 | 20/183 | 20/243 | 20/227 | 20/224 | 20/320 | 16/293 | 15/331 | 14/57 | 15/79 |
-| Press | 20/97 | 20/183 | 20/243 | 20/227 | 20/224 | 17/317 | 14/268 | 11/304 | 10/145 | 11/22 |
-| Ray | 20/127 | 20/272 | 20/220 | 20/277 | 19/310 | 18/236 | 16/243 | 13/362 | 9/76 | 9/78 |
+| Fuse | 19/106 | 19/186 | 19/274 | 19/187 | 19/270 | 18/373 | 17/281 | 16/227 | 8/190 | 8/12 |
+| Cargo | 20/62 | 20/207 | 20/195 | 20/251 | 20/224 | 20/240 | 19/258 | 18/331 | 17/187 | 6/67 |
+| Ballast | 20/97 | 20/177 | 20/255 | 20/257 | 19/229 | 18/241 | 17/249 | 16/296 | 11/171 | 9/69 |
+| Points | 20/97 | 20/183 | 20/243 | 20/227 | 20/224 | 20/320 | 16/293 | 15/331 | 14/57 | 15/86 |
+| Press | 20/97 | 20/183 | 20/243 | 20/227 | 20/224 | 17/317 | 14/268 | 11/304 | 10/145 | 11/29 |
+| Ray | 20/127 | 20/272 | 20/220 | 20/277 | 19/310 | 18/236 | 16/243 | 13/362 | 9/76 | 9/85 |
 | Mirror · P | 20/62 | 20/129 | 20/123 | 20/86 | 17/184 | 0/137 | – | – | – | – |
 | Turnout · P | 20/97 | 20/99 | 20/178 | 20/146 | 14/239 | 11/175 | 1/170 | 0/79 | – | – |
 | Siding · P | 20/97 | 20/99 | 20/178 | 20/146 | 9/236 | 9/176 | 0/41 | – | – | – |
@@ -317,12 +335,12 @@ Build names identify the [purchase orders](test/defense.gd). In the order string
 
 | Build | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Fuse | 14/106 | 14/210 | 13/333 | 13/216 | 13/299 | 12/229 | 11/340 | 10/316 | 8/82 | 8/100 |
-| Cargo | 15/62 | 15/225 | 15/231 | 15/311 | 14/302 | 14/248 | 13/259 | 12/283 | 6/137 | 1/70 |
-| Ballast | 15/97 | 15/195 | 15/291 | 15/206 | 14/301 | 13/246 | 12/235 | 11/398 | 10/100 | 0/152 |
-| Points | 15/97 | 15/201 | 15/285 | 15/188 | 15/320 | 11/300 | 9/355 | 8/373 | 7/150 | 8/133 |
-| Press | 15/97 | 15/201 | 15/285 | 15/188 | 15/320 | 12/283 | 11/335 | 10/365 | 9/132 | 10/101 |
-| Ray | 15/127 | 12/272 | 12/244 | 12/325 | 11/382 | 10/247 | 8/375 | 7/428 | 6/148 | 8/66 |
+| Fuse | 14/106 | 14/210 | 13/333 | 13/216 | 13/299 | 12/229 | 11/340 | 10/316 | 8/82 | 8/107 |
+| Cargo | 15/62 | 15/225 | 15/231 | 15/311 | 14/302 | 14/248 | 13/259 | 12/283 | 6/137 | 1/79 |
+| Ballast | 15/97 | 15/195 | 15/291 | 15/206 | 14/301 | 13/246 | 12/235 | 11/398 | 10/100 | 0/154 |
+| Points | 15/97 | 15/201 | 15/285 | 15/188 | 15/320 | 11/300 | 9/355 | 8/373 | 7/150 | 8/142 |
+| Press | 15/97 | 15/201 | 15/285 | 15/188 | 15/320 | 12/283 | 11/335 | 10/365 | 9/132 | 10/110 |
+| Ray | 15/127 | 12/272 | 12/244 | 12/325 | 11/382 | 10/247 | 8/375 | 7/428 | 6/148 | 7/72 |
 | Mirror · P | 15/62 | 15/129 | 15/123 | 15/86 | 6/181 | 0/83 | – | – | – | – |
 | Turnout · P | 15/97 | 15/99 | 15/178 | 15/146 | 6/236 | 0/111 | – | – | – | – |
 | Siding · P | 15/97 | 15/99 | 15/178 | 15/146 | 5/237 | 0/140 | – | – | – | – |
