@@ -1,31 +1,28 @@
 # Dustline
 
-Hold the water depot at Deadwater Pass through ten convoys. Build on open ground, specialize five tower types, defend a winding freight road and decide when to salvage a wreck. The game uses an orthographic 3D battlefield and runs offline.
+Defend the water depot on Deadwater Pass. Ten road trains introduce bikes, tankers, salvage crews, gliders, tunnelling Augers and a final armored truck. Five towers each have two specialist paths and a unique third-level fitting per path.
 
 ## Play
 
-Import `project.godot` in **Godot 4.7.2 Standard**. Wait for asset import and press **F5**. No plug-ins are required. The included macOS preset targets Apple Silicon and Intel using the matching Godot export templates.
+Open `project.godot` in **Godot 4.7.2 Standard**, wait for import and press **F5**. The game runs offline.
 
 | Control | Action |
-| --- | --- |
-| 1–5, click or drag | Pick a tower and place on clear ground |
-| Click a tower, then U or I | Choose a path, then U for the final overhaul |
-| Click a wreck | Take 24 scrap plus 4 per passing ground vehicle, up to 44 |
-| B | Double fire rate for five seconds once per wave |
-| Space / F | Start a wave / toggle speed |
-| Click the scrap count | Pause and review earnings and spending |
+|---|---|
+| 1–5, click or drag | Place a tower on clear sand |
+| Click tower, then U or I | Choose a path. Use U again for the capstone |
+| T or target button | Cycle first, last, strongest or weakest within the tower’s specialist preference |
+| Click wreck | Collect before a heavy crushes it or a Picker finishes hooking it |
+| B, then click a road section | Spend one water on a spill. Esc cancels before spending |
+| Space / F | Start next wave / switch between 1× and 2× |
+| Scrap counter | Pause and check income and expenses |
 | P / H / M | Pause / field guide / sound |
-| Esc | Deselect, go back or pause |
-| F11 or Ctrl + Cmd + F | Toggle full screen |
+| Esc or secondary click | Clear selection. Esc also goes back or pauses |
+| F11 or Control + Command + F | Toggle full screen |
 
-The first nine clears pay 50 each. A Bowser leaves a wreck that slows traffic for eight seconds. Pickers can steal it. If it expires or the wave ends, you receive just 12. Tow hook marks pay separately on a kill. Selling returns 65% of the total invested, rounded down.
+Bikes pass queues on the shoulder. Brake lights identify packed vehicles taking 35% extra blast damage. Yellow-striped shoulders mark where Augers dive. Only Stovepipe misses Gliders.
 
-## Check from the project directory
+Wrecks start at 12 scrap. Every passing light ground vehicle adds 3 up to 24. Intact wrecks settle at full value between waves. A Picker takes two seconds to attach. Destroy it, use Cable shear or open the spillway to recover a tow. Once per wave the spillway slows traffic in a 4 m radius for 5 seconds and interrupts the Toll collector’s ram. You must keep one water.
 
-```sh
-bash test/check.sh
-```
+## Checks and builds
 
-Engine and font notices are in `GODOT-NOTICES.txt` and `art/fonts/`. See [macOS export and verification](tools/README.md) for the universal build.
-
-[Read the 0.3 review, screenshots and feature audit](REVIEW.md)
+Run `bash test/check.sh` with Godot on PATH. See [Mac export instructions](tools/README.md) for universal builds. Engine and font notices live in `GODOT-NOTICES.txt` and `art/fonts/`.

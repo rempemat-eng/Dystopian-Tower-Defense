@@ -46,6 +46,7 @@ var _flashes: Array[StandardMaterial3D] = []
 func _ready():
 	_setup(self,Vector2i(1280,720),Map.ORIGIN)
 	world.add_child(preload("res://src/terrain.gd").new())
+	world.add_child(preload("res://src/soft_ground.gd").new())
 	world.add_child(dust)
 	for item in Map.SCENERY:
 		var model:Node3D
@@ -309,8 +310,8 @@ func sync(game: Game,time: float) -> void:
 		if not wreck:
 			wreck = _attach(key,"hauler")
 			wreck.scale = Vector3(.68,.52,.8)
-			wreck.rotation = Vector3(.25,-w.angle-.35,PI)
-			wreck.position = Vector3(w.x,.54,w.z)
+		wreck.rotation = Vector3(.25,-w.angle-.35,PI)
+		wreck.position = Vector3(w.x,.54,w.z)
 		wreck.seen = _frame
 	for key in instances:
 		if instances[key].seen != _frame:

@@ -22,16 +22,30 @@ const MUZZLE := {
 @onready var app = get_parent()
 var occupied: Array[Rect2] = []
 
+const BRAKE := Color("ff3429")
+const SALT := Color("e7ffd5")
+const FOAM := Color("85f2ed")
+const WATER := Color("31749b")
+
 func _draw() -> void:
 	var game = app.game
 	var time: float = app.clock
 	occupied.clear()
+	if not game.spill.is_empty():
+		_wash(game.spill, time)
 	for tower in game.towers:
-		_platform(tower, time, game.overdrive > 0)
+		_platform(tower)
+	var pickers := {}
 	for e in game.enemies:
 		_dust(e, time)
+		if e.type == "scrapper" and (e.hook != -1 or e.tow != -1):
+			pickers[e.id] = e
+		if e.type == "boss" and (e.warning > 0 or e.rush > 0):
+			_outrun(e, time)
 	for w in game.wrecks:
 		_smoke(w, time)
+		if pickers.has(w.owner):
+			_cable(w, pickers[w.owner], time)
 	for fx in app.effects:
 		var p := Map.screen(Vector2(fx.x,fx.z))
 		var t := clampf(fx.age / fx.duration, 0, 1)
@@ -40,9 +54,16 @@ func _draw() -> void:
 			"kill": _blast(p - Vector2(0,47 if fx.get("flying",false) else 8), t, fx.get("flying",false))
 			"build", "upgrade", "sell": _construction(p, fx.kind, t)
 			"salvage": _pickup(p, t)
-	# Keep information above the short-lived flashes.
+			"spill": _splash(p,t)
+			"drop": _snap(p,t)
+			"crush","plate": _breakup(p, t, fx.kind == "plate")
+			"shunt","rush","jam": _skid(p,t,fx.kind == "rush")
+	# Reserve the centre of every wreck before placing off-centre text.
 	for w in game.wrecks:
-		_wreck(w, time)
+		var p := Map.screen(Vector2(w.x,w.z)).round()
+		occupied.append(Rect2(p-Vector2(21,13),Vector2(42,30)))
+	for w in game.wrecks:
+		_wreck(w, pickers.get(w.owner,{}), time)
 	for e in game.enemies:
 		if e.hp < e.max_hp or e.type == "boss":
 			_health(e)
@@ -50,7 +71,7 @@ func _draw() -> void:
 		if fx.kind != "shot":
 			_reward(fx)
 
-func _platform(tower: Dictionary, time: float, boost: bool) -> void:
+func _platform(tower: Dictionary) -> void:
 	var p := Map.screen(Vector2(tower.x,tower.z)).round()
 	if tower.level > 1:
 		var paint := EMBER if tower.branch == 0 else ICE
@@ -59,12 +80,6 @@ func _platform(tower: Dictionary, time: float, boost: bool) -> void:
 			draw_rect(Rect2(pin-Vector2.ONE, Vector2(8,7)), INK)
 			draw_rect(Rect2(pin, Vector2(6,5)), paint)
 			draw_rect(Rect2(pin, Vector2(6,1)), LIGHT)
-	if boost:
-		for i in 5:
-			var f := fmod(time*1.35 + i*.2 + tower.id*.215, 1.0)
-			var a := (p + Vector2(sin(i*5.1)*26, 6-60*f)).round()
-			draw_rect(Rect2(a,Vector2(2,6)), Color(ICE,1-f))
-			draw_rect(Rect2(a,Vector2(2,2)), Color(LIGHT,1-f))
 
 # Stepped, flat-shaded pixel clusters. Keep their corners sharp at native size.
 func _puff(at: Vector2, size: float, color: Color) -> void:
@@ -84,7 +99,7 @@ func _dust(e: Dictionary, time: float) -> void:
 	var p := Map.screen(Vector2(e.x,e.z))
 	var travel := Vector2.from_angle(e.angle) * PERSPECTIVE
 	var dirt: bool = e.burrowed
-	var n := 6 if dirt else 3
+	var n := 6 if dirt else (5 if e.jammed else 3)
 	for i in n:
 		var t := fmod(time * (3 if dirt else 2) + i / float(n) + e.id*.37, 1.0)
 		var side := travel.orthogonal() * sin(i*4.6 + e.id)
@@ -95,6 +110,115 @@ func _dust(e: Dictionary, time: float) -> void:
 			draw_rect(Rect2(loc.round()-Vector2(1,5),Vector2(4,3)), Color(SAND,1-t))
 		else:
 			_puff(loc-Vector2(0,8*t), 3+t*4, Color(SAND,.48*(1-t)))
+	_brakes(e,time)
+
+# Light positions follow the bumper even when a vehicle cuts onto the shoulder.
+static func _lights(e: Dictionary) -> PackedVector2Array:
+	if not e.jammed or e.type == "kite" or e.burrowed:
+		return []
+	var tail := Vector2.from_angle(e.angle)
+	var center := Map.screen(Vector2(e.x,e.z) - tail*e.length*.44)
+	center.y -= 9 if e.type != "boss" else 14
+	if e.type == "bike":
+		return [center.round()]
+	var wing := tail.orthogonal() * PERSPECTIVE * (11 if e.type == "boss" else 8)
+	return [(center+wing).round(), (center-wing).round()]
+
+func _brakes(e: Dictionary, time: float) -> void:
+	for lamp in _lights(e):
+		draw_circle(lamp,8,Color(BRAKE,.21))
+		draw_rect(Rect2(lamp-Vector2(4,3),Vector2(8,6)),INK)
+		draw_rect(Rect2(lamp-Vector2(3,2),Vector2(6,4)),BRAKE)
+		draw_rect(Rect2(lamp-Vector2(2,1),Vector2(4,2)),Color(LIGHT,.7+.26*sin(time*12)))
+	if e.exposed>0 and e.type=="crawler":
+		# Core drill reveals the burrower's exact position through the soil.
+		var p := Map.screen(Vector2(e.x,e.z))
+		draw_set_transform(p,0,PERSPECTIVE)
+		for i in 4:
+			draw_arc(Vector2.ZERO,21,i*PI*.5+.14,i*PI*.5+.97,9,Color(GOLD,minf(1,e.exposed*3)),3)
+		draw_set_transform(Vector2.ZERO)
+
+func _skid(p: Vector2, t: float, rush: bool) -> void:
+	for i in (10 if rush else 4):
+		var dir := Vector2.from_angle(i*2.4)
+		var loc := p + dir*PERSPECTIVE*(18+t*(36 if rush else 11))-Vector2(0,t*15)
+		_puff(loc, 4+t*7, Color(SAND if i%2 else EARTH,(1-t)*.64))
+
+# Follow metres of spline, not a tangent through the centre of a hairpin.
+static func _route_marks(segment: int, progress: float) -> Array[Vector2]:
+	var result: Array[Vector2] = []
+	var travel := 0.0
+	var mark := 1.45 + progress*.9
+	for i in range(segment,Map.road.size()-1):
+		var a:Vector2 = Map.road[i]
+		var b:Vector2 = Map.road[i+1]
+		var length := a.distance_to(b)
+		if mark <= travel+length:
+			var center := a.move_toward(b,mark-travel)
+			result.append(Map.screen(center))
+			result.append(a.direction_to(b))
+			mark += 1.07
+			if result.size() == 6:
+				break
+		travel += length
+	return result
+
+func _outrun(e: Dictionary, time: float) -> void:
+	var preparing:bool = e.warning > 0
+	var marks := _route_marks(e.segment,fmod(time*(2 if preparing else 5),1.))
+	var paint := GOLD if preparing else BRAKE
+	for i in range(0,marks.size(),2):
+		var p := marks[i]
+		var dir := marks[i+1]
+		var face := dir*PERSPECTIVE*7
+		var half := dir.orthogonal()*PERSPECTIVE*15
+		var stripe := PackedVector2Array([p-face-half,p+face,p-face+half])
+		draw_polyline(stripe,Color(INK,.78),7)
+		draw_polyline(stripe,paint,4)
+		draw_polyline(stripe,LIGHT,1)
+	if not preparing:
+		var p := Map.screen(Vector2(e.x,e.z))
+		var aim := Vector2.from_angle(e.angle)
+		for i in 8:
+			var t := fmod(time*3.2+i/8.,1.)
+			var side := aim.orthogonal() * (16 if i%2 else -16)
+			var tarmac := p + PERSPECTIVE*(side-aim*(28+t*45))
+			_puff(tarmac - Vector2(0,t*9), 4+t*6, Color(SAND,.78*(1.-t)))
+			_streak(tarmac,tarmac-aim*PERSPECTIVE*14,1.8,Color(EMBER,1.-t))
+
+func _boss_badge(e: Dictionary, bar: Rect2) -> void:
+	for i in e.armor:
+		var p := bar.position + Vector2(13*i,-7)
+		draw_rect(Rect2(p-Vector2.ONE,Vector2(14,7)), INK)
+		draw_rect(Rect2(p,Vector2(12,5)), GOLD)
+		draw_rect(Rect2(p,Vector2(12,2)), LIGHT)
+	var caption := "TOLL COLLECTOR"
+	var accent := GOLD
+	if e.warning > 0:
+		caption = "RAM IN  %.1f" % (ceilf(10*e.warning)/10.)
+		accent = LIGHT.lerp(GOLD,.5+.5*sin(app.clock*18))
+	elif e.rush > 0:
+		caption = "RAMMING"
+		accent = LIGHT
+	var pos := _label_slot(bar.get_center()-Vector2(0,21),106)
+	var hot:bool = e.warning > 0 or e.rush > 0
+	draw_rect(Rect2(pos-Vector2(0,17),Vector2(106,21)), Color("912834") if hot else INK)
+	draw_rect(Rect2(pos-Vector2(0,17),Vector2(3,21)),accent)
+	draw_string(FONT,pos-Vector2(0,1),caption,HORIZONTAL_ALIGNMENT_CENTER,106,15,accent)
+
+func _breakup(p: Vector2, t: float, armor: bool) -> void:
+	var center := p-Vector2(0,26 if armor else 10)
+	if t < .47:
+		_glint(center,23*(1-t),GOLD,1-2*t)
+	_sparks(center,Vector2.UP,t,GOLD,7,42)
+	for i in (3 if armor else 8):
+		var dir := Vector2.from_angle(i*2.41+p.x)
+		var at := center+PERSPECTIVE*dir*(34+7*(i%3))*t
+		at.y += (25 if armor else 10)*t*t - 4*t*(1-t)*(28+7*(i%4))
+		var edge := dir.rotated(10*t)*(5 if armor else 7)
+		draw_line(at-edge,at+edge,Color(INK,1-t*t),7)
+		draw_line(at-edge*.9,at+edge*.9,Color(GOLD if armor else EARTH,1-t*t),4)
+		draw_line(at-edge*.8,at,Color(LIGHT,1-t*t),2)
 
 func _smoke(w: Dictionary, time: float) -> void:
 	var p := Map.screen(Vector2(w.x,w.z))
@@ -114,10 +238,21 @@ func _health(e: Dictionary) -> void:
 	var height := 5 if boss else 3
 	var lift: float = 67 if e.type == "kite" else (16 if e.burrowed else e.length*15+9)
 	var bar := Rect2((p-Vector2(length*.5,lift)).round(), Vector2(length,height))
-	for badge in occupied:
-		if bar.intersects(badge):
-			bar.position.y = badge.position.y - height - 3
-	occupied.append(bar.grow(2))
+	var reserve := 9 if boss else 1
+	for i in range(occupied.size()+1):
+		var moved := false
+		for badge in occupied:
+			if bar.grow(reserve).intersects(badge):
+				bar.position.y = badge.position.y-height-reserve-1
+				moved = true
+				break
+		if not moved:
+			break
+	if boss:
+		occupied.append(Rect2(bar.position-Vector2(2,8),bar.size+Vector2(4,10)))
+		_boss_badge(e,bar)
+	else:
+		occupied.append(bar.grow(2))
 	draw_rect(bar.grow(1), INK)
 	draw_rect(bar, Color("533345"))
 	var amount := maxi(1,roundi(length*float(e.hp)/e.max_hp))
@@ -135,22 +270,122 @@ func _nut(at: Vector2, radius: float, paint: Color) -> void:
 	for i in 6:
 		points.append((at+Vector2.from_angle(i*TAU/6)*radius).round())
 	draw_colored_polygon(points, paint)
-	draw_rect(Rect2(at-Vector2.ONE*floorf(radius*.4), Vector2.ONE*floorf(radius*.4)*2), INK)
+	draw_rect(Rect2(at-Vector2.ONE*floorf(radius*.4), Vector2.ONE*floorf(radius*.4)*2), Color(INK,paint.a))
 
-func _wreck(w: Dictionary, time: float) -> void:
+# During hookup the driver can still take the scrap. A taut chain means
+# the Picker owns it and the player must cut the line or destroy the cab.
+static func _hook_progress(w: Dictionary, picker: Dictionary) -> float:
+	if picker.is_empty():
+		return 0.0
+	return 1.0 if w.hooked else clampf(picker.hook_time / Game.HOOK_SECONDS,0,1)
+
+static func _cable_path(a: Vector2, b: Vector2, progress: float) -> PackedVector2Array:
+	var points := PackedVector2Array()
+	var extension := smoothstep(0.,.36,progress)
+	var slack := lerpf(12.,1.,smoothstep(.36,1.,progress))
+	for i in 13:
+		var f := i/12.
+		points.append(a.lerp(b,extension*f)+Vector2(0,4*slack*f*(1-f)*extension))
+	return points
+
+func _cable(w: Dictionary, picker: Dictionary, time: float) -> void:
+	var cab := Map.screen(Vector2(picker.x,picker.z)) - Vector2(0,13)
+	var hitch := Map.screen(Vector2(w.x,w.z)) - Vector2(0,11)
+	var f := _hook_progress(w,picker)
+	var path := _cable_path(cab,hitch,f)
+	if cab.distance_squared_to(path[-1]) < 2:
+		return
+	draw_polyline(path,INK,6)
+	draw_polyline(path,EMBER if w.hooked else GOLD,3)
+	for i in range(1,12,3):
+		draw_line(path[i],path[i+1],LIGHT,2)
+	draw_circle(cab,5,INK)
+	draw_circle(cab,3,EMBER)
+	var tip := path[-1]
+	draw_arc(tip,5,0,PI*1.53,10,INK,6)
+	draw_arc(tip,5,0,PI*1.53,10,LIGHT,3)
+	if f < 1:
+		var pulse := fmod(time*2.8,1.)
+		draw_circle(tip,6+9*pulse,Color(GOLD,1-pulse),false,2)
+
+func _snap(p: Vector2, t: float) -> void:
+	for side in [-1,1]:
+		var tip := p+Vector2(side*24*t,-12-16*sin(t*PI))
+		var end := p+Vector2(side*35,-10+8*t)
+		draw_line(tip,end,Color(INK,1-t),5)
+		draw_line(tip,end,Color(GOLD,1-t),2)
+		_sparks(tip,Vector2(side,-1),t,GOLD,4,18)
+
+func _wreck(w: Dictionary, picker: Dictionary, time: float) -> void:
 	var p := Map.screen(Vector2(w.x,w.z)).round()
-	var remaining := clampf(w.time/Game.WRECK_TIMEOUT,0,1)
-	var tint := GOLD if remaining > .25 else EMBER.lerp(LIGHT,.25+.25*sin(time*16))
 	var hover: bool = app.cursor.distance_squared_to(p) < 22*22
-	var edge := LIGHT if hover else tint
-	occupied.append(Rect2(p-Vector2(22,22),Vector2(44,44)))
-	draw_circle(p,21,INK)
-	draw_arc(p,18,0,TAU,32,ASH,3)
-	draw_arc(p,18,-PI*.5,TAU*remaining-PI*.5,32,edge,3)
-	_nut(p+Vector2(-9,0),6,GOLD)
-	draw_string(FONT,p+Vector2(-3,6),str(w.value),HORIZONTAL_ALIGNMENT_CENTER,17,17,LIGHT)
+	var tint := EMBER if w.hooked else GOLD
+	# Small plate below the exposed wreck. Leave room to see its hitch.
+	var c := p + Vector2(0,5)
+	draw_rect(Rect2(c-Vector2(20,11),Vector2(40,23)),INK)
+	draw_rect(Rect2(c-Vector2(19,10),Vector2(38,2)),LIGHT if hover else tint)
+	_nut(c+Vector2(-10,1),6,tint)
+	draw_string(FONT,c+Vector2(-3,7),str(w.value),HORIZONTAL_ALIGNMENT_CENTER,19,17,LIGHT)
 	if hover:
-		draw_arc(p,23,0,TAU,32,LIGHT,1)
+		draw_arc(p,22,0,TAU,32,LIGHT,1)
+	if picker.is_empty():
+		return
+	var f := _hook_progress(w,picker)
+	var pos := _label_slot(p-Vector2(0,48),80)
+	var x := pos.x
+	var y := pos.y-17
+	var blink := GOLD.lerp(LIGHT,.5+.5*sin(time*19))
+	draw_rect(Rect2(x,y,80,22),INK)
+	if w.hooked:
+		draw_rect(Rect2(x+1,y+1,78,20),Color("943239"))
+		draw_string(FONT,pos,"TOWING",HORIZONTAL_ALIGNMENT_CENTER,80,16,LIGHT)
+	else:
+		draw_rect(Rect2(x+1,y+1,78,16),Color("622f5f"))
+		draw_string(FONT,pos-Vector2(0,2),"HOOKING",HORIZONTAL_ALIGNMENT_CENTER,80,15,LIGHT)
+		draw_rect(Rect2(x+2,y+18,76,3),ASH)
+		draw_rect(Rect2(x+2,y+18,roundf(76*f),3),blink)
+
+# A thin edge at the exact reach of the water, with streaks and white
+# caps confined to the road. A heavy full-screen tint would hide traffic.
+static func _wash_radius() -> float:
+	return Game.SPILL_RADIUS*Map.SCALE.x
+
+func _wash(spill: Dictionary, time: float) -> void:
+	var center := Vector2(spill.x,spill.z)
+	var p := Map.screen(center)
+	var radius := _wash_radius()
+	var remaining := clampf(spill.time/Game.SPILL_SECONDS,0,1)
+	var alpha := minf(1.,remaining*10.)
+	draw_set_transform(p,0,PERSPECTIVE)
+	draw_circle(Vector2.ZERO,radius,Color(WATER,.17*alpha))
+	draw_arc(Vector2.ZERO,radius,0,TAU,64,Color(WATER,.66*alpha),2)
+	draw_arc(Vector2.ZERO,radius,-PI/2,TAU*remaining-PI/2,64,Color(FOAM,alpha),2)
+	draw_set_transform(Vector2.ZERO)
+	for i in range(0,Map.road.size()-1,2):
+		var point:Vector2 = Map.road[i]
+		if center.distance_squared_to(point) >= Game.SPILL_RADIUS*Game.SPILL_RADIUS:
+			continue
+		var dir := point.direction_to(Map.road[i+1])
+		var swell := fmod(time*1.7+i*.296,1.)
+		var scale := (1-swell)*alpha
+		var a := Map.screen(point)+PERSPECTIVE*dir.orthogonal()*sin(i*4.31)*(26-5*swell)
+		var b := a + dir*PERSPECTIVE*(6+13*swell)
+		_streak(a,b,4,Color(WATER,scale))
+		draw_line(a,b,Color(FOAM if i%3 else SALT,scale),2)
+
+func _splash(p: Vector2, t: float) -> void:
+	var r := _wash_radius()*(1-pow(1-t,3))
+	var alpha := 1-t
+	draw_set_transform(p,0,PERSPECTIVE)
+	draw_arc(Vector2.ZERO,r,0,TAU,64,Color(FOAM,alpha*.82),5)
+	draw_arc(Vector2.ZERO,r*.83,0,TAU,64,Color(WATER,alpha),3)
+	draw_set_transform(Vector2.ZERO)
+	for i in 34:
+		var dir := Vector2.from_angle(i*TAU/34)
+		var a := p + PERSPECTIVE*dir*r*(.84+.145*sin(i*12.27))
+		a.y -= (8+i%6*8)*4*t*(1-t)
+		_puff(a,4,Color(WATER,alpha))
+		draw_rect(Rect2((a-Vector2(2,4)).round(),Vector2(4,5)),Color(SALT if i%2 else FOAM,alpha))
 
 # Pointed streaks and four-point glints give the shots a bright central pixel.
 func _streak(a: Vector2, b: Vector2, half_width: float, color: Color) -> void:
@@ -185,6 +420,31 @@ func _shot(fx: Dictionary, p: Vector2, t: float) -> void:
 	q.y -= 47 if fx.flying else 8
 	var d := p.direction_to(q)
 	var a := 1-t*t
+	# A secondary effect should be visibly different from another direct hit.
+	match fx.get("extra",""):
+		"repeat":
+			if t < .25: return
+			p += d.orthogonal()*6
+			t = (t-.25)/.75
+		"fork":
+			_streak(p,q,4,Color(GOLD,a))
+			draw_line(p,q,Color(LIGHT,a),1)
+			_glint(q,6,GOLD,a)
+			return
+		"downwash":
+			for i in 3:
+				var head := p.lerp(q,minf(1.,t*2.2-i*.13))
+				_streak(head-d*8,head+d*3,2.,Color(GOLD if i%2 else LIGHT,a))
+			if t>.4: _sparks(q,Vector2.DOWN,(t-.4)/.6,GOLD,4,14)
+			return
+		"ice":
+			for i in 5:
+				var point := p.lerp(q,i/5.+.1)
+				_streak(point-Vector2(0,4),point+Vector2(0,5),3.,Color(ICE,a))
+			return
+		"tray":
+			_nut(q-Vector2(0,10+17*t),6,Color(GOLD,a))
+			return
 	match fx.type:
 		"arc":
 			var path := PackedVector2Array([p.round()])
@@ -328,12 +588,12 @@ func _text(pos: Vector2, label: String, tint: Color, alpha: float, width: int) -
 	draw_string(FONT,pos,label,HORIZONTAL_ALIGNMENT_CENTER,width,18,Color(tint,alpha))
 
 func _reward(fx: Dictionary) -> void:
-	if not fx.get("value",0):
+	if not fx.get("value",0) and fx.kind not in ["drop","crush"]:
 		return
 	var t := clampf(fx.age / fx.duration,0,1)
 	var alpha := minf(1,4*(1-t))
 	var p := Map.screen(Vector2(fx.x,fx.z)) - Vector2(0,23+28*t)
-	var label := "%+d" % fx.value
+	var label := "%+d" % int(fx.get("value",0))
 	var tint := GOLD
 	var width := 34
 	var marked := int(fx.get("tag_bonus",0))
@@ -352,10 +612,18 @@ func _reward(fx: Dictionary) -> void:
 		"salvage":
 			p.x -= 14
 			width = 48
-		"theft":
-			label = "STOLEN"
-			width = 56
-			tint = EMBER
+		"theft","crush","drop":
+			# Collecting while a hook is in flight cuts it and pays out
+			# immediately. The payment alone is the important feedback.
+			if fx.kind == "drop" and not app.game.wrecks.any(func(w): return w.x == fx.x and w.z == fx.z):
+				return
+			label = {"theft":"STOLEN","crush":"CRUSHED","drop":"RELEASED"}[fx.kind]
+			width = 74
+			tint = LIGHT if fx.kind=="drop" else EMBER
+		"spill":
+			label = "-1 WATER"
+			width = 80
+			tint = FOAM
 		"leak":
 			label = "-%d" % fx.value
 			tint = Color("ff7450")

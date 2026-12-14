@@ -8,6 +8,7 @@ const INK = Color("211c26")
 const DARK = Color("16151d")
 const METAL = Color("3b3540")
 const EDGE = Color("766058")
+const SCRAP_POSITION := Vector2(164,23)
 const PAPER = Color("fff0ca")
 const SUB = Color("d6bda5")
 const GOLD = Color("ffc350")
@@ -83,13 +84,13 @@ func logo():
 # Listed in convoy order so the counts, portraits and guide share a key.
 const NAMES = ["Runner","Buggy","Bowser","Picker","Glider","Auger","Toll collector"]
 const BEHAVIOR = [
-	"Fast on clear tarmac. Bunches up in a queue.",
-	"Carries off two water. Tougher than a Runner.",
-	"Leaves a wreck. No bounty without a mark.",
-	"Steals a wreck on approach. Salvage early.",
-	"Flies past queues and slowdowns. Evades blasts.",
-	"Digs for 1.5 s at a time. Only blasts reach it underground.",
-	"One crossing drains the entire depot."
+	"Weaves past a jam on the shoulder.",
+	"Gets trapped in queues. Worth marking for scrap.",
+	"Leaves a wreck. Shoves traffic and crushes scrap.",
+	"Hooks for %.0f s. Destroy it to recover its tow."%Game.HOOK_SECONDS,
+	"Ignores jams and slows. Only Stovepipe misses it.",
+	"Burrows at yellow stripes. Blasts reach it there.",
+	"After %.0f s, rams for 3 s. Wrecks restore 4 plates."%Game.WARNING_SECONDS
 ]
 
 # Read the values from the same snapshots used in simulation.
@@ -141,7 +142,7 @@ func title():
 			draw_colored_polygon([p+Vector2(-4,-10),p+Vector2(8,0),p+Vector2(-4,10)],DARK if i==0 else GOLD)
 	plate("sound",Rect2(66,634,109,35),INK,EDGE)
 	label(66,657,"SOUND   "+("OFF" if app.muted else "ON"),16,PAPER,109)
-	label(185,657,"/    V0.3",16,SUB)
+	label(185,657,"/    V0.4",16,SUB)
 
 func portrait(index:int,x,y,size,branch:=-1,level:=2):
 	var source := Rect2(index*100,0,100,100) if branch<0 else Rect2((index*2+branch)*120,100+(level-2)*116,120,116)
@@ -160,14 +161,14 @@ func top_bar():
 	label(99,32,"%02d"%game.water,26,ICE if game.water>5 else ORANGE)
 	controls.ledger=Rect2(143,0,153,46)
 	if controls.ledger.has_point(app.cursor): box(143,0,153,46,METAL)
-	nut(164,23,13,GOLD)
+	nut(SCRAP_POSITION.x,SCRAP_POSITION.y,13,GOLD)
 	label(184,30,"SCRAP",17,SUB)
 	label(234,32,str(game.scrap),26,GOLD)
 	for x in [141,296,413,972]:
 		box(x,9,1,28,EDGE)
 	label(312,30,"WAVE",17,SUB)
 	label(357,32,"%02d"%game.wave,26)
-	label(382,30,"/ 10",17,SUB)
+	label(382,30,"/ %d"%Game.WAVES.size(),17,SUB)
 	label(430,29,"INBOUND" if game.phase=="build" else "LINEUP",17,GOLD)
 	var formation:String = Game.WAVES[game.wave-1].formation
 	var x:=495
@@ -175,11 +176,11 @@ func top_bar():
 		var key:String=Game.CONVOY.keys()[i]
 		var count:int=formation.count(key)
 		if count==0: continue
-		controls["enemy"+str(i)]=Rect2(x,0,63,46)
-		if controls["enemy"+str(i)].has_point(app.cursor): box(x,0,63,45,METAL)
-		portrait(i+5,x,-1,49)
-		label(x+47,30,str(count),20)
-		x+=64
+		controls["enemy"+str(i)]=Rect2(x,0,68,46)
+		if controls["enemy"+str(i)].has_point(app.cursor): box(x,0,68,45,METAL)
+		portrait(i+5,x,0,45)
+		label(x+44,30,str(count),19)
+		x+=68
 	for i in 4:
 		var left := 985+i*72
 		plate(["speed","sound","help","pause"][i],Rect2(left,7,66,32),METAL if i!=0 or app.speed==1 else Color("7c4328"),EDGE)
@@ -206,33 +207,59 @@ func dock():
 			nut(x+70,698,7,GOLD)
 			label(x+82,704,str(spec.cost),18,GOLD if game.scrap>=spec.cost else ORANGE)
 			label(x+148,704,str(i+1),15,SUB,24)
-	var boost:bool = game.charged and game.phase=="wave"
-	var running:bool = game.overdrive>0
-	plate("boost",Rect2(940,642,142,70),Color("285358") if boost or running else METAL,ICE if boost or running else EDGE)
-	label(940,670,"OVERDRIVE",19,ICE if boost or running else SUB,142)
-	label(940,695,("%.1f s"%game.overdrive) if running else ("B    /    5 SEC" if boost else ("IN WAVE" if game.charged else "SPENT")),16,PAPER,142)
-	if running: box(947,703,128*game.overdrive/5.,3,ICE)
+	var ready_now:bool = can_spill()
+	plate("spill",Rect2(940,642,142,70),Color("704329") if app.spilling else METAL,GOLD if ready_now else EDGE)
+	label(940,670,"SPILLWAY",19,GOLD if ready_now else SUB,142)
+	label(940,695,spill_status(),16,PAPER,142)
 	if game.phase=="build":
 		plate("launch",Rect2(1090,642,180,70),GOLD,PAPER)
 		label(1090,674,"START WAVE",24,DARK,180,heavy)
-		label(1090,697,"SPACE",16,DARK,180)
+		label(1090,697,Game.WAVES[game.wave-1].name.to_upper(),16,DARK,180)
 	else:
 		slab(Rect2(1090,642,180,70),DARK)
 		label(1090,674,"%02d   /   %02d"%[game.remaining,Game.WAVES[game.wave-1].formation.replace(" ","").length()],25,PAPER,180)
-		label(1090,697,"VEHICLES LEFT",16,SUB,180)
+		label(1090,697,Game.WAVES[game.wave-1].name.to_upper(),16,SUB,180)
+
+func can_spill() -> bool:
+	return game.phase=="wave" and game.charged and game.water>1
+
+func spill_status() -> String:
+	if game.water<=1: return "LAST WATER"
+	if game.phase!="wave": return "IN WAVE"
+	if not game.charged: return "SPENT"
+	return "AIM AT ROAD" if app.spilling else "B    /    1 WATER"
+
+func priority_hint(t:Dictionary) -> String:
+	match t.type:
+		"winch":
+			if t.level==3 and t.branch==1: return "Active Pickers, then new marks    /    "
+			return "New marks first    /    "
+		"repeater":
+			if t.branch==1: return "Gliders first    /    "
+		"flare": return "Changing priority breaks the lock    /    "
+	return "T cycles targets    /    "
+
+func wreck_hint(wreck:Dictionary) -> String:
+	if wreck.get("hooked",false):
+		return "In tow    /    Destroy the Picker or cut its line with the Spillway to recover %d scrap"%wreck.value
+	if wreck.get("owner",-1)>=0:
+		return "Picker attaching    /    Click now for %d scrap or break the hook with the Spillway"%wreck.value
+	return "Salvage %d scrap    /    Light ground vehicles add %d per pass    /    Heavy vehicles crush wrecks"%[wreck.value,Game.WRECK_STEP]
 
 func performance(stats:Dictionary) -> String:
-	var damage:=str(stats.damage)
-	if stats.max_damage>stats.damage: damage+="-"+str(stats.max_damage)
+	var floor_damage:int=stats.get("min_damage",stats.damage)
+	var damage:=str(floor_damage)
+	if stats.max_damage>floor_damage: damage+="-"+str(stats.max_damage)
 	return "%s hit     %.2f/s     %.1f m" % [damage,stats.rate,stats.range]
 
 func workshop(t:Dictionary):
 	var name:String=Game.TYPES[t.type].name
 	var index:=TYPES.find(t.type)
 	portrait(index,5,640,73,t.branch,t.level)
-	label(78,661,name.to_upper(),21,PAPER,-1,heavy)
-	label(78,682,"LEVEL %d    /    "%t.level+("STOCK" if t.level==1 else Game.BRANCHES[t.type][t.branch].name.to_upper()),16,ICE)
-	label(78,704,performance(t),16,SUB,-1,book)
+	label(75,660,name.to_upper()+"   /   L%d"%t.level,19,PAPER,-1,heavy)
+	label(75,680,performance(t),16,SUB,-1,book)
+	plate("priority",Rect2(74,685,180,28))
+	label(74,704,"[T]   TARGET    "+t.priority.to_upper(),16,GOLD,180)
 	for i in (2 if t.level==1 else 1):
 		var branch:int = i if t.level==1 else t.branch
 		var path:Dictionary = Game.BRANCHES[t.type][branch]
@@ -243,12 +270,15 @@ func workshop(t:Dictionary):
 		else:
 			slab(Rect2(x,641,w,72),DARK)
 		portrait(index,x,644,65,branch,mini(3,t.level+1))
-		label(x+64,664,["[%s]  "%("I" if i else "U")+path.name.to_upper(),"[U]  OVERHAUL","FULLY UPGRADED"][t.level-1],18,ICE)
+		var choice:String="[%s]  "%("I" if i else "U")+path.name.to_upper()
+		if t.level>1:
+			choice=("[U]  " if t.level==2 else "MAX    /    ")+path.cap_name.to_upper()+"    /    "+path.name.to_upper()
+		label(x+64,664,choice,18,ICE)
 		if t.level<3:
 			nut(x+w-45,658,7,GOLD)
 			label(x+w-34,664,str(t.upgrade_cost),17,GOLD if game.scrap>=t.upgrade_cost else ORANGE)
 		var detail:String = path.description
-		if t.level>1: detail="Keeps %s    /    %s"%[path.name,detail]
+		if t.level>1: detail=path.cap_description
 		label(x+64,684,detail,15,PAPER,-1,book)
 		label(x+64,703,performance(Game.stats(t.type,mini(3,t.level+1),branch)),16,SUB,-1,book)
 	plate("sell",Rect2(841,641,87,34),Color("62373a"),EDGE)
@@ -275,16 +305,32 @@ func hint():
 		var t:Dictionary=game.tower_at(app.selected)
 		var branch:int=t.branch if t.level>1 else int(key=="alternate")
 		var b:Dictionary=Game.stats(t.type,t.level+1,branch)
-		msg="Level %d     /     +%d opening hit    +%.2f shots/s    +%.1f m"%[t.level+1,b.damage-t.damage,b.rate-t.rate,b.range-t.range]
+		msg="Level %d    /    %d opening hit    /    %.2f shots/s    /    %.1f m"%[t.level+1,b.damage,b.rate,b.range]
+		if t.level==1:
+			msg+="    •    Level 3    /    "+Game.BRANCHES[t.type][branch].cap_name
 		if t.upgrade_cost>game.scrap: msg+="     /     Need %d more scrap"%(t.upgrade_cost-game.scrap)
 	elif key=="ledger":
 		msg="Open scrap ledger"
-	elif key=="boost":
-		msg="Double all fire rates for 5 s    /    Once per wave"
+	elif key=="priority":
+		var t:Dictionary=game.tower_at(app.selected)
+		msg=priority_hint(t)+"First, last, strongest or weakest by current HP"
+	elif key=="launch":
+		msg="Space    /    Send wave %02d    •    %s"%[game.wave,Game.WAVES[game.wave-1].name]
+	elif key=="spill":
+		msg="Spend 1 water once per wave    /    Cut cables, stop rams and slow ground traffic 70%% within %.0f m for %.0f s"%[Game.SPILL_RADIUS,Game.SPILL_SECONDS]
+		if game.water<=1: msg="Keep the last water in the depot"
+		elif not game.charged: msg="Spillway recharges next wave"
+		tint=GOLD
 	elif key=="sell":
 		msg="Recover 65% of the tower and its upgrades, rounded down"
+	elif app.spilling:
+		msg="Click the road to release 1 water    /    Esc to cancel"
+		tint=GOLD
+		if app.on_board(app.cursor) and not Map.spill_site(Map.ground(app.cursor)):
+			msg="Choose a point on the road    /    Esc to cancel"
+			tint=ORANGE
 	elif wreck and not app.dragging:
-		msg="Take %d scrap now    /    %.1f s left    /    Pays 12 on timeout or wave end"%[wreck.value,wreck.time]
+		msg=wreck_hint(wreck)
 		tint=GOLD
 	elif app.chosen!="" and app.on_board(app.cursor):
 		var point:=Map.ground(app.cursor)
@@ -308,10 +354,13 @@ func hint():
 		var slide:=sin(PI*.5*clampf(minf(app.wave_intro,1.55-app.wave_intro)/.24,0,1))
 		var y:float=-6+slide*68
 		if y<=45:return
-		slab(Rect2(528,y,224,36),INK)
-		box(532,y+8,4,20,ORANGE)
-		box(744,y+8,4,20,ORANGE)
-		label(528,y+25,"WAVE   %02d     /     %d VEHICLES"%[game.wave,Game.WAVES[game.wave-1].formation.replace(" ","").length()],20,GOLD,224)
+		var wave:Dictionary = Game.WAVES[game.wave-1]
+		var caption:="WAVE  %02d    /    %s    /    %d VEHICLES"%[game.wave,wave.name.to_upper(),wave.formation.replace(" ","").length()]
+		var width:=font.get_string_size(caption,HORIZONTAL_ALIGNMENT_LEFT,-1,20).x+52
+		slab(Rect2(640-width/2,y,width,36),INK)
+		for side in [-1,1]:
+			box(638+side*(width/2-7),y+8,4,20,ORANGE)
+		label(0,y+25,caption,20,GOLD,1280)
 
 func frame(x,y,w,h,heading):
 	slab(Rect2(x-3,y,w+6,h+6),DARK,9)
@@ -325,32 +374,44 @@ func button(key,x,y,w,msg,primary:=false):
 	plate(key,Rect2(x,y,w,40),GOLD if primary else METAL,PAPER if primary else EDGE)
 	label(x,y+27,msg,19,DARK if primary else PAPER,w)
 
-func guide():
-	frame(206,61,868,598,"FIELD GUIDE     /     DEADWATER PASS")
-	button("resume",932,74,118,"BACK",true)
-	for i in NAMES.size():
-		var y:=134+i*64
-		var spec:Dictionary=Game.CONVOY.values()[i]
-		if i%2==0: box(228,y,468,63,DARK)
-		portrait(5+i,228,y-3,69)
-		label(302,y+24,NAMES[i].to_upper(),19,ICE if spec.type=="kite" else GOLD)
-		label(302,y+47,BEHAVIOR[i],17,PAPER,-1,book)
-	var rows:=[
-		["THE WATER RUN","Stop ten convoys before the depot.","You lose if the water runs out."],
-		["SCRAP","Kills, marks and wrecks pay for towers.","Each of the first nine clears adds 50."],
-		["WORK A WRECK","It slows traffic for 8 s. Click for 24,","plus 4 per ground pass, up to 44.","Timeout or wave end pays only 12."],
-		["BUILD   /   1–5","Place on sand. Click a tower to refit.","Choose U or I, then U for level 3."],
-		["ON THE ROAD","Space   Start     B   Overdrive     F   Speed","P   Pause     M   Sound     H   Guide"]
+func field_notes() -> Array:
+	return [
+		["PROTECT THE DEPOT","Hold %d waves. At zero water the depot falls."%Game.WAVES.size(),
+			"Kills, marks and wrecks earn scrap. Each clear","before the final convoy pays %d more."%Game.CLEAR_BONUS],
+		["READ THE QUEUE","Jams add %d%% blast damage. Heavy vehicles"%roundi((Game.JAM_MULTIPLIER-1)*100),
+			"shunt traffic. After %.0f s of delay, vehicles resist slows."%Game.DELAY_LIMIT],
+		["SALVAGE","Wrecks start at %d. Light ground traffic adds %d"%[Game.WRECK_BASE,Game.WRECK_STEP],
+			"per pass, up to %d. Click before a heavy crushes"%Game.WRECK_CAP,
+			"it. Surviving wrecks pay out at wave end."],
+		["SPILLWAY    /    B","Spend 1 water once per wave. Click the road",
+			"to cut tow lines and slow ground traffic 70%","within %.0f m for %.0f s. Keep your last water."%[Game.SPILL_RADIUS,Game.SPILL_SECONDS]],
+		["BUILD    /    1–5","Click a tower. T cycles targets. U or I selects",
+			"a branch. U again adds the final fitting."]
 	]
-	var y:=155
-	for row in rows:
-		label(724,y,row[0],19,ORANGE)
+
+func guide():
+	frame(175,36,930,648,"FIELD GUIDE     /     DEADWATER PASS")
+	button("resume",963,48,118,"BACK",true)
+	for i in NAMES.size():
+		var y:=107+i*72
+		var spec:Dictionary=Game.CONVOY.values()[i]
+		if i%2==0: box(196,y,456,69,DARK)
+		portrait(5+i,196,y,69)
+		var heading:String=NAMES[i].to_upper()
+		label(270,y+23,heading,19,ICE if spec.type=="kite" else GOLD)
+		label(525,y+23,"-%d WATER"%spec.damage,15,SUB,108)
+		label(270,y+44,BEHAVIOR[i],17,PAPER,-1,book)
+		if spec.type=="boss": label(270,y+63,"Each plate blocks a hit. Spillway stops the ram.",16,SUB,-1,book)
+	var y:=127
+	for row in field_notes():
+		label(680,y,row[0],19,ORANGE)
 		for j in range(1,row.size()):
 			y+=22
-			label(724,y,row[j],18,PAPER,-1,book)
-		y+=43
-	box(229,597,822,1,EDGE)
-	label(230,633,"Esc   Cancel or pause      /      Ctrl + click   Cancel on Mac      /      F11   Full screen",18,SUB)
+			label(680,y,row[j],18,PAPER,-1,book)
+		y+=39
+	box(197,619,880,1,EDGE)
+	label(0,644,"Space   Start wave       F   Speed       P   Pause       M   Sound       H   Guide       F11   Full screen",17,PAPER,1280)
+	label(0,666,"Esc   Cancel or pause       /       Right-click or Ctrl + click on Mac to cancel",17,SUB,1280)
 
 func ledger():
 	frame(435,125,410,470,"SCRAP LEDGER")

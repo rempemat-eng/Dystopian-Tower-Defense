@@ -7,6 +7,7 @@ var sound := preload("res://src/audio.gd").new()
 var ground := preload("res://src/ground.gd").new()
 var overlay := preload("res://src/hud.gd").new()
 var effects_layer := preload("res://src/fx.gd").new()
+var spilling := false
 var chosen := ""
 var selected := -1
 var modal := "menu"
@@ -46,6 +47,7 @@ func _ready():
 	show_title()
 
 func show_title():
+	sound.reset_traffic()
 	cancel()
 	dragging = false
 	modal = "menu"
@@ -56,6 +58,7 @@ func show_title():
 	if DisplayServer.get_name()!="headless": sound.play("menu")
 
 func new_run():
+	sound.reset_traffic()
 	if title_scene:
 		title_scene.queue_free()
 		title_scene = null
@@ -89,6 +92,9 @@ func _process(delta):
 				effects.remove_at(i)
 		var old_phase := game.phase
 		game.step(dt)
+		if spilling and game.water<=1:
+			cancel()
+			note("Keep the last water in the depot","error")
 		for e in game.events:
 			e.age = 0.0
 			e.duration = .75
@@ -101,12 +107,14 @@ func _process(delta):
 			effects.append(e)
 		game.events.clear()
 		if old_phase!=game.phase:
+			spilling = false
 			if game.phase=="build":
 				note("Wave %02d clear     +%d scrap     /     Includes %d clear bonus" % [game.wave-1,earned()-wave_income,Game.CLEAR_BONUS],"clear")
 			else:
 				modal = game.phase
 				sound.play(modal)
 		rigs.sync(game,clock)
+	sound.sync_traffic(game.enemies,speed,modal!="")
 	var preview_type := chosen if modal=="" and on_board(cursor) and (dragging or not wreck_at(cursor)) else ""
 	var pos := Map.ground(cursor)
 	rigs.preview(preview_type,pos,preview_type!="" and game.can_build(pos))
@@ -134,6 +142,7 @@ func tower_at_pixel(p:Vector2) -> int:
 	return nearest
 
 func cancel():
+	spilling = false
 	selected = -1
 	chosen = ""
 	duration = 0
@@ -193,10 +202,21 @@ func action(key:String):
 				wave_income = earned()
 				wave_intro = 1.55
 				sound.play("start")
-		"boost":
-			if game.boost(): note("Overdrive!   Double fire rate for 5 seconds","boost")
-			elif game.phase=="build": note("Overdrive is available once per wave")
-			else: note("Overdrive recharges next wave","error")
+		"spill":
+			if spilling:
+				cancel()
+			elif game.phase!="wave": note("Open the spillway during a wave","error")
+			elif game.water<=1: note("Keep the last water in the depot","error")
+			elif not game.charged: note("The spillway refills next wave","error")
+			else:
+				cancel()
+				spilling = true
+				sound.play("select")
+		"priority":
+			var t := game.tower_at(selected)
+			if t:
+				var index:int = (Game.PRIORITIES.find(t.priority)+1)%Game.PRIORITIES.size()
+				if game.set_priority(selected,Game.PRIORITIES[index]): sound.play("select")
 		"upgrade","alternate":
 			if key=="alternate" and game.tower_at(selected).get("level",0)!=1: return
 			var t := game.tower_at(selected)
@@ -228,9 +248,14 @@ func click(p:Vector2,placing_only:=false):
 		action(key)
 		return
 	if modal!="" or not on_board(p): return
+	if spilling:
+		if game.use_spill(Map.ground(p)):
+			cancel()
+		else: note("Choose a point on the road","error")
+		return
 	var wreck := wreck_at(p)
 	if not placing_only and wreck:
-		game.collect(wreck.id)
+		if not game.collect(wreck.id): note("Break the tow line to recover the wreck","error")
 		return
 	if chosen!="":
 		var pos := Map.ground(p)
@@ -271,7 +296,7 @@ func _input(event):
 		match event.keycode:
 			KEY_ESCAPE:
 				if modal!="": action("resume")
-				elif chosen!="" or selected>=0: cancel()
+				elif chosen!="" or selected>=0 or spilling: cancel()
 				else: action("pause")
 			KEY_P: action("resume" if modal!="" else "pause")
 			KEY_H: action("resume" if modal=="help" else "help")
@@ -279,7 +304,8 @@ func _input(event):
 			KEY_1, KEY_2, KEY_3, KEY_4, KEY_5: action(Game.TYPES.keys()[event.keycode-KEY_1])
 			KEY_U: action("upgrade")
 			KEY_I: action("alternate")
-			KEY_B: action("boost")
+			KEY_B: action("spill")
+			KEY_T: action("priority")
 			KEY_F: action("speed")
 			KEY_M: action("sound")
 			KEY_F11: toggle_fullscreen()

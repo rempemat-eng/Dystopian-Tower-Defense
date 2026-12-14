@@ -88,3 +88,14 @@ static func reason(p:Vector2) -> String:
 
 static func buildable(p:Vector2) -> bool:
 	return reason(p)==""
+
+# Segment ranges are shared with the painted edge markers and Auger logic.
+const SOFT_ZONES := [Vector2i(57,80),Vector2i(150,186),Vector2i(331,365)]
+
+static func soft(segment:int) -> bool:
+	for zone in SOFT_ZONES:
+		if segment >= zone.x and segment < zone.y: return true
+	return false
+
+static func spill_site(point:Vector2) -> bool:
+	return point.is_finite() and absf(point.x)<=19.25 and distance_to_road(point)<=1.18

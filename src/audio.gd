@@ -1,15 +1,20 @@
 extends Node
-## One-shot foley and short signals. Synthesize once, then play cached PCM.
+## One-shot foley and traffic alerts. Synthesize once, then play cached PCM.
 const RATE := 18000
 const COOLDOWN_MS := {
 	"flare": 195, "winch": 195, "repeater": 85, "arc": 145, "mortar": 185,
 	"kill": 125, "leak": 260, "salvage": 105, "select": 60, "error": 160,
 	"theft": 270, "strip": 125,
+	"jam": 2850, "shunt": 810, "plate": 145, "crush": 215,
+	"tow": 140, "drop": 115, "rush": 740,
 }
 const COMBAT := ["repeater", "arc", "mortar", "flare", "winch", "kill"]
+const ROAD := ["jam", "shunt", "plate", "crush", "strip", "tow", "drop", "rush"]
 
 var _clips: Dictionary[String, AudioStreamWAV] = {}
 var _players: Array[AudioStreamPlayer] = []
+var _alerts: Dictionary[String, AudioStreamPlayer] = {}
+var _owners := {"hook": -1, "warning": -1}
 var _next: Dictionary[String, int] = {}
 var _muted := false
 var _rng := RandomNumberGenerator.new()
@@ -23,26 +28,85 @@ func _ready() -> void:
 		player.volume_db = -9.0
 		add_child(player)
 		_players.append(player)
+	# Reserve a voice for each telegraph even in a dense blast sequence.
+	for cue in _owners:
+		var alert := AudioStreamPlayer.new()
+		alert.volume_db = -9.0
+		add_child(alert)
+		_alerts[cue] = alert
 
 	_controls()
 	_road()
+	_traffic()
 	_signals()
 
 
 func mute(muted: bool) -> void:
 	_muted = muted
 	if muted:
+		reset_traffic()
 		for player in _players:
 			player.stop()
+
+
+func reset_traffic() -> void:
+	for cue in _alerts:
+		if _alerts[cue].playing:
+			_alerts[cue].stop()
+		_owners[cue] = -1
+
+
+func sync_traffic(enemies: Array, speed: int, paused: bool) -> void:
+	# A collected or dropped wreck, pause or restart must silence the winch.
+	# If two Pickers hook at once, follow whichever is closest to towing.
+	if paused or _muted:
+		reset_traffic()
+		return
+	var picker := -1
+	var winding := -1.0
+	var collector := -1
+	var warning := 0.0
+	for e in enemies:
+		if e.hook >= 0 and e.hook_time > winding:
+			picker = e.id
+			winding = e.hook_time
+		if e.warning > 0:
+			collector = e.id
+			warning = e.warning
+	_follow("hook", picker, winding, speed)
+	_follow("warning", collector, 2.0 - warning, speed)
+
+
+func _follow(cue: String, owner: int, elapsed: float, speed: int) -> void:
+	var player := _alerts[cue]
+	if owner < 0:
+		if player.playing:
+			player.stop()
+	elif _owners[cue] != owner:
+		# The first event starts the clip. Resume or hand off at the correct
+		# position when play continues midway through an existing action.
+		if _owners[cue] >= 0 or not player.playing:
+			player.stream = _clips[cue]
+			player.play(maxf(elapsed, 0.0))
+	if owner >= 0 and player.pitch_scale != speed:
+		player.pitch_scale = speed
+	_owners[cue] = owner
 
 
 func play(cue: String) -> void:
 	var now := Time.get_ticks_msec()
 	if _muted or not _clips.has(cue) or now < _next.get(cue, 0):
 		return
-	# Leave four voices free for feedback even at double speed.
+	if cue in _alerts:
+		var alert := _alerts[cue]
+		if not alert.playing:
+			alert.stream = _clips[cue]
+			alert.play()
+		return
+	# Repeated impacts and road noise cannot take all the player feedback slots.
 	var battle := cue in COMBAT
-	for i in (8 if battle else _players.size()):
+	var limit := 8 if battle else (10 if cue in ROAD else _players.size())
+	for i in limit:
 		var player := _players[i]
 		if not player.playing:
 			_next[cue] = now + COOLDOWN_MS.get(cue, 50)
@@ -100,13 +164,18 @@ func _controls() -> void:
 	_tick(.074, 547, .11)
 	_finish("strip")
 
-	# Ratchet accelerates into a broad, rising flywheel.
-	for i in 6:
-		_tick(i * (.061 - .005 * i), 510 + i * 71, .23)
-	_air(.15, 1950, .47, .28)
-	_horn(.145, 101, 206, .55, .17)
-	_plate(.233, 407, .42, .19)
-	_finish("boost")
+	# The sluice drops with a clunk. Water pounds the road, then spatters.
+	_plate(0, 247, .23, .3)
+	_tone(.025, 185, 59, .41, .31)
+	_air(.048, 4600, .54, .29)
+	_air(.13, 460, 1.21, .62)
+	_air(.251, 1450, .96, .31)
+	for i in 17:
+		var at := .25 + i * .048 + _rng.randf_range(-.02, .02)
+		var hz := _rng.randf_range(390, 1000)
+		_tone(at, hz, hz * 2.6, .064, .086 - .0035 * i)
+		_air(at, 3050, .11, .096)
+	_finish("spill")
 
 
 func _road() -> void:
@@ -158,6 +227,72 @@ func _road() -> void:
 	_tone(.034, 530, 197, .24, .16)
 	_plate(.138, 140, .28, .21)
 	_finish("theft")
+
+
+func _traffic() -> void:
+	# Picker. Seat the hook, then pull cable with an accelerating loose pawl.
+	_plate(0, 637, .22, .29)
+	_tick(.073, 1185, .22)
+	_horn(.09, 182, 324, 1.91, .049)
+	for i in 23:
+		var at := .133 + .109 * i - .0013 * i * i
+		_tick(at, 597 + 13 * i, .15)
+		if i % 3 == 0:
+			_plate(at + .016, 401 + 8 * i, .108, .088)
+	_finish("hook")
+
+	# A loaded cable snaps taut, followed by the skid of the wreck.
+	_plate(0, 168, .26, .25)
+	_tick(.052, 727, .22)
+	_air(.09, 730, .56, .31)
+	_tone(.126, 422, 153, .33, .103)
+	_finish("tow")
+
+	# Slack chain falls in a loose pile.
+	_tick(0, 1703, .24)
+	_tone(.012, 367, 89, .24, .24)
+	_plate(.074, 313, .29, .18)
+	_plate(.12, 798, .23, .125)
+	_tick(.201, 1074, .14)
+	_finish("drop")
+
+	# Crushed salvage folds in two beats, then scatters down the shoulder.
+	_tone(0, 149, 44, .5, .33)
+	_air(.009, 1060, .42, .31)
+	_plate(.032, 175, .24, .23)
+	_plate(.153, 278, .35, .19)
+	for i in 7:
+		_tick(.18 + .011 * i * i, 725 + i * 84, .14 - .014 * i)
+	_finish("crush")
+
+	# Jam. Soft brake hiss and a quick impatient high double toot.
+	_air(0, 2600, .28, .16)
+	_horn(.042, 329, 320, .108, .102)
+	_horn(.202, 323, 317, .159, .087)
+	_finish("jam")
+
+	_tone(0, 197, 63, .167, .2)
+	_plate(.024, 222, .128, .106)
+	_air(.074, 550, .22, .164)
+	_finish("shunt")
+
+	# Toll collector. Three paired low horns close together as the ram nears.
+	for at in [0.0, .85, 1.47]:
+		_horn(at, 93, 107, .53, .153)
+		_horn(at + .037, 139, 160, .466, .133)
+		_air(at, 875, .255, .167)
+	_finish("warning")
+
+	# The gearbox rises and catches in a lower register.
+	_air(0, 1080, .69, .32)
+	_horn(0, 76, 210, .51, .129)
+	_horn(.336, 119, 201, .58, .101)
+	_finish("rush")
+
+	_plate(0, 471, .307, .19)
+	_plate(.033, 556, .184, .104)
+	_tick(.128, 710, .109)
+	_finish("plate")
 
 
 func _signals() -> void:

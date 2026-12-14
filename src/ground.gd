@@ -8,7 +8,12 @@ const GOLD = Color("ffbe50")
 
 func _draw():
 	var game = app.game
-	if app.modal!="" or (not app.dragging and app.wreck_at(app.cursor)): return
+	if app.modal!="": return
+	if app.spilling:
+		if app.on_board(app.cursor):
+			_range(app.cursor,Game.SPILL_RADIUS,ICE if Map.spill_site(Map.ground(app.cursor)) else Color("ff4b48"))
+		return
+	if not app.dragging and app.wreck_at(app.cursor): return
 	var tower:Dictionary = game.tower_at(app.selected)
 	if app.chosen!="" and app.on_board(app.cursor):
 		var valid:bool = game.can_build(Map.ground(app.cursor))
