@@ -1,5 +1,5 @@
 extends RefCounted
-## Block 04. The route marker and six-wheel pump truck carry the same
+## Block 01. The route marker and six-wheel pump truck carry the same
 ## pressure flange and two-tone waterline as the depot's stamped seal.
 const P = preload("res://src/props.gd")
 const Steel = preload("res://src/fittings.gd")
@@ -80,9 +80,9 @@ static func _marker(p:P):
 	p.box(Vector3(0,2.245,.166),Vector3(1.49,.892,.026),WHITE)
 	p.box(Vector3(0,2.245,.193),Vector3(1.424,.816,.034),TEAL)
 	_seal(p,Vector3(-.316,2.247,.224),Z,.321)
-	# Open-topped 4 and square zero echo the stencilled yard entrance.
+	# Slab-footed 1 and square zero echo the stencilled yard entrance.
 	for block in [[.098,.0,.068,.482],[.291,.0,.068,.482],[.194,.208,.176,.066],
-			[.194,-.208,.176,.066],[.573,.0,.073,.482],[.403,.095,.069,.279],[.509,-.036,.284,.069]]:
+			[.194,-.208,.176,.066],[.51,.0,.073,.482],[.454,.204,.142,.074],[.51,-.208,.246,.066]]:
 		p.box(Vector3(block[0],2.244+block[1],.218),Vector3(block[2],block[3],.019),WHITE)
 	for side in [-1.,1.]:
 		for row in [-1.,1.]:

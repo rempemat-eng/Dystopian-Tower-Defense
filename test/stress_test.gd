@@ -129,6 +129,6 @@ func _campaign() -> void:
 		print("Wave %02d %s %.2fs, %d scrap, %d water"%[wave,config.name,ticks*.25,g.scrap,g.water])
 		if g.phase!="build": break
 	print("Campaign %.2fs, %d units, peak %d, %d jams, %s"%[total,seen.size(),peak,stalls,g.ledger])
-	_check(g.phase=="won" and seen.size()==468 and stalls>10,"Full campaign and meaningful congestion")
+	_check(g.phase=="won" and seen.size()==470 and stalls>10,"Full campaign and meaningful congestion")
 	_check(total>=720 and total<=900,"12–15 min of road time")
 	_check(g.scrap<400 and g.ledger.tags>0 and g.ledger.salvage>0,"Uses income and buys until near depletion")

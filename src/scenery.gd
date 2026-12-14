@@ -351,11 +351,11 @@ func _yard_sign() -> void:
 	_box(RUST,center,Vector3(1.627,0.856,0.141),tilt,0.061)
 	_box(TEAL,center+frame.z*0.058,Vector3(1.55,0.795,0.064),tilt)
 	_box(Color("f3ebcc"),center+frame.z*0.094,Vector3(1.394,0.681,0.023),tilt)
-	# Block 04, including the open upper stem of the four.
+	# Stop 01, with the same square foot as the menu sign.
 	for bar in [[-0.42,0,0.118,0.527],[-0.125,0,0.118,0.527],
 			[-0.267,0.21,0.279,0.11],[-0.267,-0.21,0.279,0.11],
-			[0.113,0.098,0.118,0.335],[0.393,0,0.118,0.527],
-			[0.283,-0.048,0.452,0.116]]:
+			[0.198,0.21,0.196,0.11],[0.297,0,0.118,0.527],
+			[0.297,-0.21,0.386,0.11]]:
 		_box(BLUE,center+frame*Vector3(bar[0],bar[1],0.114),Vector3(bar[2],bar[3],0.024),tilt)
 	for chip in [[-0.714,-0.231,0.162,0.094],[-0.587,-0.297,0.191,0.118],
 			[0.644,0.288,0.219,0.116],[0.586,0.203,0.064,0.09]]:
