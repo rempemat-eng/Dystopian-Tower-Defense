@@ -23,7 +23,7 @@ const ACCENTS=[IVORY,Color("ff9361"),GOLD,AQUA]
 const PANEL=Rect2(134,63,1012,594)
 const CENTER=Vector2(640,360)
 const VEHICLE_NOTES={
-	"bike":["Slips around stopped traffic. Late convoys sprint on the shoulder.",
+	"bike":["Runs at 4.71 m/s on salt. Passes jams and sprints on the shoulder in later waves.",
 		"Cover the outside edge of a bend. A queue alone will not hold a bike."],
 	"buggy":["From wave 3, a brake chute opens at the first jam. It can deploy only once.",
 		"The chute holds up the line behind it. Catch that pack in a blast."],
@@ -36,19 +36,19 @@ const VEHICLE_NOTES={
 	"crawler":["Dives at yellow chevrons. It keeps moving under the soft ground and crushes wrecks.",
 		"Place a blast tower near the striped stretch or cover the far end as it surfaces."],
 	"boss":["A jam or wreck ahead gives 2 s of warning before a 3 s ram. A crushed wreck restores four plates.",
-		"Collect the wreck and soak the cab during the warning. Each plate absorbs one hit."],
+		"Spill to stop a ram. Drought opens with 2 s to prevent 36 plates and an 8 s rush."],
 	"tipper":["Drops a 3 s chalk cloud as it moves. Dust blocks direct ground shots beyond 3 m.",
 		"Aim the fan before dispatch. Overhead blasts and shots at air targets ignore dust."],
-	"rake":["Blows chalk across both grades near the scales. Its warning lasts 2.5 s.",
-		"Point the fan at the merge. A spill during the warning stops the dust release."],
+	"rake":["Blows chalk across both grades near the scales. Spill in the 2.5 s warning to stop it.",
+		"Aim the fan at the merge. On Drought, spill on the 2 s opening warning to prevent 36 plates."],
 	"flatbed":["Locks one wreck for 2.5 s and rebuilds it into a fresh Buggy. No pickup works during the repair.",
 		"Soak or destroy the flatbed, then collect. Each flatbed gets just one attempt."],
 	"jack":["Marks a loose wreck for lifting. A successful lift adds eight armor plates.",
-		"Bank the marked wreck before the lift. A spill on the cab also interrupts the warning."],
-	"tender":["Pulls onto the flooded shoulder to pass stopped vehicles, then merges back into the lane.",
+		"Bank before lift. On Drought, spill on the 2 s opening warning to prevent 36 plates."],
+	"tender":["Passes slow traffic on a flooded shoulder at 5.25 m/s. It waits for room before merging.",
 		"Dry the pocket before the convoy arrives. Cover the shoulder if the pump is spent."],
-	"tug":["After a 2.5 s warning, the tug opens the storm gates for 10 s.",
-		"Spill on the tug during its warning or dry a flooded pocket with the pump."]
+	"tug":["The tug floods all banks for 10 s. Spill on it during the 2.5 s warning to keep the gates shut.",
+		"Pump a bank. On Drought, spill on the 2 s opening warning to prevent 36 plates."]
 }
 const BRANCH_NOTES={
 	"repeater":["A shorter firing cycle buys more hits on a single target. Keep the bend covered to exploit the high rate.",
@@ -68,7 +68,7 @@ const TOWER_TIPS={
 	"repeater":"Place on the exit of a long bend. Set Weakest to finish damaged vehicles before they break away.",
 	"arc":"Catch the head of a convoy just before a blast zone. The first slow bunches the traffic behind it.",
 	"mortar":"Reach over tall machinery. Fire into a packed bend to catch several chassis with one shell.",
-	"winch":"Select the tower and press R to reel in a clear wreck. A contested load still needs your attention.",
+	"winch":"Press R to toggle the automatic reel. Click first if a heavy is about to crush the load.",
 	"flare":"Give the lens a long view of one target. Changing priority breaks its lock.",
 	"axle":"A new arrival counts once, even if it stalls. Cover the entry to a busy pad to keep the pulse firing."
 }
@@ -108,7 +108,7 @@ func _index():
 			var notes:Array=VEHICLE_NOTES.get(kind,[v.get("hint",""),""])
 			var location:String=g.map.title if v.type=="boss" or stop>0 else "All stops"
 			_insert(1,key,{"title":HUD.vehicle_name(v),"tag":location,"slot":HUD.vehicle_slot(v),
-				"stats":[["BASE HP",str(v.hp)],["SPEED","%s m/s"%v.speed],["KILL SCRAP","+%d"%v.reward],["WATER LOST",str(v.damage)]],
+				"stats":[["BASE HP",str(v.hp)],["BASE SPEED","%s m/s"%v.speed],["KILL SCRAP","+%d"%v.reward],["WATER LOST",str(v.damage)]],
 				"head":"ON THE ROAD","text":notes[0],"sub":"COUNTER","tip":notes[1]})
 		var types:=g.tower_types()
 		for i in types.size():
@@ -144,14 +144,14 @@ func _index():
 	_equipment("REPAIR","Depot repair","All stops","J","Waves 7–10","3 per run","+1 water",
 		"Patch a damaged tank before or during a wave. The depot cannot hold more than its starting supply.",
 		"Repairs cost 80, 125 and 180 scrap. Check the ledger before committing to the next one.")
-	_equipment("FAN","Quarry fan","Limekiln Cut","G","Build phase","No cost","9.5 m reach",
+	_equipment("FAN","Crosswind fan","Limekiln Cut","G","Build phase","No cost","9.5 m reach",
 		"Select the fan and click the road to set its bearing. The arc stays fixed during the wave.",
 		"Aim at the merge to clear dust from both grades. The wind also stops shoulder sprints in the arc.")
 	_equipment("CRANE","Yard crane","Salt Exchange","C","Once a wave","No cost","42 scrap",
 		"Select the crane, then click a loose wreck. It pays full value even if no traffic has crossed it.",
 		"Free an occupied load first. A lift also clears the obstacle, so check the vehicles behind it.")
 	_equipment("PUMP","Sump pump","Low Tide Works","C","Once a wave","No cost","16 seconds",
-		"Dry one of the three flooded pockets. The pump leaves the other two untouched.",
+		"Keep one bank dry, even before a rise. The pump leaves Spillway water in the road.",
 		"Pick the stretch where wet shoulders would let vehicles escape a jam.")
 
 func _equipment(id:String,title:String,place:String,key:String,when_:String,cost:String,effect:String,text:String,tip:String):

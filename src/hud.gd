@@ -567,7 +567,7 @@ func dock():
 			box(x+11+i*pitch,699,pitch-2,6,GOLD if i*count<game.remaining*20 else WELL)
 
 func can_spill() -> bool:
-	return game.phase=="wave" and game.charged and (game.water>1 or game.free_spill)
+	return game.phase=="wave" and game.charged and game.water>game.spill_cost()
 
 func spill_status() -> String:
 	if game.water<=game.spill_cost(): return "LAST WATER"
@@ -617,7 +617,7 @@ func workshop(t:Dictionary):
 	label(left,686,performance(t),16,IVORY,-1,book)
 	var target_x:=9 if wide else left
 	var select_width:=start-target_x-8
-	if t.type=="winch":
+	if t.type=="winch" and game.restriction!="manual":
 		select_width-=85
 		_key("reel",Rect2(start-89,689,81,28),ICE if t.reel else IRON)
 		label(start-89,708,"[R] REEL "+("ON" if t.reel else "OFF"),14,STAMP if t.reel else CHALK,81)
@@ -700,7 +700,7 @@ func hint():
 		if t.upgrade_cost>game.scrap: msg+="     /     Need %d more scrap"%(t.upgrade_cost-game.scrap)
 	elif key=="tool":
 		var tool:Dictionary=game.map.equipment.tool
-		msg="%s    /    %s    •    %s"%[tool.key,tool.get("hint",tool.label),tool_status()]
+		msg="Challenge    /    No sump pump. The Spillway stays available." if game.restriction=="dry" else "%s    /    %s    •    %s"%[tool.key,tool.get("hint",tool.label),tool_status()]
 		tint=GOLD
 	elif key=="sweep":
 		msg="V   /   Crew banks a wreck after 3 clear seconds. Click if a Picker or heavy is within 5 m behind."
@@ -718,7 +718,7 @@ func hint():
 	elif key=="pause":
 		msg="P    /    Pause and settings"
 	elif key=="help":
-		msg="H    /    Field guide"
+		msg="H    /    Quick help    •    L    /    Field guide"
 	elif key=="reel":
 		msg="R    /    Quick winch    •    1 s for 18 scrap. Click first for full value." if game.fitting==4 else "R    /    Reel in one loose wreck in 2.25 s. Pickers interrupt. Click early to beat a crush."
 	elif key=="priority":
@@ -775,6 +775,7 @@ func hint():
 	elif game.phase=="build" and game.wave==1 and game.towers.size()<=1 and app.selected<0:
 		msg="Cover both grades.   G aims the fan between waves." if game.fan else "Protect the water depot.   Drag a tower onto open ground to build."
 		if game.map.equipment.has("piled"):msg="Seven foundations    /    Drag a tower to a numbered pad."
+		if game.challenge:msg="Challenge    /    "+preload("res://src/route.gd").ORDERS[game.map.id]
 	if msg:
 		var w:=font.get_string_size(msg,HORIZONTAL_ALIGNMENT_LEFT,-1,18).x+40
 		_space(Vector2(640,720),minf(ui_zoom(),1240./w))
@@ -811,6 +812,10 @@ func field_notes() -> Array:
 	if game.map.equipment.has("tool"):
 		var tool:Dictionary=game.map.equipment.tool
 		binding="%s    /    %s"%[tool.key,tool.get("guide",tool.label)]
+	match game.restriction:
+		"manual":binding="Collect 32 by hand. Crew and reels are off."
+		"fixed":binding="The fan stays fixed through all ten waves."
+		"dry":binding="No pump. Cover the flooded banks."
 	return [
 		["PROTECT THE DEPOT","Hold %d waves. Kills, marks and salvage earn scrap."%game.waves.size(),
 			"Waves 1–%d pay %d each. Keep water above zero."%[game.waves.size()-1,Game.CLEAR_BONUS]],
@@ -865,8 +870,8 @@ func guide():
 			label(680,y,row[j],18,PAPER,-1,book)
 		y+=31
 	box(197,594,880,1,EDGE)
-	label(0,620,"Space   Start wave       F   Speed       P   Pause       M   Sound       H   Guide       F11   Full screen",17,PAPER,1280)
-	label(0,642,"V   Auto-collect safe wrecks     /     Esc   Pause or cancel     /     Right-click or Ctrl + click on Mac to cancel",17,SUB,1280)
+	label(0,620,"Space   Start wave       F   Speed       P   Pause       M   Sound       H   Quick help       F11   Full screen",17,PAPER,1280)
+	label(0,642,"%s     /     Esc   Pause or cancel     /     Right-click or Ctrl + click on Mac to cancel"%("Manual salvage only" if game.restriction=="manual" else "V   Auto-collect safe wrecks"),17,SUB,1280)
 
 # The running ledger and the final accounts share one signed breakdown.
 func ledger_rows() -> Array:

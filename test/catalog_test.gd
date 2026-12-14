@@ -62,6 +62,8 @@ func fit(text:String,size:int,width:int):
 
 func verify_card(key:String):
 	var item:Dictionary=book.entries[key]
+	if key=="v:bike": check("4.71" in item.text and item.stats[1][0]=="BASE SPEED","Runner distinguishes the faster salt gearing")
+	if key in ["v:boss","v:jack","v:rake","v:tug"]: check("Drought" in item.tip and "36" in item.tip,"Opening warning included on every boss")
 	check(item.title!="" and item.text!="" and item.tip!="","Both field notes filled for "+key)
 	for stat in item.stats:fit(stat[1],19,154)
 	if item.has("branch"):fit(item.title,13,98)

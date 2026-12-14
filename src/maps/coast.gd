@@ -23,11 +23,12 @@ const TRAINS=[
  ["The lock queue",5.86,.65,4.9,"hhtstrb cbcctrb bkrtkbb rcrhttb bbrhbtb cbbcrbr bhrsbtc rhtrbtr"],
  ["No moorings",7.92,.63,4.78,"bcchtrb trhbsrt kbktrbk ccrtbct rbhtbbt hrtbccr ckbkrrb hrbrtsb"],
  ["Green water",11.26,.61,4.7,"rthstbc brrttbk hbbhtrt bkbbkkt cttrhbb hsrcbtb bcrchrr ccbrrtk"],
- ["The last gate",9.48,.62,4.8,"crhbbtr bkktkbb hcbrsrt crrbbhr ccbhbbt hXtrrtt bkbrtkb htrksctb brt"]
+ ["The last gate",9.48,.62,4.8,"crhbbtr bkktkbb hcbrsrt crrbbhr ccbhbbt hXtrrtt bkbrtkb htrksctb tthtbbcbrt"]
 ]
 static func definition()->Dictionary:
 	var roster:=Base.CONVOY.duplicate(true)
 	roster.X.merge({"hp":612,"machine":"tug","name":"Gate tug","hint":"Opens all gates. Pump one bank or spill early."},true)
+	roster.k.hint="Cuts across the inlet. Flies high from wave 8."
 	roster.t={"type":"tender","name":"Amphibious tender","hint":"Slips past traffic on a flooded shoulder.","hp":120,"speed":3.62,"length":1.85,"reward":2,"damage":2,"afloat":false,"water_speed":5.25}
 	var waves:=[]
 	for row in TRAINS:
@@ -41,7 +42,7 @@ static func definition()->Dictionary:
 		"high_from":8,"soft":SOFT_ZONES,"grates":SPILL_SITES,"outside":"Beyond the sea wall",
 		"scenery":SCENERY,"blocks":[0,1,2,3,4],"rocks":[],"reservoir":Vector2.ZERO,"basin":Vector2.ZERO,
 		"bounds":Rect2(-18.35,-8.35,36.7,16.78),"clearance":2.1,
-		"waves":waves,"convoy":roster,"equipment":{"outfall":true,"restriction":"dry","relief":86,"pockets":POCKETS,"sides":SIDES,
+		"waves":waves,"convoy":roster,"equipment":{"outfall":true,"restriction":"dry","relief":90,"pockets":POCKETS,"sides":SIDES,
 			"tool":{"key":"C","label":"PUMP","guide":"Dry one numbered pocket for 16 s each wave.","hint":"Choose a bank to keep dry"}},
 		"palette":{"foam":Color("d9f8e1"),"estuary":Color("19877f"),"iron":Color("304549")},
 		"star_water":13,"goal":0,"objective":"STOP EVERY TENDER"

@@ -138,7 +138,7 @@ func _coast():
 
 func _pump(point:Vector2):
 	var g:Game=app.game
-	var pocket:int=g.rules.nearest(g,Map.ground(point-app.layer.position))
+	var pocket:int=app.pump_target(point)
 	if pocket!=0 or not g.rules.pump(g,pocket):
 		warn=1.
 		app.sound.play("error")
@@ -360,7 +360,7 @@ func _draw():
 		"pump":
 			header="03   /   DRAIN POCKET 1"
 			if app.lifting:
-				task="Click the water inside the ring." if not warn else "Try the ring on the flooded left bank."
+				task="Click bank 1 or the water in the ring." if not warn else "Try the ring on the flooded left bank."
 			else:
 				task="Press C or select Pump to close the passing lane."
 				_card("tool")

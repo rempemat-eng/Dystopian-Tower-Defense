@@ -73,7 +73,7 @@ func run():
 		app.new_run(false,[i,1,0])
 		var g:G=app.game
 		check(g.map.star_water==10+i,"Water reserve rises at each stop")
-		check(is_equal_approx(G.new(i,0).waves[0].scale,g.waves[0].scale*[.53,.61,.75,.86][i]),"Relief lowers local pressure")
+		check(is_equal_approx(G.new(i,0).waves[0].scale,g.waves[0].scale*[.53,.61,.75,.90][i]),"Relief lowers local pressure")
 		if i==0:
 			g.pickups.saved=32
 			g.ledger.salvage=32*18
@@ -102,6 +102,15 @@ func run():
 		app.action("fit"+str(mini(5,stars/2)))
 		app.action("resume")
 		app.action("depart")
+		if i==0:
+			app.action("pause")
+			app.action("menu")
+			app.action("route")
+			app.action("stop1")
+			app.action("resume")
+			app.action("continue")
+			check(app.game.challenge and app.game.stop==0,"Continue preserves the saved challenge")
+			check(app.stop==1 and not app.challenge,"A saved challenge cannot lock or alter another departure")
 		g=app.game
 		check(g.challenge and g.stop==i and g.fitting==mini(5,stars/2) and p.restore().challenge,"Constraint survives workshop and checkpoint")
 		match i:
@@ -125,6 +134,16 @@ func run():
 		app.action("route")
 		await process_frame
 	check(p.total_stars()==12 and p.can_fit(5),"All stops and all workshop tiers")
+	app.action("stop0")
+	app.action("shop")
+	app.action("fit4")
+	app.action("resume")
+	check(app.fitting==4,"Quick winch fits on the regular Pass")
+	app.action("challenge")
+	app.action("shop")
+	app.action("fit4")
+	check(app.fitting==0 and app.fitting_blocked(4),"No dead fitting during a manual-only challenge")
+	app.action("resume")
 	app.action("resume")
 	app.action("credits")
 	check(app.ending and app.ending.page==0,"Harbour replay from title")

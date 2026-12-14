@@ -1,5 +1,5 @@
 extends SceneTree
-## Short rule fixtures by default. Add -- 0, -- 1 or -- 2 for the full Drought
+## Short rule fixtures by default. Add -- 0, -- 1, -- 2 or -- 3 for the full Drought
 ## comparison on one road, with the same active orders and spill switch.
 const Game = preload("res://src/game.gd")
 const Defense = preload("res://test/defense.gd")

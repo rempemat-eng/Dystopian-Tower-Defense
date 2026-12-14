@@ -29,7 +29,7 @@ var guide_origin:=""
 
 func _discover():
 	if game.wave>=Game.REPAIR_WAVE and not profile.knows("e:REPAIR"):game.sightings["e:REPAIR"]=true
-	if (game.wave>=2 or game.wrecks) and not profile.knows("e:CREW"):game.sightings["e:CREW"]=true
+	if (game.sweep or game.wave>=2 or game.wrecks or game.map.equipment.has("tool")) and not profile.knows("e:CREW"):game.sightings["e:CREW"]=true
 	var changed:=false
 	for key in game.sightings:
 		if profile.discover(key):changed=true
@@ -197,7 +197,7 @@ func new_run(resume:=false,setup:=[0,1,0]):
 		note("The checkpoint could not be restored","error")
 	record=profile.record_for(game.stop)
 	profile.seen_intro=true
-	challenge=game.challenge
+	# Continue loads the run restriction independently of the selected route.
 	_log_loadout()
 	effects.clear()
 	modal = ""
@@ -311,6 +311,10 @@ func note(message:String,cue:String="select"):
 func on_board(p:Vector2) -> bool:
 	return p.x>=0 and p.x<1280 and overlay.on_board_y(p.y)
 
+func pump_target(p:Vector2) -> int:
+	var bank:=preload("res://src/tide_signs.gd").hit(self,p)
+	return bank if bank>=0 else game.rules.nearest(game,Map.ground(p-layer.position))
+
 func tower_at_pixel(p:Vector2) -> int:
 	var nearest := -1
 	var distance := 32.0
@@ -345,6 +349,9 @@ func choose(type:String):
 func toggle_fullscreen():
 	_update_pref("fullscreen")
 
+func fitting_blocked(kit:int) -> bool:
+	return kit==4 and challenge and Map.MAPS[stop].definition().equipment.get("restriction","")=="manual"
+
 func _remember_route():
 	profile.stop=stop
 	profile.fitting=fitting
@@ -367,14 +374,16 @@ func _route_control(key:String) -> bool:
 			_ when key.begins_with("stop") and key.substr(4).is_valid_int() and int(key.substr(4)) in range(Map.MAPS.size()):
 				if stop!=int(key.substr(4)):challenge=false
 				stop=int(key.substr(4))
-			"challenge" when profile.can_challenge(stop):challenge=not challenge
+			"challenge" when profile.can_challenge(stop):
+				challenge=not challenge
+				if fitting_blocked(fitting):fitting=0
 			"mode0","mode1","mode2":mode=int(key.right(1))
 			"shop":modal="shop"
 			_:return false
 		_remember_route()
 	elif modal=="shop":
 		if key=="resume":modal="route"
-		elif key in ["fit0","fit1","fit2","fit3","fit4","fit5"] and profile.can_fit(int(key.right(1))):
+		elif key in ["fit0","fit1","fit2","fit3","fit4","fit5"] and profile.can_fit(int(key.right(1))) and not fitting_blocked(int(key.right(1))):
 			fitting=int(key.right(1))
 			_remember_route()
 		else:return false
@@ -474,9 +483,9 @@ func action(key:String):
 		"spill":
 			if spilling:
 				cancel()
-			elif game.phase!="wave": note("Open the spillway during a wave","error")
+			elif game.phase!="wave": note("Open the Spillway during a wave","error")
 			elif game.water<=game.spill_cost(): note("Keep the last water in the depot","error")
-			elif not game.charged: note("The spillway refills next wave","error")
+			elif not game.charged: note("The Spillway refills next wave","error")
 			else:
 				cancel()
 				spilling = true
@@ -563,8 +572,7 @@ func click(p:Vector2,placing_only:=false):
 		return
 	if lifting:
 		if game.rules.has_method("pump"):
-			var bank:=preload("res://src/tide_signs.gd").hit(self,p)
-			if bank<0:bank=game.rules.nearest(game,Map.ground(p-layer.position))
+			var bank:=pump_target(p)
 			if game.rules.pump(game,bank):cancel()
 			else:note("Choose a numbered bank","error")
 			return

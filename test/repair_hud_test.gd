@@ -122,5 +122,30 @@ func run():
 		var index:=g.convoy.keys().find("X")
 		check(g.convoy.X.hint in ui.vehicle_hint(index) and g.convoy.X.name in ui.vehicle_hint(index),"Each stop shows the local boss and counter")
 		check("adds 6" in ui.wreck_hint({"value":18}) and "adds 6" in ui.wreck_hint({"value":24}) and "adds 3" in ui.wreck_hint({"value":30}) and "Full value" in ui.wreck_hint({"value":42}),"The next crossing and payout limit are accurate")
+	for stop in Game.Map.MAPS.size():
+		for scale in [90,100,115]:
+			for kit in [0,1,2,3,4,5]:
+				var g:=Game.new(stop,kit%3,kit)
+				app.game=g
+				app.modal=""
+				app.prefs.scale=scale
+				app.tutor.close()
+				app.cancel()
+				g.wave=10
+				await refresh()
+				buttons()
+				for row in ui.field_notes():
+					for line in row.slice(1):
+						check(ui.book.get_string_size(line,HORIZONTAL_ALIGNMENT_LEFT,-1,18).x<=400,"Help fits "+line)
+				g.start_wave()
+				g.free_spill=false
+				g.water=2
+				await refresh()
+				buttons()
+				check(ui.can_spill()==(g.spill_cost()==1),"Spillway enablement follows the live cost")
+				check(ui.controls.has("repair"),"Wave ten keeps the repair button")
+				check(ui.controls.has("tool")==g.map.equipment.has("tool"),"Only stops with local crew equipment show C")
+				if kit==3:check(ui.spill_status()=="LAST WATER","No last-water Backflush")
+				if stop==3:check("inlet" in ui.behavior(g.convoy.keys().find("k")),"Coast Glider route shown")
 	print("Repair HUD: %d checks, %d failed"%[checks,failures])
 	quit(1 if failures else 0)

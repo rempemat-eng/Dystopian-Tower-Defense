@@ -14,7 +14,7 @@ const CHALLENGES:={
 	"coast":"No sump pump"
 }
 const ORDERS:={
-	"deadwater":"Bank 32 wrecks by hand.",
+	"deadwater":"32 by hand. No reels or crew.",
 	"limekiln":"Hold with a fixed fan.",
 	"salt":"Build around the closed pad.",
 	"coast":"Hold without the sump pump."
@@ -819,7 +819,7 @@ const NOTES:=[
 	["Spill for 5 s in a 4 m radius.","Valves give 10 s in a 5.5 m radius.","Sorting trays prepay two passes."],
 	["50% wider spills for half the time.","Roads    /    6 m for 2.5 s","Valves    /    8.25 m for 5 s"],
 	["Sorting trays delay Picker hooks","by 1.5 s within range. Their wrecks","lose both prepaid passes."],
-	["Double the spill duration.","10 s on roads, 20 s on valves.","Each spill costs 2 water."],
+	["Double the spill duration.","10 s on roads, 20 s on valves.","Paid spills cost 2 water."],
 	["Tow reels take 1 s per wreck.","Reels collect up to 18 scrap.","Manual salvage pays in full."],
 	["Repair the depot for 40 scrap","instead of 80. You can only","repair once per run."]
 ]
@@ -836,7 +836,8 @@ func _fitting(i:int):
 	var x:=136+i%2*512
 	var y:=185+floori(i/2.)*135
 	var active:bool=h.app.fitting==i
-	var locked:bool=not h.app.profile.can_fit(i)
+	var blocked:bool=h.app.fitting_blocked(i)
+	var locked:bool=blocked or not h.app.profile.can_fit(i)
 	var card:=Rect2(x,y,496,123)
 	var hot:bool=not locked and h._register("fit"+str(i),card)
 	h._enamel(card,h.GOLD if active else h.IRON)
@@ -848,7 +849,9 @@ func _fitting(i:int):
 		h.label(x+179,y+59+j*22,NOTES[i][j],18,h.SUB if locked else h.PAPER,-1,h.book)
 	var button:=Rect2(x+366,y+11,116,30)
 	h._enamel(button,h.WELL if locked else (h.GOLD if active else h.IVORY))
-	if locked:
+	if blocked:
+		h.label(x+366,y+32,"NO REELS",17,h.SUB,116,h.heavy)
+	elif locked:
 		_lock(Vector2(x+385,y+25))
 		h.label(x+397,y+32,"%d STARS"%PRICE[i],17,h.SUB,80,h.heavy)
 	elif active:
