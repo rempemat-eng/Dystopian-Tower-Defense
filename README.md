@@ -1,8 +1,8 @@
-# Dustline · 1.1 RC1
+# Dustline · 1.2 RC1
 
 Protect a water main from the canyon reservoir to the harbour. Leave a Bowser wreck on the road to slow a convoy and earn more scrap, or pull it clear before a Picker hooks it or a heavy crushes it. Four stops, forty waves, six towers, three difficulties and four local challenges. Plays offline.
 
-![Low Tide Works, Green water](review/Works.png)
+![Low Tide Works, Green water](review/Works12.png)
 
 ## Play
 
@@ -11,6 +11,8 @@ Open `project.godot` in **Godot 4.7.2 Standard** and press **F5** after import. 
 On first launch press Space, place a tower by the crossing and start the convoy. At the next stop, follow the local equipment drill. Campaign lets you choose any stop. Clear a stop to open its challenge. Stars unlock workshop fittings. A regular Works clear plays the ending.
 
 **P** freezes a live wave. **Campaign → Continue** or **Main menu → Continue** restores your last build. Leaving during combat rolls back to dispatch, including purchases and water spent during that wave. The next new run asks before replacing a checkpoint. Settings, progress and one run live in `user://profile.json`.
+
+**Upgrading from 1.1** keeps the current checkpoint. The new models, lighting, interface and sound share the same roads, costs, wave schedules and save format. See the [visual comparison and timings](REVIEW.md).
 
 **Upgrading from 1.0 or earlier** keeps your route records, discoveries, settings and challenge wins. The old roads are gone, so the game retires the active checkpoint and shows a message on the title screen. The placement drills reopen. Copy your profile before upgrading if you want to return to the old roads.
 
@@ -62,7 +64,7 @@ Please include Mac model and chip, RAM, macOS, screen scaling, fullscreen state,
 
 - The Intel and Apple silicon slices have passed package checks. Actual Mac performance, input and audio are unverified. This build lacks Apple notarization.
 - Automatic mode drops one tier after three consecutive slow seconds during combat. It stays down for the session. Click a preset to retry. All three settings draw at the window’s physical resolution inside its 16:9 play area. Low simplifies effects and lighting. On a slower GPU, try a smaller window.
-- A concentrated Stovepipe and Sky dish defence still works well at both inland stops. The Works is generous on Relief. The [release report](REVIEW.md) has screenshots, run tables and Linux frame times.
+- A concentrated Stovepipe and Sky dish defence still works well at both inland stops. The Works is generous on Relief. The [release report](REVIEW.md) has screenshots and Linux frame times. The [1.1 balance tables](https://github.com/rempemat-eng/Dystopian-Tower-Defense/blob/v1.1-rc1/REVIEW.md) cover these rules.
 
 ## Checks and builds
 
