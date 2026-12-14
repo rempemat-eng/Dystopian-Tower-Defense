@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# Godot may finish with exit status 0 after a runtime script error.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+log=$(mktemp)
+trap 'rm -f "$log"' EXIT
+run_godot() {
+    if ! "${GODOT:-godot}" --headless "$@" >"$log" 2>&1 || grep -qE '(SCRIPT ERROR|ERROR):' "$log"; then
+        cat "$log" >&2
+        exit 1
+    fi
+}
+run_suite() {
+    run_godot -s "$1"
+    if ! grep -E '^[a-zA-Z ]+: [1-9][0-9]* checks, 0 failed$' "$log"; then
+        cat "$log" >&2
+        exit 1
+    fi
+}
+run_godot --import
+run_suite test/game_test.gd
+run_suite test/scene_test.gd
+run_godot --quit-after 90
+echo 'Startup passed'

@@ -10,7 +10,8 @@ func _initialize() -> void:
 	quit(1) # A script error must not leave a headless run waiting or reporting success.
 	_economy()
 	_timing()
-	_routes()
+	_traffic()
+	_edge_targets()
 	_specialists()
 	_salvage()
 	_defeat()
@@ -26,14 +27,19 @@ func _check(ok: bool, label: String) -> void:
 		push_error(label)
 
 
+func _ledger_matches(g: Game) -> bool:
+	var l := g.ledger
+	return g.scrap == Game.START_SCRAP + l.bounty + l.tags + l.salvage + l.waves + l.sales - l.spent
+
+
 func _economy() -> void:
 	var g := Game.new()
 	_check(g.water == 20 and g.towers.size() == 1, "Starting outpost and free tower")
 	_check(not g.build(Map.start_site, "arc") and not g.can_build(Map.LAKE), "Occupied or underwater")
-	_check(not g.can_build(Map.routes[1][19]) and not g.can_build(Map.DEPOT), "Road and scenery")
+	_check(not g.can_build(Map.road[19]) and not g.can_build(Map.DEPOT), "Road and scenery")
 	var near: Vector2 = Map.start_site + Vector2(2, 0)
 	_check(Map.buildable(near) and not g.can_build(near), "Reject sites too close to another tower")
-	var pos: Vector2 = Map.start_site + Vector2(2.11, 0)
+	var pos: Vector2 = Map.start_site + Vector2(2.05, 0)
 	_check(not g.build(pos, "unknown") and g.scrap == 160, "Rejected orders cost nothing")
 	_check(g.build(pos, "mortar") and g.scrap == 40, "Build at arbitrary ground coordinates")
 	_check(not g.upgrade(2) and not g.build(Map.sites[1], "repeater"), "No overdraft")
@@ -47,6 +53,12 @@ func _economy() -> void:
 	g.sell(1)
 	_check(g.build(pos, "arc") and g.tower_at(2).is_empty() and g.tower_at(3).type == "arc",
 		"Rebuilding never reuses old IDs")
+	_check(_ledger_matches(g) and g.ledger.sales > 0 and g.ledger.spent > 0, "Purchases, upgrades and sales reconcile")
+	g = Game.new()
+	g.build(Map.sites[2], "winch")
+	g.start_wave()
+	g.step(60)
+	_check(g.ledger.tags > 0 and g.ledger.bounty > 0 and _ledger_matches(g), "Tag bonuses are separate from bounties")
 
 
 func _timing() -> void:
@@ -71,34 +83,50 @@ func _timing() -> void:
 	_check(boosted.phase == "build" and boosted.wave == 3 and boosted.charged, "Boost recharges")
 
 
-func _routes() -> void:
+func _edge_targets() -> void:
+	# The second hauler is inside the blast but still outside the viewport.
+	for type in ["mortar", "arc"]:
+		var g := Game.new()
+		g.sell(1)
+		g.wave = 8
+		_check(g.build(Vector2(-17.25, -2.65), type), "Place tower near entry")
+		g.scrap = g.tower_at(2).upgrade_cost
+		g.upgrade(2)
+		g.start_wave()
+		for frame in 120:
+			g.step(Game.TICK)
+			if g.events:
+				break
+		_check(g.events.size() == 1 and g.events[0].tx >= -19.25, "No offscreen primary hit")
+		_check(g.enemies[1].x < -19.25 and g.enemies[1].hp == g.enemies[1].max_hp,
+			"No offscreen splash or jump")
+		var tower := g.towers[0]
+		var remaining: float = tower.cooldown * tower.rate
+		g.scrap = tower.upgrade_cost
+		g.upgrade(tower.id)
+		_check(is_equal_approx(tower.cooldown * tower.rate, remaining), "Upgrade keeps relative reload progress")
+
+
+func _traffic() -> void:
 	var g := Game.new()
 	g.sell(1)
-	_check(g.switch_lane() and g.switch_lane() and g.switch_lane(), "Switch freely while building")
+	g.wave = 6
 	g.start_wave()
-	for i in 600:
+	var queue_ok := true
+	var previous := {}
+	for tick in 1200:
 		g.step(Game.TICK)
-		if g.enemies[0].lane == 1:
-			break
-	var leader := g.enemies[0]
-	var follower := g.enemies[1]
-	_check(leader.lane == 1 and follower.lane == -1, "Vehicles commit at the fork")
-	_check(g.switch_lane() and not g.switch_lane(), "Switch starts cooldown")
-	for i in 239:
-		g.step(Game.TICK)
-	_check(not g.switch_lane() and leader.lane == 1 and follower.lane == 0, "No mid-lane rerouting")
-	_check(follower.distance > leader.distance, "Furnace traffic can pass slower flood traffic")
-	g.step(Game.TICK)
-	_check(g.switch_lane(), "Switch unlocks after four seconds")
-	g.step(60)
-	_check(g.phase == "build" and g.switch_cd == 0, "Both lanes rejoin and finish")
-	g = Game.new()
-	g.sell(1)
-	g.build(Map.sites[5], "mortar")
-	g.start_wave()
-	g.step(60)
-	_check(g.events.any(func(e): return e.kind == "kill" and e.value == Game.CONVOY.b.reward + 4),
-		"Furnace adds scrap for kills on the split")
+		var ahead := {}
+		for enemy in g.enemies:
+			if enemy.type == "kite":
+				continue
+			if not ahead.is_empty() and ahead.distance - enemy.distance < Game._gap(ahead, enemy) - 0.000001:
+				queue_ok = false
+			if enemy.distance < previous.get(enemy.id, 0.0):
+				queue_ok = false
+			previous[enemy.id] = enemy.distance
+			ahead = enemy
+	_check(queue_ok, "Ground vehicles neither overlap nor move backwards")
 
 
 # Isolate the first volley against a known formation for each specialization.
@@ -128,6 +156,9 @@ func _specialists() -> void:
 	_check(not g.enemies.any(func(e): return e.id == 1), "Direct-hit bonus finishes the buggy")
 	g = _first_volley("arc", 0)
 	_check(g.enemies.filter(func(e): return e.slow > 0).size() == 2, "Arc jumps between vehicles")
+	var jump := g.events[1]
+	_check(jump.jump and jump.x == g.events[0].tx and jump.z == g.events[0].tz,
+		"Chain starts at the first vehicle")
 	g = _first_volley("arc", 1)
 	_check(g.enemies.front().drag == 0.25, "Deep freeze slows by 75%")
 	g = _first_volley("winch", 0)
@@ -140,7 +171,7 @@ func _specialists() -> void:
 	_check(before - g.enemies.front().hp > g.towers[0].damage, "Beam gains damage on sustained focus")
 	g = _first_volley("flare", 1)
 	var target: Dictionary = g.enemies.front()
-	_check(target.max_hp - target.hp == 2 * g.towers[0].damage, "Sunrise starts focused")
+	_check(target.max_hp - target.hp == g.towers[0].damage and g.towers[0].damage == 2 * g.towers[0].base_damage, "Sunrise starts focused")
 	g = _first_volley("repeater", 0, 9)
 	var rate: float = g.towers[0].rate
 	g = _first_volley("repeater", 1, 9)
@@ -185,19 +216,41 @@ func _salvage() -> void:
 	var id: int = cleared.wrecks.front().id
 	var before := cleared.scrap
 	_check(cleared.collect(id) and not cleared.collect(id), "Wreck pays once")
-	_check(cleared.scrap == before + 30 and cleared.wrecks.is_empty(), "Manual salvage pays full value")
-	for i in 60:
+	_check(cleared.scrap == before + 24 and cleared.wrecks.is_empty(), "Manual salvage pays full value")
+	for i in 70:
 		cleared.step(Game.TICK)
 		blocked.step(Game.TICK)
 	_check(cleared.enemies.front().distance > blocked.enemies.front().distance, "Wreck slows the queue")
-	for i in 420:
+	_check(blocked.wrecks[0].value == 28 and blocked.scrap == before, "First crossing increases value without paying yet")
+	for i in 410:
 		blocked.step(Game.TICK)
-	_check(blocked.wrecks.is_empty() and blocked.scrap == before + 15, "Eight seconds pays half")
+	var totals := blocked.events.filter(func(e): return e.kind == "strip").map(func(e): return e.value)
+	_check(totals == [28, 32, 36, 40, 44], "One increase per passing vehicle up to the cap")
+	_check(_ledger_matches(cleared) and _ledger_matches(blocked), "Both salvage timings reconcile")
+	_check(blocked.wrecks.is_empty() and blocked.scrap == before + 12, "Eight seconds pays half")
+	var grown := _first_wreck(2)
+	grown.step(7.0)
+	_check(grown.collect(grown.wrecks[0].id) and grown.ledger.salvage == 44, "Manual collection credits the grown amount")
+	var flying := _first_wreck(2)
+	flying.enemies.front().type = "kite"
+	flying.step(0.75)
+	_check(flying.wrecks[0].value == 24 and flying.enemies.front().distance > flying.wrecks[0].distance,
+		"Flying traffic cannot strip wrecks")
 	var stolen := _first_wreck(3)
 	before = stolen.scrap
 	stolen.step(1)
 	_check(stolen.wrecks.is_empty() and stolen.scrap == before and stolen.events.back().kind == "theft",
 		"Scrapper steals unattended wrecks")
+	_check(stolen.ledger.salvage == 0, "No income from theft")
+	for final in [false, true]:
+		var ending := _first_wreck(2)
+		# End immediately after a final kill, with a fresh wreck still on the road.
+		ending.wave = Game.WAVES.size() if final else 2
+		ending._cursor = Game.WAVES[ending.wave - 1].formation.length()
+		ending.enemies.clear()
+		ending.step(Game.TICK)
+		_check(ending.wrecks.is_empty() and ending.ledger.salvage == 12 and _ledger_matches(ending),
+			"Outstanding wrecks settle even on victory")
 
 
 func _defeat() -> void:
@@ -233,6 +286,7 @@ func _campaign() -> void:
 		g.events.clear()
 		_check(g.wave == wave and g.start_wave(), "Start wave %d" % wave)
 		g.step(90)
+		_check(_ledger_matches(g) and g.wrecks.is_empty(), "Wave %d closes with no unsettled scrap" % wave)
 		var resolved := g.events.filter(func(e): return e.kind in ["kill", "leak"])
 		_check(resolved.size() == incoming and g.enemies.is_empty(), "Resolve wave %d" % wave)
 	_check(g.phase == "won" and g.water > 0 and g.remaining == 0, "Campaign can be won")

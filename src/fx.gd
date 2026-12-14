@@ -46,15 +46,18 @@ func _draw():
 			draw_circle(p+Vector2(13*t+sin(10*t)*4,-35*t),4+t*6,Color(.2,.13,.18,1-t))
 		draw_circle(p,15,INK)
 		draw_arc(p,15,-PI/2,TAU*w.time/8-PI/2,40,GOLD,3)
-		tag(p+Vector2(-21,5),"+30",GOLD)
+		tag(p+Vector2(-21,5),str(w.value),GOLD)
 	for fx in app.effects:
 		var p := Map.screen(Vector2(fx.x,fx.z))
 		var age:float = fx.age
 		var t:float = age/fx.duration
 		if fx.kind=="shot":
 			var q := Map.screen(Vector2(fx.tx,fx.tz))-Vector2(0,47 if fx.flying else 8)
-			p.y -= 30
-			p += (q-p).normalized()*17
+			if fx.get("jump",false):
+				p.y -= 47 if fx.get("origin_flying",false) else 8
+			else:
+				p.y -= 30
+				p += (q-p).normalized()*17
 			if fx.type=="arc":
 				var path := PackedVector2Array([p])
 				for i in range(1,10):
@@ -86,7 +89,9 @@ func _draw():
 					var d := Vector2.from_angle(j*.7)
 					var loc := p+d*minf(1,t*4)*(15+j)-Vector2(0,t*15)
 					draw_circle(loc,maxf(1,6-t*12),Color(1,.45+.4*(j%2),.1,1-t))
-			if fx.value:
+			if fx.kind=="strip":
+				tag(p-Vector2(21,22+25*t),"+4",ICE)
+			elif fx.value:
 				var leak:bool = fx.kind in ["leak","theft"]
 				var label := "Stolen!" if fx.kind=="theft" else ("-" if leak else "+")+str(fx.value)
 				tag(p-Vector2(21,13+27*t),label,Color("ff6944") if leak else GOLD)

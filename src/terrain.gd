@@ -19,26 +19,7 @@ func _ready():
 	rng.seed = 944
 	b.box(Vector3(0,-.31,0),Vector3(47,.5,28),c("eda765"))
 	_sand()
-	_road(Map.routes[0],0,Map.fork,-1)
-	_road(Map.routes[0],Map.fork,Map.join,0)
-	_road(Map.routes[1],Map.fork,Map.join,1)
-	_road(Map.routes[0],Map.join,Map.routes[0].size()-1,-1)
-	# Revolving road plates cover both joins of the split.
-	for x in [-6,6]:
-		for r in [1.46,1.31,1.2,1.05]:
-			var y:float = .24-r*.119
-			var rim := b.ring(x,y,0,r,r,16)
-			b.cap(rim,c("4a3840" if r in [1.46,1.2] else "856354"))
-		for i in 16:
-			var v := Vector2.from_angle(i*PI/8)
-			var p := Vector2(x,0)+v*1.37
-			b.box(at(p,.089),Vector3(.1,.025,.22),c("e7b04e" if i%2 else "433239"),-v.angle())
-		if x>0:
-			for i in [-.44,.1,.64]:
-				for signum in [-1,1]:
-					var p := Vector2(x+i,-i*.64)
-					var a := p+Vector2(-.26,signum*.38).rotated(-.54)
-					b.line(at(a,.145),at(p,.145),.12,c("fff1bc"))
+	_road(Map.road,0,Map.road.size()-1)
 	_reservoir()
 	_border()
 	_industry()
@@ -68,7 +49,7 @@ func _brush(p:Vector2,s:float):
 		var tip := base+a*s*.6+UP*rng.randf_range(.6,1.95)*s
 		b.triangle(base-d,base+d,tip,pick(["f5c15b","957340","ffe676","a66239"]))
 
-func _road(route:Array,first:int,last:int,lane:int):
+func _road(route:Array,first:int,last:int):
 	# Sweep a cambered road ribbon with a raised edge and eroded shoulders.
 	var previous: Array = []
 	var length := 0.0
@@ -87,16 +68,14 @@ func _road(route:Array,first:int,last:int,lane:int):
 		if i>first:
 			length += old.distance_to(p)
 			var palette := ["c88044","9c5737","47313a","765044","6c5148","594342","694c45"]
-			if lane==1: palette = ["b8804a","7a6552","413644","67625b","526268","44535a","576065"]
-			if lane==0: palette = ["c77132","a24328","482f38","905038","734940","604040","765044"]
 			for j in 14:
 				var col := c(palette[mini(j,13-j)])
 				b.quad(previous[j],section[j],section[j+1],previous[j+1],col)
 			if fmod(length,1.34)<.65:
-				b.line(old,p,.075,c("efba66" if lane!=1 else "96e6db"))
+				b.line(old,p,.075,c("efba66"))
 			for signum in [-1,1]:
 				if fmod(length,2.0)<1.8:
-					b.line(old+old_n*.88*signum,p+n*.88*signum,.047,c("c88b5c" if lane!=1 else "a8c0a2"))
+					b.line(old+old_n*.88*signum,p+n*.88*signum,.047,c("c88b5c"))
 				if rng.randf()<.63:
 					var q:Vector3 = p+n*signum*rng.randf_range(1.11,1.4)
 					b.box(q-UP*.044,Vector3(.13,.068,.114),pick(["9d5433","804238","d38140"]),length)
@@ -105,13 +84,13 @@ func _road(route:Array,first:int,last:int,lane:int):
 				for k in 4:
 					var point := p+n*rng.randf_range(-.65,.65)
 					b.line(point,point-d*rng.randf_range(.09,.39),.03,c("392f34"))
-			if (lane==0 or lane==1) and absf(p.x)<3.45 and (i-first)%3==0:
-				# Galvanized rails along the outer edge of both crossings.
-				var signum := -1 if lane==0 else 1
+			if -3.8 < p.x and p.x<2.6 and p.z< -3 and (i-first)%3==0:
+				# Salvaged rail on the high side of the spillway.
+				var signum := -1
 				var base := p+n*signum*1.06
 				var yaw := atan2(-d.z,d.x)
 				b.box(base+UP*.13,Vector3(.15,.35,.15),c("452e34"),yaw)
-				b.box(base+UP*.28,Vector3(.52,.14,.14),c("ffb030" if lane==0 else "68d6dc") if i%2 else c("433540"),yaw)
+				b.box(base+UP*.28,Vector3(.52,.14,.14),c("ffb030") if i%2 else c("433540"),yaw)
 		previous = section
 		old = p
 		old_n = n
@@ -169,9 +148,7 @@ func _border():
 			if Map.distance_to_road(pos)>2.08:
 				_mesa(pos.x,pos.y,1.84,rng.randf_range(1.5,3.5))
 				_rock(pos-Vector2(1.18*side,0),.78,.71)
-	for p in [Vector2(-18.9,-2.55),Vector2(-18.7,5.64),Vector2(-7.4,-8.9),
-			Vector2(5.5,-8.95),Vector2(7.25,9.6),Vector2(16.9,8.6),Vector2(-4.6,9.7),
-			Vector2(-9.75,-4.65),Vector2(15.82,-6.8),Vector2(-2.8,1.45)]:
+	for p in Map.CACTI:
 		for i in 3: _rock(p+Vector2(.29*i,.1),.35-i*.058,.44-i*.13)
 		_cactus(p,rng.randf_range(1.35,2.32))
 

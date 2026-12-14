@@ -64,7 +64,7 @@ func _process(delta):
 		game.events.clear()
 		if old_phase!=game.phase:
 			if game.phase=="build":
-				note("Road clear!   +50 scrap     /     Prepare for wave %d" % game.wave,"clear")
+				note("Road clear!   +%d scrap     /     Prepare for wave %d" % [Game.CLEAR_BONUS,game.wave],"clear")
 			else:
 				modal = game.phase
 				sound.play(modal)
@@ -143,15 +143,12 @@ func action(key:String):
 		return
 	match key:
 		"pause","help":
+			dragging = false
 			modal = key
 			sound.play("select")
 		"speed":
 			speed = 3-speed
 			sound.play("select")
-		"switch":
-			if game.switch_lane():
-				note("Floodway    /    Ground traffic moves 25% slower" if game.lane else "Furnace    /    Earn 4 extra scrap per kill","switch")
-			else: note("Switch ready in %.1fs"%game.switch_cd,"error")
 		"launch":
 			if game.start_wave():
 				cancel()
@@ -161,6 +158,7 @@ func action(key:String):
 			elif game.phase=="build": note("Overdrive is available once per wave")
 			else: note("Overdrive recharges next wave","error")
 		"upgrade","alternate":
+			if key=="alternate" and game.tower_at(selected).get("level",0)!=1: return
 			if game.upgrade(selected,int(key=="alternate")): sound.play("build")
 			elif game.tower_at(selected).get("upgrade_cost",0)>0: note("Not enough scrap","error")
 		"sell":
@@ -170,19 +168,16 @@ func action(key:String):
 		"close": cancel()
 		"repeater","arc","mortar","winch","flare": choose(key)
 
-func click(p:Vector2):
+func click(p:Vector2,placing_only:=false):
 	var key:String = overlay.hit(p)
-	if key!="":
+	if key!="" and not placing_only:
 		action(key)
 		return
 	if modal!="" or not on_board(p): return
 	for w in game.wrecks:
-		if p.distance_to(Map.screen(Vector2(w.x,w.z)))<22:
+		if not placing_only and p.distance_to(Map.screen(Vector2(w.x,w.z)))<22:
 			game.collect(w.id)
 			return
-	if p.distance_to(Map.screen(Vector2(-6,0)))<25:
-		action("switch")
-		return
 	if chosen!="":
 		var pos := Map.ground(p)
 		if game.build(pos,chosen):
@@ -205,13 +200,14 @@ func _input(event):
 		cursor = event.position
 	if event is InputEventMouseButton and event.pressed:
 		if event.button_index==MOUSE_BUTTON_LEFT and not (OS.get_name()=="macOS" and event.ctrl_pressed):
-			dragging = overlay.hit(cursor) in Game.TYPES and modal==""
+			var card:String = overlay.hit(cursor)
 			click(cursor)
+			dragging = card in Game.TYPES and chosen==card and modal==""
 		elif event.button_index in [MOUSE_BUTTON_LEFT,MOUSE_BUTTON_RIGHT]:
 			cancel()
 	if event is InputEventMouseButton and not event.pressed and event.button_index==MOUSE_BUTTON_LEFT:
 		if dragging and chosen!="" and on_board(cursor) and modal=="":
-			click(cursor)
+			click(cursor,true)
 		dragging = false
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode==KEY_F and event.meta_pressed and event.ctrl_pressed:
@@ -230,11 +226,11 @@ func _input(event):
 			KEY_U: action("upgrade")
 			KEY_I: action("alternate")
 			KEY_B: action("boost")
-			KEY_R: action("switch")
 			KEY_F: action("speed")
 			KEY_M: action("sound")
 			KEY_F11: toggle_fullscreen()
 
 func _notification(what):
-	if what==NOTIFICATION_APPLICATION_FOCUS_OUT and game and game.phase=="wave" and modal=="":
-		modal="pause"
+	if what==NOTIFICATION_APPLICATION_FOCUS_OUT:
+		dragging = false
+		if game and game.phase=="wave" and modal=="": modal="pause"

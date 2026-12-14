@@ -23,7 +23,7 @@ func _ready() -> void:
 		_players.append(player)
 
 	# Each voice specifies waveform, start Hz, end Hz, seconds and gain.
-	_notes("switch",[260,520,390],.05,.21)
+	_notes("strip",[710,960],.045,.11)
 	_notes("theft",[320,160,80],.08,.25)
 	_clip("winch",[["noise",2100,340,.13,.15],["sine",490,220,.14,.1]])
 	_clip("flare",[["triangle",370,790,.16,.08]])

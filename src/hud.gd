@@ -104,15 +104,8 @@ func top_bar():
 	nut(627,30,16,GOLD)
 	label(657,24,"SCRAP",15,SUB)
 	label(656,47,str(game.scrap),25,GOLD)
-	var tint := ICE if game.lane else ORANGE
-	plate("switch",Rect2(760,6,230,47),Color("273d44") if game.lane else Color("503331"),tint.darkened(.28))
-	var d := 1 if game.lane else -1
-	draw_polyline([Vector2(777,29),Vector2(788,29),Vector2(798,29+10*d)],tint,3)
-	draw_polyline([Vector2(787,29+10*d),Vector2(798,29+10*d),Vector2(798,29)],tint,3)
-	label(810,27,"FLOODWAY" if game.lane else "FURNACE",18,tint)
-	label(810,44,"25% slower" if game.lane else "+4 scrap / kill",15,PAPER)
-	box(898,13,1,33,EDGE)
-	label(900,35,"SWITCH  R" if game.switch_cd==0 else "%.1f s"%game.switch_cd,16,PAPER,87)
+	label(765,25,"DEADWATER PASS",20,PAPER)
+	label(765,46,"BUILD" if game.phase=="build" else "%d INBOUND"%game.remaining,16,SUB)
 	for i in 5:
 		plate(["speed","sound","help","fullscreen","pause"][i],Rect2(1007+53*i,9,46,41),METAL,Color("55494b"))
 	label(1007,37,"%dx"%app.speed,22,PAPER,46)
@@ -208,7 +201,7 @@ func upgrade_panel(tower:Dictionary):
 const INTEL = [
 	"Bikes   /   Fast, fragile. Each costs 1 water.",
 	"Buggies   /   Standard raiders. Each costs 2 water.",
-	"Haulers   /   Leave wrecks worth 30 scrap. Each costs 3 water.",
+	"Haulers   /   Leave wrecks worth up to 44 scrap. Each costs 3 water.",
 	"Scrappers   /   Steal nearby wrecks. Each costs 2 water.",
 	"Gliders   /   Immune to slows and mortars. Each costs 1 water.",
 	"Crawlers   /   Mortars can hit them underground. Each costs 3 water.",
@@ -242,7 +235,6 @@ func hint():
 	elif app.duration>0: text = app.notice
 	elif hover in TYPES: text = Game.TYPES[hover].description
 	elif hover=="boost": text = "Double fire rate for 5 seconds, once per wave."
-	elif hover=="switch": text = "Reroute the next arrivals. Traffic past the fork stays on its road."
 	elif hover in ["fullscreen","sound","pause","help","speed"]:
 		text = {"fullscreen":"Toggle fullscreen","sound":"Toggle sound   [M]","pause":"Pause   [P]","help":"Field guide   [H]","speed":"Toggle 1x / 2x speed   [F]"}[hover]
 	elif app.chosen!="":
@@ -255,17 +247,17 @@ func hint():
 	elif game.phase=="build":
 		text = [
 			"Deadwater Pass    /    Choose a tower below, then click open ground.",
-			"Haulers leave wrecks. Collect 30 scrap now or let the wreck slow traffic.",
+			"Haulers leave wrecks. Click for 24 scrap. Each passing truck adds 4.",
 			"Scrappers steal wrecks. Salvage before the purple truck arrives.",
 			"Gliders ignore slows and mortar blasts. Try a Skywatch repeater.",
 			"Burrowing crawlers can still be hit by mortars.",
-			"Switch routes during battle to split a convoy.",
+			"Let traffic strip the wreck. Collect up to 44 before it clears.",
 			"A Winch tags raiders for bonus scrap. Pair it with a fast tower.",
 			"Upgrade your best towers. Click one to choose a specialty.",
 			"Gliders incoming. Check your air defenses.",
 			"Last convoy! The War Rig drains all 20 water if it reaches the depot."
 		][game.wave-1]
-	elif game.wrecks: text = "Salvage a wreck for 30 scrap, or leave it to slow traffic."
+	elif game.wrecks: text = "Click to salvage. Each passing ground vehicle adds 4 scrap, up to 44."
 	if text!="":
 		var w := font.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,17).x+36
 		var left:float = 15.0 if planning else 640-floorf(w/2)
@@ -290,16 +282,15 @@ func dialog():
 			["HOLD THE PASS","Stop ten convoys. The final War Rig takes all 20 water."],
 			["BUILD   1-5","Select a tower and click clear ground. Red means blocked."],
 			["UPGRADE   U / I","Click a tower to specialize it or sell it for 65%."],
-			["SWITCH   R","Use the fork to reroute incoming traffic every 4 seconds."],
-			["FURNACE","Take the north road for 4 extra scrap per kill there."],
-			["FLOODWAY","Take the south road to slow ground traffic by 25%."],
-			["WRECKS","Wrecks slow traffic. Click for 30 scrap or get 15 after 8s."],
+			["WRECKS","Hauler wrecks slow traffic. Click to salvage for 24 scrap."],
+			["LOOSE PARTS","Each passing ground vehicle adds 4, up to 44."],
+			["CLEANUP","After 8 seconds or wave end, you collect just 12."],
 			["SCRAPPERS","Purple trucks steal wrecks. Cash in before they arrive."],
 			["GLIDERS","Fly above traffic and dodge mortars. Try Skywatch."],
 			["CRAWLERS","Only mortar blasts reach them while they burrow."],
 			["OVERDRIVE   B","Double the fire rate for 5 seconds, once per wave."],
 			["CONTROLS","Space  Start      F  Speed      P  Pause      M  Sound"],
-			["","Esc  Deselect or pause       H  Field guide       R  Switch"]
+			["","Esc  Deselect or pause       H  Field guide"]
 		]
 		for i in lines.size():
 			label(317,161+32*i,lines[i][0],18,ICE)
@@ -325,7 +316,7 @@ func _draw():
 	if app.modal!="": dialog()
 	var hot := hit(app.cursor)!=""
 	if app.modal=="" and not hot:
-		hot = app.tower_at_pixel(app.cursor)!=-1 or app.cursor.distance_to(Map.screen(Vector2(-6,0)))<25
+		hot = app.tower_at_pixel(app.cursor)!=-1
 		for w in game.wrecks:
 			if app.cursor.distance_to(Map.screen(Vector2(w.x,w.z)))<22: hot = true
 	Input.set_default_cursor_shape(Input.CURSOR_POINTING_HAND if hot else Input.CURSOR_ARROW)

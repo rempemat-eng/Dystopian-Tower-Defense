@@ -3,9 +3,7 @@ extends SubViewport
 ## camera, a directional shadow map, the same vertex paint and the same grade.
 const Map = preload("res://src/map.gd")
 const Game = preload("res://src/game.gd")
-const Batch = preload("res://src/props.gd")
 var sun:DirectionalLight3D
-var signs: Array[MeshInstance3D] = []
 var models := {}
 var instances := {}
 var world := Node3D.new()
@@ -21,8 +19,6 @@ var green := StandardMaterial3D.new()
 func _ready():
 	_setup(self,Vector2i(1280,720),Map.ORIGIN)
 	world.add_child(preload("res://src/terrain.gd").new())
-	for lane in 2:
-		_make_signs(lane)
 	for item in Map.SCENERY:
 		var model:Node3D
 		if item[0] in ["pole","wreck","boiler","valve","buoy"]:
@@ -116,33 +112,7 @@ func preview(type:String,pos:Vector2,valid:bool):
 			part.material_override = green if valid else red
 			part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
-func _make_signs(lane:int):
-	# Place markings in the depth-tested world, below passing traffic.
-	var batch := Batch.new()
-	var tint := Color("76ffff" if lane else "ffbd3d").srgb_to_linear()
-	var center := Vector3(-6,.141,0)
-	batch.cap(batch.ring(-6,.142,0,.88,.88,32),tint)
-	batch.cap(batch.ring(-6,.148,0,.78,.78,32),Color("312333").srgb_to_linear())
-	var bearing := Vector3.RIGHT.rotated(Vector3.UP,-1.08 if lane else 1.08)
-	var tip := center+Vector3.UP*.018+bearing*.49
-	batch.line(tip-bearing*.97,tip,.17,tint)
-	for s in [-1,1]:
-		batch.line(tip,tip-bearing*.4+bearing.cross(Vector3.UP)*.4*s,.17,tint)
-	var route:Array = Map.routes[lane]
-	for j in range(Map.fork+8,Map.join-3,13):
-		var tangent:Vector2 = (route[j+1]-route[j]).normalized()
-		var forward := Vector3(tangent.x,0,tangent.y)
-		var point := Vector3(route[j].x,.053,route[j].y)+forward*.2
-		for side in [-1,1]:
-			batch.line(point,point-forward*.31+forward.cross(Vector3.UP)*.25*side,.109,tint)
-	var sign := batch.mesh()
-	sign.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	world.add_child(sign)
-	signs.append(sign)
-
 func sync(game,time:float):
-	signs[0].visible = game.lane==0
-	signs[1].visible = game.lane==1
 	beam.rotation.z = sin(time*1.3)*.23
 	rotor.rotation.z = -time*1.3
 	buoy.position.y = .053+sin(time*2.8)*.035
@@ -167,9 +137,6 @@ func sync(game,time:float):
 			car.rotation.x = .12*sin(time*3)
 		if e.burrowed:
 			h = -.63
-		else:
-			var gate := Vector2(absf(e.x)-6.0,e.z).length()
-			h += .13*(1.0-smoothstep(1.1,1.95,gate))
 		car.position = Vector3(e.x,h,e.z)
 		car.rotation.y = -e.angle
 		visible_ids[e.id] = true
