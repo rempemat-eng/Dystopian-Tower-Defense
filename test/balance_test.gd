@@ -7,6 +7,7 @@ var failed:=0
 
 func _initialize():
 	quit(1)
+	var on_target:=0
 	for name in ["Legacy","Foundry","Twin","Broker","Bowl","Tow","Air","Glass","Yard"]:
 		var active:bool=name in ["Tow","Air","Glass","Yard","Bowl"]
 		var d:=Defense.new(name,active)
@@ -24,6 +25,7 @@ func _initialize():
 			for t in g.towers:regions[0 if t.x< -5 else (1 if t.x<5 else 2)]=true
 			check(regions.size()==3,"Covers the bowl, the reservoir and the eastern bends")
 			check(g.phase=="won" and d.elapsed>=720 and d.elapsed<=900,name+" clears in 12 to 15 minutes")
+			if g.water>=5 and g.water<=12:on_target+=1
 			check(d.spills>=1,name+" uses spillway")
 			check(l.salvage>=gross*.27 and l.salvage<=gross*.41,name+" manual salvage matters")
 			check(l.tags<=gross*.09,name+" marks remain a side income")
@@ -32,6 +34,7 @@ func _initialize():
 		else:
 			check(not d.spills and not l.salvage and g.towers.all(func(t):return t.priority=="first"),name+" no player actions")
 			check(g.phase=="lost" and g.wave<=8,name+" passive build defeated by wave eight")
+	check(on_target>=3,"Three or more different active orders finish with 5–12 water")
 	print("Balance: %d checks, %d failed"%[checks,failed])
 	quit(1 if failed else 0)
 

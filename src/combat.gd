@@ -68,7 +68,7 @@ const BRANCHES := {
 	],
 	"winch": [
 		{"name": "Parts bin", "description": "Marks pay 2 instead of 1",
-		 "cap_name": "Sorting tray", "cap_description": "Also marks a second heavy within 3 m of the hit."},
+		 "cap_name": "Sorting tray", "cap_description": "Tagged Bowsers drop wrecks with two passes prepaid."},
 		{"name": "Vice grip", "description": "Ground speed -60% for 2 s",
 		 "cap_name": "Cable shear", "cap_description": "Prioritizes and cuts active Picker hooks and tows."}
 	],
@@ -253,15 +253,9 @@ static func _has_cable(enemy: Dictionary) -> bool:
 
 
 func _hook(tower: Dictionary, target: Dictionary) -> void:
-	_hit(tower, target, tower.damage)
-	if tower.level == 3 and tower.branch == 0:
-		for unit in enemies:
-			if unit.id == target.id or not _markable(unit) or unit.marked >= PARTS_MARK:
-				continue
-			if _targetable("winch", unit) and _in_range(unit, target, HOP):
-				unit.marked = PARTS_MARK
-				_trace(tower, unit, target, "tray")
-				break
+	var sorting:bool=tower.level==3 and tower.branch==0 and target.type=="hauler"
+	if sorting: target.sorted_load=true
+	_hit(tower,target,tower.damage,true,{},"tray" if sorting else "")
 
 
 func _glass(tower: Dictionary, target: Dictionary) -> void:
@@ -327,6 +321,8 @@ func _trace(tower: Dictionary, enemy: Dictionary, source: Dictionary, extra: Str
 
 
 func _hit(tower: Dictionary, enemy: Dictionary, damage: int, show_shot := true, source := {}, extra := "") -> void:
+	if enemy.hp <= 0:
+		return
 	if show_shot:
 		_trace(tower, enemy, source, extra)
 	if enemy.armor > 0:
@@ -356,8 +352,12 @@ func _hit(tower: Dictionary, enemy: Dictionary, damage: int, show_shot := true, 
 				_slow(enemy, 0.4, 2.0)
 			else:
 				_slow(enemy, 0.7, 1.0)
+	# Credit only removed HP. Armor, marks, overkill and upgrades cannot
+	# inflate a tower's contribution to the end-of-run report.
+	tower.dealt = tower.get("dealt", 0) + mini(enemy.hp, damage)
 	enemy.hp -= damage
 	if enemy.hp <= 0:
+		tower.kills = tower.get("kills", 0) + 1
 		_kill(enemy)
 
 

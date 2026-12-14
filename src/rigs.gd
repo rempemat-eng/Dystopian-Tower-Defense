@@ -3,11 +3,13 @@ extends SubViewport
 ## camera, a directional shadow map, the same vertex paint and the same grade.
 const Map = preload("res://src/map.gd")
 const Fittings = preload("res://src/fittings.gd")
+const Buggy = preload("res://src/buggy.gd")
 const Game = preload("res://src/game.gd")
 var fittings := Fittings.new()
 var dust := preload("res://src/ambient.gd").new()
 var sun:DirectionalLight3D
 var models := {}
+var _buggy_meshes := {}
 var instances := {}
 var world := Node3D.new()
 var beam:Node3D
@@ -35,6 +37,7 @@ class Rig extends Node3D:
 	var hp := 0
 	var struck := -INF
 	var submerged := 0.0
+	var racer:Buggy
 	var plates: Array[MeshInstance3D] = []
 	var shade: MeshInstance3D
 
@@ -183,6 +186,12 @@ func _setup(view:SubViewport,dimensions:Vector2i,origin:Vector2):
 	light.shadow_normal_bias = 1.4
 
 func spawn(key:String,container:Node=world,branch:=-1) -> Node3D:
+	if key=="buggy":
+		var racer := Buggy.new()
+		racer.name = "Buggy"
+		racer.setup(_buggy_meshes)
+		container.add_child(racer)
+		return racer
 	if not models.has(key):
 		models[key] = load("res://art/%s.glb" % key)
 	var model:Node3D = models[key].instantiate()
@@ -309,6 +318,8 @@ func _vehicle(e: Dictionary, time: float, dt: float) -> void:
 		rig.head = rig.find_child("Paint",true,false)
 		rig.rotation.y = -e.angle
 		rig.hp = e.max_hp
+		if e.type=="buggy":
+			rig.racer = rig.head.get_parent()
 		if e.type=="boss":
 			for i in 4:
 				var panel := fittings.plate()
@@ -341,6 +352,8 @@ func _vehicle(e: Dictionary, time: float, dt: float) -> void:
 		pitch += sin(PI*rig.submerged)*(-.185 if e.burrowed else .185)
 	rig.position = Vector3(e.x,h,e.z)
 	rig.rotation = Vector3(roll,yaw,pitch)
+	if rig.racer:
+		rig.racer.advance(e.distance,e.get("chute",0.0),yaw)
 	if e.type=="boss":
 		for i in 4:
 			var panel := rig.plates[i]

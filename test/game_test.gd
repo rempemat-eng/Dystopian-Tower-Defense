@@ -144,6 +144,19 @@ func _timing():
 
 
 func _traffic():
+	for wave in [2,3]:
+		var traffic:=_road()
+		traffic.wave=wave
+		var buggy:=_unit(traffic,"r",13)
+		_unit(traffic,"r",11.4)
+		traffic.step(2*Game.TICK)
+		if wave==2:
+			_check(buggy.chute==0. and buggy.velocity==buggy.speed,"No chute in onboarding")
+		else:
+			_check(buggy.chute>1.4 and buggy.velocity<buggy.speed,"First jam opens a brake sail")
+			traffic.step(1.6)
+			traffic._jam(buggy)
+			_check(buggy.chute==0. and buggy.velocity==buggy.speed,"Sail stows and never triggers twice")
 	var g:=_road()
 	var lead:=_unit(g,"r",13)
 	var rear:=_unit(g,"h",11.09)

@@ -53,7 +53,7 @@ static func _static_init():
 	]
 	var path:=[points.front(),Vector2(-16,-4.85),Vector2(-11.1,-2.6),Vector2(-6.7,-2.1),
 		Vector2(-.2,.12),Vector2(6.9,.4),Vector2(12.7,-1.5),Vector2(15.8,.5),points.back()]
-	var high:=[points.front(),Vector2(-16,-6.1),Vector2(-11.4,-6.95),Vector2(-6,-6.1),
+	var high:=[points.front(),Vector2(-16,-6.1),Vector2(-11.4,-8.35),Vector2(-6,-7.7),
 		Vector2(-.8,-3.7),Vector2(6.4,-3.6),Vector2(12.9,-4.5),Vector2(16.4,-1.4),points.back()]
 	_append_curve(ridge,high)
 	ridge.append(high.back())

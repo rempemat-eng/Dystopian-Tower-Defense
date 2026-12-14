@@ -2,6 +2,8 @@ extends "res://src/combat.gd"
 ## Deadwater Pass. Movement, transactions and combat all share a fixed 60 Hz clock.
 const Map = preload("res://src/map.gd")
 const START_SCRAP := 160
+const STAR_WATER := 10
+const STAR_WRECKS := 20
 const CLEAR_BONUS := 27
 const WRECK_BASE := 18
 const WRECK_STEP := 6
@@ -51,6 +53,13 @@ const WAVES := [
 		"formation":"hhscrrb kkkbbbr rrrrscc rrhkkkbb crrbrsb brrhXrrh ccckksr rhrrbbkk"}
 ]
 
+const LEAK_NAMES := {
+	"bike": "Runner", "buggy": "Buggy", "hauler": "Bowser", "scrapper": "Picker",
+	"kite": "Glider", "crawler": "Auger", "boss": "Toll collector"
+}
+var pickups := {"saved": 0, "stolen": 0, "crushed": 0, "discarded": 0}
+var last_leak := ""
+var sold_best := {}
 var phase := "build"
 var wave := 1
 var scrap := START_SCRAP
@@ -82,6 +91,7 @@ func _init() -> void:
 func _place(pos: Vector2, type: String) -> void:
 	var tower := {
 		"id": _next_tower, "x": pos.x, "z": pos.y, "type": type,
+		"dealt": 0, "kills": 0,
 		"level": 1, "priority": "first", "branch": -1, "angle": PI, "cooldown": 0.0, "focus": 0, "lock": -1
 	}
 	tower.merge(stats(type, 1))
@@ -147,6 +157,7 @@ func sell(id: int) -> bool:
 	var tower := tower_at(id)
 	if not _active() or tower.is_empty():
 		return false
+	sold_best = _leading_tower(sold_best, tower)
 	_earn("sales", tower.refund)
 	towers.erase(tower)
 	return true
@@ -156,6 +167,7 @@ func start_wave() -> bool:
 	if phase != "build":
 		return false
 	# Road crews clear anything still unclaimed when the new train departs.
+	pickups.discarded += wrecks.size()
 	for w in wrecks: _signal("discard",w,w.value)
 	wrecks.clear()
 	phase = "wave"
@@ -248,6 +260,7 @@ func collect(id: int) -> bool:
 				_release(e)
 				break
 	wrecks.erase(wreck)
+	pickups.saved += 1
 	_earn("salvage",wreck.value)
 	_signal("salvage",wreck,wreck.value)
 	return true
@@ -313,7 +326,7 @@ func _make_enemy(unit: Dictionary,hp:int) -> Dictionary:
 		"slow": 0.0, "drag": 1.0, "slows": {}, "marked": 0,
 		"burrowed": false, "age": 0.0, "exposed":0.0,
 		"jammed":false, "weave":0.0, "hook":-1, "hook_time":0.0, "tow":-1,
-		"attempted":false, "armor":0, "warning":0.0, "rush":0.0, "rest":0.0,
+		"chute":0.0,"chute_used":false,"attempted":false, "armor":0, "warning":0.0, "rush":0.0, "rest":0.0,
 		"velocity":unit.speed,"delay":0.0,"pushing":false,"horn":0.0
 	}, true)
 	_next_id += 1
@@ -391,6 +404,7 @@ func _cross(e: Dictionary, next: float) -> void:
 		if w.owner != -1 or e.distance >= w.distance or next < w.distance: continue
 		if e.type in HEAVIES:
 			wrecks.remove_at(i)
+			pickups.crushed += 1
 			_signal("crush",w,w.value)
 			if e.type == "boss": e.armor = 4
 		elif w.value < WRECK_CAP and not w.passed.has(e.id):
@@ -403,6 +417,12 @@ func _jam(e: Dictionary) -> void:
 	if not e.was_jammed and not e.jammed and e.horn <= 0 and e.x >= VISIBLE_FROM:
 		_signal("jam",e)
 		e.horn = 2.5
+	# A single brake sail opens on first contact. Momentum from a
+	# heavy can still push the Buggy, and immunity suppresses braking.
+	if wave>=3 and e.type=="buggy" and not e.chute_used and e.delay<DELAY_LIMIT and e.x>=VISIBLE_FROM:
+		e.chute=1.5
+		e.chute_used=true
+		_slow(e,.55,1.5)
 	e.jammed = true
 
 
@@ -413,6 +433,7 @@ func _move() -> void:
 		e.age += TICK
 		e.velocity = _drive(e)
 		if e.slow > 0: _decay_slows(e)
+		if e.chute>0: e.chute=maxf(0.,e.chute-TICK)
 		if e.exposed > 0: e.exposed = maxf(0,e.exposed-TICK)
 		if e.horn > 0: e.horn = maxf(0,e.horn-TICK)
 	for e in enemies:
@@ -481,7 +502,9 @@ func _move() -> void:
 		if escaped.tow >= 0:
 			var w := _wreck(escaped.tow)
 			wrecks.erase(w)
+			pickups.stolen += 1
 			_signal("theft",w,w.value)
+		last_leak = LEAK_NAMES[escaped.type]
 		water = maxi(0,water-escaped.damage)
 		var end:Vector2 = Map.road.back()
 		_signal("leak",{"x":end.x,"z":end.y},escaped.damage)
@@ -496,14 +519,16 @@ func _kill(enemy: Dictionary) -> void:
 	events.append({"kind":"kill","tag_bonus":enemy.marked,"flying":enemy.type=="kite",
 		"x":enemy.x,"z":enemy.z,"value":enemy.reward+enemy.marked})
 	if enemy.type == "hauler":
+		var payout:=WRECK_BASE + (2*WRECK_STEP if enemy.get("sorted_load",false) else 0)
 		wrecks.append({"id":enemy.id,"x":enemy.x,"z":enemy.z,"distance":enemy.distance,
-			"segment":enemy.segment,"angle":enemy.angle,"value":WRECK_BASE,"owner":-1,"hooked":false,"passed":{}})
+			"segment":enemy.segment,"angle":enemy.angle,"value":payout,"owner":-1,"hooked":false,"passed":{}})
 
 
 func _finish_wave() -> void:
 	# Between trains the player may still click loose wrecks. Terminal
 	# states never sell them, even if a stale tow is still attached.
 	if not water or wave == WAVES.size():
+		pickups.discarded += wrecks.size()
 		wrecks.clear()
 	else:
 		# Release any orphaned link in one bounded pass. No payout
@@ -541,3 +566,25 @@ func step(dt: float) -> void:
 		for tower in towers: _shoot(tower)
 		if enemies.is_empty() and _cursor == WAVES[wave-1].formation.length():
 			_finish_wave()
+
+
+static func _leading_tower(best: Dictionary, tower: Dictionary) -> Dictionary:
+	if tower.dealt <= 0:
+		return best
+	if best.is_empty() or tower.dealt > best.damage or (tower.dealt == best.damage and tower.kills > best.kills):
+		return {"type": tower.type, "level": tower.level, "branch": tower.branch,
+			"kills": tower.kills, "damage": tower.dealt}
+	return best
+
+
+func run_summary() -> Dictionary:
+	var best := sold_best.duplicate()
+	for tower in towers:
+		best = _leading_tower(best, tower)
+	var stars := 0
+	if phase == "won":
+		stars = 1 + int(water >= STAR_WATER) + int(pickups.saved >= STAR_WRECKS)
+	return {
+		"stars": stars, "saved": pickups.saved, "stolen": pickups.stolen, "crushed": pickups.crushed,
+		"lost": pickups.stolen + pickups.crushed + pickups.discarded, "last_leak": last_leak, "best": best
+	}

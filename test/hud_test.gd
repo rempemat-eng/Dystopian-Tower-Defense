@@ -43,9 +43,11 @@ func buttons():
 
 
 func _run():
-	change_scene_to_file("res://main.tscn")
+	app=preload("res://main.tscn").instantiate()
+	app.profile_path=""
+	root.add_child(app)
+	current_scene=app
 	for i in 4: await process_frame
-	app = current_scene
 	panel = app.overlay
 	app.set_process(false)
 	app.sound.mute(true)
@@ -113,6 +115,8 @@ func _run():
 		app.action("upgrade")
 	app.new_run()
 	await _check_live_display()
+	await _check_screens()
+	_check_compact_type()
 	print("HUD: %d checks, %d failed"%[checks,failures])
 	quit(1 if failures else 0)
 
@@ -159,3 +163,83 @@ func _check_live_display():
 			fits("[U]  "+path.name.to_upper(),panel.heavy,17,155)
 			fits("MAX    /    "+path.cap_name.to_upper()+"    /    "+path.name.to_upper(),panel.heavy,17,450)
 			fits(path.cap_description,panel.book,15,493)
+
+
+func _panel(modal:String,actions:Array):
+	app.modal=modal
+	await refresh()
+	buttons()
+	for key in actions:
+		check(panel.controls.has(key),"%s exposes %s"%[modal,key])
+
+
+func _check_screens():
+	var g=app.game
+	g.wave=Game.WAVES.size()
+	for scale in [90,100,115]:
+		app.prefs.scale=scale
+		var zoom:float=scale/100.
+		await _panel("menu",["play","settings","help","sound","quit"])
+		check(panel.controls.has("continue")==app.has_save,"Continue appears only with a checkpoint")
+		await _panel("confirm",["replace","resume"])
+		await _panel("pause",["resume","settings","help","shadows","restart","menu"])
+		await _panel("settings",["music","effects","music_up","music_down","effects_up","effects_down","sound","fullscreen","scale_up","scale_down","colorblind","resume"])
+		for key in ["music","effects"]:
+			var r:Rect2=panel.controls[key]
+			check(is_equal_approx(r.size.x,340.*zoom),"Scale changes the installed volume meter")
+			check(panel.volume_at(key,r.position)==0 and panel.volume_at(key,r.end)==100,"Meter spans silence to maximum")
+			check(panel.volume_at(key,r.get_center())==50,"Center of scaled track is half volume")
+			var segments:=true
+			for i in 20:
+				var at:=r.position+Vector2(17+16*i,21)*zoom
+				if panel.volume_at(key,at)!=(i+1)*5: segments=false
+			check(segments,"Clicking each painted segment lights that segment")
+		await _panel("help",["resume"])
+		await _panel("ledger",["resume"])
+		await _panel("",["launch","spill","ledger","speed","sound","help","pause","enemy6"])
+		check(panel.hit(panel.SCRAP_POSITION)=="ledger","Flying scrap lands on the scaled counter")
+		check(app.on_board(Vector2(640,48*zoom+1)) and not app.on_board(Vector2(640,48*zoom-1)),"Top row cannot select towers")
+		check(app.on_board(Vector2(640,719-70*zoom)) and not app.on_board(Vector2(640,721-70*zoom)),"Dock cannot select towers")
+		for key in Game.TYPES:
+			check(panel.controls.has(key),"Scaled dock retains all five build choices")
+		app.selected=1
+		await _panel("",["upgrade","alternate","priority","sell","close"])
+		app.selected=-1
+		for result in ["won","lost"]:
+			g.phase=result
+			g.water=12 if result=="won" else 0
+			await _panel(result,["menu","restart"])
+			check(not panel.controls.has("continue"),"A finished game cannot resume")
+			check(panel._summary==g.run_summary(),"Debrief uses the current run's record")
+			panel._process(1.)
+			check(panel._summary_time==1.,"Gauge and star animation settles")
+		g.phase="build"
+		g.water=20
+		app.modal=""
+	app.prefs.scale=100
+	await refresh()
+	g.wrecks.append({"value":Game.WRECK_BASE})
+	g.wrecks.append({"value":Game.WRECK_CAP})
+	check(panel.unclaimed_value()==Game.WRECK_BASE+Game.WRECK_CAP,"The launch warning counts the entire scrap loss")
+	g.wrecks.clear()
+
+
+func _check_compact_type():
+	for wave in Game.WAVES:
+		fits(wave.name.to_upper(),panel.heavy,16,119)
+		fits(wave.name.to_upper(),panel.heavy,29,279)
+	for type in Game.TYPES:
+		var name:String=Game.TYPES[type].name.to_upper()
+		fits(name,panel.heavy,17,103)
+		fits(name+"   /   L3",panel.heavy,18,158)
+		for branch in [0,1]:
+			var b:Dictionary=Game.BRANCHES[type][branch]
+			fits("[U]  "+b.name.to_upper(),panel.heavy,17,141)
+			fits(b.description,panel.book,15,194)
+			fits(b.cap_description,panel.book,15,416)
+			for title in [b.name,b.cap_name]:
+				fits(name+"    /    "+title.to_upper(),panel.heavy,17,258)
+			for level in [1,2,3]:
+				fits(panel.performance(Game.stats(type,level,branch)),panel.book,16,161)
+	fits("0 stars    /    Last through the gate    /    Toll collector",panel.font,20,470)
+	fits("LOSE 999 SCRAP",panel.font,15,125)

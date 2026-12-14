@@ -217,10 +217,12 @@ func _tow_hook() -> void:
 	var tanker := unit("h", 2.0)
 	var auger := unit("c", 3.0)
 	shoot()
-	check(tanker.hp < 1000 and tanker.marked == 2 and auger.marked == 2 and auger.hp == 1000,
+	check(tanker.hp < 1000 and tanker.marked == 2 and auger.marked == 0 and auger.hp == 1000 and tanker.sorted_load,
 		"Mark priority and Sorting tray favor heavy vehicles")
 	check(buggy.marked == 0 and scavenger.marked == 0 and glider.marked == 0 and runner.marked == 0,
 		"Sorting tray never marks lighter targets")
+	shoot()
+	check(auger.marked==2 and not auger.has("sorted_load"),"Heavy mark without a second prepaid wreck")
 	shoot()
 	check(runner.hp < 1000 and runner.marked == 0 and runner.drag == 0.7, "Runners can be hit and slowed but never marked")
 	g.enemies.erase(runner)
@@ -246,14 +248,22 @@ func _tow_hook() -> void:
 	check(lead.marked == 2 and nearby.marked == 0, "Parts bin improves the original mark once")
 	g.upgrade(tower.id)
 	shoot()
-	check(nearby.marked == 2 and far.marked == 2 and far.hp == 1000, "Sorting tray marks a heavy neighbor without damage")
+	check(nearby.marked == 2 and far.marked == 0 and far.hp == 1000, "Sorting tray only tags the struck vehicle")
 	shoot()
 	check(lead.marked == 2 and nearby.marked == 2, "Marks do not grow beyond the cap")
 	setup("winch", 3, 0)
 	lead = unit("h", 1.0)
 	far = unit("c", 4.01)
 	shoot()
-	check(far.marked == 0, "Sorting tray cannot reach beyond 3 m")
+	check(far.marked == 0, "No chain from the tray")
+	g._hit(tower,lead,1500,false)
+	check(g.wrecks[0].value==Game.WRECK_BASE+2*Game.WRECK_STEP and not g.ledger.salvage,"Sorted wreck starts with two paid crossings, still at risk")
+	var w:=g.wrecks[0]
+	check(g.collect(w.id) and g.ledger.salvage==30,"Take the sorted payout once")
+	setup("winch",3,0)
+	unit("h",1.0,1)
+	shoot()
+	check(g.wrecks[0].value==30,"A killing shot can also sort a Bowser")
 	setup("winch", 2, 1)
 	lead = unit("c", 0.5)
 	lead.marked = 2

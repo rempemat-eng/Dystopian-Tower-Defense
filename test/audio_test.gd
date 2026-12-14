@@ -1,5 +1,5 @@
 extends SceneTree
-## Exercise the synthesized foley without a physical sound device.
+## Exercise the synthesized foley and looping score without a physical sound device.
 const Audio = preload("res://src/audio.gd")
 const CUES := [
 	"strip", "theft", "winch", "flare", "select", "build", "spill", "repeater",
@@ -87,6 +87,85 @@ func check_busy_mix(audio: Audio) -> void:
 	check(not audio._alerts.hook.playing and not audio._alerts.warning.playing, "Mute stops both alerts")
 
 
+func check_score(audio: Audio) -> void:
+	var music := audio._music
+	var score := audio._score
+	var cue := audio._players[0]
+	var horn := audio._alerts.warning
+	audio.set_process(false)
+	check(score.stream_count == 2, "Two music arrangements")
+	for i in score.stream_count:
+		var layer := score.get_sync_stream(i) as AudioStreamOggVorbis
+		check(layer != null and layer.loop and layer.loop_offset == 0, "Full-length loop")
+		check(is_equal_approx(layer.get_length(), 100.0), "Matched loop lengths")
+		check(layer.bpm == 96 and layer.beat_count == 160 and layer.bar_beats == 4, "Forty bars")
+	check(score.get_sync_stream(0) != score.get_sync_stream(1), "Distinct build and wave music")
+	audio.set_levels(0, 80)
+	audio.sync_music("menu", true)
+	check(not music.playing, "Zero saved music starts silently")
+	audio.set_levels(80, 80)
+	audio.sync_music("menu", true)
+	audio._process(1.0)
+	check(music.playing and music.stream == score, "Title starts the synchronized pair")
+	var playback := music.get_stream_playback()
+	var full := music.volume_linear
+	var effects := cue.volume_linear
+	check(full > 0 and score.get_sync_stream_volume(0) == 0, "Title has build arrangement")
+	audio.set_levels(40, 80)
+	check(is_equal_approx(music.volume_linear, full * .5), "Music level halved")
+	check(is_equal_approx(cue.volume_linear, effects), "Independent effects level")
+	audio.set_levels(80, 40)
+	check(is_equal_approx(cue.volume_linear, effects * .5), "Effects level halved")
+	check(is_equal_approx(horn.volume_linear, cue.volume_linear), "Telegraphs use effects level")
+	check(is_equal_approx(music.volume_linear, full), "Independent music level")
+
+	audio.sync_music("build", false)
+	audio._process(.5)
+	check(score.get_sync_stream_volume(1) < -90, "Wave arrangement silent during building")
+	audio.sync_music("wave", false)
+	audio._process(.625)
+	var a := db_to_linear(score.get_sync_stream_volume(0))
+	var b := db_to_linear(score.get_sync_stream_volume(1))
+	check(is_equal_approx(a, b) and is_equal_approx(a*a + b*b, 1), "Equal-power midpoint")
+	audio._process(.625)
+	check(score.get_sync_stream_volume(0) < -90 and score.get_sync_stream_volume(1) == 0, "Wave replaces build")
+	check(music.get_stream_playback() == playback, "Change arrangement without restarting music")
+	var hazard := {"id": 2, "hook": -1, "hook_time": 0, "warning": 1.4}
+	audio.sync_traffic([hazard], 2, false)
+	audio._process(.2)
+	check(music.volume_linear < full and music.pitch_scale == 1, "Telegraph ducks music even at 2x")
+	audio.set_levels(80, 0)
+	audio.sync_traffic([hazard], 1, false)
+	audio.play("upgrade")
+	audio._process(.5)
+	check(not horn.playing and not cue.playing, "Effects zero suppresses alerts and foley")
+	check(music.playing and is_equal_approx(music.volume_linear, full), "Quiet effects release music duck")
+	audio.sync_music("wave", true)
+	audio._process(.5)
+	check(music.volume_linear < full and score.get_sync_stream_volume(1) == 0, "Pause lowers the current arrangement")
+	audio.set_levels(0, 65)
+	audio.sync_music("wave", false)
+	audio.play("upgrade")
+	check(music.stream_paused and cue.playing, "Music zero leaves effects audible")
+	audio.set_levels(80, 65)
+	audio.sync_music("wave", false)
+	check(music.get_stream_playback() == playback and music.playing, "Restoring volume resumes the current beat")
+	audio.mute(true)
+	audio.sync_music("wave", false)
+	check(music.stream_paused and not cue.playing, "Mute silences both layers and effects")
+	audio.mute(false)
+	audio.sync_music("wave", false)
+	audio._process(1.0)
+	check(music.playing and is_equal_approx(music.volume_linear, full), "Unmute restores saved gains")
+	for phase in ["won", "lost"]:
+		audio.sync_music(phase, true)
+		audio._process(1.25)
+		check(music.volume_linear < full and score.get_sync_stream_volume(0) == 0, "End sting has room")
+	audio.set_levels(105, -8)
+	check(audio._music_level == 100 and audio._effects_level == 0, "Clamp out-of-range levels")
+	music.stop()
+
+
 func run() -> void:
 	var audio := Audio.new()
 	var start := Time.get_ticks_msec()
@@ -132,6 +211,8 @@ func run() -> void:
 	check(audio._players[0].playing, "Selection plays again after cooldown")
 	await create_timer(.3).timeout
 	check(not audio._players[0].playing, "One-shot playback stopped")
+	check_score(audio)
+	await create_timer(.3).timeout
 	audio.queue_free()
 	await process_frame
 	check(not is_instance_valid(audio), "Audio node released")

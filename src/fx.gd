@@ -392,6 +392,7 @@ func _health(e: Dictionary, high_contrast: bool) -> void:
 	var height := (5 if boss else 3)+(2 if high_contrast else 0)
 	var heat := _heat(e)
 	var lift: float = 67 if e.type == "kite" else (16 if e.burrowed else e.length*15+9)
+	if e.get("chute",0.0)>0: lift=49.0
 	var bar := Rect2((p-Vector2(length*.5,lift)).round(), Vector2(length,height))
 	var left := 11 if e.marked else 2
 	var above := 9 if boss else 2

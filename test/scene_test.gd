@@ -49,7 +49,10 @@ func center(key:String) -> Vector2:
 	return app.overlay.controls[key].get_center()
 
 func run():
-	change_scene_to_file("res://main.tscn")
+	app=preload("res://main.tscn").instantiate()
+	app.profile_path=""
+	root.add_child(app)
+	current_scene=app
 	for i in 4: await process_frame
 	app = current_scene
 	app.set_process(false)
@@ -121,6 +124,9 @@ func run():
 	await refresh()
 	tap(center("restart"))
 	await refresh()
+	check(app.modal=="confirm","Ask before discarding a checkpoint")
+	tap(center("replace"))
+	await refresh()
 	check(app.game.wave==1 and app.game.towers.size()==1 and app.modal=="","Restart initializes a fresh run")
 	drag_card(center("winch"),Map.screen(site))
 	check(app.game.towers.size()==2 and app.game.towers.back().type=="winch","Drag to place")
@@ -128,6 +134,9 @@ func run():
 	press(KEY_P)
 	await refresh()
 	tap(center("restart"))
+	await refresh()
+	check(app.modal=="confirm","Ask before discarding a checkpoint")
+	tap(center("replace"))
 	await refresh()
 	tap(center("repeater"))
 	tap(Map.screen(site))
@@ -149,7 +158,9 @@ func run():
 	tap(center("menu"))
 	await refresh()
 	check(app.modal=="menu","Can return to title")
-	press(KEY_SPACE)
+	tap(center("play"))
+	await refresh()
+	tap(center("replace"))
 	await refresh()
 	check(app.game.scrap==160 and app.effects.is_empty() and app.game.towers[0].level==1,"Space starts clean game")
 	# Render and validate both choices and both post-purchase states on every chassis.
@@ -173,7 +184,7 @@ func run():
 	app.new_run()
 	# Two wrecks on the same pixel must collect front to back, once each.
 	for j in 2:
-		app.game.wrecks.append({"id":j,"x":0.0,"z":-5.25,"owner":-1,"hooked":false,"angle":0.0,"value":6+4*j})
+		app.game.wrecks.append({"distance":44.0,"id":j,"x":0.0,"z":-5.25,"owner":-1,"hooked":false,"angle":0.0,"value":6+4*j})
 	await refresh()
 	press(KEY_2)
 	tap(Map.screen(Vector2(0,-5.25)))

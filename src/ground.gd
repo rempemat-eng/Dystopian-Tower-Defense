@@ -19,7 +19,7 @@ func _draw():
 			if valve>=0:
 				var center:=Map.screen(Map.road[valve])
 				_range(center,Game.VALVE_RADIUS,ICE,false)
-				var pos:=center+Vector2(-76,24)
+				var pos:=center+Vector2(-76,59)
 				draw_rect(Rect2(pos,Vector2(152,23)),Color("33232a"))
 				draw_string(FONT,pos+Vector2(0,17),"VALVE   /   5.5 m    •    10 s",HORIZONTAL_ALIGNMENT_CENTER,152,16,ICE)
 			else:
@@ -39,6 +39,9 @@ func _draw():
 		_range(Map.screen(Vector2(tower.x,tower.z)),radius,ICE,tower.type!="mortar")
 
 func _range(p:Vector2,radius:float,c:Color,clip:bool):
+	var safe:bool=app.prefs.colorblind
+	var invalid:=c==Color("ff4b48")
+	if safe: c=Color("ffb536") if invalid else Color("92f8ff")
 	var origin:=Map.ground(p)
 	var points:=PackedVector2Array()
 	var blocked:=false
@@ -49,10 +52,18 @@ func _range(p:Vector2,radius:float,c:Color,clip:bool):
 		points.append(p+dir*reach*Map.SCALE)
 	if not Geometry2D.triangulate_polygon(points).is_empty():
 		draw_colored_polygon(points,Color(c,.12))
+	if safe: draw_polyline(points,Color("241a24"),5)
 	draw_polyline(points,c,2)
 	draw_set_transform(p,0,Vector2(1,.75))
 	if blocked: draw_arc(Vector2.ZERO,radius*32,0,TAU,100,Color(c,.45),1.)
 	draw_arc(Vector2.ZERO,30,0,TAU,36,c,2)
+	if safe:
+		var glyph:=[Vector2(-12,1),Vector2(-3,9),Vector2(13,-10)]
+		if invalid: glyph=[Vector2(-10,-10),Vector2(10,10)]
+		for paint in [Color.BLACK,c]:
+			var line:=7 if paint==Color.BLACK else 4
+			draw_polyline(glyph,paint,line)
+			if invalid:draw_line(Vector2(-10,10),Vector2(10,-10),paint,line)
 	draw_set_transform(Vector2.ZERO)
 
 func _flight_path(wave:int):

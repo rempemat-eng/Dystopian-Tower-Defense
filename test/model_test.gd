@@ -98,10 +98,57 @@ func _animation():
 	rigs.sync(g,2)
 	check(not rigs.instances[crawler.id].shade.visible,"Buried Auger has no surface shadow")
 
+func _buggies():
+	var g := Game.new()
+	var first := g._make_enemy(Game.CONVOY.r,84)
+	var second := g._make_enemy(Game.CONVOY.r,84)
+	first.chute = 0.0
+	first.jammed = true
+	rigs.sync(g,0)
+	var leader: Rigs.Buggy = rigs.instances[first.id].racer
+	var follower: Rigs.Buggy = rigs.instances[second.id].racer
+	check(not leader.brake.visible, "A jam without a chute charge shows only the pack")
+	var shell:MeshInstance3D = rigs.instances[first.id].head
+	var portrait := rigs.portraits.get_node("Buggy") as Rigs.Buggy
+	check(shell.mesh==portrait.get_node("Paint").mesh and not portrait.brake.visible,
+		"Convoy portrait reuses the driving model with its sail packed")
+	first.distance = .23
+	first.chute = 1.42
+	rigs.sync(g,.08)
+	var start := leader.brake.basis
+	check(leader.brake.visible and not follower.brake.visible and leader.brake.mesh==follower.brake.mesh,
+		"Independent deployment even with a shared cloth mesh")
+	check(leader.front.rotation.z < leader.rear.rotation.z and leader.rear.rotation.z < 0 and follower.front.rotation.z==0,
+		"Wheel travel follows distance and tire radius")
+	first.chute = .8
+	rigs.sync(g,.7)
+	var open := leader.brake.basis
+	check(open.z.length()>.95 and open.z.length()>start.z.length()*3, "Canopy unfurls from the pack")
+	first.chute = .77
+	rigs.sync(g,.73)
+	check(not leader.brake.basis.is_equal_approx(open) and leader.brake.position==Rigs.Buggy.PACK,
+		"Cloth moves while its shrouds stay anchored")
+	var reach := 0.0
+	for yaw in [0.0,PI*.5,-PI*.5]:
+		for t in 8:
+			leader.advance(t*.14,.9-t*.036,yaw)
+			for part in leader.get_children():
+				for v in part.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+					var point:Vector3 = part.transform*v
+					reach = maxf(reach,absf(point.x))
+	check(reach<=first.length*.5, "Even under flutter, the Buggy stays inside its convoy spacing")
+	first.chute = .05
+	rigs.sync(g,1.45)
+	check(leader.brake.visible and leader.brake.basis.z.length()<.2, "Cloth folds before release")
+	first.chute = 0.0
+	rigs.sync(g,1.5)
+	check(not leader.brake.visible and not portrait.brake.visible,"Release hides the sail even if still jammed")
+
 func run():
 	root.add_child(rigs)
 	_models()
 	_animation()
+	_buggies()
 	rigs.queue_free()
 	await process_frame
 	print("Tower models: %d checks, %d failed"%[checks,failed])

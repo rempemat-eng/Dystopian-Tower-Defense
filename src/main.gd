@@ -1,6 +1,20 @@
 extends Node2D
 const Game = preload("res://src/game.gd")
 const Map = preload("res://src/map.gd")
+const Profile=preload("res://src/profile.gd")
+const SCALES:=[90,100,115]
+var profile_path:="user://profile.json"
+var profile:Profile
+var prefs:Dictionary
+var record:Dictionary
+var has_save:bool:
+	get: return profile!=null and profile.has_run()
+var save_wave:int:
+	get: return int(profile.checkpoint.wave) if has_save else 0
+var return_to:=""
+var tutor:=preload("res://src/lesson.gd").new()
+var lesson:String:
+	get:return tutor.step
 var game := Game.new()
 var rigs := preload("res://src/rigs.gd").new()
 var sound := preload("res://src/audio.gd").new()
@@ -27,6 +41,9 @@ var duration := 0.0
 var effects: Array[Dictionary] = []
 
 func _ready():
+	profile=Profile.new(profile_path)
+	prefs=profile.prefs
+	record=profile.record
 	if DisplayServer.get_name() != "headless":
 		var usable := DisplayServer.screen_get_usable_rect()
 		var window := get_window()
@@ -45,9 +62,40 @@ func _ready():
 	add_child(effects_layer)
 	add_child(overlay)
 	add_child(sound)
+	add_child(tutor)
+	_apply_settings(true)
 	show_title()
 
+func _apply_settings(window_change:=false):
+	muted=prefs.muted
+	sound.set_levels(prefs.music,prefs.effects)
+	sound.mute(muted)
+	rigs.sun.shadow_enabled=prefs.shadows
+	if window_change and DisplayServer.get_name()!="headless":
+		get_window().mode=Window.MODE_FULLSCREEN if prefs.fullscreen else Window.MODE_WINDOWED
+
+func _update_pref(key:String):
+	match key:
+		"sound": prefs.muted=not prefs.muted
+		"shadows","colorblind","fullscreen": prefs[key]=not prefs[key]
+		"music","effects": prefs[key]=overlay.volume_at(key,cursor)
+		"music_up","music_down","effects_up","effects_down":
+			var channel:=key.get_slice("_",0)
+			prefs[channel]=clampi(prefs[channel]+(5 if key.ends_with("up") else -5),0,100)
+		"scale_up","scale_down":
+			var i:=SCALES.find(int(prefs.scale))+(1 if key.ends_with("up") else -1)
+			prefs.scale=SCALES[clampi(i,0,SCALES.size()-1)]
+		_: return
+	_apply_settings(key=="fullscreen")
+	if not profile.save(): push_warning("Could not save preferences")
+	sound.play("select")
+
+func checkpoint():
+	if game.phase=="build" and not tutor.practicing() and not profile.save_run(game):
+		note("Could not save this checkpoint","error")
+
 func show_title():
+	tutor.close()
 	sound.reset_traffic()
 	cancel()
 	dragging = false
@@ -58,7 +106,8 @@ func show_title():
 	rigs.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	if DisplayServer.get_name()!="headless": sound.play("menu")
 
-func new_run():
+func new_run(resume:=false):
+	tutor.close()
 	sound.reset_traffic()
 	if title_scene:
 		title_scene.queue_free()
@@ -66,7 +115,10 @@ func new_run():
 		rigs.render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE
 	cancel()
 	dragging = false
-	game = Game.new()
+	game = profile.restore() if resume else Game.new()
+	if game==null:
+		game=Game.new()
+		note("The checkpoint could not be restored","error")
 	effects.clear()
 	modal = ""
 	wave_intro = 0
@@ -75,6 +127,8 @@ func new_run():
 	kick_age = 1.0
 	_camera(0)
 	rigs.sync(game,clock)
+	tutor.begin()
+	checkpoint()
 
 func transaction(kind:String,t:Dictionary,value:int):
 	game.events.append({"kind":kind,"x":t.x,"z":t.z,"value":value})
@@ -94,7 +148,8 @@ func _process(delta):
 			if effects[i].age >= effects[i].duration:
 				effects.remove_at(i)
 		var old_phase := game.phase
-		game.step(dt)
+		if tutor.practicing(): tutor.advance(minf(delta,.15))
+		else: game.step(dt)
 		if spilling and game.water<=1:
 			cancel()
 			note("Keep the last water in the depot","error")
@@ -110,16 +165,23 @@ func _process(delta):
 				sound.play(e.kind)
 			effects.append(e)
 		game.events.clear()
-		if old_phase!=game.phase:
+		if old_phase!=game.phase and not tutor.practicing():
 			spilling = false
 			if game.phase=="build":
+				checkpoint()
 				note("Wave %02d clear     +%d scrap     /     Includes %d clear bonus" % [game.wave-1,earned()-wave_income,Game.CLEAR_BONUS],"clear")
 			else:
 				modal = game.phase
+				tutor.close()
+				if not profile.finish(game): push_warning("Could not save the result")
+				record=profile.record
 				sound.play(modal)
 		rigs.sync(game,clock)
 		_camera(delta)
 	sound.sync_traffic(game.enemies,speed,modal!="")
+	if DisplayServer.get_name()!="headless":
+		sound.sync_music("menu" if title_scene else game.phase,modal!="")
+	tutor.queue_redraw()
 	var preview_type := chosen if modal=="" and on_board(cursor) and (dragging or not wreck_at(cursor)) else ""
 	var pos := Map.ground(cursor-layer.position)
 	rigs.preview(preview_type,pos,preview_type!="" and game.can_build(pos))
@@ -145,7 +207,7 @@ func note(message:String,cue:String="select"):
 	sound.play(cue)
 
 func on_board(p:Vector2) -> bool:
-	return p.x>=0 and p.x<1280 and p.y>=48 and p.y<650
+	return p.x>=0 and p.x<1280 and overlay.on_board_y(p.y)
 
 func tower_at_pixel(p:Vector2) -> int:
 	var nearest := -1
@@ -177,27 +239,32 @@ func choose(type:String):
 		sound.play("select")
 
 func toggle_fullscreen():
-	var window := get_window()
-	window.mode = Window.MODE_WINDOWED if window.mode==Window.MODE_FULLSCREEN else Window.MODE_FULLSCREEN
+	_update_pref("fullscreen")
 
 func action(key:String):
-	if key=="sound":
-		muted = !muted
-		sound.mute(muted)
-		sound.play("select")
-		return
-	if key=="fullscreen":
-		toggle_fullscreen()
+	if key in ["sound","fullscreen"] or (modal=="pause" and key=="shadows"):
+		_update_pref(key)
 		return
 	if modal!="":
-		if key=="shadows" and modal=="pause":
-			rigs.sun.shadow_enabled = not rigs.sun.shadow_enabled
-		elif key=="resume" and modal in ["pause","help","ledger"]:
-			modal = "menu" if title_scene else ""
-		elif key=="help" and modal=="menu":
-			modal = "help"
-		elif key=="play" and modal=="menu" or key=="restart" and modal in ["pause","lost","won"]:
+		if key=="resume" and modal in ["confirm","help","settings"]:
+			modal=return_to
+		elif key=="resume" and modal in ["pause","ledger"]:
+			modal=""
+		elif key in ["help","settings"] and modal in ["menu","pause"]:
+			return_to=modal
+			modal=key
+		elif modal=="settings":
+			_update_pref(key)
+			return
+		elif (key=="play" and modal=="menu") or (key=="restart" and modal in ["pause","lost","won"]):
+			if has_save:
+				return_to=modal
+				modal="confirm"
+			else: new_run()
+		elif key=="replace" and modal=="confirm":
 			new_run()
+		elif key=="continue" and modal=="menu" and has_save:
+			new_run(true)
 		elif key=="menu" and modal in ["pause","lost","won"]:
 			show_title()
 			return
@@ -207,19 +274,24 @@ func action(key:String):
 			return
 		sound.play("select")
 		return
+	if tutor.practicing() and key not in ["sound","pause","spill","help","ledger"]: return
+	if key=="spill" and tutor.practicing() and lesson!="rescue":return
 	match key:
 		"pause","help","ledger":
 			dragging = false
+			return_to=""
 			modal = key
 			sound.play("select")
 		"speed":
 			speed = 3-speed
 			sound.play("select")
 		"launch":
+			if game.phase=="build": checkpoint()
 			if game.start_wave():
+				tutor.launched()
 				cancel()
 				wave_income = earned()
-				wave_intro = 1.55
+				wave_intro = 0 if tutor.practicing() else 1.55
 				sound.play("start")
 		"spill":
 			if spilling:
@@ -235,18 +307,22 @@ func action(key:String):
 			var t := game.tower_at(selected)
 			if t:
 				var index:int = (Game.PRIORITIES.find(t.priority)+1)%Game.PRIORITIES.size()
-				if game.set_priority(selected,Game.PRIORITIES[index]): sound.play("select")
+				if game.set_priority(selected,Game.PRIORITIES[index]):
+					checkpoint()
+					sound.play("select")
 		"upgrade","alternate":
 			if key=="alternate" and game.tower_at(selected).get("level",0)!=1: return
 			var t := game.tower_at(selected)
 			var price:int = t.get("upgrade_cost",0)
 			if game.upgrade(selected,int(key=="alternate")):
+				checkpoint()
 				transaction("upgrade",t,-price)
 				note("%s    /    %s    •    Level %d" % [Game.TYPES[t.type].name,Game.BRANCHES[t.type][t.branch].name,t.level],"select")
 			elif price>0: note("Need %d more scrap"%(price-game.scrap),"error")
 		"sell":
 			var t := game.tower_at(selected)
 			if game.sell(selected):
+				checkpoint()
 				transaction("sell",t,t.refund)
 				cancel()
 		"close": cancel()
@@ -262,11 +338,17 @@ func wreck_at(p:Vector2) -> Dictionary:
 	return {}
 
 func click(p:Vector2,placing_only:=false):
+	if not modal and lesson and tutor.skip_rect().has_point(p):
+		tutor.finish()
+		return
 	var key:String = overlay.hit(p)
 	if key!="" and not placing_only:
 		action(key)
 		return
 	if modal!="" or not on_board(p): return
+	if tutor.practicing():
+		tutor.click(p)
+		return
 	if spilling:
 		if game.use_spill(Map.ground(p-layer.position)):
 			cancel()
@@ -275,10 +357,13 @@ func click(p:Vector2,placing_only:=false):
 	var wreck := wreck_at(p)
 	if not placing_only and wreck:
 		if not game.collect(wreck.id): note("Break the tow line to recover the wreck","error")
+		else: checkpoint()
 		return
 	if chosen!="":
 		var pos := Map.ground(p-layer.position)
 		if game.build(pos,chosen):
+			tutor.placed()
+			checkpoint()
 			transaction("build",game.towers.back(),-Game.TYPES[chosen].cost)
 			cancel()
 		else:
@@ -319,7 +404,7 @@ func _input(event):
 				else: action("pause")
 			KEY_P: action("resume" if modal!="" else "pause")
 			KEY_H: action("resume" if modal=="help" else "help")
-			KEY_SPACE, KEY_ENTER: action("play" if modal=="menu" else "launch")
+			KEY_SPACE, KEY_ENTER: action(("continue" if has_save else "play") if modal=="menu" else "launch")
 			KEY_1, KEY_2, KEY_3, KEY_4, KEY_5: action(Game.TYPES.keys()[event.keycode-KEY_1])
 			KEY_U: action("upgrade")
 			KEY_I: action("alternate")

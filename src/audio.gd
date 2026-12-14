@@ -1,5 +1,9 @@
 extends Node
-## One-shot foley and traffic alerts. Synthesize once, then play cached PCM.
+## One-shot foley, traffic alerts and the two synchronized score arrangements.
+const THEMES := [
+	preload("res://art/music/windlass.ogg"),
+	preload("res://art/music/cut_loose.ogg"),
+]
 const RATE := 18000
 const COOLDOWN_MS := {
 	"flare": 195, "winch": 195, "repeater": 85, "arc": 145, "mortar": 185,
@@ -20,20 +24,37 @@ var _muted := false
 var _rng := RandomNumberGenerator.new()
 var _mix := PackedFloat32Array()
 
+var _score := AudioStreamSynchronized.new()
+var _music := AudioStreamPlayer.new()
+var _music_level := 65
+var _effects_level := 85
+var _phase := ""
+var _paused := false
+var _blend := 0.0
+var _gain := 0.0
+
 
 func _ready() -> void:
 	_rng.seed = 583
 	for i in 12:
 		var player := AudioStreamPlayer.new()
-		player.volume_db = -9.0
 		add_child(player)
 		_players.append(player)
 	# Reserve a voice for each telegraph even in a dense blast sequence.
 	for cue in _owners:
 		var alert := AudioStreamPlayer.new()
-		alert.volume_db = -9.0
 		add_child(alert)
 		_alerts[cue] = alert
+
+	# A single playback clock keeps both arrangements in the same bar
+	# through quick restarts, speed changes, long builds and trips to settings.
+	_score.stream_count = THEMES.size()
+	for i in THEMES.size():
+		_score.set_sync_stream(i, THEMES[i])
+	_score.set_sync_stream_volume(1, -100)
+	_music.stream = _score
+	add_child(_music)
+	set_levels(_music_level, _effects_level)
 
 	_controls()
 	_road()
@@ -41,12 +62,64 @@ func _ready() -> void:
 	_signals()
 
 
+func set_levels(music: int, effects: int) -> void:
+	_music_level = clampi(music, 0, 100)
+	_effects_level = clampi(effects, 0, 100)
+	var db := -9.0 + linear_to_db(maxf(0.00001, _effects_level / 100.0))
+	for player in _players:
+		player.volume_db = db
+	for alert in _alerts.values():
+		alert.volume_db = db
+	_apply_levels()
+
+
 func mute(muted: bool) -> void:
 	_muted = muted
-	if muted:
+	_apply_levels()
+
+
+func _apply_levels() -> void:
+	if _muted or _effects_level == 0:
 		reset_traffic()
 		for player in _players:
 			player.stop()
+	_music.stream_paused = _muted or _music_level == 0
+	_music.volume_db = _music_db()
+
+
+func _music_db() -> float:
+	return -6.0 + linear_to_db(maxf(.00001, _gain * _music_level / 100.0))
+
+
+func sync_music(phase: String, paused: bool) -> void:
+	_phase = phase
+	_paused = paused
+	if not _muted and _music_level > 0 and not _music.playing:
+		_music.play()
+
+
+func _process(delta: float) -> void:
+	if _muted or _music_level == 0 or _phase.is_empty():
+		return
+	# Fade between arrangements over two beats. Never pitch-shift the
+	# music when doubling speed. Only telegraphs follow the convoy clock.
+	var blend := move_toward(_blend, 1.0 if _phase == "wave" else 0.0, delta / 1.25)
+	if blend != _blend:
+		_blend = blend
+		var angle := _blend * PI * .5
+		_score.set_sync_stream_volume(0, linear_to_db(maxf(.00001, cos(angle))))
+		_score.set_sync_stream_volume(1, linear_to_db(maxf(.00001, sin(angle))))
+	# Keep the two-second winch and ram signals in front of the band.
+	var target := 1.0
+	if _phase in ["lost", "won"]:
+		target = .35
+	elif _paused and _phase != "menu":
+		target = .52
+	elif _owners.warning >= 0 or _owners.hook >= 0:
+		target = .6
+	if _gain != target:
+		_gain = move_toward(_gain, target, delta * (5.0 if target < _gain else 1.35))
+		_music.volume_db = _music_db()
 
 
 func reset_traffic() -> void:
@@ -59,7 +132,7 @@ func reset_traffic() -> void:
 func sync_traffic(enemies: Array, speed: int, paused: bool) -> void:
 	# A collected or dropped wreck, pause or restart must silence the winch.
 	# If two Pickers hook at once, follow whichever is closest to towing.
-	if paused or _muted:
+	if paused or _muted or _effects_level == 0:
 		reset_traffic()
 		return
 	var picker := -1
@@ -95,7 +168,7 @@ func _follow(cue: String, owner: int, elapsed: float, speed: int) -> void:
 
 func play(cue: String) -> void:
 	var now := Time.get_ticks_msec()
-	if _muted or not _clips.has(cue) or now < _next.get(cue, 0):
+	if _muted or _effects_level == 0 or not _clips.has(cue) or now < _next.get(cue, 0):
 		return
 	if cue in _alerts:
 		var alert := _alerts[cue]

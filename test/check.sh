@@ -28,6 +28,8 @@ run_suite test/road_guide_test.gd
 run_suite test/stress_test.gd
 run_suite test/balance_test.gd
 run_suite test/audio_test.gd
+run_suite test/profile_test.gd
 run_suite test/scene_test.gd
+run_suite test/shell_test.gd
 run_godot --quit-after 90
 echo 'Startup passed'
