@@ -1,6 +1,6 @@
 extends SceneTree
 const Game=preload("res://src/game.gd")
-const Map=preload("res://src/map.gd")
+var Map := preload("res://src/map.gd").new()
 const Defense=preload("res://test/defense.gd")
 ## Additional parameter sweep. Run with -s test/openings.gd -- rounded
 const openings={

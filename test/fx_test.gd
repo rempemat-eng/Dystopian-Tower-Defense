@@ -2,7 +2,7 @@ extends SceneTree
 ## Test projection and animation contracts without opening a display.
 const Fx = preload("res://src/fx.gd")
 const Game = preload("res://src/game.gd")
-const Map = preload("res://src/map.gd")
+var Map := preload("res://src/map.gd").new()
 
 class Meter extends Node2D:
 	const SCRAP_POSITION := Vector2(164,23)

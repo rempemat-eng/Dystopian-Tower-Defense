@@ -10,20 +10,20 @@ const FONT = preload("res://art/fonts/barlow-condensed.ttf")
 func _draw():
 	var game = app.game
 	if app.modal!="": return
-	if game.phase=="build" and "k" in Game.WAVES[game.wave-1].formation:
+	if game.phase=="build" and "k" in game.waves[game.wave-1].formation:
 		_flight_path(game.wave)
 	if app.spilling:
 		if app.on_board(app.cursor):
 			var point:=Map.ground(app.cursor-position)
-			var valve:=Map.valve(point)
+			var valve:int=game.map.valve(point)
 			if valve>=0:
-				var center:=Map.screen(Map.road[valve])
+				var center:=Map.screen(game.map.road[valve])
 				_range(center,Game.VALVE_RADIUS,ICE,false)
 				var pos:=center+Vector2(-76,59)
 				draw_rect(Rect2(pos,Vector2(152,23)),Color("33232a"))
 				draw_string(FONT,pos+Vector2(0,17),"VALVE   /   5.5 m    •    10 s",HORIZONTAL_ALIGNMENT_CENTER,152,16,ICE)
 			else:
-				_range(app.cursor-position,Game.SPILL_RADIUS,ICE if Map.spill_site(point) else Color("ff4b48"),false)
+				_range(app.cursor-position,Game.SPILL_RADIUS,ICE if game.map.spill_site(point) else Color("ff4b48"),false)
 		return
 	if not app.dragging and app.wreck_at(app.cursor): return
 	var tower:Dictionary = game.tower_at(app.selected)
@@ -47,7 +47,7 @@ func _range(p:Vector2,radius:float,c:Color,clip:bool):
 	var blocked:=false
 	for i in 121:
 		var dir:=Vector2.from_angle(TAU*i/120.)
-		var reach:=Map.sight_limit(origin,dir,radius) if clip else radius
+		var reach:float=app.game.map.sight_limit(origin,dir,radius) if clip else radius
 		if reach<radius: blocked=true
 		points.append(p+dir*reach*Map.SCALE)
 	if not Geometry2D.triangulate_polygon(points).is_empty():
@@ -67,7 +67,7 @@ func _range(p:Vector2,radius:float,c:Color,clip:bool):
 	draw_set_transform(Vector2.ZERO)
 
 func _flight_path(wave:int):
-	var path:=Map.ridge if wave>=8 else Map.sky
+	var path:Array=app.game.map.ridge if wave>=app.game.map.high_from else app.game.map.sky
 	for i in range(1,path.size()-2,3):
 		var a:=Map.screen(path[i])
 		var dir:=a.direction_to(Map.screen(path[i+1]))

@@ -1,6 +1,6 @@
 extends Node3D
 ## Modelled sandstone, asphalt, wash, salvage and dry brush, all in world space.
-const Map = preload("res://src/map.gd")
+static var Map := preload("res://src/map.gd").new()
 const Batch = preload("res://src/props.gd")
 const UP = Vector3.UP
 var rng := RandomNumberGenerator.new()

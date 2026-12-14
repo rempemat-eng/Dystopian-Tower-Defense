@@ -269,13 +269,14 @@ func _skid(p: Vector2, t: float, rush: bool) -> void:
 		_puff(loc, 4+t*7, Color(SAND if i%2 else EARTH,(1-t)*.64))
 
 # Follow metres of spline, not a tangent through the centre of a hairpin.
-static func _route_marks(segment: int, progress: float) -> Array[Vector2]:
+static func _route_marks(segment: int, progress: float, road:Array=[]) -> Array[Vector2]:
 	var result: Array[Vector2] = []
+	if road.is_empty():road=Map.new().road
 	var travel := 0.0
 	var mark := 1.45 + progress*.9
-	for i in range(segment,Map.road.size()-1):
-		var a:Vector2 = Map.road[i]
-		var b:Vector2 = Map.road[i+1]
+	for i in range(segment,road.size()-1):
+		var a:Vector2 = road[i]
+		var b:Vector2 = road[i+1]
 		var length := a.distance_to(b)
 		if mark <= travel+length:
 			var center := a.move_toward(b,mark-travel)
@@ -289,7 +290,7 @@ static func _route_marks(segment: int, progress: float) -> Array[Vector2]:
 
 func _outrun(e: Dictionary, time: float) -> void:
 	var preparing:bool = e.warning > 0
-	var marks := _route_marks(e.segment,fmod(time*(2 if preparing else 5),1.))
+	var marks := _route_marks(e.segment,fmod(time*(2 if preparing else 5),1.),app.game.map.route(e.get("grade",0)))
 	var paint := GOLD if preparing else BRAKE
 	for i in range(0,marks.size(),2):
 		var p := marks[i]
@@ -555,11 +556,12 @@ func _wash(spill: Dictionary, time: float) -> void:
 	draw_arc(Vector2.ZERO,radius,0,TAU,64,Color(WATER,.66*alpha),2)
 	draw_arc(Vector2.ZERO,radius,-PI/2,TAU*remaining-PI/2,64,Color(FOAM,alpha),2)
 	draw_set_transform(Vector2.ZERO)
-	for i in range(0,Map.road.size()-1,2):
-		var point:Vector2 = Map.road[i]
+	var road:Array=app.game.map.road
+	for i in range(0,road.size()-1,2):
+		var point:Vector2 = road[i]
 		if center.distance_squared_to(point) >= reach*reach:
 			continue
-		var dir := point.direction_to(Map.road[i+1])
+		var dir := point.direction_to(road[i+1])
 		var swell := fmod(time*1.7+i*.296,1.)
 		var scale := (1-swell)*alpha
 		var a := Map.screen(point)+PERSPECTIVE*dir.orthogonal()*sin(i*4.31)*(26-5*swell)

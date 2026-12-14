@@ -2,7 +2,7 @@ extends SceneTree
 ## Use a dedicated, disposable path. Never touch the player's real profile.
 const Profile = preload("res://src/profile.gd")
 const Game = preload("res://src/game.gd")
-const Map = preload("res://src/map.gd")
+var Map := preload("res://src/map.gd").new()
 var path := "user://dustline-test-%d-%d.json" % [OS.get_process_id(), Time.get_ticks_usec()]
 var checks := 0
 var failed := 0

@@ -1,5 +1,5 @@
 extends "res://src/combat.gd"
-## Deadwater Pass. Movement, transactions and combat all share a fixed 60 Hz clock.
+## Convoy simulation. Movement, transactions and combat all share a fixed 60 Hz clock.
 const Map = preload("res://src/map.gd")
 const START_SCRAP := 160
 const STAR_WATER := 10
@@ -19,41 +19,12 @@ const VALVE_SECONDS := 10.0
 const SHOULDER_SPEED := 1.40
 const DELAY_LIMIT := 12.0
 const HEAVIES := ["hauler", "crawler", "boss"]
-const CONVOY := {
-	"b": {"type": "bike", "hp": 48, "speed": 4.3, "length": 1.2, "reward": 1, "damage": 1},
-	"r": {"type": "buggy", "hp": 84, "speed": 3.2, "length": 1.45, "reward": 2, "damage": 2},
-	"h": {"type": "hauler", "hp": 160, "speed": 2.55, "length": 2.0, "reward": 0, "damage": 3},
-	"s": {"type": "scrapper", "hp": 78, "speed": 3.8, "length": 1.4, "reward": 2, "damage": 2},
-	"k": {"type": "kite", "hp": 39, "speed": 3.7, "length": 1.4, "reward": 2, "damage": 1},
-	"c": {"type": "crawler", "hp": 122, "speed": 2.9, "length": 2.0, "reward": 3, "damage": 3},
-	"X": {"type": "boss", "hp": 540, "speed": 2.2, "length": 2.6, "reward": 50, "damage": 20}
-}
-
-# A space separates road trains. Gaps are measured from the last departure,
-# so a jam at the gate cannot compress the next train into an instant spawn.
-const WAVES := [
-	{"name":"First shift", "scale":0.75, "spacing":1.15, "gap":5.3,
-		"formation":"bbb rbb rbbb brbrb rrbbb rbbbr"},
-	{"name":"Water carriers", "scale":0.91, "spacing":1.0, "gap":5.5,
-		"formation":"hrbb hsbbr rbrbbb brbrb rrbbr hrbbrr"},
-	{"name":"Hook and haul", "scale":1.23, "spacing":0.9, "gap":5.4,
-		"formation":"hrbsb rrbbhs rrbrsb hbsbbrr brrrsb rsbbrrb"},
-	{"name":"Crosswinds", "scale":1.58, "spacing":0.83, "gap":5.5,
-		"formation":"rkkbb hrkrbb rkkkbb rrsbbr hrkkrr kkbbrs hrbbkkb"},
-	{"name":"Loose ground", "scale":2.16, "spacing":0.81, "gap":5.2,
-		"formation":"crrbb hsrckk hbbbrc ccrbbbr rrscbbr kkrccbb hcrbbrs"},
-	{"name":"Shoulder run", "scale":2.97, "spacing":0.76, "gap":5.2,
-		"formation":"hbbbbbb rkkbbbb rrrbsbc hrcbbbb kkbbbbb brbrbsc ccrbbbb hrbbhbb"},
-	{"name":"Tailback", "scale":5.12, "spacing":0.71, "gap":5.2,
-		"formation":"hrrhbb crrrhrb brrbssb rrccrkk hrrbrbb crrhssr rkkcrrb hrbbrrc"},
-	{"name":"Breaker yard", "scale":7.78, "spacing":0.67, "gap":5.0,
-		"formation":"hhsrrbb ccrkkkkbr rrrcrrhs bbrrc rrsrrcc hrrssbr ckrhbbk rrccrrsb"},
-	{"name":"Dust ceiling", "scale":10.3, "spacing":0.64, "gap":4.8,
-		"formation":"bbbbhrr kkkkkbb rsccrrrc hhrsbbr kkkkkbb ccrrrrbb kkkrbbb hsrrrhbrc"},
-	{"name":"The toll road", "scale":7.72, "spacing":0.64, "gap":4.7,
-		"formation":"hhscrrb kkkbbbr rrrrscc rrhkkkbb crrbrsb brrhXrrh ccckksr rhrrbbkk"}
-]
-
+# Public aliases keep the original replay fixtures pinned to the Pass.
+const CONVOY=Map.Pass.CONVOY
+const WAVES=Map.Pass.WAVES
+var waves:Array
+var convoy:Dictionary
+var stop:=0
 const LEAK_NAMES := {
 	"bike": "Runner", "buggy": "Buggy", "hauler": "Bowser", "scrapper": "Picker",
 	"kite": "Glider", "crawler": "Auger", "boss": "Toll collector"
@@ -71,7 +42,7 @@ var charged := true
 var spill := {}
 var remaining: int:
 	get:
-		var formation: String = WAVES[wave - 1].formation
+		var formation: String = waves[wave - 1].formation
 		return enemies.size() + formation.substr(_cursor).replace(" ", "").length()
 
 var _distances: Array[float] = [0.0]
@@ -82,12 +53,13 @@ var _elapsed := 0.0
 var _spawn_in := 0.0
 
 
-func _init() -> void:
-	# Movement follows arc length, independent of the spline's sample density.
-	for i in range(1, Map.road.size()):
-		_distances.append(_distances.back() + Map.road[i - 1].distance_to(Map.road[i]))
-	_place(Map.start_site, "repeater")
-
+func _init(index:=0, custom:Dictionary={}) -> void:
+	stop=index
+	map=Map.new(index,custom)
+	waves=map.waves
+	convoy=map.convoy
+	_distances=map.distances
+	_place(map.start_site, "repeater")
 
 func _place(pos: Vector2, type: String) -> void:
 	var tower := {
@@ -113,7 +85,7 @@ func tower_at(id: int) -> Dictionary:
 
 
 func can_build(pos: Vector2) -> bool:
-	if not _active() or not pos.is_finite() or not Map.buildable(pos):
+	if not _active() or not pos.is_finite() or not map.buildable(pos):
 		return false
 	for tower in towers:
 		if pos.distance_to(Vector2(tower.x, tower.z)) < TOWER_SPACING - 0.000001:
@@ -196,13 +168,13 @@ func set_priority(id: int, choice: String) -> bool:
 
 
 func use_spill(point: Vector2) -> bool:
-	if phase != "wave" or water <= 1 or not charged or not Map.spill_site(point):
+	if phase != "wave" or water <= 1 or not charged or not map.spill_site(point):
 		return false
 	charged = false
 	water -= 1
-	var site:=Map.valve(point)
+	var site:=map.valve(point)
 	var duration:=VALVE_SECONDS if site>=0 else SPILL_SECONDS
-	if site>=0: point=Map.road[site]
+	if site>=0: point=map.road[site]
 	spill = {"x":point.x,"z":point.y,"time":duration,"duration":duration,
 		"radius":VALVE_RADIUS if site>=0 else SPILL_RADIUS}
 	_signal("spill",spill,1)
@@ -312,9 +284,9 @@ func collect(id: int) -> bool:
 
 func _position(enemy: Dictionary) -> void:
 	if enemy.get("type","")=="kite":
-		var d:float=enemy.distance/Map.glide_ratio(wave)
-		var distances:=Map.ridge_distances if wave>=8 else Map.sky_distances
-		var path:=Map.ridge if wave>=8 else Map.sky
+		var d:float=enemy.distance/map.glide_ratio(wave)
+		var distances:=map.ridge_distances if wave>=map.high_from else map.sky_distances
+		var path:=map.ridge if wave>=map.high_from else map.sky
 		var i:=clampi(distances.bsearch(d)-1,0,path.size()-2)
 		var p:=path[i].lerp(path[i+1],inverse_lerp(distances[i],distances[i+1],d))
 		enemy.x=p.x
@@ -323,7 +295,7 @@ func _position(enemy: Dictionary) -> void:
 		return
 	while _distances[enemy.segment + 1] < enemy.distance:
 		enemy.segment += 1
-	var road := Map.road
+	var road := map.road
 	var i: int = enemy.segment
 	var t: float = (enemy.distance - _distances[i]) / (_distances[i + 1] - _distances[i])
 	var point: Vector2 = road[i].lerp(road[i + 1], t)
@@ -339,22 +311,22 @@ static func _gap(a: Dictionary, b: Dictionary) -> float:
 
 
 func _spawn() -> void:
-	var config: Dictionary = WAVES[wave - 1]
+	var config: Dictionary = waves[wave - 1]
 	var formation: String = config.formation
 	if _cursor == formation.length():
 		return
 	_spawn_in -= TICK
 	if _spawn_in > 0:
 		return
-	var unit: Dictionary = CONVOY[formation[_cursor]]
+	var unit: Dictionary = convoy[formation[_cursor]]
 	# The newest arrival may have overtaken a larger, slower unit at the gate.
 	for i in range(enemies.size()-1,-1,-1):
 		var rear := enemies[i]
 		if rear.distance > 3.0: break
 		if (unit.type=="kite") != (rear.type=="kite"): continue
-		if unit.type=="kite" and rear.distance<_gap(rear,unit)*Map.glide_ratio(wave): return
+		if unit.type=="kite" and rear.distance<_gap(rear,unit)*map.glide_ratio(wave): return
 		if rear.distance < _gap(rear,unit): return
-	var hp := roundi(unit.hp * config.scale)
+	var hp := maxi(1,roundi(unit.hp * config.scale))
 	_make_enemy(unit,hp)
 	_cursor += 1
 	_spawn_in = config.spacing
@@ -424,7 +396,7 @@ func _drive(e: Dictionary) -> float:
 	# Control effects have a finite budget per chassis. Queue spacing remains
 	# physical, but an exhausted front vehicle cannot be slowed again.
 	var pace:float=e.speed
-	if wave>=6 and e.type=="bike" and e.weave>.6: pace*=SHOULDER_SPEED
+	if wave>=map.shoulder_run and e.type=="bike" and e.weave>.6: pace*=SHOULDER_SPEED
 	if e.delay >= DELAY_LIMIT and e.type != "scrapper":
 		return pace
 	var factor:float = 0.30 if wet else 1.0
@@ -519,7 +491,7 @@ func _move() -> void:
 		var next: float = e.distance + e.velocity*TICK
 		if e.has("brake_owner"):
 			_credit_braking(e, bike if e.type == "bike" else ahead)
-		if e.type=="kite": next=e.distance+e.velocity*Map.glide_ratio(wave)*TICK
+		if e.type=="kite": next=e.distance+e.velocity*map.glide_ratio(wave)*TICK
 		if e.type == "bike":
 			# Riders can pass trucks, but share one narrow shoulder with other riders.
 			if bike: next = clampf(bike.distance-_gap(e,bike),e.distance,next)
@@ -527,7 +499,7 @@ func _move() -> void:
 			var lane := 0.0
 			for other in enemies:
 				if other.type not in ["bike","kite"] and absf(e.distance-other.distance)<2.7:
-					lane = 0.98
+					lane = map.shoulder
 					break
 			e.weave = move_toward(e.weave,lane,4.2*TICK)
 		elif e.type != "kite":
@@ -542,7 +514,7 @@ func _move() -> void:
 		if next < _distances.back():
 			_position(e)
 			if e.type=="crawler":
-				e.burrowed = e.exposed <= 0 and Map.soft(e.segment)
+				e.burrowed = e.exposed <= 0 and map.soft(e.segment)
 			if e.tow >= 0:
 				var w := _wreck(e.tow)
 				# Reel the wreck past one side of the Picker and keep its badge
@@ -562,7 +534,7 @@ func _move() -> void:
 			_signal("theft",w,w.value)
 		last_leak = LEAK_NAMES[escaped.type]
 		water = maxi(0,water-escaped.damage)
-		var end:Vector2 = Map.road.back()
+		var end:Vector2 = map.road.back()
 		_signal("leak",{"x":end.x,"z":end.y},escaped.damage)
 		events.back().type = escaped.type
 
@@ -586,7 +558,7 @@ func _kill(enemy: Dictionary) -> void:
 func _finish_wave() -> void:
 	# Between trains the player may still click loose wrecks. Terminal
 	# states never sell them, even if a stale tow is still attached.
-	if not water or wave == WAVES.size():
+	if not water or wave == waves.size():
 		pickups.discarded += wrecks.size()
 		wrecks.clear()
 	else:
@@ -601,7 +573,7 @@ func _finish_wave() -> void:
 	_elapsed = 0.0
 	if not water:
 		phase = "lost"
-	elif wave == WAVES.size():
+	elif wave == waves.size():
 		phase = "won"
 	else:
 		phase = "build"
@@ -626,7 +598,7 @@ func step(dt: float) -> void:
 			break
 		for tower in towers: _shoot(tower)
 		if wrecks: _reel()
-		if enemies.is_empty() and _cursor == WAVES[wave-1].formation.length():
+		if enemies.is_empty() and _cursor == waves[wave-1].formation.length():
 			_finish_wave()
 
 
@@ -686,8 +658,12 @@ func run_summary() -> Dictionary:
 		best = _leading_tower(best, tower)
 	var stars := 0
 	if phase == "won":
-		stars = 1 + int(water >= STAR_WATER) + int(pickups.saved >= STAR_WRECKS)
+		stars = 1 + int(water >= map.star_water) + int(challenge_met())
 	return {
 		"stars": stars, "saved": pickups.saved, "stolen": pickups.stolen, "crushed": pickups.crushed,
 		"lost": pickups.stolen + pickups.crushed + pickups.discarded, "last_leak": last_leak, "best": best
 	}
+
+
+func challenge_met() -> bool:
+	return map.challenge=="salvage" and pickups.saved>=map.goal

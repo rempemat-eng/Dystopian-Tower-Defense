@@ -2,7 +2,7 @@ extends SceneTree
 ## Geometry and clock checks without a display or a GPU.
 const Terrain = preload("res://src/terrain.gd")
 const Ambient = preload("res://src/ambient.gd")
-const Map = preload("res://src/map.gd")
+var Map := preload("res://src/map.gd").new()
 var checks := 0
 var failures := 0
 

@@ -1,6 +1,6 @@
 extends SceneTree
 ## Play the opening using only the public play controls and board clicks.
-const Map=preload("res://src/map.gd")
+var Map := preload("res://src/map.gd").new()
 var checks:=0
 var failures:=0
 var app

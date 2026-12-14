@@ -58,7 +58,7 @@ func _ready():
 	world.add_child(preload("res://src/terrain.gd").new())
 	world.add_child(preload("res://src/soft_ground.gd").new())
 	world.add_child(dust)
-	for item in Map.SCENERY:
+	for item in Map.Pass.SCENERY:
 		var model:Node3D
 		if item[0] in ["pole","wreck","boiler","valve","buoy","yard","derrick"]:
 			model = preload("res://src/scenery.gd").new()

@@ -1,6 +1,6 @@
 extends Node3D
 ## All roadway warnings and spill hardware are part of a single static mesh.
-const Map = preload("res://src/map.gd")
+static var Map := preload("res://src/map.gd").new()
 const Batch = preload("res://src/props.gd")
 const STEEL := Color("343039")
 const INK := Color("1d202d")

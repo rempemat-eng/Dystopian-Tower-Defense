@@ -1,6 +1,6 @@
 extends SceneTree
 ## Integration smoke test with the same input events and scene used for play.
-const Map = preload("res://src/map.gd")
+var Map := preload("res://src/map.gd").new()
 var app
 var checks := 0
 var failed := 0

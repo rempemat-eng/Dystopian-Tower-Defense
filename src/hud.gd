@@ -332,9 +332,9 @@ func _counter(x:int,caption:String,value:int,tint:Color):
 # road and entries waiting at the gate both count toward the live total.
 func lineup_counts() -> Dictionary:
 	var counts:={}
-	var pending:String=Game.WAVES[app.game.wave-1].formation.substr(app.game._cursor)
-	for key in Game.CONVOY:
-		counts[Game.CONVOY[key].type]=pending.count(key)
+	var pending:String=game.waves[app.game.wave-1].formation.substr(app.game._cursor)
+	for key in game.convoy:
+		counts[game.convoy[key].type]=pending.count(key)
 	if not app.tutor.practicing():
 		for unit in app.game.enemies:
 			counts[unit.type]+=1
@@ -357,13 +357,13 @@ func top_bar():
 		slab(receipt,Color("ffd07c29"))
 	nut(SCRAP_HUB.x,SCRAP_HUB.y,12,GOLD)
 	_counter(246,"SCRAP",_display.y,GOLD)
-	var wave:Dictionary=Game.WAVES[game.wave-1]
+	var wave:Dictionary=game.waves[game.wave-1]
 	var lineup:=[]
 	var remaining:=lineup_counts()
-	for i in Game.CONVOY.size():
-		var code:String=Game.CONVOY.keys()[i]
+	for i in game.convoy.size():
+		var code:String=game.convoy.keys()[i]
 		if code in wave.formation:
-			lineup.append([i,remaining[Game.CONVOY[code].type]])
+			lineup.append([i,remaining[game.convoy[code].type]])
 	# Keep the full roster legible at maximum size by tightening the spacing.
 	_space(Vector2(688,0),ui_zoom())
 	var pitch:=54 if _large() else 72
@@ -376,9 +376,9 @@ func top_bar():
 	var start:=left+(13 if _large() else 30)
 	if not _large():
 		box(left+17,6,4,27,IVORY)
-		for j in Game.WAVES.size():
+		for j in game.waves.size():
 			box(left+116+j*5,9,3,7,GOLD if j<game.wave else STAMP)
-	label(start,18,"WAVE  %02d / %02d"%[game.wave,Game.WAVES.size()],15,CHALK,-1,heavy)
+	label(start,18,"WAVE  %02d / %02d"%[game.wave,game.waves.size()],15,CHALK,-1,heavy)
 	label(start,36,wave.name.to_upper(),16 if _large() else 17,CHALK,-1,heavy)
 	var x:=left+span-15
 	for entry in lineup:
@@ -468,7 +468,7 @@ func dock():
 		label(x+34,700,"LOSE %d SCRAP"%unclaimed_value() if unclaimed else "SPACE",15,STAMP,w-34)
 	else:
 		_enamel(Rect2(x,651,w,65),IRON)
-		var count:int=Game.WAVES[game.wave-1].formation.replace(" ","").length()
+		var count:int=game.waves[game.wave-1].formation.replace(" ","").length()
 		slab(Rect2(x+9,660,w-18,33),WELL)
 		label(x+11,684,"%02d / %02d"%[game.remaining,count],22,CHALK,80,heavy)
 		label(x+88,682,"REMAIN",15,IVORY,w-99)
@@ -570,9 +570,9 @@ func hint():
 	var wreck:Dictionary = app.wreck_at(app.cursor)
 	if key.begins_with("enemy"):
 		var id:=int(key.right(1))
-		var spec:Dictionary=Game.CONVOY.values()[id]
-		var wave:Dictionary=Game.WAVES[game.wave-1]
-		msg="%s    /    %d of %d left    /    %d HP    /    %d water      •      %s"%[NAMES[id],lineup_counts()[spec.type],wave.formation.count(Game.CONVOY.keys()[id]),roundi(spec.hp*wave.scale),spec.damage,BEHAVIOR[id]]
+		var spec:Dictionary=game.convoy.values()[id]
+		var wave:Dictionary=game.waves[game.wave-1]
+		msg="%s    /    %d of %d left    /    %d HP    /    %d water      •      %s"%[NAMES[id],lineup_counts()[spec.type],wave.formation.count(game.convoy.keys()[id]),roundi(spec.hp*wave.scale),spec.damage,BEHAVIOR[id]]
 	elif key in TYPES:
 		var t:Dictionary=Game.TYPES[key]
 		msg=t.description+"     /     "+performance(Game.stats(key,1))
@@ -603,7 +603,7 @@ func hint():
 		var t:Dictionary=game.tower_at(app.selected)
 		msg=priority_hint(t)+"Then first, last, strongest or weakest by current HP"
 	elif key=="launch":
-		msg="Space    /    Send wave %02d    •    %s"%[game.wave,Game.WAVES[game.wave-1].name]
+		msg="Space    /    Send wave %02d    •    %s"%[game.wave,game.waves[game.wave-1].name]
 		if game.wrecks:
 			msg="Starting now discards %d scrap. Click each wreck to recover it first."%unclaimed_value()
 			tint=ORANGE
@@ -619,10 +619,10 @@ func hint():
 		msg="Click the road to release 1 water    /    Esc to cancel"
 		tint=GOLD
 		if app.on_board(app.cursor):
-			if Map.valve(point)>=0:
+			if game.map.valve(point)>=0:
 				msg="Valve    /    %.1f m for %.0f s    /    Click to spend 1 water    •    Esc to cancel"%[Game.VALVE_RADIUS,Game.VALVE_SECONDS]
 				tint=ICE
-			elif Map.spill_site(point):
+			elif game.map.spill_site(point):
 				msg="Road    /    %.0f m for %.0f s    /    Aim at blue grates for %.1f m and %.0f s    •    Esc to cancel"%[Game.SPILL_RADIUS,Game.SPILL_SECONDS,Game.VALVE_RADIUS,Game.VALVE_SECONDS]
 			else:
 				msg="Choose a point on the road    /    Esc to cancel"
@@ -636,7 +636,7 @@ func hint():
 			msg="Place %s    /    %d scrap    •    Esc to cancel"%[Game.TYPES[app.chosen].name,Game.TYPES[app.chosen].cost]
 			tint=ICE
 		else:
-			msg=Map.reason(point)
+			msg=game.map.reason(point)
 			if not msg: msg="Too close to another tower"
 			tint=ORANGE
 	elif game.phase=="build" and game.wrecks:
@@ -657,7 +657,7 @@ func hint():
 		var slide:=sin(PI*.5*clampf(minf(app.wave_intro,1.55-app.wave_intro)/.24,0,1))
 		var y:float=-6+slide*68
 		if y<=45:return
-		var wave:Dictionary = Game.WAVES[game.wave-1]
+		var wave:Dictionary = game.waves[game.wave-1]
 		var caption:="WAVE  %02d    /    %s    /    %d VEHICLES"%[game.wave,wave.name.to_upper(),wave.formation.replace(" ","").length()]
 		var width:=font.get_string_size(caption,HORIZONTAL_ALIGNMENT_LEFT,-1,20).x+52
 		slab(Rect2(640-width/2,y,width,36),INK)
@@ -679,8 +679,8 @@ func button(key,x,y,w,msg,primary:=false):
 
 func field_notes() -> Array:
 	return [
-		["PROTECT THE DEPOT","Hold %d waves. Kills, marks and salvage earn scrap."%Game.WAVES.size(),
-			"Waves 1–%d pay %d each. Keep water above zero."%[Game.WAVES.size()-1,Game.CLEAR_BONUS]],
+		["PROTECT THE DEPOT","Hold %d waves. Kills, marks and salvage earn scrap."%game.waves.size(),
+			"Waves 1–%d pay %d each. Keep water above zero."%[game.waves.size()-1,Game.CLEAR_BONUS]],
 		["READ THE QUEUE","Packed traffic takes %d%% more blast damage."%roundi((Game.JAM_MULTIPLIER-1)*100),
 			"Amber below HP tracks lost time. At %.0f s, heat"%Game.DELAY_LIMIT,
 			"signals slow immunity. Hover to check the limit."],
@@ -700,7 +700,7 @@ func guide():
 	button("resume",963,71,118,"BACK")
 	for i in NAMES.size():
 		var y:=124+i*66
-		var spec:Dictionary=Game.CONVOY.values()[i]
+		var spec:Dictionary=game.convoy.values()[i]
 		if i%2==0: box(196,y,456,65,WELL)
 		portrait(5+i,196,y,65)
 		var heading:String=NAMES[i].to_upper()
@@ -845,7 +845,7 @@ func _gauge(p:Vector2,amount:int,progress:float):
 
 func pause_panel():
 	_fascia(Rect2(286,127,708,466),"PAUSED","DEADWATER PASS")
-	var wave:Dictionary=Game.WAVES[game.wave-1]
+	var wave:Dictionary=game.waves[game.wave-1]
 	var status:="BUILD" if game.phase=="build" else "%d LEFT"%game.remaining
 	label(311,243,"WAVE  %02d     /     %s"%[game.wave,status],18,IVORY,279)
 	label(311,276,wave.name.to_upper(),29,CHALK,279,heavy)
@@ -904,8 +904,8 @@ func _earnings():
 	label(913,444,str(game.scrap),21,GOLD,94,heavy)
 
 func _rating(won:bool):
-	var goals:=["HOLD THE DEPOT","KEEP %d WATER"%Game.STAR_WATER,"SAVE %d WRECKS"%Game.STAR_WRECKS]
-	var earned:=[won,won and game.water>=Game.STAR_WATER,won and _summary.saved>=Game.STAR_WRECKS]
+	var goals:=["HOLD THE DEPOT","KEEP %d WATER"%game.map.star_water,game.map.objective]
+	var earned:=[won,won and game.water>=game.map.star_water,won and game.challenge_met()]
 	for i in 3:
 		var x:=240+i*269
 		var p:=Vector2(x+29,502)
@@ -918,9 +918,9 @@ func _rating(won:bool):
 func outcome():
 	var won:bool=app.modal=="won"
 	var caption:="DEPOT HELD" if won else "DEPOT DRY"
-	var stamp:="WAVE  %02d    /    %02d"%[game.wave,Game.WAVES.size()]
+	var stamp:="WAVE  %02d    /    %02d"%[game.wave,game.waves.size()]
 	_fascia(Rect2(205,73,870,574),caption,stamp,IVORY if won else RUST)
-	var line:="Deadwater Pass    /    %d of 3 stars"%_summary.stars if won else "0 stars    /    Last through the gate    /    %s"%_summary.last_leak
+	var line:String="%s    /    %d of 3 stars"%[game.map.title,_summary.stars] if won else "0 stars    /    Last through the gate    /    %s"%_summary.last_leak
 	label(238,181,line,20,CHALK)
 	label(713,181,"WINS   %d     /     BEST WATER   %02d"%[app.record.wins,app.record.best_water],17,SUB,318)
 	box(240,194,795,1,EDGE)
@@ -943,8 +943,8 @@ func outcome():
 
 func confirm():
 	_fascia(Rect2(278,206,724,308),"REPLACE CHECKPOINT?","DEADWATER PASS")
-	var stage:int=clampi(app.save_wave,1,Game.WAVES.size())
-	label(319,333,"WAVE  %02d     /     %s"%[stage,Game.WAVES[stage-1].name.to_upper()],25,GOLD,-1,heavy)
+	var stage:int=clampi(app.save_wave,1,game.waves.size())
+	label(319,333,"WAVE  %02d     /     %s"%[stage,game.waves[stage-1].name.to_upper()],25,GOLD,-1,heavy)
 	label(319,368,"Starting over replaces this run with a fresh build on wave 1.",21,CHALK,-1,book)
 	label(319,396,"Your best results stay on file.",20,SUB,-1,book)
 	button("resume",319,433,315,"KEEP CURRENT RUN",true)

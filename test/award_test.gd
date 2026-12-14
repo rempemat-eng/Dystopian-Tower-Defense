@@ -3,7 +3,7 @@ extends SceneTree
 ## projected bonuses or overlapping timers should be counted twice.
 const Game = preload("res://src/game.gd")
 const Profile = preload("res://src/profile.gd")
-const Map = preload("res://src/map.gd")
+var Map := preload("res://src/map.gd").new()
 var checks := 0
 var failures := 0
 

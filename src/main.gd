@@ -373,7 +373,7 @@ func click(p:Vector2,placing_only:=false):
 			transaction("build",game.towers.back(),-Game.TYPES[chosen].cost)
 			cancel()
 		else:
-			var why := Map.reason(pos)
+			var why := game.map.reason(pos)
 			note(why if why else "Too close to another tower","error")
 		return
 	var id := tower_at_pixel(p)

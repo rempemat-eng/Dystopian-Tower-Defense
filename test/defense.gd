@@ -2,7 +2,7 @@ extends RefCounted
 ## All commands go through the same API as a click. r/m/w/a/f followed by
 ## a map site buys a tower. u/v followed by its ID takes branch A/B or tier 3.
 const Game=preload("res://src/game.gd")
-const Map=preload("res://src/map.gd")
+var Map := preload("res://src/map.gd").new()
 const PLANS={
 	"Legacy":"w2 m3 r5 u2 v1 u3 a6 u3 u4 v5 f8 u6 u5 u1 u4 u6 u2 r9 v7 u7 m7 u8",
 	"Broker":"w2 u2 v1 m3 u3 u3 u1 f7 u4 u4 r6 u5 u5 m8 v6 u6 u2",
@@ -36,7 +36,7 @@ func buy():
 		var idx:=int(orders[0].substr(1))
 		if op in ["u","v"]:
 			if not g.upgrade(idx,int(op=="v")):break
-		elif not g.build(Map.sites[idx],TYPES[op]): break
+		elif not g.build(g.map.sites[idx],TYPES[op]): break
 		orders.remove_at(0)
 
 func prepare():

@@ -43,15 +43,15 @@ func launched():
 	for tower in g.towers: tower.cooldown=300.
 	app.game=g
 	# Place the practice load on the same center valve used in battle.
-	var bowser:=g._make_enemy(Game.CONVOY.h,1)
-	bowser.distance=g._distances[Map.SPILL_SITES[1]]
+	var bowser:=g._make_enemy(g.convoy.h,1)
+	bowser.distance=g._distances[app.game.map.SPILL_SITES[1]]
 	g._position(bowser)
 	g._kill(bowser)
 	g.events.clear()
-	driver=g._make_enemy(Game.CONVOY.s,Game.CONVOY.s.hp)
+	driver=g._make_enemy(g.convoy.s,g.convoy.s.hp)
 	driver.distance=bowser.distance-1.5
 	g._position(driver)
-	aim=Map.screen(Map.road[Map.SPILL_SITES[1]])
+	aim=Map.screen(app.game.map.road[app.game.map.SPILL_SITES[1]])
 	app.effects.clear()
 	step="hook"
 	age=0.
@@ -76,7 +76,7 @@ func click(point:Vector2):
 	var g:Game=app.game
 	if step=="rescue" and app.spilling:
 		var hit:=Map.ground(point-app.layer.position)
-		if Map.valve(hit)==Map.SPILL_SITES[1] and g.use_spill(hit):
+		if app.game.map.valve(hit)==app.game.map.SPILL_SITES[1] and g.use_spill(hit):
 			app.cancel()
 			step="take"
 			age=0.
@@ -143,7 +143,7 @@ func _draw():
 				_card("mortar")
 			else:
 				task="Click open sand. The marked spot covers two turns."
-			_focus(Map.screen(Map.sites[2]),34,GOLD)
+			_focus(Map.screen(app.game.map.sites[2]),34,GOLD)
 		"launch":
 			header="01   /   FIRST SHIFT"
 			task="Press Space or start the wave to meet the convoy."

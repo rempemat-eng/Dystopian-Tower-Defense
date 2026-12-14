@@ -1,7 +1,7 @@
 extends SceneTree
 ## Confirm the painted guide marks line up with the simulated road.
 const Guide = preload("res://src/soft_ground.gd")
-const Map = preload("res://src/map.gd")
+var Map := preload("res://src/map.gd").new()
 var checks := 0
 var failed := 0
 var points:PackedVector3Array

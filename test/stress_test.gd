@@ -1,7 +1,7 @@
 extends SceneTree
 
 const Game = preload("res://src/game.gd")
-const Map = preload("res://src/map.gd")
+var Map := preload("res://src/map.gd").new()
 var checks := 0
 var failed := 0
 
