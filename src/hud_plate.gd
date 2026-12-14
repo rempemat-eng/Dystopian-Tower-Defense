@@ -2,9 +2,9 @@ extends RefCounted
 ## Each stamped plate was over 35 separate draw commands, even with retained
 ## canvas items. Keep the paint, scratches and rolled edges in one 2D surface.
 ## The seed for wear is its actual HUD position, so adjacent cards still vary.
-const DARK:=Color("0d1315")
+const DARK:=Color("0b1417")
 const NICK:=Color("3b201986")
-const CHIP:=Color("d4e3db68")
+const CHIP:=Color("d4e3db34")
 var points:=PackedVector2Array()
 var colors:=PackedColorArray()
 var indices:=PackedInt32Array()
@@ -35,17 +35,17 @@ func make(r:Rect2,paint:Color,notch:int)->ArrayMesh:
 	var h:=r.size.y
 	_slab(r.position+Vector2(0,3),r.size,notch,DARK)
 	_slab(r.position,r.size,notch,paint.darkened(.49))
-	_slab(r.position,r.size-Vector2(0,2),notch,paint.lightened(.31))
+	_slab(r.position,r.size-Vector2(0,2),notch,paint.lightened(.16))
 	_slab(r.position+Vector2.ONE,r.size-Vector2(2,3),notch-1,paint)
-	_scratch(x+notch,y+h-5,w-2*notch,2,Color("29161032"))
+	_scratch(x+notch,y+h-4,w-2*notch,1,Color("29161032"))
 	# Rust sits under flaking enamel along the pressed lower lip.
 	# Keep the chips out of the stencil area, even on the smaller key caps.
 	var chip:=int(x+notch+2+fposmod(7*x+5*y,w-2*notch-16))
 	_face([Vector2(chip,y+h-3),Vector2(chip+1,y+h-5),Vector2(chip+6,y+h-6),
-		Vector2(chip+11,y+h-3)],Color("a85c3b94"))
-	_scratch(chip+1,y+h-5,4,1,CHIP)
+		Vector2(chip+11,y+h-3)],Color("a85c3b55"))
+	_scratch(chip+1,y+h-5,3,1,CHIP)
 	_scratch(chip+6,y+h-4,6,1,NICK)
-	for i in 6:
+	for i in 4:
 		var left:=int(x+6+fmod(i*19.0+x*1.7+y*.63,w-21))
 		var width:=2+i%4
 		_scratch(left,y+i%3,width,1,NICK)
@@ -53,7 +53,7 @@ func make(r:Rect2,paint:Color,notch:int)->ArrayMesh:
 		if i%2==0:
 			_scratch(left+3,y+h-3,i+1,1,NICK)
 			_scratch(left+1,y+2,i+2,1,CHIP)
-	for i in 3:
+	for i in 2:
 		var p:=Vector2(x+9+fmod(i*26.+y*.77+x*.69,w-28),y+5+fmod(6+i*7.55+x*1.8,h-12)).round()
 		_face([p,p+Vector2(5-i,-2),p+Vector2(5-i,-1),p+Vector2.DOWN],Color("11171a37"))
 		_scratch(p.x-2,p.y+1,1,1,NICK)

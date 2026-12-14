@@ -6,9 +6,9 @@ const heavy = preload("res://art/fonts/barlow-900.ttf")
 const book = preload("res://art/fonts/barlow-500.ttf")
 # Pressed steel, chalk stencils and red lead. Reserve gold for orders
 # and payment, and waterline green for the depot and its equipment.
-const INK = Color("1a2224")
-const DARK = Color("0d1315")
-const EDGE = Color("697472")
+const INK = Color("192629")
+const DARK = Color("0b1417")
+const EDGE = Color("637472")
 const PAPER = Color("ebe9df")
 const SUB = Color("bdc9c4")
 const GOLD = Color("eac05c")
@@ -158,15 +158,216 @@ func nut(x,y,r,c):
 	draw_colored_polygon(poly,c)
 	draw_circle(p,r*.45,INK,true,-1.,true)
 
-func logo():
-	# The water main runs through the flanged depot mark.
-	for x in [9,60]:
-		box(x,17,19,14,ORANGE)
-		box(x,22,19,4,DARK)
-	for x in [12,68]:
-		box(x,14,7,20,DARK)
-		box(x+1,15,5,18,ORANGE)
-	draw_texture_rect(preload("res://art/icon.svg"),Rect2(22,2,44,44),false)
+# Ledger stencil. The octagonal valve seal and the ruled margin repeat on
+# each form, including the field notes and the shift report.
+const REGISTER = preload("res://art/register.svg")
+const RULE = Color("425558")
+const ENAMEL = Color("215f59")
+const MARGIN = Color("134844")
+
+# The glyphs can be under 30 px at play scale. Resample the original
+# high-density ink once for each printed size instead of rounding thin
+# strokes into a lower-resolution mip. Window changes clear this small cache.
+var _register_size:=Vector2i.ZERO
+var _ink:Dictionary={}
+var _sheet:Image
+var _can_print:=DisplayServer.get_name()!="headless"
+
+func _register_icon(cell:int,center:Vector2,span:int,opacity:=1.):
+	if not _can_print:return
+	var transform:=get_viewport_transform()*global_transform*_zone
+	var px:=clampi(roundi(transform.get_scale().x*span),1,256)
+	var key:=Vector2i(cell,px)
+	if _register_size!=app.rigs.size:
+		_ink.clear()
+		_register_size=app.rigs.size
+	if not _ink.has(key):
+		if _sheet==null:_sheet=REGISTER.get_image()
+		var icon:=_sheet.get_region(Rect2i((cell%10)*256,(cell/10)*256,256,256))
+		icon.resize(px,px,Image.INTERPOLATE_LANCZOS)
+		_ink[key]=ImageTexture.create_from_image(icon)
+	var dest:=Rect2((transform*center-Vector2.ONE*(px*.5)).round(),Vector2.ONE*px)
+	draw_texture_rect(_ink[key],transform.affine_inverse()*dest,false,Color(1.,1.,1.,opacity))
+
+func seal(p:Vector2,r:float,paint:=AQUA,number:=""):
+	var ring:=PackedVector2Array()
+	for i in 8:ring.append(p+Vector2.from_angle((i+.5)*PI*.25)*r*1.08)
+	draw_colored_polygon(ring,paint)
+	draw_circle(p,r*.79,DARK,true,-1,true)
+	for i in 8:draw_circle(p+Vector2.from_angle(i*PI*.25)*r*.9,r*.045,STAMP,true,-1,true)
+	if number:
+		label(p.x-16,p.y+7,number,19,paint,32,heavy)
+		return
+	draw_colored_polygon([p+Vector2(0,-.60*r),p+Vector2(.50*r,.03*r),p+Vector2(-.50*r,.03*r)],CHALK)
+	draw_colored_polygon([p+Vector2(-.47*r,.14*r),p+Vector2(.47*r,.14*r),p+Vector2(.30*r,.47*r),p+Vector2(-.30*r,.47*r)],paint)
+
+func keycap(x,y,key:String):
+	slab(Rect2(x,y,19,18),EDGE,2)
+	slab(Rect2(x+1,y+1,17,16),DARK,1)
+	label(x,y+13,key,13,IVORY,19)
+
+func _margin(x,y,height):
+	box(x,y,18,height,MARGIN)
+	box(x+18,y,2,height,AQUA)
+	for i in int((height-6)/8):
+		box(x,y+5+i*8,8 if i%5==0 else 4,1,Color("53877c"))
+
+func _sign(p:Vector2,key:String,paint:Color):
+	match key:
+		"help":
+			for d in [-1,1]:
+				draw_polyline([p+Vector2(0,8),p+Vector2(6*d,6),p+Vector2(11*d,6),p+Vector2(11*d,-8),
+					p+Vector2(6*d,-8),p+Vector2(0,-6),p+Vector2(0,8)],paint,1.65,true)
+				for i in [-4,0,4]:draw_line(p+Vector2(3*d,i),p+Vector2(8*d,i-1),paint,1.2,true)
+		"route":
+			var points:=PackedVector2Array([p+Vector2(-11,5),p+Vector2(-5,-4),p+Vector2(4,3),p+Vector2(11,-5)])
+			draw_polyline(points,paint,2,true)
+			for q in points:
+				draw_circle(q,3.5,paint,true,-1,true)
+				draw_circle(q,2.,BASE,true,-1,true)
+		"quit":
+			draw_polyline([p+Vector2(2,-6),p+Vector2(2,-10),p+Vector2(-9,-10),
+				p+Vector2(-9,10),p+Vector2(2,10),p+Vector2(2,6)],paint,1.75,true)
+			draw_line(p+Vector2(-4,0),p+Vector2(10,0),paint,1.75,true)
+			draw_polyline([p+Vector2(5,-5),p+Vector2(10,0),p+Vector2(5,5)],paint,1.75,true)
+		"settings":
+			for i in 3:
+				var at:=p+Vector2(0,-7+7*i)
+				draw_line(at+Vector2(-10,0),at+Vector2(10,0),paint,1.75,true)
+				var q:=at+Vector2([-4,6,-1][i],0)
+				draw_circle(q,3.3,paint,true,-1,true)
+				draw_circle(q,1.6,BASE,true,-1,true)
+		"sound":
+			box(p.x-10,p.y-4,5,8,paint)
+			draw_colored_polygon([p+Vector2(-7,-3),p+Vector2(-1,-8),p+Vector2(-1,8),p+Vector2(-7,3)],paint)
+			if app.muted:
+				for d in [-1,1]:draw_line(p+Vector2(3,-4*d),p+Vector2(11,4*d),paint,1.75,true)
+			else:
+				for r in [6,10]:draw_arc(p,r,-.8,.8,7,paint,1.75,true)
+		"play","resume":_triangle(p,9,paint)
+		"restart":
+			draw_arc(p,9,-.9,PI*1.45,24,paint,1.75,true)
+			draw_polyline([p+Vector2(4,-7),p+Vector2(-2,-9),p+Vector2(1,-14)],paint,1.75,true)
+		"arrow":
+			draw_line(p-Vector2(11,0),p+Vector2(11,0),paint,3,true)
+			draw_polyline([p+Vector2(3,-9),p+Vector2(11,0),p+Vector2(3,9)],paint,3,true)
+
+func _wordmark():
+	slab(Rect2(-14,47,556,188),DARK,12)
+	_enamel(Rect2(-14,47,553,184),INK,10)
+	slab(Rect2(-12,52,546,173),RULE,9)
+	slab(Rect2(-13,53,546,171),BASE,8)
+	box(0,53,18,171,MARGIN)
+	box(18,53,2,171,AQUA)
+	for x in [9,525]:
+		for y in [65,209]:_stud(x,y)
+	seal(Vector2(58,88),22.)
+	label(95,96,"T H E    W A T E R    M A I N",20,AQUA)
+	box(290,88,132,1,EDGE)
+	_enamel(Rect2(439,75,69,26),BASE,3)
+	label(446,92,"M A I N",12,SUB)
+	label(482,94,"06",18,CHALK,-1,heavy)
+	# Split the stencil where a metal letter would lose its counter.
+	var text:="DUSTLINE"
+	var size:=122
+	var width:=heavy.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x
+	draw_set_transform_matrix(_zone*Transform2D(0,Vector2(475./width,1.),0,Vector2(30,203)))
+	label(0,0,text,size,PAPER,-1,heavy)
+	for i in [0,2,6]:
+		var at:=heavy.get_string_size(text.left(i),HORIZONTAL_ALIGNMENT_LEFT,-1,size).x
+		var span:=heavy.get_string_size(text[i],HORIZONTAL_ALIGNMENT_LEFT,-1,size).x
+		if i==0:box(at+span*.49,-89,2.8,92,BASE)
+		else:box(at+1,-46,span-2,2.7,BASE)
+	draw_set_transform_matrix(_zone)
+	box(0,215,523,5,ENAMEL)
+	box(0,215,427,1,AQUA)
+	for i in 5:draw_line(Vector2(438+12*i,215),Vector2(435+12*i,220),AQUA,5,true)
+	for i in 46:box(39+int(fposmod(i*71.3,453)),116 if i%3 else 202,1+i%4,1,Color("14232580"))
+
+func _menu_row(id:String,text:String,r:Rect2):
+	var hot:=_register(id,r)
+	var p:=r.get_center().round()
+	var x:=r.position.x
+	var c:=AQUA if hot else IVORY
+	if hot:
+		box(x,r.position.y,r.size.x,r.size.y,ENAMEL if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) else BASE)
+		box(x,r.position.y+7,3,r.size.y-14,AQUA)
+	_sign(Vector2(x+22,p.y),id,c)
+	label(x+(54 if hot else 50),p.y+7,text,21,AQUA if hot else PAPER)
+	if id=="help":keycap(r.end.x-32,p.y-9,"L")
+	else:
+		var center:=Vector2(r.end.x-20,p.y)
+		draw_polyline([center-Vector2(3,5),center+Vector2(2,0),center+Vector2(-3,5)],c,1.4,true)
+	box(x,r.end.y-1,r.size.x,1,RULE)
+
+const DISPATCH:=[
+	"Coast needs one full line before the tide turns.",
+	"The Board’s sent the town orders through early.",
+	"Take the Pass shift."
+]
+
+func title():
+	# The binding runs off the viewport at every UI scale. The button area
+	# stays centred vertically while the wider name plate overlaps the scene.
+	_space(Vector2(0,360),ui_zoom())
+	box(0,-48,374,816,DARK)
+	box(0,-48,371,816,EDGE)
+	box(0,-48,370,816,INK)
+	_margin(0,-48,816)
+	box(25,-48,1,816,RULE)
+	box(35,18,308,10,DARK)
+	box(35,19,308,5,IRON)
+	box(35,19,308,1,EDGE)
+	for x in [42,299]:
+		_enamel(Rect2(x,14,36,16),IRON,2)
+		for a in [6,30]:box(x+a,14,1,15,INK)
+	_wordmark()
+	var actions:=["route","play","help","settings","quit"]
+	var titles:=["CAMPAIGN","QUICK PLAY","FIELD GUIDE","SETTINGS","QUIT"]
+	if app.has_save:
+		actions.insert(0,"continue")
+		titles.insert(0,"CONTINUE")
+	elif app.profile.first_launch():
+		actions[0]="play"
+		actions[1]="route"
+		titles[0]="BEGIN AT DEADWATER"
+		titles[1]="CAMPAIGN"
+	var stop:int=app.profile.checkpoint.get("stop",0) if app.has_save else app.profile.stop
+	label(47,271,"D E P O T",13,SUB)
+	box(110,266,184,1,RULE)
+	label(312,272,"%02d"%(stop+1),18,AQUA,34,heavy)
+	var r:=Rect2(43,290,300,59)
+	var hot:=_register(actions[0],r)
+	_enamel(r,AQUA.lightened(.14) if hot else AQUA,6)
+	_sign(Vector2(70+(4 if hot else 0),319),"arrow",DARK)
+	label(97,320,titles[0],25,DARK,-1,heavy)
+	label(98,338,"S P A C E     /     E N T E R",12,MARGIN)
+	if app.has_save:
+		label(222,321,["PASS","CUT","SALT","WORKS"][stop]+"   /   W%02d"%app.save_wave,16,DARK,110)
+	var step:=210./(actions.size()-1)
+	for i in range(1,actions.size()):_menu_row(actions[i],titles[i],Rect2(47,360+step*(i-1),291,step))
+	var first:bool=not app.has_save and app.profile.first_launch()
+	var y:=579 if first else 597
+	_key("sound",Rect2(43,y,144,37),BASE)
+	_sign(Vector2(63,y+18),"sound",AQUA)
+	label(80,y+24,"UNMUTE" if app.muted else "MUTE",15,PAPER)
+	keycap(158,y+9,"M")
+	_key("credits",Rect2(195,y,148,37),BASE)
+	label(195,y+24,"ENDING  /  CREDITS" if app.profile.seen_ending else "CREDITS",15,PAPER,148)
+	if first:
+		var baseline:=633 if _large() else 649
+		box(46,baseline-11,2,46,ENAMEL)
+		for i in DISPATCH.size():label(56,baseline+i*17,DISPATCH[i],15,AQUA if i==2 else SUB,-1,book)
+	else:
+		box(46,653,292,1,RULE)
+		label(47,670,"D U S T L I N E",12,SUB)
+		label(254,670,"M A I N    0 6",12,SUB,86)
+	if app.profile.checkpoint_notice:
+		var copy:String=app.profile.checkpoint_notice
+		_enamel(Rect2(385,250,550,42),BASE)
+		box(385,250,4,42,ORANGE)
+		label(400,277,copy,fit_size(copy,font,19,520),PAPER)
+	survey.badge(self)
 
 # The dry dock's fixed atlas slots are independent of map roster order.
 const VEHICLE_SLOT = {"bike":5,"buggy":6,"hauler":7,"scrapper":8,"kite":9,"crawler":10,"boss":11,"tipper":12,"tender":19}
@@ -174,7 +375,7 @@ const BOSS_SLOT = {"rake":16,"jack":17,"tug":18}
 const LOCAL_VEHICLE = 15
 const BEHAVIOR = [
 	"Passes jams. Faster on shoulders from wave 6.",
-	"From wave 3, a brake chute stalls its first jam.",
+	"From wave 3, brakes at its first jam. Striped tailboard.",
 	"Leaves a wreck. Shoves traffic and crushes scrap.",
 	"Hooks for %.0f s. Destroy it to recover its tow."%Game.HOOK_SECONDS,
 	"Skims the lake. Flies the ridge from wave 8.",
@@ -186,7 +387,7 @@ var _zone := Transform2D.IDENTITY
 var _summary_time := 0.0
 var _summary := {}
 const CENTER := Vector2(640,360)
-const SCRAP_HUB := Vector2(178,21)
+const SCRAP_HUB := Vector2(141,21)
 var SCRAP_POSITION:Vector2:
 	get: return SCRAP_HUB*ui_zoom()
 
@@ -267,7 +468,9 @@ func _crew():
 			label(x,y+21,"%d / %d BY HAND"%[game.pickups.saved,game.map.equipment.quota],16,GOLD,130,heavy)
 		else:
 			_key("sweep",r,IRON,game.sweep)
-			label(x,y+21,"[V]  CREW   "+("ON" if game.sweep else "OFF"),16,STAMP if game.sweep else PAPER,130,heavy)
+			keycap(x+8,y+5,"V")
+			label(x+37,y+21,"CREW",16,STAMP if game.sweep else PAPER,-1,heavy)
+			label(x+84,y+21,"ON" if game.sweep else "OFF",15,STAMP if game.sweep else SUB,37,heavy)
 	x+=135
 	if game.fan or game.map.equipment.has("tool"):
 		var state:String
@@ -275,15 +478,16 @@ func _crew():
 		if game.fan:
 			state="SET" if app.aiming else "AIM" if game.phase=="build" else "RUNNING"
 			if game.restriction=="fixed":state="FIXED"
-			nameplate="[G]   FAN"
+			nameplate="FAN"
 		else:
 			var tool:Dictionary=game.map.equipment.tool
 			state="PICK" if app.lifting else tool_status()
-			nameplate="[%s]  %s"%[tool.key,tool.label]
+			nameplate=tool.label
 		var ready:=state in ["AIM","SET","READY","PICK"]
 		var active:bool=app.lifting or app.aiming
 		_key("aim" if game.fan else "tool",Rect2(x,y,150,30),IRON,active)
-		label(x+9,y+21,nameplate,16,STAMP if active else CHALK,-1,heavy)
+		keycap(x+7,y+5,"G" if game.fan else game.map.equipment.tool.key)
+		label(x+29,y+21,nameplate,15,STAMP if active else CHALK,46,heavy)
 		slab(Rect2(x+77,y+4,68,21),WELL,3)
 		label(x+77,y+20,state,15,GOLD if ready else SUB,68,heavy)
 		x+=155
@@ -306,7 +510,8 @@ func repair_hint() -> String:
 func _repair_plate(x:int,y:int):
 	var ready:bool=game.can_repair()
 	_key("repair",Rect2(x,y,165,30),AQUA if ready else IRON)
-	label(x+8,y+21,"[J]  +1 WATER",16,STAMP if ready else SUB,-1,heavy)
+	keycap(x+8,y+5,"J")
+	label(x+33,y+21,"+1 WATER",16,STAMP if ready else SUB,-1,heavy)
 	slab(Rect2(x+101,y+4,59,21),WELL,3)
 	var status:=repair_status()
 	if status.is_valid_int():
@@ -352,62 +557,6 @@ func _dispatch():
 	label(x,y+21,text,17,tint,width,heavy)
 	_space()
 
-func title():
-	# An angled wash behind the print lets the convoy roll under the lettering.
-	for i in 70:
-		var p := Vector2(i*12,0)
-		var a := Vector2(12,0)
-		var b := Vector2(-110,720)
-		draw_colored_polygon([p,p+a,p+a+b,p+b],Color(DARK,.94*pow(1-i/70.,1.32)))
-	draw_set_transform(Vector2(54,100),0,Vector2(1.26,1.26))
-	logo()
-	draw_set_transform(Vector2.ZERO)
-	label(166,138,"T H E     W A T E R     M A I N",19,PAPER)
-	for y in [10,5,0]:
-		draw_set_transform_matrix(Transform2D(Vector2.RIGHT,Vector2(-.145,1),Vector2(64,284+y)))
-		label(0,0,"DUSTLINE",153,[PAPER,Color("95513c"),DARK][y/5],-1,heavy)
-	draw_set_transform(Vector2.ZERO)
-	box(66,305,458,4,ORANGE)
-	for i in 7:
-		var p := Vector2(534+12*i,305)
-		draw_line(p,p+Vector2(-5,4),ORANGE,5,true)
-	_space(Vector2(66,510),ui_zoom())
-	var actions:=["route","play","help","settings","quit"]
-	var titles:=["CAMPAIGN","QUICK PLAY","FIELD GUIDE","SETTINGS","QUIT"]
-	if app.has_save:
-		actions.insert(0,"continue")
-		titles.insert(0,"CONTINUE")
-	elif app.profile.first_launch():
-		actions[0]="play"
-		actions[1]="route"
-		titles[0]="BEGIN AT DEADWATER"
-		titles[1]="CAMPAIGN"
-	var y:=350
-	for i in actions.size():
-		var key:String=actions[i]
-		var r:=Rect2(66,y,270,41)
-		_key(key,r,BASE,i==0)
-		label(83,y+29,titles[i],23,DARK if i==0 else PAPER,-1,heavy)
-		if key=="help":label(230,y+27,"[L]",17,GOLD,58)
-		if key=="continue" and app.save_wave>0:
-			var site:String=["PASS","CUT","SALT","WORKS"][app.profile.checkpoint.get("stop",0)]
-			label(184,y+27,"%s  /  WAVE %02d"%[site,app.save_wave],15,DARK,110)
-		if i==0 or controls[key].has_point(app.cursor):
-			_triangle(Vector2(306+(5 if controls[key].has_point(app.cursor) else 0),y+20),10,DARK if i==0 else GOLD)
-		y+=46
-	_key("sound",Rect2(66,y+9,101,32),BASE)
-	label(66,y+31,"[M]   "+("UNMUTE" if app.muted else "MUTE"),15,PAPER,101)
-	_key("credits",Rect2(177,y+9,159,32),BASE)
-	label(177,y+31,"ENDING  /  CREDITS" if app.profile.seen_ending else "CREDITS",15,PAPER,159)
-	slab(Rect2(338,355,112,28),Color(DARK,.86),4)
-	label(338,375,"SPACE    /    ENTER",16,PAPER,112)
-	slab(Rect2(338,y+9,72,28),Color(DARK,.86),4)
-	label(338,y+29,"1.3 STUDY",16,SUB,72)
-	if app.profile.checkpoint_notice:
-		box(66,y+54,502,39,BASE)
-		box(66,y+54,5,39,ORANGE)
-		label(81,y+80,app.profile.checkpoint_notice,19,PAPER)
-	survey.badge(self)
 
 static func vehicle_slot(spec:Dictionary)->int:
 	if spec.type=="boss":return BOSS_SLOT.get(spec.get("machine",""),VEHICLE_SLOT.boss)
@@ -459,12 +608,12 @@ func _process(delta):
 	queue_redraw()
 
 const STAMP = Color("141b1c")
-const BASE = Color("263134")
-const IRON = Color("354345")
+const BASE = Color("203235")
+const IRON = Color("2d4143")
 const BRASS = Color("c4a37c")
 const IVORY = Color("c4cdc4")
 const CHALK = Color("ebe9df")
-const WELL = Color("12191b")
+const WELL = Color("101c1f")
 const RUST = Color("814034")
 const AQUA = Color("85d4c5")
 const PAINT = [Color("ab4934"),Color("83beae"),Color("c1b8a5"),Color("dda453"),Color("adc4cf"),Color("e59b74"),
@@ -495,10 +644,10 @@ func plate_mesh(r:Rect2,paint:Color,notch:int)->ArrayMesh:
 
 func _key(id:String,r:Rect2,paint:Color,active:=false):
 	var hot:=_register(id,r)
-	if active:
-		_enamel(r,GOLD.lightened(.15) if hot else GOLD)
-	else:
-		_enamel(r,paint.lightened(.09) if hot else paint)
+	var steel:=AQUA if active else paint
+	var press:=hot and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
+	_enamel(r,steel.darkened(.12) if press else steel.lightened(.09) if hot else steel,4)
+	if hot:box(r.position.x+6,r.end.y-4,r.size.x-12,1,MARGIN if active else AQUA)
 
 func _triangle(center:Vector2,size:int,c:Color):
 	draw_colored_polygon([center+Vector2(-size*.56,-size),center+Vector2(size*.87,0),center+Vector2(-size*.56,size)],c)
@@ -506,43 +655,36 @@ func _triangle(center:Vector2,size:int,c:Color):
 func _drop(center:Vector2,paint:Color):
 	draw_circle(center+Vector2(0,2),9,paint,true,-1.,true)
 	draw_colored_polygon([center+Vector2(0,-14),center+Vector2(8,-1),center+Vector2(-8,-1)],paint)
-	draw_line(center+Vector2(-5,1),center+Vector2(-3,6),CHALK,2,true)
+	draw_line(center+Vector2(-9,2),center+Vector2(9,2),BASE if paint!=STAMP else AQUA,2,true)
 
 func _control_glyph(id:String,r:Rect2):
 	var p:=r.get_center().round()-Vector2(0,1)
 	var paint:=CHALK
-	_key(id,r,RUST if id=="pause" else IRON,id=="speed" and app.speed==2)
+	_key(id,r,IRON if id=="pause" else INK,id=="speed" and app.speed==2)
 	match id:
 		"speed":
-			if app.speed==2: paint=STAMP
-			_triangle(p-Vector2(16,0),7,paint)
-			_triangle(p-Vector2(6,0),7,paint)
-			label(p.x+3,p.y+7,"%dx"%app.speed,19,paint,-1,heavy)
-		"sound":
-			box(p.x-11,p.y-4,5,9,paint)
-			draw_colored_polygon([p+Vector2(-8,-3),p+Vector2(-1,-9),p+Vector2(-1,9),p+Vector2(-8,3)],paint)
-			if app.muted:
-				for d in [-1,1]:
-					draw_line(p+Vector2(3,-4*d),p+Vector2(11,4*d),ORANGE,2,true)
-			else:
-				for radius in [6,11]:
-					draw_arc(p,radius,-.8,.8,7,paint,2,true)
-		"help":
-			# Open field guide, a center fold and ruled pages.
-			for d in [-1,1]:
-				draw_colored_polygon([p+Vector2(d,-6),p+Vector2(d*6,-8),p+Vector2(d*12,-8),
-					p+Vector2(d*12,6),p+Vector2(d*6,6),p+Vector2(d,8)],paint)
-				for i in [-3,1]:
-					draw_line(p+Vector2(d*4,i),p+Vector2(d*10,i-1),IRON,1,true)
+			if app.speed==2:paint=STAMP
+			_triangle(p-Vector2(16,0),6,paint)
+			_triangle(p-Vector2(7,0),6,paint)
+			label(p.x+3,p.y+6,"%dx"%app.speed,17,paint,-1,heavy)
+		"sound","help":_sign(p,id,paint)
 		"pause":
-			for x in [-7,2]: box(p.x+x,p.y-8,5,16,paint)
+			for x in [-7,2]:box(p.x+x-(23 if r.size.x>60 else 0),p.y-7,5,14,AQUA)
+			if r.size.x>60:label(p.x-6,p.y+6,"PAUSE",17,paint,-1,heavy)
 
-func _counter(x:int,caption:String,value:int,tint:Color):
-	box(x,7,63,28,WELL)
-	box(x+1,34,61,1,Color("637576"))
-	box(x+1,8,61,11,Color("8eaaa81c"))
-	label(x,29,"%02d"%value,24,tint,62,heavy)
-	label(x-52,27,caption,16,IVORY)
+func _divider(x):
+	box(x,5,1,35,DARK)
+	box(x+1,5,1,35,RULE)
+
+# Use the depot shorthand under each glyph. Hover and quick help give its
+# full call sign, toll and behaviour, including the four distinct end crews.
+static func call_sign(spec:Dictionary)->String:
+	match spec.type:
+		"boss":return {"rake":"RAKE","jack":"JACK","tug":"TUG"}.get(spec.get("machine",""),"TOLL")
+		"tipper":return "TIPPER"
+		"flatbed":return "FLATBED"
+		"tender":return "TENDER"
+	return vehicle_name(spec).to_upper()
 
 # Keep the same portrait slots when a type runs out. Units already on the
 # road and entries waiting at the gate both count toward the live total.
@@ -587,23 +729,27 @@ func lineup_counts() -> Dictionary:
 
 func top_bar():
 	_space(Vector2.ZERO,ui_zoom())
-	# Three separate pieces of hardware, screwed into the upper sill.
-	if _run_id!=game.get_instance_id(): snap_counters()
-	_enamel(Rect2(-5,-7,333,52),IRON,8)
-	_stud(8,8)
-	_stud(317,8)
-	_stud(317,34)
-	_drop(Vector2(26,21),AQUA)
-	_counter(94,"WATER",_display.x,AQUA if _display.x>5 else ORANGE)
+	var w:=1280./ui_zoom()
+	var compact:=_large()
+	if _run_id!=game.get_instance_id():snap_counters()
+	box(0,0,w+.5,48,DARK)
+	box(0,0,w+.5,45,BASE)
+	box(0,46,w+.5,1,EDGE)
+	box(0,0,4,45,AQUA)
+	_drop(Vector2(22,20),AQUA)
+	label(39,25,"WATER",14,SUB)
+	label(81,30,"%02d"%_display.x,27,AQUA if _display.x>5 else ORANGE,34,heavy)
 	var capacity:int=game.starting_water()
 	for j in capacity:
-		var left:=roundi(100.*j/capacity)
-		box(42+left,36,roundi(100.*(j+1)/capacity)-left-1,2,AQUA if j<game.water else WELL)
-	var receipt:=Rect2(163,0,146,42)
-	if _register("ledger",receipt):
-		slab(receipt,Color("c2be9d29"))
+		var left:=roundi(94.*j/capacity)
+		box(15+left,35,roundi(94.*(j+1)/capacity)-left-1,4,AQUA if j<game.water else WELL)
+	_divider(121)
+	if _register("ledger",Rect2(123,0,135,45)):box(123,0,135,45,IRON)
 	nut(SCRAP_HUB.x,SCRAP_HUB.y,12,GOLD)
-	_counter(246,"SCRAP",_display.y,GOLD)
+	label(157,26,"SCRAP",14,SUB)
+	label(199,30,"%02d"%_display.y,23 if _display.y>999 else 26,GOLD,43,heavy)
+	draw_polyline([Vector2(245,19),Vector2(249,23),Vector2(245,27)],SUB,1.25,true)
+	_divider(258)
 	var wave:Dictionary=game.waves[game.wave-1]
 	_read_counts()
 	var total:=0
@@ -614,44 +760,42 @@ func top_bar():
 		if _codes[i] in wave.formation or amount>0:
 			_lineup[total]=i
 			total+=1
-	# Keep the full roster legible at maximum size by tightening the spacing.
-	_space(Vector2(688,0),ui_zoom())
-	var pitch:=(48 if _large() else 66) if total==8 else (54 if _large() else 72)
-	var span:=159 if _large() else 202
-	var width:int=span+total*pitch
-	var left:int=688-width/2
-	_enamel(Rect2(left,-7,width,52),BASE,8)
-	_enamel(Rect2(left+3,-4,span-33,46),Color("833f30"))
-	var start:=left+(13 if _large() else 30)
-	if not _large():
-		box(left+17,6,4,27,IVORY)
-		for j in game.waves.size():
-			box(left+116+j*5,9,3,7,GOLD if j<game.wave else STAMP)
-	label(start,18,"WAVE  %02d / %02d"%[game.wave,game.waves.size()],15,CHALK,-1,heavy)
-	label(start,36,wave.name.to_upper(),16 if _large() else 17,CHALK,-1,heavy)
-	var x:=left+span-15
+	box(260,0,62,45,ENAMEL)
+	label(260,14,"W A V E",12,CHALK,62)
+	label(268,37,"%02d"%game.wave,25,CHALK,-1,heavy)
+	label(298,36,"/ %d"%game.waves.size(),14,SUB)
+	var left:=453 if compact else 496
+	var title_text:String=wave.name.to_upper()
+	label(335,25,title_text,fit_size(title_text,heavy,21,left-346),CHALK,-1,heavy)
+	var step:=minf(13.,float(left-346)/game.waves.size())
+	for j in game.waves.size():box(335+roundi(j*step),33,roundi(step)-2,4,AQUA if j<game.wave else WELL)
+	_divider(left)
+	var right:=w-(239 if compact else 290)
+	var pitch:=minf(93.,(right-left-4.)/maxi(1,total))
+	var first:=(right+left-pitch*total)*.5
 	for j in total:
 		var index:=_lineup[j]
-		var amount:int=_traffic[_convoy[index].type]
-		var id:String="enemy"+str(index)
-		if _register(id,Rect2(x,0,pitch,43)): box(x,0,pitch,42,IRON)
-		var size:=(28 if _large() else 41) if total==8 else (33 if _large() else 46)
-		portrait(vehicle_slot(_convoy[index]),x,21-size/2,size)
-		if amount==0: box(x,0,size,42,Color(BASE,.66))
-		label(x+size,29,str(amount),17 if _large() else 19,CHALK if amount else BRASS,-1,heavy)
-		x+=pitch
-	_stud(left+span-22,21)
-	_stud(left+width-10,21)
-	_space(Vector2(1280,0),ui_zoom())
-	_enamel(Rect2(1047,-7,240,52),BASE,8)
-	_control_glyph("speed",Rect2(1052,4,65,35))
-	_control_glyph("sound",Rect2(1121,4,48,35))
-	_control_glyph("help",Rect2(1173,4,48,35))
-	_control_glyph("pause",Rect2(1225,4,48,35))
+		var spec:Dictionary=_convoy[index]
+		var amount:int=_traffic[spec.type]
+		# Share the rounded boundary with the next cell at fractional scales.
+		var x:=roundi(first+j*pitch)
+		var cell_width:=roundi(first+(j+1)*pitch)-x
+		if _register("enemy"+str(index),Rect2(x,0,cell_width,45)):box(x,0,cell_width,45,IRON)
+		if j>0:box(x,7,1,31,RULE)
+		var span:=mini(36,cell_width-22)
+		var cx:=x+cell_width/2
+		_register_icon(vehicle_slot(spec)+5,Vector2(cx-10,16),span,1. if amount else .35)
+		label(cx+span/2-8,23,str(amount),18 if span>31 else 16,CHALK if amount else SUB,21,heavy)
+		label(x,40,call_sign(spec),12,SUB if amount else Color("91a09c"),cell_width)
+	_divider(right)
+	_control_glyph("speed",Rect2(right+9,6,67,34))
+	_control_glyph("sound",Rect2(right+80,6,45,34))
+	_control_glyph("help",Rect2(right+129,6,45,34))
+	_control_glyph("pause",Rect2(right+178,6,50 if compact else 100,34))
 
 func _valve(x:int,y:int,available:bool):
 	var p:=Vector2(x,y)
-	var color:=Color("d9674b") if available else Color("796c61")
+	var color:=AQUA if available else Color("95a6a3")
 	draw_circle(p,18,WELL,true,-1.,true)
 	draw_arc(p,14,0,TAU,20,color,4,true)
 	for i in 5: draw_line(p,p+Vector2.from_angle(i*TAU/5-.35)*14,color,3,true)
@@ -670,6 +814,10 @@ func _cost_mark(x,y,paint:Color,available:bool,active:=false):
 	if not available:draw_line(Vector2(x-6,y+6),Vector2(x+6,y-6),paint,2,true)
 	elif active:draw_circle(Vector2(x,y),3,GOLD,true,-1.,true)
 
+func card_type_size(text:String,layout:Vector3i)->int:
+	var room:=layout.x-mini(layout.y,55)-(10 if layout.x<=158 else 42)
+	return fit_size(text.to_upper(),heavy,layout.z,room)
+
 func _build_card(i:int,key:String,layout:Vector3i):
 	var t:Dictionary=game.tower_spec(key)
 	var active:bool=app.chosen==key
@@ -677,34 +825,39 @@ func _build_card(i:int,key:String,layout:Vector3i):
 	var text:=STAMP if active else CHALK
 	var pitch:=layout.x
 	var x:=8+i*pitch
-	var y:=655
-	var r:=Rect2(x,y,pitch-3,58)
-	_key(key,r,IRON if available else BASE,active)
+	var y:=656
+	var r:=Rect2(x,y,pitch-4,57)
+	_key(key,r,BASE if available else INK,active)
 	var index:=CATALOGUE.find(key)
-	var c:Color=PAINT[index]
-	# Dark mounting recess with a chassis-specific paint stripe and key tab.
-	var span:=layout.y
-	draw_colored_polygon([Vector2(x+1,y+6),Vector2(x+6,y+1),Vector2(x+span,y+1),
-		Vector2(x+span-13,y+55),Vector2(x+5,y+55),Vector2(x+1,y+51)],WELL)
-	draw_line(Vector2(x+span-1,y+2),Vector2(x+span-13,y+55),c,3,true)
-	portrait(tower_slot(index),x-2,y+27-span/2,span)
-	box(x+2,y+38,15,17,c)
-	label(x+2,y+52,str(i+1),15,STAMP if index!=0 else CHALK,15,heavy)
-	var at:=x+span
-	label(at+3,y+23,t.name.to_upper(),layout.z,text,-1,heavy)
+	var span:=mini(layout.y,55)
+	var compact:=pitch<=158
+	slab(Rect2(x+3,y+4,span-1,47),WELL,4)
+	_register_icon(index,Vector2(x+3+span/2,y+(21 if compact else 27)),mini(span,38 if compact else 52))
+	var at:=x+span+6
+	label(at,y+22,t.name.to_upper(),card_type_size(t.name,layout),text,-1,heavy)
 	var paint:=STAMP if active else (GOLD if available else ORANGE)
 	_cost_mark(at+6,y+39,paint,available,active)
-	label(at+17,y+46,str(t.cost),19,paint,-1,heavy)
-	label(at+(47 if pitch<158 else 54),y+45,t.get("tip",TIPS[index]),16,STAMP if active else SUB,-1,font)
+	label(at+15,y+45,str(t.cost),18,paint,-1,heavy)
+	var sep:=at+(43 if pitch<150 else 50)
+	box(sep,y+32,1,12,MARGIN if active else EDGE)
+	label(sep+(4 if pitch<150 else 8),y+44,t.get("tip",TIPS[index]),14 if compact else 15,STAMP if active else SUB,-1,font)
+	if compact:keycap(x+3,y+36,str(i+1))
+	else:keycap(x+pitch-31,y+7,str(i+1))
 	if active:
-		box(x+6,y-3,pitch-15,3,GOLD)
-	if pitch==184: _stud(x+170,y+43)
+		for edge in [r.position+Vector2(1,1),r.end-Vector2(1,3)]:
+			var d:=1. if edge.x<r.get_center().x else -1.
+			draw_polyline([edge+Vector2(0,d*11),edge,edge+Vector2(d*13,0)],CHALK,2,true)
 
 func dock():
 	var wide:=_large()
 	_space(Vector2(0 if wide else 640,720),ui_zoom())
 	var selected:Dictionary=game.tower_at(app.selected)
-	_enamel(Rect2(2,650,797 if wide else 927,69),BASE,7)
+	box(-90,649,1460,73,DARK)
+	box(-90,652,1460,68,INK)
+	box(-90,651,1460,1,EDGE)
+	for pin in [4,800 if wide else 930]:
+		_stud(pin,660)
+		_stud(pin,707)
 	if selected:
 		workshop(selected)
 	else:
@@ -714,33 +867,34 @@ func dock():
 	var available:=can_spill()
 	var x:=804 if wide else 936
 	var left:=x+(40 if wide else 47)
-	_key("spill",Rect2(x,651,139 if wide else 152,65),IRON,app.spilling)
+	_key("spill",Rect2(x,656,139 if wide else 152,57),BASE,app.spilling)
 	_valve(x+21 if wide else x+26,682,available)
-	label(left,678,"[B]  SPILLWAY",17,STAMP if app.spilling else CHALK,95,heavy)
-	label(left,698,spill_status(),15,STAMP if app.spilling else (GOLD if available else IVORY),95,font)
+	label(left,678,"SPILLWAY",17,STAMP if app.spilling else CHALK,-1,heavy)
+	keycap(left+70,662,"B")
+	label(left,698,spill_status(),15,STAMP if app.spilling else (GOLD if available else IVORY),-1,font)
 	x=949 if wide else 1095
 	var w:=160 if wide else 180
 	if app.tutor.practicing():
-		_enamel(Rect2(x,651,w,65),IRON)
+		_enamel(Rect2(x,656,w,57),INK)
 		label(x,681,"FAN DRILL" if game.fan else ("PUMP DRILL" if game.rules.has_method("pump") else "CRANE DRILL" if game.map.equipment.has("tool") else "TOW DRILL"),22,CHALK,w,heavy)
 		label(x,700,"PRACTICE",15,GOLD,w)
 	elif game.phase=="build":
 		var unclaimed:bool=not game.wrecks.is_empty()
-		_key("launch",Rect2(x,651,w,65),ORANGE if unclaimed else GOLD)
+		_key("launch",Rect2(x,656,w,57),ORANGE if unclaimed else AQUA)
 		for j in 2:
 			var p:=Vector2(x+14+j*10,683)
 			draw_polyline([p+Vector2(0,-10),p+Vector2(8,0),p+Vector2(0,10)],STAMP,4,true)
 		label(x+34,681,"START WAVE",22,STAMP,w-34,heavy)
 		label(x+34,700,"LOSE %d SCRAP"%unclaimed_value() if unclaimed else "SPACE",15,STAMP,w-34)
 	else:
-		_enamel(Rect2(x,651,w,65),IRON)
+		_enamel(Rect2(x,656,w,57),INK)
 		var count:=_dispatch_size
-		slab(Rect2(x+9,660,w-18,33),WELL)
+		box(x+1,661,1,46,RULE)
 		label(x+11,684,"%02d / %02d"%[_remaining,count],22,CHALK,80,heavy)
 		label(x+88,682,"REMAIN",15,IVORY,w-99)
 		for i in 20:
 			var pitch:=7 if wide else 8
-			box(x+11+i*pitch,699,pitch-2,6,GOLD if i*count<_remaining*20 else WELL)
+			box(x+11+i*pitch,699,pitch-2,6,AQUA if i*count<_remaining*20 else RULE)
 
 func can_spill() -> bool:
 	return game.phase=="wave" and game.charged and game.water>game.spill_cost()
@@ -816,6 +970,13 @@ func surge_state(t:Dictionary)->String:
 	if not game.can_surge(t.id):return "NO TARGET"
 	return "1 WATER"
 
+func refit_note(t:Dictionary,branch:int)->String:
+	var path:Dictionary=game.tower_paths(t.type)[branch]
+	if game.fitting==2 and t.type=="winch" and branch==0:
+		if t.level==1:return "Longer hold. One kill mark."
+		return "Pull light traffic back. Picker hooks in range take +1.5 s."
+	return path.cap_description if t.level>1 else path.description
+
 func workshop(t:Dictionary):
 	var wide:=_large()
 	var index:int=CATALOGUE.find(t.type)
@@ -867,9 +1028,7 @@ func workshop(t:Dictionary):
 			var paint:=GOLD if available else ORANGE
 			_cost_mark(x+w-46,665,paint,available)
 			label(x+w-34,671,str(t.upgrade_cost),17,paint,-1,heavy)
-		var detail:String = path.cap_description if t.level>1 else path.description
-		if game.fitting==2 and t.type=="winch" and t.level>1 and t.branch==0:
-			detail+="   /   +1.5 s to hook"
+		var detail:=refit_note(t,branch)
 		label(x+size,690,detail,fit_size(detail,book,15,w-size-5),PAPER,-1,book)
 		label(x+size,708,performance(game.tower_stats(t.type,mini(3,t.level+1),branch)),16,SUB)
 	var at:=start+step*2
@@ -892,9 +1051,9 @@ func vehicle_hint(id:int)->String:
 
 func equipment_hint()->String:
 	if game.fan:
-		if game.restriction=="fixed":return "Challenge    /    Fixed fan. Its wind still clears dust and stops bike sprints."
-		if app.aiming:return "Click to set the fan    /    Cover the road to clear dust and stop bike sprints. Esc cancels."
-		return "G    /    Aim between waves. Wind clears dust and stops bike sprints in the highlighted area."
+		if game.restriction=="fixed":return "Challenge    /    Fixed fan. Its wind still clears dust and stops Runner sprints."
+		if app.aiming:return "Click to set the fan    /    Cover the road to clear dust and stop Runner sprints. Esc cancels."
+		return "G    /    Aim between waves. Wind clears dust and stops Runner sprints in the highlighted area."
 	if game.restriction=="dry":return "Challenge    /    No sump pump. The Spillway stays available."
 	if game.rules.has_method("pump"):
 		return "C    /    Dry one numbered bank for 16 s each wave. The Spillway still works there."
@@ -946,7 +1105,7 @@ func hint():
 	elif key=="help":
 		msg="H    /    Quick help    •    L    /    Field guide"
 	elif key=="reel":
-		msg="R    /    Quick winch    •    1 s for 18 scrap. Click first for full value." if game.fitting==4 else "R    /    Reel in one loose wreck in 2.25 s. Pickers interrupt. Click early to beat a crush."
+		msg="R    /    Quick winch    •    1 s for up to 18 scrap. Click first for full value." if game.fitting==4 else "R    /    Reel in one loose wreck in 2.25 s. Pickers interrupt. Click early to beat a crush."
 	elif key=="surge":
 		msg="S    /    Surge costs 1 water    /    Push traffic into open road    /    "+surge_state(game.tower_at(app.selected))
 		tint=AQUA
@@ -1016,15 +1175,19 @@ func hint():
 		var w:=font.get_string_size(msg,HORIZONTAL_ALIGNMENT_LEFT,-1,18).x+40
 		_space(Vector2(640,720),minf(ui_zoom(),1240./w))
 		slab(Rect2(640-w/2,606,w,33),Color("0c1417f7"))
+		if app.chosen in CATALOGUE:
+			slab(Rect2(640-w/2-36,606,39,33),DARK)
+			_register_icon(CATALOGUE.find(app.chosen),Vector2(640-w/2-17,622),31)
 		label(0,629,msg,18,tint,1280)
 
 func frame(x,y,w,h,heading):
 	slab(Rect2(x-3,y,w+6,h+6),DARK,9)
 	slab(Rect2(x,y,w,h),EDGE,8)
 	slab(Rect2(x+2,y+2,w-4,h-4),INK,6)
-	_enamel(Rect2(x+8,y+7,w-16,54),IVORY)
-	label(x+24,y+45,heading,32,STAMP,-1,heavy)
-	box(x+24,y+60,w-48,1,EDGE)
+	_enamel(Rect2(x+8,y+7,w-16,54),BASE)
+	seal(Vector2(x+42,y+33),16)
+	label(x+72,y+45,heading,32,CHALK,-1,heavy)
+	box(x+24,y+60,w-48,1,RULE)
 
 func button(key,x,y,w,msg,primary:=false):
 	_key(key,Rect2(x,y,w,40),IRON,primary)
@@ -1039,7 +1202,7 @@ const ROAD_NOTES:={
 
 func field_notes() -> Array:
 	var pads:bool=game.map.equipment.has("piled")
-	var binding:="G aims wind to clear dust and stop bike sprints." if game.fan else "U or I picks a branch. R toggles the Tow reel."
+	var binding:="G aims wind to clear dust and stop Runner sprints." if game.fan else "U or I picks a branch. R toggles the Tow reel."
 	if game.map.equipment.has("tool"):
 		var tool:Dictionary=game.map.equipment.tool
 		binding="%s    /    %s"%[tool.key,tool.get("guide",tool.label)]
@@ -1125,6 +1288,7 @@ func _accounts(x:int,right:int,start:int,pitch:int,size:int):
 	for i in lines.size():
 		var y:=start+pitch*i
 		var amount:int=lines[i][1]
+		if i%2==0:box(x-5,y-size+2,right-x+98,pitch-1,WELL)
 		label(x,y,lines[i][0],size,PAPER,-1,book)
 		label(right,y,"%+d"%amount if amount else "0",size,ORANGE if amount<0 else IVORY,94)
 
@@ -1159,24 +1323,28 @@ func stamp_width(stamp:String) -> int:
 func _fascia(r:Rect2,heading:String,stamp:String,paint:Color=IVORY):
 	var x:=r.position.x
 	var y:=r.position.y
-	var w:=r.size.x
 	var h:=r.size.y
-	slab(r.grow(5),DARK,13)
-	slab(r.grow(2),BRASS,11)
-	slab(r,INK,10)
-	_enamel(Rect2(x+7,y+7,w-14,67),paint,8)
-	var type_color:=CHALK if paint==RUST else STAMP
-	label(x+29,y+54,heading,39,type_color,-1,heavy)
+	var w:=r.size.x
+	var accent:=ORANGE if paint==RUST else AQUA
+	slab(r.grow(4),DARK,10)
+	slab(r.grow(1),EDGE,8)
+	slab(r,INK,7)
+	_margin(x,y+8,h-16)
+	_enamel(Rect2(x+25,y+7,w-31,66),BASE,6)
+	seal(Vector2(x+68,y+39),19.,accent)
+	label(x+101,y+54,heading,39,PAPER,-1,heavy)
 	var space:=stamp_width(stamp)
+	slab(Rect2(r.end.x-42-space,y+21,space+12,34),WELL,4)
+	label(r.end.x-36-space,y+44,stamp,18,accent,space,heavy)
 	for i in 5:
-		var p:=Vector2(r.end.x-101-space+i*11,y+27)
-		draw_line(p,p+Vector2(-12,25),type_color,6,true)
-	label(r.end.x-40-space,y+47,stamp,18,type_color,space,heavy)
-	for corner in [x+17,r.end.x-18]:
+		var p:=Vector2(r.end.x-100-space+i*10,y+28)
+		draw_line(p,p+Vector2(-10,19),ENAMEL if paint!=RUST else RUST,5,true)
+	for corner in [x+35,r.end.x-18]:
 		_stud(corner,y+18)
 		_stud(corner,y+59)
-		_stud(corner,y+h-17)
-	box(x+32,y+h-17,w-64,1,IRON)
+	box(x+33,y+h-16,w-66,1,RULE)
+	_stud(x+9,y+16)
+	_stud(x+9,y+h-17)
 
 func _star(point:Vector2,radius:float,earned:bool):
 	var shape:=PackedVector2Array()
@@ -1191,13 +1359,13 @@ func _star(point:Vector2,radius:float,earned:bool):
 func _meter(key:String,y:int,title_text:String):
 	var value:int=app.prefs[key]
 	label(300,y+27,title_text,21,PAPER,-1,heavy)
-	label(437,y+27,"%d%%"%value,22,GOLD,78)
+	label(437,y+27,"%d%%"%value,22,AQUA,78)
 	var track:=Rect2(578,y,340,42)
 	var hot:=_register(key,track)
 	slab(track,WELL)
 	for i in 20:
 		var lit:=i*5<value
-		var col:=GOLD if lit else IRON
+		var col:=AQUA if lit else IRON
 		var h:=22 if i%5==4 else 18
 		box(589+i*16,y+21-h/2,12,h,col.lightened(.2) if hot else col)
 		if lit: box(589+i*16,y+21-h/2,12,2,CHALK)
@@ -1244,7 +1412,7 @@ func settings():
 	_switch("fullscreen",299,app.prefs.fullscreen)
 	label(300,374,"INTERFACE SCALE",21,PAPER,-1,heavy)
 	_adjuster("scale",346,783,930)
-	label(825,374,"%d%%"%app.prefs.scale,21,GOLD,105,heavy)
+	label(825,374,"%d%%"%app.prefs.scale,21,AQUA,105,heavy)
 	label(300,421,"COLOR-BLIND MARKERS",21,PAPER,-1,heavy)
 	label(530,420,"High-contrast range and health cues",17,SUB,-1,book)
 	_switch("colorblind",393,app.prefs.colorblind)
@@ -1307,14 +1475,14 @@ func pause_panel():
 	label(405,495,"%d   SCRAP"%game.scrap,22,GOLD)
 	box(604,223,1,294,EDGE)
 	button("resume",632,226,325,"P    /    RESUME",true)
-	button("settings",632,275,325,"SETTINGS")
-	button("help",632,324,325,"L    /    FIELD GUIDE")
+	_menu_row("settings","SETTINGS",Rect2(632,275,325,40))
+	_menu_row("help","FIELD GUIDE",Rect2(632,324,325,40))
 	if app.quality.tier==2:
 		button("shadows",632,373,325,"CAST SHADOWS     /     "+("ON" if app.rigs.sun.shadow_enabled else "OFF"))
 	else:
 		_enamel(Rect2(632,373,325,40),WELL)
 		label(632,400,"CAST SHADOWS     /     HIGH ONLY",18,SUB,325)
-	button("restart",632,422,325,"RETRY")
+	_menu_row("restart","RETRY",Rect2(632,422,325,40))
 	button("route",632,471,159,"CAMPAIGN")
 	button("menu",798,471,159,"MAIN MENU")
 	box(323,530,634,1,EDGE)
@@ -1383,10 +1551,10 @@ func outcome():
 	else:label(713,181,"WINS   %d     /     BEST WATER   %02d"%[app.record.wins,app.record.best_water],17,SUB,318)
 	box(240,194,795,1,EDGE)
 	box(663,210,1,240,EDGE)
-	label(228,223,"DEPOT",18,IVORY,169)
+	label(228,223,"DEPOT",18,AQUA,169)
 	var medal:Dictionary = _summary.best
-	label(408,223,"BEST TOWER" if medal.is_empty() else "BEST TOWER    /    %d PTS"%medal.score,18,IVORY,258)
-	label(694,223,"SCRAP LEDGER",18,IVORY)
+	label(408,223,"BEST CREW" if medal.is_empty() else "BEST CREW    /    %d PTS"%medal.score,18,AQUA,258)
+	label(694,223,"SCRAP LEDGER",18,AQUA)
 	_gauge(Vector2(315,309),game.water,smoothstep(0,.7,_summary_time))
 	label(228,410,"1 WRECK SAVED" if _summary.saved==1 else "%d WRECKS SAVED"%_summary.saved,17,IVORY,175,heavy)
 	label(228,435,"%d LOST"%_summary.lost,17,CHALK,175)

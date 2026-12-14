@@ -40,6 +40,9 @@ func run():
 	for stop in 4:app.profile.set_lesson_complete(stop)
 	for key in ["t:repeater","b:repeater:0","v:bike","e:FAN"]:app.profile.discover(key)
 	app.new_run()
+	# The crew register uses ink pictograms. Select the starter to inspect
+	# the full, exposed stock portrait and the two upgrade previews.
+	app.selected=1
 	var stock:=Rect2(0,0,100,100)
 	var before:WeakRef
 	for width in [1280,2560,3024,3840]:
@@ -50,7 +53,7 @@ func run():
 			app.overlay.queue_redraw()
 			await process_frame
 			var cache:Rigs.PortraitCache=app.overlay._portraits
-			var span:=roundi((49 if percent==115 else 63)*percent*.01*density)
+			var span:=roundi((44 if percent==115 else 65)*percent*.01*density)
 			thumbnail(cache,stock,span)
 			if before:check(not before.get_ref(),"Superseded HUD buffer released")
 			var first=cache.cells.get(Vector4i(0,0,span,span))
@@ -59,6 +62,7 @@ func run():
 			app.overlay.queue_redraw()
 			await process_frame
 			check(cache.cells.get(Vector4i(0,0,span,span))==first,"Repeat HUD draw reuses the portrait")
+	app.selected=-1
 	app.modal="help"
 	app.overlay.queue_redraw()
 	await process_frame

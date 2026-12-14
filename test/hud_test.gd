@@ -74,6 +74,28 @@ func _run():
 	await refresh()
 	var g = app.game
 	check(panel.controls.has("spill") and not panel.can_spill(),"Spillway is visible while building but cannot be used")
+	check(panel.REGISTER.get_size()==Vector2(2560,768),"Register has ten 256px crew cells and two fleet rows")
+	check(panel.survey.RADIO.size()==Game.Map.MAPS.size(),"Every stop has a dispatch")
+	for line in panel.DISPATCH:fits(line,panel.book,15,280)
+	for line in panel.survey.RADIO:fits(line,panel.book,17,940)
+	check("striped" in panel.BEHAVIOR[1].to_lower(),"Buggy brake warning matches the moving tailboard")
+	var slots:={}
+	for layout in Game.Map.MAPS:
+		for spec in layout.definition().convoy.values():
+			var cell:int=panel.vehicle_slot(spec)+5
+			var kind:String=spec.get("machine",spec.type)
+			check(cell in range(10,25) and slots.get(cell,kind)==kind,"Fleet glyph belongs to "+kind)
+			slots[cell]=kind
+			fits(panel.call_sign(spec),panel.font,12,49)
+	check(slots.size()==13,"Every vehicle and local final has a distinct glyph")
+	var winch:={"type":"winch","level":1}
+	var original_fitting:int=g.fitting
+	g.fitting=2
+	check("One kill mark" in panel.refit_note(winch,0),"High line gives up its second mark with Safety cable")
+	winch.level=2
+	check("Picker" in panel.refit_note(winch,0) and "+1.5 s" in panel.refit_note(winch,0),"Run back gains the Picker delay")
+	check(panel.refit_note(winch,1)==g.tower_paths("winch")[1].cap_description,"Safety cable does not change the other branch")
+	g.fitting=original_fitting
 	var w := {"value":Game.WRECK_BASE,"owner":-1,"hooked":false}
 	check("Salvage" in panel.wreck_hint(w),"Intact wreck shows collect value")
 	var seared:={"gross":Game.WRECK_CAP,"scorched":true,"protected":true,"value":Game.scorched_price(Game.WRECK_CAP)}
@@ -215,6 +237,13 @@ func _check_screens():
 	g.wave=Game.WAVES.size()
 	for scale in [90,100,115]:
 		app.prefs.scale=scale
+		for count in [5,6]:
+			var layout:Vector3i=panel.card_layout(count)
+			var room:=layout.x-mini(layout.y,55)-(10 if layout.x<=158 else 42)
+			for spec in Game.TYPES.values():
+				var px:int=panel.card_type_size(spec.name,layout)
+				check(px>=14,"Every crew name clears the keycap without shrinking below 14")
+				fits(spec.name.to_upper(),panel.heavy,px,room)
 		var zoom:float=scale/100.
 		await _panel("menu",["play","settings","help","sound","quit"])
 		check(panel.controls.has("continue")==app.has_save,"Continue appears only with a checkpoint")

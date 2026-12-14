@@ -5,6 +5,12 @@ const Illustration=preload("res://src/illustration.gd")
 const Map=preload("res://src/map.gd")
 const STOPS:=["DEADWATER PASS","LIMEKILN CUT","SALT EXCHANGE","LOW TIDE WORKS"]
 const JOINTS:=[Vector2(168,359),Vector2(476,245),Vector2(792,359),Vector2(1101,245)]
+const RADIO:=[
+	"Empty on the way in. Ticketed on the way back. You’ll see the same cab twice.",
+	"Both benches are on shift. Watch the chalk at the scales.",
+	"Assay’s signed. They need the freight stamp on the other side of the line.",
+	"The deck stays dry. Tell me which bank you want us to hold."
+]
 const MODES:=["RELIEF","STANDARD","DROUGHT"]
 const FITS:=["STOCK","WIDE SPILL","SAFETY CABLE","BACKFLUSH","QUICK WINCH","RESERVE TANK"]
 const PRICE:=preload("res://src/profile.gd").FITTING_STARS
@@ -653,19 +659,21 @@ func _water_main():
 func _route():
 	var z:float=h.ui_zoom()
 	h._space(Vector2(19,17),z)
-	h._enamel(Rect2(19,17,266,55),h.BASE)
-	h._drop(Vector2(49,43),h.AQUA)
-	h.label(74,44,"THE WATER MAIN",24,h.CHALK,-1,h.heavy)
-	h.label(74,63,"BEST ACROSS ALL MODES",15,h.GOLD,-1,h.font)
-	h._stud(272,28)
-	h._stud(272,60)
+	h._enamel(Rect2(19,17,278,55),h.BASE)
+	h.seal(Vector2(50,43),18)
+	h.label(83,44,"THE WATER MAIN",24,h.CHALK,-1,h.heavy)
+	h.label(83,63,"BEST ACROSS ALL MODES",15,h.AQUA,-1,h.font)
+	h._stud(283,28)
+	h._stud(283,60)
 	h._space(Vector2(1261,17),z)
 	if h.app.has_save:
 		var short_name:String=["PASS","CUT","SALT","WORKS"][h.app.profile.checkpoint.stop]
 		h._key("continue",Rect2(600,17,218,50),h.BASE)
 		h.label(600,49,"CONTINUE   /   %s   W%02d"%[short_name,h.app.save_wave],18,h.GOLD,218,h.heavy)
 	h._key("catalog",Rect2(826,17,170,50),h.BASE)
-	h.label(826,49,"L   /   FIELD GUIDE",18,h.CHALK,170,h.heavy)
+	h._sign(Vector2(849,41),"help",h.IVORY)
+	h.label(871,49,"FIELD GUIDE",18,h.CHALK,-1,h.heavy)
+	h.keycap(963,32,"L")
 	h._enamel(Rect2(1004,17,120,50),h.BASE)
 	h._star(Vector2(1028,41),14,true)
 	h.label(1047,49,_star_count(h.app.profile.total_stars()),19,h.CHALK,71,h.heavy)
@@ -685,16 +693,19 @@ func _stop(i:int):
 	var r:=Rect2(x-121,y+21,242,64 if not locked else 49)
 	var clickable:=Rect2(x-121,y-111,242,196)
 	var hot:bool=not locked and h._register(key,clickable)
-	var paint:Color=h.GOLD if chosen else (h.IRON if hot else h.BASE)
+	var paint:Color=h.AQUA if chosen else (h.IRON if hot else h.BASE)
 	h._enamel(r,paint)
 	Illustration.disc(h,joint,24,h.DARK)
-	Illustration.disc(h,joint,20,h.GOLD if chosen else h.IVORY if not locked else h.SUB)
-	Illustration.disc(h,joint,16,h.BASE)
+	h.seal(joint,21,h.AQUA if chosen else h.IVORY if not locked else h.SUB,"" if locked else "%02d"%(i+1))
 	if locked:
 		_lock(joint)
 		h.label(x-121,y+54,STOPS[i],21,h.SUB,242,h.heavy)
 		return
-	h.label(x-25,y+8,"%02d"%(i+1),19,h.GOLD if chosen else h.CHALK,50,h.heavy)
+	if chosen or hot:
+		var bracket:Color=h.ENAMEL if chosen else h.AQUA
+		for d in [-1,1]:
+			var p:=Vector2(x+d*111,y+32)
+			h.draw_polyline([p-Vector2(d*9,0),p,p+Vector2(0,15)],bracket,2,true)
 	var text:Color=h.STAMP if chosen else h.CHALK
 	h.label(x-121,y+48,STOPS[i],22,text,242,h.heavy)
 	if h.app.profile.challenge_wins(i)>0:
@@ -725,10 +736,15 @@ func _footer():
 	var w:=floorf(1280./z)
 	var y:=515
 	h._space(Vector2(0,720),z)
-	h.box(0,y,w+1,205,h.INK)
-	h.box(0,y,w+1,3,h.DARK)
-	h.box(0,y+3,w+1,2,h.BRASS)
 	var stop:int=h.app.stop
+	h.box(0,y+11,w+1,194,h.INK)
+	h.box(0,y-18,w+1,3,h.DARK)
+	h.box(0,y-15,w+1,26,h.BASE)
+	h.box(0,y+11,w+1,1,h.RULE)
+	h._margin(0,y-15,220)
+	h.label(40,y+4,"R A D I O     /     %02d"%(stop+1),14,h.AQUA)
+	h.box(131,y-9,1,15,h.EDGE)
+	h.label(145,y+4,RADIO[stop],17,h.PAPER,-1,h.book)
 	var mode:int=h.app.mode
 	var a:=roundf(.289*w)
 	var b:=roundf(.726*w)
@@ -736,8 +752,9 @@ func _footer():
 		h.box(x,y+16,1,171,h.EDGE)
 		h._stud(x,y+16)
 		h._stud(x,y+187)
-	h.label(28,y+42,STOPS[stop],25,h.IVORY,-1,h.heavy)
-	h.label(28,y+67,"10 WAVES     /     %d WATER     /     160 SCRAP"%(15 if mode==2 else 20),17,h.SUB)
+	h.label(40,y+42,STOPS[stop],26,h.PAPER,-1,h.heavy)
+	h.label(a-66,y+41,"%02d"%(stop+1),24,h.AQUA,47,h.heavy)
+	h.label(40,y+67,"10 WAVES     /     %d WATER     /     160 SCRAP"%(15 if mode==2 else 20),17,h.SUB)
 	var site:Dictionary=Map.MAPS[stop].definition()
 	var available:bool=h.app.profile.can_challenge(stop)
 	var challenge:bool=available and h.app.challenge
@@ -746,13 +763,13 @@ func _footer():
 		var wins:int=h.app.profile.challenge_wins(stop)
 		_flag(Vector2(40,y+97),h.AQUA)
 		h.label(62,y+102,"CHALLENGE  /  %d WIN%s"%[wins,"" if wins==1 else "S"],19,h.AQUA,-1,h.heavy)
-		h.label(28,y+137,ORDERS[site.id],21,h.CHALK,-1,h.book)
-		h.label(28,y+169,"Challenge runs award no stars.",18,h.SUB,-1,h.book)
+		h.label(40,y+137,ORDERS[site.id],21,h.CHALK,-1,h.book)
+		h.label(40,y+169,"Challenge runs award no stars.",18,h.SUB,-1,h.book)
 	else:
 		var goals:=["Hold the depot","Keep at least %d water"%site.star_water,site.objective.capitalize()]
 		for i in 3:
-			h._star(Vector2(39,y+94+i*33),10,true)
-			h.label(62,y+101+i*33,goals[i],20,h.CHALK,-1,h.book)
+			h._star(Vector2(51,y+94+i*33),10,true)
+			h.label(74,y+101+i*33,goals[i],20,h.CHALK,-1,h.book)
 	var width:=b-a-40
 	h.label(a+20,y+34,"DIFFICULTY",18,h.IVORY,-1,h.heavy)
 	var record:=_hardest(h.app.profile.best_for(stop))
@@ -784,10 +801,10 @@ func _footer():
 	h.label(x+half+6,y+97,"CREWS",18,h.CHALK,half,h.heavy)
 	var shift:Array=h.app.profile.shift(stop)
 	h.label(x+half+6,y+116,"%d ON DUTY"%shift.size() if h.app.game.Stock.relief(shift) else "NO AIR COVER",15,h.IVORY if h.app.game.Stock.relief(shift) else h.GOLD,half)
-	h._key("depart",Rect2(x,y+136,span,52),h.GOLD)
+	h._key("depart",Rect2(x,y+136,span,52),h.AQUA)
 	h.label(x,y+160,"START CHALLENGE" if challenge else "START RUN",21,h.STAMP,span-21,h.heavy)
 	h.label(x,y+179,"SPACE   /   ENTER",15,h.STAMP,span-21,h.font)
-	h._triangle(Vector2(w-51,y+162),9,h.STAMP)
+	h._sign(Vector2(w-54,y+162),"arrow",h.STAMP)
 
 func _flag(p:Vector2,paint:Color):
 	h.draw_line(p+Vector2(-8,-11),p+Vector2(-8,12),paint,3,true)
@@ -844,15 +861,15 @@ func _fitting(i:int):
 	var locked:bool=blocked or not h.app.profile.can_fit(i)
 	var card:=Rect2(x,y,496,123)
 	var hot:bool=not locked and h._register("fit"+str(i),card)
-	h._enamel(card,h.GOLD if active else h.IRON)
+	h._enamel(card,h.AQUA if active else h.IRON)
 	h.slab(card.grow(-4 if active else -2),h.IRON if hot else h.BASE)
 	h.slab(Rect2(x+9,y+9,157,105),h.WELL)
 	_blueprint(Vector2(x+87,y+61),i)
-	h.label(x+179,y+32,FITS[i],21,h.CHALK,-1,h.heavy)
+	h.label(x+179,y+32,FITS[i],21,h.AQUA if active else h.CHALK,-1,h.heavy)
 	for j in NOTES[i].size():
 		h.label(x+179,y+59+j*22,NOTES[i][j],18,h.SUB if locked else h.PAPER,-1,h.book)
 	var button:=Rect2(x+366,y+11,116,30)
-	h._enamel(button,h.WELL if locked else (h.GOLD if active else h.IVORY))
+	h._enamel(button,h.WELL if locked else (h.AQUA if active else h.IVORY))
 	if blocked:
 		h.label(x+366,y+32,"NO REELS",17,h.SUB,116,h.heavy)
 	elif locked:
