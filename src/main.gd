@@ -13,6 +13,7 @@ var save_wave:int:
 	get: return int(profile.checkpoint.wave) if has_save else 0
 var return_to:=""
 var tutor:=preload("res://src/lesson.gd").new()
+var diagnostics:=preload("res://src/diagnostics.gd").new()
 var lesson:String:
 	get:return tutor.step
 var game := Game.new()
@@ -63,6 +64,7 @@ func _ready():
 	add_child(overlay)
 	add_child(sound)
 	add_child(tutor)
+	add_child(diagnostics)
 	_apply_settings(true)
 	show_title()
 
@@ -413,6 +415,7 @@ func _input(event):
 			KEY_F: action("speed")
 			KEY_M: action("sound")
 			KEY_F11: toggle_fullscreen()
+			KEY_F3: diagnostics.toggle()
 
 func _notification(what):
 	if what==NOTIFICATION_APPLICATION_FOCUS_OUT:

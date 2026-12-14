@@ -57,6 +57,16 @@ func run():
 	app = current_scene
 	app.set_process(false)
 	check(app.modal=="menu" and app.title_scene!=null,"Start on title screen")
+	var meter=app.diagnostics
+	check(not meter.visible and not meter.is_processing(),"No overlay overhead before F3")
+	press(KEY_F3)
+	check(meter.visible and meter.is_processing() and app.modal=="menu","F3 on title")
+	check("1280 × 720" in meter.resolution and not meter.renderer.is_empty(),"Actual world resolution and renderer")
+	meter.sample(1)
+	for i in 23:meter.sample(20000*(i+1)+1)
+	check(meter.sample(500001) and is_equal_approx(meter.fps,48.) and is_equal_approx(meter.average,500./24) and meter.worst==40.,"Wall time, mean and peak over half a second")
+	press(KEY_F3)
+	check(not meter.visible and not meter.is_processing() and meter.fps==0.,"F3 stops samples and clears stale readings")
 	press(KEY_1)
 	check(app.chosen.is_empty(),"Cannot build behind main menu")
 	tap(center("help"))
@@ -85,6 +95,9 @@ func run():
 	var start:float = app.game.enemies.front().distance
 	app._process(.1)
 	check(app.game.enemies.front().distance==start,"Pause freezes the simulation")
+	press(KEY_F3)
+	check(app.diagnostics.visible and app.modal=="pause" and app.game.enemies.front().distance==start,"F3 samples pause without changing it")
+	press(KEY_F3)
 	await refresh()
 	tap(center("shadows"))
 	check(not app.rigs.sun.shadow_enabled,"Disable shadows")

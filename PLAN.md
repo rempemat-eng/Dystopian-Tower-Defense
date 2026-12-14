@@ -1,24 +1,24 @@
 # Dustline · campaign proposal
 
-**For review only.** A four-stop journey follows the last working water main from Deadwater Pass to the coast. Each chapter asks a different question about the same convoy. The player should be able to explain a loss by pointing to a bend, a truck or a decision about water.
+**For review only.** Follow the last working water main from Deadwater Pass to the coast. Each stop keeps the road fixed and sets a different traffic problem. A clear opens the next stop, with a fresh depot and local scrap budget.
 
 ## Four stops on the line
 
 | Stop | Traffic problem | Arrivals and local equipment |
 |---|---|---|
-| 01 · Deadwater Pass | Learn to hold a jam, read the shoulder and salvage before the next heavy arrives. | Keep the existing five towers, seven vehicles and ten waves. Make the first successful rescue of a stolen load the teaching moment. |
-| 02 · Limekiln Cut | Quarry trains descend two fixed grades into a single weighbridge. A queue in the wrong place feeds the merge. | A lime tipper leaves a dust trail that breaks long locks. A crosswind fan clears a narrow sight line or pushes riders off the shoulder. Aim it between waves. |
-| 03 · Salt Exchange | Convoys circle drying pans. The short inner road runs close to the depot, but offers very little space to build. | A flatbed scavenges a wreck to rebuild a Buggy at the next bend. A gantry crane can lift one threatened wreck into storage, denying the pickup. Doing so also clears the jam. |
-| 04 · Low Tide Works | The line ends at a tidal pumping station. Each announced tide narrows the shoulder on a different stretch of the fixed road. | An amphibious tender bypasses a jam using flooded ground. A sump pump dries one pocket, forcing tenders back into traffic while also reopening a passing lane for bikes. |
+| 01 · Deadwater Pass | How long can you leave a wreck in traffic before a heavy or Picker takes it? | Keep five towers, seven vehicles and the tow drill. Teach the ridge flight path before the first high approach. |
+| 02 · Limekiln Cut | Two grades feed one weighbridge. Where should you slow a train before the merge? | A lime tipper leaves dust that breaks long locks. Aim a crosswind fan between waves to clear a sight line or push riders off the shoulder. |
+| 03 · Salt Exchange | The short road around the drying pans has few build sites. Which wreck should you lift? | A recovery flatbed rebuilds a Buggy from a wreck at the next bend. A gantry crane banks one load safely but clears a useful roadblock. |
+| 04 · Low Tide Works | A rising tide closes the shoulder in stages. Which stretch should stay dry? | An amphibious tender skirts a jam over flooded ground. A sump pump dries one pocket, forcing tenders back into traffic and reopening the shoulder to riders. |
 
-## What carries forward
+## Three stars at each stop
 
-Start each stop with a fresh depot and local scrap budget. Clearing a stop grants its equipment blueprint and one optional crew contract. Take one visiting blueprint to the next stop, in place of a stock tower. Contracts reward alternate paint, route journals and challenge replays. No permanent damage bonuses or repeat grinding.
+Earn one for a clear, one for finishing with at least 10 water and one for an optional local challenge. Save 20 wrecks at the Pass, keep both grades leak-free in the final merge at Limekiln, deny every flatbed a pickup at Salt Exchange or prevent all tender escapes at Low Tide. Show goals before departure and record the best clear per stop. Repeats cannot farm stars.
+
+## Workshop between maps
+
+Choose one fitting before departure. At two total stars unlock a wider, shorter spill. At four, trade the Sorting tray’s prepaid crossings for a longer rescue window. At six, bring a previous stop’s blueprint in place of a local tower. Show both sides of each trade and allow free swaps before launch. Damage and starting scrap stay fixed.
 
 ## Difficulty and replay
 
-**Relief** previews the next road train, lengthens the hook warning and allows one free spill per map. **Standard** uses the tested water cost and full traffic rules. **Drought** begins with less water and uses authored escort orders that put heavy vehicles behind salvage opportunities. Show the differences before launch. Every formation stays deterministic on retry.
-
-## Decision before production
-
-Test a single complete defense with fresh players. Can they predict a crush, recover a tow and explain why they spent water? Compare at least three viable builds, including one without a Tow hook. Approve another map only when those choices are readable and the last two waves reward different strategies.
+**Relief** previews the next train, extends the tow warning and includes a free spill. **Standard** uses the current water cost and traffic rules. **Drought** starts with less water and sends heavy escorts immediately behind salvage opportunities. Keep formations deterministic on retry and record the difficulty of each clear.
