@@ -13,9 +13,11 @@ const FILL := {
 }
 # Existing enamel swatch, road treatment. Both are specified as sRGB.
 const PAINT := {
-	"repeater":["c55232","ff5935"], "arc":["42847e","52d9c8"],
-	"mortar":["e2d5b4","fff5d8"], "winch":["d39a40","ffc034"],
-	"flare":["dba458","ffd390"], "axle":["ce5237","f27142"],
+	"repeater":["ce4f33","ff5935"], "comb":["d59130","ffd357"],
+	"mortar":["b69e71","ebdbb4"], "winch":["d59130","fbb53c"],
+	"sight":["9c8b67","e1c082"], "pitch":["ce4f33","fa5526"],
+	"flak":["476979","85c3d5"], "rack":["30756e","60c1b6"],
+	"watch":["30756e","75cabe"], "standpipe":["30756e","4ecbbd"],
 	"bike":["dfd1ab","fff6ba"], "buggy":["dfd5b4","e3f3ff"],
 	"hauler":["398682","36ccb7"], "scrapper":["cc9236","ffbb2c"],
 	"kite":["b75435","ff7445"], "crawler":["d5a048","fc8236"],
@@ -69,6 +71,7 @@ func mount(model:Node3D,key:String,tower:bool):
 		material.shader=Finish
 		material.set_shader_parameter("stock",STOCK)
 		material.set_shader_parameter("detail",detail)
+		material.set_shader_parameter("crew",tower)
 		var colors:Array=PAINT[key]
 		material.set_shader_parameter("sample_paint",_linear(colors[0]))
 		material.set_shader_parameter("stripe",_linear(colors[1]))

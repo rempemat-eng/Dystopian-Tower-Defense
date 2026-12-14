@@ -1,5 +1,6 @@
 extends "res://src/combat.gd"
 ## Convoy simulation. Movement, transactions and combat all share a fixed 60 Hz clock.
+const Stock=preload("res://src/shift.gd")
 const Map = preload("res://src/map.gd")
 const FAN_HALF := Fan.HALF
 const FAN_RANGE := Fan.RANGE
@@ -80,6 +81,7 @@ func _init(index:=0, difficulty:=1, kit:=0, custom:Dictionary={},trial:=false) -
 	waves=map.waves
 	convoy=map.convoy
 	rules = map.rules
+	loadout = Stock.defaults(stop)
 	if challenge:restriction=map.equipment.get("restriction","")
 	if mode==0:
 		free_spill=true
@@ -103,6 +105,19 @@ func _init(index:=0, difficulty:=1, kit:=0, custom:Dictionary={},trial:=false) -
 	rules.setup(self)
 	_place(map.start_site, "repeater")
 
+func set_loadout(keys:Array,portable:=false)->bool:
+	# The mounted watch at the gate comes with the road. A signed-out
+	# Ratchet permits buying additional nests, including after a sale.
+	if phase!="build" or wave!=1 or _next_tower!=2 or ledger.spent or ledger.sales or towers.size()!=1:return false
+	if not Stock.valid(stop,keys,portable):return false
+	loadout=keys.duplicate()
+	return true
+
+
+func legal_site(pos:Vector2,key:String)->bool:
+	return can_build(pos) and (key!="comb" or not comb_site(rules.snap(map,pos)).is_empty())
+
+
 func _place(pos: Vector2, type: String) -> void:
 	var tower := {
 		"id": _next_tower, "reel": false, "x": pos.x, "z": pos.y, "type": type,
@@ -111,6 +126,8 @@ func _place(pos: Vector2, type: String) -> void:
 		"level": 1, "priority": "first", "branch": -1, "angle": PI, "cooldown": 0.0, "focus": 0, "lock": -1
 	}
 	tower.merge(tower_stats(type, 1))
+	tower.idle=0.
+	Crews.prepare(self,tower)
 	towers.append(tower)
 	sightings["t:"+type]=true
 	_next_tower += 1
@@ -149,7 +166,7 @@ func _spend(amount: int) -> void:
 
 func build(pos: Vector2, type: String) -> bool:
 	var spec := tower_spec(type)
-	if spec.is_empty() or scrap < spec.cost or not can_build(pos):
+	if type not in tower_types() or spec.is_empty() or scrap < spec.cost or not legal_site(pos,type):
 		return false
 	_spend(spec.cost)
 	_place(rules.snap(map,pos), type)
@@ -169,6 +186,9 @@ func upgrade(id: int, branch := 0) -> bool:
 	sightings["b:%s:%d"%[tower.type,tower.branch]]=true
 	tower.level += 1
 	tower.merge(tower_stats(tower.type, tower.level, tower.branch), true)
+	if tower.type=="comb" and tower.strip:
+		tower.strip.width=1.35 if tower.level==3 and tower.branch==0 else .75
+		if phase=="build":tower.teeth=tower.level+2
 	tower.cooldown = progress / tower.rate
 	return true
 
@@ -177,6 +197,7 @@ func sell(id: int) -> bool:
 	var tower := tower_at(id)
 	if not _active() or tower.is_empty():
 		return false
+	if tower.type=="winch":Crews.release_line(self,tower)
 	tower.sold = true
 	sold_best = _leading_tower(sold_best, tower)
 	_earn("sales", tower.refund)
@@ -222,6 +243,9 @@ func start_wave() -> bool:
 		tower.shots = 0
 		tower.lock = -1
 		tower.focus = 0
+		tower.idle = 0.
+		tower.erase("plot")
+		Crews.prepare(self,tower)
 	return true
 
 
@@ -270,11 +294,26 @@ func use_spill(point: Vector2) -> bool:
 	return true
 
 
+func can_surge(id:int)->bool:
+	if phase!="wave" or water<=1:return false
+	var t:=tower_at(id)
+	if not t or t.type!="standpipe" or t.valve>0:return false
+	return not Crews.protected_load(self,t).is_empty() or not _target(t).is_empty()
+
+func use_surge(id:int)->bool:
+	if not can_surge(id):return false
+	var t:=tower_at(id)
+	if not Crews.surge(self,t):return false
+	water-=1
+	t.valve=4.
+	return true
+
 func _wet(e: Dictionary) -> bool:
 	return not spill.is_empty() and e.type != "kite" and e.get("height",0.) <= .35 and _in_range(e,spill,spill.get("radius",SPILL_RADIUS))
 
 
 func _wash(e: Dictionary) -> void:
+	if e.has("burn"):e.burn=0.
 	if e.hook >= 0 or e.tow >= 0: _release(e)
 	if e.type == "boss":
 		if e.warning > 0:
@@ -355,7 +394,9 @@ func _reel():
 			continue
 		var operator:Dictionary={}
 		for t in towers:
-			if t.get("reel",false) and not busy.has(t.id) and _in_range(t,w,t.range):
+			if not t.get("reel",false) or busy.has(t.id):continue
+			if t.latch>=0 and not (t.branch==1 and (t.level==3 or t.line_time<=.2)):continue
+			if _in_range(t,w,t.range) and map.line_clear(Vector2(t.x,t.z),Vector2(w.x,w.z)):
 				operator=t
 				break
 		if not operator:
@@ -363,6 +404,7 @@ func _reel():
 			w.wound=0.
 			continue
 		busy[operator.id]=true
+		operator.winding=true
 		if w.get("reeling",-1)!=operator.id:
 			w.reeling=operator.id
 			w.wound=0.
@@ -570,7 +612,9 @@ func _drive(e: Dictionary) -> float:
 	if e.type == "kite": return e.speed
 	var wet := _wet(e)
 	if wet: _wash(e)
-	if e.type == "boss": _boss(e)
+	if e.type == "boss":
+		if not e.warning:e.erase("call_spent")
+		_boss(e)
 	if e.hook != -1:
 		e.hook_time += TICK
 		if e.hook_time + 0.000001 < e.get("hook_seconds",hook_seconds): return 0.0
@@ -583,7 +627,7 @@ func _drive(e: Dictionary) -> float:
 	# Control effects have a finite budget per chassis. Queue spacing remains
 	# physical, but an exhausted front vehicle cannot be slowed again.
 	var pace:float=e.water_speed if e.get("afloat",false) else e.speed
-	if wave>=map.shoulder_run and e.type=="bike" and absf(e.weave)>.6 and rules.shoulder_clear(self, e): pace*=SHOULDER_SPEED
+	if wave>=map.shoulder_run and e.type=="bike" and absf(e.weave)>.6 and e.distance>=e.get("lane_lock",-INF) and rules.shoulder_clear(self, e): pace*=SHOULDER_SPEED
 	if e.delay >= DELAY_LIMIT and e.type != "scrapper":
 		return pace
 	var factor:float = 0.30 if wet else 1.0
@@ -620,14 +664,21 @@ func _cross(e: Dictionary, next: float) -> void:
 		var at := map.traffic.wreck_distance(e,w)
 		if e.get("burrowed",false) or not _shares_road(e,w) or w.owner != -1 or e.distance >= at or next < at: continue
 		if e.type in HEAVIES:
+			if w.erase("protected"):continue
 			wrecks.remove_at(i)
 			pickups.crushed += 1
 			_signal("crush",w,w.value)
 			if e.type == "boss" and not e.has("machine"): e.armor = maxi(4, e.armor)
-		elif w.value < WRECK_CAP and not w.passed.has(e.id):
+		elif w.get("gross",w.value)<WRECK_CAP and not w.passed.has(e.id):
 			w.passed[e.id] = true
-			var gain:=crossing_gain(w.value)
-			w.value+=gain
+			var old:int=w.value
+			var gross:int=w.get("gross",old)
+			gross+=crossing_gain(gross)
+			if w.get("scorched",false):
+				w.gross=gross
+				w.value=scorched_price(gross)
+			else:w.value=gross
+			var gain:int=w.value-old
 			_signal("strip",w,w.value)
 			events.back().gain=gain
 
@@ -651,6 +702,8 @@ func _move() -> void:
 	# upstream through touching vehicles, then enforce spacing front to back.
 	for e in enemies:
 		e.age += TICK
+		if e.get("spot",0.)>0.:e.spot=maxf(0.,e.spot-TICK)
+		if e.get("roll_call",0.)>0.:e.roll_call=maxf(0.,e.roll_call-TICK)
 		e.velocity = _drive(e)
 		if e.slow > 0: _decay_slows(e)
 		if e.chute>0: e.chute=maxf(0.,e.chute-TICK)
@@ -658,10 +711,16 @@ func _move() -> void:
 		if e.horn > 0: e.horn = maxf(0,e.horn-TICK)
 	map.traffic.advance(self)
 	rules.after_move(self)
+	for t in towers:
+		match t.type:
+			"comb":Crews.strip(self,t)
+			"winch":Crews.line(self,t)
+			"standpipe":t.valve=maxf(0.,t.valve-TICK)
 	_departures()
 
 
 func _advance_vehicle(e:Dictionary,next:float):
+	e.prior=e.distance
 	rules.before_advance(self, e, next)
 	if e.type != "kite":
 		if wrecks and not e.get("afloat",false): _cross(e,next)
@@ -687,6 +746,7 @@ func _advance_vehicle(e:Dictionary,next:float):
 func _departures():
 	while enemies and enemies.front().distance >= _distances.back():
 		var escaped:Dictionary = enemies.pop_front()
+		escaped.departed=true
 		if escaped.tow >= 0:
 			var w := _wreck(escaped.tow)
 			wrecks.erase(w)
@@ -715,7 +775,7 @@ func _kill(enemy: Dictionary) -> void:
 		"x":enemy.x,"z":enemy.z,"height":enemy.get("height",0.),"value":enemy.reward+enemy.marked})
 	var wreck := {}
 	if enemy.type == "hauler":
-		var payout:=WRECK_BASE + (2*WRECK_STEP if enemy.get("sorted_load",false) else 0)
+		var payout:=WRECK_BASE
 		wreck = {"id":enemy.id,"x":enemy.x,"z":enemy.z,"height":enemy.get("height",0.),"distance":enemy.distance,
 			"segment":enemy.segment,"grade":enemy.grade,"angle":enemy.angle,"value":payout,"owner":-1,"hooked":false,"passed":{}}
 		wrecks.append(wreck)
@@ -738,6 +798,7 @@ func _finish_wave() -> void:
 			w.owner=-1
 			w.hooked=false
 	spill.clear()
+	_clear_effects()
 	rules.finish_wave(self)
 	_elapsed = 0.0
 	if not water:
@@ -765,6 +826,7 @@ func step(dt: float) -> void:
 		if not water:
 			_finish_wave()
 			break
+		_effects_step()
 		for tower in towers: _shoot(tower)
 		if wrecks: _reel()
 		if sweep and wrecks:_sweep()

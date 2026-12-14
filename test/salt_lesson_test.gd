@@ -50,11 +50,11 @@ func run():
 	var live:Game=app.game
 	check(live.map.id=="salt" and app.lesson=="place","Local instructions on the first build")
 	press(KEY_6)
-	check(app.chosen=="axle","Sixth card selects the counter")
+	check(app.chosen=="sight","Sixth card selects Long sight")
 	app.click(Map.screen(live.map.road[100]))
 	check(app.lesson=="place","Missed placement leaves the prompt up")
 	app.click(Map.screen(app.tutor.first_site(live.map)))
-	check(app.lesson=="launch" and live.towers.back().type=="axle","The highlighted pad takes an Axle counter")
+	check(app.lesson=="launch" and live.towers.back().type=="sight","The highlighted pad takes a Long sight")
 	await refresh()
 	tap("launch")
 	check(app.lesson=="" and live.phase=="wave","First wave runs without prompts")
@@ -138,9 +138,9 @@ func run():
 	app.new_run(false,[STOP,0,0])
 	app.prefs.scale=115
 	await refresh()
-	tap("arc")
+	tap("comb")
 	app.click(Map.screen(app.game.map.sites[2]))
-	check(app.lesson=="launch" and app.game.towers.back().type=="arc","A different tower and pad are also fine")
+	check(app.lesson=="launch" and app.game.towers.back().type=="comb","A different tower and pad are also fine")
 	app.click(app.tutor.skip_rect().get_center())
 	check(app.profile.lesson_complete(STOP) and app.lesson=="","Placement tips are also skippable")
 	# Even at one water with the automatic crew, practice remains safe.

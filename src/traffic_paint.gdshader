@@ -10,6 +10,7 @@ uniform float exposure;
 uniform float fit;
 uniform int detail = 2;
 uniform bool site = false;
+uniform bool crew = false;
 varying vec2 grain_uv;
 varying float mark;
 
@@ -58,12 +59,23 @@ void fragment() {
 		grit += dot(wear,vec3(.32,.28,.15));
 		float flake = smoothstep(.22,.48,patina.g*.55 + wear.g*.42 + patina.b*.48);
 		paint = mix(paint,vec3(.164,.053,.024),metal*flake*.74);
-		if (detail==2) {
+		if (detail==2 || crew) {
 			NORMAL = normalize(NORMAL + vec3(wear.g-patina.g,patina.b,0.)*.126);
 		}
 	}
 	// Keep route paint light enough to read on the quarry and salt.
 	float value = clamp(1.+grit*(site ? .76 : .86),.53,1.47);
+	// Crews store the offline sky visibility in vertex alpha. Preserve
+	// recesses even when the directional shadow map is disabled.
+	if (crew) {
+		// Dry enamel loses chroma under direct sun. The silver in the
+		// undercoat lifts seams and timber without filling deep cavities.
+		vec3 neutral = vec3(dot(paint,vec3(.29,.57,.14)));
+		paint = mix(paint,neutral,.28);
+		value = mix(1.,value,.66)*mix(.68,1.06,COLOR.a);
+		EMISSION = EMISSION*.62*COLOR.a
+			+ sqrt(max(vec3(0.),paint))*.24*COLOR.a;
+	}
 	ALBEDO = paint*value;
 	ROUGHNESS = clamp(.91-.19*metal+patina.g*.22,.54,.98);
 	SPECULAR = .13+.1*metal;

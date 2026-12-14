@@ -147,7 +147,7 @@ func rapid_input():
 	check(saved.towers[0].id == 1 and saved.towers[0].level == 1 and saved.ledger.sales == 0,
 		"Mid-wave transactions never overwrite the deployment")
 	await redraw()
-	mouse(app.overlay.controls.arc.get_center(), true)
+	mouse(app.overlay.controls.comb.get_center(), true)
 	app._notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
 	key(KEY_P)
 	mouse(site, false)
@@ -267,7 +267,7 @@ func challenges():
 					key(KEY_G)
 					check(not app.aiming, label + " / fixed bearing")
 				2:
-					check(not g.build(g.map.sites[1], "arc"), label + " / closed pad")
+					check(not g.build(g.map.sites[1], "comb"), label + " / closed pad")
 			key(KEY_F)
 			key(KEY_SPACE)
 			if stop == 3:

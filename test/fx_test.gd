@@ -61,21 +61,25 @@ func _readability() -> void:
 		unit.z = Map.start_site.y
 	var tower := game.towers[0]
 	game.set_priority(tower.id,"weakest")
-	_check(game._target(tower)==bike and Fx._aim_reason(tower,bike)=="WEAKEST", "Priority tracks the current target")
+	_check(game._target(tower)==bike and Fx._aim_reason(game,tower,bike)=="WEAKEST", "Priority tracks the current target")
 	tower.level=3
 	tower.branch=1
-	_check(game._target(tower)==wing and Fx._aim_reason(tower,wing)=="GLIDER FIRST", "Sky dish shows its air override")
-	tower.type="flare"
+	tower.type="flak"
+	_check(game._target(tower)==wing and Fx._aim_reason(game,tower,wing)=="GLIDER", "Cloudburst reports its air objective")
+	tower.type="watch"
 	tower.lock=car.id
-	_check(game._target(tower)==wing and Fx._aim_reason(tower,wing)=="GLIDER FIRST","First light switches away from a ground lock")
+	_check(game._target(tower)==car and Fx._aim_reason(game,tower,car)=="SPOTTED","Sighted cab is visible")
+	tower.type="sight"
 	tower.branch=0
-	_check(game._target(tower)==car and Fx._aim_reason(tower,car)=="HEAT LOCK","Active glass lock is visible")
+	_check(game._target(tower)==car and Fx._aim_reason(game,tower,car)=="LOCK","Active sight lock is visible")
+	tower.type="rack"
+	_check(game._target(tower)==heavy and Fx._aim_reason(game,tower,heavy)=="HEAVY","Bottle rack targets a heavy")
 	tower.type="winch"
 	tower.branch=1
-	_check(game._target(tower)==heavy and Fx._aim_reason(tower,heavy)=="MARK HEAVY", "Mark priority explains the override")
+	_check(game._target(tower)==heavy and Fx._aim_reason(game,tower,heavy)=="MARK HEAVY", "Mark priority explains the override")
 	thief.hook=5
-	_check(game._target(tower)==thief and Fx._aim_reason(tower,thief)=="CUT CABLE", "An active cable beats marks")
-	_check(Fx._aim_reason(tower,{})=="WEAKEST", "No phantom override without a target")
+	_check(game._target(tower)==thief and Fx._aim_reason(game,tower,thief)=="CUT CABLE", "An active cable beats marks")
+	_check(Fx._aim_reason(game,tower,{})=="WEAKEST", "No phantom override without a target")
 	_check(Fx._health_fill(true,false).get_luminance()>.95 and Fx._health_fill(true,true)!=Fx._health_fill(true,false), "High contrast uses bright distinct fills")
 	var upgraded := {"radius":5.25,"duration":8.,"time":4.}
 	_check(is_equal_approx(Fx._wash_radius(upgraded),5.25*Map.SCALE.x), "Valve reaches match boosted spill radius")
@@ -113,9 +117,10 @@ func _test():
 	_check(is_zero_approx(Fx._metal_height(.74,47.,38.)) and is_zero_approx(Fx._metal_height(1.,47.,38.)), "Fragments land on the road twice")
 	_check(Fx._metal_height(.87,47.,38.)>0 and Fx._metal_height(.87,47.,38.)<5,"Small rebound after the first impact")
 	for type in Game.TYPES:
-		var stock := Fx._muzzle(type,1)
-		var cap := Fx._muzzle(type,3)
-		_check(cap.x>=stock.x and cap.y>stock.y, "Effects follow the larger "+type+" head")
+		for branch in [0,1]:
+			for level in [1,2,3]:
+				var joint:=Fx._muzzle(type,level,branch,PI/3.)
+				_check(joint.is_finite() and joint.y>=0. and joint.length_squared()>0.,type+" attachment exists at each refit")
 	# Put a pickup truck at the first bend, with a tow operator behind it.
 	var picker := game._make_enemy(Game.CONVOY.s,75)
 	picker.distance = 17.0
@@ -163,16 +168,17 @@ func _test():
 	_check(Fx._route_marks(Map.road.size()-2,.5).is_empty(), "No warning beyond the depot")
 	_check(Fx._wash_radius()==Game.SPILL_RADIUS*Map.SCALE.x, "Spill projection matches simulation")
 	game.spill={"x":6.2,"z":4.9,"time":Game.SPILL_SECONDS}
-	for kind in ["crush","plate","spill","jam","shunt","rush","drop","theft","salvage"]:
+	for kind in ["crush","plate","spill","wash","jam","shunt","rush","drop","theft","salvage"]:
 		board.effects.append({"kind":kind,"value":1,"x":2.0,"z":-2.0,"age":0.0,"duration":.75})
 	for type in Game.TYPES:
 		board.effects.append({"kind":"shot","type":type,"x":-2.0,"z":2.0,"tx":3.0,"tz":1.,"level":3,
 			"flying":false,"jump":false,"age":0.,"duration":.25})
 	board.effects.append({"kind":"kill","value":4,"x":1.,"z":1.,"age":0.,"duration":.75,"flying":true})
-	var extras := {"repeat":"repeater","downwash":"repeater","fork":"flare","tray":"winch","ice":"arc"}
+	board.effects.append({"kind":"impact","x":2.,"z":-2.,"radius":2.4,"age":0.,"duration":.38})
+	var extras := {"second":"flak","repeat":"rack","heat":"pitch","spot":"watch","through":"sight","surge":"standpipe","return":"standpipe","comb":"comb"}
 	for extra in extras:
 		board.effects.append({"kind":"shot","type":extras[extra],"extra":extra,"level":3,"x":1.0,"z":1.0,"tx":2.0,
-			"tz":1.0,"flying":false,"jump":extra!="repeat","age":0.0,"duration":.14})
+			"tz":1.0,"flying":false,"jump":extra in ["through","second"],"radius":3.45,"age":0.0,"duration":.14})
 	# Request real CanvasItem redraws in both Picker phases. The test runner
 	# fails on a Godot error even if the engine returns status 0.
 	await process_frame

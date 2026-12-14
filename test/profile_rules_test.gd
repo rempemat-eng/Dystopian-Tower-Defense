@@ -165,9 +165,9 @@ func _exchange() -> void:
 		var p := Profile.new("")
 		p.path = path
 		var pad: Vector2 = g.map.sites[1]
-		check(g.build(pad + Vector2(0.5, 0), "axle"), "Install a counter by snapping to an empty pad")
+		check(g.build(pad + Vector2(0.5, 0), "comb"), "Install a road comb by snapping to an empty pad")
 		g._earn("waves", 300)
-		check(g.upgrade(2, 1) and g.upgrade(2), "Refit the counter before saving")
+		check(g.upgrade(2, 1) and g.upgrade(2), "Refit the comb before saving")
 		g.wave = 4
 		g.last_leak = g.convoy.d.name
 		g.pickups.rebuilt = 1
@@ -177,8 +177,8 @@ func _exchange() -> void:
 		check(resumed != null and resumed.stop == stop and resumed.last_leak == g.last_leak, "Resume on the Exchange with a local leak")
 		check(resumed.pickups.rebuilt == 1 and not resumed.pickups.stolen and resumed.rules.rebuilds==1 and resumed.rules.challenge_met(resumed), "Continue cannot undo a rebuild")
 		var tower := resumed.tower_at(2)
-		check(Vector2(tower.x, tower.z) == pad and tower.type == "axle" and tower.level == 3 and tower.branch == 1,
-			"Restore the counter on the snapped pad with its capstone")
+		check(Vector2(tower.x, tower.z) == pad and tower.type == "comb" and tower.level == 3 and tower.branch == 1,
+			"Restore the comb on the snapped pad with its capstone")
 		var data := Profile._encode(g)
 		data.rules.rebuilds = 2
 		check(Profile._decode(data) == null, "Rebuild count must match the pickup counter")

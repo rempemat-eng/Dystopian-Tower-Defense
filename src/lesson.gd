@@ -53,6 +53,7 @@ func launched():
 	if app.game.challenge or app.game.map.id!="deadwater" or app.profile.lesson_complete(app.game.stop) or app.game.wave!=2:return
 	live=app.game
 	var g:=Game.new(0,live.mode,live.fitting)
+	g.loadout=live.loadout.duplicate()
 	g.wave=2
 	g.towers=live.towers.duplicate(true)
 	g.water=maxi(1+g.spill_cost(),live.water)
@@ -84,6 +85,7 @@ func _practice_board() -> Game:
 	app._overview()
 	live=app.game
 	var g:=Game.new(live.stop,live.mode,live.fitting)
+	g.loadout=live.loadout.duplicate()
 	g.wave=2
 	g.towers=live.towers.duplicate(true)
 	g.water=live.water
@@ -350,16 +352,16 @@ func _draw():
 					task="The ring covers bank 2 and the deck above."
 				else:task="Click dry ground beside the bridge."
 			elif salt:
-				header="01   /   COUNT THE AXLES"
+				header="01   /   COVER THE GATES"
 				if not app.chosen:
-					task="Try the Axle counter. Pick card 6 below."
-					_card("axle")
+					task="Try Long sight on the approach to the gates."
+					_card("sight")
 				else:task="Try pad %02d before the train gates."%(FIRST_SITE.salt+1)
 			elif app.game.fan:
 				header="01   /   HOLD THE WEIGHBRIDGE"
 				if not app.chosen:
-					task="Try Spark gap between the two grades."
-					_card("arc")
+					task="Try a Ratchet between the two grades."
+					_card("repeater")
 				else:task="The ring reaches both slopes before they join."
 			else:
 				header="01   /   COVER THE CROSSING"
@@ -368,6 +370,15 @@ func _draw():
 					_card("mortar")
 				else:
 					task="Click the ring to cover both trips through the X."
+			if not app.chosen:
+				var suggested:String="repeater" if coast or app.game.fan else ("sight" if salt else "mortar")
+				if suggested not in app.game.loadout or app.game.scrap<Game.TYPES[suggested].cost:
+					task="Choose an affordable crew and a clear site."
+					for key in app.game.loadout:
+						if app.game.scrap>=Game.TYPES[key].cost and app.game.legal_site(first_site(app.game.map),key):
+							task="Try %s at the marked site."%Game.TYPES[key].name
+							_card(key)
+							break
 			if Rect2(22,70,1236,505).has_point(at) and app.on_board(at):
 				_focus(at,34,GOLD)
 			else:

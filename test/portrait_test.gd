@@ -68,7 +68,7 @@ func run():
 	book.turn(2)
 	await process_frame
 	check(app.overlay._portraits.cells.is_empty(),"Hidden help thumbnails retired")
-	thumbnail(book._portraits,stock,roundi(49*1.15*3.))
+	thumbnail(book._portraits,stock,roundi(36*1.15*3.))
 	inspect(book._details[0].cell,stock,roundi(172*1.15*3.))
 	book.cycle(1)
 	await process_frame

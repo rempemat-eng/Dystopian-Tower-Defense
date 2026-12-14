@@ -58,7 +58,9 @@ func run():
 	check(tower==posed,"Art changes leave the defence untouched")
 	for key in Game.TYPES:
 		var rig:=rigs.spawn(key+"1")
-		check(is_equal_approx(rig.get_node("Head").position.y,Fx.MOUNTS[key].y),key+" events track the head joint")
+		var joint:Dictionary=rig.get_node("Head").get_meta("assembly")
+		check(rig.get_node("Head").position.is_equal_approx(joint.at),key+" uses its baked head joint")
+		check(Fx._muzzle(key,1).is_equal_approx(Fx.Depots.origin(key,1,-1,0.)*Fx.Map.tower_scale()),key+" uses its surveyed rig scale")
 		rig.free()
 	rigs.queue_free()
 	await process_frame

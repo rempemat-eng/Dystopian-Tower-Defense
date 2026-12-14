@@ -1,0 +1,227 @@
+extends RefCounted
+## Interactions with a particular stretch of tarmac. A device at the crossing
+## has one chainage and one height, even if two centre lines coincide in plan.
+
+static func wet(g,u:Dictionary)->bool:
+	if g.spill and u.get("height",0.)<=.35 and g._in_range(u,g.spill,g.spill.get("radius",g.SPILL_RADIUS)):
+		return true
+	return flooded(g,u)
+
+static func flooded(g,u:Dictionary)->bool:
+	if not g.rules.has_method("pocket"):return false
+	var pocket:int=g.rules.pocket(g,u)
+	return pocket>=0 and g.rules.flooded(pocket)
+
+static func comb_site(g,pos:Vector2,reach:float)->Dictionary:
+	var best:={}
+	var limit:=reach*reach+.000001
+	for grade in (2 if g.map.merge>=0. else 1):
+		var road:Array=g.map.route(grade)
+		var lengths:Array=g.map.lengths(grade)
+		for i in road.size()-1:
+			if grade==1 and lengths[i]>=g.map.merge:break
+			var at:=Geometry2D.get_closest_point_to_segment(pos,road[i],road[i+1])
+			var d:=pos.distance_squared_to(at)
+			if d>=limit or absf(at.x)>g.map.ENTRY_LIMIT:continue
+			var distance:float=lengths[i]+at.distance_to(road[i])
+			if not g.map.line_clear(pos,at):continue
+			var h:float=g.rules.elevation(g.map,distance)
+			if h>.35:continue
+			best={"distance":distance,"x":at.x,"z":at.y,"height":h,
+				"segment":i,"grade":grade,"angle":road[i].angle_to_point(road[i+1]),"width":.75}
+			limit=d
+	return best
+
+static func prepare(g,t:Dictionary):
+	match t.type:
+		"comb":
+			t.strip=comb_site(g,Vector2(t.x,t.z),t.range)
+			t.teeth=t.level+2
+			t.gate=-1
+			t.deploy=1. if g.phase=="build" else 0.
+			t.retracted=false
+			if t.strip:
+				t.angle=atan2(t.strip.z-t.z,t.strip.x-t.x)
+				if t.level==3 and t.branch==0:t.strip.width=1.35
+		"winch":
+			t.latch=-1
+			t.winding=false
+			t.line_time=0.
+		"standpipe": t.valve=0.
+		"rack":
+			t.rack=2
+			t.held=-1
+			t.reserve=false
+
+static func strip(g,t:Dictionary):
+	var mark:Dictionary=t.strip
+	if not mark:return
+	t.retracted=flooded(g,mark)
+	t.gate=-1
+	if t.retracted:
+		t.deploy=maxf(0.,t.deploy-g.TICK/.24)
+		return
+	var gap:=true
+	var hold:bool=t.level==3 and t.branch==1
+	var best:=INF
+	# Collect contacts first, resolve after traffic so a killed lead
+	# cannot invalidate an advancing iterator or leave a trailer attached.
+	var touched:Array
+	for e in g.enemies:
+		if e.type=="kite" or e.burrowed or e.get("afloat",false):continue
+		if not g._shares_road(e,mark):continue
+		var remain:float=mark.distance-e.distance
+		if remain>5.:break
+		if absf(remain)<1.2:gap=false
+		if absf(e.weave)>mark.width or hold and e.type not in g.HEAVIES:continue
+		if t.branch==1 and remain>0. and remain<best:
+			best=remain
+			t.gate=e.id
+		if remain>0. or e.get("prior",e.distance)>=mark.distance:continue
+		if t.teeth<=0 or t.deploy<.999:continue
+		touched.append(e)
+		t.teeth=0 if hold else t.teeth-1
+	for e in touched:
+		t.shots+=1
+		if not e.armor:
+			g._slow(e,.45,1.8,t)
+			if hold:e.no_shunt=true
+			if mark.width>1. and e.type=="bike":e.lane_lock=mark.distance+3.2
+		g._hit(t,e,t.damage,true,{},"comb")
+	if gap and (t.teeth==0 or t.branch==0 and t.teeth<t.level+2):
+		t.idle+=g.TICK
+		if t.idle>=1./t.rate:
+			t.teeth=t.level+2
+			t.idle=0.
+	else:
+		t.idle=0.
+	t.deploy=move_toward(t.deploy,1. if t.teeth>0 else 0.,g.TICK/.24)
+
+static func release_line(g,t:Dictionary):
+	if t.get("latch",-1)<0:return
+	for e in g.enemies:
+		if e.id!=t.latch:continue
+		for factor in e.get("brakes",{}).keys():
+			if e.brakes[factor].get("id",-1)==t.id:
+				e.slows.erase(factor)
+				e.brakes.erase(factor)
+		e.slow=0.
+		e.drag=1.
+		for factor in e.slows:
+			if factor<e.drag:
+				e.drag=factor
+				e.slow=e.slows[factor]
+		break
+	t.latch=-1
+	t.line_time=0.
+
+static func line(g,t:Dictionary):
+	t.winding=false
+	if t.reel:
+		for w in g.wrecks:
+			if w.get("reeling",-1)==t.id and w.owner<0 and not w.hooked and g.rules.can_collect(g,w):
+				t.winding=true
+				break
+	if t.latch<0:return
+	t.line_time=maxf(0.,t.line_time-g.TICK)
+	for e in g.enemies:
+		if e.id==t.latch:
+			if not t.line_time or e.burrowed or e.get("afloat",false) or not g._in_range(t,e,t.range) or not g.map.line_clear(g._point(t),g._point(e)):
+				release_line(g,t)
+			return
+	t.latch=-1
+	t.line_time=0.
+
+static func bank_hook(g,t:Dictionary,e:Dictionary)->void:
+	if not t.reel or g.restriction=="manual":return
+	var w:Dictionary=g._wreck(e.hook)
+	if w and not w.hooked and w.owner==e.id and g._in_range(t,w,t.range) and g.map.line_clear(g._point(t),g._point(w)) and g.rules.can_collect(g,w):
+		g._credit_rescue(t,e)
+		g._collect(w.id,t)
+
+# Reverse through empty road only. Respect the same road's arrival pocket,
+# gates, tow buffers and portals. Never bypass a stop or erase spent delay.
+static func displace(g,e:Dictionary,metres:float)->bool:
+	if e.type in ["kite","boss"] or e.tow>=0 or e.hook>=0 or e.get("working",false) or e.get("afloat",false) or e.burrowed:
+		return false
+	var lengths:Array=g.map.lengths(e.grade)
+	var to:=maxf(lengths[0],e.distance-minf(metres,(g.DELAY_LIMIT-e.delay)*e.speed))
+	if to>=e.distance-.02:return false
+	to=maxf(to,g.map.traffic.reverse_limit(g.map,e.distance))
+	for zone in g.map.SOFT_ZONES:
+		for edge in [zone.x,zone.y]:
+			if e.distance>lengths[edge]:to=maxf(to,lengths[edge]+.1)
+	if to>=e.distance-.02:return false
+	for other in g.enemies:
+		if e.id==other.id or other.type=="kite" or other.get("afloat",false):continue
+		if other.distance>e.distance or not g._shares_road(e,other):continue
+		to=maxf(to,other.distance+g._gap(e,other))
+	for w in g.wrecks:
+		if not g._shares_road(e,w):continue
+		var at:float=g.map.traffic.wreck_distance(e,w)
+		if at<=e.distance:to=maxf(to,at+e.length*.5+.65)
+	if to>=e.distance-.02:return false
+	if absf(e.get("height",0.)-g.rules.elevation(g.map,to))>.04:return false
+	# Never roll a model back through the end of the visible play area.
+	var destination:=maxi(0,lengths.bsearch(to)-1)
+	var point:Vector2=g.map.route(e.grade)[destination].lerp(g.map.route(e.grade)[destination+1],inverse_lerp(lengths[destination],lengths[destination+1],to))
+	if absf(point.x)>g.map.ENTRY_LIMIT:return false
+	e.delay=minf(g.DELAY_LIMIT,e.delay+(e.distance-to)/e.speed)
+	e.distance=to
+	e.segment=destination
+	g._position(e)
+	g.enemies.sort_custom(g._ahead)
+	return true
+
+static func wash(g,t:Dictionary,at:Dictionary)->void:
+	for e in g.enemies:
+		if e.has("burn") and absf(e.get("height",0.)-at.get("height",0.))<.85 and g._in_range(at,e,2.):e.burn=0.
+	if t.level!=3:return
+	for w in g.wrecks:
+		if absf(w.get("height",0.)-at.get("height",0.))<.85 and g._in_range(at,w,2.) and not w.hooked:w.cooled=true
+	for i in range(g.dust.size()-1,-1,-1):
+		if g._in_range(at,g.dust[i],2.3):g.dust.remove_at(i)
+
+static func pulse(g,t:Dictionary,primary:Dictionary):
+	var ready:bool=t.branch==0 and t.get("idle",0.)>.9
+	if t.branch==1:wash(g,t,primary)
+	push(g,t,primary,.9,"")
+	if ready and primary.hp>0:push(g,t,primary,.9,"second")
+
+static func push(g,t:Dictionary,e:Dictionary,d:float,event:String):
+	g._trace(t,e,{},event,0.)
+	if not e.armor:
+		if e.type=="bike":e.lane_lock=maxf(e.get("lane_lock",0.),e.distance+2.4)
+		displace(g,e,d)
+	g._hit(t,e,t.damage,false)
+
+static func protected_load(g,t:Dictionary)->Dictionary:
+	if t.level==3 and t.branch==1:
+		for w in g.wrecks:
+			if w.owner==-1 and not w.hooked and not w.get("protected",false) and g._in_range(t,w,t.range) and g.map.line_clear(g._point(t),g._point(w)):
+				return w
+	return {}
+
+static func surge(g,t:Dictionary)->bool:
+	var load_mark:=protected_load(g,t)
+	if load_mark:
+		load_mark.protected=true
+		load_mark.cooled=true
+		wash(g,t,load_mark)
+		g._signal("wash",load_mark)
+		return true
+	var aim:Dictionary=g._target(t)
+	if not aim:return false
+	var packet:={"kind":"return","time":.8,"tower":t,"x":aim.x,"z":aim.z,"distance":aim.distance,"grade":aim.grade}
+	t.angle=atan2(aim.z-t.z,aim.x-t.x)
+	if t.branch==1:wash(g,t,aim)
+	for e in g.enemies.duplicate():
+		if absf(e.distance-packet.distance)<=3. and g._valid(t,e) and g._shares_road(packet,e):
+			push(g,t,e,2.4,"surge")
+	if t.level==3 and t.branch==0:g.pending.append(packet)
+	return true
+
+static func return_pulse(g,p:Dictionary):
+	for e in g.enemies.duplicate():
+		if absf(e.distance-p.distance)<=3. and g._valid(p.tower,e) and g._shares_road(p,e):
+			push(g,p.tower,e,1.55,"return")

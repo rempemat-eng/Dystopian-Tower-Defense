@@ -44,7 +44,8 @@ var _paint := PackedColorArray([Color.WHITE])
 var _uv := PackedVector2Array()
 var _hex := PackedVector2Array()
 var _line := PackedVector2Array()
-var _arc := PackedVector2Array()
+var _jet := PackedVector2Array()
+
 const EMPTY := {}
 const METAL := [Color("873c2d"),Color("b46a39"),ASH,Color("c19b67")]
 const LOST := {"theft":"STOLEN","crush":"CRUSHED","drop":"RELEASED"}
@@ -79,20 +80,10 @@ const SALT := Color("e1eae3")
 const FOAM := Color("8bd6d3")
 const WATER := Color("397989")
 
-# Local forward reach, deck and head height in metres. Project with
-# the same camera pitch as the road, preserving each upgrade's separate rise.
-const SEATS:=preload("res://src/depots.gd").HEIGHT
-const MOUNTS := {
-	"repeater":Vector3(.817,SEATS.repeater,.398), "arc":Vector3(.315,SEATS.arc,.594),
-	"mortar":Vector3(.165,SEATS.mortar,.794), "winch":Vector3(.797,SEATS.winch,.97),
-	"flare":Vector3(.316,SEATS.flare,.645)
-}
-
-static func _muzzle(type: String, level: int) -> Vector2:
-	var mount: Vector3 = MOUNTS[type]
-	var head := 1+.085*(level-1)
-	var base := 1+.17*(level-1)
-	return Vector2(mount.x*head,(mount.y*base+mount.z*head)*sqrt(1.-.75*.75))*32.*Map.tower_scale()
+# Use the same live joints as the baked models, even on off-centre mounts.
+const Depots:=preload("res://src/depots.gd")
+static func _muzzle(type: String, level: int, branch:=-1, angle:=0.) -> Vector3:
+	return Depots.origin(type,level,branch,angle)*Map.tower_scale()
 
 # One reusable draw surface lets the loose nuts travel over the HUD. No
 # extra objects per kill and no income logic in the animation.
@@ -101,6 +92,7 @@ var flights := Node2D.new()
 func _ready() -> void:
 	_hex.resize(6)
 	_line.resize(3)
+	_jet.resize(3)
 	add_child(flights)
 	flights.z_index = 1
 	flights.draw.connect(_fly_scrap)
@@ -240,10 +232,11 @@ func _draw() -> void:
 			_dust(e,time)
 			if e.type == "scrapper" and (e.hook != -1 or e.tow != -1):
 				_drivers[e.id] = e
+		if e.get("burn",0.)>0.: _embers(e,time)
 		if e.type == "boss": continue
 		if _urgent(e):
 			_first.append(e)
-		elif e.hp < e.max_hp or _heat(e)>0 or e.marked:
+		elif e.hp < e.max_hp or _heat(e)>0 or e.marked or e.get("spot",0.)>0.:
 			_rest.append(e)
 	for w in game.wrecks: _smoke(w, time)
 	for fx in app.effects:
@@ -257,23 +250,30 @@ func _draw() -> void:
 					var strength := 1.-smoothstep(.48,1.,t)
 					_firing[fx.tower_id] = maxf(strength,_firing.get(fx.tower_id,0.))
 				_shot(fx,p,t)
-			"pulse":
-				# The axle event records a pad rather than a tower ID.
-				var pad := p.round()
-				_firing[pad] = maxf(1.-smoothstep(.25,.67,t),_firing.get(pad,0.))
-				Exchange.pulse(self,fx,p,t)
+			"impact": _shock(p,t,fx.radius,_pressure(p))
 			"returned": Exchange.restart(self,p,t)
 			"crane": Exchange.hoist(self,p,t)
 			"kill": _blast(p - Vector2(0,47 if fx.get("flying",false) else 8)*Map.model_scale(), t, fx.get("flying",false))
 			"build", "upgrade", "sell": _construction(p, fx.kind, t)
 			"salvage": _pickup(p, t)
 			"spill": _splash(p,t,_wash_radius(game.spill))
+			"wash":
+				# Keep the protected cargo readable through a small fan of spray.
+				var spray:=p-Vector2(0,6*Map.model_scale())
+				_sparks(spray, Vector2.UP,t,FOAM,9,22.)
+				_streak(spray-Vector2(8,0),spray+Vector2(8,0),2.,Color(STEAM,1.-t))
 			"drop": _snap(p,t)
 			"crush","plate": _breakup(p, t, fx.kind == "plate")
 			"shunt","rush","jam": _skid(p,t,fx.kind == "rush")
 
 	# Lay the sight line, live cables and ram direction above weapon trails.
 	# Reserve decisions before any routine stat bars or income captions.
+	for tower in game.towers:
+		if tower.get("latch",-1)>=0:
+			for cab in game.enemies:
+				if tower.latch==cab.id:
+					_tether(tower,cab)
+					break
 	for e in game.enemies:
 		if _heat(e) >= 1.: _vent(e)
 	for w in game.wrecks:
@@ -300,16 +300,22 @@ func _draw() -> void:
 	for fx in _rewards:
 		if fx.kind in ["kill","strip"]: _reward(fx)
 
-static func _aim_reason(t: Dictionary, target: Dictionary) -> String:
+static func _aim_reason(game:Game, t: Dictionary, target: Dictionary) -> String:
+	if t.type=="comb":
+		if not t.get("strip",{}):return "NO ROAD"
+		if t.get("retracted",false):return "FLOODED"
+		if t.teeth<=0:return "RESET"
+		return "%d / %d"%[t.teeth,t.level+2]
 	if not target.is_empty():
-		if t.type=="flare" and t.branch==1 and target.type=="kite":return "GLIDER FIRST"
-		match Game._specialty(t,target):
-			2: return "CUT CABLE"
-			1:
-				match t.type:
-					"repeater": return "GLIDER FIRST"
-					"winch": return "MARK HEAVY"
-					"flare": return "HEAT LOCK"
+		var rank:=game._specialty(t,target)
+		if rank:
+			match t.type:
+				"sight": return "LOCK" if rank==2 else "IN LINE"
+				"watch": return "OPEN CUT" if rank==3 else ("HOOK" if rank==2 else "SPOTTED")
+				"flak": return "GLIDER"
+				"rack": return "WARNING" if rank==2 else "HEAVY"
+				"mortar": return "OPEN CUT"
+				"winch": return "CUT CABLE" if rank==2 else "MARK HEAVY"
 	return t.priority.to_upper()
 
 static func _priority_axis(priority: String) -> Vector2:
@@ -324,12 +330,9 @@ static func _visible_anchor(p:Vector2) -> bool:
 
 func _priority(t: Dictionary, selected: bool, hovered: bool) -> void:
 	if not _visible_anchor(_point(t)):return
-	if t.type == "axle":
-		if selected or hovered: Exchange.count(self,t)
-		return
 	if not selected and not hovered:return
 	var base:=_point(t).round()
-	var caption:=Survey.stamp(_aim_reason(t,_focus if selected else EMPTY))
+	var caption:=Survey.stamp(_aim_reason(app.game,t,_focus if selected else EMPTY))
 	const TYPE_SIZE:=12
 	var width:=ceili(FONT.get_string_size(caption,HORIZONTAL_ALIGNMENT_LEFT,-1,TYPE_SIZE).x)+6
 	var span:=Map.pixels().x*Map.tower_scale()
@@ -601,7 +604,7 @@ func _health(e: Dictionary, high_contrast: bool, urgent: bool) -> void:
 	var left := 11 if e.marked else 2
 	var above := 9 if boss else 2
 	var below := 6 if gauge_visible else 2
-	var seat := bar.grow_individual(left,above,2,below)
+	var seat := bar.grow_individual(left,above,6 if e.get("spot",0.)>0. else 2,below)
 	if compact:
 		seat = _local_slot(seat)
 		if not seat.has_area(): return
@@ -645,6 +648,11 @@ func _health(e: Dictionary, high_contrast: bool, urgent: bool) -> void:
 			draw_line(tip,arm,Color.WHITE if high_contrast else Survey.SEAL,1.4,true)
 	if e.marked:
 		_nut(pos0-Vector2(5,0),3.1,GOLD)
+	if e.get("spot",0.)>0.:
+		# A single engraved slash marks a sighting. No extra text over cabs.
+		var cut:=pos0+Vector2(span+2,2)
+		draw_line(cut,cut+Vector2(2,-4),KEYLINE,3.,true)
+		draw_line(cut,cut+Vector2(2,-4),Color.WHITE if high_contrast else ICE,1.5,true)
 	if gauge_visible:
 		var gauge:=pos0+Vector2(0,4. if visible_hp else 0.)
 		draw_rect(Rect2(gauge-Vector2(.5,.5),Vector2(span+1,2.3)),KEYLINE)
@@ -712,7 +720,7 @@ func _wreck(w: Dictionary, driver: Dictionary, time: float, contrast: bool) -> v
 	if w.get("reeling",-1)>=0:
 		var t:Dictionary=app.game.tower_at(w.reeling)
 		if t:
-			var drum:=Map.screen(Vector2(t.x,t.z))-Vector2(0,20)*Map.model_scale()*Map.tower_scale()
+			var drum:=_attachment(t)
 			var f:float=clampf(w.wound/app.game.reel_seconds(),0,1)
 			draw_line(drum,p,INK,4,true)
 			draw_dashed_line(drum,p,GOLD,2,6)
@@ -721,7 +729,14 @@ func _wreck(w: Dictionary, driver: Dictionary, time: float, contrast: bool) -> v
 	# A brass notch and number below the chassis leave its hitch clear.
 	var c:=p+Vector2(0,10)
 	if repair:Exchange.padlock(self,c-Vector2(10,1))
-	else:_nut(c-Vector2(10,0),4.6,tint)
+	else:
+		var nut:=c-Vector2(10,0)
+		_nut(nut,4.6,ICE if w.get("protected",false) else tint)
+		if w.get("protected",false):
+			draw_line(nut+Vector2(-5,-5),nut+Vector2(5,-5),LIGHT,1.4,true)
+		elif w.get("scorched",false):
+			draw_line(nut+Vector2(-4,4),nut+Vector2(4,-4),INK,3.,true)
+			draw_line(nut+Vector2(-4,4),nut+Vector2(4,-4),EMBER,1.3,true)
 	var text:=str(w.value)
 	var weight:=17 if hover or contrast else 15
 	draw_string_outline(FONT,c+Vector2(-4,5),text,HORIZONTAL_ALIGNMENT_CENTER,20,weight,3,KEYLINE)
@@ -887,25 +902,122 @@ func _brass(base: Vector2, heading: Vector2, height: float, t: float) -> void:
 	draw_line(at-axis,at+axis,Color(BRASS,fade),2.,true)
 	draw_line(at-axis,at,Color(LIGHT,fade),1.,true)
 
-# A glint off the reflector and a tight spot on the sheet metal. Only
-# suspended dust catches the shaft between them. Keep cabs visible through it.
-func _reflection(p: Vector2, q: Vector2, t: float, visible: float, width: float, split: bool) -> void:
-	var open := (1.-smoothstep(0.,.65,t))*visible
-	if open>0.:
-		var side := p.direction_to(q).orthogonal()*(3. if split else 6.)*width
-		_quad[0] = p-side
-		_quad[1] = p+side
-		_quad[2] = q+side*.18
-		_quad[3] = q-side*.18
-		_paint[0] = Color(LIGHT,.28*open)
-		draw_primitive(_quad,_paint,_uv)
-		if not split: _glint(p,10*open,LIGHT,open)
-	if t<.56:
-		draw_circle(q,5.-4.*t,Color(COPPER,visible))
-		_glint(q,8*visible,GOLD,visible)
-	elif _count(1):
-		_puff(q+Vector2(5,-14)*t,2.+4.*t,Color(ASH,.87*visible))
-	_sparks(q,Vector2.UP,t,GOLD,1 if split else ceili(3*width),17*width)
+# Night watch opens the shutter without showering the cab in sparks.
+func _spot(p: Vector2, q: Vector2, t: float, a: float, width: float) -> void:
+	var side:=p.direction_to(q).orthogonal()
+	var fan:=10.*width*(1.-.16*t)
+	_quad[0]=p-side*2.
+	_quad[1]=p+side*2.
+	_quad[2]=q+side*fan
+	_quad[3]=q-side*fan
+	_paint[0]=Color(LIGHT,.145*a)
+	draw_primitive(_quad,_paint,_uv)
+	_glint(p,6*a,LIGHT,a)
+	draw_arc(q,fan*.87,p.angle_to_point(q)-.86,p.angle_to_point(q)+.86,10,Color(LIGHT,.78*a),1.3,true)
+
+static func _attachment(t:Dictionary)->Vector2:
+	var offset:=_muzzle(t.type,t.level,t.branch,t.angle)
+	return _point(t)+Vector2(offset.x,offset.z)*Map.pixels()-Map.lift(offset.y)
+
+# Winch stays attached to the live cab position until the simulation lets go,
+# even if the original impact has left the pool under load.
+func _tether(t:Dictionary,e:Dictionary):
+	var drum:=_attachment(t)
+	var hitch:=_point(e)-Vector2(0,8.*Map.vehicle_height()*Map.model_scale())
+	var a:=clampf(t.line_time*10.,.4,.9)
+	draw_line(drum,hitch,Color(INK,a),2.8,true)
+	draw_line(drum,hitch,Color(STEEL,a),1.,true)
+	_nut(hitch,2.8,GOLD)
+
+func _embers(e:Dictionary,time:float):
+	var p:=_point(e)-Vector2(0,8.*Map.vehicle_height()*Map.model_scale())
+	var age:=fposmod(time*3.+e.id*.38,1.)
+	var a:=minf(1.,e.burn*4.)
+	_streak(p+Vector2(-3,1),p+Vector2(1+2*sin(time*13),-7.-4*age),3.,Color(COPPER,a))
+	_streak(p,p+Vector2(3,-5.-4*age),1.7,Color(GOLD,a))
+	if _count(1):_puff(p+Vector2(6*age,-5.-11*age),2.+3*age,Color(ASH,a*(1.-age)))
+
+# Project a handful of tongues inside the very same shortened sector as the
+# simulation. Never paint past a protected wreck or through a rock outcrop.
+func _burner(fx:Dictionary,p:Vector2,heading:Vector2,t:float,a:float,width:float):
+	var branch:int=fx.get("branch",-1)
+	var spread:=.62 if branch==0 else (.235 if branch==1 else .41)
+	var reach:float=fx.get("radius",0.)
+	if reach<=0.:return
+	var site:=Vector2(fx.x,fx.z)
+	var rays:=3+2*tier
+	var lift:=Map.lift(fx.get("target_height",0.))
+	var origin:=Map.screen(site)-lift
+	for i in rays:
+		var f:=i*2./(rays-1)-1.
+		var dir:=heading.rotated(f*spread+fx.get("swing",0.))
+		var span:float=app.game.map.sight_limit(site,dir,reach)
+		var phase:=sin(5.7*i+p.x*.02+11.*t)
+		var strength:=.89+.08*phase-.07*absf(f)
+		var q:=origin+dir*Map.pixels()*span*strength-Vector2(0,4.+t*10.)
+		var hot:=p.lerp(q,.26+.29*t+.09*phase)
+		var w:=(2.2+2.4*(1.-absf(f)))*width
+		_streak(p.lerp(hot,t),q,w,Color(EMBER,.76*a))
+		_streak(p,hot,w*.59,Color(GOLD,.9*a))
+		if i%2==1 and _count(1):
+			_puff(q+Vector2(5,-7)*t,3.+3.*t,Color(ASH,.79*a))
+	_glint(p,5.*width,LIGHT,.66*a)
+
+func _water_jet(p:Vector2,q:Vector2,t:float,a:float,width:float,extra:String):
+	var side:=p.direction_to(q).orthogonal()
+	var jet:=width*(1.5 if extra=="surge" else 1.)
+	var from:=p.lerp(q,smoothstep(.51,1.,t))
+	var bend:=from.lerp(q,.48)+side*sin(t*18.)-Vector2(0,jet*2.)
+	_jet[0]=from
+	_jet[1]=bend
+	_jet[2]=q
+	draw_polyline(_jet,Color(WATER,.85*a),4.5*jet,true)
+	draw_polyline(_jet,Color(STEAM,.95*a),maxf(1.,1.95*jet),true)
+	_sparks(q,p.direction_to(q),t,FOAM,8,26*jet)
+	for i in _count(3):
+		var phase:=fposmod(t*2.4+i*.33,1.)
+		var at:=q+side*phase*(9. if i%2 else -9.)-Vector2(0,4.+16.*phase)
+		_puff(at,2.+3*phase,Color(STEAM,(1.-phase)*.7*a))
+
+# A true delayed lob. The ground burst is an independent event, so a sold
+# crew or cancelled wave cannot leave a false impact in the next phase.
+static func _flight(p:Vector2,q:Vector2,t:float)->Vector2:
+	var rise:=minf(2.6*Map.pixels().y,18.+p.distance_to(q)*.28)
+	return p.lerp(q,t)-Vector2(0,4.*t*(1.-t)*rise)
+
+func _lob(p:Vector2,q:Vector2,t:float,a:float):
+	var head:=_flight(p,q,t)
+	var tail:=_flight(p,q,maxf(0.,t-.089))
+	draw_line(tail,head,Color(STEAM,.63),1.5,true)
+	draw_circle(head,2.6,INK,true,-1.,true)
+	draw_circle(head-Vector2(.6,.6),1.2,LIGHT,true,-1.,true)
+	if t<.16:_glint(p,12.*(1.-t/.16),GOLD,a)
+	if t<.57:
+		for i in _count(4):
+			var loc:=p+Vector2.from_angle(1.53*i)*(2.+14.*t)-Vector2(0,19*t)
+			_puff(loc,3.+6*t,Color(STEAM if i%2 else ASH,.72*(1.-t/.57)))
+	for i in _count(4):
+		var u:=t-.06*i-.05
+		if u>0.:_puff(_flight(p,q,u),1.8+.77*i,Color(_road_dust,.62-i*.12))
+
+func _burst(p:Vector2,q:Vector2,t:float,a:float,width:float,kind:String,jump:bool):
+	var dir:=p.direction_to(q)
+	if not jump and t<.64:
+		var fade:=a*(1.-t/.64)
+		_streak(p,p+dir*11.,4.*width,Color(BRASS,fade))
+		var end:=p.lerp(q,1.-.46*t)
+		_streak(end-dir*21.,end,1.6*width,Color(LIGHT,fade))
+	if kind=="rack":
+		for i in _count(6):
+			var at:=p.lerp(q,(i+.6)/6.)+Vector2(-4,-12)*t
+			_puff(at,2.+6.*t,Color(ASH if i%2 else STEAM,.56*a))
+		if t<.25:_glint(q,16.*(1.-t/.25),GOLD,a)
+	else:
+		if t<.21:_glint(q,9.*(1.-t/.21),LIGHT,a)
+		for i in _count(4):
+			var at:=q+Vector2.from_angle(1.53*i)*(3.+13.*t)
+			_puff(at,3.+5.*t,Color(INK if i%2 else ASH,.88*a))
+	_sparks(q,Vector2.UP,t,BRASS,6,27.*width)
 
 func _line_pull(p: Vector2, q: Vector2, t: float, visible: float, width: float) -> void:
 	var slack := 7.*(1.-smoothstep(0.,.55,t))
@@ -932,9 +1044,9 @@ func _shot(fx: Dictionary, p: Vector2, t: float) -> void:
 	if jumping:
 		p.y -= (47 if fx.get("origin_flying",false) else 8.*Map.vehicle_height())*Map.model_scale()
 	else:
-		var offset := _muzzle(fx.type,fx.level)*Map.model_scale()
-		height = offset.y
-		p += heading*PERSPECTIVE*offset.x - Vector2(0,height)
+		var offset := _muzzle(fx.type,fx.level,fx.get("branch",-1),heading.angle())
+		height = Map.lift(offset.y).y
+		p += Vector2(offset.x,offset.z)*Map.pixels() - Vector2(0,height)
 	q.y -= (47 if fx.flying else 8.*Map.vehicle_height())*Map.model_scale()
 	var load := _crossfire(fx,q)
 	var width := 1.-.55*load
@@ -948,60 +1060,35 @@ func _shot(fx: Dictionary, p: Vector2, t: float) -> void:
 		t *= 1.+load*(.85 if jumping else .44)
 		if t >= 1.: return
 	var a := (1-t*t)*(1.-.30*load)
-	# A secondary effect should be visibly different from another direct hit.
-	match extra:
-		"fork":
-			_reflection(p,q,t,a,width,true)
-			return
-		"downwash":
-			var d := p.direction_to(q)
-			for i in 3:
-				var head := p.lerp(q,clampf(t*2.2-i*.13,0.,1.))
-				_streak(head-d*8,head+d*3,2.,Color(BRASS if i%2 else LIGHT,a))
-			if t>.4: _sparks(q,Vector2.DOWN,(t-.4)/.6,GOLD,4,14)
-			return
-		"ice":
-			# A cold line vents at the wheels of each affected cab.
-			draw_line(q-Vector2(6,0),q+Vector2(6,0),Color(ICE,a),2,true)
-			for i in _count(3):
-				var at := q+Vector2(i*5-5+5.*t,-t*(8.+5.*i))
-				_puff(at,3.+4.*t,Color(STEAM,a*.7))
-			return
-		"tray":
-			_nut(q-Vector2(0,10+17*t),6,Color(GOLD,a))
-			return
 	match fx.type:
-		"arc":
-			var side := p.direction_to(q).orthogonal()
-			var steps := clampi(roundi(p.distance_to(q)/13),4,7+tier*2)
-			_arc.resize(steps+1)
-			_arc[0] = p.round()
-			for i in range(1,steps):
-				var bend := sin(36.7*i+floorf(t*5)+q.y*.1)*6*width
-				_arc[i] = (p.lerp(q,float(i)/steps)+side*bend).round()
-			_arc[steps] = q.round()
-			# A bare contact strikes twice before the orange sparks fall.
-			var arc := a*(.635+.365*cos(4.*PI*t))
-			draw_polyline(_arc,Color(SKY,.48*arc),maxf(1.6,2.1*width),true)
-			draw_polyline(_arc,Color(STEAM,arc),1,true)
-			_glint(q,8*arc,LIGHT,arc)
-			_sparks(q,Vector2.UP,t,BRASS,ceili(4*width),20*width)
-		"flare": _reflection(p,q,t,a,width,false)
-		"winch": _line_pull(p,q,t,a,width)
-		"mortar": _shock(p,q,t,fx.get("radius",2.4),load)
+		"watch": _spot(p,q,t,a,width)
+		"winch":
+			var rig:Dictionary=app.game.tower_at(fx.get("tower_id",-1))
+			if rig.get("latch",-1)>=0:
+				# The persistent tether follows the moving cab. Avoid double ink.
+				_sparks(q,p.direction_to(q),t,GOLD,ceili(3*width),21*width)
+			else: _line_pull(p,q,t,a,width)
+		"mortar": _lob(p,q+Vector2(0,8.*Map.vehicle_height())*Map.model_scale(),t,a)
 		"repeater": _tracer(p,q,t,a,width)
+		"sight":
+			if not jumping: _brass(base,heading,height,t)
+			var dir:=p.direction_to(q)
+			if t<.47:
+				var intensity:=a*(1.-t/.47)
+				draw_line(p,q,Color(STEAM,.53*intensity),1.,true)
+				_streak(q-dir*21.,q,1.3,Color(LIGHT,intensity))
+				if not jumping:_glint(p,9*width,GOLD,intensity)
+			_sparks(q,dir,t,BRASS,4,18)
+		"pitch": _burner(fx,p,heading,t,a,width)
+		"standpipe": _water_jet(p,q,t,a,width,extra)
+		"rack","flak": _burst(p,q,t,a,width,fx.type,jumping)
+		"comb":
+			var tyre:=q+Vector2(0,8.*Map.vehicle_height())*Map.model_scale()
+			_sparks(tyre,Vector2.UP,t,BRASS,4,13)
+			if _count(1):_puff(tyre+Vector2(-3,-6)*t,3.+5*t,Color(_road_dust,a*.66))
 
-func _shock(p: Vector2, q: Vector2, t: float, radius: float, load: float) -> void:
-	# Leave a broken smoke trail drifting away from the shot. The impact
-	# is immediate and the ground ring still measures the actual radius.
-	if t < .58:
-		var fade := 1.-t/.58
-		var vapour := _count(6)
-		for i in vapour:
-			var s := (i+.5)/vapour
-			var at := p.lerp(q,s)-Vector2(-5.*t,4.*s*(1.-s)*48.+8.*t)
-			_puff(at,2.+5.*t,Color(STEAM if i%2 else ASH,.68*fade))
-	var origin := q + Vector2(0,8.*Map.vehicle_height())*Map.model_scale()
+func _shock(origin: Vector2, t: float, radius: float, load: float) -> void:
+	var q:=origin-Vector2(0,8.*Map.vehicle_height())*Map.model_scale()
 	var spread := radius*Map.pixels().x * (1-(1-t)*(1-t))
 	var alpha := (1-t)*(1.-.55*load)
 	# A broken pressure front. Let the farthest chips carry the radius.
@@ -1017,14 +1104,6 @@ func _shock(p: Vector2, q: Vector2, t: float, radius: float, load: float) -> voi
 		_puff(loc,3+6*t,Color(_road_chip if i%2 else _road_dust,.79*alpha))
 		if i%2 and (load<.5 or i%4==1):
 			_metal(origin,dir*(55+i*3),t,i,1.,15+i%4*4)
-	if t < .68:
-		var f := t/.68
-		if f < .33:
-			_glint(p,17*(1-3*f),GOLD,1.-3*f)
-		for i in _count(4):
-			var dir := Vector2.from_angle(i*TAU/4.)
-			var smoke := p+dir*PERSPECTIVE*(3+12*f)-Vector2(0,f*14)
-			_puff(smoke,3+4*f,Color(STEAM if i%2 else ASH,.76*(1-f)))
 	if t < .62:
 		_puff(q,(1-t)*17,Color(EMBER if t<.21 else ASH,alpha))
 		if t<.21:_glint(q,27*alpha,LIGHT,alpha)

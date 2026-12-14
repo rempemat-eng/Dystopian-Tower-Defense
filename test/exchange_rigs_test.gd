@@ -1,5 +1,5 @@
 extends SceneTree
-## Exercise the same detector and recovery events used by the Salt Exchange.
+## Exercise the same strip and recovery events used by the Salt Exchange.
 const Game = preload("res://src/game.gd")
 const Rigs = preload("res://src/rigs.gd")
 const Gear = preload("res://src/exchange_rigs.gd")
@@ -38,97 +38,80 @@ func _atlas():
 	var wagon := rigs.portraits.get_node("Flatbed") as Gear.Flatbed
 	check(_in_slot(wagon,Rect2(1500,0,100,100)) and not wagon.beacon.visible,
 		"Recovery portrait shows the stowed ramp and stays inside slot 15")
-	var heads := {}
+	var heads:={}
 	for level in [1,2,3]:
 		for branch in ([-1] if level==1 else [0,1]):
-			var live := rigs.spawn("axle"+str(level),rigs.world,branch) as Gear.Counter
-			var slot := Rect2(1400,0,100,100) if level==1 else Rect2((10+branch)*120,100+(level-2)*116,120,116)
-			var icon:Gear.Counter
+			var live:=rigs.spawn("comb"+str(level),rigs.world,branch)
+			var slot:=rigs.depot.stock_slot(1) if level==1 else Rect2((2+branch)*120,100+(level-2)*116,120,116)
+			var icon:Node3D
 			for item in rigs.portraits.get_children():
-				if item is Gear.Counter and item.head.mesh==live.head.mesh:
-					icon = item
-			check(icon!=null and _in_slot(icon,slot),"Signal portrait reuses the live assembly and stays in its cell")
-			check(_reach(live,true)<=Game.TOWER_SPACING*.5,"Signal and sleepers fit the pad")
-			heads[live.head.mesh.get_instance_id()] = true
+				if item.has_node("Head") and item.get_node("Head").mesh==live.get_node("Head").mesh:icon=item
+			check(icon and _in_slot(icon,slot),"Road comb portrait reuses the live assembly and stays in its cell")
+			check(_reach(live,true)<=Game.TOWER_SPACING*.5,"Strip shelter fits the pad")
+			heads[live.get_node("Head").mesh.get_instance_id()]=true
 			live.free()
-	check(heads.size()==5,"Five distinct signal assemblies")
-	rigs.preview("axle",Vector2.ZERO,true)
-	var ghost := rigs.ghost as Gear.Counter
-	var stock := rigs.portraits.get_node("Axle1") as Gear.Counter
-	check(ghost.plinth.mesh==stock.plinth.mesh and ghost.plinth.material_override!=stock.plinth.material_override,
+	check(heads.size()==5,"Five distinct strip assemblies")
+	rigs.preview("comb",Vector2.ZERO,true)
+	var ghost:MeshInstance3D=rigs.ghost.get_node("Plinth")
+	var stock:MeshInstance3D=rigs.portraits.get_node("comb1/Plinth")
+	check(ghost.mesh==stock.mesh and ghost.material_override!=stock.material_override,
 		"Placement ghost has the stock footprint and independent paint")
 	rigs.preview("",Vector2.ZERO,false)
 
-func _lit(signal_box:Gear.Counter) -> int:
-	var n := 0
-	for lens in signal_box.lamps:
-		if lens.visible: n+=1
-	return n
-
 func _signals():
-	var g := Game.new(2)
-	g._place(g.map.sites[1],"axle")
-	var tower := g.towers.back() as Dictionary
-	g.rules.after_move(g)
-	rigs.sync(g,0)
-	rigs.sync(g,1.)
-	var counter:Gear.Counter = rigs.instances[-tower.id].counter
-	var resting := counter.blade.rotation.z
-	var tread := counter.treadles.position.y
-	check(_lit(counter)==0,"New detector starts dark before the first shot exists")
-	for i in 3:
-		var e := g._make_enemy(g.convoy.r,400)
-		e.x=tower.x+2
-		e.z=tower.z+i*.5
-		g.rules.after_move(g)
-		rigs.sync(g,1.2+.2*i)
-		check(_lit(counter)==i+1,"One lens for each real crossing, including the firing beat")
-		if i==1:check(counter.blade.rotation.z>resting+.5,"Semaphore rises on approach")
-	check(counter.treadles.position.y<tread-.08 and counter.blade.rotation.z<resting,
-		"Treadle drops and signal snaps back on discharge")
-	var pose := counter.blade.transform
-	rigs.sync(g,1.6)
-	check(counter.blade.transform.is_equal_approx(pose),"Frozen clock preserves the pulse pose")
-	rigs.sync(g,2.)
-	check(_lit(counter)==0 and is_equal_approx(tread,counter.treadles.position.y),"Lights release after a pulse")
-	tower.ticks=1
-	tower.shots=0
-	rigs.sync(g,2.2)
-	check(_lit(counter)==1,"Resetting shot count is not a second discharge")
-	g.rules.finish_wave(g)
-	rigs.sync(g,2.4)
-	check(_lit(counter)==0,"End of wave clears the tally")
-
-func _upgrades():
-	var g := Game.new(2)
-	g.scrap=1000
-	for branch in 2:
-		var id := branch+2
-		g.build(g.map.sites[1+branch*4],"axle")
-		check(g.upgrade(id,branch) and g.upgrade(id),"Both refits install on a live signal")
-	g.rules.after_move(g)
+	var g:=Game.new(2)
+	g._place(g.map.sites[1],"comb")
+	var tower:=g.towers.back() as Dictionary
+	check(not tower.strip.is_empty(),"Salt deployment reaches the lane")
+	if not tower.strip:return
 	rigs.sync(g,0.)
 	rigs.sync(g,1.)
-	var scale:Gear.Counter = rigs.instances[-2].counter
-	var echo:Gear.Counter = rigs.instances[-3].counter
-	var angle := scale.needle.rotation.z
-	var heavy := g._make_enemy(g.convoy.h,500)
-	heavy.x = g.tower_at(2).x
-	heavy.z = g.tower_at(2).z
-	g.rules.after_move(g)
-	rigs.sync(g,1.3)
-	check(_lit(scale)==2 and scale.needle.rotation.z<angle,"Double treadle advances the dial twice for a Bowser")
-	check(_lit(echo)==0,"The other signal stays dark")
-	for i in 3:
-		var buried := g._make_enemy(g.convoy.c,500)
-		buried.burrowed=true
-		buried.x=g.tower_at(3).x
-		buried.z=g.tower_at(3).z
-	g.rules.after_move(g)
+	var unit:Rigs.Rig=rigs.instances[-tower.id]
+	var mat:=unit.mat
+	check(mat.visible and mat.top_level,"World-space tread on the road")
+	var parked:=mat.global_transform
+	var intact:=mat.mesh
+	for zoom in [1.,1.65,2.,3.,1.]:
+		rigs.set_view(zoom,Vector2.ZERO)
+		rigs.sync(g,1.)
+		check(parked.is_equal_approx(mat.global_transform),"Camera never pulls mat off road")
+	var lane:=Vector2.from_angle(tower.strip.angle)
+	var edge:=mat.basis.z
+	check(absf(lane.dot(Vector2(edge.x,edge.z)))<.0001,"Strip is across its lane")
+	check(is_equal_approx(mat.scale.z,.75),"Standard strip stops short of the shoulder")
+	tower.teeth-=1
+	rigs.sync(g,1.01)
+	check(mat.mesh!=intact,"Spending a section changes its paint")
+	tower.deploy=.5
+	rigs.sync(g,1.03)
+	check(is_equal_approx(mat.scale.z,.375),"Halfway through unrolling")
+	var pose:=unit.head.transform
+	rigs.sync(g,1.03)
+	check(pose==unit.head.transform,"Frozen clock preserves the reel pose")
+	tower.retracted=true
+	tower.deploy=0.
+	rigs.sync(g,1.27)
+	check(not mat.visible,"Submerged strip is stowed")
+	g.sell(tower.id)
 	rigs.sync(g,1.4)
-	var before := echo.reply.rotation.z
-	rigs.sync(g,1.56)
-	check(_lit(echo)==3 and echo.reply.rotation.z<before-.4,"Return signal echoes a buried crossing")
+	check(not rigs.instances.has(-tower.id),"Selling removes the road mark with its parent")
+
+func _upgrades():
+	for branch in 2:
+		var g:=Game.new(2)
+		g.scrap=1000
+		g._place(g.map.sites[1],"comb")
+		check(g.upgrade(2,branch) and g.upgrade(2),"Both refits install on the crossing crew")
+		rigs.sync(g,0.)
+		rigs.sync(g,1.)
+		check(is_equal_approx(rigs.instances[-2].mat.scale.z,1.35 if branch==0 else .75),"Only Both verges covers the shoulder")
+		var pose:Transform3D=rigs.instances[-2].mat.global_transform
+		rigs.set_quality(0)
+		rigs.sync(g,1.)
+		check(not rigs.instances[-2].detailed,"Low selects the overview model")
+		rigs.set_quality(2)
+		rigs.sync(g,1.)
+		check(rigs.instances[-2].detailed and rigs.instances[-2].mat.global_transform==pose,"Refined mesh preserves the strip")
 
 func _recovery(wet:bool):
 	var g := Game.new(2)

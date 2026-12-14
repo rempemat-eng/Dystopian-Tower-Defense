@@ -78,15 +78,15 @@ func run():
 		tap(pivot+Vector2(0,120))
 		check(not app.aiming and is_equal_approx(g.fan.angle,PI/2),"Bearing set")
 	check(is_equal_approx(app.profile.restore().fan.angle,g.fan.angle),"Bearing in checkpoint")
-	tap(center("arc"))
+	tap(center("repeater"))
 	tap(Map.screen(app.tutor.first_site(g.map)))
-	check(g.towers.size()==2 and app.lesson=="launch","Suggested spark site is legal")
+	check(g.towers.size()==2 and app.lesson=="launch","Suggested Ratchet site is legal")
 	# The prompt promises a shot at each slope before either truck joins.
 	for grade in 2:
 		var driver:Dictionary=g._make_enemy(g.convoy.r,1,grade)
 		driver.distance=g.map.merge-2.
 		g._position(driver)
-		check(g._target(g.towers.back())==driver,"Spark sees approach %d above the scales"%grade)
+		check(g._target(g.towers.back())==driver,"Ratchet sees approach %d above the scales"%grade)
 		g.enemies.erase(driver)
 	press(KEY_SPACE)
 	press(KEY_G)

@@ -40,8 +40,8 @@ func wreck(g: Game) -> Dictionary:
 
 func _braking() -> void:
 	var g := Game.new()
-	g._place(Map.sites[2], "arc")
-	g._place(Map.sites[3], "arc")
+	g._place(Map.sites[2], "comb")
+	g._place(Map.sites[3], "comb")
 	var a := g.tower_at(2)
 	var b := g.tower_at(3)
 	var e := unit(g, "r")
@@ -52,7 +52,7 @@ func _braking() -> void:
 	check(is_equal_approx(a.braking, 0.25) and is_equal_approx(b.braking, 0.30), "Only the strongest active effect earns lost travel")
 	check(Game.award_score(a) == 90 and Game.award_score(b) == 108, "Seconds score by speed reduction, not duration alone")
 	g.tower_at(1).dealt = 29
-	check(g.run_summary().best.type == "arc", "Spark gap can win on control")
+	check(g.run_summary().best.type == "comb", "Road comb can win on control")
 	for tick in 420:
 		Game._slow(e, 0.4, 1.0, b)
 		g._move()
@@ -114,7 +114,7 @@ func _marks() -> void:
 	g._hit(parts, boss, 500)
 	check(Game.award_score(parts) == points and boss.marked == 0, "A plate absorbs the entire hit")
 	g._hit(parts, boss, 9999)
-	check(parts.dealt == 516 and parts.marks == 3 and parts.kills == 1, "Count actual HP and a lethal Parts bin mark")
+	check(parts.dealt == 516 and parts.marks == 3 and parts.kills == 1, "Count actual HP and a lethal High line mark")
 	check(g.run_summary().best.score == 1266, "Support, damage and kill tiebreak remain separate")
 
 
@@ -126,13 +126,16 @@ func _rescues() -> void:
 	g.upgrade(2)
 	var cutter := g.tower_at(2)
 	var w := wreck(g)
+	w.x=cutter.x
+	w.z=cutter.z
+	g.toggle_reel(2)
 	var picker := unit(g, "s", 9.0)
 	g._start_hook(picker, w)
 	g._hit(cutter, picker, 1)
-	check(cutter.rescues == 1 and w.owner == -1, "A Cable shear releases the load before attachment")
+	check(cutter.rescues == 1 and w.owner == -1 and g._wreck(w.id).is_empty(), "Right of way banks a load before attachment")
 	var second := unit(g, "s", 9.0)
-	g._start_hook(second, w)
 	g._hit(cutter, second, 1)
+	check(not g.collect(w.id) and cutter.salvage==Game.WRECK_BASE,"A banked load cannot pay twice")
 	check(cutter.rescues == 1, "Repeated attempts on one wreck cannot farm rescue credit")
 	w = wreck(g)
 	w.hooked = true
@@ -197,6 +200,6 @@ func _checkpoint() -> void:
 		var incomplete := old.duplicate(true)
 		incomplete.towers[1].erase(key)
 		check(Profile._decode(incomplete) == null, "Require a complete support record including " + key)
-	old.sold_best = {"type": "arc", "level": 1, "branch": -1, "damage": 40, "kills": 1}
+	old.sold_best = {"type": "comb", "level": 1, "branch": -1, "damage": 40, "kills": 1}
 	check(Profile._decode(old) == null, "Sold support needs all award counters too")
 	check(Profile._decode(old, 0, 1) == null, "Pre-roadwork awards cannot restore a displaced board")

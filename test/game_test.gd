@@ -38,23 +38,23 @@ func _ledger_matches(g: Game) -> bool:
 func _economy() -> void:
 	var g := Game.new()
 	_check(g.water == 20 and g.towers.size() == 1, "Starting outpost and free tower")
-	_check(not g.build(Map.start_site, "arc") and not g.can_build(Map.LAKE), "Occupied or underwater")
+	_check(not g.build(Map.start_site, "comb") and not g.can_build(Map.LAKE), "Occupied or underwater")
 	_check(not g.can_build(Map.road[19]) and not g.can_build(Map.DEPOT), "Road and scenery")
 	var near: Vector2 = Map.start_site + Vector2(2, 0)
 	_check(Map.buildable(near) and not g.can_build(near), "Reject sites too close to another tower")
 	var pos: Vector2 = Map.start_site + Vector2(2.05, 0)
 	_check(not g.build(pos, "unknown") and g.scrap == 160, "Rejected orders cost nothing")
-	_check(g.build(pos, "mortar") and g.scrap == 40, "Build at arbitrary ground coordinates")
+	_check(g.build(pos, "mortar") and g.scrap == Game.START_SCRAP-Game.TYPES.mortar.cost, "Build at arbitrary ground coordinates")
 	_check(not g.upgrade(2) and not g.build(Map.sites[1], "repeater"), "No overdraft")
 	var refund: int = Game.stats("mortar", 1).refund
-	_check(g.sell(2) and g.scrap == 40 + refund and not g.sell(2), "One refund per tower")
+	_check(g.sell(2) and g.scrap == Game.START_SCRAP-Game.TYPES.mortar.cost + refund and not g.sell(2), "One refund per tower")
 	_check(not g.upgrade(1, 2) and g.upgrade(1, 1), "Valid branch required")
 	g.start_wave()
 	g.step(110)
 	_check(g.upgrade(1) and g.tower_at(1).branch == 1, "Top upgrade keeps specialization")
 	_check(not g.upgrade(1) and g.tower_at(1).upgrade_cost == 0, "Level cap")
 	g.sell(1)
-	_check(g.build(pos, "arc") and g.tower_at(2).is_empty() and g.tower_at(3).type == "arc",
+	_check(g.build(pos, "comb") and g.tower_at(2).is_empty() and g.tower_at(3).type == "comb",
 		"Rebuilding never reuses old IDs")
 	_check(_ledger_matches(g) and g.ledger.sales > 0 and g.ledger.spent > 0, "Purchases, upgrades and sales reconcile")
 	g = Game.new()
@@ -68,7 +68,7 @@ func _economy() -> void:
 
 func _edge_targets() -> void:
 	# The second hauler is inside the blast but still outside the viewport.
-	for type in ["mortar", "arc"]:
+	for type in ["mortar", "sight"]:
 		var g := Game.new()
 		g.sell(1)
 		g.wave = 8
@@ -341,7 +341,7 @@ func _augers():
 		g.step(Game.TICK)
 		_check(not e.burrowed,"Age alone cannot trigger a dive")
 		g.step(.1)
-		_check(e.burrowed and not Game._targetable("arc",e) and Game._targetable("mortar",e),"Only ground blast reaches marked soft zone")
+		_check(e.burrowed and not Game._targetable("sight",e) and not Game._targetable("mortar",e) and Game._targetable("watch",e),"Only the observer follows a submerged drill")
 		e.distance=g._distances[zone.y]
 		g.step(Game.TICK)
 		_check(not e.burrowed,"Surfaces at the painted exit")
@@ -352,7 +352,7 @@ func _defeat():
 	g.water=1
 	_unit(g,"b",g._distances.back()-.01)
 	g.step(Game.TICK)
-	_check(g.phase=="lost" and g.water==0 and not g.start_wave() and not g.build(Map.start_site,"arc"),"Loss is terminal")
+	_check(g.phase=="lost" and g.water==0 and not g.start_wave() and not g.build(Map.start_site,"comb"),"Loss is terminal")
 
 func _pass():
 	for i in Map.SPILL_SITES:

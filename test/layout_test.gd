@@ -38,9 +38,9 @@ func _survey():
 	var g:=Game.new(1)
 	for grade in 2:
 		var e:=g._make_enemy(g.convoy.r,100,grade)
-		check(not Game._targetable("arc",e),"An unseen approach grants no free shots")
+		check(not Game._targetable("repeater",e),"An unseen approach grants no free shots")
 		e.x=Map.ENTRY_LIMIT*(1 if grade else -1)
-		check(Game._targetable("arc",e),"Both margins open on the same frame")
+		check(Game._targetable("repeater",e),"Both margins open on the same frame")
 
 func _overpass():
 	var g:=Game.new(3)

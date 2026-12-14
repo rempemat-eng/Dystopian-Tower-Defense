@@ -39,7 +39,7 @@ static func _pressure(g, lane: Array) -> void:
 		if rear and e.distance - rear.distance <= gap(g, rear, e) + 0.21:
 			g._jam(e)
 			g._jam(rear)
-			if push > e.velocity and e.hook == -1 and not e.warning and not g._wet(e):
+			if push > e.velocity and e.hook == -1 and not e.warning and not g._wet(e) and not cancel_shunt(g,rear):
 				e.velocity = push
 				pushing = true
 				if not e.pushing: g._signal("shunt", e)
@@ -108,6 +108,8 @@ static func advance(g, weigh := false) -> void:
 				e.weave = move_toward(e.weave, 0., 4.2 * g.TICK)
 			else:
 				_weave(g, e, merge)
+			if e.distance<e.get("lane_lock",-INF) and e.delay<g.DELAY_LIMIT:
+				next=queue_rider(g,e,next,fronts[i])
 			i += 3
 		var lead: Dictionary = fronts[i]
 		var limit: float = lead.distance - gap(g, e, lead) if lead else INF
@@ -133,3 +135,19 @@ static func advance(g, weigh := false) -> void:
 		g._advance_vehicle(e, maxf(e.distance, minf(next, limit)))
 		if weigh and e.distance > line:
 			deck_lead = e
+
+
+# One denied shunt includes the time spent resetting the vehicle. Consume
+# the order on contact, never just because a heavy is travelling at speed.
+static func cancel_shunt(g,rear:Dictionary)->bool:
+	if not rear.erase("no_shunt") or rear.delay>=g.DELAY_LIMIT:return false
+	g._slow(rear,.35,.55)
+	return true
+
+static func queue_rider(g,e:Dictionary,next:float,lead:Dictionary)->float:
+	if lead:
+		var limit:float=lead.distance-gap(g,e,lead)
+		if next>limit:
+			g._jam(e)
+			return maxf(e.distance,limit)
+	return next

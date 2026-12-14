@@ -65,6 +65,14 @@ func _pressure(tier: int):
 	live.clear()
 	pool.push({"kind":"jam","age":0.,"duration":.75})
 	_check(not live[0].has("value"),"Never carry a payment between kinds")
+	live.clear()
+	pool.push({"kind":"shot","age":0.,"duration":.37,"jump":true})
+	live.clear()
+	pool.push({"kind":"shot","age":0.,"duration":.16,"branch":1})
+	_check(not live[0].has("jump") and live[0].branch==1,"Equal-size shot records do not inherit a second target")
+	live.clear()
+	pool.push(_cue("impact"))
+	_check(live.size()==1 and live[0].rank>Pool.PRIORITY.shot,"A landing remains visible over a launch")
 
 func _run():
 	_check(Fx._notches()==[24,30,33,36,39,42],"Notches follow each gain through diminishing returns")

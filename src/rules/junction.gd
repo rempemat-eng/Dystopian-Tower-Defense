@@ -61,3 +61,7 @@ func tangent(_enemy: Dictionary, _road: Array, bearing: float) -> Vector2:
 func advance(game) -> void:
 	Queue.advance(game, true)
 	game.enemies.sort_custom(game._ahead)
+
+
+func reverse_limit(map,distance:float)->float:
+	return map.merge+TRAILER if distance>map.merge-Queue.THROAT else -INF

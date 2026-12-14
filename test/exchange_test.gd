@@ -19,7 +19,7 @@ func _initialize():
 	_deck_clearance()
 	_drought()
 	_crane()
-	_detector()
+	_strip()
 	_ledger()
 	print("Exchange: %d checks, %d failed"%[checks,failed])
 	quit(int(failed>0))
@@ -39,16 +39,16 @@ func _pads():
 		check(g.map.reason(p)=="" and g.rules.snap(g.map,p+Vector2.ONE)==p,"Clear numbered pad and edge snap")
 		check(g.can_build(p)==(i>0),"Only the starter pad is occupied")
 	check(not g.can_build(Vector2(-15,7)),"No towers on unpiled salt")
-	check(g.build(g.map.sites[1]+Vector2(1,0),"axle"),"Place a detector from near the pad")
+	check(g.build(g.map.sites[1]+Vector2(1,0),"comb"),"Place a road comb from near the pad")
 	var t:Dictionary=g.towers.back()
 	check(Vector2(t.x,t.z)==g.map.sites[1] and not g.can_build(g.map.sites[1]),"Anchor at pad centre and reserve")
-	check(not g.set_priority(t.id,"last") and not g._target(t),"Arrival sensor has no target selector")
+	check(not g.set_priority(t.id,"last") and not g._target(t),"Road strip has no target selector")
 	for i in 2:
 		var earlier=G.new(i)
 		check(not earlier.build(earlier.map.sites[2],"axle") and earlier.tower_types().size()==5,"Earlier roster unchanged")
 	var save:=P._encode(g)
 	var resumed:=P._decode(save)
-	check(resumed!=null and resumed.towers[1].get("detector",false),"Rehydrate detector")
+	check(resumed!=null and resumed.towers[1].get("detector",false),"Rehydrate road comb")
 	save.towers[1].x+=.25
 	check(P._decode(save)==null,"No off-pad checkpoints")
 	for wave in g.waves:
@@ -90,67 +90,38 @@ func _crane():
 	g.start_wave()
 	check(g.rules.tool_status(g)=="READY","Fresh lift on the next train")
 
-func _detector():
+func _strip():
 	var g=G.new(2)
-	g.build(g.map.sites[1],"axle")
+	check(g.build(g.map.sites[1],"comb"),"Pad 02 reaches a crossing")
 	var t:Dictionary=g.towers.back()
-	g.rules.after_move(g)
-	var e:=_unit(g,"b",7.)
-	e.x=t.x
-	e.z=t.z
-	e.jammed=true
-	for i in 720:g.rules.after_move(g)
-	check(t.ticks==1 and e.hp==999,"A stationary queue earns just one count")
-	e.x=t.x+8
-	g.rules.after_move(g)
-	e.x=t.x
-	var wing:=_unit(g,"k",6.)
-	wing.x=t.x
-	wing.z=t.z
-	g.rules.after_move(g)
-	check(t.ticks==1,"No recount after re-entry, no Glider count")
-	var auger:=_unit(g,"c",5.)
-	auger.x=t.x
-	auger.z=t.z
-	auger.burrowed=true
-	g.rules.after_move(g)
-	check(t.ticks==1,"No buried trigger without Track circuit")
+	var d:float=t.strip.distance
+	var e:=_unit(g,"b",d+.02)
+	e.prior=d-.02
+	e.weave=0.
+	g.Crews.strip(g,t)
+	check(t.teeth==2 and e.hp==999-t.damage,"A crossing consumes one strip")
+	e.prior=e.distance
+	for i in 720:g.Crews.strip(g,t)
+	check(t.teeth==2 and t.shots==1,"A stationary queue neither wears nor resets the strip")
+	for key in ["c","k"]:
+		var other:=_unit(g,key,d+.01)
+		other.prior=d-.05
+		other.burrowed=key=="c"
+		g.Crews.strip(g,t)
+		check(t.teeth==2 and other.hp==999,"No contact with "+key)
 	g.scrap=1000
-	check(g.upgrade(t.id,0) and t.ticks==1,"Refit preserves the partial count")
-	var truck:=_unit(g,"h",4.)
-	truck.x=t.x
-	truck.z=t.z
-	g.rules.after_move(g)
-	check(t.ticks==0 and e.hp==999-t.damage and truck.hp==e.hp,"Heavy closes both treadles and discharges once")
-	check(auger.hp==999 and wing.hp==999,"Buried chassis and air untouched")
-	check(g.upgrade(t.id) and t.level==3,"Weigh ticket refit")
-	var boss:=_unit(g,"X",3.)
-	boss.x=t.x
-	boss.z=t.z
-	boss.armor=4
-	g.rules.pulse(g,t,boss.distance)
-	check(not boss.armor and boss.hp==999-t.damage,"Four plates stripped before the pulse")
-	boss.armor=36
-	g.rules.pulse(g,t,boss.distance)
-	check(boss.armor==31 and boss.hp==999-t.damage,"Remaining plates absorb one hit normally")
-	g.sell(t.id)
-	g.build(g.map.sites[1],"axle")
-	t=g.towers.back()
-	g.upgrade(t.id,1)
-	truck.x=t.x+7
-	e.x=t.x+7
-	g.rules.pulse(g,t,6.)
-	check(truck.hp==999-125-2*196-t.damage and e.hp==999-125-2*196,"Echo runs back three metres, never ahead")
-	check(auger.hp==999,"Return line alone misses buried targets")
-	g.upgrade(t.id)
-	g.rules.after_move(g)
-	if auger.has("counted"):auger.counted.clear()
-	g.rules.after_move(g)
-	check(t.ticks==1,"Track circuit registers buried entries")
-	g.rules.pulse(g,t,6.)
-	check(auger.hp==999-t.damage and wing.hp==999,"Track circuit reaches only ground vehicles")
-	g.rules.finish_wave(g)
-	check(t.ticks==0,"No stored pulse carried between waves")
+	check(g.upgrade(t.id,1) and g.upgrade(t.id),"Fit the heavy catch on the pad")
+	var truck:=_unit(g,"h",d+.1)
+	truck.weave=0.
+	truck.prior=d-.1
+	g.Crews.strip(g,t)
+	check(truck.get("no_shunt",false) and t.teeth==0,"Heavy catch stops a shunt and needs a clear road to reset")
+	g.enemies.clear()
+	for i in 240:g.Crews.strip(g,t)
+	check(t.teeth==5,"Clearance resets the new strip")
+	for stop in 4:
+		for retired in ["arc","flare","axle"]:
+			check(retired not in G.new(stop).tower_types(),"Retired "+retired+" cannot be issued")
 
 func _ledger():
 	var g=G.new(2)

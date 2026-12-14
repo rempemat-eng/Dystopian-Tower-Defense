@@ -160,7 +160,7 @@ func _tower() -> void:
 	var pos: Vector2 = game.map.sites[2]
 	check("test" in game.tower_types() and "test" not in normal.tower_types(), "Local catalog never changes common towers")
 	check(game.tower_paths("test")[1].name == "B" and game.tower_spec("test").cost == 40, "Local specs and paths")
-	check(game.tower_stats("arc", 3, 1) == Game.stats("arc", 3, 1) and game.tower_paths("arc") == Game.BRANCHES.arc, "Common upgrades are unchanged")
+	check(game.tower_stats("sight", 3, 1) == Game.stats("sight", 3, 1) and game.tower_paths("sight") == Game.BRANCHES.sight, "Common upgrades are unchanged")
 	check(not normal.build(pos, "test") and game.build(pos, "test"), "Only the equipped route can buy the local tower")
 	var tower := game.tower_at(2)
 	check(game.scrap == Game.START_SCRAP - 40 and game.upgrade(2, 1) and game.upgrade(2), "New tower uses ordinary transactions")

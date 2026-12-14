@@ -118,3 +118,10 @@ func barrier(g,e:Dictionary,next:float)->float:
 				g._jam(e)
 				return stop
 	return next
+
+
+func reverse_limit(_map,distance:float)->float:
+	var limit:=-INF
+	for center in centers:
+		if distance>center-LINE:limit=maxf(limit,center+2.35)
+	return limit

@@ -21,6 +21,7 @@ var stop:=0
 var mode:=1
 var challenge:=false
 var fitting:=0
+var crew_slot:=0
 var launch_setup:=[0,1,0]
 var preview_game:Game
 var guide:Control
@@ -117,7 +118,8 @@ var quality := preload("res://src/quality.gd").new()
 var _applied := -1
 var _world_live := false
 var _last_modal := ""
-const SHOT_LIFE = {"arc":.23,"repeater":.14,"mortar":.44,"flare":.19,"winch":.28}
+const SHOT_LIFE = {"repeater":.14,"comb":.22,"mortar":.42,"winch":.32,"sight":.16,
+	"pitch":.37,"flak":.29,"rack":.32,"watch":.36,"standpipe":.38}
 
 func _ready():
 	profile=Profile.new(profile_path)
@@ -256,6 +258,9 @@ func new_run(resume:=false,setup:=[0,1,0]):
 	if game==null:
 		game=Game.new()
 		note("The checkpoint could not be restored","error")
+	if not resume:
+		var ordered:Array=setup[4] if setup.size()>4 else profile.shift(game.stop)
+		if profile.eligible(game.stop,ordered):game.set_loadout(ordered,true)
 	record=profile.record_for(game.stop)
 	profile.seen_intro=true
 	# Continue loads the run restriction independently of the selected route.
@@ -314,13 +319,15 @@ func _process(delta):
 			if e.kind=="pulse":e.duration=.54
 			if e.kind=="crane":e.duration=2.
 			if e.kind=="rush":rigs.animate(e,clock)
+			if e.kind=="impact":
+				e.duration=.38
+				if e.type=="mortar":kick_age=0.0
 			if e.kind=="shot":
 				rigs.animate(e,clock)
-				if e.type=="mortar": kick_age = 0.0
 				e.duration = SHOT_LIFE[e.type]
 				if not e.jump: sound.play(e.type,e.branch)
 			else:
-				sound.play(e.kind)
+				sound.play("standpipe" if e.kind=="wash" else e.kind)
 			effect_pool.push(e)
 		game.events.clear()
 		if old_phase!=game.phase and not practicing:
@@ -366,7 +373,7 @@ func _process(delta):
 		tutor.queue_redraw()
 		if chosen!="" and modal=="" and on_board(cursor) and (dragging or not wreck_at(cursor)):
 			var pos := game.rules.snap(game.map,Map.ground(cursor-layer.position))
-			rigs.preview(chosen,pos,game.can_build(pos))
+			rigs.preview(chosen,pos,game.legal_site(pos,chosen))
 		else:
 			rigs.preview("",Vector2.ZERO,false)
 		rigs.survey(game.tower_at(selected) if playing and selected>=0 else {},prefs.colorblind)
@@ -407,7 +414,7 @@ func tower_at_pixel(p:Vector2) -> int:
 	var distance := maxf(22.,Map.pixels().x)
 	for t in game.towers:
 		var offset := p-layer.position-Map.screen(Vector2(t.x,t.z))
-		var top:float = {"arc":52,"flare":45,"mortar":48,"winch":32,"repeater":25}.get(t.type,40)
+		var top:float = {"comb":31,"sight":51,"mortar":35,"winch":36,"repeater":44,"watch":55,"flak":45,"pitch":42,"standpipe":42}.get(t.type,40)
 		top *= (1+.13*(t.level-1))*Map.model_scale()
 		var d := offset.distance_to(Vector2(0,clampf(offset.y,-top,0.))) + absf(offset.y)*.12
 		if d<distance:
@@ -476,8 +483,28 @@ func _route_control(key:String) -> bool:
 				if fitting_blocked(fitting):fitting=0
 			"mode0","mode1","mode2":mode=int(key.right(1))
 			"shop":modal="shop"
+			"staff":
+				crew_slot=0
+				modal="staff"
 			_:return false
 		_remember_route()
+	elif modal=="staff":
+		var roster:=profile.shift(stop)
+		if key in ["resume","route"]:modal="route"
+		elif key=="reset_shift":
+			crew_slot=0
+			profile.assign(stop,Game.Stock.defaults(stop))
+			_remember_route()
+		elif key.begins_with("slot") and key.substr(4).is_valid_int() and int(key.substr(4)) in range(roster.size()):
+			crew_slot=int(key.substr(4))
+		elif key.begins_with("issue") and key.substr(5).is_valid_int() and int(key.substr(5)) in range(Game.TYPES.size()) and crew_slot in range(roster.size()):
+			var new_key:String=Game.TYPES.keys()[int(key.substr(5))]
+			if new_key not in profile.pool(stop):return false
+			var from:=roster.find(new_key)
+			if from>=0:roster[from]=roster[crew_slot]
+			roster[crew_slot]=new_key
+			if profile.assign(stop,roster):_remember_route()
+		else:return false
 	elif modal=="shop":
 		if key=="resume":modal="route"
 		elif key in ["fit0","fit1","fit2","fit3","fit4","fit5"] and profile.can_fit(int(key.right(1))) and not fitting_blocked(int(key.right(1))):
@@ -526,7 +553,7 @@ func action(key:String):
 			return
 		elif (key=="play" and modal=="menu") or (key=="restart" and modal in ["pause","lost","won"]) or (key=="depart" and modal=="route"):
 			launch_setup=[0,1,0]
-			if key=="restart":launch_setup=[game.stop,game.mode,game.fitting,game.challenge]
+			if key=="restart":launch_setup=[game.stop,game.mode,game.fitting,game.challenge,game.loadout.duplicate()]
 			if key=="depart":
 				if stop>=Map.MAPS.size() or not profile.can_fit(fitting) or (challenge and not profile.can_challenge(stop)):
 					sound.play("error")
@@ -608,6 +635,10 @@ func action(key:String):
 			if game.toggle_sweep():
 				checkpoint()
 				note("Crew collects after 3 clear seconds    /    Click contested wrecks" if game.sweep else "Crew stood down    /    Hold wrecks for traffic")
+		"surge":
+			if game.tower_at(selected).get("type","")!="standpipe":return
+			if game.use_surge(selected):note("Surge    /    1 water drawn","spill")
+			else:note("Needs a target, a ready valve and 2 water","error")
 		"reel":
 			if game.toggle_reel(selected):
 				checkpoint()
@@ -708,6 +739,7 @@ func click(p:Vector2,placing_only:=false):
 			cancel()
 		else:
 			var why := game.map.reason(game.rules.snap(game.map,pos))
+			if chosen=="comb" and not why and game.can_build(pos):why="Place within 3.6 m of open road"
 			note(why if why else "Too close to another tower","error")
 		return
 	var id := tower_at_pixel(p)
@@ -770,6 +802,7 @@ func _input(event):
 			KEY_J: action("repair")
 			KEY_C: action("tool")
 			KEY_R: action("reel")
+			KEY_S: action("surge")
 			KEY_T: action("priority")
 			KEY_F: action("speed")
 			KEY_M: action("sound")

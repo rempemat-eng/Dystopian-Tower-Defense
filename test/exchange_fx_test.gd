@@ -34,7 +34,7 @@ class Board extends Node2D:
 	func receive() -> void:
 		effects.clear()
 		for event in game.events:
-			event.duration = .54 if event.kind == "pulse" else .75
+			event.duration = .22 if event.kind == "shot" else .75
 			event.age = 0.
 			effects.append(event)
 		game.events.clear()
@@ -69,34 +69,32 @@ func _crossings() -> void:
 	var b := Board.new()
 	root.add_child(b)
 	var g := b.game
-	g._place(g.map.sites[3],"axle")
+	# Salt's surveyed pads are off the tarmac. The live indicator records
+	# strip sections at the actual crossing rather than at the tower centre.
+	for pad in g.map.sites:
+		if g.legal_site(pad,"comb"):
+			g._place(pad,"comb")
+			break
 	var tower: Dictionary = g.towers.back()
 	b.selected = tower.id
-	g.rules.after_move(g)
+	tower.deploy=1.
+	var strip: Dictionary=tower.strip
 	for i in 3:
-		_check(Exchange.count_text(tower)=="COUNT   %d / 3"%i,"The instrument reads the live count before arrival %d"%(i+1))
+		_check(Fx._aim_reason(g,tower,{})=="%d / 3"%(3-i),"Live count before crossing %d"%(i+1))
 		await b.paint(0.)
-		_check(b.fx._focus.is_empty() and b.fx.occupied.size()==1,"No manual sight line or extra target for a detector")
-		var e := b.vehicle("r",30.+i)
-		e.x = tower.x+i*1.5-1.5
-		e.z = tower.z+2.
-		g.rules.after_move(g)
-	b.receive()
-	_check(tower.ticks==0 and b.effects.size()==1 and b.effects[0].kind=="pulse","One discharge resets the three lamps")
-	var pulse := b.effects[0]
-	_check(pulse.links.size()==3 and pulse.links[1]==Vector2(g.enemies[1].x,g.enemies[1].z),"The rail ends at the actual ground hits")
-	_check(Exchange.sweep(0.,false)==0. and Exchange.sweep(.59,false)==1. and Exchange.sweep(1.,false)==1.,"Outward pulse reaches all contacts")
-	_check(Exchange.sweep(.59,true)==1. and Exchange.sweep(.8,true)<1. and Exchange.sweep(1.,true)==0.,"Return line retracts to the treadle")
-	for branch in [-1,0,1]:
-		if branch >= 0:
-			tower.branch = branch
-			tower.level = 3
-			g.rules.pulse(g,tower,32.)
-			b.receive()
-		var snapshot: Array = b.effects.front().links.duplicate()
-		for t in [.0,.25,.59,.78,.99]: await b.paint(t)
-		_check(snapshot==b.effects.front().links and tower.ticks==0, "Drawing discharge leaves the victim list and detector unchanged")
-		_check(b.fx._rewards.is_empty(), "Pulse power is not scrap")
+		_check(b.fx._focus.is_empty() and b.fx.occupied.size()==1+b.fx.bars.size(),"No manual sight line or extra target for a detector")
+		var cab := b.vehicle("r",strip.distance+.1)
+		cab.prior=strip.distance-.1
+		g.Crews.strip(g,tower)
+		b.receive()
+		_check(b.effects.size()==1 and b.effects[0].extra=="comb","One contact consumes one section")
+		_check(b.effects[0].tx==cab.x and b.effects[0].tz==cab.z,"Dust follows the tyre")
+		for t in [0.,.27,.71,.99]:await b.paint(t)
+		_check(tower.teeth==2-i,"Drawing never consumes a second section")
+		for e in g.enemies:e.prior=e.distance
+	_check(Fx._aim_reason(g,tower,{})=="RESET","Spent road comb signals its reset")
+	tower.retracted=true
+	_check(Fx._aim_reason(g,tower,{})=="FLOODED","A flooded strip explains why it is retracted")
 	b.queue_free()
 	await process_frame
 

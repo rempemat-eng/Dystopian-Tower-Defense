@@ -27,6 +27,9 @@ func _market() -> void:
 	for type in Game.TYPES:
 		for branch in 2:
 			var g := Game.new()
+			var crew:=g.loadout.duplicate()
+			if type not in crew:crew[-1]=type
+			_check(g.set_loadout(crew,true),"Stock or transferred "+type)
 			var total: int = Game.TYPES[type].cost + Game.PRICES[type][0] + Game.PRICES[type][1]
 			g.scrap = total
 			_check(g.build(Map.sites[1], type) and g.upgrade(2, branch) and g.upgrade(2),
@@ -61,6 +64,7 @@ func _campaign() -> void:
 	var g:Game=player.g
 	var total := 0.0
 	var seen := {}
+	var reversals := {}
 	var peak := 0
 	var pay := Game.START_SCRAP
 	var names := []
@@ -94,7 +98,15 @@ func _campaign() -> void:
 			for e in g.enemies:
 				var last:float=seen.get(e.id,0.0)
 				var max_step:float=.25*(e.speed*Map.glide_ratio(wave) if e.type=="kite" else maxf(5.8,e.speed*Game.SHOULDER_SPEED))
-				if e.distance>ahead or e.distance<last or e.distance>last+max_step+.001: movement_ok=false
+				# Run back can now move a light truck backwards. Each metre
+				# must have a new, non-refundable entry in its delay budget.
+				if e.distance<last:
+					var reversed:float=last-e.distance
+					var paid:float=(e.delay-reversals.get(e.id,0.))*e.speed
+					if reversed>paid+.001 or reversed>2.151 or e.type in ["kite","boss"]:movement_ok=false
+					if not g.towers.any(func(t):return t.type=="winch" and t.level==3 and t.branch==0):movement_ok=false
+				reversals[e.id]=e.delay
+				if e.delay>Game.DELAY_LIMIT or e.distance>ahead or e.distance>last+max_step+.001:movement_ok=false
 				seen[e.id]=e.distance
 				ahead=e.distance
 				if e.type not in ["kite","bike"]:

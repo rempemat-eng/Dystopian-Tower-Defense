@@ -82,6 +82,7 @@ run_suite test/foley_test.gd
 run_suite test/profile_test.gd
 run_suite test/progression_test.gd
 run_suite test/route_test.gd
+run_suite test/shift_test.gd
 run_suite test/campaign_test.gd
 run_suite test/scene_test.gd
 run_suite test/hostile_test.gd

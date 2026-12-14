@@ -5,10 +5,10 @@ const CAPACITY := [16, 32, 56]
 # Importance is an eviction order, not a delay. Even at 2x a spill must show
 # where it happened, while a skid mark from an old jam can disappear.
 const PRIORITY := {
-	"jam":0, "shunt":0, "scour":0, "plate":1, "shot":2, "pulse":2,
+	"jam":0, "shunt":0, "scour":0, "plate":1, "shot":2, "impact":3,
 	"kill":3, "strip":3, "rush":4, "returned":4, "crush":4, "theft":4,
 	"drop":4, "salvage":5, "build":5, "sell":5, "upgrade":5,
-	"leak":6, "spill":7, "crane":7
+	"leak":6, "wash":6, "spill":7, "crane":7
 }
 var active: Array[Dictionary] = []
 var limit: int = CAPACITY[2]
@@ -58,10 +58,9 @@ func push(event: Dictionary) -> void:
 		if active[victim].rank > rank: return
 		_retire(victim)
 	var slot := _slots[active.size()]
-	# The most frequent event schemas are fixed. Reuse their existing fields
-	# in place, but discard optional keys when a different event takes over.
-	if slot.size() != event.size()+1 or event.kind != slot.get("kind") or event.kind not in ["shot","kill","jam","shunt","plate"]:
-		slot.clear()
+	# Equal-length records can carry different optional fields. Clear the
+	# recycled slot before binding it, preserving the dictionary allocation.
+	slot.clear()
 	slot.merge(event,true)
 	slot.rank = rank
 	active.append(slot)

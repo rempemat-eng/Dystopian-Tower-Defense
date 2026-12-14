@@ -129,7 +129,7 @@ func run():
 	press(KEY_T)
 	check(app.game.tower_at(1).priority=="first","Priority wraps")
 	tap(center("alternate"))
-	check(app.game.tower_at(1).level==2 and app.game.tower_at(1).branch==1,"Choose Sky dish by click")
+	check(app.game.tower_at(1).level==2 and app.game.tower_at(1).branch==1,"Choose branch two by click")
 	await refresh()
 	tap(center("sell"))
 	check(app.game.tower_at(1).is_empty(),"Sell button refunds the selected tower")
@@ -154,7 +154,7 @@ func run():
 	tap(center("repeater"))
 	tap(Map.screen(site))
 	press(KEY_1)
-	drag_card(center("flare"),Map.screen(Map.sites[4]))
+	drag_card(center("sight"),Map.screen(Map.sites[4]))
 	check(app.game.towers.size()==2,"A rejected drag cannot spend on the previous choice")
 	press(KEY_ESCAPE)
 	tap(Map.screen(Map.start_site))
@@ -180,8 +180,11 @@ func run():
 	for type in app.game.TYPES:
 		for branch in 2:
 			app.new_run()
+			var issued=app.game.loadout.duplicate()
+			if type not in issued:issued[-1]=type
+			check(app.game.set_loadout(issued,true),"Issue "+type)
 			app.game.scrap=1000
-			app.game.build(site,type)
+			check(app.game.build(site,type),"Install "+type)
 			tap(Map.screen(site))
 			await refresh()
 			var branch_data:Dictionary=app.game.BRANCHES[type][branch]
@@ -190,7 +193,7 @@ func run():
 			tap(center("upgrade" if branch==0 else "alternate"))
 			await refresh()
 			var tower:Dictionary=app.game.towers.back()
-			check(tower.level==2 and tower.branch==branch and app.rigs.instances[-2].find_child("Fittings",true,false)!=null, "Visible branch "+type)
+			check(tower.level==2 and tower.branch==branch and app.rigs.instances[-2].level==2, "Visible branch "+type)
 			tap(center("upgrade"))
 			await refresh()
 			check(tower.level==3 and not app.overlay.controls.has("upgrade") and app.rigs.instances[-2].level==3, "Final model "+type)
@@ -201,7 +204,7 @@ func run():
 	await refresh()
 	press(KEY_2)
 	tap(Map.screen(Vector2(0,-5.25)))
-	check(app.game.scrap==170 and app.game.wrecks.size()==1 and app.chosen=="arc","Topmost wreck wins over placement")
+	check(app.game.scrap==170 and app.game.wrecks.size()==1 and app.chosen=="comb","Topmost wreck wins over placement")
 	tap(Map.screen(Vector2(0,-5.25)))
 	check(app.game.scrap==176 and app.game.wrecks.is_empty(),"Underlying wreck still collectible")
 	app.new_run()
@@ -214,7 +217,7 @@ func run():
 	app.new_run()
 	app.game.build(site,"mortar")
 	press(KEY_SPACE)
-	for frame in 170:
+	for frame in 205:
 		app._process(.1)
 		if app.layer.position.y>0: break
 	check(app.layer.position.y==3 and app.overlay.position==Vector2.ZERO,"Stovepipe impact moves only world")

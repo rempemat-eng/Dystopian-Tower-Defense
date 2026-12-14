@@ -62,7 +62,7 @@ func advance(g) -> void:
 		if behind and e.distance - behind.distance <= Queue.gap(g, behind, e) + 0.21:
 			g._jam(e)
 			g._jam(behind)
-			if push > e.velocity and e.hook == -1 and e.tow == -1 and not e.warning and not e.get("working",false) and not g._wet(e):
+			if push > e.velocity and e.hook == -1 and e.tow == -1 and not e.warning and not e.get("working",false) and not g._wet(e) and not Queue.cancel_shunt(g,behind):
 				e.velocity = push
 				pushing = true
 				if not e.pushing: g._signal("shunt", e)
@@ -89,6 +89,8 @@ func advance(g) -> void:
 		elif e.type == "bike":
 			# Riders can pass trucks, but share a narrow shoulder with other riders.
 			if bike: next = clampf(bike.distance - g._gap(e, bike), e.distance, next)
+			if e.distance<e.get("lane_lock",-INF) and e.delay<g.DELAY_LIMIT:
+				next=Queue.queue_rider(g,e,next,ahead)
 			bike = e
 			var lane := 0.0
 			for other in g.enemies:
@@ -114,3 +116,7 @@ func advance(g) -> void:
 		if next > previous: overtaken = true
 		previous = next
 	if overtaken: g.enemies.sort_custom(g._ahead)
+
+
+func reverse_limit(_map,_distance:float)->float:
+	return -INF

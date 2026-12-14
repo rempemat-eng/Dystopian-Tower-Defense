@@ -71,6 +71,7 @@ func verify_card(key:String):
 	for stat in item.stats:fit(stat[1],19,154)
 	if item.has("branch"):fit(item.title,13,98)
 	elif item.has("part"):fit(item.title,18,190)
+	elif key.begins_with("t:"):fit(item.title,17,125)
 	else:fit(item.title,15,139)
 	for line in [item.text,item.tip]:
 		var height:=Catalog.BODY.get_multiline_string_size(line,HORIZONTAL_ALIGNMENT_LEFT,538,18).y
@@ -127,8 +128,8 @@ func run():
 		await press(KEY_DOWN)
 		check(book.selected=="","Keyboard cannot browse undiscovered entries")
 		for key in book.pages[group]:roster[key]=true
-	check(book.pages[1].size()==13 and book.pages[2].size()==18 and book.pages[3].size()==6,"Full four-stop roster")
-	check(roster.size()==37,"Discovery keys remain unique")
+	check(book.pages[1].size()==13 and book.pages[2].size()==30 and book.pages[3].size()==6,"Full four-stop roster")
+	check(roster.size()==49,"Discovery keys remain unique")
 	for key in ["v:rake","v:boss","v:jack","v:tug","v:tender","e:Spillway","e:FAN","e:CRANE","e:PUMP","e:CREW","e:REPAIR"]:
 		check(roster.has(key),"Registered "+key)
 	for stop in Game.Map.MAPS.size():
@@ -137,14 +138,14 @@ func run():
 		for tower in g.tower_types():
 			check(roster.has("t:"+tower) and roster.has("b:"+tower+":0") and roster.has("b:"+tower+":1"),"Both branches registered on "+tower)
 	book.queue_free()
-	for key in ["v:boss","v:tug","t:axle","b:axle:1","e:CRANE"]:app.profile.discover(key)
+	for key in ["v:boss","v:tug","t:standpipe","b:standpipe:1","e:CRANE"]:app.profile.discover(key)
 	await open()
 	await press(KEY_3)
-	check(book.selected=="t:axle" and not book.controls.has("b:axle:0"),"A known tower reveals no unfitted branch")
+	check(book.selected=="t:standpipe" and not book.controls.has("b:standpipe:0"),"A known tower reveals no unfitted branch")
 	await press(KEY_DOWN)
-	check(book.selected=="b:axle:1" and "Track circuit" in book.entries[book.selected].sub,"Known branch includes its capstone")
+	check(book.selected=="b:standpipe:1" and "Washdown" in book.entries[book.selected].sub,"Known branch includes its capstone")
 	await press(KEY_DOWN)
-	check(book.selected=="t:axle","Keyboard skips all hidden refits")
+	check(book.selected=="t:standpipe","Keyboard skips all hidden refits")
 	await press(KEY_LEFT)
 	check(book.selected=="v:boss","First known vehicle selected")
 	await press(KEY_UP)
@@ -154,6 +155,19 @@ func run():
 	book.queue_free()
 	for key in roster:app.profile.discover(key)
 	await open()
+	var registry:=Game.new()
+	for i in Game.TYPES.size():
+		var type:String=Game.TYPES.keys()[i]
+		var crew:Dictionary=book.entries["t:"+type]
+		var spec:=registry.tower_spec(type)
+		check(crew.title==spec.name and crew.text==spec.description and crew.stats[0][1]=="%d scrap"%spec.cost,"Issue card uses stock data for "+type)
+		check(crew.slot==Catalog.HUD.tower_slot(i) and crew.slot not in range(5,20),"Crew identity independent of dispatch order")
+		for index in 2:
+			var refit:Dictionary=book.entries["b:%s:%d"%[type,index]]
+			var path:Dictionary=registry.tower_paths(type)[index]
+			check(refit.slot==i and refit.branch==index,"Branch portrait for "+path.name)
+			check(refit.title==path.name and refit.text==path.description and path.cap_name in refit.sub and refit.tip==path.cap_description,"Refit and capstone notes for "+type)
+	check("Press S" in book.entries["t:standpipe"].tip and "Press R" in book.entries["t:winch"].tip,"Crew actions show their bindings")
 	for scale in [90,100,115]:
 		app.prefs.scale=scale
 		book.queue_redraw()

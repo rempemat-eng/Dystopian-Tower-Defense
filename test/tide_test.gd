@@ -266,10 +266,10 @@ func _viaduct():
 		"Separate elevations coincide over the flood bank")
 	check(g.rules.pocket(g,upper)==-1 and g.rules.pocket(g,lower)==1,
 		"Only the underpass carries an amphibious shoulder")
-	check(g.build(g.map.sites[6],"flare"),"Build a glass above the sluice")
+	check(g.build(g.map.sites[6],"repeater"),"Build a Ratchet above the sluice")
 	var tower:Dictionary=g.towers.back()
 	check(g._target(tower)==upper and g.set_priority(tower.id,"last") and g._target(tower)==lower,
-		"Same glass sees both levels and follows route progress")
+		"Same Ratchet sees both levels and follows route progress")
 	g.rules.ticks=1100
 	check(g.rules.flooded(1) and g.rules.pump(g,g.rules.nearest(g,point)) and not g.rules.flooded(1),
 		"Pump at the viaduct drains the second bank")

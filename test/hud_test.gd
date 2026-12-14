@@ -76,6 +76,9 @@ func _run():
 	check(panel.controls.has("spill") and not panel.can_spill(),"Spillway is visible while building but cannot be used")
 	var w := {"value":Game.WRECK_BASE,"owner":-1,"hooked":false}
 	check("Salvage" in panel.wreck_hint(w),"Intact wreck shows collect value")
+	var seared:={"gross":Game.WRECK_CAP,"scorched":true,"protected":true,"value":Game.scorched_price(Game.WRECK_CAP)}
+	var hint:String=panel.wreck_hint(seared)
+	check("Scorched" in hint and str(seared.value) in hint and "One crush" in hint and "Full value" in hint,"Scorched payout, remaining protection and correct cap")
 	w.owner=14
 	check("Click now" in panel.wreck_hint(w),"Hook attempt is still collectible")
 	w.hooked=true
@@ -101,22 +104,17 @@ func _run():
 	g.water=2
 	g.charged=false
 	check(not panel.can_spill() and panel.spill_status()=="SPENT","Spent spill is marked")
-	var salt:=Game.new(2)
-	for branch in 2:
-		var local:Dictionary=salt.tower_paths("axle")[branch]
-		fits(local.description,panel.book,15,198)
-		fits(local.cap_description,panel.book,15,415)
-		for level in range(1,4):
-			var stats:=salt.tower_stats("axle",level,branch)
-			fits(panel.performance(stats),panel.book,16,161)
-			check(panel.performance(stats).count(" m")==1,"One range for the axle counter")
+	for level in range(1,4):
+		var stats:Dictionary=g.tower_stats("comb",level,0)
+		fits(panel.performance(stats),panel.book,16,161)
+		check(panel.performance(stats).count(" m")==1,"One range for the Road comb")
 	for type in Game.TYPES:
 		var spec:Dictionary=Game.TYPES[type]
 		fits(spec.name.to_upper(),panel.font,18,109)
 		for branch in 2:
 			var data:Dictionary=Game.BRANCHES[type][branch]
-			fits(data.description,panel.book,15,209)
-			fits(data.cap_description,panel.book,15,485)
+			fits(data.description,panel.book,panel.fit_size(data.description,panel.book,15,209),209)
+			fits(data.cap_description,panel.book,panel.fit_size(data.cap_description,panel.book,15,485),485)
 			for level in [1,2,3]:
 				var values:=Game.stats(type,level,branch)
 				fits(panel.performance(values),panel.book,16,179)
@@ -240,7 +238,7 @@ func _check_screens():
 		check(app.on_board(Vector2(640,48*zoom+1)) and not app.on_board(Vector2(640,48*zoom-1)),"Top row cannot select towers")
 		check(app.on_board(Vector2(640,719-70*zoom)) and not app.on_board(Vector2(640,721-70*zoom)),"Dock cannot select towers")
 		for key in Game.TYPES:
-			check(panel.controls.has(key),"Scaled dock retains all five build choices")
+			check(panel.controls.has(key)==(key in g.tower_types()),"Scaled dock retains only the selected crews")
 		app.selected=1
 		await _panel("",["upgrade","alternate","priority","sell","close"])
 		app.selected=-1
@@ -280,8 +278,8 @@ func _check_compact_type():
 		for branch in [0,1]:
 			var b:Dictionary=Game.BRANCHES[type][branch]
 			fits("[U]  "+b.name.to_upper(),panel.heavy,17,141)
-			fits(b.description,panel.book,15,194)
-			fits(b.cap_description,panel.book,15,416)
+			fits(b.description,panel.book,panel.fit_size(b.description,panel.book,15,193),193)
+			fits(b.cap_description,panel.book,panel.fit_size(b.cap_description,panel.book,15,416),416)
 			for title in [b.name,b.cap_name]:
 				fits(name+"    /    "+title.to_upper(),panel.heavy,17,258)
 			for level in [1,2,3]:

@@ -20,14 +20,16 @@ const OUTFALL := preload("res://art/music/outfall.ogg")
 const SCORES := {"deadwater": THEMES, "limekiln": QUARRY, "salt": EXCHANGE, "coast": COAST}
 const RATE := 18000
 const COOLDOWN_MS := {
-	"flare": 195, "winch": 195, "repeater": 85, "arc": 145, "mortar": 185,
+	"watch": 270, "winch": 195, "repeater": 85, "mortar": 185, "impact": 185,
+	"pitch": 240, "standpipe": 220, "flak": 155, "sight": 148, "rack": 149,
 	"kill": 125, "leak": 260, "salvage": 105, "select": 60, "error": 160,
 	"theft": 270, "strip": 125,
 	"jam": 2850, "shunt": 810, "plate": 145, "crush": 215,
 	"tow": 140, "drop": 115, "rush": 740, "aim_fan": 80, "scour": 1150,
-	"pulse": 200, "returned": 320, "crane": 880, "repair": 630, "pump": 1130, "tide": 1600,
+	"comb": 148, "returned": 320, "crane": 880, "repair": 630, "pump": 1130, "tide": 1600,
 }
-const COMBAT := ["repeater", "arc", "mortar", "flare", "winch", "kill", "pulse"]
+const COMBAT := ["repeater", "mortar", "watch", "winch", "kill", "comb",
+	"pitch", "standpipe", "flak", "sight", "rack", "impact"]
 const ROAD := ["jam", "shunt", "plate", "crush", "strip", "tow", "drop", "rush", "scour", "returned"]
 
 var _clips: Dictionary[String, AudioStreamWAV] = {}
@@ -95,6 +97,7 @@ func _ready() -> void:
 	_plate(.363, 582, .25, .117)
 	_finish("repair")
 	_coast_cues()
+	_crew_cues()
 	_rng.state = pitch_state
 
 
@@ -377,16 +380,14 @@ func _road() -> void:
 		else:
 			_finish("repeater")
 
-	# Transformer contactor. Two line harmonics under a broken crackle.
-	_knock(0, 281, .116, .109)
-	_tone(.012, 100, 100, .201, .104)
-	_tone(.012, 300, 300, .143, .041)
-	for at in [.009, .012, .019, .033, .071, .074, .103]:
-		_air(at, 5700, .029, .208 - at)
-	_air(.068, 1730, .125, .123)
-	_finish("arc")
+	# Lob and landing follow separate simulation events. Pausing the game
+	# during the flight also postpones the second report.
+	_air(0, 1620, .155, .218)
+	_knock(0, 154, .202, .267)
+	_tone(.007, 198, 222, .136, .076)
+	_plate(.064, 314, .12, .108)
+	_finish("mortar")
 
-	# The hit is immediate. The baseplate answers, then ash and loose grit.
 	_air(0, 3570, .127, .341)
 	_knock(0, 91, .44, .254)
 	_tone(.004, 88, 46, .384, .195)
@@ -395,7 +396,7 @@ func _road() -> void:
 	_knock(.116, 174, .186, .094)
 	for at in [.134, .173, .236, .259]:
 		_air(at, 2310, .055, .083)
-	_finish("mortar")
+	_finish("impact")
 
 	# Winch. Teeth accelerate, the line takes load and the brake catches.
 	_knock(0, 168, .171, .131)
@@ -412,7 +413,7 @@ func _road() -> void:
 	_air(.016, 2700, .169, .194)
 	_air(.051, 4730, .129, .113)
 	_knock(.095, 723, .086, .061)
-	_finish("flare")
+	_finish("watch")
 
 	# Engine mounts tear. A door lands on its hinges, then glass scatters.
 	_air(0, 3100, .148, .312)
@@ -433,6 +434,59 @@ func _road() -> void:
 	_tone(.034, 530, 197, .24, .16)
 	_plate(.138, 140, .28, .21)
 	_finish("theft")
+
+
+func _crew_cues() -> void:
+	# Road comb. A tyre slaps the first two links and the tail rattles free.
+	_knock(0, 136, .091, .231)
+	_knock(.049, 116, .105, .191)
+	for i in 5:
+		_tick(.056 + .024*i, 920 - 53*i, .16 - .014*i)
+	_plate(.119, 419, .114, .123)
+	_finish("comb")
+
+	# Sight. A short report, its reflection and the returned slide.
+	_knock(0, 182, .074, .201)
+	_air(0, 4620, .041, .284)
+	_plate(.011, 418, .058, .13)
+	_air(.068, 1180, .138, .155)
+	_tick(.177, 951, .1)
+	_knock(.214, 305, .057, .109)
+	_finish("sight")
+
+	# Pitch. An uneven, low billow follows the pilot catching.
+	_tick(0, 482, .134)
+	_air(.008, 3280, .041, .139)
+	_knock(.022, 102, .178, .119)
+	for at in [.025, .06, .112, .16, .219]:
+		_air(at, 556 + 1280*at, .19, .216 - .307*at)
+	_finish("pitch")
+
+	# Foam carries a much higher, longer spray than the burner. End on
+	# the short knock of the valve seating, with two trailing droplets.
+	_knock(0, 178, .12, .169)
+	_tone(.004, 182, 111, .14, .063)
+	_air(.016, 2830, .323, .207)
+	_air(.077, 4700, .27, .158)
+	_plate(.261, 291, .111, .122)
+	for at in [.299, .341]:
+		_tone(at, 910, 1140, .039, .036)
+	_finish("standpipe")
+
+	# A pair of off-beat clacks distinguish the flak crew at 2x.
+	for at in [0.,.074]:
+		_air(at, 2210, .112, .228)
+		_knock(at, 218, .114, .193)
+		_plate(at + .041, 712, .085, .079)
+	_finish("flak")
+
+	# Rack. Brief hiss over a hollow, descending metallic note.
+	_knock(0, 242, .062, .189)
+	_air(.009, 2560, .234, .246)
+	_tone(.02, 326, 164, .161, .092)
+	_knock(.089, 96, .201, .195)
+	_plate(.163, 237, .129, .093)
+	_finish("rack")
 
 
 func _traffic() -> void:
@@ -577,14 +631,6 @@ func _quarry_cues() -> void:
 
 
 func _exchange_cues() -> void:
-	# A relay closes. The rail rings under the pole, then down the track.
-	_tick(0, 937, .235)
-	_plate(.041, 338, .17, .16)
-	_knock(.045, 97, .388, .177)
-	_tone(.066, 667, 663, .296, .061)
-	_tick(.127, 426, .14)
-	_finish("pulse")
-
 	# The ramp seats before the welder starts. Three progressively shorter
 	# seams. Traffic sync stops the arc as soon as a lift is interrupted.
 	_plate(0, 189, .22, .24)

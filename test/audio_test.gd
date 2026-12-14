@@ -2,10 +2,10 @@ extends SceneTree
 ## Exercise the synthesized foley and looping score without a physical sound device.
 const Audio = preload("res://src/audio.gd")
 const CUES := [
-	"strip", "theft", "winch", "flare", "select", "build", "spill", "repeater",
-	"arc", "mortar", "kill", "error", "start", "leak", "salvage", "clear", "won",
+	"strip", "theft", "winch", "watch", "select", "build", "spill", "repeater",
+	"pitch", "standpipe", "sight", "flak", "rack", "impact", "mortar", "kill", "error", "start", "leak", "salvage", "clear", "won",
 	"lost", "menu", "upgrade", "sell", "hook", "tow", "drop", "crush", "jam",
-	"shunt", "warning", "rush", "plate", "aim_fan", "scour", "pulse", "rebuild", "returned", "crane", "repair", "pump", "tide",
+	"shunt", "warning", "rush", "plate", "aim_fan", "scour", "comb", "rebuild", "returned", "crane", "repair", "pump", "tide",
 ]
 var checks := 0
 var failed := 0
@@ -98,7 +98,7 @@ func check_busy_mix(audio: Audio) -> void:
 		audio._players[i].stream = audio._clips.menu
 		audio._players[i].play()
 	audio.play("repeater")
-	audio.play("pulse")
+	audio.play("comb")
 	check(not audio._players[8].playing, "Combat leaves room for traffic")
 	var started := Time.get_ticks_msec()
 	audio.play("jam")

@@ -47,22 +47,24 @@ func _initialize():
 		for i in 180:g._sweep()
 		check(g.wrecks.is_empty() and g.events.back().get("sweep",false) and g.ledger.salvage==30 and not g.collect(w.id),"Bank once at actual crossing value")
 	var run:=Game.new()
-	run._place(Vector2.ZERO,"flare")
+	run._place(Vector2.ZERO,"flak")
 	run.scrap=999
-	run.upgrade(2,1)
 	var t:Dictionary=run.tower_at(2)
 	var truck:=run._make_enemy(run.convoy.r,1000)
 	truck.x=1.
 	truck.z=0.
 	var air:=run._make_enemy(run.convoy.k,1000)
-	air.x=t.range+Game.HIGH_BEAM+.01
+	air.x=t.range+.01
 	air.z=0.
-	check(run._target(t)==truck,"No extra reach past high beam")
+	check(not run._target(t),"Cloudburst ignores trucks and wings out of range")
+	run.upgrade(2,1)
+	check(run._target(t)==air,"Tracking dish reaches the early wing")
+	air.x=t.range+.01
+	check(not run._target(t),"No extra reach beyond the new card")
 	air.x-=.01
-	check(run._target(t)==air,"Glider priority and extra reach")
-	run._glass(t,air)
-	run._glass(t,air)
-	check(air.hp==1000-2*t.base_damage*3,"First light stays bright in flight")
+	run._flak(t,air)
+	run._flak(t,air)
+	check(air.hp==1000-2*t.base_damage,"Air damage matches the live card")
 	run.upgrade(2)
 	var pair:=run._make_enemy(run.convoy.k,300)
 	pair.x=air.x-.4
@@ -70,10 +72,18 @@ func _initialize():
 	var third:=run._make_enemy(run.convoy.k,300)
 	third.x=air.x+.9
 	third.z=0.
-	run._glass(t,air)
-	check(pair.hp==300-t.damage and third.hp==300 and truck.hp==1000,"Flashbulb catches just one nearby wing")
-	pair.x=air.x-3.1
-	run._glass(t,air)
-	check(pair.hp==300-t.damage and third.hp==300,"Second wing needs both three-metre proximity and lamp coverage")
-	print("Crew and glass: %d checks, %d failed"%[checks,failed])
+	run._flak(t,air)
+	check(pair.hp==300-t.damage and third.hp==300 and truck.hp==1000,"Low pass catches one extra wing without road splash")
+	pair.x=air.x-2.26
+	third.x=air.x+2.26
+	run._flak(t,air)
+	check(pair.hp==300-t.damage and third.hp==300,"Only wings inside the burst can be hit")
+	truck.type="bike"
+	truck.weave=.95
+	check(run._target(t)==air,"Wings take priority over shoulder riders")
+	run.enemies.erase(air)
+	run.enemies.erase(pair)
+	run.enemies.erase(third)
+	check(run._target(t)==truck,"Empty sky releases the crew to cover the verge")
+	print("Crew and air: %d checks, %d failed"%[checks,failed])
 	quit(1 if failed else 0)

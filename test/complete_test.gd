@@ -48,9 +48,9 @@ func run():
 	key(KEY_ENTER)
 	check(app.game.stop==0 and p.seen_intro and app.lesson=="place","One key starts the placement exercise")
 	check(p.knows("t:repeater") and p.knows("e:Spillway") and not p.knows("v:bike"),"Only supplied equipment recorded")
-	app.action("arc")
+	app.action("comb")
 	app.click(G.Map.screen(app.game.map.sites[2]))
-	check(p.knows("t:arc") and not p.knows("b:arc:0"),"Building keeps branches sealed")
+	check(p.knows("t:comb") and not p.knows("b:comb:0"),"Building keeps branches sealed")
 	app.selected=1
 	app.action("alternate")
 	check(p.knows("b:repeater:1") and not p.knows("b:repeater:0"),"Only the fitted branch opens")

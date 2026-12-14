@@ -25,102 +25,86 @@ func _in_slot(portrait:Node3D,slot:Rect2) -> bool:
 				return false
 	return true
 
-# One indexed draw per joint. Reallocate the 38,202-triangle catalogue
-# allowance across all 30 variants. Lighter trusses on the signal, lamps
-# and generator pay for the Ratchet deck and ladder, the curved courses of
-# sacks in the pit, the wrecker hubs and Barlow signs in the same draws.
-const TRIANGLES := {
-	"repeater": [984, 1640, 1976, 1728, 2112],
-	"arc": [760, 1144, 1280, 1064, 1288],
-	"mortar": [1392, 1448, 1768, 1584, 1904],
-	"winch": [1080, 1152, 1232, 1168, 1344],
-	"flare": [856, 1000, 1184, 984, 1240],
-	"axle": [744, 960, 1128, 1000, 1048],
-}
-
-func _geometry(model:Node3D,type:String,level:int,branch:int):
-	var total := 0
-	var draws := 0
-	var indexed := true
-	var solid := true
-	for part in model.find_children("*","MeshInstance3D",true,false):
-		for i in part.mesh.get_surface_count():
-			var data := part.mesh.surface_get_arrays(i) as Array
-			var count := (data[Mesh.ARRAY_INDEX] as PackedInt32Array).size() if data[Mesh.ARRAY_INDEX]!=null else 0
-			indexed = indexed and count>0
-			if count:
-				var ids:PackedInt32Array = data[Mesh.ARRAY_INDEX]
-				var vs:PackedVector3Array = data[Mesh.ARRAY_VERTEX]
-				for j in range(0,count,3):
-					var a:=vs[ids[j]]
-					var area:=(vs[ids[j+1]]-a).cross(vs[ids[j+2]]-a)
-					if not area.is_finite() or area.length_squared()<1e-16:
-						solid=false
-						break
-			total += count
-			draws += 1
-	var variant := 0 if level==1 else level-1+branch*2
-	check(indexed and total<=3*TRIANGLES[type][variant],"%s %d within triangle budget"%[type,variant])
-	check(solid,type+" no collapsed or invalid faces")
-	if type!="axle":
-		check(draws==(2 if level==1 else 3),type+" one draw per joint")
+# The camera chooses a smaller physical mesh at Fit. Check both
+# geometry sets, including every branch, in the real portrait scene.
+var full_count:=0
+var fit_count:=0
+func _geometry(model:Node3D,key:String,full:bool):
+	var total:=0
+	var draws:=0
+	var solid:=true
+	var shadow:=false
+	for part:MeshInstance3D in model.find_children("*","MeshInstance3D",true,false):
+		rigs.depot.detail(part,full)
+		var data:=part.mesh.surface_get_arrays(0)
+		var ids:PackedInt32Array=data[Mesh.ARRAY_INDEX]
+		var vs:PackedVector3Array=data[Mesh.ARRAY_VERTEX]
+		var tint:PackedColorArray=data[Mesh.ARRAY_COLOR]
+		check(ids.size()>0 and part.mesh.get_surface_count()==1,key+" one indexed surface per joint")
+		for c:Color in tint:
+			if c.a<.8:shadow=true
+		for j in range(0,ids.size(),3):
+			var a:=vs[ids[j]]
+			var area:=(vs[ids[j+1]]-a).cross(vs[ids[j+2]]-a)
+			if not area.is_finite() or area.length_squared()<1e-16:
+				solid=false
+				break
+		total+=ids.size()/3
+		draws+=1
+	check(shadow,key+" baked sky visibility")
+	check(solid,key+" no collapsed or invalid faces")
+	check(total>100 and total<=(6450 if full else 2200),key+" triangle budget "+str(total))
+	check(draws in [2,3],key+" two or three rigid joints")
+	if full:full_count+=total
+	else:fit_count+=total
 
 func _models():
-	var allowance:=0
-	for family in TRIANGLES.values():
-		for limit:int in family:allowance+=limit
-	check(allowance<=38202,"Tower catalogue stays inside the previous aggregate triangle budget")
-	var unique_feet := {}
-	var unique_tools := {}
-	# Simulate all 25 chassis and verify the bounds of their real portrait
-	# copies, including the caps most likely to overrun their atlas cells.
+	for i in Game.CONVOY.size():
+		var key:String=Game.CONVOY.values()[i].type
+		var name_plate:String="PumpTruck" if key=="boss" else key.capitalize()
+		check(_in_slot(rigs.portraits.get_node(name_plate),Rect2((5+i)*100,0,100,100)),key+" stays inside its atlas cell")
+	var footprints:={}
+	var variants:={}
+	check(Game.TYPES.size()==10,"Ten crews in the depot")
 	for i in Game.TYPES.size():
-		var type:String = Game.TYPES.keys()[i]
+		var type:String=Game.TYPES.keys()[i]
 		for branch in 2:
-			var footprint := 0.0
-			var height := 0.0
-			var detail := 0
 			for level in [1,2,3]:
-				var key := type+str(level)
-				var model := rigs.spawn(key,rigs.world,branch)
-				var base:MeshInstance3D = model.find_child("Plinth",true,false)
-				var head:MeshInstance3D = model.find_child("Head",true,false)
-				var parts:MeshInstance3D = model.find_child("Fittings",true,false)
-				if level>1 or branch==0: _geometry(model,type,level,branch)
-				check(base and head and (parts!=null)==(level>1),key+" joints")
-				var radius := 0.0
-				var feet:PackedVector3Array = base.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
-				for v in feet:
-					radius = maxf(radius,Vector2(v.x,v.z).length())
-				check(radius <= Game.TOWER_SPACING*.5,key+" respects spacing")
-				check(radius>footprint and head.position.y>height,key+" larger foundation and higher seat")
-				footprint = radius
-				height = head.position.y
-				if level==1:
-					unique_feet[hash(feet)] = true
-				else:
-					var vertices:PackedVector3Array=parts.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
-					check(vertices.size()>detail,key+" adds specialist/capstone geometry")
-					unique_tools[hash(vertices)] = true
-					detail = vertices.size()
-				var slot := Rect2(i*100,0,100,100) if level==1 else Rect2((i*2+branch)*120,100+(level-2)*116,120,116)
+				if level==1 and branch==1:continue
+				var key:=type+str(level)
+				var model:=rigs.spawn(key,rigs.world,branch)
+				var base:MeshInstance3D=model.get_node("Plinth")
+				var head:MeshInstance3D=model.get_node("Head")
+				check(base and head and head.position.y>0,key+" real deck and live pivot")
+				for close in [false,true]:
+					_geometry(model,key,close)
+					var radius:=0.
+					for v:Vector3 in base.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+						radius=maxf(radius,Vector2(v.x,v.z).length())
+					check(radius*1.12<=Game.TOWER_SPACING*.5,key+" clearance at all zooms")
+				var feet:PackedVector3Array=base.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+				if level==1:footprints[hash(feet)]=true
+				variants[hash(feet)]=true
+				var slot:=rigs.depot.stock_slot(i) if level==1 else Rect2((i*2+branch)*120,100+(level-2)*116,120,116)
 				var portrait:Node3D
 				for child in rigs.portraits.get_children():
-					if not child is Node3D: continue
-					var copy := child.find_child("Head",true,false) as MeshInstance3D
-					if copy and copy.mesh==head.mesh:
-						var match_parts := child.find_child("Fittings",true,false) as MeshInstance3D
-						if (not parts and not match_parts) or (parts and match_parts and parts.mesh==match_parts.mesh):
-							portrait = child
-							break
+					if not child is Node3D:continue
+					var copy:=child.find_child("Head",true,false) as MeshInstance3D
+					if copy and copy.mesh==head.mesh:portrait=child
 				check(portrait!=null,key+" preview reuses live model")
-				check(_in_slot(portrait,slot),key+" portrait clear of neighboring cells")
+				if portrait:check(_in_slot(portrait,slot),key+" portrait clear of neighboring cells")
+				for k in 8:
+					var point:=rigs.depot.origin(type,level,branch,k*TAU/8.)
+					check(point.is_finite() and point.y>0. and point.length()<2.6,key+" graphic anchor")
 				model.free()
-	check(unique_feet.size()==5 and unique_tools.size()==20,"Five footprints and twenty distinct specialist/cap meshes")
+	check(footprints.size()==10 and variants.size()==50,"Distinct foundations across ten crews and 40 refits")
+	check(full_count<=185000 and fit_count<=61000 and fit_count*2<full_count,
+		"Both mesh budgets, "+str([full_count,fit_count]))
 	rigs.preview("mortar",Vector2.ZERO,true)
 	var ghost:MeshInstance3D=rigs.ghost.find_child("Plinth",true,false)
 	var live:=rigs.spawn("mortar1")
 	check(ghost.mesh==live.find_child("Plinth",true,false).mesh and ghost.material_override!=live.find_child("Plinth",true,false).material_override,"Ghost retains live footprint with independent paint")
+	live.free()
 
 class MenuHost extends Node:
 	var rigs:Rigs
@@ -185,7 +169,7 @@ func _animation():
 	rigs.animate({"kind":"shot","tower_id":2,"target_id":boss.id},1.03)
 	rigs.sync(g,1.03)
 	check(truck.plates.filter(func(p):return p.visible).size()==2,"Panel loss follows armor")
-	check(t.head.position.y<t.seat.y-.15 and t.head.rotation.z>.06,"Stovepipe recoils on hit")
+	check(t.head.position.y<t.seat.y-.007 and t.head.position.y>=0. and t.head.rotation.z>.06,"Stovepipe recoils while its pivot stays above the pit floor")
 	rigs.sync(g,1.64)
 	check(t.head.position.is_equal_approx(t.seat),"Stovepipe returns to seat")
 	check(t.shade.visible and t.shade.cast_shadow==GeometryInstance3D.SHADOW_CASTING_SETTING_OFF,"Ground shadow does not cast a second shadow")
@@ -310,12 +294,9 @@ func _redline():
 		for level in [2,3]:
 			check(g.upgrade(id,branch),"Fit branch for preview")
 			rigs.sync(g,level)
-			var device:=rigs.spawn("axle"+str(level),rigs.world,branch)
-			_geometry(device,"axle",level,branch)
-			device.free()
 			var unit:Rigs.Rig=rigs.instances[-id]
 			if branch==1:
-				check(not unit.drum,"Sky watch keeps its dishes still")
+				check(not unit.drum,"Split shift retains independent watches")
 				continue
 			var pivot:=unit.drum.position
 			rigs.animate({"kind":"shot","target_id":401,"tower_id":id},level+.01)
@@ -328,10 +309,6 @@ func _redline():
 			var spin:=unit.drum.rotation.x
 			rigs.sync(g,level+.6)
 			check(not is_equal_approx(at,spin) and spin==unit.drum.rotation.x,"Coast to rest after firing")
-
-	var stock:=rigs.spawn("axle1")
-	_geometry(stock,"axle",1,0)
-	stock.free()
 
 func run():
 	root.add_child(rigs)

@@ -14,7 +14,8 @@ const SUB = Color("bdc9c4")
 const GOLD = Color("eac05c")
 const ORANGE = Color("ef9a7f")
 const ICE = Color("a2cec8")
-const TIPS = ["Rapid","Slow","Blast","Mark","Heat","Count"]
+const TIPS = ["Rapid","Trap","Blast","Tow","Focus","Burn","Air","Burst","Spot","Push"]
+const CATALOGUE := ["repeater","comb","mortar","winch","sight","pitch","flak","rack","watch","standpipe"]
 @onready var app = get_parent()
 var controls := {}
 var survey:=preload("res://src/route.gd").new()
@@ -93,6 +94,14 @@ func refresh():
 			r.observe(tower.level)
 			r.observe(tower.priority)
 			r.observe(tower.reel)
+			if tower.type=="standpipe":
+				r.observe(ceili(tower.valve))
+				r.observe(game.can_surge(app.selected))
+			elif tower.type=="comb":
+				r.observe(tower.teeth)
+				r.observe(tower.retracted)
+				r.observe(tower.gate)
+				r.observe(tower.deploy>=.999)
 	if game.map.equipment.has("tool"):
 		r.observe(tool_status())
 	alarm.read(game)
@@ -162,7 +171,6 @@ func logo():
 # The dry dock's fixed atlas slots are independent of map roster order.
 const VEHICLE_SLOT = {"bike":5,"buggy":6,"hauler":7,"scrapper":8,"kite":9,"crawler":10,"boss":11,"tipper":12,"tender":19}
 const BOSS_SLOT = {"rake":16,"jack":17,"tug":18}
-const LOCAL_TOWER = 14
 const LOCAL_VEHICLE = 15
 const BEHAVIOR = [
 	"Passes jams. Faster on shoulders from wave 6.",
@@ -170,7 +178,7 @@ const BEHAVIOR = [
 	"Leaves a wreck. Shoves traffic and crushes scrap.",
 	"Hooks for %.0f s. Destroy it to recover its tow."%Game.HOOK_SECONDS,
 	"Skims the lake. Flies the ridge from wave 8.",
-	"Dives at yellow chevrons. Blasts still reach it.",
+	"Enters a gallery. Watch for the inspection cut.",
 	"Jam or wreck ahead? %.0f s warning, then a 3 s ram."%Game.WARNING_SECONDS
 ]
 
@@ -217,7 +225,7 @@ func _draw():
 	_space()
 	if app.modal=="menu":
 		title()
-	elif app.modal in ["route","shop"]:
+	elif app.modal in ["route","shop","staff"]:
 		survey.draw(self)
 	elif app.modal!="":
 		box(0,0,1280,720,Color("080f12ac"))
@@ -408,10 +416,10 @@ static func vehicle_slot(spec:Dictionary)->int:
 static func vehicle_name(spec:Dictionary)->String:
 	return spec.get("name",Game.LEAK_NAMES.get(spec.type,spec.type.capitalize()))
 
-# The sixth stock portrait follows the fan. Refit portraits occupy the next
-# pair of branch cells instead, after the first five towers' ten refits.
+# Slots 5–19 are reserved for vehicles and tools. Branch rows use the
+# catalogue index directly. A loadout position never selects the model.
 static func tower_slot(index:int,branch:int=-1)->int:
-	return LOCAL_TOWER if index==5 and branch<0 else index
+	return index+15 if index>=5 and branch<0 else index
 
 func portrait(index:int,x,y,size,branch:=-1,level:=2):
 	var source := Rect2(index*100,0,100,100) if branch<0 else Rect2((index*2+branch)*120,100+(level-2)*116,120,116)
@@ -459,7 +467,8 @@ const CHALK = Color("ebe9df")
 const WELL = Color("12191b")
 const RUST = Color("814034")
 const AQUA = Color("85d4c5")
-const PAINT = [Color("ab4934"),Color("83beae"),Color("c1b8a5"),Color("dda453"),Color("adc4cf"),Color("a7b985")]
+const PAINT = [Color("ab4934"),Color("83beae"),Color("c1b8a5"),Color("dda453"),Color("adc4cf"),Color("e59b74"),
+	Color("92bbcf"),Color("cfac8b"),Color("c4c790"),Color("8ed1bd")]
 
 func _stud(x,y):
 	box(x-2,y-2,5,6,Color("0f1618"))
@@ -671,21 +680,22 @@ func _build_card(i:int,key:String,layout:Vector3i):
 	var y:=655
 	var r:=Rect2(x,y,pitch-3,58)
 	_key(key,r,IRON if available else BASE,active)
-	var c:Color=PAINT[i]
+	var index:=CATALOGUE.find(key)
+	var c:Color=PAINT[index]
 	# Dark mounting recess with a chassis-specific paint stripe and key tab.
 	var span:=layout.y
 	draw_colored_polygon([Vector2(x+1,y+6),Vector2(x+6,y+1),Vector2(x+span,y+1),
 		Vector2(x+span-13,y+55),Vector2(x+5,y+55),Vector2(x+1,y+51)],WELL)
 	draw_line(Vector2(x+span-1,y+2),Vector2(x+span-13,y+55),c,3,true)
-	portrait(tower_slot(i),x-2,y+27-span/2,span)
+	portrait(tower_slot(index),x-2,y+27-span/2,span)
 	box(x+2,y+38,15,17,c)
-	label(x+2,y+52,str(i+1),15,STAMP if i!=0 else CHALK,15,heavy)
+	label(x+2,y+52,str(i+1),15,STAMP if index!=0 else CHALK,15,heavy)
 	var at:=x+span
 	label(at+3,y+23,t.name.to_upper(),layout.z,text,-1,heavy)
 	var paint:=STAMP if active else (GOLD if available else ORANGE)
 	_cost_mark(at+6,y+39,paint,available,active)
 	label(at+17,y+46,str(t.cost),19,paint,-1,heavy)
-	label(at+(47 if pitch<158 else 54),y+45,t.get("tip",TIPS[i]),16,STAMP if active else SUB,-1,font)
+	label(at+(47 if pitch<158 else 54),y+45,t.get("tip",TIPS[index]),16,STAMP if active else SUB,-1,font)
 	if active:
 		box(x+6,y-3,pitch-15,3,GOLD)
 	if pitch==184: _stud(x+170,y+43)
@@ -747,11 +757,21 @@ func priority_hint(t:Dictionary) -> String:
 			if t.level==3 and t.branch==1: return "Active Pickers, then new marks    /    "
 			return "Unmarked heavies first    /    "
 		"repeater":
-			if t.branch==1: return "Gliders first    /    "
-		"flare": return "Gliders first at +2.2 m    /    " if t.branch==1 else "Changing priority breaks the lock    /    "
+			if t.level==3 and t.branch==1:return "Second crew tracks Gliders first    /    "
+		"rack": return "Boss warnings first    /    " if t.branch==1 else "Heavy traffic first    /    "
+		"flak": return "Gliders first    /    "
+		"sight": return "Changing priority breaks focus    /    "
+		"watch": return "Active Pickers first    /    " if t.branch==1 else "Current sighting first    /    "
 	return "Targets in range    /    "
 
 func wreck_hint(wreck:Dictionary) -> String:
+	var note:=""
+	if wreck.get("scorched",false):note+="Scorched −25%    /    "
+	elif wreck.get("cooled",false):note+="Cooled    /    "
+	if wreck.get("protected",false):note+="One crush blocked    /    "
+	return note+_claim_hint(wreck)
+
+func _claim_hint(wreck:Dictionary) -> String:
 	if wreck.get("hooked",false):
 		return "In tow    /    Destroy the Picker or cut its line with the Spillway to recover %d scrap"%wreck.value
 	if wreck.get("owner",-1)>=0:
@@ -761,20 +781,44 @@ func wreck_hint(wreck:Dictionary) -> String:
 	if game.sweep and game.phase=="wave":
 		if game.contested(wreck):return "Crew waiting    /    Click now for %d scrap"%wreck.value
 		return "Crew arriving in %.1f s    /    Click for %d scrap"%( [(Game.SWEEP_SECONDS-wreck.get("safe_time",0.)),wreck.value] )
-	var gain:=Game.crossing_gain(wreck.value)
-	var payout:="Full value" if wreck.value>=Game.WRECK_CAP else "Next light crossing adds %d    /    Limit %d"%[gain,Game.WRECK_CAP]
+	var gross:int= wreck.get("gross",wreck.value)
+	var limit:=Game.WRECK_CAP
+	var next_val:int=gross+Game.crossing_gain(gross)
+	if wreck.get("scorched",false):
+		next_val=Game.scorched_price(next_val)
+		limit=Game.scorched_price(limit)
+	var payout:="Full value" if wreck.value>=limit else "Next light crossing adds %d    /    Limit %d"%[next_val-wreck.value,limit]
 	return "Salvage %d scrap    /    %s    /    Heavy vehicles crush wrecks"%[wreck.value,payout]
+
+static func fit_size(text:String,face:Font,size:int,width:int)->int:
+	while size>12 and face.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x>width:size-=1
+	return size
 
 func performance(stats:Dictionary) -> String:
 	if stats.has("summary"):return stats.summary
 	var floor_damage:int=stats.get("min_damage",stats.damage)
 	var damage:=str(floor_damage)
 	if stats.max_damage>floor_damage: damage+="-"+str(stats.max_damage)
-	return "%s hit     %.2f/s     %.1f m" % [damage,stats.rate,stats.range]
+	return "%s hit   %.2f/s   %.1f m" % [damage,stats.rate,stats.range]
+
+func strip_state(t:Dictionary)->String:
+	if t.retracted:return "FLOODED   /   FOLDED"
+	if t.level==3 and t.branch==1:return "HEAVY NEXT" if t.teeth else "WAITING FOR GAP"
+	if not t.teeth:return "WAITING FOR GAP"
+	var state:="READY" if t.deploy>=.999 else "LAYING"
+	if t.gate>=0:state="INBOUND"
+	return "%s    /    %d LEFT"%[state,t.teeth]
+
+func surge_state(t:Dictionary)->String:
+	if game.water<=1:return "LAST WATER"
+	if t.valve>0:return "%d s"%ceili(t.valve)
+	if game.phase!="wave":return "IN WAVE"
+	if not game.can_surge(t.id):return "NO TARGET"
+	return "1 WATER"
 
 func workshop(t:Dictionary):
 	var wide:=_large()
-	var index:int=game.tower_types().find(t.type)
+	var index:int=CATALOGUE.find(t.type)
 	var spec:Dictionary=game.tower_spec(t.type)
 	var left:=55 if wide else 74
 	var start:=220 if wide else 263
@@ -787,12 +831,20 @@ func workshop(t:Dictionary):
 		select_width-=85
 		_key("reel",Rect2(start-89,689,81,28),ICE if t.reel else IRON)
 		label(start-89,708,"[R] REEL "+("ON" if t.reel else "OFF"),14,STAMP if t.reel else CHALK,81)
-	if index==5:
+	if t.type=="standpipe":
+		var ready:bool=game.can_surge(t.id)
+		var x:=start-106
+		select_width=x-target_x-4
+		_key("surge",Rect2(x,689,101,28),AQUA if ready else IRON)
+		label(x,708,"[S] "+("SURGE  −1" if ready else surge_state(t)),14,STAMP if ready else CHALK,101)
+	if t.type=="comb":
+		label(target_x,708,strip_state(t),15,GOLD,select_width)
+	elif t.get("detector",false):
 		label(target_x,708,spec.get("hint","%.1f m range"%t.range),15,GOLD,select_width)
 	else:
 		_key("priority",Rect2(target_x,689,select_width,28),GOLD)
-		var caption:String="[T]   "+("" if t.type=="winch" else "TARGET    ")+t.priority.to_upper()
-		label(target_x,708,caption,16,STAMP,select_width)
+		var caption:String="[T]   "+("" if t.type in ["winch","standpipe"] else "TARGET    ")+t.priority.to_upper()
+		label(target_x,708,caption,14 if select_width<100 else 16,STAMP,select_width)
 	var step:=245 if wide else 288
 	for i in (2 if t.level==1 else 1):
 		var branch:int = i if t.level==1 else t.branch
@@ -817,8 +869,8 @@ func workshop(t:Dictionary):
 			label(x+w-34,671,str(t.upgrade_cost),17,paint,-1,heavy)
 		var detail:String = path.cap_description if t.level>1 else path.description
 		if game.fitting==2 and t.type=="winch" and t.level>1 and t.branch==0:
-			detail="Safety cable    /    +1.5 s to hook nearby wrecks. No prepaid passes."
-		label(x+size,690,detail,15,PAPER,-1,book)
+			detail+="   /   +1.5 s to hook"
+		label(x+size,690,detail,fit_size(detail,book,15,w-size-5),PAPER,-1,book)
 		label(x+size,708,performance(game.tower_stats(t.type,mini(3,t.level+1),branch)),16,SUB)
 	var at:=start+step*2
 	_key("sell",Rect2(at,653,84,28),RUST)
@@ -846,7 +898,7 @@ func equipment_hint()->String:
 	if game.restriction=="dry":return "Challenge    /    No sump pump. The Spillway stays available."
 	if game.rules.has_method("pump"):
 		return "C    /    Dry one numbered bank for 16 s each wave. The Spillway still works there."
-	return "C    /    Once per wave, lift one loose wreck for %d scrap. Lifting clears the jam."%Game.WRECK_CAP
+	return "C    /    Once per wave, lift one loose wreck for up to %d scrap. Lifting clears the jam."%Game.WRECK_CAP
 
 func hint():
 	var key:=hit(app.cursor)
@@ -895,6 +947,9 @@ func hint():
 		msg="H    /    Quick help    •    L    /    Field guide"
 	elif key=="reel":
 		msg="R    /    Quick winch    •    1 s for 18 scrap. Click first for full value." if game.fitting==4 else "R    /    Reel in one loose wreck in 2.25 s. Pickers interrupt. Click early to beat a crush."
+	elif key=="surge":
+		msg="S    /    Surge costs 1 water    /    Push traffic into open road    /    "+surge_state(game.tower_at(app.selected))
+		tint=AQUA
 	elif key=="priority":
 		var t:Dictionary=game.tower_at(app.selected)
 		msg=priority_hint(t)+"Then first, last, strongest or weakest by current HP"
@@ -911,7 +966,7 @@ func hint():
 	elif key=="sell":
 		msg="Recover 65% of the tower and its upgrades, rounded down"
 	elif app.lifting:
-		msg="Sump pump    /    Choose bank 1, 2 or 3 to dry for 16 s. Spillway stays active." if game.rules.has_method("pump") else "Yard crane    /    Choose a loose wreck for 42 scrap    /    Lifting clears the jam"
+		msg="Sump pump    /    Choose bank 1, 2 or 3 to dry for 16 s. Spillway stays active." if game.rules.has_method("pump") else "Yard crane    /    Choose a loose wreck to bank    /    Lifting clears the jam"
 	elif app.spilling:
 		var point:=Map.ground(app.cursor-app.layer.position)
 		msg=("Click the road for a free spill" if game.free_spill else "Click the road to release %d water"%game.spill_cost())+"    /    Esc to cancel"
@@ -932,10 +987,14 @@ func hint():
 		tint=GOLD
 	elif app.chosen!="" and app.on_board(app.cursor):
 		var point:=Map.ground(app.cursor-app.layer.position)
-		if game.can_build(point):
+		if app.chosen=="comb" and game.can_build(point) and game.comb_site(game.rules.snap(game.map,point)).is_empty():
+			msg="Road comb    /    Place beside an open stretch of ground-level road"
+			tint=ORANGE
+		elif game.can_build(point):
 			var spec:Dictionary=game.tower_spec(app.chosen)
 			msg="Place %s    /    %d scrap    •    Esc to cancel"%[spec.name,spec.cost]
 			if app.chosen=="mortar":msg+="    •    Stripes halve blast radius"
+			if app.chosen=="standpipe":msg+="    •    S surges for 1 water"
 			tint=ICE
 		else:
 			msg=game.map.reason(game.rules.snap(game.map,point))
@@ -1002,8 +1061,8 @@ func field_notes() -> Array:
 			"and slow ground traffic 70%% in %s m for %s s."%[game.spill_radius(false),game.spill_seconds(false)],
 			"Aim at blue grates for %s m and %s s."%[game.spill_radius(true),game.spill_seconds(true)]],
 		["BUILD    /    1–%d"%game.tower_types().size(),
-			"Only numbered pads carry towers. Each third" if pads else "Machinery blocks direct shots. Stripes mark",
-			"arrival fires the Axle counter through obstacles." if pads else "half blast radius. T cycles target priority.",
+			"Only numbered pads carry towers." if pads else "Machinery blocks direct shots. Stripes mark",
+			"Choose a pad near the rail queue." if pads else "half blast radius. T cycles target priority.",
 			binding]
 	]
 
@@ -1279,7 +1338,7 @@ func _best_tower(best:Dictionary):
 	if best.level>1:
 		var path:Dictionary=game.tower_paths(best.type)[best.branch]
 		name+= "    /    "+(path.cap_name if best.level==3 else path.name)
-	portrait(tower_slot(game.tower_types().find(best.type),best.branch),480,245,112,best.branch,best.level)
+	portrait(tower_slot(CATALOGUE.find(best.type),best.branch),480,245,112,best.branch,best.level)
 	label(407,386,name.to_upper(),17,IVORY,258,heavy)
 	if (_zone * Rect2(407,203,252,164)).has_point(app.cursor):
 		label(409,406,"1 / HP     •     %d / SECOND HELD"%Game.POINTS_PER_SECOND,16,GOLD,254)

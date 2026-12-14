@@ -44,7 +44,7 @@ func run():
 				for branch in (1 if level==1 else 2):
 					coverage(key,key+str(level),branch)
 		else:coverage(key,key,-1)
-	check(rigs.finish.materials.size()==19,"One finish per machine type")
+	check(rigs.finish.materials.size()==23,"One finish per machine type")
 	var fills:={}
 	for stop in Map.MAPS.size():
 		var game:=Game.new(stop)
@@ -71,7 +71,10 @@ func run():
 		for zoom:float in [1.,1.375,1.75,3.,1.]:
 			rigs.set_view(zoom,Vector2.ZERO)
 			check(is_equal_approx(unit.scale.x,Map.tower_scale(zoom)) and unit.scale.is_equal_approx(rigs.ghost.scale),"Placed and preview scale together")
-			check(unit.plinth.scale.x*unit.scale.x*.87*1.17<=Game.TOWER_SPACING*.5+.0001,"Clearance mid zoom")
+			var extent:=.0
+			for v:Vector3 in unit.plinth.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+				extent=maxf(extent,Vector2(v.x,v.z).length())
+			check(unit.plinth.scale.x*unit.scale.x*extent<=Game.TOWER_SPACING*.5+.0001,"Clearance mid zoom")
 			check(is_equal_approx(truck.scale.x,1.) and is_equal_approx(truck.scale.y,Map.vehicle_height(zoom)),"Keep bumper gap")
 			check(finish.get_shader_parameter("fit")==Map.fit_boost(zoom),"Follow zoom without respawn")
 		check(pose==Map.actor(car) and size==car.length,"Unchanged road pose")

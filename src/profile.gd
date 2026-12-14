@@ -2,10 +2,10 @@ extends RefCounted
 ## Build-phase saves contain decisions, counters and balances. Stats and road
 ## coordinates are re-derived from the game, never deserialized as objects.
 const Game = preload("res://src/game.gd")
-const VERSION := 6
+const VERSION := 7
 # v1.3 moved every pad, lane and spill site. Board coordinates and drill
 # completion refer to the old roads. Route records still follow stop IDs.
-const NEW_ROADS := 6
+const NEW_ROADS := 7
 # The first two file formats identified stops by position only.
 const LEGACY_STOPS := ["deadwater", "limekiln"]
 const FITTING_STARS := [0, 2, 4, 6, 8, 10]
@@ -27,6 +27,37 @@ var _stop_ids: Array[String] = []
 var _lessons := {}
 var _met := {}
 var _challenge_wins := {}
+var _shifts:={}
+const Stock=Game.Stock
+
+func pool(route:int)->Array:
+	var keys:=Stock.available(route)
+	if can_challenge(route):
+		# A team can travel only after clearing both its own duty and
+		# the receiving stop. Visiting a title card alone earns nothing.
+		for i in range(route+1,playable_count()):
+			if can_challenge(i):
+				for idx in range(Stock.ISSUED[i-1],Stock.ISSUED[i]):
+					var key:String=Game.TYPES.keys()[idx]
+					if key not in keys:keys.append(key)
+	return keys
+
+func eligible(route:int,keys:Variant)->bool:
+	if not Stock.valid(route,keys,true):return false
+	var valid:=pool(route)
+	for key in keys:
+		if key not in valid:return false
+	return true
+
+func shift(route:int)->Array:
+	var row:Variant=_shifts.get(_stop_ids[route])
+	return row.duplicate() if eligible(route,row) else Stock.defaults(route)
+
+func assign(route:int,keys:Array)->bool:
+	if not eligible(route,keys):return false
+	_shifts[_stop_ids[route]]=keys.duplicate()
+	return true
+
 var seen_intro := false
 var seen_ending := false
 # The original lesson scenes still use these accessors.
@@ -212,7 +243,7 @@ func save() -> bool:
 		"stop": stop, "mode": mode, "fitting": fitting,
 		"stop_ids": _stop_ids, "lessons": _lessons,
 		"seen_intro": seen_intro, "seen_ending": seen_ending,
-		"met": _met.keys(), "challenge_wins": _challenge_wins,
+		"shifts": _shifts, "met": _met.keys(), "challenge_wins": _challenge_wins,
 		"checkpoint": checkpoint
 	}, "", true, true)
 	if data.to_utf8_buffer().size() > MAX_BYTES:
@@ -265,6 +296,11 @@ func reload() -> bool:
 	if data.version >= 3 and data.get("stop_ids") is Array:
 		saved_ids = data.stop_ids
 	_load_progress(data, saved_ids)
+	_shifts.clear()
+	if data.version>=7 and data.get("shifts") is Dictionary:
+		for i in _stop_ids.size():
+			var deck:Variant=data.shifts.get(_stop_ids[i])
+			if eligible(i,deck):assign(i,deck)
 	stop = maxi(0, _current_stop(data.get("stop", 0), saved_ids))
 	mode = int(data.mode) if _whole(data.get("mode"), 0, Game.MODES.size() - 1) else 1
 	fitting = 0
@@ -295,6 +331,7 @@ func has_run() -> bool:
 func _resume(data: Dictionary, version: int) -> Game:
 	var route: Variant = data.get("stop", 0)
 	var unlocked := _whole(route, 0, playable_count() - 1) and can_challenge(int(route))
+	if not _whole(route,0,playable_count()-1) or not eligible(int(route),data.get("loadout")):return null
 	return _decode(data, total_stars(), version, unlocked)
 
 
@@ -314,7 +351,7 @@ static func _valid_restriction(game: Game) -> bool:
 			if game.sweep or game.sold_best.get("salvage", 0) > 0:
 				return false
 			var saved: int = game.pickups.saved
-			if game.ledger.salvage < saved * Game.WRECK_BASE or game.ledger.salvage > saved * Game.WRECK_CAP:
+			if game.ledger.salvage < saved * Game.scorched_price(Game.WRECK_BASE) or game.ledger.salvage > saved * Game.WRECK_CAP:
 				return false
 			for tower in game.towers:
 				if tower.reel or tower.salvage > 0:
@@ -332,7 +369,7 @@ func _playable(game: Game) -> bool:
 
 
 func save_run(game: Game) -> bool:
-	if not _playable(game) or game.phase != "build" or not game.enemies.is_empty():
+	if not _playable(game) or not eligible(game.stop,game.loadout) or game.phase != "build" or not game.enemies.is_empty():
 		return false
 	checkpoint = _encode(game)
 	checkpoint_notice = ""
@@ -363,7 +400,7 @@ func finish(game: Game) -> bool:
 
 static func _encode(game: Game) -> Dictionary:
 	var result := {
-		"stop": game.stop, "mode": game.mode, "fitting": game.fitting, "challenge": game.challenge,
+		"loadout":game.loadout.duplicate(), "stop": game.stop, "mode": game.mode, "fitting": game.fitting, "challenge": game.challenge,
 		"free_spill": game.free_spill, "sweep": game.sweep,
 		"rules": game.rules.encode(game).duplicate(true),
 		"wave": game.wave, "water": game.water, "scrap": game.scrap, "repairs": game.repairs,
@@ -385,7 +422,7 @@ static func _encode(game: Game) -> Dictionary:
 		})
 	for w in game.wrecks:
 		# The road is empty until the next launch clears uncollected wrecks.
-		result.wrecks.append({"id": w.id, "distance": w.distance, "value": w.value, "grade": w.get("grade", 0)})
+		result.wrecks.append({"scorched":w.get("scorched",false),"id": w.id, "distance": w.distance, "value": w.value, "grade": w.get("grade", 0)})
 	return result
 
 
@@ -398,7 +435,7 @@ static func _whole(value: Variant, low: int, high: int) -> bool:
 
 
 static func _loadout(game: Game, t: Dictionary) -> bool:
-	if not t.get("type") is String or t.type not in game.tower_types():
+	if not t.get("type") is String or (t.type not in game.tower_types() and t.type!="repeater"):
 		return false
 	if game.tower_spec(t.type).is_empty() or not _whole(t.get("level"), 1, 3):
 		return false
@@ -448,6 +485,7 @@ static func _decode(data: Dictionary, stars := 0, version := VERSION, unlocked :
 
 
 static func _restore_build(game: Game, data: Dictionary) -> Game:
+	if not Stock.valid(game.stop,data.get("loadout"),true) or not game.set_loadout(data.loadout,true):return null
 	if not _whole(data.get("wave"), 1, game.waves.size()) or not _whole(data.get("water"), 1, game.water):
 		return null
 	if not data.get("free_spill") is bool or (data.free_spill and not game.free_spill):
@@ -523,7 +561,8 @@ static func _restore_build(game: Game, data: Dictionary) -> Game:
 		if not _whole(row.get("kills"), 0, 9999) or not _whole(row.get("dealt"), 0, 9999999):
 			return null
 		var point := Vector2(row.x, row.z)
-		if game.rules.snap(game.map, point) != point:return null
+		if game.rules.snap(game.map, point) != point or not game.legal_site(point,row.type):return null
+		if row.type not in game.tower_types() and (row.id!=1 or point!=game.map.start_site):return null
 		if not row.get("priority") is String or row.priority not in Game.PRIORITIES or not game.can_build(point):
 			return null
 		if not game.tower_at(int(row.id)).is_empty():
@@ -546,12 +585,17 @@ static func _restore_build(game: Game, data: Dictionary) -> Game:
 		if spec.is_empty():
 			return null
 		t.merge(spec, true)
+		Game.Crews.prepare(game,t)
 	game._next_tower = int(data.next_tower)
 	game._next_id = int(data.next_enemy)
 	for row in data.wrecks:
 		if not row is Dictionary or not _whole(row.get("id"), 1, game._next_id - 1) or not game._wreck(int(row.id)).is_empty():
 			return null
-		if not _whole(row.get("value"), Game.WRECK_BASE, Game.WRECK_CAP) or not _whole(row.get("grade"), 0, 1):
+		if not row.get("scorched",false) is bool:return null
+		var scorched:bool=row.get("scorched",false)
+		var minimum:=Game.scorched_price(Game.WRECK_BASE) if scorched else Game.WRECK_BASE
+		var maximum:=Game.scorched_price(Game.WRECK_CAP) if scorched else Game.WRECK_CAP
+		if not _whole(row.get("value"), minimum, maximum) or not _whole(row.get("grade"), 0, 1):
 			return null
 		var grade := int(row.grade)
 		if grade == 1 and game.map.lower.is_empty():
@@ -561,6 +605,7 @@ static func _restore_build(game: Game, data: Dictionary) -> Game:
 			return null
 		var wreck := {"grade": grade, "id": int(row.id), "distance": float(row.distance), "segment": 0,
 			"value": int(row.value), "owner": -1, "hooked": false, "passed": {}}
+		if scorched:wreck.scorched=true
 		game._position(wreck)
 		game.wrecks.append(wreck)
 	# Local rules may reference a restored tower or wreck. Never let them

@@ -45,7 +45,9 @@ func draw(hud):
 	_foreground()
 	_water_main()
 	h._space()
-	if h.app.modal=="shop":
+	if h.app.modal=="staff":
+		preload("res://src/shift_sheet.gd").draw(h)
+	elif h.app.modal=="shop":
 		h.box(0,0,1280,720,Color("0b1114d4"))
 		h._space(h.CENTER,h.ui_zoom())
 		_shop()
@@ -774,11 +776,14 @@ func _footer():
 	var span:=w-b-48
 	var x:=b+21
 	_challenge(Rect2(x,y+14,span,53),available,challenge,restriction)
-	h._key("shop",Rect2(x,y+75,span,52),h.IRON)
-	_spanner(Vector2(x+28,y+101))
-	h.label(x+57,y+97,"WORKSHOP",19,h.CHALK,-1,h.heavy)
-	h.label(x+57,y+116,FITS[h.app.fitting],17,h.IVORY)
-	h._triangle(Vector2(w-49,y+101),8,h.CHALK)
+	var half:=floorf((span-6.)*.5)
+	h._key("shop",Rect2(x,y+75,half,52),h.IRON)
+	h.label(x,y+97,"WORKSHOP",18,h.CHALK,half,h.heavy)
+	h.label(x,y+116,FITS[h.app.fitting],15,h.IVORY,half)
+	h._key("staff",Rect2(x+half+6,y+75,half,52),h.IRON)
+	h.label(x+half+6,y+97,"CREWS",18,h.CHALK,half,h.heavy)
+	var shift:Array=h.app.profile.shift(stop)
+	h.label(x+half+6,y+116,"%d ON DUTY"%shift.size() if h.app.game.Stock.relief(shift) else "NO AIR COVER",15,h.IVORY if h.app.game.Stock.relief(shift) else h.GOLD,half)
 	h._key("depart",Rect2(x,y+136,span,52),h.GOLD)
 	h.label(x,y+160,"START CHALLENGE" if challenge else "START RUN",21,h.STAMP,span-21,h.heavy)
 	h.label(x,y+179,"SPACE   /   ENTER",15,h.STAMP,span-21,h.font)
@@ -815,9 +820,9 @@ func _spanner(p:Vector2):
 	h.draw_line(p+d,p+d*1.84,h.IRON,9,true)
 
 const NOTES:=[
-	["Spill for 5 s in a 4 m radius.","Valves give 10 s in a 5.5 m radius.","Sorting trays prepay two passes."],
+	["Spill for 5 s in a 4 m radius.","Valves give 10 s in a 5.5 m radius.","High line pays two kill marks."],
 	["50% wider spills for half the time.","Roads    /    6 m for 2.5 s","Valves    /    8.25 m for 5 s"],
-	["Sorting trays delay Picker hooks","by 1.5 s within range. Their wrecks","lose both prepaid passes."],
+	["Run back delays Picker hooks","by 1.5 s within reach. High line","gives up its second kill mark."],
 	["Double the spill duration.","10 s on roads, 20 s on valves.","Paid spills cost 2 water."],
 	["Tow reels take 1 s per wreck.","Reels collect up to 18 scrap.","Manual salvage pays in full."],
 	["Repair the depot for 40 scrap","instead of 80. You can only","repair once per run."]

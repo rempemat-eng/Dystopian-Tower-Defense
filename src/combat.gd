@@ -1,126 +1,50 @@
-extends RefCounted
-## Tower behavior shared by the live road and the combat fixtures.
-## The traffic simulation owns payouts, wrecks and cable release.
+extends "res://src/crew_cards.gd"
+## Sixty ticks per second. Aim uses plan distance. Effects check road height
+## and cover independently to keep the two sides of a flyover separate.
 const RoadMap=preload("res://src/map.gd")
-const Fan = preload("res://src/rules/fan.gd")
+const Fan=preload("res://src/rules/fan.gd")
+const Crews=preload("res://src/road_crews.gd")
 var map: RoadMap
 var rules: RoadMap.Rules
 var fitting := 0
-# Retain the public measurements used by the action preview and HUD.
+var loadout: Array = TYPES.keys()
 var dust: Array[Dictionary] = []
 const DUST_TIME := Fan.DUST_TIME
 const DUST_RADIUS := Fan.DUST_RADIUS
 const DUST_REACH := Fan.DUST_REACH
-
 const TICK := 1.0 / 60
 const VISIBLE_FROM := -RoadMap.ENTRY_LIMIT
-const STANDARD_MARK := 1
-const PARTS_MARK := 2
 const PRIORITIES := ["first", "last", "strongest", "weakest"]
 const JAM_MULTIPLIER := 1.35
-const HIGH_BEAM:=2.2
-const HOP := 3.0
+const BLIND := 1.65
+const LOB_TIME := .42
 const POINTS_PER_SECOND := 360
 const POINTS_PER_MARK := 250
 const POINTS_PER_RESCUE := 1000
 const POINTS_PER_SCRAP := 180
 const BRAKING_CAP := 3.0
-
-const TYPES := {
-	"repeater": {
-		"name": "Ratchet", "cost": 70, "range": 4.0, "damage": 8, "rate": 3.5,
-		"description": "Rapid single hits. Cheap coverage for a second bend."
-	},
-	"arc": {
-		"name": "Spark gap", "cost": 90, "range": 3.8, "damage": 14, "rate": 1.25,
-		"description": "Halves ground speed for 1.6 s."
-	},
-	"mortar": {
-		"name": "Stovepipe", "cost": 120, "range": 4.7, "damage": 48, "rate": 0.65,
-		"description": "Hits buried Augers. Half blast radius over cover. Misses Gliders."
-	},
-	"winch": {
-		"name": "Tow hook", "cost": 100, "range": 4.1, "damage": 15, "rate": 1.45,
-		"description": "Kill marks +1 on Bowsers, Augers and the boss. Ground speed -30% for 1 s."
-	},
-	"flare": {
-		"name": "Burning glass", "cost": 135, "range": 4.3, "damage": 6, "rate": 5.0,
-		"description": "Holds a lock. Sustained hits rise to 2x damage."
-	}
-}
-
-const PRICES := {
-	"repeater": [65, 105], "arc": [85, 120], "mortar": [115, 165],
-	"winch": [95, 125], "flare": [110, 185]
-}
-
-# Damage per hit, cycles per second and range in metres at levels 2 and 3.
-const REFITS := {
-	"repeater": [[13, 4.0, 4.4], [18, 5.0, 4.8]],
-	"arc": [[23, 1.4, 4.2], [33, 1.6, 4.6]],
-	"mortar": [[80, 0.72, 5.0], [132, 0.75, 5.4]],
-	"winch": [[24, 1.65, 4.5], [34, 2.0, 5.1]],
-	"flare": [[8, 5.5, 4.7], [12, 6.0, 5.5]]
-}
-
-const BRANCHES := {
-	"repeater": [
-		{"name": "Redline", "description": "25% faster than Sky dish",
-		 "cap_name": "Double clutch", "cap_description": "Every fourth shot hits again if the target survives."},
-		{"name": "Sky dish", "description": "Gliders first, double damage",
-		 "cap_name": "Downwash", "cap_description": "Glider kills hit surface traffic within 2.4 m."}
-	],
-	"arc": [
-		{"name": "Twin posts", "description": "One 3 m jump. Slow drops to 30%",
-		 "cap_name": "Bus bar", "cap_description": "Jumps again to a third vehicle within 3 m."},
-		{"name": "Cold start", "description": "Ground speed -65% for 2.6 s",
-		 "cap_name": "Black ice", "cap_description": "Hitting a jam spreads a 50% slow for 1 s within 2.4 m."}
-	],
-	"mortar": [
-		{"name": "Bell mouth", "description": "Blast radius 2.4 to 3.6 m",
-		 "cap_name": "Rumble strip", "cap_description": "Slow 30% for 1 s, or 0.4 s on heavy splash."},
-		{"name": "Peep sight", "description": "2x direct hit, half splash",
-		 "cap_name": "Core drill", "cap_description": "Blast reveals buried Augers to all towers for 1.5 s."}
-	],
-	"winch": [
-		{"name": "Parts bin", "description": "Marks pay 2 instead of 1",
-		 "cap_name": "Sorting tray", "cap_description": "Tagged Bowsers drop wrecks with two passes prepaid."},
-		{"name": "Vice grip", "description": "Ground speed -60% for 2 s",
-		 "cap_name": "Cable shear", "cap_description": "Prioritizes and cuts active Picker hooks and tows."}
-	],
-	"flare": [
-		{"name": "Petal array", "description": "1x, then +0.5x per hit to 3.5x",
-		 "cap_name": "Split lens", "cap_description": "At full heat a half-strength ray forks up to 3 m."},
-		{"name": "First light", "description": "Air first, 3x. Ground 3x then 1.5x",
-		 "cap_name": "Flashbulb", "cap_description": "60% ground slow on first hit for 0.8 s. Also lights a second Glider within 3 m."}
-	]
-}
-
 var towers: Array[Dictionary] = []
 var enemies: Array[Dictionary] = []
 var events: Array[Dictionary] = []
+# Delayed effects remember a position and a deadline, never a guaranteed hit.
+var pending: Array[Dictionary] = []
+var _burning: Array[Dictionary] = []
+var _interrupt_spent := false
 
-
-# The static tables remain the baseline for existing fixtures. A map can
-# supply additional equipment without modifying a shared table or save.
 func tower_types() -> Array:
-	return TYPES.keys() + rules.tower_specs.keys()
-
+	return loadout if rules.tower_specs.is_empty() else loadout + rules.tower_specs.keys()
 
 func tower_spec(type: String) -> Dictionary:
 	return TYPES[type] if TYPES.has(type) else rules.tower_specs.get(type, {})
 
-
 func tower_paths(type: String) -> Array:
 	return BRANCHES[type] if BRANCHES.has(type) else rules.paths.get(type, [])
-
 
 func tower_stats(type: String, level: int, branch := 0) -> Dictionary:
 	if TYPES.has(type):
 		return stats(type, level, branch)
 	if not rules.tower_specs.has(type):return {}
 	return rules.tower_stats(type, level, branch)
-
 
 static func stats(type: String, level: int, branch := 0) -> Dictionary:
 	var base: Dictionary = TYPES[type]
@@ -129,37 +53,24 @@ static func stats(type: String, level: int, branch := 0) -> Dictionary:
 	var invested: int = base.cost + (second if level >= 2 else 0) + (third if level >= 3 else 0)
 	var lineup: Array = [base.damage, base.rate, base.range] if level == 1 else REFITS[type][level - 2]
 	var result := {
-		"range": lineup[2], "rate": lineup[1],
-		"radius": 3.6 if level > 1 and branch == 0 and type == "mortar" else 2.4,
+		"range": lineup[2], "rate": lineup[1], "radius":2.4,
 		"base_damage": lineup[0], "damage": lineup[0], "shots": 0,
-		"upgrade_cost": [second, third, 0][level - 1],
-		"refund": floori(invested * 0.65)
+		"upgrade_cost": [second, third, 0][level - 1], "refund": floori(invested * 0.65)
 	}
-	# damage is the opening direct hit on open ground. The bounds are direct
-	# hits before armor, including conditional air, jam and heat bonuses.
-	if level > 1:
-		if type == "repeater":
-			if branch == 0:
-				result.rate *= 1.25
-			else:
-				result.range += 1.4
-		elif type == "mortar" and branch == 1:
-			result.damage *= 2
-		elif type == "flare" and branch == 1:
-			result.damage *= 3
 	result.min_damage = result.damage
 	result.max_damage = result.damage
-	if type == "mortar":
-		result.max_damage = roundi(result.damage * JAM_MULTIPLIER)
-	elif type == "repeater" and level > 1 and branch == 1:
-		result.max_damage *= 2
-	elif type == "flare":
-		if level > 1 and branch == 1:
-			result.min_damage = roundi(result.base_damage * 1.5)
-		else:
-			result.max_damage = roundi(result.base_damage * (2.0 if level == 1 else 3.5))
+	match type:
+		"comb":
+			result.detector = true
+			result.summary = "%d crossings  /  %.1f m"%[level+2,result.range]
+		"mortar":
+			result.max_damage = roundi(result.damage * JAM_MULTIPLIER)
+			if level>1 and branch==0:result.radius=2.7
+		"sight": result.max_damage *= 2
+		"flak":
+			if level>1 and branch==1:result.range+=1.25
+		"watch": result.summary = "Mark +30%%   /   %.2f m"%result.range
 	return result
-
 
 static func _in_range(a: Dictionary, b: Dictionary, radius: float) -> bool:
 	# Do the comparison in scalar precision. Narrowing through Vector2
@@ -169,180 +80,439 @@ static func _in_range(a: Dictionary, b: Dictionary, radius: float) -> bool:
 	return dx * dx + dz * dz <= radius * radius + 0.000001
 
 
-static func _targetable(type: String, enemy: Dictionary) -> bool:
-	if absf(enemy.x) > -VISIBLE_FROM:
-		return false
-	if type == "mortar":
-		return enemy.type != "kite"
-	return not enemy.burrowed or enemy.get("exposed", 0.0) > 0.0
+static func _targetable(type:String, e:Dictionary) -> bool:
+	if absf(e.x)>-VISIBLE_FROM:return false
+	if e.type=="kite":return type in ["repeater","flak","watch"]
+	if type=="flak":return false
+	if e.get("afloat",false) and type in ["winch","pitch","standpipe","sight","comb"]:return false
+	return not e.burrowed or e.get("exposed",0.)>0. or type=="watch"
 
-
-static func _markable(enemy: Dictionary) -> bool:
-	return enemy.type in ["hauler", "crawler", "boss"]
-
-
-static func _specialty(tower: Dictionary, enemy: Dictionary) -> int:
-	if tower.type == "flare":
-		if tower.branch==1 and enemy.type=="kite":return 2+int(enemy.id==tower.lock)
-		return int(enemy.id == tower.lock)
-	if tower.type == "winch":
-		if tower.branch == 1 and tower.level == 3 and _has_cable(enemy):
-			return 2
-		return int(_markable(enemy) and enemy.marked < (PARTS_MARK if tower.branch == 0 else STANDARD_MARK))
-	if tower.type == "repeater" and tower.branch == 1:
-		return int(enemy.type == "kite")
-	return 0
-
+static func _markable(e:Dictionary) -> bool:
+	return e.type in ["hauler","crawler","boss"]
 
 static func _outranks(priority: String, candidate: Dictionary, incumbent: Dictionary) -> bool:
-	# Enemy order is descending distance. Ties always keep the lead vehicle.
+	# Enemies are kept in descending route order. Ties go to the leader.
 	match priority:
-		"last": return candidate.distance < incumbent.distance
-		"strongest": return candidate.hp > incumbent.hp
-		"weakest": return candidate.hp < incumbent.hp
+		"last":return candidate.distance<incumbent.distance
+		"strongest":return candidate.hp>incumbent.hp
+		"weakest":return candidate.hp<incumbent.hp
 	return false
 
+static func _point(u:Dictionary)->Vector2:
+	return Vector2(u.x,u.z)
 
-func obscured(tower: Dictionary, enemy: Dictionary) -> bool:
-	return rules.obscured(self, tower, enemy)
+func _open_cut(e:Dictionary)->bool:
+	# A gallery has a short inspection opening beside its exit. An exposure
+	# here leads directly to the open road, never through an intact roof.
+	for zone in map.SOFT_ZONES:
+		if e.segment>=zone.y-5 and e.segment<zone.y:return true
+	return false
 
+func _deck_shields(e:Dictionary)->bool:
+	return e.get("height",0.)<.35 and rules.has_method("under_deck") and rules.under_deck(self,e)
 
-func _target(tower: Dictionary) -> Dictionary:
-	if tower.get("detector",false):return {}
-	var best := {}
-	var rank := -1
-	var priority: String = tower.get("priority", "first")
-	for enemy in enemies:
-		var high:bool=tower.type=="flare" and tower.branch==1 and enemy.type=="kite"
-		if not _targetable(tower.type, enemy) or not _in_range(tower, enemy, tower.range+(HIGH_BEAM if high else 0.)):
-			continue
-		if tower.type!="mortar" and enemy.type!="kite" and not map.line_clear(Vector2(tower.x,tower.z),Vector2(enemy.x,enemy.z)):
-			continue
-		if not rules.can_target(self, tower, enemy) or obscured(tower, enemy):
-			continue
-		var candidate := _specialty(tower, enemy)
-		if candidate > rank or (candidate == rank and _outranks(priority, enemy, best)):
-			best = enemy
-			rank = candidate
+func obscured(t: Dictionary, e: Dictionary) -> bool:
+	return t.type!="watch" and e.get("spot",0.)<=0. and rules.obscured(self,t,e)
+
+func _valid(t:Dictionary,e:Dictionary)->bool:
+	if not _in_range(t,e,t.range):return false
+	if not _targetable(t.type,e):
+		if absf(e.x)>-VISIBLE_FROM:return false
+		if t.type=="flak":
+			if t.level!=3 or t.branch!=1 or e.type!="bike" or absf(e.weave)<.55:return false
+		elif t.type!="mortar" or t.branch!=1 or t.level!=3 or not e.burrowed or not _open_cut(e):
+			return false
+	if t.type=="mortar":
+		if _in_range(t,e,BLIND) or _deck_shields(e):return false
+	elif e.type!="kite" and not map.line_clear(_point(t),_point(e)):
+		return false
+	return rules.can_target(self,t,e) and not obscured(t,e)
+
+func _aligned(t:Dictionary,lead:Dictionary)->Dictionary:
+	var origin:=_point(t)
+	var dir:=origin.direction_to(_point(lead))
+	var distance:=origin.distance_to(_point(lead))
+	var best:=INF
+	var next:={}
+	for e in enemies:
+		if e.id==lead.id or absf(e.get("height",0.)-lead.get("height",0.))>.8:continue
+		var offset:=_point(e)-origin
+		var along:=offset.dot(dir)
+		if along>distance and along<best and absf(offset.cross(dir))<.5 and _valid(t,e):
+			next=e
+			best=along
+	return next
+
+func _specialty(t:Dictionary,e:Dictionary)->int:
+	match t.type:
+		"sight":
+			if e.id==t.lock:return 2
+			if t.branch==1 and _aligned(t,e):return 1
+		"winch":
+			if t.branch==1 and t.level==3 and e.hook>=0:return 2
+			return int(_markable(e) and e.marked==0)
+		"rack":
+			if t.branch==1 and e.warning>0:return 2
+			return int(_markable(e))
+		"flak":return int(e.type=="kite")
+		"mortar":return int(e.burrowed)
+		"watch":
+			if t.branch==0 and t.level==3 and e.burrowed and _open_cut(e):return 3
+			if t.branch==1 and e.hook>=0:return 2
+			return int(e.id==t.lock)
+	return 0
+
+func _target(t:Dictionary,exclude:=-1,filter:="")->Dictionary:
+	if t.get("detector",false):return {}
+	var best:={}
+	var rank:=-1
+	var priority:String=t.get("priority","first")
+	for e in enemies:
+		if e.id==exclude:continue
+		match filter:
+			"ground":
+				if e.type=="kite":continue
+			"sky":
+				if e.type!="kite":continue
+			"heavy":
+				if not _markable(e):continue
+		if not _valid(t,e):continue
+		var candidate:=int(e.type=="kite") if filter=="second" else _specialty(t,e)
+		if candidate>rank or (candidate==rank and _outranks(priority,e,best)):
+			best=e
+			rank=candidate
 	return best
 
-
-func _shoot(tower: Dictionary) -> void:
-	if tower.cooldown > 0:
-		tower.cooldown -= TICK
-		if tower.cooldown > 0.000001:
-			return
-	var target := _target(tower)
+func _shoot(t:Dictionary)->void:
+	if t.type=="comb":return
+	# Idle towers still store a pulse or reserve in empty intervals. Avoid
+	# all targeting scans until the first arrival enters the simulation.
+	if enemies.is_empty() and t.cooldown<=0. and t.lock<0:
+		t.idle=t.get("idle",0.)+TICK
+		if t.type=="rack":t.rack=3 if t.branch==0 and t.idle>.85 else 2
+		return
+	if t.type=="mortar" and t.branch==1 and t.cooldown<=TICK:
+		for auger in enemies:
+			if auger.burrowed and _in_range(t,auger,t.range):
+				auger.inspected=true
+	if t.type=="sight" and t.cooldown>0. and t.lock>=0:
+		for e in enemies:
+			if e.id!=t.lock:continue
+			if not _valid(t,e):
+				if t.branch==0 and _in_range(t,e,t.range) and _targetable("sight",e) and obscured(t,e) and map.line_clear(_point(t),_point(e)):
+					t.mist=t.get("mist",0.)+TICK
+					if t.mist<=.52:
+						t.focus=mini(1,t.focus)
+						break
+				t.lock=-1
+				t.focus=0
+			break
+	if t.type=="rack" and t.branch==0 and t.level==3 and t.cooldown>TICK and t.get("held",-1)>=0:
+		var escort:=_target(t,t.held,"heavy")
+		if escort:
+			t.held=-1
+			t.rack=0
+			_hit(t,escort,t.damage,true,{},"reserve")
+	if t.type=="rack" and t.branch==1 and t.get("reserve",false):
+		# The call box listens even while the lower bank is reloading.
+		for boss in enemies:
+			if boss.type=="boss" and boss.warning>0 and _valid(t,boss) and boss.get("call_spent",false)==false:
+				_call(t,boss)
+				break
+	if t.cooldown>0:
+		t.cooldown-=TICK
+		if t.cooldown>.000001:return
+	if t.type=="winch" and t.get("winding",false) and not (t.level==3 and t.branch==1):
+		return
+	var target:=_target(t)
 	if target.is_empty():
-		tower.cooldown = 0.0
-		tower.focus = 0
-		tower.lock = -1
+		t.cooldown=0.
+		t.idle=t.get("idle",0.)+TICK
+		if t.type=="sight" and t.branch==0 and t.lock>=0 and t.idle<.52:
+			for e in enemies:
+				if e.id==t.lock and _in_range(t,e,t.range) and _targetable(t.type,e) and obscured(t,e):
+					t.focus=mini(1,t.focus)
+					return
+		if t.type=="rack":t.rack=3 if t.branch==0 and t.idle>.85 else 2
+		t.focus=0
+		t.lock=-1
 		return
-	tower.angle = atan2(target.z - tower.z, target.x - tower.x)
-	tower.cooldown += 1.0 / tower.rate
-	tower.shots += 1
-	match tower.type:
-		"repeater": _ratchet(tower, target)
-		"arc": _spark(tower, target)
-		"mortar": _blast(tower, target)
-		"winch": _hook(tower, target)
-		"flare": _glass(tower, target)
-		_: rules.fire(self, tower, target)
+	t.angle=atan2(target.z-t.z,target.x-t.x)
+	t.cooldown+=1./t.rate
+	t.shots+=1
+	match t.type:
+		"repeater":_ratchet(t,target)
+		"mortar":_blast(t,target)
+		"winch":_hook(t,target)
+		"sight":_focus(t,target)
+		"pitch":_pitch(t,target)
+		"rack":_rack(t,target)
+		"flak":_flak(t,target)
+		"standpipe":Crews.pulse(self,t,target)
+		"watch":_watch(t,target)
+		_:rules.fire(self,t,target)
+	t.idle=0.
 
+func _ratchet(t:Dictionary,target:Dictionary)->void:
+	var split:bool=t.level==3 and t.branch==1
+	var air:bool=target.type=="kite"
+	var handoff:bool=t.lock>=0 and t.lock!=target.id
+	var carry:bool=handoff and t.level==3 and t.branch==0 and target.jammed and t.get("held_jam",false) and _in_range(t.last_cab,target,3.)
+	if handoff and not carry:
+		t.cooldown+=.035 if air and t.branch==1 else .11
+		t.focus=0
+	if air and t.branch!=1:t.cooldown+=.065
+	t.lock=target.id
+	t.focus+=1
+	t.held_jam=target.jammed
+	if t.branch==0:
+		t.last_cab={"x":target.x,"z":target.z}
+		if t.focus>=3:t.cooldown*=.88
+	if t.focus>=(14 if t.branch==0 else 7):
+		t.cooldown+=.28
+		t.focus=0
+	_hit(t,target,t.damage)
+	if split:
+		var other:=_target(t,target.id,"second")
+		if other:_hit(t,other,t.damage,true,{},"second")
 
-func _ratchet(tower: Dictionary, target: Dictionary) -> void:
-	var air: bool = target.type == "kite" and tower.branch == 1
-	_hit(tower, target, tower.max_damage if air else tower.damage)
-	if tower.level < 3:
-		return
-	if tower.branch == 0 and tower.shots % 4 == 0 and target.hp > 0:
-		_hit(tower, target, tower.damage, true, {}, "repeat")
-	elif air and target.hp <= 0:
-		for unit in enemies.duplicate():
-			if unit.type != "kite" and _targetable("repeater", unit) and _in_range(unit, target, 2.4):
-				_hit(tower, unit, tower.damage, true, target, "downwash")
+func _focus(t:Dictionary,target:Dictionary)->void:
+	t.mist=0.
+	t.focus=mini(2,t.focus+1) if t.lock==target.id else 0
+	t.lock=target.id
+	var full:bool=t.focus==2 and t.level==3
+	var next:=_aligned(t,target) if full and t.branch==1 else {}
+	if full and t.branch==0:
+		if target.type=="boss" and target.armor>1:target.armor-=1
+		elif target.type!="boss" and _markable(target) and not target.armor:_slow(target,0.,.55,t)
+	_hit(t,target,roundi(t.damage*(1.+.5*t.focus)))
+	if next:_hit(t,next,t.damage,true,target,"through")
 
+func _rack(t:Dictionary,target:Dictionary)->void:
+	var upper:bool=t.branch==0 and t.get("idle",0.)>=.85
+	var second:=_target(t,target.id,"heavy") if t.level==3 and t.branch==0 else {}
+	t.rack=0
+	_hit(t,target,t.damage)
+	if t.branch==1:
+		t.reserve=true
+		t.rack=1
+		if target.hp>0 and target.warning>0 and not target.get("call_spent",false):
+			_call(t,target)
+	elif target.hp>0:
+		_hit(t,target,t.damage,true,{},"repeat")
+	if second:
+		_hit(t,second,t.damage,true,{},"second")
+	elif t.level==3 and t.branch==0:
+		t.held=target.id
+		t.rack=1
+	elif upper and target.hp>0 and t.level<3:
+		_hit(t,target,t.damage,true,{},"reserve")
 
-func _spark(tower: Dictionary, target: Dictionary) -> void:
-	_hit(tower, target, tower.damage)
-	if tower.branch == 0:
-		# Each hop starts at the last hit. One vehicle can never receive the
-		# same chain twice, even after a middle link dies.
-		var struck: Array[int] = [target.id]
-		var origin := target
-		for hop in tower.level - 1:
-			var next := {}
-			for unit in enemies:
-				if unit.id not in struck and _targetable("arc", unit) and _in_range(unit, origin, HOP):
-					next = unit
+func _call(t:Dictionary,target:Dictionary):
+	t.reserve=false
+	t.rack=0
+	target.call_spent=true
+	if t.level==3 and not _interrupt_spent:
+		_interrupt_spent=true
+		target.warning=0.
+		target.rest=6.
+		target.erase("drought_line")
+		target.erase("claim")
+	_hit(t,target,t.damage,true,{},"notice")
+
+func _flak(t:Dictionary,wing:Dictionary)->void:
+	_hit(t,wing,t.damage)
+	if wing.type!="kite":return
+	var slots:=2 if t.branch==0 else 1
+	var used:=[wing.id]
+	for e in enemies.duplicate():
+		if e.id==wing.id or e.type!="kite" or not _targetable("flak",e) or not _in_range(e,wing,2.25):continue
+		_hit(t,e,t.damage,true,wing,"second")
+		used.append(e.id)
+		slots-=1
+		if not slots:break
+	if t.level==3 and t.branch==0:
+		pending.append({"tower":t,"kind":"sky","time":1.15,"x":wing.x,"z":wing.z,"used":used})
+
+func _watch(t:Dictionary,target:Dictionary)->void:
+	var cross:bool=t.level==3 and t.branch==0
+	if cross:
+		var second:=_target(t,target.id,"ground" if target.type=="kite" else "sky")
+		if second:_spot(t,second)
+	_spot(t,target)
+	t.lock=target.id
+
+func _spot(t:Dictionary,e:Dictionary)->void:
+	var linger:=.58
+	if t.branch==1:linger=2.5 if t.level==3 else 1.5
+	elif t.branch==0:linger=.97
+	if linger>=e.get("spot",0.):
+		e.spot=linger
+		e.observer=t
+	if t.branch==1 and t.level==3:
+		e.roll_call=linger
+		e.dispatch=t
+	if e.burrowed:
+		e.inspected=true
+		if t.branch==0 and t.level==3 and _open_cut(e):e.exposed=.85
+	_trace(t,e,{},"spot",0.)
+
+func blast_radius(t:Dictionary,target:Dictionary)->float:
+	return t.radius if map.line_clear(_point(t),_point(target)) else t.radius*.5
+
+func _blast(t:Dictionary,e:Dictionary):
+	var radius:=blast_radius(t,e)
+	if radius<t.radius:t.cooldown+=.32
+	if t.branch==0 and t.get("idle",0.)<.5 and t.has("plot") and _in_range(t.plot,e,1.):
+		t.cooldown*=.83
+	t.plot={"x":e.x,"z":e.z}
+	var packet:={"tower":t,"kind":"lob","time":LOB_TIME,"x":e.x,"z":e.z,"height":e.get("height",0.),
+		"radius":radius,"target":e.id,"damage":t.damage,"level":t.level,"branch":t.branch,
+		"sound":e.burrowed,"jam":e.jammed}
+	pending.append(packet)
+	_trace(t,e,{},"lob",radius)
+
+func _impact(p:Dictionary):
+	events.append({"kind":"impact","type":p.tower.type,"x":p.x,"z":p.z,"height":p.height,"radius":p.radius})
+	var t:Dictionary=p.tower
+	var tail:={}
+	var best:=INF
+	for e in enemies.duplicate():
+		if e.type=="kite" or absf(e.get("height",0.)-p.height)>.85 or not _in_range(p,e,p.radius):continue
+		if p.sound:
+			if e.id==p.target and _open_cut(e):
+				e.exposed=1.5
+				e.burrowed=false
+			continue
+		if not _targetable("mortar",e) or _deck_shields(e):continue
+		if e.jammed and e.distance<best and _in_range(t,e,t.range):
+			best=e.distance
+			tail=e
+		_hit(t,e,p.damage,false,{},"direct" if e.id==p.target else "")
+	if p.kind=="lob" and p.jam and p.level==3 and p.branch==0 and tail:
+		var after:=p.duplicate()
+		after.kind="after"
+		after.x=tail.x
+		after.z=tail.z
+		after.time=LOB_TIME
+		after.target=tail.id
+		pending.append(after)
+		_trace(t,tail,{},"lob",p.radius)
+
+func _delayed():
+	for i in range(pending.size()-1,-1,-1):
+		var p:=pending[i]
+		p.time-=TICK
+		if p.tower.get("sold",false):
+			pending.remove_at(i)
+			continue
+		if p.kind=="sky":
+			for e in enemies:
+				if e.type=="kite" and e.id not in p.used and _in_range(p,e,1.45) and _targetable("flak",e):
+					_hit(p.tower,e,p.tower.damage,true,{},"ceiling")
+					p.time=0.
 					break
-			if next.is_empty():
+		if p.time>.000001:continue
+		pending.remove_at(i)
+		if p.kind=="return":Crews.return_pulse(self,p)
+		elif p.kind!="sky":_impact(p)
+
+func _hook(t:Dictionary,target:Dictionary)->void:
+	_trace(t,target,{},"",0.)
+	if t.level==3 and t.branch==0 and not _markable(target) and not target.armor:
+		if not Crews.displace(self,target,2.15):_slow(target,0.,.46)
+	_hit(t,target,t.damage,false)
+
+func _cable(t:Dictionary,e:Dictionary):
+	# A contact refreshes only this operator's line. Other sources keep
+	# their independent slow timers when this one is cut or sold.
+	if _markable(e):
+		var value:=2 if t.branch==0 and fitting!=2 else 1
+		if value>e.marked:
+			if not e.has("markers"):e.markers=[]
+			for point in value-e.marked:e.markers.append(t)
+			e.marked=value
+	if t.get("latch",-1)!=e.id:Crews.release_line(self,t)
+	t.latch=e.id
+	t.line_time=1.4 if t.branch==0 else (.43 if t.branch==1 else .7)
+	_slow(e,.44 if t.branch==0 else .58,t.line_time,t)
+	if t.level==3 and t.branch==1 and e.hook>=0:Crews.bank_hook(self,t,e)
+
+func _pitch(t:Dictionary,primary:Dictionary)->void:
+	var reach:float=t.range
+	var swing:float=(.15 if t.shots%2 else -.15) if t.branch==0 and t.level==3 else 0.
+	var dir:=Vector2.from_angle(t.angle+swing)
+	var min_cos:=cos(.62 if t.branch==0 else (.235 if t.branch==1 else .41))
+	var clean:bool=t.level==3 and t.branch==1
+	var origin:=_point(t)
+	if t.branch==1:
+		for w in get("wrecks"):
+			var offset:=_point(w)-origin
+			if w.owner<0 and offset.normalized().dot(dir)>=min_cos and absf(w.get("height",0.)-primary.get("height",0.))<.85:
+				reach=minf(reach,offset.length()-(.02 if clean else .35))
+	_trace(t,primary,{},"heat",maxf(0.,reach))
+	events[-1].swing=swing
+	for e in enemies.duplicate():
+		if reach<=0. or not _in_range(t,e,reach) or not _valid(t,e) or absf(e.get("height",0.)-primary.get("height",0.))>.85:continue
+		if origin.direction_to(_point(e)).dot(dir)<min_cos:continue
+		var blocked:bool=e.armor>0
+		_hit(t,e,t.damage,false)
+		if e.hp>0 and not blocked and not Crews.wet(self,e):
+			_ignite(t,e,t.branch==0 and t.level==3)
+	if clean:return
+	for w in get("wrecks"):
+		if w.owner>=0 or w.hooked or w.get("scorched",false) or w.get("cooled",false) or Crews.wet(self,w):continue
+		if absf(w.get("height",0.)-primary.get("height",0.))>.85:continue
+		if reach>0. and _in_range(t,w,reach) and origin.direction_to(_point(w)).dot(dir)>=min_cos and map.line_clear(origin,_point(w)):
+			w.gross=w.value
+			w.value=scorched_price(w.gross)
+			w.scorched=true
+
+static func scorched_price(price:int)->int:
+	return price-floori(price*.25)
+
+func _ignite(t:Dictionary,e:Dictionary,spread:bool):
+	if not e.has("burn"):
+		e.ember=.6 if t.branch==0 else .4
+		_burning.append(e)
+	e.burn=1.75
+	e.burn_damage=roundi(t.damage*.5)
+	e.hot_source=t
+	if spread and not e.has("radiated"):e.radiated=false
+
+func _heat_step():
+	for i in range(_burning.size()-1,-1,-1):
+		var e:=_burning[i]
+		e.burn-=TICK
+		if e.hp<=0 or e.burn<=0. or e.get("departed",false) or e.burrowed or Crews.wet(self,e):
+			e.erase("burn")
+			e.erase("hot_source")
+			_burning.remove_at(i)
+			continue
+		var t:Dictionary=e.hot_source
+		if e.jammed and not e.get("radiated",true):
+			for other in enemies:
+				if other.id==e.id or other.has("burn") or not other.jammed or not _targetable("pitch",other):continue
+				if not _in_range(e,other,(e.length+other.length)*.5+.33) or absf(e.height-other.height)>.35 or Crews.wet(self,other):continue
+				_ignite(t,other,false)
+				e.radiated=true
 				break
-			_hit(tower, next, tower.damage, true, origin)
-			struck.append(next.id)
-			origin = next
-	elif tower.level == 3 and target.jammed:
-		for unit in enemies:
-			if unit.id != target.id and unit.type != "kite" and _targetable("arc", unit) and _in_range(unit, target, 2.4):
-				_trace(tower, unit, target, "ice", tower.radius)
-				_slow(unit, 0.5, 1.0, tower)
+		e.ember-=TICK
+		if e.ember<=.000001:
+			e.ember+=.4
+			_hit(t,e,e.burn_damage,false)
 
+func comb_site(pos:Vector2,reach:=3.6)->Dictionary:
+	return Crews.comb_site(self,pos,reach)
 
-# A blind lob still lands at the aim point. Its smaller footprint applies
-# to collateral damage, Rumble strip and Core drill equally. Dust does not
-# count as solid cover. Compute once per shell, never per potential target.
-func blast_radius(tower: Dictionary, target: Dictionary) -> float:
-	var clear := map.line_clear(Vector2(tower.x,tower.z), Vector2(target.x,target.z))
-	return tower.radius if clear else tower.radius * 0.5
+func _effects_step():
+	if pending:_delayed()
+	if _burning:_heat_step()
 
-
-func _blast(tower: Dictionary, target: Dictionary) -> void:
-	var reach := blast_radius(tower, target)
-	_hit(tower, target, tower.damage, true, {}, "", reach)
-	for unit in enemies.duplicate():
-		if unit.id != target.id and _targetable("mortar", unit) and _in_range(unit, target, reach):
-			_hit(tower, unit, roundi(tower.base_damage * 0.5) if tower.branch == 1 else tower.base_damage, false)
-
-
-static func _has_cable(enemy: Dictionary) -> bool:
-	return enemy.type == "scrapper" and (enemy.hook >= 0 or enemy.tow >= 0)
-
-
-func _hook(tower: Dictionary, target: Dictionary) -> void:
-	var sorting:bool=fitting!=2 and tower.level==3 and tower.branch==0 and target.type=="hauler"
-	if sorting: target.sorted_load=true
-	_hit(tower,target,tower.damage,true,{},"tray" if sorting else "")
-
-
-func _glass(tower: Dictionary, target: Dictionary) -> void:
-	tower.focus = tower.focus + 1 if tower.lock == target.id else 0
-	tower.lock = target.id
-	var damage: int
-	if tower.branch == 1:
-		# A new lock alone is not enough. Switching priorities or waiting
-		# out a dive cannot repeatedly claim this tower's opening bonus.
-		if not target.has("flashes"):
-			target.flashes = {}
-		var fresh: bool = not target.flashes.has(tower.id)
-		target.flashes[tower.id] = true
-		damage = tower.damage if fresh or target.type=="kite" else tower.min_damage
-		if fresh and tower.level == 3 and target.armor <= 0:
-			_slow(target, 0.4, 0.8, tower)
-	else:
-		var ramp := 0.5 if tower.branch == 0 else 0.25
-		damage = mini(tower.max_damage, roundi(tower.base_damage * (1 + ramp * tower.focus)))
-	_hit(tower, target, damage)
-	if tower.level==3 and tower.branch==1 and target.type=="kite":
-		for unit in enemies:
-			if unit.type=="kite" and unit.id!=target.id and _targetable("flare",unit) and _in_range(unit,target,HOP) and _in_range(tower,unit,tower.range+HIGH_BEAM):
-				_hit(tower,unit,damage,true,target,"fork")
-				break
-	if tower.level == 3 and tower.branch == 0 and damage == tower.max_damage:
-		for unit in enemies:
-			if unit.id != target.id and _targetable("flare", unit) and _in_range(unit, target, HOP):
-				_hit(tower, unit, roundi(damage * 0.5), true, target, "fork")
-				break
-
+func _clear_effects():
+	pending.clear()
+	_burning.clear()
+	_interrupt_spent=false
 
 static func _slow(enemy: Dictionary, factor: float, seconds: float, source := {}) -> void:
 	if enemy.type == "kite":
@@ -391,64 +561,44 @@ func _trace(tower: Dictionary, enemy: Dictionary, source: Dictionary, extra: Str
 
 
 func _hit(tower: Dictionary, enemy: Dictionary, damage: int, show_shot := true, source := {}, extra := "", radius := -1.0) -> void:
-	if enemy.hp <= 0:
-		return
+	if enemy.hp<=0:return
 	if show_shot:
-		_trace(tower, enemy, source, extra, tower.radius if radius < 0.0 else radius)
-	if enemy.armor > 0:
-		enemy.armor -= 1
-		events.append({"kind": "plate", "height": enemy.get("height",0.), "x": enemy.x, "z": enemy.z})
+		_trace(tower,enemy,source,extra,tower.radius if radius<0. else radius)
+	if enemy.armor>0:
+		enemy.armor=maxi(0,enemy.armor-(4 if tower.type=="rack" else 1))
+		events.append({"kind":"plate","height":enemy.get("height",0.),"x":enemy.x,"z":enemy.z})
 		return
-	match tower.type:
-		"arc":
-			if tower.branch == 1:
-				_slow(enemy, 0.35, 2.6, tower)
-			else:
-				_slow(enemy, 0.7 if tower.branch == 0 else 0.5, 1.6, tower)
-		"mortar":
-			if enemy.jammed:
-				damage = roundi(damage * (1.15 if not show_shot and _markable(enemy) else JAM_MULTIPLIER))
-			if tower.level == 3:
-				if tower.branch == 0:
-					_slow(enemy, 0.7, 0.4 if not show_shot and _markable(enemy) else 1.0, tower)
-				elif enemy.burrowed:
-					enemy.exposed = 1.5
-		"winch":
-			if _markable(enemy):
-				var value := PARTS_MARK if tower.branch == 0 else STANDARD_MARK
-				if value > enemy.marked:
-					if not enemy.has("markers"):
-						enemy.markers = []
-					# Upgrading a mark earns only the difference, on payout.
-					for point in value - enemy.marked:
-						enemy.markers.append(tower)
-					enemy.marked = value
-			if tower.branch == 1:
-				_slow(enemy, 0.4, 2.0, tower)
-			else:
-				_slow(enemy, 0.7, 1.0, tower)
+	if tower.type=="mortar":
+		var splash:=not show_shot and extra!="direct" and _markable(enemy)
+		if enemy.jammed:damage=roundi(damage*(1.15 if splash else JAM_MULTIPLIER))
+		if tower.level==3 and tower.branch==0:_slow(enemy,.7,.4 if splash else 1.,tower)
+	elif tower.type=="winch":
+		_cable(tower,enemy)
+	if enemy.get("spot",0.)>0.:
+		# Credit the lookout with actual additional damage, excluding overkill.
+		var extra_hit:=mini(maxi(0,enemy.hp-damage),roundi(damage*.3))
+		enemy.observer.dealt+=extra_hit
+		enemy.hp-=extra_hit
 	if _has_cable(enemy):
-		var shear: bool = tower.type == "winch" and tower.level == 3 and tower.branch == 1
-		if shear or damage >= enemy.hp:
-			_credit_rescue(tower, enemy)
-		if shear:
+		if enemy.get("roll_call",0.)>0.:
+			_credit_rescue(enemy.dispatch,enemy)
 			_release(enemy)
-	# Credit only removed HP. Armor, marks, overkill and upgrades cannot
-	# inflate a tower's contribution to the end-of-run report.
-	tower.dealt = tower.get("dealt", 0) + mini(enemy.hp, damage)
-	enemy.hp -= damage
-	if enemy.hp <= 0:
-		tower.kills = tower.get("kills", 0) + 1
+		elif damage>=enemy.hp:
+			_credit_rescue(tower,enemy)
+	tower.dealt=tower.get("dealt",0)+mini(enemy.hp,damage)
+	enemy.hp-=damage
+	if enemy.hp<=0:
+		tower.kills=tower.get("kills",0)+1
 		_kill(enemy)
 
+static func _has_cable(e:Dictionary)->bool:
+	return e.type=="scrapper" and (e.hook>=0 or e.tow>=0)
 
-func _release(_enemy: Dictionary) -> void:
+func _release(_enemy:Dictionary)->void:
 	pass
 
-
-func _credit_rescue(_tower: Dictionary, _enemy: Dictionary) -> void:
+func _credit_rescue(_tower:Dictionary,_enemy:Dictionary)->void:
 	pass
 
-
-func _kill(enemy: Dictionary) -> void:
+func _kill(enemy:Dictionary)->void:
 	enemies.erase(enemy)

@@ -3,6 +3,7 @@ extends Control
 ## A closed entry draws only a stamped blank, even in the detail column.
 signal finished
 
+const Shift=preload("res://src/shift.gd")
 const Game=preload("res://src/game.gd")
 const HUD=preload("res://src/hud.gd")
 const Rigs=preload("res://src/rigs.gd")
@@ -19,59 +20,55 @@ const IRON=HUD.IRON
 const IVORY=HUD.IVORY
 const BASE=HUD.BASE
 const WELL=HUD.WELL
-const TAB_NAMES=["BASICS","VEHICLES","TOWERS","EQUIPMENT"]
-const ACCENTS=[IVORY,Color("e29a78"),GOLD,AQUA]
+const TAB_NAMES=["BASICS","HAUL BOARD","CREWS","EQUIPMENT"]
+const ENAMEL:=Color("215f59")
+const LID:=Color("203235")
+const STEEL:=Color("192629")
+const ACCENTS=[AQUA,Color("dcb094"),Color("dfc085"),AQUA]
 const PANEL=Rect2(134,63,1012,594)
 const CENTER=Vector2(640,360)
+# A field entry describes the load, its warning, and one useful response.
+# Keep Board work orders separate from the union's numbered crew issues.
 const VEHICLE_NOTES={
-	"bike":["Runs at 4.71 m/s on salt. Passes jams and sprints on the shoulder in later waves.",
-		"Cover the outside edge of a bend. A queue alone will not hold a bike."],
-	"buggy":["From wave 3, a brake chute opens at the first jam. It can deploy only once.",
-		"The chute holds up the line behind it. Catch that pack in a blast."],
-	"hauler":["Shunts slower cars. It crushes loose wrecks on contact and leaves one when destroyed.",
-		"One wreck at the Pass crossing slows both trips. Collect before a heavy reaches it from either side."],
-	"scrapper":["Stops behind a wreck to hook it. After 2 s, or 3 s on Relief, it tows the load away.",
-		"Click during the hook. Once attached, destroy the tow vehicle or soak it to free the wreck."],
-	"kite":["Takes a shortcut through the air. Ground congestion and standing water cannot stop it.",
-		"Cover the flight line with direct fire. Check the high route late in the run."],
-	"crawler":["Dives at yellow chevrons. It keeps moving under the soft ground and crushes wrecks.",
-		"Place a blast tower near the striped stretch or cover the far end as it surfaces."],
-	"boss":["A jam or wreck ahead gives 2 s of warning before a 3 s ram. A crushed wreck restores four plates.",
-		"Spill to stop a ram. Drought opens with 2 s to prevent 36 plates and an 8 s rush."],
-	"tipper":["Drops a 3 s chalk cloud as it moves. Dust blocks direct ground shots beyond 3 m.",
-		"Aim the fan before dispatch. Overhead blasts and shots at air targets ignore dust."],
-	"rake":["Blows chalk across both grades near the scales. Spill in the 2.5 s warning to stop it.",
-		"Aim the fan at the merge. On Drought, spill on the 2 s opening warning to prevent 36 plates."],
-	"flatbed":["Locks one wreck for 2.5 s and rebuilds it into a fresh Buggy. Only that wreck is locked.",
-		"Soak or destroy the flatbed, then collect. Each flatbed gets just one attempt."],
-	"jack":["Marks a loose wreck for lifting. A successful lift adds eight armor plates.",
-		"Bank before lift. On Drought, spill on the 2 s opening warning to prevent 36 plates."],
-	"tender":["Passes slow traffic on a flooded shoulder at 5.25 m/s. It waits for room before merging.",
-		"Dry the bank before the convoy arrives. Cover the shoulder if the pump is spent."],
-	"tug":["The tug floods all banks for 10 s. Spill on it during the 2.5 s warning to keep the gates shut.",
-		"Pump a bank. On Drought, spill on the 2 s opening warning to prevent 36 plates."]
+	"bike":["The Board sends signed water orders ahead by bike. Riders pass a queue on the shoulder and reach 4.71 m/s on salt.",
+		"Watch the outside edge. Riders queue for the scale at the Cut. They can pass again beyond it."],
+	"buggy":["The pipe patrol paces the tankers. From wave 3 its striped tailboard opens on the first jam as the driver brakes.",
+		"The pause happens once. Watch the gap close behind the pickup."],
+	"hauler":["Empty tankers come for a draw. A Bowser shunts traffic, crushes loose loads and leaves recoverable gear.",
+		"Only a Bowser leaves a wreck. At the Pass junction check both approaches before leaving one in the box."],
+	"scrapper":["Board mechanics follow the tankers. A Picker stops to hook one wreck for 2 s, or 3 s on Relief.",
+		"Collect while the line is slack. Once the tow starts, free the load with a Spillway call or destroy the Picker."],
+	"kite":["A pilot carries duplicate orders to the filling clerk. The wing cuts across bends, dry ground and flooded banks.",
+		"Trace the flight line to the landing strip. A stopped convoy cannot hold a wing."],
+	"crawler":["The mine crew takes a covered inspection gallery at the yellow chevrons. An Auger below ground misses surface wrecks.",
+		"Cover the exit. The Auger can crush a loose load again as soon as the tracks are back on the road."],
+	"boss":["The metering crew wants a clear road. Listen for a 2 s horn before the 3 s ram. The truck carries spare guard panels.",
+		"Spill during the horn. On Drought, interrupt the opening warning within 2 s to prevent 36 plates and an 8 s rush."],
+	"tipper":["The quarry sends road stone under a split cover. A chalk trail hangs for 3 s and breaks long ground sightings.",
+		"Aim the fan before dispatch. Cover the scale or clear one approach. Close sightings within 3 m still work."],
+	"rake":["The clinker crew calls both dust plants near the scales. Spill during the 2.5 s warning to stop the discharge.",
+		"Turn the fan across the scale. On Drought, interrupt the opening call within 2 s to prevent 36 plates."],
+	"flatbed":["The yard crew claims one wreck for 2.5 s. Watch for the slide bed dropping and the same cab leaving as a Buggy.",
+		"Soak the truck or destroy it, then collect the load. Each flatbed gets one attempt."],
+	"jack":["The rail gang marks a loose load. A successful lift gives its scrap handler eight guard plates.",
+		"Bank the marked load. On Drought, interrupt the opening call within 2 s to prevent 36 plates."],
+	"tender":["Harbour pilots carry the gate key. Their launch tractor passes traffic at 5.25 m/s on flooded banks and waits to merge.",
+		"Dry the bank before the convoy arrives. A Tender already afloat needs a clear space to rejoin."],
+	"tug":["The quay tug calls for all banks to flood for 10 s. Spill during the 2.5 s warning to keep the gates shut.",
+		"Pump one bank. On Drought, interrupt the opening call within 2 s to prevent 36 plates."]
 }
-const BRANCH_NOTES={
-	"repeater":["A shorter firing cycle buys more hits on a single target. Keep the bend covered to exploit the high rate.",
-		"Prioritizes air targets, hitting them for double damage. The extra 1.4 m of range reaches across shortcuts."],
-	"arc":["The spark jumps to a second target within 3 m. Each ground hit slows by 30% instead of 50%.",
-		"One ground target loses 65% of its speed for 2.6 s. Aim at the front of the queue."],
-	"mortar":["Blast radius grows from 2.4 to 3.6 m. Hit the middle of a jam to catch both ends.",
-		"Double the direct hit at the cost of half-strength splash. Set Strongest to keep pressure on the biggest target."],
-	"winch":["Heavy marks pay 2 scrap instead of 1 on a kill. A stronger mark replaces a weaker one.",
-		"A ground hit strips 60% of the target’s speed for 2 s. Hold one thief before it reaches the next wreck."],
-	"flare":["Each hit on the same target adds half the base damage, up to 3.5 times the base hit.",
-		"Air targets take triple damage at +2.2 m reach. Ground targets take triple once, then 1.5 times per hit."],
-	"axle":["Each heavy crossing advances the count twice. The pulse still triggers at three and keeps any extra count.",
-		"The pulse reaches 3 m back along the road behind the triggering vehicle, even beyond the pad."]
-}
+
 const TOWER_TIPS={
-	"repeater":"Place on the exit of a long bend. Set Weakest to finish damaged vehicles before they break away.",
-	"arc":"Catch the head of a convoy just before a blast zone. The first slow bunches the traffic behind it.",
-	"mortar":"Jams add 35% damage, or 15% on heavy splash. Striped arcs mean half blast radius behind machinery.",
-	"winch":"Press R to toggle the automatic reel. Click first if a heavy is about to crush the load.",
-	"flare":"Give the lens a long view of one target. Changing priority breaks its lock.",
-	"axle":"A stalled truck counts once. Place before the train gates so new arrivals reach the pad."
+	"repeater":"The old checkpoint still has two guards on shift. Give their watch deck a long view down the queue.",
+	"comb":"The crossing gang works from a verge. Put the reel beside the stretch where the queue should start.",
+	"mortar":"The quarry’s night crew keeps a plot board at the pit. Follow the brake lights to a queue that will still be there at impact.",
+	"winch":"The breakdown crew has one drum. Press R to toggle recovery. Collect a threatened load before a heavy arrives.",
+	"sight":"Surveyors need a clear view. A wall or a curtain of chalk can cost the crew its hold.",
+	"pitch":"The kiln crew draws heating oil from a bowser. Lift a loose load before the first scorch takes a quarter of its value.",
+	"flak":"The harbour watch follows wings over the ridge. A bend in the road can take the convoy far from the flight line.",
+	"rack":"The rail fitters sign for each port delivery. A burst spent on an escort leaves an empty rack for the next tanker.",
+	"watch":"The watch calls sightings through chalk. Put the lamp where the next crew loses its view.",
+	"standpipe":"Wash water returns to the sump. Press S for a surge. The valve resets after 4 s and locks at one water."
 }
 
 @onready var app=get_parent()
@@ -143,31 +140,37 @@ func _index():
 			_insert(1,key,{"title":HUD.vehicle_name(v),"tag":location,"slot":HUD.vehicle_slot(v),
 				"stats":[["BASE HP",str(v.hp)],["BASE SPEED","%s m/s"%v.speed],["KILL SCRAP","+%d"%v.reward],["WATER LOST",str(v.damage)]],
 				"head":"ON THE ROAD","text":notes[0],"sub":"COUNTER","tip":notes[1]})
-		var types:=g.tower_types()
-		for i in types.size():
-			var key:String=types[i]
-			if "t:"+key in pages[2]:continue
-			var spec:=g.tower_spec(key)
-			var stock:=g.tower_stats(key,1)
-			var title:String=spec.name
-			var rows:=[["BUILD","%d scrap"%spec.cost],["RANGE","%s m"%stock.range],
-				["BASE HIT",str(stock.base_damage)],["FIRE RATE","%s / s"%stock.rate]]
-			if stock.get("detector",false):
-				rows[2]=["PULSE",str(stock.damage)]
-				rows[3]=["TRIGGER","3 arrivals"]
-			_insert(2,"t:"+key,{"title":title,"tag":"Tower   /   %d"%(i+1),"slot":HUD.tower_slot(i),
-				"stats":rows,"head":"LEVEL 1","text":spec.description,
-				"sub":"PLACEMENT","tip":TOWER_TIPS[key]})
-			for branch in 2:
-				var path:Dictionary=g.tower_paths(key)[branch]
-				var second:=g.tower_stats(key,2,branch)
-				var third:=g.tower_stats(key,3,branch)
-				var desc:String=BRANCH_NOTES[key][branch]
-				_insert(2,"b:%s:%d"%[key,branch],{"title":path.name,"tag":title,"slot":i,"branch":branch,
-					"stats":[["LEVEL 2","%d scrap"%stock.upgrade_cost],["LEVEL 3","%d scrap"%second.upgrade_cost],
-						["RANGE","%s / %s m"%[second.range,third.range]],["BASE HIT","%d / %d"%[second.base_damage,third.base_damage]]],
-					"head":"LEVEL 2    /    "+path.name,"text":desc,
-					"sub":"LEVEL 3    /    "+path.cap_name,"tip":path.cap_description})
+	# Loadout order changes every run. The inspector always uses roster
+	# order so even an unequipped discovery keeps its correct portrait.
+	var registry:=Game.new()
+	var types:=Game.TYPES.keys()
+	for i in types.size():
+		var key:String=types[i]
+		var spec:=registry.tower_spec(key)
+		var stock:=registry.tower_stats(key,1)
+		var title:String=spec.name
+		var rows:=[["BUILD","%d scrap"%spec.cost],["RANGE","%s m"%stock.range],
+			["BASE HIT",str(stock.base_damage)],["CYCLE","%s / s"%stock.rate]]
+		if key=="watch":rows[2]=["SIGHTING","+30%"]
+		if key=="comb":
+			rows[2]=["CROSSINGS","3"]
+			rows[3]=["RESET","1 s gap"]
+		_insert(2,"t:"+key,{"title":title,"tag":"Crew %02d    /    %s"%[i+1,Shift.SOURCE[i]],"slot":HUD.tower_slot(i),
+			"stats":rows,"head":"AS ISSUED     /     LEVEL 1","text":spec.description,
+			"sub":"SHIFT NOTES","tip":TOWER_TIPS[key]})
+		for branch in 2:
+			var path:Dictionary=registry.tower_paths(key)[branch]
+			var second:=registry.tower_stats(key,2,branch)
+			var third:=registry.tower_stats(key,3,branch)
+			var effect:=["BASE HIT","%d / %d"%[second.base_damage,third.base_damage]]
+			if key=="watch":effect=["SIGHTINGS","%s / %s per s"%[second.rate,third.rate]]
+			if key=="comb":effect=["CROSSINGS","4 / 5"]
+			_insert(2,"b:%s:%d"%[key,branch],{"title":path.name,"tag":title+"   /   "+"AB"[branch],
+				"slot":HUD.tower_slot(i,branch),"branch":branch,
+				"stats":[["LEVEL 2","%d scrap"%stock.upgrade_cost],["LEVEL 3","%d scrap"%second.upgrade_cost],
+					["RANGE","%s / %s m"%[second.range,third.range]],effect],
+				"head":"LEVEL 2    /    "+path.name,"text":path.description,
+				"sub":"LEVEL 3    /    "+path.cap_name,"tip":path.cap_description})
 	_equipment("Spillway","Spillway","All stops","B","Once a wave","1 water","4 m   /   5 s",
 		"Click the road to slow traffic by 70% and break a tow, repair or ram. At the bridge only the lane below gets wet.",
 		"Blue grates extend the pool to 5.5 m for 10 s. Keep one water in the depot. Values shown use stock fittings.")
@@ -176,12 +179,12 @@ func _index():
 		"Pickers, flatbeds and heavies within 5 m behind can delay collection. Click early if the gap is closing.")
 	_equipment("REPAIR","Depot repair","All stops","J","Waves 7–10","3 per run","+1 water",
 		"Patch a damaged tank before or during a wave. The depot cannot hold more than its starting supply.",
-		"Repairs cost 80, 125 and 180 scrap. Check the ledger before committing to the next one.")
-	_equipment("FAN","Crosswind fan","Limekiln Cut","G","Build phase","No cost","9.5 m reach",
+		"Stock repair prices rise from %d to %d and then %d scrap. Check the ledger before calling a fitter."%Game.REPAIR_PRICES)
+	_equipment("FAN","Crosswind fan","Limekiln Cut","G","Between waves","No cost","9.5 m reach",
 		"Select the fan and click the road to set its bearing. The arc stays fixed during the wave.",
-		"Aim where the two grades join above the hairpins. The arc clears chalk and stops shoulder sprints.")
-	_equipment("CRANE","Yard crane","Salt Exchange","C","Once a wave","No cost","42 scrap",
-		"Select the crane, then click a loose wreck. It pays full value even if no traffic has crossed it.",
+		"Aim where the two grades join at the scale. The arc clears chalk and stops shoulder sprints.")
+	_equipment("CRANE","Yard crane","Salt Exchange","C","Once a wave","No cost","%d scrap"%Game.WRECK_CAP,
+		"Select the crane, then click a loose wreck. Lift before a crush. A scorched load has already lost value.",
 		"Free a claimed load first. Gates close south to north. Freight waits for cabs and trailers on the tracks.")
 	_equipment("PUMP","Sump pump","Low Tide Works","C","Once a wave","No cost","16 seconds",
 		"Keep one bank dry, even before a rise. The pump leaves Spillway water in the road.",
@@ -284,6 +287,20 @@ func _lock(p:Vector2,paint:Color):
 	draw_rect(Rect2(p-Vector2(8,2),Vector2(16,11)),paint)
 	draw_circle(p+Vector2(0,3),2,WELL,true,-1.,true)
 
+func _seal(hub:Vector2,r:float):
+	var edge:=PackedVector2Array()
+	for i in 8:
+		edge.append(hub+Vector2.from_angle(PI*.125+i*TAU/8)*r)
+	draw_colored_polygon(edge,AQUA)
+	draw_circle(hub,.763*r,DARK,true,-1.,true)
+	for i in 8:
+		draw_circle(hub+Vector2.from_angle(i*TAU/8)*r*.842,r*.052,STEEL,true,-1.,true)
+	draw_colored_polygon([hub+Vector2(-.51,.04)*r,hub+Vector2(-.45,-.13)*r,
+		hub+Vector2(0,-.62)*r,hub+Vector2(.45,-.13)*r,hub+Vector2(.51,.04)*r],PAPER)
+	draw_colored_polygon([hub+Vector2(-.508,.145)*r,hub+Vector2(.508,.145)*r,
+		hub+Vector2(.372,.38)*r,hub+Vector2(.18,.485)*r,
+		hub+Vector2(-.18,.485)*r,hub+Vector2(-.372,.38)*r],AQUA)
+
 func _draw():
 	for detail in _details:detail.hide()
 	controls.clear()
@@ -294,14 +311,16 @@ func _draw():
 	_slab(PANEL.grow(6),DARK,13)
 	_slab(PANEL.grow(3),EDGE,11)
 	_slab(PANEL,INK,10)
-	_plate(Rect2(143,71,994,53),IVORY)
+	_plate(Rect2(143,71,994,57),LID)
 	for x in [154,1125]:_rivet(Vector2(x,98))
-	_txt(172,109,"FIELD GUIDE",35,INK)
-	for i in 5:
-		var p:=Vector2(382+i*10,85)
-		draw_line(p,p+Vector2(-10,24),INK,6,true)
+	_seal(Vector2(189,98),23)
+	_txt(226,111,"FIELD GUIDE",37,PAPER)
+	draw_line(Vector2(432,82),Vector2(432,116),EDGE)
+	_txt(452,95,"MAIN 06     /     WATERWORKS UNION",15,AQUA)
+	_txt(452,114,"ROAD INSPECTION COPY",14,SUB,BODY)
 	var count:int=pages[1].size()+pages[2].size()+pages[3].size()
-	_txt(446,105,"%02d / %02d   ENTRIES FOUND"%[entries.size(),count],20,INK)
+	_txt(737,104,"%02d   /   %02d"%[entries.size(),count],22,AQUA)
+	_txt(839,104,"RECORDED",16,SUB)
 	var back:=Rect2(947,79,161,37)
 	_plate(back,HUD.RUST if _control("back",back) else IRON)
 	_txt(947,104,"BACK    /    ESC",17,PAPER,TITLE,161)
@@ -309,12 +328,13 @@ func _draw():
 		var r:=Rect2(150+246*i,138,241,42)
 		var hot:=_control("tab"+str(i),r)
 		var active:=i==page
-		_plate(r,ACCENTS[i] if active else (IRON.lightened(.09) if hot else IRON))
+		_slab(r,ENAMEL if active else (IRON if hot else STEEL),3)
 		var p:=r.position
-		_slab(Rect2(p+Vector2(9,8),Vector2(26,26)),WELL,3)
-		_txt(p.x+9,p.y+27,str(i+1),17,ACCENTS[i],TITLE,26)
-		_txt(p.x+46,p.y+29,TAB_NAMES[i],21,INK if active else PAPER)
-		if i:_txt(p.x+173,p.y+27,"%02d / %02d"%[_count(i),pages[i].size()],16,INK if active else SUB,TITLE,63)
+		draw_rect(Rect2(p+Vector2(9,8),Vector2(26,26)),WELL)
+		_txt(p.x+9,p.y+27,str(i+1),17,AQUA if active else IVORY,TITLE,26)
+		_txt(p.x+46,p.y+29,TAB_NAMES[i],21,PAPER if active else IVORY)
+		if i:_txt(p.x+173,p.y+27,"%02d / %02d"%[_count(i),pages[i].size()],16,PAPER if active else SUB,TITLE,63)
+		if active or hot:draw_rect(Rect2(p.x+1,r.end.y-2,r.size.x-2,2),AQUA)
 	if page==0:_basics()
 	else:
 		_roster()
@@ -333,11 +353,11 @@ func _draw():
 func _basics():
 	# The general rules stay available even on a brand new profile.
 	var notes=[
-		["HOLD THE DEPOT","Keep water above zero for ten waves. Build during a wave or take your time between convoys."],
-		["READ THE ROAD","Hover a portrait to inspect the convoy. When zoomed in, click an edge warning to find the vehicle or wreck."],
-		["USE THE QUEUE","Blast hits deal 35% more in a jam, or 15% on heavy splash. After 12 seconds lost, a hot engine resists further slows."],
-		["SALVAGE","Click a loose wreck for scrap. Light traffic raises its value up to 42. A heavy crossing or the next wave clears it."],
-		["FILL THE GUIDE","Meet vehicles on the road, build towers and fit branches. Each discovery stays in your guide across runs."]]
+		["HOLD MAIN 06","The Board brings orders to draw early. Keep water above zero for ten waves to prime the coast pumps."],
+		["STAFF THE ROAD","Choose crews before departure. Build during a wave or take your time between convoys. Inspect a tower to pick its refit."],
+		["READ THE QUEUE","Brake lights mean traffic is stacking up. After %d seconds lost, a hot engine resists further slows. Follow an edge call to find a threat."%Game.DELAY_LIMIT],
+		["SALVAGE","Click a loose wreck for scrap. Passing light traffic raises its value to %d. A heavy or the next wave clears it."%Game.WRECK_CAP],
+		["KEEP A RECORD","Meet vehicles, place crews and fit each branch to record it here. Discoveries stay with the union across shifts."]]
 	for i in notes.size():
 		var y:=201+i*80
 		_txt(161,y+16,"%02d"%(i+1),18,EDGE)
@@ -347,17 +367,17 @@ func _basics():
 	_slab(Rect2(700,198,422,394),WELL)
 	_txt(721,229,"CONTROLS",21,IVORY)
 	var keys=[
-		["1–6","Choose a build card"],["SPACE","Start the next convoy"],["T","Cycle target priority"],
+		["1–6","Choose a crew from the dock"],["SPACE","Start the next convoy"],["T","Cycle target priority"],
 		["U / I","Choose a refit"],["F","Toggle speed"],["M","Toggle sound"],
 		["P","Pause or resume"],["H","Open quick help"],["ESC","Cancel or go back"],
 		["PAN","Arrows, middle drag or two-finger scroll"],
 		["ZOOM","Wheel, pinch, + − or click %"],["HOME / 0","Return to the whole map"]]
 	for i in keys.size():
-		var y:=238+i*26
+		var y:=239+i*25
 		_slab(Rect2(721,y,76,23),IRON,3)
 		_txt(721,y+17,keys[i][0],15,PAPER,TITLE,76)
 		_txt(812,y+17,keys[i][1],16,PAPER,BODY)
-	_txt(721,562,"Click a tower to inspect it. Right-click or",17,SUB,BODY)
+	_txt(721,561,"Click a tower to inspect it. Right-click or",17,SUB,BODY)
 	_txt(721,582,"Control-click on Mac to cancel.",17,SUB,BODY)
 
 func _paragraph(x:int,y:int,text:String,width:int,px:=18):
@@ -373,8 +393,8 @@ func _roster():
 		var compact:=false
 		if page==2:
 			var col:=i%3
-			var x:float=[156,348,452][col]
-			r=Rect2(x,202+int(i/3)*65,188 if col==0 else 100,60)
+			var x:float=[156,334,444][col]
+			r=Rect2(x,201+int(i/3)*39,175 if col==0 else 107,36)
 			compact=col!=0
 		elif page==1:
 			r=Rect2(157+(i%2)*199,202+int(i/2)*56,195,51)
@@ -386,33 +406,38 @@ func _row(key:String,r:Rect2,compact:bool):
 	var p:=r.position
 	var center:=r.get_center()
 	if not entries.has(key):
-		_slab(r,Color("263033"),4)
-		var light:=Color("a4b0ac")
+		var light:=Color("879a96")
+		draw_rect(r,STEEL if not compact else LID)
 		if compact:
 			_lock(center,light)
 		elif page==3:
 			_lock(center-Vector2(0,11),light)
 			_txt(p.x,center.y+23,"UNSEEN",15,light,TITLE,r.size.x)
 		else:
-			_lock(Vector2(p.x+25,center.y),light)
-			_txt(p.x+49,center.y+6,"UNSEEN",16,light)
+			_lock(Vector2(p.x+22,center.y),light)
+			_txt(p.x+45,center.y+6,"UNSEEN",15,light)
 		return
 	var item:Dictionary=entries[key]
 	var active:=selected==key
 	var hot:=_control(key,r)
-	_slab(r,ACCENTS[page] if active else (IRON.lightened(.1) if hot else BASE))
-	var ink:=INK if active else PAPER
+	draw_rect(r,ENAMEL if active else (IRON if hot else (LID if compact else STEEL)))
+	if hot or active:
+		draw_rect(Rect2(r.position,Vector2(3,r.size.y)),AQUA)
 	if page==3:
 		_art(item,center-Vector2(0,12),90)
-		_txt(p.x,r.end.y-11,item.title.to_upper(),18,ink,TITLE,r.size.x)
+		_txt(p.x,r.end.y-11,item.title.to_upper(),18,PAPER,TITLE,r.size.x)
 	elif compact:
-		_art(item,center-Vector2(0,7),42,2)
-		_txt(p.x,r.end.y-4,item.title.to_upper(),13,ink,TITLE,r.size.x)
+		var name:String=item.title.to_upper()
+		var px:=15 if TITLE.get_string_size(name,HORIZONTAL_ALIGNMENT_LEFT,-1,15).x<99 else 13
+		_txt(p.x+2,center.y+5,name,px,PAPER if active else SUB,TITLE,r.size.x-4)
+	elif page==2:
+		_art(item,Vector2(p.x+24,center.y),36)
+		_txt(p.x+46,center.y+6,item.title.to_upper(),17,PAPER)
 	else:
 		_art(item,Vector2(p.x+26,center.y),49)
 		var name:String=item.title.to_upper()
 		var px:=17 if TITLE.get_string_size(name,HORIZONTAL_ALIGNMENT_LEFT,-1,17).x<133 else 15
-		_txt(p.x+55,center.y+6,name,px,ink)
+		_txt(p.x+55,center.y+6,name,px,PAPER)
 
 func _sealed():
 	var center:=Vector2(851,329)
@@ -440,6 +465,7 @@ func _drawing_ground(r:Rect2,hub:=Vector2.ZERO):
 func _detail(item:Dictionary):
 	var accent:Color=ACCENTS[page]
 	_txt(578,222,item.title.to_upper(),27,PAPER)
+	draw_rect(Rect2(578,228,110,2),accent)
 	_txt(922,220,item.tag.to_upper(),17,accent,TITLE,205)
 	_drawing_ground(Rect2(577,237,257,180))
 	if item.has("branch"):

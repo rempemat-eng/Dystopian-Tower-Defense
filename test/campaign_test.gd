@@ -46,7 +46,7 @@ func run():
 				h.z=t.z
 				g._hook(t,h)
 				var w:=g.wrecks.front() as Dictionary
-				check(w.value==(30 if kit==0 else 18),"Prepaid passes surrendered")
+				check(w.value==Game.WRECK_BASE and g.ledger.tags==(2 if kit==0 else 1),"Hook delays trade the second High line mark, never the load")
 				var e:=g._make_enemy(Game.CONVOY.s,999)
 				g._start_hook(e,w)
 				var wait:float=(3. if mode==0 else 2.)+(1.5 if kit==2 and nearby else 0.)

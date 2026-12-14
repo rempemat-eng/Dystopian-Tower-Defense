@@ -66,12 +66,18 @@ func _initialize():
 	var e:=g._make_enemy(g.convoy.r,100)
 	e.x=6.
 	e.z=1.
-	var gun:={"branch":-1,"level":1,"type":"flare","x":2.,"z":1.,"range":6.,"lock":e.id,"focus":4,"cooldown":0.}
+	g._place(Vector2(2,1),"sight")
+	var gun:Dictionary=g.towers.back()
+	gun.lock=e.id
+	gun.focus=2
+	gun.range=6.
 	check(g._target(gun)==e,"Clear sight initially")
 	g.dust.append({"x":4.,"z":1.,"time":2.})
 	g._shoot(gun)
-	check(gun.focus==0 and gun.lock==-1 and e.hp==100,"Obstructed attack loses heat and lock")
-	for type in ["arc","winch","repeater","flare"]:
+	check(gun.focus==0 and gun.lock==-1 and e.hp==100,"Obstructed attack loses focus and lock")
+	gun.type="watch"
+	check(g._target(gun)==e,"Night watch can spot through chalk")
+	for type in ["pitch","winch","repeater","sight"]:
 		gun.type=type
 		e.x=5.01
 		check(not g._target(gun),"Direct fire blocked above three metres")

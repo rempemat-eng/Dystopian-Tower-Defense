@@ -56,7 +56,7 @@ func run():
 	var ring:Vector2=Map.screen(surveyed)
 	check(app.surveyor.zoom>1.9 and app.tutor._focus_area.has_point(ring),"Placement ring follows the camera")
 	app.click(ring)
-	check(app.lesson=="launch" and app.game.scrap==40,"Build instruction uses real shop")
+	check(app.lesson=="launch" and app.game.scrap==app.game.START_SCRAP-app.game.TYPES.mortar.cost,"Build instruction uses real shop")
 	var tower:Dictionary=app.game.towers.back()
 	for approach in app.game.map.traffic.cuts:
 		var driver:Dictionary=app.game._make_enemy(app.game.convoy.r,1)

@@ -52,8 +52,12 @@ func _draw():
 	if not app.dragging and app.wreck_at(app.cursor): return
 	var tower:Dictionary = game.tower_at(app.selected)
 	if app.chosen!="" and app.on_board(app.cursor):
-		var valid:bool = game.can_build(Map.ground(app.cursor-position))
-		_range(Map.screen(game.rules.snap(game.map,Map.ground(app.cursor-position))),game.tower_spec(app.chosen).range,ICE if valid else Color("ff4b48"),not game.tower_spec(app.chosen).get("through",app.chosen=="mortar"),app.chosen=="mortar")
+		var pos:Vector2 = game.rules.snap(game.map,Map.ground(app.cursor-position))
+		var spec:Dictionary=game.tower_spec(app.chosen)
+		var valid:bool = game.legal_site(pos,app.chosen)
+		_range(Map.screen(pos),spec.range,ICE if valid else Color("ff4b48"),not spec.get("through",app.chosen=="mortar"),app.chosen=="mortar")
+		if valid and app.chosen=="comb":
+			_strip(Map.screen(pos), game.comb_site(pos,spec.range))
 	elif tower:
 		var radius:float = tower.range
 		var hover:String = app.overlay.hit(app.cursor)
@@ -61,11 +65,22 @@ func _draw():
 			var branch:int = tower.branch if tower.level==2 else int(hover=="alternate")
 			radius = game.tower_stats(tower.type,tower.level+1,branch).range
 		var center:=Map.screen(Vector2(tower.x,tower.z))
-		_range(center,radius,ICE,tower.type!="mortar" and not tower.get("detector",false),tower.type=="mortar",false)
-		if tower.type=="flare" and (tower.branch==1 or (tower.level==1 and hover=="alternate")):
-			var fringe:=PackedVector2Array()
-			for i in 121:fringe.append(center+Map.pixels()*(radius+Game.HIGH_BEAM)*Vector2.from_angle(TAU*i/120.))
-			Survey.boundary(self,fringe,GOLD,app.prefs.colorblind)
+		_range(center,radius,ICE,tower.type not in ["mortar","flak"],tower.type=="mortar",false)
+
+		if tower.type=="comb" and tower.strip:
+			_strip(center,tower.strip)
+
+# The circle is cable reach. Survey the single crossing that will be hit.
+func _strip(site:Vector2,mark:Dictionary):
+	var p:=Map.actor(mark)
+	var across:Vector2=Vector2.from_angle(mark.angle).orthogonal()*Map.pixels()*mark.width
+	var cap:=Vector2.from_angle(mark.angle)*4.
+	var ink:=Color.WHITE if app.prefs.colorblind else Survey.SEAL
+	Survey.boundary(self,PackedVector2Array([site,p]),ink,app.prefs.colorblind)
+	for d in [-1,1]:
+		var tip:Vector2=p+d*across
+		draw_line(tip-cap,tip+cap,Survey.TAR,3.8,true)
+		draw_line(tip-cap,tip+cap,ink,1.75,true)
 
 func _range(p:Vector2,radius:float,c:Color,clip:bool,lob:=false,placement:=true):
 	var safe:bool=app.prefs.colorblind
@@ -93,6 +108,10 @@ func _range(p:Vector2,radius:float,c:Color,clip:bool,lob:=false,placement:=true)
 		for i in 121:nominal.append(p+Vector2.from_angle(TAU*i/120.)*radius*Map.pixels())
 		draw_multiline(Survey.dash(nominal,2.),Color(c,.56),1.)
 	Survey.boundary(self,points,c if invalid or safe else Survey.PAPER,safe)
+	if lob:
+		var blind:=PackedVector2Array()
+		for i in 65: blind.append(p+Vector2.from_angle(TAU*i/64.)*Game.BLIND*Map.pixels())
+		Survey.boundary(self,blind,Color("ffe256") if safe else GOLD,safe)
 	draw_set_transform(p,0,Vector2(1,.75))
 	if placement:
 		for side in [-1,1]:

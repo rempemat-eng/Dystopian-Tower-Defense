@@ -74,12 +74,14 @@ func _run():
 	for type in Game.TYPES:
 		b.effects.append({"kind":"shot","type":type,"level":3,"x":-2.,"z":0.,"tx":1.,"tz":0.,
 			"target_height":2.,"flying":false,"age":0.,"duration":.28})
-	var cable:=Fx.MOUNTS.winch
+	var source:=Vector2(64.,116.)
+	var target:=Vector2(128.,136.)
+	check(Fx._flight(source,target,0.)==source and Fx._flight(source,target,1.)==target,"Lob starts at the model and ends on the plotted surface")
+	check(Fx._flight(source,target,.5).y<source.y,"Mid-flight arc clears the crew")
 	for zoom in [1.,1.375,1.75,3.]:
 		Map.magnification=zoom
-		var reach:=cable.x*Map.pixels().x*1.17*Map.tower_scale()
-		var rise:=Map.lift((cable.y*1.34+cable.z*1.17)*Map.tower_scale())
-		var start:=Map.screen(Vector2(-2,0))+Vector2(reach,0)-rise
+		var cable:=Fx.Depots.origin("winch",3,-1,0.)*Map.tower_scale()
+		var start:=Map.screen(Vector2(-2,0)+Vector2(cable.x,cable.z))-Map.lift(cable.y)
 		var end:=Map.screen(Vector2(1,0))-Map.lift(2.)-Vector2(0,8.)*Map.model_scale()*Map.vehicle_height()
 		for tier in 3:
 			b.fx.tier=tier

@@ -37,6 +37,7 @@ var buoy:Node3D
 var ghost:Node3D
 var ghost_type := ""
 var portraits := SubViewport.new()
+var _portrait_paint:=preload("res://src/traffic_paint.gd").new()
 var red := StandardMaterial3D.new()
 var green := StandardMaterial3D.new()
 var _ghost_meshes: Array[Node] = []
@@ -69,7 +70,10 @@ class Rig extends Node3D:
 	var racer:Buggy
 	var tipper:Kiln.Tipper
 	var fan:Kiln.Fan
-	var counter:Exchange.Counter
+	var mate:MeshInstance3D
+	var mat:MeshInstance3D
+	var detailed:=true
+	var mate_seat:=Vector3.ZERO
 	var flatbed:Exchange.Flatbed
 	var machine:Final.Machine
 	var plates: Array[MeshInstance3D] = []
@@ -203,7 +207,7 @@ func _ready():
 		glow.albedo_color = Color(1.0,.71,.38,i*.039)
 		_flashes.append(glow)
 	add_child(portraits)
-	_setup(portraits,Vector2i(1600+Final.PORTRAITS.size()*100,332),Vector2(600,66))
+	_setup(portraits,Vector2i(2500,332),Vector2(600,66))
 	portraits.transparent_bg = true
 	# The atlas is a parking layout in logical coordinates. Only the cameras
 	# for visible cards capture it, at the physical size of their own card.
@@ -212,18 +216,17 @@ func _ready():
 	for i in Game.TYPES.size():
 		var type:String = Game.TYPES.keys()[i]
 		var model := spawn(type+"1",portraits)
-		_portrait(model,Rect2(i*100,0,100,100),-.68)
+		_portrait_paint.mount(model,type,true)
+		_portrait(model,depot.stock_slot(i),-.39)
 		for branch in 2:
 			for level in [2,3]:
 				var preview_model := spawn(type+str(level),portraits,branch)
-				_portrait(preview_model,Rect2((i*2+branch)*120,100+(level-2)*116,120,116),-.82)
+				_portrait_paint.mount(preview_model,type,true)
+				_portrait(preview_model,Rect2((i*2+branch)*120,100+(level-2)*116,120,116),-.39)
 	for i in Game.CONVOY.size():
 		var spec = Game.CONVOY.values()[i]
 		var car := spawn(spec.type,portraits)
-		car.position = Vector3((i*100-50)/32.0,0,0)
-		car.rotation.y = -.4
-		car.scale *= minf(1.32,2.26/spec.length)
-		if spec.type=="kite": car.scale *= .81
+		_portrait(car,Rect2((i+5)*100,0,100,100),-.4)
 	var tipper := spawn("tipper",portraits) as Kiln.Tipper
 	tipper.advance(1.0,.5)
 	_portrait(tipper,Rect2(1200,0,100,100),-.54)
@@ -233,12 +236,6 @@ func _ready():
 	# Old atlas slots stay fixed. Salt-only equipment has its own cells.
 	var wagon := spawn("flatbed",portraits)
 	_portrait(wagon,Rect2(1500,0,100,100),-.54)
-	for level in [1,2,3]:
-		for branch in ([-1] if level==1 else [0,1]):
-			var counter := spawn("axle"+str(level),portraits,branch) as Exchange.Counter
-			counter.advance(2,0,0,.5)
-			var slot := Rect2(1400,0,100,100) if level==1 else Rect2((10+branch)*120,100+(level-2)*116,120,116)
-			_portrait(counter,slot,Exchange.YAW)
 	for i in Final.PORTRAITS.size():
 		var machine := spawn(Final.PORTRAITS[i],portraits) as Final.Machine
 		machine.advance({"warning":0,"rush":0,"afloat":true},.4,.5)
@@ -258,7 +255,7 @@ static func _project(model: Node3D) -> Rect2:
 static func _portrait(model:Node3D,slot:Rect2,yaw:float) -> void:
 	model.rotation.y = yaw
 	var bounds := _project(model)
-	var fit := (slot.size-Vector2(8,8))/bounds.size
+	var fit := (slot.size-Vector2(12,12))/bounds.size
 	var k := minf(fit.x,fit.y)
 	var offset := slot.get_center()-Vector2(600,66)-k*bounds.get_center()
 	model.position = Vector3(offset.x/32,0,offset.y/24)
@@ -386,8 +383,8 @@ func spawn(key:String,container:Node=world,branch:=-1) -> Node3D:
 		var equipment := machinery.make(key)
 		container.add_child(equipment)
 		return equipment
-	if key=="flatbed" or key.begins_with("axle"):
-		var rig:Node3D = exchange.flatbed() if key=="flatbed" else exchange.counter(int(key.right(1)),branch)
+	if key=="flatbed":
+		var rig:Node3D = exchange.flatbed()
 		container.add_child(rig)
 		return rig
 	if key=="fan" or key=="tipper":
@@ -422,7 +419,7 @@ func preview(type:String,pos:Vector2,valid:bool):
 		if type:
 			ghost = spawn(type+"1")
 			ghost.scale=Vector3.ONE*Map.tower_scale(_zoom)
-			ghost.rotation.y = Exchange.YAW if type=="axle" else PI
+			ghost.rotation.y = 0.
 			_ghost_meshes = ghost.find_children("*","MeshInstance3D",true,false)
 	if type:
 		ghost.position = Vector3(pos.x,.12,pos.y)
@@ -452,16 +449,46 @@ func animate(event: Dictionary, time: float) -> void:
 func _size(rig:Rig,key:int):
 	if key<0:
 		rig.scale=Vector3.ONE*Map.tower_scale(_zoom)
-		if rig.plinth:_feet(rig)
 	elif key>0 and key<(1<<32):
 		rig.scale=Vector3(1.,Map.vehicle_height(_zoom),1.+.05*Map.fit_boost(_zoom))
 
-# Each upgraded depot plinth grows from a radius of .87. Keep the
-# largest ones inside the original placement radius, even mid-zoom.
-func _feet(rig:Rig):
-	var radius:=.87*(1.+.085*(rig.level-1))*rig.scale.x
-	var width:=minf(1.,Game.TOWER_SPACING*.5/radius)
-	rig.plinth.scale=Vector3(width,rig.plinth.scale.y,width)
+# Change the mesh only at the detail boundary. Never stretch a cached
+# image or let a quality change modify the aim, pivot or placement.
+func _detail(rig:Rig):
+	var ppm:=size.x*Map.SCALE.x*_zoom/1280.
+	var full:=_quality==2 or ppm>=(76. if _quality==0 else 48.)
+	if full==rig.detailed:return
+	rig.detailed=full
+	depot.detail(rig.plinth,full)
+	depot.detail(rig.head,full)
+	depot.detail(rig.drum,full)
+	depot.detail(rig.mate,full)
+
+func _reel(rig:Rig,t:Dictionary,age:float):
+	if t.type=="winch":
+		rig.head.rotation.y=0.
+		if rig.mate:rig.mate.rotation.y=0.
+		return
+	var crossing:Dictionary=t.get("strip",{})
+	var active:bool=not crossing.is_empty() and t.get("deploy",0.)>.001 and age>.1
+	rig.mat.visible=active
+	if not active:
+		rig.head.rotation.z=0.
+		return
+	var bearing:float=crossing.angle
+	var direction:=Vector2.from_angle(bearing).orthogonal()
+	var center:=Vector2(crossing.x,crossing.z)
+	var width:float=crossing.width
+	var toe:=Vector2(t.x,t.z)
+	if direction.dot(toe-center)<0.:direction=-direction
+	var extension:=maxf(.002,t.get("deploy",1.))
+	rig.mat.mesh=depot.strip(t.level+2,t.teeth)
+	var pos:=center+direction*width*(1.-extension)
+	rig.mat.position=Vector3(pos.x,crossing.get("height",0.)+.067,pos.y)
+	rig.mat.rotation.y=-bearing
+	rig.mat.scale.z=width*extension
+	rig.head.rotation.z=extension*TAU
+	rig.head.get_parent().rotation.y=-toe.angle_to_point(center)
 
 func _attach(key: int, model: String, branch:=-1) -> Rig:
 	var rig := Rig.new()
@@ -497,14 +524,14 @@ func _tower(game: Game, t: Dictionary, time: float, dt: float) -> void:
 		_ground(rig,t.x,t.z,0,reach*.88,reach*.84,.018)
 		rig.head = rig.find_child("Head",true,false)
 		rig.plinth = rig.find_child("Plinth",true,false)
-		_feet(rig)
+		rig.mate=rig.find_child("Fittings",true,false)
+		if rig.mate:rig.mate_seat=rig.mate.position
 		rig.seat = rig.head.position
 		if t.type=="repeater" and t.level>1 and t.branch==0:
-			rig.drum=rig.head.get_node("Fittings")
-		if t.type=="axle":
-			rig.counter = rig.head.get_parent()
-		else:
-			rig.head.rotation.y = starting_angle
+			rig.drum=rig.head.get_node("Drum")
+		if t.type=="comb":rig.mat=depot.mat_instance(rig)
+		elif t.type!="winch":rig.head.rotation.y = starting_angle
+	_detail(rig)
 	rig.seen = _frame
 	if _shots.has(t.id):
 		rig.fired = _shots[t.id]
@@ -513,7 +540,7 @@ func _tower(game: Game, t: Dictionary, time: float, dt: float) -> void:
 	var yaw: float = -t.angle
 	# Hold the firing line briefly, then follow the next legal target while
 	# recharging. Simulation targeting and damage are never delayed by motion.
-	if not rig.counter and since > .09 and not game.enemies.is_empty():
+	if t.type not in ["comb","winch"] and since > .09 and not game.enemies.is_empty():
 		# Only the idle tracking animation is sampled. A firing event always
 		# takes precedence, even when it lands between visual samples.
 		if time >= rig.sample_at:
@@ -543,9 +570,15 @@ func _tower(game: Game, t: Dictionary, time: float, dt: float) -> void:
 		rig.head.material_overlay = glow
 		rig.plinth.material_overlay = glow
 
-	if rig.counter:
-		rig.head.position = rig.seat*base_lift
-		rig.counter.advance(t.get("ticks",0),t.get("shots",0),time,dt)
+	if rig.mate:
+		rig.mate.position=rig.mate_seat*base_lift
+		rig.mate.material_overlay=glow
+	if t.type in ["comb","winch"]:
+		rig.head.position=rig.seat*base_lift
+		if t.type=="winch" and (t.get("latch",-1)>0 or since<.397):
+			rig.head.rotation.z-=dt*5.9
+			if rig.mate:rig.mate.rotation.z+=dt*3.8
+		_reel(rig,t,age)
 		return
 
 	# Each mechanism has a different return stroke. Smooth the first impulse
@@ -553,15 +586,17 @@ func _tower(game: Game, t: Dictionary, time: float, dt: float) -> void:
 	var duration := .31 if t.type == "mortar" else .132
 	var stroke := 1.0 - smoothstep(.016,duration,since)
 	rig.recoil = lerpf(rig.recoil,stroke,1.0-exp(-dt*63.0))
-	var recoil := Vector3(-.217,-.018,0)
+	var recoil:=Vector3(-.077,-.006,0)
 	match t.type:
-		"mortar": recoil = Vector3(-.21,-.278,0)
-		"arc": recoil = Vector3(0,-.13,0)
-		"winch": recoil = Vector3(-.246,-.07,0)
-		"flare": recoil = Vector3(-.038,-.041,0)
-	rig.head.position = rig.seat*base_lift + recoil.rotated(Vector3.UP,yaw)*rig.recoil
-	var pitch := .125 if t.type=="mortar" else (.064 if t.type!="arc" else 0.)
-	rig.head.rotation = Vector3(0,yaw,pitch*rig.recoil)
+		"mortar":recoil=Vector3(-.043,-.014,0)
+		"standpipe","watch","pitch":recoil=Vector3(-.029,-.009,0)
+		"rack":recoil=Vector3(-.121,-.037,0)
+	rig.head.position=rig.seat*base_lift+recoil.rotated(Vector3.UP,yaw)*rig.recoil
+	var pitch:=.105 if t.type=="mortar" else .046
+	rig.head.rotation=Vector3(0,yaw,pitch*rig.recoil)
+	if rig.mate:
+		var offset:=.581 if t.type=="pitch" else -.233
+		rig.mate.rotation.y=yaw+offset
 	if rig.drum and since<.39:
 		rig.drum.rotation.x += dt*18.*(1.-smoothstep(.06,.39,since))
 

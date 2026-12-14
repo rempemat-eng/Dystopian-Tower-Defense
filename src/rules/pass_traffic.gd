@@ -56,3 +56,10 @@ func barrier(g,e:Dictionary,next:float) -> float:
 				return line
 			closed = 1-arm
 	return next
+
+
+func reverse_limit(_map,distance:float)->float:
+	var limit:=-INF
+	for cut in cuts:
+		if distance>cut-STOP:limit=maxf(limit,cut+STOP)
+	return limit
