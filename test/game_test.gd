@@ -13,6 +13,7 @@ func _initialize() -> void:
 	_traffic()
 	_edge_targets()
 	_specialists()
+	_overlapping_slows()
 	_salvage()
 	_defeat()
 	_campaign()
@@ -151,7 +152,7 @@ func _specialists() -> void:
 	var damaged := g.enemies.filter(func(e): return e.hp < e.max_hp)
 	_check(g.events.size() == 1 and damaged.size() >= 2, "One mortar shot hits multiple vehicles")
 	g = _first_volley("mortar", 0)
-	_check(g.enemies.any(func(e): return e.id == 1), "Shockwave damages but does not eliminate the lead buggy")
+	_check(g.enemies.any(func(e): return e.id == 1), "Bell mouth damages but does not eliminate the lead buggy")
 	g = _first_volley("mortar", 1)
 	_check(not g.enemies.any(func(e): return e.id == 1), "Direct-hit bonus finishes the buggy")
 	g = _first_volley("arc", 0)
@@ -160,18 +161,18 @@ func _specialists() -> void:
 	_check(jump.jump and jump.x == g.events[0].tx and jump.z == g.events[0].tz,
 		"Chain starts at the first vehicle")
 	g = _first_volley("arc", 1)
-	_check(g.enemies.front().drag == 0.25, "Deep freeze slows by 75%")
+	_check(g.enemies.front().drag == 0.35, "Cold start slows by 65%")
 	g = _first_volley("winch", 0)
-	_check(g.enemies.front().marked == 5, "Recycler increases scrap marks")
+	_check(g.enemies.front().marked == 4, "Parts bin increases scrap marks")
 	g = _first_volley("winch", 1)
-	_check(g.enemies.front().marked == 2 and g.enemies.front().drag == 0.4, "Lockjaw trades scrap for slow")
+	_check(g.enemies.front().marked == 2 and g.enemies.front().drag == 0.4, "Vice grip trades scrap for slow")
 	g = _first_volley("flare", 0)
 	var before: int = g.enemies.front().hp
 	g.step(0.2)
 	_check(before - g.enemies.front().hp > g.towers[0].damage, "Beam gains damage on sustained focus")
 	g = _first_volley("flare", 1)
 	var target: Dictionary = g.enemies.front()
-	_check(target.max_hp - target.hp == g.towers[0].damage and g.towers[0].damage == 2 * g.towers[0].base_damage, "Sunrise starts focused")
+	_check(target.max_hp - target.hp == g.towers[0].damage and g.towers[0].damage == 2 * g.towers[0].base_damage, "First light starts focused")
 	g = _first_volley("repeater", 0, 9)
 	var rate: float = g.towers[0].rate
 	g = _first_volley("repeater", 1, 9)
@@ -291,3 +292,15 @@ func _campaign() -> void:
 		_check(resolved.size() == incoming and g.enemies.is_empty(), "Resolve wave %d" % wave)
 	_check(g.phase == "won" and g.water > 0 and g.remaining == 0, "Campaign can be won")
 	_check(not g.start_wave() and not g.sell(1), "Victory is terminal")
+
+func _overlapping_slows() -> void:
+	for order in [true,false]:
+		var enemy := {"type":"bike","slows":{},"slow":0.0,"drag":1.0}
+		if order: Game._slow(enemy,0.7,1.0)
+		Game._slow(enemy,0.35,0.25)
+		if not order: Game._slow(enemy,0.7,1.0)
+		_check(enemy.drag == 0.35 and enemy.slow == 0.25, "Only the strongest slow applies")
+		for tick in 15: Game._decay_slows(enemy)
+		_check(enemy.drag == 0.7 and is_equal_approx(enemy.slow,0.75), "Weaker slow continues for its remaining duration")
+		for tick in 45: Game._decay_slows(enemy)
+		_check(enemy.slow == 0 and enemy.drag == 1 and enemy.slows.is_empty(), "Expiry restores normal speed")

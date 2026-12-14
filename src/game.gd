@@ -4,6 +4,8 @@ const Map = preload("res://src/map.gd")
 const TICK := 1.0 / 60
 const START_SCRAP := 160
 const CLEAR_BONUS := 50
+const STANDARD_MARK := 2
+const PARTS_MARK := 4
 const WRECK_BASE := 24
 const WRECK_STEP := 4
 const WRECK_CAP := 44
@@ -22,7 +24,7 @@ const TYPES := {
 	},
 	"mortar": {
 		"name": "Stovepipe", "cost": 120, "range": 4.7, "damage": 48, "rate": 0.65,
-		"description": "Ground blast reaches buried crawlers. Misses gliders."
+		"description": "Blast hits buried Augers within 2.4 m. Misses gliders."
 	},
 	"winch": {
 		"name": "Tow hook", "cost": 100, "range": 4.1, "damage": 15, "rate": 1.45,
@@ -41,21 +43,32 @@ const PRICES := {
 	"winch": [95, 125], "flare": [110, 185]
 }
 
+# Damage per hit, cycles per second and radius in metres for levels 2 and 3.
+# Ratchet leans into cadence, Stovepipe into damage per volley, and the
+# glass gains a long sight line to hold a lock through a bend.
+const REFITS := {
+	"repeater": [[13,4.0,4.4],[18,5.0,4.8]],
+	"arc": [[23,1.4,4.2],[33,1.6,4.6]],
+	"mortar": [[80,0.72,5.0],[132,0.75,5.4]],
+	"winch": [[24,1.65,4.5],[34,2.0,5.1]],
+	"flare": [[10,5.5,4.7],[15,6.0,5.5]]
+}
+
 const BRANCHES := {
 	"repeater": [
-		{"name": "Redline", "description": "25% faster than a standard drive"},
+		{"name": "Redline", "description": "25% faster than Sky dish"},
 		{"name": "Sky dish", "description": "Gliders first, double damage"}
 	],
 	"arc": [
 		{"name": "Twin posts", "description": "Jumps 3 m from the first hit"},
-		{"name": "Cold start", "description": "Cuts ground speed 75% for 2.6 s"}
+		{"name": "Cold start", "description": "Ground speed -65% for 2.6 s"}
 	],
 	"mortar": [
 		{"name": "Bell mouth", "description": "Blast radius 2.4 to 3.6 m"},
 		{"name": "Peep sight", "description": "Double damage on direct hits"}
 	],
 	"winch": [
-		{"name": "Parts bin", "description": "Tag payout rises from 2 to 5"},
+		{"name": "Parts bin", "description": "Marks pay 4 instead of 2"},
 		{"name": "Vice grip", "description": "Cuts ground speed 60% for 2 s"}
 	],
 	"flare": [
@@ -124,12 +137,13 @@ static func stats(type: String, level: int, branch := 0) -> Dictionary:
 	var second:int = PRICES[type][0]
 	var third:int = PRICES[type][1]
 	var invested: int = base.cost + (second if level >= 2 else 0) + (third if level >= 3 else 0)
-	var base_damage := roundi(base.damage * [1.0, 1.65, 2.5][level - 1])
+	var lineup: Array = [base.damage,base.rate,base.range] if level == 1 else REFITS[type][level - 2]
+	var base_damage: int = lineup[0]
 	var result := {
-		"range": base.range + (level - 1) * 0.4,
+		"range": lineup[2],
 		"radius": 3.6 if branch==0 and level>1 else 2.4,
 		"base_damage": base_damage, "damage": base_damage, "max_damage": base_damage,
-		"rate": base.rate * (1 + (level - 1) * 0.12),
+		"rate": lineup[1],
 		"upgrade_cost": [second, third, 0][level - 1],
 		"refund": floori(invested * 0.65)
 	}
@@ -290,7 +304,7 @@ func _spawn() -> void:
 	var enemy := unit.duplicate()
 	enemy.merge({
 		"id": _next_id, "hp": hp, "max_hp": hp, "segment": 0, "distance": 0.0,
-		"slow": 0.0, "drag": 1.0, "marked": 0,
+		"slow": 0.0, "drag": 1.0, "slows": {}, "marked": 0,
 		"burrowed": false, "age": 0.0
 	}, true)
 	_next_id += 1
@@ -336,7 +350,7 @@ func _move() -> void:
 		if enemy.type == "crawler":
 			enemy.burrowed = fmod(enemy.age, 4.5) >= 3.0
 		var next: float = enemy.distance + enemy.speed * _speed_factor(enemy) * TICK
-		enemy.slow = maxf(0.0, enemy.slow - TICK)
+		if enemy.slow > 0: _decay_slows(enemy)
 		if enemy.type != "kite":
 			if not ahead.is_empty():
 				next = clampf(ahead.distance - _gap(enemy, ahead), enemy.distance, next)
@@ -379,7 +393,7 @@ func _target(tower: Dictionary) -> Dictionary:
 			if enemy.id == tower.lock:
 				return enemy
 		elif tower.type == "winch":
-			if enemy.marked < (5 if tower.branch == 0 else 2):
+			if enemy.marked < (PARTS_MARK if tower.branch == 0 else STANDARD_MARK):
 				return enemy
 		elif tower.type == "repeater" and tower.branch == 1:
 			if enemy.type == "kite":
@@ -424,9 +438,29 @@ func _shoot(tower: Dictionary) -> void:
 
 
 static func _slow(enemy: Dictionary, factor: float, seconds: float) -> void:
-	if enemy.type != "kite" and (enemy.slow <= 0 or factor <= enemy.drag):
+	if enemy.type == "kite":
+		return
+	# Each strength has an independent expiry. A short strong effect must
+	# never erase the remainder of a longer one. The strongest wins.
+	var expiry := maxf(seconds, enemy.slows.get(factor, 0.0))
+	enemy.slows[factor] = expiry
+	if factor <= enemy.drag:
 		enemy.drag = factor
-		enemy.slow = seconds
+		enemy.slow = expiry
+
+
+static func _decay_slows(enemy: Dictionary) -> void:
+	enemy.slow = 0.0
+	enemy.drag = 1.0
+	for factor in enemy.slows.keys():
+		var left:float = enemy.slows[factor] - TICK
+		if left <= 0.000001:
+			enemy.slows.erase(factor)
+		else:
+			enemy.slows[factor] = left
+			if factor < enemy.drag:
+				enemy.drag = factor
+				enemy.slow = left
 
 
 func _hit(tower: Dictionary, enemy: Dictionary, damage: int, show_shot := true, source := {}) -> void:
@@ -444,11 +478,11 @@ func _hit(tower: Dictionary, enemy: Dictionary, damage: int, show_shot := true, 
 				damage = tower.max_damage
 		"arc":
 			if tower.branch == 1:
-				_slow(enemy, 0.25, 2.6)
+				_slow(enemy, 0.35, 2.6)
 			else:
 				_slow(enemy, 0.5, 1.6)
 		"winch":
-			enemy.marked = maxi(enemy.marked, 5 if tower.branch == 0 else 2)
+			enemy.marked = maxi(enemy.marked, PARTS_MARK if tower.branch == 0 else STANDARD_MARK)
 			if tower.branch == 1:
 				_slow(enemy, 0.4, 2.0)
 			else:

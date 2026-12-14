@@ -134,6 +134,34 @@ func run():
 	press(KEY_SPACE)
 	await refresh()
 	check(app.game.scrap==160 and app.effects.is_empty() and app.game.towers[0].level==1,"Space starts clean game")
+	# Render and validate both choices and both post-purchase states on every chassis.
+	for type in app.game.TYPES:
+		for branch in 2:
+			app.new_run()
+			app.game.scrap=1000
+			app.game.build(site,type)
+			tap(Map.screen(site))
+			await refresh()
+			var branch_data:Dictionary=app.game.BRANCHES[type][branch]
+			var book:Font=app.overlay.book
+			check(book.get_string_size(branch_data.description,HORIZONTAL_ALIGNMENT_LEFT,-1,15).x<213, "Branch text fits "+type)
+			tap(center("upgrade" if branch==0 else "alternate"))
+			await refresh()
+			var tower:Dictionary=app.game.towers.back()
+			check(tower.level==2 and tower.branch==branch and app.rigs.instances[-2].find_child("Fittings",true,false)!=null, "Visible branch "+type)
+			tap(center("upgrade"))
+			await refresh()
+			check(tower.level==3 and not app.overlay.controls.has("upgrade") and app.rigs.instances[-2].level==3, "Final model "+type)
+	app.new_run()
+	# Two wrecks on the same pixel must collect front to back, once each.
+	for j in 2:
+		app.game.wrecks.append({"id":j,"x":0.0,"z":-5.25,"time":4.0,"angle":0.0,"value":24+4*j})
+	await refresh()
+	press(KEY_2)
+	tap(Map.screen(Vector2(0,-5.25)))
+	check(app.game.scrap==188 and app.game.wrecks.size()==1 and app.chosen=="arc","Topmost wreck wins over placement")
+	tap(Map.screen(Vector2(0,-5.25)))
+	check(app.game.scrap==212 and app.game.wrecks.is_empty(),"Underlying wreck still collectible")
 	app.sound.mute(true)
 	await create_timer(.25).timeout
 	print("Scene controls: %d checks, %d failed"%[checks,failed])

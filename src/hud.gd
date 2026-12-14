@@ -14,7 +14,7 @@ const GOLD = Color("ffc350")
 const ORANGE = Color("ff8337")
 const ICE = Color("60e1e6")
 const TYPES = ["repeater","arc","mortar","winch","flare"]
-const TIPS = ["Rapid fire","Slow","Blast","Tag for scrap","Heat"]
+const TIPS = ["Rapid fire","Slow","Blast","Mark for scrap","Heat"]
 @onready var app = get_parent()
 var controls := {}
 var game
@@ -92,6 +92,7 @@ const BEHAVIOR = [
 	"One crossing drains the entire depot."
 ]
 
+# Read the values from the same snapshots used in simulation.
 func _draw():
 	game = app.game
 	controls.clear()
@@ -246,7 +247,9 @@ func workshop(t:Dictionary):
 		if t.level<3:
 			nut(x+w-45,658,7,GOLD)
 			label(x+w-34,664,str(t.upgrade_cost),17,GOLD if game.scrap>=t.upgrade_cost else ORANGE)
-		label(x+64,684,path.description,15,PAPER,-1,book)
+		var detail:String = path.description
+		if t.level>1: detail="Keeps %s    /    %s"%[path.name,detail]
+		label(x+64,684,detail,15,PAPER,-1,book)
 		label(x+64,703,performance(Game.stats(t.type,mini(3,t.level+1),branch)),16,SUB,-1,book)
 	plate("sell",Rect2(841,641,87,34),Color("62373a"),EDGE)
 	label(841,664,"SELL  +%d"%t.refund,16,PAPER,87)
@@ -257,6 +260,7 @@ func hint():
 	var key:=hit(app.cursor)
 	var msg: String = ""
 	var tint:=PAPER
+	var wreck:Dictionary = app.wreck_at(app.cursor)
 	if key.begins_with("enemy"):
 		var id:=int(key.right(1))
 		var spec:Dictionary=Game.CONVOY.values()[id]
@@ -279,6 +283,9 @@ func hint():
 		msg="Double all fire rates for 5 s    /    Once per wave"
 	elif key=="sell":
 		msg="Recover 65% of the tower and its upgrades, rounded down"
+	elif wreck and not app.dragging:
+		msg="Take %d scrap now    /    %.1f s left    /    Pays 12 on timeout or wave end"%[wreck.value,wreck.time]
+		tint=GOLD
 	elif app.chosen!="" and app.on_board(app.cursor):
 		var point:=Map.ground(app.cursor)
 		if game.can_build(point):
@@ -291,13 +298,13 @@ func hint():
 	elif app.duration>0:
 		msg=app.notice
 		tint=GOLD
-	elif game.phase=="build" and game.wave==1 and game.towers.size()==1 and app.selected<0:
+	elif game.phase=="build" and game.wave==1 and game.towers.size()<=1 and app.selected<0:
 		msg="Protect the water depot.   Drag a tower onto open ground to build."
 	if msg:
 		var w:=font.get_string_size(msg,HORIZONTAL_ALIGNMENT_LEFT,-1,18).x+40
 		slab(Rect2(640-w/2,591,w,33),Color("1b1821f2"))
 		label(0,614,msg,18,tint,1280)
-	if app.wave_intro>0:
+	if app.wave_intro>0 and game.phase=="wave":
 		var slide:=sin(PI*.5*clampf(minf(app.wave_intro,1.55-app.wave_intro)/.24,0,1))
 		var y:float=-6+slide*68
 		if y<=45:return

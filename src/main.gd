@@ -102,12 +102,12 @@ func _process(delta):
 		game.events.clear()
 		if old_phase!=game.phase:
 			if game.phase=="build":
-				note("Wave %02d clear     +%d scrap     /     Includes %d for the road" % [game.wave-1,earned()-wave_income,Game.CLEAR_BONUS],"clear")
+				note("Wave %02d clear     +%d scrap     /     Includes %d clear bonus" % [game.wave-1,earned()-wave_income,Game.CLEAR_BONUS],"clear")
 			else:
 				modal = game.phase
 				sound.play(modal)
 		rigs.sync(game,clock)
-	var preview_type := chosen if modal=="" and on_board(cursor) else ""
+	var preview_type := chosen if modal=="" and on_board(cursor) and (dragging or not wreck_at(cursor)) else ""
 	var pos := Map.ground(cursor)
 	rigs.preview(preview_type,pos,preview_type!="" and game.can_build(pos))
 	ground.queue_redraw()
@@ -213,16 +213,25 @@ func action(key:String):
 		"close": cancel()
 		"repeater","arc","mortar","winch","flare": choose(key)
 
+func wreck_at(p:Vector2) -> Dictionary:
+	# Later wrecks are painted on top. Hit testing must agree when two
+	# vehicles break down at almost the same place.
+	for i in range(game.wrecks.size()-1,-1,-1):
+		var w := game.wrecks[i]
+		if p.distance_squared_to(Map.screen(Vector2(w.x,w.z))) < 22*22:
+			return w
+	return {}
+
 func click(p:Vector2,placing_only:=false):
 	var key:String = overlay.hit(p)
 	if key!="" and not placing_only:
 		action(key)
 		return
 	if modal!="" or not on_board(p): return
-	for w in game.wrecks:
-		if not placing_only and p.distance_to(Map.screen(Vector2(w.x,w.z)))<22:
-			game.collect(w.id)
-			return
+	var wreck := wreck_at(p)
+	if not placing_only and wreck:
+		game.collect(wreck.id)
+		return
 	if chosen!="":
 		var pos := Map.ground(p)
 		if game.build(pos,chosen):

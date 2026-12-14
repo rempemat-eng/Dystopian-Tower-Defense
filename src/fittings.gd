@@ -70,7 +70,7 @@ static func _repeater(p: Props, branch: int) -> void:
 				p.box(Vector3(-.36 + i*.185,.705,z), Vector3(.083,.09,.30), IRON)
 			p.box(Vector3(.01,.742,.16*side), Vector3(.82,.055,.118), ORANGE)
 	else:
-		# Skywatch's shallow tracking dish and receiver arm.
+		# Sky dish's shallow tracking dish and receiver arm.
 		var hub := Vector3(-.28,.99,0)
 		var aim := Vector3(.51,.86,0).normalized()
 		_brace(p, Vector3(-.34,.61,0), hub, .18, PETROL)
@@ -82,7 +82,7 @@ static func _repeater(p: Props, branch: int) -> void:
 
 static func _arc(p: Props, branch: int) -> void:
 	if branch == 0:
-		# Chain Arc gets two offset copper relay terminals.
+		# Twin posts gets two offset copper relay terminals.
 		for side in [-1.0, 1.0]:
 			var offset := Vector3(.6*side,0,.25*side)
 			_brace(p, Vector3(0,.16,0), offset + Vector3.UP*.51, .18, RED)
@@ -94,7 +94,7 @@ static func _arc(p: Props, branch: int) -> void:
 			_shaft(p, base + Vector3.UP*.39, base + Vector3.UP*.59, .231, RED, .26)
 			_shaft(p, base + Vector3.UP*.59, base + Vector3.UP*.72, .26, GOLD, .105)
 	else:
-		# Deep Freeze's crown of ice, leaving the central coil exposed.
+		# Cold start's crown of ice, leaving the central coil exposed.
 		for i in 6:
 			var angle := TAU * i / 6
 			var h := .84 if i%2 else 1.13
@@ -108,14 +108,14 @@ static func _mortar(p: Props, branch: int) -> void:
 	var aim := Vector3(.505,.863,0).normalized()
 	var lip := Vector3(-.15,.31,0) + aim*.96
 	if branch == 0:
-		# Shockwave's flared blast baffle sits outside the glowing mouth.
+		# Bell mouth's flared blast baffle sits outside the glowing mouth.
 		_rim(p, lip - aim*.17, aim, .648, .19, RED)
 		_rim(p, lip, aim, .748, .148, ORANGE)
 		for i in 4:
 			var dir := Vector3.BACK.rotated(aim, i*PI*.5)
 			_brace(p, lip + dir*.51, lip + dir*.82, .125, IRON)
 	else:
-		# Dead Center's raised, open reticle on a rear sight rail.
+		# Peep sight's raised, open reticle on a rear sight rail.
 		var center := Vector3(-.479,1.28,0)
 		_brace(p, Vector3(-.49,.265,0), center, .175, PETROL)
 		_rim(p, center, aim, .362, .112, WHITE)
@@ -127,7 +127,7 @@ static func _mortar(p: Props, branch: int) -> void:
 
 static func _winch(p: Props, branch: int) -> void:
 	if branch == 0:
-		# Recycler's rear hopper with loose scrap and enamel safety stripes.
+		# Parts bin's rear hopper with loose scrap and enamel safety stripes.
 		p.box(Vector3(-.764,.382,0), Vector3(.574,.467,1.15), RED)
 		p.box(Vector3(-.764,.61,0), Vector3(.61,.088,1.19), ORANGE)
 		p.box(Vector3(-.764,.653,0), Vector3(.47,.047,1.01), IRON)
@@ -136,7 +136,7 @@ static func _winch(p: Props, branch: int) -> void:
 				STEEL if i != 1 else GOLD, .65*i-.4)
 			p.box(Vector3(-1.052,.429,-.387+i*.38), Vector3(.046,.31,.155), GOLD)
 	else:
-		# Lockjaw's two long pincers flank the hanging magnet.
+		# Vice grip's two long pincers flank the hanging magnet.
 		for side in [-1.0, 1.0]:
 			var knuckle := Vector3(.852,.594,.527*side)
 			_brace(p, Vector3(.949,1.27,0), knuckle, .161, MINT)
@@ -148,7 +148,7 @@ static func _flare(p: Props, branch: int) -> void:
 	var axis := Vector3(.548,.836,0).normalized()
 	var center := Vector3(-.056,.55,0) + axis*.289
 	if branch == 0:
-		# Red-orange collector petals frame White Heat's golden reflector.
+		# Red-orange collector petals frame Petal array's golden reflector.
 		for i in 8:
 			var dir := Vector3.BACK.rotated(axis, TAU*i/8)
 			var root := center + dir*.58 - axis*.12
@@ -156,7 +156,7 @@ static func _flare(p: Props, branch: int) -> void:
 			_shaft(p, root, outer, .13, RED, .164, 5)
 			_shaft(p, outer, outer + dir*.103 + axis*.11, .164, ORANGE, .082, 5)
 	else:
-		# Sunrise's folding photovoltaic wings, white rims and mint bus bars.
+		# First light's folding photovoltaic wings, white rims and mint bus bars.
 		for side in [-1.0, 1.0]:
 			var z: float = .75*side
 			p.box(Vector3(-.214,.558,z), Vector3(.818,.132,.481), WHITE)
