@@ -26,3 +26,5 @@ Wrecks start at 6 scrap. Every passing light ground vehicle adds 4 up to 22. Int
 ## Checks and builds
 
 Run `bash test/check.sh` with Godot on PATH. See [Mac export instructions](tools/README.md) for universal builds. Engine and font notices live in `GODOT-NOTICES.txt` and `art/fonts/`.
+
+See the [0.4 report and screenshots](REVIEW.md), [design audit](AUDIT.md) and [one-page campaign proposal](PLAN.md).
