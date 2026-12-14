@@ -3,8 +3,8 @@ extends Node2D
 const Map = preload("res://src/map.gd")
 const Game = preload("res://src/game.gd")
 @onready var app = get_parent()
-const ICE = Color("79fff0")
-const GOLD = Color("ffbe50")
+const ICE = Color("85d4c5")
+const GOLD = Color("eac05c")
 const FONT = preload("res://art/fonts/barlow-condensed.ttf")
 
 # Retain the CanvasItem between changes. Idle pointers otherwise force
@@ -29,9 +29,9 @@ func _draw():
 	if app.modal!="": return
 	if game.restriction=="pad":
 		var p:=Map.screen(game.map.sites[1])
-		draw_circle(p,26,Color("24151ed5"))
+		draw_circle(p,26,Color("171b1dd5"))
 		for side in [-1,1]:
-			draw_line(p+Vector2(-15,-14*side),p+Vector2(15,14*side),Color("ff9141"),6)
+			draw_line(p+Vector2(-15,-14*side),p+Vector2(15,14*side),Color("e98051"),6)
 		draw_string(FONT,p+Vector2(-37,42),"02  CLOSED",HORIZONTAL_ALIGNMENT_CENTER,74,16,GOLD)
 	if game.phase=="build" and "k" in game.waves[game.wave-1].formation:
 		_flight_path(game.wave)
@@ -43,7 +43,7 @@ func _draw():
 				var center:=Map.screen(game.map.road[valve])
 				_range(center,game.spill_radius(true),ICE,false)
 				var pos:=center+Vector2(-76,59)
-				draw_rect(Rect2(pos,Vector2(152,23)),Color("33232a"))
+				draw_rect(Rect2(pos,Vector2(152,23)),Color("242d2d"))
 				draw_string(FONT,pos+Vector2(0,17),"VALVE   /   %s m    •    %s s"%[game.spill_radius(true),game.spill_seconds(true)],HORIZONTAL_ALIGNMENT_CENTER,152,16,ICE)
 			else:
 				_range(app.cursor-position,game.spill_radius(false),ICE if game.map.spill_site(point) else Color("ff4b48"),false)
@@ -86,11 +86,11 @@ func _range(p:Vector2,radius:float,c:Color,clip:bool,lob:=false):
 		if reach<radius: blocked=true
 		points.append(p+dir*reach*Map.pixels())
 	if not Geometry2D.triangulate_polygon(points).is_empty():
-		draw_colored_polygon(points,Color(c,.12))
+		draw_colored_polygon(points,Color(c,.08))
 	if stripes:
-		draw_multiline(stripes,Color("241a24"),4.)
+		draw_multiline(stripes,Color("171d20"),4.)
 		draw_multiline(stripes,Color("ffe256") if safe else GOLD,2.)
-	if safe: draw_polyline(points,Color("241a24"),5)
+	draw_polyline(points,Color("171d20",1. if safe else .78),5 if safe else 4)
 	draw_polyline(points,c,2)
 	draw_set_transform(p,0,Vector2(1,.75))
 	if blocked: draw_arc(Vector2.ZERO,radius*Map.pixels().x,0,TAU,100,Color(c,.45),1.)
@@ -110,11 +110,11 @@ func _flight_path(wave:int):
 		var a:=Map.screen(path[i])
 		var dir:=a.direction_to(Map.screen(path[i+1]))
 		var b:=a+dir*9.
-		draw_line(a,b,Color("3d283a90"),4)
-		draw_line(a,b,Color("fff2ada0"),2)
+		draw_line(a,b,Color("192223bd"),4)
+		draw_line(a,b,Color("f7eacec7"),2)
 		if i%18==1:
 			for side in [-1,1]:
-				draw_line(b,b-10*dir+dir.orthogonal()*6*side,Color("ffe475"),2)
+				draw_line(b,b-10*dir+dir.orthogonal()*6*side,Color("ecc977"),2)
 	var pos:=Map.screen(path[28])+Vector2(-42,-33)
-	draw_rect(Rect2(pos,Vector2(87,21)),Color("382435"))
+	draw_rect(Rect2(pos,Vector2(87,21)),Color("202728"))
 	draw_string(FONT,pos+Vector2(0,16),"GLIDERS   »",HORIZONTAL_ALIGNMENT_CENTER,87,15,GOLD)

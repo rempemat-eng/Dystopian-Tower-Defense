@@ -25,18 +25,18 @@ func advance(time:float):
 			var f := fmod(time*.48+i*.38,1.)
 			pos = Vector3(14.+3.05*cos(3.1*i+f*.51),.09,-1.+1.64*sin(1.34*i+f*.26))
 			shape = Vector3(.09+sin(f*PI)*.33,.015,.049)
-			color = Color(.49,1.,.89,.48*sin(f*PI))
+			color = Color(.52,.84,.81,.41*sin(f*PI))
 		elif i<24:
 			var f := fmod(time*.65+i*.276,1.)
 			var oven := Vector2(-1.8,-9.23) if i%2 else Vector2(13.8,-5.64)
 			pos = Vector3(oven.x-.19+.27*cos(i*1.45)+f*f*1.07,1.31+f*1.46,oven.y+.25+sin(i*3.5)*.26)
 			shape = Vector3(.056,.082,.044)
-			color = Color(1,.43,.09,1.-f)
+			color = Color(.91,.47,.18,1.-f)
 		else:
 			var f := fmod(time*.17+i*.21,1.)
 			pos = Vector3(fmod(i*19.13,55.)-29+f*7,.18+.23*f,sin(i*2.27)*12+.19*sin(f*PI))
 			shape = Vector3(.11+.42*f,.024,.016)
-			color = Color(1,.63,.38,.42*sin(f*PI))
+			color = Color(.91,.71,.53,.38*sin(f*PI))
 		multimesh.set_instance_transform(i,Transform3D(Basis.from_scale(shape),pos))
 		multimesh.set_instance_color(i,color)
 	_advance_veils(time)
@@ -86,13 +86,13 @@ static func _drift(i:int,phase:float) -> Vector2:
 func _advance_veils(time:float):
 	for i in WINDBEDS.size():
 		var phase := _phase(i,time)
-		var alpha := .22*sin(phase*PI)
+		var alpha := .15*sin(phase*PI)
 		var p := _drift(i,phase)
 		for j in veil_count:
 			var center := Vector3(p.x-j*.38,.19+.03*j,p.y+.31*sin(phase*3.+j*3.5+i))
 			var shape := Vector3(1.45+.77*j+phase,1.,.16+.23*j+.22*phase)
 			var yaw := .07*sin(i+phase*1.45 + float(j)*.22)
 			var basis := Basis.from_scale(shape).rotated(Vector3.UP,yaw)
-			var tint := Color(1.,.74,.39,alpha*(1.-.23*j))
+			var tint := Color(.85,.71,.51,alpha*(1.-.23*j))
 			veils.multimesh.set_instance_transform(i*veil_count+j,Transform3D(basis,center))
 			veils.multimesh.set_instance_color(i*veil_count+j,tint)

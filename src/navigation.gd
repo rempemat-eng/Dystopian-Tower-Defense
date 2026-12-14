@@ -4,10 +4,12 @@ extends Node2D
 const Map=preload("res://src/map.gd")
 const Recovery=preload("res://src/rules/recovery.gd")
 const TYPE=preload("res://art/fonts/barlow-900.ttf")
-const STEEL:=Color("262129")
-const RIM:=Color("98674a")
-const GOLD:=Color("ffbf4b")
-const PAPER:=Color("fff0ca")
+const STEEL:=Color("1a2224")
+const RIM:=Color("697472")
+const GOLD:=Color("eac05c")
+const PAPER:=Color("ebe9df")
+const WARNING:=Color("ef9a7f")
+const RUST:=Color("814034")
 @onready var app=get_parent()
 var calls: Array[Dictionary]=[]
 var _frame:=Rect2()
@@ -50,7 +52,7 @@ func _watch(g,z:float):
 	# Keep the centre of the top rail clear for wave and tide announcements.
 	var board:=Rect2(0,83*z,1280,720-158*z)
 	for fx in app.effects:
-		if fx.kind=="leak":_cue("LEAK",fx,board,Color("ff885f"))
+		if fx.kind=="leak":_cue("LEAK",fx,board,WARNING)
 	for wreck in g.wrecks:
 		if wreck.owner<0:
 			if g.contested(wreck):_cue("AT RISK",wreck,board,GOLD)
@@ -59,7 +61,7 @@ func _watch(g,z:float):
 		_cue(title,wreck,board,GOLD)
 	var end:float=g.map.distances.back()
 	for e in g.enemies:
-		if e.type=="boss":_cue("BOSS",e,board,Color("ff885f"))
+		if e.type=="boss":_cue("BOSS",e,board,WARNING)
 		elif end-e.distance<e.speed*3.*(g.map.glide_ratio(g.wave) if e.type=="kite" else 1.):
 			_cue("DEPOT",e,board,PAPER)
 		elif e.type=="kite":_cue("GLIDER",e,board,PAPER)
@@ -129,11 +131,16 @@ func _draw():
 		if side>0:draw_line(p-Vector2(0,6),p+Vector2(0,6),ink,2)
 	var label:="FIT" if _hover and absf(app.cursor.x-center.x)<_frame.size.x*.23 else "%d%%"%_last
 	draw_string(TYPE,center+Vector2(-25,6),label,HORIZONTAL_ALIGNMENT_CENTER,50,16,PAPER)
+	var contrast:bool=app.prefs.colorblind
 	for cue in calls:
-		var ink:Color=PAPER if cue.rect.has_point(app.cursor) else cue.tint
+		# Labels and arrows remain informative without colour. A filled flag
+		# distinguishes a boss or actual leak from a pending claim in mono.
+		var urgent:bool=cue.tint==WARNING
+		var ink:Color=Color.WHITE if contrast else (PAPER if cue.rect.has_point(app.cursor) else cue.tint)
 		_plate(cue.rect,ink)
+		if urgent:draw_rect(Rect2(cue.rect.position+Vector2(2,2),Vector2(19,20)),PAPER if contrast else RUST)
 		var p:Vector2=cue.rect.position+Vector2(12,12)
 		var d:Vector2=cue.dir
-		draw_colored_polygon(PackedVector2Array([p+d*7,p-d*4+d.orthogonal()*5,p-d*4-d.orthogonal()*5]),ink)
+		draw_colored_polygon(PackedVector2Array([p+d*7,p-d*4+d.orthogonal()*5,p-d*4-d.orthogonal()*5]),STEEL if urgent and contrast else ink)
 		var nameplate:String=cue.title+(" %d"%cue.count if cue.count>1 else "")
 		draw_string(TYPE,p+Vector2(9,5),nameplate,HORIZONTAL_ALIGNMENT_CENTER,58,14,ink)

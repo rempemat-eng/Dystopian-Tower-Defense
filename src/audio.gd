@@ -31,6 +31,8 @@ const COMBAT := ["repeater", "arc", "mortar", "flare", "winch", "kill", "pulse"]
 const ROAD := ["jam", "shunt", "plate", "crush", "strip", "tow", "drop", "rush", "scour", "returned"]
 
 var _clips: Dictionary[String, AudioStreamWAV] = {}
+# A second take on the same cue keeps the rotary train on Ratchet's cooldown.
+var _rotary: AudioStreamWAV
 var _players: Array[AudioStreamPlayer] = []
 var _alerts: Dictionary[String, AudioStreamPlayer] = {}
 # Only one warning can occupy the listener's foreground. The gap is
@@ -269,7 +271,7 @@ func _follow(cue: String, owner: int, elapsed: float, speed: float) -> void:
 		_owner = owner
 
 
-func play(cue: String) -> void:
+func play(cue: String, branch := -1) -> void:
 	var now := Time.get_ticks_msec()
 	if _muted or _effects_level == 0 or not _clips.has(cue) or now < _next.get(cue, 0):
 		return
@@ -287,7 +289,7 @@ func play(cue: String) -> void:
 			_next[cue] = now + COOLDOWN_MS.get(cue, 50)
 			if cue in HORNS:
 				_horn_wait = _clips[cue].get_length() + ALERT_GAP
-			player.stream = _clips[cue]
+			player.stream = _rotary if cue == "repeater" and branch == 0 else _clips[cue]
 			player.pitch_scale = _rng.randf_range(0.92, 1.07) if battle else 1.0
 			player.play()
 			return
@@ -305,20 +307,22 @@ func _controls() -> void:
 
 	# Air brake, heavy landing, then the latch.
 	_air(0, 3300, .23, .24)
-	_tone(.06, 190, 53, .39, .42)
-	_plate(.064, 286, .31, .23)
+	_knock(.06, 96, .39, .235)
+	_plate(.064, 286, .31, .204)
+	_knock(.097, 148, .186, .135)
 	_tick(.201, 700, .27)
 	_tick(.238, 1100, .2)
 	_finish("build")
 
-	# Three steps of the hoist, with a long bright final lock.
-	_tick(0, 420, .29)
-	_plate(.067, 338, .19, .22)
-	_tick(.138, 680, .25)
-	_plate(.18, 489, .19, .24)
-	_tone(.21, 192, 491, .26, .13)
-	_plate(.279, 729, .59, .24)
-	_tone(.281, 147, 124, .34, .23)
+	# The chain bites three teeth, then the carriage drops into its socket.
+	_knock(0, 176, .21, .111)
+	for at in [0., .092, .165]:
+		_tick(at, 713, .185)
+		_knock(at + .022, 369, .083, .097)
+	_air(.181, 1130, .26, .17)
+	_plate(.279, 729, .59, .209)
+	_knock(.281, 111, .34, .236)
+	_plate(.328, 314, .29, .108)
 	_finish("upgrade")
 
 	_air(0, 1600, .27, .26)
@@ -356,43 +360,68 @@ func _controls() -> void:
 
 
 func _road() -> void:
-	_air(0, 2530, .071, .26)
-	_tone(0, 231, 68, .116, .17)
-	_tick(.036, 650, .103)
-	_finish("repeater")
+	# Ratchet. The case skips off the base 104 ms after the flash.
+	for rotary in [false, true]:
+		_air(0, 4180, .036, .25)
+		_knock(0, 139 if rotary else 174, .126, .193 if rotary else .126)
+		_air(.012, 1160, .117, .208 if rotary else .162)
+		if rotary:
+			# A coarse clutch catches and spins down between bursts.
+			for i in 4:
+				_knock(.035 + .014 * i + .002 * i * i, 366, .042, .133 - .015 * i)
+		else:
+			_plate(.039, 517, .078, .084)
+		_plate(.104, 1760, .067, .061)
+		if rotary:
+			_rotary = _record()
+		else:
+			_finish("repeater")
 
-	_air(0, 3900, .067, .17)
-	_tone(0, 1250, 103, .151, .104)
-	_tone(.023, 928, 131, .192, .076)
-	_air(.063, 2670, .081, .118)
+	# Transformer contactor. Two line harmonics under a broken crackle.
+	_knock(0, 281, .116, .109)
+	_tone(.012, 100, 100, .201, .104)
+	_tone(.012, 300, 300, .143, .041)
+	for at in [.009, .012, .019, .033, .071, .074, .103]:
+		_air(at, 5700, .029, .208 - at)
+	_air(.068, 1730, .125, .123)
 	_finish("arc")
 
-	_air(0, 1340, .31, .39)
-	_tone(0, 125, 40, .44, .38)
-	_plate(.04, 171, .23, .11)
-	_tone(.151, 91, 43, .28, .095)
+	# The hit is immediate. The baseplate answers, then ash and loose grit.
+	_air(0, 3570, .127, .341)
+	_knock(0, 91, .44, .254)
+	_tone(.004, 88, 46, .384, .195)
+	_plate(.044, 217, .194, .15)
+	_air(.071, 845, .34, .251)
+	_knock(.116, 174, .186, .094)
+	for at in [.134, .173, .236, .259]:
+		_air(at, 2310, .055, .083)
 	_finish("mortar")
 
-	_tone(0, 393, 114, .21, .12)
-	for i in 4:
-		_tick(.032 * i, 830 - 77 * i, .18 - .022 * i)
-	_plate(.127, 183, .18, .099)
+	# Winch. Teeth accelerate, the line takes load and the brake catches.
+	_knock(0, 168, .171, .131)
+	for at in [.006, .052, .091, .126, .153]:
+		_tick(at, 608, .133)
+	_plate(.17, 315, .108, .199)
+	_knock(.173, 156, .114, .119)
+	_air(.181, 1280, .106, .123)
 	_finish("winch")
 
-	_air(0, 3900, .084, .21)
-	_air(.026, 1030, .29, .28)
-	_tone(.013, 288, 643, .239, .084)
+	# A pair of opposed shutter blades bracket a brief hiss of hot dust.
+	_tick(0, 1187, .147)
+	_knock(.005, 438, .071, .074)
+	_air(.016, 2700, .169, .194)
+	_air(.051, 4730, .129, .113)
+	_knock(.095, 723, .086, .061)
 	_finish("flare")
 
-	# Rupture, loose glass and the last two pieces bouncing out of sight.
-	_air(0, 3100, .19, .36)
-	_tone(0, 128, 48, .4, .28)
-	_air(.056, 580, .41, .26)
-	_plate(.073, 406, .21, .095)
-	_tick(.123, 1947, .119)
-	_tick(.162, 1303, .107)
-	_plate(.239, 873, .12, .068)
-	_plate(.374, 346, .22, .046)
+	# Engine mounts tear. A door lands on its hinges, then glass scatters.
+	_air(0, 3100, .148, .312)
+	_knock(0, 115, .321, .199)
+	_air(.039, 581, .298, .178)
+	_plate(.074, 347, .21, .123)
+	_knock(.081, 168, .213, .081)
+	for at in [.123, .136, .178, .214, .289]:
+		_tick(at, _rng.randf_range(1300, 2590), .155 - .38 * at)
 	_finish("kill")
 
 	# Falling water pressure and a distant siren.
@@ -422,7 +451,8 @@ func _traffic() -> void:
 	_plate(0, 168, .26, .25)
 	_tick(.052, 727, .22)
 	_air(.09, 730, .56, .31)
-	_tone(.126, 422, 153, .33, .103)
+	_knock(.126, 167, .33, .104)
+	_knock(.188, 253, .155, .066)
 	_finish("tow")
 
 	# Slack chain falls in a loose pile.
@@ -434,7 +464,7 @@ func _traffic() -> void:
 	_finish("drop")
 
 	# Crushed salvage folds in two beats, then scatters down the shoulder.
-	_tone(0, 149, 44, .5, .33)
+	_knock(0, 99, .401, .185)
 	_air(.009, 1060, .42, .31)
 	_plate(.032, 175, .24, .23)
 	_plate(.153, 278, .35, .19)
@@ -448,8 +478,10 @@ func _traffic() -> void:
 	_horn(.202, 323, 317, .159, .087)
 	_finish("jam")
 
-	_tone(0, 197, 63, .167, .2)
-	_plate(.024, 222, .128, .106)
+	# Buffers compress, the frame buckles and a tyre drags.
+	_knock(0, 112, .206, .194)
+	_plate(.024, 222, .128, .096)
+	_knock(.066, 181, .139, .083)
 	_air(.074, 550, .22, .164)
 	_finish("shunt")
 
@@ -466,7 +498,8 @@ func _traffic() -> void:
 	_horn(.336, 119, 201, .58, .101)
 	_finish("rush")
 
-	_plate(0, 471, .307, .19)
+	_knock(0, 176, .165, .107)
+	_plate(0, 471, .307, .149)
 	_plate(.033, 556, .184, .104)
 	_tick(.128, 710, .109)
 	_finish("plate")
@@ -547,8 +580,8 @@ func _exchange_cues() -> void:
 	# A relay closes. The rail rings under the pole, then down the track.
 	_tick(0, 937, .235)
 	_plate(.041, 338, .17, .16)
-	_tone(.045, 103, 64, .388, .27)
-	_tone(.066, 667, 439, .296, .091)
+	_knock(.045, 97, .388, .177)
+	_tone(.066, 667, 663, .296, .061)
 	_tick(.127, 426, .14)
 	_finish("pulse")
 
@@ -619,6 +652,29 @@ func _plate(at: float, hz: float, length: float, gain: float) -> void:
 	_tone(at, hz * 2.73, hz * 2.73, length * .38, gain * .34)
 
 
+# A damped casing struck once, then excited by friction in the joint.
+# The pole radius follows the pitch, so heavy parts ring for longer.
+# This runs only when baking the mono clips, never on the audio thread.
+func _knock(at: float, hz: float, length: float, gain: float) -> void:
+	var start := int(RATE * at)
+	var count := int(RATE * length)
+	_mix.resize(maxi(_mix.size(), start + count))
+	var angle := TAU * hz / RATE
+	var radius := exp(-angle / 6.0)
+	var ring := 2.0 * radius * cos(angle)
+	var drag := radius * radius
+	var drive := sin(angle) * sqrt(6.0 * (1.0 - drag))
+	var decay := exp(-6.0 / count)
+	var previous := -sin(angle) / radius
+	var sample := 0.0
+	for i in count:
+		var next := ring * sample - drag * previous + _rng.randf_range(-drive, drive)
+		previous = sample
+		sample = next
+		_mix[start + i] += gain * sample
+		gain *= decay
+
+
 func _tone(at: float, hz: float, end: float, length: float, gain: float) -> void:
 	var start := int(RATE * at)
 	var count := int(RATE * length)
@@ -660,6 +716,10 @@ func _horn(at: float, hz: float, end: float, length: float, gain: float) -> void
 
 
 func _finish(cue: String) -> void:
+	_clips[cue] = _record()
+
+
+func _record() -> AudioStreamWAV:
 	var pcm := PackedByteArray()
 	pcm.resize(_mix.size() * 2)
 	for i in _mix.size():
@@ -668,5 +728,5 @@ func _finish(cue: String) -> void:
 	clip.format = AudioStreamWAV.FORMAT_16_BITS
 	clip.mix_rate = RATE
 	clip.data = pcm
-	_clips[cue] = clip
 	_mix.clear()
+	return clip

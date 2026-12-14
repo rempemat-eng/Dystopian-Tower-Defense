@@ -49,6 +49,7 @@ run_suite test/hud_alert_test.gd
 run_suite test/effect_pool_test.gd
 run_suite test/dock_test.gd
 run_suite test/fx_test.gd
+run_suite test/physical_fx_test.gd
 run_suite test/readability_test.gd
 run_suite test/chart_test.gd
 run_suite test/model_test.gd
@@ -71,6 +72,7 @@ run_suite test/balance_test.gd
 run_suite test/kiln_balance_test.gd
 run_suite test/transfer_test.gd
 run_suite test/audio_test.gd
+run_suite test/foley_test.gd
 run_suite test/profile_test.gd
 run_suite test/progression_test.gd
 run_suite test/route_test.gd

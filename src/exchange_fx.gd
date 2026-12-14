@@ -2,9 +2,9 @@ extends RefCounted
 ## Salt Exchange signals share the main canvas, its projection and label slots.
 const Map = preload("res://src/map.gd")
 const Recovery = preload("res://src/rules/recovery.gd")
-const CONTACT := Color("44ffb7")
-const CORE := Color("ceffee")
-const COIL := Color("0d584e")
+const CONTACT := Color("eac068")
+const CORE := Color("ede2c7")
+const COIL := Color("4d5050")
 
 
 static func count_text(tower: Dictionary) -> String:

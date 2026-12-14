@@ -4,6 +4,7 @@ render_mode unshaded;
 // The dither belongs to the enamel. Keep the silhouette at native resolution.
 uniform int detail = 2;
 uniform float dusk : hint_range(0.,1.) = 0.;
+uniform float cell = 1.;
 
 void fragment() {
 	vec4 tex = texture(TEXTURE, UV);
@@ -13,8 +14,7 @@ void fragment() {
 	// Blue-black iron in shade, warm sun on the exposed faces.
 	paint = paint * (vec3(.77,.79,.80)+paint*vec3(.28,.23,.16));
 	paint += vec3(.014,.026,.032) - .042;
-	float cell = max(1.,round(1./(1280.*TEXTURE_PIXEL_SIZE.x)));
-	vec2 grid = floor(UV/(TEXTURE_PIXEL_SIZE*cell));
+	vec2 grid = floor(FRAGCOORD.xy/cell);
 	float tooth = mod(grid.x + grid.y,2.)*.25-.125;
 	vec3 hue = floor(paint*40.+.5+tooth)/40.;
 	if (detail > 0) {

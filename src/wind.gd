@@ -5,11 +5,11 @@ const Map=preload("res://src/map.gd")
 const Game=preload("res://src/game.gd")
 const FONT=preload("res://art/fonts/barlow-condensed.ttf")
 const HEAVY=preload("res://art/fonts/barlow-900.ttf")
-const INK:=Color("1a1d2a")
-const LIME:=Color("d5f765")
-const ICE:=Color("98faff")
-const CHALK:=Color("fff6ce")
-const SLATE:=Color("504453")
+const INK:=Color("191f20")
+const LIME:=Color("e9c975")
+const ICE:=Color("9cdbd9")
+const CHALK:=Color("e7e3d4")
+const SLATE:=Color("495153")
 const HIT_RADIUS:=42.
 @onready var app=get_parent()
 # FX reserves these rectangles before placing optional HP and payout labels.
@@ -89,11 +89,11 @@ func _manifest(wave:Dictionary):
 		var plate:=manifest_rect(app.game.map,i,tippers,app.overlay.ui_zoom())
 		if not plate.has_area():continue
 		var p:=plate.position
-		var tint:=ICE if i else Color("ffbc52")
+		var tint:=ICE if i else Color("efbe67")
 		var text:=p+Vector2(24 if i else 10,19)
 		var tail:=p+Vector2(13 if i else plate.size.x-13,13)
 		var tip:=tail+Vector2(-5 if i else 5,0)
-		draw_rect(plate,Color("181e2bf2"))
+		draw_rect(plate,Color("171f21f2"))
 		draw_rect(Rect2(p+Vector2(plate.size.x-4 if i else 0,0),Vector2(4,27)),tint)
 		draw_string(HEAVY,text,("RAIL" if i else "HIGH")+"   %02d"%count,HORIZONTAL_ALIGNMENT_LEFT,-1,17,tint)
 		if tippers:draw_string(FONT,text+Vector2(80,0),"%d TIPPER"%tippers+("S" if tippers!=1 else ""),HORIZONTAL_ALIGNMENT_LEFT,-1,16,CHALK)
@@ -115,7 +115,7 @@ func _projection(origin:Vector2,a:float,tint:Color):
 	var edge:=PackedVector2Array([origin+1.2*Map.pixels()*Vector2.from_angle(a-Game.FAN_HALF)])
 	edge.append_array(rim)
 	edge.append(origin+1.2*Map.pixels()*Vector2.from_angle(a+Game.FAN_HALF))
-	draw_colored_polygon(edge,Color(tint,.13))
+	draw_colored_polygon(edge,Color(tint,.08))
 	draw_polyline(edge,Color(INK,.85),4)
 	draw_polyline(edge,tint,2)
 	for i in range(0,41,2):
@@ -141,7 +141,7 @@ func _road_marks(a:float,tint:Color):
 			var start:=Map.screen(path[i-1])
 			var end:=Map.screen(path[i])
 			var side:=start.direction_to(end).orthogonal()*16.
-			draw_line(start,end,Color(tint,.28),32)
+			draw_line(start,end,Color(tint,.17),32)
 			for bank in [side,-side]:
 				draw_line(start+bank,end+bank,INK,4)
 				draw_line(start+bank,end+bank,tint,2)
@@ -177,8 +177,8 @@ func _gusts(origin:Vector2,a:float,tint:Color):
 		if not _silhouettes.is_empty() and _blocked(Rect2(nose-Vector2(8,6),Vector2(16,12))): continue
 		var tail:=nose-step*arc*(1.3+.21*i)
 		var elbow:=nose.lerp(tail,.33)+side*(1.5*arc)
-		draw_colored_polygon([tail,elbow+side*1.6,nose,elbow-side*1.6],Color(tint if i%2 else ICE,.90*arc))
-		draw_rect(Rect2(nose.round(),Vector2(3,2)),Color(CHALK,.92*arc))
+		draw_colored_polygon([tail,elbow+side*1.6,nose,elbow-side*1.6],Color(CHALK if i%2 else ICE,.64*arc))
+		draw_rect(Rect2(nose.round(),Vector2(3,2)),Color(tint,.87*arc))
 
 func _scour(origin:Vector2,tint:Color):
 	# A load blown clear shears sideways into grains, without making a cloud.
@@ -204,16 +204,17 @@ func _blocked(box: Rect2) -> bool:
 	return false
 
 func _keep_clear() -> void:
+	var scale:=maxf(1.,Map.model_scale())
 	for e in app.game.enemies:
-		var p:=Map.screen(Vector2(e.x,e.z))
-		if e.type=="kite": p.y-=38
+		var p:=Map.actor(e)
+		if e.type=="kite": p.y-=47*Map.model_scale()
 		if e.type=="boss":
-			_silhouettes.append(Rect2(p-Vector2(54,88),Vector2(108,103)))
+			_silhouettes.append(Rect2(p-Vector2(54,88)*scale,Vector2(108,103)*scale))
 		else:
-			_silhouettes.append(Rect2(p-Vector2(21,42),Vector2(42,53)))
+			_silhouettes.append(Rect2(p-Vector2(21,42)*scale,Vector2(42,53)*scale))
 	for t in app.game.towers:
 		var p:=Map.screen(Vector2(t.x,t.z))
-		_silhouettes.append(Rect2(p-Vector2(22,52),Vector2(44,77)))
+		_silhouettes.append(Rect2(p-Vector2(22,52)*scale,Vector2(44,77)*scale))
 	for w in app.game.wrecks:
 		var p:=Map.screen(Vector2(w.x,w.z))
 		_silhouettes.append(Rect2(p-Vector2(22,18),Vector2(44,38)))
@@ -221,17 +222,19 @@ func _keep_clear() -> void:
 
 # Pin one crossed eye to the clearest visible edge of each connected
 # deposit. Try another puff in the same trail before covering a cab.
-func _pin(group: Array) -> Vector2:
+const ANCHORS:=[Vector2(0,34),Vector2(-29,28),Vector2(29,28),Vector2(-47,6),Vector2(47,6),Vector2(0,-39)]
+func _pin(group: int) -> Vector2:
 	var best:=Vector2.INF
 	var cost:=INF
-	for cloud in group:
+	for i in _groups.size():
+		if _groups[i]!=group:continue
 		var side:=0.
-		for offset in [Vector2(0,34),Vector2(-29,28),Vector2(29,28),Vector2(-47,6),Vector2(47,6),Vector2(0,-39)]:
-			var at:Vector2=(cloud.at+offset).round()
+		for offset:Vector2 in ANCHORS:
+			var at:=(_screen[i]+offset).round()
 			var box:=Rect2(at-Vector2(14,14),Vector2(28,28))
 			# Keep an eye on a clear, still-present puff until another
 			# candidate is noticeably better. Avoid flicker at ties.
-			var score:float=cloud.score+side-(.16 if at in _previous else 0.)
+			var score:float=_scores[i]+side-(.16 if at in _previous else 0.)
 			if score<cost and Rect2(4,54,1272,559).encloses(box) and not _blocked(box):
 				best=at
 				cost=score
@@ -261,7 +264,9 @@ func _dust(clouds:Array):
 			var old:=_groups[j]
 			for k in i:
 				if _groups[k]==old: _groups[k]=_groups[i]
-	var trails:={}
+	# Reuse one position and marker weight per deposit. The first appearance
+	# of a linked trail determines its placement order across redraws.
+	_leaders.clear()
 	for i in clouds.size():
 		var t:=clampf(1.-clouds[i].time/Game.DUST_TIME,0.,1.)
 		var p:=Map.screen(_centers[i])
@@ -273,11 +278,11 @@ func _dust(clouds:Array):
 				var cab:=Map.screen(Vector2(e.x,e.z))-Vector2(0,12)*Map.model_scale()
 				cover=minf(cover,.47+.53*smoothstep(10.,43.,cab.distance_to(p)))
 		_cloud(i,p,t,cover/_overlap[i])
-		var group:=_groups[i]
-		if not trails.has(group): trails[group]=[]
-		trails[group].append({"score":absf(t-.55),"at":p})
+		_screen[i]=p
+		_scores[i]=absf(t-.55)
+		if _groups[i] not in _leaders:_leaders.append(_groups[i])
 	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(),_indices,_points,_colours)
-	for trail in trails.values():
+	for trail in _leaders:
 		var at:=_pin(trail)
 		if not at.is_finite():continue
 		var compact:=packed and _opacity(at)<.96
@@ -292,7 +297,7 @@ func _opacity(p:Vector2) -> float:
 		var d:=p.distance_to(actor.get_center())
 		cover=minf(cover,.34+.66*smoothstep(15.,60.,d))
 		weight+=1.-smoothstep(35.,115.,d)
-	# Preserve a visible haze over the road without bleaching the truck.
+	# Paint the deposit edges with less opacity where a vehicle is visible.
 	return cover*(1.-.49*smoothstep(1.,4.,weight))
 
 # Triangulate each facet once. One deposit is eleven puffs, each painted
@@ -304,6 +309,9 @@ var _glint:=PackedVector2Array([Vector2(-.92,-.17),Vector2(-.67,-.68),Vector2(.2
 var _chip:=PackedVector2Array([Vector2.ZERO,Vector2.RIGHT,Vector2.ONE,Vector2.DOWN])
 var _centers:=PackedVector2Array()
 var _groups:=PackedInt32Array()
+var _leaders:Array[int]=[]
+var _screen:=PackedVector2Array()
+var _scores:=PackedFloat32Array()
 var _overlap:=PackedFloat32Array()
 var _pattern:=PackedInt32Array()
 var _stride:=0
@@ -324,6 +332,8 @@ func _prepare_deposits(count:int):
 				_stride+=faces[j].size()
 	_centers.resize(count)
 	_groups.resize(count)
+	_screen.resize(count)
+	_scores.resize(count)
 	_overlap.resize(count)
 	_points.resize(count*_stride)
 	_colours.resize(count*_stride)
@@ -340,13 +350,14 @@ func _facet(offset:int,shape:PackedVector2Array,origin:Vector2,stretch:Vector2,p
 	return offset
 
 func _cloud(index:int,p:Vector2,t:float,weight:float):
-	var seed:=p.x*.237+p.y*.913
+	# Seed in world space so pan and zoom carry the contour without shimmer.
+	var seed:=_centers[index].x*5.42+_centers[index].y*15.65
 	var radius:=Map.pixels()*Game.DUST_RADIUS
 	var strength:=.80*weight*(.42+.58*smoothstep(0,.12,t))*(1.-.74*smoothstep(.74,1.,t))
 	var swell:=.72+.28*smoothstep(0,.29,t)
 	var drift:=Vector2(7,-11)*t
 	var shadow:=Color(SLATE,.19*strength)
-	var top:=Color(Color("fffadd"),.36*strength)
+	var top:=Color(Color("ebe3ce"),.36*strength)
 	var offset:=index*_stride
 	for i in PUFFS:
 		var dir:=Vector2.from_angle(seed+i*2.4+t*.53)
@@ -354,7 +365,7 @@ func _cloud(index:int,p:Vector2,t:float,weight:float):
 		var center:=(p+radius*dir*(reach*swell)+drift).round()
 		var r:=roundf((14+i%4*2.5)*swell)
 		var stretch:=Vector2(r,r*.8)
-		var paint:=Color(CHALK if i%3 else Color("d3e9c4"),(.23+.07*(i%3))*strength)
+		var paint:=Color(CHALK if i%3 else Color("bbbfb7"),(.23+.07*(i%3))*strength)
 		offset=_facet(offset,_shadow,center,stretch,shadow)
 		offset=_facet(offset,_chalk,center,stretch,paint)
 		offset=_facet(offset,_glint,center,stretch,top)
@@ -374,7 +385,7 @@ func _blind(p:Vector2,compact:bool):
 	draw_circle(p,3,CHALK)
 	var slash:=Vector2(8,8)
 	draw_line(p-slash,p+slash,INK,5)
-	draw_line(p-slash,p+slash,Color("ffa944"),2)
+	draw_line(p-slash,p+slash,Color("efac51"),2)
 	if compact:
 		draw_set_transform(Vector2.ZERO)
 		p=at_world

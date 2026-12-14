@@ -6,21 +6,26 @@ const Game = preload("res://src/game.gd")
 const Exchange = preload("res://src/exchange_fx.gd")
 const BossSignals = preload("res://src/boss_signals.gd")
 const FONT = preload("res://art/fonts/barlow-condensed.ttf")
-const INK := Color("211824")
-const ASH := Color("50404a")
-const SAND := Color("efaf68")
-const EARTH := Color("a85b3a")
-const EMBER := Color("ff5c25")
-const GOLD := Color("ffca4f")
-const LIGHT := Color("fff6c1")
-const ICE := Color("70fff2")
-const SKY := Color("139ec7")
+const INK := Color("181e20")
+const ASH := Color("55585a")
+const SAND := Color("cba573")
+const EARTH := Color("906141")
+const EMBER := Color("eb704a")
+const GOLD := Color("eac05c")
+const LIGHT := Color("eee9da")
+const ICE := Color("85d4c5")
+const COPPER := Color("c56f43")
+const BRASS := Color("d4a654")
+const STEEL := Color("cdcbb8")
+const STEAM := Color("deebeb")
+const SKY := Color("548891")
 const PERSPECTIVE := Vector2(1,.75)
 @onready var app = get_parent()
 var occupied: Array[Rect2] = []
 var bars := {} # Last frame's hit boxes keep a small bar inspectable.
 var _faces: Array[Rect2] = []
-var _density := PackedVector3Array()
+var _density := PackedVector2Array()
+var _weights := PackedFloat32Array()
 var _samples := 0
 var _focus := {}
 var _inspect := -1
@@ -35,10 +40,10 @@ var _quad := PackedVector2Array([Vector2.ZERO,Vector2.ZERO,Vector2.ZERO,Vector2.
 var _paint := PackedColorArray([Color.WHITE])
 var _uv := PackedVector2Array()
 var _hex := PackedVector2Array()
-var _trail := PackedVector2Array()
+var _line := PackedVector2Array()
 var _arc := PackedVector2Array()
 const EMPTY := {}
-const METAL := [Color("892a32"),Color("d67537"),ASH,Color("bc8b63")]
+const METAL := [Color("873c2d"),Color("b46a39"),ASH,Color("c19b67")]
 const LOST := {"theft":"STOLEN","crush":"CRUSHED","drop":"RELEASED"}
 const NEAR_X := [0,-7,7]
 const NEAR_Y := [0,-8,-16]
@@ -66,24 +71,24 @@ static func _notches() -> Array[int]:
 
 var _steps := _notches()
 
-const BRAKE := Color("ff3429")
-const SALT := Color("e7ffd5")
-const FOAM := Color("85f2ed")
-const WATER := Color("31749b")
+const BRAKE := Color("fa4937")
+const SALT := Color("e1eae3")
+const FOAM := Color("8bd6d3")
+const WATER := Color("397989")
 
-# The firing point sits on a head and pedestal that grow independently.
-# Vectors contain horizontal reach, pedestal height and head height in pixels.
+# Local forward reach, pedestal and head height in metres. Project with
+# the same camera pitch as the road, preserving each upgrade's separate rise.
 const MOUNTS := {
-	"repeater":Vector3(37,14.4,7.2), "arc":Vector3(0,23.9,26),
-	"mortar":Vector3(11,16.1,28), "winch":Vector3(33,17.6,22),
-	"flare":Vector3(12,22,25)
+	"repeater":Vector3(1.17,.68,.34), "arc":Vector3(0,1.13,1.23),
+	"mortar":Vector3(.34,.76,1.32), "winch":Vector3(1.03,.83,1.04),
+	"flare":Vector3(.375,1.04,1.181)
 }
 
 static func _muzzle(type: String, level: int) -> Vector2:
 	var mount: Vector3 = MOUNTS[type]
 	var head := 1+.085*(level-1)
 	var base := 1+.17*(level-1)
-	return Vector2(mount.x*head,mount.y*base+mount.z*head)
+	return Vector2(mount.x*head,(mount.y*base+mount.z*head)*sqrt(1.-.75*.75))*32.
 
 # One reusable draw surface lets the loose nuts travel over the HUD. No
 # extra objects per kill and no income logic in the animation.
@@ -91,7 +96,7 @@ var flights := Node2D.new()
 
 func _ready() -> void:
 	_hex.resize(6)
-	_trail.resize(16)
+	_line.resize(3)
 	add_child(flights)
 	flights.z_index = 1
 	flights.draw.connect(_fly_scrap)
@@ -148,10 +153,9 @@ static func _point(item: Dictionary) -> Vector2:
 func _pressure(p: Vector2) -> float:
 	var score := 0.0
 	for i in _samples:
-		var sample := _density[i]
-		var distance := p.distance_squared_to(Vector2(sample.x,sample.y))
+		var distance := p.distance_squared_to(_density[i])
 		if distance < 128*128:
-			score += sample.z*(1.0-distance/(128*128.0))
+			score += _weights[i]*(1.0-distance/(128*128.0))
 			if score >= 4.5: return 1.
 	return smoothstep(2.25,4.5,score)
 
@@ -160,6 +164,7 @@ func _survey(game: Game) -> void:
 	var capacity: int = game.enemies.size()+game.towers.size()+game.wrecks.size()+app.effects.size()
 	if _density.size() < capacity:
 		_density.resize(maxi(capacity,2*_density.size()))
+		_weights.resize(_density.size())
 	_faces.clear()
 	_focus = EMPTY
 	_inspect = -1
@@ -173,24 +178,28 @@ func _survey(game: Game) -> void:
 		if d < nearest:
 			nearest = d
 			_inspect = e.id
-		_density[_samples] = Vector3(p.x,p.y,1.0)
+		_density[_samples] = p
+		_weights[_samples] = 1.
 		_samples += 1
 		_faces.append(Rect2(p-Vector2(15,9),Vector2(30,18)))
 	bars.clear()
 	for tower in game.towers:
 		if app.selected == tower.id: _focus = game._target(tower)
 		var p := _point(tower)
-		_density[_samples] = Vector3(p.x,p.y-15,.65)
+		_density[_samples] = p-Vector2(0,15)
+		_weights[_samples] = .65
 		_samples += 1
 		_faces.append(Rect2(p-Vector2(15,35),Vector2(30,49)))
 	for w in game.wrecks:
 		var p := _point(w)
-		_density[_samples] = Vector3(p.x,p.y,1.0)
+		_density[_samples] = p
+		_weights[_samples] = 1.
 		_samples += 1
 	for fx in app.effects:
 		if fx.kind != "shot": continue
 		var p := Map.screen(Vector2(fx.tx,fx.tz))-Map.lift(fx.get("target_height",0.))
-		_density[_samples] = Vector3(p.x,p.y,.42*(1.-fx.age/fx.duration))
+		_density[_samples] = p
+		_weights[_samples] = .42*(1.-fx.age/fx.duration)
 		_samples += 1
 	if game.enemies.size()+game.wrecks.size() < 5 and app.effects.size() < 5:
 		_samples = 0
@@ -208,6 +217,7 @@ func _draw() -> void:
 	var time: float = app.clock
 	occupied.clear()
 	_particles = 0
+	_surface(game.map.palette)
 	_survey(game)
 	if game.map.equipment.has("pockets"):preload("res://src/tide_signs.gd").paint(self,app)
 	if not game.spill.is_empty():
@@ -283,7 +293,7 @@ func _platform(tower: Dictionary) -> void:
 	# base. The upper half remains open to the model's own contact shadow.
 	var load := _pressure(p)
 	if load > 0.:
-		var lip := Color("d5e6db") if app.game.fan else SAND
+		var lip := Color("cfd7d0") if app.game.fan else SAND
 		draw_set_transform(p+Vector2(0,5),0,PERSPECTIVE)
 		draw_arc(Vector2.ZERO,22,.38,PI-.38,14,Color(INK,.87*load),5)
 		draw_arc(Vector2.ZERO,22,.38,PI-.38,14,Color(lip,.75*load),2)
@@ -374,27 +384,55 @@ func _puff(at: Vector2, size: float, color: Color) -> void:
 	draw_rect(Rect2(p.x-k,p.y-r,2*k,r-k),color)
 	draw_rect(Rect2(p.x-k,p.y+k,2*k,r-k),color)
 
+# Dust at the tyre line belongs to the stop. Exhaust comes from the engine,
+# even on a wet road or when a stationary cab has stopped kicking up grit.
+var _road_dust := SAND
+var _road_chip := EARTH
+const _MARGIN := Rect2(-128,-128,1536,976)
+
+func _surface(palette: Dictionary) -> void:
+	_road_dust = palette.get("foam",palette.get("chalk",palette.get("halite",SAND)))
+	_road_chip = palette.get("slate",palette.get("iron",EARTH))
+
 func _dust(e: Dictionary, time: float) -> void:
 	if e.type == "kite" or absf(e.x) > -Game.VISIBLE_FROM: return
-	if tier == 0 and not e.burrowed and not e.jammed:
-		_brakes(e,time)
-		return
 	var p := Map.actor(e)
-	var travel := Vector2.from_angle(e.angle) * PERSPECTIVE
-	var dirt: bool = e.burrowed
-	var load := _pressure(p)
-	var n := (2+tier*2) if dirt else _count((5 if e.jammed else 3)-roundi(load*2.))
-	for i in n:
-		var t := fmod(time * (3 if dirt else 2) + i / float(n) + e.id*.37, 1.0)
-		var side := travel.orthogonal() * sin(i*4.6 + e.id)
-		var loc: Vector2 = p - travel * (e.length * (3 if dirt else 14) + 18*t) + side*(8+6*t)
-		if dirt:
-			loc.y -= 9*sin(t*PI)
-			_puff(loc, 3+4*t, Color(EARTH, .86*(1-t)))
-			draw_rect(Rect2(loc.round()-Vector2(1,5),Vector2(4,3)), Color(SAND,1-t))
-		else:
-			_puff(loc-Vector2(0,8*t), 3+t*4, Color(SAND,.48*(1-t)*(1.-.55*load)))
+	if not _MARGIN.has_point(p): return
 	_brakes(e,time)
+	var swimming: bool = e.get("afloat",false)
+	var dirt: bool = e.burrowed
+	if tier == 0 and not dirt and not e.jammed and not swimming: return
+	var travel := Vector2.from_angle(e.angle)
+	var across := travel.orthogonal()*PERSPECTIVE
+	travel *= PERSPECTIVE
+	var load := _pressure(p)
+	var scale := Map.model_scale()
+	var rear:Vector2 = p-travel*(e.length*14*scale)
+	if swimming:
+		# A short wake follows the hull, including when it leaves the bank.
+		for side in [-1.,1.]:
+			var wave := fmod(time*2.+e.id*.37,1.)
+			var tip:Vector2 = rear+across*(side*10.*scale)
+			var tail:Vector2 = tip+(across*side*10.-travel*(9.+9.*wave))*scale
+			_streak(tip,tail,2.,Color(FOAM,.8-.5*wave))
+		return
+	# Keep a portion of the shared grit allowance for impacts and recovery.
+	if not dirt and _particles >= DEBRIS[tier]*.57: return
+	var n := (2+tier*2) if dirt else _count((3 if e.jammed else 2)-roundi(load))
+	for i in n:
+		var t := fmod(time*(3. if dirt else 2.) + i/float(n) + e.id*.37, 1.)
+		var side := across * sin(i*4.6 + e.id)
+		if dirt:
+			var loc:Vector2 = p - travel * (e.length*3.*scale+18*t) + side*(8+6*t)
+			loc.y -= 9*sin(t*PI)
+			_puff(loc,3+4*t,Color(_road_chip,.86*(1-t)))
+			draw_rect(Rect2(loc.round()-Vector2(1,5),Vector2(4,3)),Color(_road_dust,1-t))
+		elif i==0 and (e.jammed or e.length>=2):
+			var smoke:Vector2 = rear + Vector2(7*t,-12.*scale-23.*t)-travel*7.*t
+			_puff(smoke,2+4*t,Color(INK,.58*(1-t)*(1.-.47*load)))
+		else:
+			var loc:Vector2 = rear-travel*(18*t)+side*(8*scale+6*t)
+			_puff(loc-Vector2(0,8*t),3+t*3,Color(_road_dust,.42*(1-t)*(1.-.62*load)))
 
 # Light positions follow the bumper even when a vehicle cuts onto the shoulder.
 static func _lights(e: Dictionary) -> PackedVector2Array:
@@ -411,7 +449,6 @@ static func _lights(e: Dictionary) -> PackedVector2Array:
 func _brakes(e: Dictionary, time: float) -> void:
 	if e.jammed:
 		for lamp in _lights(e):
-			draw_circle(lamp,8,Color(BRAKE,.21))
 			draw_rect(Rect2(lamp-Vector2(4,3),Vector2(8,6)),INK)
 			draw_rect(Rect2(lamp-Vector2(3,2),Vector2(6,4)),BRAKE)
 			draw_rect(Rect2(lamp-Vector2(2,1),Vector2(4,2)),Color(LIGHT,.7+.26*sin(time*12)))
@@ -428,7 +465,7 @@ func _skid(p: Vector2, t: float, rush: bool) -> void:
 	for i in _count(10 if rush else 4-roundi(2.*load)):
 		var dir := Vector2.from_angle(i*2.4)
 		var loc := p + dir*PERSPECTIVE*(18+t*(36 if rush else 11))-Vector2(0,t*15)
-		_puff(loc, 4+t*7, Color(SAND if i%2 else EARTH,(1-t)*.64*(1.-.45*load)))
+		_puff(loc, 4+t*7, Color(_road_dust if i%2 else _road_chip,(1-t)*.64*(1.-.45*load)))
 
 # Follow metres of spline, not a tangent through the centre of a hairpin.
 static func _route_marks(segment: int, progress: float, road:Array=[]) -> Array[Vector2]:
@@ -470,7 +507,7 @@ func _outrun(e: Dictionary, time: float) -> void:
 			var t := fmod(time*3.2+i/8.,1.)
 			var side := aim.orthogonal() * (16 if i%2 else -16)
 			var tarmac := p + PERSPECTIVE*(side-aim*(28+t*45))
-			_puff(tarmac - Vector2(0,t*9), 4+t*6, Color(SAND,.78*(1.-t)))
+			_puff(tarmac - Vector2(0,t*9), 4+t*6, Color(_road_dust,.62*(1.-t)))
 			_streak(tarmac,tarmac-aim*PERSPECTIVE*14,1.8,Color(EMBER,1.-t))
 
 func _boss_badge(e: Dictionary, bar: Rect2) -> void:
@@ -486,7 +523,7 @@ func _boss_badge(e: Dictionary, bar: Rect2) -> void:
 	if cue: accent = LIGHT.lerp(FOAM if cue=="tug" else GOLD,.5+.5*sin(app.clock*18))
 	var pos := _label_slot(bar.get_center()-Vector2(0,21),106)
 	var hot:bool = (e.warning > 0 and cue != "miss") or e.rush > 0
-	draw_rect(Rect2(pos-Vector2(0,17),Vector2(106,21)), Color("912834") if hot else INK)
+	draw_rect(Rect2(pos-Vector2(0,17),Vector2(106,21)), Color("782d29") if hot else INK)
 	draw_rect(Rect2(pos-Vector2(0,17),Vector2(3,21)),accent)
 	draw_string(FONT,pos-Vector2(0,1),caption,HORIZONTAL_ALIGNMENT_CENTER,106,15,accent)
 
@@ -531,10 +568,10 @@ static func _delay_caption(e: Dictionary) -> String:
 	return "DELAY  %.1f / %d s"%[floorf(e.delay*10)/10,Game.DELAY_LIMIT]
 
 func _vent(e: Dictionary) -> void:
-	var engine:Vector2 = Map.actor(e) + Vector2.from_angle(e.angle)*PERSPECTIVE*e.length*7
-	engine.y -= 11 if e.type!="boss" else 17
-	draw_circle(engine,12+sin(app.clock*8)*2,Color(EMBER,.42))
-	draw_circle(engine,7,Color(GOLD,.58))
+	var engine:Vector2 = Map.actor(e) + Vector2.from_angle(e.angle)*PERSPECTIVE*e.length*7*Map.model_scale()
+	engine.y -= (11 if e.type!="boss" else 17)*Map.model_scale()
+	draw_rect(Rect2(engine-Vector2(9,3),Vector2(18,7)),INK)
+	draw_rect(Rect2(engine-Vector2(8,2),Vector2(16,5)),Color(EMBER,.86+.14*sin(app.clock*8)))
 	# Three wavy coils are recognizable by shape even without the orange.
 	for i in 3:
 		var base := engine+Vector2(5*i-5,2)
@@ -545,7 +582,7 @@ func _vent(e: Dictionary) -> void:
 
 static func _health_fill(high_contrast: bool, slowed: bool) -> Color:
 	if high_contrast: return Color("6ae5ff") if slowed else Color.WHITE
-	return ICE if slowed else Color("ff5841")
+	return ICE if slowed else Color("f8684d")
 
 func _free(region: Rect2) -> bool:
 	for r in occupied:
@@ -602,9 +639,9 @@ func _health(e: Dictionary, high_contrast: bool, urgent: bool) -> void:
 	bars[e.id] = seat
 	if boss: _boss_badge(e,bar)
 	var amount := maxi(1,roundi(length*float(e.hp)/e.max_hp))
-	var alpha := 1.0 if high_contrast else 1.-.28*load
+	var alpha := 1.0 if high_contrast else 1.-.14*load
 	draw_rect(bar.grow(2 if high_contrast else 1), Color(INK,alpha))
-	draw_rect(bar,Color.BLACK if high_contrast else Color("533345",alpha))
+	draw_rect(bar,Color.BLACK if high_contrast else Color("4c3e38",alpha))
 	draw_rect(Rect2(bar.position,Vector2(amount,height)),Color(_health_fill(high_contrast,slowed),alpha))
 	if high_contrast and slowed:
 		for i in range(4,amount,5):
@@ -718,10 +755,10 @@ func _wreck(w: Dictionary, driver: Dictionary, time: float) -> void:
 	var blink := GOLD.lerp(LIGHT,.5+.5*sin(time*19))
 	draw_rect(Rect2(x,y,80,22),INK)
 	if w.hooked:
-		draw_rect(Rect2(x+1,y+1,78,20),Color("943239"))
+		draw_rect(Rect2(x+1,y+1,78,20),Color("793731"))
 		draw_string(FONT,pos,"TOWING",HORIZONTAL_ALIGNMENT_CENTER,80,16,LIGHT)
 	else:
-		draw_rect(Rect2(x+1,y+1,78,16),Color("932d21") if repair else Color("622f5f"))
+		draw_rect(Rect2(x+1,y+1,78,16),Color("863b2d") if repair else Color("5c4839"))
 		draw_string(FONT,pos-Vector2(0,2),"REBUILD" if repair else "HOOKING",HORIZONTAL_ALIGNMENT_CENTER,80,15,LIGHT)
 		draw_rect(Rect2(x+2,y+18,76,3),ASH)
 		draw_rect(Rect2(x+2,y+18,roundf(76*f),3),blink)
@@ -818,131 +855,189 @@ func _sparks(p: Vector2, direction: Vector2, t: float, tint: Color, count: int, 
 		var tip := p + a*r*(1-(1-t)*(1-t)) + Vector2(0,reach*t*(t-.76))
 		_streak(tip-a*(3+7*(1-t)),tip,1.65-.8*t,Color(tint if i%2 else LIGHT,1-t))
 
-# A selected tower keeps its full trace. In a crossfire shorten secondary
-# afterimages first, then narrow the beam, preserving the initial impact.
+# Selected towers keep the full trace. Shorten routine afterimages in a
+# crossfire without losing the first impact or changing any simulated time.
 func _crossfire(fx: Dictionary, end: Vector2) -> float:
 	if app.selected >= 0 and fx.get("tower_id",-1) == app.selected: return 0.
 	return _pressure(end)
 
+# The hit lands on the simulation tick. Only the hot tail of the trace and
+# secondary grit persist. A short white core records the initial direction.
+static func _tail_fraction(distance: float, t: float) -> float:
+	if distance<1.: return 1.
+	return 1.-minf(.61,(30.-12.*t)/distance)*(1.-smoothstep(0.,.68,t))
+
+func _tracer(p: Vector2, q: Vector2, t: float, visible: float, width: float) -> void:
+	var dir := p.direction_to(q)
+	var fade := visible*maxf(0.,1.-t/.68)
+	if fade>0.:
+		var tail := p.lerp(q,_tail_fraction(p.distance_to(q),t))
+		draw_line(tail,q,Color(COPPER,fade),3*width)
+		draw_line(tail,q,Color(LIGHT,fade),1.)
+	if t<.48:
+		var force := visible*(1.-t/.48)
+		_streak(p-dir*3,p+dir*16.,5.*width,Color(GOLD,force))
+		_streak(p,p+dir*10.,2.*width,Color(LIGHT,force))
+	elif _count(1):
+		_puff(p+dir*6.+Vector2(4,-8)*t,3+3*t,Color(STEAM,.51*visible))
+	_sparks(q,dir,t,GOLD,ceili(4*width),24*width)
+	if t<.36: _glint(q,7*(1.-t/.36),LIGHT,visible)
+
+# A brass casing leaves the receiver, tumbles above its own small shadow,
+# bounces once and goes dark. No free-running timers or emitter nodes.
+func _brass(base: Vector2, heading: Vector2, height: float, t: float) -> void:
+	if not _count(1): return
+	var flight := minf(t,.74)+maxf(0.,t-.74)*.35
+	var side := heading.orthogonal()
+	var shadow := base+((9.+31.*flight)*side-9.*flight*heading)*PERSPECTIVE
+	var at := shadow-Vector2(0,_metal_height(t,height,10.))
+	var axis := Vector2.from_angle(base.y+flight*15.)*3.2
+	var fade := minf(1.,(1.-t)*6.)
+	draw_line(shadow-Vector2(3,0),shadow+Vector2(3,0),Color(INK,.48*fade),2.)
+	draw_line(at-axis,at+axis,Color(INK,fade),4.)
+	draw_line(at-axis,at+axis,Color(BRASS,fade),2.)
+	draw_line(at-axis,at,Color(LIGHT,fade),1.)
+
+# A glint off the reflector and a tight spot on the sheet metal. Only
+# suspended dust catches the shaft between them. Keep cabs visible through it.
+func _reflection(p: Vector2, q: Vector2, t: float, visible: float, width: float, split: bool) -> void:
+	var open := (1.-smoothstep(0.,.65,t))*visible
+	if open>0.:
+		var side := p.direction_to(q).orthogonal()*(3. if split else 6.)*width
+		_quad[0] = p-side
+		_quad[1] = p+side
+		_quad[2] = q+side*.18
+		_quad[3] = q-side*.18
+		_paint[0] = Color(LIGHT,.28*open)
+		draw_primitive(_quad,_paint,_uv)
+		if not split: _glint(p,10*open,LIGHT,open)
+	if t<.56:
+		draw_circle(q,5.-4.*t,Color(COPPER,visible))
+		_glint(q,8*visible,GOLD,visible)
+	elif _count(1):
+		_puff(q+Vector2(5,-14)*t,2.+4.*t,Color(ASH,.87*visible))
+	_sparks(q,Vector2.UP,t,GOLD,1 if split else ceili(3*width),17*width)
+
+func _line_pull(p: Vector2, q: Vector2, t: float, visible: float, width: float) -> void:
+	var slack := 7.*(1.-smoothstep(0.,.55,t))
+	var hook := q.lerp(p,smoothstep(.61,1.,t))
+	var eye := p.lerp(hook,.5)+Vector2.DOWN*slack
+	_line[0] = p
+	_line[1] = eye
+	_line[2] = hook
+	draw_polyline(_line,Color(INK,visible),maxf(2.5,4.*width))
+	draw_polyline(_line,Color(STEEL,visible),1.)
+	var normal := eye.direction_to(hook).orthogonal()
+	draw_line(hook-normal*4,hook+normal*4,Color(INK,visible),5.)
+	draw_line(hook-normal*3,hook+normal*3,Color(GOLD,visible),3.)
+	_sparks(q,p.direction_to(q),t,GOLD,ceili(3*width),21*width)
+
 func _shot(fx: Dictionary, p: Vector2, t: float) -> void:
 	var q := Map.screen(Vector2(fx.tx,fx.tz))-Map.lift(fx.get("target_height",0.))
-	var aim := (q-p) / Map.pixels()
+	# Match the model's horizontal bearing. Deck height changes the endpoint,
+	# never the heading of a tower tracking the upper or lower carriageway.
+	var heading := Vector2(fx.tx-fx.x,fx.tz-fx.z).normalized()
+	var base := p
+	var height := 0.
 	var jumping: bool = fx.get("jump",false)
 	if jumping:
 		p.y -= (47 if fx.get("origin_flying",false) else 8)*Map.model_scale()
 	else:
 		var offset := _muzzle(fx.type,fx.level)*Map.model_scale()
-		p += aim.normalized()*PERSPECTIVE*offset.x - Vector2(0,offset.y)
+		height = offset.y
+		p += heading*PERSPECTIVE*offset.x - Vector2(0,height)
 	q.y -= (47 if fx.flying else 8)*Map.model_scale()
-	var d := p.direction_to(q)
 	var load := _crossfire(fx,q)
 	var width := 1.-.55*load
+	var extra: String = fx.get("extra","")
+	if extra=="repeat":
+		if t < .25: return
+		t = (t-.25)/.75
+	if fx.type=="repeater" and not jumping:
+		_brass(base,heading,height,t)
 	if fx.type != "mortar":
 		t *= 1.+load*(.85 if jumping else .44)
 		if t >= 1.: return
 	var a := (1-t*t)*(1.-.30*load)
 	# A secondary effect should be visibly different from another direct hit.
-	match fx.get("extra",""):
-		"repeat":
-			if t < .25: return
-			p += d.orthogonal()*6
-			t = (t-.25)/.75
+	match extra:
 		"fork":
-			_streak(p,q,4*width,Color(GOLD,a))
-			draw_line(p,q,Color(LIGHT,a),1)
-			_glint(q,6,GOLD,a)
+			_reflection(p,q,t,a,width,true)
 			return
 		"downwash":
+			var d := p.direction_to(q)
 			for i in 3:
-				var head := p.lerp(q,minf(1.,t*2.2-i*.13))
-				_streak(head-d*8,head+d*3,2.,Color(GOLD if i%2 else LIGHT,a))
+				var head := p.lerp(q,clampf(t*2.2-i*.13,0.,1.))
+				_streak(head-d*8,head+d*3,2.,Color(BRASS if i%2 else LIGHT,a))
 			if t>.4: _sparks(q,Vector2.DOWN,(t-.4)/.6,GOLD,4,14)
 			return
 		"ice":
-			for i in 5:
-				var point := p.lerp(q,i/5.+.1)
-				_streak(point-Vector2(0,4),point+Vector2(0,5),3.,Color(ICE,a))
+			# A cold line vents at the wheels of each affected cab.
+			draw_line(q-Vector2(6,0),q+Vector2(6,0),Color(ICE,a),2)
+			for i in _count(3):
+				var at := q+Vector2(i*5-5+5.*t,-t*(8.+5.*i))
+				_puff(at,3.+4.*t,Color(STEAM,a*.7))
 			return
 		"tray":
 			_nut(q-Vector2(0,10+17*t),6,Color(GOLD,a))
 			return
 	match fx.type:
 		"arc":
-			var side := d.orthogonal()
-			var steps := clampi(roundi(p.distance_to(q)/13),4,8+tier*3)
+			var side := p.direction_to(q).orthogonal()
+			var steps := clampi(roundi(p.distance_to(q)/13),4,7+tier*2)
 			_arc.resize(steps+1)
 			_arc[0] = p.round()
 			for i in range(1,steps):
-				var bend := sin(36.7*i+floorf(t*5)+q.y*.1)*8*width
+				var bend := sin(36.7*i+floorf(t*5)+q.y*.1)*6*width
 				_arc[i] = (p.lerp(q,float(i)/steps)+side*bend).round()
 			_arc[steps] = q.round()
-			draw_polyline(_arc,Color(SKY,.66*a),5*width)
-			draw_polyline(_arc,Color(ICE,a),3*width)
-			draw_polyline(_arc,Color(Color.WHITE,a),1)
-			_glint(q, 9*a, ICE, a)
-			_sparks(q,d,t,ICE,ceili(5*width),20*width)
-		"flare":
-			_streak(p,q,7*width,Color(Color("b48bff"),.81*a))
-			_streak(p,q,5*width,Color(EMBER,.9*a))
-			draw_line(p,q,Color(GOLD,.87*a),4*width)
-			draw_line(p,q,Color(LIGHT,a),maxf(1.,2*width))
-			_glint(q,12-6*t,GOLD,a)
-			_sparks(q,d,t,EMBER,ceili(4*width),17*width)
-		"winch":
-			draw_line(p,q,Color(INK,a),4*width)
-			draw_line(p,q,Color(SAND,a),1)
-			var links := maxi(2,int(p.distance_to(q)/11))
-			for i in links:
-				var x := q.lerp(p,(i+t)/links)
-				draw_line(x-d*2,x+d*2,Color(GOLD,a),3)
-			_glint(q,9*a,EMBER,a)
-			_sparks(q,d,t,GOLD,ceili(4*width),21*width)
-		"mortar":
-			_shock(p,q,t,fx.get("radius",2.4),load)
-		"repeater":
-			_streak(p,q,3*width,Color(EMBER,.75*a))
-			draw_line(p.lerp(q,t),q,Color(LIGHT,a),2)
-			_glint(p,9*a,GOLD,a)
-			_sparks(q,d,t,GOLD,ceili(6*width),24*width)
-			_glint(q,10*a,EMBER,a)
+			# A bare contact strikes twice before the orange sparks fall.
+			var arc := a*(.635+.365*cos(4.*PI*t))
+			draw_polyline(_arc,Color(SKY,.7*arc),maxf(2.,3.*width))
+			draw_polyline(_arc,Color(STEAM,arc),1)
+			_glint(q,8*arc,LIGHT,arc)
+			_sparks(q,Vector2.UP,t,BRASS,ceili(4*width),20*width)
+		"flare": _reflection(p,q,t,a,width,false)
+		"winch": _line_pull(p,q,t,a,width)
+		"mortar": _shock(p,q,t,fx.get("radius",2.4),load)
+		"repeater": _tracer(p,q,t,a,width)
 
 func _shock(p: Vector2, q: Vector2, t: float, radius: float, load: float) -> void:
-	# The hit has already happened. Erase the arcing afterimage from impact
-	# back towards the tower, with no projectile waiting to arrive.
+	# Leave a broken smoke trail drifting away from the shot. The impact
+	# is immediate and the ground ring still measures the actual radius.
 	if t < .58:
-		var fade := 1-t/.58
-		for i in 16:
-			var s := fade*i/15.0
-			_trail[i] = p.lerp(q,s) - Vector2(0,4*s*(1-s)*48)
-		draw_polyline(_trail,Color(EMBER,fade*.73),4)
-		draw_polyline(_trail,Color(LIGHT,fade),2)
-	var origin := q + Vector2(0,8)
+		var fade := 1.-t/.58
+		var vapour := _count(6)
+		for i in vapour:
+			var s := (i+.5)/vapour
+			var at := p.lerp(q,s)-Vector2(-5.*t,4.*s*(1.-s)*48.+8.*t)
+			_puff(at,2.+5.*t,Color(STEAM if i%2 else ASH,.68*fade))
+	var origin := q + Vector2(0,8)*Map.model_scale()
 	var spread := radius*Map.pixels().x * (1-(1-t)*(1-t))
 	var alpha := (1-t)*(1.-.55*load)
 	draw_set_transform(origin,0,PERSPECTIVE)
-	draw_arc(Vector2.ZERO,spread+5,0,TAU,48,Color(GOLD,alpha),2)
-	draw_arc(Vector2.ZERO,spread+1,0,TAU,48,Color(EMBER,.64*alpha),5)
+	draw_arc(Vector2.ZERO,spread,0,TAU,40,Color(_road_chip,.67*alpha),4)
+	draw_arc(Vector2.ZERO,spread+1,0,TAU,40,Color(_road_dust,alpha),2)
 	draw_set_transform(Vector2.ZERO)
-	var pieces := _count(14-roundi(8*load))
+	var pieces := _count(11-roundi(6*load))
 	for i in pieces:
 		var dir := Vector2.from_angle(i*TAU/pieces)
 		var loc := origin + dir*PERSPECTIVE*spread*(.8+.1*sin(i*8.2))
-		_puff(loc, 3+6*t, Color(EARTH if i%2 else SAND, .79*alpha))
+		_puff(loc,3+6*t,Color(_road_chip if i%2 else _road_dust,.79*alpha))
 		if i%2 and (load<.5 or i%4==1):
 			_metal(origin,dir*(55+i*3),t,i,1.,15+i%4*4)
 	if t < .68:
-		# A hard ignition at the mouth, followed by two rings of dust.
 		var f := t/.68
 		if f < .33:
 			_glint(p,17*(1-3*f),GOLD,1.-3*f)
-		for i in _count(5):
-			var dir := Vector2.from_angle(i*TAU/5.)
+		for i in _count(4):
+			var dir := Vector2.from_angle(i*TAU/4.)
 			var smoke := p+dir*PERSPECTIVE*(3+12*f)-Vector2(0,f*14)
-			_puff(smoke,3+4*f,Color(SAND if i%2 else ASH,.76*(1-f)))
+			_puff(smoke,3+4*f,Color(STEAM if i%2 else ASH,.76*(1-f)))
 	if t < .62:
-		_puff(q, (1-t)*19, Color(EMBER,alpha))
-		_glint(q,28*alpha,GOLD,alpha)
-	_sparks(q,Vector2.UP,t,GOLD,8,40)
+		_puff(q,(1-t)*17,Color(EMBER if t<.21 else ASH,alpha))
+		if t<.21:_glint(q,27*alpha,LIGHT,alpha)
+	_sparks(q,Vector2.UP,t,GOLD,7,40)
 
 func _blast(p: Vector2, t: float, airborne: bool) -> void:
 	var load := _pressure(p)
@@ -1139,7 +1234,7 @@ func _reward(fx: Dictionary) -> void:
 			tint = FOAM
 		"leak":
 			label = "-%d" % fx.value
-			tint = Color("ff7450")
+			tint = Color("ff8363")
 		"build", "upgrade", "sell":
 			p.y -= 29
 			width = 46

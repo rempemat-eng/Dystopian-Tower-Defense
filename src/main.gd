@@ -172,6 +172,7 @@ func _apply_graphics():
 	rigs.size=pixels
 	layer.scale=Vector2(1280,720)/Vector2(rigs.size)
 	ink.set_shader_parameter("detail",tier)
+	ink.set_shader_parameter("cell",maxf(1.,roundf(pixels.x/1280.)))
 	rigs.set_quality(tier)
 	effects_layer.tier=tier
 	effect_pool.advance(0.,tier)
@@ -310,7 +311,7 @@ func _process(delta):
 				rigs.animate(e,clock)
 				if e.type=="mortar": kick_age = 0.0
 				e.duration = SHOT_LIFE[e.type]
-				if not e.jump: sound.play(e.type)
+				if not e.jump: sound.play(e.type,e.branch)
 			else:
 				sound.play(e.kind)
 			effect_pool.push(e)
