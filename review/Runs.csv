@@ -1,91 +1,121 @@
-Map,Mode,Build,Style,Result,Last wave,Water left,Scrap left,Spills,Seconds at 1x,Opening stock,Bounties,Marks,Salvage,Clear bonuses,Sales,Spent,Saved,Stolen or rebuilt,Crushed,Discarded,Reeled,Crew
-Deadwater Pass,Relief,Tow,Active,won,10,19,112,2,730.5,160,797,82,690,243,0,1860,32,0,6,0,15,8
-Deadwater Pass,Relief,Air,Active,won,10,19,27,2,727.25,160,797,0,642,243,0,1815,32,0,5,1,0,19
-Deadwater Pass,Relief,Glass,Active,won,10,19,174,2,730.75,160,797,0,744,243,0,1770,35,0,3,0,0,24
-Deadwater Pass,Relief,Yard,Active,won,10,18,81,3,726.25,160,797,49,672,243,0,1840,32,0,6,0,12,6
-Deadwater Pass,Relief,Sun,Active,won,10,17,111,4,790.25,160,797,0,666,243,0,1755,33,0,4,1,0,21
-Deadwater Pass,Relief,Plate,Active,won,10,18,128,3,736.0,160,797,0,678,243,45,1795,34,0,3,1,0,20
-Deadwater Pass,Relief,Legacy,Passive,won,10,17,270,0,743.25,160,791,123,498,243,0,1545,24,0,13,1,0,24
-Deadwater Pass,Relief,Foundry,Passive,lost,10,0,121,0,666.5,160,626,0,462,243,0,1370,22,0,10,2,0,22
-Deadwater Pass,Relief,Twin,Passive,won,10,18,249,0,732.5,160,793,0,528,243,0,1475,23,0,12,3,0,23
-Deadwater Pass,Relief,Broker,Passive,lost,10,0,88,0,676.0,160,628,84,408,243,0,1435,20,0,11,3,0,20
-Deadwater Pass,Standard,Tow,Active,won,10,11,187,4,781.75,160,787,125,732,243,0,1860,35,0,3,0,14,0
-Deadwater Pass,Standard,Air,Active,won,10,9,140,4,767.75,160,783,0,684,243,0,1730,33,0,4,1,0,0
-Deadwater Pass,Standard,Glass,Active,won,10,5,76,4,777.5,160,783,0,660,243,0,1770,35,0,2,1,0,0
-Deadwater Pass,Standard,Yard,Active,won,10,12,129,4,761.5,160,791,67,708,243,0,1840,35,0,3,0,8,0
-Deadwater Pass,Standard,Sun,Active,won,10,6,73,6,822.0,160,783,0,642,243,0,1755,31,0,6,1,0,0
-Deadwater Pass,Standard,Plate,Active,won,10,13,89,4,774.5,160,794,0,642,243,45,1795,33,0,4,1,0,0
-Deadwater Pass,Standard,Legacy,Passive,lost,7,0,80,0,481.0,160,364,49,0,162,0,655,0,0,11,6,0,0
-Deadwater Pass,Standard,Foundry,Passive,lost,8,0,127,0,577.5,160,468,0,0,189,0,690,0,0,17,6,0,0
-Deadwater Pass,Standard,Twin,Passive,lost,8,0,104,0,575.25,160,460,0,0,189,0,705,0,1,17,6,0,0
-Deadwater Pass,Standard,Broker,Passive,lost,7,0,84,0,487.25,160,364,58,0,162,0,660,0,0,11,8,0,0
-Deadwater Pass,Drought,Tow,Active,won,10,6,128,5,782.5,160,789,137,744,243,0,1945,36,0,10,1,11,0
-Deadwater Pass,Drought,Air,Active,won,10,8,183,4,774.25,160,791,0,804,243,0,1815,38,0,9,0,0,0
-Deadwater Pass,Drought,Glass,Active,lost,9,0,39,3,653.25,160,580,0,618,216,0,1535,32,0,4,0,0,0
-Deadwater Pass,Drought,Yard,Active,won,10,4,162,4,771.0,160,788,73,738,243,0,1840,36,0,9,2,7,0
-Deadwater Pass,Drought,Sun,Active,lost,9,0,50,5,678.75,160,576,0,558,216,0,1460,27,0,9,0,0,0
-Deadwater Pass,Drought,Plate,Active,won,10,11,150,4,785.0,160,797,0,810,243,45,1905,41,0,5,1,0,0
-Deadwater Pass,Drought,Legacy,Passive,lost,7,0,90,0,481.25,160,365,58,0,162,0,655,0,0,15,8,0,0
-Deadwater Pass,Drought,Foundry,Passive,lost,8,0,117,0,559.5,160,458,0,0,189,0,690,0,0,20,9,0,0
-Deadwater Pass,Drought,Twin,Passive,lost,8,0,98,0,560.0,160,454,0,0,189,0,705,0,0,21,9,0,0
-Deadwater Pass,Drought,Broker,Passive,lost,5,0,155,0,325.0,160,235,32,0,108,0,380,0,0,7,7,0,0
-Limekiln Cut,Relief,Lift,Active,won,10,15,135,6,779.5,160,839,0,768,243,0,1875,40,0,5,0,0,23
-Limekiln Cut,Relief,Pier,Active,won,10,15,111,6,754.25,160,839,0,774,243,0,1905,42,0,3,0,0,28
-Limekiln Cut,Relief,Latch,Active,won,10,15,183,6,754.0,160,839,16,750,243,0,1825,40,0,5,0,4,23
-Limekiln Cut,Relief,High,Active,won,10,15,159,6,762.0,160,839,0,852,243,0,1935,44,0,1,0,0,30
-Limekiln Cut,Relief,Bus,Active,won,10,16,204,5,761.5,160,839,0,822,243,0,1860,44,0,1,0,0,34
-Limekiln Cut,Relief,Prism,Active,won,10,15,196,6,774.75,160,839,0,804,243,45,1895,41,0,4,0,0,31
-Limekiln Cut,Relief,Needle,Passive,won,10,20,237,0,783.25,160,839,0,450,243,0,1455,23,0,18,4,0,23
-Limekiln Cut,Relief,Brake,Passive,won,10,20,307,0,758.25,160,839,0,570,243,0,1505,30,0,10,5,0,30
-Limekiln Cut,Relief,Blast,Passive,won,10,20,232,0,790.25,160,839,0,480,243,0,1490,24,0,14,7,0,24
-Limekiln Cut,Relief,Chain,Passive,won,10,20,347,0,775.0,160,839,0,450,243,0,1345,24,0,16,5,0,24
-Limekiln Cut,Standard,Lift,Active,won,10,7,116,6,816.0,160,832,0,756,243,0,1875,38,0,6,1,0,0
-Limekiln Cut,Standard,Pier,Active,won,10,7,76,6,781.0,160,828,0,750,243,0,1905,39,0,5,1,0,0
-Limekiln Cut,Standard,Latch,Active,won,10,9,311,6,792.25,160,832,61,840,243,0,1825,42,0,1,2,12,0
-Limekiln Cut,Standard,High,Active,won,10,11,66,6,793.75,160,836,0,762,243,0,1935,39,0,4,2,0,0
-Limekiln Cut,Standard,Bus,Active,won,10,6,178,6,781.25,160,831,0,804,243,0,1860,43,0,2,0,0,0
-Limekiln Cut,Standard,Prism,Active,won,10,7,195,6,800.0,160,832,0,810,243,45,1895,40,0,3,2,0,0
-Limekiln Cut,Standard,Needle,Passive,lost,7,0,143,0,499.0,160,391,0,0,162,0,570,0,0,13,10,0,0
-Limekiln Cut,Standard,Brake,Passive,lost,7,0,98,0,513.5,160,416,0,0,162,0,640,0,0,12,10,0,0
-Limekiln Cut,Standard,Blast,Passive,lost,7,0,141,0,510.75,160,404,0,0,162,0,585,0,0,13,8,0,0
-Limekiln Cut,Standard,Chain,Passive,lost,7,0,98,0,496.75,160,371,0,0,162,0,595,0,0,9,13,0,0
-Limekiln Cut,Drought,Lift,Active,won,10,7,204,6,817.5,160,836,0,840,243,0,1875,43,0,8,3,0,0
-Limekiln Cut,Drought,Pier,Active,won,10,3,222,6,790.5,160,830,0,894,243,0,1905,46,0,8,0,0,0
-Limekiln Cut,Drought,Latch,Active,lost,10,0,183,6,791.5,160,773,58,774,243,0,1825,41,0,9,0,12,0
-Limekiln Cut,Drought,High,Active,lost,10,0,218,6,791.75,160,773,0,792,243,0,1750,42,0,9,0,0,0
-Limekiln Cut,Drought,Bus,Active,won,10,4,307,6,782.75,160,834,0,930,243,0,1860,50,0,4,0,0,0
-Limekiln Cut,Drought,Prism,Active,won,10,1,248,6,808.75,160,831,0,864,243,45,1895,43,0,9,2,0,0
-Limekiln Cut,Drought,Needle,Passive,lost,7,0,129,0,492.0,160,377,0,0,162,0,570,0,0,15,13,0,0
-Limekiln Cut,Drought,Brake,Passive,lost,5,0,142,0,374.0,160,264,0,0,108,0,390,0,0,9,9,0,0
-Limekiln Cut,Drought,Blast,Passive,lost,5,0,232,0,373.5,160,264,0,0,108,0,300,0,0,9,9,0,0
-Limekiln Cut,Drought,Chain,Passive,lost,6,0,125,0,425.75,160,305,0,0,135,0,475,0,0,11,9,0,0
-Salt Exchange,Relief,Fuse,Active,won,10,19,69,2,741.5,160,735,0,906,243,0,1975,36,6,2,1,0,15
-Salt Exchange,Relief,Cargo,Active,won,10,19,269,2,733.5,160,735,2,1014,243,0,1885,40,1,3,1,0,22
-Salt Exchange,Relief,Ballast,Active,won,10,15,235,6,754.75,160,735,0,972,243,0,1875,41,0,3,1,0,20
-Salt Exchange,Relief,Points,Active,won,10,19,193,2,736.5,160,735,0,990,243,0,1935,40,4,1,0,0,21
-Salt Exchange,Relief,Press,Active,won,10,19,175,2,731.0,160,735,0,972,243,0,1935,39,4,1,1,0,20
-Salt Exchange,Relief,Ray,Active,won,10,16,278,5,755.0,160,735,0,1050,243,45,1955,42,0,2,1,0,17
-Salt Exchange,Relief,Mirror,Passive,won,10,20,299,0,737.0,160,735,4,612,243,0,1455,30,0,9,6,0,30
-Salt Exchange,Relief,Turnout,Passive,lost,10,0,224,0,735.5,160,680,2,534,243,0,1395,26,6,8,4,0,26
-Salt Exchange,Relief,Siding,Passive,lost,10,0,188,0,751.0,160,678,0,582,243,0,1475,29,0,8,7,0,29
-Salt Exchange,Relief,Flint,Passive,won,10,20,299,0,759.75,160,735,0,516,243,45,1400,26,1,12,6,0,26
-Salt Exchange,Standard,Fuse,Active,won,10,7,158,5,766.5,160,727,0,918,243,0,1890,37,4,3,1,0,0
-Salt Exchange,Standard,Cargo,Active,won,10,10,283,4,758.75,160,729,28,1008,243,0,1885,40,3,2,0,0,0
-Salt Exchange,Standard,Ballast,Active,won,10,6,227,6,790.75,160,727,0,972,243,0,1875,39,2,3,1,0,0
-Salt Exchange,Standard,Points,Active,won,10,10,244,4,745.5,160,729,21,1026,243,0,1935,40,2,2,1,2,0
-Salt Exchange,Standard,Press,Active,won,10,10,216,4,755.5,160,729,29,990,243,0,1935,39,3,2,1,1,0
-Salt Exchange,Standard,Ray,Active,won,10,7,151,6,786.0,160,728,0,930,243,45,1955,37,4,3,1,0,0
-Salt Exchange,Standard,Mirror,Passive,lost,6,0,137,0,461.5,160,307,0,0,135,0,465,0,0,13,4,0,0
-Salt Exchange,Standard,Turnout,Passive,lost,8,0,79,0,558.75,160,410,0,0,189,0,680,0,2,18,6,0,0
-Salt Exchange,Standard,Siding,Passive,lost,7,0,48,0,511.25,160,366,0,0,162,0,640,0,2,13,9,0,0
-Salt Exchange,Standard,Flint,Passive,lost,8,0,138,0,569.75,160,419,0,0,189,45,675,0,4,15,9,0,0
-Salt Exchange,Drought,Fuse,Active,lost,9,0,148,4,668.25,160,547,0,840,216,0,1615,33,9,2,0,0,0
-Salt Exchange,Drought,Cargo,Active,lost,9,0,162,4,641.75,160,524,20,942,216,0,1700,38,2,2,1,0,0
-Salt Exchange,Drought,Ballast,Active,lost,10,0,338,6,797.0,160,682,0,1128,243,0,1875,48,3,2,1,0,0
-Salt Exchange,Drought,Points,Active,won,10,5,330,4,760.5,160,729,40,1278,243,0,2120,50,2,1,1,6,0
-Salt Exchange,Drought,Press,Active,won,10,9,348,4,768.5,160,733,42,1290,243,0,2120,49,3,1,1,8,0
-Salt Exchange,Drought,Ray,Active,lost,9,0,101,5,677.25,160,544,0,936,216,45,1800,38,3,1,0,0,0
-Salt Exchange,Drought,Mirror,Passive,lost,6,0,83,0,407.5,160,253,0,0,135,0,465,0,0,13,6,0,0
-Salt Exchange,Drought,Turnout,Passive,lost,6,0,99,0,406.5,160,269,0,0,135,0,465,0,1,14,7,0,0
-Salt Exchange,Drought,Siding,Passive,lost,6,0,136,0,451.75,160,306,0,0,135,0,465,0,1,12,10,0,0
-Salt Exchange,Drought,Flint,Passive,lost,6,0,117,0,414.25,160,267,0,0,135,45,490,0,2,13,7,0,0
+Stop,Mode,Build,Input,Result,Wave,Water,Scrap,Spills,Seconds,Starting scrap,Bounties,Marks,Salvage,Clear bonuses,Sales,Tower spend,Repair spend,Saved,Stolen,Rebuilt,Crushed,Abandoned,Reeled,Crew
+Deadwater Pass,Relief,Tow,Active,won,10,20,125,2,729.25,160,797,94,681,243,0,1770,80,32,0,0,6,0,15,8
+Deadwater Pass,Relief,Air,Active,won,10,20,44,2,729.5,160,797,0,654,243,0,1730,80,32,0,0,5,1,0,19
+Deadwater Pass,Relief,Glass,Active,won,10,19,94,3,727.25,160,797,0,744,243,0,1770,80,36,0,0,2,0,0,25
+Deadwater Pass,Relief,Yard,Active,won,10,19,46,3,726.0,160,797,48,648,243,0,1770,80,31,0,0,6,1,11,6
+Deadwater Pass,Relief,Sun,Active,won,10,19,91,4,792.0,160,797,0,666,243,0,1570,205,33,0,0,4,1,0,21
+Deadwater Pass,Relief,Plate,Active,won,10,19,81,3,736.25,160,797,0,666,243,45,1750,80,34,0,0,3,1,0,18
+Deadwater Pass,Relief,Legacy,Passive,won,10,17,214,0,741.5,160,791,127,438,243,0,1545,0,22,0,0,14,2,0,22
+Deadwater Pass,Relief,Foundry,Passive,lost,10,0,121,0,666.75,160,626,0,462,243,0,1370,0,22,0,0,10,2,0,22
+Deadwater Pass,Relief,Twin,Passive,won,10,18,243,0,732.75,160,793,0,522,243,0,1475,0,23,0,0,12,3,0,23
+Deadwater Pass,Relief,Broker,Passive,lost,10,0,74,0,675.25,160,628,94,384,243,0,1435,0,19,0,0,11,4,0,19
+Deadwater Pass,Standard,Tow,Active,won,10,12,146,4,780.0,160,787,128,678,243,0,1770,80,33,0,0,4,1,14,0
+Deadwater Pass,Standard,Air,Active,won,10,11,31,4,774.25,160,783,0,690,243,0,1640,205,34,0,0,3,1,0,0
+Deadwater Pass,Standard,Glass,Active,won,10,6,115,4,791.5,160,781,0,666,243,0,1655,80,35,0,0,3,0,0,0
+Deadwater Pass,Standard,Yard,Active,won,10,9,96,4,767.75,160,787,66,690,243,0,1770,80,34,0,0,3,1,8,0
+Deadwater Pass,Standard,Sun,Active,won,10,6,48,6,821.5,160,781,0,639,243,0,1570,205,31,0,0,6,1,0,0
+Deadwater Pass,Standard,Plate,Active,won,10,6,40,4,794.75,160,785,0,672,243,45,1660,205,34,0,0,4,0,0,0
+Deadwater Pass,Standard,Legacy,Passive,lost,7,0,80,0,482.0,160,364,49,0,162,0,655,0,0,0,0,11,6,0,0
+Deadwater Pass,Standard,Foundry,Passive,lost,8,0,116,0,565.0,160,457,0,0,189,0,690,0,0,0,0,17,6,0,0
+Deadwater Pass,Standard,Twin,Passive,lost,8,0,104,0,575.25,160,460,0,0,189,0,705,0,0,0,0,18,6,0,0
+Deadwater Pass,Standard,Broker,Passive,lost,7,0,84,0,487.25,160,364,58,0,162,0,660,0,0,0,0,11,8,0,0
+Deadwater Pass,Drought,Tow,Active,won,10,4,52,5,793.0,160,784,138,702,243,0,1770,205,34,0,0,12,1,10,0
+Deadwater Pass,Drought,Air,Active,won,10,6,82,4,779.5,160,785,0,789,243,0,1815,80,37,0,0,9,1,0,0
+Deadwater Pass,Drought,Glass,Active,won,10,6,18,4,787.5,160,786,0,804,243,0,1770,205,41,0,0,6,0,0,0
+Deadwater Pass,Drought,Yard,Active,won,10,4,103,5,774.25,160,788,85,747,243,0,1840,80,37,0,0,9,1,8,0
+Deadwater Pass,Drought,Sun,Active,lost,9,0,50,5,678.75,160,576,0,558,216,0,1460,0,27,0,0,9,0,0,0
+Deadwater Pass,Drought,Plate,Active,won,10,7,37,4,799.25,160,794,0,750,243,45,1750,205,36,0,0,10,0,0,0
+Deadwater Pass,Drought,Legacy,Passive,lost,7,0,87,0,481.75,160,362,58,0,162,0,655,0,0,0,0,15,8,0,0
+Deadwater Pass,Drought,Foundry,Passive,lost,8,0,113,0,558.5,160,454,0,0,189,0,690,0,0,0,0,20,9,0,0
+Deadwater Pass,Drought,Twin,Passive,lost,8,0,97,0,559.5,160,453,0,0,189,0,705,0,0,0,0,20,9,0,0
+Deadwater Pass,Drought,Broker,Passive,lost,5,0,155,0,325.0,160,235,32,0,108,0,380,0,0,0,0,7,7,0,0
+Limekiln Cut,Relief,Lift,Active,won,10,17,120,6,785.5,160,839,0,768,243,0,1685,205,40,0,0,5,0,0,22
+Limekiln Cut,Relief,Pier,Active,won,10,16,69,6,756.5,160,838,0,768,243,0,1735,205,42,0,0,3,0,0,32
+Limekiln Cut,Relief,Latch,Active,won,10,16,123,6,756.25,160,839,36,750,243,0,1825,80,41,0,0,4,0,12,18
+Limekiln Cut,Relief,High,Active,won,10,17,13,6,766.75,160,839,0,726,243,0,1750,205,38,0,0,6,1,0,27
+Limekiln Cut,Relief,Bus,Active,won,10,17,89,6,766.25,160,839,0,792,243,0,1740,205,43,0,0,2,0,0,30
+Limekiln Cut,Relief,Prism,Active,won,10,17,152,6,783.5,160,839,0,780,243,45,1710,205,40,0,0,5,0,0,27
+Limekiln Cut,Relief,Needle,Passive,won,10,20,231,0,789.5,160,839,0,444,243,0,1455,0,23,0,0,18,4,0,23
+Limekiln Cut,Relief,Brake,Passive,won,10,20,298,0,765.25,160,839,0,561,243,0,1505,0,30,0,0,11,4,0,30
+Limekiln Cut,Relief,Blast,Passive,won,10,20,244,0,793.5,160,839,0,492,243,0,1490,0,25,0,0,16,4,0,25
+Limekiln Cut,Relief,Chain,Passive,won,10,20,308,0,785.75,160,839,0,576,243,0,1510,0,29,0,0,10,6,0,29
+Limekiln Cut,Standard,Lift,Active,won,10,14,45,6,816.0,160,838,0,759,243,0,1875,80,38,0,0,5,2,0,0
+Limekiln Cut,Standard,Pier,Active,won,10,8,95,6,782.5,160,828,0,744,243,0,1800,80,39,0,0,6,0,0,0
+Limekiln Cut,Standard,Latch,Active,won,10,14,16,6,801.5,160,835,64,744,243,0,1825,205,39,0,0,5,1,13,0
+Limekiln Cut,Standard,High,Active,won,10,13,64,6,802.25,160,836,0,780,243,0,1750,205,40,0,0,4,1,0,0
+Limekiln Cut,Standard,Bus,Active,won,10,8,57,6,787.5,160,831,0,768,243,0,1740,205,41,0,0,2,2,0,0
+Limekiln Cut,Standard,Prism,Active,won,10,6,118,6,803.75,160,829,0,756,243,45,1710,205,38,0,0,5,2,0,0
+Limekiln Cut,Standard,Needle,Passive,lost,7,0,143,0,499.0,160,391,0,0,162,0,570,0,0,0,0,13,10,0,0
+Limekiln Cut,Standard,Brake,Passive,lost,7,0,83,0,502.5,160,401,0,0,162,0,640,0,0,0,0,11,9,0,0
+Limekiln Cut,Standard,Blast,Passive,lost,7,0,125,0,496.25,160,388,0,0,162,0,585,0,0,0,0,12,8,0,0
+Limekiln Cut,Standard,Chain,Passive,lost,7,0,97,0,496.75,160,370,0,0,162,0,595,0,0,0,0,10,12,0,0
+Limekiln Cut,Drought,Lift,Active,won,10,5,112,6,819.25,160,833,0,831,243,0,1875,80,42,0,0,10,2,0,0
+Limekiln Cut,Drought,Pier,Active,won,10,3,38,6,789.25,160,828,0,792,243,0,1905,80,42,0,0,12,0,0,0
+Limekiln Cut,Drought,Latch,Active,won,10,11,147,6,804.0,160,839,68,867,243,0,1825,205,45,0,0,9,0,18,0
+Limekiln Cut,Drought,High,Active,won,10,2,52,6,799.5,160,830,0,774,243,0,1750,205,42,0,0,10,2,0,0
+Limekiln Cut,Drought,Bus,Active,won,10,6,102,6,782.75,160,834,0,930,243,0,1860,205,50,0,0,4,0,0,0
+Limekiln Cut,Drought,Prism,Active,lost,7,0,142,3,513.5,160,420,0,420,162,45,1065,0,22,0,0,7,1,0,0
+Limekiln Cut,Drought,Needle,Passive,lost,7,0,129,0,492.0,160,377,0,0,162,0,570,0,0,0,0,15,13,0,0
+Limekiln Cut,Drought,Brake,Passive,lost,5,0,97,0,320.25,160,219,0,0,108,0,390,0,0,0,0,6,9,0,0
+Limekiln Cut,Drought,Blast,Passive,lost,5,0,232,0,373.5,160,264,0,0,108,0,300,0,0,0,0,9,9,0,0
+Limekiln Cut,Drought,Chain,Passive,lost,6,0,122,0,425.75,160,302,0,0,135,0,475,0,0,0,0,11,9,0,0
+Salt Exchange,Relief,Fuse,Active,won,10,18,116,4,755.0,160,747,0,846,243,0,1800,80,34,0,8,2,0,0,11
+Salt Exchange,Relief,Cargo,Active,won,10,19,73,4,746.5,160,747,14,999,243,0,1885,205,40,0,2,2,0,0,19
+Salt Exchange,Relief,Ballast,Active,won,10,17,84,6,769.0,160,747,0,1014,243,0,1875,205,41,0,0,3,0,0,19
+Salt Exchange,Relief,Points,Active,won,10,16,127,4,750.5,160,745,4,990,243,0,1935,80,41,0,2,1,0,0,19
+Salt Exchange,Relief,Press,Active,won,10,18,47,4,737.5,160,746,12,1026,243,0,1935,205,42,0,2,0,0,0,17
+Salt Exchange,Relief,Ray,Active,won,10,17,46,6,773.25,160,747,0,1011,243,45,1955,205,41,0,1,2,0,0,16
+Salt Exchange,Relief,Mirror,Passive,won,10,12,284,0,757.25,160,739,18,579,243,0,1455,0,29,1,2,7,5,0,29
+Salt Exchange,Relief,Turnout,Passive,lost,10,0,206,0,759.25,160,690,10,498,243,0,1395,0,25,1,4,10,4,0,25
+Salt Exchange,Relief,Siding,Passive,lost,10,0,179,0,763.75,160,681,0,570,243,0,1475,0,28,1,0,10,5,0,28
+Salt Exchange,Relief,Flint,Passive,won,10,6,279,0,778.0,160,733,0,498,243,45,1400,0,25,1,3,10,5,0,25
+Salt Exchange,Standard,Fuse,Active,won,10,8,90,5,767.25,160,739,0,918,243,0,1890,80,37,0,4,3,0,0,0
+Salt Exchange,Standard,Cargo,Active,won,10,6,58,4,761.0,160,735,26,984,243,0,1885,205,39,0,3,2,0,0,0
+Salt Exchange,Standard,Ballast,Active,won,10,9,62,6,782.75,160,737,0,1002,243,0,1875,205,40,0,0,4,0,0,0
+Salt Exchange,Standard,Points,Active,won,10,15,79,4,741.0,160,744,22,1050,243,0,1935,205,41,0,2,1,0,2,0
+Salt Exchange,Standard,Press,Active,won,10,11,22,4,755.0,160,740,29,990,243,0,1935,205,39,0,3,2,0,1,0
+Salt Exchange,Standard,Ray,Active,won,10,9,78,6,785.25,160,741,0,924,243,45,1955,80,37,0,4,3,0,0,0
+Salt Exchange,Standard,Mirror,Passive,lost,6,0,137,0,461.5,160,307,0,0,135,0,465,0,0,0,0,13,4,0,0
+Salt Exchange,Standard,Turnout,Passive,lost,8,0,79,0,558.75,160,410,0,0,189,0,680,0,0,0,2,18,6,0,0
+Salt Exchange,Standard,Siding,Passive,lost,7,0,41,0,502.25,160,359,0,0,162,0,640,0,0,0,0,14,9,0,0
+Salt Exchange,Standard,Flint,Passive,lost,8,0,138,0,569.75,160,419,0,0,189,45,675,0,0,0,4,15,9,0,0
+Salt Exchange,Drought,Fuse,Active,won,10,8,100,5,777.75,160,744,0,1008,243,0,1975,80,40,0,11,2,0,0,0
+Salt Exchange,Drought,Cargo,Active,won,10,1,70,5,771.75,160,735,38,1164,243,0,1885,385,46,0,5,2,0,2,0
+Salt Exchange,Drought,Ballast,Active,lost,10,0,152,6,796.5,160,683,0,1146,243,0,1875,205,49,0,2,2,0,0,0
+Salt Exchange,Drought,Points,Active,won,10,8,133,5,763.75,160,743,40,1272,243,0,2120,205,50,0,3,0,0,6,0
+Salt Exchange,Drought,Press,Active,won,10,10,101,5,770.25,160,745,36,1242,243,0,2120,205,49,0,3,1,0,6,0
+Salt Exchange,Drought,Ray,Active,won,10,8,66,6,796.0,160,746,0,1212,243,45,1955,385,49,0,2,1,0,0,0
+Salt Exchange,Drought,Mirror,Passive,lost,6,0,83,0,407.5,160,253,0,0,135,0,465,0,0,0,0,13,6,0,0
+Salt Exchange,Drought,Turnout,Passive,lost,6,0,111,0,414.25,160,281,0,0,135,0,465,0,0,0,0,15,7,0,0
+Salt Exchange,Drought,Siding,Passive,lost,6,0,140,0,451.5,160,310,0,0,135,0,465,0,0,0,0,12,11,0,0
+Salt Exchange,Drought,Flint,Passive,lost,6,0,117,0,414.25,160,267,0,0,135,45,490,0,0,0,2,13,7,0,0
+Low Tide Works,Relief,Lock,Active,won,10,19,94,4,776.5,160,812,0,864,243,0,1780,205,41,0,0,5,0,0,28
+Low Tide Works,Relief,Jetty,Active,won,10,18,68,5,780.0,160,812,0,948,243,0,1890,205,44,0,0,2,0,0,25
+Low Tide Works,Relief,Cable,Active,won,10,17,78,6,813.0,160,812,153,885,243,0,1970,205,40,0,0,6,0,6,22
+Low Tide Works,Relief,Sluice,Active,won,10,14,52,4,776.0,160,802,0,852,243,0,1800,205,42,0,0,3,1,0,30
+Low Tide Works,Relief,Beacon,Active,won,10,16,50,4,771.25,160,809,0,903,243,45,1905,205,42,0,0,3,1,0,28
+Low Tide Works,Relief,Relay,Active,won,10,17,155,4,769.5,160,810,0,957,243,0,1810,205,43,0,0,3,0,0,30
+Low Tide Works,Relief,Lee,Passive,lost,10,0,245,0,772.5,160,753,0,624,243,0,1535,0,30,0,0,10,5,0,30
+Low Tide Works,Relief,Ferry,Passive,lost,9,0,249,0,673.5,160,619,0,579,216,0,1325,0,26,0,0,8,5,0,26
+Low Tide Works,Relief,Quay,Passive,won,10,10,300,0,780.75,160,796,0,606,243,0,1505,0,30,0,0,12,4,0,30
+Low Tide Works,Relief,Skiff,Passive,lost,9,0,159,0,688.75,160,634,0,579,216,45,1475,0,27,0,0,7,5,0,27
+Low Tide Works,Standard,Lock,Active,won,10,8,162,4,784.0,160,802,0,942,243,0,1780,205,43,0,0,3,0,0,0
+Low Tide Works,Standard,Jetty,Active,won,10,9,80,5,787.75,160,803,0,969,243,0,1890,205,44,0,0,1,1,0,0
+Low Tide Works,Standard,Cable,Active,won,10,10,73,6,819.75,160,806,151,888,243,0,1970,205,39,0,0,7,0,6,0
+Low Tide Works,Standard,Sluice,Active,won,10,7,112,4,780.5,160,797,0,792,243,0,1800,80,39,0,0,6,1,0,0
+Low Tide Works,Standard,Beacon,Active,won,10,13,57,4,778.0,160,807,0,912,243,45,1905,205,41,0,0,5,0,0,0
+Low Tide Works,Standard,Relay,Active,won,10,5,133,5,779.25,160,800,0,945,243,0,1810,205,43,0,0,3,0,0,0
+Low Tide Works,Standard,Lee,Passive,lost,7,0,112,0,498.5,160,430,0,0,162,0,640,0,0,0,0,15,11,0,0
+Low Tide Works,Standard,Ferry,Passive,lost,7,0,122,0,481.25,160,400,0,0,162,0,600,0,0,0,0,16,9,0,0
+Low Tide Works,Standard,Quay,Passive,lost,8,0,86,0,562.25,160,482,0,0,189,0,745,0,0,0,0,18,10,0,0
+Low Tide Works,Standard,Skiff,Passive,lost,6,0,188,0,431.25,160,328,0,0,135,45,480,0,0,0,0,10,9,0,0
+Low Tide Works,Drought,Lock,Active,won,10,2,89,4,796.5,160,801,0,870,243,0,1780,205,42,0,0,13,0,0,0
+Low Tide Works,Drought,Jetty,Active,lost,9,0,144,4,644.75,160,576,0,762,216,0,1570,0,37,0,0,7,0,0,0
+Low Tide Works,Drought,Cable,Active,won,10,7,49,6,826.0,160,807,168,1026,243,0,1970,385,47,0,0,8,0,7,0
+Low Tide Works,Drought,Sluice,Active,won,10,4,103,4,788.0,160,796,0,909,243,0,1800,205,45,0,0,9,1,0,0
+Low Tide Works,Drought,Beacon,Active,won,10,11,123,4,787.0,160,810,0,975,243,45,1905,205,45,0,0,10,0,0,0
+Low Tide Works,Drought,Relay,Active,lost,9,0,133,3,641.25,160,587,0,735,216,0,1565,0,34,0,0,10,0,0,0
+Low Tide Works,Drought,Lee,Passive,lost,7,0,89,0,475.0,160,407,0,0,162,0,640,0,0,0,0,18,13,0,0
+Low Tide Works,Drought,Ferry,Passive,lost,7,0,118,0,482.5,160,396,0,0,162,0,600,0,0,0,0,21,10,0,0
+Low Tide Works,Drought,Quay,Passive,lost,7,0,66,0,475.0,160,404,0,0,162,0,660,0,0,0,0,21,10,0,0
+Low Tide Works,Drought,Skiff,Passive,lost,6,0,174,0,422.0,160,314,0,0,135,45,480,0,0,0,0,13,11,0,0

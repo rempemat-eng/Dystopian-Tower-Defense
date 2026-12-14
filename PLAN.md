@@ -1,24 +1,35 @@
 # Dustline · the water main
 
-**Campaign plan · 0.7.** Follow a patched supply line from the last canyon reservoir to the sea. The numbered valve seal, repair paint and convoy liveries travel with the crews. The first three stops are open. The coast remains a proposal.
+Four districts share one pipeline. You see the same valve stamp in every district, even on the vehicles coming to empty its tanks. The short route to the sea takes forty waves. All four stops are open from the campaign chart. A new player can begin at the Pass from the title.
 
 ## Four stops on the line
 
-| Stop | Place and light | Local decision |
+| Stop | Place and light | Decision and final test |
 |---|---|---|
-| 01 · Deadwater Pass | Dry noon. Heat ripples over red canyon walls, a turquoise basin and a wind pump. | One winding road and a high flight path. Bank a wreck before the heavy arrives or let riders squeeze past for more scrap. |
-| 02 · Limekiln Cut | Blue hour. White spoil, drifting chalk, live belts, ore carts and two orange kiln mouths. | Two grades meet at a weighbridge. Hold one train upstream or stack both at the scales. Aim the fan to keep tipper dust off a firing lane. |
-| 03 · Salt Exchange | Hard dawn glare. Brine pans reflect pink sky. A crosswind drags salt past switch stands and rail gantries. | Seven pads on a short causeway. Count axles on the bend or across the pans. Lift a wreck for full value or risk a flatbed turning it into a Buggy. |
-| 04 · Low Tide Works | Squalls, green water and revolving work lights around a tidal intake, pump halls and storm gates. | The tide swallows the shoulder. Pump one pocket dry to force amphibious tenders back into line, opening a passing lane for riders. |
+| 01 · Deadwater Pass | Burnt orange cliffs above a turquoise reservoir. A wind pump casts its shadow into the midday heat. | Leave a wreck in a hairpin or sell it before the next heavy arrives. The Toll collector can turn that barrier into a ram and four plates. |
+| 02 · Limekiln Cut | The quarry runs after sunset. Hot kilns, rail carts and moving conveyors cut through blue chalk haze. | Aim the fan before dispatch. Hold one grade uphill or let both pile up at the scales. The Kiln rake can fill both approaches with chalk at once. |
+| 03 · Salt Exchange | Dawn glare on white flats. Salt blows across pink brine, switch stands, cranes and stacks of rail freight. | Seven pads must cover the short causeway. Count axles through the freight stacks. Save a crane lift to deny the Rail jack or take a load before the flatbed rebuilds. |
+| 04 · Low Tide Works | Rain squalls stripe green water. Beacons turn over intake screens, gate machinery and pump halls. | Keep one of three passing lanes dry. Water cuts off Runner sprints and lets tenders pass. Follow the Gate tug’s warning to decide which bank you can afford to lose. |
 
-## Three stars at each stop
+## Stars and return trips
 
-Clear the stop, keep 10 water (9 at Salt) and meet its optional goal. Save 20 wrecks at the Pass. Allow no leaks in the Cut’s last wave. Deny all rebuilds at Salt. At the coast, try stopping every tender. Only each stop’s best star count adds to the total.
+A clear earns a star. Keep 10, 11, 12 or 13 water respectively for a second. For the independent local star, save 20 wrecks, finish wave ten without a leak, deny all rebuilds or stop every tender. The best star count at each stop contributes to the twelve-star route.
 
-## Workshop between maps
+A clear also opens a return job at that stop. Collect 32 wrecks by hand, defend with the fan fixed, give up pad 02 or work without the sump pump. Challenge wins are recorded separately. A regular coastal win brings water to the harbour and unlocks the ending in the title menu.
 
-Fit one option for free before departure. Two stars unlock a spill with 50% more reach and half the duration. Four unlock 1.5 extra seconds to interrupt hooks near a Sorting tray in exchange for its prepaid crossings. Keep the Axle counter local until replay balance supports wider use.
+## The workshop
 
-## Difficulty and replay
+Choose one fitting. Keep all your stars when switching. The Axle counter and local equipment stay with the facilities that power them.
 
-**Relief** reduces health to 53%, previews traffic and staffs the salvage crew. **Standard** costs one water per spill. **Drought** starts at 15, adds escorts and rewards a spill on the boss warning. Salt adds 13% health from wave six on Drought.
+| Stars | Fitting | Trade |
+|---|---|---|
+| 0 | Stock | Normal Spillway, full reel payout and three depot repairs |
+| 2 | Wide spill | 50% larger radius, half duration |
+| 4 | Safety cable | Gain 1.5 s on nearby hooks. Sorting trays give up their two prepaid crossings. |
+| 6 | Backflush | Double spill duration. Paid spills cost two water. |
+| 8 | Quick winch | A one-second reel caps automatic reel payouts at 18. Manual pickup still pays in full. |
+| 10 | Reserve tank | One 40-scrap repair replaces the three normal repairs. |
+
+## Difficulty
+
+Relief previews the convoy and gives the crew a head start. Its health discount tapers along the line. Standard expects salvage, coverage of the upper flight line and a decision at the depot from wave seven. Drought adds an escort to the first Bowser, cuts the starting supply to 15 and tests whether you held water for the first boss warning.
