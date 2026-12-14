@@ -1,0 +1,18 @@
+# Godot editor cache, local credentials and exported builds
+.godot/
+.import/
+export_credentials.cfg
+exports/
+*.pck
+*.app/
+*.dmg
+*.zip
+# Desktop and local tooling
+.DS_Store
+._*
+Thumbs.db
+.vscode/
+.idea/
+*.log
+*.tmp
+*.blend[0-9]

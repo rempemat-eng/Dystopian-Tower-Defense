@@ -1,0 +1,467 @@
+extends RefCounted
+
+const Map = preload("res://src/map.gd")
+const TICK := 1.0 / 60
+const TYPES := {
+	"repeater": {
+		"name": "Repeater", "cost": 70, "range": 4.0, "damage": 8, "rate": 3.5,
+		"description": "Rapid fire against a single target."
+	},
+	"arc": {
+		"name": "Arc Coil", "cost": 90, "range": 3.8, "damage": 14, "rate": 1.25,
+		"description": "Slows ground targets by 50% for 1.6s."
+	},
+	"mortar": {
+		"name": "Mortar", "cost": 120, "range": 4.7, "damage": 48, "rate": 0.65,
+		"description": "Ground splash. Hits burrowed crawlers."
+	},
+	"winch": {
+		"name": "Winch", "cost": 100, "range": 4.1, "damage": 15, "rate": 1.45,
+		"description": "Marks for +2 scrap. Slows ground by 30%."
+	},
+	"flare": {
+		"name": "Solar Flare", "cost": 135, "range": 4.3, "damage": 6, "rate": 5.0,
+		"description": "Repeated hits focus up to 3x damage."
+	}
+}
+
+const BRANCHES := {
+	"repeater": [
+		{"name": "Redline", "description": "25% faster fire rate"},
+		{"name": "Skywatch", "description": "+1.4 range, 2x vs gliders"}
+	],
+	"arc": [
+		{"name": "Chain Arc", "description": "Jumps to a second target"},
+		{"name": "Deep Freeze", "description": "Slows by 75% for 2.6s"}
+	],
+	"mortar": [
+		{"name": "Shockwave", "description": "50% larger blast radius"},
+		{"name": "Dead Center", "description": "Double damage on direct hits"}
+	],
+	"winch": [
+		{"name": "Recycler", "description": "Marks pay +5 scrap per kill"},
+		{"name": "Lockjaw", "description": "Slows by 60% for 2s"}
+	],
+	"flare": [
+		{"name": "White Heat", "description": "Focus up to 5x damage"},
+		{"name": "Sunrise", "description": "Start at 2x damage"}
+	]
+}
+
+const CONVOY := {
+	"b": {"type": "bike", "hp": 48, "speed": 4.3, "length": 1.2, "reward": 4, "damage": 1},
+	"r": {"type": "buggy", "hp": 84, "speed": 3.2, "length": 1.45, "reward": 6, "damage": 2},
+	"h": {"type": "hauler", "hp": 160, "speed": 2.55, "length": 2.0, "reward": 0, "damage": 3},
+	"s": {"type": "scrapper", "hp": 78, "speed": 3.8, "length": 1.4, "reward": 8, "damage": 2},
+	"k": {"type": "kite", "hp": 44, "speed": 4.6, "length": 1.4, "reward": 6, "damage": 1},
+	"c": {"type": "crawler", "hp": 122, "speed": 2.9, "length": 2.0, "reward": 9, "damage": 3},
+	"X": {"type": "boss", "hp": 300, "speed": 2.2, "length": 2.6, "reward": 50, "damage": 20}
+}
+
+# Spaces leave a brief gap between groups in each formation.
+const WAVES := [
+	{"scale": 1.0, "spacing": 0.85, "formation": "bbb rbb rbb"},
+	{"scale": 1.20, "spacing": 0.8, "formation": "rbbb hbbb rrr"},
+	{"scale": 1.48, "spacing": 0.68, "formation": "bbbbbb hsrr hsbb"},
+	{"scale": 1.95, "spacing": 0.63, "formation": "rkkbb hrkrr hsrkb"},
+	{"scale": 2.5, "spacing": 0.58, "formation": "crrbb hsrckk hbbbrc"},
+	{"scale": 3.4, "spacing": 0.52, "formation": "rkkhssr hcrrrrk cbbbkbb"},
+	{"scale": 4.5, "spacing": 0.49, "formation": "bbbbkk hrrhsrr hcrrrk hsbbbk"},
+	{"scale": 5.6, "spacing": 0.48, "formation": "hhsrr ccrkkb hrrcrrhs kkbbrb"},
+	{"scale": 6.8, "spacing": 0.43, "formation": "kkkkbbb hsccrrk ccrrhhhss kkbbbr"},
+	{"scale": 8.0, "spacing": 0.42, "formation": "hhscrr kkkbbb hsrrXrrh ccckksr"}
+]
+
+var phase := "build"
+var wave := 1
+var scrap := 160
+var water := 20
+var lane := 0
+var switch_cd := 0.0
+var towers: Array[Dictionary] = []
+var enemies: Array[Dictionary] = []
+var wrecks: Array[Dictionary] = []
+var events: Array[Dictionary] = []
+var charged := true
+var overdrive := 0.0
+var remaining: int:
+	get:
+		var formation: String = WAVES[wave - 1].formation
+		return enemies.size() + formation.substr(_cursor).replace(" ", "").length()
+
+var _distances: Array[float] = [0.0]
+var _next_id := 1
+var _next_tower := 1
+var _cursor := 0
+var _elapsed := 0.0
+var _spawn_in := 0.0
+
+
+func _init() -> void:
+	# Mirrored routes share an arc-length table, but have different travel times.
+	var road: Array = Map.routes[0]
+	for i in range(1, road.size()):
+		_distances.append(_distances.back() + road[i - 1].distance_to(road[i]))
+	_place(Map.start_site, "repeater")
+
+
+static func stats(type: String, level: int, branch := 0) -> Dictionary:
+	var base: Dictionary = TYPES[type]
+	var second := roundi(base.cost * 0.9 / 5) * 5
+	var third := roundi(base.cost * 1.4 / 5) * 5
+	var invested: int = base.cost + (second if level >= 2 else 0) + (third if level >= 3 else 0)
+	var result := {
+		"range": base.range + (level - 1) * 0.4,
+		"damage": roundi(base.damage * [1.0, 1.65, 2.5][level - 1]),
+		"rate": base.rate * (1 + (level - 1) * 0.12),
+		"upgrade_cost": [second, third, 0][level - 1],
+		"refund": floori(invested * 0.65)
+	}
+	if type == "repeater" and level > 1:
+		if branch == 0:
+			result.rate *= 1.25
+		else:
+			result.range += 1.4
+	return result
+
+
+func _place(pos: Vector2, type: String) -> void:
+	var tower := {
+		"id": _next_tower, "x": pos.x, "z": pos.y, "type": type,
+		"level": 1, "branch": -1, "angle": PI, "cooldown": 0.0, "focus": 0, "lock": -1
+	}
+	tower.merge(stats(type, 1))
+	towers.append(tower)
+	_next_tower += 1
+
+
+func _active() -> bool:
+	return phase == "build" or phase == "wave"
+
+
+func tower_at(id: int) -> Dictionary:
+	for tower in towers:
+		if tower.id == id:
+			return tower
+	return {}
+
+
+func can_build(pos: Vector2) -> bool:
+	if not _active() or not pos.is_finite() or not Map.buildable(pos):
+		return false
+	for tower in towers:
+		if pos.distance_to(Vector2(tower.x, tower.z)) < 2.05:
+			return false
+	return true
+
+
+func build(pos: Vector2, type: String) -> bool:
+	if not can_build(pos) or not TYPES.has(type) or scrap < TYPES[type].cost:
+		return false
+	scrap -= TYPES[type].cost
+	_place(pos, type)
+	return true
+
+
+func upgrade(id: int, branch := 0) -> bool:
+	var tower := tower_at(id)
+	if not _active() or tower.is_empty() or not tower.upgrade_cost or scrap < tower.upgrade_cost:
+		return false
+	if branch not in [0, 1]:
+		return false
+	scrap -= tower.upgrade_cost
+	if tower.level == 1:
+		tower.branch = branch
+	tower.level += 1
+	tower.merge(stats(tower.type, tower.level, tower.branch), true)
+	return true
+
+
+func sell(id: int) -> bool:
+	var tower := tower_at(id)
+	if not _active() or tower.is_empty():
+		return false
+	scrap += tower.refund
+	towers.erase(tower)
+	return true
+
+
+func switch_lane() -> bool:
+	if not _active() or switch_cd > 0:
+		return false
+	lane = 1 - lane
+	switch_cd = 4.0 if phase == "wave" else 0.0
+	return true
+
+
+func start_wave() -> bool:
+	if phase != "build":
+		return false
+	phase = "wave"
+	_spawn_in = 0
+	for tower in towers:
+		tower.cooldown = 0.0
+	return true
+
+
+func boost() -> bool:
+	if not charged or phase != "wave":
+		return false
+	charged = false
+	overdrive = 5.0
+	return true
+
+
+func collect(id: int) -> bool:
+	if _active():
+		for i in wrecks.size():
+			if wrecks[i].id == id:
+				_salvage(i, 1.0)
+				return true
+	return false
+
+
+func _salvage(index: int, fraction: float) -> void:
+	var wreck: Dictionary = wrecks.pop_at(index)
+	var value := roundi(wreck.value * fraction)
+	scrap += value
+	events.append({"kind": "salvage", "x": wreck.x, "z": wreck.z, "value": value})
+
+
+func _position(enemy: Dictionary) -> void:
+	while _distances[enemy.segment + 1] < enemy.distance:
+		enemy.segment += 1
+	var road: Array = Map.routes[maxi(0, enemy.lane)]
+	var i: int = enemy.segment
+	var t: float = (enemy.distance - _distances[i]) / (_distances[i + 1] - _distances[i])
+	var point: Vector2 = road[i].lerp(road[i + 1], t)
+	enemy.x = point.x
+	enemy.z = point.y
+	enemy.angle = road[i].angle_to_point(road[i + 1])
+
+
+static func _gap(a: Dictionary, b: Dictionary) -> float:
+	return (a.length + b.length) / 2 + 0.12
+
+
+func _spawn() -> void:
+	var config: Dictionary = WAVES[wave - 1]
+	var formation: String = config.formation
+	if _cursor == formation.length():
+		return
+	_spawn_in -= TICK
+	if _spawn_in > 0:
+		return
+	var unit: Dictionary = CONVOY[formation[_cursor]]
+	if not enemies.is_empty() and enemies.back().distance < _gap(enemies.back(), unit):
+		return
+	var hp := roundi(unit.hp * config.scale)
+	var enemy := unit.duplicate()
+	enemy.merge({
+		"id": _next_id, "hp": hp, "max_hp": hp, "segment": 0, "distance": 0.0,
+		"slow": 0.0, "drag": 1.0, "lane": -1, "marked": 0,
+		"burrowed": false, "age": 0.0
+	}, true)
+	_next_id += 1
+	_position(enemy)
+	enemies.append(enemy)
+	_cursor += 1
+	_spawn_in = config.spacing
+	if _cursor < formation.length() and formation[_cursor] == " ":
+		_cursor += 1
+		_spawn_in += 0.8
+
+
+func _on_split(enemy: Dictionary) -> bool:
+	return enemy.lane >= 0 and enemy.distance < _distances[Map.join]
+
+
+func _speed_factor(enemy: Dictionary) -> float:
+	if enemy.type == "kite":
+		return 1.0
+	var factor: float = enemy.drag if enemy.slow > 0 else 1.0
+	for i in range(wrecks.size() - 1, -1, -1):
+		var wreck := wrecks[i]
+		if _on_split(wreck) and _on_split(enemy) and wreck.lane != enemy.lane:
+			continue
+		var gap := absf(wreck.distance - enemy.distance)
+		if gap <= 1.1 and enemy.type == "scrapper":
+			wrecks.remove_at(i)
+			events.append({"kind": "theft", "x": wreck.x, "z": wreck.z, "value": wreck.value})
+		elif gap <= 2.4:
+			factor = minf(0.4, factor)
+	if _on_split(enemy) and enemy.lane == 1:
+		factor *= 0.75
+	return factor
+
+
+func _move() -> void:
+	# Air, north and south can overtake each other. Keep a queue within each road.
+	var traffic := [{}, {}]
+	var previous := INF
+	var overtaken := false
+	for enemy in enemies:
+		enemy.age += TICK
+		if enemy.type == "crawler":
+			enemy.burrowed = fmod(enemy.age, 4.5) >= 3.0
+		var next: float = enemy.distance + enemy.speed * _speed_factor(enemy) * TICK
+		enemy.slow = maxf(0.0, enemy.slow - TICK)
+		if enemy.type != "kite":
+			var route: int = enemy.lane if enemy.lane >= 0 else lane
+			var ahead: Dictionary = traffic[route]
+			if not ahead.is_empty():
+				next = clampf(ahead.distance - _gap(enemy, ahead), enemy.distance, next)
+			if next >= _distances[Map.join] or next < _distances[Map.fork]:
+				traffic[0] = enemy
+				traffic[1] = enemy
+			else:
+				traffic[route] = enemy
+		enemy.distance = next
+		overtaken = overtaken or next > previous
+		previous = next
+		if enemy.lane == -1 and next >= _distances[Map.fork]:
+			enemy.lane = lane
+		if next < _distances.back():
+			_position(enemy)
+	if overtaken:
+		enemies.sort_custom(func(a, b): return a.distance > b.distance)
+	while not enemies.is_empty() and enemies.front().distance >= _distances.back():
+		var escaped: Dictionary = enemies.pop_front()
+		water = maxi(0, water - escaped.damage)
+		var end: Vector2 = Map.routes[0].back()
+		events.append({"kind": "leak", "x": end.x, "z": end.y, "value": escaped.damage})
+
+
+static func _in_range(a: Dictionary, b: Dictionary, radius: float) -> bool:
+	return Vector2(a.x, a.z).distance_squared_to(Vector2(b.x, b.z)) <= radius * radius
+
+
+static func _targetable(type: String, enemy: Dictionary) -> bool:
+	return enemy.type != "kite" if type == "mortar" else not enemy.burrowed
+
+
+func _target(tower: Dictionary) -> Dictionary:
+	var first := {}
+	for enemy in enemies:
+		if not _targetable(tower.type, enemy) or not _in_range(tower, enemy, tower.range):
+			continue
+		if first.is_empty():
+			first = enemy
+		if tower.type == "flare" and enemy.id == tower.lock:
+			return enemy
+		if tower.type == "winch" and not enemy.marked:
+			return enemy
+		if tower.type not in ["flare", "winch"]:
+			return enemy
+	return first
+
+
+func _shoot(tower: Dictionary) -> void:
+	tower.cooldown -= TICK * (2 if overdrive > 0 else 1)
+	if tower.cooldown > 0:
+		return
+	var target := _target(tower)
+	if target.is_empty():
+		tower.cooldown = 0.0
+		tower.focus = 0
+		tower.lock = -1
+		return
+	tower.angle = atan2(target.z - tower.z, target.x - tower.x)
+	tower.cooldown += 1.0 / tower.rate
+	var damage: int = tower.damage
+	if tower.type == "flare":
+		tower.focus = tower.focus + 1 if tower.lock == target.id else 0
+		tower.lock = target.id
+		var start := 2.0 if tower.branch == 1 else 1.0
+		var cap := 5.0 if tower.branch == 0 else 3.0
+		damage = roundi(damage * minf(cap, start + tower.focus * 0.25))
+	_hit(tower, target, damage * 2 if tower.type == "mortar" and tower.branch == 1 else damage)
+	if tower.type == "mortar":
+		var radius := 3.6 if tower.branch == 0 else 2.4
+		for enemy in enemies.duplicate():
+			if enemy.id != target.id and enemy.type != "kite" and _in_range(enemy, target, radius):
+				_hit(tower, enemy, damage, false)
+	elif tower.type == "arc" and tower.branch == 0:
+		var chain := {}
+		for enemy in enemies:
+			if enemy.id != target.id and not enemy.burrowed and _in_range(enemy, target, 3.0):
+				chain = enemy
+				break
+		if not chain.is_empty():
+			_hit(tower, chain, damage)
+
+
+static func _slow(enemy: Dictionary, factor: float, seconds: float) -> void:
+	if enemy.type != "kite" and (enemy.slow <= 0 or factor <= enemy.drag):
+		enemy.drag = factor
+		enemy.slow = seconds
+
+
+func _hit(tower: Dictionary, enemy: Dictionary, damage: int, show_shot := true) -> void:
+	if show_shot:
+		events.append({
+			"kind": "shot", "type": tower.type, "x": tower.x, "z": tower.z,
+			"tx": enemy.x, "tz": enemy.z, "flying": enemy.type == "kite"
+		})
+	match tower.type:
+		"repeater":
+			if tower.branch == 1 and enemy.type == "kite":
+				damage *= 2
+		"arc":
+			if tower.branch == 1:
+				_slow(enemy, 0.25, 2.6)
+			else:
+				_slow(enemy, 0.5, 1.6)
+		"winch":
+			enemy.marked = maxi(enemy.marked, 5 if tower.branch == 0 else 2)
+			if tower.branch == 1:
+				_slow(enemy, 0.4, 2.0)
+			else:
+				_slow(enemy, 0.7, 1.0)
+	enemy.hp -= damage
+	if enemy.hp > 0:
+		return
+	enemies.erase(enemy)
+	var reward: int = enemy.reward + enemy.marked
+	if enemy.lane == 0 and _on_split(enemy):
+		reward += 4
+	scrap += reward
+	events.append({"kind": "kill", "x": enemy.x, "z": enemy.z, "value": reward})
+	if enemy.type == "hauler":
+		wrecks.append({
+			"id": enemy.id, "x": enemy.x, "z": enemy.z, "distance": enemy.distance,
+			"lane": enemy.lane, "angle": enemy.angle, "time": 8.0, "value": 30
+		})
+
+
+func step(dt: float) -> void:
+	if phase != "wave" or not is_finite(dt) or dt <= 0:
+		return
+	_elapsed += dt
+	while _elapsed >= TICK and phase == "wave":
+		_elapsed -= TICK
+		for i in range(wrecks.size() - 1, -1, -1):
+			wrecks[i].time -= TICK
+			if wrecks[i].time <= 0.000001:
+				_salvage(i, 0.5)
+		_spawn()
+		_move()
+		if not water:
+			phase = "lost"
+			break
+		for tower in towers:
+			_shoot(tower)
+		overdrive = 0.0 if overdrive <= TICK + 0.000001 else overdrive - TICK
+		switch_cd = 0.0 if switch_cd <= TICK + 0.000001 else switch_cd - TICK
+		if enemies.is_empty() and _cursor == WAVES[wave - 1].formation.length():
+			switch_cd = 0.0
+			overdrive = 0.0
+			_elapsed = 0.0
+			if wave == WAVES.size():
+				phase = "won"
+			else:
+				phase = "build"
+				charged = true
+				wave += 1
+				_cursor = 0
+				scrap += 50
