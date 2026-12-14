@@ -14,11 +14,6 @@ const LIGHT := Color("fff6c1")
 const ICE := Color("70fff2")
 const SKY := Color("139ec7")
 const PERSPECTIVE := Vector2(1,.75)
-const MUZZLE := {
-	"repeater": Vector2(34,28), "arc": Vector2(0,41), "mortar": Vector2(12,44),
-	"flare": Vector2(11,44), "winch": Vector2(29,33)
-}
-
 @onready var app = get_parent()
 var occupied: Array[Rect2] = []
 
@@ -26,6 +21,72 @@ const BRAKE := Color("ff3429")
 const SALT := Color("e7ffd5")
 const FOAM := Color("85f2ed")
 const WATER := Color("31749b")
+
+# The firing point sits on a head and pedestal that grow independently.
+# Vectors contain horizontal reach, pedestal height and head height in pixels.
+const MOUNTS := {
+	"repeater":Vector3(37,14.4,7.2), "arc":Vector3(0,23.9,26),
+	"mortar":Vector3(11,16.1,28), "winch":Vector3(33,17.6,22),
+	"flare":Vector3(12,22,25)
+}
+
+static func _muzzle(type: String, level: int) -> Vector2:
+	var mount: Vector3 = MOUNTS[type]
+	var head := 1+.085*(level-1)
+	var base := 1+.17*(level-1)
+	return Vector2(mount.x*head,mount.y*base+mount.z*head)
+
+# One reusable draw surface lets the loose nuts travel over the HUD. No
+# extra objects per kill and no income logic in the animation.
+var flights := Node2D.new()
+
+func _ready() -> void:
+	add_child(flights)
+	flights.z_index = 1
+	flights.draw.connect(_fly_scrap)
+
+func _process(_dt: float) -> void:
+	flights.queue_redraw()
+
+static func _paid(fx: Dictionary) -> bool:
+	return fx.kind in ["kill","salvage","sell"] and fx.value > 0
+
+static func _flight_point(start: Vector2, finish: Vector2, t: float) -> Vector2:
+	var progress := smoothstep(.08,.82,t)
+	var elbow := Vector2(lerpf(start.x,finish.x,.29),maxf(74.,start.y*.18))
+	return start.bezier_interpolate(start+Vector2(25,-minf(130,start.y*.56)),elbow,finish,progress)
+
+func _fly_scrap() -> void:
+	if app.modal != "":
+		return
+	var destination := flights.to_local(app.overlay.to_global(app.overlay.SCRAP_POSITION))
+	for fx in app.effects:
+		if not _paid(fx):
+			continue
+		var t := clampf(fx.age/fx.duration,0.,1.)
+		if t < .08:
+			continue
+		if t >= .82:
+			var f := (t-.82)/.18
+			flights.draw_arc(destination,11+7*f,0,TAU,24,Color(GOLD,1-f),2)
+			continue
+		var start := Map.screen(Vector2(fx.x,fx.z))-Vector2(0,47 if fx.get("flying",false) else 14)
+		var tip := _flight_point(start,destination,t)
+		var trail := _flight_point(start,destination,t-.022)
+		var tail := tip.move_toward(trail,21)
+		flights.draw_line(tail,tip,Color(INK,.46),4)
+		flights.draw_line(tail,tip,Color(GOLD,.83),2)
+		# A hollow stamped hex nut echoes the counter, with a glint on the
+		# upper edge as it rolls over. A whole wreck gets the larger part.
+		var r := (8 if fx.kind == "salvage" else 6)*minf(1,(t-.08)*12)
+		if r < 2: continue
+		var rim := PackedVector2Array()
+		for i in 6:
+			rim.append(tip + Vector2.from_angle(t*9+i*PI/3.)*r)
+		flights.draw_circle(tip,r+1.4,INK)
+		flights.draw_colored_polygon(rim,GOLD)
+		flights.draw_line(rim[0],rim[1],LIGHT,2)
+		flights.draw_circle(tip,roundf(r*.44),INK)
 
 func _draw() -> void:
 	var game = app.game
@@ -74,9 +135,9 @@ func _draw() -> void:
 func _platform(tower: Dictionary) -> void:
 	var p := Map.screen(Vector2(tower.x,tower.z)).round()
 	if tower.level > 1:
-		var paint := EMBER if tower.branch == 0 else ICE
+		var paint := EMBER if tower.branch == 0 else LIGHT
 		for i in tower.level:
-			var pin := p + Vector2(i*7 - floori(3.5*tower.level),14)
+			var pin := p + Vector2(i*7 - floori(3.5*tower.level),20)
 			draw_rect(Rect2(pin-Vector2.ONE, Vector2(8,7)), INK)
 			draw_rect(Rect2(pin, Vector2(6,5)), paint)
 			draw_rect(Rect2(pin, Vector2(6,1)), LIGHT)
@@ -326,6 +387,12 @@ func _wreck(w: Dictionary, picker: Dictionary, time: float) -> void:
 	draw_rect(Rect2(c-Vector2(19,10),Vector2(38,2)),LIGHT if hover else tint)
 	_nut(c+Vector2(-10,1),6,tint)
 	draw_string(FONT,c+Vector2(-3,7),str(w.value),HORIZONTAL_ALIGNMENT_CENTER,19,17,LIGHT)
+	# Each crossing fills a notch. No countdown on unattended wrecks.
+	var steps := ceili(float(Game.WRECK_CAP-Game.WRECK_BASE)/Game.WRECK_STEP)
+	for i in steps:
+		var notch := Rect2(c+Vector2(-19+i*38./steps,10),Vector2(38./steps-1,2))
+		var filled:bool = w.value>Game.WRECK_BASE+i*Game.WRECK_STEP
+		draw_rect(notch, tint if filled else ASH)
 	if hover:
 		draw_arc(p,22,0,TAU,32,LIGHT,1)
 	if picker.is_empty():
@@ -334,6 +401,11 @@ func _wreck(w: Dictionary, picker: Dictionary, time: float) -> void:
 	var pos := _label_slot(p-Vector2(0,48),80)
 	var x := pos.x
 	var y := pos.y-17
+	if absf(x+40-p.x) > 35 or y < p.y-80:
+		var hitch := p-Vector2(0,11)
+		var stem := Vector2(x+40,y+20)
+		draw_line(stem,hitch,INK,3)
+		draw_line(stem,hitch,tint,1)
 	var blink := GOLD.lerp(LIGHT,.5+.5*sin(time*19))
 	draw_rect(Rect2(x,y,80,22),INK)
 	if w.hooked:
@@ -415,7 +487,7 @@ func _shot(fx: Dictionary, p: Vector2, t: float) -> void:
 	if jumping:
 		p.y -= 47 if fx.get("origin_flying",false) else 8
 	else:
-		var offset: Vector2 = MUZZLE[fx.type]
+		var offset := _muzzle(fx.type,fx.level)
 		p += aim.normalized()*PERSPECTIVE*offset.x - Vector2(0,offset.y)
 	q.y -= 47 if fx.flying else 8
 	var d := p.direction_to(q)
@@ -460,7 +532,8 @@ func _shot(fx: Dictionary, p: Vector2, t: float) -> void:
 			_glint(q, 9*a, ICE, a)
 			_sparks(q,d,t,ICE,5,20)
 		"flare":
-			_streak(p,q,6,Color(EMBER,.9*a))
+			_streak(p,q,7,Color(Color("b48bff"),.81*a))
+			_streak(p,q,5,Color(EMBER,.9*a))
 			draw_line(p,q,Color(GOLD,.87*a),4)
 			draw_line(p,q,Color(LIGHT,a),2)
 			_glint(q,12-6*t,GOLD,a)
@@ -505,8 +578,17 @@ func _shock(p: Vector2, q: Vector2, t: float, radius: float) -> void:
 		var dir := Vector2.from_angle(i*TAU/14)
 		var loc := origin + dir*PERSPECTIVE*spread*(.8+.1*sin(i*8.2))
 		_puff(loc, 3+6*t, Color(EARTH if i%2 else SAND, .79*alpha))
-		loc.y -= sin(PI*t)*(9+i%5*3)
-		draw_rect(Rect2(loc.round(),Vector2(3,3)), Color(INK,alpha))
+		if i%2:
+			_metal(origin,dir*(55+i*3),t,i,1.,15+i%4*4)
+	if t < .68:
+		# A hard ignition at the mouth, followed by two rings of dust.
+		var f := t/.68
+		if f < .33:
+			_glint(p,17*(1-3*f),GOLD,1.-3*f)
+		for i in 5:
+			var dir := Vector2.from_angle(i*TAU/5.)
+			var smoke := p+dir*PERSPECTIVE*(3+12*f)-Vector2(0,f*14)
+			_puff(smoke,3+4*f,Color(SAND if i%2 else ASH,.76*(1-f)))
 	if t < .62:
 		_puff(q, (1-t)*19, Color(EMBER,alpha))
 		_glint(q,28*alpha,GOLD,alpha)
@@ -527,20 +609,42 @@ func _blast(p: Vector2, t: float, airborne: bool) -> void:
 	if age < 1:
 		_glint(p,24*(1-age),LIGHT,1-age)
 		_sparks(p,Vector2.UP,age,EMBER,9,34)
-	# Chunks continue to fall after the flash has burned off.
+	# Airborne fragments need to fall all the way to the road.
+	var height := 47. if airborne else 8.
 	for i in 7:
 		var dir := Vector2.from_angle(i*TAU/7 + p.x*.671)
-		var travel := spread*(24+11*cos(i*4.27))
-		var loc := p + dir*PERSPECTIVE*travel
-		loc.y += (43 if airborne else 7)*t*t - (24+i%4*7)*4*t*(1-t)
-		var axis := dir.rotated(t*12)
-		var tint := EARTH if i%2 else INK
-		draw_line(loc-axis*3,loc+axis*3,Color(tint,1-t*t),4)
-		draw_line(loc-axis*3,loc,Color(SAND,1-t*t),2)
+		var velocity := dir*(50+16*cos(i*4.27))
+		_metal(p+Vector2(0,height),velocity,t,i,height,23+i%4*7)
+
+# Cut pieces fall under gravity, lose most of their speed on impact, then
+# settle on the tarmac. Their shadows stay on the road while they rotate.
+static func _metal_height(t: float, initial: float, rise: float) -> float:
+	if t < .74:
+		var f := t/.74
+		return (1-f)*(initial + 4.*rise*f)
+	var bounce := (t-.74)/.26
+	return 4.*rise*bounce*(1.-bounce)*.116
+
+func _metal(ground: Vector2, velocity: Vector2, t: float, i: int, height: float, rise: float) -> void:
+	var travel := minf(t,.74) + maxf(0,t-.74)*.35
+	var shadow := ground+velocity*travel*PERSPECTIVE
+	var h := _metal_height(t,height,rise)
+	var alpha := minf(1.,(1.-t)*6.)
+	var center := shadow - Vector2(0,h)
+	var axis := velocity.normalized().rotated((11+i%4*4)*travel)
+	var side := axis.orthogonal()*(1.8+i%3*.6)
+	axis *= 3+i%3
+	var panel := PackedVector2Array([center-axis-side,center+axis-side,center+axis+side,center-axis+side])
+	var paint := [Color("892a32"),Color("d67537"),ASH,Color("bc8b63")]
+	var opacity := alpha*clampf(.65-h*.009,.13,.65)
+	draw_line(shadow-Vector2(5,0),shadow+Vector2(5,0),Color(INK,opacity),3)
+	draw_colored_polygon(panel,Color(paint[i%4],alpha))
+	draw_line(panel[0],panel[1],Color(LIGHT,alpha),1)
+	draw_line(panel[2],panel[3],Color(INK,alpha),2)
 
 func _construction(p: Vector2, kind: String, t: float) -> void:
 	var reverse := kind == "sell"
-	var paint := GOLD if reverse else ICE
+	var paint := GOLD if reverse else LIGHT
 	var height := 1-t if reverse else t
 	var alpha := 1-t*t
 	draw_set_transform(p,0,PERSPECTIVE)
@@ -564,24 +668,31 @@ func _pickup(p: Vector2, t: float) -> void:
 # Reserve space for older messages, health bars and the clickable wreck.
 # Labels keep separate lanes when crossing and collection happen on one tick.
 func _label_slot(pos: Vector2, width: int) -> Vector2:
-	var box := Rect2((pos-Vector2(width*.5,11)).round(),Vector2(width,22))
-	box.position.x = clampf(box.position.x,3,1277-width)
-	box.position.y = clampf(box.position.y,66,581)
-	for i in occupied.size()+1:
-		var free := true
-		for used in occupied:
-			if not box.intersects(used):
-				continue
-			free = false
-			if used.position.y > 90:
-				box.position.y = used.position.y-23
-			else:
-				box.position.x += (1 if pos.x < 640 else -1)*(width+3)
-			break
-		if free:
-			break
-	occupied.append(box)
-	return box.position + Vector2(0,17)
+	var start := (pos-Vector2(width*.5,11)).round()
+	start.x = clampf(start.x,3,1277-width)
+	start.y = clampf(start.y,66,581)
+	var box := Rect2(start,Vector2(width,22))
+	# Prefer the space directly above a payment, then try neighboring
+	# columns. Never push a label off screen or under a control.
+	for column in range(occupied.size()*2+3):
+		var sign_x := 1 if column%2 else -1
+		box.position.x = start.x + sign_x*ceilf(column*.5)*(width+4)
+		if box.position.x < 3 or box.end.x > 1277:
+			continue
+		box.position.y = start.y
+		for i in range(occupied.size()+1):
+			var free := true
+			for used in occupied:
+				if box.intersects(used):
+					box.position.y = used.position.y-23
+					free = false
+					break
+			if box.position.y < 66:
+				break
+			if free:
+				occupied.append(box)
+				return box.position + Vector2(0,17)
+	return start + Vector2(0,17)
 
 func _text(pos: Vector2, label: String, tint: Color, alpha: float, width: int) -> void:
 	draw_string_outline(FONT,pos,label,HORIZONTAL_ALIGNMENT_CENTER,width,18,4,Color(INK,alpha))
@@ -607,8 +718,9 @@ func _reward(fx: Dictionary) -> void:
 					width += 29
 		"strip":
 			p += Vector2(32,12)
-			label = "+%d" % Game.WRECK_STEP
-			tint = ICE
+			label = "WRECK +%d" % Game.WRECK_STEP
+			width = 76
+			tint = LIGHT
 		"salvage":
 			p.x -= 14
 			width = 48

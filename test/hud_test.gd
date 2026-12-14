@@ -111,5 +111,51 @@ func _run():
 		check(panel.controls.has("alternate")== (level==1),"Only stock models offer a fork")
 		check(panel.controls.has("upgrade")== (level<3),"Capstones are terminal")
 		app.action("upgrade")
+	app.new_run()
+	await _check_live_display()
 	print("HUD: %d checks, %d failed"%[checks,failures])
 	quit(1 if failures else 0)
+
+
+func _check_live_display():
+	panel.set_process(false)
+	var g=app.game
+	g.wave=Game.WAVES.size()
+	app.action("launch")
+	await refresh()
+	var original:Dictionary=panel.lineup_counts()
+	var first:String=Game.CONVOY[Game.WAVES[-1].formation.left(1)].type
+	for count in original.values(): fits(str(count),panel.heavy,19,24)
+	g.step(Game.TICK)
+	check(panel.lineup_counts()==original,"Spawning moves an entry into play without changing counts")
+	g._kill(g.enemies.front())
+	var counts:Dictionary=panel.lineup_counts()
+	var sum:=0
+	for count in counts.values(): sum+=count
+	check(counts[first]==original[first]-1 and sum==g.remaining,"A kill reduces exactly its own live count")
+	g._cursor=Game.WAVES[-1].formation.length()
+	panel.queue_redraw()
+	await process_frame
+	check(panel.controls.has("enemy6") and panel.lineup_counts().boss==0,"Empty categories retain their slots")
+	panel.snap_counters()
+	var start:Vector2i=panel._display
+	g.scrap+=40
+	g.water-=4
+	panel._process(.05)
+	check(panel._display.x<start.x and panel._display.x>g.water and panel._display.y>start.y and panel._display.y<g.scrap,"Water and scrap counters roll in both directions")
+	g.scrap-=60
+	panel._process(panel.TICK_TIME)
+	check(panel._display==Vector2i(g.water,g.scrap),"Back-to-back transactions settle at the actual total")
+	app.new_run()
+	panel._process(.01)
+	check(panel._display==Vector2i(app.game.water,Game.START_SCRAP),"Fresh run resets the counters")
+	for action in ["speed","sound","help","pause"]:
+		check(panel.controls.has(action),"Icon control has input bounds")
+	for priority in Game.PRIORITIES:
+		fits("[T]   TARGET    "+priority.to_upper(),panel.font,16,175)
+	for type in Game.TYPES:
+		fits(Game.TYPES[type].name.to_upper(),panel.heavy,18,111)
+		for path in Game.BRANCHES[type]:
+			fits("[U]  "+path.name.to_upper(),panel.heavy,17,155)
+			fits("MAX    /    "+path.cap_name.to_upper()+"    /    "+path.name.to_upper(),panel.heavy,17,450)
+			fits(path.cap_description,panel.book,15,493)

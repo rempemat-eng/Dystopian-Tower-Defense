@@ -1,0 +1,59 @@
+extends SceneTree
+## Geometry and clock checks without a display or a GPU.
+const Terrain = preload("res://src/terrain.gd")
+const Ambient = preload("res://src/ambient.gd")
+const Map = preload("res://src/map.gd")
+var checks := 0
+var failures := 0
+
+func _initialize():
+	call_deferred("_run")
+
+func _check(ok:bool, description:String):
+	checks += 1
+	if not ok:
+		failures += 1
+		push_error(description)
+
+func _run():
+	quit(1)
+	var field := Terrain.new()
+	root.add_child(field)
+	var model := field.get_child(0) as MeshInstance3D
+	_check(model.mesh.get_surface_count()==1,"Terrain and cliff faces share one surface")
+	var box := model.get_aabb()
+	_check(box.has_point(Vector3(-20,0,-12)) and box.has_point(Vector3(20,0,13)),"Sand covers the playing area")
+	var data := model.mesh.surface_get_arrays(0)
+	var vertices:PackedVector3Array=data[Mesh.ARRAY_VERTEX]
+	_check(vertices.size()%3==0 and vertices.size()==data[Mesh.ARRAY_COLOR].size(),"Each triangle has vertex paint")
+	var finite := true
+	for vertex in vertices:
+		if not vertex.is_finite():
+			finite=false
+			break
+	_check(finite,"Baked surface has no invalid coordinates")
+	_check(field._earth(Map.LAKE).get_luminance()>field._earth(Vector2(-18,-11)).get_luminance(),"Pale salt against a darker rim")
+	var again := Terrain.new()
+	root.add_child(again)
+	_check(again.get_child(0).mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]==vertices,"A restart preserves the same rock and tread positions")
+	var dust := Ambient.new()
+	root.add_child(dust)
+	dust.advance(3.0)
+	_check(dust.veils.multimesh.instance_count==Ambient.WINDBEDS.size()*3,"Three layers per drift")
+	var before := Ambient._drift(0,Ambient._phase(0,3.0))
+	_check(Ambient._drift(0,Ambient._phase(0,3.25)).x>before.x,"Wind advances in the sand layer")
+	_check(Ambient._drift(0,Ambient._phase(0,3.0))==before,"Replaying the same clock restores dust positions")
+	_check(Ambient._drift(1,Ambient._phase(1,3.0))!=before,"Drifts are staggered")
+	var wash := preload("res://src/soft_ground.gd").new()
+	root.add_child(wash)
+	var points:PackedVector3Array=wash.get_child(0).mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	for zone in Map.SOFT_ZONES:
+		var continuous := true
+		for i in range(zone.x,zone.y+1):
+			var mid := Vector3(Map.road[i].x,.063,Map.road[i].y)
+			var rim := wash.edge(i)
+			if not (rim.is_normalized() and points.has(mid+rim*.9) and points.has(mid-rim*.9)):
+				continuous=false
+		_check(continuous,"Wash spans both sides of the dive zone, including its endpoints")
+	print("Terrain: %d checks, %d failed"%[checks,failures])
+	quit(1 if failures else 0)

@@ -4,6 +4,7 @@ extends SubViewport
 const Map = preload("res://src/map.gd")
 const Fittings = preload("res://src/fittings.gd")
 const Game = preload("res://src/game.gd")
+var fittings := Fittings.new()
 var dust := preload("res://src/ambient.gd").new()
 var sun:DirectionalLight3D
 var models := {}
@@ -34,7 +35,10 @@ class Rig extends Node3D:
 	var hp := 0
 	var struck := -INF
 	var submerged := 0.0
+	var plates: Array[MeshInstance3D] = []
+	var shade: MeshInstance3D
 
+var _contact: MeshInstance3D
 var _last_time := 0.0
 var _session := 0
 var _frame := 0
@@ -44,6 +48,9 @@ var _hits: Dictionary[int, float] = {}
 var _flashes: Array[StandardMaterial3D] = []
 
 func _ready():
+	_contact = _shadow_mesh()
+	_contact.visible = false
+	add_child(_contact)
 	_setup(self,Vector2i(1280,720),Map.ORIGIN)
 	world.add_child(preload("res://src/terrain.gd").new())
 	world.add_child(preload("res://src/soft_ground.gd").new())
@@ -80,19 +87,13 @@ func _ready():
 	portraits.transparent_bg = true
 	portraits.render_target_update_mode = SubViewport.UPDATE_ONCE
 	for i in Game.TYPES.size():
-		var model := spawn(Game.TYPES.keys()[i]+"1",portraits)
-		model.position = Vector3((i*100-550)/32.0,0,0)
-		model.rotation.y = -.68
-		model.scale *= 1.12
+		var type:String = Game.TYPES.keys()[i]
+		var model := spawn(type+"1",portraits)
+		_portrait(model,Rect2(i*100,0,100,100),-.68)
 		for branch in 2:
-			var type:String = Game.TYPES.keys()[i]
 			for level in [2,3]:
-				var model_key:String=type+str(level)
-				var preview_model := spawn(model_key,portraits)
-				Fittings.fit(preview_model,type,branch,level)
-				preview_model.position = Vector3(((i*2+branch)*120-540)/32.0,0,(115.0+(level-2)*116)/24.0)
-				preview_model.rotation.y = -.82
-				preview_model.scale *= 1.19 if level==2 else 1.08
+				var preview_model := spawn(type+str(level),portraits,branch)
+				_portrait(preview_model,Rect2((i*2+branch)*120,100+(level-2)*116,120,116),-.82)
 	for i in Game.CONVOY.size():
 		var spec = Game.CONVOY.values()[i]
 		var car := spawn(spec.type,portraits)
@@ -100,6 +101,54 @@ func _ready():
 		car.rotation.y = -.4
 		car.scale *= minf(1.32,2.26/spec.length)
 		if spec.type=="kite": car.scale *= .81
+
+# Calculate the silhouette only once, at atlas creation. The two taller
+# capstones otherwise bleed into their neighbours or lose their top pixels.
+static func _project(model: Node3D) -> Rect2:
+	var bounds := Rect2()
+	for part in model.find_children("*","MeshInstance3D",true,false):
+		var to_world:Transform3D = part.global_transform
+		for v in part.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+			var p:Vector3 = to_world*v
+			bounds = bounds.expand(Vector2(p.x,p.z*.75-p.y*sqrt(1-.75*.75))*32)
+	return bounds
+
+static func _portrait(model:Node3D,slot:Rect2,yaw:float) -> void:
+	model.rotation.y = yaw
+	var bounds := _project(model)
+	var fit := (slot.size-Vector2(8,8))/bounds.size
+	var k := minf(fit.x,fit.y)
+	var offset := slot.get_center()-Vector2(600,66)-k*bounds.get_center()
+	model.position = Vector3(offset.x/32,0,offset.y/24)
+	model.scale *= k
+
+# Ground contact remains when directional shadows are disabled. Share the
+# same feathered fan across rigs and counteract pitch and banking by keeping
+# it in world space. Only the silhouette above it casts a directional shadow.
+static func _shadow_mesh() -> MeshInstance3D:
+	var p := preload("res://src/props.gd").new()
+	var core := p.ring(0,0,0,.52,.52,14)
+	var edge := p.ring(0,0,0,1,1,14)
+	p.cap(core,Color("100b18c9"))
+	p.band(core,edge,Color("100b18c9"))
+	for i in p.verts.size():
+		if p.verts[i].length_squared()>.8: p.colors[i].a = 0
+	var shape := p.mesh()
+	shape.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	shape.material_override.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	shape.material_override.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	return shape
+
+func _ground(rig:Rig,x:float,z:float,angle:float,half_length:float,half_width:float,h:=.069):
+	if not rig.shade:
+		rig.shade = MeshInstance3D.new()
+		rig.shade.mesh = _contact.mesh
+		rig.shade.material_override = _contact.material_override
+		rig.shade.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		rig.shade.top_level = true
+		rig.add_child(rig.shade)
+	var shape := Basis(Vector3.UP,angle).scaled_local(Vector3(half_length,1,half_width))
+	rig.shade.transform = Transform3D(shape,Vector3(x,h,z))
 
 func _setup(view:SubViewport,dimensions:Vector2i,origin:Vector2):
 	view.size = dimensions
@@ -133,7 +182,7 @@ func _setup(view:SubViewport,dimensions:Vector2i,origin:Vector2):
 	light.shadow_bias = .19
 	light.shadow_normal_bias = 1.4
 
-func spawn(key:String,container:Node=world) -> Node3D:
+func spawn(key:String,container:Node=world,branch:=-1) -> Node3D:
 	if not models.has(key):
 		models[key] = load("res://art/%s.glb" % key)
 	var model:Node3D = models[key].instantiate()
@@ -143,6 +192,8 @@ func spawn(key:String,container:Node=world) -> Node3D:
 			if mat is StandardMaterial3D and not mat.vertex_color_use_as_albedo:
 				mat.vertex_color_use_as_albedo = true
 				mat.vertex_color_is_srgb = false
+	if Game.TYPES.has(key.left(-1)):
+		fittings.fit(model,key.left(-1),branch,int(key.right(1)))
 	container.add_child(model)
 	return model
 
@@ -173,10 +224,10 @@ func animate(event: Dictionary, time: float) -> void:
 		_shots[event.tower_id] = time
 	_hits[event.target_id] = time
 
-func _attach(key: int, model: String) -> Rig:
+func _attach(key: int, model: String, branch:=-1) -> Rig:
 	var rig := Rig.new()
 	world.add_child(rig)
-	spawn(model,rig)
+	spawn(model,rig,branch)
 	instances[key] = rig
 	return rig
 
@@ -193,12 +244,13 @@ func _tower(game: Game, t: Dictionary, time: float, dt: float) -> void:
 		if rig:
 			starting_angle = rig.head.rotation.y
 			rig.queue_free()
-		rig = _attach(key,t.type+str(t.level))
+		rig = _attach(key,t.type+str(t.level),t.branch)
 		rig.position = Vector3(t.x,0,t.z)
 		rig.level = t.level
 		if t.id != 1 or t.level > 1:
 			rig.created = time
-		Fittings.fit(rig,t.type,t.branch,t.level)
+		var reach:float = .945+.106*t.level
+		_ground(rig,t.x,t.z,0,reach,reach,-.018)
 		rig.head = rig.find_child("Head",true,false)
 		rig.plinth = rig.find_child("Plinth",true,false)
 		rig.seat = rig.head.position
@@ -237,17 +289,18 @@ func _tower(game: Game, t: Dictionary, time: float, dt: float) -> void:
 
 	# Each mechanism has a different return stroke. Smooth the first impulse
 	# and blend repeated shots instead of restarting a tween every shot.
-	var duration := .19 if t.type == "mortar" else .095
+	var duration := .31 if t.type == "mortar" else .132
 	var stroke := 1.0 - smoothstep(.016,duration,since)
 	rig.recoil = lerpf(rig.recoil,stroke,1.0-exp(-dt*63.0))
-	var recoil := Vector3(-.157,-.014,0)
+	var recoil := Vector3(-.217,-.018,0)
 	match t.type:
-		"mortar": recoil = Vector3(-.125,-.197,0)
+		"mortar": recoil = Vector3(-.21,-.278,0)
 		"arc": recoil = Vector3(0,-.13,0)
-		"winch": recoil = Vector3(-.176,-.051,0)
+		"winch": recoil = Vector3(-.246,-.07,0)
 		"flare": recoil = Vector3(-.038,-.041,0)
 	rig.head.position = rig.seat*base_lift + recoil.rotated(Vector3.UP,yaw)*rig.recoil
-	rig.head.rotation = Vector3(0,yaw,.052*rig.recoil if t.type!="arc" else 0.0)
+	var pitch := .125 if t.type=="mortar" else (.064 if t.type!="arc" else 0.)
+	rig.head.rotation = Vector3(0,yaw,pitch*rig.recoil)
 
 func _vehicle(e: Dictionary, time: float, dt: float) -> void:
 	var rig: Rig = instances.get(e.id)
@@ -256,6 +309,12 @@ func _vehicle(e: Dictionary, time: float, dt: float) -> void:
 		rig.head = rig.find_child("Paint",true,false)
 		rig.rotation.y = -e.angle
 		rig.hp = e.max_hp
+		if e.type=="boss":
+			for i in 4:
+				var panel := fittings.plate()
+				panel.visible = false
+				rig.head.add_child(panel)
+				rig.plates.append(panel)
 	rig.seen = _frame
 	# Direct impacts and chained hits arrive in events. Splash only lowers HP.
 	rig.struck = _hits.get(e.id,time if e.hp < rig.hp else rig.struck)
@@ -282,6 +341,24 @@ func _vehicle(e: Dictionary, time: float, dt: float) -> void:
 		pitch += sin(PI*rig.submerged)*(-.185 if e.burrowed else .185)
 	rig.position = Vector3(e.x,h,e.z)
 	rig.rotation = Vector3(roll,yaw,pitch)
+	if e.type=="boss":
+		for i in 4:
+			var panel := rig.plates[i]
+			_active_plate(panel,i,i<e.get("armor",0),dt)
+	if e.type!="kite":
+		var width:float = .46 if e.type=="bike" else (.99 if e.type=="boss" else .744)
+		_ground(rig,e.x,e.z,yaw,e.length*.664,width)
+		rig.shade.visible = not e.burrowed
+
+static func _active_plate(panel:MeshInstance3D,index:int,attached:bool,dt:float) -> void:
+	var side := -1 if index%2==0 else 1
+	var at := Vector3(-.742+.478*floorf(index/2.0),1.461,.522*side)
+	if attached:
+		if not panel.visible:
+			panel.position = at+Vector3(0,.36,.28*side)
+		panel.position = panel.position.lerp(at,1-exp(-dt*12))
+		panel.rotation.x = .499*side
+	panel.visible = attached
 
 func sync(game: Game,time: float) -> void:
 	if _session != game.get_instance_id():
@@ -312,6 +389,7 @@ func sync(game: Game,time: float) -> void:
 			wreck.scale = Vector3(.68,.52,.8)
 		wreck.rotation = Vector3(.25,-w.angle-.35,PI)
 		wreck.position = Vector3(w.x,.54,w.z)
+		_ground(wreck,w.x,w.z,-w.angle,.901,.639)
 		wreck.seen = _frame
 	for key in instances:
 		if instances[key].seen != _frame:

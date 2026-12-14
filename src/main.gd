@@ -18,6 +18,9 @@ var muted := false
 var dragging := false
 var speed := 1
 var clock := 0.0
+var layer := Sprite2D.new()
+var ink := ShaderMaterial.new()
+var kick_age := 1.0
 var cursor := Vector2(-10,-10)
 var notice := ""
 var duration := 0.0
@@ -33,10 +36,8 @@ func _ready():
 			window.move_to_center()
 	add_child(rigs)
 	rigs.sync(game,0)
-	var layer := Sprite2D.new()
 	layer.centered = false
 	layer.texture = rigs.get_texture()
-	var ink := ShaderMaterial.new()
 	ink.shader = preload("res://src/ink.gdshader")
 	layer.material = ink
 	add_child(layer)
@@ -71,6 +72,8 @@ func new_run():
 	wave_intro = 0
 	speed = 1
 	clock = 0
+	kick_age = 1.0
+	_camera(0)
 	rigs.sync(game,clock)
 
 func transaction(kind:String,t:Dictionary,value:int):
@@ -100,6 +103,7 @@ func _process(delta):
 			e.duration = .75
 			if e.kind=="shot":
 				rigs.animate(e,clock)
+				if e.type=="mortar": kick_age = 0.0
 				e.duration = {"arc":.23,"repeater":.14,"mortar":.44,"flare":.19,"winch":.28}[e.type]
 				if not e.jump: sound.play(e.type)
 			else:
@@ -114,13 +118,26 @@ func _process(delta):
 				modal = game.phase
 				sound.play(modal)
 		rigs.sync(game,clock)
+		_camera(delta)
 	sound.sync_traffic(game.enemies,speed,modal!="")
 	var preview_type := chosen if modal=="" and on_board(cursor) and (dragging or not wreck_at(cursor)) else ""
-	var pos := Map.ground(cursor)
+	var pos := Map.ground(cursor-layer.position)
 	rigs.preview(preview_type,pos,preview_type!="" and game.can_build(pos))
 	ground.queue_redraw()
 	overlay.queue_redraw()
 	effects_layer.queue_redraw()
+
+func _camera(delta:float):
+	# An immediate downward impact, one small rebound, and rest. The HUD
+	# and cursor stay fixed, and all three world layers move as one.
+	var lift := 0.0
+	if kick_age < .17:
+		lift = 3.0*cos(kick_age*38.0)*exp(-kick_age*12.0)
+		kick_age += delta
+	layer.position = Vector2(0,roundf(lift))
+	ground.position = layer.position
+	effects_layer.position = layer.position
+	ink.set_shader_parameter("heat_time",clock)
 
 func note(message:String,cue:String="select"):
 	duration = 2.4
@@ -128,14 +145,16 @@ func note(message:String,cue:String="select"):
 	sound.play(cue)
 
 func on_board(p:Vector2) -> bool:
-	return p.x>=0 and p.x<1280 and p.y>=48 and p.y<632
+	return p.x>=0 and p.x<1280 and p.y>=48 and p.y<650
 
 func tower_at_pixel(p:Vector2) -> int:
 	var nearest := -1
 	var distance := 32.0
 	for t in game.towers:
-		var offset := p-Map.screen(Vector2(t.x,t.z))
-		var d := (offset+Vector2(0,12)).length()
+		var offset := p-layer.position-Map.screen(Vector2(t.x,t.z))
+		var top:float = {"arc":52,"flare":45,"mortar":48,"winch":32,"repeater":25}[t.type]
+		top *= 1+.13*(t.level-1)
+		var d := offset.distance_to(Vector2(0,clampf(offset.y,-top,0.))) + absf(offset.y)*.12
 		if d<distance:
 			nearest = t.id
 			distance = d
@@ -238,7 +257,7 @@ func wreck_at(p:Vector2) -> Dictionary:
 	# vehicles break down at almost the same place.
 	for i in range(game.wrecks.size()-1,-1,-1):
 		var w := game.wrecks[i]
-		if p.distance_squared_to(Map.screen(Vector2(w.x,w.z))) < 22*22:
+		if (p-layer.position).distance_squared_to(Map.screen(Vector2(w.x,w.z))) < 22*22:
 			return w
 	return {}
 
@@ -249,7 +268,7 @@ func click(p:Vector2,placing_only:=false):
 		return
 	if modal!="" or not on_board(p): return
 	if spilling:
-		if game.use_spill(Map.ground(p)):
+		if game.use_spill(Map.ground(p-layer.position)):
 			cancel()
 		else: note("Choose a point on the road","error")
 		return
@@ -258,7 +277,7 @@ func click(p:Vector2,placing_only:=false):
 		if not game.collect(wreck.id): note("Break the tow line to recover the wreck","error")
 		return
 	if chosen!="":
-		var pos := Map.ground(p)
+		var pos := Map.ground(p-layer.position)
 		if game.build(pos,chosen):
 			transaction("build",game.towers.back(),-Game.TYPES[chosen].cost)
 			cancel()

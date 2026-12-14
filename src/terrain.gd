@@ -17,7 +17,6 @@ func at(p:Vector2,y:float) -> Vector3:
 
 func _ready():
 	rng.seed = 944
-	b.box(Vector3(0,-.31,0),Vector3(47,.5,28),c("dea063"))
 	_sand()
 	_road(Map.road,0,Map.road.size()-1)
 	_wear()
@@ -28,18 +27,67 @@ func _ready():
 	add_child(b.mesh())
 	b = null
 
+# Long, wind-stretched seams rather than independent spots of noise.
+# Dark iron-bearing scree at the edge of the cut gives way to sand, then
+# chalky salt near the basin. The field is sampled once into vertex colors.
+var silt := FastNoiseLite.new()
+var clay := Gradient.new()
+
+func _earth(p:Vector2) -> Color:
+	var bend := sin(.31*p.x+.21*p.y)+.52*sin(.73*p.x-.4*p.y)
+	var grade := silt.get_noise_2d(p.x,p.y*1.76+bend)
+	var grit := silt.get_noise_2d(p.x*2.9,p.y*9.8)
+	var rim := smoothstep(6.8,11.9,absf(p.y)) + .68*smoothstep(14.8,20.7,absf(p.x))
+	var salt := 1.0-smoothstep(.85,1.73,((p-Map.LAKE)/Map.BASIN).length()+.18*grade)
+	var seam := smoothstep(.1,.76,grade + .17*grit)
+	var depth := .57 + .21*grade + .16*grit + .1*seam - .32*rim + .29*salt
+	return clay.sample(snappedf(clampf(depth,.04,1.),.055))
+
 func _sand():
-	for i in 265:
-		var p := Vector2(rng.randf_range(-21,21),rng.randf_range(-12,12))
-		var r := rng.randf_range(.14,1.42)
-		var tint := pick(["e3a865","d18e52","e9ab6a","edb46d","df9855","da9759"])
-		b.cap(b.ring(p.x,-.057+i*.000023,p.y,r,r*rng.randf_range(.16,.62),7,r),tint)
+	silt.seed = 594
+	silt.frequency = .14
+	silt.fractal_octaves = 3
+	clay.offsets = PackedFloat32Array([0,.22,.38,.64,.79,1])
+	clay.colors = PackedColorArray([c("713537"),c("9e5133"),c("b87440"),c("d1914f"),c("dfad68"),c("e5c17f")])
+	var prev := PackedColorArray()
+	for j in 62:
+		var row := PackedColorArray()
+		for i in 89:
+			var p := Vector2(i*.5-22,j*.5-14)
+			row.append(_earth(p))
+			if i==0 or j==0: continue
+			var a := at(p,-.06)
+			var r := Vector3.RIGHT*.5
+			var d := Vector3.BACK*.5
+			b.quad(a-r-d,a-d,a,a-r,row[i])
+			b.colors[-6] = prev[i-1]
+			b.colors[-5] = prev[i]
+			b.colors[-2] = row[i-1]
+			b.colors[-1] = prev[i-1]
+		prev = row
+	# Tapered drifts with a small slip face. Grease, dust and repairs near
+	# the road are drawn above this layer.
+	for i in 375:
+		var p := Vector2(rng.randf_range(-21,21),rng.randf_range(-11,11))
+		var tone := _earth(p)
+		var length := rng.randf_range(.28,1.52)
+		var ridge := at(p,-.056+i*.000031)
+		var wind := Vector3(1,0,.17*sin(p.x*.8+p.y)).normalized()
+		var across := wind.cross(UP)*rng.randf_range(.05,.23)
+		var rear := ridge-wind*length
+		var tip := ridge+wind*length*.58
+		var crest := ridge+across*.29
+		b.triangle(rear,crest,ridge+across,tone.lerp(c("ffd78e"),.14))
+		b.triangle(ridge+across,crest,tip,tone.lerp(c("ffd78e"),.1))
+		b.triangle(rear,ridge-across*.38,crest,tone.lerp(c("893e36"),.27))
+		if i%3==0:
+			b.line(rear+across*.7,crest+across,.035,tone.lerp(c("ffd78e"),.29))
 	for i in 470:
 		var p := Vector2(rng.randf_range(-20,20),rng.randf_range(-11,11))
-		if Map.distance_to_road(p)<1.2 or ((p-Map.LAKE)/Map.BASIN).length()<1.12: continue
+		if Map.distance_to_road(p)<1.3 or ((p-Map.LAKE)/Map.BASIN).length()<1.12: continue
 		for j in 3:
 			var pos := p+Vector2(rng.randf_range(-.23,.23),rng.randf_range(-.12,.12))
-			b.cap(b.ring(pos.x,-.036+j*.001,pos.y,rng.randf_range(.05,.16),.048,5),pick(["cd8245","ffce81","d38952","e39856"]))
+			b.cap(b.ring(pos.x,-.036+j*.001,pos.y,rng.randf_range(.05,.16),.048,5),pick(["cd8245","e9ba78","a65335","e39856"]))
 		if i%5==0: _rock(p,rng.randf_range(.07,.2),rng.randf_range(.06,.15))
 		elif i%4==0: _brush(p,rng.randf_range(.08,.17))
 
@@ -116,47 +164,111 @@ func _reservoir():
 		b.box(at(p,.052),Vector3(rng.randf_range(.11,.41),.008,.037),pick(["72cdb5","4ea59b","8cddc3"]))
 
 func _rock(p:Vector2,r:float,h:float):
-	var yaw := rng.randf_range(-.6,.6)
-	var a := b.ring(p.x,-.055,p.y,r,.82*r,6,yaw)
-	var m := b.ring(p.x,.55*h,p.y,r*.82,.71*r,6,yaw)
-	var top := b.ring(p.x-.09*r,h,p.y,r*.48,.41*r,6,yaw)
-	b.band(a,m,pick(["903e35","a44b30","943c30"]))
-	b.band(m,top,c("dd733b"))
-	b.cap(top,c("ffad55"))
+	# Weathered talus. Elongated sherds and broad chips with a broken edge.
+	var yaw := rng.randf_range(-.81,.81)
+	var ratio := rng.randf_range(.4,.95)
+	var a := b.ring(p.x,-.06,p.y,r,ratio*r,rng.randi_range(4,8),yaw)
+	var m := PackedVector3Array()
+	var top := PackedVector3Array()
+	for v in a:
+		var q := v-at(p,-.06)
+		var rim := q*rng.randf_range(.61,.98)
+		m.append(at(p,h*rng.randf_range(.42,.84))+rim)
+		top.append(at(p,h-.16*rim.x)+rim*.61)
+	b.band(a,m,pick(["723438","9f4832","803637"]))
+	b.band(m,top,c("c97545"))
+	b.cap(top,pick(["df8955","d48c55","db7746"]))
 
-func _mesa(x:float,z:float,r:float,h:float):
-	var yaw := rng.randf_range(-.42,.42)
-	var last := b.ring(x,-.15,z,r*1.08,r*.88,7,yaw)
-	for entry in [[.09,1.0,"93402f"],[.34,.94,"ae4e34"],[.39,.91,"843337"],
-			[.46,.96,"ed8740"],[.66,.83,"c45b32"],[.71,.8,"9e4034"],
-			[.85,.77,"d46433"],[.92,.85,"9d4132"],[.97,.84,"ee823e"],[1,.78,"ffb760"]]:
-		var edge := b.ring(x-r*.09*entry[0],h*entry[0],z,r*entry[1],r*.8*entry[1],7,yaw)
-		b.band(last,edge,c(entry[2]))
-		last = edge
-	b.cap(last,c("df8749"))
-	for j in range(4):
-		var a := last[j]
-		var q := last[j+1]
-		var flake := a.lerp(q,.32)
-		var inner := Vector3(x,h,z)
-		b.triangle(flake+UP*.006,q+UP*.006,flake.lerp(inner,.24)+UP*.006,c("f3a356"))
-		if j%2==0: b.line(flake+UP*.01,flake.lerp(inner,.39)+UP*.01,.039,c("ac593a"))
+# Real ledges share bedding planes. Wide shelves divide into narrow spurs,
+# often with a pale cap on top of a maroon undercut. For the larger shelves
+# the joints on the cap continue down the face as dark seams.
+const BEDS := [
+	[[.11,.98,"692a32"],[.24,1.0,"9d4b39"],[.57,.90,"a84229"],[.62,.91,"de7541"],
+	 [.65,.94,"763139"],[.88,.91,"a14b37"],[.95,.93,"7c3033"],[1,.86,"ef954a"]],
+	[[.23,.93,"622e34"],[.28,.91,"b5583b"],[.32,.96,"e08043"],[.41,.97,"8c382f"],
+	 [.43,.90,"6c2a36"],[.74,.82,"cc6435"],[.91,.83,"b54f31"],[1,.79,"dfa359"]],
+	[[.19,.97,"80332b"],[.41,.95,"a64d35"],[.47,.91,"6a2933"],[.71,.88,"c26343"],
+	 [.78,.87,"93392d"],[.87,.91,"763033"],[.96,.93,"bc5b36"],[1,.85,"da7137"]]
+]
+
+func _ledge(x:float,z:float,w:float,d:float,h:float,yaw:float,kind:int):
+	var top_color := pick(["c6693a","be6841","dc8b50","d78346"])
+	var points := [
+		Vector2(-.99,-.34),Vector2(-.69,-.9),Vector2(.19,-.95),Vector2(.82,-.89),
+		Vector2(.99,-.51),Vector2(.96,.55),Vector2(.63,.92),Vector2(-.54,.95),
+		Vector2(-.93,.72)]
+	var base := PackedVector3Array()
+	var shape := PackedVector2Array()
+	var slope := Vector2(rng.randf_range(-.11,.12),rng.randf_range(-.18,.18))
+	for point in points:
+		var p:Vector2 = (point+Vector2(rng.randf_range(-.12,.12),rng.randf_range(-.11,.11))) * Vector2(w,d)
+		p = p.rotated(yaw)
+		shape.append(p)
+		base.append(Vector3(x+p.x,-.1,z+p.y))
+	for band in BEDS[kind]:
+		var next := PackedVector3Array()
+		for p in shape:
+			var pos:Vector2 = p*band[1]
+			next.append(Vector3(x+pos.x-.1*band[0],h*band[0]+pos.dot(slope),z+pos.y))
+		b.band(base,next,c(band[2]))
+		base=next
+	b.cap(base,top_color)
+	var center := Vector3(x-.1,h,z)
+	# Hand-cut flakes just over the upwind edges and irregular split lines.
+	for i in [0,1,3,5,6,8]:
+		var a := base[i]+UP*.02
+		var q := base[(i+1)%base.size()]+UP*.02
+		var split := a.lerp(q,rng.randf_range(.13,.8))
+		var inner := split.lerp(center+UP*.02,rng.randf_range(.12,.36))
+		b.triangle(a,split,inner,c("e89952") if i%2 else c("a45434"))
+		if i%3:
+			var crack := inner.lerp(center+.18*(q-a)+UP*.02,rng.randf_range(.17,.54))
+			b.triangle(split,split.lerp(q,.08),inner,c("713030"))
+			b.triangle(inner-.025*(q-a),inner+.025*(q-a),crack,c("8f4132"))
+			b.line(crack,crack.lerp(center+UP*.02,.31),.032,c("ad5840"))
 
 func _border():
-	for side in [-1,1]:
-		for i in 34:
-			var x := -21+i*1.28
-			var z:float = side*(11.43+sin(i*.75)*.43+rng.randf_range(-.15,.27))
-			var h := rng.randf_range(.95,3.62)
-			if side>0: h *= .31 if absf(x)<4.1 else .48
-			_mesa(x,z,rng.randf_range(.85,2.13),h)
-			for j in 4:
-				_rock(Vector2(x+j*.28,z-side*1.07),rng.randf_range(.15,.59),rng.randf_range(.2,.63))
-		for i in 17:
-			var pos := Vector2((21.14+sin(i*1.19)*.57)*side,-11+i*1.42)
-			if Map.distance_to_road(pos)>2.08:
-				_mesa(pos.x,pos.y,1.84,rng.randf_range(1.5,3.5))
-				_rock(pos-Vector2(1.18*side,0),.78,.71)
+	# Half-width, half-depth, height, tilt and strata for each main slab.
+	# West cut for the road. Low southern ledges frame the yard and pipe.
+	for slab in [
+		[-20.2,-11.65,1.21,1.7,3.1,.17,0],[-18.3,-11.55,1.88,1.58,2,-.24,1],
+		[-15.7,-11.95,2.97,1.43,2.6,.24,1],[-12.3,-11.4,1.56,1.61,4.3,-.03,0],
+		[-10.4,-11.1,1.14,1.62,3.7,-.22,0],[-8.1,-11.7,2.13,1.18,2.9,.12,2],
+		[-4.6,-11.5,3.07,1.75,2.1,.22,2],[-2.7,-11.1,2.53,1.45,1.37,.14,1],
+		[.77,-11.7,2.6,1.51,2.16,-.25,1],[3.1,-11.26,1.03,1.25,3.44,.1,0],
+		[5.2,-11.75,1.8,1.25,3.06,-.15,0],[8.5,-11.78,3.55,1.58,1.83,.1,2],
+		[11.6,-11.75,2.42,1.36,1.04,.13,2],[14.96,-11.85,2.02,1.64,4.12,-.28,1],
+		[17.28,-11.2,1.62,1.48,4.2,.21,1],[19.3,-11.2,1.3,1.41,3.41,.04,2],
+		[-19.1,11.82,2.67,1.62,1.78,-.11,1],[-16.4,11.94,1.31,1.01,1.55,-.27,2],
+		[-14.67,11.9,1.1,1.5,1.31,.33,2],[-11.9,12.03,3.7,1.44,1.26,-.17,0],
+		[-7.9,11.35,1.73,1.63,.76,-.21,1],[-5.1,12.29,2.36,1.6,1.24,.21,1],
+		[-2.5,12.45,1.46,1.27,1.41,-.21,0],[.72,12.82,2.73,1.3,1.39,.21,0],
+		[4.26,11.75,1.45,1.29,1.2,-.31,2],[5.77,11.74,1.21,1.22,1.05,.01,2],
+		[7.93,12.34,1.56,1.12,.82,.28,2],[11.64,12.2,3.71,1.39,.87,.04,1],
+		[15.18,12.09,1.81,1.18,1.43,.13,1],[18.37,12,2.56,1.66,2.04,-.15,0],
+		[-20.7,-9.02,1.47,1.57,2.88,.13,0],[-21.2,-.68,1.86,3.04,1.48,.07,2],
+		[-20.7,1.91,1.76,1.27,3.45,-.18,0],[-21.2,4.17,1.64,1.72,2.5,.27,0],
+		[-20.9,8.74,1.82,2.97,2.92,-.1,1],[20.83,-8.82,1.58,2.72,2.71,-.29,2],
+		[21.04,-6.13,1.47,1.11,4.37,.1,0],[21.1,-3.1,1.9,2.28,1.96,-.15,2],
+		[21.4,.74,1.63,2.73,3.27,.04,2],[21.43,5.7,1.61,2.52,2.22,.1,1],
+		[20.4,9.6,1.64,2.31,1.64,-.17,0],
+		[-17.2,11.95,1.07,1.12,2.32,.43,0],[-9.7,10.45,1.54,.62,.56,-.25,2],
+		[-3.48,11.17,1.6,.62,.78,-.27,2],[5.61,12.12,.62,1.21,1.85,.72,1],
+		[14.2,12.32,1.62,.82,1.92,-.04,0],[18.32,10.7,1.18,.53,1.28,-.11,1],
+		[-16.,-10.23,2.24,.64,.87,-.35,2],[-6.7,-11.23,1.4,1,3.6,.44,0],
+		[7.31,-10.66,1.11,.73,.83,-.04,1],[13.8,-11.68,1.43,1.68,1.27,-.46,1]
+	]:
+		_ledge(slab[0],slab[1],slab[2],slab[3],slab[4],slab[5],slab[6])
+	# Collapsed sections. These talus fans ease the transition to open sand.
+	for center in [Vector2(-18.5,-9.97),Vector2(-12.3,-9.58),Vector2(-10.5,-9.57),
+			Vector2(-4.4,-9.74),Vector2(4.5,-10),Vector2(8.4,-10.44),Vector2(13.5,-10.1),
+			Vector2(18.1,-9.6),Vector2(-18.7,9.8),Vector2(-14.7,10.6),Vector2(-9.54,10.28),
+			Vector2(-4.3,10.9),Vector2(3.8,10.25),Vector2(6.2,10.1),Vector2(17.9,9.9),
+			Vector2(-19.68,2.4),Vector2(19.92,-6.84)]:
+		for i in 11:
+			var p:Vector2 = center+Vector2(rng.randf_range(-1.32,1.23),rng.randf_range(-.44,.55))
+			var r := rng.randf_range(.1,.68) if i<4 else rng.randf_range(.08,.25)
+			_rock(p,r,r*rng.randf_range(.48,1.35))
 	for p in Map.CACTI:
 		for i in 3: _rock(p+Vector2(.29*i,.1),.35-i*.058,.44-i*.13)
 		_cactus(p,rng.randf_range(1.35,2.32))
@@ -239,18 +351,29 @@ func _wear():
 				b.box(center+lateral*.215*side+.014*UP,Vector3(.16,.021,.088),c("d09551"),yaw+.4)
 
 func _footings():
-	# Cold packed earth beneath machinery. Keep subtle streaks confined to
-	# the service aprons and give every installation a visible foundation.
+	# Scoured soil, a cool cast shadow, then a much smaller contact patch.
+	# Baked into the terrain so machinery stays grounded with shadows off.
 	for prop in Map.SCENERY:
-		if prop[0] in ["buoy","valve","flag"]: continue
+		if prop[0] in ["buoy","valve"]: continue
 		var p:Vector2 = prop[1]
 		var r:Vector2 = prop[2]
-		for j in 2:
-			var k := 1.0-j*.22
-			b.cap(b.ring(p.x,-.028+.003*j,p.y,(r.x+.55)*k,(r.y+.51)*k,9,.23),c("b86d40" if j==0 else "894738"))
+		var apron := r+Vector2(.55,.39)
+		if prop[0] in ["flag","pole"]: apron*=.52
+		var rim := PackedVector2Array()
 		for j in 13:
-			var a := p+Vector2.from_angle(j*2.39)*(r+Vector2(.45,.48))
-			b.cap(b.ring(a.x,-.019,a.y,.13,.06,6),pick(["955138","df924e","e8a453"]))
+			var edge := Vector2.from_angle(j*TAU/13.)*apron*rng.randf_range(.91,1.1)
+			rim.append(edge.rotated(-prop[3]))
+			var a := p+edge.rotated(-prop[3])
+			b.cap(b.ring(a.x,-.012,a.y,.13,.06,5),pick(["854039","b56037","e0944f"]))
+		var base_color := _earth(p).lerp(c("712c2e"),.41)
+		for j in 4:
+			var ring := PackedVector3Array()
+			var bias := Vector2(.26,.22) if j==2 else Vector2.ZERO
+			for edge in rim:
+				ring.append(at(p+bias+edge*(1.05-.14*j),-.027+.004*j))
+			b.cap(ring,[base_color,c("924736"),c("5a3032"),c("422834")][j])
+	for cactus in Map.CACTI:
+		b.cap(b.ring(cactus.x+.18,-.026,cactus.y+.04,.64,.34,7),c("7c3b34"))
 	# The disused water main runs from the weigh house to the basin.
 	for x in [-1.68,-1.35]:
 		for i in 7:
@@ -259,9 +382,39 @@ func _footings():
 			b.box(Vector3(x-.053,.163,z),Vector3(.12,.021,.57),c("bf7651"))
 			if i%2==0:
 				b.box(Vector3(x,.104,z-.24),Vector3(.31,.28,.085),c("40323b"))
-	# Tire ruts from the salvage yard, interrupted where the sand has drifted.
-	for s in [-1,1]:
-		for i in 36:
-			var p := Vector2(-15.25+i*.154,7.65+s*.45+sin(i*.177)*.34)
-			if i%11<8:
-				b.box(at(p,-.019),Vector3(.082,.013,.18),c("bd7e4c"),.27*s)
+	# Interrupted service tracks between the machinery and the road.
+	_tracks([Vector2(-15.9,7.43),Vector2(-12.48,8.04),Vector2(-10.85,7.88),Vector2(-8.24,5.36)])
+	_tracks([Vector2(-4.63,4.06),Vector2(-3.8,5.86),Vector2(-3.57,7.83),Vector2(.65,8.62)])
+	_tracks([Vector2(17.4,5.45),Vector2(14.32,5.66),Vector2(11.43,8.72),Vector2(13.81,9.6)])
+	_tracks([Vector2(-11.54,-5.2),Vector2(-11.82,-6.52),Vector2(-16.31,-8.31),Vector2(-13.21,-2.86)])
+	_tracks([Vector2(5.67,-7.48),Vector2(7.77,-7.9),Vector2(8.23,-5.25),Vector2(8.81,-3.77)])
+
+func _tracks(points:Array[Vector2]):
+	var trail := Curve2D.new()
+	trail.bake_interval = .085
+	trail.add_point(points[0],Vector2.ZERO,points[1]-points[0])
+	trail.add_point(points[3],points[2]-points[3])
+	var distance := trail.get_baked_length()
+	for i in range(ceili(distance/.136)):
+		var s := i*.136
+		var p := trail.sample_baked(s)
+		var axis := p.direction_to(trail.sample_baked(minf(s+.06,distance)))
+		var n := axis.orthogonal()
+		var crosswind := sin(p.y*5.72+p.x*1.9)
+		var strength := .34+.12*crosswind
+		if crosswind<-.75 and rng.randf()<.62: continue
+		for signum in [-1,1]:
+			if i%4==0 and rng.randf()<.38: continue
+			var hub:Vector2 = p+n*.44*signum
+			var tire := at(hub,-.009)
+			var direction := at(axis,0)
+			var across := at(n,0)
+			var tint := _earth(hub)
+			# Casting a highlight along the displaced lip makes the imprint
+			# legible even where the same tread crosses sand of another color.
+			if crosswind>-.2:
+				b.line(tire+across*.12,tire+across*.12+direction*.14,.044,tint.lerp(c("ffd396"),.33))
+			b.line(tire,tire+direction*.137,.197,tint.lerp(c("853d33"),strength*.55))
+			var lay := tire + UP*.004
+			b.line(lay,lay+across*.1+direction*.047,.066,tint.lerp(c("592936"),strength))
+			b.line(lay,lay-across*.1+direction*.047,.066,tint.lerp(c("592936"),strength))

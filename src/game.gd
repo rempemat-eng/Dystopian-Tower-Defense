@@ -301,6 +301,8 @@ func _make_enemy(unit: Dictionary,hp:int) -> Dictionary:
 
 
 func _boss(e: Dictionary) -> void:
+	# Never spend the telegraph off screen, even behind a gate queue.
+	if e.x < VISIBLE_FROM: return
 	if e.rest > 0:
 		e.rest = maxf(0.0,e.rest-TICK)
 	elif e.warning > 0:

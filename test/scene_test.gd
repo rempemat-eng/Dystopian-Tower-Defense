@@ -187,6 +187,24 @@ func run():
 	app.game._make_enemy(app.game.CONVOY.b,100).distance=app.game._distances.back()-.01
 	app._process(.1)
 	check(app.game.water==1 and not app.spilling,"A leak disarms a spill that would cost the last water")
+	app.new_run()
+	app.game.build(site,"mortar")
+	press(KEY_SPACE)
+	for frame in 170:
+		app._process(.1)
+		if app.layer.position.y>0: break
+	check(app.layer.position.y==3 and app.overlay.position==Vector2.ZERO,"Stovepipe impact moves only world")
+	check(app.ground.position==app.layer.position and app.effects_layer.position==app.layer.position,"World layers stay registered")
+	check(app.tower_at_pixel(Map.screen(site)+app.layer.position-Vector2(0,49))==2,"Select high tower during impact")
+	check(app.tower_at_pixel(Map.screen(Map.start_site)+app.layer.position)==1,"Rear base remains clickable behind tall model")
+	check(is_equal_approx(app.ink.get_shader_parameter("heat_time"),app.clock),"Heat follows gameplay clock")
+	var before:Vector2=app.layer.position
+	press(KEY_P)
+	app._process(.1)
+	check(before==app.layer.position and is_equal_approx(app.ink.get_shader_parameter("heat_time"),app.clock),"Pause also freezes heat and kick")
+	press(KEY_P)
+	for frame in 4: app._process(.05)
+	check(app.layer.position==Vector2.ZERO,"Impact settles without drift")
 	app.sound.mute(true)
 	await create_timer(.25).timeout
 	print("Scene controls: %d checks, %d failed"%[checks,failed])

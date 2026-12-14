@@ -228,6 +228,13 @@ func g_stub() -> Dictionary:
 
 
 func _boss():
+	var gate:=_road()
+	_wreck(gate,4.0)
+	var entering:=_unit(gate,"X",0)
+	gate.step(1.0)
+	_check(entering.x<Game.VISIBLE_FROM and entering.warning==0 and not entering.rush,"No hidden warning at spawn")
+	gate.step(.4)
+	_check(entering.x>=Game.VISIBLE_FROM and entering.warning>1.8,"Visible truck starts fresh warning")
 	var g:=_road()
 	var w:=_wreck(g,15)
 	var boss:=_unit(g,"X",10)
