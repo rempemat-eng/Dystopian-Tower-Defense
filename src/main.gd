@@ -51,6 +51,7 @@ func show_guide():
 	if guide or ending or modal not in ["","menu","pause","help","route"]:return
 	if not modal or modal=="pause":_discover()
 	dragging=false
+	surveyor.stop()
 	guide_origin=modal
 	modal="help"
 	guide=preload("res://src/catalog.gd").new()
@@ -83,6 +84,8 @@ func close_ending():
 func checkpoint_preview()->Game:
 	return preview_game if preview_game else game
 
+var surveyor:=preload("res://src/surveyor.gd").new()
+var navigation:=preload("res://src/navigation.gd").new()
 var rigs := preload("res://src/rigs.gd").new()
 var sound := preload("res://src/audio.gd").new()
 var ground := preload("res://src/ground.gd").new()
@@ -143,6 +146,7 @@ func _ready():
 	add_child(wind)
 	add_child(effects_layer)
 	add_child(overlay)
+	add_child(navigation)
 	add_child(sound)
 	add_child(tutor)
 	add_child(diagnostics)
@@ -208,7 +212,16 @@ func checkpoint():
 	if game.phase=="build" and not tutor.practicing() and not profile.save_run(game):
 		note("Could not save this checkpoint","error")
 
+func _overview():
+	navigation.reset()
+	surveyor.reset()
+	rigs.set_view(1.,Vector2.ZERO)
+
+func _exit_tree():
+	surveyor.reset()
+
 func show_title():
+	_overview()
 	tutor.close()
 	sound.reset_traffic()
 	cancel()
@@ -223,6 +236,7 @@ func show_title():
 	if DisplayServer.get_name()!="headless": sound.play("menu")
 
 func new_run(resume:=false,setup:=[0,1,0]):
+	_overview()
 	tutor.close()
 	sound.reset_traffic()
 	if title_scene:
@@ -307,7 +321,9 @@ func _process(delta):
 			if game.phase=="build":
 				checkpoint()
 				note("Wave %02d clear     +%d scrap     /     Includes %d clear bonus" % [game.wave-1,earned()-wave_income,Game.CLEAR_BONUS],"clear")
-				if game.wave==2:tutor.begin()
+				if game.wave==2:
+					tutor.begin()
+					if tutor.practicing():_overview()
 			else:
 				modal = game.phase
 				tutor.close()
@@ -328,6 +344,12 @@ func _process(delta):
 					phase=fx.age/fx.duration
 			rigs.scenery.hoist(at,phase)
 		_camera(delta)
+		if not tutor.practicing() and surveyor.advance(delta):
+			rigs.set_view(surveyor.zoom,surveyor.offset)
+			overlay.queue_redraw()
+	else:
+		surveyor.stop()
+	navigation.refresh()
 	sound.sync_traffic(game.enemies,speed,modal!="")
 	if DisplayServer.get_name()!="headless":
 		if ending:sound.sync_music("credits" if ending.page==3 else "ending",false)
@@ -363,7 +385,10 @@ func note(message:String,cue:String="select"):
 	sound.play(cue)
 
 func on_board(p:Vector2) -> bool:
-	return p.x>=0 and p.x<1280 and overlay.on_board_y(p.y)
+	if p.x<0 or p.x>=1280 or not overlay.on_board_y(p.y):return false
+	if lesson and tutor.skip_rect().has_point(p):return false
+	if p.y<84*overlay.ui_zoom() and not overlay.hit(p).is_empty():return false
+	return not navigation.blocks(p)
 
 func pump_target(p:Vector2) -> int:
 	var bank:=preload("res://src/tide_signs.gd").hit(self,p)
@@ -371,11 +396,11 @@ func pump_target(p:Vector2) -> int:
 
 func tower_at_pixel(p:Vector2) -> int:
 	var nearest := -1
-	var distance := 32.0
+	var distance := maxf(22.,Map.pixels().x)
 	for t in game.towers:
 		var offset := p-layer.position-Map.screen(Vector2(t.x,t.z))
 		var top:float = {"arc":52,"flare":45,"mortar":48,"winch":32,"repeater":25}.get(t.type,40)
-		top *= 1+.13*(t.level-1)
+		top *= (1+.13*(t.level-1))*Map.model_scale()
 		var d := offset.distance_to(Vector2(0,clampf(offset.y,-top,0.))) + absf(offset.y)*.12
 		if d<distance:
 			nearest = t.id
@@ -523,6 +548,7 @@ func action(key:String):
 	if key=="tool" and tutor.practicing() and lesson not in ["lift","pump"]:return
 	match key:
 		"pause","help","ledger":
+			surveyor.stop()
 			dragging = false
 			return_to=""
 			modal = key
@@ -540,6 +566,7 @@ func action(key:String):
 			if game.phase=="build": checkpoint()
 			if game.start_wave():
 				tutor.launched()
+				if tutor.practicing():_overview()
 				cancel()
 				wave_income = earned()
 				wave_intro = 0 if tutor.practicing() else 1.55
@@ -605,13 +632,18 @@ func action(key:String):
 			choose(key)
 
 func wreck_at(p:Vector2) -> Dictionary:
-	# Later wrecks are painted on top. Hit testing must agree when two
-	# vehicles break down at almost the same place.
+	# Overlapping hit circles on two levels belong to the closest badge.
+	# At equal distance, prefer the last one painted.
+	var nearest := {}
+	var best := 22.*22.
 	for i in range(game.wrecks.size()-1,-1,-1):
 		var w := game.wrecks[i]
-		if (p-layer.position).distance_squared_to(Map.actor(w)) < 22*22:
-			return w
-	return {}
+		var center:=Map.actor(w)+layer.position
+		var distance := p.distance_squared_to(center)
+		if distance < best and on_board(center):
+			best = distance
+			nearest = w
+	return nearest
 
 func click(p:Vector2,placing_only:=false):
 	if not modal and lesson and tutor.skip_rect().has_point(p):
@@ -620,6 +652,9 @@ func click(p:Vector2,placing_only:=false):
 	var key:String = overlay.hit(p)
 	if key!="":
 		if not placing_only and overlay.current_offer(key): action(key)
+		return
+	if navigation.blocks(p):
+		if not placing_only:navigation.activate(p)
 		return
 	if modal!="" or not on_board(p): return
 	if tutor.practicing():
@@ -685,8 +720,12 @@ func _input(event):
 				if ending.page==3:close_ending()
 				else:ending.show_credits()
 		return
-	if event is InputEventMouse:
+	if event is InputEventMouse or event is InputEventGesture:
 		cursor = event.position
+	if not modal and not tutor.practicing() and surveyor.handle(event,cursor-layer.position,on_board(cursor)):
+		if surveyor.panning or (event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_MIDDLE):
+			dragging=false
+		return
 	if event is InputEventMouseButton and event.pressed:
 		if event.button_index==MOUSE_BUTTON_LEFT and not (OS.get_name()=="macOS" and event.ctrl_pressed):
 			var card:String = overlay.hit(cursor)
@@ -731,5 +770,6 @@ func _input(event):
 
 func _notification(what):
 	if what==NOTIFICATION_APPLICATION_FOCUS_OUT:
+		surveyor.stop()
 		dragging = false
 		if game and game.phase=="wave" and modal=="": modal="pause"

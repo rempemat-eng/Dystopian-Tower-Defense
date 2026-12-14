@@ -65,6 +65,7 @@ func _ready():
 	_lane(map.lower,merge,sky)
 	_lane(map.road,map.road.size()-1,amber)
 	_bridge(merge)
+	_return_arrows(merge)
 	_foundry()
 	_service()
 	_depot(origins.depot)
@@ -297,8 +298,16 @@ func _bridge(i:int):
 	# plates preserve the apparent height of the ground contact shadows.
 	var d:=_at(map.road[i+13]-map.road[i]).normalized()
 	var n:=d.cross(UP)
-	var end:=p+d*1.98
-	b.line(p,end,2.04,IRON)
+	# The apron covers the seam where the two edge stripes meet. A
+	# broken stop line distinguishes the gate from the other grates.
+	var apron:=p-d*.39
+	b.pipe(apron-UP*.016,apron-UP*.008,1.24,Color("383444"),12)
+	for side in [-1,1]:
+		var from:Vector3=p+X*.43*side-Z*.94
+		var to:Vector3=from+X*.79*side+Z*.58
+		b.line(from,to,.117,IVORY)
+		b.line(from+Z*.16,to+Z*.16,.048,amber)
+	b.line(p,p+d*1.98,2.04,IRON)
 	for k in 10:
 		var q:=p+d*(.14+.183*k)+UP*.004
 		b.line(q-n*.87,q+n*.87,.142,Color("615665"))
@@ -313,6 +322,19 @@ func _bridge(i:int):
 			b.line(u-n*.081,u+n*.081+d*.096,.112,amber)
 		_lamp(beam+n*.074*side,.46)
 		_lamp(beam+n*.074*side+d*2.,.46)
+
+# Two faded chevrons at the approach and exit of each turning bench
+# make the direction of the return leg legible before the first train.
+func _return_arrows(merge:int) -> void:
+	for station in [8,11,17,20]:
+		var index: int = merge+station*MapDef.STEP
+		var p:=_at(map.road[index],.053)
+		var d:=_at(map.road[index+1]-map.road[index-1]).normalized()
+		var n:=d.cross(UP)
+		for j in 2:
+			var tip:=p+d*(.53*j)
+			for side in [-1,1]:
+				b.line(tip,tip-d*.31+n*.41*side,.113,Color("d2b78c"))
 
 func _kiln(p:Vector3,r:float,h:float):
 	kilns.append(p+UP*h)

@@ -9,7 +9,19 @@ var rules: Rules
 var traffic: Traffic
 var outside: String
 const ORIGIN := Vector2(640,337)
-const SCALE := Vector2(32,24)/1.4
+const SCALE := Vector2(32./1.4,24./1.4)
+
+# Only the live game owns a presentation state. Route previews, replays
+# and the simulation operate in metres and never drive the projection.
+static var magnification := 1.
+static var translation := Vector2.ZERO
+
+static func pixels() -> Vector2:
+	return SCALE*magnification
+
+static func model_scale() -> float:
+	return pixels().x/32.
+
 const ENTRY_LIMIT := 27.0
 const STEP := 18
 var id:String
@@ -112,13 +124,13 @@ static func _append_curve(out:Array[Vector2],points:Array) -> void:
 				points[mini(i+2,points.size()-1)],j/float(STEP)))
 
 static func screen(p:Vector2) -> Vector2:
-	return ORIGIN+p*SCALE
+	return ORIGIN+p*pixels()+translation
 
 static func ground(p:Vector2) -> Vector2:
-	return (p-ORIGIN)/SCALE
+	return (p-ORIGIN-translation)/pixels()
 
 static func lift(height:float) -> Vector2:
-	return Vector2(0,height*sqrt(1.-.75*.75)*SCALE.x)
+	return Vector2(0,height*sqrt(1.-.75*.75)*pixels().x)
 
 static func actor(item:Dictionary) -> Vector2:
 	return screen(Vector2(item.x,item.z))-lift(item.get("height",0.))

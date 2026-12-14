@@ -67,7 +67,7 @@ func _position(map:MapDef):
 		var pocket:Vector2i=map.equipment.pockets[i]
 		for j in map.road.size()-1:
 			var p:=map.road[j]
-			if box.grow(25).has_point(MapDef.screen(p)): clear=false
+			if box.grow(25).has_point(MapDef.screen(p)-MapDef.lift(map.rules.elevation(map,map.distances[j]))): clear=false
 			if j>=pocket.x and j<pocket.y:
 				var n:Vector2=p.direction_to(map.road[j+1]).orthogonal()*map.equipment.sides[i]
 				if box.grow(17).has_point(MapDef.screen(p+n*1.41)): clear=false
@@ -105,11 +105,29 @@ func _compact(map:MapDef):
 		_check(Board.focus_bank(app)==i,"Full-size click target remains active at the edge")
 		app.lifting=false
 
+func _tracking(map:MapDef):
+	var app:={"game":{"map":map},"layer":{"position":Vector2(1,3)},"lifting":true}
+	for i in 3:
+		var anchor:=Board._pivot(map,i)
+		var origin:=Board.plate(map,i,true)
+		for zoom in [1.4,2.,3.]:
+			MapDef.magnification=zoom
+			MapDef.translation=(MapDef.ORIGIN-anchor)*zoom+Vector2(64,-27)
+			var board:=Board.plate(map,i,true)
+			var expected:Vector2=MapDef.ORIGIN+Vector2(64,-27)+Board.OFFSETS[i]
+			_check(board.get_center().distance_to(expected)<2.6 and board.size==origin.size,
+				"Zoom and pan follow the pump spindle without enlarging text")
+			_check(Board.hit(app,board.get_center()+app.layer.position)==i,"Pump clicks follow the moving plate")
+			_check(Board.hit(app,origin.get_center()+app.layer.position)!=i,"No stale pump target at the old position")
+		MapDef.magnification=1.
+		MapDef.translation=Vector2.ZERO
+
 func _initialize():
 	quit(1)
 	var map:=MapDef.new(3)
 	_clocks(map)
 	_position(map)
 	_compact(map)
+	_tracking(map)
 	print("Tide signs: %d checks, %d failed"%[checks,failed])
 	quit(1 if failed else 0)

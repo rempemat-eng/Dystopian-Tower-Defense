@@ -902,7 +902,9 @@ func hint():
 				msg="Valve    /    %s m for %s s    /    Click to open    •    Esc to cancel"%[game.spill_radius(true),game.spill_seconds(true)]
 				tint=ICE
 			elif game.map.spill_site(point):
-				msg="Road    /    %s m for %s s    /    Aim at blue grates for %s m and %s s    •    Esc to cancel"%[game.spill_radius(false),game.spill_seconds(false),game.spill_radius(true),game.spill_seconds(true)]
+				var tip:="Aim at blue grates for %s m and %s s"%[game.spill_radius(true),game.spill_seconds(true)]
+				if game.map.id=="coast":tip="Spills miss the raised bridge deck"
+				msg="Road    /    %s m for %s s    /    %s    •    Esc to cancel"%[game.spill_radius(false),game.spill_seconds(false),tip]
 			else:
 				msg="Choose a point on the road    /    Esc to cancel"
 				tint=ORANGE
@@ -953,8 +955,8 @@ func button(key,x,y,w,msg,primary:=false):
 const ROAD_NOTES:={
 	"deadwater":"A wreck in the crossing slows both passes.",
 	"limekiln":"Watch the two grades join above the hairpins.",
-	"salt":"Train gates close south to north every 19 s.",
-	"coast":"Bank 2 floods below the dry bridge."
+	"salt":"Gates close south to north. Freight may wait.",
+	"coast":"Bank 2 floods below. Spills miss the bridge deck."
 }
 
 func field_notes() -> Array:

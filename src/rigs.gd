@@ -80,6 +80,20 @@ var _hits: Dictionary[int, float] = {}
 var _flashes: Array[StandardMaterial3D] = []
 
 var _quality := 2
+var _moved := false
+
+func set_view(zoom:float,translation:Vector2):
+	if not stage_camera:return
+	var pixels:=Map.SCALE*zoom
+	var center:=(Vector2(640,360)-Map.ORIGIN-translation)/pixels
+	stage_camera.size=1280./pixels.x
+	stage_camera.position=Vector3(center.x,0.,center.y)+Vector3(0,.75,sqrt(1.-.75*.75))*35.
+	# The captured stage is valid for exactly one frustum. Restore the
+	# original geometry on the first movement and recapture only on fit.
+	if _moved!=(zoom!=1.):
+		_moved=zoom!=1.
+		set_quality(_quality)
+
 
 func set_quality(tier:int):
 	_quality=tier
@@ -94,12 +108,12 @@ func set_quality(tier:int):
 		dust.advance(_last_time)
 	var surface:MeshInstance3D=terrain.fixed_surface if not scenery else scenery.fixed_surface
 	if plate:
-		if not sun.shadow_enabled and plate.source==surface and plate.resolution==size:return
+		if not _moved and not sun.shadow_enabled and plate.source==surface and plate.resolution==size:return
 		plate.source.show()
 		plate.hide()
 		plate.queue_free()
 		plate=null
-	if not sun.shadow_enabled:
+	if not _moved and not sun.shadow_enabled:
 		plate=StaticStage.new(surface,stage_camera,sun,size)
 		world.add_child(plate)
 
@@ -237,10 +251,10 @@ func _setup(view:SubViewport,dimensions:Vector2i,origin:Vector2):
 	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
 	camera.keep_aspect = Camera3D.KEEP_WIDTH
 	camera.far = 90
-	camera.size = 56. if view==self else dimensions.x/32.0
+	var scale_px:=Map.SCALE if view==self else Vector2(32,24)
+	camera.size = dimensions.x/scale_px.x
 	view.add_child(camera)
-	var center := Vector3((dimensions.x/2.0-origin.x)/32.0,0,(dimensions.y/2.0-origin.y)/24.0)
-	if view==self: center.z=(dimensions.y/2.0-origin.y)/Map.SCALE.y
+	var center := Vector3((dimensions.x/2.0-origin.x)/scale_px.x,0,(dimensions.y/2.0-origin.y)/scale_px.y)
 	camera.position = center + Vector3(0,.75,sqrt(1-.75*.75))*35
 	camera.look_at(center)
 	var env := Environment.new()

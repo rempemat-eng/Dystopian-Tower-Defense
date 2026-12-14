@@ -253,6 +253,86 @@ func _surge():
 			for i in 600:g._move()
 			check(g.rules.surge==0 and g.rules.flooded(0) and not g.rules.flooded(1),"Ebb restores the underlying schedule")
 
+# Same plan coordinates, different chainages. A defender can cover both,
+# whereas a vehicle must stay on its own surface to brake, hook or ram.
+func _viaduct():
+	var g:=train()
+	var deck:=g.map.distances[317]
+	var bed:=g.map.distances[120]
+	var upper:=car(g,"r",deck)
+	var lower:=car(g,"r",bed)
+	var point:=Vector2(lower.x,lower.z)
+	check(Vector2(upper.x,upper.z).distance_to(point)<.5 and upper.height>2.4 and lower.height==0.,
+		"Separate elevations coincide over the flood bank")
+	check(g.rules.pocket(g,upper)==-1 and g.rules.pocket(g,lower)==1,
+		"Only the underpass carries an amphibious shoulder")
+	check(g.build(g.map.sites[6],"flare"),"Build a glass above the sluice")
+	var tower:Dictionary=g.towers.back()
+	check(g._target(tower)==upper and g.set_priority(tower.id,"last") and g._target(tower)==lower,
+		"Same glass sees both levels and follows route progress")
+	g.rules.ticks=1100
+	check(g.rules.flooded(1) and g.rules.pump(g,g.rules.nearest(g,point)) and not g.rules.flooded(1),
+		"Pump at the viaduct drains the second bank")
+	check(g.use_spill(point) and g._wet(lower) and not g._wet(upper),
+		"Ground water cannot wash a truck on the raised span")
+	upper.delay=Game.DELAY_LIMIT-.001
+	for i in 12:g._move()
+	check(not upper.jammed and not lower.jammed and upper.delay>=Game.DELAY_LIMIT-.002 and lower.delay>0.,
+		"Queue order and braking budget do not reset on a second pass")
+
+	for over in [true,false]:
+		g=train()
+		var crossing:=deck if over else bed
+		var other:=bed if over else deck
+		g._kill(car(g,"h",crossing))
+		var wreck:Dictionary=g.wrecks[0]
+		var picker:=car(g,"s",other-1.)
+		for i in 36:g._move()
+		check(picker.hook<0 and picker.tow<0 and not picker.jammed and wreck.value==Game.WRECK_BASE,
+			"Picker passes a wreck on the other level without a claim or salvage bonus")
+		g._kill(picker)
+		var bowser:=car(g,"h",other-.104)
+		for i in 12:g._move()
+		check(g.wrecks.size()==1 and g.pickups.crushed==0,"Opposite Bowser leaves the wreck in place")
+		g._kill(bowser)
+		picker=car(g,"s",crossing-1.)
+		for i in 212:g._move()
+		check(picker.tow==wreck.id and wreck.hooked and wreck.height==(2.48 if over else 0.),
+			"Oncoming Picker on its own road hooks and tows at the correct height")
+		bowser=car(g,"h",other-.1)
+		g.enemies.sort_custom(g._ahead)
+		for i in 12:g._move()
+		check(not picker.pushing and not bowser.jammed and not picker.jammed and wreck.hooked,
+			"No shunting or broken tow across the span")
+		check(g.use_spill(point) and wreck.hooked==over,
+			"Spill rescues only an underpass tow")
+		g._kill(picker)
+		check(not wreck.hooked and g.collect(wreck.id) and not g.collect(wreck.id),
+			"Rescue pays once on either surface")
+
+func _ramp():
+	var g:=train()
+	var west:=g.map.distances[288]-2.
+	g._kill(car(g,"h",west))
+	var picker:=car(g,"s",west-1.)
+	picker.delay=Game.DELAY_LIMIT-.25
+	var wreck:Dictionary=g.wrecks.front()
+	var climbed:=false
+	var descended:=false
+	var ok:=true
+	var max_started:=false
+	for i in 900:
+		if g.enemies.is_empty():break
+		g._move()
+		if picker.tow<0:continue
+		if picker.height>1.75 and wreck.height<picker.height-.36: climbed=true
+		if picker.height<wreck.height-.36 and wreck.height>1.2: descended=true
+		if picker.delay>=Game.DELAY_LIMIT:max_started=true
+		if max_started and picker.delay<Game.DELAY_LIMIT:ok=false
+		if wreck.height!=g.rules.elevation(g.map,wreck.distance):ok=false
+	check(ok and climbed and descended and max_started,"Trailer follows its own chainage up both joints and down to the depot")
+	check(g.pickups.stolen==1 and not g.wrecks,"Elevated tow exits once with its load")
+
 func run():
 	_clock()
 	_construction()
@@ -263,5 +343,7 @@ func run():
 	_tow(false)
 	_queue()
 	_surge()
+	_viaduct()
+	_ramp()
 	print("Tidal simulation: %d checks, %d failed"%[checks,failures])
 	quit(1 if failures else 0)

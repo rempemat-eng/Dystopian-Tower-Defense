@@ -81,12 +81,14 @@ func run():
 	check(app.lesson=="launch" and live.towers.back().type=="mortar","Marked spot accepts Stovepipe")
 	press(KEY_SPACE)
 	check(live.phase=="wave" and not app.lesson,"Ready for unassisted traffic")
+	app.surveyor.goto(live.map.DEPOT,3.)
 	for i in 1100:
 		advance(1)
 		if live.phase!="wave":break
 	await refresh()
 	check(live.phase=="build" and live.wave==2 and live.towers.back().dealt>0,"Alternative Stovepipe placement still sees traffic and reaches the next build")
 	check(app.lesson=="flood" and app.tutor.practicing(),"Bank drill begins before dispatch")
+	check(app.surveyor.zoom==1. and app.on_board(app.tutor.aim),"The east bridge view resets to show the western pump cue")
 	if app.lesson!="flood":
 		quit(1)
 		return

@@ -62,6 +62,9 @@ func fit(text:String,size:int,width:int):
 
 func verify_card(key:String):
 	var item:Dictionary=book.entries[key]
+	if key=="e:Spillway":check("lane below" in item.text,"The deck stays dry")
+	if key=="e:CRANE":check("trailers" in item.tip,"Freight holds for tows across the rails")
+	if key=="e:PUMP":check("bank 2" in item.tip and "upper deck" in item.tip,"Explain the underpass")
 	if key=="v:bike": check("4.71" in item.text and item.stats[1][0]=="BASE SPEED","Runner distinguishes the faster salt gearing")
 	if key in ["v:boss","v:jack","v:rake","v:tug"]: check("Drought" in item.tip and "36" in item.tip,"Opening warning included on every boss")
 	check(item.title!="" and item.text!="" and item.tip!="","Both field notes filled for "+key)

@@ -146,5 +146,32 @@ func _run():
 	_pads(s)
 	_recovery(s)
 	_weather(s)
+	_freight(s)
 	print("Salt art: %d checks, %d failed"%[checks,failed])
 	quit(1 if failed else 0)
+
+func _freight(s:Salt):
+	var f:=s.freight
+	var r:=f.traffic
+	_check(f.gates.size()==3 and f.lamps.size()==3 and not f.loco.visible,"Freight waits beyond the yard before a wave")
+	for i in 3:
+		var p:Vector2=s.map.road[s.map.equipment.crossings[i]]
+		r.rail_tick=r.FIRST+i*r.STRIDE-61
+		s.advance(2.)
+		_check(f.lamps[i].visible and not f.gates[i].visible,"Both warning lamps precede their raised gate")
+		r.rail_tick+=61+r.APPROACH
+		r.down=1<<i
+		s.advance(.4)
+		var dir:=1. if i==1 else -1.
+		_check(f.gates[i].visible and f.gates[i].position.x*dir>1.7 and f.gates[i].position.z==p.y,"Barrier rises across the correct approach")
+		_check(f.loco.visible and is_equal_approx(f.loco.position.z,p.y+2.4),"Shunter nose stops short of occupied deck")
+		var old:=f.loco.position
+		s.advance(15.)
+		_check(f.loco.position==old,"Ambient motion never moves the shunter while gameplay is paused")
+	var next:=MapDef.new(2)
+	s.bind_traffic(next.traffic)
+	s.advance(.4)
+	_check(not f.loco.visible and f.gates.all(func(a):return not a.visible),"Cached scenery drops the last run's gate and train state")
+	s.bind_traffic(r)
+	r.reset()
+	s.advance(0.)

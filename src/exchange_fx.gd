@@ -80,7 +80,7 @@ static func padlock(layer, at: Vector2) -> void:
 
 static func weld(layer, wreck: Dictionary, driver: Dictionary) -> void:
 	# A short insulated lead from the work light to a moving bead of weld.
-	var lamp := Map.screen(Vector2(driver.x,driver.z)+Vector2.from_angle(driver.angle)*.14)-Vector2(0,23)
+	var lamp := Map.screen(Vector2(driver.x,driver.z)+Vector2.from_angle(driver.angle)*.14)-Vector2(0,23)*Map.model_scale()
 	var seam: Vector2 = layer._point(wreck)+Vector2(9.*sin(driver.repair*6.),-12.)
 	var path := PackedVector2Array([lamp,lamp.lerp(seam,.52)+Vector2(0,5),seam])
 	layer.draw_polyline(path,layer.INK,4)

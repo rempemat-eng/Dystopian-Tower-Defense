@@ -219,7 +219,7 @@ func run():
 		if app.layer.position.y>0: break
 	check(app.layer.position.y==3 and app.overlay.position==Vector2.ZERO,"Stovepipe impact moves only world")
 	check(app.ground.position==app.layer.position and app.effects_layer.position==app.layer.position,"World layers stay registered")
-	check(app.tower_at_pixel(Map.screen(site)+app.layer.position-Vector2(0,49))==2,"Select high tower during impact")
+	check(app.tower_at_pixel(Map.screen(site)+app.layer.position-Vector2(0,49)*Map.model_scale())==2,"Select high tower during impact")
 	check(app.tower_at_pixel(Map.screen(Map.start_site)+app.layer.position)==1,"Rear base remains clickable behind tall model")
 	check(app.layer.texture_filter==CanvasItem.TEXTURE_FILTER_NEAREST,"Crisp world sampling")
 	var frozen:float=app.clock

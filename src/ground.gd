@@ -19,7 +19,7 @@ func refresh():
 		app.cursor-position if preview else Vector2.ZERO,
 		app.overlay.hit(app.cursor) if t else "",
 		not app.wreck_at(app.cursor).is_empty() if (t or preview) and not app.dragging else false,
-		app.dragging,g.towers.size(),g.scrap if preview else 0]
+		Map.magnification,Map.translation,app.dragging,g.towers.size(),g.scrap if preview else 0]
 	if state!=_previous:
 		_previous=state
 		queue_redraw()
@@ -64,7 +64,7 @@ func _draw():
 		if tower.type=="flare" and (tower.branch==1 or (tower.level==1 and hover=="alternate")):
 			draw_set_transform(center,0,Vector2(1,.75))
 			for i in 60:
-				draw_arc(Vector2.ZERO,32*(radius+Game.HIGH_BEAM),TAU*i/60.,TAU*(i+.6)/60.,5,GOLD,2)
+				draw_arc(Vector2.ZERO,Map.pixels().x*(radius+Game.HIGH_BEAM),TAU*i/60.,TAU*(i+.6)/60.,5,GOLD,2)
 			draw_set_transform(Vector2.ZERO)
 
 func _range(p:Vector2,radius:float,c:Color,clip:bool,lob:=false):
@@ -80,11 +80,11 @@ func _range(p:Vector2,radius:float,c:Color,clip:bool,lob:=false):
 		var reach:float=app.game.map.sight_limit(origin,dir,radius) if clip or lob else radius
 		if lob and reach<radius:
 			if not invalid and i%2==0:
-				stripes.append(p+dir*reach*Map.SCALE)
-				stripes.append(p+dir*radius*Map.SCALE)
+				stripes.append(p+dir*reach*Map.pixels())
+				stripes.append(p+dir*radius*Map.pixels())
 			reach=radius
 		if reach<radius: blocked=true
-		points.append(p+dir*reach*Map.SCALE)
+		points.append(p+dir*reach*Map.pixels())
 	if not Geometry2D.triangulate_polygon(points).is_empty():
 		draw_colored_polygon(points,Color(c,.12))
 	if stripes:
@@ -93,7 +93,7 @@ func _range(p:Vector2,radius:float,c:Color,clip:bool,lob:=false):
 	if safe: draw_polyline(points,Color("241a24"),5)
 	draw_polyline(points,c,2)
 	draw_set_transform(p,0,Vector2(1,.75))
-	if blocked: draw_arc(Vector2.ZERO,radius*32,0,TAU,100,Color(c,.45),1.)
+	if blocked: draw_arc(Vector2.ZERO,radius*Map.pixels().x,0,TAU,100,Color(c,.45),1.)
 	draw_arc(Vector2.ZERO,30,0,TAU,36,c,2)
 	if safe:
 		var glyph:=[Vector2(-12,1),Vector2(-3,9),Vector2(13,-10)]

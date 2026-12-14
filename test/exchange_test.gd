@@ -13,6 +13,10 @@ func check(value:bool,msg:String):
 func _initialize():
 	quit(1)
 	_pads()
+	_freight()
+	_crossings()
+	_interlock()
+	_drought()
 	_crane()
 	_detector()
 	_ledger()
@@ -162,3 +166,112 @@ func _ledger():
 	check(resumed!=null and not resumed.challenge_met(),"Rebuild loss persists through a save")
 	save.rules.rebuilds=2
 	check(P._decode(save)==null,"Impossible rebuild totals fail closed")
+
+const Alerts:=preload("res://src/hud_alert.gd")
+const Rail:=preload("res://src/rules/rail.gd")
+
+func _yard(mode:=1)->G:
+	var g:=G.new(2,mode)
+	g.towers.clear()
+	g.wave=10
+	g.start_wave()
+	g._spawn_in=120.
+	return g
+
+func _freight():
+	var g:=_yard()
+	var r:Rail=g.map.traffic
+	var alarm:=Alerts.new()
+	check(r.centers.size()==3 and r.centers[0]>r.centers[1] and r.centers[1]>r.centers[2],"Northbound freight meets road traffic in reverse order")
+	for i in 3:
+		var sample:int=g.map.equipment.crossings[i]
+		check(g.map.road[sample]==Vector2(0,7-7*i) and r.centers[i]==g.map.distances[sample],"Each stop line uses its own road distance")
+	for n in Rail.HEADWAY:
+		r.tick(g)
+		if n==59:
+			alarm.read(g)
+			check(alarm.cue=="freight" and alarm.left==3,"Three-second yard warning")
+		if n==239:
+			alarm.read(g)
+			check(alarm.text(g).contains("GATES DOWN"),"Closure replaces the countdown")
+		for i in 3:
+			var first:=Rail.FIRST+i*Rail.STRIDE
+			if n+1 in [first-1,first,first+Rail.CLOSED-1,first+Rail.CLOSED]:
+				check(bool(r.down&(1<<i))==(n+1>=first and n+1<first+Rail.CLOSED),"Staggered closure, exact tick boundaries")
+	check(not r.down and r.rail_tick==0,"Freight schedule repeats on the tick")
+	r.rail_tick=Rail.FIRST
+	g._finish_wave()
+	check(r.rail_tick==0 and not r.down,"Fresh freight clock after wave and restore")
+
+func _crossings():
+	for i in 3:
+		var g:=_yard()
+		var r:Rail=g.map.traffic
+		var stop:=r.centers[i]-Rail.LINE
+		r.rail_tick=Rail.FIRST+Rail.STRIDE*i-1
+		var lead:=_unit(g,"r",stop-.008)
+		var bike:=_unit(g,"b",stop-.012)
+		var glider:=_unit(g,"k",stop-.019)
+		var bowser:=_unit(g,"h",lead.distance-1.85)
+		lead.delay=G.DELAY_LIMIT-.01
+		g.step(.5)
+		check(lead.distance==stop and bike.distance==stop and glider.distance>stop,"Bikes and drivers share the red light, Gliders do not")
+		check(lead.jammed and bowser.jammed and lead.distance-bowser.distance>=G._gap(lead,bowser)-.0001,"A shunt cannot cross a gate or collapse a queue")
+		check(lead.delay==G.DELAY_LIMIT and bike.delay>0,"Waiting spends the same finite delay budget")
+		g.step(5.)
+		check(lead.distance>stop and bike.distance>stop and lead.delay==G.DELAY_LIMIT,"A green light releases both lanes, preserving immunity")
+		for code in ["d","s","h"]:
+			g=_yard()
+			r=g.map.traffic
+			r.rail_tick=Rail.FIRST+Rail.STRIDE*i-1
+			g._kill(_unit(g,"h",stop+.46))
+			var w:Dictionary=g.wrecks.back()
+			var e:=_unit(g,code,stop-.08)
+			g.step(.3)
+			check(e.distance==stop and w.owner<0 and g.wrecks.has(w),"Cannot grab, rebuild or crush through a lowered barrier")
+			check(g.rules.bank(g,w.id),"Crane can lift over the barrier before it opens")
+
+func _interlock():
+	var g:=_yard()
+	var r:Rail=g.map.traffic
+	var center:=r.centers[1]
+	r.rail_tick=Rail.FIRST+Rail.STRIDE+Rail.APPROACH-1
+	g._kill(_unit(g,"h",center+1.3))
+	var load:Dictionary=g.wrecks.front()
+	var picker:=_unit(g,"s",center)
+	g.step(G.TICK)
+	var alarm:=Alerts.new()
+	alarm.read(g)
+	check(picker.hook==load.id and alarm.cue=="hook","Hook countdown takes priority over routine freight")
+	g.step(2.15)
+	check(picker.tow==load.id and r.hold>0 and not g.rules.bank(g,load.id),"Cab waits for a committed tow, rope ownership intact")
+	g.step(1.45)
+	check(r.hold>0 and picker.distance>center+2.35,"A trailer still on the rails holds the interlock after the cab clears")
+	g.step(1.1)
+	check(r.hold==0 and load.distance>center+2.35 and load.value==G.WRECK_BASE,"Freight follows the trailer without stripping a load")
+	g._kill(picker)
+	check(g.rules.bank(g,load.id),"Killing the Picker releases the tow to the crane")
+	# Force a static queue across two crossings to prove that the signal
+	# can recover without a tower killing the blocked driver.
+	g=_yard()
+	r=g.map.traffic
+	r.rail_tick=Rail.FIRST+2*Rail.STRIDE+Rail.APPROACH-1
+	_unit(g,"h",r.centers[2])
+	for j in Rail.CLOSED+1:r.tick(g)
+	check(r.retreat and r.down==7,"Interlocked queues cause a signalled retreat")
+	for j in Rail.HEADWAY/2:r.tick(g)
+	check(not r.down,"The retreat releases all queues before the next slot")
+
+func _drought():
+	var g:=_yard(2)
+	var r:Rail=g.map.traffic
+	var boss:=_unit(g,"X",G.DROUGHT_LINE)
+	g.step(G.TICK)
+	check(not boss.warning and is_equal_approx(boss.drought_line,r.centers[2]+2.),"Rail jack defers its Drought warning until the first crossing")
+	boss.distance=boss.drought_line
+	g._position(boss)
+	g.step(G.TICK)
+	var alert:=Alerts.new()
+	alert.read(g)
+	check(boss.warning==G.WARNING_SECONDS and alert.cue=="spill" and boss.x>1.9 and boss.x<2.1,"On-screen armor warning just beyond the northern rails")
+	check(g.use_spill(Vector2(boss.x,boss.z)) and not boss.has("drought_line"),"Spillway can cancel the yard boss at its signal")

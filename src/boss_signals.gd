@@ -89,7 +89,7 @@ static func _rake(layer, time: float) -> void:
 
 static func magnet(e: Dictionary) -> Vector2:
 	var pivot := Vector2(e.x,e.z)+Vector2.from_angle(e.angle)*.78
-	return Map.screen(pivot)-Vector2(0,1.2*VERTICAL)
+	return Map.screen(pivot)-Vector2(0,1.2*VERTICAL*Map.magnification)
 
 
 static func _jack(layer, e: Dictionary, w: Dictionary, time: float) -> void:

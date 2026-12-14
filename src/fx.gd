@@ -123,7 +123,7 @@ func _fly_scrap() -> void:
 			var f := (t-.82)/.18
 			flights.draw_arc(destination,11+7*f,0,TAU,24,Color(GOLD,1-f),2)
 			continue
-		var start := Map.actor(fx)-Vector2(0,47 if fx.get("flying",false) else 14)
+		var start := Map.actor(fx)-Vector2(0,47 if fx.get("flying",false) else 14)*Map.model_scale()
 		var tip := _flight_point(start,destination,t)
 		var trail := _flight_point(start,destination,t-.022)
 		var tail := tip.move_toward(trail,21)
@@ -167,7 +167,7 @@ func _survey(game: Game) -> void:
 	var nearest := 20.0*20.0
 	for e in game.enemies:
 		if absf(e.x) > -Game.VISIBLE_FROM: continue
-		var p := _point(e) - Vector2(0,47 if e.type=="kite" else 11)
+		var p := _point(e) - Vector2(0,47 if e.type=="kite" else 11)*Map.model_scale()
 		var d := p.distance_squared_to(cursor)
 		if bars.has(e.id) and bars[e.id].has_point(cursor): d = 0.0
 		if d < nearest:
@@ -239,7 +239,7 @@ func _draw() -> void:
 			"pulse": Exchange.pulse(self,fx,p,t)
 			"returned": Exchange.restart(self,p,t)
 			"crane": Exchange.hoist(self,p,t)
-			"kill": _blast(p - Vector2(0,47 if fx.get("flying",false) else 8), t, fx.get("flying",false))
+			"kill": _blast(p - Vector2(0,47 if fx.get("flying",false) else 8)*Map.model_scale(), t, fx.get("flying",false))
 			"build", "upgrade", "sell": _construction(p, fx.kind, t)
 			"salvage": _pickup(p, t)
 			"spill": _splash(p,t,_wash_radius(game.spill))
@@ -319,8 +319,8 @@ static func _priority_axis(priority: String) -> Vector2:
 
 func _sight(t: Dictionary, target: Dictionary) -> void:
 	var base := _point(t).round()
-	var end := Map.actor(target)-Vector2(0,47 if target.type=="kite" else 11)
-	var start := base-Vector2(0,_muzzle(t.type,t.level).y)
+	var end := Map.actor(target)-Vector2(0,47 if target.type=="kite" else 11)*Map.model_scale()
+	var start := base-Vector2(0,_muzzle(t.type,t.level).y*Map.model_scale())
 	var dir := start.direction_to(end)
 	if start.distance_squared_to(end)>22*22:
 		draw_line(start,end-dir*15,Color(INK,.78),4)
@@ -332,7 +332,11 @@ func _sight(t: Dictionary, target: Dictionary) -> void:
 		draw_arc(end,16,a,a+1.06,7,INK,5)
 		draw_arc(end,16,a,a+1.06,7,GOLD,2)
 
+static func _visible_anchor(p:Vector2) -> bool:
+	return Map.magnification<=1.001 or Rect2(0,48,1280,602).has_point(p)
+
 func _priority(t: Dictionary, selected: bool, hovered: bool) -> void:
+	if not _visible_anchor(_point(t)):return
 	if t.type == "axle":
 		if selected or hovered: Exchange.count(self,t)
 		return
@@ -398,10 +402,10 @@ static func _lights(e: Dictionary) -> PackedVector2Array:
 		return []
 	var tail := Vector2.from_angle(e.angle)
 	var center := Map.screen(Vector2(e.x,e.z) - tail*e.length*.44)-Map.lift(e.get("height",0.))
-	center.y -= 9 if e.type != "boss" else 14
+	center.y -= (9 if e.type != "boss" else 14)*Map.model_scale()
 	if e.type == "bike":
 		return [center.round()]
-	var wing := tail.orthogonal() * PERSPECTIVE * (11 if e.type == "boss" else 8)
+	var wing := tail.orthogonal() * PERSPECTIVE * (11 if e.type == "boss" else 8)*Map.model_scale()
 	return [(center+wing).round(), (center-wing).round()]
 
 func _brakes(e: Dictionary, time: float) -> void:
@@ -561,6 +565,7 @@ func _local_slot(region: Rect2) -> Rect2:
 
 func _health(e: Dictionary, high_contrast: bool, urgent: bool) -> void:
 	var p := _point(e)
+	if not _visible_anchor(p):return
 	var boss: bool = e.type == "boss"
 	var load := _pressure(p) if not urgent else 0.
 	var compact := load > .35
@@ -574,6 +579,7 @@ func _health(e: Dictionary, high_contrast: bool, urgent: bool) -> void:
 	var lift: float = 67 if e.type == "kite" else (16 if e.burrowed else e.length*15+9)
 	if boss: lift = BossSignals.clearance(e,lift)
 	if e.get("chute",0.0)>0: lift=49.0
+	lift*=Map.model_scale()
 	var bar := Rect2((p-Vector2(length*.5,lift)).round(), Vector2(length,height))
 	var left := 11 if e.marked else 2
 	var above := 9 if boss else 2
@@ -642,8 +648,8 @@ static func _cable_path(a: Vector2, b: Vector2, progress: float) -> PackedVector
 	return points
 
 func _cable(w: Dictionary, picker: Dictionary, time: float) -> void:
-	var cab := Map.actor(picker) - Vector2(0,13)
-	var hitch := Map.actor(w) - Vector2(0,11)
+	var cab := Map.actor(picker) - Vector2(0,13)*Map.model_scale()
+	var hitch := Map.actor(w) - Vector2(0,11)*Map.model_scale()
 	var f := _hook_progress(w,picker)
 	var path := _cable_path(cab,hitch,f)
 	if cab.distance_squared_to(path[-1]) < 2:
@@ -677,7 +683,7 @@ func _wreck(w: Dictionary, driver: Dictionary, time: float) -> void:
 	if w.get("reeling",-1)>=0:
 		var t:Dictionary=app.game.tower_at(w.reeling)
 		if t:
-			var drum:=Map.screen(Vector2(t.x,t.z))-Vector2(0,20)
+			var drum:=Map.screen(Vector2(t.x,t.z))-Vector2(0,20)*Map.model_scale()
 			var f:float=clampf(w.wound/app.game.reel_seconds(),0,1)
 			draw_line(drum,p,INK,4)
 			draw_dashed_line(drum,p,GOLD,2,6)
@@ -698,7 +704,7 @@ func _wreck(w: Dictionary, driver: Dictionary, time: float) -> void:
 		draw_rect(notch, tint if filled else ASH)
 	if hover:
 		draw_arc(p,22,0,TAU,32,LIGHT,1)
-	if driver.is_empty():
+	if driver.is_empty() or not _visible_anchor(p):
 		return
 	var f := Exchange.progress(driver) if repair else _hook_progress(w,driver)
 	var pos := _label_slot(p-Vector2(0,48),80)
@@ -723,7 +729,7 @@ func _wreck(w: Dictionary, driver: Dictionary, time: float) -> void:
 # A thin edge at the exact reach of the water, with streaks and white
 # caps confined to the road. A heavy full-screen tint would hide traffic.
 static func _wash_radius(spill: Dictionary = {}) -> float:
-	return spill.get("radius",Game.SPILL_RADIUS)*Map.SCALE.x
+	return spill.get("radius",Game.SPILL_RADIUS)*Map.pixels().x
 
 static func _wash_remaining(spill: Dictionary) -> float:
 	return clampf(spill.time/spill.get("duration",Game.SPILL_SECONDS),0,1)
@@ -733,14 +739,14 @@ func _wash(spill: Dictionary, time: float) -> void:
 	var p := Map.screen(center)
 	var radius := _wash_radius(spill)
 	var remaining := _wash_remaining(spill)
-	var reach := radius/Map.SCALE.x
+	var reach := radius/Map.pixels().x
 	var alpha := minf(1.,remaining*10.)
 	draw_set_transform(p,0,PERSPECTIVE)
 	draw_circle(Vector2.ZERO,radius,Color(WATER,.17*alpha))
 	draw_arc(Vector2.ZERO,radius,0,TAU,64,Color(WATER,.66*alpha),2)
 	draw_arc(Vector2.ZERO,radius,-PI/2,TAU*remaining-PI/2,64,Color(FOAM,alpha),2)
 	draw_set_transform(Vector2.ZERO)
-	# Only the foam travels. Project the relevant sections and their tangents
+	# Only the foam travels. Cache the relevant world points and their tangents
 	# once at placement, even when the pool covers both quarry approaches.
 	if not is_same(spill,_last_spill):
 		_last_spill = spill
@@ -755,7 +761,7 @@ func _wash(spill: Dictionary, time: float) -> void:
 		var dir := Vector2(axis.x,axis.y)
 		var swell := fmod(time*1.7+i*.296,1.)
 		var scale := (1-swell)*alpha
-		var a := Vector2(origin.x,origin.y)+PERSPECTIVE*dir.orthogonal()*axis.z*(26-5*swell)
+		var a := Map.screen(Vector2(origin.x,origin.y))+PERSPECTIVE*dir.orthogonal()*axis.z*Map.model_scale()*(26-5*swell)
 		var b := a + dir*PERSPECTIVE*(6+13*swell)
 		if tier > 0: _streak(a,b,4,Color(WATER,scale))
 		draw_line(a,b,Color(FOAM if i%3 else SALT,scale),2)
@@ -767,8 +773,7 @@ func _wet_lane(road:Array,center:Vector2,reach:float,secondary:=false):
 		var point:Vector2 = road[i]
 		if center.distance_squared_to(point) >= reach*reach: continue
 		var dir := point.direction_to(road[i+1])
-		var pixel := Map.screen(point)
-		_wet_marks.append(Vector3(pixel.x,pixel.y,i))
+		_wet_marks.append(Vector3(point.x,point.y,i))
 		_wet_marks.append(Vector3(dir.x,dir.y,sin(i*4.31)))
 
 func _splash(p: Vector2, t: float, radius: float) -> void:
@@ -821,14 +826,14 @@ func _crossfire(fx: Dictionary, end: Vector2) -> float:
 
 func _shot(fx: Dictionary, p: Vector2, t: float) -> void:
 	var q := Map.screen(Vector2(fx.tx,fx.tz))-Map.lift(fx.get("target_height",0.))
-	var aim := (q-p) / Map.SCALE
+	var aim := (q-p) / Map.pixels()
 	var jumping: bool = fx.get("jump",false)
 	if jumping:
-		p.y -= 47 if fx.get("origin_flying",false) else 8
+		p.y -= (47 if fx.get("origin_flying",false) else 8)*Map.model_scale()
 	else:
-		var offset := _muzzle(fx.type,fx.level)
+		var offset := _muzzle(fx.type,fx.level)*Map.model_scale()
 		p += aim.normalized()*PERSPECTIVE*offset.x - Vector2(0,offset.y)
-	q.y -= 47 if fx.flying else 8
+	q.y -= (47 if fx.flying else 8)*Map.model_scale()
 	var d := p.direction_to(q)
 	var load := _crossfire(fx,q)
 	var width := 1.-.55*load
@@ -912,7 +917,7 @@ func _shock(p: Vector2, q: Vector2, t: float, radius: float, load: float) -> voi
 		draw_polyline(_trail,Color(EMBER,fade*.73),4)
 		draw_polyline(_trail,Color(LIGHT,fade),2)
 	var origin := q + Vector2(0,8)
-	var spread := radius*Map.SCALE.x * (1-(1-t)*(1-t))
+	var spread := radius*Map.pixels().x * (1-(1-t)*(1-t))
 	var alpha := (1-t)*(1.-.55*load)
 	draw_set_transform(origin,0,PERSPECTIVE)
 	draw_arc(Vector2.ZERO,spread+5,0,TAU,48,Color(GOLD,alpha),2)
@@ -958,7 +963,7 @@ func _blast(p: Vector2, t: float, airborne: bool) -> void:
 		_glint(p,24*(1-age),LIGHT,1-age)
 		_sparks(p,Vector2.UP,age,EMBER,9,34)
 	# Airborne fragments need to fall all the way to the road.
-	var height := 47. if airborne else 8.
+	var height := (47. if airborne else 8.)*Map.model_scale()
 	var pieces := _count(7-roundi(4.*load))
 	for i in pieces:
 		var dir := Vector2.from_angle(i*TAU/pieces + p.x*.671)
@@ -1097,7 +1102,9 @@ func _reward(fx: Dictionary) -> void:
 		return
 	var t := clampf(fx.age / fx.duration,0,1)
 	var alpha := minf(1,4*(1-t))
-	var p := Map.actor(fx) - Vector2(0,23+28*t)
+	var p := Map.actor(fx)
+	if not _visible_anchor(p):return
+	p -= Vector2(0,23+28*t)
 	var label := "%+d" % int(fx.get("value",0))
 	var tint := GOLD
 	var width := 34
@@ -1105,7 +1112,7 @@ func _reward(fx: Dictionary) -> void:
 	match fx.kind:
 		"kill":
 			if fx.get("flying",false):
-				p.y -= 45
+				p.y -= 45*Map.model_scale()
 			if marked:
 				label = "%+d" % (fx.value-marked) if fx.value>marked else ""
 				if label:

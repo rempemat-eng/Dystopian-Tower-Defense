@@ -49,7 +49,13 @@ func run():
 	app.action("mortar")
 	app.click(Map.screen(Map.LAKE))
 	check(app.lesson=="place","An invalid placement teaches nothing")
-	app.click(Map.screen(app.tutor.first_site(app.game.map)))
+	var surveyed:Vector2=app.tutor.first_site(app.game.map)
+	app.surveyor.goto(surveyed,2.)
+	for i in 8:app._process(.1)
+	await frame()
+	var ring:Vector2=Map.screen(surveyed)
+	check(app.surveyor.zoom>1.9 and app.tutor._focus_area.has_point(ring),"Placement ring follows the camera")
+	app.click(ring)
 	check(app.lesson=="launch" and app.game.scrap==40,"Build instruction uses real shop")
 	var tower:Dictionary=app.game.towers.back()
 	for approach in app.game.map.traffic.cuts:
@@ -79,7 +85,11 @@ func run():
 	var live=app.game
 	var funds:int=live.scrap
 	var ledger:Dictionary=live.ledger.duplicate()
+	app.surveyor.goto(live.map.DEPOT,3.)
+	for i in 8:app._process(.1)
+	check(app.surveyor.zoom>2.9,"Tow drill starts from a distant view")
 	app.action("launch")
+	check(app.surveyor.zoom==1. and app.on_board(app.tutor.aim),"The practice grate returns to view")
 	check(app.lesson=="hook" and app.tutor.practicing(),"Wave two opens with tow exercise")
 	for i in 12: app._process(.1)
 	check(app.tutor.driver.hook>0 and not app.game.wrecks[0].hooked,"Winch actually attaches over time")

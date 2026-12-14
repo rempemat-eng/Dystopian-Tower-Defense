@@ -1,0 +1,213 @@
+extends SceneTree
+## Drive the real projection, card drag, trackpad gestures and edge cues.
+const Map=preload("res://src/map.gd")
+const Surveyor=preload("res://src/surveyor.gd")
+var app
+var checks:=0
+var failed:=0
+
+func _initialize():
+	call_deferred("run")
+
+func check(ok:bool,what:String):
+	checks+=1
+	if not ok:
+		failed+=1
+		push_error(what)
+
+func button(p:Vector2,code:MouseButton,down:=true):
+	var event:=InputEventMouseButton.new()
+	event.position=p
+	event.button_index=code
+	event.pressed=down
+	app._input(event)
+
+func key(code:Key,pressed:=true):
+	var event:=InputEventKey.new()
+	event.keycode=code
+	event.pressed=pressed
+	app._input(event)
+
+func settle():
+	for i in 8:app._process(.12)
+
+func run():
+	app=preload("res://main.tscn").instantiate()
+	app.profile_path=""
+	root.add_child(app)
+	app.set_process(false)
+	app.sound.mute(true)
+	app.new_run()
+	app.tutor.finish()
+	app._process(0)
+	await process_frame
+	var lens:Surveyor=app.surveyor
+	var p:=Vector2(432,288)
+	var point:=Map.ground(p)
+	button(p,MOUSE_BUTTON_WHEEL_UP)
+	app._process(.02)
+	check(lens.zoom>1. and lens.zoom<1.2 and Map.screen(point).distance_to(p)<.01,"Zoom eases around the cursor")
+	# Change the pointer while the old zoom is still catching up.
+	var other:=Vector2(905,376)
+	var held:=Map.ground(other)
+	button(other,MOUSE_BUTTON_WHEEL_UP)
+	settle()
+	check(Map.screen(held).distance_to(other)<.01,"Rapid wheel turns preserve the newly pointed ground")
+	lens.goto(Vector2(4,0),lens.zoom)
+	app._process(.02)
+	var grab:=Map.ground(p)
+	button(p,MOUSE_BUTTON_MIDDLE)
+	settle()
+	check(Map.screen(grab).distance_to(p)<.01,"Grabbing the map arrests a previous camera move")
+	button(p,MOUSE_BUTTON_MIDDLE,false)
+	key(KEY_HOME)
+	settle()
+	var crew:Rect2=app.overlay.controls.sweep
+	button(crew.get_center(),MOUSE_BUTTON_WHEEL_UP)
+	settle()
+	check(lens.zoom==1.,"Wheel over the crew button cannot move the camera")
+	button(p,MOUSE_BUTTON_WHEEL_UP)
+	app._process(.02)
+	var gesture:=InputEventMagnifyGesture.new()
+	gesture.factor=1.75
+	gesture.position=p
+	app._input(gesture)
+	settle()
+	check(is_equal_approx(lens.zoom,2.1) and Map.screen(point).distance_to(p)<.01,"Trackpad pinch anchors ground")
+	check(is_equal_approx(app.rigs.stage_camera.size,1280./Map.pixels().x) and app.rigs.plate==null,"True orthographic camera, no stale plate")
+	var scroll:=InputEventPanGesture.new()
+	scroll.delta=Vector2(1,-2)
+	scroll.position=p
+	app._input(scroll)
+	settle()
+	check(Map.screen(point).distance_to(p+Vector2(-24,48))<.01,"Two-finger scroll pans")
+	key(KEY_RIGHT)
+	app._process(.05)
+	app.action("pause")
+	var paused:=lens.offset
+	key(KEY_RIGHT,false)
+	button(p,MOUSE_BUTTON_WHEEL_UP)
+	app.action("resume")
+	settle()
+	check(lens.offset==paused,"Pause clears held directions and ignores zoom")
+	var card:Vector2=app.overlay.controls.repeater.get_center()
+	button(card,MOUSE_BUTTON_LEFT)
+	check(app.dragging,"Arm a build drag")
+	var before:int=app.game.towers.size()
+	button(p,MOUSE_BUTTON_MIDDLE)
+	var motion:=InputEventMouseMotion.new()
+	motion.button_mask=MOUSE_BUTTON_MASK_MIDDLE
+	motion.position=p+Vector2(72,12)
+	app._input(motion)
+	button(motion.position,MOUSE_BUTTON_MIDDLE,false)
+	button(motion.position,MOUSE_BUTTON_LEFT,false)
+	settle()
+	check(app.game.towers.size()==before and not app.dragging and lens.offset.distance_to(paused+Vector2(72,12))<.01,"Middle drag cancels card release and translates camera")
+	button(p,MOUSE_BUTTON_MIDDLE)
+	motion.button_mask=0
+	app._input(motion)
+	check(not lens.panning,"Recover when a release outside the window was lost")
+	button(p,MOUSE_BUTTON_MIDDLE,false)
+	lens.goto(Vector2(999,999),9.)
+	settle()
+	check(lens.zoom==Surveyor.MAX_ZOOM and Map.screen((Surveyor.FRAME-Map.ORIGIN)/Map.SCALE).distance_to(Surveyor.FRAME)<.01,"Zoom and pan bounds")
+	var wreck:Dictionary=app.game._make_enemy(app.game.convoy.h,1)
+	app.game._kill(wreck)
+	var w:Dictionary=app.game.wrecks.back()
+	w.x=Map.ground(Vector2(-2,370)).x
+	w.z=Map.ground(Vector2(-2,370)).y
+	check(app.wreck_at(Vector2(1,370)).is_empty(),"No clicking through screen edge for hidden salvage")
+	var covered:=Vector2(crew.get_center().x,crew.end.y-6.)
+	w.x=Map.ground(covered).x
+	w.z=Map.ground(covered).y
+	check(app.wreck_at(covered+Vector2(0,10)).is_empty(),"No salvage through a covered control")
+	w.x=Map.ground(Vector2(-2,370)).x
+	w.z=Map.ground(Vector2(-2,370)).y
+	w.owner=999
+	var boss:Dictionary=app.game._make_enemy(app.game.convoy.h,1)
+	boss.type="boss"
+	boss.x=-12.
+	boss.z=0.
+	var rig:Dictionary=app.game._make_enemy(app.game.convoy.h,1)
+	rig.distance=app.game.map.distances.back()-.1
+	rig.x=-10.
+	app.effects.append({"kind":"leak","x":-12.,"z":-2.})
+	app.navigation.refresh()
+	var seen:=[]
+	for cue in app.navigation.calls:
+		seen.append(cue.title)
+		if cue.title=="HOOK":
+			var control:Vector2=cue.rect.get_center()
+			button(control,MOUSE_BUTTON_LEFT)
+			button(control,MOUSE_BUTTON_LEFT,false)
+	check(seen.has("BOSS") and seen.has("LEAK") and seen.has("DEPOT") and seen.has("HOOK"),"Separate boss, imminent leak, actual leak and disputed load cues")
+	check(app.game.towers.size()==before and app.game.wrecks.size()==1 and lens.target_offset!=lens.offset,"Edge cue focuses without buying or selling")
+	app.effects.clear()
+	app.game.enemies.clear()
+	app.game.wrecks.clear()
+	key(KEY_HOME)
+	settle()
+	check(Map.magnification==1. and Map.translation==Vector2.ZERO and not app.navigation.calls,"Home restores full field")
+	app.cancel()
+	lens.goto(app.game.map.sites[2],1.8)
+	settle()
+	button(card,MOUSE_BUTTON_LEFT)
+	var drop:Vector2=Map.screen(app.game.map.sites[2])
+	button(drop,MOUSE_BUTTON_WHEEL_UP)
+	app.kick_age=0.
+	app._process(.015)
+	check(app.dragging and lens.zoom!=lens.target_zoom and Map.screen(app.game.map.sites[2]).distance_to(drop)<.1,"Wheel keeps the live drag over its chosen ground while easing")
+	button(drop+app.layer.position,MOUSE_BUTTON_LEFT,false)
+	var placed:Dictionary=app.game.towers.back()
+	check(app.game.towers.size()==before+1 and Vector2(placed.x,placed.z).distance_to(app.game.map.sites[2])<.01,"Card drop uses transformed position even mid-recoil")
+	app.action("pause")
+	app._update_pref("graphics0")
+	app._process(.1)
+	check(app.rigs.plate==null and is_equal_approx(app.rigs.stage_camera.size,1280./Map.pixels().x),"Changing presets while paused and zoomed cannot restore a stale stage")
+	app.action("resume")
+	app.navigation.calls.append({"rect":Rect2(400,300,55,24)})
+	app.new_run()
+	check(app.navigation.calls.is_empty(),"New runs cannot inherit a previous edge target even before redraw")
+	check(Map.magnification==1. and Map.translation==Vector2.ZERO,"New runs reset the projection")
+	for stop in Map.MAPS.size():
+		app.new_run(false,[stop,1,0])
+		app.tutor.finish()
+		app.prefs.scale=[90,100,115,100][stop]
+		app._process(0.)
+		var hardware:Rect2=app.navigation._frame
+		button(hardware.end-Vector2(10,10),MOUSE_BUTTON_LEFT)
+		settle()
+		check(is_equal_approx(Map.magnification,1.25),"Zoom widget at UI scale "+str(app.prefs.scale))
+		var watch:Vector2=app.game.map.road[app.game.map.road.size()/2]
+		lens.goto(watch,2.2)
+		settle()
+		var projected:Vector2=app.rigs.stage_camera.unproject_position(Vector3(watch.x,0.,watch.y))
+		var canvas:=projected*Surveyor.FRAME/Vector2(app.rigs.size)
+		check(canvas.distance_to(Map.screen(watch))<.1 and Map.ground(canvas).distance_to(watch)<.01,"Match camera and map projection at stop "+str(stop))
+		button(hardware.get_center(),MOUSE_BUTTON_LEFT)
+		settle()
+		check(Map.magnification==1. and (app.rigs.sun.shadow_enabled or app.rigs.plate!=null),"Widget fits and restores the appropriate stage")
+	# The Works is the last stop. Put two loads on different levels of
+	# the same crossing, then inspect the upper one at maximum zoom.
+	var g=app.game
+	for index in [317,120]:
+		var cab:Dictionary=g._make_enemy(g.convoy.h,1)
+		cab.distance=g.map.distances[index]
+		g._position(cab)
+		g._kill(cab)
+	var upper:Dictionary=g.wrecks[0]
+	var lower:Dictionary=g.wrecks[1]
+	var crossing:=Vector2(upper.x,upper.z)
+	var between:=Map.actor(upper).lerp(Map.actor(lower),.45)
+	check(app.wreck_at(between)==upper,"Overlapping circles select the closest deck")
+	lens.goto(crossing,3.)
+	settle()
+	var deck:Vector2=app.rigs.stage_camera.unproject_position(Vector3(crossing.x,upper.height,crossing.y))
+	check(Map.actor(upper).distance_to(deck*Surveyor.FRAME/Vector2(app.rigs.size))<.1,"Deck height follows the camera")
+	button(Map.actor(upper),MOUSE_BUTTON_LEFT)
+	check(g.wrecks.size()==1 and g.wrecks.front()==lower,"Deck salvage leaves the lower bank intact")
+	app.queue_free()
+	await process_frame
+	await process_frame
+	print("Camera controls: %d checks, %d failed"%[checks,failed])
+	quit(int(failed>0))

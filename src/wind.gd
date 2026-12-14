@@ -30,7 +30,7 @@ func hit(screen_point:Vector2)->bool:
 	if app.aiming or app.chosen!="": return false
 	var p:=to_local(screen_point)
 	var base:=Map.screen(_origin())
-	var rotor:=base-Vector2(0,24)-.166*Map.SCALE*Vector2.from_angle(app.game.fan.angle)
+	var rotor:=base-Vector2(0,24)*Map.model_scale()-.166*Map.pixels()*Vector2.from_angle(app.game.fan.angle)
 	return minf(p.distance_to(base),p.distance_to(rotor))<=HIT_RADIUS
 
 func angle(screen_point:Vector2)->float:
@@ -95,10 +95,10 @@ func _projection(origin:Vector2,a:float,tint:Color):
 	var rim:=PackedVector2Array()
 	for i in 41:
 		var dir:=Vector2.from_angle(a+Game.FAN_HALF*(i/20.-1.))
-		rim.append(origin+Game.FAN_RANGE*dir*Map.SCALE)
-	var edge:=PackedVector2Array([origin+1.2*Map.SCALE*Vector2.from_angle(a-Game.FAN_HALF)])
+		rim.append(origin+Game.FAN_RANGE*dir*Map.pixels())
+	var edge:=PackedVector2Array([origin+1.2*Map.pixels()*Vector2.from_angle(a-Game.FAN_HALF)])
 	edge.append_array(rim)
-	edge.append(origin+1.2*Map.SCALE*Vector2.from_angle(a+Game.FAN_HALF))
+	edge.append(origin+1.2*Map.pixels()*Vector2.from_angle(a+Game.FAN_HALF))
 	draw_colored_polygon(edge,Color(tint,.13))
 	draw_polyline(edge,Color(INK,.85),4)
 	draw_polyline(edge,tint,2)
@@ -137,8 +137,8 @@ func _road_marks(a:float,tint:Color):
 			draw_rect(Rect2(center-Vector2(2,2),Vector2(4,4)),tint)
 
 func _chevrons(p:Vector2,a:float,tint:Color):
-	var step:=Vector2.from_angle(a)*Map.SCALE
-	var across:=Vector2.from_angle(a).orthogonal()*Map.SCALE
+	var step:=Vector2.from_angle(a)*Map.pixels()
+	var across:=Vector2.from_angle(a).orthogonal()*Map.pixels()
 	for i in 2:
 		var tip:=p+step*(1.95+i*.46)
 		var back:=tip-step*.32
@@ -154,10 +154,10 @@ func _gusts(origin:Vector2,a:float,tint:Color):
 		var t:=fmod(time*(.75+.057*i)+i*.371,1.43)
 		if t<=.02 or t>=.98: continue
 		var dir:=Vector2.from_angle(a+Game.FAN_HALF*(.76*sin(i*3.71)+.09*sin(time*4+i)))
-		var step:=Map.SCALE*dir
+		var step:=Map.pixels()*dir
 		var side:=step.orthogonal().normalized()
 		var arc:=sin(t*PI)
-		var nose:=origin+step*lerpf(1.3,Game.FAN_RANGE,t)-Vector2(0,21*(1.-t))
+		var nose:=origin+step*lerpf(1.3,Game.FAN_RANGE,t)-Vector2(0,21*(1.-t))*Map.model_scale()
 		if not _silhouettes.is_empty() and _blocked(Rect2(nose-Vector2(8,6),Vector2(16,12))): continue
 		var tail:=nose-step*arc*(1.3+.21*i)
 		var elbow:=nose.lerp(tail,.33)+side*(1.5*arc)
@@ -254,7 +254,7 @@ func _dust(clouds:Array):
 			cover=_opacity(p)
 		else:
 			for e in app.game.enemies:
-				var cab:=Map.screen(Vector2(e.x,e.z))-Vector2(0,12)
+				var cab:=Map.screen(Vector2(e.x,e.z))-Vector2(0,12)*Map.model_scale()
 				cover=minf(cover,.47+.53*smoothstep(10.,43.,cab.distance_to(p)))
 		_cloud(i,p,t,cover/_overlap[i])
 		var group:=_groups[i]
@@ -325,7 +325,7 @@ func _facet(offset:int,shape:PackedVector2Array,origin:Vector2,stretch:Vector2,p
 
 func _cloud(index:int,p:Vector2,t:float,weight:float):
 	var seed:=p.x*.237+p.y*.913
-	var radius:=Map.SCALE*Game.DUST_RADIUS
+	var radius:=Map.pixels()*Game.DUST_RADIUS
 	var strength:=.80*weight*(.42+.58*smoothstep(0,.12,t))*(1.-.74*smoothstep(.74,1.,t))
 	var swell:=.72+.28*smoothstep(0,.29,t)
 	var drift:=Vector2(7,-11)*t

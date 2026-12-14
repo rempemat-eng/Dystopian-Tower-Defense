@@ -136,11 +136,11 @@ func _index():
 					"head":"LEVEL 2    /    "+path.name,"text":desc,
 					"sub":"LEVEL 3    /    "+path.cap_name,"tip":path.cap_description})
 	_equipment("Spillway","Spillway","All stops","B","Once a wave","1 water","4 m   /   5 s",
-		"Choose a point on the road. The spill slows ground traffic by 70% and can interrupt a tow, repair or warning.",
-		"Blue grates extend the pool to 5.5 m for 10 s. Keep the last water in the depot.")
+		"Click the road to slow traffic by 70% and break a tow, repair or ram. At the bridge only the lane below gets wet.",
+		"Blue grates extend the pool to 5.5 m for 10 s. Keep one water in the depot. Values shown use stock fittings.")
 	_equipment("CREW","Road crew","All stops","V","Toggle","No cost","3 clear seconds",
 		"Automatically collects a wreck after 3 clear seconds. An approaching threat resets the clock.",
-		"A thief or heavy within 5 m behind the wreck can delay collection. Click early if the gap is closing.")
+		"Pickers, flatbeds and heavies within 5 m behind can delay collection. Click early if the gap is closing.")
 	_equipment("REPAIR","Depot repair","All stops","J","Waves 7–10","3 per run","+1 water",
 		"Patch a damaged tank before or during a wave. The depot cannot hold more than its starting supply.",
 		"Repairs cost 80, 125 and 180 scrap. Check the ledger before committing to the next one.")
@@ -149,10 +149,10 @@ func _index():
 		"Aim where the two grades join above the hairpins. The arc clears chalk and stops shoulder sprints.")
 	_equipment("CRANE","Yard crane","Salt Exchange","C","Once a wave","No cost","42 scrap",
 		"Select the crane, then click a loose wreck. It pays full value even if no traffic has crossed it.",
-		"Train gates close south to north every 19 s. Free a claimed load first. Lifting it also clears a jam.")
+		"Free a claimed load first. Gates close south to north. Freight waits for cabs and trailers on the tracks.")
 	_equipment("PUMP","Sump pump","Low Tide Works","C","Once a wave","No cost","16 seconds",
 		"Keep one bank dry, even before a rise. The pump leaves Spillway water in the road.",
-		"Bank 2 floods under the bridge. Pump it to block Tenders below while the deck stays dry.")
+		"Pump bank 2 to close the passing lane under the bridge. The upper deck stays dry even during a surge.")
 
 func _equipment(id:String,title:String,place:String,key:String,when_:String,cost:String,effect:String,text:String,tip:String):
 	_insert(3,"e:"+id,{"title":title,"tag":place,"part":id,
@@ -301,7 +301,7 @@ func _basics():
 	# The general rules stay available even on a brand new profile.
 	var notes=[
 		["HOLD THE DEPOT","Keep water above zero for ten waves. Build during a wave or take your time between convoys."],
-		["READ THE ROAD","The lineup shows vehicles still to come and those on the road. Hover a portrait for details."],
+		["READ THE ROAD","Hover a portrait to inspect the convoy. When zoomed in, click an edge warning to find the vehicle or wreck."],
 		["USE THE QUEUE","Blast hits deal 35% more in a jam, or 15% on heavy splash. After 12 seconds lost, a hot engine resists further slows."],
 		["SALVAGE","Click a loose wreck for scrap. Light traffic raises its value up to 42. A heavy crossing or the next wave clears it."],
 		["FILL THE GUIDE","Meet vehicles on the road, build towers and fit branches. Each discovery stays in your guide across runs."]]

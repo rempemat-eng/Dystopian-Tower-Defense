@@ -21,10 +21,13 @@ var driver:Dictionary
 var age:=0.
 var _aim_ground:Vector2
 var aim:Vector2:
-	get:return Map.screen(_aim_ground)
+	get:return _project(_aim_ground)
 var _focus_area:=Rect2()
 var warn:=0.
 var ticks:=0
+
+func _project(point:Vector2) -> Vector2:
+	return Map.screen(point)+app.layer.position
 
 func first_site(map:Map) -> Vector2:
 	return map.sites[FIRST_SITE[map.id]]
@@ -335,7 +338,7 @@ func _draw():
 	var coast:bool=app.game.map.id=="coast"
 	match step:
 		"place":
-			var at:=Map.screen(first_site(app.game.map))
+			var at:=_project(first_site(app.game.map))
 			if coast:
 				header="01   /   COVER THE BRIDGE"
 				if not app.chosen:
@@ -363,7 +366,7 @@ func _draw():
 					_card("mortar")
 				else:
 					task="Click the ring to cover both trips through the X."
-			if Rect2(22,70,1236,505).has_point(at):
+			if Rect2(22,70,1236,505).has_point(at) and app.on_board(at):
 				_focus(at,34,GOLD)
 			else:
 				task="Press Home or 0 to bring the ring back into view."
@@ -375,7 +378,7 @@ func _draw():
 			header="02   /   HIGH WATER"
 			task="Watch the Tender slip past the queue on its floats."
 			cue=PIPE
-			_focus(Map.screen(Vector2(driver.x,driver.z))-Vector2(0,8),38,PIPE)
+			_focus(_project(Vector2(driver.x,driver.z))-Vector2(0,8),38,PIPE)
 		"pump":
 			header="03   /   DRAIN BANK 1"
 			if app.lifting:
@@ -387,12 +390,12 @@ func _draw():
 		"dry":
 			header="04   /   DRY SHOULDER"
 			task="One Tender is stranded. The next joins the queue."
-			_focus(Map.screen(Vector2(driver.x,driver.z))-Vector2(0,8),38,GOLD)
+			_focus(_project(Vector2(driver.x,driver.z))-Vector2(0,8),38,GOLD)
 		"repair":
 			header="02   /   RECOVERY FLATBED"
 			task="In 2.5 seconds it turns that wreck into a Buggy."
 			if driver.working:_focus(aim-Vector2(10,8),85,GOLD)
-			else:_focus(Map.screen(Vector2(driver.x,driver.z)),42,GOLD)
+			else:_focus(_project(Vector2(driver.x,driver.z)),42,GOLD)
 		"release":
 			header="02   /   STOP THE REPAIR"
 			cue=PIPE
@@ -416,7 +419,7 @@ func _draw():
 		"chalk":
 			header="02   /   LIME TIPPER"
 			task="Its dust cuts direct ground fire beyond 3 m."
-			_focus(Map.screen(Vector2(driver.x,driver.z)),34,GOLD)
+			_focus(_project(Vector2(driver.x,driver.z)),34,GOLD)
 		"vent":
 			header="03   /   CLEAR THE SCALES"
 			task="Press G or select Fan. Aim before dispatch."
@@ -425,7 +428,7 @@ func _draw():
 				_focus(aim,32,PIPE)
 			else:
 				_card("aim")
-				_focus(Map.screen(Vector2(app.game.fan.x,app.game.fan.z)),45,PIPE)
+				_focus(_project(Vector2(app.game.fan.x,app.game.fan.z)),45,PIPE)
 			cue=PIPE
 		"swept":
 			header="04   /   FAN SET"
