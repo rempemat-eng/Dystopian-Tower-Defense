@@ -77,7 +77,48 @@ func _models():
 	var live:=rigs.spawn("mortar1")
 	check(ghost.mesh==live.find_child("Plinth",true,false).mesh and ghost.material_override!=live.find_child("Plinth",true,false).material_override,"Ghost retains live footprint with independent paint")
 
+class MenuHost extends Node:
+	var rigs:Rigs
+
+func _mainline():
+	var host := MenuHost.new()
+	host.rigs = rigs
+	root.add_child(host)
+	var menu := preload("res://src/title.gd").new()
+	host.add_child(menu)
+	var camera := menu.view.get_camera_3d()
+	var marker:MeshInstance3D = menu.view.get_node("MainMarker/Paint")
+	var tanker:MeshInstance3D = menu.rig.get_node("Paint")
+	var in_frame := true
+	for part in [marker,tanker]:
+		var pose:Transform3D = part.global_transform
+		for v in part.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+			if not Rect2(14,14,1252,692).has_point(camera.unproject_position(pose*v)):
+				in_frame = false
+	check(in_frame,"Block 04 marker and pump truck inside the title safe area")
+	var pass_marker:Node3D = rigs.world.find_child("MainMarker",true,false)
+	check(marker.mesh==pass_marker.get_node("Paint").mesh,"Menu and road carry the same enamel panel")
+	check(tanker.mesh==rigs.portraits.get_node("PumpTruck/Paint").mesh,"Convoy portrait reuses the menu truck")
+	var icon := Image.new()
+	var path:String = ProjectSettings.get_setting("application/config/icon")
+	var decoded := icon.load_svg_from_string(FileAccess.get_file_as_string(path))
+	check(decoded==OK and icon.get_size()==Vector2i(256,256),"Application seal renders at full size")
+	for item in [[108,Color("fff0ca")],[162,Color("7de4d8")]]:
+		var ink := icon.get_pixel(128,item[0])
+		check(ink.to_html()==item[1].to_html(),"App seal carries both waterline colors")
+		for part in [marker,tanker]:
+			var paint:PackedColorArray = part.mesh.surface_get_arrays(0)[Mesh.ARRAY_COLOR]
+			var found := false
+			var expected := ink.srgb_to_linear()
+			for c in paint:
+				if absf(c.r-expected.r)+absf(c.g-expected.g)+absf(c.b-expected.b)<.015:
+					found = true
+					break
+			check(found,"Convoy and marker share the seal's two-tone waterline")
+	host.free()
+
 func _animation():
+	_mainline()
 	var g := Game.new()
 	g._place(Vector2.ZERO,"mortar")
 	var boss := g._make_enemy(Game.CONVOY.X,1000)

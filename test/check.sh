@@ -35,6 +35,7 @@ run_suite test/road_guide_test.gd
 run_suite test/stress_test.gd
 run_suite test/balance_test.gd
 run_suite test/kiln_balance_test.gd
+run_suite test/transfer_test.gd
 run_suite test/audio_test.gd
 run_suite test/profile_test.gd
 run_suite test/progression_test.gd

@@ -214,6 +214,8 @@ func spawn(key:String,container:Node=world,branch:=-1) -> Node3D:
 		racer.setup(_buggy_meshes)
 		container.add_child(racer)
 		return racer
+	if key=="boss" or key=="flag":
+		return preload("res://src/mainline.gd").spawn(key,container)
 	if not models.has(key):
 		models[key] = load("res://art/%s.glb" % key)
 	var model:Node3D = models[key].instantiate()

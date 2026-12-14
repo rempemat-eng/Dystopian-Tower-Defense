@@ -62,20 +62,14 @@ func nut(x,y,r,c):
 	draw_circle(p,r*.45,INK)
 
 func logo():
-	# A wheel with a bone-white mask and swept-back vanes.
-	for i in 3:
-		for s in [-1,1]:
-			var p := Vector2(46+s*13,14+i*7)
-			var d := Vector2(s*(24-i*5),0)
-			draw_colored_polygon([p,p+d,p+d+Vector2(-5*s,5),p+Vector2(0,5)],ORANGE)
-	draw_circle(Vector2(46,24),18,DARK)
-	draw_arc(Vector2(46,24),16,0,TAU,24,ORANGE,2)
-	slab(Rect2(36,13,20,17),PAPER,5)
-	box(40,27,12,8,PAPER)
-	for x in [43,48]: box(x,31,1,5,INK)
-	draw_colored_polygon([Vector2(38,20),Vector2(45,22),Vector2(44,26),Vector2(39,25)],DARK)
-	draw_colored_polygon([Vector2(54,20),Vector2(47,22),Vector2(48,26),Vector2(53,25)],DARK)
-	box(45,26,2,3,DARK)
+	# The water main runs through the flanged depot mark.
+	for x in [9,60]:
+		box(x,17,19,14,ORANGE)
+		box(x,22,19,4,DARK)
+	for x in [12,68]:
+		box(x,14,7,20,DARK)
+		box(x+1,15,5,18,ORANGE)
+	draw_texture_rect(preload("res://art/icon.svg"),Rect2(22,2,44,44),false)
 
 # Listed in convoy order so the counts, portraits and guide share a key.
 const NAMES = ["Runner","Buggy","Bowser","Picker","Glider","Auger","Toll collector","Lime tipper"]
@@ -748,6 +742,9 @@ func ledger():
 
 # Enamel fascia with pressed screws and a folded hazard stripe. The sill is
 # shared by the scale selector, pause controls and the end of a shift.
+func stamp_width(stamp:String) -> int:
+	return maxi(162,ceili(heavy.get_string_size(stamp,HORIZONTAL_ALIGNMENT_LEFT,-1,18).x)+6)
+
 func _fascia(r:Rect2,heading:String,stamp:String,paint:Color=IVORY):
 	var x:=r.position.x
 	var y:=r.position.y
@@ -759,10 +756,11 @@ func _fascia(r:Rect2,heading:String,stamp:String,paint:Color=IVORY):
 	_enamel(Rect2(x+7,y+7,w-14,67),paint,8)
 	var type_color:=CHALK if paint==RUST else STAMP
 	label(x+29,y+54,heading,39,type_color,-1,heavy)
+	var space:=stamp_width(stamp)
 	for i in 5:
-		var p:=Vector2(r.end.x-263+i*11,y+27)
+		var p:=Vector2(r.end.x-101-space+i*11,y+27)
 		draw_line(p,p+Vector2(-12,25),type_color,6)
-	label(r.end.x-202,y+47,stamp,18,type_color,162,heavy)
+	label(r.end.x-40-space,y+47,stamp,18,type_color,space,heavy)
 	for corner in [x+17,r.end.x-18]:
 		_stud(corner,y+18)
 		_stud(corner,y+59)
@@ -930,10 +928,13 @@ func _rating(won:bool):
 		_star(p,17+(5.*sin(tick*PI) if raised else 0.),raised)
 		label(x+59,509,goals[i],19,GOLD if raised else SUB,-1,heavy)
 
+func wave_stamp(mode:int,wave:int,total:int) -> String:
+	return "%s   /   WAVE %02d OF %02d"%[Game.MODES[mode].to_upper(),wave,total]
+
 func outcome():
 	var won:bool=app.modal=="won"
 	var caption:="DEPOT HELD" if won else "DEPOT DRY"
-	var stamp:="%s    /    WAVE  %02d    /    %02d"%[Game.MODES[game.mode].to_upper(),game.wave,game.waves.size()]
+	var stamp:String=wave_stamp(game.mode,game.wave,game.waves.size())
 	_fascia(Rect2(205,73,870,574),caption,stamp,IVORY if won else RUST)
 	var line:String="%s    /    %d of 3 stars"%[game.map.title,_summary.stars] if won else "0 stars    /    Last through the gate    /    %s"%_summary.last_leak
 	label(238,181,line,20,CHALK)

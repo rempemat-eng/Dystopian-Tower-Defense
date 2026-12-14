@@ -51,6 +51,16 @@ func _run():
 	panel = app.overlay
 	app.set_process(false)
 	app.sound.mute(true)
+	for stop in Game.Map.MAPS.size():
+		var layout:=Game.Map.new(stop)
+		for row in layout.waves:
+			fits(row.name.to_upper(),panel.heavy,16,133)
+			fits(row.name.to_upper(),panel.heavy,29,279)
+		for mode in Game.MODES.size():
+			for wave in range(1,layout.waves.size()+1):
+				var stamp:String=panel.wave_stamp(mode,wave,layout.waves.size())
+				fits(stamp,panel.heavy,18,panel.stamp_width(stamp))
+				check(panel.stamp_width(stamp)<300 and stamp.ends_with("OF 10"),"Completion stamp cannot clip the count or overlap title")
 	app.action("help")
 	await refresh()
 	buttons()

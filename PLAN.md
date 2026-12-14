@@ -1,24 +1,24 @@
-# Dustline · campaign proposal
+# Dustline · the water main
 
-**For review only.** Follow the last working water main from Deadwater Pass to the coast. Each stop keeps the road fixed and sets a different traffic problem. A clear opens the next stop, with a fresh depot and local scrap budget.
+**Campaign plan · 0.6.** Follow a patched supply line from the last canyon reservoir to the sea. The numbered valve seal, repair paint and convoy liveries travel with the crews. The first two stops are playable in either order. The last two are proposals.
 
 ## Four stops on the line
 
-| Stop | Traffic problem | Arrivals and local equipment |
+| Stop | Place and light | Local decision |
 |---|---|---|
-| 01 · Deadwater Pass | How long can you leave a wreck in traffic before a heavy or Picker takes it? | Keep five towers, seven vehicles and the tow drill. Teach the ridge flight path before the first high approach. |
-| 02 · Limekiln Cut | Two grades feed one weighbridge. Where should you slow a train before the merge? | A lime tipper leaves dust that breaks long locks. Aim a crosswind fan between waves to clear a sight line or push riders off the shoulder. |
-| 03 · Salt Exchange | The short road around the drying pans has few build sites. Which wreck should you lift? | A recovery flatbed rebuilds a Buggy from a wreck at the next bend. A gantry crane banks one load safely but clears a useful roadblock. |
-| 04 · Low Tide Works | A rising tide closes the shoulder in stages. Which stretch should stay dry? | An amphibious tender skirts a jam over flooded ground. A sump pump dries one pocket, forcing tenders back into traffic and reopening the shoulder to riders. |
+| 01 · Deadwater Pass | Dry noon. Heat ripples over red canyon walls, a turquoise basin and a wind pump. | One winding road and a high flight path. Bank a wreck before the heavy arrives or let riders squeeze past for more scrap. |
+| 02 · Limekiln Cut | Blue hour. White spoil, drifting chalk, live belts, ore carts and two orange kiln mouths. | Two grades meet at a weighbridge. Hold one train upstream or stack both at the scales. Aim the fan to keep tipper dust off a firing lane. |
+| 03 · Salt Exchange | Hard dawn glare. Brine pans reflect pink sky. A crosswind drags salt past switch stands and rail gantries. | A short causeway has few pads. Bank a wreck with the yard crane or keep the jam and risk a recovery flatbed rebuilding a Buggy from it. |
+| 04 · Low Tide Works | Squalls, green water and revolving work lights around a tidal intake, pump halls and storm gates. | The tide swallows the shoulder. Pump one pocket dry to force amphibious tenders back into line, opening a passing lane for riders. |
 
 ## Three stars at each stop
 
-Earn one for a clear, one for finishing with at least 10 water and one for an optional local challenge. Save 20 wrecks at the Pass, keep both grades leak-free in the final merge at Limekiln, deny every flatbed a pickup at Salt Exchange or prevent all tender escapes at Low Tide. Show goals before departure and record the best clear per stop. Repeats cannot farm stars.
+Clear the stop, finish with at least 10 water and meet its optional goal. Save 20 wrecks at the Pass. Allow no leaks in the Cut’s last wave. Proposed goals for the coastward stops are to deny every flatbed a load and let no tender escape. Only each stop’s best star count adds to the total.
 
 ## Workshop between maps
 
-Choose one fitting before departure. At two total stars unlock a wider, shorter spill. At four, trade the Sorting tray’s prepaid crossings for a longer rescue window. At six, bring a previous stop’s blueprint in place of a local tower. Show both sides of each trade and allow free swaps before launch. Damage and starting scrap stay fixed.
+Fit one option for free before departure. Two stars unlock a spill with 50% more reach and half the duration. Four unlock 1.5 extra seconds to interrupt hooks near a Sorting tray in exchange for its prepaid crossings. At six, test bringing a previous blueprint in place of local equipment.
 
 ## Difficulty and replay
 
-**Relief** previews the next train, extends the tow warning and includes a free spill. **Standard** uses the current water cost and traffic rules. **Drought** starts with less water and sends heavy escorts immediately behind salvage opportunities. Keep formations deterministic on retry and record the difficulty of each clear.
+**Relief** shows the next train, gives one free spill per run and slows hooks to 3 seconds. **Standard** charges one water per spill and gives 2 seconds to interrupt. **Drought** starts at 15 water and pairs the first Bowser in each applicable wave. Keep records by stop and mode.
