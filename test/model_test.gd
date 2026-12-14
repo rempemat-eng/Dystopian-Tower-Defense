@@ -1,5 +1,5 @@
 extends SceneTree
-## Exercise the actual GLB joints, atlas layout and per-instance attachments.
+## Exercise the actual model joints, atlas layout and per-instance attachments.
 const Rigs = preload("res://src/rigs.gd")
 const Game = preload("res://src/game.gd")
 var checks := 0
@@ -25,6 +25,33 @@ func _in_slot(portrait:Node3D,slot:Rect2) -> bool:
 				return false
 	return true
 
+# Compare each assembly with the corresponding v1.1 variant. A second
+# material or an extra child just to spin the drum would add a draw.
+const TRIANGLES := {
+	"repeater": [994,1382,1750,1274,1386],
+	"arc": [820,1376,1752,1264,1924],
+	"mortar": [812,1196,1564,1088,1552],
+	"winch": [914,1052,1212,1170,1346],
+	"flare": [940,1292,1780,1156,1688],
+	"axle": [758,1034,1248,1084,1394],
+}
+
+func _geometry(model:Node3D,type:String,level:int,branch:int):
+	var total := 0
+	var draws := 0
+	var indexed := true
+	for part in model.find_children("*","MeshInstance3D",true,false):
+		for i in part.mesh.get_surface_count():
+			var data := part.mesh.surface_get_arrays(i) as Array
+			var count := (data[Mesh.ARRAY_INDEX] as PackedInt32Array).size() if data[Mesh.ARRAY_INDEX]!=null else 0
+			indexed = indexed and count>0
+			total += count
+			draws += 1
+	var variant := 0 if level==1 else level-1+branch*2
+	check(indexed and total<=3*TRIANGLES[type][variant],"%s %d within triangle budget"%[type,variant])
+	if type!="axle":
+		check(draws==(2 if level==1 else 3),type+" one draw per joint")
+
 func _models():
 	var unique_feet := {}
 	var unique_tools := {}
@@ -42,6 +69,7 @@ func _models():
 				var base:MeshInstance3D = model.find_child("Plinth",true,false)
 				var head:MeshInstance3D = model.find_child("Head",true,false)
 				var parts:MeshInstance3D = model.find_child("Fittings",true,false)
+				if level>1 or branch==0: _geometry(model,type,level,branch)
 				check(base and head and (parts!=null)==(level>1),key+" joints")
 				var radius := 0.0
 				var feet:PackedVector3Array = base.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
@@ -246,12 +274,47 @@ func _kiln():
 	rigs.sync(Game.new(),0)
 	check(not rigs.instances.has(0),"Returning to Deadwater removes the fan")
 
+func _redline():
+	var g:=Game.new()
+	g.scrap=2000
+	for branch in [0,1]:
+		g._place(Vector2(3*branch,0),"repeater")
+		var id:int=g.towers.back().id
+		rigs.sync(g,0.)
+		check(not rigs.instances[-id].drum,"Single shot starts without a drum")
+		for level in [2,3]:
+			check(g.upgrade(id,branch),"Fit branch for preview")
+			rigs.sync(g,level)
+			var device:=rigs.spawn("axle"+str(level),rigs.world,branch)
+			_geometry(device,"axle",level,branch)
+			device.free()
+			var unit:Rigs.Rig=rigs.instances[-id]
+			if branch==1:
+				check(not unit.drum,"Sky watch keeps its dishes still")
+				continue
+			var pivot:=unit.drum.position
+			rigs.animate({"kind":"shot","target_id":401,"tower_id":id},level+.01)
+			rigs.sync(g,level+.05)
+			var at:=unit.drum.rotation.x
+			check(at>.1 and unit.drum.position==pivot,"Rotary winds up on its own axle")
+			rigs.sync(g,level+.05)
+			check(at==unit.drum.rotation.x,"Pause freezes winding")
+			rigs.sync(g,level+.23)
+			var spin:=unit.drum.rotation.x
+			rigs.sync(g,level+.6)
+			check(not is_equal_approx(at,spin) and spin==unit.drum.rotation.x,"Coast to rest after firing")
+
+	var stock:=rigs.spawn("axle1")
+	_geometry(stock,"axle",1,0)
+	stock.free()
+
 func run():
 	root.add_child(rigs)
 	_models()
 	_animation()
 	_buggies()
 	_kiln()
+	_redline()
 	rigs.queue_free()
 	await process_frame
 	print("Tower models: %d checks, %d failed"%[checks,failed])

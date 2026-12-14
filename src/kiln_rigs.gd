@@ -2,20 +2,21 @@ extends RefCounted
 ## Limekiln Cut machinery. All shells in the convoy and the HUD share meshes,
 ## but each set of hinges, axles and streamers moves independently.
 const P = preload("res://src/props.gd")
+const Shop = preload("res://src/buggy.gd")
 const Steel = preload("res://src/fittings.gd")
-const IRON := Color("332f3b")
-const COAL := Color("201c25")
-const SILVER := Color("af9c85")
-const WHITE := Color("fff3dc")
-const FOG := Color("d6d2bf")
-const SHALE := Color("a09894")
-const FIRE := Color("f34c2f")
-const RUST := Color("a62d23")
-const OCHRE := Color("ffb323")
-const GREEN := Color("c4f334")
-const TEAL := Color("136760")
-const BLACKTOP := Color("10383c")
-const TIRE := .316
+const IRON := Color("474440")
+const COAL := Color("242321")
+const SILVER := Color("978b7b")
+const WHITE := Color("e2d7bd")
+const FOG := Color("c5c0a9")
+const SHALE := Color("8c8070")
+const FIRE := Color("b35834")
+const RUST := Color("773924")
+const OCHRE := Color("d59236")
+const GREEN := Color("d0b257")
+const TEAL := Color("396c67")
+const BLACKTOP := Color("283f40")
+const TIRE := .294
 const HINGE := Vector3(-.879,.643,0)
 const LIFT := Vector3(-.17,.396,0)
 const AXIS := Vector3(-.166,.378,0)
@@ -82,7 +83,7 @@ func _part(parent:Node,label:String,at:Vector3,draw:Callable) -> MeshInstance3D:
 		var p := P.new()
 		draw.call(p)
 		for i in p.colors.size(): p.colors[i] = p.colors[i].srgb_to_linear()
-		var mesh := p.mesh()
+		var mesh := p.mesh(true)
 		_meshes[key] = mesh.mesh
 		mesh.free()
 	var result := MeshInstance3D.new()
@@ -139,12 +140,30 @@ static func _cab(p:P):
 		p.box(Vector3(.979,.884,.404*side),Vector3(.093,.162,.212),FIRE)
 	# Tall windscreen and offset sun visor.
 	p.box(Vector3(.652,.833,.237),Vector3(.553,.351,.501),FIRE)
-	p.box(Vector3(.652,1.097,.237),Vector3(.519,.248,.463),Color("206e77"))
+	p.box(Vector3(.652,1.097,.237),Vector3(.519,.248,.463),Color("314847"))
+	# Ladder rails flank the recessed cab step. A battered service panel
+	# sits under the glass. Its seal is partly obscured by a chalk run.
+	p.box(Vector3(.471,1.086,.474),Vector3(.105,.251,.056),RUST)
+	p.box(Vector3(.645,.849,.493),Vector3(.424,.217,.049),OCHRE)
+	p.box(Vector3(.506,.918,.521),Vector3(.093,.026,.027),IRON)
+	Shop.seal(p,Vector3(.716,.843,.521),Vector3.BACK,Vector3.UP,.119)
+	Shop.wear(p,Vector3(.798,.956,.523),Vector3.LEFT*.135,Vector3.DOWN*.12,FOG)
+	for x in [.004,.281]:
+		Steel._brace(p,Vector3(x,.201,.524),Vector3(x,.76,.524),.033,IRON)
+	for i in 3:
+		p.box(Vector3(.141,.329+i*.133,.534),Vector3(.329,.036,.064),SILVER)
+	p.box(Vector3(.561,.776,-.503),Vector3(.32,.182,.057),SHALE)
+	Shop.wear(p,Vector3(.702,.848,-.534),Vector3.LEFT*.163,Vector3.DOWN*.109,RUST)
 	for side in [-1.,1.]:
 		p.box(Vector3(.92,1.098,.236+side*.225),Vector3(.062,.283,.048),RUST)
 	p.box(Vector3(.674,1.255,.233),Vector3(.633,.098,.564),FIRE)
 	for i in 2:
 		p.box(Vector3(.735,1.31,.131+i*.184),Vector3(.484,.019,.099),WHITE)
+	# Chalk from the raised tray drifts onto the driver's visor.
+	Shop.wear(p,Vector3(.436,1.308,.492),Vector3.RIGHT*.191,Vector3.FORWARD*.154,FOG)
+	Shop.wear(p,Vector3(.974,1.307,.266),Vector3.FORWARD*.065,Vector3.LEFT*.189,RUST)
+	Shop.wear(p,Vector3(.976,1.326,.284),Vector3.BACK*.075,Vector3.LEFT*.206,FIRE)
+	Shop.wear(p,Vector3(1.068,.426,.497),Vector3.FORWARD*.187,Vector3.DOWN*.143,SILVER)
 	Steel._drum(p,Vector3(.46,1.304,.233),.036,.093,IRON)
 	Steel._drum(p,Vector3(.46,1.34,.233),.094,.067,OCHRE,.051)
 	p.box(Vector3(.6,.98,-.231),Vector3(.505,.167,.379),IRON)
@@ -158,12 +177,12 @@ static func _axle(p:P):
 	for side in [-1.,1.]:
 		var along:Vector3 = Vector3.BACK*side
 		Steel._shaft(p,.303*along,.59*along,TIRE,COAL,-1,12)
-		Steel._shaft(p,.584*along,.602*along,.231,IRON,-1,10)
-		Steel._shaft(p,.601*along,.626*along,.162,OCHRE)
-		Steel._shaft(p,.624*along,.643*along,.076,RUST)
+		Shop.disk(p,.595*along,along,.225,IRON,10)
+		Shop.disk(p,.601*along,along,.158,OCHRE)
+		Shop.disk(p,.607*along,along,.083,RUST,6)
 		for i in 10:
 			var grip := Vector3.UP.rotated(Vector3.BACK,TAU*i/10)*TIRE*.963
-			Steel._brace(p,.319*along+grip,.573*along+grip,.057,Color("594850"))
+			Steel._brace(p,.319*along+grip,.573*along+grip,.057,Color("544b40"))
 
 static func _ram(p:P):
 	for z in [-.289,.289]:
@@ -185,6 +204,11 @@ static func _tray(p:P):
 		for fraction in [.04,.35,.66,.97]:
 			Steel._brace(p,a.lerp(b,fraction),d.lerp(c,fraction),.079,FIRE)
 		Steel._brace(p,d,c,.087,FIRE)
+		# Pale deposits sit on the angle iron and trail down the tray.
+		var streak:Vector3 = Vector3.BACK*.036*side
+		Shop.wear(p,d.lerp(c,.59)+streak,(d-c)*.167,(a-d)*.551,FOG)
+		Shop.wear(p,d.lerp(c,.84)+streak,(d-c)*.12,(b-c)*.332,SHALE)
+		Shop.wear(p,d.lerp(c,.214)+streak,(d-c)*.139,(a-d)*.213,WHITE)
 	p.box(Vector3(1.039,.314,0),Vector3(.09,.484,1.118),FIRE)
 	# Broken limestone. Each shoulder of the load ends at a different height.
 	for lump in [Vector4(.285,.073,.471,.379),Vector4(.704,-.117,.562,.361),
@@ -198,7 +222,7 @@ static func _tray(p:P):
 		p.band(low,high,SHALE)
 		for i in 7:
 			var crown := Vector3(lump.x+.053,lump.z+lump.w*.492,lump.y+.021)
-			p.triangle(high[i],high[(i+1)%7],crown,WHITE if i in [0,1,5,6] else FOG)
+			p.triangle(high[i],high[(i+1)%7],crown,WHITE if i in [0,5,6] else FOG if i in [1,2,4] else SHALE)
 
 static func _gate(p:P):
 	p.box(Vector3(0,-.169,0),Vector3(.078,.372,1.04),RUST)

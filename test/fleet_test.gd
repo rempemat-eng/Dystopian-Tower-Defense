@@ -1,0 +1,98 @@
+extends SceneTree
+## In v1.1 the imported road rigs shared a single surface each. Keep that
+## cost ceiling for a full convoy, including the new animated assemblies.
+const Rigs = preload("res://src/rigs.gd")
+const Game = preload("res://src/game.gd")
+const Crane = preload("res://src/salt_crane.gd")
+const BUDGETS := {
+	"bike":[624,1], "buggy":[1580,4], "hauler":[1488,1],
+	"scrapper":[1016,1], "kite":[528,1], "crawler":[1416,1],
+	"tipper":[1960,6], "flatbed":[1516,5], "tender":[1040,4],
+	"boss":[4823,1], "rake":[2054,7], "jack":[2048,6], "tug":[2454,5],
+}
+var checks := 0
+var failed := 0
+var rigs := Rigs.new()
+
+func _initialize():
+	call_deferred("run")
+
+func check(ok:bool,label:String):
+	checks += 1
+	if not ok:
+		failed += 1
+		push_error(label)
+
+func _triangles(mesh:Mesh) -> int:
+	var count := 0
+	for i in mesh.get_surface_count():
+		var data := mesh.surface_get_arrays(i)
+		if data[Mesh.ARRAY_INDEX] != null:
+			count += data[Mesh.ARRAY_INDEX].size()
+		else:
+			count += data[Mesh.ARRAY_VERTEX].size()
+	return count/3
+
+func _budget():
+	for key in BUDGETS:
+		var model := rigs.spawn(key)
+		var triangles := 0
+		var surfaces := 0
+		# Charge even hidden parts, such as a packed chute or an idle
+		# warning light. Deploying those parts never adds new geometry.
+		for child:MeshInstance3D in model.find_children("*","MeshInstance3D",true,false):
+			triangles += _triangles(child.mesh)
+			surfaces += child.mesh.get_surface_count()
+		check(triangles>0 and triangles<=BUDGETS[key][0],"%s: %d triangles"%[key,triangles])
+		check(surfaces>0 and surfaces<=BUDGETS[key][1],"%s: %d surfaces"%[key,surfaces])
+		model.free()
+
+func _motion():
+	var g := Game.new()
+	for key in ["b","h","s","k","c"]:
+		var spec:Dictionary = g.convoy[key]
+		var actor := g._make_enemy(spec,spec.hp)
+		var copy := g._make_enemy(spec,spec.hp)
+		rigs.sync(g,0.)
+		var rig:Rigs.Rig = rigs.instances[actor.id]
+		var other:Rigs.Rig = rigs.instances[copy.id]
+		var drive := rig.truck
+		var portrait := rigs.portraits.get_node(spec.type.capitalize()+"/Paint") as MeshInstance3D
+		var still := portrait.mesh
+		check(rig.head.mesh==still and other.head.mesh==still,spec.type+" uses the same mesh on road and in the atlas")
+		var poses := {}
+		var fits := true
+		var cost := _triangles(still)
+		for i in Rigs.Fleet.STEPS:
+			var phase := float(i)*TAU/Rigs.Fleet.STEPS
+			drive.advance(phase*drive.radius,phase/12.9)
+			poses[rig.head.mesh] = true
+			var points:PackedVector3Array = rig.head.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+			for point in points:
+				if not point.is_finite() or absf(point.x)>spec.length*.5 or point.y<-.02:
+					fits = false
+			check(_triangles(rig.head.mesh)==cost,spec.type+" keeps one triangle budget across poses")
+		check(fits,spec.type+" stays in the lane envelope through a full rotation")
+		check(poses.size()==Rigs.Fleet.STEPS,spec.type+" reaches all shaft poses")
+		check(other.head.mesh==still and portrait.mesh==still,spec.type+" motion cannot rotate a parked neighbour or the atlas")
+		actor.distance=.32
+		rigs.sync(g,.12)
+		var at_pause := rig.head.mesh
+		rigs.sync(g,.12)
+		check(at_pause!=still and at_pause==rig.head.mesh and poses.has(at_pause),spec.type+" reuses a baked pose and freezes on pause")
+
+func _wreck():
+	var crane := Crane.new(Game.new(2).map)
+	root.add_child(crane)
+	var portrait := rigs.portraits.get_node("Hauler/Paint") as MeshInstance3D
+	check(crane.wreck.get_node("Paint").mesh==portrait.mesh,"The banked Bowser reuses the road tanker")
+	crane.free()
+
+func run():
+	root.add_child(rigs)
+	_budget()
+	_motion()
+	_wreck()
+	rigs.free()
+	print("Fleet: %d checks, %d failed" % [checks,failed])
+	quit(1 if failed else 0)

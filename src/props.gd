@@ -48,15 +48,23 @@ func band(bottom:PackedVector3Array,top:PackedVector3Array,c:Color):
 		var j := (i+1)%bottom.size()
 		quad(bottom[i],bottom[j],top[j],top[i],c)
 
-func mesh() -> MeshInstance3D:
+func mesh(indexed:=false) -> MeshInstance3D:
 	var data := []
 	data.resize(Mesh.ARRAY_MAX)
 	data[Mesh.ARRAY_VERTEX] = verts
 	data[Mesh.ARRAY_NORMAL] = normals
 	data[Mesh.ARRAY_COLOR] = colors
 	var result := MeshInstance3D.new()
-	result.mesh = ArrayMesh.new()
-	result.mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,data)
+	if indexed:
+		# Mobile rigs share vertex work within each flat face. A weld or
+		# chipped edge with a different normal or oxide colour stays split.
+		var tool := SurfaceTool.new()
+		tool.create_from_arrays(data)
+		tool.index()
+		result.mesh = tool.commit()
+	else:
+		result.mesh = ArrayMesh.new()
+		result.mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,data)
 	var mat := StandardMaterial3D.new()
 	mat.vertex_color_use_as_albedo = true
 	mat.roughness = 1.0

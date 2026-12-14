@@ -6,12 +6,12 @@ const MapDef:=preload("res://src/map.gd")
 const X:=Vector3.RIGHT
 const Y:=Vector3.UP
 const Z:=Vector3.BACK
-const INK:=Color("1c2432")
-const PLATE:=Color("5f5560")
-const GOLD:=Color("ffbf30")
-const RUST:=Color("a54428")
-const CAP:=Color("f7e8c1")
-const TEAL:=Color("1b7878")
+const INK:=Color("26292a")
+const PLATE:=Color("605c53")
+const GOLD:=Color("d29a39")
+const RUST:=Color("984d33")
+const CAP:=Color("dacea8")
+const TEAL:=Color("396964")
 const JOINT:=Vector3(0,1.52,-.71)
 const TIP:=Vector3(3.51,1.494,0)
 const REST:=-.36
@@ -33,14 +33,8 @@ func _ready():
 	_jib()
 	_hook()
 	# Match the overturned hauler in Rigs, including its vertex paint.
-	wreck=preload("res://art/hauler.glb").instantiate()
+	wreck=preload("res://src/fleet.gd").new().make("hauler")
 	wreck.scale=Vector3(.68,.52,.80)
-	for part in wreck.find_children("*","MeshInstance3D",true,false):
-		for i in part.mesh.get_surface_count():
-			var mat=part.get_active_material(i)
-			if mat is StandardMaterial3D:
-				mat.vertex_color_use_as_albedo=true
-				mat.vertex_color_is_srgb=false
 	add_child(wreck)
 	hoist(Vector2.ZERO,-1.)
 

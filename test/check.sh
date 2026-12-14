@@ -53,6 +53,7 @@ run_suite test/physical_fx_test.gd
 run_suite test/readability_test.gd
 run_suite test/chart_test.gd
 run_suite test/model_test.gd
+run_suite test/fleet_test.gd
 run_suite test/exchange_rigs_test.gd
 run_suite test/salt_lesson_test.gd
 run_suite test/terrain_test.gd

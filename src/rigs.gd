@@ -48,12 +48,13 @@ class Contact extends RefCounted:
 	var cast_shadow:int:
 		get:return batch.cast_shadow
 
-# A presentation-only rig owns the imported model. Cache its joints once so
+# A presentation-only rig owns each moving part. Cache its joints once so
 # the simulation, portraits and other instances of the mesh stay untouched.
 class Rig extends Node3D:
 	var head: MeshInstance3D
 	var plinth: MeshInstance3D
 	var seat: Vector3
+	var drum: MeshInstance3D
 	var level := 0
 	var seen := 0
 	var created := -INF
@@ -135,16 +136,19 @@ func _ready():
 	shape.free()
 	world.add_child(pass_world)
 	pass_world.add_child(terrain)
-	pass_world.add_child(preload("res://src/soft_ground.gd").new())
+	terrain.fixed_surface.add_child(preload("res://src/soft_ground.gd").new())
 	pass_world.add_child(dust)
 	for item in Map.Pass.SCENERY:
+		# Group only immobile, opaque props with the fixed terrain. The
+		# working pump, turbine and buoy keep updating even on Low.
+		var container:Node3D=pass_world if item[0] in ["pump","mill","buoy"] else terrain.fixed_surface
 		var model:Node3D
 		if item[0] in ["pole","wreck","boiler","valve","buoy","yard","derrick"]:
 			model = preload("res://src/scenery.gd").new()
 			model.make(item[0])
-			pass_world.add_child(model)
+			container.add_child(model)
 		else:
-			model = spawn(item[0],pass_world)
+			model = spawn(item[0],container)
 		model.position = Vector3(item[1].x,0,item[1].y)
 		model.rotation.y = item[3]
 		match item[0]:
@@ -283,7 +287,7 @@ func _setup(view:SubViewport,dimensions:Vector2i,origin:Vector2):
 	light.shadow_normal_bias = 1.4
 
 func spawn(key:String,container:Node=world,branch:=-1) -> Node3D:
-	if key.begins_with("repeater"):return depot.spawn(key,container,branch)
+	if Game.TYPES.has(key.left(-1)):return depot.spawn(key,container,branch)
 	if key in Final.PORTRAITS:
 		var equipment := machinery.make(key)
 		container.add_child(equipment)
@@ -317,8 +321,6 @@ func spawn(key:String,container:Node=world,branch:=-1) -> Node3D:
 			if mat is StandardMaterial3D and not mat.vertex_color_use_as_albedo:
 				mat.vertex_color_use_as_albedo = true
 				mat.vertex_color_is_srgb = false
-	if Game.TYPES.has(key.left(-1)):
-		fittings.fit(model,key.left(-1),branch,int(key.right(1)))
 	container.add_child(model)
 	return model
 
@@ -385,6 +387,8 @@ func _tower(game: Game, t: Dictionary, time: float, dt: float) -> void:
 		rig.head = rig.find_child("Head",true,false)
 		rig.plinth = rig.find_child("Plinth",true,false)
 		rig.seat = rig.head.position
+		if t.type=="repeater" and t.level>1 and t.branch==0:
+			rig.drum=rig.head.get_node("Fittings")
 		if t.type=="axle":
 			rig.counter = rig.head.get_parent()
 		else:
@@ -446,6 +450,8 @@ func _tower(game: Game, t: Dictionary, time: float, dt: float) -> void:
 	rig.head.position = rig.seat*base_lift + recoil.rotated(Vector3.UP,yaw)*rig.recoil
 	var pitch := .125 if t.type=="mortar" else (.064 if t.type!="arc" else 0.)
 	rig.head.rotation = Vector3(0,yaw,pitch*rig.recoil)
+	if rig.drum and since<.39:
+		rig.drum.rotation.x += dt*18.*(1.-smoothstep(.06,.39,since))
 
 func _vehicle(e: Dictionary, time: float, dt: float) -> void:
 	var rig: Rig = instances.get(e.id)

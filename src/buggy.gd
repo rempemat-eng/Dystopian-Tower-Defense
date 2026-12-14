@@ -6,7 +6,7 @@ const INK := Color("211f1d")
 const RUBBER := Color("383530")
 const STEEL := Color("918479")
 const GOLD := Color("c78734")
-const BLUE := Color("628ca5")
+const BLUE := Color("587e90")
 const DEEP := Color("35515b")
 const BONE := Color("dfd5b4")
 const ORANGE := Color("d25c2d")
@@ -60,7 +60,7 @@ func advance(metres:float,remaining:float,yaw:float):
 static func _batch(p:Batch) -> Dictionary:
 	for i in p.colors.size():
 		p.colors[i] = p.colors[i].srgb_to_linear()
-	var node := p.mesh()
+	var node := p.mesh(true)
 	var data := {"mesh":node.mesh,"paint":node.material_override}
 	node.free()
 	return data
@@ -79,15 +79,25 @@ static func _tube(p:Batch,from:Vector3,to:Vector3,r:float,paint:Color,sides:=5):
 	p.cap(rim,paint)
 	p.cap(end,paint)
 
+# Stamped hubcaps are flat at game scale. Only the surrounding tyre
+# needs a second face. Reuse these disks on loaders and tracked rigs.
+static func disk(p:Batch,at:Vector3,normal:Vector3,r:float,c:Color,sides:=8):
+	var tangent := Vector3.UP if absf(normal.y)<.9 else Vector3.RIGHT
+	var ring := PackedVector3Array()
+	for i in sides:
+		ring.append(at+tangent.rotated(normal,-TAU*i/sides)*r)
+	p.cap(ring,c)
+
 static func _tires(radius:float,width:float,tread:float) -> Dictionary:
 	var p := Batch.new()
 	for side in [-1.,1.]:
 		var z:float = (width+tread*.5)*side
 		var rim := Vector3.BACK*z
 		_tube(p,rim-Vector3.BACK*(side*tread),rim,radius,INK,12)
-		_tube(p,rim,rim+Vector3.BACK*side*.016,radius*.677,RUBBER,10)
-		_tube(p,rim,rim+Vector3.BACK*side*.023,radius*.503,GOLD,8)
-		_tube(p,rim,rim+Vector3.BACK*side*.034,radius*.232,INK,6)
+		var axis:Vector3 = Vector3.BACK*side
+		disk(p,rim+axis*.005,axis,radius*.677,RUBBER,10)
+		disk(p,rim+axis*.01,axis,radius*.503,GOLD,8)
+		disk(p,rim+axis*.015,axis,radius*.232,INK,6)
 		for lug in 8:
 			var a := Vector3.RIGHT.rotated(Vector3.BACK,lug*TAU/8)*radius*.976
 			var b:Vector3 = Vector3.BACK*(width+tread*.391)*side
@@ -102,6 +112,15 @@ static func seal(p:Batch,at:Vector3,out:Vector3,up:Vector3,r:float):
 	var v := up*r
 	p.triangle(at+v,at+u*.674,at-u*.674,BONE)
 	p.quad(at-u*.61-v*.166,at+u*.61-v*.166,at+u*.389-v*.627,at-u*.389-v*.627,Color("80c4b5"))
+
+# Layer a few chipped edges over a single plate. The worn strip narrows
+# away from its source. Tangents inherited from the plate keep its fold
+# and normals intact even on curved panels.
+static func wear(p:Batch,a:Vector3,u:Vector3,v:Vector3,rust:Color):
+	p.triangle(a,a+u,a+v*.45,rust)
+	p.quad(a+u*.06,a+u*.21,a+u*.19+v*.79,a+u*.09+v,rust)
+	p.triangle(a+u*.61+v*.41,a+u*.82+v*.43,a+u*.65+v*.58,rust)
+	p.triangle(a+u*.27+v*.68,a+u*.33+v*.64,a+u*.31+v*.79,rust)
 
 static func _body() -> Dictionary:
 	var p := Batch.new()
@@ -136,6 +155,9 @@ static func _body() -> Dictionary:
 	p.box(Vector3(.603,.507,-.081),Vector3(.05,.016,.096),STEEL)
 	for i in 3:
 		p.box(Vector3(.338+.07*i,.486,.093),Vector3(.028,.018,.139),DEEP)
+	wear(p,Vector3(.272,.484,.184),Vector3(.073,0,0),Vector3(0,0,.03),primer)
+	wear(p,Vector3(.649,.503,-.057),Vector3(0,0,-.103),Vector3(-.092,0,0),primer)
+	wear(p,Vector3(-.199,.447,.342),Vector3(0,.047,0),Vector3(.095,0,0),RUST)
 	# Squared steel cab with a raked windscreen and mismatched A posts.
 	p.box(Vector3(-.183,.591,0),Vector3(.097,.279,.621),DEEP)
 	p.box(Vector3(-.026,.568,0),Vector3(.419,.194,.593),glass)
@@ -149,8 +171,15 @@ static func _body() -> Dictionary:
 	p.quad(Vector3(.275,.475,.295),Vector3(.135,.698,.285),Vector3(.135,.698,-.285),Vector3(.275,.475,-.295),glass)
 	p.box(Vector3(-.032,.696,0),Vector3(.399,.073,.663),BLUE)
 	p.box(Vector3(-.029,.741,-.104),Vector3(.386,.019,.107),BONE)
+	wear(p,Vector3(.149,.735,.319),Vector3(-.147,0,0),Vector3(0,0,-.063),RUST)
+	wear(p,Vector3(-.192,.752,-.154),Vector3(.169,0,0),Vector3(0,0,.075),primer)
 	p.box(Vector3(-.103,.745,.191),Vector3(.159,.026,.208),DEEP,.071)
 	p.box(Vector3(-.069,.76,.182),Vector3(.047,.017,.201),STEEL,.071)
+	# Reflect the sky over the upper corners of the split windshield.
+	for side:float in [-1.,1.]:
+		var top := Vector3(.161,.66,.258*side)
+		p.triangle(top,top+Vector3(.032,-.051,0),top-Vector3.BACK*.218*side,Color("52625d"))
+	p.box(Vector3(.176,.657,0),Vector3(.016,.036,.557),DEEP)
 	# Cargo clips hold the brake parcel in the bed.
 	p.box(PACK-Vector3.UP*.111,Vector3(.241,.218,.568),ORANGE)
 	for s:float in [-1.,1.]:

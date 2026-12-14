@@ -17,6 +17,7 @@ func set_quality(tier:int,cast:bool,pixels:=Vector2i(1280,720)):
 	light.shadow_enabled=cast
 	layer.scale=Vector2(1280,720)/Vector2(view.size)
 	ink.set_shader_parameter("detail",tier)
+	ink.set_shader_parameter("cell",maxf(1.,roundf(pixels.x/1280.)))
 
 func _ready():
 	view.size = Vector2i(1280,720)
@@ -31,14 +32,14 @@ func _ready():
 	var env := Environment.new()
 	env.background_mode = Environment.BG_COLOR
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color("dfbbd8")
-	env.ambient_light_energy = .63
+	env.ambient_light_color = Color("becbd0")
+	env.ambient_light_energy = .82
 	camera.environment = env
 	view.add_child(light)
 	light.position = Vector3(4,4,-6)
 	light.look_at(Vector3.ZERO)
-	light.light_color = Color("ffcd88")
-	light.light_energy = 2.13
+	light.light_color = Color("f7cb91")
+	light.light_energy = 1.75
 	light.shadow_enabled = true
 	light.directional_shadow_max_distance = 27
 	light.shadow_normal_bias = 1.3
@@ -46,10 +47,10 @@ func _ready():
 	view.add_child(key)
 	key.position = Vector3(-7,5,3)
 	key.look_at(Vector3.ZERO)
-	key.light_energy = .63
-	key.light_color = Color("ffd79f")
+	key.light_energy = .83
+	key.light_color = Color("edc9a1")
 	ink.shader = preload("res://src/ink.gdshader")
-	ink.set_shader_parameter("dusk",.8)
+	ink.set_shader_parameter("dusk",.32)
 	layer.centered = false
 	layer.texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST
 	layer.texture = view.get_texture()
@@ -76,8 +77,8 @@ func _place(type:String,pos:Vector3,yaw:float,magnitude:float) -> Node3D:
 
 func _roadside():
 	var b := Batch.new()
-	b.box(Vector3(0,-.27,-24),Vector3(86,.4,65),Color("cc743a").srgb_to_linear())
-	var asphalt := Color("59373b").srgb_to_linear()
+	b.box(Vector3(0,-.27,-24),Vector3(86,.4,65),Color("a57555").srgb_to_linear())
+	var asphalt := Color("52483f").srgb_to_linear()
 	# The near lane angles across the frame under the lead vehicle.
 	var path := Vector3(.46,0,-1).normalized()
 	var across := path.cross(Vector3.UP)
@@ -86,13 +87,13 @@ func _roadside():
 	b.line(near,far,5.3,asphalt)
 	for s in [-1,1]:
 		var v:Vector3 = across*2.54*s+Vector3.UP*.012
-		b.line(near+v,far+v,.077,Color("d78847").srgb_to_linear())
+		b.line(near+v,far+v,.077,Color("b58958").srgb_to_linear())
 	for j in 16:
 		var p := near + path*(j*1.64)+Vector3.UP*.009
-		b.line(p,p+path*.8,.115,Color("efa04c").srgb_to_linear())
+		b.line(p,p+path*.8,.115,Color("c29d64").srgb_to_linear())
 	for j in 170:
 		var p := near+path*fmod(j*1.63,13.)+across*(sin(j*41.5)*2.56)+Vector3.UP*.005
-		b.line(p,p+path*(.07+.18*absf(sin(j*7.))),.018,Color("84534b").srgb_to_linear())
+		b.line(p,p+path*(.07+.18*absf(sin(j*7.))),.018,Color("736154").srgb_to_linear())
 	for item in [[-18,-23,12,10],[-10,-29,11,7],[-5,-35,4,4.2],[-2,-36,3,3],
 			[5,-39,5,2.5],[14,-35,5,5],[21,-30,7,8],[29,-23,9,13]]:
 		var x:float=item[0]
@@ -100,7 +101,7 @@ func _roadside():
 		var r:float=item[2]
 		var h:float=item[3]
 		var base := b.ring(x,-.3,z,r,r,7)
-		for band in [[.31,.76,"ac5135"],[.49,.54,"753449"],[.87,.51,"a54a37"],[.95,.56,"693245"],[1,.49,"d76738"]]:
+		for band in [[.31,.76,"775243"],[.49,.54,"594441"],[.87,.51,"87614d"],[.95,.56,"513934"],[1,.49,"a47858"]]:
 			var edge := b.ring(x,h*band[0],z,r*band[1],r*band[1],7)
 			b.band(base,edge,Color(band[2]).srgb_to_linear())
 			base = edge
@@ -110,8 +111,8 @@ func _roadside():
 		var r := .068+fmod(i*12.25,.22)
 		if absf(x+z*.46-1.0)<2.6: continue
 		var rim := b.ring(x,r*.58,z,r*.6,r*.62,6,x)
-		b.band(b.ring(x,-.11,z,r,r,6,x),rim,Color("9c4029").srgb_to_linear())
-		b.cap(rim,Color("fc994c").srgb_to_linear())
+		b.band(b.ring(x,-.11,z,r,r,6,x),rim,Color("70493b").srgb_to_linear())
+		b.cap(rim,Color("b68960").srgb_to_linear())
 	view.add_child(b.mesh())
 
 func _process(dt):
@@ -124,13 +125,13 @@ func _process(dt):
 func _draw():
 	for row in 100:
 		var y := row*.014
-		var c := Color("73354b").lerp(Color("ed6236"),minf(1.,y*1.91))
-		draw_rect(Rect2(0,row*4,1280,4),c.lerp(Color("ffc560"),clampf((y-.47)*1.5,0,1)))
-	draw_rect(Rect2(0,400,1280,320),Color("f8ac55"))
-	draw_circle(Vector2(869,195),149,Color("ff9d4c60"))
-	draw_circle(Vector2(869,195),134,Color("ffe693"))
+		var c := Color("343e45").lerp(Color("ad6b4b"),minf(1.,y*1.91))
+		draw_rect(Rect2(0,row*4,1280,4),c.lerp(Color("dfb375"),clampf((y-.47)*1.5,0,1)))
+	draw_rect(Rect2(0,400,1280,320),Color("c6915d"))
+	draw_circle(Vector2(869,195),149,Color("f2b5794c"))
+	draw_circle(Vector2(869,195),134,Color("f8ddb0"))
 	for i in 35:
 		var x := fmod(i*461.0+age*(i%3+1)*1.5,1670.)-360
 		var y := 21+fmod(i*77.,234)
 		var w := 45+i%7*38
-		draw_colored_polygon([Vector2(x,y),Vector2(x+w*.6,y-4),Vector2(x+w,y),Vector2(x+w*.3,y+3)],Color("ffad5b67"))
+		draw_colored_polygon([Vector2(x,y),Vector2(x+w*.6,y-4),Vector2(x+w,y),Vector2(x+w*.3,y+3)],Color("e6c09451"))
