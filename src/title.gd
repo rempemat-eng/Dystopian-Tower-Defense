@@ -1,9 +1,11 @@
 extends Node2D
 ## A roadside camera beside the water convoy. The same miniatures and color
 ## pass as the board, lit from the west. Only render while the menu is open.
+const Illustration=preload("res://src/illustration.gd")
 const Batch = preload("res://src/props.gd")
 var finish:=preload("res://src/traffic_paint.gd").new()
 var view := SubViewport.new()
+var distant:Node3D
 var rotor:Node3D
 var beam:Node3D
 var rig:Node3D
@@ -23,6 +25,7 @@ func set_quality(tier:int,cast:bool,pixels:=Vector2i(1280,720)):
 func _ready():
 	view.size = Vector2i(1280,720)
 	view.own_world_3d = true
+	view.msaa_3d = Viewport.MSAA_4X
 	view.transparent_bg = true
 	add_child(view)
 	var camera := Camera3D.new()
@@ -66,12 +69,13 @@ func _ready():
 	_place("bike",Vector3(2.05,0,-9.7),-2.32,1.18)
 	rotor = _place("mill",Vector3(5.7,0,-13.6),-.35,1.45).find_child("Rotor",true,false)
 	beam = _place("pump",Vector3(-2.83,0,-14),-.27,1.37).find_child("Beam",true,false)
-	_place("mill",Vector3(7.75,0,-16.3),-.18,.81)
+	distant=_place("mill",Vector3(7.75,0,-16.3),-.18,.81).find_child("Rotor",true,false)
 	_place("kite",Vector3(2.72,4.24,-18.6),-2.2,.94)
 
 func _place(type:String,pos:Vector3,yaw:float,magnitude:float) -> Node3D:
 	var node := get_parent().rigs.spawn(type,view) as Node3D
-	finish.mount(node,type,false)
+	if type in ["mill","pump"]:finish.surface(node)
+	else:finish.mount(node,type,false)
 	node.position = pos
 	node.rotation.y = yaw
 	node.scale *= magnitude
@@ -128,20 +132,29 @@ func _roadside():
 func _process(dt):
 	age += minf(dt,.1)
 	rotor.rotation.z = -.27*age
-	beam.rotation.z = .17*sin(age*.84)
+	distant.rotation.z = -.37*age+.41
+	preload("res://src/pass_works.gd").stroke(beam,age*.84)
 	rig.position.y = .003*sin(age*13)
 	queue_redraw()
 
 func _draw():
-	for row in 100:
-		var y := row*.014
-		var c := Color("343e45").lerp(Color("ad6b4b"),minf(1.,y*1.91))
-		draw_rect(Rect2(0,row*4,1280,4),c.lerp(Color("dfb375"),clampf((y-.47)*1.5,0,1)))
+	# Interpolate between the changes in the sky gradient directly in the
+	# root canvas. The convoy is resolved separately at native window size.
+	var top:=0.
+	var previous:=Color("343e45")
+	for bottom:float in [134.,142.,150.,325.,400.]:
+		var y:=bottom*.0035
+		var c:=Color("343e45").lerp(Color("ad6b4b"),minf(1.,y*1.91))
+		c=c.lerp(Color("dfb375"),clampf((y-.47)*1.5,0,1))
+		draw_polygon([Vector2(0,top),Vector2(1280,top),Vector2(1280,bottom),Vector2(0,bottom)],
+				[previous,previous,c,c])
+		previous=c
+		top=bottom
 	draw_rect(Rect2(0,400,1280,320),Color("c6915d"))
-	draw_circle(Vector2(869,195),149,Color("dbb68533"))
-	draw_circle(Vector2(869,195),134,Color("ead4af"))
+	Illustration.disc(self,Vector2(869,195),149,Color("dbb68533"))
+	Illustration.disc(self,Vector2(869,195),134,Color("ead4af"))
 	for i in 35:
 		var x := fmod(i*461.0+age*(i%3+1)*1.5,1670.)-360
 		var y := 21+fmod(i*77.,234)
 		var w := 45+i%7*38
-		draw_colored_polygon([Vector2(x,y),Vector2(x+w*.6,y-4),Vector2(x+w,y),Vector2(x+w*.3,y+3)],Color("e6c09451"))
+		Illustration.silhouette(self,[Vector2(x,y),Vector2(x+w*.6,y-4),Vector2(x+w,y),Vector2(x+w*.3,y+3)],Color("e6c09451"))

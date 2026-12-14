@@ -98,10 +98,10 @@ def bible(pdf=None):
     block(58,862,'02    /    MATERIAL AND WEAR',[
     ('METAL AND GLASS','Fold and bevel sheet edges. Flake enamel at latches, carry rust below bolts and leave a bright rubbed step. Glass reflects the sky in one narrow plane.'),
     ('FIBRE AND WOOD','Show grain along the plank, sags between ties and weight in each sandbag. See through chain-link. Keep corrugations broad enough to survive at fit.'),
-    ('GROUND AND LIGHT','Vary colour, roughness and relief. Low sun or cloud, soft shadows and contact occlusion. Haze only at distance. Drop pixel dither.')])
+    ('GROUND AND LIGHT','Low sun or cloud, soft shadows, contact shade. Native pixels and clean edges on every preset. Keep haze off the road. No dither.')])
     block(748,862,'03    /    PROPORTION AND FORM',[
-    ('DEFENCES','Give the crew a way up. Show what takes the load, where they stand and what moves. Each upgrade changes the roofline or footprint at 100%.'),
-    ('TRAFFIC','Use one scale. A 1.8 m rider fits a 2.2 m bike. A 4.9 m pickup has a long bed. The 7.2 m tanker rests on three axles. Leave daylight in the wheel arches.'),
+    ('DEFENCES','Give the crew a way up. Show what takes the load, where they stand and what moves. Read the level by its roofline or footprint at Play.'),
+    ('TRAFFIC','A rider fits between two exposed wheels. Show the bed of a pickup and all three axles of a tanker. Give each load its own outline at Play.'),
     ('STRUCTURES AND IRREGULARITY','Size rails and steps to one worker. Let fences lean and cables sag. Break banks, slump stones. Tracks wander, cross and fade. No perfect arcs or evenly spaced scrub.')])
     block(58,1311,'04    /    CREW MARKS',[
     ('VALVE SEAL','Cut a bone-white crown above a teal foot with a clear gap at the waterline. Use the drop on a door or tank band. Keep the bolted surround for a depot or interface seal.'),
@@ -129,7 +129,7 @@ def bible(pdf=None):
         if bottom>y+51:print('Too tall',i)
     R(58,1964,1324,1.7,'606e6e')
     T(58,2007,'REVIEW TEST',24,brass,'x')
-    T(243,2007,'Hide the HUD. At fit, find the road, count the defences and trace the main. In close-up, explain each repair.',25,chalk,'r',limit=1140)
+    T(243,2007,'All stops · Low and High · Play and 300% · Inspect 1× and 2× pixels. Read the bike, rig level and depot at Play.',25,chalk,'r',limit=1140)
     p.close('Art-Bible')
 if __name__=='__main__':
     bible();bible('out/Art-Bible.pdf')

@@ -259,153 +259,23 @@ func _reservoir():
 			var end := p+Vector3(rng.randf_range(.067,.331),0.,rng.randf_range(-.053,.007))
 			b.triangle(p,p+Vector3.BACK*rng.randf_range(.009,.031),end,pick(["5a7871","63837c","2d4e49"]))
 
+var geology := preload("res://src/geology.gd").new(4487)
+
 func _rock(p:Vector2,r:float,h:float):
-	# Weathered talus. Elongated sherds and broad chips with a broken edge.
-	var yaw := rng.randf_range(-.81,.81)
-	var ratio := rng.randf_range(.4,.95)
-	var a := b.ring(p.x,-.06,p.y,r,ratio*r,rng.randi_range(4,8),yaw)
-	var m := PackedVector3Array()
-	var top := PackedVector3Array()
-	for v in a:
-		var q := v-at(p,-.06)
-		var rim := q*rng.randf_range(.61,.98)
-		m.append(at(p,h*rng.randf_range(.42,.84))+rim)
-		top.append(at(p,h-.16*rim.x)+rim*.61)
-	if r<.122:
-		b.band(a,top,pick(["534338","57463b","684c38"]))
-	else:
-		b.band(a,m,pick(["534338","57463b","684c38"]))
-		b.band(m,top,c("7d6149"))
-	b.cap(top,pick(["9c7854","aa8b63","9a7554","847563","ae9777"]))
-
-# Real ledges share bedding planes. Wide shelves divide into narrow spurs,
-# often with a pale cap on top of a maroon undercut. For the larger shelves
-# the joints on the cap continue down the face as dark seams.
-const BEDS := [
-	[[.11,.98,"692a32"],[.24,1.0,"9d4b39"],[.57,.90,"a84229"],[.62,.91,"de7541"],
-	 [.65,.94,"763139"],[.88,.91,"a14b37"],[.95,.93,"7c3033"],[1,.86,"ef954a"]],
-	[[.23,.93,"622e34"],[.28,.91,"b5583b"],[.32,.96,"e08043"],[.41,.97,"8c382f"],
-	 [.43,.90,"6c2a36"],[.74,.82,"cc6435"],[.91,.83,"b54f31"],[1,.79,"dfa359"]],
-	[[.19,.97,"80332b"],[.41,.95,"a64d35"],[.47,.91,"6a2933"],[.71,.88,"c26343"],
-	 [.78,.87,"93392d"],[.87,.91,"763033"],[.96,.93,"bc5b36"],[1,.85,"da7137"]]
-]
-
-func _ledge(x:float,z:float,w:float,d:float,h:float,yaw:float,kind:int):
-	var top_color := pick(["8a6045","8e6a52","9e7651","785745","8e6652"])
-	var points := [
-		Vector2(-.99,-.34),Vector2(-.69,-.9),Vector2(.19,-.95),Vector2(.82,-.89),
-		Vector2(.99,-.51),Vector2(.96,.55),Vector2(.63,.92),Vector2(-.54,.95),
-		Vector2(-.93,.72)]
-	var base := PackedVector3Array()
-	var shape := PackedVector2Array()
-	var slope := Vector2(rng.randf_range(-.11,.12),rng.randf_range(-.18,.18))
-	for point in points:
-		var p:Vector2 = (point+Vector2(rng.randf_range(-.12,.12),rng.randf_range(-.11,.11))) * Vector2(w,d)
-		p = p.rotated(yaw)
-		shape.append(p)
-		base.append(Vector3(x+p.x,-.1,z+p.y))
-	for band in BEDS[kind]:
-		var next := PackedVector3Array()
-		for p in shape:
-			var pos:Vector2 = p*band[1]*rng.randf_range(.949,1.058)
-			next.append(Vector3(x+pos.x-.1*band[0],h*band[0]+pos.dot(slope)+rng.randf_range(-.056,.067),z+pos.y))
-		b.band(base,next,c(band[2]).lerp(c("785340"),.711).darkened(rng.randf_range(-.04,.094)))
-		base=next
-	for i in base.size():
-		var center := Vector3(x-.1,h+.043,z)
-		b.triangle(center,base[i],base[(i+1)%base.size()],top_color)
-		b.colors[-2] = top_color.darkened(.093)
-		b.colors[-1] = top_color.darkened(.093)
-	var center := Vector3(x-.1,h,z)
-	# Hand-cut flakes just over the upwind edges and irregular split lines.
-	for i in [0,1,3,5,6,8]:
-		var a := base[i]+UP*.02
-		var q := base[(i+1)%base.size()]+UP*.02
-		var split := a.lerp(q,rng.randf_range(.13,.8))
-		var inner := split.lerp(center+UP*.02,rng.randf_range(.12,.36))
-		b.triangle(a,split,inner,top_color.lightened(.039) if i%2 else top_color.darkened(.16))
-		if i%3:
-			var crack := inner.lerp(center+.18*(q-a)+UP*.02,rng.randf_range(.17,.54))
-			b.triangle(split,split.lerp(q,.08),inner,c("4d362b"))
-			b.triangle(inner-.025*(q-a),inner+.025*(q-a),crack,c("704530"))
-			b.line(crack,crack.lerp(center+UP*.02,.31),.032,c("8b5944"))
-
-	# Broken capstone and scree are heaviest on the exposed side.
-	var at_edge := Vector3.ZERO
-	for q in base:
-		if at_edge==Vector3.ZERO or Vector2(q.x,q.z).length()<Vector2(at_edge.x,at_edge.z).length():
-			at_edge=q
-	var edge := at_edge.lerp(center,.223)
-	var edge_size := minf(w,d)
-	var tint := pick(["83634f","855941","745347","977158","725240"])
-	for i in rng.randi_range(2,5):
-		var q := edge.lerp(center,rng.randf_range(-.03,.72))
-		var radius := edge_size*rng.randf_range(.134,.539)
-		q.x += rng.randfn(0.,radius*.661)
-		q.z += rng.randfn(0.,radius*.435)
-		_shale(q,radius,radius*rng.randf_range(.14,.388),tint,yaw+rng.randf_range(-.41,.439))
-	for i in rng.randi_range(2,5):
-		var p := Vector2(at_edge.x,at_edge.z)+Vector2(rng.randfn(.0,.63),rng.randfn(.0,.286))
-		if p.y>11. and p.y<13.84: continue
-		var r := rng.randf_range(.182,.873)
-		var height := r*rng.randf_range(.36,1.44)
-		_shale(at(p,-.036),r,height,tint,yaw+rng.randf_range(-.55,.31))
-		if r>.5:
-			_shale(at(p+Vector2(.061,-.023),height-.128),r*.762,height*.411,tint.darkened(.098),yaw)
-		for j in rng.randi_range(2,5):
-			var chip := p+Vector2(rng.randfn(0,r),rng.randfn(0,r*.66))
-			_debris(chip,rng.randf_range(.08,.194),4)
-
-func _shale(p:Vector3,r:float,h:float,tint:Color,yaw:float):
-	var points := PackedVector3Array()
-	var step := rng.randf_range(.37,.802)
-	var slip := Vector3(rng.randf_range(-.126,.109),0,rng.randf_range(-.103,.121))
-	var lean := Vector3(rng.randf_range(-.211,.238),0,rng.randf_range(-.212,.237))
-	for i in 8:
-		var a := TAU*(i+rng.randf_range(-.145,.145))/8.
-		var offset := Vector3(cos(a),0,sin(a)*step).rotated(UP,yaw)*rng.randf_range(.743,1.234)*r
-		points.append(offset+UP*offset.dot(lean))
-	var prev := PackedVector3Array()
-	for layer in [[-.4,1.077,.41],[.793,.967,.226],[1.,.786,-.061]]:
-		var next := PackedVector3Array()
-		for q in points:
-			next.append(p+q*layer[1]+(UP*h+r*slip)*layer[0])
-		if not prev.is_empty(): b.band(prev,next,tint.darkened(layer[2]))
-		prev=next
-	b.cap(prev,tint.lightened(.032))
+	var depth := r*rng.randf_range(.473,.938)
+	var face := pick(["7d6048","77523d","8c684a","826553"])
+	var cap := pick(["967251","ac8968","9d7855","8b765c","ad9977"])
+	geology.stone(b,at(p,-.056),r,depth,h+.056,rng.randf_range(-1.26,1.17),c("574235"),face,cap)
 
 func _border():
-	# Half-width, half-depth, height, tilt and strata for each main slab.
-	# West cut for the road. Low southern ledges frame the yard and pipe.
-	for slab in [
-		[-20.2,-11.65,1.21,1.7,3.1,.17,0],[-18.3,-11.55,1.88,1.58,2,-.24,1],
-		[-15.7,-11.95,2.97,1.43,2.6,.24,1],[-12.3,-11.4,1.56,1.61,4.3,-.03,0],
-		[-10.4,-11.1,1.14,1.62,3.7,-.22,0],[-8.1,-11.7,2.13,1.18,2.9,.12,2],
-		[-4.6,-11.5,3.07,1.75,2.1,.22,2],[-2.7,-11.1,2.53,1.45,1.37,.14,1],
-		[.77,-11.7,2.6,1.51,2.16,-.25,1],[3.1,-11.26,1.03,1.25,3.44,.1,0],
-		[5.2,-11.75,1.8,1.25,3.06,-.15,0],[8.5,-11.78,3.55,1.58,1.83,.1,2],
-		[11.6,-11.75,2.42,1.36,1.04,.13,2],[14.96,-11.85,2.02,1.64,4.12,-.28,1],
-		[17.28,-11.2,1.62,1.48,4.2,.21,1],[19.3,-11.2,1.3,1.41,3.41,.04,2],
-		[-19.1,11.82,2.67,1.62,1.78,-.11,1],[-16.4,11.94,1.31,1.01,1.55,-.27,2],
-		[-14.67,11.9,1.1,1.5,1.31,.33,2],[-11.9,12.03,3.7,1.44,1.26,-.17,0],
-		[-7.9,11.35,1.73,1.63,.76,-.21,1],[-5.1,12.29,2.36,1.6,1.24,.21,1],
-		[-2.5,12.45,1.46,1.27,1.41,-.21,0],[.72,12.82,2.73,1.3,1.39,.21,0],
-		[4.26,11.75,1.45,1.29,1.2,-.31,2],[5.77,11.74,1.21,1.22,1.05,.01,2],
-		[7.93,12.34,1.56,1.12,.82,.28,2],[11.64,12.2,3.71,1.39,.87,.04,1],
-		[15.18,12.09,1.81,1.18,1.43,.13,1],[18.37,12,2.56,1.66,2.04,-.15,0],
-		[-20.7,-9.02,1.47,1.57,2.88,.13,0],[-21.2,-1.38,1.86,2.89,1.48,.07,2],
-		[-20.7,-5.91,1.76,1.27,3.45,-.18,0],[-21.2,6.17,1.64,1.72,2.5,.27,0],
-		[-20.9,8.74,1.82,2.97,2.92,-.1,1],[20.83,-8.82,1.58,2.72,2.71,-.29,2],
-		[21.04,-6.13,1.47,1.11,4.37,.1,0],[21.1,-3.1,1.9,2.28,1.96,-.15,2],
-		[21.4,.74,1.63,2.73,3.27,.04,2],[21.43,5.7,1.61,2.52,2.22,.1,1],
-		[20.4,9.6,1.64,2.31,1.64,-.17,0],
-		[-17.2,11.95,1.07,1.12,2.32,.43,0],[-9.7,10.45,1.54,.62,.56,-.25,2],
-		[-3.48,11.17,1.6,.62,.78,-.27,2],[5.61,12.12,.62,1.21,1.85,.72,1],
-		[14.2,12.32,1.62,.82,1.92,-.04,0],[18.32,10.7,1.18,.53,1.28,-.11,1],
-		[-16.,-10.23,2.24,.64,.87,-.35,2],[-6.7,-11.23,1.4,1,3.6,.44,0],
-		[7.31,-10.66,1.11,.73,.83,-.04,1],[13.8,-11.68,1.43,1.68,1.27,-.46,1]
-	]:
-		_ledge(slab[0]*1.4,slab[1]*1.35,slab[2]*1.4,slab[3]*1.35,slab[4]*.917,slab[5],slab[6])
+	# A connected sandstone escarpment turns at the cut. Leave a true
+	# notch in the west wall at the road, low stone behind the mains.
+	var sand := [c("543c32"),c("875c44"),c("b88a62"),c("ceb68d")]
+	geology.escarpment(b,Vector3(31.,-.065,-12.91),Vector3(-31.,-.065,-13.44),2.78,sand)
+	geology.escarpment(b,Vector3(-31.,-.066,14.583),Vector3(31.,-.066,14.78),1.03,sand)
+	geology.escarpment(b,Vector3(-27.33,-.064,-15.84),Vector3(-26.67,-.064,2.608),2.86,sand)
+	geology.escarpment(b,Vector3(-26.98,-.064,5.541),Vector3(-27.72,-.064,16.9),2.13,sand)
+	geology.escarpment(b,Vector3(27.23,-.064,16.67),Vector3(26.884,-.064,-15.72),2.601,sand)
 	# Collapsed sections. These talus fans ease the transition to open sand.
 	for center in [Vector2(-18.5,-9.97),Vector2(-12.3,-9.58),Vector2(-10.5,-9.57),
 			Vector2(-4.4,-9.74),Vector2(4.5,-10),Vector2(8.4,-10.44),Vector2(13.5,-10.1),

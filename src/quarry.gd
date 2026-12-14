@@ -102,27 +102,11 @@ static func _at(p:Vector2,y:=0.0) -> Vector3:
 func _pick(paints:Array) -> Color:
 	return paints[rng.randi_range(0,paints.size()-1)]
 
+var geology := preload("res://src/geology.gd").new(16409)
+
 func _stone(p:Vector3,r:float,h:float):
-	var tilt := rng.randf_range(-.85,.85)
-	var ratio := rng.randf_range(.51,1.13)
-	# Crushed limestone stays faceted, even along the two fine shoulders.
-	# Small chips only need their exposed planes and a shaded slip face.
-	if r<.17:
-		var blade := X.rotated(UP,tilt)*r
-		var lip := blade.cross(UP)*ratio
-		var ridge := p+UP*h+blade*rng.randf_range(-.37,.46)+lip*rng.randf_range(-.28,.36)
-		var base := _pick([slate,IRON,TIN])
-		var face := _pick([chalk,DUST,slate])
-		b.triangle(p-blade,p-lip,ridge,face)
-		b.triangle(p-lip,p+blade,ridge,face.darkened(.135))
-		b.triangle(p+blade,p+lip,ridge,base)
-		b.triangle(p+lip,p-blade,ridge,face.darkened(.28))
-		return
-	var upper := b.rim(p+UP*h,r*.61,r*ratio*.82,r*.24,tilt)
-	for i in upper.size():
-		upper[i].y += (upper[i].x-p.x)*.17
-	b.band(b.rim(p-X*h*.13,r,r*ratio,r*.43,tilt),upper,_pick([slate,IRON,TIN]))
-	b.cap(upper,_pick([chalk,DUST,slate]))
+	geology.stone(b,p,r,r*rng.randf_range(.437,1.08),h,rng.randf_range(-1.12,1.337),
+		IRON.lerp(slate,.28),_pick([slate,TIN,DUST]),_pick([IVORY,chalk,DUST]))
 
 # The floor is a single tessellated field. A pale slurry plume flows out
 # from the kilns, with colder, darker shelf gravel along the perimeter.
@@ -160,14 +144,14 @@ func _floor():
 		var p:=Vector2(rng.randf_range(-28,28),rng.randf_range(-14,14))
 		var tint:=_ground(p)
 		var near:=_at(p,-.056+.000022*j)
-		var d:=(X+Z*.31).rotated(UP,.42*roundf(p.x*.25))
+		var d:=(X+Z*.31).rotated(UP,.35*roundf(p.x*.25)+.68*dust.get_noise_2dv(p))
 		var n:=d.cross(UP)
 		if j%6==0:
 			var length:=rng.randf_range(.47,1.78)
 			for i in 3:
-				var f:=near+n*.135*i
-				b.triangle(f,f+d*length*rng.randf_range(.49,1.),f+n*.068,tint.lerp(slate,.6))
-				b.triangle(f,f-n*.048,f+d*length,tint.lerp(chalk,.39))
+				var f:=near+n*.109*i+d*rng.randf_range(-.151,.142)
+				b.triangle(f,f+d*length*rng.randf_range(.49,1.),f+n*.068,tint.lerp(slate,.35))
+				b.triangle(f,f-n*.048,f+d*length,tint.lerp(chalk,.261))
 		else:
 			var r:=rng.randf_range(.045,.2)
 			b.quad(near-d*r,near-n*r*.35,near+d*r,near+n*r*.45,tint.lerp(_pick([IRON,chalk,IVORY]),.43))
@@ -179,7 +163,16 @@ func _floor():
 			var edge:=b.rim(p+UP*.006*k,r.x*scale_factor,r.y*scale_factor,.44,prop[3])
 			for j in edge.size():
 				edge[j]+=X*.14*sin(j*3.17+k*1.6)+Z*.14*cos(j*2.49+k)
-			b.cap(edge,[slate,PLATE,INK][k])
+			if prop[0] in ["terrace","tailings","face"]:
+				# Slumped chalk and aggregate around the foot of the ledge.
+				# Reserve the squared steel footings for buildings.
+				edge.clear()
+				for n in 29:
+					var a:=TAU*n/29.
+					var broken:=.92+.091*sin(5.31*a)+.119*cos(8.72*a+k*.47)
+					edge.append(p+UP*.006*k+Vector3(r.x*cos(a),0,r.y*sin(a))*broken*scale_factor)
+				b.cap(edge,slate.lerp(IRON,.32*k))
+			else:b.cap(edge,[slate,PLATE,INK][k])
 		for i in 15:
 			var a := rng.randf_range(0.,TAU)
 			var v:=p+Vector3(r.x*cos(a),0,r.y*sin(a))*rng.randf_range(.86,1.31)
@@ -237,58 +230,65 @@ func _lane(path:Array,last:int,paint:Color):
 		for side in [-1,1]:
 			Wear.stripe(b,center,center+away*.34+away.cross(UP)*.53*side,.128,paint)
 
-# Three benches are visible in the cut faces. Saw lines split them into
-# blocks on the same bedding planes instead of independent piles of stones.
+# Remnant limestone spurs inside the quarry. Detached blocks weather
+# away from the high wall along the original limestone bedding plane.
 func _bench(p:Vector3,w:float,d:float,h:float,yaw:float):
-	var base := b.rim(p,w,d,.46,yaw)
-	var face := _pick([Color("78817c"),Color("87837d"),Color("989581")])
-	for layer in [[.16,1.,INK],[.51,.934,slate],[.56,.953,DUST],
-			[.59,.954,IRON],[.90,.89,face],[.96,.88,TIN],[1.,.87,chalk]]:
-		var q:Vector3=p+UP*h*layer[0]+X*.14*layer[0]
-		var edge:=b.rim(q,w*layer[1],d*layer[1],.33,yaw)
-		for j in edge.size():
-			edge[j]+=X*(.071*sin(j*1.738+p.z)+rng.randf_range(-.053,.071))+Z*(.087*cos(j*2.082+p.x)+rng.randf_range(-.069,.059))
-			edge[j].y+=h*.051*sin(j*2.4+p.x+p.z)
-		b.band(base,edge,layer[2])
-		base=edge
-	b.cap(base,face)
-	var center:=p+X*.14+UP*(h+.023)
-	for i in [0,2,4,6]:
-		var a:=base[i]+UP*.023
-		var z:=base[i+1]+UP*.023
-		var split:=a.lerp(z,rng.randf_range(.28,.81))
-		var pit:=split.lerp(center,.34)
-		b.triangle(a,split,pit,chalk)
-		b.triangle(split,split.lerp(z,.14),pit,TIN)
-		b.line(pit,pit.lerp(center,.53),.034,slate)
-		if i==4:
-			var v:=split-UP*h*.42+Z*.035
-			b.pipe(split,v,.032,IRON,4)
-			for j in 5:
-				var tip:=v.lerp(z,.15+j*.125)
-				b.pipe(tip,tip+UP*.13,.014,TIN,4)
+	var stain:=_pick([Color("7e8782"),Color("737e7c"),Color("787d74")])
+	var origin:=p-UP*.094
+	geology.stone(b,origin,w,d,h,yaw,IRON,stain,chalk)
+	for i in 5:
+		var a:=rng.randf_range(0,TAU)
+		var offset:=Vector3(w*cos(a),0,d*sin(a)).rotated(UP,yaw)
+		var foot:=origin+offset*rng.randf_range(.53,.912)
+		var k:=rng.randf_range(.24,.48)
+		geology.stone(b,foot,w*k,d*k,h*rng.randf_range(.28,.769),yaw+rng.randf_range(-.33,.31),IRON,slate,stain)
+		for j in 3:
+			_stone(foot+offset*.296+X*rng.randfn(0,.113),rng.randf_range(.091,.228),rng.randf_range(.172,.282))
+
+# An abandoned drill bench. Pale fresh breaks sit on a darker seam.
+# Offset successive courses to leave shelves and a way onto the bench.
+func _terrace(ledge:Vector3):
+	var old:=rng.state
+	var courses:=[
+		[-2.36,-.11,-.08,1.53,1.07, .84, .14],[-.32, .08,-.08,1.69,1.01,1.21,-.17],
+		[ 1.83,-.12,-.13,1.99,1.08, .86, .06],[2.77, .48,-.11, .83, .71, .53,-.25],
+		[-1.56,-.19, .24,1.81, .91, .92,-.11],[ .21,-.12, .74,1.27,1.11,1.26, .11],
+		[ 1.77,-.17, .55,1.62, .89, .51,-.22],[1.64,-.28, .83,1.23, .78, .68, .19],
+		[-1.16,-.46, .84,1.18, .83, .62,-.17],[-.71,-.42,1.24,.83, .68, .62, .04]]
+	for layer in courses:
+		var q:=ledge+Vector3(layer[0],layer[2],layer[1])
+		geology.stone(b,q,layer[3],layer[4],layer[5],layer[6],IRON,
+			_pick([TIN,slate,Color("717470")]),_pick([DUST,IVORY,chalk]))
+	for k in 76:
+		var dx:=rng.randf_range(-3.63,3.462)
+		var toe:=ledge+X*dx+Z*(1.02+.112*sin(5.8*dx)+rng.randf_range(-.207,.202))
+		var size:=rng.randf_range(.064,.304)
+		geology.stone(b,toe-UP*.066,size*1.4,size*.69,size*rng.randf_range(.7,1.48),
+			rng.randf_range(-.67,.572),IRON,slate,_pick([DUST,IVORY,TIN]))
+	# Handrail at the landing and a disused pair of rusty drill stems.
+	var foot:=ledge+Vector3(.51,1.82,.936)
+	for edge in [-1.,1.]:
+		var post:Vector3=foot+X*.274*edge
+		b.pipe(post-UP*.68,post+UP*.622,.033,RUST)
+		b.pipe(post+UP*.622,post+UP*.58-Z*.517,.028,amber)
+		b.pipe(post+UP*.58-Z*.517,post-Z*.517-UP*.118,.031,IRON)
+	for i in 2:
+		var base:=ledge+Vector3(-2.04+.423*i,.55,-.421)
+		b.pipe(base,base+UP*1.27+X*(i*.127-.071),.064,PLATE)
+	rng.state=old
 
 func _faces():
-	# Terraced quarry benches with two uneven cuts for the approaches.
-	for side in [-1,1]:
-		var x := -30.
-		while x<31.:
-			var w:=rng.randf_range(1.51,3.61)
-			var z:=rng.randf_range(-15.1,-14.3) if side<0 else rng.randf_range(16.8,17.6)
-			var h:=rng.randf_range(1.64,4.1) if side<0 else rng.randf_range(.8,2.08)
-			_bench(Vector3(x,-.074,z),w,rng.randf_range(1.27,1.88),h,rng.randf_range(-.24,.2))
-			x+=w*1.54
-		for j in 7:
-			var p:=Vector3(side*rng.randf_range(28.,28.9),-.06,-4.16+j*3.12)
-			_bench(p,rng.randf_range(1.45,2.2),2.28,rng.randf_range(2.23,3.77),rng.randf_range(-.22,.19))
+	var lime:=[Color("374049"),Color("647074"),Color("a4a79b"),Color("cdbfa0")]
+	geology.escarpment(b,Vector3(31.,-.071,-13.423),Vector3(-31.,-.071,-13.367),2.431,lime,true)
+	geology.escarpment(b,Vector3(-31.,-.078,14.91),Vector3(31.,-.078,15.18),1.41,lime,true)
+	geology.escarpment(b,Vector3(-27.53,-.073,-7.97),Vector3(-27.25,-.073,17.46),2.37,lime,true)
+	geology.escarpment(b,Vector3(27.41,-.073,17.51),Vector3(27.69,-.073,-6.53),2.78,lime,true)
 	# Exposed overburden on the inside of the headland and the two
 	# disconnected work ledges. Keep the turning arcs open.
-	var ledge:Vector3=origins.terrace
-	for i in 3:
-		_bench(ledge+X*2.43*(i-1),1.42,1.1,[1.22,1.72,1.36][i],-.08+i*.09)
+	_terrace(origins.terrace)
 	_bench(origins.tailings-X*1.21,1.21,1.17,2.26,-.16)
 	_bench(origins.tailings+X*1.1,1.26,1.02,1.68,.14)
-	ledge=origins.face
+	var ledge:Vector3=origins.face
 	_bench(ledge-X*1.46,.98,.82,1.84,.17)
 	_bench(ledge+X*.05,1.06,.81,2.54,-.04)
 	_bench(ledge+X*1.77,.83,.99,1.76,-.25)
@@ -303,11 +303,94 @@ func _faces():
 			var v:Vector3=p+UP*(.12+.22*k)
 			b.beam(v-X*.22,v+X*.22,.074,.048,amber if k%3==0 else TIN)
 
+# Keep gantry stock, tucked sheet hems and cast Barlow stencils in the
+# quarry's existing static surface. A service rail is .85 m above its deck.
+const Shop=preload("res://src/yard_steel.gd")
+const COLD:=Color("677d83")
+const OCHRE:=Color("b77c35")
+const SOOT:=Color("25292b")
+const BRICK:=Color("884933")
+const REPAIR:=Color("416863")
+
+func _railings(a:Vector3,end:Vector3,count:int,h:=.85):
+	var outward:=a.direction_to(end).cross(UP)
+	var last:=a+UP*h
+	for i in count+1:
+		var foot:=a.lerp(end,float(i)/count)
+		var top:=foot+UP*(h+.012*sin(i*2.62))+outward*(.02*sin(i*3.12))
+		Shop._strut(b,foot-UP*.057,top,.048,IRON)
+		if i:
+			Shop._strut(b,last,top,.046,OCHRE)
+			Shop._strut(b,last-UP*h*.453,top-UP*h*.451,.031,TIN)
+		last=top
+
+func _ladder(a:Vector3,width:Vector3,height:float):
+	for s:float in [-1.,1.]:
+		var toe:=a+width*s
+		Shop._strut(b,toe,toe+UP*(height+.28),.055,IRON)
+		Shop._strut(b,toe+UP*(height-.187),toe+UP*(height+.292),.061,OCHRE)
+	var steps:=maxi(2,roundi(height/.265))
+	for i in steps:
+		var rung:=a+UP*(height*(i+.65)/steps)
+		Shop._strut(b,rung-width,rung+width,.052,DUST if i%4 else RUST)
+
+func _walk(a:Vector3,end:Vector3,w:float):
+	var side:=a.direction_to(end).cross(UP).normalized()
+	b.beam(a,end,w,.073,IRON)
+	var count:=maxi(1,ceili(a.distance_to(end)/.216))
+	for i in count:
+		var pt:=a.lerp(end,(i+.5)/count)+UP*.045
+		Shop._face(b,pt,(end-a)*.47/count,-side*w*.462,COLD if i%6 else PLATE)
+
+func _rack(a:Vector3,end:Vector3,w:float,posts:int):
+	var side:=a.direction_to(end).cross(UP).normalized()
+	_walk(a,end,w)
+	_railings(a+side*w*.462,end+side*w*.462,posts)
+	for i in posts+1:
+		var pivot:=a.lerp(end,float(i)/posts)
+		var chord:=Vector3(pivot.x,0,pivot.z)+side*w*.27
+		Shop._strut(b,chord,pivot+side*w*.27,.083,PLATE)
+		Shop._strut(b,pivot+side*w*.27-UP*.37,pivot-side*w*.44,.076,COLD)
+
+# Small inspection labels sit on enamel plates, inclined to shed rain.
+func _tag(a:Vector3,w:float,code:String,c:Color):
+	var rise:=Vector3(0,.868,-.496)*w*.408
+	var n:=X.cross(rise).normalized()
+	Shop._panel(b,a,X*w,rise,.048,c)
+	Shop._stamp(b,a+n*.012,X*w*.616,rise*.613,code)
+	for s:float in [-1.,1.]:
+		Shop._disk(b,a+n*.01+X*.865*w*s,n,.021,DUST,5)
+
+func _flange(a:Vector3,d:Vector3,r:float,c:Color):
+	Shop._turn(b,a,d,[[-.038,r],[.026,r],[.036,r*.95]],[c,TIN],12,false)
+
+# Individual rolled courses. Erosion follows the lower joint, then trails
+# down the shell. The roof has standing seams and an offset inspection cap.
+func _lid(p:Vector3,r:float,stock:Color):
+	Shop._turn(b,p,UP,[[0,r],[.052,r],[.273,.257*r],[.34,.231*r]],[IRON,stock,TIN],20)
+	for j in 10:
+		var v:=Z.rotated(UP,j*TAU/10)
+		Shop._strut(b,p+v*r+UP*.059,p+v*r*.253+UP*.289,.033,PLATE if j%4==0 else COLD)
+	var access:=p+UP*.195-X*.512*r+Z*.147*r
+	Shop._turn(b,access,UP,[[0,.148],[.104,.149],[.138,.136]],[IRON,DUST],9)
+	Shop._strut(b,access+UP*.16-X*.086,access+UP*.16+X*.074,.031,SOOT)
+
+func _weep(hub:Vector3,r:float,k:int,drop:float):
+	for j in k:
+		var v:=Z.rotated(UP,(j-k*.48)*2.53/k)
+		var crossbar:=v.cross(UP)
+		var a:=hub+v*r
+		var tail:=a-UP*drop*(.41+.57*absf(sin(j*8.13+hub.x)))+crossbar*.009
+		b.triangle(a-crossbar*.089,a+crossbar*.042,tail,RUST)
+		b.triangle(a+crossbar*.064,a+crossbar*.096,tail.lerp(a,.29)+crossbar*.08,PLATE)
+
 func _lamp(p:Vector3,height:float):
 	b.pipe(p,p+UP*height,.053,INK)
 	b.pipe(p,p+UP*(height*.34),.086,amber)
 	var head:=p+UP*height
 	b.block(head,Vector3(.38,.22,.32),.065,IRON)
+	Shop._face(b,head+UP*.116,X*.224,-Z*.193,TIN)
+	Shop._face(b,head+UP*.112+Z*.204,X*.204,UP*.031,PLATE)
 	glow.box(head+Z*.158,Vector3(.266,.139,.032),LAMP)
 	glow.pool(p+UP*.068,Vector2(1.18,.82),Color(FIRE,.43))
 	glow.pool(head+Z*.21,Vector2(.58,.61),Color(amber,.43))
@@ -364,89 +447,113 @@ func _return_arrows(merge:int) -> void:
 
 func _kiln(p:Vector3,r:float,h:float):
 	kilns.append(p+UP*h)
-	var ring:=b.ring(p.x,-.04,p.z,r*1.1,r*1.1,12)
-	# Firebrick, steel corsets and refractory lip.
-	for row in [[.11,1.04,IRON],[.16,1.03,TIN],[.5,.97,RUST],[.6,.88,RED],
-		[.69,.65,IRON],[.77,.58,PLATE],[.91,.58,RUST],[.96,.65,amber],[1.,.64,IRON]]:
-		var next:=b.ring(p.x,row[0]*h,p.z,r*row[1],r*row[1],12)
-		b.band(ring,next,row[2])
-		ring=next
-	b.cap(ring,INK)
-	# Tide marks of soot below the lip. Each facet has a different run length.
-	for k in 6:
-		var a := ring[k]
-		var v := ring[k+1]
-		var ray := (a.lerp(v,.5)-p-UP*h).normalized()
-		var top := a.lerp(v,.5)+ray*.025-UP*h*.082
-		var tangent := a.direction_to(v)
-		var end := top-UP*h*(.062+.071*absf(sin(p.x+k)))
-		b.triangle(top-tangent*.103,top+tangent*.11,end,INK)
-		b.triangle(top+tangent*.13,top+tangent*.173,end+tangent*.127,PLATE)
-	for k in 12:
-		var outward:=Vector3(cos(k*TAU/12.),0,sin(k*TAU/12.))
-		b.beam(p+outward*r*1.04+UP*h*.13,p+outward*r*.91+UP*h*.58,.085,.10,PLATE)
-	for row in [[.155,1.06],[.41,1.04],[.57,.94],[.82,.61]]:
-		var v:Vector3=p+UP*row[0]*h
-		b.pipe(v,v+.101*UP,r*row[1],IRON,12)
-		b.pipe(v+.071*UP,v+.095*UP,r*(row[1]+.014),TIN,12)
-	for k in 3:
-		var rim:=glow.ring(p.x,h+.005+k*.009,p.z,r*(.53-.17*k),r*(.53-.17*k),12)
-		glow.cap(rim,[FIRE,amber,LAMP][k])
-	glow.pool(p+UP*(h+.05),Vector2(1.12,1.02)*r,Color(FIRE,.42))
-	var door:=p+UP*h*.27+Z*r
-	b.block(door,Vector3(.88*r,h*.47,.37),.08,IRON)
-	glow.box(door+Z*.191,Vector3(.53*r,.33*h,.025),FIRE)
-	glow.box(door+Z*.211,Vector3(.41*r,.21*h,.025),LAMP)
-	for k in 3:
-		b.box(door+Z*.25+UP*(.17*k-.17),Vector3(.63*r,.044,.058),INK)
-	glow.pool(door+Z*.19-UP*.07,Vector2(.87,1.16),Color(FIRE,.41))
-	glow.pool(p+Z*(r+.34)+UP*.031,Vector2(1.52,1.06),Color(FIRE,.38))
+	# Splayed firebrick bellies, dark courses at the ash doors and an open
+	# throat with a recessed hot lining. The two kettles share one charger.
+	Shop._turn(b,p,UP,[[-.048,r*1.042],[h*.102,r*1.039],[h*.144,r],[h*.459,r*.959],
+		[h*.537,r*.953],[h*.662,r*.703],[h*.736,r*.554],[h*.884,r*.556],
+		[h*.945,r*.592],[h*.992,r*.588],[h,r*.434],[h-.106,r*.414]],
+		[IRON,COLD,BRICK,RUST,PLATE,TIN,BRICK,IRON,RUST,DUST,SOOT],22,false)
+	for i in 12:
+		var v:=Z.rotated(UP,TAU*(i+.51)/12)
+		var heel:=p+v*r+UP*h*.126
+		Shop._strut(b,heel,p+v*r*.951+UP*h*.532,.052,PLATE)
+		if i%2:
+			Shop._strut(b,p+v*r*.953+UP*h*.525,p+v*r*.561+UP*h*.742,.046,SOOT)
+		var arch:=p+v*r*.51+UP*h
+		Shop._face(b,arch+UP*.01,v.cross(UP)*.014,v*.092,INK)
+	for course in [[.146,1.024],[.479,.981],[.762,.578],[.926,.615]]:
+		var ring:=p+UP*h*float(course[0])
+		var radius:=r*float(course[1])
+		Shop._turn(b,ring,UP,[[-.036,radius],[.038,radius],[.052,radius*.978]],[IRON,COLD],20,false)
+	_weep(p+UP*h*.921,r*.586,6,.275)
+	Shop._disk(glow,p+UP*(h-.065),UP,r*.423,FIRE,18)
+	Shop._disk(glow,p+UP*(h-.061),UP,r*.281,amber,14)
+	glow.pool(p+UP*(h+.013),Vector2(.84,.79)*r,Color(FIRE,.29))
+	var door:=p+UP*h*.296+Z*r
+	Shop._panel(b,door+Z*.145,X*.432*r,UP*h*.184,.298,IRON,.29)
+	Shop._panel(glow,door+Z*.157,X*.301*r,UP*h*.136,0.,FIRE,.3)
+	Shop._face(glow,door+Z*.173,X*.212*r,UP*h*.085,LAMP)
+	for j in 4:
+		var q:=door+Z*.195+X*(j-1.5)*.135*r
+		Shop._strut(b,q-UP*h*.144,q+UP*h*.144,.038,SOOT)
+	for s:float in [-1.,1.]:
+		var q:=door+Z*.176+UP*s*h*.131
+		Shop._strut(b,q-X*.365*r,q+X*.365*r,.046,PLATE)
+		Shop._disk(b,q+Z*.017+X*.35*r*s,Z,.037,DUST,6)
+	var tray:=door-UP*h*.173
+	b.beam(tray-X*.46,tray+X*.46,.458,.082,TIN)
+	glow.pool(p+Z*(r+.332)+UP*.035,Vector2(1.28,.862),Color(FIRE,.34))
 
 func _foundry():
-	var p:Vector3 = origins.kiln
+	var p:Vector3=origins.kiln
 	_kiln(p-X*.87-Z*.16,1.04,2.73)
-	_kiln(p+X*1.+Z*.12,.86,2.17)
-	# Stack, white service bands and a duct feeding the taller kiln.
+	_kiln(p+X+Z*.12,.86,2.17)
 	var base:=p+X*.18-Z*.89
-	b.pipe(base,base+UP*3.35,.26,PLATE,10,.168)
-	for h in [2.2,2.65,3.1]:
-		var q:Vector3=base+UP*h
-		b.pipe(q,q+UP*.22,.215,IVORY)
-		b.pipe(q+UP*.21,q+UP*.25,.22,IRON)
-	b.pipe(base+UP*3.33,base+UP*3.46,.244,INK)
-	glow.pipe(base+UP*3.46,base+UP*3.49,.17,FIRE)
+	Shop._turn(b,base,UP,[[0,.312],[.342,.303],[2.26,.219],[2.544,.211],[2.776,.202],
+		[3.024,.198],[3.237,.197],[3.388,.208],[3.47,.239],[3.48,.165]],
+		[SOOT,PLATE,IVORY,RED,IVORY,RED,TIN,IRON,SOOT],14)
 	kilns.append(base+UP*3.5)
-	for t in [-1,1]:
+	for t:float in [-1.,1.]:
 		var pipe:=base+UP*1.66
-		b.pipe(pipe,pipe+X*t*1.,.122,RED)
-		b.pipe(pipe+X*t*1.,pipe+X*t*1.+Z*.57,.122,TIN)
-	# The incline delivers blocks from a hopper at the foot of the cut.
+		b.pipe(pipe,pipe+X*t,.122,RED)
+		b.pipe(pipe+X*t,pipe+X*t+Z*.57,.122,TIN)
+		_flange(pipe+X*t+Z*.179,Z,.158,IRON)
+	var bridge:=p+UP*1.46-Z*.897
+	_rack(bridge-X*1.784,bridge+X*1.699,.411,5)
+	_ladder(p+X*1.907-Z*.369,Z*.191,1.641)
+	_walk(bridge+X*1.696,bridge+X*1.748+Z*.462,.412)
+	# Angle-iron bin with a folded hopper lip, four legs and a narrow
+	# inspection walk tucked along the uphill side of the conveyor.
 	var feeder:Vector3=origins.conveyor
 	belt_base=feeder-X*2.18+UP*.53
 	belt_top=p-X*1.16+UP*2.71-Z*.17
 	var bottom:=belt_base-UP*.54-X*.134
-	b.block(bottom+UP*.38,Vector3(.91,.94,1.05),.17,PLATE)
-	b.block(bottom+UP*.85,Vector3(1.13,.36,1.19),.11,RUST)
+	var lo:=b.rim(bottom+UP*.283,.275,.254,.058,0)
+	var hi:=b.rim(bottom+UP*.97,.568,.574,.076,0)
+	b.band(lo,hi,BRICK)
+	b.band(hi,b.rim(bottom+UP*1.047,.567,.578,.073,0),TIN)
+	b.cap(hi,SOOT)
+	for s:float in [-1.,1.]:
+		for e:float in [-1.,1.]:
+			var toe:=bottom+X*.394*s+Z*.438*e
+			Shop._strut(b,toe,toe+UP*.864,.083,IRON)
 	for i in 9:
 		_stone(bottom+UP*.95+X*.26*(i%3-1)+Z*.26*(i/3-1),.22,rng.randf_range(.12,.31))
 	b.beam(belt_base,belt_top,.68,.12,INK)
 	var step:=(belt_top-belt_base)/12.
-	for s in [-1,1]:
-		var a:Vector3=belt_base+Z*.35*s
-		b.beam(a,a+step*12.,.068,.082,amber)
-		b.beam(a-UP*.39,a+step*12.-UP*.39,.068,.073,RUST)
+	for s:float in [-1.,1.]:
+		var a:=belt_base+Z*.35*s
+		b.beam(a,a+step*12.,.068,.082,OCHRE)
+		b.beam(a-UP*.318,a+step*12.-UP*.318,.072,.074,PLATE)
 		for i in 12:
 			var q:=a+step*i
-			b.beam(q,q+step-UP*.39,.049,.05,amber if i%2 else RUST)
-			b.beam(q-UP*.39,q+step,.042,.05,TIN)
+			Shop._strut(b,q,q+step-UP*.318,.048,RUST)
+			Shop._strut(b,q-UP*.318,q+step,.043,TIN)
 			if i in [3,8]:
 				var foot:=Vector3(q.x,0,q.z)
-				b.beam(foot,q,.135,.124,IRON)
-				b.box(foot+UP*.096,Vector3(.31,.225,.29),PLATE)
-	# One shared mobile chalk load, tracking the deck at a fixed pitch.
+				b.beam(foot,q,.107,.102,IRON)
+				b.box(foot+UP*.096,Vector3(.308,.215,.294),PLATE)
+				Shop._strut(b,foot+UP*.15,q-UP*.39-Z*.706*s,.047,COLD)
+			if i%2:
+				Shop._disk(b,q+Z*.041*s,Z*s,.072,IRON,8)
+				Shop._disk(b,q+Z*.049*s,Z*s,.038,DUST,7)
+	var start:=belt_base+step*.689-Z*.564-UP*.159
+	var end:=belt_base+step*9.93-Z*.563-UP*.159
+	_walk(start,end,.365)
+	_railings(start-Z*.158,end-Z*.158,6,.644)
+	_ladder(belt_base+step*3.-Z*.729-UP*.992,X*.146,.99)
+	Shop._strut(b,p-X*.424+Z*.64+UP*1.439,p+X*.114+Z*.899+UP*1.467,.083,IRON)
+	Shop._strut(b,p+X*.694+Z*.789+UP*1.439,p+X*.114+Z*.899+UP*1.467,.083,IRON)
+	_tag(p+X*.115+Z*.916+UP*1.47,.355,"K2",REPAIR)
+	# A shared moving load follows exactly the same pitch and phase on
+	# each run. Crushed fragments leave an uneven line against the belt.
 	var item:=Batch.new()
-	item.block(Vector3.ZERO,Vector3(.28,.19,.39),.075,chalk)
-	item.block(Vector3(-.06,.106,.05),Vector3(.14,.112,.19),.032,IVORY)
+	var crust:=item.rim(UP*.097,.115,.176,.061,.13)
+	for j in crust.size():
+		crust[j].y+=.048*sin(2.43*j)
+	item.band(item.rim(-UP*.116,.176,.196,.036,-.154),crust,slate)
+	item.cap(crust,chalk)
+	item.block(X*.059+UP*.099+Z*.048,Vector3(.14,.094,.164),.031,IVORY,.229)
 	var load_model:=item.finish("Limestone")
 	for i in 7:
 		var piece:MeshInstance3D=load_model if i==0 else load_model.duplicate()
@@ -477,14 +584,26 @@ func _crusher(p:Vector3):
 	for k in 6:
 		var a:=p+UP*1.47+Z*.637+X*(k-2.5)*.31
 		b.beam(a,a+UP*.64+Z*.266+X*(k-2.5)*.142,.066,.051,PLATE)
+	# Bolted wear plates along the hopper and a folded access flap on
+	# its west cheek. Keep the moving flywheel faces unobstructed.
+	Shop._turn(b,p+Vector3(.914,.299,-.464),UP,[[0,.079],[1.291,.067]],[IRON],7)
+	_ladder(p-X*1.307+Z*.084,Z*.173,1.739)
+	_tag(p+UP*1.838+Z*.839,.409,"C3",PLATE)
+	for s:float in [-1.,1.]:
+		var cheek:=p+Vector3(.837*s,1.807,.812)
+		Shop._face(b,cheek,X*.309,UP*.222+Z*.087,IRON)
+		_type_stripes(cheek+Z*.021,X*.289,UP*.154+Z*.068)
+		var hood:=p+Vector3(.54*s,1.34,1.044)
+		Shop._face(b,hood,X*.526,Z*.207-UP*.051,RUST)
+	Shop._rib(b,p+UP*.844-Z*.76,X*.87,UP*.301,PLATE,9)
 	var fly:=Batch.new()
-	fly.pipe(Vector3.ZERO,Z*.21,.5,INK,12)
-	fly.pipe(Z*.21,Z*.253,.431,amber,12)
-	fly.pipe(Z*.253,Z*.264,.328,RED,12)
-	for k in 6:
-		var tip:=X.rotated(Z,TAU*k/6.)
-		fly.beam(Z*.295,tip*.383+Z*.295,.073,.106,amber)
-	fly.pipe(Z*.24,Z*.407,.137,IRON)
+	Shop._turn(fly,Vector3.ZERO,Z,[[0,.448],[.19,.451],[.246,.419],[.251,.343],[.047,.344]],
+		[SOOT,TIN,OCHRE,PLATE],18,false)
+	for k in 7:
+		var tip:=X.rotated(Z,TAU*k/7.)
+		Shop._strut(fly,Z*.213,tip*.389+Z*.22,.071,OCHRE)
+		Shop._disk(fly,tip*.379+Z*.256,Z,.021,DUST,5)
+	Shop._turn(fly,Z*.11,Z,[[0,.147],[.17,.123],[.189,.069]],[IRON,COLD],10)
 	var casting:=fly.finish("Flywheel")
 	for i in 2:
 		var wheel:MeshInstance3D=casting if i==0 else casting.duplicate()
@@ -512,12 +631,17 @@ func _settling_pond(p:Vector3):
 	for j in 26:
 		var a:=p+X*rng.randf_range(-1.31,1.)+Z*rng.randf_range(-.52,.91)+UP*(.041+.0007*j)
 		b.line(a,a+X*rng.randf_range(.09,.48)+Z*.01,.045,_pick([sky,VERDIGRIS,MOSS]))
-	for side in [-1.,1.]:
+	for side:float in [-1.,1.]:
+		var lip:=p+UP*.216+Z*1.71*side
+		for i in 8:
+			var at:=lip+X*(i-3.5)*.536
+			Shop._face(b,at,X*.255,-Z*.129,COLD if i%3 else slate)
+			Shop._face(b,at+UP*.005-X*.101,X*.024,-Z*.123,IRON)
 		var anchor:Vector3=p+Z*1.625*side
 		for j in 6:
 			var post:=anchor+X*.747*(j-2.5)
-			b.pipe(post,post+UP*.6,.036,IRON)
-			b.pipe(post+UP*.5,post+UP*.65,.044,amber)
+			Shop._strut(b,post,post+UP*.65,.061,IRON)
+			Shop._strut(b,post+UP*.55,post+UP*.665,.067,OCHRE)
 		b.beam(anchor-X*1.9+UP*.55,anchor+X*1.9+UP*.55,.056,.065,RUST)
 	# Sluice and two overflow flanges at the western end.
 	var at:=p-X*2.46-Z*.26
@@ -529,54 +653,87 @@ func _settling_pond(p:Vector3):
 		b.pipe(from+X*1.14+UP*.095,from+X*1.14-UP*.39,.15,slate)
 		glow.pipe(from+X*1.14-UP*.39,from+X*1.14-UP*.705,.063,Color(sky,.54))
 		glow.pool(from+X*1.14-UP*.682,Vector2(.49,.27),Color(sky,.71))
+	var pier:=p+X*1.116+Z*1.521+UP*.357
+	_walk(pier,pier-Z*1.249,.435)
+	for s:float in [-1.,1.]:
+		_railings(pier+X*.204*s,pier+X*.204*s-Z*1.234,3,.549)
+		Shop._strut(b,pier+X*.192*s-Z*1.154,pier+X*.192*s-Z*1.157-UP*.349,.073,IRON)
+	Shop._rib(b,at+UP*.511+Z*.521,X*.267,UP*.206,TIN,5)
+	Shop._seal(b,at+UP*.964,X*.256,-Z*.281)
 	_lamp(p+X*2.3-Z*1.16,1.36)
 
 func _gantry(p:Vector3):
-	# Rail crane, dog-leg boom and a two-rope grab kept over the apron.
-	var pad:=p+X*.68+Z*.183
-	for s in [-1.,1.]:
-		var tie:Vector3=p+X*.704*s+X*.65
-		b.beam(tie-Z*1.61,tie+Z*1.61,.135,.146,TIN)
-		b.beam(tie-Z*.85+UP*.22,tie+Z*.85+UP*.22,.27,.34,INK)
-	b.block(pad+UP*.417,Vector3(1.98,.391,1.76),.162,RUST)
-	b.pipe(pad+UP*.62,pad+UP*.884,.75,INK,12)
-	b.block(pad+UP*1.08,Vector3(2.22,.48,1.67),.17,amber)
-	b.block(pad+UP*1.66+X*.258,Vector3(1.09,.83,1.51),.078,RUST)
-	b.block(pad+UP*1.829+X*.244,Vector3(1.14,.46,1.545),.066,INK)
-	b.block(pad+UP*2.131+X*.22,Vector3(1.37,.18,1.72),.09,amber)
-	for j in 3:
-		var pane:=pad+X*(.285+.302*(j-1))+UP*1.826+Z*.781
-		b.box(pane,Vector3(.226,.291,.026),slate)
-		b.box(pane+UP*.091+Z*.021,Vector3(.205,.062,.014),sky)
-		b.box(pad-X*.24+X*.197*j+Z*.852+UP*1.079,Vector3(.117,.272,.04),INK)
-	for j in 4:
-		var top:=pad+X*.22-Z*(j-1.5)*.31+UP*2.22
-		b.beam(top-X*.66,top+X*.66,.061,.053,RUST)
-	var foot:=pad-X*.81+UP*1.15
-	var tip:=pad-X*2.17+UP*3.73-Z*.19
-	var spur:=X*.411+UP*.147
-	for s in [-1.,1.]:
-		var a:Vector3=foot+Z*.341*s
-		var end:Vector3=tip+Z*.195*s
-		b.beam(a,end,.091,.13,amber)
-		b.beam(a+spur,end+spur,.089,.11,RUST)
+	# Narrow-gauge material crane. Establish a true wheelbase, jib root,
+	# rear ballast and the open space between the ropes and the boom.
+	var pad:=p+X*.681+Z*.104
+	for i in 7:
+		var sleeper:=pad+Z*(i-3)*.46
+		Shop._face(b,sleeper+UP*.021,X*.913,-Z*.071,PLATE)
+	for s:float in [-1.,1.]:
+		var rail:=pad+X*.709*s
+		b.beam(rail-Z*1.598+UP*.068,rail+Z*1.603+UP*.068,.103,.093,TIN)
+		b.beam(rail-Z*.878+UP*.326,rail+Z*.883+UP*.326,.21,.137,IRON)
+		for z:float in [-.677,.677]:
+			var wheel:=rail+Z*z+UP*.248
+			Shop._turn(b,wheel-X*.121,X,[[0,.134],[.219,.138],[.246,.095]],[SOOT,TIN],10)
+	b.block(pad+UP*.468,Vector3(1.926,.237,1.74),.128,IRON)
+	Shop._turn(b,pad,UP,[[.581,.71],[.652,.74],[.798,.686]],[TIN,RUST],14)
+	Shop._panel(b,pad+UP*1.007,X*1.091,-Z*.907,.228,Color("9f6639"))
+	var deck:=pad+UP*1.023
+	for i in 9:
+		Shop._face(b,deck+Z*(i-4)*.184,X*.967,-Z*.084,PLATE if i%2 else COLD)
+	var seat:=deck+X*.122+Z*.397
+	Shop._panel(b,seat+UP*.984,X*.483,-Z*.424,.958,BRICK)
+	for i in 3:
+		var pane:=seat+X*(i-1)*.281+UP*.626+Z*.432
+		Shop._face(b,pane,X*.133,UP*.266,SOOT)
+		Shop._face(b,pane+Z*.01,X*.113,UP*.239,Color("405558"))
+		b.triangle(pane-X*.106+UP*.229+Z*.016,pane+X*.111+UP*.229+Z*.016,pane-X*.097+UP*(.021+.046*i)+Z*.016,Color("96a69d"))
+		Shop._face(b,pane-UP*.401,X*.038,UP*.093-X*.035,IRON)
+	var roof:=seat+UP*1.034
+	Shop._panel(b,roof,X*.579,-Z*.529,.081,OCHRE)
+	Shop._face(b,roof+UP*.007-X*.246,X*.067,-Z*.512,IVORY)
+	Shop._stamp(b,roof+X*.151+UP*.008,X*.204,-Z*.188,"04")
+	for i in 4:
+		var slot:=roof-X*.409+Z*(i-1.5)*.164
+		Shop._face(b,slot+UP*.012,X*.063,-Z*.042,PLATE)
+	var counterweight:=deck+X*.77-Z*.355
+	Shop._panel(b,counterweight+UP*.449,X*.272,-Z*.431,.451,TIN)
+	Shop._rib(b,counterweight+UP*.227+Z*.438,X*.259,UP*.197,IRON)
+	_type_stripes(counterweight+UP*.454,X*.239,-Z*.37)
+	_ladder(pad+X*.831+Z*.91,X*.142,1.007)
+	_railings(deck-X*.799-Z*.882,deck+X*.711-Z*.882,3,.591)
+	var foot:=deck-X*.797+UP*.18
+	var tip:=pad-X*2.166+UP*3.686-Z*.148
+	var spur:=X*.406+UP*.172
+	var sheave:=tip+spur*.471
+	for s:float in [-1.,1.]:
+		var a:=foot+Z*.317*s
+		var end:=tip+Z*.19*s
+		b.beam(a,end,.081,.114,OCHRE)
+		b.beam(a+spur,end+spur,.072,.084,BRICK)
 		for j in 6:
 			var lo:=a.lerp(end,j/6.)
 			var hi:=a.lerp(end,(j+1)/6.)
-			b.beam(lo,hi+spur,.068,.065,RUST)
-			b.beam(lo+spur,hi,.052,.054,amber)
-		var abutment:Vector3=pad+X*.71+Z*.66*s+UP*2.2
-		b.pipe(abutment,end+spur,.03,INK)
-		b.pipe(end,end-UP*2.591,.027,IRON)
-	b.pipe(tip-Z*.32,tip+Z*.32,.21,INK)
-	b.pipe(tip+Z*.32,tip+Z*.36,.133,amber)
-	var hook:=tip-UP*2.62
-	b.block(hook,Vector3(.56,.33,.83),.08,IRON)
-	for s in [-1.,1.]:
-		var joint:Vector3=hook+X*.46*s-UP*.31
-		b.beam(hook,joint,.71,.184,RUST)
-		b.beam(joint,hook-UP*.61+X*.061*s,.76,.137,amber)
-	_lamp(pad+X*.96+Z*.73,1.8)
+			Shop._strut(b,lo,hi+spur,.052,PLATE)
+			Shop._strut(b,lo+spur,hi,.043,OCHRE)
+			Shop._strut(b,lo,lo+spur,.047,TIN)
+		Shop._strut(b,end,end+spur,.072,IRON)
+		Shop._strut(b,a,deck-X*.519+Z*.349*s,.131,IRON)
+		Shop._disk(b,a+Z*.06*s,Z*s,.098,TIN)
+		var rear:=deck+X*.646+UP*1.131+Z*.651*s
+		Shop._strut(b,rear,deck+X*.839+Z*.656*s,.067,TIN)
+		Shop._strut(b,rear,end+spur,.028,SOOT)
+		Shop._strut(b,sheave+Z*.184*s,sheave+Z*.184*s-UP*2.571,.024,IRON)
+	Shop._turn(b,sheave-Z*.248,Z,[[0,.143],[.458,.141],[.494,.127],[.503,.079]],[INK,TIN,OCHRE],11)
+	var hook:=sheave-UP*2.583
+	b.block(hook,Vector3(.448,.227,.566),.064,IRON)
+	for s:float in [-1.,1.]:
+		var joint:=hook+X*.424*s-UP*.274
+		b.beam(hook,joint,.481,.112,BRICK)
+		b.beam(joint,hook-UP*.576+X*.051*s,.537,.113,OCHRE)
+		Shop._disk(b,joint+Z*.269,Z,.069,TIN)
+	_lamp(pad+X*.906+Z*.779,1.682)
 
 func _service():
 	_crusher(origins.crusher)
@@ -589,7 +746,13 @@ func _service():
 	var plant:Vector3=origins.slaker
 	b.fence(plant-X*2.831-Z*1.316,plant+X*3.126-Z*1.392,5)
 	var taps:=b.feed([plant+X*3.199-Z*1.166,plant+X*1.088+Z*2.967,plant+X*.727+Z*6.619])
-	b.bay(Vector3(19.131,-.076,9.699),[TIN,PLATE,TIN,DUST,TIN,TIN,RUST])
+	var shed:=Vector3(19.131,-.076,9.699)
+	b.bay(shed,[TIN,PLATE,TIN,DUST,TIN,TIN,RUST])
+	_tag(shed+Vector3(-.922,1.262,1.043),.335,"02",REPAIR)
+	Shop._case(b,shed+Vector3(.21,.243,.749),.25,.158,.336,PLATE)
+	var drain:=shed+Vector3(1.806,.04,1.017)
+	Shop._strut(b,drain,drain+UP*1.376,.069,RUST)
+	Shop._strut(b,drain+UP*1.362,drain+UP*1.378-X*3.633,.07,TIN)
 	b.supply(plant+X*1.103+Z*1.34+UP*.382,Vector3(22.754,.294,6.907),.103,-.064)
 	b.supply(Vector3(22.754,.294,6.907),Vector3(21.018,.302,9.533),.103,-.064)
 	b.fence(Vector3(15.31,-.052,11.051),Vector3(17.447,-.073,11.254),2)
@@ -618,60 +781,109 @@ func _stack(p:Vector3) -> void:
 # Return lines join the safety-coloured mixing columns beyond
 # the basin. Overflow pipes discharge back across its retaining wall.
 func _slaker(p:Vector3) -> void:
-	b.block(p+UP*.098,Vector3(6.87,.21,2.97),.34,slate)
+	# Three plate-built blend hoppers. The older vat sits proud of two
+	# shorter replacements. A single deck serves all three outlets.
+	b.block(p+UP*.083,Vector3(6.82,.213,2.99),.211,slate)
+	for i in 8:
+		Shop._face(b,p+UP*.198+X*(i-3.5)*.794,X*.39,-Z*1.416,TIN if i%3 else DUST)
 	for i in 3:
-		var base:=p+X*2.08*(i-1)+UP*.18
-		var h:=2.61 if i==0 else 2.07
-		b.pipe(base,base+UP*.65,.41,PLATE,12,.94)
-		b.pipe(base+UP*.65,base+UP*h,.927,DUST,12)
-		b.pipe(base+UP*h,base+UP*(h+.38),.966,VERDIGRIS,12,.329)
-		b.pipe(base+UP*(h+.38),base+UP*(h+.54),.23,IRON)
-		for y in [.61,.79,1.37,h-.09]:
-			var ring:Vector3=base+UP*y
-			b.pipe(ring,ring+UP*.108,.972,RUST if y==1.37 else TIN,12)
-		for side in [-1,1]:
-			var post:Vector3=base+X*.62*side+Z*.63
-			b.beam(post,post+UP*.7,.132,.135,IRON)
-		# Dust cakes on the upper ring. Rust in the seam runs down to the next one.
-		for j in 6:
-			var radial := Z.rotated(UP,(j-3)*PI/6.)
-			var left := radial.cross(UP)
-			var start := base+UP*1.374+radial*.907
-			var drip := start-UP*(.19+.225*absf(cos(i+j*1.74)))
-			b.triangle(start-left*.093,start+left*.054,drip,RUST)
-			b.triangle(start+left*.063,start+left*.09,drip+left*.077,PLATE)
-		for j in (i+1):
-			var dash:=base+UP*1.79+Z*.931+X*.17*(j-i*.5)
-			b.box(dash,Vector3(.102,.33,.054),RED)
-		var pipe:=base+UP*.43
-		b.pipe(pipe,pipe+Z*1.34,.106,IRON)
+		var base:=p+X*2.079*(i-1)+UP*.205
+		var h:float=[2.592,2.021,2.186][i]
+		var paint:Color=[DUST,Color("89968d"),Color("928d79")][i]
+		Shop._turn(b,base,UP,[[0,.266],[.191,.315],[.633,.903],[.714,.91],[1.293,.907],
+			[1.372,.912],[h-.144,.907],[h,.919]],[IRON,PLATE,COLD,paint,REPAIR,paint.darkened(.083),TIN],22)
+		for lift:float in [.641,1.329,h-.067]:
+			var ring:=base+UP*lift
+			Shop._turn(b,ring,UP,[[0,.935],[.061,.932],[.071,.921]],[RUST if lift==1.329 else IRON,COLD],20,false)
+		_weep(base+UP*1.372,.923,10,.476)
+		for j in 7:
+			var normal:=Z.rotated(UP,(j-3)*.421)
+			var at:=base+normal*.912
+			Shop._strut(b,at+UP*.714,at+UP*(h-.14),.022,COLD if j!=4 else RUST)
+		_lid(base+UP*h,.957,VERDIGRIS if i!=1 else COLD)
+		for s:float in [-1.,1.]:
+			var foot:=base+X*.585*s+Z*.485
+			Shop._strut(b,foot,foot+UP*.717,.138,IRON)
+			Shop._strut(b,foot,X*.218*s+base+UP*.511+Z*.641,.057,TIN)
+		_tag(base+UP*(h-.405)+Z*.969,.368,"S"+str(i+1),REPAIR if i!=2 else PLATE)
+		b.pipe(base+UP*.412,base+UP*.412+Z*1.336,.096,REPAIR)
+		_flange(base+UP*.412+Z*.841,Z,.136,RUST)
+		var trunk:=base+UP*(h+.356)+Z*.072
+		var tie:=trunk+UP*.315
+		Shop._turn(b,trunk,UP,[[0,.083],[.334,.079]],[IRON],9)
+		b.pipe(tie,tie-Z*.932,.069,VERDIGRIS)
+		b.pipe(tie-Z*.919,base+UP*1.42-Z*.931,.073,TIN)
+	var front:=p+UP*.721+Z*1.118
+	_walk(front-X*3.14,front+X*3.195,.392)
+	_railings(front-X*3.131+Z*.187,front+X*3.156+Z*.187,8,.528)
+	for i in 6:
+		var q:=front+X*(i-2.5)*1.172
+		Shop._strut(b,q-UP*.562,q,.071,IRON)
+	_ladder(p+X*3.122+UP*.188-Z*.081,Z*.197,2.294)
+	var high:=p-Z*1.127+UP*2.31
+	_walk(high-X*2.618,high+X*3.117,.433)
+	_railings(high-X*2.624-Z*.193,high+X*3.117-Z*.193,6,.695)
+	_walk(high+X*3.106,high+X*3.131+Z*.913,.36)
+	for i in 3:
+		Shop._strut(b,high+X*2.07*(i-1)-UP*2.19,high+X*2.07*(i-1),.093,PLATE)
 	b.supply(p+X*2.32+Z*1.34+UP*.61,p-X*5.42+Z*1.34+UP*.61,.145,.0,VERDIGRIS)
 	var elbow:=p-X*5.42+Z*1.34+UP*.61
 	b.pipe(elbow,elbow-Z*2.59,.145,VERDIGRIS)
 	b.pipe(elbow-Z*2.59,elbow-Z*2.59-UP*.59,.145,IRON)
 	_lamp(p-X*3.31+Z*1.15,1.37)
 
-# A pair of clinker cooling drums on a common cradle. The two discharge
-# ends run at different heights to fit the narrow bench by the depot.
+# Two air-cooled clinker drums. Shell ties and casting bands sit proud
+# of the rust. The water return tucks behind the open end of each drum.
 func _duct(p:Vector3) -> void:
 	for row in 2:
 		var a:=p-X*2.95+Z*1.12*(row-.5)+UP*.74
 		var d:=X*5.88+UP*(.51-.27*row)
-		b.pipe(a,a+d,.472,PLATE if row else RUST,12)
-		for j in 9:
-			var ring:=a+d*(.048+.114*j)
-			b.pipe(ring,ring+d*.02,.531,TIN if j%3 else INK,12)
-			if j%3==0:
+		var axis:=d.normalized()
+		var up:=Z.cross(axis)
+		var colour:=PLATE if row else BRICK
+		Shop._turn(b,a,axis,[[0,.391],[.164,.469],[1.224,.483],[2.391,.479],[3.481,.471],[4.697,.483],
+			[5.717,.475],[5.916,.401],[6.046,.359],[6.047,.251],[5.917,.244]],
+			[IRON,colour,colour.lightened(.073),RUST,colour,colour.lightened(.044),TIN,PLATE,SOOT,IRON],18)
+		Shop._disk(glow,a+axis*5.94,axis,.244,FIRE,14)
+		glow.pool(a+d+Z*.401,Vector2(1.02,.571),Color(FIRE,.34))
+		for j in 6:
+			var ring:=a+d*(.068+.174*j)
+			_flange(ring,axis,.507,IRON if j%2 else COLD)
+			if j%2==0:
 				var foot:=Vector3(ring.x,0,ring.z)
-				b.box(foot+UP*ring.y*.28,Vector3(.35,ring.y*.61,1.),slate)
-		b.pipe(a+d,a+d+X*.16,.396,INK,12)
-		glow.pipe(a+d+X*.16,a+d+X*.18,.228,FIRE,12)
-		glow.pool(a+d+Z*.41,Vector2(1.27,.72),Color(FIRE,.56))
-	for side in [-1,1]:
-		var vent:Vector3=p+X*side*1.27-Z*.55+UP*.64
-		b.pipe(vent,vent+UP*1.86,.191,TIN)
-		b.pipe(vent+UP*1.75,vent+UP*1.86,.234,amber)
-		b.pipe(vent+UP*1.86,vent+UP*1.89,.191,INK)
+				b.block(foot+UP*.113,Vector3(.426,.263,.921),.047,slate)
+				for side:float in [-1.,1.]:
+					Shop._strut(b,foot+Z*.406*side+UP*.214,ring+Z*.337*side-UP*.293,.114,IRON)
+		for j in 5:
+			var radial:=up.rotated(axis,-.903+.589*j)
+			Shop._strut(b,a+axis*.179+radial*.478,a+axis*5.668+radial*.476,.027,TIN if j==2 else PLATE)
+		for j in 8:
+			var edge:=a+axis*(.255+j*.657)+up*.49
+			b.triangle(edge,edge+axis*.357,edge+axis*.218+Z*.071,BRICK if j%3 else COLD)
+		var casing:=a+axis*3.421
+		Shop._turn(b,casing,axis,[[0,.532],[.156,.532]],[IRON],16,false)
+		for j in 11:
+			var at:=casing+up.rotated(axis,-1.36+.27*j)*.536
+			Shop._strut(b,at,at+axis*.156,.049,COLD)
+	for side:float in [-1.,1.]:
+		var vent:=p+X*side*1.27-Z*.55+UP*.64
+		Shop._turn(b,vent,UP,[[.474,.221],[.687,.219],[.771,.139],[1.632,.134],[1.727,.182],[1.776,.182],[1.78,.123]],
+			[PLATE,IRON,TIN,IRON,OCHRE,SOOT],11)
+		var tip:=vent+UP*1.785
+		for k:float in [-1.,1.]:
+			Shop._strut(b,tip+k*X*.131,tip+k*X*.131+UP*.146,.021,IRON)
+		Shop._turn(b,tip,UP,[[.115,.24],[.205,.029]],[BRICK],10)
+	var sidecar:=p+Z*1.026+UP*.391
+	_walk(sidecar-X*2.734,sidecar+X*2.791,.343)
+	_railings(sidecar-X*2.732+Z*.117,sidecar+X*2.796+Z*.117,6,.651)
+	for k in 5:
+		var toe:=sidecar+X*(k-2)*1.2
+		Shop._strut(b,toe-UP*.434,toe,.084,IRON)
+	_type_stripes(p+X*1.632+Z*.54+UP*1.479,X*.312,Z*.106)
+
+func _type_stripes(a:Vector3,w:Vector3,h:Vector3):
+	for j in 3:
+		Shop._face(b,a+w*(j-1)*.478,w*.114,h+w*.158,IVORY if j==0 else OCHRE)
 
 # The switch house watches both rims of the cut. A continuous row of
 # windows and a traversing access stair distinguish it from a depot.
@@ -693,12 +905,40 @@ func _switch_house(p:Vector3) -> void:
 		b.box(front+UP*1.146,Vector3(.158,.178,.131),DUST)
 	b.pump_motor(p-X*1.631+Z*1.492)
 	b.fence(p-X*.56+Z*1.477,p+X*1.409+Z*1.443,2)
+	# Salt-streaked glazing in individual timber rebates. Three lamps remain
+	# lit at the dispatch desk. The stairs turn beside the loading shutter.
 	for j in 9:
-		var window:=p+X*(.445*(j-4)-.37)+Z*1.155+UP*1.8
-		b.box(window,Vector3(.394,.555,.069),LAMP if j in [4,5,6] else VERDIGRIS)
-	for j in 6:
-		var step:=p+X*(3.11-.17*j)+Z*1.34+UP*(.11+.19*j)
-		b.box(step,Vector3(.187,.174,.58),TIN)
+		var window:=p+X*(.443*(j-4)-.376)+Z*1.156+UP*1.794
+		Shop._face(b,window,X*.213,UP*.317,Batch.TIMBER)
+		var colour:=LAMP.darkened(.226) if j in [4,5,6] else Color("394a4b")
+		Shop._face(b,window+Z*.011,X*.183,UP*.279,colour)
+		var a:=window+Z*.018+UP*.262
+		b.triangle(a-X*.171,a+X*.176,a-X*.171-UP*(.127+.108*cos(j*1.69)),IVORY if j==4 else COLD)
+		Shop._face(b,window+Z*.026+UP*.11,X*.178,UP*.016,IRON)
+	var sill:=p+Vector3(-.368,1.469,1.203)
+	b.beam(sill-X*2.099,sill+X*2.088,.169,.083,Batch.TIMBER)
+	var rooflight:=ridge+Z*.596+X*.966
+	var slope:=Z*.298-UP*.087
+	Shop._panel(b,rooflight-UP*.039,X*.711,-slope,.116,PLATE)
+	for i in 4:
+		var pane:=rooflight-UP*.021+X*(i-1.5)*.331
+		Shop._face(b,pane,X*.146,-slope*.912,Color("465862"))
+		Shop._face(b,pane+UP*.012-slope*.412,X*.143,-slope*.247,Color("a6b9b6"))
+	var roof_sign:=ridge-X*.934+Z*.828-UP*.143
+	Shop._face(b,roof_sign,X*.793,-slope*1.072,REPAIR)
+	Shop._stamp(b,roof_sign+UP*.013,X*.609,-slope*.699,"L K  02")
+	_railings(p+Vector3(-.674,1.245,1.325),p+Vector3(1.635,1.245,1.325),4,.48)
+	Shop._rib(b,p+Vector3(.611,.516,1.212),X*.842,UP*.502,COLD,14)
+	Shop._case(b,p+Vector3(1.678,.034,1.442),.23,.164,.34,PLATE)
+	var start:=p+Vector3(3.109,.074,1.41)
+	var end:=p+Vector3(1.846,1.241,1.41)
+	_railings(start+Z*.24,end+Z*.24,3,.514)
+	for j in 7:
+		var step:=start.lerp(end,(j+.54)/7.)
+		b.box(step,Vector3(.216,.089,.496),TIN)
+		Shop._face(b,step+UP*.047+X*.068,X*.032,-Z*.221,OCHRE if j%3==0 else DUST)
+	for s:float in [-1.,1.]:
+		Shop._strut(b,start+Z*.181*s,end+Z*.181*s,.09,PLATE)
 	var mast:=p-X*1.61+UP*2.33
 	b.pipe(mast,mast+UP*1.93,.061,RUST)
 	glow.box(mast+UP*1.94,Vector3(.147,.138,.138),FIRE)
@@ -723,47 +963,50 @@ func _depot(p:Vector3):
 	for side in [-1,1]:
 		_lamp(line+n*1.194*side,.86)
 	var body:=p-X*.89
-	b.block(body+UP*.243,Vector3(2.04,.53,2.47),.291,IRON)
-	for side in [-1,1]:
-		var a:Vector3=body+Z*.759*side
-		b.beam(a-X*.69+UP*.42,a-X*.624+UP*1.24,.159,.131,RUST)
-		b.beam(a+X*.69+UP*.42,a+X*.624+UP*1.24,.159,.131,RUST)
-		b.beam(a-X*.69+UP*.49,a+X*.624+UP*1.22,.096,.115,TIN)
-	b.pipe(body+UP*1.18,body+UP*3.,1.04,blue,16)
-	for h in [1.12,1.36,2.79,3.01]:
-		var a:Vector3=body+UP*h
-		b.pipe(a,a+UP*.082,1.107,IRON,16)
-		b.pipe(a+UP*.062,a+UP*.11,1.099,IVORY,16)
-	var roof:=body+UP*3.114
-	b.pipe(roof,roof+UP*.306,1.144,VERDIGRIS,16,.451)
-	b.pipe(roof+UP*.267,roof+UP*.404,.39,IRON,12)
-	b.pipe(roof+UP*.404,roof+UP*.45,.3,TIN,12)
-	# Relief pipe and handwheel over the supply manifold.
-	var elbow:=body-X*1.206+UP*.63
-	b.pipe(elbow,elbow+X*.731,.177,blue)
-	b.pipe(elbow-UP*.17,elbow+UP*1.5,.176,blue)
-	b.pipe(elbow+UP*1.464,elbow+X*.419+UP*1.464,.184,blue)
-	for h in [.02,.43,1.29]:
-		var a:Vector3=elbow+UP*h
-		b.pipe(a,a+UP*.105,.213,IVORY)
-	for i in 8:
-		var a:=body+X*.838+Z*.881+UP*(1.13+i*.236)
-		b.beam(a-X*.136,a+X*.136,.058,.042,amber)
-	for s in [-1.,1.]:
-		var a:Vector3=body+X*(.838+s*.136)+Z*.881+UP*1.13
-		b.pipe(a,a+UP*1.8,.036,INK)
-	var panel:=body+UP*2.08+Z*1.38
+	b.block(body+UP*.104,Vector3(2.17,.246,2.42),.186,slate)
+	for s:float in [-1.,1.]:
+		var first:=body+Z*.698*s
+		for t:float in [-1.,1.]:
+			var toe:=first+X*.759*t
+			b.block(toe+UP*.343,Vector3(.327,.297,.323),.034,DUST)
+			Shop._strut(b,toe+UP*.36,first+X*.612*t+UP*1.241,.114,IRON)
+			Shop._strut(b,toe+UP*.452,first-X*.614*t+UP*1.164,.063,TIN if s>0 else PLATE)
+		b.beam(first-X*.952+UP*1.112,first+X*.949+UP*1.112,.177,.185,IRON)
+	# Raised tin tank. The banding doubles as the junction cover for the
+	# short return line to the mixing house.
+	Shop._turn(b,body,UP,[[1.134,.975],[1.211,1.053],[1.43,1.044],[1.964,1.04],[2.342,1.052],
+		[2.43,1.049],[2.876,1.04],[3.05,1.064]],[IRON,PLATE,blue,VERDIGRIS,IVORY,blue,REPAIR],26)
+	for h:float in [1.216,1.485,2.325,2.962]:
+		Shop._turn(b,body+UP*h,UP,[[0,1.073],[.06,1.075],[.074,1.052]],[IRON,COLD],24,false)
+	_weep(body+UP*2.956,1.055,9,.39)
+	_lid(body+UP*3.039,1.136,REPAIR)
+	var vent:=body+UP*3.337
+	Shop._turn(b,vent,UP,[[0,.144],[.184,.128],[.206,.168],[.239,.165]],[COLD,IRON,TIN],12)
+	var elbow:=body-X*1.197+UP*.58
+	b.pipe(elbow,elbow+X*.761,.136,blue)
+	b.pipe(elbow-UP*.26,elbow+UP*1.546,.138,blue)
+	b.pipe(elbow+UP*1.461,elbow+X*.409+UP*1.461,.14,blue)
+	for h:float in [.02,.471,1.212]:
+		_flange(elbow+UP*h,UP,.172,IVORY)
+	_ladder(body+X*.897+Z*.896+UP*.216,X*.146,2.926)
+	var plinth:=body+UP*3.046
+	_walk(plinth-X*.486+Z*1.073,plinth+X*1.092+Z*1.073,.302)
+	_railings(plinth-X*.489+Z*1.208,plinth+X*1.102+Z*1.208,3,.506)
+	for s:float in [-1.,1.]:
+		Shop._strut(b,plinth+X*.528*s+Z*1.199,plinth+X*.521*s+Z*.854-UP*.429,.052,PLATE)
+	var panel:=body+UP*2.09+Z*1.241
 	var rise:=Vector3(0,.661438,-.75)
 	var face:=Vector3(0,.75,.661438)
-	b.pipe(panel-face*.13,panel+face*.131,.683,INK,12)
-	b.pipe(panel+face*.132,panel+face*.168,.597,blue,12)
-	var drop:=panel+face*.215-rise*.125
-	glow.triangle(drop-X*.295,drop+X*.295,drop+rise*.61,sky)
-	for j in 8:
-		var a:=PI*j/8.
-		var next:=PI*(j+1)/8.
-		glow.triangle(drop,drop+(X*cos(a)-rise*sin(a))*.295,drop+(X*cos(next)-rise*sin(next))*.295,sky)
-	glow.pool(p+UP*.019,Vector2(2.74,2.37),Color(sky,.21))
+	Shop._panel(b,panel,X*.641,rise*.582,.116,IRON,.288)
+	Shop._panel(b,panel+face*.017,X*.564,rise*.492,0.,REPAIR,.277)
+	var center:=panel+face*.046
+	glow.triangle(center-X*.247,center+rise*.352,center+X*.247,LAMP)
+	glow.quad(center-X*.247-rise*.055,center+X*.247-rise*.055,center+X*.18-rise*.245,center-X*.18-rise*.245,sky)
+	glow.triangle(center-X*.18-rise*.245,center+X*.18-rise*.245,center-rise*.316,sky)
+	for s:float in [-1.,1.]:
+		Shop._disk(b,center+X*.479*s,face,.038,DUST,6)
+		Shop._strut(b,panel+X*.442*s,panel+X*.441*s-Z*.424-UP*.376,.063,IRON)
+	glow.pool(p+UP*.019,Vector2(2.57,2.17),Color(sky,.143))
 
 func _rail():
 	# A narrow-gauge line beyond the playable boundary. Sleepers, ballast
@@ -772,7 +1015,13 @@ func _rail():
 	b.box(track-UP*.041,Vector3(62.,.072,1.45),INK)
 	for i in 107:
 		var p:=track+X*(.583*(i-53)+rng.randf_range(-.047,.064))+Z*rng.randf_range(-.041,.051)
-		b.box(p+UP*.038,Vector3(.174,.11,1.21),PLATE,rng.randf_range(-.053,.071))
+		var yaw:=rng.randf_range(-.053,.071)
+		var length:=Z.rotated(UP,yaw)*(.603+.046*cos(i*5.721))
+		Shop._face(b,p+UP*.096,X*.087,-length,PLATE if i%4 else Batch.PINE)
+		Shop._face(b,p+UP*.053+length,X*.089,UP*.043,Batch.TIMBER)
+		for s:float in [-1.,1.]:
+			Shop._face(b,p+UP*.101+Z*.385*s,X*.107,-Z*.107,IRON)
+		if i%3==1:Shop._face(b,p+UP*.105+Z*.493,X*.021,-Z*.02,DUST)
 		if i%17==7:
 			_lamp(p+Z*.72,.49)
 	for side in [-1.,1.]:
@@ -801,7 +1050,9 @@ func _rail():
 			train.cap(crust,DUST if j%2 else chalk)
 		for j in 3:
 			var q:=p+Z*.523+UP*.934+X*.39*(j-1)
-			train.box(q,Vector3(.166,.091,.034),IVORY)
+			Shop._face(train,q,X*.066,UP*.05+Z*.014-X*.024,OCHRE if j==1 else IVORY)
+		Shop._face(train,p+Z*.573+UP*1.194,X*.581,UP*.03,PLATE)
+		Shop._strut(train,p-X*.784+UP*.891+Z*.509,p-X*.784+UP*1.286+Z*.581,.046,IRON)
 	carts=train.finish("OreTrain")
 	add_child(carts)
 

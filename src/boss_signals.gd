@@ -74,17 +74,17 @@ static func _rake(layer, time: float) -> void:
 			for k in [-1,0,1]:
 				var tip: Vector2 = at+jet.orthogonal()*k*5.+jet*(pulse*9.-3.)
 				var tail: Vector2 = tip-jet*(14. if k==0 else 8.)
-				layer.draw_line(tail,tip,layer.INK,4)
-				layer.draw_line(tail,tip,layer.ICE,2)
+				layer.draw_line(tail,tip,layer.INK,4,true)
+				layer.draw_line(tail,tip,layer.ICE,2,true)
 		else:
 			# Three inward teeth match the rake. Actual chalk and crossed
 			# eyes only appear after the countdown resolves.
 			for width in [5,2]:
 				var ink: Color = layer.INK if width==5 else layer.GOLD
-				layer.draw_line(at-along*7,at+along*7,ink,width)
+				layer.draw_line(at-along*7,at+along*7,ink,width,true)
 				for k in [-1,0,1]:
 					var tip: Vector2 = at+along*k*6.
-					layer.draw_line(tip,tip-bank*8,ink,width)
+					layer.draw_line(tip,tip-bank*8,ink,width,true)
 
 
 static func magnet(e: Dictionary) -> Vector2:
@@ -101,10 +101,10 @@ static func _jack(layer, e: Dictionary, w: Dictionary, time: float) -> void:
 	for i in 17:
 		var u := i/16.
 		cable.append(start.lerp(end,u)+Vector2(0,32.*slack*u*(1.-u)))
-	layer.draw_polyline(cable,layer.INK,5)
-	layer.draw_polyline(cable,layer.EMBER,3)
+	layer.draw_polyline(cable,layer.INK,5,true)
+	layer.draw_polyline(cable,layer.EMBER,3,true)
 	for i in range(floori(time*12.)%4,16,4):
-		layer.draw_line(cable[i],cable[i+1],layer.LIGHT,2)
+		layer.draw_line(cable[i],cable[i+1],layer.LIGHT,2,true)
 	# Jaws close around the exact value plate, leaving the click target open.
 	for side in [-1,1]:
 		var corner := target+Vector2(side*(23.+6.*slack),5)
@@ -112,8 +112,8 @@ static func _jack(layer, e: Dictionary, w: Dictionary, time: float) -> void:
 		var top := corner-Vector2(0,14)
 		var bottom := corner+Vector2(0,14)
 		var jaw := PackedVector2Array([top-lip,top,bottom,bottom-lip])
-		layer.draw_polyline(jaw,layer.INK,5)
-		layer.draw_polyline(jaw,layer.GOLD,2)
+		layer.draw_polyline(jaw,layer.INK,5,true)
+		layer.draw_polyline(jaw,layer.GOLD,2,true)
 
 
 static func wake(e: Dictionary, u: float) -> PackedVector2Array:
@@ -133,6 +133,6 @@ static func _tug(layer, e: Dictionary, time: float) -> void:
 		var u := fmod(time*1.35+.5*i,1.)
 		var edge := wake(e,u)
 		var light := sin(PI*u)
-		layer.draw_polyline(edge,Color(layer.INK,.88*light),6)
-		layer.draw_polyline(edge,Color(layer.FOAM,light),3)
-		layer.draw_polyline(edge,Color(Color.WHITE,light),1)
+		layer.draw_polyline(edge,Color(layer.INK,.88*light),6,true)
+		layer.draw_polyline(edge,Color(layer.FOAM,light),3,true)
+		layer.draw_polyline(edge,Color(Color.WHITE,light),1,true)

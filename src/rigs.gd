@@ -22,7 +22,7 @@ var finish:=preload("res://src/traffic_paint.gd").new()
 var _zoom:=1.
 var dust := preload("res://src/ambient.gd").new()
 var sun:DirectionalLight3D
-var models := {}
+const PassWorks=preload("res://src/pass_works.gd")
 var _buggy_meshes := {}
 var instances := {}
 var pass_world:=Node3D.new()
@@ -104,6 +104,8 @@ var _flashes: Array[StandardMaterial3D] = []
 
 var _quality := 2
 var _moved := false
+var play_offset:=Vector2.INF
+const PLAY_ZOOM:=preload("res://src/surveyor.gd").PLAY_ZOOM
 
 func set_view(zoom:float,translation:Vector2):
 	if not stage_camera:return
@@ -117,16 +119,18 @@ func set_view(zoom:float,translation:Vector2):
 	var center:=(Vector2(640,360)-Map.ORIGIN-translation)/pixels
 	stage_camera.size=1280./pixels.x
 	stage_camera.position=Vector3(center.x,0.,center.y)+Vector3(0,.75,sqrt(1.-.75*.75))*35.
-	# The captured stage is valid for exactly one frustum. Restore the
-	# original geometry on the first movement and recapture only on fit.
-	if _moved!=(zoom!=1.):
-		_moved=zoom!=1.
+	# Cache only the two stable poses. Even a one-pixel pan must go back
+	# to live geometry. Never stretch a capture to cover a different view.
+	var moving:=not ((zoom==1. and translation==Vector2.ZERO) or (zoom==PLAY_ZOOM and translation==play_offset))
+	if _moved!=moving or (plate and not plate.matches(stage_camera)):
+		_moved=moving
 		set_quality(_quality)
 
 
 func set_quality(tier:int):
 	var changed:=tier!=_quality
 	_quality=tier
+	msaa_3d=Viewport.MSAA_4X if tier==2 else Viewport.MSAA_2X
 	finish.set_detail(tier)
 	if not stage_camera:return
 	# A change in Settings can expose previously unused slots. Fill them
@@ -139,16 +143,19 @@ func set_quality(tier:int):
 		dust.advance(_last_time)
 	var surface:MeshInstance3D=terrain.fixed_surface if not scenery else scenery.fixed_surface
 	if plate:
-		if not changed and not _moved and not sun.shadow_enabled and plate.source==surface and plate.resolution==size:return
+		if not changed and not _moved and not sun.shadow_enabled and plate.source==surface and plate.resolution==size and plate.matches(stage_camera):return
 		plate.source.show()
 		plate.hide()
 		plate.queue_free()
 		plate=null
 	if not _moved and not sun.shadow_enabled:
-		plate=StaticStage.new(surface,stage_camera,sun,size)
+		plate=StaticStage.new(surface,stage_camera,sun,size,msaa_3d)
 		world.add_child(plate)
 
 func _ready():
+	# Sample triangle coverage at the output pixel. Keep the orthographic
+	# world and colour grade at 1:1. No reconstruction or screen-space AA.
+	msaa_3d=Viewport.MSAA_4X
 	_setup(self,Vector2i(1280,720),Map.ORIGIN)
 	var shape:=_shadow_mesh()
 	contacts.multimesh=MultiMesh.new()
@@ -171,7 +178,7 @@ func _ready():
 		var model:Node3D
 		if item[0] in ["pole","wreck","boiler","valve","buoy","yard","derrick"]:
 			model = preload("res://src/scenery.gd").new()
-			model.make(item[0])
+			model.make(item[0],item[1].x)
 			container.add_child(model)
 		else:
 			model = spawn(item[0],container)
@@ -198,7 +205,10 @@ func _ready():
 	add_child(portraits)
 	_setup(portraits,Vector2i(1600+Final.PORTRAITS.size()*100,332),Vector2(600,66))
 	portraits.transparent_bg = true
-	portraits.render_target_update_mode = SubViewport.UPDATE_ONCE
+	# The atlas is a parking layout in logical coordinates. Only the cameras
+	# for visible cards capture it, at the physical size of their own card.
+	portraits.msaa_3d = Viewport.MSAA_4X
+	portraits.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	for i in Game.TYPES.size():
 		var type:String = Game.TYPES.keys()[i]
 		var model := spawn(type+"1",portraits)
@@ -253,6 +263,61 @@ static func _portrait(model:Node3D,slot:Rect2,yaw:float) -> void:
 	var offset := slot.get_center()-Vector2(600,66)-k*bounds.get_center()
 	model.position = Vector3(offset.x/32,0,offset.y/24)
 	model.scale *= k
+
+# One-shot orthographic view of the shared dry dock. The same framing serves
+# a tiny convoy tile, a result medal and the large field guide illustrations.
+class PortraitCell extends SubViewport:
+	var camera:=Camera3D.new()
+	var last_slot:=Rect2()
+
+	func _init(atlas:SubViewport):
+		world_3d=atlas.find_world_3d()
+		transparent_bg=true
+		msaa_3d=Viewport.MSAA_4X
+		render_target_update_mode=SubViewport.UPDATE_DISABLED
+		camera.environment=atlas.get_camera_3d().environment
+		camera.keep_aspect=Camera3D.KEEP_WIDTH
+		camera.projection=Camera3D.PROJECTION_ORTHOGONAL
+		add_child(camera)
+
+	func frame(atlas:SubViewport,slot:Rect2,pixels:Vector2i):
+		if slot==last_slot and pixels==size:return
+		last_slot=slot
+		size=pixels
+		var source:=atlas.get_camera_3d()
+		var unit:=source.size/atlas.size.x
+		var offset:=(slot.get_center()-Vector2(atlas.size)*.5)*unit
+		camera.transform=source.transform.translated_local(Vector3(offset.x,-offset.y,0))
+		camera.size=slot.size.x*unit
+		render_target_update_mode=SubViewport.UPDATE_ONCE
+
+# Cache a single texture for duplicate portraits at the same size. Release
+# hidden entries after drawing so visiting each roster or changing DPI cannot
+# leave a full multi-resolution sheet resident.
+class PortraitCache:
+	var cells:Dictionary[Vector4i,PortraitCell]={}
+	var used:={}
+
+	func draw(host:CanvasItem,atlas:SubViewport,slot:Rect2,box:Rect2,layout:Transform2D,density:float):
+		var area:=layout*box
+		var pixels:=Vector2i((area.size*density).round()).max(Vector2i.ONE)
+		var key:=Vector4i(int(slot.position.x),int(slot.position.y),pixels.x,pixels.y)
+		if not cells.has(key):
+			var cell:=PortraitCell.new(atlas)
+			host.add_child(cell)
+			cell.frame(atlas,slot,pixels)
+			cells[key]=cell
+		used[key]=true
+		var snapped:=Rect2((area.position*density).round()/density,Vector2(pixels)/density)
+		host.draw_texture_rect(cells[key].get_texture(),layout.affine_inverse()*snapped,false)
+
+	func finish():
+		if used.size()!=cells.size():
+			for key in cells.keys():
+				if not used.has(key):
+					cells[key].queue_free()
+					cells.erase(key)
+		used.clear()
 
 # Ground contact remains when directional shadows are disabled. Share the
 # same dark core across rigs and counteract pitch and banking by keeping
@@ -339,15 +404,10 @@ func spawn(key:String,container:Node=world,branch:=-1) -> Node3D:
 		return racer
 	if key=="boss" or key=="flag":
 		return preload("res://src/mainline.gd").spawn(key,container)
-	if not models.has(key):
-		models[key] = load("res://art/%s.glb" % key)
-	var model:Node3D = models[key].instantiate()
-	for part in model.find_children("*","MeshInstance3D",true,false):
-		for i in part.mesh.get_surface_count():
-			var mat = part.get_active_material(i)
-			if mat is StandardMaterial3D and not mat.vertex_color_use_as_albedo:
-				mat.vertex_color_use_as_albedo = true
-				mat.vertex_color_is_srgb = false
+	# Depot, pumpjack and wind pump retain their pivot names on both
+	# the active board and title. No embedded untextured GLB material.
+	assert(key in ["depot","pump","mill"])
+	var model:=PassWorks.new().build(key)
 	container.add_child(model)
 	return model
 
@@ -652,7 +712,7 @@ func sync(game: Game,time: float) -> void:
 		if scenery.has_method("occupancy"):scenery.occupancy(game.towers)
 	else:
 		dust.advance(time)
-		beam.rotation.z = sin(time*1.3)*.23
+		PassWorks.stroke(beam,time*1.3)
 		rotor.rotation.z = -time*1.3
 		buoy.position.y = .053+sin(time*2.8)*.035
 		buoy.rotation.z = cos(time*2.8)*.07

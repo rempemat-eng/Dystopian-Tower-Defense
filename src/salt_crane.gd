@@ -54,50 +54,138 @@ func _platform():
 		var p:Vector3=foot+Y*h
 		b.pipe(p,p+Y*.123,.685,INK,12)
 	b.pipe(foot+Y*1.321,foot+Y*1.433,.742,GOLD,12)
-	# Low-sided skip in front of the turntable.
+	# Riveted skip. Angle each cheek around the opening to keep a
+	# visible cavity under a suspended or partially discharged load.
 	var skip:=Z*.517
-	var low:=b.rim(skip-Y*.376,1.036,.473,.133,0.)
-	var rim:=b.rim(skip+Y*.51,1.253,.873,.139,0.)
-	b.band(low,rim,RUST)
-	b.cap(rim,INK)
-	for j in 3:
-		var p:=skip+Z*(.64+.102*j)+Y*(.19+.144*j)
-		b.beam(p-X*1.12,p+X*1.12,.133,.141,PLATE if j<2 else GOLD)
+	var foot_ring:=b.rim(skip-Y*.344,1.021,.517,.117,0.)
+	var rim:=b.rim(skip+Y*.538,1.258,.884,.155,0.)
+	var inner:=b.rim(skip+Y*.538,1.151,.779,.129,0.)
+	var trough:=b.rim(skip-Y*.191,.943,.427,.177,0.)
+	b.band(foot_ring,rim,RUST)
+	b.band(rim,inner,GOLD)
+	b.band(trough,inner,INK)
+	b.cap(trough,PLATE)
+	for j in 9:
+		var at:=skip+X*(.222*j-.898)-Y*.11+Z*.261*sin(j*2.51)
+		b.block(at,Vector3(.288,.217+.085*sin(j),.523),.057,RUST if j%3 else PLATE,j*.479)
+		if j%4==0:
+			b.pipe(at+Y*.122,at+Y*.18,.209,PLATE,8)
+			b.pipe(at+Y*.178,at+Y*.19,.109,INK,8)
+	var lip:=skip+Z*.891+Y*.509
+	b.beam(lip-X*1.081,lip+X*1.081,.052,.093,GOLD)
+	for j in 10:
+		var q:=lip-X*(1.021-.214*j)+Z*.032
+		b.quad(q-X*.014-Y*.044,q+X*.046+Y*.047,q+X*.148+Y*.047,q+X*.088-Y*.044,INK)
 	for i in 6:
-		var p:=skip+Y*.28+Z*1.01+X*(i-2.5)*.354
-		b.beam(p-X*.08-Y*.104,p+X*.08+Y*.104,.111,.139,INK)
-	for s in [-1.,1.]:
-		var near:Vector3=skip+X*1.217*s+Y*.503
-		b.beam(near-Z*.73,near+Z*.753,.131,.116,GOLD)
-		b.pipe(near+Z*.698,near+Z*.698+Y*.247,.086,CAP)
+		var q:=lip+X*(i-2.5)*.391
+		b.beam(q-Y*.034,q-Z*.344-Y*.833,.074,.081,PLATE)
+	for s:float in [-1.,1.]:
+		var main:=foot+X*1.315*s
+		b.block(main+Y*.259,Vector3(.512,.154,.714),.064,PLATE)
+		var motor:=main+Y*.467
+		b.pipe(motor-Z*.213,motor+Z*.264,.169,TEAL)
+		b.pipe(motor+Z*.201,motor+Z*.277,.19,INK)
+		b.pipe(motor+Z*.262,motor+Z*.313,.128,PLATE)
+		var rail:=main+X*.312*s
+		for dz:float in [-.431,.0,.466]: b.beam(rail+Z*dz,rail+Z*dz+Y*.593,.038,.038,INK)
+		b.beam(rail-Z*.441+Y*.594,rail+Z*.499+Y*.594,.041,.032,CAP)
+		for j in 5:
+			var a:=rail+X*.042*s+Z*.476-Y*(j*.139-.036)
+			b.beam(a-X*.312*s,a,.071,.048,PLATE)
+		for j in 10:
+			var bolt:=foot+Y*1.441+X.rotated(Y,(j+5.*s)*TAU/20)*.59
+			b.quad(bolt-X*.034-Z*.028,bolt+X*.034-Z*.028,bolt+X*.034+Z*.028,bolt-X*.034+Z*.028,CAP)
 	add_child(b.finish("ScrapHopper"))
 
 func _jib():
 	var b:=Batch.new()
-	b.block(-X*.363,Vector3(2.04,.222,1.061),.122,INK)
-	b.block(-X*.934+Y*.298,Vector3(.828,.642,1.12),.087,RUST)
-	b.block(-X*.365+Y*.495,Vector3(.857,1.029,.965),.11,GOLD)
-	b.block(-X*.314+Y*.658,Vector3(.862,.43,.989),.044,INK)
-	b.block(-X*.307+Y*.69,Vector3(.871,.294,1.002),.056,TEAL)
-	b.block(-X*.341+Y*1.061,Vector3(1.107,.161,1.118),.065,GOLD)
+	# Slewing deck. A small glazed operator pod shares the pivot with
+	# the counterweight, motor and overhead hoist.
+	b.block(-X*.334,Vector3(2.122,.174,1.152),.122,INK)
+	b.block(-X*.343+Y*.086,Vector3(2.063,.064,1.11),.093,PLATE)
+	var mass:=Vector3(-1.082,.194,-.028)
+	b.block(mass,Vector3(.635,.353,1.146),.093,RUST)
+	for j in 3:
+		var slab:=mass+Y*(.117*j+.197)
+		b.block(slab,Vector3(.541,.113,1.095),.064,PLATE if j==2 else INK)
+		var strap:=slab-X*.275
+		b.quad(strap-Z*.307,strap-Z*.314+Y*.043,strap+Z*.377+Y*.043,strap+Z*.373,GOLD)
+	var cab:=Vector3(-.324,.134,.15)
+	b.block(cab+Y*.194,Vector3(.883,.391,.781),.089,GOLD)
+	var rim:=b.rim(cab+Y*.383,.434,.374,.063,0.)
+	var visor:=b.rim(cab+Y*.84+X*.056,.465,.358,.066,0.)
+	for j in 8:
+		var k:=(j+1)%8
+		var a:=rim[j]
+		var c:=rim[k]
+		var u:=visor[j]
+		var v:=visor[k]
+		if j%2==1 or j==6:
+			b.quad(a,c,v,u,GOLD)
+		else:
+			b.quad(a,c,c.lerp(v,.69),a.lerp(u,.806),Color("1e343b"))
+			b.quad(a.lerp(u,.806),c.lerp(v,.69),v,u,Color("6c8585"))
+			b.beam(a.lerp(c,.32),u.lerp(v,.32),.042,.037,PLATE)
+	var roof:=cab+X*.066+Y*.926
+	var upper:=b.rim(roof,.487,.405,.081,0.)
+	b.band(b.rim(roof-Y*.121,.543,.46,.076,0.),upper,GOLD)
+	b.cap(upper,Color("d2973e"))
+	b.line(roof-X*.394+Y*.011,roof+X*.394+Y*.011,.104,CAP)
+	b.block(roof-X*.167-Z*.17+Y*.019,Vector3(.287,.064,.221),.043,INK)
+	for i in 4:
+		var vane:=roof+Y*.059-X*(.274-i*.07)
+		b.line(vane-Z*.267,vane-Z*.088,.03,PLATE)
+	b.pipe(roof+Z*.241+X*.268,roof+Z*.241+X*.268+Y*.107,.067,RUST)
+	b.pipe(roof+Z*.241+X*.268+Y*.088,roof+Z*.241+X*.268+Y*.159,.051,CAP)
+	var door:=cab+Y*.219+Z*.407
+	b.box(door,Vector3(.634,.309,.038),TEAL)
+	b.box(door-X*.19+Y*.072+Z*.023,Vector3(.128,.038,.027),INK)
+	preload("res://src/buggy.gd").seal(b,door+X*.137+Z*.033,Z,Y,.156)
+	# An outboard footway wraps the cabin and the braked cable drum.
+	var walk:=cab+Z*.538
+	b.beam(walk-X*.774,walk+X*.46,.318,.052,PLATE)
+	for i in 8:
+		var q:=walk+X*(.139*i-.662)+Y*.031
+		b.line(q-Z*.088,q+Z*.089,.037,INK)
+	for delta:float in [-.719,.043,.419]:
+		var post:=walk+X*delta+Z*.146
+		b.beam(post,post+Y*.298,.026,.028,INK)
+	b.beam(walk-X*.731+Z*.147+Y*.298,walk+X*.434+Z*.147+Y*.298,.022,.027,CAP)
+	var drive:=Vector3(-.392,.367,-.427)
+	b.pipe(drive-X*.339,drive+X*.359,.182,TEAL,10)
+	for i in 5:
+		var coil:=drive-X*(.283-i*.131)
+		b.pipe(coil,coil+X*.049,.201,PLATE,8)
 	for s in [-1.,1.]:
 		var side:Vector3=Z*.319*s
 		var heel:=X*.218+Y*.034+side
 		var end:=TIP+side*.68
 		var chord:=Y*.339-X*.095
-		b.beam(heel,end,.116,.142,GOLD)
-		b.beam(heel+chord,end+chord,.087,.11,GOLD)
+		b.beam(heel,end,.087,.113,GOLD)
+		b.beam(heel+chord,end+chord,.068,.067,GOLD)
+		var barrel:=side*.966+X*.509+Y*.063
+		var joint:=heel.lerp(end,.478)
+		b.pipe(barrel,barrel.lerp(joint,.566),.076,RUST,8)
+		b.pipe(barrel.lerp(joint,.558),joint,.047,CAP,6)
+		b.pipe(heel-Z*.083,heel+Z*.083,.103,PLATE,8)
 		for i in 9:
 			var a:=heel.lerp(end,i/9.)
 			var z:=heel.lerp(end,(i+1)/9.)
-			b.beam(a,z+chord,.067,.069,GOLD)
-			b.beam(a+chord,z,.045,.071,RUST)
+			b.beam(a,z+chord,.051,.054,GOLD)
+			b.beam(a+chord,z,.032,.039,RUST)
 		var apex:=side-X*.323+Y*1.926
 		b.beam(apex,side-X*.591+Y*1.072,.079,.125,GOLD)
 		b.pipe(apex,side-X*1.243+Y*.351,.036,INK)
 		b.pipe(apex,end+chord,.033,INK)
-		for j in 4:
-			b.box(side*1.80-X*(.769+.129*j)+Y*.315,Vector3(.063,.42,.056),INK)
+		b.pipe(apex-side*.23,apex+side*.23,.112,PLATE,8)
+		b.pipe(apex+side*.23,apex+side*.291,.078,RUST,8)
+	for j in 10:
+		var at:=X*.123+Y*.373
+		var cross:=at.lerp(TIP+Y*.339-X*.095,j/9.)
+		var span:=Z*lerpf(.319,.216,j/9.)
+		b.beam(cross-span,cross+span,.054,.041,PLATE if j%2 else GOLD)
+	b.pipe(-X*.323+Y*1.926-Z*.332,-X*.323+Y*1.926+Z*.332,.044,INK)
+	b.pipe(-X*.323+Y*1.998,TIP+Y*.244,.026,PLATE,6)
 	b.pipe(TIP-Z*.316,TIP+Z*.316,.241,INK)
 	b.pipe(TIP-Z*.34,TIP+Z*.34,.148,GOLD)
 	b.pipe(TIP-Z*.355,TIP+Z*.355,.066,PLATE)
@@ -115,6 +203,9 @@ func _hook():
 	b.pipe(-Y*.174,Y*.11,.416,INK,10,.316)
 	b.pipe(-Y*.111,Y*.037,.433,GOLD,10,.392)
 	b.pipe(Y*.08,Y*.203,.161,INK)
+	for i in 3:
+		var pick:=X.rotated(Y,i*TAU/3.)*.318
+		b.beam(pick+Y*.068,Y*.166,.043,.061,PLATE)
 	for i in 6:
 		var dir:=X.rotated(Y,i*TAU/6.)
 		b.beam(dir*.418-Y*.103,dir*.406+Y*.021+dir.cross(Y)*.127,.067,.092,INK)

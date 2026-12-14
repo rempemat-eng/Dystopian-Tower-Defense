@@ -47,6 +47,7 @@ class Readout:
 		index+=1
 
 var _readout:=Readout.new()
+var _portraits:=preload("res://src/rigs.gd").PortraitCache.new()
 var alarm:=preload("res://src/hud_alert.gd").new()
 var _plates:={}
 const PLATE_LIMIT:=128
@@ -124,8 +125,12 @@ func current_offer(key: String) -> bool:
 func box(x,y,w,h,color):
 	draw_rect(Rect2(x,y,w,h),color)
 
+# Canvas stretch handles window density. The per-panel transform is applied
+# after text layout, so include that scale only in glyph rasterization.
+const JUSTIFY:=TextServer.JUSTIFICATION_KASHIDA|TextServer.JUSTIFICATION_WORD_BOUND
 func label(x,y,s,size,color=PAPER,width=-1,f=font):
-	draw_string(f,Vector2(x,y),s,HORIZONTAL_ALIGNMENT_CENTER if width>0 else HORIZONTAL_ALIGNMENT_LEFT,width,size,color)
+	draw_string(f,Vector2(x,y),s,HORIZONTAL_ALIGNMENT_CENTER if width>0 else HORIZONTAL_ALIGNMENT_LEFT,width,size,color,
+		JUSTIFY,TextServer.DIRECTION_AUTO,TextServer.ORIENTATION_HORIZONTAL,get_viewport().get_oversampling()*_zone.get_scale().x)
 
 func slab(rect:Rect2,color:Color,r:int=5):
 	var p := rect.position
@@ -142,7 +147,7 @@ func nut(x,y,r,c):
 	for j in 6:
 		poly.append((p+Vector2.from_angle(PI*j/3.0)*r).round())
 	draw_colored_polygon(poly,c)
-	draw_circle(p,r*.45,INK)
+	draw_circle(p,r*.45,INK,true,-1.,true)
 
 func logo():
 	# The water main runs through the flanged depot mark.
@@ -234,6 +239,7 @@ func _draw():
 			if not app.lesson:_dispatch()
 		elif app.lesson in ["lift","pump","vent"]:_crew()
 		if app.lesson=="":hint()
+	_portraits.finish()
 	_space()
 
 func tool_status() -> String:
@@ -356,7 +362,7 @@ func title():
 	box(66,305,458,4,ORANGE)
 	for i in 7:
 		var p := Vector2(534+12*i,305)
-		draw_line(p,p+Vector2(-5,4),ORANGE,5)
+		draw_line(p,p+Vector2(-5,4),ORANGE,5,true)
 	_space(Vector2(66,510),ui_zoom())
 	var actions:=["route","play","help","settings","quit"]
 	var titles:=["CAMPAIGN","QUICK PLAY","FIELD GUIDE","SETTINGS","QUIT"]
@@ -409,7 +415,7 @@ static func tower_slot(index:int,branch:int=-1)->int:
 
 func portrait(index:int,x,y,size,branch:=-1,level:=2):
 	var source := Rect2(index*100,0,100,100) if branch<0 else Rect2((index*2+branch)*120,100+(level-2)*116,120,116)
-	draw_texture_rect_region(app.rigs.portraits.get_texture(),Rect2(x,y,size,size),source)
+	_portraits.draw(self,app.rigs.portraits,source,Rect2(x,y,size,size),_zone,app.rigs.size.x/1280.)
 
 # Odometers update over a short, fixed interval. Affordability always checks
 # the simulation's balance, even on the first frame of a transaction.
@@ -460,7 +466,7 @@ func _stud(x,y):
 	box(x-1,y-2,3,5,BRASS)
 	box(x-2,y-1,5,3,BRASS)
 	box(x-1,y-1,2,1,CHALK)
-	draw_line(Vector2(x-1,y+1),Vector2(x+2,y-1),BASE,1)
+	draw_line(Vector2(x-1,y+1),Vector2(x+2,y-1),BASE,1,true)
 
 func _enamel(r:Rect2,paint:Color,notch:int=5):
 	draw_mesh(plate_mesh(r,paint,notch),null)
@@ -489,9 +495,9 @@ func _triangle(center:Vector2,size:int,c:Color):
 	draw_colored_polygon([center+Vector2(-size*.56,-size),center+Vector2(size*.87,0),center+Vector2(-size*.56,size)],c)
 
 func _drop(center:Vector2,paint:Color):
-	draw_circle(center+Vector2(0,2),9,paint)
+	draw_circle(center+Vector2(0,2),9,paint,true,-1.,true)
 	draw_colored_polygon([center+Vector2(0,-14),center+Vector2(8,-1),center+Vector2(-8,-1)],paint)
-	draw_line(center+Vector2(-5,1),center+Vector2(-3,6),CHALK,2)
+	draw_line(center+Vector2(-5,1),center+Vector2(-3,6),CHALK,2,true)
 
 func _control_glyph(id:String,r:Rect2):
 	var p:=r.get_center().round()-Vector2(0,1)
@@ -508,17 +514,17 @@ func _control_glyph(id:String,r:Rect2):
 			draw_colored_polygon([p+Vector2(-8,-3),p+Vector2(-1,-9),p+Vector2(-1,9),p+Vector2(-8,3)],paint)
 			if app.muted:
 				for d in [-1,1]:
-					draw_line(p+Vector2(3,-4*d),p+Vector2(11,4*d),ORANGE,2)
+					draw_line(p+Vector2(3,-4*d),p+Vector2(11,4*d),ORANGE,2,true)
 			else:
 				for radius in [6,11]:
-					draw_arc(p,radius,-.8,.8,7,paint,2)
+					draw_arc(p,radius,-.8,.8,7,paint,2,true)
 		"help":
 			# Open field guide, a center fold and ruled pages.
 			for d in [-1,1]:
 				draw_colored_polygon([p+Vector2(d,-6),p+Vector2(d*6,-8),p+Vector2(d*12,-8),
 					p+Vector2(d*12,6),p+Vector2(d*6,6),p+Vector2(d,8)],paint)
 				for i in [-3,1]:
-					draw_line(p+Vector2(d*4,i),p+Vector2(d*10,i-1),IRON,1)
+					draw_line(p+Vector2(d*4,i),p+Vector2(d*10,i-1),IRON,1,true)
 		"pause":
 			for x in [-7,2]: box(p.x+x,p.y-8,5,16,paint)
 
@@ -637,9 +643,9 @@ func top_bar():
 func _valve(x:int,y:int,available:bool):
 	var p:=Vector2(x,y)
 	var color:=Color("d9674b") if available else Color("796c61")
-	draw_circle(p,18,WELL)
-	draw_arc(p,14,0,TAU,20,color,4)
-	for i in 5: draw_line(p,p+Vector2.from_angle(i*TAU/5-.35)*14,color,3)
+	draw_circle(p,18,WELL,true,-1.,true)
+	draw_arc(p,14,0,TAU,20,color,4,true)
+	for i in 5: draw_line(p,p+Vector2.from_angle(i*TAU/5-.35)*14,color,3,true)
 	nut(x,y,6,IVORY)
 
 # Fit six keys into the same strip as five. Leave the Spillway and wave
@@ -652,8 +658,8 @@ func card_layout(count:int)->Vector3i:
 # A slash across an empty nut also flags unaffordable orders in greyscale.
 func _cost_mark(x,y,paint:Color,available:bool,active:=false):
 	nut(x,y,7,paint)
-	if not available:draw_line(Vector2(x-6,y+6),Vector2(x+6,y-6),paint,2)
-	elif active:draw_circle(Vector2(x,y),3,GOLD)
+	if not available:draw_line(Vector2(x-6,y+6),Vector2(x+6,y-6),paint,2,true)
+	elif active:draw_circle(Vector2(x,y),3,GOLD,true,-1.,true)
 
 func _build_card(i:int,key:String,layout:Vector3i):
 	var t:Dictionary=game.tower_spec(key)
@@ -670,7 +676,7 @@ func _build_card(i:int,key:String,layout:Vector3i):
 	var span:=layout.y
 	draw_colored_polygon([Vector2(x+1,y+6),Vector2(x+6,y+1),Vector2(x+span,y+1),
 		Vector2(x+span-13,y+55),Vector2(x+5,y+55),Vector2(x+1,y+51)],WELL)
-	draw_line(Vector2(x+span-1,y+2),Vector2(x+span-13,y+55),c,3)
+	draw_line(Vector2(x+span-1,y+2),Vector2(x+span-13,y+55),c,3,true)
 	portrait(tower_slot(i),x-2,y+27-span/2,span)
 	box(x+2,y+38,15,17,c)
 	label(x+2,y+52,str(i+1),15,STAMP if i!=0 else CHALK,15,heavy)
@@ -713,7 +719,7 @@ func dock():
 		_key("launch",Rect2(x,651,w,65),ORANGE if unclaimed else GOLD)
 		for j in 2:
 			var p:=Vector2(x+14+j*10,683)
-			draw_polyline([p+Vector2(0,-10),p+Vector2(8,0),p+Vector2(0,10)],STAMP,4)
+			draw_polyline([p+Vector2(0,-10),p+Vector2(8,0),p+Vector2(0,10)],STAMP,4,true)
 		label(x+34,681,"START WAVE",22,STAMP,w-34,heavy)
 		label(x+34,700,"LOSE %d SCRAP"%unclaimed_value() if unclaimed else "SPACE",15,STAMP,w-34)
 	else:
@@ -1105,7 +1111,7 @@ func _fascia(r:Rect2,heading:String,stamp:String,paint:Color=IVORY):
 	var space:=stamp_width(stamp)
 	for i in 5:
 		var p:=Vector2(r.end.x-101-space+i*11,y+27)
-		draw_line(p,p+Vector2(-12,25),type_color,6)
+		draw_line(p,p+Vector2(-12,25),type_color,6,true)
 	label(r.end.x-40-space,y+47,stamp,18,type_color,space,heavy)
 	for corner in [x+17,r.end.x-18]:
 		_stud(corner,y+18)
@@ -1120,8 +1126,8 @@ func _star(point:Vector2,radius:float,earned:bool):
 		shape.append((point+dir*radius*(.49 if i%2 else 1.)).round())
 	draw_colored_polygon(shape,GOLD if earned else WELL)
 	shape.append(shape[0])
-	draw_polyline(shape,IVORY if earned else BRASS,2)
-	if earned: draw_line(shape[0],point+Vector2(0,2),CHALK,2)
+	draw_polyline(shape,IVORY if earned else BRASS,2,true)
+	if earned: draw_line(shape[0],point+Vector2(0,2),CHALK,2,true)
 
 func _meter(key:String,y:int,title_text:String):
 	var value:int=app.prefs[key]
@@ -1158,7 +1164,7 @@ func _switch(key:String,y:int,enabled:bool):
 	label(820,y+28,"ON" if enabled else "OFF",20,STAMP if enabled else CHALK,109,heavy)
 	box(796,y+10,21,20,WELL)
 	if enabled:
-		draw_polyline([Vector2(800,y+20),Vector2(805,y+25),Vector2(814,y+14)],CHALK,3)
+		draw_polyline([Vector2(800,y+20),Vector2(805,y+25),Vector2(814,y+14)],CHALK,3,true)
 
 const PRESETS:=["LOW","MEDIUM","HIGH"]
 const DETAIL:=[
@@ -1203,22 +1209,22 @@ func _gauge(p:Vector2,amount:int,progress:float):
 	var capacity:int=game.starting_water()
 	var tick:=PI*1.5/capacity
 	var fill:=AQUA if amount>5 else ORANGE
-	draw_circle(p,82,DARK)
-	draw_circle(p,78,EDGE)
-	draw_circle(p,73,WELL)
-	draw_circle(p,66,BASE)
+	draw_circle(p,82,DARK,true,-1.,true)
+	draw_circle(p,78,EDGE,true,-1.,true)
+	draw_circle(p,73,WELL,true,-1.,true)
+	draw_circle(p,66,BASE,true,-1.,true)
 	for i in capacity:
 		var angle:=PI*.75+i*tick
 		var paint:=fill if i<amount*progress else EDGE
-		draw_arc(p,60,angle+.026,angle+tick-.035,4,paint,7)
+		draw_arc(p,60,angle+.026,angle+tick-.035,4,paint,7,true)
 		if i%5==0:
 			var spoke:=Vector2.from_angle(angle)
-			draw_line(p+spoke*67,p+spoke*71,CHALK,2)
+			draw_line(p+spoke*67,p+spoke*71,CHALK,2,true)
 	_drop(p-Vector2(0,32),fill)
 	label(p.x-50,p.y+13,"%02d"%amount,42,PAPER,100,heavy)
 	label(p.x-40,p.y+37,"WATER",16,SUB,80)
 	var needle:=Vector2.from_angle(PI*.75+amount*progress*tick)
-	draw_line(p+needle*51,p+needle*72,CHALK,3)
+	draw_line(p+needle*51,p+needle*72,CHALK,3,true)
 	for s in [-1,1]: _stud(p.x+43*s,p.y+45)
 
 func objective_line()->String:
@@ -1260,12 +1266,12 @@ func pause_panel():
 func _best_tower(best:Dictionary):
 	var hub:=Vector2(536,301)
 	# The medal carries the actual chassis and fitted branch of the lead tower.
-	draw_circle(hub,66,WELL)
-	draw_circle(hub,62,IRON)
+	draw_circle(hub,66,WELL,true,-1.,true)
+	draw_circle(hub,62,IRON,true,-1.,true)
 	for i in 24:
 		var dir:=Vector2.from_angle(TAU*i/24.)
-		draw_line(hub+dir*40,hub+dir*58,EDGE,2)
-	draw_circle(hub,49,BASE)
+		draw_line(hub+dir*40,hub+dir*58,EDGE,2,true)
+	draw_circle(hub,49,BASE,true,-1.,true)
 	if best.is_empty():
 		label(421,308,"NO SCORE",21,SUB,230)
 		return

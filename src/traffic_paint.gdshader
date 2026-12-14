@@ -1,7 +1,9 @@
 shader_type spatial;
 render_mode cull_disabled, specular_schlick_ggx;
 
-uniform sampler2D stock : repeat_enable, filter_linear_mipmap;
+// Retain detail along the short axis of oblique roofs, banks and pipework.
+// Keep the full mip chain and neutral bias on moving paint to avoid shimmer.
+uniform sampler2D stock : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform vec3 sample_paint;
 uniform vec3 stripe;
 uniform float exposure;
@@ -44,7 +46,9 @@ void fragment() {
 		float rim = 1.-smoothstep(.03,.29,abs(dot(NORMAL,VIEW)));
 		EMISSION += vec3(.038,.039,.037)*rim;
 	}
-	vec3 patina = texture(stock,grain_uv).rgb-.5;
+	// 2048 texels cover 10.99 m of terrain. A small bias offsets the
+	// overhead camera's foreshortening on the stationary ground plane.
+	vec3 patina = texture(stock,grain_uv,site ? -.125 : 0.).rgb-.5;
 	float grit = dot(patina,vec3(.56,.32,.57));
 	if (detail>0) {
 		// Cross the scales obliquely. Runoff and grit must not repeat on

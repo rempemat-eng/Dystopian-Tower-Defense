@@ -18,6 +18,10 @@ const AMBER := Color("edb347")
 const LAMP := Color("fff4ce")
 const TEAL := Color("398682")
 const GLASS := Color("344452")
+# Keep both wheels, frame and rider in proportion. A 0.80 m silhouette
+# fits the Runner's 1.20 m lane allowance even at the widest wheel pose.
+const RUNNER_UNIT := Shop.UNIT*1.32
+const RIM := Color("bfaf92")
 static var _cache := {}
 var p:Batch
 
@@ -84,7 +88,7 @@ func _rolling(radius:float,axles:Array,bike:=false) -> Dictionary:
 			far_edge.append(d*radius-Z*.061)
 			inner.append(d*.251+Z*.039)
 			var tip:=d*.268
-			var across:=Z.cross(tip)*.04
+			var across:=Z.cross(tip)*.06
 			wheels.triangle(tip-across,tip+across,Vector3.ZERO,STEEL)
 		wheels.band(far_edge,outer,TAR)
 		for s:float in [-1.,1.]:
@@ -94,14 +98,16 @@ func _rolling(radius:float,axles:Array,bike:=false) -> Dictionary:
 				var a:=inner[i]*Vector3(1,1,s)
 				var b:=inner[j]*Vector3(1,1,s)
 				wheels.quad(edge[i],edge[j],b,a,TYRE)
-				wheels.quad(a,b,b*.92,a*.92,STEEL)
-			Shop.disk(wheels,Z*.067*s,Z*s,.081,STEEL,8)
+				wheels.quad(a,b,b*.83,a*.83,RIM)
+			Shop.disk(wheels,Z*.067*s,Z*s,.081,RIM,8)
 			Shop.disk(wheels,Z*.077*s,Z*s,.032,IRON,6)
 	else:
 		Shop.axle(wheels,radius,1.152,.323,STEEL,12)
 	var centres:=[]
 	for x:float in axles:centres.append(Vector3(x,radius,0))
-	return _cycle(wheels,centres,Z,radius,Shop.UNIT)
+	# Bake the same unit into the rolling radius and mesh so the tyres
+	# keep their road speed in every frame.
+	return _cycle(wheels,centres,Z,radius,RUNNER_UNIT if bike else Shop.UNIT)
 
 # Hubs, the pusher prop and the boring head all turn about local shafts.
 # Radius zero denotes a motor that runs independently of road position.

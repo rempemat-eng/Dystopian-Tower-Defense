@@ -5,6 +5,7 @@ signal finished
 
 const Game=preload("res://src/game.gd")
 const HUD=preload("res://src/hud.gd")
+const Rigs=preload("res://src/rigs.gd")
 const TITLE=HUD.heavy
 const BODY=HUD.book
 const INK=HUD.INK
@@ -83,23 +84,18 @@ var _view:=Transform2D.IDENTITY
 var _cursor:=Vector2(-1,-1)
 var _closed:=false
 
-# The list uses small atlas thumbnails. For a close-up, reframe that same
-# model with one orthographic camera per detail cell. Both views share the
-# atlas world and render once, only on a new selection or a physical resize.
+# List cells and inspection panes share the dock's geometry and lighting.
+# Only the inspection panes receive the full-screen colour grade.
+var _portraits:=Rigs.PortraitCache.new()
+
 class Detail extends Sprite2D:
-	var cell:=SubViewport.new()
-	var camera:=Camera3D.new()
-	var last_slot:=Rect2()
+	var cell:Rigs.PortraitCell
+	var camera:Camera3D
 
 	func _init(atlas:SubViewport,finish:ShaderMaterial):
-		cell.world_3d=atlas.find_world_3d()
-		cell.render_target_update_mode=SubViewport.UPDATE_DISABLED
-		cell.transparent_bg=true
+		cell=Rigs.PortraitCell.new(atlas)
+		camera=cell.camera
 		add_child(cell)
-		camera.environment=atlas.get_camera_3d().environment
-		camera.keep_aspect=Camera3D.KEEP_WIDTH
-		camera.projection=Camera3D.PROJECTION_ORTHOGONAL
-		cell.add_child(camera)
 		texture=cell.get_texture()
 		texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST
 		material=finish
@@ -111,15 +107,7 @@ class Detail extends Sprite2D:
 		position=(area.position*density).round()/density
 		scale=Vector2.ONE/density
 		show()
-		if slot==last_slot and pixels==cell.size:return
-		last_slot=slot
-		cell.size=pixels
-		var source:=atlas.get_camera_3d()
-		var unit:=source.size/atlas.size.x
-		var offset:=(slot.get_center()-Vector2(atlas.size)*.5)*unit
-		camera.transform=source.transform.translated_local(Vector3(offset.x,-offset.y,0))
-		camera.size=slot.size.x*unit
-		cell.render_target_update_mode=SubViewport.UPDATE_ONCE
+		cell.frame(atlas,slot,pixels)
 
 var _details:Array[Detail]=[]
 
@@ -283,17 +271,18 @@ func _plate(r:Rect2,paint:Color):
 	draw_mesh(app.overlay.plate_mesh(r,paint,5),null)
 
 func _txt(x,y,text:String,px:int,paint:=PAPER,face:Font=TITLE,width:=-1.):
-	draw_string(face,Vector2(x,y),text,HORIZONTAL_ALIGNMENT_CENTER if width>0 else HORIZONTAL_ALIGNMENT_LEFT,width,px,paint)
+	draw_string(face,Vector2(x,y),text,HORIZONTAL_ALIGNMENT_CENTER if width>0 else HORIZONTAL_ALIGNMENT_LEFT,width,px,paint,
+		HUD.JUSTIFY,TextServer.DIRECTION_AUTO,TextServer.ORIENTATION_HORIZONTAL,get_viewport().get_oversampling()*_view.get_scale().x)
 
 func _rivet(p:Vector2):
-	draw_circle(p,4,DARK)
-	draw_circle(p-Vector2(0,1),3,EDGE)
-	draw_line(p-Vector2(2,0),p+Vector2(2,-2),IVORY,1)
+	draw_circle(p,4,DARK,true,-1.,true)
+	draw_circle(p-Vector2(0,1),3,EDGE,true,-1.,true)
+	draw_line(p-Vector2(2,0),p+Vector2(2,-2),IVORY,1,true)
 
 func _lock(p:Vector2,paint:Color):
-	draw_arc(p-Vector2(0,2),5,PI,TAU,9,paint,2)
+	draw_arc(p-Vector2(0,2),5,PI,TAU,9,paint,2,true)
 	draw_rect(Rect2(p-Vector2(8,2),Vector2(16,11)),paint)
-	draw_circle(p+Vector2(0,3),2,WELL)
+	draw_circle(p+Vector2(0,3),2,WELL,true,-1.,true)
 
 func _draw():
 	for detail in _details:detail.hide()
@@ -310,7 +299,7 @@ func _draw():
 	_txt(172,109,"FIELD GUIDE",35,INK)
 	for i in 5:
 		var p:=Vector2(382+i*10,85)
-		draw_line(p,p+Vector2(-10,24),INK,6)
+		draw_line(p,p+Vector2(-10,24),INK,6,true)
 	var count:int=pages[1].size()+pages[2].size()+pages[3].size()
 	_txt(446,105,"%02d / %02d   ENTRIES FOUND"%[entries.size(),count],20,INK)
 	var back:=Rect2(947,79,161,37)
@@ -339,6 +328,7 @@ func _draw():
 		_txt(805,636,"BASE VALUES",16,SUB)
 	_txt(942,636,"L / H    CLOSE GUIDE",16,IVORY)
 	for x in [147,1132]:_rivet(Vector2(x,641))
+	_portraits.finish()
 
 func _basics():
 	# The general rules stay available even on a brand new profile.
@@ -361,7 +351,7 @@ func _basics():
 		["U / I","Choose a refit"],["F","Toggle speed"],["M","Toggle sound"],
 		["P","Pause or resume"],["H","Open quick help"],["ESC","Cancel or go back"],
 		["PAN","Arrows, middle drag or two-finger scroll"],
-		["ZOOM","Wheel, pinch or + −"],["HOME / 0","Return to the whole map"]]
+		["ZOOM","Wheel, pinch, + − or click %"],["HOME / 0","Return to the whole map"]]
 	for i in keys.size():
 		var y:=238+i*26
 		_slab(Rect2(721,y,76,23),IRON,3)
@@ -372,7 +362,8 @@ func _basics():
 
 func _paragraph(x:int,y:int,text:String,width:int,px:=18):
 	draw_multiline_string(BODY,Vector2(x,y),text,HORIZONTAL_ALIGNMENT_LEFT,width,px,3,PAPER,
-		TextServer.BREAK_MANDATORY|TextServer.BREAK_WORD_BOUND)
+		TextServer.BREAK_MANDATORY|TextServer.BREAK_WORD_BOUND,HUD.JUSTIFY,TextServer.DIRECTION_AUTO,
+		TextServer.ORIENTATION_HORIZONTAL,get_viewport().get_oversampling()*_view.get_scale().x)
 
 func _roster():
 	_slab(Rect2(150,194,409,403),WELL)
@@ -426,8 +417,8 @@ func _row(key:String,r:Rect2,compact:bool):
 func _sealed():
 	var center:=Vector2(851,329)
 	_drawing_ground(Rect2(574,194,555,402),center)
-	draw_circle(center,44,IRON)
-	draw_circle(center,39,WELL)
+	draw_circle(center,44,IRON,true,-1.,true)
+	draw_circle(center,39,WELL,true,-1.,true)
 	_lock(center,SUB)
 	_txt(574,452,"NO ENTRIES YET",25,PAPER,TITLE,555)
 	var line:String=["","Entries open when a vehicle reaches the road.","Place a tower or fit a branch to record it.","Encounter equipment on the line to record it."][page]
@@ -442,7 +433,7 @@ func _drawing_ground(r:Rect2,hub:=Vector2.ZERO):
 	var c:=r.get_center() if hub==Vector2.ZERO else hub
 	for i in 4:
 		var angle:=i*PI/2
-		draw_arc(c,78,angle+.08,angle+1.49,30,EDGE,1)
+		draw_arc(c,78,angle+.08,angle+1.49,30,EDGE,1,true)
 		draw_line(c+Vector2.from_angle(angle)*72,c+Vector2.from_angle(angle)*85,EDGE)
 	for p in [r.position+Vector2(10,10),r.end-Vector2(10,10)]:_rivet(p)
 
@@ -485,24 +476,24 @@ func _art(item:Dictionary,p:Vector2,size_:float,level:=2):
 		var area:=Rect2(p-box.size*.5,box.size)
 		_details[level-2].frame(app.rigs.portraits,src,_view*area,density)
 	else:
-		draw_texture_rect_region(app.rigs.portraits.get_texture(),box,src)
+		_portraits.draw(self,app.rigs.portraits,src,box,_view,app.rigs.size.x/1280.)
 
 # Painted machinery plates use the same 100-unit cells as the vehicle atlas.
 func _bar(a:Vector2,b:Vector2,width:float,paint:Color):
-	draw_line(a,b,DARK,width+3)
-	draw_line(a,b,paint,width)
+	draw_line(a,b,DARK,width+3,true)
+	draw_line(a,b,paint,width,true)
 	var rim:=a.direction_to(b).orthogonal()*width*.28
-	draw_line(a+rim,b+rim,paint.lightened(.4),width*.18)
+	draw_line(a+rim,b+rim,paint.lightened(.4),width*.18,true)
 
 func _wheel(p:Vector2,r:float,paint:Color):
-	draw_circle(p,r+2,DARK)
-	draw_circle(p,r,paint)
-	draw_circle(p,r*.67,IRON)
+	draw_circle(p,r+2,DARK,true,-1.,true)
+	draw_circle(p,r,paint,true,-1.,true)
+	draw_circle(p,r*.67,IRON,true,-1.,true)
 	for i in 5:
 		var v:=Vector2.from_angle(i*TAU/5-.4)
-		draw_line(p,p+v*r*.8,paint,r*.19)
-	draw_circle(p,r*.32,DARK)
-	draw_circle(p,r*.18,IVORY)
+		draw_line(p,p+v*r*.8,paint,r*.19,true)
+	draw_circle(p,r*.32,DARK,true,-1.,true)
+	draw_circle(p,r*.18,IVORY,true,-1.,true)
 
 func _part(id:String):
 	const STEEL=Color("819fa0")
@@ -515,11 +506,11 @@ func _part(id:String):
 			_bar(Vector2(48,23),Vector2(48,75),24,STEEL)
 			for x in [14,78]:
 				_bar(Vector2(x,51),Vector2(x,81),9,STEEL)
-				for y in [55,76]:draw_circle(Vector2(x,y),2,INK)
+				for y in [55,76]:draw_circle(Vector2(x,y),2,INK,true,-1.,true)
 			_wheel(Vector2(49,37),25,RED)
 			for p in [Vector2(86,80),Vector2(94,74)]:
 				draw_colored_polygon([p-Vector2(4,0),p-Vector2(0,9),p+Vector2(4,0)],AQUA)
-				draw_circle(p,4,AQUA)
+				draw_circle(p,4,AQUA,true,-1.,true)
 		"REPAIR":
 			_bar(Vector2(24,59),Vector2(24,84),14,IRON)
 			_bar(Vector2(76,59),Vector2(76,84),14,IRON)
@@ -537,27 +528,27 @@ func _part(id:String):
 			_bar(Vector2(17,66),Vector2(86,66),21,RED)
 			_bar(Vector2(27,37),Vector2(76,68),13,GOLD)
 			_bar(Vector2(26,66),Vector2(64,32),13,STEEL)
-			draw_arc(Vector2(70,26),12,-.15,4.75,18,DARK,12)
-			draw_arc(Vector2(70,26),12,-.15,4.75,18,STEEL,8)
+			draw_arc(Vector2(70,26),12,-.15,4.75,18,DARK,12,true)
+			draw_arc(Vector2(70,26),12,-.15,4.75,18,STEEL,8,true)
 			_bar(Vector2(14,48),Vector2(30,20),17,IRON)
 			_slab(Rect2(9,59,83,26),DARK)
 			_slab(Rect2(11,61,79,22),RED,4)
-			for i in 4:draw_line(Vector2(24+17*i,61),Vector2(14+17*i,80),GOLD,6)
+			for i in 4:draw_line(Vector2(24+17*i,61),Vector2(14+17*i,80),GOLD,6,true)
 			for x in [17,84]:_rivet(Vector2(x,73))
 		"CRANE":
 			_bar(Vector2(11,83),Vector2(55,83),13,STEEL)
 			_bar(Vector2(27,77),Vector2(27,24),16,RED)
 			_bar(Vector2(28,42),Vector2(69,22),6,STEEL)
 			_bar(Vector2(11,23),Vector2(91,23),14,GOLD)
-			for i in 5:draw_line(Vector2(18+i*14,29),Vector2(25+i*14,17),INK,5)
+			for i in 5:draw_line(Vector2(18+i*14,29),Vector2(25+i*14,17),INK,5,true)
 			_slab(Rect2(20,44,34,25),DARK)
 			_slab(Rect2(22,46,30,21),GOLD)
 			draw_rect(Rect2(30,49,18,10),TEAL)
 			draw_rect(Rect2(31,49,16,3),AQUA)
 			for x in [75,81]:
-				draw_line(Vector2(x,30),Vector2(x,59),STEEL,2)
+				draw_line(Vector2(x,30),Vector2(x,59),STEEL,2,true)
 			_wheel(Vector2(78,52),7,RED)
-			draw_arc(Vector2(76,66),8,-PI*.5,PI*.98,14,WHITE,4)
+			draw_arc(Vector2(76,66),8,-PI*.5,PI*.98,14,WHITE,4,true)
 		"PUMP":
 			_bar(Vector2(13,81),Vector2(83,81),10,STEEL)
 			_bar(Vector2(51,55),Vector2(93,55),15,TEAL)
@@ -567,4 +558,4 @@ func _part(id:String):
 			for y in [34,44,54,64]:_bar(Vector2(49,y),Vector2(81,y),6,RED)
 			_wheel(Vector2(37,52),27,GOLD)
 			_wheel(Vector2(37,52),11,STEEL)
-			draw_arc(Vector2(37,52),20,PI*.95,PI*1.42,8,WHITE,2)
+			draw_arc(Vector2(37,52),20,PI*.95,PI*1.42,8,WHITE,2,true)

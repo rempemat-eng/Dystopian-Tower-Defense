@@ -1,4 +1,5 @@
 extends RefCounted
+const PLAY_FOCUS := Vector2(-8.85,.75)
 ## Authored map data. Lengths are in metres on the X/Z plane.
 const start_site := Vector2(-21.5, 6.5)
 const STAR_WATER := 10

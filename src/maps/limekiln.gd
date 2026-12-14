@@ -1,4 +1,5 @@
 extends RefCounted
+const PLAY_FOCUS := Vector2(-1.4,.25)
 # Both grades feed the same scale. Only the shared benches run west to the depot.
 const TOP=[Vector2(-30,-11),Vector2(-23,-9),Vector2(-19,-5),Vector2(-15,-5),Vector2(-10,-10),Vector2(-5,-9),Vector2(0,-3)]
 const LOW=[Vector2(30,-8),Vector2(23,-9),Vector2(19,-4),Vector2(14,-10),Vector2(10,-11),Vector2(5,-6),Vector2(0,-3)]

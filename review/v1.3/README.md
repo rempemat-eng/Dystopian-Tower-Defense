@@ -2,6 +2,17 @@
 
 [One-page art bible, A4](Art-Bible.pdf) · [Palette and rules, PNG](Art-Bible.png)
 
+## Every release · sharpness and consistency
+
+- Freeze a late wave at each stop. Save the same tick at Play (165%) and 300%, on High and Low. Show a native crop and a 2× enlargement using exact pixel replication. Check the intermediate preset and a moving camera for shimmer, seams, blur or a stale background. Record the window and world sizes.
+- At Play, read the tower family and step, tell a Runner from a pickup and distinguish the cab from the load. Verify wheel clearance in a jam. Find the water main without tooltips. Compare every rig, branch, local vehicle and final threat with its live portrait. Flag any prop, rock border or depot that still reads as a stock primitive.
+- At 300%, inspect material grain, corrugation, mesh, roof seams, tyre wear and the thin strokes in a number. Check for contact shade and broken verges. Watch dust and rain pass without veiling the road. Use the same test in open light and deep shade.
+- Check each preset at native resolution with HiDPI enabled. No world upscaling, block dither, blur, fog over traffic or full-frame smoothing. Sample geometry edges, keep texture mips and adjust their bias only where moving tests justify it. If text falls apart, redraw it at the pixel size of the display.
+- Inspect title, route, workshop, settings, field guide, ending and results beside live play, including colour-blind cues and HUD scales 90%, 100% and 115%. Compare portraits and type at 4K. Keep sight lines open around selected targets, off-screen calls and recovery work.
+- Apply all nine rejections on the printed page to every stop. List unresolved failures with the evidence, including any case that works only at high magnification. See the [release comparison and limits](../../REVIEW.md).
+
+## Original Deadwater study
+
 The left view is the 1.2.1 release. The right view is an art target. Blender Cycles renders the study with full geometry and baked shadows. Godot projects still layers for the 100% comparisons. The close views use the projection at 3× on a 3840 × 2160 viewport. All the rectangles on the comparison sheets retain their original pixels. Open the PNGs at actual size.
 
 ## The service bend

@@ -22,7 +22,7 @@ static func pixels() -> Vector2:
 # At fit, recover a few pixels of machinery on the enlarged boards.
 # Only the art and its attachment points change. Travel stays in metres.
 static func fit_boost(zoom:=magnification) -> float:
-	return 1.0 - smoothstep(1.,1.75,zoom)
+	return 1.0 - smoothstep(1.65,2.5,zoom)
 
 static func tower_scale(zoom:=magnification) -> float:
 	return 1.0 + .12*fit_boost(zoom)

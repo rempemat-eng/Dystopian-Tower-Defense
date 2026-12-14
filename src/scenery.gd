@@ -25,7 +25,7 @@ static var _library := {}
 static var _paint: StandardMaterial3D
 var _batch: SurfaceTool
 
-func make(kind: String) -> void:
+func make(kind: String, x:=0.) -> void:
 	if kind=="yard":
 		_yard()
 		return
@@ -56,6 +56,8 @@ func make(kind: String) -> void:
 	part.material_override = _paint
 	part.name = kind
 	add_child(part)
+	if kind in ["valve","boiler"]:
+		preload("res://src/pass_works.gd").new().waterworks(self,kind,x)
 
 # Flat normals and clockwise triangles. Colour is constant per painted part.
 func _face(a: Vector3, b: Vector3, c: Vector3, d = null) -> void:

@@ -3,6 +3,7 @@ extends Control
 ## at the same scale and with the same ink and hard edges as the survey.
 signal finished
 
+const Illustration=preload("res://src/illustration.gd")
 const CREDITS := 3
 const PAGE_SECONDS := 5.6
 const STATIONS := ["DEADWATER PASS", "LOW TIDE WORKS", "DEADWATER PASS"]
@@ -22,7 +23,6 @@ const LIGHT := 0xfff5cb
 var page := 0
 var age := 0.0
 var _done := false
-var _bloom := preload("res://src/route.gd")._radial()
 
 
 func _init() -> void:
@@ -90,11 +90,11 @@ static func _points(coords: Array) -> PackedVector2Array:
 
 
 func _p(rgb: int, coords: Array, alpha:=1.) -> void:
-	draw_colored_polygon(_points(coords),_c(rgb,alpha))
+	Illustration.silhouette(self,_points(coords),_c(rgb,alpha))
 
 
 func _l(rgb: int, width: float, coords: Array, alpha:=1.) -> void:
-	draw_polyline(_points(coords),_c(rgb,alpha),width)
+	draw_polyline(_points(coords),_c(rgb,alpha),width,true)
 
 
 func _r(rgb: int,x,y,w,h,alpha:=1.) -> void:
@@ -102,11 +102,11 @@ func _r(rgb: int,x,y,w,h,alpha:=1.) -> void:
 
 
 func _o(rgb: int,x,y,r,alpha:=1.) -> void:
-	draw_circle(Vector2(x,y),r,_c(rgb,alpha))
+	Illustration.disc(self,Vector2(x,y),r,_c(rgb,alpha))
 
 
 func _glow(rgb: int,x,y,rx,ry,alpha:=.8) -> void:
-	draw_texture_rect(_bloom,Rect2(x-rx,y-ry,rx*2,ry*2),false,_c(rgb,alpha))
+	Illustration.light(self,Vector2(x,y),rx,ry,_c(rgb,alpha))
 
 
 func _gradient(y, bottom, a: Color, b: Color) -> void:
@@ -171,10 +171,10 @@ func _mast(x:float,y:float,k:float,tint:int) -> void:
 
 func _catenary(start: Vector2, end: Vector2, sag:float, tint:int, width:float) -> void:
 	var cable := PackedVector2Array()
-	for i in 25:
-		var f := i/24.
+	for i in 65:
+		var f := i/64.
 		cable.append(start.lerp(end,f)+Vector2(0,4.*sag*f*(1.-f)))
-	draw_polyline(cable,_c(tint),width)
+	draw_polyline(cable,_c(tint),width,true)
 
 
 func _lamp(x:float,y:float,energy:float,r:=5.) -> void:
@@ -290,13 +290,13 @@ func _main_pipe() -> void:
 	_at(409,421)
 	for ring in [[INK,86],[0x96513c,78],[0xf7b05c,70],[INK,65],[0xffe398,57]]:
 		_o(ring[0],0,0,ring[1])
-	draw_arc(Vector2.ZERO,49,2.66,5.4,28,_c(0x8b3428),3.)
-	draw_arc(Vector2.ZERO,49,5.4,6.8,14,_c(0x128287),6.)
+	draw_arc(Vector2.ZERO,49,2.66,5.4,56,_c(0x8b3428),3.,true)
+	draw_arc(Vector2.ZERO,49,5.4,6.8,28,_c(0x128287),6.,true)
 	for i in 17:
 		var dir := Vector2.from_angle(2.66+i*.259)
-		draw_line(dir*48,dir*(35 if i%4==0 else 41),_c(INK),3)
+		draw_line(dir*48,dir*(35 if i%4==0 else 41),_c(INK),3,true)
 	var angle := 2.76+3.21*smoothstep(.66,2.36,age)+.028*sin(age*22.)
-	draw_line(Vector2.from_angle(angle)*-13,Vector2.from_angle(angle)*46,_c(0xbb2421),5)
+	draw_line(Vector2.from_angle(angle)*-13,Vector2.from_angle(angle)*46,_c(0xbb2421),5,true)
 	_o(INK,0,0,9)
 	_o(FLAME,-1,-1,4)
 	_at()
@@ -360,11 +360,11 @@ func _mechanic() -> void:
 	_at(wheel.x,wheel.y,1.,spin)
 	for i in 6:
 		var d := Vector2.from_angle(i*TAU/6.)
-		draw_line(d*10,d*104,_c(INK),21)
-		draw_line(d*8,d*104,_c(0xce3223),12)
-	draw_arc(Vector2.ZERO,107,0,TAU,80,_c(INK),30)
-	draw_arc(Vector2.ZERO,106,0,TAU,80,_c(0xc72a24),19)
-	draw_arc(Vector2.ZERO,114,2.65-spin,5.45-spin,36,_c(FLAME),4)
+		draw_line(d*10,d*104,_c(INK),21,true)
+		draw_line(d*8,d*104,_c(0xce3223),12,true)
+	draw_arc(Vector2.ZERO,107,0,TAU,168,_c(INK),30,true)
+	draw_arc(Vector2.ZERO,106,0,TAU,168,_c(0xc72a24),19,true)
+	draw_arc(Vector2.ZERO,114,2.65-spin,5.45-spin,76,_c(FLAME),4,true)
 	for radius in [[INK,39],[0xe74029,31],[INK,22],[0xa05642,15]]: _o(radius[0],0,0,radius[1])
 	_l(BUTTER,4,[-8,-9,8,-9])
 	_at()
@@ -475,7 +475,7 @@ func _paddlewheel(t:float) -> void:
 		_o(BUTTER,203,-24,4)
 	_at(755,474)
 	for ring in [[INK,174,39],[0xbe3526,173,19],[0xff8338,182,3],[INK,142,6]]:
-		draw_arc(Vector2.ZERO,ring[1],0.,TAU,120,_c(ring[0]),ring[2])
+		draw_arc(Vector2.ZERO,ring[1],0.,TAU,224,_c(ring[0]),ring[2],true)
 	for i in 24:
 		var d := Vector2.from_angle(i*TAU/24.+t*.84)*172
 		_o(INK,d.x,d.y,6)
@@ -510,7 +510,7 @@ func _jet() -> void:
 		for i in 30:
 			var f := i/29.*flow
 			path.append(start+Vector2(361*f,128*f*f-13*k+sin(age*13.+i*.8+k)*1.8))
-		draw_polyline(path,_c([BRINE,SEA,0x66e5d1,FOAM][k]),81.-24*k)
+		draw_polyline(path,_c([BRINE,SEA,0x66e5d1,FOAM][k]),81.-24*k,true)
 	for i in 33:
 		var f := fposmod(.713*i+age*(1.1+i%3*.08),1.)
 		if f>flow: continue

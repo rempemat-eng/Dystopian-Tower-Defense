@@ -77,7 +77,7 @@ func run():
 		check(pose==Map.actor(car) and size==car.length,"Unchanged road pose")
 		check(rigs.contacts.multimesh.visible_instance_count==rigs.instances.size(),"Live contact shadows on every board")
 	check(fills.size()==4,"Four local values")
-	check(is_equal_approx(Map.tower_scale(1.),1.12) and Map.tower_scale(1.75)==1.,"Taper ends at 175 percent")
+	check(is_equal_approx(Map.tower_scale(1.),1.12) and is_equal_approx(Map.tower_scale(1.65),1.12) and Map.tower_scale(2.5)==1.,"Keep readable scale until play zoom, taper through 250 percent")
 	rigs.queue_free()
 	await process_frame
 	print("Traffic paint: %d checks, %d failed"%[checks,failed])

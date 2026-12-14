@@ -1,4 +1,5 @@
 extends RefCounted
+const PLAY_FOCUS := Vector2(-.82,-.18)
 # Three embankments across the freight line. Keep a control point at each
 # crossing so the train, signals and stop lines use the same chainage.
 const ROAD=[

@@ -1,6 +1,7 @@
 extends RefCounted
 ## Water-main survey. Stop labels, altitude, pipes and the painted landmarks
 ## share one coordinate system. Only the interface scales with preferences.
+const Illustration=preload("res://src/illustration.gd")
 const Map=preload("res://src/map.gd")
 const STOPS:=["DEADWATER PASS","LIMEKILN CUT","SALT EXCHANGE","LOW TIDE WORKS"]
 const JOINTS:=[Vector2(168,359),Vector2(476,245),Vector2(792,359),Vector2(1101,245)]
@@ -66,16 +67,16 @@ func _points(xy:Array)->PackedVector2Array:
 	return path
 
 func _p(rgb:int,xy:Array):
-	h.draw_colored_polygon(_points(xy),_tint(rgb))
+	Illustration.silhouette(h,_points(xy),_tint(rgb))
 
 func _l(rgb:int,width:float,xy:Array):
-	h.draw_polyline(_points(xy),_tint(rgb),width)
+	h.draw_polyline(_points(xy),_tint(rgb),width,true)
 
 func _rect(rgb:int,x,y,w,height):
 	h.box(x,y,w,height,_tint(rgb))
 
 func _dot(rgb:int,x,y,r):
-	h.draw_circle(Vector2(x,y),r,_tint(rgb))
+	Illustration.disc(h,Vector2(x,y),r,_tint(rgb))
 
 # Each column is a stop's light, from overhead to horizon and ground.
 # Between stops the ridgelines carry the next colour across the seam.
@@ -86,22 +87,9 @@ const LIGHTS:=[
 	[0x101d22,0x304e57,0x8caeac,0x385a60,0x142329]]
 const LEVELS:=[-42,74,148,270,552]
 const EDGE_X:=[0,225,394,542,723,871,1040,1280]
-var bloom:=_radial()
-
-static func _radial()->GradientTexture2D:
-	var g:=GradientTexture2D.new()
-	g.width=160
-	g.height=160
-	g.fill=GradientTexture2D.FILL_RADIAL
-	g.fill_from=Vector2(.5,.5)
-	g.fill_to=Vector2(1,.5)
-	g.gradient=Gradient.new()
-	g.gradient.offsets=PackedFloat32Array([0.,.18,.45,.74,1.])
-	g.gradient.colors=PackedColorArray([Color.WHITE,Color("ffffffc7"),Color("ffffff55"),Color("ffffff12"),Color("ffffff00")])
-	return g
 
 func _glow(x,y,rx,ry,paint:Color):
-	h.draw_texture_rect(bloom,Rect2(x-rx,y-ry,2*rx,2*ry),false,paint)
+	Illustration.light(h,Vector2(x,y),rx,ry,paint)
 
 func _sky():
 	for i in EDGE_X.size()-1:
@@ -336,17 +324,17 @@ func _foreground():
 		var x:=973+i*257%367-f*85
 		var y:=-48+f*559
 		if x<966-y*.05: continue
-		h.draw_line(Vector2(x,y),Vector2(x-4,y+15+i%3*4),Color("c4ece1",.19+i%4*.063),1)
+		h.draw_line(Vector2(x,y),Vector2(x-4,y+15+i%3*4),Color("c4ece1",.19+i%4*.063),1,true)
 
 func _rail(a:Vector2,b:Vector2):
 	var step:=a.direction_to(b).orthogonal()
-	h.draw_line(a,b,Color("272533"),18)
+	h.draw_line(a,b,Color("272533"),18,true)
 	for i in roundi(a.distance_to(b)/17):
 		var p:=a.move_toward(b,i*17)
-		h.draw_line(p-step*13,p+step*13,Color("483e4e"),7)
+		h.draw_line(p-step*13,p+step*13,Color("483e4e"),7,true)
 	for side in [-7,7]:
-		h.draw_line(a+step*side,b+step*side,Color("a99494"),3)
-		h.draw_line(a+step*(side-2),b+step*(side-2),Color("e6dec5"),1)
+		h.draw_line(a+step*side,b+step*side,Color("a99494"),3,true)
+		h.draw_line(a+step*(side-2),b+step*(side-2),Color("e6dec5"),1,true)
 
 func _pass():
 	_at(168,340)
@@ -397,7 +385,7 @@ func _rotor(p:Vector2,count:int,r:float,a:float):
 	for i in count:
 		var u:=Vector2.from_angle(a+TAU*i/count)
 		var v:=u.orthogonal()
-		h.draw_line(p,p+u*r*.51,_tint(IRON),2)
+		h.draw_line(p,p+u*r*.51,_tint(IRON),2,true)
 		h.draw_colored_polygon([p+u*r*.42,p+u*r+v*3,p+u*(r-2)-v*9,p+u*r*.5-v*4],_tint(0x3f2c34 if i%3 else CREAM))
 	_dot(IRON,p.x,p.y,6)
 	_dot(0xc67950,p.x,p.y,3)
@@ -455,7 +443,7 @@ func _cut():
 	_l(0x1f2334,5,[105,-6,105,-39])
 	_rect(0x1d2432,91,-10,30,9)
 	_dot(0x12202e,105,-42,21)
-	h.draw_arc(Vector2(105,-42),21,0,TAU,24,Color("b1bdcd"),2)
+	h.draw_arc(Vector2(105,-42),21,0,TAU,72,Color("b1bdcd"),2,true)
 	_rotor(Vector2(105,-42),6,17,age*.66)
 	_glow(104,-42,29,29,Color("74d7b245"))
 
@@ -465,8 +453,8 @@ func _kiln(x,y,s):
 	for i in 9:
 		var t:=fmod(i/9.+age*.15+x*.013+1.,1.)
 		var p:=Vector2(-13+t*(68+9*sin(PI*t+age*.5)),-119-69*t)
-		h.draw_circle(p,6+20*t,Color("979bb1",.27*(1.-t)))
-		h.draw_circle(p+Vector2(0,5),4+16*t,Color("ca8770",.39*pow(1.-t,4)))
+		Illustration.disc(h,p,6+20*t,Color("979bb1",.27*(1.-t)))
+		Illustration.disc(h,p+Vector2(0,5),4+16*t,Color("ca8770",.39*pow(1.-t,4)))
 	_p(0x1c2233,[-23,-56,-19,-121,-5,-121,1,-56])
 	_p(0x686474,[-17,-56,-16,-118,-7,-118,-5,-56])
 	for top in [-116,-99,-82]:
@@ -635,11 +623,11 @@ func _water_main():
 	]
 	for reach in reaches.size():
 		var path:PackedVector2Array=reaches[reach]
-		h.draw_polyline(path,_tint(SHADE),23)
-		h.draw_polyline(path,_tint(0x82513f),17)
-		h.draw_polyline(path,_tint(0xcf955b),11)
-		h.draw_polyline(path,_tint(0x644643),7)
-		if reach<Map.MAPS.size(): h.draw_polyline(path,_tint(TEAL),6)
+		h.draw_polyline(path,_tint(SHADE),23,true)
+		h.draw_polyline(path,_tint(0x82513f),17,true)
+		h.draw_polyline(path,_tint(0xcf955b),11,true)
+		h.draw_polyline(path,_tint(0x644643),7,true)
+		if reach<Map.MAPS.size(): h.draw_polyline(path,_tint(TEAL),6,true)
 		for i in range(1,path.size()):
 			var v:Vector2=path[i]-path[i-1]
 			var u:=v.normalized()
@@ -653,12 +641,12 @@ func _water_main():
 			var count:=roundi(v.length()/55)
 			for k in count:
 				var p:Vector2=path[i-1]+v*(k+.5)/count
-				h.draw_line(p-n*13,p+n*13,_tint(IRON),10)
-				h.draw_line(p-n*10,p+n*9,_tint(0x814434),5)
-				h.draw_line(p-n*3,p+n*9,_tint(CREAM),5)
+				h.draw_line(p-n*13,p+n*13,_tint(IRON),10,true)
+				h.draw_line(p-n*10,p+n*9,_tint(0x814434),5,true)
+				h.draw_line(p-n*3,p+n*9,_tint(CREAM),5,true)
 			if reach<Map.MAPS.size():
 				var point:Vector2=path[i-1]+v*(.16+fmod(age*.6,.60))
-				h.draw_line(point,point+u*9,h.CHALK,4)
+				h.draw_line(point,point+u*9,h.CHALK,4,true)
 
 func _route():
 	var z:float=h.ui_zoom()
@@ -697,9 +685,9 @@ func _stop(i:int):
 	var hot:bool=not locked and h._register(key,clickable)
 	var paint:Color=h.GOLD if chosen else (h.IRON if hot else h.BASE)
 	h._enamel(r,paint)
-	h.draw_circle(joint,24,h.DARK)
-	h.draw_circle(joint,20,h.GOLD if chosen else h.IVORY if not locked else h.SUB)
-	h.draw_circle(joint,16,h.BASE)
+	Illustration.disc(h,joint,24,h.DARK)
+	Illustration.disc(h,joint,20,h.GOLD if chosen else h.IVORY if not locked else h.SUB)
+	Illustration.disc(h,joint,16,h.BASE)
 	if locked:
 		_lock(joint)
 		h.label(x-121,y+54,STOPS[i],21,h.SUB,242,h.heavy)
@@ -711,7 +699,7 @@ func _stop(i:int):
 		_flag(Vector2(x+100,y+38),h.STAMP if chosen else h.AQUA)
 	var best:Dictionary=h.app.profile.best_for(i)
 	for n in 3:
-		if chosen: h.draw_circle(Vector2(x-95+n*21,y+65),11,h.STAMP)
+		if chosen: Illustration.disc(h,Vector2(x-95+n*21,y+65),11,h.STAMP)
 		h._star(Vector2(x-95+n*21,y+65),8,n<best.stars)
 	if best.stars:
 		h._drop(Vector2(x-21,y+64),h.STAMP if chosen else h.AQUA)
@@ -726,9 +714,9 @@ static func _hardest(best:Dictionary)->String:
 	return "TOUGHEST CLEAR    /    "+MODES[best.mode] if best.stars else ""
 
 func _lock(p:Vector2):
-	h.draw_arc(p-Vector2(0,1),6,PI,TAU,12,h.SUB,3)
+	h.draw_arc(p-Vector2(0,1),6,PI,TAU,12,h.SUB,3,true)
 	h.box(p.x-8,p.y-2,16,11,h.SUB)
-	h.draw_circle(p+Vector2(0,2),2,h.BASE)
+	Illustration.disc(h,p+Vector2(0,2),2,h.BASE)
 
 func _footer():
 	var z:float=h.ui_zoom()
@@ -797,7 +785,7 @@ func _footer():
 	h._triangle(Vector2(w-51,y+162),9,h.STAMP)
 
 func _flag(p:Vector2,paint:Color):
-	h.draw_line(p+Vector2(-8,-11),p+Vector2(-8,12),paint,3)
+	h.draw_line(p+Vector2(-8,-11),p+Vector2(-8,12),paint,3,true)
 	h.draw_colored_polygon([p+Vector2(-6,-11),p+Vector2(13,-11),p+Vector2(8,-4),
 		p+Vector2(13,3),p+Vector2(-6,3)],paint)
 
@@ -820,11 +808,11 @@ func _challenge(r:Rect2,available:bool,active:bool,rule:String):
 
 func _spanner(p:Vector2):
 	var d:=Vector2(11,-11)
-	h.draw_line(p-d,p+d,h.IVORY,8)
-	h.draw_circle(p-d,7,h.IVORY)
-	h.draw_circle(p-d,3,h.IRON)
-	h.draw_circle(p+d,10,h.IVORY)
-	h.draw_line(p+d,p+d*1.84,h.IRON,9)
+	h.draw_line(p-d,p+d,h.IVORY,8,true)
+	Illustration.disc(h,p-d,7,h.IVORY)
+	Illustration.disc(h,p-d,3,h.IRON)
+	Illustration.disc(h,p+d,10,h.IVORY)
+	h.draw_line(p+d,p+d*1.84,h.IRON,9,true)
 
 const NOTES:=[
 	["Spill for 5 s in a 4 m radius.","Valves give 10 s in a 5.5 m radius.","Sorting trays prepay two passes."],
@@ -866,7 +854,7 @@ func _fitting(i:int):
 		_lock(Vector2(x+385,y+25))
 		h.label(x+397,y+32,"%d STARS"%PRICE[i],17,h.SUB,80,h.heavy)
 	elif active:
-		h.draw_polyline([Vector2(x+378,y+25),Vector2(x+383,y+30),Vector2(x+392,y+19)],h.STAMP,3)
+		h.draw_polyline([Vector2(x+378,y+25),Vector2(x+383,y+30),Vector2(x+392,y+19)],h.STAMP,3,true)
 		h.label(x+395,y+32,"FITTED",17,h.STAMP,78,h.heavy)
 	else:
 		h.label(x+366,y+32,"FIT PART",17,h.STAMP,116,h.heavy)
@@ -876,10 +864,10 @@ func _blueprint(center:Vector2,id:int):
 	var scale:=.61 if id==1 else .69
 	h.draw_set_transform_matrix(h._zone*Transform2D(0,Vector2.ONE*scale,0,center))
 	_dot(0x343e3f,0,0,65)
-	h.draw_arc(Vector2.ZERO,64,0,TAU,64,h.EDGE,2)
+	h.draw_arc(Vector2.ZERO,64,0,TAU,128,h.EDGE,2,true)
 	for i in 24:
 		var dir:=Vector2.from_angle(i*TAU/24)
-		h.draw_line(dir*56,dir*64,h.EDGE,2)
+		h.draw_line(dir*56,dir*64,h.EDGE,2,true)
 	for side in [-1,1]:
 		for y in [-58,58]: h._stud(96*side,y)
 	match id:
@@ -898,8 +886,8 @@ func _wheel(x:int,y:int,r:int):
 	_dot(SHADE,x,y,r-5)
 	for i in 5:
 		var v:=Vector2.from_angle(TAU*i/5-.3)
-		h.draw_line(Vector2(x,y),Vector2(x,y)+r*v,_tint(0xac5943),5)
-	h.draw_arc(Vector2(x,y),r,-2.45,-.49,12,h.IVORY,2)
+		h.draw_line(Vector2(x,y),Vector2(x,y)+r*v,_tint(0xac5943),5,true)
+	h.draw_arc(Vector2(x,y),r,-2.45,-.49,32,h.IVORY,2,true)
 	_dot(0xa9553e,x,y,8)
 	h.nut(x,y,6,h.GOLD)
 
@@ -942,11 +930,11 @@ func _split():
 		_l(0xc0e7e4,3,[68*d,16,65*d,25,57*d,30])
 		_l(TEAL,2,[98*d,27,120*d,34])
 		_l(0xe9e7c6,3,[91*d,22,95*d,26])
-	h.draw_arc(Vector2(0,14),23.+fmod(age*14,9.),.36,PI-.36,20,h.AQUA,2)
+	h.draw_arc(Vector2(0,14),23.+fmod(age*14,9.),.36,PI-.36,40,h.AQUA,2,true)
 	_rect(IRON,-22,-58,44,13)
 	_rect(0xd6ae65,-21,-56,41,7)
 	_wheel(0,-14,27)
-	h.draw_line(Vector2(-36,35),Vector2(36,35),h.AQUA,3)
+	h.draw_line(Vector2(-36,35),Vector2(36,35),h.AQUA,3,true)
 	for d in [-1,1]: _l(TEAL,3,[27*d,28,37*d,35,27*d,42])
 
 func _cable():
@@ -1016,11 +1004,11 @@ func _winch():
 	_dot(IRON,-29,-5,54)
 	for i in 12:
 		var dir:=Vector2.from_angle(i*PI/6)
-		h.draw_line(Vector2(-29,-5)+dir*46,Vector2(-29,-5)+dir*57,h.IVORY,9)
+		h.draw_line(Vector2(-29,-5)+dir*46,Vector2(-29,-5)+dir*57,h.IVORY,9,true)
 	_dot(0xa96549,-29,-5,47)
 	_dot(0xc4965d,-29,-5,40)
 	_dot(IRON,-29,-5,35)
-	h.draw_arc(Vector2(-29,-5),29,-1.3,1.7,18,h.AQUA,4)
+	h.draw_arc(Vector2(-29,-5),29,-1.3,1.7,40,h.AQUA,4,true)
 	_p(0xe4dba6,[-28,-34,-11,-34,-27,-10,-11,-10,-38,26,-31,1,-48,1])
 	for i in 3:
 		_rect(TEAL,-108+i*6,-22+i*16,26-i*4,6)
@@ -1053,8 +1041,8 @@ func _tank():
 	_l(0xbd945b,6,[58,9,81,9,81,-21])
 	_dot(IRON,81,-28,24)
 	_dot(CREAM,81,-28,18)
-	h.draw_arc(Vector2(81,-28),13,-2.8,-.4,12,h.STAMP,4)
-	h.draw_line(Vector2(81,-28),Vector2(91,-42),h.RUST,4)
+	h.draw_arc(Vector2(81,-28),13,-2.8,-.4,24,h.STAMP,4,true)
+	h.draw_line(Vector2(81,-28),Vector2(91,-42),h.RUST,4,true)
 	_dot(IRON,81,-28,4)
 
 func badge(hud):

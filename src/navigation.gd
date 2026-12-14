@@ -111,7 +111,10 @@ func activate(p:Vector2):
 			return
 	if _frame.has_point(p):
 		var u:float=(p.x-_frame.position.x)/_frame.size.x
-		app.surveyor.magnify(.8 if u<.27 else (1.25 if u>.73 else 0.))
+		if u>=.27 and u<=.73 and Map.magnification<=1.001:
+			app.surveyor.play_view(app.game.stop)
+		else:
+			app.surveyor.magnify(.8 if u<.27 else (1.25 if u>.73 else 0.))
 
 func _plate(rect:Rect2,tint:Color):
 	draw_rect(rect,STEEL)
@@ -125,11 +128,11 @@ func _draw():
 	for side in [-1.,1.]:
 		var p:=(center+Vector2(side*_frame.size.x*.365,0)).round()
 		var edge:=p-Vector2(side*_frame.size.x*.135,0)
-		draw_line(edge-Vector2(0,10),edge+Vector2(0,10),RIM,1)
+		draw_line(edge-Vector2(0,10),edge+Vector2(0,10),RIM,1,true)
 		var ink:=PAPER if _hover and absf(app.cursor.x-p.x)<15 else GOLD
-		draw_line(p-Vector2(6,0),p+Vector2(6,0),ink,2)
-		if side>0:draw_line(p-Vector2(0,6),p+Vector2(0,6),ink,2)
-	var label:="FIT" if _hover and absf(app.cursor.x-center.x)<_frame.size.x*.23 else "%d%%"%_last
+		draw_line(p-Vector2(6,0),p+Vector2(6,0),ink,2,true)
+		if side>0:draw_line(p-Vector2(0,6),p+Vector2(0,6),ink,2,true)
+	var label:=("PLAY" if _last==100 else "FIT") if _hover and absf(app.cursor.x-center.x)<_frame.size.x*.23 else "%d%%"%_last
 	draw_string(TYPE,center+Vector2(-25,6),label,HORIZONTAL_ALIGNMENT_CENTER,50,16,PAPER)
 	var contrast:bool=app.prefs.colorblind
 	for cue in calls:

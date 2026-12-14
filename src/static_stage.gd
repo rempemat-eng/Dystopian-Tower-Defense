@@ -6,10 +6,19 @@ const Plate = preload("res://src/stage_plate.gdshader")
 const Depth = preload("res://src/stage_depth.gdshader")
 var source:MeshInstance3D
 var resolution:Vector2i
+var samples:Viewport.MSAA
+var lens_pose:Transform3D
+var lens_width:float
 
-func _init(surface:MeshInstance3D, camera:Camera3D, sun:DirectionalLight3D, size:Vector2i):
+func matches(lens:Camera3D)->bool:
+	return lens_pose==lens.global_transform and lens_width==lens.size
+
+func _init(surface:MeshInstance3D, camera:Camera3D, sun:DirectionalLight3D, size:Vector2i, aa:Viewport.MSAA):
 	source=surface
 	resolution=size
+	lens_pose=camera.global_transform
+	lens_width=camera.size
+	samples=aa
 	cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mesh=QuadMesh.new()
 	mesh.size=Vector2(2,2)
@@ -25,6 +34,9 @@ func _capture(camera:Camera3D,sun:DirectionalLight3D,depth:bool) -> ViewportText
 	var view:=SubViewport.new()
 	view.own_world_3d=true
 	view.size=resolution
+	# Match the live colour buffer. The second target contains packed
+	# depth digits, so averaging edge samples there would corrupt depth.
+	view.msaa_3d=Viewport.MSAA_DISABLED if depth else samples
 	view.render_target_update_mode=SubViewport.UPDATE_ONCE
 	add_child(view)
 	var lens:=Camera3D.new()

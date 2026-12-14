@@ -115,26 +115,51 @@ func _salt_bed():
 			for i in range(-2,3):
 				for j in range(-2,3):
 					if i or j: edge=_clip(edge,p,seeds[key+Vector2i(i,j)])
+			# Desiccation splits follow a common distortion field on both
+			# shores of a fissure. Only lifted sections retain a white lip.
 			var n:=grit.get_noise_2dv(p)
-			var level:=BED+.006*n
-			var tint:=Color("bca38e").lerp(FROST,clampf(.48+.57*n+rng.randf_range(-.123,.123),.02,1.))
+			var level:=BED+.009*n
+			var tint:=Color("b79b84").lerp(FROST,clampf(.55+.63*n,.022,.982))
 			var rim:=PackedVector3Array()
 			var inside:=PackedVector3Array()
-			var crack:=rng.randf_range(.002,.018)
-			for v in edge:
-				var outer:=_at(v.lerp(p,crack),level)
-				if not rim.is_empty() and rim[-1].distance_to(outer)<.004: continue
-				rim.append(outer)
-				inside.append(_at(v.lerp(p,crack+.061),level+.014))
-			if rim[-1].distance_to(rim[0])<.004:
+			var bands:=PackedColorArray()
+			var crack:=rng.randf_range(.001,.013)
+			for j in edge.size():
+				var start:=edge[j-1]
+				var end:=edge[j]
+				var steps:=maxi(1,roundi(start.distance_to(end)/.59))
+				for i in steps:
+					var point:=start.lerp(end,i/float(steps))
+					var erosion:=grit.get_noise_2dv(point*11.)
+					var bend:=Vector2(erosion,grit.get_noise_2dv(point*9.+Vector2(3.67,1.24)))
+					var bank:=point+bend*.147
+					var outer:=_at(bank.lerp(p,crack),level)
+					if not rim.is_empty() and rim[-1].distance_to(outer)<.021:continue
+					var k:=smoothstep(-.26,.56,erosion+n*.39)
+					var width:=rng.randf_range(.038,.079)+.088*k
+					rim.append(outer)
+					inside.append(_at(bank.lerp(p,width),level+.006+.029*k))
+					bands.append(tint.lerp(halite,.62*k).darkened(.086*erosion))
+			if rim.size()<3:continue
+			if rim[-1].distance_to(rim[0])<.02:
 				rim.resize(rim.size()-1)
 				inside.resize(inside.size()-1)
+			var mid:=_at(p,level+.007)
 			for i in rim.size():
 				var j:=(i+1)%rim.size()
-				b.quad(rim[i],rim[j],inside[j],inside[i],tint.lerp(halite,.45))
-				b.triangle(inside[i],inside[j],_at(p,level+.009),tint)
-			if rng.randf()<.26:
-				b.triangle(inside[0],inside[0].lerp(inside[1],.071),_at(p,level+.021),tint.darkened(.075))
+				b.quad(rim[i],rim[j],inside[j],inside[i],tint.darkened(.043))
+				b.colors[-4]=bands[j]
+				b.colors[-3]=bands[j]
+				b.colors[-2]=bands[i]
+				b.triangle(inside[i],inside[j],mid,tint)
+				b.colors[-3]=bands[i]
+				b.colors[-2]=bands[j]
+				if rng.randf()<.056:
+					# Fine secondary fissure, forked and filled with brine.
+					var split:=inside[i].lerp(mid,.284)+Y*.012
+					var chip:=inside[i].lerp(inside[j],.323)+Y*.014
+					b.line(chip,split,.026,tint.darkened(.23))
+					b.line(split,split.lerp(mid,.292)+X*.074,.014,tint.darkened(.17))
 
 # Flat wind-scoured pans have straight levees and salt scallops on their
 # leeward banks. The sun catches the western rim and picks out bubbles.
@@ -159,7 +184,7 @@ func _pan(x:float,z:float,w:float,h:float,yaw:float,color:Color):
 		var out:=(q-a).normalized().cross(Y)
 		for j in count:
 			var at:=a.lerp(q,float(j)/count)
-			var displacement:=.119*sin(at.x*1.22+at.z*.87+seed)+.094*cos(at.z*.94+at.x*.72)
+			var displacement:=.283*crust.field.get_noise_2d(at.x*.763+seed,at.z*.736)
 			var shift:=displacement+rng.randf_range(-.085,.085)
 			at+=out*shift*(1. if i==0 or i==6 else .37)
 			edge.append(at)
@@ -169,16 +194,25 @@ func _pan(x:float,z:float,w:float,h:float,yaw:float,color:Color):
 		var section:=PackedVector3Array()
 		for point in edge:
 			var ray:=point-p
-			var k:float=1.-(.09+.045*row[0])/maxf(1.,ray.length())
-			section.append(mid+(axis*ray.dot(axis)+crosswise*ray.dot(crosswise))*k)
-		b.band(edge,section,row[2])
+			var spray:=crust.field.get_noise_2d(point.x*1.24,point.z*1.46)
+			var k:float=1.-(.081+.055*row[0]+spray*.039)/maxf(1.,ray.length())
+			var rise:float=0. if row[0]>.27 else .067*spray+rng.randf_range(-.026,.024)
+			section.append(mid+Y*rise+(axis*ray.dot(axis)+crosswise*ray.dot(crosswise))*k)
+		for i in edge.size():
+			var j:=(i+1)%edge.size()
+			var deposit:=crust.field.get_noise_2d(edge[i].x*1.031,edge[i].z*.929)
+			var tone:Color=row[2].lerp(CAST,.204+.21*deposit)
+			b.quad(edge[i],edge[j],section[j],section[i],tone)
+			if row[0]==.17 and deposit>.145 and rng.randf()<.491:
+				var r:=rng.randf_range(.061,.194)
+				crust.stone(b,section[i]-Y*.071,r,r*.67,r*.824,yaw+rng.randfn(0,.59),CAST,FROST,halite)
 		edge=section
 	for i in edge.size():
 		var q:=edge[(i+1)%edge.size()]
 		b.triangle(edge[i],q,p+Y*.033,color)
 		for k in 2:
 			var at:=edge[(i+k)%edge.size()]
-			var amt:=.21+.13*cos(at.z*2.33+at.x*.66)
+			var amt:=.172+.18*crust.field.get_noise_2d(at.x*.614,at.z*.94)
 			b.colors[k-3]=color.lerp(FROST if (at-p).dot(axis)<0 else PLUM,amt)
 		b.colors[-1]=color.lightened(.09)
 		var length:=edge[i].distance_to(q)
@@ -187,6 +221,7 @@ func _pan(x:float,z:float,w:float,h:float,yaw:float,color:Color):
 			var t:=edge[i].lerp(q,j/float(steps))
 			var u:=edge[i].direction_to(q)
 			var normal:=u.cross(Y)
+			if rng.randf()<.43:continue
 			var a:=t+Y*.017-normal*.014
 			b.triangle(a,a+u*rng.randf_range(.09,.34),a+normal*rng.randf_range(.03,.21),color.lightened(.41))
 	for i in ceili(w*h*3.5):
@@ -447,9 +482,17 @@ func _boxcar(p:Vector3,length:float,c:Color):
 	var count:=ceili(length/.232)
 	for j in range(1,count):
 		var q:=left+X*length*j/count
-		b.box(q+Y*.538+Z*.534,Vector3(.071,.856,.049),c.darkened(.173))
-		b.box(q+Y*1.046,Vector3(.066,.052,.949),c.lightened(.087))
-		var bleed:=q+X*.036+Y*.96+Z*.539
+		# Pressed folds. Leave the two hidden faces out of each rib.
+		var u:=q+Y*.127+Z*.531
+		var v:=u+Y*.831
+		var ridge:=Z*.026
+		b.quad(u-X*.062,u+ridge,v+ridge,v-X*.062,c.darkened(.191))
+		b.quad(u+ridge,u+X*.044,v+X*.044,v+ridge,c.lightened(.044))
+		var front:=q+Y*1.033+Z*.454
+		var back:=front-Z*.909
+		b.quad(front-X*.043,front+Y*.033,back+Y*.033,back-X*.043,c.lightened(.081))
+		b.quad(front+Y*.033,front+X*.051,back+X*.051,back+Y*.033,c.darkened(.129))
+		var bleed:=q+X*.017+Y*.96+Z*.563
 		if j%3!=2:
 			var end:=bleed-Y*(.19+.41*absf(sin(j+p.x)))
 			b.triangle(bleed,bleed+X*.079,end,RUST)
@@ -475,9 +518,29 @@ func _boxcar(p:Vector3,length:float,c:Color):
 			b.box(a+Y*.346,Vector3(.167,.061,.191),STEEL)
 	var tag:=left+Z*.583+Y*.687+X*.452
 	b.box(tag,Vector3(.471,.239,.02),CAP)
-	for i in 4:
-		b.box(tag+X*(i-1.5)*.078+Z*.014,Vector3(.038,.123,.027),INK)
+	for i in 5:
+		var bar:=tag+X*(i-2.)*.078+Z*.014
+		var thick:=X*(.021 if i%2 else .011)
+		b.quad(bar-thick-Y*.067,bar+thick-Y*.067,bar+thick+Y*.067,bar-thick+Y*.067,INK)
 	b.box(right-X*.288+Z*.578+Y*.257,Vector3(.19,.119,.023),GOLD)
+	for j in 2:
+		var v:=left+X*(.631+.142*j)+Y*1.087
+		b.line(v-Z*.476,v+Z*.471,.087,CAP if j else TEAL)
+		b.triangle(v-Z*.104+Y*.004,v+Z*.251+Y*.004,v+X*.047+Y*.004,RUST)
+	# Only containers on the two live sidings have a carriage.
+	if absf(p.y-BED-.45)<.021:
+		var chassis:=p-Y*.041
+		b.box(chassis,Vector3(length+.025,.151,1.136),INK)
+		for side:float in [-1.,1.]:
+			var truck:=chassis+X*(length*.5-.477)*side
+			b.box(truck-Z*.017,Vector3(.815,.156,.986),TIE)
+			for j:float in [-1.,1.]:
+				var hub:=truck+X*.211*j-Y*.031
+				b.pipe(hub+Z*.39,hub+Z*.601,.147,iron,9)
+				b.pipe(hub+Z*.591,hub+Z*.627,.081,CAST,7)
+			var foot:=chassis+X*(length*.5-.169)*side
+			b.beam(foot+Z*.44,foot+Z*.799,.128,.071,CAST)
+			b.box(foot+Y*.063+Z*.772,Vector3(.131,.131,.073),RED)
 
 func _stack(p:Vector3):
 	var upper:=p.x<0.
@@ -488,6 +551,23 @@ func _stack(p:Vector3):
 	_boxcar(base+Z*.561,r*1.83,BLUE if upper else TEAL)
 	_boxcar(base-Z*.567+Y*1.117+X*.22,r*1.42,TEAL if upper else RED)
 	if upper: _boxcar(base+Z*.596+Y*1.117-X*.409,r*1.33,RUST)
+	# A loose lean-to over the coupling gear. The outer sheet has slipped
+	# down the roof and catches on the last post.
+	var centre:=base+Z*.577+X*(.392 if upper else -.337)+Y*(2.23 if upper else 1.112)
+	for side:float in [-1.,1.]:
+		var q:=centre+X*.566*side
+		b.beam(q-Z*.482,q+Z*.514,.069,.062,TIE)
+		b.beam(q+Z*.398,q+Z*.398+Y*.163,.047,.061,RUST)
+		b.beam(q-Z*.396,q-Z*.396+Y*.343,.048,.069,RUST)
+	b.roof(centre+Y*.361-Z*.514,Z*1.06-Y*.198,1.367,[STEEL,BLUE,RED])
+	var ladder:=base+X*(r*.891)+Z*1.211
+	for s:float in [-1.,1.]:
+		var start:=ladder+X*.189*s
+		b.beam(start,start-Z*.251+Y*1.366,.035,.046,STEEL)
+	for j in 8:
+		var h:=.152*j+.108
+		var q:=ladder+Y*h-Z*.184*h
+		b.beam(q-X*.198,q+X*.198,.036,.035,CAST)
 
 var trolleys: Array[Node3D]=[]
 var tracks: Array[Vector3]=[]
@@ -519,14 +599,57 @@ func _gantry(p:Vector3,w:float):
 			var q:=a+step*j
 			b.beam(q,q+step+Y*.478,.092,.086,RED)
 			b.beam(q+Y*.478,q+step,.098,.088,RUST)
+	# Rear service walk, kick plate and end ladder. Leave the flanges
+	# clear for the wheels of the live trolley and its festoon cable.
+	var cat:=rail-Z*.518+Y*.101
+	b.beam(cat-X*w,cat+X*w,.354,.049,STEEL)
+	for i in range(1,ceili(w*12)):
+		var at:=cat+X*(i/6.-w)+Y*.028
+		b.line(at-Z*.134,at+Z*.134,.039,INK)
+	for j in 6:
+		var post:=cat+X*(j*.4-1.)*w-Z*.158
+		b.beam(post-Y*.054,post+Y*.382,.032,.032,RUST)
+		if j%2==0:b.beam(post,post+Z*.56-Y*.218,.038,.046,STEEL)
+	for h:float in [.177,.374]:
+		b.beam(cat-X*w-Z*.16+Y*h,cat+X*w-Z*.16+Y*h,.027,.029,CAST)
+	for s:float in [-1.,1.]:
+		var ladder:Vector3=rail-X*(w+.12)+Z*.183*s
+		b.beam(ladder-Y*2.467,ladder+Y*.436,.051,.044,STEEL)
+		for h:float in [-2.11,-1.004,-.246]:
+			b.beam(ladder+Y*h,ladder+Y*h+X*.224,.046,.053,RUST)
+	for j in 15:
+		var row:=rail-X*(w+.126)-Y*(2.319-j*.178)
+		b.beam(row-Z*.181,row+Z*.181,.033,.034,CAST)
+	var guide:=rail-Z*.667+Y*.31
+	for i in 4:
+		var a:=guide+X*w*(i*.5-1.)
+		b.lead(a,a+X*w*.5,.155+.067*sin(i+1.),.014)
 	var bridge:=Batch.new()
-	bridge.block(Vector3.ZERO,Vector3(.91,.398,.91),.075,GOLD)
-	bridge.block(Y*.325,Vector3(.801,.26,.704),.053,INK)
+	bridge.block(Y*.323,Vector3(.943,.133,.913),.061,RUST)
+	# Twin pulley cheeks, enclosed motor and exposed cable drum.
 	for side in [-1.,1.]:
-		bridge.pipe(X*side*.241,X*side*.241-Y*1.049,.035,INK)
-	bridge.block(-Y*1.039,Vector3(.921,.231,.44),.035,STEEL)
-	bridge.block(-Y*1.393,Vector3(.862,.517,.871),.071,TEAL)
-	bridge.box(-Y*1.337+Z*.439,Vector3(.621,.069,.031),FROST)
+		var shoe:Vector3=Z*.264*side+Y*.291
+		bridge.beam(shoe-X*.377,shoe+X*.377,.109,.123,INK)
+		var pin:Vector3=Y*.519+Z*.267*side+X*.078
+		bridge.pipe(pin-Z*.027,pin+Z*.027,.184,GOLD,10)
+		bridge.pipe(pin,pin+Z*.159*side,.072,INK,7)
+		var cable:Vector3=X*.167*side
+		bridge.pipe(cable+Y*.45,cable-Y*.887,.019,INK,5)
+		bridge.beam(cable-Y*.871,cable*2.061-Y*1.049,.047,.049,STEEL)
+	bridge.pipe(Y*.514-Z*.253+X*.083,Y*.514+Z*.253+X*.083,.147,STEEL,10)
+	for j in 6:
+		var band:=Y*.514+X*.083+Z*(j*.079-.212)
+		bridge.pipe(band,band+Z*.032,.151,INK,8)
+	bridge.block(Y*.501-X*.271,Vector3(.235,.244,.532),.044,TEAL)
+	bridge.block(-Y*1.048,Vector3(.949,.101,.539),.035,GOLD)
+	# Loaded spreader carries a steel sling tray with salt sacks.
+	bridge.block(-Y*1.489,Vector3(.934,.128,.708),.046,BLUE)
+	for s:float in [-1.,1.]:
+		bridge.beam(-Y*1.053+X*.374*s,-Y*1.489+X*.443*s,.038,.057,INK)
+	for i in 3:
+		var sack:Vector3=-Y*1.317+X*(i-1)*.261
+		bridge.block(sack,Vector3(.261,.236,.576),.068,CAST if i==0 else FROST,.076*(1-i))
+		bridge.line(sack+Y*.121-Z*.166,sack+Y*.121+Z*.166,.034,TIE)
 	var trolley:=bridge.finish("Spreader")
 	add_child(trolley)
 	trolleys.append(trolley)
@@ -569,39 +692,83 @@ func _crane(p:Vector3):
 func hoist(source:Vector2,phase:float):
 	crane.hoist(source,phase)
 
+# Main 06 ends in the elevated day tank. The roof follows a shallow cone,
+# with an open sector in the handrail for the ladder on the seaward side.
 func _depot(p:Vector3):
 	var tank:=p+X*.467
+	var deck:=tank+Y*.116
 	b.block(tank-Y*.467,Vector3(2.546,.885,2.992),.276,INK)
-	b.block(tank+Y*.048,Vector3(2.471,.163,2.868),.107,CAST)
-	b.block(tank+Y*.317,Vector3(2.048,.491,2.372),.237,BLUE)
-	b.block(tank+Y*1.219,Vector3(2.052,1.371,2.267),.262,TEAL)
-	b.block(tank+Y*1.931,Vector3(2.174,.203,2.386),.126,INK)
-	for j in 5:
-		var strip:=tank+Y*2.054+Z*(j-2)*.391
-		b.beam(strip-X*1.01,strip+X*1.01,.327,.104,TEAL if j%2 else BLUE)
-	for s in [-1.,1.]:
-		var base:Vector3=tank+X*.752*s
-		b.pipe(base+Z*1.168,base+Y*1.919+Z*1.168,.104,BLUE)
-		b.pipe(base+Z*1.168+Y*1.447,base+Y*1.626+Z*1.168,.124,CAP)
-		var a:Vector3=tank-X*1.211+Z*.848*s
-		b.pipe(a+Y*.072,a+Y*1.622,.136,INK)
-		b.pipe(a+Y*1.482,a+Y*1.482+X*.307,.139,BLUE)
-		for h in [.306,.671,1.011]:
-			b.pipe(a+Y*h,a+Y*(h+.092),.162,GOLD)
-	b.pipe(tank+Y*2.082,tank+Y*2.29,.587,INK,12)
-	b.pipe(tank+Y*2.271,tank+Y*2.349,.489,TEAL,12)
-	b.pipe(tank+Y*2.35,tank+Y*2.414,.213,CAP,8)
+	b.block(tank+Y*.027,Vector3(2.471,.163,2.868),.107,CAST)
+	b.pipe(deck-Y*.041,deck+Y*.267,1.109,STEEL,24,1.025)
+	var profile:=[Vector2(.242,1.023),Vector2(.309,1.034),Vector2(.952,1.034),
+		Vector2(1.032,1.034),Vector2(1.58,1.034),Vector2(1.679,1.034),
+		Vector2(1.841,1.034),Vector2(1.909,1.085),Vector2(2.092,.438)]
+	var coats:=[INK,TEAL,CAP,BLUE,TEAL,BLUE,INK,Color("527675")]
+	var base:=PackedVector3Array()
+	for i in profile.size():
+		var row:Vector2=profile[i]
+		var rim:=b.ring(deck.x,deck.y+row.x,deck.z,row.y,row.y,24)
+		if i:
+			b.band(base,rim,coats[i-1])
+			if i==8:
+				for j in range(0,24,3):
+					b.beam(base[j],rim[j],.028,.035,STEEL)
+		base=rim
+	b.cap(base,TEAL)
+	for j in 12:
+		var dir:=X.rotated(Y,j*TAU/12.)
+		var seam:=deck+dir*1.037
+		var axis:=dir.cross(Y)
+		var end:=seam+Y*1.78
+		b.quad(seam+Y*.319,seam+Y*.319+axis*.019,end+axis*.019,end,Color("344342"))
+		b.triangle(end+dir*.007,end+dir*.007+axis*.067,end+dir*.007+axis*.033-Y*(.14+.054*(j%5)),RUST)
+	# Inspection hatch, off-centre gauge and rim catwalk.
+	b.pipe(deck+Y*2.067,deck+Y*2.157,.36,INK,16)
+	b.pipe(deck+Y*2.149,deck+Y*2.199,.301,RUST,16)
+	b.pipe(deck+Y*2.186,deck+Y*2.211,.254,RED,14)
+	b.beam(deck+Y*2.231-X*.14,deck+Y*2.231+X*.14,.041,.044,CAST)
+	b.pipe(deck-Z*.62+Y*1.941,deck-Z*.62+Y*2.232,.084,STEEL)
+	b.pipe(deck-Z*.62+Y*2.199,deck-Z*.62+Y*2.239,.132,INK)
+	var rail:=b.ring(deck.x,deck.y+1.906,deck.z,1.099,1.099,24)
+	for j in range(1,23):
+		var a:=rail[j]
+		var end:=rail[j+1]
+		if j==1 or j%2==1:b.beam(a-Y*.089,a+Y*.329,.026,.026,STEEL)
+		b.beam(a+Y*.319,end+Y*.319,.029,.032,CAST)
+		var u:=(a-deck)*Vector3(1,0,1)
+		var v:=(end-deck)*Vector3(1,0,1)
+		b.quad(a-u*.115,end-v*.115,end+v*.057,a+u*.057,iron if j%4 else STEEL)
+	# Two external risers turn into the tank above the saltwater mark.
+	for s:float in [-1.,1.]:
+		var feed:Vector3=deck-X*1.088+Z*.548*s
+		b.pipe(feed-Y*.094,feed+Y*1.518,.107,TEAL,10)
+		b.pipe(feed+Y*1.481-X*.092,feed+Y*1.481+X*.338,.111,STEEL,10)
+		for h:float in [.167,.585,1.392]:
+			b.pipe(feed+Y*h,feed+Y*(h+.064),.134,INK if h>.8 else CAST)
+		var rung:Vector3=deck+X*1.147+Z*.208*s
+		b.beam(rung,rung+Y*2.196,.036,.041,GOLD)
+		b.beam(rung+Y*2.196,rung+Y*2.196-X*.217,.034,.036,RUST)
+		for y:float in [.472,1.723]:
+			b.beam(rung+Y*y-X*.183,rung+Y*y,.049,.043,STEEL)
+	for j in 12:
+		var q:=deck+X*1.152+Y*(.147+.148*j)
+		b.beam(q-Z*.191,q+Z*.191,.037,.033,CAST)
 	var rise:=Signs.RISE
 	var face:=Signs.FACE
-	var panel:=tank+Y*1.137+Z*1.447
-	b.pipe(panel-face*.167,panel+face*.139,.678,INK,12)
-	b.pipe(panel+face*.141,panel+face*.164,.591,BLUE,12)
-	var drop:=panel+face*.206-rise*.122
-	sunlit.triangle(drop-X*.299,drop+X*.299,drop+rise*.607,WATER)
+	var panel:=tank+Y*.996+Z*1.268
+	for s:float in [-1.,1.]:
+		var leg:Vector3=panel+X*.396*s
+		b.beam(leg-Y*.937,leg+Y*.083,.076,.072,RUST)
+		b.beam(leg,leg-Z*.59,.088,.082,STEEL)
+	b.pipe(panel-face*.059,panel+face*.098,.666,INK,8)
+	b.pipe(panel+face*.096,panel+face*.116,.611,TEAL,8)
+	b.pipe(panel+face*.112,panel+face*.129,.514,BLUE,16)
+	var seal:=panel+face*.142-rise*.046
+	b.triangle(seal-X*.287,seal+X*.287,seal+rise*.414,CAP)
+	b.quad(seal-X*.271-rise*.06,seal+X*.271-rise*.06,seal+X*.153-rise*.291,seal-X*.153-rise*.291,WATER)
 	for j in 8:
-		var a:=PI*j/8.
-		var next:=PI*(j+1)/8.
-		sunlit.triangle(drop,drop+(X*cos(a)-rise*sin(a))*.299,drop+(X*cos(next)-rise*sin(next))*.299,WATER)
+		var stud:=panel+face*.127+(rise*cos(j*PI/4)+X*sin(j*PI/4))*.542
+		b.quad(stud-X*.024-rise*.023,stud+X*.024-rise*.023,stud+X*.024+rise*.023,stud-X*.024+rise*.023,INK)
 
 
 # The renderer reuses scenery between runs. Bind the new timetable even
@@ -618,34 +785,23 @@ func advance(time:float):
 
 # Irregular loose salt, with a hard cap and leeward streaks. The
 # stockpiles sit below the causeway and out of the sight-blocker list.
+var crust:=preload("res://src/geology.gd").new(7355)
+
 func _heap(p:Vector3,width:float,h:float):
-	var ring:=b.ring(p.x,p.y,p.z,width,width*.65,13,.11)
-	var middle:=PackedVector3Array()
-	var last:=PackedVector3Array()
-	var top:=p+X*.214+Y*h
-	for i in ring.size():
-		var ray:=(ring[i]-p)*rng.randf_range(.772,1.08)
-		ring[i]=p+ray+Y*.057
-		middle.append(p+X*.131+ray*rng.randf_range(.47,.667)+Y*h*rng.randf_range(.343,.619))
-		last.append(top+ray*rng.randf_range(.083,.214))
-	for i in ring.size():
-		var j:=(i+1)%ring.size()
-		b.quad(ring[i],ring[j],middle[j],middle[i],Color("b19a83") if i%4 else CAST)
-		b.quad(middle[i],middle[j],last[j],last[i],FROST if i%3 else halite)
-		if i%2==0:
-			var base:=ring[i]+Y*.007
-			b.triangle(base,base+X*rng.randf_range(.47,1.21),base+Z*.104,halite)
-	b.cap(last,FROST)
-	for i in 17:
-		var a:=rng.randf_range(.0,TAU)
-		var q:=p+Vector3(cos(a),.0,sin(a)*.68)*width*rng.randf_range(.871,1.34)
-		var r:=rng.randf_range(.032,.15)
-		var plate:=q+Y*(.091+r*.5)
-		var ridge:=X.rotated(Y,a)*r*.835
-		var side:=Z.rotated(Y,a)*r*.59
-		b.quad(plate-ridge,plate-side,plate+ridge,plate+side,halite)
-		b.triangle(plate-ridge,plate+side,plate-Y*r,CAST)
-		b.triangle(plate+side,plate+ridge,plate-Y*r,TIE)
+	var tilt:=rng.randf_range(-.547,.557)
+	var crosswise:=Z.rotated(Y,tilt)
+	var axis:=X.rotated(Y,tilt)
+	crust.stone(b,p,width,width*rng.randf_range(.57,.815),h,tilt,CAST,FROST,halite,true)
+	# Smaller drifts build on the lee of each hard shoulder. Their
+	# aprons sink into the bed instead of sitting on a raised platform.
+	for j in rng.randi_range(3,6):
+		var r:=width*rng.randf_range(.21,.53)
+		var q:=p+axis*rng.randf_range(-.85,.79)*width+crosswise*rng.randf_range(.096,.49)*width
+		crust.stone(b,q,r,r*.72,h*rng.randf_range(.204,.446),tilt,CAST,FROST,halite,true)
+	for i in 21:
+		var q:=p+axis*rng.randfn(0,width*.771)+crosswise*rng.randfn(.22,width*.51)
+		var r:=rng.randf_range(.032,.134)
+		crust.stone(b,q,r,r*.718,r*.69,tilt+rng.randfn(.0,.441),CAST,FROST,halite)
 
 func _sluice(p:Vector3,yaw:float):
 	var x:=X.rotated(Y,yaw)
@@ -659,11 +815,27 @@ func _sluice(p:Vector3,yaw:float):
 		b.pipe(a+z*.871+Y*.09,a+z*.871-Y*.409,.107,TEAL)
 		sunlit.pool(a+z*.878-Y*.369,Vector2(.48,.148),Color("ffecc089"))
 	var top:=p+Y*.941
-	b.pipe(p+Y*.484,top,.069,INK)
-	var rim:=b.ring(top.x,top.y,top.z,.271,.27,8)
-	for j in 8:
-		b.beam(rim[j],rim[(j+1)%8],.086,.081,RED)
-		if j%2==0: b.beam(top,rim[j],.048,.05,RUST)
+	b.pipe(p+Y*.484,top,.052,INK)
+	b.pipe(p+Y*.512,p+Y*.628,.139,STEEL)
+	b.pipe(top-Y*.04,top+Y*.054,.086,CAST)
+	var rim:=b.ring(top.x,top.y,top.z,.31,.31,12)
+	for j in 12:
+		var a:=rim[j]
+		var end:=rim[(j+1)%12]
+		var d:=(a-top)*.169
+		var e:=(end-top)*.169
+		b.quad(a,end,end-e,a-d,RED if j%4 else RUST)
+		b.quad(a-Y*.034,end-Y*.034,end,a,RUST)
+		if j%3==0: b.beam(top,a,.036,.031,RUST)
+	var meter:=p-x*.408+Y*.601-z*.182
+	b.pipe(meter-z*.127,meter+z*.029,.128,INK,10)
+	b.pipe(meter+z*.023,meter+z*.041,.092,CAP,10)
+	var hand:=meter+z*.047
+	b.triangle(hand-x*.021,hand+x*.018,hand+x*.057+Y*.044,INK)
+	for s:float in [-1.,1.]:
+		var hatch:=p+x*.339*s+Y*.548+z*.217
+		b.line(hatch-z*.139,hatch+z*.139,.095,STEEL)
+		b.triangle(hatch+Y*.005,hatch-x*.056+Y*.005,hatch-z*.181+Y*.005,TIE)
 
 func _extraction():
 	for row in [[-28.7,3.24,1.58,.89],[-27.1,3.55,.88,.488],[-17.1,-11.94,1.47,.81],

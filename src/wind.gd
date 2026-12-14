@@ -97,7 +97,7 @@ func _manifest(wave:Dictionary):
 		draw_rect(Rect2(p+Vector2(plate.size.x-4 if i else 0,0),Vector2(4,27)),tint)
 		draw_string(HEAVY,text,("RAIL" if i else "HIGH")+"   %02d"%count,HORIZONTAL_ALIGNMENT_LEFT,-1,17,tint)
 		if tippers:draw_string(FONT,text+Vector2(80,0),"%d TIPPER"%tippers+("S" if tippers!=1 else ""),HORIZONTAL_ALIGNMENT_LEFT,-1,16,CHALK)
-		draw_polyline([tail-Vector2(0,5),tip,tail+Vector2(0,5)],tint,3)
+		draw_polyline([tail-Vector2(0,5),tip,tail+Vector2(0,5)],tint,3,true)
 
 func _tag_paint(r:Rect2,tint:Color):
 	var p:=r.get_center()
@@ -118,13 +118,13 @@ func _projection(origin:Vector2,a:float,tint:Color):
 	preload("res://src/survey.gd").boundary(self,edge,tint,false)
 	for i in range(0,41,2):
 		var scale:=.96 if i%10==0 else .98
-		draw_line(rim[i],origin.lerp(rim[i],scale),tint,1.2)
+		draw_line(rim[i],origin.lerp(rim[i],scale),tint,1.2,true)
 	if not app.aiming: return
 	var cursor:=to_local(app.cursor)
 	for i in 4:
 		var dir:=Vector2.from_angle(i*PI*.5)
-		draw_line(cursor+dir*9,cursor+dir*17,INK,2.7)
-		draw_line(cursor+dir*9,cursor+dir*17,tint,1.2)
+		draw_line(cursor+dir*9,cursor+dir*17,INK,2.7,true)
+		draw_line(cursor+dir*9,cursor+dir*17,tint,1.2,true)
 
 func _road_marks(a:float,tint:Color):
 	# Shared samples after the weighbridge are already on the upper route.
@@ -137,10 +137,10 @@ func _road_marks(a:float,tint:Color):
 			var start:=Map.screen(path[i-1])
 			var end:=Map.screen(path[i])
 			var side:=start.direction_to(end).orthogonal()*16.
-			draw_line(start,end,Color(tint,.17),32)
+			draw_line(start,end,Color(tint,.17),32,true)
 			for bank in [side,-side]:
-				draw_line(start+bank,end+bank,INK,4)
-				draw_line(start+bank,end+bank,tint,2)
+				draw_line(start+bank,end+bank,INK,4,true)
+				draw_line(start+bank,end+bank,tint,2,true)
 		for i in range(0,path.size(),3):
 			if grade and i<upper.size() and path[i]==upper[i]: break
 			if not app.game.fan_covers(path[i],a): continue
@@ -156,8 +156,8 @@ func _chevrons(p:Vector2,a:float,tint:Color):
 		var back:=tip-step*.32
 		var arm:=across*.36
 		var line:=PackedVector2Array([back+arm,tip,back-arm])
-		draw_polyline(line,INK,7)
-		draw_polyline(line,tint,3)
+		draw_polyline(line,INK,7,true)
+		draw_polyline(line,tint,3,true)
 
 func _gusts(origin:Vector2,a:float,tint:Color):
 	# Thin bursts spread from the outlet and settle toward the road.
@@ -190,7 +190,7 @@ func _scour(origin:Vector2,tint:Color):
 			var next:=p+axis*travel+side*((5.+21.*t)*sin(i*4.8))-Vector2(0,14*sin(PI*t))
 			draw_rect(Rect2(next.round(),Vector2(4,3)),Color(CHALK,1.-t))
 			if i%3==0:
-				draw_line(next-axis*(6.+27.*sin(PI*t)),next,Color(tint,1.-t),2)
+				draw_line(next-axis*(6.+27.*sin(PI*t)),next,Color(tint,1.-t),2,true)
 
 func _blocked(box: Rect2) -> bool:
 	for actor in _silhouettes:
@@ -377,11 +377,11 @@ func _blind(p:Vector2,compact:bool):
 		p=Vector2.ZERO
 	var eye:=PackedVector2Array([p-Vector2(9,0),p-Vector2(3,5),p+Vector2(3,-5),p+Vector2(9,0),p+Vector2(3,5),p+Vector2(-3,5),p-Vector2(9,0)])
 	draw_circle(p,13,Color(INK,.9))
-	draw_polyline(eye,CHALK,2)
+	draw_polyline(eye,CHALK,2,true)
 	draw_circle(p,3,CHALK)
 	var slash:=Vector2(8,8)
-	draw_line(p-slash,p+slash,INK,5)
-	draw_line(p-slash,p+slash,Color("efac51"),2)
+	draw_line(p-slash,p+slash,INK,5,true)
+	draw_line(p-slash,p+slash,Color("efac51"),2,true)
 	if compact:
 		draw_set_transform(Vector2.ZERO)
 		p=at_world

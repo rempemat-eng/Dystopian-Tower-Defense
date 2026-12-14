@@ -5,6 +5,7 @@ const Wear := preload("res://src/asphalt.gd")
 const MapDef:=preload("res://src/map.gd")
 const Batch:=preload("res://src/fieldworks.gd")
 const Signs:=preload("res://src/soft_ground.gd")
+const Yard:=preload("res://src/yard_steel.gd")
 const Works:=preload("res://src/coast_works.gd")
 const Sea:=preload("res://src/coast_water.gdshader")
 const X:=Vector3.RIGHT
@@ -185,7 +186,14 @@ func _shore():
 		for s in [-1.,1.]:
 			var at:Vector3=p+Z*.487*s
 			b.line(at-X*1.217,at+X*1.409,.057,Color("908968"))
+	# Rails and rocks cut across the live sea. Keep both in the same
+	# multisample buffer so a shoreline pixel can contain both surfaces.
+	var inland:=b
+	b=Batch.new()
+	b.wear=inland.wear
 	_coffers()
+	add_child(b.finish("PierEdges"))
+	b=inland
 
 func _asphalt():
 	var prev:Array[Vector3]=[]
@@ -360,25 +368,22 @@ func _puddle(p:Vector3,r:float):
 		var a:=p+bank*rng.randf_range(-.29,.12)+side*rng.randf_range(-.31,.31)+Y*(.003+i*.001)
 		b.line(a,a+X*r*rng.randf_range(.08,.264),.028,Color("70837c"))
 
+var basalt:=preload("res://src/geology.gd").new(31887)
+
 func _rock(p:Vector3,width:float,height:float):
-	var angle:=rng.randf_range(-.76,.64)
-	# Large blocks split along the corners. Smaller basalt breaks into fans.
-	var r:PackedVector3Array
-	var high:PackedVector3Array
-	if width<.59:
-		r=b.ring(p.x,p.y,p.z,width,width*.71,5,angle)
-		high=b.ring(p.x,p.y+height,p.z,width*.733,width*.57,5,angle+.069)
-	else:
-		r=b.rim(p,width,width*.71,.272,angle)
-		high=b.rim(p+Y*height,width*.717,width*.568,.162,angle)
-	for i in high.size():
-		high[i]=p+(high[i]-p)*rng.randf_range(.764,1.113)
-		r[i]=p+(r[i]-p)*rng.randf_range(.798,1.126)
-		high[i].y+=.26*(high[i].x-p.x)
-	var body:=STEEL.lerp(INK,rng.randf_range(.147,.789))
-	b.band(r,high,INK)
-	b.cap(high,body)
-	b.triangle(high[0],high[1],high[0].lerp(high[high.size()>>1],.43)+Y*.019,HARD.lerp(body,.722))
+	# Basalt riprap, with green weed just above the tide line and
+	# lighter salt bleaching on the corners exposed to spray.
+	var angle:=rng.randf_range(-1.53,1.41)
+	var tone:=STEEL.lerp(Color("706b60"),rng.randf_range(.06,.548))
+	var depth:=width*rng.randf_range(.439,.918)
+	var cap:=tone.lerp(HARD,rng.randf_range(.104,.491))
+	basalt.stone(b,p,width,depth,height,angle,BLACK,tone,cap,false,SEA_LEVEL)
+	if width>.47 and rng.randf()<.62:
+		var axis:=X.rotated(Y,angle)
+		for i in rng.randi_range(1,3):
+			var tip:=p+axis*width*rng.randf_range(.62,.989)+Z*rng.randf_range(-.321,.281)
+			var r:=width*rng.randf_range(.154,.397)
+			basalt.stone(b,tip,r,r*.783,height*rng.randf_range(.39,.707),angle+.476,INK,tone,STEEL,false,SEA_LEVEL)
 
 func _rail(a:Vector3,z:Vector3):
 	var count:=ceili(a.distance_to(z)/.801)
@@ -453,15 +458,21 @@ func _coffers():
 		q*=Vector3(1.41,1.,1.44)
 		var end:Vector3=q+Z*signf(q.z)*3.16
 		var high:Vector3=q+Y*.538
-		b.pipe(q-Y*.52,high,.285,OXIDE)
-		b.pipe(high,end+Y*.538,.258,COPPER)
-		b.pipe(end-Y*1.204,end+Y*.651,.258,OXIDE)
+		Yard._turn(b,q,Y,[[-.52,.296],[.092,.297],[.16,.241],[.644,.244],[.757,.194]],
+			[INK,HARD,OXIDE,STEEL,COPPER])
+		Works.main(b,high,end+Y*.538,.245,COPPER)
+		Yard._turn(b,end,Y,[[-1.204,.258],[.588,.261],[.626,.319],[.678,.318],[.737,.212],[.80,.211]],
+			[OXIDE,INK,HARD,INK,STEEL,INK])
 		for j in 3:
 			var p:=high.lerp(end+Y*.538,.128+.368*j+rng.randf_range(-.077,.082))
-			b.pipe(p-Z*.082,p+Z*.082,.31,INK)
-			b.pipe(p-Z*.053,p+Z*.021,.326,HARD)
-		b.pipe(end+Y*.569,end+Y*.756,.311,STEEL)
-		b.pipe(end+Y*.724,end+Y*.86,.191,INK)
+			Yard._strut(b,p+X*.218+Y*.145,p+X*.369+Y*.145,.046,HARD)
+		var cable:=high+X*.347+Y*.129
+		Yard._wire(b,[cable-Y*.556,cable,cable+end-q,cable+end-q-Y*.787],.064,INK)
+		var toe:Vector3=q.lerp(end,.496)
+		for side in [-1.,1.]:
+			var leg:Vector3=toe+X*.323*side
+			b.beam(leg-Y*.884,leg+Y*.566,.101,.127,STEEL)
+		b.beam(toe-X*.389+Y*.258,toe+X*.389+Y*.258,.166,.163,OXIDE)
 	# The near piers are still worked. Rubber fenders hang at unequal
 	# heights on short straps below salvaged cable reels and a pump skid.
 	for post in [Vector3(-14.198,.0,15.61),Vector3(.622,.0,15.927),
@@ -510,18 +521,25 @@ func _pump(k:int):
 	var axis:=Signs.FACE
 	var up:=Signs.RISE
 	var center:=outlet+Y*.467
-	b.pipe(outlet-Y*.091,center,.284,BLACK)
-	b.pipe(center-axis*.103,center+axis*.099,.474,INK,10)
-	b.pipe(center+axis*.087,center+axis*.122,.413,OXIDE,10)
-	b.pipe(center+axis*.127,center+axis*.133,.342,BLACK,10)
-	b.pipe(outlet+Y*.149,outlet+Y*.149-bank*.543,.136,STEEL)
-	b.pipe(outlet+Y*.149-bank*.436,outlet+Y*.149-bank*.534,.156,AMBER)
+	b.block(outlet+Y*.063,Vector3(.851,.192,.613),.109,BLACK)
+	for side in [-1.,1.]:
+		var toe:Vector3=outlet+X*.333*side
+		b.beam(toe+Y*.128,center+X*.336*side,.118,.253,STEEL)
+		Yard._strut(b,toe+Y*.119+Z*.266,center+X*.333*side,.069,OXIDE)
+	Yard._turn(b,center,axis,[[-.294,.321],[-.207,.417],[.031,.446],[.039,.496],
+		[.106,.486],[.137,.449],[.138,.342],[.062,.326]],
+		[INK,TURQUOISE,BLACK,OXIDE,HARD,OXIDE,STEEL,BLACK],16)
+	for j in 10:
+		var dir:=X.rotated(axis,j*TAU/10.)
+		Yard._disk(b,center+axis*.134+dir*.463,axis,.021,INK,5)
+	Works.main(b,outlet+Y*.149,outlet+Y*.149-bank*.543,.136,STEEL)
 	var spinner:=Batch.new()
 	for j in 4:
 		var d:=X.rotated(Z,PI*.5*j)
 		var n:=d.cross(Z)
 		spinner.quad(n*.043,d*.281+n*.088,d*.267-n*.055,d*.111-n*.119,CHALK)
-	spinner.pipe(Vector3.ZERO,Z*.061,.104,AMBER)
+	Yard._turn(spinner,Vector3.ZERO,Z,[[-.073,.117],[.037,.112],[.063,.083],[.079,.047]],
+		[INK,COPPER,AMBER,HARD],8)
 	var fan:=spinner.finish("Sump%d"%(k+1))
 	add_child(fan)
 	fan.position=center+axis*.165
@@ -663,10 +681,27 @@ func _process_plant():
 		b.beam(rim[j],d,.218,.29,INK)
 		b.beam(rim[j]+Y*.142,d+Y*.142,.189,.063,AMBER if j%6<2 else HARD)
 		if j%2==0:b.beam(c.lerp(rim[j],.641),rim[j],.071,.112,STEEL)
-	b.pipe(c,c+Y*.69,.413,OXIDE,10)
-	b.pipe(c+Y*.68,c+Y*.817,.511,BLACK,10)
-	b.pipe(c+Y*.819,c+Y*.934,.329,HARD,10)
+	# Radial scraper beams and their hanging blades follow the circular track.
+	for j in 4:
+		var arm:=X.rotated(Y,.671+j*TAU*.25)
+		var edge:=c+arm*2.184+Y*.17
+		b.beam(c+Y*.163,edge,.083,.114,OXIDE)
+		for i in 4:
+			var rake:=edge-arm*(.3+i*.404)
+			Yard._strut(b,rake,rake-arm.cross(Y)*.532-Y*.12,.056,STEEL)
+		Yard._strut(b,edge,c+Y*.678,.038,HARD)
+	Yard._turn(b,c,Y,[[.0,.416],[.63,.416],[.678,.502],[.746,.5],[.777,.376],[.824,.368]],
+		[OXIDE,BLACK,STEEL,INK,TURQUOISE,HARD],14)
 	_span(c-X*2.52+Y*.332,c+X*2.51+Y*.332)
+	var drive:=c+Y*1.003
+	Yard._turn(b,drive,X,[[-.489,.181],[-.377,.241],[-.287,.242],[-.264,.202],[.224,.203],
+		[.248,.241],[.314,.241],[.364,.114],[.468,.11]],[OXIDE,HARD,INK,TURQUOISE,INK,STEEL,COPPER,INK,HARD],12)
+	for j in 8:
+		var rib:=drive+Y.rotated(X,TAU*j/8.)*.207
+		Yard._strut(b,rib-X*.253,rib+X*.212,.034,STEEL)
+	b.block(drive+X*.526-Y*.133,Vector3(.299,.477,.411),.058,TURQUOISE)
+	Yard._rib(b,drive+X*.526-Y*.133+Z*.209,X*.111,Y*.172,STEEL,4)
+	b.lead(drive+X*.574,c+X*2.228+Y*.783,.333,.021)
 	# Screen hall. Filter cassettes get finer toward the distribution end.
 	var rack:Vector3=machine.screens
 	for i in 4:
@@ -675,7 +710,21 @@ func _process_plant():
 			var foot:=a+X*(j-(2+i))*(1.05/(4+2*i))
 			b.beam(foot-Z*1.526,foot+Z*1.448+Y*.42,.059,.121,STEEL)
 		b.beam(a-X*.561+Y*.436+Z*1.36,a+X*.561+Y*.436+Z*1.36,.142,.198,COPPER)
-		b.box(a-Z*1.521+Y*.257,Vector3(.89,.47,.635),INK)
-		b.box(a-Z*1.521+Y*.492,Vector3(.819,.069,.554),HARD)
+		# Return chains run on two sprockets, behind removable service covers.
+		var casing:=a-Z*1.521+Y*.337
+		b.block(casing,Vector3(.864,.591,.635),.082,INK)
+		Yard._panel(b,casing+Y*.326,X*.423,-Z*.271,.071,STEEL)
+		Yard._rib(b,casing+Y*.331,X*.309,-Z*.196,TURQUOISE if i!=2 else OXIDE,6)
+		for side in [-1.,1.]:
+			var bearing:Vector3=casing+X*.512*side
+			Yard._turn(b,bearing,X*side,[[-.188,.236],[-.069,.232],[-.052,.192],[.079,.193],[.104,.121]],
+				[OXIDE,HARD,INK,STEEL,BLACK],10)
+			var toe:=bearing+Z*2.864+Y*.078
+			Yard._wire(b,[bearing+Y*.17,toe+Y*.059,toe-Y*.176,bearing-Y*.167],.052,OXIDE)
+			Yard._strut(b,bearing+Y*.197,toe+Y*.086,.021,HARD)
+		for j in 5:
+			var comb:=a-Z*.971+Z*j*.498+Y*(.161+.07*j)
+			Yard._strut(b,comb-X*.503,comb+X*.506,.039,STEEL)
 		glow.box(a-Z*1.193+Y*.375,Vector3(.341,.058,.043),LENS)
+	Works.main(b,rack-X*2.532-Z*1.992+Y*.367,rack+X*2.532-Z*1.992+Y*.367,.121,COPPER)
 	_rail(rack-X*2.536+Z*2.198+Y*.138,rack+X*2.536+Z*2.198+Y*.138)

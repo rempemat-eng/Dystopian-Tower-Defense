@@ -104,6 +104,8 @@ func run():
 	await refresh()
 	check(app.lesson=="vent" and app.game.dust.size()>=4,"Moving tipper drops actual dust")
 	var before:int=app.game.dust.size()
+	# The rehearsal frames the entire map. Hit the fan at its new projection.
+	pivot=Map.screen(Vector2(app.game.fan.x,app.game.fan.z))
 	tap(pivot)
 	tap(pivot-Vector2(0,105))
 	check(app.aiming and app.game.dust.size()==before,"Missing the ring leaves the drill open")

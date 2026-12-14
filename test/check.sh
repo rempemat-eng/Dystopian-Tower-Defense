@@ -52,6 +52,8 @@ run_suite test/fx_test.gd
 run_suite test/physical_fx_test.gd
 run_suite test/readability_test.gd
 run_suite test/survey_test.gd
+run_suite test/portrait_test.gd
+run_suite test/sharpness_test.gd
 run_suite test/chart_test.gd
 run_suite test/model_test.gd
 run_suite test/traffic_paint_test.gd

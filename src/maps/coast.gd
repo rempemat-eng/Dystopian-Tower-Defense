@@ -1,4 +1,5 @@
 extends RefCounted
+const PLAY_FOCUS := Vector2(0.,-.25)
 # The outer wall runs clockwise. The inner arm climbs over the second
 # tidal channel on its way back to the service depot.
 const ROAD=[

@@ -81,6 +81,7 @@ func launched():
 # Rehearse on a spare copy of the board before dispatching train two.
 # Never move, fire or spend resources on the saved board.
 func _practice_board() -> Game:
+	app._overview()
 	live=app.game
 	var g:=Game.new(live.stop,live.mode,live.fitting)
 	g.wave=2
@@ -301,6 +302,7 @@ func finish():
 	app.profile.set_lesson_complete(app.game.stop)
 	if app.game.fan:app.checkpoint()
 	app.profile.save()
+	if restart:app._play_view()
 	if restart and app.game.phase=="wave":
 		app.wave_intro=1.55
 		app.sound.play("start")
@@ -313,8 +315,8 @@ func _focus(p:Vector2,r:float,paint:Color):
 	var pulse:=sin(app.clock*5.)*3.
 	for i in 4:
 		var a:=PI*.5*i+.15
-		draw_arc(p,r+pulse,a,a+1.27,14,INK,6)
-		draw_arc(p,r+pulse,a,a+1.27,14,paint,3)
+		draw_arc(p,r+pulse,a,a+1.27,14,INK,6,true)
+		draw_arc(p,r+pulse,a,a+1.27,14,paint,3,true)
 
 func _card(key:String):
 	if not app.overlay.controls.has(key): return

@@ -130,14 +130,14 @@ func _fly_scrap() -> void:
 			continue
 		if t >= .82:
 			var f := (t-.82)/.18
-			flights.draw_arc(destination,11+7*f,0,TAU,24,Color(GOLD,1-f),2)
+			flights.draw_arc(destination,11+7*f,0,TAU,24,Color(GOLD,1-f),2,true)
 			continue
 		var start := Map.actor(fx)-Vector2(0,47 if fx.get("flying",false) else 14)*Map.model_scale()
 		var tip := _flight_point(start,destination,t)
 		var trail := _flight_point(start,destination,t-.022)
 		var tail := tip.move_toward(trail,21)
-		flights.draw_line(tail,tip,Color(INK,.46),4)
-		flights.draw_line(tail,tip,Color(GOLD,.83),2)
+		flights.draw_line(tail,tip,Color(INK,.46),4,true)
+		flights.draw_line(tail,tip,Color(GOLD,.83),2,true)
 		# A hollow stamped hex nut echoes the counter, with a glint on the
 		# upper edge as it rolls over. A whole wreck gets the larger part.
 		var r := (8 if fx.kind == "salvage" else 6)*minf(1,(t-.08)*12)
@@ -146,7 +146,7 @@ func _fly_scrap() -> void:
 			_hex[i] = tip + Vector2.from_angle(t*9+i*PI/3.)*r
 		flights.draw_circle(tip,r+1.4,INK)
 		flights.draw_colored_polygon(_hex,GOLD)
-		flights.draw_line(_hex[0],_hex[1],LIGHT,2)
+		flights.draw_line(_hex[0],_hex[1],LIGHT,2,true)
 		flights.draw_circle(tip,roundf(r*.44),INK)
 
 # Estimate crowding in screen space: an empty bend stays quiet even when
@@ -437,7 +437,7 @@ func _brakes(e: Dictionary, time: float) -> void:
 		var p := Map.actor(e)
 		for s in [-1.,1.]:
 			var q:=p+Vector2(0,s*11)*Map.model_scale()
-			draw_line(q-Vector2(5,0),q+Vector2(5,0),Color(GOLD,minf(1,e.exposed*3)),1.4)
+			draw_line(q-Vector2(5,0),q+Vector2(5,0),Color(GOLD,minf(1,e.exposed*3)),1.4,true)
 
 func _skid(p: Vector2, t: float, rush: bool) -> void:
 	var load := _pressure(p)
@@ -476,9 +476,9 @@ func _outrun(e: Dictionary, time: float) -> void:
 		var face := dir*PERSPECTIVE*7
 		var half := dir.orthogonal()*PERSPECTIVE*15
 		var stripe := PackedVector2Array([p-face-half,p+face,p-face+half])
-		draw_polyline(stripe,Color(INK,.78),7)
-		draw_polyline(stripe,paint,4)
-		draw_polyline(stripe,LIGHT,1)
+		draw_polyline(stripe,Color(INK,.78),7,true)
+		draw_polyline(stripe,paint,4,true)
+		draw_polyline(stripe,LIGHT,1,true)
 	if not preparing:
 		var p := Map.actor(e)
 		var aim := Vector2.from_angle(e.angle)
@@ -516,9 +516,9 @@ func _breakup(p: Vector2, t: float, armor: bool) -> void:
 		var at := center+PERSPECTIVE*dir*(34+7*(i%3))*t
 		at.y += (25 if armor else 10)*t*t - 4*t*(1-t)*(28+7*(i%4))
 		var edge := dir.rotated(10*t)*(5 if armor else 7)
-		draw_line(at-edge,at+edge,Color(INK,1-t*t),7)
-		draw_line(at-edge*.9,at+edge*.9,Color(GOLD if armor else EARTH,1-t*t),4)
-		draw_line(at-edge*.8,at,Color(LIGHT,1-t*t),2)
+		draw_line(at-edge,at+edge,Color(INK,1-t*t),7,true)
+		draw_line(at-edge*.9,at+edge*.9,Color(GOLD if armor else EARTH,1-t*t),4,true)
+		draw_line(at-edge*.8,at,Color(LIGHT,1-t*t),2,true)
 
 func _smoke(w: Dictionary, time: float) -> void:
 	var p := Map.actor(w)
@@ -556,8 +556,8 @@ func _vent(e: Dictionary) -> void:
 		var base := engine+Vector2(5*i-5,2)
 		var sway := 1.8*sin(app.clock*7+i*.9)
 		var line := PackedVector2Array([base,base+Vector2(-sway,-4),base+Vector2(sway,-8),base+Vector2(0,-12)])
-		draw_polyline(line,INK,4)
-		draw_polyline(line,LIGHT,2)
+		draw_polyline(line,INK,4,true)
+		draw_polyline(line,LIGHT,2,true)
 
 static func _health_fill(high_contrast: bool, slowed: bool) -> Color:
 	if high_contrast: return Color("6ae5ff") if slowed else Color.WHITE
@@ -636,7 +636,7 @@ func _health(e: Dictionary, high_contrast: bool, urgent: bool) -> void:
 			if amount>0.:
 				draw_rect(Rect2(q,Vector2(maxf(.8,amount*width),thickness)),fill)
 		if high_contrast and slowed:
-			draw_line(pos0-Vector2(0,2),pos0+Vector2(span,-2),Color.WHITE,1)
+			draw_line(pos0-Vector2(0,2),pos0+Vector2(span,-2),Color.WHITE,1,true)
 	if focused:
 		var tip:=bar.get_center()-Vector2(0,2)
 		for side in [-1,1]:
@@ -683,25 +683,25 @@ func _cable(w: Dictionary, picker: Dictionary, time: float) -> void:
 	var path := _cable_path(cab,hitch,f)
 	if cab.distance_squared_to(path[-1]) < 2:
 		return
-	draw_polyline(path,INK,3.5)
-	draw_polyline(path,EMBER if w.hooked else GOLD,1.5)
+	draw_polyline(path,INK,3.5,true)
+	draw_polyline(path,EMBER if w.hooked else GOLD,1.5,true)
 	for i in range(1,12,3):
-		draw_line(path[i],path[i+1],LIGHT,2)
+		draw_line(path[i],path[i+1],LIGHT,2,true)
 	draw_circle(cab,5,INK)
 	draw_circle(cab,3,EMBER)
 	var tip := path[-1]
-	draw_arc(tip,5,0,PI*1.53,10,INK,6)
-	draw_arc(tip,5,0,PI*1.53,10,LIGHT,3)
+	draw_arc(tip,5,0,PI*1.53,10,INK,6,true)
+	draw_arc(tip,5,0,PI*1.53,10,LIGHT,3,true)
 	if f < 1:
 		var pulse := fmod(time*2.8,1.)
-		draw_circle(tip,6+9*pulse,Color(GOLD,1-pulse),false,2)
+		draw_circle(tip,6+9*pulse,Color(GOLD,1-pulse),false,2,true)
 
 func _snap(p: Vector2, t: float) -> void:
 	for side in [-1,1]:
 		var tip := p+Vector2(side*24*t,-12-16*sin(t*PI))
 		var end := p+Vector2(side*35,-10+8*t)
-		draw_line(tip,end,Color(INK,1-t),5)
-		draw_line(tip,end,Color(GOLD,1-t),2)
+		draw_line(tip,end,Color(INK,1-t),5,true)
+		draw_line(tip,end,Color(GOLD,1-t),2,true)
 		_sparks(tip,Vector2(side,-1),t,GOLD,4,18)
 
 func _wreck(w: Dictionary, driver: Dictionary, time: float, contrast: bool) -> void:
@@ -714,10 +714,10 @@ func _wreck(w: Dictionary, driver: Dictionary, time: float, contrast: bool) -> v
 		if t:
 			var drum:=Map.screen(Vector2(t.x,t.z))-Vector2(0,20)*Map.model_scale()*Map.tower_scale()
 			var f:float=clampf(w.wound/app.game.reel_seconds(),0,1)
-			draw_line(drum,p,INK,4)
+			draw_line(drum,p,INK,4,true)
 			draw_dashed_line(drum,p,GOLD,2,6)
 			draw_circle(p.lerp(drum,f),4,LIGHT)
-			draw_arc(p,23,-PI/2,TAU*f-PI/2,32,GOLD,3)
+			draw_arc(p,23,-PI/2,TAU*f-PI/2,32,GOLD,3,true)
 	# A brass notch and number below the chassis leave its hitch clear.
 	var c:=p+Vector2(0,10)
 	if repair:Exchange.padlock(self,c-Vector2(10,1))
@@ -740,8 +740,8 @@ func _wreck(w: Dictionary, driver: Dictionary, time: float, contrast: bool) -> v
 	if absf(x+40-p.x) > 35 or y < p.y-80:
 		var hitch := p-Vector2(0,11)
 		var stem := Vector2(x+40,y+20)
-		draw_line(stem,hitch,INK,3)
-		draw_line(stem,hitch,tint,1)
+		draw_line(stem,hitch,INK,3,true)
+		draw_line(stem,hitch,tint,1,true)
 	var action:="TOWING" if w.hooked else ("REBUILD" if repair else "HOOKING")
 	draw_string_outline(FONT,pos-Vector2(0,2),action,HORIZONTAL_ALIGNMENT_CENTER,80,14,3,KEYLINE)
 	draw_string(FONT,pos-Vector2(0,2),action,HORIZONTAL_ALIGNMENT_CENTER,80,14,LIGHT if contrast else tint)
@@ -789,7 +789,7 @@ func _wash(spill: Dictionary, time: float) -> void:
 		var a := Map.screen(Vector2(origin.x,origin.y))+PERSPECTIVE*dir.orthogonal()*axis.z*Map.model_scale()*(26-5*swell)
 		var b := a + dir*PERSPECTIVE*(6+13*swell)
 		if tier > 0: _streak(a,b,4,Color(WATER,scale))
-		draw_line(a,b,Color(FOAM if i%3 else SALT,scale),2)
+		draw_line(a,b,Color(FOAM if i%3 else SALT,scale),2,true)
 
 func _wet_lane(road:Array,center:Vector2,reach:float,secondary:=false):
 	for i in range(0,road.size()-1,2):
@@ -861,8 +861,8 @@ func _tracer(p: Vector2, q: Vector2, t: float, visible: float, width: float) -> 
 	var fade := visible*maxf(0.,1.-t/.68)
 	if fade>0.:
 		var tail := p.lerp(q,_tail_fraction(p.distance_to(q),t))
-		draw_line(tail,q,Color(COPPER,fade),3*width)
-		draw_line(tail,q,Color(LIGHT,fade),1.)
+		draw_line(tail,q,Color(COPPER,fade),3*width,true)
+		draw_line(tail,q,Color(LIGHT,fade),1.,true)
 	if t<.48:
 		var force := visible*(1.-t/.48)
 		_streak(p-dir*3,p+dir*16.,5.*width,Color(GOLD,force))
@@ -882,10 +882,10 @@ func _brass(base: Vector2, heading: Vector2, height: float, t: float) -> void:
 	var at := shadow-Vector2(0,_metal_height(t,height,10.))
 	var axis := Vector2.from_angle(base.y+flight*15.)*3.2
 	var fade := minf(1.,(1.-t)*6.)
-	draw_line(shadow-Vector2(3,0),shadow+Vector2(3,0),Color(INK,.48*fade),2.)
-	draw_line(at-axis,at+axis,Color(INK,fade),4.)
-	draw_line(at-axis,at+axis,Color(BRASS,fade),2.)
-	draw_line(at-axis,at,Color(LIGHT,fade),1.)
+	draw_line(shadow-Vector2(3,0),shadow+Vector2(3,0),Color(INK,.48*fade),2.,true)
+	draw_line(at-axis,at+axis,Color(INK,fade),4.,true)
+	draw_line(at-axis,at+axis,Color(BRASS,fade),2.,true)
+	draw_line(at-axis,at,Color(LIGHT,fade),1.,true)
 
 # A glint off the reflector and a tight spot on the sheet metal. Only
 # suspended dust catches the shaft between them. Keep cabs visible through it.
@@ -914,11 +914,11 @@ func _line_pull(p: Vector2, q: Vector2, t: float, visible: float, width: float) 
 	_line[0] = p
 	_line[1] = eye
 	_line[2] = hook
-	draw_polyline(_line,Color(INK,visible),maxf(2.5,4.*width))
-	draw_polyline(_line,Color(STEEL,visible),1.)
+	draw_polyline(_line,Color(INK,visible),maxf(2.5,4.*width),true)
+	draw_polyline(_line,Color(STEEL,visible),1.,true)
 	var normal := eye.direction_to(hook).orthogonal()
-	draw_line(hook-normal*4,hook+normal*4,Color(INK,visible),5.)
-	draw_line(hook-normal*3,hook+normal*3,Color(GOLD,visible),3.)
+	draw_line(hook-normal*4,hook+normal*4,Color(INK,visible),5.,true)
+	draw_line(hook-normal*3,hook+normal*3,Color(GOLD,visible),3.,true)
 	_sparks(q,p.direction_to(q),t,GOLD,ceili(3*width),21*width)
 
 func _shot(fx: Dictionary, p: Vector2, t: float) -> void:
@@ -962,7 +962,7 @@ func _shot(fx: Dictionary, p: Vector2, t: float) -> void:
 			return
 		"ice":
 			# A cold line vents at the wheels of each affected cab.
-			draw_line(q-Vector2(6,0),q+Vector2(6,0),Color(ICE,a),2)
+			draw_line(q-Vector2(6,0),q+Vector2(6,0),Color(ICE,a),2,true)
 			for i in _count(3):
 				var at := q+Vector2(i*5-5+5.*t,-t*(8.+5.*i))
 				_puff(at,3.+4.*t,Color(STEAM,a*.7))
@@ -982,8 +982,8 @@ func _shot(fx: Dictionary, p: Vector2, t: float) -> void:
 			_arc[steps] = q.round()
 			# A bare contact strikes twice before the orange sparks fall.
 			var arc := a*(.635+.365*cos(4.*PI*t))
-			draw_polyline(_arc,Color(SKY,.48*arc),maxf(1.6,2.1*width))
-			draw_polyline(_arc,Color(STEAM,arc),1)
+			draw_polyline(_arc,Color(SKY,.48*arc),maxf(1.6,2.1*width),true)
+			draw_polyline(_arc,Color(STEAM,arc),1,true)
 			_glint(q,8*arc,LIGHT,arc)
 			_sparks(q,Vector2.UP,t,BRASS,ceili(4*width),20*width)
 		"flare": _reflection(p,q,t,a,width,false)
@@ -1080,10 +1080,10 @@ func _metal(ground: Vector2, velocity: Vector2, t: float, i: int, height: float,
 	_quad[3] = center-axis+side
 	_paint[0] = Color(METAL[i%4],alpha)
 	var opacity := alpha*clampf(.65-h*.009,.13,.65)
-	draw_line(shadow-Vector2(5,0),shadow+Vector2(5,0),Color(INK,opacity),3)
+	draw_line(shadow-Vector2(5,0),shadow+Vector2(5,0),Color(INK,opacity),3,true)
 	draw_primitive(_quad,_paint,_uv)
-	draw_line(_quad[0],_quad[1],Color(LIGHT,alpha),1)
-	draw_line(_quad[2],_quad[3],Color(INK,alpha),2)
+	draw_line(_quad[0],_quad[1],Color(LIGHT,alpha),1,true)
+	draw_line(_quad[2],_quad[3],Color(INK,alpha),2,true)
 
 func _construction(p: Vector2, kind: String, t: float) -> void:
 	var reverse := kind == "sell"

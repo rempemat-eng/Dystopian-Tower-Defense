@@ -38,8 +38,8 @@ static func pulse(layer, event: Dictionary, p: Vector2, t: float) -> void:
 	layer.draw_set_transform(foot,0,layer.PERSPECTIVE)
 	for sector in 3:
 		var angle := TAU*sector/3.+.1
-		layer.draw_arc(Vector2.ZERO,radius,angle,angle+.69,9,Color(COIL,.72*alpha),3)
-		layer.draw_arc(Vector2.ZERO,radius,angle,angle+.69,9,Color(CONTACT,alpha),1.2)
+		layer.draw_arc(Vector2.ZERO,radius,angle,angle+.69,9,Color(COIL,.72*alpha),3,true)
+		layer.draw_arc(Vector2.ZERO,radius,angle,angle+.69,9,Color(CONTACT,alpha),1.2,true)
 	layer.draw_set_transform(Vector2.ZERO)
 	for link in event.links:
 		var hit := Map.screen(link)
@@ -52,15 +52,15 @@ static func pulse(layer, event: Dictionary, p: Vector2, t: float) -> void:
 			for sign_x in [-1,1]:
 				var rail: Vector2 = tip+side*sign_x*3.
 				var tail := rail-along*13.*(-1. if returning and t>.59 else 1.)
-				layer.draw_line(tail,rail,Color(COIL,alpha),4)
-				layer.draw_line(tail,rail,Color(CORE,alpha),2)
+				layer.draw_line(tail,rail,Color(COIL,alpha),4,true)
+				layer.draw_line(tail,rail,Color(CORE,alpha),2,true)
 		# Damage happens on discharge, so the wheels light up immediately.
 		var lit := (1.-t)*(1.-.3*pressure)
 		for sign_x in [-1,1]:
 			var mark := hit+Vector2((13.+6.*t)*sign_x,-4)
 			var edge := PackedVector2Array([mark-Vector2(0,8),mark,mark-Vector2(7*sign_x,-3)])
-			layer.draw_polyline(edge,Color(COIL,lit),5)
-			layer.draw_polyline(edge,Color(CONTACT,lit),2)
+			layer.draw_polyline(edge,Color(COIL,lit),5,true)
+			layer.draw_polyline(edge,Color(CONTACT,lit),2,true)
 		if t<.42: layer._glint(hit-Vector2(0,4),9.,CORE,lit*(1.-t/.42))
 
 
@@ -73,7 +73,7 @@ static func progress(driver: Dictionary) -> float:
 
 
 static func padlock(layer, at: Vector2) -> void:
-	layer.draw_arc(at-Vector2(0,1),4,PI,TAU,10,layer.GOLD,2)
+	layer.draw_arc(at-Vector2(0,1),4,PI,TAU,10,layer.GOLD,2,true)
 	layer.draw_rect(Rect2(at-Vector2(5,1),Vector2(10,8)),layer.GOLD)
 	layer.draw_rect(Rect2(at+Vector2(-1,1),Vector2(2,4)),layer.INK)
 
@@ -83,8 +83,8 @@ static func weld(layer, wreck: Dictionary, driver: Dictionary) -> void:
 	var lamp := Map.screen(Vector2(driver.x,driver.z)+Vector2.from_angle(driver.angle)*.14)-Vector2(0,23)*Map.model_scale()
 	var seam: Vector2 = layer._point(wreck)+Vector2(9.*sin(driver.repair*6.),-12.)
 	var path := PackedVector2Array([lamp,lamp.lerp(seam,.52)+Vector2(0,5),seam])
-	layer.draw_polyline(path,layer.INK,4)
-	layer.draw_polyline(path,layer.SAND,1)
+	layer.draw_polyline(path,layer.INK,4,true)
+	layer.draw_polyline(path,layer.SAND,1,true)
 	var strike := fmod(driver.repair*2.4,1.)
 	layer._glint(seam,6.+6.*(1.-strike),layer.ICE,1.-strike*.7)
 	layer._sparks(seam,Vector2.UP,strike,layer.GOLD,6,24.)
@@ -107,6 +107,6 @@ static func hoist(layer, p: Vector2, t: float) -> void:
 	for sign_x in [-1,1]:
 		var at := p+Vector2((33.-14.*f)*sign_x,9.-13.*t)
 		var jaw := PackedVector2Array([at-Vector2(0,12),at,at-Vector2(9*sign_x,0)])
-		layer.draw_polyline(jaw,Color(layer.INK,1.-t),7)
-		layer.draw_polyline(jaw,Color(layer.GOLD,1.-t),3)
-		layer.draw_line(at-Vector2(0,4),at-Vector2(0,7),Color(layer.INK,1.-t),3)
+		layer.draw_polyline(jaw,Color(layer.INK,1.-t),7,true)
+		layer.draw_polyline(jaw,Color(layer.GOLD,1.-t),3,true)
+		layer.draw_line(at-Vector2(0,4),at-Vector2(0,7),Color(layer.INK,1.-t),3,true)

@@ -84,9 +84,9 @@ static func _marker(layer,box:Rect2,i:int,paint:Color,aiming:bool):
 	if paint==WARN or paint==RUN:
 		var sign_y:=1. if paint==RUN else -1.
 		var tip:=p+Vector2(0,5*sign_y)
-		layer.draw_line(p-Vector2(0,5*sign_y),tip,paint,2)
-		layer.draw_line(tip,tip+Vector2(-5,-5*sign_y),paint,2)
-		layer.draw_line(tip,tip+Vector2(5,-5*sign_y),paint,2)
+		layer.draw_line(p-Vector2(0,5*sign_y),tip,paint,2,true)
+		layer.draw_line(tip,tip+Vector2(-5,-5*sign_y),paint,2,true)
+		layer.draw_line(tip,tip+Vector2(5,-5*sign_y),paint,2,true)
 	elif paint==WET:
 		layer.draw_rect(Rect2(p+Vector2(-5,-4),Vector2(10,2)),paint)
 		layer.draw_rect(Rect2(p+Vector2(-5,2),Vector2(10,2)),paint)
@@ -118,13 +118,13 @@ static func _paint_plate(layer,box:Rect2,i:int,readout_data:Array,aiming:bool,ho
 		HORIZONTAL_ALIGNMENT_CENTER,index_width,21 if aiming else 18,INK)
 	layer.draw_string(layer.FONT,Vector2(x+index_width+2,mid+(6 if aiming else 5)),label,
 		HORIZONTAL_ALIGNMENT_CENTER,box.size.x-index_width-7,18 if aiming else 16,CREAM if hovered else paint)
-	layer.draw_line(Vector2(x+index_width+6,top+3),Vector2(box.end.x-7,top+3),STEEL,1)
-	layer.draw_circle(Vector2(box.end.x-5,mid),1.35,STEEL)
+	layer.draw_line(Vector2(x+index_width+6,top+3),Vector2(box.end.x-7,top+3),STEEL,1,true)
+	layer.draw_circle(Vector2(box.end.x-5,mid),1.35,STEEL,true,-1.,true)
 	if hovered:
 		for side in [-1.,1.]:
 			var q:Vector2=box.get_center()+Vector2(side*(box.size.x*.5+4),0)
-			layer.draw_polyline([q+Vector2(side*4,-6),q,q+Vector2(side*4,6)],INK,6)
-			layer.draw_polyline([q+Vector2(side*4,-6),q,q+Vector2(side*4,6)],WARN,3)
+			layer.draw_polyline([q+Vector2(side*4,-6),q,q+Vector2(side*4,6)],INK,6,true)
+			layer.draw_polyline([q+Vector2(side*4,-6),q,q+Vector2(side*4,6)],WARN,3,true)
 
 static func paint(layer,app):
 	var game=app.game
@@ -136,8 +136,8 @@ static func paint(layer,app):
 		var anchor:=_pivot(game.map,i)
 		var stem:=anchor.move_toward(box.get_center(),13.)
 		var edge:=box.get_center()
-		layer.draw_line(stem,edge,INK,5)
-		layer.draw_line(stem,edge,WARN if hover==i else STEEL,2)
+		layer.draw_line(stem,edge,INK,5,true)
+		layer.draw_line(stem,edge,WARN if hover==i else STEEL,2,true)
 		if hover==i:
 			_paint_plate(layer,box,i,readout(game.rules,i,true),aiming,aiming)
 		else:

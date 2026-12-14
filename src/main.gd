@@ -217,6 +217,13 @@ func _overview():
 	surveyor.reset()
 	rigs.set_view(1.,Vector2.ZERO)
 
+func _play_view():
+	navigation.reset()
+	surveyor.play_view(game.stop,true)
+	rigs.play_offset=surveyor.offset
+	rigs.set_view(surveyor.zoom,surveyor.offset)
+	overlay.queue_redraw()
+
 func _exit_tree():
 	surveyor.reset()
 
@@ -265,6 +272,7 @@ func new_run(resume:=false,setup:=[0,1,0]):
 	_world_live=true
 	rigs.sync(game,clock)
 	tutor.begin()
+	if not tutor.practicing():_play_view()
 	checkpoint()
 
 func transaction(kind:String,t:Dictionary,value:int):
@@ -323,7 +331,6 @@ func _process(delta):
 				note("Wave %02d clear     +%d scrap     /     Includes %d clear bonus" % [game.wave-1,earned()-wave_income,Game.CLEAR_BONUS],"clear")
 				if game.wave==2:
 					tutor.begin()
-					if tutor.practicing():_overview()
 			else:
 				modal = game.phase
 				tutor.close()

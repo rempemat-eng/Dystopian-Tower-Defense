@@ -4,6 +4,7 @@ extends RefCounted
 const Map = preload("res://src/map.gd")
 const FRAME := Vector2(1280,720)
 const CENTER := FRAME*.5
+const PLAY_ZOOM := 1.65
 const MAX_ZOOM := 3.
 const ARROWS := {KEY_LEFT:Vector2.LEFT,KEY_UP:Vector2.UP,KEY_RIGHT:Vector2.RIGHT,KEY_DOWN:Vector2.DOWN}
 var zoom := 1.
@@ -26,6 +27,15 @@ func reset():
 	stop()
 	Map.magnification=zoom
 	Map.translation=offset
+
+func play_view(stop_index:int, instant:=false):
+	goto(Map.MAPS[stop_index].PLAY_FOCUS,PLAY_ZOOM)
+	if instant:
+		zoom=target_zoom
+		offset=target_offset
+		stop()
+		Map.magnification=zoom
+		Map.translation=offset
 
 func _limit():
 	# The frame at fit is the maximum visible ground, even at the corners.

@@ -42,6 +42,9 @@ func run():
 	app._process(0)
 	await process_frame
 	var lens:Surveyor=app.surveyor
+	check(lens.zoom==Surveyor.PLAY_ZOOM,"Begin at working distance")
+	key(KEY_HOME)
+	settle()
 	var p:=Vector2(432,288)
 	var point:=Map.ground(p)
 	button(p,MOUSE_BUTTON_WHEEL_UP)
@@ -168,13 +171,27 @@ func run():
 	app.navigation.calls.append({"rect":Rect2(400,300,55,24)})
 	app.new_run()
 	check(app.navigation.calls.is_empty(),"New runs cannot inherit a previous edge target even before redraw")
-	check(Map.magnification==1. and Map.translation==Vector2.ZERO,"New runs reset the projection")
+	check(Map.magnification==Surveyor.PLAY_ZOOM and Map.translation==app.rigs.play_offset,"New runs reset to the local play view")
 	for stop in Map.MAPS.size():
 		app.new_run(false,[stop,1,0])
 		app.tutor.finish()
 		app.prefs.scale=[90,100,115,100][stop]
 		app._process(0.)
+		check(is_equal_approx(Map.magnification,Surveyor.PLAY_ZOOM),"Local play camera")
+		var home:Vector2=app.surveyor.offset
+		var starter:=Map.screen(app.game.map.start_site)
+		var cue:=Map.screen(app.tutor.first_site(app.game.map))
+		var field:=Rect2(16,82,1248,536)
+		check(field.has_point(starter) and field.has_point(cue),"Visible starter and training target on stop "+str(stop))
 		var hardware:Rect2=app.navigation._frame
+		button(hardware.get_center(),MOUSE_BUTTON_LEFT)
+		settle()
+		check(app.surveyor.zoom==1.,"Percent opens the full map")
+		button(hardware.get_center(),MOUSE_BUTTON_LEFT)
+		settle()
+		check(app.surveyor.offset==home and Map.magnification==Surveyor.PLAY_ZOOM,"Click again for the same site")
+		key(KEY_HOME)
+		settle()
 		button(hardware.end-Vector2(10,10),MOUSE_BUTTON_LEFT)
 		settle()
 		check(is_equal_approx(Map.magnification,1.25),"Zoom widget at UI scale "+str(app.prefs.scale))
