@@ -114,7 +114,6 @@ var quality := preload("res://src/quality.gd").new()
 var _applied := -1
 var _world_live := false
 var _last_modal := ""
-var _heat := false
 const SHOT_LIFE = {"arc":.23,"repeater":.14,"mortar":.44,"flare":.19,"winch":.28}
 
 func _ready():
@@ -135,6 +134,7 @@ func _ready():
 	add_child(rigs)
 	rigs.sync(game,0)
 	layer.centered = false
+	layer.texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST
 	layer.texture = rigs.get_texture()
 	ink.shader = preload("res://src/ink.gdshader")
 	layer.material = ink
@@ -146,6 +146,7 @@ func _ready():
 	add_child(sound)
 	add_child(tutor)
 	add_child(diagnostics)
+	get_window().size_changed.connect(_apply_graphics)
 	_apply_settings(true)
 	show_title()
 
@@ -160,18 +161,17 @@ func _apply_settings(window_change:=false):
 func _apply_graphics():
 	var tier := quality.tier
 	var cast:bool=tier==2 and prefs.shadows
-	if _applied==tier and rigs.sun.shadow_enabled==cast:return
+	var pixels:=quality.native_size(get_window().size) if DisplayServer.get_name()!="headless" else quality.DESIGN
+	if _applied==tier and rigs.sun.shadow_enabled==cast and rigs.size==pixels:return
 	_applied=tier
 	rigs.sun.shadow_enabled=cast
-	rigs.size=quality.SIZES[tier]
+	rigs.size=pixels
 	layer.scale=Vector2(1280,720)/Vector2(rigs.size)
 	ink.set_shader_parameter("detail",tier)
-	_heat=tier==2 and not game.map.backdrop
-	if not _heat:ink.set_shader_parameter("heat_time",0.)
 	rigs.set_quality(tier)
 	effects_layer.tier=tier
 	effect_pool.advance(0.,tier)
-	if title_scene:title_scene.set_quality(tier,cast)
+	if title_scene:title_scene.set_quality(tier,cast,pixels)
 	elif modal!="":rigs.render_target_update_mode=SubViewport.UPDATE_ONCE
 	if diagnostics.visible:
 		diagnostics.refresh()
@@ -216,7 +216,7 @@ func show_title():
 	modal = "menu"
 	title_scene = preload("res://src/title.gd").new()
 	add_child(title_scene)
-	title_scene.set_quality(quality.tier,rigs.sun.shadow_enabled)
+	title_scene.set_quality(quality.tier,rigs.sun.shadow_enabled,rigs.size)
 	move_child(title_scene,overlay.get_index())
 	rigs.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	_world_live=false
@@ -247,8 +247,6 @@ func new_run(resume:=false,setup:=[0,1,0]):
 	kick_age = 1.0
 	_camera(0)
 	quality.reset_window()
-	_heat=quality.tier==2 and not game.map.backdrop
-	if not _heat:ink.set_shader_parameter("heat_time",0.)
 	rigs.render_target_update_mode=SubViewport.UPDATE_WHEN_VISIBLE
 	_world_live=true
 	rigs.sync(game,clock)
@@ -358,7 +356,6 @@ func _camera(delta:float):
 	ground.position = layer.position
 	effects_layer.position = layer.position
 	wind.position=layer.position
-	if _heat:ink.set_shader_parameter("heat_time",clock)
 
 func note(message:String,cue:String="select"):
 	duration = 2.4

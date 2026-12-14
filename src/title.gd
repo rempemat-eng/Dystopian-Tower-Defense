@@ -12,8 +12,8 @@ var light := DirectionalLight3D.new()
 var layer := Sprite2D.new()
 var ink := ShaderMaterial.new()
 
-func set_quality(tier:int,cast:bool):
-	view.size=preload("res://src/quality.gd").SIZES[tier]
+func set_quality(tier:int,cast:bool,pixels:=Vector2i(1280,720)):
+	view.size=pixels
 	light.shadow_enabled=cast
 	layer.scale=Vector2(1280,720)/Vector2(view.size)
 	ink.set_shader_parameter("detail",tier)
@@ -51,6 +51,7 @@ func _ready():
 	ink.shader = preload("res://src/ink.gdshader")
 	ink.set_shader_parameter("dusk",.8)
 	layer.centered = false
+	layer.texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST
 	layer.texture = view.get_texture()
 	layer.material = ink
 	add_child(layer)

@@ -42,7 +42,7 @@ func run():
 		old_tier=app.quality.tier
 		tick=now
 		check(app.game==phase and app.game.phase=="wave" and app.speed==2,"Same live run")
-		check(app.rigs.size==app.quality.SIZES[old_tier] and app.prefs.graphics==2,"World changes, ceiling stays")
+		check(app.rigs.size==app.quality.native_size(root.size) and app.prefs.graphics==2,"World stays native, ceiling stays")
 	check(old_tier==0,"Reached Low")
 	app.action("pause")
 	app.action("settings")

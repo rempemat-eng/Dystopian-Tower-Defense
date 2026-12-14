@@ -326,7 +326,7 @@ func _facet(offset:int,shape:PackedVector2Array,origin:Vector2,stretch:Vector2,p
 func _cloud(index:int,p:Vector2,t:float,weight:float):
 	var seed:=p.x*.237+p.y*.913
 	var radius:=Map.SCALE*Game.DUST_RADIUS
-	var strength:=weight*(.42+.58*smoothstep(0,.12,t))*(1.-.74*smoothstep(.74,1.,t))
+	var strength:=.80*weight*(.42+.58*smoothstep(0,.12,t))*(1.-.74*smoothstep(.74,1.,t))
 	var swell:=.72+.28*smoothstep(0,.29,t)
 	var drift:=Vector2(7,-11)*t
 	var shadow:=Color(SLATE,.19*strength)

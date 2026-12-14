@@ -15,6 +15,9 @@ func _initialize():call_deferred("run")
 
 func run():
 	var q:=Quality.new()
+	check(Quality.native_size(Vector2i(2560,1440))==Vector2i(2560,1440),"2x Retina buffer")
+	check(Quality.native_size(Vector2i(3024,1964))==Vector2i(3024,1701),"Preserve native width inside bars")
+	check(Quality.native_size(Vector2i(2560,1080))==Vector2i(1920,1080),"Preserve native height on ultrawide")
 	var now:=0
 	for dt in [20000,16667,25000,25000,16667,25000,25000,1100000]:
 		for frame in (1 if dt>1000000 else ceili(1e6/dt)):
@@ -43,7 +46,7 @@ func run():
 	app.action("settings")
 	app.action("auto_graphics")
 	app.action("graphics0")
-	check(not app.quality.automatic and app.title_scene.view.size==Quality.SIZES[0],"Settings also resize menu")
+	check(not app.quality.automatic and app.title_scene.view.size==Quality.DESIGN,"Settings also resize menu")
 	var saved=Profile.new(app.profile_path)
 	check(saved.prefs.graphics==0 and not saved.prefs.auto_graphics,"Persist both settings")
 	app.action("resume")
@@ -68,7 +71,7 @@ func run():
 			app.action("scale_down" if tier==2 else "scale_up")
 			app._process(.1)
 			await process_frame
-			check(app.rigs.size==Quality.SIZES[tier] and app.effects_layer.tier==tier,"World and effects")
+			check(app.rigs.size==Quality.DESIGN and app.effects_layer.tier==tier,"World and effects")
 			check(app.rigs.sun.shadow_enabled==(tier==2),"Only High uses directional shadows")
 			check(Quality.NAMES[tier].to_upper() in app.diagnostics.renderer,"F3 shows active preset")
 			check(app.ink.get_shader_parameter("detail")==tier,"Ink preset")

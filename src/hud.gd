@@ -1134,9 +1134,9 @@ func _switch(key:String,y:int,enabled:bool):
 
 const PRESETS:=["LOW","MEDIUM","HIGH"]
 const DETAIL:=[
-	"768 × 432     /     Contact shadows     /     Reduced effects",
-	"960 × 540     /     Contact shadows     /     Richer effects",
-	"1280 × 720     /     Optional cast shadows     /     Heat haze"
+	"Native    /    Contact shadows    /    Reduced effects",
+	"Native    /    Ink edges    /    Contact shadows",
+	"Native    /    Ink edges    /    Optional cast shadows"
 ]
 
 func settings():

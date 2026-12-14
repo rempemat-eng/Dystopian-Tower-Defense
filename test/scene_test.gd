@@ -221,11 +221,12 @@ func run():
 	check(app.ground.position==app.layer.position and app.effects_layer.position==app.layer.position,"World layers stay registered")
 	check(app.tower_at_pixel(Map.screen(site)+app.layer.position-Vector2(0,49))==2,"Select high tower during impact")
 	check(app.tower_at_pixel(Map.screen(Map.start_site)+app.layer.position)==1,"Rear base remains clickable behind tall model")
-	check(is_equal_approx(app.ink.get_shader_parameter("heat_time"),app.clock),"Heat follows gameplay clock")
+	check(app.layer.texture_filter==CanvasItem.TEXTURE_FILTER_NEAREST,"Crisp world sampling")
+	var frozen:float=app.clock
 	var before:Vector2=app.layer.position
 	press(KEY_P)
 	app._process(.1)
-	check(before==app.layer.position and is_equal_approx(app.ink.get_shader_parameter("heat_time"),app.clock),"Pause also freezes heat and kick")
+	check(before==app.layer.position and app.clock==frozen,"Pause freezes clock and kick")
 	press(KEY_P)
 	for frame in 4: app._process(.05)
 	check(app.layer.position==Vector2.ZERO,"Impact settles without drift")

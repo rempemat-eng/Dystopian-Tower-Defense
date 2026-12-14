@@ -44,7 +44,7 @@ func run():
 				check(ui.hit(rect.get_center())==id and Rect2(0,0,1280,720).encloses(rect),"Preset control fits and is clickable")
 			app.click(ui.controls["graphics"+str(tier)].get_center())
 			await refresh()
-			check(app.prefs.graphics==tier and app.quality.tier==tier and app.rigs.size==app.quality.SIZES[tier],"Chosen preset sets scene resolution")
+			check(app.prefs.graphics==tier and app.quality.tier==tier and app.rigs.size==app.quality.DESIGN,"Chosen preset sets scene resolution")
 			check(ui.book.get_string_size(ui.DETAIL[tier],HORIZONTAL_ALIGNMENT_LEFT,-1,18).x<=466,"Detail line fits")
 			var enabled:bool=app.prefs.auto_graphics
 			app.click(ui.controls.auto_graphics.get_center())

@@ -79,7 +79,7 @@ func run():
 		for tier in 3:
 			var label:="stop %d %s"%[stop,Quality.NAMES[tier]]
 			var old:=rigs.plate
-			rigs.size=Quality.SIZES[tier]
+			rigs.size=[Vector2i(768,432),Vector2i(960,540),Vector2i(1280,720)][tier]
 			rigs.set_quality(tier)
 			rigs.sync(g,1.25)
 			var plate:=rigs.plate
