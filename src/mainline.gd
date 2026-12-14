@@ -34,6 +34,7 @@ static func spawn(key:String,container:Node) -> Node3D:
 			_cab(p)
 			_pump(p)
 			_repair(p)
+			Works.form(p,Works.BOSS_SIZE)
 		else:
 			_marker(p)
 		for i in p.colors.size():
@@ -102,8 +103,19 @@ static func _marker(p:P):
 	for i in 3:
 		var a := Vector3(.367+.087*i,1.832,.242)
 		Steel._brace(p,a,a+.053*X+.06*Y,.034,IVORY)
+	# A bent channel beneath the face, two steel ears and a displaced
+	# bracket on the downhill corner. The sockets share the board's tilt.
+	for x in [-.603,.471]:
+		var tab:=Vector3(x,1.767,.092)
+		p.box(tab,Vector3(.077,.269,.184),OXIDE)
+		Shop.disk(p,tab+Z*.096,Z,.034,CHROME,6)
+	Steel._brace(p,Vector3(-.72,1.748,.102),Vector3(.571,1.744,.104),.069,IRON)
+	Steel._brace(p,Vector3(.567,1.744,.104),Vector3(.768,1.695,.108),.059,COPPER)
 	for i in range(upper,p.verts.size()):
+		p.verts[i].y -= (p.verts[i].x+.427)*.041
 		p.verts[i].y += .864
+
+const Works = preload("res://src/coachwork.gd")
 
 static func _chassis(p:P):
 	p.box(Vector3(-.031,.418,0),Vector3(2.406,.272,.997),TIRE)
@@ -112,24 +124,24 @@ static func _chassis(p:P):
 		var z:Vector3 = Z*side
 		for x in [-.911,-.264,.806]:
 			var hub := Vector3(x,.298,0)
-			Steel._shaft(p,hub+z*.398,hub+z*.681,.302,INK,-1,12)
-			Shop.disk(p,hub+z*.687,z,.237,TIRE,12)
-			Shop.disk(p,hub+z*.692,z,.166,DULL,10)
-			Shop.disk(p,hub+z*.698,z,.118,OXIDE,8)
-			Steel._shaft(p,hub+z*.684,hub+z*.748,.066,IVORY,-1,6)
+			# The axle keeps round sidewalls after the cabinet is fitted.
+			var start:=p.verts.size()
+			Works.wheel(p,hub,side,.291,.394,.681,DULL,20)
+			Shop.disk(p,hub+z*.699,z,.087,OXIDE,10)
+			Shop.disk(p,hub+z*.713,z,.054,CHROME,8)
 			for bolt in 6:
-				var at := hub+z*.701+Y.rotated(z,TAU*bolt/6.)*.131
-				Shop.disk(p,at,z,.017,INK,5)
-			# Opposed chevrons pressed into the front face of every tyre.
-			for lug in 12:
-				var n := Y.rotated(z,lug*TAU/12)
-				var tread := z.cross(n)
-				var ridge := hub+n*.302+z*.541
-				for arm in [-1.,1.]:
-					var outer:Vector3 = ridge+z*.136*arm-tread*.066
-					var width := tread*.044
-					p.quad(ridge-width,outer-width,outer+width,ridge+width,DULL if lug%4==1 else Color("5c5649"))
-					p.quad(outer-width,outer+width,outer+width-n*.047,outer-width-n*.047,INK)
+				var pin:=hub+z*.702+Y.rotated(z,TAU*bolt/6.)*.067
+				Shop.disk(p,pin,z,.009,DULL,4)
+			for lug in 16:
+				var n:=Y.rotated(z,lug*TAU/16)
+				var tread:=z.cross(n)
+				var ridge:=hub+n*.292+z*.541
+				for arm:float in [-1.,1.]:
+					var outer:=ridge+z*.136*arm-tread*.039
+					var width:=tread*.019
+					p.quad(ridge-width,outer-width,outer+width,ridge+width,Color("45413d"))
+			Works.arch(p,hub+z*.695,.329,side,OXIDE)
+			Works.turning_radius(p,start,hub,Works.BOSS_SIZE.y)
 		p.box(Vector3(-.568,.638,.549*side),Vector3(1.369,.085,.317),IRON)
 		p.box(Vector3(.781,.632,.581*side),Vector3(.853,.094,.231),FIRE)
 		# Perforated steps between the axles.
@@ -140,25 +152,29 @@ static func _chassis(p:P):
 
 static func _cab(p:P):
 	# Tall cab-over with a split screen, forward visor and faded depot stripe.
-	p.box(Vector3(.684,.802,0),Vector3(.804,.324,1.081),FIRE)
-	p.box(Vector3(.68,1.095,0),Vector3(.768,.304,1.012),PETROL)
-	p.box(Vector3(.657,1.279,0),Vector3(.849,.111,1.128),FIRE)
-	p.box(Vector3(.709,1.339,0),Vector3(.722,.024,.148),IVORY)
+	Works.press(p,Vector3(.684,.802,0),Vector3(.804,.324,1.081),FIRE,.034)
+	Works.screen(p,Vector3(.697,1.095,0),Vector3(.755,.304,1.045),.103,OXIDE)
+	Works.press(p,Vector3(.657,1.279,0),Vector3(.849,.111,1.128),FIRE,.032)
+	p.box(Vector3(.654,1.339,.214),Vector3(.764,.014,.191),IVORY)
 	p.box(Vector3(1.099,1.255,0),Vector3(.124,.069,1.151),OXIDE)
-	p.box(Vector3(1.088,1.11,0),Vector3(.057,.306,.053),IRON)
+	Steel._brace(p,Vector3(1.073,.967,0),Vector3(.989,1.22,0),.032,IRON)
+	# A stamped air intake occupies the offside half of the cab roof.
+	Works.press(p,Vector3(.524,1.367,-.107),Vector3(.286,.078,.289),OXIDE,.018)
+	for i in 6:
+		p.box(Vector3(.426+.039*i,1.405,-.107),Vector3(.022,.017,.204),RUST)
+	for i in 5:
+		p.box(Vector3(1.017,1.356,.223*i-.446),Vector3(.041,.035,.063),GOLD)
 	for side in [-1.,1.]:
 		var z:Vector3 = Z*side
-		for x in [.33,1.027]:
-			p.box(Vector3(x,1.109,.501*side),Vector3(.088,.323,.063),OXIDE)
-		p.box(Vector3(.686,.91,.542*side),Vector3(.794,.073,.018),IVORY)
+		for x in [.352,.518]:
+			p.box(Vector3(x,1.109,.501*side),Vector3(.048,.287,.037),OXIDE)
+		p.box(Vector3(.686,.91,.542*side),Vector3(.731,.049,.018),IVORY)
 		p.box(Vector3(.436,.85,.553*side),Vector3(.117,.034,.024),INK)
-		# Reflected sky across the top of the quarter light.
-		var glass := Vector3(1.067,1.199,.24*side)
-		p.triangle(glass+.188*Z,glass-.15*Z,glass+.188*Z-.079*Y,Color("4c6668"))
-		# Wiper and door mirror.
-		var hinge := Vector3(1.075,.976,.24*side+.084)
-		Steel._brace(p,hinge,hinge-.185*Z+Y*.047,.017,IRON)
-		Steel._brace(p,hinge-.287*Z+Y*.053,hinge-.087*Z+Y*.039,.017,INK)
+		Steel._brace(p,Vector3(1.034,.951,.507*side),Vector3(.945,1.224,.49*side),.043,OXIDE)
+		# Wipers follow the slope of the screen.
+		var hinge := Vector3(1.078,.966,.24*side+.084)
+		Steel._brace(p,hinge,hinge-.185*Z+Y*.047-X*.016,.013,IRON)
+		Steel._brace(p,hinge-.287*Z+Y*.053-X*.018,hinge-.087*Z+Y*.039-X*.013,.016,INK)
 		var mirror := Vector3(1.009,1.133,.658*side)
 		Steel._shaft(p,mirror-.164*z,mirror,.021,IRON)
 		p.box(mirror,Vector3(.066,.141,.081),IRON)
@@ -168,7 +184,7 @@ static func _cab(p:P):
 		Steel._drum(p,roof,.034,.091,IRON)
 		Steel._drum(p,roof+.034*Y,.071,.066,GOLD,.055)
 	# The heavy crash bar is also the point at which the main couples up.
-	p.box(Vector3(1.194,.419,0),Vector3(.194,.33,1.413),IRON)
+	Works.press(p,Vector3(1.194,.419,0),Vector3(.194,.33,1.413),IRON,.026)
 	p.box(Vector3(1.191,.287,0),Vector3(.226,.078,1.372),TIRE)
 	p.box(Vector3(1.299,.331,-.522),Vector3(.016,.021,.149),CHROME)
 	p.box(Vector3(1.261,.524,0),Vector3(.108,.088,1.391),CHROME)
@@ -189,7 +205,7 @@ static func _cab(p:P):
 		Steel._shaft(p,port+.082*X,port+.102*X,.03,CHROME,-1,6)
 		for h in [.365,.47]:
 			var bolt := Vector3(1.293,h,.603*side)
-			Steel._shaft(p,bolt,bolt+.024*X,.019,CHROME,-1,6)
+			Shop.disk(p,bolt+.024*X,X,.019,CHROME,6)
 		for j in 3:
 			var a := Vector3(1.297,.323,side*(.047+j*.092))
 			Steel._brace(p,a,a+Vector3(0,.13,.067*side),.041,GOLD)
@@ -222,14 +238,11 @@ static func _repair(p:P):
 	Shop.wear(p,Vector3(1.165,1.289,-.388),-Z*.179,-Y*.057,DULL)
 	Shop.wear(p,Vector3(1.166,1.226,.542),Z*.05,Y*.047,COPPER)
 	Shop.wear(p,Vector3(1.083,1.337,.479),-X*.25,-Z*.077,RUST)
-	# A faint second reflection cuts across the dark side of each pane.
 	for side:float in [-1.,1.]:
-		var edge := Vector3(1.069,1.053+.016*side,.239*side)
-		p.quad(edge+Z*.173,edge-Z*.141-Y*.074,edge-Z*.191-Y*.071,edge+Z*.162+Y*.026,Color("29464a"))
 		var door := Vector3(.695,.767,.555*side)
 		_serial(p,door,Z*side,.114,IVORY)
-		Shop.wear(p,Vector3(.786,.949,.552*side),X*.219*side,-Y*.051,COPPER)
-		Shop.wear(p,Vector3(.649,.949,.553*side),X*.163*side,-Y*.045,RUST)
+		Shop.wear(p,Vector3(.786,.935,.552*side),X*.219*side,-Y*.051,COPPER)
+		Shop.wear(p,Vector3(.649,.935,.553*side),X*.163*side,-Y*.045,RUST)
 		# The leading seam and latches of the removable door skins.
 		p.box(Vector3(.416,.771,.544*side),Vector3(.022,.194,.016),OXIDE)
 		for y in [.699,.816]:
@@ -281,57 +294,77 @@ static func _pump(p:P):
 	# A recycled depot barrel, bound by two steel straps. Keep the outer
 	# shoulders clear for the four active salvage plates on the live truck.
 	var tank := Vector3(-.502,1.089,0)
-	Steel._shaft(p,tank-.622*X,tank+.616*X,.477,TEAL,-1,12)
-	Steel._shaft(p,tank-.712*X,tank-.621*X,.338,PETROL,.477,12)
-	Steel._shaft(p,tank+.616*X,tank+.728*X,.477,CHROME,.276,12)
+	# A full-width pressure vessel. Smooth the cylinder independently of its
+	# rolled ends and steel straps so it catches a single continuous highlight.
+	var ring:=Steel._loop(tank-.621*X,X,.477,24)
+	for station in [[-.301,TEAL],[.285,Color("377872")],[.616,TEAL]]:
+		var next:=Steel._loop(tank+X*station[0],X,.477,24)
+		var start:=p.verts.size()
+		p.band(ring,next,station[1])
+		for i in range(start,p.verts.size()):
+			var radial:=p.verts[i]-tank
+			p.normals[i]=Vector3(0,radial.y,radial.z).normalized()
+		ring=next
+	for side:float in [-1.,1.]:
+		var shoulder:=tank+X*.617*side
+		var tip:=shoulder+X*.106*side
+		var cap:=Steel._loop(tip,X*side,.315,24)
+		p.band(Steel._loop(shoulder,X*side,.477,24),cap,TEAL)
+		p.cap(cap,PETROL)
 	for x in [-.528,.513]:
 		var band:Vector3 = tank+x*X
-		Steel._shaft(p,band-.063*X,band+.063*X,.494,IVORY,-1,12)
-		Steel._shaft(p,band-.027*X,band+.027*X,.509,COPPER,-1,12)
+		p.band(Steel._loop(band-.049*X,X,.486,24),Steel._loop(band+.049*X,X,.486,24),IVORY)
+		p.band(Steel._loop(band-.023*X,X,.491,24),Steel._loop(band+.023*X,X,.491,24),IRON)
 	for side:float in [-1.,1.]:
 		var edge := tank+.456*Y+.142*Z*side
 		Shop.wear(p,edge+X*.47,-X*.317,Vector3(0,-.101,.175*side),COPPER)
 		Shop.wear(p,edge-X*.275,-X*.159,Vector3(0,-.122,.211*side),IRON)
-		Shop.seal(p,tank+Z*.465*side,Z*side,Y,.173)
+		Shop.seal(p,tank+Z*.482*side,Z*side,Y,.151)
+	# Cast ladder set inside the end cap.
+	for z in [-.152,.152]:
+		Steel._brace(p,Vector3(-1.266,.469,z),Vector3(-1.266,1.449,z),.028,IRON)
+	for i in 7:
+		Steel._brace(p,Vector3(-1.266,.498+.15*i,-.152),Vector3(-1.266,.498+.15*i,.152),.021,CHROME)
 	var lid := tank+.449*Y
-	Steel._drum(p,lid,.067,.235,IRON,-1,10)
-	Steel._drum(p,lid+.067*Y,.073,.19,FIRE,-1,10)
-	Steel._drum(p,lid+.14*Y,.028,.117,CHROME,-1,8)
+	Works.collar(p,lid,.067,.222,IRON,16)
+	Works.collar(p,lid+.067*Y,.073,.178,FIRE,16)
+	Works.collar(p,lid+.14*Y,.027,.112,OXIDE,12)
+	p.box(lid+.182*Y,Vector3(.154,.035,.024),CHROME)
 	Steel._shaft(p,tank+.724*X,tank+.737*X,.214,PETROL,-1,12)
 	Steel._shaft(p,tank+.738*X,tank+.751*X,.155,COPPER,-1,10)
 	# A rigid manifold reaches over the saddle. Two elbows bring it down
 	# along the outside of the tank to the shutoff wheel.
 	var high := Vector3(-.073,1.729,0)
-	Steel._shaft(p,high-.273*Y,high,.061,IRON)
-	Steel._shaft(p,high-.073*Y,high+.047*Y,.088,COPPER)
-	Steel._shaft(p,high,high+.334*X,.063,COPPER)
-	Steel._shaft(p,high+.216*X,high+.281*X,.091,IRON)
+	Works.tube(p,high-.273*Y,high,.061,IRON)
+	Works.tube(p,high-.073*Y,high+.047*Y,.088,COPPER)
+	Works.tube(p,high,high+.334*X,.063,COPPER)
+	Works.tube(p,high+.216*X,high+.281*X,.091,IRON)
 	var bend := high+.334*X
 	var elbow := bend-.448*Z
-	Steel._shaft(p,bend,elbow,.059,COPPER)
-	Steel._shaft(p,bend+.049*Z,bend-.086*Z,.081,CHROME)
-	Steel._shaft(p,bend-.166*Z,bend-.217*Z,.079,IRON)
-	Steel._shaft(p,elbow,elbow-.307*Y,.059,COPPER)
-	Steel._shaft(p,elbow+.049*Y,elbow-.069*Y,.078,OXIDE)
+	Works.tube(p,bend,elbow,.059,COPPER)
+	Works.tube(p,bend+.049*Z,bend-.086*Z,.081,CHROME)
+	Works.tube(p,bend-.166*Z,bend-.217*Z,.079,IRON)
+	Works.tube(p,elbow,elbow-.307*Y,.059,COPPER)
+	Works.tube(p,elbow+.049*Y,elbow-.069*Y,.078,OXIDE)
 	for side in [-1.,1.]:
 		var z:Vector3 = Z*side
 		var origin := tank+.541*z-.206*Y
-		Steel._shaft(p,origin-.668*X,origin+.644*X,.062,COPPER)
+		Works.tube(p,origin-.668*X,origin+.644*X,.062,COPPER)
 		for x in [-.536,.515]:
 			var collar:Vector3 = origin+x*X
-			Steel._shaft(p,collar-.057*X,collar+.057*X,.091,CHROME)
+			Works.tube(p,collar-.057*X,collar+.057*X,.091,CHROME)
 		# Side valve, the same red handwheel as the Spillway.
 		var valve := origin-.237*X
-		Steel._shaft(p,valve-.043*z,valve+.158*z,.055,OXIDE)
+		Works.tube(p,valve-.043*z,valve+.158*z,.055,OXIDE)
 		valve += .151*z
-		Steel._rim(p,valve,z,.151,.033,FIRE)
+		Works.rim(p,valve,z,.151,.033,FIRE)
 		for j in 3:
 			Steel._brace(p,valve,valve+.151*Y.rotated(z,TAU*j/3),.028,FIRE)
 		# Twin vertical risers bend back into the tank.
 		var start := Vector3(.197,.697,.513*side)
 		var top := start+.793*Y
-		Steel._shaft(p,start,top,.077,IRON)
-		Steel._shaft(p,start+.429*Y,start+.716*Y,.098,CHROME)
-		Steel._shaft(p,top-.032*Y,top-.155*X-.152*z,.079,COPPER)
-		Steel._shaft(p,top-.155*X-.152*z,top-.438*X-.152*z,.079,COPPER)
-		Steel._shaft(p,top-.438*X-.152*z,top-.438*X-.152*z-.236*Y,.079,COPPER)
+		Works.tube(p,start,top,.077,IRON)
+		Works.tube(p,start+.429*Y,start+.716*Y,.098,CHROME)
+		Works.tube(p,top-.032*Y,top-.155*X-.152*z,.079,COPPER)
+		Works.tube(p,top-.155*X-.152*z,top-.438*X-.152*z,.079,COPPER)
+		Works.tube(p,top-.438*X-.152*z,top-.438*X-.152*z-.236*Y,.079,COPPER)

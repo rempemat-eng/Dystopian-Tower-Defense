@@ -13,7 +13,7 @@ static func count_text(tower: Dictionary) -> String:
 
 static func count(layer, tower: Dictionary) -> void:
 	var pos: Vector2 = layer._label_slot(layer._point(tower)+Vector2(0,37),80)
-	layer.draw_rect(Rect2(pos-Vector2(0,17),Vector2(80,22)),layer.INK)
+	layer.draw_string_outline(layer.FONT,pos-Vector2(0,2),count_text(tower),HORIZONTAL_ALIGNMENT_CENTER,80,15,3,layer.INK)
 	layer.draw_string(layer.FONT,pos-Vector2(0,2),count_text(tower),HORIZONTAL_ALIGNMENT_CENTER,80,15,CORE)
 	for i in 3:
 		var paint := CONTACT if i < tower.get("ticks",0) else COIL
@@ -38,8 +38,8 @@ static func pulse(layer, event: Dictionary, p: Vector2, t: float) -> void:
 	layer.draw_set_transform(foot,0,layer.PERSPECTIVE)
 	for sector in 3:
 		var angle := TAU*sector/3.+.1
-		layer.draw_arc(Vector2.ZERO,radius,angle,angle+1.88,13,Color(COIL,.85*alpha),5)
-		layer.draw_arc(Vector2.ZERO,radius,angle,angle+1.88,13,Color(CONTACT,alpha),2)
+		layer.draw_arc(Vector2.ZERO,radius,angle,angle+.69,9,Color(COIL,.72*alpha),3)
+		layer.draw_arc(Vector2.ZERO,radius,angle,angle+.69,9,Color(CONTACT,alpha),1.2)
 	layer.draw_set_transform(Vector2.ZERO)
 	for link in event.links:
 		var hit := Map.screen(link)

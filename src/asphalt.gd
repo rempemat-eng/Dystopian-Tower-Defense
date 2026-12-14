@@ -1,18 +1,16 @@
 extends RefCounted
-## Torn asphalt, shoulder drifts and brake scars, baked once into the road mesh.
-## Dimensions in metres. Keep below the wash and the crossing plate.
+## Static wear on the four roads. Work in the local sRGB or linear batch.
 const Batch = preload("res://src/props.gd")
 const UP := Vector3.UP
 var b: Batch
 var rng := RandomNumberGenerator.new()
 var tar := Color("211f21")
-var rubber := Color("272426")
-var oil := Color("262629")
+var rubber := Color("282422")
+var oil := Color("242325")
 var slick := Color("393a3b")
-var repair := Color("373536")
+var repair := Color("393635")
+static var field := FastNoiseLite.new()
 
-# The Pass builds directly in linear colour. QuarryMesh on the other
-# three sites converts paint at the end of the complete scenery batch.
 func _init(srgb_batch:=false):
 	if not srgb_batch:
 		tar = tar.srgb_to_linear()
@@ -21,12 +19,103 @@ func _init(srgb_batch:=false):
 		slick = slick.srgb_to_linear()
 		repair = repair.srgb_to_linear()
 
+# Sample the same wear field at both sides of each joint, even at merges.
+static func _tone(at:Vector3, base:Color) -> Color:
+	var fleck := field.get_noise_2d(at.x*309.,at.z*269.)
+	var rub := field.get_noise_2d(at.x*73.,at.z*58.)
+	return base.darkened(.22*rub+.105*fleck)
+
+static func panel(batch:Batch,a:Vector3,z:Vector3,q:Vector3,p:Vector3,base:Color):
+	var tint := _tone(a,base)
+	batch.quad(a,z,q,p,tint)
+	batch.colors[-5] = _tone(z,base)
+	batch.colors[-4] = _tone(q,base)
+	batch.colors[-3] = batch.colors[-4]
+	batch.colors[-2] = _tone(p,base)
+
+# Chip either edge of the painted stripe, occasionally exposing a bare patch.
+static func stripe(batch:Batch,a:Vector3,z:Vector3,width:float,paint:Color):
+	var dice := RandomNumberGenerator.new()
+	dice.seed = hash(a)
+	var d := a.direction_to(z)
+	var n := d.cross(UP)*width
+	var size := a.distance_to(z)
+	var i := 0.
+	while i<size-.012:
+		var j := minf(size,i+dice.randf_range(.045,.206))
+		var w := dice.randf_range(.3,.5)
+		var start := a+d*i
+		var end := a+d*j
+		if dice.randf()>.054:
+			batch.quad(start-n*w,end-n*dice.randf_range(.2,.51),
+				end+n*w,start+n*dice.randf_range(.26,.54),paint.darkened(dice.randf_range(-.044,.19)))
+		elif dice.randf()<.55:
+			batch.line(start+n*.26,end+n*.35,width*.22,paint)
+		i = j
+
+# One vehicle passage. Separate contact pressure, slips and intermittent
+# shoulder ridges on both wheels share the driver's broad steering movement.
+# A second pass diverges through the first imprint before fading out.
+func tracks(batch:Batch,route:Array,height:float,soil:Color,ink:Color,stamp:int,as_skid:=false):
+	if route.size()<2: return
+	var curve := Curve2D.new()
+	curve.bake_interval = .066
+	for v in route: curve.add_point(v)
+	var length := curve.get_baked_length()
+	if length<.35: return
+	var dice := RandomNumberGenerator.new()
+	dice.seed = stamp
+	var axis := Vector2.RIGHT
+	var ribbon := dice.randf_range(.224,.292)
+	var drift := dice.randf_range(.22,.37)*(-1. if stamp%2 else 1.)
+	for run in 2:
+		var shift := float(stamp%151)+29.*run
+		var left := dice.randf_range(.04,.24) if run else 0.
+		var right := dice.randf_range(.63,.99) if run else 1.
+		var width := dice.randf_range(.037,.054) if as_skid else dice.randf_range(.033,.063)
+		for side in [-1.,1.]:
+			var at := left*length
+			var prev := Vector3.ZERO
+			var prev_w := 0.
+			var skip_to := -1.
+			while at<length*right:
+				var t := at/length
+				var p := curve.sample_baked(at)
+				var ahead := curve.sample_baked(minf(length,at+.183))
+				var back := curve.sample_baked(maxf(0.,at-.164))
+				if back!=ahead: axis = back.direction_to(ahead)
+				var yaw := field.get_noise_2d(shift*51.,at*69.)*.156
+				var jitter := field.get_noise_2d(at*218.,shift*71.+side*17.)*.016
+				var pressure := field.get_noise_2d(shift*93.+side*19.,at*149.)
+				var fade := smoothstep(left,left+.163,t)*(1.-smoothstep(right-.215,right,t))
+				var depth := clampf(.61+.57*pressure+dice.randf_range(-.164,.16),.085,.96)*fade
+				var delta := drift*(2.2*t-.91) if run else 0.
+				var offset:float = side*(ribbon-run*.026)+yaw+jitter+delta
+				var current := p+axis.orthogonal()*offset
+				var q := Vector3(current.x,height+.003*run+.0007*side,current.y)
+				var w := width*(.48+depth)*dice.randf_range(.71,1.26)
+				if at>skip_to and dice.randf()<.045: skip_to=at+dice.randf_range(.114,.61)
+				if prev!=Vector3.ZERO and at>skip_to and depth>.052 and q.distance_to(prev)>.03:
+					var f := prev.direction_to(q)
+					var n := f.cross(UP)
+					var tint := soil.lerp(ink,depth*(.54 if run else .685))
+					batch.quad(prev-n*prev_w,q-n*w,q+n*w,prev+n*prev_w,tint)
+					if dice.randf()<depth*.88:
+						var shift_n:Vector3 = n*w*.69*side+UP*.001
+						batch.line(prev+shift_n,q+shift_n,w*.44,ink.lerp(tint,.63) if as_skid else soil.lightened(.059))
+					if not as_skid and dice.randf()<depth*.52:
+						var pit := prev.lerp(q,.49)+UP*.0016
+						batch.line(pit-n*w*.92,pit+n*w*.75+f*w*.73,w*.48,tint.lerp(ink,.26))
+				prev = q
+				prev_w = w
+				at += dice.randf_range(.102,.213) if as_skid else dice.randf_range(.071,.146)
+
 func lay(batch:Batch, route:Array, height:float, drift:Color, grit:Color, seed_value:int, brakes:Array) -> void:
 	b = batch
 	rng.seed = seed_value
 	var drift_at := rng.randf()
 	var patch_at := rng.randf_range(2.,5.)
-	var crack_at := rng.randf_range(1.,3.)
+	var crack_at := rng.randf_range(1.,2.)
 	var distance := 0.
 	for i in range(1,route.size()-1):
 		var p := Vector3(route[i].x,height,route[i].y)
@@ -34,98 +123,85 @@ func lay(batch:Batch, route:Array, height:float, drift:Color, grit:Color, seed_v
 		var d := Vector3(step.x,0,step.y).normalized()
 		var n := d.cross(UP)
 		distance += route[i].distance_to(route[i-1])
-		# Aggregate exposed along the wheel paths. Keep the central paint clear.
-		for side in [-1,1]:
-			var pos: Vector3 = p+n*side*rng.randf_range(.27,.87)
-			b.triangle(pos,pos+n*.031,pos+d*rng.randf_range(.032,.136),grit.darkened(.57) if i%3 else rubber)
+		# Aggregate and oil spots cluster around loose sections.
+		if rng.randf()<.42:
+			var q := p+n*rng.randf_range(-.88,.88)
+			for j in rng.randi_range(1,6):
+				var pos := q+d*rng.randfn(0,.105)+n*rng.randfn(0,.044)
+				b.triangle(pos,pos+n*.026,pos+d*rng.randf_range(.036,.093),grit.darkened(.58) if j%3 else rubber)
 		if distance>patch_at:
-			patch_at += rng.randf_range(3.6,9.)
+			patch_at += rng.randf_range(2.4,7.)
 			var q := p+n*rng.randf_range(-.48,.48)
-			if rng.randf()>.34:
-				_patch(q,d,n)
-			else:
-				_pit(q,d,n,grit)
+			if rng.randf()>.42: _patch(q,d,n)
+			else: _pit(q,d,n,grit)
 		if distance>crack_at:
-			crack_at += rng.randf_range(1.85,4.9)
+			crack_at += rng.randf_range(1.1,3.7)
 			_crack(p+UP*.006,d,n)
 		if distance>drift_at:
-			drift_at += rng.randf_range(.57,2.6)
+			drift_at += rng.randf_range(.27,1.38)
 			var side := n if rng.randf()>.5 else -n
-			var q := p+side*1.04+UP*.009
-			var depth := rng.randf_range(.09,.43)
-			var length := rng.randf_range(.25,.78)
-			# Slip faces intrude over the edge paint. The longer tail follows traffic.
-			var ridge := q-side*depth
-			b.triangle(q-d*length*.55,ridge,q+d*length,drift)
-			b.triangle(q-d*length*.4,ridge+UP*.001,q+UP*.001,grit)
-			for j in 4:
-				var chip := ridge+d*rng.randf_range(-.16,.59)-side*rng.randf_range(.02,.13)
-				b.triangle(chip-d*.051,chip+side*.062,chip+d*rng.randf_range(.04,.12),grit if j%2 else drift)
+			var q := p+side*1.017+UP*.009
+			var depth := rng.randf_range(.042,.293)
+			for j in rng.randi_range(5,16):
+				var start := q+d*rng.randfn(0,.215)-side*depth*rng.randf_range(-.35,1.14)
+				var end := start+d*rng.randf_range(.072,.528)+side*rng.randf_range(-.053,.071)
+				var lip := side*rng.randf_range(.011,.042)
+				b.triangle(start-lip,start+lip,end,drift.lerp(grit,rng.randf()).darkened(rng.randf_range(-.06,.37)))
+				if j%3: continue
+				var chip := start+side*rng.randf_range(-.11,.032)
+				b.triangle(chip-d*.041,chip+side*.033,chip+d*.061,grit)
 	for start in brakes:
 		if start>=route.size()-1: continue
-		var slide := rng.randf_range(-.19,.19)
-		_oil(route[start],route[start+1],height+.004,slide)
-		var prev:Vector3
-		var axle:Vector3
-		for i in range(start,mini(start+11,route.size()-1)):
-			var v:Vector2 = route[i+1]-route[i-1]
-			var n := Vector3(v.x,0,v.y).normalized().cross(UP)
-			var t:float = (i-start)*.1
-			var p := Vector3(route[i].x,height+.013,route[i].y)+n*slide*sin(t*PI)
-			if i!=start:
-				for track in [-1,1]:
-					var a:Vector3 = prev+track*axle
-					var z:Vector3 = p+track*n*.34
-					b.line(a,z,.086,rubber)
-					if t>.29 and t<.86:
-						b.line(a+n*.095,z+n*.095,.04,rubber)
-			prev = p
-			axle = n*.34
+		_oil(route[start],route[start+1],height+.004,rng.randf_range(-.256,.304))
+		tracks(batch,route.slice(start,start+rng.randi_range(7,16)),height+.011,repair,rubber,start+seed_value,true)
 
-# Engine oil pools between the wheel paths, then pulls into droplets.
+func _puddle(center:Vector3,d:Vector3,n:Vector3,paint:Color):
+	var prev := center+d
+	for i in range(1,13):
+		var t := TAU*i/12.
+		var q := center+d if i==12 else center+(d*cos(t)+n*sin(t))*rng.randf_range(.61,1.19)
+		b.triangle(center,prev,q,paint.darkened(rng.randf_range(-.065,.077)))
+		prev=q
+
 func _oil(pos:Vector2,next:Vector2,h:float,offset:float):
 	var ahead := (next-pos).normalized()
 	var d := Vector3(ahead.x,0,ahead.y)
 	var n := d.cross(UP)
 	var start := Vector3(pos.x,h,pos.y)+n*offset
-	for j in 7:
-		var q := start+d*(.18*j)+n*rng.randf_range(-.12,.12)
-		var r := rng.randf_range(.14,.27)/(1.+j*.7)
-		b.cap(b.ring(q.x,h,q.z,r,r*.7,6),oil)
-		if j<3:
-			b.triangle(q-d*r,q+n*r*.4,q+UP*.003+d*r,slick)
+	for j in rng.randi_range(4,9):
+		var q := start+d*rng.randf_range(.043,.176)*j+n*rng.randfn(0,.098)
+		var r := rng.randf_range(.149,.304)/(1.+j*.85)
+		_puddle(q,d*r,n*r*rng.randf_range(.412,.973),oil)
+		if j<2:
+			_puddle(q+n*r*.108+UP*.001,d*r*.8,n*r*.22,slick)
 
 func _patch(q:Vector3,d:Vector3,n:Vector3) -> void:
 	var x := d*rng.randf_range(.23,.59)
 	var y := n*rng.randf_range(.14,.31)
-	# Square saw cut, dark seal and partly chipped corner.
 	b.quad(q-x-y,q+x-y,q+x+y,q-x+y,tar)
 	q += UP*.002
-	b.quad(q-x*.91-y*.83,q+x*.93-y*.86,q+x*.88+y*.85,q-x*.86+y*.78,repair)
+	panel(b,q-x*.91-y*.83,q+x*.93-y*.86,q+x*.88+y*.85,q-x*.86+y*.78,repair)
 	b.triangle(q-x*.89+y*.45+UP*.002,q-x*.89+y*.81+UP*.002,q-x*.58+y*.8+UP*.002,tar)
 
 func _pit(q:Vector3,d:Vector3,n:Vector3,grit:Color) -> void:
-	var rim := PackedVector3Array()
-	var inside := PackedVector3Array()
-	for j in 8:
-		var angle := j*PI*.25
-		var rel := (d*.23*cos(angle)+n*.145*sin(angle))*rng.randf_range(.75,1.2)
-		rim.append(q+rel)
-		inside.append(q+rel*.84+UP*.002+d*.03)
-	b.cap(rim,grit)
-	b.cap(inside,tar)
+	_puddle(q,d*.261,n*.144,repair.lerp(grit,.29))
+	_puddle(q+UP*.002,d*.214,n*.115,tar)
 	for j in 3:
 		var chip := q+d*rng.randf_range(.23,.46)+n*rng.randf_range(-.18,.18)
 		b.triangle(chip-d*.06,chip+n*.068,chip+d*.053,rubber)
 
 func _crack(p:Vector3,d:Vector3,n:Vector3) -> void:
-	var q := p-n*rng.randf_range(.44,.91)
-	var tilt := rng.randf_range(-.13,.13)
-	for j in rng.randi_range(5,9):
-		var r := q+n*rng.randf_range(.11,.17)+d*(tilt+rng.randf_range(-.14,.14))
-		b.line(q,r,.041 if j<5 else .029,tar)
-		if j==2 or j==4:
-			var fork := q+n*.11-d*.21
-			b.line(q,fork,.031,tar)
-			b.triangle(fork-n*.014,fork+n*.014,fork-d*.16-n*.06,tar)
+	var q := p-n*rng.randf_range(.17,.915)
+	var tilt := rng.randf_range(-.079,.079)
+	for j in rng.randi_range(4,11):
+		var r := q+n*rng.randf_range(.078,.152)+d*(tilt+rng.randf_range(-.138,.138))
+		if (r-p).dot(n)>.98: return
+		b.line(q,r,.021 if j<5 else .012,tar)
+		if rng.randf()<.285:
+			var fork := q
+			var t := 1. if rng.randf()<.52 else -1.
+			for k in rng.randi_range(2,6):
+				var tip := fork+n*rng.randf_range(-.063,.072)+d*rng.randf_range(.06,.14)*t
+				b.line(fork,tip,.015-.0017*k,tar)
+				fork = tip
 		q = r

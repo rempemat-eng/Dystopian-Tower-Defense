@@ -1,8 +1,9 @@
 extends Node3D
 ## Salt Exchange. The saline bed sits below the simulation plane. Only the
 ## road and the eleven piles come up to tyre and foundation height.
+const Wear := preload("res://src/asphalt.gd")
 const MapDef := preload("res://src/map.gd")
-const Batch := preload("res://src/quarry_mesh.gd")
+const Batch := preload("res://src/fieldworks.gd")
 const Signs := preload("res://src/soft_ground.gd")
 const X := Vector3.RIGHT
 const Y := Vector3.UP
@@ -138,7 +139,7 @@ func _salt_bed():
 # Flat wind-scoured pans have straight levees and salt scallops on their
 # leeward banks. The sun catches the western rim and picks out bubbles.
 func _pan(x:float,z:float,w:float,h:float,yaw:float,color:Color):
-	color=color.lerp(brine,.21).lerp(TIE,.12)
+	color=color.lerp(Color("a67170"),.69).lerp(TIE,.119)
 	var p:=Vector3(x,BED+.052,z)
 	var axis:=X.rotated(Y,yaw)
 	var crosswise:=Z.rotated(Y,yaw)
@@ -159,7 +160,8 @@ func _pan(x:float,z:float,w:float,h:float,yaw:float,color:Color):
 		for j in count:
 			var at:=a.lerp(q,float(j)/count)
 			var displacement:=.119*sin(at.x*1.22+at.z*.87+seed)+.094*cos(at.z*.94+at.x*.72)
-			if i==0 or i==6: at+=out*(displacement+rng.randf_range(-.085,.085))
+			var shift:=displacement+rng.randf_range(-.085,.085)
+			at+=out*shift*(1. if i==0 or i==6 else .37)
 			edge.append(at)
 	for row in [[.09,.09,Color("996f63")],[.17,.15,FROST],[.25,.13,Color("cba793")],
 			[.34,.031,color.darkened(.21)],[.49,.033,color.lightened(.12)]]:
@@ -221,7 +223,7 @@ func _causeway():
 	var previous: Array[Vector3]=[]
 	var prev:=Vector3.ZERO
 	var prev_n:=Vector3.ZERO
-	var paint:=[INK,STEEL,iron,CAST,RUST,CAP,Color("494746"),Color("302f34"),Color("403e42")]
+	var paint:=[INK,STEEL,iron,CAST,RUST,CAP,Color("454141"),Color("363536"),Color("3e3b39")]
 	var next_joint:=.6
 	for i in map.road.size():
 		var p:=_at(map.road[i])
@@ -232,23 +234,24 @@ func _causeway():
 				[1.046,.024],[.979,.024],[.734,.024],[.448,.024],[0.,.024],
 				[-.448,.024],[-.734,.024],[-.979,.024],[-1.046,.024],[-1.17,-.02],
 				[-1.17,-.18],[-1.17,-.387],[-1.061,-.47],[-1.061,-.811]]:
-			row.append(p+n*layer[0]+Y*layer[1])
+			var jitter:=rng.randf_range(-.024,.024) if absf(layer[0])>.917 else 0.
+			row.append(p+n*(layer[0]+jitter)+Y*layer[1])
 		if i:
 			for j in 18:
 				var tint:Color=paint[mini(j,17-j)]
 				if j in [4,13] and i%7<=2: tint=CAP
 				if j in [5,12] and i%11==2: tint=STEEL
 				if j in [6,7,10,11]: tint=tint.darkened(.072*cos(i*.91+j*.89))
-				b.quad(previous[j+1],row[j+1],row[j],previous[j],tint)
+				Wear.panel(b,previous[j+1],row[j+1],row[j],previous[j],tint)
 			var a:=prev+Y*.033
 			var q:=p+Y*.033
 			if fmod(map.distances[i],1.48)<.71 and i%38!=6:
-				b.line(a,q,.083,Color("cfad76"))
+				Wear.stripe(b,a,q,.083,Color("cfad76"))
 			for side in [-1.,1.]:
 				var width:=rng.randf_range(.31,.721)
 				var chip:Vector3=q+n*side*width
 				b.line(chip,chip-d*rng.randf_range(.06,.24),.033,STEEL if i%3 else INK)
-				b.line(a+prev_n*.951*side,q+n*.951*side,.036,CAST)
+				Wear.stripe(b,a+prev_n*.951*side,q+n*.951*side,.036,CAST)
 			if map.distances[i]>next_joint:
 				next_joint=map.distances[i]+rng.randf_range(3.84,5.26)
 				b.line(q-n*1.042,q+n*1.042,.073,INK)
@@ -264,7 +267,7 @@ func _causeway():
 		var p:=_at(map.road[i],.051)
 		var n:=Signs.edge(i,map.road)
 		for side in [-1,1]:
-			b.line(p,p+n*side*.558-Y.cross(n)*.37,.119,GOLD)
+			Wear.stripe(b,p,p+n*side*.558-Y.cross(n)*.37,.119,GOLD)
 	var exit:=_at(map.road[-1],.05)
 	var out:=Signs.edge(map.road.size()-1,map.road)
 	for row in 2:
@@ -304,28 +307,44 @@ func _digits(batch:Batch,i:int,p:Vector3,down:Vector3,unit:float,paint:Color):
 			prev=point
 
 func _foundation(i:int,p:Vector3):
-	var edge:=b.ring(p.x,BED,p.z,1.197,1.197,24)
-	for layer in [[-.432,1.065,STEEL],[-.32,1.255,INK],[-.15,1.255,TIE],[-.116,1.251,CAP],
-			[-.079,1.198,INK],[-.069,1.135,CAST],[-.062,.969,GOLD],[-.056,.874,INK]]:
-		var next:=b.ring(p.x,layer[0],p.z,layer[1],layer[1],24)
-		b.band(edge,next,layer[2])
-		edge=next
-	b.cap(edge,BLUE)
-	for k in 12:
-		var dir:=X.rotated(Y,TAU*(k+.5)/12.)
-		var q:=p+dir*1.067
-		b.pipe(q-Y*.093,q-Y*.032,.067,INK,6)
-		# Bolt facets catch the sun. On the salt side the paint has spalled.
-		b.cap(b.ring(q.x,q.y-.023,q.z,.041,.041,6),CAST)
-		if (k+i)%3==1:
-			var split:=p+dir*1.111-Y*.051
-			var tangent:=dir.cross(Y)
-			b.triangle(split-dir*.076,split+dir*.056,split+tangent*.162,RUST)
-	for k in 4:
-		var dir:=X.rotated(Y,TAU*k/4.)
-		b.line(p+dir*.759-Y*.047,p+dir*1.218-Y*.047,.133,CAP)
+	# Timber piled docks on a cast footing. Keep the top at the existing
+	# placement height, and angle the starter dock away from the bend.
+	var yaw:=.121 if i==0 else b.wear.randf_range(-.064,.072)
+	var across:=X.rotated(Y,yaw)
+	var along:=Z.rotated(Y,yaw)
+	var concrete:=Color("8a8074")
+	var rail:=Color("504b43")
+	b.block(p-Y*.611,Vector3(1.924,.53,1.823),.23,concrete,yaw)
+	for s in [-1.,1.]:
+		var foot:Vector3=p+across*.881*s
+		b.beam(foot-along*1.072-Y*.362,foot+along*1.073-Y*.362,.219,.214,TIE)
+		for t in [-1.,1.]:
+			var pile:Vector3=foot+along*.857*t
+			b.block(pile-Y*.578,Vector3(.241,.727,.252),.031,rail,yaw)
+			b.block(pile-Y*.491,Vector3(.258,.073,.267),.031,STEEL,yaw)
+	b.block(p-Y*.251,Vector3(2.183,.221,2.124),.11,INK,yaw)
+	for j in 9:
+		var mid:=p+along*(j-4)*.233-Y*.148
+		var width:=1.16+b.wear.randf_range(-.048,.057)
+		var plank:=TIE.lerp(CAST,b.wear.randf_range(.16,.61))
+		b.beam(mid-across*width,mid+across*width,.226,.116,plank)
+		for s in [-1.,1.]:
+			var end:Vector3=mid+across*(width-.035)*s+Y*.061
+			var cut:Vector3=end-across*s*b.wear.randf_range(.14,.36)
+			b.triangle(end-along*.026,end+along*.013,cut,rail)
+			if j%3==1: b.pipe(end-across*.109*s,end-across*.109*s+Y*.018,.039,STEEL,6)
+	# Rubbed steel shoe flush with the deck. Only the exposed corners
+	# carry survey paint, some lost under salt and passing pallet runners.
+	b.block(p-Y*.094,Vector3(1.772,.08,1.818),.19,BLUE.lerp(INK,.39),yaw)
+	for s in [-1.,1.]:
+		var strike:Vector3=p+along*.996*s-Y*.078
+		b.beam(strike-across*.892,strike+across*.887,.084,.038,rail)
+		var q:Vector3=p+(across+along)*(.715*s)-Y*.049
+		Wear.stripe(b,q,q-along*.34*s,.076,Color("d6ab67"))
+		Wear.stripe(b,q,q-across*.296*s,.073,Color("d6ab67"))
+		b.triangle(q+along*.052,q-across*.143*s,q-along*.08,RUST)
 	var paint:=Batch.new()
-	_digits(paint,i,p-Y*.041,Z*1.16,.137,CAP)
+	_digits(paint,i,p-Y*.041,Z*1.16,.112,CAP)
 	var number:=paint.finish("Stencil%d"%(i+1))
 	add_child(number)
 	numbers.append(number)
@@ -618,7 +637,7 @@ func _heap(p:Vector3,width:float,h:float):
 			b.triangle(base,base+X*rng.randf_range(.47,1.21),base+Z*.104,halite)
 	b.cap(last,FROST)
 	for i in 17:
-		var a:=TAU*float(i)/17.
+		var a:=rng.randf_range(.0,TAU)
 		var q:=p+Vector3(cos(a),.0,sin(a)*.68)*width*rng.randf_range(.871,1.34)
 		var r:=rng.randf_range(.032,.15)
 		var plate:=q+Y*(.091+r*.5)
@@ -660,13 +679,21 @@ func _extraction():
 		[-28.71,4.25,-15.69,4.25],[10.91,-8.64,27.996,-8.64]]:
 		var a:=Vector3(line[0],BED+.424,line[1])
 		var end:=Vector3(line[2],BED+.424,line[3])
-		var d:=a.direction_to(end)
-		b.pipe(a-d*.069,end+d*.069,.111,PLUM)
-		var span:=ceili(a.distance_to(end)/1.21)
-		for j in span:
-			var q:=a.lerp(end,float(j)/span)
-			b.pipe(q,q+d*.146,.158,STEEL)
-			b.box(q-Y*.223,Vector3(.169,.331,.226),TIE)
+		b.supply(a,end,.111,BED,PLUM.lerp(TEAL,.58))
+	# Line shed in the gap between the western siding and the salt flats.
+	# The tower sockets at x=-13.5 and the gate swing stay unobstructed.
+	var shop:=Vector3(-15.292,BED+.27,7.416)
+	# A strip of compacted salt extends over the tail of the old brine pan.
+	b.block(shop-Y*.241,Vector3(4.347,.501,2.989),.211,TIE,-.019)
+	b.block(shop-Y*.036,Vector3(4.316,.131,2.811),.146,CAST,-.019)
+	for i in 22:
+		var crumb:=shop+X*rng.randf_range(-1.96,1.343)+Z*rng.randf_range(1.356,1.624)
+		b.block(crumb-Y*rng.randf_range(.051,.124),Vector3(.234,.204,.148),.066,FROST,rng.randf_range(-1.215,1.01))
+	b.bay(shop,[BLUE,STEEL,STEEL,CAST,RED,BLUE,STEEL])
+	b.supply(Vector3(-15.73,BED+.424,4.24),shop+Y*.383+Z*.082,.121,BED)
+	var taps:=b.feed([Vector3(-26.209,BED,3.816),Vector3(-20.132,BED,3.671),Vector3(-15.648,BED,4.732)])
+	b.lead(taps[-1]+Z*.636,shop+Y*1.624-X*1.41-Z*.77,.341)
+	b.fence(shop-X*2.061+Z*1.353,shop-X*.271+Z*1.317,2)
 	_sluice(Vector3(-24.72,BED,-5.29),.0)
 	_sluice(Vector3(-17.5,BED,-5.29),.0)
 	_sluice(Vector3(-19.12,BED,4.25),.0)

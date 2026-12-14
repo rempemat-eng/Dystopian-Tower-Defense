@@ -58,40 +58,45 @@ func _ready():
 	add_child(b.mesh())
 
 func _wash(b:Batch,zone:Vector2i,path:Array):
+	# Old trench margins remain visible, but the replacement surface still
+	# carries the road paint, brake scars, aggregate and the underlying repairs.
+	var roll := RandomNumberGenerator.new()
+	roll.seed = zone.x*97
+	var lane := path.slice(zone.x,zone.y+1)
+	var wear := preload("res://src/asphalt.gd").new(true)
+	wear.tracks(b,lane,.062,Color("504942"),Color("2d2925"),zone.x,true)
 	for i in range(zone.x,zone.y):
 		var start := _point(i,path)+UP*.063
 		var end := _point(i+1,path)+UP*.063
 		var along := start.direction_to(end)
 		var n := edge(i,path)
 		var m := edge(i+1,path)
-		var tint := Color("996d4e").lerp(Color("b0805d"),.5+.5*sin(i*.57))
-		b.quad(start-n*.9,end-m*.9,end+m*.9,start+n*.9,tint)
-		for side in [-1,1]:
-			# Black kerb with amber slashes. Stagger the outside edge so each
-			# stripe leans into the direction of travel.
+		for side in [-1.,1.]:
 			var a:Vector3 = start+n*.9*side
 			var z:Vector3 = end+m*.9*side
-			var outer_a:Vector3 = start+n*1.105*side
-			var outer_z:Vector3 = end+m*1.105*side
+			var outer_a:Vector3 = a+n*.117*side
+			var outer_z:Vector3 = z+m*.117*side
 			b.quad(a,z,outer_z,outer_a,INK)
-			if (i-zone.x)%4<2:
-				var shift := along*.108
-				var lift := UP*.006
-				b.quad(a+lift,z+lift,outer_z+shift+lift,outer_a+shift+lift,AMBER)
-			# Compressed tracks and wind-blown chips.
-			var track:Vector3 = start+n*(.46+.05*cos(i*.46))*side+UP*.004
-			var finish:Vector3 = end+m*(.46+.05*cos((i+1)*.46))*side+UP*.004
-			b.line(track,finish,.18,Color("704b34"))
-			if i%5:
-				var mid := track.lerp(finish,.46)+UP*.004
-				b.line(mid-n*.092,mid+n*.092+along*.045,.039,Color("54352a"))
-			var chip:Vector3 = start+n*(.15+.56*absf(sin(i*43.+side)))*side+UP*.009
-			b.triangle(chip,chip+along*.078,chip+n*.047,Color("c59665"))
-			# White paint brackets at both ends of the dive lane.
+			var lift := UP*.005
+			var length := a.distance_to(z)
+			var count := maxi(1,roundi(length/.38))
+			for k in count:
+				var t := k/float(count)
+				var head := a.lerp(z,t)+lift
+				var tail := a.lerp(z,t+roll.randf_range(.36,.65)/count)+lift
+				var off_n:Vector3 = n*side*roll.randf_range(.081,.122)+along*.044
+				b.quad(head,tail,tail+off_n,head+off_n,AMBER)
+				if roll.randf()<.56:
+					var pit := head.lerp(tail,.48)+UP*.002
+					b.triangle(pit,pit+off_n*.71+along*.029,pit+along*.056,Color("74523a"))
+			if roll.randf()<.6:
+				var chip:Vector3 = a.lerp(z,roll.randf())-n*side*roll.randf_range(.044,.227)+UP*.005
+				b.triangle(chip,chip+along*.093,chip+n*.036,Color("937450"))
+			# A pair of short angled bars marks each end of the broken kerb.
 			if i in [zone.x,zone.y-1]:
-				var tip:Vector3 = a-n*side*.24+UP*.012
-				for signum in [-1,1]:
-					b.line(tip,tip+n*side*.43+along*signum*.21,.083,Color("d7b77d"))
+				for j in 2:
+					var tip := a.lerp(z,.23+j*.36)+UP*.011
+					b.line(tip,tip-n*side*.166+along*.085,.054,Color("e5c58a"))
 
 # A hand-cut hazard sign, the same symbol at every soft-ground entrance.
 func _warning(b:Batch,p:Vector3):

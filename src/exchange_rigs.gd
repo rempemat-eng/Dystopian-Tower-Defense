@@ -20,7 +20,7 @@ const Y := Vector3.UP
 const Z := Vector3.BACK
 const TILT := -.753
 const YAW := .484
-const WHEEL := .218
+const WHEEL := .157
 
 class Counter extends Node3D:
 	var plinth:MeshInstance3D
@@ -127,115 +127,109 @@ func counter(level:int,branch:int) -> Counter:
 	for lamp in rig.lamps: lamp.visible = false
 	return rig
 
-# Two lengths of salvaged rail bolted onto creosote sleepers.
+const Stock = preload("res://src/yard_steel.gd")
+
+# Irregular sleepers carry twin lengths of rail and a folding service step.
 static func _sleepers(p:P,level:int):
-	var reach := .544+.061*(level-1)
-	for s in [-1.,1.]:
-		var x:float = reach*.61*s
-		p.box(Vector3(x,.084,0),Vector3(.212,.208,reach*2),INK)
-		p.box(Vector3(x,.203,.498*s),Vector3(.211,.068,.105),JADE)
-		var z:float = s*reach*.492
-		p.box(Vector3(0,.237,z),Vector3(2*reach,.091,.123),COPPER)
-		for i in [-1.,1.]:
-			var toe := Vector3((reach-.031)*i,.112,z)
-			p.box(toe,Vector3(.184,.258,.273),PINE)
-			Iron._drum(p,toe+Y*.128,.067,.068,AMBER,-1,6)
-		# Orange rust collects against the chairs, leaving the running face bright.
-		var rail := Vector3(0,.289,z)
-		p.line(rail-X*reach*.79,rail+X*reach*.79,.102,SILVER)
-		p.line(rail-X*reach*.72+Y*.007,rail+X*reach*.72+Y*.007,.04,WHITE)
-	p.box(Vector3(0,.293,-.081),Vector3(.552,.288,.432),PINE)
-	if level>=2:
-		for side in [-1.,1.]:
-			var brace := Vector3(side*reach,.274,-.317)
-			Iron._brace(p,brace,Vector3(0,.615,-.079),.094,JADE)
+	var reach:=.621+.061*(level-1)
+	for i in 4:
+		var foot:=Vector3((i-1.5)*reach*.496,.064,.023*sin(i*3.87))
+		p.box(foot,Vector3(.166,.128,reach*1.715),Stock.WOOD if i%2 else Stock.BARK,.016*sin(i))
+		for s:float in [-1.,1.]:
+			var chair:=foot+Y*.067+Z*.275*s
+			Stock._face(p,chair,X*.097,-Z*.106,INK)
+			Stock._disk(p,chair+Y*.006+Z*.077*s,Y,.023,SILVER,5)
+	for s:float in [-1.,1.]:
+		var rail:=Z*.271*s
+		p.box(rail+Y*.187,Vector3(reach*2,.115,.052),Stock.RUST)
+		Stock._face(p,rail+Y*.251,X*reach,-Z*.057,SILVER)
+		Stock._face(p,rail+Y*.256,X*reach*.743,-Z*.017,WHITE)
+		Stock._strut(p,Vector3(.456*s,.117,-.451),Vector3(0,.42,-.093),.055,RAIL)
+	p.box(Vector3(0,.245,-.104),Vector3(.535,.224,.347),PINE)
+	Stock._panel(p,Vector3(0,.38,-.089),X*.293,-Z*.213,.046,SEA)
+	if level>1:
+		Stock._case(p,Vector3(-.444,.269,-.423),.119,.092,.127,PINE)
+		for s:float in [-1.,1.]:
+			Stock._strut(p,Vector3(.506*s,.268,-.251),Vector3(.133*s,.41,-.067),.077,AMBER)
 
 static func _frame(p:P,level:int,branch:int):
-	var foot := -.99-.211*(level-1)
-	p.box(Vector3(0,foot*.5,-.137),Vector3(.244,-foot+.16,.225),PINE)
-	for s in [-1.,1.]:
-		p.box(Vector3(.127*s,foot*.5,-.115),Vector3(.044,-foot,.233),JADE)
-		Iron._brace(p,Vector3(.113*s,-.629,-.123),Vector3(.434*s,-.378,.264),.062,INK)
-	for i in level+1:
-		p.box(Vector3(0,foot+.15+.201*i,-.121),Vector3(.302,.094,.264),WHITE if i%2==0 else COPPER)
-	p.box(Vector3(-.014,.016,-.113),Vector3(.72,.203,.224),INK)
-	# Weathered fasteners, a welded foot and the loop of the returning wire.
-	for s in [-1.,1.]:
-		Iron._shaft(p,Vector3(.249*s,.081,-.113),Vector3(.249*s,.161,-.113),.059,SILVER,-1,6)
-		Iron._brace(p,Vector3(.102*s,foot,-.228),Vector3(.188*s,foot,-.076),.038,COPPER)
-	Iron._brace(p,Vector3(-.209,-.393,.133),Vector3(-.247,foot+.24,-.14),.056,INK)
-	Iron._brace(p,Vector3(-.247,foot+.24,-.14),Vector3(-.122,foot+.152,-.154),.056,INK)
+	var foot:=-1.045-.211*(level-1)
+	# Spaced uprights and alternating diagonals frame the visible counter.
+	for s:float in [-1.,1.]:
+		var end:=Vector3(.151*s,.049,-.137)
+		var toe:=Vector3(.208*s,foot,-.133)
+		Stock._strut(p,toe,end,.089,PINE)
+		Stock._strut(p,toe+Z*.035,end+Z*.031,.038,JADE)
+		Stock._strut(p,Vector3(.113*s,-.63,-.12),Vector3(.431*s,-.379,.25),.043,INK)
+		Stock._strut(p,toe,Vector3(.333*s,foot,-.311),.061,COPPER)
+	for i in 5:
+		var y:=foot+i*(-foot/5)
+		var x:=.17*(1 if i%2 else -1)
+		Stock._strut(p,Vector3(x,y,-.14),Vector3(-x,y-foot/5,-.14),.051,RAIL if i%2 else SEA)
+		Stock._strut(p,Vector3(-.189,y,-.087),Vector3(.189,y,-.087),.023,SILVER)
+	Stock._panel(p,Vector3(-.033,.028,-.018),X*.342,Y*.108,.199,INK)
+	Stock._wire(p,[Vector3(-.19,-.341,.127),Vector3(-.332,-.65,.087),Vector3(-.285,foot+.168,-.093),Vector3(-.126,foot+.088,-.133)],.034,INK)
+	Stock._panel(p,Vector3(.214,.016,.011),X*.107,Y*.072,.011,PINE)
+	Stock._stamp(p,Vector3(.214,.016,.019),X*.069,Y*.044,"06")
 	if level<2:return
 	if branch==0:
-		# A second treadle adds an amber weight on each side of the mast.
-		for s in [-1.,1.]:
-			var a := Vector3(.489*s,foot+.152,-.079)
-			Iron._shaft(p,a,a+Y*.517,.08,COPPER)
-			Iron._shaft(p,a+Y*.26,a+Y*.544,.159,AMBER)
-			Iron._shaft(p,a+Y*.348,a+Y*.437,.167,INK)
-			if level==3: Iron._shaft(p,a+Y*.538,a+Y*.648,.143,WHITE,-1,6)
-			Iron._brace(p,a+Y*.562,Vector3(.097*s,-.557,-.115),.071,SILVER)
+		for s:float in [-1.,1.]:
+			var weight:=Vector3(.459*s,foot+.027,-.103)
+			Stock._turn(p,weight,Y,[[0,.058],[.219,.052],[.238,.113],[.433,.118],[.497,.068]],
+				[COPPER,RAIL,AMBER,INK],8)
+			Stock._wire(p,[weight+Y*.482,weight+Y*.569,Vector3(.104*s,-.643,-.117)],.032,SILVER)
+			if level==3:
+				Stock._turn(p,weight+Y*.344,Y,[[0,.131],[.064,.129]],[WHITE],8,false)
+				Stock._strut(p,weight+Y*.593,Vector3(.306*s,-.215,-.156),.038,RAIL)
 	else:
-		# The return wire loops over porcelain standoffs. Track circuit
-		# encloses the mast with a second pickup at sleeper level.
-		for s in [-1.,1.]:
-			var leg := Vector3(.516*s,foot+.154,-.218)
-			Iron._shaft(p,leg,leg+Y*.615,.077,COPPER)
+		for s:float in [-1.,1.]:
+			var stand:=Vector3(.473*s,foot+.023,-.208)
+			Stock._turn(p,stand,Y,[[0,.053],[.579,.041]],[COPPER],8)
 			for i in 3:
-				Iron._drum(p,leg+Y*(.269+i*.095),.067,.121,WHITE,.094)
+				Stock._turn(p,stand+Y*(.247+i*.094),Y,[[0,.11],[.061,.062]],[WHITE],8,false)
+			Stock._wire(p,[stand+Y*.559,stand+Y*.661,Vector3(.155*s,-.346,-.163)],.031,INK)
 		if level==3:
 			for i in 2:
-				Iron._rim(p,Vector3(0,foot+.136+i*.162,-.134),Y,.61,.078,JADE if i else COPPER)
-			Iron._brace(p,Vector3(-.612,foot+.141,-.135),Vector3(-.612,foot+.31,-.135),.105,JADE)
+				var a:=Vector3(-.617,foot+.098+i*.161,-.416)
+				Stock._wire(p,[a,a+Z*.581,a+Z*.718+X*.115,a+Z*.718+X*1.112,a+X*1.233+Z*.58,a+X*1.233],.052,JADE if i else COPPER)
+			for s:float in [-1.,1.]:
+				Stock._strut(p,Vector3(.616*s,foot-.126,-.194),Vector3(.616*s,foot+.274,-.194),.062,PINE)
 
 static func _arm(p:P):
-	# Red-and-ivory semaphore blade with a heavy heel at the pivot.
-	p.box(Vector3(.381,0,0),Vector3(1.096,.193,.171),INK)
-	p.box(Vector3(.453,.005,.028),Vector3(.916,.204,.173),FIRE)
-	p.box(Vector3(.696,.005,.028),Vector3(.146,.213,.184),WHITE)
-	# Flakes along the leading edge and a riveted patch at the tip.
-	p.triangle(Vector3(.284,.102,.123),Vector3(.48,.102,.123),Vector3(.32,.023,.123),COPPER)
-	p.triangle(Vector3(.29,.102,.131),Vector3(.404,.102,.131),Vector3(.333,.066,.131),SILVER)
-	p.box(Vector3(.873,.022,.126),Vector3(.096,.143,.031),RAIL)
-	Iron._shaft(p,Vector3(.872,.047,.13),Vector3(.872,.047,.174),.032,SILVER,-1,5)
-	Iron._shaft(p,-.122*Z,.135*Z,.171,INK)
-	Iron._shaft(p,.135*Z,.194*Z,.105,AMBER,-1,6)
+	Stock._panel(p,Vector3(.38,.006,.117),X*.581,Y*.113,.079,FIRE,.18)
+	Stock._face(p,Vector3(.677,.007,.122),X*.079,Y*.112,WHITE)
+	Stock._face(p,Vector3(.834,.008,.126),X*.039,Y*.093,RAIL)
+	Stock._turn(p,Vector3.ZERO,Z,[[-.094,.142],[.147,.147],[.182,.081]],[INK,AMBER],10)
+	Stock._disk(p,Z*.184,Z,.046,RAIL,6)
+	Stock._disk(p,Vector3(.837,.048,.13),Z,.021,SILVER,5)
 
 static func _answer(p:P):
-	p.box(Vector3(.363,0,0),Vector3(1.101,.206,.181),INK)
-	p.box(Vector3(.41,.015,-.024),Vector3(.998,.215,.185),JADE)
-	for x in [.628,.81]:
-		p.box(Vector3(x,.014,-.024),Vector3(.092,.229,.204),WHITE)
-	Iron._shaft(p,-Z*.131,Z*.163,.131,INK)
+	Stock._panel(p,Vector3(.354,.006,.037),X*.559,Y*.114,.087,JADE,.19)
+	for x:float in [.597,.767]:
+		Stock._face(p,Vector3(x,.006,.043),X*.043,Y*.115,WHITE)
+	Stock._turn(p,Vector3.ZERO,Z,[[-.131,.124],[.132,.123],[.152,.079]],[INK,COPPER],9)
 
 static func _bank(p:P):
-	p.box(Vector3.ZERO,Vector3(1.046,.416,.167),INK)
-	p.box(Y*.198,Vector3(1.054,.054,.231),JADE)
-	p.box(Vector3(-.362,.211,.061),Vector3(.187,.061,.145),COPPER)
-	p.box(Vector3(.368,.211,.061),Vector3(.131,.061,.145),SILVER)
+	Stock._panel(p,Z*.086,X*.535,Y*.219,.187,INK,.112)
+	Stock._strut(p,Vector3(-.503,.21,.088),Vector3(.504,.21,.088),.058,JADE)
+	for s:float in [-1.,1.]:
+		Stock._disk(p,Vector3(.481*s,.146,.093),Z,.019,SILVER,6)
+		Stock._disk(p,Vector3(.481*s,-.146,.093),Z,.019,COPPER,6)
 	for i in 3:
-		var a := X*((i-1)*.307)
-		# One open-backed bezel with a dark recessed socket. The bank
-		# already masks the back, so don't build the buried end caps.
-		var lip := Iron._loop(a+.129*Z,Z,.143,8)
-		var inner := Iron._loop(a+.118*Z,Z,.113,8)
-		p.band(Iron._loop(a+.082*Z,Z,.143,8),lip,SILVER)
-		p.band(lip,inner,SILVER)
-		p.cap(inner,PINE)
+		var a:=X*((i-1)*.307)
+		Stock._turn(p,a,Z,[[.085,.148],[.132,.144],[.133,.116],[.091,.111]],[RAIL,SILVER,PINE],8)
 
 static func _lens(p:P,third:bool):
-	# The whole jewel sits in front of the socket. Only the two visible
-	# facets need to exist when the lamp switches on.
-	var front := Iron._loop(Z*.11,Z,.076,8)
+	var front:=Iron._loop(Z*.11,Z,.076,8)
 	p.band(Iron._loop(Z*.054,Z,.123,8),front,AMBER if third else GLOW)
 	p.cap(front,WHITE)
 
 static func _pedals(p:P,paired:bool):
-	for x in ([-.266,.266] if paired else [0.]):
-		p.box(Vector3(x,0,0),Vector3(.442,.209,.367),INK)
-		p.box(Vector3(x,.103,0),Vector3(.396,.082,.339),AMBER if paired else JADE)
+	for x:float in ([-.239,.239] if paired else [0.]):
+		Stock._panel(p,X*x+Y*.137,X*.217,-Z*.163,.113,AMBER if paired else JADE)
 		for i in 3:
-			p.box(Vector3(x+.111*(i-1),.144,0),Vector3(.049,.027,.26),COPPER if paired else PINE)
+			var at:=X*(x+.105*(i-1))+Y*.142
+			Stock._face(p,at,X*.021,-Z*.126,COPPER if paired else PINE)
 
 static func _gauge(p:P):
 	Iron._shaft(p,-Z*.076,Z*.046,.326,INK,-1,12)
@@ -255,99 +249,94 @@ func flatbed() -> Flatbed:
 	var truck := Flatbed.new()
 	truck.name = "Flatbed"
 	_part(truck,"Paint",Vector3.ZERO,_body)
-	truck.front = _part(truck,"Front",Vector3(.733,WHEEL,0),_wheels)
-	truck.rear = _part(truck,"Rear",Vector3(-.485,WHEEL,0),_wheels)
-	truck.ramp = _part(truck,"Ramp",Vector3(-.642,.431,0),_ramp)
-	truck.beacon = _part(truck,"WorkLight",Vector3(.182,1.136,0),_beacon,"",true)
+	truck.front = _part(truck,"Front",Vector3(.776,WHEEL,0),_wheels)
+	truck.rear = _part(truck,"Rear",Vector3(-.487,WHEEL,0),_wheels)
+	truck.ramp = _part(truck,"Ramp",Vector3(-.642,.357,0),_ramp)
+	truck.beacon = _part(truck,"WorkLight",Vector3(.272,.868,0),_beacon,"",true)
 	truck.advance(0,false,0,0)
 	return truck
 
 const Shop = preload("res://src/buggy.gd")
 
+const Works = preload("res://src/coachwork.gd")
+
 static func _body(p:P):
-	# A short cab-over with a narrow bed and an exposed winch drum.
-	p.box(Vector3(.197,.278,0),Vector3(1.586,.163,.607),INK)
-	p.box(Vector3(.629,.536,0),Vector3(.754,.347,.821),SEA)
-	p.box(Vector3(.587,.783,0),Vector3(.648,.222,.842),INK)
-	p.box(Vector3(.953,.765,0),Vector3(.074,.211,.663),PINE)
-	p.box(Vector3(.59,.934,0),Vector3(.745,.14,.925),SEA)
-	p.box(Vector3(.419,1.008,0),Vector3(.144,.026,.856),WHITE)
-	p.box(Vector3(.668,1.008,0),Vector3(.266,.022,.732),SILVER)
-	p.box(Vector3(.976,.759,0),Vector3(.056,.212,.042),RAIL)
-	Shop.wear(p,Vector3(.891,1.005,.436),-Z*.208,-X*.071,COPPER)
-	Shop.wear(p,Vector3(.388,1.023,-.38),Z*.138,X*.103,RAIL)
-	Shop.wear(p,Vector3(.596,1.021,.348),X*.145,-Z*.207,SEA)
-	for i in 3:
-		p.box(Vector3(.634+(.068*i),1.025,-.109),Vector3(.036,.025,.361),SEA)
-	p.box(Vector3(1.014,.323,0),Vector3(.127,.156,.863),RAIL)
-	p.box(Vector3(1.013,.546,0),Vector3(.069,.184,.435),INK)
-	for i in 2:
-		p.box(Vector3(1.052,.508+.07*i,0),Vector3(.014,.023,.407),SILVER)
-	for s in [-1.,1.]:
-		p.box(Vector3(.364,.788,s*.417),Vector3(.105,.276,.041),SEA)
-		p.box(Vector3(.881,.768,s*.417),Vector3(.064,.276,.051),SILVER)
-		p.box(Vector3(.629,.594,s*.429),Vector3(.374,.173,.049),PINE if s>0 else COPPER)
-		Shop.seal(p,Vector3(.641,.599,s*.457),Z*s,Y,.088)
-		p.box(Vector3(.217,.53,s*.438),Vector3(.256,.282,.107),COPPER)
-		p.box(Vector3(.241,.53,s*.495),Vector3(.036,.277,.028),INK)
-		Shop.wear(p,Vector3(.337,.656,s*.499),-X*.074,-Y*.16,RAIL)
-		# Ratchet box below the rack, with twin hinged covers.
-		p.box(Vector3(.045,.283,s*.442),Vector3(.379,.14,.025),SILVER)
-		p.box(Vector3(.041,.271,s*.465),Vector3(.029,.158,.023),PINE)
-		for x in [-.048,.141]:
-			p.box(Vector3(x,.303,s*.462),Vector3(.066,.032,.026),INK)
-		p.box(Vector3(.743,.464,s*.405),Vector3(.574,.077,.226),CYAN)
-		p.box(Vector3(1.009,.546,s*.316),Vector3(.051,.159,.135),WHITE)
-		p.box(Vector3(.917,.769,s*.474),Vector3(.063,.193,.101),RAIL)
-		p.box(Vector3(.064,.265,s*.351),Vector3(.48,.197,.158),RAIL)
-		p.box(Vector3(-.28,.432,s*.454),Vector3(.765,.093,.094),SEA)
-		p.box(Vector3(-.629,.383,s*.391),Vector3(.073,.091,.138),FIRE)
-	p.box(Vector3(-.239,.41,0),Vector3(.839,.083,.849),RAIL)
-	for i in 6:
-		p.box(Vector3(-.239,.459,(i-2.5)*.129),Vector3(.803,.025,.079),INK)
-	# Crossed ratchet straps and their buckles.
-	for s in [-1.,1.]:
-		var a := Vector3(-.587,.49,-.388*s)
-		var b := Vector3(.109,.486,.388*s)
-		Iron._brace(p,a,b,.069,AMBER)
-		Iron._brace(p,a.lerp(b,.188),a.lerp(b,.277),.098,SILVER)
-	# Recovery rack and towing spool behind the cab.
-	Iron._shaft(p,Vector3(.118,.626,-.293),Vector3(.118,.626,.293),.127,SILVER)
-	for s in [-1.,1.]:
-		var a := Vector3(.172,.423,.323*s)
-		p.box(a+Y*.356,Vector3(.115,.712,.106),PINE)
-		Iron._brace(p,a-.409*X,a+Y*.404,.072,COPPER)
-		Iron._shaft(p,a+Y*.221-.051*X,a+Y*.221-.051*X+Z*.058*s,.15,AMBER)
-	p.box(Vector3(.168,1.081,0),Vector3(.155,.126,.826),INK)
-	Iron._drum(p,Vector3(.182,1.12,0),.092,.133,COPPER)
+	# Stubby cab-over leaves most of the chassis for the recovery bed.
+	p.box(Vector3(.197,.218,0),Vector3(1.621,.122,.461),INK)
+	Works.press(p,Vector3(.713,.448,0),Vector3(.602,.24,.661),SEA,.024)
+	Works.screen(p,Vector3(.716,.639,0),Vector3(.568,.206,.649),.084,PINE)
+	Works.press(p,Vector3(.666,.759,0),Vector3(.629,.071,.714),SEA,.025)
+	p.box(Vector3(.648,.797,.178),Vector3(.536,.008,.121),WHITE)
+	p.box(Vector3(.594,.808,-.072),Vector3(.289,.035,.197),PINE)
+	for i in 5:
+		p.box(Vector3(.492+.049*i,.828,-.078),Vector3(.02,.012,.153),RAIL)
+	Shop.wear(p,Vector3(.931,.804,.218),-Z*.089,-X*.181,COPPER)
+	Shop.wear(p,Vector3(.412,.797,-.317),Z*.154,X*.121,RAIL)
+	Works.press(p,Vector3(1.013,.244,0),Vector3(.131,.122,.713),RAIL,.018)
+	p.box(Vector3(1.016,.422,0),Vector3(.048,.152,.35),INK)
+	for i in 4:
+		p.box(Vector3(1.043,.364+.038*i,0),Vector3(.016,.014,.342),SILVER)
+	for side:float in [-1.,1.]:
+		var out:=Z*side
+		var door:=Vector3(.685,.45,.333*side)
+		p.box(door,Vector3(.391,.171,.031),PINE if side>0 else COPPER)
+		Shop.seal(p,door+out*.02+X*.067,out,Y,.073)
+		p.box(door+out*.026-X*.117+Y*.045,Vector3(.068,.017,.019),SILVER)
+		p.box(Vector3(.501,.298,.341*side),Vector3(.157,.034,.087),SILVER)
+		p.box(Vector3(1.023,.414,.258*side),Vector3(.04,.08,.114),WHITE)
+		p.box(Vector3(1.023,.475,.258*side),Vector3(.04,.026,.114),AMBER)
+		Iron._brace(p,Vector3(.858,.701,.296*side),Vector3(.906,.696,.389*side),.017,RAIL)
+		p.box(Vector3(.911,.659,.391*side),Vector3(.041,.105,.062),INK)
+		# Latches close the near side of the ratchet box.
+		p.box(Vector3(.021,.213,.267*side),Vector3(.573,.168,.151),RAIL)
+		p.box(Vector3(.014,.22,.345*side),Vector3(.519,.131,.023),SILVER)
+		for x in [-.124,.158]:
+			p.box(Vector3(x,.252,.36*side),Vector3(.057,.025,.016),INK)
+		Works.arch(p,Vector3(.776,WHEEL,.384*side),.177,side,SEA)
+		p.box(Vector3(-.153,.363,.349*side),Vector3(1.027,.068,.062),SEA)
+		p.box(Vector3(-.637,.314,.307*side),Vector3(.066,.059,.097),FIRE)
+		Shop.wear(p,Vector3(.303,.395,.383*side),-X*.276,-Y*.059,COPPER)
+	p.box(Vector3(-.132,.347,0),Vector3(1.047,.074,.657),RAIL)
+	for i in 8:
+		p.box(Vector3(-.13,.385,(i-3.5)*.079),Vector3(1.022,.013,.044),INK)
+	# Crossed ratchet straps tuck under the plate when the ramp slides up.
+	for side:float in [-1.,1.]:
+		var a := Vector3(-.593,.412,-.304*side)
+		var b := Vector3(.18,.407,.304*side)
+		Iron._brace(p,a,b,.042,AMBER)
+		Iron._brace(p,a.lerp(b,.188),a.lerp(b,.277),.068,SILVER)
+	# Recovery rack, cable guides and the drum brake behind the cab.
+	Iron._shaft(p,Vector3(.238,.491,-.251),Vector3(.238,.491,.251),.089,SILVER,-1,12)
+	for side:float in [-1.,1.]:
+		var a := Vector3(.286,.399,.268*side)
+		p.box(a+Y*.226,Vector3(.062,.471,.063),PINE)
+		Iron._brace(p,a-.313*X,a+Y*.282,.035,COPPER)
+		Iron._shaft(p,a+Y*.09-.051*X,a+Y*.09-.051*X+Z*.038*side,.111,AMBER)
+	p.box(Vector3(.277,.819,0),Vector3(.108,.066,.627),INK)
+	Works.collar(p,Vector3(.272,.847,0),.053,.081,COPPER,10)
 
 static func _ramp(p:P):
-	p.box(Vector3(-.276,0,0),Vector3(.552,.052,.81),PINE)
-	for s in [-1.,1.]:
-		p.box(Vector3(-.277,.028,.37*s),Vector3(.555,.067,.076),CYAN)
-		Shop.wear(p,Vector3(-.167,.038*s,.317),-Z*.252,-X*.095,SILVER)
-		Shop.wear(p,Vector3(-.537,.038*s,-.311),Z*.123,X*.265,COPPER)
-		# Diagonal hazard paint on both faces of the fold-out tail.
-		for x in [-.439,-.211]:
-			var a := Vector3(x,.032*s,0)
-			for side in [-1.,1.]:
-				var leg:Vector3 = Z*.325*side
-				p.quad(a,a+X*.107,a+X*.228+leg,a+X*.121+leg,AMBER)
-	Iron._shaft(p,-Z*.479,Z*.479,.052,RAIL)
-	p.box(-X*.549,Vector3(.056,.068,.806),SILVER)
+	# A pair of perforated loading runners with daylight between them.
+	for side:float in [-1.,1.]:
+		var z:=.219*side
+		p.box(Vector3(-.238,0,z),Vector3(.476,.029,.219),PINE)
+		p.box(Vector3(-.238,.012,.331*side),Vector3(.476,.056,.035),SILVER)
+		for i in 5:
+			var x:float=-.073-i*.076
+			p.box(Vector3(x,0,z),Vector3(.036,.037,.168),INK)
+		for x in [-.418,-.226]:
+			var a:=Vector3(x,-.022,.112*side)
+			var b:=a+Vector3(.108,0,.208*side)
+			p.quad(a,a+.082*X,b+.082*X,b,AMBER)
+		Shop.wear(p,Vector3(-.437,.018,z),Z*.081,X*.166,COPPER)
+	Iron._shaft(p,-Z*.364,Z*.364,.037,RAIL)
+	p.box(-X*.47,Vector3(.044,.046,.69),SILVER)
 
 static func _wheels(p:P):
-	for side in [-1.,1.]:
-		var axis:Vector3=side*Z
-		Iron._shaft(p,axis*.272,axis*.497,WHEEL,INK,-1,12)
-		Shop.disk(p,axis*.501,axis,.161,RAIL,10)
-		Shop.disk(p,axis*.507,axis,.105,SILVER,8)
-		Shop.disk(p,axis*.512,axis,.047,INK,6)
-		for i in 6:
-			var a := Y.rotated(Z,i*TAU/6)*.21
-			Iron._brace(p,a+.297*axis,a+.48*axis,.032,RAIL)
+	for side:float in [-1.,1.]:
+		Works.wheel(p,Vector3.ZERO,side,WHEEL,.215,.362,SILVER,14)
 
 static func _beacon(p:P):
-	Iron._drum(p,Vector3.ZERO,.278,.164,Color("db7526"),.147)
-	Iron._drum(p,Y*.277,.037,.114,AMBER,.077)
-	Iron._shaft(p,-X*.124+Y*.162,X*.173+Y*.162,.088,WHITE)
+	Works.collar(p,Vector3.ZERO,.151,.083,Color("db7526"),10,.069)
+	Works.collar(p,Y*.15,.018,.069,AMBER,10,.055)
+	Iron._shaft(p,-X*.079+Y*.086,X*.091+Y*.086,.042,WHITE)

@@ -26,6 +26,9 @@ static var _paint: StandardMaterial3D
 var _batch: SurfaceTool
 
 func make(kind: String) -> void:
+	if kind=="yard":
+		_yard()
+		return
 	if not _library.has(kind):
 		_batch = SurfaceTool.new()
 		_batch.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -35,7 +38,6 @@ func make(kind: String) -> void:
 			"pole": _pole()
 			"valve": _valve()
 			"buoy": _buoy()
-			"yard": _yard()
 			"derrick": _derrick()
 			_:
 				push_error("Unknown scenery prop: " + kind)
@@ -51,6 +53,7 @@ func make(kind: String) -> void:
 		_batch = null
 	var part := MeshInstance3D.new()
 	part.mesh = _library[kind]
+	part.material_override = _paint
 	part.name = kind
 	add_child(part)
 
@@ -151,6 +154,11 @@ func _wreck() -> void:
 	_box(STEEL, Vector3(-0.37,0.105,0.67), Vector3(0.25,0.1,0.09), UP * 0.3)
 
 func _boiler() -> void:
+	# The copper return turns under the slag tray.
+	var bend:=Vector3(-1.276,.287,.866)
+	_pipe(COPPER,bend+X*.614,bend,.073)
+	_pipe(RUST,bend+UP*.037,bend-UP*.373,.078)
+	_pipe(IRON,bend+X*.106,bend+X*.182,.094)
 	_box(IRON, Vector3(0,0.09,0), Vector3(2.86,0.18,1.86), Vector3.ZERO, 0.24)
 	_box(WOOD, Vector3(0,0.47,-0.46), Vector3(2.58,0.74,0.87), Vector3.ZERO, 0.17)
 	_box(STEEL, Vector3(0,0.86,-0.46), Vector3(2.69,0.11,0.94), Vector3.ZERO, 0.135)
@@ -226,6 +234,11 @@ func _pole() -> void:
 		_box(GOLD,p+Z*0.17,Vector3(0.131,0.157,0.024))
 
 func _valve() -> void:
+	for sign_x in [-1.,1.]:
+		var joint:Vector3=X*sign_x*1.19+Z*.341
+		_pipe(TEAL,joint-UP*.091,joint+UP*.534,.208,10)
+		_pipe(IRON,joint+UP*.162,joint+UP*.234,.231,10)
+		_pipe(CREAM,joint+UP*.104,joint+UP*.147,.219,10)
 	_box(IRON, Vector3(0,0.092,0),Vector3(2.37,0.184,1.63), Vector3.ZERO,0.214)
 	var tube := Vector3(0,0.53,0.34)
 	_pipe(RUST,tube-X*1.25,tube+X*1.25,0.26,12)
@@ -279,103 +292,28 @@ func _buoy() -> void:
 	_drum(IRON,UP*1.016,0.14,0.079,8)
 
 func _yard() -> void:
-	# The ticket window is boarded up. Different lengths of roofing sheet
-	# overlap its patched siding and a broken gutter hangs off the left edge.
-	var booth := Vector3(-0.92, 0, -0.24)
-	_box(IRON, booth + UP*0.11, Vector3(1.87,0.22,1.32), Vector3.ZERO, 0.11)
-	_box(WOOD, booth + UP*0.8, Vector3(1.68,1.29,1.17))
-	_box(BLUE, booth + UP*1.08 + Z*0.59, Vector3(1.45,0.57,0.07))
-	for i in 12:
-		var edge := Vector3(-1.697+i*0.14,0.504,0.374)
-		var tone := TEAL if i < 4 else (RUST if i < 7 else STEEL)
-		_box(tone,edge,Vector3(0.15,0.56,0.059))
-		_box(tone.lightened(0.12),edge+Z*0.05,Vector3(0.055,0.56,0.06))
-	for x in [-1.716,-1.107,-0.159]:
-		_box(IRON,Vector3(x,0.842,0.395),Vector3(0.099,1.279,0.18))
-		_box(RUST,Vector3(x,0.94,0.481),Vector3(0.059,0.67,0.055))
-	_box(COPPER, Vector3(-0.92,0.79,0.466),Vector3(1.81,0.073,0.217))
-	_box(SILVER, Vector3(-0.697,1.079,0.46),Vector3(0.962,0.144,0.06), Z*0.283)
-	_box(WOOD,Vector3(-0.764,0.993,0.508),Vector3(0.825,0.108,0.062), -Z*0.141)
-	_box(IRON,booth+UP*1.41,Vector3(1.87,0.093,1.298),X*0.108)
-	for i in 13:
-		var length := 1.21 if i in [0,1,9] else 1.36
-		var pos := Vector3(-1.789+i*0.146,1.508,-0.219)
-		var tone := RUST if i < 3 else (STEEL if i < 10 else SILVER)
-		_box(tone,pos,Vector3(0.155,0.059,length),X*0.108)
-		_box(tone.lightened(0.144),pos+UP*0.052,Vector3(0.055,0.06,length),X*0.108)
-	# Pinholes and rust follow the folds of galvanised sheet down the roof pitch.
-		var drip := pos+UP*.036-X*.053
-		var length_down := length*(.14+.24*absf(sin(i*4.51)))
-		var fall := Z.rotated(X,.108)
-		_batch.set_color((WOOD if i%3 else IRON).srgb_to_linear())
-		_face(drip,drip+fall*length_down,drip+X*.039)
-	_pipe(IRON,Vector3(-1.839,1.29,0.437),Vector3(-1.18,1.406,0.417),0.064)
-	_box(COPPER,Vector3(-1.506,1.661,-0.601),Vector3(0.462,0.035,0.321),Vector3(0.11,0.18,0))
-	_box(WOOD,Vector3(-1.543,1.68,-0.559),Vector3(0.133,0.029,0.157),Vector3(0.11,-0.097,0))
-	_yard_sign()
-	# Two steel rails and exposed sleepers leave a lane beside the booth.
-	for i in 5:
-		_box(WOOD,Vector3(0.988,0.067,-0.748+i*0.373),Vector3(1.572,0.123,0.176),UP*(0.045 if i==1 else 0))
-	for x in [0.518,1.453]:
-		_box(IRON,Vector3(x,0.156,0),Vector3(0.17,0.084,1.836))
-		_box(SILVER,Vector3(x,0.204,0),Vector3(0.084,0.062,1.835))
-	_box(IRON,Vector3(0.991,0.156,0.051),Vector3(0.835,0.115,1.049))
-	_box(STEEL,Vector3(0.991,0.221,0.051),Vector3(0.737,0.036,0.953))
-	for i in 4:
-		_box(IRON,Vector3(0.991,0.247,-0.286+i*0.174),Vector3(0.598,0.038,0.065))
-	for i in 3:
-		_box(GOLD,Vector3(0.749+i*0.224,0.252,0.418),Vector3(0.097,0.038,0.199),-UP*0.49)
-	# Split lifting gate left at an angle. Each faded band wraps the timber.
-	var hinge := Vector3(0.286,0.826,0.203)
-	_box(IRON,Vector3(0.258,0.16,0.25),Vector3(0.367,0.324,0.419))
-	_box(WOOD,Vector3(0.258,0.69,0.117),Vector3(0.21,1.017,0.201))
-	_box(SILVER,Vector3(0.258,1.2,0.117),Vector3(0.25,0.073,0.236))
-	var arm := X.rotated(Z,0.822)
-	_box(WOOD,hinge+arm*0.804,Vector3(2.12,0.188,0.142),Z*0.822)
-	for i in 6:
-		_box(CREAM if i%2 else RED,hinge+arm*(0.197+0.261*i),Vector3(0.25,0.195,0.154),Z*0.822)
-	_pipe(IRON,hinge,hinge+Z*0.138,0.166)
-	_pipe(GOLD,hinge+Z*0.136,hinge+Z*0.18,0.086,6)
-	_box(COPPER,hinge+arm*1.901,Vector3(0.264,0.076,0.122),Z*1.01)
-	_box(WOOD,Vector3(1.762,0.378,0.208),Vector3(0.165,0.756,0.212),Z*0.117)
-	_box(RED,Vector3(1.722,0.635,0.208),Vector3(0.18,0.142,0.216),Z*0.117)
-	# Rags on the remains of a hoist rope.
-	var knot := Vector3(1.544,2.16,0.227)
-	_pipe(INK,knot,Vector3(1.762,1.802,0.226),0.017,5)
-	for i in 3:
-		var p := knot + Vector3(0.031+i*0.083,-0.066-i*0.116,0.036)
-		var length := 0.411 if i==0 else (0.233 if i==1 else 0.342)
-		_box([RED,WINE,Color("bf4836")][i],p+Z*0.07-UP*(length*0.45),Vector3(0.092,length,0.038),Vector3(-0.31,0.1,0.11))
-		_box(RED,p+Z*0.15-UP*(length*0.93),Vector3(0.071,0.129,0.035),Vector3(-0.74,0.13,-0.23))
-	_barrel(Vector3(-1.529,0,0.671),0.108)
-	_drum(INK,Vector3(-0.978,0.104,0.657),0.267,0.208,12)
-	_drum(IRON,Vector3(-0.978,0.214,0.657),0.179,0.029,12)
-	_drum(INK,Vector3(-0.978,0.233,0.657),0.11,0.021,10)
-	_box(RUST,Vector3(-0.482,0.083,0.666),Vector3(0.442,0.094,0.123),UP*0.364)
-
-func _yard_sign() -> void:
-	# The enamel plate has slipped down its right mounting bracket. Paint the
-	# two numerals in local coordinates so they follow that tilt exactly.
-	var center := Vector3(-0.777,1.975,0.092)
-	var tilt := Vector3(-0.721,0,-0.102)
-	var frame := Basis.from_euler(tilt)
-	for x in [-1.358,-0.229]:
-		_box(IRON,Vector3(x,1.72,-0.153),Vector3(0.084,0.667,0.086))
-	_box(RUST,center,Vector3(1.627,0.856,0.141),tilt,0.061)
-	_box(TEAL,center+frame.z*0.058,Vector3(1.55,0.795,0.064),tilt)
-	_box(Color("f3ebcc"),center+frame.z*0.094,Vector3(1.394,0.681,0.023),tilt)
-	# Stop 01, with the same square foot as the menu sign.
-	for bar in [[-0.42,0,0.118,0.527],[-0.125,0,0.118,0.527],
-			[-0.267,0.21,0.279,0.11],[-0.267,-0.21,0.279,0.11],
-			[0.198,0.21,0.196,0.11],[0.297,0,0.118,0.527],
-			[0.297,-0.21,0.386,0.11]]:
-		_box(BLUE,center+frame*Vector3(bar[0],bar[1],0.114),Vector3(bar[2],bar[3],0.024),tilt)
-	for chip in [[-0.714,-0.231,0.162,0.094],[-0.587,-0.297,0.191,0.118],
-			[0.644,0.288,0.219,0.116],[0.586,0.203,0.064,0.09]]:
-		_box(RUST,center+frame*Vector3(chip[0],chip[1],0.109),Vector3(chip[2],chip[3],0.026),tilt)
-	for x in [-0.631,0.631]:
-		var bolt := center+frame*Vector3(x,0.042,0.1)
-		_pipe(IRON,bolt,bolt+frame.z*0.041,0.045,6)
+	# The physical roof, Barlow stencil, tank and tied-down canvas are one
+	# indexed draw, prepared from the same metre-scale model as the study.
+	var shed:=MeshInstance3D.new()
+	shed.name="yard"
+	shed.mesh=preload("res://art/main_06.res")
+	shed.scale=Vector3.ONE*.437
+	var paint:=StandardMaterial3D.new()
+	paint.vertex_color_use_as_albedo=true
+	paint.roughness=.86
+	paint.cull_mode=BaseMaterial3D.CULL_DISABLED
+	shed.material_override=paint
+	add_child(shed)
+	var rail:=preload("res://src/fieldworks.gd").new()
+	# Fence panels flank the entrance, leaving a route for the pump truck.
+	rail.fence(Vector3(-5.872,-.086,1.004),Vector3(-2.371,-.071,1.358),3)
+	rail.fence(Vector3(3.021,-.081,1.316),Vector3(6.715,-.089,1.284),3)
+	var taps:=rail.feed([Vector3(-7.234,.0,1.471),Vector3(-2.406,.0,1.597)])
+	# The drop terminates at the west eave. Keep the sign and the repair
+	# sheet in the opening between spans, with a second spur to the east.
+	rail.feed([Vector3(3.983,.0,1.794),Vector3(10.67,.0,2.534)])
+	rail.lead(taps[-1],Vector3(-1.401,1.19,.877),.413)
+	add_child(rail.finish("YardPerimeter"))
 
 func _derrick() -> void:
 	# Remains of a wellhead. The middle main has torn forwards out of its

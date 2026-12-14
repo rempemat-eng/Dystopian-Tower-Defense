@@ -13,12 +13,16 @@ const SHALE := Color("8c8070")
 const FIRE := Color("b35834")
 const RUST := Color("773924")
 const OCHRE := Color("d59236")
-const GREEN := Color("d0b257")
+const GREEN := Color("b28952")
 const TEAL := Color("396c67")
 const BLACKTOP := Color("283f40")
-const TIRE := .294
-const HINGE := Vector3(-.879,.643,0)
-const LIFT := Vector3(-.17,.396,0)
+const Works = preload("res://src/coachwork.gd")
+const X := Vector3.RIGHT
+const Y := Vector3.UP
+const Z := Vector3.BACK
+const TIRE := .213
+const HINGE := Vector3(-.879,.493,0)
+const LIFT := Vector3(-.17,.294,0)
 const AXIS := Vector3(-.166,.378,0)
 const SEAT := Vector3(0,.772,0)
 
@@ -102,7 +106,7 @@ func tipper() -> Tipper:
 	rig.rear = _part(rig,"Rear",Vector3(-.657,TIRE,0),_axle)
 	rig.piston = _part(rig,"Ram",LIFT,_ram)
 	rig.bed = _part(rig,"Tray",HINGE,_tray)
-	rig.gate = _part(rig.bed,"Gate",Vector3(.013,.426,0),_gate)
+	rig.gate = _part(rig.bed,"Gate",Vector3(.013,.35,0),_gate)
 	rig.advance(0,0)
 	return rig
 
@@ -120,75 +124,74 @@ func fan() -> Fan:
 
 # A quarry hauler with a half cab. The radiator occupies the driver's right.
 static func _cab(p:P):
-	p.box(Vector3(0,.39,0),Vector3(1.97,.247,.715),COAL)
-	for side in [-1.,1.]:
-		var z:float = side*.352
-		p.box(Vector3(-.28,.526,z),Vector3(1.32,.109,.086),RUST)
-		p.box(Vector3(-.043,.32,z),Vector3(.532,.252,.194),IRON)
-		p.box(Vector3(.112,.244,side*.489),Vector3(.343,.066,.109),OCHRE)
-		p.box(Vector3(-.951,.491,z),Vector3(.094,.157,.192),IRON)
-		p.box(Vector3(-1.006,.508,z),Vector3(.038,.085,.129),FIRE)
-		p.box(Vector3(.665,.648,side*.423),Vector3(.719,.086,.309),FIRE)
-	# Blunt bumper, deep radiator and recessed headlamps.
-	p.box(Vector3(.996,.342,0),Vector3(.135,.17,1.034),IRON)
-	p.box(Vector3(.711,.676,0),Vector3(.544,.54,.846),RUST)
-	p.box(Vector3(.975,.677,0),Vector3(.058,.389,.57),COAL)
-	for i in 3:
-		p.box(Vector3(1.011,.55+i*.114,0),Vector3(.033,.038,.551),SILVER)
-	for side in [-1.,1.]:
-		p.box(Vector3(.996,.604,.391*side),Vector3(.034,.15,.125),WHITE)
-		p.box(Vector3(.979,.884,.404*side),Vector3(.093,.162,.212),FIRE)
-	# Tall windscreen and offset sun visor.
-	p.box(Vector3(.652,.833,.237),Vector3(.553,.351,.501),FIRE)
-	p.box(Vector3(.652,1.097,.237),Vector3(.519,.248,.463),Color("314847"))
-	# Ladder rails flank the recessed cab step. A battered service panel
-	# sits under the glass. Its seal is partly obscured by a chalk run.
-	p.box(Vector3(.471,1.086,.474),Vector3(.105,.251,.056),RUST)
-	p.box(Vector3(.645,.849,.493),Vector3(.424,.217,.049),OCHRE)
-	p.box(Vector3(.506,.918,.521),Vector3(.093,.026,.027),IRON)
-	Shop.seal(p,Vector3(.716,.843,.521),Vector3.BACK,Vector3.UP,.119)
-	Shop.wear(p,Vector3(.798,.956,.523),Vector3.LEFT*.135,Vector3.DOWN*.12,FOG)
-	for x in [.004,.281]:
-		Steel._brace(p,Vector3(x,.201,.524),Vector3(x,.76,.524),.033,IRON)
-	for i in 3:
-		p.box(Vector3(.141,.329+i*.133,.534),Vector3(.329,.036,.064),SILVER)
-	p.box(Vector3(.561,.776,-.503),Vector3(.32,.182,.057),SHALE)
-	Shop.wear(p,Vector3(.702,.848,-.534),Vector3.LEFT*.163,Vector3.DOWN*.109,RUST)
-	for side in [-1.,1.]:
-		p.box(Vector3(.92,1.098,.236+side*.225),Vector3(.062,.283,.048),RUST)
-	p.box(Vector3(.674,1.255,.233),Vector3(.633,.098,.564),FIRE)
-	for i in 2:
-		p.box(Vector3(.735,1.31,.131+i*.184),Vector3(.484,.019,.099),WHITE)
-	# Chalk from the raised tray drifts onto the driver's visor.
-	Shop.wear(p,Vector3(.436,1.308,.492),Vector3.RIGHT*.191,Vector3.FORWARD*.154,FOG)
-	Shop.wear(p,Vector3(.974,1.307,.266),Vector3.FORWARD*.065,Vector3.LEFT*.189,RUST)
-	Shop.wear(p,Vector3(.976,1.326,.284),Vector3.BACK*.075,Vector3.LEFT*.206,FIRE)
-	Shop.wear(p,Vector3(1.068,.426,.497),Vector3.FORWARD*.187,Vector3.DOWN*.143,SILVER)
-	Steel._drum(p,Vector3(.46,1.304,.233),.036,.093,IRON)
-	Steel._drum(p,Vector3(.46,1.34,.233),.094,.067,OCHRE,.051)
-	p.box(Vector3(.6,.98,-.231),Vector3(.505,.167,.379),IRON)
+	p.box(Vector3(0,.273,0),Vector3(1.947,.153,.539),COAL)
+	p.box(Vector3(-.286,.382,0),Vector3(1.29,.098,.602),RUST)
+	Works.press(p,Vector3(.675,.553,0),Vector3(.667,.238,.723),FIRE,.031)
+	Works.press(p,Vector3(.967,.241,0),Vector3(.17,.129,.834),IRON,.018)
+	p.box(Vector3(.993,.47,0),Vector3(.055,.314,.451),COAL)
+	for i in 5:
+		p.box(Vector3(1.024,.365+i*.055,0),Vector3(.018,.013,.422),SILVER)
+	for side:float in [-1.,1.]:
+		var z:=Z*side
+		p.box(Vector3(-.03,.246,side*.307),Vector3(.52,.208,.126),IRON)
+		p.box(Vector3(-.97,.383,side*.297),Vector3(.073,.096,.17),IRON)
+		p.box(Vector3(-1.011,.387,side*.297),Vector3(.02,.047,.116),FIRE)
+		p.box(Vector3(.672,.482,side*.352),Vector3(.68,.047,.225),RUST)
+		p.box(Vector3(1.009,.48,.311*side),Vector3(.041,.081,.098),WHITE)
+		p.box(Vector3(.991,.588,.316*side),Vector3(.039,.049,.091),OCHRE)
+		# Angled outriggers keep the steel mudguards clear of the tyres.
+		for x in [-.657,.625]:
+			Works.arch(p,Vector3(x,TIRE,0)+z*.448,.236,side,RUST if x<0 else FIRE)
+			p.box(Vector3(x-.248,.315,.366*side),Vector3(.023,.286,.139),COAL)
+		Shop.wear(p,Vector3(.258,.342,.373*side),-X*.232,-Y*.094,SHALE)
+	# Offset cab with a deep sun shade over the windscreen.
+	Works.press(p,Vector3(.633,.629,.197),Vector3(.544,.179,.416),FIRE,.019)
+	Works.screen(p,Vector3(.639,.818,.197),Vector3(.493,.22,.398),.098,RUST)
+	Works.press(p,Vector3(.632,.947,.197),Vector3(.571,.063,.451),FIRE,.018)
+	p.box(Vector3(.624,.98,.289),Vector3(.501,.006,.09),WHITE)
+	p.box(Vector3(.621,.626,.411),Vector3(.386,.158,.023),TEAL)
+	p.box(Vector3(.502,.67,.427),Vector3(.081,.018,.018),IRON)
+	Shop.seal(p,Vector3(.709,.631,.426),Z,Y,.081)
+	Shop.wear(p,Vector3(.768,.702,.427),-X*.13,-Y*.079,FOG)
+	Shop.wear(p,Vector3(.405,.98,.367),X*.125,-Z*.113,FOG)
+	Shop.wear(p,Vector3(.871,.985,.331),-Z*.072,-X*.156,RUST)
+	Steel._brace(p,Vector3(.767,.898,.385),Vector3(.836,.902,.473),.017,IRON)
+	p.box(Vector3(.841,.866,.474),Vector3(.046,.103,.047),COAL)
+	# Four treads up to the catwalk. The side gate opens towards the bed.
+	p.box(Vector3(.267,.462,.398),Vector3(.398,.035,.145),SILVER)
+	for x in [.077,.288]:
+		Steel._brace(p,Vector3(x,.114,.424),Vector3(x,.67,.424),.018,IRON)
 	for i in 4:
-		p.box(Vector3(.445+.099*i,1.071,-.241),Vector3(.048,.029,.331),SILVER)
-	Steel._drum(p,Vector3(.338,.64,-.397),.764,.065,IRON)
-	Steel._drum(p,Vector3(.338,.839,-.397),.376,.091,SILVER)
-	Steel._drum(p,Vector3(.338,1.4,-.397),.064,.083,COAL)
+		p.box(Vector3(.183,.145+i*.101,.425),Vector3(.224,.023,.066),SILVER)
+	# A return grab rail above the top tread joins the door jamb.
+	Works.tube(p,Vector3(.077,.669,.424),Vector3(.383,.669,.424),.013,SILVER)
+	p.box(Vector3(.363,.637,.405),Vector3(.079,.084,.058),RUST)
+	Works.collar(p,Vector3(.444,.978,.091),.021,.057,IRON,8)
+	Works.collar(p,Vector3(.444,.999,.091),.06,.039,OCHRE,8,.031)
+	# Louvered radiator and the blackened top of a wrapped stack.
+	Works.press(p,Vector3(.648,.713,-.188),Vector3(.505,.107,.301),IRON,.019)
+	for i in 6:
+		p.box(Vector3(.486+.066*i,.77,-.189),Vector3(.027,.014,.238),SILVER)
+	var foot:=Vector3(.363,.57,-.328)
+	Works.collar(p,foot,.476,.039,IRON)
+	Works.collar(p,foot+.117*Y,.221,.061,SILVER)
+	Shop.disk(p,foot+.479*Y,Y,.032,COAL,10)
 
 static func _axle(p:P):
-	for side in [-1.,1.]:
-		var along:Vector3 = Vector3.BACK*side
-		Steel._shaft(p,.303*along,.59*along,TIRE,COAL,-1,12)
-		Shop.disk(p,.595*along,along,.225,IRON,10)
-		Shop.disk(p,.601*along,along,.158,OCHRE)
-		Shop.disk(p,.607*along,along,.083,RUST,6)
-		for i in 10:
-			var grip := Vector3.UP.rotated(Vector3.BACK,TAU*i/10)*TIRE*.963
-			Steel._brace(p,.319*along+grip,.573*along+grip,.057,Color("544b40"))
+	for side:float in [-1.,1.]:
+		Works.wheel(p,Vector3.ZERO,side,TIRE,.233,.428,OCHRE,16)
+		for i in 12:
+			var n:=Y.rotated(Z,TAU*i/12)
+			var at:=n*TIRE+Z*.248*side
+			var far:=at+Z*.173*side+n.cross(Z)*.043
+			var w:=n.cross(Z)*.012
+			p.quad(at-w,at+w,far+w,far-w,Color("4b453d"))
 
 static func _ram(p:P):
-	for z in [-.289,.289]:
+	for z in [-.225,.225]:
 		var a := Vector3(0,0,z)
-		Steel._shaft(p,a,a+Vector3.RIGHT*.56,.067,OCHRE)
-		Steel._shaft(p,a+Vector3.RIGHT*.56,a+Vector3.RIGHT,.042,WHITE)
+		Steel._shaft(p,a,a+Vector3.RIGHT*.56,.043,OCHRE)
+		Steel._shaft(p,a+Vector3.RIGHT*.56,a+Vector3.RIGHT,.026,WHITE)
 
 static func _tray(p:P):
 	p.box(Vector3(.493,.053,0),Vector3(1.107,.122,.957),IRON)
@@ -201,49 +204,65 @@ static func _tray(p:P):
 		p.quad(a,b,c,d,RUST)
 		var offset:Vector3 = Vector3.BACK*.012*side
 		p.quad(a.lerp(d,.52)+offset,b.lerp(c,.52)+offset,b.lerp(c,.76)+offset,a.lerp(d,.76)+offset,FOG)
-		for fraction in [.04,.35,.66,.97]:
-			Steel._brace(p,a.lerp(b,fraction),d.lerp(c,fraction),.079,FIRE)
-		Steel._brace(p,d,c,.087,FIRE)
+		for fraction in [.04,.264,.49,.74,.97]:
+			Steel._brace(p,a.lerp(b,fraction),d.lerp(c,fraction),.052,FIRE)
+		Steel._brace(p,d,c,.059,FIRE)
 		# Pale deposits sit on the angle iron and trail down the tray.
 		var streak:Vector3 = Vector3.BACK*.036*side
 		Shop.wear(p,d.lerp(c,.59)+streak,(d-c)*.167,(a-d)*.551,FOG)
 		Shop.wear(p,d.lerp(c,.84)+streak,(d-c)*.12,(b-c)*.332,SHALE)
 		Shop.wear(p,d.lerp(c,.214)+streak,(d-c)*.139,(a-d)*.213,WHITE)
 	p.box(Vector3(1.039,.314,0),Vector3(.09,.484,1.118),FIRE)
-	# Broken limestone. Each shoulder of the load ends at a different height.
-	for lump in [Vector4(.285,.073,.471,.379),Vector4(.704,-.117,.562,.361),
-			Vector4(.82,.287,.467,.262),Vector4(.244,-.288,.397,.217),
-			Vector4(.488,.271,.545,.182),Vector4(.446,-.192,.424,.168)]:
-		var low := p.ring(lump.x,.135,lump.y,lump.w*1.114,lump.w,7)
-		var high := p.ring(lump.x-.037,lump.z,lump.y,lump.w*.81,lump.w*.812,7)
-		for i in 7:
-			low[i] = low[i].clamp(Vector3(.054,0,-.421),Vector3(.941,1,.421))
-			high[i] = high[i].clamp(Vector3(.054,0,-.509),Vector3(.941,1,.509))
-		p.band(low,high,SHALE)
-		for i in 7:
-			var crown := Vector3(lump.x+.053,lump.z+lump.w*.492,lump.y+.021)
-			p.triangle(high[i],high[(i+1)%7],crown,WHITE if i in [0,5,6] else FOG if i in [1,2,4] else SHALE)
+	# Uneven scree between the tray sides. A single shared surface prevents
+	# intersecting chunks and leaves the chalk slope readable at a distance.
+	var rng:=RandomNumberGenerator.new()
+	rng.seed=704
+	var last:=PackedVector3Array()
+	var load_start:=p.verts.size()
+	for i in 10:
+		var row:=PackedVector3Array()
+		for j in 9:
+			var x:=.061+i*.102
+			var z:=(j-4)*.115
+			var h:=.401+.072*x+.21*sin(PI*i/9.)*sin(PI*j/8.)
+			if i in [0,9] or j in [0,8]: h-=.076
+			row.append(Vector3(x+rng.randf_range(-.032,.032),h+rng.randf_range(-.027,.028),z+rng.randf_range(-.031,.031)))
+			if i and j:
+				p.triangle(last[j-1],row[j-1],row[j],FOG.lerp(WHITE,rng.randf()))
+				p.triangle(row[j],last[j],last[j-1],FOG.lerp(SHALE,rng.randf()*.273))
+		last=row
+	# Chalk is powdery. Soften the small slopes and keep the tray edges hard.
+	for i in range(load_start,p.normals.size()):
+		p.normals[i]=p.normals[i].lerp(Y,.61).normalized()
+	Works.form(p,Vector3(1.,.816,.759))
 
 static func _gate(p:P):
-	p.box(Vector3(0,-.169,0),Vector3(.078,.372,1.04),RUST)
-	p.box(Vector3(0,0,0),Vector3(.101,.084,1.179),FIRE)
+	Works.press(p,Vector3(0,-.14,0),Vector3(.058,.312,.808),RUST,.012)
+	p.box(Vector3(0,0,0),Vector3(.068,.057,.882),FIRE)
 	for i in 4:
-		p.box(Vector3(-.043,-.189,-.434+i*.287),Vector3(.028,.271,.074),FIRE)
+		p.box(Vector3(-.035,-.152,-.337+i*.222),Vector3(.022,.235,.044),FIRE)
+	Shop.seal(p,Vector3(-.034,-.137,0),-X,Y,.108)
 
 # A centrifugal fan lets the player read both the rotor speed and outlet
 # direction from above, including when the nozzle points up the screen.
 static func _stand(p:P):
-	for i in 3:
-		var yaw := TAU*i/3+.35
-		var foot := Vector3.RIGHT.rotated(Vector3.UP,yaw)*.633
-		p.box(foot+Vector3.UP*.101,Vector3(.443,.301,.426),IRON,yaw)
-		p.box(foot+Vector3.UP*.273,Vector3(.383,.076,.412),TEAL,yaw)
-		p.box(foot*1.344+Vector3.UP*.146,Vector3(.063,.164,.386),GREEN,yaw)
-		Steel._brace(p,foot+Vector3.UP*.291,Vector3.UP*.576,.204,BLACKTOP)
-		Steel._drum(p,foot*1.123+Vector3.UP*.312,.044,.066,FOG,-1,6)
-	Steel._drum(p,Vector3.UP*.243,.253,.327,IRON)
-	Steel._drum(p,Vector3.UP*.491,.145,.571,TEAL,.46,12)
-	Steel._drum(p,Vector3.UP*.637,.052,.456,GREEN,-1,12)
+	# A steel pallet with channels for forks and a detachable motor box.
+	for x in [-.552,.552]:
+		p.box(Vector3(x,.19,0),Vector3(.155,.096,1.24),TEAL)
+	for s:float in [-1.,1.]:
+		p.box(Vector3(0,.066,.441*s),Vector3(1.452,.151,.176),IRON)
+		p.box(Vector3(0,.133,.441*s),Vector3(1.501,.028,.212),SILVER)
+		p.box(Vector3(.751,.084,.441*s),Vector3(.013,.071,.138),COAL)
+		Steel._brace(p,Vector3(-.553,.205,.414*s),Vector3(.024,.546,.174*s),.079,IRON)
+		Steel._brace(p,Vector3(.553,.205,.414*s),Vector3(.024,.546,.174*s),.079,IRON)
+		for x in [-.552,.552]:
+			Works.collar(p,Vector3(x,.238,.421*s),.044,.045,SILVER,6)
+	Works.press(p,Vector3(0,.283,0),Vector3(.797,.262,.505),BLACKTOP,.034)
+	Works.collar(p,Vector3(0,.408,0),.246,.318,IRON,16,.37)
+	Works.collar(p,Vector3(0,.639,0),.074,.427,TEAL,16)
+	Works.collar(p,Vector3(0,.704,0),.063,.341,SILVER,16)
+	Works.press(p,Vector3(-.204,.278,.501),Vector3(.427,.261,.237),RUST,.026)
+	Shop.seal(p,Vector3(-.208,.284,.624),Z,Y,.119)
 
 static func _blower(p:P):
 	# Rebuilt pump casing, deep black throat and one red service latch.
@@ -255,20 +274,28 @@ static func _blower(p:P):
 		var yaw := PI*(i*2+1)/6
 		var u := Vector3.RIGHT.rotated(Vector3.UP,yaw)
 		p.box(AXIS+u*.737,Vector3(.144,.239,.129),SILVER if i else FIRE,yaw)
-	Steel._rim(p,AXIS+Vector3.UP*.115,Vector3.UP,.735,.072,FOG)
+	Works.rim(p,AXIS+Y*.115,Y,.735,.044,SILVER)
+	# A fixed pair of guards and one repaired vane expose the rotor speed.
+	for z in [-.224,.224]:
+		Steel._brace(p,AXIS+Vector3(-.644,.266,z),AXIS+Vector3(.644,.266,z),.018,SILVER)
+		for x in [-.644,.644]:
+			Steel._brace(p,AXIS+Vector3(x,.063,z),AXIS+Vector3(x,.263,z),.022,IRON)
+	for i in 3:
+		p.box(Vector3(.944,-.071+i*.105,0),Vector3(.022,.024,.684),SILVER)
+	Shop.wear(p,Vector3(.733,.538,.293),-X*.114,-Z*.164,RUST)
 	# A paired drive box on the back of the casing.
 	for side in [-1.,1.]:
 		var pod := AXIS+Vector3(-.487,-.218,.529*side)
 		p.box(pod,Vector3(.283,.33,.206),BLACKTOP)
 		p.box(pod+Vector3.UP*.198,Vector3(.246,.08,.194),GREEN)
 	# Flared outlet, open slats and a painted arrow above the streamers.
-	p.box(Vector3(.633,.018,0),Vector3(.545,.476,.797),TEAL)
+	Works.press(p,Vector3(.633,.018,0),Vector3(.545,.476,.797),TEAL,.049)
 	p.box(Vector3(.916,.032,0),Vector3(.045,.36,.753),COAL)
 	for side in [-1.,1.]:
 		p.box(Vector3(.846,.041,.413*side),Vector3(.133,.485,.057),GREEN)
 		p.box(Vector3(.94,.018,.187*side),Vector3(.034,.369,.058),IRON)
 	# Recessed arrowhead high enough to read even facing upscreen.
-	p.box(Vector3(.76,.387,0),Vector3(.396,.275,.656),BLACKTOP)
+	Works.press(p,Vector3(.758,.389,0),Vector3(.429,.285,.663),BLACKTOP,.036)
 	for side in [-1.,1.]:
 		p.quad(Vector3(.58,.542,.301*side),Vector3(.78,.542,.301*side),Vector3(1.012,.542,0),Vector3(.81,.542,0),WHITE)
 		p.box(Vector3(.853,.372,.35*side),Vector3(.18,.175,.062),TEAL)
@@ -287,7 +314,7 @@ static func _impeller(p:P):
 			var angle:float = yaw+[.09,.292,.459][j]
 			var a := Vector3(r,.233,-.119).rotated(Vector3.UP,angle)
 			var b := Vector3(r,.088,.113).rotated(Vector3.UP,angle)
-			p.quad(last_a,a,b,last_b,GREEN if j<2 else (FIRE if i==0 else WHITE))
+			p.quad(last_a,a,b,last_b,SILVER if j<2 else (FIRE if i==0 else WHITE))
 			p.quad(last_a-Vector3.UP*.062,a-Vector3.UP*.062,a,last_a,TEAL)
 			last_a = a
 			last_b = b

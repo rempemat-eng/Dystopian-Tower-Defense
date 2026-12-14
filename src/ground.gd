@@ -1,5 +1,6 @@
 extends Node2D
 ## Projection guides, drawn over the diorama.
+const Survey = preload("res://src/survey.gd")
 const Map = preload("res://src/map.gd")
 const Game = preload("res://src/game.gd")
 @onready var app = get_parent()
@@ -62,10 +63,9 @@ func _draw():
 		var center:=Map.screen(Vector2(tower.x,tower.z))
 		_range(center,radius,ICE,tower.type!="mortar" and not tower.get("detector",false),tower.type=="mortar",false)
 		if tower.type=="flare" and (tower.branch==1 or (tower.level==1 and hover=="alternate")):
-			draw_set_transform(center,0,Vector2(1,.75))
-			for i in 60:
-				draw_arc(Vector2.ZERO,Map.pixels().x*(radius+Game.HIGH_BEAM),TAU*i/60.,TAU*(i+.6)/60.,5,GOLD,2)
-			draw_set_transform(Vector2.ZERO)
+			var fringe:=PackedVector2Array()
+			for i in 121:fringe.append(center+Map.pixels()*(radius+Game.HIGH_BEAM)*Vector2.from_angle(TAU*i/120.))
+			Survey.boundary(self,fringe,GOLD,app.prefs.colorblind)
 
 func _range(p:Vector2,radius:float,c:Color,clip:bool,lob:=false,placement:=true):
 	var safe:bool=app.prefs.colorblind
@@ -85,18 +85,20 @@ func _range(p:Vector2,radius:float,c:Color,clip:bool,lob:=false,placement:=true)
 			reach=radius
 		if reach<radius: blocked=true
 		points.append(p+dir*reach*Map.pixels())
-	if not Geometry2D.triangulate_polygon(points).is_empty():
-		draw_colored_polygon(points,Color(c,.08))
 	if stripes:
-		draw_multiline(stripes,Color("171d20"),4.)
-		draw_multiline(stripes,Color("ffe256") if safe else GOLD,2.)
-	draw_polyline(points,Color("171d20",1. if safe else .78),5 if safe else 4)
-	draw_polyline(points,c,2)
+		draw_multiline(stripes,Color("171d20",.7),2.6)
+		draw_multiline(stripes,Color("ffe256") if safe else GOLD,1.)
+	if blocked:
+		var nominal:=PackedVector2Array()
+		for i in 121:nominal.append(p+Vector2.from_angle(TAU*i/120.)*radius*Map.pixels())
+		draw_multiline(Survey.dash(nominal,2.),Color(c,.56),1.)
+	Survey.boundary(self,points,c if invalid or safe else Survey.PAPER,safe)
 	draw_set_transform(p,0,Vector2(1,.75))
-	if blocked: draw_arc(Vector2.ZERO,radius*Map.pixels().x,0,TAU,100,Color(c,.45),1.)
-	# The live tower has its own collar. Draw the central validity glyph
-	# only while placing hardware or choosing a Spillway target.
-	if placement: draw_arc(Vector2.ZERO,30,0,TAU,36,c,2)
+	if placement:
+		for side in [-1,1]:
+			for end in [-1,1]:
+				var q:=Vector2(side,end)*Map.pixels().x*Map.tower_scale()*.92
+				draw_polyline([q-Vector2(side*6,0),q,q-Vector2(0,end*6)],c,1.6,true)
 	if placement and safe:
 		var glyph:=[Vector2(-12,1),Vector2(-3,9),Vector2(13,-10)]
 		if invalid: glyph=[Vector2(-10,-10),Vector2(10,10)]

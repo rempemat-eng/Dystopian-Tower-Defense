@@ -2,8 +2,9 @@ extends Node3D
 ## Limekiln Cut at shift change. All distances are in simulation metres.
 ## The weighbridge is the seam between the two feeder grades and the road
 ## to the water silo. Static detail shares one mesh, with a second for light.
+const Wear := preload("res://src/asphalt.gd")
 const MapDef := preload("res://src/map.gd")
-const Batch := preload("res://src/quarry_mesh.gd")
+const Batch := preload("res://src/fieldworks.gd")
 const Signs := preload("res://src/soft_ground.gd")
 const X := Vector3.RIGHT
 const UP := Vector3.UP
@@ -109,7 +110,7 @@ func _stone(p:Vector3,r:float,h:float):
 	if r<.17:
 		var blade := X.rotated(UP,tilt)*r
 		var lip := blade.cross(UP)*ratio
-		var ridge := p+UP*h
+		var ridge := p+UP*h+blade*rng.randf_range(-.37,.46)+lip*rng.randf_range(-.28,.36)
 		var base := _pick([slate,IRON,TIN])
 		var face := _pick([chalk,DUST,slate])
 		b.triangle(p-blade,p-lip,ridge,face)
@@ -180,7 +181,7 @@ func _floor():
 				edge[j]+=X*.14*sin(j*3.17+k*1.6)+Z*.14*cos(j*2.49+k)
 			b.cap(edge,[slate,PLATE,INK][k])
 		for i in 15:
-			var a := i*TAU/15
+			var a := rng.randf_range(0.,TAU)
 			var v:=p+Vector3(r.x*cos(a),0,r.y*sin(a))*rng.randf_range(.86,1.31)
 			_stone(v,rng.randf_range(.06,.21),rng.randf_range(.07,.22))
 
@@ -196,27 +197,27 @@ func _lane(path:Array,last:int,paint:Color):
 		var section:Array[Vector3]=[]
 		for s in [-1.39,-1.12,-1.01,-.91,-.68,-.38,0.,.38,.68,.91,1.01,1.12,1.39]:
 			var h:float = -.06 if absf(s)>1.2 else (.024 if absf(s)<1. else .012)
-			var offset:float = s+(rng.randf_range(-.15,.15) if absf(s)>1.2 else 0.)
+			var offset:float = s+(rng.randf_range(-.15,.15) if absf(s)>1.2 else (rng.randf_range(-.026,.026) if absf(s)>.85 else 0.))
 			section.append(p+n*offset+UP*(h-p.y))
 		if i>0:
 			length+=prev.distance_to(p)
-			var colors:=[slate,INK,Color("988c77"),Color("3e4142"),Color("292b33"),Color("393b3c")]
+			var colors:=[slate,INK,Color("746b5e"),Color("393a3d"),Color("313236"),Color("373839")]
 			for j in 12:
 				var tint:Color=colors[mini(j,11-j)]
 				if j in [3,4,7,8]: tint=tint.darkened(.081*sin(length*3.5+.95*j))
-				b.quad(old[j],section[j],section[j+1],old[j+1],tint)
+				Wear.panel(b,old[j],section[j],section[j+1],old[j+1],tint)
 			if fmod(length,1.4)<.66 and i%39!=3:
-				b.line(prev,p,.085,Color("c0aa76"))
+				Wear.stripe(b,prev,p,.085,Color("c0aa76"))
 			# Coloured castings in the first few metres match the arrows.
 			if i<21 and i%3:
 				for s in [-1.,1.]:
 					var from:Vector3=prev+normal*s*.945+UP*.01
-					b.line(from,p+n*s*.945+UP*.01,.085,paint)
+					Wear.stripe(b,from,p+n*s*.945+UP*.01,.085,paint)
 			for side in [-1.,1.]:
 				var a:Vector3=prev+normal*.887*side
 				var u:Vector3=p+n*.887*side
 				if i%17:
-					b.line(a,u,.035,Color("c7b991"))
+					Wear.stripe(b,a,u,.035,Color("c7b991"))
 				if i%4==0:
 					var lamp:Vector3 = p+n*1.077*side
 					b.box(lamp,Vector3(.114,.08,.114),INK)
@@ -234,7 +235,7 @@ func _lane(path:Array,last:int,paint:Color):
 		var center:=_at(path[i],.05)
 		var away:=_at(path[i]-path[i+1]).normalized()
 		for side in [-1,1]:
-			b.line(center,center+away*.34+away.cross(UP)*.53*side,.128,paint)
+			Wear.stripe(b,center,center+away*.34+away.cross(UP)*.53*side,.128,paint)
 
 # Three benches are visible in the cut faces. Saw lines split them into
 # blocks on the same bedding planes instead of independent piles of stones.
@@ -245,6 +246,9 @@ func _bench(p:Vector3,w:float,d:float,h:float,yaw:float):
 			[.59,.954,IRON],[.90,.89,face],[.96,.88,TIN],[1.,.87,chalk]]:
 		var q:Vector3=p+UP*h*layer[0]+X*.14*layer[0]
 		var edge:=b.rim(q,w*layer[1],d*layer[1],.33,yaw)
+		for j in edge.size():
+			edge[j]+=X*(.071*sin(j*1.738+p.z)+rng.randf_range(-.053,.071))+Z*(.087*cos(j*2.082+p.x)+rng.randf_range(-.069,.059))
+			edge[j].y+=h*.051*sin(j*2.4+p.x+p.z)
 		b.band(base,edge,layer[2])
 		base=edge
 	b.cap(base,face)
@@ -468,7 +472,7 @@ func _crusher(p:Vector3):
 		edge=next
 	b.cap(edge,INK)
 	for i in 21:
-		var rock:=p+UP*2.22+X*.339*(i%7-3)+Z*.419*(i/7-1)
+		var rock:=p+UP*2.22+X*(.339*(i%7-3)+rng.randf_range(-.161,.143))+Z*(.419*(i/7-1)+rng.randf_range(-.126,.182))
 		_stone(rock,rng.randf_range(.22,.39),rng.randf_range(.09,.37))
 	for k in 6:
 		var a:=p+UP*1.47+Z*.637+X*(k-2.5)*.31
@@ -581,14 +585,23 @@ func _service():
 	_stack(origins.stack)
 	_slaker(origins.slaker)
 	_duct(origins.duct)
+	# Dust-sealed motor shelter, railings and a return pipe at the slaker.
+	var plant:Vector3=origins.slaker
+	b.fence(plant-X*2.831-Z*1.316,plant+X*3.126-Z*1.392,5)
+	var taps:=b.feed([plant+X*3.199-Z*1.166,plant+X*1.088+Z*2.967,plant+X*.727+Z*6.619])
+	b.bay(Vector3(19.131,-.076,9.699),[TIN,PLATE,TIN,DUST,TIN,TIN,RUST])
+	b.supply(plant+X*1.103+Z*1.34+UP*.382,Vector3(22.754,.294,6.907),.103,-.064)
+	b.supply(Vector3(22.754,.294,6.907),Vector3(21.018,.302,9.533),.103,-.064)
+	b.fence(Vector3(15.31,-.052,11.051),Vector3(17.447,-.073,11.254),2)
+	b.lead(taps[-1],Vector3(20.92,1.54,8.704),.483)
 	_switch_house(origins.head)
 
 # Rejects pile up in the loading bay. Courses of cut blocks make the
 # pile read differently from the sawed benches on the quarry walls.
 func _stack(p:Vector3) -> void:
 	for z in 2:
-		for i in 5:
-			var base:=p+X*1.14*(i-2)+Z*1.18*(z-.5)
+		for i in 2:
+			var base:=p+X*(1.124*i-2.53)+Z*1.18*(z-.5)
 			for side in [-1,1]:
 				var skid:Vector3=base+X*.36*side
 				b.box(skid+UP*.068,Vector3(.118,.161,1.13),RUST)
@@ -632,14 +645,10 @@ func _slaker(p:Vector3) -> void:
 			b.box(dash,Vector3(.102,.33,.054),RED)
 		var pipe:=base+UP*.43
 		b.pipe(pipe,pipe+Z*1.34,.106,IRON)
-	b.pipe(p+X*2.32+Z*1.34+UP*.61,p-X*5.42+Z*1.34+UP*.61,.145,VERDIGRIS)
+	b.supply(p+X*2.32+Z*1.34+UP*.61,p-X*5.42+Z*1.34+UP*.61,.145,.0,VERDIGRIS)
 	var elbow:=p-X*5.42+Z*1.34+UP*.61
 	b.pipe(elbow,elbow-Z*2.59,.145,VERDIGRIS)
 	b.pipe(elbow-Z*2.59,elbow-Z*2.59-UP*.59,.145,IRON)
-	for i in 7:
-		var u:=elbow+X*(.27+i*1.18)
-		b.pipe(u,u+X*.13,.184,TIN)
-		b.box(u-UP*.33,Vector3(.21,.64,.134),PLATE)
 	_lamp(p-X*3.31+Z*1.15,1.37)
 
 # A pair of clinker cooling drums on a common cradle. The two discharge
@@ -670,7 +679,20 @@ func _switch_house(p:Vector3) -> void:
 	b.block(p+UP*.52,Vector3(5.91,1.09,2.39),.08,PLATE)
 	b.box(p+UP*1.156,Vector3(6.08,.181,2.58),VERDIGRIS)
 	b.block(p+UP*1.74-X*.37,Vector3(4.29,1.04,2.28),.11,IRON)
-	b.block(p+UP*2.31-X*.37,Vector3(4.61,.139,2.47),.16,DUST)
+	b.block(p+UP*2.31-X*.37,Vector3(4.61,.139,2.47),.16,IRON)
+	var ridge:=p+UP*2.898-X*.37-Z*.193
+	b.roof(ridge,Z*1.579-UP*.462,4.832,[TIN,DUST,TIN,RUST,PLATE,TIN,TIN,TIN])
+	b.roof(ridge,-Z*1.22-UP*.463,4.85,[TIN,TIN,TIN,DUST,RED,PLATE,TIN,DUST],false)
+	b.roof(p+X*2.408+UP*1.889-Z*.835,Z*1.763-UP*.359,1.233,[PLATE,RUST,TIN])
+	for x in [1.956,2.873]:
+		b.beam(p+X*x+Z*.712+UP*1.18,p+X*x+Z*.712+UP*1.579,.078,.069,PLATE)
+	b.lead(ridge-X*1.2+UP*.662,p+X*2.886+UP*1.77-Z*.862,.66)
+	for x in [-2.441,-1.029,.331,1.61]:
+		var front:Vector3=p+X*x+Z*1.243
+		b.box(front+UP*.539,Vector3(.108,1.106,.107),RUST)
+		b.box(front+UP*1.146,Vector3(.158,.178,.131),DUST)
+	b.pump_motor(p-X*1.631+Z*1.492)
+	b.fence(p-X*.56+Z*1.477,p+X*1.409+Z*1.443,2)
 	for j in 9:
 		var window:=p+X*(.445*(j-4)-.37)+Z*1.155+UP*1.8
 		b.box(window,Vector3(.394,.555,.069),LAMP if j in [4,5,6] else VERDIGRIS)
@@ -749,8 +771,8 @@ func _rail():
 	var track:=Z*14.02
 	b.box(track-UP*.041,Vector3(62.,.072,1.45),INK)
 	for i in 107:
-		var p:=track+X*.583*(i-53)
-		b.box(p+UP*.038,Vector3(.174,.11,1.21),PLATE)
+		var p:=track+X*(.583*(i-53)+rng.randf_range(-.047,.064))+Z*rng.randf_range(-.041,.051)
+		b.box(p+UP*.038,Vector3(.174,.11,1.21),PLATE,rng.randf_range(-.053,.071))
 		if i%17==7:
 			_lamp(p+Z*.72,.49)
 	for side in [-1.,1.]:

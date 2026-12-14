@@ -172,7 +172,6 @@ func _apply_graphics():
 	rigs.size=pixels
 	layer.scale=Vector2(1280,720)/Vector2(rigs.size)
 	ink.set_shader_parameter("detail",tier)
-	ink.set_shader_parameter("cell",maxf(1.,roundf(pixels.x/1280.)))
 	rigs.set_quality(tier)
 	effects_layer.tier=tier
 	effect_pool.advance(0.,tier)
@@ -363,6 +362,7 @@ func _process(delta):
 			rigs.preview(chosen,pos,game.can_build(pos))
 		else:
 			rigs.preview("",Vector2.ZERO,false)
+		rigs.survey(game.tower_at(selected) if playing and selected>=0 else {},prefs.colorblind)
 		ground.refresh()
 		wind.queue_redraw()
 		effects_layer.queue_redraw()

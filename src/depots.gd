@@ -1,25 +1,7 @@
-extends RefCounted
+extends "res://src/yard_steel.gd"
 ## Waterworks kit. One cached surface for each moving part. The portrait and
 ## the placement ghost both use the same geometry as the working machine.
-const Props = preload("res://src/props.gd")
-const IRON := Color("39393a")
-const SOOT := Color("212429")
-const STEEL := Color("808886")
-const EDGE := Color("b4b4a4")
-const OXIDE := Color("8b3929")
-const RED := Color("c55232")
-const COPPER := Color("b46d42")
-const BRASS := Color("dba458")
-const PAINT := Color("e2d5b4")
-const MAIN := Color("42847e")
-const PETROL := Color("2c5357")
-const GLASS := Color("9ebfc5")
-const MARINE := Color("566f7c")
-const MUSTARD := Color("d39a40")
-const X := Vector3.RIGHT
-const Y := Vector3.UP
-const Z := Vector3.BACK
-const HEIGHT := {"repeater":.68,"arc":1.13,"mortar":.76,"winch":.83,"flare":1.04}
+const HEIGHT := {"repeater":.574,"arc":.754,"mortar":.209,"winch":.468,"flare":.827}
 var _parts := {}
 var _surface := StandardMaterial3D.new()
 
@@ -60,7 +42,7 @@ func spawn(key:String,container:Node,branch:int) -> Node3D:
 	if level>1:
 		var attachment := _mount(head,"Fittings",parts[2])
 		if type=="repeater" and branch==0:
-			attachment.position.y = .34*k
+			attachment.position.y = .398*k
 	return model
 
 func _mount(parent:Node,label:String,mesh:Mesh) -> MeshInstance3D:
@@ -81,472 +63,561 @@ static func _finish(p:Props,scale:Vector3) -> ArrayMesh:
 	instance.free()
 	return mesh
 
-# Rings have a consistent winding, including on tilted hardware.
-static func _rim(at:Vector3,normal:Vector3,r:float,n:int) -> PackedVector3Array:
-	var x := normal.cross(Vector3.UP if absf(normal.y)<.95 else Vector3.LEFT).normalized()*r
-	var ring := PackedVector3Array()
-	for i in n:
-		ring.append(at+x.rotated(normal,-TAU*i/n))
-	return ring
+# Open timber watch deck. The sheet patches close in the taller upgrades,
+# leaving daylight under the first platform and a clear ladder opening.
+static func _deck(p:Props,l:int,sky:bool):
+	var landing:=Y*.502
+	for s:float in [-1.,1.]:
+		for e:float in [-1.,1.]:
+			var post:=Vector3(.602*s,0,.471*e)
+			p.box(post+Y*.064,Vector3(.181,.128,.168),SLAB)
+			p.box(post+Y*.29,Vector3(.084,.37,.083),BARK)
+			_strut(p,post+Y*.173,post+landing-X*s*.224,.046,PINE)
+			_strut(p,post+Y*.208,post+landing-Z*e*.217,.039,WOOD)
+			var corner:=Vector3(.68*s,0,.536*e)
+			_strut(p,corner+landing-Y*.067,corner+landing+Y*.331,.025,STEEL)
+			if l==3:
+				var foot:=corner*1.148
+				p.box(foot+Y*.019,Vector3(.106,.041,.107),IRON)
+				_strut(p,foot,corner+landing,.037,STEEL)
+		p.box(landing+Vector3(0,-.054,.508*s),Vector3(1.419,.081,.071),WOOD)
+		p.box(landing+Vector3(.619*s,-.063,0),Vector3(.076,.089,1.145),BARK)
+		_strut(p,Vector3(.606*s,.096,.498),Vector3(-.6*s,.454,.51),.042,IRON if s>0 else PINE)
+		_strut(p,Vector3(.626*s,.11,.48),Vector3(.62*s,.456,-.477),.042,WOOD)
+		_strut(p,Vector3(.68*s,.826,-.541),Vector3(.68*s,.826,.541),.021,RUST)
+	for i in 12:
+		var at:=landing+Z*((i-5.5)*.096)+X*(.012*sin(i*4.26))
+		_face(p,at,X*.714,-Z*.0466,[PINE,WOOD,WOOD,BARK,WOOD][i%5])
+	_face(p,landing-Y*.01,X*.694,-Z*.562,BARK)
+	for h:float in [.675,.827]:
+		_strut(p,Vector3(-.678,h,-.536),Vector3(.679,h,-.536),.021,IRON)
+	_rib(p,Vector3(-.671,.658,-.111),Z*.376,Y*.145,WATER)
+	# A canted bottom rung and polished ladder edges at the points of wear.
+	for s:float in [-1.,1.]:
+		var x:float=-.366+.111*s
+		_strut(p,Vector3(x,0,.713),Vector3(x,.676,.582),.029,WOOD)
+		_strut(p,Vector3(x,.47,.623),Vector3(x,.668,.586),.031,PINE)
+	for i in 6:
+		var rung:=Vector3(-.368,.067+.1*i,.712-.019*i)
+		_strut(p,rung-X*.134,rung+X*.134,.025,PINE if i%3 else WOOD)
+	_case(p,Vector3(-.465,.51,-.211),.137,.097,.163,OLIVE)
+	for i in (3 if l==1 else 1):
+		_sack(p,landing+Vector3(-.585,0,.368-.295*i),-Z*.16,X*.078,.112,CLOTH if i==1 else SACK)
+	if l==1:
+		for i in 5:
+			var at:=landing+Vector3(.496-.331*(i%3)-.155*int(i>2),.063*int(i>2),.475-.019*cos(i))
+			_sack(p,at,X*.182,Z*.109,.121,SACK if i%2 else Color("ae9169"))
+	else:
+		_rib(p,Vector3(.247,.256,.538),X*.35,Y*.199,STEEL,11)
+		_rib(p,Vector3(.666,.616,.013),-Z*.47,Y*.136,OXIDE)
+		_rib(p,Vector3(-.668,.251,.101),Z*.362,Y*.171,MAIN)
+		_rib(p,Vector3(.252,.638,-.514),X*.301,Y*.124,RUST)
+		_face(p,Vector3(.135,.324,.577),X*.19,Y*.076,PETROL)
+		_stamp(p,Vector3(.135,.324,.583),X*.153,Y*.046,"DP / 06")
+		for i in 2:
+			var at:=Vector3(.107+.368*i,.612,.577)
+			_panel(p,at,X*.187,Y*(.162 if l==3 else .135),.025,OXIDE if i==0 else IRON)
+			for s:float in [-1.,1.]:
+				_disk(p,at+X*.144*s+Y*.083+Z*.005,Z,.012,EDGE,5)
+		_stamp(p,Vector3(.107,.6,.585),X*.128,Y*.048,"R-0"+str(l))
+		_case(p,Vector3(-.468,.686,-.211),.124,.094,.146,STEEL)
+		if l==2:
+			var slope:=X*.223-Y*.058
+			var hood:=Vector3(-.444,.932,-.27)
+			_face(p,hood,slope,-Z*.263,MAIN)
+			_face(p,hood+Y*.004-Z*.114,slope,-Z*.023,PAINT)
+			_stamp(p,hood+Z*.063+Y*.008,slope*.317,-Z*.072,"06")
+			for z:float in [-.501,-.024]:
+				_strut(p,Vector3(-.65,.491,z),Vector3(-.65,.996,z),.024,IRON)
+		else:
+			_rib(p,Vector3(-.167,.269,.532),X*.071,Y*.143,RUST,3)
+			_case(p,Vector3(-.491,.506,.101),.124,.081,.142,OLIVE)
+			for s:float in [-1.,1.]:
+				var pole:=Vector3(.632*s,.481,-.516)
+				_strut(p,pole,pole+Y*.586,.026,STEEL)
+				_strut(p,pole+Y*.368,pole+Y*.576+Z*.181,.021,IRON)
+			var old:=Vector3.ZERO
+			for i in 13:
+				var pt:=Vector3(-.668+.111*i,1.091-.067*sin(PI*i/12.)+.007*cos(i*2.7),-.368)
+				if i:
+					var drop:=Vector3(0,-.073,-.296)
+					var canvas:=WATER if i<3 or i>10 else PAINT if i==10 else SACK
+					p.quad(old,pt,pt+drop,old+drop,canvas)
+					_strut(p,old,pt,.012,BARK)
+				old=pt
+	if sky and l>1:
+		_dish(p,Vector3(-.417,1.183,-.361),.278 if l==3 else .244)
+		if l==3:_dish(p,Vector3(.377,1.088,-.393),.212)
+		_wire(p,[Vector3(-.42,1.161,-.37),Vector3(-.367,.697,-.313),Vector3(-.178,.562,0)],.024,SOOT)
 
-static func _rod(p:Props,a:Vector3,b:Vector3,r:float,c:Color,n:=8,tip:=-1.,closed:=false):
-	var dir := (b-a).normalized()
-	var rim := _rim(b,dir,r if tip<0. else tip,n)
-	var base := _rim(a,dir,r,n)
-	p.band(base,rim,c)
-	p.cap(rim,c)
-	if closed:
-		base.reverse()
-		p.cap(base,c)
-
-static func _bag(p:Props,a:float,y:float,cloth:Color):
-	var pos := Vector3(.73*cos(a),y,.73*sin(a))
-	var rings := []
-	for i in 3:
-		var ring := PackedVector3Array()
-		var k := [.78,1.,.8][i] as float
-		for u in 8:
-			var angle := TAU*(u+.5)/8
-			var corner := Vector3(.18*cos(angle)*k,i*.094,.29*sin(angle)*k)
-			ring.append(pos+corner.rotated(Vector3.UP,-a))
-		if i: p.band(rings.back(),ring,cloth.darkened(.21) if i==1 else cloth)
-		rings.append(ring)
-	p.cap(rings.back(),cloth)
-	var fold := pos+Y*.195
-	var along := Z.rotated(Y,-a)
-	var across := X.rotated(Y,-a)
-	p.line(fold+along*.128-across*.081,fold+along*.158+across*.082,.021,cloth.darkened(.29))
-	p.line(fold-along*.145-across*.069,fold-along*.138+across*.077,.013,cloth.darkened(.23))
+static func _dish(p:Props,hub:Vector3,r:float):
+	_strut(p,Vector3(hub.x,.503,hub.z),hub,.042,STEEL)
+	var axis:=Vector3(.364,.81,.465).normalized()
+	var x:=Y.cross(axis).normalized()
+	var y:=axis.cross(x)
+	var center:=hub+axis*.064
+	var old:=x*r
+	for i in range(1,21):
+		var v:=(x*r).rotated(axis,TAU*i/20.)
+		p.quad(center+old,center+v,center+v*.908,center+old*.908,PAINT)
+		if i%2==0:_strut(p,hub,center+v,.012,STEEL)
+		if i%5==0:_strut(p,center+v,center+axis*.138,.014,IRON)
+		old=v
+	for i in range(-4,5):
+		var u:=i*.2
+		var reach:=sqrt(1.-u*u)*r*.93
+		var row:=center+y*r*u
+		var col:=center+x*r*u
+		_face(p,row,x*reach,y*.004,EDGE)
+		_face(p,col+y*.003,y*reach,-x*.004,STEEL)
+	_disk(p,center+axis*.138,axis,.034,OXIDE)
 
 static func _ratchet(p:Props,t:Props,f:Props,l:int,b:int):
-	# Staggered rows of ballast sacks around a patched pump mounting.
-	_rod(p,Vector3.ZERO,Vector3(0,.14,0),.78,IRON,10)
-	for i in range(-3,5):
-		_bag(p,i*.73,.035,Color("ae9672") if i%3 else Color("8e7759"))
-	for i in range(-1,1+l):
-		_bag(p,(i+.5)*.73,.21,Color("c0a987") if i%2 else Color("aa8968"))
-	p.box(Vector3(0,.29,0),Vector3(.7,.35,.64),OXIDE)
-	p.box(Vector3(0,.46,0),Vector3(.78,.09,.71),STEEL)
+	_deck(p,l,b==1)
+	_turn(p,Y*.501,Y,[[0,.242],[.041,.235],[.043,.194],[.073,.192]],[IRON,STEEL,STEEL],12)
+	_turn(t,Vector3.ZERO,Y,[[0,.128],[.134,.097]],[PETROL],10)
+	var pivot:=Y*.398
 	for s:float in [-1.,1.]:
-		p.box(Vector3(.03,.3,s*.34),Vector3(.115,.3,.08),RED)
-	_wear(p,Vector3(.379,.511,.29),-Z*.25,-X*.087)
-	_weld(p,Vector3(-.338,.507,.317),Vector3(-.038,.507,.317))
-	_rod(p,Vector3(0,.49,0),Vector3(0,.68,0),.33,SOOT)
-	_rod(p,Vector3(0,.53,0),Vector3(0,.61,0),.35,RED)
-	t.box(Vector3(0,.09,0),Vector3(.69,.18,.6),IRON)
-	t.box(Vector3(-.12,.315,0),Vector3(.85,.3,.37),SOOT)
-	t.box(Vector3(-.2,.365,0),Vector3(.63,.31,.43),RED)
-	t.box(Vector3(-.48,.395,0),Vector3(.13,.29,.45),OXIDE)
-	t.box(Vector3(-.38,.522,.01),Vector3(.1,.015,.4),PAINT)
-	t.box(Vector3(-.1,.529,.17),Vector3(.22,.03,.049),EDGE)
-	t.box(Vector3(-.09,.532,-.19),Vector3(.11,.031,.06),OXIDE)
-	_rod(t,Vector3(-.12,.517,0),Vector3(-.12,.548,0),.131,MAIN)
-	for angle in [0.,PI*.5]:
-		t.box(Vector3(-.12,.56,0),Vector3(.19,.03,.042),PAINT,angle)
-	t.box(Vector3(-.19,.17,.407),Vector3(.49,.3,.235),STEEL)
-	t.box(Vector3(-.19,.304,.407),Vector3(.52,.057,.27),IRON)
-	t.box(Vector3(-.295,.171,.527),Vector3(.154,.099,.012),PETROL)
-	t.box(Vector3(-.312,.171,.538),Vector3(.031,.082,.015),PAINT)
-	t.box(Vector3(-.272,.171,.538),Vector3(.016,.083,.015),PAINT)
-	for i in 5:
-		t.box(Vector3(-.18,.345+.083*sin(i*.73),.23+.062*i),Vector3(.226,.053,.048),BRASS)
+		var pin:=pivot+Vector3(0,-.033,.089*s)
+		for x:float in [-.138,.118]:
+			_strut(t,Vector3(x,.031,.096*s),pin,.046,STEEL if x>0 else IRON)
+		_turn(t,pin,Z*s,[[0,.061],[.044,.062],[.048,.032]],[EDGE,IRON],8)
+	var stock:=pivot-X*.061
+	_panel(t,stock+Y*.066,X*.281,-Z*.087,.128,IRON)
+	_panel(t,stock+Y*.109-X*.061,X*.215,-Z*.078,.05,RED)
+	_face(t,stock+Y*.113-X*.044,X*.074,-Z*.053,EDGE)
+	_face(t,stock+Y*.117-X*.138,X*.026,-Z*.077,PAINT)
+	var bin:=Vector3(-.132,.098,.216)
+	_strut(t,Y*.069,bin,.046,STEEL)
+	_case(t,bin,.142,.081,.159,OLIVE)
+	_seal(t,bin+Y*.081+Z*.084,X*.071,Y*.059)
+	for i in 10:
+		var u:=i/9.
+		var link:=pivot+Vector3(-.154-.032*sin(PI*u),-.138+.182*sin(1.69*u),.257-.194*u)
+		_strut(t,link-X*.053,link+X*.053,.026,BRASS if i%3 else RUST)
 	if l==1 or b==1:
-		_rod(t,Vector3(.17,.34,0),Vector3(1.14,.34,0),.087,STEEL)
-		_rod(t,Vector3(.88,.34,0),Vector3(1.17,.34,0),.119,IRON)
-		_rod(t,Vector3(.17,.34,0),Vector3(.53,.34,0),.135,IRON)
-	if l==1: return
-	if b==0:
-		# Keep the stationary casing and the clutch wheels on the rocking
-		# head. The existing fittings joint turns about the centre of the
-		# striped drum, so the revolving assembly costs no extra draw.
-		_rod(t,Vector3(.12,.34,0),Vector3(.44,.34,0),.273,OXIDE,10)
-		_rod(t,Vector3(.34,.34,0),Vector3(.47,.34,0),.282,RED,10)
-		for i in 5:
-			var offset := Vector3(0,.149*cos(TAU*i/5),.149*sin(TAU*i/5))
-			_rod(f,offset+X*.453,offset+X*1.17,.069,STEEL,6)
-		_rod(f,X*.84,X*.99,.234,SOOT,10)
-		_rod(f,X*.86,X*.9,.24,EDGE,10)
-		f.box(Vector3(.922,.223,0),Vector3(.087,.029,.115),BRASS)
-		if l==3:
-			_rod(f,X*.55,X*.63,.229,IRON,10)
-			_rod(f,X*.557,X*.594,.236,COPPER,10)
-			t.box(Vector3(-.57,.344,0),Vector3(.372,.35,.6),RED)
-			for s:float in [-1.,1.]:
-				_rod(t,Vector3(-.46,.31,s*.17),Vector3(-.46,.31,s*.56),.307,IRON,10)
-				_rod(t,Vector3(-.46,.31,s*.48),Vector3(-.46,.31,s*.61),.255,RED,10)
-				_rod(t,Vector3(-.46,.31,s*.6),Vector3(-.46,.31,s*.64),.102,BRASS)
-	else:
-		# The sky watch salvaged these listening dishes from a weather station.
-		for s:float in ([-1.,1.] if l==3 else [-1.]):
-			var hub := Vector3(-.23,.64,.4*s)
-			_rod(f,Vector3(-.24,.1,s*.24),hub,.068,STEEL)
-			var axis := Vector3(.62,.8,0).normalized()
-			var rim := _rim(hub+axis*.14,axis,.35,10)
-			f.band(_rim(hub,axis,.086,10),rim,PAINT)
-			f.band(rim,_rim(hub+axis*.19,axis,.355,10),COPPER)
-			_rod(f,hub,hub+axis*.29,.039,IRON)
-		if l==3:
-			_rod(f,Vector3(.23,.34,0),Vector3(.77,.34,0),.16,RED)
-			for i in 3:
-				var center := Vector3(.31+.13*i,.34,0)
-				_rod(f,center,center+Vector3.RIGHT*.047,.18,IRON)
-
-static func _beam(p:Props,a:Vector3,b:Vector3,w:float,c:Color):
-	_rod(p,a,b,w,c,4,-1.,true)
-
-static func _cable(p:Props,points:Array,w:float,c:Color):
-	for i in range(1,points.size()):
-		_rod(p,points[i-1],points[i],w,c,5)
-
-# Chipped edges and broken raised welds. Offset the flakes from a face by
-# a real depth so they survive the orthographic camera at any zoom.
-static func _wear(p:Props,edge:Vector3,along:Vector3,inward:Vector3):
-	if inward.cross(along).y<0:
-		edge += along*1.51
-		along = -along
-	p.quad(edge,edge+along,edge+.73*along+inward*.44,edge+.16*along+inward,COPPER)
-	var bright := edge+Y*.006
-	p.triangle(bright+.11*along,bright+.74*along,bright+.32*along+inward*.73,EDGE)
-	p.triangle(edge+along*1.22,edge+along*1.51,edge+along*1.32+inward*.62,IRON)
-
-static func _weld(p:Props,a:Vector3,b:Vector3):
-	var ab := b-a
-	for i in 4:
-		_beam(p,a+ab*(i*.25),a+ab*(i*.25+.19),.023,STEEL if i%3 else EDGE)
-
-static func _gap(p:Props,t:Props,f:Props,l:int,b:int):
-	# A skid-mounted generator. Porcelain and rusted copper do the work of
-	# the old glow, even in the unpowered state between trains.
-	for s:float in [-1.,1.]:
-		p.box(Vector3(0,.122,s*.44),Vector3(1.48,.244,.22),IRON)
-		p.box(Vector3(.52,.15,s*.44),Vector3(.18,.25,.224),BRASS)
-	p.box(Vector3(0,.293,0),Vector3(1.41,.13,1.14),PETROL)
-	p.box(Vector3(-.126,.692,0),Vector3(.967,.696,1.08),MAIN)
-	p.box(Vector3(-.13,.995,0),Vector3(1.09,.125,1.186),PETROL)
-	_wear(p,Vector3(-.57,1.066,.59),X*.31,-Z*.131)
-	_weld(p,Vector3(.411,1.054,.52),Vector3(.411,1.054,.07))
-	for s:float in [-1.,1.]:
-		p.box(Vector3(-.165,.67,s*.549),Vector3(.703,.408,.048),IRON)
+		_turn(t,pivot,X,[[.169,.058],[.394,.049],[.398,.029],[.721,.029],[.726,.042],[.792,.042],[.794,.027]],
+			[STEEL,IRON,IRON,STEEL,IRON,SOOT],10)
 		for i in 4:
-			p.box(Vector3(-.16,.535+i*.094,s*.58),Vector3(.634,.04,.068),STEEL)
-	for i in 3:
-		_rod(p,Vector3(.525,.37,(i-1)*.295),Vector3(.525,.799,(i-1)*.295),.122,COPPER,6)
-		_rod(p,Vector3(.525,.74,(i-1)*.295),Vector3(.525,.84,(i-1)*.295),.13,STEEL,6)
-	# A cloth-bound lead sags outside the vent and back into the case.
-	_cable(p,[Vector3(-.53,.9,.46),Vector3(-.51,.677,.67),
-		Vector3(-.42,.408,.711),Vector3(-.215,.37,.662),Vector3(.024,.41,.505)],.039,SOOT)
-	p.box(Vector3(.23,.687,.549),Vector3(.072,.362,.03),BRASS)
-	_rod(p,Y*1.05,Y*1.13,.44,IRON)
-	t.box(Y*.072,Vector3(.58,.144,1.02),MAIN)
-	t.box(Y*.149,Vector3(.59,.053,1.05),EDGE)
-	_wear(t,Vector3(.293,.181,.462),-Z*.232,-X*.119)
+			var v:=pivot+X*(.218+i*.048)
+			_turn(t,v,X,[[0,.061],[.023,.061]],[IRON],8,false)
+	if l==1:return
+	var finish:=OXIDE if b==0 else MARINE
 	for s:float in [-1.,1.]:
-		var foot := Z*.336*s
-		_porcelain(t,foot,.17,3,.165)
-		var tip := foot+Y*.866
-		_rod(t,tip-Y*.103,tip+Y*.121,.117,COPPER,6)
-		_cable(t,[tip,tip+Y*.209-Z*s*.08,Y*1.231+Z*s*.071],.046,BRASS)
-		_cable(t,[foot+Y*.32,foot+Y*.26-X*.274,foot-Y*.06-X*.395,Y*-.249-X*.275],.041,SOOT)
-	if l==1: return
+		var guard:=pivot+Vector3(.089,-.046,.187*s)
+		_panel(t,guard,(Z*.102+X*.047*s),-Y*.152,.031,finish)
+		_strut(t,guard+Y*.154-Z*.114-X*.049*s,guard+Y*.154+Z*.114+X*.049*s,.021,EDGE)
+		if l==3:
+			_panel(t,pivot+Vector3(-.081,-.069,.321*s),X*.143,Y*.153,.029,IRON if b==0 else WATER)
+			for j in 3:
+				_face(t,pivot+Vector3(-.19+.046*j,.09,.304*s),X*.012,-Z*.022,MUSTARD)
 	if b==0:
-		# Twin posts add an outboard pair. Bus bar ties all three banks
-		# into a stoneware comb with a broad, overhanging copper spine.
-		for s:float in [-1.,1.]:
-			var outer := Vector3(-.3,.121,.583*s)
-			_beam(f,Y*.072,outer,.094,MAIN)
-			_porcelain(f,outer,0.,3,.139)
-			_rod(f,outer+Y*.55,outer+Y*.98,.068,COPPER,6)
-			_rod(f,outer+Y*.758,outer+Y*.961,.117,BRASS,6)
-			_cable(f,[outer+Y*.68,outer+Y*.621-X*.175,Y*.086-X*.41],.041,SOOT)
+		var reach:=.799 if l==2 else .947
+		for j in 6:
+			var ofs:=Y.rotated(X,TAU*j/6)*.062
+			_turn(f,ofs,X,[[.194,.024],[reach,.023]],[STEEL if j%2 else IRON],7)
+			_disk(f,ofs+X*(reach+.003),X,.015,SOOT,6)
+		for x:float in [.161,reach-.167]:
+			_turn(f,X*x,X,[[0,.103],[.027,.103],[.027,.094],[.079,.094]],[EDGE,STEEL,IRON],12)
 		if l==3:
-			f.box(Vector3(-.334,1.092,0),Vector3(.194,.166,1.48),COPPER)
-			f.box(Vector3(-.334,1.174,0),Vector3(.165,.042,1.49),BRASS)
-			for i in 3:
-				var seat := Vector3(-.334,1.18,(i-1)*.553)
-				_rod(f,seat,seat+Y*.114,.121,PAINT,6)
-				_rod(f,seat+Y*.102,seat+Y*.19,.08,IRON,6)
-			_beam(f,X*-.58+Y*.13,Vector3(-.33,1.04,0),.118,PETROL)
-			_beam(f,X*-.6+Y*.13,Y*.13,.117,STEEL)
+			_turn(f,X*.394,X,[[0,.091],[.042,.094],[.061,.098]],[IRON,COPPER],12,false)
+			var drum:=pivot-X*.383-Z*.154
+			_turn(t,drum,X,[[0,.126],[.029,.142],[.283,.142],[.309,.126]],[EDGE,IRON,EDGE],14)
+			for x:float in [.049,.228]:
+				_turn(t,drum+X*x,X,[[0,.147],[.024,.147]],[STEEL],12,false)
+			_face(t,drum+X*.17+Y*.146,X*.09,-Z*.049,RED)
 	else:
-		# Cold start has a ribbed cooler and a diving bottle. Black ice
-		# doubles the reservoir and wraps it with a return pipe.
-		f.box(Vector3(-.42,.382,0),Vector3(.36,.71,.89),PETROL)
-		for i in 5:
-			f.box(Vector3(-.42,.487,-.403+i*.2),Vector3(.441,.666,.058),MARINE)
-		for s:float in ([1.,-1.] if l==3 else [1.]):
-			var foot := Vector3(-.25,.045,s*.647)
-			_beam(f,Y*.064,foot,.1,STEEL)
-			_rod(f,foot,foot+Y*.81,.191,MARINE)
-			_rod(f,foot+Y*.8,foot+Y*.98,.19,GLASS,8,.074)
-			_rod(f,foot+Y*.959,foot+Y*1.065,.074,COPPER,6)
-			for y in [.16,.61]:
-				_rod(f,foot+Y*y,foot+Y*(y+.093),.202,PAINT)
+		_turn(f,pivot-X*.32,X,[[0,.097],[.103,.104],[.134,.074]],[MAIN,EDGE],10)
 		if l==3:
-			_cable(f,[Vector3(-.25,1.10,.647),Vector3(-.5,1.26,.56),
-				Vector3(-.5,1.26,-.56),Vector3(-.25,1.1,-.647)],.062,COPPER)
-			for s:float in [-1.,1.]:
-				_cable(f,[Vector3(.06,.13,.39*s),Vector3(.384,.2,.57*s),
-					Vector3(.395,.61,.48*s),Vector3(.115,.76,.36*s)],.052,EDGE)
+			_turn(f,pivot,X,[[.215,.079],[.388,.072],[.451,.05]],[RED,MAIN],10)
+			for i in 3:
+				_turn(f,pivot+X*(.251+i*.043),X,[[0,.082],[.021,.082]],[IRON],8,false)
 
-static func _porcelain(p:Props,v:Vector3,base:float,skirts:int,r:float):
-	_rod(p,v+Y*base,v+Y*(base+.225*skirts),r*.62,MARINE,6)
-	for i in skirts:
-		var bottom:=v+Y*(base+i*.216+.024)
-		_rod(p,bottom,bottom+Y*.14,r,PAINT if i%2 else GLASS,8,.6*r)
-
+# Low inspection pit, poured in sections. Keep the front break in the
+# parapet and the timber walk-in visible from the survey camera.
 static func _stovepipe(p:Props,t:Props,f:Props,l:int,b:int):
-	# Cast-iron feet on a disused inspection hatch. The old depot stripe
-	# continues around the chipped outer jacket.
-	_rod(p,Vector3.ZERO,Y*.192,.739,STEEL,10)
-	_rod(p,Y*.19,Y*.32,.64,IRON,10)
-	_rod(p,Y*.32,Y*.403,.57,OXIDE,10)
+	p.box(Y*.028,Vector3(1.419,.056,1.094),IRON)
+	for x in 4:
+		for z in 3:
+			_face(p,Vector3((x-1.5)*.352,.06,(z-1)*.361),X*.174,-Z*.179,SLAB if (x+z)%3 else STEEL)
+		var block:=Vector3((x-1.5)*.342,.255,-.463)
+		p.box(block,Vector3(.338,.435,.151),SLAB if x%2 else STEEL)
+		p.box(block+Y*.213,Vector3(.332,.046,.176),WOOD)
+		_strut(p,block+Z*.089-Y*.092,block+Z*.089+Y*.186,.021,IRON)
+		_sack(p,block+Y*.234,X*.171,Z*.079,.093,SACK)
+	_face(p,Vector3(-.228,.327,-.366),X*.143,Y*.071,PETROL)
+	_stamp(p,Vector3(-.228,.327,-.356),X*.115,Y*.043,"M 04")
+	for s:float in [-1.,1.]:
+		for i in 4:
+			_sack(p,Vector3(.632*s,.064,.361-.197*i),-Z*.117,X*.079,.119,SACK if i%2 else CLOTH)
+		p.box(Vector3(.579*s,.132,.018),Vector3(.042,.143,.861),WOOD)
+		if l>=2:
+			_rib(p,Vector3(.663*s,.23,-.047),-Z*.378*s,Y*.102,OXIDE if b==0 else WATER)
+		if l==3:
+			_strut(p,Vector3(.69*s,.051,-.478),Vector3(.69*s,.635,-.478),.037,STEEL)
+			_strut(p,Vector3(.69*s,.582,-.478),Vector3(.69*s,.466,-.163),.028,IRON)
+	for i in 6:
+		_sack(p,Vector3(-.557+.227*i,.055,.505+.009*sin(i*4.)),X*.135,Z*.073,.104,SACK if i%3 else CLOTH)
+		if i>0:_sack(p,Vector3(-.692+.225*i,.136,.479),X*.127,Z*.076,.102,SACK)
+		if i<4:_strut(p,Vector3(-.48+.066*i,.054,.503),Vector3(-.568+.066*i,.019,.707),.055,PINE)
+	_case(p,Vector3(-.45,.069,-.177),.084,.145,.167,OLIVE)
+	_case(p,Vector3(-.444,.068,.172),.083,.147,.151,OXIDE)
+	_case(p,Vector3(.454,.069,.192),.082,.117,.156,STEEL)
+	_case(p,Vector3(-.45,.243,-.177),.084,.127,.144,OLIVE)
 	for i in 3:
-		var dir := X.rotated(Y,TAU*i/3+.29)
-		var crossbar := dir.cross(Y)
-		var at := dir*.675
-		_beam(p,at+Y*.19,dir*.37+Y*.481,.182,STEEL)
-		_beam(p,at+Y*.18,at+Y*.18+crossbar*.136,.071,COPPER)
-		p.box(at+Y*.094,Vector3(.47,.177,.41),SOOT,TAU*i/3+.29)
-		p.box(at+Y*.204,Vector3(.45,.102,.39),PAINT,TAU*i/3+.29)
-		for s:float in [-1.,1.]:
-			_rod(p,at+Y*.235+crossbar*s*.11,at+Y*.301+crossbar*s*.11,.046,IRON,6)
+		_turn(p,Vector3(.462,.072,-.048-i*.101),Y,[[0,.039],[.175,.038],[.202,.034]],[OLIVE,MUSTARD],6)
+	_turn(p,Y*.062,Y,[[0,.325],[.052,.321],[.093,.252],[.147,.223]],[IRON,STEEL,IRON],10)
+	var axis:=Vector3(.329,.944,0).normalized()
+	var o:=-X*.125
+	for s:float in [-1.,1.]:
+		var knee:=o+axis*.454+Z*.093*s
+		var toe:=Vector3(.204,.009,.175*s)
+		_strut(t,toe,knee,.051,PETROL)
+		_strut(t,toe,o+axis*.14+Z*.08*s,.032,IRON)
+		_disk(t,knee+Z*.036*s,Z*s,.045,EDGE)
+	_turn(t,o,axis,[[0,.133],[.264,.133],[.297,.122],[.635,.113],[.733,.121],[.764,.121]],
+		[IRON,STEEL,OLIVE,PAINT,STEEL],14,false)
+	for offset:float in [.291,.445,.63,.736]:
+		_turn(t,o+axis*offset,axis,[[0,.138],[.024,.138]],[IRON],12,false)
+	var wide:=l>1 and b==0
+	var r:=.219 if wide else .128
+	var lip:=f if wide else t
+	_turn(lip,o+axis*.762,axis,[[0,.122],[.047,r],[.083,r],[.084,r*.756],[.013,r*.702]],
+		[PAINT if wide else IRON,OXIDE if wide else STEEL,EDGE,SOOT],18)
+	if l==1:return
+	if b==0:
+		if l==3:
+			for s:float in [-1.,1.]:
+				var seat:=Vector3(-.011,.106,.122*s)
+				_turn(f,seat,Z*s,[[0,.148],[.167,.159],[.191,.106],[.2,.063]],[IRON,STEEL,OXIDE],12)
+				for i in 10:
+					var cog:=Y.rotated(Z,TAU*i/10)*.162
+					_strut(f,seat+cog,seat+cog+Z*.159*s,.044,PAINT)
+			_rib(p,Vector3(0,.576,-.44),X*.687,-Z*.122,OXIDE,13)
+	else:
+		var glass:=Vector3(-.179,.566,.182)
+		_strut(f,Vector3(-.081,.226,.103),glass,.041,RED)
+		_turn(f,glass,X,[[-.128,.057],[-.097,.073],[.067,.069],[.128,.085],[.139,.062],[.141,.031]],
+			[STEEL,IRON,COPPER,MAIN,GLASS],12)
+		if l==3:
+			for s:float in [-1.,1.]:
+				var stem:=Vector3(.083,0,.266*s)
+				_strut(f,Y*.026,stem+Y*.085,.052,IRON)
+				_turn(f,stem,Y,[[0,.041],[.302,.041],[.306,.078],[.465,.072],[.5,.063]],[STEEL,IRON,RED,PAINT])
+				for i in 14:
+					var k:=X.rotated(Y,TAU*i/6)*.064
+					_strut(f,stem+k+Y*.019*i,stem+k.rotated(Y,TAU/6)+Y*.019*(i+1),.017,EDGE)
+			_wire(p,[Vector3(-.68,.599,-.461),Vector3(0,.558,-.454),Vector3(.68,.599,-.461)],.032,IRON)
+
+# The electrical skid stands between timber runners on the old works tramway.
+# The walkboard is separate from the sheet-metal dynamo and exposed cooler.
+static func _gap(p:Props,t:Props,f:Props,l:int,b:int):
+	for s:float in [-1.,1.]:
+		for x:float in [-.588,.534]:
+			p.box(Vector3(x,.054,.394*s),Vector3(.294,.107,.262),SLAB)
+		p.box(Vector3(-.021,.134,.387*s),Vector3(1.48,.11,.104),BARK)
+		_strut(p,Vector3(-.649,.151,.448*s),Vector3(.69,.151,.448*s),.029,COPPER)
+	p.box(Y*.201,Vector3(1.45,.046,1.102),IRON)
+	for i in 6:
+		_face(p,Vector3(0,.227,.079+.088*i),X*.711,-Z*.041,PINE if i%3==0 else WOOD)
+	var bank:=Vector3(-.137,.232,-.092)
+	_panel(p,bank+Z*.348+Y*.211,X*.45,Y*.213,.719,WATER)
+	_panel(p,bank+Y*.448,X*.483,-Z*.394,.06,MAIN)
+	_face(p,bank+Y*.452-Z*.201,X*.461,-Z*.032,PAINT)
+	_stamp(p,bank+Y*.456-X*.298+Z*.061,X*.088,-Z*.081,"06")
+	for s:float in [-1.,1.]:
+		var door:=bank+Z*.357+X*.207*s+Y*.206
+		_face(p,door,X*.192,Y*.179,MAIN)
+		for j in 5:
+			var blade:=door+Y*(.028*j-.044)+Z*.013
+			_face(p,blade,X*.136,Y*.011,IRON)
+			_face(p,blade+Y*.012,X*.14,Y*.007-Z*.014,STEEL)
+		_face(p,door+Z*.011-X*.128-Y*.116,X*.032,Y*.016,MUSTARD)
+	# Voltage warning and worn paint on the two access doors.
+	_seal(p,bank+Z*.373-X*.207+Y*.085,X*.051,Y*.041)
+	_face(p,bank+Z*.376+X*.198+Y*.081,X*.056,Y*.023,OXIDE)
+	_face(p,bank+Y*.453+X*.296+Z*.23,X*.057,-Z*.082,IRON)
+	# A recessed vertical radiator core with two header tanks, fins and
+	# cloth-bound leads looping from the dynamo to the brass terminals.
+	var core:=Vector3(.473,.408,.182)
+	_panel(p,core,X*.143,Y*.173,.566,SOOT)
+	for j in 8:
+		var fin:=core+X*(j*.032-.112)
+		_face(p,fin+Z*.012,X*.008+Z*.008,Y*.155,STEEL)
+		_face(p,fin+Y*.177-Z*.268,X*.009,-Z*.259,MARINE)
+	for side:float in [-1.,1.]:
+		_face(p,core+X*.14*side+Z*.015,X*.011,Y*.178,COPPER)
+		_face(p,core+Y*.16*side+Z*.018,X*.138,Y*.015,EDGE)
+		var terminal:=Vector3(.315,.594,.041+side*.076)
+		_wire(p,[terminal,terminal+Y*.084,Vector3(.397+.04*side,.523,.264),Vector3(.32+.05*side,.279,.373),Vector3(.149+.039*side,.266,.323),Vector3(.117,.337,.269)],.019,SOOT)
+	_wire(p,[Vector3(.224,.629,-.351),Vector3(.606,.619,-.347),Vector3(.619,.556,.28),Vector3(.267,.518,.254)],.052,COPPER)
+	_wire(p,[Vector3(-.54,.495,.257),Vector3(-.648,.241,.381),Vector3(-.329,.249,.481),Vector3(.068,.244,.297),Vector3(.247,.369,.269)],.029,SOOT)
+	for s:float in [-1.,1.]:
+		_strut(p,Vector3(.686*s,.209,.481),Vector3(.681*s,.526,.487),.024,IRON)
+		_strut(p,Vector3(.686*s,.507,.469),Vector3(.686*s,.508,-.394),.023,STEEL)
 		if l>1:
-			p.box(at+Y*.296,Vector3(.399,.081,.116),RED,TAU*i/3+.29)
-	_weld(p,Vector3(-.182,.324,.561),Vector3(.152,.324,.561))
-	_rod(p,Y*.397,Y*.659,.418,IRON)
-	_rod(p,Y*.636,Y*.766,.475,PAINT,10)
-	t.box(Vector3(-.031,.097,0),Vector3(.69,.193,.793),IRON)
-	for s:float in [-1.,1.]:
-		t.box(Vector3(-.07,.271,.34*s),Vector3(.409,.431,.137),PAINT)
-		_rod(t,Vector3(-.045,.411,.36*s),Vector3(-.045,.411,.46*s),.172,OXIDE)
-		_rod(t,Vector3(-.045,.411,.44*s),Vector3(-.045,.411,.492*s),.083,STEEL,6)
-		_wear(t,Vector3(-.264,.492,.399*s),X*.202,-Z*s*.086)
-		var face := Vector3(-.262,.181,.417*s)
-		t.triangle(face,face+X*.195,face+X*.028+Y*.112,COPPER)
-	# A strongly foreshortened hollow silhouette with uneven rust at the lip.
-	var mouth := Vector3(.34,1.32,0)
-	var up := Vector3(.393,.92,0).normalized()
-	_rod(t,mouth-up*1.314,mouth-up*.21,.278,STEEL,10)
-	_rod(t,mouth-up*.808,mouth-up*.372,.291,PAINT,10)
-	_rod(t,mouth-up*.609,mouth-up*.472,.301,OXIDE,10)
-	_rod(t,mouth-up*.375,mouth-up*.186,.298,IRON,10)
-	if l<2 or b==1:
-		_throat(t,mouth,up,.296,.316,STEEL)
-	if l==1:return
-	if b==0:
-		_throat(f,mouth,up,.332,.482,PAINT)
-		f.band(_rim(mouth-up*.157,up,.417,10),_rim(mouth-up*.059,up,.463,10),OXIDE)
+			_rib(p,Vector3(.704*s,.395,-.08),-Z*.361*s,Y*.143,IRON if b==0 else MARINE)
+			_strut(p,Vector3(.701*s,.051,.492),Vector3(.649*s,.611,-.346),.038,STEEL)
 		if l==3:
-			for s:float in [-1.,1.]:
-				var side := Vector3(-.158,.262,s*.376)
-				_rod(f,side,side+Z*s*.314,.332,SOOT,10)
-				_rod(f,side+Z*s*.286,side+Z*s*.352,.257,STEEL,10)
-				_rod(f,side+Z*s*.35,side+Z*s*.394,.105,RED,6)
-				for i in 9:
-					var tread := (Y*.363).rotated(Z,TAU*i/9.)
-					_beam(f,side+tread,side+tread+Z*s*.265,.089,PAINT)
-	else:
-		# A little green survey glass above a bracket. Core drill adds
-		# orange survey spindles and the exposed flutes of a bore head.
-		var sight := Vector3(-.362,.85,.323)
-		_beam(f,Vector3(-.131,.422,.289),sight,.079,RED)
-		_rod(f,sight-X*.281,sight+X*.232,.159,IRON,8,-1.,true)
-		_rod(f,sight+X*.122,sight+X*.258,.18,COPPER)
-		_rod(f,sight+X*.256,sight+X*.28,.126,MAIN)
-		_rod(f,sight+X*.28,sight+X*.291,.076,GLASS)
-		if l==3:
-			for s:float in [-1.,1.]:
-				var foot := Vector3(.18,.06,s*.519)
-				_beam(f,Y*.11,foot+Y*.266,.093,STEEL)
-				_rod(f,foot,foot+Y*.572,.091,IRON,6)
-				_rod(f,foot+Y*.55,foot+Y*.83,.13,RED,8,.104)
-				_rod(f,foot+Y*.824,foot+Y*.867,.105,PAINT,6)
-				for i in 7:
-					var a := (X*.111).rotated(Y,i*PI*.5)
-					var next := a.rotated(Y,PI*.5)
-					_beam(f,foot+Y*.069*i+a,foot+Y*.069*(i+1)+next,.044,EDGE)
-
-static func _throat(p:Props,m:Vector3,axis:Vector3,base:float,r:float,c:Color):
-	var rim := _rim(m,axis,r,10)
-	var lip := _rim(m,axis,r*.74,10)
-	var well := _rim(m-axis*.172,axis,r*.66,10)
-	p.band(_rim(m-axis*.287,axis,base,10),rim,c)
-	p.band(rim,lip,EDGE)
-	p.band(lip,well,IRON)
-	p.cap(well,SOOT)
-	for i in [2,5,6]:
-		p.triangle(rim[i],rim[i+1],lip[i]+axis*.013,COPPER)
-
-static func _winch(p:Props,t:Props,f:Props,l:int,b:int):
-	# A wrecker's bed with the back wheels chocked. The jib carries the
-	# same hazard stripe as the yard crane.
+			_strut(p,Vector3(.571*s,.102,-.467),Vector3(.56*s,.886,-.467),.052,IRON)
+			_strut(p,Vector3(.56*s,.881,-.467),Vector3(.626*s,.557,.168),.033,MAIN)
+	_turn(p,Y*.68,Y,[[0,.237],[.074,.203]],[IRON],10)
+	_panel(t,Y*.082,X*.143,-Z*.441,.081,MAIN)
 	for s:float in [-1.,1.]:
-		p.box(Vector3(0,.229,s*.311),Vector3(1.441,.274,.135),IRON)
-		for a in [-1.,1.]:
-			var axle := Vector3(a*.437,.244,s*.416)
-			_rod(p,axle,axle+Z*s*.226,.261,SOOT,8,-1.,true)
-			_rod(p,axle+Z*s*.213,axle+Z*s*.256,.154,STEEL,6)
-			_rod(p,axle+Z*s*.253,axle+Z*s*.31,.09,IRON,6)
-		p.box(Vector3(0,.523,s*.551),Vector3(1.46,.122,.326),MUSTARD)
-		for i in 3:
-			p.box(Vector3(-.523+i*.18,.537,s*.712),Vector3(.093,.123,.026),IRON)
-		_wear(p,Vector3(.21,.591,s*.708),X*.311,-Z*.121*s)
-	p.box(Vector3(0,.416,0),Vector3(1.5,.374,.804),IRON)
-	p.box(Vector3(.738,.367,0),Vector3(.07,.122,.778),STEEL)
-	for s:float in [-1.,1.]:
-		p.box(Vector3(.761,.488,s*.262),Vector3(.053,.104,.142),RED)
-		p.box(Vector3(.748,.375,s*.124),Vector3(.065,.114,.103),PAINT)
-	p.box(Y*.624,Vector3(1.302,.113,.89),COPPER)
-	_weld(p,Vector3(-.589,.679,.385),Vector3(-.589,.679,-.129))
-	_rod(p,Y*.68,Y*.83,.391,SOOT)
-	# Pair of side plates and a spool.
-	t.box(Y*.09,Vector3(.906,.18,.761),MUSTARD)
-	_wear(t,Vector3(.449,.186,.367),-Z*.272,-X*.127)
-	for s:float in [-1.,1.]:
-		t.box(Vector3(-.274,.266,s*.31),Vector3(.286,.465,.116),MUSTARD)
-		_rod(t,Vector3(-.27,.387,s*.282),Vector3(-.27,.387,s*.383),.213,IRON)
-		_rod(t,Vector3(-.27,.387,s*.382),Vector3(-.27,.387,s*.431),.116,COPPER,6)
-	_rod(t,Vector3(-.27,.387,-.31),Vector3(-.27,.387,.295),.168,STEEL)
-	for i in 4:
-		_rod(t,Vector3(-.27,.387,-.24+.135*i),Vector3(-.27,.387,-.17+.135*i),.181,IRON)
-	var boom := Vector3(.086,.173,0)
-	var nose := Vector3(1.03,1.04,0)
-	_beam(t,boom,nose,.207,MUSTARD)
-	for i in 3:
-		var k := .544+.118*i
-		_beam(t,boom.lerp(nose,k),boom.lerp(nose,k+.052),.216,IRON)
-	_cable(t,[Vector3(-.28,.524,0),Vector3(.022,1.108,0),nose],.037,SOOT)
-	_beam(t,boom,Vector3(.022,1.108,0),.078,STEEL)
-	_rod(t,nose-Z*.167,nose+Z*.177,.161,IRON,8,-1.,true)
-	_rod(t,nose+Z*.173,nose+Z*.195,.079,BRASS,6)
-	_rod(t,nose+X*.101,nose+Vector3(.094,-.419,0),.034,IRON,5)
-	var claw := nose+Vector3(.093,-.368,0)
-	if l<2 or b==0:
-		_cable(t,[claw,claw-Y*.165,claw-Y*.184-X*.144,claw-X*.169-Y*.095],.057,OXIDE)
+		var foot:=Vector3(0,.081,.297*s)
+		_pottery(t,foot)
+		var tip:=foot+Y*.478
+		_wire(t,[tip,tip+Y*.084-Z*.043*s,tip+Y*.196-Z*.181*s,Y*.725+Z*.046*s],.056,COPPER)
+		_wire(t,[foot+Y*.113,foot+Y*.092-X*.201,foot-Y*.042-X*.246,-Y*.136-X*.129],.031,SOOT)
 	if l==1:return
+	_case(p,Vector3(-.519,.231,.41),.118,.084,.124,OLIVE)
+	_rib(p,Vector3(.374,.27,.524),X*.248,Y*.081,PETROL)
 	if b==0:
-		# Parts bin starts as one open crate. The cap adds a second,
-		# divided bed of alternating brass scraps and separator fingers.
-		for s:float in ([1.,-1.] if l==3 else [1.]):
-			var bed := Vector3(-.207,.129,.56*s)
-			f.box(bed,Vector3(.789,.121,.363),IRON)
-			f.box(bed+Vector3(0,.163,.178*s),Vector3(.795,.233,.064),MUSTARD)
-			for i in 2:
-				f.box(bed+Vector3(.092+i*.119,.166,.213*s),Vector3(.065,.212,.014),IRON)
-			for a in [-1.,1.]:
-				f.box(bed+Vector3(.363*a,.129,0),Vector3(.076,.304,.339),STEEL)
+		for s:float in [-1.,1.]:
+			var outer:=Vector3(-.258,.069,.473*s)
+			_strut(f,Y*.04,outer,.07,STEEL)
+			_pottery(f,outer)
+			_wire(f,[outer+Y*.456,outer+Y*.579+Z*.027*s,outer+Y*.643+Z*.102*s],.051,BRASS)
+		if l==3:
+			_panel(f,Vector3(-.258,.799,0),X*.084,-Z*.644,.095,COPPER)
+			_face(f,Vector3(-.258,.804,0),X*.027,-Z*.621,BRASS)
 			for i in 3:
-				f.box(bed+Vector3(-.246+.215*i,.198,0),Vector3(.158,.248,.199),OXIDE if i==1 else EDGE,i*.286)
-			if l==3:
-				for i in 4:
-					f.box(bed+Vector3(-.323+.215*i,.24,0),Vector3(.044,.308,.398),IRON)
-				f.box(bed+Y*.395,Vector3(.714,.057,.057),BRASS)
+				var peg:=Vector3(-.258,.799,(i-1)*.541)
+				_turn(f,peg,Y,[[0,.069],[.065,.059],[.108,.042]],[PAINT,IRON],7)
+			_strut(f,Vector3(-.303,.04,0),Vector3(-.244,.741,0),.041,STEEL)
 	else:
-		_rod(f,claw+Y*.131,claw-Y*.041,.15,MUSTARD,6)
-		for s:float in [-1.,1.]:
-			var elbow := claw+Vector3(.185*s,-.108,0)
-			_beam(f,claw,elbow,.077,IRON)
-			_beam(f,elbow,claw+Vector3(.076*s,-.29,0),.067,STEEL)
-			if l==3:
-				var seat := boom+Vector3(0,.04,.254*s)
-				_rod(f,seat,nose+Z*.236*s,.104,OXIDE,8,.071)
-				_rod(f,seat,seat+Vector3(.63,.562,0),.113,RED)
-				_beam(f,elbow+Z*s*.085,claw+Vector3(-.148*s,-.413,s*.057),.076,EDGE)
+		_rib(f,Vector3(-.236,.232,0),-X*.11,-Z*.4,MARINE,6)
+		for s:float in ([1.,-1.] if l==3 else [1.]):
+			var cylinder:=Vector3(-.285,.043,.406*s)
+			_strut(f,Y*.051,cylinder,.092,IRON)
+			_turn(f,cylinder,Y,[[0,.104],[.052,.126],[.491,.126],[.567,.081],[.596,.034],[.657,.033]],
+				[IRON,MARINE,GLASS,EDGE,COPPER],10)
+			for h:float in [.121,.424]:
+				_turn(f,cylinder+Y*h,Y,[[0,.133],[.04,.133]],[PAINT],10,false)
+			_wire(f,[cylinder+Y*.636,cylinder+Y*.68-Z*.054*s,Vector3(-.109,.323,0)],.029,COPPER)
 		if l==3:
-			_rod(f,claw-Z*.145,claw+Z*.162,.102,RED,6,-1.,true)
+			_wire(f,[Vector3(-.285,.695,-.406),Vector3(-.387,.733,-.312),Vector3(-.388,.737,.323),Vector3(-.285,.692,.406)],.045,BRASS)
+			_rib(p,Vector3(0,.84,-.474),X*.589,-Z*.103,MARINE)
 
-# A silvered rectangle in a steel frame. Cut glass catches a strip of sky.
-static func _mirror(p:Props,at:Vector3,w:Vector3,h:Vector3,tarnish:Color):
-	var n := h.cross(w).normalized()
-	var a := at-w-h
-	var b := at+w-h
-	var c := at+w+h
-	var d := at-w+h
-	p.quad(a,b,c,d,IRON)
-	var front := at+n*.043
-	w *= .876
-	h *= .898
-	a = front-w-h
-	b = front+w-h
-	c = front+w+h
-	d = front-w+h
-	p.triangle(a,b,c,tarnish)
-	p.triangle(c,d,a,PAINT)
-	var lift := n*.008
-	p.quad(a.lerp(b,.12)+lift,a.lerp(b,.33)+lift,c.lerp(b,.21)+lift,c.lerp(b,.07)+lift,GLASS)
-	p.triangle(d+lift,d-h*.487+lift,d+w*.377+lift,COPPER)
+static func _pottery(p:Props,at:Vector3):
+	_turn(p,at,Y,[[0,.072],[.424,.067],[.468,.076]],[STEEL,COPPER],8)
+	for i in 4:
+		_turn(p,at+Y*(.038+i*.101),Y,[[0,.127],[.069,.066]],[PAINT if i%2 else GLASS],10,false)
 
-static func _glass(p:Props,t:Props,f:Props,l:int,b:int):
-	# A dockside searchlight reclaimed for its mirrors. The crank and
-	# rails have the same paint as the pumping station's inspection lifts.
-	for i in 3:
-		var leg := X.rotated(Y,TAU*i/3+PI*.33)
-		var pad := leg*.713
-		p.box(pad+Y*.071,Vector3(.422,.146,.322),IRON,TAU*i/3+PI*.33)
-		_beam(p,pad+Y*.11,leg*.199+Y*.901,.139,MARINE)
-		_beam(p,pad+Y*.11,leg*.578+Y*.328,.161,COPPER)
-		_beam(p,pad+Y*.116,pad.rotated(Y,TAU/3)+Y*.116,.071,STEEL)
-		_rod(p,pad+Y*.156+leg*.137,pad+Y*.221+leg*.137,.051,EDGE,6)
-		if l>1:_beam(p,pad+Y*.264,leg*.258+Y*.736,.076,BRASS)
-	_rod(p,Y*.614,Y*.889,.35,COPPER,10,.462)
-	_rod(p,Y*.885,Y*1.04,.486,IRON,10)
-	t.box(Y*.08,Vector3(.589,.16,.947),MARINE)
-	_wear(t,Vector3(.29,.167,.319),-Z*.287,-X*.12)
-	_weld(t,Vector3(-.29,.162,-.223),Vector3(-.29,.162,.223))
+# A salvaged wrecker chassis with its wheels chocked and the cab removed.
+# The diagonal stays leave the tapered center of the jib open.
+static func _winch(p:Props,t:Props,f:Props,l:int,b:int):
 	for s:float in [-1.,1.]:
-		var pivot := Vector3(-.098,.868,s*.398)
-		_beam(t,Vector3(.154,.124,.387*s),pivot,.112,COPPER)
-		_beam(t,Vector3(-.247,.095,.387*s),pivot,.092,IRON)
-		_rod(t,pivot-Z*.071*s,pivot+Z*.144*s,.141,BRASS)
-		_rod(t,pivot+Z*.131*s,pivot+Z*.181*s,.087,IRON,6)
-	var lens := Vector3(.375,1.181,0.)
-	var axis := Vector3(.82,.572,0).normalized()
-	var up := Z.cross(axis)
-	_rod(t,lens-axis*.984,lens-axis*.266,.278,MARINE,12,.432,true)
-	_rod(t,lens-axis*.92,lens-axis*.821,.326,IRON,12)
+		p.box(Vector3(0,.207,.294*s),Vector3(1.412,.12,.109),IRON)
+		for e:float in [-1.,1.]:
+			var axle:=Vector3(.433*e,.185,.327*s)
+			_turn(p,axle,Z*s,[[0,.174],[.155,.19],[.201,.163]],[SOOT,Color("302e2c")],14)
+			_disk(p,axle+Z*.206*s,Z*s,.112,STEEL,14)
+			_disk(p,axle+Z*.209*s,Z*s,.079,IRON,12)
+			_disk(p,axle+Z*.214*s,Z*s,.044,COPPER,10)
+			for j in 5:
+				var lug:=axle+Y.rotated(Z,j*TAU/5)*.064+Z*.215*s
+				_face(p,lug,X*.009,Y*.009,EDGE)
+			var chock:=axle-Y*.148+X*.174*e+Z*.078*s
+			p.box(chock,Vector3(.092,.078,.175),WOOD)
+		var step:=Vector3(0,.366,.474*s)
+		var plate:=step+Z*.071*s+Y*.036
+		for i in 4:
+			_face(p,plate-X*(.512-i*.099),X*.023,Y*.038-X*.022,IRON)
+		_face(p,plate+X*.448,X*.08,Y*.024,OXIDE)
+		_face(p,plate+X*.316,X*.021,Y*.024,PAINT)
+		_wire(p,[step-X*.719-Y*.092,step-X*.607,step+X*.592,step+X*.69-Y*.123],.128,Color("a66e28"))
+		for j in 5:
+			var hole:=plate-X*.113+X*.061*j
+			_face(p,hole,X*.017,Y*.014,SOOT)
+			_face(p,hole-Y*.016,X*.017,Y*.003,EDGE)
+		for j in 4:
+			_face(p,step+X*(-.466+.091*j)+Y*.069,X*.019,-Z*.066+X*.044,IRON)
+		if l>1:
+			var foot:=Vector3(-.689,.037,.577*s)
+			_strut(p,foot,Vector3(-.549,.329,.318*s),.087,COPPER)
+			p.box(foot,Vector3(.197,.074,.161),IRON)
+		if l==3:
+			_strut(p,Vector3(.42,.181,.281*s),Vector3(.719,.026,.566*s),.063,STEEL)
+			_face(p,Vector3(.719,.024,.566*s),X*.091,-Z*.107,MUSTARD)
+	_panel(p,Y*.372,X*.708,-Z*.39,.117,IRON)
+	for i in 7:
+		_face(p,Vector3(.011,.381,(i-3)*.099),X*.67,-Z*.046,WOOD if i%3 else BARK)
+	_face(p,Vector3(.709,.314,0),-Z*.324,Y*.052,MUSTARD)
+	_case(p,Vector3(-.55,.39,.135),.123,.161,.129,OXIDE)
+	_turn(p,Y*.378,Y,[[0,.294],[.09,.252]],[STEEL],10)
+	_panel(t,Y*.072,X*.382,-Z*.322,.072,Color("a57637"))
+	_face(t,Vector3(.258,.076,.219),X*.091,-Z*.059,IRON)
+	_seal(t,Vector3(.258,.078,.219),X*.055,-Z*.051)
+	var ticket:=Vector3(.033,.219,.56)
+	_face(p,ticket,X*.158,Y*.072,PETROL)
+	_stamp(p,ticket+Z*.005,X*.083,Y*.048,"T1")
+	_wire(p,[ticket-X*.152,ticket-X*.149+Y*.104,ticket+X*.152+Y*.104,ticket+X*.152],.013,STEEL)
+	var chip:=Vector3(.373,.076,.112)
+	t.triangle(chip,chip-Z*.179,chip-X*.064-Z*.026,OXIDE)
+	t.triangle(chip+Y*.004,chip-Z*.116+Y*.004,chip-X*.024-Z*.026+Y*.004,EDGE)
+	var spindle:=Vector3(-.191,.247,0)
 	for s:float in [-1.,1.]:
-		var spring := lens-axis*.723+Z*s*.302
-		_beam(t,spring+up*.08,spring-up*.106,.044,COPPER)
-		_beam(t,spring+up*.036,spring+up*.115,.04,EDGE)
-	_rod(t,lens-axis*.469,lens-axis*.287,.424,COPPER,12,.446)
-	_rod(t,lens-axis*.288,lens-axis*.031,.461,BRASS,12,.499)
-	_rod(t,lens-axis*.091,lens-axis*.012,.506,IRON,12)
-	_rod(t,lens-axis*.04,lens,.431,GLASS,12)
-	var rim := _rim(lens,axis,.43,12)
-	for i in 12:
-		t.triangle(lens+axis*.037,rim[i],rim[(i+1)%12],PAINT if i<4 else GLASS if i%2 else EDGE)
-	_rod(t,lens+axis*.032,lens+axis*.089,.14,BRASS)
-	_rod(t,lens+axis*.085,lens+axis*.121,.097,PAINT)
-	_cable(t,[lens-axis*.88,lens-axis*1.08,X*-.672+Y*.219,Y*.068],.04,SOOT)
+		var hub:=spindle+Z*.214*s
+		_strut(t,hub,hub-Y*.181-X*.118,.081,IRON)
+		_strut(t,hub,hub-Y*.174+X*.161,.077,MUSTARD)
+		_disk(t,hub,Z*s,.143,IRON,12)
+		_disk(t,hub+Z*.05*s,Z*s,.069,COPPER,6)
+	for i in 6:
+		_turn(t,spindle+Z*(i*.069-.212),Z,[[0,.123],[.066,.123]],[EDGE if i%2 else STEEL],7,false)
+	var heel:=Vector3(.062,.091,0)
+	var nose:=Vector3(.797,.97,0)
+	var rise:=(nose-heel).normalized()
+	var across:=rise.cross(Z)
+	for s:float in [-1.,1.]:
+		var v:=Z*.083*s
+		for e:float in [-1.,1.]:
+			_strut(t,heel+v+across*.092*e,nose+v+across*.038*e,.039,MUSTARD)
+		var last:=heel+v+across*.092
+		for j in range(1,9):
+			var k:=j/8.
+			var pt:=heel.lerp(nose,k)+v+across*(.092-.054*k)*(1. if j%2==0 else -1.)
+			_strut(t,last,pt,.028,MUSTARD if j%3 else IRON)
+			last=pt
+		var peak:=Vector3(-.112,.729,.079*s)
+		_strut(t,spindle+Z*.183*s,peak,.042,IRON)
+		_wire(t,[spindle+Y*.094,peak,nose+v],.016,SOOT)
+		_disk(t,nose+v*1.27,Z*s,.102,STEEL)
+		_disk(t,nose+v*1.31,Z*s,.044,MUSTARD)
+	_turn(t,nose-Z*.103,Z,[[0,.091],[.206,.091]],[IRON],10,false)
+	var claw:=nose+Vector3(.077,-.378,0)
+	_strut(t,nose+X*.078,claw,.024,IRON)
+	if l==1 or b==0:
+		_wire(t,[claw,claw-Y*.145,claw-Y*.176-X*.051,claw-X*.128-Y*.146,claw-X*.132-Y*.068],.043,RUST)
 	if l==1:return
 	if b==0:
-		# A mismatched salvage array bolted to an old focusing rack.
-		for s:float in [-1.,1.]:
-			var mount := lens-axis*.172+Z*s*.712
-			_beam(f,lens-axis*.297,mount,.079,STEEL)
-			var width := Z+axis*.247*s
-			_mirror(f,mount,width*.263,up*.377,GLASS if s>0 else EDGE)
-			if l==3:
-				var outer := lens+up*.567+Z*s*.294-axis*.219
-				_beam(f,mount,outer,.061,BRASS)
-				_mirror(f,outer,width*.272,(up+axis*.39)*.205,EDGE)
-				_rod(f,lens+Z*s*.237,lens+Z*s*.237+axis*.186,.134,IRON)
-				_rod(f,lens+Z*s*.237+axis*.184,lens+Z*s*.237+axis*.266,.115,PAINT,8,.078)
+		for s:float in ([1.,-1.] if l==3 else [1.]):
+			var tray:=Vector3(-.093,.049,.447*s)
+			_face(f,tray,X*.311,-Z*.146,IRON)
+			_rib(f,tray+Y*.123+Z*.146*s,X*.321*s,Y*.107,MUSTARD,5)
+			for e:float in [-1.,1.]:
+				_face(f,tray+X*.319*e+Y*.111,Z*.146,Y*.119,STEEL)
+			for i in 4:
+				var scrap:=tray+X*(-.236+.154*i)
+				_strut(f,scrap-Z*.112,scrap+Z*.066+Y*(.149+.068*cos(i*3.)),.093,EDGE if i%2 else RED)
+				if l==3:_face(f,scrap+X*.069+Y*.123,Z*.142,Y*.139,IRON)
+			if l==3:_strut(f,tray-X*.311+Y*.26,tray+X*.311+Y*.26,.031,BRASS)
 	else:
-		# First light has a long spliced shade. Flashbulb adds a pair of
-		# smaller inspection lamps slung below the main searchlight.
-		var back := _rim(lens-axis*.031,axis,.484,12)
-		var front := _rim(lens+axis*.376,axis,.555,12)
-		for i in range(1,6):
-			f.quad(back[i],back[i+1],front[i+1],front[i],COPPER if i==2 else MARINE)
-			_beam(f,front[i],front[i+1],.04,EDGE)
+		_turn(f,claw,Y,[[-.03,.091],[.088,.124],[.112,.069]],[MUSTARD,IRON],9)
+		for s:float in [-1.,1.]:
+			var elbow:=claw+Vector3(.174*s,-.093,0)
+			_strut(f,claw,elbow,.068,IRON)
+			_face(f,claw.lerp(elbow,.5)+Z*.041,(elbow-claw)*.48,Y*.032,IRON)
+			_strut(f,elbow,claw+Vector3(.062*s,-.237,0),.052,STEEL)
+			_disk(f,elbow+Z*.04,Z,.046,RUST)
+			_face(f,elbow+Z*.038,X*.04,Y*.038,STEEL)
+			if l==3:
+				var axis:=heel+Z*.153*s
+				_turn(f,axis,rise,[[0,.051],[.58,.059],[.607,.038],[1.14,.026]],[RED,IRON,EDGE],8)
+				_strut(f,elbow+Z*.031*s,claw+Vector3(-.102*s,-.363,.031*s),.043,EDGE)
+		if l==3:
+			_turn(f,claw,Z,[[-.089,.093],[.084,.093],[.106,.061]],[OXIDE,STEEL],10)
+
+# A narrow harbour light on a triangular trestle. A caged ladder reaches
+# the one-sided service landing. The brass hoop throws a cool sky reflection.
+static func _glass(p:Props,t:Props,f:Props,l:int,b:int):
+	for i in 3:
+		var d:=X.rotated(Y,i*TAU/3+.454)
+		var u:=d.cross(Y)
+		var toe:=d*.633
+		var next:=toe.rotated(Y,TAU/3.)
+		var crown:=d*.245+Y*.696
+		p.box(toe+Y*.066,Vector3(.336,.133,.294),SLAB,i*TAU/3+.454)
+		_face(p,toe+Y*.136,d*.127,-u*.113,IRON)
+		_strut(p,toe+Y*.123,crown,.088,MARINE)
+		_strut(p,toe+Y*.116,crown+u*.071,.038,COPPER)
+		_strut(p,toe+Y*.19,next+Y*.19,.042,IRON)
+		_strut(p,toe+Y*.18,d.rotated(Y,TAU/3.)*.279+Y*.62,.028,STEEL)
+		for side:float in [-1.,1.]:
+			_disk(p,toe+Y*.141+u*.085*side,Y,.026,EDGE,6)
+		if l>1:
+			_strut(p,crown,toe+u*.127+Y*.102,.043,BRASS)
+		if l==3:
+			_strut(p,crown,d*.72+Y*.14-u*.117,.042,WATER)
+	_panel(p,Y*.707,X*.482,-Z*.381,.057,IRON)
+	for j in 8:
+		var board:=Vector3(-.394+.111*j,.712,.009*sin(j*7.53))
+		_face(p,board,X*.052,-Z*.341,WOOD if j%3 else BARK)
+	_face(p,Vector3(.002,.687,.391),X*.442,Y*.028,WATER)
+	_face(p,Vector3(.246,.67,.394),X*.149,Y*.084,PETROL)
+	_stamp(p,Vector3(.246,.67,.403),X*.087,Y*.056,"06")
+	for j in 3:
+		_face(p,Vector3(.33,.718,.176-j*.118),X*.064,Z*.023+X*.034,BRASS)
+	for j in 7:
+		_face(p,Vector3(-.523,.705,-.344+j*.114),X*.146,-Z*.052,WOOD if j%2 else PINE)
+	for s:float in [-1.,1.]:
+		_strut(p,Vector3(-.591,.704,.331*s),Vector3(-.211,.315,.31*s),.039,MARINE)
+		_strut(p,Vector3(-.67,.643,.344*s),Vector3(-.67,.94,.344*s),.026,STEEL)
+		_strut(p,Vector3(-.54+.084*s,0,.53),Vector3(-.54+.084*s,.811,.358),.027,BRASS)
+	for j in 7:
+		var rung:=Vector3(-.54,.075+.101*j,.521-.022*j)
+		_strut(p,rung-X*.101,rung+X*.101,.026,STEEL)
+	_strut(p,Vector3(-.669,.912,-.351),Vector3(-.669,.912,.351),.028,RUST)
+	_case(p,Vector3(-.501,.712,-.213),.116,.098,.163,WATER)
+	_turn(p,Y*.707,Y,[[0,.269],[.07,.246],[.12,.204]],[COPPER,IRON],12)
+	_panel(t,Y*.067,X*.213,-Z*.319,.068,MARINE)
+	if l>1:
+		_rib(p,Vector3(.229,.826,-.366),X*.241,Y*.123,MAIN)
+		_strut(p,Vector3(.364,.658,-.349),Vector3(.364,.927,-.347),.03,COPPER)
+		_case(p,Vector3(.327,.724,-.25),.088,.077,.151,OXIDE)
+	var axis:=Vector3(.773,.634,0).normalized()
+	var up:=Z.cross(axis)
+	var lens:=Vector3(.316,.645,0)
+	for s:float in [-1.,1.]:
+		var pin:=lens-axis*.397+Z*.266*s
+		_strut(t,Vector3(-.164,.059,.269*s),pin,.062,COPPER)
+		_strut(t,Vector3(.142,.058,.269*s),pin,.049,IRON)
+		_turn(t,pin,Z*s,[[0,.091],[.055,.091],[.068,.063]],[BRASS,STEEL],8)
+	_turn(t,lens,axis,[[-.741,.153],[-.639,.213],[-.426,.248],[-.301,.273],[-.166,.313],[-.045,.327],[0,.326],[.003,.289],[.036,.154],[.045,.079]],
+		[IRON,STEEL,MARINE,BRASS,COPPER,IRON,EDGE,GLASS,PAINT],16)
+	_disk(t,lens+axis*.052,axis,.053,BRASS,10)
+	_wire(t,[lens-axis*.71,lens-axis*.841,-X*.441+Y*.129,-X*.145+Y*.081],.028,SOOT)
+	for i in 6:
+		var stud:=up.rotated(axis,TAU*i/6)*.304
+		_disk(t,lens+stud+axis*.008,axis,.013,BRASS,6)
+	for s:float in [-1.,1.]:
+		var corner:=lens+axis*.023+up*.162*s
+		t.triangle(corner+up*.054,corner+Z*.139,corner-up*.046,CHALK)
+	if l==1:return
+	if b==0:
+		for s:float in [-1.,1.]:
+			var bracket:=lens-axis*.122+Z*.459*s
+			_strut(f,lens-axis*.217,bracket,.042,STEEL)
+			var width:=(Z+axis*.29*s)*.169
+			_reflector(f,bracket,width,up*.224)
+			if l==3:
+				var crown:=lens+up*.411+Z*.198*s-axis*.158
+				_strut(f,bracket,crown,.04,BRASS)
+				_reflector(f,crown,width,(up+axis*.321)*.133)
+				_turn(f,lens+Z*.138*s,axis,[[0,.087],[.113,.084],[.148,.052]],[IRON,PAINT])
+	else:
+		for i in range(-4,4):
+			var a:=up.rotated(axis,i*.374)
+			var v:=up.rotated(axis,(i+1)*.374)
+			var back:=lens-axis*.034
+			var fore:=lens+axis*.256
+			f.quad(back+a*.328,back+v*.328,fore+v*.354,fore+a*.354,COPPER if i==1 else MARINE)
+			_strut(f,fore+a*.354,fore+v*.354,.022,EDGE)
 		for i in 3:
-			var at := lens+axis*.117+up*.167*(i-1)
-			_beam(f,at-Z*.454,at+Z*.454,.033,IRON)
+			var pt:=lens+axis*.075+up*.141*(i-1)
+			_strut(f,pt-Z*.274,pt+Z*.274,.022,IRON)
 		if l==3:
 			for s:float in [-1.,1.]:
-				var light := lens+Z*.482*s-up*.421
-				_beam(f,lens-axis*.233,light-axis*.229,.083,STEEL)
-				_rod(f,light-axis*.396,light,.189,IRON,10,.246,true)
-				_rod(f,light-axis*.1,light+axis*.061,.258,COPPER,10)
-				_rod(f,light+axis*.057,light+axis*.127,.216,PAINT,10,.149)
+				var light:=lens+Z*.337*s-up*.302
+				_strut(f,lens-axis*.181,light-axis*.211,.059,STEEL)
+				_turn(f,light,axis,[[-.246,.1],[-.06,.152],[.023,.154],[.054,.123],[.07,.084]],[IRON,COPPER,BRASS,PAINT],12)
+			_rib(p,Vector3(-.522,.872,-.346),X*.199,Y*.132,WATER,6)
+
+static func _reflector(p:Props,a:Vector3,x:Vector3,h:Vector3):
+	var n:=h.cross(x).normalized()
+	_panel(p,a,-x,h,.025,IRON)
+	var edge:=a+n*.007
+	_panel(p,edge,-x*.907,h*.923,0.,GLASS)
+	var sky:=edge+n*.009
+	p.quad(sky-h*.851+x*.31,sky-h*.851+x*.712,sky+h*.85-x*.219,sky+h*.85-x*.527,PAINT)
+	_strut(p,edge-x*.915,edge+x*.915,.021,BRASS)

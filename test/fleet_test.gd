@@ -4,9 +4,11 @@ extends SceneTree
 const Rigs = preload("res://src/rigs.gd")
 const Game = preload("res://src/game.gd")
 const Crane = preload("res://src/salt_crane.gd")
+# Open wheels and rider, third axle and folding lift, extended recovery
+# frame. Keep one surface on all three, even with the added silhouette.
 const BUDGETS := {
-	"bike":[624,1], "buggy":[1580,4], "hauler":[1488,1],
-	"scrapper":[1016,1], "kite":[528,1], "crawler":[1416,1],
+	"bike":[1152,1], "buggy":[1580,4], "hauler":[1920,1],
+	"scrapper":[1280,1], "kite":[528,1], "crawler":[1416,1],
 	"tipper":[1960,6], "flatbed":[1516,5], "tender":[1040,4],
 	"boss":[4823,1], "rake":[2054,7], "jack":[2048,6], "tug":[2454,5],
 }

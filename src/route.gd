@@ -53,7 +53,7 @@ func draw(hud):
 	h._space()
 	h=null
 
-# Artwork uses opaque swatches and hard edges like the ink pass on the menu.
+# Painted survey sheets keep hard edges, worksite colours and one stamped seal.
 func _at(x:=0.,y:=0.,scale:=1.,height:=1.):
 	h.draw_set_transform(Vector2(x,y+dy),0,Vector2(scale,scale*height))
 
@@ -80,9 +80,9 @@ func _dot(rgb:int,x,y,r):
 # Each column is a stop's light, from overhead to horizon and ground.
 # Between stops the ridgelines carry the next colour across the seam.
 const LIGHTS:=[
-	[0x5a3e3a,0xad6949,0xdbb571,0x9b6145,0x603e33],
-	[0x141e2a,0x31466b,0x7399ac,0x48506a,0x273040],
-	[0x55495b,0xe79ea2,0xe5ceaf,0xbe8b88,0x8b575b],
+	[0x5a3e3a,0x945c46,0xd2ae79,0x9b6145,0x603e33],
+	[0x141e2a,0x2f4b63,0x839dac,0x48506a,0x273040],
+	[0x55495b,0xe7b5b8,0xe1d2b5,0xbe8b88,0x8b575b],
 	[0x101d22,0x304e57,0x8caeac,0x385a60,0x142329]]
 const LEVELS:=[-42,74,148,270,552]
 const EDGE_X:=[0,225,394,542,723,871,1040,1280]

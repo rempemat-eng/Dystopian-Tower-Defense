@@ -25,34 +25,51 @@ func _in_slot(portrait:Node3D,slot:Rect2) -> bool:
 				return false
 	return true
 
-# Compare each assembly with the corresponding v1.1 variant. A second
-# material or an extra child just to spin the drum would add a draw.
+# One indexed draw per joint. Reallocate the 38,202-triangle catalogue
+# allowance across all 30 variants. Lighter trusses on the signal, lamps
+# and generator pay for the Ratchet deck and ladder, the curved courses of
+# sacks in the pit, the wrecker hubs and Barlow signs in the same draws.
 const TRIANGLES := {
-	"repeater": [994,1382,1750,1274,1386],
-	"arc": [820,1376,1752,1264,1924],
-	"mortar": [812,1196,1564,1088,1552],
-	"winch": [914,1052,1212,1170,1346],
-	"flare": [940,1292,1780,1156,1688],
-	"axle": [758,1034,1248,1084,1394],
+	"repeater": [984, 1640, 1976, 1728, 2112],
+	"arc": [760, 1144, 1280, 1064, 1288],
+	"mortar": [1392, 1448, 1768, 1584, 1904],
+	"winch": [1080, 1152, 1232, 1168, 1344],
+	"flare": [856, 1000, 1184, 984, 1240],
+	"axle": [744, 960, 1128, 1000, 1048],
 }
 
 func _geometry(model:Node3D,type:String,level:int,branch:int):
 	var total := 0
 	var draws := 0
 	var indexed := true
+	var solid := true
 	for part in model.find_children("*","MeshInstance3D",true,false):
 		for i in part.mesh.get_surface_count():
 			var data := part.mesh.surface_get_arrays(i) as Array
 			var count := (data[Mesh.ARRAY_INDEX] as PackedInt32Array).size() if data[Mesh.ARRAY_INDEX]!=null else 0
 			indexed = indexed and count>0
+			if count:
+				var ids:PackedInt32Array = data[Mesh.ARRAY_INDEX]
+				var vs:PackedVector3Array = data[Mesh.ARRAY_VERTEX]
+				for j in range(0,count,3):
+					var a:=vs[ids[j]]
+					var area:=(vs[ids[j+1]]-a).cross(vs[ids[j+2]]-a)
+					if not area.is_finite() or area.length_squared()<1e-16:
+						solid=false
+						break
 			total += count
 			draws += 1
 	var variant := 0 if level==1 else level-1+branch*2
 	check(indexed and total<=3*TRIANGLES[type][variant],"%s %d within triangle budget"%[type,variant])
+	check(solid,type+" no collapsed or invalid faces")
 	if type!="axle":
 		check(draws==(2 if level==1 else 3),type+" one draw per joint")
 
 func _models():
+	var allowance:=0
+	for family in TRIANGLES.values():
+		for limit:int in family:allowance+=limit
+	check(allowance<=38202,"Tower catalogue stays inside the previous aggregate triangle budget")
 	var unique_feet := {}
 	var unique_tools := {}
 	# Simulate all 25 chassis and verify the bounds of their real portrait

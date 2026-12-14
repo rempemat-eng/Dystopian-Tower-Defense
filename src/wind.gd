@@ -115,20 +115,16 @@ func _projection(origin:Vector2,a:float,tint:Color):
 	var edge:=PackedVector2Array([origin+1.2*Map.pixels()*Vector2.from_angle(a-Game.FAN_HALF)])
 	edge.append_array(rim)
 	edge.append(origin+1.2*Map.pixels()*Vector2.from_angle(a+Game.FAN_HALF))
-	draw_colored_polygon(edge,Color(tint,.08))
-	draw_polyline(edge,Color(INK,.85),4)
-	draw_polyline(edge,tint,2)
+	preload("res://src/survey.gd").boundary(self,edge,tint,false)
 	for i in range(0,41,2):
 		var scale:=.96 if i%10==0 else .98
-		draw_line(rim[i],origin.lerp(rim[i],scale),tint,2)
+		draw_line(rim[i],origin.lerp(rim[i],scale),tint,1.2)
 	if not app.aiming: return
 	var cursor:=to_local(app.cursor)
-	draw_arc(cursor,12,0,TAU,20,INK,4)
-	draw_arc(cursor,12,0,TAU,20,tint,2)
 	for i in 4:
 		var dir:=Vector2.from_angle(i*PI*.5)
-		draw_line(cursor+dir*9,cursor+dir*17,INK,4)
-		draw_line(cursor+dir*9,cursor+dir*17,tint,2)
+		draw_line(cursor+dir*9,cursor+dir*17,INK,2.7)
+		draw_line(cursor+dir*9,cursor+dir*17,tint,1.2)
 
 func _road_marks(a:float,tint:Color):
 	# Shared samples after the weighbridge are already on the upper route.

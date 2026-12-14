@@ -1,68 +1,66 @@
 shader_type spatial;
-render_mode cull_disabled;
+render_mode cull_disabled, specular_schlick_ggx;
 
-// The palette is painted into the original meshes. Pick out just the enamel
-// of this class, leaving the same chips, joints and hardware around it.
+uniform sampler2D stock : repeat_enable, filter_linear_mipmap;
 uniform vec3 sample_paint;
 uniform vec3 stripe;
 uniform float exposure;
 uniform float fit;
-uniform int cab;
-varying vec3 local;
+uniform int detail = 2;
+uniform bool site = false;
+varying vec2 grain_uv;
 varying float mark;
 
 void vertex() {
-	local = VERTEX;
 	vec3 d = abs(COLOR.rgb-sample_paint);
 	mark = 1.0-step(.005,max(d.r,max(d.g,d.b)));
+	// Use a continuous oblique projection across curved tank panels.
+	// On moving rigs the grain travels in local coordinates with the joint.
+	vec3 n = abs(NORMAL);
+	vec2 sheet = VERTEX.xz + vec2(.43,-.64)*VERTEX.y;
+	if (site && n.y < max(n.x,n.z)) {
+		sheet = n.x > n.z ? VERTEX.zy : VERTEX.xy;
+	}
+	grain_uv = sheet*(site ? .091 : .36);
 }
 
 void fragment() {
+	// Vertex albedos in Dustline are linear. GLES samples them as data.
+	// Lift the toe on dark rubber, asphalt and glazing without bleaching salt.
 	vec3 paint = COLOR.rgb;
-	float face = abs(dot(NORMAL,VIEW));
-	float rim = 1.0 - smoothstep(.10,.39,face);
-	float roof = smoothstep(.35,.87,abs(dot(NORMAL,VIEW_MATRIX[1].xyz)));
-	float metal = dot(paint,vec3(.26,.63,.11));
-	// Hold the dark verticals. Broken sky light on the upper planes
-	// separates a cab from the road even in a building's cast shadow.
-	float strength = .45+.55*fit;
-	float lift = exposure*strength*roof*smoothstep(.018,.24,metal);
-	float band = mark*(.68+.32*fit);
-	ALBEDO = mix(paint,stripe*.57,band);
-	EMISSION = mix(vec3(lift)*vec3(.95,.98,1.),stripe*(.52+.16*roof),band)
-		+ vec3(.30,.31,.28)*rim*strength;
-	// A single cut in the roof paint, wide enough to hold at fit. Heights
-	// exclude wheels, glass and frames. Keep the joints under the paint.
-	if (cab != 0 && roof > .5) {
-		float x = local.x;
-		float z = local.z;
-		float mask = 0.;
-		vec3 ink = vec3(.008,.012,.014);
-		if (cab == 1 && (local.y > .72 || (local.y > .47 && x > .2))) {
-			// Buggy. Extend the offset bonnet stripe over the roof.
-			mask = 1. - step(.092,abs(z+.104));
-			ink = stripe;
-		} else if (cab == 2 && local.y > .75 && x > .02) {
-			// Picker. Black recovery chevron on yellow.
-			mask = 1. - step(.085,abs(x-.17-.83*abs(z)));
-		} else if (cab == 3 && local.y > .55 && x < -.46) {
-			// Auger. Two diagonal slashes across the engine grille.
-			mask = 1. - step(.064,abs(abs(x+.69+z*.38)-.132));
-		} else if (cab == 4 && local.y > .97 && abs(x+.325) < .264) {
-			// Bowser. Chalk borders around the existing water band.
-			mask = step(.155,abs(x+.325));
-			ink = vec3(.92,.91,.8);
-		} else if (cab == 5 && local.y > .99 && x > .21) {
-			// Flatbed. Crossed lifting slings.
-			mask = 1. - step(.093,abs(abs(x-.59)-abs(z)*.84));
-		} else if (cab == 6 && local.y > .92 && abs(x-.10)<.135) {
-			// Tender. A single crossbar above the flotation gear.
-			mask = 1.;
-			ink = stripe;
-		}
-		float coverage = mask*strength;
-		ALBEDO = mix(ALBEDO,ink*.56,coverage);
-		EMISSION = mix(EMISSION,ink*.85,coverage);
+	if (OUTPUT_IS_SRGB) {
+		paint = mix(paint,sqrt(max(paint,vec3(0.))),(site ? .33 : .24)*(1.-smoothstep(.04,.42,dot(paint,vec3(.26,.63,.11)))));
 	}
-	ROUGHNESS = 1.;
+	float top = abs(dot(NORMAL,VIEW_MATRIX[1].xyz));
+	float roof = smoothstep(.31,.95,top);
+	float lightness = dot(paint,vec3(.26,.63,.11));
+	float metal = site ? (1.-roof*.82) : .91;
+	if (!site) {
+		// Leave the dark frame in shade. Use the existing enamel masks
+		// for one restrained, worn accent rather than emissive hardware.
+		paint = mix(paint,stripe*.61,mark*.36);
+		float lift = exposure*(.15+.27*fit)*roof*smoothstep(.028,.23,lightness);
+		EMISSION = vec3(.98,.98,.94)*lift + stripe*mark*(.04+.065*fit);
+		float rim = 1.-smoothstep(.03,.29,abs(dot(NORMAL,VIEW)));
+		EMISSION += vec3(.038,.039,.037)*rim;
+	}
+	vec3 patina = texture(stock,grain_uv).rgb-.5;
+	float grit = dot(patina,vec3(.56,.32,.57));
+	if (detail>0) {
+		// Cross the scales obliquely. Runoff and grit must not repeat on
+		// the same interval as the large patches of compacted silt.
+		vec2 v = mat2(vec2(.73,.68),vec2(-.68,.73))*grain_uv;
+		vec3 wear = texture(stock,v*.391+vec2(.45,.71)).rgb-.5;
+		grit += dot(wear,vec3(.32,.28,.15));
+		float flake = smoothstep(.22,.48,patina.g*.55 + wear.g*.42 + patina.b*.48);
+		paint = mix(paint,vec3(.164,.053,.024),metal*flake*.74);
+		if (detail==2) {
+			NORMAL = normalize(NORMAL + vec3(wear.g-patina.g,patina.b,0.)*.126);
+		}
+	}
+	// Keep route paint light enough to read on the quarry and salt.
+	float value = clamp(1.+grit*(site ? .76 : .86),.53,1.47);
+	ALBEDO = paint*value;
+	ROUGHNESS = clamp(.91-.19*metal+patina.g*.22,.54,.98);
+	SPECULAR = .13+.1*metal;
 }

@@ -2,6 +2,7 @@ extends Node2D
 ## A roadside camera beside the water convoy. The same miniatures and color
 ## pass as the board, lit from the west. Only render while the menu is open.
 const Batch = preload("res://src/props.gd")
+var finish:=preload("res://src/traffic_paint.gd").new()
 var view := SubViewport.new()
 var rotor:Node3D
 var beam:Node3D
@@ -13,11 +14,11 @@ var layer := Sprite2D.new()
 var ink := ShaderMaterial.new()
 
 func set_quality(tier:int,cast:bool,pixels:=Vector2i(1280,720)):
+	finish.set_detail(tier)
 	view.size=pixels
 	light.shadow_enabled=cast
 	layer.scale=Vector2(1280,720)/Vector2(view.size)
 	ink.set_shader_parameter("detail",tier)
-	ink.set_shader_parameter("cell",maxf(1.,roundf(pixels.x/1280.)))
 
 func _ready():
 	view.size = Vector2i(1280,720)
@@ -70,6 +71,7 @@ func _ready():
 
 func _place(type:String,pos:Vector3,yaw:float,magnitude:float) -> Node3D:
 	var node := get_parent().rigs.spawn(type,view) as Node3D
+	finish.mount(node,type,false)
 	node.position = pos
 	node.rotation.y = yaw
 	node.scale *= magnitude
@@ -87,7 +89,11 @@ func _roadside():
 	b.line(near,far,5.3,asphalt)
 	for s in [-1,1]:
 		var v:Vector3 = across*2.54*s+Vector3.UP*.012
-		b.line(near+v,far+v,.077,Color("b58958").srgb_to_linear())
+		for j in 63:
+			var a:=near+v+path*(j*.552)+across*(.025*sin(1.88*j))
+			if j%17!=6:b.line(a,a+path*(.523+.044*sin(j*3.73)),.059+.015*cos(j*4.89),Color("b3a087").srgb_to_linear())
+			var dirt:Vector3=a+across*s*(.111*sin(j*3.91)+.124)
+			b.line(dirt,dirt+path*.697-across*.09,.28+.164*cos(2.11*j),Color("84634d").srgb_to_linear())
 	for j in 16:
 		var p := near + path*(j*1.64)+Vector3.UP*.009
 		b.line(p,p+path*.8,.115,Color("c29d64").srgb_to_linear())
@@ -100,9 +106,11 @@ func _roadside():
 		var z:float=item[1]
 		var r:float=item[2]
 		var h:float=item[3]
-		var base := b.ring(x,-.3,z,r,r,7)
+		var base := b.ring(x,-.3,z,r,r,13)
 		for band in [[.31,.76,"775243"],[.49,.54,"594441"],[.87,.51,"87614d"],[.95,.56,"513934"],[1,.49,"a47858"]]:
-			var edge := b.ring(x,h*band[0],z,r*band[1],r*band[1],7)
+			var edge := b.ring(x,h*band[0],z,r*band[1],r*band[1],13)
+			for k in edge.size():
+				edge[k]+=Vector3(sin(k*6.89+x),sin(k*4.17+z),cos(k*4.83+x))*r*Vector3(.167,.084,.159)
 			b.band(base,edge,Color(band[2]).srgb_to_linear())
 			base = edge
 	for i in 100:
@@ -113,7 +121,9 @@ func _roadside():
 		var rim := b.ring(x,r*.58,z,r*.6,r*.62,6,x)
 		b.band(b.ring(x,-.11,z,r,r,6,x),rim,Color("70493b").srgb_to_linear())
 		b.cap(rim,Color("b68960").srgb_to_linear())
-	view.add_child(b.mesh())
+	var lot:=b.mesh()
+	finish.surface(lot)
+	view.add_child(lot)
 
 func _process(dt):
 	age += minf(dt,.1)
@@ -128,8 +138,8 @@ func _draw():
 		var c := Color("343e45").lerp(Color("ad6b4b"),minf(1.,y*1.91))
 		draw_rect(Rect2(0,row*4,1280,4),c.lerp(Color("dfb375"),clampf((y-.47)*1.5,0,1)))
 	draw_rect(Rect2(0,400,1280,320),Color("c6915d"))
-	draw_circle(Vector2(869,195),149,Color("f2b5794c"))
-	draw_circle(Vector2(869,195),134,Color("f8ddb0"))
+	draw_circle(Vector2(869,195),149,Color("dbb68533"))
+	draw_circle(Vector2(869,195),134,Color("ead4af"))
 	for i in 35:
 		var x := fmod(i*461.0+age*(i%3+1)*1.5,1670.)-360
 		var y := 21+fmod(i*77.,234)

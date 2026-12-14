@@ -1,6 +1,6 @@
 extends RefCounted
-## Live paint only. Keep the title, guide, placement ghost, signalling lamps
-## and actual art resources independent of the active map and camera.
+## World and title each own their finishes. The static portrait atlas,
+## placement ghost and unshaded signal lamps retain their own materials.
 const Finish = preload("res://src/traffic_paint.gdshader")
 const Map = preload("res://src/map.gd")
 
@@ -24,8 +24,29 @@ const PAINT := {
 	"rake":["d16d33","ff8636"], "jack":["d29b3c","ffbf30"], "tug":["b7582f","ff7851"]
 }
 
-# Cab stencils in local space, in the same draw as the chipped enamel.
-const CAB := {"buggy":1, "scrapper":2, "crawler":3, "hauler":4, "flatbed":5, "tender":6}
+const STOCK := preload("res://art/surface.png")
+var site:ShaderMaterial
+var detail:=2
+
+func set_detail(tier:int):
+	detail=tier
+	if site:site.set_shader_parameter("detail",tier)
+	for material in materials.values():material.set_shader_parameter("detail",tier)
+
+func surface(root:Node3D):
+	if not site:
+		site=ShaderMaterial.new()
+		site.shader=Finish
+		site.set_shader_parameter("stock",STOCK)
+		site.set_shader_parameter("detail",detail)
+		site.set_shader_parameter("site",true)
+	var parts:=root.find_children("*","MeshInstance3D",true,false)
+	if root is MeshInstance3D:parts.append(root)
+	for part:MeshInstance3D in parts:
+		var mat:=part.material_override as StandardMaterial3D
+		if mat and mat.vertex_color_use_as_albedo and mat.shading_mode!=BaseMaterial3D.SHADING_MODE_UNSHADED and not mat.transparency:
+			part.material_override=site
+
 
 var materials := {}
 var fill:Vector2 = FILL.deadwater
@@ -46,8 +67,9 @@ func mount(model:Node3D,key:String,tower:bool):
 	if not materials.has(key):
 		var material:=ShaderMaterial.new()
 		material.shader=Finish
+		material.set_shader_parameter("stock",STOCK)
+		material.set_shader_parameter("detail",detail)
 		var colors:Array=PAINT[key]
-		material.set_shader_parameter("cab",CAB.get(key,0))
 		material.set_shader_parameter("sample_paint",_linear(colors[0]))
 		material.set_shader_parameter("stripe",_linear(colors[1]))
 		material.set_shader_parameter("exposure",fill.x if tower else fill.y)

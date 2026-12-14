@@ -26,7 +26,8 @@ void fragment() {
 	float lee = cos(p.x*1.43 - p.y*.28 + sin(p.y*2.1) - clock*.62);
 	float wash = smoothstep(.43,1.04,swell + .35*ripple);
 	float shade = clamp(.28+.094*lee+.16*swell+.118*ripple+.25*wash,0.,1.);
-	shade = floor(shade*8.)*.125;
+	// Brighter facets ride the crests; the lee remains continuous.
+	shade = mix(shade, smoothstep(.14,.89,shade),.31);
 	float foam = smoothstep(.961,.998,ripple)*smoothstep(.74,.95,swell+.26*lee);
 	if (channel) {
 		float bank = 1.-smoothstep(.0,.055,abs(across-.965-.025*swell));

@@ -13,3 +13,11 @@ python3 tools/verify_macos.py
 Both Python tools accept an optional output ZIP path, defaulting to `exports/Dustline-macOS.zip`. The exporter imports assets, builds an ad hoc signed universal bundle, includes the licenses, verifies the result, then runs the exported game pack for 90 headless frames before replacing the output file. Standalone verification uses only Python and the repository’s notice files. The verifier checks the expected version, both Mach-O slices, embedded page and resource hashes, Retina support, game pack and license contents.
 
 For the next release, update the project version in `project.godot`, both version fields in `export_presets.cfg` and `VERSION` in `tools/verify_macos.py`. The preset is for local testing. Apple notarization and Developer ID signing are separate distribution steps. Check launch, graphics and controls on a real Mac before distribution.
+
+## Art sources
+
+The checked-in stock and yard assets are ready for the Godot importer. Rebuilding them is optional.
+
+* Run `python3 tools/surface_stock.py` with NumPy and SciPy to generate the three-channel linear paint and ground data in `art/surface.png`. Red holds broad deposits, green contains scuffs and runoff, blue contains pits. Keep mipmaps enabled for distance.
+* Run `blender -b --factory-startup --python-exit-code 1 -P tools/bake_shed.py` in Blender 4.3 from this directory's parent to convert the MAIN 06 study in `review/v1.3/study` into the single live mesh. This also needs Godot on PATH.
+* The remaining meshes are authored in the game source. The [study instructions](../review/v1.3/README.md) reproduce the proposed direction against the prior camera. The actual release comparisons use the exported game pack.

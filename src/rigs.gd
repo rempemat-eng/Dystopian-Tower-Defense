@@ -77,6 +77,22 @@ class Rig extends Node3D:
 	var aim:=0.
 	var sample_at:=-INF
 
+var _survey:MeshInstance3D
+var _stamp:=Vector3.ZERO
+
+func survey(t:Dictionary,safe:bool):
+	if t.is_empty():
+		if _survey:_survey.hide()
+		return
+	var stamp:=Vector3(_zoom,t.level,float(safe))
+	if _stamp!=stamp:
+		if _survey:_survey.queue_free()
+		_stamp=stamp
+		_survey=preload("res://src/survey.gd").corners((.874+.044*t.level)*Map.tower_scale(_zoom),(1.28 if safe else 1.)/(Map.SCALE.x*_zoom),safe)
+		world.add_child(_survey)
+	_survey.position=Vector3(t.x,.093,t.z)
+	_survey.show()
+
 var contacts:=MultiMeshInstance3D.new()
 var _last_time := 0.0
 var _session := 0
@@ -109,7 +125,9 @@ func set_view(zoom:float,translation:Vector2):
 
 
 func set_quality(tier:int):
+	var changed:=tier!=_quality
 	_quality=tier
+	finish.set_detail(tier)
 	if not stage_camera:return
 	# A change in Settings can expose previously unused slots. Fill them
 	# at the paused clock, without advancing the simulation or animations.
@@ -121,7 +139,7 @@ func set_quality(tier:int):
 		dust.advance(_last_time)
 	var surface:MeshInstance3D=terrain.fixed_surface if not scenery else scenery.fixed_surface
 	if plate:
-		if not _moved and not sun.shadow_enabled and plate.source==surface and plate.resolution==size:return
+		if not changed and not _moved and not sun.shadow_enabled and plate.source==surface and plate.resolution==size:return
 		plate.source.show()
 		plate.hide()
 		plate.queue_free()
@@ -163,11 +181,12 @@ func _ready():
 			"pump": beam = model.find_child("Beam",true,false)
 			"mill": rotor = model.find_child("Rotor",true,false)
 			"buoy": buoy = model
+	finish.surface(pass_world)
 	for mat in [red,green]:
 		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		mat.albedo_color = Color("ff5547ae") if mat==red else Color("57ffdfbc")
-	# Discrete highlight strengths match the colour steps of the ink shader.
+	# Share eight short impact flashes across all rigs.
 	# The first entry clears the overlay entirely between impacts.
 	_flashes.append(null)
 	for i in range(1,9):
@@ -240,10 +259,10 @@ static func _portrait(model:Node3D,slot:Rect2,yaw:float) -> void:
 # it in world space. Only the silhouette above it casts a directional shadow.
 static func _shadow_mesh() -> MeshInstance3D:
 	var p := preload("res://src/props.gd").new()
-	var core := p.ring(0,0,0,.77,.77,14)
-	var edge := p.ring(0,0,0,1,1,14)
-	p.cap(core,Color("030407f7"))
-	p.band(core,edge,Color("030407f7"))
+	var core := p.ring(0,0,0,.52,.52,18)
+	var edge := p.ring(0,0,0,1,1,18)
+	p.cap(core,Color("0d0d0fbe"))
+	p.band(core,edge,Color("0d0d0fbe"))
 	for i in p.verts.size():
 		if p.verts[i].length_squared()>.8: p.colors[i].a = 0
 	var shape := p.mesh()
@@ -281,9 +300,9 @@ func _setup(view:SubViewport,dimensions:Vector2i,origin:Vector2):
 	camera.environment = env
 	var light := DirectionalLight3D.new()
 	view.add_child(light)
-	light.position = Vector3(-14,10,-9)
+	light.position = Vector3(-15,9,5)
 	light.look_at(Vector3.ZERO)
-	light.light_color = Color("ffe5be")
+	light.light_color = Color("ffe5c8")
 	light.light_energy = 1.04
 	if view==self:
 		sun = light
@@ -386,7 +405,9 @@ func _attach(key: int, model: String, branch:=-1) -> Rig:
 	var rig := Rig.new()
 	world.add_child(rig)
 	var body:=spawn(model,rig,branch)
-	if key!=0 and key<(1<<32):
+	if key==0 or key>=(1<<32):
+		finish.surface(body)
+	else:
 		finish.mount(body,model.left(-1) if key<0 else model,key<0)
 		_size(rig,key)
 	instances[key] = rig
@@ -411,7 +432,7 @@ func _tower(game: Game, t: Dictionary, time: float, dt: float) -> void:
 		if t.id != 1 or t.level > 1:
 			rig.created = time
 		var reach:float = 1.07+.081*t.level
-		_ground(rig,t.x,t.z,0,reach*1.11,reach*1.11,.018)
+		_ground(rig,t.x,t.z,0,reach*.88,reach*.84,.018)
 		rig.head = rig.find_child("Head",true,false)
 		rig.plinth = rig.find_child("Plinth",true,false)
 		_feet(rig)
@@ -511,6 +532,7 @@ func _vehicle(e: Dictionary, time: float, dt: float) -> void:
 				var panel := fittings.plate()
 				panel.visible = false
 				rig.head.add_child(panel)
+				finish.surface(panel)
 				rig.plates.append(panel)
 	rig.seen = _frame
 	# Direct impacts and chained hits arrive in events. Splash only lowers HP.
@@ -554,14 +576,22 @@ func _vehicle(e: Dictionary, time: float, dt: float) -> void:
 			var panel := rig.plates[i]
 			_active_plate(panel,i,i<e.get("armor",0),dt,rig.machine!=null)
 	if e.type!="kite":
-		var width:float = .46 if e.type=="bike" else (.99 if e.type=="boss" else .744)
-		_ground(rig,e.x,e.z,yaw,e.length*.664,width,.069+e.get("height",0.))
+		var width:float = .215 if e.type=="bike" else (.75 if e.type=="boss" else .48)
+		var half:float = .364 if e.type=="bike" else e.length*.58
+		_ground(rig,e.x,e.z,yaw,half,width,.069+e.get("height",0.))
 		rig.shade.visible = not e.burrowed
 
 static func _active_plate(panel:MeshInstance3D,index:int,attached:bool,dt:float,flank:=false) -> void:
+	const Coachwork = preload("res://src/coachwork.gd")
 	var side := -1 if index%2==0 else 1
-	var at := Vector3(-.742+.478*floorf(index/2.0),1.461,.522*side)
-	if flank: at = Vector3(-.519+.478*floorf(index/2.0),1.175,.651*side)
+	var at := Vector3(-.742+.478*floorf(index/2.0),1.429,.449*side)
+	# Articulated chassis carry their plates in the machine's local frame.
+	# On the pump truck the same proportions are baked into the shell.
+	if flank:
+		at = Vector3(-.519+.478*floorf(index/2.0),1.175,.651*side)
+	else:
+		at *= Coachwork.BOSS_SIZE
+		panel.scale = Coachwork.BOSS_SIZE
 	if attached:
 		if not panel.visible:
 			panel.position = at+Vector3(0,.36,.28*side)
@@ -591,15 +621,16 @@ func sync(game: Game,time: float) -> void:
 			if not backdrops.has(current_set):
 				var site:Node3D=load(current_set).new(game.map)
 				world.add_child(site)
+				finish.surface(site)
 				backdrops[current_set]=site
 			scenery=backdrops[current_set]
 			scenery.show()
 			scenery.light(sun,stage_camera)
 		else:
 			scenery=null
-			sun.position=Vector3(-14,10,-9)
+			sun.position=Vector3(-15,9,5)
 			sun.look_at(Vector3.ZERO)
-			sun.light_color=Color("ffe5be")
+			sun.light_color=Color("ffe5c8")
 			sun.light_energy=1.04
 			stage_camera.environment.ambient_light_color=Color("ced6df")
 			stage_camera.environment.ambient_light_energy=.45

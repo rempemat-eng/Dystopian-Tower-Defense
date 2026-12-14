@@ -1,7 +1,7 @@
 extends Node3D
 ## The intake, louvred motor hall, sluice and harbour light are separate
 ## silhouettes. Steelwork and spill light are baked into the deck batches.
-const Batch:=preload("res://src/quarry_mesh.gd")
+const Batch:=preload("res://src/fieldworks.gd")
 const Signs:=preload("res://src/soft_ground.gd")
 const X:=Vector3.RIGHT
 const Y:=Vector3.UP
@@ -35,6 +35,13 @@ func build(surface:Batch,lighting:Batch,anchors:Dictionary):
 	_feed(anchors.manifold,anchors.outfall)
 	_lock(anchors.penstock)
 	_accumulator(anchors.tanks)
+	# The cable follows the quay, tucked behind the open valve gallery.
+	var taps:=b.feed([Vector3(-25.791,0,-4.355),Vector3(-25.922,0,.346),Vector3(-25.526,0,5.396)])
+	b.lead(taps[-1],Vector3(-23.723,1.312,3.598),.437)
+	b.fence(Vector3(-25.376,-.046,-.309),Vector3(-21.149,-.063,-.243),4)
+	b.lead(anchors.gate+Y*2.717-X*1.182,anchors.gate+Y*2.681+X*1.145,.411)
+	b.supply(Vector3(8.557,.286,-5.019),Vector3(6.181,.314,-5.076),.133,.0)
+	b.fence(Vector3(18.39,-.067,-5.178),Vector3(23.691,-.086,-5.111),4)
 	_harbour_lamp(Vector3(-8.45,0,-13.88))
 	_harbour_lamp(Vector3(21.39,0,13.86))
 	_depot(anchors.depot)
@@ -74,9 +81,12 @@ func _pipe(a:Vector3,z:Vector3,r:float,c:Color):
 	b.pipe(a,z,r,c)
 	var lengths:=ceili(a.distance_to(z)/1.59)
 	for i in lengths:
-		var p:=a.lerp(z,(i+.21)/lengths)
+		var p:=a.lerp(z,(i+.21+b.wear.randf_range(-.173,.183))/lengths)
 		b.pipe(p-axis*.056,p+axis*.071,r*1.16,INK)
-		b.pipe(p-axis*.049,p+axis*.013,r*1.191,HARD)
+		b.pipe(p-axis*.049,p+axis*.013,r*1.191,HARD if i%3!=2 else RED)
+		if i==lengths-1:
+			var repair:=p+axis*.16
+			b.pipe(repair,repair+axis*.174,r*1.041,TEAL)
 
 func _impeller(p:Vector3,r:float):
 	var axis:=Signs.FACE
@@ -137,21 +147,9 @@ func _hall(p:Vector3):
 		var high:=at+Y*2.46-Z*.964
 		var low:=at+Y*1.97+Z*1.54
 		b.beam(high,low,1.157,.112,INK)
-		b.beam(high+Y*.065,low+Y*.065,1.096,.092,TEAL)
-		for j in [-1,0,1]:
-			var delta:Vector3=X*.323*j+Y*.144
-			b.beam(high+delta,low+delta,.052,.091,STEEL)
-		# Streaks below the ridge and a scab of primer under one replaced sheet.
-		var pitch:=high.direction_to(low)
-		for k in range(4):
-			var end:=high+Y*.121+X*(k-1.5)*.275+pitch*.122
-			var length:=.36+.49*absf(cos(k*1.841+i))
-			b.triangle(end-X*.082,end+pitch*length,end+X*.069,OXIDE)
-			b.triangle(end+X*.069,end+pitch*length*.83,end+X*.101,RED)
-		if i==1:
-			var patch:=high.lerp(low,.821)+Y*.129-X*.159
-			b.line(patch-pitch*.193,patch+pitch*.21,.219,INK)
-			b.line(patch-pitch*.164+Y*.006,patch+pitch*.187+Y*.006,.184,STEEL)
+		var stock:Array=[[TEAL,TEAL,STEEL],[OXIDE,TEAL,TEAL],[STEEL,HARD,TEAL]][i]
+		b.roof(high+Y*.116,low-high,1.169,stock)
+		b.roof(high+Y*.129,-Z*.563-Y*.371,1.169,[OXIDE,STEEL,STEEL],false)
 		# Roof hatches and a weathered strip on the windward seam.
 		var hatch:=high.lerp(low,.417)+Y*.172
 		b.block(hatch,Vector3(.67,.155,.826),.073,INK)

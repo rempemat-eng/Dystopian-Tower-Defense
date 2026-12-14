@@ -137,10 +137,15 @@ func _draw():
 		# distinguishes a boss or actual leak from a pending claim in mono.
 		var urgent:bool=cue.tint==WARNING
 		var ink:Color=Color.WHITE if contrast else (PAPER if cue.rect.has_point(app.cursor) else cue.tint)
-		_plate(cue.rect,ink)
+		# Keep the full tap rectangle. At rest just a stencil and direction.
+		if cue.rect.has_point(app.cursor):
+			_plate(cue.rect,ink)
 		if urgent:draw_rect(Rect2(cue.rect.position+Vector2(2,2),Vector2(19,20)),PAPER if contrast else RUST)
 		var p:Vector2=cue.rect.position+Vector2(12,12)
 		var d:Vector2=cue.dir
-		draw_colored_polygon(PackedVector2Array([p+d*7,p-d*4+d.orthogonal()*5,p-d*4-d.orthogonal()*5]),STEEL if urgent and contrast else ink)
+		var arrow:=PackedVector2Array([p-d*3+d.orthogonal()*5,p+d*5,p-d*3-d.orthogonal()*5])
+		draw_polyline(arrow,STEEL,4.,true)
+		draw_polyline(arrow,STEEL if urgent and contrast else ink,1.8,true)
 		var nameplate:String=cue.title+(" %d"%cue.count if cue.count>1 else "")
+		draw_string_outline(TYPE,p+Vector2(9,5),nameplate,HORIZONTAL_ALIGNMENT_CENTER,58,14,3,STEEL)
 		draw_string(TYPE,p+Vector2(9,5),nameplate,HORIZONTAL_ALIGNMENT_CENTER,58,14,ink)

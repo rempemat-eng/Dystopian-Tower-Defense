@@ -4,6 +4,7 @@ extends RefCounted
 const P = preload("res://src/props.gd")
 const Shop = preload("res://src/buggy.gd")
 const Iron = preload("res://src/fittings.gd")
+const Works = preload("res://src/coachwork.gd")
 const Workshop = preload("res://src/exchange_rigs.gd")
 const X := Vector3.RIGHT
 const Y := Vector3.UP
@@ -19,7 +20,6 @@ const HOT := Color("d16d33")
 const GOLD := Color("d29b3c")
 const DEEP := Color("2f444b")
 const BLUE := Color("55707b")
-const GLASS := Color("435c5b")
 const INDIGO := Color("363937")
 const PETROL := Color("263b3b")
 const SEA := Color("396866")
@@ -94,6 +94,7 @@ func make(key:String) -> Machine:
 		"jack": rig=_jack()
 		"tug": rig=_tug()
 		"tender": rig=_tender()
+	if rig is Boss: rig.scale=Works.BOSS_SIZE
 	rig.name=key.capitalize()
 	return rig
 
@@ -116,6 +117,7 @@ func _jack() -> Jack:
 	rig.add_child(rig.hook)
 	shop._part(rig.hook,"Magnet",Vector3.ZERO,_magnet)
 	rig.field=shop._part(rig.hook,"Coil",Vector3(0,-.749,0),_induction,"",true)
+	rig.hook.scale.x=Works.BOSS_SIZE.z
 	for side in [-1,1]:
 		var shoe:=shop._part(rig,"Shoe"+str(side),Vector3.ZERO,_shoe)
 		if side<0: shoe.rotation.y=PI
@@ -141,7 +143,7 @@ static func _furnace(p:P):
 		# Track links and the removable half of the heat shield.
 		for i in 9:
 			var link := Vector3(-.917+i*.189,.079,.787*side)
-			p.box(link,Vector3(.139,.061,.057),OIL)
+			p.quad(link-X*.069-Y*.034,link-X*.069+Y*.039,link+X*.069+Y*.039,link+X*.069-Y*.034,OIL)
 		p.box(Vector3(.374,.658,.82*side),Vector3(.583,.14,.041),SOOT if side>0 else STEEL)
 		Shop.wear(p,Vector3(.641,.725,.842*side),-X*.19,-Y*.081,OIL)
 		Shop.wear(p,Vector3(.161,.593,.842*side),X*.179,Y*.083,ALLOY)
@@ -149,41 +151,51 @@ static func _furnace(p:P):
 			Shop.disk(p,Vector3(x,.675,.846*side),Z*side,.028,ALLOY,6)
 		# Flared ceramic flues, refractory bands, and orange throats.
 		var base:=Vector3(-.84,.77,.36*side)
-		Iron._drum(p,base,.68,.32,SOOT,.274)
-		Iron._drum(p,base+Y*.444,.126,.32,BRICK)
-		Iron._drum(p,base+Y*.57,.362,.259,INK,.207)
-		Iron._drum(p,base+Y*.72,.074,.253,STEEL,-1,6)
-		Iron._drum(p,base+Y*.92,.146,.239,OIL,.331)
-		Iron._drum(p,base+Y*1.066,.032,.265,SOOT,-1,6)
-		Shop.disk(p,base+Y*1.107,Y,.209,INK)
-		Shop.disk(p,base+Y*1.111,Y,.144,BRICK)
+		var start:=p.verts.size()
+		# Cast bells turn into a narrower return at the lip.
+		var lower:=p.ring(base.x,base.y,base.z,.305,.305,10)
+		for row in [[.406,.271,SOOT],[.431,.288,STEEL],[.546,.288,BRICK],
+				[.592,.234,SOOT],[.917,.184,INK],[1.026,.265,OIL],
+				[1.075,.265,STEEL],[1.076,.205,SOOT],[1.013,.199,INK]]:
+			var upper:=p.ring(base.x,base.y+row[0],base.z,row[1],row[1],10)
+			p.band(lower,upper,row[2])
+			lower=upper
+		p.cap(lower,BRICK)
 		for i in 3:
-			var foot := base+Y*1.119+X*(i-1)*.091
-			p.box(foot,Vector3(.027,.031,.367),OIL)
+			var foot := base+Y*1.038+X*(i-1)*.089
+			p.box(foot,Vector3(.021,.023,.357),OIL)
+		Works.turning_radius(p,start,base,Works.BOSS_SIZE.z)
 		# Manifold feeding the blower from the undercarriage.
 		var bend:=Vector3(-.46,.964,z)
-		Iron._shaft(p,bend,bend+X*.754,.108,TANGERINE)
+		Works.tube(p,bend,bend+X*.754,.081,SEA)
 		for x in [.137,.669]:
 			Iron._shaft(p,bend+X*x,bend+X*(x+.067),.126,ALLOY, -1, 6)
+		# The catwalk wraps around the heat exchanger. A short rail
+		# leaves the service hatch accessible when the side panels drop.
+		var rear:=Vector3(-1.124,.749,.724*side)
+		var front:=rear+.431*X
+		for post:Vector3 in [rear,front]:
+			Works.tube(p,post,post+.338*Y,.017,STEEL,5)
+		Works.tube(p,rear+.338*Y,front+.338*Y,.018,ALLOY,5)
+		Works.tube(p,rear+.211*Y,front+.211*Y,.014,OIL,5)
 		# Faded cabs carry the same stencil as the depot drums.
 		p.box(Vector3(.439,.917,.413*side),Vector3(.382,.234,.042),SOOT)
 		Shop.seal(p,Vector3(.44,.927,.436*side),Z*side,Y,.113)
 		p.box(Vector3(.325,1.18,.398*side),Vector3(.122,.29,.055),BRICK)
-		p.box(Vector3(.706,1.18,.398*side),Vector3(.059,.29,.055),SOOT)
-		Iron._shaft(p,bend,bend+Vector3(-.226,.171,0),.109,BRICK)
+		Iron._brace(p,Vector3(.724,1.06,.376*side),Vector3(.636,1.335,.364*side),.047,SOOT)
+		Works.tube(p,bend,bend+Vector3(-.226,.171,0),.084,SEA)
 	p.box(Vector3(-.18,1.034,0),Vector3(.87,.531,.96),INK)
 	p.box(Vector3(-.159,1.33,0),Vector3(.661,.154,.887),SOOT)
 	for i in 4:
 		p.box(Vector3(-.4+.16*i,1.415,0),Vector3(.074,.038,.667),HOT)
 	# A red, forward-raked cabin and its sun visor.
 	p.box(Vector3(.491,.912,0),Vector3(.613,.298,.817),BRICK)
-	p.box(Vector3(.46,1.184,0),Vector3(.547,.288,.743),INK)
-	p.box(Vector3(.467,1.242,0),Vector3(.559,.093,.773),GLASS)
-	p.box(Vector3(.433,1.389,0),Vector3(.747,.131,.921),BRICK)
+	Works.screen(p,Vector3(.472,1.185,0),Vector3(.574,.295,.741),.084,BRICK)
+	Works.press(p,Vector3(.433,1.389,0),Vector3(.747,.131,.921),BRICK,.041)
 	p.box(Vector3(.679,1.456,0),Vector3(.089,.024,.921),IVORY)
-	p.box(Vector3(.281,1.452,0),Vector3(.195,.035,.45),IVORY)
-	p.box(Vector3(.531,1.475,0),Vector3(.129,.052,.733),SOOT)
-	p.box(Vector3(.744,1.194,.116),Vector3(.057,.267,.062),BRICK)
+	p.box(Vector3(.29,1.452,0),Vector3(.316,.035,.59),SEA)
+	p.box(Vector3(.531,1.461,0),Vector3(.079,.036,.613),SOOT)
+	Shop.seal(p,Vector3(.32,1.473,0),Y,X,.119)
 	Shop.wear(p,Vector3(.785,1.457,.437),-X*.14,-Z*.226,SOOT)
 	Shop.wear(p,Vector3(.204,1.472,.203),X*.147,-Z*.201,STEEL)
 	Shop.wear(p,Vector3(.714,1.471,-.39),-X*.072,Z*.221,OIL)
@@ -198,17 +210,17 @@ static func _furnace(p:P):
 static func _comb(p:P):
 	for side in [-1,1]:
 		var joint:Vector3=Z*.596*side
-		Iron._shaft(p,joint-Z*.086,joint+Z*.086,.137,GOLD)
+		Iron._shaft(p,joint-Z*.086,joint+Z*.086,.098,STEEL,-1,6)
 		Iron._brace(p,joint,joint+Vector3(.602,-.104,0),.121,OIL)
 	p.box(Vector3(.586,.072,0),Vector3(.186,.409,1.69),SOOT)
-	p.box(Vector3(.624,.285,0),Vector3(.222,.111,1.74),HOT)
+	Works.press(p,Vector3(.624,.285,0),Vector3(.222,.111,1.74),HOT,.031)
 	Shop.wear(p,Vector3(.724,.342,.837),-Z*.483,-X*.153,SOOT)
 	Shop.wear(p,Vector3(.736,.331,-.551),Z*.261,-Y*.087,OIL)
 	Shop.wear(p,Vector3(.538,.342,-.762),Z*.312,X*.093,STEEL)
 	for i in 7:
 		var at:=Vector3(.622,-.024,(i-3)*.244)
 		Iron._brace(p,at,at+Vector3(.176,-.279,0),.137,ALLOY if i%3==0 else STEEL)
-		p.box(at+Vector3(.192,-.25,0),Vector3(.138,.078,.179),STEEL if i==4 else ALLOY)
+		p.box(at+Vector3(.192,-.25,0),Vector3(.138,.058,.142),STEEL if i==4 else ALLOY)
 		Shop.disk(p,at+Vector3(.118,.068,0),X,.026,INK,5)
 
 static func _embers(p:P):
@@ -226,26 +238,36 @@ static func _switcher(p:P):
 	for side in [-1,1]:
 		for i in 3:
 			var at:=Vector3(-.944+.945*i,.29,.514*side)
-			Iron._shaft(p,at-Z*.151,at+Z*.151,.304,INK)
+			var start:=p.verts.size()
+			Iron._shaft(p,at-Z*.151,at+Z*.151,.291,INK,-1,12)
 			var out:Vector3 = Z*side
 			Shop.disk(p,at+out*.157,out,.221,OIL)
 			Shop.disk(p,at+out*.163,out,.141,STEEL)
 			Shop.disk(p,at+out*.169,out,.076,GOLD,6)
+			Works.turning_radius(p,start,at,Works.BOSS_SIZE.y)
 		p.box(Vector3(1.15,.687,.541*side),Vector3(.13,.112,.251),IVORY)
 	p.box(Vector3(0,.61,0),Vector3(2.512,.226,1.49),DEEP)
 	p.box(Vector3(.06,.758,0),Vector3(2.424,.1,1.394),GOLD)
 	# The magnet nests over a recessed carriage, ahead of the cab.
 	p.box(Vector3(.718,.821,0),Vector3(.963,.046,1.041),OIL)
+	# A pair of runner channels and ties recess into the magnet tray.
+	for side:float in [-1.,1.]:
+		p.box(Vector3(.728,.848,.319*side),Vector3(.879,.021,.042),STEEL)
+		var corner:=Vector3(.312,1.003,.648*side)
+		Works.tube(p,corner,corner+Y*.144,.016,STEEL)
+		Works.tube(p,corner+X*.602,corner+X*.602+Y*.144,.016,STEEL)
+		Works.tube(p,corner+Y*.144,corner+X*.602+Y*.144,.018,ALLOY)
+	for i in 4:
+		p.box(Vector3(.396+i*.212,.847,0),Vector3(.041,.015,.611),INK)
 	for z in [-.611,.611]:
 		p.box(Vector3(.697,.902,z),Vector3(.991,.21,.19),BLUE)
 		p.box(Vector3(.82,1.012,z),Vector3(.146,.029,.17),IVORY)
 	p.box(Vector3(-.506,.927,0),Vector3(1.413,.363,1.22),BLUE)
-	p.box(Vector3(-.416,1.174,0),Vector3(1.117,.322,1.16),INK)
-	p.box(Vector3(-.409,1.241,0),Vector3(1.122,.104,1.188),GLASS)
-	p.box(Vector3(-.439,1.396,0),Vector3(1.237,.13,1.32),BLUE)
+	Works.screen(p,Vector3(-.393,1.194,0),Vector3(1.131,.287,1.173),.137,DEEP)
+	Works.press(p,Vector3(-.439,1.396,0),Vector3(1.237,.13,1.32),BLUE,.043)
 	# Folded boarding step, inspection door and a reclaimed sheet visor.
 	for side:float in [-1.,1.]:
-		for x in [-.846,-.573,.074]:
+		for x in [-.72,-.232]:
 			p.box(Vector3(x,1.208,.586*side),Vector3(.061,.271,.064),DEEP)
 		p.box(Vector3(.012,.951,.627*side),Vector3(.273,.238,.059),STEEL if side<0 else DEEP)
 		Shop.seal(p,Vector3(.013,.959,.66*side),Z*side,Y,.105)
@@ -253,7 +275,7 @@ static func _switcher(p:P):
 		Shop.wear(p,Vector3(.941,.692,.747*side),-X*.273,-Y*.121,OIL)
 		Shop.wear(p,Vector3(-.202,1.461,.662*side),-X*.273,-Y*.085,STEEL)
 	p.box(Vector3(-.174,1.471,.163),Vector3(.514,.046,.273),DEEP)
-	p.box(Vector3(.122,1.219,.224),Vector3(.068,.31,.073),BLUE)
+	Shop.seal(p,Vector3(-.178,1.5,.162),Y,X,.143)
 	Shop.wear(p,Vector3(-.914,1.517,.476),X*.419,-Z*.131,BRICK)
 	Shop.wear(p,Vector3(-.778,1.517,-.488),X*.213,Z*.093,STEEL)
 	for z in [-.444,.444]:
@@ -276,14 +298,14 @@ static func _truss(p:P):
 	for z in [-.114,.114]:
 		var start:=Vector3(-.184,.223,z)
 		var end:Vector3=Jack.TIP+Z*z
-		Iron._brace(p,start,end,.086,INK)
-		Iron._brace(p,start+Y*.294,end+Y*.143,.119,GOLD)
+		Iron._brace(p,start,end,.061,INK)
+		Iron._brace(p,start+Y*.294,end+Y*.143,.071,GOLD)
 		for i in 6:
 			var a:=start.lerp(end,i/6.)+Y*(.294-.151*i/6.)*(i%2)
 			var b:=start.lerp(end,(i+1)/6.)+Y*(.294-.151*(i+1)/6.)*((i+1)%2)
-			Iron._brace(p,a,b,.082,GOLD)
+			Works.tube(p,a,b,.032,STEEL,4)
 		Iron._shaft(p,end,end+Z*signf(z)*.079,.154,INK)
-		Iron._shaft(p,end,end+Z*signf(z)*.091,.088,IVORY)
+		Shop.disk(p,end+Z*signf(z)*.091,Z*signf(z),.083,IVORY)
 	p.box(Vector3(-.263,.349,0),Vector3(.376,.448,.692),GOLD)
 	p.box(Vector3(-.273,.579,0),Vector3(.174,.033,.683),INK)
 	# The counterweight is stamped and bolted to a cracked flange.
@@ -292,14 +314,14 @@ static func _truss(p:P):
 		Shop.disk(p,Vector3(-.277,.323,.348*side),Z*side,.103,STEEL)
 		Shop.disk(p,Vector3(-.277,.323,.352*side),Z*side,.062,INK,6)
 	for i in 4:
-		var rung:=Vector3(.326*i+.217,.673+.124*i,0)
-		Iron._brace(p,rung-Z*.14,rung+Z*.14,.084,GOLD)
+		var rung:=Vector3(-.184,.517,0).lerp(Jack.TIP+Y*.143,.23+i*.201)
+		Works.tube(p,rung-Z*.14,rung+Z*.14,.034,GOLD,4)
 	for z in [-.125,.125]:
 		Iron._brace(p,Vector3(.873,.91,z),Vector3(1.201,1.038,z),.127,INK)
 
 static func _magnet(p:P):
 	for z in [-.073,.073]:
-		Iron._shaft(p,Z*z,Z*z-Y*.533,.029,INK,-1,5)
+		Works.tube(p,Z*z,Z*z-Y*.533,.023,INK,5)
 		for x in [-.257,.257]:
 			Iron._brace(p,Z*z-Y*.39,Vector3(x,-.625,2.*z),.045,STEEL)
 	Iron._drum(p,-Y*.809,.225,.447,DEEP,.313,12)
@@ -308,7 +330,7 @@ static func _magnet(p:P):
 	Iron._drum(p,-Y*.589,.082,.166,BLUE)
 	for i in 6:
 		var at:=X.rotated(Y,i*TAU/6)
-		Iron._brace(p,at*.407-Y*.781,at*.262-Y*.606,.079,INK)
+		Works.tube(p,at*.407-Y*.781,at*.262-Y*.606,.043,INK,4)
 
 static func _induction(p:P):
 	Iron._drum(p,Vector3.ZERO,.099,.475,Color("f0b551"),.423,12)
@@ -320,7 +342,8 @@ static func _shoe(p:P):
 	p.box(Vector3(0,.008,-.206),Vector3(1.229,.129,.433),STEEL)
 	p.box(Vector3.ZERO,Vector3(1.701,.172,.242),INK)
 	for i in 5:
-		p.box(Vector3((i-2)*.265,.054,.019),Vector3(.138,.129,.249),GOLD,.388)
+		var a:=Vector3((i-2)*.265,-.072,.123)
+		p.quad(a,a+X*.109,a+X*.203+Y*.145,a+X*.095+Y*.145,GOLD)
 	for x in [-.79,.79]:
 		Iron._drum(p,Vector3(x,-.213,0),.371,.126,GOLD)
 		p.box(Vector3(x,-.229,0),Vector3(.302,.121,.231),INK)
@@ -361,7 +384,7 @@ class Tender extends Machine:
 		for i in floats.size():
 			var side:=1 if i==0 else -1
 			var pontoon:=floats[i]
-			pontoon.position=Vector3(0,.541-.283*t,(.39+.222*t)*side)
+			pontoon.position=Vector3(0,.397-.213*t,(.307+.3*t)*side)
 			pontoon.rotation.x=-.93*(1.-t)
 			pontoon.scale=Vector3(1.,.57+.43*t,.694+.306*t)
 
@@ -371,7 +394,9 @@ func _tug() -> Tug:
 	rig.lantern=shop._part(rig,"Searchlight",Vector3(-.034,1.914,0),_searchlight)
 	rig.lens=shop._part(rig.lantern,"Lamp",Vector3(.248,0,0),_beam,"",true)
 	for side in [-1,1]:
-		rig.winches.append(shop._part(rig,"Capstan"+str(side),Vector3(.683,.797,.328*side),_capstan))
+		var winch:=shop._part(rig,"Capstan"+str(side),Vector3(.719,.797,.328*side),_capstan)
+		winch.scale.x=Works.BOSS_SIZE.z
+		rig.winches.append(winch)
 	rig.advance({"warning":0,"rush":0},.4,.5)
 	return rig
 
@@ -406,11 +431,13 @@ static func _wheelhouse(p:P):
 		# Deep tyre pockets and rubbing strakes around the gunwale.
 		for i in 3:
 			var at:=Vector3(-.847+i*.825,.298,.517*side)
-			Iron._shaft(p,at-Z*.157,at+Z*.157,.308,INK)
+			var start:=p.verts.size()
+			Iron._shaft(p,at-Z*.157,at+Z*.157,.301,INK,-1,12)
 			var out:Vector3 = Z*side
 			Shop.disk(p,at+out*.164,out,.194,OIL)
 			Shop.disk(p,at+out*.17,out,.121,STEEL)
 			Shop.disk(p,at+out*.174,out,.062,PETROL,6)
+			Works.turning_radius(p,start,at,Works.BOSS_SIZE.y)
 		p.box(Vector3(-.091,.691,.687*side),Vector3(1.96,.094,.112),IVORY)
 		p.box(Vector3(-.184,.856,.642*side),Vector3(1.69,.126,.117),SEA)
 		Shop.wear(p,Vector3(.853,.735,.746*side),-X*.371,-Y*.084,BRICK)
@@ -419,12 +446,18 @@ static func _wheelhouse(p:P):
 		for i in 4:
 			p.box(Vector3(.381-.296*i,.856,.703*side),Vector3(.135,.058,.019),PETROL)
 		# Each funnel carries the bright orange flood-service band.
+		var flue_start:=p.verts.size()
 		var foot:=Vector3(-.923,.786,.426*side)
-		Iron._drum(p,foot,.464,.181,INK)
-		Iron._drum(p,foot+Y*.46,.216,.188,TANGERINE)
-		Iron._drum(p,foot+Y*.666,.093,.19,IVORY)
-		Iron._drum(p,foot+Y*.756,.111,.184,INK)
+		Works.tube(p,foot,foot+.464*Y,.161,INK,12)
+		Works.tube(p,foot+Y*.46,foot+Y*.676,.169,TANGERINE,12)
+		Works.tube(p,foot+Y*.666,foot+Y*.759,.17,IVORY,12)
+		Works.collar(p,foot+Y*.756,.111,.164,INK,12)
 		Shop.disk(p,foot+Y*.87,Y,.138,OIL)
+		Works.turning_radius(p,flue_start,foot,Works.BOSS_SIZE.z)
+		# Short chafe guards on the gunwales wear through to the iron.
+		var guard:=Vector3(.412,.817,.681*side)
+		Works.tube(p,guard,guard+X*.434,.045,INK,6)
+		Works.tube(p,guard+X*.422,guard+X*.714-Z*.176*side,.045,OIL,6)
 		# A half-height guard rail hangs off the deck.
 		for x in [-.62,.265]:
 			Iron._brace(p,Vector3(x,.825,.655*side),Vector3(x,1.045,.655*side),.036,STEEL)
@@ -439,14 +472,13 @@ static func _wheelhouse(p:P):
 	# High wheelhouse with a wrapped strip of forward-leaning glazing.
 	p.box(Vector3(-.257,.945,0),Vector3(.991,.335,1.046),SEA)
 	p.box(Vector3(-.213,1.135,0),Vector3(1.013,.143,1.133),IVORY)
-	p.box(Vector3(-.211,1.299,0),Vector3(1.017,.217,1.1),INK)
-	p.box(Vector3(-.209,1.339,0),Vector3(1.036,.104,1.117),GLASS)
+	Works.screen(p,Vector3(-.229,1.291,0),Vector3(.904,.251,1.054),-.089,SEA)
 	for side in [-1,1]:
 		for x in [-.593,-.264,.191]:
 			p.box(Vector3(x,1.304,.563*side),Vector3(.068,.254,.056),SEA)
-		p.box(Vector3(.304,1.304,.236*side),Vector3(.053,.236,.069),IVORY)
-	p.box(Vector3(-.173,1.467,0),Vector3(1.108,.129,1.296),IVORY)
-	p.box(Vector3(-.195,1.554,0),Vector3(.974,.088,1.157),TANGERINE)
+		Iron._brace(p,Vector3(.246,1.198,.223*side),Vector3(.327,1.414,.223*side),.036,IVORY)
+	Works.press(p,Vector3(-.173,1.467,0),Vector3(1.108,.129,1.296),IVORY,.039)
+	Works.press(p,Vector3(-.195,1.554,0),Vector3(.974,.088,1.157),TANGERINE,.032)
 	p.box(Vector3(-.437,1.605,0),Vector3(.157,.043,1.098),IVORY)
 	Shop.wear(p,Vector3(-.481,1.628,.53),X*.101,-Z*.265,OIL)
 	Shop.wear(p,Vector3(.245,1.602,.23),-X*.13,Z*.279,BRICK)
@@ -459,7 +491,7 @@ static func _wheelhouse(p:P):
 		Iron._drum(p,at,.097,.101,PETROL)
 		Iron._drum(p,at+Y*.081,.072,.078,GOLD)
 		var stern:=Vector3(-1.242,.601,.22*side)
-		Iron._rim(p,stern,X,.151,.087,INK)
+		Works.rim(p,stern,-X,.151,.075,INK)
 		Iron._brace(p,stern+Y*.108,stern+Y*.296+X*.077,.049,ALLOY)
 	p.box(Vector3(-.203,1.631,0),Vector3(.513,.117,.482),PETROL)
 	Iron._drum(p,Vector3(-.034,1.58,0),.287,.117,ALLOY)
@@ -467,10 +499,10 @@ static func _wheelhouse(p:P):
 	p.box(Vector3(1.281,.569,0),Vector3(.061,.098,.536),GOLD)
 
 static func _searchlight(p:P):
-	Iron._shaft(p,-X*.251,X*.134,.161,SEA,.223)
-	Iron._shaft(p,-X*.128,X*.021,.205,GOLD)
-	Iron._shaft(p,X*.128,X*.231,.237,INK)
-	Iron._shaft(p,X*.219,X*.242,.184,IVORY)
+	Iron._shaft(p,-X*.183,X*.129,.146,SEA,.196,12)
+	Works.tube(p,-X*.103,X*.021,.183,STEEL,12)
+	Iron._shaft(p,X*.128,X*.231,.199,INK,-1,12)
+	Shop.disk(p,X*.237,X,.164,IVORY,12)
 	for side in [-1,1]:
 		Iron._brace(p,Vector3(0,-.193,0),Vector3(0,0,.192*side),.069,STEEL)
 		Iron._shaft(p,Z*.164*side,Z*.251*side,.079,TANGERINE)
@@ -482,62 +514,62 @@ static func _beam(p:P):
 static func _capstan(p:P):
 	Iron._drum(p,Vector3.ZERO,.066,.272,INK)
 	Iron._drum(p,Y*.054,.196,.201,OIL)
-	for i in 3: Iron._drum(p,Y*(.076+i*.064),.042,.218,ALLOY)
+	for i in 3: Works.tube(p,Y*(.076+i*.064),Y*(.114+i*.064),.218,ALLOY,12)
 	Iron._drum(p,Y*.242,.092,.278,TANGERINE)
-	Iron._drum(p,Y*.324,.079,.141,INK)
+	Works.collar(p,Y*.324,.079,.141,INK,8)
 	Iron._drum(p,Y*.386,.042,.091,GOLD,-1,6)
 	for side in [-1,1]:
 		p.box(Vector3(.196*side,.342,0),Vector3(.126,.038,.123),IVORY)
 
 static func _skiff(p:P):
-	var keel:=_chine(Y*.182,.753,.311,.099)
-	var deck:=_chine(Y*.517,.898,.427,.097)
-	p.band(keel,deck,INDIGO)
+	var keel:=_chine(Y*.148,.783,.229,.111)
+	var boot:=_chine(Y*.281,.854,.303,.091)
+	var deck:=_chine(Y*.393,.908,.341,.093)
+	p.band(keel,boot,INDIGO)
+	p.band(boot,deck,SEA)
 	p.cap(deck,IVORY)
-	p.box(Vector3(-.377,.56,0),Vector3(.83,.165,.761),TANGERINE)
-	p.box(Vector3(-.39,.647,0),Vector3(.723,.062,.643),INDIGO)
-	p.box(Vector3(.324,.606,0),Vector3(.714,.158,.669),TANGERINE)
-	p.box(Vector3(.274,.747,0),Vector3(.586,.219,.656),INK)
-	p.box(Vector3(.282,.782,0),Vector3(.603,.068,.665),GLASS)
-	p.box(Vector3(.253,.88,0),Vector3(.677,.115,.697),IVORY)
-	p.box(Vector3(.098,.958,0),Vector3(.139,.048,.582),TANGERINE)
-	p.box(Vector3(.454,.921,.11),Vector3(.218,.048,.29),PETROL)
-	p.box(Vector3(.419,.943,.121),Vector3(.174,.038,.212),STEEL)
-	p.box(Vector3(.579,.767,-.078),Vector3(.051,.19,.053),PETROL)
-	Shop.wear(p,Vector3(.598,.94,-.288),-X*.154,Z*.167,SOOT)
-	Shop.wear(p,Vector3(.161,.985,.255),-X*.094,-Z*.128,PETROL)
+	Works.press(p,Vector3(-.367,.419,0),Vector3(.833,.121,.576),TANGERINE,.019)
+	p.box(Vector3(-.403,.494,0),Vector3(.651,.036,.483),INDIGO)
+	Works.press(p,Vector3(.332,.469,0),Vector3(.587,.17,.538),TANGERINE,.033)
+	Works.screen(p,Vector3(.299,.616,0),Vector3(.536,.19,.519),.129,PETROL)
+	Works.press(p,Vector3(.229,.717,0),Vector3(.541,.055,.551),IVORY,.022)
+	p.box(Vector3(.103,.748,0),Vector3(.126,.009,.494),TANGERINE)
+	p.box(Vector3(.328,.755,.12),Vector3(.157,.027,.165),PETROL)
+	p.box(Vector3(.327,.769,.119),Vector3(.122,.022,.131),STEEL)
+	Shop.wear(p,Vector3(.458,.747,-.219),-X*.124,Z*.148,SOOT)
+	Shop.seal(p,Vector3(.293,.748,-.094),Y,X,.108)
 	for side:float in [-1.,1.]:
-		p.box(Vector3(.061,.786,.316*side),Vector3(.077,.164,.051),INDIGO)
-		p.box(Vector3(.673,.673,.278*side),Vector3(.068,.207,.085),INK)
-	Shop.seal(p,Vector3(.241,.944,-.037),Y,X,.071)
-	for side in [-1,1]:
-		p.box(Vector3(.844,.666,.131*side),Vector3(.139,.11,.114),IVORY)
-		p.box(Vector3(-.884,.516,.203*side),Vector3(.091,.116,.135),BRICK)
-		p.box(Vector3(.409,.742,.323*side),Vector3(.066,.227,.065),INDIGO)
-	# A four-band flotation ring on the rear equipment locker.
-	var center:=Vector3(-.438,.744,0)
-	Iron._rim(p,center,Y,.239,.131,TANGERINE)
-	for i in 4:
-		var axis:=X.rotated(Y,i*PI*.5)
-		Iron._brace(p,center+axis*.159,center+axis*.317,.149,IVORY)
+		p.box(Vector3(.137,.615,.251*side),Vector3(.031,.182,.025),PETROL)
+		p.box(Vector3(.821,.487,.122*side),Vector3(.082,.073,.091),IVORY)
+		p.box(Vector3(-.894,.386,.175*side),Vector3(.051,.063,.077),BRICK)
+		# Low stainless spray rail on the after deck.
+		var a:=Vector3(-.743,.456,.264*side)
+		var b:=a+.612*X
+		Works.tube(p,a,a+.122*Y,.013,STEEL,5)
+		Works.tube(p,b,b+.122*Y,.013,STEEL,5)
+		Works.tube(p,a+.122*Y,b+.122*Y,.014,ALLOY,5)
+	# Segmented life belt lashed to the service locker.
+	var center:=Vector3(-.407,.524,0)
+	var low:=p.ring(center.x,center.y,0,.222,.222,20)
+	var high:=p.ring(center.x,center.y+.062,0,.214,.214,20)
+	var inner:=p.ring(center.x,center.y+.071,0,.133,.133,20)
+	for i in 20:
+		var paint:=IVORY if i%5==1 else TANGERINE
+		p.quad(low[i-1],low[i],high[i],high[i-1],paint)
+		p.quad(high[i-1],high[i],inner[i],inner[i-1],paint)
+		p.quad(inner[i-1],inner[i],inner[i]-Y*.071,inner[i-1]-Y*.071,paint)
 
 static func _axles(p:P):
-	for x in [-.523,.549]:
-		for side in [-1,1]:
-			var at:=Vector3(x,.219,.351*side)
-			Iron._shaft(p,at-Z*.123,at+Z*.123,.229,INK)
-			var out:Vector3 = Z*side
-			Shop.disk(p,at+out*.13,out,.152,OIL)
-			Shop.disk(p,at+out*.138,out,.092,STEEL)
+	for x in [-.551,.569]:
+		for side:float in [-1.,1.]:
+			Works.wheel(p,Vector3(x,.159,0),side,.161,.19,.351,STEEL,10)
 
 static func _pontoon(p:P):
-	Iron._shaft(p,-X*.679,X*.679,.223,INDIGO)
-	for side in [-1,1]:
-		Iron._shaft(p,X*.673*side,X*.888*side,.219,INK,.116)
-		Iron._shaft(p,X*.41*side,X*.539*side,.234,TANGERINE)
-		p.box(Vector3(.342*side,.143,-.147),Vector3(.116,.105,.283),ALLOY)
-	p.box(Vector3(0,.203,0),Vector3(.641,.065,.116),IVORY)
-	Shop.wear(p,Vector3(.307,.237,.043),-X*.19,-Z*.096,INDIGO)
-	Shop.wear(p,Vector3(-.185,.237,-.051),-X*.117,Z*.079,STEEL)
-	p.box(Vector3(-.101,.036,.211),Vector3(.233,.095,.041),OIL,.015)
-	p.box(Vector3(0,.119,.184),Vector3(.599,.071,.035),SEA)
+	Works.tube(p,-X*.647,X*.647,.147,INDIGO,12)
+	for side:float in [-1.,1.]:
+		Iron._shaft(p,X*.643*side,X*.857*side,.148,INK,.073,10)
+		Works.tube(p,X*.399*side,X*.476*side,.153,TANGERINE,10)
+		p.box(Vector3(.319*side,.072,-.206),Vector3(.059,.046,.35),ALLOY)
+	p.box(Vector3(0,.139,0),Vector3(.627,.038,.071),IVORY)
+	Shop.wear(p,Vector3(.295,.162,.032),-X*.162,-Z*.057,INDIGO)
+	p.box(Vector3(-.101,.014,.143),Vector3(.194,.063,.021),OIL)

@@ -1,8 +1,9 @@
 extends Node3D
 ## Low Tide Works. Each storm channel follows the same road samples and
 ## outward normal as its Tender. The ordinary running lane stays dry.
+const Wear := preload("res://src/asphalt.gd")
 const MapDef:=preload("res://src/map.gd")
-const Batch:=preload("res://src/quarry_mesh.gd")
+const Batch:=preload("res://src/fieldworks.gd")
 const Signs:=preload("res://src/soft_ground.gd")
 const Works:=preload("res://src/coast_works.gd")
 const Sea:=preload("res://src/coast_water.gdshader")
@@ -131,20 +132,22 @@ func _shore():
 				var w:=field.get_noise_2d(q.x*1.49,q.z*1.55)
 				var a:=X*.198
 				var c:=Z*.198
-				var tint:=cement.lightened(.137*w) if w>0 else cement.lerp(INK,-.236*w)
+				var cast_mix:=ink.lerp(cast,.452+.29*field.get_noise_2d(q.x,q.z))
+				var tint:=cast_mix.lerp(cement,.193).lerp(ballast,clampf(.28+field.get_noise_2d(q.x*.53,q.z*.67+7.),.0,.65))
+				tint=tint.lightened(.081*w) if w>0 else tint.lerp(INK,-.147*w)
 				b.quad(q-a-c,q+a-c,q+a+c,q-a+c,tint)
 				for corner in 6:
 					var at:=b.verts[-1-corner]
 					var wet:=field.get_noise_2d(at.x*1.49,at.z*1.55)
 					b.colors[-1-corner]=tint.lerp(HARD if wet>0 else INK,.558*absf(wet))
 			# Old bitumen seams in the breakwater and corner repairs on cracked slabs.
-			if (i+j*5)%11==3:
+			if rng.randf()<.087:
 				var patch:=p-X*.61+Z*.493+Y*.008
 				b.line(patch-X*.31,patch+X*.316,.343,BLACK)
 				b.line(patch-X*.286+Y*.003,patch+X*.286+Y*.003,.291,STEEL)
 				var rim:=patch-Z*.096+Y*.005
 				b.triangle(rim-X*.27,rim+X*.065,rim-X*.2+Z*.188,OXIDE)
-			if (j*13+i*7)%17<3:
+			if rng.randf()<.078:
 				var edge:=p-X*.643+Z*.541+Y*.004
 				b.line(edge-X*.292,edge+X*.292,.367,BLACK)
 				for k in 6:
@@ -157,7 +160,7 @@ func _shore():
 				var r:=rng.randf_range(.079,.337)
 				b.triangle(tip-d*r*.42,tip+d*r,tip+Z*r*.293,cement.lerp(HARD,.246))
 			if rng.randf()<.32:
-				_puddle(p+Y*.014,rng.randf_range(.362,1.087))
+				_puddle(p+Y*.014+X*rng.randf_range(-.57,.73)+Z*rng.randf_range(-.46,.513),rng.randf_range(.362,1.087))
 			if rng.randf()<.22:
 				var a:=p-Z*.748+X*.918+Y*.008
 				var tip:=a-X*rng.randf_range(.29,.67)+Z*rng.randf_range(.23,.78)
@@ -187,7 +190,7 @@ func _shore():
 func _asphalt():
 	var prev:Array[Vector3]=[]
 	var old:=Vector3.ZERO
-	var colors:=[INK,STEEL,BLACK,HARD,Color("39403f"),Color("212729"),Color("333935")]
+	var colors:=[INK,STEEL,BLACK,Color("8a9384"),Color("353d3d"),Color("2b3435"),Color("32383a")]
 	for i in map.road.size():
 		var p:=_at(map.road[i],map.rules.elevation(map,map.distances[i]))
 		var n:=Signs.edge(i,map.road)
@@ -197,7 +200,8 @@ func _asphalt():
 			if absf(f)>1. and _inlet(i,f): h=DECK+.001
 			elif absf(f)>1.15: h=DECK
 			elif absf(f)>1.: h=.01
-			row.append(p+n*f+Y*h)
+			var jitter:=rng.randf_range(-.014,.014) if absf(f)>.82 else .0
+			row.append(p+n*(f+jitter)+Y*h)
 		if i:
 			for k in 14:
 				var index:=mini(k,13-k)
@@ -205,11 +209,11 @@ func _asphalt():
 				if index==2 and i%6<3: tint=Color("a08656")
 				if index==3 and i%14==3: tint=STEEL
 				if index>=4: tint=tint.darkened(.081*sin(i*.28+k*1.19))
-				b.quad(prev[k],row[k],row[k+1],prev[k+1],tint)
+				Wear.panel(b,prev[k],row[k],row[k+1],prev[k+1],tint)
 			var q:=p+Y*.035
 			var a:=old+Y*.035
 			if fmod(map.distances[i],1.49)<.76:
-				b.line(a,q,.082,Color("cfaf69"))
+				Wear.stripe(b,a,q,.082,Color("cfaf69"))
 			for side in [-1.,1.]:
 				var chip:Vector3=q+n*side*rng.randf_range(.4,.77)
 				b.line(chip,chip+Y.cross(n)*rng.randf_range(.081,.20),.04,STEEL if i%3 else INK)
@@ -227,7 +231,7 @@ func _asphalt():
 		var q:=_at(map.road[i],.05)
 		var n:=Signs.edge(i,map.road)
 		for side in [-1,1]:
-			b.line(q,q-Y.cross(n)*.39+n*side*.53,.113,SAFE)
+			Wear.stripe(b,q,q-Y.cross(n)*.39+n*side*.53,.113,SAFE)
 	var at:=_at(map.road[-1],.049)
 	var end:=Signs.edge(map.road.size()-1,map.road)
 	for j in 2:
@@ -335,14 +339,26 @@ func _station():
 	works.build(b,glow,machine)
 
 func _puddle(p:Vector3,r:float):
-	var edge:=b.ring(p.x,p.y,p.z,r,.388*r,12)
+	var bank:=X.rotated(Y,rng.randf_range(-.82,.591))*r
+	var side:=bank.cross(Y)*rng.randf_range(.178,.612)
+	var shift:=rng.randf_range(.0,TAU)
+	var edge:=PackedVector3Array()
+	for i in 19:
+		var theta:=TAU*i/19.+rng.randf_range(-.103,.103)
+		var extent:=.839+.198*cos(theta*3.+shift)+rng.randf_range(-.154,.142)
+		edge.append(p+(bank*cos(theta)+side*sin(theta))*extent)
 	for i in edge.size():
-		edge[i]=p+(edge[i]-p)*rng.randf_range(.614,1.093)
-	b.cap(edge,Color("2d4444"))
-	var shimmer:=Color("738780")
-	for i in 3:
-		var a:=p+X*(r*rng.randf_range(-.534,.139))+Z*(r*.138*(i-1))+Y*(.003+i*.001)
-		b.line(a,a+X*rng.randf_range(.044,r*.527),.041,shimmer)
+		var left:=edge[i]
+		var right:=edge[(i+1)%edge.size()]
+		var water:=Color("334442")
+		b.triangle(p,left,right,water)
+		b.colors[-2]=water.lerp(INK,.41)
+		b.colors[-1]=b.colors[-2]
+		if i%4==1:
+			b.triangle(left,left.lerp(right,.918),left.lerp(p,.193),Color("5f776f"))
+	for i in rng.randi_range(1,4):
+		var a:=p+bank*rng.randf_range(-.29,.12)+side*rng.randf_range(-.31,.31)+Y*(.003+i*.001)
+		b.line(a,a+X*r*rng.randf_range(.08,.264),.028,Color("70837c"))
 
 func _rock(p:Vector3,width:float,height:float):
 	var angle:=rng.randf_range(-.76,.64)
@@ -356,7 +372,9 @@ func _rock(p:Vector3,width:float,height:float):
 		r=b.rim(p,width,width*.71,.272,angle)
 		high=b.rim(p+Y*height,width*.717,width*.568,.162,angle)
 	for i in high.size():
-		high[i].y+=.351*(high[i].x-p.x)
+		high[i]=p+(high[i]-p)*rng.randf_range(.764,1.113)
+		r[i]=p+(r[i]-p)*rng.randf_range(.798,1.126)
+		high[i].y+=.26*(high[i].x-p.x)
 	var body:=STEEL.lerp(INK,rng.randf_range(.147,.789))
 	b.band(r,high,INK)
 	b.cap(high,body)
@@ -365,7 +383,8 @@ func _rock(p:Vector3,width:float,height:float):
 func _rail(a:Vector3,z:Vector3):
 	var count:=ceili(a.distance_to(z)/.801)
 	for i in range(count+1):
-		var p:=a.lerp(z,float(i)/count)
+		var t:=(i+rng.randf_range(-.127,.162))/count if i>0 and i<count else float(i)/count
+		var p:=a.lerp(z,t)
 		# Square-section stanchions. Unpainted caps mark failed repairs.
 		b.box(p+Y*.28,Vector3(.073,.56,.073),OXIDE)
 		var cap:=p+Y*.563+Z*.039
@@ -381,8 +400,9 @@ func _span(a:Vector3,z:Vector3):
 	b.beam(a,z,.827,.233,BLACK)
 	for j in steps:
 		var p:=a.lerp(z,j/float(steps))
-		var top:=p+Y*.163
-		b.line(top+n*.389,top-n*.389,.276,STEEL if j%13 else COPPER)
+		var top:=p+Y*(.163+rng.randf_range(-.014,.008))
+		var tread:=STEEL.lerp(TIE,rng.randf_range(.0,.43)) if rng.randf()>.13 else COPPER
+		b.line(top+n*.389,top-n*.389,rng.randf_range(.258,.312),tread)
 		var rim:=top+a.direction_to(z)*.138
 		b.quad(rim+n*.389,rim-n*.389,rim-n*.389-Y*.05,rim+n*.389-Y*.05,INK)
 		if j%8==4:
@@ -421,7 +441,7 @@ func _coffers():
 	for side in [-1.,1.]:
 		for i in 57:
 			if (side<0 and i in range(8,18)) or (side>0 and i in range(22,33)): continue
-			var p:=Vector3(side*rng.randf_range(26.76,27.51),-.839,-12.642+i*.448)
+			var p:=Vector3(side*rng.randf_range(26.618,27.692),-.839,-12.642+i*.448+rng.randf_range(-.332,.379))
 			_rock(p,rng.randf_range(.38,.734),rng.randf_range(.453,.872))
 	# Access between the two offshore cranes.
 	_span(Vector3(-7.48,.121,-15.08),Vector3(3.32,.121,-15.08))
@@ -437,16 +457,37 @@ func _coffers():
 		b.pipe(high,end+Y*.538,.258,COPPER)
 		b.pipe(end-Y*1.204,end+Y*.651,.258,OXIDE)
 		for j in 3:
-			var p:=high.lerp(end+Y*.538,.128+.368*j)
+			var p:=high.lerp(end+Y*.538,.128+.368*j+rng.randf_range(-.077,.082))
 			b.pipe(p-Z*.082,p+Z*.082,.31,INK)
 			b.pipe(p-Z*.053,p+Z*.021,.326,HARD)
 		b.pipe(end+Y*.569,end+Y*.756,.311,STEEL)
 		b.pipe(end+Y*.724,end+Y*.86,.191,INK)
+	# The near piers are still worked. Rubber fenders hang at unequal
+	# heights on short straps below salvaged cable reels and a pump skid.
+	for post in [Vector3(-14.198,.0,15.61),Vector3(.622,.0,15.927),
+			Vector3(4.789,.0,15.124),Vector3(19.337,.0,15.642)]:
+		var tire:Vector3=post-Y*.266
+		for i in 14:
+			var a:=X.rotated(Z,TAU*i/14.)
+			var next:=X.rotated(Z,TAU*(i+1)/14.)
+			b.pipe(tire+a*.271,tire+next*.271,.097,BLACK,6)
+		b.beam(post+Y*.129-Z*.314,tire+Y*.212,.054,.05,TIE)
+	for row in [[-15.643,14.326,.414],[-15.456,15.207,.333],[3.654,15.864,.316],[20.521,14.877,.38]]:
+		var spindle:=Vector3(row[0],.054,row[1])
+		var radius:float=row[2]
+		b.pipe(spindle,spindle+Y*.511,radius*.814,INK,12)
+		for h in [.0,.48]:
+			b.pipe(spindle+Y*h,spindle+Y*(h+.057),radius,TIE if h==.0 else COPPER,12)
+		b.pipe(spindle+Y*.531,spindle+Y*.576,.123,INK,8)
+		b.pipe(spindle+Y*.573,spindle+Y*.588,.056,STEEL,8)
+	b.pump_motor(Vector3(2.886,.01,13.614))
+	b.lead(Vector3(3.154,.318,13.88),Vector3(3.651,.366,15.874),.238,.039)
+	b.fence(Vector3(19.994,.014,13.017),Vector3(22.521,.016,13.14),2)
 	# Mooring buffers, old concrete breakwaters and flush navigation lights.
 	for side in [-1.,1.]:
 		var sign_z:=float(side)
 		for i in 62:
-			var p:=Vector3(-26.108+i*.856,-.37,sign_z*12.72)
+			var p:=Vector3(-26.108+i*.856,-.37+rng.randf_range(-.024,.018),sign_z*12.72+rng.randf_range(-.082,.047))
 			b.box(p,Vector3(.819,.662,.296),INK if i%5 else STEEL)
 			var cap:=p+Y*.39
 			b.line(cap-X*.414,cap+X*.414,.337,STEEL)
