@@ -16,3 +16,24 @@ Wave 9, Dust ceiling. Standard tilt, 165% Play, tick 3804. Each cell covers 120 
 The geometry tests check the two stretches of asphalt, the six service approaches, and a minimum 1.45 m from each road centreline to raised valve hardware. The effects test checks the curved wake and clamps it at launch.
 
 The action is unchanged. Both replays have the same state hash, `7bbcd39684e408b75c5ffa83132bddb86256fbd8baaca085922d6949d2ce426e`, with 26 vehicles and 12 water. The camera and output resolution match the grid. These frames isolate the road and grid fixes, before the crew paint and receiving stands. The original forty inspection images remain in place.
+
+## Check by cell
+
+Each link opens the original on the left and the fix on the right. The four-pixel gutter is the only added material. [The crop tool](../../../test/grid_pairs.gd) reloads each saved pair and checks both halves against their 1920 × 1080 sources. Open at actual size to inspect the surface detail.
+
+| Finding | Native pairs |
+| --- | --- |
+| Stray booms | [NW C7](NW-B6-D8.png) · [NW D3–4](NW-C2-E5.png) · [NW H10](NW-G9-I11.png) · [NW G15–16](NW-F14-H16.png) · [SE F4–5](SE-E3-G6.png) · [SE E13–14](SE-D12-F15.png) |
+| Apparent post | [SE D4, at the east edge of the box](SE-C3-E5.png) |
+| Apparent pedestrian | [NW G14, on the left of the centre stripe](NW-F13-H15.png) |
+| Altitude | [NW D11–E12, including the shadow on the far side of the road](NW-D10-G13.png) |
+| Rock faces | [North rim](NW-A3-A6.png) · [South rim](SE-I11-I14.png) |
+| Buried main | [SE H6, below the queue](SE-G5-I7.png) |
+
+![Stain beside the centre stripe and the approach to the lift pump](NW-F13-H15.png)
+
+![Shutoff wheel at the buried main](SE-G5-I7.png)
+
+```sh
+godot --headless -s test/grid_pairs.gd -- deadwater pass NW:B6-D8 NW:C2-E5 NW:G9-I11 NW:F14-H16 SE:E3-G6 SE:D12-F15 SE:C3-E5 NW:F13-H15 NW:D10-G13 NW:A3-A6 SE:I11-I14 SE:G5-I7
+```
