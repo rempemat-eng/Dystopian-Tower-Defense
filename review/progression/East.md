@@ -1,6 +1,6 @@
 # Eastern dispatches · stops 05 to 08
 
-Twenty-four complete shifts with no training fitted. Each pair tests the default six crews first, then a different legal order. These are automated runs. A controller can act every 0.1 simulated second, which makes these much faster at winding, salvaging and diverting steam than a new player would be. Human difficulty still needs testing.
+Twenty-seven complete shifts with no training fitted. Each pair tests the default six crews first, then a different legal order. A third ticket sells the starter at Dry Dock 12. These are automated runs. A controller can act every 0.1 simulated second, which makes these much faster at winding, salvaging and diverting steam than a new player would be. Human difficulty still needs testing.
 
 **Each cell shows stock / scrap at the end of that dispatch.** Stock is water on the first two roads, diesel at the dock and heating oil at the boilers. The last cell includes final receipts and there is no post-victory spending. Seconds count moving time only.
 
@@ -39,10 +39,13 @@ Twenty-four complete shifts with no training fitted. Each pair tests the default
 |---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|---:|
 | dock | Relief | Floats | 20/126 | 20/87 | 20/122 | 20/152 | 19/163 | 18/192 | 17/260 | 16/148 | 15/185 | 14/241 | won | 429 |
 | dock | Relief | Long quay | 20/55 | 20/103 | 20/113 | 20/202 | 19/169 | 18/162 | 17/242 | 16/245 | 15/314 | 14/167 | won | 402 |
+| dock | Relief | No Ratchet | 20/96 | 20/57 | 20/166 | 20/118 | 19/162 | 18/153 | 17/177 | 16/242 | 15/308 | 14/193 | won | 434 |
 | dock | Standard | Floats | 20/126 | 20/87 | 20/134 | 19/170 | 18/163 | 17/216 | 16/284 | 15/190 | 14/209 | 13/178 | won | 436 |
 | dock | Standard | Long quay | 20/55 | 20/103 | 20/119 | 19/208 | 18/181 | 17/174 | 16/236 | 15/118 | 14/326 | 13/203 | won | 405 |
+| dock | Standard | No Ratchet | 20/96 | 20/57 | 20/172 | 19/124 | 18/161 | 17/158 | 16/178 | 15/250 | 14/189 | 13/195 | won | 442 |
 | dock | Drought | Floats | 15/126 | 15/105 | 15/164 | 14/218 | 13/124 | 12/210 | 11/250 | 10/310 | 9/214 | 8/340 | won | 446 |
 | dock | Drought | Long quay | 15/55 | 15/121 | 15/155 | 14/119 | 13/156 | 12/180 | 11/232 | 10/262 | 9/247 | 8/248 | won | 412 |
+| dock | Drought | No Ratchet | 15/96 | 15/75 | 15/121 | 14/178 | 13/233 | 12/248 | 11/196 | 10/233 | 9/320 | 8/223 | won | 447 |
 
 ## The thaw line
 
@@ -64,7 +67,7 @@ Twenty-four complete shifts with no training fitted. Each pair tests the default
 
 ## Crew coverage
 
-**Only Ratchet stood on every winning road.** Each order kept the crew supplied on site. Long sight also travelled with every order, but Knock off never bought one. A crew on the six-place manifest can stay in reserve for the entire shift.
+**No crew stood on every winning road.** All 24 original orders kept the starting Ratchet and hired at least one more. The three extra dock runs remove it entirely. Long sight travelled with every order, but Knock off never bought one. A crew on the six-place manifest can stay in reserve for the entire shift.
 
 | Stop | Leave behind on the alternative | Carry instead |
 |---|---|---|
@@ -73,8 +76,12 @@ Twenty-four complete shifts with no training fitted. Each pair tests the default
 | Dry Dock 12 | Mooring post | Bottle rack |
 | The thaw line | Gritter | Pitch pot |
 
-All eight orders still rely on the initial Ratchet and both plans on each road use a local specialist. These runs establish winnability and placement differences. Testing a sold starter and trained crews would give stronger evidence on build variety.
+### Sell the starting watch on the quay
+
+Leave Ratchet off the manifest and bring Bottle rack. Sell the supplied Ratchet before the first wave. Put Long sight at its berth and use Pitch pot where Floats usually hires another Ratchet. Keep Checkweigher, Mooring post and Stovepipe in their original positions. Bottle rack stays in reserve. The order pays normal prices, counts the sale once and finishes with 14, 13 and 8 diesel respectively. Those are the same end stocks as Floats.
+
+Five of six exploratory Standard swaps cleared. Putting Pitch pot on the original berth and Stovepipe at the second site left 10 diesel after Last Draw and lost to the workshop. The replacement site matters. These swaps do not establish the same flexibility away from the dock.
 
 ## Reproduce
 
-Run `godot --headless -s test/frontier/line/east_runs.gd -- all all all detail` from the project root. Replace the three instances of `all` with a site key, a difficulty 0–2 and a plan 0–1 for a single shift. For example, `dock 2 0 detail` tests Floats on Drought. The runner checks the roster, scrap ledger and time limit on every recorded order. Adding `passive` turns off in-wave help for a separate comparison.
+Run `godot --headless -s test/frontier/line/east_runs.gd -- all all all detail` from the project root. Replace the three instances of `all` with a site key, a difficulty 0–2 and a plan 0–1 for a single shift. The dock also supports plan 2. For example, `dock 2 0 detail` tests Floats on Drought. Use `dock 2 2 detail` for the sold starter. The runner checks the roster, scrap ledger and time limit on every recorded order. Adding `passive` turns off in-wave help for a separate comparison.
