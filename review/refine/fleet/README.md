@@ -1,5 +1,7 @@
 # Dry Dock 12 · Steel under impact
 
+[The common instrument at all four campaign stores](gauges.md)
+
 The Floating workshop takes a direct hit beside the second weigh strip. At **45.50 seconds in wave ten**, its strike value is exactly 1. The old paint added the same strong light to the entire cab, tyres, deck, rails and trusses. The shipyard vehicles never supplied a shot direction, so the fallback plane treated every surface as facing the impact. This also affected the lock machinery, trial vehicles and trailer beds.
 
 | View | Before | After |
