@@ -52,12 +52,14 @@ func _init(layout:MapDef):
 	sides=map.equipment.sides
 
 func light(sun:DirectionalLight3D,camera:Camera3D):
-	sun.position=Vector3(-12.3,9.2,-1.8)
+	# Sun breaks under a squall from the seaward side. Light the visible
+	# cab faces, keep a cool fill under the approach and bridge deck.
+	sun.position=Vector3(-11.6,10.45,5.9)
 	sun.look_at(Vector3.ZERO)
-	sun.light_color=Color("ede8ce")
-	sun.light_energy=.99
-	camera.environment.ambient_light_color=Color("b2d2d5")
-	camera.environment.ambient_light_energy=.51
+	sun.light_color=Color("fff0d8")
+	sun.light_energy=1.11
+	camera.environment.ambient_light_color=Color("c8d7e1")
+	camera.environment.ambient_light_energy=.56
 
 var fixed_surface:MeshInstance3D
 
@@ -95,12 +97,15 @@ func _water(sheet:Batch,channel:bool) -> MeshInstance3D:
 	mat.set_shader_parameter("channel",channel)
 	# Match the linear vertex paint on the shore in Compatibility as well as
 	# the other renderers. Bake the ocean and flood-bank tints once per pool.
-	var ink:Color=map.palette.estuary.srgb_to_linear()
-	var deep:=ink*Color(.94,1.22,1.04) if channel else ink*Color(.51,.41,.52)
-	var crest:=ink*Color(4.3,3.84,3.15) if channel else ink*Color(2.07,2.07,2.07)
-	mat.set_shader_parameter("deep",deep)
-	mat.set_shader_parameter("crest",crest)
-	mat.set_shader_parameter("foam_colour",map.palette.foam.srgb_to_linear())
+	# Reserve the green of the incoming tide for the three playable banks.
+	# The distant sea and settling tanks pick up the slate sky instead.
+	var ink:Color=map.palette.estuary
+	var foam:Color=map.palette.foam
+	var deep:=ink.lerp(INK,.21) if channel else INK.lerp(ink,.28)
+	var crest:=ink.lerp(foam,.28) if channel else STEEL.lerp(ink,.46)
+	mat.set_shader_parameter("deep",deep.srgb_to_linear())
+	mat.set_shader_parameter("crest",crest.srgb_to_linear())
+	mat.set_shader_parameter("foam_colour",foam.lerp(crest,.38 if channel else .54).srgb_to_linear())
 	body.name="Pocket%d"%(pools.size()+1) if channel else "Sea"
 	body.material_override=mat
 	body.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -131,7 +136,7 @@ func _shore():
 	b.band(subbase,bank,INK)
 	var order:=Geometry2D.triangulate_polygon(border)
 	for t in range(0,order.size(),3):
-		b.triangle(bank[order[t]],bank[order[t+1]],bank[order[t+2]],ink)
+		b.triangle(bank[order[t]],bank[order[t+1]],bank[order[t+2]],ink.lerp(cast,.42).lerp(ballast,.16))
 	for j in 18:
 		for i in 28:
 			var p:=Vector3((i-13.5)*1.945,DECK+.004,(j-8.5)*1.554)
@@ -139,14 +144,18 @@ func _shore():
 			var cement:=ink.lerp(cast,clampf(.482+.327*field.get_noise_2dv(Vector2(p.x,p.z)),.1,.93))
 			cement=cement.lerp(ballast,clampf(.34+field.get_noise_2d(p.x*.61,p.z*.67+7.),0.,.89))
 			for k in 20:
-				var q:=p+X*(k%5-2)*.395+Z*(k/5-1.5)*.394
+				# The old 0.396 m faces overlapped adjacent slabs and flashed
+				# when panning. Share every corner, including across pours.
+				var u:=i*5+k%5
+				var v:=j*4+k/5
+				var a:=_slab(u,v)
+				var c:=_slab(u+1,v+1)
+				var q:=(a+c)*.5
 				var w:=field.get_noise_2d(q.x*1.49,q.z*1.55)
-				var a:=X*.198
-				var c:=Z*.198
 				var cast_mix:=ink.lerp(cast,.452+.29*field.get_noise_2d(q.x,q.z))
 				var tint:=cast_mix.lerp(cement,.193).lerp(ballast,clampf(.28+field.get_noise_2d(q.x*.53,q.z*.67+7.),.0,.65))
 				tint=tint.lightened(.081*w) if w>0 else tint.lerp(INK,-.147*w)
-				b.quad(q-a-c,q+a-c,q+a+c,q-a+c,tint)
+				b.quad(a,_slab(u+1,v),c,_slab(u,v+1),tint)
 				for corner in 6:
 					var at:=b.verts[-1-corner]
 					var wet:=field.get_noise_2d(at.x*1.49,at.z*1.55)
@@ -204,10 +213,15 @@ func _shore():
 	add_child(b.finish("PierEdges"))
 	b=inland
 
+static func _slab(i:int,j:int)->Vector3:
+	return Vector3((i-70)*(1.945/5.),DECK+.004,(j-36)*(1.554/4.))
+
 func _asphalt():
 	var prev:Array[Vector3]=[]
 	var old:=Vector3.ZERO
-	var colors:=[INK,STEEL,BLACK,Color("8a9384"),Color("353d3d"),Color("2b3435"),Color("32383a")]
+	# Wet slate shows the dark tyres and contact patch. Keep the centre
+	# cool behind the warm cabs and dim the fixed lamps beside the lane.
+	var colors:=[INK,STEEL,BLACK,Color("8a9384"),Color("444c51"),Color("3c454c"),Color("414950")]
 	for i in map.road.size():
 		var p:=_at(map.road[i],map.rules.elevation(map,map.distances[i]))
 		var n:=Signs.edge(i,map.road)
@@ -223,21 +237,22 @@ func _asphalt():
 			for k in 14:
 				var index:=mini(k,13-k)
 				var tint:Color=colors[index]
-				if index==2 and i%6<3: tint=Color("a08656")
+				if index==2 and i%6<3: tint=Color("89765b")
 				if index==3 and i%14==3: tint=STEEL
-				if index>=4: tint=tint.darkened(.081*sin(i*.28+k*1.19))
+				if index>=4: tint=tint.darkened(.042*sin(i*.28+k*1.19))
 				Wear.panel(b,prev[k],row[k],row[k+1],prev[k+1],tint)
 			var q:=p+Y*.035
 			var a:=old+Y*.035
-			if fmod(map.distances[i],1.49)<.76:
-				Wear.stripe(b,a,q,.082,Color("cfaf69"))
+			if fmod(map.distances[i],1.69)<.70:
+				Wear.stripe(b,a,q,.068,Color("b59664"))
 			for side in [-1.,1.]:
 				var chip:Vector3=q+n*side*rng.randf_range(.4,.77)
-				b.line(chip,chip+Y.cross(n)*rng.randf_range(.081,.20),.04,STEEL if i%3 else INK)
-				if i>13 and i%6==0 and not _inlet(i,side):
+				var tail:=chip+Y.cross(n)*rng.randf_range(.081,.20)
+				if i%4==1:b.line(chip,tail,.033,STEEL if i%3 else INK)
+				if i>13 and i%12==0 and not _inlet(i,side):
 					var lamp:Vector3=p+n*1.039*side
 					b.box(lamp+Y*.044,Vector3(.159,.054,.109),INK)
-					glow.line(lamp+Y*.081-X*.058,lamp+Y*.081+X*.058,.083,Color(BULB,.62))
+					glow.line(lamp+Y*.081-X*.058,lamp+Y*.081+X*.058,.083,Color(BULB,.42))
 		prev=row
 		old=p
 	# Keep debris on the lower deck and out of the air above the ramps.
@@ -369,12 +384,13 @@ func _puddle(p:Vector3,r:float):
 	for i in edge.size():
 		var left:=edge[i]
 		var right:=edge[(i+1)%edge.size()]
-		var water:=Color("334442")
+		var water:=Color("404e4e")
 		b.triangle(p,left,right,water)
-		b.colors[-2]=water.lerp(INK,.41)
+		b.colors[-2]=water.lerp(INK,.21)
 		b.colors[-1]=b.colors[-2]
 		if i%4==1:
-			b.triangle(left,left.lerp(right,.918),left.lerp(p,.193),Color("5f776f"))
+			var lip:=Y*.002
+			b.triangle(left+lip,left.lerp(right,.918)+lip,left.lerp(p,.193)+lip,Color("53605c"))
 	for i in rng.randi_range(1,4):
 		var a:=p+bank*rng.randf_range(-.29,.12)+side*rng.randf_range(-.31,.31)+Y*(.003+i*.001)
 		b.line(a,a+X*r*rng.randf_range(.08,.264),.028,Color("70837c"))
@@ -663,7 +679,7 @@ func _viaduct():
 			if i%2==0:b.beam(cur-Y*.055,cur+Y*.268,.07,.082,STEEL)
 			if i%8==0:
 				b.box(cur+Y*.292,Vector3(.124,.083,.128),INK)
-				glow.box(cur+Y*.341,Vector3(.086,.028,.095),BULB)
+				glow.box(cur+Y*.341,Vector3(.086,.028,.095),Color(BULB,.57))
 			prev=cur
 	for i in range(275,357):
 		var a:=_at(map.road[i],Span.above(map,map.distances[i])+.046)
@@ -672,7 +688,7 @@ func _viaduct():
 			var shift:=Z*(s*.45+.036*sin(i*.247))
 			if i%13!=1:b.line(a+shift,z+shift,.109,BLACK)
 			if i in [278,280,282,311,313,315,349,351]:
-				b.line(z,a.lerp(z,.27)+Z*.426*s,.087,CHALK)
+				b.line(z,a.lerp(z,.27)+Z*.426*s,.071,Color("b4ad91"))
 
 # The four treatment basins use one batch with the ocean shader. Raised
 # rims and trash racks distinguish them from the three ridable flood banks.

@@ -100,6 +100,45 @@ func _geometry(coast:Coast):
 				break
 		_check(found,"Signed stretch begins with a warning marker")
 
+# Verify the built surface rather than comparing tint or spacing constants.
+func _visibility(coast:Coast):
+	var data:=coast.fixed_surface.mesh.surface_get_arrays(0)
+	var vertices:PackedVector3Array=data[Mesh.ARRAY_VERTEX]
+	var colors:PackedColorArray=data[Mesh.ARRAY_COLOR]
+	var corners:={}
+	var slabs:=0
+	var bad:=0
+	var ink:=Color.BLACK
+	var samples:=0
+	for i in range(0,vertices.size(),3):
+		var a:=vertices[i]
+		var z:=vertices[i+1]
+		var q:=vertices[i+2]
+		if absf(a.y-(Coast.DECK+.004))<.00001 and a.y==z.y and a.y==q.y:
+			# Each 5 × 4 pour must share exact vertex locations across the
+			# entire quay. Coplanar overlap was visible during a slow pan.
+			for node in [a,z,q]:
+				var key:=Vector2i(roundi(node.x*5./1.945),roundi(node.z*4./1.554))
+				if corners.has(key) and corners[key]!=node:bad+=1
+				corners[key]=node
+			slabs+=1
+		# Measure both wheel tracks on the long low straight. Wet slate
+		# needs enough value above black for a tyre to read in silhouette.
+		if absf(a.y-.024)<.00001 and a.x>=-7. and a.x<1. and a.z>10.16 and a.z<11.21:
+			ink+=colors[i]
+			samples+=1
+	_check(slabs>2000 and not bad,"Adjacent quay slabs share corners without overlap")
+	ink/=maxi(1,samples)
+	_check(samples>50 and ink.b>ink.r and ink.get_luminance()>.05,"Cool low road, clear of tyre black")
+	var ocean:Color=coast.water[0].get_shader_parameter("crest")
+	var trough:Color=coast.water[0].get_shader_parameter("deep")
+	var crest:Color=coast.water[1].get_shader_parameter("crest")
+	var deep:Color=coast.water[1].get_shader_parameter("deep")
+	_check(ocean.get_luminance()<crest.get_luminance() and trough.get_luminance()<deep.get_luminance(),
+		"Both highlights and troughs on flooded banks separate from the sea")
+	_check(crest.get_luminance()<Coast.HARD.srgb_to_linear().get_luminance(),
+		"Wave crests stay below the bank markers")
+
 func _channels(coast:Coast):
 	var map:=coast.map
 	_check(coast.pools.size()==3 and coast.pumps.size()==3 and coast.signals.size()==3,"One surface, impeller and lamp per tidal pocket")
@@ -197,6 +236,7 @@ func _run():
 	root.add_child(coast)
 	_geometry(coast)
 	_civil(coast)
+	_visibility(coast)
 	_channels(coast)
 	_states(coast)
 	print("Coast art: %d checks, %d failed"%[checks,failed])
