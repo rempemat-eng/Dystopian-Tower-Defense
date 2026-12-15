@@ -25,3 +25,13 @@ Reproduce from a Godot 4.7.2 project after import.
 godot --windowed --resolution 1920x1080 -s test/frontier/mill/blinds.gd -- /tmp/west
 godot --headless -s test/frontier/mill/check.gd
 ```
+
+## Same dispatch at all tilts
+
+| [Low · 29°](Low.png) | [Standard · 35°](../../logic/mill/NW-Clear.png) | [Overhead · 48°](Overhead.png) |
+|---|---|---|
+| ![Low](Low.png) | ![Standard](../../logic/mill/NW-Clear.png) | ![Overhead](Overhead.png) |
+
+These are native 1920 × 1080 frames from the northwest Play camera, with no simulation step between them. The 35° check after cycling camera positions matches the grid PNG byte for byte. The original and revised grid runs reached the same tick, cash, water, actors and firing crew. The edge of a hanging blind can still cover the bottom of a nearby post.
+
+Run `godot --windowed --resolution 1920x1080 -s test/frontier/mill/play.gd -- /tmp/grid/mill --grid 3 10 2712 --angles`. The two additional views and a repeat of Standard appear in `/tmp/grid/mill-tilts`.
