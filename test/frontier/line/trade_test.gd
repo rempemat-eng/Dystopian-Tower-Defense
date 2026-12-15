@@ -146,7 +146,7 @@ func action(g:Game,t:Dictionary,node:int):
 			for wing in g.enemies:
 				if wing.hp<5000:count+=1
 			var base:=3 if q else 2
-			check(count==(1 if node==4 else base+int(node==1)),tag+" secondary wings")
+			check(count==base+int(node==1)-int(node==4),tag+" secondary wings")
 			if node==2:check(e.hp==5000-roundi(.75*t.damage),tag+" lead wing")
 			if node==5:check(is_equal_approx(t.cooldown,normal/.8),tag+" group pause")
 		"rack":
@@ -166,7 +166,7 @@ func action(g:Game,t:Dictionary,node:int):
 		"gang":
 			check(g.scrap==old+[2,5,5,9,2,13][node],tag+" strap receipt")
 			if node==1:check(is_equal_approx(t.cooldown,normal/1.45),tag+" pulling after a lull")
-			if node==2:check(e.drag==0.,tag+" pin")
+			if node==2:check(e.drag==0. and is_equal_approx(e.slow,1.3 if q and t.level==3 else .6),tag+" pin")
 		"bell":
 			var base:=2.72 if q else .84
 			check(is_equal_approx(e.relay_until,[base+.5,base+1.,base*2.,base-.25,base-.3,base*.5][node]),tag+" partner call")
@@ -220,6 +220,7 @@ func issue():
 			g.towers[0].x=0.
 			g.towers[0].z=.3
 			for key in jobs:
+				check(g.tower_spec(key).description==Trade.JOBS[key][node][1],"Active practice on "+key+" card")
 				var t:=new_post(g,key)
 				if key=="repeater":check(t.practice==g.towers[0].practice and t.range==g.towers[0].range,"Starter and new watch match")
 				order(g,key,t,node)

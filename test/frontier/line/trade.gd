@@ -58,7 +58,7 @@ const JOBS:={
 		["Chain flight","Hit one extra Glider per burst. Cycle 20% slower."],
 		["Wing tip","Secondary hits do 50% more. First hit does 25% less."],
 		["Cloud gap","Gain 1 m of reach. Catch wings only 1.5 m apart."],
-		["Single file","Skip secondary wings. Primary hit does 40% more."],
+		["Single file","Skip one secondary wing. Primary hit does 40% more."],
 		["Return flight","Cycle 30% faster on a lone wing, 20% slower on groups."]],
 	"rack":[
 		["Plate check","Strip 5 plates per hit instead of 4. Hit 12% less."],
@@ -196,9 +196,11 @@ static func apply(game,active:Dictionary)->bool:
 	if game.wave!=1 or game.phase!="build" or game.ledger.spent or game.ledger.sales:return false
 	if game.towers.size()!=1 or game.towers[0].level!=1:return false
 	var chosen:={}
+	var notes:={}
 	for job in active:
 		var choice=active[job]
 		if not job is String or not job in JOBS or not choice is int or choice<0 or choice>=6:return false
 		if job in game.tower_types() or job==game.towers[0].type:
 			chosen[job]=SETS[job][choice]
-	return game.train_crews(chosen)
+			notes[job]=JOBS[job][choice][1]
+	return game.train_crews(chosen,notes)

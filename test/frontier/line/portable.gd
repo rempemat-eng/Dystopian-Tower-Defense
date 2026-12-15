@@ -217,10 +217,10 @@ func _stroke(g,t:Dictionary,e:Dictionary):
 				if cap and invoice and w and g.restriction!="manual" and g._in_range(t,w,t.range) and g.map.line_clear(g._point(t),g._point(w)):
 					g._collect(id,t)
 			else:_pay(g,t,e,5+(t.practice.get("cart",0) if t.has("practice") else 0))
-			if t.has("practice") and t.practice.has("brake"):g._slow(e,0.,.6,t)
-			if q:
-				g._slow(e,.29,1.8,t)
-				if cap:g._slow(e,0.,.7,t)
+			var pin:=.6 if t.has("practice") and t.practice.has("brake") else 0.
+			if q and cap:pin+=.7
+			if pin>0.:g._slow(e,0.,pin,t)
+			if q:g._slow(e,.29,1.8,t)
 		"bell":_call(g,t,e)
 		"scale":
 			e.slip=t.id

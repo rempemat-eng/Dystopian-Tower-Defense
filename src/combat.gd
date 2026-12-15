@@ -42,7 +42,7 @@ var _interrupt_spent := false
 func tower_types() -> Array:
 	return loadout if postings or rules.tower_specs.is_empty() else loadout + rules.tower_specs.keys()
 
-func train_crews(terms:Dictionary)->bool:
+func train_crews(terms:Dictionary,notes:Dictionary={})->bool:
 	if _issued or towers.size()!=1 or towers[0].level!=1:return false
 	_issued=true
 	for key in terms:
@@ -52,6 +52,7 @@ func train_crews(terms:Dictionary)->bool:
 		var base:=tower_stats(key,1)
 		for field in ["rate","range","damage"]:spec[field]=base[field]
 		spec.practice=m
+		if notes.has(key):spec.description=notes[key]
 		spec.make_read_only()
 		_issued_cards[key]=spec
 	# Only the free watch is already on duty. All later installations go
@@ -72,8 +73,13 @@ func tower_paths(type: String) -> Array:
 
 func tower_stats(type: String, level: int, branch := 0) -> Dictionary:
 	var s:=_stock_stats(type,level,branch)
-	if not _practices.has(type) or s.is_empty():return s
-	return Practice.panel(s,type,_practices[type])
+	if s.is_empty():return s
+	if _practices.has(type):s=Practice.panel(s,type,_practices[type])
+	if postings and not TYPES.has(type):
+		# Visiting crews are paid for holds, calls and recoveries. They
+		# have no opening hit to quote on a campaign workshop card.
+		s.summary="%.2f/s   /   %s m"%[s.rate,String.num(s.range,2)]
+	return s
 
 func _stock_stats(type:String,level:int,branch:int)->Dictionary:
 	if TYPES.has(type):
@@ -389,14 +395,14 @@ func _flak(t:Dictionary,wing:Dictionary)->void:
 	var m:Dictionary=t.get("practice",Practice.STOCK)
 	_hit(t,wing,roundi(t.damage*m.get("primary",1.)))
 	if wing.type!="kite":return
-	var slots:int=(2 if t.branch==0 else 1)+m.get("slots",0)
+	var slots:int=(2 if t.branch==0 else 1)+m.get("slots",0)-int(m.has("single"))
 	var used:=[wing.id]
 	for e in enemies.duplicate():
-		if e.id==wing.id or e.type!="kite" or not _targetable("flak",e) or m.has("single") or not _in_range(e,wing,m.get("flock",2.25)):continue
+		if not slots:break
+		if e.id==wing.id or e.type!="kite" or not _targetable("flak",e) or not _in_range(e,wing,m.get("flock",2.25)):continue
 		_hit(t,e,roundi(t.damage*m.get("secondary",1.)),true,wing,"second")
 		used.append(e.id)
 		slots-=1
-		if not slots:break
 	if m.has("lone"):t.cooldown/=1.30 if used.size()==1 else .8
 	if t.level==3 and t.branch==0:
 		pending.append({"tower":t,"kind":"sky","time":1.15,"x":wing.x,"z":wing.z,"used":used})

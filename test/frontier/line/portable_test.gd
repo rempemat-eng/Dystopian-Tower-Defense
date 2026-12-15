@@ -44,6 +44,7 @@ func manifest():
 					var bill:int=spec.cost
 					for level in range(1,4):
 						var panel:=g.tower_stats(job,level,side)
+						if job in Crew.VISITORS:check(panel.get("summary","").ends_with(" m"),"Support reach readout "+job)
 						check(panel.range>0 and panel.rate>0 and panel.refund==floori(.65*bill),"Prices and reach "+job)
 						bill+=panel.upgrade_cost
 					if job not in Crew.VISITORS:continue
