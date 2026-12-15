@@ -90,6 +90,13 @@ func _run():
 	board.add_child(board.overlay)
 	var fx := Fx.new()
 	board.add_child(fx)
+	# The depot stencil occupies a rectangle even on an empty road.
+	# Compare the entire layout across expiry, including that fixed sign.
+	fx.queue_redraw()
+	await process_frame
+	await process_frame
+	var static_areas:=fx.occupied.duplicate()
+	_check(static_areas.size()==1 and fx._rewards.is_empty(),"Fit has one permanent depot label before the spill")
 	for tier in 3:
 		_pressure(tier)
 		var pool := Pool.new()
@@ -101,7 +108,7 @@ func _run():
 		fx.queue_redraw()
 		await process_frame
 		await process_frame
-		_check(fx.occupied.size()==1 and fx._rewards.size()==1,"Free Spillway gets a receipt at every detail level")
+		_check(fx.occupied.size()==static_areas.size()+1 and fx._rewards.size()==1 and fx._rewards[0].kind=="spill","Free Spillway gets a receipt at every detail level")
 		var spent := fx._particles
 		_check(spent>0 and spent+fx._count(1000)==Fx.DEBRIS[tier],"Secondary particles are bounded")
 		_check(fx._count(10)==0,"Allowance is shared between effects")
@@ -109,7 +116,7 @@ func _run():
 		fx.queue_redraw()
 		await process_frame
 		await process_frame
-		_check(fx.occupied.is_empty() and not fx._particles,"No lingering receipts or spent particle allowance")
+		_check(fx.occupied==static_areas and fx._rewards.is_empty() and not fx._particles,"No lingering receipts or spent particle allowance")
 	board.free()
 	print("Effect pool: %d checks, %d failed"%[checks,failed])
 	quit(1 if failed else 0)

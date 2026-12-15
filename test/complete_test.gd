@@ -88,7 +88,15 @@ func run():
 		check(star.run_summary().stars==3,"Water star is inclusive")
 		star.water-=1
 		check(star.run_summary().stars==2,"A short delivery costs one star")
-		check(is_equal_approx(G.new(i,0).waves[0].scale,g.waves[0].scale*[.53,.78,.75,.90][i]),"Relief lowers local pressure")
+		# The Cut was tightened to 92–100% on the existing road. Pin all
+		# ten dispatches rather than checking only a stale opening value.
+		var relief:=G.new(i,0)
+		var first:float=[.53,.92,.75,.90][i]
+		var end:float=[.53,1.,.90,.99][i]
+		for wave in 10:
+			var factor:=lerpf(first,end,[0.,0.,0.,0.,0.,0.,.25,.5,.75,1.][wave])
+			check(is_equal_approx(relief.waves[wave].scale,g.waves[wave].scale*factor),
+				"Relief pressure on %s wave %d"%[g.map.title,wave+1])
 		if i==0:
 			g.pickups.saved=g.map.goal
 			g.ledger.salvage=g.pickups.saved*18
