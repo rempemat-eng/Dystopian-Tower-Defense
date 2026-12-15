@@ -2,6 +2,7 @@ extends "res://test/frontier/site.gd"
 ## Dry Dock 12. The shore road runs on the old slip. Fuel trucks entering
 ## on the ferry berth come down on a chain lift, one load at a time.
 const B=preload("res://src/fieldworks.gd")
+const Local=preload("res://test/frontier/regions/site_kit.gd")
 const Paint=preload("res://src/yard_steel.gd")
 const Foam=preload("res://test/frontier/dock/harbour.gdshader")
 const Drawing=preload("res://test/frontier/dock/shops.gd")
@@ -263,7 +264,7 @@ func _lift(b:B):
 		for s:float in S:
 			var p:=a+Z*s*1.083+Y*.012
 			bed.line(p-X*.081-Z*.082,p+X*.082+Z*.083,.108,GOLD if i%2 else TAR)
-	Paint._stamp(bed,Y*.041,X*.404,-Z*.338,"12")
+	Paint._stamp(bed,Y*.041,X*.161,-Z*.119,"12")
 	lift=_piece(bed,"Cradle",DECK+Y*Freight.RISE)
 	var head:=Vector3(-6.984,.402,4.493)
 	b.block(head-Y*.217,Vector3(1.72,.448,.911),.069,STEEL)
@@ -287,64 +288,16 @@ func _lift(b:B):
 	drum=_piece(cog,"Brake",head+Y*.372)
 const OX=Color("753d31")
 
-# At Low the rail and the raised lift occlude four pads. Bolt raked
-# plates to their back kerbs, clear of the crew and quay. The lift and
-# the crane need taller posts than the two beside the trestle.
-const REAR_PLOTS:={1:Vector3(-1.19,.878,-.901),2:Vector3(.374,.19,-.838),
-	3:Vector3(.289,.487,-.894),9:Vector3(-.52,.153,-.846)}
-var plates:={}
-const RAKE:=Vector3(0.,.122,-.041)
-func _kerb_number(b:B,p:Vector3,i:int):
-	var face:Vector3=p+REAR_PLOTS[i]
-	plates[Vector2(p.x,p.z)]=face
-	var normal:=X.cross(RAKE).normalized()
-	var back:=face-normal*.036
-	var rim:=RAKE*1.255
-	b.block(Vector3(face.x,.006,face.z),Vector3(.793,.068,.137),.024,STEEL)
-	b.beam(back-rim,back+rim,.769,.063,FALL)
-	for s:float in S:
-		var tab:=face+X*.327*s
-		if face.y>.24:
-			var leg:=back+X*.271*s-Z*.025
-			b.beam(Vector3(leg.x,.02,leg.z),leg,.042,.062,STEEL)
-		b.pipe(tab-normal*.032,tab+normal*.01,.019,ALLOY,7)
-	Paint._stamp(b,face,X*.273,RAKE,"%02d"%(i+1))
-
-func marked_foot(point:Vector2)->Vector2:
-	return plate_at(point,Board.magnification)
-
-func plate_at(point:Vector2,zoom:float)->Vector2:
-	# Project the actual raised plate into the ground-pick plane. This
-	# is a purchase shortcut only. Wrecks, drains and fire use world space.
-	for foot in plates:
-		var mid:=Board.projected_foot(plates[foot],zoom)
-		var lower:=Board.projected_foot(plates[foot]-RAKE*1.255,zoom)
-		if absf(point.x-mid.x)<.395 and absf(point.y-mid.y)<lower.y-mid.y+.035:return foot
-	return point
-
+# The raised deck can mask a survey preview at low tilt. The physical
+# rail keeps its depth. Plot identifiers belong to the viewport only.
+var rail_sites:={}
 func masks_site(foot:Vector2)->bool:
-	# Keep the preview and survey strokes legible through the rail. All
-	# deployed geometry retains ordinary depth testing.
-	if not plates.has(foot):return false
+	if not rail_sites.has(foot):return false
 	var top:=Board.projected_foot(Vector3(foot.x,2.107,.812))
 	return foot.y+.89>=top.y
 
 func _working_lane(b:B,map):
-	# A numbered footing and clipped chain cuts in worn chalk. Keep the
-	# numbers away from the driving lane even along the north retaining wall.
-	for i in map.sites.size():
-		var at:Vector2=map.sites[i]
-		var p:=Vector3(at.x,0.,at.y)
-		b.block(p-Y*.031,Vector3(1.711,.091,1.582),.157,Color("696b60"))
-		for s:float in S:
-			for a:float in S:
-				var q:=p+X*s*.759+Z*a*.697+Y*.018
-				b.line(q,q-X*s*.335,.065,BONE)
-				b.line(q,q-Z*a*.251,.065,BONE)
-				var nut:=q-(X*s+Z*a)*.12
-				b.pipe(nut-Y*.016,nut+Y*.014,.041,STEEL,6)
-		if i in REAR_PLOTS:_kerb_number(b,p,i)
-		else:Paint._stamp(b,p+Y*.021,.291*X,-Z*.303,"%02d"%(i+1))
+	for i in [1,2,3,9]:rail_sites[map.sites[i]]=true
 	for i in map.SPILL_SITES:
 		var p:Vector2=map.road[i]
 		var q:=Vector3(p.x,.048,p.y)
@@ -394,11 +347,11 @@ func _tank(b:B,p:Vector3,r:float,h:float,skin:Color,code:String):
 			var end:=p+Y*(h+.024)+v.rotated(Y,TAU/31.)*r
 			b.pipe(f,f+Y*.337,.019,STEEL,6)
 			b.pipe(f+Y*.337,end+Y*.337,.018,ALLOY,6)
-	var badge:=p+Y*h*.715+Z*(r+.069)
-	b.block(badge,Vector3(r*1.29,.596,.116),.041,OX)
-	b.beam(badge-X*.501,badge-X*.472-Z*.243,.072,.089,TAR)
-	b.beam(badge+X*.501,badge+X*.472-Z*.243,.072,.089,TAR)
-	Paint._stamp(b,badge+Z*.064,r*X*.519,Y*.153,code)
+	var badge:=p+Y*h*.714+Z*(r+.078)
+	for side:float in S:
+		var stud:=badge+X*.297*side
+		b.beam(stud-Z*.017,stud-Z*.163,.046,.073,STEEL)
+	Local.plate(b,badge,code,.898,.243,OX,.125)
 	for side:float in S:
 		var q:=p+X*(r+.097)+Z*.184*side
 		b.pipe(q,q+Y*(h+.361),.026,STEEL)
@@ -416,27 +369,18 @@ func _receiving(b:B):
 	var foot:=Vector3(22.28,0.,-2.14)
 	_tank(b,foot,1.734,2.957,RED,"DIESEL")
 	_tank(b,Vector3(23.62,0.,-10.05),1.497,2.356,ZINC,"RES 12")
-	# Place the gauge clear of the approach sight line, beside the tank.
-	var at:=foot-X*2.63+Z*.328
-	b.pipe(at+Y*.391+X*.45,at+Y*.391+X*1.01,.066,ALLOY)
-	b.block(at+Y*1.241,Vector3(.992,2.561,.346),.059,STEEL)
-	b.block(at+Y*.097,Vector3(1.17,.251,.554),.062,YARD)
-	var glass:=at+Z*.184+Y*.272
-	b.block(glass+Y*.866,Vector3(.534,1.774,.051),.043,TAR)
-	for i in 11:
-		var n:=glass+Y*(.022+.166*i)+X*.358+Z*.029
-		b.line(n-X*.051,n+X*.056,.015,BONE)
-		b.beam(n-X*(.08 if i%5 else .187),n+X*.056,.019,.036,BONE)
-	var fill:=B.new()
-	fill.block(Y*.836,Vector3(.323,1.672,.032),.019,Color("f1b45e"))
-	fuel=_piece(fill,"Oil",glass+Z*.042)
-	Paint._stamp(b,at+Y*2.232+Z*.178,X*.374,Y*.136,"FUEL")
-	var crown:=at+Y*2.537
-	b.pipe(crown-Y*.026,crown+Y*.087,.171,TAR,12)
-	b.pipe(crown+Y*.081,crown+Y*.254,.151,RED,12)
-	var dome:=B.new()
-	dome.pipe(Vector3.ZERO,Y*.198,.16,Color("fb542b"),14)
-	alarm=_piece(dome,"Shortfall",crown+Y*.088)
+	# The local diesel repeater has two small takeoffs on the west side.
+	var at:=foot-X*2.63+Z*.412
+	Local.sight(b,at,STEEL)
+	for y:float in [.275,1.167]:
+		var elbow:=at+Y*y-Z*.159
+		b.pipe(at+Y*y-Z*.104,elbow,.026,STEEL)
+		b.pipe(elbow,elbow+X*.963,.026,ALLOY)
+		b.pipe(elbow+X*.712,elbow+X*.773,.051,CLAY,10)
+	fuel=_piece(Local.level(Color("f1b45e")),"Diesel",at+Z*.1+Y*Local.GLASS_Y)
+	var hood:=at+Y*Local.LID
+	Local.cage(b,hood)
+	alarm=_piece(Local.light(),"Shortfall",hood)
 	var entry:=Vector3(24.68,0.,-6.2)
 	for side:float in S:
 		var p:=entry+Z*side*1.615
@@ -453,9 +397,11 @@ func _receiving(b:B):
 		b.beam(cap+X*1.985,cap+X*1.985-Y*2.728,.167,.167,STEEL)
 	b.beam(entry+Y*2.626-Z*1.717,entry+Y*2.626+Z*1.717,.227,.162,STEEL)
 	b.roof(entry+X*1.069+Y*2.978-Z*1.826,Z*3.701-Y*.238,2.426,[RED,OX,CLAY,RED])
-	var at_sign:=entry+Y*2.651+Z*1.886+X*.904
-	b.block(at_sign,Vector3(2.237,.488,.104),.02,STEEL)
-	Paint._stamp(b,at_sign+Z*.065,X*.956,Y*.152,"BERTH 12")
+	var at_sign:=entry+Y*2.612+Z*1.766
+	for side:float in S:
+		var lug:=at_sign+X*.286*side
+		b.beam(lug-Z*.018,entry+Z*1.611+Y*2.614,.057,.071,OX)
+	Local.plate(b,at_sign,"BERTH 12",.982,.223,STEEL,.108)
 	# High dry break-filling arm with a gravity return to the tank.
 	var bent:=entry+Z*1.746-X*.669
 	b.pipe(foot+Y*.378+Vector3(.976,0.,-1.304),bent+Y*.378,.119,RED)
@@ -680,9 +626,11 @@ func _workshop(b:B,p:Vector3):
 			var buffer:=rail+Z*2.247
 			b.block(buffer+Y*.041,Vector3(.156,.142,.168),.021,STEEL)
 			b.beam(buffer+Y*.117-X*.068,buffer+Y*.117+X*.068,.154,.019,GOLD)
-		var bar:=sill+Y*1.986+Z*.224
-		b.block(bar,Vector3(2.292,.476,.164),.03,OX)
-		Paint._stamp(b,bar+Z*.092,X*.892,Y*.133,"PLATE" if x<0 else "WELD")
+		var bar:=sill+Y*2.058+Z*.127
+		for side:float in S:
+			var stud:=bar+X*.243*side
+			b.beam(stud-Z*.017,stud-Z*.251,.068,.067,STEEL)
+		Local.plate(b,bar,"PLATE" if x<0 else "WELD",.816,.199,OX,.099)
 	for i in 3:
 		var vent:=p+X*(i-1)*1.864+Y*3.063
 		b.pipe(vent-Y*.049,vent+Y*.309,.333,ZINC,14)
@@ -751,9 +699,8 @@ func _ship_skin(b:B):
 			var hinge:=cap+X*.556*s-Y*.119
 			b.beam(hinge-Z*.117,hinge+Z*.117,.107,.079,CLAY)
 	# A weathered board makes the hull number visible on canvas paint.
-	var plate:=SHIP-X*5.623+Y*.707+Z*1.422
-	b.block(plate,Vector3(1.996,.676,.083),.055,FALL)
-	Paint._stamp(b,plate+Z*.046,X*.807,Y*.186,"H 21")
+	var plate:=SHIP-X*5.623+Y*.767+Z*1.401
+	Local.plate(b,plate,"H 21",.747,.256,FALL,.141)
 	var roof:=SHIP-X*5.427+Y*2.108
 	for i in 2:
 		var fan:=roof-X*.719-Z*(i*.481-.12)

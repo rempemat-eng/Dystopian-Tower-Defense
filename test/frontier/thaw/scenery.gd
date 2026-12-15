@@ -7,6 +7,7 @@ const Steel=preload("res://src/yard_steel.gd")
 const Geo=preload("res://src/geology.gd")
 const Coat=preload("res://src/traffic_paint.gd")
 const B=preload("res://src/fieldworks.gd")
+const Local=preload("res://test/frontier/regions/site_kit.gd")
 const X=Vector3.RIGHT
 const Y=Vector3.UP
 const Z=Vector3.BACK
@@ -338,13 +339,6 @@ func _access(b:B,map):
 			var pts:=[]
 			for p in row:pts.append(p+Vector2(-side*.299,side))
 			_FDWear.new(true).tracks(b,pts,-.02,DUST,CAST,int((side+row[0].x)*318.))
-	for q in map.sites:
-		var p:=Vector3(q.x,-.014,q.y)
-		# Two short setting-out strokes survive the thaw.
-		for sign_:float in [-1.,1.]:
-			var tip:=p+X*.635*sign_+Z*.627
-			b.line(tip,tip-X*.163*sign_,.041,PALE)
-			b.line(tip,tip-Z*.143,.043,AMBER)
 
 const DUST=Color("abb3af")
 func _yard(b:B,a:Vector3,size:Vector2,n:int,m:int):
@@ -375,10 +369,11 @@ func _ramp(b:B,anchor:Vector3,label:String):
 		for k in 4:b.beam(a+Y*(.31+k*.382),a+Y*(.504+k*.382),.167,.162,PALE if k%2 else AMBER)
 		b.beam(a+Y*2.103,a+Y*2.63-Z*.464*s,.08,.08,BRICK)
 	b.beam(anchor-Z*1.693+Y*2.654,anchor+Z*1.687+Y*2.654,.234,.206,BLUE)
-	var sign_=anchor+Y*2.936+Z*.545
-	b.block(sign_,Vector3(1.78,.497,.151),.038,TAR)
-	for s:float in [-1.,1.]:b.beam(sign_+X*.613*s-Y*.174,anchor+Z*.559+Y*2.6,.066,.059,COPPER)
-	Steel._stamp(b,sign_+Z*.081,X*.781,Y*.141,label)
+	# A small enamel number plate sits on two lugs above the crosshead.
+	var sign_=anchor+Y*2.891+Z*.374
+	for side:float in [-1.,1.]:
+		b.beam(anchor+Z*.374+Y*2.721,sign_+X*.286*side-Z*.033,.046,.043,COPPER)
+	Local.plate(b,sign_,label,.937,.216,TAR,.112)
 	for i in 3:
 		var p:=anchor+X*(.69+.38*i)+Y*.062
 		for side in [-1.,1.]:b.line(p-X*.214+Z*.543*side,p,.088,PALE)
@@ -486,9 +481,9 @@ func _hall(b:B,p:Vector3,w:float,d:float,h:float,mark:String):
 		var post:=door+X*.955*s
 		b.beam(post,post+Y*1.632,.11,.136,CAST)
 		for j in 3:b.beam(post+Y*(.174+.333*j),post+Y*(.324+.333*j),.126,.149,AMBER)
-	var lintel:=door+Z*.128+Y*1.715
-	b.block(lintel,Vector3(2.07,.359,.147),.031,TAR)
-	Steel._stamp(b,lintel+Z*.077,X*.83,Y*.112,mark)
+	var lintel:=door+Z*.088+Y*1.802
+	b.beam(lintel-X*1.027,lintel+X*1.027,.067,.214,BRICK)
+	Local.plate(b,lintel+Z*.049,mark,1.055 if "BOILER" in mark else .734,.195,TAR,.105)
 	var wicket:=front+X*w*.314+Z*.095
 	b.block(wicket+Y*.757,Vector3(.693,1.317,.16),.017,BLUE)
 	b.block(wicket+Y*1.081+Z*.093,Vector3(.477,.336,.042),.028,BLACK)
@@ -563,9 +558,11 @@ func _tank(b:B,base:Vector3,r:float,h:float,number:String):
 	b.pipe(top+Y*.178,top+Y*.198,r*.248,STEEL,18)
 	b.pipe(top+Y*.165,top+Y*.397,.082,TAR,9)
 	b.pipe(top+Y*.388,top+Y*.444,.143,BLACK,13,.059)
-	var sign_=base+Z*(r+.041)+Y*h*.474
-	b.block(sign_,Vector3(r*.871,h*.259,.129),.021,TAR)
-	Steel._stamp(b,sign_+Z*.073,X*r*.353,Y*h*.081,number)
+	var sign_=base+Z*(r+.064)+Y*h*.472
+	for s:float in [-1.,1.]:
+		var arm:Vector3=sign_+X*.231*s
+		b.beam(arm-Z*.017,arm-Z*.138,.067,.059,CAST)
+	Local.plate(b,sign_,number,.636,.258,TAR,.139)
 	var foot:=base+X*(r+.204)
 	for side:float in [-1.,1.]:
 		var stile:=foot+Z*.17*side
@@ -581,7 +578,7 @@ func _heating(b:B):
 	# The fuel comes to the far bank through a sleeved main. Its two
 	# above-ground outlets serve the works hall and the next wash bay.
 	_yard(b,Vector3(-26.86,-.038,-6.39),Vector2(9.92,12.99),9,12)
-	_hall(b,Vector3(-23.103,0,-3.956),5.03,3.319,2.4,"HOT  04")
+	_hall(b,Vector3(-23.103,0,-3.956),5.03,3.319,2.4,"HOT 04")
 	for j in 2:
 		var stack:=Vector3(-18.436,0,-4.891+j*1.664)
 		_chimney(b,stack,4.49-j*.893,.478-j*.061)
@@ -641,24 +638,20 @@ func _stores(b:B):
 	b.sleeve(entry+Z*.164,entry+Z*4.743,CAST,COPPER,.059)
 	b.pipe(entry+Z*4.733-Y*.041,entry+Z*4.733+Y*.521,.115,BRICK)
 	b.pipe(entry+Z*4.733+Y*.521,entry+Z*5.51+Y*.521,.105,COPPER,10)
-	_hall(b,Vector3(23.246,0,9.669),4.97,2.653,2.126,"BOILER  04")
-	var foot:=Vector3(21.907,0,-.418)
-	b.block(foot+Y*1.31,Vector3(.972,2.671,.294),.069,SOOT)
-	b.block(foot+Y*1.19+Z*.157,Vector3(.649,1.961,.033),.009,BLACK)
-	Steel._stamp(b,foot+Y*2.383+Z*.172,X*.328,Y*.16,"OIL")
-	for j in 11:
-		var bar:=foot+Z*.164+Y*(.215+.194*j)-X*.342
-		b.beam(bar,bar+X*(.112 if j%5 else .217),.021,.031,PALE)
-	b.pipe(foot+Y*.493-Z*.115,foot-X*.358+Y*.493-Z*1.996,.046,BLUE)
-	b.pipe(foot-X*.358+Y*.493-Z*1.996,Vector3(22.401,.493,-2.421),.047,CAST)
-	var tab:=B.new()
-	tab.block(Y*.972,Vector3(.315,1.944,.038),.011,AMBER)
-	gauge=Stock.mount(self,tab,"TankLevel",foot+Z*.192+Y*.211)
-	var beacon:=B.new()
-	beacon.pipe(Vector3.ZERO,Y*.202,.147,Color("fa4825"),14)
-	witness=Stock.mount(self,beacon,"Loss",foot+Y*2.63)
-	b.pipe(foot+Y*2.597,foot+Y*2.724,.162,BLACK,13)
-	_ramp(b,Vector3(24.32,0,4.446),"OIL  04")
+	_hall(b,Vector3(23.246,0,9.669),4.97,2.653,2.126,"BOILER 04")
+	var foot:=Vector3(21.907,0.,-.326)
+	Local.sight(b,foot,SOOT)
+	# Each port returns to the vessel. The legs stay within the bund.
+	for y:float in [.275,1.167]:
+		var elbow:=foot+Y*y-Z*2.028
+		b.pipe(foot+Y*y-Z*.113,elbow,.026,BLUE,8)
+		b.pipe(elbow,elbow+X*.456,.026,CAST,8)
+		b.pipe(elbow+X*.306,elbow+X*.369,.053,COPPER,10)
+	gauge=Stock.mount(self,Local.level(AMBER),"TankLevel",foot+Z*.1+Y*Local.GLASS_Y)
+	var cap:=foot+Y*Local.LID
+	Local.cage(b,cap)
+	witness=Stock.mount(self,Local.light(),"Loss",cap)
+	_ramp(b,Vector3(24.32,0,4.446),"OIL 04")
 	_ramp(b,Vector3(-25.65,0,-8.659),"RAILHEAD")
 
 const STEEL=Color("555757")
@@ -753,8 +746,8 @@ func _pool(b:B,n:int):
 		b.pipe(corner+Y*.89,corner+Y*.89-Z*.162,.037,COPPER)
 		b.pipe(corner+Y*.89-Z*.162,corner+Y*.396-Z*.162,.037,COPPER)
 	var signb:=pump+Y*1.161+Z*.644
-	b.block(signb,Vector3(1.604,.393,.061),.021,BLUE)
-	Steel._stamp(b,signb+Z*.037,X*.682,Y*.112,"NORTH" if n==0 else "SOUTH")
+	b.beam(signb-X*.795-Z*.023,signb+X*.795-Z*.023,.069,.099,CAST)
+	Local.plate(b,signb+Z*.026,"NORTH" if n==0 else "SOUTH",.684,.182,BLUE,.102)
 	var blade:=B.new()
 	for j in 6:
 		var dir:=X.rotated(Z,TAU*j/6)
@@ -763,9 +756,9 @@ func _pool(b:B,n:int):
 	fans.append(Stock.mount(self,blade,"Turn",pump+Y*.718+Z*.681))
 	b.pipe(pump+Y*.718+Z*.71,pump+Y*.718,.044,TAR)
 	var flag:=B.new()
-	flag.block(Y*.069,Vector3(1.344,.134,.051),.031,AMBER)
-	b.beam(signb+Y*.181,signb-Z*.084+Y*.181,.064,.044,TAR)
-	latches.append(Stock.mount(self,flag,"Divert",signb-Z*.071+Y*.19))
+	flag.block(Y*.033,Vector3(.51,.082,.031),.012,AMBER)
+	b.beam(signb-Z*.026,signb-Z*.071+Y*.131,.04,.039,TAR)
+	latches.append(Stock.mount(self,flag,"Divert",signb-Z*.071+Y*.128))
 	var steam:=[]
 	for j in 7:
 		var pt:=at+Vector3(-2.202+j*.651,.071,_r(-.314,.548))
@@ -786,8 +779,9 @@ func _return(b:B):
 		Stock._coil(b,base+Y*1.278,Y,.235,.034,RED)
 		b.pipe(base+Y*1.282-X*.225,base+Y*1.282+X*.225,.019,BRICK)
 	b.pipe(foot+Y*.699+Z*.345-X*.49,foot+Y*.699+Z*.345+X*.49,.119,BRICK,13)
-	b.block(foot+Z*.655+Y*.65,Vector3(1.116,.342,.071),.032,TAR)
-	Steel._stamp(b,foot+Z*.7+Y*.65,X*.475,Y*.116,"RETURN")
+	var tag:=foot+Z*.649+Y*.65
+	b.beam(tag-Z*.037-X*.428,tag-Z*.037+X*.428,.054,.069,TAR)
+	Local.plate(b,tag,"RETURN",.738,.192,TAR,.085)
 
 func build_site(map):
 	rng.seed=12152385

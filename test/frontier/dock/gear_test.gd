@@ -15,23 +15,17 @@ func check(ok:bool,what:String):
 
 func markings(g,pier):
 	var prior:=Map.pitch
-	for i in Berth.REAR_PLOTS:
-		var at:Vector2=Layout.PLOTS[i]
-		var face:Vector3=Vector3(at.x,0.,at.y)+Berth.REAR_PLOTS[i]
-		if i==1:check(face.x+.395<at.x-.77,"Plate 02 clears the Checkweigher dial and platform")
-		for side:float in [-1.,1.]:
-			var edge:=Vector2(face.x+.397*side,face.z-.119)
-			check(g.map.distance_to_road(edge)>1.38,"Kerb behind pad %d clear of the quay"%(i+1))
+	# The survey is now projected by the desk. Even where the trestle
+	# obscures a footing, the world contains no second sign hitbox.
+	for at:Vector2 in Layout.PLOTS:
+		check(g.map.distance_to_road(at)>1.38,"Pad stands clear of the travelling surface")
 		for tilt in Map.TILTS:
 			Map.pitch=tilt
 			for zoom in [1.,Map.PLAY_ZOOM,3.]:
-				var rail:=Map.projected_foot(Vector3(at.x,2.107,.812) if i==1 else Vector3(at.x,2.01,.786),zoom)
-				var edge:=Map.projected_foot(face-Berth.RAKE,zoom)
-				if i!=3:check(edge.y<rail.y,"Number reads over the rail from every inspection angle")
-				for click in [face,face-Berth.RAKE,face+Berth.RAKE]:
-					var pick:Vector2=pier.plate_at(Map.projected_foot(click,zoom),zoom)
-					check(g.rules.snap(g.map,pick)==at,"Click the number for the matching footing")
-				check(pier.plate_at(at,zoom)==at,"Original pad still picks the same site")
+				var foot:=Map.projected_foot(Vector3(at.x,0.,at.y),zoom)
+				check(g.rules.snap(g.map,pier.marked_foot(foot))==at,"Original footing picks at any tilt")
+				var clear:=foot+Vector2(-.52,-.846)
+				check(pier.marked_foot(clear)==clear,"Old plate area has no hidden purchase shortcut")
 	Map.pitch=prior
 	var rough:=0.
 	for value:float in [-1.29,-1.07,1.07,1.29]:

@@ -75,14 +75,31 @@ func hits(bounds:Array[AABB],region:AABB)->int:
 
 func pads(b:Survey,m):
 	for at in m.sites:
-		# Number plates are deliberately on the back kerb.
+		# No world identifier stands behind the bare pad.
 		var keep:=around(Vector3(at.x,1.25,at.y),1.59,2.29,1.49)
 		check(hits(b.boxes,keep)+hits(b.tubes,keep)+hits(b.members,keep)==0,"Clear pad at "+str(at))
+
+func check_meter(b:Survey,meter:MeshInstance3D,lamp:MeshInstance3D):
+	var foot:=meter.position-Y*.295-Z*.1
+	var housings:=b.boxes.filter(func(bb:AABB):return bb.size.is_equal_approx(Port.Local.HOUSING) and bb.has_point(foot+Y*.75))
+	check(housings.size()==1,"One local instrument on the plinth")
+	check(meter.mesh.get_aabb().size.is_equal_approx(Vector3(.15,.85,.034)),"Small reading glass")
+	check(is_equal_approx(foot.y,.0) and hits(b.boxes,around(foot,.11,.01,.09))>0,"Grounded meter")
+	check(lamp.position.is_equal_approx(foot+Y*1.32),"Signal light attached to cap")
+	for y:float in [.275,1.167]:
+		check(hits(b.tubes,around(foot+Y*y-Z*.112,.042,.023,.009))>=2,"Connected level tap at %.3f"%y)
+	for tilt:float in [29.,35.,48.]:
+		var mark:=foot+Y*.72+Z*.118
+		var above:=mark+Y*tan(deg_to_rad(tilt))+Z
+		for step in 17:
+			var slice:=around(mark.lerp(above,step/16.),.046,.028,.008)
+			check(hits(b.boxes,slice)==0 and hits(b.tubes,slice)==0,"Sight line clear at %.0f degrees"%tilt)
 
 func dock():
 	var map=Dock.make().map
 	var port:=Port.new(map)
 	var b:=port.b
+	check_meter(b,port.fuel,port.alarm)
 	pads(b,map)
 	for cleat:Vector3 in Port.MOORINGS:
 		var base:=around(cleat+Y*.037,.505,.105,.402)
@@ -113,7 +130,7 @@ func dock():
 			var spool:=centre+X*(j-2)*1.137
 			check(hits(b.tubes,around(spool+Y*.071,.212,.12,1.56))==0,"Reel flange above the timber")
 	var tank:=Vector3(22.28,0.,-2.14)
-	var gauge:=b.boxes.filter(func(bb:AABB):return is_equal_approx(bb.size.y,2.561))
+	var gauge:=b.boxes.filter(func(bb:AABB):return bb.size.is_equal_approx(Port.Local.HOUSING) and bb.get_center().x>19.)
 	check(gauge.size()==1 and tank.x-gauge[0].end.x>1.91,"Gauge housing clear of diesel tank")
 	port.free()
 
@@ -121,6 +138,7 @@ func thaw():
 	var map=Winter.make().map
 	var frost:=Snow.new(map)
 	var b:=frost.b
+	check_meter(b,frost.gauge,frost.witness)
 	pads(b,map)
 	var north:=Vector3(24.32,1.04,2.899)
 	check(hits(b.tubes,around(north,.34,1.95,.36))==0,"Oil gate upright clear of fill pipe")
