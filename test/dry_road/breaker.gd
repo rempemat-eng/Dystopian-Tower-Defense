@@ -20,30 +20,33 @@ const BUFFER:=Color("ba5726")
 const PLATE:=Color("786d5b")
 const CYLINDER:=Vector3(-1.593,1.241,0.)
 const FRONT:=-1.718
-const REAR:=1.684
+const REAR:=2.076
+const FRONT_R:=.492
+const REAR_R:=.552
 
 func build():
 	_break_ladder()
 	_break_scuttle()
 	_break_shell()
+	_break_ballast()
 	_break_bonnet()
 	_break_filter()
 	_break_buffer()
 
 func _break_ladder():
 	# The old central tunnel is still visible between the open side rails.
-	pipe(Vector3(-1.637,.556,0),Vector3(REAR,.733,0),.086,IRON)
-	pipe(Vector3(FRONT,.514,-1.089),Vector3(FRONT,.514,1.089),.097,INK)
-	pipe(Vector3(REAR,.752,-1.108),Vector3(REAR,.752,1.108),.144,INK)
-	pipe(Vector3(REAR,.752,-.274),Vector3(REAR,.752,.274),.222,IRON,16)
+	pipe(Vector3(-1.637,.556,0),Vector3(REAR,REAR_R,0),.086,IRON)
+	pipe(Vector3(FRONT,FRONT_R,-1.089),Vector3(FRONT,FRONT_R,1.089),.097,INK)
+	pipe(Vector3(REAR,REAR_R,-1.108),Vector3(REAR,REAR_R,1.108),.144,INK)
+	pipe(Vector3(REAR,REAR_R,-.274),Vector3(REAR,REAR_R,.274),.222,IRON,16)
 	box(Vector3(.189,.578,0),Vector3(1.834,.133,1.316),IRON)
 	for s:float in S:
-		wheel(Vector3(FRONT,.514,1.091*s),.514,.486,s,OX)
-		wheel(Vector3(REAR,.751,1.132*s),.751,.611,s,DUST)
+		wheel(Vector3(FRONT,FRONT_R,1.062*s),FRONT_R,.436,s,OX,false)
+		wheel(Vector3(REAR,REAR_R,1.068*s),REAR_R,.452,s,DUST,false)
 		var a:=Vector3(-2.654,.565,.568*s)
 		var b:=Vector3(.701,.658,.564*s)
-		var c:=Vector3(1.52,.973,.527*s)
-		var d:=Vector3(2.428,.969,.525*s)
+		var c:=Vector3(1.564,.802,.527*s)
+		var d:=Vector3(3.047,.799,.525*s)
 		for seg in [[a,b],[b,c],[c,d]]:
 			beam(seg[0],seg[1],.13,.155,IRON)
 			beam(seg[0]+Y*.069,seg[1]+Y*.069,.145,.024,STEEL)
@@ -51,10 +54,10 @@ func _break_ladder():
 		pipe(Vector3(-1.687,.446,.696*s),Vector3(-1.914,.993,.694*s),.061,STEEL)
 		pipe(Vector3(-1.682,.473,.682*s),Vector3(-1.733,.591,.687*s),.079,OX)
 		# Tie the old hangers together in a separate subframe.
-		beam(Vector3(.931,.697,.618*s),Vector3(2.366,.972,.614*s),.083,.123,OX)
-		beam(Vector3(.671,.654,.712*s),Vector3(REAR,.744,.745*s),.094,.084,IRON)
-		pipe(Vector3(1.462,1.351,.665*s),Vector3(1.617,.715,.669*s),.067,STEEL)
-		pipe(Vector3(1.464,1.353,.666*s),Vector3(1.568,.919,.669*s),.087,OX)
+		beam(Vector3(.931,.697,.618*s),Vector3(2.998,.806,.614*s),.083,.123,OX)
+		beam(Vector3(.671,.654,.712*s),Vector3(REAR,REAR_R,.745*s),.094,.084,IRON)
+		pipe(Vector3(1.832,1.155,.665*s),Vector3(REAR,.539,.669*s),.067,STEEL)
+		pipe(Vector3(1.83,1.151,.666*s),Vector3(1.978,.777,.669*s),.087,OX)
 		box(Vector3(.103,.41,.895*s),Vector3(1.411,.057,.373),IRON)
 		for i in 7:
 			var x:float=-.427+i*.097
@@ -159,24 +162,88 @@ func _break_shell():
 			var foot:=Vector3(.964+.092*i,1.342+.042*i,.869*s)
 			beam(top,foot,.061,.021,IRON)
 			pipe(top+Z*.026*s,foot+Z*.026*s,.009,SILT,7)
-		var strip:=[]
-		for j in 24:
-			var t:float=2.93-2.47*j/23.
-			var dx:=cos(t)
-			var dy:=sin(t)
-			var l:=Vector3(REAR+dx*.866,.748+.805*dy,.74*s)
-			var tip:=l+Vector3(dx*.052,.066*dy,.329*s)
-			if j:
-				p.quad(strip[0],l,tip,strip[1],BURN if j<6 else PRIMER)
-				pipe(strip[1],tip,.024,RED,9)
-				p.quad(strip[1],tip,tip-Y*.037,strip[1]-Y*.037,OX)
-			strip=[l,tip]
-		box(Vector3(2.542,1.179,.706*s),Vector3(.041,.093,.223),RED)
 		beam(Vector3(.732,.568,.92*s),Vector3(.647,1.679,.813*s),.085,.073,DUST)
 		if s<0:
 			_break_plate([Vector3(-.468,.567,-.85),Vector3(-.392,1.183,-.85),
 				Vector3(.681,1.228,-.852),Vector3(.811,.569,-.85)],-Z,OX)
 			tally(Vector3(.157,.915,-.867),.39,.43,-1.)
+
+# Rail fishplates as deadweight over the drive axle. Recess the wheels
+# inside the quarter panels, with a straight, low return behind them.
+func _break_ballast():
+	box(Vector3(2.709,.908,.005),Vector3(.733,.531,1.541),IRON,.058)
+	box(Vector3(2.751,1.183,0.),Vector3(.784,.202,1.557),PRIMER,.063)
+	box(Vector3(3.027,.563,0.),Vector3(.235,.209,2.403),BLACKENED,.041)
+	box(Vector3(3.101,.648,0.),Vector3(.157,.084,2.488),PLATE,.03)
+	for side:float in S:
+		beam(Vector3(.764,.533,.662*side),Vector3(1.308,1.036,1.057*side),.102,.128,IRON)
+		beam(Vector3(2.904,.777,.568*side),Vector3(3.027,.559,1.031*side),.091,.119,STEEL)
+		beam(Vector3(.638,.456,.842*side),Vector3(1.396,.487,1.019*side),.118,.154,OX)
+		var last:=[]
+		# An angled pressing over the wheel and two closed pockets below.
+		# The rim width tracks the tread, leaving the bright hub visible.
+		var sections:=[
+			[.759,1.272,.811,1.107,1.136,.483],
+			[1.061,1.413,.812,1.207,1.218,.452],
+			[1.351,1.449,.796,1.289,1.278,.449],
+			[1.443,1.444,.798,1.306,1.303,.674],
+			[1.569,1.437,.792,1.337,1.321,.983],
+			[1.796,1.422,.784,1.361,1.327,1.128],
+			[2.083,1.384,.755,1.342,1.338,1.174],
+			[2.378,1.345,.723,1.306,1.334,1.112],
+			[2.578,1.323,.701,1.265,1.321,.954],
+			[2.699,1.317,.695,1.222,1.313,.697],
+			[2.751,1.292,.69,1.211,1.297,.446],
+			[2.966,1.269,.679,1.162,1.263,.477],
+			[3.124,1.224,.66,1.097,1.164,.513]]
+		for j in sections.size():
+			var row:Array=sections[j]
+			var x:float=row[0]
+			var lip:=Vector3(x,row[3],row[4]*side)
+			var base:=Vector3(x,row[5],(row[4]-.023)*side)
+			var face:=[Vector3(x,row[1],row[2]*side),lip-Z*.067*side,
+				lip-Y*.067,base,base-Z*.169*side]
+			if last:
+				for k in 4:
+					var coat:Color=[RED,BURN,PRIMER,IRON][k]
+					if side<0.:coat=coat.lerp(DULL,.35)
+					if j>9 and side>0.:coat=coat.lerp(OX,.55)
+					p.quad(last[k],face[k],face[k+1],last[k+1],coat)
+				pipe(last[1],face[1],.019,DUST if side>0 else PLATE,7)
+				pipe(last[3],face[3],.027,OX if j==2 else IRON,9)
+				beam(last[2],face[2],.028,.026,FLAKE)
+			var rivet:=lip-Z*.09*side
+			pipe(rivet-Y*.024,rivet+Y*.021,.017,STEEL,7)
+			if j==0 or j==sections.size()-1:
+				var dir:=X if j else -X
+				_break_plate([face[0],face[1],face[2],face[3],
+					Vector3(x,row[5],.671*side)],dir,PRIMER)
+			last=face
+		# The axle weights sit between the retained vents and the lamp
+		# rail, clamped in angle iron. Recessed lamp under each return.
+		for i in 3:
+			var y:=.784+i*.097
+			var rib:=Vector3(2.924,y,1.253*side)
+			beam(rib-X*.133+Z*.024*side,rib+X*.12-Z*.058*side,.042,.052,DULL)
+		_break_plate([Vector3(.854,.607,1.16*side),Vector3(.884,1.058,1.197*side),
+			Vector3(1.304,1.123,1.267*side),Vector3(1.317,.54,1.245*side)],Z*side,OX)
+		beam(Vector3(.88,.627,1.184*side),Vector3(1.265,1.072,1.274*side),.057,.039,DUST)
+		beam(Vector3(2.563,1.245,.78*side),Vector3(3.098,1.214,.781*side),.063,.125,IRON)
+		box(Vector3(3.145,.99,.91*side),Vector3(.082,.159,.303),RUBBER,.027)
+		box(Vector3(3.195,.996,.91*side),Vector3(.029,.1,.224),RED,.009)
+	# Three different salvage cuts, held down with opposing straps.
+	for i in 3:
+		box(Vector3(2.728-.037*i,1.291+.047*i,.011*(i-1)),Vector3(.722-.073*i,.045,1.335-.022*i),[IRON,DULL,PLATE][i],.016)
+	for s:float in S:
+		var z:=.448*s
+		hose([Vector3(2.321,1.293,z),Vector3(2.377,1.42,z),Vector3(2.924,1.425,z),
+			Vector3(3.117,1.304,z),Vector3(3.118,1.151,z)],.029,SCALE_RUST)
+		for x in [2.454,2.869]:
+			pipe(Vector3(x,1.37,z),Vector3(x,1.461,z),.034,STEEL,7)
+	for j in 3:
+		var x:=2.542+.073*j
+		p.quad(Vector3(x,1.408,-.269),Vector3(x+.036,1.408,-.269),
+			Vector3(x+.138,1.408,.227),Vector3(x+.1,1.408,.227),BLACKENED)
 
 func _break_scuttle():
 	box(Vector3(-.773,.887,0),Vector3(.227,.563,1.549),PRIMER,.036)
