@@ -148,12 +148,34 @@ func _run():
 	root.add_child(s)
 	_geometry(s)
 	_clearances(s)
+	_drives(s)
 	_pads(s)
 	_recovery(s)
 	_weather(s)
 	_freight(s)
 	print("Salt art: %d checks, %d failed"%[checks,failed])
 	quit(1 if failed else 0)
+
+func _drives(s:Salt):
+	var fill:Array[Vector2]=[]
+	for p in s.fixed_surface.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+		if absf(p.y-(Salt.BED-.066))<.0001:
+			fill.append(Vector2(p.x,p.z))
+	for route in [Salt.NORTH_DRIVE,Salt.WEST_DRIVE,Salt.EAST_DRIVE,Salt.SOUTH_DRIVE]:
+		var start:Vector3=route.front()
+		var end:Vector3=route.back()
+		_check(maxf(absf(start.x),absf(start.z))>=30.,"Service road clears the Fit frame")
+		_check(s.map.distance_to_road(Vector2(end.x,end.z))<1.28 and end.y==route[-2].y,"Level apron runs into the causeway")
+		for i in range(1,route.size()):
+			var a:Vector3=route[i-1]
+			var z:Vector3=route[i]
+			var run:=Vector2(z.x-a.x,z.z-a.z)
+			_check(absf(z.y-a.y)<run.length()*.2,"Service grade under one in five")
+			if z.y<=Salt.ACCESS:continue
+			var foot:=Vector2(z.x,z.z)+run.normalized()*.118
+			for side:float in [-1.,1.]:
+				var point:=foot+run.orthogonal().normalized()*.735*side
+				_check(fill.any(func(v):return v.distance_to(point)<.11),"Fill reaches salt bed under each approach wall")
 
 func _freight(s:Salt):
 	var f:=s.freight

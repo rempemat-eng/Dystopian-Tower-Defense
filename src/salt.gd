@@ -912,6 +912,21 @@ func _sluice(p:Vector3,yaw:float):
 # The surface marks are tied to actual handover bays. Keep the main blacktop
 # high and the feed tracks down on the salt, climbing only at the apron.
 const ACCESS:=BED+.092
+# Continue the north and south roads to the edge of the salt bed. All
+# four drives rise on retained fill and level off before the blacktop.
+const NORTH_DRIVE:=[Vector3(-16.24,ACCESS,-31),Vector3(-15.27,ACCESS,-11.84),
+	Vector3(-15.18,-.448,-10.11),Vector3(-14.31,-.246,-9.17),
+	Vector3(-12.8,-.009,-8.87),Vector3(-12.49,-.009,-7.97)]
+const WEST_DRIVE:=[Vector3(-32.,ACCESS,8.57),Vector3(-19.197,ACCESS,8.386),
+	Vector3(-17.61,ACCESS,7.428),Vector3(-16.548,-.417,5.861),
+	Vector3(-14.56,-.009,4.535),Vector3(-13.88,-.009,4.16)]
+const EAST_DRIVE:=[Vector3(32.,ACCESS,-.146),Vector3(19.311,ACCESS,-.176),
+	Vector3(17.341,-.527,-.176),Vector3(15.71,-.268,-.527),
+	Vector3(14.12,-.009,-1.37),Vector3(13.556,-.009,-1.711)]
+const SOUTH_DRIVE:=[Vector3(16.788,ACCESS,31.),Vector3(16.73,ACCESS,12.972),
+	Vector3(19.527,ACCESS,11.486),Vector3(20.847,-.462,9.934),
+	Vector3(20.82,-.009,6.85),Vector3(20.82,-.009,6.224)]
+
 func _trackway(points:Array,width:float):
 	for i in range(1,points.size()):
 		var a:Vector3=points[i-1]
@@ -921,6 +936,11 @@ func _trackway(points:Array,width:float):
 		b.beam(a-extension-Y*.059,end+extension-Y*.059,width,.115,TIE)
 		b.beam(a-extension-Y*.043,end+extension-Y*.043,width-.095,.098,Color("a58f7c"))
 		for s:float in [-1.,1.]:
+			if maxf(a.y,end.y)>ACCESS:
+				var wall:=n*s*(width*.5-.038)-Y*.058
+				var start:=a+wall-extension
+				var finish:=end+wall+extension
+				b.quad(start,finish,Vector3(finish.x,BED-.066,finish.z),Vector3(start.x,BED-.066,start.z),Color("655348"))
 			var shift:=n*width*s*.258
 			var mid:=a.lerp(end,rng.randf_range(.28,.712))+n*rng.randf_range(-.042,.031)
 			b.line(a+Y*.016+shift,mid+Y*.019+shift,.109,Color("837063"))
@@ -930,7 +950,9 @@ func _trackway(points:Array,width:float):
 			b.line(seam,seam+extension*2.617,.04,FROST)
 	# Turnout kerbs travel right up to the dry apron. No isolated road ends.
 	for j in range(1,points.size()-1):
-		b.pipe(points[j]-Y*.122,points[j],width*.47,CAST,10)
+		var foot:Vector3=points[j]
+		foot.y=BED-.067
+		b.pipe(foot,points[j],width*.47,CAST,10)
 
 func _service_gate(p:Vector3,dir:Vector3):
 	var side:=dir.cross(Y)
@@ -990,26 +1012,22 @@ func _extraction():
 		[26.49,2.44,.892,.614],[-10.627,8.95,.892,.529],[-9.21,9.602,.513,.409]]:
 		_heap(Vector3(row[0],BED,row[1]),row[2],row[3])
 	# Staff and gate office above the northern road.
-	_trackway([Vector3(-15.71,ACCESS,-21),Vector3(-15.18,ACCESS,-10.11),
-		Vector3(-14.31,ACCESS,-9.17),Vector3(-12.8,ACCESS,-8.87),Vector3(-12.49,-.087,-7.97)],1.42)
-	_service_gate(Vector3(-15.67,ACCESS,-14.81),Z)
+	_trackway(NORTH_DRIVE,1.42)
+	_service_gate(Vector3(-15.42,ACCESS,-14.81),Z)
 	_parking(Vector3(-16.759,ACCESS,-10.926),1,0)
 	b.fence(Vector3(-8.03,BED,-9.14),Vector3(-3.741,BED,-9.11),3)
 	# West loading bay, weighing hut and lower yard drive.
-	_trackway([Vector3(-32.,ACCESS,8.57),Vector3(-19.197,ACCESS,8.386),
-		Vector3(-17.61,ACCESS,7.428),Vector3(-16.548,ACCESS,5.861),
-		Vector3(-14.336,-.011,4.278)],1.716)
+	_trackway(WEST_DRIVE,1.716)
 	_trackway([Vector3(-17.78,ACCESS,7.549),Vector3(-17.43,ACCESS,4.451),Vector3(-17.89,ACCESS,3.48)],1.108)
 	_service_gate(Vector3(-26.62,ACCESS,8.494),X)
 	_parking(Vector3(-21.189,ACCESS,5.736),2,1)
 	b.fence(Vector3(-27.241,BED,-.313),Vector3(-21.629,BED,-.43),4)
 	# East assay bay. Park the swinging head over a dedicated handover
 	# slab and carry the shop feed beneath the siding in a sealed duct.
-	_trackway([Vector3(32.,ACCESS,-.146),Vector3(19.311,ACCESS,.039),
-		Vector3(17.341,ACCESS,-.09),Vector3(15.71,-.396,-.527),Vector3(13.556,-.082,-1.711)],1.513)
-	_service_gate(Vector3(26.554,ACCESS,-.095),-X)
+	_trackway(EAST_DRIVE,1.513)
+	_service_gate(Vector3(26.554,ACCESS,-.159),-X)
 	_parking(Vector3(22.142,ACCESS,1.991),1,0)
-	_trackway([Vector3(28.693,ACCESS,-21),Vector3(28.656,ACCESS,-13.49),
+	_trackway([Vector3(28.693,ACCESS,-31),Vector3(28.656,ACCESS,-13.49),
 		Vector3(27.889,ACCESS,-11.066),Vector3(26.137,ACCESS,-10.259)],1.571)
 	_service_gate(Vector3(28.681,ACCESS,-14.458),Z)
 	_trackway([Vector3(28.693,ACCESS,-15.105),Vector3(19.928,ACCESS,-14.541),
@@ -1032,9 +1050,8 @@ func _extraction():
 		b.line(at-X*.066-Z*.086+Y*.112,at+X*.066+Z*.086+Y*.112,.058,GOLD)
 	# Pump house loop and tank bund. The main and return are visible
 	# where the two feeds come back out above the buried drive sleeve.
-	_trackway([Vector3(16.079,ACCESS,21.),Vector3(16.202,ACCESS,12.972),
-		Vector3(19.527,ACCESS,11.486),Vector3(20.847,ACCESS,9.934),Vector3(20.82,-.018,6.224)],1.612)
-	_service_gate(Vector3(20.816,-.221,7.267),Z)
+	_trackway(SOUTH_DRIVE,1.612)
+	_service_gate(Vector3(20.824,-.07,7.267),Z)
 	for side:float in [-1.,1.]:
 		var a:=Vector3(22.129,BED+.403,9.54+side*.548)
 		var end:=Vector3(23.376,.077,9.54+side*.548)
