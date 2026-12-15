@@ -553,6 +553,7 @@ func _collect(id: int, reel: Dictionary) -> bool:
 				break
 	wrecks.erase(wreck)
 	rules.collect(self, wreck)
+	if postings:postings.collect(self,wreck)
 	pickups.saved += 1
 	# A manual pickup may interrupt a winding line for the full price.
 	# Price only a completed automatic pull, after local collection rules.
@@ -812,6 +813,7 @@ func _jam(e: Dictionary) -> void:
 
 func _move() -> void:
 	rules.step(self)
+	if freight:freight.step(self)
 	# Plan engine speeds first. Resolve the force from a following heavy
 	# upstream through touching vehicles, then enforce spacing front to back.
 	for e in enemies:
@@ -825,6 +827,7 @@ func _move() -> void:
 		if e.horn > 0: e.horn = maxf(0,e.horn-TICK)
 	map.traffic.advance(self)
 	rules.after_move(self)
+	if freight:freight.after_move(self)
 	for t in towers:
 		match t.type:
 			"comb":Crews.strip(self,t)
@@ -903,6 +906,7 @@ func _kill(enemy: Dictionary) -> void:
 			"segment":enemy.segment,"grade":enemy.grade,"angle":enemy.angle,"value":payout,"owner":-1,"hooked":false,"passed":{}}
 		wrecks.append(wreck)
 	rules.kill(self, enemy, wreck)
+	if postings:postings.kill(self,enemy,wreck)
 	rules.remove(self, enemy)
 
 
