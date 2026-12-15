@@ -18,3 +18,6 @@ The plates use Godot’s Medium materials, a 29° camera and native 4× MSAA. Ea
 | [10 Water trike](10-trike.png) | Salvaged handcart with a cloth hood | Transverse drum and external pump | Small gatehouse tank |
 | [11 Depot sedan](11-sedan.png) | Gate marshal with exposed engine, spare and bridge rail | Grafted rear roof for the surveying gang | **Chief clerk, column A** |
 | [12 Service van](12-van.png) | Open repair bay for travelling tyre fitters | Long pipe sleeves in two cradles | Closed motor pool workshop |
+| [13 Crew bus](13-bus.png) | Short cab and open bench cage for the day shift | Rock canopy and spare wheels for quarry passengers | Night coach with its factory roof |
+| [14 Road train](14-train.png) | Cradled town tanks and a filling line | Long kiln drum behind a heat screen | Matched tanks and hose lockers |
+| [15 Toll collector](15-boss.png) | Scale booth over the exposed pump and side dial | Exposed motor behind salvaged gate beams | Intact long-haul barrier kit |
