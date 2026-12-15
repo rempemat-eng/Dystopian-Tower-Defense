@@ -2,6 +2,7 @@ extends SceneTree
 ## Sweep the occupied hulls of the baked road equipment around the towpath.
 ## Position and material paths are shared with the running stop. No display.
 const Site=preload("res://test/frontier/canal/scenery.gd")
+const Map=preload("res://src/map.gd")
 const Layout=preload("res://test/frontier/canal/definition.gd")
 const Rules=preload("res://test/frontier/canal/rules.gd")
 const Plans=preload("res://test/frontier/canal/orders.gd")
@@ -89,9 +90,65 @@ func wheel_gauge():
 				if absf(wheel.x-rail)<.001 and absf(wheel.y-Site.TRACK_Y)<.001:seats+=1
 			check(seats==2,"Both trolley wheelsets sit on each running surface")
 
+func flight_gauge(g):
+	var map=g.map
+	var cargo:Dictionary=Site.PARTS.get_meta("lock").dredger
+	var crown:float=.033+Site.SPANS.dredger*cargo.bounds.size.y/cargo.bounds.size.x
+	# Main crossing beam centre is .18 m below the deck, depth .185 m.
+	var headroom:=Rules.DECK-.18-.0925-crown
+	check(headroom>.30,"Gate must clear the dredger boom")
+	var kerb:=INF
+	for apron:Rect2 in [Rules.LAUNCH,Rules.RECOVERY]:
+		for leg in Rules.posts(apron):
+			var distance:float=map.distance_to_road(leg)
+			if leg.x>map.DEPOT.x:distance=minf(distance,absf(leg.y-map.DEPOT.y))
+			kerb=minf(kerb,distance-.231-1.39)
+			check(not g.can_build(leg),"Tower over portal footing")
+	check(kerb>.25,"Launch and catch piers stand off the shoulder")
+	check(g.rules.build_reason(map,Vector2(-25.26,4.76))=="Glider strip","Keep the launch ladder access clear")
+	check(g.rules.build_reason(map,Vector2(21.86,-9.6))=="Glider strip","Keep the landing beams clear")
+	var lowest:=INF
+	var report:=0.
+	for wave in [6,10]:
+		var f:=Layout.make()
+		f.wave=wave
+		var e:=f._make_enemy(f.convoy.k,100)
+		var prev:=0.
+		var worst_slope:=0.
+		var portal_height:=INF
+		var gap:=INF
+		var total:float=f.map.distances.back()
+		var step:float=total/f.map.glide_ratio(wave)/2000.
+		for i in 2001:
+			e.distance=total*i/2000.
+			f._position(e)
+			var h:float=Map.glider_height(e.flight)+e.deck_rise
+			if i:
+				worst_slope=maxf(worst_slope,absf(h-prev)/step)
+			prev=h
+			if i==0 or i==2000:
+				var apron:Rect2=Rules.LAUNCH if not i else Rules.RECOVERY
+				check(absf(h-Rules.DECK-.024)<.001 and apron.has_point(Vector2(e.x,e.z)),"Roll from deck to deck")
+				check(absf(e.z-apron.get_center().y)<.2,"Wheels centred at takeoff and recovery")
+			if e.x>=-26. and e.x<20.:lowest=minf(lowest,h)
+			if e.x>=-25.98 and e.x<=-25.2:portal_height=minf(portal_height,h)
+			if absf(e.x-Layout.PLOTS[0].x)<1.07:
+				# Use the low edge of a banked wing and the tallest
+				# point of an upgraded Ratchet at Standard Play.
+				var above:float=(h-.16-2.67)*cos(Map.PITCH)
+				var separation:float=above+(Layout.PLOTS[0].y-e.z-1.55)*Map.plane(1.65).y
+				gap=minf(gap,separation)
+				if wave==10 and absf(e.x+6.547)<.021:report=h
+		check(portal_height>Rules.DECK+1.4,"Climb clear of launch rail")
+		check(worst_slope<.7,"Continuous climb with no altitude jump")
+		check(gap>0.,"Wing silhouette clears the starter scaffold across both flight lines")
+	check(lowest>4.4 and report>lowest,"Clear the crew bays and turn above the dry bed")
+	print("Portal metres  /  above boom ",headroom,"  outside shoulder ",kerb,"  review wing support ",report)
+
 func _initialize():
 	wheel_gauge()
 	var g:=Layout.make()
+	flight_gauge(g)
 	var m=g.map
 	var tr=m.traffic
 	for key in KEYS:

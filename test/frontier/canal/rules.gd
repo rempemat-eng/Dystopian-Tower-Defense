@@ -12,6 +12,18 @@ const FEED:=[Vector2(-24.84,-2.277),Vector2(-21.,-2.439),Vector2(-19.4,-7.897)]
 const PANEL:=Vector2(-24.777,-3.711)
 const STORE:=Vector2(-20.113,-8.392)
 const FENCES:=[[Vector2(-12.1,3.38),Vector2(-11.8,8.14)],[Vector2(12.618,8.18),Vector2(12.511,11.266)]]
+# The two air decks share the road portals. Keep their landings clear for
+# the glider winch and leave the full carriageway free beneath the steel.
+const DECK:=2.82
+const LAUNCH:=Rect2(-30.64,4.76,5.08,4.12)
+const RECOVERY:=Rect2(21.86,-10.04,3.54,3.89)
+static func posts(bed:Rect2)->Array[Vector2]:
+	var result:Array[Vector2]=[]
+	for x:float in [bed.position.x+.38,bed.end.x-.38]:
+		for z:float in [bed.position.y,bed.end.y]:
+			result.append(Vector2(x,z))
+	return result
+
 var lifted:=0
 var call_wave:=0
 var calls:=0
@@ -34,6 +46,8 @@ func tower_stats(_type:String,level:int,_branch:int)->Dictionary:
 		"max_damage":0,"radius":0.,"shots":0,"upgrade_cost":[56,87,0][level-1],"refund":[50,87,143][level-1]}
 
 func build_reason(_map,p:Vector2)->String:
+	for bed:Rect2 in [LAUNCH,RECOVERY]:
+		if bed.grow(1.17).has_point(p):return "Glider strip"
 	if absf(p.x)<4.29:return "Transfer pit"
 	if absf(p.y)>9.1:return "Lock apron"
 	if p.x>=23.94 and absf(p.y+8.05)<2.09:return "Unloading apron"

@@ -41,7 +41,20 @@ const BOOK:=[
 	["Up the dry bed",8.91,.8,2.9,"rkr tth hrk hht rt"],
 	["Lock keeper",8.05,.95,3.18,"htk rr tX ht kkrr"]]
 
+const Tackle=preload("res://test/frontier/canal/rules.gd")
 class Pilot extends Game:
+	func _position(e:Dictionary)->void:
+		super._position(e)
+		if e.get("type","")!="kite":return
+		# The actual launch and recovery decks clear the road on both
+		# banks. The later route banks into the updraft over the dry cut.
+		# Lift is carried to the wing, its shadow, tracer, hit and gauge by
+		# the standard deck channel. It never advances the flight clock.
+		e.deck_rise=Tackle.DECK
+		if wave>=map.high_from:
+			var lift:=smoothstep(-25.,-10.2,e.x)*(1.-smoothstep(-10.2,6.1,e.x))
+			e.deck_rise+=3.98*lift
+
 	func site_reason(pos:Vector2,key:String,installed:=false)->String:
 		var reason:=super.site_reason(pos,key,installed)
 		if reason or key!="gang":return reason

@@ -69,6 +69,8 @@ func build_site(map):
 		_ground(b,side)
 		_bank(b,side)
 	_works(b)
+	_flight_port(b,true)
+	_flight_port(b,false)
 	_terrace(b,map)
 	_locks(b)
 	_cistern(b)
@@ -115,6 +117,7 @@ func _ground(b:Batch,side:float):
 		if side<0 and z>4. and z<9.:continue
 		for i in 6:
 			var rim:=Vector3(side*rng.randf_range(26.321,29.),-.185,z+rng.randf_range(-1.8,1.91))
+			if side<0. and absf(rim.z-6.84)<4.12:rim.x=minf(rim.x,-32.62)
 			if side>0. and absf(rim.z+8.05)<3.26:rim.x=maxf(rim.x,28.877)
 			field.stone(b,rim,rng.randf_range(.56,1.56),1.02,1.28,.57,tones[0],tones[1],tones[2])
 	# A dark channel below the lip, dry mud deposits and rusted gauge rails.
@@ -270,6 +273,80 @@ func _locks(b:Batch):
 
 const CAST=Color("47433f")
 const TAR=Color("373633")
+# The Board winches launches across the western portal. At the tank
+# the Union's old mail landing doubles as a receipt point for stolen
+# warrants. Both decks clear a chain tractor and the dredger underneath.
+func _flight_port(b:Batch,launch:bool):
+	var bed:Rect2=Tackle.LAUNCH if launch else Tackle.RECOVERY
+	var z:=bed.get_center().y
+	var base:=Vector3(bed.position.x,Tackle.DECK,z)
+	var end:=base+X*bed.size.x
+	var posts:=Tackle.posts(bed)
+	var skin:=RUST if launch else TEAL
+	for i in posts.size():
+		var p:Vector2=posts[i]
+		var leg:=Vector3(p.x,-.032,p.y)
+		var upper:=Vector3(leg.x,Tackle.DECK-.180,leg.z)
+		var across:float=-1. if p.y>z else 1.
+		b.block(leg,Vector3(.462,.348,.43),.053,CAST)
+		b.block(leg+Y*.206,Vector3(.331,.143,.319),.042,IRON)
+		b.beam(leg+Y*.26,upper,.166,.139,skin)
+		b.beam(upper-Y*.59,upper+Z*across*.429,.095,.073,IRON)
+		b.beam(upper-Y*.82,upper+X*(.69 if i<2 else -.69),.087,.071,CAST)
+		b.block(upper,Vector3(.254,.276,.238),.037,IRON)
+		for j in 3:
+			b.beam(leg+Y*(.378+j*.243),leg+Y*(.486+j*.243),.17,.142,GOLD)
+		if across>0.:
+			b.beam(upper,upper+Z*bed.size.y,.207,.185,IRON)
+	# Riveted girders across each portal carry the worn plank deck.
+	for hand:float in [-1.,1.]:
+		var sill:=Z*hand*bed.size.y*.5-Y*.178
+		b.beam(base+sill,end+sill,.152,.175,skin)
+		var spar:=Z*hand*.534-Y*.101
+		b.beam(base+spar,end+spar,.107,.116,IRON)
+	var n:=roundi(bed.size.x/.218)
+	for i in n:
+		var q:=base.lerp(end,(i+.5)/n)-Y*.042
+		b.beam(q-Z*.72,q+Z*.72,bed.size.x/n-.008,.084,PINE.darkened(.07*((i+1)%3)) if launch else ASH.darkened(.067*(i%3)))
+		if i%2:continue
+		for hand:float in [-1.,1.]:
+			var bolt:=q+Z*.53*hand
+			b.pipe(bolt,bolt+Y*.048,.026,CAST,6)
+	# Two narrow runners and a pair of white
+	# departure chevrons. The catch deck has a staggered yellow threshold.
+	for hand:float in [-1.,1.]:
+		var rail:=Z*.632*hand+Y*.018
+		b.beam(base+rail,end+rail,.054,.047,IRON)
+		if launch:
+			for i in 2:
+				var point:=end-X*(.549+i*.612)+Y*.009
+				b.line(point,point-X*.243+Z*.392*hand,.105,BONE)
+		else:
+			for i in 4:
+				var point:=base+X*(.202+i*.236)+Z*.068*hand+Y*.009
+				b.line(point,point+Z*.36*hand,.081,GOLD)
+	# Ladder runs up the outer side. A short walkway connects it to
+	# the boards below wing level. The windsock stays beyond
+	# the sail's swept envelope on the south side of the launch.
+	var access:=base+X*.63+Z*(bed.size.y*.5) if launch else end-X*.63-Z*(bed.size.y*.5)
+	var reach:=1. if launch else -1.
+	for hand:float in [-1.,1.]:
+		var ladder:=access+Z*.146*reach+X*.221*hand
+		b.pipe(ladder-Y*(Tackle.DECK+.05),ladder,.033,ASH,7)
+		b.beam(ladder-Y*.111,ladder-Y*.111-Z*.235*reach,.058,.062,CAST)
+	for j in 10:
+		var rung:=access+Z*.146*reach-Y*(j*.258+.153)
+		b.pipe(rung-X*.232,rung+X*.232,.021,IRON,6)
+	for i in 5:
+		var step:=access-Z*reach*(.187+i*.225)-Y*.047
+		b.beam(step-X*.308,step+X*.308,.213,.082,ASH)
+	if launch:
+		var pole:=end-X*.39+Z*bed.size.y*.5
+		b.pipe(pole-Y*.264,pole+Y*1.151,.034,CAST,7)
+		for j in 4:
+			var tip:=pole+Y*1.014+X*(.187*j)-Y*(.021*j+.008*j*j)
+			b.pipe(tip,tip+X*.192-Y*(.029+.016*j),.137-.017*j,BONE if j%2 else RUST,9,.12-.017*j)
+
 func _works(b:Batch):
 	var west:=Def.SITES[0][1] as Vector2
 	var reel:=Vector3(west.x,.019,west.y)
@@ -413,6 +490,7 @@ func _terrace(b:Batch,map):
 		if p.x>24. and absf(p.z+8.05)<1.85:p.x+=4.
 		var q:=Vector2(p.x,p.z)
 		if map.distance_to_road(q)<1.576:continue
+		if Tackle.LAUNCH.grow(.35).has_point(q) or Tackle.RECOVERY.grow(.35).has_point(q):continue
 		var r:=rng.randf_range(.038,.207)
 		field.stone(b,p,r,r*.767,r*.393,.4,IRON,ASH,Color("c88f61"))
 		if i%6==2:
