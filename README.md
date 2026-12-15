@@ -4,13 +4,13 @@ A tower defense game about keeping water moving along Main 06. Leave a wreck in 
 
 ![Low Tide Works in play](review/roll/maps/coast/Wave.png)
 
-[Dispatch build and test results](review/feel/) · [Vehicle, crew and map comparisons](review/roll/) · [Grid archive](review/README.md) · [Four-stop release candidate](https://github.com/rempemat-eng/Dystopian-Tower-Defense/tree/v1.3-rc1) · [Expansion plan](EXPANSION.md) · [Overtime field report](review/return/README.md)
+[Latest inspection](review/inspection/) · [Dispatch build and test results](review/feel/) · [Vehicle, crew and map comparisons](review/roll/) · [Grid archive](review/README.md) · [Four-stop release candidate](https://github.com/rempemat-eng/Dystopian-Tower-Defense/tree/v1.3-rc1) · [Expansion plan](EXPANSION.md) · [Overtime field report](review/return/README.md)
 
 ## Play offline
 
 Open `project.godot` in **Godot 4.7.2 Standard**, let the import finish and press **F5**. On macOS, extract the universal ZIP in Finder and open **Dustline.app**. This test build uses ad hoc signing and lacks Apple notarization. If Gatekeeper blocks launch, record the message and use the Godot project.
 
-Choose **Begin at Deadwater**, place Stovepipe at the marked crossing and press **Space**. The convoy crosses twice. Keep water above zero for ten waves. Before each wave the top bar shows how many of each vehicle are coming and what one will take. The glass beside the depot drops and its lamp flashes when a vehicle gets through.
+Choose **Begin at Deadwater**, place Stovepipe at the marked crossing and press **Space**. The convoy crosses twice. Keep water above zero for ten waves. Hover over a vehicle in the top bar to see how many are coming and what one will take. During a wave, rest the pointer on a vehicle to see its remaining health and the cost of letting it through. The glass beside the depot drops and its lamp flashes when a vehicle gets through.
 
 **Fuel berth** unlocks after a water victory at Low Tide Works. Select the Works on the route and use the switch under its sign. Raiders take fuel there. The Spillway and Standpipe spend it to pump seawater. Your original water record, workshop and ending are safe. This return has its own best result in each difficulty. Older saves resume on water.
 
@@ -27,7 +27,7 @@ Choose **Begin at Deadwater**, place Stovepipe at the marked crossing and press 
 | [Dry Dock 12](review/frontier/dock/) · fuel | Brake the ferry lift | `godot -s test/frontier/dock/play.gd` |
 | [The thaw line](review/frontier/thaw/) · heating oil | Send steam to the opposite pond | `godot -s test/frontier/thaw/play.gd` |
 
-Before the first trade, **D** changes difficulty and **C** selects Duty, Dry shift or Overtime. **N** opens the shorter Back shift on Ropewalk and Rag mill. Use **6** for the local hire, **H** for the guide and **Space** to dispatch. On a Mac with the editor installed in Applications, substitute `/Applications/Godot.app/Contents/MacOS/Godot` for `godot`.
+Before the first trade, **D** changes difficulty and **C** selects Duty, Dry shift or Overtime. **N** opens the shorter Back shift on Ropewalk and Rag mill. Use **6** for the local hire, **H** for the guide and **Space** to dispatch. In these separate shifts, **R** switches the Tow hook reel and **Delete** or **Backspace** sells the selected crew. On a Mac with the editor installed in Applications, substitute `/Applications/Godot.app/Contents/MacOS/Godot` for `godot`.
 
 
 ## Campaign
