@@ -15,10 +15,12 @@ const BUDGETS := {
 }
 # Road kits can add a front joint to a baked car or a retracting axle
 # assembly. No other decoration is allowed to add its own surface.
+# Three field rebuilds retain identical draw counts, including each
+# split steering pivot. Cap triangles against the heaviest field repair.
 const ISSUED:={
-	"bike":[1620,2], "buggy":[2410,4], "hauler":[3110,2],
-	"scrapper":[2820,2], "kite":[790,1], "crawler":[1830,1],
-	"tipper":[2490,6], "flatbed":[2320,5], "tender":[2140,5],
+	"bike":[2085,2], "buggy":[3435,4], "hauler":[3750,2],
+	"scrapper":[3245,2], "kite":[925,1], "crawler":[2245,1],
+	"tipper":[3100,6], "flatbed":[3870,5], "tender":[2410,5],
 }
 var checks := 0
 var failed := 0

@@ -27,4 +27,8 @@ The plates use Godot’s Medium materials, a 29° camera and native 4× MSAA. Ea
 
 Jobs 10–14 are proposals only. The register has **36 field conversions and 18 priority vehicles**. The condition is a cue to the crew’s supply arrangements, never a hidden health or speed modifier. The next road check includes maximum steering, tailboard travel and recovery. The longer noses, A-frame clearances and loaded springs are especially worth checking where two vehicles queue.
 
-**Reproduce the submitted designs** at the commit adding all eighteen plates, before importing the corrected bumper clearances. Run `godot --audio-driver Dummy -s test/board/rebuild_proof.gd -- /absolute/output` in an imported source checkout. Pass the sheet numbers 1 through 6 after the path to select a subset. Three calls × 54 checks cover both projections and the source pixels of each previous pose. Use the same command on later builds to inspect production changes against that first register.
+**Reproduce the submitted designs** at [92e8f4b](https://github.com/rempemat-eng/Dystopian-Tower-Defense/tree/92e8f4b), before importing the corrected bumper clearances. Run `godot --audio-driver Dummy -s test/board/rebuild_proof.gd -- /absolute/output` in an imported source checkout. Pass the sheet numbers 1 through 6 after the path to select a subset. Three calls × 54 checks cover both projections and the source pixels of each previous pose. Use the same command on later builds to inspect production changes against that first register.
+
+### Road clearance
+
+The production fit shortens overhanging bumpers, the Glider tail brace and the Tender's push knees. On the two Buggy rebuilds the drum and cask moved away from the rising brake board. The wheels and cab seats keep their chainage. The shortest straight queue gap in the articulated envelope check is 44 mm. Steering, motion and tow tests still use the original road widths and gameplay spacing.

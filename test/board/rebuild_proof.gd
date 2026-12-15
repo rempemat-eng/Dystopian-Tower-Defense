@@ -1,5 +1,5 @@
 extends "res://test/board/board_proof.gd"
-## Repeat the original casting call without replacing a single live kit.
+## Repeat the original casting call using the current road-safe live kits.
 ## Use the original native PNG rectangles as the control for each pose.
 const OLD:="res://review/board/Board%02d.png"
 const CONDITION:=["FIELD REBUILD","PRIORITY"]
@@ -11,7 +11,7 @@ var captures:=0
 func coachbuilder(key:String):
 	if key in ["boss","rake","jack","tug"]:return load("res://test/board/salvage_plant.gd")
 	if key in ["trike","sedan","van","bus","train"]:return load("res://test/board/salvage_arrivals.gd")
-	return load("res://test/board/salvaged.gd")
+	return load("res://src/regulars.gd")
 
 func compose():
 	if not control or frames.size()!=2:return
