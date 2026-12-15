@@ -6,12 +6,14 @@ const Station=preload("res://test/frontier/line/station.gd")
 var folder:=""
 
 func _initialize():
+	root.unfocusable=true
 	call_deferred("run")
 
 func snap(file:String)->bool:
 	await process_frame
 	await RenderingServer.frame_post_draw
 	var frame:=root.get_texture().get_image()
+	print("Captured ",file," at ",frame.get_size())
 	if frame.get_size()!=Vector2i(1920,1080):return false
 	return frame.save_png(folder.path_join(file+".png"))==OK
 
@@ -35,6 +37,10 @@ func run():
 		quit(1)
 		return
 	var slips:Cards=station.panel
+	# Stage may have fitted the shared window to the host desktop. Restore
+	# the capture size after the first active duty and before reading it.
+	root.size=Vector2i(1920,1080)
+	for i in 3:await process_frame
 	for id in ["t:comb","v:bike"]:
 		if not id in slips.listing:
 			quit(1)
