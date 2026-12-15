@@ -1529,6 +1529,8 @@ func _reward(fx: Dictionary) -> void:
 			width = 80
 			tint = FOAM
 		"leak":
+			# The dry depot has one signed receipt, even in a pile-up.
+			if app.game.phase=="lost":return
 			var lost:int=fx.get("lost",fx.value)
 			if not lost:return
 			label = "−%d " % lost+Reserve.short_name(app.game.reserve_id)
