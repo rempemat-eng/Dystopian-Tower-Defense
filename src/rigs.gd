@@ -738,7 +738,10 @@ static func load_pose(w:Dictionary)->Transform3D:
 	var rotation:=Vector3(.032+.218*loose,-w.angle-.35*loose,PI+w.get("incline",0.))
 	var pivot:=Map.anchor(w)
 	var pose:=Basis.from_euler(rotation).scaled_local(Vector3(.68,.52,.8))
-	return Transform3D(pose,Vector3(pivot.x,.54+w.get("height",0.)+w.get("axle_rise",0.),pivot.y))
+	# The tank rolls from its cage onto the hatch under tension.
+	# Keep the underside just above the asphalt through both poses.
+	var rest:=.477+.013*loose
+	return Transform3D(pose,Vector3(pivot.x,rest+w.get("height",0.)+w.get("axle_rise",0.),pivot.y))
 
 func sync(game: Game,time: float) -> void:
 	if game.map.backdrop!=current_set:
@@ -802,7 +805,9 @@ func sync(game: Game,time: float) -> void:
 		if not wreck:
 			wreck = _attach(key,"hauler")
 		wreck.transform=load_pose(w)
-		_ground(wreck,wreck.position.x,wreck.position.z,-w.angle,.901,.639,.069+w.get("height",0.),w.get("incline",0.))
+		# Follow the overturned frame, including yaw while a line draws taut.
+		var axis:Vector3=-wreck.transform.basis.x
+		_ground(wreck,wreck.position.x,wreck.position.z,atan2(-axis.z,axis.x),.901,.639,.069+w.get("height",0.),w.get("incline",0.))
 		wreck.seen = _frame
 	# One draw for all contact shadows. Compact away buried, airborne and
 	# retired rigs before upload, keeping the allocation between waves.

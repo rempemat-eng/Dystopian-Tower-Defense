@@ -97,6 +97,27 @@ func _wreck():
 	var portrait := rigs.portraits.get_node("Hauler/Paint") as MeshInstance3D
 	check(crane.wreck.get_node("Paint").mesh==portrait.mesh,"The banked Bowser reuses the road tanker")
 	crane.free()
+	var g:=Game.new()
+	var load:=g._make_enemy(g.convoy.h,1)
+	load.x=2.
+	load.z=.04
+	load.angle=.85
+	g._kill(load)
+	var w:Dictionary=g.wrecks.back()
+	var vertices:PackedVector3Array=portrait.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	for weave in [0.,.1,.23,.35,.6,.9]:
+		w.hooked=weave>0.
+		w.weave=weave
+		rigs.sync(g,weave)
+		var body:Rigs.Rig=rigs.instances[(1<<32)+w.id]
+		var foot:=INF
+		for p in body.transform*vertices:foot=minf(foot,p.y)
+		check(foot>=.018 and foot<=.051,"Overturned cage rests on the road as a tow tightens")
+		var shadow:=body.shade.transform
+		var axle:=Vector2(body.basis.x.x,body.basis.x.z).normalized()
+		var shadow_axis:=Vector2(shadow.basis.x.x,shadow.basis.x.z).normalized()
+		check(absf(axle.dot(shadow_axis))>.9999,"Wreck contact follows yaw, not just road direction")
+		check(Vector2(shadow.origin.x,shadow.origin.z).is_equal_approx(Game.Map.anchor(w)),"Survey mark and wreck contact stay together")
 
 func run():
 	root.add_child(rigs)
