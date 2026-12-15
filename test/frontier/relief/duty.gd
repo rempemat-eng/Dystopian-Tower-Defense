@@ -231,6 +231,8 @@ class Winter extends "res://test/frontier/thaw/returns.gd":
 	# Read actual travel after towing, spills, wreck braking and shunts.
 	# Braking stops the spray briefly. Dropping the skis stops it for good.
 	func throwing_snow(g,e:Dictionary)->bool:
+		return snow(g,e)
+	static func snow(g,e:Dictionary)->bool:
 		return not e.gritted and not e.jammed and e.velocity>=NEW.grit.speed and not g._wet(e)
 
 	func tower_stats(key:String,level:int,branch:int)->Dictionary:
@@ -247,9 +249,11 @@ class Winter extends "res://test/frontier/thaw/returns.gd":
 		else:super.fire(g,t,e)
 	func step(g):
 		super.step(g)
+		skate(g)
+	static func skate(g):
 		for e in g.enemies:
 			if e.type!="sled":continue
-			var sprint:bool=not e.gritted and fogged(e) and not g._wet(e)
+			var sprint:bool=not e.gritted and g.rules.fogged(e) and not g._wet(e)
 			e.speed=7.2 if sprint else (3.63 if e.gritted else NEW.grit.speed)
 	func challenge_met(g)->bool:return served>=g.map.goal
 
@@ -274,6 +278,8 @@ class Harbour extends "res://test/frontier/dock/rules.gd":
 			held=maxf(held,1.6)
 		super.step(g)
 	func after_move(g):
+		set_hulls(g)
+	static func set_hulls(g):
 		for e in g.enemies:
 			if e.type=="raft":e.shielded=not e.moored and e.grade==0 and e.distance>=MID and e.distance<g.map.merge+LAST_BEND
 	func challenge_met(g)->bool:return served>=g.map.goal

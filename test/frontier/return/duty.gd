@@ -47,6 +47,9 @@ class Tools:
 		g._signal("salvage",e,amount)
 		if t.level==3:e.damage=maxi(1,e.damage-1)
 
+const PINCH:={"type":"pinch","name":"Pinch cab","hp":63,"speed":4.56,"length":1.42,"reward":6,"damage":2}
+const CARRIER:={"type":"carrier","name":"Felt carrier","hp":112,"speed":3.38,"length":2.45,"reward":6,"damage":3,"rolls":true}
+
 static func commission(g):
 	var lock:bool=g.map.id=="canal"
 	var local:Variant=Buffers.new() if lock else Sorting.new()
@@ -55,9 +58,9 @@ static func commission(g):
 	local.setup(g)
 	g.loadout.erase("rack" if lock else "comb")
 	if lock:
-		g.convoy.p={"type":"pinch","name":"Pinch cab","hp":63,"speed":4.56,"length":1.42,"reward":6,"damage":2}
+		g.convoy.p=PINCH.duplicate()
 	else:
-		g.convoy.l={"type":"carrier","name":"Felt carrier","hp":112,"speed":3.38,"length":2.45,"reward":6,"damage":3,"rolls":true}
+		g.convoy.l=CARRIER.duplicate()
 	g.scrap=366 if lock else 445
 	g.map.star_water=12
 	g.map.goal=7
@@ -84,6 +87,8 @@ class Buffers extends "res://test/frontier/canal/rules.gd":
 		return Tools.stats(level,branch,74) if key=="block" else super.tower_stats(key,level,branch)
 	func step(g):
 		super.step(g)
+		bolt_from_lock(g)
+	static func bolt_from_lock(g):
 		for e in g.enemies:
 			if e.type!="pinch" or e.get("checked",false):continue
 			if not e.has("bolt"):
@@ -128,6 +133,8 @@ class Sorting extends "res://test/frontier/mill/shutters.gd":
 		return Tools.stats(level,branch,82) if key=="sorter" else super.tower_stats(key,level,branch)
 	func step(g):
 		super.step(g)
+		unroll_felt(g)
+	static func unroll_felt(g):
 		for e in g.enemies:
 			if e.get("cover",0.)>0.:
 				e.cover=maxf(0.,e.cover-g.TICK)
