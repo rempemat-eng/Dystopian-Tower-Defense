@@ -10,7 +10,7 @@ const MAX_OVERTIME_WAVE := 999999
 const NEW_ROADS := 7
 # The first two file formats identified stops by position only.
 const LEGACY_STOPS := ["deadwater", "limekiln"]
-const FITTING_STARS := [0, 2, 4, 6, 8, 10]
+const FITTING_STARS := [0, 2, 4, 6, 8, 10, 6]
 const MAX_BYTES := 256 * 1024
 const SCALES := [90, 100, 115]
 const DEFAULTS := {
@@ -30,7 +30,10 @@ var _lessons := {}
 var _met := {}
 var _challenge_wins := {}
 var _overtime_records := {}
+# Day retains the v7 and v8 save key. Night is a one-time copy, never an alias.
 var _shifts:={}
+var _night:={}
+var _active:={}
 const Stock=Game.Stock
 
 func pool(route:int)->Array:
@@ -52,14 +55,49 @@ func eligible(route:int,keys:Variant)->bool:
 		if key not in valid:return false
 	return true
 
+func shift_index(route:int)->int:
+	if route<0 or route>=_stop_ids.size():return 0
+	return _active.get(_stop_ids[route],0)
+
 func shift(route:int)->Array:
-	var row:Variant=_shifts.get(_stop_ids[route])
+	if route<0 or route>=_stop_ids.size():return []
+	var book:=_night if shift_index(route)==1 else _shifts
+	var row:Variant=book.get(_stop_ids[route])
 	return row.duplicate() if eligible(route,row) else Stock.defaults(route)
 
 func assign(route:int,keys:Array)->bool:
 	if not eligible(route,keys):return false
-	_shifts[_stop_ids[route]]=keys.duplicate()
+	var book:=_night if shift_index(route)==1 else _shifts
+	book[_stop_ids[route]]=keys.duplicate()
 	return true
+
+func choose_shift(route:int,index:int)->bool:
+	if route<0 or route>=_stop_ids.size() or index not in [0,1]:return false
+	var id:=_stop_ids[route]
+	var previous:=shift_index(route)
+	var copy_day:=index==1 and not _night.has(id)
+	if copy_day:_night[id]=shift(route)
+	_active[id]=index
+	if save():return true
+	_active[id]=previous
+	if copy_day:_night.erase(id)
+	return false
+
+func _load_shifts(data:Dictionary)->void:
+	_shifts.clear()
+	_night.clear()
+	_active.clear()
+	for i in _stop_ids.size():
+		var id:=_stop_ids[i]
+		if data.version>=7 and data.get("shifts") is Dictionary:
+			var day:Variant=data.shifts.get(id)
+			if eligible(i,day):_shifts[id]=day.duplicate()
+		if data.version>=8 and data.get("night_shifts") is Dictionary:
+			var night:Variant=data.night_shifts.get(id)
+			if not eligible(i,night):continue
+			_night[id]=night.duplicate()
+			if data.get("active_shifts") is Dictionary and _whole(data.active_shifts.get(id),1,1):
+				_active[id]=1
 
 var seen_intro := false
 var seen_ending := false
@@ -313,6 +351,7 @@ func save() -> bool:
 		"stop": stop, "mode": mode, "fitting": fitting,
 		"stop_ids": _stop_ids, "lessons": _lessons,
 		"seen_intro": seen_intro, "seen_ending": seen_ending,
+		"night_shifts":_night, "active_shifts":_active,
 		"earlier":earlier,"shifts": _shifts, "met": _met.keys(), "challenge_wins": _challenge_wins,
 		"overtime_records": _overtime_records, "checkpoint": checkpoint
 	}, "", true, true)
@@ -366,11 +405,7 @@ func reload() -> bool:
 	if data.version >= 3 and data.get("stop_ids") is Array:
 		saved_ids = data.stop_ids
 	_load_progress(data, saved_ids)
-	_shifts.clear()
-	if data.version>=7 and data.get("shifts") is Dictionary:
-		for i in _stop_ids.size():
-			var deck:Variant=data.shifts.get(_stop_ids[i])
-			if eligible(i,deck):assign(i,deck)
+	_load_shifts(data)
 	stop = maxi(0, _current_stop(data.get("stop", 0), saved_ids))
 	mode = int(data.mode) if _whole(data.get("mode"), 0, Game.MODES.size() - 1) else 1
 	fitting = 0
@@ -403,10 +438,17 @@ func _resume(data: Dictionary, version: int) -> Game:
 	var unlocked := _whole(route, 0, playable_count() - 1) and can_challenge(int(route))
 	if not _whole(route,0,playable_count()-1) or not eligible(int(route),data.get("loadout")):return null
 	var game:=_decode(data, total_stars(), version, unlocked)
+	if game!=null and not _van_allowed(game):return null
 	if game!=null and game.overtime and game.wave-1>overtime_best(game.stop,game.mode):
 		return null
 	return game
 
+
+# Transfer permissions belong to this profile, not the checkpoint.
+func _van_allowed(game:Game)->bool:
+	if game.fitting!=Game.CREW_VAN:return true
+	var allowed:=pool(game.stop)
+	return allowed.size()>game.loadout.size() and (game.sold_best.is_empty() or game.sold_best.type in allowed)
 
 func restore() -> Game:
 	return _resume(checkpoint, VERSION) if has_run() else null
@@ -415,6 +457,8 @@ func restore() -> Game:
 # Live controls enforce these restrictions when the player issues an order.
 # Loading writes those orders directly, so check the resulting setup too.
 static func _valid_restriction(game: Game) -> bool:
+	if game.relieved and (game.fitting!=Game.CREW_VAN or game.wave<Game.RELIEF_WAVE):return false
+	if game.fitting==Game.CREW_VAN and (game.repairs!=0 or game.ledger.repairs!=0):return false
 	if game.overtime and game.challenge:
 		return false
 	if not game.challenge:
@@ -439,7 +483,7 @@ static func _valid_restriction(game: Game) -> bool:
 func _playable(game: Game) -> bool:
 	return game != null and game.stop >= 0 and game.stop < playable_count() \
 		and game.map.id == _stop_ids[game.stop] and game.mode >= 0 \
-		and game.mode < Game.MODES.size() and can_fit(game.fitting) \
+		and game.mode < Game.MODES.size() and can_fit(game.fitting) and _van_allowed(game) \
 		and game.wave>=1 and game.wave<=(MAX_OVERTIME_WAVE if game.overtime else game.waves.size()) \
 		and (not (game.challenge or game.overtime) or can_challenge(game.stop)) and _valid_restriction(game)
 
@@ -491,6 +535,7 @@ static func _encode(game: Game) -> Dictionary:
 		"next_tower": game._next_tower, "next_enemy": game._next_id,
 		"towers": [], "wrecks": []
 	}
+	if game.fitting==Game.CREW_VAN:result.relieved=game.relieved
 	result.overtime=game.overtime
 	if game.overtime:
 		result.generator=Game.Overtime.REVISION
@@ -522,8 +567,8 @@ static func _whole(value: Variant, low: int, high: int) -> bool:
 	return _number(value, low, high) and int(value) == value
 
 
-static func _loadout(game: Game, t: Dictionary) -> bool:
-	if not t.get("type") is String or (t.type not in game.tower_types() and t.type!="repeater"):
+static func _loadout(game: Game, t: Dictionary, sold:=false) -> bool:
+	if not t.get("type") is String or (t.type not in game.tower_types() and t.type!="repeater" and not (sold and game.relieved)):
 		return false
 	if game.tower_spec(t.type).is_empty() or not _whole(t.get("level"), 1, 3):
 		return false
@@ -560,6 +605,7 @@ static func _decode(data: Dictionary, stars := 0, version := VERSION, unlocked :
 	if not _whole(data.get("fitting", 0), 0, FITTING_STARS.size() - 1):
 		return null
 	var kit := int(data.get("fitting", 0))
+	if kit==Game.CREW_VAN and version<8:return null
 	if stars < FITTING_STARS[kit]:
 		return null
 	var challenge: Variant = data.get("challenge", false)
@@ -587,6 +633,10 @@ static func _decode(data: Dictionary, stars := 0, version := VERSION, unlocked :
 
 
 static func _restore_build(game: Game, data: Dictionary) -> Game:
+	if game.fitting==Game.CREW_VAN:
+		if not data.get("relieved") is bool:return null
+		game.relieved=data.relieved
+	elif data.has("relieved"):return null
 	if not Stock.valid(game.stop,data.get("loadout"),true) or not game.set_loadout(data.loadout,true):return null
 	var limit:=MAX_OVERTIME_WAVE if game.overtime else game.waves.size()
 	if not _whole(data.get("wave"), 1, limit) or not _whole(data.get("water"), 1, game.water):
@@ -651,7 +701,7 @@ static func _restore_build(game: Game, data: Dictionary) -> Game:
 		return null
 	var sold: Dictionary = data.sold_best
 	if not sold.is_empty():
-		if not _loadout(game, sold) or not _whole(sold.get("damage"), 0, 9999999*blocks) or not _whole(sold.get("kills"), 0, 9999*blocks):
+		if not _loadout(game, sold, true) or not _whole(sold.get("damage"), 0, 9999999*blocks) or not _whole(sold.get("kills"), 0, 9999*blocks):
 			return null
 		game.sold_best = {"type": sold.type, "level": int(sold.level), "branch": int(sold.branch),
 			"kills": int(sold.kills), "damage": int(sold.damage)}

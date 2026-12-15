@@ -274,7 +274,7 @@ func _challenges() -> void:
 
 
 func _fittings() -> void:
-	check(Profile.FITTING_STARS == [0, 2, 4, 6, 8, 10], "Workshop prices")
+	check(Profile.FITTING_STARS == [0, 2, 4, 6, 8, 10, 6], "Workshop prices")
 	for kit in Profile.FITTING_STARS.size():
 		var needed: int = Profile.FITTING_STARS[kit]
 		var saved := Profile._encode(Game.new(0, 1, kit))
