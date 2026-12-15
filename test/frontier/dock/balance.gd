@@ -1,10 +1,15 @@
 extends SceneTree
 const Layout=preload("res://test/frontier/dock/definition.gd")
+const Books=preload("res://test/frontier/books.gd")
 const Order=preload("res://test/frontier/dock/order.gd")
 var failures:=0
 var completed:=0
+var dry:=false
+
 func _initialize():
-	var args:=OS.get_cmdline_user_args()
+	var args:=Array(OS.get_cmdline_user_args())
+	dry="dry" in args
+	args.erase("dry")
 	for n in Order.NAMES.size():
 		for mode in [1,2,0]:
 			for active in [true,false]:
@@ -16,10 +21,15 @@ func _initialize():
 
 func run(key:String,mode:int,n:int,active:bool):
 	var g:=Layout.make(mode)
+	if dry:Books.start(g,1)
 	var start:int=g.scrap
 	var series:=[]
 	var ticks:=0
 	while g.phase=="build":
+		Books.advance(g)
+		if dry and g.charged:
+			push_error("Pump charged in dry contract "+key)
+			failures+=1
 		if active:g.clear_yard()
 		Order.issue(g,n)
 		g.start_wave()
@@ -38,8 +48,10 @@ func run(key:String,mode:int,n:int,active:bool):
 			push_error("Receipts disagree in "+key)
 			break
 		series.append("%d/%d"%[g.water,g.scrap])
-	if g.phase not in ["lost","won"] or (not active and mode>0 and g.phase=="won"):
+	var required_win:=active and not dry
+	var required_loss:=not active and mode>0
+	if g.phase not in ["lost","won"] or (required_win and g.phase!="won") or (required_loss and g.phase!="lost"):
 		push_error("Review ending for "+key)
 		failures+=1
 	while series.size()<10:series.append("—")
-	print("| ",key," | ",Order.NAMES[n]," | "," | ".join(series)," | ",g.phase," | ",g.rules.inspected," | ",roundi(ticks/60.)," |")
+	print("| ","Dry " if dry else "",key," | ",Order.NAMES[n]," | "," | ".join(series)," | ",g.phase," | ",g.rules.inspected," | ",roundi(ticks/60.)," |")

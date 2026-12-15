@@ -2,7 +2,7 @@
 
 The tide pumps run on diesel. Keep the Haul Board out of the red tank at the east bend for ten waves. Lose the last fuel unit and the shift ends. This standalone trial leaves the campaign route and saves alone.
 
-[Full view](Dock.png) · [A carrier descending](Lift.png)
+[Full view](Dock.png) · [A carrier descending](Lift.png) · [Four orders in all difficulties](Balance.md)
 
 ## First watch
 

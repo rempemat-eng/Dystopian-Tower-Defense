@@ -1,0 +1,73 @@
+# Dry Dock 12 · Shift receipts
+
+The four orders cleared all twelve attended shifts. With no input during a wave or on a wreck, the same orders all lost on Standard and Drought. On Relief all four survived. The spread is wide. On the hook had two fuel left, Slipway had all twenty.
+
+## How to read the runs
+
+Each wave cell shows **fuel left / scrap in hand** after the wave and before the next purchases. A dash means the tank had already emptied. The last two columns count opened slings and approximate seconds with trucks moving. Entrances, salvage and upgrades follow the same rules as the playable trial.
+
+**A** hires crews between waves, clears the yard, takes valuable or threatened loads and holds the first sling on waves one to nine. On ten it saves the brake for the Floating workshop. From wave four it spends one fuel on a suitable load near the merge when available. **P** follows the same purchase order and leaves the rest alone. Both keep First priority, never refill and stop buying when the next line is unaffordable.
+
+| Order | First investments after the standing Ratchet on 01 |
+| --- | --- |
+| 0 · On the hook | Checkweigher on 02, Ratchet on 07, Tare and a Stovepipe on 04. |
+| 1 · Day book | Checkweigher on 03, Duplicate tickets, Ratchet on 07, then Long sight on 04. |
+| 2 · Long quay | Upgrade the Ratchet, then Long sight on 07. Weigh late on 02. |
+| 3 · Slipway | Checkweigher on 02 and Ratchet on 04. Buy tickets before adding Long sight on 07. |
+
+## Relief
+
+| Run | Order | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | Result | Opened | Seconds |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0A0 | On the hook | 20/104 | 20/81 | 20/122 | 20/140 | 19/142 | 18/165 | 17/221 | 16/260 | 15/321 | 14/200 | won | 36 | 440 |
+| 0P0 | On the hook | 20/104 | 20/81 | 20/86 | 20/104 | 20/205 | 20/210 | 20/107 | 20/210 | 20/244 | 2/200 | won | 36 | 451 |
+| 0A1 | Day book | 20/109 | 20/81 | 20/134 | 20/127 | 19/187 | 18/277 | 17/265 | 16/282 | 15/362 | 14/324 | won | 36 | 435 |
+| 0P1 | Day book | 20/109 | 20/81 | 20/89 | 20/211 | 20/157 | 20/225 | 20/135 | 20/183 | 20/179 | 5/133 | won | 36 | 440 |
+| 0A2 | Long quay | 20/73 | 20/115 | 20/107 | 20/103 | 19/210 | 18/183 | 17/206 | 16/273 | 15/216 | 14/198 | won | 25 | 415 |
+| 0P2 | Long quay | 20/73 | 20/115 | 20/77 | 20/166 | 20/168 | 20/105 | 20/136 | 20/171 | 20/215 | 19/195 | won | 19 | 424 |
+| 0A3 | Slipway | 20/104 | 20/81 | 20/125 | 20/158 | 17/218 | 16/206 | 15/252 | 14/310 | 13/322 | 12/285 | won | 36 | 423 |
+| 0P3 | Slipway | 20/104 | 20/81 | 20/89 | 20/134 | 20/174 | 20/205 | 20/236 | 20/197 | 20/227 | 20/250 | won | 36 | 420 |
+
+## Standard
+
+| Run | Order | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | Result | Opened | Seconds |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1A0 | On the hook | 20/104 | 20/81 | 20/128 | 19/158 | 18/160 | 17/183 | 16/239 | 15/163 | 14/339 | 13/218 | won | 36 | 447 |
+| 1P0 | On the hook | 20/104 | 20/81 | 20/62 | 18/107 | 17/94 | 0/104 | — | — | — | — | lost | 17 | 246 |
+| 1A1 | Day book | 20/109 | 20/81 | 20/140 | 19/145 | 18/205 | 17/190 | 16/295 | 15/306 | 14/382 | 13/231 | won | 36 | 442 |
+| 1P1 | Day book | 20/109 | 20/81 | 20/68 | 20/124 | 20/81 | 20/84 | 2/140 | 0/58 | — | — | lost | 23 | 327 |
+| 1A2 | Long quay | 20/73 | 20/115 | 20/107 | 19/115 | 18/222 | 17/195 | 16/200 | 15/291 | 14/228 | 13/234 | won | 25 | 423 |
+| 1P2 | Long quay | 20/73 | 20/115 | 20/53 | 20/100 | 20/66 | 20/122 | 14/174 | 14/80 | 14/69 | 0/46 | lost | 11 | 458 |
+| 1A3 | Slipway | 20/104 | 20/81 | 18/129 | 15/163 | 10/233 | 9/227 | 8/245 | 7/337 | 6/343 | 5/306 | won | 36 | 440 |
+| 1P3 | Slipway | 20/104 | 20/81 | 20/68 | 19/58 | 2/109 | 0/25 | — | — | — | — | lost | 16 | 218 |
+
+## Drought
+
+| Run | Order | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | Result | Opened | Seconds |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2A0 | On the hook | 15/104 | 15/99 | 12/161 | 11/203 | 10/223 | 9/186 | 8/226 | 7/286 | 6/200 | 5/308 | won | 36 | 453 |
+| 2P0 | On the hook | 15/104 | 15/81 | 14/61 | 5/102 | 0/42 | — | — | — | — | — | lost | 12 | 181 |
+| 2A1 | Day book | 15/109 | 15/99 | 12/176 | 11/131 | 10/215 | 9/318 | 8/330 | 7/301 | 6/297 | 5/344 | won | 36 | 446 |
+| 2P1 | Day book | 15/109 | 15/81 | 14/67 | 8/120 | 7/76 | 5/74 | 0/76 | — | — | — | lost | 20 | 279 |
+| 2A2 | Long quay | 15/73 | 15/133 | 15/143 | 14/157 | 13/127 | 12/194 | 11/206 | 10/269 | 9/360 | 8/249 | won | 28 | 431 |
+| 2P2 | Long quay | 15/73 | 15/115 | 15/53 | 15/100 | 15/66 | 15/122 | 1/171 | 1/77 | 0/85 | — | lost | 0 | 370 |
+| 2A3 | Slipway | 15/104 | 15/99 | 12/170 | 8/161 | 7/233 | 6/239 | 5/388 | 4/269 | 3/389 | 2/297 | won | 36 | 441 |
+| 2P3 | Slipway | 15/104 | 15/81 | 14/67 | 12/56 | 0/76 | — | — | — | — | — | lost | 13 | 195 |
+
+## Where the orders still look alike
+
+On Standard three attended orders finished with 13 fuel. Those seven missing units went into the seawater pump. Early protection matters more in the fourth order, which exposes the back of the bend and finishes with five. Long quay makes a good safety net in Relief and holds the longest as a passive order on the harder contracts. All four buy a scale eventually. These runs do not establish how easy it is to play without one.
+
+Players can still accumulate scrap late. The scripts order a fixed list and leave all reserve purchases to the player. Final balances include income from the last dispatch. The late Bowser train is worth enough to make spare cash a weak measure of whether a player could have afforded an earlier upgrade.
+
+Run the full matrix with `godot --headless -s test/frontier/dock/balance.gd`. Append `-- 1A0 1P0` for the first Standard pair. The runner checks each receipt against all four income sources, rejects a stalled transfer and reports a missed active clear or an unattended Standard or Drought win.
+
+## Dry shift · No Spillway
+
+| Run | Order | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | Result | Opened | Seconds |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Dry 1A0 | On the hook | 20/104 | 20/81 | 20/128 | 20/152 | 20/154 | 20/189 | 20/251 | 20/175 | 20/186 | 5/196 | won | 36 | 444 |
+| Dry 2A0 | On the hook | 15/104 | 15/99 | 12/161 | 12/209 | 12/229 | 12/186 | 12/220 | 12/292 | 12/206 | 0/240 | lost | 36 | 444 |
+| Dry 0A0 | On the hook | 20/104 | 20/81 | 20/122 | 20/140 | 20/142 | 20/165 | 20/227 | 20/133 | 20/327 | 5/190 | won | 36 | 438 |
+
+The same first order with the lift brake and no pump. Reproduce with `godot --headless -s test/frontier/dock/balance.gd -- dry 0A0 1A0 2A0`.
