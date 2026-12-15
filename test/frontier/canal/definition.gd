@@ -1,0 +1,56 @@
+extends RefCounted
+## Main 06 / Canal duty. Both approaches end on a steel transfer table.
+## All distances, route length and the moving stretch are compiled together.
+const Game:=preload("res://src/game.gd")
+const Route:=preload("res://test/frontier/canal/traffic.gd")
+const APPROACH:=[
+	Vector2(-30.,6.84),Vector2(-25.33,6.82),Vector2(-21.17,6.51),
+	Vector2(-18.64,5.24),Vector2(-17.24,2.42),Vector2(-17.16,-.61),
+	Vector2(-16.22,-3.13),Vector2(-13.43,-4.647),Vector2(-10.39,-4.96),
+	Vector2(-7.88,-5.),Vector2(-5.36,-5.),Vector2(-3.09,-5.)]
+const EXIT:=[
+	Vector2(3.09,4.21),Vector2(5.72,4.21),Vector2(8.85,4.18),Vector2(12.51,4.591),
+	Vector2(15.78,4.09),Vector2(18.,2.16),Vector2(18.6,-.412),
+	Vector2(17.43,-3.66),Vector2(17.92,-6.19),Vector2(19.9,-7.941),Vector2(23.94,-8.05)]
+const PLOTS:=[
+	Vector2(-7.,-2.51),Vector2(-9.45,-7.68),Vector2(-5.18,-7.76),
+	Vector2(-13.02,-2.21),Vector2(-14.37,.38),Vector2(-19.67,2.81),
+	Vector2(5.79,1.63),Vector2(7.63,6.92),Vector2(11.01,1.85),
+	Vector2(15.25,1.26),Vector2(14.72,-3.81),Vector2(21.3,-1.35)]
+const SITES:=[
+	["lock",Vector2(-7.91,4.58),Vector2(3.5,1.271),0.],
+	["winding",Vector2(9.596,-4.677),Vector2(3.63,1.872),0.],
+	["pans",Vector2(-23.46,-5.75),Vector2(2.6,2.2),0.],
+	["reservoir",Vector2(23.077,-4.34),Vector2(2.087,1.56),0.],
+	["capstan",Vector2(-4.625,.12),Vector2(.91,.84),0.],
+	["bales",Vector2(17.12,9.96),Vector2(3.16,1.),0.],
+	["sheds",Vector2(-14.03,9.75),Vector2(3.36,1.2),0.]]
+const BOOK:=[
+	["Towpath toll",.97,1.29,3.36,"rt rr t"],
+	["Two brass seals",1.38,1.08,3.2,"tr ht rt"],
+	["Empty drums",1.92,1.11,3.12,"rrr th rtt"],
+	["Return stroke",3.04,.94,2.86,"htr rrt tth"],
+	["The morning draw",4.43,.82,2.84,"trh tt rhrt ht"]]
+class Pilot extends Game:
+	func site_reason(pos:Vector2,key:String,installed:=false)->String:
+		var reason:=super.site_reason(pos,key,installed)
+		if reason or key!="gang":return reason
+		if pos.x<0. and map.distance_to_road(pos)<=tower_spec(key).range:return ""
+		return "Line gang needs the west approach"
+
+static func make()->Game:
+	var convoy:Dictionary=Game.CONVOY.duplicate(true)
+	convoy.t={"type":"chain","name":"Chain tractor","hp":144,"speed":2.84,"length":5.44,"reward":7,"damage":5,"carts":2}
+	var waves:=[]
+	for row in BOOK:
+		waves.append({"name":row[0],"scale":row[1],"spacing":row[2],"gap":row[3],"formation":row[4]})
+	var spec:={
+		"id":"canal","title":"Ropewalk","rules":preload("res://test/frontier/canal/rules.gd"),
+		"traffic":Route,"backdrop":"res://test/frontier/canal/scenery.gd",
+		"start":PLOTS[0],"sites":PLOTS,"road":APPROACH,"depot":EXIT.back(),"out":EXIT,
+		"sky":APPROACH,"ridge":APPROACH,"soft":[],"grates":[7*18,11*18+4+3*18],
+		"shoulder":.98,"shoulder_run":6,"high_from":9,"bounds":Rect2(-25.4,-10.66,50.8,21.32),
+		"clearance":2.09,"scenery":SITES,"blocks":[0,1,2,3,5,6],"rocks":[],"reservoir":Vector2.ZERO,"basin":Vector2.ZERO,
+		"waves":waves,"convoy":convoy,"equipment":{},"star_water":12,"goal":6,"objective":"LIFT SIX CARTS",
+		"palette":{"sand":Color("9f704d"),"salt":Color("e8c184"),"edge":Color("624036")}}
+	return Pilot.new(0,1,0,spec)

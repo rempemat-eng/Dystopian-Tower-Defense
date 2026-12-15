@@ -1,0 +1,60 @@
+extends Node3D
+## Survey board only. The road centreline and working widths come from the
+## current game. Each stop supplies its own terrain under the asphalt.
+const _FDWear=preload("res://src/asphalt.gd")
+const _FDBatch=preload("res://src/fieldworks.gd")
+var fixed_surface:MeshInstance3D
+
+func _init(map):
+	var batch:=_FDBatch.new()
+	if map.lower.size():
+		var end:int=map.lower_distances.bsearch(map.merge)
+		_fd_pave(batch,map.lower.slice(0,end+1),.002)
+	_fd_pave(batch,map.road,0.)
+	fixed_surface=batch.finish("HaulRoad")
+	add_child(fixed_surface)
+	build_site(map)
+
+func _fd_pave(batch,path:Array,layer:float):
+	if path.size()<2:return
+	var edges:=[-1.29,-1.07,-.934,-.719,-.399,0.,.399,.719,.934,1.07,1.29]
+	var shades:=[Color("776657"),Color("554e45"),Color("454346"),Color("363636"),Color("44403f")]
+	var old:Array=[]
+	var travel:=0.
+	for i in path.size():
+		var p:Vector2=path[i]
+		var axis:Vector2=path[maxi(0,i-1)].direction_to(path[mini(path.size()-1,i+1)])
+		var n:=axis.orthogonal()
+		var row:Array=[]
+		if i>0:travel+=p.distance_to(path[i-1])
+		for s:float in edges:
+			var edge:=absf(s)>1.
+			var at:=p+n*(s+(.071*sin(13.8*travel+s)+.031*cos(37.2*travel) if edge else 0.))
+			row.append(Vector3(at.x,(.008 if edge else .018)+layer,at.y))
+		if i:
+			for j in 10:
+				var tint:Color=shades[mini(j,9-j)]
+				_FDWear.panel(batch,old[j],row[j],row[j+1],old[j+1],tint)
+			var rise:=Vector3.UP*.011
+			if fmod(travel,1.79)<.72:_FDWear.stripe(batch,old[5]+rise,row[5]+rise,.076,Color("c6a461"))
+			for k in [2,8]:
+				_FDWear.stripe(batch,old[k]+rise,row[k]+rise,.046,Color("a79677"))
+		old=row
+	_fd_finish(batch,path,layer)
+
+func _fd_finish(batch,path:Array,layer:float):
+	var marks:=[]
+	for i in range(50,path.size()-24,126):marks.append(i)
+	_FDWear.new(true).lay(batch,path,.032+layer,Color("80705c"),Color("a78d6e"),972,marks)
+
+func light(sun,camera):
+	sun.position=Vector3(-13.,12.,6.)
+	sun.light_color=Color("ffdfbc")
+	sun.light_energy=1.12
+	camera.environment.ambient_light_energy=.42
+	camera.environment.ambient_light_color=Color("c0ccd4")
+
+func set_quality(_tier:int):pass
+func build_site(_map):pass
+func sync_local(_g,_time:float):pass
+func advance(_time:float):pass

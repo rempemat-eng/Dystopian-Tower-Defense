@@ -1,0 +1,439 @@
+extends "res://test/frontier/site.gd"
+## Lock 05. A cross-haul of nine metres is bridged by a side-running transfer table.
+const Batch=preload("res://src/fieldworks.gd")
+const Yard=preload("res://src/yard_steel.gd")
+const Geo=preload("res://src/geology.gd")
+const Stock=preload("res://test/frontier/canal/plant.gd")
+const Def=preload("res://test/frontier/canal/definition.gd")
+const X=Vector3.RIGHT
+const Y=Vector3.UP
+const Z=Vector3.BACK
+const INK=Color("302d2a")
+const IRON=Color("574941")
+const ASH=Color("928470")
+const RUST=Color("90452b")
+const GOLD=Color("d29441")
+const BONE=Color("e6dab8")
+const MAIN=Color("428279")
+const TEAL=Color("315656")
+const MILK=Color("99cbb6")
+const PINE=Color("92613f")
+const CLAY=Color("ab7452")
+const WHEEL=Vector3(-4.625,.065,.12)
+const NORTH=Vector3(0.,0.,-5.)
+const SOUTH=Vector3(0.,0.,4.21)
+var table:MeshInstance3D
+var head:MeshInstance3D
+var level:MeshInstance3D
+var lens:MeshInstance3D
+var yard:=Node3D.new()
+var models:={}
+var posts:={}
+var fleet:={}
+var straps:Array=[]
+
+var _lift:MeshInstance3D
+var field:=Geo.new(4785)
+var rng:=RandomNumberGenerator.new()
+var _wire:MeshInstance3D
+var stock:=20
+var alarm:=-1.
+
+func _fd_pave(batch,path:Array,layer:float):
+	# Only asphalt on the banks. The three moving spans have separate steelwork.
+	var lip:=(Def.APPROACH.size()-1)*18
+	super._fd_pave(batch,path.slice(0,lip+1),layer)
+	super._fd_pave(batch,path.slice(lip+4),layer)
+
+func light(sun,camera):
+	sun.position=Vector3(-13.,10.,3.7)
+	sun.light_color=Color("fed4a3")
+	sun.light_energy=1.23
+	camera.environment.ambient_light_energy=.49
+	camera.environment.ambient_light_color=Color("bac7c9")
+
+func build_site(map):
+	rng.seed=702353
+	var b:=Batch.new()
+	for side:float in [-1.,1.]:
+		_ground(b,side)
+		_bank(b,side)
+	_works(b)
+	_terrace(b,map)
+	_locks(b)
+	_cistern(b)
+	fixed_surface.add_child(b.finish("Ropewalk"))
+	add_child(yard)
+	yard.hide()
+	for key in ["tractor","lead","rear","gang1","gang20","gang21","gang30","gang31"]:
+		var body:MeshInstance3D
+		if key=="tractor":body=Stock.tractor()
+		elif key in ["lead","rear"]:body=Stock.cart(key=="rear")
+		else:body=Stock.gang(int(key[4]),int(key[5]) if key.length()>5 else -1)
+		models[key]=body
+		yard.add_child(body)
+	var strand:=Batch.new()
+	strand.pipe(Vector3.ZERO,X,.019,BONE,6)
+	_wire=strand.finish("Cable")
+	yard.add_child(_wire)
+	_lift=models.rear.duplicate()
+	add_child(_lift)
+	_lift.hide()
+
+func _ground(b:Batch,side:float):
+	var row:Array=[]
+	for i in 80:
+		var next:Array=[]
+		for k in 64:
+			var p:=Vector3((3.1+k*.488)*side,-.035,-17.71+i*.45)
+			var a:=field._grain(p,.094)
+			var c:=field._grain(p,.525)
+			var t:=Color("946342").lerp(Color("cfa072"),clampf(.51+.59*a+.36*c,.061,.91))
+			p.y+=c*.046
+			t=t.darkened(.18*(1.-smoothstep(.2,1.52,absf(p.x)-3.05)))
+			next.append([p,t])
+			if i and k:
+				for h in [[row[k-1],row[k],next[k]],[row[k-1],next[k],next[k-1]]]:
+					if side<0:h.reverse()
+					var first:=b.colors.size()
+					b.triangle(h[0][0],h[1][0],h[2][0],t)
+					b.colors[first]=h[0][1]
+					b.colors[first+1]=h[1][1]
+					b.colors[first+2]=h[2][1]
+		row=next
+	var tones:=[Color("633d30"),Color("8a5435"),Color("be865b"),Color("9d724f")]
+	for end:float in [-1.,1.]:
+		var l:=Vector3(3.86*side,-.064,12.19*end)
+		var r:=Vector3(28.26*side,-.056,12.59*end)
+		if end*side>0:field.escarpment(b,l,r,.815,tones)
+		else:field.escarpment(b,r,l,.883,tones)
+	for z:float in [-9.53,-5.6,-1.48,2.57,6.61,10.17]:
+		if side<0 and z>4. and z<9.:continue
+		for i in 6:
+			field.stone(b,Vector3(side*rng.randf_range(26.321,29.),-.185,z+rng.randf_range(-1.8,1.91)),rng.randf_range(.56,1.56),1.02,1.28,.57,tones[0],tones[1],tones[2])
+	# A dark channel below the lip, dry mud deposits and rusted gauge rails.
+	b.block(Vector3(side*1.596,-1.397,0.),Vector3(3.199,1.11,36.),.008,Color("5d4637"))
+	for j in 95:
+		var d:=rng.randf_range(.026,.165)
+		field.stone(b,Vector3(side*rng.randf_range(.11,2.947),-.858,rng.randf_range(-13.,13.)),d,d*.6,.073,rng.randf(),IRON,ASH,CLAY)
+	for j in 48:
+		var rail:=Vector3(side*2.326,-.751,j*.466-10.972)
+		b.beam(rail-X*.483,rail+X*.478,.144,.123,IRON if j%3 else PINE)
+		var bolt:=rail+Y*.074
+		b.block(bolt,Vector3(.282,.041,.168),.011,INK)
+	b.beam(Vector3(side*2.327,-.62,-10.94),Vector3(side*2.327,-.62,10.94),.093,.171,IRON)
+	b.beam(Vector3(side*2.327,-.532,-10.94),Vector3(side*2.327,-.532,10.94),.146,.053,ASH)
+	b.beam(Vector3(side*.129,-.715,-9.37),Vector3(side*.129,-.715,8.625),.06,.081,INK)
+	for j in 34:
+		var link:=Vector3(side*.129,-.644,-9.35+.53*j)
+		b.pipe(link,link+Z*.207,.042,PINE,6)
+
+func _bank(b:Batch,side:float):
+	for j in 36:
+		var q:=Vector3(side*3.331,-.551,j*.858-15.)
+		var lift:=rng.randf_range(-.005,.004)
+		b.block(q,Vector3(.457,1.071,.855),.016,Color("74695a").darkened(rng.randf_range(.01,.17)))
+		b.block(q+Y*(.516+lift),Vector3(.422,.087,.848),.014,ASH if j%3 else IRON)
+		var dock:=absf(q.z-(-5. if side<0 else 4.21))<2.12
+		if dock:continue
+		if j%4==2:
+			var post:=q+Y*.607
+			b.block(post,Vector3(.352,.239,.432),.052,IRON)
+			b.pipe(post,post+Y*.32,.089,INK,10)
+			b.pipe(post+Y*.277,post+Y*.371,.143,RUST,10)
+		if j%2:
+			for k in 3:
+				var p:=q+Y*.574+Z*(k-1)*.206
+				b.line(p-X*.154+Z*.087,p+X*.154-Z*.087,.071,GOLD)
+	for z:float in [-8.751,8.634]:
+		var shoe:=Vector3(side*3.239,.185,z)
+		b.block(shoe,Vector3(.653,.989,1.04),.089,IRON)
+		b.block(shoe+Y*.496,Vector3(.711,.104,1.09),.061,ASH)
+		b.pipe(shoe+Y*.481,shoe+Y*1.127,.147,INK,10)
+		b.pipe(shoe+Y*1.106,shoe+Y*1.392,.138,GOLD,10)
+		b.pipe(shoe+Y*1.387,shoe+Y*1.438,.176,INK,10)
+
+func _locks(b:Batch):
+	for d:float in [-1.,1.]:
+		var toe:=Z*(8.74*d)-Y*.485
+		for s:float in [-1.,1.]:
+			var hinge:=toe+X*s*3.036
+			var nose:=toe-Z*d*.692+X*.034*s
+			var tint:=TEAL if d<0 else Color("654437")
+			for k in 18:
+				var q:=hinge.lerp(nose,(k+.5)/18.)
+				b.beam(q-Y*.297,q+Y*(1.301+rng.randf_range(-.044,.021)),.173,.158,tint.darkened(rng.randf_range(.0,.22)))
+			for h:float in [.027,.584,1.196]:
+				b.beam(hinge+Y*h+Z*.101,nose+Y*h+Z*.101,.113,.097,IRON)
+			b.beam(hinge+Z*.167,nose+Y*1.21+Z*.167,.112,.108,CLAY)
+			b.beam(hinge+Y*1.296,nose+Y*1.296,.356,.122,ASH)
+			for j in 5:
+				var q:=hinge.lerp(nose,j*.221)+Y*1.32
+				b.beam(q,q+Y*.421,.034,.034,CAST)
+			b.beam(hinge+Y*1.728,nose+Y*1.728,.047,.048,BONE)
+	var tray:=Batch.new()
+	tray.block(-Y*.253,Vector3(6.111,.366,2.41),.071,INK)
+	for side:float in [-1.,1.]:
+		for hand:float in [-1.,1.]:
+			var wheel:=Vector3(side*2.326,-.352,.744*hand)
+			tray.pipe(wheel-X*.117,wheel+X*.116,.154,IRON,12)
+		var lip:=Z*(side*1.162)
+		tray.beam(lip-X*3.039-Y*.08,lip+X*3.039-Y*.08,.131,.211,GOLD)
+		for j in 15:
+			var q:=lip+X*(j*.396-2.789)+Y*.047
+			tray.line(q-X*.11-Z*.084,q+X*.039+Z*.081,.116,INK)
+		for j in 5:
+			var q:=lip+X*(j*1.426-2.85)
+			tray.beam(q-Y*.146,q+Y*.291,.039,.068,IRON)
+		tray.beam(lip-X*2.88+Y*.292,lip+X*2.88+Y*.292,.047,.052,BONE)
+	for i in 26:
+		var q:=X*(i-12.5)*.236-Y*.046
+		tray.block(q,Vector3(.231,.131,2.21),.021,ASH if i%3 else IRON)
+		for side:float in [-1.,1.]:
+			var at:=q+Z*side*.367+Y*.073
+			tray.line(at-X*.116,at+X*.117,.192,CAST)
+	table=tray.finish("CrossingTrolley")
+	add_child(table)
+	b.block(WHEEL,Vector3(1.543,.291,1.623),.127,IRON)
+	b.pipe(WHEEL+Y*.155,WHEEL+Y*.337,.604,TEAL,16)
+	var drum:=Batch.new()
+	Stock.drum(drum,Vector3.ZERO,.569,Y,.364,GOLD)
+	head=drum.finish("Capstan")
+	add_child(head)
+	head.position=WHEEL+Y*.71
+	var value:=WHEEL+Y*.472
+	b.pipe(value+X*.417,value+X*1.411,.059,TAR)
+	b.pipe(value+X*1.389,value+X*1.389-Y*.943,.074,IRON)
+	for pos:Vector3 in [NORTH-X*4.117,SOUTH+X*4.117]:
+		b.block(pos-Y*.032,Vector3(1.714,.081,2.53),.067,CAST)
+		for s:float in [-1.,1.]:
+			for j in 3:
+				var q:=pos+X*(j-1)*.327+Z*.864*s+Y*.047
+				b.line(q-Z*.217-X*.126,q+Z*.216+X*.104,.086,BONE)
+
+const CAST=Color("47433f")
+const TAR=Color("373633")
+func _works(b:Batch):
+	var west:=Def.SITES[0][1] as Vector2
+	var reel:=Vector3(west.x,.019,west.y)
+	b.block(reel,Vector3(6.925,.257,2.35),.114,IRON)
+	for i in 3:
+		var centre:=reel+X*(i-1)*1.881+Y*.92
+		Stock.drum(b,centre,.716,Z,.654,TEAL if i%2 else RUST)
+		for d:float in [-1.,1.]:
+			var foot:=centre+Z*.816*d
+			b.block(foot-Y*.822,Vector3(1.573,.112,.183),.032,INK)
+			for s:float in [-1.,1.]:
+				b.beam(foot-Y*.826+X*.635*s,foot+Y*.072,.082,.088,ASH)
+			b.pipe(foot-Z*.12,foot+Z*.128,.114,TAR,10)
+	b.bay(Vector3(-13.959,-.044,9.452),[ASH,TEAL,IRON,IRON,ASH,RUST])
+	b.park(Vector3(-17.123,-.023,9.235),.183,1)
+	b.bay(Vector3(8.182,.067,-4.403),[CLAY,RUST,IRON,ASH,TEAL,TEAL,IRON,RUST])
+	var mill:=Vector3(11.556,.008,-4.967)
+	b.block(mill,Vector3(2.361,.24,2.783),.203,ASH)
+	for side:float in [-1.,1.]:
+		var beam:=mill+X*.707*side
+		for hand:float in [-1.,1.]:
+			var wharf:=beam+Z*.771*hand
+			b.beam(wharf,wharf+Y*3.029,.126,.127,IRON)
+			for i in 3:
+				var q:=wharf+Y*(i*.879+.268)
+				b.beam(q,q+Y*.861-Z*1.539*hand,.061,.071,ASH)
+		b.beam(beam+Y*2.911-Z*.916,beam+Y*2.911+Z*.89,.155,.126,TAR)
+	var gantry:=mill+Y*3.086
+	b.block(gantry,Vector3(2.211,.183,2.167),.046,IRON)
+	b.roof(gantry+Y*.982-Z*1.118,Z*2.222-Y*.27,2.473,[RUST,ASH,IRON,CLAY,RUST,CLAY,TEAL])
+	for side:float in [-1.,1.]:
+		for z:float in [-.826,.826]:
+			var stem:=gantry+X*side*.848+Z*z
+			b.beam(stem,stem+Y*(.84-z*.128),.068,.07,TAR)
+	Stock.drum(b,mill+Y*1.627,.64,Z,.587,GOLD)
+	b.pipe(mill+Y*1.627-Z*.866,mill+Y*1.627+Z*.864,.111,IRON)
+	b.beam(mill+Y*1.627+Z*.769-X*.731,mill+Y*1.627+Z*.769+X*.756,.092,.117,TAR)
+	var panel:=gantry+Y*.293+Z*1.005
+	Yard._panel(b,panel,X*.969,Y*.261,.079,TEAL)
+	Yard._stamp(b,panel+Z*.012,X*.786,Y*.192,"LOCK  05")
+	for row in 2:
+		var start:=Vector3(14.89,.067,9.08+row*.754)
+		for i in 5:
+			var q:=start+X*.934*i
+			b.block(q+Y*.314,Vector3(.894,.739,.677),.062,PINE.darkened(.024*i))
+			for d:float in [-1.,1.]:
+				b.beam(q-X*.292+Z*d*.352,q+X*.292+Y*.615+Z*d*.352,.038,.061,INK)
+	b.fence(Vector3(-12.1,-.046,3.38),Vector3(-11.8,-.04,8.14),5)
+	b.fence(Vector3(12.618,-.051,8.18),Vector3(12.511,-.045,11.266),4)
+	b.feed([Vector3(-24.84,-.054,-2.277),Vector3(-21.,-.054,-2.439),Vector3(-19.4,-.051,-7.897)])
+	for j in 2:
+		var q:=Vector3(-24.613+2.196*j,0.,-5.592)
+		_tank(b,q,1.54+j*.37,IRON if j else RUST)
+
+func _tank(b:Batch,o:Vector3,h:float,c:Color):
+	Yard._turn(b,o,Y,[[-.081,1.014],[.21,1.011],[.281,.962],[h,.954],[h+.113,.998],[h+.276,.481],[h+.291,.321]],[IRON,ASH,c,IRON,c,TAR],24)
+	for j in 16:
+		var off:=X.rotated(Y,TAU*j/16.)*.961
+		b.beam(o+off+Y*.322,o+off+Y*h,.019,.029,c.darkened(.3))
+		if j%4==1:
+			var foot:=o+off+Y*h
+			b.triangle(foot,foot+Z*.138,foot+Z*.028-Y*.521,RUST)
+	for rise:float in [.44,h*.674,h-.101]:
+		b.pipe(o+Y*rise,o+Y*(rise+.063),.988,IRON,24)
+	var crown:=o+Y*(h+.301)
+	b.pipe(crown,crown+Y*.149,.291,CAST,16)
+	b.pipe(crown+Y*.141,crown+Y*.164,.33,ASH,16)
+
+func _cistern(b:Batch):
+	var q:=Vector3(23.077,0.,-4.34)
+	b.block(q,Vector3(3.619,.29,2.892),.264,IRON)
+	_tank(b,q,2.472,TEAL)
+	b.supply(q+Y*.412,q+Y*.416-X*1.604,.122,.006,MAIN)
+	b.pipe(q+Y*.392-X*1.589,q+Y*1.935-X*1.589,.132,TEAL)
+	b.pipe(q+Y*1.918-X*1.589,q+Y*1.918-X*.874,.114,RUST)
+	var sign:=q+Z*1.116+Y*1.417
+	Yard._panel(b,sign,X*.755,Y*.261,.137,INK)
+	Yard._stamp(b,sign+Z*.016,X*.651,Y*.178,"WATER")
+	var point:=q+X*1.226+Z*.718+Y*.313
+	b.block(point+Y*.731,Vector3(.476,1.721,.253),.071,INK)
+	for j in 7:
+		var at:=point+Y*.241*j+Z*.131
+		Yard._face(b,at+X*.158,X*.073,Y*.021,BONE)
+	var liquid:=Batch.new()
+	liquid.block(Y*.718,Vector3(.202,1.437,.063),.009,MILK)
+	level=liquid.finish("Stock")
+	add_child(level)
+	level.position=point+Z*.141-X*.052
+	var bulb:=Batch.new()
+	bulb.pipe(Vector3.ZERO,Y*.22,.19,Color("ed4e32"))
+	lens=bulb.finish("Draw")
+	add_child(lens)
+	lens.position=point+Y*1.587
+	for i in 5:
+		var stripe:=Vector3(24.03,.049,-9.042+.423*i)
+		b.line(stripe,stripe+Z*.216,.189,BONE)
+
+func _terrace(b:Batch,map):
+	for i in 1060:
+		var p:=Vector3(rng.randf_range(-27.,27.),-.039,rng.randf_range(-11.7,11.7))
+		if absf(p.x)<3.774:continue
+		var q:=Vector2(p.x,p.z)
+		if map.distance_to_road(q)<1.576:continue
+		var r:=rng.randf_range(.038,.207)
+		field.stone(b,p,r,r*.767,r*.393,.4,IRON,ASH,Color("c88f61"))
+		if i%6==2:
+			for k in 6:
+				var d:=X.rotated(Y,k*1.47)
+				var tip:=p+d*rng.randf_range(.128,.296)+Y*rng.randf_range(.144,.422)
+				b.triangle(p-d*.059,p+d*.065,tip,Color("79683a"))
+	for run in [[Vector3(-13.69,.003,8.799),Vector3(-17.11,.004,5.962)],
+			[Vector3(-10.729,.002,4.47),Vector3(-13.44,.001,-4.336)],
+			[Vector3(8.222,.003,-4.21),Vector3(6.658,.001,3.614)],
+			[Vector3(16.354,.003,9.361),Vector3(15.92,.004,4.839)],
+			[Vector3(-22.871,.001,-5.727),Vector3(-24.068,.003,6.218)]]:
+		var travel:Vector3=run[0].direction_to(run[1])
+		b.line(run[0],run[1],1.062,Color("865e44"))
+		for s:float in [-1.,1.]:
+			var offset:=travel.cross(Y)*s*.267+Y*.006
+			for k in 26:
+				var old:Vector3=run[0].lerp(run[1],k/26.)
+				var end:Vector3=run[0].lerp(run[1],(k+.99)/26.)
+				if k%13!=4:b.line(old+offset,end+offset,.087+.027*sin(k*1.6),IRON)
+
+func _link(a:Vector3,end:Vector3,width:=1.)->void:
+	if a.distance_to(end)<.023:return
+	if _used==straps.size():
+		var strand:=_wire.duplicate()
+		straps.append(strand)
+		add_child(strand)
+	var cross:Vector3=a.direction_to(end).cross(Y).normalized()
+	var rise:=cross.cross(a.direction_to(end))
+	straps[_used].transform=Transform3D(Basis(end-a,rise*width,cross*width),a)
+	straps[_used].show()
+	_used+=1
+
+var _used:=0
+
+func _road_pose(m,e:Dictionary,body:MeshInstance3D,delta:float):
+	if e.distance>m.traffic.near-3.091 and e.distance<m.traffic.far+3.091:
+		body.position=Vector3(e.x+delta,.021,e.z)
+		body.rotation.y=0.
+	else:
+		var at:float=e.distance+delta
+		var i:=clampi(m.distances.bsearch(at)-1,0,m.road.size()-2)
+		var axis:Vector2=m.road[i].direction_to(m.road[i+1])
+		var centre:Vector2=m.road[i]+axis*(at-m.distances[i])
+		body.position=Vector3(centre.x,.022,centre.y)
+		body.rotation.y=-axis.angle()
+
+func _tractor(m,e:Dictionary):
+	if not fleet.has(e.id):
+		var train:=[]
+		for type in ["tractor","lead","rear"]:
+			var shell:MeshInstance3D=models[type].duplicate()
+			add_child(shell)
+			train.append(shell)
+		fleet[e.id]=train
+	var pair:Array=fleet[e.id]
+	for j in 3:
+		var body:MeshInstance3D=pair[j]
+		body.visible=(j<=e.carts)
+		if not body.visible:continue
+		_road_pose(m,e,body,[1.69,-.104,-1.787][j])
+		if not j:continue
+		for s:float in [-1.,1.]:
+			var other:MeshInstance3D=pair[j-1]
+			_link(body.position+body.basis*Vector3(.543,.264,s*.179),other.position+other.basis*Vector3(-.561,.296,.0),1.84)
+
+func sync_local(g,time:float)->void:
+	var tr=g.map.traffic
+	table.position=NORTH.lerp(SOUTH,tr.fraction)
+	head.rotation.y=tr.fraction*11.+(sin(g.rules.tow.age*PI)*3.12 if g.rules.tow else 0.)
+	level.scale.y=maxf(.002,float(g.water)/g.starting_water())
+	level.visible=g.water>0
+	if stock>g.water:alarm=time
+	stock=g.water
+	lens.visible=g.water==0 or time-alarm<.59
+	_used=0
+	var keep:={}
+	for t in g.towers:
+		if t.type!="gang":continue
+		var key:="gang1" if t.level==1 else "gang%d%d"%[t.level,t.branch]
+		if posts.has(t.id) and posts[t.id].get_meta("key")!=key:
+			posts[t.id].free()
+			posts.erase(t.id)
+		if not posts.has(t.id):
+			var post:MeshInstance3D=models[key].duplicate()
+			add_child(post)
+			post.name=key+"_"+str(t.id)
+			post.set_meta("key",key)
+			post.position=Vector3(t.x,0.,t.z)
+			posts[t.id]=post
+		keep[t.id]=true
+	for id in posts.keys():
+		if not keep.has(id):
+			posts[id].free()
+			posts.erase(id)
+	keep.clear()
+	for e in g.enemies:
+		if e.type!="chain":continue
+		_tractor(g.map,e)
+		keep[e.id]=true
+	for id in fleet.keys():
+		if not keep.has(id):
+			for shell in fleet[id]:shell.free()
+			fleet.erase(id)
+	for stroke in g.rules.ropes:
+		var p:=Vector3(stroke.at.x+.56,1.947,stroke.at.y)
+		var q:=Vector3(stroke.end.x,.236,stroke.end.y)
+		var mid:Vector3=p.lerp(q,.5)-Y*(.06+.23*stroke.age)
+		_link(p,mid,1.34)
+		_link(mid,q,1.34)
+	_lift.visible=not g.rules.tow.is_empty()
+	if _lift.visible:
+		var cable:Dictionary=g.rules.tow
+		var goal:=WHEEL+Z*1.05
+		var pull:=smoothstep(0.,.842,cable.age)
+		var pos:=Vector3(cable.at.x,.051,cable.at.y).lerp(goal,pull)
+		pos.y+=sin(PI*pull)*.682
+		_lift.position=pos
+		_lift.rotation=Vector3(.121*sin(PI*pull),.46*pull,-.294*sin(PI*pull))
+		_link(pos+Y*.464,WHEEL+Y*.612,1.32)
+	for i in range(_used,straps.size()):straps[i].hide()
