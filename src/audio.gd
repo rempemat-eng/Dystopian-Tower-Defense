@@ -212,6 +212,10 @@ func _process(delta: float) -> void:
 		target = .52
 	elif _active != "":
 		target = .6
+	elif _gate.playing:
+		# Briefly clear the low end for the pressure pulse, including
+		# consecutive leaks where no siren is allowed to restart.
+		target = .72
 	if _gain != target:
 		_gain = move_toward(_gain, target, delta * (5.0 if target < _gain else 1.35))
 		_music.volume_db = _music_db()

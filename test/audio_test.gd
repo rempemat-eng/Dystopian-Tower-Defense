@@ -184,9 +184,14 @@ func check_score(audio: Audio) -> void:
 	audio._process(.625)
 	check(score.get_sync_stream_volume(0) < -90 and score.get_sync_stream_volume(1) == 0, "Wave replaces build")
 	check(music.get_stream_playback() == playback, "Change arrangement without restarting music")
+	audio.play("leak")
+	audio._process(.12)
+	check(audio._gate.playing and music.volume_linear < full, "The debit clears room in the score")
+	var pressure := music.volume_linear
 	var hazard := {"id": 2, "hook": -1, "hook_time": 0, "warning": 1.4}
 	audio.sync_traffic([hazard], 2, false)
 	audio._process(.2)
+	check(audio._gate.playing and music.volume_linear < pressure, "Boss takes priority over a draining depot")
 	check(music.volume_linear < full and music.pitch_scale == 1, "Telegraph ducks music even at 2x")
 	audio.set_levels(80, 0)
 	audio.sync_traffic([hazard], 1, false)
