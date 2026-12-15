@@ -333,6 +333,16 @@ func _card(key:String):
 
 var _visible_plates:Array[ArrayMesh]=[]
 
+# A placement drill owns the only available hint line. Use the same
+# refusal as the shop while leaving the original ring and goal visible.
+func refused_site()->String:
+	if step!="place" or not app.chosen or not app.on_board(app.cursor):return ""
+	var point:=Map.ground(app.cursor-app.layer.position)
+	var reason:String=app.game.site_reason(point,app.chosen)
+	if not reason:return ""
+	var line:=reason+". Try the ring."
+	return line if BODY.get_string_size(line,HORIZONTAL_ALIGNMENT_LEFT,-1,19).x<=398 else reason
+
 func _draw():
 	_visible_plates.clear()
 	if not step or app.modal: return
@@ -384,6 +394,8 @@ func _draw():
 							break
 			if Rect2(22,70,1236,505).has_point(at) and app.on_board(at):
 				_focus(at,34,GOLD)
+				var refusal:=refused_site()
+				if refusal:task=refusal
 			else:
 				task="Press Home or 0 to bring the ring back into view."
 		"launch":
