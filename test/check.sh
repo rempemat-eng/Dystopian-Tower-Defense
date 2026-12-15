@@ -60,6 +60,7 @@ run_suite test/sharpness_test.gd
 run_suite test/chart_test.gd
 run_suite test/model_test.gd
 run_suite test/traffic_paint_test.gd
+run_suite test/crew_shadow_test.gd
 run_suite test/fleet_test.gd
 run_suite test/dispatch_test.gd
 run_suite test/exchange_rigs_test.gd
