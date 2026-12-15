@@ -16,7 +16,7 @@ const ROLES:={
 	"watch":"Mark targets for other crews.",
 	"standpipe":"Push riders into traffic.",
 	"gang":"Cut carts off Chain tractors.",
-	"block":"Stop a Pinch cab sprint.",
+	"block":"Stop a Pinch cab from sprinting.",
 	"decant":"Drain a Skin cart early.",
 	"bell":"Reveal a cab through blinds.",
 	"sorter":"Strip protective felt.",
@@ -100,6 +100,11 @@ func _hit_order(p:Vector2)->String:
 		if controls[key].has_point(p):return key
 	return ""
 
+func _vertical(direction:int):
+	# The final cell is Restore. Stay in the same crew column on wrap.
+	candidate=posmod(candidate+4*direction,20)
+	if candidate==jobs.size():candidate=posmod(candidate+4*direction,20)
+
 func _input(event):
 	if not visible:return
 	if event is InputEventKey:
@@ -110,8 +115,8 @@ func _input(event):
 		match event.keycode:
 			KEY_LEFT:candidate=posmod(candidate-1,jobs.size())
 			KEY_RIGHT:candidate=posmod(candidate+1,jobs.size())
-			KEY_UP:candidate=posmod(candidate-4,jobs.size())
-			KEY_DOWN:candidate=posmod(candidate+4,jobs.size())
+			KEY_UP:_vertical(-1)
+			KEY_DOWN:_vertical(1)
 			KEY_SPACE:_activate(jobs[candidate])
 			KEY_ESCAPE:_activate("cancel")
 			KEY_ENTER,KEY_KP_ENTER:_activate("confirm")
@@ -208,7 +213,9 @@ func _draw():
 	_line(340,92,"Choose a crew below. Two assigned crews swap places.",17,SUB,888,book)
 	for i in order.size():_order_slot(i)
 	_line(LEFT,207,"ALL CREWS",18,BRASS,165)
-	_line(195,207,"Reach the numbered stop to unlock a crew.",17,SUB,639,book)
+	var helper:="Reach the numbered stop to unlock a crew."
+	if records.unlocked_jobs().size()==jobs.size():helper="Every crew can travel. Training stays with the crew."
+	_line(195,207,helper,17,SUB,639,book)
 	_line(910,207,"ARROWS    BROWSE          SPACE    ASSIGN",17,ICE,338)
 	for j in jobs.size()+1:_cell(j)
 	var job:String=hover_id if hover_id in jobs else jobs[candidate]

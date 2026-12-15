@@ -76,6 +76,12 @@ func verify():
 		expect(r.size.x>25 and r.size.y>28,"Useful click area "+button)
 		for other in page.controls:
 			if other!=button:expect(not r.intersects(page.controls[other]),"No shared click areas")
+	for j in page.jobs.size():
+		page.candidate=j
+		key(KEY_UP)
+		expect(page.candidate%4==j%4,"Browse a crew column")
+		key(KEY_DOWN)
+		expect(page.candidate==j,"Skip Restore on vertical wrap")
 	for at in 6:
 		key(KEY_1+at)
 		for job in Book.ISSUE:
