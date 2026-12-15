@@ -7,11 +7,11 @@ const PIXELS:=184.
 const SIZE:=Vector2i(1920,1080)
 const TL:=[
 	["WATER","Ropewalk    /    Rag mill","Stand scale","Fast drum","Hide rack","Skin cart","Twin yoke","Cross feed",
-	"Bleeds a water skin","Resets faster and brakes the cart","Sells the skins for scrap","Takes 4 after a jam, 1 if bled","Carries two independent strainers","Closes a tank on a nearby Bowser"],
+	"Bleeds a water skin","Resets faster and brakes the cart","Sells the skins for scrap","Takes 4 after a jam, 1 if bled","Bleeds a second cart in reach","Closes a tank on a nearby Bowser"],
 	["OIL","The thaw line","Gritter","Feed screw","Scrap runners","Ice runner","Split chute","Hot sand",
-	"Interrupts a sprint in steam","Runs faster, slows the sled longer","Sells the shed blades for scrap","Accelerates in steam until gritted","Grits a second sled on one turn","Clears steam around the sled"],
+	"Stops snow spray and steam sprints","Brakes the sled for 3 s","Sells the shed blades for scrap","Snow cuts Ratchet reach to 4 m","Brakes the next 4 m of traffic","Clears steam within 3 m for 2 s"],
 	["DIESEL","Dry Dock 12","Mooring post","Snub line","Float salvage","Pontoon van","Twin bitts","Barrel sling",
-	"Folds down the van’s guard","Rewinds faster and holds longer","Sells the pontoons for scrap","Lifts its guards from the ferry to the merge","Two bitts catch two vans","Removes one diesel drum"]
+	"Folds down the van’s guard","Rewinds faster and holds longer","Sells the pontoons for scrap","Raises its guards until the last bend","Holds a moored van on the lift for 1.6 s","Removes one diesel drum"]
 ]
 const BASE:=[Color("8e775f"),Color("97a5a7"),Color("687773")]
 const SIGNAL:=[Color("d8a56d"),Color("aacbd0"),Color("e7ae56")]
@@ -50,7 +50,7 @@ func legends():
 		lettering.draw_rect(Rect2(x,y,640,59),Color("223033"))
 		lettering.draw_rect(Rect2(x+26,y+20,6,20),c if i!=3 else Color("c3613f"))
 		label(x+47,y+39,terms[i+2].to_upper(),29,PAPER,HEAD)
-		label(x+504,y+38,["ISSUE  I","A    /    II","B    /    II","RAIDER","A    /    III","B    /    III"][i],22,c)
+		label(x+504,y+38,["ISSUE  I","Q    /    II","E    /    II","RAIDER","Q    /    III","E    /    III"][i],22,c)
 		lettering.draw_rect(Rect2(x+1,y+418,639,43),Color("273536"))
 		label(x+26,y+448,terms[8+i],23,PAPER)
 		for dx in [12,628]:
