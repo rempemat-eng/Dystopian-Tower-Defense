@@ -731,7 +731,7 @@ static func _restore_build(game: Game, data: Dictionary) -> Game:
 		if not _whole(row.get("kills"), 0, 9999*blocks) or not _whole(row.get("dealt"), 0, 9999999*blocks):
 			return null
 		var point := Vector2(row.x, row.z)
-		if game.rules.snap(game.map, point) != point or not game.legal_site(point,row.type):return null
+		if game.rules.snap(game.map, point) != point or not game.site_reason(point,row.type,true).is_empty():return null
 		if row.type not in game.tower_types() and (row.id!=1 or point!=game.map.start_site):return null
 		if row.id==1 and (row.type!="repeater" or point!=game.map.start_site):return null
 		if row.type=="comb" and row.get("priority")!="first":return null

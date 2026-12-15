@@ -1261,19 +1261,19 @@ func hint():
 		tint=GOLD
 	elif app.chosen!="" and app.on_board(app.cursor):
 		var point:=Map.ground(app.cursor-app.layer.position)
-		if app.chosen=="comb" and game.can_build(point) and game.comb_site(game.rules.snap(game.map,point)).is_empty():
-			msg="Road comb    /    Place beside an open stretch of ground-level road"
+		var reason:String=game.site_reason(point,app.chosen)
+		if reason:
+			msg=reason+"    /    Choose a chalk mark"
 			tint=ORANGE
-		elif game.can_build(point):
-			var spec:Dictionary=game.tower_spec(app.chosen)
-			msg="Place %s    /    %d scrap    •    Esc to cancel"%[spec.name,spec.cost]
-			if app.chosen=="mortar":msg+="    •    Stripes halve blast radius"
-			if app.chosen=="standpipe":msg+="    •    S surges for 1 water"
-			tint=ICE
 		else:
-			msg=game.map.reason(game.rules.snap(game.map,point))
-			if not msg: msg="Pad occupied" if game.map.equipment.has("piled") else "Too close to another tower"
-			tint=ORANGE
+			var spec:Dictionary=game.tower_spec(app.chosen)
+			var note:="Dry ground"
+			if game.map.equipment.has("piled"):note="Open concrete pad"
+			if app.chosen=="comb":note="Strip crosses the marked lane"
+			if app.chosen=="mortar":note="Stripes halve blast radius"
+			if app.chosen=="standpipe" and game.map.equipment.has("pressure"):note="Connected to main"
+			msg="%s    /    %d scrap    /    %s    •    Esc to cancel"%[spec.name,spec.cost,note]
+			tint=PAPER
 	elif game.phase=="build" and game.wrecks:
 		msg="Click the wrecks to recover %d scrap before the next wave."%unclaimed_value()
 		tint=GOLD

@@ -73,6 +73,7 @@ var lower_distances:Array[float]=[0.]
 var merge:=-1.
 var airfield:Dictionary={}
 var warning_posts:=PackedVector2Array()
+var hydrants:=PackedVector2Array()
 var sky:Array[Vector2]=[]
 var sky_distances:Array[float]=[0.]
 var air_ratio:=1.
@@ -120,6 +121,13 @@ func _init(index:=0,custom:Dictionary={}):
 	ridge_ratio=distances.back()/ridge_distances.back()
 	for i in range(0,road.size()-1,2):
 		spans.append([road[i],road[i+2]])
+
+	# The service ring is buried. Crews can reach a pressure take-off
+	# beside a pumping building or a marked cross-road drain.
+	if equipment.has("pressure"):
+		for asset in SCENERY:
+			if asset[0] in equipment.pressure.plant:hydrants.append(asset[1])
+		for i in SPILL_SITES:hydrants.append(road[i])
 
 	# Cast bases under the chevron panels occupy real ground. Compile the
 	# anchors once for both the sign mesh and the crew placement preview.
@@ -194,6 +202,17 @@ func distance_to_road(p:Vector2) -> float:
 	for seg in spans:
 		best = minf(best,p.distance_squared_to(Geometry2D.get_closest_point_to_segment(p,seg[0],seg[1])))
 	return sqrt(best)
+
+func feed_at(p:Vector2)->Vector2:
+	var near:=Vector2.INF
+	if hydrants.is_empty():return near
+	var remaining:float=equipment.pressure.reach*equipment.pressure.reach
+	for supply in hydrants:
+		var d:=p.distance_squared_to(supply)
+		if d<=remaining:
+			near=supply
+			remaining=d
+	return near
 
 func reason(p:Vector2) -> String:
 	if not p.is_finite() or p.x<bounds.position.x or p.x>bounds.end.x or p.y<bounds.position.y or p.y>bounds.end.y:

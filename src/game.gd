@@ -174,8 +174,24 @@ func dispatch_relief(slot:int,key:String,pool:Array)->bool:
 	return true
 
 
+# Existing installations keep their original connections when a saved crew
+# is read back. New work needs both a sound footing and a supply point.
+func site_reason(pos:Vector2,key:String,installed:=false)->String:
+	if not _active():return "Shift closed"
+	if not pos.is_finite():return "Outside the site"
+	var at:=rules.snap(map,pos)
+	var blocked:=map.reason(at)
+	if blocked:return blocked
+	for post in towers:
+		if at.distance_to(Vector2(post.x,post.z))<TOWER_SPACING-.000001:
+			return "Pad occupied" if map.equipment.has("piled") else "Too close to another crew"
+	if key=="comb" and comb_site(at).is_empty():return "Needs a clear road verge"
+	if key=="standpipe" and not installed and map.equipment.has("pressure"):
+		if map.feed_at(at)==Vector2.INF:return "Too far from a pump or main"
+	return ""
+
 func legal_site(pos:Vector2,key:String)->bool:
-	return can_build(pos) and (key!="comb" or not comb_site(rules.snap(map,pos)).is_empty())
+	return site_reason(pos,key).is_empty()
 
 
 func _place(pos: Vector2, type: String) -> void:
@@ -205,14 +221,7 @@ func tower_at(id: int) -> Dictionary:
 
 
 func can_build(pos: Vector2) -> bool:
-	pos=rules.snap(map,pos)
-	if not _active() or not pos.is_finite() or not map.buildable(pos):
-		return false
-	for tower in towers:
-		if pos.distance_to(Vector2(tower.x, tower.z)) < TOWER_SPACING - 0.000001:
-			return false
-	return true
-
+	return site_reason(pos,"").is_empty()
 
 func _earn(category: String, amount: int) -> void:
 	ledger[category] += amount

@@ -37,6 +37,7 @@ run_suite test/profile_rules_test.gd
 run_suite test/map_test.gd
 run_suite test/layout_test.gd
 run_suite test/site_clearance_test.gd
+run_suite test/site_survey_test.gd
 run_suite test/clearance_visual_test.gd
 run_suite test/crossing_test.gd
 run_suite test/combat_test.gd

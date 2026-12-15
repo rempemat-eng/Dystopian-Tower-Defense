@@ -387,7 +387,8 @@ func _process(delta):
 		tutor.queue_redraw()
 		if chosen!="" and modal=="" and on_board(cursor) and (dragging or not wreck_at(cursor)):
 			var pos := game.rules.snap(game.map,Map.ground(cursor-layer.position))
-			rigs.preview(chosen,pos,game.legal_site(pos,chosen))
+			var strip:Dictionary=game.comb_site(pos) if chosen=="comb" else {}
+			rigs.preview(chosen,pos,game.legal_site(pos,chosen),strip)
 		else:
 			rigs.preview("",Vector2.ZERO,false)
 		rigs.survey(game.tower_at(selected) if playing and selected>=0 else {},prefs.colorblind)
@@ -815,9 +816,11 @@ func click(p:Vector2,placing_only:=false):
 			transaction("build",game.towers.back(),-game.tower_spec(chosen).cost)
 			cancel()
 		else:
-			var why := game.map.reason(game.rules.snap(game.map,pos))
-			if chosen=="comb" and not why and game.can_build(pos):why="Place within 3.6 m of open road"
-			note(why if why else "Too close to another tower","error")
+			var why := game.site_reason(pos,chosen)
+			if not why:
+				var cost:int=game.tower_spec(chosen).get("cost",0)
+				why="Need %d more scrap"%(cost-game.scrap) if cost>game.scrap else "Crew off shift"
+			note(why,"error")
 		return
 	var id := tower_at_pixel(p)
 	if id==-1 or selected==id:

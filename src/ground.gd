@@ -12,6 +12,7 @@ const FONT = preload("res://art/fonts/barlow-condensed.ttf")
 # Retain the CanvasItem between changes. Idle pointers otherwise force
 # 121 line-of-sight queries and polygon triangulation every frame.
 var _previous: Array
+var sites:=preload("res://src/site_survey.gd").new()
 func refresh():
 	var g=app.game
 	var t:Dictionary=g.tower_at(app.selected)
@@ -56,6 +57,7 @@ func _draw():
 		var pos:Vector2 = game.rules.snap(game.map,Map.ground(app.cursor-position))
 		var spec:Dictionary=game.tower_spec(app.chosen)
 		var valid:bool = game.legal_site(pos,app.chosen)
+		sites.paint(self,game,app.chosen,pos,app.prefs.colorblind)
 		_range(Map.screen(pos),spec.range,Survey.PAPER if valid else REFUSED,not spec.get("through",app.chosen=="mortar"),app.chosen=="mortar")
 		if valid and app.chosen=="comb":
 			_strip(Map.screen(pos), game.comb_site(pos,spec.range))
