@@ -1,6 +1,6 @@
 extends "res://test/crew_proof.gd"
 ## -- /tmp/look study 2 0    One fast close sample of issue 2, first row.
-## -- review/studio full     Final sheets with both live captures.
+## -- /tmp/35 full           Save both live captures for crew_fidelity.py.
 ## -- /tmp/look close 1 2    Close crops only, for specified crews.
 ## Run headless to verify the camera and framing of all poses.
 const GRADE=preload("res://src/ink.gdshader")
@@ -8,7 +8,7 @@ const FONT=preload("res://art/fonts/barlow-condensed.ttf")
 const WIDTH:=740
 const HEIGHT:=756
 const PPM:=142.
-const PITCH:=deg_to_rad(29.)
+const PITCH:=ROAD.PITCH
 const YAW:=deg_to_rad(25.)
 const EYE:=Vector3(sin(YAW)*cos(PITCH),sin(PITCH),cos(YAW)*cos(PITCH))
 const BACK:=Color("1a2426")
@@ -20,7 +20,7 @@ var studio_size:=Vector2i(WIDTH,HEIGHT)
 var booth:=SubViewport.new()
 var letterbox:=SubViewport.new()
 var shots:={}
-var headers:Image
+var folder:=""
 var work:Array=[]
 var checks:=0
 
@@ -61,6 +61,10 @@ class Bench extends "res://src/rigs.gd":
 var bench:=Bench.new()
 var kit:Node3D
 
+func _initialize():
+	root.unfocusable=true
+	call_deferred("run")
+
 func prepare():
 	booth.size=studio_size
 	booth.render_target_update_mode=SubViewport.UPDATE_DISABLED
@@ -97,7 +101,6 @@ func pose(key:String,j:int)->bool:
 	var transform:=camera.global_transform.affine_inverse()
 	var lo:=Vector2.INF
 	var hi:=-Vector2.INF
-	var folder:=OS.get_environment("CREW_MASKS")
 	var triangles:=PackedVector2Array()
 	for part:MeshInstance3D in model.find_children("*","MeshInstance3D",true,false):
 		if part.mesh!=part.get_meta("assembly").full:return false
@@ -123,7 +126,7 @@ func pose(key:String,j:int)->bool:
 	if not is_equal_approx(camera.size*PPM/unit,studio_size.x):return false
 	if not folder.is_empty():
 		var center:=Transform2D(0.,(Vector2(studio_size)-lo-hi)*.5)
-		if not dump_silhouette(folder,center*triangles,key,j):return false
+		if not dump_silhouette(center*triangles,key,j):return false
 	preload("res://src/crew_shadow.gd").fit(kit,bench.sun,2,.018)
 	print("POSE ",key," ",j," ",extent," native pixels")
 	checks+=1
@@ -131,7 +134,7 @@ func pose(key:String,j:int)->bool:
 
 # Optional measurement output. Export projected triangle coordinates before
 # adding projected shadows. No manual subject tracing or color-based masks.
-func dump_silhouette(folder:String,points:PackedVector2Array,key:String,j:int)->bool:
+func dump_silhouette(points:PackedVector2Array,key:String,j:int)->bool:
 	if DirAccess.make_dir_recursive_absolute(folder)!=OK:return false
 	if points.is_empty() or points.size()%3!=0:return false
 	var out:=FileAccess.open(folder.path_join(key+str(j)+".xy"),FileAccess.WRITE)
@@ -149,24 +152,29 @@ func capture(id:int,j:int)->bool:
 	var sample:=booth.get_texture().get_image()
 	sample.convert(Image.FORMAT_RGB8)
 	if sample.get_size()!=studio_size:return false
-	var folder:=OS.get_environment("CREW_MASKS")
 	if not folder.is_empty():
-		var out:=FileAccess.open(folder.path_join("%02d-%d.rgb"%[id,j]),FileAccess.WRITE)
-		if not out:return false
-		out.store_buffer(sample.get_data())
-		out.close()
+		if not write_image("%02d-%d.rgb"%[id,j],sample):return false
 	if not shots.has(id):shots[id]=[]
 	shots[id].append(sample)
 	await process_frame
 	return true
 
+func write_image(name:String,frame:Image)->bool:
+	var out:=FileAccess.open(folder.path_join(name),FileAccess.WRITE)
+	if not out:return false
+	var ok:=out.store_buffer(frame.get_data())
+	out.close()
+	return ok
+
 func letter(panel:Node2D):
 	panel.draw_rect(Rect2(0,0,2090,100),Color("10191b"))
 	panel.draw_rect(Rect2(0,100,2090,180),BACK)
 	panel.draw_string(FONT,Vector2(1400,57),"Deadwater Pass    /    High    /    native crops",HORIZONTAL_ALIGNMENT_RIGHT,650,33,PAPER)
+	panel.draw_string(FONT,Vector2(40,145),"01    BLENDER",HORIZONTAL_ALIGNMENT_LEFT,-1,27,TEAL)
+	panel.draw_string(FONT,Vector2(300,145),"STUDY   /   1.76 M STAFF",HORIZONTAL_ALIGNMENT_RIGHT,590,26,PAPER)
 	panel.draw_string(FONT,Vector2(930,145),"02    ENGINE",HORIZONTAL_ALIGNMENT_LEFT,-1,27,TEAL)
-	panel.draw_string(FONT,Vector2(1110,145),"29°    /    142 PX PER STUDY METRE",HORIZONTAL_ALIGNMENT_RIGHT,560,26,PAPER)
-	panel.draw_string(FONT,Vector2(40,235),"Each centre view uses the live High mesh, paint and shadows. The play column shows the same kit on the Pass with the HUD hidden.",HORIZONTAL_ALIGNMENT_LEFT,-1,27,PAPER)
+	panel.draw_string(FONT,Vector2(1110,145),"35°    /    142 PX PER STUDY METRE",HORIZONTAL_ALIGNMENT_RIGHT,560,26,PAPER)
+	panel.draw_string(FONT,Vector2(40,235),"All three cameras sit at 35°. The two close views share a scale and bearing. Play shows the same kit on the Pass with the HUD hidden.",HORIZONTAL_ALIGNMENT_LEFT,-1,27,PAPER)
 
 func layout():
 	letterbox.size=Vector2i(2090,280)
@@ -176,27 +184,10 @@ func layout():
 	panel.draw.connect(letter.bind(panel))
 	letterbox.add_child(panel)
 	await RenderingServer.frame_post_draw
-	headers=letterbox.get_texture().get_image()
+	var headers:=letterbox.get_texture().get_image()
 	headers.convert(Image.FORMAT_RGB8)
 	await process_frame
-
-func publish(id:int)->bool:
-	var name:="Crew%02d.png"%id
-	var image:=Image.load_from_file("res://review/v1.3/rc/"+name)
-	image.convert(Image.FORMAT_RGB8)
-	image.blit_rect(headers,Rect2i(1380,0,710,85),Vector2i(1380,95))
-	image.blit_rect(headers,Rect2i(930,100,740,67),Vector2i(930,223))
-	image.blit_rect(headers,Rect2i(0,191,1850,71),Vector2i(0,2649))
-	for j in 3:
-		for col in 2:
-			var part:Image=shots[id][j] if col==0 else live[id][j]
-			var target:=Vector2i(930,300) if col==0 else DEST[0]
-			target.y+=j*785
-			image.blit_rect(part,Rect2i(Vector2i.ZERO,part.get_size()),target)
-			if image.get_region(Rect2i(target,part.get_size())).get_data()!=part.get_data():return false
-	if image.save_png(directory.path_join(name))!=OK:return false
-	print("PUBLISHED ",name)
-	return true
+	return write_image("headers.rgb",headers)
 
 # Project the live joints after their actual aim, build and view transforms.
 # A 3D bounding box is conservative. Move a crop only if the requested
@@ -256,8 +247,8 @@ func play():
 		var image:=root.get_texture().get_image()
 		if image.get_size()!=SIZES[0] or app.rigs.size!=SIZES[0] or app.quality.tier!=2:return fail("Missing native play frame %s/%s tier %d"%[image.get_size(),app.rigs.size,app.quality.tier])
 		if not app.rigs.sun.shadow_enabled or app.rigs.msaa_3d!=Viewport.MSAA_4X:return fail("Missing High shadows or MSAA")
+		if not is_equal_approx(app.rigs.stage_camera.global_basis.z.y,sin(PITCH)):return fail("Play pitch mismatch")
 		if not is_equal_approx(ROAD.magnification,1.65):return fail("Wrong play zoom")
-		live[id]=[]
 		for j in 3:
 			var pos:=ROAD.screen(app.game.map.sites[SITES[j]])-ROAD.lift(.72*ROAD.tower_scale())
 			var corner:=Vector2i((pos*1.5-Vector2(CROPS[0])*.5).round())
@@ -267,8 +258,8 @@ func play():
 			if bounds.size!=CROPS[0]:return fail("Incomplete live model in row %d of crew %d"%[j,id])
 			var crop:=image.get_region(bounds)
 			crop.convert(Image.FORMAT_RGB8)
-			live[id].append(crop)
-		if not publish(id):return fail("Publish failed")
+			if not write_image("play-%02d-%d.rgb"%[id,j],crop):return fail("Play crop failed")
+		print("ON SITE %02d"%id)
 		await process_frame
 	app.sound._music.stop()
 	return true
@@ -276,8 +267,11 @@ func play():
 func run():
 	var args:=OS.get_cmdline_user_args()
 	drawing=DisplayServer.get_name()!="headless"
-	directory=args[0] if args.size() else "review/studio"
+	directory=args[0] if args.size() else "user://studio"
 	var mode:=args[1] if args.size()>1 else "full"
+	if not is_equal_approx(rad_to_deg(PITCH),35.):return fail("Expected a 35 degree camera")
+	folder=OS.get_environment("CREW_MASKS")
+	if drawing and mode=="full":folder=directory
 	quick=mode=="study"
 	if quick:studio_size.y=650
 	if args.size()<3:work=range(1,11)
@@ -295,7 +289,7 @@ func run():
 				var path:=directory.path_join("Sample%02d-%d.png"%[id,j])
 				if shots[id].back().save_png(path)!=OK:return fail("Bad sample path")
 	if drawing and mode=="full":
-		await layout()
+		if not await layout():return fail("Label stock failed")
 		if not await play():return
 	else:letterbox.free()
 	print("Studio: %d checks, 0 failed"%checks)
