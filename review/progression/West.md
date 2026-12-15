@@ -51,18 +51,26 @@ Run all twelve with `godot --headless -s test/frontier/line/west_matrix.gd`. Add
 
 ## Selling the first Ratchet
 
-These two additional Standard controls sell the starting Ratchet for 45 scrap before the first convoy. Neither order ever recruits one again. They use the same driver and first-issue roster. No workshop training is fitted.
+These four additional Standard controls sell the starting Ratchet for 45 scrap before the first convoy. None of the orders recruits one again. They use the same driver and first-issue roster. No workshop training is fitted.
 
 | Site | Difficulty | Plan | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | Result | Seconds |
 |---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|---:|
 | deadwater | Standard | Tandem | 20/135 | 20/184 | 20/213 | 20/228 | 19/189 | 18/237 | 17/411 | 16/242 | 15/137 | 16/59 | won | 808 |
+| limekiln | Standard | Upper siding | 20/137 | 20/143 | 20/322 | 20/229 | 19/206 | 18/273 | 8/357 | 7/281 | 6/109 | 7/144 | won | 795 |
 | salt | Standard | Ray | 20/132 | 20/168 | 20/213 | 16/184 | 16/193 | 14/225 | 13/222 | 12/225 | 11/91 | 11/117 | won | 737 |
+| coast | Standard | Gantry | 20/148 | 20/210 | 20/213 | 20/197 | 19/249 | 18/187 | 17/237 | 16/284 | 15/144 | 16/41 | won | 771 |
 
 Tandem pairs Stovepipe with Tow hook at the junction. Ray replaces the watch with a pit on the assay turn, then buys Long sight to cover the straight. Ray lost four water to the first flight before Cloudburst came online and still closed with the same reserve as the original Salt order.
+
+Upper siding held both grades until wave seven, when two Runners, two Buggies and a Bowser broke through. Those five cost nine water. The Spillway took the tenth, leaving eight. No further vehicles broke through, and the final seven water matched the original Cut run.
+
+Gantry put a second Stovepipe at the approach to the bridge and used Cloudburst against the flights. No vehicle reached the depot. Six spills and two paid repairs account for the change from 20 water to 16. That is four more water than the original Works order. Every western stop therefore has a demonstrated Standard clear without Ratchet, though Stovepipe still appears in all eight Standard lines here.
 
 To repeat these controls, substitute the relevant shopping order in `west_matrix.gd` and run that stop at difficulty 1.
 
 | Plan | Order |
 |---|---|
 | Tandem | `s1 m2 w3 u2 u2 v3 u3 m4 u4 u4 m5 u5 u5 w6 v6 u6 a1 u7` |
+| Upper siding | `s1 m1 u2 u2 x5 u3 u3 m2 v4 u4 m3 u5 u5 p11 u6 u6` |
 | Ray | `s1 m3 f0 u2 u2 v3 x1 u3 u4 u4 f5 v5 u5 w2 u6 u6` |
+| Gantry | `s1 m1 u2 u2 x2 v3 u3 m6 u4 u4 b7 u5 u5 h8 u6` |
