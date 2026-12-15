@@ -135,6 +135,7 @@ func _tender():
 func _loads():
 	for key:String in Rigs.Plant.ENTRIES:
 		var surfaces:={}
+		var outlines:={}
 		for load_id in 3:
 			var model:=rigs.spawn(key)
 			var body:MeshInstance3D=model.get_node("Paint")
@@ -142,6 +143,13 @@ func _loads():
 			var bounds:=original.get_aabb()
 			Rigs.Plant.fit(key,load_id,model)
 			var live:=body.mesh
+			var panel:=live.get_aabb()
+			# Include the rear stack, short rail ballast, raised flag and
+			# front guard. Keep the same tolerance as a working machine.
+			var span:=1.3+.073
+			if load_id!=2:
+				check(maxf(absf(panel.position.x),absf(panel.end.x))<=span,key+str(load_id)+" rebuilt chassis stays over its road slot")
+			outlines[Vector2i(roundi(panel.size.x*100.),roundi(panel.size.y*100.))]=true
 			check(original!=live and live.get_surface_count()==1,key+" mounted load without donor edits")
 			check(live.get_aabb().size.x<=bounds.size.x+.15,key+" load respects nose and tail")
 			surfaces[live]=true
@@ -150,6 +158,7 @@ func _loads():
 			Rigs.Plant.fit(key,load_id,other)
 			check(other.get_node("Paint").mesh==live,key+" reuses geometry on next dispatch")
 			other.free()
+		check(outlines.size()==3,key+" three distinct silhouettes by length and height")
 		check(surfaces.size()==3,key+" has three working configurations")
 
 func run():

@@ -9,7 +9,7 @@ var job_row:=0
 var captures:=0
 
 func coachbuilder(key:String):
-	if key in ["boss","rake","jack","tug"]:return load("res://test/board/salvage_plant.gd")
+	if key in ["boss","rake","jack","tug"]:return load("res://src/haul_plant.gd")
 	if key in ["trike","sedan","van","bus","train"]:return load("res://test/board/salvage_arrivals.gd")
 	return load("res://src/regulars.gd")
 
