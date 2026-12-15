@@ -136,7 +136,20 @@ func _teeth():
 	var first:=p.verts.size()
 	for s:float in S:
 		var pivot:=KNEE+Z*s*1.802
-		var lug:=Vector3(-4.412,1.106,s*1.594)
+		var lug:=Vector3(-4.469,1.106,s*1.594)
+		# The bucket is swept forward at the crest. Wrap a doubler over
+		# the headstock so both arms reach the curved back of the blade.
+		var foot:=Vector3(-4.644,.673,s*1.594)
+		var top:=Vector3(-4.976,1.695,s*1.594)
+		beam(foot,top,.232,.204,OXIDE)
+		beam(lug+X*.114,foot,.176,.163,SCALE)
+		beam(lug+X*.114,top,.178,.172,IRON)
+		beam(lug,Vector3(-4.776,1.096,s*1.594),.224,.192,STEEL)
+		beam(lug+Y*.582,top,.147,.139,COPPER)
+		for point:Vector3 in [lug,lug+Y*.582]:
+			var pin:=point+Z*.131*s
+			pipe(point-Z*.119*s,pin,.153,BAR)
+			nut(pin,Z*s,.072)
 		pipe(pivot-Z*.103,pivot+Z*.11,.204,SCALE)
 		beam(pivot,lug,.153,.267,IRON)
 		beam(pivot-X*.332,lug+Y*.582,.117,.178,STEEL)
