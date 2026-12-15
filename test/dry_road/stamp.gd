@@ -79,7 +79,7 @@ func _section(data:Array,start:int,end:int,builder)->Dictionary:
 	if total!=end-start:return {}
 	return {"skin":skin,"joints":joints.values(),"bounds":bounds,"profile":Geometry2D.convex_hull(yz)}
 
-func _stamp(job:String,source:String)->Dictionary:
+func _stamp(job:String,source:String,length:float)->Dictionary:
 	var data:=_read(source.path_join(job+".stock"))
 	if not data:return {}
 	var builder=Shunter.new() if job=="breaker" else load("res://test/dry_road/"+job+".gd").new()
@@ -95,9 +95,9 @@ func _stamp(job:String,source:String)->Dictionary:
 		if not section:return {}
 		bounds=bounds.merge(section.bounds) if i else section.bounds
 		parts.append(section)
-	var ratio:float=SIZES[job]/bounds.size.x
+	var ratio:float=length/bounds.size.x
 	print(job," ",builder.p.verts.size()/3," triangles ",bounds.size*ratio," m")
-	return {"parts":parts,"length":SIZES[job],"bounds":bounds}
+	return {"parts":parts,"length":length,"bounds":bounds}
 
 func _initialize():
 	var args:=OS.get_cmdline_user_args()
@@ -107,7 +107,7 @@ func _initialize():
 		return
 	var fleet:={}
 	for job in SIZES:
-		fleet[job]=_stamp(job,args[0])
+		fleet[job]=_stamp(job,args[0],SIZES[job])
 		if not fleet[job]:
 			push_error("Bad stock or moving cut in "+job)
 			quit(1)
