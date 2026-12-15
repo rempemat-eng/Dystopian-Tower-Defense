@@ -51,7 +51,7 @@ func prepare(g,key:String):
 	for q in _grounds[label]:
 		if g.legal_site(q,key):spots.append(q)
 
-func paint(canvas:CanvasItem,g,key:String,point:Vector2,safe:bool):
+func paint(canvas:CanvasItem,g,key:String,point:Vector2,safe:bool,caption:=true):
 	prepare(g,key)
 	var lines:=PackedVector2Array()
 	var padded:bool=g.map.equipment.has("piled")
@@ -89,6 +89,7 @@ func paint(canvas:CanvasItem,g,key:String,point:Vector2,safe:bool):
 	var wing:=Vector2(8.,-6.)
 	canvas.draw_line(center-wing,center+wing,Survey.TAR,4.,true)
 	canvas.draw_line(center-wing,center+wing,warning,2.,true)
+	if not caption:return
 	var width:=ceilf(Face.get_string_size(reason,HORIZONTAL_ALIGNMENT_LEFT,-1,15).x)+16.
 	var offset:=Vector2(clampf(center.x-width*.5,6.,1274.-width),clampf(center.y+21.,98.,567.))
 	canvas.draw_rect(Rect2(offset,Vector2(width,22)),Color("191c1de8"))

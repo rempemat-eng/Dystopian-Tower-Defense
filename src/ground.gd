@@ -17,7 +17,7 @@ func refresh():
 	var g=app.game
 	var t:Dictionary=g.tower_at(app.selected)
 	var preview:bool=app.chosen!="" or app.spilling
-	var state:=[g.get_instance_id(),g.phase,g.wave,app.modal,app.prefs.colorblind,
+	var state:=[g.get_instance_id(),g.phase,g.wave,app.modal,app.lesson,app.prefs.colorblind,
 		app.selected,t.get("level",0),t.get("branch",-1),app.chosen,app.spilling,
 		app.cursor-position if preview else Vector2.ZERO,
 		app.overlay.hit(app.cursor) if t else "",
@@ -57,8 +57,10 @@ func _draw():
 		var pos:Vector2 = game.rules.snap(game.map,Map.ground(app.cursor-position))
 		var spec:Dictionary=game.tower_spec(app.chosen)
 		var valid:bool = game.legal_site(pos,app.chosen)
-		sites.paint(self,game,app.chosen,pos,app.prefs.colorblind)
 		_range(Map.screen(pos),spec.range,Survey.PAPER if valid else REFUSED,not spec.get("through",app.chosen=="mortar"),app.chosen=="mortar")
+		# Keep the range curves behind the caption. During the drill,
+		# only the lesson card needs to name a refused position.
+		sites.paint(self,game,app.chosen,pos,app.prefs.colorblind,not app.tutor.showing_ring())
 		if valid and app.chosen=="comb":
 			_strip(Map.screen(pos), game.comb_site(pos,spec.range))
 	elif tower:

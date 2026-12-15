@@ -333,6 +333,11 @@ func _card(key:String):
 
 var _visible_plates:Array[ArrayMesh]=[]
 
+func showing_ring()->bool:
+	if step!="place":return false
+	var at:=_project(first_site(app.game.map))
+	return Rect2(22,70,1236,505).has_point(at) and app.on_board(at)
+
 # A placement drill owns the only available hint line. Use the same
 # refusal as the shop while leaving the original ring and goal visible.
 func refused_site()->String:
@@ -342,6 +347,21 @@ func refused_site()->String:
 	if not reason:return ""
 	var line:=reason+". Try the ring."
 	return line if BODY.get_string_size(line,HORIZONTAL_ALIGNMENT_LEFT,-1,19).x<=398 else reason
+
+# Reserve both the first order and the painted gate. A left/right flip
+# alone put the card directly across the entrance at the play camera.
+func briefing_anchor(anchor:Vector2,size:Vector2)->Vector2:
+	if Rect2(anchor,size).intersects(_focus_area):
+		anchor.x=55 if _focus_area.get_center().x>640 else 795
+	if live:return anchor
+	var gate:=_project(app.game.map.DEPOT)
+	var approach:=Rect2(gate-Vector2(95,150),Vector2(190,185))
+	if Rect2(anchor,size).intersects(approach):
+		for alternate:Vector2 in [Vector2(260,510),Vector2(598,510),Vector2(55,135),Vector2(795,135)]:
+			var box:=Rect2(alternate,size).grow(8)
+			if not box.intersects(approach) and not box.intersects(_focus_area):
+				return alternate
+	return anchor
 
 func _draw():
 	_visible_plates.clear()
@@ -392,7 +412,7 @@ func _draw():
 							task="Try %s at the marked site."%Game.TYPES[key].name
 							_card(key)
 							break
-			if Rect2(22,70,1236,505).has_point(at) and app.on_board(at):
+			if showing_ring():
 				_focus(at,34,GOLD)
 				var refusal:=refused_site()
 				if refusal:task=refusal
@@ -485,8 +505,7 @@ func _draw():
 	if salt:anchor=Vector2(762,450)
 	if coast:anchor=Vector2(747,384)
 	var size:=Vector2(422,104)
-	if Rect2(anchor,size).intersects(_focus_area):
-		anchor.x=55 if _focus_area.get_center().x>640 else 795
+	anchor=briefing_anchor(anchor,size)
 	var rect:=Rect2(anchor,size)
 	draw_mesh(app.overlay.plate_mesh(rect.grow(3),INK,8,_visible_plates),null)
 	draw_mesh(app.overlay.plate_mesh(Rect2(anchor,Vector2(422,37)),cue,6,_visible_plates),null)

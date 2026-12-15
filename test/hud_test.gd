@@ -338,6 +338,9 @@ func _check_depot():
 			app._play_view()
 			await refresh()
 			var gate:=FX.gate_position(live.map)
+			var size:=Vector2(422,104)
+			var prompt:=Rect2(app.tutor.briefing_anchor(Vector2(791,383),size),size)
+			check(not prompt.grow(24).has_point(gate),"First briefing clears both waterline strokes at the gate")
 			check(Game.Map.ground(gate).distance_to(live.map.road.back())<.001,"The marker sits on the final crossing")
 			if not Rect2(0,83*panel.ui_zoom(),1280,720-158*panel.ui_zoom()).has_point(gate):
 				var signs:Array=app.navigation.calls.filter(func(cue):return cue.title=="DEPOT")
