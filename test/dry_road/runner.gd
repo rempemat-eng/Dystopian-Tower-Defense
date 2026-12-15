@@ -8,14 +8,14 @@ func build():
 	var black:=Color("322624")
 	pipe(aft-Z*.74,aft+Z*.74,.069,STEEL)
 	pipe(aft-Z*.166,aft+Z*.166,.139,IRON)
-	wheel(fork,.45,.106,1.,STEEL,false)
+	_rim(fork)
 	for side:float in S:
 		var d:=Z*side
 		wheel(aft+d*.443,.52,.501,side,copper)
 		for i in 15:
 			var a:=PI*2*i/15.
 			var end:=fork+Vector3(cos(a),sin(a),0.)*.368
-			pipe(fork+d*.048,end+d*.042,.008,BRIGHT,5)
+			pipe(fork+d*.048,end+d*.036,.007,BRIGHT,5)
 		var run:=fork+d*.095
 		var head:=Vector3(-.466,1.082,side*.107)
 		var saddle:=Vector3(.265,.83,side*.139)
@@ -44,7 +44,7 @@ func build():
 		box(can-Y*.253,Vector3(.449,.046,.287),IRON)
 		for dx:float in [-.135,.135]:
 			beam(can-Y*.255+X*dx,can-Y*.255+X*dx-d*.274,.042,.044,copper)
-		box(can,Vector3(.375,.433,.244),TEAL.lightened(.07 if side>0 else .0),.051)
+		box(can,Vector3(.375,.433,.244),TEAL.lightened(.205 if side>0 else .0),.051)
 		for dx:float in [-.121,.123]:
 			box(can+X*dx,Vector3(.024,.46,.26),black)
 			box(can+X*dx+d*.138+Y*.067,Vector3(.049,.051,.023),BRIGHT)
@@ -71,7 +71,7 @@ func build():
 	# Bent-backed outrider, boots braced on the pegs and both hands on the grips.
 	var hip:=Vector3(.264,.944,0.)
 	var shoulder:=Vector3(-.031,1.355,0.)
-	var coat:=Color("876142")
+	var coat:=Color("996d45")
 	pipe(hip,shoulder,.172,coat,12,.22)
 	_round(hip,Vector3(.195,.123,.207),IRON)
 	_round(shoulder,Vector3(.175,.165,.247),coat)
@@ -91,7 +91,7 @@ func build():
 		_round(elbow,Vector3(.092,.088,.084),black)
 		_round(grip,Vector3(.088,.073,.067),TYRE)
 		pipe(shoulder-X*.056+d*.16,hip+d*.117,.032,black,6)
-	var skull:=Vector3(-.187,1.571,0.)
+	var skull:=Vector3(-.20,1.558,0.)
 	_round(skull,Vector3(.137,.165,.142),Color("ab7752"))
 	for j in 3:
 		var base:=skull-Y*.18+Y*.042*j
@@ -102,8 +102,36 @@ func build():
 		pipe(eye-X*.046,eye-X*.06,.047,GLASS)
 	_round(skull+Y*.075,Vector3(.146,.128,.159),copper)
 	pipe(skull+Y*.046,skull+Y*.077,.164,TYRE)
+	pipe(skull+Y*.079,skull+Y*.115,.161,ASH,15,.152)
+	for j in range(5):
+		var tip:=skull+Y*.144+Vector3(-.071+.036*j,0.,.0)
+		pipe(tip-Y*.046,tip+Y*(.055-.003*absf(j-2)),.013,IRON)
+	# Rescued scaffold brackets over the boot rests.
+	for side:float in S:
+		var knee:=Vector3(-.202,.706,side*.29)
+		beam(knee-Y*.072,knee+Y*.102-X*.073,.144,.039,BRIGHT)
+		hose([knee-X*.054+Y*.09,knee+Y*.061-X*.135,knee-X*.21-Y*.18,knee-X*.091-Y*.409],.016,STEEL)
 	# A numbered survey slat replaces the long fabric streamer.
-	var tip:=Vector3(1.23,1.706,-.123)
+	var tip:=Vector3(1.202,1.616,-.123)
 	pipe(Vector3(.741,.904,-.12),tip,.016,STEEL)
 	beam(tip-X*.023,tip+X*.193,.047,.165,GOLD)
 	beam(tip+X*.012,tip+X*.053,.051,.172,IRON)
+
+const ASH=Color("d4ba85")
+# Laced steering wheel from the salt line. Only the rim is solid.
+func _rim(hub:Vector3):
+	pipe(hub-Z*.085,hub+Z*.085,.085,STEEL,14)
+	for i in 48:
+		var lo:=i*TAU/48
+		var hi:=(i+1)*TAU/48
+		var start:=X*cos(lo)+Y*sin(lo)
+		var end:=X*cos(hi)+Y*sin(hi)
+		var last_a:=Vector3.ZERO
+		var last_b:=Vector3.ZERO
+		for row in [[.361,-.039,STEEL],[.365,.04,STEEL],[.38,.04,BRIGHT],[.396,.061,TYRE],[.435,.054,TYRE],[.443,.034,TYRE],[.443,-.034,TYRE],[.435,-.054,TYRE],[.396,-.061,TYRE],[.38,-.04,TYRE],[.361,-.039,STEEL]]:
+			var a:Vector3=hub+start*row[0]+Z*row[1]
+			var b:Vector3=hub+end*row[0]+Z*row[1]
+			if last_a!=Vector3.ZERO:p.quad(last_a,last_b,b,a,row[2])
+			last_a=a
+			last_b=b
+		if i%2==0:beam(hub+start*.443,hub+end*.443,.103,.014,IRON)
