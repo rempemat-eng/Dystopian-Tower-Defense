@@ -135,10 +135,9 @@ class Desk extends Node:
 		port.lens.tilt(0,true)
 		port.goto(Vector2.ZERO,1.)
 
-	func shop(branch: int) -> void:
+	func shop(branch: int, crew: String, plot: int) -> void:
 		var g: Game = port.g
-		var crew := "bell" if site == "mill" else "gang"
-		var pad: Vector2 = g.map.sites[2 if site == "mill" else 1]
+		var pad: Vector2 = g.map.sites[plot]
 		check(g.tower_types().size() == 6 and g.tower_types().back() == crew, "Local sixth post")
 		await redraw()
 		button(KEY_6)
@@ -240,7 +239,7 @@ class Desk extends Node:
 		check(g.scrap == before - cost and g.water == water and g.repairs == 1, "Receipt for one water")
 		restart()
 
-	func alternate() -> void:
+	func alternate(machine: String) -> void:
 		await redraw()
 		button(KEY_C)
 		var g: Game = port.g
@@ -266,9 +265,9 @@ class Desk extends Node:
 			if wave > 10:
 				check(row.name.begins_with("OT ") and Books.preview(g) and row.scale > base[9].scale * .91,
 					"Local overtime dispatch and pressure")
-				check((row.formation.contains("f" if site=="mill" else "X")) == (wave%5 == 0),
+				check((row.formation.contains(machine)) == (wave%5 == 0),
 					"Local machine every fifth dispatch")
-				if site=="mill":check(row.grades.length() == row.formation.length(), "Keep paired route keys")
+				if site in ["mill", "dock"]:check(row.grades.length() == row.formation.length(), "Keep paired route keys")
 			key(KEY_SPACE)
 			finish()
 		check(g.waves.size() == 25 and g.waves.slice(0,10) == base, "Only detached overtime books grow")
@@ -370,20 +369,22 @@ class Desk extends Node:
 			await redraw()
 			await opening()
 			survey()
-			await shop(0)
-			await shop(1)
+			for branch in 2:await shop(branch,"bell" if site=="mill" else "gang",2 if site=="mill" else 1)
 			await duty()
-			await alternate()
+			await alternate("f" if site=="mill" else "X")
 			await back_shift()
 			await results()
 			check(campaign() == original, "Campaign books, crews and saves untouched")
 			print(site," through results, ",checks," checks")
-			port.live = false
-			port.audio.mute(true)
-			port.audio._music.stop()
-			port.root.size_changed.disconnect(port._size)
-			for node in port.root.get_children():
-				if node not in shared:node.queue_free()
-			await get_tree().process_frame
+			await release(shared)
 		print("Pilot desk: %d checks, %d failed" % [checks,failed])
 		port.quit(1 if failed else 0)
+
+	func release(shared:Array) -> void:
+		port.live = false
+		port.audio.mute(true)
+		port.audio._music.stop()
+		port.root.size_changed.disconnect(port._size)
+		for node in port.root.get_children():
+			if node not in shared:node.queue_free()
+		await get_tree().process_frame

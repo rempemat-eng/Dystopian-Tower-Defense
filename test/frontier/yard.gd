@@ -15,6 +15,14 @@ const Rust:=Color("f18c69")
 const HD:=Vector2i(1920,1080)
 
 class Stage extends "res://src/line_rigs.gd":
+	const Issue=preload("res://test/frontier/regions/issue.gd")
+	var climate:=""
+	func _obtain(id:int,key:String,serial:int)->Delivery:
+		var rig:=super._obtain(id,key,serial)
+		if climate!="" and key in ["bike","hauler","scrapper"] and not rig.has_meta("district"):
+			if Issue.fit(rig.van,climate):rig.set_meta("district",climate)
+			else:push_error("Cannot fit %s to %s" % [climate,key])
+		return rig
 	func _tower(game:Game,t:Dictionary,time:float,dt:float,joining:=false)->void:
 		if t.type in Game.TYPES:super._tower(game,t,time,dt,joining)
 	func _vehicle(e:Dictionary,time:float,dt:float)->void:
@@ -22,6 +30,7 @@ class Stage extends "res://src/line_rigs.gd":
 	func _wreck(w:Dictionary,key:int,time:float,joining:bool):
 		if not w.get("cart",false):super._wreck(w,key,time,joining)
 	func stage_local(game:Game):
+		climate={"dock":"coast","thaw":"snow"}.get(game.map.id,"")
 		# The production instrument knows only surveyed campaign depots.
 		# Keep a detached meter for its animation API. Each trial draws
 		# the actual local store in its own scenery.
@@ -212,7 +221,7 @@ func _process(delta:float)->bool:
 		elif moving or not lens.offset.is_equal_approx(lens.target_offset):tick(0.)
 		board.queue_redraw()
 		audio.sync_traffic(g.enemies,pace,hold or guide)
-		audio.sync_music(g.phase,hold or guide,g.map.id)
+		audio.sync_music(g.phase,hold or guide,{"dock":"coast","thaw":"salt","mill":"limekiln"}.get(g.map.id,g.map.id))
 	return false
 
 func tick(dt:float):
@@ -441,6 +450,14 @@ func circle(pos:Vector2,r:float,ink:Color):
 	for i in range(0,80,2):
 		board.draw_line(Map.screen(pos+Vector2.from_angle(i*step)*r),Map.screen(pos+Vector2.from_angle((i+1)*step)*r),ink,1.4,true)
 
+func pending_order()->String:
+	# A brief chance to interrupt a machine takes precedence over routine receipts.
+	if g.phase=="wave" and not back:
+		for cab in g.enemies:
+			if cab.get("valve",0.)>0. or (cab.type=="shop" and cab.get("warning",0.)>0.):
+				return instructions(g)
+	return ""
+
 func draw_hud():
 	if not g:return
 	buttons.clear()
@@ -448,7 +465,8 @@ func draw_hud():
 	if not hud_visible:return
 	for e in g.enemies:
 		var p:=Map.actor(e)-Map.lift(1.28)
-		if e.type=="kite":p.y+=Map.lift(1.28).y-Map.glider_lift(e.get("flight",1.))
+		if e.type=="kite":
+			p=Map.actor(e)-Vector2(0,air._gauge_lift(e,rigs.instances.get(e.id)))
 		if e.hp<e.max_hp or e.type in ["boss","press","boiler","shop"]:
 			board.draw_line(p-Vector2(10,0),p+Vector2(10,0),Ink,4)
 			board.draw_line(p-Vector2(10,0),p+Vector2(20.*e.hp/e.max_hp-10,0),Paper,1.6)
@@ -540,7 +558,8 @@ func draw_hud():
 	board.label(14,641,g.map.title.to_upper(),16,board.CHALK,-1,board.heavy)
 	var divider:=roundi(board.heavy.get_string_size(g.map.title.to_upper(),HORIZONTAL_ALIGNMENT_LEFT,-1,16).x)+28
 	board.box(divider,628,1,16,board.RULE)
-	label(divider+13,642,message,18,Paper,1018-divider)
+	var warning:=pending_order()
+	label(divider+13,642,warning if warning else message,18,Ochre if warning else Paper,1018-divider)
 	label(1050,642,grade,16,Jade,210)
 	if board.showing_breach() and not guide:board._last_draw()
 	elif guide or hold or g.phase in ["won","lost"]:panel()
