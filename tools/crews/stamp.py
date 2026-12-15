@@ -70,25 +70,30 @@ mark_mod(union,'monitor',lambda *args:((.193,0,[1.401,1.957,1.697][s.k]),-.235))
 # Standard stock has different tessellation budgets for the overview and
 # the close camera. Keep all painted shapes at both distances.
 def tube(a,b,r,mat,n=16,bevel=.006,r2=None):
-    count=(6 if r>=.215 else 4) if s.far else (14 if r>=.25 else (9 if r>=.098 else 6))
+    if not s.far:
+        return raw_tube(a,b,r,mat,n,bevel,r2)
+    count=6 if r>=.215 else 4
     ob=raw_tube(a,b,r,mat,min(n,count),0,r2)
     if n>=10:
         for poly in list(ob.data.polygons)[:-2]:poly.use_smooth=True
     return ob
 def ring_lod(c,axis,r,minor,mat,n=24):
-    if s.far and minor<.032:return
+    if not s.far:return raw_ring(c,axis,r,minor,mat,n)
+    if minor<.032:return
     if s.t in ['comb','winch'] and r>.32 and n==32:
         p=Vector(c)
-        if s.far and mat=='iron':return
+        if mat=='iron':return
         # A painted winding catches the same highlight from every angle.
         step=Vector(axis)*minor
         return tube(p-step,p+step,r+minor,mat,8)
-    return raw_ring(c,axis,r,minor,mat,7 if s.far else 11)
-def sphere_lod(c,r,mat,rot=(0,0,0),n=16):return raw_ball(c,r,mat,rot,6 if s.far else 10)
+    return raw_ring(c,axis,r,minor,mat,7)
+def sphere_lod(c,r,mat,rot=(0,0,0),n=16):return raw_ball(c,r,mat,rot,6 if s.far else n)
 raw_tube=yardkit.cyl;raw_ring=yardkit.ring;raw_ball=yardkit.ball
 for module in (yardkit,works,union,watch,mains,dispatch,bench,recovery):
     module.cyl=tube;module.ring=ring_lod;module.ball=sphere_lod
-    if hasattr(module,'_bolts'):module._bolts=lambda *args,**kwargs:None
+# Retain the original fastener pattern on the working model.
+bolts=mains._bolts
+mains._bolts=lambda *a,**kw:None if s.far else bolts(*a,**kw)
 
 def additions(t,b):
     # A single, local change of silhouette signals the new shift. The
@@ -213,20 +218,47 @@ def build(t,k):
                     ob.rotation_euler=(r@ob.rotation_euler.to_matrix()).to_euler()
         s.info['Drum']=(tuple(Vector(pivot)+r@Vector(center)),yaw)
     for ob in root:
+        if not s.far:
+            # Preserve the original wire profiles and planks. A single
+            # chamfer suffices on stock narrower than a pixel at 2x.
+            if ob.type=='FONT':
+                ob.data.resolution_u=4
+                ob.data.extrude=0
+            if ob.type=='MESH':
+                for m in ob.modifiers:
+                    if m.type=='BEVEL':
+                        if m.width<.004:m.show_viewport=False
+                        elif m.width<.014:m.segments=1
+            continue
         if ob.type=='FONT':
             ob.data.resolution_u=2
             ob.data.extrude=0
         elif ob.type=='CURVE':
             ob.data.bevel_resolution=0
-            ob.data.resolution_u=1 if s.far else 2
+            ob.data.resolution_u=1
         elif ob.type=='MESH':
-            # Preserve split normals and smooth curved faces. Reduce
-            # sandbag seams, canopy folds, wheels and glazing.
             for m in ob.modifiers:m.show_viewport=False
             if len(ob.data.polygons)>=43:
-                m=ob.modifiers.new('Play scale','DECIMATE')
-                m.ratio=.084 if s.far else .262
+                m=ob.modifiers.new('Distant stock','DECIMATE')
+                m.ratio=.084
     bpy.context.view_layer.update()
+
+# Keep surface identity separate from the livery. UV2 stores one
+# material class and the longitudinal axis in the part's local space.
+CLASSES={key:i for i,keys in enumerate([
+    '', 'wood pine timber root bark',
+    'steel silver edge copper brass rust', 'oxide red ochre cream chalk teal blue green valve stripe white',
+    'iron tar rubber glass char ink asphalt tarpatch',
+    'concrete mud stone rock silt dust dirt',
+    'canvas sack cloth leather straw twine grass', 'lamp amber water'
+]) for key in keys.split()}
+
+def surface(ob,part):
+    key=ob.data.materials[0].name.split('•')[-1].strip()
+    tag=8 if ob.type=='FONT' else CLASSES.get(key,0)
+    basis=Matrix.Rotation(-s.info[part][1],3,'Z')@ob.matrix_world.to_3x3().normalized()
+    axis=max((axis*size for axis,size in zip(basis.col,ob.dimensions)),key=lambda d:d.x*d.x+d.y*d.y)
+    return tag, float(abs(axis.y)>abs(axis.x))
 
 def extract():
     graph=bpy.context.evaluated_depsgraph_get()
@@ -235,7 +267,7 @@ def extract():
         part=ob.get('part','Plinth')
         if s.far and (ob.type=='FONT' or (ob.type=='CURVE' and ob.data.bevel_depth<.023)):continue
         size=sorted(ob.dimensions)
-        if ob.type!='FONT' and (size[2] < (.196 if s.far else .081) or size[1]<(.064 if s.far else .022)):
+        if s.far and (size[2]<.196 or size[1]<.064):
             continue
         ev=ob.evaluated_get(graph)
         me=ev.to_mesh()
@@ -244,10 +276,10 @@ def extract():
         me.calc_loop_triangles()
         if not len(me.loop_triangles):
             ev.to_mesh_clear();continue
-        c=tuple(me.materials[0].diffuse_color)[:3]
+        c=(tuple(me.materials[0].diffuse_color)[:3],surface(ob,part))
         corner=me.corner_normals
         for f in me.loop_triangles:
-            if f.area < (.000122 if s.far else .000014) or f.normal.z<-.938:continue
+            if f.area < (.000122 if s.far else 1.5e-7) or (s.far and f.normal.z<-.938):continue
             vs=tuple(me.vertices[i] for i in f.vertices)
             co=tuple(v.co.copy() for v in vs)
             normals=tuple(corner[i].vector.copy() if corner[i].vector.length_squared>.5 else f.normal.copy() for i in f.loops)
@@ -256,23 +288,76 @@ def extract():
     return data
 
 dirs=[Vector((cos(i*tau/6+.257),sin(i*tau/6+.257),.797)).normalized() for i in range(6)]+[Z,Vector((-.787,-.363,.494)).normalized()]
+def sample_sky(tree,far):
+    # Include both the skylight overhead and shallow reflected light.
+    # Preserve the original Low visibility and the packed alpha interval.
+    rays=dirs if far else [Vector((cos(i*tau/11+.18),sin(i*tau/11+.18),.32+.35*(i%3))).normalized() for i in range(11)]+[Z]
+    visibility={}
+    pos_grid,normal_grid=(30,8) if far else (87,17)
+    def shade(v,n):
+        key=(tuple(round(a*pos_grid) for a in v),tuple(round(b*normal_grid) for b in n))
+        if key not in visibility:
+            score=0.
+            for d in rays:
+                ray=(d+n*.62).normalized()
+                d0=tree.ray_cast(v+n*.006+Z*.004+ray*.003,ray,1.221)[3]
+                score+=1. if d0 is None else pow(d0/1.221,.676)
+            visibility[key]=.507+.493*(score/len(rays))
+        return visibility[key]
+    return shade
+
+def refine(group):
+    # The ends of a tank panel sit beneath two collars. Interpolating
+    # from those two shaded rings made the entire free panel read black.
+    # Sample the middle of tall sheet faces without rounding or moving
+    # the original silhouette. Stay in the same local frame as the pivot.
+    blocks=[]
+    points=[]
+    for part in group.values():
+        v=np.fromfile(OUT/part['file'],dtype='f').reshape(-1,3,12)
+        x,z,my=part['origin']
+        rot=Matrix.Rotation(part['yaw'],3,'Z')@Matrix(((1,0,0),(0,0,-1),(0,1,0)))
+        pivot=Vector((x,-my,z))
+        points.append(v[:,:,:3].reshape(-1,3)@np.array(rot).T+np.array(pivot))
+        blocks.append((part,v,rot,pivot))
+    cloud=np.vstack(points)
+    tree=BVHTree.FromPolygons(cloud.tolist(),np.arange(len(cloud)).reshape(-1,3).tolist(),all_triangles=True)
+    shade=sample_sky(tree,False)
+    for part,v,rot,pivot in blocks:
+        tall=np.ptp(v[:,:,1],axis=1)>.37
+        a=v[:,1,:3]-v[:,0,:3]
+        b=v[:,2,:3]-v[:,0,:3]
+        tall &= np.linalg.norm(np.cross(a,b),axis=1)>.009
+        if not tall.any():continue
+        out=[v[~tall]]
+        strip=v[tall]
+        # Each bisection inserts one sky probe. Splitting the steepest
+        # edge repeatedly keeps adjacent cylinder panels in register.
+        while len(strip):
+            edge=np.argmax(abs(strip[:,:,1]-strip[:,(1,2,0),1]),axis=1)
+            arc=strip[np.arange(len(strip))[:,None],(edge[:,None]+np.arange(3))%3]
+            mid=(arc[:,0]+arc[:,1])*.5
+            mid[:,3:6]/=np.maximum(1.e-8,np.linalg.norm(mid[:,3:6],axis=1,keepdims=True))
+            for sample in mid:
+                sample[9]=shade(rot@Vector(sample[:3])+pivot,rot@Vector(sample[3:6]))
+            left=arc.copy()
+            left[:,1]=mid
+            arc[:,0]=mid
+            fragments=np.vstack((left,arc))
+            more=np.ptp(fragments[:,:,1],axis=1)>.37
+            out.append(fragments[~more])
+            strip=fragments[more]
+        result=np.vstack(out)
+        result.tofile(OUT/part['file'])
+        part['tri']=len(result)
+
 def write(dst,t,k):
     build(t,k)
     tri=extract()
     points=[v for _,vs,_,_ in tri for v in vs]
     tree=BVHTree.FromPolygons(points,[(i,i+1,i+2) for i in range(0,len(points),3)],all_triangles=True)
-    stat=BVHTree.FromPolygons(points,[(i,i+1,i+2) for i in range(0,len(points),3) if tri[i//3][0]=='Plinth'],all_triangles=True)
-    visibility={}
-    def shade(v,n):
-        key=(tuple(round(a*30) for a in v),tuple(round(b*8) for b in n))
-        if key not in visibility:
-            score=0.
-            for d in dirs:
-                ray=(d+n*.62).normalized()
-                d0=tree.ray_cast(v+n*.006+Z*.004+ray*.003,ray,1.221)[3]
-                score+=1. if d0 is None else pow(d0/1.221,.676)
-            visibility[key]=.507+.493*(score/len(dirs))
-        return visibility[key]
+    stat=s.far and BVHTree.FromPolygons(points,[(i,i+1,i+2) for i in range(0,len(points),3) if tri[i//3][0]=='Plinth'],all_triangles=True)
+    shade=sample_sky(tree,s.far)
     cache={p:[] for p in s.info}
     angles={p:(Vector(origin),Matrix.Rotation(-yaw,3,'Z')) for p,(origin,yaw) in s.info.items()}
     eyes=[Vector((0,-.6614,.75)),Vector((.494,-.436,.75)),Vector((-.568,-.339,.75)),Vector((-.831,-.299,.468)).normalized()]
@@ -280,13 +365,14 @@ def write(dst,t,k):
         # Remove surfaces enclosed by other fixed pieces. Never hide
         # moving parts or the upper faces turning into view under load.
         center=(vs[0]+vs[1]+vs[2])/3
-        if part=='Plinth' and min(q.z for q in vs)>.031 and all(stat.ray_cast(center+e*.0005,e)[0] is not None for e in eyes):
+        if s.far and part=='Plinth' and min(q.z for q in vs)>.031 and all(stat.ray_cast(center+e*.0005,e)[0] is not None for e in eyes):
             if all(stat.ray_cast(q.lerp(center,.05)+e*.0005,e)[0] is not None for q in vs for e in eyes[:2]):continue
+        paint,uv=c
         o,r=angles[part]
         for v,n in zip(reversed(vs),reversed(ns)):
             a=shade(v,n)
             pos=r@(v-o);normal=r@n
-            cache[part].append((pos.x,pos.z,-pos.y,normal.x,normal.z,-normal.y,*c,a))
+            cache[part].append((pos.x,pos.z,-pos.y,normal.x,normal.z,-normal.y,*paint,a,*uv))
     cfg={}
     for part,((x,y,z),yaw) in s.info.items():
         if not cache[part]:raise ValueError((part,t,k))
@@ -294,6 +380,7 @@ def write(dst,t,k):
         f=dst+'_'+part+'.raw'
         v.tofile(OUT/f)
         cfg[part]={'origin':[x,z,-y],'yaw':yaw,'file':f,'tri':len(v)//3}
+    if not s.far:refine(cfg)
     print(dst,sum(p['tri'] for p in cfg.values()),flush=True)
     (OUT/(dst+'.json')).write_text(json.dumps(cfg))
     for ob in list(root):bpy.data.objects.remove(ob,do_unlink=True)
