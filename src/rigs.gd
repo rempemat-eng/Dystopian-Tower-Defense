@@ -6,6 +6,7 @@ const Fittings = preload("res://src/fittings.gd")
 const Exchange = preload("res://src/exchange_rigs.gd")
 const Final = preload("res://src/final_rigs.gd")
 const Kiln = preload("res://src/kiln_rigs.gd")
+const Regulars=preload("res://src/regulars.gd")
 const Plant = preload("res://src/haul_plant.gd")
 const Fleet = preload("res://src/fleet.gd")
 const Buggy = preload("res://src/buggy.gd")
@@ -68,6 +69,7 @@ class Rig extends Node3D:
 	var hp := 0
 	var struck := -INF
 	var submerged := 0.0
+	var running:Regulars.Running
 	var truck:Fleet.Drive
 	var racer:Buggy
 	var tipper:Kiln.Tipper
@@ -242,8 +244,12 @@ func _ready():
 		var spec = Game.CONVOY.values()[i]
 		var car := spawn(spec.type,portraits)
 		if spec.type in Plant.ENTRIES:Plant.fit(spec.type,0,car)
+		elif spec.type in Regulars.ENTRIES:Regulars.fit(spec.type,0,car)
+		_portrait_paint.mount(car,spec.type,false)
 		_portrait(car,Rect2((i+5)*100,0,100,100),-.4)
 	var tipper := spawn("tipper",portraits) as Kiln.Tipper
+	Regulars.fit("tipper",0,tipper)
+	_portrait_paint.mount(tipper,"tipper",false)
 	tipper.advance(1.0,.5)
 	_portrait(tipper,Rect2(1200,0,100,100),-.54)
 	var fan := spawn("fan",portraits) as Kiln.Fan
@@ -251,10 +257,14 @@ func _ready():
 	_portrait(fan,Rect2(1300,0,100,100),-.86)
 	# Old atlas slots stay fixed. Salt-only equipment has its own cells.
 	var wagon := spawn("flatbed",portraits)
+	Regulars.fit("flatbed",0,wagon)
+	_portrait_paint.mount(wagon,"flatbed",false)
 	_portrait(wagon,Rect2(1500,0,100,100),-.54)
 	for i in Final.PORTRAITS.size():
 		var machine := spawn(Final.PORTRAITS[i],portraits) as Final.Machine
 		if Final.PORTRAITS[i] in Plant.ENTRIES:Plant.fit(Final.PORTRAITS[i],0,machine)
+		elif Final.PORTRAITS[i] in Regulars.ENTRIES:Regulars.fit(Final.PORTRAITS[i],0,machine)
+		_portrait_paint.mount(machine,Final.PORTRAITS[i],false)
 		machine.advance({"warning":0,"rush":0,"afloat":true},.4,.5)
 		_portrait(machine,Rect2(1600+i*100,0,100,100),-.57)
 
@@ -436,7 +446,7 @@ func spawn(key:String,container:Node=world,branch:=-1) -> Node3D:
 	container.add_child(model)
 	return model
 
-func preview(type:String,pos:Vector2,valid:bool):
+func preview(type:String,pos:Vector2,valid:bool,strip:Dictionary={}):
 	var changed := type != ghost_type
 	if changed:
 		if is_instance_valid(ghost): ghost.queue_free()
@@ -449,6 +459,7 @@ func preview(type:String,pos:Vector2,valid:bool):
 			_ghost_meshes = ghost.find_children("*","MeshInstance3D",true,false)
 	if type:
 		ghost.position = Vector3(pos.x,.12,pos.y)
+		if type=="comb":ghost.rotation.y=0. if strip.is_empty() else -pos.angle_to_point(Vector2(strip.x,strip.z))
 		if changed or _ghost_valid != valid:
 			_ghost_valid = valid
 			for part in _ghost_meshes:
@@ -527,6 +538,10 @@ func _attach(key: int, model: String, branch:=-1) -> Rig:
 	var body:=spawn(model,rig,branch)
 	if key<0:depot.lay_out(body,model.left(-1))
 	elif model in Plant.ENTRIES:Plant.fit(model,(key-1)%3,body)
+	elif model in Regulars.ENTRIES:
+		# A turned-over Bowser keeps the cab, straps and tally it arrived in.
+		var ticket:int=key-(1<<32) if key>=(1<<32) else key
+		rig.running=Regulars.fit(model,Regulars.pick(ticket),body)
 	if key==0 or key>=(1<<32):
 		finish.surface(body)
 	else:
@@ -712,6 +727,7 @@ func _vehicle(e: Dictionary, time: float, dt: float) -> void:
 	elif rig.tipper:
 		rig.tipper.advance(e.distance,dt)
 		rig.tipper.bed.material_overlay = glow
+	if rig.running:rig.running.advance(e.distance,turn,phase)
 	if e.type=="boss":
 		var stowed:bool=not rig.machine and not e.get("doors_spent",false) and not e.armor
 		for i in rig.plates.size():
@@ -768,7 +784,7 @@ static func load_pose(w:Dictionary)->Transform3D:
 	var pose:=Basis.from_euler(rotation).scaled_local(Vector3(.68,.52,.8))
 	# The tank rolls from its cage onto the hatch under tension.
 	# Keep the underside just above the asphalt through both poses.
-	var rest:=.477+.013*loose
+	var rest:=Regulars.wreck_rest(w.get("id",1),loose)
 	return Transform3D(pose,Vector3(pivot.x,rest+w.get("height",0.)+w.get("axle_rise",0.),pivot.y))
 
 func sync(game: Game,time: float) -> void:

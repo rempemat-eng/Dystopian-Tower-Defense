@@ -23,7 +23,7 @@ func _run():
 		scene.sync(g,0.)
 		_clearance(g,scene.scenery if stop else scene.pass_world)
 		_gliders(g)
-	_tow()
+	for docket in [1,2,3]:_tow(docket)
 	_ramp()
 	scene.free()
 	print("Built clearances: %d checks, %d failed"%[checks,failed])
@@ -85,8 +85,9 @@ func _gliders(g:Game):
 			if d==0.:
 				check(is_equal_approx(wing.height,.06),"Presentation deck does not affect combat")
 
-func _tow():
+func _tow(docket:int):
 	var hauler:=scene.spawn("hauler")
+	Rigs.Regulars.fit("hauler",Rigs.Regulars.pick(docket),hauler)
 	var verts:=PackedVector3Array()
 	for mesh:MeshInstance3D in hauler.find_children("*","MeshInstance3D",true,false):
 		verts.append_array(mesh.global_transform*mesh.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX])
@@ -95,11 +96,14 @@ func _tow():
 	# and differences between heading and the local tangent on the ramp.
 	for step in 31:
 		var offset:=step*.03
-		var w:={"x":0.,"z":-offset,"angle":0.,"weave":offset,"hooked":true}
+		var w:={"id":docket,"x":0.,"z":-offset,"angle":0.,"weave":offset,"hooked":true}
 		var pose:=Rigs.load_pose(w)
 		var safe:=true
+		var floor_y:=INF
 		for p in pose*verts:
 			if absf(p.z)>1.152:safe=false
+			floor_y=minf(floor_y,p.y)
+		check(floor_y>.017 and floor_y<.052,"Road contact for load %d at %.2f"%[docket,offset])
 		check(safe,"Outside runner inside the rail at offset "+str(offset))
 		check(Vector2(pose.origin.x,pose.origin.z).distance_to(Game.Map.anchor(w))<.001,"Tow survey point")
 

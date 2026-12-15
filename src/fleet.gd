@@ -26,12 +26,14 @@ const RIM := Color("bfaf92")
 static var _cache := {}
 var p:Batch
 
-# Bake the rolling hubs into eight shared poses. MeshInstance keeps one
-# surface for paint, tread, shadows and hit flashes on every preset. No
-# geometry builds, material copies or wheel nodes on a moving convoy.
+# Bake the rolling hubs into eight shared poses. A road kit removes
+# the steering pair from the bake and uses one articulated front axle.
+# Gliders, drill heads and all rear bogies share the original eight poses.
 const STEPS := 8
 class Drive extends Node3D:
 	var paint:MeshInstance3D
+	var kind:String
+	var steering:Dictionary
 	var frames:Array[Mesh]
 	var radius:float
 	var pose := 0
@@ -66,6 +68,8 @@ func make(key:String) -> Drive:
 	var d:Dictionary = _cache[key]
 	var vehicle := Drive.new()
 	vehicle.name = key.capitalize()
+	vehicle.kind = key
+	vehicle.steering = d.get("steering",{})
 	vehicle.radius = d.radius
 	vehicle.frames = d.frames
 	vehicle.paint = MeshInstance3D.new()
@@ -111,7 +115,15 @@ func _rolling(radius:float,axles:Array,bike:=false) -> Dictionary:
 	for x:float in axles:centres.append(Vector3(x,radius,0))
 	# Bake the same unit into the rolling radius and mesh so the tyres
 	# keep their road speed in every frame.
-	return _cycle(wheels,centres,Z,radius,RUNNER_UNIT if bike else Shop.UNIT)
+	var units:=RUNNER_UNIT if bike else Shop.UNIT
+	var vehicle:=_cycle(wheels,centres,Z,radius,units)
+	# Store the original index range, before appending a dispatch kit.
+	# The road models take just this axle out of the eight-stance bake.
+	wheels.verts=Transform3D(Basis.IDENTITY.scaled(Vector3.ONE*units),Vector3.ZERO)*wheels.verts
+	var front:=wheels.mesh(true)
+	vehicle.steering={"at":centres[0]*units,"first":p.verts.size(),"count":wheels.verts.size(),"mesh":front.mesh}
+	front.free()
+	return vehicle
 
 # Hubs, the pusher prop and the boring head all turn about local shafts.
 # Radius zero denotes a motor that runs independently of road position.

@@ -373,7 +373,7 @@ class Tug extends Boss:
 # waterline they unfold and take the weight as the running gear tucks in.
 class Tender extends Machine:
 	var floats:Array[MeshInstance3D]=[]
-	var running:MeshInstance3D
+	var running:Node3D
 	var deployment:=0.
 
 	func advance(e:Dictionary,time:float,dt:float):
@@ -576,10 +576,13 @@ static func _skiff(p:P):
 		p.quad(high[i-1],high[i],inner[i],inner[i-1],paint)
 		p.quad(inner[i-1],inner[i],inner[i]-Y*.071,inner[i-1]-Y*.071,paint)
 
+const PILOT_FRONT:=Vector3(.569,.159,0)
+const PILOT_REAR:=Vector3(-.551,.159,0)
+const PILOT_TIRE:=.161
 static func _axles(p:P):
-	for x in [-.551,.569]:
+	for at:Vector3 in [PILOT_REAR,PILOT_FRONT]:
 		for side:float in [-1.,1.]:
-			Works.wheel(p,Vector3(x,.159,0),side,.161,.19,.351,STEEL,10)
+			Works.wheel(p,at,side,PILOT_TIRE,.19,.351,STEEL,10)
 
 static func _pontoon(p:P):
 	Works.tube(p,-X*.647,X*.647,.147,INDIGO,10)

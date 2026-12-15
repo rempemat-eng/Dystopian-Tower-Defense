@@ -7,4 +7,4 @@ const ORDER:=[
 static func source(key:String):
 	if key in preload("res://src/haul_plant.gd").ENTRIES:return preload("res://src/haul_plant.gd")
 	if key in ["trike","sedan","van","bus","train"]:return load("res://test/board/arrivals.gd")
-	return load("res://test/board/regulars.gd")
+	return load("res://src/regulars.gd")

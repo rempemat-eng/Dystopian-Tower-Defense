@@ -2,7 +2,7 @@ extends SceneTree
 ## godot --headless -s test/board/regulars_test.gd
 ## Exercise each modified work rig in motion, independent of the proof
 ## photographer. A pose must never slip back to a stock cached surface.
-const Kit:=preload("res://test/board/regulars.gd")
+const Kit:=preload("res://src/regulars.gd")
 const Rigs:=preload("res://src/rigs.gd")
 var fleet:=Rigs.Fleet.new()
 var exchange:=Rigs.Exchange.new()
@@ -48,8 +48,26 @@ func _initialize():
 			var body:MeshInstance3D=model.get_node("Paint")
 			var title:String=Kit.ENTRIES[key][2][job]
 			var parts:=model.find_children("*","MeshInstance3D",true,false)
-			Kit.fit(key,job,model)
-			check(parts==model.find_children("*","MeshInstance3D",true,false),title+" does not add a draw call")
+			var live:=Kit.fit(key,job,model)
+			var total:=model.find_children("*","MeshInstance3D",true,false)
+			var extra:=int(key in ["bike","hauler","scrapper","tender"])
+			check(parts.size()+extra==total.size(),title+" only a split steering axle can add a draw")
+			check(model.get_meta("docket")==job and not donor.has_meta("docket"),title+" never dresses the wrong donor")
+			var peer:=spawn(key)
+			var parked:=Kit.fit(key,job,peer)
+			check(peer.get_node("Paint").mesh==body.mesh,title+" shared geometry")
+			if key not in ["kite","crawler"]:
+				check(parked.front!=live.front and parked.front.mesh==live.front.mesh,title+" independent front pivot")
+				var parked_pose:=parked.front.transform
+				live.advance(.6,.12,.9)
+				var first:=live.front.transform
+				check(live.front.rotation.y>.12 and absf(live.front.position.y-live.center.y)>.003,title+" steers and springs")
+				live.advance(.6,.12,.9)
+				check(first.is_equal_approx(live.front.transform) and parked.front.transform==parked_pose,title+" pause never moves a parked neighbour")
+				live.advance(.71,-.12,2.7)
+				check(live.front.rotation.y<-.12,title+" opposite lock")
+			else:check(live==null,title+" has no road wheels")
+			peer.free()
 			check(body.mesh.get_surface_count()==1,title+" shared paint")
 			check(fingerprint(original)==before,title+" changed a cached donor")
 			var data:=body.mesh.surface_get_arrays(0)
@@ -86,6 +104,14 @@ func _initialize():
 			print(title," +",vc-old_vertices," vertices")
 			model.free()
 		donor.free()
+	var wrong:=spawn("hauler")
+	var untouched:Mesh=wrong.paint.mesh
+	for kind:String in Kit.ENTRIES:
+		if kind=="hauler":continue
+		check(not Kit.fit(kind,0,wrong) and wrong.paint.mesh==untouched,"A Bowser may not borrow "+kind)
+	for index in [-1,3]:
+		check(not Kit.fit("hauler",index,wrong) and wrong.paint.mesh==untouched,"Reject invalid kit index")
+	wrong.free()
 	check(count==27,"All 27 issued")
 	print("Regular vehicles: %d checks, %d failed"%[checks,failed])
 	quit(1 if failed else 0)

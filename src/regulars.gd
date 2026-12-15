@@ -41,11 +41,138 @@ var job:=0
 var coats:={}
 var rig:Node3D
 
-static func fit(key:String,variant:int,model:Node3D)->void:
-	var maker:=new()
-	maker.job=variant
-	maker.rig=model
-	maker._build(key)
+const Final:=preload("res://src/final_rigs.gd")
+const Kiln:=preload("res://src/kiln_rigs.gd")
+const Exchange:=preload("res://src/exchange_rigs.gd")
+const BOOK:="res://art/haul_shift.res"
+static var _issue_book:Dictionary=load(BOOK).get_meta("dispatch") if ResourceLoader.exists(BOOK) else {}
+static var _bogie:Mesh
+
+# Signed docket numbers are stable across saves and independent of frame
+# timing. The first issue and the guide share the same bodies.
+static func pick(docket:int)->int:
+	return posmod((docket-1)+(docket-1)/7,3)
+
+# Height of the rolled cage (including its roof load) at both limits of
+# the tow articulation, to put its lowest point 35 mm above the road.
+const REST:=[Vector2(.547,.596),Vector2(.576,.579),Vector2(.506,.536)]
+static func wreck_rest(docket:int,loose:float)->float:
+	var h:Vector2=REST[pick(docket)]
+	return lerpf(h.x,h.y,loose)
+
+static func accepts(key:String,model:Node3D)->bool:
+	if model is Fleet.Drive:return key==model.kind
+	match key:
+		"buggy":return model is Shop
+		"flatbed":return model is Exchange.Flatbed
+		"tipper":return model is Kiln.Tipper
+		"tender":return model is Final.Tender
+	return false
+
+class Running extends RefCounted:
+	var front:MeshInstance3D
+	var rear:MeshInstance3D
+	var center:Vector3
+	var rear_center:Vector3
+	var radius:=0.
+	var travel:=0.
+	var steering:=0.
+	var retractable:=false
+	var sway:=1.
+
+	func advance(distance:float,turn:float,phase:float):
+		var afloat:=0.
+		if retractable:
+			afloat=clampf(front.get_parent().position.y/.174,0.,1.)
+		# Existing free axles keep their actual radius and rolling phase.
+		# Turn is the signed bearing error already filtered by the chassis.
+		steering=clampf(turn*1.36,-.204,.204)*(1.-afloat)
+		travel=.009*sway*(1.-afloat)
+		front.position.y=center.y-travel*sin(phase+.64)
+		front.rotation.y=steering
+		if radius>0.:
+			front.rotation.z=-distance/radius
+		if rear:
+			rear.position.y=rear_center.y-travel*sin(phase-1.18)
+			if retractable:rear.rotation.z=-distance/radius
+
+static func _front(parent:Node3D,wheel:Mesh,at:Vector3,paint:Material)->MeshInstance3D:
+	var front:=MeshInstance3D.new()
+	front.name="Front"
+	front.mesh=wheel
+	front.material_override=paint
+	front.position=at
+	parent.add_child(front)
+	return front
+
+static func _running(key:String,model:Node3D,part:MeshInstance3D)->Running:
+	if key in ["crawler","kite"]:return null
+	var live:=Running.new()
+	if model is Fleet.Drive:
+		live.front=_front(model,model.steering.mesh,model.steering.at,part.material_override)
+		live.radius=model.radius
+		live.sway=.72 if key=="bike" else 1.
+	elif model is Final.Tender:
+		if not _bogie:
+			var stock:=P.new()
+			for side:float in FEET:
+				Works.wheel(stock,Vector3.ZERO,side,Final.PILOT_TIRE,.19,.351,Final.STEEL,10)
+			for i in stock.colors.size():stock.colors[i]=stock.colors[i].srgb_to_linear()
+			var axle:=stock.mesh(true)
+			_bogie=axle.mesh
+			axle.free()
+		# Preserve the entire deployment stroke. Both axles lift together.
+		var lift:=Node3D.new()
+		lift.name="Retract"
+		lift.position=model.running.position
+		model.add_child(lift)
+		live.rear=model.running
+		live.rear.reparent(lift,false)
+		live.rear.mesh=_bogie
+		live.rear.position=Final.PILOT_REAR
+		model.running=lift
+		live.front=_front(lift,_bogie,Final.PILOT_FRONT,part.material_override)
+		live.radius=Final.PILOT_TIRE
+		live.retractable=true
+	else:
+		live.front=model.front
+		live.rear=model.rear
+	live.center=live.front.position
+	if live.rear:live.rear_center=live.rear.position
+	return live
+
+# Only immutable meshes are shared. Lights, contact poses, suspension and
+# every handoff between a working flatbed and its Buggy remain per vehicle.
+static func fit(key:String,variant:int,model:Node3D)->Running:
+	if variant<0 or variant>2 or not accepts(key,model) or model.has_meta("docket"):return null
+	var code:=key+str(variant)
+	var body:=model.get_node("Paint") as MeshInstance3D
+	if not _issue_book.has(code):
+		var maker:=new()
+		maker.job=variant
+		maker.rig=model
+		maker._build(key)
+		var surfaces:={"body":body.mesh}
+		if model is Fleet.Drive:
+			surfaces.frames=model.frames
+			surfaces.body=model.frames[0]
+		if model is Kiln.Tipper:surfaces.tray=model.bed.mesh
+		_issue_book[code]=surfaces
+	else:
+		var kit:Dictionary=_issue_book[code]
+		if model is Fleet.Drive:
+			# Resource metadata serializes arrays untyped. Restore the driver
+			# contract once on first assignment without mutating its donor.
+			if not kit.frames.is_typed():
+				var issued:Array[Mesh]=[]
+				issued.assign(kit.frames)
+				kit.frames=issued
+			model.frames=kit.frames
+			body.mesh=model.frames[model.pose]
+		else:body.mesh=kit.body
+		if model is Kiln.Tipper:model.bed.mesh=kit.tray
+	model.set_meta("docket",variant)
+	return _running(key,model,body)
 
 func _build(key:String):
 	match key:
@@ -96,6 +223,11 @@ func _body(source:Mesh)->ArrayMesh:
 	for i in colors.size():
 		var old:=colors[i].to_rgba32()
 		if coats.has(old):colors[i]=coats[old]
+	if rig is Fleet.Drive and rig.steering:
+		var axle:Dictionary=rig.steering
+		var roll:=indices.slice(0,axle.first)
+		roll.append_array(indices.slice(axle.first+axle.count))
+		indices=roll
 	var first:=vertices.size()
 	for i in p.verts.size():indices.append(first+i)
 	vertices.append_array(p.verts)
@@ -419,7 +551,7 @@ func _lorry(picker:bool):
 		_paint(Color("ac4932"),metal)
 		_paint(Fleet.PAINT,[Color("a49c82"),Color("93816c"),Color("d7d3bf")][job])
 	if job!=2:
-		_guard(Vector3(d+3.543,.744,0),1.167,1.028,ZINC if job else OXIDE)
+		_guard(Vector3(d+(3.417 if picker else 3.48),.744,0),1.167,1.028,ZINC if job else OXIDE)
 		_screen(Vector3(d+3.479,1.981,-1.013),Vector3(d+3.479,1.981,1.016),Vector3(d+3.349,2.685,.974),Vector3(d+3.349,2.685,-.974),.047,ZINC if job else DARK)
 		var door:=Vector3(d+2.51,1.424,1.19)
 		_patch(door,X*.629,-Y*.237,metal if picker else [SAGE,SLATE][job])
@@ -610,7 +742,7 @@ func _lime():
 		0:
 			_screen(Vector3(.911,.699,0),Vector3(.911,.699,.402),Vector3(.828,.925,.389),Vector3(.828,.925,.015),.014,DARK)
 			_screen(Vector3(.434,.711,.414),Vector3(.863,.711,.414),Vector3(.765,.921,.402),Vector3(.449,.921,.402),.012,ZINC)
-			_guard(Vector3(1.051,.303,0),.391,.346,OXIDE)
+			_guard(Vector3(1.031,.303,0),.391,.346,OXIDE)
 			# Sheet armour on angled brackets protects the air cleaner.
 			_patch(Vector3(.677,.816,-.179),X*.263,Z*.151,SAGE)
 			_brace(Vector3(.501,.668,-.297),Vector3(.493,.827,-.287),.021,ZINC)
@@ -623,7 +755,7 @@ func _lime():
 				_pin(bottom+Y*.227,bottom+Y*.268,.105,TAR,9)
 				_rod(bottom+Y*.043,bottom+Y*.079,.095,OXIDE)
 			_patch(Vector3(.618,.625,.434),X*.196,-Y*.081,TIN)
-			_chain(Vector3(1.076,.295,-.316),Vector3(1.076,.295,.316),-Y*.149,.014)
+			_chain(Vector3(1.058,.295,-.316),Vector3(1.058,.295,.316),-Y*.149,.014)
 		2:
 			# Raised lip over the glazing, bolted to the cab front.
 			_plate(Vector3(.925,.963,.188),Vector3(.115,-.045,0),Z*.231,OXIDE)

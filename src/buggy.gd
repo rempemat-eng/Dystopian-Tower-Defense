@@ -87,13 +87,21 @@ static func disk(p:Batch,at:Vector3,normal:Vector3,r:float,c:Color,sides:=8):
 		ring.append(at+tangent.rotated(normal,-TAU*i/sides)*r)
 	p.cap(ring,c)
 
-# Interrupted drop stencil, cut through the waterline so the centre
-# stays on the stencil. Seats against an arbitrary panel normal.
-static func seal(p:Batch,at:Vector3,out:Vector3,up:Vector3,r:float):
+# The salt yard crane belongs to the Union. Leave the split drop on
+# its steel door. All Board traffic wears the slanted tally instead.
+static func union_stamp(p:Batch,at:Vector3,out:Vector3,up:Vector3,r:float):
 	var u := up.cross(out)*r
 	var v := up*r
 	p.triangle(at+v,at+u*.674,at-u*.674,BONE)
 	p.quad(at-u*.61-v*.166,at+u*.61-v*.166,at+u*.389-v*.627,at-u*.389-v*.627,Color("80c4b5"))
+
+# Two strokes of the Board's slanted load tally. The second stamp is
+# clipped by the panel lip. There is no Union seal on Board equipment.
+static func seal(p:Batch,at:Vector3,out:Vector3,up:Vector3,r:float):
+	var u:=up.cross(out)*r
+	var v:=up*r
+	p.quad(at-u*.92-v*.47,at-u*.46-v*.47,at+u*.04+v*.61,at-u*.37+v*.6,BONE)
+	p.quad(at-u*.22-v*.49,at+u*.286-v*.49,at+u*.71+v*.453,at+u*.207+v*.475,ORANGE)
 
 # Layer a few chipped edges over a single plate. The worn strip narrows
 # away from its source. Tangents inherited from the plate keep its fold

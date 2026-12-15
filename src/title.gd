@@ -74,6 +74,10 @@ func _ready():
 
 func _place(type:String,pos:Vector3,yaw:float,magnitude:float) -> Node3D:
 	var node := get_parent().rigs.spawn(type,view) as Node3D
+	if type=="boss":preload("res://src/haul_plant.gd").fit(type,0,node)
+	elif type in preload("res://src/regulars.gd").ENTRIES:
+		var load_id:=2 if pos.z< -6. else 0
+		preload("res://src/regulars.gd").fit(type,load_id,node)
 	if type in ["mill","pump"]:finish.surface(node)
 	else:finish.mount(node,type,false)
 	node.position = pos

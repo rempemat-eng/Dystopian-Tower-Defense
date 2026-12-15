@@ -64,6 +64,7 @@ run_suite test/crew_shadow_test.gd
 run_suite test/service_clearance_test.gd
 run_suite test/asphalt_test.gd
 run_suite test/fleet_test.gd
+run_suite test/board/regulars_test.gd
 run_suite test/dispatch_test.gd
 run_suite test/exchange_rigs_test.gd
 run_suite test/salt_lesson_test.gd

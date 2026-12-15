@@ -39,6 +39,7 @@ func _ready():
 	wreck=preload("res://src/fleet.gd").new().make("hauler")
 	wreck.scale=Vector3(.68,.52,.80)
 	add_child(wreck)
+	preload("res://src/regulars.gd").fit("hauler",0,wreck)
 	hoist(Vector2.ZERO,-1.)
 
 func _platform():
@@ -143,7 +144,7 @@ func _jib():
 	var door:=cab+Y*.219+Z*.407
 	b.box(door,Vector3(.634,.309,.038),TEAL)
 	b.box(door-X*.19+Y*.072+Z*.023,Vector3(.128,.038,.027),INK)
-	preload("res://src/buggy.gd").seal(b,door+X*.137+Z*.033,Z,Y,.156)
+	preload("res://src/buggy.gd").union_stamp(b,door+X*.137+Z*.033,Z,Y,.156)
 	# An outboard footway wraps the cabin and the braked cable drum.
 	var walk:=cab+Z*.538
 	b.beam(walk-X*.774,walk+X*.46,.318,.052,PLATE)
