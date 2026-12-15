@@ -2,6 +2,7 @@ extends Node2D
 ## The viewfinder stays pinned to the cab. Edge calls are navigation targets,
 ## never a second way to buy, collect a wreck or discharge the Spillway.
 const Map=preload("res://src/map.gd")
+const GatePaint=preload("res://src/gate_paint.gd")
 const Recovery=preload("res://src/rules/recovery.gd")
 const TYPE=preload("res://art/fonts/barlow-900.ttf")
 const STEEL:=Color("1a2224")
@@ -77,7 +78,10 @@ func _watch(g,z:float):
 	# The playing camera frames the first decision. Let the player follow
 	# the actual road to its destination before the first convoy sets out.
 	if g.wave==1 and g.phase=="build" and not app.chosen and not g.enemies:
-		_cue("DEPOT",{"x":g.map.DEPOT.x,"z":g.map.DEPOT.y},board,Color("85d4c5"))
+		_cue("DEPOT",{"x":g.map.DEPOT.x,"z":g.map.DEPOT.y},board,preload("res://src/reserve.gd").ink(g.reserve_id))
+		for grade in (2 if g.map.merge>0 else 1):
+			var gate:=GatePaint.at(g.map,grade,GatePaint.entry(g.map,grade))
+			_cue("ENTRY",{"x":gate.x,"z":gate.y},board,GatePaint.TEETH)
 
 func _cue(title:String,item:Dictionary,board:Rect2,tint:Color):
 	var target:=Vector2(item.x,item.z)

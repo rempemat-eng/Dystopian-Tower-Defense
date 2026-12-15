@@ -232,6 +232,7 @@ func _urgent(e: Dictionary) -> bool:
 
 # Place the paint on the actual end of the traffic path. The tank itself
 # stands beside the road, on a different side of the lane at each depot.
+const GatePaint=preload("res://src/gate_paint.gd")
 const Reserve=preload("res://src/reserve.gd")
 
 static func gate_position(map:Map)->Vector2:
@@ -262,8 +263,19 @@ func _depot(game:Game)->void:
 		var a:Vector2=gate+across*span*side
 		var b:=a-arrival*(width+12.)
 		if not field.has_point(b):continue
-		draw_line(a,b,Color(INK,.9),4.,true)
-		draw_line(a,a.lerp(b,fill),ink,2.,true)
+		draw_line(a,b,Color(INK,.94),6.,true)
+		# One notch per fifth of the tank. A red trail stays in the lost
+		# portion until the sight glass catches up with the HUD.
+		if strike>0.:
+			var missing:=0
+			for fx in app.effects:
+				if fx.kind=="leak" and fx.age<.53:missing+=int(fx.get("lost",fx.value))
+			var old:=minf(1.,fill+float(missing)/game.starting_water())
+			draw_line(a.lerp(b,fill),a.lerp(b,old),Color(EMBER,strike),4.,true)
+		draw_line(a,a.lerp(b,fill),ink,3.5,true)
+		for i in range(1,5):
+			var tick:=a.lerp(b,i*.2)
+			draw_line(tick-across*2.8,tick+across*2.8,INK,1.4,true)
 		draw_line(a,a-across*side*4.,LIGHT,2.,true)
 		if strike>0.:
 			var dash:=a.lerp(b,1.-strike)
@@ -287,6 +299,8 @@ func _draw() -> void:
 	_particles = 0
 	_surface(game.map.palette)
 	_survey(game)
+	if game.phase=="build" and game.wave==1 and not app.chosen and app.selected<0:
+		GatePaint.show(self,game,time,true)
 	_depot(game)
 	if game.map.equipment.has("pockets"):preload("res://src/tide_signs.gd").paint(self,app)
 	if not game.spill.is_empty():
