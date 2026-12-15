@@ -191,11 +191,21 @@ func _lane(path:Array,last:int,paint:Color):
 		var p:=_at(path[i],.034)
 		var d:=_at(path[mini(last,i+1)]-path[maxi(0,i-1)]).normalized()
 		var n:=d.cross(UP)
+		# The high grade turns 30 degrees at the scale. Rotating both
+		# verges over just one sample turns the inside edge back on itself.
+		# Fan the asphalt joints across two metres of apron. Keep the
+		# centreline, paint and traffic on their original survey stations.
+		var rim:=n
+		var along:float=map.distances[i]-map.merge
+		if last>seam and absf(along)<1.:
+			var incoming:=_at(path[seam]-path[seam-1]).normalized()
+			var outgoing:=_at(path[seam+1]-path[seam]).normalized()
+			rim=incoming.slerp(outgoing,.5+.5*along).cross(UP)
 		var section:Array[Vector3]=[]
 		for s in [-1.39,-1.12,-1.01,-.91,-.68,-.38,0.,.38,.68,.91,1.01,1.12,1.39]:
 			var h:float = -.06 if absf(s)>1.2 else (.024 if absf(s)<1. else .012)
 			var offset:float = s+(rng.randf_range(-.15,.15) if absf(s)>1.2 else (rng.randf_range(-.026,.026) if absf(s)>.85 else 0.))
-			section.append(p+n*offset+UP*(h-p.y))
+			section.append(p+rim*offset+UP*(h-p.y))
 		if i>0:
 			length+=prev.distance_to(p)
 			var colors:=[slate,INK,Color("746b5e"),Color("393a3d"),Color("313236"),Color("373839")]

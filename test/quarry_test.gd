@@ -52,6 +52,24 @@ func _covers(mesh:Mesh,map:MapDef) -> bool:
 				return false
 	return true
 
+func _apron_joins(data:Array,map:MapDef):
+	var verts:PackedVector3Array=data[Mesh.ARRAY_VERTEX]
+	var merge:=Quarry._at(map.road[map.distances.bsearch(map.merge)])
+	var faces:=0
+	var reversed:=0
+	for i in range(0,verts.size(),3):
+		var a:=verts[i]
+		if a.distance_squared_to(merge)>4.:continue
+		var b:=verts[i+1]
+		var c:=verts[i+2]
+		# The main carriageway and the two bands of dropped verge.
+		if not (is_equal_approx(a.y,.024) or is_equal_approx(a.y,.012)):continue
+		if not (is_equal_approx(b.y,.024) or is_equal_approx(b.y,.012)):continue
+		if not (is_equal_approx(c.y,.024) or is_equal_approx(c.y,.012)):continue
+		faces+=1
+		if (c-a).cross(b-a).y<=0.:reversed+=1
+	_check(faces>100 and reversed==0,"Scale approach has no folded road faces (%d reversed of %d)"%[reversed,faces])
+
 func _guides(q:Quarry,map:MapDef):
 	var signs:Signs
 	for child in q.get_children():
@@ -183,6 +201,7 @@ func _run():
 	var rock:=q.get_node("ChalkAndSteel") as MeshInstance3D
 	var data:=rock.mesh.surface_get_arrays(0)
 	_scale(data,map)
+	_apron_joins(data,map)
 	for point in [Vector3(16.157,.006,12.14),Vector3(8.04,.006,13.72)]:
 		_check(_paint(data,point,.28,Quarry.VERDIGRIS),"Inspection cover below the rail crossing at "+str(point))
 	_check(_covers(rock.mesh,map),"A single unbroken lane on both grades and after the merge")
