@@ -130,6 +130,22 @@ class Drive extends Node3D:
 			beds[k].contact=copy
 			add_child(copy)
 
+	# Wheel travel in donor coordinates. The rear tray on the Picker and
+	# battery on the Runner have different gaps to the tyre crown. Limit the
+	# combined load from leaning, braking and a strike, preserving direction.
+	static func travel_stop(code:String,ride:Vector3,metres_per_unit:float)->Vector3:
+		if code not in ["scrapper","picker","bike","runner"]:return ride
+		var bike:=code in ["bike","runner"]
+		var room:=.113 if bike else .027
+		ride.y=maxf(ride.y,(.008-room)*metres_per_unit)
+		var drop:=absf(ride.x)*(.26 if bike else 1.48)+absf(ride.z)*(1.29 if bike else 3.34)
+		var allowance:=room+ride.y/metres_per_unit
+		if drop>allowance:
+			var ratio:=allowance/drop
+			ride.x*=ratio
+			ride.z*=ratio
+		return ride
+
 	func _rolling(e:Dictionary,dt:float):
 		var distance:float=e.distance
 		var angle:float=e.angle
@@ -240,7 +256,8 @@ class Drive extends Node3D:
 		bed.transform=Transform3D(scale_basis,-(scale_basis*origin))
 		var buried:bool=e.get("gallery",e.get("burrowed",false))
 		if job=="auger":
-			submerged=move_toward(submerged,1. if buried else 0.,dt*5.)
+			# A restored gallery can already be occupied on a paused frame.
+			submerged=float(buried) if joining else move_toward(submerged,float(buried),dt*5.)
 			parent.position.y-=.85*smoothstep(0.,1.,submerged)
 			bed.visible=submerged<1.
 		bed.mark(bed.transform,.028,not buried)
@@ -250,7 +267,8 @@ class Drive extends Node3D:
 		# and the tow point stay on the surveyed road.
 		var wobble:float=sin(e.distance*5.7+e.id*1.77)*.009*travel
 		var lean:=steer*(.52 if job=="runner" else -.147)*travel
-		var tilt:=Basis(Vector3.RIGHT,lean)*Basis(Vector3.BACK,dip+wobble-flash*.015)
+		var ride:=travel_stop(job,Vector3(lean,0.,dip+wobble-flash*.015),unit)
+		var tilt:=Basis(Vector3.RIGHT,ride.x)*Basis(Vector3.BACK,ride.z)
 		var axle:=origin+Vector3.UP*bed.limits.size.y*.21
 		var transfer:=Transform3D(tilt,axle-tilt*axle)
 		bed.paint.transform=transfer

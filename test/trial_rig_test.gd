@@ -144,6 +144,16 @@ func run():
 	sync(0.)
 	fittings()
 	articulation()
+	var resumed:=Game.new(0)
+	var auger:=resumed._make_enemy(resumed.convoy.c,100)
+	auger.trial="auger"
+	auger.gallery=true
+	scene.sync(resumed,3.)
+	var tunnel:Fleet.Drive=scene.instances[auger.id].trial
+	check(not tunnel.beds[0].visible and not tunnel.beds[0].contact.visible,"An Auger already in a gallery stays below ground during a paused join")
+	auger.gallery=false
+	scene.sync(resumed,3.22)
+	check(tunnel.beds[0].visible and tunnel.beds[0].contact.visible,"A previously buried Auger resurfaces with its shadow")
 	var ordinary:=Game.new(0)
 	var first:=ordinary._make_enemy(ordinary.convoy.b,48)
 	scene.sync(ordinary,0.)

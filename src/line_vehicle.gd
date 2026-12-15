@@ -178,22 +178,6 @@ func resume_duty(e:Dictionary):
 			if e.warning>0.:lift=.25 if key=="rake" else .18
 			elif e.rush>0.:lift=-.058 if key=="rake" else -.08
 
-# Wheel travel in donor coordinates. The rear tray on the Picker and
-# battery on the Runner have different gaps to the tyre crown. Limit the
-# combined load from leaning, braking and a strike, preserving direction.
-static func travel_stop(code:String,ride:Vector3,metres_per_unit:float)->Vector3:
-	if code!="scrapper" and code!="bike":return ride
-	var bike:=code=="bike"
-	var room:=.113 if bike else .027
-	ride.y=maxf(ride.y,(.008-room)*metres_per_unit)
-	var drop:=absf(ride.x)*(.26 if bike else 1.48)+absf(ride.z)*(1.29 if bike else 3.34)
-	var allowance:=room+ride.y/metres_per_unit
-	if drop>allowance:
-		var ratio:=allowance/drop
-		ride.x*=ratio
-		ride.z*=ratio
-	return ride
-
 func drive(e:Dictionary,clock:float,dt:float,quality:int,flash:float,ride:Vector3,steering:float,run:float):
 	bed.finish(quality,flash,clampf(1.-float(e.hp)/e.max_hp,0.,1.))
 	travel=run
