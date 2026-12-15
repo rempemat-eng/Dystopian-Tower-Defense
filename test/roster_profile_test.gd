@@ -26,6 +26,8 @@ func _initialize():
 		for mode in Game.MODES.size():
 			dispatch(p,stop,mode)
 	corruption(p)
+	interrupted(p)
+	selectors(p)
 	for suffix in ["",".tmp",".v7.bak"]:
 		if FileAccess.file_exists(path+suffix):DirAccess.remove_absolute(path+suffix)
 	print("Roster profile: %d checks, %d failed"%[checks,failures])
@@ -148,3 +150,48 @@ func corruption(p:Profile):
 	check(not ordinary.has("relieved"),"No extra fields in standard saves")
 	ordinary.relieved=false
 	check(p._resume(ordinary,Profile.VERSION)==null,"Reject flag without van")
+
+func interrupted(p:Profile):
+	var g:=Game.new(1,1,Game.CREW_VAN,{},false,true)
+	g.wave=6
+	check(p.save_run(g),"Persist the unspent relief ticket")
+	var old:=p.checkpoint.duplicate(true)
+	var old_receipt:=p.overtime_best(1,1)
+	var original:=FileAccess.get_file_as_bytes(path)
+	check(g.dispatch_relief(1,"comb",p.pool(1)),"Spend the ticket on the live board")
+	g.wave+=1
+	# A directory in the staging slot simulates an interrupted or blocked
+	# replacement without relying on filesystem permissions in the test runner.
+	check(DirAccess.make_dir_absolute(path+".tmp")==OK,"Block staging file")
+	check(not p.save_run(g),"Refuse blocked write")
+	check(p.checkpoint==old and p.overtime_best(1,1)==old_receipt,"Continue and Overtime stay committed together")
+	check(FileAccess.get_file_as_bytes(path)==original,"Interrupted write preserves the original")
+	check(DirAccess.remove_absolute(path+".tmp")==OK,"Unblock staging")
+	p.prefs.music=42
+	check(p.save(),"A later Settings write succeeds")
+	var disk:=Profile.new(path)
+	check(disk.checkpoint==old and disk.overtime_best(1,1)==old_receipt and disk.prefs.music==42,"Settings cannot commit a failed dispatch")
+	check(p.save_run(g),"Explicit retry saves the exchange")
+	var out:=FileAccess.open(path+".tmp",FileAccess.WRITE)
+	out.store_string('{"version":')
+	out.close()
+	disk=Profile.new(path)
+	var loaded:=disk.restore()
+	check(loaded!=null and loaded.relieved and loaded.loadout==g.loadout,"Ignore incomplete staging file")
+	check(disk.choose_shift(1,0) and not FileAccess.file_exists(path+".tmp"),"Switch shift over stale staging")
+	loaded=Profile.new(path).restore()
+	check(loaded!=null and loaded.relieved and loaded.loadout==g.loadout,"Day selection never reissues a van")
+
+func selectors(p:Profile):
+	var base:Dictionary=JSON.parse_string(FileAccess.get_file_as_string(path))
+	base.fitting=Game.CREW_VAN
+	base.stop=0
+	var blocked:=base.duplicate(true)
+	blocked.records[0]=[]
+	write_file(blocked)
+	check(p.reload() and p.can_fit(Game.CREW_VAN) and p.fitting==0,"Skip van on a road without a spare")
+	check(p.has_run() and p.restore().fitting==Game.CREW_VAN,"A different stop can still resume its van")
+	base.version=7
+	base.checkpoint={}
+	write_file(base)
+	check(p.reload() and p.can_fit(Game.CREW_VAN) and p.fitting==0,"Old selector cannot claim a fitting released later")

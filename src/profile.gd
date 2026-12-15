@@ -4,6 +4,7 @@ extends RefCounted
 const Game = preload("res://src/game.gd")
 const VERSION := 8
 const OVERTIME_VERSION := 8
+const ROSTER_VERSION := 8
 const MAX_OVERTIME_WAVE := 999999
 # v1.3 moved every pad, lane and spill site. Board coordinates and drill
 # completion refer to the old roads. Route records still follow stop IDs.
@@ -92,7 +93,7 @@ func _load_shifts(data:Dictionary)->void:
 		if data.version>=7 and data.get("shifts") is Dictionary:
 			var day:Variant=data.shifts.get(id)
 			if eligible(i,day):_shifts[id]=day.duplicate()
-		if data.version>=8 and data.get("night_shifts") is Dictionary:
+		if data.version>=ROSTER_VERSION and data.get("night_shifts") is Dictionary:
 			var night:Variant=data.night_shifts.get(id)
 			if not eligible(i,night):continue
 			_night[id]=night.duplicate()
@@ -355,7 +356,8 @@ func save() -> bool:
 		"earlier":earlier,"shifts": _shifts, "met": _met.keys(), "challenge_wins": _challenge_wins,
 		"overtime_records": _overtime_records, "checkpoint": checkpoint
 	}, "", true, true)
-	if data.to_utf8_buffer().size() > MAX_BYTES:
+	var size:=data.to_utf8_buffer().size()
+	if size > MAX_BYTES:
 		return false
 	# Never truncate the last working save if the new write fails.
 	var tmp := path + ".tmp"
@@ -364,7 +366,7 @@ func save() -> bool:
 		return false
 	file.store_string(data)
 	file.flush()
-	var wrote := file.get_error() == OK
+	var wrote := file.get_error() == OK and file.get_position()==size
 	file.close()
 	if wrote and DirAccess.rename_absolute(tmp, path) == OK:
 		return true
@@ -410,7 +412,8 @@ func reload() -> bool:
 	mode = int(data.mode) if _whole(data.get("mode"), 0, Game.MODES.size() - 1) else 1
 	fitting = 0
 	if _whole(data.get("fitting"), 0, FITTING_STARS.size() - 1) and can_fit(int(data.fitting)):
-		fitting = int(data.fitting)
+		if data.fitting!=Game.CREW_VAN or (data.version>=ROSTER_VERSION and pool(stop).size()>Stock.SLOTS[stop]):
+			fitting = int(data.fitting)
 	# A broken run should not erase preferences, tutorial progress or wins.
 	checkpoint = {}
 	checkpoint_notice = ""
@@ -491,11 +494,21 @@ func _playable(game: Game) -> bool:
 func save_run(game: Game) -> bool:
 	if not _playable(game) or not eligible(game.stop,game.loadout) or game.phase != "build" or not game.enemies.is_empty():
 		return false
+	# Settings and shift selection save this same object. Keep the last
+	# committed Continue and its receipt together if staging fails.
+	var prior:=checkpoint
+	var prior_notice:=checkpoint_notice
+	var receipts:=_overtime_records
 	if game.overtime:
+		_overtime_records=receipts.duplicate(true)
 		_record_overtime(game)
 	checkpoint = _encode(game)
 	checkpoint_notice = ""
-	return save()
+	if save():return true
+	checkpoint=prior
+	checkpoint_notice=prior_notice
+	_overtime_records=receipts
+	return false
 
 
 func clear_run() -> bool:
@@ -605,7 +618,7 @@ static func _decode(data: Dictionary, stars := 0, version := VERSION, unlocked :
 	if not _whole(data.get("fitting", 0), 0, FITTING_STARS.size() - 1):
 		return null
 	var kit := int(data.get("fitting", 0))
-	if kit==Game.CREW_VAN and version<8:return null
+	if kit==Game.CREW_VAN and version<ROSTER_VERSION:return null
 	if stars < FITTING_STARS[kit]:
 		return null
 	var challenge: Variant = data.get("challenge", false)
