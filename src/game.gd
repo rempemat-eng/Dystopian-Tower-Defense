@@ -827,20 +827,28 @@ func _departures():
 	while enemies and enemies.front().distance >= _distances.back():
 		var escaped:Dictionary = enemies.pop_front()
 		escaped.departed=true
+		var stolen:=0
 		if escaped.tow >= 0:
 			var w := _wreck(escaped.tow)
 			wrecks.erase(w)
 			pickups.stolen += 1
+			stolen=w.value
 			_signal("theft",w,w.value)
 		if not overtime and wave == waves.size():
 			final_leaks += 1
 		rules.leak(self, escaped)
 		rules.remove(self, escaped)
 		last_leak = escaped.get("name", LEAK_NAMES.get(escaped.type, escaped.type))
+		var before:=water
 		water = maxi(0,water-escaped.damage)
 		var end:Vector2 = map.road.back()
 		_signal("leak",{"x":end.x,"z":end.y},escaped.damage)
 		events.back().type = escaped.type
+		# Keep nominal damage for the replay. The gate receipt shows
+		# the actual debit, even for several arrivals in the same tick.
+		events.back().lost=before-water
+		events.back().unit=last_leak
+		events.back().forfeit=stolen
 
 
 func _kill(enemy: Dictionary) -> void:

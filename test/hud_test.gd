@@ -176,6 +176,7 @@ func _run():
 	app.new_run()
 	await _check_screens()
 	_check_compact_type()
+	await _check_depot()
 	print("HUD: %d checks, %d failed"%[checks,failures])
 	quit(1 if failures else 0)
 
@@ -323,3 +324,59 @@ func _check_compact_type():
 				fits(panel.performance(Game.stats(type,level,branch)),panel.book,16,161)
 	fits("0 stars    /    Last through the gate    /    Toll collector",panel.font,20,470)
 	fits("LOSE 999 SCRAP",panel.font,15,125)
+
+func _check_depot():
+	const FX=preload("res://src/fx.gd")
+	for stop in Game.Map.MAPS.size():
+		app.new_run(false,[stop,1,0])
+		var live:Game=app.game
+		var brief:String=panel.entry_goal(live)
+		fits(brief,panel.font,16,393)
+		check("depot" in brief and "water" in brief and str(live.waves.size()) in brief,"Opening states the mission and local wave count")
+		for scale in [90,115]:
+			app.prefs.scale=scale
+			app._play_view()
+			await refresh()
+			var gate:=FX.gate_position(live.map)
+			check(Game.Map.ground(gate).distance_to(live.map.road.back())<.001,"The marker sits on the final crossing")
+			if not Rect2(0,83*panel.ui_zoom(),1280,720-158*panel.ui_zoom()).has_point(gate):
+				var signs:Array=app.navigation.calls.filter(func(cue):return cue.title=="DEPOT")
+				check(signs.size()==1 and signs[0].target==live.map.DEPOT,"Opening edge stencil points to the actual threshold")
+				if signs:
+					var point:Vector2=signs[0].rect.get_center()
+					check(app.navigation.blocks(point) and not app.on_board(point),"Following the depot sign cannot spend scrap")
+					app.navigation.activate(point)
+					for step in 12:app._process(.1)
+					check(Rect2(0,98,1280,520).has_point(FX.gate_position(live.map)),"Gate in usable area after centering at %d%%"%scale)
+		app._overview()
+		await refresh()
+		check(not app.navigation.calls and Rect2(0,98,1280,520).has_point(FX.gate_position(live.map)),"Whole-map view needs no extra edge marker")
+	app.new_run()
+	await refresh()
+	var g:Game=app.game
+	var load:=g._make_enemy(g.convoy.h,1)
+	g._kill(load)
+	var wreck:Dictionary=g.wrecks.back()
+	wreck.value=Game.WRECK_BASE+Game.WRECK_STEP
+	var picker:=g._make_enemy(g.convoy.s,10)
+	wreck.owner=picker.id
+	wreck.hooked=true
+	picker.tow=wreck.id
+	var other:=g._make_enemy(g.convoy.r,10)
+	for unit in [picker,other]:unit.distance=g.map.distances.back()
+	g.water=1
+	var cash:=g.scrap
+	g._departures()
+	var arrivals:=g.events.filter(func(evt):return evt.kind=="leak")
+	check(arrivals.size()==2 and arrivals[0].lost==1 and arrivals[1].lost==0,"A simultaneous arrival cannot take more than the last water")
+	check(arrivals[0].forfeit==wreck.value and g.scrap==cash,"A stolen wreck costs its actual unrealised salvage, never banked scrap")
+	await refresh()
+	check("Picker" in panel.breach_receipt() and str(wreck.value)+" scrap stolen" in panel.breach_receipt(),"The water gauge explains a stolen tow even out of frame")
+	app.modal="lost"
+	await refresh()
+	check("Picker" in panel.loss_reason() and "last 1 water" in panel.loss_reason(),"A later vehicle cannot replace the decisive arrival")
+	fits(panel.loss_reason(),panel.font,20,458)
+	check(panel.gauge_level(0,0.,1)==1. and panel.gauge_level(0,.5,1)==.5 and panel.gauge_level(0,1.,1)==0.,"Loss gauge drains from the remaining supply")
+	app.new_run(false,[0,1,0,true])
+	await refresh()
+	check(panel._fatal.is_empty() and "banked" in panel.loss_reason(),"Missed challenge quota cannot inherit the previous breach")

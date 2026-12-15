@@ -335,7 +335,9 @@ func _process(delta):
 		for e in game.events:
 			e.age = 0.0
 			e.duration = .75
-			if e.kind=="leak":overlay.pressure_loss(e.value)
+			if e.kind=="leak":
+				overlay.pressure_loss(e.get("lost",e.value),e.get("unit",""),e.get("forfeit",0))
+				e.duration=1.15
 			if e.kind=="pulse":e.duration=.54
 			if e.kind=="crane":e.duration=2.
 			if e.kind=="rush":rigs.animate(e,clock)

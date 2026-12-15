@@ -388,7 +388,7 @@ func _draw():
 				task="Press Home or 0 to bring the ring back into view."
 		"launch":
 			header="01   /   FIRST SHIFT"
-			task="Press Space or select Start wave to meet the convoy."
+			task="Press Space to start. At zero water the depot falls."
 			_card("launch")
 		"flood":
 			header="02   /   HIGH WATER"
@@ -481,7 +481,7 @@ func _draw():
 	draw_rect(Rect2(anchor+Vector2(3,40),Vector2(4,56)),cue)
 	draw_string(HEAD,anchor+Vector2(19,25),header,HORIZONTAL_ALIGNMENT_LEFT,-1,22,INK)
 	draw_string(BODY,anchor+Vector2(19,62),task,HORIZONTAL_ALIGNMENT_LEFT,398,19,PAPER)
-	var foot:String="Practice only    /    No water spent" if live else Game.MODES[app.game.mode]+"    /    Protect the water depot through 10 waves"
+	var foot:String="Practice only    /    No water spent" if live else HUD.entry_goal(app.game)
 	if step=="hook":foot="Practice    /    A wreck in the crossing slows both passes."
 	if live and app.game.fan:foot="Practice    /    Keep this aim or adjust before wave 2"
 	if coast and live:
@@ -491,7 +491,6 @@ func _draw():
 	if salt:
 		if step=="release":foot="Practice paused    /    The flatbed has locked this wreck."
 		elif live:foot="Practice    /    Water, scrap and crane charges reset."
-		elif step=="place":foot="Watch the freight signals. Closed gates hold the queue."
 	draw_string(BODY,anchor+Vector2(19,87),foot,HORIZONTAL_ALIGNMENT_LEFT,-1,16,HUD.SUB)
 	if step not in ["clear","swept","banked","dry"]:
 		var skip:=skip_rect()

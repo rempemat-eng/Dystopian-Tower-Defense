@@ -6,6 +6,7 @@ const Map = preload("res://src/map.gd")
 const Game = preload("res://src/game.gd")
 const Exchange = preload("res://src/exchange_fx.gd")
 const BossSignals = preload("res://src/boss_signals.gd")
+const STENCIL = preload("res://art/fonts/barlow-900.ttf")
 const FONT = preload("res://art/fonts/barlow-condensed.ttf")
 const KEYLINE := Color("0e1213")
 const INK := Color("181e20")
@@ -209,6 +210,48 @@ func _urgent(e: Dictionary) -> bool:
 	var speed: float = e.speed * (g.map.glide_ratio(g.wave) if e.type == "kite" else 1.0)
 	return g.map.distances.back() - e.distance <= 2.*speed
 
+# Place the paint on the actual end of the traffic path. The tank itself
+# stands beside the road, on a different side of the lane at each depot.
+static func gate_position(map:Map)->Vector2:
+	return Map.screen(map.road.back())
+
+func _depot(game:Game)->void:
+	var gate:=gate_position(game.map)
+	var field:=Rect2(1,53,1278,572)
+	if not field.has_point(gate):return
+	var arrival:=Map.screen(game.map.road[-2]).direction_to(gate)
+	var across:=arrival.orthogonal()
+	var span:=Map.pixels().y*1.23
+	var size:=clampi(roundi(13.*sqrt(Map.magnification)),13,21)
+	var width:=ceili(STENCIL.get_string_size("DEPOT",HORIZONTAL_ALIGNMENT_LEFT,-1,size).x)
+	var center:=(gate-arrival*(width*.5+7.)).round()
+	var area:=Rect2(center-Vector2(width*.5,size*.5),Vector2(width,size))
+	var clear:=field.encloses(area) and _free(area.grow(6.*Map.model_scale()))
+	for wreck in game.wrecks:
+		if area.grow(19.*Map.model_scale()).has_point(_point(wreck)):clear=false
+	var strike:=0.
+	for fx in app.effects:
+		if fx.kind=="leak":strike=maxf(strike,1.-fx.age/fx.duration)
+	var ink:=ICE.lerp(EMBER,smoothstep(0.,.6,strike))
+	var fill:=float(game.water)/game.starting_water()
+	# The waterline shortens on both verges as reserves fall. A gauge
+	# stroke sweeps outwards at the instant a cab crosses the line.
+	for side in [-1.,1.]:
+		var a:Vector2=gate+across*span*side
+		var b:=a-arrival*(width+12.)
+		if not field.has_point(b):continue
+		draw_line(a,b,Color(INK,.9),4.,true)
+		draw_line(a,a.lerp(b,fill),ink,2.,true)
+		draw_line(a,a-across*side*4.,LIGHT,2.,true)
+		if strike>0.:
+			var dash:=a.lerp(b,1.-strike)
+			draw_line(dash,dash+across*side*7.,Color(LIGHT,strike),2.,true)
+	if clear:
+		var pos:=(center+Vector2(-width*.5,size*.36)).round()
+		draw_string_outline(STENCIL,pos,"DEPOT",HORIZONTAL_ALIGNMENT_LEFT,-1,size,3,INK)
+		draw_string(STENCIL,pos,"DEPOT",HORIZONTAL_ALIGNMENT_LEFT,-1,size,LIGHT.lerp(ink,strike))
+		occupied.append(area)
+
 func _draw() -> void:
 	_edge.half_pixel=.5/maxf(.5,get_screen_transform().get_scale().x)
 	_nut_edge.half_pixel=_edge.half_pixel
@@ -218,6 +261,7 @@ func _draw() -> void:
 	_particles = 0
 	_surface(game.map.palette)
 	_survey(game)
+	_depot(game)
 	if game.map.equipment.has("pockets"):preload("res://src/tide_signs.gd").paint(self,app)
 	if not game.spill.is_empty():
 		_wash(game.spill, time)
@@ -1290,15 +1334,18 @@ func _reward(fx: Dictionary) -> void:
 			# immediately. The payment alone is the important feedback.
 			if fx.kind == "drop" and not app.game.wrecks.any(func(w): return w.x == fx.x and w.z == fx.z):
 				return
-			label = LOST[fx.kind]
-			width = 74
+			label = "%d SCRAP STOLEN"%fx.value if fx.kind=="theft" else LOST[fx.kind]
+			width = 124 if fx.kind=="theft" else 74
 			tint = LIGHT if fx.kind=="drop" else EMBER
 		"spill":
 			label = "-%d WATER"%fx.value if fx.value else "FREE"
 			width = 80
 			tint = FOAM
 		"leak":
-			label = "-%d" % fx.value
+			var lost:int=fx.get("lost",fx.value)
+			if not lost:return
+			label = "−%d WATER" % lost
+			width = 92
 			tint = Color("ff8363")
 		"build", "upgrade", "sell":
 			p.y -= 29

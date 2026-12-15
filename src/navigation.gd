@@ -74,6 +74,10 @@ func _watch(g,z:float):
 			_cue("DEPOT",e,board,PAPER)
 		elif e.type=="kite":_cue("GLIDER",e,board,PAPER)
 		elif e==g.enemies.front():_cue("LEAD",e,board,PAPER)
+	# The playing camera frames the first decision. Let the player follow
+	# the actual road to its destination before the first convoy sets out.
+	if g.wave==1 and g.phase=="build" and not app.chosen and not g.enemies:
+		_cue("DEPOT",{"x":g.map.DEPOT.x,"z":g.map.DEPOT.y},board,Color("85d4c5"))
 
 func _cue(title:String,item:Dictionary,board:Rect2,tint:Color):
 	var target:=Vector2(item.x,item.z)

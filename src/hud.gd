@@ -610,19 +610,48 @@ var _target := Vector2.ZERO
 var _display := Vector2i.ZERO
 var _tick := 0.0
 const TICK_TIME := .23
-const LOSS_TIME := .86
+const LOSS_TIME := 2.1
 var _lost := 0
 var _loss_left := 0.
 
-func pressure_loss(amount:int):
+var _arrivals:=0
+var _hauler:=""
+var _forfeit:=0
+var _fatal:={}
+
+static func entry_goal(live:Game)->String:
+	if live.overtime:return "Protect the depot. Stand down between waves before the water runs out."
+	return "Hold the depot for %d waves. Each arrival costs water."%live.waves.size()
+
+func breach_receipt()->String:
+	var subject:="%d vehicles"%_arrivals if _arrivals>1 else _hauler
+	var line:="%s reached the depot    /    −%d water"%[subject,_lost]
+	if _forfeit:line+="    /    %d scrap stolen"%_forfeit
+	return line
+
+func pressure_loss(amount:int,unit:="",forfeit:=0):
 	# Keep a short impression in the empty cells of the gauge. Voluntary
 	# water use (Spillway, Surge) never calls this.
 	if _run_id!=app.game.get_instance_id():snap_counters()
+	# A later arrival in the same tick can still carry a load away
+	# but cannot take any more water or replace the decisive vehicle.
+	if amount<=0:
+		if _fatal:_fatal.stolen+=forfeit
+		return
+	if _loss_left<=0.:
+		_arrivals=0
+		_forfeit=0
+	_arrivals+=1
+	_hauler=unit if unit else app.game.last_leak
+	_forfeit+=forfeit
+	if app.game.water==0:
+		_fatal={"unit":_hauler,"amount":amount,"stolen":_forfeit}
 	_lost=mini(_lost+amount,app.game.starting_water()-app.game.water)
 	_loss_left=LOSS_TIME
 	queue_redraw()
 
 func snap_counters():
+	if _run_id!=app.game.get_instance_id():_fatal.clear()
 	_lost=0
 	_loss_left=0.
 	_run_id = app.game.get_instance_id()
@@ -794,7 +823,10 @@ func top_bar():
 	box(0,46,w+.5,1,EDGE)
 	box(0,0,4,45,AQUA)
 	water_quantity(Vector2(22,20),AQUA)
-	label(39,25,"WATER",14,SUB)
+	if _lost:
+		label(39,15,"WATER",12,SUB)
+		label(37,31,"−%d"%_lost,16,ORANGE,39,heavy)
+	else:label(39,25,"WATER",14,SUB)
 	label(81,30,"%02d"%_display.x,27,AQUA if _display.x>5 else ORANGE,34,heavy)
 	var capacity:int=game.starting_water()
 	for j in capacity:
@@ -803,7 +835,8 @@ func top_bar():
 		box(15+left,35,len_px,4,AQUA if j<game.water else WELL)
 		if j>=game.water and j<game.water+_lost:
 			# Below the full gauge and half height, so it also reads in monochrome.
-			box(15+left,38,len_px,2,Color(ORANGE,smoothstep(0.,.31,_loss_left)))
+			var fall:=smoothstep(.0,.32,LOSS_TIME-_loss_left)
+			box(15+left,35+roundi(fall*4),len_px,2,Color(ORANGE,smoothstep(0.,.31,_loss_left)))
 	_divider(121)
 	if _register("ledger",Rect2(123,0,135,45)):box(123,0,135,45,IRON)
 	nut(SCRAP_HUB.x,SCRAP_HUB.y,12,GOLD)
@@ -1244,15 +1277,20 @@ func hint():
 	elif game.phase=="build" and game.wrecks:
 		msg="Click the wrecks to recover %d scrap before the next wave."%unclaimed_value()
 		tint=GOLD
+	elif _lost and _hauler:
+		msg=breach_receipt()
+		tint=ORANGE
 	elif app.duration>0:
 		msg=app.notice
 		tint=GOLD
 	elif game.mode==2 and game.inspection() and game.charged and app.selected<0:
 		msg="Drought    /    Spill on the first boss warning to prevent %d extra plates."%Game.DROUGHT_PLATES
 	elif game.phase=="build" and game.wave==1 and game.towers.size()<=1 and app.selected<0:
-		msg="Cover both grades.   G aims the fan between waves." if game.fan else "Protect the water depot.   Drag a tower onto open ground to build."
-		if game.map.equipment.has("piled"):msg="%d foundations    /    Drag a tower to a numbered pad."%game.map.sites.size()
-		if game.challenge:msg="Challenge    /    "+preload("res://src/route.gd").ORDERS[game.map.id]
+		var order:="Drag a crew onto open ground."
+		if game.fan:order="Cover both grades. G aims the fan."
+		if game.map.equipment.has("piled"):order="Drag a crew to a numbered pad."
+		if game.challenge:order=survey.ORDERS[game.map.id]
+		msg=entry_goal(game)+"    /    "+order
 	elif game.overtime and game.phase=="build" and app.selected<0:
 		msg=forecast()
 		tint=ICE
@@ -1564,7 +1602,11 @@ func settings():
 	label(300,627,"Changes save automatically.",18,SUB,-1,book)
 	button("resume",783,601,189,"ESC    /    BACK",true)
 
-func _gauge(p:Vector2,amount:int,progress:float):
+func gauge_level(amount:int,progress:float,drain:=0)->float:
+	return lerpf(float(drain),float(amount),clampf(progress,0.,1.))
+
+func _gauge(p:Vector2,amount:int,progress:float,drain:=0):
+	var level:=gauge_level(amount,progress,drain)
 	# Match the depot's capacity, including the smaller Drought supply.
 	var capacity:int=game.starting_water()
 	var tick:=PI*1.5/capacity
@@ -1575,15 +1617,15 @@ func _gauge(p:Vector2,amount:int,progress:float):
 	draw_circle(p,66,BASE,true,-1.,true)
 	for i in capacity:
 		var angle:=PI*.75+i*tick
-		var paint:=fill if i<amount*progress else EDGE
+		var paint:=fill if i<level else EDGE
 		draw_arc(p,60,angle+.026,angle+tick-.035,4,paint,7,true)
 		if i%5==0:
 			var spoke:=Vector2.from_angle(angle)
 			draw_line(p+spoke*67,p+spoke*71,CHALK,2,true)
 	water_quantity(p-Vector2(0,32),fill)
-	label(p.x-50,p.y+13,"%02d"%amount,42,PAPER,100,heavy)
+	label(p.x-50,p.y+13,"%02d"%(ceili(level) if drain else amount),42,ORANGE if drain else PAPER,100,heavy)
 	label(p.x-40,p.y+37,"WATER",16,SUB,80)
-	var needle:=Vector2.from_angle(PI*.75+amount*progress*tick)
+	var needle:=Vector2.from_angle(PI*.75+level*tick)
 	draw_line(p+needle*51,p+needle*72,CHALK,3,true)
 	for s in [-1,1]: _stud(p.x+43*s,p.y+45)
 
@@ -1688,6 +1730,14 @@ func _rating(won:bool):
 func wave_stamp(mode:int,wave:int,total:int) -> String:
 	return "%s   /   WAVE %02d OF %02d"%[Game.MODES[mode].to_upper(),wave,total]
 
+func loss_reason()->String:
+	if game.water>0 and game.restriction=="manual":
+		return "Manual salvage    /    %d of %d wrecks banked"%[game.pickups.saved,game.map.equipment.quota]
+	if not _fatal:return "Last through the gate    /    "+game.last_leak
+	var text:="%s took the last %d water"%[_fatal.unit,_fatal.amount]
+	if _fatal.stolen:text+="    /    %d scrap stolen"%_fatal.stolen
+	return text
+
 func outcome():
 	var won:bool=app.modal=="won"
 	var caption:="DEPOT HELD" if won else "DEPOT DRY"
@@ -1697,11 +1747,11 @@ func outcome():
 		stamp=Game.MODES[game.mode].to_upper()+"   /   OVERTIME"
 	elif game.challenge:caption="CHALLENGE CLEAR" if won else "CHALLENGE FAILED"
 	_fascia(Rect2(205,73,870,574),caption,stamp,IVORY if won else RUST)
-	var line:String="%s    /    %d of 3 stars"%[game.map.title,_summary.stars] if won else "0 stars    /    Last through the gate    /    %s"%_summary.last_leak
-	if game.overtime:
-		line=game.map.title+("    /    Stood down between waves" if won else "    /    Last through    /    "+str(_summary.last_leak))
+	var line:="%s    /    %d of 3 stars"%[game.map.title,_summary.stars]
+	if not won:line=loss_reason()
+	elif game.overtime:line=game.map.title+"    /    Stood down between waves"
 	elif game.challenge:line=game.map.title+"    /    "+survey.CHALLENGES[game.map.id]
-	label(238,181,line,20,CHALK)
+	label(238,181,line,fit_size(line,font,20,458),CHALK)
 	if game.overtime:label(713,181,"OVERTIME    /    DEPOT  %02d"%(game.stop+1),17,SUB,318)
 	elif game.challenge:label(713,181,"CHALLENGE WINS    %d"%app.profile.challenge_wins(game.stop),17,SUB,318)
 	else:label(713,181,"WINS   %d     /     BEST WATER   %02d"%[app.record.wins,app.record.best_water],17,SUB,318)
@@ -1711,7 +1761,8 @@ func outcome():
 	var medal:Dictionary = _summary.best
 	label(408,223,"BEST CREW" if medal.is_empty() else "BEST CREW    /    %d PTS"%medal.score,18,AQUA,258)
 	label(694,223,"SCRAP LEDGER",18,AQUA)
-	_gauge(Vector2(315,309),game.water,smoothstep(0,.7,_summary_time))
+	var drain:int=_fatal.get("amount",0) if not won and not game.water else 0
+	_gauge(Vector2(315,309),game.water,smoothstep(.12 if drain else 0.,.81,_summary_time),drain)
 	label(228,410,"1 WRECK SAVED" if _summary.saved==1 else "%d WRECKS SAVED"%_summary.saved,17,IVORY,175,heavy)
 	label(228,435,"%d LOST"%_summary.lost,17,CHALK,175)
 	_best_tower(_summary.best)
