@@ -114,9 +114,8 @@ func paint(ground):
 		line(point,next,2.28,Color("5a4c40"))
 		line(point+Y*.007,next+Y*.007,1.84,Color("423d38"))
 		line(point+Y*.012,point+Y*.012-X*.54,.043,BRASS)
-	_scale(Vector3(-24.12,.054,-2.2),BRASS)
-	_scale(Vector3(8.47,.054,10.15),Color("73a69a"))
-	_scale(_p(m.DEPOT,.056)+X*.83,Color("73a69a"))
+	for i in CHECKS.size():_scale(CHECKS[i],BRASS if i==0 else Color("73a69a"))
+	_kerb(m)
 	# Weigh clerk. Two panes, one sliding shutter and a faded zinc roof.
 	var hut:=Vector3(-23.42,0,-4.5)
 	block(hut+Y*.46,Vector3(1.31,1.02,.84),.049,TIMBER)
@@ -136,21 +135,7 @@ func paint(ground):
 	for rail in RAILS:fence(_p(rail[0]),_p(rail[1]),rail[2])
 	# A parked meter van shows the width of the off-road lay-by.
 	_van(Vector3(16.17,0,-11.56))
-	# Three spans feed the yard and cross the meter above trailer height.
-	# A lower line dives under the weigh lane to the gate's fused cabinet.
-	var ends := PackedVector3Array([Vector3(-28.,3.06,13.37)])
-	var spans := PackedVector3Array([Z*.56])
-	for index in [14,13,8,7]:
-		ends.append(_p(m.SCENERY[index][1],2.965))
-		spans.append(X.rotated(Y,m.SCENERY[index][3])*.564)
-	for i in range(1,ends.size()):
-		for side in [-1.,1.]:
-			lead(ends[i-1]+spans[i-1]*side,ends[i]+spans[i]*side,.31 if i==4 else .665)
-	lead(ends[2],Vector3(-6.43,1.18,11.37),.081)
-	lead(ends[4],Vector3(4.84,1.21,5.15),.082)
-	lead(ends[1],Vector3(-21.16,1.31,4.38),.28)
-	var cable:=Vector3(-21.16,1.31,4.38)
-	pipe(cable,cable-Y*1.363,.039,CAST,5)
+	_power(m)
 	box(hut+X*.64+Y*.4,Vector3(.161,.289,.224),PATINA)
 	pipe(hut+X*.687+Y*.39,hut+X*.687-Y*.046,.032,TAR,5)
 	for color:Color in colors:ground.b.colors.append(color.srgb_to_linear())
@@ -185,15 +170,109 @@ func _van(at:Vector3):
 			pipe(hub-Z*.057,hub+Z*.057,.164,TAR,9)
 			pipe(hub-Z*.062,hub+Z*.062,.096,ZINC,8)
 
+# Full-length scales, recessed into the weigh lanes. The white stop bars
+# mark the ends of the load cells. The approaches carry on beyond them.
+const CHECKS:=[Vector3(-24.12,.022,-2.138),Vector3(8.47,.022,10.11),Vector3(-21.12,.022,8.512)]
+const BED:=3.03
+const TRACK:=1.784
+
 func _scale(at:Vector3,paint:Color):
-	block(at,Vector3(2.13,.034,1.48),.067,TAR)
-	for j in 8:
-		var x:=(j-3.5)*.26
-		box(at+X*x+Y*.019,Vector3(.251,.014,1.413),CAST.lightened(_j(.098)))
-		for side in [-1.,1.]:
-			box(at+X*x+Y*.031+Z*.661*side,Vector3(.194,.014,.063),paint)
-	for side in [-1.,1.]:
-		beam(at+X*side*1.05-Z*.703+Y*.027,at+X*side*1.05+Z*.703+Y*.027,.062,.031,LINEN)
+	block(at,Vector3(BED,.027,TRACK),.042,TAR)
+	var step:=BED/12.
+	for j in 12:
+		var q:=at+X*((j-5.5)*step)+Y*.017
+		box(q,Vector3(step-.013,.006,TRACK-.103),CAST.lightened(_j(.089)))
+		for side:float in [-1.,1.]:
+			var wheel:=q+Z*.373*side+Y*.004
+			line(wheel-X*.116,wheel+X*.116,.146,ZINC.darkened(.32+.07*sin(1.86*j)))
+			var edge:=q+Z*.786*side+Y*.004
+			line(edge-X*.087,edge+X*.086,.059,paint)
+	for side:float in [-1.,1.]:
+		var rail:=at+Z*(TRACK*.5-.044)*side+Y*.019
+		beam(rail-X*1.508,rail+X*1.508,.048,.009,ZINC)
+		var heel:=at+X*side*(BED*.5-.018)+Y*.022
+		var toe:=heel+X*side*.359-Y*.015
+		var n:=Z*(TRACK*.498)
+		quad(heel-n,toe-n,toe+n,heel+n,CAST)
+		line(heel-n+Y*.002,heel+n+Y*.002,.052,LINEN)
+		for z:float in [-.692,.678]:
+			var bolt:=heel+Z*z+X*side*.079
+			pipe(bolt-Y*.004,bolt+Y*.002,.024,TAR,6)
+
+# A raised back edge on the south shoulder makes the gravel limit visible
+# behind the checkpoint. The verge and the masonry use one survey line.
+const KERB:=1.247
+static func stop_lip(p:Vector2)->float:
+	if p.y< -3. or p.y> -1.:return 0.
+	return 1.-smoothstep(1.242,2.29,absf(p.x+21.5))
+
+func _kerb(m):
+	for j in range(1,m.road.size()):
+		var q:Vector2=m.road[j]
+		if stop_lip(q)<.91:continue
+		var a:=_p(m.road[j-1])
+		var b:=_p(q)
+		var face:=a.direction_to(b).cross(Y)
+		a+=face*KERB
+		b+=face*KERB
+		beam(a.lerp(b,.019),b.lerp(a,.033),.086,.118,TIMBER if j%4 else CAST)
+		if j%3:line(a.lerp(b,.1)+Y*.061,b.lerp(a,.047)+Y*.061,.047,LINEN.darkened(.24))
+
+# A pressure main already has a buried sleeve at the wash and at the
+# depot. Lash the heavy armoured feeder to the dry side of that same run.
+# At the penstock the two final risers carry one short, high crossing.
+const RISERS:=[14,13,8,7]
+const HEAD:=2.967
+const SAG:=.194
+const TRAY:=13.491
+
+func _power(m):
+	var tips:=[]
+	for post in RISERS:
+		var site:Array=m.SCENERY[post]
+		var foot:=_p(site[1])
+		var axis:=X.rotated(Y,site[3])
+		var outward:=axis.cross(Y)
+		var riser:=foot+outward*.172
+		pipe(riser-Y*.104,riser+Y*2.55,.051,PATINA)
+		var box_at:=riser+Y*.654+outward*.071
+		block(box_at,Vector3(.477,.49,.262),.041,CAST,site[3])
+		beam(box_at+outward*.142-axis*.149,box_at+outward*.142+axis*.149,.032,.071,BRASS)
+		var top:=foot+Y*HEAD+outward*.024
+		var pair:=[]
+		for side:float in [-1.,1.]:
+			var insulator:=top+axis*.564*side
+			pair.append(insulator)
+			var shoe:=riser+Y*2.513+axis*.066*side
+			pipe(insulator,shoe,.023,TAR,6)
+			pipe(shoe-axis*.077,shoe+axis*.074,.057,CAST,6)
+		tips.append(pair)
+		if foot.z<10.:continue
+		var join:=Vector3(foot.x,.25,TRAY)
+		# The connection ducks below the trunk, emerging at both joints.
+		pipe(join-Y*.301,join,.045,PATINA,7)
+		pipe(riser+Y*.317,riser+Y*.403,.081,ZINC,7)
+	for i in 2:
+		lead(tips[2][i],tips[3][i],SAG,.021)
+	for run in [Vector2(-27.18,MAIN[2][0].x),Vector2(MAIN[1][-1].x,4.52)]:
+		var first:=Vector3(run.x,.25,TRAY)
+		var last:=Vector3(run.y,.25,TRAY)
+		pipe(first,last,.046,CAST,7)
+		for end:Vector3 in [first,last]:
+			pipe(end-Y*.306,end,.049,PATINA,7)
+			pipe(end-X*.06,end+X*.042,.072,ZINC,7)
+		var clamps:=ceili(first.distance_to(last)/1.48)
+		for i in clamps:
+			var q:=first.lerp(last,(i+.47)/clamps)
+			if q.x< -21.09:pipe(q-Y*.331,q,.041,ZINC,6)
+			else:beam(q-Z*.223-Y*.078,q-Y*.052,.062,.052,ZINC)
+			pipe(q-X*.039,q+X*.039,.069,BRASS if i%4==1 else ZINC,7)
+	# Final drops at the kiosk, the workshop and the pump switchboard
+	# come up from below, clear of the landing strip and service track.
+	for at:Vector3 in [Vector3(-21.16,1.31,4.38),Vector3(-6.43,1.18,11.37),Vector3(4.84,1.21,5.15)]:
+		pipe(Vector3(at.x,-.08,at.z),at,.046,CAST,6)
+		block(at-Y*.079,Vector3(.204,.274,.183),.036,PATINA)
+		beam(at+Z*.096-X*.068,at+Z*.096+X*.068,.018,.058,BRASS)
 
 func _ribbon(track:Array,w:float,base:Color,ink:Color):
 	var prev: Array=[]

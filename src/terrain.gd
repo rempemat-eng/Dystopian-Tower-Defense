@@ -139,7 +139,10 @@ func _road(route:Array,first:int,last:int):
 		for offset in [-1.34,-1.119,-1.026,-.945,-.81,-.51,-.191,0.,.191,.51,.81,.945,1.026,1.119,1.34]:
 			var extent := absf(offset)
 			var delta := 0.
-			if extent>1.23: delta = rng.randf_range(-.118,.119)
+			if extent>1.23:
+				delta = rng.randf_range(-.118,.119)
+				if offset>0:
+					delta=lerpf(delta,Service.KERB-extent+delta*.092,Service.stop_lip(route[i]))
 			elif extent>.81: delta = rng.randf_range(-.031,.033)+.043*silt.get_noise_2dv(route[i]*4.+Vector2(offset,0.))
 			elif extent>.0: delta = .12*silt.get_noise_2dv(route[i]*2.+Vector2(offset,0.))
 			var h := -.066 if extent>1.23 else (-.01 if extent>1.07 else .018)

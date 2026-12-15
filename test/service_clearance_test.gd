@@ -1,0 +1,128 @@
+extends SceneTree
+## Measure the issued deck and the generated service lines, including
+## the actual sag and the irregularity of each span. No display needed.
+const Map=preload("res://src/map.gd")
+const Fleet=preload("res://src/fleet.gd")
+const Depot=preload("res://src/depots.gd")
+const Service=preload("res://src/pass_service.gd")
+const OTHER=[null,preload("res://src/quarry.gd"),preload("res://src/salt.gd"),preload("res://src/coast.gd")]
+var failed:=0
+var checks:=0
+
+class Meter extends "res://src/fieldworks.gd":
+	var wire:=PackedVector3Array()
+	func lead(a:Vector3,end:Vector3,sag:float,r:=.014):
+		var first:=verts.size()
+		super.lead(a,end,sag,r)
+		wire.append_array(verts.slice(first))
+
+class PassMeter extends Service:
+	var wire:=PackedVector3Array()
+	func lead(a:Vector3,end:Vector3,sag:float,r:=.014):
+		var first:=verts.size()
+		super.lead(a,end,sag,r)
+		wire.append_array(verts.slice(first))
+
+func check(ok:bool,message:String):
+	checks+=1
+	if not ok:
+		failed+=1
+		push_error(message)
+
+func _initialize():
+	call_deferred("run")
+
+func _distance(point:Vector2,nearby:Array)->float:
+	var best:=INF
+	for segment in nearby:
+		var q:=Geometry2D.get_closest_point_to_segment(point,segment[0],segment[1])
+		best=minf(best,point.distance_squared_to(q))
+	return sqrt(best)
+
+func _footings(map:Map):
+	var depot:=Depot.new()
+	var garage:=Node3D.new()
+	var near:=[]
+	for path in [map.road,map.lower]:
+		for j in range(1,path.size()):
+			if path[j].distance_to(map.start_site)<4.9:near.append([path[j-1],path[j]])
+	var worst:=INF
+	for i in 5:
+		var level:=1 if not i else 2+(i-1)%2
+		var deck:=depot.spawn("repeater"+str(level),garage,0 if i<3 else 1)
+		Depot.lay_out(deck,"repeater")
+		var plinth:=deck.get_node("Plinth") as MeshInstance3D
+		var foot:=INF
+		for v:Vector3 in plinth.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+			var pos:=plinth.transform*v*Map.tower_scale()
+			if pos.y>.16:continue
+			var at:=map.start_site+Vector2(pos.x,pos.z)
+			foot=minf(foot,_distance(at,near))
+		check(foot>Service.KERB+.06 and is_finite(foot),"%s issue %d, foot %.3f m"%[map.title,i,foot])
+		worst=minf(worst,foot)
+	print(map.title,"  nearest Ratchet foot ",snappedf(worst,.001)," m")
+	garage.free()
+
+func _power(wire:PackedVector3Array,map:Map):
+	var clear:=true
+	var deck:=INF
+	# Keep the entire cross-section, including the inner side of a bend.
+	var segments:=[]
+	for path in [map.road,map.lower]:
+		for j in range(1,path.size()):segments.append([path[j-1],path[j]])
+	var seen:={}
+	for at:Vector3 in wire:
+		if seen.has(at):continue
+		seen[at]=true
+		if at.y<.12:clear=false
+		if at.y>2.53 and map.id!="deadwater":continue
+		var q:=Vector2(at.x,at.z)
+		for edge in segments:
+			if q.distance_squared_to(edge[0])>6.25:continue
+			if q.distance_squared_to(Geometry2D.get_closest_point_to_segment(q,edge[0],edge[1]))<1.41*1.41:
+				deck=minf(deck,at.y)
+				break
+	check(wire.size()>150 and clear,map.title+" conductors above grade")
+	check(deck>2.53,map.title+" running lane power clearance "+str(deck))
+	if map.id=="deadwater":
+		check(deck>2.61 and deck<3.,"One live penstock crossing between the two masts")
+		print("Penstock cable low point above roadway ",snappedf(deck,.001)," m")
+
+func _scale(map:Map):
+	var tanker:=Fleet.new().make("hauler")
+	var size:=tanker.paint.get_aabb().size
+	check(Service.BED>size.x+1. and Service.TRACK>size.z+.68,"Whole Bowser fits including the folded crane")
+	tanker.free()
+	for site:Vector3 in Service.CHECKS:
+		var steel:=Service.new()
+		steel._scale(site,Service.BRASS)
+		var margin:=0.
+		var top:=0.
+		var near:=[]
+		for segment in map.spans:
+			if segment[0].distance_squared_to(Vector2(site.x,site.z))<16.:near.append(segment)
+		for point:Vector3 in steel.verts:
+			var d:=_distance(Vector2(point.x,point.z),near)
+			margin=maxf(margin,d)
+			top=maxf(top,point.y)
+		check(margin<1.09 and top<.05,"Recessed scales inside the shoulder at %s, %.3f m"%[site,margin])
+
+func run():
+	quit(1)
+	for i in 4:
+		var map:=Map.new(i)
+		_footings(map)
+		if i==0:
+			var station:=PassMeter.new()
+			station._power(map)
+			_power(station.wire,map)
+			_scale(map)
+		else:
+			var district=OTHER[i].new(map)
+			var meter:=Meter.new()
+			district.b=meter
+			root.add_child(district)
+			_power(meter.wire,map)
+			district.free()
+	print("Service survey: %d checks, %d failed"%[checks,failed])
+	quit(int(failed>0))
