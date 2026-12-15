@@ -12,6 +12,40 @@ func check(ok:bool,note:String):
 
 func _initialize():call_deferred("run")
 
+# Sweep the actual rotating faces at the closest service points. The
+# bearings are allowed to meet their spindle inside its measured radius.
+func sweep(bed,part,tag:String):
+	var fixed:=TriangleMesh.new()
+	fixed.create_from_faces(bed.paint.mesh.get_faces())
+	var hub:Vector3=part.pivot
+	var span:float={"wheel":.773,"drum":1.16,"scale":.24,"cover":1.148,"auger":2.26}[part.kind]
+	for sample in 3:
+		var theta:=span*sample*.5
+		var axis:=Vector3.BACK
+		if part.kind=="cover":
+			axis=Vector3.RIGHT
+			theta*=part.radius
+		if part.kind=="drum":axis=Vector3.UP
+		part.swing(Basis(axis,theta))
+		var data:PackedVector3Array=part.transform*part.mesh.get_faces()
+		var clash:=Vector3.INF
+		for i in range(0,data.size(),3):
+			for j in 3:
+				var a:=data[i+j]
+				var b:=data[i+(j+1)%3]
+				if a==b:continue
+				var hit=fixed.intersect_segment(a,b)
+				if not hit:continue
+				var point:Vector3=hit.position
+				var d:=(point-hub).cross(axis).length()
+				if part.kind=="wheel" and tag=="sled" and absf(point.z)<.261:continue
+				if d<={"wheel":.079,"drum":.116,"scale":.075,"cover":.073,"auger":.088}[part.kind]:continue
+				clash=point
+				break
+			if clash!=Vector3.INF:break
+		check(clash==Vector3.INF,"%s %s on fixed body at %s"%[tag,part.kind,clash])
+	part.swing(Basis.IDENTITY)
+
 func catalogue():
 	var unique:={}
 	for job in W.POSTS+W.ROAD.keys():
@@ -27,6 +61,12 @@ func catalogue():
 					check(limits.size.z<.94,label+" lane gauge")
 				else:
 					check(limits.size.z<1.35 and limits.size.x<1.58,label+" footprint")
+				if level==1 or (level==3 and branch==0):
+					var seen:={}
+					for part in bed.joints:
+						if part.kind not in ["scale","drum","cover","wheel","auger"] or seen.has(part.kind):continue
+						sweep(bed,part,label)
+						seen[part.kind]=true
 				var assembly:=0
 				for part:MeshInstance3D in bed.get_children():
 					var arrays:=part.mesh.surface_get_arrays(0)

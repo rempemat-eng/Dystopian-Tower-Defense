@@ -10,11 +10,28 @@ const CORD:=Color("caa675")
 func wheelbase(a:float,b:float,h:float):
 	chassis(a,b,h,1.776)
 	for x:float in [a+.872,b-.86]:
-		axle(x,.532,.918,.384,RED if x>0 else PETROL)
+		var axle_line:=Vector3(x,.504,0)
+		pipe(axle_line-Z*.891,axle_line+Z*.891,.077,IRON)
+		pipe(axle_line-Z*.167,axle_line+Z*.167,.158,SEAM)
 		for s:float in S:
-			var root:=Vector3(x,.782,s*.736)
-			pipe(root-Y*.126,root+Y*.316,.069,SOOT)
+			var root:=Vector3(x,.782,s*.584)
+			pipe(root-Y*.289,root+Y*.316,.069,SOOT)
 			pipe(root+Y*.083,root+Y*.38,.046,STEEL)
+			for j in 3:
+				var spring:=root+Y*(.049*j-.194)
+				var end:=X*(.683-j*.111)
+				beam(spring-end,spring+end,.137,.048,STEEL)
+			var hub:=axle_line+Z*.888*s
+			wheel(hub,.504,.322,s,RED if x>0 else PETROL)
+			var last:=hub+Vector3(-.542,.202,0.)
+			for j in 12:
+				var phi:=(j+1)*.205+.347
+				var q:=hub+Vector3(-cos(phi),sin(phi),0.)*.577
+				beam(last,q,.297,.039,OXIDE if j in [0,11] else IRON)
+				last=q
+			for d:float in S:
+				var anchor:=hub+Vector3(.241*d,.529,0.)
+				pipe(anchor,anchor-Z*s*.309,.031,RAIL)
 	var front:=X*a+Y*h
 	box(front-X*.105,Vector3(.221,.284,2.043),IRON,.033)
 	for s:float in S:
@@ -115,7 +132,7 @@ func _skid(foot:Vector3):
 			var axle:=toe+Y*.185
 			beam(base,axle,.11,.062,IRON)
 			var a:=base+Y*.079
-			var b:=toe+Vector3(.336*u,.422,-side*.255)
+			var b:=toe+Vector3(.336*u,.502,-side*.255)
 			pipe(a,a.lerp(b,.52),.044,CLAY,9)
 			pipe(a.lerp(b,.51),b,.027,STEEL,9)
 			nut(base+Z*side*.059,Z*side,.036)
@@ -123,11 +140,11 @@ func _skid(foot:Vector3):
 
 func sled():
 	# A pair of leaf skis and the chain track from a snow blower.
-	_skid(Vector3(-1.132,.039,0))
+	_skid(Vector3(-1.28,.039,0))
 	box(Vector3(.447,.682,0),Vector3(2.089,.137,.825),NAVY,.056)
 	for i in 5:
 		var axis:=Vector3(-.386+.413*i,.288,0)
-		pipe(axis-Z*.294,axis+Z*.294,.178,TYRE,19)
+		pipe(axis-Z*.26,axis+Z*.26,.178,TYRE,19)
 		for side:float in S:
 			var hub:=axis+Z*side*.258
 			var first:=p.verts.size()
@@ -152,8 +169,8 @@ func sled():
 		var b:=guide[j]
 		beam(a,b,.523,.058,SOOT)
 		pipe(a-Z*.359,a+Z*.359,.033,STEEL if j%3 else FROST,6)
-	var pan:=Vector3(-.856,.641,0)
-	box(pan,Vector3(1.437,.414,.824),CLAY,.112)
+	var pan:=Vector3(-.856,.674,0)
+	box(pan,Vector3(1.437,.345,.824),CLAY,.112)
 	var knee:=pan+Y*.239
 	var cover:=rim(knee,.696,.405,.17)
 	var ridge:=rim(knee+Y*.326+X*.161,.453,.277,.127)
@@ -215,14 +232,14 @@ func raft():
 	bead(ribs,.044,SAND)
 	for s:float in S:
 		var w:=Z*s
-		var float_at:=Vector3(.067,1.058,1.311*s)
+		var float_at:=Vector3(.067,1.349,1.336*s)
 		pipe(float_at-X*2.101,float_at+X*2.1,.301,NAVY,18)
 		pipe(float_at-X*2.826,float_at-X*2.1,.071,FLARE,18,.301)
 		pipe(float_at+X*2.1,float_at+X*2.468,.301,FLARE,18,.171)
 		for x:float in [-1.396,.654,1.835]:
 			var seat:=float_at+X*x
 			pipe(seat-X*.084,seat+X*.084,.326,STEEL,18)
-			beam(seat+Y*.326,seat-w*.58+Y*.427,.112,.074,IRON)
+			beam(seat+Y*.326,seat-w*.582+Y*.224,.112,.074,IRON)
 			nut(seat+Y*.332,Y)
 		for i in 7:
 			var stay:=c+w*.941+X*(i-3)*.459
