@@ -6,11 +6,11 @@ Run `godot -s test/frontier/canal/play.gd` from the repository root. This is a s
 
 [Native HUD](../../logic/canal/Fit-HUD.png) · [Without HUD](../../logic/canal/Fit-Clear.png) · [Four Play views](../../logic/canal/) · [All 30 runs](Balance.md)
 
-The grid exposure follows Tail race at 30.05 seconds in dispatch ten. The trolley is midway across, the dredger is in the queue and the Union is firing at traffic on the far bank. The captures use the game camera and scheduled arrivals.
+The grid follows the Tail race build at 30.05 seconds into **Lock keeper**, dispatch ten. The trolley is midway across, the dredger is in the queue and the Union is firing at traffic on the far bank. The captures use the game camera and scheduled arrivals.
 
 ## West bank inspection
 
-The two Gliders in [NW Clear](../../logic/canal/NW-Clear.png) are flights 160 and 161 in motion. At the old shutter, one wing lined up with the starter post even though its ground track passed 2.7 metres south. The Board now launches over the entry road and catches the warrants on a second gantry over the receiving stripe. Look for the wooden deck, white launch chevrons and windsock to the west and the steel landing keys to the east. On the late run the wings climb on the updraft above the lock. Look down at the dirt for their moving shadows. At Fit an aircraft can still pass in front of the Line gang in projection.
+Follow flights 160 and 161 in [NW Clear](../../logic/canal/NW-Clear.png) at **B11 and B9**. In the first capture one wing lined up with the starter post even though its ground track passed 2.7 metres south. The Board now launches from a deck over the entry road. The Gliders land on the old mail gantry to hand over their orders at the tank. Look for the wooden deck, white launch chevrons and windsock to the west and the steel landing keys to the east. On the late run the wings climb on the updraft above the lock. Look down at the dirt for their moving shadows. At Fit an aircraft can still pass in front of the Line gang in projection.
 
 The same west and east banks, flight distances, target clocks and dispatches apply. The portals leave 36 cm above the tallest part of the dredger and at least 27 cm between each footing and the road shoulder. The table now has two centred rails beneath each end. All eight wheels sit on the running heads with the drive chain between the tracks. Stops keep the deck inside the gate leaves.
 
@@ -58,7 +58,7 @@ godot --headless -s test/frontier/canal/gauge.gd
 godot --headless -s test/frontier/canal/balance.gd
 ```
 
-The first suite checks both upgrades, release and pickup, repeated inputs, transfer death, interruption, plate handling and build exclusions. The gauge sweeps actual plan hulls, checks the coupling gaps, checks purchase sites and exercises Dry shift and Overtime. The [balance record](Balance.md) uses five orders under each contract difficulty, each repeated without player actions during dispatch.
+The first suite checks both upgrades, release and pickup, repeated inputs, transfer death, interruption, plate handling and build exclusions. The gauge checks the hulls, couplings, purchase sites, Dry shift and Overtime. It also checks both flight paths, pier clearances, trolley wheels and sleepers, and all five Line gang rigs at rest, mid-pull and on return. The [balance record](Balance.md) uses five orders under each contract difficulty, each repeated without player actions during dispatch.
 
 To rebuild either baked book, choose the corresponding script and a fresh work folder.
 
