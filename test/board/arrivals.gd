@@ -1,4 +1,4 @@
-extends RefCounted
+extends "res://src/yard_parts.gd"
 ## Haul Board, unissued jobs. Static studies only. Draw in shop metres
 ## before applying the same compression used on the haul road.
 const ENTRIES := {
@@ -8,31 +8,6 @@ const ENTRIES := {
 	"bus":["Crew bus","hauler",["Day shift","Quarry shuttle","Night shift"]],
 	"train":["Road train","boss",["Town draw","Kiln return","Split load"]]
 }
-const P=preload("res://src/props.gd")
-const Body=preload("res://src/coachwork.gd")
-const Shop=preload("res://src/buggy.gd")
-const Steel=preload("res://src/fittings.gd")
-const Ticket=preload("res://src/dispatch.gd")
-const X:=Vector3.RIGHT
-const Y:=Vector3.UP
-const Z:=Vector3.BACK
-const TAR:=Color("252527")
-const GLASS:=Color("20333a")
-const SKY:=Color("577077")
-const IRON:=Color("524941")
-const TIN:=Color("958b7b")
-const RUST:=Color("87452d")
-const OXIDE:=Color("ad5234")
-const PRIMER:=Color("74564b")
-const BONE:=Color("dccdac")
-const OCHRE:=Color("c28b42")
-const BLUE:=Color("4d7081")
-const PINE:=Color("316260")
-const LENS:=Color("fff0cd")
-const AMBER:=Color("e79938")
-const LEATHER:=Color("684332")
-var p:=P.new()
-var mark:=0
 
 static func fit(key:String,variant:int,model:Node3D)->void:
 	var study:=new()
@@ -58,15 +33,6 @@ static func fit(key:String,variant:int,model:Node3D)->void:
 	var batch:=sheet.mesh(true)
 	batch.name="Study"
 	model.add_child(batch)
-
-func _box(x:float,y:float,z:float,l:float,h:float,w:float,c:Color):
-	p.box(Vector3(x,y,z),Vector3(l,h,w),c)
-
-func _rod(a:Vector3,b:Vector3,r:float,c:Color,n:=4):
-	Body.tube(p,a,b,r,c,n)
-
-func _strip(at:Vector3,u:Vector3,v:Vector3,c:Color):
-	Shop.plate(p,at,u,v,c)
 
 func _wheels(x:float,r:float,outer:float,hub:Color,mudguard:Color,tread:=.24):
 	for s:float in [-1.,1.]:
@@ -103,29 +69,6 @@ func _bottle(at:Vector3,r:float,h:float,c:Color):
 	for height:float in [.22,.77]:
 		Body.tube(p,at+Y*h*height,at+Y*(h*height+.037),r+.009,IRON,9)
 	Body.collar(p,at+Y*h+X*r*.55,.041,r*.18,TIN,6)
-
-func _beacon(at:Vector3):
-	Body.collar(p,at,.054,.106,IRON,8)
-	Body.collar(p,at+Y*.053,.142,.096,AMBER,8,.073)
-
-func _spare(at:Vector3,n:Vector3,r:float):
-	Steel._shaft(p,at,at+n*.194,r,TAR,-1,14)
-	Shop.disk(p,at+n*.197,n,r*.64,TIN,11)
-	Shop.disk(p,at+n*.201,n,r*.43,IRON,10)
-	var tang:=Z if absf(n.x)>.5 else X
-	_strip(at+n*.208,tang*.041,n.cross(tang)*r,OCHRE)
-
-func _rack(at:Vector3,length:float,width:float,height:float):
-	var across:=Z*width*.5
-	var along:=X*length*.5
-	for s:float in [-1.,1.]:
-		var a:=at+across*s
-		_rod(a-along+Y*height,a+along+Y*height,.038,IRON)
-		_rod(a-along+Y*.062,a+along+Y*.062,.033,TIN)
-		for t:float in [-1.,0.,1.]:
-			_rod(a+along*t-Y*.015,a+along*t+Y*height,.043,RUST)
-		_rod(at+along*s-across+Y*height,at+along*s+across+Y*height,.045,IRON)
-		_rod(at+along*s-across+Y*.059,at+along*s+across+Y*.059,.056,IRON)
 
 # A courier has lost the pillion and gained the rear axle of a handcart.
 # The load stays between its wheels. No wide outriggers at the shoulders.

@@ -32,3 +32,5 @@ Jobs 10–14 are proposals only. The register has **36 field conversions and 18 
 ### Road clearance
 
 The production fit shortens overhanging bumpers, the Glider tail brace and the Tender's push knees. On the two Buggy rebuilds the drum and cask moved away from the rising brake board. The wheels and cab seats keep their chainage. The shortest straight queue gap in the articulated envelope check is 68 mm including the tipped chalk canopy and braking dive. Steering, motion and tow tests still use the original road widths and gameplay spacing.
+
+The open-motor Collector now measures 2.649 m end to end, down from 2.894. The two Rail jacks measure 2.624 and 2.644 m after moving the stack and rail weights inboard. The Gate tug’s signal cloth now meets its top bar. The five proposed jobs share the production fittings, with no changes to their submitted silhouettes.
