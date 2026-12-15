@@ -51,7 +51,7 @@ func intake_access(site:Coast):
 	site.b=pipe
 	site._hall_feed(fittings.hall,fittings.intake)
 	var outside:=INF
-	var cover:=false
+	var shallowest:=-INF
 	var buried:=false
 	for point:Vector3 in pipe.verts:
 		var at:=Vector2(point.x,point.z)
@@ -61,9 +61,9 @@ func intake_access(site:Coast):
 		if point.y>.02:outside=minf(outside,offset)
 		if offset<.42:
 			if point.y<-.17:buried=true
-			if point.y>=0. and point.y<=.01:cover=true
+			shallowest=maxf(shallowest,point.y)
 	check(outside>.5 and is_finite(outside),"Both risers stand beyond the service drive and its turn")
-	check(cover and buried,"Intake feed crosses the drive beneath flush maintenance plates")
+	check(buried and shallowest<-.149,"Intake feed stays buried across the drive with maintenance on the verges")
 
 func _initialize():
 	quit(1)
