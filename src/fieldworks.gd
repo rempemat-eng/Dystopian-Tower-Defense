@@ -131,24 +131,36 @@ func lead(a:Vector3,end:Vector3,sag:float,r:=.014):
 		last=rays
 	cap(previous,TAR)
 
-func feed(points:Array)->PackedVector3Array:
+# First terminal faces the customer. Turn the whole crossarm for a
+# north–south run, including the paired through lines and service taps.
+const PIN_SPACING:=.636
+func feed(points:Array,crossarm:=Z)->PackedVector3Array:
+	var pin:=crossarm*(PIN_SPACING*.5)
 	var prev:=Vector3.ZERO
 	var taps:=PackedVector3Array()
 	for base:Vector3 in points:
 		var top:=base+Vector3(_j(.109),2.586+_j(.097),_j(.088))
 		pipe(base-Y*.153,top,.066,TIMBER,7,.046)
 		pipe(base-Y*.106,base.lerp(top,.17),.099,CAST,7,.081)
-		beam(top-Z*.449,top+Z*.449,.085,.075,PINE)
+		beam(top-crossarm*.449,top+crossarm*.449,.085,.075,PINE)
 		for s in [-1.,1.]:
-			var tip:Vector3=top+Z*.318*s
+			var tip:Vector3=top+pin*s
 			pipe(top-Y*.272,tip,.022,CAST,5)
 			pipe(tip,tip+Y*.148,.048,PATINA,7)
 			pipe(tip+Y*.069,tip+Y*.106,.061,LINEN,7)
 			if prev!=Vector3.ZERO:
-				lead(prev+Z*.318*s+Y*.13,tip+Y*.13,.215+.023*prev.distance_to(top)+_j(.056),.017)
+				lead(prev+pin*s+Y*.13,tip+Y*.13,.215+.023*prev.distance_to(top)+_j(.056),.017)
 		prev=top
-		taps.append(top-Z*.318+Y*.13)
+		taps.append(top-pin+Y*.13)
 	return taps
+
+# An enamel sleeve with a metal eye at the top of a grounded riser.
+func service_eye(base:Vector3,top:Vector3)->Vector3:
+	pipe(base,top-Y*.074,.036,CAST,8)
+	pipe(top-Y*.137,top-Y*.013,.055,PATINA,9)
+	pipe(top-Y*.088,top-Y*.064,.069,LINEN,9)
+	pipe(top-Y*.034,top+Y*.034,.028,BRASS,8)
+	return top
 
 # A return at a corner shares the previous post and its actual leaning
 # head. Two independently bent posts on one foot used to encroach on

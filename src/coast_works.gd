@@ -42,9 +42,7 @@ func build(surface:Batch,lighting:Batch,anchors:Dictionary):
 	_feed(anchors.manifold,anchors.outfall)
 	_lock(anchors.penstock)
 	_accumulator(anchors.tanks)
-	# The cable follows the quay, tucked behind the open valve gallery.
-	var taps:=b.feed([Vector3(-26.76,0,-4.355),Vector3(-26.85,0,.346),Vector3(-26.68,0,3.238)])
-	b.lead(taps[-1],anchors.beacon-X*.83+Y*1.12+Z*.674,.437)
+	_keeper_feed(anchors.beacon)
 	b.fence(Vector3(-25.376,-.046,-.309),Vector3(-21.149,-.063,-.243),4)
 	b.lead(anchors.gate+Y*2.717-X*1.182,anchors.gate+Y*2.681+X*1.145,.411)
 	b.supply(anchors.hall+X*1.94+Y*.318,anchors.intake-X*1.46-Z*1.64+Y*.314,.133,-.07)
@@ -54,6 +52,12 @@ func build(surface:Batch,lighting:Batch,anchors:Dictionary):
 	_depot(anchors.depot)
 	b=null
 	glow=null
+
+func _keeper_feed(beacon:Vector3):
+	# The cable follows the quay, tucked behind the open valve gallery.
+	var taps:=b.feed([Vector3(-26.76,0,-4.355),Vector3(-26.85,0,.346),Vector3(-26.68,0,3.238)],-X)
+	var kiosk:Vector3=beacon-X*1.306+Z*.674
+	b.lead(taps[-1],b.service_eye(kiosk+Y*.965,kiosk+Y*1.486),.174)
 
 # Settled sheet-metal covers on drained concrete, with lifting slots.
 func _wall(p:Vector3,w:float,d:float):

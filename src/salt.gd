@@ -1045,8 +1045,12 @@ func _extraction():
 	# Utility junctions. A sagging pair follows the west loading apron.
 	# At the east shop buried, capped feeds run under the siding to the lab.
 	var taps:=b.feed([Vector3(-31.,BED,3.251),Vector3(-26.662,BED,3.254),Vector3(-21.289,BED,3.857)])
-	b.lead(taps[1],Vector3(-26.358,.652,5.17),.378)
-	b.lead(taps[2],Vector3(-20.16,1.587,2.925),.116)
+	# Feed the fixed service walk at its end post, outside the trolley
+	# travel. The opposite terminal supplies the roof of the weigh hut.
+	var hut:=Vector3(-26.358,ACCESS,4.876)
+	var walk:=_at(map.SCENERY[0][1],BED+2.59)+Vector3(-.676,.101,1.594)
+	b.lead(taps[1]+Z*Batch.PIN_SPACING,b.service_eye(hut+Y*1.448,hut+Y*2.099),.096)
+	b.lead(taps[2],b.service_eye(walk,walk+Y*.533),.116)
 	for cap in [Vector2(-3.018,-13.52),Vector2(25.545,-10.068),Vector2(25.525,-5.756),
 			Vector2(21.549,-5.492),Vector2(19.992,-4.612),Vector2(20.48,9.557)]:
 		var at:=_at(cap,BED+.134)
