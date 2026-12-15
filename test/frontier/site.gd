@@ -39,7 +39,7 @@ func _fd_pave(batch,path:Array,layer:float):
 		if i:
 			for j in 10:
 				var tint:Color=shades[mini(j,9-j)]
-				_FDWear.panel(batch,old[j],row[j],row[j+1],old[j+1],tint)
+				_FDWear.panel(batch,old,row,j,tint)
 			var rise:=Vector3.UP*.011
 			if fmod(travel,1.79)<.72:_FDWear.stripe(batch,old[5]+rise,row[5]+rise,.076,Color("c6a461"))
 			for k in [2,8]:

@@ -250,7 +250,7 @@ func _asphalt():
 				if index==2 and i%6<3: tint=Color("89765b")
 				if index==3 and i%14==3: tint=STEEL
 				if index>=4: tint=tint.darkened(.042*sin(i*.28+k*1.19))
-				Wear.panel(b,prev[k],row[k],row[k+1],prev[k+1],tint)
+				Wear.panel(b,prev,row,k,tint)
 			var q:=p+Y*.035
 			var a:=old+Y*.035
 			if fmod(map.distances[i],1.69)<.70:

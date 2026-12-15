@@ -214,7 +214,7 @@ func _lane(path:Array,last:int,paint:Color):
 			for j in 12:
 				var tint:Color=colors[mini(j,11-j)]
 				if j in [3,4,7,8]: tint=tint.darkened(.081*sin(length*3.5+.95*j))
-				Wear.panel(b,old[j],section[j],section[j+1],old[j+1],tint)
+				Wear.panel(b,old,section,j,tint)
 			if fmod(length,1.4)<.66 and i%39!=3:
 				Wear.stripe(b,prev,p,.085,Color("c0aa76"))
 			# Coloured castings in the first few metres match the arrows.

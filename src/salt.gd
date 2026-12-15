@@ -288,7 +288,7 @@ func _causeway():
 				if j in [4,13] and i%7<=2: tint=CAP
 				if j in [5,12] and i%11==2: tint=STEEL
 				if j in [6,7,10,11]: tint=tint.darkened(.072*cos(i*.91+j*.89))
-				Wear.panel(b,previous[j+1],row[j+1],row[j],previous[j],tint)
+				Wear.panel(b,previous,row,j,tint,true)
 			var a:=prev+Y*.033
 			var q:=p+Y*.033
 			if fmod(map.distances[i],1.48)<.71 and i%38!=6:

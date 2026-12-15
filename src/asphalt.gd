@@ -20,18 +20,39 @@ func _init(srgb_batch:=false):
 		repair = repair.srgb_to_linear()
 
 # Sample the same wear field at both sides of each joint, even at merges.
-static func _tone(at:Vector3, base:Color) -> Color:
+# The opaque site shader reserves alpha zero for rock and one for the
+# rest of the site. Between .54 and .94 carry the actual surveyed distance
+# from the lane centre, including irregularities on each shoulder.
+static func _tone(at:Vector3, base:Color, offset:=-1.) -> Color:
 	var fleck := field.get_noise_2d(at.x*309.,at.z*269.)
 	var rub := field.get_noise_2d(at.x*73.,at.z*58.)
-	return base.darkened(.22*rub+.105*fleck)
+	var tint:=base.darkened(.17*rub+.058*fleck)
+	if offset>=0.:tint.a=.54+.25*minf(1.6,offset)
+	return tint
 
-static func panel(batch:Batch,a:Vector3,z:Vector3,q:Vector3,p:Vector3,base:Color):
-	var tint := _tone(a,base)
-	batch.quad(a,z,q,p,tint)
-	batch.colors[-5] = _tone(z,base)
-	batch.colors[-4] = _tone(q,base)
+static func _paving(v:Vector3, centre:Vector3, base:Color)->Color:
+	return _tone(v,base,Vector2(v.x-centre.x,v.z-centre.z).length())
+
+static func panel(batch:Batch,prev:Array,row:Array,index:int,base:Color,reverse:=false):
+	var centre:=row.size()>>1
+	var f:=index+int(reverse)
+	var t:=index+int(not reverse)
+	var a:Vector3=prev[f]
+	var z:Vector3=row[f]
+	var q:Vector3=row[t]
+	var p:Vector3=prev[t]
+	var start:Vector3=prev[centre]
+	var end:Vector3=row[centre]
+	# Cast retaining walls at Salt share the cross-section, but are
+	# exposed to runoff instead of wheel wear.
+	if maxf(absf(z.y-end.y),absf(q.y-end.y))>.08:
+		batch.quad(a,z,q,p,base)
+		return
+	batch.quad(a,z,q,p,_paving(a,start,base))
+	batch.colors[-5] = _paving(z,end,base)
+	batch.colors[-4] = _paving(q,end,base)
 	batch.colors[-3] = batch.colors[-4]
-	batch.colors[-2] = _tone(p,base)
+	batch.colors[-2] = _paving(p,start,base)
 
 # One continuous paint film. The old stochastic quad per chip cut every
 # seam to a different width on each side, including otherwise straight
@@ -265,7 +286,7 @@ func _patch(q:Vector3,d:Vector3,n:Vector3) -> void:
 	var y := n*rng.randf_range(.14,.31)
 	b.quad(q-x-y,q+x-y,q+x+y,q-x+y,tar)
 	q += UP*.002
-	panel(b,q-x*.91-y*.83,q+x*.93-y*.86,q+x*.88+y*.85,q-x*.86+y*.78,repair)
+	b.quad(q-x*.91-y*.83,q+x*.93-y*.86,q+x*.88+y*.85,q-x*.86+y*.78,_tone(q,repair))
 	q+=UP*.002
 	b.quad(q-x*.89+y*.45,q-x*.63+y*.59,q-x*.58+y*.8,q-x*.89+y*.81,tar)
 

@@ -179,7 +179,27 @@ func _kerb_mounts():
 			_check(secure,road.title+" has a buried lip under both castings")
 		signs.free()
 
+func _survey():
+	for reverse in [false,true]:
+		var b:=Asphalt.Batch.new()
+		var prev:=[]
+		var row:=[]
+		for x in [-1.4,-.54,0.,.54,1.4]:
+			prev.append(Vector3(x,0.,0.))
+			row.append(Vector3(x,.2,1.))
+		for j in 4:Asphalt.panel(b,prev,row,j,Color.GRAY,reverse)
+		var coherent:=true
+		for i in b.verts.size():
+			var d:float=(b.colors[i].a-.54)*4.
+			if absf(d-absf(b.verts[i].x))>.001:coherent=false
+		_check(coherent and b.verts.size()==24,"Wheel wear follows the surveyed centre on both sides and inclines")
+		prev[0].y-=.14
+		row[0].y-=.14
+		Asphalt.panel(b,prev,row,0,Color.WHITE,reverse)
+		_check(b.colors[-1].a==1. and b.colors[-2].a==1.,"Retaining walls remain outside the wheel mask")
+
 func _initialize():
+	_survey()
 	_join_geometry()
 	_kerb_mounts()
 	_roads()
