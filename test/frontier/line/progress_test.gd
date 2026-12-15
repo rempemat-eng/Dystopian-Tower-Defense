@@ -178,6 +178,42 @@ func season():
 	expect(book.balance()==18 and book.ranks.size()==19,"190 stamps worth of training available from 208")
 	expect(book.reset_line() and not book.taught("deadwater") and book.earned()==0 and book.unlocked_jobs().size()==4 and book.rosters.is_empty(),"Line reset clears all progress")
 
+func bad_pages():
+	var book:=Log.new()
+	expect(book.stamp(0,Duty.new(0,1,1,7)),"Write one receipt")
+	var typed:Array[String]=["comb","pitch","mortar","flak","winch"]
+	expect(book.assign(0,typed) and Log.new().loadout(0)==typed,"Typed crew manifest round-trips")
+	var cleared:=book._snapshot()
+	for delta:Dictionary in [
+		{"active":{"comb":0}},{"active":{"comb":-1}},{"ranks":{"comb":[1]}},{"ranks":{"comb":[0,0]}},
+		{"ranks":{"comb":[0,3,1]}},{"ranks":{"comb":[6]}},{"ranks":{"comb":[true]}},
+		{"ranks":{"rack":[0]}},{"ranks":{"ghost":[3]}},{"ranks":{"mortar":"0"}},
+		{"challenges":{"salt":true}},{"challenges":{"deadwater":1}},{"met":{"v:absent":true}},
+		{"lessons":{"no-stop":true}},{"lessons":{"canal":true}},{"rosters":{"deadwater":["comb"]}},
+		{"rosters":{"deadwater":["comb","comb","comb","comb","comb"]}},{"rosters":{"deadwater":[1,2,3,4,5]}},
+		{"rosters":{"deadwater":["bell","comb","winch","pitch","mortar"]}},
+		{"results":{"deadwater":{"Drought":Vector2i(3,16)}}},{"results":{"coast":{"Hard":Vector2i(3,15)}}}]:
+		var changed:=cleared.duplicate(true)
+		changed.merge(delta,true)
+		# Give the malformed records a matching check digit. The decoder
+		# must still reject them on grounds of issue, type or cost.
+		expect(Book.Store.stage(target,changed),"Stage private bad page")
+		expect(book._read(target+".pending").is_empty(),"Reject "+str(delta))
+		expect(Log.new()._snapshot()==cleared,"Invalid scratch page cannot displace the good book")
+	var blocker:=target+".pending"
+	expect(DirAccess.remove_absolute(blocker)==OK and DirAccess.make_dir_absolute(blocker)==OK,"Simulate an unwritable staging file")
+	expect(not book.buy("comb",0) and book._snapshot()==cleared,"No phantom purchase")
+	expect(not book.reset_line() and book._snapshot()==cleared,"No phantom erase")
+	expect(DirAccess.remove_absolute(blocker)==OK,"Unblock private staging path")
+	expect(book.buy("comb",0) and book.balance()==2 and book.buy("comb",1) and book.balance()==0,"Can spend exact funds after failed writes")
+	expect(not book.buy("pitch",0) and book.balance()==0,"No borrowing from an unearned score")
+	var broken:=FileAccess.open(target,FileAccess.WRITE)
+	broken.store_string("[line]\nedition=2\n")
+	broken.close()
+	var prior_state:=Log.new()
+	expect(prior_state.warning!="" and prior_state.active.get("comb")==0,"Partial write falls back one transaction")
+	clean()
+
 func _initialize():
 	for path in [target,legacy]:
 		for suffix in EXT:
@@ -187,5 +223,6 @@ func _initialize():
 	migration()
 	accounting()
 	season()
+	bad_pages()
 	print("Line progress: %d checks, %d failed"%[count,failed])
 	quit(1 if failed else 0)

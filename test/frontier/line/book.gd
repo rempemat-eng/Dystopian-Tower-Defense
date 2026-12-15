@@ -321,6 +321,9 @@ func _valid_team(index:int,keys:Array,legacy:=false)->bool:
 		seen[job]=true
 	return true
 
+func defaults(index:int)->Array:
+	return DEFAULTS[index].slice(0,capacity(index)) if available(index) else []
+
 func loadout(index:int)->Array:
 	if not available(index):return []
 	var team:Array=rosters.get(IDS[index],[]).duplicate()
@@ -334,7 +337,11 @@ func assign(index:int,keys:Array)->bool:
 	if not _valid_team(index,keys):return false
 	if rosters.get(IDS[index])==keys:return true
 	var before:=_snapshot()
-	rosters[IDS[index]]=keys.duplicate()
+	# Do not persist Array[String] constructors. The decoder accepts
+	# only bare data and the original Vector2i receipts.
+	var order:=[]
+	order.append_array(keys)
+	rosters[IDS[index]]=order
 	return _commit(before)
 
 func import_profile(profile)->bool:

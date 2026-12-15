@@ -44,11 +44,13 @@ static func read(path:String,ids:Array,legacy:=false)->Dictionary:
 		if not seal is String or seal.length()!=64:return {}
 		data.erase_section_key("line","seal")
 		if seal!=data.encode_to_text().sha256_text():return {}
-		var imported=data.get_value("line","imported",null)
+		if not data.has_section_key("line","imported"):return {}
+		var imported=data.get_value("line","imported")
 		if not imported is bool:return {}
 		state.imported=imported
 		for key in PAGES:
-			var page=data.get_value("line",key,null)
+			if not data.has_section_key("line",key):return {}
+			var page=data.get_value("line",key)
 			if not page is Dictionary:return {}
 			state[key]=page
 	for id in data.get_sections():
@@ -77,7 +79,7 @@ static func install(path:String,rotate:bool,reset:bool)->bool:
 	# Keep a verified .new across both renames. Never rotate a bad primary
 	# over the fallback. A reset writes an empty fallback as well.
 	if folder.rename(name+".pending",name+".new")!=OK:return false
-	if reset:
+	if reset or (not rotate and not FileAccess.file_exists(path+".old")):
 		if folder.copy(path+".new",path+".pending")!=OK:return false
 		if version(path+".pending")!=version(path+".new"):return false
 		if folder.rename(name+".pending",name+".old")!=OK:return false
