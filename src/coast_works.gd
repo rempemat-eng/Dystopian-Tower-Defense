@@ -49,8 +49,8 @@ func build(surface:Batch,lighting:Batch,anchors:Dictionary):
 	b.lead(anchors.gate+Y*2.717-X*1.182,anchors.gate+Y*2.681+X*1.145,.411)
 	b.supply(anchors.hall+X*1.94+Y*.318,anchors.intake-X*1.46-Z*1.64+Y*.314,.133,-.07)
 	b.fence(Vector3(17.92,-.067,-6.44),Vector3(20.21,-.086,-6.44),3)
-	_harbour_lamp(Vector3(-8.45,0,-15.81))
-	_harbour_lamp(Vector3(21.39,0,12.49))
+	_harbour_lamp(Vector3(-8.45,0,-16.29))
+	_harbour_lamp(Vector3(21.96,0,13.07))
 	_depot(anchors.depot)
 	b=null
 	glow=null
@@ -372,14 +372,21 @@ func _projector(p:Vector3,length:float):
 	var light:=Batch.new()
 	light.pipe(X*.397,X*.429,.286,BULB,10)
 	light.pool(X*.432+Y*.052,Vector2(.75,.56),Color(BULB,.369))
-	var foot:=Vector3(length,-p.y+.061,0)
+	# A harbour light sweeps both water and land. Feather the cone into
+	# the air instead of painting a floating pool at a fixed ground height.
+	var head:=X*.428
+	var foot:=Vector3(length,-p.y,0)
 	for s in [-1.,1.]:
-		var tip:Vector3=X*.428+Z*s*.231
+		var tip:Vector3=head+Z*s*.231
 		var edge:Vector3=foot+Z*s*(.38+.176*length)
-		light.quad(X*.423,tip,edge,foot,Color(BULB,.184))
-		for j in [-5,-4,-3]:
-			light.colors[j]=Color(BULB,.027)
-	light.pool(foot,Vector2(1.066+length*.111,1.016),Color(BULB,.412))
+		for j in 4:
+			var a:=.25*j
+			var z:=a+.25
+			light.quad(head.lerp(foot,a),tip.lerp(edge,a),tip.lerp(edge,z),head.lerp(foot,z),Color(BULB,0.))
+			# Batch.quad is ABC CDA. Match both copies of the centre seam.
+			light.colors[-6]=Color(BULB,.239*(1.-a))
+			light.colors[-1]=light.colors[-6]
+			light.colors[-2]=Color(BULB,.239*(1.-z))
 	pivot.add_child(light.finish("Sweep",true))
 
 func _beacon(p:Vector3):

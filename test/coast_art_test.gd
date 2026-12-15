@@ -242,12 +242,62 @@ func _civil(coast:Coast):
 	coast.tide([1.,0.,1.],1)
 	_check(coast.outfall_gates[1].position.y<lifted and coast.outfall_gates[2].position.y==lifted,"Pumping shuts the correct drain and preserves adjacent flow")
 
+# Trace through the actual deck mesh, including the turns on both south
+# landings. An unbroken handrail or a pump in a doorway blocks these runs.
+func _walks(coast:Coast):
+	var surface:=coast.fixed_surface.mesh.surface_get_arrays(0)
+	var points:PackedVector3Array=surface[Mesh.ARRAY_VERTEX]
+	points.append_array(coast.get_node("PierEdges").mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX])
+	var paths:=[
+		[Vector2(-8.68,-15.38),Vector2(5.41,-15.38)],
+		[Vector2(-15.87,15.17),Vector2(4.974,15.17)],
+		[Vector2(4.974,15.17),Vector2(19.65,12.66)],
+		[Vector2(19.65,12.66),Vector2(21.04,12.66)],
+		[Vector2(21.04,12.66),Vector2(21.04,7.56)]]
+	var height:=.512
+	var obstacles:=PackedVector3Array()
+	for i in range(0,points.size(),3):
+		var a:=points[i]
+		var b:=points[i+1]
+		var c:=points[i+2]
+		if absf(a.z)<6. or minf(minf(a.y,b.y),c.y)>height or maxf(maxf(a.y,b.y),c.y)<height:continue
+		obstacles.append(a)
+		obstacles.append(b)
+		obstacles.append(c)
+	for path in paths:
+		var step:Vector2=path[0].direction_to(path[1]).orthogonal()
+		for offset:float in [-.29,0.,.29]:
+			var a:=coast._at(path[0]+step*offset,height)
+			var b:=coast._at(path[1]+step*offset,height)
+			var hit=null
+			for i in range(0,obstacles.size(),3):
+				hit=Geometry3D.segment_intersects_triangle(a,b,obstacles[i],obstacles[i+1],obstacles[i+2])
+				if hit!=null:break
+			_check(hit==null,"Clear catwalk "+str(path)+" at "+str(offset)+", obstruction "+str(hit))
+	# Transparent edge vertices must agree across both faces of each
+	# worklight. A hard triangle appeared over the harbour during a sweep.
+	for lamp in coast.works.lamps:
+		var sweep:MeshInstance3D=lamp.get_node("Sweep")
+		var data:=sweep.mesh.surface_get_arrays(0)
+		var vertices:PackedVector3Array=data[Mesh.ARRAY_VERTEX]
+		var colors:PackedColorArray=data[Mesh.ARRAY_COLOR]
+		var seams:={}
+		var soft:=true
+		for i in vertices.size():
+			var p:=vertices[i]
+			if p.x<1.:continue
+			if absf(p.z)>.1 and colors[i].a>.004:soft=false
+			if seams.has(p) and seams[p]!=colors[i].a:soft=false
+			seams[p]=colors[i].a
+		_check(soft and seams.size()>=6,"No visible light seam or hard outer edge")
+
 func _run():
 	quit(1)
 	var coast:=Coast.new(MapDef.new(3))
 	root.add_child(coast)
 	_geometry(coast)
 	_civil(coast)
+	_walks(coast)
 	_visibility(coast)
 	_channels(coast)
 	_states(coast)

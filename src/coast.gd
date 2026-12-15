@@ -452,7 +452,7 @@ func _span(a:Vector3,z:Vector3):
 	var steps:=ceili(a.distance_to(z)/.358)
 	b.beam(a,z,.827,.233,BLACK)
 	for j in steps:
-		var p:=a.lerp(z,j/float(steps))
+		var p:=a.lerp(z,(j+.5)/steps)
 		var top:=p+Y*(.163+rng.randf_range(-.014,.008))
 		var tread:=STEEL.lerp(TIE,rng.randf_range(.0,.43)) if rng.randf()>.13 else COPPER
 		b.line(top+n*.389,top-n*.389,rng.randf_range(.258,.312),tread)
@@ -467,7 +467,18 @@ func _span(a:Vector3,z:Vector3):
 		b.beam(left,right,.112,.29,OXIDE)
 		_rail(left+Y*.119,right+Y*.119)
 
-func _landing(p:Vector3,w:float,d:float):
+	# A boot-height step down at both ends, including the quay by the lamp.
+	for end:Vector3 in [a,z]:
+		var inward:=a.direction_to(z) if end==z else z.direction_to(a)
+		b.beam(end-Y*.129,end-Y*.129+inward*.275,.78,.316,STEEL)
+		var lip:=end+Y*.035+inward*.23
+		b.line(lip+n*.365,lip-n*.365,.052,AMBER)
+
+# Keep the west/east handrail openings on the actual catwalk centre lines.
+# The seaward landing also has a north entry to the quay, clear of the lamp.
+func _landing(p:Vector3,west:float,east:float):
+	const w:=3.56
+	const d:=3.23
 	b.block(p-Y*.316,Vector3(w,.754,d),.253,INK)
 	b.block(p+Y*.047,Vector3(w+.166,.161,d+.146),.146,STEEL)
 	for side in [-1.,1.]:
@@ -477,7 +488,19 @@ func _landing(p:Vector3,w:float,d:float):
 			b.pipe(toe-Y*.758,toe+Y*.307,.159,BLACK)
 			b.pipe(toe+Y*.299,toe+Y*.387,.184,HARD)
 			b.pipe(toe+Y*.383,toe+Y*.482,.136,INK)
-		_rail(post-Z*(d*.5-.456)+Y*.118,post+Z*(d*.5-.456)+Y*.118)
+		var opening:=west if side<0. else east
+		var start:=post-Z*(d*.5-.456)+Y*.118
+		var finish:=post+Z*(d*.5-.456)+Y*.118
+		if is_inf(opening):
+			_rail(start,finish)
+		else:
+			var entry:=Vector3(post.x,start.y,opening)
+			_rail(start,entry-Z*.493)
+			_rail(entry+Z*.493,finish)
+
+func _walkways()->Array:
+	return [[Vector2(-6.85,-15.38),Vector2(3.648,-15.38)],
+			[Vector2(-14.02,15.17),Vector2(1.51,15.17)]]+map.rules.WALKS
 
 func _coffers():
 	# Keep the old armoured quays irregular, with a dry west approach
@@ -504,17 +527,22 @@ func _coffers():
 			if rng.randf()<.73:
 				var toe:=uv+normal*rng.randf_range(.29,.81)
 				_rock(_at(toe,-.885),rng.randf_range(.35,.72),rng.randf_range(.425,.773))
-	for pt in [Vector2(-8.4,-15.26),Vector2(5.28,-15.05),Vector2(-15.72,15.16),
-			Vector2(3.17,15.28),Vector2(21.04,12.45)]:
-		_landing(_at(pt,-.114),3.56,3.23)
-	_span(Vector3(-6.85,.121,-15.38),Vector3(3.648,.121,-15.38))
-	_span(Vector3(-14.02,.138,15.17),Vector3(1.51,.138,15.17))
-	for walk in map.rules.WALKS:
+	var walks:=_walkways()
+	_landing(Vector3(-8.4,-.114,-15.26),INF,walks[0][0].y)
+	_landing(Vector3(5.28,-.114,-15.05),walks[0][1].y,INF)
+	_landing(Vector3(-15.72,-.114,15.16),INF,walks[1][0].y)
+	_landing(Vector3(3.17,-.114,15.28),walks[1][1].y,walks[2][0].y)
+	_landing(Vector3(21.04,-.114,12.45),walks[2][1].y,INF)
+	for walk in walks:
 		_span(_at(walk[0],.138),_at(walk[1],.138))
-	for p in [Vector3(-15.32,0.,15.8),Vector3(3.73,0.,15.2),Vector3(-9.41,0.,-15.)]:
+	for p in [Vector3(-15.32,.014,15.99),Vector3(3.91,.014,16.09),Vector3(-9.18,.014,-14.59)]:
 		b.pump_motor(p)
-	for at in [Vector3(-7.56,0.,-14.258),Vector3(4.74,0.,-14.258),Vector3(2.85,0.,14.58)]:
-		var tip:Vector3=at+Z*signf(at.z)*2.39
+	# Outboard risers. The main passes under removable plates where the
+	# crew crosses it, leaving the full width between both rail openings.
+	for foot in [Vector3(-7.56,0.,-14.258),Vector3(4.74,0.,-14.258),Vector3(2.85,0.,14.58)]:
+		var at:=Vector3(foot.x,0.,signf(foot.z)*16.078)
+		var tip:=at+Z*signf(at.z)*.747
+		b.sleeve(foot,at,INK,OXIDE,.019)
 		Yard._turn(b,at,Y,[[-.81,.29],[.28,.29],[.35,.23],[.611,.22]],[INK,OXIDE,TURQUOISE])
 		Works.main(b,at+Y*.48,tip+Y*.48,.158,RUST)
 		b.pipe(tip-Y*1.42,tip+Y*.604,.204,STEEL)
