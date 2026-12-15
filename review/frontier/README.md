@@ -1,5 +1,7 @@
 # Beyond the weighbridge
 
+[Eight-stop source trial](../inland/) · [Regional shifts and balance](../inland/variety.md) · [Dispatch and depot sounds](../inland/feel/)
+
 **Keep one unit in the tank through wave ten.** The two desert branches hold water. Dry Dock 12 holds diesel for the tide pumps and The thaw line holds heating oil. They run separately from the Godot 4.7.2 source tree. No trial writes to Continue, Day or Night, or the campaign records. The four-stop Mac build stays unchanged pending hardware and grid review.
 
 [West yard corrections](../grid/) · [All native grid views](../logic/) · [Campaign and depot audio](../feel/audio/) · [Ledger controls and camera](../grid/desk/)

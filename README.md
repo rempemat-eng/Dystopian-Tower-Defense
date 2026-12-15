@@ -1,5 +1,7 @@
 # Dustline · The return draw
 
+[Eight-stop source trial](review/inland/) · [Regional shifts and balance](review/inland/variety.md) · [Dispatch and depot sounds](review/inland/feel/)
+
 A tower defense game about keeping water moving along Main 06. Leave a wreck in the road to stall the Haul Board convoy and earn more scrap. Pull it clear before a Picker hooks it or a heavy crushes it.
 
 ![Low Tide Works in play](review/roll/maps/coast/Wave.png)

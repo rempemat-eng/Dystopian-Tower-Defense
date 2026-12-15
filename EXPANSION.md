@@ -1,8 +1,12 @@
 # Main 06 · The return draw
 
-**In the game today.** The original four water stops keep their roads, bosses, records, Overtime, Day and Night rosters, Crew van and harbour ending. A water clear at Low Tide Works also opens the [fuel berth](review/receiving/README.md) at that same stop. [The Dry Road](review/dry/) is a separate ten-wave trial, off by default. The [canal and mill](review/frontier/) each have a ten-wave Duty, Dry shift, Overtime and a four-wave Back shift. [Dry Dock 12](review/frontier/dock/) and [The thaw line](review/frontier/thaw/) run fuel and heating oil watches with Duty, Dry shift and Overtime. The Runner, Bowser and Picker wear their coastal and winter fittings on those roads. All four proving shifts stay outside the campaign until the Mac and grid reviews. Medicine and wildlife are still proposals.
+**In the game today.** The original four water stops keep their roads, bosses, records, Overtime, Day and Night rosters, Crew van and harbour ending. A water clear at Low Tide Works also opens the [fuel berth](review/receiving/README.md) at that same stop. [The Dry Road](review/dry/) is a separate ten-wave trial, off by default. The [canal and mill](review/frontier/) each have a ten-wave Duty, Dry shift, Overtime and a four-wave Back shift. [Dry Dock 12](review/frontier/dock/) and [The thaw line](review/frontier/thaw/) run diesel and heating oil watches with Duty, Dry shift and Overtime. The Runner, Bowser and Picker wear their coastal and winter fittings on those roads. All four proving shifts stay outside the campaign until the Mac and grid reviews. Medicine and wildlife are still proposals.
 
-## Eight stops on one line · proposal under the Mac gate
+## Eight stops on one line · playable source trial
+
+[Open the survey and controls](review/inland/) · [Regional vehicles and footings](review/inland/kit.md) · [Second call](review/inland/variety.md)
+
+The eight-watch survey runs with `godot -s test/frontier/line/play.gd` after import. On any of the four new roads press **K** before hiring to try a separate four-wave assignment. The Stand scale bleeds a Skin cart in the dry country. At the berth the Mooring post folds a Pontoon van’s floats. In the north the Gritter reaches an Ice runner inside the steam. Each assignment has two fitting paths and a service goal. Local chimes signal dispatch and clearance. A physical float and a receipt show the cost of an arrival.
 
 The water main takes the long way through five desert stops. Out at the harbour the last water watch has to keep the sea out before the crew can save the diesel that moves a ship north. The winter boiler houses need heating oil by first light. Each town hands over a working service to the next.
 

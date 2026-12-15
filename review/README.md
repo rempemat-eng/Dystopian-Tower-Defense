@@ -1,5 +1,7 @@
 # Dustline · Main 06 field review
 
+[Eight-stop source trial](inland/) · [Regional shifts and balance](inland/variety.md) · [Dispatch and depot sounds](inland/feel/)
+
 ## Current development build
 
 [Latest inspection](inspection/) · [Live vehicle readout](inspection/Bowser.png) · [Crews at Play zoom](inspection/crews/) · [Flying and towing](inspection/fleet/) · [Roads and footings](inspection/roads/) · [Yard surveys](inspection/works/)

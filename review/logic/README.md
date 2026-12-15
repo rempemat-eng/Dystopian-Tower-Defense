@@ -2,7 +2,7 @@
 
 ## Proving shifts
 
-All four proving shifts use the same 120-pixel cells as the campaign. See [the corrected west yards](../grid/) for the latest mill and lock comparisons. Inspect one frozen Standard dispatch at 35° per stop. Each folder has Fit and the four 165% corners with and without the HUD. Each pair comes directly from the 1920 × 1080 game viewport. The four `Frame.json` records give per-view actor cells, checksums, bounds in the 1280 × 720 layout and the occupied road sections.
+All four proving shifts use the same 120-pixel cells as the campaign. See [the eight-stop trial](../inland/) for the connected mill yard, lock hardware, quay ladders, snow returns, installed crew fittings and stock gauges. [The earlier west yards](../grid/) are retained for comparison. Inspect one frozen Standard dispatch at 35° per stop. Each folder has Fit and the four 165% corners with and without the HUD. Each pair comes directly from the 1920 × 1080 game viewport. The four `Frame.json` records give per-view actor cells, checksums, bounds in the 1280 × 720 layout and the occupied road sections.
 
 | Map and order | Wave ten clock | Ground traffic at the shutter |
 |---|---:|---|
