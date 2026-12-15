@@ -78,7 +78,7 @@ static func install(path:String,rotate:bool,reset:bool)->bool:
 	# over the fallback. A reset writes an empty fallback as well.
 	if folder.rename(name+".pending",name+".new")!=OK:return false
 	if reset:
-		if folder.copy(name+".new",name+".pending")!=OK:return false
+		if folder.copy(path+".new",path+".pending")!=OK:return false
 		if version(path+".pending")!=version(path+".new"):return false
 		if folder.rename(name+".pending",name+".old")!=OK:return false
 	elif rotate and folder.rename(name,name+".old")!=OK:return false

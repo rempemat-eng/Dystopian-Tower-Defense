@@ -1,0 +1,191 @@
+extends SceneTree
+## Complete a season on temporary receipts. A simulated outcome isolates the
+## station's validation from the vehicle balance and map objectives.
+const Book=preload("res://test/frontier/line/book.gd")
+const Profile=preload("res://src/profile.gd")
+const PREVIOUS:=["deadwater","limekiln","canal","mill","salt","coast","dock","thaw"]
+const EXT:=["",".old",".new",".pending"]
+class Log extends Book:
+	func _path()->String:return "user://stamps-%d.cfg"%OS.get_process_id()
+	func _legacy_path()->String:return "user://previous-%d.cfg"%OS.get_process_id()
+
+class Duty:
+	var map:={}
+	var reserve_id:String
+	var mode:int
+	var rating:int
+	var water:int
+	var wave:=10
+	var waves:=[]
+	var phase:="won"
+	var overtime:=false
+	var challenge:=false
+	func _init(index:int,difficulty:int,stars:int,stock:int,extra:=false):
+		map.id=Book.IDS[index]
+		reserve_id=Book.STOCK[index]
+		mode=difficulty
+		rating=stars
+		water=stock
+		waves.resize(10)
+		challenge=extra
+	func run_summary()->Dictionary:return {"stars":rating}
+
+var count:=0
+var failed:=0
+var target:=Log.new(false)._path()
+var legacy:=Log.new(false)._legacy_path()
+var folder:=DirAccess.open("user://")
+
+func expect(ok:bool,note:String):
+	count+=1
+	if not ok:
+		failed+=1
+		push_error(note)
+
+func clean():
+	for path in [target,legacy]:
+		for suffix in EXT:
+			if FileAccess.file_exists(path+suffix):
+				expect(folder.remove((path+suffix).get_file())==OK,"Clean private copy")
+
+func prior(index:int,file:String):
+	var data:=ConfigFile.new()
+	data.set_value("line","edition",1)
+	for i in index:
+		data.set_value(PREVIOUS[i],"Standard",Vector2i(2,8+i))
+	expect(data.save(file)==OK,"Construct original regional stamp book")
+
+func migration():
+	for n in 9:
+		prior(n,legacy)
+		var sheet:=Log.new()
+		expect(sheet.results.size()==n and sheet.total()==n*2,"All original ratings at %d"%n)
+		for i in 8:
+			var slot:=Book.IDS.find(PREVIOUS[i])
+			var expected:=Vector2i(2,8+i) if i<n else Vector2i.ZERO
+			expect(sheet.best(slot,1)==expected,"Mapped by name "+PREVIOUS[i])
+			if i<n:expect(sheet.available(slot) and sheet.taught(PREVIOUS[i]),"Earlier duties remain open")
+		if n==3:
+			expect(sheet.first_open()==2 and sheet.available(4) and sheet.available(5),"Salt is next and the canal clear still opens the mill")
+			expect(not sheet.available(3) and not sheet.available(6),"No extra completions")
+			expect(sheet.loadout(5)==Book.DEFAULTS[5],"The bypass can still supply its local crews")
+		expect(not FileAccess.file_exists(target),"Reading the survey does not rewrite it")
+	prior(3,legacy)
+	var original:=FileAccess.get_sha256(legacy)
+	var sheet:=Log.new()
+	var old:=Profile.new("")
+	var row:=func(stars:int,stock:int):return {"wins":2,"stars":stars,"best_water":stock}
+	var data:={"version":10,"met":["v:bike","t:repeater","retired"],"challenge_wins":{"deadwater":21},
+		"lessons":{"deadwater":true,"salt":true},"records":[
+		[null,row.call(1,20),row.call(2,8)],[null,row.call(3,15)],[],[row.call(2,10)]]}
+	old._load_progress(data,["deadwater","limekiln","salt","coast"])
+	expect(sheet.import_profile(old),"Join the campaign and original line")
+	expect(sheet.best(0,1)==Vector2i(2,8) and sheet.best(0,2)==Vector2i(2,8),"Better surveyed run retained alongside Drought")
+	expect(sheet.best(1,1)==Vector2i(3,15),"Higher campaign rating replaces a lower survey")
+	expect(sheet.best(3,0)==Vector2i(2,10) and sheet.best(4,1)==Vector2i(2,10),"Non-contiguous coast and canal clears retained")
+	expect(sheet.earned()==4+1+7+8+5+6+2,"Overlapping score and old challenge wins credited once")
+	expect(sheet.taught("salt") and sheet.met.size()==2 and sheet.met.has("t:repeater"),"Carry known fields and lessons")
+	expect(FileAccess.get_sha256(legacy)==original,"The retired book stays untouched")
+	var reopened:=Log.new()
+	expect(not reopened.import_profile(old) and reopened._snapshot()==sheet._snapshot(),"Repeated boot cannot re-credit")
+	expect(reopened.buy("bell",0) and reopened.active.get("bell")==0,"Use a migrated mill issue")
+	expect(reopened.reset_line(),"Clear the main line")
+	expect(not sheet.buy("comb",0),"A stale book cannot undo reset")
+	for suffix in ["",".old"]:
+		var check:=Log.new(false)
+		expect(check._load(target+suffix) and check.imported and check.results.is_empty(),"Both reset files are empty")
+	var bad:=FileAccess.open(target,FileAccess.WRITE)
+	bad.store_string("partial")
+	bad.close()
+	reopened=Log.new()
+	expect(reopened.warning!="" and reopened.earned()==0 and not reopened.import_profile(old),"A failed primary after reset never restores earlier clears")
+	expect(FileAccess.get_sha256(legacy)==original,"Reset leaves source book in place")
+	clean()
+	for ext in [".old",".new"]:
+		prior(3,legacy+ext)
+		var recovered:=Log.new()
+		expect(recovered.cleared(4) and recovered.warning!="","Recover a displaced old book "+ext)
+		clean()
+
+func accounting():
+	var book:=Log.new()
+	expect(book.capacity(0)==4 and book.unlocked_jobs()==["repeater","comb","mortar","winch"],"Four initial crews")
+	expect(book.loadout(0)==book.unlocked_jobs() and book.loadout(1).is_empty(),"First crew list")
+	expect(book.assign(0,["comb","repeater","winch","mortar"]),"Reorder the four starters")
+	expect(not book.assign(0,["comb","repeater","winch","pitch"]),"A locked substitution fails")
+	expect(not book.assign(0,["comb","comb","winch","mortar"]),"A repeated crew cannot fill a slot")
+	expect(not book.assign(0,["comb","mortar"]),"No half-empty orders")
+	expect(not book.teach("thaw") and book.teach("deadwater") and not book.teach("deadwater"),"Lesson once on an open site")
+	expect(book.learn(["v:bike","v:bike","t:comb"]) and not book.learn(["v:bike"]),"Guide discoveries are a set")
+	expect(not book.learn(["v:chief","v:imaginary"]) and not book.met.has("v:chief"),"Reject a mixed invalid discovery atomically")
+	expect(book.learn(["v:chief","v:breaker","v:draw"]),"Revised dispatch keys")
+	var fake:=Duty.new(0,1,3,10,true)
+	expect(not book.stamp(0,fake),"A challenge cannot open a new stop")
+	fake.challenge=false
+	var invalid:={"mode":4,"water":21,"phase":"lost","overtime":true,"wave":9,"reserve_id":"fuel","rating":4}
+	for key in invalid:
+		var original=fake.get(key)
+		fake.set(key,invalid[key])
+		expect(not book.stamp(0,fake),"Invalid result "+key)
+		fake.set(key,original)
+	expect(not book.stamp(1,Duty.new(1,1,3,20)) and not book.stamp(0,Duty.new(1,1,3,20)),"Locked and wrong map")
+	expect(book.stamp(0,Duty.new(0,1,1,9)) and book.balance()==3,"Initial Standard pay")
+	expect(book.capacity(0)==5 and book.loadout(0)==["comb","repeater","winch","mortar","pitch"],"Append a fifth slot without shuffling")
+	expect(book.stamp(0,Duty.new(0,1,1,10)) and book.balance()==4,"Crossing half stock pays the difference")
+	expect(book.stamp(0,Duty.new(0,1,1,18)) and book.balance()==4,"Better stock within one band does not pay twice")
+	expect(not book.stamp(0,Duty.new(0,1,1,18)) and not book.stamp(0,Duty.new(0,1,1,17)),"No repeated or worse result")
+	expect(book.stamp(0,Duty.new(0,1,2,5)) and book.balance()==5,"Rating outranks the stock bonus")
+	expect(book.stamp(0,Duty.new(0,2,2,7)) and book.balance()==11,"Drought has its own receipt")
+	expect(book.stamp(0,Duty.new(0,2,2,8)) and book.balance()==12,"Half of fifteen rounds up")
+	expect(book.stamp(0,Duty.new(0,2,0,9,true)) and book.balance()==14,"Challenge pays once")
+	expect(not book.stamp(0,Duty.new(0,0,0,20,true)) and book.balance()==14,"Changing mode does not repeat a challenge")
+	expect(book.stars(0)==2 and book.total()==2,"Line stars count only the best result")
+	expect(not book.buy("sight",0) and not book.buy("comb",2) and not book.buy("comb",4),"Open issue and previous fitting required")
+	expect(book.buy("comb",3) and book.buy("comb",0) and not book.buy("comb",3),"Independent first ranks")
+	expect(book.active=={"comb":0} and book.balance()==12,"Purchases replace the fitted node")
+	expect(book.fit("comb",3) and not book.fit("comb",4) and book.balance()==12,"Free refit of a purchased option only")
+	expect(book.fit("comb",-1) and book.active.is_empty() and book.balance()==12,"Factory setting leaves the purchases on file")
+	expect(book.buy("comb",4) and book.buy("comb",5),"Second branch needs no first-branch capstone")
+	var copy:=Log.new()
+	expect(copy.warning=="" and copy._snapshot()==book._snapshot(),"Load memberships, receipts, rosters and fitted practices together")
+	expect(copy.reset_skills() and copy.active.is_empty() and copy.ranks.is_empty() and copy.balance()==14,"Return all spent stamps")
+	expect(copy.results==book.results and copy.met==book.met and copy.lessons==book.lessons and copy.rosters==book.rosters,"Training reset preserves every other page")
+	expect(Log.new()._snapshot()==copy._snapshot(),"Refund persisted")
+	expect(not copy.buy("unknown",0) and not copy.buy("comb",-1) and not copy.fit("comb",6),"Wrong identifiers never spend")
+	clean()
+
+func season():
+	var book:=Log.new(false)
+	for i in 8:
+		var expect_crew:=[]
+		for key in Book.ISSUE:
+			if Book.ISSUE[key]<=i:expect_crew.append(key)
+		expect(book.unlocked_jobs()==expect_crew,"Issue list "+Book.NAMES[i])
+		expect(book.loadout(i)==Book.DEFAULTS[i].slice(0,book.capacity(i)),"First-time order "+Book.NAMES[i])
+		for mode in 3:
+			expect(book.stamp(i,Duty.new(i,mode,3,15)),"Final duty "+Book.NAMES[i])
+		expect(book.stamp(i,Duty.new(i,1,0,11,true)),"First challenge "+Book.NAMES[i])
+	expect(book.earned()==208 and book.total()==24,"All possible receipts")
+	for job in Book.ISSUE:
+		for node in [0,3,4,1,2,5]:
+			var before:=book.balance()
+			expect(book.buy(job,node) and book.active[job]==node and before-book.balance()==book.cost(node),"Rank %s %d"%[job,node])
+		var team:=book.loadout(0)
+		if job not in team:team[-1]=job
+		expect(book.assign(0,team) and job in book.loadout(0),"Return to the Pass with "+job)
+		team.clear()
+		expect(book.loadout(0).size()==5,"No alias into assigned roster")
+	expect(book.balance()==18 and book.ranks.size()==19,"190 stamps worth of training available from 208")
+	expect(book.reset_line() and not book.taught("deadwater") and book.earned()==0 and book.unlocked_jobs().size()==4 and book.rosters.is_empty(),"Line reset clears all progress")
+
+func _initialize():
+	for path in [target,legacy]:
+		for suffix in EXT:
+			if FileAccess.file_exists(path+suffix) or DirAccess.dir_exists_absolute(path+suffix):
+				quit(2)
+				return
+	migration()
+	accounting()
+	season()
+	print("Line progress: %d checks, %d failed"%[count,failed])
+	quit(1 if failed else 0)

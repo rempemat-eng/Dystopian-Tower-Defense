@@ -175,7 +175,7 @@ func _commit(before:Dictionary,reset:=false,keep_result:=false)->bool:
 		warning="Route held in memory. Could not write the route book."
 		return true
 	_apply(before)
-	warning="Trial book unchanged. Could not save."
+	warning="Route book unchanged. Could not save."
 	return false
 
 func cleared(index:int)->bool:
