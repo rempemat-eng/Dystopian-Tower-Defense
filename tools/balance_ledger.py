@@ -84,9 +84,7 @@ class Run:
         require((len(self.waves)==10 or not self.won) and 1<=len(self.waves)<=10,key+" missing waves")
         require(self.won==(1<=self.stars<=3),key+" bad stars")
         require(len(self.slots)==(5 if self.stop<2 else 6) and len(set(self.slots))==len(self.slots),key+" bad slots")
-        require(self.transfer==(self.name=="Plate" and self.stop==0),key+" unexpected transfer")
-        if self.transfer:
-            require("flak" in self.slots,key+" missing Cloudburst")
+        require(not self.transfer,key+" should be available before any clears")
         require(self.earned+ISSUE+self.ledger["sales"]-self.ledger["spent"]-self.ledger["repairs"]==self.scrap,key+" scrap failed to reconcile")
         self.wave_rows = []
         prev, paid_left = self.start,self.paid
@@ -176,8 +174,10 @@ def describe(stop,groups):
     active=[r for r in runs if r.active]
     no_blast=[r.order for r in clears if "mortar" not in r.final]
     if stop==0:
-        local=[r for r in clears if not r.transfer]
-        note=f"Crews issued at the Pass accounted for {len(local)} of the six Standard clears. Plate† sold the gate Ratchet and brought Cloudburst back from Limekiln Cut."
+        air=[r.name for r in clears if "repeater" not in r.final]
+        note="At the Pass, six local crews compete for five slots."
+        if air:
+            note+=f" {group_list(air)} sold the gate Ratchet and assigned Cloudburst to cover the two approaches."
     elif stop==1:
         note="Prism sells the gate Ratchet and puts Cloudburst over the scale. The two approaches still matter on the last wave, when a second pair of Gliders follows the Kiln rake."
     elif stop==2:
@@ -221,7 +221,7 @@ def report(groups):
     lines+=grid(["Stop",*MODES,"Water","Spare scrap","Salvage"],summary)
     lines.extend(["## Reading a shift","",
                   "- **Bold orders** make decisions during waves, including salvage, Spillway calls, local equipment, late purchases and depot repairs. Passive orders shop only between waves. Relief starts the road crew automatically. Salt’s freight guard can clear loose loads even on passive orders.",
-                  "- **† Plate is a replay transfer.** All other loadouts are available on a first visit. A signed-out crew may stay unused. The gate Ratchet starts on the road even without a slot.",
+                  "- **Every order uses local crews.** A signed-out crew may stay unused. The gate Ratchet starts on the road even without a slot.",
                   "- Each wave cell gives **water / scrap** at the end of that wave, after any clear bonus and collections. A loss includes the last partial wave. A dash marks a wave the run never reached. Stars show the final rating.",
                   "- **Paid** is water spent on the Spillway. **Leaked** is water actually lost to vehicles, capped at the amount remaining. **Fixed** is water bought back at the depot. Opening water − paid − leaked + fixed gives the final reserve.",
                   "- Relief and Standard start with 20 water, Drought with 15. Relief gives one free spill per run. Every order starts with 160 scrap. Each repair restores one water and costs 80, then 125, then 180 scrap.",

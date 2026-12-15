@@ -54,6 +54,7 @@ func _initialize():
 	g.step(3.)
 	check(g.wrecks.size()==1 and g.wrecks[0].reeling==-1,"Selling releases the reel")
 	var traffic:String=Game.WAVES[8].formation
-	check(traffic.count("k")<=14 and not "kkkkkk" in traffic and "cc" in traffic,"Mixed ground pressure replaces the three flights of seven")
+	check(traffic.count("k")==8 and not "kkk" in traffic and "cc" in traffic,"Dust ceiling mixes three flights with moving ground traffic")
+	check(not "kkk" in Game.WAVES[7].formation,"No four-wing cluster on the previous dispatch")
 	print("Reels: %d checks, %d failed"%[passed+failed,failed])
 	quit(1 if failed else 0)

@@ -10,6 +10,8 @@ func _initialize():
 	quit(1)
 	var on_target:=0
 	var before_repairs:=0
+	var sold_gate:=0
+	var mixes:={}
 	for name in Matrix.PASSIVE[0]+["Bowl"]+Matrix.ACTIVE[0]:
 		var active:bool=name not in Matrix.PASSIVE[0]
 		var d:=Defense.new(name,active)
@@ -18,19 +20,28 @@ func _initialize():
 		var l:=g.ledger
 		var gross:int=Game.START_SCRAP+l.bounty+l.salvage+l.waves+l.tags
 		print(name," ",d.logs," ",g.phase," ",l," spills ",d.spills)
-		check(d.signed_out and d.transferred==(name=="Plate"),name+" runs with the advertised crew access")
+		check(d.signed_out and not d.transferred,name+" runs with the advertised crew access")
 		check(gross+l.sales-l.spent-l.repairs==g.scrap,name+" reconciles to the last nut")
 		check(d.logs.all(func(row):return row[7]<150),name+" no stalled convoy")
 		if name=="Bowl":
 			check(g.phase=="lost" and l.salvage>500,"Clustering at the pump leaves the reservoir undefended despite active salvage")
 		elif active:
+			var roster:Array=g.towers.map(func(t):return t.type)
+			roster.sort()
+			var mix:=" ".join(roster)
+			check(not mixes.has(mix),name+" distinct crews, even before refits")
+			mixes[mix]=true
+			check(roster.count("repeater")<=2,name+" no more than two Ratchets, including the gate")
+			if "repeater" not in roster:
+				check("flak" in roster and l.sales==Game.stats("repeater",1).refund,name+" sells the gate and buys local air cover")
+				sold_gate+=1
 			var regions:={}
 			for t in g.towers:
 				regions[0 if t.x< -5 else (1 if t.x<5 else 2)]=true
 			if name=="Plate":
 				check(not regions.has(0) and regions.has(1) and regions.has(2)
 					and not g.towers.any(func(t):return t.type=="repeater")
-					and g.towers.any(func(t):return t.type=="flak"),"Replay sells the starter and transfers a Cloudburst")
+					and g.towers.any(func(t):return t.type=="flak"),"Plate concentrates on the crossing and east bank with local Cloudburst")
 			else:
 				check(regions.size()==3,name+" covers the pump, the crossing and the reservoir")
 			check(g.phase=="won" and d.elapsed>=720 and d.elapsed<=900,name+" clears in 12 to 15 minutes")
@@ -41,9 +52,10 @@ func _initialize():
 			if defended>=5 and defended<=12:before_repairs+=1
 			check(defended>=5 and defended<=14,name+" survives without relying on purchases to cover a leak")
 			if name=="Tow":
-				check(g.run_summary().best.type=="winch","Recovery can outscore the east cut Stovepipe")
+				check(g.towers.filter(func(t):return t.type=="winch").size()==2,"Recovery has a separate line on each crossing approach")
 				check(d.reels*5>=g.pickups.saved,"Recovery crews reel at least one in five saved loads while holding traffic")
 			if name=="Yard":
+				check(g.run_summary().best.type=="winch","Recovery can outscore both junction crews on the direct-hit line")
 				check(not g.towers.any(func(t):return t.type=="mortar")
 					and d.logs.slice(7).any(func(row):return row[5].has("buggy") or row[5].has("crawler")),
 					"Ground pressure tests the direct-hit line without Stovepipe")
@@ -63,6 +75,7 @@ func _initialize():
 	recovery.run()
 	check(recovery.g.phase=="won" and recovery.reels+recovery.swept>=12,"Road crew and Tow hook clear a dozen routine loads together")
 	check(recovery.reels>0 and recovery.swept>0 and recovery.g.pickups.saved>recovery.reels+recovery.swept,"Contested decisions still reach the player")
+	check(sold_gate>=2,"Two local lines clear with no Ratchet")
 	check(before_repairs>=5,"At least five defences hold 5–12 water before the repair bill")
 	check(on_target>=4,"Four or more different active orders finish with 5–12 water")
 	print("Balance: %d checks, %d failed"%[checks,failed])

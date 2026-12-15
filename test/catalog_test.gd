@@ -178,6 +178,7 @@ func run():
 	check(book.entries["b:comb:1"].stats[-1][1]=="4 / 1 heavy" and book.entries["b:comb:0"].stats[-1][1]=="4 / 5","Only Axle stop spends its whole strip on one heavy")
 	check("0.32 s" in book.entries["t:mortar"].text and "reel on" in book.entries["b:winch:1"].tip,"Cover and reel limits on the issued cards")
 	check("shared" in book.entries["b:rack:1"].tip and "second hit" in book.entries["b:rack:1"].text,"Call box has one shared interruption")
+	check("Pass" in book.entries["t:flak"].tag and "Cut" in book.entries["t:pitch"].tag,"Air cover and the kiln crews are issued at separate stops")
 	var safety:Dictionary=book.entries["b:winch:0"]
 	check("Safety cable" in safety.text and "1.5 s" in safety.tip and "Quick winch" in book.entries["t:winch"].tip,"Account for the workshop on both winch controls")
 	for scale in [90,100,115]:
