@@ -161,7 +161,7 @@ func workshop(t:Dictionary):
 	else:_register_icon(index,Vector2(38,681),42)
 	var title_text:String=spec.name.to_upper()+"    /    L%d"%t.level
 	label(70,671,title_text,fit_size(title_text,heavy,18,177),CHALK,-1,heavy)
-	label(70,687,"%.1f m    •    %.2f/s"%[t.range,t.rate],15,IVORY)
+	label(70,687,"%s    •    %.2f/s"%[reach_text(t.range),t.rate],15,IVORY)
 	if t.type=="comb":label(70,708,strip_state(t),15,GOLD,177)
 	else:
 		_key("priority",Rect2(70,691,174,23),GOLD)

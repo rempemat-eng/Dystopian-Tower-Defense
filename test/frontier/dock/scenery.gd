@@ -725,7 +725,7 @@ func sync_local(g,time:float):
 		hardware.clear()
 		arrival=-99.
 		last_stock=g.water
-	if g.water<last_stock:arrival=time
+	if raided(g,last_stock):arrival=time
 	last_stock=g.water
 	fuel.scale.y=maxf(.001,float(g.water)/g.starting_water())
 	alarm.visible=time-arrival<.88

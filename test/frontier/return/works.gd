@@ -1,6 +1,7 @@
 extends RefCounted
 ## One articulated fitting per live participant. Release on sale, unload
 ## or restart, including a level change which replaces the frame.
+const Duty=preload("res://test/frontier/return/duty.gd")
 var fixtures:={}
 var kit:Script
 var latch:={}
@@ -10,7 +11,7 @@ func reset():
 	latch.clear()
 
 func post_model(job:String)->Node3D:
-	return kit.model("picker" if job=="sorter" else job,1,-1)
+	return kit.model(Duty.EXTRA[job],1,-1)
 
 func post_yaw(map,foot:Vector2)->float:
 	var near:=Vector2.INF
@@ -31,7 +32,7 @@ func sync(host,g,now:float,tier:int):
 			fixtures[id].free()
 			fixtures.erase(id)
 		if not fixtures.has(id):
-			var frame:Node3D=kit.model("picker" if a.type=="sorter" else a.type,maxi(1,level),a.get("branch",-1))
+			var frame:Node3D=kit.model(Duty.EXTRA.get(a.type,a.type),maxi(1,level),a.get("branch",-1))
 			frame.set_meta("revision",level)
 			host.add_child(frame)
 			fixtures[id]=frame

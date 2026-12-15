@@ -359,6 +359,10 @@ class Desk extends Node:
 		check(port.back and port.guide,"Local guide consumes the switch")
 		key(KEY_H)
 		await redraw()
+		button(KEY_5)
+		var original: String="gang" if site=="canal" else "bell"
+		check(port.chosen==original,"The original local post remains in the short book")
+		stake_out(original,port.g.map.sites[1 if site=="canal" else 2])
 		button(KEY_6)
 		check(port.chosen==title,"Back shift position six")
 		var post: Vector2=port.g.map.sites[3 if site=="canal" else 1]
@@ -380,7 +384,58 @@ class Desk extends Node:
 		check(not port.back and port.g.waves.size()==10 and not title in port.g.tower_types(),
 			"Keyboard restores the original crews and ten waves")
 
+	func aiming() -> void:
+		var g: Game=port.g
+		key(KEY_SPACE)
+		key(KEY_W)
+		var water:=g.water
+		var drain: Vector2=g.map.road[g.map.SPILL_SITES[0]]
+		check(port.spill_refusal(Vector2(51.,0.)) and not port.spill_refusal(drain),
+			"Dirt is refused and a marked drain works")
+		if site=="dock":
+			var deck:=Vector2(-10.,2.15)
+			check("deck" in port.spill_refusal(deck),"The deck explains why it cannot be washed")
+			press(Map.screen(deck))
+			check(g.charged and port.chosen=="spill" and g.water==water,"A deck click preserves the order")
+		press(Map.screen(drain+Vector2(.16,.05)))
+		port.tick(0.)
+		check(g.spill and Vector2(g.spill.x,g.spill.z)==drain and g.spill.radius==g.spill_radius(true) and
+			g.water==water-1,"The drain snaps and spends one reserve unit")
+		var scenery=port.rigs.scenery
+		if site=="dock":check(not scenery.alarm.visible,"No fuel alarm for a pump cost")
+		if site=="canal":check(not scenery.lens.visible,"No water alarm for a pump cost")
+		if site=="thaw":check(scenery.warning==0.,"No oil alarm for a pump cost")
+		finish()
+		key(KEY_SPACE)
+		key(KEY_W)
+		check(port.chosen=="spill","Choose the next discharge")
+		finish()
+		check(port.chosen.is_empty() and g.phase=="build" and g.charged,
+			"Aim cancels cleanly when the last raider leaves")
+		restart()
+
+	func cart() -> void:
+		var g: Game=port.g
+		key(KEY_SPACE)
+		var w: Dictionary=g.rules._load(g,g.map.distances[68])
+		w.tail=true
+		var start:=Vector2(w.x,w.z)
+		port.goto(start,3.)
+		port.tick(0.)
+		port.elapsed+=.6
+		port.tick(0.)
+		var body: Dictionary=port.rigs.scenery.wreck_view(w)
+		var aim:=Map.actor(body)
+		check(aim.distance_to(Map.actor(w))>22 and port.wreck_at(aim)==w,
+			"Clicking the actual cart follows its sideways roll at maximum zoom")
+		check(port.wreck_at(aim+Vector2(21.,20.))==w,"Far corner of the local scrap receipt")
+		press(aim)
+		check(not g.wrecks and g.ledger.salvage==w.value,"A rolled cart is collected once")
+		restart()
+
 	func results() -> void:
+		aiming()
+		if site=="canal":cart()
 		port.g.wave = 10
 		key(KEY_SPACE)
 		finish()
@@ -395,9 +450,18 @@ class Desk extends Node:
 		key(KEY_SPACE)
 		var raider := g._make_enemy(g.convoy.b, 1)
 		raider.distance = g.map.distances.back()
+		# A second truck exits in this same tick with a load. It gets no
+		# more stock, but its scrap must remain in the final accounting.
+		g._kill(g._make_enemy(g.convoy.h, 1))
+		var haul: Dictionary=g.wrecks.back()
+		var picker:=g._make_enemy(g.convoy.s, 1)
+		picker.tow=haul.id
+		picker.distance=g.map.distances.back()
 		g._departures()
 		port.tick(Game.TICK)
 		check(port.board.showing_breach() and port.board._fatal.amount==1,"Debit before result")
+		check(port.board._fatal.stolen==haul.value and port.board._fatal.unit!=g.last_leak and
+			("%d scrap stolen"%haul.value) in port.board.loss_reason(),"A later tow records its loss without replacing the decisive vehicle")
 		check(g.water == 0 and g.phase == "lost" and port.last_cue == port.elapsed, "Final leak on the clock")
 		check(port.audio._gate.playing and not port.audio._horn_wait and port.audio._dispatch.stream == port.audio._clips.lost,
 			"Defeat keeps the debit and clears its siren")

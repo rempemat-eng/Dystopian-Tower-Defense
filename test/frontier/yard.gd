@@ -13,6 +13,7 @@ const Ochre:=Color("e4ac58")
 const Jade:=Color("85c4b5")
 const Rust:=Color("f18c69")
 const HD:=Vector2i(1920,1080)
+const LOCAL_TOOL:=Rect2(9,53,251,33)
 
 class Stage extends "res://src/line_rigs.gd":
 	const Issue=preload("res://test/frontier/regions/issue.gd")
@@ -263,15 +264,14 @@ func tick(dt:float):
 	elapsed+=dt
 	if old!=g.phase:
 		Books.advance(g)
+		if chosen=="spill" or g.phase!="build":_cancel()
 	show_step(dt)
 	if old!=g.phase:
 		if g.phase=="build":
 			receipt=earned()-gross
 			announcement=1.95
 			sound("clear")
-		else:
-			_cancel()
-			sound(g.phase)
+		else:sound(g.phase)
 
 func sound(cue:String):
 	if audio:audio.play(cue)
@@ -290,21 +290,23 @@ func show_step(dt:float):
 			ev.keep={"repeater":.14,"comb":.22,"mortar":.42,"winch":.32,"sight":.16,"rack":.32}.get(ev.type,.23) if ev.kind=="shot" else (.38 if ev.kind=="impact" else .75)
 			ev.duration=ev.keep
 			slips.append(ev)
-		if ev.kind=="leak" and ev.get("lost",ev.value):
-			last_cue=elapsed
-			board.pressure_loss(ev.get("lost",ev.value),ev.get("unit","Raider"),ev.get("stolen",0))
-			say(board.breach_receipt()+"    /    %d left"%g.water)
+		if ev.kind=="leak":
+			var debit:int=ev.get("lost",ev.value)
+			board.pressure_loss(debit,ev.get("unit","Raider"),ev.get("forfeit",0))
+			if debit:
+				last_cue=elapsed
+				say(board.breach_receipt()+"    /    %d left"%g.water)
 		if ev.kind=="salvage" and (last_cue<0 or elapsed-last_cue>1.1):say("Salvaged    +%d scrap"%ev.value)
-	g.events.clear()
 	rigs.sync(g,elapsed)
 	rigs.scenery.sync_local(g,elapsed)
+	g.events.clear()
 	if back:fittings.sync(rigs.world,g,elapsed,preset)
 	rigs.survey(g.tower_at(selected),false)
 	update_survey()
 	board.queue_redraw()
 
 func over_ground()->bool:
-	if hold or guide or not Rect2(0,52,1280,568).has_point(cursor):return false
+	if hold or guide or LOCAL_TOOL.has_point(cursor) or not Rect2(0,52,1280,568).has_point(cursor):return false
 	for hit in buttons:
 		if hit[0].has_point(cursor):return false
 	return true
@@ -322,7 +324,7 @@ func update_survey():
 	var valid:=not job.is_empty() and not refusal(point)
 	var standard:=job in Game.TYPES
 	rigs.preview(job if standard else "",at,valid,g.comb_site(at) if job=="comb" else {})
-	rigs.mark_post(fittings if back else rigs.scenery,g.map,"" if standard else job,at,valid)
+	rigs.mark_post(fittings if job in Duty.EXTRA else rigs.scenery,g.map,"" if standard else job,at,valid)
 
 func say(msg:String):
 	note=msg
@@ -457,11 +459,30 @@ func key(code:int):
 func paint(kind:String,t:Dictionary):
 	g.events.append({"kind":kind,"x":t.x,"z":t.z,"value":0})
 
+func wreck_at(point:Vector2)->Dictionary:
+	var best:={}
+	var distance:=INF
+	for w in g.wrecks:
+		var view:Dictionary=rigs.scenery.wreck_view(w)
+		var offset:=point-Map.actor(view)
+		var score:=Map.wreck_score(view,offset)
+		# The local ticket is wider and slightly lower than the route stamp.
+		if Rect2(-14,2,37,20).has_point(offset):score=offset.length_squared()
+		if score<distance:
+			distance=score
+			best=w
+	return best
+
+func spill_refusal(point:Vector2)->String:
+	if g.water<=g.spill_cost():return "Keep the last "+unit()+" in reserve"
+	if not g.map.spill_site(point):return "Choose a road or drain"
+	return ""
+
 func click(at:Vector2):
 	note=""
 	if chosen=="spill":
 		if g.use_spill(at):_cancel()
-		else:say("Choose a road during a wave while charged")
+		else:say(spill_refusal(at))
 		return
 	if chosen:
 		if g.build(at,chosen):
@@ -471,10 +492,10 @@ func click(at:Vector2):
 		else:
 			say(refusal(at))
 		return
-	for w in g.wrecks:
-		if at.distance_to(Vector2(w.x,w.z))<.91:
-			if not g.collect(w.id):say("Load already claimed")
-			return
+	var w:=wreck_at(Map.screen(at))
+	if w:
+		if not g.collect(w.id):say("Load already claimed")
+		return
 	selected=-1
 	for t in g.towers:
 		if at.distance_to(Vector2(t.x,t.z))<1.21 or at.distance_to(Vector2(t.x,t.z)-Vector2(0.,1.15))<.88:
@@ -547,7 +568,7 @@ func draw_hud():
 			board.draw_line(tag,tag+Vector2(4,-7),Ink,4.)
 			board.draw_line(tag,tag+Vector2(4,-7),Jade,2.)
 	for w in g.wrecks:
-		var p:=Map.actor(w)+Vector2(-10,18)
+		var p:=Map.actor(rigs.scenery.wreck_view(w))+Vector2(-10,18)
 		board.draw_rect(Rect2(p-Vector2(4,16),Vector2(37,20)),Ink)
 		label(p.x,p.y,"+%d"%w.value,17,Ochre)
 	var selected_post:=g.tower_at(selected)
@@ -561,7 +582,19 @@ func draw_hud():
 			var at:Vector2=g.rules.snap(g.map,pos)
 			circle(at,spec.range,Rust if err else Paper)
 			if err:message=err
-	if chosen=="spill":message="Choose a road. The Spillway will always leave one "+unit()+" in reserve."
+	if chosen=="spill":
+		message="Choose a road or drain. Keep the last "+unit()+" in reserve."
+		if over_ground():
+			var point:=Map.ground(cursor)
+			var err:=spill_refusal(point)
+			if err:message=err
+			else:
+				var slot:=g.map.valve(point)
+				var drain:=slot>=0
+				var radius:=g.spill_radius(drain)
+				circle(g.map.road[slot] if drain else point,radius,Paper)
+				message="%s    /    %s radius    /    %d seconds    /    −%d %s"%[
+					"Drain" if drain else "Road",board.reach_text(radius),g.spill_seconds(drain),g.spill_cost(),unit()]
 	if selected_post:
 		circle(Vector2(selected_post.x,selected_post.z),selected_post.range,Paper)
 		var spec:=g.tower_spec(selected_post.type)
@@ -575,7 +608,7 @@ func draw_hud():
 	var grade:String=Books.MODES[difficulty]+"    /    "+("Back shift" if back else Books.TERMS[contract])
 	var cue:=elapsed-last_cue if last_cue>=0. else 2.
 	var initial:bool=g.phase=="build" and g.wave==1 and not g.ledger.spent and not g.ledger.sales
-	button(Rect2(9,53,251,33),KEY_F,"F    "+local_status(g),Jade,true)
+	button(LOCAL_TOOL,KEY_F,"F    "+local_status(g),Jade,true)
 	if g.phase=="build" and not chosen and not selected_post:
 		var road_text:String=Duty.LESSONS[g.map.id][g.wave-1] if back else instructions(g)
 		if initial:
@@ -632,14 +665,12 @@ func panel():
 		label(178,169,("Hold four waves." if back else "Hold ten waves.")+" Each arrival costs "+unit()+". Click loose wrecks for scrap. Select a post to refit it.",21,Jade,913)
 		var y:=206
 		var pages:=entries()
-		if back:
-			pages.erase("Day porter")
-			pages.erase("Night porter")
-			pages.merge(Duty.CARDS[g.map.id])
+		if back:pages.merge(Duty.CARDS[g.map.id])
+		var pitch:=mini(36,roundi(308./pages.size()))
 		for name_ in pages:
 			label(178,y,name_,20,Ochre,160)
 			label(355,y,pages[name_],19,Paper,743)
-			y+=36
+			y+=pitch
 		label(178,520,"Stars     /     Hold the tank     ·     Keep %d %s     ·     %s"%[g.map.star_water,unit(),g.map.objective.to_lower()],20,Jade)
 		var spill_hint:="Dry shift    No Spillway" if challenge else "W    Spill on a road once per wave"
 		var repairs:="" if back else "       J    Buy "+unit()+" from wave 7"
@@ -663,7 +694,7 @@ func panel():
 		var outcome:="%d of 3 stars   /   %s"%[result.stars,g.map.objective.to_lower()]
 		if g.challenge:outcome="Dry shift   /   No Spillway"
 		if g.overtime:outcome="Overtime   /   %d waves held"%(g.wave-1)
-		if not g.water:outcome="%s took the last %s"%[g.last_leak,unit()]
+		if not g.water:outcome=board.loss_reason()
 		label(353,334,outcome,23,Ochre,570)
 		label(353,373,"Salvaged    +%d scrap    /    %d saved    /    %d lost"%[g.ledger.salvage,result.saved,result.lost],21,Paper)
 		label(353,405,"Hits and marks    +%d      ·      Clear bonuses    +%d"%[g.ledger.bounty+g.ledger.tags,g.ledger.waves],20,Paper)

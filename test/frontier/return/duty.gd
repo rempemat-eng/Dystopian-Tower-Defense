@@ -1,6 +1,7 @@
 extends RefCounted
 ## A distinct four-call Back shift. The public route and each original
 ## dispatch book are left alone. The sixth key remains local equipment.
+const EXTRA:={"block":"block","sorter":"picker"}
 const CANAL:=[
 	["Cut the tow",.93,.76,2.3,"pt pp rpt ppp"],
 	["Bunched pairs",1.58,.68,2.6,"phpp tpp prpp thp"],

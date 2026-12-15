@@ -666,6 +666,13 @@ func _cart(w:Dictionary,time:float):
 	body.rotation=Vector3(.19*side*drop,-w.angle+.154*side*fall,.106*drop)
 	body.bed.finish(_quality,0.,.38)
 
+# The cart slides sideways after the cut. Use its visible body, not
+# the road station reserved for collisions, to draw and pick the receipt.
+func wreck_view(w:Dictionary)->Dictionary:
+	if not w.get("cart",false) or not loose.has(w.id):return w
+	var body:Assembly=loose[w.id]
+	return {"x":body.position.x,"z":body.position.z,"height":body.position.y,"angle":-body.rotation.y}
+
 func post_model(_job:String)->Node3D:
 	var post:=Assembly.new("gang1",_roller)
 	post.bed.contact.hide()
@@ -694,7 +701,7 @@ func sync_local(g,time:float)->void:
 		for group in [loose,posts]:
 			for part in group.values():part.free()
 			group.clear()
-	if stock>g.water:alarm=time
+	if raided(g,stock):alarm=time
 	stock=g.water
 	lens.visible=g.water==0 or time-alarm<.59
 	_used=0

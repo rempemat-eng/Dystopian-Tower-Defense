@@ -4,6 +4,10 @@ const Order=preload("res://test/frontier/dock/order.gd")
 
 func make_game()->Game:return Layout.make(difficulty)
 
+func spill_refusal(point:Vector2)->String:
+	if g.on_trestle(point):return "The high deck stays dry. Wash the quay or a drain."
+	return super.spill_refusal(point)
+
 func entries()->Dictionary:
 	return {
 		"Ferry lift":"Only one truck fits. F holds it for 3.2 seconds and opens a sling. One call each wave.",

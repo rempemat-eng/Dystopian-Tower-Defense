@@ -667,7 +667,7 @@ func sync_local(g,time:float):
 	var dt:=maxf(time-old_time,0.)
 	old_time=time
 	_vapour(g,time)
-	if g.water<previous:warning=.89
+	if raided(g,previous):warning=.89
 	warning=maxf(.0,warning-dt)
 	previous=g.water
 	gauge.scale.y=maxf(.001,float(g.water)/g.starting_water())

@@ -40,10 +40,11 @@ class Dock extends Game:
 		super._position(e)
 		if e.grade==0:
 			e.height=rules.rise(e)
+	func on_trestle(point:Vector2)->bool:
+		return point.x< -6.25 and absf(point.y-2.15)<1.5
 	func use_spill(point:Vector2)->bool:
 		# Deck steel is dry. Wash only the road under the transfer.
-		if point.x< -6.25 and absf(point.y-2.15)<1.5:return false
-		return super.use_spill(point)
+		return not on_trestle(point) and super.use_spill(point)
 
 static func make(mode:=1)->Game:
 	var roster:Dictionary=Game.CONVOY.duplicate(true)
