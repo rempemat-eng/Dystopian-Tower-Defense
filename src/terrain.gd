@@ -521,7 +521,6 @@ func _industry():
 		_rust(x,z,.48,1.565,20,side)
 		b.box(Vector3(x,.99,z+.48),Vector3(.11,1.,.06),c("ded29c"))
 		b.box(Vector3(x,.63,z+.51),Vector3(.11,.39,.05),c("dc6435"))
-	b.box(at(valve,.39),Vector3(3.,.21,.21),c("89543e"))
 	_header()
 	_crossroads()
 	# Pairs of worn chevrons give the direction on both approaches.

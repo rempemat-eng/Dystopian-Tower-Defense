@@ -397,7 +397,7 @@ func waterworks(root:Node3D,kind:String,x:float):
 	if kind=="boiler":
 		_kiln(x>0.)
 	else:
-		_isolator()
+		_isolator(x)
 		if x<6.0:
 			_tanks(x>0.)
 		else:
@@ -407,20 +407,20 @@ func waterworks(root:Node3D,kind:String,x:float):
 # The exposed east intake has no sand filters to shelter its motor.
 # A louvred cover clips to its collar and keeps air moving under the lid.
 func _motor_shade():
-	var centre:=Vector3(.63,1.64,-.319)
+	var centre:=Vector3(.196,1.306,-.137)
 	for s:float in [-1.,1.]:
-		var edge:=centre+X*s*.485
-		var shoe:=edge-Y*.405
-		beam(shoe-X*s*.102,shoe,.094,.043,IRON)
-		beam(shoe,edge,.048,.048,IRON)
+		var edge:=centre+X*s*.299
+		var shoe:=edge-Y*.291
+		beam(shoe-X*s*.113,shoe,.059,.046,IRON)
+		beam(shoe,edge,.035,.038,IRON)
 		for side:float in [-1.,1.]:
-			beam(edge-Y*.273,edge+Z*side*.306,.033,.044,OXIDE)
-		beam(edge-Z*.477,edge+Z*.484,.067,.071,IRON)
+			beam(edge-Y*.128,edge+Z*side*.17,.026,.027,OXIDE)
+		beam(edge-Z*.273,edge+Z*.273,.045,.04,IRON)
 	for j in 5:
-		var blade:=centre+Z*(j-2)*.212+Y*.059
-		var up:=Y*.038-Z*.086
-		quad(blade-X*.567+up,blade+X*.567+up,blade+X*.567-up,blade-X*.567-up,STEEL.darkened(.081*j) if j!=2 else PATINA)
-		beam(blade-X*.567-up,blade+X*.567-up,.028,.031,RUST)
+		var blade:=centre+Z*(j-2)*.12+Y*.031
+		var up:=Y*.022-Z*.054
+		quad(blade-X*.338+up,blade+X*.338+up,blade+X*.338-up,blade-X*.338-up,STEEL.darkened(.081*j) if j!=2 else PATINA)
+		beam(blade-X*.338-up,blade+X*.338-up,.018,.02,RUST)
 
 func _tanks(filters:bool):
 	var gap:=1.22 if filters else 1.54
@@ -500,33 +500,86 @@ func _tanks(filters:bool):
 		for s in [-1.,1.]:
 			beam(Vector3(.847*s,.083,.895),Vector3(.847*s,.083,1.445),.021,.012,TAR)
 
-func _isolator():
-	var wheel:=Vector3(-.43,1.29,.28)
-	var axis:=Y.rotated(X,.28)
-	for i in 16:
-		var dir:=X.rotated(axis,i*TAU/16.)
-		if i%4==0:
-			var p:=wheel+dir*.379
-			pipe(p-dir*.079,p+dir*.036,.069,OXIDE,8)
-		if i in [2,3,8,13]:
-			var p:=wheel+dir*.514+axis*.078
-			triangle(p-dir*.039,p+dir*.042,p+dir.cross(axis)*.086,LINEN)
-	for x in [-.912,.923]:
-		var flange:=Vector3(x,.53,.34)
-		for i in 8:
-			var p:=flange+Y.rotated(X,i*TAU/8.)*.285
-			pipe(p-X*.084,p+X*.089,.032,STEEL,6)
-	var p:=Vector3(.632,1.336,-.319)
-	for j in 10:
-		var v:=p+X.rotated(Y,j*TAU/10.)*.347
-		beam(v-Y*.572,v-Y*.126,.041,.044,SKY if j%3 else ENAMEL)
-	var panel:=Vector3(.988,.936,.014)
-	block(panel,Vector3(.233,.393,.167),.027,IRON)
-	box(panel+Z*.091,Vector3(.163,.325,.024),OXIDE)
+# One compact pump between vessels. The pipe enters the inner cheek of
+# each vessel and jogs forward to a manual shutoff on the aisle side.
+# Keep the entire drive and hand clearance inside the narrowest gap.
+const HAND_CENTRE:=Vector3(-.174,1.016,.512)
+const HAND_RADIUS:=.183
+const GRIP:=.018
+const STARTER:=Vector3(.449,1.055,.686)
+const MOTOR:=Vector3(.196,.562,-.137)
+
+func _isolator(x:float):
+	var free:=x>6.
+	var skid:=Vector3(0.,.109,.117)
+	block(skid,Vector3(2.62 if free else 1.09,.194,1.24),.071,IRON)
+	block(skid+Y*.099,Vector3(2.51 if free else 1.039,.044,1.168),.055,CAST)
+	for s:float in [-1.,1.]:
+		var last:=1.202 if free else (.85 if x>0. else .654)
+		var inlet:=Vector3(last*s,.479,.173)
+		var elbow:=Vector3(.454*s,inlet.y,inlet.z)
+		var front:=Vector3(elbow.x,elbow.y,HAND_CENTRE.z)
+		pipe(inlet,elbow,.101,PATINA,14)
+		pipe(elbow,front,.101,PATINA,14)
+		pipe(front,front-X*s*.466,.102,TEAL,14)
+		for p:Vector3 in [elbow,front]:
+			pipe(p-Y*.096,p+Y*.096,.112,ENAMEL,14)
+		var flange:=Vector3(.514*s,inlet.y,inlet.z)
+		pipe(flange-X*.029,flange+X*.029,.143,OXIDE,14)
+		for i in 6:
+			var bolt:=flange+Y.rotated(X,i*TAU/6.)*.118
+			pipe(bolt-X*.044,bolt+X*.044,.014,STEEL,6)
+		# Adjustable shoes bolt the manifold down at the two front bends.
+		block(front-Y*.18,Vector3(.125,.196,.156),.014,IRON)
+		if free:
+			# The intake's connections rise through the plinth. The west
+			# flange meets the delivery main from the filter station.
+			pipe(inlet-Y*.536,inlet+Y*.056,.121,PATINA,12)
+			pipe(inlet-Y*.271,inlet-Y*.214,.163,CAST,14)
+			if s<0.:
+				var tie:=Vector3(-1.27,.225,.41)
+				pipe(inlet-Y*.253,tie,.105,TEAL,12)
+				pipe(tie-X*.038,tie+X*.031,.133,OXIDE,12)
+	# Ribbed motor and short coupling behind the delivery branch.
+	var p:=MOTOR
+	pipe(p-Y*.347,p-Y*.238,.261,IRON,16)
+	pipe(p-Y*.24,p+Y*.062,.239,TEAL,16)
+	pipe(p+Y*.041,p+Y*.145,.135,CAST,12)
+	pipe(p+Y*.129,p+Y*.493,.213,PATINA,16)
+	pipe(p+Y*.466,p+Y*.532,.244,ENAMEL,16,.224)
+	pipe(p+Y*.519,p+Y*.557,.179,IRON,14)
+	for i in 13:
+		var rib:=p+X.rotated(Y,(i+.17)*TAU/13.)*.217
+		beam(rib+Y*.136,rib+Y*.455,.029,.03,SKY if i%4 else ENAMEL)
+	for j in 5:
+		var vent:=p+Y*.561+Z*(j-2)*.054
+		var r:=.147-.018*absf(j-2)
+		beam(vent-X*r,vent+X*r,.023,.019,STEEL)
+	var outlet:=Vector3(p.x,.479,p.z)
+	pipe(outlet,outlet+Z*.65,.111,PATINA,12)
+	pipe(outlet+Z*.297,outlet+Z*.344,.14,OXIDE,14)
+	# Grip at waist height. A single cut of bare metal catches the light.
+	var seat:=Vector3(HAND_CENTRE.x,.479,HAND_CENTRE.z)
+	pipe(seat-Y*.133,seat+Y*.14,.143,STEEL,14)
+	pipe(seat+Y*.119,seat+Y*.159,.161,IRON,14)
+	pipe(seat+Y*.156,seat+Y*.298,.117,PATINA,14,.063)
+	pipe(seat+Y*.282,seat+Y*.344,.076,OXIDE,12)
+	pipe(seat+Y*.327,HAND_CENTRE,.031,STEEL,10)
+	pipe(HAND_CENTRE-Y*.041,HAND_CENTRE+Y*.019,.054,RED,12)
+	pipe(HAND_CENTRE+Y*.018,HAND_CENTRE+Y*.034,.026,BRASS,6)
+	for i in 24:
+		var a:=X.rotated(Y,TAU*(i+.73)/24.)*HAND_RADIUS
+		var b:=a.rotated(Y,TAU/24.)
+		pipe(HAND_CENTRE+a,HAND_CENTRE+b,GRIP,STEEL if i==17 else RED,8)
+		if i%6==0:pipe(HAND_CENTRE+a,HAND_CENTRE-Y*.019,.013,RED,7)
+	# The armoured service riser enters the panel from the footing.
+	beam(STARTER-Y*.842,STARTER-Y*.142,.061,.071,ENAMEL)
+	block(STARTER,Vector3(.188,.304,.121),.022,IRON)
+	box(STARTER+Z*.064,Vector3(.153,.254,.014),OXIDE)
 	for j in 3:
-		var switch_pos:=panel+Z*.118+Y*(j-1)*.086
-		pipe(switch_pos,switch_pos+Z*.026,.032,LINEN if j==0 else RED,7)
-	lead(panel+Y*.172,p-X*.071,.271,.017)
+		var key:=STARTER+Z*.072+Y*(j-1)*.067
+		pipe(key,key+Z*.014,.021,LINEN if j==0 else RED,8)
+	lead(STARTER-Z*.056,p+Z*.178+Y*.28,.154,.014)
 
 func _kiln(east:bool):
 	# Split refractory blocks and a firebrick repair. The oxide crust

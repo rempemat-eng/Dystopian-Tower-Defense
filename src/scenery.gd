@@ -26,6 +26,10 @@ static var _paint: StandardMaterial3D
 var _batch: SurfaceTool
 
 func make(kind: String, x:=0.) -> void:
+	if kind=="valve":
+		# Pump, switchgear and vessel fittings share one correctly sized skid.
+		preload("res://src/pass_works.gd").new().waterworks(self,kind,x)
+		return
 	if kind=="yard":
 		_yard()
 		return
@@ -36,7 +40,6 @@ func make(kind: String, x:=0.) -> void:
 			"wreck": _wreck()
 			"boiler": _boiler()
 			"pole": _service_box()
-			"valve": _valve()
 			"buoy": _buoy()
 			"derrick": _derrick()
 			_:
@@ -56,7 +59,7 @@ func make(kind: String, x:=0.) -> void:
 	part.material_override = _paint
 	part.name = kind
 	add_child(part)
-	if kind in ["valve","boiler"]:
+	if kind=="boiler":
 		preload("res://src/pass_works.gd").new().waterworks(self,kind,x)
 
 # Flat normals and clockwise triangles. Colour is constant per painted part.
@@ -216,49 +219,6 @@ func _service_box() -> void:
 	_box(GOLD,Vector3(-.094,.41,.186),Vector3(.155,.084,.013))
 	_box(IRON,Vector3(.164,.454,.202),Vector3(.024,.158,.061))
 	_box(CREAM,Vector3(.164,.461,.236),Vector3(.028,.073,.012))
-
-func _valve() -> void:
-	for sign_x in [-1.,1.]:
-		var joint:Vector3=X*sign_x*1.19+Z*.341
-		_pipe(TEAL,joint-UP*.091,joint+UP*.534,.208,10)
-		_pipe(IRON,joint+UP*.162,joint+UP*.234,.231,10)
-		_pipe(CREAM,joint+UP*.104,joint+UP*.147,.219,10)
-	_box(IRON, Vector3(0,0.092,0),Vector3(2.37,0.184,1.63), Vector3.ZERO,0.214)
-	var tube := Vector3(0,0.53,0.34)
-	_pipe(RUST,tube-X*1.25,tube+X*1.25,0.26,12)
-	for x in [-1.15,-0.91,0.045,0.92,1.16]:
-		_pipe(IRON,tube+X*(x-0.06),tube+X*(x+0.06),0.305,12)
-		_pipe(COPPER,tube+X*(x-0.025),tube+X*(x+0.025),0.319,12)
-	var valve := Vector3(-0.43,0,0.28)
-	_drum(IRON,valve+UP*0.55,0.36,0.49)
-	_drum(STEEL,valve+UP*0.82,0.289,0.119)
-	_drum(COPPER,valve+UP*1.02,0.144,0.332)
-	_drum(WINE,valve+UP*1.14,0.232,0.139)
-	var axis := UP.rotated(X,0.28)
-	var wheel := valve+UP*1.29
-	_pipe(RED,wheel-axis*0.17,wheel+axis*0.084,0.151)
-	_pipe(SILVER,wheel+axis*0.08,wheel+axis*0.134,0.077,6)
-	for i in 16:
-		var a := X.rotated(axis,i*TAU/16)
-		var b := X.rotated(axis,(i+1)*TAU/16)
-		_pipe(RED,wheel+a*0.513-(b-a)*0.023,wheel+b*0.513+(b-a)*0.023,0.081)
-		if i%4==0:
-			_pipe(RED,wheel,wheel+a*0.5,0.053,6)
-	_pipe(WINE,wheel+X*0.5,wheel+X*0.5+axis*0.238,0.087)
-	# Pump motor behind the handwheel.
-	var motor := Vector3(0.62,0,-0.319)
-	_drum(BLUE,motor+UP*0.52,0.448,0.77,12)
-	_drum(TEAL,motor+UP*0.881,0.405,0.64,12)
-	_drum(MINT,motor+UP*1.24,0.432,0.1,12)
-	_drum(BLUE,motor+UP*1.32,0.335,0.067,12)
-	for i in 5:
-		_box(STEEL,motor+Vector3(0,1.371,(i-2)*0.103),Vector3(0.51-abs(i-2)*0.074,0.046,0.044))
-	for x in [0.406,0.817]:
-		_drum(TEAL,Vector3(x,0.785,0.33),0.115,0.311)
-		_pipe(TEAL,Vector3(x,0.93,0.39),Vector3(x,0.93,-0.142),0.115)
-		_drum(SILVER,Vector3(x,0.773,0.33),0.134,0.063)
-	_pipe(COPPER,Vector3(-1.06,0.464,-0.45),Vector3(0.31,0.464,-0.45),0.186)
-	_pipe(COPPER,Vector3(-0.94,0.465,-0.592),Vector3(-0.94,0.465,0.29),0.194)
 
 func _buoy() -> void:
 	for s in [-1,1]:

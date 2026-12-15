@@ -1,5 +1,6 @@
 extends SceneTree
 ## Geometry and clock checks without a display or a GPU.
+const Works=preload("res://src/pass_works.gd")
 const Terrain = preload("res://src/terrain.gd")
 const Ambient = preload("res://src/ambient.gd")
 var Map := preload("res://src/map.gd").new()
@@ -75,15 +76,47 @@ func _pass_grid(vertices:PackedVector3Array):
 		var side:=int(v.x>Terrain.Service.METER_BAY.x)
 		gaps[side]=minf(gaps[side],Map.distance_to_road(Vector2(v.x,v.z)))
 	_check(gaps.max()<.83,"Both ends of the meter apron tuck under the asphalt")
-	var shade:=preload("res://src/pass_works.gd").new()
+	# The east louvres belong on the new motor collar, with air over
+	# the vents. Measure both sockets and coverage in motor space.
+	var shade:=Works.new()
 	shade._motor_shade()
 	var anchors:={}
-	var tip:=-INF
+	var edges:={}
 	for p in shade.verts:
-		if p.y<1.285 and p.distance_to(Vector3(.62,1.24,-.319))<.41:
-			anchors[p.x>.62]=true
-		tip=maxf(tip,p.x+p.y*1.70)
-	_check(anchors.size()==2 and tip>3.85,"Intake louvres clip to both sides and shade the round motor")
+		var r:Vector3=p-Works.MOTOR
+		if absf(r.y-.453)<.036 and absf(r.x)<.22 and absf(r.z)<.05:
+			anchors[r.x>0.]=true
+		if r.y>.73 and absf(r.x)>.25 and absf(r.z)>.24:
+			edges[Vector2(signf(r.x),signf(r.z))]=true
+	_check(anchors.size()==2 and edges.size()==4,"Intake louvres mount on both sides and shade all four motor corners")
+	_check(Works.HAND_CENTRE.y>.90 and Works.HAND_CENTRE.y<1.2,"Aisle shutoff at waist height")
+	for prop in Map.SCENERY:
+		if prop[0]!="valve":continue
+		var pump:=Works.new()
+		pump._isolator(prop[1].x)
+		var radius:=0.
+		var reach:=INF
+		var hits:=0
+		var space:=INF
+		var span:=1.22 if prop[1].x>0 else 1.54
+		var shell:=.50 if prop[1].x>0 else .956
+		for i in pump.verts.size():
+			var p:=pump.verts[i]
+			if prop[1].x<6. and p.y>.68:
+				space=minf(space,Vector2(absf(p.x)-span,p.z).length()-shell)
+			if not pump.colors[i].is_equal_approx(Works.RED) or p.x>.30:continue # Ignore the two red starter buttons.
+			var r:=p-Works.HAND_CENTRE
+			radius=maxf(radius,Vector2(r.x,r.z).length())
+			reach=minf(reach,p.z)
+			hits+=1
+		_check(hits>70 and radius>.16 and radius<.22,"Small four-spoke rim on the service aisle")
+		_check(reach>.29,"The wheel stays in front of the drive")
+		if prop[1].x<6.:
+			_check(space>.075,"Switchgear and drive clear both shells at "+str(prop[1]))
+		if prop[1].x==Map.SCENERY[16][1].x:
+			var at:=Vector3(prop[1].x,0.,prop[1].y)+Works.STARTER
+			var offset:=Terrain.Service.TERMINALS[2]-at
+			_check(offset.abs().x<.094 and absf(offset.y)<.152 and absf(offset.z)<.061,"Starter accepts the buried service riser")
 
 func _flanges():
 	var field:=Terrain.new()
