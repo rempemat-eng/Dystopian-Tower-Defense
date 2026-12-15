@@ -5,7 +5,7 @@ signal closed
 
 # Title, field observation, response, practical limit or timing cue.
 const CARDS:={
-	"v:breaker":["Breaker","The road crew welded a rail buffer to a wreck. After 1 s in a jam it shoves the cab ahead.","Use a Spillway on the Breaker before the shove.","Leave a post beyond the bend to catch a cab that gets pushed through."],
+	"v:breaker":["Breaker","The convoy crew salvaged a rail buffer. After 1 s in a jam it shoves the cab ahead.","Use a Spillway on the Breaker before the shove.","Leave a post beyond the bend to catch a cab that gets pushed through."],
 	"v:chief":["Road boss","The road boss waves one escort past a jam. Look for a flag on the black car.","Wash the car while the flag is up.","Each car can give the signal once."],
 	"v:draw":["Last Draw","The Board sent a train for diesel. Each trailer takes 8 units and the tractor takes 4.","Bring down the cab or strip off a trailer.","Only the last tank is exposed. Detached tanks leave scrap."],
 	"v:bike":["Runner","A courier on a light bike carries the first draw order. Riders pass queues on the shoulder.","A Ratchet can follow a bike around a bend.","Cover the outside of the turn. A queue alone will not stop a rider."],
@@ -29,7 +29,7 @@ const CARDS:={
 	"v:sling":["Sling carrier","The sling screens the truck on the way down. A sealed load lands with six plates and takes 4 diesel.","Inspect it with a Checkweigher before landing.","The lift brake also opens a sling. An open sling takes just 2 diesel."],
 	"v:shop":["Floating workshop","The harbour crew bolts on twelve plates while the cradle stops. Its tanks can take 15 diesel.","Keep the ferry brake for the 2 s stop.","Set a Checkweigher to Strongest to catch the same warning."],
 	"v:flush":["Service van","The fitter stops at the first grate. If the valve opens, both ponds steam for 6.4 s.","Stop the van during its 2.2 s pause.","Wash the grate or keep a charged Backwash nearby."],
-	"v:boiler":["Travelling boiler","The boiler stops at the middle grate. A thaw gives Runners a fast lane along the south bank.","Stop the boiler during its 3.2 s pause.","Wash the grate before the valve opens. The boiler itself takes 16 oil."],
+	"v:boiler":["Travelling boiler","The boiler stops at the middle grate. A thaw gives Runners a fast lane along the south bank.","Stop the boiler during its 3.2 s pause.","Wash the grate before the valve opens. The boiler takes 16 heating oil."],
 	"v:pinch":["Pinch cab","Lock pilots built short cabs to fit the crossing. If held in a queue, a cab sprints off the far end.","A Stop block can prevent the sprint.","Cover the far road too. The sprint lasts 2.4 s."],
 	"v:carrier":["Felt carrier","The mill crew unrolls felt over a following cab. Direct fire loses sight of it for 3 s.","A Rag picker strips the roll from the carrier.","Keep a Stovepipe in reach. Its blast can still hit the covered cab."],
 	"v:bladder":["Skin cart","A jam gives the crew time to unfold spare skins. The cart takes 4 water instead of 2.","A Stand scale drains the cart down to 1 water.","Place it before the queue. The open skins hide the driver from Ratchets."],
@@ -39,7 +39,7 @@ const CARDS:={
 	"t:comb":["Road comb","A verge crew pulls a tyre strip across the lane and reels it back in to reset.","The front cab in a fast convoy. Slow it to hold up the rest.","Choose a bend already covered by another post. The strip needs a gap after three hits."],
 	"t:mortar":["Stovepipe","Quarry crews plot one blast across a patch of road. It takes time to land.","Packed vehicles in a slow queue.","Leave at least 1.65 m to the target. Cover halves the blast radius."],
 	"t:winch":["Tow hook","Recovery fitters use the same cable to hold a moving truck or pull in a wreck.","Bowsers on the move and Pickers closing on your scrap.","Switch on the reel for salvage. The crew stops firing while it pulls."],
-	"t:sight":["Long sight","A survey team tracks one heavy cab along a clear stretch of road.","Bowsers that stay in view for at least three hits.","A switch costs focus. Gliders pass above its reach."],
+	"t:sight":["Long sight","Surveyors track a heavy cab along a clear stretch of road.","Bowsers that stay in view for at least three hits.","A switch costs focus. Gliders pass above its reach."],
 	"t:pitch":["Pitch pot","Kiln hands sweep the verge with a burner. The flame reaches a short stretch of lane.","Riders packed into a turn.","Collect loose scrap first. A scorched wreck loses a quarter of its value."],
 	"t:flak":["Cloudburst","The air watch follows pairs of Gliders over the road and beyond it.","Two wings crossing the same ground.","Place under the flight line. The crew ignores road traffic until Low pass."],
 	"t:rack":["Bottle rack","Rail fitters fire in pairs to break heavy plating. Each hit strips up to four plates.","Armored tankers and final machines.","Set Strongest. An escort can waste both hits and the reload is long."],
@@ -75,6 +75,8 @@ var current:=0
 var hover_key:=""
 var held_key:=""
 var sheet_origin:=Vector2.ZERO
+var _prefix:=""
+var _typed_at:=0
 
 func _init():
 	hide()
@@ -101,6 +103,7 @@ func show_cards(ids:Array,browse:bool=false):
 	section=int(sections[0].is_empty() and not sections[1].is_empty())
 	listing=sections[section] if archive else issued
 	current=0
+	_prefix=""
 	hover_key=""
 	held_key=""
 	_layout()
@@ -135,6 +138,7 @@ func _layout():
 
 func select_card(i:int):
 	current=wrapi(i,0,listing.size()) if listing else 0
+	_prefix=""
 	held_key=""
 	hover_key=""
 	_layout()
@@ -157,6 +161,23 @@ func _act(key:String):
 		_:
 			if key.begins_with("card"):select_card(int(key.trim_prefix("card")))
 
+func _find_name(letter:String):
+	# The book contains only issued names, so a failed search cannot
+	# expose a crew that has not been signed out yet.
+	if not archive or listing.is_empty():return
+	var now:=Time.get_ticks_msec()
+	if now-_typed_at>900:_prefix=""
+	_typed_at=now
+	for start:String in [_prefix+letter,letter]:
+		for i in listing.size():
+			var slot:=(current+i+int(start.length()==1))%listing.size()
+			var title:String=CARDS[listing[slot]][0]
+			if title.to_upper().begins_with(start):
+				select_card(slot)
+				_prefix=start
+				return
+	_prefix=""
+
 func _input(event:InputEvent):
 	if not is_visible_in_tree():return
 	get_viewport().set_input_as_handled()
@@ -169,6 +190,9 @@ func _input(event:InputEvent):
 			KEY_ENTER,KEY_KP_ENTER,KEY_SPACE:_act("done")
 			KEY_HOME:select_card(0)
 			KEY_END:select_card(listing.size()-1)
+			_:
+				if event.keycode>=KEY_A and event.keycode<=KEY_Z and not (event.ctrl_pressed or event.meta_pressed or event.alt_pressed):
+					_find_name(String.chr(event.keycode))
 	elif event is InputEventMouse:
 		var k:=""
 		for id in controls:
@@ -258,7 +282,8 @@ func _directory():
 	if listing.size()>ROWS:
 		box(x+270,y+119,2,277,RULE)
 		box(x+269,y+119+roundi(233.*first_row()/(listing.size()-ROWS)),4,44,BRASS)
-	label(x+18,y+433,"TAB    /    CHANGE INDEX",16,SUB,247,heavy)
+	label(x+19,y+422,"TAB     CHANGE INDEX",15,SUB,245,heavy)
+	label(x+19,y+444,"A–Z     FIND BY NAME",15,ICE,245,heavy)
 	box(x+INDEX_WIDTH,y+71,1,373,RULE)
 
 func _blueprint(x:float,y:float,id:String,tint:Color):

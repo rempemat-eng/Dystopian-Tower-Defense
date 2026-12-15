@@ -66,6 +66,10 @@ func run():
 	for group in [1,0]:
 		key(KEY_TAB)
 		check(panel.section==group and panel.listing.size()==[19,30][group],"Both tabs browse independently")
+		key(KEY_R)
+		key(KEY_A)
+		key(KEY_T if group==0 else KEY_I)
+		check(panel.listing[panel.current]==("t:repeater" if group==0 else "v:jack"),"Find a name by its first few letters")
 		key(KEY_END)
 		check(panel.current==panel.listing.size()-1 and ("card"+str(panel.current)) in panel.controls,"Follow the last entry")
 		key(KEY_DOWN)
