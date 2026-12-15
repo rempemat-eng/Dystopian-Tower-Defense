@@ -1,8 +1,16 @@
 extends SceneTree
-## Keep Pass purchase orders, the same site indices except the outer apron and the usual
+## Keep the original Pass purchase orders, the same site indices except the outer apron and the usual
 ## active decisions. These pads occupy different ground in the quarry.
 const Defense=preload("res://test/defense.gd")
 const Game=preload("res://src/game.gd")
+# Preserve the original v1.3 orders so we can track a quarry change
+# independently of revisions to the Pass opening lines.
+const LEGACY_PASS={
+	"Tow":"w2 r4 v1 v3 u1 u3 v2 u2 r3 u4 u4 m9 u5 u5 w5 v6 u6 r14 u7",
+	"Air":"r2 u2 v1 r3 u1 u2 u3 u3 m9 v4 m4 u5 u5 u4 r14 v6",
+	"Glass":"f2 u2 v1 u2 u1 r4 u3 u3 r3 v4 u4 f9 u5 u5 a5 u6 u6 r14",
+	"Yard":"w3 v1 r2 u3 u1 u3 r4 v4 u4 f9 u5 u5 v2 u2 r17 v6 u6",
+}
 var checks:=0
 var failed:=0
 
@@ -14,8 +22,9 @@ func check(ok:bool,msg:String):
 
 func _initialize():
 	quit(1)
-	for name in ["Tow","Air","Glass","Yard"]:
-		var d:=Defense.new(name,true)
+	for name in LEGACY_PASS:
+		var d:=Defense.new(LEGACY_PASS[name],true)
+		if name=="Glass":d.field_orders=7
 		# The quarry has no site 17. The legal receiving
 		# apron for the late transfer is the scale exit, site 14.
 		if "r17" in d.orders:d.orders[d.orders.find("r17")]="r14"

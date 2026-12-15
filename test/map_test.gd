@@ -16,6 +16,13 @@ func _initialize():
 			_wave_load(Game.new(stop,mode))
 	var assisted:=Game.new(1,0)
 	var standard:=Game.new(1)
+	for mode in Game.MODES.size():
+		var quarry:=Game.new(1,mode)
+		var stock:=quarry.scrap
+		quarry._kill(quarry._make_enemy(quarry.convoy.t,1,1))
+		check(quarry.scrap==stock+2 and quarry.ledger.bounty==2 and quarry.ledger.salvage==0,
+			"A lime tipper pays two scrap on every contract")
+		check(quarry.convoy.c.reward==3 and quarry.convoy.X.reward==50,"Other quarry bounties stay intact")
 	for i in 10:
 		var pct:float=[78,78,78,78,78,78,83.5,89,94.5,100][i]
 		check(is_equal_approx(assisted.waves[i].scale,standard.waves[i].scale*pct/100.0),

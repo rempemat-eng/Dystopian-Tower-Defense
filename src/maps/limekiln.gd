@@ -66,7 +66,7 @@ const TRAINS=[
 static func definition() -> Dictionary:
 	var roster:=Base.CONVOY.duplicate(true)
 	roster.X.merge({"hp":424,"machine":"rake","name":"Kiln rake","hint":"Scours both grades. Aim the fan at the merge."},true)
-	roster.t={"type":"tipper","hp":136,"speed":2.7,"length":2.15,"reward":3,"damage":3}
+	roster.t={"type":"tipper","hp":136,"speed":2.7,"length":2.15,"reward":2,"damage":3}
 	var waves:=[]
 	for row in TRAINS:
 		var formation:=""

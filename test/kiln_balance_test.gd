@@ -33,6 +33,7 @@ func _initialize():
 	check(last.formation.rfind("k")>last.formation.find("X"),"The Rake has a wing escort behind it")
 	var stock_trace:=[]
 	var clears:=0
+	var balances:Array[int]=[]
 	for name in ["Needle","Brake","Blast","Chain","Lift","Pier","Latch","High","Bus","Prism","Stock","Fixed","Pivot","OffAxis"]:
 		if filter and name not in filter:continue
 		var active:bool=name not in ["Needle","Brake","Blast","Chain"]
@@ -76,11 +77,16 @@ func _initialize():
 			check(g.phase=="won" and d.elapsed>=720 and d.elapsed<=900,name+" clears in 12 to 15 minutes")
 			check(d.spills>=1,name+" uses spillway")
 			check(g.water>=5 and g.water<=14+g.repairs,name+" finishes in band")
+			balances.append(g.scrap)
 			if g.water<=12:clears+=1
 			check(l.salvage>=gross*.27 and l.salvage<=gross*.41,name+" salvage matters")
 			check(l.tags<=gross*.09,name+" marks remain a side income")
 			print("  Pickups ",g.pickups,"  Auto ",d.reels,"  Medal ",g.run_summary().best)
-	if not filter:check(clears>=4,"Most shifts finish on five to twelve water")
+	if not filter:
+		check(clears>=4,"Most shifts finish on five to twelve water")
+		balances.sort()
+		check(balances.size()==6 and balances[2]+balances[3]<130,
+			"The median quarry balance buys less than a Feed drum")
 	print("Kiln balance: %d checks, %d failed"%[checks,failed])
 	quit(1 if failed else 0)
 
