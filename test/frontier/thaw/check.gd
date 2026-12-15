@@ -136,6 +136,26 @@ func valves():
 			r.finish_wave(g)
 			want(not r.thaw and not r.surge,"Each shift begins cold")
 
+func instructions():
+	var g=Book.make()
+	g.start_wave()
+	var r=g.rules
+	load_cab(g,"v",95)
+	r.step(g)
+	want("wash the grate with W" in r.warning_text(g),"Show the live valve command")
+	g.water=1
+	want("with W" not in r.warning_text(g),"Never spend the last charge")
+	g.water=10
+	g.charged=false
+	want("with W" not in r.warning_text(g),"Never suggest a second spill")
+	g.charged=true
+	g.challenge=true
+	want("with W" not in r.warning_text(g),"No wash under Dry shift")
+	g.challenge=false
+	load_cab(g,"B",218)
+	r.step(g)
+	want(r.warning_text(g).begins_with("Boiler"),"Prioritise the thaw over a routine purge")
+
 func coils():
 	var g=Book.make()
 	var r=g.rules
@@ -198,6 +218,7 @@ func _initialize():
 	map_checks()
 	footprint()
 	valves()
+	instructions()
 	coils()
 	contracts()
 	print("Thaw line: %d checks, %d failed"%[checks,failed])

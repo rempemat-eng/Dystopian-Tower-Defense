@@ -26,11 +26,8 @@ func local_status(game:Game)->String:
 
 func instructions(game:Game)->String:
 	var r=game.rules
-	for cab in game.enemies:
-		if cab.get("working",false):
-			var job:="Boiler opening the fast lane" if cab.type=="boiler" else "Van opening the return"
-			var call:="Stop the cab" if challenge else "Stop it or wash the grate with W"
-			return "%s   /   %.1f s   /   %s"%[job,cab.valve,call]
+	var urgent:String=r.warning_text(game)
+	if urgent:return urgent
 	if r.thaw:return "South lane thawed. Runners sprint along the slush to the oil gate."
 	if r.surge:return "Both ponds steaming. Stovepipe can still hit a jam. A Condenser clears steam around one cab."
 	if game.wave>10:return "Keep the oil tanks full or stand down between waves."
@@ -40,7 +37,7 @@ func instructions(game:Game)->String:
 		return "North clear. A second crew at the west bend can catch stragglers."
 	return [
 		"Keep oil in the east tanks. F clears the north bend for the Ratchet.",
-		"Stop the van at the first grate or both ponds steam. Use W to wash it." if not challenge else "Stop the van at the first grate or both ponds steam. Keep the north bank clear.",
+		"Stop the van at the first grate or both ponds steam. Use W to wash it." if r.spill_ready(game) else "Stop the van at the first grate or both ponds steam. Keep the north bank clear.",
 		"Pickers tow wrecks. Click a hooked tank before it leaves. Drip tray pays extra on a rescue.",
 		"Try a Condenser on the north bend. Let it collect steam for Backwash.",
 		"Stovepipe can work through steam. Aim for the jam behind a van.",
@@ -55,6 +52,9 @@ func samples():
 	# First dispatch from the same starting stock as the player.
 	Order.issue(g,0)
 	tick(0.)
+	if "--valves-only" in OS.get_cmdline_user_args():
+		await highlights()
+		return
 	await shot("BoilerWatch.png")
 	g.start_wave()
 	for i in 106:
@@ -66,3 +66,35 @@ func samples():
 	await shot("North.png")
 	goto(Vector2(12.,-5.),1.65)
 	await shot("Cinder.png")
+	if "--returns" in OS.get_cmdline_user_args():await highlights()
+
+# For review only. Continue the same legal order, catching a service job
+# and the boiler at their actual stops. The player can make either view.
+func highlights():
+	var van:=false
+	while g.phase in ["wave","build"]:
+		if g.phase=="build":
+			g.clear_yard()
+			Order.issue(g,0)
+			if not g.start_wave():break
+		Order.attend(g)
+		g.step(.1)
+		elapsed+=.1
+		var shot_id:=""
+		for cab in g.enemies:
+			if not cab.get("working",false):continue
+			if not van and cab.type=="flush" and cab.valve<=1.6:
+				van=true
+				shot_id="Valve"
+				goto(Vector2(11.9,-6.8),3.)
+			if cab.type=="boiler":
+				shot_id="Boiler"
+				goto(Vector2(-4.,.25),2.6)
+		if shot_id:
+			show_step(.1)
+			rigs.render_target_update_mode=SubViewport.UPDATE_ONCE
+			await shot(shot_id+".png")
+			if shot_id=="Boiler" and van:return
+		g.events.clear()
+	push_error("Missing one of the two valve witnesses")
+	quit(1)
