@@ -49,9 +49,9 @@ func beam(a:Vector3,b:Vector3,w:float,d:float,c:Color):
 
 # Traffic and floodwater run over the buried pipe. A flush strip of
 # inspection plates ties the two risers together below the ballast.
-func sleeve(a:Vector3,end:Vector3,iron:Color,paint:Color):
-	a.y=.002
-	end.y=.002
+func sleeve(a:Vector3,end:Vector3,iron:Color,paint:Color,level:=.002):
+	a.y=level
+	end.y=level
 	var axis:=a.direction_to(end)
 	var n:=axis.cross(Y)
 	var panels:=ceili(a.distance_to(end)/.48)

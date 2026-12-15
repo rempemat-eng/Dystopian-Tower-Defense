@@ -97,6 +97,23 @@ func _guides(q:Quarry,map:MapDef):
 		if map.road[i]!=map.lower[i]:
 			_check(not _paint(data,Signs._point(i,map.lower),.3,Signs.DRAIN),"No false grate on the lower grade")
 
+func _western_yard(data:Array,map:MapDef,duct:Vector3):
+	var overhang:=false
+	for v:Vector3 in data[Mesh.ARRAY_VERTEX]:
+		var d:=(v-duct).abs()
+		if d.x<3.84 and d.z<1.41 and is_equal_approx(v.y,-.034):overhang=true
+	_check(not overhang,"No rust-coloured scenery footprint around the clinker drums")
+	for s:float in [-1.,1.]:
+		_check(_paint(data,duct+Vector3(2.912*s,.01,1.017),.003,map.palette.slate),"Sill ends within the drums")
+	var stop:=Quarry._at(map.sky.back())
+	var t:=stop.direction_to(Quarry._at(map.sky[-4]))
+	for s:float in [-1.,1.]:
+		var n:=t.cross(Vector3.UP)*s
+		_check(_paint(data,stop+t*1.714+n*.582+Vector3.UP*.079,.003,Quarry.TIN),"Bevel reaches the slat tops")
+		_check(_paint(data,stop+t*2.249+n*.401,.035,Quarry.IVORY),"Glider wing beside the chevrons")
+		var key:=stop+t*2.674+n*.276
+		_check(_paint(data,key,.06,Quarry.IVORY) and map.reason(Vector2(key.x,key.z))=="Glider strip","Landing keys on reserved ground")
+
 func _weather(q:Quarry,map:MapDef):
 	# Include the projected height of the tallest wisp. Quarry weather
 	# belongs only above the rock faces and clear of traffic.
@@ -234,6 +251,34 @@ func _scale(data:Array,map:MapDef):
 		_check(reach<Queue.SCALE_LENGTH*.5+Quarry.TAPER,"Tipper %d on the flared bed"%job)
 	_check(map.convoy.X.length<Queue.SCALE_LENGTH+2.*Quarry.TAPER,"The final machine has a supported approach")
 
+func _loading_stands(data:Array,origin:Vector3):
+	# A colour sample near the crossing also passes if the stripe is
+	# entirely hidden by ballast. Check the actual height and both pipes.
+	var verts:PackedVector3Array=data[Mesh.ARRAY_VERTEX]
+	var colors:PackedColorArray=data[Mesh.ARRAY_COLOR]
+	var teal:=Quarry.VERDIGRIS.srgb_to_linear()
+	var n:=Vector2i.ZERO
+	var spans:=0
+	var joints:=0
+	var black:=0
+	for i in range(0,verts.size(),3):
+		var a:=verts[i]
+		var edge:=verts[i+2]-a
+		if absf(a.z-13.72)<.19 and a.y<-.30 and absf(edge.x)>5.28:spans|=1
+		if absf(a.x-16.157)<.19 and a.y<-.30 and absf(edge.z)>3.14:spans|=2
+		if a.y>.011 and a.y<.04 and absf(colors[i].g-teal.g)<.004 and absf(colors[i].r-teal.r)<.004:
+			if a.x>5.3 and a.x<10.8 and absf(a.z-13.72)<.07:n.x+=1
+			if a.z>10.5 and a.z<13.8 and absf(a.x-16.157)<.07:n.y+=1
+		if a.x<origin.x-.03 or absf(a.z-origin.z)>1.46 or a.x>origin.x+3.2:continue
+		if absf(a.y)<.0001 and colors[i].g>.08:joints+=1
+		if a.y<-.02 and colors[i].g<.03:black+=1
+	_check(n.x>=24 and n.y>=14,"Teal inspection covers visible above ballast and under sleepers")
+	_check(spans==3,"Closed buried pipe spans both crossings")
+	_check(joints>=24 and not black,"Jointed loading apron replaces the black footing")
+	for foot in [Vector3(5.39,.112,13.72),Vector3(10.69,.112,13.72),
+			Vector3(16.157,.112,10.56),Vector3(16.157,.112,13.72)]:
+		_check(_paint(data,foot,.216,Quarry.OCHRE),"Flanged riser at "+str(foot))
+
 func _run():
 	quit(1)
 	var map:=MapDef.new(1)
@@ -254,8 +299,10 @@ func _run():
 		_check(not map.buildable(Vector2(p.x,p.z)),"Reserved space under "+entry[0])
 	_haul_roads(map)
 	_guides(q,map)
+	_loading_stands(data,q.origins.stack)
 	_motion(q)
 	_lighting(q)
+	_western_yard(data,map,q.origins.duct)
 	_weather(q,map)
 	print("Quarry art: %d checks, %d failed"%[checks,failed])
 	quit(1 if failed else 0)

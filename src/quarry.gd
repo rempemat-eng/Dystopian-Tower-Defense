@@ -157,10 +157,12 @@ func _floor():
 			var r:=rng.randf_range(.045,.2)
 			b.quad(near-d*r,near-n*r*.35,near+d*r,near+n*r*.45,tint.lerp(_pick([IRON,chalk,IVORY]),.43))
 	for prop in map.SCENERY:
-		if prop[0] in ["service","apron","tow_bay"]: continue
+		if prop[0] in ["service","apron","tow_bay","stack"]: continue
 		var p:=_at(prop[1],-.04)
 		var r:Vector2=prop[2]
-		for k in 3:
+		# The clinker drums stand on their own sill. The scenery box includes
+		# maintenance access and must not be painted as a rust shadow.
+		for k in (0 if prop[0]=="duct" else 3):
 			var scale_factor:=1.12-.13*k
 			var edge:=b.rim(p+UP*.006*k,r.x*scale_factor,r.y*scale_factor,.44,prop[3])
 			for j in edge.size():
@@ -797,6 +799,7 @@ func _service():
 	_stack(origins.stack)
 	_slaker(origins.slaker)
 	_duct(origins.duct)
+	_glider_mat()
 	_switch_house(origins.head)
 	_yards()
 	_water_and_power()
@@ -805,6 +808,25 @@ func _service():
 # Rejects pile up in the loading bay. Courses of cut blocks make the
 # pile read differently from the sawed benches on the quarry walls.
 func _stack(p:Vector3) -> void:
+	# The east end is an empty loading stand with room to unload.
+	# Cast the slab under the skids and leave the fork aisle clear.
+	b.block(p-UP*.062,Vector3(6.23,.089,2.704),.159,IRON)
+	for i in 4:
+		for j in 2:
+			var center:=p+X*(i-1.5)*1.55+Z*(j-.5)*1.336
+			var slab:=slate.lerp(DUST,.208+.064*sin(i*7.+j))
+			b.block(center-UP*.017,Vector3(1.521,.034,1.307),.059,slab)
+			if i<2:continue
+			var edge:=center+Z*(.548 if j else -.548)+UP*.006
+			b.line(edge-X*.622,edge+X*.582,.056,IVORY if i==3 else OCHRE)
+			for s:float in [-1.,1.]:
+				var scuff:=center+X*(.292*s+.038*j)+UP*.003
+				b.line(scuff-Z*.433,scuff+Z*.381+X*.054,.091,TIN)
+	# A pair of stained hardwood bearers awaits the next lift.
+	for s:float in [-1.,1.]:
+		var rail:=p+X*(1.516+s*.598)-Z*.559+UP*.044
+		b.box(rail,Vector3(.153,.09,.936),Batch.TIMBER,.027*s)
+		b.line(rail-Z*.437+UP*.049,rail+Z*.392-X*.028*s+UP*.049,.117,Batch.PINE)
 	for z in 2:
 		for i in 2:
 			var base:=p+X*(1.124*i-2.53)+Z*1.18*(z-.5)
@@ -813,9 +835,9 @@ func _stack(p:Vector3) -> void:
 				b.box(skid+UP*.068,Vector3(.118,.161,1.13),RUST)
 			var h:=rng.randi_range(1,3)
 			for j in h:
-				var q:=base+UP*(.358+.46*j)
-				b.block(q,Vector3(1.06,.438,.992),.09,_pick([chalk,IVORY,DUST]),rng.randf_range(-.051,.051))
-			var top:=base+UP*(.16+.46*h)
+				var q:=base+UP*(.378+.46*j)
+				b.block(q,Vector3(1.06,.46,.992),.09,_pick([chalk,IVORY,DUST]),rng.randf_range(-.051,.051))
+			var top:=base+UP*(.152+.46*h)
 			for side in [-1,1]:
 				var strap:Vector3=top+X*.32*side
 				b.line(strap-Z*.5,strap+Z*.5,.066,IRON)
@@ -875,9 +897,54 @@ func _slaker(p:Vector3) -> void:
 	b.pipe(elbow-Z*2.59,elbow-Z*2.59-UP*.59,.145,IRON)
 	_lamp(p-X*3.31+Z*1.15,1.37)
 
+# Crushed chalk graded up to the recovery deck. Both flight paths stop
+# here. A wing and threshold keys distinguish it from the adjacent road.
+func _glider_mat() -> void:
+	var end:=_at(map.sky.back())
+	var t:=end.direction_to(_at(map.sky[-4]))
+	var n:=t.cross(UP)
+	var toe:=end+t*1.714
+	var rise:=toe+UP*.079
+	var lip:=toe+t*.216
+	b.quad(rise-n*.582,lip-n*.582,lip+n*.582,rise+n*.582,TIN)
+	for s:float in [-1.,1.]:
+		var tail:=n*.582*s
+		var base:=(n*.659*s)-UP*.064
+		if s>0:b.quad(rise+tail,lip+tail,lip+base,toe+base,TIN)
+		else:b.quad(lip+tail,rise+tail,toe+base,lip+base,TIN)
+	var prior:=[]
+	for j in 9:
+		var p:=lip+t*.093*j
+		var row:=[p-n*(.639+.031*cos(j*2.31))-UP*.064,p-n*.582,p+n*.582,
+			p+n*(.644+.026*sin(j*1.91))-UP*.064]
+		if prior:
+			for k in 3:
+				b.quad(prior[k],row[k],row[k+1],prior[k+1],
+					slate.lightened(.035*sin(j*2.17)) if k==1 else DUST)
+		prior=row
+	var limit:=lip+t*.744
+	b.quad(prior[1],limit+t*.063-n*.59-UP*.064,limit+t*.048+n*.605-UP*.064,prior[2],DUST)
+	var wing:=lip+t*.135+UP*.011
+	for s:float in [-1.,1.]:
+		var tip:=wing+t*.184+n*.401*s
+		if s<0:b.quad(wing-t*.079,tip,tip+t*.069,wing+t*.084,IVORY)
+		else:b.quad(wing+t*.084,tip+t*.069,tip,wing-t*.079,IVORY)
+		var edge:=n*.491*s+UP*.009
+		b.line(lip+edge,limit+edge,.043,IVORY)
+		for k in 2:
+			var key:=limit+n*(.09+.186*k)*s+UP*.009
+			b.line(key,key-t*.173,.098,IVORY)
+	b.line(wing-t*.114+UP*.002,wing+t*.363+UP*.002,.065,IVORY)
+	b.line(wing+t*.326-n*.121+UP*.004,wing+t*.326+n*.121+UP*.004,.062,IVORY)
+
 # Two air-cooled clinker drums. Shell ties and casting bands sit proud
 # of the rust. The water return tucks behind the open end of each drum.
 func _duct(p:Vector3) -> void:
+	# The saddles bear on a shared concrete sill with three expansion joints.
+	b.block(p-UP*.038,Vector3(5.824,.096,2.196),.081,slate)
+	for i in 3:
+		var joint:=p+X*(i-1)*1.453+UP*.014
+		b.line(joint-Z*1.097,joint+Z*1.097,.024,IRON)
 	for row in 2:
 		var a:=p-X*2.95+Z*1.12*(row-.5)+UP*.74
 		var d:=X*5.88+UP*(.51-.27*row)
@@ -1358,20 +1425,42 @@ func _water_and_power():
 	var elbow:=slaker-X*5.42+Z*1.34+UP*.61
 	b.supply(elbow,Vector3(16.2,.494,-2.33),.122,-.057)
 	b.pipe(Vector3(16.2,.494,-2.33),Vector3(15.37,.272,-2.33),.121,REPAIR)
-	b.supply(Vector3(16.2,.494,-2.33),Vector3(16.157,.302,10.56),.123,-.054)
-	b.pipe(Vector3(16.157,.302,10.56),Vector3(16.157,-.061,10.56),.147,IRON)
-	b.pipe(Vector3(16.157,-.061,13.72),Vector3(16.157,.302,13.72),.147,IRON)
-	b.sleeve(Vector3(16.157,0,10.56),Vector3(16.157,0,13.72),TIN,VERDIGRIS)
-	# The main changes sides of the turnout in a second buried sleeve.
-	var west:=Vector3(5.39,.339,13.72)
-	var east:=Vector3(10.69,.33,13.72)
-	b.sleeve(west,east,TIN,VERDIGRIS)
-	b.supply(Vector3(16.157,.302,13.72),east,.137,-.053)
-	b.supply(west,Vector3(-24.887,.359,13.72),.137,-.053)
-	for elbow_end:Vector3 in [west,east]:
-		b.pipe(elbow_end,elbow_end-UP*.41,.146,IRON)
-		_flange(elbow_end-UP*.211,UP,.171,REPAIR)
+	var north:=Vector3(16.157,0.,10.56)
+	var elbow_base:=Vector3(16.157,0.,13.72)
+	var west:=Vector3(5.39,0.,13.72)
+	var east:=Vector3(10.69,0.,13.72)
+	_siding_crossing(north,elbow_base)
+	_siding_crossing(west,east)
+	b.supply(Vector3(16.2,.494,-2.33),_downturn(north,Z),.123,-.054)
+	b.supply(_downturn(elbow_base,X),_downturn(east,-X),.137,-.053)
+	b.supply(_downturn(west,X),Vector3(-24.887,.359,13.72),.137,-.053)
 	b.pipe(Vector3(-24.887,.359,13.72),Vector3(-24.887,.359,14.04),.147,IRON)
+
+# The teal witness stripe lies above ballast but passes beneath every
+# sleeper. Only the two flanged risers reach the surface.
+func _siding_crossing(a:Vector3,end:Vector3):
+	b.pipe(a-UP*.462,end-UP*.462,.145,IRON,12)
+	b.sleeve(a,end,TIN,VERDIGRIS,.019)
+
+func _downturn(foot:Vector3,forward:Vector3)->Vector3:
+	var start:=foot+UP*.464-forward*.272
+	var axis:=forward.cross(UP)
+	var rim:=PackedVector3Array()
+	for i in 7:
+		var radial:=UP.rotated(axis,-i*PI/12.)
+		var ring:=PackedVector3Array()
+		for j in 12:
+			var phi:=TAU*j/12.
+			ring.append(start-UP*.272+radial*(.272+.142*cos(phi))-axis*.142*sin(phi))
+		if i:b.band(rim,ring,Batch.ENAMEL if i!=5 else REPAIR)
+		rim=ring
+	b.pipe(foot+UP*.197,foot-UP*.469,.143,IRON,12)
+	_flange(start-forward*.052,forward,.179,Batch.LINEN)
+	_flange(foot+UP*.112,UP,.199,OCHRE)
+	for j in 6:
+		var stud:=foot+UP*.15+X.rotated(UP,TAU*j/6.)*.165
+		b.pipe(stud-UP*.018,stud+UP*.013,.021,DUST,5)
+	return start
 
 func _loading_siding(track:Vector3):
 	# A real branch from the through line, with throw lever, dead-end beam
