@@ -73,7 +73,14 @@ func _ready():
 	_place("kite",Vector3(2.72,4.24,-18.6),-2.2,.94)
 
 func _place(type:String,pos:Vector3,yaw:float,magnitude:float) -> Node3D:
-	var node := get_parent().rigs.spawn(type,view) as Node3D
+	var board=get_parent().rigs
+	if type in ["boss","buggy","bike","hauler","kite"] and board.has_method("display_duty"):
+		var vehicle:Node3D=board.display_duty(type,view,2 if pos.z< -6. else 0)
+		vehicle.position=pos
+		vehicle.rotation.y=yaw
+		vehicle.scale*=magnitude
+		return vehicle
+	var node := board.spawn(type,view) as Node3D
 	if type=="boss":preload("res://src/haul_plant.gd").fit(type,0,node)
 	elif type in preload("res://src/regulars.gd").ENTRIES:
 		var load_id:=2 if pos.z< -6. else 0

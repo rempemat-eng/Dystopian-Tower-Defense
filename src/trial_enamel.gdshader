@@ -3,6 +3,10 @@ render_mode cull_disabled,specular_schlick_ggx;
 uniform sampler2D surface : repeat_enable,filter_linear_mipmap_anisotropic;
 // No blended proxy or screen texture. Keep baked wear on the moving mesh.
 uniform bool low = false;
+// Same duty, different donor paint and local repair. Keep safety marks,
+// black tyres, work clothing and the pale strokes legible on every truck.
+uniform int issue = 0;
+uniform bool wing = false;
 uniform float strike = 0.;
 uniform float damage = 0.;
 varying vec3 local;
@@ -30,6 +34,13 @@ void fragment(){
 	vec3 coat=COLOR.rgb;
 	float v=dot(coat,vec3(.26,.64,.1));
 	float paint=smoothstep(.2,.34,v)*(1.-smoothstep(.68,.91,v));
+	if(issue != 0){
+		vec3 pigment=issue==1 ? vec3(.51,.28,.17) : vec3(.18,.34,.35);
+		float side=sign(local.z)*(issue==1 ? 1. : -1.);
+		float panel=step(.2,local.y)*smoothstep(.36,.62,patina+.062*side);
+		float bare=smoothstep(.16,.29,v)*(1.-smoothstep(.59,.73,v));
+		coat=mix(coat,2.7*v*pigment,(.17+panel*.63)*bare*paint);
+	}
 	float dist=min(edge.x,min(edge.y,edge.z));
 	float width=.002+max(0.,grains.r-.41)*.028;
 	float wear=1.-smoothstep(width*.4,width+max(fwidth(dist)*.61,.002),dist);
@@ -47,5 +58,10 @@ void fragment(){
 	ALBEDO=metal*ao;
 	ROUGHNESS=clamp(.94-wear*.23-paint*.18+grains.g*.065,.53,.98);
 	SPECULAR=.23+paint*.15;
+	if(wing && abs(local.z)>.45 && local.y>1.67){
+		ROUGHNESS=.99;
+		SPECULAR=.025;
+		ALBEDO=mix(ALBEDO,pow(max(coat,vec3(.0)),vec3(1.52))*ao*vec3(.80,.72,.59),flake*.81);
+	}
 	EMISSION=metal*vec3(.072,.046,.027)*ao + vec3(.324,.184,.067)*strike*ao;
 }

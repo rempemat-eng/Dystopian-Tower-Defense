@@ -19,6 +19,11 @@ run_suite() {
 }
 run_godot --import
 run_suite test/game_test.gd
+run_suite test/gate_paint_test.gd
+run_suite test/line_fleet_test.gd
+run_suite test/road_orders_test.gd
+run_suite test/crew_issue_test.gd
+run_suite test/dry_road/cab_test.gd
 run_suite test/trial_rig_test.gd
 run_suite test/dry_road/runner_test.gd
 run_suite test/trial_test.gd

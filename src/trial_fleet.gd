@@ -1,5 +1,5 @@
 extends RefCounted
-## The Dry Road proving shift. The ordinary campaign never loads this book.
+## Shared Dry Road workshop stock. Extra campaign kits live in line_fleet.res.
 const Drawbar=preload("res://src/trial_drawbar.gd")
 const MapDef=preload("res://src/map.gd")
 const SHADE=preload("res://src/trial_enamel.gdshader")

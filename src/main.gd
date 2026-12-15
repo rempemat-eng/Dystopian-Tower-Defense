@@ -97,7 +97,7 @@ func checkpoint_preview()->Game:
 
 var surveyor:=preload("res://src/surveyor.gd").new()
 var navigation:=preload("res://src/navigation.gd").new()
-var rigs := preload("res://src/rigs.gd").new()
+var rigs := preload("res://src/line_rigs.gd").new()
 var sound := preload("res://src/audio.gd").new()
 var ground := preload("res://src/ground.gd").new()
 var overlay := preload("res://src/hud.gd").new()

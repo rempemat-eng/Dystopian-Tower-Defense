@@ -1,0 +1,184 @@
+extends "res://src/trial_fleet.gd".Drive
+## Signed campaign stock. Workshop axes stay on the mesh, while every
+## attachment, wheel and panel shares the same sprung or unsprung frame.
+const Stock=preload("res://src/trial_fleet.gd")
+const EXTRA="res://art/line_fleet.res"
+static var _extra:Dictionary
+const SHARED:={"bike":"runner","scrapper":"picker","hauler":"bowser","crawler":"auger"}
+const LOCALS:=["buggy","kite","tipper","flatbed","tender"]
+const FINALS:=["collector","rake","jack","tug"]
+const LENGTHS:={"bike":1.2,"hauler":2.,"scrapper":1.4,"crawler":2.}
+var key:String
+var bed:Stock.Bed
+var hinge:Stock.Joint
+var axle:Vector3
+var center:Vector3
+var deployment:=0.
+var lift:=0.
+var sweep:=0.
+var turns:=0.
+var discharge:=-INF
+var rolled_at:=-INF
+var issued:=0
+var _parts:Dictionary={}
+
+static func duty(e:Dictionary)->String:
+	if e.type!="boss":return e.type
+	return e.machine if e.get("machine","") in FINALS else "collector"
+
+func _init(code:String,version:int=0):
+	key=code
+	issued=version
+	name=code.capitalize()
+	job=SHARED.get(code,code)
+	var item:Dictionary
+	if code in SHARED:
+		if Stock._stock.is_empty():Stock._stock=load(Stock.BOOK).get_meta("fleet")
+		item=Stock._stock[job]
+	else:
+		if _extra.is_empty():_extra=load(EXTRA).get_meta("fleet")
+		item=_extra[job]
+	unit=LENGTHS.get(code,item.length)/item.bounds.size.x
+	bed=Stock.Bed.new()
+	beds.append(bed)
+	bed.assemble(item.parts[0])
+	bed.enamel.set_shader_parameter("issue",version)
+	bed.enamel.set_shader_parameter("wing",key=="kite")
+	add_child(bed)
+	center=bed.limits.get_center()
+	center.y=bed.limits.position.y
+	var frame:=Stock.FACE.scaled(Vector3.ONE*unit)
+	axle=center+Vector3.UP*bed.limits.size.y*.21
+	bed.transform=Transform3D(frame,-(frame*center))
+	for j in bed.joints:
+		if not _parts.has(j.kind):_parts[j.kind]=[]
+		_parts[j.kind].append(j)
+		if j.kind=="boom":hinge=j
+		if j.kind in ["ash","coil","lens","embers","plate"]:j.hide()
+		if code=="kite":j.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+func parts(label:String)->Array:
+	return _parts.get(label,[])
+
+func exhibit():
+	# Cards and the title use a parked pose, independent of the game clock.
+	for j in parts("plate"):
+		j.visible=true
+		j.swing(Basis(j.axis,-1.2))
+	for j in parts("brakelid"):
+		j.swing(Basis.IDENTITY)
+
+func _lift(target:float,dt:float,value:float,rate:=4.2)->float:
+	return move_toward(value,target,dt*rate)
+
+func final_duty(e:Dictionary,clock:float,dt:float):
+	var active:bool=e.get("rush",0.)>0 or clock-discharge<.68
+	var warn:bool=e.get("warning",0.)>0.
+	var plates:int=e.get("armor",0)
+	for j in parts("plate"):
+		var folded:bool=job=="collector" and not e.get("doors_spent",false) and not plates
+		j.visible=folded or j.radius<plates
+		var target:=0. if folded else -1.2
+		var angle:=move_toward(j.get_meta("angle",target),target,dt*7.2)
+		j.set_meta("angle",angle)
+		j.swing(Basis(j.axis,angle))
+	match job:
+		"collector","rake":
+			var rake:=job=="rake"
+			var name_:="bucket" if rake else "plough"
+			var target:=(-.058 if rake else -.08) if active else ((.25 if rake else .18) if warn else 0.)
+			lift=_lift(target,dt,lift,3.9 if active else 1.4)
+			for j in parts(name_):
+				j.swing(Basis(j.axis,lift))
+				j.position.x+=.68*maxf(0.,lift)
+			for j in parts("embers"):j.visible=active or warn
+			for j in parts("ash"):
+				j.visible=active or warn
+				var t:=fposmod(clock*3.2+j.axis.z*.12,1.)
+				j.position=(Vector3.UP+j.axis)*t*(.58 if active else .15)
+		"jack":
+			lift=_lift(.19 if active else (-.11 if warn else 0.),dt,lift,1.66 if active else .79)
+			hinge.swing(Basis(hinge.axis,lift))
+			for j in parts("magnet"):j.position=hinge.transform*j.pivot-j.pivot
+			for j in parts("coil"):
+				j.visible=active or warn
+				j.position=hinge.transform*j.pivot-j.pivot
+			deployment=_lift(float(warn),dt,deployment)
+			for j in parts("stabiliser"):j.position=(.275*j.axis-Vector3.UP*.28)*deployment
+		"tug":
+			var search:=1.25*sin(clock*6.7) if warn else .56*sin(clock*1.4)
+			sweep=lerpf(sweep,0. if active else search,1.-exp(-dt*19.))
+			var turn:=Basis(Vector3.UP,sweep)*Basis(Vector3.BACK,.09 if active else -.09)
+			for j in parts("lantern"):j.swing(turn)
+			for j in parts("lens"):
+				j.visible=active or warn
+				j.swing(turn)
+			turns=fmod(turns+dt*(13.8 if active else (2.3 if warn else 0.)),TAU)
+			for j in parts("capstan"):j.swing(Basis(j.axis,turns))
+
+func _duty(e:Dictionary,clock:float,dt:float):
+	match key:
+		"buggy":
+			var left:float=e.get("chute",0.)
+			var lift_lid:=smoothstep(0.,.194,1.5-left)*smoothstep(0.,.164,left)
+			for j in parts("brakelid"):j.swing(Basis(j.axis,-1.42*lift_lid))
+		"kite":
+			for j in parts("prop"):j.swing(Basis(j.axis,clock*9.))
+		"flatbed":
+			deployment=_lift(float(e.get("working",false)),dt,deployment,2.85)
+			for j in parts("ramp"):j.swing(Basis(j.axis,-.25*smoothstep(0.,1.,deployment)))
+		"tipper":
+			lift=_lift((-.168+.023*sin(e.distance*2.7))*travel,dt,lift,.42)
+			for j in parts("hopper"):j.swing(Basis(j.axis,lift))
+		"tender":
+			deployment=_lift(float(e.get("afloat",false)),dt,deployment,3.42)
+			var t:=smoothstep(0.,1.,deployment)
+			turns=fmod(turns+dt*12.*t,TAU)
+			for j in parts("screw"):j.swing(Basis(j.axis,turns))
+			for j in parts("float"):
+				j.position=Vector3(0.,-.61*smoothstep(.19,1.,t),.34*signf(j.pivot.z)*smoothstep(0.,.4,t))
+			for j in parts("wheel"):j.position.y+=.14*t
+			var swell:=sin(3.64*clock+e.id)
+			position.y=(-.08+.017*swell)*t
+			rotation.z=(.032+.018*swell)*t
+			rotation.x=.036*sin(clock*3.1)*t
+		"collector","rake","jack","tug":final_duty(e,clock,dt)
+
+# An already working vehicle may be instantiated while the game clock is
+# frozen, e.g. when showing a restored crossing. Seat the mechanism exactly
+# once. Do not wind the wheels or advance a capstan to fake elapsed time.
+func resume_duty(e:Dictionary):
+	match key:
+		"flatbed":deployment=float(e.get("working",false))
+		"tender":deployment=float(e.get("afloat",false))
+		"jack":
+			deployment=float(e.warning>0.)
+			lift=.19 if e.rush>0. else -.11*deployment
+		"rake","collector":
+			if e.warning>0.:lift=.25 if key=="rake" else .18
+			elif e.rush>0.:lift=-.058 if key=="rake" else -.08
+
+func drive(e:Dictionary,clock:float,dt:float,quality:int,flash:float,ride:Vector3,steering:float,run:float):
+	bed.finish(quality,flash,clampf(1.-float(e.hp)/e.max_hp,0.,1.))
+	travel=run
+	dip=ride.z
+	for j in bed.joints:
+		if j.kind not in ["wheel","roller"]:j.transform=Transform3D.IDENTITY
+	# FACE swaps X and Z, so yaw still has the sign of the road turn.
+	_wheels(bed,e,e.distance,clock,clampf(steering,-.238,.238))
+	_duty(e,clock,dt)
+	# Return every actuator to its own local pivot before applying the
+	# suspension. Never multiply a fresh pose onto yesterday's spring.
+	var swing:=Basis(Vector3.RIGHT,-ride.x)*Basis(Vector3.BACK,-ride.z)
+	var transfer:=Transform3D(swing,axle-swing*axle+Vector3.UP*(ride.y/unit))
+	bed.paint.transform=transfer
+	for j in bed.joints:
+		if j.kind not in ["wheel","roller"]:
+			j.transform=transfer*j.transform
+
+func fallen(w:Dictionary,clock:float,joining:bool,tier:int):
+	if not is_finite(rolled_at):rolled_at=clock-(.54 if joining else 0.)
+	var t:=smoothstep(0.,.42,clock-rolled_at)
+	var drag:=smoothstep(0.,.9,absf(w.get("weave",0.)))
+	bed.transform=bed.rolled((1.39+.17*drag)*t,unit)
+	bed.finish(tier,0.,t)

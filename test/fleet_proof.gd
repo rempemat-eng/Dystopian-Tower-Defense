@@ -6,7 +6,7 @@ const Game=preload("res://src/game.gd")
 const Road=Game.Map
 const Main=preload("res://main.tscn")
 const ZOOM:=[1.65,3.]
-const SIZE:=[Vector2i(190,158),Vector2i(340,287)]
+const SIZE:=[Vector2i(204,220),Vector2i(340,340)]
 const SITES:=[Vector2(-7.2,1.84),Vector2(-3.57,0),Vector2(0,0),Vector2(3.57,0),Vector2(7.2,-2.02)]
 const HEADINGS:=[2.18,3.02,PI,3.,2.34]
 # Site and dispatch code. The final two Bowsers are photographed after
@@ -16,7 +16,7 @@ const CALLS:=[
 	[0,"c"],[1,"t"],[2,"d"],[3,"t"],[0,"h"],
 	[0,"X"],[1,"X"],[2,"X"],[3,"X"],[0,"h"]
 ]
-const SHAPE:=Vector2i(1920,1952)
+const SHAPE:=Vector2i(1920,2264)
 var shots:=[[],[]]
 var names:=[]
 var app
@@ -126,20 +126,20 @@ func compose(panel:Node2D):
 	letter(panel,1418,52,"DEADWATER PASS      /      FIVE POSITIONS",25,GOLD)
 	letter(panel,1418,91,"%d°     •     MEDIUM     •     1920 × 1080"%roundi(rad_to_deg(Road.PITCH)),24,TEAL)
 	for i in 15:
-		var at:=Vector2i(40+i%5*371,138+floori(i/5.)*572)
-		panel.draw_rect(Rect2i(at,Vector2i(356,558)),Color("192326"))
+		var at:=Vector2i(40+i%5*371,138+floori(i/5.)*676)
+		panel.draw_rect(Rect2i(at,Vector2i(356,662)),Color("192326"))
 		letter(panel,at.x+9,at.y+37,"%02d"%(i+1),24,TEAL)
 		letter(panel,at.x+53,at.y+37,names[i],26,PAPER,HEAVY)
-		letter(panel,at.x+220,at.y+112,"PLAY",22,GOLD)
-		letter(panel,at.x+220,at.y+144,"165%",26,PAPER)
-		letter(panel,at.x+10,at.y+249,"INSPECTION       /       300%",22,TEAL)
+		letter(panel,at.x+232,at.y+112,"PLAY",22,GOLD)
+		letter(panel,at.x+232,at.y+144,"165%",26,PAPER)
+		letter(panel,at.x+10,at.y+304,"INSPECTION       /       300%",22,TEAL)
 		for j in 2:
 			var texture:=ImageTexture.create_from_image(shots[j][i])
 			textures.append(texture)
-			panel.draw_texture(texture,at+Vector2i(8,52 if j==0 else 261))
-	letter(panel,40,1895,"Each pair shows the same vehicle in both views. All four final machines are caught during their warning.",26,PAPER)
-	letter(panel,40,1932,"Local machinery staged on one stretch for comparison. Signals and HUD hidden.",23,TEAL)
-	letter(panel,1658,1914,"NATIVE     /     1 PX",26,GOLD)
+			panel.draw_texture(texture,at+Vector2i(8,52 if j==0 else 316))
+	letter(panel,40,2207,"Each pair shows the same vehicle in both views. All four final machines are caught during their warning.",26,PAPER)
+	letter(panel,40,2244,"Local machinery staged on one stretch for comparison. Signals and HUD hidden.",23,TEAL)
+	letter(panel,1658,2226,"NATIVE     /     1 PX",26,GOLD)
 
 func run():
 	if OS.get_cmdline_user_args().size():out=OS.get_cmdline_user_args()[0]

@@ -1,0 +1,102 @@
+extends "res://src/rigs.gd"
+## Campaign deliveries use the same physical vehicles at the menu, on
+## the ticket and in moving traffic. Trial orders stay on the trial path.
+const Vehicle=preload("res://src/line_vehicle.gd")
+class Delivery extends Rig:
+	var van:Vehicle
+
+func display_duty(code:String,host:Node,issue:=0)->Vehicle:
+	var van:=Vehicle.new("collector" if code=="boss" else code,issue)
+	host.add_child(van)
+	van.exhibit()
+	return van
+
+func _rolling_portraits():
+	for i in Game.CONVOY.size():
+		var key:String=Game.CONVOY.values()[i].type
+		_portrait(display_duty(key,portraits),Rect2((i+5)*100,0,100,100),-.4)
+	_portrait(display_duty("tipper",portraits),Rect2(1200,0,100,100),-.54)
+	var fan:=spawn("fan",portraits) as Kiln.Fan
+	fan.advance(0,true,.55)
+	_portrait(fan,Rect2(1300,0,100,100),-.86)
+	_portrait(display_duty("flatbed",portraits),Rect2(1500,0,100,100),-.54)
+	for i in Final.PORTRAITS.size():
+		_portrait(display_duty(Final.PORTRAITS[i],portraits),Rect2(1600+i*100,0,100,100),-.57)
+
+func animate(event:Dictionary,time:float):
+	super.animate(event,time)
+	if event.kind=="rush":
+		for rig in instances.values():
+			if rig is Delivery and rig.van.key in Vehicle.FINALS:
+				rig.van.discharge=time
+
+func _obtain(id:int,key:String,serial:int)->Delivery:
+	var old:Rig=instances.get(id)
+	if old:
+		if old is Delivery and old.van.key==key:return old
+		# A recovered Buggy inherits a truck's number on the same tick.
+		old.hide()
+		old.queue_free()
+	var rig:=Delivery.new()
+	rig.van=Vehicle.new(key,Regulars.pick(serial))
+	rig.head=rig.van.bed.paint
+	rig.add_child(rig.van)
+	world.add_child(rig)
+	instances[id]=rig
+	rig.sprung=not key in Vehicle.FINALS and key!="crawler"
+	if key=="kite":
+		_sail(rig)
+		rig.get_node("WingShadow").scale.z=rig.van.bed.limits.size.z*rig.van.unit/2.78
+	_size(rig,id)
+	return rig
+
+func _vehicle(e:Dictionary,time:float,dt:float):
+	var rig:=_obtain(e.id,Vehicle.duty(e),e.id)
+	var fresh:=rig.seen==0
+	rig.seen=_frame
+	rig.struck=_hits.get(e.id,time if e.hp<rig.hp else rig.struck)
+	rig.hp=e.hp
+	var flash:=1.-smoothstep(.014,.105,time-rig.struck)
+	# The bumper centres and the contact ellipse use the physical tangent.
+	var heading:float=-e.angle
+	var yaw:=heading if fresh else lerp_angle(rig.rotation.y,heading,1.-exp(-dt*24.))
+	var h:=Trial.SEAT+float(e.get("height",0.))+float(e.get("axle_rise",0.))
+	var pitch:float=e.get("incline",0.)
+	var roll:=0.
+	var ride:=Vector3.ZERO
+	if e.type=="kite":
+		var f:float=e.get("flight",1.)
+		var drift:float=time*1.83+e.id*1.71
+		var breeze:float=time*2.97+e.id*.93
+		var bank:=clampf(.133*sin(drift)+.049*sin(breeze)-angle_difference(yaw,heading)*3.,-.28,.28)
+		roll=clampf(lerpf(rig.rotation.x,bank,1.-exp(-dt*8.)),-.28*f,.28*f)
+		pitch=(.022*cos(drift)+.016*sin(breeze)+flash*.062)*f
+		h=Map.glider_height(f)+(.118*cos(drift)+.035*sin(breeze)-flash*.09)*f+e.get("deck_rise",0.)
+	else:
+		var phase:float=e.distance*5.7+e.id*1.77
+		ride=_ride(rig,e,dt,flash,phase)
+		var buried:bool=e.get("gallery",e.burrowed)
+		if e.type=="crawler":
+			rig.submerged=float(buried) if fresh else move_toward(rig.submerged,float(buried),dt*5.)
+			h-=.88*smoothstep(0.,1.,rig.submerged)
+			pitch+=sin(PI*rig.submerged)*(-.205 if buried else .205)
+			rig.van.visible=rig.submerged<1.
+			rig.van.submerged=rig.submerged
+		var span:=rig.van.bed.limits.size*rig.van.unit
+		_ground(rig,e.x,e.z,yaw,span.x*.546,span.z*.60,h+.028,pitch)
+		rig.shade.visible=not buried and not e.get("afloat",false)
+	rig.position=Vector3(e.x,h,e.z)
+	rig.rotation=Vector3(roll,yaw,pitch)
+	if fresh:rig.van.resume_duty(e)
+	rig.van.drive(e,time,dt,_quality,flash,ride,rig.steering,rig.travel)
+
+func _wreck(w:Dictionary,key:int,time:float,joining:bool):
+	var rig:=_obtain(key,"hauler",w.id)
+	var p:=Map.anchor(w)
+	var slope:float=w.get("incline",0.)
+	var floor_y:=Trial.SEAT+float(w.get("height",0.))+float(w.get("axle_rise",0.))
+	rig.position=Vector3(p.x,floor_y,p.y)
+	rig.rotation=Vector3(0.,-w.angle,slope)
+	rig.van.fallen(w,time,joining,_quality)
+	_ground(rig,p.x,p.y,-w.angle,.969,.66,floor_y+.028,slope)
+	rig.seen=_frame

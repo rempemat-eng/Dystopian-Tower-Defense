@@ -85,6 +85,7 @@ class Rig extends Node3D:
 	var hp := 0
 	var struck := -INF
 	var submerged := 0.0
+	var sprung:=false
 	var running:Regulars.Running
 	var trial:Trial.Drive
 	var truck:Fleet.Drive
@@ -295,6 +296,11 @@ func _ready():
 				var preview_model := spawn(type+str(level),portraits,branch)
 				_portrait_paint.mount(preview_model,type,true)
 				_portrait(preview_model,Rect2((i*2+branch)*120,100+(level-2)*116,120,116),-.39)
+	_rolling_portraits()
+
+# Keep the previous vehicle fixtures reproducible in this viewport.
+# The playable scene installs the current stock through line_rigs.gd.
+func _rolling_portraits():
 	for i in Game.CONVOY.size():
 		var spec = Game.CONVOY.values()[i]
 		var car := spawn(spec.type,portraits)
@@ -797,7 +803,7 @@ static func brake(rig:Rig,velocity:float,dt:float,weight:float)->float:
 # from distance covered instead of using render-frame heading lag.
 static func _ride(rig:Rig,e:Dictionary,dt:float,impact:float,phase:float)->Vector3:
 	var bike:bool=e.type=="bike"
-	var rigid:=not rig.running
+	var rigid:=not rig.running and not rig.sprung
 	var loaded:bool=e.type in ["hauler","tipper","boss","crawler"] or e.tow>=0
 	var weight:=1.37 if loaded else (.74 if bike else 1.)
 	var speed:float=e.velocity
@@ -825,7 +831,7 @@ static func _ride(rig:Rig,e:Dictionary,dt:float,impact:float,phase:float)->Vecto
 		return Vector3(roll*.007,0.,pitch*.25)
 	if bike:
 		return Vector3(-.221*roll,0.,clampf(pitch,-.039,.04))
-	if not rig.running.rear:
+	if rig.running and not rig.running.rear:
 		return Vector3(roll*.017,0.,clampf(pitch*.65,-.017,.023))
 	if loaded:
 		return Vector3(.02*roll,.021+.003*chatter,clampf(pitch*.61,-.017,.019))
@@ -910,7 +916,7 @@ func _vehicle(e: Dictionary, time: float, dt: float) -> void:
 		if not rig.running:
 			# Track shoes and rigid bogies are part of the body mesh.
 			h+=.47*absf(pitch)+.33*absf(roll)-rig.head.mesh.get_aabb().position.y*rig.scale.y
-		elif not rig.running.rear:
+		elif rig.running and not rig.running.rear:
 			heave=-rig.running.rear_center.x*sin(pitch)+absf(roll)*(.011 if rig.running.single else .22)
 		h+=heave
 	if e.type == "kite":
@@ -1075,14 +1081,7 @@ func sync(game: Game,time: float) -> void:
 		if w.get("trial","")!="":
 			_proving_rig(game.map,w,key,time,dt,joining)
 			continue
-		var wreck: Rig = instances.get(key)
-		if not wreck:
-			wreck = _attach(key,"hauler")
-		wreck.transform=load_pose(w)
-		# Follow the overturned frame, including yaw while a line draws taut.
-		var axis:Vector3=-wreck.transform.basis.x
-		_ground(wreck,wreck.position.x,wreck.position.z,atan2(-axis.z,axis.x),.901,.639,.069+w.get("height",0.),w.get("incline",0.))
-		wreck.seen = _frame
+		_wreck(w,key,time,joining)
 	# One draw for all contact shadows. Compact away buried, airborne and
 	# retired rigs before upload, keeping the allocation between waves.
 	var batch:=contacts.multimesh
@@ -1103,3 +1102,13 @@ func sync(game: Game,time: float) -> void:
 	_expired.clear()
 	_hits.clear()
 	_shots.clear()
+
+func _wreck(w:Dictionary,key:int,_time:float,_joining:bool):
+	var wreck: Rig = instances.get(key)
+	if not wreck:
+		wreck = _attach(key,"hauler")
+	wreck.transform=load_pose(w)
+	# Follow the overturned frame, including yaw while a line draws taut.
+	var axis:Vector3=-wreck.transform.basis.x
+	_ground(wreck,wreck.position.x,wreck.position.z,atan2(-axis.z,axis.x),.901,.639,.069+w.get("height",0.),w.get("incline",0.))
+	wreck.seen = _frame

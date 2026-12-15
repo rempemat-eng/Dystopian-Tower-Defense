@@ -1,12 +1,12 @@
 extends "res://test/grid_capture.gd"
 ## Actual campaign. Leave the first call unanswered and photograph the first loss.
-## -- /absolute/directory [stop]
+## -- /absolute/directory [stop or --campaign]
 func shot(folder:String,label:String):
 	app._process(0.)
 	app.overlay._process(0.)
 	app.overlay.queue_redraw()
 	app.navigation.queue_redraw()
-	for i in 2:await process_frame
+	await process_frame
 	await snapshot(folder,label+".png")
 
 func run():
@@ -33,7 +33,7 @@ func run():
 	app._apply_graphics()
 	await shot(folder,"Title")
 	for stop in 4:
-		if args.size()>1 and stop!=int(args[1]):continue
+		if args.size()>1 and args[1]!="--campaign" and stop!=int(args[1]):continue
 		app.profile.set_lesson_complete(stop)
 		app.new_run(false,[stop,1,0])
 		var g:G=app.game
@@ -56,6 +56,13 @@ func run():
 		for s in 3:app._process(.06)
 		await shot(folder,m.id+"-Loss")
 		print(m.id," first raid at ",count," deciseconds, ",start," → ",g.water)
+		if "--campaign" in args:
+			var live:=play({"stop":stop,"wave":8 if stop==3 else 9,"tick":[3804,3762,3405,3768][stop],"plan":ORDERS[stop]})
+			if failed:break
+			var id:String=app.game.map.id
+			print(id," ",live.dispatch," ",state_stamp(app.game)," ",live.water,"/",live.scrap)
+			app._overview()
+			await shot(folder,id+"-Wave")
 	app.sound._music.stop()
 	await process_frame
 	quit(int(failed))
