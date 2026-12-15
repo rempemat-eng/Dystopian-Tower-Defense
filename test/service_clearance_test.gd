@@ -107,6 +107,20 @@ func _scale(map:Map):
 			top=maxf(top,point.y)
 		check(margin<1.09 and top<.05,"Recessed scales inside the shoulder at %s, %.3f m"%[site,margin])
 
+func _corner(map:Map):
+	var field:=preload("res://src/terrain.gd").new()
+	var steel:=Service.new()
+	steel.paint(field)
+	var stock:=0
+	for rail in Service.RAILS:stock+=rail[2]+1
+	check(steel._posts.size()==stock-2,"One terminal per return at the repair yard and boiler corner")
+	var pad:Vector2=map.sites[9]
+	var spacing:=INF
+	for v:Vector3 in steel.verts:
+		if v.y>.31 and v.y<1.6:spacing=minf(spacing,pad.distance_to(Vector2(v.x,v.z)))
+	check(spacing>.96,"The eastern boiler fence leans away from the work pad, %.3f m"%spacing)
+	field.free()
+
 func _joint():
 	# A capped tube has no open edges or hidden end caps at each bend.
 	var meter:=Meter.new()
@@ -137,6 +151,7 @@ func run():
 			station._power(map)
 			_power(station.wire,map)
 			_scale(map)
+			_corner(map)
 		else:
 			var district=OTHER[i].new(map)
 			var meter:=Meter.new()

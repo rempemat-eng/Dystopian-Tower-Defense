@@ -146,18 +146,27 @@ func feed(points:Array)->PackedVector3Array:
 		taps.append(top-Z*.318+Y*.13)
 	return taps
 
+# A return at a corner shares the previous post and its actual leaning
+# head. Two independently bent posts on one foot used to encroach on
+# the next crew platform. Draw the panels through that single hinge.
+var _posts:={}
+
 # Knotted chain-link. Clip the two diagonals to each tilted, sagging panel.
 func fence(a:Vector3,end:Vector3,count:int):
 	var side:=a.direction_to(end).cross(Y).normalized()
 	var prev:=a
 	var high:=a
 	for i in count+1:
-		var p:=a.lerp(end,float(i)/count)
+		var p:=end if i==count else a.lerp(end,float(i)/count)
 		if i>0 and i<count: p+=X*_j(.132)+Z*_j(.064)
 		var h:=p+Vector3(_j(.072),.934+_j(.09),_j(.083))
 		if i==count: h+=side*.124-Y*.174
-		pipe(p-Y*.082,h,.034,RUST,6)
-		pipe(h-Y*.041,h+Y*.016,.046,ZINC,6)
+		if _posts.has(p):
+			h=_posts[p]
+		else:
+			_posts[p]=h
+			pipe(p-Y*.082,h,.034,RUST,6)
+			pipe(h-Y*.041,h+Y*.016,.046,ZINC,6)
 		if i:
 			beam(high-Y*.051,h-Y*.051,.039,.039,CAST)
 			var bow:=wear.randf_range(.011,.112)
