@@ -841,7 +841,10 @@ func _service():
 				b.line(a,z,.063,TIE)
 				b.line(a+t*.128*s,z+t*.117*s,.026,HARD)
 			if j==1 and i!=7:
-				_barrier(old+axis*(3.59 if i==6 else (2.517 if i==3 else 1.76)),t,i)
+				# The west stop of the P04 barrier must clear the live lane
+				# in projection and the east foot must miss the hall plinth.
+				var location:=old+axis*({1:2.03,3:2.517,6:3.59}.get(i,1.76) as float)
+				_barrier(location-X*.225 if i==1 else location,t,i)
 			elif i==7 and j==2:
 				_barrier(old+axis*.81,t,i)
 			elif i==7 and j==track.size()-2:

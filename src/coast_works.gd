@@ -195,8 +195,10 @@ func _intake(p:Vector3):
 
 func _hall(p:Vector3):
 	# P04 faces the viaduct. A low lean-to against the inbound lane
-	# keeps even a bike visible over the rear flashing at 35 degrees.
+	# keeps even a bike visible over the rear flashing at 29 degrees.
 	_wall(p,4.113,3.473)
+	var wall_start:=b.verts.size()
+	var glass_start:=glow.verts.size()
 	b.block(p+Y*.641+Z*.26,Vector3(3.784,.862,2.048),.17,OXIDE)
 	for i in 3:
 		var at:=p+X*(i-1)*1.169
@@ -250,6 +252,10 @@ func _hall(p:Vector3):
 	_plate(lintel+Z*.119,"P 04",.688)
 	b.lead(lintel-X*1.774,lintel-X*.469,.423,.021)
 	_ladder(p+X*1.715+Z*1.498+Y*.174,9)
+	# Set the bays into the quay. Keep the plinth, intake manifold
+	# and incoming pipe at the same height as the adjacent plant.
+	_recess(wall_start,b)
+	_recess(glass_start,glow)
 	# Main compression manifold and paired elbows enter through the west.
 	for s in [-1.,1.]:
 		var at:Vector3=p-X*1.689-Z*.218+Z*.253*s+Y*.732
@@ -257,6 +263,13 @@ func _hall(p:Vector3):
 		main(b,at,bend,.166,RED)
 		main(b,bend,bend-Y*.796,.166,OXIDE)
 		b.pipe(bend-Y*.149,bend+Y*.152,.191,OXIDE)
+
+static func _recess(start:int,skin:Batch):
+	const HEIGHT:=.824
+	for i in range(start,skin.verts.size()):
+		skin.verts[i].y*=HEIGHT
+		var n:=skin.normals[i]
+		skin.normals[i]=Vector3(n.x,n.y/HEIGHT,n.z).normalized()
 
 func _gate(p:Vector3):
 	_wall(p,3.304,2.328)
