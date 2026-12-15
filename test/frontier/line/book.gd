@@ -33,18 +33,28 @@ var results:={}
 var warning:=""
 var persist:=true
 
+func _path()->String:
+	return FILE
+
 func _init(save_records:=true):
 	persist=save_records
 	if not persist:return
-	if _load(FILE):return
-	if _load(FILE+".old"):
+	var path:=_path()
+	if _load(path):return
+	if not FileAccess.file_exists(path) and _load(path+".new"):
+		warning="Recovered the interrupted route stamp"
+	elif _load(path+".old"):
 		warning="Recovered the previous route book"
-	elif FileAccess.file_exists(FILE):
+	elif FileAccess.file_exists(path):
 		warning="Unreadable trial book. Starting at the Pass."
 
 func _load(path:String)->bool:
 	var data:=ConfigFile.new()
-	if not FileAccess.file_exists(path) or data.load(path)!=OK or data.get_value("line","edition",-1)!=1:return false
+	if not FileAccess.file_exists(path) or data.load(path)!=OK:return false
+	var edition=data.get_value("line","edition",-1)
+	if not edition is int or edition!=1:return false
+	for section in data.get_sections():
+		if section!="line" and not section in IDS:return false
 	var restored:={}
 	var open:=true
 	for id in IDS:
@@ -69,14 +79,15 @@ func _save()->bool:
 	for id in results:
 		for mode in results[id]:data.set_value(id,mode,results[id][mode])
 	var folder:=DirAccess.open("user://")
-	var name:=FILE.get_file()
+	var path:=_path()
+	var name:=path.get_file()
 	if not folder or folder.is_link(name) or folder.is_link(name+".old") or folder.is_link(name+".new"):return false
-	if data.save(FILE+".new")!=OK:return false
+	if data.save(path+".new")!=OK:return false
 	# Only displace the last known good backup with a valid book.
-	if FileAccess.file_exists(FILE):
-		var prev:=ConfigFile.new()
-		if prev.load(FILE)==OK and prev.get_value("line","edition",-1)==1 and warning=="":
-			if folder.rename(name,name+".old")!=OK:return false
+	if FileAccess.file_exists(path) and warning=="":
+		# A live edit or partial write to the old book must never cost the fallback.
+		var check=get_script().new(false)
+		if check._load(path) and folder.rename(name,name+".old")!=OK:return false
 	if folder.rename(name+".new",name)!=OK:return false
 	warning=""
 	return true
