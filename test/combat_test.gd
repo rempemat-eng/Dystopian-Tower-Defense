@@ -121,6 +121,17 @@ func settle():
 	for frame in 26:g._effects_step()
 
 func _ratchet():
+	# Both upgrades may be purchased before the next trigger cycle.
+	setup("repeater")
+	g.phase="wave"
+	var old_cab:=unit("r",1.,1)
+	var next_cab:=unit("r",2.)
+	old_cab.jammed=true
+	next_cab.jammed=true
+	shoot()
+	check(g.upgrade(tower.id,0) and g.upgrade(tower.id,0),"Refit twice after a jammed target falls")
+	shoot()
+	check(tower.focus==2 and next_cab.hp==1000-tower.damage,"Double clutch retains the last cab across a live refit")
 	setup("repeater",3,0)
 	var one:=unit("r",1.)
 	var two:=unit("r",2.)
@@ -326,6 +337,20 @@ func _pitch():
 	g.spill={"x":a.x,"z":a.z,"radius":2.}
 	g._effects_step()
 	check(not a.has("burn") and not b.has("burn") and w.value<24,"Water douses without a refund")
+	g.spill.clear()
+	g._ignite(tower,a,true)
+	g._effects_step()
+	check(b.has("burn"),"A fresh Backdraught can spread again after dousing")
+	setup("pitch",3,0)
+	var first:=unit("r",1.)
+	var second:=unit("r",1.5)
+	g._ignite(tower,first,true)
+	for i in 110:g._effects_step()
+	first.jammed=true
+	second.jammed=true
+	g._ignite(tower,first,false)
+	g._effects_step()
+	check(not second.has("burn"),"An expired Backdraught cannot lend an unused jump to a later ordinary burn")
 	setup("pitch",3,1)
 	var victim:=unit("h",1.25,5)
 	shoot()

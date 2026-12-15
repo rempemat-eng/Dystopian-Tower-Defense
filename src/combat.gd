@@ -259,17 +259,19 @@ func _ratchet(t:Dictionary,target:Dictionary)->void:
 	var split:bool=t.level==3 and t.branch==1
 	var air:bool=target.type=="kite"
 	var handoff:bool=t.lock>=0 and t.lock!=target.id
-	var carry:bool=handoff and t.level==3 and t.branch==0 and target.jammed and t.get("held_jam",false) and _in_range(t.last_cab,target,3.)
+	var carry:bool=handoff and t.level==3 and t.branch==0 and target.jammed and t.has("last_cab") and _in_range(t.last_cab,target,3.)
 	if handoff and not carry:
 		t.cooldown+=.035 if air and t.branch==1 else .11
 		t.focus=0
 	if air and t.branch!=1:t.cooldown+=.065
 	t.lock=target.id
 	t.focus+=1
-	t.held_jam=target.jammed
-	if t.branch==0:
+	# A live refit can reach Double clutch between any two shots.
+	if target.jammed:
 		t.last_cab={"x":target.x,"z":target.z}
-		if t.focus>=3:t.cooldown*=.88
+	else:
+		t.erase("last_cab")
+	if t.branch==0 and t.focus>=3:t.cooldown*=.88
 	if t.focus>=(14 if t.branch==0 else 7):
 		t.cooldown+=.28
 		t.focus=0
@@ -489,6 +491,7 @@ func _heat_step():
 		if e.hp<=0 or e.burn<=0. or e.get("departed",false) or e.burrowed or Crews.wet(self,e):
 			e.erase("burn")
 			e.erase("hot_source")
+			e.erase("radiated")
 			_burning.remove_at(i)
 			continue
 		var t:Dictionary=e.hot_source
