@@ -230,7 +230,7 @@ func _update_pref(key:String):
 		"shadows":
 			if quality.tier<2:return
 			prefs.shadows=not prefs.shadows
-		"colorblind","fullscreen","dry_road": prefs[key]=not prefs[key]
+		"colorblind","fullscreen","dry_road","fade_hud": prefs[key]=not prefs[key]
 		"music","effects": prefs[key]=overlay.volume_at(key,cursor)
 		"music_up","music_down","effects_up","effects_down":
 			var channel:=key.get_slice("_",0)
@@ -438,6 +438,7 @@ func _process(delta):
 	var inspected:=effects_layer._inspect if playing and not lesson and not chosen and not spilling and not lifting else -1
 	overlay.track_cab(game,inspected,delta)
 	overlay.refresh()
+	overlay.fold(delta)
 	if playing or tilted or _last_modal!=modal:
 		tutor.queue_redraw()
 		if chosen!="" and modal=="" and on_board(cursor) and (dragging or not wreck_at(cursor)):
@@ -910,7 +911,12 @@ func click(p:Vector2,placing_only:=false):
 		sound.play("select")
 
 func _input(event):
+	overlay.quiet.input(overlay,event,overlay.ui_zoom())
 	if guide:return
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_F8 and not (event.meta_pressed or event.ctrl_pressed) and modal in ["","settings","pause"]:
+		_update_pref("fade_hud")
+		overlay.queue_redraw()
+		return
 	if ending:
 		if event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT:ending.advance()
 		if event is InputEventKey and event.pressed and not event.echo:

@@ -16,6 +16,7 @@ var active:Stage
 var starting:=false
 var district:=false
 var mounted:Array[Node]=[]
+var fade_hud:=false
 var current:=-1
 var next:=-1
 var receipt:=0
@@ -55,12 +56,14 @@ func _dispatch():
 		add_child(active)
 		active.stop=base
 		active.mode=difficulty
+		active.prefs.fade_hud=fade_hud
 		if records.cleared(current):active.profile.set_lesson_complete(base)
 		active.new_run(false,[base,difficulty,0])
 	else:
 		var before:=line.root.get_children()
 		line.set_script(YARDS[Book.IDS[current]])
 		line.difficulty=difficulty
+		line.fade_hud=fade_hud
 		line.line_home=home
 		line.line_result=report
 		line._boot()
@@ -85,6 +88,7 @@ func home():
 func _release():
 	var line:=get_tree()
 	if district:
+		fade_hud=line.fade_hud
 		line.live=false
 		line.audio.mute(true)
 		line.audio._music.stop()
@@ -94,6 +98,7 @@ func _release():
 		for n in mounted:n.queue_free()
 		mounted.clear()
 	else:
+		fade_hud=active.prefs.fade_hud
 		active.set_process_input(false)
 		active.queue_free()
 		active=null

@@ -21,7 +21,7 @@ const SCALES := [90, 100, 115]
 const DEFAULTS := {
 	"music": 65, "effects": 85, "scale": 100, "fullscreen": false,
 	"colorblind": false, "shadows": true, "muted": false,
-	"graphics": 2, "auto_graphics": true, "tilt": 0, "dry_road": false
+	"graphics": 2, "auto_graphics": true, "tilt": 0, "dry_road": false, "fade_hud": false
 }
 const RECORD_LIMITS := {"stars": 3, "wins": 999999, "best_water": 20}
 const EMPTY_RECORD := {"stars": 0, "wins": 0, "best_water": 0}

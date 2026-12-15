@@ -28,6 +28,13 @@ class Regional extends Desk:
 		restart()
 
 	func freight() -> void:
+		key(KEY_P)
+		await redraw()
+		button(KEY_F8)
+		check(port.hold and port.fade_hud,"Regional pause toggles fade without resuming")
+		key(KEY_P)
+		key(KEY_F8)
+		check(not port.hold and not port.fade_hud,"F8 restores both bars")
 		var g: Game=port.g
 		var unit: String="diesel" if site=="dock" else "heating oil"
 		var region: String="coast" if site=="dock" else "snow"
@@ -90,7 +97,7 @@ class Regional extends Desk:
 			survey()
 			for branch in 2:await shop(branch,"scale" if site=="dock" else "condenser",1 if site=="dock" else 4)
 			if site=="dock":lift_number()
-			freight()
+			await freight()
 			await alternate("w" if site=="dock" else "B")
 			await results()
 			check(campaign()==original,"Regional shifts leave the campaign and saves unchanged")

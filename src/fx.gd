@@ -259,6 +259,7 @@ func _depot(game:Game)->void:
 		return
 	# A depot is identified once on arrival, or again when inspected.
 	# Moving traffic, empty stocks and a held crew have priority.
+	if app.get("overlay") and app.overlay.self_modulate.a<.05:return
 	if app.chosen or app.selected>=0 or app.modal!="":return
 	var pointer:Vector2=app.cursor-position
 	if not (game.phase=="build" and game.wave==1) and not gauge.grow(12).has_point(pointer):return

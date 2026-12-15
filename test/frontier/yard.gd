@@ -95,6 +95,7 @@ var effects:Array:
 var audio:Audio
 var muted:=false
 var guide:=false
+var fade_hud:=false
 var hud_visible:=true
 var grid:=PackedStringArray()
 # Supplied only by the linked eight-stop trial, never by a standalone yard.
@@ -280,6 +281,9 @@ func _process(delta:float)->bool:
 		elif moving or not lens.offset.is_equal_approx(lens.target_offset):tick(0.)
 		var inspected:int=air._inspect if not chosen and selected<0 and over_ground() else -1
 		board.track_cab(g,inspected,dt)
+		var reading:bool=not modal.is_empty() or chosen!="" or selected>=0 or inspected>=0 or announcement>0. or signals.amount>0 or (life>0. and note!="")
+		if fade_hud and not reading:reading=board.quiet.danger(g) or pending_order()!=""
+		board.quiet.step(board,dt,fade_hud,cursor,1.,reading)
 		board.queue_redraw()
 		audio.sync_traffic(g.enemies,pace,hold or guide)
 		audio.sync_music(g.phase,hold or guide,{"dock":"coast","thaw":"salt","mill":"limekiln"}.get(g.map.id,g.map.id))
@@ -368,6 +372,7 @@ func say(msg:String):
 
 func command(event:InputEvent):
 	if not live:return
+	board.quiet.input(board,event,1.)
 	if event is InputEventMouse:cursor=event.position
 	if event is InputEventKey and event.pressed and event.keycode==KEY_TAB:
 		if not event.echo:key(KEY_TAB)
@@ -388,6 +393,11 @@ func _cancel():
 	selected=-1
 
 func key(code:int):
+	if code==KEY_F8 and not guide and g.phase in ["wave","build"]:
+		fade_hud=not fade_hud
+		board.quiet.wake(board)
+		board.queue_redraw()
+		return
 	if code==KEY_B and not guide and line_home.is_valid() and (hold or g.phase in ["won","lost"]):
 		line_home.call()
 		return
@@ -739,6 +749,7 @@ func panel():
 		button(Rect2(353,318,170,44),KEY_G,"G  "+["Low","Medium","High"][preset],Ochre)
 		button(Rect2(533,318,191,44),KEY_T,"T  "+["Standard","Overhead","Low"][tilt])
 		button(Rect2(734,318,188,44),KEY_M,"M  Audio off" if muted else "M  Audio on")
+		button(Rect2(632,375,290,43),KEY_F8,"F8   Fade HUD "+("on" if fade_hud else "off"),Jade,fade_hud)
 		if g.overtime and g.wave>1 and g.phase=="build":
 			button(Rect2(353,375,260,43),KEY_O,"O   Stand down",Rust)
 		button(Rect2(353,445,280,46),KEY_P,"P   Resume",Jade)

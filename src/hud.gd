@@ -57,10 +57,20 @@ class Readout:
 
 var _readout:=Readout.new()
 var _portraits:=preload("res://src/rigs.gd").PortraitCache.new()
+var quiet:=preload("res://src/quiet_view.gd").new()
 var alarm:=preload("res://src/hud_alert.gd").new()
 var _plates:={}
 const PLATE_LIMIT:=128
 const Plate=preload("res://src/hud_plate.gd")
+
+func fold(dt:float):
+	if not app.prefs.get("fade_hud",false):
+		if quiet.idle:quiet.wake(self)
+		return
+	var needed:bool=app.modal!="" or app.lesson!="" or app.tutor.practicing() or app.chosen!="" or app.selected>=0 or app.dragging or app.spilling or app.aiming or app.lifting
+	needed=needed or _loss_left>0. or app.wave_intro>0. or app.wave_clear>0. or app.duration>0. or cab_hint!="" or app.game.water!=_target.x
+	needed=needed or (alarm.cue!="" and (alarm.cue!="tide" or (app.game.phase=="wave" and alarm.left<=4))) or quiet.danger(app.game)
+	quiet.step(self,dt,true,app.cursor,ui_zoom(),needed)
 
 func refresh():
 	# Menus include the animated survey, result gauges and hover controls.
@@ -1949,9 +1959,13 @@ func settings():
 	var note:String=DETAIL[tier]
 	label(300,521,"RUNNING    /    "+PRESETS[tier],17,AQUA,-1,heavy)
 	label(506,521,note,18,IVORY,-1,book)
-	label(300,561,"AUTO STEP DOWN",21,PAPER,-1,heavy)
-	label(300,582,"Reduces detail if frames stay above 20 ms. Keeps the HUD sharp.",17,SUB,-1,book)
-	_switch("auto_graphics",537,app.prefs.auto_graphics)
+	label(300,558,"AUTO STEP DOWN",18,PAPER,-1,heavy)
+	label(300,578,"Above 20 ms per frame",16,SUB,-1,book)
+	_switch("auto_graphics",537,app.prefs.auto_graphics,486,122)
+	box(634,542,1,32,EDGE)
+	label(661,558,"FADE HUD    /    F8",18,PAPER,-1,heavy)
+	label(661,578,"Hover to restore",16,SUB,-1,book)
+	_switch("fade_hud",537,app.prefs.get("fade_hud",false),850,122)
 	box(300,592,672,1,EDGE)
 	label(300,620,"DRY ROAD TRIAL",18,PAPER,-1,heavy)
 	label(300,640,"Add fleet test to the main menu",16,SUB,-1,book)

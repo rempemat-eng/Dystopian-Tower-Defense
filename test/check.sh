@@ -68,6 +68,11 @@ run_suite test/ledger_test.gd
 run_suite test/quality_test.gd
 run_suite test/world_cache_test.gd
 run_suite test/hud_cache_test.gd
+run_suite test/hud_fade_test.gd
+run_suite test/benchmark_test.gd
+run_suite test/fleet_tint_test.gd
+run_suite test/plant_integrity_test.gd
+run_suite test/plant_plate_test.gd
 run_suite test/hud_alert_test.gd
 run_suite test/effect_pool_test.gd
 run_suite test/dock_test.gd
