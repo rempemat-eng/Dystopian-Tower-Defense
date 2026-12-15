@@ -43,7 +43,7 @@ def panel(path,folder,subject,name,times,tile,jobs):
 
 def crew(path,folder):
     def stock(subject,name,rows):
-        panel(path,folder,subject,name,('BEFORE','+33 MS','+133 MS','+467 MS','+717 MS','+1.17 S'),(348,264),rows)
+        panel(path,folder,subject,name,('BEFORE','+33 MS','+133 MS','+467 MS','+717 MS','+1.17 S'),(544 if name=="Reel" else 348,264),rows)
     stock('Firing line','Stroke',[
         ('repeater','01     RATCHET     /     Double clutch','The drive keeps turning between pulses.'),
         ('mortar','03     STOVEPIPE','The arm dips while the load is still in flight.'),
@@ -61,6 +61,16 @@ def crew(path,folder):
         ('flak','06     CLOUDBURST     /     Second ceiling','The joint lifts onto a Glider, then returns.'),
     ])
 
+def road(path,folder):
+    panel(path,folder,'Rolling stock','Contact',
+        ('BEFORE','+33 MS','+183 MS','+250 MS','+367 MS','+683 MS'),
+        (422,294),[
+            ('buggy','BUGGY','Light springs give, then check against the axle.'),
+            ('hauler','BOWSER','The cage takes the load, rocks back and settles.'),
+            ('boss','TOLL COLLECTOR','A plate comes off. The cab keeps its health.'),
+        ])
+
 if __name__=='__main__':
     src,dest=map(Path,sys.argv[1:3])
     if sys.argv[3:] in ([],['crew']):crew(src,dest)
+    if sys.argv[3:] in ([],['road']):road(src,dest)
