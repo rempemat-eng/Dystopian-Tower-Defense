@@ -62,6 +62,9 @@ func light(sun,camera):
 # Detached level-one kit for the survey. Only stations that follow the
 # road need to override the bearing of a new post.
 func post_yaw(_map,_foot:Vector2)->float:return 0.
+
+func marked_foot(point:Vector2)->Vector2:return point
+
 # A Spillway draw shifts the gauge, but is no cause for a raid alarm.
 # A leak on the same tick must still trip the lamp.
 func raided(g,previous_stock:int)->bool:

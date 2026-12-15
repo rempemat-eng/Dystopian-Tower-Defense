@@ -271,12 +271,16 @@ func _lift(b:B):
 	drum=_piece(cog,"Brake",head+Y*.372)
 const OX=Color("753d31")
 
-# The trestle hides paint on two empty footings at Low. Bolt small,
-# raked number plates to their back kerbs, clear of the crew and quay.
-const REAR_PLOTS:={2:Vector3(.374,.19,-.838),9:Vector3(-.52,.153,-.846)}
+# At Low the rail and the raised lift occlude four pads. Bolt raked
+# plates to their back kerbs, clear of the crew and quay. The lift and
+# the crane need taller posts than the two beside the trestle.
+const REAR_PLOTS:={1:Vector3(-.24,.878,-.901),2:Vector3(.374,.19,-.838),
+	3:Vector3(.289,.487,-.894),9:Vector3(-.52,.153,-.846)}
+var plates:={}
 const RAKE:=Vector3(0.,.122,-.041)
 func _kerb_number(b:B,p:Vector3,i:int):
 	var face:Vector3=p+REAR_PLOTS[i]
+	plates[Vector2(p.x,p.z)]=face
 	var normal:=X.cross(RAKE).normalized()
 	var back:=face-normal*.036
 	var rim:=RAKE*1.255
@@ -284,15 +288,30 @@ func _kerb_number(b:B,p:Vector3,i:int):
 	b.beam(back-rim,back+rim,.769,.063,FALL)
 	for s:float in S:
 		var tab:=face+X*.327*s
+		if face.y>.24:
+			var leg:=back+X*.271*s-Z*.025
+			b.beam(Vector3(leg.x,.02,leg.z),leg,.042,.062,STEEL)
 		b.pipe(tab-normal*.032,tab+normal*.01,.019,ALLOY,7)
 	Paint._stamp(b,face,X*.273,RAKE,"%02d"%(i+1))
+
+func marked_foot(point:Vector2)->Vector2:
+	return plate_at(point,Board.magnification)
+
+func plate_at(point:Vector2,zoom:float)->Vector2:
+	# Project the actual raised plate into the ground-pick plane. This
+	# is a purchase shortcut only. Wrecks, drains and fire use world space.
+	for foot in plates:
+		var mid:=Board.projected_foot(plates[foot],zoom)
+		var lower:=Board.projected_foot(plates[foot]-RAKE*1.255,zoom)
+		if absf(point.x-mid.x)<.395 and absf(point.y-mid.y)<lower.y-mid.y+.035:return foot
+	return point
 
 func masks_site(foot:Vector2)->bool:
 	# Keep the preview and survey strokes legible through the rail. All
 	# deployed geometry retains ordinary depth testing.
-	if foot.x> -7.5:return false
-	var top:=Board.projected_foot(Vector3(foot.x,2.01,.786))
-	return foot.y+.89>=top.y and foot.y<.5
+	if not plates.has(foot):return false
+	var top:=Board.projected_foot(Vector3(foot.x,2.107,.812))
+	return foot.y+.89>=top.y
 
 func _working_lane(b:B,map):
 	# A numbered footing and clipped chain cuts in worn chalk. Keep the

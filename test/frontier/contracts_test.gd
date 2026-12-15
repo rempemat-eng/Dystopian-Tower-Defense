@@ -9,6 +9,24 @@ func _initialize():
 	desk.call_deferred("run")
 
 class Regional extends Desk:
+	func lift_number() -> void:
+		var g: Game=port.g
+		var footing:Vector2=g.map.sites[1]
+		port.lens.tilt(2,true)
+		port.goto(Vector2(-9.2,-1.7),3.)
+		key(KEY_6)
+		var plate:Vector3=port.rigs.scenery.plates[footing]
+		port.cursor=Map.screen(Map.projected_foot(plate))
+		port.tick(0.)
+		var mark:=port.rigs.stake as Node3D
+		check(mark and port.rigs.green.no_depth_test and
+			Vector2(mark.position.x,mark.position.z)==footing,"The Checkweigher preview clears the raised lift")
+		press(port.cursor)
+		var post:Dictionary=g.tower_at(port.selected)
+		check(post and Vector2(post.x,post.z)==footing,"Buy on the same footing by clicking its raised sign")
+		port.lens.tilt(0,true)
+		restart()
+
 	func freight() -> void:
 		var g: Game=port.g
 		var unit: String="fuel" if site=="dock" else "heating oil"
@@ -71,6 +89,7 @@ class Regional extends Desk:
 			await opening()
 			survey()
 			for branch in 2:await shop(branch,"scale" if site=="dock" else "condenser",1 if site=="dock" else 4)
+			if site=="dock":lift_number()
 			freight()
 			await alternate("w" if site=="dock" else "B")
 			await results()

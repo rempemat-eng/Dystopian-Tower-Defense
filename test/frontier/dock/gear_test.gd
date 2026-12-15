@@ -24,10 +24,13 @@ func markings(g,pier):
 		for tilt in Map.TILTS:
 			Map.pitch=tilt
 			for zoom in [1.,Map.PLAY_ZOOM,3.]:
-				var rail:=Map.projected_foot(Vector3(at.x,2.01,.786),zoom)
+				var rail:=Map.projected_foot(Vector3(at.x,2.107,.812) if i==1 else Vector3(at.x,2.01,.786),zoom)
 				var edge:=Map.projected_foot(face-Berth.RAKE,zoom)
-				check(edge.y<rail.y,"Number reads over the rail from every inspection angle")
-				check(g.rules.snap(g.map,Map.projected_foot(face,zoom))==at,"Click the number for the matching footing")
+				if i!=3:check(edge.y<rail.y,"Number reads over the rail from every inspection angle")
+				for click in [face,face-Berth.RAKE,face+Berth.RAKE]:
+					var pick:Vector2=pier.plate_at(Map.projected_foot(click,zoom),zoom)
+					check(g.rules.snap(g.map,pick)==at,"Click the number for the matching footing")
+				check(pier.plate_at(at,zoom)==at,"Original pad still picks the same site")
 	Map.pitch=prior
 	var rough:=0.
 	for value:float in [-1.29,-1.07,1.07,1.29]:

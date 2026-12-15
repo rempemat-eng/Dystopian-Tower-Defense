@@ -321,7 +321,7 @@ func refusal(at:Vector2)->String:
 
 func update_survey():
 	var job:=chosen if chosen and chosen!="spill" and over_ground() else ""
-	var point:=Map.ground(cursor)
+	var point:Vector2=rigs.scenery.marked_foot(Map.ground(cursor)) if job else Vector2.ZERO
 	var at:Vector2=g.rules.snap(g.map,point) if job else Vector2.ZERO
 	var valid:=not job.is_empty() and not refusal(point)
 	var standard:=job in Game.TYPES
@@ -492,6 +492,7 @@ func click(at:Vector2):
 		else:say(spill_refusal(at))
 		return
 	if chosen:
+		at=rigs.scenery.marked_foot(at)
 		if g.build(at,chosen):
 			paint("build",g.towers.back())
 			selected=g.towers.back().id
@@ -581,7 +582,7 @@ func draw_hud():
 	var selected_post:=g.tower_at(selected)
 	var message:String=Duty.LESSONS[g.map.id][g.wave-1] if back else instructions(g)
 	if chosen and chosen!="spill":
-		var pos:=Map.ground(cursor)
+		var pos:Vector2=rigs.scenery.marked_foot(Map.ground(cursor))
 		var spec:=g.tower_spec(chosen)
 		message=spec.description
 		if over_ground():
