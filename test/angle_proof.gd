@@ -1,6 +1,6 @@
 extends "res://test/performance.gd"
 ## Capture a mid-wave receipt from the last signed build for visual QA.
-## godot --audio-driver Dummy -s test/angle_proof.gd -- [--measure] [0 1 2 3]
+## godot --audio-driver Dummy -s test/angle_proof.gd -- [--measure [--csv=/new/path.csv]] [0 1 2 3]
 ## Medium timings use the 1280 × 720 RC window. Stills use 1920 × 1080.
 ## Staged replay. Balance proof lives in matrix_test.gd.
 const ROOT="res://review/angle/fixes/"
@@ -33,6 +33,9 @@ func stage(stop):
 	var g=Playback.new(stop,1)
 	d.g=g
 	var f=FileAccess.open(RECORDS+"Frames.csv",FileAccess.READ)
+	if not f:
+		error("Missing reference Frames.csv")
+		return
 	var at=0
 	var w=0
 	while not f.eof_reached():
@@ -42,6 +45,9 @@ func stage(stop):
 			at=int(a[5])+180
 			break
 	f=FileAccess.open(RECORDS+"Balance.csv",FileAccess.READ)
+	if not f or w<=0:
+		error("Missing reference receipt for "+key)
+		return
 	while not f.eof_reached():
 		var a=f.get_csv_line()
 		if a.size()<20 or a[2]!="Standard" or a[3]!=key:continue
@@ -49,14 +55,17 @@ func stage(stop):
 		g.water=int(a[11])
 		if g.wave>1:g.scrap=int(a[16])+int(a[19])-g.ledger.spent
 		d.prepare()
-		assert(g.ledger.spent==int(a[19]))
-		assert(g.scrap==int(a[16]))
+		if g.ledger.spent!=int(a[19]) or g.scrap!=int(a[16]):
+			error("Reference purchase mismatch for %s wave %d"%[key,g.wave])
+			return
 		if g.wave==w:break
 		d.elapsed+=float(a[10])
 		g.scrap=int(a[17])
 		g._next_id+=g.dispatch().formation.length()
 	g.events.clear()
-	assert(g.wave==w)
+	if g.wave!=w:
+		error("Missing wave for "+key)
+		return
 	if not g.start_wave():
 		error("Could not start "+key)
 		return
@@ -70,7 +79,9 @@ func stage(stop):
 	app.clock=d.elapsed
 	app._process(0.)
 	while g.ticks<at-measure_lead and g.phase=="wave":app._process(.05)
-	assert(g.phase=="wave")
+	if g.phase!="wave":
+		error("Could not reach the sample window for "+key)
+		return
 	if bench:
 		await measure_play(stop,g)
 		return
@@ -80,6 +91,7 @@ func stage(stop):
 	await snap(NAMES[stop]+"Fit")
 
 func measure_play(stop:int,g):
+	var start_tick:int=g.ticks
 	var f=app.diagnostics
 	if not f.visible:f.toggle()
 	for i in 10:await process_frame
@@ -94,7 +106,7 @@ func measure_play(stop:int,g):
 		var now:int=f.previous
 		var dt:int=now-prev
 		prev=now
-		if dt<=0 or g.phase!="wave" or app.quality.tier!=1:
+		if dt<=0 or g.phase!="wave" or app.quality.tier!=1 or app.modal!="":
 			error("Bad live frame "+str([stop,j,g.phase,dt]))
 			return
 		times.append(dt)
@@ -102,6 +114,16 @@ func measure_play(stop:int,g):
 			str(int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))),
 			str(int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)))]))
 	file.flush()
+	# Keep device queries outside the measured interval. The CLI wrapper
+	# verifies a receipt for every stop before publishing any result.
+	print("DUSTLINE_F3 ",JSON.stringify({
+		"stop":NAMES[stop],"wave":g.wave,"start_tick":start_tick,"samples":times.size(),
+		"os":OS.get_name(),"cpu":OS.get_processor_name(),"gpu":RenderingServer.get_video_adapter_name(),
+		"renderer":RenderingServer.get_current_rendering_method(),
+		"driver":RenderingServer.get_current_rendering_driver_name(),
+		"engine":Engine.get_version_info().string,"cap":Engine.max_fps,"zoom":G.Map.magnification,
+		"preset":app.quality.NAMES[app.quality.tier],"adaptive":app.quality.automatic,
+		"window":[root.size.x,root.size.y],"world":[app.rigs.size.x,app.rigs.size.y]}))
 	times.sort()
 	print("FRAME ",NAMES[stop]," mean ",times.reduce(func(a,b):return a+b)/120000.,
 		" median ",(times[59]+times[60])*.0005," p95 ",times[113]*.001," max ",times[119]*.001)
@@ -110,9 +132,26 @@ func measure_play(stop:int,g):
 func run():
 	var requested=Array(OS.get_cmdline_user_args())
 	bench="--measure" in requested
+	var csv:=ROOT+"Frames.csv"
+	for arg:String in requested.duplicate():
+		if bench and arg.begins_with("--csv=") and csv.begins_with("res://"):
+			csv=arg.trim_prefix("--csv=")
+			if not csv.is_absolute_path() or csv.contains("://") or not csv.ends_with(".csv") or FileAccess.file_exists(csv):
+				error("Provide a new absolute .csv destination")
+				quit(1)
+				return
+			requested.erase(arg)
+		elif arg not in ["0","1","2","3","--measure"] or requested.count(arg)>1:
+			error("Invalid or duplicate capture argument")
+			quit(1)
+			return
 	if bench:
 		requested.erase("--measure")
-		file=FileAccess.open(ROOT+"Frames.csv",FileAccess.WRITE)
+		file=FileAccess.open(csv,FileAccess.WRITE)
+		if not file:
+			error("Cannot write frame samples")
+			quit(1)
+			return
 		file.store_line("stop,wave,tick,vehicles,frame_us,calls,primitives")
 
 	app=SCENE.instantiate()
@@ -120,6 +159,7 @@ func run():
 	root.add_child(app)
 	current_scene=app
 	app.set_process(false)
+	if bench:app.set_process_input(false)
 	for n in 2:await process_frame
 	root.size=Vector2i(1280,720) if bench else Vector2i(1920,1080)
 	app.prefs.graphics=1

@@ -24,6 +24,22 @@ The checked-in stock and yard assets are ready for the Godot importer. Rebuildin
 
 ## Main 06 balance and performance
 
+### Four-stop Mac timing check
+
+From a source checkout with Python 3.9+ and Godot 4.7.2 Standard installed, close the editor and run
+
+```sh
+python3 tools/benchmark.py
+```
+
+The runner finds `/Applications/Godot.app`, the user Applications directory or Godot on PATH. Use `--godot "/path/to/Godot.app"` for a different location. The test scripts and reference receipts are excluded from the distributed app.
+
+Keep the window in front and leave it untouched. This imports the project, launches the game with an in-memory profile and muted audio, then times four staged waves with F3. Each live Medium sample advances three ticks per frame at 165% zoom, 1280 × 720 native resolution and a 60 FPS cap. Automatic reductions are disabled. A missing stop, interrupted window, unsupported renderer or incomplete frame sequence invalidates the report.
+
+Share the new `Summary.md` and `Frames.csv` under `exports/benchmarks/`. They include the GPU, rendering method, resolution and 120 intervals per stop. The device names come from Godot. No profile, console transcript or editor log is included. Manual checks still cover Retina scaling, input, audio and the exported app. Run `python3 -B tools/benchmark_test.py` to check the report with synthetic data only.
+
+### Campaign replays
+
 From the repository root, use Python 3.10+ for the optional wave ledger. The report validates cash flow and water against the four campaign rosters. The profiler scans all ten waves of a winning Standard run before sampling its busiest window. Use an idle computer with a real display for the timed pass.
 
 ```sh
