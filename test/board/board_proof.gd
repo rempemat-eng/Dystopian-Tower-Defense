@@ -95,6 +95,9 @@ func setup():
 	page.draw.connect(compose)
 	plate.add_child(page)
 
+func coachbuilder(key:String):
+	return Garage.source(key)
+
 func register_calls()->bool:
 	for previous:Node3D in models:previous.free()
 	models.clear()
@@ -102,7 +105,7 @@ func register_calls()->bool:
 	descriptors.clear()
 	for row in 3:
 		var key:String=Garage.ORDER[3*selected+row]
-		var source=Garage.source(key)
+		var source=coachbuilder(key)
 		var entry:Array=source.ENTRIES[key]
 		if entry[2].size()!=3:return false
 		descriptors.append(entry)
