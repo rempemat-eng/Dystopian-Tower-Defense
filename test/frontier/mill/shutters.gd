@@ -52,6 +52,7 @@ static func bay(e:Dictionary)->int:
 	return -1
 
 func closed(e:Dictionary)->bool:
+	if e.type=="dray" and e.get("stripped",false):return false
 	return e.get("wrapped",false) or e.grade!=open and bay(e)>=0
 
 func can_target(_g,t:Dictionary,e:Dictionary)->bool:
@@ -194,6 +195,10 @@ func step(g):
 func _docket(g,e:Dictionary,here:int,covered:bool):
 	# A closed row can send out an unidentified load. A glimpse through
 	# an open blind registers it for the other crews for that pass.
+	if e.get("stripped",false):
+		e.unseen=false
+		e.wrapped=false
+		return
 	var prior:int=e.get("bay",-1)
 	var identified:bool=g._wet(e) or e.distance>=g.map.merge or e.get("called",0.)>0.
 	if here>=0:

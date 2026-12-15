@@ -280,8 +280,16 @@ func crew_receipts():
 	expect(not dry.charged,"A clear cannot reopen a dry valve")
 
 func drays():
-	# A missed identification is recoverable until the very end of
-	# the bay. The rear wall and a sold porter never tag the next cab.
+	var released:=Book.make()
+	var bare:=cab(released,"d",20.,1) as Dictionary
+	bare.stripped=true
+	released.rules.after_move(released)
+	expect(not released.rules.closed(bare),"No second canvas on a stripped cab")
+	bare.distance=released.map.lengths(1).front()+38.
+	released._position(bare)
+	released.rules.after_move(released)
+	expect(not bare.wrapped and not released.rules.wrapped,"Keep the opened load clear after leaving the bay")
+	# Identification is recoverable until the last metre of the bay.
 	for action in ["miss","open","wet","stamp","retry"]:
 		var g=Book.make()
 		var r=g.rules
@@ -323,7 +331,27 @@ func drays():
 		r.after_move(g)
 		expect(not r.closed(e),"Reacquire at gate, valve or second opening after "+action)
 
+func hardware():
+	var Stock=preload("res://test/frontier/mill/stock.gd")
+	for style in ["press","service","dray"]:
+		var rig=Stock.convoy(style,1)
+		if style=="press":
+			for i in 4:expect(rig.has_node("Felt%d"%i),"One press apron per hit")
+		elif style=="service":
+			expect(rig.has_node("FeedHose") and rig.has_node("SpareHose") and rig.has_node("Work"),"Both hose reels and repair signal")
+		else:
+			expect(rig.has_node("Canvas") and not rig.get_node("Wrap").visible,"The covering starts rolled up")
+		for part in rig.get_children():
+			if part.has_meta("wheel"):
+				expect(absf(part.position.y-part.get_meta("wheel")-.02)<.004,"Tyre meets top course of road")
+		rig.free()
+	for layout in [[1,-1],[2,0],[2,1],[3,0],[3,1]]:
+		var post=Stock.station(layout[0],layout[1])
+		expect(post.has_node("Bell"),"Suspended bell available on all builds")
+		post.free()
+
 func _initialize():
+	hardware()
 	drays()
 	survey()
 	crew_receipts()
