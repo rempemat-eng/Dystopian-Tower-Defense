@@ -53,6 +53,7 @@ const RAILS := [
 	[Vector2(15.96,-4.33),Vector2(15.68,-6.55),2],
 	[Vector2(15.68,-6.55),Vector2(18.83,-6.75),3],
 ]
+const YARD_RETURN := [Vector2(-9.01,9.78),Vector2(-9.1,12.075),Vector2(-7.43,12.1)]
 const HARD := [Rect2(-24.13,-5.03,1.49,1.01),Rect2(-4.06,6.72,1.34,2.53),
 	Rect2(-6.55,-6.04,2.72,1.21),Rect2(15.16,-12.03,1.73,.83)]
 # The Glider runout starts inside the airfield's existing reserve.
@@ -121,7 +122,13 @@ func paint(ground):
 	roof(hut-Z*.52+Y*1.154,Z*1.083-Y*.179,1.496,[ZINC,PATINA,CAST,RUST])
 	# Keep service paths open. Only the workshop and boiler yard need fencing.
 	_grate_access(m.SCENERY[12][1])
-	for rail in RAILS.slice(1):fence(_p(rail[0]),_p(rail[1]),rail[2])
+	# Set the mesh fence outside the bay's skirt and awning. The
+	# survey line is retained for existing shifts and their yard reserve.
+	for i in range(1,RAILS.size()):
+		var rail:Array=RAILS[i]
+		if i==2 or i==3:
+			fence(_p(YARD_RETURN[i-2]),_p(YARD_RETURN[i-1]),rail[2])
+		else:fence(_p(rail[0]),_p(rail[1]),rail[2])
 	_power(m)
 	# A parked meter van shows the width of the off-road lay-by.
 	_van(METER_BAY)
@@ -277,7 +284,7 @@ const RISERS:=[14,13,8,7]
 const TRAY:=13.576
 const BRANCH:=Vector2(-6.365,-5.736)
 const DUCT:=-.421
-const TERMINALS:=[Vector3(-21.16,1.31,4.38),Vector3(-6.43,1.18,11.37),Vector3(5.299,.922,5.336)]
+const TERMINALS:=[Vector3(-21.026,.916,5.552),Vector3(-6.43,.95,11.866),Vector3(5.299,.922,5.336)]
 
 func _power(m):
 	var feet:Array[Vector3]=[]
