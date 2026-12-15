@@ -40,16 +40,28 @@ func _unit(g:Game,key:String,m:float) -> Dictionary:
 func _survey():
 	var map:=Game.Map.new()
 	check(map.distances.back()>85.30*1.5 and map.distances.back()<85.30*2,"Longer journey")
-	var area:=0.
+	# Keep the historic Glider threshold survey for restored shifts. New
+	# crews also need safe clearance for the completed deck. Account for
+	# each lost grid cell so changing either survey trips this regression.
+	var protected:={"Crew fence":49,"Works apron":8,"Workshop eave":4,
+		"Too close to the rocks":10,"Soft ground sign":3}
+	var fresh:=0
+	var saved:=0
 	for x in range(-103,104):
 		for z in range(-46,47):
-			if map.buildable(Vector2(x,z)*.25):
-				area+=.0625
-	# Reserving the Glider threshold + .92 m for scaffold feet takes the
-	# quarter-grid survey from 292.6875 to 289.125 m², 0.09375 m² under
-	# the old 1.5× target. All 18 authored placements remain mandatory.
-	check(area>=289.125 and area<192.8125*2,"Buildable area on the quarter-metre grid")
-	check(map.sites.all(func(p):return map.buildable(p)),"All surveyed placements legal")
+			var p:=Vector2(x,z)*.25
+			var why:=map.reason(p)
+			if why.is_empty():
+				fresh+=1
+				saved+=1
+			elif protected.has(why) and map.reason(p,true).is_empty():
+				protected[why]-=1
+				saved+=1
+	check(saved*.0625==289.125,"Existing crew survey: %d quarter-metre cells"%saved)
+	check(fresh*.0625==284.5,"New purchase survey: %d quarter-metre cells"%fresh)
+	for why in protected:
+		check(protected[why]==0,"%s clearance changed by %d cells"%[why,-protected[why]])
+	check(map.sites.size()==18 and map.sites.all(func(p):return map.buildable(p)),"All surveyed placements legal")
 	check(map.road[map.Pass.CROSSING.x]==map.road[map.Pass.CROSSING.y] and map.road[map.Pass.CROSSING.x]==Vector2.ZERO,"Both visits cross the same plate")
 	check(map.valve(Vector2.ZERO)>=0,"Crossing is a charged spill site")
 
