@@ -65,7 +65,9 @@ func run() -> void:
 	audio.play("winch", 0)
 	check(voice.stream == cable and voice.playing, "Other branches keep their own sound")
 	audio.mute(true)
-	await create_timer(.25).timeout
+	# The dummy mixer releases stopped playback handles asynchronously.
+	# Wait after testing immediate mute, before tearing down the audio node.
+	await create_timer(.8).timeout
 	audio.queue_free()
 	await process_frame
 	print("Mechanical foley: %d checks, %d failed" % [checks, failed])
