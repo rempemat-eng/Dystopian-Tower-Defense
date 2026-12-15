@@ -20,3 +20,11 @@
 [Inspect the intact depot at 262%](Gate.png) · [Full-size late wave](Wave.png)
 
 All frames are native 1920 × 1080, High, Standard 35°. Use the originals for a 16 × 9 grid. The first three rows compare the previous build at a8c5ad2 with this pass. On the last row the left image is the original review grid. The right image repeats **Empty return**, Points order, tick 3405. The simulation fingerprint matches [the grid record](../../../logic/salt/Frame.json) at `88b0a522b348`. The late image is a scripted shift. The first raid deliberately has no defenders.
+
+## Last inspection · first water loss
+
+At 262%, the receipt crossed the painted WATER nameplate. The label layout now projects the gauge, alarm and nameplate from the actual stand at the current tilt. These native crops start at pixel (1475, 284). The new full-size frame is above.
+
+| First pass | Corrected |
+|---|---|
+| ![Receipt over nameplate](Overprint.png) | ![Separate loss and reserve](Separated.png) |
