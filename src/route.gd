@@ -718,15 +718,26 @@ func _stop(i:int):
 			h.draw_polyline([p-Vector2(d*9,0),p,p+Vector2(0,15)],bracket,2,true)
 	var text:Color=h.STAMP if chosen else h.CHALK
 	h.label(x-121,y+48,STOPS[i],22,text,242,h.heavy)
-	if h.app.profile.challenge_wins(i)>0:
+	var fuel:bool=chosen and h.app.reserve_id=="fuel"
+	if not fuel and h.app.profile.challenge_wins(i)>0:
 		_flag(Vector2(x+100,y+38),h.STAMP if chosen else h.AQUA)
-	var best:Dictionary=h.app.profile.best_for(i)
+	var best:Dictionary=h.app.profile.reserve_record(i,"fuel") if fuel else h.app.profile.best_for(i)
 	for n in 3:
 		if chosen: Illustration.disc(h,Vector2(x-95+n*21,y+65),11,h.STAMP)
 		h._star(Vector2(x-95+n*21,y+65),8,n<best.stars)
-	if best.stars:
-		h.water_quantity(Vector2(x-21,y+64),h.STAMP if chosen else h.AQUA)
-	h.label(x-8 if best.stars else x-40,y+71,_best_water(best),15,text,126 if best.stars else 151,h.font)
+	if fuel:
+		var mark:="BEST FUEL   %02d"%best.best_water if best.wins else "NO FUEL CLEAR"
+		h.label(x-40,y+71,mark,15,text,151,h.font)
+	else:
+		if best.stars:h.water_quantity(Vector2(x-21,y+64),h.STAMP if chosen else h.AQUA)
+		h.label(x-8 if best.stars else x-40,y+71,_best_water(best),15,text,126 if best.stars else 151,h.font)
+	# The second ticket hangs from the selected Works plate. Keep its
+	# switch separate from Challenge and Overtime at every interface scale.
+	if chosen and h.app.profile.can_reserve(i,"fuel"):
+		for dx in [-84,84]:h.box(x+dx,y+85,4,7,h.EDGE)
+		h._key("fuel",Rect2(x-116,y+92,232,39),h.IRON)
+		var duty:="WATER DUTY" if fuel else "FUEL BERTH"
+		h.label(x-114,y+117,"SWITCH TO  /  "+duty,17,h.CHALK,228,h.heavy)
 
 # These records can be set on different runs. Keep water on the site plate
 # and the hardest clear beside the selected stop's difficulty settings.
@@ -755,7 +766,9 @@ func _footer():
 	h._margin(0,y-15,220)
 	h.label(40,y+4,"R A D I O     /     %02d"%(stop+1),14,h.AQUA)
 	h.box(131,y-9,1,15,h.EDGE)
-	h.label(145,y+4,RADIO[stop],17,h.PAPER,-1,h.book)
+	var fuel:bool=h.app.reserve_id=="fuel"
+	var note:String="Keep one drum for the tide pumps. Berth stars count here only." if fuel else RADIO[stop]
+	h.label(145,y+4,note,17,h.PAPER,-1,h.book)
 	var mode:int=h.app.mode
 	var a:=roundf(.289*w)
 	var b:=roundf(.726*w)
@@ -763,14 +776,15 @@ func _footer():
 		h.box(x,y+16,1,171,h.EDGE)
 		h._stud(x,y+16)
 		h._stud(x,y+187)
-	h.label(40,y+42,STOPS[stop],26,h.PAPER,-1,h.heavy)
+	h.label(40,y+42,"FUEL BERTH" if fuel else STOPS[stop],26,h.PAPER,-1,h.heavy)
 	h.label(a-66,y+41,"%02d"%(stop+1),24,h.AQUA,47,h.heavy)
 	var site:Dictionary=Map.MAPS[stop].definition()
 	var available:bool=h.app.profile.can_challenge(stop)
 	var challenge:bool=available and h.app.challenge
 	var overtime:bool=available and h.app.overtime
 	var length:="ENDLESS" if overtime else "10 WAVES"
-	h.label(40,y+67,"%s     /     %d WATER     /     160 SCRAP"%[length,15 if mode==2 else 20],17,h.SUB)
+	var unit:="fuel" if fuel else "water"
+	h.label(40,y+67,"%s     /     %d %s     /     160 SCRAP"%[length,15 if mode==2 else 20,unit.to_upper()],17,h.SUB)
 	if overtime:
 		h.label(40,y+102,"OVERTIME    /    NO STARS",19,h.AQUA,-1,h.heavy)
 		h.label(40,y+129,"Hold ten waves, then an inspection",17,h.CHALK,-1,h.book)
@@ -783,13 +797,16 @@ func _footer():
 		h.label(40,y+137,ORDERS[site.id],21,h.CHALK,-1,h.book)
 		h.label(40,y+169,"Challenge runs award no stars.",18,h.SUB,-1,h.book)
 	else:
-		var goals:=["Hold the depot","Keep at least %d water"%site.star_water,site.objective.capitalize()]
+		var goals:=["Hold the berth" if fuel else "Hold the depot","Keep at least %d %s"%[site.star_water,unit],site.objective.capitalize()]
 		for i in 3:
 			h._star(Vector2(51,y+94+i*33),10,true)
 			h.label(74,y+101+i*33,goals[i],20,h.CHALK,-1,h.book)
 	var width:=b-a-40
 	h.label(a+20,y+34,"DIFFICULTY",18,h.IVORY,-1,h.heavy)
 	var record:="BEST COMPLETED WAVE    /    EACH MODE" if overtime else _hardest(h.app.profile.best_for(stop),h.app.profile.prior_best(stop))
+	if fuel:
+		var result:Dictionary=h.app.profile.reserve_record(stop,"fuel",mode)
+		record=("%s    /    BEST FUEL  %02d    /    %d WIN%s"%[MODES[mode],result.best_water,result.wins,"" if result.wins==1 else "S"]) if result.wins else "NO FUEL CLEAR    /    "+MODES[mode]
 	if record!="":
 		var measure:float=h.font.get_string_size(record,HORIZONTAL_ALIGNMENT_LEFT,-1,16).x
 		h.label(b-20-measure,y+34,record,16,h.SUB)
@@ -806,6 +823,7 @@ func _footer():
 			rule=rule.replace("53%",opening+"%")
 		if i==1 and h.app.fitting==3:rule=rule.replace("1 water","2 water")
 		if i==2:rule=site.equipment.get("hard_rule",rule)
+		if fuel:rule=rule.replace("water","fuel")
 		if overtime:
 			var score:int=h.app.profile.overtime_best(stop,i)
 			var stamp:="W%02d"%score if score else "—"
@@ -818,8 +836,8 @@ func _footer():
 	var x:=b+21
 	var half:=floorf((span-6.)*.5)
 	if available:
-		_variant(Rect2(x,y+14,half,53),"challenge",challenge,CHALLENGES[site.id])
-		_variant(Rect2(x+half+6,y+14,half,53),"overtime",overtime,"Endless shift")
+		_variant(Rect2(x,y+14,half,53),"challenge",challenge,"Water  /  No pump" if fuel else CHALLENGES[site.id])
+		_variant(Rect2(x+half+6,y+14,half,53),"overtime",overtime,"Water  /  Endless" if fuel else "Endless shift")
 	else:
 		h._enamel(Rect2(x,y+14,span,53),h.WELL)
 		_lock(Vector2(x+25,y+41))
@@ -833,7 +851,8 @@ func _footer():
 	var shift:Array=h.app.profile.shift(stop)
 	h.label(x+half+6,y+116,"%d ON DUTY"%shift.size() if h.app.game.Stock.relief(shift) else "NO AIR COVER",15,h.IVORY if h.app.game.Stock.relief(shift) else h.GOLD,half)
 	h._key("depart",Rect2(x,y+136,span,52),h.AQUA)
-	h.label(x,y+160,"START OVERTIME" if overtime else ("START CHALLENGE" if challenge else "START RUN"),21,h.STAMP,span-21,h.heavy)
+	var start:="START OVERTIME" if overtime else ("START CHALLENGE" if challenge else "START RUN")
+	h.label(x,y+160,"DEFEND FUEL BERTH" if fuel else start,21,h.STAMP,span-21,h.heavy)
 	h.label(x,y+179,"SPACE   /   ENTER",15,h.STAMP,span-21,h.font)
 	h._sign(Vector2(w-54,y+162),"arrow",h.STAMP)
 
@@ -904,7 +923,8 @@ func _fitting(i:int):
 	_blueprint(Vector2(x+78,y+52),i)
 	h.label(x+159,y+26,FITS[i],21,h.AQUA if active else h.CHALK,-1,h.heavy)
 	for j in NOTES[i].size():
-		h.label(x+159,y+49+j*21,NOTES[i][j],18,h.SUB if locked else h.PAPER,-1,h.book)
+		var text:String=NOTES[i][j].replace("water",h.app.reserve_id)
+		h.label(x+159,y+49+j*21,text,18,h.SUB if locked else h.PAPER,-1,h.book)
 	var button:=Rect2(x+366,y+7,116,26)
 	h._enamel(button,h.WELL if locked else (h.AQUA if active else h.IVORY))
 	if blocked:

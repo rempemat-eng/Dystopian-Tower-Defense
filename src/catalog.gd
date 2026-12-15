@@ -104,11 +104,14 @@ class Detail extends Sprite2D:
 		cell.frame(atlas,slot,pixels)
 
 var _details:Array[Detail]=[]
+var _reserve:="water"
 
 func _ready():
 	mouse_filter=Control.MOUSE_FILTER_IGNORE
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST
+	if app.guide_origin in ["","pause"]: _reserve=app.game.reserve_id
+	elif app.guide_origin=="route": _reserve=app.reserve_id
 	_index()
 	get_window().size_changed.connect(queue_redraw)
 	for i in 2:
@@ -124,6 +127,8 @@ func _insert(group:int,key:String,data:Dictionary):
 		entries[key]=data
 
 func _index():
+	var unit:=HUD.Reserve.unit(_reserve)
+	var cost:="1 "+unit
 	# Use the first road carrying a stock tower or vehicle for its card.
 	# Local variants are distinct even though all four cabs share type boss.
 	for stop in Game.Map.MAPS.size():
@@ -135,8 +140,8 @@ func _index():
 			var notes:Array=VEHICLE_NOTES.get(kind,[v.get("hint",""),""])
 			var location:String=g.map.title if v.type=="boss" or stop>0 else "All stops"
 			_insert(1,key,{"title":HUD.vehicle_name(v),"tag":location,"slot":HUD.vehicle_slot(v),
-				"stats":[["BASE HP",str(v.hp)],["BASE SPEED","%s m/s"%v.speed],["KILL SCRAP","+%d"%v.reward],["WATER LOST",str(v.damage)]],
-				"head":"ON THE ROAD","text":notes[0],"sub":"COUNTER","tip":notes[1]})
+				"stats":[["BASE HP",str(v.hp)],["BASE SPEED","%s m/s"%v.speed],["KILL SCRAP","+%d"%v.reward],[HUD.Reserve.short_name(_reserve)+" LOST",str(v.damage)]],
+				"head":"ON THE ROAD","text":notes[0].replace("water orders",unit+" orders"),"sub":"COUNTER","tip":notes[1]})
 	# Loadout order changes every run. The inspector always uses roster
 	# order so even an unequipped discovery keeps its correct portrait.
 	var registry:=Game.new()
@@ -153,8 +158,8 @@ func _index():
 			rows[2]=["CROSSINGS","3"]
 			rows[3]=["RESET","1 s gap"]
 		_insert(2,"t:"+key,{"title":title,"tag":"Crew %02d    /    %s"%[i+1,Shift.source(i)],"slot":HUD.tower_slot(i),
-			"stats":rows,"head":"AS ISSUED     /     LEVEL 1","text":spec.description,
-			"sub":"SHIFT NOTES","tip":TOWER_TIPS[key]})
+			"stats":rows,"head":"AS ISSUED     /     LEVEL 1","text":spec.description.replace("one water","one "+unit),
+			"sub":"SHIFT NOTES","tip":TOWER_TIPS[key].replace("one water","one "+unit)})
 		for branch in 2:
 			var path:Dictionary=registry.tower_paths(key)[branch]
 			var second:=registry.tower_stats(key,2,branch)
@@ -174,13 +179,13 @@ func _index():
 					["RANGE","%s / %s m"%[second.range,third.range]],effect],
 				"head":"LEVEL 2    /    "+path.name,"text":second_note,
 				"sub":"LEVEL 3    /    "+path.cap_name,"tip":third_note})
-	_equipment("Spillway","Spillway","All stops","B","Once a wave","1 water","4 m   /   5 s",
+	_equipment("Spillway","Spillway","All stops","B","Once a wave",cost,"4 m   /   5 s",
 		"Click the road to slow traffic by 70% and break a tow, repair or ram. At the bridge only the lane below gets wet.",
-		"Blue grates extend the pool to 5.5 m for 10 s. Keep one water in the depot. Values shown use stock fittings.")
+		"Blue grates extend the pool to 5.5 m for 10 s. Keep one "+unit+" in reserve. Costs assume stock fittings.")
 	_equipment("CREW","Road crew","All stops","V","Toggle","No cost","3 clear seconds",
 		"Automatically collects a wreck after 3 clear seconds. An approaching threat resets the clock.",
 		"Pickers, flatbeds and heavies within 5 m behind stop the clock. In chalk, crews stay inside the fan arc.")
-	_equipment("REPAIR","Depot repair","All stops","J","From wave 7","3 in stock","+1 water",
+	_equipment("REPAIR","Depot repair","All stops","J","From wave 7","3 in stock","+"+cost,
 		"Patch a damaged tank before or during a wave. The depot cannot hold more than its starting supply.",
 		"Stock costs %d, %d, then %d. Overtime adds a %d-scrap seal after waves 15, 20, 25… Portable kit once, Crew van none."%(Game.REPAIR_PRICES+[Game.RETURN_REPAIR]))
 	_equipment("FAN","Crosswind fan","Limekiln Cut","G","Between waves","No cost","9.5 m reach",
@@ -345,7 +350,7 @@ func _draw():
 func _basics():
 	# The general rules stay available even on a brand new profile.
 	var notes=[
-		["HOLD MAIN 06","The Board brings orders to draw early. Keep water above zero for ten waves to prime the coast pumps."],
+		["HOLD THE FUEL BERTH","Each raider takes fuel. Keep one drum through wave ten. The Spillway and Standpipe use fuel to pump seawater."] if _reserve=="fuel" else ["HOLD MAIN 06","Raiders take water at the depot. Stop them for ten waves. Lose the last water and the pumps stop."],
 		["STAFF THE ROAD","Choose crews before departure. Build during a wave or take your time between convoys. Inspect a tower to pick its refit."],
 		["READ THE QUEUE","Brake lights mean traffic is stacking up. After %d seconds lost, a hot engine resists further slows. Follow an edge call to find a threat."%Game.DELAY_LIMIT],
 		["SALVAGE","Click a loose wreck for scrap. Passing light traffic raises its value to %d. A heavy or the next wave clears it."%Game.WRECK_CAP],

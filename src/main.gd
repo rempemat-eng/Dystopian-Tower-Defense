@@ -16,11 +16,13 @@ var tutor:=preload("res://src/lesson.gd").new()
 var diagnostics:=preload("res://src/diagnostics.gd").new()
 var lesson:String:
 	get:return tutor.step
+const Reserve=preload("res://src/reserve.gd")
 var game := Game.new()
 var stop:=0
 var mode:=1
 var challenge:=false
 var overtime:=false
+var reserve_id:="water"
 var fitting:=0
 var crew_slot:=0
 var reserve:=""
@@ -126,6 +128,7 @@ const SHOT_LIFE = {"repeater":.14,"comb":.22,"mortar":.42,"winch":.32,"sight":.1
 func _ready():
 	profile=Profile.new(profile_path,Profile.ORIGINAL if profile_path==Profile.PATH else "")
 	stop=profile.stop
+	reserve_id=profile.reserve_id
 	mode=profile.mode
 	fitting=profile.fitting
 	if fitting_blocked(fitting):fitting=0
@@ -263,6 +266,10 @@ func show_title():
 	if DisplayServer.get_name()!="headless": sound.play("menu")
 
 func new_run(resume:=false,setup:=[0,1,0]):
+	if not resume and setup.size()>6:
+		if not profile.can_reserve(setup[0],setup[6]) or (setup[6]!="water" and (setup[3] or setup[5])):
+			sound.play("error")
+			return
 	_overview()
 	tutor.close()
 	sound.reset_traffic()
@@ -278,13 +285,14 @@ func new_run(resume:=false,setup:=[0,1,0]):
 		var trial:bool=setup.size()>3 and setup[3]
 		var extended:bool=setup.size()>5 and setup[5] and not trial and profile.can_challenge(setup[0])
 		game=Game.new(setup[0],setup[1],setup[2],{},trial,extended)
+		if setup.size()>6:game.reserve_id=setup[6]
 	if game==null:
 		game=Game.new()
 		note("The checkpoint could not be restored","error")
 	if not resume:
 		var ordered:Array=setup[4] if setup.size()>4 else profile.shift(game.stop)
 		if profile.eligible(game.stop,ordered):game.set_loadout(ordered,true)
-	record=profile.record_for(game.stop)
+	record=profile.reserve_record(game.stop,game.reserve_id)
 	profile.seen_intro=true
 	# Continue loads the run restriction independently of the selected route.
 	_log_loadout()
@@ -314,9 +322,9 @@ func _close_shift():
 	modal=game.phase
 	tutor.close()
 	if not profile.finish(game):push_warning("Could not save the result")
-	record=profile.record_for(game.stop)
+	record=profile.reserve_record(game.stop,game.reserve_id)
 	sound.play(modal)
-	if game.phase=="won" and game.map.equipment.get("outfall",false) and not (game.challenge or game.overtime):
+	if game.phase=="won" and game.reserve_id=="water" and game.map.equipment.get("outfall",false) and not (game.challenge or game.overtime):
 		profile.seen_ending=true
 		profile.save()
 		show_ending()
@@ -348,11 +356,12 @@ func _process(delta):
 		if game.sightings:_discover()
 		if spilling and game.water<=game.spill_cost():
 			cancel()
-			note("Keep the last water in the depot","error")
+			note("Keep the last "+Reserve.unit(game.reserve_id)+" in the depot","error")
 		for e in game.events:
 			e.age = 0.0
 			e.duration = .75
 			if e.kind=="leak":
+				rigs.animate(e,clock)
 				overlay.pressure_loss(e.get("lost",e.value),e.get("unit",""),e.get("forfeit",0))
 				e.duration=1.15
 			if e.kind=="pulse":e.duration=.54
@@ -484,6 +493,7 @@ func fitting_blocked(kit:int) -> bool:
 
 func _remember_route():
 	profile.stop=stop
+	profile.reserve_id=reserve_id
 	profile.fitting=fitting
 	profile.mode=mode
 	if not profile.save():push_warning("Could not save route selection")
@@ -538,12 +548,14 @@ func _route_control(key:String) -> bool:
 			fitting=game.fitting
 			challenge=game.challenge
 			overtime=game.overtime
+			reserve_id=game.reserve_id
 			show_title()
 			_remember_route()
 		if modal in ["lost","won"]:
 			challenge=false
 			overtime=game.overtime
-			stop=mini(game.stop+int(modal=="won" and not game.overtime),Map.MAPS.size()-1)
+			reserve_id=game.reserve_id
+			stop=mini(game.stop+int(modal=="won" and not game.overtime and game.reserve_id=="water"),Map.MAPS.size()-1)
 			mode=game.mode
 			fitting=game.fitting
 			show_title()
@@ -556,13 +568,20 @@ func _route_control(key:String) -> bool:
 				if stop!=int(key.substr(4)):
 					challenge=false
 					overtime=false
+					reserve_id="water"
 				stop=int(key.substr(4))
 				if fitting_blocked(fitting):fitting=0
+			"fuel" when profile.can_reserve(stop,"fuel"):
+				reserve_id="water" if reserve_id=="fuel" else "fuel"
+				challenge=false
+				overtime=false
 			"challenge" when profile.can_challenge(stop):
+				reserve_id="water"
 				challenge=not challenge
 				overtime=false
 				if fitting_blocked(fitting):fitting=0
 			"overtime" when profile.can_challenge(stop):
+				reserve_id="water"
 				overtime=not overtime
 				challenge=false
 			"mode0","mode1","mode2":mode=int(key.right(1))
@@ -645,12 +664,12 @@ func action(key:String):
 			return
 		elif (key=="play" and modal=="menu") or (key=="restart" and modal in ["pause","lost","won"]) or (key=="depart" and modal=="route"):
 			launch_setup=[0,1,0]
-			if key=="restart":launch_setup=[game.stop,game.mode,game.fitting,game.challenge,game.loadout.duplicate(),game.overtime]
+			if key=="restart":launch_setup=[game.stop,game.mode,game.fitting,game.challenge,game.loadout.duplicate(),game.overtime,game.reserve_id]
 			if key=="depart":
-				if stop>=Map.MAPS.size() or not profile.can_fit(fitting) or fitting_blocked(fitting) or (challenge and overtime) or ((challenge or overtime) and not profile.can_challenge(stop)):
+				if not profile.can_reserve(stop,reserve_id) or (reserve_id!="water" and (challenge or overtime)) or not profile.can_fit(fitting) or fitting_blocked(fitting) or (challenge and overtime) or ((challenge or overtime) and not profile.can_challenge(stop)):
 					sound.play("error")
 					return
-				launch_setup=[stop,mode,fitting,challenge,profile.shift(stop),overtime]
+				launch_setup=[stop,mode,fitting,challenge,profile.shift(stop),overtime,reserve_id]
 			if has_save:
 				return_to=modal
 				preview_game=profile.restore()
@@ -705,7 +724,7 @@ func action(key:String):
 			if spilling:
 				cancel()
 			elif game.phase!="wave": note("Open the Spillway during a wave","error")
-			elif game.water<=game.spill_cost(): note("Keep the last water in the depot","error")
+			elif game.water<=game.spill_cost(): note("Keep the last "+Reserve.unit(game.reserve_id)+" in the depot","error")
 			elif not game.charged: note("The Spillway refills next wave","error")
 			else:
 				cancel()
@@ -724,7 +743,7 @@ func action(key:String):
 			if game.repair():
 				if chosen!="" and game.scrap<game.tower_spec(chosen).cost: cancel()
 				checkpoint()
-				note("Depot patched    /    +1 water","")
+				note("Depot patched    /    +1 "+Reserve.unit(game.reserve_id),"")
 			else:note(overlay.repair_hint(game) if game.fitting==Game.CREW_VAN or game.wave>=Game.REPAIR_WAVE else "Repairs open in wave 7","error")
 		"sweep":
 			if game.toggle_sweep():
@@ -732,8 +751,8 @@ func action(key:String):
 				note("Crew collects after 3 clear seconds    /    Click contested wrecks" if game.sweep else "Crew stood down    /    Hold wrecks for traffic")
 		"surge":
 			if game.tower_at(selected).get("type","")!="standpipe":return
-			if game.use_surge(selected):note("Surge    /    1 water drawn","spill")
-			else:note("Needs a target, a ready valve and 2 water","error")
+			if game.use_surge(selected):note("Surge    /    1 "+Reserve.unit(game.reserve_id)+" used","spill")
+			else:note("Needs a target, a ready valve and 2 "+Reserve.unit(game.reserve_id),"error")
 		"reel":
 			if game.toggle_reel(selected):
 				checkpoint()

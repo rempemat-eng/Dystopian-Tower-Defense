@@ -2,7 +2,10 @@ extends RefCounted
 ## Build-phase saves contain decisions, counters and balances. Stats and road
 ## coordinates are re-derived from the game, never deserialized as objects.
 const Game = preload("res://src/game.gd")
-const VERSION := 8
+const VERSION := 9
+const DUTY_VERSION := 9
+# A return belongs to a cleared site. Its stars are local to that ticket.
+const RETURN_DUTY:={"coast":"fuel"}
 const OVERTIME_VERSION := 8
 const ROSTER_VERSION := 8
 const MAX_OVERTIME_WAVE := 999999
@@ -31,6 +34,8 @@ var _lessons := {}
 var _met := {}
 var _challenge_wins := {}
 var _overtime_records := {}
+var _return_records:={}
+var reserve_id:="water"
 # Day retains the v7 and v8 save key. Night is a one-time copy, never an alias.
 var _shifts:={}
 var _night:={}
@@ -185,6 +190,17 @@ func can_challenge(route: int) -> bool:
 	return record_for(route).wins > 0
 
 
+func can_reserve(route:int,kind:Variant)->bool:
+	if route<0 or route>=_stop_ids.size() or not kind is String:return false
+	return kind=="water" or (kind==RETURN_DUTY.get(_stop_ids[route]) and can_challenge(route))
+
+
+func reserve_record(route:int,kind:String,difficulty:=-1)->Dictionary:
+	if kind=="water":return record_for(route,difficulty)
+	if not can_reserve(route,kind):return EMPTY_RECORD.duplicate()
+	return _tally(_return_records.get(_stop_ids[route]+"/"+kind,[]),difficulty)
+
+
 func challenge_wins(route: int) -> int:
 	if route < 0 or route >= _stop_ids.size():
 		return 0
@@ -250,6 +266,14 @@ static func _read_record(saved: Variant, difficulty: int) -> Dictionary:
 	return entry
 
 
+static func _read_modes(modes:Variant)->Array:
+	var row:=[]
+	for difficulty in Game.MODES.size():
+		var saved:Variant=modes[difficulty] if modes is Array and modes.size()>difficulty else null
+		row.append(_read_record(saved,difficulty))
+	return row
+
+
 func _load_progress(data: Dictionary, saved_ids: Array) -> void:
 	var records: Variant = data.get("records")
 	if data.get("version") == 1:
@@ -265,6 +289,7 @@ func _load_progress(data: Dictionary, saved_ids: Array) -> void:
 				discover(key)
 	_challenge_wins.clear()
 	_overtime_records.clear()
+	_return_records.clear()
 	var challenges: Variant = data.get("challenge_wins") if current else null
 	_lessons.clear()
 	_records.clear()
@@ -274,13 +299,13 @@ func _load_progress(data: Dictionary, saved_ids: Array) -> void:
 		_lessons[id] = lessons is Dictionary and lessons.get(id) is bool and lessons[id]
 		var route := saved_ids.find(id)
 		var modes: Variant = records[route] if route >= 0 and records is Array and records.size() > route else null
-		var row := []
-		for difficulty in Game.MODES.size():
-			var saved: Variant = modes[difficulty] if modes is Array and modes.size() > difficulty else null
-			row.append(_read_record(saved, difficulty))
-		_records.append(row)
+		_records.append(_read_modes(modes))
 		if data.get("version",0)>=OVERTIME_VERSION and can_challenge(_records.size()-1):
 			_load_overtime(id,data.get("overtime_records"))
+		if id in RETURN_DUTY and can_challenge(_records.size()-1):
+			var key:String=id+"/"+RETURN_DUTY[id]
+			var returns:Variant=data.get("return_records") if data.get("version",0)>=DUTY_VERSION else null
+			_return_records[key]=_read_modes(returns.get(key) if returns is Dictionary else null)
 		var old:Variant=data.get("earlier",{})
 		if can_challenge(_records.size()-1) and (data.get("version",VERSION)<NEW_ROADS or (old is Dictionary and old.get(id)==true)):
 			earlier[id]=true
@@ -289,12 +314,15 @@ func _load_progress(data: Dictionary, saved_ids: Array) -> void:
 
 
 func record_for(route: int, difficulty := -1) -> Dictionary:
-	var result := EMPTY_RECORD.duplicate()
-	if route < 0 or route >= playable_count() or difficulty < -1 or difficulty >= Game.MODES.size():
-		return result
-	if difficulty != -1:
-		return _records[route][difficulty].duplicate()
-	for entry in _records[route]:
+	if route<0 or route>=_records.size():return EMPTY_RECORD.duplicate()
+	return _tally(_records[route],difficulty)
+
+
+static func _tally(row:Array,difficulty:int)->Dictionary:
+	var result:=EMPTY_RECORD.duplicate()
+	if row.is_empty() or difficulty < -1 or difficulty>=row.size():return result
+	if difficulty!=-1:return row[difficulty].duplicate()
+	for entry in row:
 		result.wins += entry.wins
 		result.stars = maxi(result.stars, entry.stars)
 		result.best_water = maxi(result.best_water, entry.best_water)
@@ -349,6 +377,7 @@ func save() -> bool:
 	var data := JSON.stringify({
 		"version": VERSION, "prefs": prefs, "records": _records,
 		"stop": stop, "mode": mode, "fitting": fitting,
+		"reserve_id":reserve_id,"return_records":_return_records,
 		"stop_ids": _stop_ids, "lessons": _lessons,
 		"seen_intro": seen_intro, "seen_ending": seen_ending,
 		"night_shifts":_night, "active_shifts":_active,
@@ -409,6 +438,7 @@ func reload() -> bool:
 	_load_progress(data, saved_ids)
 	_load_shifts(data)
 	stop = maxi(0, _current_stop(data.get("stop", 0), saved_ids))
+	reserve_id=data.reserve_id if data.version>=DUTY_VERSION and can_reserve(stop,data.get("reserve_id")) else "water"
 	mode = int(data.mode) if _whole(data.get("mode"), 0, Game.MODES.size() - 1) else 1
 	fitting = 0
 	if _whole(data.get("fitting"), 0, FITTING_STARS.size() - 1) and can_fit(int(data.fitting)):
@@ -488,7 +518,8 @@ func _playable(game: Game) -> bool:
 		and game.map.id == _stop_ids[game.stop] and game.mode >= 0 \
 		and game.mode < Game.MODES.size() and can_fit(game.fitting) and _van_allowed(game) \
 		and game.wave>=1 and game.wave<=(MAX_OVERTIME_WAVE if game.overtime else game.waves.size()) \
-		and (not (game.challenge or game.overtime) or can_challenge(game.stop)) and _valid_restriction(game)
+		and can_reserve(game.stop,game.reserve_id) \
+		and (not (game.challenge or game.overtime) or (game.reserve_id=="water" and can_challenge(game.stop))) and _valid_restriction(game)
 
 
 func save_run(game: Game) -> bool:
@@ -522,6 +553,8 @@ func finish(game: Game) -> bool:
 		return false
 	if game.overtime and game.phase=="won" and (game.wave<2 or game.water<=0):
 		return false
+	if game.reserve_id!="water" and game.phase=="won" and (game.wave!=game.waves.size() or game.water<=0):
+		return false
 	if _finished != null and _finished.get_ref() == game:
 		return save()
 	_finished = weakref(game)
@@ -530,7 +563,12 @@ func finish(game: Game) -> bool:
 	elif game.phase == "won" and game.challenge:
 		_challenge_wins[game.map.id] = mini(challenge_wins(game.stop) + 1, RECORD_LIMITS.wins)
 	elif game.phase == "won":
-		var result: Dictionary = _records[game.stop][game.mode]
+		var row:Array=_records[game.stop]
+		if game.reserve_id!="water":
+			var key:String=game.map.id+"/"+game.reserve_id
+			if key not in _return_records:_return_records[key]=_read_modes(null)
+			row=_return_records[key]
+		var result:Dictionary=row[game.mode]
 		result.wins = mini(result.wins + 1, RECORD_LIMITS.wins)
 		result.stars = maxi(result.stars, game.run_summary().stars)
 		result.best_water = maxi(result.best_water, game.water)
@@ -540,14 +578,17 @@ func finish(game: Game) -> bool:
 static func _encode(game: Game) -> Dictionary:
 	var result := {
 		"loadout":game.loadout.duplicate(), "stop": game.stop, "mode": game.mode, "fitting": game.fitting, "challenge": game.challenge,
-		"free_spill": game.free_spill, "sweep": game.sweep,
+		"reserve_id":game.reserve_id,"free_spill": game.free_spill, "sweep": game.sweep,
 		"rules": game.rules.encode(game).duplicate(true),
-		"wave": game.wave, "water": game.water, "scrap": game.scrap, "repairs": game.repairs,
+		"wave": game.wave, "scrap": game.scrap, "repairs": game.repairs,
 		"ledger": game.ledger.duplicate(), "pickups": game.pickups.duplicate(),
 		"last_leak": game.last_leak, "sold_best": game.sold_best.duplicate(),
 		"next_tower": game._next_tower, "next_enemy": game._next_id,
 		"towers": [], "wrecks": []
 	}
+	# The quantity carries its own unit. Flipping a ticket label alone
+	# cannot convert a return shift to a campaign score or the reverse.
+	result[game.reserve_id]=game.water
 	if game.fitting==Game.CREW_VAN:result.relieved=game.relieved
 	result.overtime=game.overtime
 	if game.overtime:
@@ -639,6 +680,13 @@ static func _decode(data: Dictionary, stars := 0, version := VERSION, unlocked :
 	elif data.has("generator") or data.has("completed"):
 		return null
 	var game := Game.new(int(data.get("stop", 0)), int(data.get("mode", 1)), kit, {}, challenge, overtime)
+	# Old tickets always defended water. A damaged current ticket must not
+	# quietly change resource, stop or variant on Continue.
+	var kind:Variant=data.get("reserve_id","water" if version<DUTY_VERSION else null)
+	if not kind is String:return null
+	if kind!="water":
+		if version<DUTY_VERSION or not unlocked or challenge or overtime or kind!=RETURN_DUTY.get(game.map.id):return null
+	game.reserve_id=kind
 	# Use the map's own restriction. A flipped flag must not relabel a run.
 	if not data.get("restriction", "") is String or data.get("restriction", "") != game.restriction:
 		return null
@@ -652,7 +700,8 @@ static func _restore_build(game: Game, data: Dictionary) -> Game:
 	elif data.has("relieved"):return null
 	if not Stock.valid(game.stop,data.get("loadout"),true) or not game.set_loadout(data.loadout,true):return null
 	var limit:=MAX_OVERTIME_WAVE if game.overtime else game.waves.size()
-	if not _whole(data.get("wave"), 1, limit) or not _whole(data.get("water"), 1, game.water):
+	if data.has("water")==data.has("fuel"):return null
+	if not _whole(data.get("wave"), 1, limit) or not _whole(data.get(game.reserve_id), 1, game.water):
 		return null
 	if not data.get("free_spill") is bool or (data.free_spill and not game.free_spill):
 		return null
@@ -678,7 +727,7 @@ static func _restore_build(game: Game, data: Dictionary) -> Game:
 	if not data.get("wrecks") is Array or data.wrecks.size() > 64:
 		return null
 	game.wave = int(data.wave)
-	game.water = int(data.water)
+	game.water = int(data[game.reserve_id])
 	game.scrap = int(data.scrap)
 	for section in ["ledger", "pickups"]:
 		if not data.get(section) is Dictionary:

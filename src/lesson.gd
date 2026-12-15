@@ -35,7 +35,7 @@ func first_site(map:Map) -> Vector2:
 	return map.sites[FIRST_SITE[map.id]]
 
 func begin():
-	if app.game.challenge or app.game.overtime or practicing() or app.profile.lesson_complete(app.game.stop):return
+	if app.game.reserve_id!="water" or app.game.challenge or app.game.overtime or practicing() or app.profile.lesson_complete(app.game.stop):return
 	if app.game.wave==1:
 		step="place" if app.game.towers.size()==1 else "launch"
 	elif app.game.wave==2:

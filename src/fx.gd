@@ -219,6 +219,8 @@ func _urgent(e: Dictionary) -> bool:
 
 # Place the paint on the actual end of the traffic path. The tank itself
 # stands beside the road, on a different side of the lane at each depot.
+const Reserve=preload("res://src/reserve.gd")
+
 static func gate_position(map:Map)->Vector2:
 	return Map.screen(map.road.back())
 
@@ -239,7 +241,7 @@ func _depot(game:Game)->void:
 	var strike:=0.
 	for fx in app.effects:
 		if fx.kind=="leak":strike=maxf(strike,1.-fx.age/fx.duration)
-	var ink:=ICE.lerp(EMBER,smoothstep(0.,.6,strike))
+	var ink:=Reserve.ink(game.reserve_id).lerp(EMBER,smoothstep(0.,.6,strike))
 	var fill:=float(game.water)/game.starting_water()
 	# The waterline shortens on both verges as reserves fall. A gauge
 	# stroke sweeps outwards at the instant a cab crosses the line.
@@ -1393,13 +1395,13 @@ func _reward(fx: Dictionary) -> void:
 			width = 124 if fx.kind=="theft" else 74
 			tint = LIGHT if fx.kind=="drop" else EMBER
 		"spill":
-			label = "-%d WATER"%fx.value if fx.value else "FREE"
+			label = "-%d "%fx.value+Reserve.short_name(app.game.reserve_id) if fx.value else "FREE"
 			width = 80
 			tint = FOAM
 		"leak":
 			var lost:int=fx.get("lost",fx.value)
 			if not lost:return
-			label = "−%d WATER" % lost
+			label = "−%d " % lost+Reserve.short_name(app.game.reserve_id)
 			width = 92
 			tint = Color("ff8363")
 		"build", "upgrade", "sell":

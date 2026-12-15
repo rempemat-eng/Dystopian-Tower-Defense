@@ -1,4 +1,5 @@
 extends Node2D
+const Reserve = preload("res://src/reserve.gd")
 const Map = preload("res://src/map.gd")
 const Game = preload("res://src/game.gd")
 const font = preload("res://art/fonts/barlow-condensed.ttf")
@@ -315,7 +316,7 @@ const DISPATCH:=[
 
 func continue_label()->String:
 	var saved:Dictionary=app.profile.checkpoint
-	var depot:String=["PASS","CUT","SALT","WORKS"][saved.stop]
+	var depot:String="FUEL" if saved.get("reserve_id")=="fuel" else ["PASS","CUT","SALT","WORKS"][saved.stop]
 	return "%s   /   %s%02d"%[depot,"OT " if saved.get("overtime",false) else "W",app.save_wave]
 
 func title():
@@ -530,9 +531,9 @@ func repair_hint(live=game) -> String:
 	if live.repairs>=live.repair_limit():
 		if live.overtime and live.fitting!=5:return "No spare seals. Finish wave %d for another repair at %d scrap."%[maxi(15,ceili(live.wave/5.)*5),Game.RETURN_REPAIR]
 		return "All depot repairs used this run."
-	if live.water>=live.starting_water():return "J    /    Spend scrap to restore 1 water. Depot full at %d."%live.starting_water()
+	if live.water>=live.starting_water():return "J    /    Spend scrap to restore 1 %s. Depot full at %d."%[Reserve.unit(live.reserve_id),live.starting_water()]
 	var cost:int=live.repair_cost()
-	var text:="Repair %d of %d    /    Spend %d scrap to restore 1 water"%[live.repairs+1,live.repair_limit(),cost]
+	var text:="Repair %d of %d    /    Spend %d scrap to restore 1 %s"%[live.repairs+1,live.repair_limit(),cost,Reserve.unit(live.reserve_id)]
 	if live.scrap<cost:text+="    /    Need %d more scrap"%(cost-live.scrap)
 	return text
 
@@ -540,7 +541,7 @@ func _repair_plate(x:int,y:int):
 	var ready:bool=game.can_repair()
 	_key("repair",Rect2(x,y,165,30),AQUA if ready else IRON)
 	keycap(x+8,y+5,"J")
-	label(x+33,y+21,"+1 WATER",16,STAMP if ready else SUB,-1,heavy)
+	label(x+33,y+21,"+1 "+_stock(),16,STAMP if ready else SUB,-1,heavy)
 	slab(Rect2(x+101,y+4,59,21),WELL,3)
 	var status:=repair_status()
 	if status.is_valid_int():
@@ -591,7 +592,7 @@ func pressure(board)->Dictionary:
 func _advice(board,spec:Dictionary)->String:
 	match spec.type:
 		"bike":return "Cover shoulders" if board.wave>=board.map.shoulder_run else "Slip past jams"
-		"buggy":return "%d water per leak"%spec.damage
+		"buggy":return "%d %s on arrival"%[spec.damage,_unit()]
 		"hauler":return "Collect wrecks"
 		"scrapper":return "Collect before tow"
 		"crawler":return "Cover tunnel exits"
@@ -680,13 +681,21 @@ var _hauler:=""
 var _forfeit:=0
 var _fatal:={}
 
+func _unit()->String:
+	return Reserve.unit(game.reserve_id)
+
+func _stock()->String:
+	return Reserve.short_name(game.reserve_id)
+
 static func entry_goal(live:Game)->String:
+	if live.reserve_id=="fuel":
+		return "%d waves. Raiders steal fuel at the berth. At zero you lose."%live.waves.size()
 	if live.overtime:return "Protect the depot. Stand down between waves before the water runs out."
 	return "%d waves. Each raider at the depot takes water. At zero you lose."%live.waves.size()
 
 func breach_receipt()->String:
 	var subject:="%d vehicles"%_arrivals if _arrivals>1 else _hauler
-	var line:="%s reached the depot    /    −%d water"%[subject,_lost]
+	var line:="%s reached the depot    /    −%d %s"%[subject,_lost,_unit()]
 	if _forfeit:line+="    /    %d scrap stolen"%_forfeit
 	return line
 
@@ -712,6 +721,9 @@ func pressure_loss(amount:int,unit:="",forfeit:=0):
 	queue_redraw()
 
 func snap_counters():
+	# A restart can change duty between two draws. Costs and receipts must
+	# switch with the odometer, including on the frame of departure.
+	game=app.game
 	if _run_id!=app.game.get_instance_id():_fatal.clear()
 	_lost=0
 	_loss_left=0.
@@ -796,8 +808,7 @@ func _triangle(center:Vector2,size:int,c:Color):
 
 # A solid silhouette always accompanies a water count.
 func water_quantity(center:Vector2,paint:Color):
-	draw_circle(center+Vector2(0,2),9,paint,true,-1.,true)
-	draw_colored_polygon([center+Vector2(0,-14),center+Vector2(8,-1),center+Vector2(-8,-1)],paint)
+	Reserve.stamp(self,center,"water",paint)
 
 func _control_glyph(id:String,r:Rect2):
 	var p:=r.get_center().round()-Vector2(0,1)
@@ -879,8 +890,8 @@ func inspection_label()->String:
 static func gate_debit(spec:Dictionary)->String:
 	return "−%d"%spec.damage
 
-static func gate_terms(spec:Dictionary,remaining:int)->String:
-	return "Takes all remaining water" if spec.damage>=remaining else "Each takes %d water"%spec.damage
+static func gate_terms(spec:Dictionary,remaining:int,kind:="water")->String:
+	return ("Takes all remaining " if spec.damage>=remaining else "Each takes %d "%spec.damage)+Reserve.unit(kind)
 
 func _planned_vehicle(spec:Dictionary,amount:int,x:int,width:int):
 	# Preserve the bottom line for the call sign at all three UI scales.
@@ -903,18 +914,19 @@ func top_bar():
 	box(0,0,w+.5,48,DARK)
 	box(0,0,w+.5,45,BASE)
 	box(0,46,w+.5,1,EDGE)
-	box(0,0,4,45,AQUA)
-	water_quantity(Vector2(22,20),AQUA)
+	var ink:=Reserve.ink(game.reserve_id)
+	box(0,0,4,45,ink)
+	Reserve.stamp(self,Vector2(22,20),game.reserve_id,ink)
 	if _lost:
-		label(39,15,"WATER",12,SUB)
+		label(39,15,_stock(),12,SUB)
 		label(37,31,"−%d"%_lost,16,ORANGE,39,heavy)
-	else:label(39,25,"WATER",14,SUB)
-	label(81,30,"%02d"%_display.x,27,AQUA if _display.x>5 else ORANGE,34,heavy)
+	else:label(39,25,_stock(),14,SUB)
+	label(81,30,"%02d"%_display.x,27,ink if _display.x>5 else ORANGE,34,heavy)
 	var capacity:int=game.starting_water()
 	for j in capacity:
 		var left:=roundi(94.*j/capacity)
 		var len_px:=roundi(94.*(j+1)/capacity)-left-1
-		box(15+left,35,len_px,4,AQUA if j<game.water else WELL)
+		box(15+left,35,len_px,4,ink if j<game.water else WELL)
 		if j>=game.water and j<game.water+_lost:
 			# Below the full gauge and half height, so it also reads in monochrome.
 			var fall:=smoothstep(.0,.32,LOSS_TIME-_loss_left)
@@ -1088,10 +1100,10 @@ func can_spill() -> bool:
 	return game.phase=="wave" and game.charged and game.water>game.spill_cost()
 
 func spill_status() -> String:
-	if game.water<=game.spill_cost(): return "LAST WATER"
+	if game.water<=game.spill_cost(): return "LAST "+_stock()
 	if game.phase!="wave": return "IN WAVE"
 	if not game.charged: return "SPENT"
-	return "AIM AT ROAD" if app.spilling else ("FREE" if game.free_spill else "%d WATER"%game.spill_cost())
+	return "AIM AT ROAD" if app.spilling else ("FREE" if game.free_spill else "%d "%game.spill_cost()+_stock())
 
 func priority_hint(t:Dictionary) -> String:
 	match t.type:
@@ -1154,11 +1166,11 @@ func strip_state(t:Dictionary)->String:
 	return "%s    /    %d LEFT"%[state,t.teeth]
 
 func surge_state(t:Dictionary)->String:
-	if game.water<=1:return "LAST WATER"
+	if game.water<=1:return "LAST "+_stock()
 	if t.valve>0:return "%d s"%ceili(t.valve)
 	if game.phase!="wave":return "IN WAVE"
 	if not game.can_surge(t.id):return "NO TARGET"
-	return "1 WATER"
+	return "1 "+_stock()
 
 func refit_note(t:Dictionary,branch:int)->String:
 	var path:Dictionary=game.tower_paths(t.type)[branch]
@@ -1238,8 +1250,8 @@ func vehicle_hint(id:int)->String:
 	var spec:Dictionary=game.convoy.values()[id]
 	var wave:Dictionary=game.dispatch()
 	if game.phase=="build":
-		return "%s    /    %d inbound    /    %d HP    /    %s      •      %s"%[vehicle_name(spec),lineup_counts()[spec.type],roundi(spec.hp*wave.scale),gate_terms(spec,game.water),behavior(id)]
-	return "%s    /    %d left    /    %d HP    /    %d water      •      %s"%[vehicle_name(spec),lineup_counts()[spec.type],roundi(spec.hp*wave.scale),spec.damage,behavior(id)]
+		return "%s    /    %d inbound    /    %d HP    /    %s      •      %s"%[vehicle_name(spec),lineup_counts()[spec.type],roundi(spec.hp*wave.scale),gate_terms(spec,game.water,game.reserve_id),behavior(id)]
+	return "%s    /    %d left    /    %d HP    /    %s      •      %s"%[vehicle_name(spec),lineup_counts()[spec.type],roundi(spec.hp*wave.scale),gate_terms(spec,game.water,game.reserve_id),behavior(id)]
 
 func equipment_hint()->String:
 	if game.fan:
@@ -1261,7 +1273,7 @@ func hint():
 		msg=vehicle_hint(id)
 	elif key in game.tower_types():
 		var t:Dictionary=game.tower_spec(key)
-		msg=t.description
+		msg=t.description if key!="standpipe" else t.description.replace("one water","one "+_unit())
 		if key=="winch" and game.restriction=="manual":
 			msg="Slows one truck. Marked heavies pay +1 scrap. This challenge requires hand collection."
 		if t.damage>0:msg+="    /    %d base damage"%t.damage
@@ -1308,7 +1320,7 @@ func hint():
 	elif key=="reel":
 		msg="R    /    Quick winch    •    1 s for up to 18 scrap. Click first for full value." if game.fitting==4 else "R    /    Reel in one loose wreck in 2.25 s. Pickers interrupt. Click early to beat a crush."
 	elif key=="surge":
-		msg="S    /    Surge costs 1 water    /    Push traffic into open road    /    "+surge_state(game.tower_at(app.selected))
+		msg="S    /    Surge costs 1 "+_unit()+"    /    Push traffic into open road    /    "+surge_state(game.tower_at(app.selected))
 		tint=AQUA
 	elif key=="priority":
 		var t:Dictionary=game.tower_at(app.selected)
@@ -1320,7 +1332,7 @@ func hint():
 			tint=ORANGE
 	elif key=="spill":
 		msg="B    /    One spill per wave    /    Cut cables, stop rams, slow traffic 70%%    /    %s s on road, %s s on blue grates"%[game.spill_seconds(false),game.spill_seconds(true)]
-		if game.water<=game.spill_cost(): msg="Keep the last water in the depot"
+		if game.water<=game.spill_cost(): msg="Keep the last "+_unit()+" in the depot"
 		elif not game.charged: msg="Spillway recharges next wave"
 		tint=GOLD
 	elif key=="sell":
@@ -1338,7 +1350,7 @@ func hint():
 		else:msg="Yard crane    /    Choose a loose wreck to bank    /    Lifting clears the jam"
 	elif app.spilling:
 		var point:=Map.ground(app.cursor-app.layer.position)
-		msg=("Click the road for a free spill" if game.free_spill else "Click the road to release %d water"%game.spill_cost())+"    /    Esc to cancel"
+		msg=("Click the road for a free spill" if game.free_spill else "Click the road to flood it for %d %s"%[game.spill_cost(),_unit()])+"    /    Esc to cancel"
 		tint=GOLD
 		if app.on_board(app.cursor):
 			if game.map.valve(point)>=0:
@@ -1432,7 +1444,7 @@ func _first_group(board)->String:
 			var spec:Dictionary=board.convoy[code]
 			var n:=first.count(code)
 			parts.append(("%d×"%n if n>1 else "")+call_sign(spec)+" "+gate_debit(spec))
-		text+="  ".join(parts)+"  /  water each"
+		text+="  ".join(parts)+"  /  "+_unit()+" each"
 	else:
 		var count:=0
 		var code:=""
@@ -1480,9 +1492,11 @@ func field_notes() -> Array:
 		"manual":binding="Collect %d by hand. Crew and reels are off."%game.map.equipment.quota
 		"fixed":binding="The fan stays fixed through all ten waves."
 		"dry":binding="No pump. Cover the flooded banks."
-	var brief:=["PROTECT THE DEPOT","Hold %d waves. Kills, marks and salvage earn scrap."%game.waves.size(),
-		"Waves 1–%d pay %d each. Keep water above zero."%[game.waves.size()-1,Game.CLEAR_BONUS],
+	var brief:=["PROTECT THE FUEL BERTH" if game.reserve_id=="fuel" else "PROTECT THE DEPOT","Hold %d waves. Kills, marks and salvage earn scrap."%game.waves.size(),
+		"Waves 1–%d pay %d each. Keep %s above zero."%[game.waves.size()-1,Game.CLEAR_BONUS,_unit()],
 		ROAD_NOTES[game.map.id]]
+	if game.reserve_id=="fuel":
+		brief[2]="Spend fuel to pump seawater. Keep one drum at the berth."
 	if game.overtime:
 		brief=["OVERTIME    /    "+inspection_label(),"Keep water above zero. Each clear counts.",
 			"Pause between waves to stand down.",ROAD_NOTES[game.map.id]]
@@ -1540,7 +1554,7 @@ func guide():
 		portrait(vehicle_slot(spec),196,y,step-1)
 		var heading:=vehicle_name(spec).to_upper()
 		label(270,y+23,heading,19,ICE if spec.type=="kite" else GOLD)
-		label(525,y+23,"-%d WATER"%spec.damage,15,SUB,108)
+		label(525,y+23,"-%d "%spec.damage+_stock(),15,SUB,108)
 		label(270,y+44,note,17,PAPER,-1,book)
 		if spec.type=="boss" and step==66: label(270,y+63,"Wrecks refill 4 one-hit plates. Spillway stops rams.",16,SUB,-1,book)
 	var y:=143
@@ -1592,9 +1606,9 @@ func ledger():
 			var p:=Vector2(457,452-5*d)
 			draw_line(p-Vector2(11*d,0),p+Vector2(11*d,0),IVORY,2,true)
 			draw_polyline([p+Vector2(6*d,-4),p+Vector2(11*d,0),p+Vector2(6*d,4)],IVORY,2,true)
-	elif game.repairs<game.repair_limit():water_quantity(Vector2(457,452),AQUA)
+	elif game.repairs<game.repair_limit():Reserve.stamp(self,Vector2(457,452),game.reserve_id,Reserve.ink(game.reserve_id))
 	else:draw_line(Vector2(449,452),Vector2(465,452),EDGE,2,true)
-	var cost:="All repairs used" if game.repairs>=game.repair_limit() else "Next repair    /    %d scrap for 1 water"%game.repair_cost()
+	var cost:="All repairs used" if game.repairs>=game.repair_limit() else "Next repair    /    %d scrap for 1 %s"%[game.repair_cost(),_unit()]
 	var hint_text:="[J]   Repair before or during waves %d–%d."%[Game.REPAIR_WAVE,game.waves.size()]
 	if game.fitting==Game.CREW_VAN:
 		cost="Crew van    /    No depot repairs"
@@ -1739,7 +1753,7 @@ func _gauge(p:Vector2,amount:int,progress:float,drain:=0):
 	# Match the depot's capacity, including the smaller Drought supply.
 	var capacity:int=game.starting_water()
 	var tick:=PI*1.5/capacity
-	var fill:=AQUA if amount>5 else ORANGE
+	var fill:=Reserve.ink(game.reserve_id) if amount>5 else ORANGE
 	draw_circle(p,82,DARK,true,-1.,true)
 	draw_circle(p,78,EDGE,true,-1.,true)
 	draw_circle(p,73,WELL,true,-1.,true)
@@ -1751,9 +1765,9 @@ func _gauge(p:Vector2,amount:int,progress:float,drain:=0):
 		if i%5==0:
 			var spoke:=Vector2.from_angle(angle)
 			draw_line(p+spoke*67,p+spoke*71,CHALK,2,true)
-	water_quantity(p-Vector2(0,32),fill)
+	Reserve.stamp(self,p-Vector2(0,32),game.reserve_id,fill)
 	label(p.x-50,p.y+13,"%02d"%(ceili(level) if drain else amount),42,ORANGE if drain else PAPER,100,heavy)
-	label(p.x-40,p.y+37,"WATER",16,SUB,80)
+	label(p.x-40,p.y+37,_stock(),16,SUB,80)
 	var needle:=Vector2.from_angle(PI*.75+level*tick)
 	draw_line(p+needle*51,p+needle*72,CHALK,3,true)
 	for s in [-1,1]: _stud(p.x+43*s,p.y+45)
@@ -1768,7 +1782,7 @@ func objective_line()->String:
 	if game.map.goal>0:status="%d SAVED"%game.pickups.saved
 	elif game.fan and game.wave<game.waves.size()-1:status="PENDING"
 	elif game.map.equipment.has("rebuild_limit"):status="%d REBUILT"%game.pickups.rebuilt
-	return "WATER GOAL    %d       •       %s    /    %s"%[game.map.star_water,game.map.objective,status]
+	return _stock()+" GOAL    %d       •       %s    /    %s"%[game.map.star_water,game.map.objective,status]
 
 func pause_panel():
 	_fascia(Rect2(286,127,708,466),"PAUSED",game.map.title.to_upper())
@@ -1845,7 +1859,7 @@ func _earnings():
 	label(913,444,str(game.scrap),21,GOLD,94,heavy)
 
 func _rating(won:bool):
-	var goals:=["HOLD THE DEPOT","KEEP %d WATER"%game.map.star_water,game.map.objective]
+	var goals:=["HOLD THE BERTH" if game.reserve_id=="fuel" else "HOLD THE DEPOT","KEEP %d "%game.map.star_water+_stock(),game.map.objective]
 	var earned:=[won,won and game.water>=game.map.star_water,won and game.challenge_met()]
 	for i in 3:
 		var x:=240+i*269
@@ -1863,7 +1877,7 @@ func loss_reason()->String:
 	if game.water>0 and game.restriction=="manual":
 		return "Manual salvage    /    %d of %d wrecks banked"%[game.pickups.saved,game.map.equipment.quota]
 	if not _fatal:return "Last through the gate    /    "+game.last_leak
-	var text:="%s took the last %d water"%[_fatal.unit,_fatal.amount]
+	var text:="%s took the last %d %s"%[_fatal.unit,_fatal.amount,_unit()]
 	if _fatal.stolen:text+="    /    %d scrap stolen"%_fatal.stolen
 	return text
 
@@ -1883,7 +1897,7 @@ func outcome():
 	label(238,181,line,fit_size(line,font,20,458),CHALK)
 	if game.overtime:label(713,181,"OVERTIME    /    DEPOT  %02d"%(game.stop+1),17,SUB,318)
 	elif game.challenge:label(713,181,"CHALLENGE WINS    %d"%app.profile.challenge_wins(game.stop),17,SUB,318)
-	else:label(713,181,"WINS   %d     /     BEST WATER   %02d"%[app.record.wins,app.record.best_water],17,SUB,318)
+	else:label(713,181,"WINS   %d     /     BEST %s   %02d"%[app.record.wins,_stock(),app.record.best_water],17,SUB,318)
 	box(240,194,795,1,EDGE)
 	box(663,210,1,240,EDGE)
 	label(228,223,"DEPOT",18,AQUA,169)
@@ -1919,7 +1933,7 @@ func outcome():
 
 func confirm():
 	var previous=app.checkpoint_preview()
-	_fascia(Rect2(278,206,724,308),"REPLACE CHECKPOINT?",previous.map.title.to_upper())
+	_fascia(Rect2(278,206,724,308),"REPLACE CHECKPOINT?","FUEL BERTH" if previous.reserve_id=="fuel" else previous.map.title.to_upper())
 	var notice:="%s  %02d     /     %s"%["OVERTIME" if previous.overtime else "WAVE",previous.wave,previous.dispatch().name.to_upper()]
 	label(319,333,notice,fit_size(notice,heavy,25,641),GOLD,-1,heavy)
 	label(319,368,"Starting over replaces this run with a fresh build on wave 1.",21,CHALK,-1,book)

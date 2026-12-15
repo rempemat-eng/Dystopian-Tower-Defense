@@ -13,6 +13,8 @@ const Buggy = preload("res://src/buggy.gd")
 const Game = preload("res://src/game.gd")
 const StaticStage = preload("res://src/static_stage.gd")
 const CrewShadow = preload("res://src/crew_shadow.gd")
+const Receiving:=preload("res://src/receiving.gd")
+var receiving:Receiving
 const INSTALL:=preload("res://src/installation.gdshader")
 var depot := preload("res://src/depots.gd").new()
 var exchange := Exchange.new()
@@ -514,6 +516,8 @@ func preview(type:String,pos:Vector2,valid:bool,strip:Dictionary={}):
 # Events arrive before sync. A new tower may already have fired or the target
 # may have died during this tick. Store IDs only until their next render pass.
 func animate(event: Dictionary, time: float) -> void:
+	if event.kind=="leak" and receiving:
+		receiving.raid(time,event.get("lost",event.get("value",0)))
 	# Local machines discharge in place. Their one "rush" cue still fires,
 	# but the rush movement timer only runs on a Drought breakthrough.
 	if event.kind == "rush":
@@ -903,6 +907,12 @@ func sync(game: Game,time: float) -> void:
 		set_quality(_quality)
 	var joining:=_session != game.get_instance_id()
 	if joining:
+		if not receiving or receiving.site!=game.map.id or receiving.resource_id!=game.reserve_id:
+			if receiving:receiving.free()
+			receiving=Receiving.new(game.map,game.reserve_id)
+			world.add_child(receiving)
+			finish.surface(receiving)
+		receiving.reset(game.water,game.starting_water())
 		finish.set_map(game.map.id)
 		if scenery and scenery.has_method("bind_traffic"): scenery.bind_traffic(game.map.traffic)
 		for rig in instances.values():
@@ -910,6 +920,7 @@ func sync(game: Game,time: float) -> void:
 		instances.clear()
 		_session = game.get_instance_id()
 		_last_time = time
+	receiving.advance(time,game.water,game.starting_water())
 	var dt := maxf(0,time-_last_time)
 	_last_time = time
 	_frame += 1

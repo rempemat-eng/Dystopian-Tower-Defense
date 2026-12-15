@@ -10,7 +10,9 @@ A tower defense game about keeping water moving along Main 06. Leave a wreck in 
 
 Open `project.godot` in **Godot 4.7.2 Standard**, let the import finish and press **F5**. On macOS, extract the universal ZIP in Finder and open **Dustline.app**. This test build uses ad hoc signing and lacks Apple notarization. If Gatekeeper blocks launch, record the message and use the Godot project.
 
-Choose **Begin at Deadwater**, place Stovepipe at the marked crossing and press **Space**. The convoy crosses twice. Keep water above zero for ten waves.
+Choose **Begin at Deadwater**, place Stovepipe at the marked crossing and press **Space**. The convoy crosses twice. Keep water above zero for ten waves. The small number under each incoming vehicle shows how much it takes. The glass beside the depot drops and its lamp flashes when a vehicle gets through.
+
+**Fuel berth** unlocks after a water victory at Low Tide Works. Select the Works on the route and use the switch under its sign. Raiders take fuel there. The Spillway and Standpipe spend it to pump seawater. Your original water record, workshop and ending are safe. This return has its own best result in each difficulty. Older saves resume on water.
 
 ## Campaign
 
@@ -44,12 +46,12 @@ At six stars the **Crew van** trades all repair seals for one change of crew. Be
 | Space or Enter · F · P | Start wave · Switch 1× / 2× · Pause or resume |
 | Click a card or press its number (1–6) | Choose a crew, then click to build. Salt requires a numbered pad. |
 | Select a tower, then U or I | Choose a branch. Use U for its capstone. |
-| T · R · S | Cycle target priority · Toggle the Tow hook reel · Spend one water on Standpipe surge |
+| T · R · S | Cycle target priority · Toggle the Tow hook reel · Spend one unit on Standpipe surge |
 | Click a wreck · V | Salvage by hand · Toggle automatic pickup after three clear seconds |
 | B then click the road | Use the Spillway once per wave to slow traffic and cut a tow. Blue grates widen the pool. |
 | G then click a direction | Aim the Cut’s fan between waves. |
 | C then click a wreck or bank | Once per wave, lift a loose load at Salt or dry a bank for 16 seconds at the Works. |
-| J · Click scrap | Buy one water from wave seven · Inspect the ledger |
+| J · Click scrap | Recover one unit from wave seven · Inspect the ledger |
 | Wheel, pinch or + / − | Zoom between 100% and 300%. Click the percentage to switch between Fit and 165% Play. |
 | K · Settings → Camera tilt | Cycle Standard 35°, Overhead 48° and Low 29°. Works during waves and pauses. The profile remembers your choice. |
 | Middle drag, two-finger scroll or arrows | Pan. Click an edge alert to jump to trouble. Home or 0 fits the map. |
@@ -59,7 +61,7 @@ At six stars the **Crew van** trades all repair seals for one change of crew. Be
 
 ## Saves and upgrades
 
-**Continue** restores the last build. Leaving mid-wave rolls back that wave’s purchases, leaks and water use. Settings, records and one checkpoint for the development build live in `user://return.json`. At first launch, the game imports a valid release profile from `user://profile.json`. The files then advance separately.
+**Continue** restores the last build. Leaving mid-wave rolls back that wave’s purchases, leaks and reserve use. Settings, records and one checkpoint for the development build live in `user://return.json`. At first launch, the game imports a valid release profile from `user://profile.json`. The files then advance separately.
 
 **Upgrading from v1.2.1 or earlier** keeps records, settings and compatible discoveries. Old checkpoints retire and drills reopen on the rebuilt roads. The development build leaves the old file intact.
 

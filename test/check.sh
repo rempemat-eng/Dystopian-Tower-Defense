@@ -104,6 +104,8 @@ run_suite test/overtime_test.gd
 run_suite test/overtime_profile_test.gd
 run_suite test/overtime_controls_test.gd
 run_suite test/overtime_ui_test.gd
+run_suite test/fuel_test.gd
+run_suite test/receiving_test.gd
 run_suite test/scene_test.gd
 run_suite test/hostile_test.gd
 run_suite test/kiln_scene_test.gd

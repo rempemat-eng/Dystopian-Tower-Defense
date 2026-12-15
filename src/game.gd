@@ -63,6 +63,9 @@ var phase := "build"
 var wave := 1
 var scrap := START_SCRAP
 var ledger := {"repairs":0, "bounty": 0, "tags": 0, "salvage": 0, "waves": 0, "sales": 0, "spent": 0}
+# A return contract changes what one unit represents at the depot.
+# Keep the original counter and all existing replay arithmetic.
+var reserve_id:="water"
 var water := 20
 var wrecks: Array[Dictionary] = []
 var charged := true
