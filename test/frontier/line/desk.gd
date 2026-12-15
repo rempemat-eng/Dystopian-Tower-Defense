@@ -7,6 +7,9 @@ const STAMP_INK:=Color("203234")
 const PAPER_INK:=Color("f2dfb8")
 const START:=Rect2(938,567,304,56)
 signal depart
+signal request(page:String)
+var challenge:=false
+var confirm_reset:=false
 var stamps
 var stop:=0
 var mode:=1
@@ -36,6 +39,8 @@ func show_map():
 
 func selected_stop(index:int):
 	stop=clampi(index,0,7)
+	challenge=false
+	confirm_reset=false
 	notice=""
 	press=""
 	queue_redraw()
@@ -47,10 +52,24 @@ func _key_at(p:Vector2)->String:
 
 func _input(event:InputEvent):
 	if not visible:return
+	if confirm_reset:
+		if event is InputEventKey and event.pressed and not event.echo:
+			if event.keycode==KEY_ESCAPE:_open("cancel")
+			if event.keycode==KEY_ENTER:_open("erase")
+		elif event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT:
+			if event.pressed:press=_key_at(event.position)
+			elif press in ["cancel","erase"] and press==_key_at(event.position):_open(press)
+		get_viewport().set_input_as_handled()
+		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		match event.keycode:
 			KEY_LEFT,KEY_UP:selected_stop((stop+7)%8)
 			KEY_RIGHT,KEY_DOWN:selected_stop((stop+1)%8)
+			KEY_ESCAPE:_open("title")
+			KEY_A:_open("archive")
+			KEY_R:_open("roster")
+			KEY_T:_open("training")
+			KEY_C:_open("challenge")
 			KEY_D:mode=(mode+1)%3
 			KEY_ENTER,KEY_KP_ENTER,KEY_SPACE:issue()
 			_:
@@ -71,13 +90,34 @@ func _input(event:InputEvent):
 				if k=="send":issue()
 				elif k.begins_with("stop"):selected_stop(int(k.right(1)))
 				elif k.begins_with("mode"):mode=int(k.right(1))
+				else:_open(k)
 			else:press=""
 			queue_redraw()
+
+func _open(k:String):
+	press=""
+	match k:
+		"reset":confirm_reset=true
+		"cancel":confirm_reset=false
+		"erase":
+			confirm_reset=false
+			if stamps.reset_line():
+				selected_stop(0)
+				notice="Route cleared. Your settings and earlier four-stop records are safe."
+				sheet.queue_redraw()
+		"challenge":
+			if stamps.cleared(stop):challenge=not challenge
+			else:notice="Hold this stop first to open its challenge."
+		"roster":
+			if stamps.available(stop):request.emit(k)
+			else:notice="Open this stop first to choose its crew."
+		_:request.emit(k)
+	queue_redraw()
 
 func issue():
 	if not visible:return
 	if not stamps.available(stop):
-		notice="First hold "+Logbook.NAMES[stamps.results.size()]
+		notice="First hold "+Logbook.NAMES[stamps.first_open()]
 		queue_redraw()
 		return
 	hide()
@@ -190,11 +230,11 @@ func _ticket():
 	var fill:=GOLD if ready else RULE
 	slab(START,fill.darkened(.1) if press=="send" else fill.lightened(.12) if over=="send" else fill)
 	if ready:
-		_text(958,604,"REPLAY SHIFT" if stamps.cleared(stop) else "TAKE THE WATCH",25,INK,-1,heavy)
+		_text(958,604,"CHALLENGE" if challenge else "REPLAY SHIFT" if stamps.cleared(stop) else "TAKE THE WATCH",25,INK,-1,heavy)
 		slab(Rect2(1166,579,62,32),INK,3)
 		label(1166,601,"ENTER",17,PAPER,62,heavy)
 	else:
-		label(START.position.x,604,"HOLD "+Logbook.NAMES[stamps.results.size()].to_upper()+" FIRST",20,SUB,304,heavy)
+		label(START.position.x,604,"HOLD "+Logbook.NAMES[stamps.first_open()].to_upper()+" FIRST",20,SUB,304,heavy)
 
 func _draw():
 	_visible_plates.clear()
@@ -209,17 +249,46 @@ func _draw():
 	box(-20,643,1330,102,INK)
 	_seal(Vector2(49,37))
 	_text(92,49,"MAIN 06",35,PAPER,-1,heavy)
-	_text(232,47,"UNION DISPATCH    /    REGIONAL LINE",22,ICE,-1,heavy)
-	_text(885,45,"%d OF 8 HELD"%stamps.results.size(),20,SUB,150,heavy)
-	_star_mark(Vector2(1066,37),11.,GOLD)
-	_text(1089,45,"%02d / 24"%stamps.total(),22,GOLD,-1,heavy)
-	_text(1182,44,"TRIAL",17,BRASS,-1,heavy)
+	_text(224,45,"REGIONAL LINE",24,ICE,-1,heavy)
+	_tab("archive",420,16,138,"A   FIELD GUIDE")
+	_tab("roster",570,16,118,"R   CREWS")
+	_tab("training",700,16,157,"T   TRAINING")
+	_text(890,45,"%d / 8 HELD"%stamps.results.size(),19,SUB,-1,heavy)
+	_star_mark(Vector2(1020,37),10.,GOLD)
+	_text(1041,45,"%02d / 24"%stamps.total(),20,GOLD,-1,heavy)
+	_text(1131,45,"%02d STAMPS"%stamps.balance(),21,ICE,122,heavy)
 	_ticket()
 	box(0,643,1280,2,BRASS)
 	for x in [15,1265]:
 		for y in [37,678]:_stud(x,y)
 	var footer:String=notice if notice else stamps.warning
 	if not footer:
-		footer="All eight held. The infirmary has heat and the lower farms have their morning draw." if stamps.cleared(7) else "Keep at least one unit through wave ten. A clear on any difficulty opens the next stop."
-	_text(41,688,footer,20,PAPER,813)
-	_text(864,687,"1–8    STOP           D    DIFFICULTY           ENTER    START",18,ICE,377,heavy)
+		footer="All eight held. The infirmary has heat and the farms have their morning draw." if stamps.results.size()==8 else "Hold through wave ten to open the next stop. Stars earn training stamps."
+	if challenge:footer="Challenge    /    "+CHALLENGES[stop]+"    /    2 stamps on your first clear"
+	_text(40,674,footer,18,PAPER,782)
+	_text(40,701,"1–8    CHANGE STOP          D    DIFFICULTY          ENTER    DISPATCH",15,SUB,479,heavy)
+	_tab("title",534,679,115,"ESC   TITLE",29)
+	_tab("classic",660,679,146,"CLASSIC ROUTE",29)
+	_tab("reset",820,661,101,"RESET",40)
+	if stamps.cleared(stop):
+		_tab("challenge",938,661,304,"C    /    CHALLENGE    "+("ON" if challenge else "OFF")+("    HELD" if stamps.challenges.has(Logbook.IDS[stop]) else ""),40)
+	else:_text(953,687,"Challenges open after a clear.",18,SUB,282)
+	if confirm_reset:
+		controls.clear()
+		box(-300,-200,2000,1300,Color("0b1114d9"))
+		_enamel(Rect2(326,222,628,264),INK,8)
+		_text(370,284,"RESET REGIONAL LINE?",32,GOLD,-1,heavy)
+		_text(370,329,"Erase all eight stops, training, cards and crew choices?",21,PAPER)
+		_text(370,358,"Your classic route and settings stay. This cannot be undone.",19,SUB)
+		_tab("cancel",369,396,241,"ESC    KEEP PROGRESS")
+		_tab("erase",635,396,274,"ENTER    RESET THE LINE")
+
+const CHALLENGES:=["24 hand pickups","Fan direction locked","Pad 02 closed","No sump pump","No Spillway","No Spillway","No Spillway","No Spillway"]
+
+func _tab(k:String,x:int,y:int,w:int,caption:String,height:=42):
+	var bounds:=Rect2(x,y,w,height)
+	controls[k]=bounds
+	var picked:=k==over or (k=="challenge" and challenge)
+	slab(bounds,ENAMEL if picked else RULE,4)
+	slab(bounds.grow(-1),WELL if press==k else ENAMEL if picked else Color("27393c"),3)
+	label(x,y+height*.5+6,caption,17,GOLD if k=="erase" else PAPER if picked else ICE,w,heavy)

@@ -1,14 +1,14 @@
 extends "res://src/route.gd"
 ## Printed survey, north up. The cast plates and the feeder pipe share
 ## the same centres as the picking areas. No texture scale changes.
-const P:=[Vector2(115,449),Vector2(192,243),Vector2(342,364),Vector2(406,536),Vector2(524,264),Vector2(611,422),Vector2(772,545),Vector2(773,222)]
+const P:=[Vector2(115,449),Vector2(192,243),Vector2(524,264),Vector2(611,422),Vector2(342,364),Vector2(406,536),Vector2(772,545),Vector2(773,222)]
 const RUNS:=[
 	[115,449,104,428,103,366,128,329,183,304,192,243],
-	[192,243,266,248,290,273,292,319,342,364],
-	[342,364,365,387,365,461,406,536],
-	[406,536,489,494,511,462,506,391,463,338,465,290,524,264],
+	[192,243,249,229,276,203,399,204,447,237,524,264],
 	[524,264,563,312,603,331,609,375,611,422],
-	[611,422,680,427,695,453,703,506,772,545],
+	[611,422,511,426,484,396,461,369,342,364],
+	[342,364,365,387,365,461,406,536],
+	[406,536,500,548,538,515,698,517,772,545],
 	[772,545,839,518,853,428,819,381,822,302,773,222]]
 var origin:=Vector2.ZERO
 var factor:=1.
@@ -205,14 +205,14 @@ func print_chart(canvas,book):
 			1:
 				ref=Vector2(476,227)
 				_cut()
-			4:
+			2:
 				ref=Vector2(792,341)
 				factor=.391
 				_exchange()
-			5:
+			3:
 				ref=Vector2(1101,230)
 				_lighthouse()
 			_:
-				_branch(i)
+				_branch([0,1,4,5,2,3,6,7][i])
 	h.draw_set_transform(Vector2.ZERO,0)
 	h=null
