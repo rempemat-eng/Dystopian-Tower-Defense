@@ -13,6 +13,7 @@ const Fleet = preload("res://src/fleet.gd")
 const Buggy = preload("res://src/buggy.gd")
 const Game = preload("res://src/game.gd")
 const StaticStage = preload("res://src/static_stage.gd")
+const Stroke=preload("res://src/crew_stroke.gd")
 const CrewShadow = preload("res://src/crew_shadow.gd")
 const Receiving:=preload("res://src/receiving.gd")
 var receiving:Receiving
@@ -82,6 +83,8 @@ class Rig extends Node3D:
 	var settle:=0.
 	var fired := -INF
 	var recoil := 0.0
+	var period:=0.
+	var echo:=false
 	var hp := 0
 	var struck := -INF
 	var submerged := 0.0
@@ -102,6 +105,7 @@ class Rig extends Node3D:
 	var plates: Array[MeshInstance3D] = []
 	var shade:Contact
 	var aim:=0.
+	var pan:=0.
 	var sample_at:=-INF
 
 var _survey:MeshInstance3D
@@ -151,6 +155,8 @@ var _session := 0
 var _frame := 0
 var _expired: Array[int] = []
 var _shots: Dictionary[int, float] = {}
+var _echoes: Dictionary[int,bool] = {}
+var _callbacks: Dictionary[int,bool] = {}
 var _hits: Dictionary[int, float] = {}
 var _flashes: Array[StandardMaterial3D] = []
 
@@ -548,6 +554,8 @@ func animate(event: Dictionary, time: float) -> void:
 		return
 	if not event.get("jump",false):
 		_shots[event.tower_id] = time
+		if event.get("extra","")=="repeat":_echoes[event.tower_id]=true
+		if event.get("extra","") in ["reserve","notice"]:_callbacks[event.tower_id]=true
 	# Tracking and a projectile leaving the post do not hit a driver.
 	# Actual impact and heat damage also arrive through the HP change.
 	var extra:String=event.get("extra","")
@@ -580,7 +588,15 @@ func _detail(rig:Rig):
 	depot.detail(rig.drum,full)
 	depot.detail(rig.mate,full)
 
-func _reel(rig:Rig,t:Dictionary,age:float):
+# A live spray stays seated on the joint during the pressure stroke. A
+# detached trace (e.g. after a sale) keeps its recorded static point.
+func working_tip(fx:Dictionary)->Vector3:
+	var rig:Rig=instances.get(-fx.get("tower_id",-1))
+	if not rig or not rig.plinth or rig.level!=fx.level:return Vector3.INF
+	var local:=depot.origin(fx.type,fx.level,fx.get("branch",-1),0.)-rig.seat
+	return (rig.head.transform*local)*rig.scale
+
+func _reel(rig:Rig,t:Dictionary,age:float,since:=INF):
 	if t.type=="winch":
 		rig.head.rotation.y=0.
 		if rig.mate:rig.mate.rotation.y=0.
@@ -604,7 +620,7 @@ func _reel(rig:Rig,t:Dictionary,age:float):
 	rig.mat.position=Vector3(pos.x,crossing.get("height",0.)+.067,pos.y)
 	rig.mat.rotation.y=-bearing
 	rig.mat.scale.z=width*extension
-	rig.head.rotation.z=extension*TAU
+	rig.head.rotation.z=Stroke.comb(extension,since)
 	var deck:Node3D=rig.head.get_parent()
 	deck.rotation.y=-toe.angle_to_point(center)
 	var fasten:=center+direction*width*(1.-.05*extension)
@@ -709,12 +725,21 @@ func _tower(game: Game, t: Dictionary, time: float, dt: float, joining:=false) -
 			rig.verge.transform=rig.transform.affine_inverse()
 			rig.mat=depot.mat_instance(rig.verge)
 			rig.lead=depot.lead_instance(rig.verge)
-		elif t.type!="winch":rig.head.rotation.y = starting_angle
+		elif t.type!="winch":
+			rig.head.rotation.y=starting_angle
+			rig.pan=starting_angle
 		if not joining:_commission(rig,time,depot.height(t.type,t.level,t.branch))
 	_detail(rig)
 	rig.seen = _frame
 	if _shots.has(t.id):
 		rig.fired = _shots[t.id]
+		rig.echo=_echoes.has(t.id)
+		# The actual interval can include a handoff, a jam bonus or cover.
+		# A late reserve cue must not restart an existing recovery.
+		if rig.period<=0. or not _callbacks.has(t.id) or t.cooldown*float(t.rate)>.96:
+			rig.period=t.cooldown if t.cooldown>0. else 1./t.rate
+	elif rig.period<=0.:
+		rig.period=maxf(t.cooldown,1./t.rate)
 	var since := time - rig.fired
 	var age := time - rig.created
 	var yaw: float = -t.angle
@@ -730,57 +755,34 @@ func _tower(game: Game, t: Dictionary, time: float, dt: float, joining:=false) -
 		yaw=rig.aim
 	else:
 		rig.sample_at=-INF
-	yaw = lerp_angle(rig.head.rotation.y,yaw,1.0-exp(-dt*(39.0 if since < .09 else 19.0)))
+	yaw = lerp_angle(rig.pan,yaw,1.0-exp(-dt*(39.0 if since < .09 else 19.0)))
 
 	var installed:=_installation(rig,age)
 	if t.type in ["comb","winch"]:
 		rig.head.position=rig.seat
-		if t.type=="winch" and (t.get("latch",-1)>0 or t.get("winding",false) or since<.397):
-			rig.head.rotation.z-=dt*5.9
-			if rig.mate:rig.mate.rotation.z+=dt*3.8
-		_reel(rig,t,age)
+		if t.type=="winch":
+			var spin:=Stroke.cable(t.get("latch",-1)>=0,t.get("winding",false),since)
+			rig.head.rotation.z+=dt*spin
+			if rig.mate:rig.mate.rotation.z-=dt*spin*.646
+		_reel(rig,t,age,since)
 		CrewShadow.fit(rig,sun,_quality,.024,installed)
 		return
 
-	# The short return follows the shot. The heavier heads then dip for
-	# part of the real cooldown and settle on aim before the next shot.
-	# Cover, refits and repeat fire change that clock in the simulation.
-	var duration:=.132
-	var pitch:=.046
-	var dip:=.0
-	var recoil:=Vector3(-.077,-.006,0)
-	match t.type:
-		"watch":
-			# The lamp follows its mark without kicking back.
-			pitch=0.
-			recoil=Vector3.ZERO
-		"mortar":
-			duration=.31
-			pitch=.105
-			dip=.113
-			recoil=Vector3(-.043,-.014,0)
-		"rack":
-			duration=.242
-			dip=.136
-			recoil=Vector3(-.121,-.037,0)
-		"sight":dip=.046
-		"flak":dip=.067
-		"standpipe","pitch":
-			duration=.18
-			pitch=.025
-			recoil=Vector3(-.029,-.009,0)
-	var stroke:=0. if t.type=="watch" else 1.-smoothstep(.016,duration,since)
-	rig.recoil=lerpf(rig.recoil,stroke,1.-exp(-dt*63.))
-	var returned:=1.-clampf(t.cooldown*t.rate,0.,1.)
-	var loading:=smoothstep(.08,.36,returned)*(1.-smoothstep(.58,.92,returned))
-	rig.head.position=rig.seat+recoil.rotated(Vector3.UP,yaw)*rig.recoil
+	var u:=Stroke.progress(t.cooldown,rig.period)
+	var move:=Stroke.pose(t.type,since,u,t.branch,rig.echo)
+	rig.recoil=move.x
+	var drop:=.026 if t.type=="mortar" else (.014 if t.type=="rack" else .004)
+	rig.head.position=rig.seat+Vector3(move.y,-drop*move.x,0.).rotated(Vector3.UP,yaw)
 	var seat:=_seat_angle(rig.level>1,age) if rig.temporary else 0.
-	rig.head.rotation=Vector3(0,yaw,pitch*rig.recoil-dip*loading+seat)
+	# Keep the independent pan free of a temporary search or working sweep.
+	rig.head.rotation=Vector3(0,yaw+move.w,move.z+seat)
+	rig.pan=yaw
 	if rig.mate:
 		var offset:=.581 if t.type=="pitch" else -.233
-		rig.mate.rotation.y=yaw+offset
+		rig.mate.rotation.y=yaw+offset-move.w*.63
+		rig.mate.rotation.z=move.z*.76
 	if rig.drum and since<.39:
-		rig.drum.rotation.x += dt*18.*(1.-smoothstep(.06,.39,since))
+		rig.drum.rotation.x+=dt*18.*(1.-smoothstep(.06,.39,since))
 	CrewShadow.fit(rig,sun,_quality,.024,installed)
 
 # A damped, one-shot transfer of weight, derived from actual motion.
@@ -1102,6 +1104,8 @@ func sync(game: Game,time: float) -> void:
 	_expired.clear()
 	_hits.clear()
 	_shots.clear()
+	_echoes.clear()
+	_callbacks.clear()
 
 func _wreck(w:Dictionary,key:int,_time:float,_joining:bool):
 	var wreck: Rig = instances.get(key)

@@ -1232,6 +1232,11 @@ func _shot(fx: Dictionary, p: Vector2, t: float) -> void:
 		p.y -= Map.glider_lift(fx.get("origin_flight",1.)) if fx.get("origin_flying",false) else _cab_lift()
 	else:
 		var offset := _muzzle(fx.type,fx.level,fx.get("branch",-1),heading.angle())
+		if fx.type in ["watch","pitch","standpipe"] and app:
+			var rig=app.get("rigs")
+			if rig and rig.has_method("working_tip"):
+				var local:Vector3=rig.working_tip(fx)
+				if local.is_finite():offset=local
 		height = Map.lift(offset.y).y
 		p += Vector2(offset.x,offset.z)*Map.pixels() - Vector2(0,height)
 	q.y -= _impact_lift(fx)
