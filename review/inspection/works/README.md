@@ -22,9 +22,13 @@ Each crop contains the level-one model **before payment**. The original local tr
 | Rag mill · Shift bell | Back shift · Rag picker |
 | Dry Dock 12 · Checkweigher | The thaw line · Condenser |
 
-[![Six placement previews at native scale](Survey.png)](Survey.png)
+| Initial survey | Revised survey |
+|---|---|
+| [![Early placement previews at native scale](SurveyBefore.png)](SurveyBefore.png) | [![Revised placement previews at native scale](Survey.png)](Survey.png) |
 
-Each cell is an unscaled 540 × 324 crop. The Dock uses the after frame above. The five other captures use Standard tilt at 210% zoom and show the initial survey pass. The sawtooth verges visible on the towpath led to a smoother variation by distance along the road on all four stops. The rollers that cut across the two mill previews also prompted a survey-only depth correction. The actual blinds still affect targeting.
+Open either sheet for unscaled 540 × 324 crops. The first row shows the change from a toothed towpath edge to a worn verge. In the middle row, the survey clears the rollers at Sort and Turn. The actual blinds still affect targeting.
+
+The framing and placement points match across both sheets. The Dock crop repeats the corrected 300% view from above. The five other captures use Standard tilt at 210% zoom. Both sheets use High-quality graphics.
 
 ## Checks and limits
 
