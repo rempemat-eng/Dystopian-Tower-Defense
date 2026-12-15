@@ -82,6 +82,7 @@ func _migration() -> void:
 
 func _rebuilt_roads() -> void:
 	_migrate_pass()
+	_rules_history()
 	for stop in Profile.playable_count():
 		var g := Game.new(stop, 1)
 		var id: String = g.map.id
@@ -302,4 +303,15 @@ func _migrate_pass():
 	check(now.prefs.music==32 and not now.tutorial_complete,"Keep options, reopen the new drill")
 	check(now.save() and FileAccess.get_file_as_bytes(backup)==contents,"Archive v5 before the first write")
 	check(now.save() and FileAccess.get_file_as_bytes(backup)==contents,"A later save cannot replace the original")
+	if FileAccess.file_exists(backup):DirAccess.remove_absolute(backup)
+
+
+func _rules_history():
+	var older:={"version":5,"records":[[null,{"wins":4,"stars":2,"best_water":14}]],"stop_ids":["deadwater"],"met":["t:arc","t:mortar","v:kite"],"fitting":1}
+	_write(older)
+	var p:=Profile.new(path)
+	check(p.prior_best(0) and not p.prior_best(1),"Label records earned on different roads")
+	check(p.fitting==1 and p.total_stars()==2 and p.knows("t:mortar") and not p.knows("t:comb"),"Keep fittings, no free replacement discovery")
+	check(p.save() and Profile.new(path).prior_best(0),"History marker survives a second launch")
+	var backup:=path+".v5.bak"
 	if FileAccess.file_exists(backup):DirAccess.remove_absolute(backup)

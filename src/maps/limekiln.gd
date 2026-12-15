@@ -23,6 +23,7 @@ const SHARED := [
 	Vector2(-8.121, 10.423), Vector2(-10.414, 10.661), Vector2(-12.704, 10.939), Vector2(-14.996, 11.177),
 	Vector2(-17.295, 11.271), Vector2(-19.6, 11.24),
 ]
+const DROUGHT_BONUS := 8
 const FAN := Vector2(1.9,-.59)
 const START := Vector2(-3.84,-5.69)
 const SOFT_ZONES := [Vector2i(46,69),Vector2i(249,278),Vector2i(406,443)]
@@ -56,10 +57,10 @@ const TRAINS=[
 	["High wire",1.77,.82,4.0,"RTkbkB hRrbTB BbHrsbb rkkrTb hRbBrk BbrtRS bHkrbk"],
 	["Runaway grade",2.49,.73,3.95,"bBBrbbr thBBbR hTbrbBR rbbbsRb TBrRBBb rHBbsrr bbtbHBb RbKkbRb"],
 	["Under the belt",3.25,.70,3.6,"CrTBrb cBhsrB CTbcbrb Rccbrb HbbcrrT crHTcbr kkbcrBB cthbBrs"],
-	["Scale queue",5.64,.65,3.6,"HhTrrbc CrsrbcB HcrRbTB ccrBtkb bbrrhSB rthbrCB CrbRRrb hRctbrs"],
-	["Blind siding",6.63,.61,3.45,"TbrthSB rTHrrctb TBkrkbrb bbrtHbc TrbrrBt bctHbsb rTcBThbr BbcrTrrb"],
-	["Night freight",8.47,.58,3.40,"brTHBcbr KkRbrct TCHbrssr cBrkkrb rbThBrbb rCBtcBrb kkbrrbC cTrhbrsb"],
-	["Last firing",8.13,.61,3.55,"TchrbrB rrhTBbc KkbRRTbb HRsscBrc crHBhbrb bthXBrbr crTHrcsb hTTshhrc"]
+	["Scale queue",4.42,.65,3.6,"HhTrrbc CrsrbcB HcrRbTB ccrBtkb bbrrhSB rthbrCB CrbRRrb hRctbrs"],
+	["Blind siding",5.78,.61,3.45,"TbrthSB rTHrrctb TBkrkbrb bbrtHbc TrbrrBt bctHbsb rTcBThbr BbcrTrrb"],
+	["Night freight",7.69,.58,3.40,"brTHBcbr KkRbrct TCHbrssr cBrkkrb rbThBrbb rCBtcBrb brbrrbC cTrhbrsb"],
+	["Last firing",8.84,.61,3.55,"TchrbrB rrhTBbc KkbRRTbb HRsscBrc crHBhbrb bthXBrbr crTHrkksb hTTshhrc"]
 ]
 
 static func definition() -> Dictionary:
@@ -91,7 +92,10 @@ static func definition() -> Dictionary:
 		"high_from":8,"soft":SOFT_ZONES,"grates":SPILL_SITES,
 		"scenery":SCENERY,"blocks":[0,2,4,5,6,7,8,10,11,12,13],"rocks":[],"reservoir":Vector2.ZERO,"basin":Vector2.ZERO,
 		"bounds":Rect2(-25.50,-12.78,51.,25.65),"clearance":1.94,
-		"waves":waves,"convoy":roster,"equipment":{"restriction":"fixed","sides":[1,-1,-1],"relief":78,"relief_end":100,"fan":{"x":FAN.x,"z":FAN.y,"angle":2.7}},
+		"waves":waves,"convoy":roster,"equipment":{"restriction":"fixed","sides":[1,-1,-1],"relief":78,"relief_end":100,
+			"late_from":7,"late_hp":1.0+DROUGHT_BONUS*.01,
+			"hard_rule":"15 water  •  Escorts  •  +%d%% HP W7+  •  Spill on boss"%DROUGHT_BONUS,
+			"fan":{"x":FAN.x,"z":FAN.y,"angle":2.7}},
 		"palette":{"chalk":Color("a4aba3"),"slate":Color("5c6c71"),"amber":Color("e4aa54"),"blue":Color("335c6e"),"sky":Color("7fc8b7")},
 		"star_water":11,"goal":0,"objective":"NO LEAKS IN WAVES 9–10"
 	}

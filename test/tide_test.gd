@@ -333,7 +333,22 @@ func _ramp():
 	check(ok and climbed and descended and max_started,"Trailer follows its own chainage up both joints and down to the depot")
 	check(g.pickups.stolen==1 and not g.wrecks,"Elevated tow exits once with its load")
 
+func _contracts():
+	var relief:=Game.new(STOP,0)
+	var standard:=Game.new(STOP,1)
+	var drought:=Game.new(STOP,2)
+	var stock:Dictionary=standard.map.equipment
+	var boost:=roundi((stock.late_hp-1.)*100.)
+	check(stock.late_from==6 and stock.hard_rule.contains("+%d%% HP W6+"%boost),"Works register states the Drought increase and first affected train")
+	for i in 10:
+		var base:float=standard.waves[i].scale
+		var pressure:float=lerpf(stock.relief,stock.relief_end,clampf(float(i-5)/4.,0.,1.))*.01
+		check(is_equal_approx(relief.waves[i].scale/base,pressure),"Relief rises over the last four trains")
+		check(is_equal_approx(drought.waves[i].scale/base,1. if i<5 else stock.late_hp),"Drought escort change starts at the sixth train")
+		check(standard.waves[i].scale==standard.map.waves[i].scale,"Opening one contract never modifies the next")
+
 func run():
+	_contracts()
 	_clock()
 	_construction()
 	_pump()

@@ -23,6 +23,7 @@ var births:={}
 var logs:=[]
 var reels:=0
 var swept:=0
+var auto_lifts:=0
 var use_crew:=false
 var use_spills:=true
 var use_repairs:=true
@@ -119,6 +120,8 @@ func run():
 			for e in g.events:
 				if e.has("reel"): reels+=1
 				if e.has("sweep"):swept+=1
+				# The freight guard clears loose deck loads without player input.
+				if e.has("deck") and e.kind=="salvage":auto_lifts+=1
 				if e.kind=="leak":
 					var key:String=e.get("type",str(e.value))
 					leaked[key]=leaked.get(key,0)+1

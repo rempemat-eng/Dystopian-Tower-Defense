@@ -29,6 +29,7 @@ const PANEL=Rect2(134,63,1012,594)
 const CENTER=Vector2(640,360)
 # A field entry describes the load, its warning, and one useful response.
 # Keep Board work orders separate from the union's numbered crew issues.
+const OPENING:="On Drought, use the Spillway within 2 s of SPILL to stop 36 plates and an 8 s rush."
 const VEHICLE_NOTES={
 	"bike":["The Board sends signed water orders ahead by bike. Riders pass a queue on the shoulder and reach 4.71 m/s on salt.",
 		"Watch the outside edge. Riders queue for the scale at the Cut. They can pass again beyond it."],
@@ -42,27 +43,23 @@ const VEHICLE_NOTES={
 		"Trace the flight line to the landing strip. A stopped convoy cannot hold a wing."],
 	"crawler":["The mine crew takes a covered inspection gallery at the yellow chevrons. An Auger below ground misses surface wrecks.",
 		"Cover the exit. The Auger can crush a loose load again as soon as the tracks are back on the road."],
-	"boss":["The metering crew wants a clear road. Listen for a 2 s horn before the 3 s ram. The truck carries spare guard panels.",
-		"Spill during the horn. On Drought, interrupt the opening warning within 2 s to prevent 36 plates and an 8 s rush."],
+	"boss":["The first crush deploys four guard plates once. At RAM IN, spill within 2 s to stop a 3 s rush.",OPENING],
 	"tipper":["The quarry sends road stone under a split cover. A chalk trail hangs for 3 s and breaks long ground sightings.",
 		"Aim the fan before dispatch. Cover the scale or clear one approach. Close sightings within 3 m still work."],
-	"rake":["The clinker crew calls both dust plants near the scales. Spill during the 2.5 s warning to stop the discharge.",
-		"Turn the fan across the scale. On Drought, interrupt the opening call within 2 s to prevent 36 plates."],
-	"flatbed":["The yard crew claims one wreck for 2.5 s. Watch for the slide bed dropping and the same cab leaving as a Buggy.",
+	"rake":["At CHALK IN, spill within 2.5 s to stop both grades venting. Aim the fan across the scale before dispatch.",OPENING],
+	"flatbed":["The yard crew claims a wreck for 2.5 s. After the bed drops, the same cab leaves as a Buggy with its damage intact.",
 		"Soak the truck or destroy it, then collect the load. Each flatbed gets one attempt."],
-	"jack":["The rail gang marks a loose load. A successful lift gives its scrap handler eight guard plates.",
-		"Bank the marked load. On Drought, interrupt the opening call within 2 s to prevent 36 plates."],
+	"jack":["One loose load 1.65–3.1 m ahead fills the rack. At LIFT NOW, bank it within 2.5 s to deny eight plates.",OPENING],
 	"tender":["Harbour pilots carry the gate key. Their launch tractor passes traffic at 5.25 m/s on flooded banks and waits to merge.",
 		"Dry the bank before the convoy arrives. A Tender already afloat needs a clear space to rejoin."],
-	"tug":["The quay tug calls for all banks to flood for 10 s. Spill during the 2.5 s warning to keep the gates shut.",
-		"Pump one bank. On Drought, interrupt the opening call within 2 s to prevent 36 plates."]
+	"tug":["At FLOOD IN, spill within 2.5 s or the gates flood every bank for 10 s. Pump one bank to hold it dry.",OPENING]
 }
 
 const TOWER_TIPS={
 	"repeater":"The old checkpoint still has two guards on shift. Give their watch deck a long view down the queue.",
 	"comb":"The crossing gang works from a verge. Put the reel beside the stretch where the queue should start.",
 	"mortar":"The quarry’s night crew keeps a plot board at the pit. Follow the brake lights to a queue that will still be there at impact.",
-	"winch":"The breakdown crew has one drum. Press R to toggle recovery. Collect a threatened load before a heavy arrives.",
+	"winch":"Press R to toggle recovery. Reeling takes %s s. Quick winch takes 1 s and pays up to %d scrap per load."%[Game.REEL_SECONDS,Game.WRECK_BASE],
 	"sight":"Surveyors need a clear view. A wall or a curtain of chalk can cost the crew its hold.",
 	"pitch":"The kiln crew draws heating oil from a bowser. Lift a loose load before the first scorch takes a quarter of its value.",
 	"flak":"The harbour watch follows wings over the ridge. A bend in the road can take the convoy far from the flight line.",
@@ -165,12 +162,17 @@ func _index():
 			var effect:=["BASE HIT","%d / %d"%[second.base_damage,third.base_damage]]
 			if key=="watch":effect=["SIGHTINGS","%s / %s per s"%[second.rate,third.rate]]
 			if key=="comb":effect=["CROSSINGS","4 / 5"]
+			var second_note:String=path.description
+			var third_note:String=path.cap_description
+			if key=="winch" and branch==0:
+				second_note+=". Safety cable limits High line to one mark."
+				third_note+=" Safety cable adds 1.5 s to Picker hooks in reach."
 			_insert(2,"b:%s:%d"%[key,branch],{"title":path.name,"tag":title+"   /   "+"AB"[branch],
 				"slot":HUD.tower_slot(i,branch),"branch":branch,
 				"stats":[["LEVEL 2","%d scrap"%stock.upgrade_cost],["LEVEL 3","%d scrap"%second.upgrade_cost],
 					["RANGE","%s / %s m"%[second.range,third.range]],effect],
-				"head":"LEVEL 2    /    "+path.name,"text":path.description,
-				"sub":"LEVEL 3    /    "+path.cap_name,"tip":path.cap_description})
+				"head":"LEVEL 2    /    "+path.name,"text":second_note,
+				"sub":"LEVEL 3    /    "+path.cap_name,"tip":third_note})
 	_equipment("Spillway","Spillway","All stops","B","Once a wave","1 water","4 m   /   5 s",
 		"Click the road to slow traffic by 70% and break a tow, repair or ram. At the bridge only the lane below gets wet.",
 		"Blue grates extend the pool to 5.5 m for 10 s. Keep one water in the depot. Values shown use stock fittings.")
@@ -287,19 +289,15 @@ func _lock(p:Vector2,paint:Color):
 	draw_rect(Rect2(p-Vector2(8,2),Vector2(16,11)),paint)
 	draw_circle(p+Vector2(0,3),2,WELL,true,-1.,true)
 
-func _seal(hub:Vector2,r:float):
-	var edge:=PackedVector2Array()
-	for i in 8:
-		edge.append(hub+Vector2.from_angle(PI*.125+i*TAU/8)*r)
-	draw_colored_polygon(edge,AQUA)
-	draw_circle(hub,.763*r,DARK,true,-1.,true)
-	for i in 8:
-		draw_circle(hub+Vector2.from_angle(i*TAU/8)*r*.842,r*.052,STEEL,true,-1.,true)
-	draw_colored_polygon([hub+Vector2(-.51,.04)*r,hub+Vector2(-.45,-.13)*r,
-		hub+Vector2(0,-.62)*r,hub+Vector2(.45,-.13)*r,hub+Vector2(.51,.04)*r],PAPER)
-	draw_colored_polygon([hub+Vector2(-.508,.145)*r,hub+Vector2(.508,.145)*r,
-		hub+Vector2(.372,.38)*r,hub+Vector2(.18,.485)*r,
-		hub+Vector2(-.18,.485)*r,hub+Vector2(-.372,.38)*r],AQUA)
+# Match the valve seal on the Ledger without using the HUD's transform.
+func _seal(p:Vector2,r:float):
+	var ring:=PackedVector2Array()
+	for i in 8:ring.append(p+Vector2.from_angle((i+.5)*PI*.25)*r*1.08)
+	draw_colored_polygon(ring,AQUA)
+	draw_circle(p,r*.79,DARK,true,-1,true)
+	for i in 8:draw_circle(p+Vector2.from_angle(i*PI*.25)*r*.9,r*.045,HUD.STAMP,true,-1,true)
+	draw_colored_polygon([p+Vector2(0,-.60*r),p+Vector2(.50*r,.03*r),p+Vector2(-.50*r,.03*r)],HUD.CHALK)
+	draw_colored_polygon([p+Vector2(-.47*r,.14*r),p+Vector2(.47*r,.14*r),p+Vector2(.30*r,.47*r),p+Vector2(-.30*r,.47*r)],AQUA)
 
 func _draw():
 	for detail in _details:detail.hide()

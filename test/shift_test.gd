@@ -50,6 +50,9 @@ func run():
 	var forgery=disk.checkpoint.duplicate(true)
 	forgery.towers[1].type="repeater"
 	check(P._decode(forgery)==null,"Do not copy the starter")
+	forgery=disk.checkpoint.duplicate(true)
+	forgery.towers[0].type="pitch"
+	check(P._decode(forgery)==null,"Gate hardware cannot be exchanged for a different free installation")
 	var app=preload("res://main.tscn").instantiate()
 	app.profile_path=path
 	root.add_child(app)

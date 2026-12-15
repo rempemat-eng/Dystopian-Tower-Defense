@@ -137,9 +137,9 @@ func _ledger():
 	var resumed:=P._decode(save)
 	check(resumed!=null and resumed.rules.rebuilds==1 and resumed.challenge_met(),"Rebuild count persists through a save")
 	resumed.rules.rebuilds=2
-	check(resumed.challenge_met(),"Two rebuilds still qualify")
+	check(not resumed.challenge_met(),"Second rebuild loses the star")
 	resumed.rules.rebuilds=3
-	check(not resumed.challenge_met(),"Third rebuild loses the star")
+	check(not resumed.challenge_met(),"Further losses cannot revive the star")
 	save.rules.rebuilds=2
 	check(P._decode(save)==null,"Impossible rebuild totals fail closed")
 

@@ -773,6 +773,7 @@ func _footer():
 	var width:=b-a-40
 	h.label(a+20,y+34,"DIFFICULTY",18,h.IVORY,-1,h.heavy)
 	var record:=_hardest(h.app.profile.best_for(stop))
+	if h.app.profile.prior_best(stop):record="INC. PRE-1.3    /    "+record.trim_prefix("TOUGHEST CLEAR    /    ")
 	if record!="":
 		var measure:float=h.font.get_string_size(record,HORIZONTAL_ALIGNMENT_LEFT,-1,16).x
 		h.label(b-20-measure,y+34,record,16,h.SUB)

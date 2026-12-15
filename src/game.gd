@@ -96,6 +96,11 @@ func _init(index:=0, difficulty:=1, kit:=0, custom:Dictionary={},trial:=false) -
 		hook_seconds=3.
 	elif mode==2:
 		water=15
+		# Local contracts give escorted trains a later protection step.
+		# The route plate uses the same one-based start as the simulation.
+		if map.equipment.has("late_hp"):
+			for i in range(int(map.equipment.late_from)-1,waves.size()):
+				waves[i].scale*=map.equipment.late_hp
 		for row in waves:
 			var at:int=row.formation.find("h")
 			if at>=0:

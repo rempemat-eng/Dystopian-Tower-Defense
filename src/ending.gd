@@ -68,6 +68,7 @@ func _draw() -> void:
 		_credits()
 	else:
 		_radio()
+		if page==2:_draw_ticket(age)
 	_navigation()
 	var shade := 1.-smoothstep(0.,.24,age)
 	if page != CREDITS: shade += smoothstep(PAGE_SECONDS-.23,PAGE_SECONDS,age)
@@ -737,3 +738,51 @@ func _credits() -> void:
 	_text(73,577,"Windlass   /   Cut Loose   /   First Draw",26,LIGHT,false)
 	_text(73,607,"Wheel Slip   /   Glass Float   /   Points Locked",26,LIGHT,false)
 	_text(73,637,"Slack Water   /   Breakers   /   Outfall",26,LIGHT,false)
+
+# The final plate belongs to a driver waiting on the pier. The front
+# carries the fleet diagonal, the reverse carries the clerk's next slot.
+const RETURN_TIME := "05.40"
+static func stub_face(t:float)->int:
+	if t<1.18:return -1
+	return int(t>=2.03)
+
+func _draw_ticket(t:float):
+	if stub_face(t)<0:return
+	var lift:=smoothstep(1.18,1.85,t)
+	var turn:=smoothstep(1.83,2.23,t)
+	var flip:=maxf(.017,absf(cos(turn*PI)))
+	var at:=Vector2(1043+9*turn,558+214*(1.-lift))
+	# Sleeve, worn cuff and three fingers behind the stub.
+	_at(at.x,at.y,1.,-.094)
+	_p(INK,[57,11,110,5,156,45,193,79,316,103,303,222,209,199,99,113,60,76])
+	_p(0x63413c,[74,-20,113,-19,142,14,168,47,133,85,94,73,48,54,51,5])
+	for i in 3:
+		_l(0xab6246,16,[78+i*13,-12+i*8,86+i*13,-46+i*10,101+i*13,-67+i*14])
+		_l(0xe39a60,4,[84+i*13,-45+i*10,100+i*13,-66+i*14])
+	_p(0x3f4b5b,[104,98,168,30,200,59,151,124])
+	_l(0xba6b45,7,[122,100,177,43])
+	_l(0x968272,2,[125,105,183,45])
+	draw_set_transform(at,-.094,Vector2(1.,flip))
+	_p(0x8d523b,[-149,-51,117,-55,121,61,-148,62])
+	_p(0xf3cf92,[-148,-56,118,-56,118,57,-148,57,-148,30,-142,23,-148,18])
+	_p(0xe9bb7b,[-143,57,-2,42,86,51,101,57])
+	for index in 9:
+		_o(0x8e643f,74,-45+index*11,1.6)
+	_l(0xa4754b,1,[-15,-55,-17,55])
+	if stub_face(t)==0:
+		_p(0xae4f31,[-148,-56,-44,-56,-148,15])
+		_text(-67,2,"HAUL BOARD",23,INK)
+		_text(-117,35,"INLAND  /  NO. 042",20,INK,false)
+	else:
+		_text(-130,-23,"COAST CLERK    /    06",17,0x88452a)
+		_l(0x92513a,2,[-131,-13,61,-13])
+		_text(-129,14,"NEXT INLAND",21,INK)
+		_text(-129,38,"DRAW",21,INK)
+		_text(-52,38,RETURN_TIME,39,0x194450)
+		_l(0x194450,2,[-54,44,-12,43,55,45])
+	_at(at.x,at.y,1.,-.094)
+	_p(0x884b40,[133,26,111,5,86,1,68,11,73,28,98,37,113,54])
+	_p(0xcf7952,[131,22,112,1,89,-1,70,10,71,21,101,28,117,45])
+	_p(0xf3b26d,[74,10,91,3,102,10,93,21,75,19])
+	_l(0x793e35,2,[111,9,108,20])
+	_at()

@@ -22,10 +22,21 @@ var failed:=0
 func _initialize():
 	quit(1)
 	var filter:=OS.get_cmdline_user_args()
-	for name in ["Needle","Brake","Blast","Chain","Lift","Pier","Latch","High","Ridge","Stock","Fixed","Pivot","OffAxis"]:
+	var base:=Game.new(1)
+	var drought:=Game.new(1,2)
+	for i in base.waves.size():
+		var ratio:float=drought.waves[i].scale/base.waves[i].scale
+		check(is_equal_approx(ratio,1. if i<6 else base.map.equipment.late_hp),"Escorts gain the advertised protection from wave seven")
+	var night:Dictionary=base.waves[8]
+	var last:Dictionary=base.waves[9]
+	check(last.scale>night.scale and night.formation.count("k")==last.formation.count("k"),"The final firing raises pressure without concentrating wings in train nine")
+	check(last.formation.rfind("k")>last.formation.find("X"),"The Rake has a wing escort behind it")
+	var stock_trace:=[]
+	var clears:=0
+	for name in ["Needle","Brake","Blast","Chain","Lift","Pier","Latch","High","Bus","Prism","Stock","Fixed","Pivot","OffAxis"]:
 		if filter and name not in filter:continue
 		var active:bool=name not in ["Needle","Brake","Blast","Chain"]
-		var plan:String={"Stock":"Ridge","Fixed":"Latch","Pivot":"Latch","OffAxis":"Latch"}.get(name,name)
+		var plan:String={"Stock":"Ridge","Fixed":"Gauge","Pivot":"Gauge","OffAxis":"Gauge"}.get(name,name)
 		var d:=Defense.new(Defense.QUARRY[plan],active)
 		var g:=Observed.new(1)
 		d.g=g
@@ -42,30 +53,34 @@ func _initialize():
 			d.bearings[9]=-2.36
 		d.run()
 		var l:=g.ledger
-		var gross:int=Game.START_SCRAP+l.bounty+l.salvage+l.waves+l.tags
+		var gross:int=Game.START_SCRAP+l.sales+l.bounty+l.salvage+l.waves+l.tags
 		print(name," ",d.logs," ",g.phase," ",l," spills ",d.spills," rake clouds ",g.clouds)
+		check(d.signed_out and not d.transferred,name+" uses only crews available on the first visit")
 		check(gross-l.spent-l.repairs==g.scrap,name+" balanced books")
 		check(d.logs.all(func(row):return row[7]<150),name+" no stalled convoy")
 		if not active:
 			check(not d.spills and not l.salvage and g.towers.all(func(t):return t.priority=="first"),name+" no wave actions")
 			check(g.phase=="lost" and g.wave in [7,8],name+" defeated by the eighth train")
-		elif name=="OffAxis":
-			check(g.phase=="lost" and g.wave==8 and not g.bursts,"A missed alignment and delayed reinforcement break the line before the Rake")
-			check(d.logs.back()[5].has("tipper") and d.logs.back()[5].has("crawler"),"Tippers screen the Augers through Blind siding")
-		elif name=="Pivot":
-			check(g.phase=="won" and not l.repairs and d.logs[8][5].has("kite"),"A final pivot does not undo the earlier Glider leaks")
-			check(g.bursts>0 and g.clouds>0 and g.clouds<5*g.bursts,"Aimed air clears some but not all vent dust")
+		elif name in ["Pivot","OffAxis"]:
+			check(not l.repairs and g.bursts>0 and g.clouds==g.bursts,"A fan across the scale clears four of the five vents")
+			if name=="Pivot" and stock_trace:
+				check(stock_trace==d.logs.slice(0,9),"Turning the fan on the last shift leaves nine identical dispatches")
 		elif name in ["Fixed","Stock"]:
 			check(g.wave==10 and g.bursts>0 and not l.repairs,name+" leaves the Rake and repair account untouched")
 			check(g.clouds==5*g.bursts,"The fixed return bearing leaves all five vents exposed")
-			if name=="Stock":check(g.scrap>300,"Idle bank leaves a large balance on the final train")
+			if name=="Stock":
+				check(g.phase=="lost" and g.scrap>300,"Unspent stock cannot turn back the final machine")
+			else:
+				stock_trace=d.logs.slice(0,9)
 		else:
 			check(g.phase=="won" and d.elapsed>=720 and d.elapsed<=900,name+" clears in 12 to 15 minutes")
 			check(d.spills>=1,name+" uses spillway")
 			check(g.water>=5 and g.water<=14+g.repairs,name+" finishes in band")
+			if g.water<=12:clears+=1
 			check(l.salvage>=gross*.27 and l.salvage<=gross*.41,name+" salvage matters")
 			check(l.tags<=gross*.09,name+" marks remain a side income")
 			print("  Pickups ",g.pickups,"  Auto ",d.reels,"  Medal ",g.run_summary().best)
+	if not filter:check(clears>=4,"Most shifts finish on five to twelve water")
 	print("Kiln balance: %d checks, %d failed"%[checks,failed])
 	quit(1 if failed else 0)
 

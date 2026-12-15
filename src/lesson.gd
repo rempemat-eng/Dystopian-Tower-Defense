@@ -488,7 +488,7 @@ func _draw():
 	if salt:
 		if step=="release":foot="Practice paused    /    The flatbed has locked this wreck."
 		elif live:foot="Practice    /    Water, scrap and crane charges reset."
-		elif step=="place":foot="Three ground arrivals fire a pulse. The train stops traffic."
+		elif step=="place":foot="Watch the freight signals. Closed gates hold the queue."
 	draw_string(BODY,anchor+Vector2(19,87),foot,HORIZONTAL_ALIGNMENT_LEFT,-1,16,HUD.SUB)
 	if step not in ["clear","swept","banked","dry"]:
 		var skip:=skip_rect()

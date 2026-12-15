@@ -26,6 +26,8 @@ func _mount() -> Ending:
 
 
 func _run() -> void:
+	check(Ending.stub_face(.1)==-1 and Ending.stub_face(1.88)==0 and Ending.stub_face(2.28)==1,"Driver turns over the ticket after the harbour comes on")
+	check(Ending.RETURN_TIME=="05.40" and Ending.PAGE_SECONDS>5.4,"Next inland draw is visible for three seconds")
 	var cut := _mount()
 	check(cut.mouse_filter==Control.MOUSE_FILTER_IGNORE and cut.focus_mode==Control.FOCUS_NONE,"Main owns advancing the ending")
 	check(cut.size==Vector2(1280,720) and cut.z_index>0,"Illustration covers the board")

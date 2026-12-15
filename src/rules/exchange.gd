@@ -7,8 +7,6 @@ var last_lift:=0
 
 func setup(g)->void:
 	if g.restriction=="pad":closed=g.map.sites[1]
-	if g.mode==2:
-		for i in range(5,g.waves.size()):g.waves[i].scale*=g.map.equipment.late_hp
 
 func snap(map,point:Vector2)->Vector2:
 	for pad in map.sites:

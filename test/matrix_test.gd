@@ -30,7 +30,7 @@ func run(stop:int,mode:int):
 	var banks:=[]
 	var leaking := [0,0]
 	var passive_wins:=0
-	var common:=Game.new(stop).tower_types()
+	var common:=Game.TYPES.keys()
 	var plans:Dictionary=[D.PLANS,D.QUARRY,D.SALT,D.COAST][stop]
 	for title in ACTIVE[stop]+PASSIVE[stop]:
 		var active:bool=title in ACTIVE[stop]
@@ -40,11 +40,11 @@ func run(stop:int,mode:int):
 		var g:=d.g
 		var l:=g.ledger
 		var name:String=g.map.title+" "+Game.MODES[mode]+" "+title
-		print("RUN ",JSON.stringify([stop,mode,title,active,g.phase,d.logs,l,d.spills,g.pickups,d.reels,d.swept]))
+		print("RUN ",JSON.stringify([stop,mode,title,active,g.phase,d.logs,l,d.spills,g.pickups,d.reels,d.swept,d.auto_lifts,g.loadout,d.transferred,g.run_summary().stars,g.towers.map(func(t):return t.type),d.orders]))
 		check(Game.START_SCRAP+l.sales+l.bounty+l.tags+l.salvage+l.waves-l.spent-l.repairs==g.scrap,name+" ledger")
 		check(g.phase in ["won","lost"] and d.logs.all(func(row):return row[7]<150),name+" terminates")
 		if not active:
-			check(d.spills==0 and not d.reels and g.pickups.saved==d.swept,name+" no inputs during waves")
+			check(d.spills==0 and not d.reels and g.pickups.saved==d.swept+d.auto_lifts,name+" no inputs during waves")
 			if g.phase=="won":passive_wins+=1
 			if mode!=0:check(g.phase=="lost" and g.wave<=8,name+" passive defence overrun")
 		elif g.phase=="won":

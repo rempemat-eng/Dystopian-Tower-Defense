@@ -73,7 +73,7 @@ const WAVES := [
 		"formation":"hrrhbb crrrhrb brrbssb rrccrkk hrrbrbb crrhssr rkkcrrb hrbbrrc"},
 	{"name":"Breaker yard", "scale":8.17, "spacing":0.61, "gap":3.7,
 		"formation":"hhsrrbb ccrkkkkbr rrrcrrhs bbrrc rrsrrcc hrrssbr ckrhbbk rrccrrsb"},
-	{"name":"Dust ceiling", "scale":11.2, "spacing":0.59, "gap":3.7,
+	{"name":"Dust ceiling", "scale":12.08, "spacing":0.59, "gap":3.7,
 		"formation":"bbbbhrr kkkkkbb rsccrrrc hhrsbbr kkkkkbb crrbrbb kkrbbb hsrrrhbrc"},
 	{"name":"The toll road", "scale":8.58, "spacing":0.58, "gap":3.48,
 		"formation":"hhscrrb kkkbbbr rrrrscc rrhkkkbb crrbrsb brrhXrrh ccckksr rhrrbbkkrrkh"}
@@ -119,7 +119,9 @@ static func definition() -> Dictionary:
 		"sky":path,"ridge":high,"high_from":8,"soft":SOFT_ZONES,"grates":SPILL_SITES,
 		"scenery":SCENERY,"blocks":BLOCKERS,"rocks":CACTI,"reservoir":LAKE,"basin":BASIN,
 		"bounds":Rect2(-25.51,-11.51,51.02,23.02),"clearance":1.94,
-		"waves":WAVES,"convoy":CONVOY,"equipment":{"restriction":"manual","relief":53,"quota":24},
+		"waves":WAVES,"convoy":CONVOY,"equipment":{"restriction":"manual","relief":53,"quota":24,
+			"late_hp":1.03,"late_from":9,
+			"hard_rule":"15 water  •  Escorts  •  +3% HP W9+  •  Spill on boss"},
 		"palette":{"sand":Color("ce7450"),"salt":Color("ffe899"),"edge":Color("602542")},
 		"star_water":STAR_WATER,"goal":STAR_WRECKS,"objective":"SAVE %d WRECKS"%STAR_WRECKS
 	}

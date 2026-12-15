@@ -2,6 +2,7 @@ extends SceneTree
 ## A displayed model, description or selectable hitbox must come from an
 ## actual encounter. Synthetic discoveries here never touch the user file.
 const Catalog=preload("res://src/catalog.gd")
+const Signals=preload("res://src/boss_signals.gd")
 const Profile=preload("res://src/profile.gd")
 const Game=preload("res://src/game.gd")
 var app
@@ -66,7 +67,13 @@ func verify_card(key:String):
 	if key=="e:CRANE":check("trailers" in item.tip,"Freight holds for tows across the rails")
 	if key=="e:PUMP":check("bank 2" in item.tip and "upper deck" in item.tip,"Explain the underpass")
 	if key=="v:bike": check("4.71" in item.text and item.stats[1][0]=="BASE SPEED","Runner distinguishes the faster salt gearing")
-	if key in ["v:boss","v:jack","v:rake","v:tug"]: check("Drought" in item.tip and "36" in item.tip,"Opening warning included on every boss")
+	var cue:String={"v:boss":"ram","v:jack":"jack","v:rake":"rake","v:tug":"tug"}.get(key,"")
+	if cue:
+		check("Drought" in item.tip and "36" in item.tip and Signals.WARNINGS.spill in item.tip,"Opening warning included on every boss")
+		check(Signals.WARNINGS[cue] in item.text,"Use the signal seen on the road")
+	if key=="v:boss":check("four guard plates" in item.text and "once" in item.text,"Single-use guard doors")
+	if key=="v:jack":check("1.65–3.1" in item.text and "eight plates" in item.text,"Rail jack working reach and finite rack")
+	if key=="v:flatbed":check("damage" in item.text,"Recovery never repairs the departing cab")
 	check(item.title!="" and item.text!="" and item.tip!="","Both field notes filled for "+key)
 	for stat in item.stats:fit(stat[1],19,154)
 	if item.has("branch"):fit(item.title,13,98)
@@ -166,8 +173,10 @@ func run():
 			var refit:Dictionary=book.entries["b:%s:%d"%[type,index]]
 			var path:Dictionary=registry.tower_paths(type)[index]
 			check(refit.slot==i and refit.branch==index,"Branch portrait for "+path.name)
-			check(refit.title==path.name and refit.text==path.description and path.cap_name in refit.sub and refit.tip==path.cap_description,"Refit and capstone notes for "+type)
+			check(refit.title==path.name and refit.text.begins_with(path.description) and path.cap_name in refit.sub and refit.tip.begins_with(path.cap_description),"Refit and capstone notes for "+type)
 	check("Press S" in book.entries["t:standpipe"].tip and "Press R" in book.entries["t:winch"].tip,"Crew actions show their bindings")
+	var safety:Dictionary=book.entries["b:winch:0"]
+	check("Safety cable" in safety.text and "1.5 s" in safety.tip and "Quick winch" in book.entries["t:winch"].tip,"Account for the workshop on both winch controls")
 	for scale in [90,100,115]:
 		app.prefs.scale=scale
 		book.queue_redraw()

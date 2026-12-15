@@ -59,17 +59,18 @@ const SITES=[
  Vector2(-17.4,3.4),Vector2(2.97,-4.95)
 ]
 const Base=preload("res://src/maps/deadwater.gd")
+const DROUGHT_BONUS:=9
 const TRAINS=[
  ["First sounding",.73,1.08,4.60,"rrt btrb rbbt bbbrt rbbrr brrbb bbrt"],
  ["Washed cargo",.90,.94,3.82,"hrtt trbb hrtbb rbbrt hbbtr brrbt brrhbt"],
- ["A line astern",1.27,.84,3.17,"hrstb rbhsrt hrbtss bbrtrb rthbsb brbrtr hrtbsr"],
- ["Storm petrels",1.72,.76,3.54,"bktkrh rkbtkr brrhkt brkbkr rhtkbk rbtbrh kbbtkkb"],
- ["Silt trap",2.45,.71,3.13,"crrttb hbscrb rcthbr bcrrbt bbrbbct hrbsct rrcbbt bhrbtr"],
- ["Dry shoulder",3.77,.67,3.23,"hbbbrt bbrbbb htrrbkb rbhrbtt bbbrrbs bbrthsb kbbrhbt brbbkbr"],
- ["The lock queue",5.38,.63,3.49,"hhtstrb cbcctrb bkrtkbb rcrhttb bbrhbtb cbbcrbr bhrsbtc rhtrbtr"],
- ["No moorings",7.34,.62,3.48,"bcchtrb trhbsrt kkktrbk ccrtbct rbhtbbt hrtbccr ckbkrrb hrbrtsb"],
- ["Green water",9.85,.59,3.43,"rthstbc brrttbk hbbhtrt bkkbkkt cttrhbb hsrcbtb bcrchrr ccbrrtk"],
- ["The last gate",9.02,.60,3.26,"crhbbtr bkktkkb tcbrsrt crrbbtr ccbhbbt hXtrrtt bkbrtkb ttrksctb ttctbbcbrt"]
+ ["A line astern",1.28,.84,3.32,"hrstb rbtsrt hrbtss bbrtrb rthbsb brbrtr hrtbsr"],
+ ["Storm petrels",1.72,.76,3.66,"bktkrt rkbtkr brrhkt brkbkr rhtkbk rbtbrh kbbtkkb"],
+ ["Silt trap",2.54,.71,3.35,"crrttb hbscrb rcthbr bcrrbt bbrbbct trbsct rrcbbt bhrbtr"],
+ ["Dry shoulder",3.95,.67,3.39,"hbbbrt bbrbbb htrrbkb rbbrbtt bbbrrbs bbrthsb kbbrhbt brbbkbr"],
+ ["The lock queue",5.5,.63,3.63,"hhtstrb cbcctrb bkrtkbb rcrtttb bbrhbtb cbbcrbr bhrsbtc rhtrbtr"],
+ ["No moorings",7.85,.62,3.76,"bcchtrb trtbsrt kkktrbk ccrtbct rbhtbbt hrtbccr ckbkrrb hrbrtsb"],
+ ["Green water",10.1,.59,3.76,"rthstbc brrttbk hbbctrtt bkkbkkt cttrhbb hsrcbtb bcrchrr ccbrtttk"],
+ ["The last gate",10.4,.60,3.55,"crhbbtr bkktkkb tcbrsrt crrbbtr ccbhbbt hXtrrtt bkbrtkb ttrksctb ttctbbcbrt"]
 ]
 static func definition()->Dictionary:
 	var roster:=Base.CONVOY.duplicate(true)
@@ -89,7 +90,9 @@ static func definition()->Dictionary:
 		"high_from":8,"soft":SOFT_ZONES,"grates":SPILL_SITES,"outside":"Beyond the sea wall",
 		"scenery":SCENERY,"blocks":[0,1,2,3,4,6,11],"rocks":[],"reservoir":Vector2.ZERO,"basin":Vector2.ZERO,
 		"bounds":Rect2(-26.2,-13.,52.4,26.),"clearance":2.04,
-		"waves":waves,"convoy":roster,"equipment":{"tracks":TRACKS,"inlet":INLET,"outfall":true,"restriction":"dry","relief":90,"pockets":POCKETS,"sides":SIDES,
+		"waves":waves,"convoy":roster,"equipment":{"tracks":TRACKS,"inlet":INLET,"outfall":true,"restriction":"dry","relief":90,"relief_end":99,"pockets":POCKETS,"sides":SIDES,
+			"late_hp":1.0+DROUGHT_BONUS*.01,"late_from":6,
+			"hard_rule":"15 water  •  Escorts  •  +%d%% HP W6+  •  Spill on boss"%DROUGHT_BONUS,
 			"tool":{"key":"C","label":"PUMP","guide":"Dry one numbered bank for 16 s each wave.","hint":"Choose a bank to keep dry"}},
 		"palette":{"foam":Color("b2ccbb"),"estuary":Color("2d695c"),"iron":Color("33494b")},
 		"star_water":13,"goal":0,"objective":"NO TENDER LEAKS"

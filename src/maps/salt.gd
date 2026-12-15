@@ -13,7 +13,7 @@ const ROAD=[
 	Vector2(-7.24,6.9),Vector2(-3.5,7),Vector2(0,7),Vector2(4,7),
 	Vector2(8,6.71),Vector2(13,5.64),Vector2(17,5.34),Vector2(21,5.3),
 	Vector2(25.15,5.3)]
-const MAX_REBUILDS:=2
+const MAX_REBUILDS:=1
 const SITES=[
 	Vector2(-3.7,-3.5),Vector2(4.4,-3.5),Vector2(-8,3.05),Vector2(-10.38,-3.98),
 	Vector2(-2.85,3.55),Vector2(3.9,3.35),Vector2(10.6,2.68),Vector2(-18.8,-9.84),
@@ -54,19 +54,21 @@ const PANS=[
 	[26.3,18.1,4.419,3.671,-.018,"c4577a"]
 ]
 const Base=preload("res://src/maps/deadwater.gd")
-# The first six trains introduce the axle count, salvage race, tow line,
-# air lane, outside shoulder and buried section separately.
+# Introduce the crossing, crane race, tow, air lane, shoulder and inspection
+# cut separately. Two or three Bowsers per train keep the crane contested.
+# The last three trains shift the Gliders uphill, pack the return with empty
+# escorts, then run a second column through while the Rail jack lifts.
 const TRAINS=[
 	["Third axle",.47,1.13,6.4,"bbb rbb brrb bbb rrb rbr bbr"],
 	["Backhaul",.75,1.08,5.8,"hrd brrb hbbd rbrb bhdr bbbrr rbbrd"],
-	["Cable rights",1.04,.97,5.6,"hbsrb rbdrb hbrsbb brhdr rbhsr crdsb brrhr"],
-	["Mirror light",1.51,.84,5.5,"bbkkr rhrdb kbbrk rbbhbr rkrbrb bhbdrb rbkbrb"],
-	["Outside rail",2.4,.72,5.6,"bbbbrr hrbbsrb rrbbhdb bbrbbrr hbbdsrb bbrbrkb rbbhbbk bbrrbbh"],
-	["Crust break",3.36,.72,5.2,"crbrbb bhrdbb ccbbrb hcbdsr rcrhdb bcrbrr rchbbr chdbrk"],
-	["Short blocks",4.74,.66,5.1,"brhdsb kccrcb rbrhrdb bhrcsb rbckrb brbhdr brrrhds ccrbbbr"],
-	["Sun in the cab",8.14,.63,5.0,"bkbrkhb bhrdcbr rrbbrrk cbrbrcb hrbdbbk cbrkhbr bbkrrbh chrbdbr"],
-	["Empty return",9.55,.59,4.95,"hbrdcsb drbbhdb bcccbrbr rbhdrkb hrdcbsb ccbrrkb hbrsrdkb rbbhrdb"],
-	["No free track",7.91,.61,5.0,"rrhbrdb bcchdsb kbbrkkbc brrhrcb bbhdcrds rbhXrbc hdskkbrc cccckkkkkbbbbcrr"]
+	["Cable rights",1.04,.97,5.6,"hbsrb rbdrb hbrsbb brhdr brdsr crdsb brbrr"],
+	["Mirror light",1.51,.84,5.5,"bbkkr rhrdb kbbrb rbbhbr rkrbrb brbdrb rbrbrb"],
+	["Outside rail",2.4,.72,5.6,"bbbbrr hrbbsrb rrbbhdb bbrbbrr hbbdsrb bbrbrkb rbbrbbk bbrrbbb"],
+	["Crust break",3.36,.72,5.2,"crbrbb bhrdbb ccbbrb hcbdsr rcrhdb bcrbrr rccbbr ccdbrk"],
+	["Short blocks",4.74,.66,5.1,"brhdsb kccrcb rbrrrdb bcrcsb rbckrb brbhdr brrrhds ccrbbbr"],
+	["Sun in the cab",8.14,.63,5.0,"bkbrkhb bbrdcbr rrbbrrk cbrbrcb hrbdbbk cbrkhbr bbkrrbb cbrbdbr"],
+	["Empty return",9.65,.59,4.95,"hbrdcsb drbbrdb bcccbrbr rbhdrkb brdcbsb ccbrrkb hbrsrdkb rbbbrdb"],
+	["No free track",8.78,.61,5.0,"rrbbrdb bcchdsb kbbrkkbc brrcrcb bbhdcrds rbhXrbc rdskkbrc cccckkkkkbbbbcrr"]
 ]
 
 static func definition() -> Dictionary:
@@ -89,8 +91,8 @@ static func definition() -> Dictionary:
 		"high_from":8,"soft":SOFT_ZONES,"grates":SPILL_SITES,"outside":"Beyond the salt beds",
 		"scenery":SCENERY,"blocks":[0,1,2,3,4,5,6,7,8,9,10],"rocks":[],"reservoir":Vector2.ZERO,"basin":Vector2.ZERO,
 		"bounds":Rect2(-25.7,-11.7,51.4,23.4),"clearance":1.94,
-		"waves":waves,"convoy":roster,"equipment":{"restriction":"pad","relief":75,"piled":true,"rebuild_limit":MAX_REBUILDS,"sides":[1,-1,1],"service_offset":1.755,"crossings":[540,342,126],"late_hp":1.075,"hard_rule":"15 water  •  Escorts  •  +7.5% HP W6+  •  Spill on boss","tool":{"key":"C","label":"CRANE",
+		"waves":waves,"convoy":roster,"equipment":{"restriction":"pad","relief":75,"relief_end":90,"piled":true,"rebuild_limit":MAX_REBUILDS,"sides":[1,-1,1],"service_offset":1.755,"crossings":[540,342,126],"late_from":6,"late_hp":1.075,"hard_rule":"15 water  •  Escorts  •  +7.5% HP W6+  •  Spill on boss","tool":{"key":"C","label":"CRANE",
 			"guide":"One loose wreck at full value each wave.","hint":"Lift a free wreck for 42 scrap"}},
 		"palette":{"halite":Color("e0ccb0"),"brine":Color("bc7377"),"iron":Color("433636")},
-		"star_water":12,"goal":0,"objective":"%d REBUILDS MAX"%MAX_REBUILDS
+		"star_water":11,"goal":0,"objective":"AT MOST ONE REBUILD"
 	}

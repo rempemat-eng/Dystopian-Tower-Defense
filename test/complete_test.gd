@@ -72,7 +72,22 @@ func run():
 		p.set_lesson_complete(i)
 		app.new_run(false,[i,1,0])
 		var g:G=app.game
-		check(g.map.star_water==10+i,"Water reserve rises at each stop")
+		check(g.map.star_water==[10,11,11,13][i],"Reserve calibrated against the local service goal")
+		var hard:=G.new(i,2)
+		var gear:=g.map.equipment
+		check(gear.late_from==[9,7,6,6][i] and is_equal_approx(gear.late_hp,[1.03,1.08,1.075,1.09][i]),"Late escort contracts")
+		check(("W%d+"%gear.late_from) in gear.hard_rule and ("+%s%%"%String.num((gear.late_hp-1.)*100.,1).trim_suffix(".0")) in gear.hard_rule,"Briefing states actual Drought ramp")
+		for wave in g.waves.size():
+			var expected:float=gear.late_hp if wave+1>=gear.late_from else 1.
+			check(is_equal_approx(hard.waves[wave].scale/g.waves[wave].scale,expected),"No early or double escort increase")
+		var star:=G.new(i)
+		star.phase="won"
+		star.wave=10
+		star.pickups.saved=star.map.goal
+		star.water=star.map.star_water
+		check(star.run_summary().stars==3,"Water star is inclusive")
+		star.water-=1
+		check(star.run_summary().stars==2,"A short delivery costs one star")
 		check(is_equal_approx(G.new(i,0).waves[0].scale,g.waves[0].scale*[.53,.78,.75,.90][i]),"Relief lowers local pressure")
 		if i==0:
 			g.pickups.saved=g.map.goal

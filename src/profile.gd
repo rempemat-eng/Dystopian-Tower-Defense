@@ -74,6 +74,12 @@ var _records: Array[Array] = []
 var checkpoint := {}
 var checkpoint_notice := ""
 var _legacy_version := 0
+# Keep the provenance of earlier personal bests without changing the
+# numeric record format used for workshop unlocks.
+var earlier:={}
+func prior_best(route:int)->bool:
+	return route>=0 and route<_stop_ids.size() and earlier.has(_stop_ids[route])
+
 var path: String
 var _finished: WeakRef
 
@@ -166,6 +172,7 @@ func _load_progress(data: Dictionary, saved_ids: Array) -> void:
 	var challenges: Variant = data.get("challenge_wins") if current else null
 	_lessons.clear()
 	_records.clear()
+	earlier.clear()
 	var lessons: Variant = data.get("lessons") if data.get("version", 0) >= NEW_ROADS else null
 	for id in _stop_ids:
 		_lessons[id] = lessons is Dictionary and lessons.get(id) is bool and lessons[id]
@@ -176,6 +183,9 @@ func _load_progress(data: Dictionary, saved_ids: Array) -> void:
 			var saved: Variant = modes[difficulty] if modes is Array and modes.size() > difficulty else null
 			row.append(_read_record(saved, difficulty))
 		_records.append(row)
+		var old:Variant=data.get("earlier",{})
+		if can_challenge(_records.size()-1) and (data.get("version",VERSION)<NEW_ROADS or (old is Dictionary and old.get(id)==true)):
+			earlier[id]=true
 		if challenges is Dictionary and _whole(challenges.get(id), 1, RECORD_LIMITS.wins) and can_challenge(_records.size() - 1):
 			_challenge_wins[id] = int(challenges[id])
 
@@ -243,7 +253,7 @@ func save() -> bool:
 		"stop": stop, "mode": mode, "fitting": fitting,
 		"stop_ids": _stop_ids, "lessons": _lessons,
 		"seen_intro": seen_intro, "seen_ending": seen_ending,
-		"shifts": _shifts, "met": _met.keys(), "challenge_wins": _challenge_wins,
+		"earlier":earlier,"shifts": _shifts, "met": _met.keys(), "challenge_wins": _challenge_wins,
 		"checkpoint": checkpoint
 	}, "", true, true)
 	if data.to_utf8_buffer().size() > MAX_BYTES:
@@ -311,7 +321,7 @@ func reload() -> bool:
 	checkpoint_notice = ""
 	if data.get("checkpoint") is Dictionary and not data.checkpoint.is_empty():
 		if data.version < NEW_ROADS:
-			checkpoint_notice = "Roads rebuilt. Old checkpoint cleared. Records and settings kept."
+			checkpoint_notice = "Roads rebuilt. Old shift archived on save. Restart via Campaign."
 			return true
 		var run: Dictionary = data.checkpoint
 		if run.has("stop"):
@@ -563,7 +573,9 @@ static func _restore_build(game: Game, data: Dictionary) -> Game:
 		var point := Vector2(row.x, row.z)
 		if game.rules.snap(game.map, point) != point or not game.legal_site(point,row.type):return null
 		if row.type not in game.tower_types() and (row.id!=1 or point!=game.map.start_site):return null
-		if not row.get("priority") is String or row.priority not in Game.PRIORITIES or not game.can_build(point):
+		if row.id==1 and (row.type!="repeater" or point!=game.map.start_site):return null
+		if row.type=="comb" and row.get("priority")!="first":return null
+		if not row.get("priority") is String or row.priority not in Game.PRIORITIES:
 			return null
 		if not game.tower_at(int(row.id)).is_empty():
 			return null
