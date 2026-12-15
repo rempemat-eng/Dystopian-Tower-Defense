@@ -19,6 +19,7 @@ func at(p:Vector2,y:float) -> Vector3:
 var fixed_surface:MeshInstance3D
 
 func _ready():
+	b.fixed_upright=true
 	rng.seed = 944
 	_sand()
 	_road(Map.road,0,Map.road.size()-1)

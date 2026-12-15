@@ -5,6 +5,23 @@ const X := Vector3.RIGHT
 const Y := Vector3.UP
 const Z := Vector3.BACK
 
+# Only opaque, fixed scenery batches may opt in. In these batches, up
+# stays up, including when a whole building is turned around the Y axis.
+var fixed_upright := false
+
+func _close(a:Vector3,b:Vector3,low:PackedVector3Array,high:PackedVector3Array,c:Color,solid:bool):
+	band(low,high,c)
+	# A ray from anywhere above the horizon to an upright prism's foot
+	# meets the roof or the closed side band first. This includes every
+	# directional shadow view. A tilted cut can face a low sun, so use
+	# exact component equality and leave even slightly leaning posts shut.
+	var upright:=fixed_upright and solid and a.x==b.x and a.z==b.z and a.y!=b.y
+	if not upright or a.y>b.y:
+		low.reverse()
+		cap(low,c)
+	if not upright or b.y>a.y:
+		cap(high,c)
+
 func pipe(a:Vector3,b:Vector3,r:float,c:Color,sides:=8,end_radius:=-1.0):
 	var axis := a.direction_to(b)
 	var u := axis.cross(Z if absf(axis.z)<.9 else X).normalized()
@@ -16,10 +33,7 @@ func pipe(a:Vector3,b:Vector3,r:float,c:Color,sides:=8,end_radius:=-1.0):
 		var ray := u*cos(angle)+v*sin(angle)
 		low.append(a+ray*r)
 		high.append(b+ray*(r if end_radius<0.0 else end_radius))
-	band(low,high,c)
-	low.reverse()
-	cap(low,c)
-	cap(high,c)
+	_close(a,b,low,high,c,sides>=3 and r>0. and end_radius!=0.)
 
 func rim(p:Vector3,rx:float,rz:float,cut:float,yaw:float) -> PackedVector3Array:
 	var result := PackedVector3Array()
@@ -42,10 +56,7 @@ func beam(a:Vector3,b:Vector3,w:float,d:float,c:Color):
 	var v := u.normalized().cross(axis)*d*.5
 	var low := PackedVector3Array([a-u-v,a+u-v,a+u+v,a-u+v])
 	var high := PackedVector3Array([b-u-v,b+u-v,b+u+v,b-u+v])
-	band(low,high,c)
-	low.reverse()
-	cap(low,c)
-	cap(high,c)
+	_close(a,b,low,high,c,w>0. and d>0.)
 
 # Traffic and floodwater run over the buried pipe. A flush strip of
 # inspection plates ties the two risers together below the ballast.

@@ -88,6 +88,7 @@ static func reserve(p:Vector2, lake:Vector2, prior_runout:=false)->String:
 
 # All of the working site is folded into the existing static terrain mesh.
 func paint(ground):
+	fixed_upright=ground.b.fixed_upright
 	var m=ground.Map
 	for path in TRAILS:
 		_ribbon(path,.58,Color("967c65"),Color("735b48"))

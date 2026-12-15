@@ -54,6 +54,7 @@ func _init(layout: MapDef):
 var fixed_surface:MeshInstance3D
 
 func _ready():
+	b.fixed_upright=true
 	rng.seed = 27
 	for item in map.SCENERY:
 		origins[item[0]] = _at(item[1])

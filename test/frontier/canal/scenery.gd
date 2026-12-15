@@ -67,6 +67,7 @@ func light(sun,camera):
 func build_site(map):
 	rng.seed=702353
 	var b:=Batch.new()
+	b.fixed_upright=true
 	for side:float in [-1.,1.]:
 		_ground(b,side)
 		_bank(b,side)

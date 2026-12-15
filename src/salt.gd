@@ -52,6 +52,7 @@ var freight:Freight
 var fixed_surface:MeshInstance3D
 
 func _ready():
+	b.fixed_upright=true
 	rng.seed=138
 	_salt_bed()
 	_pans()

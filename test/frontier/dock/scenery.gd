@@ -683,6 +683,7 @@ func _fittings(b:B,map):
 func build_site(map):
 	rng.seed=121034
 	var b:=B.new()
+	b.fixed_upright=true
 	_shore(b)
 	_lift(b)
 	_lighter(b)

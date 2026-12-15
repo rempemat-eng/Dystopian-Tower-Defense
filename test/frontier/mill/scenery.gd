@@ -448,6 +448,7 @@ func _yard_details(b:B,map):
 
 func build_site(map):
 	var b:=B.new()
+	b.fixed_upright=true
 	_floor(b)
 	_pad(b,Vector3(-25.4,0.,-7.31),7.9,2.41,6,2,61)
 	_pad(b,Vector3(-27.,0.,-2.),8.35,13.74,7,7,92)

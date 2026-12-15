@@ -626,6 +626,7 @@ func _return(b:B):
 func build_site(map):
 	rng.seed=12152385
 	var b:=B.new()
+	b.fixed_upright=true
 	_terrain(b)
 	_road(b,map)
 	_access(b,map)

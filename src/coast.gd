@@ -74,6 +74,7 @@ func light(sun:DirectionalLight3D,camera:Camera3D):
 var fixed_surface:MeshInstance3D
 
 func _ready():
+	b.fixed_upright=true
 	rng.seed=986
 	for entry in map.SCENERY:
 		machine[entry[0]]=_at(entry[1])
@@ -218,6 +219,7 @@ func _shore():
 	# multisample buffer so a shoreline pixel can contain both surfaces.
 	var inland:=b
 	b=Batch.new()
+	b.fixed_upright=inland.fixed_upright
 	b.wear=inland.wear
 	_coffers()
 	add_child(b.finish("PierEdges"))
