@@ -387,6 +387,8 @@ func yard():
 	# Both positions of each working blind have to agree with the
 	# simulated sight line and leave their road and signal leg clear.
 	expect(plant.panels.size()==3 and plant.drums.size()==3 and plant.levels.size()==3,"Three independent drying drives")
+	expect(plant.masks_site(Book.SITES[2]) and plant.masks_site(Book.SITES[1]),"Sort and Turn previews clear the near rollers")
+	expect(not plant.masks_site(Book.SITES[7]),"The depot keeps normal survey depth")
 	for open in 2:
 		if open:g.rules.transfer()
 		plant.sync_local(g,.45*open)

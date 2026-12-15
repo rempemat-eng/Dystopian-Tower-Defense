@@ -3,6 +3,7 @@ extends "res://test/frontier/site.gd"
 ## of bleached fibres. Undersides of the low sheds stay dark even at noon.
 const Stock=preload("res://test/frontier/mill/stock.gd")
 const Rules=preload("res://test/frontier/mill/shutters.gd")
+const Board=preload("res://src/map.gd")
 const B=Stock.B
 const Steel=Stock.YARD
 const X=Vector3.RIGHT
@@ -319,6 +320,16 @@ func _linen(cloth:B,a:Vector3,w:float,dye:Color,index:int):
 	for v:float in [.13,.872]:
 		var mark:=a+X*(w*v)-Y*.113+Z*.029
 		cloth.beam(mark,mark-Y*.31,.049,.013,colour.darkened(.24))
+
+func masks_site(foot:Vector2)->bool:
+	# A raised roller can still hide a preview on the narrow aisle behind
+	# it. Apply the same survey-only depth exception as the coast bridge.
+	for i in drums.size():
+		var at:Vector3=drums[i].position
+		var span:Vector3=Rules.WINDOWS[i]
+		if foot.x<span.x-1.6 or foot.x>span.y+.83 or foot.y>=at.z:continue
+		if foot.y+.92>=Board.projected_foot(at+Y*.13).y:return true
+	return false
 
 func _drying(b:B,w:Vector3,index:int):
 	var length:=w.y-w.x
