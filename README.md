@@ -2,9 +2,9 @@
 
 A tower defense game about keeping water moving along Main 06. Leave a wreck in the road to stall the Haul Board convoy and earn more scrap. Pull it clear before a Picker hooks it or a heavy crushes it.
 
-![Low Tide Works in play](review/works/SW-Clear.png)
+![Low Tide Works in play](review/roll/maps/coast/Wave.png)
 
-[Current build and grid comparisons](review/README.md) · [Four-stop release candidate](https://github.com/rempemat-eng/Dystopian-Tower-Defense/tree/v1.3-rc1) · [Expansion plan](EXPANSION.md) · [Overtime field report](review/return/README.md)
+[Vehicle, crew and map comparisons](review/roll/) · [Grid archive](review/README.md) · [Four-stop release candidate](https://github.com/rempemat-eng/Dystopian-Tower-Defense/tree/v1.3-rc1) · [Expansion plan](EXPANSION.md) · [Overtime field report](review/return/README.md)
 
 ## Play offline
 

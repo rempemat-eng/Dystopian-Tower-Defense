@@ -2,6 +2,12 @@
 
 ## Current development build
 
+[Campaign fleet and map review](roll/) · [13 machines and two wreck states](roll/fleet/Issued.png) · [Inspect the pilot](roll/fleet/Pilot.md) · [Shift reports](roll/maps/) · [Drought substitutions](roll/play/Swaps.csv) · [Salt grid](grid/salt/)
+
+The nine campaign jobs and four local final machines use the new vehicle stock. Breaker, Road boss and Last draw stay in the optional Dry Road trial. The four existing stops, their dispatches and the original independent review frames are preserved.
+
+## Prior grid and trial notes
+
 [Pass, second grid](grid/pass/Second.md) · [Cut, third grid](grid/cut/) · [Original cell references](logic/) · [Longer Breaker](convoy/stance/) · [Winch in motion](reel/)
 
 ![Original at left and corrected LK 02 lettering at right](grid/cut/NW-A3-C7.png)
