@@ -62,6 +62,96 @@ func _fd_finish(batch,path:Array,layer:float):
 func _r(a:float,d:float)->float:
 	return rng.randf_range(a,d)
 
+# Wind comes off the railhead, leaving long streaks on the flat and
+# cool, deep snow in the lee of the rock. Cinder is concentrated where
+# the plough crosses the boiler apron. Keep the return road readable.
+func _snow(p:Vector3,n:float,grain:float)->Color:
+	var crosswind:=Vector3(p.x*.23,0.,p.z+.13*p.x+.16*n)
+	var drift:=field._grain(crosswind,.514)
+	var compact:=smoothstep(-.62,.439,n+.264*grain+.318*drift)
+	var c:=Color("737573").lerp(ICE,compact)
+	var crown:=smoothstep(-.222,.53,n+.582*drift)
+	c=c.lerp(MILK,crown*.7)
+	var ash:=1.-smoothstep(1.6,5.87,Vector2(p.x+17.96,(p.z+4.408)*1.67).length()+grain)
+	c=c.lerp(CINDER,.534*ash)
+	var toe:=smoothstep(10.856,12.797,absf(p.z)+grain*.314)
+	return c.lerp(BLUE,.446*toe).darkened(.055)
+
+# Wind lips on the scree. The undercut is anchored below the snow layer.
+# No ridge above the heated shoulder, the oil store or a boiler doorway.
+func _banks(b:B):
+	# Keep the lee bank continuous with the shale behind it. Height
+	# follows the fractured shelf, while thin tongues advance over the ice.
+	for side:float in [-1.,1.]:
+		var row_prev:=[]
+		var inward:=-Z*side
+		for i in 252:
+			var p:=Vector3(-26.+i*.198,-.081,side*12.398)
+			var cut:=field._grain(p,.467)
+			var pocket:=field._grain(p,.982)
+			var drift:=field._grain(p,.126)
+			var raised:=smoothstep(-.52,.67,pocket*.38+cut+drift)
+			var depth:=.19+.733*raised+cut*.167
+			var h:=.127+.246*raised+drift*.12
+			# Leave the melted lane and the back of the boiler free.
+			if side>0.:depth*=.59
+			if p.x>18. and side>0.:break
+			var top:=p+Y*h+inward*cut*.097
+			var edge:=top+inward*depth*.422-Y*(h*.113+.086*pocket)
+			var toe:=p+inward*depth*1.054
+			var row:=[top-inward*.816-Y*.057,top,edge,edge.lerp(toe,.612)-Y*.067,toe]
+			if row_prev:
+				for j in 4:
+					var tint:Color=[FROST,ICE,MILK,FROST][j]
+					b.quad(row_prev[j],row[j],row[j+1],row_prev[j+1],tint.darkened(.033+.072*pocket))
+					for k in range(-6,0):
+						var normal:Vector3=b.normals[k]
+						b.normals[k]=normal.lerp(Y*signf(normal.y),.683).normalized()
+			row_prev=row
+
+# A patrol from the oil meter to the return valve leaves heel and toe
+# prints. These lie flush within the surface layers and never mark a site.
+func _rounds(b:B):
+	var stride:=RandomNumberGenerator.new()
+	stride.seed=75381
+	for route in [[Vector2(-21.55,-1.54),Vector2(-21.24,-.88),Vector2(-19.41,-.579),Vector2(-18.52,-1.222)],
+			[Vector2(-21.582,-.943),Vector2(-22.137,.712),Vector2(-21.46,2.16),Vector2(-21.041,3.133)],
+			[Vector2(22.524,.137),Vector2(21.074,.493),Vector2(20.512,1.834),Vector2(17.962,2.244),Vector2(16.071,2.562),Vector2(13.083,2.517),Vector2(12.126,3.065)],
+			[Vector2(21.819,.618),Vector2(21.562,1.181),Vector2(21.949,1.852),Vector2(23.191,2.777)]]:
+		var side:=1.
+		for j in range(1,route.size()):
+			var prev:Vector2=route[j-1]
+			var dest:Vector2=route[j]
+			var along:=prev.direction_to(dest)
+			var steps:=maxi(1,roundi(prev.distance_to(dest)/.421))
+			for k in steps:
+				side=-side
+				if stride.randf()<.128:continue
+				var mark:=prev.lerp(dest,(k+stride.randf_range(.28,.67))/steps)+along.orthogonal()*side*.103
+				var at:=Vector3(mark.x,-.011,mark.y)
+				var axis:=Vector3(along.x,0.,along.y).rotated(Y,side*.153)
+				var colour:=CAST.lerp(BLUE,stride.randf_range(.07,.721)).lightened(.161)
+				b.line(at-axis*.109,at-axis*.039,.081,colour)
+				b.line(at-axis*.01,at+axis*.111,.089,colour)
+				b.line(at+axis*.111,at+axis*.13,.065,FROST)
+
+# Pressure cracks follow three old ice joins, clear of the far intake.
+# The plates and fissures leave as one mesh when that bank is vented.
+func _fracture(frozen:B,at:Vector3,n:int):
+	var fissure:=RandomNumberGenerator.new()
+	fissure.seed=4891+31*n
+	var side:float=1. if n==0 else -1.
+	for i in 3:
+		var head:=at-X*side*(1.503-i*.811)-Z*.916+Y*.024
+		for j in 11:
+			var tail:=head+Z*fissure.randf_range(.104,.182)+X*fissure.randf_range(-.149,.159)
+			frozen.line(head,tail,.042,BLUE)
+			frozen.line(head+X*.02,tail+X*.02,.017,ICE)
+			if j%4==2:
+				var chip:=tail-X*(.187+fissure.randf_range(.013,.144))-Z*.108
+				frozen.line(tail,chip,.023,ICE)
+			head=tail
+
 func _terrain(b:B):
 	# Fractured blue shale under a wind-packed snow field. At the leeward
 	# toes the dirty lower layer shows through in streaks of ash.
@@ -73,8 +163,7 @@ func _terrain(b:B):
 			var n:=field._grain(p,.128)
 			var grain:=field._grain(p,.571)
 			p.y+=.028*grain
-			var dry:=smoothstep(-.431,.321,n+.302*grain+.03)
-			var tone:=STONE.lerp(FROST,dry*.94).lerp(MILK,smoothstep(-.18,.54,n+grain*.36)*.94)
+			var tone:=_snow(p,n,grain)
 			row.append([p,tone])
 			if i and j:
 				b.quad(old[j-1][0],old[j][0],p,row[j-1][0],tone)
@@ -115,6 +204,7 @@ func _terrain(b:B):
 		field.stone(b,base+Vector3(_r(-.72,.89),-.067,_r(-.731,.33)),.661,.483,_r(.437,.718),_r(-.83,1.43),SOOT,STONE,MILK)
 	_spruce(b,Vector3(-9.435,-.07,-4.331),2.478)
 	_spruce(b,Vector3(-9.07,-.07,-3.563),1.348)
+	_banks(b)
 
 func _spruce(b:B,pos:Vector3,h:float):
 	# Uneven whorls on a stunted, wind-pruned trunk. Snow on upward
@@ -302,22 +392,57 @@ func _roof(b:B,p:Vector3,w:float,d:float,h:float,sign_:float):
 	var d0:=.77
 	for j in 35:
 		var ratio:=(j+1.)/35.
-		var dist:=.628+.131*sin(9.*ratio+11.*p.z)+.076*sin(18.*ratio)+_r(-.038,.052)
-		var prev:=p+X*w*(ratio-.5286)+Y*.047
+		var dist:=.618+.138*sin(9.*ratio+11.*p.z)+.082*sin(18.*ratio)+_r(-.041,.057)
+		if p.x>0. and sign_>0.:
+			# The two day-house stacks open different melt fans.
+			dist+=.212*exp(-pow((ratio-.218)*10.,2.))+.125*exp(-pow((ratio-.327)*16.,2.))
+		var prev:=p+X*w*(j/35.-.5)+Y*.047
 		var next:=p+X*w*(ratio-.5)+Y*.047
-		var d1:=clampf(.92+field._grain(next,.631)*.21,.69,1.02)
-		if d1>dist:
-			var a:=prev+downslope*reach
-			var z:=next+downslope*dist
-			var m:=prev+downslope*d0
-			var n:=next+downslope*d1
-			b.quad(a,z,n,m,ICE.darkened(_r(.0,.036)))
-			b.quad(m,n,n-Y*.039,m-Y*.041,FROST)
-			b.quad(z,a,a-Y*.041,z-Y*.041,WHITE)
+		var d1:=clampf(.92+field._grain(next,.631)*.21,.69,.977)
+		dist=minf(dist,d1-.022)
+		var a:=prev+downslope*reach
+		var z:=next+downslope*dist
+		var m:=prev+downslope*d0
+		var n:=next+downslope*d1
+		b.quad(a,z,n,m,ICE.darkened(_r(.0,.036)))
+		b.quad(m,n,n-Y*.039,m-Y*.041,FROST)
+		b.quad(z,a,a-Y*.041,z-Y*.041,WHITE)
 		reach=dist
 		d0=d1
 
+# A runoff channel suspended under the facade and bracketed downpipe
+# keep icicles away from the loading entrance and the crew stair.
+func _melt(b:B,p:Vector3,w:float,d:float,h:float):
+	var top:=p+Z*d*.543+Y*(h-.114)
+	var end:=top-X*(w*.5-.168)
+	var boot:=Vector3(end.x,.154,end.z)
+	b.pipe(end+Y*.037,boot,.059,CAST)
+	b.pipe(boot,boot+Z*.244-Y*.096,.057,STEEL)
+	b.block(boot+Z*.247-Y*.134,Vector3(.379,.067,.381),.036,TAR)
+	for i in 5:
+		var q:=boot+Z*(.114+i*.068)-Y*.098
+		b.beam(q-X*.146,q+X*.146,.031,.021,CAST)
+	for side:float in [-1.,1.]:
+		var start:=top+X*side*.994
+		var eave:=top+X*side*(w*.5-.04)
+		b.beam(start,eave,.114,.083,BLUE)
+		b.beam(start+Y*.037+Z*.064,eave+Y*.037+Z*.064,.04,.056,RUST)
+		for i in 3:
+			var arm:=start.lerp(eave,(i+.41)/3.)
+			b.beam(arm-Y*.017,arm-Z*.199-Y*.052,.042,.064,CAST)
+	# Lateral melt streaks above the windows. The insulated shutter
+	# keeps the right-hand drop off the steps.
+	for i in 6:
+		var point:=end+X*(.13+.109*i)+Z*.061
+		var fall:=.109+.123*absf(sin(p.x+i*1.419))
+		b.pipe(point,point-Y*fall,.029,ICE,6,.005)
+	for y in [.536,1.343]:
+		var clamp:=Vector3(end.x,y,end.z)
+		b.pipe(clamp,clamp+Y*.063,.078,RUST,8)
+		b.beam(clamp,clamp-Z*.192,.055,.066,CAST)
+
 func _hall(b:B,p:Vector3,w:float,d:float,h:float,mark:String):
+	_melt(b,p,w,d,h)
 	b.block(p+Y*.037,Vector3(w+.233,.262,d+.198),.086,STONE)
 	if p.x>0.:
 		# Two external boiler flues for the smaller day house.
@@ -417,6 +542,21 @@ func _tank(b:B,base:Vector3,r:float,h:float,number:String):
 		var rim:=base+Y*(h+.006)+ray*r
 		b.beam(rim,base+Y*(h+.221)+ray*r*.65,.024,.021,CAST)
 		b.beam(base+Y*(h+.221)+ray*r*.65,base+Y*(h+.313)+ray*r*.216,.023,.02,FROST)
+	# Broken snow on the downwind side leaves the ladder visible.
+	# Match the shell pitch and close the crust against the iron.
+	var last:=[]
+	for j in range(3,46):
+		var dir:=X.rotated(Y,TAU*j/48.)
+		var fleck:=field._grain(base+dir*r,1.14)
+		var drift:=.54+.48*sin(TAU*(j-6.)/48.)+.46*fleck
+		var depth:=clampf(.716+.218*drift,.683,.942)
+		var root:=base+dir*(r*.65)+Y*(h+.224)
+		var drop:=base+dir*r*depth+Y*(h+.221-(depth-.65)*.598)
+		var row:=[root,drop,drop-Y*.031]
+		if last:
+			b.quad(last[0],row[0],row[1],last[1],ICE.lerp(MILK,clampf(drift,.03,.92)))
+			b.quad(last[1],row[1],row[2],last[2],FROST)
+		last=row
 	var top:=base+Y*(h+.282)
 	b.pipe(top,top+Y*.143,r*.278,CAST,24)
 	b.pipe(top+Y*.136,top+Y*.179,r*.305,BRICK,23)
@@ -584,6 +724,7 @@ func _pool(b:B,n:int):
 			var ray:=X.rotated(Y,TAU*j/7.)
 			sheet.append(root+ray*Vector3(1.,0.,.616)*span*_r(.591,1.278))
 		frozen.cap(sheet,FROST.lerp(MILK,_r(.121,.791)))
+	_fracture(frozen,at,n)
 	open.append(Stock.mount(self,frozen,"Ice",Vector3.ZERO))
 	# Anchored pump on piles across the tip. Feed riser passes through
 	# the sill, pick-up bends down through the water surface.
@@ -655,6 +796,7 @@ func build_site(map):
 	_terrain(b)
 	_road(b,map)
 	_access(b,map)
+	_rounds(b)
 	_heating(b)
 	_stores(b)
 	_return(b)
