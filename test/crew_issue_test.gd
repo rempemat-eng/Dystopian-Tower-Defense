@@ -61,5 +61,5 @@ func _initialize():
 	for type in ["repeater","pitch","sight","mortar","rack","flak","comb","winch","standpipe","watch"]:
 		for k in 5:
 			for detail in [true,false]:inspect(type,k,stock.catalog[type+str(k)].Plinth,detail)
-	print("Issue stock / ",checks," checks / ",failures," failures")
+	print("Issue stock: ",checks," checks, ",failures," failed")
 	quit(int(failures>0))

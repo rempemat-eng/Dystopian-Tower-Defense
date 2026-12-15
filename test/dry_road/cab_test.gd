@@ -46,5 +46,5 @@ func _initialize():
 		check(crew==POSTURES[job],"Visible crew count "+job)
 		drive.free()
 	check(Fleet.Drawbar.BOUNDS.is_equal_approx(Fleet._stock.train.bounds),"Drawbar changed")
-	print("Cab fittings ",checks," checks, ",misses," failed")
+	print("Cab fittings: ",checks," checks, ",misses," failed")
 	quit(int(misses>0))
