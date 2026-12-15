@@ -13,6 +13,10 @@ const REPAIR:=Color("c45433")
 const PIVOT:=Vector3(0,2.43,0)
 const AXLE:=Vector3(-1.24,.996,0)
 const STROKE:=.283
+# Keep the throws outside the bearings and the pitmen outside the throws.
+const CRANK_Z:=.754
+const LINK_Z:=.904
+const WIND_HUB:=Vector3(0,2.868,.633)
 const CABLE_X:=1.861
 
 func build(key:String)->Node3D:
@@ -84,21 +88,27 @@ func _horse(root:Node3D):
 		pipe(a,a+Z*.091*s,.181,RUST,12)
 		pipe(a+Z*.078*s,a+Z*.14*s,.104,BRASS,8)
 		pipe(a+Z*.127*s,a+Z*.158*s,.058,STEEL,6)
-	block(AXLE-Y*.289,Vector3(1.133,.748,.732),.137,PATINA)
-	pipe(AXLE-Z*.556,AXLE+Z*.556,.394,IRON,16)
+	block(AXLE-Y*.289,Vector3(.746,.748,.694),.086,PATINA)
+	pipe(AXLE-Z*.404,AXLE+Z*.404,.368,IRON,16)
+	pipe(AXLE-Z*CRANK_Z,AXLE+Z*CRANK_Z,.089,STEEL,12)
+	for side:float in [-1.,1.]:
+		pipe(AXLE+Z*.391*side,AXLE+Z*.485*side,.184,OXIDE,12)
 	for j in 8:
-		var p:=AXLE+Vector3(-.409+.107*j,.31,0)
+		var p:=AXLE+Vector3(-.303+.083*j,.302,0)
 		box(p,Vector3(.049,.239-.014*abs(j-4),.646),ENAMEL)
 	# Overhung motor and ribbed fan cover at the west end.
-	var motor:=Vector3(-1.763,.696,0)
-	pipe(motor-Z*.36,motor+Z*.36,.275,PATINA,14)
+	var motor:=Vector3(-1.898,.682,0)
+	pipe(motor+X*.167,motor+X*.339,.09,IRON,10)
+	pipe(motor+X*.232,motor+X*.271,.114,OXIDE,10)
+	block(motor-Y*.262,Vector3(.253,.19,.49),.022,CAST)
+	pipe(motor-Z*.36,motor+Z*.36,.203,PATINA,14)
 	for i in 7:
 		var u:=motor+Z*(i*.088-.298)
-		pipe(u,u+Z*.036,.293,TEAL,10)
-	pipe(motor+Z*.357,motor+Z*.405,.243,IRON,12)
+		pipe(u,u+Z*.036,.223,TEAL,10)
+	pipe(motor+Z*.357,motor+Z*.405,.197,IRON,12)
 	for i in 5:
-		var g:=motor+Z*.411+Y*(i-2)*.067
-		beam(g-X*.168,g+X*.168,.027,.029,STEEL)
+		var g:=motor+Z*.411+Y*(i-2)*.054
+		beam(g-X*.145,g+X*.145,.027,.029,STEEL)
 	var well:=X*CABLE_X
 	for tier in [[.31,.65,.213,IRON],[.62,.816,.168,TEAL],[.799,.89,.226,OXIDE],
 			[.865,1.118,.095,IRON],[1.08,1.187,.138,BRASS]]:
@@ -118,7 +128,7 @@ func _horse(root:Node3D):
 	for i in 14:
 		var p:=Vector3(_j(1.316),.168,_j(.132))
 		triangle(p,p+Vector3(.031,0,.052),p+X*(.061+_j(.133)),RUST)
-	pipe(Vector3(-1.24,0,-.551),Vector3(-1.24,0,.551),.112,IRON,12)
+	pipe(Vector3(-1.24,0,-LINK_Z),Vector3(-1.24,0,LINK_Z),.073,IRON,12)
 	for s in [-1.,1.]:
 		var pivot:Vector3=Z*.211*s
 		var a:=X*CABLE_X
@@ -140,7 +150,7 @@ func _horse(root:Node3D):
 	var lever:=_part(root,"Beam",PIVOT)
 	# A pair of cast counterweights carry the two offset wrist pins.
 	for s in [-1.,1.]:
-		var mid:Vector3=Z*.454*s
+		var mid:Vector3=Z*CRANK_Z*s
 		pipe(mid,mid+Z*.086*s,.161,RUST,12)
 		beam(mid-X*.335,mid+X*.35,.091,.172,REPAIR)
 		for j in 6:
@@ -151,14 +161,14 @@ func _horse(root:Node3D):
 		pipe(mid+Z*.067*s,mid+Z*.116*s,.081,BRASS,6)
 	_part(root,"Crank",AXLE)
 	for s in [-1.,1.]:
-		var mid:Vector3=Z*s*.537
+		var mid:Vector3=Z*s*LINK_Z
 		beam(mid,mid+Y,.077,.073,STEEL)
 		for j in [0.,1.]:
 			var pin:Vector3=mid+Y*j
 			pipe(pin-Z*.052,pin+Z*.052,.095,IRON,10)
 			pipe(pin,pin+Z*.079*s,.051,COPPER,6)
 	_part(root,"Pitman")
-	pipe(Y*.448,Y*1.698,.038,STEEL,8)
+	pipe(Y*.693,Y*1.698,.038,STEEL,8)
 	beam(Vector3(0,1.694,-.203),Vector3(0,1.694,.203),.096,.121,IRON)
 	for s in [-1.,1.]:
 		var low:Vector3=Vector3(0,1.7,s*.166)
@@ -190,7 +200,7 @@ func _wind(root:Node3D):
 	# pitch down towards the head. Keep the far side open to the sky.
 	var base:=[Vector3(-.554,0,-.51),Vector3(.514,0,-.526),
 		Vector3(.54,0,.573),Vector3(-.542,0,.542)]
-	var hub:=Vector3(0,2.868,.362)
+	var hub:=WIND_HUB
 	for i in 4:
 		var leg:Vector3=base[i]
 		var other:Vector3=base[(i+1)%4]
@@ -222,12 +232,15 @@ func _wind(root:Node3D):
 	for j in 5:
 		box(Vector3(0,2.291+_j(.013),-.295+.146*j),Vector3(.756+_j(.065),.067,.132),TIMBER.lerp(PINE,wear.randf()),_j(.034))
 	pipe(Y*2.473,Y*2.866,.116,RUST)
-	pipe(hub-Z*.619,hub-Z*.143,.171,PATINA,12)
-	pipe(hub-Z*.173,hub-Z*.077,.189,OXIDE,12)
-	pipe(hub-Z*.087,hub,.095,IRON)
+	# Keep the gearbox over the mast, extending just the carrier shaft.
+	# Pitched sheet and the trailing hoops must both miss the ladder.
+	pipe(hub-Z*.89,hub-Z*.414,.171,PATINA,12)
+	pipe(hub-Z*.432,hub-Z*.336,.189,OXIDE,12)
+	pipe(hub-Z*.347,hub-Z*.135,.099,IRON)
+	pipe(hub-Z*.164,hub-Z*.053,.064,STEEL)
 	# Triangular tail truss. An old patch of red enamel is still visible
 	# on the fabric between the two reinforcing bars.
-	var a:=hub-Z*.566
+	var a:=hub-Z*.837
 	var tip:=a+Vector3(.542,.021,-1.066)
 	var end:=a+Vector3(.957,.063,-1.614)
 	beam(a,end,.06,.055,RUST)
