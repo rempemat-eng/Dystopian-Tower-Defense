@@ -2,7 +2,8 @@ extends SceneTree
 ## Standalone proving ground. Never loads Main, Profile, route or a checkpoint.
 const Duty=preload("res://test/frontier/return/duty.gd")
 const Books=preload("res://test/frontier/books.gd")
-const Audio=preload("res://src/audio.gd")
+const Audio=preload("res://test/frontier/feel/chimes.gd")
+var signals=preload("res://test/frontier/feel/signals.gd").new()
 const Game=preload("res://src/game.gd")
 const Map=preload("res://src/map.gd")
 const Face=preload("res://art/fonts/barlow-condensed.ttf")
@@ -212,7 +213,7 @@ func _boot():
 		else:await samples()
 		quit()
 	else:
-		audio=Audio.new()
+		audio=Audio.new(g.reserve_id)
 		root.add_child(audio)
 		live=true
 
@@ -227,6 +228,7 @@ func _reset():
 	fittings.reset()
 	relief_fittings.reset()
 	g=make_game()
+	signals.reset()
 	if relief:Relief.commission(g)
 	elif back:Duty.commission(g)
 	Books.start(g,contract)
@@ -304,6 +306,7 @@ func sound(cue:String):
 	if audio:audio.play(cue)
 
 func show_step(dt:float):
+	signals.advance(dt/maxi(1,pace))
 	air.queue_redraw()
 	life-=dt
 	for i in range(slips.size()-1,-1,-1):
@@ -322,10 +325,12 @@ func show_step(dt:float):
 			board.pressure_loss(debit,ev.get("unit","Raider"),ev.get("forfeit",0))
 			if debit:
 				last_cue=elapsed
+				signals.debit(debit)
 				say(board.breach_receipt()+"    /    %d left"%g.water)
 		if ev.kind=="salvage" and (last_cue<0 or elapsed-last_cue>1.1):say("Salvaged    +%d scrap"%ev.value)
 	rigs.sync(g,elapsed)
 	rigs.scenery.sync_local(g,elapsed)
+	signals.sync(rigs.scenery,g)
 	if rigs.climate!="":Stage.Issue.furnish(rigs,g,preset)
 	g.events.clear()
 	if relief:relief_fittings.sync(rigs.world,g,elapsed,preset)
@@ -649,7 +654,6 @@ func draw_hud():
 	board.top_bar()
 	board.dock()
 	var grade:String=Books.MODES[difficulty]+"    /    "+contract_title()
-	var cue:=elapsed-last_cue if last_cue>=0. else 2.
 	var initial:bool=g.phase=="build" and g.wave==1 and not g.ledger.spent and not g.ledger.sales
 	button(LOCAL_TOOL,KEY_F,"F    "+local_status(g),Jade,true)
 	if g.phase=="build" and not chosen and not selected_post:
@@ -674,16 +678,7 @@ func draw_hud():
 			var span:=minf((1030 if initial else 1053)-x,Face.get_string_size(road_text,HORIZONTAL_ALIGNMENT_LEFT,-1,18).x+22.)
 			board.slab(Rect2(x,53,span,32),board.WELL)
 			label(x+10,75,road_text,18,Paper,span-20)
-	if cue<.82 and g.water:
-		var p:=Map.screen(g.map.DEPOT).clamp(Vector2(62,128),Vector2(1218,589))
-		board.slab(Rect2(p.x-66,p.y-40,132,22),board.WELL)
-		board.label(p.x-66,p.y-24,Reserve.short_name(g.reserve_id)+" TAKEN",16,Rust,132)
-	elif announcement>0. and not selected_post and not chosen:
-		if g.phase=="wave":
-			board._stamp(1.55-announcement,g.wave,g.dispatch().name.to_upper(),"%d inbound   /   Guard the %s"%[board._dispatch_size,unit()],Ochre)
-		elif g.phase=="build":
-			board._stamp(1.95-announcement,g.wave-1,"ROAD CLEAR     /     +%d SCRAP"%receipt,
-				"%d earned    +    %d clear bonus"%[receipt-Game.CLEAR_BONUS,Game.CLEAR_BONUS],Jade)
+	signals.draw(self,selected_post)
 	if board.last_hover:
 		var vehicle:Dictionary=board.last_hover
 		message="%s    /    %s    /    %d HP"%[board.vehicle_name(vehicle),board.gate_terms(vehicle,g.water,g.reserve_id).replace("fuel","diesel"),roundi(vehicle.hp*g.dispatch().scale)]
