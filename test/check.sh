@@ -130,6 +130,13 @@ run_godot --quit-after 90
 echo 'Startup passed'
 if [[ "${INLAND:-0}" == 1 ]]; then
     run_suite test/frontier/desk_test.gd
+    run_suite test/frontier/contracts_test.gd
+    run_suite test/frontier/dock/check.gd
+    run_suite test/frontier/dock/gear_test.gd
+    run_suite test/frontier/thaw/check.gd
+    run_suite test/frontier/thaw/inspection.gd
+    run_godot -s test/frontier/canal/gauge.gd
+    grep -E '^Ropewalk gauge: 0 failed$' "$log"
     run_suite test/frontier/return/rules_test.gd
     run_godot -s test/frontier/return/runs.gd
     [[ $(grep -c '^RESULT ' "$log") == 12 ]]

@@ -22,6 +22,7 @@ class Regional extends Desk:
 		if site=="dock":
 			check(g.rules.queued and g.rules.last_call==1,"Single ferry call")
 		else:
+			check(port.valve_tag("flush")=="VENT" and port.valve_tag("boiler")=="THAW","Vent and thaw have distinct effects")
 			check(g.rules.lock>4. and g.rules.diverted==1,"Steam has one destination")
 		var machine:=g._make_enemy(g.convoy.w if site=="dock" else g.convoy.B,200)
 		machine.warning=1.5

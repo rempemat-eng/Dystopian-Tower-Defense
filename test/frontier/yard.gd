@@ -450,6 +450,9 @@ func circle(pos:Vector2,r:float,ink:Color):
 	for i in range(0,80,2):
 		board.draw_line(Map.screen(pos+Vector2.from_angle(i*step)*r),Map.screen(pos+Vector2.from_angle((i+1)*step)*r),ink,1.4,true)
 
+static func valve_tag(job:String)->String:
+	return "VENT" if job=="flush" else "THAW"
+
 func pending_order()->String:
 	# A brief chance to interrupt a machine takes precedence over routine receipts.
 	if g.phase=="wave" and not back:
@@ -474,7 +477,7 @@ func draw_hud():
 		var marker:="PATCH" if urgent>0. else ""
 		if e.get("valve",0.)>0.:
 			urgent=e.valve
-			marker="THAW"
+			marker=valve_tag(e.type)
 		if e.type=="shop" and e.warning>0.:
 			urgent=e.warning
 			marker="HOLD"
