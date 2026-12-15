@@ -26,6 +26,12 @@ func books(site:String):
 		factor=g.waves[0].scale
 		check(g.tower_types().size()==6 and g.tower_types()[5]==crew,"Sixth slot holds the relief crew")
 		check(g.convoy.n.type==Duty.EXTRA[crew],"Matching intruder")
+		if crew=="decant":
+			var body:=Vector2(1.52,.78)
+			# The cart's swept diagonal fits its road reservation. The
+			# extra 12 cm in Game._gap belongs to the adjoining bumper.
+			check(g.convoy.n.length>=body.length(),"Keep room for both slings around the return")
+			check(Game._gap(g.convoy.n,g.convoy.h)>=(body.x+g.convoy.h.length)*.5+.259,"Extra turning clearance behind Bowser")
 		var seen:={}
 		for row in g.waves:
 			check(not seen.has(row.name) and row.formation.contains("n"),"Unique dispatch with local opponent")

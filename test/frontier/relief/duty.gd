@@ -8,7 +8,9 @@ const LEGEND:={
 	"dock":["capstan","watch","Moor 7 vans",469],
 	"thaw":["grit","comb","Grit 7 sleds",426]}
 const NEW:={
-	"decant":{"type":"bladder","name":"Skin cart","speed":3.71,"length":1.52,"reward":5,
+	# Body 1.52 m. Keep 14 cm of turning space at either end for
+	# the slings where a close queue comes around a tight return.
+	"decant":{"type":"bladder","name":"Skin cart","speed":3.71,"length":1.8,"reward":5,
 		"hp":82,"damage":2,"purged":false,"unfolded":false},
 	"grit":{"type":"sled","name":"Ice runner","speed":5.42,"length":1.22,"reward":6,
 		"hp":78,"damage":2,"gritted":false},
