@@ -374,10 +374,10 @@ func _handwheel(p:Vector3,radius:float):
 		if i in [0,4,8,13]: b.pipe(hub-UP*.019,hub+d,.019,c("ac6d34"),5)
 
 func _seal(p:Vector3):
-	# Stencilled 06 on the two access covers of the buried crossing.
-	b.block(p+UP*.118,Vector3(.421,.254,.341),.032,c("514b44"))
-	b.block(p+UP*.255,Vector3(.451,.047,.36),.029,c("24615a"))
-	var top := p+UP*.283
+	# Lift the 06 lid clear of the pipe flange, even at a repair joint.
+	b.block(p+UP*.148,Vector3(.477,.436,.437),.032,c("514b44"))
+	b.block(p+UP*.381,Vector3(.503,.047,.464),.029,c("24615a"))
+	var top := p+UP*.409
 	for j in 2:
 		var mid := top+Vector3.RIGHT*(j-.5)*.15
 		var x := Vector3.RIGHT*.047
@@ -406,11 +406,13 @@ func _industry():
 				start=end
 	for p in [Service.MAIN[1][0],Service.MAIN[1][-1],Service.MAIN[2][0],Service.MAIN[2][-1]]:
 		_seal(at(p,0.))
+	b.sleeve(at(Service.MAIN[1][-1],0.),at(Service.MAIN[2][0],0.),c("76695a"),teal)
 	# Buried sleeve under the meter platform. The vertical take-off runs
 	# down to the coast. A small branch supplies the repair shop.
 	_seal(Vector3(6.09,0,8.15))
 	_run(Vector3(-4.9,.225,13.27),Vector3(-4.93,.225,11.04),.094,teal)
 	_run(Vector3(-6.02,.225,13.27),Vector3(-6.09,.226,14.95),.11,teal)
+	_seal(Vector3(-6.09,0,14.95))
 	_handwheel(Vector3(-6.02,.225,13.27),.208)
 	_run(Vector3(-21.09,.225,6.67),Vector3(-21.07,.225,5.43),.11,teal)
 	_run(Vector3(-21.07,.225,5.43),Vector3(-22.25,.225,5.45),.11,teal)

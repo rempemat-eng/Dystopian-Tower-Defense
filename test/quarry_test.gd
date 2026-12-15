@@ -160,6 +160,9 @@ func _run():
 	var q:=Quarry.new(map)
 	root.add_child(q)
 	var rock:=q.get_node("ChalkAndSteel") as MeshInstance3D
+	var data:=rock.mesh.surface_get_arrays(0)
+	for point in [Vector3(16.157,.006,12.14),Vector3(8.04,.006,13.72)]:
+		_check(_paint(data,point,.28,Quarry.VERDIGRIS),"Inspection cover below the rail crossing at "+str(point))
 	_check(_covers(rock.mesh,map),"A single unbroken lane on both grades and after the merge")
 	for model in q.find_children("*","MeshInstance3D",true,false):
 		_check(_valid(model.mesh),"%s has finite non-degenerate triangles" % model.name)

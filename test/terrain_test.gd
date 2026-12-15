@@ -47,6 +47,15 @@ func _run():
 			finite=false
 			break
 	_check(finite,"Baked surface has no invalid coordinates")
+	var east:Vector2=Terrain.Service.MAIN[1][-1]
+	var west:Vector2=Terrain.Service.MAIN[2][0]
+	for box_at:Vector2 in [east,west]:
+		_check(not Terrain.Service.near(box_at,Terrain.Service.WASH,.92),"Access box rests on the dry bank")
+	var plates:=0
+	for point in vertices:
+		if absf(point.y-.006)<.0001 and point.x>west.x and point.x<east.x and absf(point.z-east.y)<.07:
+			plates+=1
+	_check(plates==6*ceili(east.distance_to(west)/.48),"A marked cover for every panel under the wash")
 	_check(field._earth(Map.LAKE).get_luminance()>field._earth(Vector2(-18,-11)).get_luminance(),"Pale salt against a darker rim")
 	var again := Terrain.new()
 	root.add_child(again)

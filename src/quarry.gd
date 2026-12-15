@@ -1351,9 +1351,11 @@ func _water_and_power():
 	b.supply(Vector3(16.2,.494,-2.33),Vector3(16.157,.302,10.56),.123,-.054)
 	b.pipe(Vector3(16.157,.302,10.56),Vector3(16.157,-.061,10.56),.147,IRON)
 	b.pipe(Vector3(16.157,-.061,13.72),Vector3(16.157,.302,13.72),.147,IRON)
+	b.sleeve(Vector3(16.157,0,10.56),Vector3(16.157,0,13.72),TIN,VERDIGRIS)
 	# The main changes sides of the turnout in a second buried sleeve.
 	var west:=Vector3(5.39,.339,13.72)
 	var east:=Vector3(10.69,.33,13.72)
+	b.sleeve(west,east,TIN,VERDIGRIS)
 	b.supply(Vector3(16.157,.302,13.72),east,.137,-.053)
 	b.supply(west,Vector3(-24.887,.359,13.72),.137,-.053)
 	for elbow_end:Vector3 in [west,east]:

@@ -47,6 +47,24 @@ func beam(a:Vector3,b:Vector3,w:float,d:float,c:Color):
 	cap(low,c)
 	cap(high,c)
 
+# Traffic and floodwater run over the buried pipe. A flush strip of
+# inspection plates ties the two risers together below the ballast.
+func sleeve(a:Vector3,end:Vector3,iron:Color,paint:Color):
+	a.y=.002
+	end.y=.002
+	var axis:=a.direction_to(end)
+	var n:=axis.cross(Y)
+	var panels:=ceili(a.distance_to(end)/.48)
+	line(a,end,.517,iron.darkened(.33))
+	for i in panels:
+		var left:=a.lerp(end,i/float(panels))+axis*.012+Y*.002
+		var right:=a.lerp(end,(i+1.)/panels)-axis*.012+Y*.002
+		line(left,right,.49,iron.lightened(.034*(i%3)))
+		line(left+Y*.002,right+Y*.002,.12,paint)
+		for side:float in [-1.,1.]:
+			var lug:=left+n*.171*side+Y*.002
+			line(lug+axis*.034,lug+axis*.11,.042,iron.darkened(.46))
+
 func pool(p:Vector3,r:Vector2,c:Color):
 	var rays := ring(p.x,p.y,p.z,r.x,r.y,16)
 	for i in rays.size():

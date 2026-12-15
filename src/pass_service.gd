@@ -34,8 +34,9 @@ const MAIN := [
 	# Pressure branch to ticket desk. Both ends of the buried sections
 	# have access plates. There is no line across the live road surface.
 	[Vector2(6.1,5.01),Vector2(6.08,8.16),Vector2(7.26,8.14)],
-	[Vector2(6.09,11.62),Vector2(6.04,13.27),Vector2(-13.37,13.27)],
-	[Vector2(-15.42,13.27),Vector2(-21.09,13.27),Vector2(-21.15,10.06)],
+	# Set both access boxes on dry banks outside the flash channel.
+	[Vector2(6.09,11.62),Vector2(6.04,13.27),Vector2(-12.03,13.27)],
+	[Vector2(-14.36,13.27),Vector2(-21.09,13.27),Vector2(-21.15,10.06)],
 	[Vector2(6.08,5.),Vector2(9.91,4.68)],
 	[Vector2(20.31,-.86),Vector2(19.83,1.63),Vector2(18.41,2.86)]
 ]
