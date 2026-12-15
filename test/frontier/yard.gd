@@ -99,6 +99,19 @@ var grid:=PackedStringArray()
 var line_home:=Callable()
 var line_result:=Callable()
 var back:=false
+const Relief=preload("res://test/frontier/relief/duty.gd")
+var relief:=false
+var relief_fittings=preload("res://test/frontier/relief/works.gd").new()
+
+func contract_title()->String:
+	if relief:return "Second call"
+	return "Back shift" if back else Books.TERMS[contract]
+
+func dispatch_note()->String:
+	if relief:return Relief.LESSONS[g.map.id][g.wave-1]
+	if back:return Duty.LESSONS[g.map.id][g.wave-1]
+	return instructions(g)
+
 var fittings=preload("res://test/frontier/return/works.gd").new()
 var contract:=0
 var preset:=2
@@ -186,6 +199,11 @@ func _boot():
 					rigs.render_target_update_mode=SubViewport.UPDATE_ONCE
 					await shot(["Standard","Overhead","Low"][setting]+".png",true)
 				folder=prior
+		elif "--second-proof" in OS.get_cmdline_user_args():
+			if not await preload("res://test/frontier/relief/photos.gd").run(self):
+				push_error("Missing Second call crew")
+				quit(1)
+				return
 		elif "--back-proof" in OS.get_cmdline_user_args():
 			if not await preload("res://test/frontier/return/photos.gd").run(self):
 				push_error("Missing contract crew")
@@ -207,8 +225,10 @@ func _size():
 
 func _reset():
 	fittings.reset()
+	relief_fittings.reset()
 	g=make_game()
-	if back:Duty.commission(g)
+	if relief:Relief.commission(g)
+	elif back:Duty.commission(g)
 	Books.start(g,contract)
 	announcement=0.
 	receipt=0
@@ -308,7 +328,8 @@ func show_step(dt:float):
 	rigs.scenery.sync_local(g,elapsed)
 	if rigs.climate!="":Stage.Issue.furnish(rigs,g,preset)
 	g.events.clear()
-	if back:fittings.sync(rigs.world,g,elapsed,preset)
+	if relief:relief_fittings.sync(rigs.world,g,elapsed,preset)
+	elif back:fittings.sync(rigs.world,g,elapsed,preset)
 	rigs.survey(g.tower_at(selected),false)
 	update_survey()
 	board.queue_redraw()
@@ -332,7 +353,8 @@ func update_survey():
 	var valid:=not job.is_empty() and not refusal(point)
 	var standard:=job in Game.TYPES
 	rigs.preview(job if standard else "",at,valid,g.comb_site(at) if job=="comb" else {})
-	rigs.mark_post(fittings if job in Duty.EXTRA else rigs.scenery,g.map,"" if standard else job,at,valid)
+	var shop=relief_fittings if job in Relief.EXTRA else (fittings if job in Duty.EXTRA else rigs.scenery)
+	rigs.mark_post(shop,g.map,"" if standard else job,at,valid)
 
 func say(msg:String):
 	note=msg
@@ -404,16 +426,17 @@ func key(code:int):
 			sound("won")
 		return
 	if code==KEY_N and not g.map.id in Duty.LESSONS:return
-	if code in [KEY_D,KEY_C,KEY_N] and g.phase=="build" and g.wave==1:
+	if code in [KEY_D,KEY_C,KEY_N,KEY_K] and g.phase=="build" and g.wave==1:
 		if g.ledger.spent or g.ledger.sales:
 			say("Pause and restart to change the contract")
 			return
 		if code==KEY_D:difficulty=(difficulty+1)%3
-		elif code==KEY_N:
-			back=not back
+		elif code==KEY_N or code==KEY_K:
+			back=code==KEY_N and not back
+			relief=code==KEY_K and not relief
 			contract=0
-		elif back:
-			say("Press N for a full shift before choosing a contract")
+		elif back or relief:
+			say("Press "+("K" if relief else "N")+" for a full shift before choosing a contract")
 			return
 		else:contract=(contract+1)%3
 		challenge=contract==1
@@ -442,7 +465,7 @@ func key(code:int):
 			if g.repair():
 				say("Depot refilled    /    +1 "+unit())
 				sound("build")
-			else:say("No repair window on a four-wave shift" if back else "Repairs from wave 7 while short of "+unit())
+			else:say("No repair window on a four-wave shift" if back or relief else "Repairs from wave 7 while short of "+unit())
 		KEY_F:action(g)
 		KEY_W:
 			_cancel()
@@ -547,7 +570,7 @@ static func valve_tag(job:String)->String:
 
 func pending_order()->String:
 	# A brief chance to interrupt a machine takes precedence over routine receipts.
-	if g.phase=="wave" and not back:
+	if g.phase=="wave" and not (back or relief):
 		for cab in g.enemies:
 			if cab.get("valve",0.)>0. or (cab.type=="shop" and cab.get("warning",0.)>0.):
 				return instructions(g)
@@ -576,6 +599,9 @@ func draw_hud():
 		if urgent>0.:marker+="  %.1f"%urgent
 		elif e.get("cover",0.)>0.:marker="FELT"
 		elif e.get("bolt",0.)>0.:marker="SPRINT"
+		elif e.type=="bladder" and e.get("unfolded",false):marker="−4"
+		elif e.get("shielded",false):marker="HULL"
+		elif e.type=="sled" and e.speed>7.:marker="SKATE"
 		if marker:
 			board.slab(Rect2(p.x-34,p.y-23,68,18),board.WELL,3)
 			board.label(p.x-34,p.y-9,marker,15,Rust if urgent else Ochre,68)
@@ -589,7 +615,7 @@ func draw_hud():
 		board.draw_rect(Rect2(p-Vector2(4,16),Vector2(37,20)),Ink)
 		label(p.x,p.y,"+%d"%w.value,17,Ochre)
 	var selected_post:=g.tower_at(selected)
-	var message:String=Duty.LESSONS[g.map.id][g.wave-1] if back else instructions(g)
+	var message:String=dispatch_note()
 	if chosen and chosen!="spill":
 		var pos:Vector2=rigs.scenery.marked_foot(Map.ground(cursor))
 		var spec:=g.tower_spec(chosen)
@@ -622,17 +648,21 @@ func draw_hud():
 	if not live:board.snap_counters()
 	board.top_bar()
 	board.dock()
-	var grade:String=Books.MODES[difficulty]+"    /    "+("Back shift" if back else Books.TERMS[contract])
+	var grade:String=Books.MODES[difficulty]+"    /    "+contract_title()
 	var cue:=elapsed-last_cue if last_cue>=0. else 2.
 	var initial:bool=g.phase=="build" and g.wave==1 and not g.ledger.spent and not g.ledger.sales
 	button(LOCAL_TOOL,KEY_F,"F    "+local_status(g),Jade,true)
 	if g.phase=="build" and not chosen and not selected_post:
-		var road_text:String=Duty.LESSONS[g.map.id][g.wave-1] if back else instructions(g)
+		var road_text:String=dispatch_note()
 		if initial:
 			button(Rect2(270,53,123,33),KEY_D,"D   "+Books.MODES[difficulty],Paper)
-			if not back:button(Rect2(400,53,135,33),KEY_C,"C   "+Books.TERMS[contract],Ochre)
-			if g.map.id in Duty.LESSONS:
-				button(Rect2(1040,53,226,33),KEY_N,"N    Full shift" if back else "N    Back shift   /   4 waves",Jade)
+			if not (back or relief):button(Rect2(400,53,135,33),KEY_C,"C   "+Books.TERMS[contract],Ochre)
+			if g.map.id in Duty.LESSONS and not relief:
+				button(Rect2(1036,53,112,33),KEY_N,"N   Full shift" if back else "N   Back shift",Jade,back)
+			if not back:
+				var all_room:=relief or not g.map.id in Duty.LESSONS
+				button(Rect2(1036 if all_room else 1152,53,230 if all_room else 117,33),KEY_K,
+					"K   Return to full duty" if relief else ("K   Second call   /   4 waves" if all_room else "K  Second call"),Jade,relief)
 			if challenge:road_text="Dry shift. No Spillway for all ten waves. Guard the "+unit()+" supply."
 			elif extra_time:road_text="Overtime. Hold out as long as you can. Pause between waves to stand down."
 			message="Hold the "+unit()+" for %d waves. Each arrival takes some. At zero you lose."%g.waves.size()
@@ -640,7 +670,7 @@ func draw_hud():
 		if g.wave>=Game.REPAIR_WAVE and g.repairs<g.repair_limit():
 			button(Rect2(1063,53,202,33),KEY_J,"J   +1 %s    −%d"%[unit(),g.repair_cost()],Jade)
 		if announcement<=0.:
-			var x:=545 if initial else (465 if g.yard_ready() else 270)
+			var x:=(404 if back or relief else 545) if initial else (465 if g.yard_ready() else 270)
 			var span:=minf((1030 if initial else 1053)-x,Face.get_string_size(road_text,HORIZONTAL_ALIGNMENT_LEFT,-1,18).x+22.)
 			board.slab(Rect2(x,53,span,32),board.WELL)
 			label(x+10,75,road_text,18,Paper,span-20)
@@ -681,10 +711,11 @@ func panel():
 
 		button(Rect2(970,562,132,41),KEY_H,"H   Close",Ochre)
 		var salvage:="Click wrecks for scrap." if "winch" not in g.tower_types() else "Click wrecks or press R on a Tow hook to reel them in."
-		label(178,169,("Hold four waves." if back else "Hold ten waves.")+" Each arrival costs "+unit()+". "+salvage+" Del sells the selected post.",21,Jade,913)
+		label(178,169,("Hold four waves." if back or relief else "Hold ten waves.")+" Each arrival costs "+unit()+". "+salvage+" Del sells the selected post.",21,Jade,913)
 		var y:=206
 		var pages:=entries()
-		if back:pages.merge(Duty.CARDS[g.map.id])
+		if relief:pages.merge(Relief.CARDS[g.map.id])
+		elif back:pages.merge(Duty.CARDS[g.map.id])
 		var pitch:=mini(36,roundi(308./pages.size()))
 		for name_ in pages:
 			label(178,y,name_,20,Ochre,160)
@@ -692,7 +723,7 @@ func panel():
 			y+=pitch
 		label(178,520,"Stars     /     Hold the tank     ·     Keep %d %s     ·     %s"%[g.map.star_water,unit(),g.map.objective.to_lower()],20,Jade)
 		var spill_hint:="Dry shift    No Spillway" if challenge else "W    Spill on a road once per wave"
-		var repairs:="" if back else "       J    Buy "+unit()+" from wave 7"
+		var repairs:="" if back or relief else "       J    Buy "+unit()+" from wave 7"
 		label(178,559,spill_hint+"       V    Collect between waves"+repairs+"       Tab    Change target",19,Paper,919)
 		label(178,588,"G    Graphics      T    Tilt      M    Audio      P    Pause      X    Speed      F    Local equipment      Esc    Cancel",19,Paper,760)
 		return
@@ -700,7 +731,7 @@ func panel():
 	var title:="PAUSED" if hold else ("DEPOT HELD" if g.water else "DEPOT DRY")
 	if g.overtime and g.phase=="won":title="STOOD DOWN"
 	board._fascia(Rect2(313,185,654,350),title,g.map.title.to_upper(),board.RUST if not g.water else board.IVORY)
-	label(353,287,"%s    /    %s    /    Wave %02d    /    %d %s"%["Back shift" if back else Books.TERMS[contract],Books.MODES[difficulty],g.wave,g.water,unit()],22,Jade)
+	label(353,287,"%s    /    %s    /    Wave %02d    /    %d %s"%[contract_title(),Books.MODES[difficulty],g.wave,g.water,unit()],22,Jade)
 	if hold:
 		button(Rect2(353,318,170,44),KEY_G,"G  "+["Low","Medium","High"][preset],Ochre)
 		button(Rect2(533,318,191,44),KEY_T,"T  "+["Standard","Overhead","Low"][tilt])

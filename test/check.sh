@@ -151,6 +151,12 @@ if [[ "${INLAND:-0}" == 1 ]]; then
     run_suite test/frontier/west_polish_test.gd
     run_godot -s test/frontier/canal/gauge.gd
     grep -E '^Ropewalk gauge: 0 failed$' "$log"
+    run_suite test/frontier/relief/rules_test.gd
+    run_suite test/frontier/relief/art/rigs_test.gd
+    run_suite test/frontier/relief/desk_test.gd
+    run_godot -s test/frontier/relief/runs.gd
+    [[ $(grep -c '^RESULT ' "$log") == 24 ]]
+    echo 'Twenty-four Second call orders complete'
     run_suite test/frontier/return/rules_test.gd
     run_godot -s test/frontier/return/runs.gd
     [[ $(grep -c '^RESULT ' "$log") == 12 ]]

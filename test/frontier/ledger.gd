@@ -8,10 +8,10 @@ var last_hover:={}
 const KEYS:={"speed":KEY_X,"sound":KEY_M,"help":KEY_H,"pause":KEY_P,
 	"spill":KEY_W,"launch":KEY_SPACE,"ledger":KEY_L,"priority":KEY_TAB,
 	"upgrade":KEY_Q,"alternate":KEY_E,"reel":KEY_R,"sell":KEY_DELETE,"close":KEY_ESCAPE}
-const SIGNS:={"TOLL":"DREDGE","CHAIN TRACTOR":"CHAIN","LOCK DREDGER":"DREDGE","COVERED DRAY":"DRAY",
+const SIGNS:={"SKIN CART":"SKIN","ICE RUNNER":"SLED","PONTOON VAN":"RAFT","TOLL":"DREDGE","CHAIN TRACTOR":"CHAIN","LOCK DREDGER":"DREDGE","COVERED DRAY":"DRAY",
 	"BREAKDOWN VAN":"REPAIR","FELT PRESS":"PRESS","PINCH CAB":"PINCH","FELT CARRIER":"FELT",
 	"SERVICE VAN":"SERVICE","TRAVELLING BOILER":"BOILER","SLING CARRIER":"SLING","FLOATING WORKSHOP":"SHOP"}
-const TRADES:={"gang":"Cut","bell":"Relay","sorter":"Peel","block":"Brake","condenser":"Cool","scale":"Weigh"}
+const TRADES:={"decant":"Bleed","grit":"Grit","capstan":"Moor","gang":"Cut","bell":"Relay","sorter":"Peel","block":"Brake","condenser":"Cool","scale":"Weigh"}
 
 func _unit()->String:return driver.unit()
 func _stock()->String:return "DIESEL" if game.reserve_id=="fuel" else super._stock()
@@ -64,7 +64,7 @@ func label(x,y,s,size,color=PAPER,width=-1,f=font):
 	super.label(x,y,s,size,color,width,f)
 
 func _register_icon(cell:int,center:Vector2,span:int,opacity:=1.):
-	if _cargo not in ["chain","dredger","dray","service","press","pinch","carrier","flush","boiler","sling","shop"]:
+	if _cargo not in ["bladder","sled","raft","chain","dredger","dray","service","press","pinch","carrier","flush","boiler","sling","shop"]:
 		super._register_icon(cell,center,span,opacity)
 		return
 	glyph(_cargo,center,span,opacity)
@@ -76,9 +76,22 @@ func glyph(kind:String,p:Vector2,span:float,alpha:=1.):
 	var dark:=Color(WELL,alpha)
 	draw_set_transform_matrix(_zone*Transform2D(0,Vector2.ONE*span/32.,0,p.round()))
 	match kind:
-		"gang","sorter","block","bell","scale","condenser":
+		"gang","sorter","block","bell","scale","condenser","decant","grit","capstan":
 			box(-14,10,28,2,ink)
 			match kind:
+				"decant":
+					box(-9,-9,3,19,ink)
+					box(6,-9,3,19,ink)
+					box(-12,-12,24,4,ink)
+					draw_line(Vector2(0,-9),Vector2(0,0),trim,3,true)
+					draw_arc(Vector2(0,0),4,0,PI,12,trim,2.,true)
+				"grit":
+					draw_colored_polygon([Vector2(-12,-11),Vector2(12,-11),Vector2(4,1),Vector2(-4,1)],ink)
+					for x in [-7,0,7]:box(x-1,4,3,3,trim)
+				"capstan":
+					box(-6,-12,12,21,ink)
+					for y in [-11,-3,2,7]:box(-10,y,20,2,trim)
+					draw_line(Vector2(6,-4),Vector2(15,4),trim,2.,true)
 				"gang":
 					box(-13,-12,3,23,ink)
 					box(-11,-12,24,3,ink)
@@ -114,6 +127,15 @@ func glyph(kind:String,p:Vector2,span:float,alpha:=1.):
 			for x in [-9,9]:draw_circle(Vector2(x,8),3,ink,true,-1,true)
 			slab(Rect2(7,-4,8,7),ink,2)
 			match kind:
+				"bladder":
+					slab(Rect2(-14,-8,19,11),trim,4)
+					for x in [-10,0]:box(x,-8,2,11,dark)
+				"sled":
+					draw_polyline([Vector2(-14,-2),Vector2(-9,-9),Vector2(2,-9),Vector2(9,-2)],ink,3.,true)
+					draw_polyline([Vector2(-15,10),Vector2(12,10),Vector2(16,6)],trim,2.,true)
+				"raft":
+					slab(Rect2(-11,-9,15,10),ink,2)
+					slab(Rect2(-16,1,32,6),trim,3)
 				"pinch":
 					box(-8,-3,10,6,trim)
 					draw_line(Vector2(4,4),Vector2(1,-7),ink,2.4,true)
