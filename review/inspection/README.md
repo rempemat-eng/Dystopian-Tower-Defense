@@ -1,6 +1,6 @@
 # Dustline · Fleet, crews and road inspection
 
-[Latest map comparisons](finish/) · [Pump repairs](crossing/) · [Hidden faces](FixedCaps.md)
+[Latest overlap audit and 18 images](overlap/) · [Surface comparisons](finish/) · [Pump repairs](crossing/) · [Hidden faces](FixedCaps.md)
 
 [Convoy](fleet/) · [All 50 crew builds](crews/) · [Campaign maps](roads/) · [Trial yards and local crews](works/)
 
@@ -22,7 +22,7 @@ Hold the pointer over a vehicle for a moment. The strip above the dock shows rem
 
 ## Where to look
 
-[Deadwater Pass](../roll/maps/deadwater/Fit.png) has clearer grass around four crew sites. On [Limekiln Cut](../roll/maps/limekiln/Fit.png) the west main now clears a suggested foundation. [Salt Exchange](../roll/maps/salt/Fit.png) passed the crossing and footing checks without a scenery change. At [Low Tide Works](roads/) all six pump walks have access to the quay. The Fit views are location references from the previous fleet pass. Use the paired pump landing frames for the changes.
+[Deadwater Pass](../roll/maps/deadwater/Fit.png) has clearer grass around four crew sites. On [Limekiln Cut](../roll/maps/limekiln/Fit.png) the west main now clears a suggested foundation. [Salt Exchange](../roll/maps/salt/Fit.png) passed the initial crossing and footing checks. The [later machinery sweep](overlap/Salt.md) found and repaired additional conflicts. At [Low Tide Works](roads/) all six pump walks have access to the quay. The Fit views are location references from the previous fleet pass. Use the paired pump landing frames for the changes.
 
 The four source-only stops stay outside campaign saves and the Mac export. The [yard report](works/) covers Ropewalk's displaced carts, the Rag mill blinds, the raised ferry on Dry Dock 12 and stock loss on The thaw line. The optional Dry Road roster still requires its switch in Settings.
 
