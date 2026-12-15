@@ -439,6 +439,13 @@ func _process(delta):
 	overlay.track_cab(game,inspected,delta)
 	overlay.refresh()
 	overlay.fold(delta)
+	# The zoom button and planning overlays live outside the desk.
+	# Edge calls and moving dust must stay readable during a dispatch.
+	var alpha:=overlay.self_modulate.a
+	var planning:bool=game.phase=="build"
+	navigation.self_modulate.a=alpha if planning or navigation.calls.is_empty() else 1.
+	ground.self_modulate.a=alpha if planning else 1.
+	wind.self_modulate.a=alpha if planning else 1.
 	if playing or tilted or _last_modal!=modal:
 		tutor.queue_redraw()
 		if chosen!="" and modal=="" and on_board(cursor) and (dragging or not wreck_at(cursor)):

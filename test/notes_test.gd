@@ -13,7 +13,7 @@ func check(ok:bool,detail:String):
 
 func _initialize():
 	for game in [G.new(2),preload("res://test/frontier/dock/definition.gd").make()]:
-		check(Notes.numbered(game),"Crew requires a footing")
+		check(Notes.numbered(game) and Notes.order(game)=="Choose a numbered pad","Crew requires a footing and the prompt names it")
 		for tilt in Map.TILTS:
 			Map.pitch=tilt
 			for mag in [1.,1.65,3.]:
@@ -33,7 +33,7 @@ func _initialize():
 		Map.pitch=Map.PITCH
 	for i in [0,1,3]:
 		var g:=G.new(i)
-		check(not Notes.numbered(g),"Do not restrict free placement")
+		check(not Notes.numbered(g) and Notes.order(g)=="Choose a chalk mark","Free ground has a different order")
 		for q:Vector2 in g.map.sites:
 			var p:=Map.screen(q)+Vector2(7,-22)
 			check(Map.ground(p)==Notes.foot(g,p),"Unconstrained placement preserved")

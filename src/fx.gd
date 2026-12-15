@@ -282,7 +282,7 @@ func _draw() -> void:
 	_particles = 0
 	_surface(game.map.palette)
 	_survey(game)
-	if game.phase=="build" and game.wave==1 and not app.chosen and app.selected<0:
+	if game.phase=="build" and game.wave==1 and not app.chosen and app.selected<0 and (not app.get("overlay") or app.overlay.self_modulate.a>.05):
 		GatePaint.show(self,game,time,true)
 	_depot(game)
 	# The tank is a physical sign. Reserve its screen footprint before
@@ -1535,7 +1535,7 @@ func _reward(fx: Dictionary) -> void:
 			width = 124 if fx.kind=="theft" else 74
 			tint = LIGHT if fx.kind=="drop" else EMBER
 		"spill":
-			label = "-%d "%fx.value+Reserve.short_name(app.game.reserve_id) if fx.value else "FREE"
+			label = "−%d "%fx.value+Reserve.short_name(app.game.reserve_id) if fx.value else "FREE"
 			width = 80
 			tint = FOAM
 		"leak":

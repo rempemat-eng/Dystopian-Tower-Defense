@@ -42,6 +42,9 @@ static func pad_box(at:Vector2)->Rect2:
 static func numbered(g)->bool:
 	return g.map.equipment.has("piled") or g.map.equipment.has("numbered")
 
+static func order(g)->String:
+	return "Choose a numbered pad" if numbered(g) else "Choose a chalk mark"
+
 static func occupied(g,at:Vector2)->bool:
 	for post in g.towers:
 		if at.is_equal_approx(Vector2(post.x,post.z)):return true

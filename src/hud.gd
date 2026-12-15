@@ -68,6 +68,7 @@ func fold(dt:float):
 		if quiet.idle:quiet.wake(self)
 		return
 	var needed:bool=app.modal!="" or app.lesson!="" or app.tutor.practicing() or app.chosen!="" or app.selected>=0 or app.dragging or app.spilling or app.aiming or app.lifting
+	needed=needed or app.navigation._frame.has_point(app.cursor) or (app.game.fan and app.wind.hit(app.cursor))
 	needed=needed or _loss_left>0. or app.wave_intro>0. or app.wave_clear>0. or app.duration>0. or cab_hint!="" or app.game.water!=_target.x
 	needed=needed or (alarm.cue!="" and (alarm.cue!="tide" or (app.game.phase=="wave" and alarm.left<=4))) or quiet.danger(app.game)
 	quiet.step(self,dt,true,app.cursor,ui_zoom(),needed)
@@ -1572,7 +1573,10 @@ func hint():
 		var point:=Notes.foot(game,app.cursor-app.layer.position)
 		var reason:String=game.site_reason(point,app.chosen)
 		if reason:
-			msg=reason+"    /    Choose a chalk mark"
+			# The specific refusal is beside the cursor. Keep the order
+			# and price on the desk instead of repeating the refusal.
+			var offer:Dictionary=game.tower_spec(app.chosen)
+			msg="%s    /    %d scrap    /    %s    •    Esc to cancel"%[offer.name,offer.cost,Notes.order(game)]
 			tint=ORANGE
 		else:
 			var spec:Dictionary=game.tower_spec(app.chosen)
@@ -1775,7 +1779,7 @@ func guide():
 		else:portrait(vehicle_slot(spec),196,y,step-1)
 		var heading:=vehicle_name(spec).to_upper()
 		label(270,y+23,heading,19,ICE if spec.type=="kite" else GOLD)
-		label(525,y+23,"-%d "%arrival_load(spec)+_stock(),15,SUB,108)
+		label(525,y+23,"−%d "%arrival_load(spec)+_stock(),15,SUB,108)
 		label(270,y+44,note,fit_size(note,book,17,373),PAPER,-1,book)
 		if spec.type=="boss" and step==66: label(270,y+63,"Wrecks refill 4 one-hit plates. Spillway stops rams.",16,SUB,-1,book)
 	var y:=143

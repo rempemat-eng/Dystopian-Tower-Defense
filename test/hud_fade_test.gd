@@ -68,6 +68,12 @@ func run():
 			for i in 20:ui.fold(.1)
 			check(ui.self_modulate.a==1.,"Never fade a hovered control")
 	wait_for_bars()
+	app._process(.02)
+	check(app.navigation.self_modulate.a==0. and app.ground.self_modulate.a==0. and app.wind.self_modulate.a==0.,"Zoom and planning marks leave a clean board")
+	app.cursor=app.navigation._frame.get_center()
+	app._process(.02)
+	check(app.navigation.self_modulate.a==1.,"Zoom rocker wakes on hover at every screen position")
+	wait_for_bars()
 	key(KEY_SHIFT)
 	check(ui.self_modulate.a==1.,"A key wakes the HUD")
 	app.chosen="repeater"
