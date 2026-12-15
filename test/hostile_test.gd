@@ -80,14 +80,20 @@ func corrupt():
 	g.water -= 1
 	g.rules.escaped = 1
 	check(Profile._decode(Profile._encode(g)) == null, "A Tender costs two water, even after Continue")
-	# Old profiles have wins but no seen_intro. The title still shows CAMPAIGN.
+	# Old profiles have wins but no seen_intro. The primary action is still the regional map.
 	write_profile({"version": 3, "records": [[null, {"wins": 1, "stars": 2, "best_water": 17}]]})
 
 
 func rapid_input():
 	check(app.profile.total_stars() == 2 and not app.has_save, "Migrate stars without a checkpoint")
+	app.profile_path = "" # The line must not open the player's production book.
 	key(KEY_ENTER)
-	check(app.modal == "route", "Enter must match the title action for a returning player")
+	await process_frame
+	await process_frame
+	check(app.regional and not app.regional.direct and app.regional.desk.visible, "Enter opens the regional map for a returning player")
+	app.regional.desk.request.emit("classic")
+	app.profile_path = path
+	check(app.modal == "route", "A migrated player can still access the Classic campaign")
 	app.new_run()
 	await redraw()
 	mouse(app.overlay.controls.repeater.get_center(), true)

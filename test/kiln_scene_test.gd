@@ -56,7 +56,11 @@ func run():
 	for i in 4: await process_frame
 	app = current_scene
 	app.set_process(false)
-	tap(center("route"))
+	tap(center("regional"))
+	await process_frame
+	await process_frame
+	check(app.regional and app.regional.desk.visible,"The line includes a way back to Classic")
+	app.regional.desk.request.emit("classic")
 	await refresh()
 	tap(center("stop1"))
 	await refresh()
