@@ -30,6 +30,10 @@ Key **6** hires a Condenser for 69 scrap. Each branch costs 57 to fit and 83 to 
 
 The three duty stars reward holding the yard, keeping at least ten oil and preventing three Service van purges. **Dry shift** locks the Spillway. **Overtime** brings a new boiler every fifth extra wave. Pause between waves and press O to stand down. Both contracts are unranked.
 
+## Review controls
+
+Press **T** to cycle the three fixed tilts and **G** to compare graphics presets. **X** switches between normal and double speed. The four images above come from Standard duty at 1920 × 1080. The VENT and THAW frames catch real countdowns before a player response.
+
 ## Evidence
 
 [Measured shifts and purchase orders](Balance.md) cover three difficulty settings. [Logic views](../../logic/thaw/) show a working final convoy. The rule checks cover valve timing, legal ground, lane rejoining, salvage pricing, contract resets and campaign isolation. The fittings check covers clearances, axles, charge marks, windows, pump animation and reset on all three quality tiers.

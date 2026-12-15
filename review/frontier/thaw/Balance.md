@@ -97,7 +97,7 @@ On Standard Overtime the crew took another five waves and stood down after the s
 
 ### Variants rejected during tuning
 
-* A longer escort after the boiler took three more units from the Standard Steady return defence. On Drought, both Steady return and Two pits still finished full. Adding a dozen cabs to a long wave failed to change the decision.
+* A longer escort after the boiler took three more units from the Standard Steady return defence. On Drought, both Steady return and Two pits still finished full. Adding thirteen cabs to a long wave failed to change the decision.
 * A Bowser leading paired Service vans every other wave from four to ten paid for still more upgrades. Steady return finished full on both modes.
 * Substituting a paired Service van for the first Bowser on waves three through ten still left Steady return full on both modes, with less salvage and a more repetitive opening.
 
