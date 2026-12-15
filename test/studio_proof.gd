@@ -149,6 +149,12 @@ func capture(id:int,j:int)->bool:
 	var sample:=booth.get_texture().get_image()
 	sample.convert(Image.FORMAT_RGB8)
 	if sample.get_size()!=studio_size:return false
+	var folder:=OS.get_environment("CREW_MASKS")
+	if not folder.is_empty():
+		var out:=FileAccess.open(folder.path_join("%02d-%d.rgb"%[id,j]),FileAccess.WRITE)
+		if not out:return false
+		out.store_buffer(sample.get_data())
+		out.close()
 	if not shots.has(id):shots[id]=[]
 	shots[id].append(sample)
 	await process_frame
@@ -237,16 +243,18 @@ func play():
 	app.new_run()
 	app.overlay.hide()
 	app.navigation.hide()
+	root.size=SIZES[0]
+	await process_frame
 	app._apply_graphics()
 	app.surveyor.goto(Vector2.ZERO,1.65)
 	for i in 12:app.surveyor.advance(.15)
 	app.rigs.set_view(1.65,app.surveyor.offset)
-	await process_frame
+	for i in 2:await process_frame
 	for id in work:
 		if not stage(CREWS[id-1]):return fail("Missing crew")
 		await RenderingServer.frame_post_draw
 		var image:=root.get_texture().get_image()
-		if image.get_size()!=SIZES[0] or app.rigs.size!=SIZES[0] or app.quality.tier!=2:return fail("Missing native play frame")
+		if image.get_size()!=SIZES[0] or app.rigs.size!=SIZES[0] or app.quality.tier!=2:return fail("Missing native play frame %s/%s tier %d"%[image.get_size(),app.rigs.size,app.quality.tier])
 		if not app.rigs.sun.shadow_enabled or app.rigs.msaa_3d!=Viewport.MSAA_4X:return fail("Missing High shadows or MSAA")
 		if not is_equal_approx(ROAD.magnification,1.65):return fail("Wrong play zoom")
 		live[id]=[]
@@ -261,8 +269,9 @@ func play():
 			crop.convert(Image.FORMAT_RGB8)
 			live[id].append(crop)
 		if not publish(id):return fail("Publish failed")
-		if id!=work.back():await process_frame
+		await process_frame
 	app.sound._music.stop()
+	return true
 
 func run():
 	var args:=OS.get_cmdline_user_args()
@@ -287,7 +296,7 @@ func run():
 				if shots[id].back().save_png(path)!=OK:return fail("Bad sample path")
 	if drawing and mode=="full":
 		await layout()
-		await play()
+		if not await play():return
 	else:letterbox.free()
 	print("Studio: %d checks, 0 failed"%checks)
 	quit()
