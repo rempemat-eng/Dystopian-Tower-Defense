@@ -1287,7 +1287,7 @@ func hint():
 		var t:Dictionary=game.tower_at(app.selected)
 		msg="T    /    "+priority_hint(t)+"First or last in line, strongest or weakest by remaining health."
 	elif key=="launch":
-		msg="Space    /    Wave %02d    •    %s"%[game.wave,forecast()]
+		msg=launch_hint(game)
 		if game.wrecks:
 			msg="Starting now discards %d scrap. Click each wreck to recover it first."%unclaimed_value()
 			tint=ORANGE
@@ -1379,8 +1379,18 @@ func opening_forecast()->String:
 
 func forecast(board=null)->String:
 	if board==null:board=game
-	# Preview the actual lead group including Drought reinforcements.
-	# The gauge carries the inspection date even when a wreck needs attention.
+	var note:=pressure(board)
+	return "%d inbound   /   %s   /   %s    •    %s"%[note.total,note.label,note.advice,_first_group(board)]
+
+func launch_hint(board)->String:
+	# The upper strip already gives the count and key threat. At the
+	# Works, the tide clock can take the place of the usual advice.
+	var line:="Space    /    Wave %02d    •    %s"%[board.wave,_first_group(board)]
+	if alarm.cue=="tide":line+="    •    "+str(pressure(board).advice)
+	return line
+
+func _first_group(board)->String:
+	# Include Drought reinforcements and grade assignments in both views.
 	var row:Dictionary=board.dispatch()
 	var first:String=row.formation.strip_edges().get_slice(" ",0)
 	var parts:=PackedStringArray()
@@ -1392,9 +1402,7 @@ func forecast(board=null)->String:
 			code=ch
 			count=0
 		count+=1
-	var note:=pressure(board)
-	var text:="%d inbound   /   %s   /   %s    •    First group    "%[note.total,note.label,note.advice]
-	text+="   ".join(parts)
+	var text:="First group    "+"   ".join(parts)
 	if row.has("grades"):
 		var ground:=[0,0]
 		for i in first.length():
