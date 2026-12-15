@@ -247,6 +247,11 @@ func _sign(p:Vector2,key:String,paint:Color):
 			for i in range(-1,2):
 				var q:=p+Vector2(i*7,0)
 				draw_line(q+Vector2(-2,8),q+Vector2(2,-8),paint,3,true)
+		"benchmark":
+			draw_arc(p+Vector2.DOWN*4,10,PI,TAU,20,paint,1.8,true)
+			draw_line(p+Vector2.DOWN*4,p+Vector2(5,-3),paint,2,true)
+			draw_circle(p+Vector2.DOWN*4,2,paint,true,-1,true)
+			box(p.x-10,p.y+8,20,2,paint)
 		"settings":
 			for i in 3:
 				var at:=p+Vector2(0,-7+7*i)
@@ -348,8 +353,8 @@ func title():
 		_enamel(Rect2(x,14,36,16),IRON,2)
 		for a in [6,30]:box(x+a,14,1,15,INK)
 	_wordmark()
-	var actions:=["route","play","help","settings","quit"]
-	var titles:=["CAMPAIGN","QUICK PLAY","FIELD GUIDE","SETTINGS","QUIT"]
+	var actions:=["route","play","help","settings","benchmark","quit"]
+	var titles:=["CAMPAIGN","QUICK PLAY","FIELD GUIDE","SETTINGS","BENCHMARK   /   3 MIN","QUIT"]
 	if app.prefs.dry_road:
 		actions.insert(2,"trial")
 		titles.insert(2,"THE DRY ROAD")

@@ -152,6 +152,13 @@ func _ready():
 			var scale_factor := minf(usable.size.x/1280.0,(usable.size.y-55)/720.0)
 			window.size = Vector2i(Vector2(1280,720)*scale_factor)
 			window.move_to_center()
+	_mount_shift()
+	_apply_settings(true)
+	show_title()
+
+# A one-off benchmark needs the same live effects, camera and controls,
+# without loading a profile or changing the size or mode of the window.
+func _mount_shift():
 	add_child(rigs)
 	rigs.sync(game,0)
 	layer.centered = false
@@ -169,8 +176,6 @@ func _ready():
 	add_child(tutor)
 	add_child(diagnostics)
 	get_window().size_changed.connect(_apply_graphics)
-	_apply_settings(true)
-	show_title()
 
 func _apply_settings(window_change:=false):
 	muted=prefs.muted
@@ -662,6 +667,10 @@ func action(key:String):
 		return
 	if key=="catalog" or (key=="help" and modal in ["menu","pause"]):
 		show_guide()
+		return
+	if modal=="menu" and key=="benchmark":
+		if process_mode!=Node.PROCESS_MODE_DISABLED:
+			load("res://src/benchmark.gd").new().open(self)
 		return
 	if modal=="menu" and key=="credits":
 		show_ending(not profile.seen_ending)
