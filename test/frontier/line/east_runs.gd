@@ -1,7 +1,9 @@
 extends SceneTree
 ## Full shifts with an empty training book. Buy against earned receipts.
 ## Command line filters: canal, mill, dock or thaw then mode 0..2 and
-## optional roster 0 or 1. Dry Dock also supports roster 2. Add "passive" to stand down during waves.
+## optional roster 0 or 1. Dry Dock also supports roster 2.
+## Use "swaps" alone to compare both replacement orders on the other
+## three roads. Add "passive" to the normal filters to stand down in waves.
 const Duty=preload("res://src/regional/line/east_duty.gd")
 const Route=preload("res://test/frontier/relief/order.gd").DESKS
 const Book=preload("res://src/regional/line/book.gd")
@@ -40,7 +42,7 @@ const LOCAL:={
 const NO_RATCHET:=["sight","scale","capstan","mortar","pitch","rack"]
 var invalid:=0
 
-func hire(g,sold:bool)->bool:
+func hire(g,next_watch:String)->bool:
 	var targets:={}
 	for row:Array in LOCAL[g.map.id]:
 		var p:Vector2=g.map.sites[row[0]]
@@ -50,7 +52,7 @@ func hire(g,sold:bool)->bool:
 				t=post
 				break
 		if row[1] is String:
-			var crew:String="pitch" if sold and row[1]=="repeater" else row[1]
+			var crew:String=next_watch if row[1]=="repeater" else row[1]
 			if not t and g.build(p,crew):return true
 			if not t:return false
 		else:
@@ -59,12 +61,25 @@ func hire(g,sold:bool)->bool:
 			if t.level<targets[row[0]]:return g.upgrade(t.id,row[1])
 	return false
 
-func run(site:String,mode:int,plan:int,active:bool):
+func run(site:String,mode:int,plan:int,active:bool,replace_with:=""):
 	var at:=Book.IDS.find(site)
 	var record:=Book.new(false)
 	for i in at:record.results[Book.IDS[i]]={"Standard":Vector2i(1,4)}
-	var sold:=plan==2
-	if plan>0 and not record.assign(at,NO_RATCHET if sold else SECOND[site]):
+	var sold:=plan==2 or not replace_with.is_empty()
+	var first_watch:="pitch" if replace_with=="pitch" else "sight"
+	var next_watch:="repeater"
+	var label:String=LABELS[site][plan]
+	var chosen:=record.loadout(at)
+	if sold:
+		next_watch="pitch" if first_watch=="sight" else "sight"
+		if plan==2:chosen=NO_RATCHET
+		else:
+			# Preserve the five non-starter jobs and their plot orders.
+			chosen.erase("repeater")
+			chosen.append("pitch")
+			label="Long sight first" if first_watch=="sight" else "Pitch pot first"
+	elif plan==1:chosen=SECOND[site]
+	if (sold or plan==1) and not record.assign(at,chosen):
 		push_error("Locked crew in "+site)
 		invalid+=1
 		return
@@ -82,7 +97,7 @@ func run(site:String,mode:int,plan:int,active:bool):
 	canal.queue=[["gang",1],["repeater",6],["sight",9],[1,0],[2,1],[1,0],[2,1],[3,1],[3,1],[4,0],[4,0],
 		["rack",7],[5,0],[5,0],["winch",2],[6,0],[6,0]]+Canal.EXTRA
 	var initial:int=g.scrap
-	if sold and (not g.sell(g.towers.front().id) or not g.build(g.map.sites[0],"sight")):
+	if sold and (not g.sell(g.towers.front().id) or not g.build(g.map.sites[0],first_watch)):
 		push_error("Starter sale or first replacement refused")
 		invalid+=1
 		return
@@ -91,7 +106,7 @@ func run(site:String,mode:int,plan:int,active:bool):
 	while g.phase=="build" and line.size()<10:
 		if active:g.clear_yard()
 		if plan==0 or sold:
-			while hire(g,sold):pass
+			while hire(g,next_watch):pass
 		else:
 			match site:
 				"canal":canal.buy(g)
@@ -126,13 +141,18 @@ func run(site:String,mode:int,plan:int,active:bool):
 			push_error("Unauthorised crew "+t.type)
 		crews.append(t.type.left(3)+str(t.level))
 	while line.size()<10:line.append("—")
-	print("| ",site," | ",Book.MODES[mode]," | ",LABELS[site][plan],("" if active else " passive")," | "," | ".join(line)," | ",g.phase," | ",roundi(time*.1)," |")
+	print("| ",site," | ",Book.MODES[mode]," | ",label,("" if active else " passive")," | "," | ".join(line)," | ",g.phase," | ",roundi(time*.1)," |")
 	if "detail" in OS.get_cmdline_user_args():print("Issued ",keys," / "," ".join(crews))
 	if active and g.phase!="won":invalid+=1
 
 func _initialize():
 	quit(1)
 	var args:=OS.get_cmdline_user_args()
+	if args and args[0]=="swaps":
+		for site:String in ["canal","mill","thaw"]:
+			for starter in ["sight","pitch"]:run(site,1,0,true,starter)
+		quit(int(invalid>0))
+		return
 	for site:String in LABELS:
 		if args and args[0]!=site and args[0]!="all":continue
 		for mode in [2,1,0]:

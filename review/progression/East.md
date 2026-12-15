@@ -1,6 +1,6 @@
 # Eastern dispatches · stops 05 to 08
 
-Twenty-seven complete shifts with no training fitted. Each pair tests the default six crews first, then a different legal order. A third ticket sells the starter at Dry Dock 12. These are automated runs. A controller can act every 0.1 simulated second, which makes these much faster at winding, salvaging and diverting steam than a new player would be. Human difficulty still needs testing.
+Thirty-three complete shifts with no training fitted. Each pair tests the default six crews first, then a different legal order. A third ticket sells the starter at Dry Dock 12. Six further Standard runs test that sale on the other roads. These are automated runs. A controller can act every 0.1 simulated second, which makes these much faster at winding, salvaging and diverting steam than a new player would be. Human difficulty still needs testing.
 
 **Each cell shows stock / scrap at the end of that dispatch.** Stock is water on the first two roads, diesel at the dock and heating oil at the boilers. The last cell includes final receipts and there is no post-victory spending. Seconds count moving time only.
 
@@ -67,7 +67,7 @@ Twenty-seven complete shifts with no training fitted. Each pair tests the defaul
 
 ## Crew coverage
 
-**No crew stood on every winning road.** All 24 original orders kept the starting Ratchet and hired at least one more. The three extra dock runs remove it entirely. Long sight travelled with every order, but Knock off never bought one. A crew on the six-place manifest can stay in reserve for the entire shift.
+**No crew stood on every winning road.** All 24 original orders kept the starting Ratchet and hired at least one more. All nine extra runs remove it entirely. Long sight travelled with every order, but Knock off never bought one. A crew on the six-place manifest can stay in reserve for the entire shift.
 
 | Stop | Leave behind on the alternative | Carry instead |
 |---|---|---|
@@ -80,8 +80,23 @@ Twenty-seven complete shifts with no training fitted. Each pair tests the defaul
 
 Leave Ratchet off the manifest and bring Bottle rack. Sell the supplied Ratchet before the first wave. Put Long sight at its berth and use Pitch pot where Floats usually hires another Ratchet. Keep Checkweigher, Mooring post and Stovepipe in their original positions. Bottle rack stays in reserve. The order pays normal prices, counts the sale once and finishes with 14, 13 and 8 diesel respectively. Those are the same end stocks as Floats.
 
-Five of six exploratory Standard swaps cleared. Putting Pitch pot on the original berth and Stovepipe at the second site left 10 diesel after Last Draw and lost to the workshop. The replacement site matters. These swaps do not establish the same flexibility away from the dock.
+Five of six exploratory Standard swaps cleared. Putting Pitch pot on the original berth and Stovepipe at the second site left 10 diesel after Last Draw and lost to the workshop. The replacement site matters. The other three stops have their own controls below.
+
+### Sell the starting watch on the other roads
+
+On each road, keep the five other crews from the default roster and take Pitch pot in Ratchet’s slot. Sell the supplied Ratchet before wave one. In the first run, start Long sight and hire Pitch pot wherever another Ratchet would have been hired. In the second, start Pitch pot and hire Long sight instead. Plot order and branch choices stay the same. The different prices can change the wave in which a crew becomes affordable.
+
+| Site | Difficulty | Plan | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | Result | Seconds |
+|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|---:|
+| canal | Standard | Long sight first | 20/189 | 17/160 | 17/175 | 17/186 | 17/259 | 14/283 | 14/227 | 11/239 | 9/219 | 6/230 | won | 367 |
+| canal | Standard | Pitch pot first | 15/200 | 15/158 | 15/172 | 15/198 | 15/256 | 12/253 | 12/185 | 9/197 | 7/264 | 4/188 | won | 367 |
+| mill | Standard | Long sight first | 18/141 | 16/150 | 16/143 | 16/213 | 16/171 | 14/152 | 14/260 | 13/146 | 13/279 | 12/248 | won | 499 |
+| mill | Standard | Pitch pot first | 14/156 | 14/118 | 14/169 | 14/159 | 13/201 | 12/223 | 11/147 | 10/171 | 9/224 | 8/273 | won | 494 |
+| thaw | Standard | Long sight first | 20/55 | 20/100 | 20/121 | 20/122 | 19/175 | 18/153 | 17/297 | 16/229 | 15/184 | 11/169 | won | 455 |
+| thaw | Standard | Pitch pot first | 20/93 | 20/59 | 14/156 | 14/129 | 12/118 | 11/153 | 6/117 | 4/147 | 3/275 | 3/164 | won | 509 |
+
+Both orders won all three Standard shifts. Long sight first preserved more stock each time. At Ropewalk both orders lost eight water over the last three waves. A Pitch pot opening lost six water immediately at the mill and six heating oil when the first Ice runners appeared at the thaw. The latter order had only three oil by dispatch 9. The choices still have a cost. These controls do not test Drought on those three roads or rule out an advantage for Long sight.
 
 ## Reproduce
 
-Run `godot --headless -s test/frontier/line/east_runs.gd -- all all all detail` from the project root. Replace the three instances of `all` with a site key, a difficulty 0–2 and a plan 0–1 for a single shift. The dock also supports plan 2. For example, `dock 2 0 detail` tests Floats on Drought. Use `dock 2 2 detail` for the sold starter. The runner checks the roster, scrap ledger and time limit on every recorded order. Adding `passive` turns off in-wave help for a separate comparison.
+Run `godot --headless -s test/frontier/line/east_runs.gd -- all all all detail` from the project root for the 27 main rows. Run `godot --headless -s test/frontier/line/east_runs.gd -- swaps detail` for the six additional controls. Replace the three instances of `all` with a site key, a difficulty 0–2 and a plan 0–1 for a single shift. The dock also supports plan 2. For example, `dock 2 0 detail` tests Floats on Drought. Use `dock 2 2 detail` for the sold starter. The runner checks the roster, scrap ledger and time limit on every recorded order. Adding `passive` turns off in-wave help for a separate comparison.
