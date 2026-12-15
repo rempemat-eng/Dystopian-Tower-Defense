@@ -148,6 +148,36 @@ func _bollard(b:B,p:Vector3):
 		var q:=p+X.rotated(Y,PI*(j*.5+.25))*.221
 		b.pipe(q,q+Y*.14,.028,CLAY,6)
 
+# Pin each tyre in the clear bay between two timbers. The contact
+# surface stands proud of the wet wall. A bridle runs over the cap
+# to each hanger instead of crossing the coping below ground.
+const FENDERS:=[Vector3(1.86,0.,6.92),Vector3(7.747,0.,6.92),Vector3(10.397,0.,6.92),
+	Vector3(18.126,0.,8.15),Vector3(25.695,0.,8.15)]
+const TYRE_HUB:=Z*.278-Y*.524
+func _fender(b:B,cap:Vector3):
+	var rubber:=Color("302d28")
+	var hub:=cap+TYRE_HUB
+	for j in 30:
+		var a:=X.rotated(Z,TAU*j/30.)
+		var c:=a.rotated(Z,TAU/30.)
+		b.pipe(hub+a*.344,hub+c*.344,.097,rubber,9)
+		# Sidewall bead and worn tread, each attached to the casing.
+		var bead:=hub+Z*.057
+		b.pipe(bead+a*.288,bead+c*.288,.026,TAR,6)
+		if j%2:
+			var lug:=hub+a*.43
+			b.beam(lug+Z*.064+(c-a)*.067,lug-Z*.064-(c-a)*.078,.025,.047,TAR)
+	for side:float in S:
+		var eye:=cap+X*.236*side+Y*.087-Z*.049
+		b.block(eye,Vector3(.103,.041,.129),.015,ALLOY)
+		b.pipe(eye,eye+Y*.046,.026,CLAY,7)
+		var roller:=eye+Z*.276
+		b.pipe(eye+Y*.016,roller+Y*.016,.022,STEEL,7)
+		var end:=hub+X*.214*side+Y*.273
+		b.pipe(roller+Y*.018,end,.021,STEEL,7)
+		b.pipe(end-Z*.111,end+Z*.109,.029,CLAY,8)
+		b.pipe(end+Z*.096,end+Z*.118,.046,ALLOY,8)
+
 func _shore(b:B):
 	var sea:=B.new()
 	sea.quad(Vector3(-37,WATER,-26),Vector3(37,WATER,-26),Vector3(37,WATER,28),Vector3(-37,WATER,28),Color.WHITE)
@@ -174,14 +204,7 @@ func _shore(b:B):
 	for p:Vector3 in [MOORINGS[0],MOORINGS[1],Vector3(2.51,0.,6.49),Vector3(11.16,0.,6.51),
 			Vector3(16.547,0.,7.64),Vector3(22.18,0.,7.666)]:
 		_bollard(b,p)
-	for j in 4:
-		var p:=Vector3(1.11+j*5.87,0.,6.839 if j<3 else 8.101)
-		for i in 18:
-			var d:=(X*.411).rotated(Z,TAU*i/18.)
-			var at:=p+Z*.266-Y*.549
-			b.pipe(at+d,at+d.rotated(Z,TAU/18.),.099,TAR,7)
-		for s:float in S:
-			b.pipe(p-X*.238*s,p+Z*.266-X*.188*s-Y*.243,.027,STEEL)
+	for cleat:Vector3 in FENDERS:_fender(b,cleat)
 	# Faded timber ferry trestle. Continuous pilings land below low water.
 	for i in 9:
 		var x:=-7.824-i*2.88
@@ -644,10 +667,25 @@ func _rescue(b:B):
 	for at:Vector3 in RESCUE:
 		for s:float in S:
 			var leg:=at+X*.252*s+Z*.396
-			var foot:=leg-Z*.471
-			b.beam(leg-Y*1.12,leg+Y*.443,.066,.074,CLAY)
-			b.pipe(leg+Y*.452,foot+Y*.452,.035,GOLD,7)
-			b.pipe(foot+Y*.449,foot+Y*.053,.034,GOLD,7)
+			var toe:=leg-Z*.46
+			b.beam(leg-Y*1.12,leg+Y*.238,.049,.051,CLAY)
+			# Rolled steel return with a palm-width patch of enamel on top.
+			var a:=leg+Y*.231
+			var centre:=a-Z*.084
+			for step in 4:
+				var c:=centre+Z.rotated(X,-PI*(step+1)/8.)*.084
+				b.pipe(a,c,.022,ZINC,8)
+				a=c
+			b.pipe(a,toe+Y*.315+Z*.084,.022,ZINC)
+			b.pipe(a-Z*.083,a-Z*.209,.023,GOLD)
+			centre=toe+Y*.231+Z*.084
+			a=centre+Y*.084
+			for step in 4:
+				var c:=centre+Y.rotated(X,-PI*(step+1)/8.)*.084
+				b.pipe(a,c,.022,ZINC,8)
+				a=c
+			b.pipe(a,toe+Y*.072,.022,ZINC,8)
+			b.block(toe+Y*.079,Vector3(.109,.031,.106),.018,STEEL)
 			for y:float in [-.165,-.73]:
 				b.beam(leg+Y*y,leg+Y*y-Z*.271,.085,.054,ZINC)
 		for i in 4:
@@ -661,10 +699,12 @@ func _rescue(b:B):
 		for i in 24:
 			var v:=X.rotated(Z,TAU*i/24.)*.281
 			b.pipe(hub+v,hub+v.rotated(Z,TAU/24.),.068,BONE if i%6<2 else RED,7)
-		# A painted grip on the landward side identifies the opening.
+		# No diagonal paint across the grip. A narrow tread plate takes the boot.
+		var landing:=at-Z*.24
+		b.block(landing-Y*.008,Vector3(.476,.053,.146),.016,ALLOY)
 		for i in 4:
-			var toe:=at+X*(i-1.5)*.174-Z*.255-Y*.009
-			b.line(toe,toe-Z*.266-X*.097,.082,YARD if i==1 else GOLD)
+			var rib:=landing+Z*(i-1.5)*.031+Y*.023
+			b.beam(rib-X*.216,rib+X*.216,.011,.011,STEEL)
 
 # Riveted waterline plates, dipped draft numbers and inspection bolts.
 # The streaks follow the hull's two slopes rather than hanging vertically.
@@ -876,8 +916,10 @@ func set_quality(mode:int):
 func _apron(b:B):
 	# A buried feed crosses beneath the short approach. Keep the wash
 	# points and rollers off the moving lift and the timber trestle.
-	var valve:=Vector3(26.65,.43,4.07)
+	var valve:=Vector3(26.65,.43,2.685)
 	var tap:=Vector3(26.65,.478,-1.47)
+	# The old pump could read as embedded in the lower fence at Low.
+	# Move the entire skid back. Both suction and delivery stay in the bay.
 	var skid:=valve-X*.954-Y*.436
 	b.pump_motor(skid)
 	b.pipe(skid+Y*.423+X*.483,valve,.089,STEEL)
