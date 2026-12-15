@@ -72,6 +72,11 @@ class Rig extends Node3D:
 	var roof:=0.
 	var foundation:=0.
 	var last_speed:=-1.
+	var last_heading:=0.
+	var last_station:=INF
+	var steering:=0.
+	var weight_shift:=0.
+	var travel:=0.
 	var dive:=0.
 	var settle:=0.
 	var fired := -INF
@@ -528,6 +533,11 @@ func animate(event: Dictionary, time: float) -> void:
 		return
 	if not event.get("jump",false):
 		_shots[event.tower_id] = time
+	# Tracking and a projectile leaving the post do not hit a driver.
+	# Actual impact and heat damage also arrive through the HP change.
+	var extra:String=event.get("extra","")
+	if extra in ["spot","lob"]:return
+	if extra=="heat" and Vector2(event.tx-event.x,event.tz-event.z).length_squared()>event.radius*event.radius:return
 	_hits[event.target_id] = time
 
 # The longitudinal envelope must still fit bumper-to-bumper traffic.
@@ -618,18 +628,31 @@ func _commission(rig:Rig,time:float,roof:float):
 	for part in [rig.plinth,rig.head,rig.mate,rig.drum]:
 		if part:part.material_override=rig.temporary
 
+# Dry fitting the swivel. The foot and crossbraces lock before the
+# rotating carriage comes upright. The pivot stays on the seat.
+static func _fitting_phase(refit:bool,age:float)->float:
+	return clampf(age/(.246 if refit else .324),0.,1.)
+
+static func _seat_angle(refit:bool,age:float)->float:
+	var u:=_fitting_phase(refit,age)
+	var close:=smoothstep(.28 if refit else .57,.92,u)
+	var catch:=smoothstep(.8,.92,u)*(1.-smoothstep(.92,1.,u))
+	return -.139*(1.-close)+.022*catch
+
 func _installation(rig:Rig,age:float)->float:
 	if not rig.temporary:return 64.
 	var refit:=rig.level>1
-	var u:=age/(.246 if refit else .324)
+	var u:=_fitting_phase(refit,age)
 	if u>=1. or rig.fired>=rig.created:
 		for part in [rig.plinth,rig.head,rig.mate,rig.drum]:
 			if part:part.material_override=rig.finish
 		rig.temporary=null
 		return 64.
 	var deck:=rig.foundation
-	var below:=1. if refit else .19+.81*smoothstep(0.,.49,u)
-	var above:=smoothstep(.045 if refit else .46,1.,u)
+	var shoe:=smoothstep(0.,.17,u)
+	var trestle:=smoothstep(.163,.47,u)
+	var below:=1. if refit else .09+.22*shoe+.69*trestle
+	var above:=smoothstep(.03 if refit else .457,.896,u)
 	var height:=deck*below+(rig.roof-deck)*above
 	rig.temporary.set_shader_parameter("installed_to",rig.position.y+height*rig.scale.y)
 	rig.temporary.set_shader_parameter("detail",_quality)
@@ -696,26 +719,47 @@ func _tower(game: Game, t: Dictionary, time: float, dt: float, joining:=false) -
 	var installed:=_installation(rig,age)
 	if t.type in ["comb","winch"]:
 		rig.head.position=rig.seat
-		if t.type=="winch" and (t.get("latch",-1)>0 or since<.397):
+		if t.type=="winch" and (t.get("latch",-1)>0 or t.get("winding",false) or since<.397):
 			rig.head.rotation.z-=dt*5.9
 			if rig.mate:rig.mate.rotation.z+=dt*3.8
 		_reel(rig,t,age)
 		CrewShadow.fit(rig,sun,_quality,.024,installed)
 		return
 
-	# Each mechanism has a different return stroke. Smooth the first impulse
-	# and blend repeated shots instead of restarting a tween every shot.
-	var duration := .31 if t.type == "mortar" else .132
-	var stroke := 1.0 - smoothstep(.016,duration,since)
-	rig.recoil = lerpf(rig.recoil,stroke,1.0-exp(-dt*63.0))
+	# The short return follows the shot. The heavier heads then dip for
+	# part of the real cooldown and settle on aim before the next shot.
+	# Cover, refits and repeat fire change that clock in the simulation.
+	var duration:=.132
+	var pitch:=.046
+	var dip:=.0
 	var recoil:=Vector3(-.077,-.006,0)
 	match t.type:
-		"mortar":recoil=Vector3(-.043,-.014,0)
-		"standpipe","watch","pitch":recoil=Vector3(-.029,-.009,0)
-		"rack":recoil=Vector3(-.121,-.037,0)
+		"watch":
+			# The lamp follows its mark without kicking back.
+			pitch=0.
+			recoil=Vector3.ZERO
+		"mortar":
+			duration=.31
+			pitch=.105
+			dip=.113
+			recoil=Vector3(-.043,-.014,0)
+		"rack":
+			duration=.242
+			dip=.136
+			recoil=Vector3(-.121,-.037,0)
+		"sight":dip=.046
+		"flak":dip=.067
+		"standpipe","pitch":
+			duration=.18
+			pitch=.025
+			recoil=Vector3(-.029,-.009,0)
+	var stroke:=0. if t.type=="watch" else 1.-smoothstep(.016,duration,since)
+	rig.recoil=lerpf(rig.recoil,stroke,1.-exp(-dt*63.))
+	var returned:=1.-clampf(t.cooldown*t.rate,0.,1.)
+	var loading:=smoothstep(.08,.36,returned)*(1.-smoothstep(.58,.92,returned))
 	rig.head.position=rig.seat+recoil.rotated(Vector3.UP,yaw)*rig.recoil
-	var pitch:=.105 if t.type=="mortar" else .046
-	rig.head.rotation=Vector3(0,yaw,pitch*rig.recoil)
+	var seat:=_seat_angle(rig.level>1,age) if rig.temporary else 0.
+	rig.head.rotation=Vector3(0,yaw,pitch*rig.recoil-dip*loading+seat)
 	if rig.mate:
 		var offset:=.581 if t.type=="pitch" else -.233
 		rig.mate.rotation.y=yaw+offset
@@ -727,8 +771,8 @@ func _tower(game: Game, t: Dictionary, time: float, dt: float, joining:=false) -
 # The settled pitch is zero even if the queue is held for several seconds.
 static func brake(rig:Rig,velocity:float,dt:float,weight:float)->float:
 	if rig.last_speed<0.:rig.last_speed=velocity
-	if dt<=0.:return rig.dive
-	var delta:=clampf(rig.last_speed-velocity,-.9,2.4)
+	if dt<=0.:return clampf(rig.dive,-.037,.02)
+	var delta:=clampf(rig.last_speed-velocity,-1.55,2.4)
 	rig.last_speed=velocity
 	rig.settle=clampf(rig.settle-delta*.58,-1.45,.68)
 	var k:=19./weight
@@ -737,6 +781,45 @@ static func brake(rig:Rig,velocity:float,dt:float,weight:float)->float:
 	rig.dive=(rig.dive+c*dt)*decay
 	rig.settle=(rig.settle-k*c*dt)*decay
 	return clampf(rig.dive,-.037,.02)
+
+# The queue can hold a truck even while its engine requests full speed.
+# Use the last resolved step to weight the suspension. Sample curvature
+# from distance covered instead of using render-frame heading lag.
+static func _ride(rig:Rig,e:Dictionary,dt:float,impact:float,phase:float)->Vector3:
+	var bike:bool=e.type=="bike"
+	var rigid:=not rig.running
+	var loaded:bool=e.type in ["hauler","tipper","boss","crawler"] or e.tow>=0
+	var weight:=1.37 if loaded else (.74 if bike else 1.)
+	var speed:float=e.velocity
+	if e.has("prior"):
+		speed=clampf((e.distance-e.prior)/Game.TICK,0.,e.speed*1.85)
+	var transfer:=brake(rig,speed,dt,weight)
+	if dt>0.:
+		var length:float=e.distance-rig.last_station
+		var command:=0.
+		if length>.0001:
+			command=atan2(.52*e.length*angle_difference(rig.last_heading,-e.angle),length)
+		rig.steering=lerpf(rig.steering,clampf(command,-.48,.48),1.-exp(-14.*dt))
+		var moving:=smoothstep(.06,e.speed*.95,speed)
+		rig.travel=lerpf(rig.travel,moving,1.-exp(-12.*dt/weight))
+		rig.weight_shift=lerpf(rig.weight_shift,clampf(rig.steering*6.4,-1.,1.)*moving,1.-exp(-10.*dt/weight))
+	if dt>0. or rig.last_station==INF:
+		rig.last_station=e.distance
+		rig.last_heading=-e.angle
+	# Short wheelbase, loaded springs and solid-track plant have different
+	# travel. Both irregular road inputs die away once the queue stops.
+	var chatter:float=(.68*sin(phase)+.32*sin(.61*phase+1.2))*rig.travel
+	var roll:float=rig.weight_shift+.15*sin(phase*.73)*rig.travel
+	var pitch:=transfer+.011*chatter+impact*.021
+	if rigid:
+		return Vector3(roll*.007,0.,pitch*.25)
+	if bike:
+		return Vector3(-.221*roll,0.,clampf(pitch,-.039,.04))
+	if not rig.running.rear:
+		return Vector3(roll*.017,0.,clampf(pitch*.65,-.017,.023))
+	if loaded:
+		return Vector3(.02*roll,.021+.003*chatter,clampf(pitch*.61,-.017,.019))
+	return Vector3(.038*roll,.009+.006*chatter,clampf(pitch,-.031,.032))
 
 func _vehicle(e: Dictionary, time: float, dt: float) -> void:
 	var rig: Rig = instances.get(e.id)
@@ -784,14 +867,22 @@ func _vehicle(e: Dictionary, time: float, dt: float) -> void:
 	var phase: float = e.distance*5.7 + e.id*1.77
 	var yaw := lerp_angle(rig.rotation.y,-e.angle,1.0-exp(-dt*24.0))
 	var turn := clampf(angle_difference(yaw,-e.angle),-.16,.16)
-	var pitch := .021*sin(phase+.85) + impact*.062
-	var roll := .034*sin(phase*.61) + turn*(.55 if e.type!="bike" else -1.85)
-	var h := .054 + sin(phase)*.019 - impact*.032
-	if e.type not in ["kite","crawler"]:
-		var inertia:=1.28 if e.type in ["boss","tipper","hauler"] else (.71 if e.type=="bike" else 1.)
-		var transfer:=brake(rig,e.velocity,dt,inertia)
-		pitch+=transfer
-		h+=absf(transfer)*.24
+	var pitch:=0.
+	var roll:=0.
+	var h:=.031
+	var heave:=0.
+	var incline:float=e.get("incline",0.)
+	if e.type!="kite":
+		var ride:=_ride(rig,e,dt,impact,phase)
+		roll=ride.x
+		pitch=ride.z
+		heave=ride.y
+		if not rig.running:
+			# Track shoes and rigid bogies are part of the body mesh.
+			h+=.47*absf(pitch)+.33*absf(roll)-rig.head.mesh.get_aabb().position.y*rig.scale.y
+		elif not rig.running.rear:
+			heave=-rig.running.rear_center.x*sin(pitch)+absf(roll)*(.011 if rig.running.single else .22)
+		h+=heave
 	if e.type == "kite":
 		var flight:float=e.get("flight",1.)
 		# The lifted tip trails the banking input. Unequal thermal periods
@@ -808,7 +899,7 @@ func _vehicle(e: Dictionary, time: float, dt: float) -> void:
 		h = lerpf(h,-.63,smoothstep(0,1,rig.submerged))
 		pitch += sin(PI*rig.submerged)*(-.285 if e.get("gallery",e.burrowed) else .285)
 	rig.position = Vector3(e.x,h+e.get("height",0.)+e.get("axle_rise",0.),e.z)
-	rig.rotation = Vector3(roll,yaw,pitch+e.get("incline",0.))
+	rig.rotation = Vector3(roll,yaw,pitch+incline)
 	if rig.machine:
 		rig.machine.advance(e,time,dt)
 	elif rig.truck:
@@ -820,7 +911,9 @@ func _vehicle(e: Dictionary, time: float, dt: float) -> void:
 	elif rig.tipper:
 		rig.tipper.advance(e.distance,dt)
 		rig.tipper.bed.material_overlay = glow
-	if rig.running:rig.running.advance(e.distance,turn,phase)
+	if rig.running:
+		var normal:Vector3=(Basis(Vector3.UP,yaw)*Basis(Vector3.BACK,incline)).y
+		rig.running.advance(e.distance,rig.steering,phase,rig.basis.transposed()*normal,heave*cos(incline))
 	if e.type=="boss":
 		var stowed:bool=not rig.machine and not e.get("doors_spent",false) and not e.armor
 		for i in rig.plates.size():

@@ -76,25 +76,32 @@ class Running extends RefCounted:
 	var rear_center:Vector3
 	var radius:=0.
 	var rear_radius:=0.
-	var travel:=0.
 	var steering:=0.
 	var retractable:=false
-	var sway:=1.
+	var single:=false
 
-	func advance(distance:float,turn:float,phase:float):
-		var afloat:=0.
+	# Solve the axle centre against the road plane in the sprung body's
+	# local frame. Equalise left/right tyre contact through turns, except
+	# for a rider whose wheel leans with the frame. Rotation about local
+	# Z remains free, including on stock axles driven by their own rig.
+	func _seat(axle:MeshInstance3D,rest:Vector3,angle:float,up:Vector3,heave:float):
+		axle.position.y=rest.y-(rest.x*up.x+heave)/up.y
+		axle.rotation.y=angle
+		if not single:
+			axle.rotation.x=atan2(up.x*sin(angle)+up.z*cos(angle),up.y)
+
+	func advance(distance:float,turn:float,phase:float,up:=Vector3.UP,heave:=0.):
+		var down:=1.
 		if retractable:
-			afloat=clampf(front.get_parent().position.y/.174,0.,1.)
-		# Existing free axles keep their actual radius and rolling phase.
-		# Turn is the signed bearing error already filtered by the chassis.
-		steering=clampf(turn*1.36,-.204,.204)*(1.-afloat)
-		travel=.009*sway*(1.-afloat)
-		front.position.y=center.y-travel*sin(phase+.64)
-		front.rotation.y=steering
-		if radius>0.:
-			front.rotation.z=-distance/radius
+			down-=clampf(front.get_parent().position.y/.174,0.,1.)
+		steering=clampf(turn*1.36,-.204,.204)*down
+		up=Vector3.UP.lerp(up,down)
+		# Small offsets follow the ruts. Relative travel over a bump
+		# reaches the rear after the front, and stops with the wheels.
+		_seat(front,center,steering,up,(heave+.004*sin(phase+.64))*down)
+		if radius>0.:front.rotation.z=-distance/radius
 		if rear:
-			rear.position.y=rear_center.y-travel*sin(phase-1.18)
+			_seat(rear,rear_center,0.,up,(heave+.004*sin(phase-1.18))*down)
 			if rear_radius>0.:rear.rotation.z=-distance/rear_radius
 
 static func _front(parent:Node3D,wheel:Mesh,at:Vector3,paint:Material)->MeshInstance3D:
@@ -112,7 +119,8 @@ static func _running(key:String,model:Node3D,part:MeshInstance3D)->Running:
 	if model is Fleet.Drive:
 		live.front=_front(model,model.steering.mesh,model.steering.at,part.material_override)
 		live.radius=model.radius
-		live.sway=.72 if key=="bike" else 1.
+		live.single=key=="bike"
+		live.rear_center=model.steering.rear
 	elif model is Final.Tender:
 		if not _bogie:
 			var stock:=P.new()

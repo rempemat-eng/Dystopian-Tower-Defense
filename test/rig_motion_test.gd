@@ -51,7 +51,79 @@ func test_braking():
 		check(Rigs.brake(model,4.,.05,mass)>0.,"Transfer onto rear on release")
 		model.free()
 
+func test_impact_clock():
+	var g:=Game.new()
+	var rigs:Rigs=app.rigs
+	g._place(g.map.sites[1],"mortar")
+	g._place(g.map.sites[3],"watch")
+	var truck:=g._make_enemy(g.convoy.h,360)
+	truck.distance=11.
+	g._position(truck)
+	rigs.sync(g,0.)
+	var body:Rigs.Rig=rigs.instances[truck.id]
+	g._spot(g.towers[2],truck)
+	rigs.animate(g.events.back(),.1)
+	rigs.sync(g,.1)
+	check(truck.spot>0. and body.struck==-INF,"A real sighting marks without an impact flash")
+	g._blast(g.towers[1],truck)
+	rigs.animate(g.events.back(),.2)
+	rigs.sync(g,.2)
+	check(truck.hp==360 and body.struck==-INF,"No target flash when the lob leaves the post")
+	g._impact(g.pending[0])
+	var delay:=.2+Game.LOB_TIME
+	rigs.sync(g,delay)
+	check(body.hp<360 and body.struck==delay,"The vehicle reacts on the real impact")
+
+func test_working_joints():
+	var g:=Game.new()
+	var rigs:Rigs=app.rigs
+	var posts:={}
+	for key in ["watch","winch","mortar","rack","sight","flak"]:
+		g._place(Vector2(posts.size()*3-9,0),key)
+		posts[key]=g.towers.back()
+	rigs.sync(g,0.)
+	for key in posts:
+		var t:Dictionary=posts[key]
+		if key=="winch":
+			t.winding=true
+			continue
+		t.cooldown=1./t.rate
+		var cue:String={"watch":"spot","mortar":"lob"}.get(key,"")
+		rigs.animate({"kind":"shot","tower_id":t.id,"target_id":900+t.id,"extra":cue},.01)
+		check(rigs._hits.has(900+t.id)==(not cue),"No false impact from "+key)
+	rigs.animate({"kind":"shot","tower_id":90,"target_id":991,"extra":"heat","x":0.,"z":0.,"tx":2.,"tz":1.,"radius":.4},.01)
+	check(not rigs._hits.has(991),"A wreck shortened the spray before the vehicle")
+	rigs.sync(g,.017)
+	var lamp:Rigs.Rig=rigs.instances[-posts.watch.id]
+	check(lamp.recoil==0. and lamp.head.position==lamp.seat and lamp.head.rotation.z==0.,"Tracking is not damage")
+	var reel:Rigs.Rig=rigs.instances[-posts.winch.id]
+	check(reel.head.rotation.z<-.01,"Salvage drives the reel without a shot")
+	for key in ["mortar","rack","sight","flak"]:
+		var t:Dictionary=posts[key]
+		check(rigs.instances[-t.id].head.rotation.z>0.,key+" takes the initial impulse")
+		t.cooldown=.5/t.rate
+	rigs.sync(g,.56)
+	var winding:=reel.head.rotation.z
+	var loader:Rigs.Rig=rigs.instances[-posts.rack.id]
+	var still:=loader.head.transform
+	rigs.sync(g,.56)
+	check(reel.head.rotation.z==winding and loader.head.transform==still,"Pause freezes working joints")
+	posts.winch.winding=false
+	for key in ["mortar","rack","sight","flak"]:
+		var t:Dictionary=posts[key]
+		check(rigs.instances[-t.id].head.rotation.z<-.03,key+" shows recovery during the cooldown")
+		t.cooldown=0.
+	rigs.sync(g,1.25)
+	check(reel.head.rotation.z==winding,"Reel stops on collection")
+	for key in ["mortar","rack","sight","flak"]:
+		check(is_zero_approx(rigs.instances[-posts[key].id].head.rotation.z),key+" back on line at readiness")
+
 func run():
+	for refit in [false,true]:
+		var span:=.246 if refit else .324
+		check(Rigs._seat_angle(refit,span*.54)<-.06,"Carriage arrives folded onto the crossbraces")
+		check(Rigs._seat_angle(refit,span*.92)>0.,"Short seating check")
+		check(is_zero_approx(Rigs._seat_angle(refit,span)),"Flush at the end of installation")
 	test_braking()
 	var args:=OS.get_cmdline_user_args()
 	if args.size():
@@ -101,6 +173,7 @@ func run():
 				check(shadow._cut>last,"Monotonic assembly and projection")
 				last=shadow._cut
 				if column<3:
+					check(is_equal_approx(rig.head.rotation.z,Rigs._seat_angle(row>0,app.clock-rig.created)),"Assembly follows the live joint, without drift")
 					check(rig.temporary!=null and rig.temporary.get_shader_parameter("stock")!=null,"Temporary mask retains enamel")
 					check(is_equal_approx(rig.temporary.get_shader_parameter("installed_to"),last*rig.scale.y),"Directional and local shadows agree")
 					check(first.temporary==null and first.head.material_override!=rig.temporary,"Other crew unchanged")
@@ -122,6 +195,8 @@ func run():
 	app.rigs.animate({"kind":"shot","tower_id":3,"target_id":33},.06)
 	app.rigs.sync(g,.06)
 	check(app.rigs.instances[-3].temporary==null and app.rigs.instances[-3].recoil>0.,"First shot takes priority over assembly")
+	test_working_joints()
+	test_impact_clock()
 	app.sound._music.stop()
 	print("Rig motion: %d checks, %d failed"%[checks,failed])
 	quit(int(failed>0))

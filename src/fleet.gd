@@ -121,7 +121,10 @@ func _rolling(radius:float,axles:Array,bike:=false) -> Dictionary:
 	# The road models take just this axle out of the eight-stance bake.
 	wheels.verts=Transform3D(Basis.IDENTITY.scaled(Vector3.ONE*units),Vector3.ZERO)*wheels.verts
 	var front:=wheels.mesh(true)
-	vehicle.steering={"at":centres[0]*units,"first":p.verts.size(),"count":wheels.verts.size(),"mesh":front.mesh}
+	# Rear axles remain in the shared poses. Keep their centre of support
+	# so the sprung cab can pitch around the bogie without lifting it.
+	vehicle.steering={"at":centres[0]*units,"rear":centres[1].lerp(centres.back(),.5)*units,
+		"first":p.verts.size(),"count":wheels.verts.size(),"mesh":front.mesh}
 	front.free()
 	return vehicle
 

@@ -182,6 +182,75 @@ func _flight():
 	Map.magnification=1.
 	rigs.set_view(1.,Vector2.ZERO)
 
+# Measure each loaded tread against the local grade. Include the outer
+# side of a steered axle, rather than accepting one buried plus one lifted.
+func _tread(axle:MeshInstance3D,pose:Transform3D,single:bool)->Vector2:
+	var l:=INF
+	var r:=INF
+	for v:Vector3 in pose*axle.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+		if single or v.z<-.055:l=minf(l,v.y)
+		if single or v.z>.055:r=minf(r,v.y)
+	return Vector2(minf(l,r),maxf(l,r))
+
+func _suspension():
+	const Span=preload("res://src/bank_span.gd")
+	var g:=Game.new(3)
+	var time:=0.
+	for spec in [g.convoy.b,g.convoy.r,g.convoy.s,g.convoy.h,g.convoy.c,g.convoy.t,
+			Game.new(2).convoy.d,Game.new(1).convoy.t,
+			Game.new().convoy.X,Game.new(1).convoy.X,Game.new(2).convoy.X,g.convoy.X]:
+		for docket in (1 if spec.type=="boss" else 3):
+			# Twenty-one IDs complete one rotation of the dispatch book.
+			g._next_id=(g._next_id/21+1)*21+docket+1
+			var e:=g._make_enemy(spec,500)
+			var name_:=str(e.get("machine",e.type))+str(docket)
+			e.angle=0.
+			e.x=0.
+			e.z=0.
+			e.height=0.
+			e.distance=1.
+			rigs._vehicle(e,time,0.)
+			var rig:Rigs.Rig=rigs.instances[e.id]
+			var gear:=rig.running
+			var low:=INF
+			var high:=-INF
+			for j in 70:
+				# Engine speed remains requested while the queue prevents
+				# actual progress. Hit the rear as it reaches the incline.
+				e.prior=e.distance
+				if j<14 or j>=46:e.distance+=e.speed*Game.TICK
+				if j<13:e.angle+=.026
+				if j==53:e.hp-=20
+				e.incline=Span.incline(-6.,e.length*.74) if j>=50 else 0.
+				time+=Game.TICK
+				rigs._vehicle(e,time,Game.TICK)
+				if j==12:
+					check(rig.weight_shift<-.24 and (rig.rotation.x>0.)==(e.type=="bike"),name_+" rider leans in, loads roll out")
+					if gear:check(gear.front.rotation.y<-.03,name_+" front axle follows turn")
+				if j==18:
+					check(rig.last_speed==0. and rig.dive<-.012,name_+" reacts to a real stop")
+					var held:=rig.transform
+					var axle:=gear.front.transform if gear else Transform3D.IDENTITY
+					rigs._vehicle(e,time,0.)
+					check(held.is_equal_approx(rig.transform) and (not gear or gear.front.transform.is_equal_approx(axle)),name_+" paused mid-transfer")
+				if j==45:check(absf(rig.dive)<.001 and rig.travel<.016,name_+" stops rocking in line")
+				if j==49:check(rig.dive>.008,name_+" acceleration lifts the nose")
+				var grade:=Basis(Vector3.UP,rig.rotation.y)*Basis(Vector3.BACK,e.incline)
+				var pose:=Transform3D(grade.transposed(),Vector3.ZERO)*rig.transform
+				if gear:
+					for axle:MeshInstance3D in [gear.front,gear.rear]:
+						if not axle:continue
+						var y:=_tread(axle,pose*axle.transform,gear.single)
+						low=minf(low,y.x)
+						high=maxf(high,y.y)
+				if (not gear or not gear.rear) and j%3==0:
+					var bottom:=INF
+					for v:Vector3 in rig.head.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+						if v.y<.14 and (not gear or v.x<0.):bottom=minf(bottom,(pose*v).y)
+					low=minf(low,bottom)
+					high=maxf(high,bottom)
+			check(low>.013 and high<.045,name_+" tyres remain on the .024 to .027 roadbed, %.3f to %.3f m"%[low,high])
+
 func _wreck():
 	var crane := Crane.new(Game.new(2).map)
 	root.add_child(crane)
@@ -223,6 +292,7 @@ func run():
 	_motion()
 	_wreck()
 	_flight()
+	_suspension()
 	rigs.free()
 	print("Fleet: %d checks, %d failed" % [checks,failed])
 	quit(1 if failed else 0)
