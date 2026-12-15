@@ -22,6 +22,17 @@ const CLAY=Color("ab7452")
 const WHEEL=Vector3(-4.625,.065,.12)
 const NORTH=Vector3(0.,0.,-5.)
 const SOUTH=Vector3(0.,0.,4.21)
+# Two narrow-gauge wheelsets take each end of the broad transfer table.
+# Wheel centres, the running surfaces and all eight seats share one gauge.
+const BOGIE:=2.262
+const GAUGE:=.732
+const TIE:=1.284
+const TREAD:=.154
+const TRACK_Y:=-.506
+const AXLE:=.744
+const STOP:=1.48
+const TIES:=29
+
 var table:MeshInstance3D
 var head:MeshInstance3D
 var level:MeshInstance3D
@@ -110,18 +121,71 @@ func _ground(b:Batch,side:float):
 	b.block(Vector3(side*1.596,-1.397,0.),Vector3(3.199,1.11,36.),.008,Color("5d4637"))
 	for j in 95:
 		var d:=rng.randf_range(.026,.165)
-		field.stone(b,Vector3(side*rng.randf_range(.11,2.947),-.858,rng.randf_range(-13.,13.)),d,d*.6,.073,rng.randf(),IRON,ASH,CLAY)
-	for j in 48:
-		var rail:=Vector3(side*2.326,-.751,j*.466-10.972)
-		b.beam(rail-X*.483,rail+X*.478,.144,.123,IRON if j%3 else PINE)
-		var bolt:=rail+Y*.074
-		b.block(bolt,Vector3(.282,.041,.168),.011,INK)
-	b.beam(Vector3(side*2.327,-.62,-10.94),Vector3(side*2.327,-.62,10.94),.093,.171,IRON)
-	b.beam(Vector3(side*2.327,-.532,-10.94),Vector3(side*2.327,-.532,10.94),.146,.053,ASH)
-	b.beam(Vector3(side*.129,-.715,-9.37),Vector3(side*.129,-.715,8.625),.06,.081,INK)
-	for j in 34:
-		var link:=Vector3(side*.129,-.644,-9.35+.53*j)
-		b.pipe(link,link+Z*.207,.042,PINE,6)
+		var rock:=Vector3(side*rng.randf_range(.11,2.947),-.858,rng.randf_range(-13.,13.))
+		var turn:=rng.randf()
+		if rock.z>NORTH.z-2. and rock.z<SOUTH.z+2.:
+			if absf(rock.x)<.29+d or absf(rock.x)>BOGIE-TIE*.5-d:continue
+		field.stone(b,rock,d,d*.6,.073,turn,IRON,ASH,CLAY)
+	_track(b,side)
+
+static func _track(b:Batch,side:float):
+	var centre:=X*BOGIE*side
+	var first:=centre+NORTH-Z*STOP
+	var last:=centre+SOUTH+Z*STOP
+	# Both runners are clipped to a common timber, not separately
+	# cantilevered off the outside of the pit. Bury its foot into the bed.
+	for i in TIES:
+		var tie:=first.lerp(last,float(i)/(TIES-1))+Y*(TRACK_Y-.274)
+		b.beam(tie-X*TIE*.5,tie+X*TIE*.5,.162,.154,PINE.darkened(.05*((i*7)%5)))
+		for hand:float in [-1.,1.]:
+			var plate:=tie+X*(hand*GAUGE*.5)+Y*.09
+			b.block(plate,Vector3(.228,.032,.141),.012,INK)
+			for k:float in [-1.,1.]:
+				var clip:=plate+X*.087*k
+				b.pipe(clip,clip+Y*.061,.024,RUST,6)
+	for hand:float in [-1.,1.]:
+		var shift:=X*(hand*GAUGE*.5)+Y*TRACK_Y
+		var a:=first+shift-Z*.08
+		var end:=last+shift+Z*.08
+		# Rail foot, dark web and polished head catch different light.
+		b.beam(a-Y*.156,end-Y*.156,.139,.028,RUST)
+		b.beam(a-Y*.09,end-Y*.09,.065,.114,IRON)
+		b.beam(a-Y*.021,end-Y*.021,.113,.042,ASH)
+	for end in [first,last]:
+		var bumper:Vector3=end+Y*(TRACK_Y+.128)
+		b.beam(bumper-X*.491,bumper+X*.491,.194,.256,IRON)
+		b.beam(bumper-X*.47+Y*.136,bumper+X*.47+Y*.136,.184,.023,RUST)
+		for hand:float in [-1.,1.]:
+			var ear:=bumper+X*(hand*GAUGE*.5)
+			b.block(ear,Vector3(.127,.272,.211),.012,GOLD)
+	# The centre is the return chain. It terminates at the two cable pits
+	# inside the mitre gates, with room for an end stop at either end.
+	var axis:=X*side*.129+Y*(TRACK_Y-.186)
+	var drive:=NORTH+axis-Z*STOP
+	var idle:=SOUTH+axis+Z*STOP
+	b.beam(drive,idle,.076,.081,INK)
+	for j in 26:
+		var link:=drive.lerp(idle,(j+.23)/26.)+Y*.049
+		b.pipe(link,link+Z*.211,.047,PINE,6)
+	for end in [drive,idle]:
+		var shoe:Vector3=end-Y*.021
+		b.block(shoe,Vector3(.253,.296,.382),.027,CAST)
+		b.pipe(shoe-X*.113,shoe+X*.114,.193,TAR,12)
+
+
+static func _bogie(tray:Batch,side:float):
+	for hand:float in [-1.,1.]:
+		var axle:=Vector3(side*BOGIE,TRACK_Y+TREAD*cos(PI/16.),AXLE*hand)
+		tray.pipe(axle-X*.491,axle+X*.491,.066,CAST,10)
+		for k:float in [-1.,1.]:
+			var wheel:=axle+X*(k*GAUGE*.5)
+			# Eight treads share the railhead, with inward-facing lips.
+			tray.pipe(wheel-X*.073,wheel+X*.073,TREAD,IRON,16)
+			tray.pipe(wheel-X*.102*k,wheel-X*.073*k,TREAD+.023,INK,16)
+			var journal:=axle+X*.197*k
+			tray.block(journal+Y*.083,Vector3(.106,.298,.191),.014,CAST)
+	var beam:=X*side*BOGIE-Y*.188
+	tray.beam(beam-Z*1.081,beam+Z*1.081,.558,.073,IRON)
 
 func _bank(b:Batch,side:float):
 	for j in 36:
@@ -167,11 +231,9 @@ func _locks(b:Batch):
 				b.beam(q,q+Y*.421,.034,.034,CAST)
 			b.beam(hinge+Y*1.728,nose+Y*1.728,.047,.048,BONE)
 	var tray:=Batch.new()
-	tray.block(-Y*.253,Vector3(6.111,.366,2.41),.071,INK)
+	tray.block(-Y*.112,Vector3(6.111,.128,2.41),.043,INK)
 	for side:float in [-1.,1.]:
-		for hand:float in [-1.,1.]:
-			var wheel:=Vector3(side*2.326,-.352,.744*hand)
-			tray.pipe(wheel-X*.117,wheel+X*.116,.154,IRON,12)
+		_bogie(tray,side)
 		var lip:=Z*(side*1.162)
 		tray.beam(lip-X*3.039-Y*.08,lip+X*3.039-Y*.08,.131,.211,GOLD)
 		for j in 15:

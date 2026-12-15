@@ -56,7 +56,41 @@ func _pose(m,s:float,key:String,d:float):
 	worst[key]=maxf(worst[key],sqrt(dist2))
 	return [pos,poly]
 
+class Survey extends "res://src/fieldworks.gd":
+	var rails:=[]
+	var sleepers:=[]
+	var wheels:=[]
+	func beam(a:Vector3,b:Vector3,w:float,d:float,_c:Color):
+		if absf(b.z-a.z)>10. and absf(a.y+d*.5-Site.TRACK_Y)<.001:
+			rails.append(a.x)
+		if absf(b.x-a.x)>1. and a.y<Site.TRACK_Y:
+			sleepers.append(Vector2(a.x,b.x))
+	func pipe(a:Vector3,b:Vector3,r:float,_c:Color,sides:=8,_end_radius:=-1.):
+		if is_equal_approx(r,Site.TREAD):
+			wheels.append(Vector2((a.x+b.x)*.5,a.y-r*cos(PI/sides)))
+
+func wheel_gauge():
+	for side:float in [-1.,1.]:
+		var gauge:=Survey.new()
+		Site._track(gauge,side)
+		Site._bogie(gauge,side)
+		check(gauge.sleepers.size()==Site.TIES,"Missing sleepers")
+		check(gauge.wheels.size()==4 and gauge.rails.size()==2,"Each side rides two pairs of wheels on two rails")
+		if gauge.rails.size()!=2:continue
+		gauge.rails.sort()
+		check(Site.BOGIE+Site.TIE*.5<3.09 and Site.STOP>1.3 and Site.STOP+5.3<8., "Avoid lock walls, bumpers and gate leaves")
+		for sleeper:Vector2 in gauge.sleepers:
+			var start:float=gauge.rails[0]-sleeper.x
+			var end:float=sleeper.y-gauge.rails[1]
+			check(start>.2 and absf(start-end)<.001,"Common centred tie with matching ends")
+		for rail:float in gauge.rails:
+			var seats:=0
+			for wheel:Vector2 in gauge.wheels:
+				if absf(wheel.x-rail)<.001 and absf(wheel.y-Site.TRACK_Y)<.001:seats+=1
+			check(seats==2,"Both trolley wheelsets sit on each running surface")
+
 func _initialize():
+	wheel_gauge()
 	var g:=Layout.make()
 	var m=g.map
 	var tr=m.traffic
