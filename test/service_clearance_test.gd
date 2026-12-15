@@ -107,8 +107,28 @@ func _scale(map:Map):
 			top=maxf(top,point.y)
 		check(margin<1.09 and top<.05,"Recessed scales inside the shoulder at %s, %.3f m"%[site,margin])
 
+func _joint():
+	# A capped tube has no open edges or hidden end caps at each bend.
+	var meter:=Meter.new()
+	meter.lead(Vector3(-4,3,1),Vector3(3,2.9,2),.481)
+	var edges:={}
+	var smooth:=true
+	var directions:={}
+	for i in range(0,meter.verts.size(),3):
+		for j in 3:
+			var a:=meter.verts[i+j]
+			var z:=meter.verts[i+(j+1)%3]
+			var key:=[a,z] if a<z else [z,a]
+			edges[key]=edges.get(key,0)+1
+			if i>=12 and i<meter.verts.size()-12:
+				if directions.has(a) and directions[a]!=meter.normals[i+j]:smooth=false
+				directions[a]=meter.normals[i+j]
+	check(edges.size()>300 and edges.values().all(func(n):return n==2),"Jacket is a closed continuous skin")
+	check(smooth,"Same radial normal through every conductor joint")
+
 func run():
 	quit(1)
+	_joint()
 	for i in 4:
 		var map:=Map.new(i)
 		_footings(map)

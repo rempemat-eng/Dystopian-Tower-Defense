@@ -85,14 +85,47 @@ func supply(a:Vector3,end:Vector3,r:float,ground:float,paint:=ENAMEL):
 
 # Wind pushes the loop a little sideways. The sag varies by span and wire.
 func lead(a:Vector3,end:Vector3,sag:float,r:=.014):
-	var side:=a.direction_to(end).cross(Y)
-	var prev:=a
-	var skew:=_j(.19)
-	for k in range(1,10):
-		var t:=k/9.
-		var p:=a.lerp(end,t)+(side*skew-Y*sag)*4.*t*(1.-t)*(1.+.16*t)
-		pipe(prev,p,r,TAR,4)
-		prev=p
+	var axis:=end-a
+	var bow:=a.direction_to(end).cross(Y)*_j(.19)-Y*sag
+	if axis.is_zero_approx():return
+	# One continuous jacket, with a shared ring perpendicular to the true
+	# tangent at each sample. Independent capped pipes left tiny gaps and
+	# changed cross-section wherever the pipe helper changed its frame.
+	var u:=axis.cross(bow).normalized()
+	if u.is_zero_approx():u=axis.cross(Z if absf(axis.normalized().z)<.9 else X).normalized()
+	var count:=clampi(ceili(27.*sqrt(bow.length())),9,42)
+	var previous:=PackedVector3Array()
+	var last:=PackedVector3Array()
+	for k in count+1:
+		var t:=float(k)/count
+		var p:=a.lerp(end,t)+bow*4.*t*(1.-t)*(1.+.16*t)
+		var tangent:=(axis+bow*4.*(1.-1.68*t-.48*t*t)).normalized()
+		var v:=u.cross(tangent)
+		var rim:=PackedVector3Array()
+		var rays:=PackedVector3Array()
+		for j in 6:
+			var angle:=TAU*j/6.
+			var ray:=u*cos(angle)+v*sin(angle)
+			rays.append(ray)
+			rim.append(p+ray*r)
+		if previous:
+			band(previous,rim,TAR)
+			for j in 6:
+				var start:=normals.size()-36+j*6
+				var next:=(j+1)%6
+				normals[start]=last[j]
+				normals[start+1]=last[next]
+				normals[start+2]=rays[next]
+				normals[start+3]=rays[next]
+				normals[start+4]=rays[j]
+				normals[start+5]=last[j]
+		else:
+			var foot:=rim.duplicate()
+			foot.reverse()
+			cap(foot,TAR)
+		previous=rim
+		last=rays
+	cap(previous,TAR)
 
 func feed(points:Array)->PackedVector3Array:
 	var prev:=Vector3.ZERO
