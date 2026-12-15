@@ -52,7 +52,7 @@ const LESSONS:={
 		"Raised hulls screen direct fire until the last bend. Stovepipe can still reach it.",
 		"Twin bitts holds a moored van on the lift. Keep your manual brake for the workshop.",
 		"Brake the Floating workshop mid-descent. Keep a damage crew beyond the merge."],
-	"thaw":["Ice runners throw snow. Ratchets need 4 m or less. Grit the skis for a clear shot.",
+	"thaw":["Ratchets lose Ice runners in snow spray beyond 4 m. Place a Gritter before the bend.",
 		"Steam speeds up the sleds. Switch the return with F or set a Gritter on the approach.",
 		"Long sight sees through snow spray. Hot sand clears steam around an Ice runner.",
 		"Save a wash for the boiler. The Gritter only catches Ice runners."]}

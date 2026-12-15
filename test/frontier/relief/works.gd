@@ -24,7 +24,7 @@ class Powder extends MultiMeshInstance3D:
 		ice.radius=.5
 		ice.height=1.
 		var mat:=StandardMaterial3D.new()
-		mat.albedo_color=Color("e0ebed")
+		mat.albedo_color=Color("bdced8")
 		mat.roughness=1.
 		mat.metallic_specular=0.
 		mat.vertex_color_use_as_albedo=true
@@ -53,8 +53,8 @@ class Powder extends MultiMeshInstance3D:
 		var h:=(.128+.059*sin(seed*2.31))*4.*u*(1.-u)
 		var spread:=INNER+u*(.22+.11*cos(seed))
 		var pos:=Vector3(.27-u*(.717+.069*sin(.67*seed)),.016+h,side*spread)
-		var d:=(.07+.011*cos(seed*1.1))*(1.-smoothstep(.48,1.,u))
-		var pose:=Basis(Vector3.BACK,(u-.5)*1.56).scaled_local(Vector3(d*1.73,d*.76,d))
+		var d:=(.044+.008*cos(seed*1.1))*(1.-smoothstep(.48,1.,u))
+		var pose:=Basis(Vector3.BACK,(u-.5)*1.56).scaled_local(Vector3(d*1.37,d*.81,d))
 		return Transform3D(pose,pos)
 
 func reset():
