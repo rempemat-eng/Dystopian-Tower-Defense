@@ -33,6 +33,7 @@ func tower_stats(_kind:String,level:int,_branch:int)->Dictionary:
 
 func build_reason(_map,p:Vector2)->String:
 	if p.x>15.04 and p.y>7.96:return "Evaporation pond"
+	if p.x>18.07 and p.y< -10.47:return "Mill boundary fence"
 	for w in WINDOWS:
 		if p.x>w.x-.87 and p.x<w.y+.87 and absf(p.y-w.z)<2.49:return "Leave the shutters clear"
 	return ""

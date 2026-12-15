@@ -36,7 +36,7 @@ static func tyre(body:Node3D,x:float,z:float,r:float,hub:Color):
 		var d:=Vector3(cos(TAU*i/14),sin(TAU*i/14),0)
 		wheel.beam(d*r-Z*.078,d*(r*.97)+Z*.079,.025,.044,Color("34312e"))
 	wheel.pipe(Z*side*.112+Y*r*.3,Z*side*.12+Y*r*.3,.011,CREAM,6)
-	var part:=paint(wheel,"Axle",body,Vector3(x,r+.052,z))
+	var part:=paint(wheel,"Axle",body,Vector3(x,r+.021,z))
 	part.set_meta("wheel",r)
 
 static func dray(b:B,body:Node3D,canvas:Color):
@@ -64,11 +64,16 @@ static func dray(b:B,body:Node3D,canvas:Color):
 				b.beam(edge+Z*.012*side,ridge+Y*.011,.042,.022,IRON)
 			if i==3:b.pipe(edge+Y*.02,edge-X*.096-Y*.169,.007,CREAM,5)
 	for z in [-.285,.285]:b.pipe(Vector3(-.822,.409,z),Vector3(-.827,.845,z),.025,EDGE)
-	b.block(Vector3(-.377,.974,.152),Vector3(.211,.015,.18),.008,LAC)
+	# Patch lies on the slope of the tarp, clear of its ridge.
+	var patch:=Vector3(-.47,.952,.075)
+	var drop:=Z*.173-Y*.055
+	b.quad(patch,patch+X*.214,patch+X*.214+drop,patch+drop,LAC)
 	b.pipe(Vector3(-.845,.937,0),Vector3(.231,.937,0),.039,DULL)
 	var flap:=B.new()
-	flap.block(Vector3.ZERO,Vector3(.286,.089,.657),.037,canvas.darkened(.15))
-	paint(flap,"Canvas",body,Vector3(.021,.835,0))
+	flap.block(Vector3(0,-.119,0),Vector3(.041,.254,.539),.013,canvas.darkened(.15))
+	paint(flap,"Canvas",body,Vector3(-.866,.753,0))
+	for z in [-.286,.286]:
+		b.pipe(Vector3(-.861,.834,z),Vector3(-.878,.568,z),.015,DULL,6)
 
 static func service(b:B,body:Node3D):
 	b.block(Vector3(-.338,.59,0.),Vector3(1.17,.58,.738),.072,Color("864d37"))
@@ -87,7 +92,15 @@ static func service(b:B,body:Node3D):
 			for j in 13:
 				var a:=Vector3(cos(j*TAU/13.),sin(j*TAU/13.),0.)*r
 				coil.pipe(a,a.rotated(Z,TAU/13.),.014,BRASS if n==2 else DULL,5)
-		paint(coil,"SpareHose",body,Vector3(-.121,.619,(.412 if i else -.412)))
+		paint(coil,"SpareHose" if i else "FeedHose",body,Vector3(-.121,.619,(.412 if i else -.412)))
+	# The service ladder carries a folding, striped work signal.
+	b.beam(Vector3(-.894,.82,.22),Vector3(-.894,1.12,.22),.047,.047,IRON)
+	var board:=B.new()
+	board.block(-X*.21,Vector3(.432,.168,.045),.011,LAC)
+	for j in 3:
+		var a:=-X*(.386-.116*j)
+		board.beam(a+Z*.028-Y*.079,a+Z*.028+X*.085+Y*.078,.049,.018,CREAM)
+	paint(board,"Work",body,Vector3(-.888,1.086,.213))
 
 static func press(b:B,body:Node3D):
 	b.block(Vector3(-.336,.47,0),Vector3(1.836,.226,1.06),.063,RUST)
@@ -105,10 +118,33 @@ static func press(b:B,body:Node3D):
 			for j in 6:
 				drum.beam(.534*Z*side,.508*Z*side+(X*.245).rotated(Z,j*TAU/6.),.034,.024,EDGE)
 		paint(drum,"Front" if i else "Rear",body,Vector3(i*.678-.767,.937,0))
-	var felt:=B.new()
+	# A pair of indexed aprons unrolls from the crosshead. The bar
+	# nearest the ground retracts first when that layer is stripped.
+	for side:float in [-1.,1.]:
+		var rail:=Y*1.426+Z*.606*side
+		b.pipe(rail-X*1.08,rail+X*.326,.079,DULL,12)
+		for lug in [-.962,.212]:
+			b.beam(rail+X*lug,rail+X*lug-Z*.163*side,.077,.104,IRON)
 	for i in 4:
-		felt.block(Vector3(.076*i-.115,.009*i,0),Vector3(.071,.04,1.18),.013,CANVAS if i!=1 else RUST)
-	paint(felt,"Screen",body,Vector3(-.424,1.501,0))
+		var felt:=B.new()
+		for side:float in [-1.,1.]:
+			var origin:=-X*.372+Z*.606*side
+			felt.block(origin,Vector3(1.294,.18,.031),.013,CANVAS.darkened(.055*(3-i)))
+			for x in [-.495,.495]:
+				felt.block(origin+X*x+Z*.023*side,Vector3(.056,.18,.014),.003,IRON)
+			if i==0:felt.block(origin+Y*.071+Z*.024*side,Vector3(1.277,.034,.015),.005,LAC)
+		paint(felt,"Felt%d"%i,body,Vector3(0,1.391,0)).visible=false
+	# Scuffed lifting beam, four padeyes and the Board tally.
+	b.beam(Vector3(-.97,1.414,-.57),Vector3(-.97,1.414,.57),.12,.108,IRON)
+	for x:float in [-.97,.215]:
+		for side:float in [-1.,1.]:
+			var at:=Vector3(x,1.446,.471*side)
+			b.pipe(at,at+Y*.084,.041,BRASS,8)
+	for i in 3:
+		var edge:=Vector3(-1.014,1.472,-.22+i*.156)
+		b.line(edge,edge+X*.093+Z*.057,.053,CREAM)
+	b.block(Vector3(.263,1.204,0),Vector3(.106,.418,.877),.016,IRON)
+	b.pipe(Vector3(.269,1.426,-.527),Vector3(.269,1.426,.527),.057,RUST,12)
 
 static func convoy(key:String,id:int)->Node3D:
 	var body:=Node3D.new()
@@ -122,7 +158,7 @@ static func convoy(key:String,id:int)->Node3D:
 	b.block(Vector3(-.031,.293 if not large else .426,0),Vector3(2.29 if large else 1.56,.139,tread*1.64),.033,TAR)
 	var length:=.839 if large else .526
 	for x in [length,-length]:
-		b.pipe(Vector3(x,r+.062,-tread),Vector3(x,r+.062,tread),.06,TAR)
+		b.pipe(Vector3(x,r+.021,-tread),Vector3(x,r+.021,tread),.06,TAR)
 		for z in [-tread,tread]:tyre(body,x,z,r,pigment)
 	if large:
 		for z in [-tread,tread]:tyre(body,-.245,z,r,EDGE)
@@ -190,6 +226,13 @@ static func station(level:int,branch:int)->Node3D:
 				b.pipe(Vector3(.56,2.056,.437),Vector3(.56,2.84,.437),.041,IRON)
 				b.pipe(Vector3(.56,2.79,.437),Vector3(.56,2.984,.437),.102,LAC,12)
 				b.pipe(Vector3(.56,2.974,.437),Vector3(.56,3.024,.437),.113,CREAM,12)
+	# Timber handrail, counterweight, and the porter's inspection slip.
+	b.beam(Vector3(-.52,1.23,-.436),Vector3(.52,1.23,-.436),.07,.053,REDWOOD)
+	b.pipe(Vector3(-.634,1.02,.388),Vector3(-.634,1.97,.388),.021,BRASS,9)
+	for j in 5:
+		b.beam(Vector3(-.634,1.16+j*.126,.388),Vector3(-.475,1.16+j*.126,.388),.025,.024,IRON)
+	b.pipe(Vector3(.19,.961,.353),Vector3(.555,.961,.353),.039,REDWOOD)
+	b.block(Vector3(.061,.961,.334),Vector3(.166,.091,.109),.012,CANVAS)
 	paint(b,"Steps",body,Vector3.ZERO)
 	return body
 const REDWOOD=Color("8e553b")

@@ -25,7 +25,7 @@ const SHOPS:=[
 	["service",Vector2(-21.26,-6.16),Vector2(2.1,1.12),0.],
 	["mill",Vector2(23.37,-7.92),Vector2(3.57,2.5),0.],
 	["water",Vector2(23.02,5.82),Vector2(2.76,2.03),0.],
-	["paper",Vector2(-18.02,10.36),Vector2(3.03,.82),0.],
+	["paper",Vector2(-18.27,10.62),Vector2(3.03,.82),0.],
 	["press",Vector2(-3.34,5.67),Vector2(1.78,1.19),0.],
 	["stacks",Vector2(.42,5.83),Vector2(1.47,.85),0.],
 	["wash",Vector2(-23.39,9.12),Vector2(1.52,1.53),0.],

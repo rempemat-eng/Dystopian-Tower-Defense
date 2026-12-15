@@ -18,6 +18,7 @@ const COOL=Color("486b5c")
 const ASH=Color("8e8878")
 var fittings:={}
 var panels:=[]
+var blades:=[]
 var coat:=preload("res://src/traffic_paint.gd").new()
 var gauge:MeshInstance3D
 var last:=0.
@@ -213,6 +214,68 @@ func _drying(b:B,w:Vector3,index:int):
 	Steel._stamp(b,post+Z*.028,X*.587,Y*.119,["SORT","TURN","COURT"][index])
 	var shutter:=Stock.paint(wall,"Dry",self,lintel-Y*.098)
 	panels.append(shutter)
+	# The semaphore is a physical companion to the timber head rail.
+	# Level means shut, raised means a clear shot from this row.
+	b.beam(lintel+X*.974,lintel+X*.974+Y*.529,.066,.072,DULL)
+	var blade:=B.new()
+	blade.block(-X*.334,Vector3(.757,.161,.058),.041,LINEN)
+	for j in 2:
+		var q:=-X*(.207+.249*j)
+		blade.block(q,Vector3(.114,.166,.071),.014,trim)
+	blade.pipe(-Z*.106,Z*.088,.087,SLATE,10)
+	blades.append(Stock.paint(blade,"Semaphore",self,lintel+X*.974+Y*.516+Z*.061))
+
+func _yard_details(b:B,map):
+	# A second patch of pouring bays under the east stacks and tyre
+	# marks leading off the west gate give both paper stores access.
+	_pad(b,Vector3(6.33,0.,-7.3),4.16,2.81,3,2,77)
+	_pad(b,Vector3(-21.43,0.,9.51),6.52,1.83,4,2,184)
+	for lane in [[Vector2(-17.64,-2.52),Vector2(-18.61,.12),Vector2(-18.34,7.45),Vector2(-18.09,9.77)],
+			[Vector2(16.85,-1.83),Vector2(19.11,-3.03),Vector2(22.87,-3.82),Vector2(23.45,-5.56)]]:
+		for side in [-.38,.38]:
+			var points:=[]
+			for point in lane:points.append(point+Vector2(side,-side*.23))
+			_FDWear.new(true).tracks(b,points,-.012,LIME,Color("67584d"),106+int(side*40))
+	for i in map.SPILL_SITES:
+		# Slotted flushing drains are flush with the asphalt. The
+		# twin enamel tabs say where a Spillway order lasts longer.
+		var p:Vector2=map.road[i]
+		var axis:Vector2=map.road[i-1].direction_to(map.road[i+1])
+		var along:=Vector3(axis.x,0,axis.y)
+		var n:=along.cross(Y)
+		var at:=Vector3(p.x,.044,p.y)
+		b.line(at-n*.82,at+n*.82,.422,TAR)
+		for j in 13:
+			var grate:=at+n*(j*.127-.756)+Y*.004
+			b.line(grate-along*.19,grate+along*.19,.072,ASH.darkened(.22 if j%4 else .31))
+		for side:float in [-1.,1.]:
+			var edge:=at+n*.896*side
+			b.line(edge-along*.29,edge+along*.29,.143,Color("639b8e"))
+			for s:float in [-1.,1.]:
+				var lip:=at+along*.221*s
+				b.line(lip+n*.177*side,lip+n*.773*side,.047,LINEN)
+	# The receiving spout is behind the approach line. Bed the last
+	# six metres of the collection lane in load-bearing iron slats.
+	for i in 21:
+		var slat:=Vector3(24.46+i*.231,.028,.925)
+		b.beam(slat-Z*1.217,slat+Z*1.217,.224,.058,SLATE if i%4 else DULL)
+		for side:float in [-1.,1.]:
+			var shoulder:=slat+Z*.956*side+Y*.031
+			b.line(shoulder-X*.105,shoulder+X*.105,.077,LIME)
+	# A walkway and low hand rail break up the settling cells.
+	for i in 7:
+		var foot:=Vector3(16.78+1.459*i,-.013,9.073+.079*i)
+		b.block(foot+Y*.061,Vector3(.249,.164,.247),.038,ASH)
+		b.pipe(foot,foot+Y*.504,.037,COOL)
+		if i<6:
+			for h:float in [.244,.499]:
+				b.pipe(foot+Y*h,foot+Y*h+Vector3(1.459,0,.079),.027,COOL if h<.3 else RUST)
+	# A low loading apron gives stack trucks access across the flat
+	# return without a pole or structure encroaching on the running lane.
+	for at in [Vector3(8.47,.007,-4.36),Vector3(-18.25,.007,9.61),Vector3(-11.98,.007,4.55)]:
+		for j in 6:
+			var a:Vector3=at+X*(j*.412-1.12)
+			b.line(a,a+X*.164+Z*.191,.099,Color("b6a584"))
 
 func build_site(map):
 	var b:=B.new()
@@ -223,6 +286,7 @@ func build_site(map):
 	_pad(b,Vector3(19.21,0.,-10.26),10.33,20.81,6,13,891)
 	_pad(b,Vector3(-14.05,0.,-7.48),19.92,2.79,14,2,361)
 	_receiving(b)
+	_yard_details(b,map)
 	for row in map.SCENERY:
 		var p:=Vector3(row[1].x,0,row[1].y)
 		match row[0]:
@@ -275,6 +339,7 @@ func sync_local(g,time:float):
 		var raised:bool=g.rules.open==int(i==2)
 		# Retract into a top roller to leave the island clear at Play.
 		var dest:float=.081 if raised else 1.
+		blades[i].rotation.z=lerpf(-.926,0.,dest)
 		panels[i].scale.y=move_toward(panels[i].scale.y,dest,5.2*delta) if time>0. else dest
 	for body in fittings.values():body.set_meta("seen",false)
 	for t in g.towers:
@@ -291,11 +356,17 @@ func sync_local(g,time:float):
 		for item in rig.get_children():
 			if item.has_meta("wheel"):item.rotation.z=-e.distance/item.get_meta("wheel")
 		match e.type:
-			"service":rig.get_node("SpareHose").rotation.z=e.get("service_left",0.)*4.
+			"service":
+				var left:float=e.get("service_left",0.)
+				for key in ["FeedHose","SpareHose"]:rig.get_node(key).rotation.z=left*4.
+				rig.get_node("Work").rotation.z=-1.07 if left>0. else .11
 			"press":
-				rig.get_node("Screen").rotation.x=move_toward(rig.get_node("Screen").rotation.x,1.22 if e.armor>0 else 0.,delta*4.3)
+				for i in 4:
+					var pad:=rig.get_node("Felt%d"%i)
+					pad.position.y=move_toward(pad.position.y,1.238-i*.18 if i<e.armor else 1.391,delta*4.3)
+					pad.visible=pad.position.y<1.368
 				for key in ["Front","Rear"]:rig.get_node(key).rotation.z=e.distance*.97
-			"dray":rig.get_node("Canvas").rotation.z=.13 if g.rules.closed(e) else .51
+			"dray":rig.get_node("Canvas").rotation.z=-.09 if g.rules.closed(e) else -.71
 	for key in fittings.keys():
 		if not fittings[key].get_meta("seen"):
 			fittings[key].queue_free()
