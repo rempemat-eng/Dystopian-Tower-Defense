@@ -10,6 +10,7 @@ class Meter extends Node2D:
 class Board extends Node2D:
 	var modal := ""
 	var selected := -1
+	var chosen := ""
 	var prefs := {"colorblind":false}
 	var overlay := Meter.new()
 	var game := Game.new()
