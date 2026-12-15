@@ -2,6 +2,25 @@
 
 **In the game today.** The original four water stops keep their roads, bosses, records, Overtime, Day and Night rosters, Crew van and harbour ending. A water clear at Low Tide Works also opens the [fuel berth](review/receiving/README.md) at that same stop. [The Dry Road](review/dry/) is a separate ten-wave trial, off by default. The [canal and mill](review/frontier/) each have a ten-wave Duty, Dry shift, Overtime and a four-wave Back shift. [Dry Dock 12](review/frontier/dock/) and [The thaw line](review/frontier/thaw/) run fuel and heating oil watches with Duty, Dry shift and Overtime. The Runner, Bowser and Picker wear their coastal and winter fittings on those roads. All four proving shifts stay outside the campaign until the Mac and grid reviews. Medicine and wildlife are still proposals.
 
+## Eight stops on one line · proposal under the Mac gate
+
+The water main takes the long way through five desert stops. Out at the harbour the last water watch has to keep the sea out before the crew can save the diesel that moves a ship north. The winter boiler houses need heating oil by first light. Each town hands over a working service to the next.
+
+The shipping game retains its four-stop order, progress and harbour ending. The following is a **separate playable trial**. Choose one of three difficulties on the survey, then hold at least one unit of stock through all ten waves to open the next stop. A short contract never gates the story. A stop records its best stars and remaining stock together on each difficulty. The highest star rating counts once toward 24. The line records cleared watches, separate from campaign checkpoints. Leaving an unfinished shift ends that attempt.
+
+| Order | District and watch | What is at stake | How the question changes |
+|---|---|---|---|
+| 01 | Dry country · Deadwater Pass | The lower farms are waiting for the public draw. | Learn the double crossing and when to take a wreck. |
+| 02 | Dry country · Limekiln Cut | The kiln crews need quench water. | Read two grades, then turn the fan before dust breaks the lock. |
+| 03 | Dry country · Ropewalk | The lock carries drays over a dry canal. | Cut a cart, then choose between its scrap and holding up a queue. |
+| 04 | Dry country · Rag mill | Without the mill’s water there are no ration books. | Alternate the two shutters. Reveal a short convoy or work the return. |
+| 05 | Dry country · Salt Exchange | Dispatch the last water train before dawn. | Commit to scarce pads and judge the crane against a recovery crew. |
+| 06 | Harbour · Low Tide Works | Keep salt out of the freshwater main. | Read the tide as well as the road. Drain one approach and defend the other. |
+| 07 | Harbour · Dry Dock 12 | Keep the tide pumps fuelled until the northbound ship sails. | Spend a lift hold on a fresh sling or save it for the floating workshop. |
+| 08 | North · The thaw line | One hot charge keeps the infirmary running. | Read both returns through shifting steam. Interrupt the boiler before it opens the shoulder. |
+
+This curve adds decisions in stages. The first two watches introduce the road. The lock and mill isolate one timing problem each. The exchange and intake restrict the ground itself. The final two ask for both positioning and a timed intervention. Later orders have their own starting scrap and pressure curves, so this is a proposed learning order, not a claim that measured win rates fall at every step.
+
 ## Who owns the next load?
 
 The **Waterworks Union** runs the pumps and holds the desert towns’ water until the public draw at 05.40. Once the line reaches the sea, the harbour fitters take a second watch on the same road. They must keep diesel for the tide pumps. The Haul Board wants that fuel to run its trucks inland. Farther north the boiler crews guard heating oil against drivers selling it by the can. In the city the clinic porters hold medicine for the morning round. The Board’s wholesalers would take those cases to the paying wards first.
@@ -12,7 +31,7 @@ Keep the diagonal docket on Board cabs. Give local drivers the clothing, cargo a
 
 ## One reserve per contract
 
-The planned route has **six desert stops, two coastal stops, one in snow and one in the city**. Preserve the original water campaign. Clearing Low Tide Works opens the coast with a second duty at its existing depot. Turn the route plate over to defend the fuel berth on that same road, with the same tide, sump pump and Gate tug. This return contract gets its own record. It adds no stop or compulsory replay to the four-stop campaign.
+Beyond the eight-stop trial, the longer plan has **six desert stops, two coastal stops, one in snow and one in the city**. Preserve the original water campaign. Clearing Low Tide Works opens the coast with a second duty at its existing depot. Turn the route plate over to defend the fuel berth on that same road, with the same tide, sump pump and Gate tug. This return contract gets its own record. It adds no stop or compulsory replay to the four-stop campaign.
 
 | Region and reserve | What must survive the tenth wave | What changes at the base as stock falls | Local crews, drivers and ground |
 |---|---|---|---|

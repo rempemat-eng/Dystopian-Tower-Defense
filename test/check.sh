@@ -145,6 +145,8 @@ if [[ "${INLAND:-0}" == 1 ]]; then
     run_suite test/frontier/thaw/check.gd
     run_suite test/frontier/thaw/inspection.gd
     run_suite test/frontier/winter_clearance_test.gd
+    run_suite test/frontier/winter_polish_test.gd
+    run_suite test/frontier/west_polish_test.gd
     run_godot -s test/frontier/canal/gauge.gd
     grep -E '^Ropewalk gauge: 0 failed$' "$log"
     run_suite test/frontier/return/rules_test.gd
