@@ -133,7 +133,7 @@ func _power(wire:PackedVector3Array,map:Map):
 		if seen.has(at):continue
 		seen[at]=true
 		if at.y<.12:clear=false
-		if at.y>2.53 and map.id!="deadwater":continue
+		if at.y>2.53:continue
 		var q:=Vector2(at.x,at.z)
 		for edge in segments:
 			if q.distance_squared_to(edge[0])>6.25:continue
@@ -142,9 +142,55 @@ func _power(wire:PackedVector3Array,map:Map):
 				break
 	check(wire.size()>150 and clear,map.title+" conductors above grade")
 	check(deck>2.53,map.title+" running lane power clearance "+str(deck))
-	if map.id=="deadwater":
-		check(deck>2.61 and deck<3.,"One live penstock crossing between the two masts")
-		print("Penstock cable low point above roadway ",snappedf(deck,.001)," m")
+
+func _pass_feeder(map:Map,meter:PassMeter):
+	# A high-point sample can miss a cable through a curve between posts.
+	# Here the entire run under the lane must be buried and reach both ends.
+	var sub:=PassMeter.new()
+	sub._power(map)
+	check(meter.wire.is_empty(),"No overhead span or dangling secondary at a decommissioned mast")
+	var feet:=[]
+	for index in Service.RISERS:
+		var site:Vector2=map.SCENERY[index][1]
+		var at:=Vector3(site.x,Service.DUCT,site.y)
+		feet.append(at)
+		var box:=preload("res://src/scenery.gd").new()
+		box.make("pole")
+		var body:=box.get_child(0) as MeshInstance3D
+		var size:=body.mesh.get_aabb()
+		var base:=false
+		var top:=false
+		for p in sub.verts:
+			if Vector2(p.x,p.z).distance_to(site)>.11:continue
+			if absf(p.y-Service.DUCT)<.001:base=true
+			if p.y>.19 and p.y<.27:top=true
+		check(size.position.y<-.05 and size.end.y<.89 and top and base,"Cabinet reaches its footing and duct at "+str(site))
+		box.free()
+	var crossing:=false
+	for i in range(0,sub.verts.size(),3):
+		for j in 3:
+			var a:=sub.verts[i+j]
+			var b:=sub.verts[i+(j+1)%3]
+			if a.distance_to(feet[2])<.08 and b.distance_to(feet[3])<.08 or b.distance_to(feet[2])<.08 and a.distance_to(feet[3])<.08:
+				crossing=true
+	check(crossing and Service.DUCT<-.35,"One continuous duct under the return from cabinet to cabinet")
+	for terminal in Service.TERMINALS:
+		var seen:=false
+		for point in sub.verts:
+			if point.distance_to(terminal)<.06:seen=true
+		check(seen,"Service tail reaches "+str(terminal))
+	var walk:=true
+	for point in sub.verts:
+		if point.y>.065 and point.x>3. and point.x<7. and point.z>8. and point.z<12.:
+			if map.distance_to_road(Vector2(point.x,point.z))<1.17:walk=false
+	check(walk,"No raised electrical fitting, pipe marker or wire in the east lane")
+	for pair in Service.ROAD_SLEEVES:
+		for end in 2:
+			var target:Vector2=pair[end].move_toward(pair[1-end],.48)
+			var marker:=false
+			for point in sub.verts:
+				if point.y>.11 and Vector2(point.x,point.z).distance_to(target)<.177:marker=true
+			check(marker,"Matching water crossing plate at "+str(target))
 
 func _scale(map:Map):
 	var tanker:=Fleet.new().make("hauler")
@@ -242,7 +288,7 @@ func _corner(map:Map):
 	steel.paint(field)
 	_access(map,steel.verts)
 	_sleeves(map)
-	_power(steel.wire,map)
+	_pass_feeder(map,steel)
 	_bays(map,steel.parked)
 	var stock:=0
 	for rail in Service.RAILS:stock+=rail[2]+1

@@ -254,48 +254,34 @@ func _kerb(m):
 		beam(a.lerp(b,.019),b.lerp(a,.033),.086,.118,TIMBER if j%4 else CAST)
 		if j%3:line(a.lerp(b,.1)+Y*.061,b.lerp(a,.047)+Y*.061,.047,LINEN.darkened(.24))
 
-# A pressure main already has a buried sleeve at the wash and at the
-# depot. Lash the heavy armoured feeder to the dry side of that same run.
-# At the penstock the two final risers carry one short, high crossing.
+# Armoured cable follows the back of the pipe rack. All branches reach
+# the cabinet from below. A second duct crosses the road to the lift pumps.
 const RISERS:=[14,13,8,7]
-const HEAD:=2.967
-const SAG:=.194
 const TRAY:=13.491
+const DUCT:=-.421
+const TERMINALS:=[Vector3(-21.16,1.31,4.38),Vector3(-6.43,1.18,11.37),Vector3(5.299,.922,5.336)]
 
 func _power(m):
-	var tips:=[]
-	for post in RISERS:
-		var site:Array=m.SCENERY[post]
-		var foot:=_p(site[1])
-		var axis:=X.rotated(Y,site[3])
-		var outward:=axis.cross(Y)
-		var riser:=foot+outward*.172
-		pipe(riser-Y*.104,riser+Y*2.55,.051,PATINA)
-		var box_at:=riser+Y*.654+outward*.071
-		block(box_at,Vector3(.477,.49,.262),.041,CAST,site[3])
-		beam(box_at+outward*.142-axis*.149,box_at+outward*.142+axis*.149,.032,.071,BRASS)
-		var top:=foot+Y*HEAD+outward*.024
-		var pair:=[]
-		for side:float in [-1.,1.]:
-			var insulator:=top+axis*.564*side
-			pair.append(insulator)
-			var shoe:=riser+Y*2.513+axis*.066*side
-			pipe(insulator,shoe,.023,TAR,6)
-			pipe(shoe-axis*.077,shoe+axis*.074,.057,CAST,6)
-		tips.append(pair)
-		if foot.z<10.:continue
-		var join:=Vector3(foot.x,.25,TRAY)
-		# The connection ducks below the trunk, emerging at both joints.
-		pipe(join-Y*.301,join,.045,PATINA,7)
-		pipe(riser+Y*.317,riser+Y*.403,.081,ZINC,7)
-	for i in 2:
-		lead(tips[2][i],tips[3][i],SAG,.021)
-	for run in [Vector2(-27.18,MAIN[2][0].x),Vector2(MAIN[1][-1].x,4.52)]:
+	var feet:Array[Vector3]=[]
+	for index in RISERS:
+		var foot:=_p(m.SCENERY[index][1],DUCT)
+		feet.append(foot)
+		pipe(foot,Vector3(foot.x,.231,foot.z),.067,PATINA,8)
+		if foot.z>10.:
+			var join:=Vector3(foot.x,DUCT,TRAY)
+			pipe(join,foot,.061,CAST,8)
+			if index!=RISERS[2]:
+				pipe(join,join+Y*(.25-DUCT),.049,PATINA,7)
+	# Only the insulated duct crosses the live lane. Do not duplicate the
+	# service poles at opposite ends or drape a lead through a returning load.
+	pipe(feet[2],feet[3],.068,CAST,8)
+	pipe(Vector3(MAIN[2][0].x,DUCT,TRAY),Vector3(MAIN[1][-1].x,DUCT,TRAY),.061,CAST,8)
+	for run in [Vector2(-27.18,MAIN[2][0].x),Vector2(MAIN[1][-1].x,feet[2].x)]:
 		var first:=Vector3(run.x,.25,TRAY)
 		var last:=Vector3(run.y,.25,TRAY)
 		pipe(first,last,.046,CAST,7)
 		for end:Vector3 in [first,last]:
-			pipe(end-Y*.306,end,.049,PATINA,7)
+			pipe(Vector3(end.x,DUCT,end.z),end,.049,PATINA,7)
 			pipe(end-X*.06,end+X*.042,.072,ZINC,7)
 		var clamps:=ceili(first.distance_to(last)/1.48)
 		for i in clamps:
@@ -303,12 +289,37 @@ func _power(m):
 			if q.x< -21.09:pipe(q-Y*.331,q,.041,ZINC,6)
 			else:beam(q-Z*.223-Y*.078,q-Y*.052,.062,.052,ZINC)
 			pipe(q-X*.039,q+X*.039,.069,BRASS if i%4==1 else ZINC,7)
-	# Final drops at the kiosk, the workshop and the pump switchboard
-	# come up from below, clear of the landing strip and service track.
-	for at:Vector3 in [Vector3(-21.16,1.31,4.38),Vector3(-6.43,1.18,11.37),Vector3(4.84,1.21,5.15)]:
-		pipe(Vector3(at.x,-.08,at.z),at,.046,CAST,6)
-		block(at-Y*.079,Vector3(.204,.274,.183),.036,PATINA)
-		beam(at+Z*.096-X*.068,at+Z*.096+X*.068,.018,.058,BRASS)
+	# Separate service tails for the depot, workshop and pump starter.
+	for i in TERMINALS.size():
+		var at:Vector3=TERMINALS[i]
+		var takeoff:=Vector3(at.x,DUCT,at.z)
+		pipe(feet[[0,1,3][i]],takeoff,.048,CAST,7)
+		pipe(takeoff,at,.046,CAST,7)
+		if i<2:
+			block(at-Y*.079,Vector3(.204,.274,.183),.036,PATINA)
+			beam(at+Z*.096-X*.068,at+Z*.096+X*.068,.018,.058,BRASS)
+	_witness(feet[2],feet[3],BRASS)
+	for pair in ROAD_SLEEVES:
+		_witness(_p(pair[0]),_p(pair[1]),PATINA)
+
+# A narrow repaved seam and a pair of recessed, colour-keyed castings
+# show the route of a buried line without looking like another road trap.
+func _witness(a:Vector3,end:Vector3,paint:Color):
+	a.y=.043
+	end.y=.043
+	var dir:=a.direction_to(end)
+	var lateral:=dir.cross(Y)
+	beam(a-Y*.066,end-Y*.066,.231,.117,Color("483f37"))
+	line(a-Y*.006,end-Y*.006,.159,Color("564e44"))
+	for sign_z:float in [-1.,1.]:
+		var foot:Vector3=(a if sign_z>0. else end)+dir*sign_z*.48
+		block(foot+Y*.013,Vector3(.39,.118,.282),.046,CAST)
+		var cap:=foot+Y*.076
+		line(cap-dir*.103,cap+dir*.103,.316,ZINC)
+		line(cap+Y*.005-dir*.063,cap+Y*.005+dir*.063,.231,paint)
+		for s:float in [-1.,1.]:
+			var bolt:=cap+lateral*.135*s
+			pipe(bolt,bolt+Y*.018,.021,CAST,6)
 
 func _ribbon(track:Array,w:float,base:Color,ink:Color):
 	var prev: Array=[]

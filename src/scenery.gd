@@ -35,7 +35,7 @@ func make(kind: String, x:=0.) -> void:
 		match kind:
 			"wreck": _wreck()
 			"boiler": _boiler()
-			"pole": _pole()
+			"pole": _service_box()
 			"valve": _valve()
 			"buoy": _buoy()
 			"derrick": _derrick()
@@ -198,30 +198,24 @@ func _boiler() -> void:
 		_box(IRON,Vector3(0.93,0.88,0.18+j*0.136),Vector3(0.55,0.054,0.071))
 		_box(COPPER,Vector3(0.93,0.33+j*0.11,0.779),Vector3(0.52,0.05,0.04))
 
-func _pole() -> void:
-	_drum(WOOD, UP*1.49, 0.127, 2.98, 8, 0.078)
-	_drum(IRON, UP*0.22, 0.2, 0.44, 8, 0.145)
-	for y in [0.48,1.46,1.91,2.87]:
-		_drum(STEEL, UP*y, 0.132,0.08)
-	for y in [2.24,2.72]:
-		_box(WOOD,Vector3(0,y,0.02),Vector3(1.4,0.117,0.147))
-		_box(COPPER,Vector3(0,y+0.058,0.02),Vector3(1.39,0.026,0.136))
-		for s in [-1,1]:
-			_pipe(IRON,Vector3(0,y-0.34,0),Vector3(0.48*s,y,0),0.039,6)
-			var b := Vector3(0.564*s,y,0.024)
-			_drum(TEAL,b+UP*0.136,0.066,0.15,8)
-			_drum(ICE,b+UP*0.194,0.094,0.054,8)
-			_drum(INK,b+UP*0.247,0.058,0.068,6)
-			_drum(MINT,b+UP*0.106,0.087,0.037,8)
-	_box(IRON,Vector3(0,1.45,0.04),Vector3(0.985,0.106,0.25))
-	for s in [-1,1]:
-		var p := Vector3(s*0.306,1.72,0.085)
-		_drum(STEEL,p,0.18,0.49)
-		_drum(IRON,p-UP*0.18,0.193,0.062)
-		_drum(SILVER,p+UP*0.222,0.197,0.062)
-		_drum(INK,p+UP*0.293,0.055,0.101)
-		_pipe(INK, p+UP*0.324, Vector3(s*0.555,2.238,0.05),0.022)
-		_box(GOLD,p+Z*0.17,Vector3(0.131,0.157,0.024))
+# The old pole footings now hold weatherproof isolators for a buried feeder.
+# Keep the original survey slots so a working shift retains every crew site.
+func _service_box() -> void:
+	_box(STEEL,UP*.019,Vector3(.699,.226,.539),Vector3.ZERO,.053)
+	_box(IRON,UP*.185,Vector3(.514,.12,.343))
+	_box(BLUE,UP*.501,Vector3(.534,.55,.336))
+	_box(TEAL,UP*.501+Z*.168,Vector3(.49,.479,.03))
+	_box(IRON,UP*.799,Vector3(.611,.063,.425))
+	_box(RUST,UP*.832+Z*.141,Vector3(.566,.016,.088))
+	for s:float in [-1.,1.]:
+		_box(COPPER,Vector3(-.235,.506+s*.164,.186),Vector3(.067,.093,.027))
+		_drum(IRON,Vector3(.301*s,.131,.172),.026,.037,6)
+		_drum(IRON,Vector3(.301*s,.131,-.172),.026,.037,6)
+	for i in 3:
+		_box(INK,Vector3(-.036,.572+i*.051,.185),Vector3(.265,.024,.021))
+	_box(GOLD,Vector3(-.094,.41,.186),Vector3(.155,.084,.013))
+	_box(IRON,Vector3(.164,.454,.202),Vector3(.024,.158,.061))
+	_box(CREAM,Vector3(.164,.461,.236),Vector3(.028,.073,.012))
 
 func _valve() -> void:
 	for sign_x in [-1.,1.]:
