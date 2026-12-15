@@ -10,6 +10,8 @@ var rotor:Node3D
 var beam:Node3D
 var rig:Node3D
 var age := 0.0
+const PAVING:=-.02
+const APRON:=-.038
 
 var light := DirectionalLight3D.new()
 var layer := Sprite2D.new()
@@ -61,12 +63,11 @@ func _ready():
 	layer.material = ink
 	add_child(layer)
 	_roadside()
-	rig = _place("boss",Vector3(1.17,0,0),-2.2,1.04)
-	_place("buggy",Vector3(3.49,0,-2.7),-2.21,1.22)
-	_place("bike",Vector3(-.79,0,-.04),-2.2,.99)
+	rig = _place("boss",Vector3(1.17,PAVING,0),-2.2,1.04)
+	_place("buggy",Vector3(3.49,PAVING,-2.7),-2.21,1.22)
+	_place("bike",Vector3(-.79,PAVING,-.04),-2.2,.99)
 	_place("flag",Vector3(5.348,0,-6.53),-.35,1.012)
-	_place("hauler",Vector3(.16,0,-10.8),-2.13,1.24)
-	_place("bike",Vector3(2.05,0,-9.7),-2.32,1.18)
+	_place("hauler",Vector3(.16,APRON,-10.8),-2.13,1.24)
 	rotor = _place("mill",Vector3(5.7,0,-13.6),-.35,1.45).find_child("Rotor",true,false)
 	beam = _place("pump",Vector3(-2.83,0,-14),-.27,1.37).find_child("Beam",true,false)
 	distant=_place("mill",Vector3(7.75,0,-16.3),-.18,.81).find_child("Rotor",true,false)
@@ -99,13 +100,29 @@ func _roadside():
 	# The near lane angles across the frame under the lead vehicle.
 	var path := Vector3(.46,0,-1).normalized()
 	var across := path.cross(Vector3.UP)
-	var near := Vector3(-1,-.02,4)
+	var near := Vector3(-1,PAVING,4)
 	var far := near+path*36
 	b.line(near,far,5.3,asphalt)
+	# A worn loading spur connects the Bowser's bay to the downhill lane.
+	var bay:=Vector3(.16,APRON,-10.8)
+	var lead:=Vector3(-.53,0,.848).normalized()
+	var elbow:=bay+lead*1.76
+	var join:=Vector3(1.67,APRON,-6.48)
+	var slab:=Color("706050").srgb_to_linear()
+	b.line(bay-lead*2.1,elbow+lead*.39,2.82,slab)
+	b.line(elbow-(join-elbow).normalized()*.52,join,2.61,slab.darkened(.064))
+	for side in [-1.,1.]:
+		var a:Vector3=bay+lead.cross(Vector3.UP)*side*.494+Vector3.UP*.003
+		b.line(a-lead*1.18,a+lead*1.82,.22,slab.darkened(.27))
+		b.line(a+lead*1.82,join+Vector3.RIGHT*side*.588+Vector3.UP*.004,.205,slab.darkened(.21))
+		for piece in 5:
+			var edge:Vector3=a+lead.cross(Vector3.UP)*side*.73+lead*(piece*.612-1.7)
+			b.line(edge,edge+lead*.49,.058,Color("c3a575").srgb_to_linear())
 	for s in [-1,1]:
 		var v:Vector3 = across*2.54*s+Vector3.UP*.012
 		for j in 63:
 			var a:=near+v+path*(j*.552)+across*(.025*sin(1.88*j))
+			if s==-1 and j in range(19,25):continue
 			if j%17!=6:b.line(a,a+path*(.523+.044*sin(j*3.73)),.059+.015*cos(j*4.89),Color("b3a087").srgb_to_linear())
 			var dirt:Vector3=a+across*s*(.111*sin(j*3.91)+.124)
 			b.line(dirt,dirt+path*.697-across*.09,.28+.164*cos(2.11*j),Color("84634d").srgb_to_linear())
@@ -132,7 +149,8 @@ func _roadside():
 		var x := sin(5.2*i)*8
 		var z := -11.3+cos(i*1.5)*13
 		var r := .068+fmod(i*12.25,.22)
-		if absf(x+z*.46-1.0)<2.6: continue
+		if absf(x+z*.46-.84)<3.02+r:continue
+		if x> -2.3 and x<3.8 and z> -14. and z< -4.75:continue
 		var rim := b.ring(x,r*.58,z,r*.6,r*.62,6,x)
 		b.band(b.ring(x,-.11,z,r,r,6,x),rim,Color("70493b").srgb_to_linear())
 		b.cap(rim,Color("b68960").srgb_to_linear())
@@ -145,7 +163,7 @@ func _process(dt):
 	rotor.rotation.z = -.27*age
 	distant.rotation.z = -.37*age+.41
 	preload("res://src/pass_works.gd").stroke(beam,age*.84)
-	rig.position.y = .003*sin(age*13)
+	# Only the pump and windmills move while the convoy is parked.
 	queue_redraw()
 
 func _draw():
