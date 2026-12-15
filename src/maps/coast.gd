@@ -1,5 +1,5 @@
 extends RefCounted
-const PLAY_FOCUS := Vector2(-3.,-.25)
+const PLAY_FOCUS := Vector2(-3.,-1.11)
 # The board compresses long stretches between work fronts. The straight
 # return carries a civil chainage for the approach transitions and deck.
 const ROAD=[

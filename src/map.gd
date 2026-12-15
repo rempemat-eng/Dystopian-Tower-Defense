@@ -11,7 +11,7 @@ var outside: String
 const ORIGIN := Vector2(640,337)
 # One basis for both orthographic cameras, their painted ground and height
 # cues, the projection of mesh points and the inverse pointer transform.
-const PITCH := deg_to_rad(29.)
+const PITCH := deg_to_rad(35.)
 const EYE := Vector3(0.,sin(PITCH),cos(PITCH))
 const GROUND_PLANE := Vector2(1.,EYE.y)
 const SCALE := GROUND_PLANE*(32./1.4)
