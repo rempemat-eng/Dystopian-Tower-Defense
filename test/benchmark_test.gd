@@ -1,0 +1,122 @@
+extends SceneTree
+## The real-time renderer is covered separately by benchmark_proof.gd.
+## Simulated samples here never create or replace the user's report.
+const Watch=preload("res://src/benchmark.gd")
+const Main=preload("res://src/main.gd")
+const Map=preload("res://src/map.gd")
+var checks:=0
+var errors:=0
+
+func _initialize():
+	call_deferred("run")
+
+func check(ok:bool,description:String):
+	checks+=1
+	if not ok:
+		errors+=1
+		push_error(description)
+
+func measure():
+	var m:=Watch.Meter.new(12_000)
+	check(not m.sample(12_000) and m.count==0,"No zero-length interval")
+	for t in [22_000,38_000,60_000,72_000]:m.sample(t)
+	var e:=m.entry()
+	check(e.frames==4 and is_equal_approx(e.average,15.) and e.worst==22.,"Arithmetic interval mean and actual maximum")
+	check(is_equal_approx(e.fps,4./.06),"Throughput is total frames divided by elapsed time")
+	check(not m.sample(60_011_999),"Do not round 59.999999 seconds up")
+	check(m.sample(60_016_000),"Keep the last whole interval")
+	check(m.entry().worst>59000. and m.count==6,"Never trim a long frame")
+
+func files()->Array:
+	var hashes:=[]
+	for path:String in [Watch.Profile.PATH,Watch.Profile.ORIGINAL,Watch.FILE]:
+		hashes.append(FileAccess.get_sha256(path) if FileAccess.file_exists(path) else "")
+	return hashes
+
+func key(target,code:int):
+	var ev:=InputEventKey.new()
+	ev.keycode=code
+	ev.pressed=true
+	target._input(ev)
+
+func run():
+	measure()
+	var previous:=files()
+	var title:=Main.new()
+	title.profile_path=""
+	root.add_child(title)
+	title.set_tilt(2,true)
+	title.prefs.graphics=1
+	title.prefs.auto_graphics=true
+	title.quality.configure(1,true)
+	title._apply_graphics()
+	title.profile.save_run(title.game)
+	title.prefs.dry_road=true
+	var data:=hash([title.profile.checkpoint,title.prefs])
+	var pitch:=Map.pitch
+	for size in [90,115,100]:
+		title.prefs.scale=size
+		for i in 3:await process_frame
+		var controls:=title.overlay.controls
+		check(controls.has("benchmark") and controls.has("continue") and controls.has("trial"),"Benchmark with both optional rows")
+		if not controls.has("benchmark"):
+			quit(1)
+			return
+		for id in controls:
+			if id!="benchmark":check(not controls.benchmark.intersects(controls[id]),"No overlap with "+str(id))
+		check(Rect2(0,0,1280,720).encloses(controls.benchmark),"Within the title at every scale")
+	var down:=InputEventMouseButton.new()
+	down.pressed=true
+	down.button_index=MOUSE_BUTTON_LEFT
+	down.position=title.overlay.controls.benchmark.get_center()
+	title._input(down)
+	var b=root.get_node_or_null("Benchmark")
+	check(b!=null and not title.can_process() and not title.visible,"One title click mounts an isolated worker")
+	if not b:
+		quit(1)
+		return
+	title.action("benchmark")
+	check(root.get_child_count()==2 or root.get_child_count()==3,"No duplicated dispatch on double click")
+	b.set_process(false)
+	check(b.profile.path=="" and b.profile!=title.profile,"No checkpoint target")
+	check(Map.pitch==Map.PITCH and Map.magnification==1.,"Fixed Standard Fit")
+	var first:=[]
+	for tier in 3:
+		b._process(.1)
+		var g=b.game
+		check(b.stage==b.Stage.WARM and not b.meter,"Construction and lead-in do not count")
+		check(g.map.id=="coast" and g.wave==10 and g.phase=="wave" and g.towers.size()==7,"Real Works wave and all posts")
+		for post in g.towers:check(post.level==3,"Crew reached a capstone")
+		check(g.enemies.size()>=10,"Already busy at first measured frame")
+		var fleet=[g.water,g.scrap,g._cursor,hash(g.enemies.map(func(c):return [c.id,c.type,c.distance]))]
+		if tier==0:first=fleet
+		check(fleet==first,"Same convoy and locations at each start")
+		check(b.quality.tier==tier and not b.quality.automatic and b.rigs._quality==tier,"Pinned preset")
+		check(b.rigs.sun.shadow_enabled==(tier==2),"High includes cast shadows")
+		for i in b.WARM_FRAMES:b._process(.1)
+		check(b.stage==b.Stage.WATCH and b.meter.count==0,"First timestamp after warmup")
+		var start:int=b.meter.start
+		b._sample(start+10_000)
+		b._sample(start+600_000)
+		check(is_equal_approx(b.clock,b.LEAD_IN+.6) and b.meter.count==2,"A slow frame advances its full wall time")
+		check(b.meter.entry().worst==590.,"Worst frame is not simulation-clamped")
+		if tier<2:
+			b._sample(start+60_010_000)
+			check(b.stage==b.Stage.LOAD and b.readings.size()==tier+1,"Automatic transition")
+			check(g.phase=="wave" and g.enemies.size()>20,"Busy until the last sample")
+		else:
+			b.readings.append(b.meter.entry())
+			var report:String=b.report()
+			for term in ["Low ","Medium ","High ","average","worst","FPS","Compatibility" if DisplayServer.get_name()!="headless" else "window","world"]:
+				check(term in report,"Report includes "+term)
+			b._notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+			check(b.stage==b.Stage.ERROR and not b.saved,"Interrupted tests never publish a partial file")
+	key(b,KEY_ESCAPE)
+	for i in 3:await process_frame
+	check(title.can_process() and title.visible and title.modal=="menu","Escape restores the title")
+	check(title.quality.tier==1 and title.quality.automatic and pitch==Map.pitch,"Restore camera and quality")
+	check(data==hash([title.profile.checkpoint,title.prefs]) and previous==files(),"Progress and saved files unchanged")
+	title.queue_free()
+	await process_frame
+	print("Benchmark: %d checks, %d failed"%[checks,errors])
+	quit(1 if errors else 0)
