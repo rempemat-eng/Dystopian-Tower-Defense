@@ -116,7 +116,7 @@ func fire(g,t:Dictionary,e:Dictionary)->void:
 		if t.branch==0:
 			w.protected=true
 			w.value=23
-		ropes.append({"post":t.id,"at":Vector2(t.x,t.z),"end":Vector2(w.x,w.z),"age":0.})
+		ropes.append({"post":t.id,"load":w.id,"age":0.})
 
 func crew_hold(_g,w:Dictionary)->String:
 	return "Lock cart" if w.get("cart",false) else ""
@@ -135,7 +135,7 @@ func _lift(g,w:Dictionary,bonus:int)->bool:
 	if not g.collect(w.id):
 		w.value=old
 		return false
-	tow={"at":Vector2(w.x,w.z),"age":0.,"cart":w.get("cart",false)}
+	tow={"id":w.id,"at":Vector2(w.x,w.z),"age":0.,"cart":w.get("cart",false)}
 	return true
 
 func tool_status(g)->String:

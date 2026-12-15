@@ -43,6 +43,8 @@ var fleet:={}
 var straps:Array=[]
 
 var _lift:Assembly
+var _lift_from:=Vector3.ZERO
+var _lift_yaw:=0.
 var field:=Geo.new(4785)
 var rng:=RandomNumberGenerator.new()
 var _wire:MeshInstance3D
@@ -648,7 +650,8 @@ func _train(g,e:Dictionary,time:float):
 			var load:Dictionary=g._wreck(e.claim)
 			if load:
 				var tip:=body.socket(Props.HAWSE-X*.342)
-				var anchor:=Vector3(load.x,.354,load.z)
+				var view:=wreck_view(load)
+				var anchor:=Vector3(view.x,.354+view.get("height",0.),view.z)
 				var bend:Vector3=tip.lerp(anchor,.51)-Y*.281*e.warning
 				_link(tip,bend,1.54)
 				_link(bend,anchor,1.54)
@@ -693,6 +696,7 @@ func sync_local(g,time:float)->void:
 	level.visible=g.water>0
 	if _session!=g.get_instance_id():
 		_session=g.get_instance_id()
+		_lift.set_meta("load_id",-1)
 		alarm=-1.
 		stock=g.water
 		for train in fleet.values():
@@ -724,6 +728,23 @@ func sync_local(g,time:float)->void:
 			posts[id].free()
 			posts.erase(id)
 	keep.clear()
+	for w in g.wrecks:
+		if not w.get("cart",false):continue
+		_cart(w,time)
+		keep[w.id]=true
+	# Carry the last visible pose into the haul animation before retiring
+	# the loose body. The traffic solver continues to use its lane station.
+	var haul:Dictionary=g.rules.tow
+	if haul and haul.cart and _lift.get_meta("load_id",-1)!=haul.id:
+		_lift.set_meta("load_id",haul.id)
+		var cart:Assembly=loose.get(haul.id)
+		_lift_from=cart.position if cart else Vector3(haul.at.x,.051,haul.at.y)
+		_lift_yaw=cart.rotation.y if cart else 0.
+	for id in loose.keys():
+		if not keep.has(id):
+			loose[id].free()
+			loose.erase(id)
+	keep.clear()
 	for e in g.enemies:
 		if e.type!="chain" and e.get("machine","")!="dredger":continue
 		_train(g,e,time)
@@ -732,31 +753,22 @@ func sync_local(g,time:float)->void:
 		if not keep.has(id):
 			for shell in fleet[id]:shell.free()
 			fleet.erase(id)
-	keep.clear()
-	for w in g.wrecks:
-		if not w.get("cart",false):continue
-		_cart(w,time)
-		keep[w.id]=true
-	for id in loose.keys():
-		if not keep.has(id):
-			loose[id].free()
-			loose.erase(id)
 	for stroke in g.rules.ropes:
-		if not posts.has(stroke.post):continue
+		if not posts.has(stroke.post) or not loose.has(stroke.load):continue
 		var p:Vector3=posts[stroke.post].socket(Props.HEAD)
-		var q:=Vector3(stroke.end.x,.236,stroke.end.y)
+		var q:Vector3=loose[stroke.load].position+Y*.236
 		var mid:Vector3=p.lerp(q,.5)-Y*(.06+.23*stroke.age)
 		_link(p,mid,1.09)
 		_link(mid,q,1.09)
-	_lift.visible=not g.rules.tow.is_empty() and g.rules.tow.cart
-	if g.rules.tow:
-		var cable:Dictionary=g.rules.tow
+	_lift.visible=not haul.is_empty() and haul.cart
+	if haul:
 		var goal:=WHEEL+Z*1.15
-		var pull:=smoothstep(0.,.842,cable.age)
-		var pos:=Vector3(cable.at.x,.051,cable.at.y).lerp(goal,pull)
+		var pull:=smoothstep(0.,.842,haul.age)
+		var start:=_lift_from if haul.cart else Vector3(haul.at.x,.051,haul.at.y)
+		var pos:=start.lerp(goal,pull)
 		pos.y+=sin(PI*pull)*.682
 		_lift.position=pos
-		_lift.rotation=Vector3(.121*sin(PI*pull),.46*pull,-.294*sin(PI*pull))
+		_lift.rotation=Vector3(.121*sin(PI*pull),lerp_angle(_lift_yaw,.46,pull),-.294*sin(PI*pull))
 		_lift.bed.contact.hide()
 		_lift.bed.finish(_quality,0.,.38)
 		_link(pos+Y*.464,WHEEL+Y*.612,1.32)

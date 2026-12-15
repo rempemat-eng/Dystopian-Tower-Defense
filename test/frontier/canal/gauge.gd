@@ -167,7 +167,32 @@ func winch_gauge():
 		check(swivel==1 and drum>=2,job+" has an independent glance and rotating sheaves")
 		model.free()
 
+func cart_gauge():
+	var g:=Layout.make()
+	var plant:=Site.new(g.map)
+	check(g.build(Layout.PLOTS[1],"gang") and g.start_wave(),"West cutting post")
+	var chain:=g._make_enemy(g.convoy.t,200)
+	chain.distance=g.map.traffic.near-9.
+	g._position(chain)
+	g.rules.step(g)
+	g._shoot(g.towers[1])
+	plant.sync_local(g,.01)
+	plant.sync_local(g,.46)
+	var w:Dictionary=g.wrecks[0]
+	var body:Node3D=plant.loose[w.id]
+	var drop:=body.position
+	var yaw:=body.rotation.y
+	var line:MeshInstance3D=plant.straps[plant._used-1]
+	check((line.position+line.basis.x).distance_to(drop+Vector3.UP*.236)<.001,
+		"The line follows the cut cart across the shoulder")
+	check(g.rules.wind(g),"Haul the loose cart")
+	plant.sync_local(g,.46)
+	check(plant._lift.visible and plant._lift.position.is_equal_approx(drop) and is_equal_approx(plant._lift.rotation.y,yaw),
+		"The capstan starts its pull at the actual cart pose")
+	plant.free()
+
 func _initialize():
+	cart_gauge()
 	winch_gauge()
 	wheel_gauge()
 	var g:=Layout.make()

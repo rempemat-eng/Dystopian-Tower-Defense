@@ -17,7 +17,9 @@ func _draw():
 	_survey(g)
 	if g.spill:_wash(g.spill,app.elapsed)
 	for e in g.enemies:_dust(e,app.elapsed)
-	for w in g.wrecks:_smoke(w,app.elapsed)
+	for w in g.wrecks:
+		# A severed water cart has no burning engine at the cut point.
+		if not w.get("cart",false):_smoke(w,app.elapsed)
 	for fx in app.slips:
 		var p:=_point(fx)
 		var t:float=fx.age/fx.duration
