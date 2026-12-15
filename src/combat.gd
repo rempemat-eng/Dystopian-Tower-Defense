@@ -6,6 +6,10 @@ const Fan=preload("res://src/rules/fan.gd")
 const Crews=preload("res://src/road_crews.gd")
 var map: RoadMap
 var rules: RoadMap.Rules
+# Optional per-dispatch providers. Map rules retain the final say on
+# visibility and special equipment, including crews visiting another stop.
+var freight
+var postings
 var fitting := 0
 var loadout: Array = TYPES.keys()
 var dust: Array[Dictionary] = []
@@ -128,6 +132,7 @@ func _valid(t:Dictionary,e:Dictionary)->bool:
 		if _in_range(t,e,BLIND) or _deck_shields(e):return false
 	elif e.type!="kite" and not map.line_clear(_point(t),_point(e)):
 		return false
+	if freight and not freight.can_target(self,t,e):return false
 	return rules.can_target(self,t,e) and not obscured(t,e)
 
 func _aligned(t:Dictionary,lead:Dictionary)->Dictionary:
