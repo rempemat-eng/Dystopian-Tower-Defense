@@ -6,6 +6,7 @@ const Fittings = preload("res://src/fittings.gd")
 const Exchange = preload("res://src/exchange_rigs.gd")
 const Final = preload("res://src/final_rigs.gd")
 const Kiln = preload("res://src/kiln_rigs.gd")
+const Plant = preload("res://src/haul_plant.gd")
 const Fleet = preload("res://src/fleet.gd")
 const Buggy = preload("res://src/buggy.gd")
 const Game = preload("res://src/game.gd")
@@ -240,6 +241,7 @@ func _ready():
 	for i in Game.CONVOY.size():
 		var spec = Game.CONVOY.values()[i]
 		var car := spawn(spec.type,portraits)
+		if spec.type in Plant.ENTRIES:Plant.fit(spec.type,0,car)
 		_portrait(car,Rect2((i+5)*100,0,100,100),-.4)
 	var tipper := spawn("tipper",portraits) as Kiln.Tipper
 	tipper.advance(1.0,.5)
@@ -252,6 +254,7 @@ func _ready():
 	_portrait(wagon,Rect2(1500,0,100,100),-.54)
 	for i in Final.PORTRAITS.size():
 		var machine := spawn(Final.PORTRAITS[i],portraits) as Final.Machine
+		if Final.PORTRAITS[i] in Plant.ENTRIES:Plant.fit(Final.PORTRAITS[i],0,machine)
 		machine.advance({"warning":0,"rush":0,"afloat":true},.4,.5)
 		_portrait(machine,Rect2(1600+i*100,0,100,100),-.57)
 
@@ -523,6 +526,7 @@ func _attach(key: int, model: String, branch:=-1) -> Rig:
 	world.add_child(rig)
 	var body:=spawn(model,rig,branch)
 	if key<0:depot.lay_out(body,model.left(-1))
+	elif model in Plant.ENTRIES:Plant.fit(model,(key-1)%3,body)
 	if key==0 or key>=(1<<32):
 		finish.surface(body)
 	else:

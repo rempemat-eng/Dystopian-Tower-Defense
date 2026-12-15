@@ -132,8 +132,29 @@ func _tender():
 	check(tender.floats[0].position==parked and tender.transform.is_equal_approx(Transform3D.IDENTITY),
 		"Pontoons restow on dry road")
 
+func _loads():
+	for key:String in Rigs.Plant.ENTRIES:
+		var surfaces:={}
+		for load_id in 3:
+			var model:=rigs.spawn(key)
+			var body:MeshInstance3D=model.get_node("Paint")
+			var original:=body.mesh
+			var bounds:=original.get_aabb()
+			Rigs.Plant.fit(key,load_id,model)
+			var live:=body.mesh
+			check(original!=live and live.get_surface_count()==1,key+" mounted load without donor edits")
+			check(live.get_aabb().size.x<=bounds.size.x+.15,key+" load respects nose and tail")
+			surfaces[live]=true
+			model.free()
+			var other:=rigs.spawn(key)
+			Rigs.Plant.fit(key,load_id,other)
+			check(other.get_node("Paint").mesh==live,key+" reuses geometry on next dispatch")
+			other.free()
+		check(surfaces.size()==3,key+" has three working configurations")
+
 func run():
 	root.add_child(rigs)
+	_loads()
 	_boss("",11)
 	_boss("rake",16)
 	_boss("jack",17)
