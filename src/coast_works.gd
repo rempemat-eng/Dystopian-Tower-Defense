@@ -122,11 +122,10 @@ func _ladder(p:Vector3,rungs:int,stand:=.233,angle:=0.):
 
 # Split-drop enamel plant plates are bolted to the structures.
 func _plate(p:Vector3,id:String,w:=.478):
-	Yard._panel(b,p,X*w,Y*.179,.052,INK)
-	Yard._seal(b,p-X*(w-.132),X*.125,Y*.138)
-	Yard._stamp(b,p+X*.103+Z*.009,X*(w-.193),Y*.106,id)
-	for side in [-1.,1.]:
-		Yard._disk(b,p+X*(w-.044)*side+Y*.132+Z*.005,Z,.019,HARD,5)
+	Yard.plant_plate(b,p,id,BLUE,w*.45)
+	for side:float in [-1.,1.]:
+		var tab:=p+X*.139*side
+		Yard._strut(b,tab-Z*.022,tab-Z*.097,.027,INK)
 
 static func rail(batch:Batch,a:Vector3,z:Vector3):
 	var bays:=ceili(a.distance_to(z)/.654)
@@ -215,7 +214,7 @@ func _intake(p:Vector3):
 		b.block(post-Z*3.76+Y*.779,Vector3(.55,.437,.488),.102,OXIDE)
 		_light(post+Y*1.707+Z*1.287)
 	b.beam(p-X*1.39-Z*.346+Y*2.524,p+X*1.391-Z*.346+Y*2.524,.193,.154,RED)
-	_plate(p+Y*2.671-Z*.252,"03")
+	_plate(p+Y*2.524-Z*.242,"03")
 	_impeller(p+Z*.163+Y*1.549,1.168)
 	# Intake bars sit ahead of the rotor opening.
 	for i in 10:
@@ -280,7 +279,7 @@ func _hall(p:Vector3):
 	var lintel:=p+Z*1.614+Y*1.85
 	b.beam(lintel-X*1.896,lintel+X*1.896,.137,.217,TEAL)
 	Yard._strut(b,lintel-X*1.896+Y*.115,lintel+X*1.896+Y*.115,.059,HARD)
-	_plate(lintel+Z*.119,"P 04",.688)
+	_plate(lintel+Z*.093,"P04",.63)
 	b.lead(lintel-X*1.774,lintel-X*.469,.423,.021)
 	_ladder(p+X*1.677+Z*1.718+Y*.238,8)
 	# Set the bays into the quay. Keep the plinth, intake manifold
@@ -357,7 +356,7 @@ func _gate(p:Vector3):
 	for j in 8:
 		var brace:=deck+X*(j-4)*.242+Z*.563
 		Yard._strut(b,brace-Y*.169,brace+X*.242+Y*.17,.062,RED)
-	_plate(deck+Z*.637,"07",.383)
+	_plate(deck+Z*.611,"07",.428)
 	b.block(p+Y*.237,Vector3(2.033,.106,2.183),.067,BLACK)
 	for j in 9:
 		var a:=p+X*(j-4)*.206+Y*.311
@@ -503,22 +502,7 @@ func _depot(p:Vector3):
 		main(b,elbow,elbow+X*.599,.152,OXIDE)
 		b.beam(elbow+X*.291-Y*.264,elbow+X*.291+Y*1.012,.101,.117,STEEL)
 		Yard._strut(b,elbow+X*.291+Y*.428,elbow+X*.491+Y*1.013,.075,HARD)
-	# Carry the plate on two clips outside the tank seam.
-	var q:=body+Y*1.391+Z*1.291
-	for s:float in [-1.,1.]:
-		var foot:=q+X*.266*s
-		b.beam(foot-Z*.303,foot,.049,.051,STEEL)
-	var rise:=(Y-Z*.112).normalized()
-	var face:=X.cross(rise)
-	Yard._panel(b,q,X*.54,rise*.578,.078,INK)
-	Yard._panel(b,q+face*.03,X*.494,rise*.526,.052,HARD)
-	Yard._panel(b,q+face*.047,X*.459,rise*.498,.021,BLUE)
-	var center:=q+face*.079-rise*.087
-	glow.triangle(center-X*.287,center+X*.287,center+rise*.522,MINT)
-	for j in 8:
-		var a:=PI*j/8.
-		var u:=PI*(j+1)/8.
-		glow.triangle(center,center+(X*cos(a)-rise*sin(a))*.287,center+(X*cos(u)-rise*sin(u))*.287,MINT)
+	Yard.tank_plate(b,body+Y*1.394,1.057,BLUE)
 	_ladder(walk+Z*1.114-Y*2.234,10)
 	_light(p-X*1.261+Z*.607+Y*1.119)
 
@@ -644,7 +628,7 @@ func _lock(p:Vector3):
 	var walk:=lintel+Y*.377
 	Yard._rib(b,walk,X*3.268,-Z*.314,BLUE,46)
 	rail(b,walk-X*3.207-Z*.343,walk+X*3.207-Z*.343)
-	_plate(lintel+Z*.558+Y*.073,"P 02",.57)
+	_plate(lintel+Z*.487+Y*.342,"P02",.62)
 	for j in 2:
 		b.lead(lintel-X*3.429+Z*.427,lintel+X*3.42+Z*.429,.781-j*.336,.027)
 	for i in 33:

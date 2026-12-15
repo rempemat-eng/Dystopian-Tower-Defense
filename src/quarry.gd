@@ -368,12 +368,11 @@ func _rack(a:Vector3,end:Vector3,w:float,posts:int):
 
 # Small inspection labels sit on enamel plates, inclined to shed rain.
 func _tag(a:Vector3,w:float,code:String,c:Color):
-	var rise:=Vector3(0,.868,-.496)*w*.408
-	var n:=X.cross(rise).normalized()
-	Shop._panel(b,a,X*w,rise,.048,c)
-	Shop._stamp(b,a+n*.012,X*w*.616,rise*.613,code)
-	for s:float in [-1.,1.]:
-		Shop._disk(b,a+n*.01+X*.865*w*s,n,.021,DUST,5)
+	Shop.plant_plate(b,a,code,c,w*.63)
+	if code in ["C3","K2"]:return # On existing hopper ribs and kiln stays.
+	for side:float in [-1.,1.]:
+		var tab:=a+X*.137*side
+		Shop._strut(b,tab-Z*.027,tab-Z*.158,.042,IRON)
 
 func _flange(a:Vector3,d:Vector3,r:float,c:Color):
 	Shop._turn(b,a,d,[[-.038,r],[.026,r],[.036,r*.95]],[c,TIN],12,false)
@@ -651,8 +650,8 @@ func _crusher(p:Vector3):
 	var plate:=p+UP*1.838+Z*1.01
 	_tag(plate,.409,"C3",PLATE)
 	for s:float in [-1.,1.]:
-		var lug:=plate+X*.212*s
-		b.pipe(lug-Z*.264,lug-Z*.031,.038,IRON)
+		var lug:=plate+X*.193*s
+		b.pipe(lug-Z*.264,lug-Z*.024,.038,IRON)
 		var cheek:=p+Vector3(.837*s,1.807,.812)
 		Shop._face(b,cheek,X*.309,UP*.222+Z*.087,IRON)
 		_type_stripes(cheek+Z*.021,X*.289,UP*.154+Z*.068)
@@ -1065,7 +1064,7 @@ func _switch_house(p:Vector3) -> void:
 		Shop._face(b,pane+UP*.012-slope*.412,X*.143,-slope*.247,Color("a6b9b6"))
 	var roof_sign:Vector3=p+MapDef.MAPS[1].PLATE_CENTER
 	Shop._face(b,roof_sign,MapDef.MAPS[1].PLATE_X,-MapDef.MAPS[1].PLATE_Z,REPAIR)
-	Shop._stamp(b,roof_sign+UP*.013,X*.609,-slope*.699,"L K  02")
+	Shop._stamp(b,roof_sign+UP*.013,X*.332,-slope*.393,"LK 02")
 	_railings(p+Vector3(-.674,1.245,1.325),p+Vector3(1.635,1.245,1.325),4,.48)
 	Shop._rib(b,p+Vector3(.611,.516,1.212),X*.842,UP*.502,COLD,14)
 	Shop._case(b,p+Vector3(1.678,.034,1.442),.23,.164,.34,PLATE)
@@ -1132,19 +1131,7 @@ func _depot(p:Vector3):
 	_railings(plinth-X*.489+Z*1.419,plinth+X*1.102+Z*1.419,3,.506)
 	for s:float in [-1.,1.]:
 		Shop._strut(b,plinth+X*.528*s+Z*1.41,plinth+X*.521*s+Z*.854-UP*.429,.052,PLATE)
-	var panel:=body+UP*2.09+Z*1.406
-	var rise:=Signs.RISE
-	var face:=Signs.FACE
-	Shop._panel(b,panel,X*.641,rise*.582,.116,IRON,.288)
-	Shop._panel(b,panel+face*.017,X*.564,rise*.492,0.,REPAIR,.277)
-	var center:=panel+face*.046
-	glow.triangle(center-X*.247,center+rise*.352,center+X*.247,LAMP)
-	glow.quad(center-X*.247-rise*.055,center+X*.247-rise*.055,center+X*.18-rise*.245,center-X*.18-rise*.245,sky)
-	glow.triangle(center-X*.18-rise*.245,center+X*.18-rise*.245,center-rise*.316,sky)
-	for s:float in [-1.,1.]:
-		Shop._disk(b,center+X*.479*s,face,.038,DUST,6)
-		Shop._strut(b,panel+X*.442*s,panel+X*.441*s-Z*.547-UP*.376,.063,IRON)
-	glow.pool(p+UP*.019,Vector2(2.57,2.17),Color(sky,.143))
+	Shop.tank_plate(b,body+UP*2.131,1.048,PLATE)
 
 func _rail():
 	# A narrow-gauge line beyond the playable boundary. Sleepers, ballast

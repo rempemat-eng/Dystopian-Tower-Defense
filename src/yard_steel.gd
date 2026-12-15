@@ -153,3 +153,27 @@ static func _sack(p:Props,a:Vector3,x:Vector3,z:Vector3,h:float,c:Color):
 		p.normals[j]=(slope.normalized()+Y*(v.y/h-.38)*1.7).normalized()
 	var notch:=center+x*.48+Y*.004
 	p.triangle(notch,notch+x*.31+z*.28-Y*h*.22,notch+x*.38+z*.19-Y*h*.23,c.darkened(.25))
+
+# 06 denotes the main, not a level or current reserve. These are small
+# inspection plates read by the fitters at the plant. No unlit pass.
+static func plant_plate(p:Props,a:Vector3,code:String,c:Color,w:=.228):
+	var width:=clampf(w,.201,.299)
+	var h:=.089
+	_panel(p,a,X*width,Y*h,.034,SOOT)
+	_panel(p,a+Z*.003,X*(width-.009),Y*(h-.009),.005,c)
+	_seal(p,a-X*(width-.079)+Z*.006,X*.052,Y*.057)
+	_stamp(p,a+Z*.012+X*.053,X*(width-.103),Y*.048,code)
+	for side:float in [-1.,1.]:
+		var hole:=a+X*side*(width-.026)-Y*.013
+		_disk(p,hole+Z*.012,Z,.012,STEEL,7)
+		p.triangle(hole+Z*.008, hole+Z*.008+X*.012,hole+Z*.008-Y*.04,RUST)
+
+# Offset the flat plate from a round shell on a pair of short saddles.
+# Set the back of each saddle into the local chord rather than the tangent.
+static func tank_plate(p:Props,centre:Vector3,r:float,paint:Color):
+	var front:=centre+Z*(r+.065)
+	for side:float in [-1.,1.]:
+		var clip:=front+X*.166*side
+		var back:=centre+X*.166*side+Z*(sqrt(r*r-.166*.166)-.037)
+		_strut(p,back,clip-Z*.021,.057,OXIDE)
+	plant_plate(p,front,"06",paint)

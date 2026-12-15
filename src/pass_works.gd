@@ -373,12 +373,7 @@ func _depot():
 	var vent:=center-X*.526-Z*.482
 	pipe(vent-Y*.167,vent+Y*.088,.141,PATINA,12)
 	pipe(vent+Y*.072,vent+Y*.14,.171,OXIDE,12,.09)
-	var mark:=center+Y*.009
-	var drop:=PackedVector3Array([mark+Z*.6])
-	for i in 19:
-		var a:=.635+i*(TAU-1.27)/18.
-		drop.append(mark+Vector3(.386*sin(a),0,.366*cos(a)-.123))
-	cap(drop,LIME)
+	preload("res://src/yard_steel.gd").tank_plate(self,core+Y*2.372,.942,PATINA)
 	# Gauge on the flank and an external intake with a plugged cleanout.
 	var gauge:=core+Vector3(-.48,1.862,.838)
 	beam(gauge,gauge+Y*.951,.112,.044,IRON)
