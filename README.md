@@ -1,18 +1,18 @@
-# Dustline · The return draw
+# Dustline · Regional Line
 
 ### Mac test in three steps
 
-1. Download **Dustline-1.4-benchmark-macOS.zip** from the test handoff. Double-click the ZIP in Finder and move **Dustline.app** to Applications.
+1. Download **Dustline-Regional-Line-macOS.zip** from the handoff, or use **Dustline-1.4-benchmark-macOS.zip** for the previous comparison build. Double-click the ZIP in Finder and move **Dustline.app** to Applications. Keep the two versions in separate folders.
 2. Right-click **Dustline.app**, choose **Open**, then **Open** again if offered. This test build is signed locally, without an Apple developer certificate or notarization. If macOS blocks it, send the exact message.
 3. On the title screen choose **Benchmark / 3 min**. Keep the game in front at the same window size. After all three runs choose **Copy report** and paste it back with the Mac model and display scaling.
 
 Each preset runs the same busy minute at Low Tide Works. Loading and warm-up take extra time. **Show file** reveals `Dustline-benchmark.txt` in `~/Library/Application Support/Godot/app_userdata/Dustline/`. The test leaves your shift, settings and records alone. The app includes the four campaign stops. The full Regional Line remains a separate source trial pending the Mac check.
 
-[Eight-stop source trial](review/inland/) · [Regional shifts and balance](review/inland/variety.md) · [Dispatch and depot sounds](review/inland/feel/)
+[Campaign guide and review](review/progression/) · [Regional vehicles](review/inland/kit.md) · [Dispatch and depot sounds](review/inland/feel/)
 
-A tower defense game about keeping water moving along Main 06. Leave a wreck in the road to stall the Haul Board convoy and earn more scrap. Pull it clear before a Picker hooks it or a heavy crushes it.
+Defend the Union’s water main, diesel berth and northern boiler house against the Haul Board. A wreck can break up a queue, but leave it too long and a recovery truck can hook it. Hold at least one unit of the depot’s reserve through ten waves to open the next stop.
 
-![Low Tide Works in play](review/roll/maps/coast/Wave.png)
+![Regional Line](review/progression/map/First.png)
 
 [Readability and Mac test](review/refine/) · [Text guide](TEXT.md) · [Latest inspection](review/inspection/) · [Dispatch build and test results](review/feel/) · [Vehicle, crew and map comparisons](review/roll/) · [Grid archive](review/README.md) · [Four-stop release candidate](https://github.com/rempemat-eng/Dystopian-Tower-Defense/tree/v1.3-rc1) · [Expansion plan](EXPANSION.md) · [Overtime field report](review/return/README.md)
 
@@ -20,15 +20,24 @@ A tower defense game about keeping water moving along Main 06. Leave a wreck in 
 
 Open `project.godot` in **Godot 4.7.2 Standard**, let the import finish and press **F5**. On macOS, extract the universal ZIP in Finder and open **Dustline.app**. This test build uses ad hoc signing and lacks Apple notarization. If Gatekeeper blocks launch, record the message and use the Godot project.
 
-Choose **Begin at Deadwater**, place Stovepipe at the marked crossing and press **Space**. The convoy crosses twice. Keep water above zero for ten waves. Hover over a vehicle in the top bar to see how many are coming and what one will take. During a wave, rest the pointer on a vehicle to see its remaining health and the cost of letting it through. The glass beside the depot drops and its lamp flashes when a vehicle gets through.
+Choose **Begin at Deadwater** for a short playable introduction. Skip at any time. **Training** on the title screen replays the opening without touching your record. **Regional Line** opens the campaign. **Quick Play** and **Classic Route** retain the original four-stop rules.
 
-**Diesel berth** unlocks after a water victory at Low Tide Works. Select the Works on the route and use the switch under its sign. Raiders take diesel there. The Spillway and Standpipe spend it to pump seawater. Your original water record, workshop and ending are safe. This return has its own best result in each difficulty. Older saves resume on water.
+## The eight-stop campaign
 
-## Optional trials
+1. Choose a stop with **1–8** or click its plate. **D** changes the difficulty. **Enter** starts a watch. Before each wave, read what is coming and how much each arrival can take. Zero stock ends the watch immediately.
+2. **R** opens the crew order. Start with four crews. Return with five at the Pass, take five to the Cut and six everywhere else. Swap any issued crew into an earlier stop. **A** opens the field guide with filed crew and vehicle cards. **Esc** dismisses a new set of cards and files them together.
+3. Hold a stop once to try its **C** challenge. Each difficulty records its best result. Earn two training stamps per star, one extra on Standard or two on Drought, and one for keeping at least half the starting stock. A first challenge clear pays two more. Replays pay only the improvement.
+4. **T** on the map opens crew training. Each crew has two three-step paths, costing one, two and two stamps. Own several practices and fit one at a time. The trade applies to that crew for the whole shift. In-level refits still use scrap. Refund training here or confirm a complete Regional Line reset on the map.
+
+See the [unlock order and new arrivals](review/progression/). All regular orders are tested without training. The Regional Line saves results, lessons, discoveries, orders and training between shifts in `user://main-06.cfg`. Leaving a regional shift ends the attempt. The first visit imports completed classic and earlier survey stops by name. Original saves and Continue remain available.
+
+**Classic diesel berth** unlocks after a water victory at Low Tide Works. Select the Works on the route and use the switch under its sign. Raiders take diesel there. The Spillway and Standpipe spend it to pump seawater. Your original water record, workshop and ending are safe. This return has its own best result in each difficulty. Older saves resume on water.
+
+## Additional contracts
 
 **Settings → Dry Road Trial** adds **The Dry Road** to the title screen. It starts off. Pick five crews and keep water in the Pass depot for ten waves. **H** or **L** opens the trial counter book. Leaving ends the trial. Continue, both saved rosters and campaign records stay with your original shift. [Pictures and controls](review/dry/) · [18 measured runs](review/dry/Balance.md)
 
-**[Four separate proving shifts](review/frontier/)** are playable from the imported source project. Keep the last unit in the tank through wave ten. The campaign build, its four stops, records and Continue are unchanged. The proving shifts have no save slots.
+The last four stops also have standalone inspection runners. Use the title screen for the linked campaign and the commands below for the original standalone versions.
 
 | Shift | Press F to | Run after import from the project root |
 |---|---|---|
@@ -40,9 +49,9 @@ Choose **Begin at Deadwater**, place Stovepipe at the marked crossing and press 
 Use **F8** or the **Fade HUD** button in the trial pause menu to fade the bars for this session. Before the first trade, **D** changes difficulty and **C** selects Duty, Dry shift or Overtime. **N** opens the shorter Back shift on Ropewalk and Rag mill. Use **6** for the local hire, **H** for the guide and **Space** to dispatch. In these separate shifts, **R** switches the Tow hook reel and **Delete** or **Backspace** sells the selected crew. On a Mac with the editor installed in Applications, substitute `/Applications/Godot.app/Contents/MacOS/Godot` for `godot`.
 
 
-## Campaign
+## Classic Route
 
-Play any stop on **Relief**, **Standard** or **Drought**. Under **Crews**, fill five slots on the first two stops or six on the last two. You always start with one Ratchet at the gate. At the Pass, six local crews compete for five slots. Sign out Cloudburst to cover both flight paths even if you sell the gate post. To bring a later crew back to an earlier stop, clear both stops.
+Open **Classic Route** at the foot of the Regional Line map. Play any stop on **Relief**, **Standard** or **Drought**. Under **Crews**, fill five slots on the first two stops or six on the last two. You always start with one Ratchet at the gate. At the Pass, six local crews compete for five slots. Sign out Cloudburst to cover both flight paths even if you sell the gate post. To bring a later crew back to an earlier stop, clear both stops.
 
 | Stop | Crews introduced | Water goal | Local goal |
 |---|---|---:|---|
@@ -53,19 +62,19 @@ Play any stop on **Relief**, **Standard** or **Drought**. Under **Crews**, fill 
 
 Win a regular run for one star, plus one per goal met. Stars unlock Workshop fittings. Each win opens a local challenge with separate records. Finish the Works in a regular run to see the ending.
 
-## Overtime
+### Classic Overtime
 
 Clear a stop, return to its route plate and choose **Overtime**. Keep your crew through the original ten waves. The Board then sends five more dispatches at a time, with an inspection every fifth wave. Completing an extra inspection releases one more depot repair at 240 scrap. The single-use portable fitting still works just once.
 
 The Ledger records completed waves per stop and difficulty. Press **P** between waves to stand down or continue for a new record. Overtime and Challenge are separate contracts. Neither can add campaign stars.
 
-## Shift relief
+### Classic shift relief
 
 On the route, open the crew register and choose **Day** or **Night**. Each stop remembers two separate orders. Either can depart. Editing a roster leaves the crews on a saved run alone.
 
 At six stars the **Crew van** trades all repair seals for one change of crew. Between waves from wave 6, pause and pick Crew van. Choose a key with no emplacement on site, assign a spare and confirm. Exchanging keys is free. Building the replacement costs its normal scrap. The same trade applies in Overtime.
 
-## Controls
+## Controls on stops 1–4
 
 | Input | Action |
 |---|---|
@@ -88,7 +97,7 @@ At six stars the **Crew van** trades all repair seals for one change of crew. Be
 
 ## Saves and upgrades
 
-**Continue** restores the last build. Leaving mid-wave rolls back that wave’s purchases, leaks and reserve use. Settings, records and one checkpoint for the development build live in `user://return.json`. At first launch, the game imports a valid release profile from `user://profile.json`. The files then advance separately.
+**Classic Continue** restores the last build. Leaving mid-wave rolls back that wave’s purchases, leaks and reserve use. Settings, records and one checkpoint for the development build live in `user://return.json`. At first launch, the game imports a valid release profile from `user://profile.json`. The files then advance separately.
 
 **Pass checkpoint adjustment.** If an older build put a crew on the new Glider landing strip, the game looks for open ground along the depot road. The crew keeps its upgrades and spending. If no safe placement exists, the game reports the conflict and preserves the original shift.
 

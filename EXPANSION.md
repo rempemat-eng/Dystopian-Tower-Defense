@@ -1,29 +1,29 @@
 # Main 06 · The return draw
 
-**In the game today.** The original four water stops keep their roads, bosses, records, Overtime, Day and Night rosters, Crew van and harbour ending. A water clear at Low Tide Works also opens the [fuel berth](review/receiving/README.md) at that same stop. [The Dry Road](review/dry/) is a separate ten-wave trial, off by default. The [canal and mill](review/frontier/) each have a ten-wave Duty, Dry shift, Overtime and a four-wave Back shift. [Dry Dock 12](review/frontier/dock/) and [The thaw line](review/frontier/thaw/) run diesel and heating oil watches with Duty, Dry shift and Overtime. The Runner, Bowser and Picker wear their coastal and winter fittings on those roads. All four proving shifts stay outside the campaign until the Mac and grid reviews. Medicine and wildlife are still proposals.
+**Current campaign.** Regional Line issues 19 distinct crews over eight shifts. [The schedule](review/progression/) covers all 30 vehicle and machine cards. Classic Route keeps the four-stop rules, original records, Overtime, Day and Night rosters, Crew van, diesel berth and harbour ending.
 
-## Eight stops on one line · playable source trial
+## Eight stops on one line
 
-[Open the survey and controls](review/inland/) · [Regional vehicles and footings](review/inland/kit.md) · [Second call](review/inland/variety.md)
+[Regional Line](review/progression/map/) · [Vehicle kits and footings](review/inland/kit.md) · [Second call](review/inland/variety.md)
 
-The eight-watch survey runs with `godot -s test/frontier/line/play.gd` after import. On any of the four new roads press **K** before hiring to try a separate four-wave assignment. The Stand scale bleeds a Skin cart in the dry country. At the berth the Mooring post folds a Pontoon van’s floats. In the north the Gritter reaches an Ice runner inside the steam. Each assignment has two fitting paths and a service goal. Local chimes signal dispatch and clearance. A physical float and a receipt show the cost of an arrival.
+Open Regional Line on the title screen. On any of the four new roads press **K** before hiring to try a separate four-wave assignment. The Stand scale bleeds a Skin cart in the dry country. At the berth the Mooring post folds a Pontoon van’s floats. In the north the Gritter reaches an Ice runner inside the steam. Each assignment has two fitting paths and a service goal. Local chimes signal dispatch and clearance. A physical float and a receipt show the cost of an arrival.
 
 The water main takes the long way through five desert stops. Out at the harbour the last water watch has to keep the sea out before the crew can save the diesel that moves a ship north. The winter boiler houses need heating oil by first light. Each town hands over a working service to the next.
 
-The shipping game retains its four-stop order, progress and harbour ending. The following is a **separate playable trial**. Choose one of three difficulties on the survey, then hold at least one unit of stock through all ten waves to open the next stop. A short contract never gates the story. A stop records its best stars and remaining stock together on each difficulty. The highest star rating counts once toward 24. The line records cleared watches, separate from campaign checkpoints. Leaving an unfinished shift ends that attempt.
+Choose a difficulty at each departure. Keep one unit through wave ten. The previous trial book and the original four stops import once, keyed by stop ID. The two inland duties follow the intake so a player with four clears can continue directly to Ropewalk.
 
 | Order | District and watch | What is at stake | How the question changes |
 |---|---|---|---|
 | 01 | Dry country · Deadwater Pass | The lower farms are waiting for the public draw. | Learn the double crossing and when to take a wreck. |
 | 02 | Dry country · Limekiln Cut | The kiln crews need quench water. | Read two grades, then turn the fan before dust breaks the lock. |
-| 03 | Dry country · Ropewalk | The lock carries drays over a dry canal. | Cut a cart, then choose between its scrap and holding up a queue. |
-| 04 | Dry country · Rag mill | Without the mill’s water there are no ration books. | Alternate the two shutters. Reveal a short convoy or work the return. |
-| 05 | Dry country · Salt Exchange | Dispatch the last water train before dawn. | Commit to scarce pads and judge the crane against a recovery crew. |
-| 06 | Harbour · Low Tide Works | Keep salt out of the freshwater main. | Read the tide as well as the road. Drain one approach and defend the other. |
+| 03 | Dry country · Salt Exchange | Dispatch the last water train before dawn. | Commit to scarce pads and judge the crane against a recovery crew. |
+| 04 | Harbour · Low Tide Works | Keep salt out of the freshwater main. | Read the tide as well as the road. Drain one approach and defend the other. |
+| 05 | Dry country · Ropewalk | The lock carries drays over a dry canal. | Cut a cart, then choose between its scrap and holding up a queue. |
+| 06 | Dry country · Rag mill | Without the mill’s water there are no ration books. | Alternate the two shutters. Reveal a short convoy or work the return. |
 | 07 | Harbour · Dry Dock 12 | Keep the tide pumps fuelled until the northbound ship sails. | Spend a lift hold on a fresh sling or save it for the floating workshop. |
 | 08 | North · The thaw line | One hot charge keeps the infirmary running. | Read both returns through shifting steam. Interrupt the boiler before it opens the shoulder. |
 
-This curve adds decisions in stages. The first two watches introduce the road. The lock and mill isolate one timing problem each. The exchange and intake restrict the ground itself. The final two ask for both positioning and a timed intervention. Later orders have their own starting scrap and pressure curves, so this is a proposed learning order, not a claim that measured win rates fall at every step.
+The first two watches teach traffic and timing. The exchange and intake then restrict where crews can work. The lock and mill put a movable crossing and sight lines under the player’s control. The quay and the boiler house combine those decisions with a new reserve.
 
 ## Who owns the next load?
 
@@ -35,7 +35,7 @@ Keep the diagonal docket on Board cabs. Give local drivers the clothing, cargo a
 
 ## One reserve per contract
 
-Beyond the eight-stop trial, the longer plan has **six desert stops, two coastal stops, one in snow and one in the city**. Preserve the original water campaign. Clearing Low Tide Works opens the coast with a second duty at its existing depot. Turn the route plate over to defend the fuel berth on that same road, with the same tide, sump pump and Gate tug. This return contract gets its own record. It adds no stop or compulsory replay to the four-stop campaign.
+Beyond the eight stops, the longer plan has **six desert stops, two coastal stops, one in snow and one in the city**. Preserve the original water campaign. Clearing Low Tide Works opens the coast with a second duty at its existing depot. Turn the route plate over to defend the fuel berth on that same road, with the same tide, sump pump and Gate tug. This return contract gets its own record. It adds no stop or compulsory replay to the four-stop campaign.
 
 | Region and reserve | What must survive the tenth wave | What changes at the base as stock falls | Local crews, drivers and ground |
 |---|---|---|---|
@@ -55,12 +55,12 @@ The [Pass register](src/maps/deadwater.gd) gives free road speed in m/s, base HP
 | Job · status | Speed · HP · draw | Cue and action | What it beats | Crew answer | Wreck |
 |---|---|---|---|---|---|
 | Runner · live | 4.30 · 48 · 1 | Open fork, paired wash cans. Weaves around queues and picks up speed on an open shoulder. | A lane strip or a short hold at the front. | Ratchet at the exit, Standpipe on the verge or Both verges. | None. Passes loose loads. |
-| Breaker · trial | 3.20 · 84 · 2 | The orange rail buffer compresses at the first jam. After one second it gives the car ahead one shove. | A single slow holding a long queue. | Slow it on the approach with Tow hook or catch the packed line with Stovepipe. | None. The rail cannot crush salvage. |
+| Breaker · Cut | 3.20 · 84 · 2 | The orange rail buffer compresses at the first jam. After one second it gives the car ahead one shove. | A single slow holding a long queue. | Slow it on the approach with Tow hook or catch the packed line with Stovepipe. | None. The rail cannot crush salvage. |
 | Picker · live | 3.80 · 78 · 2 | High lookout and open tow frame. Hooks from behind for 2 s, 3 on Relief, then tows at reduced speed. | Unattended salvage and a crew fixed on the lead cab. | Claim before the line tightens, use Right of way or break a tow with the Spillway. | No new wreck. Stopping the Picker releases its original load intact. |
 | Auger · live | 2.90 · 122 · 3 | A low coupe on tracks disappears at the marked gallery mouth. | Sight lines over covered ground. | Cover the exit with Long sight, or reveal it with Sounding line or Cross light. | None. Crushes loads on the surface only. |
 | Bowser · live | 2.55 · 160 · 3 | Shade deck over a broad tank. Pushes the queue and crushes loose wrecks. | Light traffic control and a salvage pile left too long. | Long sight on the approach, Bottle rack on a heavy pair or Axle stop at the bend. | One wreck starts at 18 and earns up to 42 before deductions. No kill bounty. |
-| Road boss · trial | 3.45 · 128 · 4 | Black coachwork, ivory roof stripe and red pennant. A raised flag gives the following escort one shoulder pass. | A defence waiting at a blocked gate. | Pick off the car during the flag call or intercept the escort with Standpipe. | None. The order expires with the car. |
-| Last Draw · trial | 2.05 · 340 cab + 145 per tank · 4 + 8 per attached tank | A high lookout and two separately pivoted tanks. The rear coupling lifts first under load. | A defence that can stop light traffic but has no time for three heavy targets. | Focus the cab with Bottle rack and Long sight or shed a tank early and reclaim the draw. | Each dropped tank leaves one recoverable 18-scrap wreck. The cab pays once. |
+| Road boss · Exchange | 3.45 · 128 · 4 | Black coachwork, ivory roof stripe and red pennant. A raised flag gives the following escort one shoulder pass. | A defence waiting at a blocked gate. | Pick off the car during the flag call or intercept the escort with Standpipe. | None. The order expires with the car. |
+| Last Draw · Dock | 2.05 · 340 cab + 145 per tank · 4 + 8 per attached tank | A high lookout and two separately pivoted tanks. The rear coupling lifts first under load. | A defence that can stop light traffic but has no time for three heavy targets. | Focus the cab with Bottle rack and Long sight or shed a tank early and reclaim the draw. | Each dropped tank leaves one recoverable 18-scrap wreck. The cab pays once. |
 
 **Breaker.** Once inside Spillway reach, the first eligible queue compresses the rail for one second. The car ahead can gain up to one metre of travel. A wet buffer or a stopped Breaker cancels the stroke. A stopped hook, tow, blocked junction or heavy vehicle cannot be pushed clear by the buffer.
 
@@ -103,11 +103,11 @@ Only **Runner, Picker and Bowser** travel to every region. Keep their wheelbase,
 | Local specialists | Breaker and Road boss | Tender and sling carrier | Service van | Meter reader |
 | Regional final machine | Last Draw | Floating workshop | Travelling boiler | Register lorry |
 
-The desert trials give the Breaker and Road boss their own dispatches. A dock sling needs a lift, a service van needs a fouled return and a meter reader needs a loading bay. Keep those jobs with the infrastructure that makes them useful. Retain each existing stop’s final machine.
+The linked shifts give the Breaker and Road boss their own dispatches. A dock sling needs a lift, a service van needs a fouled return and a meter reader needs a loading bay. Keep those jobs with the infrastructure that makes them useful. Retain each existing stop’s final machine.
 
 ## Route book
 
-Campaign release order stays as shown below. The pilots for 03–06 can be tried from the source tree in any order. Their star results last only until restart. The player can take the canal and mill branch or the upland branch first after the thaw. First draw opens when both report ready. The two coastal duties share one stop. Local bosses stay on their own roads.
+The first eight are the linked campaign. Later rows describe proposals only.
 
 | Stage and stop | Road and decision | Board job and final machine |
 |---|---|---|
@@ -115,12 +115,12 @@ Campaign release order stays as shown below. The pilots for 03–06 can be tried
 | Live · Limekiln Cut | Two grades into the weighbridge. Aim the fan through the chalk. | Lime tipper and Kiln rake. |
 | Live · Salt Exchange | Numbered pads between brine pans. Use the crane to clear a jam or leave it exposed to a recovery crew. | Recovery flatbed and Rail jack. |
 | Live · Low Tide Works | Rising water takes one shoulder after another. Choose a bank to pump dry. | Tender and Gate tug. |
-| 03 · [Dry Dock 12 pilot](review/frontier/dock/) · Coast | Oxblood drums and tarred boards under the high-water stain. Hold one freight cage and choose when it meets the upper road at the transfer pump. | A sling carrier keeps its load intact on descent. The floating workshop rides a wheeled cradle down in two stages. |
-| 04 · [The thaw line pilot](review/frontier/thaw/) · Snow | A cinder bank above short pipe spurs. Send condensate to one of two ponds to keep a sight line open. | A service van clears a fouled return. The travelling boiler thaws a second passage before the last gate. |
 | 05 · [Ropewalk pilot](review/frontier/canal/) · Desert | The old canal is dry. The towpath runs below the locks. Turn the capstan to drag a wreck uphill or hold the crossing trolley. | A chain tractor brings two carts down the bed. The lock dredger drags loose loads into the capstan line. |
 | 06 · [Rag mill pilot](review/frontier/mill/) · Desert | A paper mill survives on reclaimed brine at the edge of a salt basin. Open one row of drying shutters to cover the fast outer court or the double return. | A covered dray hides in the shed. A breakdown van patches a hauler. The felt press turns a fresh screen towards the windows. |
-| 07 · The long siphon · Desert | Brake road and flume road meet above a dry escarpment. Bleed pressure onto the descent now or keep it for the last pair of tanks. | A Road boss waves a light escort past a jam. Last Draw needs two trailer paths through the hairpin. |
-| 08 · First draw · City | The night market and freight station feed opposite sides of the cold store. Assign one porter to a clinic gate before each dispatch. | A meter reader claims a loading window. The register lorry closes one marked bay until its seal returns. The clinic shutters open as the public tap runs at 05.40. |
+| 07 · [Dry Dock 12 pilot](review/frontier/dock/) · Coast | Oxblood drums and tarred boards under the high-water stain. Hold one freight cage and choose when it meets the upper road at the transfer pump. | A sling carrier keeps its load intact on descent. The floating workshop rides a wheeled cradle down in two stages. |
+| 08 · [The thaw line pilot](review/frontier/thaw/) · Snow | A cinder bank above short pipe spurs. Send condensate to one of two ponds to keep a sight line open. | A service van clears a fouled return. The travelling boiler thaws a second passage before the last gate. |
+| Proposed · The long siphon · Desert | Brake road and flume road meet above a dry escarpment. Bleed pressure onto the descent now or keep it for the last pair of tanks. | A Road boss waves a light escort past a jam. Last Draw needs two trailer paths through the hairpin. |
+| Proposed · First draw · City | The night market and freight station feed opposite sides of the cold store. Assign one porter to a clinic gate before each dispatch. | A meter reader claims a loading window. The register lorry closes one marked bay until its seal returns. The clinic shutters open as the public tap runs at 05.40. |
 
 The first playable challenge on each pilot is Dry shift. For a later contract, give the dock a challenge for clearing the floor without holding the lift. At the boiler house, keep both collectors open. For each later stop write its own reserve target and one local feat in addition to clearing wave ten. Award stars in regular play and record each challenge separately.
 
