@@ -1,6 +1,6 @@
 # First shift at Deadwater Pass
 
-A fresh Standard run on High at 1920 × 1080. In the [opening frame](01-Opening.png), the lesson names the goal, marks an affordable first site and leaves the depot entrance clear.
+A fresh Standard run on High at 1920 × 1080, Standard 35° tilt and 165% Play. The left column preserves the earlier camera and layout for comparison. In the [opening frame](01-Opening.png), the lesson names the goal, marks an affordable first site and leaves the depot entrance clear.
 
 | Action | First capture | After review |
 | --- | --- | --- |
