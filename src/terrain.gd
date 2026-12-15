@@ -47,6 +47,8 @@ func _earth(p:Vector2) -> Color:
 	var depth := .55 + .286*grade + .178*grit - .19*rim + .197*salt
 	return clay.sample(clampf(depth,.04,1.))
 
+var sand_mesh:=false
+
 func _sand():
 	silt.seed = 594
 	silt.frequency = .219
@@ -73,6 +75,7 @@ func _sand():
 			b.colors[-1] = prev[i-1]
 		prev = row
 		old = points
+	sand_mesh=true
 	for i in 685:
 		var p := Vector2(rng.randf_range(-28,28),rng.randf_range(-15,16))
 		if Map.distance_to_road(p)<1.7 or ((p-Map.LAKE)/Map.BASIN).length()<1.46: continue
@@ -85,21 +88,36 @@ func _sand():
 		elif dense<-.13:
 			_brush(p,rng.randf_range(.09,.217))
 
+# Intersect the same jittered triangles the player sees. Sampling the
+# source noise again missed the slope and left some chips standing proud.
+func _sand_at(p:Vector2)->float:
+	if sand_mesh:
+		var col:=floori((p.x+31.5)/.556)
+		var row:=floori((p.y+22.4)/.548)
+		var origin:=at(p,0.)
+		for shift in [0,-1,1,-114,114,-113,113,-115,115]:
+			var face:int=(col+114*row+shift)*6
+			if face<0 or face>=114*88*6:continue
+			for i:int in [face,face+3]:
+				var hit=Geometry3D.ray_intersects_triangle(origin,Vector3.DOWN,b.verts[i],b.verts[i+1],b.verts[i+2])
+				if hit!=null:return hit.y
+	return -.053+.026*silt.get_noise_2dv(p*2.9)
+
 func _debris(p:Vector2,r:float,count:int):
 	var t := _earth(p)
 	for j in count:
 		var spot:=p+Vector2(rng.randfn(0,r*2.4),rng.randfn(0,r*1.23))
-		var sand:=-.053+.026*silt.get_noise_2dv(spot*2.9)+rng.randf_range(0,.005)
+		var sand:=_sand_at(spot)+rng.randf_range(0,.003)
 		var dx := Vector3.RIGHT.rotated(UP,rng.randf_range(-1.43,1.14))*r*rng.randf_range(.24,.84)
 		var dz := dx.cross(UP)*rng.randf_range(.22,.71)
 		# An exposed stone is lower than its narrow radius, with enough
 		# buried mass to keep the smallest pebbles from standing on end.
-		var top:=sand+clampf(rng.randf_range(.083,.63)*r,.007,.007+dz.length()*.41)
+		var top:=sand+clampf(rng.randf_range(.083,.63)*r,.004,.004+dz.length()*.31)
 		var cap:=pick(["aa8859","b9a27f","806347","695441"])
 		var flank:=pick(["8e7c5c","705b42","bc9665"])
 		# The sand falls to -.088 m. Seat every stone below that floor.
 		var q:=at(spot,-.091)
-		Asphalt.stone(b,q,dx,dz,top-q.y,cap.lerp(t,.35),flank.lerp(t,.44).darkened(.12))
+		Asphalt.stone(b,q,dx,dz,top-q.y,cap.lerp(t,.46),flank.lerp(t,.61).darkened(.08))
 
 func _brush(p:Vector2,s:float):
 	# Keep trodden verges and poured footings short, without reseeding the rest of the site.
@@ -128,6 +146,8 @@ func _road(route:Array,first:int,last:int):
 	# Sweep the camber through a loose shoulder. Wheel-polished bands
 	# shift across the road; broken margins disappear under windblown grit.
 	var previous: Array[Vector3] = []
+	var prior_paint:=PackedColorArray()
+	var prior_normal:=PackedVector3Array()
 	var old := Vector3.ZERO
 	var old_n := Vector3.ZERO
 	var palette := [c("92704f"),c("745841"),c("57483e"),c("4a423c"),c("47423f"),c("403b39"),c("484340")]
@@ -148,24 +168,49 @@ func _road(route:Array,first:int,last:int):
 			var h := -.066 if extent>1.23 else (-.01 if extent>1.07 else .018)
 			if extent<.83: h = .027
 			section.append(p+n*(offset+delta)+UP*(h-p.y))
+		# Continuous colour and fall from camber through windblown silt.
+		# Each joint belongs to both adjacent panels, including the edge
+		# that crosses the tessellated sand at a different pitch.
+		var paint:=PackedColorArray()
+		var slope:=PackedVector3Array()
+		for j in section.size():
+			var v:=section[j]
+			var k:=mini(j,14-j)
+			var col:Color=palette[mini(k,6)]
+			if k==0:
+				col=_earth(Vector2(v.x,v.z))
+			elif k<4:
+				var wind:=silt.get_noise_2dv(Vector2(v.x,v.z)*3.2)
+				col=col.lerp(c("977550"),smoothstep(.091,.76,wind)*.75)
+			paint.append(Asphalt._tone(v,col))
+			var crossfall:=section[mini(14,j+1)]-section[maxi(0,j-1)]
+			slope.append(crossfall.cross(d).normalized() if k else UP)
 		if i>first:
 			for j in 14:
-				var col:Color = palette[mini(j,13-j)]
-				if j<4 or j>9:
-					var wind := silt.get_noise_2dv(Vector2(section[j].x,section[j].z)*3.2)
-					col=col.lerp(c("977550"),smoothstep(.091,.76,wind)*.75)
-				Asphalt.panel(b,previous[j],section[j],section[j+1],previous[j+1],col)
+				b.quad(previous[j],section[j],section[j+1],previous[j+1],prior_paint[j])
+				b.colors[-5]=paint[j]
+				b.colors[-4]=paint[j+1]
+				b.colors[-3]=paint[j+1]
+				b.colors[-2]=prior_paint[j+1]
+				b.normals[-6]=prior_normal[j]
+				b.normals[-5]=slope[j]
+				b.normals[-4]=slope[j+1]
+				b.normals[-3]=slope[j+1]
+				b.normals[-2]=prior_normal[j+1]
+				b.normals[-1]=prior_normal[j]
 			if fmod(Map.distances[i],1.366)<.724 and rng.randf()>.039:
-				Asphalt.stripe(b,old,p,.059,pick(["bf995f","c39e63","d9ae62"]))
+				Asphalt.stripe(b,old,p,.059,pick(["bf995f","c39e63","d9ae62"]),old_n,n)
 			for side in [-1.,1.]:
 				if rng.randf()<.87:
-					Asphalt.stripe(b,old+old_n*.88*side,p+n*.88*side,.038,c("bba682"))
+					Asphalt.stripe(b,old+old_n*.88*side,p+n*.88*side,.038,c("bba682"),old_n,n)
 				if rng.randf()<.41:
 					var q:Vector3 = p+n*side*rng.randf_range(1.222,1.627)
 					var u := Vector2(q.x,q.z)
 					_debris(u,rng.randf_range(.049,.127),rng.randi_range(3,9))
 					if rng.randf()<.36 and Map.distance_to_road(u)>1.37: _brush(u,rng.randf_range(.091,.19))
 		previous = section
+		prior_paint=paint
+		prior_normal=slope
 		old = p
 		old_n = n
 

@@ -43,38 +43,35 @@ static func _film(at:Vector3)->Vector3:
 	var grade:=field.get_noise_2d(at.x*104.,at.z*126.)
 	return Vector3(.434+.098*high,.446+.113*low,.078+.11*grade)
 
-static func stripe(batch:Batch,a:Vector3,z:Vector3,width:float,paint:Color):
+# Adjacent dashes share the road normal at the seam. If each chord supplies
+# its own normal the paint opens into hairline triangles on the outer bend.
+static func stripe(batch:Batch,a:Vector3,z:Vector3,width:float,paint:Color,
+		enter:=Vector3.ZERO,leave:=Vector3.ZERO):
 	var d:=a.direction_to(z)
 	var size:=a.distance_to(z)
 	if size<.012:return
-	var n:=d.cross(UP).normalized()*width
-	if n.is_zero_approx():return
+	var normal:=d.cross(UP).normalized()
+	if normal.is_zero_approx():return
+	if enter==Vector3.ZERO:enter=normal
+	if leave==Vector3.ZERO:leave=normal
 	var layers:=ceili(size/.14)
-	var stock:=_film(a)
-	var left:=a-n*stock.x
-	var right:=a+n*stock.y
-	var color:=paint.darkened(stock.z)
-	for i in layers:
-		var tip:=a.lerp(z,(i+1.)/layers) if i<layers-1 else z
+	var left:=Vector3.ZERO
+	var right:=Vector3.ZERO
+	var color:=paint
+	for i in layers+1:
+		var t:=i/float(layers)
+		var tip:=a.lerp(z,t) if i<layers else z
 		var ink:=_film(tip)
+		var n:=enter.lerp(leave,t).normalized()*width
 		var outer:=tip-n*ink.x
 		var inner:=tip+n*ink.y
 		var next:=paint.darkened(ink.z)
 		var chip:=posmod(hash(tip),97)
-		if chip:
-			# A worn stripe ends in a blunt flake, never a needle point.
-			var left_a:=left
-			var left_z:=outer
-			var right_z:=inner
-			var right_a:=right
-			if chip<=4:
-				if chip%2:
-					right_z=outer.lerp(inner,.71)
-					right_a=left.lerp(right,.82)
-				else:
-					left_a=left.lerp(right,.29)
-					left_z=outer.lerp(inner,.18)
-			batch.quad(left_a,left_z,right_z,right_a,color)
+		if chip>0 and chip<=4:
+			if chip%2:inner=outer.lerp(inner,.71)
+			else:outer=outer.lerp(inner,.29)
+		if chip and i:
+			batch.quad(left,outer,inner,right,color)
 			batch.colors[-5]=next
 			batch.colors[-4]=next
 			batch.colors[-3]=next
@@ -106,6 +103,8 @@ func tracks(batch:Batch,route:Array,height:float,soil:Color,ink:Color,stamp:int,
 			var at := left*length
 			var prev := Vector3.ZERO
 			var prev_w := 0.
+			var prev_axis:=Vector2.ZERO
+			var prev_tint:=soil
 			var skip_to := -1.
 			while at<length*right:
 				var t := at/length
@@ -124,20 +123,48 @@ func tracks(batch:Batch,route:Array,height:float,soil:Color,ink:Color,stamp:int,
 				var q := Vector3(current.x,height+.003*run+.0007*side,current.y)
 				var w := width*(.48+depth)*dice.randf_range(.71,1.26)
 				if at>skip_to and dice.randf()<.045: skip_to=at+dice.randf_range(.114,.61)
+				var tint:=soil.lerp(ink,depth*(.54 if run else .685))
 				if prev!=Vector3.ZERO and at>skip_to and depth>.052 and q.distance_to(prev)>.03:
 					var f := prev.direction_to(q)
 					var n := f.cross(UP)
-					var tint := soil.lerp(ink,depth*(.54 if run else .685))
-					batch.quad(prev-n*prev_w,q-n*w,q+n*w,prev+n*prev_w,tint)
+					# Take a cut perpendicular to the curve at each sample and
+					# reuse it, including its width and shade, on the next span.
+					var a:=Vector3(-prev_axis.y,0,prev_axis.x)*prev_w
+					var z:=Vector3(-axis.y,0,axis.x)*w
+					if as_skid:
+						_rub(batch,prev,q,a,z,prev_tint,tint,soil)
+					else:
+						batch.quad(prev-a,q-z,q+z,prev+a,tint)
 					if dice.randf()<depth*.88:
 						var shift_n:Vector3 = n*w*.69*side+UP*.001
-						batch.line(prev+shift_n,q+shift_n,w*.44,ink.lerp(tint,.63) if as_skid else soil.lightened(.059))
+						if as_skid:
+							var scuff:=prev.lerp(q,.21)+shift_n
+							batch.line(scuff,scuff+(q-prev)*.604,w*.31,ink.lerp(tint,.89))
+						else:batch.line(prev+shift_n,q+shift_n,w*.44,soil.lightened(.059))
 					if not as_skid and dice.randf()<depth*.52:
 						var pit := prev.lerp(q,.49)+UP*.0016
 						batch.line(pit-n*w*.92,pit+n*w*.75+f*w*.73,w*.48,tint.lerp(ink,.26))
+				prev_axis=axis
+				prev_tint=tint
 				prev = q
 				prev_w = w
 				at += dice.randf_range(.102,.213) if as_skid else dice.randf_range(.071,.146)
+
+# A tyre leaves its strongest transfer beneath the tread. The dirty
+# shoulders lose pressure toward the outside instead of stamping tiles.
+static func _rub(batch:Batch,a:Vector3,z:Vector3,u:Vector3,v:Vector3,near:Color,far:Color,soil:Color):
+	var left:=soil.lerp(near,.16)
+	var right:=soil.lerp(far,.16)
+	batch.quad(a-u,z-v,z,a,left)
+	batch.colors[-5]=right
+	batch.colors[-4]=far
+	batch.colors[-3]=far
+	batch.colors[-2]=near
+	batch.quad(a,z,z+v,a+u,near)
+	batch.colors[-5]=far
+	batch.colors[-4]=right
+	batch.colors[-3]=right
+	batch.colors[-2]=left
 
 func lay(batch:Batch, route:Array, height:float, drift:Color, grit:Color, seed_value:int, brakes:Array) -> void:
 	b = batch
@@ -159,7 +186,10 @@ func lay(batch:Batch, route:Array, height:float, drift:Color, grit:Color, seed_v
 			for j in rng.randi_range(1,6):
 				var pos := q+d*rng.randfn(0,.105)+n*rng.randfn(0,.044)
 				var run := d*rng.randf_range(.023,.055)
-				b.quad(pos,pos+run,pos+run*.74+n*.019,pos+n*.013,grit.darkened(.58) if j%3 else rubber)
+				var tint:=grit.darkened(.58) if j%3 else rubber
+				var mid:=pos+run*.52
+				b.quad(pos,mid-n*.005,mid+n*.015,pos+n*.009,tint.lerp(repair,.28))
+				b.quad(mid-n*.005,pos+run,pos+run+n*.006,mid+n*.015,tint.lerp(repair,.31))
 		if distance>patch_at:
 			patch_at += rng.randf_range(2.4,7.)
 			var q := p+n*rng.randf_range(-.48,.48)
@@ -174,29 +204,23 @@ func lay(batch:Batch, route:Array, height:float, drift:Color, grit:Color, seed_v
 			var side := n if rng.randf()>.5 else -n
 			# The shoulder drops away outside the painted line. Keep the
 			# deposit on the crown, with two blunt, offset ends in the grit.
-			var q := p+side*.937+UP*.009
-			var depth := rng.randf_range(.042,.235)
+			var q := p+side*.825-UP*.007
+			var depth := rng.randf_range(.038,.145)
 			for j in rng.randi_range(5,16):
 				var start := q+d*rng.randfn(0,.145)-side*depth*rng.randf_range(-.077,1.04)
 				var run := d*rng.randf_range(.05,.152)+side*rng.randf_range(-.031,.024)
 				var lip := n*rng.randf_range(.014,.031)
 				var tint := drift.lerp(grit,rng.randf()).darkened(rng.randf_range(.1,.36))
-				# Weather the two ends into the crown instead of laying
-				# opaque brown blades along the kerb.
-				var tip := tint.lerp(repair,.77)
-				tint=tint.lerp(repair,.32)
-				var bend := start+run*.48+side*.007
-				b.quad(start-lip*.84,bend-lip,bend+lip,start+lip*.71+run*.035,tint)
-				b.colors[-6]=tip
-				b.colors[-2]=tip
-				b.colors[-1]=tip
-				b.quad(bend-lip,start+run-lip*.71,start+run*.93+lip*.82,bend+lip,tint)
-				b.colors[-5]=tip
-				b.colors[-4]=tip
-				b.colors[-3]=tip
+				# A low, feathered deposit. A displaced opaque quad here
+				# used to cut a sharp diagonal across the side stripe.
+				var bend := start+run*.48+side*.004
+				var core:=tint.lerp(repair,.43)
+				var toe:=tint.lerp(repair,.97)
+				_rub(b,start,bend,lip*.52,lip,toe,core,repair)
+				_rub(b,bend,start+run,lip,lip*.67,core,toe,repair)
 				if j%3: continue
 				var chip := start+side*rng.randf_range(-.084,.016)
-				_spall(chip-UP*.018,d*.041,side*.023,grit.lerp(repair,.42))
+				_spall(chip-UP*.005,d*.036,side*.018,grit.lerp(repair,.66))
 	for start in brakes:
 		if start>=route.size()-1: continue
 		_oil(route[start],route[start+1],height+.004,rng.randf_range(-.256,.304),repairs)
@@ -206,7 +230,7 @@ func _puddle(center:Vector3,d:Vector3,n:Vector3,paint:Color,visible:=true):
 	var prev := center+d
 	for i in range(1,13):
 		var t := TAU*i/12.
-		var q := center+d if i==12 else center+(d*cos(t)+n*sin(t))*rng.randf_range(.61,1.19)
+		var q := center+d if i==12 else center+(d*cos(t)+n*sin(t))*rng.randf_range(.76,1.16)
 		# Oil pools and broken edges share a continuous dark centre.
 		# Keep the per-spot random stream and avoid a visible triangle fan.
 		var rim:=paint.darkened(rng.randf_range(-.065,.077))
@@ -246,11 +270,11 @@ func _patch(q:Vector3,d:Vector3,n:Vector3) -> void:
 	b.quad(q-x*.89+y*.45,q-x*.63+y*.59,q-x*.58+y*.8,q-x*.89+y*.81,tar)
 
 func _pit(q:Vector3,d:Vector3,n:Vector3,grit:Color) -> void:
-	_puddle(q,d*.261,n*.144,repair.lerp(grit,.29))
-	_puddle(q+UP*.002,d*.214,n*.115,tar)
+	_puddle(q,d*.248,n*.134,repair.lerp(grit,.22))
+	_puddle(q+UP*.002,d*.204,n*.102,tar.lerp(repair,.21))
 	for j in 3:
 		var chip := q+d*rng.randf_range(.23,.46)+n*rng.randf_range(-.18,.18)
-		_spall(chip,d*.056,n*.039,rubber)
+		_spall(chip-UP*.014,d*.042,n*.031,rubber.lerp(repair,.64))
 
 # A worn flat top and six broken flanks. The bottom can be buried
 # to seat loose rock in the sand or set flush with the asphalt.

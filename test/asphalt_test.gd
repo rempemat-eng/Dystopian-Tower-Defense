@@ -60,7 +60,7 @@ func _surface(b:Asphalt.Batch,what:String,kerb:=false):
 			var z:=b.verts[i+(j+1)%3]
 			var edge:=[a,z] if a<z else [z,a]
 			edge_count[edge]=edge_count.get(edge,0)+1
-		if kerb and (b.verts[i].y>.07 or b.verts[i].y<.059):continue
+		if kerb and (b.verts[i].y>.07 or b.verts[i].y<.040):continue
 		if b.normals[i].y<=0.:faces_up=false
 	var loose:=0
 	for i in range(0,b.verts.size(),3):
@@ -115,7 +115,73 @@ func _oil():
 	_check(wear.b.verts.is_empty(),"No oil figure over a fresh pothole repair")
 	_check(wear.rng.state==state,"Skipping covered oil preserves later wear")
 
+# The same full-width section belongs to both faces of a tyre print or
+# paint seam. Checking triangle winding alone misses the wedge between them.
+func _join_geometry():
+	var asphalt:=Asphalt.Batch.new()
+	var a:=Vector3(1.,.034,.2)
+	var mid:=Vector3(2.,.034,.72)
+	var z:=Vector3(2.42,.034,1.51)
+	var cut:=a.direction_to(z).cross(Vector3.UP)
+	Asphalt.stripe(asphalt,a,mid,.059,Color.SANDY_BROWN,a.direction_to(mid).cross(Vector3.UP),cut)
+	var seam:=asphalt.verts.size()
+	Asphalt.stripe(asphalt,mid,z,.059,Color.SANDY_BROWN,cut,mid.direction_to(z).cross(Vector3.UP))
+	_check(asphalt.verts[seam-5]==asphalt.verts[seam] and asphalt.verts[seam-4]==asphalt.verts[seam+4],"Turning paint shares both sides of the cut")
+	var tyre:=Asphalt.Batch.new()
+	Asphalt.new().tracks(tyre,[Vector2.ZERO,Vector2(2.6,1.1),Vector2(4.4,2.96)],.031,Color("#504942"),Color("#2d2925"),352,true)
+	var mates:={}
+	var ok:=true
+	for i in tyre.verts.size():
+		if tyre.normals[i].y<.999:ok=false
+		var point:=tyre.verts[i]
+		if mates.has(point) and mates[point]!=tyre.colors[i]:ok=false
+		mates[point]=tyre.colors[i]
+	_check(ok and tyre.verts.size()>70,"Skid cut retains tread shade through the bend")
+	var terrain:=preload("res://src/terrain.gd").new()
+	terrain.rng.seed=944
+	terrain._road(terrain.Map.road,486,506)
+	var paving:={}
+	var matched:=0
+	ok=true
+	for i in terrain.b.verts.size():
+		var p:=terrain.b.verts[i]
+		if not (is_equal_approx(p.y,-.066) or is_equal_approx(p.y,-.01) or is_equal_approx(p.y,.018) or is_equal_approx(p.y,.027)):continue
+		var material:=[terrain.b.colors[i],terrain.b.normals[i]]
+		if paving.has(p):
+			matched+=1
+			if paving[p]!=material:ok=false
+		paving[p]=material
+	_check(matched>900 and ok,"Eastern cut uses common camber shading across the diagonal and adjoining surfaces")
+	terrain.free()
+
+func _kerb_mounts():
+	const Signs:=preload("res://src/soft_ground.gd")
+	for id in 4:
+		var road:=preload("res://src/map.gd").new(id)
+		var signs:=Signs.new(road)
+		for lane in [road.road,road.lower]:
+			if lane.is_empty():continue
+			var edges:={}
+			var wash:=Asphalt.Batch.new()
+			for zone in road.SOFT_ZONES:signs._wash(wash,zone,lane)
+			for i in range(0,wash.verts.size(),3):
+				if minf(wash.verts[i].y,minf(wash.verts[i+1].y,wash.verts[i+2].y))>0.:continue
+				for k in 3:
+					var at:=wash.verts[i+k]
+					if at.y>.024:edges[Vector2(at.x,at.z)]=true
+			var secure:=true
+			for zone in road.SOFT_ZONES:
+				for i in range(zone.x,zone.y+1):
+					var n:=Signs.edge(i,lane)
+					for s:float in [-1.,1.]:
+						var bed:=Signs._point(i,lane)+n*.9*s
+						if not edges.has(Vector2(bed.x,bed.z)):secure=false
+			_check(secure,road.title+" has a buried lip under both castings")
+		signs.free()
+
 func _initialize():
+	_join_geometry()
+	_kerb_mounts()
 	_roads()
 	_oil()
 	_paint(Vector3(12.11,.1,7.234))

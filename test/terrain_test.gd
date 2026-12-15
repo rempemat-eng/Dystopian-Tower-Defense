@@ -154,7 +154,7 @@ func _run():
 	for zone in Map.SOFT_ZONES:
 		var continuous := true
 		for i in range(zone.x,zone.y+1):
-			var mid := Vector3(Map.road[i].x,.063,Map.road[i].y)
+			var mid := Vector3(Map.road[i].x,wash.KERB_TOP,Map.road[i].y)
 			var rim := wash.edge(i)
 			if not (rim.is_normalized() and points.has(mid+rim*.9) and points.has(mid-rim*.9)):
 				continuous=false

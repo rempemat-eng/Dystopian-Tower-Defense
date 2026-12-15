@@ -10,6 +10,7 @@ const DARK_BLUE := Color("20444f")
 const SLAT := Color("668596")
 const DRAIN := Color("315863")
 const ENAMEL := Color("eee7cf")
+const KERB_TOP := .042
 const UP := Vector3.UP
 const RIGHT := Vector3.RIGHT
 # Tilt each enamel face toward the orthographic camera.
@@ -69,10 +70,10 @@ func _wash(b:Batch,zone:Vector2i,path:Array):
 	_ramp(b,path,zone.y,-1.)
 	var lane := path.slice(zone.x,zone.y+1)
 	var wear := preload("res://src/asphalt.gd").new(true)
-	wear.tracks(b,lane,.062,Color("504942"),Color("2d2925"),zone.x,true)
+	wear.tracks(b,lane,.031,Color("504942"),Color("2d2925"),zone.x,true)
 	for i in range(zone.x,zone.y):
-		var start := _point(i,path)+UP*.063
-		var end := _point(i+1,path)+UP*.063
+		var start := _point(i,path)+UP*KERB_TOP
+		var end := _point(i+1,path)+UP*KERB_TOP
 		var along := start.direction_to(end)
 		var n := edge(i,path)
 		var m := edge(i+1,path)
@@ -81,9 +82,18 @@ func _wash(b:Batch,zone:Vector2i,path:Array):
 			var z:Vector3 = end+m*.9*side
 			var outer_a:Vector3 = a+n*.117*side
 			var outer_z:Vector3 = z+m*.117*side
-			if side>0.:b.quad(a,z,outer_z,outer_a,INK)
-			else:b.quad(outer_a,outer_z,z,a,INK)
-			var lift := UP*.005
+			# Sink both cheeks of the casting through the camber so the
+			# black band hides its own underside at all three tilts.
+			var left:Vector3=a if side>0 else outer_a
+			var right:Vector3=outer_a if side>0 else a
+			var left_end:Vector3=z if side>0 else outer_z
+			var right_end:Vector3=outer_z if side>0 else z
+			b.quad(left,left_end,right_end,right,INK)
+			b.quad(left-n*.009-UP*.069,left_end-m*.009-UP*.069,left_end,left,STEEL)
+			b.quad(right,right_end,right_end+m*.009-UP*.069,right+n*.009-UP*.069,STEEL)
+			if i==zone.x:b.quad(left-along*.009-UP*.069,left,right,right-along*.009-UP*.069,STEEL)
+			if i==zone.y-1:b.quad(left_end,left_end+along*.009-UP*.069,right_end+along*.009-UP*.069,right_end,STEEL)
+			var lift := UP*.003
 			var length := a.distance_to(z)
 			var count := maxi(1,roundi(length/.38))
 			for k in count:
@@ -106,8 +116,8 @@ func _wash(b:Batch,zone:Vector2i,path:Array):
 					b.colors[-4]=worn
 					b.colors[-3]=worn
 			if roll.randf()<.6:
-				var chip:Vector3 = a.lerp(z,roll.randf())-n*side*roll.randf_range(.044,.227)+UP*.005
-				b.quad(chip,chip+along*.064,chip+along*.046+n*.026,chip+n*.013,Color("857053"))
+				var chip:Vector3 = a.lerp(z,roll.randf())-n*side*roll.randf_range(.044,.227)-UP*.011
+				b.quad(chip,chip+along*.044,chip+along*.041+n*.018,chip+n*.013,Color("665949"))
 			# A pair of short angled bars marks each end of the broken kerb.
 			if i in [zone.x,zone.y-1]:
 				for j in 2:
