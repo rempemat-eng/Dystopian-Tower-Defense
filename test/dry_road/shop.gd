@@ -132,7 +132,11 @@ func _round(c:Vector3,d:Vector3,paint:Color):
 	for j in range(9):
 		var a:=PI*(j*.125-.5)
 		var ring:=p.ring(c.x,c.y+d.y*sin(a),c.z,d.x*cos(a),d.z*cos(a),12)
-		if j:p.band(prev,ring,paint)
+		if j in [1,8]:
+			for i in 12:
+				if j==1:p.triangle(c-Y*d.y,ring[(i+1)%12],ring[i],paint)
+				else:p.triangle(prev[i],prev[(i+1)%12],c+Y*d.y,paint)
+		elif j:p.band(prev,ring,paint)
 		prev=ring
 
 func hand(hip:Vector3,seated:=true,coat:=Color("795237"),scale:=1.):
