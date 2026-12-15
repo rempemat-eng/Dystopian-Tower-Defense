@@ -69,11 +69,17 @@ class Walk extends Node:
 			expect(g.map.id==Book.IDS[i] and g.reserve_id==Book.STOCK[i] and g.mode==i%3,"Correct live game")
 			expect(g.wave==1 and g.waves.size()==10,"Full dispatch book")
 			expect(not records.stamp(i,g),"Early return earns no stamp")
+			expect(g.postings!=null and g.loadout==records.loadout(i),"Full roster issued")
+			if link.panel:
+				expect(not link.pending.is_empty(),"Encounter before dispatch")
+				link.panel.dismiss()
+				await tree.process_frame
 			if link.district:
 				tree.key(KEY_P)
 				expect(tree.hold,"Can pause in district")
 				tree.key(KEY_P)
 			else:
+				expect(link.active.rigs is Station.Stage.Yard.Stage,"One issued rig")
 				link.active.tutor.close()
 				link.active.action("pause")
 				expect(link.active.modal=="pause","Can pause in campaign")
@@ -116,6 +122,7 @@ class Walk extends Node:
 			click(desk,"stop"+str(i))
 			key(desk,KEY_SPACE)
 			for j in 3:await tree.process_frame
+			if link.panel:link.panel.dismiss()
 			if link.district:
 				tree.key(KEY_P)
 				tree.key(KEY_B)

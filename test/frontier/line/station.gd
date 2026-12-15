@@ -10,6 +10,14 @@ const YARDS:={
 	"mill":preload("res://test/frontier/mill/play.gd"),
 	"dock":preload("res://test/frontier/dock/play.gd"),
 	"thaw":preload("res://test/frontier/thaw/play.gd")}
+signal finished(classic:bool)
+const Commission=preload("res://test/frontier/line/commission.gd")
+var host
+var direct:=false
+var panel
+var pending:=[]
+var review_token:=""
+var payout:=""
 var desk:=Desk.new()
 var records:Book
 var active:Stage
@@ -31,9 +39,84 @@ func add_child_after_load():
 	desk.stamps=records
 	add_child(desk)
 	desk.depart.connect(begin)
-	desk.stop=mini(records.results.size(),7)
+	desk.request.connect(_page)
+	if host:
+		records.import_profile(host.profile)
+		desk.mode=host.profile.mode
+		fade_hud=host.prefs.fade_hud
+		if host.profile.first_launch():
+			host.profile.seen_intro=true
+			host.profile.save()
+	desk.stop=records.first_open()
 	desk.show_map()
 	get_window().title="Dustline    /    Main 06"
+
+	if direct and not records.results:desk.issue()
+
+func _page(page:String):
+	if panel or current!=-1 or starting:return
+	match page:
+		"classic","title":
+			desk.hide()
+			if host:finished.emit(page=="classic")
+			else:get_tree().quit()
+			return
+		"roster":panel=load("res://test/frontier/line/roster_panel.gd").new()
+		"training":panel=load("res://test/frontier/line/training_desk.gd").new()
+		"archive":
+			_notes(records.met.keys(),true)
+			return
+		_:return
+	desk.hide()
+	add_child(panel)
+	panel.closed.connect(_dismiss)
+	if page=="roster":panel.open(records,desk.stop)
+	else:panel.open(records)
+
+func _notes(list:Array,browse:=false):
+	desk.set_process_input(false)
+	panel=Book.Fields.new()
+	if not browse:
+		pending=list
+		if district:get_tree().live=false
+		else:active.process_mode=Node.PROCESS_MODE_DISABLED
+	get_tree().root.add_child(panel)
+	panel.closed.connect(_dismiss)
+	panel.show_cards(list,browse)
+
+func _dismiss():
+	if not panel:return
+	panel.queue_free()
+	panel=null
+	if pending:
+		records.learn(pending)
+		pending=[]
+	if current<0:
+		desk.set_process_input(true)
+		desk.show_map()
+	elif district:get_tree().live=true
+	else:active.process_mode=Node.PROCESS_MODE_INHERIT
+
+func _process(_dt:float):
+	if starting or current<0 or panel:return
+	var line:=get_tree()
+	if district:
+		if line.back or line.relief or line.hold or line.guide:return
+	elif not active or active.modal or active.tutor.practicing() or active.guide:return
+	var g:Stage.Game=line.g if district else active.game
+	if g.phase!="build":return
+	var token:="%d/%d"%[g.get_instance_id(),g.wave]
+	if token==review_token:return
+	review_token=token
+	var ids:=Commission.due(g,records)
+	if ids:_notes(ids)
+
+func _commission(g,short:bool):
+	review_token=""
+	if not Commission.issue(g,records,current,short):push_error("Regional crew dispatch rejected")
+
+func _taught():
+	if current>=0:records.teach(Book.IDS[current])
 
 func begin():
 	if starting or current!=-1:return
@@ -51,22 +134,42 @@ func _dispatch():
 	var base:int=Book.BASE[current]
 	if base>=0:
 		active=Stage.new()
+		active.commission=_commission
+		active.training_finished.connect(_taught)
 		active.return_to_line.connect(home)
 		active.settled.connect(report)
 		add_child(active)
+		if host:
+			active.prefs.merge(host.prefs,true)
+			active.surveyor.tilt(active.prefs.tilt,true)
+			active.quality.configure(active.prefs.graphics,active.prefs.auto_graphics)
+			active._apply_settings(true)
 		active.stop=base
 		active.mode=difficulty
 		active.prefs.fade_hud=fade_hud
-		if records.cleared(current):active.profile.set_lesson_complete(base)
-		active.new_run(false,[base,difficulty,0])
+		if records.cleared(current) or records.taught(Book.IDS[current]):active.profile.set_lesson_complete(base)
+		active.new_run(false,[base,difficulty,0,desk.challenge])
 	else:
 		var before:=line.root.get_children()
 		line.set_script(YARDS[Book.IDS[current]])
 		line.difficulty=difficulty
 		line.fade_hud=fade_hud
+		line.line_issue=_commission
+		line.contract=1 if desk.challenge else 0
+		line.challenge=desk.challenge
+		if host:
+			line.tilt=host.prefs.tilt
+			line.preset=host.prefs.graphics
+			line.prefs.merge(host.prefs,true)
+			line.prefs.safe=host.prefs.colorblind
 		line.line_home=home
 		line.line_result=report
 		line._boot()
+		if host:
+			line.muted=host.prefs.muted
+			line.audio.set_levels(host.prefs.music,host.prefs.effects)
+			line.audio.mute(line.muted)
+			line.rigs.sun.shadow_enabled=line.preset==2 and host.prefs.shadows
 		district=true
 		for n:Node in line.root.get_children():
 			if n not in before:mounted.append(n)
@@ -78,7 +181,11 @@ func report(g):
 	receipt=g.get_instance_id()
 	desk.mode=g.mode
 	var first:=not records.cleared(current)
-	if records.stamp(current,g) and first:next=mini(current+1,7)
+	var before:=records.earned()
+	if records.stamp(current,g):
+		if first:next=records.first_open()
+		var diff:=records.earned()-before
+		payout="%s held.    +%d training stamp%s    /    %d available"%[Book.NAMES[current],diff,"" if diff==1 else "s",records.balance()]
 
 func home():
 	if starting or current<0:return
@@ -93,12 +200,18 @@ func _release():
 		line.audio.mute(true)
 		line.audio._music.stop()
 		line.root.size_changed.disconnect(line._size)
+		line.line_issue=Callable()
+		if host:
+			host.prefs.tilt=line.tilt
+			host.prefs.graphics=line.preset
+			host.prefs.muted=line.muted
 		line.line_home=Callable()
 		line.line_result=Callable()
 		for n in mounted:n.queue_free()
 		mounted.clear()
 	else:
 		fade_hud=active.prefs.fade_hud
+		if host:host.prefs.merge(active.prefs,true)
 		active.set_process_input(false)
 		active.queue_free()
 		active=null
@@ -107,7 +220,12 @@ func _release():
 	district=false
 	Map.pitch=Map.PITCH
 	current=-1
+	if host:
+		host.prefs.fade_hud=fade_hud
+		host.profile.save()
 	desk.stop=next
 	get_window().title="Dustline    /    Main 06"
 	desk.show_map()
+	desk.notice=payout
+	payout=""
 	starting=false
