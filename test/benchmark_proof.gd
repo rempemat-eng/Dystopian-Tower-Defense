@@ -4,6 +4,7 @@ extends SceneTree
 const Scene=preload("res://main.tscn")
 var output:=""
 var failed:=false
+var output_size:=Vector2i(1920,1080)
 
 func _initialize():
 	call_deferred("run")
@@ -11,12 +12,15 @@ func _initialize():
 func shot(file:String):
 	await RenderingServer.frame_post_draw
 	var view:=root.get_texture().get_image()
-	if view.get_size()!=Vector2i(1920,1080) or view.save_png(output.path_join(file))!=OK:
+	if view.get_size()!=output_size or view.save_png(output.path_join(file))!=OK:
 		push_error("Capture failed "+file)
 		failed=true
 
 func run():
 	var args:=OS.get_cmdline_user_args()
+	if args.size()==2 and args[1]=="--native":
+		output_size=root.size
+		args.remove_at(1)
 	if args.size()!=1 or DirAccess.make_dir_recursive_absolute(args[0])!=OK or DisplayServer.get_name()=="headless":
 		quit(2)
 		return
@@ -24,9 +28,9 @@ func run():
 	var app=Scene.instantiate()
 	app.profile_path=""
 	root.add_child(app)
-	for i in 4:await process_frame
-	root.size=Vector2i(1920,1080)
-	for i in 3:await process_frame
+	await process_frame
+	root.size=output_size
+	await process_frame
 	await shot("Title.png")
 	var press:=InputEventMouseButton.new()
 	press.button_index=MOUSE_BUTTON_LEFT
