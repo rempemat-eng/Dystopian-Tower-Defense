@@ -4,6 +4,8 @@ extends Node2D
 const Game=preload("res://src/game.gd")
 const Map=Game.Map
 const COAST_TOWER:="repeater"
+const OBJECTIVE:="KEEP RAIDERS OUT OF THE RESERVOIR"
+const LAUNCH:="Press Space or click Start wave when you’re ready."
 # Surveyed positions that can see both passes, both grades, the approach
 # to the train crossing or the bank under the bridge, respectively.
 const FIRST_SITE:={"deadwater":2,"limekiln":10,"salt":8,"coast":6}
@@ -404,6 +406,7 @@ func _draw():
 				else:
 					task="Click the ring to cover both trips through the X."
 			if not app.chosen:
+				header=OBJECTIVE
 				var suggested:String="repeater" if coast or app.game.fan else ("sight" if salt else "mortar")
 				if suggested not in app.game.loadout or app.game.scrap<Game.TYPES[suggested].cost:
 					task="Choose an affordable crew and a clear site."
@@ -419,8 +422,8 @@ func _draw():
 			else:
 				task="Press Home or 0 to bring the ring back into view."
 		"launch":
-			header="01   /   FIRST SHIFT"
-			task="Press Space to start. At zero water the depot falls."
+			header=OBJECTIVE
+			task=LAUNCH
 			_card("launch")
 		"flood":
 			header="02   /   HIGH WATER"

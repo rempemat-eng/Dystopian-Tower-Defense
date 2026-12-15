@@ -681,7 +681,7 @@ var _fatal:={}
 
 static func entry_goal(live:Game)->String:
 	if live.overtime:return "Protect the depot. Stand down between waves before the water runs out."
-	return "Hold the depot for %d waves. Each arrival costs water."%live.waves.size()
+	return "%d waves. Each raider at the depot takes water. At zero you lose."%live.waves.size()
 
 func breach_receipt()->String:
 	var subject:="%d vehicles"%_arrivals if _arrivals>1 else _hauler
@@ -873,6 +873,27 @@ func inspection_label()->String:
 	var next:int=maxi(game.waves.size(),game.wave+(5-game.wave%5)%5)
 	return "INSPECTION  W%d"%next if next<10000 else "INSPECTION  +%d"%(next-game.wave)
 
+# The build manifest quotes the toll for one cab, independent of the
+# group size. Gate receipts still use the actual water left to take.
+static func gate_debit(spec:Dictionary)->String:
+	return "−%d"%spec.damage
+
+static func gate_terms(spec:Dictionary,remaining:int)->String:
+	return "Takes all remaining water" if spec.damage>=remaining else "Each takes %d water"%spec.damage
+
+func _planned_vehicle(spec:Dictionary,amount:int,x:int,width:int):
+	# Preserve the bottom line for the call sign at all three UI scales.
+	# On the densest register the left 20 pixels still carry the portrait.
+	var span:=mini(30,width-32)
+	var left:=x+(width-span-30)/2
+	var column:=left+span+1
+	_register_icon(vehicle_slot(spec)+5,Vector2(left+span/2,16),span)
+	label(column,14,"×%d"%amount,15,CHALK,28,heavy)
+	var p:=Vector2(column+4,25)
+	draw_circle(p,3.6,AQUA,true,-1.,true)
+	draw_colored_polygon([p-Vector2(0,6),p+Vector2(3.3,-1),p+Vector2(-3.3,-1)],AQUA)
+	label(column+9,29,gate_debit(spec),14,AQUA,20,heavy)
+
 func top_bar():
 	_space(Vector2.ZERO,ui_zoom())
 	var w:=1280./ui_zoom()
@@ -945,10 +966,13 @@ func top_bar():
 		var cell_width:=roundi(first+(j+1)*pitch)-x
 		if _register("enemy"+str(index),Rect2(x,0,cell_width,45)):box(x,0,cell_width,45,IRON)
 		if j>0:box(x,7,1,31,RULE)
-		var span:=mini(36,cell_width-22)
-		var cx:=x+cell_width/2
-		_register_icon(vehicle_slot(spec)+5,Vector2(cx-10,16),span,1. if amount else .35)
-		label(cx+span/2-8,23,str(amount),18 if span>31 else 16,CHALK if amount else SUB,21,heavy)
+		if game.phase=="build":
+			_planned_vehicle(spec,amount,x,cell_width)
+		else:
+			var span:=mini(36,cell_width-22)
+			var cx:=x+cell_width/2
+			_register_icon(vehicle_slot(spec)+5,Vector2(cx-10,16),span,1. if amount else .35)
+			label(cx+span/2-8,23,str(amount),18 if span>31 else 16,CHALK if amount else SUB,21,heavy)
 		label(x,40,call_sign(spec),12,SUB if amount else Color("91a09c"),cell_width)
 	_divider(right)
 	_control_glyph("speed",Rect2(right+9,6,67,34))
@@ -1212,6 +1236,8 @@ func vehicle_hint(id:int)->String:
 	# sheet is no longer an upper bound for a live vehicle count.
 	var spec:Dictionary=game.convoy.values()[id]
 	var wave:Dictionary=game.dispatch()
+	if game.phase=="build":
+		return "%s    /    %d inbound    /    %d HP    /    %s      •      %s"%[vehicle_name(spec),lineup_counts()[spec.type],roundi(spec.hp*wave.scale),gate_terms(spec,game.water),behavior(id)]
 	return "%s    /    %d left    /    %d HP    /    %d water      •      %s"%[vehicle_name(spec),lineup_counts()[spec.type],roundi(spec.hp*wave.scale),spec.damage,behavior(id)]
 
 func equipment_hint()->String:
@@ -1380,7 +1406,7 @@ func opening_forecast()->String:
 func forecast(board=null)->String:
 	if board==null:board=game
 	var note:=pressure(board)
-	return "%d inbound   /   %s   /   %s    •    %s"%[note.total,note.label,note.advice,_first_group(board)]
+	return "%d inbound  /  %s  /  %s   •   %s"%[note.total,note.label,note.advice,_first_group(board)]
 
 func launch_hint(board)->String:
 	# The upper strip already gives the count and key threat. At the
@@ -1394,15 +1420,28 @@ func _first_group(board)->String:
 	var row:Dictionary=board.dispatch()
 	var first:String=row.formation.strip_edges().get_slice(" ",0)
 	var parts:=PackedStringArray()
-	var count:=0
-	var code:=""
-	for ch in first+" ":
-		if ch!=code:
-			if count:parts.append(("%d× "%count if count>1 else "")+call_sign(board.convoy[code]))
-			code=ch
-			count=0
-		count+=1
-	var text:="First group    "+"   ".join(parts)
+	var text:="First group   "
+	if board.phase=="build":
+		# Show one entry per class, ordered by first arrival. Alternating
+		# convoys can have eight cabs and still need room for grade counts.
+		var seen:={}
+		for code in first:
+			if seen.has(code):continue
+			seen[code]=true
+			var spec:Dictionary=board.convoy[code]
+			var n:=first.count(code)
+			parts.append(("%d×"%n if n>1 else "")+call_sign(spec)+" "+gate_debit(spec))
+		text+="  ".join(parts)+"  /  water each"
+	else:
+		var count:=0
+		var code:=""
+		for ch in first+" ":
+			if ch!=code:
+				if count:parts.append(("%d× "%count if count>1 else "")+call_sign(board.convoy[code]))
+				code=ch
+				count=0
+			count+=1
+		text+="   ".join(parts)
 	if row.has("grades"):
 		var ground:=[0,0]
 		for i in first.length():
