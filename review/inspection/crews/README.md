@@ -30,3 +30,9 @@ The five columns show **stock, A2, A3, B2, B3**. Each row uses the same five leg
 The ten silhouettes separate cleanly on this background. The smaller second-level differences are subtle, especially the Standpipe controls and the capstan on Tow hook. The tank in the fourth column overlaps some crew feet in projection. The Road comb spans several sites in a single frame, so parts of neighbouring strips can appear in the crops. At Low Tide Works a deck can hide part of a low-road shed. Use Overhead to inspect that lane.
 
 This is a fixed-pose check on Linux with software rendering. It does not cover every rotation, every overlap in a crowd, Mac frame pacing or the art of the gated local crews.
+
+## Trial desk
+
+The [trial controls](../../frontier/) used R for sale, so pressing the campaign reel shortcut could sell the selected post. The trial desk also lacked a way to turn the reel on. On a selected Tow hook, **R** or the new button beside Tab toggles reeling. **Delete** or **Backspace** (the usual Mac Delete key) sells any selected post. The [inland](../../../test/frontier/desk_test.gd) and [regional](../../../test/frontier/contracts_test.gd) input checks cover clicks, key repeat, targeting, pause protection, the refund and a restart without touching the campaign profile.
+
+The separate trial check covered stock range and cadence, upgrade availability and the 65% refund across all 30 local configurations. Total spend on either path was 221 for Line gang, 219 for Stop block, 198 for Shift bell, 227 for Rag picker, 231 for Checkweigher and 209 for Condenser. These six are outside the campaign sheet above.

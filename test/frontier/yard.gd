@@ -441,6 +441,11 @@ func key(code:int):
 			elif g.charged:chosen="spill"
 			else:say("Spillway resets next wave")
 		KEY_R:
+			if g.toggle_reel(selected):
+				var active:bool=g.tower_at(selected).reel
+				say("Reel on    /    Pull loose wrecks within reach" if active else "Reel off    /    Collect wrecks by hand")
+				sound("select")
+		KEY_DELETE,KEY_BACKSPACE:
 			var post:=g.tower_at(selected)
 			if post and g.sell(selected):
 				paint("sell",post)
@@ -662,7 +667,8 @@ func panel():
 		board._fascia(Rect2(143,73,992,570),"LOCAL ORDERS",g.map.title.to_upper())
 
 		button(Rect2(970,562,132,41),KEY_H,"H   Close",Ochre)
-		label(178,169,("Hold four waves." if back else "Hold ten waves.")+" Each arrival costs "+unit()+". Click loose wrecks for scrap. Select a post to refit it.",21,Jade,913)
+		var salvage:="Click wrecks for scrap." if "winch" not in g.tower_types() else "Click wrecks or press R on a Tow hook to reel them in."
+		label(178,169,("Hold four waves." if back else "Hold ten waves.")+" Each arrival costs "+unit()+". "+salvage+" Del sells the selected post.",21,Jade,913)
 		var y:=206
 		var pages:=entries()
 		if back:pages.merge(Duty.CARDS[g.map.id])

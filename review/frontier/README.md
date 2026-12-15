@@ -37,7 +37,9 @@ At Ropewalk and Rag mill press **N** instead for the [four-wave Back shift](retu
 | Control | Action |
 |---|---|
 | 1–6, click, right click | Choose a crew, hire at a marked site, cancel |
-| Select a post, Q or E, Tab, R | Buy a branch or its final fitting, change priority, sell |
+| Select a post, Q or E, Tab | Buy a branch or its final fitting, change priority |
+| R on a selected Tow hook | Toggle automatic reeling on and off, as in the campaign |
+| Delete or Backspace (Mac Delete) | Sell the selected post for the displayed scrap refund |
 | Space, X, P, Enter while paused or finished | Send a wave, switch speed, hold, restart |
 | F | Work the capstan, switch blinds, hold the lift or divert steam |
 | W, then click the road | Spend one reserve unit to power the Spillway when charged. Check the price next to W for a free wash. |

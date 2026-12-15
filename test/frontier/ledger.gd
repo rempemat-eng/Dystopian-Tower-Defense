@@ -7,7 +7,7 @@ var _cargo:=""
 var last_hover:={}
 const KEYS:={"speed":KEY_X,"sound":KEY_M,"help":KEY_H,"pause":KEY_P,
 	"spill":KEY_W,"launch":KEY_SPACE,"ledger":KEY_L,"priority":KEY_TAB,
-	"upgrade":KEY_Q,"alternate":KEY_E,"sell":KEY_R,"close":KEY_ESCAPE}
+	"upgrade":KEY_Q,"alternate":KEY_E,"reel":KEY_R,"sell":KEY_DELETE,"close":KEY_ESCAPE}
 const SIGNS:={"TOLL":"DREDGE","CHAIN TRACTOR":"CHAIN","LOCK DREDGER":"DREDGE","COVERED DRAY":"DRAY",
 	"BREAKDOWN VAN":"REPAIR","FELT PRESS":"PRESS","PINCH CAB":"PINCH","FELT CARRIER":"FELT",
 	"SERVICE VAN":"SERVICE","TRAVELLING BOILER":"BOILER","SLING CARRIER":"SLING","FLOATING WORKSHOP":"SHOP"}
@@ -164,8 +164,14 @@ func workshop(t:Dictionary):
 	label(70,687,"%s    •    %.2f/s"%[reach_text(t.range),t.rate],15,IVORY)
 	if t.type=="comb":label(70,708,strip_state(t),15,GOLD,177)
 	else:
-		_key("priority",Rect2(70,691,174,23),GOLD)
-		label(70,707,"TAB   /   "+t.priority.to_upper(),14,STAMP,174,heavy)
+		var tow:bool=t.type=="winch"
+		var width:=94 if tow else 174
+		var text:String=("TAB  " if tow else "TAB   /   ")+t.priority.to_upper()
+		_key("priority",Rect2(70,691,width,23),GOLD)
+		label(70,707,text,fit_size(text,heavy,14,width-4),STAMP,width,heavy)
+		if tow:
+			_key("reel",Rect2(168,691,76,23),ICE if t.reel else IRON)
+			label(168,707,"R  REEL "+("ON" if t.reel else "OFF"),14,STAMP if t.reel else CHALK,76,heavy)
 	var options:Array=game.tower_paths(t.type)
 	for i in 2 if t.level==1 else 1:
 		var side:int=t.branch if t.level>1 else i
@@ -187,7 +193,8 @@ func workshop(t:Dictionary):
 		label(x+36,677,heading,fit_size(heading,heavy,17,w-99),PAPER,-1,heavy)
 		label(x+10,699,detail,fit_size(detail,font,17,w-20),SUB)
 	_key("sell",Rect2(836,654,90,27),RUST)
-	label(836,673,"R   +%d"%t.refund,16,CHALK,90,heavy)
+	var price:="DEL  SELL +%d"%t.refund
+	label(836,673,price,fit_size(price,heavy,15,84),CHALK,90,heavy)
 	_key("close",Rect2(836,686,90,28),IRON)
 	label(836,705,"ESC   BACK",15,CHALK,90)
 

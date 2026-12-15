@@ -22,7 +22,7 @@ The same west and east banks, flight distances, target clocks and dispatches app
 * Select the gang. **Q** chooses **Slack rope**, slows the tractor and protects a 23-scrap drop from one crush. **Last trolley** adds a 2.63-second brake at the west bollards. **E** instead chooses **Twin sheave**, which drops both carts for 11 each. **Empty return** takes one loose load in reach as the deck comes back. A second crew cannot cut the same tractor again.
 * A **Lock dredger** reaches for a load up to 8.2 m ahead. Collect it during the 2.5-second warning or break the line with **W**. A successful claim costs the load and buys the dredger a 1.02-second transfer. A reserved brake still works. The machine takes 20 water if it gets in.
 
-Press **H** for the local guide, **G** for graphics and **T** for tilt. **Tab** changes target priority, **R** sells a selected post, **V** takes loose scrap between dispatches and **J** buys back water from dispatch seven. Clear, hold twelve water, and release at least 23 carts for all three stars.
+Press **H** for the local guide, **G** for graphics and **T** for tilt. **Tab** changes target priority, **R** toggles the Tow hook reel, **Delete** or **Backspace** sells a selected post, **V** takes loose scrap between dispatches and **J** buys back water from dispatch seven. Clear, hold twelve water, and release at least 23 carts for all three stars.
 
 ## The ten dispatches
 
