@@ -1,0 +1,808 @@
+extends "res://test/frontier/site.gd"
+## Dry Dock 12. The shore road runs on the old slip. Fuel trucks entering
+## on the ferry berth come down on a chain lift, one load at a time.
+const B=preload("res://src/fieldworks.gd")
+const Paint=preload("res://src/yard_steel.gd")
+const Foam=preload("res://test/frontier/dock/harbour.gdshader")
+const Drawing=preload("res://test/frontier/dock/shops.gd")
+const Freight=preload("res://test/frontier/dock/rules.gd")
+const Workshop=preload("res://src/trial_fleet.gd")
+const Rigs=preload("res://src/rigs.gd")
+const X=Vector3.RIGHT
+const Y=Vector3.UP
+const Z=Vector3.BACK
+const S=[-1.,1.]
+const BONE=Color("dfd0ab")
+const GOLD=Color("cc9442")
+const ALLOY=Color("879793")
+const ZINC=Color("5a706e")
+const TIDE=Color("356664")
+const FALL=Color("344a53")
+const RED=Color("93392c")
+const TAR=Color("25292b")
+const STEEL=Color("3d4241")
+const TIMBER=Color("68483b")
+const YARD=Color("847e6f")
+const GLASS=Color("243536")
+const CLAY=Color("915039")
+const DECK=Vector3(-5.,0.,2.15)
+const WATER:=-.86
+const DRIVE:=-.024
+const SHIP=Vector3(-15.53,0.,8.21)
+const LENGTH:={"sling":1.99,"shop":3.42}
+const BODY=preload("res://test/frontier/dock/quay.res")
+var lift:MeshInstance3D
+var drum:MeshInstance3D
+var fuel:MeshInstance3D
+var alarm:MeshInstance3D
+var water:ShaderMaterial
+var rng:=RandomNumberGenerator.new()
+var hardware:={}
+var session:=-1
+var tier:=2
+var last_stock:=0
+var arrival:=-99.
+var marks:=[]
+var contact:MeshInstance3D
+
+func light(sun,camera):
+	sun.position=Vector3(-14.3,11.4,6.52)
+	sun.light_color=Color("ffe7c6")
+	sun.light_energy=1.19
+	camera.environment.ambient_light_color=Color("c7d7e2")
+	camera.environment.ambient_light_energy=.48
+
+func _fd_pave(b,path:Array,layer:float):
+	var first:int=b.verts.size()
+	# The road is laid over old concrete. A worn patch strip at each
+	# joint replaces the loose ochre sand of the inland sites.
+	super._fd_pave(b,path if path[0].y<0. else path.slice(6*18),layer)
+	for i in range(first,b.verts.size()):
+		var v:Vector3=b.verts[i]
+		if v.y<.021:b.colors[i]=b.colors[i].lerp(Color("75766e"),.66 if v.y<.012 else .04)
+
+func _piece(b:B,tag:String,at:Vector3)->MeshInstance3D:
+	var part:=b.finish(tag)
+	part.position=at
+	add_child(part)
+	return part
+
+func _quay(b:B,a:float,c:float,low:float,high:float,tone:Color):
+	var dx:=X*(c-a)
+	var dz:=Z*(high-low)
+	var top:=Vector3(a,DRIVE,low)
+	var n:=ceili((c-a)/2.261)
+	var k:=ceili((high-low)/1.958)
+	dx/=n
+	dz/=k
+	var dirt:=Color("484941")
+	var noise:=FastNoiseLite.new()
+	noise.seed=491
+	noise.frequency=.113
+	for i in n:
+		for j in k:
+			var p:=top+dx*i+dz*j
+			var col:=tone.lerp(Color("98886e"),clampf(.42+noise.get_noise_2d(p.x,p.z)*.61,0.,1.))
+			var f:float=1.-smoothstep(.1,6.,high-p.z)
+			col=col.darkened(.044+rng.randf_range(-.075,.114)+f*.142)
+			b.quad(p,p+dx,p+dx+dz,p+dz,col.darkened(.26))
+			var q:=p+Y*.002
+			var u:=dx-X*rng.randf_range(.017,.04)
+			var v:=dz-Z*rng.randf_range(.013,.029)
+			b.quad(q,q+u,q+u+v,q+v,col)
+			for r in rng.randi_range(1,5):
+				var s:=q+u*rng.randf_range(.04,.77)+v*rng.randf_range(.01,.89)+Y*.002
+				var w:=X*rng.randf_range(.016,.298)+Z*rng.randf_range(-.086,.072)
+				b.triangle(s,s+Z*rng.randf_range(.022,.095),s+w,col.darkened(rng.randf_range(-.13,.14)))
+			if rng.randf()<.26:
+				var p1:=q+u*rng.randf_range(.19,.62)+Y*.004
+				var steer:=X*rng.randf_range(-.12,.12)
+				for m in rng.randi_range(4,8):
+					var p2:=p1+Z*rng.randf_range(.096,.23)+steer+X*rng.randf_range(-.092,.092)
+					b.line(p1,p2,rng.randf_range(.011,.026),dirt)
+					p1=p2
+	var end:=top+dz*k
+	b.quad(end,end-Y*1.711,end+dx*n-Y*1.711,end+dx*n,STEEL)
+
+func _coping(b:B,a:Vector3,c:Vector3,side:Vector3):
+	var n:=ceili(a.distance_to(c)/1.43)
+	for i in n:
+		var s:=a.lerp(c,float(i)/n)
+		var e:=a.lerp(c,(i+.99)/n)
+		var ox:=YARD.lerp(ALLOY,rng.randf()*.65)
+		b.beam(s-Y*.477,e-Y*.477,.276,1.39,ox.darkened(.39))
+		b.beam(s-Y*.187,e-Y*.187,.297,.372,ox.darkened(.23))
+		b.beam(s,e,.311,.144,ox)
+		b.beam(s+Y*.074,s.lerp(e,.64)+Y*.074,.103,.015,BONE if i%3 else GOLD)
+		if i%2==0:
+			var foot:=s.lerp(e,.561)+side*.186
+			b.beam(foot+Y*.081,foot-Y*1.172,.237,.212,TIMBER)
+			for y:float in [.04,-.529]:b.pipe(foot+Y*y,foot+Y*y+side*.126,.041,TAR,7)
+		for j in 3:
+			var q:=s.lerp(e,rng.randf_range(.07,.89))+side*.154
+			b.triangle(q,q+side*.004-Y*rng.randf_range(.17,.61),q+(c-a).normalized()*.081,TIMBER)
+
+func _bollard(b:B,p:Vector3):
+	b.block(p+Y*.025,Vector3(.507,.141,.466),.051,STEEL)
+	b.pipe(p+Y*.073,p+Y*.486,.127,CLAY,12)
+	b.pipe(p+Y*.387,p+Y*.48,.165,GOLD,14)
+	b.pipe(p+Y*.477,p+Y*.561,.20,STEEL,14)
+	for j in 4:
+		var q:=p+X.rotated(Y,PI*(j*.5+.25))*.221
+		b.pipe(q,q+Y*.14,.028,CLAY,6)
+
+func _shore(b:B):
+	var sea:=B.new()
+	sea.quad(Vector3(-37,WATER,-26),Vector3(37,WATER,-26),Vector3(37,WATER,28),Vector3(-37,WATER,28),Color.WHITE)
+	var plane:=sea.mesh()
+	water=ShaderMaterial.new()
+	water.shader=Foam
+	water.set_shader_parameter("deep",Color("264a4a").srgb_to_linear())
+	water.set_shader_parameter("crest",Color("527a74").srgb_to_linear())
+	water.set_shader_parameter("foam_colour",Color("73938d").srgb_to_linear())
+	plane.material_override=water
+	plane.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(plane)
+	var bank:=[Vector3(-33.,0.,.493),Vector3(-8.15,0.,.493),Vector3(-8.15,0.,5.53),
+		Vector3(-3.52,0.,5.53),Vector3(-3.52,0.,10.43),Vector3(.07,0.,10.43),
+		Vector3(.07,0.,6.92),Vector3(15.62,0.,6.92),Vector3(15.62,0.,8.15),Vector3(33.,0.,8.15)]
+	for j in range(0,bank.size()-1,2):
+		var a:Vector3=bank[j]
+		var c:Vector3=bank[j+1]
+		_quay(b,a.x,c.x,-14.91,c.z,YARD if j==2 else Color("697373"))
+	for j in bank.size()-1:
+		var a:Vector3=bank[j]
+		var c:Vector3=bank[j+1]
+		_coping(b,a,c,a.direction_to(c).cross(Y))
+	for p:Vector3 in [Vector3(-7.413,0.,5.112),Vector3(-3.116,0.,9.182),Vector3(2.51,0.,6.49),Vector3(11.16,0.,6.51),
+			Vector3(16.547,0.,7.64),Vector3(22.18,0.,7.666)]:
+		_bollard(b,p)
+	for j in 4:
+		var p:=Vector3(1.11+j*5.87,0.,6.839 if j<3 else 8.101)
+		for i in 18:
+			var d:=(X*.411).rotated(Z,TAU*i/18.)
+			var at:=p+Z*.266-Y*.549
+			b.pipe(at+d,at+d.rotated(Z,TAU/18.),.099,TAR,7)
+		for s:float in S:
+			b.pipe(p-X*.238*s,p+Z*.266-X*.188*s-Y*.243,.027,STEEL)
+	# Faded timber ferry trestle. Continuous pilings land below low water.
+	for i in 9:
+		var x:=-7.824-i*2.88
+		for s:float in S:
+			var o:=Vector3(x,0.,2.15+s*1.219)
+			b.pipe(o-Y*1.679,o+Y*1.297,.213,TIMBER,11)
+			for h:float in [-.63,.69,1.144]:
+				b.pipe(o+Y*h,o+Y*(h+.111),.228,STEEL,11)
+			b.beam(o-Y*.431,o+Y*1.279-Z*s*1.419,.128,.203,CLAY)
+			if i:
+				b.beam(o+Y*1.239,o+X*2.88-Y*.413,.128,.203,STEEL)
+				b.beam(o-Y*.287,o+X*2.88+Y*1.079,.131,.173,TIMBER)
+		b.beam(Vector3(x,1.178,.733),Vector3(x,1.178,3.567),.249,.217,STEEL)
+	for s:float in S:
+		var a:=Vector3(-31.,1.42,2.15+1.329*s)
+		b.beam(a,a+X*23.494,.199,.382,RED)
+		b.beam(a-Y*.18,a+X*23.494-Y*.18,.339,.056,STEEL)
+		for h:float in [.213,.547]:
+			if s<0.:b.beam(a+Y*h,a+Y*h+X*23.495,.069,.083,ALLOY)
+			else:
+				b.beam(a+Y*h,a+Y*h+X*6.9,.069,.083,ALLOY)
+				b.beam(a+Y*h+X*7.9,a+Y*h+X*23.495,.069,.083,ALLOY)
+		for i in 21:
+			var p:=a+X*(.189+1.152*i)
+			if s>0. and i==6:p.x=-24.1
+			if s>0. and i==7:p.x=-23.1
+			b.beam(p,p+Y*.598,.061,.084,GOLD if i%3==0 else STEEL)
+			b.pipe(p+Y*.05,p+Y*.05+Z*s*.127,.037,ALLOY,6)
+		for i in 4:
+			var u:=a+X*(.7+i*6.05)
+			b.pipe(u+Y*.43,u+Y*.732,.034,CLAY)
+			b.pipe(u+Y*.716,u+Y*.803,.076,BONE)
+	for i in 114:
+		var a:=Vector3(-31.+23.5*(i+.5)/114.,Freight.RISE-.039,2.15)
+		b.beam(a-Z*1.325,a+Z*1.325,.203,.121,Color("76583f").darkened(rng.randf_range(-.116,.162)))
+		for s:float in S:
+			var at:=a+Z*s*.663+Y*.065
+			b.line(at-X*.104,at+X*.104,.429,STEEL if i%6 else FALL)
+			at+=Y*.003+Z*s*.384
+			b.line(at-X*.103,at+X*.103,.058,GOLD if i%5 else BONE)
+
+func _lift(b:B):
+	# A fixed guide at each corner and a moving sill resting on four rams.
+	var bed:=B.new()
+	for side:float in S:
+		var v:=Z*side
+		var lip:=v*1.299
+		bed.beam(lip-X*2.484-Y*.129,lip+X*2.484-Y*.129,.19,.298,CLAY)
+		for h:float in [.189,.428]:bed.pipe(lip-X*2.381+Y*h,lip+X*2.381+Y*h,.034,ALLOY,6)
+		for i in 7:
+			var f:=lip+X*(i-3)*.794
+			bed.beam(f,f+Y*.467,.063,.071,STEEL)
+		for j:float in S:
+			var foot:=DECK+X*j*2.234+v*1.59
+			b.block(foot+Y*.058,Vector3(.581,.283,.503),.073,YARD)
+			b.beam(foot,foot+Y*2.881,.275,.246,STEEL)
+			b.beam(foot-v*.122,foot-v*.122+Y*2.668,.079,.12,ALLOY)
+			b.block(foot+Y*2.717,Vector3(.473,.496,.416),.047,RED)
+			for k in 6:
+				var notch:=foot+Y*(.354+k*.365)
+				b.beam(notch+v*.148-X*.112,notch+v*.148+X*.112,.063,.093,GOLD)
+			var q:=foot-DECK-v*.295
+			bed.block(q+Y*.179,Vector3(.339,.584,.189),.029,RED)
+			bed.beam(q+Y*.167,q+Y*.461-X*j*.717,.14,.123,CLAY)
+			# The four corner actuators have independent guides. A crosshead
+			# would hide the truck and the dial whenever the cage descended.
+			b.pipe(foot+Y*2.95,foot+Y*3.03,.203,ALLOY,16,.174)
+			b.pipe(foot+Y*3.026,foot+Y*3.046,.107,TAR,12)
+			b.pipe(foot+Y*.133+X*j*.177,foot+Y*2.652+X*j*.177,.041,ALLOY,9)
+			for k in 4:
+				var stud:=foot+Y*3.025+X.rotated(Y,PI*k*.5)*.136
+				b.pipe(stud,stud+Y*.043,.019,STEEL,6)
+			bed.pipe(q-X*.117,q+X*.117,.084,ALLOY,9)
+		bed.line(lip-X*2.485-v*.678+Y*.033,lip+X*2.485-v*.678+Y*.033,.346,TAR)
+	bed.block(-Y*.114,Vector3(4.973,.259,2.568),.094,ZINC)
+	for i in 27:
+		var a:=X*(i-13)*.184+Y*.023
+		bed.line(a-Z*1.251,a+Z*1.251,.163,STEEL if i%5 else FALL)
+		for s:float in S:
+			var p:=a+Z*s*1.083+Y*.012
+			bed.line(p-X*.081-Z*.082,p+X*.082+Z*.083,.108,GOLD if i%2 else TAR)
+	Paint._stamp(bed,Y*.041,X*.404,-Z*.338,"12")
+	lift=_piece(bed,"Cradle",DECK+Y*Freight.RISE)
+	var head:=Vector3(-6.984,.402,4.493)
+	b.block(head-Y*.217,Vector3(1.72,.448,.911),.069,STEEL)
+	for s:float in S:
+		var foot:=head+X*s*.536
+		b.block(foot+Y*.19,Vector3(.163,.431,.408),.041,OX)
+		b.pipe(foot+Y*.37-X*.144,foot+Y*.37+X*.144,.118,ALLOY,12)
+		if s<0:
+			b.supply(foot-Z*.132,DECK-X*2.235+Z*1.636+Y*.304,.048,0.,GOLD)
+	var cog:=B.new()
+	cog.pipe(-X*.457,X*.457,.316,RED,17)
+	for i in 11:
+		var q:=X*(i-5)*.064
+		cog.pipe(q-X*.031,q+X*.031,.349,STEEL if i%3 else TIMBER,18)
+	for s:float in S:
+		var rim:=X*.429*s
+		cog.pipe(rim-X*.028,rim+X*.028,.425,CLAY,18)
+		for i in 6:
+			var end:=(Y*.379).rotated(X,TAU*i/6.)
+			cog.beam(rim+X*s*.043,rim+X*s*.043+end,.051,.041,ALLOY)
+	drum=_piece(cog,"Brake",head+Y*.372)
+const OX=Color("753d31")
+
+func _working_lane(b:B,map):
+	# A numbered footing and clipped chain cuts in worn chalk. Keep the
+	# numbers away from the driving lane even along the north retaining wall.
+	for i in map.sites.size():
+		var at:Vector2=map.sites[i]
+		var p:=Vector3(at.x,0.,at.y)
+		b.block(p-Y*.031,Vector3(1.711,.091,1.582),.157,Color("696b60"))
+		for s:float in S:
+			for a:float in S:
+				var q:=p+X*s*.759+Z*a*.697+Y*.018
+				b.line(q,q-X*s*.335,.065,BONE)
+				b.line(q,q-Z*a*.251,.065,BONE)
+				var nut:=q-(X*s+Z*a)*.12
+				b.pipe(nut-Y*.016,nut+Y*.014,.041,STEEL,6)
+		Paint._stamp(b,p+Y*.021,.291*X,-Z*.303,"%02d"%(i+1))
+	for i in map.SPILL_SITES:
+		var p:Vector2=map.road[i]
+		var q:=Vector3(p.x,.048,p.y)
+		var d:Vector2=map.road[i-1].direction_to(map.road[i+1])
+		var along:=Vector3(d.x,0.,d.y)
+		var side:=along.cross(Y)
+		b.line(q-side*.821,q+side*.821,.329,TAR)
+		for j in 17:
+			var bar:=q+side*(j-8)*.098+Y*.006
+			b.line(bar-along*.172,bar+along*.172,.053,ALLOY)
+		for s:float in S:
+			var a:=q+side*s*.867
+			b.line(a-along*.291,a+along*.292,.158,TIDE.lightened(.211))
+			for z:float in S:
+				var corner:=a+along*z*.231
+				b.line(corner-side*s*.036,corner-side*s*.592,.046,BONE)
+	# Recess the two forks under the final carrier's nose.
+	for j in 22:
+		var plate:=Vector3(23.995+.205*j,.014,-6.199)
+		b.beam(plate-Z*1.221,plate+Z*1.221,.199,.04,STEEL if j%3 else FALL)
+		for s:float in S:
+			var lane:=plate+Z*s*.969+Y*.024
+			b.line(lane-X*.102,lane+X*.102,.079,BONE if j%5 else GOLD)
+	for y in [-7.01,2.15]:
+		for i in 3:
+			var start:=Vector3(-25.22+i*.484,1.698 if y>0. else .049,y)
+			for s:float in S:b.line(start-X*.289+Z*s*.319,start+X*.067,.096,Color("ebbf79"))
+
+func _tank(b:B,p:Vector3,r:float,h:float,skin:Color,code:String):
+	Paint._turn(b,p,Y,[[-.064,r*1.096],[.137,r*1.096],[.19,r],[.344,r],[h-.247,r],
+		[h,r],[h+.293,r*.233],[h+.331,r*.233]],
+		[STEEL,ALLOY,OX,skin,skin.darkened(.166),skin.lightened(.108),STEEL],42)
+	for t:float in [.151,.491,.912]:
+		var f:=p+Y*t*h
+		b.pipe(f,f+Y*.062,r+.029,CLAY if t>.7 else STEEL,34)
+	for i in 31:
+		var v:=X.rotated(Y,TAU*i/31.)
+		var o:=p+v*r
+		b.beam(o+Y*.158,o+Y*(h-.242),.033,.048,skin.darkened(.173))
+		if i%2:
+			var run:=o+v*.025+Y*(h-.287)
+			b.triangle(run,run+Y*.042+v.cross(Y)*.061,run+v*.008-Y*rng.randf_range(.1,.717),CLAY)
+		var tip:=o+Y*h
+		b.beam(tip,p+Y*(h+.298)+v*r*.24,.039,.037,ALLOY if i%2 else skin)
+		if i>3 and i<28:
+			var f:=tip+Y*.024
+			var end:=p+Y*(h+.024)+v.rotated(Y,TAU/31.)*r
+			b.pipe(f,f+Y*.337,.019,STEEL,6)
+			b.pipe(f+Y*.337,end+Y*.337,.018,ALLOY,6)
+	var badge:=p+Y*h*.715+Z*(r+.069)
+	b.block(badge,Vector3(r*1.29,.596,.116),.041,OX)
+	b.beam(badge-X*.501,badge-X*.472-Z*.243,.072,.089,TAR)
+	b.beam(badge+X*.501,badge+X*.472-Z*.243,.072,.089,TAR)
+	Paint._stamp(b,badge+Z*.064,r*X*.519,Y*.153,code)
+	for side:float in S:
+		var q:=p+X*(r+.097)+Z*.184*side
+		b.pipe(q,q+Y*(h+.361),.026,STEEL)
+		for k in 4:
+			var lug:=q+Y*h*(.051+.294*k)
+			b.pipe(lug,lug-X*.21,.017,CLAY,6)
+	for i in int(h/.222):
+		var q:=p+X*(r+.097)+Y*(i+1)*.222
+		b.beam(q-Z*.204,q+Z*.204,.035,.038,GOLD)
+	var fill:=p+Y*(h+.322)
+	b.pipe(fill,fill+Y*.35,.138,RED,13)
+	b.pipe(fill+Y*.294,fill+Y*.354,.176,STEEL,13)
+
+func _receiving(b:B):
+	var foot:=Vector3(22.28,0.,-2.14)
+	_tank(b,foot,1.734,2.957,RED,"DIESEL")
+	_tank(b,Vector3(23.62,0.,-10.05),1.497,2.356,ZINC,"RES 12")
+	# Place the gauge clear of the approach sight line, beside the tank.
+	var at:=foot-X*2.15+Z*.328
+	b.block(at+Y*1.241,Vector3(.992,2.561,.346),.059,STEEL)
+	b.block(at+Y*.097,Vector3(1.17,.251,.554),.062,YARD)
+	var glass:=at+Z*.184+Y*.272
+	b.block(glass+Y*.866,Vector3(.534,1.774,.051),.043,TAR)
+	for i in 11:
+		var n:=glass+Y*(.022+.166*i)+X*.358+Z*.029
+		b.line(n-X*.051,n+X*.056,.015,BONE)
+		b.beam(n-X*(.08 if i%5 else .187),n+X*.056,.019,.036,BONE)
+	var fill:=B.new()
+	fill.block(Y*.836,Vector3(.323,1.672,.032),.019,Color("f1b45e"))
+	fuel=_piece(fill,"Oil",glass+Z*.042)
+	Paint._stamp(b,at+Y*2.232+Z*.178,X*.374,Y*.136,"FUEL")
+	var crown:=at+Y*2.537
+	b.pipe(crown-Y*.026,crown+Y*.087,.171,TAR,12)
+	b.pipe(crown+Y*.081,crown+Y*.254,.151,RED,12)
+	var dome:=B.new()
+	dome.pipe(Vector3.ZERO,Y*.198,.16,Color("fb542b"),14)
+	alarm=_piece(dome,"Shortfall",crown+Y*.088)
+	var entry:=Vector3(24.68,0.,-6.2)
+	for side:float in S:
+		var p:=entry+Z*side*1.615
+		b.block(p+Y*.168,Vector3(.611,.438,.433),.063,YARD)
+		b.beam(p,p+Y*2.693,.194,.207,STEEL)
+		b.beam(p+Y*1.701,p+Y*2.623-Z*side*.651,.117,.123,OX)
+		b.fence(p,p+X*3.761,3)
+		for i in 4:
+			var j:=p+Y*(i*.262+.54)
+			b.beam(j,j+.119*Y,.212,.231,GOLD)
+		var cap:=p+Y*2.694
+		b.beam(cap,cap+X*2.126,.224,.183,OX)
+		b.beam(cap-Y*.646,cap+X*.738,.117,.112,STEEL)
+		b.beam(cap+X*1.985,cap+X*1.985-Y*2.728,.167,.167,STEEL)
+	b.beam(entry+Y*2.626-Z*1.717,entry+Y*2.626+Z*1.717,.227,.162,STEEL)
+	b.roof(entry+X*1.069+Y*2.978-Z*1.826,Z*3.701-Y*.238,2.426,[RED,OX,CLAY,RED])
+	var at_sign:=entry+Y*2.651+Z*1.886+X*.904
+	b.block(at_sign,Vector3(2.237,.488,.104),.02,STEEL)
+	Paint._stamp(b,at_sign+Z*.065,X*.956,Y*.152,"BERTH 12")
+	# High dry break-filling arm with a gravity return to the tank.
+	var bent:=entry+Z*1.746-X*.384
+	b.supply(foot+Y*.378,bent+Y*.378,.119,0.,RED)
+	b.pipe(bent+Y*.364,bent+Y*2.416,.119,RED,11)
+	b.pipe(bent+Y*2.408,bent+Y*2.408-Z*1.774,.116,RED,11)
+	b.pipe(bent+Y*2.452-Z*1.774,bent+Y*1.845-Z*1.774,.125,TAR)
+	b.supply(Vector3(23.62,.451,-10.05),entry-Z*1.774+Y*.451,.125,0.,ZINC)
+	b.pipe(entry-Z*1.774+Y*.451,entry-Z*1.774-Y*.117,.123,FALL)
+	for z in [-2.97,-1.47]:
+		b.supply(Vector3(24.858,.478,z),Vector3(32.,.478,z),.164,0.,CLAY)
+		b.pipe(Vector3(24.862,.478,z),Vector3(23.,.478,z),.161,CLAY)
+		b.pipe(Vector3(24.647,.349,z),Vector3(24.647,.72,z),.064,STEEL)
+		var hub:=Vector3(24.647,.713,z)
+		for i in 14:
+			var p:=X.rotated(Y,i*TAU/14.)*.279
+			b.pipe(hub+p,hub+p.rotated(Y,TAU/14.),.031,RED,6)
+			if i%2==0:b.pipe(hub,hub+p,.021,CLAY,6)
+
+func _lighter(b:B):
+	# A stranded coastal tanker, held alongside for a hull repair.
+	# Each frame tapers towards the bow. Salty copper marks the last draft.
+	var p:=SHIP
+	var stations:=[[-9.04,.815],[-8.23,1.535],[-7.63,1.837],[-6.72,1.956],
+		[4.601,1.953],[6.419,1.826],[7.49,1.462],[8.95,.463],[9.481,.018]]
+	for s:float in S:
+		var old:=[]
+		for row in stations:
+			var c:Vector3=p+X*row[0]
+			var width:Vector3=Z*s*row[1]
+			var a:=c+width*.799-Y*1.41
+			var a1:=c+width*.964-Y*.743
+			var d:=c+width-Y*.42
+			var edge:=c+width+Y*(.162+maxf(0,row[0]-5.1)*.067)
+			var n:=c+Y*(.162+maxf(0,row[0]-5.1)*.067)
+			if old:
+				b.quad(old[0],a,a1,old[1],OX)
+				b.quad(old[1],a1,d,old[2],CLAY)
+				b.quad(old[2],d,edge,old[3],FALL)
+				b.quad(old[3],edge,n,old[4],Color("665347"))
+				b.beam(old[3],edge,.14,.132,CLAY)
+				b.beam(old[1],a1,.082,.102,STEEL)
+				b.beam(old[3]+Y*.426,edge+Y*.426,.031,.042,ALLOY)
+				var count:=ceili(edge.distance_to(old[3])/.968)
+				for k in count:
+					var v:=edge.lerp(old[3],k/float(count))
+					b.pipe(v-Y*.042,v+Y*.444,.022,ZINC)
+					if k%3==0:
+						b.beam(v-Y*.013,v-Y*.827-Z*s*.03,.077,.081,TIMBER)
+			old=[a,a1,d,edge,n]
+		b.beam(p-X*8.859+Z*.79*s,p-X*9.04,.115,.127,TIMBER)
+		# Coaming, line of valves and the discharge trunk over the deck.
+		var q:=p+Y*.423+Z*s*1.268
+		b.supply(q-X*3.788,q+X*5.61,.111,.152,OX if s>0 else ZINC)
+		for j in 3:
+			var t:=q+X*(3.92-j*2.801)
+			b.pipe(t-Z*.361*s,t+Z*.104*s,.083,CLAY)
+			b.pipe(t,t+Y*.199,.064,ZINC)
+			b.pipe(t+Y*.184,t+Y*.226,.148,RED,12)
+		for x:float in [-4.3,5.62]:
+			var end:=q+X*x
+			b.pipe(end+Y*.016,end-Y*.282,.131,STEEL)
+			if x<0:b.pipe(end,end+X*.561,.113,STEEL)
+		for i in 4:
+			var f:=p+X*(-7.42+i*.377)+Z*1.954*s
+			b.line(f,f+X*.196+Y*.281,.088,BONE)
+	var stern:=p-X*9.04
+	b.quad(stern-Z*.818-Y*.998,stern+Z*.818-Y*.998,stern+Z*.818+Y*.172,stern-Z*.818+Y*.172,FALL)
+	for j in 3:
+		var q:=p+X*(3.954-2.807*j)
+		b.block(q+Y*.243,Vector3(2.488,.236,1.946),.12,RED)
+		b.block(q+Y*.378,Vector3(2.365,.082,1.856),.059,CLAY)
+		for i in 7:
+			var rail:=q+Y*.442+X*.313*(i-3)
+			b.beam(rail-Z*.941,rail+Z*.941,.061,.084,OX)
+		b.pipe(q+Y*.42,q+Y*.621,.563,STEEL,17)
+		b.pipe(q+Y*.623,q+Y*.677,.496,ZINC,17)
+		b.pipe(q+Y*.659,q+Y*.764,.146,CLAY,12)
+	var cab:=p-X*5.889
+	b.block(cab+Y*.67,Vector3(3.208,1.038,2.77),.194,BONE)
+	b.block(cab+Y*1.239,Vector3(3.41,.148,3.01),.191,OX)
+	b.block(cab+X*.466+Y*1.672,Vector3(2.228,.739,2.98),.286,ALLOY)
+	for i in 5:
+		var seat:=cab-X*.331+X*i*.39+Y*1.787
+		for s:float in S:b.block(seat+Z*1.498*s,Vector3(.326,.296,.079),.054,GLASS)
+		b.block(cab+X*1.564+Z*(i-2)*.484+Y*1.787,Vector3(.112,.316,.421),.044,GLASS)
+	b.block(cab+X*.471+Y*2.026,Vector3(2.487,.161,3.219),.292,ZINC)
+	var flue:=cab-X*1.21-Z*.454
+	b.pipe(flue+Y*1.311,flue+Y*2.541,.494,FALL,17,.372)
+	b.pipe(flue+Y*1.952,flue+Y*2.307,.46,OX,17,.43)
+	b.pipe(flue+Y*2.53,flue+Y*2.594,.311,TAR,17)
+	var mast:=cab+Y*2.106+X*.716+Z*.778
+	b.pipe(mast,mast+Y*1.751,.054,ALLOY,9,.023)
+	b.beam(mast+Y*1.239-X*.511,mast+Y*1.239+X*.534,.057,.06,STEEL)
+	b.lead(mast+Y*1.202-X*.509,cab+X*1.609+Z*1.331+Y*2.069,.183)
+	Paint._stamp(b,cab+X*.266+Y*.707+Z*1.399,X*.857,Y*.221,"H 21")
+	var boll:=p+X*6.766
+	_bollard(b,boll+Y*.255)
+	b.lead(boll+Y*.678,Vector3(-7.413,.369,5.112),.382,.039)
+	b.lead(p+X*8.809+Y*.412,Vector3(-3.116,.374,9.182),.324,.035)
+	# Dry dock mooring stairs reach the stern. Lifelines return to deck cleats.
+	var gang:=p-X*8.166-Z*.879+Y*.212
+	var pier:=Vector3(-23.54,1.64,3.512)
+	b.beam(gang,pier,.916,.118,TIMBER)
+	for i in 19:
+		var riser:=gang.lerp(pier,i/18.)+Y*.069
+		b.beam(riser-X*.466,riser+X*.466,.133,.066,CLAY if i in [3,6,9,12] else YARD)
+	for s:float in S:
+		var start:=gang+X*s*.42
+		var end:=pier+X*s*.42
+		b.pipe(start+Y*.564,end+Y*.564,.029,GOLD)
+		for i in 6:
+			var side:=start.lerp(end,i*.2)
+			b.pipe(side,side+Y*.568,.027,STEEL)
+		b.beam(start,start-Z*.794-Y*.02,.116,.088,TIMBER)
+
+func _derrick(b:B):
+	var foot:=Vector3(-1.781,0.,8.317)
+	for sign_:float in S:
+		var a:=foot+Z*.958*sign_
+		b.beam(a-X*1.338,a+X*1.343,.334,.288,YARD)
+		for n:float in S:
+			var end:=a+X*n*1.067
+			b.beam(end,foot+Y*1.863+Z*.438*sign_+X*.39*n,.261,.287,OX)
+			b.block(end+Y*.117,Vector3(.412,.212,.403),.061,STEEL)
+			b.beam(end+Y*.249,foot+Y*1.583+Z*.494*sign_-X*.482*n,.111,.099,ALLOY)
+	var head:=foot+Y*1.802
+	b.pipe(head-Y*.217,head+Y*.07,.971,STEEL,23)
+	b.pipe(head+Y*.063,head+Y*.192,.825,GOLD,23)
+	b.block(head+Y*.292,Vector3(3.247,.294,2.18),.079,OX)
+	b.block(head+Y*.927+X*.914,Vector3(1.293,1.033,1.955),.093,RED)
+	for s:float in S:
+		var hood:=head+X*.981+Z*s*.994+Y*.954
+		for i in 6:
+			var at:=hood+Y*(i-2)*.078
+			b.beam(at-X*.426,at+X*.426,.041,.045,TAR)
+	var cab:=head-X*.88+Z*.669
+	b.block(cab+Y*.903,Vector3(1.033,.981,.857),.061,ALLOY)
+	b.block(cab+Y*1.06,Vector3(1.069,.509,.89),.127,GLASS)
+	b.block(cab+Y*1.411,Vector3(1.163,.111,.99),.071,GOLD)
+	for i in 3:
+		var post:=cab+Z*.443-X*.419+X*i*.412
+		b.beam(post+Y*.81,post+Y*1.423,.032,.044,OX)
+	var root_:=head-X*1.207+Y*.621-Z*.384
+	var tip:=root_+Vector3(-5.641,2.259,2.231)
+	var wire:=head+Y*2.979+X*.666
+	for s:float in S:
+		var a:=root_+Z*.476*s
+		var c:=tip+Z*.134*s
+		var pin:=wire+Z*.242*s
+		b.pipe(a-Z*.073,a+Z*.072,.165,STEEL)
+		b.beam(a,c,.121,.137,GOLD)
+		b.beam(a+Y*.721,c+Y*.279,.087,.126,GOLD)
+		b.beam(pin,head+Y*.349+Z*s*.621+X*1.339,.111,.133,RED)
+		b.beam(pin,head+Y*.385+Z*s*.546-X*.269,.112,.127,OX)
+		b.lead(pin,c+Y*.21,.071,.036)
+		for j in 13:
+			var left:=a.lerp(c,j/13.)
+			var right:=a.lerp(c,(j+1)/13.)
+			var up:=Y*(.724-.441*j/13.)
+			b.beam(left+(up if j%2 else Vector3.ZERO),right+(Vector3.ZERO if j%2 else up),.062,.062,CLAY)
+			if not j%2:b.beam(left,left+up,.039,.056,TIMBER)
+	b.pipe(tip-Z*.262,tip+Z*.262,.264,STEEL,16)
+	b.pipe(wire-Z*.356,wire+Z*.356,.362,CLAY,16)
+	b.lead(tip+Y*.259,wire+Y*.359,.066,.029)
+	b.lead(wire+Y*.351,head+Y*1.033+X*.116,.089,.029)
+	for s:float in S:b.pipe(tip+X*s*.133,tip+X*s*.103-Y*3.01,.021,TAR)
+	b.block(tip-Y*3.142,Vector3(.512,.268,.423),.047,GOLD)
+	b.pipe(tip-Y*3.233,tip-Y*3.682,.041,STEEL,7)
+	b.pipe(tip-Y*3.682,tip-Y*3.574+X*.143,.043,OX,7)
+	# Ladder from the maintenance strip at the eastern rail.
+	for s:float in S:b.pipe(foot+X*1.44+Z*s*.211,head+Y*.93+X*1.434+Z*s*.211,.028,STEEL)
+	for j in 11:
+		var x:=foot+X*1.442+Y*(j+.8)*.21
+		b.pipe(x-Z*.212,x+Z*.212,.022,GOLD)
+
+func _workshop(b:B,p:Vector3):
+	# A roll-up shutter faces the turning apron. The shed's tank repair
+	# rails terminate against the old block outside the machine bay.
+	b.block(p+Y*.093,Vector3(7.451,.276,4.257),.126,YARD)
+	b.block(p+Y*1.234,Vector3(7.291,2.137,4.01),.064,FALL)
+	for s:float in S:
+		var hip:=p+X*3.632*s+Y*2.293
+		b.triangle(hip-Z*2.024,hip+Y*.846,hip+Z*2.024,ZINC)
+		b.roof(p+Y*3.179,Z*s*2.25-Y*.865,7.628,[CLAY,OX,ALLOY,CLAY,RED,CLAY,ZINC,CLAY,OX])
+		var eave:=p+Z*2.025*s
+		b.beam(eave-X*3.682+Y*2.251,eave+X*3.682+Y*2.251,.163,.173,CLAY)
+		for j in 17:
+			var post:=eave+X*(j-8)*.445
+			b.beam(post,post+Y*2.187,.093,.132,ZINC)
+	for x:float in [-1.794,1.801]:
+		var sill:=p+X*x+Z*2.044
+		b.block(sill+Y*.991,Vector3(2.561,1.976,.181),.063,STEEL)
+		for j in 11:
+			var s:=sill+Y*(.269+j*.141)+Z*.106
+			b.beam(s-X*1.223,s+X*1.231,.04,.132,Color("63655e") if j%3 else ZINC)
+		for s:float in S:
+			var q:=sill+X*1.197*s
+			b.beam(q+Y*.291+Z*.13,q+Y*.724+Z*.13,.097,.113,GOLD)
+			var rail:=sill+X*.578*s+Z*.149+Y*.008
+			b.beam(rail,rail+Z*2.291,.058,.021,CLAY)
+		var bar:=sill+Y*1.986+Z*.224
+		b.block(bar,Vector3(2.292,.476,.164),.03,OX)
+		Paint._stamp(b,bar+Z*.092,X*.892,Y*.133,"PLATE" if x<0 else "WELD")
+	for i in 3:
+		var vent:=p+X*(i-1)*1.864+Y*3.063
+		b.pipe(vent,vent+Y*.309,.333,ZINC,14)
+		b.pipe(vent+Y*.289,vent+Y*.493,.441,CLAY,14,.198)
+
+func _fittings(b:B,map):
+	_workshop(b,Vector3(6.7,0.,-8.67))
+	b.bay(Vector3(-22.8,0.,-1.947),[OX,CLAY,ZINC,STEEL,CLAY])
+	for row in [Vector3(-8.98,0.,-8.79),Vector3(17.88,0.,2.98)]:
+		for i in 5:
+			var centre:Vector3=row+X*(i-2)*1.137+Y*.606
+			b.block(centre-Y*.546,Vector3(.833,.151,1.891),.044,TIMBER)
+			for s:float in S:
+				var p:=centre+X*.398*s-Y*.377
+				b.beam(p-Z*.777,p+Z*.777,.155,.254,CLAY)
+			b.pipe(centre-Z*.671,centre+Z*.671,.464,STEEL,20)
+			for j in 16:
+				var u:=centre+Z*(j-7.5)*.069
+				b.pipe(u,u+Z*.061,.484,CLAY if i%2 else ZINC,19)
+			for sign_:float in S:
+				var q:=centre+Z*.612*sign_
+				b.pipe(q-Z*.057,q+Z*.057,.536,OX if i<2 else YARD,22)
+				b.pipe(q-Z*.106,q+Z*.106,.16,TAR,12)
+				for m in 7:
+					var f:=q+Z*.064*sign_
+					b.beam(f,f+X.rotated(Z,m*TAU/7)*.441,.045,.054,TIMBER)
+	for p in [Vector3(-20.,0.,-1.851),Vector3(16.72,0.,5.73),Vector3(21.54,0.,3.337)]:
+		b.pump_motor(p)
+	for track in [[Vector2(7.29,-3.691),Vector2(10.941,-3.067),Vector2(13.661,-2.36)],
+		[Vector2(14.209,-.683),Vector2(16.04,.461),Vector2(18.47,.789)],
+		[Vector2(-24.4,-7.42),Vector2(-23.56,-8.841),Vector2(-19.89,-10.171),Vector2(-12.81,-10.55)]]:
+		_FDWear.new(true).tracks(b,track,-.012,YARD,TIMBER,int(track[0].x*56.))
+	b.fence(Vector3(-29.,0,-11.847),Vector3(-2.486,0,-12.019),13)
+	b.fence(Vector3(10.931,0,-12.163),Vector3(27.652,0,-12.071),8)
+	b.park(Vector3(-18.947,-.018,-9.938),-.031,0,OX)
+	b.park(Vector3(21.366,-.018,5.63),-.38,1,TIDE)
+	b.park(Vector3(12.269,-.021,-9.621),.914,2,ZINC)
+
+func build_site(map):
+	rng.seed=121034
+	var b:=B.new()
+	_shore(b)
+	_lift(b)
+	_lighter(b)
+	_derrick(b)
+	_working_lane(b,map)
+	_receiving(b)
+	_fittings(b,map)
+	_apron(b)
+	fixed_surface.add_child(b.finish("Pier"))
+	contact=Rigs._shadow_mesh()
+	add_child(contact)
+	contact.hide()
+	var marker:=B.new()
+	marker.pipe(Vector3.ZERO,Y*.111,.23,GOLD,14)
+	var chock:=_piece(marker,"BrakeFlag",DECK+Vector3(-2.233,2.976,-1.59))
+	marks.append(chock)
+
+class Actor extends Node3D:
+	var bed:=Workshop.Bed.new()
+	var key:String
+	var unit:float
+	var sighted:=true
+	var last_hp:=0
+	var last_impact:=-12.
+	func _init(job:String,shade:MeshInstance3D):
+		key=job
+		bed.assemble(BODY.get_meta("quay")[key])
+		add_child(bed)
+		var tower:=not LENGTH.has(key)
+		var basis:=Basis(Y,PI)
+		unit=.42 if tower else LENGTH[key]/bed.limits.size.x
+		var point:=bed.limits.get_center()
+		point.y=bed.limits.position.y
+		var axes:=basis.scaled(Vector3.ONE*unit)
+		bed.transform=Transform3D(axes,-(axes*point))
+		bed.contact=shade.duplicate()
+		add_child(bed.contact)
+		bed.mark(bed.transform,-.002,true)
+
+	func fire(t,tier_:int):
+		bed.finish(tier_,0.,0.)
+		var t0:=1.-float(t.get("stroke",0.))/.42
+		var sweep:=sin(PI*t0)*(1.2-.66*t0)
+		for j in bed.joints:
+			match j.kind:
+				"needle":j.swing(Basis(Z,1.065-sweep*2.45))
+				"beam":j.swing(Basis(Z,.061-sweep*.184))
+				"look":j.swing(Basis(Y,-.271+.341*sweep))
+
+	func run(e,time:float,tier_:int):
+		if e.hp<last_hp:last_impact=time
+		last_hp=e.hp
+		var hit:=1.-smoothstep(.012,.112,time-last_impact)
+		bed.finish(tier_,hit,clampf(1.-float(e.hp)/e.max_hp,0.,1.))
+		for j in bed.joints:
+			match j.kind:
+				"wheel":j.swing(Basis(Z,fposmod(e.distance/(j.radius*unit),TAU)))
+				"look":j.swing(Basis(Y,.121*sin(e.distance*.68)))
+				"guard":j.visible=e.get("secured",false)
+				"plate":j.visible=e.armor>=j.radius
+				"alarm":j.visible=e.warning>0. and sin(time*19.)>.01
+
+func _mount(id:int,key:String)->Actor:
+	var shape:Actor=hardware.get(id)
+	if shape and shape.key!=key:
+		shape.free()
+		shape=null
+	if not shape:
+		shape=Actor.new(key,contact)
+		hardware[id]=shape
+		add_child(shape)
+	shape.sighted=true
+	return shape
+
+func sync_local(g,time:float):
+	if session!=g.get_instance_id():
+		session=g.get_instance_id()
+		for shape in hardware.values():shape.free()
+		hardware.clear()
+		arrival=-99.
+		last_stock=g.water
+	if g.water<last_stock:arrival=time
+	last_stock=g.water
+	fuel.scale.y=maxf(.001,float(g.water)/g.starting_water())
+	alarm.visible=time-arrival<.88
+	lift.position.y=Freight.RISE*(1.-g.rules.fraction)
+	drum.rotation.x=g.rules.fraction*5.451
+	marks.front().visible=g.rules.held>0. or g.rules.queued or g.rules.latch>0.
+	for body in hardware.values():body.sighted=false
+	for t in g.towers:
+		if t.type!="scale":continue
+		var key:="scale1" if t.level==1 else "scale%d%d"%[t.level,t.branch]
+		var rig:=_mount(-t.id,key)
+		rig.position=Vector3(t.x,.019,t.z)
+		rig.fire(t,tier)
+	for e in g.enemies:
+		if e.type not in ["sling","shop"]:continue
+		var rig:=_mount(e.id,e.type)
+		rig.position=Vector3(e.x,e.height+.041,e.z)
+		rig.rotation.y=-e.angle
+		rig.run(e,time,tier)
+	for id in hardware.keys():
+		if not hardware[id].sighted:
+			hardware[id].free()
+			hardware.erase(id)
+	advance(time)
+
+func advance(time:float):
+	if water:water.set_shader_parameter("clock",time)
+
+func set_quality(mode:int):
+	tier=mode
+
+func _apron(b:B):
+	# A buried feed crosses beneath the short approach. Keep the wash
+	# points and rollers off the moving lift and the timber trestle.
+	var valve:=Vector3(26.65,.43,4.07)
+	var tap:=Vector3(26.65,.478,-1.47)
+	b.supply(tap,valve,.112,0.,CLAY)
+	b.supply(valve,Vector3(26.65,.447,7.901),.104,0.,STEEL)
+	b.pipe(Vector3(26.65,.461,7.901),Vector3(26.65,-1.19,7.901),.121,STEEL,14)
+	b.pump_motor(valve-X*.734-Y*.44)
+	for side:float in S:
+		var boll:=Vector3(24.348,0,3.546+1.853*side)
+		b.block(boll+Y*.165,Vector3(.228,.42,.253),.036,YARD)
+		b.pipe(boll,boll+Y*.759,.071,OX,9)
+		b.pipe(boll+Y*.59,boll+Y*.713,.079,GOLD,9)
+		b.fence(boll,boll+X*4.684,3)
+	# Out-of-service discharge line behind the welding shed.
+	for k in 2:
+		var a:=Vector3(-30.,.451,-11.117+k*.371)
+		var c:=Vector3(-7.35,.451,-11.051+k*.373)
+		b.supply(a,c,.133,0.,ZINC if k else RED)
+		b.pipe(c+Y*.039,c-Y*.512,.149,STEEL)
+	for j in 3:
+		var foot:=Vector3(-4.83+j*1.795,.09,-10.853)
+		b.block(foot+Y*.067,Vector3(1.603,.377,.957),.05,STEEL)
+		for s:float in S:
+			var pad:=foot+Y*.278+X*.433*s
+			b.pipe(pad,pad+Y*.981,.337,RED if j==2 else TIDE,17)
+			for dy:float in [.19,.61,.931]:
+				b.pipe(pad+Y*dy,pad+Y*(dy+.038),.368,STEEL,15)
+			b.pipe(pad+Y*.977,pad+Y*1.037,.091,GOLD)
+	for p in [Vector3(-21.61,-.016,-3.643),Vector3(17.91,-.016,1.108),Vector3(-8.97,-.016,-7.408)]:
+		for i in 12:
+			var a:Vector3=p+X*(i-5.5)*.381
+			b.line(a,a+X*.177-Z*.204,.096,Color("be9967"))
+	for j in 9:
+		var at:=Vector3(2.032+j*1.299,-.012,5.975)
+		b.line(at,at+X*.738,.061,BONE)
+	for q in [Vector3(-9.01,0,-6.79),Vector3(17.654,0,.454),Vector3(-23.176,0,-4.267)]:
+		var point:Vector3=q-Y*.014
+		b.line(point-X*.888,point+X*.888,.58,STEEL)
+		for s:float in S:
+			var lip:=point+Z*.276*s+Y*.002
+			b.line(lip-X*.886,lip+X*.886,.031,YARD)
+		for i in 17:
+			var u:=point+Y*.004+X*(i-8)*.098
+			b.line(u-Z*.26,u+Z*.26,.059,FALL)
+	# Service track around the roller store.
+	for track in [[Vector2(12.,1.61),Vector2(13.412,.396),Vector2(18.22,.623),Vector2(22.282,1.538),Vector2(22.517,4.75)],
+		[Vector2(-24.679,-7.011),Vector2(-24.92,-5.517),Vector2(-23.87,-4.241),Vector2(-20.631,-4.721)],
+		[Vector2(14.057,-3.85),Vector2(12.761,-5.58),Vector2(12.824,-8.792)]]:
+		for s:float in S:
+			var row:=[]
+			for step:Vector2 in track:row.append(step+Vector2(.146,.198)*s)
+			_FDWear.new(true).tracks(b,row,-.008,YARD,TIMBER,72+int(s*2))
