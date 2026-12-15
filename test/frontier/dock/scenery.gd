@@ -115,7 +115,21 @@ func _coping(b:B,a:Vector3,c:Vector3,side:Vector3):
 		b.beam(s-Y*.477,e-Y*.477,.276,1.39,ox.darkened(.39))
 		b.beam(s-Y*.187,e-Y*.187,.297,.372,ox.darkened(.23))
 		b.beam(s,e,.311,.144,ox)
-		b.beam(s+Y*.074,s.lerp(e,.64)+Y*.074,.103,.015,BONE if i%3 else GOLD)
+		# Interrupted salvage paint and salt along the high-water mark.
+		var run:=s.direction_to(e)
+		var end:=s.lerp(e,.56+.16*sin(s.x*7.1+s.z))
+		b.beam(s+Y*.074,end+Y*.074,.103,.015,BONE if i%3 else GOLD)
+		for j in 3:
+			var foot:=s.lerp(e,j/3.)+side*.14
+			var toe:=s.lerp(e,(j+1.)/3.)+side*.14
+			var wet:=foot-Y*(.678+.089*sin(foot.x*2.54+foot.z))
+			var next:=toe-Y*(.678+.089*sin(toe.x*2.54+toe.z))
+			b.quad(wet,next,next-Y*.251,wet-Y*.251,Color("324341"))
+			var crust:=.612+.37*sin(11.23*wet.x-3.28*wet.z)
+			if crust>.34:
+				b.quad(wet,wet+Y*.046,wet.lerp(next,crust)+Y*.009,wet.lerp(next,crust),Color("86816a"))
+		var joint:=s+run*.128+side*.09
+		b.pipe(joint+Y*.053,joint+Y*.079,.039,STEEL,7)
 		if i%2==0:
 			var foot:=s.lerp(e,.561)+side*.186
 			b.beam(foot+Y*.081,foot-Y*1.172,.237,.212,TIMBER)
@@ -510,9 +524,6 @@ func _lighter(b:B):
 			var end:=q+X*x
 			b.pipe(end+Y*.016,end-Y*.282,.131,STEEL)
 			if x<0:b.pipe(end,end+X*.561,.113,STEEL)
-		for i in 4:
-			var f:=p+X*(-7.42+i*.377)+Z*1.954*s
-			b.line(f,f+X*.196+Y*.281,.088,BONE)
 	var stern:=p-X*9.04
 	b.quad(stern-Z*.818-Y*.998,stern+Z*.818-Y*.998,stern+Z*.818+Y*.172,stern-Z*.818+Y*.172,FALL)
 	for j in 3:
@@ -544,7 +555,7 @@ func _lighter(b:B):
 	b.pipe(mast,mast+Y*1.751,.054,ALLOY,9,.023)
 	b.beam(mast+Y*1.239-X*.511,mast+Y*1.239+X*.534,.057,.06,STEEL)
 	b.lead(mast+Y*1.202-X*.509,cab+X*1.609+Z*1.331+Y*2.069,.183)
-	Paint._stamp(b,cab+X*.266+Y*.707+Z*1.399,X*.857,Y*.221,"H 21")
+	_ship_skin(b)
 	var boll:=p+X*6.766
 	_bollard(b,boll+Y*.255)
 	b.lead(boll+Y*.678,MOORINGS[0]+Y*.369,.382,.039)
@@ -662,14 +673,99 @@ func _workshop(b:B,p:Vector3):
 			var q:=sill+X*1.197*s
 			b.beam(q+Y*.291+Z*.13,q+Y*.724+Z*.13,.097,.113,GOLD)
 			var rail:=sill+X*.578*s+Z*.149+Y*.008
-			b.beam(rail,rail+Z*2.291,.058,.021,CLAY)
+			b.beam(rail,rail+Z*2.291,.058,.053,CLAY)
+			for i in 6:
+				var foot:=rail+Z*(i*.346+.283)-Y*.016
+				b.beam(foot-X*.119,foot+X*.119,.089,.019,TIMBER)
+			var buffer:=rail+Z*2.247
+			b.block(buffer+Y*.041,Vector3(.156,.142,.168),.021,STEEL)
+			b.beam(buffer+Y*.117-X*.068,buffer+Y*.117+X*.068,.154,.019,GOLD)
 		var bar:=sill+Y*1.986+Z*.224
 		b.block(bar,Vector3(2.292,.476,.164),.03,OX)
 		Paint._stamp(b,bar+Z*.092,X*.892,Y*.133,"PLATE" if x<0 else "WELD")
 	for i in 3:
 		var vent:=p+X*(i-1)*1.864+Y*3.063
-		b.pipe(vent,vent+Y*.309,.333,ZINC,14)
+		b.pipe(vent-Y*.049,vent+Y*.309,.333,ZINC,14)
+		b.pipe(vent+Y*.207,vent+Y*.267,.357,TAR,14)
 		b.pipe(vent+Y*.289,vent+Y*.493,.441,CLAY,14,.198)
+
+# Rescue ladders are on the passenger side of the capstan apron,
+# each between fender piles. Marks below the tide sit on the wet face.
+const RESCUE:=[Vector3(4.812,0.,6.92),Vector3(13.956,0.,6.92),Vector3(23.347,0.,8.15)]
+func _rescue(b:B):
+	for at:Vector3 in RESCUE:
+		for s:float in S:
+			var leg:=at+X*.252*s+Z*.396
+			var foot:=leg-Z*.471
+			b.beam(leg-Y*1.12,leg+Y*.443,.066,.074,CLAY)
+			b.pipe(leg+Y*.452,foot+Y*.452,.035,GOLD,7)
+			b.pipe(foot+Y*.449,foot+Y*.053,.034,GOLD,7)
+			for y:float in [-.165,-.73]:
+				b.beam(leg+Y*y,leg+Y*y-Z*.271,.085,.054,ZINC)
+		for i in 4:
+			var rung:=at-Y*(.163+i*.275)+Z*.4
+			b.beam(rung-X*.247,rung+X*.247,.083,.047,STEEL)
+		var foot:=at+X*.792-Z*.384
+		b.block(foot+Y*.022,Vector3(.237,.095,.277),.037,STEEL)
+		b.beam(foot,foot+Y*1.088,.096,.107,ALLOY)
+		var hub:=foot+Y*.683+Z*.089
+		b.beam(hub+Y*.257-Z*.12,hub+Y*.257+Z*.073,.049,.051,STEEL)
+		for i in 24:
+			var v:=X.rotated(Z,TAU*i/24.)*.281
+			b.pipe(hub+v,hub+v.rotated(Z,TAU/24.),.068,BONE if i%6<2 else RED,7)
+		# A painted grip on the landward side identifies the opening.
+		for i in 4:
+			var toe:=at+X*(i-1.5)*.174-Z*.255-Y*.009
+			b.line(toe,toe-Z*.266-X*.097,.082,YARD if i==1 else GOLD)
+
+# Riveted waterline plates, dipped draft numbers and inspection bolts.
+# The streaks follow the hull's two slopes rather than hanging vertically.
+func _ship_skin(b:B):
+	for s:float in S:
+		var along:=Vector3(11.321,0.,-.003*s)
+		var sheer:=SHIP-X*6.72+Z*s*1.956
+		for i in 13:
+			var q:=sheer+along*(i/13.)+Z*s*.004
+			var d:=along/13.
+			var edge:=q-Y*.418
+			var low:=edge-Y*.326-Z*s*.069
+			var paint:=FALL.lightened(.021+.074*absf(cos(i*3.77)))
+			b.quad(edge,edge+d,edge+d+Y*.504,edge+Y*.504,paint)
+			# Stagger seams between courses. The salt terminates at the
+			# old draught where the steel alternates between wet and dry.
+			b.quad(low,low+d,low+d+Y*.052+Z*s*.011,low+Y*.052+Z*s*.011,Color("959982"))
+			for j in 3:
+				var rivet:=edge+Z*s*.007+Y*(.067+.146*j)
+				b.pipe(rivet-Z*s*.011,rivet+Z*s*.016,.026,ALLOY,6)
+			var toe:=edge+Z*s*.008+Y*.478+d*(.41+.23*sin(i*1.64))
+			b.triangle(toe,toe+d*.129,toe-Y*(.144+.306*absf(cos(i*7.1))),OX)
+		for i in 5:
+			var at:=sheer+along*.118-Y*(.071+i*.076)+Z*s*.017
+			b.quad(at,at+Y*.032,at+Y*.032+X*(.116 if i%2 else .189),at+X*(.116 if i%2 else .189),BONE)
+	for j in 3:
+		var cap:=SHIP+X*(3.954-2.807*j)+Y*.673
+		for i in 8:
+			var bolt:=cap+X.rotated(Y,TAU*i/8.)*.412
+			b.pipe(bolt,bolt+Y*.036,.028,ALLOY,6)
+		for s:float in S:
+			var hinge:=cap+X*.556*s-Y*.119
+			b.beam(hinge-Z*.117,hinge+Z*.117,.107,.079,CLAY)
+	# A weathered board makes the hull number visible on canvas paint.
+	var plate:=SHIP-X*5.623+Y*.707+Z*1.422
+	b.block(plate,Vector3(1.996,.676,.083),.055,FALL)
+	Paint._stamp(b,plate+Z*.046,X*.807,Y*.186,"H 21")
+	var roof:=SHIP-X*5.427+Y*2.108
+	for i in 2:
+		var fan:=roof-X*.719-Z*(i*.481-.12)
+		b.block(fan+Y*.04,Vector3(.512,.094,.373),.024,STEEL)
+		for j in 4:
+			var slat:=fan+Y*.094+Z*((j-1.5)*.077)
+			b.beam(slat-X*.209,slat+X*.209,.043,.039,ALLOY)
+	# One launch-side lifeline, with the aerial staying across the roof.
+	var p:=roof-Z*1.468
+	for s:float in S:
+		b.beam(p+X*s*.826,p+Y*.273+X*s*.826,.044,.045,CLAY)
+	b.pipe(p+X*.845+Y*.266,p-X*.845+Y*.266,.029,ALLOY,7)
 
 func _fittings(b:B,map):
 	_workshop(b,Vector3(6.7,0.,-8.67))
@@ -681,6 +777,9 @@ func _fittings(b:B,map):
 			for s:float in S:
 				var p:=centre+X*.408*s-Y*.471
 				b.beam(p-Z*.777,p+Z*.777,.123,.14,CLAY)
+				for z:float in S:
+					var nut:=p+Z*.718*z
+					b.pipe(nut+Y*.061,nut+Y*.103,.036,STEEL,6)
 			b.pipe(centre-Z*.671,centre+Z*.671,.464,STEEL,20)
 			for j in 16:
 				var u:=centre+Z*(j-7.5)*.069
@@ -716,6 +815,7 @@ func build_site(map):
 	_receiving(b)
 	_fittings(b,map)
 	_apron(b)
+	_rescue(b)
 	fixed_surface.add_child(b.finish("Pier"))
 	contact=Rigs._shadow_mesh()
 	add_child(contact)
