@@ -23,7 +23,11 @@ func triangles(data:PackedVector3Array)->TriangleMesh:
 	return mesh
 
 func joint(id:String,p:Vector3)->bool:
+	if id.begins_with("service/") and p.y<.14:return true
 	match id:
+		"tap":return AABB(Vector3(-22.25,.245,4.58),Vector3(.14,.18,.24)).has_point(p)
+		"service/receiving":return p.distance_to(Vector3(-22.128,.326,6.488))<.171
+		"service/depot":return p.distance_to(Vector3(-21.126,.974,5.55))<.064 or p.distance_to(Vector3(-21.07,.204,5.55))<.021
 		"Beam":return Vector2(p.x,p.y-Works.PIVOT.y).length()<.116
 		"Crank":return Vector2(p.x-Works.AXLE.x,p.y-Works.AXLE.y).length()<.093
 		"Rotor":return Vector2(p.x,p.y-Works.WIND_HUB.y).length()<.067
@@ -54,7 +58,85 @@ func sweep(kind:String,fixed_name:String):
 			check(hit==Vector3.INF,"%s obstructed at pose %d at %s"%[moving.name,sample,hit])
 	machine.free()
 
+
+# Record the plinth dimensions straight from the kiln builder, checking
+# the whole closest edge of each support against the insulated vessel.
+class Kiln extends Frame:
+	var supports:Array[Rect2]=[]
+	func _box(c:Color,pos:Vector3,size:Vector3,turn:=Vector3.ZERO,bevel:=.04)->void:
+		if c in [WOOD,STEEL]:
+			var span:=Vector2(size.x,size.z)
+			supports.append(Rect2(Vector2(pos.x,pos.z)-span*.5,span))
+		super(c,pos,size,turn,bevel)
+
+func clearance():
+	var kiln:=Kiln.new()
+	kiln.make("boiler")
+	check(kiln.supports.size()>=2,"Kiln plinths exercised")
+	for rect:Rect2 in kiln.supports:
+		var centre:=Vector2(-.18,.28)
+		check(centre.distance_to(centre.clamp(rect.position,rect.end))>.64,"Flue support inside vat %s"%rect)
+	kiln.free()
+
+func faces(n:Node3D)->PackedVector3Array:
+	var pts:=PackedVector3Array()
+	var children=n.find_children("*","MeshInstance3D",true,false)
+	if n is MeshInstance3D:children.append(n)
+	for piece:MeshInstance3D in children:
+		if piece.mesh:pts.append_array(piece.global_transform*piece.mesh.get_faces())
+	return pts
+
+# Compare both ways. A thin rail can pierce a large wall without crossing
+# a single edge of the wall's mesh. The depot tap is the sole shared pipe.
+func yards():
+	var map:=Map.new()
+	var terrain:=preload("res://src/terrain.gd").new()
+	root.add_child(terrain)
+	var ground:=triangles(terrain.fixed_surface.mesh.get_faces())
+	var pieces:=[]
+	for i in map.SCENERY.size()+1:
+		var n:Node3D
+		var kind:String
+		if i==map.SCENERY.size():
+			n=Receiving.new(map,"water")
+			root.add_child(n)
+			kind="receiving"
+		else:
+			var row:Array=map.SCENERY[i]
+			kind=row[0]
+			match kind:
+				"flag":n=Flag.spawn(kind,root)
+				"mill","pump","depot":
+					n=Works.new().build(kind)
+					root.add_child(n)
+				_:
+					n=Frame.new()
+					n.make(kind,row[1].x)
+					root.add_child(n)
+			n.position=Vector3(row[1].x,0.,row[1].y)
+			n.rotation.y=row[3]
+		var data:=faces(n)
+		n.free()
+		check(not data.is_empty(),"No mesh for "+kind)
+		if data.is_empty():continue
+		var bounds:=AABB(data[0],Vector3.ZERO)
+		for p in data:bounds=bounds.expand(p)
+		if kind in ["depot","yard","wreck","boiler","receiving"]:
+			var hit:=obstruction(data,ground,"service/"+kind)
+			check(hit==Vector3.INF,"%s pierced by static dressing at %s"%[kind,hit])
+		var surface:=triangles(data)
+		for other in pieces:
+			if not bounds.intersects(other.bounds):continue
+			var key:="tap" if kind=="receiving" and other.kind=="depot" else ""
+			var hit:=obstruction(data,other.surface,key)
+			if hit==Vector3.INF:hit=obstruction(other.data,surface,key)
+			check(hit==Vector3.INF,"%s crossed %s at %s"%[kind,other.kind,hit])
+		pieces.append({"kind":kind,"surface":surface,"data":data,"bounds":bounds})
+	terrain.free()
+
 func run():
+	clearance()
+	yards()
 	sweep("pump","Wellhead")
 	sweep("mill","WindPump")
 	print("Pass fittings: %d checks, %d failed"%[checks,failed])

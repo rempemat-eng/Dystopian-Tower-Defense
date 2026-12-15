@@ -153,11 +153,15 @@ func _boiler() -> void:
 	_pipe(RUST,bend+UP*.037,bend-UP*.373,.078)
 	_pipe(IRON,bend+X*.106,bend+X*.182,.094)
 	_box(IRON, Vector3(0,0.09,0), Vector3(2.86,0.18,1.86), Vector3.ZERO, 0.24)
-	_box(WOOD, Vector3(0,0.47,-0.46), Vector3(2.58,0.74,0.87), Vector3.ZERO, 0.17)
-	_box(STEEL, Vector3(0,0.86,-0.46), Vector3(2.69,0.11,0.94), Vector3.ZERO, 0.135)
+	# A narrow return across the back and separate chimney plinths.
+	# A full rectangular bench ran right through the vat insulation.
+	_box(WOOD,Vector3(0,.47,-.761),Vector3(1.37,.74,.289))
+	_box(STEEL,Vector3(0,.86,-.761),Vector3(1.38,.11,.327))
 	for i in 2:
 		var base := Vector3(-0.99+i*1.98,0,-0.51)
 		var h := 2.67-i*0.57
+		_box(WOOD,base+UP*.47-Z*.039,Vector3(.704,.74,.67),Vector3.ZERO,.063)
+		_box(STEEL,base+UP*.86-Z*.037,Vector3(.733,.11,.711),Vector3.ZERO,.081)
 		_drum(IRON, base+UP*1.02, 0.32, 0.36, 10, 0.25)
 		_pipe(WINE, base+UP*1.15,base+UP*h,0.227,10,0.17)
 		for j in 2:
@@ -190,11 +194,12 @@ func _boiler() -> void:
 		if i % 2 == 0:
 			_pipe(IRON,vat+UP*0.41+dir*0.57,vat+UP*1.065+dir*0.65,0.06,6)
 	# Exposed feed pipes and vented fan case.
-	for x in [-1.18,-0.96]:
-		_pipe(COPPER,Vector3(x,0.22,0.52),Vector3(x,0.98,0.52),0.085)
-		_pipe(COPPER,Vector3(x,0.98,0.58),Vector3(x,0.98,-0.48),0.085)
-		_drum(IRON,Vector3(x,0.5,0.52),0.115,0.1)
-		_pipe(IRON,Vector3(x,0.98,0.21),Vector3(x,0.98,0.32),0.11)
+	for x in [-1.2,-0.963]:
+		_pipe(COPPER,Vector3(x,.159,.52),Vector3(x,.663,.52),.078)
+		_pipe(COPPER,Vector3(x,.626,.572),Vector3(x,.626,-.239),.078)
+		_drum(IRON,Vector3(x,.387,.52),.109,.1)
+		_pipe(IRON,Vector3(x,.626,.206),Vector3(x,.626,.32),.108)
+		_pipe(IRON,Vector3(x,.626,-.151),Vector3(x,.626,-.232),.111)
 	_box(INK,Vector3(0.93,0.48,0.39),Vector3(0.78,0.66,0.76))
 	_box(RUST,Vector3(0.93,0.83,0.39),Vector3(0.77,0.07,0.76))
 	for j in 4:

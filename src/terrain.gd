@@ -127,6 +127,12 @@ func _brush(p:Vector2,s:float):
 		# A seedhead reaches 2.24 times the stem size. Keep it below
 		# a skid on free-build ground as well as the fixed starting sites.
 		s=minf(s,.136)
+	# No upright seedheads through parked stock or a shed floor.
+	for prop in Map.SCENERY:
+		var local:Vector2=(p-prop[1]).rotated(prop[3])
+		if absf(local.x)<prop[2].x+.13 and absf(local.y)<prop[2].y+.13:
+			s=minf(s,.021)
+			break
 	for pad in Map.sites:
 		if p.distance_squared_to(pad)<1.44:
 			s*=.31
@@ -502,8 +508,15 @@ func _industry():
 	_run(Vector3(-6.02,.225,13.27),Vector3(-6.09,.226,14.95),.11,teal)
 	_seal(Vector3(-6.09,0,14.95))
 	_handwheel(Vector3(-6.02,.225,13.27),.208)
-	_run(at(Service.DEPOT_TEE,.225),Vector3(-21.07,.225,5.43),.11,teal)
-	_run(Vector3(-21.07,.225,5.43),Vector3(-22.25,.225,5.45),.11,teal)
+	# Approach the meter along the apron instead of through the canopy.
+	var depot_join:=Vector3(-22.128,.326,6.488)
+	var draw:=at(Service.DEPOT_TEE,.225)
+	b.pipe(draw,depot_join,.109,teal,12)
+	var direction:=draw.direction_to(depot_join)
+	for f:float in [.276,.776]:
+		var hub:=draw.lerp(depot_join,f)
+		b.pipe(hub-direction*.047,hub+direction*.047,.14,c("805638"),12)
+		b.block(Vector3(hub.x,.033,hub.z),Vector3(.158,2.*(hub.y-.126),.183),.027,c("70665a"))
 	# Wind pump overflows at the waterline.
 	_run(Vector3(18.41,.225,2.86),Vector3(18.41,-.071,2.86),.104,teal)
 	# Twin sand filters feed the boiler from either side of the red isolator.

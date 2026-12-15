@@ -305,8 +305,8 @@ func _depot():
 			beam(p+Y*.32,q-Z*iz*1.178,.073,.084,TIMBER)
 		beam(core+Vector3(-.886,1.326,ix*.593),core+Vector3(.886,1.326,ix*.593),.137,.133,IRON)
 	pipe(core+Y*.051,core+Y*1.61,.155,TEAL,10)
-	pipe(core+Y*.384,core+Y*.381+X*1.388,.143,PATINA,10)
-	for x in [.26,.482,1.066]:
+	pipe(core+Y*.384,core+Y*.384+X*1.108,.143,PATINA,10)
+	for x in [.26,.482,.838]:
 		var collar:Vector3=core+X*x+Y*.382
 		pipe(collar,collar+X*.088,.177,OXIDE,10)
 	# Weathered catwalk on a rolled steel rim.
@@ -319,10 +319,12 @@ func _depot():
 		var p:=deck[i]
 		var q:=deck[j]
 		quad(p+Y*.011,q+Y*.011,q.lerp(core+Y*1.5,.363),p.lerp(core+Y*1.5,.363),PINE.darkened(_j(.161)))
-		if i%2 or i==6:continue
+		# The ladder arrives at index 8. Leave a real opening with
+		# two posts beside the rails, never a post on the centre rung.
+		if i%2 or i==8:continue
 		var next:=deck[(i+2)%32]
 		beam(p,p+Y*.369,.036,.036,RUST)
-		if i==4:continue
+		if i==6:continue
 		beam(p+Y*.367,next+Y*.365,.036,.041,BRASS if i%3 else LINEN)
 		beam(p+Y*.191,next+Y*.193,.027,.027,IRON)
 	_ladder(core+Vector3(0,.114,1.196),1.774,.179,9)
@@ -388,6 +390,10 @@ func _depot():
 			beam(heel+Y*.591,heel+Y*1.062-Z*signf(z)*.39,.052,.062,PINE)
 			block(heel+Y*.094,Vector3(.196,.22,.184),.033,IRON)
 		beam(Vector3(x,1.083,-.94),Vector3(x,1.083,1.07),.115,.122,TIMBER)
+		var under:float=1.4-.242*(x-.517)/1.208-.039
+		for z in [-.831,.917]:
+			beam(Vector3(x,1.106,z),Vector3(x,under,z),.102,.098,TIMBER)
+		beam(Vector3(x,under,-.946),Vector3(x,under,1.081),.115,.101,IRON)
 	roof(Vector3(.517,1.4,.083),Vector3(1.208,-.242,.014),2.086,[ZINC,ENAMEL,RUST,STEEL,TEAL])
 	for j in 7:
 		var p:=Vector3(.636+j*.141,.546,1.027+_j(.017))
@@ -623,7 +629,9 @@ func _kiln(east:bool):
 		var port:=stack+Y*1.218
 		var elbow:=port+Z*.477
 		pipe(port,elbow,.102,IRON)
-		pipe(elbow+Y*.032,elbow-Y*.494,.106,RUST)
+		# The left elbow lands on the feed. The right meets the
+		# fan through its rear casing, clear of the cooling slats.
+		pipe(elbow+Y*.032,elbow-Y*(.597 if i==0 else .494),.106,RUST)
 		pipe(elbow-Z*.16,elbow-Z*.079,.124,STEEL)
 		var brace:=stack+Y*(h-.406)
 		beam(brace,Vector3(stack.x+(-.249 if i==0 else .275),.163,.367),.032,.037,IRON)

@@ -153,7 +153,14 @@ func _scale(b:Batch,end:Vector3):
 		var shoe:=foot+X*(j-1.5)*.233
 		b.block(shoe+Y*.136,Vector3(.221,.055,.584),.016,Color("795d48").darkened(.025*j))
 	var elbow:=Vector3(-22.128,.326,foot.z)
-	b.supply(elbow,Vector3(elbow.x,.385,4.557),.098,-.058,PIPE)
+	# Take the gauge branch beneath the unloading door and its barrels.
+	# Two entry sleeves meet the reservoir's original low outlet.
+	var tap:=Vector3(elbow.x,.384,4.703)
+	for point:Vector3 in [tap,elbow]:
+		b.pipe(Vector3(point.x,-.32,point.z),point+Y*.037,.103,PIPE,14)
+		b.pipe(Vector3(point.x,-.062,point.z),Vector3(point.x,.078,point.z),.178,ZINC,14)
+		b.pipe(point-Y*.137,point-Y*.086,.123,CLAY,12)
+	b.pipe(Vector3(tap.x,-.32,tap.z),Vector3(elbow.x,-.32,elbow.z),.099,PIPE,10)
 	b.supply(foot+Y*.332,elbow,.101,-.056,PIPE)
 	var spindle:=foot+Y*.316+X*.409
 	b.pipe(spindle,spindle+Y*.341,.057,CLAY)
