@@ -113,7 +113,7 @@ func _glove(v:Vector3,forearm:Vector3,s:float):
 
 func _limbs(shoulder:Vector3,grips:Array,boots:Array):
 	var ride:=pose=="rider"
-	var seated:=ride or pose=="driver"
+	var seated:=ride or pose in ["driver","pilot"]
 	for i in 2:
 		var s:float=S[i]
 		var thigh:=Vector3(.0,-.023,.098*s)
@@ -150,6 +150,7 @@ func _limbs(shoulder:Vector3,grips:Array,boots:Array):
 func _head(neck:Vector3):
 	var head:=neck+Vector3(-.047,.126,0.)
 	var cover:=DUCK if pose in ["rider","deck"] else coat.lightened(.091)
+	if pose=="pilot":cover=Color("eed9a1")
 	var scarf:=SCARF if coat.g>coat.r*.53 else BLUE
 	_line(neck-Y*.083,neck+Y*.074,.089,SOOT)
 	b._round(_at(neck-Y*.037),Vector3(.151,.09,.162)*unit,scarf)
@@ -194,7 +195,7 @@ func _head(neck:Vector3):
 	b.joint(start,"look",_at(neck),0.,Y)
 
 func fit_body(grips:Array,boots:Array):
-	var lean:float={"driver":.145,"rider":.304,"watch":.083,"rigger":.106,"deck":.117}.get(pose,.098)
+	var lean:float={"driver":.145,"pilot":.172,"rider":.304,"watch":.083,"rigger":.106,"deck":.117}.get(pose,.098)
 	var shoulder:=Vector3(-lean,.453 if pose=="rider" else .544,0.)
 	_coat(Vector3.ZERO,shoulder)
 	_limbs(shoulder,grips,boots)

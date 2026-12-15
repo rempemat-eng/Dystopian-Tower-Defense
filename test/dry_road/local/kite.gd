@@ -31,10 +31,10 @@ func build():
 	for f in [.014,.86]:pipe(mast+Y*.609,_cloth(.0,f,1.),.007,ANVIL,5)
 
 func _frame():
-	var hip:=Vector3(-.117,1.112,0)
+	var hip:=Vector3(-.459,1.112,0)
 	var handles:=hip-X*.541+Y*.327
 	cushion(hip)
-	Crew.fit(self,hip,"driver",Color("a97731"),1.,[handles-Z*.266,handles+Z*.266])
+	Crew.fit(self,hip,"pilot",Color("cf702e"),1.,[handles-Z*.266,handles+Z*.266])
 	pipe(handles-Z*.577,handles+Z*.577,.027,BRIGHT)
 	beam(Vector3(-1.578,.485,0.),Vector3(.917,.519,0),.186,.121,ANVIL)
 	beam(Vector3(-.947,.526,0.),Vector3(.487,.546,0),.578,.064,OXBLOOD)
@@ -60,7 +60,7 @@ func _frame():
 		pipe(support,mount,.047,ANVIL)
 		pipe(mount,KEEL,.044,ENAMEL)
 		pipe(mount,Vector3(.793,.483,.064*side),.021,STEEL)
-		beam(Vector3(-.342,.519,.157*side),hip+d*.166-Y*.176,.062,.074,ANVIL)
+		beam(Vector3(-.497,.519,.157*side),hip+d*.166-Y*.176,.062,.074,ANVIL)
 		beam(Vector3(-.694,.618,.188*side),Vector3(-.411,.558,.131*side),.112,.042,STEEL)
 		var link:=main-d*.092
 		pipe(link,mount,.011,TWINE,6)
@@ -76,7 +76,14 @@ func _frame():
 		for t:float in [.14,.4,.66,.88]:rivet(e.lerp(c,t)-Y*.021,d,.009)
 	var keel_front:=_cloth(0.,.0,1.)
 	var keel_rear:=_cloth(0.,.996,1.)
-	pipe(keel_front-Y*.043,keel_rear-Y*.045,.05,ANVIL)
+	# Twin coamings bridge the pilot's clear observation panel. Carry the
+	# ridge pole around the window so it cannot cross the helmet.
+	pipe(KEEL,keel_rear-Y*.045,.05,ANVIL)
+	for side:float in S:
+		var knuckle:=Vector3(-1.23,2.62,.428*side)
+		pipe(keel_front-Y*.043,knuckle,.029,ANVIL)
+		pipe(knuckle,KEEL,.029,ANVIL)
+		pipe(knuckle,handles+Z*.575*side,.016,STEEL)
 	pipe(KEEL-Y*.076,KEEL+Y*.146,.068,STEEL)
 	pipe(nose+Y*.298,keel_front-Y*.064,.026,OXBLOOD)
 
@@ -144,6 +151,12 @@ func _wing(s:float):
 			var b:=_cloth(other,q,s)
 			var c:=_cloth(other,end,s)
 			var d:=_cloth(f,end,s)
+			# The transparent roof lights are bounded by weather seals.
+			# Leave the panes optically clear at distance. Use no alpha pass.
+			if i<3 and j<4:
+				if i==2:pipe(b,c,.024,ANVIL)
+				if j==3:pipe(d,c,.026,ANVIL)
+				continue
 			var paint:=GORE.darkened(.039*(i%3))
 			if j==0 or i==8:paint=OXBLOOD
 			elif i==9:paint=RIB
@@ -170,9 +183,9 @@ func _wing(s:float):
 				sheet(u,v,v+Z*.094*s,u+Z*.083*s,Y,OXBLOOD)
 
 func _stays(s:float):
-	var foot:=Vector3(-.658,1.439,.575*s)
+	var foot:=Vector3(-1.,1.439,.575*s)
 	for t:float in [.099,.737]:
 		pipe(foot,_cloth(6./11.,t,s)-Y*.006,.011,STEEL,6)
-	var a:=_cloth(1./11.,.422,s)-Y*.018
+	var a:=_cloth(3./11.,.422,s)-Y*.018
 	var b:=_cloth(7./11.,.057,s)-Y*.026
 	pipe(a,b,.028,ANVIL)

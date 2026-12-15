@@ -30,4 +30,4 @@ The game loads the resulting meshes directly. Each moving assembly keeps its own
 | Rail jack | 2.60 | 0.90 | Long boom, suspended magnet and independent stabilisers |
 | Gate tug | 2.60 | 0.91 | Paired capstans, a deck searchlight and a raised bow |
 
-Dimensions use the road scale. The campaign keeps its existing wheelbases and queue lengths. The workshop dimensions include side fittings. The five local models and four final machines total 373,206 triangles across nine shared assemblies. They add about 6.4 MiB of compressed mesh stock.
+Dimensions use the road scale. The campaign keeps its existing wheelbases and queue lengths. The workshop dimensions include side fittings. The five local models and four final machines total 373,510 triangles across nine shared assemblies. They add about 6.4 MiB of compressed mesh stock.
