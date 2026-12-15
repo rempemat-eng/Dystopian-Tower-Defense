@@ -9,6 +9,8 @@ const WARNINGS:={
 	"rake":Signals.NAMES.rake+"    /    "+Signals.WARNINGS.rake,
 	"jack":Signals.NAMES.jack+"    /    "+Signals.WARNINGS.jack,
 	"tug":Signals.NAMES.tug+"    /    "+Signals.WARNINGS.tug,
+	"flag":"ROAD BOSS    /    STOP THE PASS",
+	"buffer":"BREAKER    /    SOAK BEFORE SHOVE",
 	"hook":"PICKER    /    COLLECT BEFORE TOW",
 	"weld":"FLATBED    /    REBUILD IN",
 }
@@ -29,6 +31,12 @@ func read(g):
 					cue=signal_id
 					left=ceili(10.*e.warning)
 					return
+			if e.get("flag",0.)>0. and e.flag<first:
+				first=e.flag
+				cue="flag"
+			elif e.get("compression",0.)>0. and 1.-e.compression<first:
+				first=1.-e.compression
+				cue="buffer"
 			if e.hook>=0:
 				var t:float=e.get("hook_seconds",g.hook_seconds)-e.hook_time
 				if t<first:
@@ -39,6 +47,10 @@ func read(g):
 				cue="weld"
 		if cue:
 			left=maxi(1,ceili(10.*first))
+			return
+		if g.has_method("is_field_trial") and g.tractor:
+			cue="train"
+			left=g.tractor.tanks
 			return
 		if g.map.traffic.has_method("freight_alarm"):
 			left=g.map.traffic.freight_alarm()
@@ -69,6 +81,7 @@ func _tide(sea):
 func text(g)->String:
 	match cue:
 		"":return ""
+		"train":return ["LAST DRAW    /    CAB ONLY    /    −4 WATER","LAST DRAW    /    ONE TANK    /    −12 WATER","LAST DRAW    /    TWO TANKS    /    −20 WATER"][left]
 		"freight":return "ORE TRAIN    /    GATES IN %d s"%left if left>0 else "ORE TRAIN    /    GATES DOWN"
 		"tide":
 			var pattern:="BANK %d    /    FLOODS %d s AFTER START" if g.phase=="build" else "BANK %d    /    FLOODS IN %d s"

@@ -1,4 +1,10 @@
 extends Node2D
+const Dry=preload("res://src/dry_ticket.gd")
+var _trial_manifest:=[]
+func trial_specs()->Array:
+	if _trial_manifest.is_empty():_trial_manifest=app.DryGame.new().convoy.values()
+	return _trial_manifest
+
 const Reserve = preload("res://src/reserve.gd")
 const Map = preload("res://src/map.gd")
 const Game = preload("res://src/game.gd")
@@ -234,6 +240,10 @@ func _sign(p:Vector2,key:String,paint:Color):
 				p+Vector2(-9,10),p+Vector2(2,10),p+Vector2(2,6)],paint,1.75,true)
 			draw_line(p+Vector2(-4,0),p+Vector2(10,0),paint,1.75,true)
 			draw_polyline([p+Vector2(5,-5),p+Vector2(10,0),p+Vector2(5,5)],paint,1.75,true)
+		"trial":
+			for i in range(-1,2):
+				var q:=p+Vector2(i*7,0)
+				draw_line(q+Vector2(-2,8),q+Vector2(2,-8),paint,3,true)
 		"settings":
 			for i in 3:
 				var at:=p+Vector2(0,-7+7*i)
@@ -337,6 +347,9 @@ func title():
 	_wordmark()
 	var actions:=["route","play","help","settings","quit"]
 	var titles:=["CAMPAIGN","QUICK PLAY","FIELD GUIDE","SETTINGS","QUIT"]
+	if app.prefs.dry_road:
+		actions.insert(2,"trial")
+		titles.insert(2,"THE DRY ROAD")
 	if app.has_save:
 		actions.insert(0,"continue")
 		titles.insert(0,"CONTINUE")
@@ -453,6 +466,7 @@ func _draw():
 				if not app.guide:guide()
 			"ledger": ledger()
 			"settings": settings()
+			"trial":app.trial_ticket.draw(self)
 			"pause": pause_panel()
 			"confirm": confirm()
 			"won","lost": outcome()
@@ -590,6 +604,7 @@ func pressure(board)->Dictionary:
 	return best
 
 func _advice(board,spec:Dictionary)->String:
+	if spec.has("trial"):return Dry.JOBS[spec.type][2]
 	match spec.type:
 		"bike":return "Cover shoulders" if board.wave>=board.map.shoulder_run else "Slip past jams"
 		"buggy":return "%d %s on arrival"%[spec.damage,_unit()]
@@ -832,6 +847,7 @@ func _divider(x):
 # Use the depot shorthand under each glyph. Hover and quick help give its
 # full call sign, toll and behaviour, including the four distinct end crews.
 static func call_sign(spec:Dictionary)->String:
+	if spec.has("trial") and spec.type in Dry.SHORT:return Dry.SHORT[spec.type]
 	match spec.type:
 		"boss":return {"rake":"RAKE","jack":"JACK","tug":"TUG"}.get(spec.get("machine",""),"TOLL")
 		"tipper":return "TIPPER"
@@ -899,7 +915,7 @@ func _planned_vehicle(spec:Dictionary,amount:int,x:int,width:int):
 	var span:=mini(30,width-32)
 	var left:=x+(width-span-30)/2
 	var column:=left+span+1
-	_register_icon(vehicle_slot(spec)+5,Vector2(left+span/2,16),span)
+	Dry.ink(self,spec,Vector2(left+span/2,16),span)
 	label(column,14,"×%d"%amount,15,CHALK,28,heavy)
 	var p:=Vector2(column+4,25)
 	# Match the depot counter, including the Works return. Only scale
@@ -955,6 +971,7 @@ func top_bar():
 			total+=1
 	var left:=453 if compact else 496
 	var title_text:String=wave.name.to_upper()
+	if Dry.active(game):title_text="TRIAL   /   "+title_text
 	box(260,0,62,45,ENAMEL)
 	if game.overtime:
 		var number:="%02d"%game.wave
@@ -988,7 +1005,7 @@ func top_bar():
 		else:
 			var span:=mini(36,cell_width-22)
 			var cx:=x+cell_width/2
-			_register_icon(vehicle_slot(spec)+5,Vector2(cx-10,16),span,1. if amount else .35)
+			Dry.ink(self,spec,Vector2(cx-10,16),span,1. if amount else .35)
 			label(cx+span/2-8,23,str(amount),18 if span>31 else 16,CHALK if amount else SUB,21,heavy)
 		label(x,40,call_sign(spec),12,SUB if amount else Color("91a09c"),cell_width)
 	_divider(right)
@@ -1253,6 +1270,9 @@ func vehicle_hint(id:int)->String:
 	# sheet is no longer an upper bound for a live vehicle count.
 	var spec:Dictionary=game.convoy.values()[id]
 	var wave:Dictionary=game.dispatch()
+	if spec.get("trial","")=="train" and game.tractor:
+		var cab:Dictionary=game.tractor
+		return "Last Draw   /   %d HP cab   /   %d tanks   /   Takes %d water   •   Strongest favours the cab."%[ceili(cab.hp),cab.tanks,cab.damage]
 	if game.phase=="build":
 		return "%s    /    %d inbound    /    %d HP    /    %s      •      %s"%[vehicle_name(spec),lineup_counts()[spec.type],roundi(spec.hp*wave.scale),gate_terms(spec,game.water,game.reserve_id),behavior(id)]
 	return "%s    /    %d left    /    %d HP    /    %s      •      %s"%[vehicle_name(spec),lineup_counts()[spec.type],roundi(spec.hp*wave.scale),gate_terms(spec,game.water,game.reserve_id),behavior(id)]
@@ -1499,6 +1519,10 @@ func field_notes() -> Array:
 	var brief:=["PROTECT THE FUEL BERTH" if game.reserve_id=="fuel" else "PROTECT THE DEPOT","Hold %d waves. Kills, marks and salvage earn scrap."%game.waves.size(),
 		"Waves 1–%d pay %d each. Keep %s above zero."%[game.waves.size()-1,Game.CLEAR_BONUS,_unit()],
 		ROAD_NOTES[game.map.id]]
+	if Dry.active(game):
+		brief=["THE DRY ROAD","Ten waves. Protect the water depot.",
+			"Last Draw takes 4 plus 8 per tank. Strongest",
+			"targets the cab. A shed tank leaves scrap."]
 	if game.reserve_id=="fuel":
 		brief[2]="Spend fuel to pump seawater. Keep one drum at the berth."
 	if game.overtime:
@@ -1523,6 +1547,9 @@ func field_notes() -> Array:
 
 func behavior(i:int) -> String:
 	var spec:Dictionary=game.convoy.values()[i]
+	if spec.has("trial"):
+		var entry:Array=Dry.JOBS[spec.type]
+		return entry[1]+" "+entry[2]+"."
 	if spec.type=="boss" and game.mode==2:return "Spill on first warning or face %d extra plates."%Game.DROUGHT_PLATES
 	if spec.has("hint"): return spec.hint
 	if spec.type=="kite" and game.fan: return "Cuts over the kilns. Flies high from wave %d."%game.map.high_from
@@ -1533,6 +1560,7 @@ func behavior(i:int) -> String:
 
 func guide_behavior(index:int)->String:
 	var spec:Dictionary=game.convoy.values()[index]
+	if Dry.active(game):return behavior(index)
 	if not app.profile.knows("v:"+spec.get("machine",spec.type)):return ""
 	return behavior(index)
 
@@ -1544,7 +1572,8 @@ static func help_hint(tilt:int)->String:
 
 func guide():
 	frame(175,58,930,603,"QUICK HELP     /     "+game.map.title.to_upper())
-	button("catalog",734,71,219,"L    /    FIELD GUIDE")
+	if Dry.active(game):label(705,98,"TRIAL    /    EACH LOAD",16,GOLD,230)
+	else:button("catalog",734,71,219,"L    /    FIELD GUIDE")
 	button("resume",963,71,118,"ESC   BACK")
 	var step:=58 if game.convoy.size()==8 else 66
 	for i in game.convoy.size():
@@ -1555,11 +1584,12 @@ func guide():
 		if not note:
 			label(270,y+36,"NOT YET SEEN",16,SUB)
 			continue
-		portrait(vehicle_slot(spec),196,y,step-1)
+		if spec.has("trial"):Dry.ink(self,spec,Vector2(228,y+28),43)
+		else:portrait(vehicle_slot(spec),196,y,step-1)
 		var heading:=vehicle_name(spec).to_upper()
 		label(270,y+23,heading,19,ICE if spec.type=="kite" else GOLD)
 		label(525,y+23,"-%d "%spec.damage+_stock(),15,SUB,108)
-		label(270,y+44,note,17,PAPER,-1,book)
+		label(270,y+44,note,fit_size(note,book,17,373),PAPER,-1,book)
 		if spec.type=="boss" and step==66: label(270,y+63,"Wrecks refill 4 one-hit plates. Spillway stops rams.",16,SUB,-1,book)
 	var y:=143
 	for row in field_notes():
@@ -1746,7 +1776,9 @@ func settings():
 	label(300,582,"Reduces detail if frames stay above 20 ms. Keeps the HUD sharp.",17,SUB,-1,book)
 	_switch("auto_graphics",537,app.prefs.auto_graphics)
 	box(300,592,672,1,EDGE)
-	label(300,627,"Changes save automatically.",18,SUB,-1,book)
+	label(300,620,"DRY ROAD TRIAL",18,PAPER,-1,heavy)
+	label(300,640,"Add fleet test to the main menu",16,SUB,-1,book)
+	_switch("dry_road",601,app.prefs.dry_road,575,147)
 	button("resume",783,601,189,"ESC    /    BACK",true)
 
 func gauge_level(amount:int,progress:float,drain:=0)->float:
@@ -1777,6 +1809,7 @@ func _gauge(p:Vector2,amount:int,progress:float,drain:=0):
 	for s in [-1,1]: _stud(p.x+43*s,p.y+45)
 
 func objective_line()->String:
+	if Dry.active(game):return "THE DRY ROAD     /     KEEP WATER THROUGH WAVE 10"
 	if game.overtime:
 		return "OVERTIME    /    %d COMPLETE    •    %s BEST    %d    •    %s"%[game.wave-1,Game.MODES[game.mode].to_upper(),app.profile.overtime_best(game.stop,game.mode),inspection_label()]
 	if game.challenge:
@@ -1800,7 +1833,7 @@ func pause_panel():
 	box(604,223,1,294,EDGE)
 	button("resume",632,226,325,"P    /    RESUME",true)
 	_menu_row("settings","SETTINGS",Rect2(632,275,325,40))
-	_menu_row("help","FIELD GUIDE",Rect2(632,324,325,40))
+	_menu_row("help","CONVOY AND COUNTERS" if Dry.active(game) else "FIELD GUIDE",Rect2(632,324,325,40))
 	var van:bool=game.fitting==Game.CREW_VAN
 	var span:=159 if van else 325
 	if app.quality.tier==2:
@@ -1818,14 +1851,16 @@ func pause_panel():
 	if game.overtime and game.phase=="build" and game.wave>1:
 		button("restart",632,422,159,"RETRY")
 		button("stand_down",798,422,159,"STAND DOWN")
-	else:_menu_row("restart","RETRY",Rect2(632,422,325,40))
-	button("route",632,471,159,"CAMPAIGN")
+	elif not Dry.active(game) or app.prefs.dry_road:_menu_row("restart","RETRY",Rect2(632,422,325,40))
+	if not Dry.active(game):button("route",632,471,159,"CAMPAIGN")
+	elif app.prefs.dry_road:button("route",632,471,159,"CHANGE CREWS")
 	button("menu",798,471,159,"MAIN MENU")
 	box(323,530,634,1,EDGE)
 	var copy:="Continue restores the start of this wave." if game.phase=="wave" else "Continue restores your latest build."
 	if game.overtime:
 		if game.phase=="wave":copy="Pause between waves to stand down. Continue restores this wave."
 		elif game.wave>1:copy="Stand down ends this shift. Campaign keeps your build for Continue."
+	if Dry.active(game):copy="Leaving ends this trial. Your campaign checkpoint stays in place."
 	label(286,550,objective_line(),17,GOLD,708)
 	label(286,571,copy,18,SUB,708,book)
 
@@ -1895,11 +1930,13 @@ func outcome():
 	elif game.challenge:caption="CHALLENGE CLEAR" if won else "CHALLENGE FAILED"
 	_fascia(Rect2(205,73,870,574),caption,stamp,IVORY if won else RUST)
 	var line:="%s    /    %d of 3 stars"%[game.map.title,_summary.stars]
+	if Dry.active(game):line="THE DRY ROAD    /    WATER HELD"
 	if not won:line=loss_reason()
 	elif game.overtime:line=game.map.title+"    /    Stood down between waves"
 	elif game.challenge:line=game.map.title+"    /    "+survey.CHALLENGES[game.map.id]
 	label(238,181,line,fit_size(line,font,20,458),CHALK)
-	if game.overtime:label(713,181,"OVERTIME    /    DEPOT  %02d"%(game.stop+1),17,SUB,318)
+	if Dry.active(game):label(713,181,"TRIAL   /   CAMPAIGN UNCHANGED",17,SUB,318)
+	elif game.overtime:label(713,181,"OVERTIME    /    DEPOT  %02d"%(game.stop+1),17,SUB,318)
 	elif game.challenge:label(713,181,"CHALLENGE WINS    %d"%app.profile.challenge_wins(game.stop),17,SUB,318)
 	else:label(713,181,"WINS   %d     /     BEST %s   %02d"%[app.record.wins,_stock(),app.record.best_water],17,SUB,318)
 	box(240,194,795,1,EDGE)
@@ -1929,11 +1966,15 @@ func outcome():
 		if game.restriction=="manual":detail+="    /    %d banked"%game.pickups.saved
 		_enamel(Rect2(240,476,795,56),IRON)
 		label(240,511,detail,23,GOLD,795,heavy)
+	elif Dry.active(game):
+		_enamel(Rect2(240,476,795,56),IRON)
+		label(240,511,"REPAIRS    %d            WRECKS SAVED    %d            WAVES CLEARED    %d"%[game.repairs,_summary.saved,game.wave-int(not won)],20,CHALK,795,heavy)
 	else:_rating(won)
 	label(205,559,loss_line(_summary),17,SUB,870)
 	button("menu",241,579,219,"MAIN MENU")
-	button("restart",474,579,207,"RETRY")
-	button("route",695,579,339,"BACK TO THE LINE",true)
+	if not Dry.active(game) or app.prefs.dry_road:
+		button("restart",474,579,207,"RETRY")
+		button("route",695,579,339,"CHANGE CREWS" if Dry.active(game) else "BACK TO THE LINE",true)
 
 func confirm():
 	var previous=app.checkpoint_preview()

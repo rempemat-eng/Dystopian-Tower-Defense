@@ -149,5 +149,5 @@ func run():
 	scene.sync(ordinary,0.)
 	check(scene.instances[first.id].trial==null and scene.instances[first.id].running!=null,"Trial never changes the ordinary rider")
 	scene.free()
-	print("Trial stock ",checks," checks, ",failures," failed")
+	print("Trial stock: ",checks," checks, ",failures," failed")
 	quit(int(failures>0))

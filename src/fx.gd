@@ -549,6 +549,22 @@ func _outrun(e: Dictionary, time: float) -> void:
 			_streak(tarmac,tarmac-aim*Map.plane()*14,1.8,Color(EMBER,1.-t))
 
 func _boss_badge(e: Dictionary, bar: Rect2) -> void:
+	if e.get("trial","")=="train":
+		# The two ochre tanks are the two claims on water. The exposed
+		# load falls first. The white line below remains the cab's gauge.
+		var pos:=_label_slot(bar.get_center()-Vector2(0,24),106)
+		var text:="DRAW   −%d"%e.damage
+		draw_string_outline(FONT,pos,text,HORIZONTAL_ALIGNMENT_CENTER,106,14,3,INK)
+		draw_string(FONT,pos,text,HORIZONTAL_ALIGNMENT_CENTER,106,14,LIGHT)
+		for i in 2:
+			var pip:=bar.position+Vector2(i*27,-9)
+			var fill:=1. if i<e.tanks-1 else clampf(float(e.tank_hp)/e.tank_max,0.,1.) if i<e.tanks else 0.
+			draw_rect(Rect2(pip-Vector2.ONE,Vector2(26,7)),INK)
+			if fill>0.:
+				draw_rect(Rect2(pip,Vector2(roundf(24*fill),5)),GOLD)
+			else:
+				draw_line(pip,pip+Vector2(24,4),LIGHT,1.,true)
+		return
 	for i in mini(e.armor,4):
 		var p := bar.position + Vector2(13*i,-7)
 		draw_rect(Rect2(p-Vector2.ONE,Vector2(12,5)), INK)
@@ -640,6 +656,7 @@ func _local_slot(region: Rect2) -> Rect2:
 
 # Clearance combines cab height and the foreshortened body separately.
 # The gauge itself stays in native screen pixels at all elevations.
+const TRIAL_ROOF:={"runner":.61,"breaker":.49,"picker":.78,"auger":.69,"bowser":1.47,"chief":.71,"train":1.48}
 const ROOF:={"bike":.58,"buggy":.53,"scrapper":.68,"hauler":.74,"flatbed":.72,
 	"tipper":.82,"crawler":.69,"tender":.72}
 # Project the two wingtips, keel endpoints and mast of the current rig,
@@ -662,6 +679,10 @@ static func _gauge_lift(e:Dictionary,rig:Node3D=null)->float:
 		for point:Vector3 in SAIL:
 			top=maxf(top,unit.dot(pose*point))
 		return height*unit.y+top+6.
+	if e.has("trial"):
+		var half:=Vector2.from_angle(e.angle).abs()
+		var roof:float=TRIAL_ROOF[e.trial]
+		return 5.+Map.lift(roof).y+Map.pixels().y*(.36*half.x+.32*e.length*half.y)
 	if e.type=="boss":return BossSignals.clearance(e)
 	var roof:float=.93 if e.get("chute",0.)>0. else ROOF.get(e.type,.62)
 	var facing:=Vector2.from_angle(e.angle).abs()
@@ -676,7 +697,7 @@ func _health(e: Dictionary, high_contrast: bool, urgent: bool) -> void:
 	var compact := load > .35
 	var heat := _heat(e)
 	var slowed := _slow_visible(e,app.game._wet(e))
-	if compact and heat < .6 and e.hp == e.max_hp and not slowed and not e.marked:
+	if compact and not boss and heat < .6 and e.hp == e.max_hp and not slowed and not e.marked:
 		return
 	var length := 52 if boss else (18 if compact else 25)
 	var height := (5 if boss else (2 if compact else 3))+(2 if high_contrast else 0)
@@ -706,6 +727,11 @@ func _health(e: Dictionary, high_contrast: bool, urgent: bool) -> void:
 	occupied.append(seat)
 	bars[e.id] = seat
 	if boss: _boss_badge(e,bar)
+	elif e.get("flag",0.)>0. or e.get("compression",0.)>0.:
+		var flag:bool=e.get("flag",0.)>0.
+		var fill:float=e.flag*.5 if flag else e.compression
+		draw_rect(Rect2(bar.position-Vector2(1,6),Vector2(length+2,4)),INK)
+		draw_rect(Rect2(bar.position-Vector2(0,5),Vector2(roundf(length*fill),2)),GOLD if flag else LIGHT)
 	# Keep the larger, stable hover seat. Only paint the centre of it.
 	var focused:bool=e.id==_focus.get("id",-1)
 	var visible_hp:=Survey.health_visible(e,_inspect,_focus.get("id",-1))

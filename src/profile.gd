@@ -21,7 +21,7 @@ const SCALES := [90, 100, 115]
 const DEFAULTS := {
 	"music": 65, "effects": 85, "scale": 100, "fullscreen": false,
 	"colorblind": false, "shadows": true, "muted": false,
-	"graphics": 2, "auto_graphics": true, "tilt": 0
+	"graphics": 2, "auto_graphics": true, "tilt": 0, "dry_road": false
 }
 const RECORD_LIMITS := {"stars": 3, "wins": 999999, "best_water": 20}
 const EMPTY_RECORD := {"stars": 0, "wins": 0, "best_water": 0}
@@ -519,7 +519,7 @@ static func _valid_restriction(game: Game) -> bool:
 
 
 func _playable(game: Game) -> bool:
-	return game != null and game.stop >= 0 and game.stop < playable_count() \
+	return game != null and not game.has_method("is_field_trial") and game.stop >= 0 and game.stop < playable_count() \
 		and game.map.id == _stop_ids[game.stop] and game.mode >= 0 \
 		and game.mode < Game.MODES.size() and can_fit(game.fitting) and _van_allowed(game) \
 		and game.wave>=1 and game.wave<=(MAX_OVERTIME_WAVE if game.overtime else game.waves.size()) \

@@ -28,11 +28,17 @@ var crew_slot:=0
 var reserve:=""
 var launch_setup:=[0,1,0]
 var preview_game:Game
+const DryTicket=preload("res://src/dry_ticket.gd")
+const DryGame=preload("res://src/trial_game.gd")
+var trial_ticket:=DryTicket.new()
 var guide:Control
 var ending:Control
 var guide_origin:=""
 
 func _discover():
+	if DryTicket.active(game):
+		game.sightings.clear()
+		return
 	if game.wave>=Game.REPAIR_WAVE and not profile.knows("e:REPAIR"):game.sightings["e:REPAIR"]=true
 	if game.restriction!="manual" and not profile.knows("e:CREW"):game.sightings["e:CREW"]=true
 	var changed:=false
@@ -216,7 +222,7 @@ func _update_pref(key:String):
 		"shadows":
 			if quality.tier<2:return
 			prefs.shadows=not prefs.shadows
-		"colorblind","fullscreen": prefs[key]=not prefs[key]
+		"colorblind","fullscreen","dry_road": prefs[key]=not prefs[key]
 		"music","effects": prefs[key]=overlay.volume_at(key,cursor)
 		"music_up","music_down","effects_up","effects_down":
 			var channel:=key.get_slice("_",0)
@@ -230,6 +236,7 @@ func _update_pref(key:String):
 	sound.play("select")
 
 func checkpoint():
+	if DryTicket.active(game):return
 	_discover()
 	if game.phase=="build" and not tutor.practicing() and not profile.save_run(game):
 		note("Could not save this checkpoint","error")
@@ -265,7 +272,10 @@ func show_title():
 	_world_live=false
 	if DisplayServer.get_name()!="headless": sound.play("menu")
 
-func new_run(resume:=false,setup:=[0,1,0]):
+func new_run(resume:=false,setup:=[0,1,0],field_trial:=false):
+	if field_trial and (resume or not prefs.dry_road or setup.size()!=5 or setup[0]!=0 or setup[1] not in range(3) or not Game.Stock.valid(0,setup[4],true)):
+		sound.play("error")
+		return
 	if not resume and setup.size()>6:
 		if not profile.can_reserve(setup[0],setup[6]) or (setup[6]!="water" and (setup[3] or setup[5])):
 			sound.play("error")
@@ -281,6 +291,9 @@ func new_run(resume:=false,setup:=[0,1,0]):
 	dragging = false
 	if resume:
 		game=profile.restore()
+	elif field_trial:
+		game=DryGame.new(setup[1])
+		game.set_loadout(setup[4],true)
 	else:
 		var trial:bool=setup.size()>3 and setup[3]
 		var extended:bool=setup.size()>5 and setup[5] and not trial and profile.can_challenge(setup[0])
@@ -289,11 +302,11 @@ func new_run(resume:=false,setup:=[0,1,0]):
 	if game==null:
 		game=Game.new()
 		note("The checkpoint could not be restored","error")
-	if not resume:
+	if not resume and not field_trial:
 		var ordered:Array=setup[4] if setup.size()>4 else profile.shift(game.stop)
 		if profile.eligible(game.stop,ordered):game.set_loadout(ordered,true)
 	record=profile.reserve_record(game.stop,game.reserve_id)
-	profile.seen_intro=true
+	if not field_trial:profile.seen_intro=true
 	# Continue loads the run restriction independently of the selected route.
 	_log_loadout()
 	effects.clear()
@@ -307,7 +320,7 @@ func new_run(resume:=false,setup:=[0,1,0]):
 	rigs.render_target_update_mode=SubViewport.UPDATE_WHEN_VISIBLE
 	_world_live=true
 	rigs.sync(game,clock)
-	tutor.begin()
+	if not field_trial:tutor.begin()
 	if not tutor.practicing():_play_view()
 	checkpoint()
 
@@ -321,6 +334,9 @@ func earned() -> int:
 func _close_shift():
 	modal=game.phase
 	tutor.close()
+	if DryTicket.active(game):
+		sound.play(modal)
+		return
 	if not profile.finish(game):push_warning("Could not save the result")
 	record=profile.reserve_record(game.stop,game.reserve_id)
 	sound.play(modal)
@@ -384,7 +400,7 @@ func _process(delta):
 			if game.phase=="build":
 				checkpoint()
 				note("Wave %02d clear     +%d scrap     /     Includes %d clear bonus" % [game.wave-1,earned()-wave_income,Game.CLEAR_BONUS],"clear")
-				if game.wave==2:
+				if game.wave==2 and not DryTicket.active(game):
 					tutor.begin()
 			else:
 				_close_shift()
@@ -631,6 +647,10 @@ func action(key:String):
 		else:return
 	if guide:
 		if key=="resume":close_guide()
+		return
+	if trial_ticket.press(self,key):
+		overlay.queue_redraw()
+		sound.play("select")
 		return
 	if key=="catalog" or (key=="help" and modal in ["menu","pause"]):
 		show_guide()
