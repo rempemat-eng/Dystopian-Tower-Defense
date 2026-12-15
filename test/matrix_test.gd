@@ -73,5 +73,7 @@ func run(stop:int,mode:int):
 		check(common.is_empty(),"No universal tower in the six clears. Remaining "+str(common))
 	if mode==0:
 		check(passive_wins>=1 and active_wins>=4,"Relief forgives missed actions")
-		if stop==1:check(passive_wins<4,"The quarry still tests fan and salvage on Relief")
-	if mode==2:check(active_wins>=(4 if stop==2 else 1) and active_wins<ACTIVE[stop].size(),"Drought rewards preparation")
+		if stop==1:check(passive_wins<=2,"The fan and manual claims must still matter on Relief at the Cut")
+	if mode==2:
+		var floor_wins:=4 if stop==2 else 2 if stop==1 else 1
+		check(active_wins>=floor_wins and active_wins<ACTIVE[stop].size(),"Drought rewards preparation")
