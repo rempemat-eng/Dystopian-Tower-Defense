@@ -1,0 +1,143 @@
+{
+  "play": 1.65,
+  "simulation": {
+    "branch": 3,
+    "heavy": true,
+    "map": "mill",
+    "occupied": [
+      4,
+      3,
+      2
+    ],
+    "order": "Late cover",
+    "road_users": 9,
+    "score": 30983.6452331543,
+    "scrap": 298,
+    "seconds": 45.2,
+    "shooters": [
+      1
+    ],
+    "tick": 2712,
+    "water": 13,
+    "wave": 10
+  },
+  "size": [
+    1920,
+    1080
+  ],
+  "tilt": 35,
+  "views": {
+    "Fit": {
+      "Fit-Clear.png": "ba42d8eb5bdd5cdcb97d553a2ede4257df16a2ca89de2ae36ace50fb500e7e55",
+      "Fit-HUD.png": "a43d69f3e843396b9f7490c69618e1172c1b90b3e08687811d9fa8de4173a82b",
+      "actors": {
+        "bell 2": "C7",
+        "buggy 194": "E14",
+        "comb 6": "D14",
+        "dray 191": "F13",
+        "dray 192": "F13",
+        "dray 207": "D1",
+        "hauler 202": "B6",
+        "hauler 206": "D2",
+        "press 193": "E15",
+        "repeater 1": "C6",
+        "repeater 3": "C8",
+        "scrapper 199": "E14",
+        "service 203": "B5",
+        "service 208": "D1",
+        "sight 5": "E7",
+        "winch 7": "F10"
+      },
+      "fit_bounds": [
+        0.0,
+        0.0,
+        1280.0,
+        720.0
+      ]
+    },
+    "NE": {
+      "NE-Clear.png": "78f8dd534cc2fb0c33c8bce95164e9d846680f40db337bf91669f36e218c113d",
+      "NE-HUD.png": "c55f741df04506a52aa05d363350195088ff196ade13cd724a08b7e66b818398",
+      "actors": {
+        "buggy 194": "F13",
+        "comb 6": "E13",
+        "dray 191": "G11",
+        "dray 192": "G10",
+        "press 193": "F14",
+        "repeater 3": "C2",
+        "scrapper 199": "F12",
+        "winch 7": "G5"
+      },
+      "fit_bounds": [
+        504.242431640625,
+        0.000030517578125,
+        775.757568359375,
+        620.689636230469
+      ]
+    },
+    "NW": {
+      "NW-Clear.png": "c4a0bb1b3ec303687cc720ae24be71947314f5cac241d221b98ef405558b80a5",
+      "NW-HUD.png": "87a169fdb2bf6a34b51226abed7a5f62a8d21e8f1421c4c75968dd73ebcf2064",
+      "actors": {
+        "bell 2": "C11",
+        "dray 207": "D2",
+        "hauler 202": "B9",
+        "hauler 206": "D3",
+        "repeater 1": "C10",
+        "repeater 3": "C12",
+        "service 203": "B8",
+        "service 208": "D1",
+        "sight 5": "E11",
+        "winch 7": "G16"
+      },
+      "fit_bounds": [
+        0.0,
+        0.000030517578125,
+        775.757568359375,
+        620.689636230469
+      ]
+    },
+    "SE": {
+      "SE-Clear.png": "de807b061e528843b6fac19cfd8604089d8ed2308d723e9e6fea1acb419e2d8c",
+      "SE-HUD.png": "39e23e17a0bd32bd5f1aa4e095ed4041781d742031feeaedd09870571899a21d",
+      "actors": {
+        "buggy 194": "D13",
+        "comb 6": "D13",
+        "dray 191": "E11",
+        "dray 192": "F10",
+        "press 193": "D14",
+        "repeater 3": "B2",
+        "scrapper 199": "D12",
+        "winch 7": "F5"
+      },
+      "fit_bounds": [
+        504.242431640625,
+        99.3103485107422,
+        775.757568359375,
+        620.689636230469
+      ]
+    },
+    "SW": {
+      "SW-Clear.png": "1ded7c30667e54e35b6e772494a4c43c49dc5c92fc116d51754ed354e5f9b885",
+      "SW-HUD.png": "ceb4be1471fe6c9bd31144551b09d83a615986b6f9c322993be5cff936a71df0",
+      "actors": {
+        "bell 2": "B11",
+        "dray 207": "C2",
+        "hauler 202": "A9",
+        "hauler 206": "C3",
+        "repeater 1": "B10",
+        "repeater 3": "B12",
+        "service 203": "A8",
+        "service 208": "C1",
+        "sight 5": "D11",
+        "winch 7": "F16"
+      },
+      "fit_bounds": [
+        0.0,
+        99.3103485107422,
+        775.757568359375,
+        620.689636230469
+      ]
+    }
+  }
+}
