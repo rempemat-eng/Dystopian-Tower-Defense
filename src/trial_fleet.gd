@@ -212,7 +212,7 @@ class Drive extends Node3D:
 					joint.swing(Basis(Vector3.BACK,bow)*Basis(Vector3.RIGHT,steering*.31))
 
 	func _train(map:MapDef,e:Dictionary,clock:float,quality:int,flash:float):
-		if not bar:bar=Drawbar.new(map.route(e.get("grade",0)))
+		if not bar:bar=Drawbar.new(map.route(e.get("grade",0)),Drawbar.BOUNDS,Drawbar.LENGTH,map.lengths(e.get("grade",0))[0])
 		var frames:=bar.follow(e.distance)
 		var inverse:=get_parent_node_3d().transform.affine_inverse()
 		for k in 3:
@@ -254,7 +254,7 @@ class Drive extends Node3D:
 					# On a turn the hitch chord and road tangent differ.
 					# Start exactly on the rolling bed before settling onto
 					# the road centreline or moving with the recovery cable.
-					var trace:=Drawbar.new(map.route(e.get("grade",0)))
+					var trace:=Drawbar.new(map.route(e.get("grade",0)),Drawbar.BOUNDS,Drawbar.LENGTH,map.lengths(e.get("grade",0))[0])
 					var pose:=trace.follow(e.release_station)
 					if pose.size()>load_id:
 						release_offset=parent.transform.affine_inverse()*pose[load_id]*bed.rolled(0.,unit).affine_inverse()

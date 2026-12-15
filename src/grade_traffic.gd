@@ -79,9 +79,10 @@ static func advance(g, weigh := false) -> void:
 		if e.type == "kite": continue
 		# Front-to-back order finds the occupant before its queue. Never
 		# leave a stale reservation when a Picker drops a load or dies.
-		if not holder and e.distance > line and e.distance < merge + (TRAILER if e.tow >= 0 else 0.0):
+		var tail:float=e.get("tail",e.distance-(TRAILER if e.tow>=0 else 0.))
+		if not holder and e.distance > line and tail < merge:
 			holder = e
-			if e.distance < merge: admitted = e.grade
+			if e.distance < merge or e.has("tail"): admitted = e.grade
 		if e.type != "bike":
 			lanes[_lane(e, merge, admitted)].append(e)
 	for lane in lanes: _pressure(g, lane)

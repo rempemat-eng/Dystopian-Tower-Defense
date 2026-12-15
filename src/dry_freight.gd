@@ -14,5 +14,5 @@ const DRAW:={"type":"boss","machine":"draw","name":"Last Draw","trial":"train","
 static func apply(g):
 	if g.map.id not in ["limekiln","canal","mill","salt","coast","dock","thaw"]:return
 	g.convoy.z=BREAKER.duplicate()
-	if g.map.id in ["salt","coast","dock","thaw"]:g.convoy.o=CHIEF.duplicate()
+	if g.map.id!="limekiln":g.convoy.o=CHIEF.duplicate()
 	if g.map.id=="dock":g.convoy.D=DRAW.duplicate()

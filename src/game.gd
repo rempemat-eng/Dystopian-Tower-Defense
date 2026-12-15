@@ -1,5 +1,15 @@
 extends "res://src/combat.gd"
 ## Convoy simulation. Movement, transactions and combat all share a fixed 60 Hz clock.
+const Drawbar=preload("res://src/trial_drawbar.gd")
+const TANK_HP:=145
+const TANK_DRAW:=8
+const CAB_DRAW:=4
+# One moving collision body. Only the rear coupling can be attacked. It
+# participates in combat scans, never in traffic, dispatch or arrival counts.
+var tractor:Dictionary={}
+var coupling:Dictionary={}
+var drawbar:Drawbar
+
 const Overtime=preload("res://src/overtime.gd")
 const Stock=preload("res://src/shift.gd")
 const Map = preload("res://src/map.gd")
@@ -610,6 +620,7 @@ func _position(enemy: Dictionary) -> void:
 
 
 static func _gap(a: Dictionary, b: Dictionary) -> float:
+	if b.has("tail"):return a.length*.5+.12+b.distance-b.tail
 	return (a.length + b.length) / 2 + 0.12
 
 
@@ -625,6 +636,9 @@ func _spawn() -> void:
 	var unit: Dictionary = convoy[formation[_cursor]]
 	var grade := map.traffic.grade(config, _cursor)
 	var origin:float=map.lengths(grade)[0]
+	# A trailer may still be across the entry after its cab has passed
+	# the short backward scan. A separate approach remains open.
+	if tractor and tractor.grade==grade and unit.type!="kite" and tractor.tail-origin<maxf(1.25,unit.length*.5+.12):return
 	# The newest arrival may have overtaken a larger, slower unit at the gate.
 	for i in range(enemies.size()-1,-1,-1):
 		var rear := enemies[i]
@@ -658,6 +672,16 @@ func _make_enemy(unit: Dictionary,hp:int,grade:=0) -> Dictionary:
 	_next_id += 1
 	_position(enemy)
 	enemies.append(enemy)
+	if enemy.get("trial","")=="train":
+		drawbar=Drawbar.new(map.route(grade),Drawbar.BOUNDS,Drawbar.LENGTH,map.lengths(grade)[0])
+		enemy.erase("drought_line")
+		enemy.doors_spent=true
+		tractor=enemy
+		enemy.tanks=2
+		var scale:float=dispatch().scale
+		if roundi(scale*unit.hp)!=hp:scale=float(hp)/unit.hp
+		enemy.tank_max=maxi(1,roundi(TANK_HP*scale))
+		_next_tank()
 	sightings["v:"+enemy.get("machine",enemy.type)]=true
 	map.traffic.spawned(self)
 	return enemy
@@ -670,6 +694,7 @@ func _shares_road(e:Dictionary,w:Dictionary) -> bool:
 	return map.traffic.shares_road(map, e, w)
 
 func _boss(e: Dictionary) -> void:
+	if e.has("tanks"):return
 	# Never spend the telegraph off screen, even behind a gate queue.
 	if absf(e.x) > -VISIBLE_FROM: return
 	# Replace only the first Drought windup. Water still covering the
@@ -861,7 +886,13 @@ func _advance_vehicle(e:Dictionary,next:float):
 			w.segment = maxi(0,path.bsearch(w.distance)-1)
 			_position(w)
 
+	if e.has("tanks"):_align_train()
+
 func _departures():
+	if tractor and tractor.distance>=_distances.back():
+		if coupling:coupling.departed=true
+		coupling={}
+		tractor={}
 	while enemies and enemies.front().distance >= _distances.back():
 		var escaped:Dictionary = enemies.pop_front()
 		escaped.departed=true
@@ -890,6 +921,12 @@ func _departures():
 
 
 func _kill(enemy: Dictionary) -> void:
+	if enemy.has("tank"):
+		if coupling and coupling.id==enemy.id:_drop_tank()
+		return
+	if enemy.has("tanks"):
+		while coupling:_drop_tank()
+		tractor={}
 	if enemy.hook >= 0 or enemy.tow >= 0: _release(enemy)
 	enemies.erase(enemy)
 	_earn("bounty",enemy.reward)
@@ -909,6 +946,73 @@ func _kill(enemy: Dictionary) -> void:
 	if postings:postings.kill(self,enemy,wreck)
 	rules.remove(self, enemy)
 
+
+func _align_train():
+	tractor.tail=drawbar.tail(tractor.distance,tractor.tanks)
+	if coupling:
+		coupling.distance=drawbar.train_axles(tractor.distance)[tractor.tanks]
+		coupling.jammed=tractor.jammed
+		_position(coupling)
+		tractor.tank_hp=coupling.hp
+
+func _next_tank():
+	coupling={}
+	if tractor.tanks:
+		# Fresh combat state for a new tank. No cab fire, locks or marks
+		# may carry over to it, and its own impacts never pay a kill bounty.
+		coupling={"type":"boss","id":_next_id,"tank":tractor.tanks,"hp":tractor.tank_max,
+			"max_hp":tractor.tank_max,"length":2.15,"speed":tractor.speed,"grade":tractor.grade,"segment":0,
+			"hook":-1,"tow":-1,"warning":0.,"armor":0,"marked":0,"delay":0.,"drag":1.,"slow":0.,
+			"slows":{},"burrowed":false,"weave":0.,"damage":0,"reward":0}
+		_next_id+=1
+	else:tractor.tank_hp=0
+	_align_train()
+
+func _drop_tank():
+	var part:=coupling
+	part.hp=0
+	enemies.erase(part)
+	var w:={"id":part.id,"trial":"train","release_station":tractor.distance,"tank":part.tank,"x":part.x,"z":part.z,
+		"distance":part.distance,"height":part.height,"segment":part.segment,"grade":tractor.grade,"angle":part.angle,
+		"value":WRECK_BASE,"owner":-1,"hooked":false,"passed":{}}
+	wrecks.append(w)
+	_signal("drop",w,w.value)
+	tractor.tanks-=1
+	tractor.damage=CAB_DRAW+tractor.tanks*TANK_DRAW
+	_next_tank()
+
+func _specialty(t:Dictionary,e:Dictionary)->int:
+	if e.has("tank") and t.priority!="strongest" and t.type not in ["sight","rack"]:
+		return 1
+	return super._specialty(t,e)
+
+# Insert the single vulnerable coupling at its actual axle distance for
+# the duration of a combat query. Keep the persistent queue cab-only.
+func _expose():
+	var i:=enemies.size()
+	while i and enemies[i-1].distance<coupling.distance:i-=1
+	enemies.insert(i,coupling)
+
+func _stow():
+	if coupling:
+		tractor.tank_hp=coupling.hp
+		enemies.erase(coupling)
+
+func _shoot(t:Dictionary)->void:
+	if not coupling or (t.cooldown>TICK and t.type not in ["rack","sight"]):
+		super._shoot(t)
+		return
+	_expose()
+	super._shoot(t)
+	_stow()
+
+func _effects_step():
+	if not coupling or (not pending and not _burning):
+		super._effects_step()
+		return
+	_expose()
+	super._effects_step()
+	_stow()
 
 func _finish_wave() -> void:
 	# Between trains the player may still click loose wrecks. Terminal

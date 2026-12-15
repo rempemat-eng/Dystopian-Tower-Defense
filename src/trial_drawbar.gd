@@ -20,7 +20,7 @@ var floor_y:float
 var station:=PackedFloat64Array([0.,0.,0.,0.])
 var point:=PackedVector2Array([Vector2.ZERO,Vector2.ZERO,Vector2.ZERO,Vector2.ZERO])
 
-func _init(route:Array[Vector2],bounds:=BOUNDS,size:=LENGTH):
+func _init(route:Array[Vector2],bounds:=BOUNDS,size:=LENGTH,origin:=0.):
 	scale=size/bounds.size.x
 	floor_y=.041-bounds.position.y*scale
 	# Extrapolate tangents, never clamp a trailing body to the entry or exit.
@@ -34,6 +34,10 @@ func _init(route:Array[Vector2],bounds:=BOUNDS,size:=LENGTH):
 		chain.append(length)
 	road.append(route[-1]+route[-2].direction_to(route[-1])*APPROACH)
 	chain.append(length+APPROACH)
+	# At a two-road merge both approaches count down to the same gate.
+	# Offset every pin, including the extrapolated entry and exit.
+	if origin:
+		for i in chain.size():chain[i]+=origin
 
 func _preceding(center:Vector2,at:float,r:float)->float:
 	# First circle intersection going upstream. Chord length, not the arc
