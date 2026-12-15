@@ -71,14 +71,16 @@ const WAVES := [
 		"formation":"hbbbbbb rkkbbbb rrrbsbc hrcbbbb kkbbbbb brbrbsc ccrbbbb hrbbhbb"},
 	{"name":"Tailback", "scale":5.66, "spacing":0.65, "gap":3.85,
 		"formation":"hrrhbb crrrhrb brrbssb rrccrkk hrrbrbb crrhssr rkkcrrb hrbbrrc"},
-	# Two wings at a time on the ridge. Replacing the other four in Dust
-	# ceiling with a Runner, two Buggies and an Auger keeps the same bounty.
 	{"name":"Breaker yard", "scale":8.17, "spacing":0.61, "gap":3.7,
 		"formation":"hhsrrbb ccrkbrkkb rrrcrrhs bbrrc rrsrrcc hrrssbr ckrhbbk rrccrrsb"},
-	{"name":"Dust ceiling", "scale":12.08, "spacing":0.59, "gap":3.7,
-		"formation":"bbbbhrr bkkcbbk rsccrrrc hhrsbbr rkkbkrb crrbrbb kkrbbb hsrrrhbrc"},
+	# Spread eight Gliders over five ground trains, with at most two
+	# in one launch. Hold the tightest ridge flights for the last wave.
+	{"name":"Dust ceiling", "scale":11.72, "spacing":0.59, "gap":3.7,
+		"formation":"bbbbhkr bkkcbbr rsccrrrc hhksbbr rrkbkrb crrbrbb kkrbbb hsrrrhbrc"},
+	# End with three pairs behind the collector. The Runner and Buggy
+	# between launches draw the crossing crews back to the road.
 	{"name":"The toll road", "scale":8.94, "spacing":0.58, "gap":3.48,
-		"formation":"hhscrrb ckkcbcr crrcscc rrhckkcb crrbrsb brrhXrrh ccckksr rhrrbbkkrrkh"}
+		"formation":"hhscrrb ckkcbcr crrcscc rrhckkcb crrbrsb brrhXrrh ccckksr bhbkkbkkrkkh"}
 ]
 
 static func definition() -> Dictionary:

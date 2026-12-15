@@ -53,6 +53,12 @@ func _initialize():
 			check(defended>=5 and defended<=14,name+" survives without relying on purchases to cover a leak")
 			if name=="Tow":
 				check(g.towers.filter(func(t):return t.type=="winch").size()==2,"Recovery has a separate line on each crossing approach")
+				# Keep both ridge approaches relevant. Do not count Spillway
+				# spending or end-of-shift water purchases as convoy damage.
+				if d.logs.size()==10:
+					var penultimate:int=d.logs[8][5].get("kite",0)
+					var last:int=d.logs[9][5].get("kite",0)
+					check(penultimate>0 and last>=penultimate,"The recovery line faces its strongest Glider pressure in the finale")
 				check(d.reels*5>=g.pickups.saved,"Recovery crews reel at least one in five saved loads while holding traffic")
 			if name=="Yard":
 				check(g.run_summary().best.type=="winch","Recovery can outscore both junction crews on the direct-hit line")

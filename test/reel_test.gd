@@ -54,7 +54,17 @@ func _initialize():
 	g.step(3.)
 	check(g.wrecks.size()==1 and g.wrecks[0].reeling==-1,"Selling releases the reel")
 	var traffic:String=Game.WAVES[8].formation
-	check(traffic.count("k")==8 and not "kkk" in traffic and "cc" in traffic,"Dust ceiling mixes three flights with moving ground traffic")
+	check(traffic.count("k")==8 and not "kkk" in traffic and "cc" in traffic,"Dust ceiling mixes eight Gliders with moving ground traffic")
 	check(not "kkk" in Game.WAVES[7].formation,"No four-wing cluster on the previous dispatch")
+	var flights:=0
+	for pack in traffic.split(" "):
+		if "k" in pack:flights+=1
+		check(pack.count("k")<=2,"No train in Dust ceiling contains a third Glider")
+	check(flights>=5,"The ridge flights overlap at least five separate ground trains")
+	var finish:String=Game.WAVES[9].formation
+	var tail:String=finish.split(" ")[-1]
+	check(finish.count("X")==1 and "X" not in tail and tail.count("kk")==3 and not "kkk" in tail,
+		"Three staggered pairs follow the collector")
+	check("h" in tail and "r" in tail and "b" in tail,"The last ridge launch has a ground escort")
 	print("Reels: %d checks, %d failed"%[passed+failed,failed])
 	quit(1 if failed else 0)
