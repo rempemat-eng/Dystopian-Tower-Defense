@@ -69,17 +69,54 @@ func change(index:int,paused:bool):
 		check(app.rigs.plate.matches(app.rigs.stage_camera),"No stale plate "+label)
 	geometry(label)
 
+func placement():
+	# A live card drag must land at the real survey point, including on the
+	# numbered pads. Move the mouse to the same spot after each rotation.
+	var map=app.game.map
+	var crew:Dictionary=app.game.towers[0]
+	var post:=Vector2(crew.x,crew.z)
+	var kit:=preload("res://src/depots.gd")
+	var top:=kit.height(crew.type,crew.level,crew.branch)
+	app.chosen="repeater"
+	app.dragging=true
+	for zoom in [1.,Lens.PLAY_ZOOM,3.]:
+		for index in [1,2,0]:
+			app.set_tilt(index,true)
+			var site:Vector2=map.sites[1]
+			app.surveyor.goto(site,zoom)
+			for i in 12:app.surveyor.advance(.15)
+			app.rigs.set_view(app.surveyor.zoom,app.surveyor.offset)
+			app.cursor=project(site)
+			app._process(0.)
+			var label:="%s / %s / %s"%[map.id,zoom,index]
+			check(app.on_board(app.cursor) and app.rigs.ghost_type=="repeater","Drag reaches surveyed ground "+label)
+			var snapped:Vector2=app.game.rules.snap(map,site)
+			var mesh:Vector3=app.rigs.ghost.global_position
+			check(mesh.distance_to(Map.stage(Vector3(snapped.x,.12,snapped.y)))<.001,"Ghost anchors to cursor "+label)
+			for i in 8:
+				var reach:=Vector2.from_angle(TAU*i/8.)*float(crew.range)
+				var tip:=Map.screen(post)+Map.pixels()*reach
+				check(project(post+reach).distance_to(tip)<.005,"Range projection "+label)
+			if zoom==1.:
+				check(app.tower_at_pixel(project(post))==crew.id,"Foot picking "+label)
+				check(app.tower_at_pixel(project(post,top*Map.tower_scale()))==crew.id,"Raised picking "+label)
+	app.dragging=false
+	app.cancel()
+	app._play_view()
+
 func run():
 	app=preload("res://main.tscn").instantiate()
 	app.profile_path=""
 	root.add_child(app)
 	app.set_process(false)
+	app.prefs.muted=true
 	app.sound.mute(true)
 	app.profile.prefs.auto_graphics=false
 	for stop in 4:
 		app.new_run(false,[stop,1,0])
 		app.tutor.finish()
 		app._update_pref("graphics"+str(stop%3))
+		placement()
 		app.action("launch")
 		check(app.game.phase=="wave","Mid-wave")
 		app._process(.01)
