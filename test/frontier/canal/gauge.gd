@@ -145,7 +145,30 @@ func flight_gauge(g):
 	check(lowest>4.4 and report>lowest,"Clear the crew bays and turn above the dry bed")
 	print("Portal metres  /  above boom ",headroom,"  outside shoulder ",kerb,"  review wing support ",report)
 
+func winch_gauge():
+	for job in ["gang1","gang20","gang21","gang30","gang31"]:
+		var shade:=Site.Rigs._shadow_mesh()
+		var model:=Site.Assembly.new(job,shade)
+		shade.free()
+		var t:={"shots":0,"rate":.58,"cooldown":0.}
+		var swivel:=0
+		var drum:=0
+		for age:float in [-1.,.24,.81]:
+			t.shots=int(age>=0.)
+			t.cooldown=0. if age<0. else 1./t.rate-age
+			model.winch(t,1)
+			for j in model.bed.joints:
+				check(j.transform.is_finite(),job+" "+j.kind+" finite during idle, stroke and return")
+				if j.kind=="look":
+					if age==.24 and not j.transform.is_equal_approx(Transform3D.IDENTITY):swivel+=1
+					if age!=.24:check(j.transform.is_equal_approx(Transform3D.IDENTITY),job+" operator looking ahead")
+				elif j.kind=="pulley" and age==.24 and not j.transform.is_equal_approx(Transform3D.IDENTITY):
+					drum+=1
+		check(swivel==1 and drum>=2,job+" has an independent glance and rotating sheaves")
+		model.free()
+
 func _initialize():
+	winch_gauge()
 	wheel_gauge()
 	var g:=Layout.make()
 	flight_gauge(g)

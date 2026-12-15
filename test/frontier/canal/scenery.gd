@@ -585,8 +585,13 @@ class Assembly extends Node3D:
 		bed.finish(tier,0.,0.)
 		var age:float=maxf(0.,1./t.rate-t.cooldown)
 		var wound:float=0. if not t.shots else t.shots-1+smoothstep(0.,.61,age)
+		# The operator turns towards a fresh pull and looks up again.
+		# Only a sheave has a radius. A head pivots on the collar.
+		var glance:=0. if not t.shots else smoothstep(.0,.21,age)*(1.-smoothstep(.31,.67,age))
 		for j in bed.joints:
-			j.swing(Basis(Z,wound*4.491/j.radius))
+			match j.kind:
+				"pulley":j.swing(Basis(j.axis,wound*4.491/j.radius))
+				"look":j.swing(Basis(j.axis,.157*glance)*Basis(Z,.071*glance))
 
 func set_quality(tier:int):
 	_quality=tier
