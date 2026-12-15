@@ -64,3 +64,22 @@ On Drought, **7 of 8** paired plans cleared, against **8 of 16** other plans. Fu
 The sample uses completed active runs from the matrix and the V replay. Use `godot --headless -s test/matrix_test.gd -- 0 2` for all orders at one stop. Stops use 0–3 in campaign order. Modes 1 and 2 select Standard and Drought. Use `godot --headless -s test/road_orders_replay.gd -- 0 1 Tow` for one order with V. The CSV records hand claims as `click`, V as `yard` and matching pairs once as `both`. Totals appear on the last wave.
 
 Scripts check input every quarter second against 60 Hz traffic. Water, scrap, arrivals and duration matched the earlier [Pass and Cut](../../dispatch/Balance.csv) and [Salt and Works](../../v1.3/rc/Balance.csv) records on all sampled waves. `test/road_orders_test.gd` checks all four stop hints and compares exposure against actual targetable ticks within 0.05 s. `test/hud_alert_test.gd` exercises the live controls.
+
+## Drought follow-up · replace one post
+
+I replayed the two orders with no arrivals, substituting a Ratchet at the same site. Sites use the test map's zero-based indices. The replacement keeps the same upgrade buttons, priorities appropriate to its type and field buying from wave seven. Price differences can change when the next purchase happens. These measure how much an **order** depends on a post. They cannot isolate the power of a tower across all sites. [All eight shifts, wave by wave](Swaps.csv).
+
+| Shift | Post given to Ratchet | Outcome |
+|---|---|---|
+| Prism | First Cloudburst at 1 | Lost W10. Gliders reached the depot in three consecutive waves. |
+| Prism | Second Cloudburst at 4 | **Won with 11 water and 35 scrap.** The early post covered the route on its own. |
+| Prism | Both Cloudbursts | Lost W10 to Gliders. |
+| Prism | Long sight at 5 | One Auger got through in nine. The Kiln rake took the last water in ten. |
+| Beacon | Cloudburst at 2 | Twelve Gliders got through in four. A further leak ended it in eight. |
+| Beacon | First Long sight at 6 | Held nine waves, then one Auger and five Tenders got through. |
+| Beacon | Second Long sight at 13 | A Runner and two Tenders slipped past in nine. The shift ended in ten. |
+| Beacon | Both Long sights | Lost W9 to three Augers and a Bowser. |
+
+Prism can give up its second anti-air post. Beacon needs both long positions in this order. The strongest pattern is buying air cover early where the **flight** actually goes. That is the decision the new placement readout exposes. Pier on the Cut and Cable at the Works still cleared Drought without the pairing. The Works has the larger gap between optimized and improvised orders. I left enemy toughness, fire rates and payouts intact.
+
+Run `godot --headless -s test/pair_replay.gd -- Beacon f6`. Use `Prism` or `Beacon` and the replacement code in the CSV. Use `none` to replay the original.
