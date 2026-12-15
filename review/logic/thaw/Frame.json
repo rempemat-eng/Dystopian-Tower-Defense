@@ -30,8 +30,8 @@
   "tilt": 35,
   "views": {
     "Fit": {
-      "Fit-Clear.png": "5d74a1bed1550eed4d0f82d2f07f8cfd5885a4921d8a71c29de98087b2d91d58",
-      "Fit-HUD.png": "fde10158439cb40beb0114a30fc44089fdf3fdad2ec5def1ded4514c940cb02b",
+      "Fit-Clear.png": "918f85c14127aa1cc144cff1f0a4a776b77a4d0b95807eaae6a399731d9780b9",
+      "Fit-HUD.png": "3eea9f91d8e500dace6fdef362d72d82b99f843ca3c18947c65df44ed07fd454",
       "actors": {
         "boiler 156": "E7",
         "buggy 163": "E8",
@@ -58,8 +58,8 @@
       ]
     },
     "NE": {
-      "NE-Clear.png": "91a349224b8f28b2d6d145c17c95ee4d6d446a51be823bb1a950a362dfa38538",
-      "NE-HUD.png": "ba950c1c9d70f62d6a7e60b909cab40ed25086bb2d4e9eb24668dbbb565d2bff",
+      "NE-Clear.png": "1452d7f66ae31c3e70146f61b4520428cb92fcefe9de1956262cf01532b73e40",
+      "NE-HUD.png": "fa1572d6a332ca150ee3eab3dd5b2ace73d0780c2fd0cc0008679e4c27c6efba",
       "actors": {
         "buggy 163": "E2",
         "buggy 169": "D12",
@@ -84,8 +84,8 @@
       ]
     },
     "NW": {
-      "NW-Clear.png": "9958dde7766b5825616946427b8108b8c9e582cee7c5c3ed26d8380b2d334b06",
-      "NW-HUD.png": "9130ec13a74675e8a7bfc3a5abcfe9cae3f68f6e03ad553d743a00a91072c82a",
+      "NW-Clear.png": "43935e29a9cb2182ae9aca9e5e3f7a9f85593212ce87d5cf8b7fa61b12853ed2",
+      "NW-HUD.png": "fa68172d615ca9ec18339d519e40ba9b20b2e1ddd0d90b61edaa61b78eb31762",
       "actors": {
         "boiler 156": "F11",
         "buggy 163": "E13",
@@ -102,8 +102,8 @@
       ]
     },
     "SE": {
-      "SE-Clear.png": "0dbfde7ca3f8d7cc58757f61fbf8d1a4085a4fcbe70b23d8c4995b0f88dde778",
-      "SE-HUD.png": "7e69a66843738f1af6aba6dcc167e55f78eae7eb0d31d7dba7a2824a43e9c54b",
+      "SE-Clear.png": "5d6b7b818256f21b614e512bf4be68d189ad8db0a73d4496fcadacb80b235de4",
+      "SE-HUD.png": "dbfd60fa569e741c0fe5307ec89815a67eba82b111206c0b865c80ac6b1365f8",
       "actors": {
         "buggy 163": "D2",
         "buggy 169": "B12",
@@ -128,8 +128,8 @@
       ]
     },
     "SW": {
-      "SW-Clear.png": "9e5edaf266b91514518d160f24f12dd83fb82285ef3f7a868d4465da4743a815",
-      "SW-HUD.png": "8eb0d27c5b385989b5889c8c38c020cf0bcf4184da1e38e23cbf2ba83e6256be",
+      "SW-Clear.png": "dbedcb0c6e0305aa5f3b3c5e916a66f92b8df5509492628d7e3c91394b9ee2dd",
+      "SW-HUD.png": "b92e038a5d5d104592713229f2b72eee77f9f5c506362a0605fa5e5fbff1f7e8",
       "actors": {
         "boiler 156": "D11",
         "buggy 163": "D13",
