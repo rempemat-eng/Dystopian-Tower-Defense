@@ -3,7 +3,6 @@ extends "res://test/crew_proof.gd"
 ## -- review/studio full     Final sheets with both live captures.
 ## -- /tmp/look close 1 2    Close crops only, for specified crews.
 ## Run headless to verify the camera and framing of all poses.
-const RIGS=preload("res://src/rigs.gd")
 const GRADE=preload("res://src/ink.gdshader")
 const FONT=preload("res://art/fonts/barlow-condensed.ttf")
 const WIDTH:=740
@@ -181,7 +180,7 @@ func publish(id:int)->bool:
 	image.convert(Image.FORMAT_RGB8)
 	image.blit_rect(headers,Rect2i(1380,0,710,85),Vector2i(1380,95))
 	image.blit_rect(headers,Rect2i(930,100,740,67),Vector2i(930,223))
-	image.blit_rect(headers,Rect2i(0,191,1850,80),Vector2i(0,2649))
+	image.blit_rect(headers,Rect2i(0,191,1850,71),Vector2i(0,2649))
 	for j in 3:
 		for col in 2:
 			var part:Image=shots[id][j] if col==0 else live[id][j]
@@ -192,6 +191,29 @@ func publish(id:int)->bool:
 	if image.save_png(directory.path_join(name))!=OK:return false
 	print("PUBLISHED ",name)
 	return true
+
+# Project the live joints after their actual aim, build and view transforms.
+# A 3D bounding box is conservative. Move a crop only if the requested
+# centre would lose a fitting. No scaling or restaging of the crew.
+func play_window(id:int,corner:Vector2i)->Rect2i:
+	var rig:Node3D=app.rigs.instances.get(-id)
+	if not rig:return Rect2i()
+	var camera:Camera3D=app.rigs.stage_camera
+	var lo:=Vector2.INF
+	var hi:=-Vector2.INF
+	for part:MeshInstance3D in rig.find_children("*","MeshInstance3D",true,false):
+		if not part.has_meta("assembly"):continue
+		if part.mesh!=part.get_meta("assembly").full:return Rect2i()
+		var box:=part.mesh.get_aabb()
+		for i in 8:
+			var px:=camera.unproject_position(part.global_transform*box.get_endpoint(i))
+			lo=lo.min(px)
+			hi=hi.max(px)
+	if not lo.is_finite() or not hi.is_finite():return Rect2i()
+	var first:Vector2i=(Vector2i(hi.ceil())+Vector2i(8,8)-CROPS[0]).max(Vector2i.ZERO)
+	var last:Vector2i=(Vector2i(lo.floor())-Vector2i(8,8)).min(SIZES[0]-CROPS[0])
+	if first.x>last.x or first.y>last.y:return Rect2i()
+	return Rect2i(corner.clamp(first,last),CROPS[0])
 
 func play():
 	# All close renders are finished. Release their shadow buffers and
@@ -233,8 +255,9 @@ func play():
 			var corner:=Vector2i((pos*1.5-Vector2(CROPS[0])*.5).round())
 			# Keep the neighbouring north-west deck above this frame.
 			if j==0:corner.y+=34
-			if not Rect2i(Vector2i.ZERO,SIZES[0]).encloses(Rect2i(corner,CROPS[0])):return fail("Cropped outside play frame")
-			var crop:=image.get_region(Rect2i(corner,CROPS[0]))
+			var bounds:=play_window(app.game.towers[j+1].id,corner)
+			if bounds.size!=CROPS[0]:return fail("Incomplete live model in row %d of crew %d"%[j,id])
+			var crop:=image.get_region(bounds)
 			crop.convert(Image.FORMAT_RGB8)
 			live[id].append(crop)
 		if not publish(id):return fail("Publish failed")
