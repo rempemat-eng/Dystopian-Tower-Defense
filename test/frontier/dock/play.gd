@@ -34,6 +34,12 @@ func instructions(game:Game)->String:
 		return "Truck held. An open sling takes 2 diesel instead of 4. Watch the shore road." if cab.type=="sling" else "Truck held. The shore road stays open."
 	if game.wave==1 and game.rules.last_call==1:
 		return "The brake resets next wave. Cover the bend where the two roads meet."
+	if game.wave==5 and game.convoy.has("o"):
+		for driver in game.enemies:
+			if driver.type=="chief" and not driver.flag_used:
+				if game.charged:
+					return "Wash the Road boss during its signal to stop the Breaker passing."
+				return "Spillway spent. Stop the Road boss before it waves the Breaker through."
 	if game.wave==9 and game.convoy.has("D"):
 		if game.tractor:
 			if not game.tractor.tanks:return "Both tanks are off. Stop the cab before it takes 4 diesel."
