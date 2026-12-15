@@ -31,8 +31,39 @@ var ticks:=0
 func _project(point:Vector2) -> Vector2:
 	return Map.screen(point)+app.layer.position
 
+# The first prompt follows the signed-out crew. A pad recommended for
+# Long sight may be legal but useless for Pitch pot or Cloudburst.
+const Chalk:=preload("res://src/site_survey.gd")
+var _survey:=Chalk.new()
+
+static func suggestion(g:Game)->String:
+	var preferred:String={"deadwater":"mortar","coast":"repeater","limekiln":"repeater","salt":"sight"}[g.map.id]
+	if preferred in g.loadout and g.scrap>=g.tower_spec(preferred).cost:return preferred
+	for key in g.loadout:
+		if key not in ["flak","watch"] and g.scrap>=g.tower_spec(key).cost:return key
+	for key in g.loadout:
+		if g.scrap>=g.tower_spec(key).cost:return key
+	return ""
+
 func first_site(map:Map) -> Vector2:
-	return map.sites[FIRST_SITE[map.id]]
+	var anchor:Vector2=map.sites[FIRST_SITE[map.id]]
+	if not app or step!="place" or map!=app.game.map:return anchor
+	var key:String=app.chosen if app.chosen else suggestion(app.game)
+	if key.is_empty():return anchor
+	return working_site(app.game,key)
+
+func working_site(g:Game,key:String)->Vector2:
+	var anchor:Vector2=g.map.sites[FIRST_SITE[g.map.id]]
+	_survey.prepare(g,key)
+	var best:=Vector2.INF
+	var cost:=INF
+	for q:Vector2 in _survey.spots:
+		if _survey.quiet(g,q):continue
+		var gap:=anchor.distance_squared_to(q)
+		if gap<cost:
+			best=q
+			cost=gap
+	return best if best.is_finite() else anchor
 
 func begin():
 	if app.game.reserve_id!="water" or app.game.challenge or app.game.overtime or practicing() or app.profile.lesson_complete(app.game.stop):return
@@ -346,6 +377,10 @@ func refused_site()->String:
 	if step!="place" or not app.chosen or not app.on_board(app.cursor):return ""
 	var point:=Map.ground(app.cursor-app.layer.position)
 	var reason:String=app.game.site_reason(point,app.chosen)
+	if not reason:
+		var at:Vector2=app.game.rules.snap(app.game.map,point)
+		var strip:Dictionary=app.game.comb_site(at) if app.chosen=="comb" else {}
+		reason=Chalk.caution(app.game,app.chosen,at,strip)
 	if not reason:return ""
 	var line:=reason+". Try the ring."
 	return line if BODY.get_string_size(line,HORIZONTAL_ALIGNMENT_LEFT,-1,19).x<=398 else reason
@@ -377,44 +412,34 @@ func _draw():
 	var coast:bool=app.game.map.id=="coast"
 	match step:
 		"place":
-			var at:=_project(first_site(app.game.map))
-			if coast:
-				header="01   /   COVER THE BRIDGE"
-				if not app.chosen:
-					task="Try a second Ratchet by the east bridge."
-					_card(COAST_TOWER)
-				elif app.chosen==COAST_TOWER:
-					task="The ring covers bank 2 and the deck above."
-				else:task="Click dry ground beside the bridge."
-			elif salt:
-				header="01   /   COVER THE GATES"
-				if not app.chosen:
-					task="Try Long sight on the approach to the gates."
-					_card("sight")
-				else:task="Try pad %02d before the train gates."%(FIRST_SITE.salt+1)
-			elif app.game.fan:
-				header="01   /   HOLD THE WEIGHBRIDGE"
-				if not app.chosen:
-					task="Try a Ratchet between the two grades."
-					_card("repeater")
-				else:task="The ring reaches both slopes before they join."
-			else:
-				header="01   /   COVER THE CROSSING"
-				if not app.chosen:
-					task="Try Stovepipe. Blast the crossing from the ring."
-					_card("mortar")
+			var site:=first_site(app.game.map)
+			var at:=_project(site)
+			var key:String=app.chosen
+			if not key:
+				header=OBJECTIVE if app.game.stop==0 else "PROTECT THE WATER DEPOT"
+				key=suggestion(app.game)
+				if not key:task="Sell a post or save scrap for a crew."
 				else:
-					task="Click the ring to cover both trips through the X."
-			if not app.chosen:
-				header=OBJECTIVE
-				var suggested:String="repeater" if coast or app.game.fan else ("sight" if salt else "mortar")
-				if suggested not in app.game.loadout or app.game.scrap<Game.TYPES[suggested].cost:
-					task="Choose an affordable crew and a clear site."
-					for key in app.game.loadout:
-						if app.game.scrap>=Game.TYPES[key].cost and app.game.legal_site(first_site(app.game.map),key):
-							task="Try %s at the marked site."%Game.TYPES[key].name
-							_card(key)
-							break
+					task="Try %s at the marked site."%Game.TYPES[key].name
+					if key=="mortar" and app.game.stop==0:task="Try Stovepipe. Hit both roads at the crossing."
+					elif salt and key=="sight":task="Try Long sight before the train gates."
+					elif app.game.fan and key=="repeater":task="Try a Ratchet between the two grades."
+					elif coast and key==COAST_TOWER:task="Try a second Ratchet by the bridge."
+					_card(key)
+			else:
+				header="01   /   "+Game.TYPES[key].name.to_upper()
+				if key=="flak":task="Only hits Gliders. Cover the dashed flight path."
+				elif key=="comb":task="Set the shed by the road. The strip slows traffic."
+				elif key=="standpipe" and app.game.map.equipment.has("pressure"):
+					task="Twin chalk strokes mark a water connection."
+				elif salt:task="Use pad %02d. Faint marks miss the lane centre."%(app.game.map.sites.find(site)+1)
+				elif key=="watch":task="Marks targets. It needs another crew to hit them."
+				elif key=="pitch":task="Cover a tight bend. Burnt wrecks pay less."
+				elif key=="winch":task="Slow a heavy and reel in nearby wrecks."
+				elif coast and key==COAST_TOWER:task="The ring covers bank 2 and the deck above."
+				elif app.game.fan:task="Cover the two roads before they meet."
+				elif key=="mortar":task="Click the ring to cover both trips through the X."
+				else:task="Place at the ring to cover the road."
 			if showing_ring():
 				_focus(at,34,GOLD)
 				var refusal:=refused_site()
@@ -422,7 +447,7 @@ func _draw():
 			else:
 				task="Press Home or 0 to bring the ring back into view."
 		"launch":
-			header=OBJECTIVE
+			header=OBJECTIVE if app.game.stop==0 else "PROTECT THE WATER DEPOT"
 			task=LAUNCH
 			_card("launch")
 		"flood":

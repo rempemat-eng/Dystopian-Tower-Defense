@@ -104,6 +104,9 @@ class Rig extends Node3D:
 var _survey:MeshInstance3D
 var _stamp:=Vector3.ZERO
 
+func masked_site(site:Vector2)->bool:
+	return scenery!=null and scenery.has_method("masks_site") and scenery.masks_site(site)
+
 func survey(t:Dictionary,safe:bool):
 	if t.is_empty():
 		if _survey:_survey.hide()
@@ -115,6 +118,7 @@ func survey(t:Dictionary,safe:bool):
 		_survey=preload("res://src/survey.gd").corners((.874+.044*t.level)*Map.tower_scale(_zoom),(1.28 if safe else 1.)/(Map.SCALE.x*_zoom),safe)
 		world.add_child(_survey)
 	_survey.position=Vector3(t.x,.093,t.z)
+	_survey.material_override.no_depth_test=masked_site(Vector2(t.x,t.z))
 	_survey.show()
 
 var sail:=ShaderMaterial.new()
@@ -510,6 +514,9 @@ func preview(type:String,pos:Vector2,valid:bool,strip:Dictionary={}):
 			depot.lay_out(ghost,type)
 			_ghost_meshes = ghost.find_children("*","MeshInstance3D",true,false)
 	if type:
+		# Only the ghost and selection chalk can show through a raised
+		# deck. Keep the real kit, shadow and the pointer ray untouched.
+		green.no_depth_test=valid and masked_site(pos)
 		ghost.position = Vector3(pos.x,.12,pos.y)
 		if type=="comb":ghost.rotation.y=0. if strip.is_empty() else -pos.angle_to_point(Vector2(strip.x,strip.z))
 		if changed or _ghost_valid != valid:

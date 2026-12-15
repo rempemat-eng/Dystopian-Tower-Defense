@@ -878,6 +878,10 @@ func _input(event):
 		return
 	if event is InputEventMouse or event is InputEventGesture:
 		cursor = event.position
+	# The mouse may have been released outside the window. Keep the
+	# selected card, but never complete a stale drag with a later release.
+	if dragging and event is InputEventMouseMotion and (event.button_mask & MOUSE_BUTTON_MASK_LEFT)==0:
+		dragging=false
 	if not modal and not tutor.practicing() and surveyor.handle(event,cursor-layer.position,on_board(cursor)):
 		if surveyor.panning or (event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_MIDDLE):
 			dragging=false

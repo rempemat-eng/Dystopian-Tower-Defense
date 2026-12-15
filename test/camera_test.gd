@@ -158,6 +158,25 @@ func run():
 	button(card,MOUSE_BUTTON_LEFT)
 	check(app.dragging,"Arm a build drag")
 	var before:int=app.game.towers.size()
+	app._process(0.)
+	for tick in 2:await process_frame
+	check(not app.ground.sites.spots.is_empty(),"Survey visible on pickup before leaving the dock")
+	var lost:=InputEventMouseMotion.new()
+	for plot in app.ground.sites.spots:
+		var pixel:=Map.screen(plot)
+		if app.on_board(pixel):
+			lost.position=pixel
+			break
+	check(app.on_board(lost.position),"Return over a real open site")
+	lost.button_mask=MOUSE_BUTTON_MASK_LEFT
+	app._input(lost)
+	check(app.dragging,"Held mouse continues a placement drag")
+	lost.button_mask=0
+	app._input(lost)
+	button(lost.position,MOUSE_BUTTON_LEFT,false)
+	check(not app.dragging and app.chosen=="repeater" and app.game.towers.size()==before,"Returning with no held mouse cannot complete a stale card drag")
+	app.cancel()
+	button(card,MOUSE_BUTTON_LEFT)
 	button(p,MOUSE_BUTTON_MIDDLE)
 	var motion:=InputEventMouseMotion.new()
 	motion.button_mask=MOUSE_BUTTON_MASK_MIDDLE

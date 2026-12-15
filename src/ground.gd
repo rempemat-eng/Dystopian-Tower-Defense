@@ -23,6 +23,11 @@ func refresh():
 		app.overlay.hit(app.cursor) if t else "",
 		not app.wreck_at(app.cursor).is_empty() if (t or preview) and not app.dragging else false,
 		Map.magnification,Map.translation,Map.pitch,app.dragging,g.towers.size(),g.scrap if preview else 0]
+	if app.chosen:
+		state.append(app.overlay.ui_zoom())
+		state.append(app.on_board(app.cursor))
+		if app.chosen=="comb" and g.rules.has_method("pocket"):
+			for i in g.map.equipment.pockets.size():state.append(g.rules.flooded(i))
 	if state!=_previous:
 		_previous=state
 		queue_redraw()
@@ -36,7 +41,9 @@ func _draw():
 		for side in [-1,1]:
 			draw_line(p+Vector2(-15,-14*side),p+Vector2(15,14*side),Color("e98051"),6,true)
 		draw_string(FONT,p+Vector2(-37,42),"02  CLOSED",HORIZONTAL_ALIGNMENT_CENTER,74,16,GOLD)
-	if game.phase=="build" and "k" in game.dispatch().formation:
+	if app.chosen=="flak":
+		_flight_path(sites.flight_wave(game))
+	elif game.phase=="build" and "k" in game.dispatch().formation:
 		_flight_path(game.wave)
 	if app.spilling:
 		if app.on_board(app.cursor):
@@ -53,18 +60,20 @@ func _draw():
 			else:
 				_range(app.cursor-position,game.spill_radius(false),ICE if game.map.spill_site(point) else REFUSED,false)
 		return
-	if not app.dragging and app.wreck_at(app.cursor): return
+	# Show legal ground as soon as a card is picked up. Hovering a
+	# salvage receipt suppresses just the ghost, keeping the survey.
+	if app.chosen and (not app.on_board(app.cursor) or (not app.dragging and app.wreck_at(app.cursor))):
+		sites.paint(self,app)
+		return
 	var tower:Dictionary = game.tower_at(app.selected)
-	if app.chosen!="" and app.on_board(app.cursor):
+	if app.chosen!="":
 		var pos:Vector2 = game.rules.snap(game.map,Map.ground(app.cursor-position))
 		var spec:Dictionary=game.tower_spec(app.chosen)
 		var valid:bool = game.legal_site(pos,app.chosen)
 		_range(Map.screen(pos),spec.range,Survey.PAPER if valid else REFUSED,not spec.get("through",app.chosen=="mortar"),app.chosen=="mortar")
-		# Keep the range curves behind the caption. During the drill,
-		# only the lesson card needs to name a refused position.
-		sites.paint(self,game,app.chosen,pos,app.prefs.colorblind,not app.tutor.showing_ring())
-		if valid and app.chosen=="comb":
-			_strip(Map.screen(pos), game.comb_site(pos,spec.range))
+		var strip:Dictionary=game.comb_site(pos,spec.range) if valid and app.chosen=="comb" else {}
+		if strip:_strip(pos,strip)
+		sites.paint(self,app,pos,strip)
 	elif tower:
 		var radius:float = tower.range
 		var hover:String = app.overlay.hit(app.cursor)
@@ -75,7 +84,14 @@ func _draw():
 		_range(center,radius,Survey.PAPER,tower.type not in ["mortar","flak"],tower.type=="mortar",false)
 
 		if tower.type=="comb" and tower.strip:
-			_strip(center,tower.strip)
+			_strip(Vector2(tower.x,tower.z),tower.strip)
+
+# Choose the reel end in world metres. Projection compresses north/south,
+# so choosing an endpoint by screen distance can switch sides on a tilt.
+static func strip_end(site:Vector2,mark:Dictionary)->Vector2:
+	var center:=Vector2(mark.x,mark.z)
+	var normal:=Vector2.from_angle(mark.angle).orthogonal()
+	return center+normal*mark.width*(-1. if normal.dot(site-center)<0. else 1.)
 
 # The circle is cable reach. Survey the single crossing that will be hit.
 func _strip(site:Vector2,mark:Dictionary):
@@ -84,8 +100,8 @@ func _strip(site:Vector2,mark:Dictionary):
 	var cap:=(Vector2.from_angle(mark.angle)*Map.plane()).normalized()*4.
 	var ink:=Color.WHITE if app.prefs.colorblind else Survey.PAPER
 	if app.chosen=="comb":
-		var near:=p+across if p.distance_squared_to(site+across)<p.distance_squared_to(site-across) else p-across
-		Survey.boundary(self,PackedVector2Array([site,near]),ink,app.prefs.colorblind)
+		var near:=Map.screen(strip_end(site,mark))-Map.lift(mark.get("height",0.))
+		Survey.boundary(self,PackedVector2Array([Map.screen(site),near]),ink,app.prefs.colorblind)
 		Survey.boundary(self,PackedVector2Array([p+across,p-across]),ink,app.prefs.colorblind)
 	for d in [-1,1]:
 		var tip:Vector2=p+d*across
@@ -139,6 +155,11 @@ func _range(p:Vector2,radius:float,c:Color,clip:bool,lob:=false,placement:=true)
 
 func _flight_path(wave:int):
 	var path:Array=app.game.map.ridge if wave>=app.game.map.high_from else app.game.map.sky
+	var placing:bool=app.chosen=="flak"
+	if placing:
+		var path_ink:=PackedVector2Array()
+		for q in path:path_ink.append(Map.screen(q))
+		Survey.boundary(self,path_ink,Survey.PAPER,app.prefs.colorblind)
 	for i in range(1,path.size()-2,3):
 		var a:=Map.screen(path[i])
 		var dir:=a.direction_to(Map.screen(path[i+1]))
@@ -149,6 +170,11 @@ func _flight_path(wave:int):
 			for side in [-1,1]:
 				draw_line(b,b-10*dir+dir.orthogonal()*6*side,Color("ecc977"),2,true)
 	var peg:=Map.screen(path[28])
+	var room:=Rect2(55,116,1170,461)
+	if placing and not room.has_point(peg):
+		for q in path:
+			peg=Map.screen(q)
+			if room.has_point(peg):break
 	if not Rect2(0,96,1280,518).has_point(peg):return
 	var pos:=peg+Vector2(-42,9 if peg.y<132. else -33)
 	pos.x=clampf(pos.x,4.,1189.)

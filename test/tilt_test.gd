@@ -117,6 +117,20 @@ func run():
 		app.tutor.finish()
 		app._update_pref("graphics"+str(stop%3))
 		placement()
+		var screened:=Vector2(4.96,-2.21)
+		app.rigs.preview("repeater",screened,true)
+		check(app.rigs.green.no_depth_test==(stop==3),"Only the Works return can mask a preview")
+		if stop==3:
+			var post:Dictionary=app.game.towers[0].duplicate()
+			post.x=screened.x
+			post.z=screened.y
+			app.rigs.survey(post,false)
+			check(app.rigs._survey.material_override.no_depth_test,"Survey corners remain visible on the low road")
+			app.rigs.survey(app.game.towers[0],false)
+			check(not app.rigs._survey.material_override.no_depth_test,"Unmasked selection keeps ground depth")
+			app.rigs.preview("repeater",Vector2(4.9,2.9),true)
+			check(not app.rigs.green.no_depth_test,"The near bank needs no depth exception")
+		app.rigs.preview("",Vector2.ZERO,false)
 		app.action("launch")
 		check(app.game.phase=="wave","Mid-wave")
 		app._process(.01)

@@ -53,6 +53,14 @@ func _init(layout:MapDef):
 	zones=map.equipment.pockets
 	sides=map.equipment.sides
 
+# At a low angle a legal verge behind the elevated return projects
+# into the deck. Test the ghost's surveyed toe against the rails.
+func masks_site(foot:Vector2)->bool:
+	var rise:=Span.height(foot.x)
+	if rise<=.35:return false
+	var center:=MapDef.projected_foot(Vector3(foot.x,rise-.12,.4))
+	return absf(foot.y-center.y)<1.32
+
 func light(sun:DirectionalLight3D,camera:Camera3D):
 	# Sun breaks under a squall from the seaward side. Light the visible
 	# cab faces, keep a cool fill under the approach and bridge deck.

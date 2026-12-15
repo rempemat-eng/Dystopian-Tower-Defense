@@ -8,19 +8,19 @@ const TYPES := {
 	},
 	"comb": {
 		"name":"Road comb", "cost":75, "range":3.6, "damage":22, "rate":1.,
-		"description":"Slows lane traffic by 55%. Needs a gap after three crossings."
+		"description":"Slows a lane by 55%. After three vehicles it needs a gap to reset."
 	},
 	"mortar": {
 		"name":"Stovepipe", "cost":130, "range":5.6, "damage":55, "rate":.72,
-		"description":"Hits road jams hard beyond 1.65 m. Cover halves radius and adds 0.32 s."
+		"description":"Hits jams beyond 1.65 m. Cover halves blast radius and adds 0.32 s."
 	},
 	"winch": {
 		"name":"Tow hook", "cost":100, "range":4.1, "damage":15, "rate":1.5,
-		"description":"Slows one truck. Marked heavies pay +1 scrap. Reeling stops new shots."
+		"description":"Slows one truck. Reels in wrecks but stops firing while it pulls."
 	},
 	"sight": {
 		"name":"Long sight", "cost":115, "range":7.6, "damage":38, "rate":.92,
-		"description":"Ground only. Stay on a Bowser to deal double damage from hit three."
+		"description":"Hits a Bowser twice as hard from shot three. Cannot hit Gliders."
 	},
 	"pitch": {
 		"name":"Pitch pot", "cost":95, "range":3.45, "damage":14, "rate":1.6,
@@ -32,7 +32,7 @@ const TYPES := {
 	},
 	"rack": {
 		"name":"Bottle rack", "cost":175, "range":5.9, "damage":82, "rate":.39,
-		"description":"Two hits on heavies, then a long reload. Each strips up to four plates."
+		"description":"Strips up to four plates per hit. Long reload lets groups slip by."
 	},
 	"watch": {
 		"name":"Night watch", "cost":80, "range":6.45, "damage":0, "rate":2.,
@@ -40,7 +40,7 @@ const TYPES := {
 	},
 	"standpipe": {
 		"name":"Standpipe", "cost":125, "range":4.05, "damage":36, "rate":1.,
-		"description":"Pushes riders back into open space. A group surge costs one water."
+		"description":"Pushes riders back. Plates resist the push. Surge costs one water."
 	}
 }
 const PRICES := {
