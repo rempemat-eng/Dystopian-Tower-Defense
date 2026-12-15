@@ -22,8 +22,8 @@ static func issue(g,branch:int):
 			stages[row[0]]=stages.get(row[0],1)+1
 			if not post or (post.level<stages[row[0]] and not g.upgrade(post.id,row[1])):return
 
-static func attend(g):
-	if not g.rules.lock:
+static func attend(g,steady:=false):
+	if not steady and not g.rules.lock:
 		var waiting:=[0,0]
 		for e in g.enemies:
 			var bank:int=g.rules.bank(e)
