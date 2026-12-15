@@ -87,6 +87,7 @@ class Rig extends Node3D:
 	var echo:=false
 	var hp := 0
 	var struck := -INF
+	var hit_axis:=Vector2.ZERO
 	var submerged := 0.0
 	var sprung:=false
 	var running:Regulars.Running
@@ -562,6 +563,10 @@ func animate(event: Dictionary, time: float) -> void:
 	if extra in ["spot","lob"]:return
 	if extra=="heat" and Vector2(event.tx-event.x,event.tz-event.z).length_squared()>event.radius*event.radius:return
 	_hits[event.target_id] = time
+	# Use the actual origin of a jump, never a stale tracking target.
+	var cab:Rig=instances.get(event.target_id)
+	if cab:
+		cab.hit_axis=Vector2(event.tx-event.x,event.tz-event.z).normalized() if event.has("tx") else Vector2.ZERO
 
 # The longitudinal envelope must still fit bumper-to-bumper traffic.
 # Local X follows the road. The fan and overturned tanks keep their scale.

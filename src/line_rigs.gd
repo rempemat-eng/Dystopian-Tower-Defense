@@ -4,6 +4,8 @@ extends "res://src/rigs.gd"
 const Vehicle=preload("res://src/line_vehicle.gd")
 class Delivery extends Rig:
 	var van:Vehicle
+	var plates_left:=-1
+	var impulse:=.0
 
 func display_duty(code:String,host:Node,issue:=0)->Vehicle:
 	var van:=Vehicle.new("collector" if code=="boss" else code,issue)
@@ -64,9 +66,18 @@ func _vehicle(e:Dictionary,time:float,dt:float):
 	var rig:=_obtain(e.id,Vehicle.duty(e),e.id)
 	var fresh:=rig.seen==0
 	rig.seen=_frame
-	rig.struck=_hits.get(e.id,time if e.hp<rig.hp else rig.struck)
+	var hit:=_hits.has(e.id)
+	var lost:=maxi(0,rig.hp-e.hp)
+	var plates:int=e.get("armor",0)
+	if hit or lost or plates<rig.plates_left:
+		rig.struck=_hits.get(e.id,time)
+		if not hit:rig.hit_axis=Vector2.ZERO
+		rig.impulse=1. if plates<rig.plates_left else .29+.71*smoothstep(0.,51.,lost)
+		rig.van.strike_from(rig.hit_axis.rotated(-e.angle))
 	rig.hp=e.hp
-	var flash:=1.-smoothstep(.014,.105,time-rig.struck)
+	rig.plates_left=plates
+	var age:=time-rig.struck
+	var flash:=(1.-smoothstep(.011,.121,age))*rig.impulse
 	# The bumper centres and the contact ellipse use the physical tangent.
 	var heading:float=-e.angle
 	var yaw:=heading if fresh else lerp_angle(rig.rotation.y,heading,1.-exp(-dt*24.))
@@ -80,11 +91,12 @@ func _vehicle(e:Dictionary,time:float,dt:float):
 		var breeze:float=time*2.97+e.id*.93
 		var bank:=clampf(.133*sin(drift)+.049*sin(breeze)-angle_difference(yaw,heading)*3.,-.28,.28)
 		roll=clampf(lerpf(rig.rotation.x,bank,1.-exp(-dt*8.)),-.28*f,.28*f)
-		pitch=(.022*cos(drift)+.016*sin(breeze)+flash*.062)*f
+		pitch=(.022*cos(drift)+.016*sin(breeze))*f
+		ride=rig.van.check_load(age,rig.impulse)*f
 		h=Map.glider_height(f)+(.118*cos(drift)+.035*sin(breeze)-flash*.09)*f+e.get("deck_rise",0.)
 	else:
 		var phase:float=e.distance*5.7+e.id*1.77
-		ride=_ride(rig,e,dt,flash,phase)
+		ride=_ride(rig,e,dt,0.,phase)+rig.van.check_load(age,rig.impulse)
 		var buried:bool=e.get("gallery",e.burrowed)
 		if e.type=="crawler":
 			rig.submerged=float(buried) if fresh else move_toward(rig.submerged,float(buried),dt*5.)
@@ -107,6 +119,9 @@ func _wreck(w:Dictionary,key:int,time:float,joining:bool):
 	var floor_y:=Trial.SEAT+float(w.get("height",0.))+float(w.get("axle_rise",0.))
 	rig.position=Vector3(p.x,floor_y,p.y)
 	rig.rotation=Vector3(0.,-w.angle,slope)
+	if not is_finite(rig.van.rolled_at):
+		var donor:Rig=instances.get(w.id)
+		if donor and not joining:rig.van.free_run=donor.travel
 	rig.van.fallen(w,time,joining,_quality)
 	_ground(rig,p.x,p.y,-w.angle,.969,.66,floor_y+.028,slope)
 	rig.seen=_frame

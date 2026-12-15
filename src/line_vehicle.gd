@@ -21,6 +21,9 @@ var sweep:=0.
 var turns:=0.
 var discharge:=-INF
 var rolled_at:=-INF
+var free_run:=.0
+var spill_station:=0.
+var transfer_axis:=Vector2.ZERO
 var issued:=0
 var _parts:Dictionary={}
 
@@ -175,9 +178,26 @@ func resume_duty(e:Dictionary):
 			if e.warning>0.:lift=.25 if key=="rake" else .18
 			elif e.rush>0.:lift=-.058 if key=="rake" else -.08
 
+# Wheel travel in donor coordinates. The rear tray on the Picker and
+# battery on the Runner have different gaps to the tyre crown. Limit the
+# combined load from leaning, braking and a strike, preserving direction.
+static func travel_stop(code:String,ride:Vector3,metres_per_unit:float)->Vector3:
+	if code!="scrapper" and code!="bike":return ride
+	var bike:=code=="bike"
+	var room:=.113 if bike else .027
+	ride.y=maxf(ride.y,(.008-room)*metres_per_unit)
+	var drop:=absf(ride.x)*(.26 if bike else 1.48)+absf(ride.z)*(1.29 if bike else 3.34)
+	var allowance:=room+ride.y/metres_per_unit
+	if drop>allowance:
+		var ratio:=allowance/drop
+		ride.x*=ratio
+		ride.z*=ratio
+	return ride
+
 func drive(e:Dictionary,clock:float,dt:float,quality:int,flash:float,ride:Vector3,steering:float,run:float):
 	bed.finish(quality,flash,clampf(1.-float(e.hp)/e.max_hp,0.,1.))
 	travel=run
+	ride=travel_stop(key,ride,unit)
 	dip=ride.z
 	for j in bed.joints:
 		if j.kind not in ["wheel","roller"]:j.transform=Transform3D.IDENTITY
@@ -193,9 +213,64 @@ func drive(e:Dictionary,clock:float,dt:float,quality:int,flash:float,ride:Vector
 		if j.kind not in ["wheel","roller"]:
 			j.transform=transfer*j.transform
 
+# Project the incoming direction onto the paint in donor space. FACE
+# reverses both horizontal axes, so the near panel has a positive dot.
+# Undirected events such as heat and a delayed impact light the upper edge.
+func strike_from(axis:Vector2):
+	transfer_axis=axis
+	var patch:=Vector2(axis.x/bed.limits.size.x,axis.y/bed.limits.size.z)
+	var mid:=bed.limits.get_center()
+	var intercept:=-patch.dot(Vector2(mid.x,mid.z))
+	bed.enamel.set_shader_parameter("hit_plane",Vector3(patch.x,patch.y,intercept))
+
+# One impulse, a smaller opposite stroke and a shallow seat. Neither
+# axle moves. Both the shell and the working joints use the same frame.
+static func check_curve(age:float)->float:
+	if age<0. or age>=.375:return 0.
+	var take:=smoothstep(0.,.045,age)*(1.-smoothstep(.045,.155,age))
+	var spring:=smoothstep(.103,.196,age)*(1.-smoothstep(.196,.293,age))
+	var settle:=smoothstep(.257,.305,age)*(1.-smoothstep(.305,.375,age))
+	return take-.36*spring+.084*settle
+
+func check_load(age:float,amount:float)->Vector3:
+	if age>=.375 or amount<=0.:return Vector3.ZERO
+	var scale_:float=.077
+	match key:
+		"bike","kite":scale_=.148
+		"hauler","tipper","tender","flatbed":scale_=.047
+		"collector","rake","jack","tug","crawler":scale_=.022
+	var k:=check_curve(age)*scale_*amount
+	var side:=transfer_axis.y*k
+	var lean:=(-.51*transfer_axis.x+.142)*k
+	return Vector3(side,-.115*absf(k),lean)
+
+# The first quarter turn gathers speed. On the shoulder the tank checks
+# against the side of the cage, then rocks back on its actual hull.
+static func rock(age:float)->float:
+	if age<=0.:return 0.
+	if age<.253:
+		var t:=age/.253
+		return 1.057*t*(.61+.39*t)
+	if age<.367:
+		var t:=(.367-age)/.114
+		return .907+.15*t*t
+	if age<.468:
+		var t:=(age-.367)/.101
+		return .907+.116*t*t
+	return 1.+.023*(1.-smoothstep(.468,.62,age))
+
 func fallen(w:Dictionary,clock:float,joining:bool,tier:int):
-	if not is_finite(rolled_at):rolled_at=clock-(.54 if joining else 0.)
-	var t:=smoothstep(0.,.42,clock-rolled_at)
+	if not is_finite(rolled_at):
+		rolled_at=clock-(.65 if joining else 0.)
+		spill_station=w.get("distance",0.)
+	var age:=clock-rolled_at
 	var drag:=smoothstep(0.,.9,absf(w.get("weave",0.)))
-	bed.transform=bed.rolled((1.39+.17*drag)*t,unit)
-	bed.finish(tier,0.,t)
+	bed.transform=bed.rolled((1.39+.17*drag)*rock(age),unit)
+	# Preserve the tread phase of the donor. Spin dies as the loose
+	# wheel clears the ground, never as a side effect of towing.
+	var t:=clampf(age/.57,0.,1.)
+	var coast:=free_run*.37*(1.-pow(1.-t,3.))
+	for j in parts("wheel"):
+		var turn:=fposmod((spill_station+coast)/(unit*j.radius),TAU)
+		j.swing(Basis(Vector3.BACK,turn))
+	bed.finish(tier,0.,smoothstep(0.,.255,age))

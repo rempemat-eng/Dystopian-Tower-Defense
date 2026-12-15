@@ -8,6 +8,8 @@ uniform bool low = false;
 uniform int issue = 0;
 uniform bool wing = false;
 uniform float strike = 0.;
+// Donor-space direction and signed distance from the centre of this cab.
+uniform vec3 hit_plane = vec3(0.,0.,1.);
 uniform float damage = 0.;
 varying vec3 local;
 varying vec3 axis;
@@ -63,5 +65,7 @@ void fragment(){
 		SPECULAR=.025;
 		ALBEDO=mix(ALBEDO,pow(max(coat,vec3(.0)),vec3(1.52))*ao*vec3(.80,.72,.59),flake*.81);
 	}
-	EMISSION=metal*vec3(.072,.046,.027)*ao + vec3(.324,.184,.067)*strike*ao;
+	float face = dot(hit_plane,vec3(local.xz,1.));
+	float fleck = smoothstep(-.24,.42,face)*(.81+.19*wear);
+	EMISSION=metal*vec3(.072,.046,.027)*ao + vec3(.44,.265,.119)*strike*(.103+fleck)*ao;
 }
