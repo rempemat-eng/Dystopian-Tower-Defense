@@ -178,14 +178,27 @@ def _shade(h,hi):
         points=[p(u+w*i/n,v+l*j/m,d) for i in range(n+1) for j in range(m+1)]
         faces=[(a,a+m+1,a+m+2,a+1) for i in range(n) for j in range(m) for a in [i*(m+1)+j]]
         mesh(points,faces,paint,smooth=True)
-    panel(0,0,1,1,0,'blue' if hi else 'canvas')
-    panel(.108,0,.114,1,.006,'cream')
-    panel(.64,.54,.288,.32,.009,'cloth' if not hi else 'teal')
+    panel(0,0,1,1,0,'#44616b' if hi else '#697f81')
+    panel(.127,0,.193,1,.006,'cream')
+    panel(.64,.54,.288,.32,.009,'timber' if not hi else 'valve')
+    # The rolled survey cloth has a turned hem and tied corners.
+    for x,y in [(-1.571,-.663),(-1.571,1.294),(-.174,-.663),(-.174,1.294)]:
+        box((x,y,h+.044),(.154,.109,.216),'iron',.012)
+    for y in [-.626,1.248]:
+        beam((-1.518,y,h-.075),(-.254,y,h-.075),.138,.141,'blue')
+    for i in range(4):
+        u=.006+.247*i
+        x,y,z=p(u,.008)
+        xx,yy,zz=p(u+.239,.008)
+        mesh([(x,y,z),(xx,yy,zz),(xx,yy-.016,zz-.163),(x,y-.016,z-.151)],
+            [(0,1,2,3)],'blue' if i else 'cream')
     for v in [0,.413,.818,1]:
         wire([p(i/8,v,.008) for i in range(9)],.011,'twine')
     for u in [0,1]:wire([p(u,i/12,.007) for i in range(13)],.014,'cloth')
     wire([p(0,1),(-1.705,1.441,h+.827),(-1.696,1.524,.155)],.013,'twine')
+    cyl((-1.696,1.524,-.02),(-1.696,1.524,.219),.032,'steel',7)
     wire([p(1,0),(-.276,-1.001,h+.685),(-.349,-1.321,h)],.012,'twine')
+    beam((-.349,-1.321,h),(-.349,-1.147,h-.031),.069,.067,'iron')
 
 def _profile():
     # A single dark chasing line, with a carved wood silhouette behind it.
@@ -212,10 +225,10 @@ def _timbers(h,rng):
         for j in [-1,1]:
             y=j*1.002
             box((x,y,.113),(.411,.414,.244),'concrete',.04)
-            box((x,y,h*.5),(.162,.184,h),'timber')
+            box((x,y,h*.5),(.162,.184,h),'blue' if h>1. else 'timber')
             for z in [.244,h-.25]:box((x,y,z),(.181,.203,.083),'steel')
         box((x,0,h-.139),(.17,2.563,.172),'pine')
-        box((-.073,i*1.031,h-.236),(3.195,.159,.21),'wood')
+        box((-.073,i*1.031,h-.236),(3.195,.159,.21),'blue')
         if h>1.:
             for j in [-1,1]:
                 beam((x+j*.051,-1.05,.309 if j==1 else h-.23),(x+j*.051,1.05,h-.23 if j==1 else .338),.11,.121,'wood')
@@ -241,11 +254,15 @@ def _timbers(h,rng):
             box((1.61,i*1.419,.053),(.311,.304,.119),'rust')
         _chest(-.973,-.539,0,.164,'oxide')
         _chest(-.875,-.558,.378,-.046,'green')
-        _plate(.641,-1.121,.883,'L – 04','teal')
+        for x in [.361,.919]:
+            beam((x,-1.089,.907),(x,-1.251,.907),.082,.102,'iron')
+        _plate(.641,-1.261,.907,'L – 04','blue')
     else:
         sheet(-.889,-1.179,h-.049,1.184,.537,'teal')
         sheet(.408,-1.184,h-.016,1.49,.622,'iron')
-        _plate(.607,-1.266,h-.003,'L – 04')
+        _plate(.607,-1.268,h-.007,'L – 04','blue')
+        for x in [.317,.92]:
+            box((x,-1.203,h-.059),(.087,.137,.191),'iron')
 
 def rifle(k):
     h=[.747,1.899,.389][k]
@@ -256,7 +273,7 @@ def rifle(k):
     box((-.641,-.087,h+.071),(1.742,.621,.07),'canvas',.029,(0,0,-.144))
     _roll(-1.378,.027,h+.078,pi*.454)
     _chest(-1.079,.878,h,-.094,'green' if k!=1 else 'blue')
-    _chest(-1.114,-.902,h,.074,'oxide')
+    _chest(-1.114,-.902,h,.074,'blue')
     for i in range(2):
         bag(.597,-.227,h+.143+i*.21,pi*.485+i*.161,rng)
     for i in range(2):
@@ -282,7 +299,7 @@ def rifle(k):
             bag(-1.104,-1.408,.129,-.046,rng)
             bag(-.132,-1.43,.127,.125,rng)
             bag(-.508,-1.351,.349,.046,rng)
-            sheet(-1.551,.389,h+.442,1.378,.823,'oxide',pi/2)
+            sheet(-1.551,.389,h+.442,1.378,.823,'valve',pi/2)
     else:
         # The continuous striped edge is visible with the camera above the model.
         for x in [-1.332,-.089,1.377]:

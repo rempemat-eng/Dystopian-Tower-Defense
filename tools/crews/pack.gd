@@ -47,7 +47,7 @@ func _rim(mesh:ArrayMesh,yaw:float)->PackedVector3Array:
 	rim.append_array(support)
 	return rim
 
-func load_part(spec: Dictionary, scale:float, portrait:bool) -> ArrayMesh:
+func load_part(spec: Dictionary, scale:float, portrait:bool,crew:String,k:int,fixed:bool) -> ArrayMesh:
 	var data:=FileAccess.get_file_as_bytes(folder.path_join(spec.file)).to_float32_array()
 	assert(data.size()>0 and data.size()==int(spec.tri)*3*STRIDE)
 	var st:=SurfaceTool.new()
@@ -60,6 +60,7 @@ func load_part(spec: Dictionary, scale:float, portrait:bool) -> ArrayMesh:
 	st.index()
 	st.optimize_indices_for_cache()
 	var result:=st.commit()
+	if fixed:result=preload("res://tools/crews/braces.gd").new().fit(result,crew,k,scale,portrait)
 	if portrait:result.set_meta("portrait_vertices",_rim(result,spec.yaw))
 	nfaces+=result.surface_get_array_index_len(0)/3
 	return result
@@ -94,7 +95,7 @@ func _initialize():
 					var origin:=Vector3(spec.origin[0],spec.origin[1],spec.origin[2])*scale
 					if not pieces.has(part):pieces[part]={"at":origin,"yaw":spec.yaw,"size":scale}
 					else:assert(pieces[part].at.is_equal_approx(origin))
-					pieces[part]["full" if layer==0 else "small"]=load_part(spec,scale,layer==0)
+					pieces[part]["full" if layer==0 else "small"]=load_part(spec,scale,layer==0,type,k,part=="Plinth")
 				stats.append(nfaces)
 			print(key," ",stats,"  scale ",scale,"  radius ",radius*scale)
 			catalog[key]=pieces

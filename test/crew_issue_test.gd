@@ -1,0 +1,65 @@
+extends SceneTree
+## Read the actual issued plinths, independent of Blender. The placement
+## and atlas tests check clearances. Here we check the details that distinguish
+## the nearest three silhouettes and the previously unsupported offcuts.
+const Depot:=preload("res://src/depots.gd")
+var checks:=0
+var failures:=0
+
+func check(ok:bool,why:String):
+	checks+=1
+	if not ok:
+		push_error(why)
+		failures+=1
+
+func inspect(type:String,k:int,plinth:Dictionary,full:bool):
+	var mesh:ArrayMesh=plinth.full if full else plinth.small
+	var data:=mesh.surface_get_arrays(0)
+	var vs:PackedVector3Array=data[Mesh.ARRAY_VERTEX]
+	var tags:PackedVector2Array=data[Mesh.ARRAY_TEX_UV2]
+	var paint:PackedColorArray=data[Mesh.ARRAY_COLOR]
+	var stock:=0
+	var stamp:="%s/%d/%s"%[type,k,"High" if full else "Low"]
+	for i in vs.size():
+		var p:=Vector3(vs[i].x,-vs[i].z,vs[i].y)/float(plinth.size)
+		var grain:=int(tags[i].x)
+		var c:=paint[i]
+		match type:
+			"repeater":
+				if grain==6 and p.z<.67 and p.x>.67:stock+=1
+			"pitch":
+				if grain==3 and p.x<-.58 and p.z>1.36 and c.r>.29 and c.g>.138 and c.g<.35 and c.b<.08:stock+=1
+			"sight":
+				# The low blind trades the awning for an open sky.
+				if k==4:
+					if grain==3 and p.x<-.71 and p.y<-.6 and c.b>c.r:stock+=1
+				elif grain==6 and p.z>1.52 and c.b>c.r:stock+=1
+			"mortar":
+				if k==4:
+					if grain==1 and p.x<-.61 and absf(p.z-.795)<.052:stock+=1
+				elif grain==4 and p.y< -1.55 and p.z<.431:stock+=1
+			"rack":
+				if grain==4 and absf(p.z-.85)<.06 and absf(absf(p.x)-.513)<.053:stock+=1
+			"flak":
+				if k==1:
+					if grain==1 and p.y< -1. and p.z<.081:stock+=1
+				elif k==4:
+					if grain==4 and p.x>1.15 and p.z>.86 and p.z<1.49:stock+=1
+				else:return
+			"comb":
+				if grain==1 and p.y>.05 and p.x<.16 and p.z<.016:stock+=1
+			"winch":
+				if grain==4 and p.x<-.922 and p.y<-.5 and absf(p.z-.461)<.089:stock+=1
+			"standpipe":
+				if grain==2 and p.x<-.41 and p.y<-.87 and p.z<.016:stock+=1
+			"watch":
+				if grain==4 and absf(p.y)<.41 and absf(p.x)<.708 and p.z<.018:stock+=1
+	check(stock>=3,stamp+" missing crew hardware ("+str(stock)+" samples)")
+
+func _initialize():
+	var stock=Depot.new()
+	for type in ["repeater","pitch","sight","mortar","rack","flak","comb","winch","standpipe","watch"]:
+		for k in 5:
+			for detail in [true,false]:inspect(type,k,stock.catalog[type+str(k)].Plinth,detail)
+	print("Issue stock / ",checks," checks / ",failures," failures")
+	quit(int(failures>0))

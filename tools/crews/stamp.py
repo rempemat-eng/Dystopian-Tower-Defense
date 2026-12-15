@@ -104,7 +104,7 @@ def additions(t,b):
                 beam((-.617,a*.697,1.25),(-.628,a*.697,1.896),.092,.121,'iron')
             box((-.606,.591,1.558),(1.12,.713,.387),'wood')
             box((-.638,.557,1.809),(1.124,.79,.118),'pine')
-            works.sheet(.482,-.913,1.717,.947,.781,'oxide')
+            works.sheet(.482,-1.078,1.716,.947,.763,'oxide')
             watch._seat(-.717,.521,1.853,'iron')
         else:
             p=Vector((-.536,-.333,.952))
@@ -116,7 +116,7 @@ def additions(t,b):
             for ob in root[n:]:
                 ob['part']='Drum'
             s.shift=True
-            works.sheet(.597,-1.,1.67,.744,.751,'oxide')
+            works.sheet(.597,-1.078,1.69,.744,.714,'oxide')
     elif t=='sight':
         if b:
             beam((-1.512,-.622,1.201),(1.741,-.989,1.201),.141,.121,'teal')
@@ -252,9 +252,9 @@ CLASSES={key:i for i,keys in enumerate([
     'concrete mud stone rock silt dust dirt',
     'canvas sack cloth leather straw twine grass', 'lamp amber water'
 ]) for key in keys.split()}
-# The study paints three individual surfaces with literal swatches
-# instead of the named stock: faded sacks, a chart and a lens catchlight.
-CLASSES.update({'#c2ad87':6,'#d1c097':6,'#8cbdb3':7})
+# Some surfaces use a literal swatch instead of named stock. Keep
+# the enamel drum and faded awnings in the correct finish family.
+CLASSES.update({'#44616b':6,'#697f81':6,'#a67432':3,'#c2ad87':6,'#d1c097':6,'#8cbdb3':7})
 
 def surface(ob,part):
     key=ob.data.materials[0].name.split('•')[-1].strip()

@@ -111,6 +111,29 @@ def _deck(k,h,sky=False):
         box((s*(w+.021),0,h-.046),(.077,2*d+.056,.114),'iron')
     _steps(-w+.41,-d-.109,h,sky)
     _tin((.258,-.46,.009),'green' if sky else 'teal')
+    if not sky:
+        # A salvage sill and canvas cheeks give the gate crew a low,
+        # warm foot. Keep the left face free for the access ladder.
+        corner=Random(810+k)
+        box((.917,-.35,.058),(.672,1.224,.126),'timber',.021)
+        box((.293,-.818,.058),(.933,.438,.126),'timber',.018)
+        for i in range(2):
+            bag(.947,-.332,.263+.222*i,1.572+.092*i,corner)
+        if k!=2:bag(.307,-.887,.263,-.063,corner)
+        # The service loop was suspended between the trestles.
+        beam((w-.121,-.068,h-.189),(w-.121,-.068,h*.47+.242),.062,.074,'iron')
+        box((w-.121,-.082,h*.47+.242),(.092,.217,.058),'edge',.006)
+        if k:
+            # Tie both sheet edges into the existing beam instead of
+            # leaving the lower corners hanging on a diagonal.
+            for y in [-.482,.663]:
+                beam((w-.071,y,h-.128),(w-.071,y,h*.215),.088,.095,'timber')
+            for x in [-.073,.976]:
+                beam((x,-d+.095,h-.141),(x,-d+.095,h*.219),.064,.097,'wood')
+        else:
+            box((.419,-d+.012,h-.149),(.956,.191,.267),'wood')
+            for x in [.107,.68]:
+                box((x,-d-.014,h-.052),(.068,.067,.241),'iron')
     # A loop of orange extension cable peeks out of the shade.
     for j in range(3):
         ring((w-.121,-.034-j*.038,h*.47),_Y,.24+.008*j,.019,'copper',21)

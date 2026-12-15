@@ -123,13 +123,31 @@ def _deck(h,k):
     for i in range(15):
         x=(i-7)*.18-.085
         box((x,0,h-.057),(.177,depth*2+rng.uniform(.0,.137),.116),rng.choice(['wood','timber','wood','pine']),.009,(0,rng.uniform(-.022,.021),rng.uniform(-.012,.012)))
-    _steps(-.881,-depth-.051,h)
+    # The western stair used to open straight into the second tank.
+    # Keep the operator's walk on the clear side of the catch pan.
+    group(lambda:_steps(0.,0.,h),(1.266,-.429,0),pi/2)
+    # Enclose the timber staging with the folded steel drip cabinet
+    # and low return sump of a retired pavement cart.
+    box((-.091,0,.217),(2.519,depth*1.766,.229),'iron',.039)
+    box((-.815,0,h*.514),(.773,depth*1.691,h-.389),'valve',.027)
+    for side in [-1,1]:
+        x=-.611+side*.413
+        box((x,-depth+.059,h*.483),(.794,.112,h-.35),'blue',.036)
+        box((x,-depth-.004,h*.475),(.66,.039,h-.512),'valve',.009)
+        box((x+.223*side,-depth-.031,h*.526),(.032,.066,.209),'edge',.006)
+        for k_ in range(3):
+            box((x,-depth-.033,.327+.073*k_),(.338,.064,.037),'iron',.004,(.144,0.,0.))
+    for j in [-1,1]:
+        box((.88,.503*j,h*.522),(.146,.735,h-.418),'blue',.018)
+        box((.964,.503*j,h*.503),(.049,.549,h-.541),'steel',.011)
+    box((-.063,-depth+.023,.207),(2.591,.126,.11),'iron',.014)
+    box((-.989,-depth+.011,.233),(.517,.131,.071),'ochre',.009)
     # A narrow salvage panel fills only one bay.
     box((.294,-depth+.125,h*.509),(1.053,.046,h-.429),'char')
     for j in range(10):
         x=-.188+j*.109
         box((x,-depth+.081,h*.509),(.102,.042,h-.466),rng.choice(['steel','rust','iron','oxide']),.008,(0,.019,.035))
-    _badge(.283,-depth-.041,h-.337,'DP  P-02','oxide')
+    _badge(.399,-depth-.071,h-.334,'DP  P-02','ochre')
     for t in (-1.341,-.134,1.111):
         cyl((t,depth-.069,h),(t,depth-.069,h+.849),.031,'iron',10)
     for z in [.413,.819]:
@@ -150,9 +168,10 @@ def _deck(h,k):
 def _pot(c,h,r,seed):
     c=Vector(c)
     top=c+Z*h
-    cyl(c,top,r,'oxide',36,.031)
+    cyl(c,top,r,'#a67432',36,.031)
     _worn(c,top,r,seed)
-    ball(top,(r,r,r*.533),'red',n=36)
+    ball(top,(r,r,r*.533),'ochre',n=36)
+    cyl(c+Z*h*.736,c+Z*h*.805,r+.006,'cream',28,.003)
     for t in [.042,.279,.852,.982]:
         at=c+Z*h*t
         cyl(at-Z*.037,at+Z*.037,r+.019,'iron' if t<.97 else 'rust',36)
@@ -160,13 +179,14 @@ def _pot(c,h,r,seed):
     ring(top+Z*r*.469,Z,r*.449,.034,'iron')
     cyl(top+Z*r*.435,top+Z*r*.549,r*.387,'steel',24)
     _bolts(top+Z*r*.551,Z,r*.318,7,'iron',.019)
-    # Old depot stencil cut into the broad red enamel.
+    # Old depot stencil cut into the broad amber enamel.
     p=c-Y*(r+.005)+Z*h*.561
     label('02',p,.283,'cream')
     for z in [-.163,.163]:
         box(p+Z*z,(.187,.009,.021),'cream',.002)
-    for x in [-.315,.315]:
-        beam(c+X*x+Z*.211,c+X*x*1.49+Z*.043,.087,.136,'iron')
+    for side in [-1,1]:
+        x=r*.67*side
+        beam(c+X*x+Z*.211,c+X*x*1.56+Z*.043,.087,.136,'iron')
 
 def _shroud(root,axis,r,span,spotted):
     d,u,v=_frame(axis)
@@ -277,8 +297,10 @@ def fire(k=0):
     ball(loc-Y*.06,(.068,.021,.073),'lamp')
     beam(loc-X*.11-Y*.081,loc+X*.11-Y*.081,.009,.017,'iron')
     # Apron of tar-stained steel, hammered over the old timber bay.
+    for y in [-.658,-.235]:
+        box((.788,y,h+.011),(.663,.076,.044),'steel',.005)
     for i in range(5):
-        p=Vector((.546+.121*i,-.443,h+.034))
+        p=Vector((.546+.121*i,-.443,h+.044))
         box(p,(.096,.631,.032),'iron',.003)
 
 
