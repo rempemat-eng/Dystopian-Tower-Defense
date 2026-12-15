@@ -9,6 +9,27 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from logic_frames import png, require, SIZE, VIEWS, PLAY, unique_keys
 
 
+def check_traffic(state, actors):
+    # A true "heavy" flag alone does not prove that the local machine made
+    # the photograph. Require its projected origin and every firing post.
+    site = state["map"]
+    machines = {"canal": "boss", "mill": "press", "dock": "shop", "thaw": "boiler"}
+    vehicles = {"bike", "buggy", "hauler", "scrapper", "crawler", "chain", "dray",
+                "service", "sling", "flush", *machines.values()}
+    names = [name.split() for name in actors]
+    require(all(len(row) == 2 and row[1].isdigit() for row in names), "Bad model identifier")
+    require(sum(job == machines[site] for job, _ in names) == 1, "Local final missing")
+    traffic = sum(job in vehicles for job, _ in names)
+    counts = state["occupied"]
+    # The outer cells can show part of an incoming cab before its centre
+    # crosses the ±26 m survey boundary. Only those cells can explain extras.
+    fringe = sum(key.split()[0] in vehicles and cell[1:] in ("1", "16") for key, cell in actors.items())
+    require(len(counts) == 3 and sum(counts) == state["road_users"], "Road count mismatch")
+    require(traffic - fringe <= sum(counts) <= traffic, "Ground vehicles missing from Fit")
+    posts = {int(i) for job, i in names if job not in vehicles and job != "kite"}
+    require(len(posts) >= 4 and posts.issuperset(state["shooters"]), "Firing post missing")
+
+
 def verify(directory):
     meta = json.loads((directory / "Frame.json").read_text(), object_pairs_hook=unique_keys)
     state, views = meta["simulation"], meta["views"]
@@ -20,6 +41,7 @@ def verify(directory):
     require(state["heavy"] and state["wave"] == 10 and state["tick"] % 3 == 0, "Expected a final machine on duty")
     require(abs(state["tick"] / 60 - state["seconds"]) < .001, "Clock drift")
     require(len(list(directory.glob("*.png"))) == 10, "Missing or stale PNGs")
+    check_traffic(state, views["Fit"]["actors"])
     known, pixels = set(), set()
     for name, (right, south) in VIEWS.items():
         view = views[name]
