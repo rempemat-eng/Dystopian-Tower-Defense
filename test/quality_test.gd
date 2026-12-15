@@ -38,6 +38,27 @@ func run():
 	q.configure(2,false)
 	for f in 200:q.sample(now+f*33000,true)
 	check(q.tier==2,"Manual setting")
+	# A renderer can miss the whole one-second measurement window.
+	# Ignore one stall, but don't leave a struggling device stuck on High.
+	q.configure(2,true)
+	q.sample(now,true)
+	for dt in [1350000,16667,2100000,2200000]:
+		now+=dt
+		check(not q.sample(now,true),"One stall or a short pair cannot demote")
+	q.sample(now,false)
+	for dt in [2000000,2000000,2000000,18000000,1100000,2200000]:
+		now+=dt
+		check(not q.sample(now,true),"A pause or sleep breaks a chain of stalls")
+	now+=1700000
+	check(q.sample(now,true) and q.tier==1,"Three consecutive stalled frames step down once")
+	for i in 4:
+		now+=1500000
+		check(q.sample(now,true)==(i==3),"A fresh window is required after each drop")
+	check(q.tier==0,"Persistent stalls can reach Low")
+	q.configure(2,false)
+	for i in 8:
+		now+=1500000
+		check(not q.sample(now,true) and q.tier==2,"Stalls cannot override manual quality")
 	var app=preload("res://main.tscn").instantiate()
 	app.profile_path="user://quality-test-%s.json"%OS.get_process_id()
 	root.add_child(app)
