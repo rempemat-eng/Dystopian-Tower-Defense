@@ -29,8 +29,8 @@
   "tilt": 35,
   "views": {
     "Fit": {
-      "Fit-Clear.png": "9946061f22d280702cd8ab3f9a496d656a51fb1cb9128a0ce806b24d697d21b8",
-      "Fit-HUD.png": "de1397b268382030a33bb94e7254cebdaf6c484c6dfca97031c289269410b814",
+      "Fit-Clear.png": "04caab619ce6066c93542fd0acfbc06ea17297afbb90b8c0552bded31bf3c003",
+      "Fit-HUD.png": "40cea29c95bacd151476b9c6e5527f1ec619b2572193ed89d1ca0d7882799f82",
       "actors": {
         "bike 183": "E10",
         "buggy 181": "D9",
@@ -56,8 +56,8 @@
       ]
     },
     "NE": {
-      "NE-Clear.png": "2329a1850c9fad40ac904e77f5ba4fd25fbdcf2532dc6d43ca11709dee584c4b",
-      "NE-HUD.png": "f873cf6395f03e095bc8732634b003b8be5b0a033c659c741c09abc0e3de4756",
+      "NE-Clear.png": "a7bbec2e622ee5482fbebb32b11a00a7509858e0dfa58c610a28063526c1ffa5",
+      "NE-HUD.png": "6e14967275a95573491313f892ad2f61c603d02d6d4705131cea252b5fa8c244",
       "actors": {
         "bike 183": "F5",
         "buggy 181": "E4",
@@ -102,8 +102,8 @@
       ]
     },
     "SE": {
-      "SE-Clear.png": "49659b4166c051436ec31559d0ef6bc458073ced08048dc6556a1d9c4bd57699",
-      "SE-HUD.png": "77aca2487f88f91178fe430fe9f2b82a3af1c94573a7da66938d21b3886f2fd1",
+      "SE-Clear.png": "955dfa79f4572a482a4ad576de9df6e4d62eb1195016771ccfc22b87887013b8",
+      "SE-HUD.png": "56449d2e89f453a15403524e20c4230c8a26f6b0bdf3ded389bfd34b3b823723",
       "actors": {
         "bike 183": "D5",
         "buggy 181": "C4",
