@@ -14,7 +14,7 @@ The campaign still has its own Buggy, Toll collector, waves and vehicles. A tria
 | Auger · 3 | Goes underground in the marked gallery | Cover the far end |
 | Bowser · 3 | Crushes loose wrecks | Take exposed scrap early |
 | Road boss · 4 | A two-second signal lets one following Breaker try a shoulder pass on one of three wide stretches | Stop or wet the flag car, or occupy the shoulder |
-| Last Draw · 20 → 12 → 4 | The rear tank and cab can take damage separately. Each lost tank cuts the draw by eight and leaves a salvageable load | Strongest favours the cab. Last can cut down a load before arrival |
+| Last Draw · 20 → 12 → 4 | The rear tank and cab can take damage separately. Each lost tank cuts the draw by eight and leaves a salvageable load | Use the rear target to cut the loss. Stopping the cab drops every attached tank |
 
 The original Glider still crosses the Pass. Leave room for a crew that can reach it. The Road boss cannot send two escorts or hand an order to a new car halfway through a call. A dropped tank is a wreck, never a second bounty or a new arrival.
 

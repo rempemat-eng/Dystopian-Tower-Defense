@@ -5,7 +5,7 @@ extends "res://src/rules/pass_traffic.gd"
 const STROKE:=1.
 const FLAG_SECONDS:=2.
 const MERGE_LENGTH:=1.5
-const ESCORT_OFFSET:=.90
+const ESCORT_OFFSET:=.95
 var laybys:Array[Vector2]=[]
 var bend:=PackedFloat32Array()
 var inside:=PackedFloat32Array()
@@ -59,6 +59,9 @@ func _right_of_way(g):
 # Store a pulse of extra travel, never a new position. Spend it on this
 # leader only. A queue, closed crossing or wet lane can absorb the pulse.
 func _buffer(g,rear:Dictionary,lead:Dictionary):
+	# The western holding lane lies beyond the last legal Spillway aim.
+	# Keep the first shove available until the player can see and wet it.
+	if rear.x<g.VISIBLE_FROM:return
 	if rear.get("spent",false):return
 	if not rear.compression:
 		rear.spent=true

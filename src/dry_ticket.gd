@@ -67,9 +67,12 @@ func press(app,key:String)->bool:
 
 # Ledger silhouettes. Buffer, pennant and twin tanks stay distinct even
 # when the top bar has only 20 logical pixels for the portrait.
+static func bespoke(spec:Dictionary)->bool:
+	return spec.has("trial") and spec.type in ["breaker","chief","boss"]
+
 static func ink(h,spec:Dictionary,p:Vector2,span:int,opacity:=1.):
 	var type:String=spec.type
-	if type not in ["breaker","chief","boss"]:
+	if not bespoke(spec):
 		h._register_icon(h.vehicle_slot(spec)+5,p,span,opacity)
 		return
 	var steel:Color=h.IVORY

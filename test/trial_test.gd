@@ -60,6 +60,14 @@ func roster():
 
 func buffer():
 	var g:=empty()
+	var unseen:=add(g,"s",2.9)
+	var waiting:=add(g,"r",1.3)
+	g._slow(unseen,.65,4.)
+	g.step(.5)
+	check(waiting.x<g.VISIBLE_FROM and waiting.compression==0. and not waiting.get("spent",false),"Entry is too early to start a counter")
+	g.step(.95)
+	check(waiting.x>=g.VISIBLE_FROM and waiting.compression>0. and waiting.compression<.6,"Player gets a full reaction window inside the gate")
+	g=empty()
 	var lead:=add(g,"s",11.)
 	var rear:=add(g,"r",11.-g._gap(g.convoy.s,g.convoy.r))
 	g._slow(lead,.65,4.)

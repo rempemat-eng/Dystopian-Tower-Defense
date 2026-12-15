@@ -191,3 +191,8 @@ func _effects_step():
 	_expose()
 	super._effects_step()
 	_stow()
+
+func run_summary()->Dictionary:
+	var receipt:=super.run_summary()
+	receipt.stars=0
+	return receipt

@@ -18,7 +18,7 @@ func snap(id:String,at:Vector2,zoom:=PLAY):
 	app._process(0.)
 	app.overlay._process(0.)
 	if not dry:
-		for _i in 2:await process_frame
+		await process_frame
 		await RenderingServer.frame_post_draw
 		var frame:=root.get_texture().get_image()
 		if frame.get_size()!=Vector2i(1920,1080) or app.rigs.size!=frame.get_size():error("Wrong viewport")
@@ -64,6 +64,10 @@ func run():
 	pilot.g=app.game
 	var g=pilot.g
 	if not g.has_method("is_field_trial"):error("Trial was not launched")
+	await snap("Order",Vector2(-8.85,.75))
+	app.action("help")
+	await snap("Counters",Vector2(-8.85,.75))
+	app.action("resume")
 	for wave in range(1,11):
 		pilot.prepare()
 		if g.wave!=wave or not g.start_wave():
@@ -73,7 +77,7 @@ func run():
 			pilot.act()
 			# Real 60 Hz simulation. Show 20 Hz poses for the features
 			# being photographed. Keep every pilot action on its own tick.
-			var detailed:bool=(wave==6 and not seen.has("Escort")) or (wave==10 and not seen.has("OneLoad") and not g.tractor.is_empty())
+			var detailed:bool=(wave==6 and (not seen.has("Escort") or not seen.has("Buffer"))) or (wave==10 and not seen.has("OneLoad") and not g.tractor.is_empty())
 			if detailed:
 				app.clock=pilot.elapsed
 				for step in 5:
@@ -101,7 +105,7 @@ func run():
 		clear_wrecks(pilot)
 		print("Completed ",wave," ",g.phase," ",g.water,"/",g.scrap)
 		if g.phase!="build":break
-	if not seen.has("LastDraw") or g.phase not in ["won","lost"]:error("Incomplete trial")
+	if taken!=7 or not seen.has("LastDraw") or g.phase not in ["won","lost"]:error("Incomplete trial")
 	print("Dry fleet ",ran.keys(),"  frames ",taken)
 	app.sound._music.stop()
 	quit(int(failed))

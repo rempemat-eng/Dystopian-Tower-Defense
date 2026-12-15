@@ -86,7 +86,7 @@ func queue_pairs():
 					g._position(truck)
 					closest=minf(closest,gap(rider,truck))
 		print("Passing ",rider.type," minimum ",snappedf(closest,.001)," m")
-		check(closest>0.,rider.type+" clears a vehicle alongside it")
+		check(closest>.035,rider.type+" clears a vehicle alongside it")
 
 func convoy():
 	var g:=Trial.new()

@@ -81,6 +81,15 @@ func run():
 	check(app.game.mode==2 and app.game.water==15 and "rack" in app.game.loadout and not app.lesson and app.modal=="","Actual trial order and mode")
 	check(app.DryTicket.active(app.game) and app.profile.checkpoint==hold and not app.profile.save_run(app.game),"No trial checkpoint can replace campaign")
 	app.overlay.snap_counters()
+	for stop in 4:
+		var stock=preload("res://src/game.gd").new(stop)
+		check(not app.DryTicket.bespoke(stock.convoy.X),"Keep original final threat "+str(stop))
+	for key in ["r","o","X"]:
+		check(app.DryTicket.bespoke(app.game.convoy[key]),"Distinct trial portrait "+key)
+	check("Field guide" not in app.overlay.help_hint(0,true),"Trial key legend")
+	app.game.tractor={"damage":12,"tanks":1}
+	check(app.overlay.arrival_load(app.game.convoy.X)==12 and "Takes 12" in app.overlay.vehicle_hint(app.game.convoy.keys().find("X")),"One detached tank changes both hints")
+	app.game.tractor={}
 	await draw("Order")
 	app.action("help")
 	await draw("Counters")
@@ -102,6 +111,7 @@ func run():
 		app.game.wave=10
 		app.game.water=0 if phase=="lost" else 12
 		app._close_shift()
+		check(not app.game.run_summary().stars,"No trial stars")
 		await draw()
 		check(not app.profile.finish(app.game) and app.profile.total_stars()==0 and app.profile.checkpoint==hold,"No accidental trial awards on "+phase)
 		app.action("restart")

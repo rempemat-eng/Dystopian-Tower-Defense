@@ -571,7 +571,11 @@ func _preview():
 	var x:=1273-58-group.length()*pitch
 	_enamel(Rect2(x,50,1273-x,30),BASE)
 	label(x+9,71,"NEXT",15,GOLD,-1,heavy)
-	for i in group.length(): portrait(vehicle_slot(game.convoy[group[i]]),x+52+pitch*i,65-pitch/2,pitch)
+	for i in group.length():
+		var spec:Dictionary=game.convoy[group[i]]
+		var start:=x+52+pitch*i
+		if Dry.bespoke(spec):Dry.ink(self,spec,Vector2(start+pitch*.5,65),pitch)
+		else:portrait(vehicle_slot(spec),start,65-pitch/2,pitch)
 	_space()
 
 # Highlight the largest new demand on the defence. Compare dispatches,
@@ -1265,6 +1269,10 @@ func unclaimed_value() -> int:
 	for w in game.wrecks: total+=w.value
 	return total
 
+func arrival_load(spec:Dictionary)->int:
+	if spec.get("trial","")=="train" and game.tractor:return game.tractor.damage
+	return spec.damage
+
 func vehicle_hint(id:int)->String:
 	# Rebuilds exchange a flatbed for a Buggy mid-wave. The dispatch
 	# sheet is no longer an upper bound for a live vehicle count.
@@ -1272,7 +1280,7 @@ func vehicle_hint(id:int)->String:
 	var wave:Dictionary=game.dispatch()
 	if spec.get("trial","")=="train" and game.tractor:
 		var cab:Dictionary=game.tractor
-		return "Last Draw   /   %d HP cab   /   %d tanks   /   Takes %d water   •   Strongest favours the cab."%[ceili(cab.hp),cab.tanks,cab.damage]
+		return "Last Draw   /   %s   /   Takes %d water   •   %s"%[["Cab only","1 tank","2 tanks"][cab.tanks],cab.damage,"Stop the cab." if cab.tanks==0 else "Each dropped tank saves 8 water."]
 	if game.phase=="build":
 		return "%s    /    %d inbound    /    %d HP    /    %s      •      %s"%[vehicle_name(spec),lineup_counts()[spec.type],roundi(spec.hp*wave.scale),gate_terms(spec,game.water,game.reserve_id),behavior(id)]
 	return "%s    /    %d left    /    %d HP    /    %s      •      %s"%[vehicle_name(spec),lineup_counts()[spec.type],roundi(spec.hp*wave.scale),gate_terms(spec,game.water,game.reserve_id),behavior(id)]
@@ -1340,7 +1348,7 @@ func hint():
 	elif key=="pause":
 		msg="P    /    Pause and settings"
 	elif key=="help":
-		msg=help_hint(app.prefs.tilt)
+		msg=help_hint(app.prefs.tilt,Dry.active(game))
 	elif key=="reel":
 		msg="R    /    Quick winch    •    1 s for up to 18 scrap. Click first for full value." if game.fitting==4 else "R    /    Reel in one loose wreck in 2.25 s. Pickers interrupt. Click early to beat a crush."
 	elif key=="surge":
@@ -1414,7 +1422,7 @@ func hint():
 	elif app.duration>0:
 		msg=app.notice
 		tint=GOLD
-	elif game.mode==2 and game.inspection() and game.charged and app.selected<0:
+	elif not Dry.active(game) and game.mode==2 and game.inspection() and game.charged and app.selected<0:
 		msg="Drought    /    Spill on the first boss warning to prevent %d extra plates."%Game.DROUGHT_PLATES
 	elif game.phase=="build" and game.wave==1 and game.towers.size()<=1 and app.selected<0:
 		var order:="Drag a crew onto open ground."
@@ -1521,8 +1529,8 @@ func field_notes() -> Array:
 		ROAD_NOTES[game.map.id]]
 	if Dry.active(game):
 		brief=["THE DRY ROAD","Ten waves. Protect the water depot.",
-			"Last Draw takes 4 plus 8 per tank. Strongest",
-			"targets the cab. A shed tank leaves scrap."]
+			"Last Draw takes 4 plus 8 per tank. Hit the",
+			"rear tank to cut the loss. Stop the cab to drop all."]
 	if game.reserve_id=="fuel":
 		brief[2]="Spend fuel to pump seawater. Keep one drum at the berth."
 	if game.overtime:
@@ -1535,7 +1543,7 @@ func field_notes() -> Array:
 			"signals slow immunity. Hover to check the limit."],
 		["SALVAGE","Wrecks start at %d. Light traffic adds 6 on the"%Game.WRECK_BASE,
 			"first two, then 3 up to %d. Heavies crush them."%Game.WRECK_CAP,
-			"The next wave or the end of the run clears it."],
+			"A win banks loose Last Draw tanks." if Dry.active(game) else "The next wave or the end of the run clears it."],
 		["SPILLWAY    /    B","Click the road once per wave to cut cables",
 			"and slow ground traffic 70%% in %s m for %s s."%[game.spill_radius(false),game.spill_seconds(false)],
 			"Aim at blue grates for %s m and %s s."%[game.spill_radius(true),game.spill_seconds(true)]],
@@ -1567,7 +1575,8 @@ func guide_behavior(index:int)->String:
 const TILTS:=["STANDARD   35°","OVERHEAD   48°","LOW   29°"]
 const CAMERA_KEYS:="Pan   /   Arrows, middle drag or two-finger scroll     Zoom   /   + −, wheel or pinch     K   /   Tilt     Home or 0   /   Whole map"
 
-static func help_hint(tilt:int)->String:
+static func help_hint(tilt:int,trial:=false)->String:
+	if trial:return "H or L    /    Convoy and counters    •    K    /    Cycle camera tilt    "+TILTS[tilt]
 	return "H    /    Quick help    •    L    /    Field guide    •    K    /    Cycle camera tilt    "+TILTS[tilt]
 
 func guide():
@@ -1588,7 +1597,7 @@ func guide():
 		else:portrait(vehicle_slot(spec),196,y,step-1)
 		var heading:=vehicle_name(spec).to_upper()
 		label(270,y+23,heading,19,ICE if spec.type=="kite" else GOLD)
-		label(525,y+23,"-%d "%spec.damage+_stock(),15,SUB,108)
+		label(525,y+23,"-%d "%arrival_load(spec)+_stock(),15,SUB,108)
 		label(270,y+44,note,fit_size(note,book,17,373),PAPER,-1,book)
 		if spec.type=="boss" and step==66: label(270,y+63,"Wrecks refill 4 one-hit plates. Spillway stops rams.",16,SUB,-1,book)
 	var y:=143
