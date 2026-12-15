@@ -11,3 +11,9 @@ The following live Medium frames use the opening orders and receipts from the [p
 ![Pass at the crossing](PassPlay.png)
 
 [See the full Pass at Fit](PassFit.png)
+
+## Limekiln Cut
+
+[Earlier camera](../v1.3/rc/CutPlay.png) · [Full quarry at Fit](CutFit.png)
+
+![The two grades and weighbridge](CutPlay.png)
