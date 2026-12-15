@@ -37,4 +37,4 @@ static func preview(g)->String:
 		if not n:continue
 		var spec:Dictionary=g.convoy[code]
 		labels.append("%d× %s −%d"%[n,spec.get("name",g.LEAK_NAMES.get(spec.type,spec.type)),spec.damage])
-	return "First in    /    "+"     ".join(labels)+"    water each"
+	return "First in    /    "+"     ".join(labels)+"    "+preload("res://src/reserve.gd").unit(g.reserve_id)+" each"

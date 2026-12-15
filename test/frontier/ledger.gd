@@ -1,0 +1,195 @@
+extends "res://src/hud.gd"
+## Same metalwork, manifest, valve, counters, roster and stamped notices as
+## the route. Local control bindings and the six borrowed positions belong
+## to the detached desk. A trial never instantiates the campaign profile.
+var driver
+var _cargo:=""
+var last_hover:={}
+const KEYS:={"speed":KEY_X,"sound":KEY_M,"help":KEY_H,"pause":KEY_P,
+	"spill":KEY_W,"launch":KEY_SPACE,"ledger":KEY_L,"priority":KEY_TAB,
+	"upgrade":KEY_Q,"alternate":KEY_E,"sell":KEY_R,"close":KEY_ESCAPE}
+const SIGNS:={"TOLL":"DREDGE","CHAIN TRACTOR":"CHAIN","LOCK DREDGER":"DREDGE","COVERED DRAY":"DRAY",
+	"BREAKDOWN VAN":"REPAIR","FELT PRESS":"PRESS","PINCH CAB":"PINCH","FELT CARRIER":"FELT",
+	"SERVICE VAN":"SERVICE","TRAVELLING BOILER":"BOILER","SLING CARRIER":"SLING","FLOATING WORKSHOP":"SHOP"}
+const TRADES:={"gang":"Cut","bell":"Relay","sorter":"Peel","block":"Brake","condenser":"Cool","scale":"Weigh"}
+
+func _ready():
+	app=driver
+
+func _unhandled_input(event):
+	driver.command(event)
+
+func _process(delta):
+	if not driver.g or not driver.live:return
+	super._process(delta)
+
+func _draw():
+	if not driver.g:return
+	_visible_plates.clear()
+	controls.clear()
+	game=driver.g
+	last_hover.clear()
+	_space()
+	driver.draw_hud()
+
+func reset_order():
+	_summary_time=0.
+	_loss_left=0.
+	_fatal.clear()
+	snap_counters()
+
+func _register(id:String,r:Rect2)->bool:
+	var hit_=super._register(id,r)
+	_cargo=""
+	if id.begins_with("enemy"):
+		var spec:Dictionary=_convoy[int(id.trim_prefix("enemy"))]
+		_cargo=spec.get("machine",spec.type)
+		if hit_:last_hover=spec
+	elif KEYS.has(id):
+		driver.buttons.append([controls[id],KEYS[id]])
+	elif id in game.tower_types():
+		driver.buttons.append([controls[id],KEY_1+game.tower_types().find(id)])
+	return hit_
+
+func keycap(x,y,key:String):
+	super.keycap(x,y,"W" if key=="B" else key)
+
+func label(x,y,s,size,color=PAPER,width=-1,f=font):
+	if y==40 and width>0 and size==12:
+		s=SIGNS.get(s,s)
+		size=fit_size(s,f,size,width-1)
+	super.label(x,y,s,size,color,width,f)
+
+func _register_icon(cell:int,center:Vector2,span:int,opacity:=1.):
+	if _cargo not in ["chain","dredger","dray","service","press","pinch","carrier","flush","boiler","sling","shop"]:
+		super._register_icon(cell,center,span,opacity)
+		return
+	glyph(_cargo,center,span,opacity)
+
+func glyph(kind:String,p:Vector2,span:float,alpha:=1.):
+	# Deliberately broad cuts. A vehicle stamp is 21 to 36 logical pixels.
+	var ink:=Color(IVORY,alpha)
+	var trim:=Color(GOLD,alpha)
+	var dark:=Color(WELL,alpha)
+	draw_set_transform_matrix(_zone*Transform2D(0,Vector2.ONE*span/32.,0,p.round()))
+	match kind:
+		"gang","sorter","block","bell","scale","condenser":
+			box(-14,10,28,2,ink)
+			match kind:
+				"gang":
+					box(-13,-12,3,23,ink)
+					box(-11,-12,24,3,ink)
+					draw_line(Vector2(-11,-2),Vector2(-1,-10),ink,2,true)
+					draw_line(Vector2(10,-11),Vector2(10,1),trim,1.8,true)
+					draw_arc(Vector2(7,2),3,0,PI,9,trim,2,true)
+					for h in [7,3]:draw_circle(Vector2(-4,3),h,ink if h==7 else dark,true,-1,true)
+				"bell":
+					box(-10,-12,3,22,ink)
+					box(7,-12,3,22,ink)
+					box(-12,-12,24,3,ink)
+					draw_colored_polygon([Vector2(-2,-8),Vector2(2,-8),Vector2(6,3),Vector2(-6,3)],trim)
+					draw_circle(Vector2(0,5),2,trim,true,-1,true)
+				"sorter":
+					for x in [-7,6]:
+						box(x-2,1,4,10,ink)
+						draw_circle(Vector2(x,-2),6,trim,true,-1,true)
+						draw_circle(Vector2(x,-2),2,dark,true,-1,true)
+					draw_polyline([Vector2(-13,-9),Vector2(-1,-9),Vector2(2,5),Vector2(14,5)],ink,2,true)
+				"block","scale":
+					box(-12,5,24,3,trim)
+					box(-10,-4,4,10,ink)
+					draw_circle(Vector2(-8,-6),6,ink,true,-1,true)
+					draw_line(Vector2(-8,-5),Vector2(-5,-9),dark,2,true)
+					if kind=="block":draw_polyline([Vector2(11,4),Vector2(1,-5),Vector2(1,4)],ink,3,true)
+					else:box(-2,-2,15,3,ink)
+				"condenser":
+					for x in [-11,-5,1,7]:box(x,-7,4,15,ink)
+					box(-12,-11,24,2,trim)
+					box(-11,1,22,2,trim)
+		_:
+			box(-14,4,28,3,ink)
+			for x in [-9,9]:draw_circle(Vector2(x,8),3,ink,true,-1,true)
+			slab(Rect2(7,-4,8,7),ink,2)
+			match kind:
+				"pinch":
+					box(-8,-3,10,6,trim)
+					draw_line(Vector2(4,4),Vector2(1,-7),ink,2.4,true)
+				"service","flush":
+					slab(Rect2(-14,-8,19,11),ink,2)
+					box(-6,-7,3,9,dark)
+					box(-9,-4,9,3,dark)
+					box(-7,-12,6,3,trim)
+				"dray","carrier","boiler":
+					slab(Rect2(-14,-7,19,10),ink,3)
+					for x in [-10,0]:box(x,-7,2,10,dark)
+					if kind=="boiler":box(-11,-13,4,7,trim)
+					elif kind=="carrier":box(-13,-11,18,3,trim)
+				"press","chain":
+					for x in [-10,0]:
+						draw_circle(Vector2(x,-2),5,trim,true,-1,true)
+						draw_circle(Vector2(x,-2),2,dark,true,-1,true)
+					if kind=="press":box(-14,-11,19,3,ink)
+				"dredger","sling","shop":
+					draw_polyline([Vector2(-13,3),Vector2(-8,-10),Vector2(10,-10),Vector2(10,-6)],ink,2.4,true)
+					box(-9,-4,13,7,trim)
+					if kind=="shop":box(-4,-14,5,4,trim)
+	draw_set_transform_matrix(_zone)
+
+func _build_card(i:int,key:String,layout:Vector3i):
+	if key in CATALOGUE:
+		super._build_card(i,key,layout)
+		return
+	var spec:Dictionary=game.tower_spec(key)
+	var x:=8+i*layout.x
+	var active:bool=driver.chosen==key
+	var stocked:bool=spec.cost<=game.scrap
+	_key(key,Rect2(x,656,layout.x-4,57),BASE if stocked else INK,active)
+	slab(Rect2(x+3,660,47,47),WELL,4)
+	glyph(key,Vector2(x+27,677),32.)
+	keycap(x+3,692,str(i+1))
+	label(x+54,678,spec.name.to_upper(),fit_size(spec.name.to_upper(),heavy,16,layout.x-63),STAMP if active else CHALK,-1,heavy)
+	var ink:=STAMP if active else GOLD if stocked else ORANGE
+	_cost_mark(x+60,695,ink,stocked,active)
+	label(x+69,701,str(spec.cost),18,ink,-1,heavy)
+	box(x+102,688,1,12,EDGE)
+	label(x+108,700,TRADES.get(key,"Local"),14,STAMP if active else SUB)
+
+func workshop(t:Dictionary):
+	var spec:Dictionary=game.tower_spec(t.type)
+	var index:=CATALOGUE.find(t.type)
+	if index<0:glyph(t.type,Vector2(37,680),42)
+	else:_register_icon(index,Vector2(38,681),42)
+	var title_text:String=spec.name.to_upper()+"    /    L%d"%t.level
+	label(70,671,title_text,fit_size(title_text,heavy,18,177),CHALK,-1,heavy)
+	label(70,687,"%.1f m    •    %.2f/s"%[t.range,t.rate],15,IVORY)
+	if t.type=="comb":label(70,708,strip_state(t),15,GOLD,177)
+	else:
+		_key("priority",Rect2(70,691,174,23),GOLD)
+		label(70,707,"TAB   /   "+t.priority.to_upper(),14,STAMP,174,heavy)
+	var options:Array=game.tower_paths(t.type)
+	for i in 2 if t.level==1 else 1:
+		var side:int=t.branch if t.level>1 else i
+		var path:Dictionary=options[side]
+		var x:=254+289*i
+		var w:=285 if t.level==1 else 574
+		var r:=Rect2(x,654,w,61)
+		var heading:String=(path.cap_name if t.level>1 else path.name).to_upper()
+		var detail:String=path.cap_description if t.level>1 else path.description
+		if t.level<3:
+			_key("alternate" if side else "upgrade",r,IRON if game.scrap>=t.upgrade_cost else BASE)
+			keycap(x+8,662,"E" if side else "Q")
+			var ink:=GOLD if t.upgrade_cost<=game.scrap else ORANGE
+			_cost_mark(x+w-46,671,ink,t.upgrade_cost<=game.scrap)
+			label(x+w-35,677,str(t.upgrade_cost),16,ink,-1,heavy)
+		else:
+			_enamel(r,BASE,4)
+			heading="MAX   /   "+heading
+		label(x+36,677,heading,fit_size(heading,heavy,17,w-99),PAPER,-1,heavy)
+		label(x+10,699,detail,fit_size(detail,font,17,w-20),SUB)
+	_key("sell",Rect2(836,654,90,27),RUST)
+	label(836,673,"R   +%d"%t.refund,16,CHALK,90,heavy)
+	_key("close",Rect2(836,686,90,28),IRON)
+	label(836,705,"ESC   BACK",15,CHALK,90)
+
+func spill_status()->String:
+	return "DRY SHIFT" if game.challenge else super.spill_status()

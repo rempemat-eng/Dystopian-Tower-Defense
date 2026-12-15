@@ -30,10 +30,25 @@ class Stage extends "res://src/line_rigs.gd":
 		receiving.visible=false
 		world.add_child(receiving)
 
-class Board extends Node2D:
-	var driver
-	func _draw():driver.draw_hud()
-	func _unhandled_input(event):driver.command(event)
+const Board=preload("res://test/frontier/ledger.gd")
+const Reserve=preload("res://src/reserve.gd")
+var tutor:=preload("res://src/lesson.gd").new()
+var prefs:={"scale":100,"safe":false}
+var speed:int:
+	get:return pace
+var spilling:bool:
+	get:return chosen=="spill"
+var modal:String:
+	get:return g.phase if g and g.phase in ["won","lost"] else ("pause" if hold else "help" if guide else "")
+var announcement:=0.
+var gross:=0
+var receipt:=0
+
+func unit()->String:return Reserve.unit(g.reserve_id)
+
+func earned()->int:
+	var book:=g.ledger
+	return book.bounty+book.salvage+book.tags+book.waves
 
 var air=preload("res://test/frontier/works_fx.gd").new()
 var game:Game:
@@ -83,7 +98,7 @@ func _initialize():
 	var args:=OS.get_cmdline_user_args()
 	if not args.is_empty():
 		folder=args[0]
-		if args.size()==5 and args[1]=="--grid":grid=args
+		if args.size()>=5 and args[1]=="--grid":grid=args
 		root.unfocusable=true
 	call_deferred("_boot")
 
@@ -101,6 +116,8 @@ func _boot():
 	root.add_child(curtain)
 	root.add_child(air)
 	board.driver=self
+	tutor.hide()
+	board.add_child(tutor)
 	root.add_child(board)
 	root.size_changed.connect(_size)
 	_size()
@@ -116,6 +133,16 @@ func _boot():
 				push_error("Incomplete exposure")
 				quit(1)
 				return
+			if "--angles" in grid:
+				var prior:=folder
+				folder=prior+"-tilts"
+				if DirAccess.make_dir_recursive_absolute(folder)!=OK:quit(1);return
+				for setting in [0,1,2]:
+					lens.tilt(setting,true)
+					goto((Vector2.ZERO-Map.ORIGIN)/Map.pixels(1.),Map.PLAY_ZOOM)
+					rigs.render_target_update_mode=SubViewport.UPDATE_ONCE
+					await shot(["Standard","Overhead","Low"][setting]+".png",true)
+				folder=prior
 		elif "--back-proof" in OS.get_cmdline_user_args():
 			if not await preload("res://test/frontier/return/photos.gd").run(self):
 				push_error("Missing contract crew")
@@ -138,6 +165,10 @@ func _reset():
 	g=make_game()
 	if back:Duty.commission(g)
 	Books.start(g,contract)
+	announcement=0.
+	receipt=0
+	gross=earned()
+	board.reset_order()
 	if audio:audio.reset_traffic()
 	guide=false
 	last_cue=-1.
@@ -149,6 +180,7 @@ func _reset():
 	chosen=""
 	note=""
 	slips.clear()
+	lens.tilt(tilt,true)
 	lens.reset()
 	goto(Vector2.ZERO,1.)
 	tick(0.)
@@ -175,7 +207,7 @@ func _process(delta:float)->bool:
 	if live:
 		var dt:=minf(delta,.15)
 		var moving:=lens.tilt_step(dt)
-		if lens.advance(dt) or moving:rigs.set_view(lens.zoom,lens.offset)
+		if lens.advance(dt) or moving:rigs.set_view(lens.zoom,lens.offset,lens.tilting())
 		if not hold and not guide and g.phase in ["wave","build"]:tick(dt*pace)
 		elif moving or not lens.offset.is_equal_approx(lens.target_offset):tick(0.)
 		board.queue_redraw()
@@ -185,6 +217,7 @@ func _process(delta:float)->bool:
 
 func tick(dt:float):
 	var old:=g.phase
+	announcement=maxf(0.,announcement-dt/maxi(1,pace))
 	if dt>0.:g.step(dt)
 	elapsed+=dt
 	if old!=g.phase:
@@ -192,7 +225,8 @@ func tick(dt:float):
 	show_step(dt)
 	if old!=g.phase:
 		if g.phase=="build":
-			if last_cue<0. or elapsed-last_cue>1.6:say("Wave %02d clear    /    +%d scrap    ·    V takes any loose wrecks"%[g.wave-1,Game.CLEAR_BONUS])
+			receipt=earned()-gross
+			announcement=1.95
 			sound("clear")
 		else:
 			_cancel()
@@ -217,8 +251,9 @@ func show_step(dt:float):
 			slips.append(ev)
 		if ev.kind=="leak" and ev.get("lost",ev.value):
 			last_cue=elapsed
-			say("%s took %d water    /    %d left"%[ev.get("unit","Raider"),ev.get("lost",ev.value),g.water])
-		if ev.kind=="salvage":say("Salvaged    +%d scrap"%ev.value)
+			board.pressure_loss(ev.get("lost",ev.value),ev.get("unit","Raider"),ev.get("stolen",0))
+			say(board.breach_receipt()+"    /    %d left"%g.water)
+		if ev.kind=="salvage" and (last_cue<0 or elapsed-last_cue>1.1):say("Salvaged    +%d scrap"%ev.value)
 	g.events.clear()
 	rigs.sync(g,elapsed)
 	rigs.scenery.sync_local(g,elapsed)
@@ -291,6 +326,7 @@ func key(code:int):
 			hold=false
 			sound("won")
 		return
+	if code==KEY_N and not g.map.id in Duty.LESSONS:return
 	if code in [KEY_D,KEY_C,KEY_N] and g.phase=="build" and g.wave==1:
 		if g.ledger.spent or g.ledger.sales:
 			say("Pause and restart to change the contract")
@@ -315,22 +351,27 @@ func key(code:int):
 	match code:
 		KEY_SPACE:
 			if g.start_wave():
+				announcement=1.55
+				gross=earned()
 				_cancel()
 				note=""
 				sound("start")
+		KEY_L:
+			say("Scrap    /    Traffic +%d     Marks +%d     Salvage +%d     Waves +%d"%[g.ledger.bounty,g.ledger.tags,g.ledger.salvage,g.ledger.waves])
 		KEY_V:
 			var total:=g.clear_yard()
 			if not total:say("Take loose wrecks between waves")
 		KEY_J:
 			if g.repair():
-				say("Depot refilled    /    +1 water")
+				say("Depot refilled    /    +1 "+unit())
 				sound("build")
-			else:say("No repair window on a four-wave shift" if back else "Repairs available from wave 7 while short of water")
+			else:say("No repair window on a four-wave shift" if back else "Repairs from wave 7 while short of "+unit())
 		KEY_F:action(g)
 		KEY_W:
 			_cancel()
 			if challenge:say("Dry shift    /    No Spillway")
 			elif g.phase!="wave":say("Open the Spillway during a wave")
+			elif g.water<=g.spill_cost():say("Keep the last "+unit()+" in the tank")
 			elif g.charged:chosen="spill"
 			else:say("Spillway resets next wave")
 		KEY_R:
@@ -384,9 +425,16 @@ func label(x:float,y:float,s:String,n:int,c:Color,width:float=-1):
 
 func button(at:Rect2,keycode:int,s:String,c:Color=Paper,active:=false):
 	buttons.append([at,keycode])
-	board.draw_rect(at,Color("3d4745") if at.has_point(cursor) or active else Color("243033"))
-	board.draw_line(at.position,at.position+Vector2(0,at.size.y),c,2.)
-	label(at.position.x+9,at.position.y+at.size.y*.69,s,21,c,at.size.x-14.)
+	var hot:=at.has_point(cursor)
+	var face:=board.ENAMEL if active else board.IRON
+	board._enamel(at,face.lightened(.11) if hot else face,4)
+	var key_name:=s.get_slice(" ",0)
+	var body:=s.trim_prefix(key_name).strip_edges()
+	var w:=maxf(23.,Face.get_string_size(key_name,HORIZONTAL_ALIGNMENT_LEFT,-1,15).x+9.)
+	board.slab(Rect2(at.position+Vector2(5,5),Vector2(w,at.size.y-11)),board.WELL,3)
+	board.label(at.position.x+5,at.get_center().y+5,key_name,15,c,w)
+	var room:=floori(at.size.x-w-21)
+	board.label(at.position.x+12+w,at.get_center().y+6,body,board.fit_size(body,Face,19,room),board.CHALK)
 
 func circle(pos:Vector2,r:float,ink:Color):
 	var step:=TAU/80
@@ -400,15 +448,24 @@ func draw_hud():
 	if not hud_visible:return
 	for e in g.enemies:
 		var p:=Map.actor(e)-Map.lift(1.28)
-		if e.hp<e.max_hp or e.type in ["boss","press"]:
+		if e.type=="kite":p.y+=Map.lift(1.28).y-Map.glider_lift(e.get("flight",1.))
+		if e.hp<e.max_hp or e.type in ["boss","press","boiler","shop"]:
 			board.draw_line(p-Vector2(10,0),p+Vector2(10,0),Ink,4)
 			board.draw_line(p-Vector2(10,0),p+Vector2(20.*e.hp/e.max_hp-10,0),Paper,1.6)
-		if e.get("cover",0.)>0. or e.get("bolt",0.)>0.:
-			board.draw_rect(Rect2(p.x-27,p.y-23,55.,18.),Ink)
-			label(p.x-23,p.y-9,"FELT" if e.type!="pinch" else "SPRINT",16,Ochre,46)
-		if e.get("service_left",0.)>0.:
-			board.draw_rect(Rect2(p.x-34,p.y-23,72.,18.),Ink)
-			label(p.x-30,p.y-9,"PATCH  %.1f"%e.service_left,16,Ochre)
+		var urgent:float=e.get("service_left",0.)
+		var marker:="PATCH" if urgent>0. else ""
+		if e.get("valve",0.)>0.:
+			urgent=e.valve
+			marker="THAW"
+		if e.type=="shop" and e.warning>0.:
+			urgent=e.warning
+			marker="HOLD"
+		if urgent>0.:marker+="  %.1f"%urgent
+		elif e.get("cover",0.)>0.:marker="FELT"
+		elif e.get("bolt",0.)>0.:marker="SPRINT"
+		if marker:
+			board.slab(Rect2(p.x-34,p.y-23,68,18),board.WELL,3)
+			board.label(p.x-34,p.y-9,marker,15,Rust if urgent else Ochre,68)
 		if e.get("called",0.)>0.:
 			# A short stroke beside the cab marks a shared sighting.
 			var tag:=p+Vector2(14,0)
@@ -429,95 +486,73 @@ func draw_hud():
 			circle(at,spec.range,Rust if err else Paper)
 			circle(at,.92,Rust if err else Jade)
 		message=err if err and cursor.y<620 else spec.description
-	if chosen=="spill":message="Choose a road to stop traffic. Spending the last water is blocked."
+	if chosen=="spill":message="Choose a road. The Spillway will always leave one "+unit()+" in reserve."
 	if selected_post:
 		circle(Vector2(selected_post.x,selected_post.z),selected_post.range,Paper)
 		message="%s  /  %s  /  Tab changes target     ·     %s"%[g.tower_spec(selected_post.type).name,selected_post.priority,g.tower_spec(selected_post.type).description]
 	if note and life>0.:message=note
 	if g.phase=="build" and not selected_post and not chosen and (not note or life<=0.):
 		message=Books.preview(g)
-	var grade:String=Books.MODES[difficulty]+"   ·   "+("Back shift" if back else Books.TERMS[contract])
+	if not live:board.snap_counters()
+	board.top_bar()
+	board.dock()
+	var grade:String=Books.MODES[difficulty]+"    /    "+("Back shift" if back else Books.TERMS[contract])
 	var cue:=elapsed-last_cue if last_cue>=0. else 2.
-	var danger:=Rust if cue<1. or g.water<=5 else Jade
-	bar(Rect2(0,0,1280,52))
-	bar(Rect2(0,620,1280,100))
-	label(18,25,"06    /    "+g.map.title.to_upper(),24,Paper,207)
-	label(18,44,grade,16,Ochre,202)
-	label(224,25,"W%02d   /   %s"%[g.wave,g.dispatch().name.to_upper()],21,Paper,266)
-	label(224,44,"Protect the east tank. At zero water you lose.",16,Jade,271)
-	label(511,27,"WATER   %02d"%g.water,23,danger)
-	for i in g.starting_water():
-		board.draw_rect(Rect2(511+i*5,35,4,6),danger if i<g.water else Color("484646"))
-	label(635,33,"SCRAP    %d"%g.scrap,22,Paper)
-	button(Rect2(759,9,251,34),KEY_F,"F    "+local_status(g),Jade)
-	button(Rect2(1021,9,74,34),KEY_X,"X  ×%d"%pace)
-	button(Rect2(1104,9,74,34),KEY_H,"H  Help")
-	button(Rect2(1187,9,80,34),KEY_P,"P  Hold")
+	var initial:bool=g.phase=="build" and g.wave==1 and not g.ledger.spent and not g.ledger.sales
+	button(Rect2(9,53,251,33),KEY_F,"F    "+local_status(g),Jade,true)
 	if g.phase=="build" and not chosen and not selected_post:
-		var initial:bool=g.wave==1 and not g.ledger.spent and not g.ledger.sales
 		var road_text:String=Duty.LESSONS[g.map.id][g.wave-1] if back else instructions(g)
 		if initial:
-			button(Rect2(10,61,127,32),KEY_D,"D   "+Books.MODES[difficulty],Paper)
-			if not back:button(Rect2(144,61,135,32),KEY_C,"C   "+Books.TERMS[contract],Ochre)
-			button(Rect2(1040,61,226,32),KEY_N,"N    Full shift" if back else "N    Back shift   /   4 waves",Jade)
-			if challenge:road_text="Dry shift. No Spillway for all ten waves. Keep the last water in the east tank."
+			button(Rect2(270,53,123,33),KEY_D,"D   "+Books.MODES[difficulty],Paper)
+			if not back:button(Rect2(400,53,135,33),KEY_C,"C   "+Books.TERMS[contract],Ochre)
+			if g.map.id in Duty.LESSONS:
+				button(Rect2(1040,53,226,33),KEY_N,"N    Full shift" if back else "N    Back shift   /   4 waves",Jade)
+			if challenge:road_text="Dry shift. No Spillway for all ten waves. Guard the "+unit()+" supply."
 			elif extra_time:road_text="Overtime. Hold out as long as you can. Pause between waves to stand down."
-		elif g.yard_ready():button(Rect2(10,61,240,32),KEY_V,"V   Take loose scrap",Ochre)
+			message="Hold the "+unit()+" for %d waves. Each arrival takes some. At zero you lose."%g.waves.size()
+		elif g.yard_ready():button(Rect2(264,53,193,33),KEY_V,"V   Take loose scrap",Ochre)
 		if g.wave>=Game.REPAIR_WAVE and g.repairs<g.repair_limit():
-			button(Rect2(1050,61,218,32),KEY_J,"J   +1 water    −%d"%g.repair_cost(),Jade)
-		var span:=minf(735.,Face.get_string_size(road_text,HORIZONTAL_ALIGNMENT_LEFT,-1,18).x+24.)
-		bar(Rect2(289,61,span,32))
-		label(301,84,road_text,18,Paper,span-20)
-	if cue<.82:
+			button(Rect2(1063,53,202,33),KEY_J,"J   +1 %s    −%d"%[unit(),g.repair_cost()],Jade)
+		if announcement<=0.:
+			var x:=545 if initial else (465 if g.yard_ready() else 270)
+			var span:=minf((1030 if initial else 1053)-x,Face.get_string_size(road_text,HORIZONTAL_ALIGNMENT_LEFT,-1,18).x+22.)
+			board.slab(Rect2(x,53,span,32),board.WELL)
+			label(x+10,75,road_text,18,Paper,span-20)
+	if cue<.82 and g.water:
 		var p:=Map.screen(g.map.DEPOT).clamp(Vector2(62,128),Vector2(1218,589))
-		label(p.x-54,p.y-22,"WATER TAKEN",19,Rust)
-	if g.phase in ["lost","won"]:message=note if not g.water else "Public draw secured."
-	label(16,645,message,19,Paper,912)
-	label(935,645,"Right click   Clear      Arrows   Pan      Wheel   Zoom",16,Jade,326)
-	if selected_post:
-		var paths:=g.tower_paths(selected_post.type)
-		if selected_post.level<3:
-			for i in 2:
-				if selected_post.level>1 and selected_post.branch!=i:continue
-				var row:Dictionary=paths[i]
-				var cap:bool=selected_post.level==2
-				var name_:String=row.cap_name if cap else row.name
-				var desc:String=row.cap_description if cap else row.description
-				var x:=16+385*i if not cap else 16
-				var w:=378 if not cap else 763
-				button(Rect2(x,651,w,57),KEY_Q if i==0 else KEY_E,"",Ochre)
-				label(x+11,675,"%s    %s    −%d"%["Q" if i==0 else "E",name_,selected_post.upgrade_cost],20,Ochre,w-22)
-				label(x+11,698,desc,17,Paper,w-20)
-		else:label(20,683,paths[selected_post.branch].cap_name.to_upper()+"    /    "+paths[selected_post.branch].cap_description,21,Ochre,745)
-		button(Rect2(788,651,140,57),KEY_R,"R   Sell +%d"%selected_post.refund,Rust)
-	else:
-		var keys:=g.tower_types()
-		var width:=918./keys.size()
-		for i in keys.size():
-			var spec:=g.tower_spec(keys[i])
-			var x:=16+i*width
-			var ink:=Ochre if keys[i]==chosen else Paper
-			button(Rect2(x,651,width-7,57),KEY_1+i,"",ink,keys[i]==chosen)
-			label(x+10,674,"%02d    /    %d scrap"%[i+1,spec.cost],16,Ochre if spec.cost<=g.scrap else Rust,width-27.)
-			label(x+10,698,spec.name.to_upper(),22,ink,width-27.)
-	button(Rect2(937,651,148,57),KEY_W,"W   Spill  −%d"%g.spill_cost() if g.charged else ("Dry shift" if challenge else "Spill used"),Jade if g.charged else Paper)
-	button(Rect2(1094,651,171,57),KEY_SPACE,"Space   Send" if g.phase=="build" else "%d to stop"%g.remaining,Ochre)
-	if guide or hold or g.phase in ["won","lost"]:panel()
-
-func bar(at:Rect2):
-	board.draw_rect(at,Ink)
-	board.draw_rect(at,Color("58615b"),1.)
-	for x in [at.position.x+5,at.end.x-5]:
-		board.draw_rect(Rect2(x,at.position.y+4,2,2),Color("87867a"))
+		board.slab(Rect2(p.x-66,p.y-40,132,22),board.WELL)
+		board.label(p.x-66,p.y-24,Reserve.short_name(g.reserve_id)+" TAKEN",16,Rust,132)
+	elif announcement>0. and not selected_post and not chosen:
+		if g.phase=="wave":
+			board._stamp(1.55-announcement,g.wave,g.dispatch().name.to_upper(),"%d inbound   /   Guard the %s"%[board._dispatch_size,unit()],Ochre)
+		elif g.phase=="build":
+			board._stamp(1.95-announcement,g.wave-1,"ROAD CLEAR     /     +%d SCRAP"%receipt,
+				"%d earned    +    %d clear bonus"%[receipt-Game.CLEAR_BONUS,Game.CLEAR_BONUS],Jade)
+	if board.last_hover:
+		var vehicle:Dictionary=board.last_hover
+		message="%s    /    %s    /    %d HP"%[board.vehicle_name(vehicle),board.gate_terms(vehicle,g.water,g.reserve_id),roundi(vehicle.hp*g.dispatch().scale)]
+	elif note and life>0.:message=note
+	elif g.phase=="wave" and not chosen and not selected_post:
+		for key in g.tower_types():
+			if board.controls.get(key,Rect2()).has_point(cursor):message=g.tower_spec(key).description
+	board.box(0,622,1280,28,board.WELL)
+	board.box(0,622,1280,1,board.EDGE)
+	board.label(14,641,g.map.title.to_upper(),16,board.CHALK,-1,board.heavy)
+	var divider:=roundi(board.heavy.get_string_size(g.map.title.to_upper(),HORIZONTAL_ALIGNMENT_LEFT,-1,16).x)+28
+	board.box(divider,628,1,16,board.RULE)
+	label(divider+13,642,message,18,Paper,1018-divider)
+	label(1050,642,grade,16,Jade,210)
+	if board.showing_breach() and not guide:board._last_draw()
+	elif guide or hold or g.phase in ["won","lost"]:panel()
 
 func panel():
 	buttons.clear()
 	board.draw_rect(Rect2(0,0,1280,720),Color("0d121597"))
 	if guide:
-		bar(Rect2(143,73,992,570))
-		label(177,124,g.map.title.to_upper()+"     /     LOCAL ORDERS",35,Paper)
-		button(Rect2(985,94,118,40),KEY_H,"H   Close",Ochre)
-		label(178,158,("Hold four waves." if back else "Hold ten waves.")+" Each arrival costs water. Click loose wrecks for scrap. Select a post to refit it.",21,Jade,913)
+		board._fascia(Rect2(143,73,992,570),"LOCAL ORDERS",g.map.title.to_upper())
+
+		button(Rect2(970,562,132,41),KEY_H,"H   Close",Ochre)
+		label(178,169,("Hold four waves." if back else "Hold ten waves.")+" Each arrival costs "+unit()+". Click loose wrecks for scrap. Select a post to refit it.",21,Jade,913)
 		var y:=206
 		var pages:=entries()
 		if back:
@@ -528,17 +563,17 @@ func panel():
 			label(178,y,name_,20,Ochre,160)
 			label(355,y,pages[name_],19,Paper,743)
 			y+=36
-		label(178,520,"Stars     /     Hold the tank     ·     Keep %d water     ·     %s"%[g.map.star_water,g.map.objective.to_lower()],20,Jade)
+		label(178,520,"Stars     /     Hold the tank     ·     Keep %d %s     ·     %s"%[g.map.star_water,unit(),g.map.objective.to_lower()],20,Jade)
 		var spill_hint:="Dry shift    No Spillway" if challenge else "W    Spill on a road once per wave"
-		var repairs:="" if back else "       J    Buy water from wave 7"
+		var repairs:="" if back else "       J    Buy "+unit()+" from wave 7"
 		label(178,559,spill_hint+"       V    Collect between waves"+repairs+"       Tab    Change target",19,Paper,919)
-		label(178,601,"G    Graphics      T    Tilt      M    Audio      P    Pause      X    Speed      F    Local equipment      Esc    Cancel",19,Paper,919)
+		label(178,588,"G    Graphics      T    Tilt      M    Audio      P    Pause      X    Speed      F    Local equipment      Esc    Cancel",19,Paper,760)
 		return
-	bar(Rect2(313,191,654,337))
-	var title:="PAUSED" if hold else ("PUBLIC DRAW HELD" if g.water else "DEPOT DRY")
+
+	var title:="PAUSED" if hold else ("DEPOT HELD" if g.water else "DEPOT DRY")
 	if g.overtime and g.phase=="won":title="STOOD DOWN"
-	label(351,252,title,39,Paper)
-	label(353,287,"%s    /    %s    /    Wave %02d    /    %d water"%[g.map.title,Books.MODES[difficulty],g.wave,g.water],22,Jade)
+	board._fascia(Rect2(313,185,654,350),title,g.map.title.to_upper(),board.RUST if not g.water else board.IVORY)
+	label(353,287,"%s    /    %s    /    Wave %02d    /    %d %s"%["Back shift" if back else Books.TERMS[contract],Books.MODES[difficulty],g.wave,g.water,unit()],22,Jade)
 	if hold:
 		button(Rect2(353,318,170,44),KEY_G,"G  "+["Low","Medium","High"][preset],Ochre)
 		button(Rect2(533,318,191,44),KEY_T,"T  "+["Standard","Overhead","Low"][tilt])
@@ -551,7 +586,7 @@ func panel():
 		var outcome:="%d of 3 stars   /   %s"%[result.stars,g.map.objective.to_lower()]
 		if g.challenge:outcome="Dry shift   /   No Spillway"
 		if g.overtime:outcome="Overtime   /   %d waves held"%(g.wave-1)
-		if not g.water:outcome="%s took the last water"%g.last_leak
+		if not g.water:outcome="%s took the last %s"%[g.last_leak,unit()]
 		label(353,334,outcome,23,Ochre,570)
 		label(353,373,"Salvaged    +%d scrap    /    %d saved    /    %d lost"%[g.ledger.salvage,result.saved,result.lost],21,Paper)
 		label(353,405,"Hits and marks    +%d      ·      Clear bonuses    +%d"%[g.ledger.bounty+g.ledger.tags,g.ledger.waves],20,Paper)

@@ -114,6 +114,27 @@ class Desk extends Node:
 		check(port.pace == 2, "Pace button")
 		key(KEY_X)
 
+	func survey() -> void:
+		var camera: Camera3D=port.rigs.stage_camera
+		check(port.board.get_script().get_base_script()==preload("res://src/hud.gd"),"Ledger is the campaign canvas")
+		check(port.board.controls.has("speed") and port.board.controls.has("launch") and
+			port.board.controls.has("spill") and port.board.controls.has("repeater"), "Campaign controls active")
+		for title in [0,1,2]:
+			port.lens.tilt(title,true)
+			for zoom in [1.,1.65,3.]:
+				var spot: Vector2=port.g.map.sites[1]
+				port.goto(spot,zoom)
+				check(absf(camera.rotation.x+Map.TILTS[title])<.0001 and is_equal_approx(port.rigs.world.scale.z,Map.depth(zoom)),
+					"Actual pitch and stage depth at each tilt and zoom")
+				var here:=Map.screen(spot)
+				check(Map.ground(here).distance_to(spot)<.001, "Ground pick agrees at every tilt")
+				var target:=Map.stage(Vector3(spot.x,1.15,spot.y))
+				var units:=Vector2(port.rigs.size)/Vector2(1280,720)
+				check(camera.unproject_position(target).distance_to((here-Map.lift(1.15))*units)<.25,
+					"Height marker aligned to quarter pixel")
+		port.lens.tilt(0,true)
+		port.goto(Vector2.ZERO,1.)
+
 	func shop(branch: int) -> void:
 		var g: Game = port.g
 		var crew := "bell" if site == "mill" else "gang"
@@ -178,6 +199,7 @@ class Desk extends Node:
 			check(g.map.traffic.order and g.rules.calls == 1, "Capstan only spends once")
 		port.tick(Game.TICK)
 		check(g.phase == "wave" and not g.enemies.is_empty(), "Dispatch reaches a real spawn")
+		check(port.announcement>1.5 and port.announcement<=1.55,"Opening stamp on the first frame")
 		key(KEY_P)
 		var when: float = port.elapsed
 		key(KEY_W)
@@ -202,6 +224,7 @@ class Desk extends Node:
 		press(Map.screen(Vector2(w.x,w.z)))
 		check(g.wrecks.size() == 1 and g.ledger.salvage == w.value, "Individual in-wave collection")
 		finish()
+		check(port.receipt>=Game.CLEAR_BONUS and port.announcement==1.95,"Paid wave receipt")
 		check(g.phase == "build" and g.wave == 2 and g.ledger.waves == Game.CLEAR_BONUS and g.charged,
 			"Clear pays once and restores Spillway")
 		await redraw()
@@ -320,6 +343,7 @@ class Desk extends Node:
 		raider.distance = g.map.distances.back()
 		g._departures()
 		port.tick(Game.TICK)
+		check(port.board.showing_breach() and port.board._fatal.amount==1,"Debit before result")
 		check(g.water == 0 and g.phase == "lost" and port.last_cue == port.elapsed, "Final leak on the clock")
 		check(port.audio._gate.playing and not port.audio._horn_wait and port.audio._dispatch.stream == port.audio._clips.lost,
 			"Defeat keeps the debit and clears its siren")
@@ -345,6 +369,7 @@ class Desk extends Node:
 			port._boot()
 			await redraw()
 			await opening()
+			survey()
 			await shop(0)
 			await shop(1)
 			await duty()
