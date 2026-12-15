@@ -18,7 +18,7 @@ class Walk extends Node:
 			failed+=1
 			push_error(label)
 
-	func key(desk:Plate,code:int):
+	func key(desk,code:int):
 		var press:=InputEventKey.new()
 		press.keycode=code
 		press.pressed=true
@@ -77,6 +77,16 @@ class Walk extends Node:
 				link.active.tutor.close()
 				link.active.action("pause")
 				expect(link.active.modal=="pause","Can pause in campaign")
+				await tree.process_frame
+				await tree.process_frame
+				var controls=link.active.overlay.controls
+				expect(controls.has("route") and not controls.has("menu"),"A single exit to the trial survey")
+				link.active.action("settings")
+				await tree.process_frame
+				await tree.process_frame
+				expect(link.active.modal=="settings" and not controls.has("dry_road") and controls.has("resume"),"No unrelated menu switches")
+				link.active.action("resume")
+				expect(link.active.modal=="pause","Back to pause")
 				link.active.action("resume")
 			g.phase="wave"
 			g.wave=10
@@ -111,7 +121,7 @@ class Walk extends Node:
 				tree.key(KEY_B)
 			else:
 				link.active.action("pause")
-				link.active.action("menu")
+				key(link.active,KEY_B)
 			for j in 4:await tree.process_frame
 			expect(desk.visible and desk.stop==i and link.current==-1,"Pause returns to its own stop")
 		print("Linked line: %d checks, %d failed"%[checks,failed])
