@@ -2,7 +2,7 @@
 
 **Settings → Dry Road Trial → On** adds **The Dry Road** to the title screen. Pick five crews and a difficulty. Defend the Pass for ten waves in one sitting. Press **H** for each load and its counter. The toggle starts off. Disabling it during a trial lets you finish that run.
 
-[Setting](Setting.png) · [Title](Title.png) · [Crew register](Register.png) · [Moving models](../convoy/Rolling-stock.md)
+[18 balance runs](Balance.md) · [Setting](Setting.png) · [Title](Title.png) · [Crew register](Register.png) · [Moving models](../convoy/Rolling-stock.md)
 
 The campaign still has its own Buggy, Toll collector, waves and vehicles. A trial has no reserve slot, workshop advantage, unlocks, stars, discoveries or checkpoint. Returning to the title leaves Continue pointing at your campaign.
 
