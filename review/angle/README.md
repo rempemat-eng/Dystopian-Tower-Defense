@@ -17,3 +17,9 @@ The following live Medium frames use the opening orders and receipts from the [p
 [Earlier camera](../v1.3/rc/CutPlay.png) · [Full quarry at Fit](CutFit.png)
 
 ![The two grades and weighbridge](CutPlay.png)
+
+## Low Tide Works
+
+[Earlier camera](../v1.3/rc/WorksPlay.png) · [Full coast at Fit](WorksFit.png)
+
+![Bank 2 from the upstream approach](WorksPlay.png)
