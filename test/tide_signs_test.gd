@@ -126,6 +126,9 @@ func _edge_calls(map:MapDef):
 	var navigator:=preload("res://src/navigation.gd").new()
 	var lens:=preload("res://src/surveyor.gd").new()
 	lens.play_view(3,true)
+	for i in [0,1]:
+		var sign:=Board.plate(map,i,true)
+		_check(Rect2(6,97,1268,517).encloses(sign),"Full plate fits when inspecting a pump visible from Play")
 	navigator.app={"effects":[],"layer":{"position":Vector2.ZERO},"lesson":""}
 	for z in [.90,1.,1.15]:
 		var board:=Rect2(0,83*z,1280,720-158*z)

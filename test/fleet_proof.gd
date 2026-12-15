@@ -124,7 +124,7 @@ func compose(panel:Node2D):
 	letter(panel,40,47,"MAIN    06      /      FIELD PROOF       •       HAUL BOARD",25,TEAL)
 	letter(panel,40,106,"DISPATCH REGISTER",56,PAPER,HEAVY)
 	letter(panel,1418,52,"DEADWATER PASS      /      FIVE POSITIONS",25,GOLD)
-	letter(panel,1418,91,"35°     •     MEDIUM     •     1920 × 1080",24,TEAL)
+	letter(panel,1418,91,"%d°     •     MEDIUM     •     1920 × 1080"%roundi(rad_to_deg(Road.PITCH)),24,TEAL)
 	for i in 15:
 		var at:=Vector2i(40+i%5*371,138+floori(i/5.)*572)
 		panel.draw_rect(Rect2i(at,Vector2i(356,558)),Color("192326"))

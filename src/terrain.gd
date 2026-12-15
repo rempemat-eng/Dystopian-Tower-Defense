@@ -58,7 +58,7 @@ func _sand():
 	for j in 89:
 		# Fan out the outer rows beyond the cliffs for the low Fit sightline.
 		# Reuse the same grid and random stream under the playable landscape.
-		var fringe:=.70*(maxi(0,j-79)-maxi(0,8-j))
+		var fringe:=1.25*(maxi(0,j-79)-maxi(0,8-j))
 		var row := PackedColorArray()
 		var points := PackedVector3Array()
 		for i in 115:

@@ -34,7 +34,7 @@ func settle():
 func _pitch_check():
 	var camera:Camera3D=app.rigs.stage_camera
 	var eye:=camera.global_basis.z
-	check(absf(rad_to_deg(asin(eye.y))-35.)<.01 and absf(eye.x)<.0001,"35 degree elevation with no lateral shear")
+	check(absf(rad_to_deg(asin(eye.y))-29.)<.01 and absf(eye.x)<.0001,"29 degree elevation with no lateral shear")
 	var scale:=Surveyor.FRAME/Vector2(app.rigs.size)
 	var base:Vector2=app.game.map.start_site
 	for h:float in [0.,.52,1.76,2.55]:
@@ -52,6 +52,23 @@ func _fringe_check():
 	var box:=mesh.get_aabb()
 	var extents:=Rect2(Vector2(box.position.x,box.position.z),Vector2(box.size.x,box.size.z))
 	check(extents.has_point(Map.ground(Vector2.ZERO)) and extents.has_point(Map.ground(Surveyor.FRAME)),"Fit reaches both screen edges on "+app.game.map.title)
+
+	# AABB alone can pass with a single cliff vertex at either extreme.
+	# Intersect the real projected bed triangles under both frame edges.
+	var probes:Array[Vector2]=[]
+	for x:float in [.5,320.,640.,960.,1279.5]:
+		for y:float in [.5,719.5]:probes.append(Map.ground(Vector2(x,y)))
+	var triangles:=mesh.mesh.get_faces()
+	for index in range(0,triangles.size(),3):
+		var a:=Map.projected_foot(triangles[index])
+		var b:=Map.projected_foot(triangles[index+1])
+		var c:=Map.projected_foot(triangles[index+2])
+		if minf(a.y,minf(b.y,c.y))> -28. and maxf(a.y,maxf(b.y,c.y))<32.:continue
+		var face:=PackedVector2Array([a,b,c])
+		for j in range(probes.size()-1,-1,-1):
+			if Geometry2D.is_point_in_polygon(probes[j],face):probes.remove_at(j)
+		if probes.is_empty():break
+	check(probes.is_empty(),"Site bed covers the camera fringe on %s, missing %s"%[app.game.map.title,probes])
 
 func _pick_check():
 	const Depot=preload("res://src/depots.gd")
@@ -248,7 +265,9 @@ func run():
 	# The Works is the last stop. Put two loads on different levels of
 	# the same crossing, then inspect the upper one at maximum zoom.
 	var g=app.game
-	for index in [317,120]:
+	# At 29°, two wrecks exactly over one another in plan have a clear
+	# gap in screen space. The approach at 117 projects into the overlap.
+	for index in [317,117]:
 		var cab:Dictionary=g._make_enemy(g.convoy.h,1)
 		cab.distance=g.map.distances[index]
 		g._position(cab)
@@ -257,7 +276,9 @@ func run():
 	var lower:Dictionary=g.wrecks[1]
 	var crossing:=Vector2(upper.x,upper.z)
 	var between:=Map.actor(upper).lerp(Map.actor(lower),.45)
+	check(between.distance_to(Map.actor(lower))<22. and between.distance_to(Map.actor(upper))<22.,"Test both deck and approach hit circles")
 	check(app.wreck_at(between)==upper,"Overlapping circles select the closest deck")
+	check(app.wreck_at(Map.actor(upper).lerp(Map.actor(lower),.55))==lower,"A click nearer the approach collects the lower wreck")
 	lens.goto(crossing,3.)
 	settle()
 	_pitch_check()
