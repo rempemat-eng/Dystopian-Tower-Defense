@@ -33,6 +33,15 @@ class PassMeter extends Service:
 		super.lead(a,end,sag,r)
 		wire.append_array(verts.slice(first))
 
+class TankMeter extends "res://src/pass_works.gd":
+	var terminals:Array[Vector3]=[]
+	var low:=INF
+	func lead(a:Vector3,end:Vector3,sag:float,r:=.014):
+		terminals.append_array([a,end])
+		var first:=verts.size()
+		super.lead(a,end,sag,r)
+		for point in verts.slice(first):low=minf(low,point.y)
+
 func check(ok:bool,message:String):
 	checks+=1
 	if not ok:
@@ -300,6 +309,22 @@ func _corner(map:Map):
 	check(spacing>.96,"The eastern boiler fence leans away from the work pad, %.3f m"%spacing)
 	field.free()
 
+func _tank_link():
+	for filters in [false,true]:
+		var gauge:=TankMeter.new()
+		gauge._tanks(filters)
+		var roof:=1.97 if filters else 1.8
+		var x:=1.22 if filters else 1.54
+		check(gauge.terminals.size()==2 and gauge.low>roof-.052,"One gauge link clears the pump drive")
+		for end in gauge.terminals:
+			var foot:=false
+			var socket:=false
+			for p in gauge.verts:
+				if Vector2(p.x-end.x,p.z-end.z).length()>.067:continue
+				if p.y<roof and p.y>roof-.04:foot=true
+				if p.y>end.y+.025:socket=true
+			check(absf(absf(end.x)-x)<.13 and foot and socket,"Signal eye bedded on the tank lid")
+
 func _joint():
 	# A capped tube has no open edges or hidden end caps at each bend.
 	var meter:=Meter.new()
@@ -322,6 +347,7 @@ func _joint():
 func run():
 	quit(1)
 	_joint()
+	_tank_link()
 	for i in 4:
 		var map:=Map.new(i)
 		_footings(map)

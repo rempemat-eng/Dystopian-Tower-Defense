@@ -479,12 +479,15 @@ func _tanks(filters:bool):
 				var v:=p+Vector3(_j(.762),.083,1.175+_j(.213))
 				triangle(v,v+X*.192,v+Z*.092,TIMBER)
 		if s<0.:continue
-		var a:=head+Y*.049-Z*.067
-		var b:=a-X*(gap*2.)
-		var mid:=a.lerp(b,.49)+Vector3(.02,.094,-.21)
-		lead(a,mid,.224)
-		lead(mid,b,.197)
-		beam(mid-Y*(h-.089),mid+Y*.04,.056,.06,RUST)
+		# Two tank-mounted cable glands carry the gauge link directly.
+		# A centre mast here would run through the pump drive.
+		var eye:=Vector3(gap-.109,h+.191,-.081)
+		var other:=Vector3(-eye.x,eye.y,eye.z)
+		for lug:Vector3 in [eye,other]:
+			pipe(lug-Y*.212,lug-Y*.151,.063,IRON,9)
+			pipe(lug-Y*.161,lug,.033,STEEL,8)
+			pipe(lug-X*.046,lug+X*.046,.045,OXIDE,9)
+		lead(eye,other,.181,.015)
 	if not filters:
 		var grate:=Vector3(0,.09,1.223)
 		box(grate,Vector3(1.568,.034,.233),CAST)
