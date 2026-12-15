@@ -1,5 +1,7 @@
 # Dustline · Fleet, crews and road inspection
 
+[Latest map comparisons](finish/) · [Pump repairs](crossing/) · [Hidden faces](FixedCaps.md)
+
 [Convoy](fleet/) · [All 50 crew builds](crews/) · [Campaign maps](roads/) · [Trial yards and local crews](works/)
 
 ## What changes in play
@@ -48,7 +50,7 @@ Captures use the Linux Compatibility renderer and software OpenGL. The universal
 
 ## Test record
 
-[Checks by script](Checks.csv) lists 50,799 reported checks with zero failures across the core, strategy replays, proving shifts and 12 matrices. These counts include repeated cases at different camera settings. The Ropewalk coupling sweep and 12 Back shift orders passed separately, without a numerical assertion count. The four proving shift archives each passed their ten-frame integrity checks.
+[Checks by script](Checks.csv) records the gameplay inspection at [183b54a](https://github.com/rempemat-eng/Dystopian-Tower-Defense/tree/183b54a). It lists 50,799 reported checks with zero failures across the core, strategy replays, proving shifts and 12 matrices. These counts include repeated cases at different camera settings. The Ropewalk coupling sweep and 12 Back shift orders passed separately, without a numerical assertion count. The four proving shift archives each passed their ten-frame integrity checks.
 
 The run used Godot 4.7.2 Standard on Linux. We ran the suites in batches, rerunning affected groups after repairs. For slow replays, the official release template ran the test scripts as the temporary project’s main loop. The editor ran the UI, hostile input and startup checks. The debug runs also caught three effects fixtures missing the crew selection field. The fixtures now use the same selection state as the game.
 
