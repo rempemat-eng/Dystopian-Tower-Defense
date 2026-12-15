@@ -1,0 +1,146 @@
+extends RefCounted
+## Regional Line training book. A stamp opens a choice of practices.
+## Only the selected practice travels. Prior stamps never add their effects.
+const KEYS:=["repeater","comb","mortar","winch","sight","pitch","flak","rack","watch","standpipe",
+	"gang","bell","scale","condenser","block","sorter","decant","capstan","grit"]
+const NAMES:={
+	"repeater":"Ratchet","comb":"Road comb","mortar":"Stovepipe","winch":"Tow hook",
+	"sight":"Long sight","pitch":"Pitch pot","flak":"Cloudburst","rack":"Bottle rack",
+	"watch":"Night watch","standpipe":"Standpipe","gang":"Line gang","bell":"Shift bell",
+	"scale":"Checkweigher","condenser":"Condenser","block":"Stop block","sorter":"Rag picker",
+	"decant":"Stand scale","capstan":"Mooring post","grit":"Gritter"}
+const COSTS:=[1,2,2,1,2,2]
+const JOBS:={
+	"repeater":[
+		["Change hands","Half the pause on a switch. Rest after 2 fewer shots."],
+		["Pair watch","No switch pause. Lose 0.5 m of reach."],
+		["Roof watch","Prefer Gliders. Cycle 25% faster in air, 15% slower on road."],
+		["Steady hands","Hold for 4 more shots. Switching adds 0.08 s."],
+		["Gate detail","Hit 25% harder from shot 3. First hit does 25% less."],
+		["Close company","Cycle 30% faster against jams, 15% slower otherwise."]],
+	"comb":[
+		["Quick lift","Reset 25% faster. Brake for 1.4 s instead of 1.8 s."],
+		["Late pull","Brake for 2.3 s. Reset 20% slower."],
+		["Weigh rail","Brake heavies for 3 s, light traffic for 1 s. Hit 10% less."],
+		["Hard tread","Hit 20% harder. Brake by 40% instead of 55%."],
+		["Trap mat","Brake by 70% instead of 55%. Hit 25% less."],
+		["Last crossing","Double the last hit on a strip. Reset 30% slower."]],
+	"mortar":[
+		["Scatter plot","Add 0.5 m of blast radius. Hit 15% less."],
+		["Back row","Splash hits 30% harder. Primary hit does 25% less."],
+		["Blind corner","Keep full radius behind cover. Lose 1 m of reach."],
+		["Centre stake","Primary hit does 25% more. Lose 0.5 m of blast radius."],
+		["First mark","Gain 1 m of reach. Add 0.4 m to the blind spot."],
+		["Short count","Cycle 25% faster on clear roads, 20% slower on jams."]],
+	"winch":[
+		["Deep anchor","Hold 0.4 s longer. Lose 0.55 m of reach."],
+		["Dragging brake","Slow 12 points more. Hit 20% less."],
+		["Truck stop","Hold heavies twice as long, light traffic half as long."],
+		["Quay line","Gain 0.65 m of reach. Hold for half as long."],
+		["Free drum","Cycle 20% faster. Slow 15 points less."],
+		["Tow patrol","Prefer Pickers. Double hits on them, hit other cabs 20% less."]],
+	"sight":[
+		["Cold start","First hit does 45% more. Fully focused hit does 25% less."],
+		["Turn signal","Cycle 25% faster on first contact, 15% slower on repeats."],
+		["Light freight","Hit light traffic 30% harder, heavies 20% less."],
+		["Distant post","Gain 1.25 m of reach. First hit does 30% less."],
+		["Long wait","Double focus bonus on hit 2. Cycle 12% slower."],
+		["Axle tally","Hit heavies 25% harder, light traffic 30% less."]],
+	"pitch":[
+		["Wide pass","Widen sweep 35%. Lose 0.55 m of reach."],
+		["Ditch fire","Sweep 50% wider at jams. Cycle 15% slower everywhere."],
+		["Hot bed","Burn for 2.6 s. Direct hits do 25% less."],
+		["Narrow pass","Gain 0.6 m of reach. Narrow sweep 30%."],
+		["Short flare","Direct hits do 30% more. Burn for 1 s."],
+		["Cold edge","Spare loose wrecks. Lose 0.7 m of reach."]],
+	"flak":[
+		["Wide net","Catch wings up to 3.25 m apart. Hit 15% less."],
+		["Chain flight","Hit one extra Glider per burst. Cycle 20% slower."],
+		["Wing tip","Secondary hits do 50% more. First hit does 25% less."],
+		["Cloud gap","Gain 1 m of reach. Catch wings only 1.5 m apart."],
+		["Single file","Skip secondary wings. Primary hit does 40% more."],
+		["Return flight","Cycle 30% faster on a lone wing, 20% slower on groups."]],
+	"rack":[
+		["Plate check","Strip 5 plates per hit instead of 4. Hit 12% less."],
+		["Freight depot","Cycle 20% faster on heavies, 25% slower on light traffic."],
+		["Inspection","Prefer plated cabs. Strip 6 plates. Lose 1 m of reach."],
+		["Bare steel","Hit 20% harder. Strip 2 plates per hit instead of 4."],
+		["Outer gate","Gain 1 m of reach. Lose 20% against unplated targets."],
+		["Road patrol","Hit light traffic 50% harder, heavies 20% less."]],
+	"watch":[
+		["Long call","Marks last 0.5 s longer. Lose 0.75 m of reach."],
+		["Whistle code","Marks last 1 s longer. Cycle 25% slower."],
+		["Sky signal","Glider marks add 55% damage. Road marks add 20%."],
+		["Close beacon","Marks add 40% damage. Lose 1 m of reach."],
+		["Hill lamp","Gain 1.2 m of reach. Marks add 22% damage."],
+		["Brake lights","Marks add 50% damage in jams, 18% otherwise."]],
+	"standpipe":[
+		["Full bore","Push 1.25 m per pulse. Cycle 15% slower."],
+		["Cross flow","Push Runners 1.6 m, others 0.65 m per pulse."],
+		["Fire break","Push 1.5 m per pulse. Lose 0.8 m of reach."],
+		["Short stroke","Cycle 25% faster. Push only 0.55 m per pulse."],
+		["Long throw","Gain 0.7 m of reach. Push only 0.45 m per pulse."],
+		["Back pressure","Push 0.3 m per pulse. Hit jammed cabs 35% harder."]],
+	"gang":[
+		["Fast release","Cycle 25% faster. Carts pay 3 less each."],
+		["Early catch","Cut 1 m nearer the lock. Carts pay 4 less each."],
+		["Lock porter","Cut carts brake the tractor for 1 s. Cycle 20% slower."],
+		["Soft landing","Carts pay 4 more each. Cycle 20% slower."],
+		["Outer bollard","Gain 0.9 m of reach. Carts pay 3 less each."],
+		["Late tally","Carts pay 8 more each. Cut only before the last 6 m."]],
+	"bell":[
+		["Long peal","Calls last 0.5 s longer. Cycle 20% slower."],
+		["In earshot","Calls last 1 s longer. Lose 1 m of reach."],
+		["Courier","Double call time on a jam. Halve it on clear roads."],
+		["Second bell","Cycle 30% faster. Calls end 0.25 s sooner."],
+		["Far court","Gain 1 m of reach. Calls end 0.3 s sooner."],
+		["Yard marshal","Prefer drays. Call them twice as long, others half."]],
+	"scale":[
+		["Long weigh","Brake for 0.6 s longer. Cycle 20% slower."],
+		["Brake plate","Slow by 90% instead of 77%. Lose 0.75 m of reach."],
+		["Lift detail","Double braking time for slings, halve it for other loads."],
+		["Quick check","Cycle 25% faster. Brake for 0.4 s less."],
+		["Pier head","Gain 0.85 m of reach. Cycle 20% slower."],
+		["Priority freight","Prefer slings. Cycle 30% faster on them, 25% slower on others."]],
+	"condenser":[
+		["Flask","Rinses last 0.75 s longer. Cycle 20% slower."],
+		["Cold soak","Rinses last 1.25 s longer. Lose 1 m of reach."],
+		["Slow return","Double rinse time for jammed targets, halve it for others."],
+		["Flush fitting","Cycle 25% faster. Rinses end 0.5 s sooner."],
+		["Pond pump","Gain 0.95 m of reach. Rinses end 0.6 s sooner."],
+		["Hot rinse","Double rinse time on a clear road, halve it in jams."]],
+	"block":[
+		["Long shoe","Brake 0.5 s longer. Cycle 20% slower."],
+		["Iron heel","Slow by 94% instead of 81%. Lose 0.65 m of reach."],
+		["Cab stop","Double braking time for Pinch cabs, halve it for others."],
+		["Spring return","Cycle 30% faster. Brake for 0.45 s less."],
+		["Far stop","Gain 1 m of reach. Slow by 65% instead of 81%."],
+		["Running check","Cycle 35% faster on clear roads, 25% slower in jams."]],
+	"sorter":[
+		["Wide comb","Gain 0.75 m of reach. Cycle 15% slower."],
+		["Roll watch","Prefer Felt carriers. Cycle +25% on them, −20% on others."],
+		["Loading bay","Only strip in the courts. Cycle 40% faster."],
+		["Spare hand","Cycle 20% faster. Lose 0.5 m of reach."],
+		["Bindery","Brake stripped cabs for 1 s. Cycle 20% slower."],
+		["Paper scales","Fresh rolls pay 3 extra scrap. Lose 0.8 m of reach."]],
+	"decant":[
+		["Hold back","Brake for 0.5 s longer. Cycle 18% slower."],
+		["Hanging straps","Slow by 70% instead of 51%. Lose 0.7 m of reach."],
+		["Night court","Brake jammed carts twice as long, others half as long."],
+		["Through valve","Cycle 25% faster. Brake for 0.35 s less."],
+		["Yard scale","Gain 0.95 m of reach. Slow by 35% instead of 51%."],
+		["Burst seam","Cycle 40% faster on unfolded carts, 15% slower on folded."]],
+	"capstan":[
+		["Slip knot","Hold 0.6 s longer. Cycle 20% slower."],
+		["Bollard hitch","Slow by 92% instead of 79%. Lose 0.75 m of reach."],
+		["Dry berth","Double hold on the quay, halve it aboard the lift."],
+		["Running line","Cycle 30% faster. Hold 0.45 s less."],
+		["Long warp","Gain 0.9 m of reach. Slow by 60% instead of 79%."],
+		["Pilot tug","Cycle 40% faster on shielded vans, 20% slower on others."]],
+	"grit":[
+		["Heavy grit","Brake 0.6 s longer. Sled clears steam for 0.5 s less."],
+		["Crushed clinker","Slow by 75% instead of 58%. Lose 0.7 m of reach."],
+		["Steam shed","Clear steam on the sled for 2 s longer. Halve brake time."],
+		["Fine sand","Cycle 25% faster. Brake for 0.5 s less."],
+		["Long chute","Gain 0.9 m of reach. Sled clears steam for 1 s less."],
+		["Spray watch","Cycle 35% faster on spraying sleds, 20% slower on others."]]}
