@@ -152,9 +152,17 @@ func instructions():
 	g.challenge=true
 	want("with W" not in r.warning_text(g),"No wash under Dry shift")
 	g.challenge=false
-	load_cab(g,"B",218)
+	var boiler=load_cab(g,"B",218)
 	r.step(g)
 	want(r.warning_text(g).begins_with("Boiler"),"Prioritise the thaw over a routine purge")
+	r._stop(boiler)
+	want(r.warning_text(g).begins_with("Van"),"Keep the second job visible")
+	r._stop(g.enemies[0])
+	want("stayed frozen" in r.warning_text(g),"No order to stop an interrupted valve")
+	g._kill(boiler)
+	want("off the road" in r.warning_text(g),"Never target a broken machine")
+	r.finish_wave(g)
+	want(not r.warning_text(g),"Clear the last alert between waves")
 
 func coils():
 	var g=Book.make()

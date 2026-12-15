@@ -16,6 +16,7 @@ var clears:=0
 var checks:=0
 var diverted:=0
 var tickets:=0
+var past_boiler:=false
 
 func _init():
 	tower_specs.condenser={"name":"Condenser","cost":69,"damage":0,"range":6.2,"rate":.84,
@@ -97,10 +98,15 @@ func spill_ready(g)->bool:
 
 func warning_text(g)->String:
 	var lead:={}
+	var spent:=false
 	for e in g.enemies:
+		if e.type=="boiler" and e.get("used",false):spent=true
 		if not e.get("working",false):continue
 		if lead.is_empty() or e.type=="boiler" or (lead.type!="boiler" and e.valve<lead.valve):lead=e
-	if lead.is_empty():return ""
+	if lead.is_empty():
+		if spent and not thaw:return "The south lane stayed frozen. Stop the boiler before it takes 16 oil."
+		if past_boiler and not thaw:return "The boiler is off the road. Keep the remaining cabs away from the tanks."
+		return ""
 	var job:="Boiler opening the fast lane" if lead.type=="boiler" else "Van opening the return"
 	var call:="Stop the cab"
 	if g.phase=="wave" and spill_ready(g) and g.map.spill_site(g._point(lead)):
@@ -172,7 +178,11 @@ func shoulder_clear(_g,e:Dictionary)->bool:
 func kill(_g,e:Dictionary,_wreck:Dictionary):
 	if e.type=="flush" and not e.get("used",false):stopped+=1
 
+func remove(_g,e:Dictionary):
+	if e.type=="boiler":past_boiler=true
+
 func finish_wave(_g):
+	past_boiler=false
 	surge=0.
 	lock=0.
 	thaw=false
