@@ -1,10 +1,11 @@
 extends RefCounted
 const Book=preload("res://test/frontier/thaw/register.gd")
-const NAMES:=["Backwash","Cold return","Gate watch"]
+const NAMES:=["Backwash","Cold return","Gate watch","Two pits"]
 const PLANS:=[
 	[[4,"condenser"],[0,0],[0,0],[8,"sight"],[4,0],[4,0],[8,1],[8,1],[5,"repeater"],[5,1],[5,1],[9,"repeater"],[9,0],[9,0],[7,"mortar"],[7,0],[7,0],[3,"repeater"],[3,1],[3,1]],
 	[[0,0],[3,"condenser"],[0,0],[6,"sight"],[3,1],[6,0],[3,1],[6,0],[8,"repeater"],[8,1],[8,1],[9,"repeater"],[9,1],[9,1],[4,"mortar"],[4,0],[4,0],[1,"winch"],[1,1],[1,1]],
-	[[0,0],[8,"sight"],[0,0],[8,1],[5,"repeater"],[8,1],[5,0],[5,0],[10,"repeater"],[10,1],[10,1],[4,"winch"],[4,0],[4,0],[3,"mortar"],[3,1],[3,1],[1,"repeater"],[1,0],[1,0]]]
+	[[0,0],[8,"sight"],[0,0],[8,1],[5,"repeater"],[8,1],[5,0],[5,0],[10,"repeater"],[10,1],[10,1],[4,"winch"],[4,0],[4,0],[3,"mortar"],[3,1],[3,1],[1,"repeater"],[1,0],[1,0]],
+	[[6,"mortar"],[0,0],[0,0],[6,0],[6,0],[3,"mortar"],[3,0],[3,0],[8,"sight"],[8,1],[8,1],[9,"repeater"],[9,0],[9,0],[4,"repeater"],[4,0],[4,0]]]
 
 static func section(_g,e)->int:
 	return 0 if e.segment<8*18 else (1 if e.segment<16*18 else 2)

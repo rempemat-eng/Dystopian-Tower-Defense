@@ -12,7 +12,7 @@ func run(mode:int,branch:int,active:bool)->bool:
 	var limit:=15 if g.overtime else 10
 	var data:=[]
 	var steady:=branch==3
-	var shelf:=branch%3
+	var shelf:=3 if branch==6 else branch%3
 	var detail:=OS.get_cmdline_user_args().has("details")
 	var start:int=g.scrap
 	for j in limit:
@@ -39,16 +39,16 @@ func run(mode:int,branch:int,active:bool)->bool:
 		if g.phase!="build":break
 	if g.overtime and g.phase=="build" and (g.wave!=16 or not g.stand_down()):return false
 	while data.size()<limit:data.append("—")
-	var title:String="Steady return" if steady else ("Reinvest " if branch>=3 else "")+Order.NAMES[shelf]
+	var title:String="Steady return" if steady else ("Reinvest " if branch in [4,5] else "")+Order.NAMES[shelf]
 	if contract:title=Books.TERMS[contract]+" · "+title
 	print("| ",NAMES[mode]," | ",title,"" if active else " passive"," | "," | ".join(data)," | ",g.phase," |")
 	if g.phase not in ["won","lost"]:return false
 	if contract:return g.run_summary().stars==0
-	# Both Condenser branches must be capable of a clear in every mode.
+	# Both Condenser branches and Two pits must clear every mode.
 	# Following the same shopping lists passively must cost the reserve
 	# outside Relief. Other runs measure where an opening breaks down.
 	if not active:return mode==0 or g.phase=="lost"
-	if branch in [3,4]:return g.phase=="won"
+	if branch in [3,4,6]:return g.phase=="won"
 	if mode!=2 and branch in [0,1]:return g.phase=="won"
 	return true
 
@@ -67,13 +67,13 @@ func _initialize():
 	if not labels and contract:labels=["1A3"]
 	if not labels:
 		for mode in [1,2,0]:
-			for branch in 6:
+			for branch in 7:
 				labels.append("%dA%d"%[mode,branch])
 				# Reinvestment follows the same list. Each list needs
 				# only one passive control.
-				if branch<3:labels.append("%dP%d"%[mode,branch])
+				if branch<3 or branch==6:labels.append("%dP%d"%[mode,branch])
 	for key in labels:
-		if key.length()!=3 or key[0] not in "012" or key[1] not in "AP" or key[2] not in "012345" or (key[1]=="P" and key[2] in "345"):
+		if key.length()!=3 or key[0] not in "012" or key[1] not in "AP" or key[2] not in "0123456" or (key[1]=="P" and key[2] in "345"):
 			push_error("Unknown order "+key)
 			failed=true
 			continue

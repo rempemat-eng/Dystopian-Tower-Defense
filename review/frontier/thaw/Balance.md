@@ -1,6 +1,6 @@
 # The thaw line · Heating oil receipts
 
-**Both Condenser branches cleared Drought.** Holding the north return hot and continually investing in Backwash left 12 oil and 52 scrap. Diverting steam between banks, catching jams with Cold return and taking three hooked loads at the Drip tray left 5 oil and 18 scrap. All three passive controls failed on both Standard and Drought.
+**Both Condenser branches and a crew list without a Condenser cleared Drought.** Holding the north return hot and continually investing in Backwash left 12 oil and 52 scrap. Diverting steam between banks, catching jams with Cold return and taking three hooked loads at the Drip tray left 5 oil and 18 scrap. Two Stovepipes on the inside bends left 10 oil and 33 scrap. All four passive controls failed on both Standard and Drought.
 
 ## Orders
 
@@ -14,8 +14,9 @@ Every order starts from the same east bend Ratchet and 318 scrap. It keeps first
 | 3 · Steady return | Same purchases as 0 | Leave the north return hot so Backwash can fill. Check for an affordable purchase every six seconds in a wave. |
 | 4 · Reinvest Cold return | Same purchases as 1 | Same switch rule, plus the six-second purchase check. |
 | 5 · Reinvest Gate watch | Same purchases as 2 | Same switch rule, plus the six-second purchase check. |
+| 6 · Two pits | Stovepipe inside the south bank, finish the Ratchet, then finish the first pit, build a second west of the upper pond and bring in Long sight | Switch as in order 0 and check purchases every six seconds. Test a second defence without the Condenser. |
 
-Each cell is **oil left / scrap in hand** before the next build period. A dash means the yard had fallen. The three passive rows also serve as controls for the reinvestment variants.
+Each cell is **oil left / scrap in hand** before the next build period. A dash means the yard had fallen. The first three passive controls also apply to orders 3, 4 and 5, which follow the same shopping lists.
 
 ## Relief
 
@@ -30,6 +31,8 @@ Each cell is **oil left / scrap in hand** before the next build period. A dash m
 | Relief | Gate watch | 20/72 | 20/135 | 20/131 | 20/166 | 16/146 | 15/206 | 8/175 | 3/170 | 0/140 | — | lost |
 | Relief | Reinvest Gate watch | 20/72 | 20/48 | 20/61 | 20/166 | 16/81 | 15/101 | 9/111 | 4/71 | 0/46 | — | lost |
 | Relief | Gate watch passive | 20/72 | 19/146 | 17/137 | 15/164 | 11/110 | 8/183 | 0/56 | — | — | — | lost |
+| Relief | Two pits | 20/57 | 20/120 | 20/88 | 20/193 | 20/163 | 19/158 | 18/189 | 18/70 | 17/158 | 17/46 | won |
+| Relief | Two pits passive | 20/57 | 20/120 | 20/70 | 20/163 | 20/274 | 20/210 | 20/202 | 20/212 | 20/198 | 20/285 | won |
 
 ## Standard
 
@@ -44,6 +47,8 @@ Each cell is **oil left / scrap in hand** before the next build period. A dash m
 | Standard | Gate watch | 20/72 | 20/141 | 17/132 | 17/167 | 10/145 | 9/205 | 0/123 | — | — | — | lost |
 | Standard | Reinvest Gate watch | 20/72 | 20/54 | 17/62 | 17/167 | 10/80 | 9/100 | 4/119 | 0/69 | — | — | lost |
 | Standard | Gate watch passive | 20/72 | 13/108 | 8/61 | 4/106 | 0/42 | — | — | — | — | — | lost |
+| Standard | Two pits | 20/57 | 20/126 | 20/94 | 20/199 | 19/175 | 18/55 | 17/213 | 16/82 | 15/158 | 15/57 | won |
+| Standard | Two pits passive | 20/57 | 16/94 | 1/128 | 0/23 | — | — | — | — | — | — | lost |
 
 ## Drought
 
@@ -58,6 +63,8 @@ Each cell is **oil left / scrap in hand** before the next build period. A dash m
 | Drought | Gate watch | 15/72 | 15/159 | 10/96 | 10/219 | 0/132 | — | — | — | — | — | lost |
 | Drought | Reinvest Gate watch | 15/72 | 15/72 | 10/96 | 10/64 | 0/68 | — | — | — | — | — | lost |
 | Drought | Gate watch passive | 15/72 | 8/108 | 2/60 | 0/66 | — | — | — | — | — | — | lost |
+| Drought | Two pits | 15/57 | 15/144 | 15/130 | 15/88 | 14/111 | 13/139 | 12/144 | 11/121 | 10/95 | 10/33 | won |
+| Drought | Two pits passive | 15/57 | 2/91 | 0/101 | — | — | — | — | — | — | — | lost |
 
 ## Where the shift still needs scrutiny
 
@@ -65,7 +72,7 @@ Each cell is **oil left / scrap in hand** before the next build period. A dash m
 * **A full tank rewards restraint.** Repeatedly switching to the busiest bank can starve Backwash of the steam it needs. Holding one return open can feel too safe once the east collector is fitted. This is worth a human tuning pass on the Mac.
 * **The van warnings are short.** The HUD prioritises the valve order above scrap receipts and distinguishes VENT from THAW. The pressure test uses tenth-second reactions and says little about a first-timer's ability to track a second cab on the opposite bank.
 
-Run `godot --headless -s test/frontier/thaw/balance.gd` for the whole matrix. Append `-- details 2A4 2P1` for Cold return on Drought with midwave purchases and its passive control. The script checks receipts, timeouts, passive failures on Standard and Drought, and clears with both active Condenser branches.
+Run `godot --headless -s test/frontier/thaw/balance.gd` for the whole matrix. Append `-- details 2A4 2P1` for Cold return on Drought with midwave purchases and its passive control. The script checks receipts, timeouts, passive failures on Standard and Drought, and clears with both active Condenser branches and Two pits.
 
 ## Other contracts
 
