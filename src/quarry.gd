@@ -403,6 +403,27 @@ func _lamp(p:Vector3,height:float):
 	glow.pool(p+UP*.068,Vector2(1.18,.82),Color(FIRE,.43))
 	glow.pool(head+Z*.21,Vector2(.58,.61),Color(amber,.43))
 
+# A 2.05 m live plate sits between fixed, slightly flared lips. The
+# load cells work under the axles. Both ends of a long body can project
+# beyond them without hanging over a gap or hiding the support apron.
+const TAPER:=.46
+func _apron(at:Vector3,outward:Vector3,approach:bool):
+	var across:=outward.cross(UP)
+	var toe:=at+outward*TAPER-UP*(.004 if approach else .016)
+	b.quad(at-across*1.02,toe-across*1.105,toe+across*1.105,at+across*1.02,PLATE)
+	# Rolled wheel paths terminate at the dark joint. Recess the two
+	# fasteners into the lip rather than planting another raised bollard.
+	for side:float in [-1.,1.]:
+		var edge:=across*side
+		var a:=at+edge*.39+UP*.001
+		var z:=toe+edge*.40+UP*.001
+		b.line(a,z,.17,TIN)
+		var tie:=at.lerp(toe,.48)+edge*.82+UP*.002
+		b.line(tie-outward*.063,tie+outward*.063,.137,IRON)
+		b.line(tie+UP*.001-outward*.026,tie+UP*.001+outward*.026,.053,DUST)
+	var lip:=at+UP*.003
+	b.line(lip-across*.972,lip+across*.972,.052,INK)
+
 func _bridge(i:int):
 	# Both stop lines use swept distances, not fixed sample indices.
 	var seam:=_at(map.road[i],.045)
@@ -425,13 +446,17 @@ func _bridge(i:int):
 	var n:=d.cross(UP)
 	var p:=seam+d*Scale.SCALE_ENTRY
 	# One dry, unmarked, level island covers the two overlapping road ends.
-	b.line(seam-d*1.71,p,2.05,Color("353637"))
+	b.line(seam-d*1.71,p-d*TAPER,2.05,Color("353637"))
 	for s:float in [-1.,1.]:
 		var tip:=seam+d*.98+UP*.002
 		b.line(tip,tip-d*.51+n*.38*s,.072,IVORY)
-	b.line(p,p+d*1.98,2.04,IRON)
+	p+=UP*.004
+	b.line(p,p+d*Scale.SCALE_LENGTH,2.04,IRON)
+	_apron(p,-d,true)
+	_apron(p+d*Scale.SCALE_LENGTH,d,false)
+	var cell:=Scale.SCALE_LENGTH/10.
 	for k in 10:
-		var q:=p+d*(.14+.183*k)+UP*.004
+		var q:=p+d*((k+.5)*cell)+UP*.004
 		b.line(q-n*.87,q+n*.87,.142,Color("635e54"))
 		# Polished by the same wheel paths, oily where engines idle.
 		for off in [-.39,.39]:
@@ -444,11 +469,11 @@ func _bridge(i:int):
 			b.line(tip-n*.094,tip+n*.094,.061,INK)
 	for side in [-1,1]:
 		var beam:Vector3=p+n*1.25*side
-		b.beam(beam,beam+d*2.05,.17,.16,INK)
+		b.beam(beam,beam+d*Scale.SCALE_LENGTH,.17,.16,INK)
 		for k in 10:
-			var u:=beam+d*.206*k+UP*.084
+			var u:=beam+d*cell*k+UP*.084
 			b.line(u-n*.081,u+n*.081+d*.096,.112,amber)
-		var lamp:Vector3=p+n*map.rules.LAMP_OUTSET*side
+		var lamp:Vector3=p+n*map.rules.LAMP_OUTSET*side-UP*.004
 		_lamp(lamp,.46)
 		_lamp(lamp+d*map.rules.lamp_run(side),.46)
 

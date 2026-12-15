@@ -154,6 +154,27 @@ func _haul_roads(map:MapDef):
 	for p in [Vector2(16.2,3.),Vector2(20.2,11.95),Vector2(-22.49,9.65),Vector2(-3.47,3.32)]:
 		_check(not map.buildable(p),"Keep water main, siding, filling and recovery access clear")
 
+func _scale(data:Array,map:MapDef):
+	const Queue=Quarry.Scale
+	var i:=map.distances.bsearch(map.merge)
+	var d:=Quarry._at(map.road[i+26]-map.road[i]).normalized()
+	var n:=d.cross(Vector3.UP)
+	var at:=Quarry._at(map.road[i],.049)+d*Queue.SCALE_ENTRY
+	for side:float in [-1.,1.]:
+		var lip:=at+d*(Queue.SCALE_LENGTH if side>0 else 0.)
+		var toe:=lip+d*side*Quarry.TAPER-Vector3.UP*(.016 if side>0 else .004)
+		for rim:float in [-1.,1.]:
+			_check(_paint(data,lip+n*rim*1.02,.001,Quarry.IRON),"Full surveyed length of the live plate")
+			_check(_paint(data,toe+n*rim*1.105,.001,Quarry.PLATE),"Fixed flared apron reaches the road")
+		_check(toe.y>=.024 and toe.y<=.045 and absf(toe.y-lip.y)/Quarry.TAPER<.04,"The loading lip meets the running surface")
+	var shift:=preload("res://src/regulars.gd")._issue_book
+	for job in 3:
+		var body:Mesh=shift["tipper"+str(job)].body
+		var box:=body.get_aabb()
+		var reach:=maxf(absf(box.position.x),box.end.x)
+		_check(reach<Queue.SCALE_LENGTH*.5+Quarry.TAPER,"Tipper %d on the flared bed"%job)
+	_check(map.convoy.X.length<Queue.SCALE_LENGTH+2.*Quarry.TAPER,"The final machine has a supported approach")
+
 func _run():
 	quit(1)
 	var map:=MapDef.new(1)
@@ -161,6 +182,7 @@ func _run():
 	root.add_child(q)
 	var rock:=q.get_node("ChalkAndSteel") as MeshInstance3D
 	var data:=rock.mesh.surface_get_arrays(0)
+	_scale(data,map)
 	for point in [Vector3(16.157,.006,12.14),Vector3(8.04,.006,13.72)]:
 		_check(_paint(data,point,.28,Quarry.VERDIGRIS),"Inspection cover below the rail crossing at "+str(point))
 	_check(_covers(rock.mesh,map),"A single unbroken lane on both grades and after the merge")
