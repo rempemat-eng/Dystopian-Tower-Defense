@@ -29,8 +29,8 @@
   "tilt": 35,
   "views": {
     "Fit": {
-      "Fit-Clear.png": "9c52936d55bf711d9f68c71e4980154e3f32d5ebf8defe4e0a8802c0e5af41dd",
-      "Fit-HUD.png": "bcd8797c2a3f857dcadbcbc70f105051e7cc185977f87ca83d12ba67420b85eb",
+      "Fit-Clear.png": "c29f77db87bb1e66d6f99073811f8cf45dded2e627fabcdfb720d7dfad5b587c",
+      "Fit-HUD.png": "59dbde439641cf8a301246655e195ab7fca85b86ff094b8a9de35650bf77be75",
       "actors": {
         "boss 155": "C6",
         "buggy 150": "D9",
@@ -58,8 +58,8 @@
       ]
     },
     "NE": {
-      "NE-Clear.png": "d614fa9ff7e7cd09e4a40871ced55d5f9f68fd7725cd355a5c3be7fec4e02167",
-      "NE-HUD.png": "41228f900c40e645fbc4a1f31820f39cbc1311cc88656a38990fb4ab70045eac",
+      "NE-Clear.png": "75cab432814df4d57b0d84cba909b0f34f9d3a1ac971ed13d8526d5b058ae786",
+      "NE-HUD.png": "955a29eadf146ae29e1d0857fa6ec49f7d90d4ed1320fe657b618684c922a336",
       "actors": {
         "buggy 150": "E3",
         "buggy 151": "D1",
@@ -78,8 +78,8 @@
       ]
     },
     "NW": {
-      "NW-Clear.png": "7cc71eb52ceefa94156fff85c8c3471b951a599bd37a803df1e41eddd5800cc1",
-      "NW-HUD.png": "ffad620f7a8a590355d9cce237bfe0b256231e597c762b87692de76177881a66",
+      "NW-Clear.png": "46e8ad6f0cdc0fcd31f562fa4e5c7a3f3b7727fffe0d90d176365bd0ad20bf6e",
+      "NW-HUD.png": "f449063ca086c6b030cb99969619db39f306f8feae00414d6e136d7684a47f2c",
       "actors": {
         "boss 155": "D9",
         "buggy 150": "E14",
@@ -102,8 +102,8 @@
       ]
     },
     "SE": {
-      "SE-Clear.png": "dec998ddb6091dff83b86abdfe458102420b5188e898da0b58a990abf2ab3916",
-      "SE-HUD.png": "8f0e7c1e1f59b6f4b62f3c2bb6add921256398a17ef4e41a67c19060582c0d65",
+      "SE-Clear.png": "b77da015867343ebc87097df1b2a4cde99000179c2d76d0b2e09576e6ad0c525",
+      "SE-HUD.png": "cfdafae65ee49c6d7a866fb58a6ef4d4685e99a10ca9292e4393d649c8ee35c0",
       "actors": {
         "buggy 150": "C3",
         "buggy 151": "B1",
@@ -122,8 +122,8 @@
       ]
     },
     "SW": {
-      "SW-Clear.png": "eaf066a2fdb8e7b3b4bad6fc0671cd82e6dd68d1b809aba27a6e5ee4c5012af9",
-      "SW-HUD.png": "647733c1ee0432dcf63feb59402aa8dad538eb26fb8a772a1a483aad86d885aa",
+      "SW-Clear.png": "881a05007c6eedc4562fb57971c3d9c64b0f5506dcc6766e129ee38457fbd519",
+      "SW-HUD.png": "98a68369a21b8acccf3210cd935ab104c69fb44872e735b6590cbfa3f12ad68c",
       "actors": {
         "boss 155": "B9",
         "buggy 150": "C14",
