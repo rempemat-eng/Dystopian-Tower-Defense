@@ -8,11 +8,12 @@ func build():
 	var copper:=Color("a7683e")
 	var blood:=Color("843a23")
 	var black:=Color("322624")
-	pipe(aft-Z*.66,aft+Z*.66,.069,STEEL)
-	pipe(aft-Z*.166,aft+Z*.166,.139,IRON)
+	pipe(aft-Z*.293,aft+Z*.293,.069,STEEL)
+	pipe(aft-Z*.062,aft+Z*.062,.114,IRON)
 	var first:=p.verts.size()
 	_rim(fork)
 	joint(first,"wheel",fork,.448)
+	_fork_guard(fork)
 	for side:float in S:
 		var d:=Z*side
 		wheel(aft+d*.4,.52,.43,side,copper)
@@ -26,7 +27,7 @@ func build():
 		var head:=Vector3(-.466,1.082,side*.107)
 		var saddle:=Vector3(.265,.83,side*.139)
 		var step:=Vector3(-.319,.24,side*.197)
-		var hinge:=aft+d*.176
+		var hinge:=aft+d*.036
 		pipe(run,head,.029,STEEL)
 		pipe(run,run.lerp(head,.32),.047,IRON)
 		pipe(run.lerp(head,.32),run.lerp(head,.67),.021,BRIGHT)
@@ -38,8 +39,8 @@ func build():
 		pipe(step,hinge,.051,blood)
 		pipe(step,saddle,.038,IRON)
 		pipe(saddle,hinge,.05,STEEL)
-		pipe(saddle,hinge+Y*.32,.034,IRON)
-		pipe(hinge,hinge+Y*.42,.034,IRON)
+		pipe(saddle,Vector3(.87,1.243,.067*side),.034,IRON)
+		pipe(hinge,Vector3(.87,1.343,.067*side),.034,IRON)
 		pipe(step-X*.14,step+X*.163,.034,STEEL)
 		pipe(step,step+d*.196,.031,TYRE)
 		var grip:=Vector3(-.384,1.17,side*.362)
@@ -58,9 +59,12 @@ func build():
 		pipe(can+Y*.291-X*.123,can+Y*.291+X*.123,.031,STEEL)
 		pipe(can+Y*.21-X*.066,can+Y*.26-X*.066,.045,copper)
 		tally(can+d*.128,.142,.114,side)
-		hose([hinge+Y*.29,hinge+Y*.481,hinge+Y*.51+X*.278,hinge+Y*.374+X*.492],.026,IRON)
+		# The breather loops out behind the high-mounted starter box.
+		var lug:=Vector3(.94,1.242,0.)+d*.137
+		hose([lug,lug+X*.142,lug+X*.24+Y*.169,lug+X*.361+Y*.189],.026,IRON)
 		for j in 3:
-			pipe(hinge+X*.102*j+Y*.463,hinge+X*.102*j+Y*.5,.047,STEEL)
+			var cap:=Vector3(.851+j*.102,1.386,.124*side)
+			pipe(cap,cap+Y*.037,.047,STEEL)
 		# Pump gearing behind the side cover.
 		for i in 9:
 			var o:=Vector3(-.133,.312+i*.034,0.)
@@ -69,11 +73,13 @@ func build():
 		pipe(cover-d*.16,cover+d*.024,.176,blood,14,.143)
 		tally(cover+d*.029,.189,.146,side)
 		hose([cover-Y*.189,step+Y*.055,step+Y*.06+X*.259,step+Y*.169+X*.399],.03,copper)
-	box(Vector3(.272,.822,0.),Vector3(.433,.11,.388),TYRE,.037)
+	box(Vector3(.244,.822,0.),Vector3(.337,.11,.366),TYRE,.037)
 	pipe(Vector3(-.529,1.008,-.223),Vector3(-.529,1.008,.223),.041,BRIGHT)
 	lamp(Vector3(-.632,1.035,.0),.133)
-	box(Vector3(.825,.913,0.),Vector3(.458,.271,.411),blood,.041)
-	for u in [-.145,.141]:box(Vector3(.825+u,.913,0.),Vector3(.028,.284,.422),IRON)
+	# Narrow central clevis through the axle gap. Even on full lean,
+	# both starter case straps pass above the tread.
+	box(Vector3(.825,1.316,0.),Vector3(.458,.271,.379),blood,.041)
+	for u in [-.145,.141]:box(Vector3(.825+u,1.316,0.),Vector3(.028,.284,.39),IRON)
 	# Bent-backed outrider, boots braced on the pegs and both hands on the grips.
 	Worker.fit(self,Vector3(.264,.944,0.),"rider",Color("ae7539"),1.,
 		[Vector3(-.384,1.18,-.381),Vector3(-.384,1.18,.381)],
@@ -85,7 +91,7 @@ func build():
 		hose([knee-X*.054+Y*.09,knee+Y*.061-X*.135,knee-X*.21-Y*.18,knee-X*.091-Y*.409],.016,STEEL)
 	# A numbered survey slat replaces the long fabric streamer.
 	var tip:=Vector3(1.202,1.616,-.123)
-	pipe(Vector3(.741,.904,-.12),tip,.016,STEEL)
+	pipe(Vector3(1.026,1.307,-.12),tip,.016,STEEL)
 	beam(tip-X*.023,tip+X*.193,.047,.165,GOLD)
 	beam(tip+X*.012,tip+X*.053,.051,.172,IRON)
 
@@ -105,4 +111,29 @@ func _rim(hub:Vector3):
 			if last_a!=Vector3.ZERO:p.quad(last_a,last_b,b,a,row[2])
 			last_a=a
 			last_b=b
-		if i%2==0:beam(hub+start*.443,hub+end*.443,.103,.014,IRON)
+		if i%2==0:
+			# The generic beam swaps axes near vertical. Always put the
+			# wide face across the tread, including the two end blocks.
+			var upright:=absf((end-start).normalized().y)>=.99
+			beam(hub+start*.443,hub+end*.443,.014 if upright else .103,.103 if upright else .014,IRON)
+
+func _fork_guard(hub:Vector3):
+	# A fixed spray lip at the old forward limit. Keep both braces clear
+	# of the turning rim and close around the original dropout bolts.
+	var r:=.4943897
+	for i in 18:
+		var t:=PI*(.37+.63*i/18.)
+		var u:=PI*(.37+.63*(i+1)/18.)
+		var a:=hub+Vector3(cos(t),sin(t),0.)*r
+		var b:=hub+Vector3(cos(u),sin(u),0.)*r
+		var width:=Z*.087
+		p.quad(a-width,b-width,b+width,a+width,STEEL if i in [0,14] else IRON)
+		for side:float in S:
+			var edge:=width*side
+			p.quad(a+edge,b+edge,hub.lerp(b,.977)+edge,hub.lerp(a,.977)+edge,STEEL)
+	for side:float in S:
+		var toe:=hub+Z*side*.119
+		for t:float in [1.427,2.598]:
+			var head:=hub+Vector3(cos(t),sin(t),0.)*(r-.009)+Z*.083*side
+			pipe(toe,head,.009,IRON,7)
+			pipe(head,head+Z*.018*side,.018,BRIGHT,6)

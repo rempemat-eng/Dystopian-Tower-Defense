@@ -108,7 +108,10 @@ func _pk_chassis():
 			pipe(Vector3(1.12,1.94+h,1.41*side),Vector3(4.11,1.94+h,1.41*side),.02,IRON)
 		for x:float in [1.12,1.43,2.76,4.11]:
 			pipe(Vector3(x,1.94,1.41*side),Vector3(x,2.153,1.41*side),.018,IRON)
-		_pk_chain(Vector3(.12,1.11,side*1.16),Vector3(.864,1.811,side*1.24),.59,19,true)
+		# Carry the chain forward of the outer twin, clear of the lugs.
+		var tie:=Vector3(.649,1.811,side*1.24)
+		pipe(tie,tie+Y*.079,.019,STEEL)
+		_pk_chain(Vector3(.12,1.11,side*1.16),tie,.407,19,true)
 	box(Vector3(2.28,1.365,0),Vector3(4.26,.623,1.29),IRON)
 	box(Vector3(2.28,1.777,0),Vector3(4.23,.151,1.78),PK_FRAME)
 	box(Vector3(4.244,1.041,0),Vector3(.246,.319,2.13),IRON)
@@ -347,7 +350,7 @@ func _pk_winch():
 	for i in 12:
 		var line:=reel+Z*(i*.052-.311)
 		pipe(line,line+Z*.04,.252,IRON if i%4 else PK_LOOM,24)
-	_pk_chain(Vector3(3.184,2.119,1.41),Vector3(4.095,2.119,1.41),.223,13)
+	_pk_chain(Vector3(3.184,2.119,1.41),Vector3(4.095,2.119,1.41),.081,13)
 	box(Vector3(2.182,1.986,1.047),Vector3(1.333,.073,.246),STEEL)
 	box(Vector3(2.021,2.058,1.077),Vector3(1.559,.071,.181),PK_LOOM)
 	for x:float in [1.681,2.392]:
