@@ -5,11 +5,18 @@ const Order=preload("res://test/frontier/dock/order.gd")
 var failures:=0
 var completed:=0
 var dry:=false
+var extra:=false
 
 func _initialize():
 	var args:=Array(OS.get_cmdline_user_args())
 	dry="dry" in args
 	args.erase("dry")
+	extra="overtime" in args
+	args.erase("overtime")
+	if dry and extra:
+		push_error("Select Dry shift or Overtime")
+		quit(1)
+		return
 	for n in Order.NAMES.size():
 		for mode in [1,2,0]:
 			for active in [true,false]:
@@ -21,12 +28,17 @@ func _initialize():
 
 func run(key:String,mode:int,n:int,active:bool):
 	var g:=Layout.make(mode)
-	if dry:Books.start(g,1)
+	Books.start(g,1 if dry else 2 if extra else 0)
 	var start:int=g.scrap
 	var series:=[]
 	var ticks:=0
 	while g.phase=="build":
 		Books.advance(g)
+		if extra and g.wave==16:
+			if not g.stand_down():
+				push_error("Cannot stand down after inspection "+key)
+				failures+=1
+			break
 		if dry and g.charged:
 			push_error("Pump charged in dry contract "+key)
 			failures+=1
@@ -48,10 +60,10 @@ func run(key:String,mode:int,n:int,active:bool):
 			push_error("Receipts disagree in "+key)
 			break
 		series.append("%d/%d"%[g.water,g.scrap])
-	var required_win:=active and not dry
+	var required_win:=active and not extra and (not dry or n==2)
 	var required_loss:=not active and mode>0
 	if g.phase not in ["lost","won"] or (required_win and g.phase!="won") or (required_loss and g.phase!="lost"):
 		push_error("Review ending for "+key)
 		failures+=1
-	while series.size()<10:series.append("—")
-	print("| ","Dry " if dry else "",key," | ",Order.NAMES[n]," | "," | ".join(series)," | ",g.phase," | ",g.rules.inspected," | ",roundi(ticks/60.)," |")
+	while series.size()<(15 if extra else 10):series.append("—")
+	print("| ","Dry " if dry else "OT " if extra else "",key," | ",Order.NAMES[n]," | "," | ".join(series)," | ",g.phase," | ",g.rules.inspected," | ",roundi(ticks/60.)," |")

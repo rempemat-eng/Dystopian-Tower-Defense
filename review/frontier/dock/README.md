@@ -20,7 +20,7 @@ From the repository root after import, run `godot -s test/frontier/dock/play.gd`
 
 A regular shift awards one star each for clearing the workshop wave, keeping ten fuel and opening fourteen slings. Dry shift shuts off the Spillway and retains the lift. Overtime adds repeating five-wave books with a workshop at each inspection. Pause between waves and press **O** to stand down.
 
-## One second to read the order
+## Two seconds to read the order
 
 The [earlier frame](BeforeWarning.png) put a routine +18 receipt in the footer during the workshop stop. In the [same moment with the corrected priority](Workshop.png), the footer explains why to press F. In wave one the order now follows the call from waiting through release and directs attention back to the merge. Both frames come straight from the running game at 1920 × 1080.
 

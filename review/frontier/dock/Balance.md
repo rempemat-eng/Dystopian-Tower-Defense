@@ -69,5 +69,20 @@ Run the full matrix with `godot --headless -s test/frontier/dock/balance.gd`. Ap
 | Dry 1A0 | On the hook | 20/104 | 20/81 | 20/128 | 20/152 | 20/154 | 20/189 | 20/251 | 20/175 | 20/186 | 5/196 | won | 36 | 444 |
 | Dry 2A0 | On the hook | 15/104 | 15/99 | 12/161 | 12/209 | 12/229 | 12/186 | 12/220 | 12/292 | 12/206 | 0/240 | lost | 36 | 444 |
 | Dry 0A0 | On the hook | 20/104 | 20/81 | 20/122 | 20/140 | 20/142 | 20/165 | 20/227 | 20/133 | 20/327 | 5/190 | won | 36 | 438 |
+| Dry 1A2 | Long quay | 20/73 | 20/115 | 20/107 | 20/109 | 20/216 | 20/195 | 20/200 | 20/291 | 20/228 | 18/232 | won | 25 | 423 |
+| Dry 2A2 | Long quay | 15/73 | 15/133 | 15/143 | 15/157 | 15/127 | 15/200 | 15/212 | 15/269 | 15/360 | 15/231 | won | 28 | 431 |
+| Dry 0A2 | Long quay | 20/73 | 20/115 | 20/107 | 20/109 | 20/216 | 20/195 | 20/224 | 20/155 | 20/228 | 20/204 | won | 25 | 413 |
 
-The same first order with the lift brake and no pump. Reproduce with `godot --headless -s test/frontier/dock/balance.gd -- dry 0A0 1A0 2A0`.
+On the hook reaches wave ten with 12 fuel on Drought. The workshop can take 15 in a single breach even if the lift crew prevents all twelve plates. This order loses in that wave. Long quay gets a Long sight onto 07 early and holds the full tank on the same contract. In this order Drought's additional Bowser wrecks can finance upgrades sooner. That helps explain how this particular order retained more fuel on Drought than Standard.
+
+Reproduce with `godot --headless -s test/frontier/dock/balance.gd -- dry 0A0 1A0 2A0 0A2 1A2 2A2`. The test expects Long quay to hold on all three difficulties. No outcome is required from the first order on Dry shift.
+
+## Overtime · First return
+
+| Run | Order | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | Result | Opened | Seconds |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| OT 1A2 | Long quay | 20/73 | 20/115 | 20/107 | 19/115 | 18/222 | 17/195 | 16/200 | 15/291 | 14/228 | 13/261 | 12/197 | 12/164 | 11/181 | 10/357 | 9/573 | won | 47 | 655 |
+
+The Standard test played through two workshop stops and stood down after wave 15. The cash difference at wave ten includes the pay for continuing. At 573 spare scrap after the first return, this fixed order has clearly run out of purchases. That needs another look with longer human runs. The player can continue past this point.
+
+Reproduce with `godot --headless -s test/frontier/dock/balance.gd -- overtime 1A2`.
