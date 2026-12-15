@@ -204,7 +204,84 @@ func contracts():
 		for i in g.map.SPILL_SITES:
 			expect(g.map.valve(g.map.road[i])==i and g.map.spill_site(g.map.road[i]),"Every marked drain takes the long Spillway order")
 
+func survey():
+	var g=Book.make()
+	var m=g.map
+	var both:Array=m.road+m.lower
+	expect(absf(m.distances.back()-114.255)<.01,"Drying return length on the crew card")
+	expect(absf(m.distances.back()-m.lower_distances.front()-59.975)<.01,"Freight shortcut on the crew card")
+	# These dimensions include an offset for the turned corners of
+	# the last paper stack. The cistern roof straddles the exit lane,
+	# so check both independent piers instead of its roof envelope.
+	for row in m.SCENERY:
+		if row[0]=="intake":continue
+		var gap:=INF
+		for q:Vector2 in both:
+			var delta:Vector2=(q-row[1]).abs()-row[2]
+			gap=minf(gap,delta.max(Vector2.ZERO).length())
+		expect(gap>1.29,"Pallets and plant off the road at "+str(row[1]))
+	for side:float in [-1.,1.]:
+		var pier:=Vector2(24.69,.92+1.542*side)
+		expect(m.distance_to_road(pier)>1.538,"Gate piers clear both kerbs")
+		expect(not g.legal_site(pier,"repeater"),"No crew through a gate pier")
+	for i in g.rules.WINDOWS.size():
+		var w:Vector3=g.rules.WINDOWS[i]
+		var z:float=w.z+(1.55 if i==2 else -1.55)
+		var clear:=true
+		for j in 41:
+			var foot:=Vector2(lerpf(w.x,w.y,j/40.),z)
+			clear=clear and m.distance_to_road(foot)>1.475 and not m.buildable(foot)
+		expect(clear,"Window "+str(i)+" keeps each 0.23 m footing off the running surface")
+	expect(not m.buildable(Vector2(20.,-11.3)),"Boundary fence has a working margin")
+	expect(not m.buildable(Vector2(16.8,9.08)),"Keep planted crews off the settling rail")
+	for grade in [0,1]:
+		var line:float=m.merge-3.9
+		var point=cab(g,"h",line-m.lengths(grade).front(),grade)
+		expect(point.distance<m.merge and absf(point.z-1.34)>1.3,"Independent stopping points at the merge")
+	var lead=cab(g,"h",m.merge+.1,0)
+	expect(g._shares_road(g.enemies.front(),lead),"Wrecks on the common lane affect both roads")
+
+func crew_receipts():
+	var Orders=preload("res://test/frontier/mill/order.gd")
+	var Books=preload("res://test/frontier/books.gd")
+	for branch in 3:
+		var g=Book.make()
+		Orders.issue(g,branch)
+		var expected:=39 if branch==2 else 23
+		expect(g.scrap==expected,"Pay for all opening posts")
+		Orders.issue(g,branch)
+		expect(g.scrap==expected,"Running the same build instruction twice never duplicates a post")
+		for i in 9:
+			g.wave=i+2
+			g.scrap+=145
+			Orders.issue(g,branch)
+		if branch==0:
+			Orders.issue(g,3)
+			var gate:=false
+			var reel:=false
+			for post in g.towers:
+				if post.type=="comb" and g._point(post).is_equal_approx(Book.SITES[8]):gate=true
+				if post.type=="winch" and g._point(post).is_equal_approx(Book.SITES[9]):reel=true
+			expect(gate and reel and g.ledger.sales>0,"Grid handover pays for its gate strip and lower recovery crew")
+	var duty=Book.make(2)
+	Books.start(duty,2)
+	duty.wave=11
+	Books.advance(duty)
+	expect(duty.overtime and duty.waves.size()==15 and "f" in duty.waves[14].formation,"Overtime receives a second press")
+	for row in duty.waves.slice(10):
+		expect(row.grades.length()==row.formation.length(),"Every reinforced overtime cab has a lane")
+	expect("f" not in duty.dispatch().formation and duty.dispatch().scale>duty.waves[9].scale,"New book begins above the final dispatch")
+	var dry=Book.make(0)
+	Books.start(dry,1)
+	dry.start_wave()
+	expect(dry.challenge and not dry.use_spill(dry.map.road[144]),"Even the free opening valve is shut on Dry shift")
+	dry._finish_wave()
+	Books.advance(dry)
+	expect(not dry.charged,"A clear cannot reopen a dry valve")
+
 func _initialize():
+	survey()
+	crew_receipts()
 	contracts()
 	loading_and_sight()
 	rows_exist()

@@ -3,13 +3,25 @@ extends RefCounted
 ## placement reservations as a player. First number is a marked site,
 ## a string places a crew and a number orders its next upgrade.
 const Book=preload("res://test/frontier/mill/register.gd")
-const NAMES:=["Hand stamp","Knock off","Outside line"]
+const NAMES:=["Hand stamp","Knock off","Outside line","Late cover"]
 const PLANS:=[
 	[[2,"bell"],[3,"repeater"],[8,"repeater"],[2,0],[0,0],[2,0],[8,1],[0,0],[5,"sight"],[8,1],[3,0],[3,0],[5,0],[5,0],[7,"repeater"],[7,0],[7,0],[9,"winch"],[9,1],[9,1]],
 	[[2,"bell"],[4,"repeater"],[8,"repeater"],[2,1],[4,0],[2,1],[4,0],[8,0],[8,0],[0,1],[0,1],[7,"comb"],[7,0],[7,0],[5,"mortar"],[5,0],[5,0],[6,"repeater"],[6,0],[6,0]],
 	[[6,"sight"],[7,"repeater"],[0,0],[7,0],[0,0],[6,0],[7,0],[6,0],[8,"comb"],[8,0],[8,0],[1,"repeater"],[1,0],[1,0],[4,"winch"],[4,1],[4,1],[9,"mortar"],[9,0],[9,0]]]
 
 static func issue(g,branch:int):
+	# The grid order tests a crew change at the final whistle. It
+	# deliberately trades damage at the gate for recovery on the bend.
+	if branch==3:
+		if g.wave<10:
+			issue(g,0)
+			return
+		for t in g.towers.duplicate():
+			if t.type=="repeater" and g._point(t).is_equal_approx(g.map.sites[8]):
+				g.sell(t.id)
+				g.build(g.map.sites[8],"comb")
+				g.build(g.map.sites[9],"winch")
+		return
 	var wanted:={}
 	for row in PLANS[branch]:
 		var p:Vector2=g.map.sites[row[0]]
