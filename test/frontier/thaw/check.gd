@@ -73,6 +73,17 @@ func map_checks():
 		for t in order.towers:total+=t.level
 		want(total==Order.PLANS[i].size()+1,"Every purchase fits "+Order.NAMES[i])
 
+func footprint():
+	var g=Book.make()
+	var ledge:=Vector2(-12.15,-4.18)
+	want(g.legal_site(ledge,"repeater") and not g.legal_site(ledge,"condenser"),"Barrel leaves clearance to the ridge")
+	var lane:=Vector2(-14.66,-5.62)
+	var east:=lane+Vector2(2.1,0.)
+	want(g.build(east,"repeater") and g.legal_site(lane,"repeater") and not g.legal_site(lane,"condenser"),"Reserve the fitting against the east neighbour")
+	g=Book.make()
+	want(g.build(lane,"condenser") and not g.legal_site(east,"repeater"),"Same reservation in reverse order")
+	want(g.legal_site(east+Vector2(.31,0.),"repeater"),"Release the rest of the pad")
+
 func valves():
 	for tag in ["v","B"]:
 		for action in ["leave","spill","kill","wash"]:
@@ -185,6 +196,7 @@ func contracts():
 
 func _initialize():
 	map_checks()
+	footprint()
 	valves()
 	coils()
 	contracts()

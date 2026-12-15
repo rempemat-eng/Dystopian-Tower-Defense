@@ -38,6 +38,20 @@ const BOOK:=[
 	["Ice on the sill",4.29,.87,3.02,"bbvrb hvhsb hsbvr vhrb bbhsv"],
 	["Last boiler charge",4.45,.85,3.12,"vbhr vhhbs vhBbr bbbvr hvhsb rrbb"]]
 class Shift extends Game:
+	# Leave the east side of the frost foot open for a return barrel.
+	# Reserve it before hiring so a later fitting always has clearance.
+	const BARREL:=Vector2(.27,0.)
+
+	func site_reason(at:Vector2,key:String,installed:=false)->String:
+		var result:=super.site_reason(at,key,installed)
+		if result:return result
+		if key=="condenser" and map.reason(at+BARREL):return "Leave room for the barrel"
+		for post in towers:
+			var gap:=at-Vector2(post.x,post.z)
+			if post.type=="condenser" and (gap-BARREL).length()<TOWER_SPACING:return "Keep the barrel clear"
+			if key=="condenser" and (gap+BARREL).length()<TOWER_SPACING:return "Leave room for the barrel"
+		return ""
+
 	func _collect(id:int,reel:Dictionary)->bool:
 		# Only a direct pickup that interrupts a working recovery cable
 		# buys a drip ticket. The Relief sweep skips all claimed loads.
