@@ -77,7 +77,7 @@ const WAVES := [
 		"formation":"hhsrrbb ccrkbrkkb rrrcrrhs bbrrc rrsrrcc hrrssbr ckrhbbk rrccrrsb"},
 	{"name":"Dust ceiling", "scale":12.08, "spacing":0.59, "gap":3.7,
 		"formation":"bbbbhrr bkkcbbk rsccrrrc hhrsbbr rkkbkrb crrbrbb kkrbbb hsrrrhbrc"},
-	{"name":"The toll road", "scale":8.58, "spacing":0.58, "gap":3.48,
+	{"name":"The toll road", "scale":8.94, "spacing":0.58, "gap":3.48,
 		"formation":"hhscrrb ckkcbcr crrcscc rrhckkcb crrbrsb brrhXrrh ccckksr rhrrbbkkrrkh"}
 ]
 
