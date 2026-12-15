@@ -89,9 +89,9 @@ func _ready():
 	advance(0.)
 
 func light(sun:DirectionalLight3D,camera:Camera3D):
-	sun.position = Vector3(13,9,-5)
+	sun.position = Vector3(-14.,10.,1.9)
 	sun.look_at(Vector3.ZERO)
-	sun.light_color = Color("c9dcf3")
+	sun.light_color = Color("f8ede0")
 	sun.light_energy = .97
 	camera.environment.ambient_light_color = Color("b1c4db")
 	camera.environment.ambient_light_energy = .44

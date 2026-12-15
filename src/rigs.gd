@@ -10,6 +10,7 @@ const Fleet = preload("res://src/fleet.gd")
 const Buggy = preload("res://src/buggy.gd")
 const Game = preload("res://src/game.gd")
 const StaticStage = preload("res://src/static_stage.gd")
+const CrewShadow = preload("res://src/crew_shadow.gd")
 var depot := preload("res://src/depots.gd").new()
 var exchange := Exchange.new()
 var machinery := Final.new(exchange)
@@ -143,6 +144,10 @@ func set_quality(tier:int):
 	msaa_3d=Viewport.MSAA_4X if tier>0 else Viewport.MSAA_2X
 	finish.set_detail(tier)
 	if not stage_camera:return
+	for id:int in instances:
+		if id<0:
+			_crew_ground(instances[id])
+			CrewShadow.fit(instances[id],sun,tier)
 	# A change in Settings can expose previously unused slots. Fill them
 	# at the paused clock, without advancing the simulation or animations.
 	if scenery:
@@ -377,16 +382,18 @@ func _setup(view:SubViewport,dimensions:Vector2i,origin:Vector2):
 	camera.environment = env
 	var light := DirectionalLight3D.new()
 	view.add_child(light)
-	light.position = Vector3(-15,9,5)
+	light.position = Vector3(-16.,10.,6.).rotated(Vector3.UP,depot.SETTING)
 	light.look_at(Vector3.ZERO)
-	light.light_color = Color("ffe5c8")
+	light.light_color = Color(1.,.849,.682).linear_to_srgb()
 	light.light_energy = 1.04
 	if view==self:
 		sun = light
 		stage_camera=camera
 	light.shadow_enabled = view==self
 	light.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
-	light.directional_shadow_max_distance = 62
+	light.directional_shadow_max_distance = 65
+	# Bias units track shadow texels. At 4096 these are already half
+	# the former distance. Further reduction caused stripes on the ground.
 	light.shadow_bias = .19
 	light.shadow_normal_bias = 1.4
 
@@ -432,7 +439,7 @@ func preview(type:String,pos:Vector2,valid:bool):
 		if type:
 			ghost = spawn(type+"1")
 			ghost.scale=Vector3.ONE*Map.tower_scale(_zoom)
-			ghost.rotation.y = 0.
+			depot.lay_out(ghost,type)
 			_ghost_meshes = ghost.find_children("*","MeshInstance3D",true,false)
 	if type:
 		ghost.position = Vector3(pos.x,.12,pos.y)
@@ -507,6 +514,7 @@ func _attach(key: int, model: String, branch:=-1) -> Rig:
 	var rig := Rig.new()
 	world.add_child(rig)
 	var body:=spawn(model,rig,branch)
+	if key<0:depot.lay_out(body,model.left(-1))
 	if key==0 or key>=(1<<32):
 		finish.surface(body)
 	else:
@@ -519,6 +527,13 @@ func _attach(key: int, model: String, branch:=-1) -> Rig:
 static func _lift(t: float) -> float:
 	var x := clampf(t,0,1) - 1.0
 	return 1.0 + x*x*(2.5*x + 1.5)
+
+func _crew_ground(rig:Rig):
+	# Low retains the compact batch. On other presets keep its dense
+	# centre underneath the deck and let the fitted mask trace the feet.
+	var away:=-Vector2(sun.position.x,sun.position.z).normalized()*(.19 if _quality==0 else .032)
+	var reach:float=(1.04+.055*rig.level) if _quality==0 else .48
+	_ground(rig,rig.position.x+away.x,rig.position.z+away.y,0,reach,reach*.93,.018)
 
 func _tower(game: Game, t: Dictionary, time: float, dt: float) -> void:
 	var key: int = -t.id
@@ -533,10 +548,7 @@ func _tower(game: Game, t: Dictionary, time: float, dt: float) -> void:
 		rig.level = t.level
 		if t.id != 1 or t.level > 1:
 			rig.created = time
-		# Keep the penumbra opposite the local key light on all tiers.
-		var away:=-Vector2(sun.position.x,sun.position.z).normalized()*.19
-		var reach:float=1.04+.055*t.level
-		_ground(rig,t.x+away.x,t.z+away.y,0,reach,reach*.93,.018)
+		_crew_ground(rig)
 		rig.head = rig.find_child("Head",true,false)
 		rig.plinth = rig.find_child("Plinth",true,false)
 		rig.mate=rig.find_child("Fittings",true,false)
@@ -594,6 +606,7 @@ func _tower(game: Game, t: Dictionary, time: float, dt: float) -> void:
 			rig.head.rotation.z-=dt*5.9
 			if rig.mate:rig.mate.rotation.z+=dt*3.8
 		_reel(rig,t,age)
+		CrewShadow.fit(rig,sun,_quality)
 		return
 
 	# Each mechanism has a different return stroke. Smooth the first impulse
@@ -614,6 +627,7 @@ func _tower(game: Game, t: Dictionary, time: float, dt: float) -> void:
 		rig.mate.rotation.y=yaw+offset
 	if rig.drum and since<.39:
 		rig.drum.rotation.x += dt*18.*(1.-smoothstep(.06,.39,since))
+	CrewShadow.fit(rig,sun,_quality)
 
 func _vehicle(e: Dictionary, time: float, dt: float) -> void:
 	var rig: Rig = instances.get(e.id)
@@ -759,9 +773,9 @@ func sync(game: Game,time: float) -> void:
 			scenery.light(sun,stage_camera)
 		else:
 			scenery=null
-			sun.position=Vector3(-15,9,5)
+			sun.position=Vector3(-16.,10.,6.).rotated(Vector3.UP,depot.SETTING)
 			sun.look_at(Vector3.ZERO)
-			sun.light_color=Color("ffe5c8")
+			sun.light_color=Color(1.,.849,.682).linear_to_srgb()
 			sun.light_energy=1.04
 			stage_camera.environment.ambient_light_color=Color("ced6df")
 			stage_camera.environment.ambient_light_energy=.45

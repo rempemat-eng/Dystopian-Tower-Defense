@@ -52,9 +52,9 @@ func _init(layout:MapDef):
 	sides=map.equipment.sides
 
 func light(sun:DirectionalLight3D,camera:Camera3D):
-	sun.position=Vector3(-10.8,9.2,-8.1)
+	sun.position=Vector3(-12.3,9.2,-1.8)
 	sun.look_at(Vector3.ZERO)
-	sun.light_color=Color("e6edce")
+	sun.light_color=Color("ede8ce")
 	sun.light_energy=.99
 	camera.environment.ambient_light_color=Color("b2d2d5")
 	camera.environment.ambient_light_energy=.51

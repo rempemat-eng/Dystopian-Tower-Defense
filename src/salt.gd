@@ -40,9 +40,9 @@ func _init(layout:MapDef):
 	iron=map.palette.iron
 
 func light(sun:DirectionalLight3D,camera:Camera3D):
-	sun.position=Vector3(-15.,8.4,-8.5)
+	sun.position=Vector3(-16.,8.4,-2.3)
 	sun.look_at(Vector3.ZERO)
-	sun.light_color=Color("f7d7ab")
+	sun.light_color=Color("ffe1bc")
 	sun.light_energy=1.
 	camera.environment.ambient_light_color=Color("cbd6e5")
 	camera.environment.ambient_light_energy=.54

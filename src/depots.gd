@@ -48,6 +48,19 @@ func spawn(key:String,container:Node,branch:int) -> Node3D:
 		drum.transform=head.transform.affine_inverse()*drum.transform
 	return model
 
+# Turn the deck, seat and attached fittings together. A live swivel still
+# traverses in world coordinates. The Road comb always faces its crossing.
+const SETTING := -deg_to_rad(25.)
+static func lay_out(model:Node3D,type:String):
+	if type=="comb":return
+	if type=="winch":
+		# The two rollers spin on their local axes.
+		model.rotation.y=SETTING
+		return
+	for joint:Node3D in model.get_children():
+		joint.position=joint.position.rotated(Vector3.UP,SETTING)
+		joint.rotation.y+=SETTING
+
 func _mount(parent:Node3D,label:String,part:Dictionary)->MeshInstance3D:
 	var joint:=MeshInstance3D.new()
 	joint.name=label
@@ -126,5 +139,6 @@ static func origin(type:String,level:int,branch:int,angle:float)->Vector3:
 		"standpipe":end=Vector3(1.48,.92,0.)
 		"watch":end=Vector3(.62,.85,0.) if variant!=4 else Vector3(.24,.42,0.)
 		"winch":
-			return Vector3(1.09 if variant==2 else 1.29,3.555 if variant==2 else (1.904 if variant==4 else 2.225),0.)*float(joint.size)
-	return joint.at+end.rotated(Vector3.UP,-angle)*float(joint.size)
+			return Vector3(1.09 if variant==2 else 1.29,3.555 if variant==2 else (1.904 if variant==4 else 2.225),0.).rotated(Vector3.UP,SETTING)*float(joint.size)
+	var seat:Vector3=joint.at if type=="comb" else joint.at.rotated(Vector3.UP,SETTING)
+	return seat+end.rotated(Vector3.UP,-angle)*float(joint.size)
