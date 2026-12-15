@@ -1,0 +1,209 @@
+#!/usr/bin/env python3
+"""Check live grid_capture folders using only Python's standard library."""
+import argparse
+import hashlib
+import json
+import math
+from pathlib import Path
+import re
+import struct
+import sys
+import zlib
+
+
+SIZE = (1920, 1080)
+CELL = 120
+PLAY = 1.65
+VIEWS = {"Fit": (0, 0), "NW": (0, 0), "NE": (1, 0), "SW": (0, 1), "SE": (1, 1)}
+GROUPS = ("towers", "enemies", "wrecks")
+ROADS = {
+    "deadwater": {"approach", "reservoir", "return"},
+    "limekiln": {"high grade", "rail grade", "common road"},
+    "salt": {"lease", "assay", "manifest"},
+    "coast": {"inbound", "low road", "return span"},
+}
+
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def unique_keys(pairs):
+    data = {}
+    for key, value in pairs:
+        require(key not in data, f"duplicate JSON key {key!r}")
+        data[key] = value
+    return data
+
+
+def integer(value, low=0):
+    return type(value) is int and value >= low
+
+
+def number(value):
+    return type(value) in (int, float) and math.isfinite(value)
+
+
+def png(path, expected):
+    """Stream PNG chunks, checking the file and image-data hashes without inflating."""
+    file_hash = hashlib.sha256()
+    pixels = hashlib.sha256()
+    with path.open("rb") as src:
+        def read(n):
+            data = src.read(n)
+            require(len(data) == n, f"{path.name} truncated")
+            file_hash.update(data)
+            return data
+
+        require(read(8) == b"\x89PNG\r\n\x1a\n", f"{path.name} bad signature")
+        header = image = finished = False
+        stream = b""
+        while True:
+            length, kind = struct.unpack(">I4s", read(8))
+            require(length <= 0x7fffffff and re.fullmatch(rb"[A-Za-z]{4}", kind),
+                    f"{path.name} invalid chunk")
+            if kind == b"IHDR":
+                require(not header and length == 13, f"{path.name} bad IHDR")
+                header = True
+            else:
+                require(header, f"{path.name} missing IHDR")
+                if kind == b"IDAT":
+                    require(not finished, f"{path.name} split IDAT")
+                    image = True
+                else:
+                    finished = image
+                    require(kind in (b"PLTE", b"IEND") or kind[:1].islower(),
+                            f"{path.name} unknown critical chunk {kind!r}")
+            crc = zlib.crc32(kind)
+            left = length
+            while left:
+                block = read(min(left, 65536))
+                crc = zlib.crc32(block, crc)
+                left -= len(block)
+                if kind == b"IHDR":
+                    w, h, depth, colour, compression, filt, interlace = struct.unpack(">IIBBBBB", block)
+                    require((w, h) == SIZE and depth == 8 and colour in (2, 6)
+                            and (compression, filt, interlace) == (0, 0, 0),
+                            f"{path.name} expected native 1920x1080 RGB(A) PNG")
+                elif kind == b"IDAT":
+                    pixels.update(block)
+                    stream += block[:2 - len(stream)]
+            require(crc == struct.unpack(">I", read(4))[0], f"{path.name} {kind!r} CRC mismatch")
+            if kind == b"IEND":
+                require(not length and not src.read(1), f"{path.name} invalid end")
+                break
+        require(len(stream) == 2 and stream[0] & 15 == 8 and int.from_bytes(stream, "big") % 31 == 0,
+                f"{path.name} missing or invalid IDAT header")
+    require(file_hash.hexdigest() == expected, f"{path.name} SHA-256 mismatch")
+    return pixels.digest()
+
+
+def busy(data, stop):
+    require(stop in ROADS and data["map"] == stop, "folder must match map ID")
+    require(data["pixel_size"] == list(SIZE) and data["grid_px"] == CELL, "wrong native size or grid")
+    require(data["mode"] == "Standard" and data["preset"] == "High" and data["zoom"] == PLAY,
+            "expected Standard, High and 165% Play")
+    for key in ("plan", "orders", "dispatch", "renderer", "device", "engine"):
+        require(isinstance(data[key], str) and data[key].strip(), f"empty {key}")
+    wave, tick = data["wave"], data["tick"]
+    require(integer(wave, 8) and wave <= 10 and integer(tick, 120) and not tick % 3,
+            "expected a late dispatch and a 50 ms capture boundary")
+    require(number(data["seconds"]) and abs(data["seconds"] - tick / 60) < .006
+            and number(data["clock"]) and data["clock"] >= tick / 60 - .01, "inconsistent clock")
+    history = data["previous_waves"]
+    require(isinstance(history, list) and len(history) == wave - 1, "incomplete replay history")
+    for i, end in enumerate(history + [data], 1):
+        require(end["wave"] == i and integer(end["water"], 1) and integer(end["scrap"]),
+                f"invalid wave {i} result")
+    require(integer(data["crews"], 4) and integer(data["vehicles"], 8), "quiet frame")
+    firing = data["firing"]
+    require(isinstance(firing, list) and firing and all(integer(i, 1) for i in firing)
+            and len(set(firing)) == len(firing), "expected firing crew IDs")
+    roads = data["roads"]
+    require(data["missing"] == [] and isinstance(roads, dict) and roads.keys() == ROADS[stop]
+            and all(integer(n, 1) for n in roads.values()), "missing traffic on a working road")
+    require(sum(roads.values()) == data["ground"] <= data["vehicles"], "road counts disagree")
+
+
+def check_cells(data, views):
+    # Reproject each cell to Fit space. A model's origin must have at least
+    # one possible common point across all views in which it was recorded.
+    bounds = {}
+    for view, (east, south) in VIEWS.items():
+        meta = views[view]
+        scale = 1 if view == "Fit" else PLAY
+        w, h = (n / scale for n in SIZE)
+        expected = (east * (SIZE[0] - w), south * (SIZE[1] - h), w, h)
+        rect = meta["fit_pixels"]
+        # All four Play views must reach their corner and the centre.
+        # These exact corner limits imply 672 and 378 Play pixels of overlap.
+        require(len(rect) == 4 and all(number(a) and abs(a - b) < .01 for a, b in zip(rect, expected)),
+                f"{view} incorrect coverage or overlap")
+        groups = meta["cells"]
+        require(isinstance(groups, dict) and groups.keys() == set(GROUPS), f"{view} missing cell groups")
+        for group, entries in groups.items():
+            require(isinstance(entries, dict), f"{view} malformed {group} positions")
+            for unit, label in entries.items():
+                require(re.fullmatch(r"[1-9][0-9]*", unit) and re.fullmatch(r"[A-I](?:[1-9]|1[0-6])", label),
+                        f"{view} invalid {group} cell {unit} {label!r}")
+                left = rect[0] + (int(label[1:]) - 1) * CELL / scale
+                top = rect[1] + (ord(label[0]) - ord("A")) * CELL / scale
+                key = (group, unit)
+                x, y, r, b = bounds.get(key, (0, 0, *SIZE))
+                bounds[key] = max(x, left), max(y, top), min(r, left + CELL / scale), min(b, top + CELL / scale)
+                x, y, r, b = bounds[key]
+                require(x <= r + .01 and y <= b + .01, f"{view} inconsistent {group} {unit} at {label}")
+    fit = views["Fit"]["cells"]
+    for group in GROUPS:
+        combined = set().union(*(v["cells"][group] for name, v in views.items() if name != "Fit"))
+        require(combined == fit[group].keys(), f"Fit and Play disagree on visible {group}")
+    require(len(fit["towers"]) == data["crews"] and all(str(i) in fit["towers"] for i in data["firing"]),
+            "missing crew or firing ID in Fit")
+    require(data["ground"] <= len(fit["enemies"]) <= data["vehicles"], "vehicle count outside recorded range")
+
+
+def verify(folder):
+    with (folder / "Frame.json").open(encoding="utf-8") as src:
+        data = json.load(src, object_pairs_hook=unique_keys)
+    busy(data, folder.name)
+    views = {m["view"]: m for m in data["views"]}
+    require(len(data["views"]) == len(VIEWS) and views.keys() == VIEWS.keys(), "missing or duplicate views")
+    check_cells(data, views)
+    files, images = set(), set()
+    for name, view in views.items():
+        expected = {f"{name}-HUD.png", f"{name}-Clear.png"}
+        shots = view["shots"]
+        require(len(shots) == 2 and {s["file"] for s in shots} == expected, f"{name} expected HUD and Clear")
+        for shot in shots:
+            path = folder / shot["file"]
+            require(path.is_file() and not path.is_symlink(), f"{path.name} not a regular frame")
+            require(shot["sha256"] not in files, f"{path.name} duplicate hash")
+            files.add(shot["sha256"])
+            payload = png(path, shot["sha256"])
+            require(payload not in images, f"{path.name} duplicate image data")
+            images.add(payload)
+    expected = {shot["file"] for v in views.values() for shot in v["shots"]}
+    require({p.name for p in folder.iterdir() if p.suffix.lower() == ".png"} == expected, "extra PNGs")
+    print(f"{folder}  W{data['wave']} tick {data['tick']}  {len(files)} native frames verified")
+    return images
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("folder", nargs="+", type=Path, help="map folder containing Frame.json")
+    seen = set()
+    failed = False
+    for folder in parser.parse_args().folder:
+        try:
+            images = verify(folder)
+            require(not seen.intersection(images), "image repeated in another folder")
+            seen.update(images)
+        except (OSError, ValueError, TypeError, KeyError, OverflowError) as exc:
+            print(f"{folder}  FAIL  {exc}", file=sys.stderr)
+            failed = True
+    return int(failed)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

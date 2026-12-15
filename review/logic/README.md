@@ -28,3 +28,14 @@ godot --audio-driver Dummy --resolution 1920x1080 -s test/grid_capture.gd -- --s
 The search checks waves eight through ten, preferring simultaneous traffic on all listed roads, then a train spread around the site. A qualifying instant needs at least four crews, eight vehicles and a crew firing in the latest 50 ms. Aircraft, submerged Augers and entrants outside the visible carriageway do not count towards road coverage. The test rejects missing road sections. These are **convoy roads**. Service drives, worker paths and rail sidings have no scheduled convoy traffic.
 
 The game starts in Standard with the tutorial marked complete in memory and persistence disabled. The pilot from `test/defense.gd` signs out the crew and issues regular commands every quarter second. Earlier ticks run without drawing. The last two seconds or more run through the scene's own simulation, camera, HUD and effect updates. No wave numbers, balances, tower or vehicle states are injected. High uses full native resolution with automatic reductions off. A dry pass verifies game state and projection only. Use the PNGs for visual judgments.
+
+## Verify captures
+
+Run this from the repository root with Python 3.9 or newer. Supply one or more map folders. No Godot process or third-party packages are needed.
+
+```sh
+python3 test/logic_frames.py review/logic/deadwater
+python3 test/logic_frames.py review/logic/deadwater review/logic/limekiln review/logic/salt review/logic/coast
+```
+
+The verifier requires ten distinct native frames per stop. It checks the PNG headers, chunk CRCs, manifest hashes and filenames, rejects repeated compressed image data, and checks the replay history, traffic counts and firing IDs. It confirms the four pan limits and tests whether the reported 120 px cells could describe the same model origins across views. A missing or inconsistent folder makes the command exit with a failure. It does not decompress the image pixels or judge visibility through scenery. Inspect the HUD and Clear pairs at actual size for that.
