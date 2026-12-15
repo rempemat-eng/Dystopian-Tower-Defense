@@ -401,10 +401,13 @@ func _tank(b:B,base:Vector3,r:float,h:float,number:String):
 		var next:=X.rotated(Y,(j+1.)*TAU/12.)
 		var p:=base+ray*r
 		b.beam(p+Y*.191,p+Y*h,.039,.037,CAST)
-		b.pipe(p+Y*(h-.112),p+Y*(h+.444),.019,RUST,6)
+		if j!=0:b.pipe(p+Y*(h-.112),p+Y*(h+.444),.019,RUST,6)
 		for delta in [.246,.431]:
 			var rail:Vector3=base+Y*(h+delta)
-			b.pipe(rail+ray*r,rail+next*r,.017,COPPER,5)
+			# Leave the east side of the crown open for the service ladder.
+			var a:=rail+ray*r if j!=0 else rail+X*r-Z*.17
+			var c:=rail+next*r if j!=11 else rail+X*r+Z*.17
+			b.pipe(a,c,.017,COPPER,5)
 		if j%2==0:
 			var upper:=p+Y*h+ray*.024
 			b.triangle(upper,upper+ray.cross(Y)*.131,upper-Y*_r(.326,.972),SOOT)
@@ -417,14 +420,19 @@ func _tank(b:B,base:Vector3,r:float,h:float,number:String):
 	var top:=base+Y*(h+.282)
 	b.pipe(top,top+Y*.143,r*.278,CAST,24)
 	b.pipe(top+Y*.136,top+Y*.179,r*.305,BRICK,23)
-	b.pipe(top+Y*.184,top+Y*.198,r*.248,STEEL,18)
+	b.pipe(top+Y*.178,top+Y*.198,r*.248,STEEL,18)
 	b.pipe(top+Y*.165,top+Y*.397,.082,TAR,9)
 	b.pipe(top+Y*.388,top+Y*.444,.143,BLACK,13,.059)
 	var sign_=base+Z*(r+.041)+Y*h*.474
 	b.block(sign_,Vector3(r*.871,h*.259,.129),.021,TAR)
 	Steel._stamp(b,sign_+Z*.073,X*r*.353,Y*h*.081,number)
-	var foot:=base+X*r
-	for side in [-1.,1.]:b.pipe(foot+Z*.17*side,foot+Z*.17*side+Y*(h+.451),.018,BRICK)
+	var foot:=base+X*(r+.204)
+	for side:float in [-1.,1.]:
+		var stile:=foot+Z*.17*side
+		b.pipe(stile,stile+Y*(h+.451),.018,BRICK)
+		for lift:float in [.19,h*.5,h-.068,h+.246,h+.431]:
+			var tab:=stile+Y*lift
+			b.pipe(tab,tab-X*(.204 if lift>h else .233),.019,STEEL)
 	for i in range(1,floori(h/.181)+3):
 		var step:=foot+Y*(.181*i)
 		b.pipe(step-Z*.176,step+Z*.176,.016,COPPER,7)
@@ -437,29 +445,38 @@ func _heating(b:B):
 	for j in 2:
 		var stack:=Vector3(-18.436,0,-4.891+j*1.664)
 		_chimney(b,stack,4.49-j*.893,.478-j*.061)
-		b.supply(stack+Y*1.231,stack-X*2.22+Y*1.231,.201,0.,CAST)
+		b.pipe(stack-X*.349+Y*1.231,stack-X*2.22+Y*1.231,.201,CAST,12)
+		b.pipe(stack-X*.779+Y*1.231,stack-X*.897+Y*1.231,.237,TARN,12)
 	var motor:=Vector3(-18.937,0,-1.827)
 	b.pump_motor(motor)
-	b.supply(motor+X*.427+Y*.431,motor+X*.834+Y*.431,.087,.0,TARN)
+	b.pipe(motor+X*.496+Y*.431,motor+X*.834+Y*.431,.087,TARN)
 	b.pipe(motor+X*.834+Y*.431,motor+X*.834-Y*.092,.093,BRICK)
-	b.pipe(motor-X*.333+Y*.423,motor-X*1.716+Y*.423,.092,COPPER)
+	# Enter the side wall behind the wicket steps.
+	var turn:=motor-X*1.263+Y*.423
+	b.pipe(motor-X*.496+Y*.423,turn,.092,COPPER)
+	b.pipe(turn,turn-Z*.883,.092,COPPER)
+	b.pipe(turn-Z*.883,turn-Z*.883-X*.474,.092,COPPER)
 	var elbow:Vector2=Form.SHOPS[7][1]
 	var a:=Vector3(elbow.x+.867,.421,elbow.y)
 	var z:=a-X*1.72
 	b.sleeve(motor+X*.834,a,CAST,COPPER,-.012)
 	b.pipe(a-Y*.478,a,.095,TARN)
-	b.supply(a,z,.087,.0,TARN)
+	b.pipe(a,z,.087,TARN)
 	b.pipe(z-Y*.472,z,.093,COPPER)
 	b.sleeve(z,z+Z*2.114,CAST,COPPER,-.012)
 	b.bay(Vector3(-23.813,0,3.636),[BLUE,CAST,RUST,CINDER,ICE])
 	for i in 3:
-		var pile:=Vector3(-21.264,0,3.624+i*.326)
+		var pile:=Vector3(-20.99,0,3.624+i*.326)
 		b.block(pile+Y*.117,Vector3(1.422,.183,.263),.037,SOOT)
 		for j in 4:
 			var board:=pile+Y*(.239+j*.117)
 			b.beam(board-X*.697,board+X*.697,.266,.104,CINDER.lightened(.061*j))
 		for s:float in [-1.,1.]:
-			b.beam(pile+X*.487*s-Y*.021,pile+X*.487*s+Y*.661,.287,.032,CAST)
+			var strap:=pile+X*.487*s+Y*.646
+			b.beam(strap-Z*.143,strap+Z*.143,.047,.021,CAST)
+			for side:float in [-1.,1.]:
+				var clip:=strap+Z*.141*side
+				b.beam(clip,clip-Y*.55,.047,.021,CAST)
 	b.fence(Vector3(-26.084,0,-1.291),Vector3(-26.083,0,-6.112),3)
 	b.fence(Vector3(-26.083,0,-6.112),Vector3(-19.634,0,-6.093),5)
 
@@ -469,18 +486,21 @@ func _stores(b:B):
 	_yard(b,Vector3(20.24,-.032,-10.212),Vector2(7.78,21.99),7,17)
 	_tank(b,Vector3(23.,0,-7.293),1.484,2.839,"04")
 	_tank(b,Vector3(24.216,0,-2.681),1.943,3.12,"OIL")
-	b.supply(Vector3(23.,.723,-6.026),Vector3(23.41,.723,-4.011),.181,0.,OIL)
+	b.pipe(Vector3(23.,.723,-6.026),Vector3(23.41,.723,-4.011),.181,OIL,12)
+	b.pipe(Vector3(23.173,.723,-5.177),Vector3(23.2,.723,-5.042),.217,STEEL,12)
 	b.fence(Vector3(20.821,0,-2.38),Vector3(20.82,0,-9.097),5)
 	b.fence(Vector3(20.82,0,-9.097),Vector3(26.696,0,-9.112),4)
-	var entry:=Vector3(24.343,0,2.903)
+	# Fill station stands in front of the north portal leg.
+	var entry:=Vector3(23.63,0,2.903)
 	var stem:=entry+Y*.419
-	b.supply(stem-Z*3.939,stem,.163,.0,COPPER)
+	b.pipe(stem-Z*3.939,stem-Z*3.375,.163,COPPER,10)
+	b.supply(stem-Z*3.375,stem,.163,.0,COPPER)
 	b.pipe(stem,entry+Y*2.487,.156,STEEL,17)
 	b.pipe(entry+Y*2.463,entry+Y*2.463+Z*1.536,.113,RED,13)
 	b.pipe(entry+Y*2.486+Z*1.536,entry+Y*2.251+Z*1.536,.154,SOOT,15)
 	b.sleeve(entry+Z*.164,entry+Z*4.743,CAST,COPPER,.059)
 	b.pipe(entry+Z*4.733-Y*.041,entry+Z*4.733+Y*.521,.115,BRICK)
-	b.supply(entry+Z*4.733+Y*.521,entry+Z*5.396+Y*.521,.105,0.,COPPER)
+	b.pipe(entry+Z*4.733+Y*.521,entry+Z*5.51+Y*.521,.105,COPPER,10)
 	_hall(b,Vector3(23.246,0,9.669),4.97,2.653,2.126,"BOILER  04")
 	var foot:=Vector3(21.907,0,-.418)
 	b.block(foot+Y*1.31,Vector3(.972,2.671,.294),.069,SOOT)
@@ -489,7 +509,7 @@ func _stores(b:B):
 	for j in 11:
 		var bar:=foot+Z*.164+Y*(.215+.194*j)-X*.342
 		b.beam(bar,bar+X*(.112 if j%5 else .217),.021,.031,PALE)
-	b.supply(foot+Y*.493,foot-X*.358+Y*.493-Z*1.996,.046,0.,BLUE)
+	b.pipe(foot+Y*.493-Z*.115,foot-X*.358+Y*.493-Z*1.996,.046,BLUE)
 	b.pipe(foot-X*.358+Y*.493-Z*1.996,Vector3(22.401,.493,-2.421),.047,CAST)
 	var tab:=B.new()
 	tab.block(Y*.972,Vector3(.315,1.944,.038),.011,AMBER)
@@ -574,20 +594,23 @@ func _pool(b:B,n:int):
 			b.pipe(foot-Y*.12,foot+Y*.343,.083,CAST,10)
 	b.block(pump+Y*.312,Vector3(1.745,.165,1.413),.046,CAST)
 	b.pump_motor(pump+Y*.39)
-	var loc:=pump+Y*.818-X*.441
-	b.pipe(loc,loc-X*.401,.11,BLUE)
+	# Both return manifolds face the pool, clear of the sill and guard posts.
+	var tee:=pump+Y*.813-X*.692*sign_
+	var elbow:=pump+Y*.813-X*1.08*sign_
+	b.pipe(pump+Y*.813-X*.496*sign_,elbow,.11,BLUE)
 	for h:float in [-1.,1.]:
 		var inject:=at+X*1.36*sign_+Z*.536*h
-		b.pipe(pump-X*sign_*.702+Y*.46,inject+Y*.334,.086,COPPER,10)
+		var knee:=pump-X*.927*sign_+Z*.323*h+Y*.71
+		b.pipe(tee,knee,.077,COPPER,10)
+		b.pipe(knee,inject+Y*.334,.077,COPPER,10)
 		b.pipe(inject+Y*.368,inject-Y*.07,.094,RUST,10)
 		b.pipe(inject+Y*.231,inject+Y*.351,.11,TAR,9)
-	var elbow:=loc-X*.397
 	b.pipe(elbow,elbow-Y*1.031,.106,BLUE)
 	for side:float in [-1.,1.]:
 		var corner:=pump+X*.783*side+Z*.641
 		b.pipe(corner+Y*.396,corner+Y*1.22,.037,COPPER)
-		b.pipe(corner+Y*.89,corner+Y*.89-Z*.399,.037,COPPER)
-		b.pipe(corner+Y*.89-Z*.391,corner+Y*.396-Z*.391,.037,COPPER)
+		b.pipe(corner+Y*.89,corner+Y*.89-Z*.162,.037,COPPER)
+		b.pipe(corner+Y*.89-Z*.162,corner+Y*.396-Z*.162,.037,COPPER)
 	var signb:=pump+Y*1.161+Z*.644
 	b.block(signb,Vector3(1.604,.393,.061),.021,BLUE)
 	Steel._stamp(b,signb+Z*.037,X*.682,Y*.112,"NORTH" if n==0 else "SOUTH")
@@ -596,11 +619,12 @@ func _pool(b:B,n:int):
 		var dir:=X.rotated(Z,TAU*j/6)
 		blade.pipe(Vector3.ZERO,dir*.182,.017,BRICK)
 	Stock._coil(blade,Vector3.ZERO,Z,.176,.021,RED)
-	fans.append(Stock.mount(self,blade,"Turn",pump+Y*.764+Z*.681))
-	b.pipe(pump+Y*.764+Z*.71,pump+Y*.764,.044,TAR)
+	fans.append(Stock.mount(self,blade,"Turn",pump+Y*.718+Z*.681))
+	b.pipe(pump+Y*.718+Z*.71,pump+Y*.718,.044,TAR)
 	var flag:=B.new()
 	flag.block(Y*.069,Vector3(1.344,.134,.051),.031,AMBER)
-	latches.append(Stock.mount(self,flag,"Divert",signb-Z*.037+Y*.19))
+	b.beam(signb+Y*.181,signb-Z*.084+Y*.181,.064,.044,TAR)
+	latches.append(Stock.mount(self,flag,"Divert",signb-Z*.071+Y*.19))
 	var steam:=[]
 	for j in 7:
 		var pt:=at+Vector3(-2.202+j*.651,.071,_r(-.314,.548))
@@ -616,12 +640,13 @@ func _return(b:B):
 		b.pipe(base+Y*.768,base+Y*.854,.193,CAST,13)
 		b.pipe(base+Y*.951,base+Y*.951-Z*1.134,.14,COPPER)
 		b.pipe(base+Y*.963-Z*1.136,base-Z*1.136,.139,TAR)
-		b.pipe(base+Y*.784,base+Y*1.235,.046,STEEL)
+		b.pipe(base+Y*.784,base+Y*1.302,.046,STEEL)
+		b.beam(base+Y*.66+Z*.126,base+Y*.66+Z*.297,.049,.044,TAR)
 		Stock._coil(b,base+Y*1.278,Y,.235,.034,RED)
 		b.pipe(base+Y*1.282-X*.225,base+Y*1.282+X*.225,.019,BRICK)
 	b.pipe(foot+Y*.699+Z*.345-X*.49,foot+Y*.699+Z*.345+X*.49,.119,BRICK,13)
-	b.block(foot+Z*.478+Y*.65,Vector3(1.116,.342,.071),.032,TAR)
-	Steel._stamp(b,foot+Z*.524+Y*.65,X*.475,Y*.116,"RETURN")
+	b.block(foot+Z*.655+Y*.65,Vector3(1.116,.342,.071),.032,TAR)
+	Steel._stamp(b,foot+Z*.7+Y*.65,X*.475,Y*.116,"RETURN")
 
 func build_site(map):
 	rng.seed=12152385

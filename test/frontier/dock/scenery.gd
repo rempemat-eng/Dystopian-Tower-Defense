@@ -30,6 +30,7 @@ const DECK=Vector3(-5.,0.,2.15)
 const WATER:=-.86
 const DRIVE:=-.024
 const SHIP=Vector3(-15.53,0.,8.21)
+const MOORINGS:=[Vector3(-7.661,0.,5.16),Vector3(-3.034,0.,9.99)]
 const LENGTH:={"sling":1.99,"shop":3.42}
 const BODY=preload("res://test/frontier/dock/quay.res")
 var lift:MeshInstance3D
@@ -124,7 +125,7 @@ func _coping(b:B,a:Vector3,c:Vector3,side:Vector3):
 			b.triangle(q,q+side*.004-Y*rng.randf_range(.17,.61),q+(c-a).normalized()*.081,TIMBER)
 
 func _bollard(b:B,p:Vector3):
-	b.block(p+Y*.025,Vector3(.507,.141,.466),.051,STEEL)
+	b.block(p+Y*.025,Vector3(.507,.141,.406),.051,STEEL)
 	b.pipe(p+Y*.073,p+Y*.486,.127,CLAY,12)
 	b.pipe(p+Y*.387,p+Y*.48,.165,GOLD,14)
 	b.pipe(p+Y*.477,p+Y*.561,.20,STEEL,14)
@@ -155,7 +156,7 @@ func _shore(b:B):
 		var a:Vector3=bank[j]
 		var c:Vector3=bank[j+1]
 		_coping(b,a,c,a.direction_to(c).cross(Y))
-	for p:Vector3 in [Vector3(-7.413,0.,5.112),Vector3(-3.116,0.,9.182),Vector3(2.51,0.,6.49),Vector3(11.16,0.,6.51),
+	for p:Vector3 in [MOORINGS[0],MOORINGS[1],Vector3(2.51,0.,6.49),Vector3(11.16,0.,6.51),
 			Vector3(16.547,0.,7.64),Vector3(22.18,0.,7.666)]:
 		_bollard(b,p)
 	for j in 4:
@@ -171,12 +172,13 @@ func _shore(b:B):
 		var x:=-7.824-i*2.88
 		for s:float in S:
 			var o:=Vector3(x,0.,2.15+s*1.219)
-			b.pipe(o-Y*1.679,o+Y*1.297,.213,TIMBER,11)
+			if i==0:b.block(o+Y*.076,Vector3(.504,.151,.512),.045,STEEL)
+			b.pipe(o-Y*(1.679 if i else 0.),o+Y*1.297,.213,TIMBER,11)
 			for h:float in [-.63,.69,1.144]:
-				b.pipe(o+Y*h,o+Y*(h+.111),.228,STEEL,11)
-			b.beam(o-Y*.431,o+Y*1.279-Z*s*1.419,.128,.203,CLAY)
+				if i or h>0.:b.pipe(o+Y*h,o+Y*(h+.111),.228,STEEL,11)
+			b.beam(o-Y*(.431 if i else 0.),o+Y*1.279-Z*s*1.419,.128,.203,CLAY)
 			if i:
-				b.beam(o+Y*1.239,o+X*2.88-Y*.413,.128,.203,STEEL)
+				b.beam(o+Y*1.239,o+X*2.88+Y*(.266 if i==1 else -.413),.128,.203,STEEL)
 				b.beam(o-Y*.287,o+X*2.88+Y*1.079,.131,.173,TIMBER)
 		b.beam(Vector3(x,1.178,.733),Vector3(x,1.178,3.567),.249,.217,STEEL)
 	for s:float in S:
@@ -186,12 +188,12 @@ func _shore(b:B):
 		for h:float in [.213,.547]:
 			if s<0.:b.beam(a+Y*h,a+Y*h+X*23.495,.069,.083,ALLOY)
 			else:
-				b.beam(a+Y*h,a+Y*h+X*6.9,.069,.083,ALLOY)
-				b.beam(a+Y*h+X*7.9,a+Y*h+X*23.495,.069,.083,ALLOY)
+				b.beam(a+Y*h,a+Y*h+X*6.88,.069,.083,ALLOY)
+				b.beam(a+Y*h+X*8.04,a+Y*h+X*23.495,.069,.083,ALLOY)
 		for i in 21:
 			var p:=a+X*(.189+1.152*i)
-			if s>0. and i==6:p.x=-24.1
-			if s>0. and i==7:p.x=-23.1
+			if s>0. and i==6:p.x=-24.12
+			if s>0. and i==7:p.x=-22.96
 			b.beam(p,p+Y*.598,.061,.084,GOLD if i%3==0 else STEEL)
 			b.pipe(p+Y*.05,p+Y*.05+Z*s*.127,.037,ALLOY,6)
 		for i in 4:
@@ -256,7 +258,7 @@ func _lift(b:B):
 		b.block(foot+Y*.19,Vector3(.163,.431,.408),.041,OX)
 		b.pipe(foot+Y*.37-X*.144,foot+Y*.37+X*.144,.118,ALLOY,12)
 		if s<0:
-			b.supply(foot-Z*.132,DECK-X*2.235+Z*1.636+Y*.304,.048,0.,GOLD)
+			b.pipe(foot-Z*.132,DECK-X*2.235+Z*1.636+Y*.304,.048,GOLD)
 	var cog:=B.new()
 	cog.pipe(-X*.457,X*.457,.316,RED,17)
 	for i in 11:
@@ -401,7 +403,8 @@ func _receiving(b:B):
 	_tank(b,foot,1.734,2.957,RED,"DIESEL")
 	_tank(b,Vector3(23.62,0.,-10.05),1.497,2.356,ZINC,"RES 12")
 	# Place the gauge clear of the approach sight line, beside the tank.
-	var at:=foot-X*2.15+Z*.328
+	var at:=foot-X*2.63+Z*.328
+	b.pipe(at+Y*.391+X*.45,at+Y*.391+X*1.01,.066,ALLOY)
 	b.block(at+Y*1.241,Vector3(.992,2.561,.346),.059,STEEL)
 	b.block(at+Y*.097,Vector3(1.17,.251,.554),.062,YARD)
 	var glass:=at+Z*.184+Y*.272
@@ -426,7 +429,7 @@ func _receiving(b:B):
 		b.block(p+Y*.168,Vector3(.611,.438,.433),.063,YARD)
 		b.beam(p,p+Y*2.693,.194,.207,STEEL)
 		b.beam(p+Y*1.701,p+Y*2.623-Z*side*.651,.117,.123,OX)
-		b.fence(p,p+X*3.761,3)
+		b.fence(p+X*2.244,p+X*3.761,2)
 		for i in 4:
 			var j:=p+Y*(i*.262+.54)
 			b.beam(j,j+.119*Y,.212,.231,GOLD)
@@ -440,13 +443,15 @@ func _receiving(b:B):
 	b.block(at_sign,Vector3(2.237,.488,.104),.02,STEEL)
 	Paint._stamp(b,at_sign+Z*.065,X*.956,Y*.152,"BERTH 12")
 	# High dry break-filling arm with a gravity return to the tank.
-	var bent:=entry+Z*1.746-X*.384
-	b.supply(foot+Y*.378,bent+Y*.378,.119,0.,RED)
+	var bent:=entry+Z*1.746-X*.669
+	b.pipe(foot+Y*.378+Vector3(.976,0.,-1.304),bent+Y*.378,.119,RED)
 	b.pipe(bent+Y*.364,bent+Y*2.416,.119,RED,11)
 	b.pipe(bent+Y*2.408,bent+Y*2.408-Z*1.774,.116,RED,11)
-	b.pipe(bent+Y*2.452-Z*1.774,bent+Y*1.845-Z*1.774,.125,TAR)
-	b.supply(Vector3(23.62,.451,-10.05),entry-Z*1.774+Y*.451,.125,0.,ZINC)
-	b.pipe(entry-Z*1.774+Y*.451,entry-Z*1.774-Y*.117,.123,FALL)
+	b.pipe(bent+Y*2.452-Z*1.774,bent+Y*2.26-Z*1.774,.125,TAR)
+	var return_leg:=entry-X*.669-Z*1.885
+	b.pipe(Vector3(23.868,.451,-8.631),return_leg+Y*.451,.125,ZINC)
+	b.pipe(return_leg+Y*.451,return_leg-Y*.117,.123,FALL)
+	b.sleeve(return_leg,bent,STEEL,FALL,.041)
 	for z in [-2.97,-1.47]:
 		b.supply(Vector3(24.858,.478,z),Vector3(32.,.478,z),.164,0.,CLAY)
 		b.pipe(Vector3(24.862,.478,z),Vector3(23.,.478,z),.161,CLAY)
@@ -480,21 +485,25 @@ func _lighter(b:B):
 				b.quad(old[3],edge,n,old[4],Color("665347"))
 				b.beam(old[3],edge,.14,.132,CLAY)
 				b.beam(old[1],a1,.082,.102,STEEL)
-				b.beam(old[3]+Y*.426,edge+Y*.426,.031,.042,ALLOY)
+				# Keep an actual opening onto the stair from the trestle.
+				if s>0 or row[0]<-9. or row[0]>-7.63:
+					b.beam(old[3]+Y*.426,edge+Y*.426,.031,.042,ALLOY)
 				var count:=ceili(edge.distance_to(old[3])/.968)
 				for k in count:
 					var v:=edge.lerp(old[3],k/float(count))
-					b.pipe(v-Y*.042,v+Y*.444,.022,ZINC)
+					if s>0 or v.x<=p.x-8.843 or v.x>=p.x-7.63:
+						b.pipe(v-Y*.042,v+Y*.444,.022,ZINC)
 					if k%3==0:
 						b.beam(v-Y*.013,v-Y*.827-Z*s*.03,.077,.081,TIMBER)
 			old=[a,a1,d,edge,n]
 		b.beam(p-X*8.859+Z*.79*s,p-X*9.04,.115,.127,TIMBER)
+		b.pipe(p-X*9.04+Z*.815*s+Y*.162,p-X*9.04+Z*.815*s+Y*.598,.022,ZINC)
 		# Coaming, line of valves and the discharge trunk over the deck.
 		var q:=p+Y*.423+Z*s*1.268
 		b.supply(q-X*3.788,q+X*5.61,.111,.152,OX if s>0 else ZINC)
 		for j in 3:
 			var t:=q+X*(3.92-j*2.801)
-			b.pipe(t-Z*.361*s,t+Z*.104*s,.083,CLAY)
+			b.pipe(t-Z*.207*s,t+Z*.104*s,.083,CLAY)
 			b.pipe(t,t+Y*.199,.064,ZINC)
 			b.pipe(t+Y*.184,t+Y*.226,.148,RED,12)
 		for x:float in [-4.3,5.62]:
@@ -512,9 +521,11 @@ func _lighter(b:B):
 		b.block(q+Y*.378,Vector3(2.365,.082,1.856),.059,CLAY)
 		for i in 7:
 			var rail:=q+Y*.442+X*.313*(i-3)
-			b.beam(rail-Z*.941,rail+Z*.941,.061,.084,OX)
+			if abs(i-3)<=1:
+				for side:float in S:b.beam(rail+Z*.59*side,rail+Z*.941*side,.061,.084,OX)
+			else:b.beam(rail-Z*.941,rail+Z*.941,.061,.084,OX)
 		b.pipe(q+Y*.42,q+Y*.621,.563,STEEL,17)
-		b.pipe(q+Y*.623,q+Y*.677,.496,ZINC,17)
+		b.pipe(q+Y*.62,q+Y*.677,.496,ZINC,17)
 		b.pipe(q+Y*.659,q+Y*.764,.146,CLAY,12)
 	var cab:=p-X*5.889
 	b.block(cab+Y*.67,Vector3(3.208,1.038,2.77),.194,BONE)
@@ -536,8 +547,11 @@ func _lighter(b:B):
 	Paint._stamp(b,cab+X*.266+Y*.707+Z*1.399,X*.857,Y*.221,"H 21")
 	var boll:=p+X*6.766
 	_bollard(b,boll+Y*.255)
-	b.lead(boll+Y*.678,Vector3(-7.413,.369,5.112),.382,.039)
-	b.lead(p+X*8.809+Y*.412,Vector3(-3.116,.374,9.182),.324,.035)
+	b.lead(boll+Y*.678,MOORINGS[0]+Y*.369,.382,.039)
+	var bit:=p+X*8.809+Y*.409
+	b.pipe(bit,bit+Y*.253,.099,STEEL)
+	b.pipe(bit+Y*.231,bit+Y*.303,.141,OX)
+	b.lead(bit+Y*.182,MOORINGS[1]+Y*.374,.324,.035)
 	# Dry dock mooring stairs reach the stern. Lifelines return to deck cleats.
 	var gang:=p-X*8.166-Z*.879+Y*.212
 	var pier:=Vector3(-23.54,1.64,3.512)
@@ -581,18 +595,21 @@ func _derrick(b:B):
 	for i in 3:
 		var post:=cab+Z*.443-X*.419+X*i*.412
 		b.beam(post+Y*.81,post+Y*1.423,.032,.044,OX)
-	var root_:=head-X*1.207+Y*.621-Z*.384
+	var root_:=head-X*1.207+Y*.621-Z*.54
 	var tip:=root_+Vector3(-5.641,2.259,2.231)
 	var wire:=head+Y*2.979+X*.666
 	for s:float in S:
-		var a:=root_+Z*.476*s
+		var a:=root_+Z*.374*s
+		b.block(a-Y*.148,Vector3(.298,.131,.119),.023,STEEL)
 		var c:=tip+Z*.134*s
 		var pin:=wire+Z*.242*s
 		b.pipe(a-Z*.073,a+Z*.072,.165,STEEL)
 		b.beam(a,c,.121,.137,GOLD)
 		b.beam(a+Y*.721,c+Y*.279,.087,.126,GOLD)
-		b.beam(pin,head+Y*.349+Z*s*.621+X*1.339,.111,.133,RED)
-		b.beam(pin,head+Y*.385+Z*s*.546-X*.269,.112,.127,OX)
+		var mount:=head+Y*1.467+Z*s*.621+X*1.339
+		b.block(mount,Vector3(.29,.089,.285),.021,OX)
+		b.beam(pin,mount,.111,.133,RED)
+		b.beam(pin,head+Y*.385+Z*s*.546-X*.194,.112,.127,OX)
 		b.lead(pin,c+Y*.21,.071,.036)
 		for j in 13:
 			var left:=a.lerp(c,j/13.)
@@ -603,16 +620,23 @@ func _derrick(b:B):
 	b.pipe(tip-Z*.262,tip+Z*.262,.264,STEEL,16)
 	b.pipe(wire-Z*.356,wire+Z*.356,.362,CLAY,16)
 	b.lead(tip+Y*.259,wire+Y*.359,.066,.029)
-	b.lead(wire+Y*.351,head+Y*1.033+X*.116,.089,.029)
+	var winch:=head+Y*.67-X*.033
+	b.pipe(winch-Z*.16,winch+Z*.16,.244,STEEL,14)
+	b.lead(wire+Y*.351,winch+Y*.225,.089,.029)
 	for s:float in S:b.pipe(tip+X*s*.133,tip+X*s*.103-Y*3.01,.021,TAR)
 	b.block(tip-Y*3.142,Vector3(.512,.268,.423),.047,GOLD)
 	b.pipe(tip-Y*3.233,tip-Y*3.682,.041,STEEL,7)
 	b.pipe(tip-Y*3.682,tip-Y*3.574+X*.143,.043,OX,7)
-	# Ladder from the maintenance strip at the eastern rail.
-	for s:float in S:b.pipe(foot+X*1.44+Z*s*.211,head+Y*.93+X*1.434+Z*s*.211,.028,STEEL)
+	# Ladder up the apron face, between cab and drive.
+	var sill:=foot-X*.026+Z*1.252
+	for s:float in S:
+		var stile:=sill+X*.191*s
+		b.pipe(stile,stile+Y*2.71,.028,STEEL)
+		for y:float in [.083,2.117]:
+			b.pipe(stile+Y*y,stile+Y*y-Z*.257,.024,STEEL)
 	for j in 11:
-		var x:=foot+X*1.442+Y*(j+.8)*.21
-		b.pipe(x-Z*.212,x+Z*.212,.022,GOLD)
+		var rung:=sill+Y*(j+.8)*.21
+		b.pipe(rung-X*.193,rung+X*.193,.022,GOLD)
 
 func _workshop(b:B,p:Vector3):
 	# A roll-up shutter faces the turning apron. The shed's tank repair
@@ -652,11 +676,11 @@ func _fittings(b:B,map):
 	b.bay(Vector3(-22.8,0.,-1.947),[OX,CLAY,ZINC,STEEL,CLAY])
 	for row in [Vector3(-8.98,0.,-8.79),Vector3(17.88,0.,2.98)]:
 		for i in 5:
-			var centre:Vector3=row+X*(i-2)*1.137+Y*.606
-			b.block(centre-Y*.546,Vector3(.833,.151,1.891),.044,TIMBER)
+			var centre:Vector3=row+X*(i-2)*1.137+Y*.671
+			b.block(centre-Y*.611,Vector3(.977,.151,1.891),.044,TIMBER)
 			for s:float in S:
-				var p:=centre+X*.398*s-Y*.377
-				b.beam(p-Z*.777,p+Z*.777,.155,.254,CLAY)
+				var p:=centre+X*.408*s-Y*.471
+				b.beam(p-Z*.777,p+Z*.777,.123,.14,CLAY)
 			b.pipe(centre-Z*.671,centre+Z*.671,.464,STEEL,20)
 			for j in 16:
 				var u:=centre+Z*(j-7.5)*.069
@@ -807,16 +831,32 @@ func _apron(b:B):
 	# points and rollers off the moving lift and the timber trestle.
 	var valve:=Vector3(26.65,.43,4.07)
 	var tap:=Vector3(26.65,.478,-1.47)
-	b.supply(tap,valve,.112,0.,CLAY)
-	b.supply(valve,Vector3(26.65,.447,7.901),.104,0.,STEEL)
-	b.pipe(Vector3(26.65,.461,7.901),Vector3(26.65,-1.19,7.901),.121,STEEL,14)
-	b.pump_motor(valve-X*.734-Y*.44)
+	var skid:=valve-X*.954-Y*.436
+	b.pump_motor(skid)
+	b.pipe(skid+Y*.423+X*.483,valve,.089,STEEL)
+	var strain:=Vector3(26.65,.447,7.791)
+	b.pipe(strain,strain-Y*1.65,.121,STEEL,14)
 	for side:float in S:
 		var boll:=Vector3(24.348,0,3.546+1.853*side)
 		b.block(boll+Y*.165,Vector3(.228,.42,.253),.036,YARD)
 		b.pipe(boll,boll+Y*.759,.071,OX,9)
 		b.pipe(boll+Y*.59,boll+Y*.713,.079,GOLD,9)
-		b.fence(boll,boll+X*4.684,3)
+		b.fence(boll+X*.283,boll+X*4.684,3)
+		# Each return dives under the chain link. No pipes through posts.
+		var bore:=Vector3(valve.x,.43,boll.z)
+		var upper:=bore-Z*.441
+		var lower:=bore+Z*.441
+		b.sleeve(upper,lower,STEEL,CLAY,.013)
+		b.pipe(upper,upper-Y*.511,.114,STEEL)
+		b.pipe(lower,lower-Y*.511,.114,STEEL)
+		if side<0.:
+			var rest:=tap.lerp(upper,.43)
+			b.pipe(tap,upper,.112,CLAY)
+			b.beam(rest-Y*.483,rest-Y*.087,.181,.236,TIMBER)
+			b.pipe(lower,valve,.112,CLAY)
+		else:
+			b.pipe(valve,upper,.104,STEEL)
+			b.pipe(lower,strain,.104,STEEL)
 	# Out-of-service discharge line behind the welding shed.
 	for k in 2:
 		var a:=Vector3(-30.,.451,-11.117+k*.371)
@@ -827,7 +867,7 @@ func _apron(b:B):
 		var foot:=Vector3(-4.83+j*1.795,.09,-10.853)
 		b.block(foot+Y*.067,Vector3(1.603,.377,.957),.05,STEEL)
 		for s:float in S:
-			var pad:=foot+Y*.278+X*.433*s
+			var pad:=foot+Y*.254+X*.433*s
 			b.pipe(pad,pad+Y*.981,.337,RED if j==2 else TIDE,17)
 			for dy:float in [.19,.61,.931]:
 				b.pipe(pad+Y*dy,pad+Y*(dy+.038),.368,STEEL,15)
