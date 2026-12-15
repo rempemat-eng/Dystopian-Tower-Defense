@@ -22,9 +22,14 @@ func _ridge(lime:bool):
 		1.41 if lime else 1.03,[Color.BLACK,Color.GRAY,Color.SILVER,Color.WHITE],lime)
 	# Every metre of the foreground edge should slope into actual ground.
 	var buried:={}
-	for point in edge.verts:
+	var continuous:=true
+	for i in edge.verts.size():
+		var point:=edge.verts[i]
+		if point.z>7.25 and edge.normals[i].abs().max_axis_index()!=Vector3.AXIS_Y:
+			continuous=false
 		if point.z>7. and point.y<-.09:
 			buried[floori(point.x)]=true
+	_check(continuous,"No switch to vertical texture coordinates across the scree")
 	for metre in range(-9,9):
 		_check(buried.has(metre),"Foreground backslope reaches the floor at %d, lime=%s"%[metre,lime])
 

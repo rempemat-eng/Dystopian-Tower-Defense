@@ -21,7 +21,7 @@ func _grain(p:Vector3,scale:float)->float:
 # Retain the face plane along sharp breaks and soften the weathered
 # transitions. Each vertex receives pigment and a partially worn normal.
 static func _face(b:Batch,a:Vector3,q:Vector3,c:Vector3,ca:Color,cq:Color,cc:Color,
-		na:Vector3,nq:Vector3,nc:Vector3,blend:float):
+		na:Vector3,nq:Vector3,nc:Vector3,blend:float,scree:=false):
 	var plane:=(c-a).cross(q-a)
 	if plane.length_squared()<1.e-14:return
 	var normal:=plane.normalized()
@@ -35,6 +35,11 @@ static func _face(b:Batch,a:Vector3,q:Vector3,c:Vector3,ca:Color,cq:Color,cc:Col
 	# projection consistent within each triangle, even on a rounded edge.
 	var projection:=normal.abs().max_axis_index()
 	for target:Vector3 in [na,nq,nc]:
+		if scree:
+			# Fine soil across adjacent rock ribs carries a continuous
+			# ground projection, even where the buried faces are steep.
+			b.normals.append((Y+target*.61).normalized())
+			continue
 		var tilt:=smoothstep(.13,.75,normal.dot(target))
 		var worn:=normal.lerp(target,blend*tilt).normalized()
 		if worn.abs().max_axis_index()!=projection:
@@ -183,7 +188,7 @@ func escarpment(b:Batch,start:Vector3,end:Vector3,h:float,colors:Array,limestone
 				var run:float=layer[0]*width
 				var v:=crest+out*(run+.104*bed)
 				v.y=lerpf(toe.y-.16,crest.y,layer[1]*(1.+bed*.12))
-				var paint:Color=colors[0].lerp(colors[2],layer[2]+drift*.17+bed*.09)
+				var paint:Color=colors[0].lerp(colors[2],layer[2]+_grain(v,.81)*.27+_grain(v,2.1)*.14)
 				row.append([v,paint,Y])
 		wall.append(row)
 		# Talus erodes from the ravels under a joint. Keep patches open
@@ -209,6 +214,7 @@ func escarpment(b:Batch,start:Vector3,end:Vector3,h:float,colors:Array,limestone
 			var z:Array=row[j-1]
 			var u:Array=row[j]
 			var v:Array=prev[j]
-			_face(b,a[0],z[0],u[0],a[1],z[1],u[1],a[2],z[2],u[2],.734)
-			_face(b,u[0],v[0],a[0],u[1],v[1],a[1],u[2],v[2],a[2],.734)
+			var scree:=j>=rows.size()
+			_face(b,a[0],z[0],u[0],a[1],z[1],u[1],a[2],z[2],u[2],.734,scree)
+			_face(b,u[0],v[0],a[0],u[1],v[1],a[1],u[2],v[2],a[2],.734,scree)
 		prev=row
