@@ -664,7 +664,8 @@ func _vehicle(e: Dictionary, time: float, dt: float) -> void:
 	var roll := .034*sin(phase*.61) + turn*(.55 if e.type!="bike" else -1.85)
 	var h := .054 + sin(phase)*.019 - impact*.032
 	if e.type == "kite":
-		h=lerpf(.024,1.7+.16*sin(time*3+e.id)-impact*.09,e.get("flight",1.))+e.get("deck_rise",0.)
+		var flight:float=e.get("flight",1.)
+		h=Map.glider_height(flight)+(.16*sin(time*3+e.id)-impact*.09)*flight+e.get("deck_rise",0.)
 		roll = .094*sin(time*3+e.id) - turn*1.93
 	elif e.type == "crawler":
 		rig.submerged = move_toward(rig.submerged,1.0 if e.get("gallery",e.burrowed) else 0.0,dt*5.0)

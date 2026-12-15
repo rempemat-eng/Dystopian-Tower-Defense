@@ -9,3 +9,5 @@ The following live Medium frames use the opening orders and receipts from the [p
 [Earlier camera](../v1.3/rc/PassPlay.png)
 
 ![Pass at the crossing](PassPlay.png)
+
+[See the full Pass at Fit](PassFit.png)

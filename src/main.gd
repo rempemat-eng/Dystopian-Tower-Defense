@@ -425,8 +425,10 @@ func tower_at_pixel(p:Vector2) -> int:
 	var distance := maxf(22.,Map.pixels().x)
 	for t in game.towers:
 		var offset := p-layer.position-Map.screen(Vector2(t.x,t.z))
-		var top:float = {"comb":31,"sight":51,"mortar":35,"winch":36,"repeater":44,"watch":55,"flak":45,"pitch":42,"standpipe":42}.get(t.type,40)
-		top *= (1+.13*(t.level-1))*Map.model_scale()
+		# Project the issued kit, including its rear edge. Give the
+		# exact base of a rear crew priority over a foreground mast.
+		var roof:=preload("res://src/depots.gd").height(t.type,t.level,t.branch)
+		var top:=(Map.lift(roof).y+.38*Map.pixels().y)*Map.tower_scale()
 		var d := offset.distance_to(Vector2(0,clampf(offset.y,-top,0.))) + absf(offset.y)*.12
 		if d<distance:
 			nearest = t.id

@@ -170,6 +170,14 @@ static func lift(height:float) -> Vector2:
 static func projected_foot(p:Vector3)->Vector2:
 	return Vector2(p.x,p.z-p.y*EYE.z/EYE.y)
 
+# A Glider's model floats above its route altitude. Its fabric, reactions
+# and hit markers share the same nominal support height at either airstrip.
+static func glider_height(flight:float)->float:
+	return lerpf(.024,1.7,flight)
+
+static func glider_lift(flight:float)->float:
+	return lift(glider_height(flight)+.51*vehicle_height()).y
+
 # The tow eye follows the traffic path. The load pivots inboard as the
 # Picker passes alongside. Use this anchor for the rig and survey marks.
 static func anchor(item:Dictionary)->Vector2:

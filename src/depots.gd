@@ -12,6 +12,21 @@ func _init():
 	_surface.roughness=.89
 	_surface.cull_mode=BaseMaterial3D.CULL_DISABLED
 
+# Heights are measured once on each full kit, so the hit area and
+# stencil stay stable when an operator switches mesh detail mid-run.
+static var _roofs:Dictionary[String,PackedFloat32Array]={}
+static func height(type:String,level:int,branch:int)->float:
+	if not _roofs.has(type):
+		var heights:=PackedFloat32Array()
+		var assemblies:Dictionary=LIBRARY.get_meta("assemblies")
+		for variant in 5:
+			var top:=0.
+			for part:Dictionary in assemblies[type+str(variant)].values():
+				top=maxf(top,part.full.get_aabb().end.y+part.at.y)
+			heights.append(top)
+		_roofs[type]=heights
+	return _roofs[type][0 if level<=1 else level-1+2*maxi(0,branch)]
+
 static func stock_slot(i:int)->Rect2:
 	# Slots 5 through 19 belong to traffic and installed site equipment.
 	return Rect2((i if i<5 else i+15)*100,0,100,100)

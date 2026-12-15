@@ -31,6 +31,43 @@ func key(code:Key,pressed:=true):
 func settle():
 	for i in 8:app._process(.12)
 
+func _pitch_check():
+	var camera:Camera3D=app.rigs.stage_camera
+	var eye:=camera.global_basis.z
+	check(absf(rad_to_deg(asin(eye.y))-35.)<.01 and absf(eye.x)<.0001,"35 degree elevation with no lateral shear")
+	var scale:=Surveyor.FRAME/Vector2(app.rigs.size)
+	var base:Vector2=app.game.map.start_site
+	for h:float in [0.,.52,1.76,2.55]:
+		var part:=Vector3(base.x,h,base.y)
+		var pixel:=camera.unproject_position(part)*scale
+		check(pixel.distance_to(Map.screen(base)-Map.lift(h))<.04 and Map.ground(pixel).distance_to(Map.projected_foot(part))<.005,"Raised part projects onto the pointer ray")
+	var top:=Vector3(base.x,2.55+Map.glider_height(1.)+.51*Map.vehicle_height(),base.y)
+	check(absf((camera.unproject_position(top)*scale).y-Map.screen(base).y+Map.lift(2.55).y+Map.glider_lift(1.))<.04,"Airborne cues follow the Glider")
+
+func _fringe_check():
+	var mesh:MeshInstance3D=app.rigs.terrain.fixed_surface
+	if app.rigs.scenery:
+		mesh=app.rigs.scenery.fixed_surface
+		if app.rigs.scenery.has_node("Sea"):mesh=app.rigs.scenery.get_node("Sea")
+	var box:=mesh.get_aabb()
+	var extents:=Rect2(Vector2(box.position.x,box.position.z),Vector2(box.size.x,box.size.z))
+	check(extents.has_point(Map.ground(Vector2.ZERO)) and extents.has_point(Map.ground(Surveyor.FRAME)),"Fit reaches both screen edges on "+app.game.map.title)
+
+func _pick_check():
+	const Depot=preload("res://src/depots.gd")
+	var keep:Dictionary=app.game.towers[0]
+	var test:=keep.duplicate()
+	app.game.towers[0]=test
+	var p:Vector2=Map.screen(Vector2(test.x,test.z))+app.layer.position
+	for key in app.game.TYPES:
+		test.type=key
+		for variant in 5:
+			test.level=1 if variant==0 else 2 if variant%2 else 3
+			test.branch=0 if variant<3 else 1
+			var roof:=Map.lift(Depot.height(key,test.level,test.branch)*Map.tower_scale())
+			check(roof.y>0. and app.tower_at_pixel(p-roof)==test.id and app.tower_at_pixel(p)==test.id,"Refit is selectable at base and highest point")
+	app.game.towers[0]=keep
+
 func run():
 	app=preload("res://main.tscn").instantiate()
 	app.profile_path=""
@@ -43,6 +80,7 @@ func run():
 	await process_frame
 	var lens:Surveyor=app.surveyor
 	check(lens.zoom==Surveyor.PLAY_ZOOM,"Begin at working distance")
+	_pick_check()
 	key(KEY_HOME)
 	settle()
 	var p:=Vector2(432,288)
@@ -178,6 +216,7 @@ func run():
 		app.prefs.scale=[90,100,115,100][stop]
 		app._process(0.)
 		check(is_equal_approx(Map.magnification,Surveyor.PLAY_ZOOM),"Local play camera")
+		_pitch_check()
 		var home:Vector2=app.surveyor.offset
 		var starter:=Map.screen(app.game.map.start_site)
 		var cue:=Map.screen(app.tutor.first_site(app.game.map))
@@ -187,6 +226,8 @@ func run():
 		button(hardware.get_center(),MOUSE_BUTTON_LEFT)
 		settle()
 		check(app.surveyor.zoom==1.,"Percent opens the full map")
+		_pitch_check()
+		_fringe_check()
 		button(hardware.get_center(),MOUSE_BUTTON_LEFT)
 		settle()
 		check(app.surveyor.offset==home and Map.magnification==Surveyor.PLAY_ZOOM,"Click again for the same site")
@@ -219,6 +260,7 @@ func run():
 	check(app.wreck_at(between)==upper,"Overlapping circles select the closest deck")
 	lens.goto(crossing,3.)
 	settle()
+	_pitch_check()
 	var deck:Vector2=app.rigs.stage_camera.unproject_position(Vector3(crossing.x,upper.height,crossing.y))
 	check(Map.actor(upper).distance_to(deck*Surveyor.FRAME/Vector2(app.rigs.size))<.1,"Deck height follows the camera")
 	button(Map.actor(upper),MOUSE_BUTTON_LEFT)
