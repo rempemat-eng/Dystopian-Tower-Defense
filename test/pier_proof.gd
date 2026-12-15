@@ -10,6 +10,12 @@ func run():
 		quit(1)
 		return
 	var path:=args[0]
+	var pass_yard:=args.has("--pass")
+	var stop:=0 if pass_yard else 3
+	var tier:=1 if pass_yard else 2
+	var views:=[["Play",Vector2(35,25),1.65],["Close",Vector2(3.2,21),3.]]
+	if pass_yard:
+		views=[["Play",Vector2(-8.85,.75),1.65],["Close",Vector2(7.08,8.12),3.],["West",Vector2(-11.9,.6),3.]]
 	var app=GAME.instantiate()
 	app.profile_path=""
 	root.add_child(app)
@@ -17,12 +23,12 @@ func run():
 	app.set_process(false)
 	app.set_process_input(false)
 	app.sound.mute(true)
-	app.profile.set_lesson_complete(3)
-	app.prefs.graphics=2
+	app.profile.set_lesson_complete(stop)
+	app.prefs.graphics=tier
 	app.prefs.auto_graphics=false
-	app.quality.configure(2,false)
+	app.quality.configure(tier,false)
 	app.cursor=Vector2(-999,-999)
-	app.new_run(false,[3,1,0])
+	app.new_run(false,[stop,1,0])
 	app.set_tilt(0,true)
 	app.overlay.hide()
 	app.navigation.hide()
@@ -30,7 +36,7 @@ func run():
 	root.size=Vector2i(1920,1080)
 	await process_frame
 	app._apply_graphics()
-	for view in [["Play",Vector2(35,25),1.65],["Close",Vector2(3.2,21),3.]]:
+	for view in views:
 		app.surveyor.goto(view[1],view[2])
 		for i in 12:app.surveyor.advance(.15)
 		app._process(0.)
@@ -44,7 +50,7 @@ func run():
 			quit(1)
 			return
 		if screen.save_png(path.path_join(view[0]+".png"))!=OK:
-			push_error("Cannot save the coast frame")
+			push_error("Cannot save the frame")
 			quit(1)
 			return
 	app.sound._music.stop()
