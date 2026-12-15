@@ -15,3 +15,6 @@ The plates use Godot’s Medium materials, a 29° camera and native 4× MSAA. Ea
 | [07 Lime tipper](07-tipper.png) | Timber stakes brace a slumped tray | Canted bows hold a patched dust cover | Enclosed cab with intact high sides |
 | [08 Recovery flatbed](08-flatbed.png) | Cradle lifts salvage on a short derrick | Donor wheels strapped over the roof and bed | Closed cab with a service lift |
 | [09 Tender](09-tender.png) | Gate push knees and a return drum | Salvaged canopy and three tyre fenders for docking | Rescue launch with a working davit |
+| [10 Water trike](10-trike.png) | Salvaged handcart with a cloth hood | Transverse drum and external pump | Small gatehouse tank |
+| [11 Depot sedan](11-sedan.png) | Gate marshal with exposed engine, spare and bridge rail | Grafted rear roof for the surveying gang | **Chief clerk, column A** |
+| [12 Service van](12-van.png) | Open repair bay for travelling tyre fitters | Long pipe sleeves in two cradles | Closed motor pool workshop |
