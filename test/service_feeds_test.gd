@@ -41,6 +41,30 @@ func clear_above(label:String,s:Survey,index:int,height:float):
 	for v:Vector3 in s.spans[index][2]:lowest=minf(lowest,v.y)
 	check(lowest>height,"%s low point %.3f m must clear %.3f m"%[label,lowest,height])
 
+func intake_access(site:Coast):
+	var map:=Map.new(3)
+	var drive:Array=map.equipment.tracks[2]
+	var fittings:={}
+	for row in map.SCENERY:
+		fittings[row[0]]=Vector3(row[1].x,0.,row[1].y)
+	var pipe:=Survey.new()
+	site.b=pipe
+	site._hall_feed(fittings.hall,fittings.intake)
+	var outside:=INF
+	var cover:=false
+	var buried:=false
+	for point:Vector3 in pipe.verts:
+		var at:=Vector2(point.x,point.z)
+		var offset:=INF
+		for i in range(1,drive.size()):
+			offset=minf(offset,at.distance_to(Geometry2D.get_closest_point_to_segment(at,drive[i-1],drive[i])))
+		if point.y>.02:outside=minf(outside,offset)
+		if offset<.42:
+			if point.y<-.17:buried=true
+			if point.y>=0. and point.y<=.01:cover=true
+	check(outside>.5 and is_finite(outside),"Both risers stand beyond the service drive and its turn")
+	check(cover and buried,"Intake feed crosses the drive beneath flush maintenance plates")
+
 func _initialize():
 	quit(1)
 	var q:=Cut.new(Map.new(1))
@@ -81,6 +105,7 @@ func _initialize():
 		for v:Vector3 in meter.spans[i][2]:outer=minf(outer,v.x)
 		for v:Vector3 in meter.spans[i+1][2]:inner=maxf(inner,v.x)
 		check(outer-inner>.05,"Quay conductors stay on opposite sides of the poles for the whole run")
+	intake_access(works)
 	works.free()
 	print("Service feeds: ",checks," checks, ",failed," failed")
 	quit(int(failed>0))

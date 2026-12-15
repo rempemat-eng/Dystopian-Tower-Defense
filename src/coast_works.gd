@@ -45,13 +45,32 @@ func build(surface:Batch,lighting:Batch,anchors:Dictionary):
 	_keeper_feed(anchors.beacon)
 	b.fence(Vector3(-25.376,-.046,-.309),Vector3(-21.149,-.063,-.243),4)
 	b.lead(anchors.gate+Y*2.717-X*1.182,anchors.gate+Y*2.681+X*1.145,.411)
-	b.supply(anchors.hall+X*1.94+Y*.318,anchors.intake-X*1.46-Z*1.64+Y*.314,.133,-.07)
+	_hall_feed(anchors.hall,anchors.intake)
 	b.fence(Vector3(17.92,-.067,-6.44),Vector3(20.21,-.086,-6.44),3)
 	_harbour_lamp(Vector3(-8.45,0,-16.29))
 	_harbour_lamp(Vector3(21.96,0,13.07))
 	_depot(anchors.depot)
 	b=null
 	glow=null
+
+# P04 and the intake share a feed beneath the third service drive.
+# The intake tee sits north of the bend, clear of the whole turning apron.
+func _hall_feed(hall:Vector3,intake:Vector3):
+	var tee:=intake-X*1.191-Z*2.415+Y*.806
+	var port:=Vector3(hall.x+1.826,.481,tee.z)
+	var left:=port+X*.959
+	var right:=tee-X*.621
+	var join:=left.lerp(right,.5)
+	join.y=-.419
+	b.supply(port,left,.133,-.07)
+	main(b,right,tee,.133,TEAL)
+	for elbow:Vector3 in [left,right]:
+		var foot:=Vector3(elbow.x,join.y,elbow.z)
+		b.pipe(elbow+Y*.077,foot-Y*.061,.144,TEAL,12)
+		b.pipe(foot,join,.133,STEEL,12)
+		b.pipe(elbow-Y*.168,elbow-Y*.111,.168,OXIDE,12)
+		b.pipe(elbow-Y*.134,elbow-Y*.119,.172,HARD,12)
+	b.sleeve(left,right,STEEL,TEAL)
 
 func _keeper_feed(beacon:Vector3):
 	# The cable follows the quay, tucked behind the open valve gallery.
