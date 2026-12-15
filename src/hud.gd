@@ -118,7 +118,7 @@ func refresh():
 	r.observe(alarm.bank)
 	if game.fan:r.observe(app.wind.hit(app.cursor))
 	# Ground targets, moving wrecks and held reels have live context text.
-	var live:bool=app.spilling or app.chosen!="" or (not game.wrecks.is_empty() and app.on_board(app.cursor) and not app.wreck_at(app.cursor).is_empty())
+	var live:bool=app.spilling or app.lifting or app.aiming or app.chosen!="" or (not game.wrecks.is_empty() and app.on_board(app.cursor) and not app.wreck_at(app.cursor).is_empty())
 	r.observe(live)
 	if live or r.changed or drawn_selection!=app.selected or drawn_scale!=app.prefs.scale:queue_redraw()
 
@@ -497,6 +497,10 @@ func _crew():
 		if game.restriction=="manual":
 			slab(r,WELL,3)
 			label(x,y+21,"%d / %d BY HAND"%[game.pickups.saved,game.map.equipment.quota],16,GOLD,130,heavy)
+		elif game.yard_ready():
+			_key("yard",r,IRON,true)
+			keycap(x+8,y+5,"V")
+			label(x+34,y+21,"TAKE %d"%unclaimed_value(),16,STAMP,90,heavy)
 		else:
 			_key("sweep",r,IRON,game.sweep)
 			keycap(x+8,y+5,"V")
@@ -1157,10 +1161,19 @@ func _claim_hint(wreck:Dictionary) -> String:
 		if not game.rules.can_collect(game,wreck):return "Rebuilding    /    Use water or stop the flatbed before the load is lost"
 		return "Picker attaching    /    Click now for %d scrap or break the hook with the Spillway"%wreck.value
 	if wreck.get("reeling",-1)>=0: return "Reeling    /    %.1f s left    •    Click to take %d scrap now"%[game.reel_seconds()-wreck.wound,wreck.value]
+	if game.phase=="wave":
+		var nearby:Dictionary={}
+		var gap:=INF
+		for e in game.enemies:
+			var d:float=game.load_approach(e,wreck)
+			if d<gap:
+				gap=d
+				nearby=e
+		if nearby:
+			return "%s %.1f m behind    /    Click for %d scrap"%[vehicle_name(nearby),maxf(.1,gap),wreck.value]
 	if game.sweep and game.phase=="wave":
 		var hold:String=game.rules.crew_hold(game,wreck)
 		if not hold.is_empty():return "%s    /    Click for %d scrap"%[hold,wreck.value]
-		if game.contested(wreck):return "Crew waiting    /    Click now for %d scrap"%wreck.value
 		return "Crew arriving in %.1f s    /    Click for %d scrap"%( [(Game.SWEEP_SECONDS-wreck.get("safe_time",0.)),wreck.value] )
 	var gross:int= wreck.get("gross",wreck.value)
 	var limit:=Game.WRECK_CAP
@@ -1285,10 +1298,40 @@ func vehicle_hint(id:int)->String:
 		return "%s    /    %d inbound    /    %d HP    /    %s      •      %s"%[vehicle_name(spec),lineup_counts()[spec.type],roundi(spec.hp*wave.scale),gate_terms(spec,game.water,game.reserve_id),behavior(id)]
 	return "%s    /    %d left    /    %d HP    /    %s      •      %s"%[vehicle_name(spec),lineup_counts()[spec.type],roundi(spec.hp*wave.scale),gate_terms(spec,game.water,game.reserve_id),behavior(id)]
 
+# Read the same five chalk vents as the rake, including its last puff
+# at the seam. The grade totals are samples, not a guarantee for a route.
+func fan_hint(bearing:float)->String:
+	var sites:Array=game.rules.rake_sites(game.map)
+	var high:=0
+	var rail:=0
+	for i in [0,2]:
+		high+=int(game.fan_covers(sites[i],bearing))
+		rail+=int(game.fan_covers(sites[i+1],bearing))
+	var merge:bool=game.fan_covers(sites[4],bearing)
+	return "Dust vents covered    /    HIGH %d of 2    •    RAIL %d of 2    •    Merge %s    /    Click to set"%[high,rail,"clear" if merge else "outside"]
+
+func crane_hint(wreck:Dictionary)->String:
+	var value:int=game.rules.crane_value(game,wreck)
+	if value==wreck.value:return "Already worth %d scrap    /    Esc then click to save the crane."%value
+	return "Lift for %d scrap    /    +%d over a click    /    Clears this jam"%[value,value-wreck.value]
+
+func pump_hint(bank:int)->String:
+	if bank<0:return "Sump pump    /    Choose bank 1, 2 or 3 to dry for 16 s. Spillway stays active."
+	var sea=game.rules
+	var span:int=sea.PUMP_DURATION
+	var wait:int=sea.wait(bank)
+	# A surge can end before the next scheduled rise within this order.
+	# Count that second flooded interval, never double-count an overlap.
+	var wet:=0
+	if sea.flooded(bank):wet=mini(span,preload("res://src/tide_signs.gd").wet_left(sea,bank))
+	if wait>wet:wet+=maxi(0,span-wait)
+	if wet==0:return "Bank %d    /    Dry for %d s. Wait to use the 16 s pump."%[bank+1,wait/60]
+	return "Bank %d    /    %.1f s of tide covered by a 16 s pump now    /    Click to pump"%[bank+1,wet/60.]
+
 func equipment_hint()->String:
 	if game.fan:
 		if game.restriction=="fixed":return "Challenge    /    Fixed fan. Its wind still clears dust and stops Runner sprints."
-		if app.aiming:return "Click to set the fan    /    Cover the road to clear dust and stop Runner sprints. Esc cancels."
+		if app.aiming:return fan_hint(app.wind.angle(app.cursor))
 		return "G    /    Aim between waves. Wind clears dust and stops Runner sprints in the highlighted area."
 	if game.restriction=="dry":return "Challenge    /    No sump pump. The Spillway stays available."
 	if game.rules.has_method("pump"):
@@ -1327,6 +1370,9 @@ func hint():
 	elif key in ["aim","tool"] or (game.fan and (app.aiming or app.wind.hit(app.cursor))):
 		msg=equipment_hint()
 		tint=GOLD
+	elif key=="yard":
+		msg="V    /    Take all %d scrap between waves. This keeps your auto-collect setting."%unclaimed_value()
+		tint=GOLD
 	elif key=="sweep":
 		msg="V   /   Auto-collect after 3 clear seconds. Click sooner if a Picker or heavy is within 5 m behind."
 		if game.fan:
@@ -1360,7 +1406,7 @@ func hint():
 	elif key=="launch":
 		msg=launch_hint(game)
 		if game.wrecks:
-			msg="Starting now discards %d scrap. Click each wreck to recover it first."%unclaimed_value()
+			msg="Starting now discards %d scrap. "%unclaimed_value()+("Press V to take it first." if game.yard_ready() else "Click each wreck to recover it first.")
 			tint=ORANGE
 	elif key=="spill":
 		msg="B    /    One spill per wave    /    Cut cables, stop rams, slow traffic 70%%    /    %s s on road, %s s on blue grates"%[game.spill_seconds(false),game.spill_seconds(true)]
@@ -1371,14 +1417,13 @@ func hint():
 		msg="Recover 65% of the tower and its upgrades, rounded down"
 	elif app.lifting:
 		if game.rules.has_method("pump"):
-			msg="Sump pump    /    Choose bank 1, 2 or 3 to dry for 16 s. Spillway stays active."
+			msg=pump_hint(app.pump_target(app.cursor))
 		elif wreck:
 			if wreck.owner>=0 or wreck.hooked or not game.rules.can_collect(game,wreck):
 				msg="Yard crane    /    Free this load first. The crane only lifts loose wrecks."
 				tint=ORANGE
 			else:
-				var value:=Game.scorched_price(Game.WRECK_CAP) if wreck.get("scorched",false) else Game.WRECK_CAP
-				msg="Yard crane    /    Lift for %d scrap    /    Clear this jam"%value
+				msg=crane_hint(wreck)
 		else:msg="Yard crane    /    Choose a loose wreck to bank    /    Lifting clears the jam"
 	elif app.spilling:
 		var point:=Map.ground(app.cursor-app.layer.position)
@@ -1414,7 +1459,7 @@ func hint():
 			msg="%s    /    %d scrap    /    %s    •    Esc to cancel"%[spec.name,spec.cost,note]
 			tint=PAPER
 	elif game.phase=="build" and game.wrecks:
-		msg="Click the wrecks to recover %d scrap before the next wave."%unclaimed_value()
+		msg=("Press V to take all %d scrap before the next wave." if game.yard_ready() else "Click the wrecks to recover %d scrap before the next wave.")%unclaimed_value()
 		tint=GOLD
 	elif _lost and _hauler:
 		msg=breach_receipt()
@@ -1609,7 +1654,7 @@ func guide():
 		y+=29
 	box(197,594,880,1,EDGE)
 	label(0,614,"Space   Start wave       F   Speed       P   Pause       M   Sound       H   Quick help       F11   Full screen       F3   Performance",17,PAPER,1280)
-	label(0,633,"%s     /     Esc   Pause or cancel     /     Right-click or Ctrl + click on Mac to cancel"%("Manual salvage only" if game.restriction=="manual" else "V   Auto-collect safe wrecks"),17,SUB,1280)
+	label(0,633,"%s     /     Esc   Pause or cancel     /     Right-click or Ctrl + click on Mac to cancel"%("Manual salvage only" if game.restriction=="manual" else "V   Take loose scrap between waves or toggle auto-collect"),17,SUB,1280)
 	label(0,652,CAMERA_KEYS,17,GOLD,1280)
 
 # The running ledger and the final accounts share one signed breakdown.

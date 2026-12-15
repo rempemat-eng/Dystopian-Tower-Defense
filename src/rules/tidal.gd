@@ -13,6 +13,7 @@ const WALKS:=[
 const START:=360
 const INTERVAL:=720
 const LENGTH:=960
+const PUMP_DURATION:=16*60
 
 func challenge_met(_g)->bool:
 	return escaped==0
@@ -47,7 +48,7 @@ func tool_status(g)->String:
 func pump(g,i:int)->bool:
 	if g.restriction=="dry" or g.phase!="wave" or pumped>=0 or i<0 or i>=3:return false
 	pumped=i
-	left=16*60
+	left=PUMP_DURATION
 	levels[i]=0.
 	var at:Vector2=g.map.road[g.map.SPILL_SITES[i]]
 	g._signal("pump",{"x":at.x,"z":at.y},i)

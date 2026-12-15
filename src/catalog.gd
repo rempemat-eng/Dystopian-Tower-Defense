@@ -182,8 +182,8 @@ func _index():
 	_equipment("Spillway","Spillway","All stops","B","Once a wave",cost,"4 m   /   5 s",
 		"Click the road to slow traffic by 70% and break a tow, repair or ram. At the bridge only the lane below gets wet.",
 		"Blue grates extend the pool to 5.5 m for 10 s. Keep one "+unit+" in reserve. Costs assume stock fittings.")
-	_equipment("CREW","Road crew","All stops","V","Toggle","No cost","3 clear seconds",
-		"Automatically collects a wreck after 3 clear seconds. An approaching threat resets the clock.",
+	_equipment("CREW","Road crew","All stops","V","Take or toggle","No cost","3 clear seconds",
+		"V takes loose wrecks between waves. Otherwise V toggles the crew. Hand collection challenges disable both.",
 		"Pickers, flatbeds and heavies within 5 m behind stop the clock. In chalk, crews stay inside the fan arc.")
 	_equipment("REPAIR","Depot repair","All stops","J","From wave 7","3 in stock","+"+cost,
 		"Patch a damaged tank before or during a wave. The depot cannot hold more than its starting supply.",

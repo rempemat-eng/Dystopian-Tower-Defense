@@ -53,7 +53,7 @@ At six stars the **Crew van** trades all repair seals for one change of crew. Be
 | Click a card or press its number (1–6) | Choose a crew, then click to build. Salt requires a numbered pad. |
 | Select a tower, then U or I | Choose a branch. Use U for its capstone. |
 | T · R · S | Cycle target priority · Toggle the Tow hook reel · Spend one unit on Standpipe surge |
-| Click a wreck · V | Salvage by hand · Toggle automatic pickup after three clear seconds |
+| Click a wreck · V | Salvage by hand · V takes all loose scrap between waves when shown. Otherwise V toggles pickup after three clear seconds. Hand-only challenges disable V. |
 | B then click the road | Use the Spillway once per wave to slow traffic and cut a tow. Blue grates widen the pool. |
 | G then click a direction | Aim the Cut’s fan between waves. |
 | C then click a wreck or bank | Once per wave, lift a loose load at Salt or dry a bank for 16 seconds at the Works. |

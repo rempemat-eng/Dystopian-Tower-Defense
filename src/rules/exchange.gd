@@ -20,12 +20,15 @@ func build_reason(map,point:Vector2)->String:
 func tool_status(g)->String:
 	return "SPENT" if last_lift==g.wave else ("READY" if g.phase=="wave" else "ON CALL")
 
+func crane_value(g,w:Dictionary)->int:
+	return g.scorched_price(g.WRECK_CAP) if w.get("scorched",false) else g.WRECK_CAP
+
 func bank(g,id:int)->bool:
 	if g.phase!="wave" or g.wave==last_lift:return false
 	var w:Dictionary=g._wreck(id)
 	if w.is_empty() or w.owner>=0 or w.hooked or not can_collect(g,w):return false
 	var old:int=w.value
-	w.value=g.scorched_price(g.WRECK_CAP) if w.get("scorched",false) else g.WRECK_CAP
+	w.value=crane_value(g,w)
 	if not g.collect(id):
 		w.value=old
 		return false

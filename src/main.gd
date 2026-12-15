@@ -659,7 +659,7 @@ func action(key:String):
 		show_ending(not profile.seen_ending)
 		return
 	if not modal:
-		if (key in ["sweep","reel"] and game.restriction=="manual") or (key=="aim" and game.restriction=="fixed") or (key=="tool" and game.restriction=="dry"):
+		if (key in ["sweep","reel","yard"] and game.restriction=="manual") or (key=="aim" and game.restriction=="fixed") or (key=="tool" and game.restriction=="dry"):
 			note("Challenge    /    "+preload("res://src/route.gd").CHALLENGES[game.map.id],"error")
 			return
 	if key in ["sound","fullscreen"] or (modal=="pause" and key=="shadows"):
@@ -765,6 +765,11 @@ func action(key:String):
 				checkpoint()
 				note("Depot patched    /    +1 "+Reserve.unit(game.reserve_id),"")
 			else:note(overlay.repair_hint(game) if game.fitting==Game.CREW_VAN or game.wave>=Game.REPAIR_WAVE else "Repairs open in wave 7","error")
+		"yard":
+			var paid:=game.clear_yard()
+			if paid:
+				note("Recovered %d scrap    /    Road clear"%paid,"")
+				checkpoint()
 		"sweep":
 			if game.toggle_sweep():
 				checkpoint()
@@ -941,7 +946,10 @@ func _input(event):
 			KEY_I: action("alternate")
 			KEY_G: action("aim")
 			KEY_B: action("spill")
-			KEY_V: action("sweep")
+			KEY_V:
+				# A repeated key before the first repaint must not also
+				# toggle the crew assigned to the next wave.
+				action("yard" if game.yard_ready() or overlay.controls.has("yard") else "sweep")
 			KEY_J: action("repair")
 			KEY_C: action("tool")
 			KEY_R: action("reel")

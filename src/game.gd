@@ -498,14 +498,36 @@ func toggle_sweep() -> bool:
 	for w in wrecks:w.erase("safe_time")
 	return true
 
+# Same approach test for the sweep and the pointer. A crossing can put a
+# vehicle on the other arm much closer than its route distance suggests.
+func load_approach(e:Dictionary, w:Dictionary) -> float:
+	if (e.type!="scrapper" and e.type not in HEAVIES and not (e.get("claims_load",false) and not e.attempted)) or e.get("afloat",false):return INF
+	var at := map.traffic.wreck_distance(e,w)
+	if e.distance<at and e.distance>=at-APPROACH and not map.gallery(e,at) and _shares_road(e,w):
+		return at-e.distance
+	return INF
+
 func contested(w:Dictionary)->bool:
 	if w.owner>=0 or w.hooked or not rules.can_collect(self,w):return true
 	if rules.crew_hold(self,w):return true
 	for e in enemies:
-		if (e.type!="scrapper" and e.type not in HEAVIES and not (e.get("claims_load",false) and not e.attempted)) or e.get("afloat",false):continue
-		var at := map.traffic.wreck_distance(e,w)
-		if e.distance<at and e.distance>=at-APPROACH and not map.gallery(e,at) and _shares_road(e,w):return true
+		if load_approach(e,w)<INF:return true
 	return false
+
+# Only unsecured loads left between waves qualify. The individual pickups
+# still own the price, receipt and checkpoint state. No reel or crane bonus.
+func yard_ready() -> bool:
+	if phase!="build" or restriction=="manual" or not water or enemies or not wrecks:return false
+	for w in wrecks:
+		if w.owner>=0 or w.hooked or not rules.can_collect(self,w):return false
+	return true
+
+func clear_yard() -> int:
+	if not yard_ready():return 0
+	var before:int=ledger.salvage
+	for w in wrecks.duplicate():
+		collect(w.id)
+	return ledger.salvage-before
 
 func _sweep():
 	for w in wrecks.duplicate():
