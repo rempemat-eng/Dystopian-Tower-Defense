@@ -985,26 +985,17 @@ func _shed(position3:Vector3,job:String):
 	b.beam(p+X*2.179+Z*.692,p+X*2.179+Z*.692+Y*.425,.083,.069,INK)
 
 func _parking(p:Vector3,spaces:int,used:int):
-	var pickup:=preload("res://src/buggy.gd").new()
-	pickup.setup({})
+	const Pool=preload("res://src/yard_trucks.gd")
 	for i in spaces:
 		var spot:=p+X*i*1.127
 		b.block(spot-Y*.054,Vector3(1.122,.121,1.938),.038,Color("655c57"))
 		b.line(spot-X*.524-Z*.895+Y*.017,spot-X*.524+Z*.927+Y*.017,.058,CAST)
 		b.block(spot-Z*.847+Y*.058,Vector3(.657,.113,.156),.031,GOLD)
 		if i!=used: continue
-		# Stamp the same rolling stock into the static batch. No wheel
-		# animation, draw call or per-frame scene traversal for parked cabs.
-		var pose:=Transform3D(Basis(Y,1.597),spot+Y*.014)
-		for part in pickup.get_children():
-			if not part.visible: continue
-			var data:Array=part.mesh.surface_get_arrays(0)
-			var v:PackedVector3Array=pose*part.transform*data[Mesh.ARRAY_VERTEX]
-			var order:PackedInt32Array=data[Mesh.ARRAY_INDEX]
-			for j in range(0,order.size(),3):
-				var paint:Color=data[Mesh.ARRAY_COLOR][order[j]]
-				b.triangle(v[order[j]],v[order[j+1]],v[order[j+2]],paint.linear_to_srgb())
-	pickup.free()
+		# Only the assay truck carries cassettes. The shift on the far
+		# side of the switch keeps the ladder for the overhead frames.
+		var kit:=Pool.SAMPLE if p.z<0 else (Pool.METER if p.x<0 else Pool.LADDER)
+		b.park(spot+Y*.008,1.597,kit,BLUE if p.z<0 else TEAL)
 
 func _extraction():
 	for row in [[-18.816,-13.72,1.212,.739],[-17.529,-13.166,.789,.476],

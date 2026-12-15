@@ -1,6 +1,7 @@
 extends "res://src/quarry_mesh.gd"
 ## Fixed service infrastructure. Distances use the same scale as vehicles.
 ## Use an independent stream so scenery cannot change lanes or weather.
+const Yard=preload("res://src/yard_trucks.gd")
 const TAR := Color("29292b")
 const RUST := Color("84402c")
 const ZINC := Color("778886")
@@ -15,6 +16,9 @@ var wear:=RandomNumberGenerator.new()
 
 func _init():
 	wear.seed=38192
+
+func park(at:Vector3,yaw:float,kit:int,paint:Color=Yard.SERVICE):
+	Yard.park(self,at,yaw,kit,paint)
 
 func _j(r:float)->float:
 	return wear.randf_range(-r,r)

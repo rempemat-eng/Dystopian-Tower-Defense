@@ -134,7 +134,7 @@ func paint(ground):
 		_gate(_p(gate_line(i)),d)
 	for rail in RAILS:fence(_p(rail[0]),_p(rail[1]),rail[2])
 	# A parked meter van shows the width of the off-road lay-by.
-	_van(Vector3(16.17,0,-11.56))
+	_van(METER_BAY)
 	_power(m)
 	box(hut+X*.64+Y*.4,Vector3(.161,.289,.224),PATINA)
 	pipe(hut+X*.687+Y*.39,hut+X*.687-Y*.046,.032,TAR,5)
@@ -158,17 +158,15 @@ func _gate(at:Vector3,d:Vector3):
 		beam(t,t+n*.144,.086,.122,RUST if i%2 else LINEN)
 	box(pivot,Vector3(.169,.208,.15),CAST)
 
+const METER_BAY:=Vector3(16.036,0,-11.982)
 func _van(at:Vector3):
-	block(at+Y*.232,Vector3(1.472,.293,.635),.088,ENAMEL)
-	block(at-X*.257+Y*.492,Vector3(.528,.252,.583),.071,TAR)
-	block(at-X*.259+Y*.632,Vector3(.586,.069,.622),.055,LINEN)
-	box(at+X*.388+Y*.391,Vector3(.569,.113,.455),CAST)
-	for s in [-1.,1.]:
-		box(at+X*.327+Y*.419+Z*s*.29,Vector3(.776,.131,.058),PATINA)
-		for x in [-.474,.499]:
-			var hub:Vector3=at+X*x+Y*.139+Z*.337*s
-			pipe(hub-Z*.057,hub+Z*.057,.164,TAR,9)
-			pipe(hub-Z*.062,hub+Z*.062,.096,ZINC,8)
+	const Pool=preload("res://src/yard_trucks.gd")
+	# The shoulder runner passes on the south side of the pull-out.
+	block(at-Y*.026,Vector3(1.927,.064,.938),.086,CAST)
+	for side:float in [-1.,1.]:
+		var limit:=at+X*.82*side+Y*.009
+		line(limit-Z*.416,limit+Z*.362,.037,LINEN)
+	park(at+Y*.008,PI+.013,Pool.METER)
 
 # Full-length scales, recessed into the weigh lanes. The white stop bars
 # mark the ends of the load cells. The approaches carry on beyond them.

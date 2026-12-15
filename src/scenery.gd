@@ -112,48 +112,36 @@ func _pipe(color: Color, a: Vector3, b: Vector3, radius: float, sides := 8, end_
 func _drum(c: Color, p: Vector3, radius: float, h: float, sides := 10, taper := -1.0) -> void:
 	_pipe(c, p - UP*h*0.5, p + UP*h*0.5, radius, sides, taper)
 
-func _barrel(base: Vector3, tilt: float) -> void:
-	var y := UP.rotated(Z, tilt)
-	_pipe(RED, base, base+y*0.65, 0.225, 10)
-	for t in [0.04,0.22,0.45,0.64]:
-		_pipe(IRON, base+y*(t-0.024), base+y*(t+0.024), 0.238, 10)
-	_pipe(COPPER, base+y*0.66, base+y*0.67, 0.19, 10)
-	_pipe(INK, base+y*0.66+Z*0.09, base+y*0.69+Z*0.09, 0.049, 6)
-
 func _wreck() -> void:
-	# Missing wheel and the slumped end of a faded two-door sedan.
-	_box(INK, Vector3(-0.31,0.25,-0.07), Vector3(2.18,0.33,1.04), -Z*0.065, 0.14)
-	_box(TEAL, Vector3(-0.32,0.48,-0.07), Vector3(2.21,0.35,1.04), -Z*0.065, 0.12)
-	_box(MINT, Vector3(-1.06,0.715,-0.07), Vector3(0.65,0.055,0.97), -Z*0.065, 0.09)
-	_loft(BLUE, _rim(Vector3(-0.16,0.59,-0.075),1.48,0.99,0.09,Basis.IDENTITY),
-		_rim(Vector3(-0.08,1.02,-0.075),0.88,0.82,0.065,Basis.IDENTITY))
-	_box(MINT, Vector3(-0.08,1.035,-0.075), Vector3(0.98,0.09,0.89), -Z*0.035, 0.11)
-	_box(RUST, Vector3(0.18,1.082,-0.21), Vector3(0.28,0.035,0.41), UP * 0.17)
-	_box(COPPER, Vector3(0.25,1.083,0.04), Vector3(0.11,0.03,0.18), UP * -0.42)
-	for s in [-1,1]:
-		var edge := Vector3(0,0,-0.07+s*0.46)
-		_pipe(TEAL, edge+Vector3(-0.86,0.63,0), edge+Vector3(-0.49,1.04,-s*0.05), 0.055)
-		_pipe(TEAL, edge+Vector3(0.53,0.6,0), edge+Vector3(0.32,1.04,-s*0.06), 0.074)
-		_pipe(IRON, edge+Vector3(0.07,0.6,0), edge+Vector3(0.03,1.03,-s*0.05), 0.043)
-		_box(CREAM, Vector3(-1.416,0.56,-0.07+s*0.32), Vector3(0.06,0.135,0.18))
-		_box(IRON, Vector3(-1.12,0.75,-0.07+s*0.16), Vector3(0.2,0.03,0.11))
-	_box(STEEL, Vector3(-1.43,0.35,-0.07), Vector3(0.13,0.12,1.04), X*0.09)
-	_box(SILVER, Vector3(-0.08,0.53,0.465), Vector3(0.16,0.045,0.04))
-	_box(RUST, Vector3(0.17,0.43,0.455), Vector3(0.27,0.19,0.05), Z*0.2)
-	for x in [-0.94,0.4]:
-		var center := Vector3(x,0.26 if x<0 else 0.18,0.43)
-		_pipe(INK, center-Z*0.11, center+Z*0.09, 0.265, 12)
-		if x<0:
-			_pipe(IRON, center, center+Z*0.17, 0.25, 10)
-			_pipe(STEEL, center, center+Z*0.18, 0.15, 10)
-		_pipe(RUST, center, center+Z*0.19, 0.095, 6)
-	_barrel(Vector3(1.08,0,-0.36), -0.17)
-	_barrel(Vector3(1.13,0,0.19), 0.09)
-	_drum(INK, Vector3(0.86,0.11,0.55), 0.26, 0.22)
-	_drum(IRON, Vector3(0.86,0.225,0.55), 0.17, 0.026)
-	_drum(INK, Vector3(0.86,0.246,0.55), 0.11, 0.023)
-	_box(WOOD, Vector3(-0.29,0.06,0.61), Vector3(0.52,0.08,0.11), UP * -0.15)
-	_box(STEEL, Vector3(-0.37,0.105,0.67), Vector3(0.25,0.1,0.09), UP * 0.3)
+	# A pickup awaiting its front wheel. Allow room for the trestle,
+	# the removed tyre and the crew's oil drums on the repair apron.
+	const Pool=preload("res://src/yard_trucks.gd")
+	var p:=Pool.Batch.new()
+	Pool.park(p,Vector3(-.42,.003,-.121),PI-.06,Pool.REPAIR,Color("6a7465"))
+	for i in p.verts.size():
+		_batch.set_color(p.colors[i].srgb_to_linear())
+		_batch.set_normal(p.normals[i])
+		_batch.add_vertex(p.verts[i])
+	# A 205-litre drum stands just under a metre against the crew cab.
+	for i in 3:
+		var foot:=Vector3(.477+i*.189,0,-.168+.076*sin(i*3.77))
+		_drum(RUST if i==1 else IRON,foot+UP*.121,.083,.247,12)
+		for band:float in [.017,.087,.163,.242]:
+			_drum(STEEL,foot+UP*band,.086,.013,12)
+		_drum(INK,foot+UP*.246+Z*.039,.021,.012,8)
+	for x:float in [.249,.814]:
+		_box(IRON,Vector3(x,.063,.379),Vector3(.043,.135,.277))
+	_box(WOOD,Vector3(.509,.154,.374),Vector3(.726,.045,.302))
+	_box(TEAL,Vector3(.658,.231,.396),Vector3(.281,.109,.183))
+	_box(IRON,Vector3(.657,.289,.396),Vector3(.307,.023,.197))
+	var hub:=Vector3(-.669,.116,.413)
+	_pipe(INK,hub-X*.049,hub+X*.049,.119,14)
+	_pipe(STEEL,hub-X*.053,hub+X*.054,.078,12)
+	_pipe(IRON,hub-X*.054,hub+X*.055,.036,8)
+	for i in 2:
+		_box(WOOD,hub+Z*(.084 if i else -.084)-UP*.097,Vector3(.135,.043,.041),-X*.17)
+	_box(IRON,Vector3(-.374,.041,.369),Vector3(.248,.074,.135),UP*.24)
+	_box(COPPER,Vector3(-.326,.091,.358),Vector3(.091,.042,.063),-Z*.07)
 
 func _boiler() -> void:
 	# The copper return turns under the slag tray.

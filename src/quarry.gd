@@ -1261,23 +1261,6 @@ func _gate(p:Vector3,width:=1.62):
 		var at:=a+Z*width*.25*k
 		b.beam(at,at+Z*width*.123,.102,.092,BRICK)
 
-func _pickup(p:Vector3,paint:Color):
-	for s:float in [-1.,1.]:
-		for k:float in [-1.,1.]:
-			var axle:=p+Z*s*.39+UP*.154+X*k*.278
-			b.pipe(axle-X*.074,axle+X*.074,.141,SOOT,9)
-			Shop._disk(b,axle+X*k*.078,X*k,.08,TIN)
-	b.block(p+UP*.308,Vector3(.651,.247,1.36),.078,paint)
-	b.block(p+UP*.493+Z*.163,Vector3(.582,.282,.492),.072,IRON)
-	Shop._face(b,p+UP*.541+Z*.413,X*.219,UP*.077,Color("60787c"))
-	Shop._panel(b,p+UP*.658+Z*.168,X*.308,-Z*.28,.042,IVORY)
-	Shop._stamp(b,p+UP*.666+Z*.168,X*.18,-Z*.129,"06")
-	Shop._face(b,p+UP*.434-Z*.357,X*.26,-Z*.246,PLATE)
-	Shop._case(b,p+UP*.44-Z*.41,.142,.121,.172,REPAIR)
-	b.beam(p-X*.331+UP*.204+Z*.676,p+X*.331+UP*.204+Z*.676,.072,.082,INK)
-	for s:float in [-1.,1.]:
-		Shop._face(b,p+X*s*.221+UP*.353+Z*.685,X*.056,UP*.043,IVORY)
-
 func _yards():
 	# Adit cut from solid rock. Both posts have shoulders outside the
 	# painted lane. Plate ties and the deep lintel carry the upper bench.
@@ -1311,7 +1294,10 @@ func _yards():
 		var bay:=Vector3(-24.12+k*1.13,.026,5.09)
 		b.line(bay-Z*.665,bay+Z*.679,.99,TIN)
 		b.line(bay+X*.492-Z*.664+UP*.011,bay+X*.492+Z*.674+UP*.011,.045,DUST)
-		if k in [0,2,3]: _pickup(bay,VERDIGRIS if k==0 else BRICK)
+		if k in [0,2,3]:
+			const Pool=preload("res://src/yard_trucks.gd")
+			var job:=Pool.METER if k==0 else (Pool.SAMPLE if k==2 else Pool.LADDER)
+			b.park(bay,-PI*.5+.017*(k-2),job,VERDIGRIS if k==0 else BRICK)
 	# Loading yard has separate entry and exit gates and a fenced back edge.
 	_track([Vector3(31,0,1.29),Vector3(21.66,0,1.29),Vector3(20.46,0,1.81),
 		Vector3(20.15,0,3.11),Vector3(20.18,0,5.76),Vector3(21.22,0,6.85),

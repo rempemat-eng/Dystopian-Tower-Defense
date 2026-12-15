@@ -167,7 +167,7 @@ static func _body() -> Dictionary:
 	shell(p,false)
 	return _batch(p)
 
-static func shell(p:Batch,recovery:bool):
+static func shell(p:Batch,recovery:bool,staff:=false):
 	var glass:=Color("344653")
 	var primer:=Color("79785d")
 	var lip:=Color("b6ada0")
@@ -196,7 +196,8 @@ static func shell(p:Batch,recovery:bool):
 		plate(p,Vector3(.09,.761,.897*s),X*.621,Y*.302,INK)
 		plate(p,Vector3(.09,.761,.904*s),X*.596,Y*.281,primer if s>0 else BLUE)
 		plate(p,Vector3(-.311,.946,.916*s),X*.093,Y*.029,INK)
-		if s<0:seal(p,Vector3(.357,.763,.918*s),Z*s,Y,.175)
+		if staff:union_stamp(p,Vector3(.357,.763,.918*s),Z*s,Y,.175)
+		elif s<0:seal(p,Vector3(.357,.763,.918*s),Z*s,Y,.175)
 		p.box(Vector3(.092,.392,.883*s),Vector3(1.476,.061,.229),STEEL)
 		wear(p,Vector3(-.39,.497,.923*s),X*.557,Y*.097,RUST)
 		wear(p,Vector3(-1.89,.921,.894*s),X*.41,-Y*.079,RUST)
@@ -238,7 +239,8 @@ static func shell(p:Batch,recovery:bool):
 	p.band(deck(.854,2.331,.955,.891,.093),hood,BLUE)
 	p.cap(hood,BLUE)
 	var slope:=Vector3(1,-.045,0)
-	Board.ticket(p,Vector3(1.68,1.093,.082),slope*.416,Z*.329,2)
+	if staff:union_stamp(p,Vector3(1.68,1.093,0),Vector3(.045,1,0).normalized(),-slope.normalized(),.31)
+	else:Board.ticket(p,Vector3(1.68,1.093,.082),slope*.416,Z*.329,2)
 	for s:float in [-1.,1.]:
 		plate(p,Vector3(1.573,1.082,.662*s),slope*.633,Z*.014,lip)
 		for i in 3:
@@ -273,6 +275,7 @@ static func shell(p:Batch,recovery:bool):
 		_tube(p,Vector3(-.811,1.092,.694*s),Vector3(-.813,1.654,.651*s),.042,STEEL,4)
 		wear(p,Vector3(-2.298,1.112,.836*s),X*.493,Z*.038*s,RUST)
 	_tube(p,Vector3(-.813,1.654,-.681),Vector3(-.813,1.654,.681),.039,STEEL,4)
+	if staff:return # Parked utility bodies get their own equipment before scaling.
 	if recovery:
 		p.verts=Transform3D(Basis.IDENTITY.scaled(Vector3.ONE*UNIT),Vector3.ZERO)*p.verts
 		return

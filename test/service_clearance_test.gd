@@ -11,6 +11,11 @@ var checks:=0
 
 class Meter extends "res://src/fieldworks.gd":
 	var wire:=PackedVector3Array()
+	var parked:=[]
+	func park(at:Vector3,yaw:float,kit:int,paint:Color=Yard.SERVICE):
+		var first:=verts.size()
+		super.park(at,yaw,kit,paint)
+		parked.append([verts.slice(first),colors.slice(first)])
 	func lead(a:Vector3,end:Vector3,sag:float,r:=.014):
 		var first:=verts.size()
 		super.lead(a,end,sag,r)
@@ -18,6 +23,11 @@ class Meter extends "res://src/fieldworks.gd":
 
 class PassMeter extends Service:
 	var wire:=PackedVector3Array()
+	var parked:=[]
+	func park(at:Vector3,yaw:float,kit:int,paint:Color=Yard.SERVICE):
+		var first:=verts.size()
+		super.park(at,yaw,kit,paint)
+		parked.append([verts.slice(first),colors.slice(first)])
 	func lead(a:Vector3,end:Vector3,sag:float,r:=.014):
 		var first:=verts.size()
 		super.lead(a,end,sag,r)
@@ -107,10 +117,46 @@ func _scale(map:Map):
 			top=maxf(top,point.y)
 		check(margin<1.09 and top<.05,"Recessed scales inside the shoulder at %s, %.3f m"%[site,margin])
 
+func _bays(map:Map,fleet:Array):
+	const Ticket=preload("res://src/dispatch.gd")
+	var issued:={"deadwater":1,"limekiln":3,"salt":3,"coast":0}
+	check(fleet.size()==issued[map.id],map.title+" parked vehicles surveyed")
+	if not fleet:return
+	for truck in fleet:
+		var inks:PackedColorArray=truck[1]
+		check(inks.has(Color("80c4b5")) and not inks.has(Ticket.RUST),map.title+" parked vehicle belongs to the Union")
+	if map.id=="deadwater":
+		var yard:Array=map.SCENERY[5]
+		var start:Vector2=yard[1]
+		var pivot:=Transform3D(Basis(Vector3.UP,yard[3]),Vector3(start.x,0,start.y))
+		var truck:=preload("res://src/scenery.gd").new()
+		truck.make("wreck")
+		var part:=truck.get_node("wreck") as MeshInstance3D
+		var box:=part.get_aabb()
+		check(box.size.x<2.59 and box.end.y<.62 and box.size.z<1.23,"Truck and trestles stay inside the repair apron")
+		fleet.append([pivot*part.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]])
+		truck.free()
+	# Use the generated panels and mirrors at each real parking angle.
+	# Include the edges of their convex hull as well as their corners.
+	var edge:=INF
+	for truck in fleet:
+		var points:=PackedVector2Array()
+		for v:Vector3 in truck[0]:points.append(Vector2(v.x,v.z))
+		var hull:=Geometry2D.convex_hull(points)
+		for path in [map.road,map.lower]:
+			for j in range(1,path.size()):
+				for k in range(1,hull.size()):
+					var q:=Geometry2D.get_closest_points_between_segments(hull[k-1],hull[k],path[j-1],path[j])
+					edge=minf(edge,q[0].distance_to(q[1]))
+	check(edge>1.35 and is_finite(edge),"%s staff and shoulder gap %.3f m"%[map.title,edge])
+	print(map.title," parked clearance ",snappedf(edge,.001)," m")
+
 func _corner(map:Map):
 	var field:=preload("res://src/terrain.gd").new()
-	var steel:=Service.new()
+	var steel:=PassMeter.new()
 	steel.paint(field)
+	_power(steel.wire,map)
+	_bays(map,steel.parked)
 	var stock:=0
 	for rail in Service.RAILS:stock+=rail[2]+1
 	check(steel._posts.size()==stock-2,"One terminal per return at the repair yard and boiler corner")
@@ -147,9 +193,6 @@ func run():
 		var map:=Map.new(i)
 		_footings(map)
 		if i==0:
-			var station:=PassMeter.new()
-			station._power(map)
-			_power(station.wire,map)
 			_scale(map)
 			_corner(map)
 		else:
@@ -158,6 +201,7 @@ func run():
 			district.b=meter
 			root.add_child(district)
 			_power(meter.wire,map)
+			_bays(map,meter.parked)
 			district.free()
 	print("Service survey: %d checks, %d failed"%[checks,failed])
 	quit(int(failed>0))
