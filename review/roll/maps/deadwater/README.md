@@ -20,3 +20,11 @@
 [Inspect the intact depot at 262%](Gate.png) · [Full-size late wave](Wave.png)
 
 All frames are native 1920 × 1080, High, Standard 35°. Use the originals for a 16 × 9 grid. The first three rows compare the previous build at a8c5ad2 with this pass. On the last row the left image is the original review grid. The right image repeats **Dust ceiling**, Tow order, tick 3804. The simulation fingerprint matches [the grid record](../../../logic/deadwater/Frame.json) at `7bbcd39684e4`. The late image is a scripted shift. The first raid deliberately has no defenders.
+
+## Pilot in live traffic · D11
+
+[Native NW with HUD](NW-HUD.png) · [HUD hidden](NW-Clear.png) · [Original NW grid](../../../logic/deadwater/NW-Clear.png) · [Position record](Frame.json)
+
+![Glider on the approach in Dust ceiling](Flight.png)
+
+This is a native crop starting at pixel (1065, 281) from the new NW view, tick 3804 of Dust ceiling. The aircraft is crossing the return. Look for the cream helmet and jacket inside the forward spar. This is the actual wave with the new flight crew, at Play 165% and Standard 35°. The helmet is small, especially at a glance against the yellow road paint. The other headings are in the [visibility check](../../fleet/Pilot.md).
