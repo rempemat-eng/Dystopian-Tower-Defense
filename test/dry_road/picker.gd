@@ -409,9 +409,12 @@ func _pk_derrick():
 	for side:float in S:
 		var v:Vector3=Z*side
 		_pk_chain(crown+X*.178+v*.061,block+v*.099,.013,16,true)
-		pipe(block+v*.047,block+v*.11,.138,PK_OCHRE)
-		pipe(block+v*.103,block+v*.126,.057,STEEL)
-		box(block+v*.073-Y*.088,Vector3(.144,.198,.062),PK_FRAME)
+		pipe(block+v*.047,block+v*.135,.193,PK_OCHRE)
+		pipe(block+v*.131,block+v*.159,.079,STEEL)
+		box(block+v*.077-Y*.116,Vector3(.211,.231,.067),PK_OCHRE)
+		pipe(block+v*.153,block+v*.179,.046,BRIGHT,6)
+		# Black identification slash on the travelling block, away from the sheave.
+		beam(block+v*.116-Y*.139-X*.101,block+v*.116-Y*.211+X*.083,.019,.047,IRON)
 	pipe(block,block-Y*.239,.069,STEEL)
 	pipe(block-Y*.169,block-Y*.237,.094,PK_FRAME)
 	var hook:=block-Y*.2
@@ -419,5 +422,5 @@ func _pk_derrick():
 	for k in 17:
 		var angle:=PI*(.083+k*.081)
 		var q:=hook+Vector3(.082-.199*cos(angle),-.273+.206*cos(angle+1.565),0)
-		pipe(prev,q,.078-maxf(0.,(k-10)*.0095),STEEL,9)
+		pipe(prev,q,.095-maxf(0.,(k-10)*.011),BRIGHT,11)
 		prev=q

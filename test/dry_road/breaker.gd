@@ -1,18 +1,24 @@
 extends "res://test/dry_road/shop.gd"
-## A cut-open yard coupe on a tractor axle. The driver watches the railway
-## buffers from an outside sling seat. Two sand pots feed the scavenged blower.
-const RED:=Color("973d26")
-const BURN:=Color("703322")
+## A chopped yard coupe with the freight siding's twin sprung push pads.
+## The brakeman watches the buffer stroke from the sill behind a wrap rail.
+## Wide front wings follow the load-bearing quarry tyres. The exposed belt,
+## one surviving door and the old pressing in the roof give away the donor.
+const RED:=Color("803522")
+const BURN:=Color("643423")
 const FLAKE:=Color("ad5840")
 const PRIMER:=Color("5d3a30")
 const OX:=Color("713e28")
 const SILT:=Color("c68a53")
 const DULL:=Color("5a554c")
 const DUST:=Color("917e60")
-const ROPE:=Color("9d875d")
 const RUBBER:=Color("282420")
 const SHINE:=Color("beaa87")
-const CYLINDER:=Vector3(-1.593,1.257,0.)
+const BLACKENED:=Color("37332e")
+const SCALE_RUST:=Color("573425")
+const SLEEVE:=Color("424445")
+const BUFFER:=Color("ba5726")
+const PLATE:=Color("786d5b")
+const CYLINDER:=Vector3(-1.593,1.241,0.)
 const FRONT:=-1.718
 const REAR:=1.684
 
@@ -27,15 +33,15 @@ func build():
 func _break_ladder():
 	# The old central tunnel is still visible between the open side rails.
 	pipe(Vector3(-1.637,.556,0),Vector3(REAR,.733,0),.086,IRON)
-	pipe(Vector3(FRONT,.413,-.937),Vector3(FRONT,.413,.937),.072,INK)
+	pipe(Vector3(FRONT,.514,-1.089),Vector3(FRONT,.514,1.089),.097,INK)
 	pipe(Vector3(REAR,.752,-1.108),Vector3(REAR,.752,1.108),.144,INK)
 	pipe(Vector3(REAR,.752,-.274),Vector3(REAR,.752,.274),.222,IRON,16)
 	box(Vector3(.189,.578,0),Vector3(1.834,.133,1.316),IRON)
 	for s:float in S:
-		wheel(Vector3(FRONT,.417,.924*s),.417,.268,s,OX,false)
-		wheel(Vector3(REAR,.751,1.098*s),.751,.568,s,DUST)
-		var a:=Vector3(-2.605,.565,.514*s)
-		var b:=Vector3(.701,.658,.527*s)
+		wheel(Vector3(FRONT,.514,1.091*s),.514,.486,s,OX)
+		wheel(Vector3(REAR,.751,1.132*s),.751,.611,s,DUST)
+		var a:=Vector3(-2.654,.565,.568*s)
+		var b:=Vector3(.701,.658,.564*s)
 		var c:=Vector3(1.52,.973,.527*s)
 		var d:=Vector3(2.428,.969,.525*s)
 		for seg in [[a,b],[b,c],[c,d]]:
@@ -89,16 +95,16 @@ func _break_shell():
 		var normals:=[]
 		for j in 21:
 			var t:float=j*.1-1.
-			var u:=pow(absf(t),4.8)
-			var v:=Vector3(row[0],row[1]-.178*u,row[2]*t)
-			var slope:=clampf((float(row[0])-.475)*.44,-.32,.32)
-			normals.append(Vector3(slope,1.,signf(t)*pow(absf(t),3.8)*1.138).normalized())
+			var u:=pow(absf(t),7.)
+			var v:=Vector3(row[0],row[1]-.088*u-.094,row[2]*t)
+			var slope:=clampf((float(row[0])-.475)*.31,-.26,.26)
+			normals.append(Vector3(slope,1.,signf(t)*pow(absf(t),6.)*.82).normalized())
 			ring.append(v)
 		if last:
 			for j in 20:
-				var paint:=RED if j<8 or j>11 else BURN
-				if row[0]>1.18:paint=PRIMER if j<7 or j>12 else DULL
-				if row[0]>.79 and j==5:paint=FLAKE
+				var paint:=RED if j>=4 else BURN
+				if row[0]>=1.047:paint=PRIMER if j<4 or j>15 else DULL
+				if row[0]>.79 and j==5:paint=OX
 				for k in [0,1,2,2,1,3]:
 					var col:int=j+(k>>1)
 					p.verts.append(last[col] if (k&1)==0 else ring[col])
@@ -110,16 +116,33 @@ func _break_shell():
 				hose(ring,.012,DUST)
 		last=ring
 		gleam=normals
-	# Five salvaged slats vent the hot tail above a short tool tray.
+	# Three chalk strokes across the old pressed crown, laid down by hand.
+	# These follow the actual curved roof stations instead of a flat label.
+	for j in 3:
+		var prev:=[]
+		for row in [[-.195,1.889],[.134,1.93],[.571,1.938],[.811,1.91]]:
+			var shift:float=(j-1)*.252+(.272-row[0])*(.309+.027*j)
+			var q:=Vector3(row[0],row[1]-.088*pow(absf(shift/.765),7.)-.088,shift)
+			var edge:=[q-Z*.062,q+Z*(.052+.012*(j%2))]
+			if prev:p.quad(prev[0],edge[0],edge[1],prev[1],Color("c3b28e"))
+			prev=edge
+	# Patch welded across the hot rear deck with five louvres on saddles.
+	var vent:=Vector3(1.592,1.624,0.)
+	var rise:=Vector3(.97,-.288,0.)
+	beam(vent-rise*.569,vent+rise*.562,1.084,.044,INK)
 	for i in 5:
 		var u:float=i/4.
-		var v:=Vector3(1.214+u*.805,1.891-.249*u,0)
-		beam(v-Z*.508,v+Z*.508,.09,.045,DULL if i else OX)
+		var v:=vent+rise*((u-.5)*.922)+Y*.05
+		beam(v-Z*.556,v+Z*.556,.16,.048,DULL if i else OX)
 		for s:float in S:
-			var at:=v+Z*.432*s
-			pipe(at-Y*.096,at+Y*.032,.016,SHINE,6)
+			var at:=v+Z*.47*s
+			pipe(at-Y*.044,at+Y*.032,.016,SHINE,6)
+	for s:float in S:
+		var wing:=vent+Z*.53*s
+		beam(wing-rise*.55,wing+rise*.55,.085,.116,OX if s>0 else STEEL)
+		beam(wing-rise*.55-Y*.06,wing+rise*.55-Y*.06,.056,.092,IRON)
 	# The deep quarter panels fair the new tyres into the cabin.
-	box(Vector3(2.343,1.136,0),Vector3(.252,.362,1.433),BURN,.078)
+	box(Vector3(2.343,1.136,0),Vector3(.252,.408,1.433),BURN,.078)
 	beam(Vector3(2.49,1.18,-.938),Vector3(2.49,1.18,.938),.105,.13,IRON)
 	for s:float in S:
 		var a:=Vector3(.836,.667,.78*s)
@@ -160,12 +183,12 @@ func _break_scuttle():
 	box(Vector3(.616,.817,0),Vector3(.41,.363,1.495),INK,.042)
 	for s:float in S:
 		var foot:=Vector3(-.82,1.113,.811*s)
-		var head:=Vector3(-.458,1.64,.72*s)
+		var head:=Vector3(-.458,1.58,.72*s)
 		beam(foot,head,.09,.081,OX)
 		pipe(foot-X*.052,head-X*.049,.022,STEEL,7)
 		beam(Vector3(.588,.61,.637*s),Vector3(.615,1.701,.738*s),.091,.08,STEEL)
 		beam(Vector3(.588,.61,.637*s),Vector3(.616,1.701,-.671*s),.051,.053,IRON)
-		pipe(Vector3(-.393,1.683,.71*s),Vector3(.793,1.738,.741*s),.04,IRON)
+		pipe(Vector3(-.393,1.646,.71*s),Vector3(.793,1.738,.741*s),.04,IRON)
 		var a:=Vector3(-.901,.532,.87*s)
 		var b:=Vector3(-.958,.972,.873*s)
 		var c:=Vector3(-.815,1.181,.875*s)
@@ -179,10 +202,10 @@ func _break_scuttle():
 	# Windshield split into a solid lower splash plate and a slotted top shutter.
 	for s:float in S:
 		var a:=Vector3(-.962,1.134,0)
-		var b:=Vector3(-.512,1.785,0)
-		var c:=Vector3(-.504,1.663,.72*s)
+		var b:=Vector3(-.486,1.661,0)
+		var c:=Vector3(-.486,1.573,.713*s)
 		var d:=Vector3(-.861,1.151,.833*s)
-		for row in [[0.,.417,PRIMER],[.417,.673,INK],[.673,1.,DULL]]:
+		for row in [[0.,.436,PRIMER],[.436,.743,INK],[.743,1.,DULL]]:
 			var q:=a.lerp(b,row[0])
 			var r:=a.lerp(b,row[1])
 			var t:=d.lerp(c,row[1])
@@ -192,26 +215,32 @@ func _break_scuttle():
 		beam(a,b,.041,.033,STEEL)
 		pipe(b,c,.024,OX)
 		pipe(a,d,.021,DUST)
-		pipe(a.lerp(b,.673)-X*.021,d.lerp(c,.673)-X*.021,.013,DUST)
+		pipe(a.lerp(b,.743)-X*.021,d.lerp(c,.743)-X*.021,.013,DUST)
 	# Seat, step, controls and grip rail support the outside inspector.
-	box(Vector3(.339,.769,.835),Vector3(.495,.139,.528),HEARTH_SEAT,.04)
-	box(Vector3(.611,1.044,.838),Vector3(.11,.579,.487),HEARTH_SEAT,.036)
+	box(Vector3(.339,.769,.928),Vector3(.495,.139,.528),HEARTH_SEAT,.04)
+	box(Vector3(.611,1.044,.924),Vector3(.11,.579,.487),HEARTH_SEAT,.036)
 	beam(Vector3(.59,.427,.711),Vector3(.486,.778,.886),.094,.082,OX)
 	beam(Vector3(.302,.427,.97),Vector3(.311,.763,.909),.062,.068,STEEL)
-	hand(Vector3(.394,.939,.893),true,Color("816243"),.854)
-	var grip:=Vector3(.008,1.264,.895)
+	hand(Vector3(.394,.939,.973),true,Color("816243"),.854)
+	var grip:=Vector3(.008,1.264,.974)
 	pipe(Vector3(-.475,.929,.649),grip,.031,DUST)
 	pipe(grip-Z*.218,grip+Z*.208,.024,STEEL)
 	for s:float in S:
 		pipe(grip+Z*.092*s,grip+Z*.212*s,.033,INK,8)
-	hose([Vector3(.447,.773,1.084),Vector3(.659,1.258,1.084),Vector3(.853,1.446,.823)],.026,DUST)
+	# Open door, sill protector and the brakeman's lap rail.
+	hose([Vector3(-.497,.838,.882),Vector3(-.296,1.104,1.228),
+		Vector3(.574,1.091,1.263),Vector3(.845,1.45,.816)],.034,OX)
+	pipe(Vector3(.658,.43,1.078),Vector3(.574,1.091,1.263),.033,DUST)
+	pipe(Vector3(-.504,.415,1.071),Vector3(-.296,1.104,1.228),.031,DULL)
+	_break_plate([Vector3(.062,.779,1.188),Vector3(.154,1.099,1.266),
+		Vector3(.553,1.086,1.273),Vector3(.569,.743,1.192)],Z,PRIMER)
 const HEARTH_SEAT:=Color("443129")
 
 func _break_bonnet():
 	# A pair of long plunging rails leave the motor and its belt visible.
 	for s:float in S:
-		var sections:=[[-2.462,.986,.869],[-2.214,1.036,.844],[-1.904,1.064,.823],
-			[-1.368,1.136,.806],[-1.151,1.141,.809],[-.904,1.166,.85]]
+		var sections:=[[-2.462,1.034,.869],[-2.214,1.086,.844],[-1.904,1.136,.823],
+			[-1.368,1.156,.806],[-1.151,1.151,.809],[-.904,1.166,.85]]
 		var last:=[]
 		for sec in sections:
 			var x:float=sec[0]
@@ -229,29 +258,61 @@ func _break_bonnet():
 			pipe(edge[2],edge[3],.008,OX,7)
 			pipe(edge[3],edge[3]+Y*.022,.019,SHINE,6)
 			last=edge
-		# Cut wings with worn returns and a contrasting sheet over the apron.
-		var tip:=Vector3(-1.287,.681,.857*s)
-		var nose:=Vector3(-2.411,.65,.864*s)
-		_break_plate([nose,nose+Y*.265,Vector3(-2.132,.966,.87*s),
-			Vector3(-2.211,.744,.867*s)],Z*s,RED)
-		_break_plate([tip,Vector3(-1.404,.997,.835*s),Vector3(-.845,1.064,.865*s),
-			Vector3(-.881,.539,.873*s)],Z*s,DULL if s<0 else BURN)
-		beam(Vector3(-1.149,.68,.694*s),Vector3(-2.378,.654,.691*s),.075,.053,IRON)
-		# Heat stain and a few replacement rivets along the returned lip.
-		for i in 9:
-			var t:float=i/8.
-			var spot:=Vector3(-2.441+1.522*t,.822+.181*t,(.857-.034*sin(t*PI))*s)
-			pipe(spot-Z*.043*s,spot+Z*.021*s,.013,STEEL,6)
-	# Three grille bays and two protected lamps behind the head stock.
-	box(Vector3(-2.387,.789,0),Vector3(.159,.326,1.71),INK,.046)
-	for i in 5:
-		beam(Vector3(-2.47,.66+.057*i,-.57),Vector3(-2.47,.66+.057*i,.57),.028,.026,DUST if i%2 else IRON)
-	for z in [-.831,-.543,-.183,.183,.543,.831]:
-		beam(Vector3(-2.484,.63,z),Vector3(-2.462,.945,z),.031,.039,OX)
+
+		# Both wings came from the old haul shovel. The rolled steel returns
+		# bolt to the inner rail, leaving daylight above the knobbly tread.
+		var prev:=[]
+		var plates:=[[-2.673,.86,1.225],[-2.493,.969,1.317],[-2.12,1.136,1.341],
+			[-1.755,1.18,1.336],[-1.342,1.15,1.313],[-1.095,.967,1.261],[-.887,.828,1.087]]
+		for j in plates.size():
+			var row:Array=plates[j]
+			var x:float=row[0]
+			var y:float=row[1]
+			var z:float=row[2]
+			var corner:=Vector3(x,y,z*s)
+			var down:float=[.441,.336,.11,.089,.146,.288,.258][j]
+			var outline:=[Vector3(x,y-.048,.77*s),corner-Z*.101*s,corner-Y*.067,
+				corner-Y*down,corner-Y*down-Z*.045*s]
+			if j:
+				var coat:=OX if s<0 and j<5 else BURN
+				for k in 4:
+					var c:Color=[coat,RED if j>2 else PLATE,BLACKENED,STEEL][k]
+					p.quad(prev[k],prev[k+1],outline[k+1],outline[k],c)
+				var a:Vector3=outline[3]
+				var b:Vector3=prev[3]
+				pipe(a,b,.018,OX,8)
+				var strip:=.026 if j<6 else .018
+				beam(prev[1],outline[1],.06,strip,PLATE if s>0 else DUST)
+			beam(outline[0],outline[1],.033,.026,RUST if j in [2,5] else IRON)
+			var fastener:Vector3=outline[1]-Z*.058*s
+			pipe(fastener-Y*.038,fastener+Y*.015,.019,SHINE,6)
+			prev=outline
+		# Folded corner gussets fix the heavy wings to the shunt frame.
+		_break_plate([Vector3(-2.654,.406,1.207*s),Vector3(-2.673,.86,1.225*s),
+			Vector3(-2.481,.973,1.317*s),Vector3(-2.403,.683,1.312*s),
+			Vector3(-2.492,.412,1.256*s)],Z*s,SCALE_RUST)
+		beam(Vector3(-2.523,.632,.676*s),Vector3(-2.593,.733,1.265*s),.096,.094,IRON)
+		beam(Vector3(-.989,.544,.681*s),Vector3(-1.055,.903,1.196*s),.087,.12,DULL)
+		beam(Vector3(-.709,.596,.881*s),Vector3(-.859,.772,1.046*s),.102,.112,OX)
+	# A deep radiator grille sits back behind the sprung rail. The upper
+	# steel visor protects both lamps from the vehicle being shoved.
+	box(Vector3(-2.454,.852,0),Vector3(.278,.474,1.844),INK,.045)
+	for i in 6:
+		var y:=.641+.081*i
+		beam(Vector3(-2.597,y,-.737),Vector3(-2.597,y,.737),.052,.024,DUST if i%2 else IRON)
+	for z in [-.747,-.368,0.,.368,.747]:
+		beam(Vector3(-2.619,.621,z),Vector3(-2.602,1.063,z),.044,.043,OX)
 	for s:float in S:
-		lamp(Vector3(-2.475,.792,.689*s),.125)
-		beam(Vector3(-2.487,.629,0),Vector3(-2.49,.637,.838*s),.051,.058,STEEL)
-		beam(Vector3(-2.445,.956,0),Vector3(-2.454,.937,.875*s),.092,.067,RED)
+		box(Vector3(-2.519,.873,.951*s),Vector3(.155,.301,.39),BLACKENED)
+		lamp(Vector3(-2.626,.895,.942*s),.137)
+		beam(Vector3(-2.602,1.075,0),Vector3(-2.629,1.043,1.149*s),.164,.062,BURN)
+		beam(Vector3(-2.604,.646,0),Vector3(-2.64,.643,1.186*s),.109,.076,SLEEVE)
+	# The narrow deck at the front of the blower used to be a black hole.
+	_break_plate([Vector3(-2.529,1.069,-.641),Vector3(-2.486,1.081,.632),
+		Vector3(-2.088,1.114,.57),Vector3(-2.101,1.12,-.582)],Y,PLATE)
+	for j in range(-3,4):
+		var z:=j*.126
+		beam(Vector3(-2.438,1.089,z),Vector3(-2.219,1.117,z),.056,.026,INK)
 
 func _break_filter():
 	# Centrifugal pre-cleaners carry a sand cup under each louvred cap.
@@ -319,44 +380,99 @@ func _break_filter():
 		var loc:=a+Vector3(-.517,.336,j)
 		pipe(loc-Y*.078,loc+Y*.078,.009,GOLD,7)
 
+# The siding's loose buffer pads are carried by individual sliding shanks.
+# The broad black wear faces have chamfered corners and a bright, flattened
+# contact belt. Rubber rings are visible in the gap at the back of each pad.
+func _buffer_head(center:Vector3,s:float):
+	var prev:=[]
+	for layer in [[.037,.448,.188,.058,.048,IRON],[.011,.487,.239,.068,.072,SCALE_RUST],
+			[-.072,.51,.238,.069,.077,BUFFER],[-.103,.493,.222,.062,.057,OX],
+			[-.124,.465,.196,.052,.052,STEEL],[-.137,.446,.181,.047,.047,BLACKENED]]:
+		var u:float=layer[1]
+		var v:float=layer[2]
+		var bevel:float=layer[3]
+		var nose:float=layer[4]
+		var cross_section:=[]
+		for pair in [[-u+bevel,-v],[u-nose,-v],[u,-v+nose],[u,v-nose],
+				[u-nose,v],[-u+bevel,v],[-u,v-bevel],[-u,-v+bevel]]:
+			cross_section.append(center+Vector3(layer[0]+.063*pair[0],pair[1],s*pair[0]))
+		if prev:
+			p.band(prev,cross_section,layer[5])
+		else:
+			p.cap(cross_section,IRON)
+		prev=cross_section
+	p.cap(prev,SLEEVE)
+	for row in [[-.034,.137,STEEL],[.014,.053,DUST],[-.064,.044,DULL]]:
+		var a:=center+Vector3(-.173,row[0],-.443*s)
+		var b:=center+Vector3(-.118,row[0]-.011,.439*s)
+		beam(a,b,.01,row[1],row[2])
+	# Four recessed fixings stand clear of the face.
+	for side:float in S:
+		for upper:float in S:
+			var at:=center+Vector3(-.148+.023*side,.139*upper,.377*s*side)
+			pipe(at+X*.032,at,.029,INK,10)
+			pipe(at,at-X*.007,.016,STEEL,6)
+	# The sides of each contact pad have two ribs to spread the load.
+	for side:float in S:
+		var z:=.233*s*side
+		var foot:=center+Vector3(.005,.196,z)
+		var heel:=foot+Vector3(.192,-.159,0.)
+		var low:=foot-Y*.328
+		_break_plate([foot,heel,low],Z*s*side,OX,false)
+
 func _break_buffer():
-	# A welded length of rail carries two short sliding shanks. They still
-	# compress against the rubber blocks. The front face is flat and battered.
-	box(Vector3(-2.62,.489,0),Vector3(.125,.193,1.758),RUST,.036)
+	# Fixed crosshead and two folded outriggers bolted to both ladder rails.
+	box(Vector3(-2.672,.553,0),Vector3(.168,.352,2.477),SLEEVE,.022)
+	for h in [.358,.749]:
+		box(Vector3(-2.675,h,0),Vector3(.239,.068,2.598),BUFFER,.021)
+		box(Vector3(-2.791,h-.013,0),Vector3(.017,.031,2.566),OX,.004)
 	for s:float in S:
-		var root:=Vector3(-2.509,.477,.578*s)
-		beam(root+X*.664+Y*.118,root-X*.209,.117,.131,OX)
-		_break_plate([root+Vector3(.36,.191,.116*s),root+Vector3(-.163,.168,.116*s),
-			root+Vector3(-.126,-.117,.116*s)],Z*s,DULL)
-		pipe(root-X*.107,root-X*.284,.134,IRON,18)
-		for j in 3:
-			var y:=root-X*(.169+j*.049)
-			pipe(y,y-X*.023,.152,STEEL,18)
-		pipe(root-X*.242,root-X*.38,.08,SHINE,14)
-		pipe(root-X*.337,root-X*.381,.187,RUST,20)
-		pipe(root-X*.371,root-X*.407,.174,DUST,20)
-		pipe(root-X*.401,root-X*.419,.151,DULL,20)
-		for y in [-.088,.088]:
-			var stud:=root+Vector3(-.123,y,.158*s)
-			pipe(stud,stud-X*.048,.022,SHINE,6)
-	for y in [.369,.583]:
-		box(Vector3(-2.665,y,0),Vector3(.167,.055,1.968),RUST,.019)
-		box(Vector3(-2.74,y+.015,0),Vector3(.025,.019,1.961),SILT,.005)
-	for i in range(-2,3):
-		box(Vector3(-2.695,.483,.147*i),Vector3(.029,.167,.026),IRON)
-	# Chipped ochre at the two outer corners. Central eyes connect the haul
-	# crew's short lifting chain to the lower flange.
-	for s:float in S:
-		box(Vector3(-2.667,.482,.94*s),Vector3(.161,.242,.093),GOLD,.011)
+		var root:=Vector3(-2.681,.552,.689*s)
+		beam(root+Vector3(.537,-.028,-.19*s),root,.177,.214,IRON)
+		beam(root+Vector3(.422,.003,-.145*s),root+Z*.544*s,.094,.114,STEEL)
+		var edge:=root+Z*.591*s
+		beam(edge-Y*.21,edge+Y*.211,.193,.076,OX)
+		# Two brake-cylinder sleeves, exposed ram, compressed rubber donuts.
+		pipe(root+X*.076,root-X*.237,.207,IRON,20)
+		pipe(root-X*.084,root-X*.131,.237,OX,22)
+		pipe(root-X*.132,root-X*.203,.24,BUFFER,22)
+		pipe(root-X*.207,root-X*.472,.103,SHINE,18)
+		for j in 4:
+			var face:=root-X*(.219+.054*j)
+			pipe(face,face-X*.034,.159,RUBBER,20)
+			pipe(face-X*.034,face-X*.043,.152,DULL,20)
+		var shoe:=root-X*.459
+		pipe(shoe+X*.079,shoe,.202,OX,20)
+		_buffer_head(shoe,s)
+		# A removable rubbing shoe below the pads closes the low gap.
+		var inner:=Vector3(-3.228,.218,.086*s)
+		var outer:=Vector3(-3.104,.239,1.289*s)
+		_break_plate([inner,inner+Vector3(.473,.242,0.),
+			outer+Vector3(.358,.219,-.127*s),outer],-X,BLACKENED)
+		beam(inner,outer,.063,.06,PLATE)
+		beam(inner+Y*.045,outer+Y*.045,.039,.058,BUFFER)
+		beam(outer+X*.099,edge-Y*.133,.066,.091,DULL)
 		for i in 2:
-			var a:=Vector3(-2.752,.387+.092*i,.898*s)
-			beam(a,a+Vector3(0,.056,.084*s),.009,.046,INK)
-		var q:=Vector3(-2.72,.348,.222*s)
-		box(q,Vector3(.104,.095,.092),OX)
-		pipe(q+X*.014-Z*.079,q+X*.014+Z*.079,.036,STEEL,8)
-	for i in 9:
-		var t:=i/8.
-		var c:=Vector3(-2.719,.339-.097*sin(PI*t),-.217+.434*t)
-		var u:=Z*.041-Y*.021*cos(t*PI)
-		var v:=X*.022 if i%2 else Y*.021
-		hose([c-u,c+v,c+u,c-v,c-u],.009,DUST)
+			var runner:=inner.lerp(outer,.272+i*.474)
+			beam(runner+X*.046,runner+Vector3(.411,.213,0.),.094,.056,SLEEVE)
+		# Chipped diagonal paint runs round the rail ends. The pattern is
+		# deliberately broken where the shunter's central lifting eye sits.
+		var near:=Vector3(-2.783,.786,.921*s)
+		for i in 3:
+			var a:=near+Z*(.128*i*s)
+			var u:=Vector3(.207,0.,.064*s)
+			var v:=Z*.074*s
+			p.quad(a,a+u,a+u+v,a+v,INK)
+		for z in [.383,.986,1.218]:
+			var at:=Vector3(-2.702,.782,z*s)
+			pipe(at-Y*.024,at+Y*.022,.022,SHINE,6)
+			pipe(at+Y*.022,at+Y*.03,.012,IRON,6)
+	# The keeper sits in the gap to keep the lashing from fouling the road.
+	box(Vector3(-2.817,.532,0),Vector3(.183,.233,.265),BLACKENED,.043)
+	pipe(Vector3(-2.912,.498,-.172),Vector3(-2.912,.498,.172),.044,SILT,12)
+	for i in 7:
+		var t:=i/6.
+		var c:=Vector3(-2.925,.501-.154*sin(PI*t),-.117+.234*t)
+		var u:=Z*.032-Y*.071*cos(t*PI)
+		var v:=X*.029 if i%2 else Vector3(.0,.028,.018)
+		hose([c-u,c+v,c+u,c-v,c-u],.012,OX)

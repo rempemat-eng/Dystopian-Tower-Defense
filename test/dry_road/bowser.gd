@@ -227,6 +227,19 @@ func return_line(o:Vector3,u:float):
 func nose_rail(x:float,y:float,z:float):
 	var o:=Vector3(x,y,0.)
 	box(o,Vector3(.213,.242,z*2.),IRON)
+	# Low stone apron. A return on each face ties the screed to the rails.
+	for s:float in S:
+		var a:=o+Z*s*.822
+		beam(a+X*.448,a-Y*.479,.178,.12,IRON)
+		box(a-Y*.284,Vector3(.171,.503,.154),STEEL)
+		var skirt:=o-Y*.36-X*.091+Z*s*.751
+		box(skirt,Vector3(.122,.473,1.487),RED,.029)
+		box(skirt-Y*.212-X*.038,Vector3(.149,.083,1.494),STEEL)
+		for dz:float in [-.604,0.,.604]:
+			pipe(skirt+Z*dz,skirt+Z*dz-X*.083,.052,IRON,6)
+		for j in 3:
+			var q:=skirt-X*.066+Z*s*(.159+j*.15)
+			beam(q-Y*.147,q+Y*.155+Z*s*.113,.017,.077,ASH)
 	for h:float in [-.13,.13]:box(o+Y*h,Vector3(.291,.047,z*2.),STEEL)
 	for i in 8:
 		var pt:=o+Z*(i-3.5)*z*.26

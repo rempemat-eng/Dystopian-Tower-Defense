@@ -313,16 +313,16 @@ func _chief_shell():
 func _chief_badge():
 	# The red right-of-way flag is deliberately on the offside mudguard.
 	var root:=Vector3(-1.805,1.174,-.918)
-	var top:=root+Vector3(.043,.846,-.021)
+	var top:=root+Vector3(.043,1.005,-.021)
 	pipe(root-Y*.074,root+Y*.084,.034,BRASS)
-	pipe(root,top,.01,LIP,7)
+	pipe(root,top,.018,BRASS,9)
 	pipe(top,top+Y*.033,.019,NICKEL)
 	var last:=top-Y*.039
-	var low:=last-Y*.245
+	var low:=last-Y*.389
 	for i in 6:
 		var k:float=(i+1.)/6.
-		var hi:=top+Vector3(.647*k,-.038-.13*k+.016*sin(k*5.),.039*sin(k*9.))
-		var lo:=hi-Y*(.247-.234*k)
-		p.quad(last,hi,lo,low,Color("a13f2b") if i<5 else Color("783523"))
+		var hi:=top+Vector3(.922*k,-.038-.127*k+.049*sin(k*5.),.084*sin(k*9.))
+		var lo:=hi-Y*(.389-.166*k-.124*maxf(0.,(k-.816)*5.43))
+		p.quad(last,hi,lo,low,Color("b64e2f") if i!=3 else STRAW)
 		last=hi
 		low=lo

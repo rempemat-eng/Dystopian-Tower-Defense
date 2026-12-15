@@ -2,9 +2,20 @@ extends "res://test/dry_road/bowser.gd"
 ## A retired travelling priming plant. The two tanks turn separately.
 const ENAMEL=Color("374648")
 const ASH_WHITE=Color("c4ad89")
+const FRONT:=-10.686
+const HITCH:=-3.977
+const PITCH:=8.8
+const LENGTH:=6.55
+const REAR:=2.357
+
+# Workshop cuts at triangle boundaries. Keep a second range for each hard
+# shell, excluding the two interlocking halves of its coupler.
+var cuts:=PackedInt32Array([0])
+var shells:Array[Vector2i]=[]
+
 func build():
 	chassis(-12.,-4.924,1.112,2.676)
-	for a:float in [-10.686,-7.296,-5.688]:
+	for a:float in [FRONT,-7.55,-5.87]:
 		axle(a,.796,1.33,.666,IRON)
 	# Broad, sloping plate cheeks clipped to a narrow rail inspection cab.
 	var levels:=[
@@ -98,16 +109,19 @@ func build():
 	ladder(Vector3(-7.12,.806,.418),3.321)
 	powerpack(Vector3(-6.315,1.339,-.087),.794)
 	# The two orange coupling yokes are the only break points.
+	shells.append(Vector2i(cuts[-1],p.verts.size()))
+	_heel(HITCH)
+	cuts.append(p.verts.size())
 	for k in 2:
-		var x:=-.62+8.469*k
+		var x:=HITCH+PITCH*(.5+k)
 		var middle:=Vector3(x,2.922,0.)
-		chassis(x-3.478,x+3.518,1.061,2.32)
-		for a:float in [-2.438,1.34,2.913]:
+		chassis(x-3.178,x+3.198,1.061,2.32)
+		for a:float in [-2.32,.77,REAR]:
 			axle(x+a,.736,1.238,.648,IRON if k else RUST)
 		var paint:=ASH_WHITE if not k else Color("935438")
-		vessel(middle,7.038,1.374,paint,5)
+		vessel(middle,6.44,1.374,paint,5)
 		var top:=middle+Y*1.386
-		handrail(top,5.914,.648)
+		handrail(top,5.6,.648)
 		for s:float in S:
 			var side:=Z*s
 			for i in 2:
@@ -132,23 +146,33 @@ func build():
 			var tank_mark:=belt-X*1.826
 			box(tank_mark,Vector3(1.007,.891,.061),SEA if not k else ENAMEL)
 			tally(tank_mark+side*.039,.719,.561,s)
-			var feed:=ledge-X*2.469+Y*.433
+			var feed:=ledge-X*2.25+Y*.433
 			pipe(feed,feed+X*1.702,.088,SEA)
 			pipe(feed+X*1.698,feed+X*1.875,.147,STEEL)
 			hose([feed,feed-X*.863+Y*.123,feed-X*1.051+Y*.487,feed-X*1.08+Y*.487-side*.37],.088,IRON)
-		ladder(Vector3(x+3.735,.49,-.516),3.829)
-		return_line(middle+X*3.613+Z*.336,.911)
+		ladder(Vector3(x+3.45,.49,-.516),3.829)
+		return_line(middle+X*3.32+Z*.336,.74)
 		reel(middle+X*1.954+Z*1.412,.58)
-		var jaw:=Vector3(x-4.412,1.382,0)
-		for end:float in S:
-			beam(jaw+X*1.566*end,jaw,.654,.237,IRON)
-			var yoke:=jaw+Z*end*.652
-			beam(jaw+X*1.546+Z*end*.792,yoke,.163,.216,RUST)
-			beam(jaw-X*1.413+Z*end*.792,yoke,.163,.216,RUST)
-			pipe(jaw,yoke,.138,STEEL)
-			pipe(yoke-Y*.11,yoke+Y*.494,.175,GOLD)
-			pipe(yoke+Y*.486,yoke+Y*.578,.232,IVORY)
-			hose([jaw-X*1.52+Y*.91+Z*.611*end,yoke+Y*.537,jaw+X*1.463+Y*.993+Z*.64*end],.052,TYRE)
+		shells.append(Vector2i(cuts[-1],p.verts.size()))
+		var jaw:=Vector3(x-PITCH*.5,1.2,0.)
+		for s:float in S:
+			var anchor:=jaw+X*1.61+Z*s*.88
+			beam(anchor,jaw+X*.138,.21,.162,RUST)
+			box(anchor,Vector3(.48,.23,.19),IRON)
+		pipe(jaw-Y*.084,jaw+Y*.084,.232,STEEL,18)
+		if not k:_heel(HITCH+PITCH)
+		cuts.append(p.verts.size())
+
+# A true drawpin through a horizontal eye, with the fork above and below.
+func _heel(at:float):
+	var pin:=Vector3(at,1.2,0)
+	for s:float in S:
+		var clevis:=pin+Y*.16*s
+		beam(pin-X*1.57+Z*.69*s,pin-X*.48,.218,.27,IRON)
+		beam(clevis-X*.69,clevis,.419,.114,GOLD)
+		pipe(clevis-Y*.059,clevis+Y*.059,.218,GOLD,18)
+	pipe(pin-Y*.27,pin+Y*.32,.105,IRON,16)
+	pipe(pin+Y*.24,pin+Y*.36,.151,IVORY,16)
 
 func handrail(at:Vector3,length:float,width:float):
 	for s:float in S:

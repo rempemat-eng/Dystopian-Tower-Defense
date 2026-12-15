@@ -6,12 +6,12 @@ func build():
 	var copper:=Color("a7683e")
 	var blood:=Color("843a23")
 	var black:=Color("322624")
-	pipe(aft-Z*.74,aft+Z*.74,.069,STEEL)
+	pipe(aft-Z*.66,aft+Z*.66,.069,STEEL)
 	pipe(aft-Z*.166,aft+Z*.166,.139,IRON)
 	_rim(fork)
 	for side:float in S:
 		var d:=Z*side
-		wheel(aft+d*.443,.52,.501,side,copper)
+		wheel(aft+d*.4,.52,.43,side,copper)
 		for i in 15:
 			var a:=PI*2*i/15.
 			var end:=fork+Vector3(cos(a),sin(a),0.)*.368
@@ -71,7 +71,7 @@ func build():
 	# Bent-backed outrider, boots braced on the pegs and both hands on the grips.
 	var hip:=Vector3(.264,.944,0.)
 	var shoulder:=Vector3(-.031,1.355,0.)
-	var coat:=Color("996d45")
+	var coat:=Color("ae7539")
 	pipe(hip,shoulder,.172,coat,12,.22)
 	_round(hip,Vector3(.195,.123,.207),IRON)
 	_round(shoulder,Vector3(.175,.165,.247),coat)
@@ -91,7 +91,7 @@ func build():
 		_round(elbow,Vector3(.092,.088,.084),black)
 		_round(grip,Vector3(.088,.073,.067),TYRE)
 		pipe(shoulder-X*.056+d*.16,hip+d*.117,.032,black,6)
-	var skull:=Vector3(-.20,1.558,0.)
+	var skull:=Vector3(-.225,1.542,.051)
 	_round(skull,Vector3(.137,.165,.142),Color("ab7752"))
 	for j in 3:
 		var base:=skull-Y*.18+Y*.042*j
@@ -100,9 +100,19 @@ func build():
 		var eye:=skull-X*.109+Z*s*.057
 		pipe(eye+X*.029,eye-X*.047,.061,IRON)
 		pipe(eye-X*.046,eye-X*.06,.047,GLASS)
-	_round(skull+Y*.075,Vector3(.146,.128,.159),copper)
+	_round(skull+Y*.075,Vector3(.146,.128,.159),ASH)
 	pipe(skull+Y*.046,skull+Y*.077,.164,TYRE)
 	pipe(skull+Y*.079,skull+Y*.115,.161,ASH,15,.152)
+	# Two folds in the windward end of the rider's ochre dust wrap.
+	var base_edge:=skull+Vector3(.091,-.081,-.075)
+	var hem:=base_edge-Y*.106
+	for i in 9:
+		var t:float=(i+1)/9.
+		var next:=skull+Vector3(.091+.56*t,-.081+.074*sin(t*4)+.046*t,-.075-.087*t)
+		var lower:=next-Y*(.106-.047*t)
+		p.quad(base_edge,next,lower,hem,Color("ce873d") if i<7 else Color("99683b"))
+		base_edge=next
+		hem=lower
 	for j in range(5):
 		var tip:=skull+Y*.144+Vector3(-.071+.036*j,0.,.0)
 		pipe(tip-Y*.046,tip+Y*(.055-.003*absf(j-2)),.013,IRON)
