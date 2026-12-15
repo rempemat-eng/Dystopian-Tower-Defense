@@ -82,3 +82,5 @@ Both sides of each comparison use the revised pitch. The first set exposed probl
 | Site | First capture | Correction | Look here |
 |---|---|---|---|
 | Pass | [Fit](PassFit.png) | [Fit](fixes/PassFit.png) | The cliff on the bottom edge now folds back to the ground. Covers show where the main passes under the wash. |
+| Cut | [Fit](CutFit.png) | [Fit](fixes/CutFit.png) | Close the foreground and carry two buried mains across the siding below the haul road. |
+| Exchange | [Fit](ExchangeFit.png) | [Fit](fixes/ExchangeFit.png) | A road ended abruptly south of the tanks. All four approaches now have fill under them and reach their gates or the edge. |
