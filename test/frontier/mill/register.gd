@@ -34,11 +34,16 @@ const SHOPS:=[
 	["supply",Vector2(20.14,5.71),Vector2(.76,.46),0.]]
 # Capitals carry a north-court docket. Lower case enters sorting.
 const BOOK:=[
-	["Dry stock",.73,1.44,3.2,"dBr dDrr bRdr"],
-	["Under canvas",.86,1.28,3.5,"Dddr Hrvr BdDrB dhs"],
-	["Spare axles",1.14,1.02,3.6,"hvDr DHVb hdvRs DRhvB"],
-	["Second face",1.54,.96,3.8,"dhvrD HDVSr ddrshv BhvRdb HVbrd"],
-	["Last impression",1.87,.91,3.9,"hdvsR HVddr dfdRb HDVSr BHvdr"]]
+	["Dry stock",.69,1.46,3.2,"dBr dDrr bRdr"],
+	["Under canvas",.78,1.31,3.2,"Dddr Hrbr BdDrB dhs"],
+	["Spare axles",.91,1.18,3.4,"hvDr DRb HDV hdvRs"],
+	["Second face",1.04,1.19,3.3,"Dhvbr hdvRs HVdr BdbrD"],
+	["Ream by ream",1.19,1.13,3.3,"brHVS ddrsd BDRbd hvsdD"],
+	["Outside shift",1.42,1.04,3.5,"DDrRD HVdvs dDddr HVRbd"],
+	["Double feed",1.64,1.02,3.4,"hdvDR HVdRs dDBrb bHVSd hvdR"],
+	["Break in the web",1.9,.97,3.1,"DrrbD hvdSD HVSbr hHvdVs dDDrr"],
+	["Night haul",2.14,.94,3.25,"hvdDR HVdDb rDdsb HVSrr HDVSb BDhv"],
+	["Last impression",2.28,.92,3.8,"hdvsR HVddr ddFRb HDVSr BHVdr hdvD"]]
 
 static func make(difficulty:=1)->Game:
 	var g:=Game.new(0,difficulty,0,definition())
@@ -48,9 +53,9 @@ static func make(difficulty:=1)->Game:
 
 static func definition()->Dictionary:
 	var roster:=Game.CONVOY.duplicate(true)
-	roster.d={"type":"dray","name":"Covered dray","hp":92,"speed":3.75,"length":1.72,"reward":6,"damage":2}
-	roster.v={"type":"service","name":"Breakdown van","hp":102,"speed":3.24,"length":1.84,"reward":7,"damage":2}
-	roster.f={"type":"press","name":"Felt press","hp":439,"speed":2.61,"length":2.54,"reward":28,"damage":10}
+	roster.d={"type":"dray","name":"Covered dray","hp":92,"speed":3.75,"length":1.72,"reward":3,"damage":2}
+	roster.v={"type":"service","name":"Breakdown van","hp":102,"speed":3.24,"length":1.84,"reward":3,"damage":2}
+	roster.f={"type":"press","name":"Felt press","hp":545,"speed":2.47,"length":2.54,"reward":12,"damage":10}
 	var shifts:=[]
 	for row in BOOK:
 		var letters:String=row[4]

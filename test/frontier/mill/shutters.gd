@@ -15,6 +15,8 @@ var alarm:=0.
 var latest:=""
 var warning:=0.
 var turns:=0
+var denied:=0
+var press_approach:=false
 
 func _init():
 	tower_specs.bell={"name":"Shift bell","cost":61,"damage":0,"range":5.7,"rate":1.3,
@@ -22,7 +24,7 @@ func _init():
 	paths.bell=[
 		{"name":"Day porter","description":"Hold a cab through the next blind.",
 		 "cap_name":"Hand stamp","cap_description":"Pass one call to the following cab."},
-		{"name":"Night porter","description":"Warn of a stopped repair van.",
+		{"name":"Night porter","description":"Call out a stopped van for a partner.",
 		 "cap_name":"Knock off","cap_description":"Cancel one patch. Resets in 8 s."}]
 
 func tower_stats(_kind:String,level:int,_branch:int)->Dictionary:
@@ -48,7 +50,7 @@ static func bay(e:Dictionary)->int:
 	return -1
 
 func closed(e:Dictionary)->bool:
-	return bay(e)>=0 and e.grade!=open
+	return e.grade!=open and bay(e)>=0
 
 func can_target(_g,t:Dictionary,e:Dictionary)->bool:
 	if t.type=="bell":
@@ -58,7 +60,9 @@ func can_target(_g,t:Dictionary,e:Dictionary)->bool:
 	# A tarped dray disappears into the handling line entirely.
 	# Other traffic is still exposed to a post on its own side.
 	if e.type=="dray":return false
-	return (t.z-e.z)*(e.z+5.9)>=0.
+	var index:=bay(e)
+	var shutter:float=WINDOWS[index].z+(1.55 if index==2 else -1.55)
+	return (t.z-shutter)*(e.z-shutter)>=0.
 
 func _admit(_g,t:Dictionary,e:Dictionary,partner:int,copy:bool):
 	e.partner=partner
@@ -135,6 +139,9 @@ func _repair(g,v:Dictionary):
 	for t in g.towers:
 		if t.type!="bell" or t.branch!=1 or not g._in_range(t,v,t.range):continue
 		alarm=.12
+		if v.get("called",0.)<=0. and not v.get("reported",false):
+			fire(g,t,v)
+			v.reported=true
 		if t.level==3 and t.get("reset",0.)<=0.:
 			_close(v,lead)
 			t.reset=RESET
@@ -155,6 +162,7 @@ func step(g):
 	if lock<.000001:lock=0.
 	alarm=maxf(0.,alarm-g.TICK)
 	warning=maxf(0.,warning-g.TICK)
+	press_approach=false
 	for t in g.towers:
 		if t.type=="bell":
 			t.reset=maxf(0.,t.get("reset",0.)-g.TICK)
@@ -166,21 +174,32 @@ func step(g):
 			if e.called<.000001:e.called=0.
 			if e.called==0.:_call_forward(g,e)
 		if e.type=="service":_repair(g,e)
-		if e.type=="press" and closed(e) and not e.get("turned",false):
-			e.turned=true
-			e.armor=4
-			turns+=1
-			_order("Felt press turned a fresh screen   /   4 hits")
+		if e.type=="press" and not e.get("turned",false):
+			# The roller has one fresh pack. The Board can only load it
+			# inside the first closed drying bay it passes.
+			if e.x>=-25. and e.x<=5.7:press_approach=true
+			if closed(e):
+				e.turned=true
+				e.armor=4
+				turns+=1
+				press_approach=false
+				_order("Fresh felt on the press   /   Break four layers before the cab")
+			elif e.x>5.7:
+				e.turned=true
+				denied+=1
+				_order("Press past the loading bay   /   No spare felt")
 
 func after_move(g):
 	for e in g.enemies:
 		var here:=bay(e)
-		if here>=0 and here!=e.get("bay",-1) and closed(e) and e.get("called",0.)>0.:
+		var covered:bool=here>=0 and e.grade!=open
+		if covered and (not e.get("covered",false) or here!=e.get("bay",-1)) and e.get("called",0.)>0.:
 			if e.get("keep_through",false):e.keep_through=false
 			else:
 				e.called=0.
 				_call_forward(g,e)
 		e.bay=here
+		e.covered=covered
 
 func remove(g,e:Dictionary):
 	if e.get("working",false):
@@ -193,8 +212,12 @@ func remove(g,e:Dictionary):
 
 func finish_wave(g):
 	lock=0.
+	press_approach=false
+	warning=0.
 	alarm=0.
 	for t in g.towers:
-		if t.type=="bell":t.reset=0.
+		if t.type=="bell":
+			t.reset=0.
+			t.sounded=0.
 
 func challenge_met(g)->bool:return saved>=g.map.goal

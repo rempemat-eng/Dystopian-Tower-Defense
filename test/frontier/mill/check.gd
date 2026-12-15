@@ -125,7 +125,88 @@ func vans():
 		if interrupt!="none":
 			expect(not van.working and not lead.working and r.patches==0 and r.saved==1,"Release both jobs after "+interrupt)
 
+func loading_and_sight():
+	var g=Book.make()
+	var r=g.rules
+	var press:=cab(g,"f",8.,1) as Dictionary
+	expect(press.damage==10,"Press empties ten cistern units at the gate")
+	r.step(g)
+	expect(r.press_approach and not press.armor,"Signal the incoming press before the loading bay")
+	r.transfer()
+	press.distance=g.map.lengths(1).front()+24.
+	g._position(press)
+	r.step(g)
+	expect(r.press_approach and not press.armor,"Holding the upper court denies felt")
+	press.distance=g.map.lengths(1).front()+38.
+	g._position(press)
+	r.step(g)
+	expect(r.denied==1 and not r.press_approach,"No late recharge after the press passes the blind")
+	r.lock=0.
+	r.transfer()
+	r.step(g)
+	expect(not press.armor and r.turns==0,"No recharge on the exposed approach")
+	g=Book.make()
+	r=g.rules
+	var van=cab(g,"v",25.)
+	var bell=issue(g,-1)
+	r.fire(g,bell,van)
+	r.after_move(g)
+	expect(van.called>0.,"Base call held in an open bay")
+	r.transfer()
+	r.after_move(g)
+	expect(van.called==0.,"Closing the blind over a moving cab cancels a base call")
+	var return_cab={"x":-6.,"z":2.46,"type":"buggy","grade":0}
+	var inside={"id":1,"z":-.11,"type":"repeater"}
+	var outside={"id":2,"z":5.94,"type":"repeater"}
+	expect(not r.can_target(g,inside,return_cab) and r.can_target(g,outside,return_cab),"A closed second return blocks a shot across its own lintel")
+	return_cab.type="dray"
+	expect(not r.can_target(g,outside,return_cab),"Canvas conceals the dray on the outside too")
+	var free=Book.make()
+	var bell2=issue(free,1)
+	bell2.reset=.01
+	var h=cab(free,"h",26.)
+	h.hp=63
+	var v=cab(free,"v",23.5)
+	free.rules.step(free)
+	expect(free.rules.saved==1 and bell2.reset==free.rules.RESET,"Night porter resets before the next stop")
+	var h2=cab(free,"h",23.)
+	h2.hp=70
+	var v2=cab(free,"v",20.6)
+	free.rules.step(free)
+	expect(v2.get("called",0.)>0. and v2.get("partner",-1)==1,"A Night porter can still call a nearby stopped van during reset")
+	free.rules.finish_wave(free)
+	expect(bell2.reset==0. and free.rules.warning==0. and not free.rules.alarm,"Next shift receives a clear bell")
+	expect(v.used and v2.working,"Interrupt consumes only one van kit")
+
+func contracts():
+	for mode in 3:
+		var g=Book.make(mode)
+		expect(g.waves.size()==10 and g.wave==1 and g.mode==mode,"Ten local dispatches at difficulty "+str(mode))
+		expect(g.water==(15 if mode==2 else 20),"Starting reserve")
+		var labels:={}
+		var presses:=0
+		var previous:=0.
+		for j in g.waves.size():
+			var row:Dictionary=g.waves[j]
+			var valid:bool=row.formation.length()==row.grades.length()
+			for i in row.formation.length():
+				var code:String=row.formation[i]
+				if code==" ":continue
+				valid=valid and g.convoy.has(code) and row.grades[i] in ["0","1"]
+				if code=="f":
+					presses+=1
+					valid=valid and row.grades[i]=="1" and j==9
+			expect(valid and row.grades.contains("0") and row.grades.contains("1"),"Two assigned approaches in "+row.name)
+			expect(not labels.has(row.name) and row.scale>previous,"Distinct title and rising durability in "+row.name)
+			labels[row.name]=true
+			previous=row.scale
+		expect(presses==1,"Exactly one roller frame in each contract")
+		for i in g.map.SPILL_SITES:
+			expect(g.map.valve(g.map.road[i])==i and g.map.spill_site(g.map.road[i]),"Every marked drain takes the long Spillway order")
+
 func _initialize():
+	contracts()
+	loading_and_sight()
 	rows_exist()
 	calls()
 	vans()
