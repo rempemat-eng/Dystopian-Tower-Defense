@@ -1,31 +1,34 @@
 extends "res://src/hud.gd"
 ## Same metalwork, manifest, valve, counters, roster and stamped notices as
 ## the route. Local control bindings and the six borrowed positions belong
-## to the detached desk. A trial never instantiates the campaign profile.
+## to a district only. The inland desk still uses the full campaign controls.
 var driver
 var _cargo:=""
 var last_hover:={}
 const KEYS:={"speed":KEY_X,"sound":KEY_M,"help":KEY_H,"pause":KEY_P,
 	"spill":KEY_W,"launch":KEY_SPACE,"ledger":KEY_L,"priority":KEY_TAB,
 	"upgrade":KEY_Q,"alternate":KEY_E,"reel":KEY_R,"sell":KEY_DELETE,"close":KEY_ESCAPE}
-const SIGNS:={"SKIN CART":"SKIN","ICE RUNNER":"SLED","PONTOON VAN":"RAFT","TOLL":"DREDGE","CHAIN TRACTOR":"CHAIN","LOCK DREDGER":"DREDGE","COVERED DRAY":"DRAY",
+const SIGNS:={"ROAD BOSS":"CHIEF","LAST DRAW":"DRAW","SKIN CART":"SKIN","ICE RUNNER":"SLED","PONTOON VAN":"RAFT","TOLL":"DREDGE","CHAIN TRACTOR":"CHAIN","LOCK DREDGER":"DREDGE","COVERED DRAY":"DRAY",
 	"BREAKDOWN VAN":"REPAIR","FELT PRESS":"PRESS","PINCH CAB":"PINCH","FELT CARRIER":"FELT",
 	"SERVICE VAN":"SERVICE","TRAVELLING BOILER":"BOILER","SLING CARRIER":"SLING","FLOATING WORKSHOP":"SHOP"}
 const TRADES:={"decant":"Bleed","grit":"Grit","capstan":"Moor","gang":"Cut","bell":"Relay","sorter":"Peel","block":"Brake","condenser":"Cool","scale":"Weigh"}
 
-func _unit()->String:return driver.unit()
+func _unit()->String:return driver.unit() if driver else super._unit()
 
 func _ready():
-	app=driver
+	if driver:app=driver
 
 func _unhandled_input(event):
-	driver.command(event)
+	if driver:driver.command(event)
 
 func _process(delta):
-	if not driver.g or not driver.live:return
+	if driver and (not driver.g or not driver.live):return
 	super._process(delta)
 
 func _draw():
+	if not driver:
+		super._draw()
+		return
 	if not driver.g:return
 	_visible_plates.clear()
 	controls.clear()
@@ -47,14 +50,14 @@ func _register(id:String,r:Rect2)->bool:
 		var spec:Dictionary=_convoy[int(id.trim_prefix("enemy"))]
 		_cargo=spec.get("machine",spec.type)
 		if hit_:last_hover=spec
-	elif KEYS.has(id):
+	elif driver and KEYS.has(id):
 		driver.buttons.append([controls[id],KEYS[id]])
-	elif id in game.tower_types():
+	elif driver and id in game.tower_types():
 		driver.buttons.append([controls[id],KEY_1+game.tower_types().find(id)])
 	return hit_
 
 func keycap(x,y,key:String):
-	super.keycap(x,y,"W" if key=="B" else key)
+	super.keycap(x,y,"W" if driver and key=="B" else key)
 
 func label(x,y,s,size,color=PAPER,width=-1,f=font):
 	if y==40 and width>0 and size==12:
@@ -63,7 +66,7 @@ func label(x,y,s,size,color=PAPER,width=-1,f=font):
 	super.label(x,y,s,size,color,width,f)
 
 func _register_icon(cell:int,center:Vector2,span:int,opacity:=1.):
-	if _cargo not in ["bladder","sled","raft","chain","dredger","dray","service","press","pinch","carrier","flush","boiler","sling","shop"]:
+	if _cargo not in ["breaker","chief","draw","bladder","sled","raft","chain","dredger","dray","service","press","pinch","carrier","flush","boiler","sling","shop"]:
 		super._register_icon(cell,center,span,opacity)
 		return
 	glyph(_cargo,center,span,opacity)
@@ -143,6 +146,14 @@ func glyph(kind:String,p:Vector2,span:float,alpha:=1.):
 					box(-6,-7,3,9,dark)
 					box(-9,-4,9,3,dark)
 					box(-7,-12,6,3,trim)
+				"breaker":box(11,-9,4,16,trim)
+				"chief":
+					box(-8,-10,14,4,ink)
+					for i in 3:box(-7+i*5,-4,2,5,dark)
+				"draw":
+					for x in [-10,0]:
+						draw_circle(Vector2(x,-4),5,trim,true,-1,true)
+						box(x-1,-9,2,10,dark)
 				"dray","carrier","boiler":
 					slab(Rect2(-14,-7,19,10),ink,3)
 					for x in [-10,0]:box(x,-7,2,10,dark)
@@ -165,7 +176,7 @@ func _build_card(i:int,key:String,layout:Vector3i):
 		return
 	var spec:Dictionary=game.tower_spec(key)
 	var x:=8+i*layout.x
-	var active:bool=driver.chosen==key
+	var active:bool=app.chosen==key
 	var stocked:bool=spec.cost<=game.scrap
 	_key(key,Rect2(x,656,layout.x-4,57),BASE if stocked else INK,active)
 	slab(Rect2(x+3,660,47,47),WELL,4)
@@ -179,6 +190,9 @@ func _build_card(i:int,key:String,layout:Vector3i):
 	label(x+108,700,TRADES.get(key,"Local"),14,STAMP if active else SUB)
 
 func workshop(t:Dictionary):
+	if not driver:
+		super.workshop(t)
+		return
 	var spec:Dictionary=game.tower_spec(t.type)
 	var index:=CATALOGUE.find(t.type)
 	if index<0:glyph(t.type,Vector2(37,680),42)
@@ -223,4 +237,4 @@ func workshop(t:Dictionary):
 	label(836,705,"ESC   BACK",15,CHALK,90)
 
 func spill_status()->String:
-	return "DRY SHIFT" if game.challenge else super.spill_status()
+	return "DRY SHIFT" if driver and game.challenge else super.spill_status()

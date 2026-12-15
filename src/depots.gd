@@ -17,6 +17,9 @@ func _init():
 static var _roofs:Dictionary[String,PackedFloat32Array]={}
 static func height(type:String,level:int,branch:int)->float:
 	if not _roofs.has(type):
+		# Travelling crews use local assemblies, separate from the atlas.
+		if not LIBRARY.get_meta("assemblies").has(type+"0"):
+			return 1.6+.12*level
 		var heights:=PackedFloat32Array()
 		var assemblies:Dictionary=LIBRARY.get_meta("assemblies")
 		for variant in 5:

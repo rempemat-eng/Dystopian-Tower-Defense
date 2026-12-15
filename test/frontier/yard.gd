@@ -20,6 +20,23 @@ const LOCAL_TOOL:=Rect2(9,53,251,33)
 class Stage extends "res://src/line_rigs.gd":
 	const Issue=preload("res://test/frontier/regions/issue.gd")
 	var climate:=""
+	var travellers=preload("res://test/frontier/line/posts.gd").new()
+	var commissioned:=false
+	func sync(game:Game,time:float):
+		super.sync(game,time)
+		commissioned=game.postings!=null
+		if commissioned:travellers.sync(world,game,time,_quality)
+		elif travellers.session>=0:
+			travellers.reset(game)
+			travellers.session=-1
+
+	func preview(job:String,pos:Vector2,valid:bool,strip:Dictionary={}):
+		if commissioned:
+			var standard:=job in Game.TYPES
+			super(job if standard else "",pos,valid,strip)
+			mark_post(travellers,travellers.map,"" if standard else job,pos,valid)
+		else:super(job,pos,valid,strip)
+
 	# Local posts have their own foundations and zoom-independent scale.
 	# Keep them separate from the campaign rig pool and its scaling rules.
 	var stake:Node3D
@@ -54,7 +71,7 @@ class Stage extends "res://src/line_rigs.gd":
 	func _tower(game:Game,t:Dictionary,time:float,dt:float,joining:=false)->void:
 		if t.type in Game.TYPES:super._tower(game,t,time,dt,joining)
 	func _vehicle(e:Dictionary,time:float,dt:float)->void:
-		if e.get("machine","")!="dredger" and e.type in ["bike","buggy","kite","hauler","crawler","scrapper","boss"]:super._vehicle(e,time,dt)
+		if e.get("machine","")!="dredger" and e.type in ["bike","buggy","kite","hauler","crawler","scrapper","boss","tipper","flatbed","tender"]:super._vehicle(e,time,dt)
 	func _wreck(w:Dictionary,key:int,time:float,joining:bool):
 		if not w.get("cart",false):super._wreck(w,key,time,joining)
 	func stage_local(game:Game):
@@ -101,6 +118,7 @@ var grid:=PackedStringArray()
 # Supplied only by the linked eight-stop trial, never by a standalone yard.
 var line_home:=Callable()
 var line_result:=Callable()
+var line_issue:=Callable()
 var back:=false
 const Relief=preload("res://test/frontier/relief/duty.gd")
 var relief:=false
@@ -165,7 +183,7 @@ func _boot():
 	curtain.texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST
 	var varnish:=ShaderMaterial.new()
 	varnish.shader=Grade
-	varnish.set_shader_parameter("detail",2)
+	varnish.set_shader_parameter("detail",preset)
 	curtain.material=varnish
 	root.add_child(curtain)
 	root.add_child(air)
@@ -175,8 +193,8 @@ func _boot():
 	root.add_child(board)
 	root.size_changed.connect(_size)
 	_size()
-	rigs.set_quality(2)
-	rigs.sun.shadow_enabled=true
+	rigs.set_quality(preset)
+	rigs.sun.shadow_enabled=preset==2
 	_reset()
 	if folder:
 		if DirAccess.make_dir_recursive_absolute(folder)!=OK:quit(1);return
@@ -234,6 +252,7 @@ func _reset():
 	if relief:Relief.commission(g)
 	elif back:Duty.commission(g)
 	Books.start(g,contract)
+	if line_issue.is_valid():line_issue.call(g,back or relief)
 	announcement=0.
 	receipt=0
 	gross=earned()
@@ -361,6 +380,9 @@ func update_survey():
 	var point:Vector2=Notes.foot(g,cursor) if job else Vector2.ZERO
 	var at:Vector2=g.rules.snap(g.map,point) if job else Vector2.ZERO
 	var valid:=not job.is_empty() and not refusal(point)
+	if rigs.commissioned:
+		rigs.preview(job,at,valid,g.comb_site(at) if job=="comb" else {})
+		return
 	var standard:=job in Game.TYPES
 	rigs.preview(job if standard else "",at,valid,g.comb_site(at) if job=="comb" else {})
 	var shop=relief_fittings if job in Relief.EXTRA else (fittings if job in Duty.EXTRA else rigs.scenery)
@@ -699,7 +721,7 @@ func draw_hud():
 	signals.draw(self,selected_post)
 	if board.last_hover:
 		var vehicle:Dictionary=board.last_hover
-		message="%s    /    %s    /    %d HP"%[board.vehicle_name(vehicle),board.gate_terms(vehicle,g.water,g.reserve_id).replace("fuel","diesel"),roundi(vehicle.hp*g.dispatch().scale)]
+		message="%s    /    %s    /    %d HP"%[board.vehicle_name(vehicle),board.gate_terms(vehicle,g.water,g.reserve_id),roundi(vehicle.hp*g.dispatch().scale)]
 	elif note and life>0. and not chosen:message=note
 	elif g.phase=="wave" and not chosen and not selected_post:
 		if board.cab_hint and over_ground():message=board.cab_hint
