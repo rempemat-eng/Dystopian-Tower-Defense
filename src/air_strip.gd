@@ -37,7 +37,10 @@ static func strip(b:Batch,layout,launch:bool):
 		var offset:=n*.491*side+Y*.027
 		b.line(a+offset,z+offset,.044,IVORY)
 		for i in 3:
-			var head:=a.lerp(z,.026+.469*i)+n*.548*side-Y*.108
+			# The raised recovery board overhangs the flyover revetment.
+			# Put the shoes inboard and cantilever the landing surface.
+			var inset:=.188 if not launch and level>.4 else .548
+			var head:=a.lerp(z,.026+.469*i)+n*inset*side-Y*.108
 			var base:=Vector3(head.x,ground-.107,head.z)
 			if level-ground>.19:
 				b.beam(head,base,.118,.153,OXIDE)

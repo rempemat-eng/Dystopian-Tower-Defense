@@ -44,9 +44,9 @@ func build(surface:Batch,lighting:Batch,anchors:Dictionary):
 	_accumulator(anchors.tanks)
 	_keeper_feed(anchors.beacon)
 	b.fence(Vector3(-25.376,-.046,-.309),Vector3(-21.149,-.063,-.243),4)
-	b.lead(anchors.gate+Y*2.717-X*1.182,anchors.gate+Y*2.681+X*1.145,.411)
+	b.lead(anchors.gate+Y*2.601-X*1.182-Z*.77,anchors.gate+Y*2.641+X*1.145-Z*.77,.411)
 	_hall_feed(anchors.hall,anchors.intake)
-	b.fence(Vector3(17.92,-.067,-6.44),Vector3(20.21,-.086,-6.44),3)
+	b.fence(Vector3(17.92,-.067,-6.242),Vector3(20.21,-.086,-6.241),3)
 	_harbour_lamp(Vector3(-8.45,0,-16.29))
 	_harbour_lamp(Vector3(21.96,0,13.07))
 	_depot(anchors.depot)
@@ -99,7 +99,8 @@ func _wall(p:Vector3,w:float,d:float):
 			var root:=corner-Z*(d-.41)*(j+.22)/8.
 			b.triangle(root,root-X*.126,root-Z*(.05+.23*absf(sin(j*21.4))),OXIDE)
 
-func _ladder(p:Vector3,rungs:int):
+func _ladder(p:Vector3,rungs:int,stand:=.233,angle:=0.):
+	var first:=b.verts.size()
 	var h:=(rungs+1)*.207
 	var count:=ceili(h/.136)
 	for side in [-1.,1.]:
@@ -107,10 +108,17 @@ func _ladder(p:Vector3,rungs:int):
 		Yard._wire(b,[at,at+Y*h,at+Y*(h+.086)-Z*.09,at+Y*(h+.086)-Z*.209],.036,AMBER)
 		for j in 3:
 			var foot:=at+Y*h*(j+.31)/3.
-			Yard._strut(b,foot,foot-Z*.233,.046,BLACK)
+			Yard._strut(b,foot,foot-Z*stand,.046,BLACK)
 	for i in count:
 		var q:=p+Y*h*(i+.5)/count
 		Yard._strut(b,q-X*.139,q+X*.139,.029,HARD)
+	# Square the rungs to a curved vessel. Merely moving a straight
+	# ladder sideways sinks one stringer through the tank.
+	if angle!=0.:
+		var turn:=Basis(Y,angle)
+		for j in range(first,b.verts.size()):
+			b.verts[j]=p+turn*(b.verts[j]-p)
+			b.normals[j]=turn*b.normals[j]
 
 # Split-drop enamel plant plates are bolted to the structures.
 func _plate(p:Vector3,id:String,w:=.478):
@@ -189,7 +197,7 @@ func _impeller(p:Vector3,r:float):
 
 func _intake(p:Vector3):
 	_wall(p,3.029,3.675)
-	b.block(p-Z*.529+Y*.84,Vector3(2.71,1.48,2.19),.221,OXIDE)
+	b.block(p-Z*.529+Y*.84,Vector3(2.71,1.48,1.586),.221,OXIDE)
 	for s in [-1.,1.]:
 		var post:Vector3=p+X*1.191*s
 		b.block(post+Y*.983+Z*.411,Vector3(.349,1.817,1.989),.112,BLUE)
@@ -205,16 +213,16 @@ func _intake(p:Vector3):
 		main(b,post-Z*3.757+Y*.806,post-Z*.482+Y*.806,.213,RED)
 		b.pipe(post-Z*3.764+Y*.917,post-Z*3.764-Y*.861,.212,RED)
 		b.block(post-Z*3.76+Y*.779,Vector3(.55,.437,.488),.102,OXIDE)
-		_light(post+Y*1.871+Z*1.261)
+		_light(post+Y*1.707+Z*1.287)
 	b.beam(p-X*1.39-Z*.346+Y*2.524,p+X*1.391-Z*.346+Y*2.524,.193,.154,RED)
-	_plate(p+Y*2.548-Z*.191,"03")
+	_plate(p+Y*2.671-Z*.252,"03")
 	_impeller(p+Z*.163+Y*1.549,1.168)
 	# Intake bars sit ahead of the rotor opening.
 	for i in 10:
 		var q:=p+X*.199*(i-4.5)+Z*1.324
 		b.beam(q-Z*.74+Y*.674,q+Y*.235,.061,.089,INK)
 	b.beam(p+Z*1.29+Y*.274-X*1.24,p+Z*1.29+Y*.274+X*1.24,.154,.123,RED)
-	_ladder(p-X*1.154+Z*1.441+Y*.19,7)
+	_ladder(p-X*1.184+Z*1.591+Y*.206,7)
 
 func _hall(p:Vector3):
 	# P04 faces the viaduct. A low lean-to against the inbound lane
@@ -274,7 +282,7 @@ func _hall(p:Vector3):
 	Yard._strut(b,lintel-X*1.896+Y*.115,lintel+X*1.896+Y*.115,.059,HARD)
 	_plate(lintel+Z*.119,"P 04",.688)
 	b.lead(lintel-X*1.774,lintel-X*.469,.423,.021)
-	_ladder(p+X*1.715+Z*1.498+Y*.174,9)
+	_ladder(p+X*1.677+Z*1.718+Y*.238,8)
 	# Set the bays into the quay. Keep the plinth, intake manifold
 	# and incoming pipe at the same height as the adjacent plant.
 	_recess(wall_start,b)
@@ -301,7 +309,7 @@ func _gate(p:Vector3):
 		b.block(foot+Y*1.387,Vector3(.557,2.467,1.599),.154,STEEL)
 		b.block(foot+Y*2.426,Vector3(.691,.552,1.713),.084,RED)
 		b.beam(foot+Z*.697+Y*.216,foot+Z*.697+Y*2.53,.207,.142,INK)
-		_light(foot+Y*2.594+Z*.861)
+		_light(foot+Y*2.318+Z*.858+X*.105*side)
 		var axis:=foot+Y*2.797
 		Yard._turn(b,axis,Z,[[-.618,.253],[-.52,.271],[-.437,.213],[.276,.213],
 			[.315,.258],[.416,.258],[.471,.218]],[OXIDE,HARD,INK,OXIDE,STEEL,AMBER],12)
@@ -317,6 +325,7 @@ func _gate(p:Vector3):
 		for j in 4:
 			var band:Vector3=foot+Y*(.427+j*.54)+X*.311*side
 			Yard._strut(b,band-Z*.688,band+Z*.686,.072,INK)
+		b.pipe(axis+Z*.422,axis+Z*1.233,.073,STEEL,10)
 		var wheel:=Batch.new()
 		for i in 3:
 			var d:=X.rotated(Z,i*PI/3.)*.198
@@ -324,7 +333,7 @@ func _gate(p:Vector3):
 		Yard._turn(wheel,Vector3.ZERO,Z,[[.0,.087],[.042,.083],[.063,.062]],[OXIDE,HARD],8)
 		var winding:=wheel.finish("WindingGear")
 		add_child(winding)
-		winding.position=foot+Z*.497+Y*2.797
+		winding.position=foot+Z*1.196+Y*2.797
 		drums.append(winding)
 	b.box(p+Y*2.428,Vector3(2.538,.271,.741),RED)
 	b.box(p+Y*2.668,Vector3(2.571,.115,.813),INK)
@@ -363,14 +372,20 @@ func _gate(p:Vector3):
 		door.box(Y*.273*(i-2)+Z*.194,Vector3(1.923,.102,.094),INK)
 	for s in [-1.,1.]:
 		door.beam(-Y*.626+X*s*.842+Z*.241,Y*.63+Z*.241,.122,.163,HARD)
-		door.box(X*s*.843+Y*.814,Vector3(.049,1.282,.056),INK)
+		door.box(X*s*.843+Y*.706,Vector3(.049,.487,.056),INK)
 	for i in 8:
 		var q:=X*(i-3.5)*.227-Y*.745+Z*.237
 		door.beam(q-X*.058-Y*.073,q+X*.058+Y*.073,.097,.086,AMBER)
 	sluice=door.finish("FloodGate")
 	add_child(sluice)
+	# Slim slide rails sit between the two towers. Keep the leaf inside
+	# the opening even at maximum lift and at the bottom of the swell.
+	sluice.scale=Vector3(.848,.792,1.)
 	sluice.position=p+Z*.307
-	_ladder(p-X*1.231+Z*.83+Y*.179,10)
+	for s:float in [-1.,1.]:
+		var guide:=p+X*.883*s+Z*.307
+		b.beam(guide+Y*.253,guide+Y*2.313,.097,.334,INK)
+	_ladder(p-X*1.231+Z*1.064+Y*.202,11)
 
 func _projector(p:Vector3,length:float):
 	var pivot:=Node3D.new()
@@ -414,7 +429,7 @@ func _projector(p:Vector3,length:float):
 
 func _beacon(p:Vector3):
 	_wall(p,2.971,2.716)
-	var foot:=p+X*.268
+	var foot:=p+X*.511
 	# The lantern sits on a riveted octagonal pile above the keeper's cabin.
 	var cabin:=p-X*.879
 	b.block(cabin+Y*.61,Vector3(1.104,.898,1.655),.082,OXIDE)
@@ -430,8 +445,9 @@ func _beacon(p:Vector3):
 		var a:=foot+radial*.782+Y*2.436
 		var z:=foot+next*.782+Y*2.436
 		Yard._strut(b,a,a+Y*.329,.029,INK)
-		Yard._strut(b,a+Y*.32,z+Y*.32,.037,AMBER)
-		Yard._strut(b,a+Y*.145,z+Y*.145,.023,HARD)
+		if j not in [11,12]:
+			Yard._strut(b,a+Y*.32,z+Y*.32,.037,AMBER)
+			Yard._strut(b,a+Y*.145,z+Y*.145,.023,HARD)
 		if j%2==0:
 			Yard._strut(b,a-Y*.09,foot+radial*.502+Y*1.703,.064,BLUE)
 			var rivet:=foot+radial*.684+Y*.447
@@ -440,7 +456,7 @@ func _beacon(p:Vector3):
 		b.triangle(stain,stain+radial.cross(Y)*.051,stain-Y*.46+radial*.061,OXIDE)
 	Yard._turn(b,foot,Y,[[2.408,.372],[2.507,.377],[2.571,.184],[2.844,.184]],[TEAL,BLACK,HARD])
 	_projector(foot+Y*3.016,4.573)
-	_ladder(foot+Z*.702+Y*.213,10)
+	_ladder(foot+Z*.932+Y*.213,10,.467)
 	_light(cabin+Z*.841+Y*.83)
 
 # Enamel-lined pressure vessels. The rolling seam, leaks and weld repairs
@@ -477,20 +493,24 @@ func _depot(p:Vector3):
 	_vessel(body,2.07,BLUE)
 	Yard._turn(b,body,Y,[[2.464,.274],[2.529,.295],[2.561,.191],[2.736,.191],[2.754,.263],[2.821,.267]],
 		[OXIDE,HARD,INK,OXIDE,TEAL,HARD],12)
-	var walk:=body+Y*2.336-X*.821
-	b.block(walk,Vector3(.871,.086,1.987),.064,INK)
-	Yard._rib(b,walk+Y*.053,X*.391,-Z*.974,STEEL,9)
-	rail(b,walk-X*.383-Z*.934,walk-X*.383+Z*.934)
+	var walk:=body+Y*2.476-X*.954
+	b.block(walk,Vector3(.722,.086,1.987),.064,INK)
+	Yard._rib(b,walk+Y*.053,X*.337,-Z*.974,STEEL,9)
+	rail(b,walk-X*.332-Z*.934,walk-X*.332+Z*.934)
 	for side in [-1.,1.]:
 		var elbow:Vector3=body-X*1.475+Z*.446*side+Y*1.449
 		main(b,elbow-Y*1.288,elbow+Y*.051,.146,RED)
 		main(b,elbow,elbow+X*.599,.152,OXIDE)
-		b.beam(elbow+X*.291-Y*.264,elbow+X*.291+Y*.865,.101,.117,STEEL)
-		Yard._strut(b,elbow+X*.291+Y*.428,elbow+X*.679+Y*.847,.075,HARD)
-	var q:=body+Y*1.391+Z*1.225
-	var face:=Signs.FACE
-	var rise:=Signs.RISE
-	Yard._panel(b,q,X*.54,rise*.578,.257,INK)
+		b.beam(elbow+X*.291-Y*.264,elbow+X*.291+Y*1.012,.101,.117,STEEL)
+		Yard._strut(b,elbow+X*.291+Y*.428,elbow+X*.491+Y*1.013,.075,HARD)
+	# Carry the plate on two clips outside the tank seam.
+	var q:=body+Y*1.391+Z*1.291
+	for s:float in [-1.,1.]:
+		var foot:=q+X*.266*s
+		b.beam(foot-Z*.303,foot,.049,.051,STEEL)
+	var rise:=(Y-Z*.112).normalized()
+	var face:=X.cross(rise)
+	Yard._panel(b,q,X*.54,rise*.578,.078,INK)
 	Yard._panel(b,q+face*.03,X*.494,rise*.526,.052,HARD)
 	Yard._panel(b,q+face*.047,X*.459,rise*.498,.021,BLUE)
 	var center:=q+face*.079-rise*.087
@@ -499,15 +519,15 @@ func _depot(p:Vector3):
 		var a:=PI*j/8.
 		var u:=PI*(j+1)/8.
 		glow.triangle(center,center+(X*cos(a)-rise*sin(a))*.287,center+(X*cos(u)-rise*sin(u))*.287,MINT)
-	_ladder(walk+Z*1.031-Y*2.109,10)
-	_light(p-X*1.261+Z*.931+Y*1.119)
+	_ladder(walk+Z*1.114-Y*2.234,10)
+	_light(p-X*1.261+Z*.607+Y*1.119)
 
 func advance(time:float):
 	for fan in impellers:
 		fan.basis=Basis(X,Signs.RISE,Signs.FACE)*Basis(Z,-time*1.672)
 	for i in lamps.size():
 		lamps[i].rotation.y=-(.732+i*1.25+time*(.578+.144*i))
-	sluice.position.y=1.083+.452*aperture+.014*sin(time*.382)
+	sluice.position.y=1.055+.421*aperture+.014*sin(time*.382)
 	for i in drums.size():
 		drums[i].rotation.z=(aperture*2.58+.067*sin(time*.382))*(1. if i else -1.)
 
@@ -604,8 +624,11 @@ func _lock(p:Vector3):
 		Yard._rib(b,high+Z*.541,X*.304,Y*.341,STEEL,6)
 		b.block(high+Y*.484,Vector3(.813,.111,1.149),.057,STEEL)
 		_light(high+Y*.446+Z*.546)
-		_ladder(high+X*.45*i+Z*1.894-Y*2.519,13)
-		b.beam(high+X*.411*i+Z*1.973+Y*.39,high+X*.411*i+Y*.39,.383,.116,BLUE)
+		for edge:float in [-1.,1.]:
+			var support:Vector3=high+X*(.395*i+.142*edge)+Z*2.074
+			b.beam(support-Y*2.543,support+Y*.395,.059,.073,STEEL)
+		_ladder(high+X*.395*i+Z*2.347-Y*2.684,14,.301)
+		b.beam(high+X*.411*i+Z*2.218+Y*.39,high+X*.411*i+Y*.39,.383,.116,BLUE)
 		rail(b,high+X*.571*i+Z*1.939+Y*.431,high+X*.571*i+Y*.431)
 	# A lattice bridge, with a narrow access gallery above the rakes.
 	for side in [-1.,1.]:
@@ -656,9 +679,9 @@ func _accumulator(p:Vector3):
 		main(b,riser+Y*.279,riser+Y*(h+.397),.083,STEEL)
 		Yard._wire(b,[riser+Y*(h+.364),riser-X*.559+Y*(h+.364),riser-X*.559+Y*h],.093,BLUE)
 		if i>0:
-			_ladder(foot+Z*1.103+Y*.199,6)
+			_ladder(foot+Z*1.202+Y*.202,6)
 		else:
-			_ladder(foot-X*.712+Z*.856+Y*.129,8)
+			_ladder(foot+Z.rotated(Y,-.822)*1.207+Y*.202,8,.239,-.822)
 	var edge:=p+X*1.487+Y*.247
 	rail(b,edge-Z*2.137,edge+Z*2.137)
 	main(b,edge-Z*1.109-X*.19+Y*.218,edge+Z*1.109-X*.19+Y*.218,.079,TEAL)

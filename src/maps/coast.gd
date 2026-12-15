@@ -43,7 +43,7 @@ const TRACKS = [
  [Vector2(4.72,-7.93),Vector2(7.58,-8.79),Vector2(11.48,-8.85),Vector2(13.89,-8.85)],
  [Vector2(-10.32,9.65),Vector2(-10.32,7.28),Vector2(-11.69,7.28),Vector2(-11.69,6.87)],
  [Vector2(-.16,10.82),Vector2(-.16,8.66),Vector2(1.73,8.66),Vector2(1.73,8.01)],
- [Vector2(-18.67,1.44),Vector2(-23.18,1.44)],
+ [Vector2(-18.67,1.44),Vector2(-23.18,1.)],
  [Vector2(23.43,.4),Vector2(21.11,-1.31),Vector2(21.03,-5.55),Vector2(26.35,-5.55),Vector2(26.35,5.42),Vector2(20.74,5.42),Vector2(21.11,2.11),Vector2(23.43,.4)]
 ]
 # The tidal inlet opens through the southeast breakwater. This same line

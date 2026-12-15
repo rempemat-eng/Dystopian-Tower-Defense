@@ -507,6 +507,8 @@ func _walkways()->Array:
 func _quay_light(uv:Vector2)->bool:
 	# Two catwalks cross the old sea wall. Low bollards here would
 	# emerge through the rail beam or the tread at the north stair.
+	# The northern pump landing already has a pile and corner rail here.
+	if uv.distance_to(Vector2(-9.964,-14.1))<.32:return false
 	for walk in map.rules.WALKS:
 		var foot:=Geometry2D.get_closest_point_to_segment(uv,walk[0],walk[1])
 		if uv.distance_squared_to(foot)<.69*.69:return false
@@ -767,7 +769,13 @@ func _process_plant():
 			b.beam(post-z,post+z,.18,.328,STEEL)
 			b.beam(edge-a,edge+a,.18,.328,STEEL)
 			b.beam(post-z+Y*.164,post+z+Y*.164,.092,.037,HARD)
-			if dir<0 or id=="penstock":_rail(post-z+Y*.135,post+z+Y*.135)
+			if id=="penstock":
+				# Finish at the hoist pile, leaving both ladder toes accessible.
+				_rail(post-z+Y*.135,post+Z*1.489+Y*.135)
+			elif id=="basin" and dir<0:
+				_rail(post-z+Y*.135,post-Z*.819+Y*.135)
+				_rail(post+Z*.539+Y*.135,post+z+Y*.135)
+			elif dir<0:_rail(post-z+Y*.135,post+z+Y*.135)
 			for j in range(-1,2):
 				var square:=edge+a*j
 				b.box(square+Y*.175,Vector3(.308,.16,.295),OXIDE)
@@ -788,8 +796,8 @@ func _process_plant():
 		for i in 4:
 			var rake:=edge-arm*(.3+i*.404)
 			Yard._strut(b,rake,rake-arm.cross(Y)*.532-Y*.12,.056,STEEL)
-		Yard._strut(b,edge,c+Y*.678,.038,HARD)
-	Yard._turn(b,c,Y,[[.0,.416],[.63,.416],[.678,.502],[.746,.5],[.777,.376],[.824,.368]],
+		Yard._strut(b,edge,c+Y*.198,.038,HARD)
+	Yard._turn(b,c,Y,[[.0,.313],[.63,.313],[.678,.366],[.746,.364],[.777,.311],[.824,.303]],
 		[OXIDE,BLACK,STEEL,INK,TURQUOISE,HARD],14)
 	_span(c-X*2.52+Y*.332,c+X*2.51+Y*.332)
 	var drive:=c+Y*1.003
@@ -800,7 +808,14 @@ func _process_plant():
 		Yard._strut(b,rib-X*.253,rib+X*.212,.034,STEEL)
 	b.block(drive+X*.526-Y*.133,Vector3(.299,.477,.411),.058,TURQUOISE)
 	Yard._rib(b,drive+X*.526-Y*.133+Z*.209,X*.111,Y*.172,STEEL,4)
-	b.lead(drive+X*.574,c+X*2.228+Y*.783,.333,.021)
+	# The start switch is on the outside of the rail. Route the
+	# conduit alongside it so no suspended lead cuts across the steps.
+	var tap:=c+X*2.228-Z*.448+Y*.831
+	b.block(tap,Vector3(.171,.241,.124),.029,TURQUOISE)
+	b.box(tap+Z*.069,Vector3(.069,.083,.026),AMBER)
+	var end:=drive+X*.574-Y*.131
+	Yard._wire(b,[end,end-Z*.421,tap+Z*.027],.043,INK)
+	b.pipe(tap-Y*.346,tap,.029,STEEL,6)
 	# Screen hall. Filter cassettes get finer toward the distribution end.
 	var rack:Vector3=machine.screens
 	for i in 4:
@@ -825,7 +840,12 @@ func _process_plant():
 			var comb:=a-Z*.971+Z*j*.498+Y*(.161+.07*j)
 			Yard._strut(b,comb-X*.503,comb+X*.506,.039,STEEL)
 		glow.box(a-Z*1.193+Y*.375,Vector3(.341,.058,.043),LENS)
-	Works.main(b,rack-X*2.532-Z*1.992+Y*.367,rack+X*2.532-Z*1.992+Y*.367,.121,COPPER)
+	var header:=rack-Z*1.992+Y*.367
+	Works.main(b,header-X*2.532,header+X*2.532,.121,COPPER)
+	for side:float in [-1.,1.]:
+		var elbow:=header+X*side*2.472
+		b.pipe(elbow-Y*.501,elbow+Y*.068,.124,STEEL,9)
+		b.pipe(elbow-Y*.256,elbow-Y*.182,.157,OXIDE,9)
 	_rail(rack-X*2.536+Z*2.198+Y*.138,rack+X*2.536+Z*2.198+Y*.138)
 
 # The headwall at each sump is fed by a gallery below the slab. Flush
@@ -849,13 +869,16 @@ func _drain(k:int):
 	b.beam(lip-t*.639-Y*.26,lip+t*.639-Y*.26,.503,.981,INK)
 	b.beam(lip-t*.618+Y*.23,lip+t*.618+Y*.23,.538,.131,HARD)
 	for s:float in [-1.,1.]:
-		var side:=lip+t*.545*s
+		var side:=lip+t*.606*s
 		b.beam(side-Y*.896+n*.309,side+Y*.531+n*.309,.138,.173,STEEL)
 		b.pipe(side+Y*.463+n*.309,side+Y*.647+n*.309,.096,RUST)
+		# A guide shoe beside the moving leaf, outboard of the lintel.
+		var guide:=lip+t*.505*s+n*.374
+		b.beam(guide-Y*.598,guide+Y*.422,.048,.057,INK)
 		Yard._strut(b,side+n*.311+Y*.314,side-n*.31,.068,OXIDE)
 		for stripe in 2:
 			b.box(side+n*.311+Y*(.13+stripe*.24),Vector3(.157,.097,.181),SAFE)
-	b.beam(lip+n*.295+Y*.5-t*.613,lip+n*.295+Y*.5+t*.613,.148,.132,OXIDE)
+	b.beam(lip+n*.203+Y*.514-t*.613,lip+n*.203+Y*.514+t*.613,.148,.132,OXIDE)
 	var leaf:=Batch.new()
 	leaf.beam(-t*.475,t*.475,.072,.868,STEEL)
 	for i in 6:
@@ -863,7 +886,7 @@ func _drain(k:int):
 		leaf.beam(crossbar-t*.462,crossbar+t*.462,.048,.048,TURQUOISE)
 	leaf.beam(-t*.414-Y*.379+n*.086,t*.414+Y*.379+n*.086,.044,.055,OXIDE)
 	var door:=leaf.finish("SeawardShutter%d"%(k+1))
-	door.position=lip+n*.302-Y*.28
+	door.position=lip+n*.384-Y*.28
 	outfall_gates.append(door)
 	add_child(door)
 
@@ -918,7 +941,7 @@ func _service():
 			if j==1 and i!=7:
 				# The west stop of the P04 barrier must clear the live lane
 				# in projection and the east foot must miss the hall plinth.
-				var location:=old+axis*({1:2.03,3:2.517,6:3.59}.get(i,1.76) as float)
+				var location:=old+axis*({1:2.03,3:2.517,6:4.202}.get(i,1.76) as float)
 				_barrier(location-X*.225 if i==1 else location,t,i)
 			elif i==7 and j==2:
 				_barrier(old+axis*.81,t,i)
@@ -936,7 +959,7 @@ func _service():
 			var q:=post+Y*.437-X*(n*.283+.042)
 			b.beam(q,q-X*.141,.084,.126,AMBER)
 	# The keeper’s access crosses the inlet culvert in a short box culvert.
-	var culvert:=Vector3(-21.799,-.036,1.44)
+	var culvert:=Vector3(-21.799,-.036,1.089)
 	b.block(culvert,Vector3(1.87,.159,.871),.046,STEEL)
 	for side:float in [-1.,1.]:
 		var edge:=culvert+Z*side*.422
@@ -945,24 +968,40 @@ func _service():
 	# Each bay has a set of turned loading skids, removable stops and one
 	# uninterrupted strip of hardstand. Loading is possible from either end.
 	b.bay(machine.wash,[TURQUOISE,STEEL,STEEL,OXIDE])
-	for c:Vector3 in [machine.cradles,machine.stores]:
-		b.block(c-Y*.065,Vector3(3.809,.084,1.67),.165,INK)
-		for j in 5:
-			var head:=c+X*(j-2.)*.865
-			b.line(head-Z*.804,head+Z*.812,.043,HARD)
-			if j==4:continue
-			b.block(head+X*.405-Z*.689+Y*.062,Vector3(.653,.163,.108),.026,AMBER)
-			if j==1:
-				for side:float in [-1.,1.]:
-					var sole:=head+X*(.422+side*.26)+Y*.089
-					b.beam(sole-Z*.587,sole+Z*.623,.114,.195,TIE)
-				for r in 7:
-					var lath:=head+X*.422+Y*.211+Z*(r*.183-.543)
-					b.beam(lath-X*.359,lath+X*.356,.136,.085,TIE if r%3 else COPPER)
+	# Leave the hoist footing clear of the stores. Three narrower stalls
+	# replace four full-size ones here. The west cradles keep all four.
+	_stock(machine.cradles,4,.865,3.809)
+	_stock(machine.stores+X*.859,3,.744,2.292)
 	# The storage crossing is below the level road west of the ramp.
 	_gallery(machine.manifold,Vector3(-15.,0.,-2.36),TURQUOISE)
 	_gallery(Vector3(-15.,0.,-2.36),Vector3(-15.,0.,3.5),TURQUOISE)
-	b.supply(machine.screens+X*2.659+Y*.256,machine.basin-X*2.443+Y*.303,.131,DECK)
-	b.supply(machine.basin+X*2.418+Y*.323,machine.tanks-X*1.594+Y*.36,.157,DECK)
+	# The two delivery lines approach through submerged ports. Keep the
+	# scraper walkway and its steps clear above the pipe elbows.
+	for west in [true,false]:
+		var dir:=X*(-1. if west else 1.)
+		var port:Vector3=machine.basin+dir*2.414-Y*.249
+		var knee:=port+dir*.84
+		var rise:=knee+Y*.584
+		b.pipe(port,knee,.121,STEEL,10)
+		b.pipe(knee,rise,.128,TURQUOISE,10)
+		b.pipe(rise-Y*.131,rise-Y*.067,.149,OXIDE,10)
+		if west:b.supply(machine.screens+X*2.659+Y*.256,rise,.131,DECK)
+		else:b.supply(rise,machine.tanks-X*1.594+Y*.36,.157,DECK)
 	_gallery(machine.penstock,machine.gate,OXIDE)
 	for k in 3:_drain(k)
+
+func _stock(center:Vector3,count:int,pitch:float,width:float):
+	b.block(center-Y*.065,Vector3(width,.084,1.67),.165,INK)
+	for j in count+1:
+		var head:=center+X*(j-count*.5)*pitch
+		b.line(head-Z*.804,head+Z*.812,.043,HARD)
+		if j==count:continue
+		var bay:=head+X*pitch*.5
+		b.block(bay-Z*.689+Y*.062,Vector3(.653,.163,.108),.026,AMBER)
+		if j==1:
+			for side:float in [-1.,1.]:
+				var sole:=bay+X*side*.26+Y*.089
+				b.beam(sole-Z*.587,sole+Z*.623,.114,.195,TIE)
+			for r in 7:
+				var lath:=bay+Y*.211+Z*(r*.183-.543)
+				b.beam(lath-X*.359,lath+X*.356,.136,.085,TIE if r%3 else COPPER)
