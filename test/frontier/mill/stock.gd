@@ -209,8 +209,8 @@ static func station(level:int,branch:int)->Node3D:
 	for j in 8:b.block(Vector3(0,.755,-.489+j*.142),Vector3(1.405,.083,.135),.009,EDGE.lightened(j%3*.059))
 	for i in 4:b.beam(Vector3(-.671,.2*i+.127,.684-.059*i),Vector3(-.217,.2*i+.127,.684-.059*i),.044,.047,ASH)
 	for x:float in [-.653,-.229]:b.beam(Vector3(x,0,.725),Vector3(x,.801,.495),.055,.065,IRON)
-	b.block(Vector3(.275,.867,.49),Vector3(.693,.322,.085),.027,MAIN)
-	YARD._stamp(b,Vector3(.275,.867,.536),X*.242,Y*.084,"B 6")
+	b.block(Vector3(.275,.81,.548),Vector3(.335,.182,.063),.017,MAIN)
+	YARD._stamp(b,Vector3(.275,.81,.586),X*.105,Y*.056,"B 6")
 	var tin:=[Color("757772"),MAIN,Color("536761"),Color("594e41")]
 	b.roof(Y*2.547-Z*.217,Vector3(0,-.21,.391),1.44,tin)
 	b.roof(Y*2.547-Z*.217,Vector3(0,-.21,-.48),1.44,tin,false)

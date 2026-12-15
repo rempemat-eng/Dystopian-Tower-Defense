@@ -14,6 +14,13 @@ func check(ok:bool,detail:String):
 		push_error(detail)
 		failures+=1
 
+func glass(site:Node3D,level:MeshInstance3D,rise:float):
+	var bounds:=level.mesh.get_aabb()
+	check(bounds.size.is_equal_approx(Vector3(.15,.85,.034)),"Regional inspection glass has the shared bore and travel")
+	check(is_equal_approx(level.position.y+bounds.position.y,rise+.295),"Glass seated above stand-off")
+	check(level.position.y+bounds.end.y<rise+1.16,"Keep the sight line below the nameplate")
+	check(level.get_parent()==site,"Level travels separately from the case")
+
 func _initialize():
 	var g:=Register.make()
 	var map=g.map
@@ -58,5 +65,12 @@ func _initialize():
 	for i in Lift.RUNS.size():
 		var contact:Vector3=Lift.RUNS[i][1]
 		check(lock.map.distance_to_road(Vector2(contact.x,contact.z))<1.19,"Detached branch "+str(i))
+	var pump:=Mill.new(g.map)
+	glass(pump,pump.gauge,0.)
+	pump.free()
+	var wharf:=Lift.new(lock.map)
+	glass(wharf,wharf.level,.145)
+	check(is_equal_approx(wharf.lens.position.y,.145+Plant.TOP),"Lock repeater seated inside lens bail")
+	wharf.free()
 	print("Western loading yards: %d checks, %d failed"%[checks,failures])
 	quit(int(failures>0))

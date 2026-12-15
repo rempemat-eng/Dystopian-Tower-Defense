@@ -164,8 +164,8 @@ func _receiving(b:B):
 	b.beam(p-Z*1.7+Y*2.09,p+Z*1.7+Y*2.09,.171,.175,COOL)
 	b.roof(p+X*2.2+Y*2.36-Z*1.73,Z*3.52-Y*.193,4.71,[RUST,OX,TAR,COOL,SLATE])
 	var at:=p+X*1.458+Z*1.793+Y*2.254
-	b.block(at,Vector3(2.35,.52,.095),.024,COOL)
-	Steel._stamp(b,at+Z*.057,X*.989,Y*.133,"WATER 06")
+	b.block(at,Vector3(.85,.217,.095),.022,COOL)
+	Steel._stamp(b,at+Z*.057,X*.366,Y*.063,"WATER 06")
 	# Cast-iron neck between weighbridge and cistern.
 	b.pipe(p+Z*1.76,p+Z*1.76+Y*1.934,.097,SLATE)
 	b.pipe(p+Z*1.76+Y*1.923,p+Y*1.923,.093,SLATE)
@@ -269,8 +269,8 @@ func _sawtooth(b:B,p:Vector3,r:Vector2,number:String):
 		b.beam(a-X*1.145,a+X*1.145,.066,.155,COOL.darkened((i%3)*.035))
 		b.beam(a-X*1.145+Y*.062,a+X*1.145+Y*.062,.083,.018,Color("6f8372"))
 	var hood:=gate+Y*(wall-.122)
-	b.block(hood,Vector3(3.018,.499,.26),.018,TAR)
-	Steel._stamp(b,hood+Z*.146,X*1.13,Y*.149,number)
+	b.block(hood,Vector3(2.817,.256,.26),.018,TAR)
+	Steel._stamp(b,hood+Z*.146,X*(.307 if west else .21),Y*.066,number)
 	for side:float in [-1.,1.]:
 		var rod:=hood+X*side*1.37
 		b.pipe(rod,rod+Z*.342,.029,DULL,6)
@@ -426,9 +426,12 @@ func _drying(b:B,w:Vector3,index:int):
 		var rail:=base+X*sign_*.214+Z*.096
 		b.beam(rail+Y*.184,rail+Y*1.083,.049,.052,trim)
 	b.pipe(lintel-X*.223,lintel,.076,SLATE)
-	var plate:=base+Y*1.51+Z*.103
-	b.block(plate,Vector3(1.283,.424,.06),.018,TAR)
-	Steel._stamp(b,plate+Z*.045,X*.558,Y*.116,["SORT","TURN","COURT"][index])
+	var plate:=base+Y*(LINTEL+.245)+Z*.13
+	for side:float in [-1.,1.]:
+		var pin:=plate+X*side*.252
+		b.pipe(pin-Z*.108,pin+Z*.036,.013,ASH,6)
+	b.block(plate,Vector3(.572,.187,.06),.018,TAR)
+	Steel._stamp(b,plate+Z*.045,X*.221,Y*.051,["SORT","TURN","COURT"][index])
 	var dial:=B.new()
 	dial.block(Vector3.ZERO,Vector3(.324,.203,.067),.022,Color("d4a759"))
 	dial.beam(Z*.039-X*.11,Z*.039+X*.11,.014,.049,DULL)
@@ -548,12 +551,9 @@ func build_site(map):
 				_vessel(b,p,1.64,2.36,COOL)
 				b.supply(p+Y*.68-X*3.09,p+Y*.68-X*1.608,.113,0.,COOL)
 				b.pipe(p+Y*.68-X*3.09,p-X*3.09,.128,COOL)
-				var board:=p-Z*1.12-X*2.31
-				b.block(board+Y*1.05,Vector3(.715,2.15,.243),.057,SLATE)
-				Steel._stamp(b,board+Y*1.86+Z*.129,X*.298,Y*.077,"WATER")
-				var dial:=B.new()
-				dial.block(Y*.749,Vector3(.324,1.47,.052),.01,Stock.MAIN.lightened(.4))
-				gauge=Stock.paint(dial,"Level",self,board+Y*.146+Z*.149)
+				var plinth:=p-Z*.743-X*2.31
+				gauge=Plant.meter(b,plinth,p-Z*1.052-X*1.217+Y*.242,Stock.MAIN.lightened(.4))
+				add_child(gauge)
 			"service":b.bay(p,[RUST,OX,ASH,SLATE,RUST] if p.x< -12. else [COOL,SLATE,DULL,RUST])
 			"paper":
 				_rolls(b,p-X*1.42,2)

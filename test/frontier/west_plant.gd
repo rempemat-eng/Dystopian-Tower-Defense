@@ -45,6 +45,29 @@ static func drive(b:B,route:Array,seed_:int,base:Color,level:float,half:float):
 		previous=row
 	Wear.new(true).tracks(b,route,level+.004,base.lightened(.104),base.darkened(.54),seed_)
 
+# Both yards draw glass and cases from the same shelf. Feed pressure
+# comes from the tank behind the case. The raised brass float and lamp
+# are separate moving parts. Quantities belong on the player's ledger.
+const Kit=preload("res://test/frontier/regions/site_kit.gd")
+const ZERO=Vector3(0,Kit.GLASS_Y,.10)
+const TOP=Kit.LID+.01
+static func meter(b:B,base:Vector3,feed:Vector3,shade:Color)->MeshInstance3D:
+	Kit.sight(b,base,ZINC)
+	# Both ports meet the shell at their own height. The upper one
+	# returns displaced air while the sight glass fills from below.
+	for y:float in [.275,1.167]:
+		var tap:=base+Y*y-Z*.1
+		var bend:=Vector3(tap.x,tap.y,feed.z)
+		var join:=Vector3(feed.x,tap.y,feed.z)
+		b.pipe(tap,bend,.027,ZINC)
+		b.pipe(bend,join,.027,ZINC)
+		var outward:=bend.direction_to(join)
+		b.pipe(bend+outward*.139,bend+outward*.218,.041,OX,10)
+	Stencil._stamp(b,base+Y*1.228+Z*.079,X*.089,Y*.027,"WATER")
+	var glass:=Kit.level(shade).finish("Stock")
+	glass.position=base+ZERO
+	return glass
+
 # Tank numbers sit on two clips curved around the skin beside the ladder.
 # Vents and hatch dogs sit above the coping rather than breaking through it.
 static func cap(b:B,p:Vector3,r:float,h:float,hatch:float,serial:String,shade:Color):
@@ -62,10 +85,10 @@ static func cap(b:B,p:Vector3,r:float,h:float,hatch:float,serial:String,shade:Co
 	var cross:=X.rotated(Y,-.704)
 	var plate:=p+dir*(r+.069)+Y*h*(.729 if serial=="05" else .593)
 	for side:float in [-1.,1.]:
-		var bolt:=plate+cross*side*.292
-		b.pipe(bolt-dir*.178,bolt+dir*.042,.029,STEEL)
-	b.beam(plate-cross*.349,plate+cross*.349,.056,.36,CAST)
-	Stencil._stamp(b,plate+dir*.035,cross*.191,Y*.115,serial)
+		var bolt:=plate+cross*side*.155
+		b.pipe(bolt-dir*.126,bolt+dir*.028,.019,STEEL)
+	b.beam(plate-cross*.19,plate+cross*.19,.041,.187,CAST)
+	Stencil._stamp(b,plate+dir*.024,cross*.081,Y*.059,serial)
 	# Local water stains and plate repairs follow individual lap seams.
 	for index:int in [1,3,7,9,11,15]:
 		var normal:=Z.rotated(Y,(index+.23)*PI/8.)

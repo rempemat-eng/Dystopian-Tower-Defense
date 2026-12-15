@@ -447,9 +447,14 @@ func _works(b:Batch):
 	Stock.drum(b,mill+Y*1.627,.64,Z,.587,GOLD)
 	b.pipe(mill+Y*1.627-Z*.866,mill+Y*1.627+Z*.864,.111,IRON)
 	b.beam(mill+Y*1.627+Z*.769-X*.731,mill+Y*1.627+Z*.769+X*.756,.092,.117,TAR)
-	var panel:=gantry+Y*.293+Z*1.005
-	Yard._panel(b,panel,X*.969,Y*.261,.079,TEAL)
-	Yard._stamp(b,panel+Z*.012,X*.786,Y*.192,"LOCK  05")
+	# Rivet the small lock number to the sill. The old board hung
+	# above and in front of the deck with no connection to the uprights.
+	var panel:=gantry+Y*.032+Z*1.13
+	Yard._panel(b,panel,X*.427,Y*.106,.057,TEAL)
+	Yard._stamp(b,panel+Z*.006,X*.339,Y*.061,"LOCK 05")
+	for side:float in [-1.,1.]:
+		var pin:=panel+X*.378*side
+		b.pipe(pin-Z*.09,pin+Z*.008,.014,ASH,6)
 	# Access up the outer face of the winding house, with the rung
 	# line entirely outside the roof lip and outside the turning drum.
 	_access(b,mill)
@@ -590,27 +595,15 @@ func _cistern(b:Batch):
 	# Buried branch to the weigh lane, with a visible intake socket.
 	b.pipe(q+Y*.423-X*1.589,q-Y*.106-X*1.589,.113,TEAL)
 	b.pipe(q+Y*.225-X*1.589,q+Y*.124-X*1.589,.169,CAST,12)
-	var sign:=q+Z*1.116+Y*1.417
-	for side:float in [-1.,1.]:
-		var pin:=sign+X*side*.465
-		b.beam(pin-Z*.369,pin-Z*.108,.063,.078,IRON)
-	Yard._panel(b,sign,X*.755,Y*.261,.137,INK)
-	Yard._stamp(b,sign+Z*.016,X*.651,Y*.178,"WATER")
-	var point:=q+X*1.226+Z*.718+Y*.313
-	b.block(point+Y*.731,Vector3(.476,1.721,.253),.071,INK)
-	for j in 7:
-		var at:=point+Y*.241*j+Z*.131
-		Yard._face(b,at+X*.158,X*.073,Y*.021,BONE)
-	var liquid:=Batch.new()
-	liquid.block(Y*.718,Vector3(.202,1.437,.063),.009,MILK)
-	level=liquid.finish("Stock")
+	# Keep the tank face clear of the pressure case and the east ladder.
+	var base:=q+X*1.226+Z*.718+Y*.145
+	level=Plant.meter(b,base,q+Z*.47+X*.814+Y*.387,MILK)
 	add_child(level)
-	level.position=point+Z*.141-X*.052
-	var bulb:=Batch.new()
-	bulb.pipe(Vector3.ZERO,Y*.22,.19,Color("ed4e32"))
-	lens=bulb.finish("Draw")
+	var lamp:=base+Y*Plant.TOP
+	Plant.Kit.cage(b,lamp)
+	lens=Plant.Kit.light().finish("Draw")
 	add_child(lens)
-	lens.position=point+Y*1.587
+	lens.position=lamp
 	# The receiving stripe checks the centre of a consist. Leave a full
 	# forebody's worth of hard standing ahead of the measuring point.
 	for i in 6:
