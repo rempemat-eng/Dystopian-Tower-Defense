@@ -18,7 +18,17 @@ Choose **Begin at Deadwater**, place Stovepipe at the marked crossing and press 
 
 **Settings → Dry Road Trial** adds **The Dry Road** to the title screen. It starts off. Pick five crews and keep water in the Pass depot for ten waves. **H** or **L** opens the trial counter book. Leaving ends the trial. Continue, both saved rosters and campaign records stay with your original shift. [Pictures and controls](review/dry/) · [18 measured runs](review/dry/Balance.md)
 
-**[Ropewalk and Rag mill](review/frontier/)** are separate ten-wave trials. Run `godot -s test/frontier/canal/play.gd` or `godot -s test/frontier/mill/play.gd` after import. Before buying, **D** changes difficulty, **C** selects Duty, Dry shift or Overtime, and **N** opens a four-wave Back shift with a different crew. These trials and the regional vehicle kits stay outside the four-stop Mac build, campaign and saves.
+**[Four separate proving shifts](review/frontier/)** are playable from the imported source project. Keep the last unit in the tank through wave ten. The campaign build, its four stops, records and Continue are unchanged. The proving shifts have no save slots.
+
+| Shift | Press F to | Run after import from the project root |
+|---|---|---|
+| [Ropewalk](review/frontier/canal/) · water | Take a loose load or hold the crossing | `godot -s test/frontier/canal/play.gd` |
+| [Rag mill](review/frontier/mill/) · water | Change which drying rows are open | `godot -s test/frontier/mill/play.gd` |
+| [Dry Dock 12](review/frontier/dock/) · fuel | Brake the ferry lift | `godot -s test/frontier/dock/play.gd` |
+| [The thaw line](review/frontier/thaw/) · heating oil | Send steam to the opposite pond | `godot -s test/frontier/thaw/play.gd` |
+
+Before the first trade, **D** changes difficulty and **C** selects Duty, Dry shift or Overtime. **N** opens the shorter Back shift on Ropewalk and Rag mill. Use **6** for the local hire, **H** for the guide and **Space** to dispatch. On a Mac with the editor installed in Applications, substitute `/Applications/Godot.app/Contents/MacOS/Godot` for `godot`.
+
 
 ## Campaign
 
@@ -87,6 +97,6 @@ Send the F3 capture with Mac model, chip, RAM, macOS, display scaling, preset, a
 
 ## Checks and builds
 
-Run `bash test/check.sh` with Godot on PATH or set `GODOT` to its executable. Add `FULL_MATRIX=1` for all 120 campaign replays and four challenges, and `FULL_SPEED=1` for 2× save comparisons. Use `FULL_OVERTIME=1` to play the first extended book on all four stops.
+Run `bash test/check.sh` with Godot on PATH or set `GODOT` to its executable. Add `INLAND=1` to include the four proving shifts and their grid checks. Add `FULL_MATRIX=1` for all 120 campaign replays and four challenges, and `FULL_SPEED=1` for 2× save comparisons. Use `FULL_OVERTIME=1` to play the first extended book on all four stops.
 
 See the [release report](REVIEW.md) for captures and measurements, [Mac build instructions](tools/README.md), [Godot notices](GODOT-NOTICES.txt) and [font licenses](art/fonts/).

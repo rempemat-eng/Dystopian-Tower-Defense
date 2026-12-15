@@ -1,6 +1,6 @@
 # Main 06 · The return draw
 
-**In the game today.** The original four water stops keep their roads, bosses, records, Overtime, Day and Night rosters, Crew van and harbour ending. A water clear at Low Tide Works also opens the [fuel berth](review/receiving/README.md) at that same stop. [The Dry Road](review/dry/) is a separate ten-wave trial, off by default. The [canal and mill](review/frontier/) each have a ten-wave Duty, Dry shift, Overtime and a four-wave Back shift. Neither enters the live campaign before Matt tests the four-stop Mac build. The campaign already uses the approved fleet. The six regional fits remain isolated. The oil and medicine contracts remain proposals.
+**In the game today.** The original four water stops keep their roads, bosses, records, Overtime, Day and Night rosters, Crew van and harbour ending. A water clear at Low Tide Works also opens the [fuel berth](review/receiving/README.md) at that same stop. [The Dry Road](review/dry/) is a separate ten-wave trial, off by default. The [canal and mill](review/frontier/) each have a ten-wave Duty, Dry shift, Overtime and a four-wave Back shift. [Dry Dock 12](review/frontier/dock/) and [The thaw line](review/frontier/thaw/) run fuel and heating oil watches with Duty, Dry shift and Overtime. The Runner, Bowser and Picker wear their coastal and winter fittings on those roads. All four proving shifts stay outside the campaign until the Mac and grid reviews. Medicine and wildlife are still proposals.
 
 ## Who owns the next load?
 
@@ -84,7 +84,7 @@ The desert trials give the Breaker and Road boss their own dispatches. A dock sl
 
 ## Route book
 
-Campaign release order stays as shown below. The two desert pilots at 05 and 06 can be tried early from the source tree. The player can take the canal and mill branch or the upland branch first after the thaw. First draw opens when both report ready. The two coastal duties share one stop. Local bosses stay on their own roads.
+Campaign release order stays as shown below. The pilots for 03–06 can be tried from the source tree in any order. Their star results last only until restart. The player can take the canal and mill branch or the upland branch first after the thaw. First draw opens when both report ready. The two coastal duties share one stop. Local bosses stay on their own roads.
 
 | Stage and stop | Road and decision | Board job and final machine |
 |---|---|---|
@@ -92,14 +92,14 @@ Campaign release order stays as shown below. The two desert pilots at 05 and 06 
 | Live · Limekiln Cut | Two grades into the weighbridge. Aim the fan through the chalk. | Lime tipper and Kiln rake. |
 | Live · Salt Exchange | Numbered pads between brine pans. Use the crane to clear a jam or leave it exposed to a recovery crew. | Recovery flatbed and Rail jack. |
 | Live · Low Tide Works | Rising water takes one shoulder after another. Choose a bank to pump dry. | Tender and Gate tug. |
-| 03 · Dry Dock 12 · Coast | Oxblood drums and tarred boards under the high-water stain. Hold one freight cage and choose when it meets the upper road at the transfer pump. | A sling carrier keeps its load intact on descent. The floating workshop rides a wheeled cradle down in two stages. |
-| 04 · The thaw line · Snow | A cinder bank above short pipe spurs. Send condensate to one of two ponds to keep a sight line open. | A service van clears a fouled return. The travelling boiler thaws a second passage before the last gate. |
+| 03 · [Dry Dock 12 pilot](review/frontier/dock/) · Coast | Oxblood drums and tarred boards under the high-water stain. Hold one freight cage and choose when it meets the upper road at the transfer pump. | A sling carrier keeps its load intact on descent. The floating workshop rides a wheeled cradle down in two stages. |
+| 04 · [The thaw line pilot](review/frontier/thaw/) · Snow | A cinder bank above short pipe spurs. Send condensate to one of two ponds to keep a sight line open. | A service van clears a fouled return. The travelling boiler thaws a second passage before the last gate. |
 | 05 · [Ropewalk pilot](review/frontier/canal/) · Desert | The old canal is dry. The towpath runs below the locks. Turn the capstan to drag a wreck uphill or hold the crossing trolley. | A chain tractor brings two carts down the bed. The lock dredger drags loose loads into the capstan line. |
 | 06 · [Rag mill pilot](review/frontier/mill/) · Desert | A paper mill survives on reclaimed brine at the edge of a salt basin. Open one row of drying shutters to cover the fast outer court or the double return. | A covered dray hides in the shed. A breakdown van patches a hauler. The felt press turns a fresh screen towards the windows. |
 | 07 · The long siphon · Desert | Brake road and flume road meet above a dry escarpment. Bleed pressure onto the descent now or keep it for the last pair of tanks. | A Road boss waves a light escort past a jam. Last Draw needs two trailer paths through the hairpin. |
 | 08 · First draw · City | The night market and freight station feed opposite sides of the cold store. Assign one porter to a clinic gate before each dispatch. | A meter reader claims a loading window. The register lorry closes one marked bay until its seal returns. The clinic shutters open as the public tap runs at 05.40. |
 
-Give the dock a challenge for clearing the floor without holding the lift. At the boiler house, keep both collectors open. For each later stop write its own reserve target and one local feat in addition to clearing wave ten. Award stars in regular play and record each challenge separately.
+The first playable challenge on each pilot is Dry shift. For a later contract, give the dock a challenge for clearing the floor without holding the lift. At the boiler house, keep both collectors open. For each later stop write its own reserve target and one local feat in addition to clearing wave ten. Award stars in regular play and record each challenge separately.
 
 ### Crews and fittings
 
@@ -107,8 +107,8 @@ Introduce these only after the corresponding stop proves the problem exists. Eac
 
 | Trial | Job | First branch and capstone | Second branch and capstone |
 |---|---|---|---|
-| Dock · Checkweigher | A deck scale tags loaded cabs as they cross. Delay a release or cash the weight ticket. | **Tare** excludes empties. **Overweight** keeps the next heavy off the lift until the scale clears. | **Duplicate** follows the load onto a wreck. **Goods received** refunds the ticket only when the wreck reaches a Union crew. |
-| Thaw · Condenser | A roof of cold coils recovers spray. It occupies a good sight line itself. | **Rain barrel** stores a local rinse. **Backwash** clears the next short steam interruption automatically, emptying the barrel. | **Cold return** condenses over a jam. **Drip tray** pays out only on a manual rescue, so a safe bend is a poor investment. |
+| Dock · Checkweigher | A deck scale tags loaded cabs as they cross. Delay a release or cash the weight ticket. | **Tare** checks freight only. **Overweight** holds the following cab for two seconds after a checked sling or workshop clears the lift. | **Duplicate** pays three scrap for stopping a marked sling or recovering a marked tank. **Goods received** raises a recovered tank ticket to ten. |
+| Thaw · Condenser | A roof of cold coils recovers spray. It occupies a good sight line itself. | **Rain barrel** rinses and brakes a cab. **Backwash** spends three catches to stop one valve job in reach. | **Cold return** condenses over a jam. **Drip tray** pays out only on a manual rescue, so a safe bend is a poor investment. |
 | Canal Back shift · Stop block | The lock crew trips a light cab on its way to or from the table. A Pinch cab packs a queue, then bolts clear. | **Check shoe** brakes for longer. **Double stop** checks another follower. | **Weigh ticket** pays once per cab. **Scale house** removes a bladder from the load. |
 | Mill Back shift · Rag picker | The sorting crew strips the Felt carrier or the cover it drops on a following cab. | **Comb roll** feeds faster. **Double feed** grabs a second load. | **Tally beam** recovers cloth for scrap. **Baling press** also closes one water container. |
 | Canal · Line gang | A timber tower and a cable drum separate trailers from the tractor that shields them. | **Slack rope** slows the tractor and saves the dropped cart from one crush. **Last trolley** keeps it on the near bank for one crossing. | **Twin sheave** handles a second light cart. **Empty return** takes a loose load on the return stroke, clearing the jam. |

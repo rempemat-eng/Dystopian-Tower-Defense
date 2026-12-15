@@ -1,20 +1,24 @@
 # Live road inspection
 
-## New inland grid sets
+## Proving shifts
 
-Both [Ropewalk](canal/) and [Rag mill](mill/) use the same 120-pixel cells as the campaign. Inspect one frozen Standard dispatch at 35° per stop. Each folder has Fit and the four 165% corners with and without the HUD. Each pair comes directly from the 1920 × 1080 game viewport. The two `Frame.json` records give per-view actor cells, checksums, bounds in the 1280 × 720 layout and the occupied road sections.
+All four proving shifts use the same 120-pixel cells as the campaign. See [the corrected west yards](../grid/) for the latest mill and lock comparisons. Inspect one frozen Standard dispatch at 35° per stop. Each folder has Fit and the four 165% corners with and without the HUD. Each pair comes directly from the 1920 × 1080 game viewport. The four `Frame.json` records give per-view actor cells, checksums, bounds in the 1280 × 720 layout and the occupied road sections.
 
 | Map and order | Wave ten clock | Ground traffic at the shutter |
 |---|---:|---|
 | [Ropewalk · Tail race](canal/Fit-Clear.png) | 30.05 s | Seven on the west approach, one crossing, one east |
 | [Rag mill · Late cover](mill/Fit-Clear.png) | 45.20 s | Four on returns, three in the court, two beyond the merge |
+| [Dry Dock 12 · On the hook](dock/Fit-Clear.png) | 45.50 s | Three on the lift route, six on the pump road and one beyond the merge. The workshop is taking a hit. |
+| [The thaw line · Backwash](thaw/Fit-Clear.png) | 52.35 s | Two on the railhead approach, seven on the middle return and two approaching the oil rack. The boiler missed its thaw. |
 
 Reproduce in fresh output folders. The switches after `--grid` select order index, dispatch and tick.
 
 ```sh
 godot --windowed --resolution 1920x1080 -s test/frontier/canal/play.gd -- /tmp/grid/canal --grid 4 10 1803
 godot --windowed --resolution 1920x1080 -s test/frontier/mill/play.gd -- /tmp/grid/mill --grid 3 10 2712
-python3 -B test/frontier/verify_grid.py /tmp/grid/canal /tmp/grid/mill
+godot --windowed --resolution 1920x1080 -s test/frontier/dock/play.gd -- /tmp/grid/dock --grid 0 10 2730
+godot --windowed --resolution 1920x1080 -s test/frontier/thaw/play.gd -- /tmp/grid/thaw --grid 0 10 3141
+python3 -B test/frontier/verify_grid.py /tmp/grid/canal /tmp/grid/mill /tmp/grid/dock /tmp/grid/thaw
 ```
 
 ## Campaign archive

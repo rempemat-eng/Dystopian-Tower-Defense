@@ -2,6 +2,8 @@
 
 ## Current development build
 
+[West yard findings and replays](grid/) · [Four independent shifts](frontier/) · [Dry Dock 12 grid](logic/dock/) · [The thaw line grid](logic/thaw/) · [Interrupt the workshop](frontier/dock/Workshop.png) · [Watch the boiler](frontier/thaw/Boiler.png)
+
 [Dispatch report](feel/) · [Wave nine and ten](frontier/balance/) · [Ropewalk grid](logic/canal/) · [Rag mill grid](logic/mill/) · [Back shift](frontier/return/) · [Regional vehicles](frontier/regions/)
 
 [Campaign fleet and map review](roll/) · [13 machines and two wreck states](roll/fleet/Issued.png) · [Inspect the pilot](roll/fleet/Pilot.md) · [Shift reports](roll/maps/) · [Drought substitutions](roll/play/Swaps.csv) · [Salt grid](grid/salt/)

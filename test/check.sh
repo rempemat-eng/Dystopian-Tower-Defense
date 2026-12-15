@@ -147,7 +147,7 @@ if [[ "${INLAND:-0}" == 1 ]]; then
     grep -E '^Rag mill +/ +[1-9][0-9]* checks +/ +0 failures$' "$log"
     run_godot -s test/frontier/regions/region_test.gd
     grep -E '^Regional checks [1-9][0-9]*, 0 failed$' "$log"
-    python3 -B test/frontier/verify_grid.py review/logic/{canal,mill}
+    python3 -B test/frontier/verify_grid.py review/logic/{canal,mill,dock,thaw}
 fi
 if [[ "${FULL_SPEED:-0}" == 1 ]]; then run_suite test/speed_test.gd; fi
 if [[ "${FULL_MATRIX:-0}" == 1 ]]; then run_suite test/challenges_test.gd; fi

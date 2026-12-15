@@ -1,6 +1,6 @@
 # Dustline · Main 06 · v1.3-rc1
 
-[Current dispatch build, replay comparisons and inland trials](review/feel/) · The report below covers the earlier v1.3 release candidate.
+[West yard fixes and five campaign replays](review/grid/) · [All four proving shifts](review/frontier/) · [Native inspection frames](review/logic/) · [Campaign and sound](review/feel/) · The report below covers the earlier v1.3 release candidate.
 
 The waterworks union needs one uninterrupted draw to prime the coastal pumps before the tide turns. The inland Haul Board has signed orders and empty cisterns. Both crews need the same main before daybreak.
 
