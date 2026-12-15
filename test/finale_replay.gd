@@ -1,8 +1,15 @@
 extends SceneTree
 ## Optional field report. Example: godot --headless -s test/finale_replay.gd -- 3 2 Beacon Cable
-## Replay the stock orders unchanged, observing at their normal quarter-second cadence.
+## Observe at the stock quarter-second cadence. Add --hold to omit the final Spillway only.
 const Defense=preload("res://test/defense.gd")
 const PLANS=[Defense.PLANS,Defense.QUARRY,Defense.SALT,Defense.COAST]
+
+class Orders extends "res://test/defense.gd":
+	var hold:=false
+
+	func prepare():
+		if hold and g.wave==10:use_spills=false
+		super.prepare()
 
 class Shift extends "res://src/game.gd":
 	var threat:={}
@@ -30,6 +37,8 @@ class Shift extends "res://src/game.gd":
 func _initialize():
 	quit(1)
 	var args:=OS.get_cmdline_user_args()
+	var hold:="--hold" in args
+	if hold:args.remove_at(args.find("--hold"))
 	if args.size()<3 or not args[0].is_valid_int() or not args[1].is_valid_int():
 		push_error("Expected stop 0–3, mode 0–2 and one or more order names")
 		return
@@ -40,7 +49,8 @@ func _initialize():
 		if name not in PLANS[stop]:
 			push_error("Unknown order "+name)
 			return
-		var d:=Defense.new(PLANS[stop][name],true)
+		var d:=Orders.new(PLANS[stop][name],true)
+		d.hold=hold
 		var game:=Shift.new(stop,mode)
 		d.g=game
 		d.run()

@@ -1,0 +1,4 @@
+order,used_result,used_wave,used_water,used_scrap,used_repair_scrap,used_w9_count,used_w10_count,used_w9_arrivals,used_w10_arrivals,used_boss_entry_s,used_boss_alive_s,used_boss_pct,used_warnings,used_resolved,held_result,held_wave,held_water,held_scrap,held_repair_scrap,held_w9_count,held_w10_count,held_w9_arrivals,held_w10_arrivals,held_boss_entry_s,held_boss_alive_s,held_boss_pct,held_warnings,held_resolved
+Tow,won,10,11,16,205,2,3,2 Glider,3 Glider,43.0,51.25,76.5,1,0,lost,10,0,1,205,2,4,2 Glider,1 Final machine + 3 Glider,43.0,65.0,100.0,1,1
+Yard,won,10,10,57,205,4,0,2 Runner + 2 Buggy,clear,43.0,25.0,31.9,1,0,won,10,11,51,205,4,0,2 Runner + 2 Buggy,clear,43.0,48.75,79.7,1,1
+Glass,won,10,7,60,80,5,0,3 Runner + 2 Buggy,clear,43.0,26.75,35.5,1,0,won,10,8,60,80,5,0,3 Runner + 2 Buggy,clear,43.0,46.5,78.2,1,1
