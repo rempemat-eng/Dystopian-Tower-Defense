@@ -1,0 +1,53 @@
+extends "res://src/hud.gd"
+## Keep the actual gameplay HUD in the sample. An edge strip counts
+## whole seconds and leaves the site controls and tide board visible.
+
+func _draw():
+	if app.stage in [app.Stage.WARM,app.Stage.WATCH]:
+		super()
+		_space()
+		controls.clear()
+		var row:int=app.quality.tier
+		var name_:=str(app.quality.NAMES[row]).to_upper()
+		_enamel(Rect2(16,94,304,43),BASE,4)
+		box(20,98,3,35,ENAMEL)
+		label(33,119,"%d/3    %s"%[row+1,name_],18,AQUA,-1,heavy)
+		label(124,119,"WARMING" if not app.meter else "%02d / 60 s"%app.seconds,18,PAPER,79,heavy)
+		_key("exit",Rect2(213,98,102,28),IRON)
+		label(213,118,"ESC   CANCEL",16,SUB,102)
+		box(33,127,169,3,RULE)
+		if app.seconds:box(33,127,app.seconds*169./60.,3,GOLD)
+		return
+	_visible_plates.clear()
+	controls.clear()
+	drawn_modal=app.modal
+	drawn_selection=app.selected
+	drawn_scale=app.prefs.scale
+	_space()
+	game=app.game
+	box(0,0,1280,720,Color("09181eb9"))
+	if app.stage!=app.Stage.DONE:
+		frame(326,252,628,200,"BENCHMARK")
+		var stopped:bool=app.stage==app.Stage.ERROR
+		label(352,357,app.status if stopped else "Preparing Low Tide Works    /    "+str(app.quality.NAMES[mini(2,app.readings.size())]),21,SUB,576,book)
+		button("exit",509,380,262,"ESC    /    MAIN MENU" if stopped else "ESC    /    CANCEL",true)
+		return
+	frame(260,133,760,454,"FRAME TIMES")
+	label(765,174,"LOW TIDE WORKS    /    W10",18,AQUA,231,heavy)
+	label(293,230,"%s     /     %d × %d     /     60 s per preset"%[app.driver,app.rendered.x,app.rendered.y],20,SUB,-1,book)
+	var heads:=["PRESET","AVERAGE","WORST","FPS"]
+	for i in 4:label(295+i*176,274,heads[i],17,ICE,156,heavy)
+	for i in 3:
+		var y:=285+45*i
+		var reading:Dictionary=app.readings[i]
+		box(286,y,708,44,WELL if i!=1 else BASE)
+		label(295,y+29,str(app.quality.NAMES[i]).to_upper(),21,CHALK,156,heavy)
+		for col in 3:
+			var value:String=["%.2f ms"%reading.average,"%.2f ms"%reading.worst,"%.1f"%reading.fps][col]
+			label(471+176*col,y+29,value,22,GOLD if col==1 else PAPER,156)
+	label(292,448,"Lower frame times are better. At 60 FPS each frame has 16.67 ms.",19,SUB,-1,book)
+	box(286,466,708,1,RULE)
+	label(292,501,app.status,20,ICE)
+	button("copy",286,522,292,"ENTER    /    COPY REPORT",true)
+	if app.saved:button("file",591,522,158,"SHOW FILE")
+	button("exit",762,522,232,"ESC    /    MAIN MENU")
