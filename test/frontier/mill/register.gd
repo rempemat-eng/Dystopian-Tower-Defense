@@ -22,7 +22,7 @@ const SHOPS:=[
 	["press",Vector2(-11.96,5.63),Vector2(1.75,1.2),0.],
 	["service",Vector2(-7.68,5.69),Vector2(2.02,1.14),0.],
 	["stacks",Vector2(8.51,-5.74),Vector2(1.91,.86),0.],
-	["service",Vector2(-21.26,-6.16),Vector2(2.1,1.12),0.],
+	["service",Vector2(-21.26,-6.49),Vector2(2.1,1.12),0.],
 	["mill",Vector2(23.37,-7.92),Vector2(3.57,2.5),0.],
 	["water",Vector2(23.02,5.82),Vector2(2.76,2.03),0.],
 	["paper",Vector2(-18.27,10.62),Vector2(3.03,.82),0.],

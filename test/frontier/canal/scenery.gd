@@ -20,6 +20,7 @@ const MILK=Color("99cbb6")
 const PINE=Color("92613f")
 const CLAY=Color("ab7452")
 const WHEEL=Vector3(-4.625,.065,.12)
+const LANDING:=1.659
 const NORTH=Vector3(0.,0.,-5.)
 const SOUTH=Vector3(0.,0.,4.21)
 # Two narrow-gauge wheelsets take each end of the broad transfer table.
@@ -191,7 +192,7 @@ static func _bogie(tray:Batch,side:float):
 			var journal:=axle+X*.197*k
 			tray.block(journal+Y*.083,Vector3(.106,.298,.191),.014,CAST)
 	var beam:=X*side*BOGIE-Y*.188
-	tray.beam(beam-Z*1.081,beam+Z*1.081,.558,.073,IRON)
+	tray.beam(beam-Z*1.081,beam+Z*1.081,.46,.073,IRON)
 
 func _bank(b:Batch,side:float):
 	for j in 36:
@@ -257,15 +258,25 @@ func _locks(b:Batch):
 			tray.line(at-X*.116,at+X*.117,.192,CAST)
 	table=tray.finish("CrossingTrolley")
 	add_child(table)
+	# Land loads on the approach side of the capstan. Pulling past the
+	# far side took the incoming cart straight through the rotating drum.
+	var pad:=WHEEL-Z*1.954-Y*.088
+	b.block(pad,Vector3(1.873,.104,2.273),.079,CAST)
+	for side:float in [-1.,1.]:
+		var sill:=pad+X*.795*side+Y*.055
+		b.line(sill-Z*1.003,sill+Z*1.003,.064,GOLD)
 	b.block(WHEEL,Vector3(1.543,.291,1.623),.127,IRON)
-	b.pipe(WHEEL+Y*.155,WHEEL+Y*.337,.604,TEAL,16)
+	# Only the hub seats on the bearing. The fixed feed elbow goes
+	# under the rotating cheeks and spokes, through the quay wall.
+	b.pipe(WHEEL+Y*.141,WHEEL+Y*.337,.604,TEAL,16)
+	b.pipe(WHEEL+Y*.331,WHEEL+Y*.365,.186,CAST,16)
 	var drum:=Batch.new()
 	Stock.drum(drum,Vector3.ZERO,.569,Y,.364,GOLD)
 	head=drum.finish("Capstan")
 	add_child(head)
-	head.position=WHEEL+Y*.71
-	var value:=WHEEL+Y*.472
-	b.pipe(value+X*.417,value+X*1.411,.059,TAR)
+	head.position=WHEEL+Y*.815
+	var value:=WHEEL+Y*.245
+	b.pipe(value+X*.559,value+X*1.411,.059,TAR)
 	b.pipe(value+X*1.389,value+X*1.389-Y*.943,.074,IRON)
 	for pos:Vector3 in [NORTH-X*4.117,SOUTH+X*4.117]:
 		b.block(pos-Y*.032,Vector3(1.714,.081,2.53),.067,CAST)
@@ -340,7 +351,12 @@ func _flight_port(b:Batch,launch:bool):
 	for j in 10:
 		var rung:=access+Z*.146*reach-Y*(j*.258+.153)
 		b.pipe(rung-X*.232,rung+X*.232,.021,IRON,6)
-	for i in 5:
+	# Seat both ends of each tread on stringers between the outside
+	# beam and the nearer longitudinal rail under the deck.
+	for hand:float in [-1.,1.]:
+		var sill:=access+X*hand*.225-Y*.128
+		b.beam(sill,sill-Z*reach*(bed.size.y*.5-.528),.063,.089,IRON)
+	for i in 6:
 		var step:=access-Z*reach*(.187+i*.225)-Y*.047
 		b.beam(step-X*.308,step+X*.308,.213,.082,ASH)
 	if launch:
@@ -365,6 +381,8 @@ func _works(b:Batch):
 			b.pipe(foot-Z*.12,foot+Z*.128,.114,TAR,10)
 	b.bay(Vector3(-13.959,-.044,9.452),[ASH,TEAL,IRON,IRON,ASH,RUST])
 	b.park(Vector3(-17.123,-.023,9.235),.183,1)
+	# Timber skids need a bearing on the graded side of the yard.
+	b.block(Vector3(8.182,-.056,-4.403),Vector3(3.95,.23,2.127),.063,ASH)
 	b.bay(Vector3(8.182,.067,-4.403),[CLAY,RUST,IRON,ASH,TEAL,TEAL,IRON,RUST])
 	var mill:=Vector3(11.556,.008,-4.967)
 	b.block(mill,Vector3(2.361,.24,2.783),.203,ASH)
@@ -390,6 +408,7 @@ func _works(b:Batch):
 	var panel:=gantry+Y*.293+Z*1.005
 	Yard._panel(b,panel,X*.969,Y*.261,.079,TEAL)
 	Yard._stamp(b,panel+Z*.012,X*.786,Y*.192,"LOCK  05")
+	b.block(Vector3(16.758,-.076,9.457),Vector3(4.78,.177,1.63),.072,CAST)
 	for row in 2:
 		var start:=Vector3(14.89,.067,9.08+row*.754)
 		for i in 5:
@@ -401,6 +420,8 @@ func _works(b:Batch):
 		var rail:Array=Tackle.FENCES[i]
 		b.fence(Vector3(rail[0].x,-.051,rail[0].y),Vector3(rail[1].x,-.051,rail[1].y),5-i)
 	_pump_feed(b)
+	# Concrete landing between the pan and the end of the service road.
+	b.block(Vector3(-22.417,-.073,-4.061),Vector3(1.603,.203,1.072),.075,ASH)
 	for j in 2:
 		var q:=Vector3(-24.613+2.196*j,0.,-5.592)
 		_tank(b,q,1.54+j*.37,IRON if j else RUST)
@@ -410,7 +431,10 @@ func _pump_feed(b:Batch):
 	# on insulated lugs at the cut-out and at the old pump room starter.
 	var poles:=[]
 	for p in Tackle.FEED:poles.append(Vector3(p.x,-.051,p.y))
-	var taps:=b.feed(poles)
+	# The feeder turns north. A crossarm parallel to that run
+	# sends the inner drop through its neighbour on the first pole.
+	var arm:=(X+Z).normalized()
+	var taps:=b.feed(poles,arm)
 	for end in 2:
 		var p:Vector2=Tackle.PANEL if not end else Tackle.STORE
 		var o:=Vector3(p.x,.0,p.y)
@@ -427,12 +451,14 @@ func _pump_feed(b:Batch):
 			var lug:=q+Y*.715+Z*(j-.5)*.329
 			b.pipe(lug,lug+Y*.188,.057,MILK,8)
 			b.pipe(lug+Y*.12,lug+Y*.18,.076,IRON,8)
-			b.lead(taps[0 if end==0 else -1]+Z*.636*j,lug+Y*.168,.105,.018)
+			b.lead(taps[0 if end==0 else -1]+arm*Batch.PIN_SPACING*j,lug+Y*.168,.105,.018)
 		if end:
 			var rise:=o-X*.415
 			b.pipe(rise-Y*.114,rise+Y*.509,.072,INK,8)
 			b.pipe(rise+Y*.508,rise+Y*.51+X*.207,.068,ASH,8)
-		else:b.supply(o+Y*.318,Vector3(-24.613,.337,-4.78),.087,.0,TEAL)
+		else:
+			b.pipe(o+Y*.318-Z*.241,Vector3(-24.613,.337,-4.671),.087,TEAL)
+			b.pipe(Vector3(-24.65,.333,-4.435),Vector3(-24.637,.335,-4.502),.114,CAST)
 
 func _tank(b:Batch,o:Vector3,h:float,c:Color):
 	Yard._turn(b,o,Y,[[-.081,1.014],[.21,1.011],[.281,.962],[h,.954],[h+.113,.998],[h+.276,.481],[h+.291,.321]],[IRON,ASH,c,IRON,c,TAR],24)
@@ -452,10 +478,16 @@ func _cistern(b:Batch):
 	var q:=Vector3(23.077,0.,-4.34)
 	b.block(q,Vector3(3.619,.29,2.892),.264,IRON)
 	_tank(b,q,2.472,TEAL)
-	b.supply(q+Y*.412,q+Y*.416-X*1.604,.122,.006,MAIN)
+	# The inlet enters at the wall. The saddle bears on the plinth.
+	b.pipe(q+Y*.412-X*.923,q+Y*.416-X*1.604,.122,MAIN)
+	b.pipe(q+Y*.412-X*1.044,q+Y*.412-X*1.139,.165,CAST,12)
+	b.block(q-X*1.334+Y*.215,Vector3(.158,.204,.295),.023,IRON)
 	b.pipe(q+Y*.392-X*1.589,q+Y*1.935-X*1.589,.132,TEAL)
 	b.pipe(q+Y*1.918-X*1.589,q+Y*1.918-X*.874,.114,RUST)
 	var sign:=q+Z*1.116+Y*1.417
+	for side:float in [-1.,1.]:
+		var pin:=sign+X*side*.465
+		b.beam(pin-Z*.369,pin-Z*.108,.063,.078,IRON)
 	Yard._panel(b,sign,X*.755,Y*.261,.137,INK)
 	Yard._stamp(b,sign+Z*.016,X*.651,Y*.178,"WATER")
 	var point:=q+X*1.226+Z*.718+Y*.313
@@ -486,13 +518,36 @@ func _cistern(b:Batch):
 		var stripe:=Vector3(24.03,.049,-9.042+.423*i)
 		b.line(stripe,stripe+Z*.216,.189,BONE)
 
+# Keep stone and grass extents out of the occupied footprints, and
+# keep the worn service tracks between the kerbs and their doors.
+const RUNS:=[
+	[Vector3(-14.9,.003,8.04),Vector3(-17.51,.004,4.818)],
+	[Vector3(-10.729,.002,3.124),Vector3(-13.44,.001,-4.336)],
+	[Vector3(7.23,.003,-2.772),Vector3(6.658,.001,3.614)],
+	[Vector3(16.354,.003,8.546),Vector3(15.92,.004,4.839)],
+	[Vector3(-22.417,.001,-3.521),Vector3(-23.951,.003,6.218)]]
+
+static func _reserved(q:Vector2)->bool:
+	for site in Def.SITES:
+		var edge:Vector2=(q-site[1]).abs()-site[2]
+		if edge.x<.61 and edge.y<.61:return true
+	for run in RUNS:
+		var a:=Vector2(run[0].x,run[0].z)
+		var end:=Vector2(run[1].x,run[1].z)
+		if q.distance_to(Geometry2D.get_closest_point_to_segment(q,a,end))<.87:return true
+	for fence in Tackle.FENCES:
+		if q.distance_to(Geometry2D.get_closest_point_to_segment(q,fence[0],fence[1]))<.42:return true
+	for foot in Tackle.FEED:
+		if q.distance_to(foot)<.52:return true
+	return q.distance_to(Tackle.STORE)<1.02 or q.distance_to(Tackle.PANEL)<1.02
+
 func _terrace(b:Batch,map):
 	for i in 1060:
 		var p:=Vector3(rng.randf_range(-27.,27.),-.039,rng.randf_range(-11.7,11.7))
 		if absf(p.x)<3.774:continue
 		if p.x>24. and absf(p.z+8.05)<1.85:p.x+=4.
 		var q:=Vector2(p.x,p.z)
-		if map.distance_to_road(q)<1.576:continue
+		if map.distance_to_road(q)<1.576 or _reserved(q):continue
 		if Tackle.LAUNCH.grow(.35).has_point(q) or Tackle.RECOVERY.grow(.35).has_point(q):continue
 		var r:=rng.randf_range(.038,.207)
 		field.stone(b,p,r,r*.767,r*.393,.4,IRON,ASH,Color("c88f61"))
@@ -501,11 +556,7 @@ func _terrace(b:Batch,map):
 				var d:=X.rotated(Y,k*1.47)
 				var tip:=p+d*rng.randf_range(.128,.296)+Y*rng.randf_range(.144,.422)
 				b.triangle(p-d*.059,p+d*.065,tip,Color("79683a"))
-	for run in [[Vector3(-13.69,.003,8.799),Vector3(-17.11,.004,5.962)],
-			[Vector3(-10.729,.002,4.47),Vector3(-13.44,.001,-4.336)],
-			[Vector3(8.222,.003,-4.21),Vector3(6.658,.001,3.614)],
-			[Vector3(16.354,.003,9.361),Vector3(15.92,.004,4.839)],
-			[Vector3(-22.871,.001,-5.727),Vector3(-24.068,.003,6.218)]]:
+	for run in RUNS:
 		var travel:Vector3=run[0].direction_to(run[1])
 		b.line(run[0],run[1],1.062,Color("865e44"))
 		for s:float in [-1.,1.]:
@@ -689,6 +740,15 @@ func post_yaw(map,foot:Vector2)->float:
 		if foot.distance_squared_to(v)<foot.distance_squared_to(close):close=v
 	return -foot.angle_to_point(close)
 
+static func haul_position(start:Vector3,pull:float)->Vector3:
+	# Keep the load out on the towpath before swinging in across the
+	# landing. A straight chord cut the corner through the cutting post.
+	var goal:=WHEEL-Z*LANDING
+	var bend:=Vector3(goal.x,start.y,NORTH.z)
+	var at:=start.bezier_interpolate(bend,bend,goal,pull)
+	at.y+=sin(PI*pull)*.682
+	return at
+
 func sync_local(g,time:float)->void:
 	var tr=g.map.traffic
 	table.position=NORTH.lerp(SOUTH,tr.fraction)
@@ -763,14 +823,12 @@ func sync_local(g,time:float)->void:
 		_link(mid,q,1.09)
 	_lift.visible=not haul.is_empty() and haul.cart
 	if haul:
-		var goal:=WHEEL+Z*1.15
 		var pull:=smoothstep(0.,.842,haul.age)
 		var start:=_lift_from if haul.cart else Vector3(haul.at.x,.051,haul.at.y)
-		var pos:=start.lerp(goal,pull)
-		pos.y+=sin(PI*pull)*.682
+		var pos:=haul_position(start,pull)
 		_lift.position=pos
 		_lift.rotation=Vector3(.121*sin(PI*pull),lerp_angle(_lift_yaw,.46,pull),-.294*sin(PI*pull))
 		_lift.bed.contact.hide()
 		_lift.bed.finish(_quality,0.,.38)
-		_link(pos+Y*.464,WHEEL+Y*.612,1.32)
+		_link(pos+Y*.464,WHEEL+Y*.782,1.32)
 	for i in range(_used,straps.size()):straps[i].hide()

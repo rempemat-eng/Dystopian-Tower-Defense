@@ -22,7 +22,7 @@ const SITES:=[
 	["winding",Vector2(9.596,-4.677),Vector2(3.63,1.872),0.],
 	["pans",Vector2(-23.46,-5.75),Vector2(2.6,2.2),0.],
 	["reservoir",Vector2(23.077,-4.34),Vector2(2.087,1.56),0.],
-	["capstan",Vector2(-4.625,.12),Vector2(.91,.84),0.],
+	["capstan",Vector2(-4.625,-1.005),Vector2(.94,1.965),0.],
 	["bales",Vector2(17.12,9.96),Vector2(3.16,1.),0.],
 	["sheds",Vector2(-14.03,9.75),Vector2(3.36,1.2),0.]]
 # Both routes leave the old towpath and return to the tank apron. The

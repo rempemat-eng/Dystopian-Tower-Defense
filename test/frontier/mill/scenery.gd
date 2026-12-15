@@ -155,10 +155,10 @@ func _receiving(b:B):
 	b.block(at,Vector3(2.35,.52,.095),.024,COOL)
 	Steel._stamp(b,at+Z*.057,X*.989,Y*.133,"WATER 06")
 	# Cast-iron neck between weighbridge and cistern.
-	b.pipe(p+Z*1.76,p+Z*1.76+Y*1.73,.097,SLATE)
-	b.pipe(p+Z*1.76+Y*1.718,p+Y*1.718,.093,SLATE)
-	b.pipe(p+Y*1.73,p+Y*1.58,.117,OX)
-	b.supply(p+Z*1.76+Y*.63,Vector3(23.17,.63,5.66),.103,0.,COOL)
+	b.pipe(p+Z*1.76,p+Z*1.76+Y*1.934,.097,SLATE)
+	b.pipe(p+Z*1.76+Y*1.923,p+Y*1.923,.093,SLATE)
+	b.pipe(p+Y*1.934,p+Y*1.796,.117,OX)
+	b.supply(p+Z*1.76+Y*.63,Vector3(23.901,.63,4.521),.103,0.,COOL)
 
 func _vessel(b:B,p:Vector3,r:float,h:float,paint:Color):
 	b.pipe(p-Y*.04,p+Y*.135,r*1.06,SLATE,24)
@@ -261,34 +261,43 @@ func _sawtooth(b:B,p:Vector3,r:Vector2,number:String):
 		b.pipe(at,at+Y*.062,.314,TAR,17)
 	b.pipe(flue-Y*.083,flue+Y*.041,.293,ASH,17)
 	b.pipe(flue+Y*.032,flue+Y*.052,.229,Color("231e1b"),17)
-	var vent:=p+X*(w*.42 if west else -w*.56)+Z*(z-.55*pitch)+Y*(wall+.32)
-	b.block(vent+Y*.136,Vector3(1.053,.661,.736),.038,DULL)
+	var vent:=p+X*(w*.42 if west else -w*.56)+Z*(z-.55*pitch)+Y*(wall+.713*lift)
+	# Deep curb into the return, all five louvers clear of the slope.
+	b.block(vent-Y*.014,Vector3(1.053,.961,.736),.038,DULL)
 	for k in 5:
 		var slat:=vent+Y*(.061+.076*k)+Z*.381
 		b.beam(slat-X*.447,slat+X*.447,.115,.035,ASH)
 	b.block(vent+Y*.507,Vector3(1.18,.096,.88),.042,OX)
 
 const DULL=Color("524e40")
+# Centres follow the strap diameter. The upper straps sit within
+# the unbanded span below so the load bears in both cradles.
+const PITCH:=.586
+const SEAT:=.121+.288*cos(PI/14)
+const RISE:=sqrt(pow(.281+.286,2)-pow(PITCH*.5,2))
 func _rolls(b:B,p:Vector3,stack:=0):
 	b.block(p,Vector3(2.73,.241,1.53),.04,TAR)
 	for i in 4:
-		var a:=p-X*.875+X*i*.572+Y*.416
+		var a:=p+X*(i-1.5)*PITCH+Y*SEAT
 		b.pipe(a-Z*.576,a+Z*.576,.281,LINEN.darkened(.044*(i%3)),18)
 		b.pipe(a+Z*.56,a+Z*.59,.106,OX,10)
 		for sign_:float in [-1.,1.]:
 			b.pipe(a+Z*.34*sign_,a+Z*.34*sign_+Z*.05,.288,SLATE,14)
 	for j in [-1,1]:
-		b.beam(p+X*j*1.156-Z*.746,p+X*j*1.156+Z*.746,.131,.25,OX)
+		var chock:Vector3=p+X*j*1.204+Y*.183
+		b.beam(chock-Z*.746,chock+Z*.746,.131,.16,OX)
 	for j in stack:
-		var roll:=p-X*.591+X*j*.574+Y*.904
+		var roll:=p+X*(j-1)*PITCH+Y*(SEAT+RISE)
 		b.pipe(roll-Z*.53,roll+Z*.621,.281,LINEN.darkened(.09*(j%2)),18)
 		b.pipe(roll+Z*.613,roll+Z*.638,.098,SLATE,10)
 		for sign_:float in [-1.,1.]:
-			b.pipe(roll+Z*.39*sign_,roll+Z*.39*sign_+Z*.04,.286,COOL,14)
+			b.pipe(roll+Z*.218*sign_,roll+Z*.218*sign_+Z*.04,.286,COOL,14)
 
 const DROP:=.866
 const LINTEL:=1.108
 const GATHER:=.118
+const TAKEOFF:=.10
+const HEM_DEPTH:=.166
 
 # Work a single broad length of linen between a pair of steel guides.
 # Uneven hems, shaded folds and a pair of bearing plates give each drop
@@ -299,7 +308,7 @@ func _linen(cloth:B,a:Vector3,w:float,dye:Color,index:int):
 	var colour:=dye.darkened(.054+.055*sin(seed_))
 	var last_top:=a
 	var last_mid:=a-Y*DROP*.63
-	var last_end:=a-Y*DROP
+	var last_end:=a-Y*DROP+Z*(HEM_DEPTH-TAKEOFF)
 	for j in range(1,points+1):
 		var f:=float(j)/points
 		var tint:=colour.darkened(.043+.071*sin(2.84*j+seed_))
@@ -307,7 +316,7 @@ func _linen(cloth:B,a:Vector3,w:float,dye:Color,index:int):
 		var dip:=.5+.5*sin(seed_*.7+j*3.59)
 		var top:=a+X*(w*f)
 		var mid:=top-Y*DROP*.63+Z*(.017+.018*dip)
-		var edge:=top-Y*DROP
+		var edge:=top-Y*DROP+Z*(HEM_DEPTH-TAKEOFF)
 		cloth.quad(last_top,last_mid,mid,top,tint)
 		cloth.quad(last_mid,last_end,edge,mid,tint.darkened(.092+.05*dip))
 		if dip>.774:
@@ -315,7 +324,7 @@ func _linen(cloth:B,a:Vector3,w:float,dye:Color,index:int):
 		last_top=top
 		last_mid=mid
 		last_end=edge
-	var seam:=a-Y*DROP*.798+Z*.029
+	var seam:=a-Y*DROP*.798+Z*.047
 	cloth.beam(seam,seam+X*w,.011,.036,colour.darkened(.249))
 	for v:float in [.13,.872]:
 		var mark:=a+X*(w*v)-Y*.113+Z*.029
@@ -356,7 +365,7 @@ func _drying(b:B,w:Vector3,index:int):
 		var pivot:=X*(i*step+.122)
 		var width:=step-.244
 		var muslin:=LINEN.lerp(ASH,.11*(i*3%4))
-		_linen(wall,pivot,width,muslin,i+index*8)
+		_linen(wall,pivot+X*.025,width-.05,muslin,i+index*8)
 		spool.pipe(pivot,pivot+X*width,.098,muslin.darkened(.098),12)
 		for s:float in [0.,1.]:
 			var hub:=pivot+X*(s*width)
@@ -382,7 +391,7 @@ func _drying(b:B,w:Vector3,index:int):
 		var rail:=base+X*sign_*.214+Z*.096
 		b.beam(rail+Y*.184,rail+Y*1.083,.049,.052,trim)
 	b.pipe(lintel-X*.223,lintel,.076,SLATE)
-	var plate:=base+Y*1.292+Z*.103
+	var plate:=base+Y*1.51+Z*.103
 	b.block(plate,Vector3(1.283,.424,.06),.018,TAR)
 	Steel._stamp(b,plate+Z*.045,X*.558,Y*.116,["SORT","TURN","COURT"][index])
 	var dial:=B.new()
@@ -390,8 +399,8 @@ func _drying(b:B,w:Vector3,index:int):
 	dial.beam(Z*.039-X*.11,Z*.039+X*.11,.014,.049,DULL)
 	levels.append(Stock.paint(dial,"Guide",self,base+Z*.133))
 	drums.append(Stock.paint(spool,"Roller",self,lintel))
-	panels.append(Stock.paint(wall,"Cloth",self,lintel+Z*.055))
-	bars.append(Stock.paint(hem,"Hem",self,lintel+Z*.055))
+	panels.append(Stock.paint(wall,"Cloth",self,lintel+Z*TAKEOFF))
+	bars.append(Stock.paint(hem,"Hem",self,lintel+Z*HEM_DEPTH))
 
 func _yard_details(b:B,map):
 	# A second patch of pouring bays under the east stacks and tyre
@@ -399,7 +408,7 @@ func _yard_details(b:B,map):
 	_pad(b,Vector3(6.33,0.,-7.3),4.16,2.81,3,2,77)
 	_pad(b,Vector3(-21.43,0.,9.51),6.52,1.83,4,2,184)
 	for lane in [[Vector2(-22.3,7.3),Vector2(-22.31,9.7),Vector2(-22.05,11.19),Vector2(-20.24,12.41),Vector2(-18.1,12.73),Vector2(-14.76,12.24),Vector2(-13.44,10.38)],
-			[Vector2(-17.64,-2.52),Vector2(-18.61,.12),Vector2(-18.34,7.45),Vector2(-18.43,9.02)],
+			[Vector2(-17.64,-2.52),Vector2(-18.19,.12),Vector2(-18.17,7.45),Vector2(-18.43,9.02)],
 			[Vector2(16.85,-1.83),Vector2(19.11,-3.03),Vector2(22.87,-3.82),Vector2(23.45,-5.56)]]:
 		for side in [-.38,.38]:
 			var points:=[]
@@ -465,14 +474,17 @@ func build_site(map):
 				_vessel(b,p,1.27,2.38,RUST)
 				# The wash line enters the pulper through its service wall.
 				b.supply(p-Z*1.21+Y*.66,Vector3(p.x,.66,6.96),.102,0.,ASH)
-				b.pipe(p+Y*1.85+X*1.22,p+Y*1.85+X*1.415,.097,SLATE)
-				var hand:=p+Y*1.85+X*1.39
+				# Move the take-off around the shell. The entire handwheel
+				# clears the curved wall and stays out of the pulper apron.
+				var outward:=(X+Z*.759).normalized()
+				var hand:=p+Y*1.85+outward*1.571
+				b.pipe(p+Y*1.85+outward*1.22,hand+outward*.045,.097,SLATE)
 				b.pipe(hand,hand+Y*.175,.041,DULL)
 				b.pipe(hand+Y*.171,hand+Y*.207,.13,OX,13)
 			"press","stacks":_rolls(b,p,3 if p.x<-5. else (1 if p.x<0. else 0))
 			"water":
 				_vessel(b,p,1.64,2.36,COOL)
-				b.supply(p+Y*.68,p+Y*.68-X*3.09,.113,0.,COOL)
+				b.supply(p+Y*.68-X*3.09,p+Y*.68-X*1.608,.113,0.,COOL)
 				b.pipe(p+Y*.68-X*3.09,p-X*3.09,.128,COOL)
 				var board:=p-Z*1.12-X*2.31
 				b.block(board+Y*1.05,Vector3(.715,2.15,.243),.057,SLATE)
@@ -488,7 +500,7 @@ func build_site(map):
 	_vessel(b,Vector3(13.86,0,10.27),1.12,1.84,ASH)
 	b.fence(Vector3(19.,0.,-11.44),Vector3(28.,0.,-11.67),5)
 	b.fence(Vector3(19.,0.,-11.44),Vector3(18.47,0.,-12.72),1)
-	b.supply(Vector3(13.86,.71,10.27),Vector3(17.4,.71,10.27),.123,0.,COOL)
+	b.supply(Vector3(14.926,.71,10.27),Vector3(17.4,.71,10.27),.123,0.,COOL)
 	b.pipe(Vector3(17.4,.71,10.27),Vector3(17.4,-.03,10.27),.124,COOL)
 	fixed_surface.add_child(b.finish("BleachCourt"))
 
