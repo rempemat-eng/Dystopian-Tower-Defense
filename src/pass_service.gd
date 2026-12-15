@@ -120,7 +120,8 @@ func paint(ground):
 	beam(hut-X*.56+Y*.522+Z*.533,hut+X*.56+Y*.522+Z*.533,.149,.049,ZINC)
 	roof(hut-Z*.52+Y*1.154,Z*1.083-Y*.179,1.496,[ZINC,PATINA,CAST,RUST])
 	# Keep service paths open. Only the workshop and boiler yard need fencing.
-	for rail in RAILS:fence(_p(rail[0]),_p(rail[1]),rail[2])
+	_grate_access(m.SCENERY[12][1])
+	for rail in RAILS.slice(1):fence(_p(rail[0]),_p(rail[1]),rail[2])
 	_power(m)
 	# A parked meter van shows the width of the off-road lay-by.
 	_van(METER_BAY)
@@ -130,6 +131,21 @@ func paint(ground):
 	for color:Color in colors:ground.b.colors.append(color.srgb_to_linear())
 	ground.b.verts.append_array(verts)
 	ground.b.normals.append_array(normals)
+
+# The first fence keeps its full placement reserve, but opens onto the
+# grated pump aisle. Both jambs are fixed upright so wear cannot narrow it.
+func _grate_access(site:Vector2):
+	var start:=_p(RAILS[0][0])
+	var end:=_p(RAILS[0][1])
+	for s:float in [-1.,1.]:
+		var foot:=start.lerp(end,(site.x+s*.51-start.x)/(end.x-start.x))
+		var head:=foot+Y*.955
+		_posts[foot]=head
+		pipe(foot-Y*.089,head,.048,PATINA,8)
+		pipe(head-Y*.196,head-Y*.063,.052,BRASS,8)
+		pipe(head-Y*.037,head+Y*.008,.055,ZINC,8)
+		if s<0.:fence(start,foot,2)
+		else:fence(foot,end,2)
 
 static func _p(v:Vector2,y:=0.)->Vector3:
 	return Vector3(v.x,y,v.y)

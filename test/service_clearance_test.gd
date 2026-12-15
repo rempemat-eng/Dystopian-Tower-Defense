@@ -297,17 +297,37 @@ func _sleeves(map:Map):
 		check(margin>1.45 and is_finite(margin),"Both valve collars stay off the shoulder, %.3f m"%margin)
 	terrain.free()
 
+func _grate_access(map:Map):
+	var site:Vector2=map.SCENERY[12][1]
+	var fence:=PassMeter.new()
+	fence._grate_access(site)
+	var jambs:=0
+	var clear:=true
+	for foot:Vector3 in fence._posts:
+		if absf(foot.x-site.x)<.54:jambs+=1
+	for i in range(0,fence.verts.size(),3):
+		var low:=INF
+		var high:=-INF
+		for j in 3:
+			var x:=fence.verts[i+j].x-site.x
+			low=minf(low,x)
+			high=maxf(high,x)
+		if low<.45 and high>-.45:clear=false
+	check(jambs==2 and clear,"No mesh or post intrudes into the 90 cm entrance to the pump grate")
+	check(not map.buildable(site+Vector2(0,1.66)),"Grate access stays clear of crew platforms")
+
 func _corner(map:Map):
 	var field:=preload("res://src/terrain.gd").new()
 	var steel:=PassMeter.new()
 	steel.paint(field)
 	_access(map,steel.verts)
+	_grate_access(map)
 	_sleeves(map)
 	_pass_feeder(map,steel)
 	_bays(map,steel.parked)
 	var stock:=0
 	for rail in Service.RAILS:stock+=rail[2]+1
-	check(steel._posts.size()==stock-2,"One terminal per return at the repair yard and boiler corner")
+	check(steel._posts.size()==stock-2+1,"Two shared yard corners and a split at the grate")
 	var pad:Vector2=map.sites[9]
 	var spacing:=INF
 	for v:Vector3 in steel.verts:
