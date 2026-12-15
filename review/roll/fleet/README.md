@@ -8,7 +8,7 @@ The first two rows cover the nine campaign jobs. The bottom row starts with the 
 
 The running campaign, title and guide now share the vehicle stock. Dry Road still has exclusive use of the Breaker, Road boss and Last draw. Four shared jobs keep the same traffic roles and lengths. The other nine retain their local rules. The three regular paint issues share geometry within a job. The loose and loaded wrecks are hard to tell apart in this plate because it hides the cable, marks and HUD.
 
-The wheel test caught front hubs steering away from bends. The linkage test caught the tipper and gate panels turning into the frames. Steering now follows the road bearing and those hinges open to the free side of the mount. The wheel, spring and hinge clocks stop together on pause.
+The wheel test caught front hubs steering away from bends. The linkage test caught the final machines’ shields swinging into their diagonal braces. Steering now follows the road bearing and those hinges open to the free side of the mount. The wheel, spring and hinge clocks stop together on pause.
 
 ## Repeat the inspection
 
@@ -20,3 +20,21 @@ godot --headless -s test/line_fleet_test.gd
 ```
 
 The framing test checks projected vertices before taking either photograph. The first run caught a clipped Toll collector. Enlarging the inspection crop kept the game camera and vehicle scale intact.
+
+## Load and mounting inspection
+
+The two sides of each model are shot with the in-game camera and shader on a matte floor. Each view is framed separately for close inspection. Use the road plate above to compare physical sizes. The Tender has its pods folded, the Glider sits above the floor and the final machines display their side plates.
+
+| Job | What to look for |
+|---|---|
+| [Buggy](Buggy.png) | Driver behind louvres, canopy posts, folded caution lid behind the seat |
+| [Glider](Glider.png) | Seat suspended between stays, pilot below the sail, rear cage |
+| [Lime tipper](LimeTipper.png) | Rolled cover on the hopper rim and steps under the cab |
+| [Recovery flatbed](Recovery.png) | Cab guard, amber lamps and hinges on the loading rails |
+| [Tender](Tender.png) | Strapped cans, rub rail, side flotation and stern drive |
+| [Toll collector](TollCollector.png) | Tank bands, rear access ladder and front plate |
+| [Kiln rake](KilnRake.png) | Bucket cheeks pinned to two lifting arms and twin stacks over the tracks |
+| [Rail jack](RailJack.png) | Boom, sheaves, suspended magnet above its cradle and stowed shoes |
+| [Gate tug](GateTug.png) | Capstans, cab light, stern ladder and tyre fenders |
+
+Run `godot --audio-driver Dummy -s test/dry_road/local_proof.gd -- /tmp/quarters` to generate these nine pairs.

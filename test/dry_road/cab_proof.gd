@@ -22,13 +22,14 @@ func _aim(pivot:Vector3,lens:float,degrees:float):
 	cam.near=.1
 	cam.far=16.
 
-func _angle(job:String,drive:Fleet.Drive):
-	drive.rotation.y=deg_to_rad(19. if job=="train" else 29.)
+func _angle(job:String,drive:Fleet.Drive,offset:=0.):
+	drive.rotation.y=deg_to_rad(19. if job=="train" else 29.)+offset
 	_aim(Vector3.ZERO,5.,35.)
 	var inverse:=bench.stage_camera.global_transform.affine_inverse()
 	var lo:=Vector2.INF
 	var hi:=-Vector2.INF
 	for part:MeshInstance3D in drive.find_children("*","MeshInstance3D",true,false):
+		if not part.visible:continue
 		var mesh=part.mesh.surface_get_arrays(0)
 		for v:Vector3 in (inverse*part.global_transform)*mesh[Mesh.ARRAY_VERTEX]:
 			var q:=Vector2(v.x,v.y)
