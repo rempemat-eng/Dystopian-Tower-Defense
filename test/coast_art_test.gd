@@ -274,6 +274,16 @@ func _walks(coast:Coast):
 				hit=Geometry3D.segment_intersects_triangle(a,b,obstacles[i],obstacles[i+1],obstacles[i+2])
 				if hit!=null:break
 			_check(hit==null,"Clear catwalk "+str(path)+" at "+str(offset)+", obstruction "+str(hit))
+	# The lamps on the old sea wall sit below the handrails. Check
+	# their actual lit caps against both catwalks crossing that wall.
+	var lamps:PackedVector3Array=coast.get_node("WorkLights").mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	for walk in coast.map.rules.WALKS:
+		var gap:=INF
+		for p in lamps:
+			if p.y<.27 or p.y>.45:continue
+			var q:=Vector2(p.x,p.z)
+			gap=minf(gap,q.distance_to(Geometry2D.get_closest_point_to_segment(q,walk[0],walk[1])))
+		_check(gap>.51,"Quay light clear of catwalk and steps, margin "+str(gap))
 	# Transparent edge vertices must agree across both faces of each
 	# worklight. A hard triangle appeared over the harbour during a sweep.
 	for lamp in coast.works.lamps:

@@ -502,6 +502,14 @@ func _walkways()->Array:
 	return [[Vector2(-6.85,-15.38),Vector2(3.648,-15.38)],
 			[Vector2(-14.02,15.17),Vector2(1.51,15.17)]]+map.rules.WALKS
 
+func _quay_light(uv:Vector2)->bool:
+	# Two catwalks cross the old sea wall. Low bollards here would
+	# emerge through the rail beam or the tread at the north stair.
+	for walk in map.rules.WALKS:
+		var foot:=Geometry2D.get_closest_point_to_segment(uv,walk[0],walk[1])
+		if uv.distance_squared_to(foot)<.69*.69:return false
+	return true
+
 func _coffers():
 	# Keep the old armoured quays irregular, with a dry west approach
 	# continuing past the frame and an open tide inlet below the depot.
@@ -521,7 +529,7 @@ func _coffers():
 			var length:=a.distance_to(z)/count
 			b.box(p,Vector3(length,.716,.268),INK if j%5 else STEEL,heading)
 			b.box(p+Y*.376,Vector3(length,.056,.286),STEEL,heading)
-			if j%9==3:
+			if j%9==3 and _quay_light(uv):
 				b.pipe(p+Y*.463,p+Y*.638,.104,INK)
 				glow.pipe(p+Y*.629,p+Y*.73,.099,AMBER)
 			if rng.randf()<.73:
