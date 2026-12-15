@@ -5,10 +5,10 @@ const Signals:=preload("res://src/boss_signals.gd")
 const Recovery:=preload("res://src/rules/recovery.gd")
 const WARNINGS:={
 	"spill":"SPILL ON BOSS    /    +%d PLATES",
-	"ram":"TOLL COLLECTOR    /    RAM IN",
-	"rake":"KILN RAKE    /    DUST IN",
-	"jack":"RAIL JACK    /    LIFT IN",
-	"tug":"GATE TUG    /    FLOOD IN",
+	"ram":"TOLL COLLECTOR    /    "+Signals.WARNINGS.ram,
+	"rake":Signals.NAMES.rake+"    /    "+Signals.WARNINGS.rake,
+	"jack":Signals.NAMES.jack+"    /    "+Signals.WARNINGS.jack,
+	"tug":Signals.NAMES.tug+"    /    "+Signals.WARNINGS.tug,
 	"hook":"PICKER    /    COLLECT BEFORE TOW",
 	"weld":"FLATBED    /    REBUILD IN",
 }

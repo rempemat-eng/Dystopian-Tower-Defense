@@ -1,208 +1,251 @@
-# Dustline · 1.3 STUDY
+# Dustline · Main 06 · v1.3-rc1
 
-**Play now opens at 165%.** Look at the two Runners under the crossing on the Pass. At 1080p you can see the lean of the riders, a bright rim at each end, the raised deck of the Ratchet and the sandbags around the Stovepipe. Press **Home** or **0** to fit the board. Click the percentage to switch between Fit and Play.
+The waterworks union needs one uninterrupted draw to prime the coastal pumps before the tide turns. The inland Haul Board has signed orders and empty cisterns. Both crews need the same main before daybreak.
 
-The closer view costs peripheral vision. On the Works in particular, the two outer approaches no longer fit at once. Use the edge calls, drag with the middle button or scroll with two fingers. Practice runs temporarily show the whole road. Each stop has its own starting centre. Roads, build rules, prices, ranges, vehicle spacing, waves, challenges and saves are unchanged.
+[Controls and Mac test](README.md) · [Original design](review/v1.3/roster/README.md) · [Art bible](review/v1.3/Art-Bible.pdf) · [Balance ledger](review/v1.3/rc/Balance.md) · [1,101 wave records](review/v1.3/rc/Balance.csv) · [Frame measurements](review/v1.3/rc/Frames.csv)
 
-The [art bible](review/v1.3/Art-Bible.pdf) and [release checklist](review/v1.3/README.md) now require two separate judgments. Can you read the rig and the load in traffic? Do their materials, edges and markings still hold up beside the scenery at 300%?
+The four routes, ten crews, thirteen Board vehicles and Ledger interface run in Godot 4.7.2. The campaign has forty named waves, three difficulty modes, four challenge orders, shift assignments and five optional workshop fittings. This report covers the release tag. Future contracts have their own records.
 
-This untagged build retains the six existing towers for comparison. Tower design has reopened. The [roster concept](review/v1.3/roster/README.md) is separate from the game.
+![First shift · Ledger title](review/v1.3/rc/Title.png)
 
-## The same late waves at Fit
+## Two revised posts
 
-These pairs use identical Standard orders, simulation tick, 100% camera, 100% UI and High preset at **1920 × 1080**. The left images match [1.2.1](https://github.com/rempemat-eng/Dystopian-Tower-Defense/blob/v1.2.1-rc1/REVIEW.md) byte for byte. The right images come from exported 1.3 game data rendered in Godot on Linux. All 124 records match on class, ID, projected position, tower level and burrow state.
+**Standpipe A · Open stand.** The foreground stays open so you can follow the feed from the main to the pale nozzle. The wheel and white gauge sit against the dark riser. The shielded seat gave the operator cover but hid the elbow and made the monitor look like another cab.
 
-### Deadwater Pass
+**Road comb A · Verge shed.** The roof is fixed. The orange reel moves. A spare length sits alongside the strip that crosses the road. The trailer had two competing sets of circles and looked like a vehicle waiting to pull out. The in-game strip follows the actual lane, updates its remaining sections and returns to the shed.
 
-**Breaker yard · wave 8 · Tow.** The late sun picks out the valve house, cable spans and steel above the crossing. The water main reads best here. The open ground keeps the east return leg clear. The tiny cable, health ticks and diagonal box paint still compete where the roads meet.
+![Both choices at the same scale · left in service, right set aside](review/v1.3/rc/Alternatives.png)
 
-| 1.2.1 | 1.3 |
-|---|---|
-| ![Old Deadwater Pass](review/Pass121.png) | ![Deadwater Pass at fit](review/v1.3/live/Pass.png) |
+## From the study to a running shift
 
-### Limekiln Cut
+Read the right column first. Each row pairs the original Blender view with a native 3840 × 2160 Medium crop at 300% and a native 1920 × 1080 crop at the 165% Play camera. Each crew appears as issued and with both final fittings. The sites are staged on Deadwater for comparison with the HUD hidden. They include transferred crews. The scale figure stays on the study sheet. The plates preserve source pixels, so use the original image to judge lettering.
 
-**Night freight · wave 9 · Lift.** Blue slate, powdered shoulders, repair sheds and warm kiln mouths frame the scale. The roofs on the queue stand out better than the little bikes on the dark straight. The abandoned ledge beside the settling tank now has loose stone, a dark seam and a broken crest. At Fit the brightest faces still read as broad wedges.
+All fifty models include the intermediate refits. [The bake](tools/crews/README.md) combines fixed parts, preserves working joints and stores eight-ray local occlusion at the vertices. The live shader adds map light, enamel, directional wear and small surface normals. The distant mesh drops fine wire, small lettering and curve segments. This saves geometry while the road, HUD and survey marks keep the display resolution. There is no dither or enlarged low-resolution world.
 
-| 1.2.1 | 1.3 |
-|---|---|
-| ![Old Limekiln Cut](review/Cut121.png) | ![Limekiln Cut at fit](review/v1.3/live/Cut.png) |
+The offline image still has richer light, deeper contact shade and cleaner cables. At Play, crews are read by the working head, deck, tank or line reel. You cannot read every stencil or reliably distinguish every branch by fittings alone. The Shift Register and selection card keep the exact issue visible.
 
-### Salt Exchange
+### 01 · Ratchet
 
-**No free track · wave 10 · Points.** Straight rails and squared-off brine pans belong to the works. The salt has grown back over their lips unevenly. The numbered timber docks replace round pads and preserve their build sites. The east loop is the busiest part of this release. Bright roofs help distinguish the occupied docks, but overlapping wings and trucks can still hide a cab.
+**Double clutch** — Carry full cadence to the next cab in the same queue. **Split shift** — A second crew takes a different target, Gliders first.
 
-| 1.2.1 | 1.3 |
-|---|---|
-| ![Old Salt Exchange](review/Exchange121.png) | ![Salt Exchange at fit](review/v1.3/live/Exchange.png) |
+![Ratchet · study, close camera and Play](review/v1.3/rc/Crew01.png)
 
-### Low Tide Works
+### 02 · Pitch pot
 
-**Green water · wave 9 · Lock.** Wet iron, green water and overcast light make the change from dry country clear. Look for the short pipe connections and the broken edge beside the tidal wall. The road over the intake stays readable, as the queue passes beneath it. The two rigs near the west bend can pass for pump equipment at a glance.
+**Backdraught** — Alternate sweeps. A burn spreads once on contact in a jam. **Clean break** — Stop at the first wreck. A Bowser dying in the jet leaves clean cargo.
 
-| 1.2.1 | 1.3 |
-|---|---|
-| ![Old Low Tide Works](review/Works121.png) | ![Low Tide Works at fit](review/v1.3/live/Works.png) |
+![Pitch pot · study, close camera and Play](review/v1.3/rc/Crew02.png)
 
-## The new opening distance
+### 03 · Stovepipe
 
-Left is [the 1.3 draft](https://github.com/rempemat-eng/Dystopian-Tower-Defense/tree/966540a/review/v1.3/live) at the former starting distance. Right is the new default on the same tick, with the same orders and graphics settings. This is a fresh camera projection. A metre of road occupies 65% more screen width. The existing 12% tower and 7% vehicle height allowances now last through Play and taper away by 250%. The Runner alone also gains 32% in all three dimensions. Both wheels, rolling circumference and rider scale together inside its existing lane allowance.
+**Aftershock** — A second blast follows the tail of a stopped queue. **Sounding line** — Expose a buried Auger at an open cut in place of a blast.
 
-### Deadwater Pass · tick 3,780
+![Stovepipe · study, close camera and Play](review/v1.3/rc/Crew03.png)
 
-Follow the outgoing pair of bikes. The rig on the east side of the junction has its own deck, ladder and repair number. The pumpjack and paired tanks share the same weathered steel as the crew truck.
+### 04 · Long sight
 
-| Draft · 100% | Study · 165% |
-|---|---|
-| ![Draft Deadwater Pass](review/v1.3/live/BeforePass.png) | ![Play Deadwater Pass](review/v1.3/live/Pass-Play.png) |
+**Still hand** — Full focus pins a heavy or strips an extra boss plate. **Through ticket** — At full focus also hit the next vehicle on the sight line.
 
-### Limekiln Cut · tick 2,715
+![Long sight · study, close camera and Play](review/v1.3/rc/Crew04.png)
 
-The tower to the left of the weighbridge has a different silhouette from the loaded hopper. Follow the riders along the soft shoulder. The dark wheel at the back of a bike is the first detail to go.
+### 05 · Bottle rack
 
-| Draft · 100% | Study · 165% |
-|---|---|
-| ![Draft Limekiln Cut](review/v1.3/live/BeforeCut.png) | ![Play Limekiln Cut](review/v1.3/live/Cut-Play.png) |
+**Freight order** — Reserve the top row for a second heavy in reach. **Last notice** — Interrupt one final machine’s warning each wave.
 
-### Salt Exchange · tick 4,470
+![Bottle rack · study, close camera and Play](review/v1.3/rc/Crew05.png)
 
-Check the near side of the rail line. The empty numbered timbers and the feet of the occupied rigs separate at this distance. Several Glider wings still cross the roofs of the upper queue.
+### 06 · Cloudburst
 
-| Draft · 100% | Study · 165% |
-|---|---|
-| ![Draft Salt Exchange](review/v1.3/live/BeforeExchange.png) | ![Play Salt Exchange](review/v1.3/live/Exchange-Play.png) |
+**Second ceiling** — Leave a burst for the next Glider through the same patch of sky. **Low pass** — Track shoulder riders when the sky is empty. Wings take priority.
 
-### Low Tide Works · tick 3,615
+![Cloudburst · study, close camera and Play](review/v1.3/rc/Crew06.png)
 
-Compare the searchlight beside the overpass with the standpipes on the tanks. P04 has vents, glazing and worn roof sheets. The biggest cost of this framing is the west bend, where the alert shares space with the first two rigs.
+### 07 · Road comb
 
-| Draft · 100% | Study · 165% |
-|---|---|
-| ![Draft Low Tide Works](review/v1.3/live/BeforeWorks.png) | ![Play Low Tide Works](review/v1.3/live/Works-Play.png) |
+**Both verges** — Catch passing riders too. Force them to queue beyond the strip. **Axle stop** — Hold for a heavy and spend the whole strip to cancel its next shunt.
 
-## Sharpness at two distances
+![Road comb · study, close camera and Play](review/v1.3/rc/Crew07.png)
 
-Each of the next four sheets has four rows. Compare High with Low at the default **165%**, then repeat at **300%**. The left sample is **100% of the captured pixels**. The right is **200%** by exact pixel duplication. Open a sheet at actual size. All 32 rectangles were checked against the originals, including every copy of every source pixel.
+### 08 · Tow hook
 
-| Stop | What survives | What still falls away |
+**Run back** — Pull a light vehicle into open road. Hold it if blocked. **Right of way** — Reel during a hold. Bank a Picker’s load before the hook closes.
+
+![Tow hook · study, close camera and Play](review/v1.3/rc/Crew08.png)
+
+### 09 · Standpipe
+
+**Return main** — A surge sends a second pulse back through the same stretch. **Washdown** — Clear dust and cool wrecks. A surge shields a loose load from one crush.
+
+![Standpipe · study, close camera and Play](review/v1.3/rc/Crew09.png)
+
+### 10 · Night watch
+
+**Cross light** — Track air and road together. Reveal Augers at inspection cuts. **Roll call** — Pass the mark to the next crew. A hit on a marked Picker frees its load.
+
+![Night watch · study, close camera and Play](review/v1.3/rc/Crew10.png)
+
+## The working roads
+
+The Play frames below come from the busiest six-second windows of the Standard replays. Fit and 300% show the same simulation ticks. Fit is for planning. Play crops the edges of the site and keeps direction markers for traffic, claims and leaks.
+
+| Stop | What the approved route became | What changes in play |
 |---|---|---|
-| Pass | Brass line, tanker straps and the raised work deck | The winch line can vanish where it crosses the teal pipe or traffic. Rivets resolve as flecks. |
-| Cut | Hazard kerb, helmet, long bed and cab | Spokes and rear luggage merge in shade. At Low, chalk has less relief against the bodies. |
-| Exchange | Distinct loads, pad numbers and cool shadow under the gantry | Fine wire and the edges of salt and pale paint compete in full glare. Wings can hide a roof. |
-| Works | Bridge lip, chassis, tank bands and the pipe returns | The dark wheel against wet asphalt and tiny white fleet numbers are the weak points. |
+| Deadwater Pass | The old figure eight gives way to a highway scale, canyon shelf and reservoir meter. Tankers circle the kilns to avoid turning on the narrow bank, then cross the inbound road again on the way to the town depot. | Both visits share one wreck and one claim. The next queue waits for the trailer to clear. The meter issues a ticket. Only the depot costs water. |
+| Limekiln Cut | The west adit and east railhead feed a level weighbridge. A short kiln turn and a wider bend around the loading yard replace the parallel switchbacks. A recovery bay sits off the descent. | Riders file through the scale with the trucks. An arriving tow holds the other grade. Aim the fan before dispatch to clear the dust where the queues meet. |
+| Salt Exchange | The western lease sends loads to the east assay lab, back to the west manifest siding, then southeast to Main 06. Dry gantry slabs and two buffer-ended sidings replace the disconnected rails. | The northbound shunter meets the three gates in reverse order. Eleven pads limit coverage. Bank a wreck with the crane or leave it to hold the queue. |
+| Low Tide Works | The quay road passes the screens, runs under Bank 2’s straight flyover and follows the south bund past the outfall. The dry return climbs over the wet road to a level depot apron. | The pump dries one bank for 16 seconds. Tenders can bypass a queue below while tows cross above. The approved 348 m profile uses two 140 m ramps, a 68 m deck (18 + 32 + 18 m), 7.2 m rise and 5.4 m clearance. The game compresses it to 35.68 units toe to toe, with an 11.64-unit deck and 2.48-unit rise. |
 
-![Deadwater Pass at 165 and 300 percent, High and Low, original and double pixels](review/v1.3/live/SharpPass.png)
+### 01 · Deadwater Pass
 
-![Limekiln Cut at 165 and 300 percent, High and Low, original and double pixels](review/v1.3/live/SharpCut.png)
+The meter, yellow junction box and dusty service loop explain the second crossing. A rust-red crew can still disappear beside the tank yard at Fit.
 
-![Salt Exchange at 165 and 300 percent, High and Low, original and double pixels](review/v1.3/live/SharpExchange.png)
+![Deadwater Pass · Play, Medium](review/v1.3/rc/PassPlay.png)
 
-![Low Tide Works at 165 and 300 percent, High and Low, original and double pixels](review/v1.3/live/SharpWorks.png)
+[Same frame at Fit](review/v1.3/rc/PassFit.png) · [300% close camera](review/v1.3/rc/PassNear.png)
 
-### At the old distance
+### 02 · Limekiln Cut
 
-These four crops hold Fit constant across releases. Every source pixel occupies one image pixel.
+Cool benches separate the two descents. The chalk veil belongs to the tipper. The weighbridge is still the hardest place to read an overlapping queue and a contested hook.
 
-![Four matched late waves at native pixels](review/v1.3/live/Crops.png)
+![Limekiln Cut · Play, Medium](review/v1.3/rc/CutPlay.png)
 
-### Ground and structures
+[Same frame at Fit](review/v1.3/rc/CutFit.png) · [300% close camera](review/v1.3/rc/CutNear.png)
 
-A missing stone, a slumped lip and a band of damp silt interrupt the reservoir bank. In the yard, separate wheel passes cross, deepen, run out and resume. The cables sag by span. Verges, chipped road edges, patches, vegetation, fencing and pipe repairs vary along their runs. Randomness is seeded so a pause or reload leaves the work site alone. The shoreline is art. The original reservoir boundary still controls placement.
+### 03 · Salt Exchange
 
-On the Pass, a dark raised rectangle was part of the old depot mesh. I removed the slab and replaced it with individual piers, stairs, a catwalk and a roof over the handover point. The wind pumps have pitched sails and the pumpjack has a moving bridle. The two furnaces and the filter beds have separate traces of soot, runoff and repair.
+Pale salt, pink cells and the dark causeway separate the road from pad numbers. At Fit a parked gantry and the crane compete for attention.
 
-The Cut has a conveyor, hopper, kiln doors, transfer shed and rail carts. At the Exchange the old silhouettes gave way to a glazed cab, lifting tackle, revised wagons, overhead tanks, sluices and repair stacks. On the Works the pump halls, filter tanks, intake, gate frames and grated walkways carry waterworks numbers. The four boundaries use eroded sandstone, chalk benches, fractured salt and tide-stained stone respectively. The larger strata and repeated shed fittings are still visibly built from related shapes.
+![Salt Exchange · Play, Medium](review/v1.3/rc/ExchangePlay.png)
 
-![Bank, delivery tracks and the main at 300% zoom, native pixels](review/v1.3/live/Ground.png)
+[Same frame at Fit](review/v1.3/rc/ExchangeFit.png) · [300% close camera](review/v1.3/rc/ExchangeNear.png)
 
-### Indicator choice
+### 04 · Low Tide Works
 
-The [Deadwater study](review/v1.3/README.md) compares three treatments on **one staged frame**. A leaves space above the cab for the target chevron, and its ground paint disappears behind the legs of the selected structure. The pressure dial (B) repeats the circular pedestal motif. The depth staff (C) is hard to assign to the right vehicle in a tight line. I chose **A, survey corners**.
+Wet green banks, dry deck and white gate lights separate the levels. Traffic beneath the span has the shortest readable window. The bridge represents a full civil profile on a compressed board.
 
-![Three alternatives on the same Deadwater scene](review/v1.3/Indicators.png)
+![Low Tide Works · Play, Medium](review/v1.3/rc/WorksPlay.png)
 
-In the live build the corners sit on the ground. Short dashes track projected range. The priority stencil attaches to a side of the rig with room for it. **1ST, LAST, MAX and MIN** stand for first, last, strongest and weakest. A specialist can show its current job. The Axle counter shows its count. A small chevron marks the selected tower’s target.
+[Same frame at Fit](review/v1.3/rc/WorksFit.png) · [300% close camera](review/v1.3/rc/WorksNear.png)
 
-Five ticks appear on damage, inspection or targeting. Final threats get ten ticks. In a crowd, the target and hovered vehicle get space first. Routine readings can disappear when no local space is available. The brass delay mark and salvage nut have separate jobs. Colour-blind mode uses heavier strokes and shape cues. Edge calls keep their click targets.
+### Survey against the built scenery
 
-![Selection in the release at fit and at 300%, native pixels](review/v1.3/live/Survey.png)
+The external survey sampled 10,736 ground positions at 0.057 m intervals and 8,074 flight positions along both approaches per map. It compared simplified hulls of rendered models against sampled terrain and scenery triangles, ignoring weather, light pools and moving trains. The final pass found no contacts on the sampled boss, tanker, bike, Glider, loose wreck or full-swing tow paths, including the Tender diversion on the Works. This is a static survey. It does not cover every animation, suspension bounce, traffic-to-traffic overlap or intermediate turn.
 
-### Towers
+- On the Pass, a snag stood in the lane and a service cable grazed a wing. We removed the snag, re-routed the cable, cut back brush and exposed branches, allowed for gate hinges and shifted the east cliff outward. The legal footprint extends another quarter metre on each side.
+- On the Cut, the scale lamps sat inside the hitch envelope. Moving the first pair out exposed a clash with a crew site. The lamp on that side now sits midway down the beam. The launch winch, switch house motor and windsock own their ground.
+- At Salt, an exit post conflicted with a wing and a parked vehicle crowded the works. The exit markers moved along the causeway and a spare parking bay now stays clear.
+- At the Works, the keeper's culvert railing projected into the road. The crossing is now flush, the eastern gate and pump feeds sit back, and crew reservations include the quay rails. The deck taking returning Gliders stands above the guardrail, with a ladder. Presentational axle offsets follow both ramp toes without changing travel times. The outside runner of a towed wreck pivots inboard when the line comes under tension.
+- On all stops, chevrons have reserved footings, flush Spillway covers allow an outer tyre to cross, and crew steps and streamers clear the wings.
 
-All six rows show the stock rig, then levels two and three down each branch. The Ratchet uses an open watch deck, Spark gap a transformer skid, Stovepipe a sandbagged work area, Tow hook a recovery chassis, Burning glass a braced mast and Axle counter a trackside signal. Railings, supports, ladders, machinery and repair plates carry the changes. The upgrade differences on Spark gap are the first to disappear at fit.
+A 0.25 m placement grid found 4,661 free centres on the Pass, 4,031 at the Cut and 3,779 at the Works. The nearest sampled solid detail 0.41–1.75 m above ground was 0.76, 0.78 and 0.78 m away respectively. Salt uses 11 fixed pads. The automated built-clearance suite checks the 59 authored sites against actual mesh vertices, both flight approaches, marked utilities, the tow at 31 offsets and the ramp toes.
 
-![All thirty tower models, both branches and every capstone](review/v1.3/live/Towers.png)
+### Haul Board dispatch register
 
-### Traffic and final threats
+The diagonal orange and bone ticket identifies a Board vehicle. The old valve seal survives on inherited panels and fittings. Portraits and traffic use the same geometry. All thirteen machines stay inside their previous triangle and surface budgets.
 
-The Runner has a rider and daylight around the wheels. The pickup bed, water tank and recovery rig each carry their weight differently. The four large machines at the bottom serve a pipeline, quarry, rail yard and harbour. The Rail jack and Gate tug still have quite square chassis. The Bowser’s worn band stretches slightly where the tank curves.
-
-These two gallery sheets use the live meshes under a common studio light. Each row has its own magnification. Judge size against the road in the four pairs above. The [original close study](review/v1.3/Emplacements.png) used staged Cycles renders. The playable rigs use real-time geometry, surface grain and contact shading. Fine wire mesh and shallow dents lose definition in motion. No commercial model packs were used.
-
-![Nine regular and local vehicles and all four bosses](review/v1.3/live/Vehicles.png)
-
-### Compare the moving models with the sheet
-
-Here are five classes in two real queues each, beside the same model at gallery size. The Bowser’s pale band and the Buggy’s blue bed survive the traffic. The Runner reads best side-on, where light passes between the two tyres. At an angle the rear wheel can merge with its shadow. These stills establish scale and contrast. They cannot establish how quickly a new player will recognise a moving convoy.
-
-![Five vehicle classes in two play views each and in detail](review/v1.3/live/PlayScale.png)
-
-## Screen and effects audit
-
-The split drop, painted water band, works numbers and Barlow Condensed survive the change. The steel HUD, controls and menu layout stay in place. The title convoy and field guide use the new machines. The route retains four bands of distinct light and the ending keeps its warm sky. The guide example uses a temporary partially discovered profile.
-
-| Title | Route | Field guide |
-|---|---|---|
-| ![Depot convoy](review/v1.3/live/Title.png) | ![Four lights along the main](review/v1.3/live/Route.png) | ![Bowser entry](review/v1.3/live/Guide.png) |
-
-### Seven screens at 3840 × 2160
-
-The guide draws individual 3D portraits at their displayed pixel sizes. The title uses a native multisampled viewport. The route and ending use drawn geometry. Barlow text and the indicators draw in the display canvas. The seven samples below preserve 6,535,840 original pixels. The ending and result follow a Standard victory on the Works. The radio scene deliberately keeps its warmer light. The small distant architecture in the route vignettes is still more graphic than the playable sites.
-
-![Title, guide, route, ending, victory, settings and live HUD at 4K](review/v1.3/live/Interface.png)
-
-| Art bible check | Judgment at play scale |
+| Machine | What to watch |
 |---|---|
-| Flat primitives and repeated ground | The broken asphalt and mixed wear help. Some large breaks in the limestone and salt crust still show planar edges at 300%. |
-| Identical pedestal towers | The scaffolds and recovery chassis read differently. The repeated geometry at Salt is a gameplay constraint. |
-| Candy paint and unrelated asset packs | The same surface treatment runs across sites and machines. The kiln lights and hazard paint are still the loudest warm marks. |
-| Glossy controls and oversized labels | The steel controls stayed flat. The white collars, target brackets and boxed priority are gone. The time-critical tide warning remains prominent. |
-| Stock effects and thick outlines | Sparks, smoke, cables and short contact flashes follow the models. There is no uniform silhouette stroke. The Spillway still has a visible boundary so its area can be judged. |
-| Scatter and visual hierarchy | Pipework and tools cluster around service sites. The road is easier to trace than the towers are to count. Deadwater tells the waterworks story most clearly. |
+| Runner | The trail bike carries signed orders in a red pouch over the knobbly rear tyre. |
+| Buggy | A hinged striped tailboard rises on the first jam from wave three and folds flat after braking. |
+| Bowser | A brass meter and reel catch mark the salvageable fittings on the tanker. |
+| Picker | A bright pulley pin and sprung latch pick out the working end of the recovery line. |
+| Glider | A patched wing carries duplicate orders. Ridge marshals or tow trailers mark takeoff, with an off-road pennant at touchdown. |
+| Auger | Track guides and amber lamps mark both gallery mouths. Exposing a crawler to fire leaves the surface wreck intact until the tracks emerge. |
+| Lime tipper | A split cover exposes the stone and chalk collects beneath the tail latch. |
+| Recovery flatbed | The same patrol cab sheds its slide and keeps its damage, traffic slot and delay debt. The recovered tray appears at the west rack. |
+| Amphibious tender | A guarded stern drive and chipped floats show how the launch tractor gets past a flood queue. |
+| Toll collector | Four stowed inspection doors hinge down on the first crush. Further wrecks cannot refill the rack. Drought plates are independent. |
+| Kiln rake | The polished blade and twin soot stacks announce a purge at the two fixed baghouse vents. |
+| Rail jack | The carrier stops for a loose load 1.65–3.1 m ahead. An intervening truck or closed barrier cancels the lift. Eight panels unfold once. |
+| Gate tug | An amber dispatch mast calls the coast. A matching receiver acknowledges the surge and winding drums follow the actual outfall level. |
 
-## Presets and performance
+Two compressed actions remain. The return rack records a successful slide transfer without animating the yard crew carrying it back. Gallery traffic keeps its queue slot at the exit to avoid intersecting a convoy. Underground tracks cannot shunt surface vehicles.
 
-I dropped the world pixel dither. It made the fine lines in roofs and wire look like moving grit. Every preset uses one world pixel per display pixel inside the 16:9 play area. Camera zoom changes the orthographic projection. Colour and depth caches are valid only at their exact native pose and resolution. A pan, a zoom or a resize invalidates them. There is no softened reconstruction pass. Low and Medium use 2× geometry multisampling. High uses 4×. The grade samples the native image once.
+## One Ledger
 
-The original 512-square wear texture is now 2048 square with a full mip chain. Oblique grain uses anisotropic filtering and a −0.125 mip bias on static scenery. Moving parts use neutral bias to reduce crawl. Wires, tyre spokes, mesh and tiny stencils still cover fractional pixels at some angles. Dust, rain and shade can reduce their contrast. Zooming into a captured PNG cannot recover that detail. Zooming the in-game camera redraws the geometry.
+Dispatch numbers, stamped steel, Barlow Condensed, a single seal and small vehicle silhouettes carry from title to dock. The top bar shows the approaching mix. The pressure cue, map order and reserve sit in fixed places. The marks under the crews are survey paint. Priority stays on the selected crew. The three scale settings preserve the same control order.
 
-Low reads one surface texture and keeps local contact shadows. Medium crosses two scales of wear. High also perturbs surface normals and casts directional shadows. The existing automatic step-down remains available.
+The four stops issue five, seven, nine and ten crews respectively. Choose five on the first two stops and six on the last two. Clear the issuing stop and destination to transfer a later crew back. A Ratchet takes the gate shift even when omitted from the dock. The dock controls which crews you may buy. Spark gap, Burning glass and Axle counter have left the roster.
 
-![Low, Medium and High at every stop, native pixels](review/v1.3/live/Presets.png)
+Stars open fittings at two, four, six, eight and ten. A separate local challenge follows each regular clear. Recover 24 loads by hand at the Pass, hold one fan heading at the Cut, work without Salt pad 02 or go without a pump at the Works. The register changes the next dispatch. Continue preserves the crew at the checkpoint.
 
-**Mean milliseconds per frame, 1.2.1 → 1.3.** Lower is faster. [Detailed measurements](review/v1.3/live/Frames.csv) include the median, 95th percentile, worst frame, draw calls and primitive counts. The [frame log](review/v1.3/live/FrameLog.csv) contains all 2,880 intervals.
+Save format 7 keeps compatible discoveries, settings, records and prior wins by stop ID. Pre-1.3 results carry a legacy mark. The first migration preserves the old profile in a versioned backup. The new road coordinates and crew IDs invalidate old in-progress layouts, so those checkpoints retire with a notice and the drills reopen.
 
-| Stop | High | Medium | Low |
-|---|---:|---:|---:|
-| Deadwater Pass | 126.89 → 294.05 | 35.51 → 63.55 | 32.50 → 58.92 |
-| Limekiln Cut | 139.15 → 245.80 | 38.58 → 75.51 | 38.68 → 71.72 |
-| Salt Exchange | 144.26 → 328.30 | 34.89 → 73.42 | 33.98 → 69.88 |
-| Low Tide Works | 105.42 → 300.82 | 36.54 → 83.08 | 37.59 → 78.13 |
+![Four local palettes and contracts](review/v1.3/rc/Line.png)
 
-**Software rendering got slower at every stop.** The four-map mean rose from 129 to 292 ms on High, from 36 to 74 ms on Medium and from 36 to 70 ms on Low. For example, the Pass at High went from about 254,000 to 468,000 submitted primitives per frame even as the median draw count declined. The added geometry and multisampling carry a real cost here. Low keeps full pixel density and the same geometry coverage as Medium, so the saving between those two is small. None of these software-rendered results reach 60 fps. An actual Mac test remains the most important performance check.
+![Six of ten on the Works shift](review/v1.3/rc/Shift.png)
 
-The comparison uses each release’s starting camera, **100% in 1.2.1 and 165% in 1.3**. It measures the experience at launch. Camera coverage, multisampling, materials and geometry all changed together. Both game packs ran alone with Godot 4.7.2 Compatibility, Linux X11 and Mesa 25.0.7 llvmpipe at 1280 × 720. The CPU does the rendering. Adaptive quality was off. The profiler sampled 120 intervals around the peak of each wave above, advancing three 60 Hz simulation ticks per frame. All 1,440 pairs match on tick and live traffic. The original Deadwater High run overlapped another job, so its isolated repeat supplies the baseline. These are crowded steady-state frames. They exclude loading and initial shader setup. Small differences in a single run can be noise.
+![Fittings issued against route stars](review/v1.3/rc/Workshop.png)
 
-## Verification and Mac build
+![Dispatch held](review/v1.3/rc/Pause.png)
 
-[All 14,471 assertions passed](review/v1.3/live/Checks.csv). The 68 standard suites, startup and 2× checkpoint comparisons ran after the new view and models went in. The final quarry change passed the 62 geometry checks and another comparison of live and cached terrain. The preset text check reran with the final HUD. An earlier pass in this round ran all four challenges and 120 active and passive campaigns. Those results cover the same simulation. The only additions to the four route definitions are camera centres.
+![Display and access settings](review/v1.3/rc/Settings.png)
 
-Two lessons exposed a camera assumption. The fan test reused its old screen coordinate after the drill fitted the whole map. It now aims at the reprojected fan. I moved the reset into the practice-board setup itself so that even a direct entry into the pump rehearsal frames the bank. Both drills now pass, including the larger HUD.
+![The register records what has been seen](review/v1.3/rc/Guide.png)
 
-The graphical runs passed 510 native rendering checks and 98 cache checks in addition to the headless totals. The latter use a tolerance at depth edges. At worst, 61 of 102,480 sampled pixels on the Works at High differed by over 10% between the first and settled frames. Thin railings stay in the live pass to reduce these mismatches. These checks cover geometry and image consistency. There was no independent player recognition test.
+![A Standard Pass replay · ten waves, full accounting](review/v1.3/rc/Held.png)
 
-The six tower families share the previous 38,202-triangle catalogue allowance. Individual limits moved between models. I raised triangle limits for the Runner, Bowser and Picker to retain the rider, axles and recovery frame. These three each keep one draw surface. The tests check for collapsed triangles on the tower meshes.
+![Harbour ticket · the next inland draw](review/v1.3/rc/LastCall.png)
 
-The Mac bundle contains arm64 and x86_64 executables. Both passed ad hoc signature checks, along with the Retina flag, game pack and licences. The final pack completed a 90-frame headless startup. The source captures came from successive exports. I recaptured the Cut after changing its chalk ledge, then checked live terrain against the cache and measured all 12 combinations. The final export corrects the sampling descriptions on the Settings panel. I captured that panel again at 4K. The closed panel does no drawing in the benchmark. **No Mac hardware was available.** Gatekeeper, Retina frame pacing and trackpad feel still need the [five-minute Mac check](README.md). The ZIP is ad hoc signed and has no Apple notarization.
+## Campaign balance
 
-ZIP SHA-256 `a5424ba359142de7217750fadd293cb7d01209376f7c5491d05118f5d165ace2`
+Each cell below is active wins out of six followed by passive wins out of four. The last columns are Standard medians and the share of total income from salvaging wrecks. Six active orders and four hands-off controls use the same instructions in all three modes. These are rehearsed scripts with stock workshop fittings.
+
+| Stop | Relief | Standard | Drought | Water | Spare scrap | Salvage |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Deadwater Pass | 6/6 · 2/4 | 6/6 · 0/4 | 4/6 · 0/4 | 12 | 31.5 | 35.8% |
+| Limekiln Cut | 6/6 · 3/4 | 6/6 · 0/4 | 3/6 · 0/4 | 9.5 | 84 | 37.5% |
+| Salt Exchange | 6/6 · 2/4 | 6/6 · 0/4 | 4/6 · 0/4 | 10.5 | 48.5 | 35.9% |
+| Low Tide Works | 6/6 · 1/4 | 6/6 · 0/4 | 4/6 · 0/4 | 13 | 50 | 35.0% |
+
+[Every build and wave](review/v1.3/rc/Balance.md) · [Raw balances](review/v1.3/rc/Balance.csv)
+
+All 24 active Standard orders held, including lines without Stovepipe. All 16 Standard controls lost. Two additional Salt controls outside the matrix, Fuse and Ballast with active calls disabled, reached wave nine before losing. Playing the full shift on automatic is still risky. A Tow hook alone can miss its reel window during a hold. One Pass probe reeled seven of 33 loads. With the road crew enabled alongside the reel, 17 of 32 came in automatically.
+
+The curve needs human testing. The Pass is generous to practiced players. On Drought the Cut takes more of these scripts down than Salt. Beacon uses two Long sights and can finish the Works without losing water. The extra Bowsers fund upgrades early. A scenario that rewards fitting the correct crews can also make that scenario easier on repeat. A consistent rise in human difficulty remains unproven.
+
+## Hostile testing
+
+- A second Resume click could place a paid crew through the closing pause menu. Input now waits for the road to be visible. The test reproduces a 125-scrap order at 115%, then confirms a deliberate follow-up still works.
+- The Standpipe priority label crowded Surge. They now have independent widths at all three scales. The crane used to quote full value for a scorched wreck. It now quotes the actual payment, including an explanation for a blocked lift. Boss cues use the same verbs on the road and header.
+- A saved idle angle moved by a floating-point rounding unit after JSON conversion. The snapshot quantizes only this cosmetic angle. Reloads at 2× compare with uninterrupted 1× runs on all twelve stop and difficulty pairs.
+- A custom camera pose used to keep rebuilding the static site after panning stopped. Low and Medium capture native colour and depth after nine settled frames and invalidate both on movement, a changed lens or resize. The capture must match the exact camera.
+- The revised Pass ninth wave briefly carried more incoming health than the finale. The first group of the final dispatch now brings heavier traffic without extending the queue. The three modes and the balance ledger were checked again.
+- The survey above addresses physical contacts. Separate simulations test claims and tows through junctions, lift and surge timing, ramp-to-bank transitions, crossing gates, gallery occupancy and Bank 2 deck isolation. Save tests cover interrupted writes, corrupt records, retired towers and old layouts. A checkpoint restarts the current wave. It cannot resume in the middle of a hook.
+
+The default gate passed **18,567 assertions in 73 suites** and a 90-frame startup. Additional passes covered twelve speed comparisons, four challenge runs, the full matrix, 630 sharpness checks and 98 live world-cache checks. Comparing the first cached image with a live render across the four stops found at most 0.09% of sampled pixels outside a 10% difference on any preset. This measures pose and depth consistency. It cannot tell us whether the models read well to a new player.
+
+## Medium frame budget
+
+Godot 4.7.2 Compatibility ran in a 1280 × 720 Linux window on Mesa llvmpipe, a CPU renderer. Each Standard order was scanned through ten waves. The profiler then replayed the busiest wave, verified its preceding results and advanced three 60 Hz simulation ticks per displayed frame for 120 samples with automatic quality disabled. The earlier study used the same method and machine. These are peak windows on different roads and rosters, so this comparison measures the cost of playing the new build, without isolating individual shader changes.
+
+| Stop | Order · wave | Peak traffic | Study mean | RC mean | RC p95 | FPS | Median draws |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Deadwater Pass | Tow · 8 | 31 | 63.55 ms | 62.25 ms | 75.89 ms | 16.1 | 411 |
+| Limekiln Cut | Lift · 9 | 21 | 75.51 ms | 71.64 ms | 82.87 ms | 14.0 | 395 |
+| Salt Exchange | Points · 10 | 22 | 73.42 ms | 67.14 ms | 78.13 ms | 14.9 | 404 |
+| Low Tide Works | Lock · 9 | 24 | 83.08 ms | 76.40 ms | 90.03 ms | 13.1 | 415 |
+
+[All 480 measured frames](review/v1.3/rc/Frames.csv) · [Previous study](review/v1.3/live/Frames.csv)
+
+Mean frame time improved on all four stops, by 2–9% relative to the approved study. These software numbers miss 60 fps by a wide margin. No Mac frame rate, Retina display, trackpad or thermal result is established. Low retains native resolution and cuts surface work. Medium retains enamel, local occlusion and contact shadows. High adds live directional shadows. The sharpness checks and tier switches cover all three. Only Medium has a new timed pass.
+
+## Inspection plates
+
+The High and Low presets share a simulation tick at each stop. The smaller views are native regions of 1920 × 1080 renders. In the larger ones every source pixel covers exactly four pixels. All 32 rectangles were compared with the raw captures. Play uses 165% and close uses 300%. The older study’s 100% Fit remains available for the whole route.
+
+Low loses the directional cast shadow, tiny writing and a layer of enamel wear. It keeps the same camera, ground contacts, strip geometry and line weights. High gives the structures better separation under the deck and around the quarry. Very fine railings still break into short strokes at shallow angles. Survey ticks and tyre edges remain easier to count at 300%.
+
+![Deadwater Pass · tick 2706 · High and Low at Play and maximum](review/v1.3/rc/SharpPass.png)
+
+![Limekiln Cut · tick 2205 · High and Low at Play and maximum](review/v1.3/rc/SharpCut.png)
+
+![Salt Exchange · tick 4455 · High and Low at Play and maximum](review/v1.3/rc/SharpExchange.png)
+
+![Low Tide Works · tick 3762 · High and Low at Play and maximum](review/v1.3/rc/SharpWorks.png)
+
+## Packaging and remaining risks
+
+The exported 1.3.0 universal app passed archive integrity, x86_64 and arm64 signed-page checks, high-resolution flags, pack and licence checks. The exported game pack completed the 90-frame Linux headless startup. The build uses ad hoc signing and has no Apple notarization. The [five-minute hardware checklist](README.md#five-minute-mac-check) still needs a real Mac.
+
+The highest visual risk is recognition of a specific capstone at Play in the grey quarry. The highest simulation risk is contact during a moving turn between measured samples. The highest balance risk is a practiced pair of Long sights at the Works. The main repetition is still the return to a ten-wave contract with the same repair prices and the same window for salvage on each stop.

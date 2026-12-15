@@ -21,3 +21,15 @@ The checked-in stock and yard assets are ready for the Godot importer. Rebuildin
 * Run `python3 tools/surface_stock.py` with NumPy and SciPy to generate the three-channel linear paint and ground data in `art/surface.png`. Red holds broad deposits, green contains scuffs and runoff, blue contains pits. Keep mipmaps enabled for distance.
 * Run `blender -b --factory-startup --python-exit-code 1 -P tools/bake_shed.py` in Blender 4.3 from this directory's parent to convert the MAIN 06 study in `review/v1.3/study` into the single live mesh. This also needs Godot on PATH.
 * The remaining meshes are authored in the game source. The [study instructions](../review/v1.3/README.md) reproduce the proposed direction against the prior camera. The actual release comparisons use the exported game pack.
+
+## Main 06 balance and performance
+
+From the repository root, use Python 3.10+ for the optional wave ledger. The report validates cash flow and water against the four campaign rosters. The profiler scans all ten waves of a winning Standard run before sampling its busiest window. Use an idle computer with a real display for the timed pass.
+
+```sh
+bash test/matrix.sh exports/replays
+python3 tools/balance_ledger.py --logs exports/replays --out exports/ledger
+godot --resolution 1280x720 --disable-vsync -s test/performance.gd -- --tier=1 --matched --out=exports/medium
+```
+
+[Scale models and bake instructions](crews/README.md) cover all five issues of the ten crews.

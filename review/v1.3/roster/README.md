@@ -2,7 +2,7 @@
 
 The waterworks union holds Main 06 under an old rota. One uninterrupted delivery must prime the coast pumps before the tide turns, or salt gets into the drinking tanks. The inland Haul Board has empty town cisterns and orders to draw early. Its crews follow the main from one locked filling point to the next. The quarry still fires kilns, the exchange moves salt and the harbour repairs pumps. They can weld sheet, rebuild diesel engines and share a generator, but good tyres, new bearings, boxed ammunition and clean water are rationed. A wreck can keep a shift working.
 
-**Design review · 1.3 study.** The proposals below are on hold for review. The playable study still uses six towers and its original traffic, menus, progression and economy. The [camera and sharpness report](../../../REVIEW.md) covers the work already in the build.
+**Approved study · 1.3.** This is the original proposal. The [release report](../../../REVIEW.md) shows the built roads, Ledger screens, revised Standpipe and Road comb, all ten crews at Play and measured balance.
 
 Read the machinery first at Play. Then inspect the large views for crew access, identity and wear. The opening comparison uses the same crossing, same shift and same moment for all ten proposals.
 

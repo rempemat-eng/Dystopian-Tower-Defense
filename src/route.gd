@@ -723,8 +723,9 @@ func _stop(i:int):
 static func _best_water(best:Dictionary)->String:
 	return "BEST WATER   %02d"%best.water if best.stars else "NO CLEAR"
 
-static func _hardest(best:Dictionary)->String:
-	return "TOUGHEST CLEAR    /    "+MODES[best.mode] if best.stars else ""
+static func _hardest(best:Dictionary,prior:=false)->String:
+	if not best.stars:return ""
+	return ("BEST MODE   /   "+MODES[best.mode]+"   •   INCLUDES PRE-1.3 WINS") if prior else "TOUGHEST CLEAR    /    "+MODES[best.mode]
 
 func _lock(p:Vector2):
 	h.draw_arc(p-Vector2(0,1),6,PI,TAU,12,h.SUB,3,true)
@@ -772,8 +773,7 @@ func _footer():
 			h.label(74,y+101+i*33,goals[i],20,h.CHALK,-1,h.book)
 	var width:=b-a-40
 	h.label(a+20,y+34,"DIFFICULTY",18,h.IVORY,-1,h.heavy)
-	var record:=_hardest(h.app.profile.best_for(stop))
-	if h.app.profile.prior_best(stop):record="INC. PRE-1.3    /    "+record.trim_prefix("TOUGHEST CLEAR    /    ")
+	var record:=_hardest(h.app.profile.best_for(stop),h.app.profile.prior_best(stop))
 	if record!="":
 		var measure:float=h.font.get_string_size(record,HORIZONTAL_ALIGNMENT_LEFT,-1,16).x
 		h.label(b-20-measure,y+34,record,16,h.SUB)

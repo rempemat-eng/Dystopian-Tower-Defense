@@ -1,8 +1,13 @@
 extends "res://src/rules/road.gd"
 ## A closed scale stops the tailgate. Use actual travel after queuing,
 ## never the vehicle's requested speed, to decide whether to emit dust.
+# Cast lamp blocks on the outboard edges of the two scale beams.
+const LAMP_OUTSET:=1.729
 const Fan = preload("res://src/rules/fan.gd")
 
+
+static func lamp_run(side:float)->float:
+	return .975 if side<0 else 2.
 
 func setup(game) -> void:
 	game.fan = game.map.equipment.fan.duplicate()
@@ -14,8 +19,18 @@ func build_reason(map, point: Vector2) -> String:
 	if point.x < -18.59 and point.y > 8.43: return "Filling bay"
 	if point.y > 10.38 and point.x > 10.4: return "Mineral siding"
 	if point.x > 15.05 and point.x < 17.38 and point.y > -3.6: return "Wash main"
-	if point.x > 16.25 and point.y > -6.87: return "Slaker services"
-	if point.x < -24.88 and point.y < -7.07: return "Adit portal"
+	if point.x > 16.05 and point.y > -6.87: return "Slaker services"
+	if point.x < -24.53 and point.y < -6.71: return "Adit portal"
+	if point.x < -23.01 and point.y < -11.28:return "Launch winch"
+	if point.distance_squared_to(Vector2(-19.35,-3.32))<1.31*1.31:return "Switch house motor"
+	if point.distance_squared_to(Vector2(-18.09,9.17))<.91:return "Windsock"
+	var i:int=map.distances.bsearch(map.merge)
+	if i+26>=map.road.size():return ""
+	var d:Vector2=map.road[i].direction_to(map.road[i+26])
+	var seam:Vector2=map.road[i]+d*preload("res://src/grade_traffic.gd").SCALE_ENTRY
+	for side:float in [-1.,1.]:
+		var beam:=seam-d.orthogonal()*side*LAMP_OUTSET
+		if point.distance_squared_to(Geometry2D.get_closest_point_to_segment(point,beam,beam+d*lamp_run(side)))<1.17:return "Scale lamps"
 	return ""
 
 

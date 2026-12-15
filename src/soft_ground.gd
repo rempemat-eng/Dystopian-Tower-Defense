@@ -39,9 +39,8 @@ static func spill_anchor(i:int,layout=Map) -> Vector3:
 	return _point(i,layout.road)+edge(i,layout.road)*offset
 
 static func warning_anchor(zone:Vector2i,path:Array=Map.road,layout=Map) -> Vector3:
-	var i := zone.x+1
-	var side := -1 if zone==layout.SOFT_ZONES[1] else 1
-	return _point(i,path)+edge(i,path)*float(layout.equipment.get("service_offset",1.43))*side
+	var p:Vector2=layout.warning_anchor(zone,path)
+	return Vector3(p.x,0.,p.y)
 
 func _ready():
 	var b := preload("res://src/fieldworks.gd").new()
@@ -171,30 +170,28 @@ func _spillway(b:Batch,i:int):
 		b.line(center-along*.24+UP*.003,tip,.036,Color("68837f"))
 		if slot%3==1:
 			b.triangle(tip+side*.049,tip-side*.049,tip-along*.154+UP*.003,Color("a06443"))
-	var end := p+side*(1.419 if _layout.equipment.has("service_offset") else 1.06)
-	_tube(b,end+UP*.109,pipe+UP*.109,.128,PIPE)
-	_tube(b,end+side*.05+UP*.109,end+side*.15+UP*.109,.166,STEEL)
-	for s in [-1,1]:
-		var q:Vector3 = pipe+along*.67*s
-		_tube(b,q-UP*.068,q+UP*.166,.14,DARK_BLUE)
-		_tube(b,pipe+UP*.15,q+UP*.15,.17,PIPE)
-		_tube(b,q-along*.11*s+UP*.15,q+UP*.15,.19,STEEL)
-		_tube(b,q-along*.04*s+UP*.15,q+UP*.15,.195,WATER)
-	_tube(b,pipe-UP*.06,pipe+UP*.25,.33,STEEL,8)
-	_tube(b,pipe+UP*.12,pipe+UP*.35,.3,PIPE,8)
-	var top := pipe+UP*.35
-	_tube(b,top-FACE*.1,top+FACE*.027,.431,INK,12)
-	_tube(b,top+FACE*.027,top+FACE*.072,.397,WATER,12)
-	_tube(b,top+FACE*.072,top+FACE*.083,.335,DARK_BLUE,12)
-	# Repeat the HUD water drop in enamel on the tilted valve cap.
-	var seal := top+FACE*.165
-	var lip := seal-RISE*.047
-	b.triangle(seal+RISE*.288,lip+RIGHT*.183,lip-RIGHT*.183,ENAMEL)
+	# A recessed access cover can carry the outer tyre. Its enamel,
+	# retaining lugs and valve stencil still project inside the snap radius.
+	var end:=p+side*1.014
+	b.line(end+UP*.064,pipe+UP*.064,.263,STEEL)
+	b.line(end+UP*.071,pipe+UP*.071,.153,PIPE)
+	var cap:=pipe+UP*.079
+	_tube(b,cap-UP*.118,cap,.424,STEEL,12)
+	_tube(b,cap,cap+UP*.006,.392,INK,12)
+	_tube(b,cap+UP*.006,cap+UP*.012,.344,WATER,12)
+	_tube(b,cap+UP*.012,cap+UP*.016,.291,DARK_BLUE,12)
+	for j in 6:
+		var lug:=cap+RIGHT.rotated(UP,j*TAU/6.)*.368+UP*.014
+		b.box(lug,Vector3(.061,.014,.059),STEEL)
+	var lip:=cap+UP*.023+Vector3.BACK*.047
+	var left:=RIGHT*.148
+	var up:=-Vector3.BACK
+	b.triangle(lip+up*.288,lip+left,lip-left,ENAMEL)
 	for j in 8:
-		var a := PI*j/8.
-		var next := PI*(j+1)/8.
-		b.triangle(lip,lip+(RIGHT*cos(a)-RISE*sin(a))*.183,
-			lip+(RIGHT*cos(next)-RISE*sin(next))*.183,ENAMEL)
+		var a:=PI*j/8.
+		var next:=PI*(j+1)/8.
+		b.triangle(lip,lip+(RIGHT*cos(a)-up*sin(a))*.148,
+			lip+(RIGHT*cos(next)-up*sin(next))*.148,ENAMEL)
 
 func _tube(b:Batch,start:Vector3,end:Vector3,radius:float,paint:Color,sides:=6):
 	var axis := start.direction_to(end)

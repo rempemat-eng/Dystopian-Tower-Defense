@@ -767,6 +767,9 @@ func _input(event):
 			dragging=false
 		return
 	if event is InputEventMouseButton and event.pressed:
+		# The second click on Resume can arrive before the next draw.
+		# Keep the selected order, but only send it to a visible road.
+		if not modal and overlay.drawn_modal!="":return
 		if event.button_index==MOUSE_BUTTON_LEFT and not (OS.get_name()=="macOS" and event.ctrl_pressed):
 			var card:String = overlay.hit(cursor)
 			click(cursor)

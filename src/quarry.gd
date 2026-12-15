@@ -447,8 +447,9 @@ func _bridge(i:int):
 		for k in 10:
 			var u:=beam+d*.206*k+UP*.084
 			b.line(u-n*.081,u+n*.081+d*.096,.112,amber)
-		_lamp(beam+n*.074*side,.46)
-		_lamp(beam+n*.074*side+d*2.,.46)
+		var lamp:Vector3=p+n*map.rules.LAMP_OUTSET*side
+		_lamp(lamp,.46)
+		_lamp(lamp+d*map.rules.lamp_run(side),.46)
 
 # Two faded chevrons at the approach and exit of each turning bench
 # make the direction of the return leg legible before the first train.

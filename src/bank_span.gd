@@ -34,5 +34,10 @@ static func above(map, distance:float)->float:
 		return height(lerpf(map.road[i-1].x,map.road[i].x,inverse_lerp(map.distances[i-1],map.distances[i],distance)))
 	return height(map.road[LEVEL].x-(map.distances[LEVEL]-distance))
 
+# At a ramp toe the chassis sits on the chord between the two contact
+# patches, a little above the curved surface sampled below its centre.
+static func axle_rise(x:float,wheelbase:float)->float:
+	return maxf(0.,(height(x+wheelbase*.5)+height(x-wheelbase*.5))*.5-height(x))
+
 static func incline(x:float, wheelbase:float)->float:
 	return atan((height(x+wheelbase*.5)-height(x-wheelbase*.5))/wheelbase)

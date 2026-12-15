@@ -99,6 +99,13 @@ func _debris(p:Vector2,r:float,count:int):
 		b.triangle(q-dz,q+dx,top,pick(["8e7c5c","705b42","bc9665"]))
 
 func _brush(p:Vector2,s:float):
+	# Keep trodden verges and poured footings short, without reseeding the rest of the site.
+	if Map.distance_to_road(p)<1.77:s*=.48
+	elif Map.bounds.has_point(p):s=minf(s,.18)
+	for pad in Map.sites:
+		if p.distance_squared_to(pad)<1.44:
+			s*=.31
+			break
 	# Downwind broken blades; irregular dark root and pale seedheads.
 	var pos := at(p,-.031)
 	var lean := Vector3.RIGHT.rotated(UP,rng.randf_range(-.81,.49))*s*rng.randf_range(.2,.67)
@@ -255,6 +262,7 @@ func _reservoir():
 var geology := preload("res://src/geology.gd").new(4487)
 
 func _rock(p:Vector2,r:float,h:float):
+	if Map.bounds.grow(1.5).has_point(p):h=minf(h,.331)
 	var depth := r*rng.randf_range(.473,.938)
 	var face := pick(["7d6048","77523d","8c684a","826553"])
 	var cap := pick(["967251","ac8968","9d7855","8b765c","ad9977"])
@@ -269,7 +277,7 @@ func _border():
 	geology.escarpment(b,Vector3(-27.33,-.064,-15.84),Vector3(-26.8,-.064,-3.97),2.86,sand)
 	geology.escarpment(b,Vector3(-26.98,-.064,2.27),Vector3(-27.09,-.064,6.55),2.07,sand)
 	geology.escarpment(b,Vector3(-27.12,-.064,12.53),Vector3(-27.72,-.064,16.9),2.13,sand)
-	geology.escarpment(b,Vector3(27.23,-.064,16.67),Vector3(26.884,-.064,-15.72),2.601,sand)
+	geology.escarpment(b,Vector3(27.415,-.064,16.67),Vector3(27.069,-.064,-15.72),2.601,sand)
 	# Collapsed sections. These talus fans ease the transition to open sand.
 	for center in [Vector2(-18.5,-9.97),Vector2(-12.3,-9.58),Vector2(-10.5,-9.57),
 			Vector2(-4.4,-9.74),Vector2(4.5,-10),Vector2(8.4,-10.44),Vector2(13.5,-10.1),
@@ -303,13 +311,14 @@ func _snag(p:Vector2,h:float,angle:float):
 		b.pipe(root,base+outward.rotated(UP,.23)*rng.randf_range(.243,.357),.041,wood,6,.012)
 	for i in 8:
 		var run := Vector3.RIGHT.rotated(UP,angle+i*.771+rng.randf_range(-.56,.933))
-		var tip := pos+UP*h*rng.randf_range(.082,.154)+run*rng.randf_range(.04,.119)
+		var tip := pos+UP*h*rng.randf_range(.082,.154)+run*rng.randf_range(.018,.055)
 		var r := h*(.069-.0067*i)
 		b.pipe(pos-UP*.012,tip,r,wood.lerp(pale,rng.randf()*.51),8,r*.79)
 		if i and i<7:
 			var a := tip
 			var side := run.rotated(UP,rng.randf_range(-1.45,1.27))
-			var spread := h*rng.randf_range(.048,.156)
+			# Crown cropped back to the surveyed island.
+			var spread := h*rng.randf_range(.022,.051)
 			for j in rng.randi_range(2,5):
 				var q := a+side*spread+UP*h*rng.randf_range(.008,.148)
 				b.pipe(a,q,.039-.007*j,pale if j==3 else wood,6,.027-.006*j)

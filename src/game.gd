@@ -481,6 +481,9 @@ func _position(enemy: Dictionary) -> void:
 		var ascent:=smoothstep(0.,3.71,maxf(0.,from_strip))
 		var apron:float=map.airfield.get("high",.06) if d<distances.back()*.5 else .06
 		enemy.flight=ascent
+		# The elevated catch deck is a presentation offset. Keep the combat
+		# altitude unchanged for splash, visibility and replay compatibility.
+		enemy.deck_rise=(1.-ascent)*map.airfield.get("landing_rise",0.) if d>distances.back()*.5 else 0.
 		enemy.height=lerpf(apron,2.55,ascent)
 		var p:=path[i].lerp(path[i+1],inverse_lerp(distances[i],distances[i+1],d))
 		enemy.x=p.x
@@ -787,7 +790,7 @@ func _kill(enemy: Dictionary) -> void:
 		source.marks = source.get("marks", 0) + 1
 		_update_sold(source)
 	events.append({"kind":"kill","tag_bonus":enemy.marked,"flying":enemy.type=="kite","flight":enemy.get("flight",1.),
-		"x":enemy.x,"z":enemy.z,"height":enemy.get("height",0.),"value":enemy.reward+enemy.marked})
+		"x":enemy.x,"z":enemy.z,"height":enemy.get("height",0.)+enemy.get("deck_rise",0.),"value":enemy.reward+enemy.marked})
 	var wreck := {}
 	if enemy.type == "hauler":
 		var payout:=WRECK_BASE

@@ -20,7 +20,7 @@ static func strip(b:Batch,layout,launch:bool):
 	var t:=Vector3(bearing.x,0,bearing.y)
 	var n:=t.cross(Y)
 	var ground:float=layout.airfield.get("ground",0.)
-	var level:float=layout.airfield.high if launch else .06
+	var level:float=layout.airfield.high if launch else .06+layout.airfield.get("landing_rise",0.)
 	var origin:=Vector3(pn.x,level,pn.y)
 	var a:=origin-t*.51
 	var z:=origin+t*1.72
@@ -47,7 +47,7 @@ static func strip(b:Batch,layout,launch:bool):
 			var point:=origin+t*(i*.5+.478)+Y*.037
 			b.line(point,point+t*(-.212 if launch else .212)+n*.234*side,.081,IVORY)
 	# The streamer is aft of the final wheel stop and clear of a 2.78 m sail.
-	var pole:=origin-t*.718+n*.898
+	var pole:=origin-t*1.306+n*.555
 	var base:=Vector3(pole.x,ground-.066,pole.z)
 	var tip:=pole+Y*1.417
 	b.block(base+Y*.096,Vector3(.392,.224,.334),.057,TAR,yaw)
@@ -57,13 +57,23 @@ static func strip(b:Batch,layout,launch:bool):
 		var end:=start+Vector3(.203,-.046+.033*i,0.)
 		var drop:=Y*(.12-.024*i)
 		b.quad(start+drop,start-drop,end-drop*.8,end+drop*.8,OXIDE if i==0 else (ORANGE if i==2 else IVORY))
-	if not launch:return
+	if not launch:
+		if level>.4:
+			# The tide station deck sits above the guardrail. Use a ladder
+			# inside the stopping end rather than a post under either wing.
+			for side:float in [-1.,1.]:
+				var foot:=a-t*.086+n*.229*side
+				b.pipe(foot,foot-Y*level,.031,STEEL,6)
+			for j in 7:
+				var rung:=a-t*.086-Y*(j+.5)*(level/7.)
+				b.beam(rung-n*.23,rung+n*.23,.032,.032,WOOD)
+		return
 	if layout.airfield.get("tow",false):
 		_trailer(b,Vector3(pn.x,ground,pn.y)-t*1.219-n*.259,t,n,yaw)
 	else:
 		# The deck extends behind the glider, with a marshal in site whites.
-		var step:=a-t*.234-n*.27
-		b.block(step-Y*.119,Vector3(.557,.206,.601),.044,WOOD,yaw)
+		var step:=a-t*.591-n*.168
+		b.block(step-Y*.119,Vector3(1.211,.206,.601),.044,WOOD,yaw)
 		b.beam(step-Y*.17,a-Y*.54,.094,.111,TAR)
 		for side:float in [-1.,1.]:
 			var foot:=step+n*.071*side

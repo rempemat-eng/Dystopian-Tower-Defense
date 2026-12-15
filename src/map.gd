@@ -67,6 +67,7 @@ var distances:Array[float]=[0.]
 var lower_distances:Array[float]=[0.]
 var merge:=-1.
 var airfield:Dictionary={}
+var warning_posts:=PackedVector2Array()
 var sky:Array[Vector2]=[]
 var sky_distances:Array[float]=[0.]
 var air_ratio:=1.
@@ -115,6 +116,21 @@ func _init(index:=0,custom:Dictionary={}):
 	for i in range(0,road.size()-1,2):
 		spans.append([road[i],road[i+2]])
 
+	# Cast bases under the chevron panels occupy real ground. Compile the
+	# anchors once for both the sign mesh and the crew placement preview.
+	for zone in SOFT_ZONES:
+		if zone.x+2>=road.size():continue
+		warning_posts.append(warning_anchor(zone,road))
+		if not lower.is_empty() and lower[zone.x]!=road[zone.x]:
+			warning_posts.append(warning_anchor(zone,lower))
+
+func warning_anchor(zone:Vector2i,path:Array)->Vector2:
+	var low:bool=equipment.has("outfall") and zone==SOFT_ZONES.back()
+	var i:=clampi(zone.x+(5 if low else 1),1,path.size()-2)
+	var side:=-1 if low or SOFT_ZONES.find(zone)==1 else 1
+	var along:Vector2=path[i-1].direction_to(path[i+1])
+	return path[i]-along.orthogonal()*float(equipment.get("service_offset",1.766))*side
+
 func glide_ratio(wave:int) -> float:
 	return ridge_ratio if wave>=high_from else air_ratio
 
@@ -145,8 +161,16 @@ static func ground(p:Vector2) -> Vector2:
 static func lift(height:float) -> Vector2:
 	return Vector2(0,height*sqrt(1.-.75*.75)*pixels().x)
 
+# The tow eye follows the traffic path. The load pivots inboard as the
+# Picker passes alongside. Use this anchor for the rig and survey marks.
+static func anchor(item:Dictionary)->Vector2:
+	var p:=Vector2(item.x,item.z)
+	if item.get("hooked",false):
+		p-=Vector2.from_angle(item.get("angle",0.)).orthogonal()*(.12/.9)*item.get("weave",0.)
+	return p
+
 static func actor(item:Dictionary) -> Vector2:
-	return screen(Vector2(item.x,item.z))-lift(item.get("height",0.))
+	return screen(anchor(item))-lift(item.get("height",0.)+item.get("deck_rise",0.)+item.get("axle_rise",0.))
 
 func distance_to_road(p:Vector2) -> float:
 	var best := INF
@@ -162,6 +186,8 @@ func reason(p:Vector2) -> String:
 			if p.distance_to(Geometry2D.get_closest_point_to_segment(p,path[0],path[0].move_toward(path[16],2.09)))<1.84 or p.distance_to(Geometry2D.get_closest_point_to_segment(p,path[-1],path[-1].move_toward(path[-17],1.89)))<1.84:
 				return "Glider strip"
 	if distance_to_road(p)<clearance: return "Keep the road clear"
+	for post in warning_posts:
+		if p.distance_squared_to(post)<1.222*1.222:return "Soft ground sign"
 	if BASIN!=Vector2.ZERO and ((p-LAKE)/(BASIN+Vector2(.85,.85))).length()<1: return "Reservoir"
 	var blocked := rules.build_reason(self, p)
 	if not blocked.is_empty(): return blocked

@@ -424,9 +424,11 @@ static func _encode(game: Game) -> Dictionary:
 	if game.fan.has("angle"):
 		result.fan_angle = game.fan.angle
 	for t in game.towers:
+		# The idle bearing survives a wave with no target. Store it to
+		# nanoradians so a JSON read/write cannot drift by a single ULP.
 		result.towers.append({
 			"id": t.id, "type": t.type, "level": t.level, "branch": t.branch,
-			"priority": t.priority, "x": t.x, "z": t.z, "angle": t.angle,
+			"priority": t.priority, "x": t.x, "z": t.z, "angle": snappedf(t.angle,1e-9),
 			"dealt": t.dealt, "kills": t.kills, "reel": t.get("reel", false),
 			"braking": t.braking, "marks": t.marks, "rescues": t.rescues, "salvage": t.salvage
 		})

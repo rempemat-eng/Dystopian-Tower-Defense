@@ -7,6 +7,9 @@ var pumped:=-1
 var left:=0
 var escaped:=0
 var levels:=[0.,0.,0.]
+const WALKS:=[
+	[Vector2(4.974,15.17),Vector2(19.65,12.66)],
+	[Vector2(21.04,10.976),Vector2(21.04,7.83)]]
 const START:=360
 const INTERVAL:=720
 const LENGTH:=960
@@ -169,9 +172,13 @@ func build_reason(map,point:Vector2)->String:
 		return "Keep the return walls clear"
 	if point.x<-25.54 and point.y<4.:return "Cable trench"
 	if not on_quay(map.equipment.inlet,point,1.05):return "Outside the sea wall"
+	for walk in WALKS:
+		if point.distance_squared_to(Geometry2D.get_closest_point_to_segment(point,walk[0],walk[1]))<1.27*1.27:return "Quay railing"
+	if point.x<-21.74 and point.y>12.26:return "Feed manifold"
+	if point.x<-24.2 and point.y< -11.54:return "Launch winch"
 	for track in map.equipment.tracks:
 		for n in track.size()-1:
-			if point.distance_squared_to(Geometry2D.get_closest_point_to_segment(point,track[n],track[n+1]))<1.24*1.24:
+			if point.distance_squared_to(Geometry2D.get_closest_point_to_segment(point,track[n],track[n+1]))<1.296*1.296:
 				return "Keep the service gates clear"
 	# Crest lights and the three valve caps have their own reserved footings.
 	for i in 3:
@@ -198,9 +205,13 @@ func elevation(map,distance:float)->float:
 	return Span.above(map,distance)
 
 func _trim(item:Dictionary)->void:
-	if item.get("height",0.)>0.:
-		item.incline=Span.incline(item.x,item.get("length",1.8)*.74)
-	elif item.has("incline"):item.erase("incline")
+	if item.get("segment",-1)>=Span.TOE and item.segment<=Span.LEVEL and item.get("type","")!="kite":
+		var wheelbase:float=item.get("length",1.8)*.74
+		item.incline=Span.incline(item.x,wheelbase)
+		item.axle_rise=Span.axle_rise(item.x,wheelbase)
+	elif item.has("incline"):
+		item.erase("incline")
+		item.erase("axle_rise")
 
 func after_move(g)->void:
 	for e in g.enemies:
@@ -209,7 +220,7 @@ func after_move(g)->void:
 		if w.get("hooked",false):_trim(w)
 
 func kill(_g,e:Dictionary,w:Dictionary)->void:
-	if w and e.has("incline"):w.incline=e.incline
+	if w and e.has("incline"):_trim(w)
 
 func under_deck(_g,e:Dictionary)->bool:
 	return e.type!="kite" and e.segment<Span.TOE and absf(e.x-Span.CROSS)<Span.ABUTMENT and absf(e.z-.4)<1.31

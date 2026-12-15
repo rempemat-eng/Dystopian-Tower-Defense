@@ -92,7 +92,7 @@ static func definition() -> Dictionary:
 		"scenery":SCENERY,"blocks":[0,1,2,3,4,5,6,7,8,9,10],"rocks":[],"reservoir":Vector2.ZERO,"basin":Vector2.ZERO,
 		"bounds":Rect2(-25.7,-11.7,51.4,23.4),"clearance":1.94,
 		"waves":waves,"convoy":roster,"equipment":{"restriction":"pad","relief":75,"relief_end":90,"piled":true,"rebuild_limit":MAX_REBUILDS,"sides":[1,-1,1],"service_offset":1.755,"crossings":[540,342,126],"late_from":6,"late_hp":1.075,"hard_rule":"15 water  •  Escorts  •  +7.5% HP W6+  •  Spill on boss","tool":{"key":"C","label":"CRANE",
-			"guide":"One loose wreck at full value each wave.","hint":"Lift a free wreck for 42 scrap"}},
+			"guide":"One lift per wave. Scorched loads pay less.","hint":"Lift a loose wreck. Scorched loads pay less."}},
 		"palette":{"halite":Color("e0ccb0"),"brine":Color("bc7377"),"iron":Color("433636")},
 		"star_water":11,"goal":0,"objective":"AT MOST ONE REBUILD"
 	}

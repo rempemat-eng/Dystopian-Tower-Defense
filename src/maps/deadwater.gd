@@ -8,7 +8,7 @@ const STAR_WRECKS := 33
 const DEPOT := Vector2(-23.15, 8.48)
 const CACTI := [Vector2(-18.8,2.26),Vector2(-17.84,-10.66),Vector2(-6.23,-5.12),
 		Vector2(5.1,-10.84),Vector2(17.02,11.34),Vector2(24.85,8.89),
-		Vector2(-2.63,8.34),Vector2(-8.01,3.41),Vector2(24,-8.46),Vector2(10.62,-2.98)]
+		Vector2(-2.63,8.34),Vector2(24,-8.46),Vector2(10.62,-2.98)]
 const SCENERY := [
 	# Model, position, footprint radii, yaw in radians.
 	["yard",Vector2(-6.71,10.51),Vector2(2.25,1.2),.05],
@@ -76,7 +76,7 @@ const WAVES := [
 	{"name":"Dust ceiling", "scale":12.08, "spacing":0.59, "gap":3.7,
 		"formation":"bbbbhrr kkkkkbb rsccrrrc hhrsbbr kkkkkbb crrbrbb kkrbbb hsrrrhbrc"},
 	{"name":"The toll road", "scale":8.58, "spacing":0.58, "gap":3.48,
-		"formation":"hhscrrb kkkbbbr rrrrscc rrhkkkbb crrbrsb brrhXrrh ccckksr rhrrbbkkrrkh"}
+		"formation":"hhscrrb ckkcbcr crrcscc rrhckkcb crrbrsb brrhXrrh ccckksr rhrrbbkkrrkh"}
 ]
 
 static func definition() -> Dictionary:
@@ -118,7 +118,7 @@ static func definition() -> Dictionary:
 		"airfield":{"high":.679},
 		"sky":path,"ridge":high,"high_from":8,"soft":SOFT_ZONES,"grates":SPILL_SITES,
 		"scenery":SCENERY,"blocks":BLOCKERS,"rocks":CACTI,"reservoir":LAKE,"basin":BASIN,
-		"bounds":Rect2(-25.51,-11.51,51.02,23.02),"clearance":1.94,
+		"bounds":Rect2(-25.76,-11.51,51.52,23.02),"clearance":1.94,
 		"waves":WAVES,"convoy":CONVOY,"equipment":{"restriction":"manual","relief":53,"quota":24,
 			"late_hp":1.03,"late_from":9,
 			"hard_rule":"15 water  •  Escorts  •  +3% HP W9+  •  Spill on boss"},

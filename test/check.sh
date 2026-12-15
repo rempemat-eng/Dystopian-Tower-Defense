@@ -37,12 +37,14 @@ run_suite test/profile_rules_test.gd
 run_suite test/map_test.gd
 run_suite test/layout_test.gd
 run_suite test/site_clearance_test.gd
+run_suite test/clearance_visual_test.gd
 run_suite test/crossing_test.gd
 run_suite test/combat_test.gd
 run_suite test/reel_test.gd
 run_suite test/crew_test.gd
 run_suite test/award_test.gd
 run_suite test/hud_test.gd
+run_suite test/ledger_test.gd
 run_suite test/quality_test.gd
 run_suite test/world_cache_test.gd
 run_suite test/hud_cache_test.gd

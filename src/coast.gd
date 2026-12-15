@@ -472,8 +472,8 @@ func _coffers():
 		_landing(_at(pt,-.114),3.56,3.23)
 	_span(Vector3(-6.85,.121,-15.38),Vector3(3.648,.121,-15.38))
 	_span(Vector3(-14.02,.138,15.17),Vector3(1.51,.138,15.17))
-	_span(Vector3(4.974,.138,15.17),Vector3(19.65,.138,12.66))
-	_span(Vector3(21.04,.138,10.976),Vector3(21.04,.138,7.83))
+	for walk in map.rules.WALKS:
+		_span(_at(walk[0],.138),_at(walk[1],.138))
 	for p in [Vector3(-15.32,0.,15.8),Vector3(3.73,0.,15.2),Vector3(-9.41,0.,-15.)]:
 		b.pump_motor(p)
 	for at in [Vector3(-7.56,0.,-14.258),Vector3(4.74,0.,-14.258),Vector3(2.85,0.,14.58)]:
@@ -513,7 +513,7 @@ func _pump(k:int):
 	for j in 10:
 		var dir:=X.rotated(axis,j*TAU/10.)
 		Yard._disk(b,center+axis*.134+dir*.463,axis,.021,INK,5)
-	Works.main(b,outlet+Y*.149,outlet+Y*.149-bank*.543,.136,STEEL)
+	Works.main(b,outlet+Y*.091,outlet+Y*.091-bank*.213,.109,STEEL)
 	var spinner:=Batch.new()
 	for j in 4:
 		var d:=X.rotated(Z,PI*.5*j)
@@ -810,18 +810,18 @@ func _gallery(a:Vector3,z:Vector3,paint:Color):
 func _barrier(p:Vector3,t:Vector3,index:int):
 	var along:=t.cross(Y)
 	for s:float in [-1.,1.]:
-		var q:=p+t*.54*s
+		var q:=p+t*.471*s
 		b.block(q+Y*.032,Vector3(.179,.153,.173),.027,STEEL)
 		b.pipe(q+Y*.076,q+Y*.599,.064,INK,7)
 		b.pipe(q+Y*.579,q+Y*.634,.078,AMBER,7)
 		b.beam(q+Y*.375,q+Y*.102+along*.24,.048,.039,OXIDE)
-	var start:=p+Y*.414-t*.536
-	b.beam(start,start+t*1.077,.078,.124,OXIDE)
+	var start:=p+Y*.414-t*.469
+	b.beam(start,start+t*.941,.078,.124,OXIDE)
 	for j in 4:
-		var off:=start+t*(.071+j*.249)
+		var off:=start+t*(.062+j*.217)
 		b.beam(off,off+t*.131,.085,.127,CHALK)
 	b.box(p+Y*.263+t*.425,Vector3(.133,.153,.134),INK)
-	if index%2==0:glow.box(p+Y*.571+t*.54,Vector3(.094,.062,.129),AMBER)
+	if index%2==0:glow.box(p+Y*.571+t*.471,Vector3(.094,.062,.129),AMBER)
 
 func _service():
 	# A dry lap apron beyond the release stripe keeps wagons clear of the
@@ -841,7 +841,7 @@ func _service():
 				b.line(a,z,.063,TIE)
 				b.line(a+t*.128*s,z+t*.117*s,.026,HARD)
 			if j==1 and i!=7:
-				_barrier(old+axis*(3.59 if i==6 else 1.76),t,i)
+				_barrier(old+axis*(3.59 if i==6 else (2.517 if i==3 else 1.76)),t,i)
 			elif i==7 and j==2:
 				_barrier(old+axis*.81,t,i)
 			elif i==7 and j==track.size()-2:
@@ -858,12 +858,12 @@ func _service():
 			var q:=post+Y*.437-X*(n*.283+.042)
 			b.beam(q,q-X*.141,.084,.126,AMBER)
 	# The keeper’s access crosses the inlet culvert in a short box culvert.
-	var culvert:=Vector3(-21.1,.108,1.44)
+	var culvert:=Vector3(-21.799,-.036,1.44)
 	b.block(culvert,Vector3(1.87,.159,.871),.046,STEEL)
 	for side:float in [-1.,1.]:
 		var edge:=culvert+Z*side*.422
-		b.beam(edge+Y*.093-X*.902,edge+Y*.093+X*.902,.087,.171,OXIDE)
-		b.beam(edge+Y*.191-X*.902,edge+Y*.191+X*.902,.072,.066,SAFE)
+		b.beam(edge+Y*.053-X*.902,edge+Y*.053+X*.902,.087,.043,OXIDE)
+		b.beam(edge+Y*.086-X*.902,edge+Y*.086+X*.902,.072,.022,SAFE)
 	# Each bay has a set of turned loading skids, removable stops and one
 	# uninterrupted strip of hardstand. Loading is possible from either end.
 	b.bay(machine.wash,[TURQUOISE,STEEL,STEEL,OXIDE])

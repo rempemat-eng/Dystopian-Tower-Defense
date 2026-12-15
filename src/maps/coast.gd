@@ -84,7 +84,7 @@ static func definition()->Dictionary:
 		"rules":preload("res://src/rules/tidal.gd"),
 		"id":"coast","title":"Low Tide Works","start":SITES[0],"sites":SITES,"backdrop":"res://src/coast.gd",
 		"depot":ROAD.back(),"road":ROAD,"shoulder":.98,"shoulder_run":6,
-		"airfield":{"high":.06,"tow":true},
+		"airfield":{"high":.06,"tow":true,"landing_rise":1.64},
 		"sky":[Vector2(-23.07,-12.287),Vector2(-18,-11.29),Vector2(-16,-5),Vector2(-12,-2.6),Vector2(-4,2.66),Vector2(5.1,3.9),Vector2(11,1.7),Vector2(14.76,-1.379),Vector2(17.66,-1.436),Vector2(19.894,-1.738)],
 		"ridge":[Vector2(-23.07,-12.287),Vector2(-18,-11.29),Vector2(-16,-5),Vector2(-8,-3),Vector2(1,-1.5),Vector2(8,-2.12),Vector2(14.76,-1.379),Vector2(17.66,-1.436),Vector2(19.894,-1.738)],
 		"high_from":8,"soft":SOFT_ZONES,"grates":SPILL_SITES,"outside":"Beyond the sea wall",

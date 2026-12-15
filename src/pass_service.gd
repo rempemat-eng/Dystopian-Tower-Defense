@@ -58,6 +58,18 @@ static func near(p:Vector2,points:Array,space:float)->bool:
 		if p.distance_squared_to(Geometry2D.get_closest_point_to_segment(p,points[i-1],points[i]))<space*space:return true
 	return false
 
+# Survey to the closed arm, including hinges on the edge of the track.
+static func gate_line(i:int)->Vector2:
+	var road:Array=TRAILS[i]
+	var d:Vector2=road[1].direction_to(road[2])
+	var at:Vector2=road[1] if i!=2 else road[1].lerp(road[2],.29)
+	if i==0:at.x+=.39
+	if i==1:at+=d*.18
+	if i==2:at.x-=.29
+	if i==3:at.x-=.316
+	if i==4:at+=d*.27
+	return at
+
 static func reserve(p:Vector2, lake:Vector2)->String:
 	if shore.is_empty():
 		for v:Vector2 in BANK:shore.append(v*SHORE_SCALE)
@@ -70,6 +82,10 @@ static func reserve(p:Vector2, lake:Vector2)->String:
 	if near(p,WASH,1.16):return "Flash flood channel"
 	for path in TRAILS:
 		if near(p,path,1.2):return "Crew access"
+	for i in 5:
+		var axis:Vector2=TRAILS[i][1].direction_to(TRAILS[i][2]).orthogonal()
+		var arm:=gate_line(i)
+		if p.distance_squared_to(Geometry2D.get_closest_point_to_segment(p,arm-axis*.61,arm+axis*.61))<.81*.81:return "Gate clearance"
 	for path in MAIN:
 		if near(p,path,.9):return "Keep the main clear"
 	for rail in RAILS:
@@ -115,19 +131,13 @@ func paint(ground):
 	for i in [0,1,2,3,4]:
 		var road:Array=TRAILS[i]
 		var d:Vector3=_p(road[1]).direction_to(_p(road[2]))
-		var at:=_p(road[1]) if i!=2 else _p(road[1]).lerp(_p(road[2]),.29)
-		if i==0:at+=X*.39
-		if i==1:at+=d*.18
-		if i==2:at-=X*.29
-		if i==3:at-=X*.316
-		if i==4:at+=d*.27
-		_gate(at,d)
+		_gate(_p(gate_line(i)),d)
 	for rail in RAILS:fence(_p(rail[0]),_p(rail[1]),rail[2])
 	# A parked meter van shows the width of the off-road lay-by.
 	_van(Vector3(16.17,0,-11.56))
 	# Three spans feed the yard and cross the meter above trailer height.
 	# A lower line dives under the weigh lane to the gate's fused cabinet.
-	var ends := PackedVector3Array([Vector3(-28.,3.06,12.28)])
+	var ends := PackedVector3Array([Vector3(-28.,3.06,13.37)])
 	var spans := PackedVector3Array([Z*.56])
 	for index in [14,13,8,7]:
 		ends.append(_p(m.SCENERY[index][1],2.965))

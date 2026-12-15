@@ -317,7 +317,7 @@ func _causeway():
 	b.beam(start-Y*.455,end-Y*.455,2.799,.91,Color("413d3c"))
 	b.line(start+Y*.01,end+Y*.01,.07,CAST)
 	for s:float in [-1.,1.]:
-		var foot:=start+X*.428+Z*1.749*s
+		var foot:=start+X*2.347+Z*1.749*s
 		b.block(foot-Y*.13,Vector3(.522,1.563,.574),.044,INK)
 		b.beam(foot+Y*.488,foot+Y*1.023,.239,.231,RED)
 		b.beam(foot+Y*.696,foot+Y*.798,.255,.255,CAP)
@@ -989,7 +989,7 @@ func _extraction():
 		Vector3(-14.336,-.011,4.278)],1.716)
 	_trackway([Vector3(-17.78,ACCESS,7.549),Vector3(-17.43,ACCESS,4.451),Vector3(-17.89,ACCESS,3.48)],1.108)
 	_service_gate(Vector3(-26.62,ACCESS,8.494),X)
-	_parking(Vector3(-21.189,ACCESS,5.736),3,2)
+	_parking(Vector3(-21.189,ACCESS,5.736),2,1)
 	b.fence(Vector3(-27.241,BED,-.313),Vector3(-21.629,BED,-.43),4)
 	# East assay bay. Park the swinging head over a dedicated handover
 	# slab and carry the shop feed beneath the siding in a sealed duct.

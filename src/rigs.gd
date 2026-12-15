@@ -108,6 +108,10 @@ var _flashes: Array[StandardMaterial3D] = []
 
 var _quality := 2
 var _moved := false
+# Two-tap trackpad gestures can pause for a few frames between scrolls.
+# Avoid rebuilding either full-size attachment during those gaps.
+const REST_FRAMES:=9
+var _view_changed:=0
 var play_offset:=Vector2.INF
 const PLAY_ZOOM:=preload("res://src/surveyor.gd").PLAY_ZOOM
 
@@ -123,8 +127,10 @@ func set_view(zoom:float,translation:Vector2):
 	var center:=(Vector2(640,360)-Map.ORIGIN-translation)/pixels
 	stage_camera.size=1280./pixels.x
 	stage_camera.position=Vector3(center.x,0.,center.y)+Vector3(0,.75,sqrt(1.-.75*.75))*35.
-	# Cache only the two stable poses. Even a one-pixel pan must go back
-	# to live geometry. Never stretch a capture to cover a different view.
+	# Fit and Play are stable immediately. A free view settles after a
+	# short pause. Never stretch or translate a previous colour or depth map.
+	if plate and plate.matches(stage_camera):return
+	_view_changed=_frame
 	var moving:=not ((zoom==1. and translation==Vector2.ZERO) or (zoom==PLAY_ZOOM and translation==play_offset))
 	if _moved!=moving or (plate and not plate.matches(stage_camera)):
 		_moved=moving
@@ -649,13 +655,13 @@ func _vehicle(e: Dictionary, time: float, dt: float) -> void:
 	var roll := .034*sin(phase*.61) + turn*(.55 if e.type!="bike" else -1.85)
 	var h := .054 + sin(phase)*.019 - impact*.032
 	if e.type == "kite":
-		h=lerpf(.024,1.7+.16*sin(time*3+e.id)-impact*.09,e.get("flight",1.))
+		h=lerpf(.024,1.7+.16*sin(time*3+e.id)-impact*.09,e.get("flight",1.))+e.get("deck_rise",0.)
 		roll = .094*sin(time*3+e.id) - turn*1.93
 	elif e.type == "crawler":
 		rig.submerged = move_toward(rig.submerged,1.0 if e.get("gallery",e.burrowed) else 0.0,dt*5.0)
 		h = lerpf(h,-.63,smoothstep(0,1,rig.submerged))
 		pitch += sin(PI*rig.submerged)*(-.285 if e.get("gallery",e.burrowed) else .285)
-	rig.position = Vector3(e.x,h+e.get("height",0.),e.z)
+	rig.position = Vector3(e.x,h+e.get("height",0.)+e.get("axle_rise",0.),e.z)
 	rig.rotation = Vector3(roll,yaw,pitch+e.get("incline",0.))
 	if rig.machine:
 		rig.machine.advance(e,time,dt)
@@ -715,6 +721,15 @@ func _fan(data:Dictionary,running:bool,dt:float):
 	rig.seen = _frame
 	rig.fan.advance(data.angle,running,dt)
 
+# Lay a loose wreck askew. Under tension the runners straighten so the
+# outside sill stays inside the bridge rail through the whole hitch.
+static func load_pose(w:Dictionary)->Transform3D:
+	var loose:=1.-smoothstep(0.,.52,w.get("weave",0.)/.9)
+	var rotation:=Vector3(.032+.218*loose,-w.angle-.35*loose,PI+w.get("incline",0.))
+	var pivot:=Map.anchor(w)
+	var pose:=Basis.from_euler(rotation).scaled_local(Vector3(.68,.52,.8))
+	return Transform3D(pose,Vector3(pivot.x,.54+w.get("height",0.)+w.get("axle_rise",0.),pivot.y))
+
 func sync(game: Game,time: float) -> void:
 	if game.map.backdrop!=current_set:
 		if scenery:scenery.hide()
@@ -749,6 +764,9 @@ func sync(game: Game,time: float) -> void:
 	var dt := maxf(0,time-_last_time)
 	_last_time = time
 	_frame += 1
+	if _moved and not sun.shadow_enabled and _frame-_view_changed>=REST_FRAMES:
+		_moved=false
+		set_quality(_quality)
 	if scenery:
 		scenery.advance(time)
 		if scenery.has_method("tide"):scenery.tide(game.rules.levels,game.rules.pumped if game.rules.left else -1,game.rules.surge>0)
@@ -773,10 +791,8 @@ func sync(game: Game,time: float) -> void:
 		var wreck: Rig = instances.get(key)
 		if not wreck:
 			wreck = _attach(key,"hauler")
-			wreck.scale = Vector3(.68,.52,.8)
-		wreck.rotation = Vector3(.25,-w.angle-.35,PI+w.get("incline",0.))
-		wreck.position = Vector3(w.x,.54+w.get("height",0.),w.z)
-		_ground(wreck,w.x,w.z,-w.angle,.901,.639,.069+w.get("height",0.),w.get("incline",0.))
+		wreck.transform=load_pose(w)
+		_ground(wreck,wreck.position.x,wreck.position.z,-w.angle,.901,.639,.069+w.get("height",0.),w.get("incline",0.))
 		wreck.seen = _frame
 	# One draw for all contact shadows. Compact away buried, airborne and
 	# retired rigs before upload, keeping the allocation between waves.

@@ -994,10 +994,10 @@ func workshop(t:Dictionary):
 		label(start-89,708,"[R] REEL "+("ON" if t.reel else "OFF"),14,STAMP if t.reel else CHALK,81)
 	if t.type=="standpipe":
 		var ready:bool=game.can_surge(t.id)
-		var x:=start-106
+		var x:=start-96
 		select_width=x-target_x-4
-		_key("surge",Rect2(x,689,101,28),AQUA if ready else IRON)
-		label(x,708,"[S] "+("SURGE  −1" if ready else surge_state(t)),14,STAMP if ready else CHALK,101)
+		_key("surge",Rect2(x,689,91,28),AQUA if ready else IRON)
+		label(x,708,"[S] "+("SURGE  −1" if ready else surge_state(t)),14,STAMP if ready else CHALK,91)
 	if t.type=="comb":
 		label(target_x,708,strip_state(t),15,GOLD,select_width)
 	elif t.get("detector",false):
@@ -1057,7 +1057,7 @@ func equipment_hint()->String:
 	if game.restriction=="dry":return "Challenge    /    No sump pump. The Spillway stays available."
 	if game.rules.has_method("pump"):
 		return "C    /    Dry one numbered bank for 16 s each wave. The Spillway still works there."
-	return "C    /    Once per wave, lift one loose wreck for up to %d scrap. Lifting clears the jam."%Game.WRECK_CAP
+	return "C    /    Lift one loose wreck each wave    /    %d scrap or %d if scorched. Lifting clears the jam."%[Game.WRECK_CAP,Game.scorched_price(Game.WRECK_CAP)]
 
 func hint():
 	var key:=hit(app.cursor)
@@ -1125,7 +1125,16 @@ func hint():
 	elif key=="sell":
 		msg="Recover 65% of the tower and its upgrades, rounded down"
 	elif app.lifting:
-		msg="Sump pump    /    Choose bank 1, 2 or 3 to dry for 16 s. Spillway stays active." if game.rules.has_method("pump") else "Yard crane    /    Choose a loose wreck to bank    /    Lifting clears the jam"
+		if game.rules.has_method("pump"):
+			msg="Sump pump    /    Choose bank 1, 2 or 3 to dry for 16 s. Spillway stays active."
+		elif wreck:
+			if wreck.owner>=0 or wreck.hooked or not game.rules.can_collect(game,wreck):
+				msg="Yard crane    /    Free this load first. The crane only lifts loose wrecks."
+				tint=ORANGE
+			else:
+				var value:=Game.scorched_price(Game.WRECK_CAP) if wreck.get("scorched",false) else Game.WRECK_CAP
+				msg="Yard crane    /    Lift for %d scrap    /    Clear this jam"%value
+		else:msg="Yard crane    /    Choose a loose wreck to bank    /    Lifting clears the jam"
 	elif app.spilling:
 		var point:=Map.ground(app.cursor-app.layer.position)
 		msg=("Click the road for a free spill" if game.free_spill else "Click the road to release %d water"%game.spill_cost())+"    /    Esc to cancel"

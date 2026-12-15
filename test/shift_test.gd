@@ -39,6 +39,7 @@ func run():
 	var dispatch=G.new()
 	check(dispatch.set_loadout(travel,true) and not dispatch.build(dispatch.map.sites[2],"repeater"),"Gate guard is not in reserve")
 	check(dispatch.build(dispatch.map.sites[2],"pitch") and not dispatch.set_loadout(Stock.defaults(0)),"First purchase seals the roster")
+	dispatch.towers[1].angle=-.9438216798491961
 	check(p.save_run(dispatch) and p.assign(0,Stock.defaults(0)) and p.save(),"Save dispatch and later issue")
 	var disk=P.new(path)
 	var resumed=disk.restore()
@@ -47,6 +48,7 @@ func run():
 		var invalid=disk.checkpoint.duplicate(true)
 		invalid.loadout[0]=bad
 		check(disk._resume(invalid,P.VERSION)==null,"Reject out-of-register crew")
+	check(P._encode(dispatch).towers[1].angle==P._encode(resumed).towers[1].angle,"Idle bearing round-trips when no target appeared")
 	var forgery=disk.checkpoint.duplicate(true)
 	forgery.towers[1].type="repeater"
 	check(P._decode(forgery)==null,"Do not copy the starter")
