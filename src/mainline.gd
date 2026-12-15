@@ -1,7 +1,6 @@
 extends RefCounted
 const Ticket = preload("res://src/dispatch.gd")
-## Block 01. The route marker and six-wheel pump truck carry the same
-## pressure flange and two-tone waterline as the depot's stamped seal.
+## Block 01. The Union numbers the stops. The Haul Board issues the trucks.
 const P = preload("res://src/props.gd")
 const Shop = preload("res://src/buggy.gd")
 const DULL := Color("847767")
@@ -14,13 +13,12 @@ const IRON := Color("4e4a43")
 const CHROME := Color("ab9b81")
 const WHITE := Color("fff0ca")
 const GOLD := Color("de9d44")
-const ORANGE := Color("d36739")
 const COPPER := Color("a86438")
 const FIRE := Color("ac4230")
 const OXIDE := Color("773729")
 const TEAL := Color("386d68")
 const PETROL := Color("263b3c")
-const MINT := Color("7de4d8")
+const WATERLINE := Color("779e91")
 const X := Vector3.RIGHT
 const Y := Vector3.UP
 const Z := Vector3.BACK
@@ -54,23 +52,16 @@ static func spawn(key:String,container:Node) -> Node3D:
 	container.add_child(rig)
 	return rig
 
-# Face local +Z on the road sign and +X on the radiator.
-static func _seal(p:P,center:Vector3,normal:Vector3,r:float):
-	var right := Y.cross(normal)
-	Steel._shaft(p,center,center+normal*r*.125,r,ORANGE,-1,8)
-	center += normal*r*.136
-	Steel._shaft(p,center-normal*.018,center,r*.751,INK,-1,16)
-	for i in 6:
-		var a := TAU*i/6
-		var pin := center+(right*sin(a)+Y*cos(a))*r*.859
-		Steel._shaft(p,pin-normal*.015,pin,r*.063,IRON,-1,6)
-	var face := center+normal*r*.036
-	var u := right*r
-	var v := Y*r
-	p.triangle(face+v*.62,face+u*.389+v*.095,face-u*.389+v*.095,WHITE)
-	p.quad(face-u*.389+v*.095,face+u*.389+v*.095,face+u*.472-v*.071,face-u*.472-v*.071,WHITE)
-	p.quad(face-u*.472-v*.158,face+u*.472-v*.158,face+u*.401-v*.35,face-u*.401-v*.35,MINT)
-	p.quad(face-u*.401-v*.35,face+u*.401-v*.35,face+u*.21-v*.524,face-u*.21-v*.524,MINT)
+# Screened paint directly on the enamel sign. A stencil bridge splits
+# the two colours. Two torn edges leave the undercoat showing through.
+static func _station_mark(p:P):
+	var c:=Vector3(-.305,2.235,.213)
+	var u:=X*.192
+	var v:=Y*.192
+	p.triangle(c+v,c+u*.71,c-u*.71,IVORY)
+	p.quad(c-u*.668-v*.156,c+u*.668-v*.156,c+u*.396-v*.766,c-u*.396-v*.766,WATERLINE)
+	Shop.wear(p,c+u*.53+v*.112+Z*.002,-u*.49,v*.182,TEAL)
+	Shop.wear(p,c-u*.593-v*.281+Z*.002,u*.431,-v*.112,PETROL)
 
 static func _marker(p:P):
 	# A shored pipe supports the enamel board. A cuff of paint marks the
@@ -86,7 +77,7 @@ static func _marker(p:P):
 	p.box(Vector3(0,2.245,.092),Vector3(1.566,.976,.146),PETROL)
 	p.box(Vector3(0,2.245,.166),Vector3(1.49,.892,.026),IVORY)
 	p.box(Vector3(0,2.245,.193),Vector3(1.424,.816,.034),TEAL)
-	_seal(p,Vector3(-.316,2.247,.224),Z,.321)
+	_station_mark(p)
 	# Slab-footed 1 and square zero echo the stencilled yard entrance.
 	for block in [[.098,.0,.068,.482],[.291,.0,.068,.482],[.194,.208,.176,.066],
 			[.194,-.208,.176,.066],[.51,.0,.073,.482],[.454,.204,.142,.074],[.51,-.208,.246,.066]]:
@@ -197,7 +188,10 @@ static func _cab(p:P):
 	p.box(Vector3(1.129,.766,0),Vector3(.11,.431,.746),TIRE)
 	for i in 8:
 		p.box(Vector3(1.194,.771,.089*i-.312),Vector3(.04,.387,.032),CHROME if i!=6 else DULL)
-	_seal(p,Vector3(1.22,.775,0),X,.148)
+	# Clip the inspector's ticket over the centre pair of grille bars.
+	p.box(Vector3(1.223,.775,0),Vector3(.02,.182,.327),OXIDE)
+	Ticket.ticket(p,Vector3(1.235,.775,0),Z*.146,Y*.078,0)
+	for z in [-.154,.154]:Shop.disk(p,Vector3(1.236,.775,z),X,.009,IRON,6)
 	for side in [-1.,1.]:
 		var headlamp := Vector3(1.106,.781,.465*side)
 		p.box(headlamp,Vector3(.193,.236,.214),TIRE)
@@ -325,7 +319,15 @@ static func _pump(p:P):
 		var edge := tank+.456*Y+.142*Z*side
 		Shop.wear(p,edge+X*.47,-X*.317,Vector3(0,-.101,.175*side),COPPER)
 		Shop.wear(p,edge-X*.275,-X*.159,Vector3(0,-.122,.211*side),IRON)
-		Shop.seal(p,tank+Z*.482*side,Z*side,Y,.151)
+		# A driver's sight scale follows the facets of the barrel.
+		for i in range(-3,4):
+			var a:=i*PI/24.
+			var normal:=Z*side*cos(a)+Y*sin(a)
+			var tangent:=Y*cos(a)-Z*side*sin(a)
+			var end:=tank+normal*.479+X*.13
+			var length:=.248 if not i else .134 if i%2==0 else .079
+			var tick:=tangent*(.016 if not i else .009)
+			p.quad(end-tick,end-X*length-tick,end-X*length+tick,end+tick,IVORY if i!=-1 else DULL)
 	# Cast ladder set inside the end cap.
 	for z in [-.152,.152]:
 		Steel._brace(p,Vector3(-1.266,.469,z),Vector3(-1.266,1.449,z),.028,IRON)

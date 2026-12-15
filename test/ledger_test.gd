@@ -159,7 +159,32 @@ func equipment():
 	for signal_id in Signals.WARNINGS:
 		check(Signals.WARNINGS[signal_id] in ui.alarm.WARNINGS[signal_id],"Road and header share the same "+signal_id+" instruction")
 
+# Record the actual drawing commands independent of resolution and theme.
+class Proof:
+	var bounds:=Rect2(Vector2.ZERO,Vector2.ZERO)
+	var strokes:=0
+	var faces:=0
+	var brightest:=0.
+	func draw_polyline(vertices,paint,width,aa):
+		if width>0 and aa:strokes+=1
+		_ink(vertices,paint)
+	func draw_colored_polygon(vertices,paint):
+		faces+=1
+		_ink(vertices,paint)
+	func _ink(vertices,paint):
+		for p in vertices:bounds=bounds.expand(p)
+		brightest=maxf(brightest,paint.v)
+
+func stationery_test():
+	for r in [13.,15.,16.,17.]:
+		var proof:=Proof.new()
+		preload("res://src/hud.gd").stationery(proof,Vector2.ZERO,r)
+		check(proof.bounds==Rect2(-r,-r,r*2,r*2),"The stationery stamp fits the heading rail")
+		check(proof.brightest<.75,"The Union stencil stays below the title ink")
+		check(proof.strokes==3 and proof.faces==2,"A broken frame and two waterline shapes share one stencil")
+
 func run():
+	stationery_test()
 	app=preload("res://main.tscn").instantiate()
 	app.profile_path=""
 	root.add_child(app)

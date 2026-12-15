@@ -290,16 +290,6 @@ func _lock(p:Vector2,paint:Color):
 	draw_rect(Rect2(p-Vector2(8,2),Vector2(16,11)),paint)
 	draw_circle(p+Vector2(0,3),2,WELL,true,-1.,true)
 
-# Match the valve seal on the Ledger without using the HUD's transform.
-func _seal(p:Vector2,r:float):
-	var ring:=PackedVector2Array()
-	for i in 8:ring.append(p+Vector2.from_angle((i+.5)*PI*.25)*r*1.08)
-	draw_colored_polygon(ring,AQUA)
-	draw_circle(p,r*.79,DARK,true,-1,true)
-	for i in 8:draw_circle(p+Vector2.from_angle(i*PI*.25)*r*.9,r*.045,HUD.STAMP,true,-1,true)
-	draw_colored_polygon([p+Vector2(0,-.60*r),p+Vector2(.50*r,.03*r),p+Vector2(-.50*r,.03*r)],HUD.CHALK)
-	draw_colored_polygon([p+Vector2(-.47*r,.14*r),p+Vector2(.47*r,.14*r),p+Vector2(.30*r,.47*r),p+Vector2(-.30*r,.47*r)],AQUA)
-
 var _visible_plates:Array[ArrayMesh]=[]
 
 func _draw():
@@ -315,7 +305,7 @@ func _draw():
 	_slab(PANEL,INK,10)
 	_plate(Rect2(143,71,994,57),LID)
 	for x in [154,1125]:_rivet(Vector2(x,98))
-	_seal(Vector2(189,98),23)
+	HUD.stationery(self,Vector2(189,98),16)
 	_txt(226,111,"FIELD GUIDE",37,PAPER)
 	draw_line(Vector2(432,82),Vector2(432,116),EDGE)
 	_txt(452,95,"MAIN 06     /     WATERWORKS UNION",15,AQUA)

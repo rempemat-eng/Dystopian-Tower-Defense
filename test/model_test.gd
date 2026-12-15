@@ -109,6 +109,13 @@ func _models():
 class MenuHost extends Node:
 	var rigs:Rigs
 
+func _has_ink(part:MeshInstance3D,swatch:Color)->bool:
+	var paint:PackedColorArray=part.mesh.surface_get_arrays(0)[Mesh.ARRAY_COLOR]
+	var expected:=swatch.srgb_to_linear()
+	for c:Color in paint:
+		if absf(c.r-expected.r)+absf(c.g-expected.g)+absf(c.b-expected.b)<.015:return true
+	return false
+
 func _mainline():
 	var host := MenuHost.new()
 	host.rigs = rigs
@@ -143,15 +150,14 @@ func _mainline():
 	for item in [[108,Color("fff0ca")],[162,Color("7de4d8")]]:
 		var ink := icon.get_pixel(128,item[0])
 		check(ink.to_html()==item[1].to_html(),"App seal carries both waterline colors")
-		for part in [marker,tanker]:
-			var paint:PackedColorArray = part.mesh.surface_get_arrays(0)[Mesh.ARRAY_COLOR]
-			var found := false
-			var expected := ink.srgb_to_linear()
-			for c in paint:
-				if absf(c.r-expected.r)+absf(c.g-expected.g)+absf(c.b-expected.b)<.015:
-					found = true
-					break
-			check(found,"Convoy and marker share the seal's two-tone waterline")
+	# Union issue is painted at the stop. The opponent's grille and roof
+	# carry their own Board ticket, including in the guide portrait.
+	var union=preload("res://src/mainline.gd")
+	var board=preload("res://src/dispatch.gd")
+	check(_has_ink(marker,union.IVORY) and _has_ink(marker,union.WATERLINE),"Two muted waterline colours on the Union sign")
+	check(not _has_ink(tanker,union.WATERLINE) and not _has_ink(tanker,Color("7de4d8")),"No Union stamp on Board property")
+	check(_has_ink(tanker,board.STOCK) and _has_ink(tanker,board.RUST),"The Board patrol carries a perforated dispatch ticket")
+	check(not _has_ink(marker,board.RUST),"The roadside marker is never a Board ticket")
 	host.free()
 
 func _animation():

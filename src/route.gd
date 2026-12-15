@@ -666,7 +666,7 @@ func _route():
 	var z:float=h.ui_zoom()
 	h._space(Vector2(19,17),z)
 	h._enamel(Rect2(19,17,278,55),h.BASE)
-	h.seal(Vector2(50,43),18)
+	h.stationery(h,Vector2(50,43),15)
 	h.label(83,44,"THE WATER MAIN",24,h.CHALK,-1,h.heavy)
 	h.label(83,63,"BEST ACROSS ALL MODES",15,h.AQUA,-1,h.font)
 	h._stud(283,28)
@@ -701,8 +701,12 @@ func _stop(i:int):
 	var hot:bool=not locked and h._register(key,clickable)
 	var paint:Color=h.AQUA if chosen else (h.IRON if hot else h.BASE)
 	h._enamel(r,paint)
-	Illustration.disc(h,joint,24,h.DARK)
-	h.seal(joint,21,h.AQUA if chosen else h.IVORY if not locked else h.SUB,"" if locked else "%02d"%(i+1))
+	# A bolted block number fixed over the joint, clear of the vignette.
+	h.slab(Rect2(x-26,y-16,52,35),h.DARK,5)
+	h.slab(Rect2(x-25,y-15,50,32),paint if chosen else h.EDGE,4)
+	h.slab(Rect2(x-23,y-13,46,28),h.BASE,3)
+	for side in [-1,1]:h._stud(x+side*18,y+1)
+	if not locked:h.label(x-14,y+8,"%02d"%(i+1),19,h.AQUA if chosen else h.IVORY,28,h.heavy)
 	if locked:
 		_lock(joint)
 		h.label(x-121,y+54,STOPS[i],21,h.SUB,242,h.heavy)
@@ -721,7 +725,7 @@ func _stop(i:int):
 		if chosen: Illustration.disc(h,Vector2(x-95+n*21,y+65),11,h.STAMP)
 		h._star(Vector2(x-95+n*21,y+65),8,n<best.stars)
 	if best.stars:
-		h._drop(Vector2(x-21,y+64),h.STAMP if chosen else h.AQUA)
+		h.water_quantity(Vector2(x-21,y+64),h.STAMP if chosen else h.AQUA)
 	h.label(x-8 if best.stars else x-40,y+71,_best_water(best),15,text,126 if best.stars else 151,h.font)
 
 # These records can be set on different runs. Keep water on the site plate
@@ -966,9 +970,10 @@ func _gate():
 	_rect(IRON,-36,-17,70,13)
 	_rect(0x934f3b,-33,-16,64,7)
 	_wheel(0,-28,28)
-	_dot(0x653b38,0,27,21)
-	_dot(IRON,0,26,17)
-	h._drop(Vector2(0,27),h.AQUA)
+	# Direction cast into the body between the two flanges.
+	_rect(IRON,-19,13,39,22)
+	_l(CREAM,4,[-13,24,12,24])
+	_p(CREAM,[3,16,14,24,3,32])
 
 func _split():
 	# Two forward-facing outlets on a common feed.
@@ -1041,7 +1046,10 @@ func _backflush():
 	_rect(0x88513d,-25,-38,50,81)
 	_rect(0xc88c59,-25,-38,50,58)
 	_wheel(0,-16,24)
-	h._drop(Vector2(0,30),h.AQUA)
+	# Indicator notch on the return spindle points to the check valve.
+	_dot(IRON,0,29,11)
+	_dot(0x92836e,0,29,8)
+	_l(IRON,4,[-4,33,5,25])
 
 func _winch():
 	# Fast reel with a caged flywheel, cable drum and foot brake.
@@ -1103,7 +1111,7 @@ func _tank():
 
 func _crew_van():
 	# Ex-service bus. A ladder above three seats, a chipped cab door,
-	# a water seal and one spare wheel on the rear.
+	# a transfer stencil and one spare wheel on the rear.
 	_rect(IRON,-103,-7,13,38)
 	_rect(0x756256,-98,-4,6,21)
 	_l(IRON,6,[-88,-36,-88,-51,11,-51,11,-36])
@@ -1140,8 +1148,12 @@ func _crew_van():
 		_dot(CREAM,x,30,10)
 		h.nut(x,30,5,h.EDGE)
 		h.draw_arc(Vector2(x,30),23,PI+.13,TAU-.1,20,h.PAPER,3,true)
-	_dot(IRON,0,11,16)
-	h._drop(Vector2(0,11),h.AQUA)
+	# Opposed arrows on a sliding door identify the relief bus.
+	_rect(0x2a4849,-18,2,34,23)
+	for d in [-1,1]:
+		var y:int=13-5*d
+		_l(CREAM,3,[-13*d-1,y,11*d-1,y])
+		_p(CREAM,[5*d-1,y-4,13*d-1,y,5*d-1,y+4])
 
 func badge(hud):
 	var stars:int=hud.app.profile.total_stars()

@@ -158,8 +158,7 @@ func nut(x,y,r,c):
 	draw_colored_polygon(poly,c)
 	draw_circle(p,r*.45,INK,true,-1.,true)
 
-# Ledger stencil. The octagonal valve seal and the ruled margin repeat on
-# each form, including the field notes and the shift report.
+# Ledger stencil and ruled margin for Union stationery.
 const REGISTER = preload("res://art/register.svg")
 const RULE = Color("425558")
 const ENAMEL = Color("215f59")
@@ -189,17 +188,20 @@ func _register_icon(cell:int,center:Vector2,span:int,opacity:=1.):
 	var dest:=Rect2((transform*center-Vector2.ONE*(px*.5)).round(),Vector2.ONE*px)
 	draw_texture_rect(_ink[key],transform.affine_inverse()*dest,false,Color(1.,1.,1.,opacity))
 
-func seal(p:Vector2,r:float,paint:=AQUA,number:=""):
-	var ring:=PackedVector2Array()
-	for i in 8:ring.append(p+Vector2.from_angle((i+.5)*PI*.25)*r*1.08)
-	draw_colored_polygon(ring,paint)
-	draw_circle(p,r*.79,DARK,true,-1,true)
-	for i in 8:draw_circle(p+Vector2.from_angle(i*PI*.25)*r*.9,r*.045,STAMP,true,-1,true)
-	if number:
-		label(p.x-16,p.y+7,number,19,paint,32,heavy)
-		return
-	draw_colored_polygon([p+Vector2(0,-.60*r),p+Vector2(.50*r,.03*r),p+Vector2(-.50*r,.03*r)],CHALK)
-	draw_colored_polygon([p+Vector2(-.47*r,.14*r),p+Vector2(.47*r,.14*r),p+Vector2(.30*r,.47*r),p+Vector2(-.30*r,.47*r)],paint)
+# The two-colour Union stamp belongs on printed headings. The gaps in
+# its frame and the chip in the lower left corner expose the plate itself.
+static func stationery(page,p:Vector2,r:float):
+	var ink:=Color("76988e")
+	var edge:=Color("7f9489")
+	var x:=Vector2(r,0)
+	var y:=Vector2(0,r)
+	var nib:=maxf(1.5,r*.115)
+	page.draw_polyline([p-x*.16-y,p+x*.4-y,p+x-y*.4,p+x+y*.33],edge,nib,true)
+	page.draw_polyline([p+x*.91+y*.49,p+x*.4+y,p-x*.36+y],ink,nib,true)
+	page.draw_polyline([p-x*.6+y*.8,p-x+y*.4,p-x-y*.4,p-x*.4-y],edge,nib,true)
+	page.draw_colored_polygon([p-y*.68,p+x*.51,p-x*.51],Color("b4b5a1"))
+	page.draw_colored_polygon([p-x*.47+y*.13,p+x*.47+y*.13,
+		p+x*.27+y*.56,p-x*.22+y*.56,p-x*.32+y*.38,p-x*.18+y*.31,p-x*.40+y*.28],ink)
 
 func keycap(x,y,key:String):
 	slab(Rect2(x,y,19,18),EDGE,2)
@@ -261,7 +263,7 @@ func _wordmark():
 	box(18,53,2,171,AQUA)
 	for x in [9,525]:
 		for y in [65,209]:_stud(x,y)
-	seal(Vector2(58,88),22.)
+	stationery(self,Vector2(58,88),17.)
 	label(95,96,"T H E    W A T E R    M A I N",20,AQUA)
 	box(290,88,132,1,EDGE)
 	_enamel(Rect2(439,75,69,26),BASE,3)
@@ -702,10 +704,10 @@ func _key(id:String,r:Rect2,paint:Color,active:=false):
 func _triangle(center:Vector2,size:int,c:Color):
 	draw_colored_polygon([center+Vector2(-size*.56,-size),center+Vector2(size*.87,0),center+Vector2(-size*.56,size)],c)
 
-func _drop(center:Vector2,paint:Color):
+# A solid silhouette always accompanies a water count.
+func water_quantity(center:Vector2,paint:Color):
 	draw_circle(center+Vector2(0,2),9,paint,true,-1.,true)
 	draw_colored_polygon([center+Vector2(0,-14),center+Vector2(8,-1),center+Vector2(-8,-1)],paint)
-	draw_line(center+Vector2(-9,2),center+Vector2(9,2),BASE if paint!=STAMP else AQUA,2,true)
 
 func _control_glyph(id:String,r:Rect2):
 	var p:=r.get_center().round()-Vector2(0,1)
@@ -791,7 +793,7 @@ func top_bar():
 	box(0,0,w+.5,45,BASE)
 	box(0,46,w+.5,1,EDGE)
 	box(0,0,4,45,AQUA)
-	_drop(Vector2(22,20),AQUA)
+	water_quantity(Vector2(22,20),AQUA)
 	label(39,25,"WATER",14,SUB)
 	label(81,30,"%02d"%_display.x,27,AQUA if _display.x>5 else ORANGE,34,heavy)
 	var capacity:int=game.starting_water()
@@ -1297,7 +1299,7 @@ func frame(x,y,w,h,heading):
 	slab(Rect2(x,y,w,h),EDGE,8)
 	slab(Rect2(x+2,y+2,w-4,h-4),INK,6)
 	_enamel(Rect2(x+8,y+7,w-16,54),BASE)
-	seal(Vector2(x+42,y+33),16)
+	stationery(self,Vector2(x+42,y+33),13)
 	label(x+72,y+45,heading,32,CHALK,-1,heavy)
 	box(x+24,y+60,w-48,1,RULE)
 
@@ -1421,7 +1423,15 @@ func ledger():
 	nut(755,404,10,GOLD)
 	label(750,412,str(game.scrap),23,GOLD,94,heavy)
 	slab(Rect2(433,426,414,50),WELL)
-	_drop(Vector2(457,452),AQUA)
+	if game.fitting==Game.CREW_VAN:
+		# Relief replaces the water allowance. Two opposing arrows read
+		# like the interchange mark painted on the van doors.
+		for d in [-1,1]:
+			var p:=Vector2(457,452-5*d)
+			draw_line(p-Vector2(11*d,0),p+Vector2(11*d,0),IVORY,2,true)
+			draw_polyline([p+Vector2(6*d,-4),p+Vector2(11*d,0),p+Vector2(6*d,4)],IVORY,2,true)
+	elif game.repairs<game.repair_limit():water_quantity(Vector2(457,452),AQUA)
+	else:draw_line(Vector2(449,452),Vector2(465,452),EDGE,2,true)
 	var cost:="All repairs used" if game.repairs>=game.repair_limit() else "Next repair    /    %d scrap for 1 water"%game.repair_cost()
 	var hint_text:="[J]   Repair before or during waves %d–%d."%[Game.REPAIR_WAVE,game.waves.size()]
 	if game.fitting==Game.CREW_VAN:
@@ -1454,7 +1464,7 @@ func _fascia(r:Rect2,heading:String,stamp:String,paint:Color=IVORY):
 	slab(r,INK,7)
 	_margin(x,y+8,h-16)
 	_enamel(Rect2(x+25,y+7,w-31,66),BASE,6)
-	seal(Vector2(x+68,y+39),19.,accent)
+	stationery(self,Vector2(x+68,y+39),15.)
 	label(x+101,y+54,heading,39,PAPER,-1,heavy)
 	var space:=stamp_width(stamp)
 	slab(Rect2(r.end.x-42-space,y+21,space+12,34),WELL,4)
@@ -1570,7 +1580,7 @@ func _gauge(p:Vector2,amount:int,progress:float):
 		if i%5==0:
 			var spoke:=Vector2.from_angle(angle)
 			draw_line(p+spoke*67,p+spoke*71,CHALK,2,true)
-	_drop(p-Vector2(0,32),fill)
+	water_quantity(p-Vector2(0,32),fill)
 	label(p.x-50,p.y+13,"%02d"%amount,42,PAPER,100,heavy)
 	label(p.x-40,p.y+37,"WATER",16,SUB,80)
 	var needle:=Vector2.from_angle(PI*.75+amount*progress*tick)
