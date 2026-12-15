@@ -453,7 +453,10 @@ func run() -> void:
 	check_exchange(audio)
 	check_coast(audio)
 	check_outfall(audio)
-	await create_timer(.3).timeout
+	# Give the mixer real time to release the stopped music streams.
+	var release_at := Time.get_ticks_msec()+300
+	while Time.get_ticks_msec()<release_at:
+		await process_frame
 	audio.queue_free()
 	await process_frame
 	check(not is_instance_valid(audio), "Audio node released")
