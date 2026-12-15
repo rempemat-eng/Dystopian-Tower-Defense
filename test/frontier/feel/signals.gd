@@ -12,9 +12,6 @@ const SHOW := 1.08
 const GROUP := .43
 const STAMP := Rect2(529., 52., 407., 47.)
 const STEEL := Color("354448")
-const OCHRE := Color("e3b567")
-const WHITE := Color("ede6cc")
-const RED := Color("d86d4a")
 var amount := 0
 var age := SHOW
 var _meter: MeshInstance3D
@@ -85,13 +82,7 @@ func _mount(site: Node3D, id: String):
 	# glass. Leave a gap in front of the liquid, even while it falls.
 	var span := glass.size.x * .5
 	var lip := glass.end.z
-	var rider := Plant.new()
-	rider.block(Z*(lip+.022),Vector3(2.*span+.053,.035,.021),.008,STEEL)
-	rider.box(Z*(lip+.036),Vector3(2.*span+.024,.018,.009),WHITE)
-	for side: float in [-1.,1.]:
-		var shoe := X * side * (span+.016)
-		rider.block(shoe+Z*.004,Vector3(.021,.052,2.*lip+.027),.006,OCHRE)
-		rider.pipe(shoe+Z*(lip+.026),shoe+Z*(lip+.051),.012,STEEL,6)
+	var rider := preload("res://src/sight_glass.gd").rider(span,lip)
 	_pointer = rider.finish("TankFloat")
 	site.add_child(_pointer)
 

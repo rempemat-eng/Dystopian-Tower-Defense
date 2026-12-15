@@ -2,14 +2,11 @@ extends Node3D
 ## The receiving stand shares the terminal tank's bottom draw. The float and
 ## beacon are world geometry, so they obey the same camera, depth and pause.
 const Batch:=preload("res://src/fieldworks.gd")
-const Yard:=preload("res://src/yard_steel.gd")
+const Kit:=preload("res://src/sight_glass.gd")
 const Map:=preload("res://src/map.gd")
-const Signs:=preload("res://src/soft_ground.gd")
 const X:=Vector3.RIGHT
 const Y:=Vector3.UP
 const Z:=Vector3.BACK
-const FACE:=Vector3(0,.28,.96)
-const RISE:=Vector3(0,.96,-.28)
 const BLACK:=Color("242625")
 const IRON:=Color("41413d")
 const ZINC:=Color("838982")
@@ -18,7 +15,7 @@ const CLAY:=Color("914d34")
 const COPPER:=Color("b88342")
 const PIPE:=Color("375e5a")
 const Reserve:=preload("res://src/reserve.gd")
-const TRAVEL:=1.07
+const TRAVEL:=Kit.GLASS_H
 const RAID:=.73
 
 var foot:Vector3
@@ -68,82 +65,69 @@ func advance(time:float,amount:int,capacity:int):
 	# The shift can end on this tick. Never freeze a partly full gauge at zero.
 	displayed=lerpf(_initial,target,smoothstep(0.,.38,time-_changed)) if amount else 0.
 	glass.visible=displayed>0.
-	if glass.visible:glass.basis=Basis(X,RISE*(TRAVEL*displayed),FACE)
-	needle.position=glass.position+RISE*(TRAVEL*displayed)+FACE*.019
+	if glass.visible:glass.scale.y=displayed
+	needle.position=glass.position+Y*(TRAVEL*displayed)
 	var elapsed:=time-_raid
 	var flash:=elapsed>=0. and elapsed<RAID and (elapsed<.27 or elapsed>.39)
 	alarm.visible=flash or not amount
 
-func _paint(part:Batch,title:String)->MeshInstance3D:
+func _paint(part:Batch,title:String,luminous:=false)->MeshInstance3D:
 	var m:=part.finish(title)
-	var mat:=m.material_override as StandardMaterial3D
-	mat.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
+	if luminous:
+		var mat:=m.material_override as StandardMaterial3D
+		mat.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
 	m.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(m)
 	return m
 
-# Protect the actual enamel plate, sight glass and alarm in the label
-# layout. The three share an upright, even at the fuel berth.
+# Reserve the actual instrument, including the lamp and both flanges.
+# Its housing and the moving liquid have independent heights.
 func gauge_area()->Rect2:
-	var top:=sign_face+RISE*.51
-	var bottom:=glass.position-RISE*.12
-	var a:=Map.screen(Map.projected_foot(top-X*.46))
-	var b:=Map.screen(Map.projected_foot(bottom+X*.46))
+	var top:=alarm.position+Y*.173-Z*.08
+	var bottom:=glass.position-Y*Kit.GLASS_Y+Z*.058
+	var a:=Map.screen(Map.projected_foot(top-X*.241))
+	var b:=Map.screen(Map.projected_foot(bottom+X*.241))
 	return Rect2(a,b-a).abs().grow(4.)
 
 func _instrument(b:Batch):
 	var color:Color=Reserve.ink(resource_id)
-	var zero:=foot+Y*.505+Z*.134
-	var mid:=zero+RISE*.538
-	# Steel uprights carry a backward-raked gauge, bolted at both ends.
-	for s:float in [-1.,1.]:
-		var lower:=foot+X*.214*s
-		var upper:=lower+Y*1.692-Z*.321
-		b.beam(lower,upper,.082,.094,IRON)
-		b.beam(lower+Y*.081-Z*.209,lower+Y*.501-Z*.09,.046,.051,ZINC)
-		var bolt:=lower+Y*.146+Z*.062
-		b.pipe(bolt-Z*.064,bolt+Z*.021,.032,CLAY,6)
-	Yard._panel(b,mid,X*.332,RISE*.669,.159,BLACK,.096)
-	Yard._panel(b,mid+FACE*.007,X*.318,RISE*.65,.011,ZINC,.09)
-	Yard._panel(b,mid+FACE*.019,X*.286,RISE*.617,.017,IRON,.057)
-	Yard._panel(b,mid+FACE*.028,X*.17,RISE*.571,.013,BLACK,.04)
-	for j in 11:
-		var tick:=zero+FACE*.036+RISE*(TRAVEL*j*.1)
-		var w:=.059 if j%5==0 else .029
-		var paint:=CLAY if j<3 else BONE
-		for s:float in [-1.,1.]:
-			Yard._face(b,tick+X*(.174+w)*s,X*w,RISE*(.017 if j%5 else .023),paint)
-	var sign:=mid+RISE*.786
-	sign_face=sign+FACE*.024
-	Yard._panel(b,sign,X*.448,RISE*.166,.175,IRON)
-	Yard._panel(b,sign+FACE*.009,X*.431,RISE*.153,.015,color.darkened(.53))
-	Yard._stamp(b,sign_face,X*.343,RISE*.108,resource_id.to_upper())
-	for s:float in [-1.,1.]:
-		var bolt:=sign+X*.394*s+FACE*.018
-		b.pipe(bolt-FACE*.011,bolt+FACE*.014,.019,BONE,6)
-	var stock:=Batch.new()
-	stock.quad(-X*.139,Y-X*.139,Y+X*.139,X*.139,color)
-	stock.quad(X*.071+Z*.004,Y+X*.071+Z*.004,Y+X*.107+Z*.004,X*.107+Z*.004,color.lightened(.31))
-	glass=_paint(stock,"SightGlass")
-	glass.position=zero+FACE*.044
-	var bar:=Batch.new()
-	Yard._face(bar,Vector3.ZERO,X*.171,RISE*.044,BLACK)
-	Yard._face(bar,FACE*.005,X*.168,RISE*.023,BONE)
-	bar.triangle(-X*.138,-X*.234+RISE*.064,-X*.234-RISE*.064,Color("f4c273"))
-	needle=_paint(bar,"Float")
-	# A two-beat warning lens. Its cage and dark glass stay visible when idle.
-	var lamp:=sign+RISE*.263-Z*.104
-	b.pipe(lamp-Y*.18,lamp+Y*.031,.076,ZINC,10)
-	b.pipe(lamp-Y*.061,lamp+Y*.074,.184,BLACK,12)
-	b.pipe(lamp+Y*.063,lamp+Y*.242,.144,Color("703129"),12)
-	b.pipe(lamp+Y*.236,lamp+Y*.279,.16,IRON,12,.116)
-	for s:float in [-1.,1.]:
-		var cage:=lamp+X*.131*s+Z*.091
-		b.pipe(cage+Y*.059,cage+Y*.257,.016,ZINC,5)
-	var lens:=Batch.new()
-	lens.pipe(lamp+Y*.078,lamp+Y*.229,.152,Color("ec5037"),12)
-	lens.pipe(lamp+Y*.172,lamp+Y*.211,.153,Color("ffaf79"),12)
-	alarm=_paint(lens,"RaidAlarm")
+	var seat:=foot+Y*.146
+	var coat:=COPPER if resource_id=="fuel" else PIPE
+	Kit.sight(b,seat,IRON)
+	# Small enamel issue tag. The count and alert remain on the Ledger.
+	sign_face=seat+Y*1.229+Z*.083
+	Kit.plate(b,sign_face,"06",.176,.093,coat,.061)
+	# Bring the two equalising pipes down behind the instrument and
+	# connect them to each site's takeoff below the dial.
+	var return_z:=seat-Z*.207
+	for h:float in [.275,1.167]:
+		b.pipe(seat+Y*h-Z*.106,return_z+Y*h,.026,coat,10)
+	b.pipe(return_z+Y*.075,return_z+Y*1.183,.028,coat,10)
+	b.pipe(return_z+Y*.16,return_z+Y*.199,.043,CLAY,10)
+	var run:=return_z+Y*.075
+	match site:
+		"deadwater":
+			b.pipe(run,run+X*.409,.029,coat)
+			b.pipe(run+X*.409,foot+Y*.332+X*.409,.029,coat)
+		"limekiln":
+			var edge:=run+X*.307
+			var back:=edge+Z*.438
+			b.pipe(run,edge,.029,coat)
+			b.pipe(edge,back,.029,coat)
+			b.pipe(back,foot+Y*.323+Z*.263,.029,coat)
+		"salt":
+			b.pipe(run,run+X*.418,.029,coat)
+			b.pipe(run+X*.418,foot+Y*.289+X*.418,.029,coat)
+		"coast":
+			b.pipe(run,foot+Y*.532-Z*.331,.029,coat)
+	glass=_paint(Kit.level(color),"SightGlass")
+	glass.position=seat+Y*Kit.GLASS_Y+Z*.1
+	var bounds:=glass.mesh.get_aabb()
+	needle=_paint(Kit.rider(bounds.size.x*.5,bounds.end.z),"Float")
+	var hood:=seat+Y*Kit.LID
+	Kit.cage(b,hood)
+	alarm=_paint(Kit.light(),"RaidAlarm",true)
+	alarm.position=hood
 
 # A short branch from the existing bottom draw ends at the weigh lane.
 func _scale(b:Batch,end:Vector3):
@@ -161,7 +145,7 @@ func _scale(b:Batch,end:Vector3):
 		b.pipe(Vector3(point.x,-.062,point.z),Vector3(point.x,.078,point.z),.178,ZINC,14)
 		b.pipe(point-Y*.137,point-Y*.086,.123,CLAY,12)
 	b.pipe(Vector3(tap.x,-.32,tap.z),Vector3(elbow.x,-.32,elbow.z),.099,PIPE,10)
-	b.supply(foot+Y*.332,elbow,.101,-.056,PIPE)
+	b.supply(foot+Y*.332+X*.394,elbow,.101,-.056,PIPE)
 	var spindle:=foot+Y*.316+X*.409
 	b.pipe(spindle,spindle+Y*.341,.057,CLAY)
 	b.pipe(spindle+Y*.326,spindle+Y*.39,.132,COPPER,10)
@@ -225,21 +209,3 @@ func _quay(b:Batch,end:Vector3):
 		else:b.pipe(top+X*.422-Y*.308,top+X*.422,.114,CLAY,10)
 	var lip:=foot+Z*.292
 	b.beam(lip-X*.455+Y*.156,lip+X*.457+Y*.156,.116,.109,coat)
-	if fuel:
-		# Bolt the fuel duty plate over the original tank's water seal.
-		var face:=Signs.FACE
-		var up:=Signs.RISE
-		var panel:=end+Vector3(-.946,1.391,-1.895)+face*.107
-		Yard._panel(b,panel,X*.467,up*.498,.039,BLACK)
-		Yard._panel(b,panel+face*.005,X*.449,up*.478,.007,IRON)
-		var can:=panel+face*.022-up*.062
-		Yard._panel(b,can,X*.264,up*.289,.012,Reserve.ink("fuel"),.14)
-		var boss:=can+face*.011
-		for s:float in [-1.,1.]:
-			var arm:=X*.181+up*.183*s
-			Yard._face(b,boss,arm,X*.032-up*.031*s,CLAY)
-		Yard._panel(b,boss+face*.005,X*.059,up*.076,.008,COPPER,.29)
-		var handle:=can+up*.335+X*.083
-		Yard._panel(b,handle,X*.153,up*.104,.012,Reserve.ink("fuel"))
-		Yard._face(b,handle+face*.007,X*.092,up*.047,IRON)
-		Yard._face(b,can-X*.184+up*.338,X*.082+up*.042,X*.026-up*.051,Reserve.ink("fuel"))

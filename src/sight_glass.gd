@@ -62,3 +62,16 @@ static func light()->B:
 	var dome:=B.new()
 	dome.pipe(Y*.042,Y*.15,.068,Color("fb542b"),14)
 	return dome
+
+# One stamped carrier. Each brass shoe grips a lip of the housing
+# without contacting the glass. The tank level drives the whole part.
+static func rider(span:float,lip:float)->B:
+	var part:=B.new()
+	var steel:=Color("354448")
+	part.block(Z*(lip+.022),Vector3(2.*span+.053,.035,.021),.008,steel)
+	part.box(Z*(lip+.036),Vector3(2.*span+.024,.018,.009),Color("ede6cc"))
+	for side:float in [-1.,1.]:
+		var shoe:=X*side*(span+.016)
+		part.block(shoe+Z*.004,Vector3(.021,.052,2.*lip+.027),.006,Color("e3b567"))
+		part.pipe(shoe+Z*(lip+.026),shoe+Z*(lip+.051),.012,steel,6)
+	return part

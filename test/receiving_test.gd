@@ -35,6 +35,17 @@ func survey(stop:int,resource:String):
 		for spot:Vector2 in map.sites:sites=minf(sites,spot.distance_to(p))
 	check(clearance>=1.34,id+"lane and shoulder "+str(clearance))
 	check(sites>=.92,id+"commissioned footings "+str(sites))
+	# Measure native meshes rather than just checking the desired constants.
+	var glass:=m.glass.mesh.get_aabb()
+	check(absf(glass.size.x-.15)<.001 and absf(glass.size.y-.85)<.001,id+"common physical sight glass")
+	check(m.sign_face.y-m.foot.y<1.39 and m.sign_face.y>m.glass.position.y+glass.size.y,id+"number plate above fluid")
+	var lens:=m.alarm.mesh.get_aabb()
+	check(m.alarm.position.y+lens.end.y-m.foot.y<1.65 and lens.size.x<.15,id+"shoulder height lens")
+	for part in [m.glass,m.needle,m.alarm]:
+		var finish:=part.material_override as StandardMaterial3D
+		check((finish.shading_mode==BaseMaterial3D.SHADING_MODE_UNSHADED)==(part==m.alarm),id+"only the warning lamp is lit")
+	var strip:=m.needle.mesh.get_aabb()
+	check(strip.size.x>glass.size.x and strip.size.x<.23 and strip.size.y<.06,id+"close fitted brass rider")
 	var full:=m.needle.position
 	m.raid(.1,3)
 	m.advance(.1,12,15)
@@ -78,6 +89,8 @@ func survey(stop:int,resource:String):
 				var receipt:=Rect2(base-Vector2(0,17),Vector2(92,22))
 				check(not receipt.intersects(area),id+"receipt clears the gauge "+str(zoom))
 			check(area.has_point(Map.screen(Map.projected_foot(m.sign_face))),id+"sign follows tilt")
+			for point:Vector3 in [m.glass.position,m.needle.position,m.alarm.position+Vector3.UP*lens.end.y]:
+				check(area.has_point(Map.screen(Map.projected_foot(point))),id+"hardware protected on screen")
 	Map.translation=Vector2.ZERO
 	Map.magnification=1.
 	Map.pitch=Map.PITCH
