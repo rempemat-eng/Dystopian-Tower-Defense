@@ -117,7 +117,14 @@ static func _stamp(p:Props,a:Vector3,x:Vector3,y:Vector3,value:String):
 		var k:=v-bounds.get_center()
 		glyph.append(a+x*(2*k.x/bounds.size.x)+y*(2*k.y/bounds.size.y))
 	for j in range(0,ids.size(),3):
-		p.triangle(glyph[ids[j]],glyph[ids[j+1]],glyph[ids[j+2]],CHALK)
+		var v:=glyph[ids[j]]
+		var u:=glyph[ids[j+1]]
+		var w:=glyph[ids[j+2]]
+		# The inside return of a compact Barlow G can collapse onto its
+		# neighbour when translated to world coordinates. A sliver that
+		# closed has no visible ink and cannot supply a face normal.
+		if (u-v).cross(w-v).length_squared()>=1e-15:
+			p.triangle(v,u,w,CHALK)
 
 static func _seal(p:Props,a:Vector3,x:Vector3,y:Vector3):
 	var n:=x.cross(y).normalized()

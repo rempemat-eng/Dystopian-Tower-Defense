@@ -22,6 +22,16 @@ func _initialize():
 			check(size.size.x<=.6 and size.size.y<=.18,"Crew-scale dimensions "+title)
 			check(size.size.z>.044 and size.size.z<.05,"Back sheet, embossing and enamel "+title)
 			check(body.verts.size()>300 and body.verts.size()==body.normals.size(),"Integral stamped mesh "+title)
+	# Exercise the actual gate position too. The same tiny glyph
+	# vertices can round differently far from the centre of the map.
+	for code:String in ["A1","R3","G2","P1","S4"]:
+		var sheet:=Batch.new()
+		Yard.plant_plate(sheet,Vector3(-5.14,0,-10.96)+Vector3(-.211,.611,1.064),code,Yard.PETROL)
+		var valid:=true
+		for i in range(0,sheet.verts.size(),3):
+			var area:=(sheet.verts[i+1]-sheet.verts[i]).cross(sheet.verts[i+2]-sheet.verts[i])
+			if not area.is_finite() or area.length_squared()<1e-15:valid=false
+		check(valid,"Positive contact face on every translated stroke of "+code)
 	for radius:float in [.942,1.048,1.034,1.057]:
 		var tank:=Batch.new()
 		Yard.tank_plate(tank,Vector3.ZERO,radius,Yard.PETROL)
