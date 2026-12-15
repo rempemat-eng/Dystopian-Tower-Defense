@@ -74,14 +74,20 @@ Each cell is **oil left / scrap in hand** before the next build period. A dash m
 
 Run `godot --headless -s test/frontier/thaw/balance.gd` for the whole matrix. Append `-- details 2A4 2P1` for Cold return on Drought with midwave purchases and its passive control. The script checks receipts, timeouts, passive failures on Standard and Drought, and clears with both active Condenser branches and Two pits.
 
-## Other contracts
+## When to hold the oil
 
-The same Steady return order completed the Dry shift in both tested modes. It spent no oil. Although the boiler opened the south lane, the last crews caught every Runner. The oil reserve stayed full on Drought. The challenge needs another look with human players before opening it to the campaign.
+The last machine fired its boiler. The south shoulder thawed. The rear crews caught all the Runners anyway. On Standard and Drought, Steady return finished with a full tank if the player withheld the Spillway. Its three missing charges in the regular test all went to washes. A strong rear line can save that oil for a leak instead.
+
+To isolate this effect we repeated both runs with the Spillway available on ordinary duty and deliberately left it alone. The regular and Dry receipts match after every wave. The challenge still has a weak spot for this particular watch. The other Condenser branch took damage before its defence came together.
 
 | Mode | Order | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | Result |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
 | Standard | Dry shift · Steady return | 20/118 | 20/72 | 20/98 | 20/120 | 20/156 | 20/56 | 20/143 | 20/117 | 20/104 | 20/37 | won |
 | Drought | Dry shift · Steady return | 15/118 | 15/39 | 15/57 | 15/93 | 15/85 | 15/93 | 15/76 | 15/85 | 15/130 | 15/40 | won |
+| Drought | Dry shift · Reinvest Cold return | 15/118 | 15/90 | 13/45 | 11/81 | 11/73 | 11/93 | 11/94 | 11/109 | 11/75 | 11/100 | won |
+| Standard | Dry shift · Reinvest Cold return | 20/118 | 20/72 | 18/96 | 18/31 | 18/160 | 18/72 | 18/165 | 18/98 | 14/148 | 14/87 | won |
+| Standard | Hold oil · Steady return | 20/118 | 20/72 | 20/98 | 20/120 | 20/156 | 20/56 | 20/143 | 20/117 | 20/104 | 20/37 | won |
+| Drought | Hold oil · Steady return | 15/118 | 15/39 | 15/57 | 15/93 | 15/85 | 15/93 | 15/76 | 15/85 | 15/130 | 15/40 | won |
 
 On Standard Overtime the crew took another five waves and stood down after the second Travelling boiler. With the purchase list exhausted, 489 scrap sat idle. Overtime pays a wave bonus after wave ten and continues to pay out wrecks.
 
@@ -89,4 +95,10 @@ On Standard Overtime the crew took another five waves and stood down after the s
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
 | Standard | Overtime · Steady return | 20/118 | 20/72 | 20/98 | 20/120 | 20/156 | 20/56 | 19/143 | 19/117 | 18/110 | 17/88 | 16/98 | 15/76 | 15/126 | 14/278 | 13/489 | won |
 
-Append `-- dry 1A3 2A3` or `-- overtime 1A3` to the balance command to reproduce the extra shifts.
+### Variants rejected during tuning
+
+* A longer escort after the boiler took three more units from the Standard Steady return defence. On Drought, both Steady return and Two pits still finished full. Adding a dozen cabs to a long wave failed to change the decision.
+* A Bowser leading paired Service vans every other wave from four to ten paid for still more upgrades. Steady return finished full on both modes.
+* Substituting a paired Service van for the first Bowser on waves three through ten still left Steady return full on both modes, with less salvage and a more repetitive opening.
+
+These variants were tested on detached copies. The trial keeps the ten authored formations. Append `-- dry 1A3 2A3 2A4 1A4`, `-- hold 1A3 2A3` or `-- overtime 1A3` to the balance command to reproduce the extra shifts.

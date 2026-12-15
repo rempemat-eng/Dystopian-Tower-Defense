@@ -4,6 +4,7 @@ extends SceneTree
 const Order=preload("res://test/frontier/thaw/order.gd")
 const Books=preload("res://test/frontier/books.gd")
 var contract:=0
+var hold_oil:=false
 const NAMES:=["Relief","Standard","Drought"]
 
 func run(mode:int,branch:int,active:bool)->bool:
@@ -24,7 +25,7 @@ func run(mode:int,branch:int,active:bool)->bool:
 		while g.phase=="wave" and n<2000:
 			if active:
 				if branch>=3 and n%60==0:Order.issue(g,shelf)
-				Order.attend(g,steady)
+				Order.attend(g,steady,hold_oil)
 			g.step(.1)
 			g.events.clear()
 			n+=1
@@ -41,6 +42,7 @@ func run(mode:int,branch:int,active:bool)->bool:
 	while data.size()<limit:data.append("—")
 	var title:String="Steady return" if steady else ("Reinvest " if branch in [4,5] else "")+Order.NAMES[shelf]
 	if contract:title=Books.TERMS[contract]+" · "+title
+	if hold_oil:title="Hold oil · "+title
 	print("| ",NAMES[mode]," | ",title,"" if active else " passive"," | "," | ".join(data)," | ",g.phase," |")
 	if g.phase not in ["won","lost"]:return false
 	if contract:return g.run_summary().stars==0
@@ -57,6 +59,9 @@ func _initialize():
 	var labels:=[]
 	for key in OS.get_cmdline_user_args():
 		if key=="details":continue
+		if key=="hold":
+			hold_oil=true
+			continue
 		if key in ["dry","overtime"]:
 			if contract:
 				push_error("Choose a single contract")
@@ -64,7 +69,11 @@ func _initialize():
 				return
 			contract=1 if key=="dry" else 2
 		else:labels.append(key)
-	if not labels and contract:labels=["1A3"]
+	if hold_oil and contract:
+		push_error("Use hold on a regular shift")
+		quit(1)
+		return
+	if not labels and (contract or hold_oil):labels=["1A3"]
 	if not labels:
 		for mode in [1,2,0]:
 			for branch in 7:

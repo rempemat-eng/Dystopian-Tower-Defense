@@ -23,7 +23,7 @@ static func issue(g,branch:int):
 			stages[row[0]]=stages.get(row[0],1)+1
 			if not post or (post.level<stages[row[0]] and not g.upgrade(post.id,row[1])):return
 
-static func attend(g,steady:=false):
+static func attend(g,steady:=false,hold_oil:=false):
 	if not steady and not g.rules.lock:
 		var waiting:=[0,0]
 		for e in g.enemies:
@@ -33,7 +33,7 @@ static func attend(g,steady:=false):
 		if waiting[g.rules.hot]>waiting[1-g.rules.hot]:g.rules.divert(g)
 	for w in g.wrecks.duplicate():
 		if w.value>=26 or g.contested(w):g.collect(w.id)
-	if g.charged and g.wave>=5:
+	if not hold_oil and g.charged and g.wave>=5:
 		for e in g.enemies:
 			if e.get("working",false) and (e.type=="boiler" or not g.inspection()):
 				if g.use_spill(g._point(e)):break

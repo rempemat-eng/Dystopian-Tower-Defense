@@ -164,6 +164,17 @@ func instructions():
 	r.finish_wave(g)
 	want(not r.warning_text(g),"Clear the last alert between waves")
 
+func conserve():
+	var g=Book.make()
+	g.wave=5
+	g.start_wave()
+	load_cab(g,"v",95)
+	g.rules.step(g)
+	Order.attend(g,true,true)
+	want(g.charged and g.water==20,"Hold the available wash on ordinary duty")
+	Order.attend(g,true)
+	want(not g.charged and g.water==19,"The usual call spends one oil at the same valve")
+
 func coils():
 	var g=Book.make()
 	var r=g.rules
@@ -227,6 +238,7 @@ func _initialize():
 	footprint()
 	valves()
 	instructions()
+	conserve()
 	coils()
 	contracts()
 	print("Thaw line: %d checks, %d failed"%[checks,failed])
