@@ -46,6 +46,7 @@ var _wet_marks := PackedVector3Array()
 var _last_spill: Dictionary = {}
 var _quad := PackedVector2Array([Vector2.ZERO,Vector2.ZERO,Vector2.ZERO,Vector2.ZERO])
 const Edge=preload("res://src/particle_edge.gd")
+const Chips=preload("res://src/road_debris.gd")
 var _edge:=Edge.new(4)
 var _nut_edge:=Edge.new(6)
 var _hex := PackedVector2Array()
@@ -344,7 +345,7 @@ func _draw() -> void:
 			"impact": _shock(p,t,fx.radius,_pressure(p))
 			"returned": Exchange.restart(self,p,t)
 			"crane": Exchange.hoist(self,p,t)
-			"kill": _blast(p,t,_impact_lift(fx))
+			"kill": _blast(p,t,_impact_lift(fx),Chips.seed_for(fx.x,fx.z))
 			"build", "upgrade", "sell": _construction(p, fx.kind, t)
 			"salvage": _pickup(fx,p,t)
 			"spill": _splash(p,t,_wash_radius(game.spill))
@@ -354,7 +355,7 @@ func _draw() -> void:
 				_sparks(spray, Vector2.UP,t,FOAM,9,22.)
 				_streak(spray-Vector2(8,0),spray+Vector2(8,0),2.,Color(STEAM,1.-t))
 			"drop": _snap(p,t)
-			"crush","plate": _breakup(p, t, fx.kind == "plate")
+			"crush","plate": _breakup(p,t,fx.kind=="plate",Chips.seed_for(fx.x,fx.z))
 			"shunt","rush","jam": _skid(p,t,fx.kind == "rush")
 
 	# Lay the sight line, live cables and ram direction above weapon trails.
@@ -616,19 +617,37 @@ func _boss_badge(e: Dictionary, bar: Rect2) -> void:
 	draw_string_outline(FONT,pos-Vector2(0,1),caption,HORIZONTAL_ALIGNMENT_CENTER,106,14,3,INK)
 	draw_string(FONT,pos-Vector2(0,1),caption,HORIZONTAL_ALIGNMENT_CENTER,106,14,accent)
 
-func _breakup(p: Vector2, t: float, armor: bool) -> void:
-	var center := p-Vector2(0,26 if armor else 10)
-	if t < .47:
-		_glint(center,23*(1-t),GOLD,1-2*t)
-	_sparks(center,Vector2.UP,t,GOLD,7,42)
-	for i in _count(3 if armor else 8):
-		var dir := Vector2.from_angle(i*2.41+p.x)
-		var at := center+Map.plane()*dir*(34+7*(i%3))*t
-		at.y += (25 if armor else 10)*t*t - 4*t*(1-t)*(28+7*(i%4))
-		var edge := dir.rotated(10*t)*(5 if armor else 7)
-		draw_line(at-edge,at+edge,Color(INK,1-t*t),7,true)
-		draw_line(at-edge*.9,at+edge*.9,Color(GOLD if armor else EARTH,1-t*t),4,true)
-		draw_line(at-edge*.8,at,Color(LIGHT,1-t*t),2,true)
+func _breakup(p:Vector2,t:float,armor:bool,seed:float):
+	var height:=.67 if armor else .23
+	var center:=p-Map.lift(height)
+	if t<.23:_glint(center,17.*(1.-t),GOLD,1.-t/.23)
+	_sparks(center,Vector2.UP,minf(1.,t*1.56),GOLD,6,33)
+	for i in _count(3 if armor else 7):
+		_fragment(p,t,seed,i,height,armor)
+
+# One rotating, chipped edge and one contact per piece. No independent
+# emitter nodes, no motion in screen coordinates, no frame accumulation.
+func _fragment(ground:Vector2,t:float,seed:float,i:int,height:float,plate:bool):
+	var arc:=Chips.flight(height,i,plate)
+	var pose:=Chips.pose(seed,i,t,height,plate,arc)
+	var contact:=ground+Vector2(pose.x,pose.z)*Map.pixels()
+	var at:=contact-Map.lift(pose.y)
+	var opacity:=1.-smoothstep(.692,1.,t)
+	var extent:=clampf(Map.pixels().x*(.068+.013*(i%3)),2.72,7.)*(1.38 if plate else 1.)
+	var axis:=Vector2.from_angle(pose.w)*extent
+	var corner:=axis.orthogonal()*(.27+.31*absf(cos(pose.w*1.27)))
+	var shade:=axis*Map.plane()
+	draw_line(contact-shade,contact+shade,Color(INK,.56*opacity/(1.+pose.y*4.)),extent*.62,true)
+	_quad[0]=at-axis-corner
+	_quad[1]=at+axis-corner*.72
+	_quad[2]=at+axis*.61+corner
+	_quad[3]=at-axis*.89+corner*.74
+	_edge.paint(self,_quad,Color(METAL[i%4],opacity))
+	draw_line(_quad[2],_quad[3],Color(INK,opacity),1.43,true)
+	draw_line(_quad[0],_quad[1],Color(LIGHT,(.41+.48*absf(sin(pose.w)))*opacity),.94,true)
+	var age:=(t*Chips.LIFE-arc.x)/.086
+	if age>=0. and age<1. and _count(1):
+		_puff(contact,1.88+age*3.5,Color(_road_dust,.4*(1.-age)))
 
 func _smoke(w: Dictionary, time: float) -> void:
 	var p := Map.actor(w)
@@ -1030,7 +1049,7 @@ func _glint(at: Vector2, radius: float, tint: Color, alpha: float) -> void:
 	draw_circle(p,1.87,Color(LIGHT,alpha),true,-1.,true)
 
 func _sparks(p: Vector2, direction: Vector2, t: float, tint: Color, count: int, reach: float) -> void:
-	var phase := p.x*.12+p.y*.45
+	var phase:=direction.angle()*1.72
 	for i in _count(count):
 		var a := direction.rotated(sin(i*3.763+phase)*1.54)
 		var r := reach*(.76+.24*cos(i*7.25+phase))
@@ -1073,7 +1092,7 @@ func _brass(base: Vector2, heading: Vector2, height: float, t: float) -> void:
 	var side := heading.orthogonal()
 	var shadow := base+((9.+31.*flight)*side-9.*flight*heading)*Map.plane()
 	var at := shadow-Vector2(0,_metal_height(t,height,10.))
-	var axis := Vector2.from_angle(base.y+flight*15.)*3.2
+	var axis := Vector2.from_angle(heading.angle()+flight*15.)*3.2
 	var fade := minf(1.,(1.-t)*6.)
 	draw_line(shadow-Vector2(3,0),shadow+Vector2(3,0),Color(INK,.48*fade),2.,true)
 	draw_line(at-axis,at+axis,Color(INK,fade),4.,true)
@@ -1129,7 +1148,7 @@ func _burner(fx:Dictionary,p:Vector2,heading:Vector2,t:float,a:float,width:float
 		var f:=i*2./(rays-1)-1.
 		var dir:=heading.rotated(f*spread+fx.get("swing",0.))
 		var span:float=app.game.map.sight_limit(site,dir,reach)
-		var phase:=sin(5.7*i+p.x*.02+11.*t)
+		var phase:=sin(5.7*i+fx.x*.73+11.*t)
 		var strength:=.89+.08*phase-.07*absf(f)
 		var q:=origin+dir*Map.pixels()*span*strength-Vector2(0,4.+t*10.)
 		var hot:=p.lerp(q,.26+.29*t+.09*phase)
@@ -1291,7 +1310,7 @@ func _shock(origin: Vector2, t: float, radius: float, load: float) -> void:
 		_streak(origin+a*Map.plane()*spread,origin+b*Map.plane()*spread*(.92+.08*sin(i)),1.85,Color(_road_dust,.63*alpha))
 	var pieces := _count(11-roundi(6*load))
 	for i in pieces:
-		var dir := Vector2.from_angle(i*TAU/pieces)
+		var dir := Vector2.from_angle(i*2.401)
 		var loc := origin + dir*Map.plane()*spread*(.8+.1*sin(i*8.2))
 		_puff(loc,3+6*t,Color(_road_chip if i%2 else _road_dust,.79*alpha))
 		if i%2 and (load<.5 or i%4==1):
@@ -1301,17 +1320,17 @@ func _shock(origin: Vector2, t: float, radius: float, load: float) -> void:
 		if t<.21:_glint(q,27*alpha,LIGHT,alpha)
 	_sparks(q,Vector2.UP,t,GOLD,7,40)
 
-func _blast(ground: Vector2, t: float, height: float) -> void:
+func _blast(ground:Vector2,t:float,height:float,seed:float):
 	var p:=ground-Vector2(0,height)
 	var load := _pressure(p)
 	var smoke := (1.-.60*load)*(1.-t)
 	var spread := 1-(1-t)*(1-t)*(1-t)
-	var age := minf(1,t*2.2)
+	var age := minf(1,t*3.66)
 	var clouds := _count(5)
 	for i in clouds:
-		var normal := Vector2.from_angle(i*TAU/clouds)
-		var loc := p + normal*spread*19 - Vector2(0,t*26)
-		var size := 5 + 6*sin(t*PI)
+		var normal:=Vector2.from_angle(seed+i*2.401)
+		var loc:=p+normal*spread*16.-Vector2(0,28.*t)
+		var size:=3.95+5.46*sin(t*PI)
 		_puff(loc,size,Color(INK,.85*smoke))
 		_puff(loc-Vector2(2,4),size*.74,Color(ASH,smoke))
 		if age < 1:
@@ -1322,10 +1341,9 @@ func _blast(ground: Vector2, t: float, height: float) -> void:
 		_sparks(p,Vector2.UP,age,EMBER,9,34)
 	# Use the same altitude as the initial strike, even in mid-takeoff.
 	var pieces := _count(7-roundi(4.*load))
+	var initial:=height/Map.lift(1.).y
 	for i in pieces:
-		var dir := Vector2.from_angle(i*TAU/pieces + p.x*.671)
-		var velocity := dir*(50+16*cos(i*4.27))
-		_metal(ground,velocity,t,i,height,23+i%4*7)
+		_fragment(ground,t,seed,i,initial,false)
 
 # Cut pieces fall under gravity, lose most of their speed on impact, then
 # settle on the tarmac. Their shadows stay on the road while they rotate.
@@ -1363,7 +1381,7 @@ func _construction(p: Vector2, kind: String, t: float) -> void:
 	for i in 5:
 		var f:=clampf((t-.024*i)*1.67,0.,1.)
 		if f<=0. or f>=1.:continue
-		var dir:=Vector2.from_angle(i*2.4+.26*sin(p.x+i))
+		var dir:=Vector2.from_angle(i*2.4+.26*sin(i*1.73))
 		var run:=dir*(16.+3.*(i%3))
 		if reverse:
 			_metal(p,run*1.36,f,i,14.+7.*(i%3),7.)
