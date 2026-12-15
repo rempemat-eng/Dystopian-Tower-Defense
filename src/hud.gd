@@ -1529,7 +1529,7 @@ func _switch(key:String,y:int,enabled:bool):
 const PRESETS:=["LOW","MEDIUM","HIGH"]
 const DETAIL:=[
 	"Native    /    2× MSAA    /    Reduced effects",
-	"Native    /    2× MSAA    /    Contact shadows",
+	"Native    /    4× MSAA    /    Contact shadows",
 	"Native    /    4× MSAA    /    Optional cast shadows"
 ]
 

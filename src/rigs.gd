@@ -140,7 +140,7 @@ func set_view(zoom:float,translation:Vector2):
 func set_quality(tier:int):
 	var changed:=tier!=_quality
 	_quality=tier
-	msaa_3d=Viewport.MSAA_4X if tier==2 else Viewport.MSAA_2X
+	msaa_3d=Viewport.MSAA_4X if tier>0 else Viewport.MSAA_2X
 	finish.set_detail(tier)
 	if not stage_camera:return
 	# A change in Settings can expose previously unused slots. Fill them
@@ -469,7 +469,7 @@ func _size(rig:Rig,key:int):
 # image or let a quality change modify the aim, pivot or placement.
 func _detail(rig:Rig):
 	var ppm:=size.x*Map.SCALE.x*_zoom/1280.
-	var full:=_quality==2 or ppm>=(76. if _quality==0 else 48.)
+	var full:=_quality>0 or ppm>=76.
 	if full==rig.detailed:return
 	rig.detailed=full
 	depot.detail(rig.plinth,full)

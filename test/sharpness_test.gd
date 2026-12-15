@@ -18,7 +18,7 @@ func check(ok:bool,label:String):
 		push_error(label)
 
 func inspect(tier:int,world:SubViewport):
-	var samples:=Viewport.MSAA_4X if tier==2 else Viewport.MSAA_2X
+	var samples:=Viewport.MSAA_4X if tier>0 else Viewport.MSAA_2X
 	check(world.msaa_3d==samples,"Geometry coverage on "+Quality.NAMES[tier])
 	check(world.scaling_3d_scale==1. and world.screen_space_aa==Viewport.SCREEN_SPACE_AA_DISABLED,"No internal scaling or screen filter")
 	check(app.layer.texture_filter==CanvasItem.TEXTURE_FILTER_NEAREST,"Native presentation")
