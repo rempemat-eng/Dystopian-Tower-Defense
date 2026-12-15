@@ -48,3 +48,21 @@ Each stop uses one shopping order at all three difficulties. The driver starts w
 The Pass is forgiving. The same route of purchases finished with 16 water on Standard. The Cut drops to 7, with Gliders still taking a toll late. At the Works, an earlier order that put Tow hook on the return instead of funding Bottle rack let the Gate tug through on Standard and Drought despite reaching wave ten with 15 and 10 water. A full gauge at wave nine can still be misleading.
 
 Run all twelve with `godot --headless -s test/frontier/line/west_matrix.gd`. Add `-- coast 2 detail` to replay just the Works on Drought and print purchases, individual leaks, salvage and spending. The [script](../../test/frontier/line/west_matrix.gd) lists the exact site and upgrade orders. The [dispatch checks](../../test/frontier/line/west_duty_test.gd) also verify vehicle introductions, both grades, Drought escorts, forecast capacity and separation from Classic.
+
+## Selling the first Ratchet
+
+These two additional Standard controls sell the starting Ratchet for 45 scrap before the first convoy. Neither order ever recruits one again. They use the same driver and first-issue roster. No workshop training is fitted.
+
+| Site | Difficulty | Plan | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | Result | Seconds |
+|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|---:|
+| deadwater | Standard | Tandem | 20/135 | 20/184 | 20/213 | 20/228 | 19/189 | 18/237 | 17/411 | 16/242 | 15/137 | 16/59 | won | 808 |
+| salt | Standard | Ray | 20/132 | 20/168 | 20/213 | 16/184 | 16/193 | 14/225 | 13/222 | 12/225 | 11/91 | 11/117 | won | 737 |
+
+Tandem pairs Stovepipe with Tow hook at the junction. Ray replaces the watch with a pit on the assay turn, then buys Long sight to cover the straight. Ray lost four water to the first flight before Cloudburst came online and still closed with the same reserve as the original Salt order.
+
+To repeat these controls, substitute the relevant shopping order in `west_matrix.gd` and run that stop at difficulty 1.
+
+| Plan | Order |
+|---|---|
+| Tandem | `s1 m2 w3 u2 u2 v3 u3 m4 u4 u4 m5 u5 u5 w6 v6 u6 a1 u7` |
+| Ray | `s1 m3 f0 u2 u2 v3 x1 u3 u4 u4 f5 v5 u5 w2 u6 u6` |
