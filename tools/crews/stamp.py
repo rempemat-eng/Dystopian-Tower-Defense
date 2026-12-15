@@ -252,6 +252,9 @@ CLASSES={key:i for i,keys in enumerate([
     'concrete mud stone rock silt dust dirt',
     'canvas sack cloth leather straw twine grass', 'lamp amber water'
 ]) for key in keys.split()}
+# The study paints three individual surfaces with literal swatches
+# instead of the named stock: faded sacks, a chart and a lens catchlight.
+CLASSES.update({'#c2ad87':6,'#d1c097':6,'#8cbdb3':7})
 
 def surface(ob,part):
     key=ob.data.materials[0].name.split('•')[-1].strip()
@@ -307,9 +310,9 @@ def sample_sky(tree,far):
     return shade
 
 def refine(group):
-    # The ends of a tank panel sit beneath two collars. Interpolating
-    # from those two shaded rings made the entire free panel read black.
-    # Sample the middle of tall sheet faces without rounding or moving
+    # Tank walls end beneath collars. Planks and long pipes also end
+    # under trim. Interpolating only those shaded ends blackens the span.
+    # Sample the middle of long faces without rounding or moving
     # the original silhouette. Stay in the same local frame as the pivot.
     blocks=[]
     points=[]
@@ -324,17 +327,19 @@ def refine(group):
     tree=BVHTree.FromPolygons(cloud.tolist(),np.arange(len(cloud)).reshape(-1,3).tolist(),all_triangles=True)
     shade=sample_sky(tree,False)
     for part,v,rot,pivot in blocks:
-        tall=np.ptp(v[:,:,1],axis=1)>.37
+        density=np.array([1/.59,1/.37,1/.59],dtype='f')
+        tall=np.max(np.ptp(v[:,:,:3],axis=1)*density,axis=1)>1
         a=v[:,1,:3]-v[:,0,:3]
         b=v[:,2,:3]-v[:,0,:3]
         tall &= np.linalg.norm(np.cross(a,b),axis=1)>.009
         if not tall.any():continue
         out=[v[~tall]]
         strip=v[tall]
-        # Each bisection inserts one sky probe. Splitting the steepest
-        # edge repeatedly keeps adjacent cylinder panels in register.
+        # Each bisection inserts one sky probe. Shared edges use the
+        # same span test on neighbouring planks and cylindrical panels.
         while len(strip):
-            edge=np.argmax(abs(strip[:,:,1]-strip[:,(1,2,0),1]),axis=1)
+            spans=abs(strip[:,:,:3]-strip[:,(1,2,0),:3])*density
+            edge=np.argmax(np.max(spans,axis=2),axis=1)
             arc=strip[np.arange(len(strip))[:,None],(edge[:,None]+np.arange(3))%3]
             mid=(arc[:,0]+arc[:,1])*.5
             mid[:,3:6]/=np.maximum(1.e-8,np.linalg.norm(mid[:,3:6],axis=1,keepdims=True))
@@ -344,7 +349,7 @@ def refine(group):
             left[:,1]=mid
             arc[:,0]=mid
             fragments=np.vstack((left,arc))
-            more=np.ptp(fragments[:,:,1],axis=1)>.37
+            more=np.max(np.ptp(fragments[:,:,:3],axis=1)*density,axis=1)>1
             out.append(fragments[~more])
             strip=fragments[more]
         result=np.vstack(out)

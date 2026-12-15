@@ -15,7 +15,39 @@ const STRIDE:=12 # position, normal, linear paint + visibility, material + grain
 var folder:String
 var nfaces:=0
 
-func load_part(spec: Dictionary, scale:float) -> ArrayMesh:
+# Portrait placement uses the four projected support points, not an
+# axis-aligned box. Retain the 3D hull if a cell changes angle. Godot's
+# QuickHull welds very close points, so also keep exact extrema at the
+# current atlas pose from the unmodified surface.
+func _rim(mesh:ArrayMesh,yaw:float)->PackedVector3Array:
+	var hull:=mesh.create_convex_shape(true,false)
+	assert(hull and hull.points.size()>=4)
+	var rim:=hull.points
+	var vertices:PackedVector3Array=mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	var turn:=Basis(Vector3.UP,yaw-.39)
+	var angle:=deg_to_rad(29.)
+	var down:=Vector3(0.,-cos(angle),sin(angle))
+	var limits:=Vector4.INF
+	var support:=PackedVector3Array([Vector3.ZERO,Vector3.ZERO,Vector3.ZERO,Vector3.ZERO])
+	for point in vertices:
+		var p:=turn*point
+		var y:=down.dot(p)
+		if p.x<limits.x:
+			limits.x=p.x
+			support[0]=point
+		if -p.x<limits.y:
+			limits.y=-p.x
+			support[1]=point
+		if y<limits.z:
+			limits.z=y
+			support[2]=point
+		if -y<limits.w:
+			limits.w=-y
+			support[3]=point
+	rim.append_array(support)
+	return rim
+
+func load_part(spec: Dictionary, scale:float, portrait:bool) -> ArrayMesh:
 	var data:=FileAccess.get_file_as_bytes(folder.path_join(spec.file)).to_float32_array()
 	assert(data.size()>0 and data.size()==int(spec.tri)*3*STRIDE)
 	var st:=SurfaceTool.new()
@@ -28,6 +60,7 @@ func load_part(spec: Dictionary, scale:float) -> ArrayMesh:
 	st.index()
 	st.optimize_indices_for_cache()
 	var result:=st.commit()
+	if portrait:result.set_meta("portrait_vertices",_rim(result,spec.yaw))
 	nfaces+=result.surface_get_array_index_len(0)/3
 	return result
 
@@ -61,7 +94,7 @@ func _initialize():
 					var origin:=Vector3(spec.origin[0],spec.origin[1],spec.origin[2])*scale
 					if not pieces.has(part):pieces[part]={"at":origin,"yaw":spec.yaw,"size":scale}
 					else:assert(pieces[part].at.is_equal_approx(origin))
-					pieces[part]["full" if layer==0 else "small"]=load_part(spec,scale)
+					pieces[part]["full" if layer==0 else "small"]=load_part(spec,scale,layer==0)
 				stats.append(nfaces)
 			print(key," ",stats,"  scale ",scale,"  radius ",radius*scale)
 			catalog[key]=pieces

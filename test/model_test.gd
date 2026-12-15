@@ -19,16 +19,64 @@ func _in_slot(portrait:Node3D,slot:Rect2) -> bool:
 	var camera := rigs.portraits.get_camera_3d()
 	for part in portrait.find_children("*","MeshInstance3D",true,false):
 		var pose:Transform3D = part.global_transform
-		for v in part.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+		var dense:=Rect2(camera.unproject_position(pose.origin),Vector2.ZERO)
+		var rim:=dense
+		var inner:=slot.grow(-3)
+		var vertices:PackedVector3Array=part.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+		for v in vertices:
 			var point := camera.unproject_position(pose*v)
-			if not slot.grow(-3).has_point(point):
+			if not inner.has_point(point):
 				return false
+			dense=dense.expand(point)
+		if part.has_meta("assembly"):
+			if not part.mesh.has_meta("portrait_vertices"):return false
+			var support:PackedVector3Array=part.mesh.get_meta("portrait_vertices")
+			check(support.size()>=4 and support.size()<vertices.size(),portrait.name+" compact portrait support")
+			for v in support:rim=rim.expand(camera.unproject_position(pose*v))
+			check(rim.position.distance_to(dense.position)<.01 and rim.end.distance_to(dense.end)<.01,
+				portrait.name+" projected hull matches the full assembly")
 	return true
 
-# The camera chooses a smaller physical mesh at Fit. Check both
-# geometry sets, including every branch, in the real portrait scene.
+# Limit each family's most elaborate variant, as well as total stock.
+# A simpler crew cannot hide a runaway bevel count on a more complex one.
+const FULL_LIMITS:={
+	"repeater":46000,"pitch":66000,"mortar":37000,"sight":58000,"rack":34000,
+	"flak":64000,"comb":50000,"winch":62000,"standpipe":34000,"watch":54000
+}
 var full_count:=0
 var fit_count:=0
+var materials:=0
+
+# Free sheet between the Pitch pot's bands needs its own sky samples.
+# Interpolation from both shaded edges darkens the tank right across.
+func _panel(part:MeshInstance3D,data:Array):
+	var vs:PackedVector3Array=data[Mesh.ARRAY_VERTEX]
+	var ns:PackedVector3Array=data[Mesh.ARRAY_NORMAL]
+	var tags:PackedVector2Array=data[Mesh.ARRAY_TEX_UV2]
+	var paint:PackedColorArray=data[Mesh.ARRAY_COLOR]
+	var scale:float=part.get_meta("assembly").size
+	var skylight:=0
+	for i in vs.size():
+		var v:=vs[i]/scale
+		if v.x<-.35 and v.y>1.2 and v.y<1.86 and v.z>.02 and ns[i].z>.65:
+			if tags[i].x==3. and paint[i].g<.2 and paint[i].a>.85:skylight+=1
+	check(skylight>=5,"Exposed tank enamel has unshaded samples between the bands")
+
+# On Backdraught, both ends of each long board are under the raised
+# walkways. At least one lit point must remain on the exposed middle.
+func _deck(part:MeshInstance3D,data:Array):
+	var vs:PackedVector3Array=data[Mesh.ARRAY_VERTEX]
+	var ns:PackedVector3Array=data[Mesh.ARRAY_NORMAL]
+	var tags:PackedVector2Array=data[Mesh.ARRAY_TEX_UV2]
+	var paint:PackedColorArray=data[Mesh.ARRAY_COLOR]
+	var scale:float=part.get_meta("assembly").size
+	var free:=0
+	for i in vs.size():
+		var v:=vs[i]/scale
+		if v.x>.73 and v.x<1.04 and v.y>1.17 and v.y<1.21 and absf(v.z)<1. and ns[i].y>.99:
+			if tags[i].x==1. and paint[i].a>.7:free+=1
+	check(free>2,"Bay boards retain daylight between the walkways")
+
 func _geometry(model:Node3D,key:String,full:bool):
 	var total:=0
 	var draws:=0
@@ -41,8 +89,19 @@ func _geometry(model:Node3D,key:String,full:bool):
 		var vs:PackedVector3Array=data[Mesh.ARRAY_VERTEX]
 		var tint:PackedColorArray=data[Mesh.ARRAY_COLOR]
 		check(ids.size()>0 and part.mesh.get_surface_count()==1,key+" one indexed surface per joint")
-		for c:Color in tint:
-			if c.a<.8:shadow=true
+		var tags:PackedVector2Array=data[Mesh.ARRAY_TEX_UV2]
+		var valid:=tags.size()==vs.size() and tint.size()==vs.size()
+		if valid:
+			for i in tags.size():
+				var t:=tags[i]
+				var sky:=tint[i].a
+				if sky<.8:shadow=true
+				if sky<.5 or t.x<1 or t.x>8 or t.x!=floorf(t.x) or (t.y!=0 and t.y!=1):
+					valid=false
+					break
+				if full:materials|=1<<int(t.x)
+			if full and key=="pitch1" and part.name=="Plinth":_panel(part,data)
+		check(valid,key+" material, grain direction and packed sky visibility")
 		for j in range(0,ids.size(),3):
 			var a:=vs[ids[j]]
 			var area:=(vs[ids[j+1]]-a).cross(vs[ids[j+2]]-a)
@@ -53,7 +112,7 @@ func _geometry(model:Node3D,key:String,full:bool):
 		draws+=1
 	check(shadow,key+" baked sky visibility")
 	check(solid,key+" no collapsed or invalid faces")
-	check(total>100 and total<=(6450 if full else 2200),key+" triangle budget "+str(total))
+	check(total>(12000 if full else 100) and total<=(FULL_LIMITS[key.left(-1)] if full else 2200),key+" triangle budget "+str(total))
 	check(draws in [2,3],key+" two or three rigid joints")
 	if full:full_count+=total
 	else:fit_count+=total
@@ -93,12 +152,14 @@ func _models():
 					if copy and copy.mesh==head.mesh:portrait=child
 				check(portrait!=null,key+" preview reuses live model")
 				if portrait:check(_in_slot(portrait,slot),key+" portrait clear of neighboring cells")
+				if type=="pitch" and level==3 and branch==0:_deck(base,base.mesh.surface_get_arrays(0))
 				for k in 8:
 					var point:=rigs.depot.origin(type,level,branch,k*TAU/8.)
 					check(point.is_finite() and point.y>0. and point.length()<2.6,key+" graphic anchor")
 				model.free()
 	check(footprints.size()==10 and variants.size()==50,"Distinct foundations across ten crews and 40 refits")
-	check(full_count<=185000 and fit_count<=61000 and fit_count*2<full_count,
+	check(materials==0x1fe,"All eight surface classes, including lettering, on full crews")
+	check(full_count<=1900000 and fit_count<=61000 and fit_count*15<full_count,
 		"Both mesh budgets, "+str([full_count,fit_count]))
 	rigs.preview("mortar",Vector2.ZERO,true)
 	var ghost:MeshInstance3D=rigs.ghost.find_child("Plinth",true,false)
