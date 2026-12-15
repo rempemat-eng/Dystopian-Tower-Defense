@@ -19,11 +19,16 @@ run_suite() {
 }
 run_godot --import
 run_suite test/game_test.gd
+run_suite test/stroke_test.gd
+run_suite test/load_motion_test.gd
+run_suite test/shift_beats.gd
 run_suite test/gate_paint_test.gd
 run_suite test/line_fleet_test.gd
 run_suite test/road_orders_test.gd
 run_suite test/crew_issue_test.gd
 run_suite test/dry_road/cab_test.gd
+run_godot -s test/dry_road/tread_test.gd
+grep -E '^[1-9][0-9]* rolling checks, 0 failed$' "$log"
 run_suite test/trial_rig_test.gd
 run_suite test/dry_road/runner_test.gd
 run_suite test/trial_test.gd
@@ -123,6 +128,17 @@ run_suite test/kiln_scene_test.gd
 run_suite test/shell_test.gd
 run_godot --quit-after 90
 echo 'Startup passed'
+if [[ "${INLAND:-0}" == 1 ]]; then
+    run_suite test/frontier/desk_test.gd
+    run_suite test/frontier/return/rules_test.gd
+    run_godot -s test/frontier/canal/pilot_test.gd
+    grep -E '^Ropewalk · [1-9][0-9]* checks · 0 failed$' "$log"
+    run_godot -s test/frontier/mill/check.gd
+    grep -E '^Rag mill +/ +[1-9][0-9]* checks +/ +0 failures$' "$log"
+    run_godot -s test/frontier/regions/region_test.gd
+    grep -E '^Regional checks [1-9][0-9]*, 0 failed$' "$log"
+    python3 -B test/frontier/verify_grid.py review/logic/{canal,mill}
+fi
 if [[ "${FULL_SPEED:-0}" == 1 ]]; then run_suite test/speed_test.gd; fi
 if [[ "${FULL_MATRIX:-0}" == 1 ]]; then run_suite test/challenges_test.gd; fi
 if [[ "${FULL_MATRIX:-0}" == 1 ]]; then bash test/matrix.sh; fi
