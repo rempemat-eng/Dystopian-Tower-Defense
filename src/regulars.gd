@@ -144,7 +144,8 @@ static func _running(key:String,model:Node3D,part:MeshInstance3D)->Running:
 # Only immutable meshes are shared. Lights, contact poses, suspension and
 # every handoff between a working flatbed and its Buggy remain per vehicle.
 static func fit(key:String,variant:int,model:Node3D)->Running:
-	if variant<0 or variant>2 or not accepts(key,model) or model.has_meta("docket"):return null
+	if key not in ENTRIES or variant<0 or variant>2 or not is_instance_valid(model):return null
+	if not accepts(key,model) or model.has_meta("docket"):return null
 	var code:=key+str(variant)
 	var body:=model.get_node("Paint") as MeshInstance3D
 	if not _issue_book.has(code):
