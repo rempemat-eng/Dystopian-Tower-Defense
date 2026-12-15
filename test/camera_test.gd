@@ -262,7 +262,7 @@ func run():
 		var watch:Vector2=app.game.map.road[app.game.map.road.size()/2]
 		lens.goto(watch,2.2)
 		settle()
-		var projected:Vector2=app.rigs.stage_camera.unproject_position(Vector3(watch.x,0.,watch.y))
+		var projected:Vector2=app.rigs.stage_camera.unproject_position(Map.stage(Vector3(watch.x,0.,watch.y)))
 		var canvas:=projected*Surveyor.FRAME/Vector2(app.rigs.size)
 		check(canvas.distance_to(Map.screen(watch))<.1 and Map.ground(canvas).distance_to(watch)<.01,"Match camera and map projection at stop "+str(stop))
 		button(hardware.get_center(),MOUSE_BUTTON_LEFT)

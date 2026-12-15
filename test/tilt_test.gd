@@ -1,0 +1,112 @@
+extends SceneTree
+## Drive the actual HUD, map projection, directional light and live view.
+const Map=preload("res://src/map.gd")
+const Lens=preload("res://src/surveyor.gd")
+const CENTER=Lens.CENTER
+var app
+var checks:=0
+var failed:=0
+
+func check(ok:bool,why:String):
+	checks+=1
+	if not ok:
+		failed+=1
+		push_error(why)
+
+func _initialize():call_deferred("run")
+
+func project(at:Vector2,h:=0.) -> Vector2:
+	var point:Vector3=app.rigs.world.to_global(Vector3(at.x,h,at.y))
+	return app.rigs.stage_camera.unproject_position(point)*Lens.FRAME/Vector2(app.rigs.size)
+
+func geometry(label:String):
+	var sun:Vector3=app.rigs.sun.position
+	var ray:Vector3=app.rigs.world.global_basis.inverse()*app.rigs.sun.global_basis.z
+	check(ray.normalized().distance_to(sun.normalized())<.00001,"Cast and contact shadow rays "+label)
+	var start:Vector2=app.game.map.start_site
+	var end:Vector2=app.game.map.DEPOT
+	for p in [start,Map.ground(CENTER),end]:
+		check(project(p).distance_to(Map.screen(p))<.003,"Map alignment "+label)
+		for h in [.12,1.31,2.55]:
+			check(project(p,h).distance_to(Map.screen(p)-Map.lift(h))<.003,"Height alignment "+label)
+		check(Map.ground(project(p)).distance_to(p)<.001,"Reverse projection "+label)
+	if app.surveyor.zoom==1.:
+		var centre:=project(start,1.31)
+		var radius:=centre.distance_to(project(start+Vector2.RIGHT,1.31))
+		for i in 16:
+			var p:=project(start+Vector2.from_angle(i*TAU/16.),1.31)
+			check(absf(p.distance_to(centre)-radius)<.003,"Round roof "+label)
+		var a:=Vector2(-13.4,6.05)
+		var b:=Vector2(15.8,-8.27)
+		for i in 13:
+			var t:=i/12.
+			check(project(a.lerp(b,t)).distance_to(project(a).lerp(project(b),t))<.003,"Straight diagonal "+label)
+		for site:Vector2 in app.game.map.sites:
+			check(Rect2(Vector2.ZERO,Lens.FRAME).has_point(project(site)),"Build site visible at Fit "+label)
+
+func key():
+	var e:=InputEventKey.new()
+	e.keycode=KEY_K
+	e.pressed=true
+	app._input(e)
+
+func change(index:int,paused:bool):
+	var here:=Map.ground(CENTER)
+	var stamp:float=app.clock
+	var before:=Map.pitch
+	var label:="%s / %s / %s"%[app.game.map.id,app.surveyor.zoom,index]
+	key()
+	check(app.prefs.tilt==index and Map.pitch==before,"Change starts at the visible angle "+label)
+	for i in 4:
+		app._process(.08)
+		check(project(here).distance_to(CENTER)<.005,"Centre tracked "+label)
+		check((app.modal=="pause")==paused,"Preserve pause "+label)
+		if i==1:check(is_equal_approx(Map.pitch,(before+Map.TILTS[index])*.5),"Smooth midpoint "+label)
+	check(is_equal_approx(Map.pitch,Map.TILTS[index]) and not app.surveyor.tilting(),"Settles in 320 ms "+label)
+	check(is_equal_approx(stamp,app.clock)==paused,"Independent of simulation time "+label)
+	check(absf(asin(app.rigs.stage_camera.global_basis.z.y)-Map.TILTS[index])<.00001,"Measured pitch "+label)
+	if app.rigs.plate:
+		check(app.rigs.plate.matches(app.rigs.stage_camera),"No stale plate "+label)
+	geometry(label)
+
+func run():
+	app=preload("res://main.tscn").instantiate()
+	app.profile_path=""
+	root.add_child(app)
+	app.set_process(false)
+	app.sound.mute(true)
+	app.profile.prefs.auto_graphics=false
+	for stop in 4:
+		app.new_run(false,[stop,1,0])
+		app.tutor.finish()
+		app._update_pref("graphics"+str(stop%3))
+		app.action("launch")
+		check(app.game.phase=="wave","Mid-wave")
+		app._process(.01)
+		change(1,false)
+		change(2,false)
+		change(0,false)
+		app.action("pause")
+		for z in [1.,1.65,2.17,3.]:
+			app.surveyor.goto(Vector2(25.,-12.),z)
+			for i in 12:app.surveyor.advance(.15)
+			app.rigs.set_view(app.surveyor.zoom,app.surveyor.offset)
+			change(1,true)
+			change(2,true)
+			change(0,true)
+		app.action("resume")
+		app._play_view()
+		var before:=Map.ground(CENTER)
+		key()
+		app._process(.095)
+		var interim:=Map.pitch
+		key()
+		check(interim==Map.pitch,"No jump on interruption")
+		app._process(.33)
+		check(project(before).distance_to(CENTER)<.005 and Map.pitch==Map.TILTS[2],"Interrupt and finish")
+		app.set_tilt(0,true)
+	app.queue_free()
+	await process_frame
+	await process_frame
+	print("Tilt: %d checks, %d failed"%[checks,failed])
+	quit(int(failed>0))

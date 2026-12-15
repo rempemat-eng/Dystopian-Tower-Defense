@@ -16,10 +16,14 @@ static func padlock(layer, at: Vector2) -> void:
 	layer.draw_rect(Rect2(at+Vector2(-1,1),Vector2(2,4)),layer.INK)
 
 
+# WorkLight is aft of the cab, at the same pivot as the beacon on the rig.
+static func work_light(driver:Dictionary)->Vector2:
+	return Map.actor(driver)-Vector2.from_angle(driver.angle)*.242*Map.pixels()-Map.lift(.054+.683*Map.vehicle_height())
+
 static func weld(layer, wreck: Dictionary, driver: Dictionary) -> void:
 	# A short insulated lead from the work light to a moving bead of weld.
-	var lamp := Map.screen(Vector2(driver.x,driver.z)+Vector2.from_angle(driver.angle)*.14)-Vector2(0,23)*Map.model_scale()
-	var seam: Vector2 = layer._point(wreck)+Vector2(9.*sin(driver.repair*6.),-12.)
+	var lamp:=work_light(driver)
+	var seam: Vector2 = layer._point(wreck)+Vector2(.28*Map.pixels().x*sin(driver.repair*6.),0.)-Map.lift(.42)
 	var path := PackedVector2Array([lamp,lamp.lerp(seam,.52)+Vector2(0,5),seam])
 	layer.draw_polyline(path,layer.INK,4,true)
 	layer.draw_polyline(path,layer.SAND,1,true)

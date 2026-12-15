@@ -75,6 +75,7 @@ func refresh():
 	r.observe(game.wrecks.size())
 	r.observe(game.charged)
 	r.observe(app.prefs.scale)
+	r.observe(app.prefs.tilt)
 	r.observe(app.speed)
 	r.observe(app.muted)
 	r.observe(app.selected)
@@ -1303,7 +1304,7 @@ func hint():
 	elif key=="pause":
 		msg="P    /    Pause and settings"
 	elif key=="help":
-		msg="H    /    Quick help    •    L    /    Field guide"
+		msg=help_hint(app.prefs.tilt)
 	elif key=="reel":
 		msg="R    /    Quick winch    •    1 s for up to 18 scrap. Click first for full value." if game.fitting==4 else "R    /    Reel in one loose wreck in 2.25 s. Pickers interrupt. Click early to beat a crush."
 	elif key=="surge":
@@ -1517,6 +1518,12 @@ func guide_behavior(index:int)->String:
 	if not app.profile.knows("v:"+spec.get("machine",spec.type)):return ""
 	return behavior(index)
 
+const TILTS:=["STANDARD   35°","OVERHEAD   48°","LOW   29°"]
+const CAMERA_KEYS:="Pan   /   Arrows, middle drag or two-finger scroll     Zoom   /   + −, wheel or pinch     K   /   Tilt     Home or 0   /   Whole map"
+
+static func help_hint(tilt:int)->String:
+	return "H    /    Quick help    •    L    /    Field guide    •    K    /    Cycle camera tilt    "+TILTS[tilt]
+
 func guide():
 	frame(175,58,930,603,"QUICK HELP     /     "+game.map.title.to_upper())
 	button("catalog",734,71,219,"L    /    FIELD GUIDE")
@@ -1546,7 +1553,7 @@ func guide():
 	box(197,594,880,1,EDGE)
 	label(0,614,"Space   Start wave       F   Speed       P   Pause       M   Sound       H   Quick help       F11   Full screen       F3   Performance",17,PAPER,1280)
 	label(0,633,"%s     /     Esc   Pause or cancel     /     Right-click or Ctrl + click on Mac to cancel"%("Manual salvage only" if game.restriction=="manual" else "V   Auto-collect safe wrecks"),17,SUB,1280)
-	label(0,652,"Pan   /   Arrows, middle drag or two-finger scroll       Zoom   /   + −, wheel or pinch       Home or 0   /   Whole map",17,GOLD,1280)
+	label(0,652,CAMERA_KEYS,17,GOLD,1280)
 
 # The running ledger and the final accounts share one signed breakdown.
 func ledger_rows() -> Array:
@@ -1674,12 +1681,12 @@ func _adjuster(key:String,y:int,left:int,right:int):
 		box(x+13,y+18,16,4,EDGE if limit else CHALK)
 		if up: box(x+19,y+12,4,16,EDGE if limit else CHALK)
 
-func _switch(key:String,y:int,enabled:bool):
-	_key(key,Rect2(783,y,189,42),IRON,enabled)
-	label(820,y+28,"ON" if enabled else "OFF",20,STAMP if enabled else CHALK,109,heavy)
-	box(796,y+10,21,20,WELL)
+func _switch(key:String,y:int,enabled:bool,x:=783,w:=189):
+	_key(key,Rect2(x,y,w,42),IRON,enabled)
+	label(x+37,y+28,"ON" if enabled else "OFF",20,STAMP if enabled else CHALK,mini(109,w-44),heavy)
+	box(x+13,y+10,21,20,WELL)
 	if enabled:
-		draw_polyline([Vector2(800,y+20),Vector2(805,y+25),Vector2(814,y+14)],CHALK,3,true)
+		draw_polyline([Vector2(x+17,y+20),Vector2(x+22,y+25),Vector2(x+31,y+14)],CHALK,3,true)
 
 const PRESETS:=["LOW","MEDIUM","HIGH"]
 const DETAIL:=[
@@ -1696,11 +1703,16 @@ func settings():
 	label(480,270,"Muted    /    Your levels are saved" if app.muted else "Click a meter or use the step buttons.",18,SUB,-1,book)
 	box(300,291,672,1,EDGE)
 	label(300,327,"FULL SCREEN",21,PAPER,-1,heavy)
-	label(486,326,"F11",18,SUB)
-	_switch("fullscreen",299,app.prefs.fullscreen)
-	label(300,374,"INTERFACE SCALE",21,PAPER,-1,heavy)
-	_adjuster("scale",346,783,930)
-	label(825,374,"%d%%"%app.prefs.scale,21,AQUA,105,heavy)
+	label(444,326,"F11",18,SUB)
+	_switch("fullscreen",299,app.prefs.fullscreen,486,122)
+	box(634,304,1,32,EDGE)
+	label(661,327,"UI SCALE",21,PAPER,-1,heavy)
+	_adjuster("scale",299,783,930)
+	label(825,327,"%d%%"%app.prefs.scale,21,AQUA,105,heavy)
+	label(300,374,"CAMERA TILT",21,PAPER,-1,heavy)
+	keycap(461,357,"K")
+	for i in TILTS.size():
+		button("tilt"+str(i),506+157*i,346,152,TILTS[i],app.prefs.tilt==i)
 	label(300,421,"COLOR-BLIND MARKERS",21,PAPER,-1,heavy)
 	label(530,420,"High-contrast range and health cues",17,SUB,-1,book)
 	_switch("colorblind",393,app.prefs.colorblind)

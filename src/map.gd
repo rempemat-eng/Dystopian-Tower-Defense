@@ -21,24 +21,36 @@ const SCALE := GROUND_PLANE*(32./1.4)
 static var magnification := 1.
 static var translation := Vector2.ZERO
 
-# Fit is a survey projection. Preserve the camera, vehicle pitch and width,
-# but open up the plan in depth before rasterisation. Each metre of terrain
-# grows linearly in screen space until Play, where the stage is exactly 1:1.
-# World coordinates, road lengths and collision geometry stay in metres.
-const FIT_DEPTH:=.80
+# The Fit plan has one scale along both road axes. A single affine stage
+# keeps the diagonal straight, equal road widths and round tank lids. The
+# camera pitch controls the visible rise of every upright. Gradually return
+# to the physical orthographic ratio for inspection, without ever zooming
+# *out* in depth during a zoom in. No terrain or texture is resampled.
+const TILTS:=[PITCH,deg_to_rad(48.),deg_to_rad(29.)]
+static var pitch:=PITCH
+const FIT_DEPTH:=1.
 const PLAY_ZOOM:=1.65
-const FIT_SCALE:=Vector2(1.,FIT_DEPTH)*SCALE.x
+const FIT_SCALE:=Vector2.ONE*SCALE.x
+
+static func eye()->Vector3:
+	return Vector3(0.,sin(pitch),cos(pitch))
+
 static func pixels(zoom:=magnification) -> Vector2:
-	if zoom>=PLAY_ZOOM:return SCALE*zoom
-	return FIT_SCALE.lerp(SCALE*PLAY_ZOOM,(zoom-1.)/(PLAY_ZOOM-1.))
+	if zoom==1.:return FIT_SCALE
+	if zoom>=3.:return Vector2(1.,sin(pitch))*SCALE.x*zoom
+	var high:=pitch>=PITCH
+	var travel:=inverse_lerp(PITCH,TILTS[1] if high else TILTS[2],pitch)
+	var play:=lerpf(1.16,1.30 if high else 1.10,travel)
+	var height:=lerpf(1.,play,(zoom-1.)/(PLAY_ZOOM-1.)) if zoom<=PLAY_ZOOM else lerpf(play,3.*sin(pitch),(zoom-PLAY_ZOOM)/(3.-PLAY_ZOOM))
+	return Vector2(zoom,height)*SCALE.x
 
 static func plane(zoom:=magnification) -> Vector2:
 	var px:=pixels(zoom)
 	return px/px.x
 
 static func depth(zoom:=magnification)->float:
-	if zoom>=PLAY_ZOOM:return 1.
-	return plane(zoom).y/EYE.y
+	if zoom>=3.:return 1.
+	return plane(zoom).y/sin(pitch)
 
 static func stage(point:Vector3,zoom:=magnification)->Vector3:
 	return Vector3(point.x,point.y,point.z*depth(zoom))
@@ -191,11 +203,11 @@ static func ground(p:Vector2) -> Vector2:
 	return (p-ORIGIN-translation)/pixels()
 
 static func lift(height:float) -> Vector2:
-	return Vector2(0,height*EYE.z*pixels().x)
+	return Vector2(0,height*cos(pitch)*pixels().x)
 
 # Intersection of the viewing ray through a raised part with the ground.
 static func projected_foot(p:Vector3,zoom:=magnification)->Vector2:
-	return Vector2(p.x,p.z-p.y*EYE.z/plane(zoom).y)
+	return Vector2(p.x,p.z-p.y*cos(pitch)/plane(zoom).y)
 
 # A Glider's model floats above its route altitude. Its fabric, reactions
 # and hit markers share the same nominal support height at either airstrip.

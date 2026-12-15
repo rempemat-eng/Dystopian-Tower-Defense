@@ -1,5 +1,5 @@
 extends RefCounted
-## Riveted number boards fixed to the seaward side of each pump. Their
+## Riveted number boards on the pump circuits. Their
 ## positions stay put through a tide change and while choosing a bank.
 const MapDef:=preload("res://src/map.gd")
 const Signs:=preload("res://src/soft_ground.gd")
@@ -10,10 +10,15 @@ const DRY:=Color("b4c5b7")
 const WET:=Color("6cebcf")
 const WARN:=Color("ffc147")
 const RUN:=Color("e2ef69")
-const OFFSETS:=[Vector2(-55,-18),Vector2(69,-30),Vector2(-65,-26)]
+const OFFSETS:=[Vector2(-55,51),Vector2(69,-30),Vector2(-65,-26)]
 
 static func _pivot(map:MapDef,i:int)->Vector2:
 	var sample:int=map.SPILL_SITES[i]
+	# The first pump itself sits under the header at Fit. Read the same
+	# line at its dry coupling at every zoom so its lead never crosses traffic.
+	if i==0:
+		var feed:=Signs.spill_anchor(sample,map)
+		return MapDef.screen(Vector2(feed.x,feed.z)).round()
 	var n:=Signs.edge(sample,map.road)
 	var p:Vector2=map.road[sample]-Vector2(n.x,n.z)*2.689*map.equipment.sides[i]
 	return (MapDef.screen(p)-MapDef.lift(.61)).round()

@@ -83,6 +83,7 @@ class Rig extends Node3D:
 	var tipper:Kiln.Tipper
 	var fan:Kiln.Fan
 	var mate:MeshInstance3D
+	var verge:Node3D
 	var mat:MeshInstance3D
 	var lead:MeshInstance3D
 	var detailed:=true
@@ -127,7 +128,7 @@ var _view_changed:=0
 var play_offset:=Vector2.INF
 const PLAY_ZOOM:=preload("res://src/surveyor.gd").PLAY_ZOOM
 
-func set_view(zoom:float,translation:Vector2):
+func set_view(zoom:float,translation:Vector2,tilting:=false):
 	if not stage_camera:return
 	if zoom!=_zoom:
 		_zoom=zoom
@@ -136,16 +137,22 @@ func set_view(zoom:float,translation:Vector2):
 			_size(instances[id],id)
 		if ghost_type:ghost.scale=Vector3.ONE*Map.tower_scale(zoom)
 	# Expand the site in world space for Fit. The camera remains orthographic.
-	world.scale.z=Map.depth(zoom)
-	var pixels:=Map.SCALE*zoom
+	var depth:=Map.depth(zoom)
+	if world.scale.z!=depth:world.scale.z=depth
+	# The cast shadow follows the same ground transform as the baked
+	# contact mesh. Keep the physical sun position for the CPU shadow.
+	sun.look_at(Vector3(0.,0.,sun.position.z*(1.-depth)))
+	var eye:=Map.eye()
+	var pixels:=Vector2(1.,eye.y)*Map.SCALE.x*zoom
 	var center:=(Vector2(640,360)-Map.ORIGIN-translation)/pixels
 	stage_camera.size=1280./pixels.x
-	stage_camera.position=Vector3(center.x,0.,center.y)+Map.EYE*35.
+	stage_camera.position=Vector3(center.x,0.,center.y)+eye*35.
+	stage_camera.rotation=Vector3(-Map.pitch,0.,0.)
 	# Fit and Play are stable immediately. A free view settles after a
 	# short pause. Never stretch or translate a previous colour or depth map.
 	if plate and plate.matches(stage_camera):return
 	_view_changed=_frame
-	var moving:=not ((zoom==1. and translation==Vector2.ZERO) or (zoom==PLAY_ZOOM and translation==play_offset))
+	var moving:=tilting or not ((zoom==1. and translation==Vector2.ZERO) or (zoom==PLAY_ZOOM and translation==play_offset))
 	if _moved!=moving or (plate and not plate.matches(stage_camera)):
 		_moved=moving
 		set_quality(_quality)
@@ -288,7 +295,7 @@ static func _project(model: Node3D) -> Rect2:
 		var points:PackedVector3Array=part.mesh.get_meta("portrait_vertices") if part.mesh.has_meta("portrait_vertices") else part.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
 		for v in points:
 			var p:Vector3 = to_world*v
-			bounds = bounds.expand(Map.projected_foot(p,PLAY_ZOOM)*Map.GROUND_PLANE*32.)
+			bounds = bounds.expand(Vector2(p.x,p.z*Map.EYE.y-p.y*Map.EYE.z)*32.)
 	return bounds
 
 static func _portrait(model:Node3D,slot:Rect2,yaw:float) -> void:
@@ -498,6 +505,10 @@ func animate(event: Dictionary, time: float) -> void:
 func _size(rig:Rig,key:int):
 	if key<0:
 		rig.scale=Vector3.ONE*Map.tower_scale(_zoom)
+		if rig.verge:
+			rig.verge.transform=rig.transform.affine_inverse()
+			if rig.mat.visible:
+				depot.splice(rig.lead,rig.head.get_parent(),rig.head.get_meta("assembly").size,rig.lead.get_meta("clamp"))
 	elif key>0 and key<(1<<32):
 		rig.scale=Vector3(1.,Map.vehicle_height(_zoom),1.+.05*Map.fit_boost(_zoom))
 
@@ -622,8 +633,13 @@ func _tower(game: Game, t: Dictionary, time: float, dt: float, joining:=false) -
 		if t.type=="repeater" and t.level>1 and t.branch==0:
 			rig.drum=rig.head.get_node("Drum")
 		if t.type=="comb":
-			rig.mat=depot.mat_instance(rig)
-			rig.lead=depot.lead_instance(rig)
+			# Cancel the shed's local pose, but inherit the road projection.
+			# Top-level geometry would entirely bypass the survey transform.
+			rig.verge=Node3D.new()
+			rig.add_child(rig.verge)
+			rig.verge.transform=rig.transform.affine_inverse()
+			rig.mat=depot.mat_instance(rig.verge)
+			rig.lead=depot.lead_instance(rig.verge)
 		elif t.type!="winch":rig.head.rotation.y = starting_angle
 		if not joining:_commission(rig,time,depot.height(t.type,t.level,t.branch))
 	_detail(rig)
@@ -848,6 +864,7 @@ func sync(game: Game,time: float) -> void:
 			sun.light_energy=1.04
 			stage_camera.environment.ambient_light_color=Color("ced6df")
 			stage_camera.environment.ambient_light_energy=.45
+		sun.look_at(Vector3(0.,0.,sun.position.z*(1.-world.scale.z)))
 		set_quality(_quality)
 	var joining:=_session != game.get_instance_id()
 	if joining:

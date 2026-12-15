@@ -53,10 +53,10 @@ func _clocks(map:MapDef):
 		rules.surge=0
 		rules.pumped=-1
 
-func _position(map:MapDef):
+func _position(map:MapDef,visible_banks:=3):
 	var shake:=Vector2(0,3)
 	var app:={"game":{"map":map},"layer":{"position":shake},"lifting":true}
-	for i in 3:
+	for i in visible_banks:
 		var box:=Board.plate(map,i,true)
 		_check(Rect2(6,97,1268,517).encloses(box),"Pump selection fits the board at the largest HUD scale")
 		var clickable:=true
@@ -113,16 +113,17 @@ func _tracking(map:MapDef):
 		var index:int=map.SPILL_SITES[i]
 		var site:Vector2=map.road[index]
 		var peg:=Vector3(site.x,.61,site.y)-Signs.edge(index,map.road)*2.689*float(map.equipment.sides[i])
+		if i==0:peg=Signs.spill_anchor(index,map)
 		var origin:=Board.plate(map,i,true)
 		for zoom in [1.,1.4,MapDef.PLAY_ZOOM,2.,3.]:
 			MapDef.magnification=zoom
 			var world:=MapDef.stage(peg,zoom)
-			var offset:=Vector2(world.x,world.z*MapDef.EYE.y-world.y*MapDef.EYE.z)
+			var offset:=Vector2(world.x,world.z*MapDef.eye().y-world.y*MapDef.eye().z)
 			MapDef.translation=Vector2(64,-27)-offset*MapDef.SCALE.x*zoom
 			var board:=Board.plate(map,i,true)
 			var expected:Vector2=MapDef.ORIGIN+Vector2(64,-27)+Board.OFFSETS[i]
 			_check(board.get_center().distance_to(expected)<.8 and board.size==origin.size,
-				"Zoom and pan follow the pump spindle without enlarging text")
+				"Zoom and pan follow the pump circuit without enlarging text")
 			_check(Board.hit(app,board.get_center()+app.layer.position)==i,"Pump clicks follow the moving plate")
 			_check(Board.hit(app,origin.get_center()+app.layer.position)!=i,"No stale pump target at the old position")
 		MapDef.magnification=1.
@@ -132,6 +133,7 @@ func _edge_calls(map:MapDef):
 	var navigator:=preload("res://src/navigation.gd").new()
 	var lens:=preload("res://src/surveyor.gd").new()
 	lens.play_view(3,true)
+	_position(map,2)
 	for i in [0,1]:
 		var sign:=Board.plate(map,i,true)
 		_check(Rect2(6,97,1268,517).encloses(sign),"Full plate fits when inspecting a pump visible from Play")
@@ -155,9 +157,12 @@ func _initialize():
 	quit(1)
 	var map:=MapDef.new(3)
 	_clocks(map)
-	_position(map)
 	_compact(map)
-	_tracking(map)
-	_edge_calls(map)
+	for pitch:float in MapDef.TILTS:
+		MapDef.pitch=pitch
+		_position(map)
+		_tracking(map)
+		_edge_calls(map)
+	MapDef.pitch=MapDef.PITCH
 	print("Tide signs: %d checks, %d failed"%[checks,failed])
 	quit(1 if failed else 0)

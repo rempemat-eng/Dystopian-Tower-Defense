@@ -15,6 +15,36 @@ var panning := false
 var _grab := Vector2.ZERO
 var _held := {}
 
+const TILT_TIME:=.32
+var _from:=Map.PITCH
+var _to:=Map.PITCH
+var _time:=TILT_TIME
+
+func tilt(choice:int,instant:=false):
+	_from=Map.pitch
+	_to=Map.TILTS[choice]
+	_time=0.
+	if instant or _from==_to:tilt_step(TILT_TIME)
+
+func tilting()->bool:
+	return _time<TILT_TIME
+
+# Rebase both the current and pending view. Screen centre differs from the
+# map origin by the HUD allowance. Preserve the same ground metre even
+# during a reversal, a pause, or a change started at a pan limit.
+func tilt_step(delta:float)->bool:
+	if not tilting():return false
+	_time=minf(_time+delta,TILT_TIME)
+	var centre:=(CENTER-Map.ORIGIN-offset)/Map.pixels(zoom)
+	var dest:=(CENTER-Map.ORIGIN-target_offset)/Map.pixels(target_zoom)
+	Map.pitch=lerpf(_from,_to,smoothstep(0.,TILT_TIME,_time)) if tilting() else _to
+	offset=CENTER-Map.ORIGIN-centre*Map.pixels(zoom)
+	target_offset=CENTER-Map.ORIGIN-dest*Map.pixels(target_zoom)
+	if zoom==1.:offset=Vector2.ZERO
+	if target_zoom==1.:target_offset=Vector2.ZERO
+	Map.translation=offset
+	return true
+
 func stop():
 	panning=false
 	_held.clear()

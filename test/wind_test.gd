@@ -14,7 +14,11 @@ func check(ok:bool,msg:String):
 func _initialize():
 	quit(1)
 	var g:=Game.new(1)
-	_manifest(g.map)
+	for pitch:float in Map.TILTS:
+		Map.pitch=pitch
+		for zoom in [1.,Map.PLAY_ZOOM]:
+			_manifest(g.map,zoom)
+	Map.pitch=Map.PITCH
 	check(not Game.new().aim_fan(0) and not g.aim_fan(NAN),"Fan needs a real bearing at the Cut")
 	var p:=Vector2(g.fan.x,g.fan.z)
 	for mode in 3:
@@ -98,18 +102,28 @@ func _initialize():
 	quit(1 if failed else 0)
 
 
-func _manifest(map:Map):
+func _manifest(map:Map,zoom:float):
+	var lens:=preload("res://src/surveyor.gd").new()
 	var original:=Map.translation
 	for grade in 2:
+		# In Play, pan to each actual entrance under the surveyor's limits.
+		lens.goto(map.route(grade)[10],zoom)
+		for frame in 8:lens.advance(.15)
 		var entry:=Map.screen(map.route(grade)[10])
 		for scale in [.9,1.,1.15]:
 			for tippers in [0,2]:
 				var plate:=Wind.manifest_rect(map,grade,tippers,scale)
 				var edge:=plate.end.x if grade else plate.position.x
-				check(plate.has_area() and plate.end.y+Map.pixels().y<entry.y and absf(edge-entry.x)<1.,"Dispatch stays above its own approach")
+				var clear:=true
+				for offset in range(10,map.route(grade).size()):
+					var point:=Map.screen(map.route(grade)[offset])
+					if absf(point.x-entry.x)>plate.size.x+7.:break
+					if plate.grow(Map.pixels().y).has_point(point):clear=false
+				check(plate.has_area() and clear and absf(edge-entry.x)<1.,"Dispatch clears the full approach")
 				check(plate.position.y>=84.*scale,"A large header never covers the grade dispatch")
-		Map.translation=Vector2(0,-26)
+		Map.translation=lens.offset+Vector2(0,75.-entry.y)
 		check(not Wind.manifest_rect(map,grade,2,1.15).has_area(),"Hide the sign before it crosses its own approach")
-		Map.translation=Vector2(136 if grade else -136,0)
+		Map.translation=lens.offset+Vector2(136 if grade else -136,0)
 		check(not Wind.manifest_rect(map,grade,2,1.).has_area(),"Panning out an entrance hides its plate")
-		Map.translation=original
+	lens.reset()
+	Map.translation=original

@@ -34,18 +34,33 @@ func run():
 	app.cursor=Vector2(-300,-300)
 	app.new_run()
 	app.action("pause")
+	check(ui.TILTS.size()==3 and ui.CAMERA_KEYS.contains("K   /   Tilt"),"Quick help identifies the tilt key")
+	check(ui.font.get_string_size(ui.CAMERA_KEYS,HORIZONTAL_ALIGNMENT_LEFT,-1,17).x<=880,"Camera keys fit the quick help footer")
+	for i in ui.TILTS.size():
+		var caption:String=ui.TILTS[i]
+		check(caption.ends_with("%d°"%roundi(rad_to_deg(ui.Map.TILTS[i]))),"Settings mark agrees with camera pitch")
+		check(ui.font.get_string_size(caption,HORIZONTAL_ALIGNMENT_LEFT,-1,19).x<=140,"Camera label fits its preset")
+		check(ui.help_hint(i).contains(caption) and ui.help_hint(i).contains("K    /    Cycle camera tilt"),"Help hover names the shortcut and active setting")
+	check(ui.heavy.get_string_size("FULL SCREEN",HORIZONTAL_ALIGNMENT_LEFT,-1,21).x<140 and ui.heavy.get_string_size("CAMERA TILT",HORIZONTAL_ALIGNMENT_LEFT,-1,21).x<155,"Display labels leave room for shortcuts")
 	for scale in app.SCALES:
 		app.prefs.scale=scale
 		for tier in [2,1,0]:
 			app.action("settings")
 			await refresh()
-			for id in ["graphics0","graphics1","graphics2","auto_graphics"]:
+			for id in ["graphics0","graphics1","graphics2","auto_graphics","tilt0","tilt1","tilt2","fullscreen","scale_up","scale_down"]:
 				var rect:Rect2=ui.controls[id]
 				check(ui.hit(rect.get_center())==id and Rect2(0,0,1280,720).encloses(rect),"Preset control fits and is clickable")
 			app.click(ui.controls["graphics"+str(tier)].get_center())
 			await refresh()
 			check(app.prefs.graphics==tier and app.quality.tier==tier and app.rigs.size==app.quality.DESIGN,"Chosen preset sets scene resolution")
 			check(ui.book.get_string_size(ui.DETAIL[tier],HORIZONTAL_ALIGNMENT_LEFT,-1,18).x<=466,"Detail line fits")
+			var angle:int=[0,2,1][tier]
+			app.click(ui.controls["tilt"+str(angle)].get_center())
+			app._process(app.surveyor.TILT_TIME)
+			await refresh()
+			check(is_equal_approx(ui.Map.pitch,ui.Map.TILTS[angle]),"Paused board reaches the selected angle")
+			check(app.prefs.tilt==angle and app.prefs.graphics==tier and app.prefs.scale==scale,"Tilt click is independent of detail and interface scale")
+			check(app.modal=="settings" and ui.controls.has("tilt"+str(angle)),"Selecting tilt keeps Settings open")
 			var enabled:bool=app.prefs.auto_graphics
 			app.click(ui.controls.auto_graphics.get_center())
 			check(app.quality.automatic!=enabled and app.prefs.auto_graphics!=enabled,"Auto switch updates preference and runtime")
@@ -55,6 +70,14 @@ func run():
 			var old:bool=app.prefs.shadows
 			app.action("shadows")
 			check((app.prefs.shadows!=old)== (tier==2) and app.rigs.sun.shadow_enabled== (tier==2 and not old),"Shadow hot path respects the preset")
+		var key:=InputEventKey.new()
+		key.keycode=KEY_K
+		key.pressed=true
+		for expected in [1,2,0]:
+			app._input(key)
+			app._process(app.surveyor.TILT_TIME)
+			check(app.modal=="pause" and app.prefs.tilt==expected and is_equal_approx(ui.Map.pitch,ui.Map.TILTS[expected]),"K cycles all three camera settings without unpausing")
+		await refresh()
 	# Force turnover with a retained canvas still on screen. Compatibility
 	# logs "mesh is null" when a queued plate resource has been dropped.
 	var on_screen:WeakRef=weakref(ui._visible_plates[0])

@@ -258,7 +258,7 @@ func _check_screens():
 		check(panel.controls.has("continue")==app.has_save,"Continue appears only with a checkpoint")
 		await _panel("confirm",["replace","resume"])
 		await _panel("pause",["resume","settings","help","shadows","restart","menu"])
-		await _panel("settings",["music","effects","music_up","music_down","effects_up","effects_down","sound","fullscreen","scale_up","scale_down","colorblind","resume"])
+		await _panel("settings",["music","effects","music_up","music_down","effects_up","effects_down","sound","fullscreen","scale_up","scale_down","tilt0","tilt1","tilt2","colorblind","resume"])
 		for key in ["music","effects"]:
 			var r:Rect2=panel.controls[key]
 			check(is_equal_approx(r.size.x,340.*zoom),"Scale changes the installed volume meter")

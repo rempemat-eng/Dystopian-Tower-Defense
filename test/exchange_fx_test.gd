@@ -82,7 +82,14 @@ func _crossings() -> void:
 	for i in 3:
 		_check(Fx._aim_reason(g,tower,{})=="%d / 3"%(3-i),"Live count before crossing %d"%(i+1))
 		await b.paint(0.)
-		_check(b.fx._focus.is_empty() and b.fx.occupied.size()==1+b.fx.bars.size(),"No manual sight line or extra target for a detector")
+		# A permanent DEPOT stencil can share this viewport. Compare with
+		# the unselected view, then require one extra crossing-count stamp.
+		var selected_count:=b.fx.occupied.size()
+		var no_target:bool=b.fx._focus.is_empty()
+		b.selected=-1
+		await b.paint(0.)
+		_check(no_target and selected_count==1+b.fx.occupied.size(),"Only the strip count appears on selection")
+		b.selected=tower.id
 		var cab := b.vehicle("r",strip.distance+.1)
 		cab.prior=strip.distance-.1
 		g.Crews.strip(g,tower)

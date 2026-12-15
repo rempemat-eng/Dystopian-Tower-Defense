@@ -130,6 +130,7 @@ func _ready():
 	fitting=profile.fitting
 	if fitting_blocked(fitting):fitting=0
 	prefs=profile.prefs
+	surveyor.tilt(prefs.tilt,true)
 	quality.configure(prefs.graphics,prefs.auto_graphics)
 	record=profile.record
 	if DisplayServer.get_name() != "headless":
@@ -187,8 +188,21 @@ func _apply_graphics():
 		diagnostics.queue_redraw()
 	overlay.queue_redraw()
 
+func set_tilt(choice:int,instant:=false):
+	if choice<0 or choice>=Map.TILTS.size():return
+	prefs.tilt=choice
+	surveyor.tilt(choice,instant or title_scene!=null)
+	if not surveyor.tilting():_tilt_view()
+	overlay.queue_redraw()
+
+func _tilt_view():
+	rigs.set_view(surveyor.zoom,surveyor.offset,surveyor.tilting())
+	if modal!="" and not title_scene:rigs.render_target_update_mode=SubViewport.UPDATE_ONCE
+	overlay.queue_redraw()
+
 func _update_pref(key:String):
 	match key:
+		"tilt0","tilt1","tilt2": set_tilt(int(key.right(1)))
 		"sound": prefs.muted=not prefs.muted
 		"graphics0","graphics1","graphics2":
 			prefs.graphics=int(key.right(1))
@@ -231,6 +245,7 @@ func _play_view():
 
 func _exit_tree():
 	surveyor.reset()
+	Map.pitch=Map.PITCH
 
 func show_title():
 	_overview()
@@ -310,6 +325,8 @@ func _process(delta):
 	# Real presentation intervals only. No speed multiplier, artificial test
 	# ticks, paused time or cold scene load can lower the selected setting.
 	var playing:=modal.is_empty()
+	var tilted:=surveyor.tilt_step(delta)
+	if tilted:_tilt_view()
 	if quality.automatic and quality.tier>0 and DisplayServer.get_name()!="headless":
 		if quality.sample(Time.get_ticks_usec(),playing and game.phase=="wave" and not tutor.practicing()):
 			_apply_graphics()
@@ -383,7 +400,7 @@ func _process(delta):
 		if ending:sound.sync_music("credits" if ending.page==3 else "ending",false)
 		else:sound.sync_music("menu" if title_scene else game.phase,modal!="",game.map.id)
 	overlay.refresh()
-	if playing or _last_modal!=modal:
+	if playing or tilted or _last_modal!=modal:
 		tutor.queue_redraw()
 		if chosen!="" and modal=="" and on_board(cursor) and (dragging or not wreck_at(cursor)):
 			var pos := game.rules.snap(game.map,Map.ground(cursor-layer.position))
@@ -886,6 +903,10 @@ func _input(event):
 			KEY_C: action("tool")
 			KEY_R: action("reel")
 			KEY_S: action("surge")
+			KEY_K:
+				if not modal or modal in ["pause","settings"]:
+					_update_pref("tilt%d"%((prefs.tilt+1)%Map.TILTS.size()))
+					if not modal:note("Camera    /    "+overlay.TILTS[prefs.tilt])
 			KEY_T: action("priority")
 			KEY_F: action("speed")
 			KEY_M: action("sound")

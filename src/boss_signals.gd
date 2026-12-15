@@ -5,7 +5,7 @@ const Map = preload("res://src/map.gd")
 const Game = preload("res://src/game.gd")
 const NAMES := {"rake":"KILN RAKE", "jack":"RAIL JACK", "tug":"GATE TUG"}
 const WARNINGS := {"spill":"SPILL", "ram":"RAM IN", "rake":"CHALK IN", "jack":"LIFT NOW", "tug":"FLOOD IN"}
-const VERTICAL := sqrt(Map.SCALE.x*Map.SCALE.x-Map.SCALE.y*Map.SCALE.y)
+const Rig = preload("res://src/final_rigs.gd")
 
 
 static func claim(game, e: Dictionary) -> Dictionary:
@@ -32,15 +32,18 @@ static func caption(e: Dictionary, cue: String) -> String:
 	return NAMES.get(e.get("machine",""),"TOLL COLLECTOR")
 
 
-static func clearance(e: Dictionary, lift: float) -> float:
-	# Project the highest piece above each cab. A rear blower stack
-	# needs more space as the vehicle turns toward the camera.
-	var axis := Vector2.from_angle(e.angle)
+static func clearance(e: Dictionary) -> float:
+	# Compare the cab with the highest attachment in the live projection.
+	# Fore and aft offsets have opposite signs when the machine turns.
+	var axis:=Vector2.from_angle(e.angle)
+	var depth:=Map.pixels().y
+	var height:=Map.lift(Map.vehicle_height()).y
+	var cab:=1.15*height+depth*maxf(.37*absf(axis.x),.38*e.length*absf(axis.y))
 	match e.get("machine",""):
-		"jack": return maxf(lift,55.+maxf(0.,-axis.y*14.))
-		"rake": return maxf(lift,48.+maxf(0.,axis.y*20.)+absf(axis.x)*8.)
-		"tug": return maxf(lift,49.)
-	return lift
+		"jack": cab=maxf(cab,1.68*height-axis.y*.78*depth)
+		"rake": cab=maxf(cab,1.52*height+depth*(.91*axis.y+.38*absf(axis.x)))
+		"tug": cab=maxf(cab,1.52*height)
+	return cab+7.
 
 
 static func paint(layer, e: Dictionary, time: float) -> void:
@@ -88,14 +91,16 @@ static func _rake(layer, time: float) -> void:
 
 
 static func magnet(e: Dictionary) -> Vector2:
-	var pivot := Vector2(e.x,e.z)+Vector2.from_angle(e.angle)*.78
-	return Map.screen(pivot)-Vector2(0,1.2*VERTICAL*Map.magnification)
+	# Nominal lowered coil centre on the Rail Jack. Use its axle height,
+	# boom pose and housing scale, including when the deck is raised.
+	var hook:=(Vector3(-.73,1.09,0)+Rig.Jack.TIP.rotated(Vector3.BACK,-.088)-Vector3.UP*.749)*Rig.Works.BOSS_SIZE
+	return Map.actor(e)+Vector2.from_angle(e.angle)*hook.x*Map.pixels()-Map.lift(.054+hook.y*Map.vehicle_height())
 
 
 static func _jack(layer, e: Dictionary, w: Dictionary, time: float) -> void:
 	var start := magnet(e)
 	var target: Vector2 = layer._point(w)
-	var end := target-Vector2(0,11)
+	var end := target-Map.lift(.42)
 	var slack := smoothstep(0.,2.5,e.warning)
 	var cable := PackedVector2Array()
 	for i in 17:

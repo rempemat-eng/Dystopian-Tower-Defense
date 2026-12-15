@@ -14,6 +14,11 @@ import zlib
 SIZE = (1920, 1080)
 CELL = 120
 PLAY = 1.65
+# Pitch and Play north-south magnification relative to the square Fit map.
+TILTS = {"Standard": (35, 1.16), "Overhead": (48, 1.30), "Low": (29, 1.10)}
+PASS_FOCUS = (-8.85, .75)
+FIT_ORIGIN = (960, 505.5)
+METRE = 1.5 * 32 / 1.4
 VIEWS = {"Fit": (0, 0), "NW": (0, 0), "NE": (1, 0), "SW": (0, 1), "SE": (1, 1)}
 GROUPS = ("towers", "enemies", "wrecks")
 ROADS = {
@@ -126,32 +131,68 @@ def busy(data, stop):
     require(sum(roads.values()) == data["ground"] <= data["vehicles"], "road counts disagree")
 
 
-def check_cells(data, views):
-    # Reproject each cell to Fit space. A model's origin must have at least
-    # one possible common point across all views in which it was recorded.
-    depth = data.get("projection") == "depth-v1"
+def landmarks(meta, pitch):
+    """Cross-check the Pass tank at its real rim height and a surveyed diagonal."""
+    points = meta["landmarks_px"]
+    rim = ((-11.9 + 1.54) * METRE + FIT_ORIGIN[0],
+           (.75 - 1.31 * math.cos(pitch)) * METRE + FIT_ORIGIN[1])
+    radius = .94 * METRE
+    for key, dx, dy in [("north", 0, -1), ("south", 0, 1), ("west", -1, 0), ("east", 1, 0)]:
+        expected = (rim[0] + dx * radius, rim[1] + dy * radius)
+        require(math.dist(expected, points[key]) < .1, f"incorrect tank rim {key}")
+    for key, x, z in [("road27", 10.96, -5.81), ("road28", 6.19, -.99)]:
+        expected = (FIT_ORIGIN[0] + x * METRE, FIT_ORIGIN[1] + z * METRE)
+        require(math.dist(expected, points[key]) < .1, f"incorrect diagonal {key}")
+
+
+def check_cells(data, views, comparison=False):
+    # Reproject each origin to a common ground plane. Early receipts only
+    # provided 120-pixel cells, which bound the possible common position.
+    projection = data.get("projection")
+    survey = projection == "survey-v2"
+    depth = survey or projection == "depth-v1"
     require(depth or "projection" not in data, "unsupported projection")
+    require(not comparison or survey, "tilt study requires square Fit")
+    if survey:
+        require(re.fullmatch(r"[0-9a-f]{64}", data["state_sha256"]), "missing traffic hash")
     bounds, feet = {}, {}
-    for view, (east, south) in VIEWS.items():
-        meta = views[view]
+    for name, meta in views.items():
+        view = meta["view"]
         scale = 1 if view == "Fit" else PLAY
         vertical = scale
         if depth:
-            # A 35 degree camera still projects elevated actors at their true
-            # height. Only the north/south distance along the ground changes.
-            pitch = math.radians(35)
-            ratio = .8 if view == "Fit" else math.sin(pitch)
-            vertical = scale * ratio / .8
-            for field, actual in (("pitch_deg", 35), ("depth_ratio", ratio),
+            if survey:
+                require(comparison or meta["tilt"] == "Standard", "grid must use Standard")
+                require(meta["state_sha256"] == data["state_sha256"], f"{name} traffic state changed")
+                angle, play_height = TILTS[meta["tilt"]]
+                pitch = math.radians(angle)
+                vertical = 1 if view == "Fit" else play_height
+                ratio = vertical / scale
+                if comparison and view == "Fit":
+                    landmarks(meta, pitch)
+            else:
+                # The first corrected survey stretched the Fit depth to 80%.
+                angle = 35
+                pitch = math.radians(angle)
+                ratio = .8 if view == "Fit" else math.sin(pitch)
+                vertical = scale * ratio / .8
+            for field, actual in (("pitch_deg", angle), ("depth_ratio", ratio),
                                   ("depth_scale", ratio / math.sin(pitch)), ("zoom", scale)):
                 require(number(meta[field]) and abs(meta[field] - actual) < .0001,
-                        f"{view} wrong {field}")
+                        f"{name} wrong {field}")
             origins = meta["origins_px"]
-            require(isinstance(origins, dict) and origins.keys() == set(GROUPS), f"{view} missing origin groups")
+            require(isinstance(origins, dict) and origins.keys() == set(GROUPS), f"{name} missing origin groups")
         else:
             require("origins_px" not in meta and "depth_ratio" not in meta, f"{view} unversioned projection")
         w, h = SIZE[0] / scale, SIZE[1] / vertical
-        expected = (east * (SIZE[0] - w), south * (SIZE[1] - h), w, h)
+        if view == "Play":
+            # The launch framing is clamped by Surveyor at the map edges.
+            anchor = [origin + world * METRE for origin, world in zip(FIT_ORIGIN, PASS_FOCUS)]
+            x, y = [max(0, min(c - n / 2, limit - n)) for c, n, limit in zip(anchor, (w, h), SIZE)]
+            expected = (x, y, w, h)
+        else:
+            east, south = VIEWS[view]
+            expected = (east * (SIZE[0] - w), south * (SIZE[1] - h), w, h)
         rect = meta["fit_pixels"]
         # All four Play views must reach their corner and the centre.
         require(len(rect) == 4 and all(number(a) and abs(a - b) < .01 for a, b in zip(rect, expected)),
@@ -191,27 +232,42 @@ def check_cells(data, views):
                 bounds[key] = max(x, left), max(y, top), min(r, left + CELL / scale), min(b, top + CELL / scale)
                 x, y, r, b = bounds[key]
                 require(x <= r + .01 and y <= b + .01, f"{view} inconsistent {group} {unit} at {label}")
-    fit = views["Fit"]["cells"]
+    fit = views["StandardFit" if comparison else "Fit"]["cells"]
     for group in GROUPS:
-        combined = set().union(*(v["cells"][group] for name, v in views.items() if name != "Fit"))
-        require(combined == fit[group].keys(), f"Fit and Play disagree on visible {group}")
+        if comparison:
+            for tilt in TILTS:
+                full = views[tilt + "Fit"]["cells"][group]
+                inset = views[tilt + "Play"]["cells"][group]
+                require(full.keys() == fit[group].keys() and inset.keys() <= full.keys(),
+                        f"{tilt} inconsistent {group} IDs")
+        else:
+            combined = set().union(*(v["cells"][group] for name, v in views.items() if name != "Fit"))
+            require(combined == fit[group].keys(), f"Fit and Play disagree on visible {group}")
     require(len(fit["towers"]) == data["crews"] and all(str(i) in fit["towers"] for i in data["firing"]),
             "missing crew or firing ID in Fit")
     require(data["ground"] <= len(fit["enemies"]) <= data["vehicles"], "vehicle count outside recorded range")
 
 
 def verify(folder):
-    with (folder / "Frame.json").open(encoding="utf-8") as src:
+    comparison = (folder / "Tilts.json").is_file()
+    manifest = "Tilts.json" if comparison else "Frame.json"
+    with (folder / manifest).open(encoding="utf-8") as src:
         data = json.load(src, object_pairs_hook=unique_keys)
-    busy(data, folder.name)
-    views = {m["view"]: m for m in data["views"]}
-    require(len(data["views"]) == len(VIEWS) and views.keys() == VIEWS.keys(), "missing or duplicate views")
-    check_cells(data, views)
+    busy(data, "deadwater" if comparison else folder.name)
+    if comparison:
+        views = {m["tilt"] + m["view"]: m for m in data["views"]}
+        keys = {tilt + view for tilt in TILTS for view in ("Fit", "Play")}
+    else:
+        views = {m["view"]: m for m in data["views"]}
+        keys = set(VIEWS)
+    require(len(data["views"]) == len(keys) and views.keys() == keys, "missing or duplicate views")
+    check_cells(data, views, comparison)
     files, images = set(), set()
     for name, view in views.items():
-        expected = {f"{name}-HUD.png", f"{name}-Clear.png"}
+        expected = {f"{name}.png"} if comparison else {f"{name}-HUD.png", f"{name}-Clear.png"}
         shots = view["shots"]
-        require(len(shots) == 2 and {s["file"] for s in shots} == expected, f"{name} expected HUD and Clear")
+        require(len(shots) == len(expected) and {s["file"] for s in shots} == expected,
+                f"{name} missing or misnamed shots")
         for shot in shots:
             path = folder / shot["file"]
             require(path.is_file() and not path.is_symlink(), f"{path.name} not a regular frame")
@@ -221,14 +277,15 @@ def verify(folder):
             require(payload not in images, f"{path.name} duplicate image data")
             images.add(payload)
     expected = {shot["file"] for v in views.values() for shot in v["shots"]}
-    require({p.name for p in folder.iterdir() if p.suffix.lower() == ".png"} == expected, "extra PNGs")
+    if not comparison:
+        require({p.name for p in folder.iterdir() if p.suffix.lower() == ".png"} == expected, "extra PNGs")
     print(f"{folder}  W{data['wave']} tick {data['tick']}  {len(files)} native frames verified")
     return images
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("folder", nargs="+", type=Path, help="map folder containing Frame.json")
+    parser.add_argument("folder", nargs="+", type=Path, help="folder containing Frame.json or Tilts.json")
     seen = set()
     failed = False
     for folder in parser.parse_args().folder:

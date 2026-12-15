@@ -65,8 +65,55 @@ func _edges():
 		collapsed.resize(count)
 		check(not edge.cover(collapsed,tint),"A closed shutter emits no degenerate triangles")
 
+# Project an actual rig joint independently through the scene basis.
+func _pixel(v:Vector3)->Vector2:
+	var q:=Map.stage(v)
+	var eye:=Map.eye()
+	return Map.ORIGIN+Map.translation+Vector2(q.x,q.z*eye.y-q.y*eye.z)*Map.pixels().x
+
+func _pivots():
+	const Workshop=preload("res://src/exchange_rigs.gd")
+	const Finals=preload("res://src/final_rigs.gd")
+	var shop:=Workshop.new()
+	var jack:=Finals.new(shop).make("jack") as Finals.Jack
+	var bed:=shop.flatbed()
+	var fan:=Wind.Kiln.new().fan()
+	jack.advance({"warning":1.,"rush":0.},2.,1.)
+	var frame:={"x":1.,"z":-.6,"angle":0.,"height":1.64,"axle_rise":.081}
+	var floor_at:=Vector3(frame.x,frame.height+frame.axle_rise,frame.z)
+	Map.translation=Vector2(27,-31)
+	for angle:float in Map.TILTS:
+		Map.pitch=angle
+		for zoom in [1.,1.37,Map.PLAY_ZOOM,2.24,3.]:
+			Map.magnification=zoom
+			for heading in [0.,1.137,PI,-1.65]:
+				frame.angle=heading
+				var drive:=Basis(Vector3.UP,-heading).scaled(Vector3(1.,Map.vehicle_height(),1.))
+				var coil:=jack.transform*(jack.hook.transform*jack.field.position)
+				var world:=floor_at+Vector3.UP*.054+drive*coil
+				check(_pixel(world).distance_to(Fx.BossSignals.magnet(frame))<.02,"Jack tether starts on the lowered magnet")
+				var lamp:=bed.beacon.position+Vector3.UP*.086
+				world=floor_at+Vector3.UP*.054+drive*lamp
+				check(_pixel(world).distance_to(Fx.Exchange.work_light(frame))<.02,"Repair lead starts on the flatbed light")
+				fan.advance(heading,false,.3)
+				var axle:=fan.head.transform*fan.wheel.position
+				check(_pixel(axle).distance_to(Wind.rotor(Map.screen(Vector2.ZERO),heading))<.02,"Blower click follows its spindle")
+				var lorry:={"type":"hauler","angle":heading,"length":2.}
+				check(Fx._gauge_lift(lorry)>Map.lift(.74*Map.vehicle_height()).y,"Health ticks clear the roof")
+			for phase in [0.,.42,1.]:
+				var flight:={"type":"kite","flying":true,"angle":0.,"flight":phase}
+				var lift:=Fx._impact_lift(flight)
+				check(lift==Map.glider_lift(phase) and Fx._gauge_lift(flight)>lift,"Wing, fragments and gauge follow takeoff")
+	Map.pitch=Map.PITCH
+	Map.magnification=1.
+	Map.translation=Vector2.ZERO
+	fan.free()
+	jack.free()
+	bed.free()
+
 func _run():
 	_edges()
+	_pivots()
 	for ink in [Navigation.PAPER,Navigation.GOLD,Navigation.WARNING]:
 		check(contrast(ink,Navigation.STEEL)>4.5,"High contrast offscreen labels")
 	for safe in [false,true]:
@@ -106,7 +153,7 @@ func _run():
 		Map.magnification=zoom
 		var cable:=Fx.Depots.origin("winch",3,-1,0.)*Map.tower_scale()
 		var start:=Map.screen(Vector2(-2,0)+Vector2(cable.x,cable.z))-Map.lift(cable.y)
-		var end:=Map.screen(Vector2(1,0))-Map.lift(2.)-Vector2(0,8.)*Map.model_scale()*Map.vehicle_height()
+		var end:=Map.screen(Vector2(1,0))-Map.lift(2.+.3*Map.vehicle_height())
 		for tier in 3:
 			b.fx.tier=tier
 			await b.paint(0.)

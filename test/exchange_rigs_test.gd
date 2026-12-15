@@ -68,15 +68,16 @@ func _signals():
 	rigs.sync(g,1.)
 	var unit:Rigs.Rig=rigs.instances[-tower.id]
 	var mat:=unit.mat
-	check(mat.visible and mat.top_level,"World-space tread on the road")
-	var parked:=mat.global_transform
+	check(mat.visible and mat.get_parent()==unit.verge,"World-space tread on the road")
+	var parked:=mat.transform
 	var intact:=mat.mesh
 	for zoom in [1.,1.65,2.,3.,1.]:
 		rigs.set_view(zoom,Vector2.ZERO)
 		rigs.sync(g,1.)
-		check(parked.is_equal_approx(mat.global_transform),"Camera never pulls mat off road")
+		check(parked.is_equal_approx(rigs.world.global_transform.affine_inverse()*mat.global_transform),"Camera never pulls mat off road")
+		check(mat.global_position.distance_to(rigs.world.to_global(Vector3(tower.strip.x,mat.position.y,tower.strip.z)))<.0001,"Strip follows the lane even during Fit correction")
 		var mouth:Vector3=unit.head.get_parent().global_transform*(rigs.depot.MOUTH*unit.head.get_meta("assembly").size)
-		check(unit.lead.visible and unit.lead.top_level and mouth.is_equal_approx(unit.lead.global_position),"Splice remains on the crew reel")
+		check(unit.lead.visible and unit.lead.get_parent()==unit.verge and mouth.is_equal_approx(unit.lead.global_position),"Splice remains on the crew reel")
 		var end:Vector3=unit.lead.global_transform*Vector3.BACK
 		var local:=mat.to_local(end)
 		check(absf(local.x)<.001 and is_equal_approx(absf(local.z),.95),"Return reaches the road clamp at every zoom")

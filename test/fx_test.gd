@@ -153,7 +153,7 @@ func _test():
 	_check(lamps.size()==2, "Jammed trucks show both lights")
 	for lamp in lamps:
 		var along := Vector2.from_angle(picker.angle)
-		var delta:Vector2=(lamp+Vector2(0,9)*Map.model_scale()-a)/Map.pixels()
+		var delta:Vector2=(lamp+Map.lift(.34*Map.vehicle_height())-a)/Map.pixels()
 		_check(delta.dot(along)<0, "Brake lights trail the cab")
 	picker.burrowed = true
 	_check(Fx._lights(picker).is_empty(),"Submerged vehicles hide their lights")

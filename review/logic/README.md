@@ -9,13 +9,13 @@ Open a PNG at actual size. To report a defect give the folder, filename and cell
 | 2 | `salt` | Points | Lease approach, assay return, manifest straight |
 | 3 | `coast` | Lock | Inbound, low road around the intake, elevated return |
 
-Start at **Fit** for context. Read the four Play frames **NW**, **NE**, **SW** and **SE** at 165%. In the corrected survey projection they overlap by 672 Play pixels across and about 882 down. Each view has a **HUD** frame and a **Clear** frame. Only the HUD and navigation layer are hidden in Clear. The world retains the live effects, damage gauges, weather and vehicles. The camera moves, the game clock stays fixed.
+Start at **Fit** for context. Read the four Play frames **NW**, **NE**, **SW** and **SE** at 165%. At Standard in the square Fit projection they overlap by 672 Play pixels across and 907.2 down. Each view has a **HUD** frame and a **Clear** frame. Only the HUD and navigation layer are hidden in Clear. The world retains the live effects, damage gauges, weather and vehicles. The camera moves, the game clock stays fixed.
 
 A completed folder has ten PNGs and a `Frame.json` from the same capture. The record identifies the dispatch, its 60 Hz tick, the shopping order, prior wave results, firing crews, vehicle counts by section, actual renderer and each file's SHA-256. Each camera view lists its rectangle in Fit pixels (left, top, width, height) and the cell of each in-frame model origin by ID. An origin can sit behind another object. Check the Clear frame for sight lines.
 
-**Reading depth.** In `depth-v1` records the camera stays at 35° throughout. At Fit a metre along the ground toward the back of the map projects to 80% of the width of a metre across. At Play this falls to sin(35°), about 57.36%. Each Play view spans 1163.64 × 912.93 Fit pixels on the ground. The fields `pitch_deg`, `zoom`, `depth_ratio` and `depth_scale` record the measured pitch, magnification, projected metre ratio and stage stretch for each view. The labels use the model as drawn. In `origins_px`, the three coordinates are native screen x, screen y and the y of the same point lowered to ground level. This lets the verifier match an elevated truck or Glider across views without moving its cell to the ground.
+**Reading depth.** In `survey-v2` records Fit gives a ground metre equal width and depth. Standard uses 35° and its 165% Play view covers 1163.64 × 931.03 Fit pixels on the ground. The matching `state_sha256` values represent a frozen clock, reserves, scrap and the identities and positions of crews, vehicles and wrecks. The fields `pitch_deg`, `zoom`, `depth_ratio` and `depth_scale` record the measured pitch, magnification, projected metre ratio and stage stretch for each view. The labels use the model as drawn. In `origins_px`, the three coordinates are native screen x, screen y and the y of the same point lowered to ground level. This lets the verifier match an elevated truck or Glider across views without moving its cell to the ground.
 
-Earlier 29° and 35° records without a projection field used uniform zoom with 672 × 378 Play pixels of overlap. The verifier preserves their original cell checks. Their manifests alone cannot distinguish the two historic pitch angles.
+The verifier also reads the earlier `depth-v1` projection with a 35° camera, 80% depth at Fit and sin(35°) at Play. These panes overlap by 672 × 882.36 Play pixels. Earlier 29° and 35° records without a projection field used uniform zoom with 672 × 378 Play pixels of overlap. The verifier preserves their original cell checks. Their manifests alone cannot distinguish the two historic pitch angles.
 
 ## Reproduce
 
@@ -33,6 +33,23 @@ The search checks waves eight through ten, preferring simultaneous traffic on al
 
 The game starts in Standard with the tutorial marked complete in memory and persistence disabled. The pilot from `test/defense.gd` signs out the crew and issues regular commands every quarter second. Earlier ticks run without drawing. The last two seconds or more run through the scene's own simulation, camera, HUD and effect updates. No wave numbers, balances, tower or vehicle states are injected. High uses full native resolution with automatic reductions off. A dry pass verifies game state and projection only. Use the PNGs for visual judgments.
 
+## Compare camera tilts
+
+Run a single busy dispatch at the Pass and freeze it once. This command writes six 1920 × 1080 frames with the HUD visible and one `Tilts.json` directly in the chosen folder. The three Play views use the actual 165% opening camera for the Pass. Fit shows the whole site.
+
+```sh
+godot --audio-driver Dummy --resolution 1920x1080 -s test/grid_capture.gd -- --tilts --plan=Tow --at=9:3804 --out=/tmp/dustline-tilts
+python3 test/logic_frames.py /tmp/dustline-tilts
+```
+
+| Setting | Camera | Fit | Play | Play ground scale across × down |
+|---|---:|---|---|---:|
+| Standard | 35° | `StandardFit.png` | `StandardPlay.png` | 1.65 × 1.16 |
+| Overhead | 48° | `OverheadFit.png` | `OverheadPlay.png` | 1.65 × 1.30 |
+| Low | 29° | `LowFit.png` | `LowPlay.png` | 1.65 × 1.10 |
+
+Low here means camera tilt. All six images use High graphics. In each Fit record `landmarks_px` gives four points on the rim of the eastern blue tank in the pump pair west of the junction, plus both ends of the diagonal road segment on the eastern return. The verifier checks them against surveyed distances and the tank height. No annotations are drawn in the PNGs.
+
 ## Verify captures
 
 Run this from the repository root with Python 3.9 or newer. Supply one or more map folders. No Godot process or third-party packages are needed.
@@ -42,4 +59,4 @@ python3 test/logic_frames.py review/logic/deadwater
 python3 test/logic_frames.py review/logic/deadwater review/logic/limekiln review/logic/salt review/logic/coast
 ```
 
-The verifier requires ten distinct native frames per stop. It checks the PNG headers, chunk CRCs, manifest hashes and filenames, rejects repeated compressed image data, and checks the replay history, traffic counts and firing IDs. It confirms the four pan limits and tests whether the reported 120 px cells could describe the same model origins across views. A missing or inconsistent folder makes the command exit with a failure. It does not decompress the image pixels or judge visibility through scenery. Inspect the HUD and Clear pairs at actual size for that.
+The verifier requires ten distinct native frames per stop or six per tilt comparison. It checks the PNG headers, chunk CRCs, manifest hashes and filenames, rejects repeated compressed image data, and checks the replay history, traffic counts and firing IDs. It confirms the four pan limits and tests whether the reported 120 px cells could describe the same model origins across views. A missing or inconsistent folder makes the command exit with a failure. It does not decompress the image pixels or judge visibility through scenery. Inspect the HUD and Clear pairs at actual size for that.

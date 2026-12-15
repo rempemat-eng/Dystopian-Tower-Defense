@@ -110,7 +110,7 @@ func _settings() -> void:
 	var p := Profile.new(path)
 	check(p.prefs == Profile.DEFAULTS and p.record == Profile.EMPTY_RECORD and not p.tutorial_complete, "First boot defaults")
 	check(not p.has_run() and p.restore() == null, "No phantom continue slot")
-	p.prefs = {"music": 0, "effects": 100, "scale": 115, "fullscreen": true, "colorblind": true, "muted": true, "shadows": false, "graphics": 1, "auto_graphics": false}
+	p.prefs = {"music": 0, "effects": 100, "scale": 115, "fullscreen": true, "colorblind": true, "muted": true, "shadows": false, "graphics": 1, "auto_graphics": false, "tilt": 2}
 	p.tutorial_complete = true
 	check(p.save() and not FileAccess.file_exists(path + ".tmp"), "Atomic settings write leaves no temporary file")
 	var restored := Profile.new(path)
@@ -118,6 +118,18 @@ func _settings() -> void:
 	for scale in Profile.SCALES:
 		p.prefs.scale = scale
 		check(p.save() and Profile.new(path).prefs.scale == scale, "UI scale %d round-trips" % scale)
+	for tilt in 3:
+		p.prefs.tilt = tilt
+		check(p.save() and Profile.new(path).prefs.tilt == tilt, "Camera tilt %d round-trips" % tilt)
+	for bad in [-1, 3, 1.5, true, "1"]:
+		p.prefs.tilt = bad
+		check(p.save(), "Write damaged preference fixture")
+		restored = Profile.new(path)
+		check(restored.prefs.tilt == 0 and restored.prefs.graphics == 1 and restored.tutorial_complete, "Only malformed tilt resets to Standard")
+	p.prefs.erase("tilt")
+	check(p.save_run(Game.new()), "Write a current checkpoint without a camera preference")
+	restored = Profile.new(path)
+	check(restored.prefs.tilt == 0 and restored.has_run() and restored.prefs.scale == 115, "Existing profiles keep their run and open at Standard")
 
 
 func _checkpoint() -> void:

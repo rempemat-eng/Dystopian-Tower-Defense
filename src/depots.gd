@@ -120,7 +120,7 @@ func mat_instance(parent:Node3D)->MeshInstance3D:
 	mat.material_override=_surface
 	mat.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	parent.add_child(mat)
-	mat.top_level=true
+	mat.set_meta("road_surface",true)
 	mat.hide()
 	return mat
 
@@ -147,14 +147,15 @@ func lead_instance(parent:Node3D)->MeshInstance3D:
 	return cable
 
 static func splice(cable:MeshInstance3D,seat:Node3D,unit:float,clamp_at:Vector3):
-	var mouth:=seat.global_transform*(MOUTH*unit)
+	cable.set_meta("clamp",clamp_at)
+	var mouth:Vector3=cable.get_parent().to_local(seat.to_global(MOUTH*unit))
 	var run:=clamp_at-mouth
 	var right:=Vector3.UP.cross(run)
 	if right.length_squared()<.000001:
 		cable.hide()
 		return
 	right=right.normalized()
-	cable.global_transform=Transform3D(Basis(right,run.cross(right).normalized(),run),mouth)
+	cable.transform=Transform3D(Basis(right,run.cross(right).normalized(),run),mouth)
 
 # Graphic attachment points are measured in the same unscaled local
 # coordinates as the mesh source. The game handles camera magnification.

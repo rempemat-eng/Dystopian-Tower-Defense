@@ -2,6 +2,7 @@ extends Node2D
 ## Limekiln's fan and chalk share the traffic clock. Everything in the wedge,
 ## including the cursor bearing, goes through the board's ground projection.
 const Map=preload("res://src/map.gd")
+const Kiln=preload("res://src/kiln_rigs.gd")
 const Game=preload("res://src/game.gd")
 const FONT=preload("res://art/fonts/barlow-condensed.ttf")
 const HEAVY=preload("res://art/fonts/barlow-900.ttf")
@@ -24,14 +25,19 @@ func _tag(at:Vector2)->Rect2:
 	var size:Vector2=(Vector2(107,26)*(app.prefs.scale/100.)).round()
 	return Rect2((at-Vector2(size.x*.5,48+size.y)).round(),size)
 
+# Project the actual spindle on its raised turntable, not a fixed pixel
+# offset. The same bearing is used by Fan.advance on a paused dispatch.
+static func rotor(base:Vector2,bearing:float)->Vector2:
+	var spindle:=Kiln.SEAT+Kiln.AXIS.rotated(Vector3.UP,-bearing)
+	return base+Vector2(spindle.x,spindle.z)*Map.pixels()-Map.lift(spindle.y)
+
 func hit(screen_point:Vector2)->bool:
 	if app.game.restriction=="fixed":return false
 	if app.game.fan.is_empty() or app.game.phase!="build" or app.modal!="": return false
 	if app.aiming or app.chosen!="": return false
 	var p:=to_local(screen_point)
 	var base:=Map.screen(_origin())
-	var rotor:=base-Vector2(0,24)*Map.model_scale()-.166*Map.pixels()*Vector2.from_angle(app.game.fan.angle)
-	return minf(p.distance_to(base),p.distance_to(rotor))<=HIT_RADIUS
+	return minf(p.distance_to(base),p.distance_to(rotor(base,app.game.fan.angle)))<=HIT_RADIUS
 
 func angle(screen_point:Vector2)->float:
 	var offset:=Map.ground(to_local(screen_point))-_origin()
@@ -66,20 +72,26 @@ func _draw():
 		_gusts(p,g.fan.angle,tint)
 		_scour(p,tint)
 
-# Pin the dispatch plates above their own approach arrows. They follow
-# a panned entrance and disappear with it instead of covering other lanes.
+# Prefer the uphill verge. At square Fit, both entries run just under
+# the header. Trace the full width of the plate before using the low side.
 static func manifest_rect(map:Map,grade:int,tippers:int,ui:float) -> Rect2:
 	var lane:=map.route(grade)
 	var entry:=Map.screen(lane[10])
 	var width:=185 if tippers else 110
 	var p:=(entry-Vector2(width if grade else 0,31.+1.54*Map.pixels().y)).round()
-	# With the survey view unfolded, the rail grade approaches the large
-	# header. Tuck under it only while a metre of clear road still shows.
-	p.y=maxf(p.y,ceilf(84.*ui))
-	var plate:=Rect2(p,Vector2(width,27))
-	if p.x<4 or plate.end.x>1276 or plate.end.y+Map.pixels().y>=entry.y or entry.y>720.-70.*ui:
-		return Rect2()
-	return plate
+	var top:=ceilf(84.*ui)
+	var bottom:=720.-70.*ui
+	if p.x<4 or p.x+width>1276 or entry.y<top or entry.y>bottom:return Rect2()
+	p.y=maxf(p.y,top)
+	if p.y+27.+Map.pixels().y>=entry.y:
+		var low:=entry.y
+		for j in range(11,lane.size()):
+			var verge:=Map.screen(lane[j])
+			low=maxf(low,verge.y)
+			if absf(verge.x-entry.x)>=width+6.:break
+		p.y=ceilf(low+1.43*Map.pixels().y+3.)
+		if p.y+27.>bottom:return Rect2()
+	return Rect2(p,Vector2(width,27))
 
 func _manifest(wave:Dictionary):
 	for i in 2:
@@ -175,7 +187,7 @@ func _gusts(origin:Vector2,a:float,tint:Color):
 		var step:=Map.pixels()*dir
 		var side:=step.orthogonal().normalized()
 		var arc:=sin(t*PI)
-		var nose:=origin+step*lerpf(1.3,Game.FAN_RANGE,t)-Vector2(0,21*(1.-t))*Map.model_scale()
+		var nose:=origin+step*lerpf(1.3,Game.FAN_RANGE,t)-Map.lift(Kiln.SEAT.y*(1.-t))
 		if not _silhouettes.is_empty() and _blocked(Rect2(nose-Vector2(8,6),Vector2(16,12))): continue
 		var tail:=nose-step*arc*(1.3+.21*i)
 		var elbow:=nose.lerp(tail,.33)+side*(1.5*arc)
@@ -213,7 +225,7 @@ func _keep_clear() -> void:
 	var scale:=maxf(1.,Map.model_scale())
 	for e in app.game.enemies:
 		var p:=Map.actor(e)
-		if e.type=="kite": p.y-=47*Map.model_scale()
+		if e.type=="kite": p.y-=Map.glider_lift(e.get("flight",1.))
 		if e.type=="boss":
 			_silhouettes.append(Rect2(p-Vector2(54,88)*scale,Vector2(108,103)*scale))
 		else:
@@ -222,7 +234,7 @@ func _keep_clear() -> void:
 		var p:=Map.screen(Vector2(t.x,t.z))
 		_silhouettes.append(Rect2(p-Vector2(22,52)*scale,Vector2(44,77)*scale))
 	for w in app.game.wrecks:
-		var p:=Map.screen(Vector2(w.x,w.z))
+		var p:=Map.actor(w)
 		_silhouettes.append(Rect2(p-Vector2(22,18),Vector2(44,38)))
 		if w.owner>=0: _silhouettes.append(Rect2(p-Vector2(41,65),Vector2(82,30)))
 
@@ -281,7 +293,8 @@ func _dust(clouds:Array):
 			cover=_opacity(p)
 		else:
 			for e in app.game.enemies:
-				var cab:=Map.screen(Vector2(e.x,e.z))-Vector2(0,12)*Map.model_scale()
+				var cab:=Map.actor(e)-Map.lift(.44*Map.vehicle_height())
+				if e.type=="kite":continue
 				cover=minf(cover,.47+.53*smoothstep(10.,43.,cab.distance_to(p)))
 		_cloud(i,p,t,cover/_overlap[i])
 		_screen[i]=p

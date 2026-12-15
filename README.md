@@ -51,6 +51,7 @@ At six stars the **Crew van** trades all repair seals for one change of crew. Be
 | C then click a wreck or bank | Once per wave, lift a loose load at Salt or dry a bank for 16 seconds at the Works. |
 | J · Click scrap | Buy one water from wave seven · Inspect the ledger |
 | Wheel, pinch or + / − | Zoom between 100% and 300%. Click the percentage to switch between Fit and 165% Play. |
+| K · Settings → Camera tilt | Cycle Standard 35°, Overhead 48° and Low 29°. Works during waves and pauses. The profile remembers your choice. |
 | Middle drag, two-finger scroll or arrows | Pan. Click an edge alert to jump to trouble. Home or 0 fits the map. |
 | Esc · Right-click or Control-click | Back or pause · Cancel selection |
 | H · L · M | Quick help in play · Field guide · Mute |
@@ -68,7 +69,7 @@ Mac launch, trackpad handling and frame times still need hardware verification. 
 
 1. Launch cold, press **F3** and capture the renderer and resolution.
 2. Try Low, Medium and High, fullscreen, and 90% and 115% UI scale. Check labels and click alignment.
-3. Start Low Tide Works. Pinch towards the flyover, pan, press **0** and return to Play. Try the pump drill.
+3. Start Low Tide Works. Pinch towards the flyover, pan, try **K** in play and pause, press **0** and return to Play. Try the pump drill.
 4. Compare 1× and 2×. Pause, change preset and resume. Record average and peak frame times and any audio dropouts.
 5. Return to the title during a wave, quit and relaunch. Check settings and the pre-wave build with **Continue**.
 

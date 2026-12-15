@@ -22,7 +22,7 @@ func refresh():
 		app.cursor-position if preview else Vector2.ZERO,
 		app.overlay.hit(app.cursor) if t else "",
 		not app.wreck_at(app.cursor).is_empty() if (t or preview) and not app.dragging else false,
-		Map.magnification,Map.translation,app.dragging,g.towers.size(),g.scrap if preview else 0]
+		Map.magnification,Map.translation,Map.pitch,app.dragging,g.towers.size(),g.scrap if preview else 0]
 	if state!=_previous:
 		_previous=state
 		queue_redraw()
@@ -46,6 +46,8 @@ func _draw():
 				var center:=Map.screen(game.map.road[valve])
 				_range(center,game.spill_radius(true),ICE,false)
 				var pos:=center+Vector2(-76,59)
+				pos.x=clampf(pos.x,4.,1124.)
+				if pos.y+23.>612.:pos.y=center.y-82.
 				draw_rect(Rect2(pos,Vector2(152,23)),Color("242d2d"))
 				draw_string(FONT,pos+Vector2(0,17),"VALVE   /   %s m    •    %s s"%[game.spill_radius(true),game.spill_seconds(true)],HORIZONTAL_ALIGNMENT_CENTER,152,16,ICE)
 			else:
@@ -79,7 +81,7 @@ func _draw():
 func _strip(site:Vector2,mark:Dictionary):
 	var p:=Map.actor(mark)
 	var across:Vector2=Vector2.from_angle(mark.angle).orthogonal()*Map.pixels()*mark.width
-	var cap:=Vector2.from_angle(mark.angle)*4.
+	var cap:=(Vector2.from_angle(mark.angle)*Map.plane()).normalized()*4.
 	var ink:=Color.WHITE if app.prefs.colorblind else Survey.PAPER
 	if app.chosen=="comb":
 		var near:=p+across if p.distance_squared_to(site+across)<p.distance_squared_to(site-across) else p-across
@@ -146,6 +148,9 @@ func _flight_path(wave:int):
 		if i%18==1:
 			for side in [-1,1]:
 				draw_line(b,b-10*dir+dir.orthogonal()*6*side,Color("ecc977"),2,true)
-	var pos:=Map.screen(path[28])+Vector2(-42,-33)
+	var peg:=Map.screen(path[28])
+	if not Rect2(0,96,1280,518).has_point(peg):return
+	var pos:=peg+Vector2(-42,9 if peg.y<132. else -33)
+	pos.x=clampf(pos.x,4.,1189.)
 	draw_rect(Rect2(pos,Vector2(87,21)),Color("202728"))
 	draw_string(FONT,pos+Vector2(0,16),"GLIDERS   »",HORIZONTAL_ALIGNMENT_CENTER,87,15,GOLD)

@@ -103,6 +103,14 @@ func _process(_dt: float) -> void:
 	# untouched between volleys.
 	if _rewards or app.effects: flights.queue_redraw()
 
+# Pivot heights use the vehicle's fitted vertical scale. The gauges and
+# labels themselves stay in logical pixels, independent of camera tilt.
+static func _cab_lift()->float:
+	return Map.lift(.3*Map.vehicle_height()).y
+
+static func _impact_lift(fx:Dictionary)->float:
+	return Map.glider_lift(fx.get("flight",1.)) if fx.get("flying",false) else _cab_lift()
+
 static func _paid(fx: Dictionary) -> bool:
 	return fx.kind in ["kill","salvage","sell"] and fx.value > 0
 
@@ -125,7 +133,7 @@ func _fly_scrap() -> void:
 			var f := (t-.82)/.18
 			flights.draw_arc(destination,11+7*f,0,TAU,24,Color(GOLD,1-f),2,true)
 			continue
-		var start := Map.actor(fx)-Vector2(0,Map.glider_lift(fx.get("flight",1.)) if fx.get("flying",false) else 14.*Map.model_scale())
+		var start := Map.actor(fx)-Vector2(0,Map.glider_lift(fx.get("flight",1.)) if fx.get("flying",false) else Map.lift(.52).y)
 		var tip := _flight_point(start,destination,t)
 		var trail := _flight_point(start,destination,t-.022)
 		var tail := tip.move_toward(trail,21)
@@ -169,7 +177,7 @@ func _survey(game: Game) -> void:
 	var nearest := 20.0*20.0
 	for e in game.enemies:
 		if absf(e.x) > -Game.VISIBLE_FROM: continue
-		var p := _point(e) - Vector2(0,Map.glider_lift(e.get("flight",1.)) if e.type=="kite" else 11.*Map.model_scale())
+		var p := _point(e) - Vector2(0,Map.glider_lift(e.get("flight",1.)) if e.type=="kite" else Map.lift(.41*Map.vehicle_height()).y)
 		var d := p.distance_squared_to(cursor)
 		if bars.has(e.id) and bars[e.id].has_point(cursor): d = 0.0
 		if d < nearest:
@@ -299,13 +307,13 @@ func _draw() -> void:
 			"impact": _shock(p,t,fx.radius,_pressure(p))
 			"returned": Exchange.restart(self,p,t)
 			"crane": Exchange.hoist(self,p,t)
-			"kill": _blast(p - Vector2(0,Map.glider_lift(fx.get("flight",1.)) if fx.get("flying",false) else 8.*Map.model_scale()), t, fx.get("flying",false))
+			"kill": _blast(p,t,_impact_lift(fx))
 			"build", "upgrade", "sell": _construction(p, fx.kind, t)
 			"salvage": _pickup(p, t)
 			"spill": _splash(p,t,_wash_radius(game.spill))
 			"wash":
 				# Keep the protected cargo readable through a small fan of spray.
-				var spray:=p-Vector2(0,6*Map.model_scale())
+				var spray:=p-Map.lift(.23)
 				_sparks(spray, Vector2.UP,t,FOAM,9,22.)
 				_streak(spray-Vector2(8,0),spray+Vector2(8,0),2.,Color(STEAM,1.-t))
 			"drop": _snap(p,t)
@@ -467,7 +475,7 @@ static func _lights(e: Dictionary) -> PackedVector2Array:
 		return []
 	var tail := Vector2.from_angle(e.angle)
 	var center:Vector2 = Map.actor(e)-tail*(.248 if e.type=="bike" else e.length*.43)*Map.pixels()
-	center.y -= (9 if e.type != "boss" else 14)*Map.model_scale()
+	center-=Map.lift((.34 if e.type!="boss" else .53)*Map.vehicle_height())
 	if e.type == "bike":
 		return [center.round()]
 	var wing := tail.orthogonal() * Map.plane() * (11 if e.type == "boss" else 8)*Map.model_scale()
@@ -597,7 +605,7 @@ static func _delay_caption(e: Dictionary) -> String:
 
 func _vent(e: Dictionary) -> void:
 	var engine:Vector2 = Map.actor(e) + Vector2.from_angle(e.angle)*Map.plane()*e.length*7*Map.model_scale()
-	engine.y -= (11 if e.type!="boss" else 17)*Map.model_scale()
+	engine-=Map.lift((.41 if e.type!="boss" else .65)*Map.vehicle_height())
 	draw_rect(Rect2(engine-Vector2(9,3),Vector2(18,7)),INK)
 	draw_rect(Rect2(engine-Vector2(8,2),Vector2(16,5)),Color(EMBER,.86+.14*sin(app.clock*8)))
 	# Three wavy coils are recognizable by shape even without the orange.
@@ -625,8 +633,25 @@ func _local_slot(region: Rect2) -> Rect2:
 	for dy in NEAR_Y:
 		for dx in NEAR_X:
 			var slot := Rect2(region.position+Vector2(dx,dy),region.size)
-			if Rect2(3,57,1274,556).encloses(slot) and _free(slot): return slot
+			if Rect2(3,98,1274,515).encloses(slot) and _free(slot): return slot
 	return Rect2()
+
+# Clearance combines cab height and the foreshortened body separately.
+# The gauge itself stays in native screen pixels at all elevations.
+const ROOF:={"bike":.58,"buggy":.53,"scrapper":.68,"hauler":.74,"flatbed":.72,
+	"tipper":.82,"crawler":.69,"tender":.72}
+static func _gauge_lift(e:Dictionary)->float:
+	if e.get("burrowed",false):return 13.*Map.model_scale()
+	if e.type=="kite":
+		# The cloth extends across the lane. A wing turning toward the
+		# depot can project higher than a climbing wing seen broadside.
+		var wing:=absf(cos(e.angle))
+		return Map.glider_lift(e.get("flight",1.))+4.+Map.pixels().y*(.3+.32*wing)
+	if e.type=="boss":return BossSignals.clearance(e)
+	var roof:float=.93 if e.get("chute",0.)>0. else ROOF.get(e.type,.62)
+	var facing:=Vector2.from_angle(e.angle).abs()
+	var depth:=maxf(.21*facing.x,.34*e.length*facing.y)
+	return 4.+Map.lift(roof*Map.vehicle_height()).y+depth*Map.pixels().y
 
 func _health(e: Dictionary, high_contrast: bool, urgent: bool) -> void:
 	var p := _point(e)
@@ -641,17 +666,15 @@ func _health(e: Dictionary, high_contrast: bool, urgent: bool) -> void:
 	var length := 52 if boss else (18 if compact else 25)
 	var height := (5 if boss else (2 if compact else 3))+(2 if high_contrast else 0)
 	var gauge_visible := heat > 0 and (not compact or heat >= .6)
-	var lift: float = 13 if e.burrowed else e.length*11.+8.
-	if boss: lift = BossSignals.clearance(e,e.length*15+9)
-	if e.get("chute",0.0)>0: lift=33.0
-	lift*=Map.model_scale()
-	if e.type=="kite": lift=Map.glider_lift(e.get("flight",1.))+14.*Map.model_scale()
-	elif not e.burrowed: lift*=Map.vehicle_height()
+	var lift:=_gauge_lift(e)
 	var bar := Rect2((p-Vector2(length*.5,lift)).round(), Vector2(length,height))
 	var left := 11 if e.marked else 2
 	var above := 9 if boss else 2
 	var below := 6 if gauge_visible else 2
 	var seat := bar.grow_individual(left,above,6 if e.get("spot",0.)>0. else 2,below)
+	seat.position.x=clampf(seat.position.x,3.,1277.-seat.size.x)
+	if seat.position.y<98.:
+		seat.position.y=maxf(98.,roundf(p.y+.35*Map.pixels().y+5.))
 	if compact:
 		seat = _local_slot(seat)
 		if not seat.has_area(): return
@@ -732,8 +755,8 @@ static func _cable_path(a: Vector2, b: Vector2, progress: float) -> PackedVector
 	return points
 
 func _cable(w: Dictionary, picker: Dictionary, time: float) -> void:
-	var cab := Map.actor(picker) - Vector2(0,13)*Map.model_scale()
-	var hitch := Map.actor(w) - Vector2(0,11)*Map.model_scale()
+	var cab := Map.actor(picker)-Map.lift(.5*Map.vehicle_height())
+	var hitch := Map.actor(w)-Map.lift(.42)
 	var f := _hook_progress(w,picker)
 	var path := _cable_path(cab,hitch,f)
 	if cab.distance_squared_to(path[-1]) < 2:
@@ -800,7 +823,7 @@ func _wreck(w: Dictionary, driver: Dictionary, time: float, contrast: bool) -> v
 	var x := pos.x
 	var y := pos.y-17
 	if absf(x+40-p.x) > 35 or y < p.y-80:
-		var hitch := p-Vector2(0,11)
+		var hitch := p-Map.lift(.42)
 		var stem := Vector2(x+40,y+20)
 		draw_line(stem,hitch,INK,3,true)
 		draw_line(stem,hitch,tint,1,true)
@@ -968,14 +991,14 @@ static func _attachment(t:Dictionary)->Vector2:
 # even if the original impact has left the pool under load.
 func _tether(t:Dictionary,e:Dictionary):
 	var drum:=_attachment(t)
-	var hitch:=_point(e)-Vector2(0,8.*Map.vehicle_height()*Map.model_scale())
+	var hitch:=_point(e)-Vector2(0,_cab_lift())
 	var a:=clampf(t.line_time*10.,.4,.9)
 	draw_line(drum,hitch,Color(INK,a),2.8,true)
 	draw_line(drum,hitch,Color(STEEL,a),1.,true)
 	_nut(hitch,2.8,GOLD)
 
 func _embers(e:Dictionary,time:float):
-	var p:=_point(e)-Vector2(0,8.*Map.vehicle_height()*Map.model_scale())
+	var p:=_point(e)-Vector2(0,_cab_lift())
 	var age:=fposmod(time*3.+e.id*.38,1.)
 	var a:=minf(1.,e.burn*4.)
 	_streak(p+Vector2(-3,1),p+Vector2(1+2*sin(time*13),-7.-4*age),3.,Color(COPPER,a))
@@ -1027,7 +1050,7 @@ func _water_jet(p:Vector2,q:Vector2,t:float,a:float,width:float,extra:String):
 # A true delayed lob. The ground burst is an independent event, so a sold
 # crew or cancelled wave cannot leave a false impact in the next phase.
 static func _flight(p:Vector2,q:Vector2,t:float)->Vector2:
-	var rise:=minf(2.6*Map.pixels().y,18.+p.distance_to(q)*.28)
+	var rise:=minf(Map.lift(1.84).y,18.+p.distance_to(q)*.28)
 	return p.lerp(q,t)-Vector2(0,4.*t*(1.-t)*rise)
 
 func _lob(p:Vector2,q:Vector2,t:float,a:float):
@@ -1087,12 +1110,12 @@ func _shot(fx: Dictionary, p: Vector2, t: float) -> void:
 	var height := 0.
 	var jumping: bool = fx.get("jump",false)
 	if jumping:
-		p.y -= Map.glider_lift(fx.get("origin_flight",1.)) if fx.get("origin_flying",false) else 8.*Map.vehicle_height()*Map.model_scale()
+		p.y -= Map.glider_lift(fx.get("origin_flight",1.)) if fx.get("origin_flying",false) else _cab_lift()
 	else:
 		var offset := _muzzle(fx.type,fx.level,fx.get("branch",-1),heading.angle())
 		height = Map.lift(offset.y).y
 		p += Vector2(offset.x,offset.z)*Map.pixels() - Vector2(0,height)
-	q.y -= Map.glider_lift(fx.get("flight",1.)) if fx.flying else 8.*Map.vehicle_height()*Map.model_scale()
+	q.y -= _impact_lift(fx)
 	var load := _crossfire(fx,q)
 	var width := 1.-.55*load
 	var extra: String = fx.get("extra","")
@@ -1113,7 +1136,7 @@ func _shot(fx: Dictionary, p: Vector2, t: float) -> void:
 				# The persistent tether follows the moving cab. Avoid double ink.
 				_sparks(q,p.direction_to(q),t,GOLD,ceili(3*width),21*width)
 			else: _line_pull(p,q,t,a,width)
-		"mortar": _lob(p,q+Vector2(0,8.*Map.vehicle_height())*Map.model_scale(),t,a)
+		"mortar": _lob(p,q+Vector2(0,_cab_lift()),t,a)
 		"repeater": _tracer(p,q,t,a,width)
 		"sight":
 			if not jumping: _brass(base,heading,height,t)
@@ -1128,12 +1151,12 @@ func _shot(fx: Dictionary, p: Vector2, t: float) -> void:
 		"standpipe": _water_jet(p,q,t,a,width,extra)
 		"rack","flak": _burst(p,q,t,a,width,fx.type,jumping)
 		"comb":
-			var tyre:=q+Vector2(0,8.*Map.vehicle_height())*Map.model_scale()
+			var tyre:=q+Vector2(0,_cab_lift())
 			_sparks(tyre,Vector2.UP,t,BRASS,4,13)
 			if _count(1):_puff(tyre+Vector2(-3,-6)*t,3.+5*t,Color(_road_dust,a*.66))
 
 func _shock(origin: Vector2, t: float, radius: float, load: float) -> void:
-	var q:=origin-Vector2(0,8.*Map.vehicle_height())*Map.model_scale()
+	var q:=origin-Vector2(0,_cab_lift())
 	var spread := radius*Map.pixels().x * (1-(1-t)*(1-t))
 	var alpha := (1-t)*(1.-.55*load)
 	# A broken pressure front. Let the farthest chips carry the radius.
@@ -1154,7 +1177,8 @@ func _shock(origin: Vector2, t: float, radius: float, load: float) -> void:
 		if t<.21:_glint(q,27*alpha,LIGHT,alpha)
 	_sparks(q,Vector2.UP,t,GOLD,7,40)
 
-func _blast(p: Vector2, t: float, airborne: bool) -> void:
+func _blast(ground: Vector2, t: float, height: float) -> void:
+	var p:=ground-Vector2(0,height)
 	var load := _pressure(p)
 	var smoke := (1.-.60*load)*(1.-t)
 	var spread := 1-(1-t)*(1-t)*(1-t)
@@ -1172,13 +1196,12 @@ func _blast(p: Vector2, t: float, airborne: bool) -> void:
 	if age < 1:
 		_glint(p,24*(1-age),LIGHT,1-age)
 		_sparks(p,Vector2.UP,age,EMBER,9,34)
-	# Airborne fragments need to fall all the way to the road.
-	var height := (47. if airborne else 8.)*Map.model_scale()
+	# Use the same altitude as the initial strike, even in mid-takeoff.
 	var pieces := _count(7-roundi(4.*load))
 	for i in pieces:
 		var dir := Vector2.from_angle(i*TAU/pieces + p.x*.671)
 		var velocity := dir*(50+16*cos(i*4.27))
-		_metal(p+Vector2(0,height),velocity,t,i,height,23+i%4*7)
+		_metal(ground,velocity,t,i,height,23+i%4*7)
 
 # Cut pieces fall under gravity, lose most of their speed on impact, then
 # settle on the tarmac. Their shadows stay on the road while they rotate.
@@ -1228,7 +1251,7 @@ func _construction(p: Vector2, kind: String, t: float) -> void:
 		var dt:=t-(.06 if refit else .124)-i*.147
 		if dt<0. or dt>.197:continue
 		var f:=dt/.197
-		var at:=p+Vector2(-13.+26.*i,-(18. if refit else 8.)-i*14.)
+		var at:=p+Vector2(-.41+.82*i,0)*Map.pixels()-Map.lift((.68 if refit else .3)+i*.53)
 		_glint(at,5.*(1.-f),LIGHT,(1.-f)*(1.-f))
 		_sparks(at,Vector2(-1.+2.*i,.58),f,GOLD,4,13.)
 
@@ -1240,7 +1263,7 @@ func _pickup(p: Vector2, t: float) -> void:
 func _label_slot(pos: Vector2, width: int) -> Vector2:
 	var start := (pos-Vector2(width*.5,11)).round()
 	start.x = clampf(start.x,3,1277-width)
-	start.y = clampf(start.y,66,581)
+	start.y = clampf(start.y,98,581)
 	var box := Rect2(start,Vector2(width,22))
 	if _pressure(pos) > .35:
 		var local := _local_slot(box)
@@ -1262,7 +1285,7 @@ func _label_slot(pos: Vector2, width: int) -> Vector2:
 					box.position.y = used.position.y-23
 					free = false
 					break
-			if box.position.y < 66:
+			if box.position.y < 98:
 				break
 			if free:
 				occupied.append(box)
@@ -1325,7 +1348,7 @@ func _reward(fx: Dictionary) -> void:
 	match fx.kind:
 		"kill":
 			if fx.get("flying",false):
-				p.y -= 45*Map.model_scale()
+				p.y -= _impact_lift(fx)
 			if marked:
 				label = "%+d" % (fx.value-marked) if fx.value>marked else ""
 				if label:

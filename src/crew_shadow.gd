@@ -55,7 +55,7 @@ func _copy(base:Node3D):
 	matte.shader=CAST
 	for part:MeshInstance3D in base.find_children("*","MeshInstance3D",true,false):
 		# The road comb's strip sits in world space out on the road.
-		if not part.mesh or part.top_level:continue
+		if not part.mesh or part.top_level or part.has_meta("road_surface"):continue
 		if part.name=="Head" or not _head:_head=part
 		if part.name=="Plinth" or not _body:_body=part
 		var projected:=MeshInstance3D.new()
@@ -69,7 +69,9 @@ func _copy(base:Node3D):
 	_paint.set_shader_parameter("footprint",mask.get_texture())
 
 static func ray(sun:DirectionalLight3D)->Vector2:
-	var sunward:=sun.global_transform.basis.z
+	# The directional map uses the projected ray. The local mask inherits
+	# that transformation through its parent, so start with the site ray.
+	var sunward:=sun.position.normalized()
 	return -Vector2(sunward.x,sunward.z)/maxf(.1,sunward.y)
 
 func _refresh(base:Node3D,sun:DirectionalLight3D,tier:int,floor_y:float,installed:float):
