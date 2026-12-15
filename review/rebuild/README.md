@@ -11,3 +11,7 @@ The plates use Godot’s Medium materials, a 29° camera and native 4× MSAA. Ea
 | [03 Bowser](03-hauler.png) | Engine beside a single seat, three strapped return drums | Whole hose lengths, roof roller and a tram visor | Sealed drinking water |
 | [04 Picker](04-scrapper.png) | Two spares over a caged cab, sling basket below the boom | Short open cab and outrigger spares for roadside lifting | Enclosed tool lockers |
 | [05 Auger](05-crawler.png) | Fallen-rock hood braced off the tracks | Cut-down cab between two dust filters | Survey cable drums and an enclosed operator |
+| [06 Glider](06-kite.png) | Braced tailplane for the ridge run | Folded cloth extension and sealed floats | Dispatch keeps the light single wing |
+| [07 Lime tipper](07-tipper.png) | Timber stakes brace a slumped tray | Canted bows hold a patched dust cover | Enclosed cab with intact high sides |
+| [08 Recovery flatbed](08-flatbed.png) | Cradle lifts salvage on a short derrick | Donor wheels strapped over the roof and bed | Closed cab with a service lift |
+| [09 Tender](09-tender.png) | Gate push knees and a return drum | Salvaged canopy and three tyre fenders for docking | Rescue launch with a working davit |
