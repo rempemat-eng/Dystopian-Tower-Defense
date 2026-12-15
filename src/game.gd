@@ -894,7 +894,7 @@ func _kill(enemy: Dictionary) -> void:
 	for source in enemy.get("markers", []):
 		source.marks = source.get("marks", 0) + 1
 		_update_sold(source)
-	events.append({"kind":"kill","tag_bonus":enemy.marked,"flying":enemy.type=="kite","flight":enemy.get("flight",1.),
+	events.append({"kind":"kill","leave_wreck":enemy.type=="hauler","tag_bonus":enemy.marked,"flying":enemy.type=="kite","flight":enemy.get("flight",1.),
 		"x":enemy.x,"z":enemy.z,"height":enemy.get("height",0.)+enemy.get("deck_rise",0.),"value":enemy.reward+enemy.marked})
 	var wreck := {}
 	if enemy.type == "hauler":

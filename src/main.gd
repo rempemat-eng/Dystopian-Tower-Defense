@@ -112,6 +112,8 @@ var modal := "menu"
 var title_scene:Node2D
 var wave_intro := 0.0
 var wave_income := 0
+var wave_clear := 0.0
+var paid := 0
 var muted := false
 var dragging := false
 var speed := 1
@@ -312,6 +314,8 @@ func new_run(resume:=false,setup:=[0,1,0],field_trial:=false):
 	effects.clear()
 	modal = ""
 	wave_intro = 0
+	wave_clear = 0.
+	paid = 0
 	speed = 1
 	clock = 0
 	kick_age = 1.0
@@ -364,6 +368,7 @@ func _process(delta):
 		clock += dt
 		duration -= delta
 		wave_intro = maxf(0,wave_intro-delta)
+		wave_clear = maxf(0.,wave_clear-delta)
 		effect_pool.advance(dt,quality.tier,minf(delta,.15))
 		var old_phase := game.phase
 		var practicing:=tutor.practicing()
@@ -389,9 +394,7 @@ func _process(delta):
 			if e.kind=="shot":
 				rigs.animate(e,clock)
 				e.duration = SHOT_LIFE[e.type]
-				if not e.jump: sound.play(e.type,e.branch)
-			else:
-				sound.play("standpipe" if e.kind=="wash" else e.kind)
+			sound.event(e)
 			effect_pool.push(e)
 		game.events.clear()
 		if old_phase!=game.phase and not practicing:
@@ -399,7 +402,9 @@ func _process(delta):
 			spilling = false
 			if game.phase=="build":
 				checkpoint()
-				note("Wave %02d clear     +%d scrap     /     Includes %d clear bonus" % [game.wave-1,earned()-wave_income,Game.CLEAR_BONUS],"clear")
+				paid=earned()-wave_income
+				wave_clear=1.95
+				sound.play("clear")
 				if game.wave==2 and not DryTicket.active(game):
 					tutor.begin()
 			else:
@@ -738,6 +743,7 @@ func action(key:String):
 				if tutor.practicing():_overview()
 				cancel()
 				wave_income = earned()
+				wave_clear = 0.
 				wave_intro = 0 if tutor.practicing() else 1.55
 				sound.play("start")
 		"spill":

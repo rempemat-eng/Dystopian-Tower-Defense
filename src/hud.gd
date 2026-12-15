@@ -93,6 +93,7 @@ func refresh():
 	r.observe(app.dragging)
 	r.observe(app.lesson)
 	r.observe(app.wave_intro)
+	r.observe(app.wave_clear)
 	r.observe(app.notice)
 	r.observe(app.duration>0.)
 	r.observe(hit(app.cursor))
@@ -458,6 +459,8 @@ func _draw():
 		title()
 	elif app.modal in ["route","shop","staff","relief"]:
 		survey.draw(self)
+	elif showing_breach():
+		_last_draw()
 	elif app.modal!="":
 		box(0,0,1280,720,Color("080f12ac"))
 		_space(CENTER,ui_zoom())
@@ -638,6 +641,54 @@ func dispatch_preview(board)->String:
 	if alarm.cue=="tide":advice="Bank %d floods at %d s"%[alarm.bank+1,alarm.left]
 	return ("%d inbound  /  %s  /  %s"%[note.total,note.label,advice]).to_upper()
 
+# One sign hangs off the manifest rail. The two brass stops run in first,
+# the type seats on the rebound, then a rule sweeps under the line.
+func _stamp(age:float,number:int,title:String,receipt:String,tint:Color):
+	var zoom:=minf(ui_zoom(),1.)
+	_space(Vector2(734,0),zoom)
+	var seat:=smoothstep(0.,.17,age)
+	var y:=roundf(51.*ui_zoom()/zoom-9.*(1.-seat)+3.*sin(seat*PI))
+	var reach:=roundf(190.*smoothstep(-.07,.13,age))
+	slab(Rect2(734.-reach,y,2*reach,48),WELL)
+	for side in [-1.,1.]:
+		var stop_x:float=734.+side*(reach-8.)
+		box(stop_x-2,y+6,4,34,tint)
+		_stud(stop_x,y+23)
+	if age>.105:
+		var x:=568.
+		box(x,y+6,42,35,IRON)
+		label(x,y+33,"%02d"%number,26,tint,42,heavy)
+		label(623,y+21,title,fit_size(title,heavy,20,271),CHALK,-1,heavy)
+		label(623,y+39,receipt,fit_size(receipt,font,16,271),tint)
+		box(623,y+44,roundf(271.*smoothstep(.14,.52,age)),1,tint)
+	_space()
+
+const BREACH_TIME:=.68
+func showing_breach()->bool:
+	# The result and checkpoint are final on the decisive tick. Keep the
+	# world in view just long enough to follow the last load to its gate.
+	return app.modal=="lost" and not _fatal.is_empty() and not game.water and _summary_time<BREACH_TIME
+
+func _last_draw():
+	var gate:=Map.screen(game.map.road.back())
+	var tip:=gate.clamp(Vector2(8,10),Vector2(1272,710))
+	var x:=clampf(tip.x,204.,1076.)
+	var y:=clampf(tip.y+(-130. if tip.y>360. else 84.),18.,620.)
+	var prog:=smoothstep(.035,.5,_summary_time)
+	box(0,0,1280,720,Color(INK,.10+.31*prog))
+	draw_line(tip,Vector2(x,y+35),ORANGE,1.5,true)
+	slab(Rect2(x-182.,y,364.,75),WELL)
+	box(x-174,y+7,5,60,RUST)
+	label(x-155,y+30,"DEPOT DRY",26,CHALK,-1,heavy)
+	var cause:=loss_reason()
+	label(x-155,y+52,cause,fit_size(cause,font,18,316),PAPER)
+	var levels:=maxi(1,_fatal.amount)
+	for i in levels:
+		var slot:=90./levels
+		box(x+69+i*slot,y+14,slot-2,15,ORANGE if float(i)+.5<levels*(1.-prog) else IRON)
+	box(x-155,y+62,315,2,IRON)
+	box(x-155,y+62,315.*(1.-prog),2,ORANGE)
+
 func _dispatch():
 	# The launch card gives way to the next deadline. Keep this space
 	# clear of commands at 115% and clear of the Relief train on the right.
@@ -647,14 +698,15 @@ func _dispatch():
 	var tint:=ORANGE
 	var y:=50.
 	if game.phase=="build":
+		if app.wave_clear>0:
+			_stamp(1.95-app.wave_clear,game.wave-1,"ROAD CLEAR     /     +%d SCRAP"%app.paid,
+				"%d earned    +    %d clear bonus"%[app.paid-Game.CLEAR_BONUS,Game.CLEAR_BONUS],AQUA)
+			return
 		text=dispatch_preview(game)
 		tint=AQUA if alarm.cue=="tide" else IVORY
 	elif opening:
-		var slide:=sin(PI*.5*clampf(minf(app.wave_intro,1.55-app.wave_intro)/.24,0,1))
-		y=45.+slide*5.
-		if y<=45:return
-		text="WAVE  %02d    /    %s    /    %d INBOUND"%[game.wave,game.dispatch().name.to_upper(),_dispatch_size]
-		tint=GOLD
+		_stamp(1.55-app.wave_intro,game.wave,game.dispatch().name.to_upper(),"%d inbound    /    %s"%[_dispatch_size,pressure(game).label],GOLD)
+		return
 	elif not text:return
 	elif alarm.cue=="tide":tint=GOLD if alarm.left<=3 else AQUA
 	elif alarm.cue=="surge":tint=AQUA
