@@ -80,7 +80,7 @@
 					"372": "C13",
 					"373": "C14",
 					"375": "C14",
-					"378": "D15",
+					"378": "C15",
 					"379": "D15",
 					"386": "F11",
 					"387": "F10",
@@ -93,7 +93,7 @@
 					"396": "F11",
 					"397": "F11",
 					"398": "F9",
-					"399": "D4",
+					"399": "C4",
 					"400": "D4",
 					"401": "D3",
 					"402": "D3",
@@ -121,11 +121,11 @@
 			"shots": [
 				{
 					"file": "Fit-HUD.png",
-					"sha256": "c71097fe3757cc364dd5bae954ef667abf860652336eb7fdcd05cf55ffbae21f"
+					"sha256": "cefbc894bc9b38244522dc66314ff222ecf1dc33d6ec46258d1930bc076c4386"
 				},
 				{
 					"file": "Fit-Clear.png",
-					"sha256": "016c629a89dc31ca5526f2de66b0bc4b670b4cff54e8d8bfcff60784fe31bde4"
+					"sha256": "6c1b7fe5d1c077bc1cdbb6892772ac7d3aab594c03f03b8f117980908456b707"
 				}
 			],
 			"view": "Fit"
@@ -134,10 +134,10 @@
 			"cells": {
 				"enemies": {
 					"371": "G14",
-					"394": "F11",
+					"394": "G11",
 					"395": "G14",
 					"398": "I14",
-					"399": "F6",
+					"399": "E6",
 					"400": "F5",
 					"401": "F5",
 					"402": "G5",
@@ -165,11 +165,11 @@
 			"shots": [
 				{
 					"file": "NW-HUD.png",
-					"sha256": "6c760b6387d564344de0c58588fd7d085eb345e82703c4febaab6eaabeae6004"
+					"sha256": "ddb5047832278de9d09f4ef7f48efdae2584db4d18900f80d6325cb63c8b5287"
 				},
 				{
 					"file": "NW-Clear.png",
-					"sha256": "794aea542da0dc8e9e5d0eaa3dd8342217939d9a857b2edf1c295d0f19694e9c"
+					"sha256": "bfa9bdd2d268fa7314ec8b627b85ac2e8b6ca188c9a607da65de9041bc9c7b85"
 				}
 			],
 			"view": "NW"
@@ -182,10 +182,10 @@
 					"373": "E12",
 					"375": "E13",
 					"378": "E13",
-					"379": "F14",
+					"379": "E14",
 					"391": "G14",
 					"392": "G14",
-					"394": "F1",
+					"394": "G1",
 					"395": "G3",
 					"398": "I4"
 				},
@@ -206,11 +206,11 @@
 			"shots": [
 				{
 					"file": "NE-HUD.png",
-					"sha256": "5e3b4b3366c75f6bc53c5a1ee71dd72f623b8e27df45403181f2ba6afcc22374"
+					"sha256": "61e2c9b8384bc5eadeb027762d5ff9b52281095c300f52c78987a2f19ed74523"
 				},
 				{
 					"file": "NE-Clear.png",
-					"sha256": "ad6e6198fcf852a612528b3c1db2b943e8e877bf94ac567ca42a0398b95b1cef"
+					"sha256": "b59877bc9bf8a57950dde6d7e81d960b817a74ff67da32a4d4bad30120da0ec8"
 				}
 			],
 			"view": "NE"
@@ -223,7 +223,7 @@
 					"390": "D15",
 					"394": "A11",
 					"395": "A14",
-					"398": "C14",
+					"398": "D14",
 					"402": "A5",
 					"403": "A4",
 					"404": "A3",
@@ -248,11 +248,11 @@
 			"shots": [
 				{
 					"file": "SW-HUD.png",
-					"sha256": "318f13389383f21f365a807977416ce3306ff8c1166d0b43aa2e6388cecfc578"
+					"sha256": "4e5cb6fd560041ec650cb97e67e37389d825135d548bbc6617794adc40ca7d32"
 				},
 				{
 					"file": "SW-Clear.png",
-					"sha256": "2d93e16d1db12c0dffec24aa74f86db3b5bc7d9d602bdf6dab63931bcfd4f343"
+					"sha256": "c904bc4a367ded7699d22e04540ad0bb7ee0d7e8f700308bfc126755e9a3db85"
 				}
 			],
 			"view": "SW"
@@ -271,7 +271,7 @@
 					"395": "A3",
 					"396": "D8",
 					"397": "D7",
-					"398": "C4"
+					"398": "D4"
 				},
 				"towers": {
 					"2": "B2",
@@ -290,11 +290,11 @@
 			"shots": [
 				{
 					"file": "SE-HUD.png",
-					"sha256": "abb0dfd3e98bd0cc76cf1c5350c3354e832de5dad80bc8a0b7a4ef74d6f956bb"
+					"sha256": "a95fd12be96ca5ccadbfdc99a1d5788faadffc71ac2b38b81a7d02c79ae8332f"
 				},
 				{
 					"file": "SE-Clear.png",
-					"sha256": "c226b2b253b8fb2471c7c119a7bffc535aa30916f941fad14e1605663e543911"
+					"sha256": "243ff8f403a09e65ff0576af374c26930c635220c606d9bc1fe12b44a780cb11"
 				}
 			],
 			"view": "SE"
