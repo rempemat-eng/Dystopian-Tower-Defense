@@ -1,0 +1,80 @@
+# Eastern dispatches · stops 05 to 08
+
+Twenty-four complete shifts with no training fitted. Each pair tests the default six crews first, then a different legal order. These are automated runs. A controller can act every 0.1 simulated second, which makes these much faster at winding, salvaging and diverting steam than a new player would be. Human difficulty still needs testing.
+
+**Each cell shows stock / scrap at the end of that dispatch.** Stock is water on the first two roads, diesel at the dock and heating oil at the boilers. The last cell includes final receipts and there is no post-victory spending. Seconds count moving time only.
+
+| Stop | Default plan | Other plan |
+|---|---|---|
+| 05 Ropewalk | Towpath opens with Line gang and Stand scale. Stop block joins later. | Empty return saves Long sight for the last bend and uses Bottle rack and Tow hook. |
+| 06 Rag mill | Roll turn covers both courts with Shift bell and Rag picker. | Knock off switches the bell branch and puts Road comb ahead of Stovepipe. |
+| 07 Dry Dock 12 | Floats pairs Checkweigher with Mooring post. | Long quay drops the mooring crew to fund reach along the trailer road. |
+| 08 The thaw line | Salt on the bend takes both Condenser and Gritter. | Cold return goes without Gritter and buys long-range cover and an early Condenser. |
+
+## Ropewalk
+
+| Site | Difficulty | Plan | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | Result | Seconds |
+|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|---:|
+| canal | Relief | Towpath | 17/109 | 17/190 | 17/187 | 17/201 | 17/322 | 17/265 | 17/289 | 17/265 | 17/244 | 17/213 | won | 340 |
+| canal | Relief | Empty return | 17/182 | 17/148 | 17/247 | 17/218 | 17/287 | 17/212 | 17/223 | 17/249 | 17/264 | 17/244 | won | 401 |
+| canal | Standard | Towpath | 20/116 | 17/190 | 17/187 | 17/201 | 17/340 | 17/265 | 17/289 | 17/265 | 17/244 | 17/213 | won | 371 |
+| canal | Standard | Empty return | 20/189 | 20/155 | 20/254 | 20/225 | 20/294 | 20/219 | 20/230 | 20/256 | 20/271 | 20/251 | won | 458 |
+| canal | Drought | Towpath | 15/116 | 15/215 | 15/230 | 15/262 | 15/271 | 15/197 | 15/289 | 15/243 | 15/262 | 14/224 | won | 372 |
+| canal | Drought | Empty return | 15/189 | 15/173 | 15/185 | 15/214 | 15/261 | 15/309 | 15/338 | 15/382 | 15/319 | 14/224 | won | 470 |
+
+## Rag mill
+
+| Site | Difficulty | Plan | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | Result | Seconds |
+|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|---:|
+| mill | Relief | Roll turn | 20/74 | 20/115 | 20/186 | 16/178 | 16/198 | 16/134 | 16/171 | 15/166 | 15/278 | 14/190 | won | 494 |
+| mill | Relief | Knock off | 20/74 | 20/115 | 20/180 | 16/225 | 16/180 | 16/107 | 16/192 | 16/200 | 15/291 | 14/194 | won | 477 |
+| mill | Standard | Roll turn | 20/74 | 20/121 | 18/196 | 14/194 | 14/132 | 14/156 | 13/205 | 12/194 | 11/330 | 10/236 | won | 532 |
+| mill | Standard | Knock off | 20/74 | 20/121 | 20/198 | 16/114 | 15/174 | 14/119 | 14/174 | 13/218 | 12/285 | 11/200 | won | 523 |
+| mill | Drought | Roll turn | 15/74 | 15/139 | 13/232 | 9/248 | 9/204 | 8/234 | 7/236 | 6/221 | 5/237 | 4/281 | won | 535 |
+| mill | Drought | Knock off | 15/74 | 12/115 | 7/201 | 3/135 | 3/213 | 3/158 | 3/174 | 3/221 | 3/296 | 2/188 | won | 526 |
+
+## Dry Dock 12
+
+| Site | Difficulty | Plan | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | Result | Seconds |
+|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|---:|
+| dock | Relief | Floats | 20/126 | 20/87 | 20/122 | 20/152 | 19/163 | 18/192 | 17/260 | 16/148 | 15/185 | 14/241 | won | 429 |
+| dock | Relief | Long quay | 20/55 | 20/103 | 20/113 | 20/202 | 19/169 | 18/162 | 17/242 | 16/245 | 15/314 | 14/167 | won | 402 |
+| dock | Standard | Floats | 20/126 | 20/87 | 20/134 | 19/170 | 18/163 | 17/216 | 16/284 | 15/190 | 14/209 | 13/178 | won | 436 |
+| dock | Standard | Long quay | 20/55 | 20/103 | 20/119 | 19/208 | 18/181 | 17/174 | 16/236 | 15/118 | 14/326 | 13/203 | won | 405 |
+| dock | Drought | Floats | 15/126 | 15/105 | 15/164 | 14/218 | 13/124 | 12/210 | 11/250 | 10/310 | 9/214 | 8/340 | won | 446 |
+| dock | Drought | Long quay | 15/55 | 15/121 | 15/155 | 14/119 | 13/156 | 12/180 | 11/232 | 10/262 | 9/247 | 8/248 | won | 412 |
+
+## The thaw line
+
+| Site | Difficulty | Plan | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | Result | Seconds |
+|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|---:|
+| thaw | Relief | Salt on the bend | 20/118 | 20/72 | 20/91 | 20/118 | 20/141 | 19/134 | 18/208 | 17/202 | 16/216 | 15/176 | won | 450 |
+| thaw | Relief | Cold return | 20/82 | 20/100 | 20/89 | 20/122 | 20/244 | 19/173 | 18/135 | 17/188 | 16/268 | 16/194 | won | 475 |
+| thaw | Standard | Salt on the bend | 20/118 | 20/48 | 20/91 | 20/118 | 19/123 | 18/134 | 17/208 | 16/208 | 15/228 | 14/170 | won | 475 |
+| thaw | Standard | Cold return | 20/82 | 20/100 | 20/89 | 20/122 | 19/244 | 18/185 | 17/159 | 16/188 | 15/298 | 14/212 | won | 514 |
+| thaw | Drought | Salt on the bend | 15/118 | 15/66 | 15/121 | 15/166 | 14/189 | 13/148 | 10/241 | 9/159 | 8/245 | 7/177 | won | 483 |
+| thaw | Drought | Cold return | 15/82 | 15/118 | 15/125 | 15/176 | 14/155 | 13/204 | 12/179 | 11/227 | 10/288 | 10/191 | won | 505 |
+
+## Where a plan breaks
+
+- At Ropewalk the same Empty return order with Long sight on site 3 instead of site 9 lost on dispatch 7 in Drought and 10 in Standard. Waiting for the second angle matters. The revised plan keeps every unit of water on Standard. This road is generous once solved.
+- At the mill, Knock off had only three water after dispatch 4 on Drought and finished with two. It is the least forgiving opening in this set.
+- The quay lift has to serve sling carriers while Last Draw comes along the long road on dispatch 9. Both tested Drought orders finished with eight diesel, so this is a timing check with more room than the mill.
+- An earlier gate plan at the boilers with no Condenser lost on dispatch 9 in Standard and Drought. Both winning orders take the Condenser. A second reliable counter at this stop is worth exploring.
+
+## Crew coverage
+
+**Only Ratchet stood on every winning road.** Each order kept the crew supplied on site. Long sight also travelled with every order, but Knock off never bought one. A crew on the six-place manifest can stay in reserve for the entire shift.
+
+| Stop | Leave behind on the alternative | Carry instead |
+|---|---|---|
+| Ropewalk | Stop block, Stand scale, Stovepipe | Bottle rack, Tow hook, Pitch pot |
+| Rag mill | Rag picker, Tow hook | Road comb, Pitch pot |
+| Dry Dock 12 | Mooring post | Bottle rack |
+| The thaw line | Gritter | Pitch pot |
+
+All eight orders still rely on the initial Ratchet and both plans on each road use a local specialist. These runs establish winnability and placement differences. Testing a sold starter and trained crews would give stronger evidence on build variety.
+
+## Reproduce
+
+Run `godot --headless -s test/frontier/line/east_runs.gd -- all all all detail` from the project root. Replace the three instances of `all` with a site key, a difficulty 0–2 and a plan 0–1 for a single shift. For example, `dock 2 0 detail` tests Floats on Drought. The runner checks the roster, scrap ledger and time limit on every recorded order. Adding `passive` turns off in-wave help for a separate comparison.

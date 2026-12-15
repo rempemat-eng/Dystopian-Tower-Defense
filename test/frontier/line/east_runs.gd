@@ -1,0 +1,136 @@
+extends SceneTree
+## Full shifts with an empty training book. Buy against earned receipts.
+## Command line filters: canal, mill, dock or thaw then mode 0..2 and
+## optional roster 0 or 1. Add "passive" to stand down during waves.
+const Duty=preload("res://test/frontier/line/east_duty.gd")
+const Route=preload("res://test/frontier/relief/order.gd").DESKS
+const Book=preload("res://test/frontier/line/book.gd")
+const Local=preload("res://test/frontier/line/local_freight.gd")
+const Dry=preload("res://src/dry_freight.gd")
+const Portable=preload("res://test/frontier/line/portable.gd")
+const Canal=preload("res://test/frontier/canal/orders.gd")
+const Mill=preload("res://test/frontier/mill/order.gd")
+const Dock=preload("res://test/frontier/dock/order.gd")
+const Thaw=preload("res://test/frontier/thaw/order.gd")
+const LABELS:={
+	"canal":["Towpath","Empty return"],
+	"mill":["Roll turn","Knock off"],
+	"dock":["Floats","Long quay"],
+	"thaw":["Salt on the bend","Cold return"]}
+const SECOND:={
+	"canal":["repeater","gang","rack","sight","winch","pitch"],
+	"mill":["repeater","bell","comb","mortar","pitch","sight"],
+	"dock":["repeater","scale","mortar","sight","pitch","rack"],
+	"thaw":["repeater","winch","mortar","sight","condenser","pitch"]}
+# Hire a crew at a painted site or buy the next fitting on that site.
+# Root 0 is always the watch supplied with the road.
+const LOCAL:={
+	"canal":[[1,"gang"],[6,"repeater"],[3,"decant"],[0,0],[1,0],[0,0],[1,0],[6,1],[6,1],
+		[2,"mortar"],[2,0],[2,0],[9,"sight"],[9,0],[9,0],[5,"block"],[5,1],[5,1],
+		[11,"repeater"],[11,1],[11,1],[3,1],[3,1],[4,"sight"],[4,0],[4,0]],
+	"mill":[[2,"bell"],[3,"repeater"],[8,"repeater"],[2,0],[0,0],[2,0],[8,1],[0,0],
+		[1,"sorter"],[5,"sight"],[8,1],[3,0],[3,0],[5,0],[5,0],[7,"repeater"],[7,0],[7,0],
+		[9,"winch"],[9,1],[9,1],[1,1],[1,1]],
+	"dock":[[1,"scale"],[6,"repeater"],[0,0],[2,"capstan"],[1,0],[6,0],[0,0],[6,0],[1,0],
+		[3,"mortar"],[3,0],[3,0],[7,"sight"],[7,0],[7,0],[5,"repeater"],[5,0],[5,0],
+		[2,0],[2,0],[8,"sight"],[8,0],[8,0]],
+	"thaw":[[4,"condenser"],[0,0],[0,0],[2,"grit"],[8,"sight"],[4,0],[4,0],[8,1],[8,1],
+		[5,"repeater"],[5,1],[5,1],[9,"repeater"],[9,0],[9,0],[7,"mortar"],[7,0],[7,0],
+		[3,"repeater"],[3,1],[3,1],[2,1],[2,1]]}
+var invalid:=0
+
+func hire(g)->bool:
+	var targets:={}
+	for row:Array in LOCAL[g.map.id]:
+		var p:Vector2=g.map.sites[row[0]]
+		var t:={}
+		for post in g.towers:
+			if g._point(post).is_equal_approx(p):
+				t=post
+				break
+		if row[1] is String:
+			if not t and g.build(p,row[1]):return true
+			if not t:return false
+		else:
+			targets[row[0]]=targets.get(row[0],1)+1
+			if not t:return false
+			if t.level<targets[row[0]]:return g.upgrade(t.id,row[1])
+	return false
+
+func run(site:String,mode:int,plan:int,active:bool):
+	var at:=Book.IDS.find(site)
+	var record:=Book.new(false)
+	for i in at:record.results[Book.IDS[i]]={"Standard":Vector2i(1,4)}
+	if plan==1 and not record.assign(at,SECOND[site]):
+		push_error("Locked crew in "+site)
+		invalid+=1
+		return
+	var keys:=record.loadout(at)
+	var g=Route[site].make(mode)
+	Dry.apply(g)
+	Local.apply(g)
+	if not Portable.apply(g,keys):
+		push_error("Could not issue "+str(keys))
+		invalid+=1
+		return
+	Duty.apply(g)
+	var canal:=Canal.new(1,active)
+	# Let Long sight cover the east exit after the skins open.
+	canal.queue=[["gang",1],["repeater",6],["sight",9],[1,0],[2,1],[1,0],[2,1],[3,1],[3,1],[4,0],[4,0],
+		["rack",7],[5,0],[5,0],["winch",2],[6,0],[6,0]]+Canal.EXTRA
+	var initial:int=g.scrap
+	var line:=PackedStringArray()
+	var time:=0
+	while g.phase=="build" and line.size()<10:
+		if active:g.clear_yard()
+		if plan==0:
+			while hire(g):pass
+		else:
+			match site:
+				"canal":canal.buy(g)
+				"mill":Mill.issue(g,1)
+				"dock":Dock.issue(g,2)
+				"thaw":Thaw.issue(g,1)
+		if not g.start_wave():
+			push_error("Dispatch refused")
+			invalid+=1
+			return
+		var ticks:=0
+		while g.phase=="wave" and ticks<2000:
+			if active:
+				match site:
+					"canal":canal.act(g)
+					"mill":Mill.attend(g)
+					"dock":Dock.attend(g)
+					"thaw":Thaw.attend(g)
+			g.step(.1)
+			g.events.clear()
+			ticks+=1
+		time+=ticks
+		if g.phase=="wave" or g.scrap<0 or g.scrap!=initial+g.ledger.waves+g.ledger.tags+g.ledger.salvage+g.ledger.bounty-g.ledger.spent:
+			push_error("Bad receipts or stalled convoy at "+site)
+			invalid+=1
+			return
+		line.append("%d/%d"%[g.water,g.scrap])
+	var crews:=PackedStringArray()
+	for t in g.towers:
+		if t.type not in keys:
+			invalid+=1
+			push_error("Unauthorised crew "+t.type)
+		crews.append(t.type.left(3)+str(t.level))
+	while line.size()<10:line.append("—")
+	print("| ",site," | ",Book.MODES[mode]," | ",LABELS[site][plan],("" if active else " passive")," | "," | ".join(line)," | ",g.phase," | ",roundi(time*.1)," |")
+	if "detail" in OS.get_cmdline_user_args():print("Issued ",keys," / "," ".join(crews))
+	if active and g.phase!="won":invalid+=1
+
+func _initialize():
+	quit(1)
+	var args:=OS.get_cmdline_user_args()
+	for site:String in LABELS:
+		if args and args[0]!=site and args[0]!="all":continue
+		for mode in [2,1,0]:
+			if args.size()>1 and args[1]!=str(mode) and args[1]!="all":continue
+			for plan in 2:
+				if args.size()>2 and args[2]!=str(plan) and args[2]!="all":continue
+				run(site,mode,plan,"passive" not in args)
+	quit(int(invalid>0))
