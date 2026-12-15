@@ -2,8 +2,11 @@ extends SceneTree
 ## One order per stop. Use the same spend, priority and input policy on
 ## every difficulty, with the crews issued at first arrival. No training
 ## purchases, officer bonuses, future unlocks or checkpoint shortcuts.
+## One explicit exception is the flat replay at the Pass. It uses Long
+## sight after clearing the Cut. Each other alternate uses first issue.
 ##
 ## Arguments: 0..3 or map ID, 0..2 or all, optional passive and detail.
+## Standard controls: -- all 1 sold (no Ratchet) or -- all 1 flat (no Stovepipe).
 ## Examples: -- deadwater all detail    or    -- 2 1 passive
 const Driver=preload("res://test/defense.gd")
 const Game=Driver.Game
@@ -18,6 +21,20 @@ const ORDERS:=[
 	"m1 u2 v1 u2 m2 u1 u3 u3 m3 v4 u4 p11 u5 u5 r4 v6 u6",
 	"m3 u1 u2 u2 u1 x1 u3 u3 w4 u4 u4 f5 v5 u5 f2 v6 u6",
 	"m1 u1 u2 u2 u1 x2 v3 u3 r6 u4 u4 b7 u5 u5 h8 u6"]
+const SALES:=["Tandem", "Upper siding", "Ray", "Gantry"]
+const SOLD:=[
+	"s1 m2 w3 u2 u2 v3 u3 m4 u4 u4 m5 u5 u5 w6 v6 u6 a1 u7",
+	"s1 m1 u2 u2 x5 u3 u3 m2 v4 u4 m3 u5 u5 p11 u6 u6",
+	"s1 m3 f0 u2 u2 v3 x1 u3 u4 u4 f5 v5 u5 w2 u6 u6",
+	"s1 m1 u2 u2 x2 v3 u3 m6 u4 u4 b7 u5 u5 h8 u6"
+]
+const CROSSING:=["Crosscut", "Second watch", "Rangefinder", "Quay rack"]
+const NO_PIT:=[
+	"r2 v1 v2 u2 u1 r4 v3 u3 r3 v4 u4 r5 v5 u5 f15 u6 u6 f16 u7 u7",
+	"v1 r2 v2 u1 u2 r1 v3 u3 r3 v4 u4 r14 v5 u5 r5 v6 u6 r11 v7 u7 r9 v8 u8",
+	"a2 v1 u1 u2 u2 f1 u3 u3 r3 v4 u4 w5 u5 u5 f4 v6 u6 r6",
+	"h6 r7 v1 u1 u2 u2 v3 u3 b9 u4 u4 r1 v5 u5 r8 v6 u6 w10 u7 u7"
+]
 var failed:=0
 var runs:=0
 
@@ -32,6 +49,13 @@ func run(stop:int,mode:int,active:bool,detail:bool):
 	# Only the previous stops have been cleared. The test uses the same
 	# issue book and adapters as the line without loading personal saves.
 	for prior in stop:book.results[Book.IDS[prior]]={"Standard":Vector2i(1,1)}
+	var parts=OS.get_cmdline_user_args()
+	if "flat" in parts and stop==0:
+		book.results.deadwater={"Standard":Vector2i(1,1)}
+		book.results.limekiln={"Standard":Vector2i(1,1)}
+		if not book.assign(0,["repeater","comb","winch","pitch","sight"]):
+			check(false,"Return roster")
+			return
 	var keys:=book.loadout(stop)
 	Dry.apply(g)
 	Local.apply(g)
@@ -39,14 +63,22 @@ func run(stop:int,mode:int,active:bool,detail:bool):
 		check(false,"Crew issue failed at "+g.map.title)
 		return
 	Duty.apply(g)
-	var watch:=Driver.new(ORDERS[stop],active)
+	var docket=ORDERS[stop]
+	if "sold" in parts:docket=SOLD[stop]
+	elif "flat" in parts:docket=NO_PIT[stop]
+	var watch:=Driver.new(docket,active)
 	watch.g=g
+	if "flat" in parts and stop!=2:watch.field_orders=6
 	watch.signed_out=true
 	for order in watch.orders:
 		if order[0] in Driver.TYPES:check(Driver.TYPES[order[0]] in keys,"Unavailable job "+order)
 	watch.run()
+	if "sold" in parts:
+		check(g.ledger.sales==45 and g.towers.all(func(t):return t.type!="repeater"),"No starting watch retained")
+	if "flat" in parts:
+		check(g.towers.all(func(t):return t.type!="mortar"),"No Stovepipe installed")
 	runs+=1
-	var title:String=LABELS[stop]+("" if active else " passive")
+	var title:String=(SALES[stop] if "sold" in parts else CROSSING[stop] if "flat" in parts else LABELS[stop])+("" if active else " passive")
 	var row:=PackedStringArray()
 	for item in watch.logs:
 		row.append("%d/%d"%[item[1],item[2]])

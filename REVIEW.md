@@ -1,4 +1,10 @@
-# Dustline · Main 06 · v1.3-rc1
+# Dustline · Regional Line · 1.4.1
+
+[Eight-stop campaign and testing report](review/progression/) · [Tutorial](review/progression/tutorial/) · [Crew and vehicle cards](review/progression/cards/) · [Training](review/progression/trees/) · [Western shifts](review/progression/West.md) · [Eastern shifts](review/progression/East.md) · [Mac benchmark](review/refine/)
+
+The first four stops retain their roads and order. The new line continues through Ropewalk, Rag mill, Dry Dock 12 and The thaw line. Classic Route keeps the original four-stop game available.
+
+## Previous report · Main 06 · v1.3-rc1
 
 [West yard fixes and five campaign replays](review/grid/) · [All four proving shifts](review/frontier/) · [Native inspection frames](review/logic/) · [Campaign and sound](review/feel/) · The report below covers the earlier v1.3 release candidate.
 

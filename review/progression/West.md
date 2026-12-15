@@ -66,7 +66,7 @@ Upper siding held both grades until wave seven, when two Runners, two Buggies an
 
 Gantry put a second Stovepipe at the approach to the bridge and used Cloudburst against the flights. No vehicle reached the depot. Six spills and two paid repairs account for the change from 20 water to 16. That is four more water than the original Works order. Every western stop therefore has a demonstrated Standard clear without Ratchet, though Stovepipe still appears in all eight Standard lines here.
 
-To repeat these controls, substitute the relevant shopping order in `west_matrix.gd` and run that stop at difficulty 1.
+Repeat all four with `godot --headless -s test/frontier/line/west_matrix.gd -- all 1 sold`.
 
 | Plan | Order |
 |---|---|
@@ -74,3 +74,24 @@ To repeat these controls, substitute the relevant shopping order in `west_matrix
 | Upper siding | `s1 m1 u2 u2 x5 u3 u3 m2 v4 u4 m3 u5 u5 p11 u6 u6` |
 | Ray | `s1 m3 f0 u2 u2 v3 x1 u3 u4 u4 f5 v5 u5 w2 u6 u6` |
 | Gantry | `s1 m1 u2 u2 x2 v3 u3 m6 u4 u4 b7 u5 u5 h8 u6` |
+
+
+## Leaving Stovepipe behind
+
+These are additional Standard runs. The Cut, Exchange and Works use their first-issue crews. **Crosscut is a return visit.** It needs Long sight after the Cut. The controller starts buying in the field from wave six for this series, except on Salt where it keeps the original wave nine rule. All purchases use actual receipts. No practice is fitted.
+
+| Site | Difficulty | Plan | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | Result | Seconds |
+|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|---:|
+| deadwater | Standard | Crosscut | 20/85 | 20/160 | 20/190 | 20/179 | 19/174 | 18/102 | 17/91 | 16/150 | 2/58 | 3/77 | won | 753 |
+| limekiln | Standard | Second watch | 20/87 | 20/149 | 20/211 | 20/198 | 19/200 | 18/63 | 17/122 | 16/98 | 15/61 | 16/74 | won | 757 |
+| salt | Standard | Rangefinder | 20/77 | 20/222 | 20/213 | 20/146 | 19/245 | 18/191 | 17/225 | 16/222 | 15/103 | 12/51 | won | 775 |
+| coast | Standard | Quay rack | 20/108 | 20/239 | 20/231 | 20/288 | 19/244 | 18/177 | 17/46 | 11/113 | 7/81 | 3/31 | won | 863 |
+
+| Stop | What failed | What changed |
+|---|---|---|
+| Pass | The opening four-crew orders I tried without a pit lost around waves eight and nine. | Two Long sight posts covered the second passage on a return visit. Even so, wave nine left only two water. |
+| Cut | Replacing all three pits at their old sites lost on wave eight. | Move to the grade entries, take the second Ratchet branch and buy earlier. This all-Ratchet order holds 16 water. The seven-water clear without Ratchet shows another route, but this result makes the grade entries a priority for human testing. |
+| Exchange | A straight swap to Long sight on Pad 03 lost on wave eight. | Road comb on Pad 02 creates time to hit the turn from Pad 01. Keep a Tow hook for loose scrap. |
+| Works | A second rapid crew on the far side of the bridge let the tug through on wave ten. | Standpipe opens at the return. A Bottle rack can then cover the quay. This is a close clear, with three water left. |
+
+Repeat the second set with `godot --headless -s test/frontier/line/west_matrix.gd -- all 1 flat`. The driver checks the actual posts, available crew keys, spending and ten waves. The unsuccessful experiments above used the same game rules. The table reports the successful orders. It does not measure win rate.
