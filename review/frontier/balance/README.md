@@ -18,9 +18,20 @@ The recovery line at Deadwater Pass used to take its entire late hit in **Dust c
 
 **Standard Tow wins with 11 water and loses with zero if the player holds the final Spillway.** The first nine waves, purchases and three Glider raids are identical. Left alone, the Toll collector completes its rush and reaches the reservoir. Its 20-water draw ends the run. The rush was already part of the game. The extra flights compete for attention during that decision.
 
-[Withheld Spillway trials](Spillway.csv) show the opposite for Yard. The collector covers 80% of the route instead of 32% and Yard still holds. Its extra point of water comes from skipping the spill.
+[Withheld Spillway trials](Spillway.csv) change one input on the last wave. Each pair reads **used → held**. The collector’s warning completes when the player keeps the water.
 
-The six Standard Pass orders together show where the finish still falls short. They all win with timely spills, closing at 7–13 water and 16–60 scrap. There is more to lose on the last wave. Wave nine still drains more **actual water** when these players time their spill correctly. Glass and Yard account for nine of its 13 arrivals.
+| Standard order | Closing water | Route covered by collector | W10 arrivals |
+|---|---:|---:|---:|
+| Tow | 11 → 0 | 76.5% → 100.0% | 3 → 4 |
+| Sun | 11 → 12 | 70.7% → 79.8% | 3 → 3 |
+| Plate | 13 → 14 | 69.7% → 84.3% | 0 → 0 |
+| Air | 12 → 13 | 33.1% → 82.0% | 0 → 0 |
+| Yard | 10 → 11 | 31.9% → 79.7% | 0 → 0 |
+| Glass | 7 → 8 | 35.5% → 78.2% | 0 → 0 |
+
+Holding the Spillway raises the collector’s mean progress from **53% to 84%**. Only Tow loses. The other five save one water and still keep the machine outside the reservoir. Plate leaves 156 scrap unspent because its last upgrade misses the purchase window.
+
+With a timely spill, all six Standard orders clear on 7–13 water and 16–60 scrap. Wave nine still drains more water overall. Glass and Yard account for nine of its 13 arrivals. The final warning puts the entire reserve at risk on one of the six lines.
 
 | Standard Pass | W9 before | W10 before | W9 now | W10 now |
 |---|---:|---:|---:|---:|
