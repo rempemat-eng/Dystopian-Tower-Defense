@@ -135,6 +135,7 @@ func pump():
 				tide.ticks=tick
 				tide.surge=surge
 				var hint:=ui.pump_hint(i)
+				if "Dry for" in hint:check("Dry for %d s."%ceili(tide.wait(i)/60.) in hint,"Dry hint and bank countdown round the same way")
 				var wet:=0
 				for step in tide.PUMP_DURATION:
 					wet+=int(tide.flooded(i))

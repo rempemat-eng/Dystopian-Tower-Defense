@@ -1446,7 +1446,7 @@ func pump_hint(bank:int)->String:
 	var wet:=0
 	if sea.flooded(bank):wet=mini(span,preload("res://src/tide_signs.gd").wet_left(sea,bank))
 	if wait>wet:wet+=maxi(0,span-wait)
-	if wet==0:return "Bank %d    /    Dry for %d s. Wait to use the 16 s pump."%[bank+1,wait/60]
+	if wet==0:return "Bank %d    /    Dry for %d s. Wait to use the 16 s pump."%[bank+1,ceili(wait/60.)]
 	return "Bank %d    /    %.1f s of tide covered by a 16 s pump now    /    Click to pump"%[bank+1,wet/60.]
 
 func air_hint(point:Vector2,radius:float)->String:
