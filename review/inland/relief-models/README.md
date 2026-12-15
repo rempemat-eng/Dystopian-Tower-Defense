@@ -5,8 +5,8 @@ Each sheet shows a Union installation and its Haul Board counterpart on the left
 | Region | Road job | What to watch |
 |---|---|---|
 | [Ropewalk and Rag mill](decant.png) | Stand scale and Skin cart | The slings swell when a queue stops the cart. Watch the balance lift its weights and the slings collapse against their top bars. Fit a second balance to handle a pair, or keep the rack and cross-feed another tank. |
-| [The thaw line](grit.png) | Gritter and Ice runner | Insulated pipes and a chained skid support the hopper. Its opposing screw turns as the driver drops the brake on the back of the track. The split chute handles a pair. The hot return clears steam around a sled. |
-| [Dry Dock 12](capstan.png) | Mooring post and Pontoon van | A deck on four piles carries the bitts. Both guards rise on the ferry and fold flat after the merge or a mooring. Twin bitts can catch another van. The other branch adds a salvage cradle, then a working sling. |
+| [The thaw line](grit.png) | Gritter and Ice runner | Insulated pipes and a chained skid support the hopper. Its opposing screw turns as the driver drops the brake on the back of the track. Split chute brakes the next 4 m of the queue for 1.5 s. Hot sand clears steam within 3 m of a sled. |
+| [Dry Dock 12](capstan.png) | Mooring post and Pontoon van | A deck on four piles carries the bitts. Both guards rise on the ferry and fold flat on a mooring or at the last bend. Twin bitts holds a moored van on the lift for 1.6 s. The other branch adds a salvage cradle, then a working sling. |
 
 These are staged Godot views at 1920 × 1080, 35° and 184 pixels per map metre. The models, materials, shadows and final grade come from the trial. They sit on an inspection floor. The plate shows full skins, guards up and the brake raised. Use the road captures to judge actual scale and overlap.
 
