@@ -185,7 +185,7 @@ func _road(route:Array,first:int,last:int):
 			elif k<4:
 				var wind:=silt.get_noise_2dv(Vector2(v.x,v.z)*3.2)
 				col=col.lerp(c("977550"),smoothstep(.091,.76,wind)*.75)
-			paint.append(Asphalt._tone(v,col))
+			paint.append(Asphalt._paving(v,section[7],col))
 			var crossfall:=section[mini(14,j+1)]-section[maxi(0,j-1)]
 			slope.append(crossfall.cross(d).normalized() if k else UP)
 		if i>first:
