@@ -138,6 +138,11 @@ func _boot():
 		await process_frame
 		if grid:
 			var proof=preload("res://test/frontier/exposure.gd").new(g.map.id,int(grid[2]))
+			if "--medium" in grid:
+				var complete:=await preload("res://test/frontier/measure.gd").run(self,proof,int(grid[3]),int(grid[4]))
+				if not complete:push_error("Incomplete Medium sample")
+				quit(0 if complete else 1)
+				return
 			if not await proof.capture(self,int(grid[4]),int(grid[3])):
 				push_error("Incomplete exposure")
 				quit(1)
@@ -168,6 +173,8 @@ func _size():
 	if not root.size.x or not root.size.y:return
 	rigs.size=preload("res://src/quality.gd").native_size(root.size)
 	curtain.scale=Vector2(1280,720)/Vector2(rigs.size)
+	if rigs.plate and rigs.plate.resolution!=rigs.size:
+		rigs.set_quality(preset)
 
 func _reset():
 	fittings.reset()
@@ -315,6 +322,9 @@ func key(code:int):
 		return
 	if code==KEY_G:
 		preset=(preset+1)%3
+		# Match the campaign. Let a parked Medium or Low lens cache native
+		# colour plus depth. Full dynamic shadows invalidate it every frame.
+		rigs.sun.shadow_enabled=preset==2
 		rigs.set_quality(preset)
 		curtain.material.set_shader_parameter("detail",preset)
 		return

@@ -95,8 +95,26 @@ class Desk extends Node:
 		check(port.hold and port.muted and port.audio._muted and port.g.phase == "build", "Pause owns input")
 		check(port.preset == 0 and port.rigs._quality == 0 and is_equal_approx(Map.pitch, Map.TILTS[1]),
 			"Quality and tilt update during pause")
+		check(not port.rigs.sun.shadow_enabled,"Low releases full-scene shadow pass")
 		for i in 2:
 			key(KEY_G)
+			check(port.rigs.sun.shadow_enabled==(i==1),"Only High projects full-scene shadows")
+			if i==0:
+				port.goto(Vector2.ZERO,1.)
+				for step in 10:port.tick(0.)
+				var cache=port.rigs.plate
+				check(cache and cache.resolution==port.rigs.size and cache.matches(port.rigs.stage_camera)
+					and cache.source==port.rigs.scenery.fixed_surface and not cache.source.visible,
+					"Medium caches static ground at the current camera and exact resolution")
+				var original_size:Vector2i=port.root.size
+				port.root.size=Vector2i(1540,866)
+				port._size()
+				check(port.rigs.plate!=cache and port.rigs.plate.resolution==port.rigs.size,
+					"Rebuild colour and depth when a paused window changes size")
+				port.root.size=original_size
+				port._size()
+			else:
+				check(not port.rigs.plate and port.rigs.scenery.fixed_surface.visible,"High restores the full site")
 			key(KEY_T)
 			for j in 3:port._process(.14)
 		check(port.preset == 2 and port.tilt == 0 and is_equal_approx(Map.pitch, Map.PITCH), "View cycles back")
