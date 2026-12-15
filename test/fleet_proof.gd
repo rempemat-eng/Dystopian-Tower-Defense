@@ -16,7 +16,7 @@ const CALLS:=[
 	[0,"c"],[1,"t"],[2,"d"],[3,"t"],[0,"h"],
 	[0,"X"],[1,"X"],[2,"X"],[3,"X"],[0,"h"]
 ]
-const SHAPE:=Vector2i(1920,2264)
+const SHAPE:=Vector2i(2010,2264)
 var shots:=[[],[]]
 var names:=[]
 var app
@@ -37,6 +37,7 @@ func stage(row:int):
 	places.clear()
 	for column in 5:
 		var index:=5*row+column
+		if index==14:break
 		var call:Array=CALLS[index]
 		var spec:Dictionary=Road.MAPS[call[0]].definition().convoy[call[1]]
 		var e:=g._make_enemy(spec,spec.hp)
@@ -52,12 +53,10 @@ func stage(row:int):
 			e.flight=1.
 		if e.type=="boss":
 			e.warning=.9
-		if index in [9,14]:
+		if index==9:
 			g._kill(e)
 			e=g.wrecks.back()
-			e.hooked=index==14
-			e.weave=.9 if e.hooked else 0.
-			name="TAUT LINE" if e.hooked else "LOOSE WRECK"
+			name="LOOSE WRECK"
 		if names.size()<=index:names.append(name.to_upper())
 	# Hold one instant for evaluation. Sample both contact and warning
 	# animations at this time instead of ticking through a live wave.
@@ -109,6 +108,66 @@ func expose(zoom:int,row:int)->bool:
 	print("Fleet row ",row+1," at ",ZOOM[zoom])
 	return true
 
+# Use the live hook clock and trailing distance. The truck pulls clear of
+# the load on the straight return. This crop needs both actors and the FX.
+func photograph_tow(zoom:int)->bool:
+	var g:Game=app.game
+	g.enemies.clear()
+	g.wrecks.clear()
+	var tanker:=g._make_enemy(g.convoy.h,g.convoy.h.hp)
+	# Pick the point closest to the middle of the westbound return.
+	var target:=Vector2(-3.,.06)
+	var index:=0
+	for i in g.map.route(0).size():
+		if g.map.route(0)[i].distance_to(target)<g.map.route(0)[index].distance_to(target):index=i
+	tanker.distance=g.map.lengths(0)[index]-1.24
+	g._position(tanker)
+	g._kill(tanker)
+	var w:Dictionary=g.wrecks[0]
+	var e:=g._make_enemy(g.convoy.s,g.convoy.s.hp)
+	e.distance=w.distance-.95
+	g._position(e)
+	g._start_hook(e,w)
+	for n in 600:
+		var speed:=g._drive(e)
+		g._advance_vehicle(e,e.distance+speed*Game.TICK)
+		if e.tow==w.id and absf(e.distance-w.distance-g.map.traffic.TRAILER)<.001 and absf(w.weave)<.0001:break
+	print("Lead ",e.id," ",e.tow," Wreck ",w.id," ",w.owner," gap ",e.distance-w.distance, " weave ",w.weave)
+	if not w.hooked or w.owner!=e.id or e.tow!=w.id or absf(e.distance-w.distance-g.map.traffic.TRAILER)>.001:return false
+	g.events.clear()
+	var spot:=Vector2(e.x+w.x,e.z+w.z)*.5
+	app.surveyor.goto(spot,ZOOM[zoom])
+	for n in 12:app.surveyor.advance(.15)
+	app.rigs.set_view(ZOOM[zoom],app.surveyor.offset)
+	app.rigs.sync(g,0.)
+	app.rigs.sync(g,.72)
+	g.phase="wave"
+	app.effects_layer.show()
+	app.effects_layer.queue_redraw()
+	if names.size()==14:names.append("PICKER TOWING")
+	var size:=Vector2i(284,220) if zoom==0 else Vector2i(422,340)
+	var c:=Road.screen(spot)*1.5-Vector2(0,23 if zoom==0 else 35)
+	var r:=Rect2i(Vector2i((c-Vector2(size)*.5).round()),size)
+	for id in [e.id,(1<<32)+w.id]:
+		var unit:Node3D=app.rigs.instances[id]
+		for mesh:MeshInstance3D in unit.find_children("*","MeshInstance3D",true,false):
+			if not mesh.visible:continue
+			for point in mesh.global_transform*mesh.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+				var pixel:=Vector2i((Road.screen(Road.projected_foot(point))*1.5).round())
+				if not r.grow(-2).has_point(pixel):
+					print("Actor ",id," outside ",r," at ",pixel)
+					return false
+	if DisplayServer.get_name()!="headless":
+		await RenderingServer.frame_post_draw
+		var image:=root.get_texture().get_image()
+		shots[zoom].append(image.get_region(r))
+		if image.save_png(out.get_base_dir().path_join("Recovery%d.png"%roundi(ZOOM[zoom]*100)))!=OK:return false
+		await process_frame
+	app.effects_layer.hide()
+	g.phase="build"
+	print("Picker pulling wreck ",w.id," at ",e.distance-w.distance," m, left of the box")
+	return true
+
 const HEAVY=preload("res://art/fonts/barlow-900.ttf")
 const FACE=preload("res://art/fonts/barlow-condensed.ttf")
 const GOLD:=Color("deb974")
@@ -123,22 +182,23 @@ func compose(panel:Node2D):
 	panel.draw_rect(Rect2(0,0,SHAPE.x,6),Color("2c6c63"))
 	letter(panel,40,47,"MAIN    06      /      FIELD PROOF       •       HAUL BOARD",25,TEAL)
 	letter(panel,40,106,"DISPATCH REGISTER",56,PAPER,HEAVY)
-	letter(panel,1418,52,"DEADWATER PASS      /      FIVE POSITIONS",25,GOLD)
+	letter(panel,1418,52,"DEADWATER PASS      /      INSPECTION",25,GOLD)
 	letter(panel,1418,91,"%d°     •     MEDIUM     •     1920 × 1080"%roundi(rad_to_deg(Road.PITCH)),24,TEAL)
 	for i in 15:
 		var at:=Vector2i(40+i%5*371,138+floori(i/5.)*676)
-		panel.draw_rect(Rect2i(at,Vector2i(356,662)),Color("192326"))
+		var wide:=i%5==4
+		panel.draw_rect(Rect2i(at,Vector2i(438 if wide else 356,662)),Color("192326"))
 		letter(panel,at.x+9,at.y+37,"%02d"%(i+1),24,TEAL)
 		letter(panel,at.x+53,at.y+37,names[i],26,PAPER,HEAVY)
-		letter(panel,at.x+232,at.y+112,"PLAY",22,GOLD)
-		letter(panel,at.x+232,at.y+144,"165%",26,PAPER)
+		letter(panel,at.x+(315 if wide else 232),at.y+112,"PLAY",22,GOLD)
+		letter(panel,at.x+(315 if wide else 232),at.y+144,"165%",26,PAPER)
 		letter(panel,at.x+10,at.y+304,"INSPECTION       /       300%",22,TEAL)
 		for j in 2:
 			var texture:=ImageTexture.create_from_image(shots[j][i])
 			textures.append(texture)
-			panel.draw_texture(texture,at+Vector2i(8,52 if j==0 else 316))
-	letter(panel,40,2207,"Each pair shows the same vehicle in both views. All four final machines are caught during their warning.",26,PAPER)
-	letter(panel,40,2244,"Local machinery staged on one stretch for comparison. Signals and HUD hidden.",23,TEAL)
+			panel.draw_texture(texture,at+Vector2i(49 if wide and i!=14 else 8,52 if j==0 else 316))
+	letter(panel,40,2207,"11–14     FINAL MACHINES      /      Toll collector at the Pass     •     Kiln rake at the Cut     •     Rail jack at the Exchange     •     Gate tug at the Works",26,PAPER)
+	letter(panel,40,2244,"10   Loose Bowser wreck         /         15   A Picker has hooked a Bowser and is hauling it away.  The cable and salvage value are live.",23,TEAL)
 	letter(panel,1658,2226,"NATIVE     /     1 PX",26,GOLD)
 
 func run():
@@ -171,6 +231,7 @@ func run():
 		for row in 3:
 			if not await expose(j,row):return fail("Missing native image")
 			await process_frame
+		if not await photograph_tow(j):return fail("Incomplete tow at "+str(ZOOM[j]))
 	if DisplayServer.get_name()=="headless":
 		print("Fleet framing: 30 checks, 0 failed")
 		quit()

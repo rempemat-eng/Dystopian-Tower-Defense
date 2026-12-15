@@ -1,12 +1,14 @@
 # Haul Board · machines on the road
 
-[Open at full resolution](Issued.png) · [Drivers and trial builds](../cabs/) · [Mesh stock, dimensions and rebuild](Build.md)
+[Open at full resolution](Issued.png) · [Glider pilot](Pilot.md) · [Picker towing at Play](Recovery165.png) · [At 300%](Recovery300.png) · [Drivers and trial builds](../cabs/) · [Mesh stock, dimensions and rebuild](Build.md)
 
 ![The thirteen campaign machines and two wreck states on the Pass](Issued.png)
 
+**11 is the Toll collector, the final machine at Deadwater Pass.** 10 and 15 are a Bowser wreck before and after a Picker takes it. The original last panel hid the cable and omitted the Picker, leaving two nearly identical photographs. The new panel follows both actors through the hook timer until the tow is at its full 1.72 m separation. The hook, line, towing notice and value come from the live effects layer.
+
 The first two rows cover the nine campaign jobs. The bottom row starts with the four local final machines. The last two Bowsers show a loose wreck and a wreck under tow. To compare size and materials, the inspection script holds each actor at a fixed point on Deadwater Pass, with the final machines partway into their warning. These are **posed** at the normal 35° camera on Medium. The crops keep one source pixel per pixel, at Play and maximum zoom. The arrow on the road gives scale.
 
-The running campaign, title and guide now share the vehicle stock. Dry Road still has exclusive use of the Breaker, Road boss and Last draw. Four shared jobs keep the same traffic roles and lengths. The other nine retain their local rules. The three regular paint issues share geometry within a job. The loose and loaded wrecks are hard to tell apart in this plate because it hides the cable, marks and HUD.
+The running campaign, title and guide now share the vehicle stock. Dry Road still has exclusive use of the Breaker, Road boss and Last draw. Four shared jobs keep the same traffic roles and lengths. The other nine retain their local rules. The three regular paint issues share geometry within a job.
 
 The wheel test caught front hubs steering away from bends. The linkage test caught the final machines’ shields swinging into their diagonal braces. Steering now follows the road bearing and those hinges open to the free side of the mount. The wheel, spring and hinge clocks stop together on pause.
 
