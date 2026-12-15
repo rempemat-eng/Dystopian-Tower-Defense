@@ -77,3 +77,14 @@ Start with the ten current crews on each new road. If an existing crew solves th
 2. Check all three Ledger sizes, colour-safe marks, the busiest crossing, an obscured vehicle, a claimed wreck, equipment at the edge, the final machine and every crew branch in the running game. Publish original pixels and matched comparisons for fixes.
 3. Clear the site with materially different crew orders. Log all six active and four passive orders in every mode, the water and scrap ledger, challenge and Overtime. Verify that the lesson can be completed without opening the guide.
 4. Test Continue after every boundary, including lost focus, an interrupted write, malformed data and migration from the previous issue. Keep the four-stop route and its records playable. Resolve reproducible defects before adding the next contract.
+
+5. Give every completed stop an independent grid review. Save the real wave at Play, covering the whole site in four to six overlapping views, each with and without the HUD, plus Fit. Use original 1920 × 1080 PNGs in `review/logic/<map>/`. Record camera positions and dispatch time. Each cell spans 120 × 120 native pixels, A–I from the top and 1–16 from the left. Recheck the same cell after a repair.
+
+### Later field trial · displaced wildlife
+
+Only after the fleet, the four-stop stability review and the industrial contracts. Long periods of drawdown have opened old pipe galleries and exposed mudflats. Try at most two rare encounters, each announced by the survey crew. Neither belongs to the Haul Board.
+
+* **Sluice eel** surfaces at a screened intake when a flood pulse rouses it. The crew can wait for it to clear or spend the pump cycle moving it downstream. It never queues like a truck or leaves scrap.
+* **Pan runner** is a long-legged nesting bird displaced by salt traffic. A passing brood briefly diverts the shoulder riders into the main queue. A player can leave the shoulder free to shorten the crossing. No damage or reward for hitting wildlife.
+
+Keep each confined to its own habitat. Cut both if their routes cannot be read before the player commits a pump cycle or lays a strip. No creature models, encounters or spawn rules are part of the current shift.
