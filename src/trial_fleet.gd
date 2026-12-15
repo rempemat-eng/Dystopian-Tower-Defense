@@ -50,6 +50,7 @@ class Bed extends Node3D:
 	var low:=false
 	var strike:=-1.
 	var wear:=-1.
+	var tank_hit:=-INF
 
 	func assemble(data:Dictionary):
 		limits=data.bounds
@@ -217,7 +218,11 @@ class Drive extends Node3D:
 			var target:bool=k==e.tanks
 			var health:float=float(e.hp)/maxf(1.,e.max_hp) if not k else 1.
 			if k and target:health=float(e.tank_hp)/maxf(1.,e.tank_max)
-			bed.finish(quality,flash if target else 0.,clampf(1.-health,0.,1.))
+			# The cab and exposed tank are separate targets. Each tank owns
+			# its own flash so a fresh coupling never inherits a dropped hit.
+			var wear:=clampf(1.-health,0.,1.)
+			if k and bed.wear>=0. and wear>bed.wear:bed.tank_hit=clock
+			bed.finish(quality,impact(clock-bed.tank_hit) if k else flash,wear)
 			bed.mark(bed.transform,.028,true)
 			# Track steering at the joint in front of each independently
 			# turning bed, including the tangent before the gate.
@@ -225,6 +230,9 @@ class Drive extends Node3D:
 			var course:=bar.road[i-1].angle_to_point(bar.road[i])
 			var axis:=bar.point[k+1].angle_to_point(bar.point[k])
 			_wheels(bed,e,bar.station[k],clock,clampf(angle_difference(course,axis),-.32,.32))
+
+	static func impact(age:float)->float:
+		return 1.-smoothstep(.014,.105,age)
 
 	func advance(map:MapDef,e:Dictionary,clock:float,dt:float,quality:int,hit:float,joining:bool):
 		var parent:=get_parent_node_3d()
@@ -252,11 +260,10 @@ class Drive extends Node3D:
 			bed.mark(bed.transform,.028,true)
 			bed.finish(quality,0.,tipped)
 			return
-		var hp:float=e.hp+e.get("tank_hp",0)
-		if prior_hp>=0 and hp<prior_hp:struck=clock
-		prior_hp=hp
+		if prior_hp>=0 and e.hp<prior_hp:struck=clock
+		prior_hp=e.hp
 		struck=maxf(hit,struck)
-		var flash:=1.-smoothstep(.014,.105,clock-struck)
+		var flash:=impact(clock-struck)
 		if job=="train":
 			_train(map,e,clock,quality,flash)
 			return

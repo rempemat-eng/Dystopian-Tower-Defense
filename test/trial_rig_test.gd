@@ -54,9 +54,16 @@ func fittings():
 	for job in before:
 		check(not joint(job).transform.is_equal_approx(before[job]),job+" responds to movement")
 		before[job]=joint(job).transform
-		check(drive(job).beds[-1].strike>0.,job+" real damage cue")
+		check(drive(job).beds[0].strike>0.,job+" cab damage cue")
+	check(drive("train").beds[2].strike==0.,"A tractor hit leaves the rear tank alone")
 	sync(0.)
 	for job in before:check(joint(job).transform.is_equal_approx(before[job]),job+" held under pause")
+	convoy.train.tank_hp-=13
+	sync(.24)
+	var train:=drive("train")
+	check(train.beds[2].strike>0. and train.beds[1].strike==0. and train.beds[0].strike==0.,"A coupling hit lights only its tank")
+	sync(0.)
+	check(train.beds[2].strike>0.,"An impact holds on pause")
 	convoy.auger.gallery=true
 	sync(.22)
 	check(not drive("auger").beds[0].visible and not drive("auger").beds[0].contact.visible,"Buried Auger hides both body and contact")
@@ -98,12 +105,17 @@ func articulation():
 	g._position(e)
 	sync(.04)
 	for k in [2,1]:
+		e.tank_hp-=9
+		sync(.025)
+		check(train.beds[k].strike>0.,"The exposed tank responds before release")
 		var release:=train.beds[k].global_transform
 		e.tanks-=1
+		e.tank_hp=e.tank_max if e.tanks else 0
 		var drop:={"id":700+k,"release_station":e.distance,"trial":"train","tank":k,"distance":curve.train_axles(e.distance)[k],"segment":0}
 		g._position(drop)
 		g.wrecks.append(drop)
 		sync(.01)
+		check(train.beds[e.tanks].strike==0.,"A newly exposed tank or cab cannot inherit the last hit")
 		var load_rig:Rigs.Rig=scene.instances[(1<<32)+drop.id]
 		var bed:=load_rig.trial.beds[0]
 		check(bed.paint.mesh==train.beds[k].paint.mesh,"Same tank on uncoupling")
