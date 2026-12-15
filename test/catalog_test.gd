@@ -175,6 +175,9 @@ func run():
 			check(refit.slot==i and refit.branch==index,"Branch portrait for "+path.name)
 			check(refit.title==path.name and refit.text.begins_with(path.description) and path.cap_name in refit.sub and refit.tip.begins_with(path.cap_description),"Refit and capstone notes for "+type)
 	check("Press S" in book.entries["t:standpipe"].tip and "Press R" in book.entries["t:winch"].tip,"Crew actions show their bindings")
+	check(book.entries["b:comb:1"].stats[-1][1]=="4 / 1 heavy" and book.entries["b:comb:0"].stats[-1][1]=="4 / 5","Only Axle stop spends its whole strip on one heavy")
+	check("0.32 s" in book.entries["t:mortar"].text and "reel on" in book.entries["b:winch:1"].tip,"Cover and reel limits on the issued cards")
+	check("shared" in book.entries["b:rack:1"].tip and "second hit" in book.entries["b:rack:1"].text,"Call box has one shared interruption")
 	var safety:Dictionary=book.entries["b:winch:0"]
 	check("Safety cable" in safety.text and "1.5 s" in safety.tip and "Quick winch" in book.entries["t:winch"].tip,"Account for the workshop on both winch controls")
 	for scale in [90,100,115]:

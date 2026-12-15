@@ -62,7 +62,9 @@ static func stats(type: String, level: int, branch := 0) -> Dictionary:
 	match type:
 		"comb":
 			result.detector = true
-			result.summary = "%d crossings  /  %.1f m"%[level+2,result.range]
+			result.crossings = 1 if level==3 and branch==1 else level+2
+			var use:="1 heavy" if result.crossings==1 else "%d crossings"%result.crossings
+			result.summary = "%s  /  %.1f m"%[use,result.range]
 		"mortar":
 			result.max_damage = roundi(result.damage * JAM_MULTIPLIER)
 			if level>1 and branch==0:result.radius=2.7

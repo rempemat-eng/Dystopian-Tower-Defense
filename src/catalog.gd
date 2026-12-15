@@ -59,7 +59,7 @@ const TOWER_TIPS={
 	"repeater":"The old checkpoint still has two guards on shift. Give their watch deck a long view down the queue.",
 	"comb":"The crossing gang works from a verge. Put the reel beside the stretch where the queue should start.",
 	"mortar":"The quarry’s night crew keeps a plot board at the pit. Follow the brake lights to a queue that will still be there at impact.",
-	"winch":"Press R to toggle recovery. Reeling takes %s s. Quick winch takes 1 s and pays up to %d scrap per load."%[Game.REEL_SECONDS,Game.WRECK_BASE],
+	"winch":"Press R to reel in %s s. Manual salvage disables reeling. Quick winch takes 1 s and pays up to %d scrap per load."%[Game.REEL_SECONDS,Game.WRECK_BASE],
 	"sight":"Surveyors need a clear view. A wall or a curtain of chalk can cost the crew its hold.",
 	"pitch":"The kiln crew draws heating oil from a bowser. Lift a loose load before the first scorch takes a quarter of its value.",
 	"flak":"The harbour watch follows wings over the ridge. A bend in the road can take the convoy far from the flight line.",
@@ -161,7 +161,8 @@ func _index():
 			var third:=registry.tower_stats(key,3,branch)
 			var effect:=["BASE HIT","%d / %d"%[second.base_damage,third.base_damage]]
 			if key=="watch":effect=["SIGHTINGS","%s / %s per s"%[second.rate,third.rate]]
-			if key=="comb":effect=["CROSSINGS","4 / 5"]
+			if key=="comb":
+				effect=["CROSSINGS","%d / %d%s"%[second.crossings,third.crossings," heavy" if branch==1 else ""]]
 			var second_note:String=path.description
 			var third_note:String=path.cap_description
 			if key=="winch" and branch==0:

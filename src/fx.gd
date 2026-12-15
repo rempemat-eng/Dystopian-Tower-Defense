@@ -305,6 +305,7 @@ static func _aim_reason(game:Game, t: Dictionary, target: Dictionary) -> String:
 		if not t.get("strip",{}):return "NO ROAD"
 		if t.get("retracted",false):return "FLOODED"
 		if t.teeth<=0:return "RESET"
+		if t.level==3 and t.branch==1:return "HEAVY"
 		return "%d / %d"%[t.teeth,t.level+2]
 	if not target.is_empty():
 		var rank:=game._specialty(t,target)

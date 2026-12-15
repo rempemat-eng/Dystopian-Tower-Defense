@@ -31,6 +31,11 @@ func _check(condition: bool, reason: String):
 
 func _readability() -> void:
 	var game := Game.new()
+	var strip:=game.tower_stats("comb",3,1)
+	strip.merge({"type":"comb","level":3,"branch":1,"teeth":5,"strip":{"grade":0}})
+	_check(Fx._aim_reason(game,strip,{})=="HEAVY" and strip.summary.begins_with("1 heavy"),"Axle stop shows one heavy, never five crossings")
+	strip.teeth=0
+	_check(Fx._aim_reason(game,strip,{})=="RESET","Spent heavy strip still shows its gap")
 	var car := game._make_enemy(Game.CONVOY.r,30)
 	var bike := game._make_enemy(Game.CONVOY.b,20)
 	var wing := game._make_enemy(Game.CONVOY.k,35)

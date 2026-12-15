@@ -12,7 +12,7 @@ const TYPES := {
 	},
 	"mortar": {
 		"name":"Stovepipe", "cost":130, "range":5.6, "damage":55, "rate":.72,
-		"description":"Delayed blast beyond 1.65 m. Half radius over cover. No air hits."
+		"description":"Delayed ground hit beyond 1.65 m. Cover halves radius and adds 0.32 s."
 	},
 	"winch": {
 		"name":"Tow hook", "cost":100, "range":4.1, "damage":15, "rate":1.5,
@@ -65,8 +65,8 @@ const BRANCHES := {
 	"repeater":[
 		{"name":"Feed drum","description":"Longer bursts between pauses",
 		 "cap_name":"Double clutch","cap_description":"Carry full cadence to the next cab in the same queue."},
-		{"name":"Side deck","description":"Faster handover to air traffic",
-		 "cap_name":"Split shift","cap_description":"A second crew takes a different target, Gliders first."}
+		{"name":"Side deck","description":"Shorter pauses tracking Gliders",
+		 "cap_name":"Split shift","cap_description":"Full second hit on another target. Gliders first."}
 	],
 	"comb":[
 		{"name":"Roll up","description":"Top up a worn strip in a gap",
@@ -84,7 +84,7 @@ const BRANCHES := {
 		{"name":"High line","description":"Longer hold and an extra kill mark",
 		 "cap_name":"Run back","cap_description":"Pull a light vehicle into open road. Hold it if blocked."},
 		{"name":"Second drum","description":"Change to salvage sooner",
-		 "cap_name":"Right of way","cap_description":"Reel during a hold. Bank a Picker’s load before the hook closes."}
+		 "cap_name":"Right of way","cap_description":"With reel on, hold and recover together. Bank a load mid-hook."}
 	],
 	"sight":[
 		{"name":"High stool","description":"Keep some focus through brief dust",
@@ -107,8 +107,8 @@ const BRANCHES := {
 	"rack":[
 		{"name":"Upper bank","description":"Store an extra charge in a lull",
 		 "cap_name":"Freight order","cap_description":"Reserve the top row for a second heavy in reach."},
-		{"name":"Call box","description":"Hold a charge for a boss warning",
-		 "cap_name":"Last notice","cap_description":"Interrupt one final machine’s warning each wave."}
+		{"name":"Call box","description":"Save the second hit for a warning",
+		 "cap_name":"Last notice","cap_description":"Cancel one boss warning per wave, shared by all racks."}
 	],
 	"watch":[
 		{"name":"Two lamps","description":"Keep the last mark on handoff",

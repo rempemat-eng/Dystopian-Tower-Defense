@@ -88,7 +88,7 @@ static func draw(h):
 	if van:
 		note="Built crews stay. A swap leaves your saved shifts intact."
 		if swap:note="OUT   %s      /      IN   %s      /      FREE SWAP"%[Cards.TYPES[slots[cell]].name.to_upper(),Cards.TYPES[app.reserve].name.to_upper()]
-	if not Stock.relief(team):helper="Only the gate Ratchet covers Gliders. Assign Ratchet or Cloudburst."
+	if not Stock.relief(team):helper="No air crew on the dock. Assign Ratchet or Cloudburst to cover Gliders."
 	h.label(136,591,helper,h.fit_size(helper,h.book,17,569),h.CHALK if Stock.relief(team) else h.GOLD,-1,h.book)
 	h.label(136,616,note,h.fit_size(note,h.font,17,569),h.SUB)
 	if van:
