@@ -30,7 +30,42 @@ func light(sun,camera):
 	camera.environment.ambient_light_color=Color("c5cdc8")
 	camera.environment.ambient_light_energy=.41
 
-func _floor(b:B,map):
+const STONE=preload("res://src/geology.gd")
+const SANDSTONE=[Color("543c32"),Color("875c44"),Color("b88a62"),Color("ceb68d")]
+
+func _bank(b:B):
+	# The north freight lane follows the same exposed beds as the Pass.
+	# Hold the western end back where the road actually enters the cut.
+	var quarry:=STONE.new(4487)
+	quarry.escarpment(b,Vector3(31.,-.065,-12.71),Vector3(-32.,-.065,-13.02),2.42,SANDSTONE)
+	var dice:=RandomNumberGenerator.new()
+	dice.seed=1804
+	# Rock pile spill below broken ledges only. The blind side of the
+	# west gate and the access along B12's fence remain clear.
+	for x in [-19.81,-18.68,-10.65,-4.68,3.8,11.93,15.77]:
+		for i in 12:
+			var r:=dice.randf_range(.143,.369) if i<4 else dice.randf_range(.065,.142)
+			var p:=Vector3(x+dice.randf_range(-.98,.97),-.049,-12.67+dice.randf_range(.01,.5))
+			quarry.stone(b,p,r,r*dice.randf_range(.53,.87),r*dice.randf_range(.68,1.31),
+				dice.randf_range(-.92,1.09),SANDSTONE[0],SANDSTONE[1],SANDSTONE[2])
+
+func _ravel(b:B,dice:RandomNumberGenerator):
+	# Paper fibres have caught in the lee of roll stacks. Offcuts stay
+	# around the yard skids, not on the road or the marked crew plots.
+	for centre:Vector3 in [Vector3(-16.4,.002,11.5),Vector3(-12.4,.001,4.59),Vector3(-5.41,.001,5.75),
+			Vector3(8.7,.002,-4.82),Vector3(.32,.001,6.83)]:
+		for i in dice.randi_range(5,11):
+			var twist:=dice.randf_range(-1.3,1.5)
+			var side:=X.rotated(Y,twist)
+			var along:=side.cross(Y)
+			var corner:=centre+X*dice.randf_range(-.59,.66)+Z*dice.randf_range(-.093,.138)
+			var size:=dice.randf_range(.018,.083)
+			var fold:=corner+side*size*.73+Y*.018
+			var paper:=LINEN.darkened(dice.randf_range(.09,.49))
+			b.quad(corner,fold,fold+along*size*.79,corner+along*size,paper)
+			b.triangle(fold,corner+side*size*1.63,fold+along*size*.79,paper.darkened(.24))
+
+func _floor(b:B):
 	var broad:=FastNoiseLite.new()
 	broad.seed=1967
 	broad.frequency=.132
@@ -45,29 +80,27 @@ func _floor(b:B,map):
 				var n:=broad.get_noise_2d(pos.x,pos.z)
 				var pale:=clampf(.54+n*.44+pos.x*.006+broad.get_noise_2d(pos.x*6,pos.z*6)*.18,.02,1.)
 				b.colors[j]=Color("745b4a").lerp(Color("b5a689"),pale)
-	for i in 1500:
-		var p:=Vector3(dice.randf_range(-29,29),-.031,dice.randf_range(-14,14))
-		var dir:=(X*dice.randf_range(.048,.71)).rotated(Y,dice.randf_range(-.52,.52))
-		var col:=Color("978469") if i%4 else LIME
-		b.quad(p,p+dir,p+dir*.86+Z*.036,p+Z*.023,col)
-		if i%4==0 and map.distance_to_road(Vector2(p.x,p.z))>1.75:
-			b.block(p,Vector3(.114,.111,.088),.026,SLATE if i%3 else LIME,dice.randf())
-	for i in 12:
-		var x:=-29.+i*5.2
-		var z:=-13.-dice.randf()
-		var end:=Vector3(x,0,z)
-		for n in 3:
-			var hip:=end-X*dice.randf_range(.3,2.24)+Z*dice.randf_range(-.5,.63)
-			b.block(hip,Vector3(dice.randf_range(2.2,5.8),dice.randf_range(.7,2.06),1.8),.43,Color("867365").darkened(dice.randf_range(0.,.25)),dice.randf_range(-.13,.11))
+	_bank(b)
+	_ravel(b,dice)
+	# Continuous bund on the pond's four edges with a scum line in
+	# the downwind corners. Each long side is shared by adjacent cells.
+	var along:=X*4.2+Z*.227
+	var down:=-X*.31+Z*5.34
 	for i in 4:
-		var p:=Vector3(16.8+i*4.2,-.016,9.08+i*.227)
-		b.quad(p,p+X*4.08,p+X*3.77+Z*5.51,p-X*.31+Z*5.34,Color("53716b").lightened(.022*i))
+		var p:=Vector3(16.8,-.012,9.08)+along*i
+		var cell:=Color("44615b").lightened(.024*i)
+		b.quad(p,p+along,p+along+down,p+down,cell)
 		for k in 21:
-			var q:=p+Z*dice.randf_range(.041,4.51)+X*dice.randf_range(.35,3.28)
-			b.line(q+Y*.002,q+Y*.002+X*dice.randf_range(.31,.77),.031,Color("71847a"))
-		b.beam(p,p+X*4.12,.14,.18,LINEN)
-		b.beam(p,p-X*.31+Z*5.3,.18,.19,ASH)
-	for p in [Vector3(-9.,-.021,11.2),Vector3(6.41,-.021,-11.33)]:
+			var q:=p+down*dice.randf_range(.04,.956)+along*dice.randf_range(.048,.788)
+			b.line(q+Y*.002,q+Y*.002+X*dice.randf_range(.31,.77),.022,Color("71847a"))
+		for k in 9:
+			var q:=p+down*dice.randf_range(.772,.962)+X*.092+Y*.01
+			b.triangle(q,q+X*dice.randf_range(.18,.67),q+Z*.121,Color("63766a"))
+		b.beam(p,p+along,.16,.19,LINEN)
+		b.beam(p,p+down,.19,.23,ASH)
+		b.beam(p+down,p+along+down,.259,.256,ASH.darkened(.094))
+		if i==3:b.beam(p+along,p+along+down,.19,.23,ASH)
+	for p in [Vector3(-9.,-.021,11.2)]:
 		for sign_:float in [-1.,1.]:
 			var a:Vector3=p+Z*.275*sign_
 			_FDWear.new(true).tracks(b,[Vector2(a.x-6.,a.z),Vector2(a.x,a.z+.7),Vector2(a.x+4.2,a.z+.6)],-.019,LIME,Color("816850"),int(p.x*32.))
@@ -143,31 +176,94 @@ func _vessel(b:B,p:Vector3,r:float,h:float,paint:Color):
 func _sawtooth(b:B,p:Vector3,r:Vector2,number:String):
 	var w:=r.x
 	var z:=r.y
-	b.block(p+Y*.11,Vector3(w*2.,.38,z*2.),.09,ASH)
-	b.block(p+Y*1.22,Vector3(w*1.95,2.08,z*1.95),.09,OX)
-	var stock:=[Color("716c60"),Color("726457"),Color("716c60"),Color("834f39"),Color("727575"),Color("62695f")]
-	for j in 3:
-		var ridge:=p+Y*3.11+Z*(z*(1.-j*2./3.))
-		var sill:=ridge-Y*.844
-		b.quad(sill-X*w,ridge-X*w,ridge+X*w,sill+X*w,Color("414846"))
-		b.roof(ridge,Vector3(0,-.87,-z*.676),2.*w+.14,stock)
-		for i in 14:
-			var side:=X*(w*(i*2./13.-1.))
-			b.beam(sill+side,ridge+side,.059,.049,ASH)
+	var west:=p.x<0.
+	var wall:=2.68 if west else 2.43
+	var lift:=1.13 if west else .86
+	var count:=3 if west else 2
+	var pitch:=z*2./count
+	b.block(p+Y*.113,Vector3(w*2.,.334,z*2.),.09,ASH)
+	b.block(p+Y*(.14+.5*wall),Vector3(w*1.962,wall-.28,z*1.95),.066,OX if west else DULL)
+	# Roll-formed sheets return to the sill behind each glass wall.
+	# Alternate dark and weather-struck panes and vented fanlights so
+	# the near and far shops keep their depth against the sand.
+	var stock:=[Color("5d5c53"),Color("776656"),Color("6d685c"),Color("834f39"),Color("68706d"),Color("546359")]
+	if not west:stock.reverse()
+	for j in count:
+		var sill:=p+Y*(wall-.022)+Z*(z-j*pitch)
+		var ridge:=sill+Y*lift
+		var panes:=12
+		var width:=2.*w/panes
+		b.roof(ridge,-Y*lift-Z*(pitch+.056),2.*w+.089,stock)
+		b.beam(sill-X*w,sill+X*w,.113,.138,TAR)
+		for i in panes:
+			var a:=sill+X*(width*i-w)
+			var colour:=Color("34403f") if (i+j*7)%7 else Color("4b5249")
+			b.quad(a,a+Y*lift,a+Y*lift+X*width,a+X*width,colour)
+			var low:=a+Y*(.41*lift)+Z*.025
+			b.beam(a+Z*.022,a+Y*lift+Z*.022,.055,.061,ASH)
+			b.beam(low,low+X*width,.034,.037,DULL)
+			if (3*i+j*7)%8<2:
+				var upper:=a+Y*(lift-.07)+Z*.054
+				var left:=low+Z*.233+Y*.1
+				b.quad(upper,left,left+X*width,upper+X*width,Color("586966"))
+				b.beam(left,left+X*width,.051,.041,ASH)
+				for tip in [0.,1.]:b.beam(left+X*width*tip,upper+X*width*tip,.041,.041,DULL)
+			elif (3*i+5*j)%11==4:
+				b.beam(a+Y*.121+Z*.099,a+Y*(lift-.054)+Z*.099+X*width,.173,.041,Color("897359"))
 		for side:float in [-1.,1.]:
 			var tip:=X*w*side
-			b.triangle(ridge+tip,sill+tip,sill+tip-Z*z*.68,ASH)
+			b.triangle(ridge+tip,sill+tip,sill+tip-Z*pitch,ASH)
+			b.beam(sill+tip,ridge+tip,.077,.066,ASH)
 	var gate:=p+Z*z
+	# Reinforced jambs and working clearance. The apron has no tank,
+	# supports or cross member between the tyre guides.
+	for side:float in [-1.,1.]:
+		var pier:=gate+X*side*1.26
+		b.beam(pier,pier+Y*wall,.151,.244,SLATE)
+		b.beam(pier+Y*.066,pier+Y*.699,.178,.255,ASH)
+		for i in 2:
+			var foot:=gate+X*side*(w-.094-i*.924)
+			b.beam(foot,foot+Y*wall,.111,.134,ASH)
+			b.beam(foot+Y*(wall-.46),foot+Y*(wall-.043)-X*.33*side,.066,.087,DULL)
+		for i in 2:
+			var pane:=gate+X*side*(1.784+.985*i)+Y*1.61
+			b.block(pane,Vector3(.79,1.02,.101),.041,TAR)
+			for k:float in [-1.,1.]:
+				var inner:=pane+X*.187*k+Z*.067
+				b.block(inner,Vector3(.33,.934,.038),.019,Color("415352"))
+			b.beam(pane-X*.44+Y*.038+Z*.091,pane+X*.44+Y*.038+Z*.091,.041,.044,DULL)
+		var side_mark:=pier+Z*.277+Y*.017
+		for i in 4:
+			var mark:=side_mark+Z*(.107+.326*i)
+			b.line(mark-X*.129*side,mark+X*.047*side+Z*.076,.09,LIME)
+	b.block(gate+Y*1.068,Vector3(2.346,2.12,.139),.027,TAR)
 	for i in 11:
-		var at:=gate+X*w*(i/5.-1.)
-		b.beam(at,at+Y*2.32,.102,.116,DULL)
-	b.block(gate+Y*.987,Vector3(2.28,1.99,.23),.031,COOL)
-	for i in 14:b.line(gate+Y*(.099+.132*i)-X*1.086+Z*.131,gate+Y*(.099+.132*i)+X*1.086+Z*.131,.043,DULL)
-	b.block(gate+Y*2.076,Vector3(2.77,.481,.26),.013,TAR)
-	Steel._stamp(b,gate+Y*2.076+Z*.138,X*1.06,Y*.152,number)
-	b.beam(gate-X*1.59+Y*.31,gate+X*1.59+Y*.31,.626,.077,RUST)
-	b.pipe(p-X*w*.75-Y*.01,p-X*w*.75+Y*4.8,.364,OX,17,.267)
-	b.pipe(p-X*w*.75+Y*4.54,p-X*w*.75+Y*4.804,.315,TAR,17)
+		# The raised gap is darker than the faded ribs on the sliding door.
+		var a:=gate+Y*(.365+.165*i)+Z*.086
+		b.beam(a-X*1.145,a+X*1.145,.066,.155,COOL.darkened((i%3)*.035))
+		b.beam(a-X*1.145+Y*.062,a+X*1.145+Y*.062,.083,.018,Color("6f8372"))
+	var hood:=gate+Y*(wall-.122)
+	b.block(hood,Vector3(3.018,.499,.26),.018,TAR)
+	Steel._stamp(b,hood+Z*.146,X*1.13,Y*.149,number)
+	for side:float in [-1.,1.]:
+		var rod:=hood+X*side*1.37
+		b.pipe(rod,rod+Z*.342,.029,DULL,6)
+		b.pipe(rod+Z*.342-Y*.086,rod+Z*.342+Y*.033,.123,OX,12,.045)
+		b.pipe(rod+Z*.342-Y*.127,rod+Z*.342-Y*.084,.061,LINEN)
+	var rising:=p-X*w*(.722 if west else -.593)+Z*(z-1.6*pitch)
+	var flue:=rising+Y*(4.97 if west else 4.27)
+	b.pipe(rising+Y*(wall-.53),flue,.305,OX,17,.245)
+	for f:float in [.69,.81,.92]:
+		var at:=rising.lerp(flue,f)
+		b.pipe(at,at+Y*.062,.314,TAR,17)
+	b.pipe(flue-Y*.083,flue+Y*.041,.293,ASH,17)
+	b.pipe(flue+Y*.032,flue+Y*.052,.229,Color("231e1b"),17)
+	var vent:=p+X*(w*.42 if west else -w*.56)+Z*(z-.55*pitch)+Y*(wall+.32)
+	b.block(vent+Y*.136,Vector3(1.053,.661,.736),.038,DULL)
+	for k in 5:
+		var slat:=vent+Y*(.061+.076*k)+Z*.381
+		b.beam(slat-X*.447,slat+X*.447,.115,.035,ASH)
+	b.block(vent+Y*.507,Vector3(1.18,.096,.88),.042,OX)
 
 const DULL=Color("524e40")
 func _rolls(b:B,p:Vector3,stack:=0):
@@ -230,7 +326,8 @@ func _yard_details(b:B,map):
 	# marks leading off the west gate give both paper stores access.
 	_pad(b,Vector3(6.33,0.,-7.3),4.16,2.81,3,2,77)
 	_pad(b,Vector3(-21.43,0.,9.51),6.52,1.83,4,2,184)
-	for lane in [[Vector2(-17.64,-2.52),Vector2(-18.61,.12),Vector2(-18.34,7.45),Vector2(-18.09,9.77)],
+	for lane in [[Vector2(-22.3,7.3),Vector2(-22.31,9.7),Vector2(-22.05,11.19),Vector2(-20.24,12.41),Vector2(-18.1,12.73),Vector2(-14.76,12.24),Vector2(-13.44,10.38)],
+			[Vector2(-17.64,-2.52),Vector2(-18.61,.12),Vector2(-18.34,7.45),Vector2(-18.43,9.02)],
 			[Vector2(16.85,-1.83),Vector2(19.11,-3.03),Vector2(22.87,-3.82),Vector2(23.45,-5.56)]]:
 		for side in [-.38,.38]:
 			var points:=[]
@@ -279,9 +376,9 @@ func _yard_details(b:B,map):
 
 func build_site(map):
 	var b:=B.new()
-	_floor(b,map)
+	_floor(b)
 	_pad(b,Vector3(-25.4,0.,-7.31),7.9,2.41,6,2,61)
-	_pad(b,Vector3(-26.6,0.,-2.),8.02,13.74,6,7,92)
+	_pad(b,Vector3(-27.,0.,-2.),8.35,13.74,7,7,92)
 	_pad(b,Vector3(-13.56,0.,3.79),15.87,3.43,8,2,42)
 	_pad(b,Vector3(19.21,0.,-10.26),10.33,20.81,6,13,891)
 	_pad(b,Vector3(-14.05,0.,-7.48),19.92,2.79,14,2,361)
@@ -291,9 +388,17 @@ func build_site(map):
 		var p:=Vector3(row[1].x,0,row[1].y)
 		match row[0]:
 			"pulp","mill":_sawtooth(b,p,row[2],"B 12" if row[0]=="mill" else "RAG 06")
+			"wash":
+				_vessel(b,p,1.27,2.38,RUST)
+				# The wash line enters the pulper through its service wall.
+				b.supply(p-Z*1.21+Y*.66,Vector3(p.x,.66,6.96),.102,0.,ASH)
+				b.pipe(p+Y*1.85+X*1.22,p+Y*1.85+X*1.415,.097,SLATE)
+				var hand:=p+Y*1.85+X*1.39
+				b.pipe(hand,hand+Y*.175,.041,DULL)
+				b.pipe(hand+Y*.171,hand+Y*.207,.13,OX,13)
 			"press","stacks":_rolls(b,p,3 if p.x<-5. else (1 if p.x<0. else 0))
 			"water":
-				_vessel(b,p,1.64,2.77,COOL)
+				_vessel(b,p,1.64,2.36,COOL)
 				b.supply(p+Y*.68,p+Y*.68-X*3.09,.113,0.,COOL)
 				b.pipe(p+Y*.68-X*3.09,p-X*3.09,.128,COOL)
 				var board:=p-Z*1.12-X*2.31
@@ -307,10 +412,9 @@ func build_site(map):
 				_rolls(b,p-X*1.42,2)
 				_rolls(b,p+X*1.45)
 	for i in 3:_drying(b,Rules.WINDOWS[i],i)
-	_vessel(b,Vector3(-23.39,0,9.12),1.42,2.356,RUST)
 	_vessel(b,Vector3(13.86,0,10.27),1.12,1.84,ASH)
 	b.fence(Vector3(19.,0.,-11.44),Vector3(28.,0.,-11.67),5)
-	b.supply(Vector3(-23.39,.55,9.12),Vector3(-23.389,.55,5.73),.106,0.,ASH)
+	b.fence(Vector3(19.,0.,-11.44),Vector3(18.47,0.,-12.72),1)
 	b.supply(Vector3(13.86,.71,10.27),Vector3(17.4,.71,10.27),.123,0.,COOL)
 	b.pipe(Vector3(17.4,.71,10.27),Vector3(17.4,-.03,10.27),.124,COOL)
 	fixed_surface.add_child(b.finish("BleachCourt"))

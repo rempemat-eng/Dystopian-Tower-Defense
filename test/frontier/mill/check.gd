@@ -361,7 +361,33 @@ func hardware():
 		expect(post.has_node("Bell"),"Suspended bell available on all builds")
 		post.free()
 
+func yard():
+	var g:=Book.make()
+	var plant:=preload("res://test/frontier/mill/scenery.gd").new(g.map)
+	var skin:Array=plant.fixed_surface.get_node("BleachCourt").mesh.surface_get_arrays(0)
+	var points:PackedVector3Array=skin[Mesh.ARRAY_VERTEX]
+	var shades:PackedColorArray=skin[Mesh.ARRAY_COLOR]
+	var bank:=0
+	var apron:=true
+	var limit:=-INF
+	var tallest:=-INF
+	for i in points.size():
+		var p:=points[i]
+		if shades[i].a<.01 and p.y>-.035:
+			bank+=1
+			limit=maxf(limit,p.z)
+		if p.z>7.47 and p.z<11.56 and absf(p.x+22.3)<1.132 and p.y>.09:
+			apron=false
+		if p.x< -18.81 and p.x> -25.97 and p.z>-1.25 and p.z<7.1:
+			tallest=maxf(tallest,p.y)
+	expect(bank>10000 and limit< -11.94,"Weathered beds and scree keep a clear freight shoulder")
+	expect(apron and tallest>4.9,"Cart-width access to the pulper and its chimney stack")
+	for p in [Vector2(-22.3,9.38),Vector2(-22.3,11.3),Vector2(23.37,-3.66),Vector2(-24.99,9.38)]:
+		expect(not g.legal_site(p,"bell"),"Keep the wash tank and loadouts clear "+str(p))
+	plant.free()
+
 func _initialize():
+	yard()
 	hardware()
 	drays()
 	survey()
