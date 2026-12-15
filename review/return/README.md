@@ -68,3 +68,24 @@ The fixed pads still give Press the most forgiving late hold. With extra repairs
 Day and Night start as copies of your last order on that stop. Previewing the exchange leaves the register and the run alone. Confirming replaces one vacant key for the remainder of this run. The reserve driver takes the place of the repair stock, including any additional seals in Overtime.
 
 ![Relief deployed and the dock updated](NewKey.png)
+
+### Would the van have helped?
+
+Low Tide Works, Standard. All three drivers reach wave six with 19 water and 201 scrap. On the first run only, the driver trades the vacant Standpipe key for Long sight. All three use the same berth and take the fifth crew to its capstone. The gate traffic splits the results on wave ten.
+
+| Wave | Van and Long sight | Van held back | Standpipe and repairs |
+|---|---|---|---|
+| 1 | 20 / 103 | 20 / 103 | 20 / 103 |
+| 2 | 20 / 197 | 20 / 197 | 20 / 197 |
+| 3 | 20 / 250 | 20 / 250 | 20 / 250 |
+| 4 | 20 / 241 | 20 / 241 | 20 / 241 |
+| 5 | 19 / 201 | 19 / 201 | 19 / 201 |
+| 6 | 18 / 278 | 18 / 278 | 18 / 278 |
+| 7 | 17 / 244 | 17 / 244 | 17 / 244 |
+| 8 | 16 / 238 | 16 / 234 | 16 / 234 |
+| 9 | 14 / 88 | 14 / 90 | 14 / 90 |
+| 10 | 11 / 216 | 0 / 159 | 0 / 79 |
+
+Water / scrap after each wave. The exchange wins. Both controls lose at the Gate tug, including the run that spent 80 on a repair. The remaining 216 scrap is a weakness of this late buying order. A player who knows the convoy in advance can take Long sight from the start and keep the seals. The van is insurance against a bad read of the second half.
+
+Reproduce with `godot --headless -s test/van_replay_test.gd`. All 51 matched replay checks passed.
