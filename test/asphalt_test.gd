@@ -68,5 +68,5 @@ func _initialize():
 	for n in wear.b.normals:
 		if n.y<.999:clear=false
 	_check(clear and wear.b.verts.size()>800,"Narrow sealant cuts never fold through their own corners")
-	print("Asphalt %d checks, %d failed"%[checks,failures])
+	print("Asphalt: %d checks, %d failed"%[checks,failures])
 	quit(1 if failures else 0)
