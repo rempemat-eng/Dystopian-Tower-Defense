@@ -258,7 +258,8 @@ func _kerb(m):
 # Armoured cable follows the back of the pipe rack. All branches reach
 # the cabinet from below. A second duct crosses the road to the lift pumps.
 const RISERS:=[14,13,8,7]
-const TRAY:=13.491
+const TRAY:=13.576
+const BRANCH:=Vector2(-6.365,-5.736)
 const DUCT:=-.421
 const TERMINALS:=[Vector3(-21.16,1.31,4.38),Vector3(-6.43,1.18,11.37),Vector3(5.299,.922,5.336)]
 
@@ -277,7 +278,9 @@ func _power(m):
 	# service poles at opposite ends or drape a lead through a returning load.
 	pipe(feet[2],feet[3],.068,CAST,8)
 	pipe(Vector3(MAIN[2][0].x,DUCT,TRAY),Vector3(MAIN[1][-1].x,DUCT,TRAY),.061,CAST,8)
-	for run in [Vector2(-27.18,MAIN[2][0].x),Vector2(MAIN[1][-1].x,feet[2].x)]:
+	# A second short sleeve drops below the southbound yard take-off.
+	pipe(Vector3(BRANCH.x,DUCT,TRAY),Vector3(BRANCH.y,DUCT,TRAY),.061,CAST,8)
+	for run in [Vector2(-27.18,MAIN[2][0].x),Vector2(MAIN[1][-1].x,BRANCH.x),Vector2(BRANCH.y,feet[2].x)]:
 		var first:=Vector3(run.x,.25,TRAY)
 		var last:=Vector3(run.y,.25,TRAY)
 		pipe(first,last,.046,CAST,7)
@@ -288,7 +291,7 @@ func _power(m):
 		for i in clamps:
 			var q:=first.lerp(last,(i+.47)/clamps)
 			if q.x< -21.09:pipe(q-Y*.331,q,.041,ZINC,6)
-			else:beam(q-Z*.223-Y*.078,q-Y*.052,.062,.052,ZINC)
+			else:beam(q-Z*.292-Y*.078,q-Y*.052,.062,.052,ZINC)
 			pipe(q-X*.039,q+X*.039,.069,BRASS if i%4==1 else ZINC,7)
 	# Separate service tails for the depot, workshop and pump starter.
 	for i in TERMINALS.size():

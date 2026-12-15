@@ -183,6 +183,12 @@ func _pass_feeder(map:Map,meter:PassMeter):
 			if a.distance_to(feet[2])<.08 and b.distance_to(feet[3])<.08 or b.distance_to(feet[2])<.08 and a.distance_to(feet[3])<.08:
 				crossing=true
 	check(crossing and Service.DUCT<-.35,"One continuous duct under the return from cabinet to cabinet")
+	# At the coast take-off the cable formerly cut through the pipe.
+	var crossings:=[]
+	for i in range(0,sub.verts.size(),3):
+		var hit=Geometry3D.segment_intersects_triangle(Vector3(-6.04,1.,Service.TRAY),Vector3(-6.04,-.7,Service.TRAY),sub.verts[i],sub.verts[i+1],sub.verts[i+2])
+		if hit!=null:crossings.append(hit.y)
+	check(crossings.size()>=2 and crossings.max()<-.35,"Cable passes under the coast take-off")
 	for terminal in Service.TERMINALS:
 		var seen:=false
 		for point in sub.verts:
