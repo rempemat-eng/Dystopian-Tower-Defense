@@ -12,6 +12,14 @@ const ICE:=Color("9cdbd9")
 const CHALK:=Color("e7e3d4")
 const SLATE:=Color("495153")
 const HIT_RADIUS:=42.
+const Cut=preload("res://src/maps/limekiln.gd")
+var _lettering:=Rect2()
+
+static func service_plate()->Rect2:
+	var c:=Map.screen(Cut.SWITCH+Vector2(Cut.PLATE_CENTER.x,Cut.PLATE_CENTER.z))-Map.lift(Cut.PLATE_CENTER.y)
+	var span:=Map.pixels()*Vector2(Cut.PLATE_X.x,Cut.PLATE_Z.z)-Map.lift(Cut.PLATE_Z.y)
+	return Rect2(c-span,span*2.).grow(3.)
+
 @onready var app=get_parent()
 # FX reserves these rectangles before placing optional HP and payout labels.
 var markers: Array[Rect2] = []
@@ -253,7 +261,7 @@ func _pin(group: int) -> Vector2:
 			# Keep an eye on a clear, still-present puff until another
 			# candidate is noticeably better. Avoid flicker at ties.
 			var score:float=_scores[i]+side-(.16 if at in _previous else 0.)
-			if score<cost and Rect2(4,54,1272,559).encloses(box) and not _blocked(box):
+			if score<cost and Rect2(4,54,1272,559).encloses(box) and not box.intersects(_lettering) and not _blocked(box):
 				best=at
 				cost=score
 			side+=.09
@@ -261,6 +269,7 @@ func _pin(group: int) -> Vector2:
 
 func _dust(clouds:Array):
 	if clouds.is_empty(): return
+	_lettering=service_plate()
 	var packed:bool=app.game.enemies.size()+app.game.wrecks.size()>=5
 	if packed: _keep_clear()
 	# Join intersecting deposits. One crossed sight marker per trail and a
@@ -300,7 +309,7 @@ func _dust(clouds:Array):
 		_screen[i]=p
 		_scores[i]=absf(t-.55)
 		if _groups[i] not in _leaders:_leaders.append(_groups[i])
-	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(),_indices,_points,_colours)
+	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(),_indices,_points,_colours,_uvs,PackedInt32Array(),PackedFloat32Array(),_flour.get_rid())
 	for trail in _leaders:
 		var at:=_pin(trail)
 		if not at.is_finite():continue
@@ -319,21 +328,34 @@ func _opacity(p:Vector2) -> float:
 	# Paint the deposit edges with less opacity where a vehicle is visible.
 	return cover*(1.-.49*smoothstep(1.,4.,weight))
 
-# Triangulate each facet once. One deposit is eleven puffs, each painted
-# from bottom to top, then the flecks of stone in front of that puff.
+# One native canvas batch for the whole trail. The sampler only sees
+# the chalk. No screen read, filtered world pass or transparent polygons
+# layered like flat stones. The last texel is solid for individual grit.
 const PUFFS:=11
-var _shadow:=PackedVector2Array([Vector2(-1,.12),Vector2(1,0),Vector2(.8,.97),Vector2(-.44,1.2),Vector2(-.93,.64)])
-var _chalk:=PackedVector2Array([Vector2(-1,.12),Vector2(-.67,-.68),Vector2(.2,-1),Vector2(.92,-.48),Vector2(1,.34),Vector2(.28,.86),Vector2(-.74,.63)])
-var _glint:=PackedVector2Array([Vector2(-.92,-.17),Vector2(-.67,-.68),Vector2(.2,-1),Vector2(.84,-.49),Vector2(.2,-.66)])
-var _chip:=PackedVector2Array([Vector2.ZERO,Vector2.RIGHT,Vector2.ONE,Vector2.DOWN])
+const QUAD:=[Vector2.ZERO,Vector2.RIGHT,Vector2.ONE,Vector2.DOWN]
+const GRAINS:=17
+const STRIDE:=(PUFFS+GRAINS)*4
+var _uvs:=PackedVector2Array()
+static var _flour:ImageTexture
+
+static func dust_ink()->Image:
+	var mask:=Image.create(128,128,false,Image.FORMAT_RGBA8)
+	for j in 128:
+		for i in 128:
+			var v:=(Vector2(i,j)-Vector2(63.5,63.5))/63.5
+			var grain:=sin(v.x*8.+sin(9.*v.y))*cos(7.*v.y+v.x*2.)
+			var r:=v.length()*(1.+.083*grain)
+			var thin:=1.-smoothstep(.04,.88,r)
+			mask.set_pixel(i,j,Color(1.,.98-.025*v.y,.93-.047*v.y,thin*(.86+.11*grain)))
+	mask.fill_rect(Rect2i(125,125,3,3),Color.WHITE)
+	return mask
+
 var _centers:=PackedVector2Array()
 var _groups:=PackedInt32Array()
 var _leaders:Array[int]=[]
 var _screen:=PackedVector2Array()
 var _scores:=PackedFloat32Array()
 var _overlap:=PackedFloat32Array()
-var _pattern:=PackedInt32Array()
-var _stride:=0
 var _indices:=PackedInt32Array()
 var _points:=PackedVector2Array()
 var _colours:=PackedColorArray()
@@ -341,56 +363,48 @@ var _colours:=PackedColorArray()
 func _prepare_deposits(count:int):
 	var old:=_centers.size()
 	if count==old:return
-	if _pattern.is_empty():
-		var faces:=[_shadow,_chalk,_glint,_chip,_chip]
-		var pieces:=[]
-		for face in faces:pieces.append(Geometry2D.triangulate_polygon(face))
-		for i in PUFFS:
-			for j in faces.size()-i%2:
-				for v in pieces[j]:_pattern.append(_stride+v)
-				_stride+=faces[j].size()
+	if not _flour:_flour=ImageTexture.create_from_image(dust_ink())
 	_centers.resize(count)
 	_groups.resize(count)
 	_screen.resize(count)
 	_scores.resize(count)
 	_overlap.resize(count)
-	_points.resize(count*_stride)
-	_colours.resize(count*_stride)
-	_indices.resize(count*_pattern.size())
-	for i in range(old,count):
-		for j in _pattern.size():
-			_indices[i*_pattern.size()+j]=i*_stride+_pattern[j]
+	_points.resize(count*STRIDE)
+	_colours.resize(count*STRIDE)
+	_uvs.resize(count*STRIDE)
+	_indices.resize(count*STRIDE*3/2)
+	for i in range(old*STRIDE,count*STRIDE,4):
+		var chalk:=i%STRIDE<PUFFS*4
+		for corner in 4:
+			_uvs[i+corner]=(QUAD[corner]*122.+Vector2(2.,2.))/128. if chalk else Vector2(126.,126.)/128.
+		for k in 6:
+			_indices[i*3/2+k]=i+[0,1,2,0,2,3][k]
 
-func _facet(offset:int,shape:PackedVector2Array,origin:Vector2,stretch:Vector2,paint:Color) -> int:
-	for corner in shape:
-		_points[offset]=origin+corner*stretch
-		_colours[offset]=paint
-		offset+=1
-	return offset
+func _print_at(offset:int,center:Vector2,span:Vector2,paint:Color):
+	var start:=center-span*.5
+	for k in 4:
+		_points[offset+k]=start+QUAD[k]*span
+		_colours[offset+k]=paint
 
 func _cloud(index:int,p:Vector2,t:float,weight:float):
-	# Seed in world space so pan and zoom carry the contour without shimmer.
 	var seed:=_centers[index].x*5.42+_centers[index].y*15.65
 	var radius:=Map.pixels()*Game.DUST_RADIUS
-	var strength:=.80*weight*(.42+.58*smoothstep(0,.12,t))*(1.-.74*smoothstep(.74,1.,t))
-	var swell:=.72+.28*smoothstep(0,.29,t)
+	var strength:=weight*(.34+.66*smoothstep(0,.12,t))*(1.-smoothstep(.73,1.,t))
+	var swell:=.71+.29*smoothstep(0,.29,t)
 	var drift:=Vector2(7,-11)*t
-	var shadow:=Color(SLATE,.19*strength)
-	var top:=Color(Color("ebe3ce"),.36*strength)
-	var offset:=index*_stride
+	var chip_at:=index*STRIDE+PUFFS*4
 	for i in PUFFS:
 		var dir:=Vector2.from_angle(seed+i*2.4+t*.53)
-		var reach:=.14+.14*(i%5)
-		var center:=(p+radius*dir*(reach*swell)+drift).round()
-		var r:=roundf((14+i%4*2.5)*swell)
-		var stretch:=Vector2(r,r*.8)
-		var paint:=Color(CHALK if i%3 else Color("bbbfb7"),(.23+.07*(i%3))*strength)
-		offset=_facet(offset,_shadow,center,stretch,shadow)
-		offset=_facet(offset,_chalk,center,stretch,paint)
-		offset=_facet(offset,_glint,center,stretch,top)
+		var center:=p+radius*dir*((.14+.14*(i%5))*swell)+drift
+		var span:=Vector2(1.,.64+.09*(i%3))*(49.+(i%4)*7.)*swell
+		var paint:=Color(CHALK if i%3 else Color("b3bebd"),(.30+.055*(i%3))*strength)
+		_print_at(index*STRIDE+i*4,center,span,paint)
 		var chip:=(p+radius*dir*(.72+.19*sin(seed+i+t*5))+drift).round()
-		offset=_facet(offset,_chip,chip,Vector2(2+i%3,2),Color(CHALK,.96*strength))
-		if i%2==0:offset=_facet(offset,_chip,chip+Vector2(4,-3),Vector2(2,2),Color(CHALK,.71*strength))
+		_print_at(chip_at,chip,Vector2(2+i%3,1.1),Color(CHALK,.68*strength))
+		chip_at+=4
+		if i%2==0:
+			_print_at(chip_at,chip+Vector2(4,-3),Vector2(1.,1.),Color(CHALK,.49*strength))
+			chip_at+=4
 
 func _blind(p:Vector2,compact:bool):
 	# Occupy the near edge, leaving the health bars above the trucks.
@@ -399,9 +413,9 @@ func _blind(p:Vector2,compact:bool):
 		draw_set_transform(p,0,Vector2(.76,.76))
 		p=Vector2.ZERO
 	var eye:=PackedVector2Array([p-Vector2(9,0),p-Vector2(3,5),p+Vector2(3,-5),p+Vector2(9,0),p+Vector2(3,5),p+Vector2(-3,5),p-Vector2(9,0)])
-	draw_circle(p,13,Color(INK,.9))
-	draw_polyline(eye,CHALK,2,true)
-	draw_circle(p,3,CHALK)
+	draw_polyline(eye,Color(INK,.92),4.5,true)
+	draw_polyline(eye,CHALK,1.4,true)
+	draw_circle(p,3,INK)
 	var slash:=Vector2(8,8)
 	draw_line(p-slash,p+slash,INK,5,true)
 	draw_line(p-slash,p+slash,Color("efac51"),2,true)

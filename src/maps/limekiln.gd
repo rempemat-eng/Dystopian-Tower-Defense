@@ -29,6 +29,12 @@ const START := Vector2(-3.84,-5.69)
 const SOFT_ZONES := [Vector2i(46,69),Vector2i(249,278),Vector2i(406,443)]
 const SPILL_SITES := [119,202,546]
 const Base=preload("res://src/maps/deadwater.gd")
+# The enamel service number and its projected keep-clear area share
+# exactly the same roof pitch and survey datum.
+const SWITCH:=Vector2(-18.11,-4.9)
+const PLATE_CENTER:=Vector3(-1.304,2.755,.635)
+const PLATE_X:=Vector3(.793,0.,0.)
+const PLATE_Z:=Vector3(0.,-.087,.298)*1.072
 const SCENERY=[
 	["kiln",Vector2(-19.35,.54),Vector2(2.06,1.37),0.],
 	["conveyor",Vector2(-24,.42),Vector2(2.65,.72),0.],
@@ -40,7 +46,7 @@ const SCENERY=[
 	["slaker",Vector2(22.37,-3.67),Vector2(3.6,1.56),0.],
 	["stack",Vector2(25.5,4.12),Vector2(3.12,1.57),0.],
 	["duct",Vector2(-21.12,7.16),Vector2(3.41,1.16),0.],
-	["head",Vector2(-18.11,-4.9),Vector2(3.36,1.71),0.],
+	["head",SWITCH,Vector2(3.36,1.71),0.],
 	["terrace",Vector2(6.73,-1.91),Vector2(3.69,1.38),0.],
 	["tailings",Vector2(-23.68,-4.35),Vector2(2.54,1.29),0.],
 	["office",Vector2(-7.26,-4.49),Vector2(1.32,.748),0.],

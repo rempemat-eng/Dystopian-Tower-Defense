@@ -178,6 +178,41 @@ func _haul_roads(map:MapDef):
 	for p in [Vector2(16.2,3.),Vector2(20.2,11.95),Vector2(-22.49,9.65),Vector2(-3.47,3.32)]:
 		_check(not map.buildable(p),"Keep water main, siding, filling and recovery access clear")
 
+func _bench_and_bars(q:Quarry,data:Array):
+	var map:=q.map
+	var verts:PackedVector3Array=data[Mesh.ARRAY_VERTEX]
+	var colors:PackedColorArray=data[Mesh.ARRAY_COLOR]
+	var ledge:Vector3=q.origins.terrace
+	var stone:=0
+	var metal:=0
+	for i in verts.size():
+		var p:=verts[i]-ledge
+		if p.y<.44 or absf(p.x)>2.65 or absf(p.z)>1.27:continue
+		# Rock vertices carry the bedding material tag. Nothing needs
+		# a post, rail or footing in the middle of this broken face.
+		if colors[i].a<.5:stone+=1
+		else:metal+=1
+	_check(stone>100 and metal==0,"Abandoned bench has no stray posts (%d non-rock vertices)"%metal)
+	for grade in 2:
+		var lane:=map.route(grade)
+		var i:=map.lengths(grade).bsearch(map.merge-Quarry.Scale.THROAT)
+		var along:Vector3=Quarry._at(lane[i+1]-lane[i-1]).normalized()
+		var across:=along.cross(Vector3.UP)
+		var bar:=Quarry._at(lane[i],.052)
+		var verge:=bar-along*.82+across*(1.46 if grade==0 else -1.46)
+		var floating:=0
+		for j in range(0,verts.size(),3):
+			var p:=verts[j]
+			if p.distance_squared_to(verge)>.25 or colors[j].a<.5 or p.y<.04 or p.y>.08:continue
+			var a:=verts[j+1]
+			var b:=verts[j+2]
+			# The small raised guide lights on the upper approach have
+			# supported 114 mm caps. A free-standing slat spans > 200 mm.
+			if p.distance_squared_to(a)<.04 and p.distance_squared_to(b)<.04:continue
+			if is_equal_approx(p.y,a.y) and is_equal_approx(p.y,b.y):floating+=1
+		_check(floating==0,"Grade %d has no unsupported plates above the shoulder"%grade)
+		_check(_paint(data,bar+across*.89,.067,Quarry.IVORY),"Real stop bar remains on grade %d"%grade)
+
 func _scale(data:Array,map:MapDef):
 	const Queue=Quarry.Scale
 	var i:=map.distances.bsearch(map.merge)
@@ -208,6 +243,7 @@ func _run():
 	var data:=rock.mesh.surface_get_arrays(0)
 	_scale(data,map)
 	_apron_joins(data,map)
+	_bench_and_bars(q,data)
 	for point in [Vector3(16.157,.006,12.14),Vector3(8.04,.006,13.72)]:
 		_check(_paint(data,point,.28,Quarry.VERDIGRIS),"Inspection cover below the rail crossing at "+str(point))
 	_check(_covers(rock.mesh,map),"A single unbroken lane on both grades and after the merge")

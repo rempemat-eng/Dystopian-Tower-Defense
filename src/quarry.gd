@@ -261,7 +261,7 @@ func _bench(p:Vector3,w:float,d:float,h:float,yaw:float):
 			_stone(foot+offset*.296+X*rng.randfn(0,.113),rng.randf_range(.091,.228),rng.randf_range(.172,.282))
 
 # An abandoned drill bench. Pale fresh breaks sit on a darker seam.
-# Offset successive courses to leave shelves and a way onto the bench.
+# The remnant is bare rock with no landing for a ladder or railing.
 func _terrace(ledge:Vector3):
 	var old:=rng.state
 	var courses:=[
@@ -280,16 +280,6 @@ func _terrace(ledge:Vector3):
 		var size:=rng.randf_range(.064,.304)
 		geology.stone(b,toe-UP*.066,size*1.4,size*.69,size*rng.randf_range(.7,1.48),
 			rng.randf_range(-.67,.572),IRON,slate,_pick([DUST,IVORY,TIN]))
-	# Handrail at the landing and a disused pair of rusty drill stems.
-	var foot:=ledge+Vector3(.51,1.82,.936)
-	for edge in [-1.,1.]:
-		var post:Vector3=foot+X*.274*edge
-		b.pipe(post-UP*.68,post+UP*.622,.033,RUST)
-		b.pipe(post+UP*.622,post+UP*.58-Z*.517,.028,amber)
-		b.pipe(post+UP*.58-Z*.517,post-Z*.517-UP*.118,.031,IRON)
-	for i in 2:
-		var base:=ledge+Vector3(-2.04+.423*i,.55,-.421)
-		b.pipe(base,base+UP*1.27+X*(i*.127-.071),.064,PLATE)
 	rng.state=old
 
 func _faces():
@@ -435,7 +425,8 @@ func _apron(at:Vector3,outward:Vector3,approach:bool):
 	b.line(lip-across*.972,lip+across*.972,.052,INK)
 
 func _bridge(i:int):
-	# Both stop lines use swept distances, not fixed sample indices.
+	# Paint only the stop lines here. The real Spillway grates sit on the
+	# carriageway at the valve stations and are drawn by soft_ground.gd.
 	var seam:=_at(map.road[i],.045)
 	for grade in 2:
 		var path:=map.route(grade)
@@ -446,12 +437,6 @@ func _bridge(i:int):
 		b.line(bar-edge*.89,bar+edge*.89,.12,IVORY)
 		for s:float in [-1.,1.]:
 			b.line(bar+edge*.18*s-t*.117,bar+edge*.82*s-t*.117,.06,amber)
-		var vent:=bar-t*.82+edge*(1.46 if grade==0 else -1.46)
-		# Embedded baghouse louvres, flush with the shoulder.
-		b.line(vent-t*.345,vent+t*.345,.439,IRON)
-		for j in 5:
-			var louvre:=vent+t*(j-2)*.13+UP*.01
-			b.line(louvre-edge*.183,louvre+edge*.183,.045,TIN)
 	var d:=_at(map.road[i+26]-map.road[i]).normalized()
 	var n:=d.cross(UP)
 	var p:=seam+d*Scale.SCALE_ENTRY
@@ -982,8 +967,8 @@ func _switch_house(p:Vector3) -> void:
 		var pane:=rooflight-UP*.021+X*(i-1.5)*.331
 		Shop._face(b,pane,X*.146,-slope*.912,Color("465862"))
 		Shop._face(b,pane+UP*.012-slope*.412,X*.143,-slope*.247,Color("a6b9b6"))
-	var roof_sign:=ridge-X*.934+Z*.828-UP*.143
-	Shop._face(b,roof_sign,X*.793,-slope*1.072,REPAIR)
+	var roof_sign:Vector3=p+MapDef.MAPS[1].PLATE_CENTER
+	Shop._face(b,roof_sign,MapDef.MAPS[1].PLATE_X,-MapDef.MAPS[1].PLATE_Z,REPAIR)
 	Shop._stamp(b,roof_sign+UP*.013,X*.609,-slope*.699,"L K  02")
 	_railings(p+Vector3(-.674,1.245,1.325),p+Vector3(1.635,1.245,1.325),4,.48)
 	Shop._rib(b,p+Vector3(.611,.516,1.212),X*.842,UP*.502,COLD,14)
