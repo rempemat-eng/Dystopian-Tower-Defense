@@ -8,14 +8,18 @@ func build():
 	var black:=Color("322624")
 	pipe(aft-Z*.66,aft+Z*.66,.069,STEEL)
 	pipe(aft-Z*.166,aft+Z*.166,.139,IRON)
+	var first:=p.verts.size()
 	_rim(fork)
+	joint(first,"wheel",fork,.448)
 	for side:float in S:
 		var d:=Z*side
 		wheel(aft+d*.4,.52,.43,side,copper)
+		first=p.verts.size()
 		for i in 15:
 			var a:=PI*2*i/15.
 			var end:=fork+Vector3(cos(a),sin(a),0.)*.368
 			pipe(fork+d*.048,end+d*.036,.007,BRIGHT,5)
+		joint(first,"wheel",fork,.448)
 		var run:=fork+d*.095
 		var head:=Vector3(-.466,1.082,side*.107)
 		var saddle:=Vector3(.265,.83,side*.139)

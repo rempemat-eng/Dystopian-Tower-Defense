@@ -1,0 +1,249 @@
+extends RefCounted
+## The Dry Road proving shift. The ordinary campaign never loads this book.
+const Drawbar=preload("res://src/trial_drawbar.gd")
+const MapDef=preload("res://src/map.gd")
+const SHADE=preload("res://src/trial_enamel.gdshader")
+const SURFACE=preload("res://art/surface.png")
+const BOOK="res://art/trial_fleet.res"
+const FACE=Basis(Vector3.UP,PI)
+const SEAT=.041
+static var _stock:Dictionary
+
+static func make(job:String,load_id:=-1)->Drive:
+	if _stock.is_empty():_stock=load(BOOK).get_meta("fleet")
+	var data:Dictionary=_stock[job]
+	var drive:=Drive.new()
+	drive.name="Trial_"+job
+	drive.job=job
+	drive.load_id=load_id
+	drive.unit=data.length/data.bounds.size.x
+	for k in data.parts.size():
+		if load_id>=0 and k!=load_id:continue
+		var bed:=Bed.new()
+		bed.assemble(data.parts[k])
+		drive.add_child(bed)
+		drive.beds.append(bed)
+	return drive
+
+# Vertices stay in workshop space. Parts rotate around their own centres,
+# retaining the original grain, edge coordinates and baked cavity shading.
+class Joint extends MeshInstance3D:
+	var pivot:Vector3
+	var axis:Vector3
+	var radius:float
+	var steer:bool
+	var kind:String
+
+	func swing(spin:Basis):
+		transform=Transform3D(spin,pivot-spin*pivot)
+
+class Bed extends Node3D:
+	var paint:=MeshInstance3D.new()
+	var enamel:=ShaderMaterial.new()
+	var joints:Array[Joint]=[]
+	var contact:MeshInstance3D
+	var limits:AABB
+	var profile:PackedVector2Array
+	var low:=false
+	var strike:=-1.
+	var wear:=-1.
+
+	func assemble(data:Dictionary):
+		limits=data.bounds
+		profile=data.profile
+		enamel.shader=SHADE
+		enamel.set_shader_parameter("surface",SURFACE)
+		paint.mesh=data.skin
+		paint.material_override=enamel
+		paint.name="Paint"
+		add_child(paint)
+		for part in data.joints:
+			var j:=Joint.new()
+			j.kind=part.kind
+			j.pivot=part.at
+			j.axis=part.axis
+			j.radius=part.radius
+			j.steer=part.steer
+			j.mesh=part.mesh
+			j.material_override=enamel
+			add_child(j)
+			joints.append(j)
+
+	func finish(quality:int,impact:float,damage:float):
+		if low!=(quality==0):
+			low=quality==0
+			enamel.set_shader_parameter("low",low)
+		if strike!=impact:
+			strike=impact
+			enamel.set_shader_parameter("strike",strike)
+		if wear!=damage:
+			wear=damage
+			enamel.set_shader_parameter("damage",wear)
+
+	func mark(pose:Transform3D,depth:float,show_contact:bool):
+		if not contact:return
+		contact.visible=show_contact
+		if not show_contact:return
+		var center:=pose*limits.get_center()
+		center.y=depth
+		var axes:=pose.basis.orthonormalized().scaled_local(
+			Vector3(limits.size.x*.542,1.,limits.size.z*.588)*pose.basis.x.length())
+		contact.transform=Transform3D(axes,center)
+
+	# Find the lowest part of the actual body as the tank tips over.
+	# The rolled silhouette can have a different support at every angle.
+	func rolled(roll:float,unit:float)->Transform3D:
+		var v:=Vector2.from_angle(roll)
+		var floor_y:=INF
+		var inner:=INF
+		var outer:=-INF
+		for p in profile:
+			floor_y=minf(floor_y,p.x*v.x-p.y*v.y)
+			var crosswise:=p.x*v.y+p.y*v.x
+			inner=minf(inner,crosswise)
+			outer=maxf(outer,crosswise)
+		var b:=FACE*Basis(Vector3.RIGHT,roll)
+		return Transform3D(b.scaled(Vector3.ONE*unit),
+			Vector3(limits.get_center().x,-floor_y,(inner+outer)*.5)*unit)
+
+class Drive extends Node3D:
+	var beds:Array[Bed]=[]
+	var job:String
+	var load_id:=-1 # -1 live, 0 Bowser wreck, 1 or 2 dropped tank
+	var unit:float
+	var bar:Drawbar
+	var last:=INF
+	var heading:=0.
+	var steer:=0.
+	var travel:=0.
+	var dip:=0.
+	var speed:=-1.
+	var submerged:=0.
+	var born:=-INF
+	var release_offset:=Transform3D.IDENTITY
+	var prior_hp:=-1.
+	var struck:=-INF
+
+	func shadows(source:MeshInstance3D):
+		for k in beds.size():
+			var copy:=source if k==0 else source.duplicate() as MeshInstance3D
+			beds[k].contact=copy
+			add_child(copy)
+
+	func _rolling(e:Dictionary,dt:float):
+		var distance:float=e.distance
+		var angle:float=e.angle
+		if dt>0. and is_finite(last):
+			var run:=distance-last
+			var now:=clampf(run/dt,0.,1.85*e.speed)
+			var aim:=0.
+			if run>.0001:
+				aim=atan2(e.length*.53*angle_difference(angle,heading),run)
+			steer=lerpf(steer,clampf(aim,-.238,.238),1.-exp(-dt*15.))
+			travel=lerpf(travel,smoothstep(.05,e.speed,now),1.-exp(-dt*12.))
+			if speed>=0.:dip=clampf(dip+(speed-now)*.012,-.017,.037)*exp(-dt*8.)
+			speed=now
+		if dt>0. or not is_finite(last):
+			last=distance
+			heading=angle
+
+	func _wheels(bed:Bed,e:Dictionary,distance:float,time:float,steering:float):
+		for joint in bed.joints:
+			match joint.kind:
+				"wheel","roller":
+					var turn:=Basis(Vector3.BACK,fposmod(distance/(unit*joint.radius),TAU))
+					if joint.steer:turn=Basis(Vector3.UP,steering)*turn
+					joint.swing(turn)
+				"drill":
+					joint.swing(Basis(joint.axis,fposmod(distance*5.2+submerged*TAU,TAU)))
+				"shoe":
+					joint.transform=Transform3D(Basis.IDENTITY,Vector3.RIGHT*.087*smoothstep(0.,1.,e.get("compression",0.)))
+				"flag":
+					var lift:=smoothstep(0.,.22,e.get("flag",0.))
+					joint.swing(Basis(Vector3.BACK,.56*lift)*Basis(Vector3.UP,sin(time*7.)*(.053+.18*lift)))
+				"hook":
+					var paying:bool=e.get("hook",-1)>=0
+					var taut:bool=e.get("tow",-1)>=0
+					var bow:float=.39 if paying else .66 if taut else .051*travel*sin(time*3.4)
+					joint.swing(Basis(Vector3.BACK,bow)*Basis(Vector3.RIGHT,steering*.31))
+
+	func _train(map:MapDef,e:Dictionary,clock:float,quality:int,flash:float):
+		if not bar:bar=Drawbar.new(map.route(e.get("grade",0)))
+		var frames:=bar.follow(e.distance)
+		var inverse:=get_parent_node_3d().transform.affine_inverse()
+		for k in 3:
+			var bed:=beds[k]
+			bed.visible=k<=e.tanks and frames.size()==3
+			bed.contact.visible=bed.visible
+			if not bed.visible:continue
+			bed.transform=inverse*frames[k]
+			var target:bool=k==e.tanks
+			var health:float=float(e.hp)/maxf(1.,e.max_hp) if not k else 1.
+			if k and target:health=float(e.tank_hp)/maxf(1.,e.tank_max)
+			bed.finish(quality,flash if target else 0.,clampf(1.-health,0.,1.))
+			bed.mark(bed.transform,.028,true)
+			# Track steering at the joint in front of each independently
+			# turning bed, including the tangent before the gate.
+			var i:=bar.chain.bsearch(bar.station[k])
+			var course:=bar.road[i-1].angle_to_point(bar.road[i])
+			var axis:=bar.point[k+1].angle_to_point(bar.point[k])
+			_wheels(bed,e,bar.station[k],clock,clampf(angle_difference(course,axis),-.32,.32))
+
+	func advance(map:MapDef,e:Dictionary,clock:float,dt:float,quality:int,hit:float,joining:bool):
+		var parent:=get_parent_node_3d()
+		var point:=MapDef.anchor(e)
+		var floor_y:=SEAT+float(e.get("height",0.))+float(e.get("axle_rise",0.))
+		parent.transform=Transform3D(Basis(Vector3.UP,-e.angle)*Basis(Vector3.BACK,e.get("incline",0.)),
+			Vector3(point.x,floor_y,point.y))
+		var bed:=beds[0]
+		if load_id>=0:
+			if not is_finite(born):
+				born=clock-(.54 if joining else 0.)
+				if not joining and load_id>0 and e.has("release_station"):
+					# On a turn the hitch chord and road tangent differ.
+					# Start exactly on the rolling bed before settling onto
+					# the road centreline or moving with the recovery cable.
+					var trace:=Drawbar.new(map.route(e.get("grade",0)))
+					var pose:=trace.follow(e.release_station)
+					if pose.size()>load_id:
+						release_offset=parent.transform.affine_inverse()*pose[load_id]*bed.rolled(0.,unit).affine_inverse()
+			var tipped:=smoothstep(0.,.42,clock-born)
+			var drag:=smoothstep(.0,.9,absf(e.get("weave",0.)))
+			bed.transform=bed.rolled((1.39+.17*drag)*tipped,unit)
+			if load_id>0 and tipped<1.:
+				bed.transform=release_offset.interpolate_with(Transform3D.IDENTITY,tipped)*bed.transform
+			bed.mark(bed.transform,.028,true)
+			bed.finish(quality,0.,tipped)
+			return
+		var hp:float=e.hp+e.get("tank_hp",0)
+		if prior_hp>=0 and hp<prior_hp:struck=clock
+		prior_hp=hp
+		struck=maxf(hit,struck)
+		var flash:=1.-smoothstep(.014,.105,clock-struck)
+		if job=="train":
+			_train(map,e,clock,quality,flash)
+			return
+		_rolling(e,dt)
+		var origin:=bed.limits.get_center()
+		origin.y=bed.limits.position.y
+		var scale_basis:=FACE.scaled(Vector3.ONE*unit)
+		bed.transform=Transform3D(scale_basis,-(scale_basis*origin))
+		var buried:bool=e.get("gallery",e.get("burrowed",false))
+		if job=="auger":
+			submerged=move_toward(submerged,1. if buried else 0.,dt*5.)
+			parent.position.y-=.85*smoothstep(0.,1.,submerged)
+			bed.visible=submerged<1.
+		bed.mark(bed.transform,.028,not buried)
+		bed.finish(quality,flash,clampf(1.-float(e.hp)/maxf(1.,e.max_hp),0.,1.))
+		_wheels(bed,e,e.distance,clock,steer)
+		# The body springs pivot over the suspension. The tyre contact
+		# and the tow point stay on the surveyed road.
+		var wobble:float=sin(e.distance*5.7+e.id*1.77)*.009*travel
+		var lean:=steer*(.52 if job=="runner" else -.147)*travel
+		var tilt:=Basis(Vector3.RIGHT,lean)*Basis(Vector3.BACK,dip+wobble-flash*.015)
+		var axle:=origin+Vector3.UP*bed.limits.size.y*.21
+		var transfer:=Transform3D(tilt,axle-tilt*axle)
+		bed.paint.transform=transfer
+		for joint in bed.joints:
+			if joint.kind not in ["wheel","roller"]:
+				joint.transform=transfer*joint.transform

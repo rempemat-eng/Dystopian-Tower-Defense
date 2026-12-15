@@ -16,6 +16,12 @@ const TEAL=Color("4f8581")
 const IVORY=Color("d7c8a8")
 const GLASS=Color("202b2c")
 var p:=P.new()
+# Mark rigid groups without changing the cast vertex order. The stock
+# importer uses these half-open intervals to split the baked triangles.
+var joints:Array[Dictionary]=[]
+func joint(start:int,kind:String,at:Vector3,r:=0.,axis:=Z):
+	joints.append({"start":start,"end":p.verts.size(),"kind":kind,"at":at,"radius":r,"axis":axis})
+
 func build():pass
 
 func box(center:Vector3,size:Vector3,paint:Color,bevel:=.016):
@@ -77,6 +83,7 @@ func hose(points:Array,radius:float,color:Color):
 		pipe(points[i-1]-v,points[i]+v,radius,color,9)
 
 func wheel(center:Vector3,radius:float,width:float,side:float,rimcolor:Color,big_treads:=true):
+	var first:=p.verts.size()
 	var r:=radius
 	var d:=Z*side
 	var cap:=center+d*width*.5
@@ -113,6 +120,8 @@ func wheel(center:Vector3,radius:float,width:float,side:float,rimcolor:Color,big
 		var v:=Vector3(cos(angle),sin(angle),0.)*r
 		pipe(cap+v*.31,cap+v*.31+d*.065*r,.046*r,INK,8)
 		pipe(cap+v*.195,cap+v*.195+d*.089*r,.023*r,BRIGHT,6)
+
+	joint(first,"wheel",center,radius)
 
 func tally(center:Vector3,width:float,height:float,side:=1.):
 	for j in 3:

@@ -270,6 +270,7 @@ func _au_tracks(side:float):
 		pipe(pin+w*.065,pin+w*.079,.03,AU_RAIL if i%4 else RUST,7)
 
 func _au_roller(o:Vector3,w:Vector3,r:float,drive:bool):
+	var wheel_at:=p.verts.size()
 	var edge:=o+w*(.181 if drive else .135)
 	pipe(o-w*.178,edge,r,INK,25)
 	var paint:=AU_CLAY if drive else IRON
@@ -285,6 +286,8 @@ func _au_roller(o:Vector3,w:Vector3,r:float,drive:bool):
 		pipe(bolt,bolt+w*.005,.043,AU_OIL,9)
 		_au_spot(edge+w*.05+spoke*.304,w,.013,AU_RAIL)
 		_au_spot(edge+w*.024+spoke*.849,w,.012,STEEL)
+
+	joint(wheel_at,"roller",o,r)
 
 func _au_front():
 	# Two narrow windscreens under a bent inspection visor.
@@ -340,6 +343,7 @@ func _au_drill():
 		_au_spot(root+d*.548-axis*.017,axis,.033,STEEL)
 	# Close-wound spire. The tip and leading edges are polished, while the
 	# receding faces and shaft keep the dark colour of oil mixed with fines.
+	var first:=p.verts.size()
 	var knee:=root+axis*.067
 	var length:=1.826
 	for j in 7:
@@ -378,6 +382,8 @@ func _au_drill():
 		last=row
 		last_n=ns
 	pipe(knee+axis*1.691,knee+axis*1.934,.055,AU_RAIL,13,.003)
+
+	joint(first,"drill",root,0.,axis)
 
 func _au_motor():
 	# Radiator exposed in front of the old grille. The feed pipes arc past it

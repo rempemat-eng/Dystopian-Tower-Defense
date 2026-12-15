@@ -4,6 +4,7 @@ extends SubViewport
 const Map = preload("res://src/map.gd")
 const Fittings = preload("res://src/fittings.gd")
 const Exchange = preload("res://src/exchange_rigs.gd")
+const Trial=preload("res://src/trial_fleet.gd")
 const Final = preload("res://src/final_rigs.gd")
 const Kiln = preload("res://src/kiln_rigs.gd")
 const Regulars=preload("res://src/regulars.gd")
@@ -85,6 +86,7 @@ class Rig extends Node3D:
 	var struck := -INF
 	var submerged := 0.0
 	var running:Regulars.Running
+	var trial:Trial.Drive
 	var truck:Fleet.Drive
 	var racer:Buggy
 	var tipper:Kiln.Tipper
@@ -550,6 +552,7 @@ func animate(event: Dictionary, time: float) -> void:
 # The longitudinal envelope must still fit bumper-to-bumper traffic.
 # Local X follows the road. The fan and overturned tanks keep their scale.
 func _size(rig:Rig,key:int):
+	if rig.trial:return # Cast dimensions are also the turning envelope.
 	if key<0:
 		rig.scale=Vector3.ONE*Map.tower_scale(_zoom)
 		if rig.verge:
@@ -828,10 +831,30 @@ static func _ride(rig:Rig,e:Dictionary,dt:float,impact:float,phase:float)->Vecto
 		return Vector3(.02*roll,.021+.003*chatter,clampf(pitch*.61,-.017,.019))
 	return Vector3(.038*roll,.009+.006*chatter,clampf(pitch,-.031,.032))
 
+# Keep trial contacts and joints with their respective bed. Towed tanks
+# use the same mesh and stock length as the body released on the road.
+func _proving_rig(map:Map,e:Dictionary,key:int,time:float,dt:float,joining:bool):
+	var rig:Rig=instances.get(key)
+	var bed:int=e.get("tank",0) if key>=(1<<32) else -1
+	if rig and (not rig.trial or rig.trial.job!=e.trial or rig.trial.load_id!=bed):
+		rig.hide()
+		rig.queue_free()
+		rig=null
+	if not rig:
+		rig=Rig.new()
+		rig.trial=Trial.make(e.trial,bed)
+		rig.trial.shadows(_shadow_mesh())
+		rig.add_child(rig.trial)
+		rig.head=rig.trial.beds[0].paint
+		world.add_child(rig)
+		instances[key]=rig
+	rig.seen=_frame
+	rig.trial.advance(map,e,time,dt,_quality,_hits.get(key,-INF),joining)
+
 func _vehicle(e: Dictionary, time: float, dt: float) -> void:
 	var rig: Rig = instances.get(e.id)
 	# A completed recovery changes chassis but keeps the simulation ID.
-	if rig and rig.flatbed and e.type!="flatbed":
+	if rig and (rig.trial or (rig.flatbed and e.type!="flatbed")):
 		rig.hide()
 		rig.queue_free()
 		rig=null
@@ -1045,9 +1068,13 @@ func sync(game: Game,time: float) -> void:
 	for t in game.towers:
 		_tower(game,t,time,dt,joining)
 	for e in game.enemies:
-		_vehicle(e,time,dt)
+		if e.get("trial","")!="":_proving_rig(game.map,e,e.id,time,dt,joining)
+		else:_vehicle(e,time,dt)
 	for w in game.wrecks:
 		var key: int = (1 << 32) + w.id
+		if w.get("trial","")!="":
+			_proving_rig(game.map,w,key,time,dt,joining)
+			continue
 		var wreck: Rig = instances.get(key)
 		if not wreck:
 			wreck = _attach(key,"hauler")

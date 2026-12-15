@@ -319,6 +319,7 @@ func _chief_badge():
 	pipe(top,top+Y*.033,.019,NICKEL)
 	var last:=top-Y*.039
 	var low:=last-Y*.389
+	var cloth:=p.verts.size()
 	for i in 6:
 		var k:float=(i+1.)/6.
 		var hi:=top+Vector3(.922*k,-.038-.127*k+.049*sin(k*5.),.084*sin(k*9.))
@@ -326,3 +327,4 @@ func _chief_badge():
 		p.quad(last,hi,lo,low,Color("b64e2f") if i!=3 else STRAW)
 		last=hi
 		low=lo
+	joint(cloth,"flag",top)

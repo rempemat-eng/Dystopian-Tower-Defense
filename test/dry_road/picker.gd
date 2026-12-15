@@ -406,6 +406,7 @@ func _pk_derrick():
 		_pk_chain(foot.lerp(lower,.646),crown+X*.019+v*.045,.858,28)
 	var block:=crown+X*.16-Y*1.623
 	pipe(crown-Z*.127,crown+Z*.127,.183,IRON,24)
+	var tackle:=p.verts.size()
 	for side:float in S:
 		var v:Vector3=Z*side
 		_pk_chain(crown+X*.178+v*.061,block+v*.099,.013,16,true)
@@ -424,3 +425,4 @@ func _pk_derrick():
 		var q:=hook+Vector3(.082-.199*cos(angle),-.273+.206*cos(angle+1.565),0)
 		pipe(prev,q,.095-maxf(0.,(k-10)*.011),BRIGHT,11)
 		prev=q
+	joint(tackle,"hook",crown+X*.178)
