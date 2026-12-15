@@ -1,0 +1,10 @@
+Dustline 1.4-dev    /    Main 06 frame test
+Linux  13    /    x86_64    /    Godot 4.7.2-stable (official)
+CPU  Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz
+GPU  llvmpipe (LLVM 19.1.7, 256 bits)
+Compatibility  opengl3    /    window 1280 x 720    /    world 1280 x 720
+FPS cap 60    /    VSync off    /    auto off    /    High shadows on
+Low Tide Works    /    wave 10    /    15 to 75 s    /    Standard tilt    /    Fit
+Low    7707.06 ms average    10529.07 ms worst    0.1 FPS    8 frames in 61.656 s
+Medium    6842.16 ms average    15840.19 ms worst    0.1 FPS    11 frames in 75.264 s
+High    8475.56 ms average    11557.43 ms worst    0.1 FPS    8 frames in 67.805 s
