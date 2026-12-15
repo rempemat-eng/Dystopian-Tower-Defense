@@ -53,6 +53,7 @@ run_suite test/profile_rules_test.gd
 run_suite test/map_test.gd
 run_suite test/layout_test.gd
 run_suite test/site_clearance_test.gd
+run_suite test/placement_overlap_test.gd
 run_suite test/site_survey_test.gd
 run_suite test/induction_sites_test.gd
 run_suite test/clearance_visual_test.gd
@@ -94,8 +95,11 @@ run_suite test/exchange_rigs_test.gd
 run_suite test/salt_lesson_test.gd
 run_suite test/terrain_test.gd
 run_suite test/quarry_test.gd
+run_suite test/quarry_overlap_test.gd
 run_suite test/salt_art_test.gd
+run_suite test/salt_overlap_test.gd
 run_suite test/coast_art_test.gd
+run_suite test/coast_overlap_test.gd
 run_suite test/tide_signs_test.gd
 run_suite test/tide_test.gd
 run_suite test/coast_lesson_test.gd
@@ -135,10 +139,12 @@ echo 'Startup passed'
 if [[ "${INLAND:-0}" == 1 ]]; then
     run_suite test/frontier/desk_test.gd
     run_suite test/frontier/contracts_test.gd
+    run_suite test/frontier/canal/yard_clearance_test.gd
     run_suite test/frontier/dock/check.gd
     run_suite test/frontier/dock/gear_test.gd
     run_suite test/frontier/thaw/check.gd
     run_suite test/frontier/thaw/inspection.gd
+    run_suite test/frontier/winter_clearance_test.gd
     run_godot -s test/frontier/canal/gauge.gd
     grep -E '^Ropewalk gauge: 0 failed$' "$log"
     run_suite test/frontier/return/rules_test.gd
