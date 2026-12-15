@@ -102,7 +102,9 @@ func desert(branch:int):
 	a.jammed=true
 	for tick in 8:g.rules.step(g)
 	check(a.damage==4 and b.damage==2 and a.unfolded,"One unfolded spare skin per stop")
+	check(not g.rules.can_target(g,g.tower_at(1),a) and g.rules.can_target(g,{"type":"sight"},a),"Raised skins screen Ratchets only")
 	stroke(g,t,a,6)
+	check(g.rules.can_target(g,g.tower_at(1),a),"Clear shot after bleeding")
 	g.rules.step(g)
 	check(a.damage==1 and a.purged and not a.unfolded,"Cannot refill under load")
 	check(b.purged==(branch==0) and not c.purged,"Twin yoke takes one extra")
@@ -139,12 +141,12 @@ func ice(branch:int):
 	g.rules.step(g)
 	check(sled.speed==7.2,"Both returns vent")
 	stroke(g,t,sled,5)
-	check(not g.rules.fogged(sled) and sled.gritted and sled.speed==Duty.NEW.grit.speed,"Cleated brake through steam")
+	check(not g.rules.fogged(sled) and sled.gritted and sled.speed==3.63,"Cleated brake through steam")
 	if branch==0:check(rear.drag<1. and front.drag==1.,"Chute catches only following traffic")
 	else:check(rear.rinse==2. and front.rinse==2. and rear.drag==1.,"Hot sand clears neighbours")
 	sled.rinse=0.
 	g.rules.step(g)
-	check(sled.speed==Duty.NEW.grit.speed,"Skis cannot refit after steam returns")
+	check(sled.speed==3.63,"Skis cannot refit after steam returns")
 
 func lift(branch:int):
 	var g:=setup("dock",branch)
@@ -172,7 +174,10 @@ func lift(branch:int):
 	passenger.grade=0
 	passenger.distance=g.map.merge
 	g.rules.after_move(g)
-	check(not passenger.shielded,"Cover ends at the merge")
+	check(passenger.shielded,"Cover stays through merge")
+	passenger.distance=g.map.merge+Duty.Harbour.LAST_BEND
+	g.rules.after_move(g)
+	check(not passenger.shielded,"Cover ends at last bend")
 
 func _initialize():
 	for site in Order.PLAN:books(site)

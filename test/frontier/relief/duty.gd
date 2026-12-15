@@ -10,8 +10,8 @@ const LEGEND:={
 const NEW:={
 	"decant":{"type":"bladder","name":"Skin cart","speed":3.71,"length":1.52,"reward":5,
 		"hp":82,"damage":2,"purged":false,"unfolded":false},
-	"grit":{"type":"sled","name":"Ice runner","speed":4.39,"length":1.22,"reward":6,
-		"hp":69,"damage":2,"gritted":false},
+	"grit":{"type":"sled","name":"Ice runner","speed":5.42,"length":1.22,"reward":6,
+		"hp":78,"damage":2,"gritted":false},
 	"capstan":{"type":"raft","name":"Pontoon van","speed":3.26,"length":1.67,"reward":8,
 		"hp":127,"damage":3,"moored":false,"shielded":false}}
 # n = local body. Capital N enters on the freight court at the mill,
@@ -34,20 +34,20 @@ const BOOK:={
 		["Scrap the pontoons",2.54,.84,2.4,"Nhbr NLhs NWrb hrNN hLhr Nbh"]],
 	"thaw":[
 		["Cross the return",1.19,1.15,2.6,"nnr hnn vnr nrb"],
-		["Pond ice",1.52,1.05,2.45,"rvnn hnr nhs nnn hn"],
+		["Pond ice",1.38,1.05,2.45,"rvnn hnr nhs nnn hn"],
 		["Skating blind",1.84,.86,2.3,"nvh nnn bhns vrbn hnn"],
-		["Last cold charge",2.03,.81,2.55,"nvbhn nrhn hBvn nnnrh hnvbr"]]}
+		["Last cold charge",1.96,.81,2.55,"nvbhn nrhn hBvn nnnrh hnvbr"]]}
 const LESSONS:={
-	"canal":["Tight queues let Skin carts unfold. Put a Stand scale before the lock to keep their draw at one.",
+	"canal":["One jam unfolds the skins over the driver. Ratchets lose sight. Put a Stand scale before the lock.",
 		"Slip the trolley off a tractor first. The scale can still drain carts after the crossing.",
 		"Two skins together? Twin yoke catches a second in reach. A long queue gives it time.",
 		"Save the wash for the Lock dredger. The Stand scale has no hold on it."],
-	"mill":["A Skin cart takes 2 water, or 4 after a jam. A Stand scale cuts that to 1.",
+	"mill":["A jam doubles a cart’s draw to 4 and blinds Ratchets. A Stand scale cuts it to 1.",
 		"Both courts carry skins. Put the scale on their side of a blind or open it with F.",
 		"Keep a Bowser close to the skins. A Cross feed can close one of its tanks.",
 		"Expose the Felt press before it picks up armour. Your scale only catches carts."],
 	"dock":["Incoming Pontoon vans raise side plates on the lift. Install a Mooring post at the cradle.",
-		"An unmoored hull screens direct fire up to the merge. Stovepipe can still reach it.",
+		"Raised hulls screen direct fire until the last bend. Stovepipe can still reach it.",
 		"Twin bitts holds a moored van on the lift. Keep your manual brake for the workshop.",
 		"Brake the Floating workshop mid-descent. Keep a damage crew beyond the merge."],
 	"thaw":["Ice runners skate in steam. A Gritter can reach through it and stop their sprint.",
@@ -55,13 +55,13 @@ const LESSONS:={
 		"Catch a runner near a repair van. Hot sand exposes its neighbours too.",
 		"Save a wash for the boiler. The Gritter only catches sleds."]}
 const DESERT:={
-	"Skin cart":"Takes 2 water. One stop in a queue lets the driver unfold spare skins and take 4.",
+	"Skin cart":"A jam unfolds skins over the driver. Takes 4 instead of 2. Ratchets lose sight.",
 	"Stand scale":"Cuts a cart to 1 water for good. Twin yoke takes a second cart in reach.",
 	"Cross feed":"Drains a Bowser within 4 m of the cart. Each Bowser loses one capacity at most."}
 const CARDS:={
 	"canal":DESERT,"mill":DESERT,
 	"dock":{
-		"Pontoon van":"Takes 3 diesel. Raised sides block direct targeting from lift entry to the merge.",
+		"Pontoon van":"Takes 3 diesel. Sides block direct targeting from the lift to the last bend.",
 		"Mooring post":"Fold a hull down and brake the van. Twin bitts holds it on the lift.",
 		"Barrel sling":"Sell each set of floats for 7 scrap and cut the van’s draw to 2."},
 	"thaw":{
@@ -143,7 +143,7 @@ class Extra:
 						break
 			"grit":
 				e.gritted=true
-				e.speed=NEW.grit.speed
+				e.speed=3.63
 				g._slow(e,.42,3. if fast else 1.73,t)
 				e.rinse=maxf(e.get("rinse",0.),3. if fast else 2.)
 				if top and fast:
@@ -170,6 +170,7 @@ class Extra:
 	static func stroke(g,t:Dictionary,e:Dictionary):
 		if not g._valid(t,e):return
 		treat(g,t,e)
+		if t.type=="repeater" and e.get("unfolded",false):return false
 		if t.type=="decant" and t.level==3 and t.branch==0:
 			for cab in g.enemies:
 				if g._valid(t,cab):
@@ -190,6 +191,7 @@ class Lock extends "res://test/frontier/canal/rules.gd":
 	func tower_stats(key:String,level:int,branch:int)->Dictionary:
 		return Extra.stats(key,level,branch) if key=="decant" else super.tower_stats(key,level,branch)
 	func can_target(g,t:Dictionary,e:Dictionary)->bool:
+		if t.type=="repeater" and e.get("unfolded",false):return false
 		if t.type=="decant":return e.type=="bladder" and not e.purged
 		return super.can_target(g,t,e)
 	func fire(g,t:Dictionary,e:Dictionary)->void:
@@ -205,6 +207,7 @@ class Paper extends "res://test/frontier/mill/shutters.gd":
 	func tower_stats(key:String,level:int,branch:int)->Dictionary:
 		return Extra.stats(key,level,branch) if key=="decant" else super.tower_stats(key,level,branch)
 	func can_target(g,t:Dictionary,e:Dictionary)->bool:
+		if t.type=="repeater" and e.get("unfolded",false):return false
 		if t.type=="decant" and (e.type!="bladder" or e.purged):return false
 		return super.can_target(g,t,e)
 	func fire(g,t:Dictionary,e:Dictionary):
@@ -232,10 +235,13 @@ class Winter extends "res://test/frontier/thaw/returns.gd":
 		for e in g.enemies:
 			if e.type!="sled":continue
 			var sprint:bool=not e.gritted and fogged(e) and not g._wet(e)
-			e.speed=7.2 if sprint else NEW.grit.speed
+			e.speed=7.2 if sprint else (3.63 if e.gritted else NEW.grit.speed)
 	func challenge_met(g)->bool:return served>=g.map.goal
 
 class Harbour extends "res://test/frontier/dock/rules.gd":
+	const LAST_BEND:=7.7
+	# Both side panels must fold before the 90-degree turn at the end
+	# of the basin. Leave the last road open to a defence near the tank.
 	var served:=0
 	func tower_stats(key:String,level:int,branch:int)->Dictionary:
 		return Extra.stats(key,level,branch) if key=="capstan" else super.tower_stats(key,level,branch)
@@ -254,5 +260,5 @@ class Harbour extends "res://test/frontier/dock/rules.gd":
 		super.step(g)
 	func after_move(g):
 		for e in g.enemies:
-			if e.type=="raft":e.shielded=not e.moored and e.grade==0 and e.distance>=MID and e.distance<g.map.merge
+			if e.type=="raft":e.shielded=not e.moored and e.grade==0 and e.distance>=MID and e.distance<g.map.merge+LAST_BEND
 	func challenge_met(g)->bool:return served>=g.map.goal
