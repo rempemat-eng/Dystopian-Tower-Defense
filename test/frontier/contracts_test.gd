@@ -29,7 +29,7 @@ class Regional extends Desk:
 
 	func freight() -> void:
 		var g: Game=port.g
-		var unit: String="fuel" if site=="dock" else "heating oil"
+		var unit: String="diesel" if site=="dock" else "heating oil"
 		var region: String="coast" if site=="dock" else "snow"
 		check(port.unit()==unit and Books.preview(g).ends_with(unit+" each"),"Debit terms name the right stock")
 		key(KEY_N)

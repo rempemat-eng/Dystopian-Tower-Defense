@@ -79,7 +79,7 @@ var announcement:=0.
 var gross:=0
 var receipt:=0
 
-func unit()->String:return Reserve.unit(g.reserve_id)
+func unit()->String:return Books.unit(g)
 
 func earned()->int:
 	var book:=g.ledger
@@ -306,6 +306,7 @@ func show_step(dt:float):
 		if ev.kind=="salvage" and (last_cue<0 or elapsed-last_cue>1.1):say("Salvaged    +%d scrap"%ev.value)
 	rigs.sync(g,elapsed)
 	rigs.scenery.sync_local(g,elapsed)
+	if rigs.climate!="":Stage.Issue.furnish(rigs,g,preset)
 	g.events.clear()
 	if back:fittings.sync(rigs.world,g,elapsed,preset)
 	rigs.survey(g.tower_at(selected),false)
@@ -655,7 +656,7 @@ func draw_hud():
 				"%d earned    +    %d clear bonus"%[receipt-Game.CLEAR_BONUS,Game.CLEAR_BONUS],Jade)
 	if board.last_hover:
 		var vehicle:Dictionary=board.last_hover
-		message="%s    /    %s    /    %d HP"%[board.vehicle_name(vehicle),board.gate_terms(vehicle,g.water,g.reserve_id),roundi(vehicle.hp*g.dispatch().scale)]
+		message="%s    /    %s    /    %d HP"%[board.vehicle_name(vehicle),board.gate_terms(vehicle,g.water,g.reserve_id).replace("fuel","diesel"),roundi(vehicle.hp*g.dispatch().scale)]
 	elif note and life>0. and not chosen:message=note
 	elif g.phase=="wave" and not chosen and not selected_post:
 		if board.cab_hint and over_ground():message=board.cab_hint

@@ -29,6 +29,9 @@ static func advance(g):
 		next.name="OT %02d    %s"%[g.wave+index-10,next.name]
 		g.waves.append(next)
 
+static func unit(g)->String:
+	return "diesel" if g.reserve_id=="fuel" else preload("res://src/reserve.gd").unit(g.reserve_id)
+
 static func preview(g)->String:
 	var group:String=g.dispatch().formation.get_slice(" ",0)
 	var labels:=PackedStringArray()
@@ -37,4 +40,4 @@ static func preview(g)->String:
 		if not n:continue
 		var spec:Dictionary=g.convoy[code]
 		labels.append("%d× %s −%d"%[n,spec.get("name",g.LEAK_NAMES.get(spec.type,spec.type)),spec.damage])
-	return "First in    /    "+"     ".join(labels)+"    "+preload("res://src/reserve.gd").unit(g.reserve_id)+" each"
+	return "First in    /    "+"     ".join(labels)+"    "+unit(g)+" each"

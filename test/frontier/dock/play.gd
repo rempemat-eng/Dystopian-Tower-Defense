@@ -11,12 +11,12 @@ func spill_refusal(point:Vector2)->String:
 func entries()->Dictionary:
 	return {
 		"Ferry lift":"Only one truck fits. F holds it for 3.2 seconds and opens a sling. One call each wave.",
-		"Sling carrier":"Takes 4 fuel. Secure slings screen the descent and carry six plates onto the quay.",
-		"Checkweigher":"Inspect a sling before landing. Stops the plates and lowers the draw to 2 fuel.",
+		"Sling carrier":"Takes 4 diesel. Secure slings screen the descent and carry six plates onto the quay.",
+		"Checkweigher":"Inspect a sling before landing. Stops the plates and lowers the draw to 2 diesel.",
 		"Tare":"Brake only freight. Overweight locks the lift for 2 s after a checked load.",
 		"Duplicate":"Collect on a stopped sling or recovered tank. Goods received pays 10 per tank.",
-		"Workshop":"Takes 15 fuel. Press F or set a scale to Strongest during its 2 s stop to prevent 12 plates.",
-		"Pump road":"Three drains past the lift. The Spillway spends fuel to pump seawater."}
+		"Workshop":"Takes 15 diesel. Press F or set a scale to Strongest during its 2 s stop to prevent 12 plates.",
+		"Pump road":"Three drains past the lift. The Spillway spends diesel to pump seawater."}
 
 func action(game:Game)->void:
 	if game.rules.call_lift(game):sound("build")
@@ -31,18 +31,18 @@ func instructions(game:Game)->String:
 		return "Workshop stop. Press F now to prevent twelve plates." if game.rules.last_call!=game.wave else "Brake spent. Set a Checkweigher to Strongest to interrupt the workshop."
 	if game.rules.queued:return "Brake set. The next truck will wait in the lift. The shore road stays open."
 	if cab and game.rules.held>0.:
-		return "Truck held. An open sling takes 2 fuel instead of 4. Watch the shore road." if cab.type=="sling" else "Truck held. The shore road stays open."
+		return "Truck held. An open sling takes 2 diesel instead of 4. Watch the shore road." if cab.type=="sling" else "Truck held. The shore road stays open."
 	if game.wave==1 and game.rules.last_call==1:
 		return "The brake resets next wave. Cover the bend where the two roads meet."
 	if game.wave==10 and (game.rules.canceled or game.rules.fitted):
 		for cab_ in game.enemies:
 			if cab_.type=="shop":
-				return "No new plates. Stop the workshop before it takes 15 fuel." if game.rules.canceled else "The workshop fitted 12 plates. Cover the last bend before it takes 15 fuel."
-		return "Keep the remaining loads away from the fuel tanks."
+				return "No new plates. Stop the workshop before it takes 15 diesel." if game.rules.canceled else "The workshop fitted 12 plates. Cover the last bend before it takes 15 diesel."
+		return "Keep the remaining loads away from the diesel tanks."
 	if game.wave>10:return "Overtime. Watch the queue on the upper deck and cover the east bend."
 	return [
-		"Stop them reaching the fuel tanks. Press F as the first truck enters the lift.",
-		"Hire a Checkweigher beside the lift. A checked load takes 2 fuel instead of 4.",
+		"Stop them reaching the diesel tanks. Press F as the first truck enters the lift.",
+		"Hire a Checkweigher beside the lift. A checked load takes 2 diesel instead of 4.",
 		"The quay stays open while the lift is held. Guard the bend behind the pumps.",
 		"Choose Q on the scale to hold freight longer or E to earn salvage tickets.",
 		"A Picker wants the tank. Take it before the tow starts or stop the tow truck.",

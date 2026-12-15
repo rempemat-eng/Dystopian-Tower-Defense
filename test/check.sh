@@ -140,6 +140,7 @@ if [[ "${INLAND:-0}" == 1 ]]; then
     run_suite test/frontier/desk_test.gd
     run_suite test/frontier/line/route_test.gd
     run_suite test/frontier/contracts_test.gd
+    run_suite test/frontier/regions/berth_test.gd
     run_suite test/frontier/canal/yard_clearance_test.gd
     run_suite test/frontier/dock/check.gd
     run_suite test/frontier/dock/gear_test.gd

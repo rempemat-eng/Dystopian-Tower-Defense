@@ -13,6 +13,9 @@ const SIGNS:={"TOLL":"DREDGE","CHAIN TRACTOR":"CHAIN","LOCK DREDGER":"DREDGE","C
 	"SERVICE VAN":"SERVICE","TRAVELLING BOILER":"BOILER","SLING CARRIER":"SLING","FLOATING WORKSHOP":"SHOP"}
 const TRADES:={"gang":"Cut","bell":"Relay","sorter":"Peel","block":"Brake","condenser":"Cool","scale":"Weigh"}
 
+func _unit()->String:return driver.unit()
+func _stock()->String:return "DIESEL" if game.reserve_id=="fuel" else super._stock()
+
 func _ready():
 	app=driver
 
