@@ -602,6 +602,9 @@ func _stack(p:Vector3):
 
 var trolleys: Array[Node3D]=[]
 var tracks: Array[Vector3]=[]
+# Top flange at rail + .536. The sliding shoe bears on it at its lower edge.
+const RAIL_TOP:=.48+.112*.5
+const SHOE_BASE:=.291-.123*.5
 
 func _gantry(p:Vector3,w:float):
 	# Build in local axes and turn the entire hoist, including ladder and
@@ -626,9 +629,10 @@ func _gantry(p:Vector3,w:float):
 		b.beam(a,a+step*8.,.18,.19,INK)
 		b.beam(a+Y*.48,a+step*8.+Y*.48,.148,.112,GOLD)
 		for j in [1,3,4,6]:
-			var weld:Vector3=a+step*j+Y*.541
-			b.triangle(weld-X*.186-Z*.061,weld+X*.254,weld+Z*.061,RUST)
-			b.line(weld-Z*.091+Y*.005,weld+Z*.091+Y*.005,.066,STEEL)
+			# Put the splice on the web, clear of the shoe's sliding surface.
+			var weld:Vector3=a+step*j+Y*.48+Z*(.075*side)
+			b.triangle(weld-X*.186-Y*.045,weld+X*.254,weld+Y*.045,RUST)
+			b.beam(weld-X*.032,weld+X*.032,.012,.101,STEEL)
 		for j in 8:
 			var q:=a+step*j
 			b.beam(q,q+step+Y*.478,.092,.086,RED)
@@ -691,7 +695,7 @@ func _gantry(p:Vector3,w:float):
 	trolley.rotation.y=PI*.5
 	add_child(trolley)
 	trolleys.append(trolley)
-	tracks.append(rail+Y*.258)
+	tracks.append(rail+Y*(RAIL_TOP-SHOE_BASE))
 
 # A loose slide is taken to the marked west return bay. Only the
 # uppermost set of runners shows. It never occupies a live road slot.
@@ -853,7 +857,10 @@ func advance(time:float):
 	crane.advance(time)
 	_weather(time)
 	for i in trolleys.size():
-		trolleys[i].position=tracks[i]+Z*(.799-i*.136)*sin(time*.67+i*2.4)
+		# Ease under load, dwell at each siding and return at a different pace.
+		var f:=fmod(time*(.103+.009*i)+i*.413,1.)
+		var travel:=smoothstep(0.,.437,f)-smoothstep(.533,.93,f)
+		trolleys[i].position=tracks[i]+Z*(.799-i*.136)*(2.*travel-1.)
 
 # Irregular loose salt, with a hard cap and leeward streaks. The
 # stockpiles sit below the causeway and out of the sight-blocker list.

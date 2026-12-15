@@ -1,7 +1,16 @@
 extends MultiMeshInstance3D
 const Pass := preload("res://src/maps/deadwater.gd")
-## Two instanced meshes keep grain, low dust, boiler sparks and ripples on one clock.
+## Steam, drift, boiler sparks and ripples share two instanced meshes.
+var flues:=PackedVector3Array()
+var vats:=PackedVector3Array()
+
 func _ready():
+	# Same mouth and tray centres as the two yawed boiler meshes.
+	for prop in Pass.SCENERY:
+		if prop[0]!="boiler":continue
+		var p:=Vector3(prop[1].x,0,prop[1].y)
+		flues.append(p+Vector3(-.99,2.705,-.51).rotated(Vector3.UP,prop[3]))
+		vats.append(p+Vector3(-.18,1.26,.28).rotated(Vector3.UP,prop[3]))
 	var cube := BoxMesh.new()
 	var mat := StandardMaterial3D.new()
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -29,10 +38,9 @@ func advance(time:float):
 			color = Color(.52,.84,.81,.41*sin(f*PI))
 		elif i<24:
 			var f := fmod(time*.65+i*.276,1.)
-			var oven:Vector2 = Pass.SCENERY[4 if i%2 else 15][1]
-			pos = Vector3(oven.x-.19+.27*cos(i*1.45)+f*f*1.07,1.31+f*1.46,oven.y+.25+sin(i*3.5)*.26)
+			pos=vats[i%vats.size()]+Vector3(.19*cos(i*1.45)+f*f*.83,1.42*f,.16*sin(i*3.5))
 			shape = Vector3(.056,.082,.044)
-			color = Color(.91,.47,.18,1.-f)
+			color = Color(.91,.47,.18,smoothstep(0.,.07,f)*(1.-f))
 		else:
 			var f := fmod(time*.17+i*.21,1.)
 			pos = Vector3(fmod(i*19.13,55.)-29+f*7,.18+.23*f,sin(i*2.27)*12+.19*sin(f*PI))
@@ -84,8 +92,24 @@ static func _phase(i:int,time:float) -> float:
 static func _drift(i:int,phase:float) -> Vector2:
 	return WINDBEDS[i]+Vector2(phase*8.,.35*sin(2.5*i+phase*5.0))
 
+# Use the first two drift slots for steam curling from the
+# boiler stacks. Keep the same number of sheets at each quality setting.
+func _steam(i:int,f:float,time:float)->Transform3D:
+	var bend:=sin(time*1.71+i*2.34+f*2.1)
+	var at:=flues[i]+Vector3(f*f*(.87+.16*bend),1.26*f,.08*bend*f)
+	var radius:=.148+f*(.27+.043*bend)
+	var shape:=Basis.from_scale(Vector3(radius,1.,radius*1.27)).rotated(Vector3.RIGHT,1.02)
+	return Transform3D(shape,at)
+
 func _advance_veils(time:float):
 	for i in WINDBEDS.size():
+		if i<flues.size():
+			for j in veil_count:
+				var f:=fmod(time*(.347+.051*i)+.438*i+float(j)/veil_count,1.)
+				var id:=i*veil_count+j
+				veils.multimesh.set_instance_transform(id,_steam(i,f,time))
+				veils.multimesh.set_instance_color(id,Color(.68,.62,.55,.415*sin(f*PI)))
+			continue
 		var phase := _phase(i,time)
 		var alpha := .15*sin(phase*PI)
 		var p := _drift(i,phase)

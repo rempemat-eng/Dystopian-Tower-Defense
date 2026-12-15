@@ -132,7 +132,13 @@ func _motion(q:Quarry):
 	var home:=[q.loads.front().position,q.carts.position,q.rollers.front().rotation,q.sparks.multimesh.get_instance_transform(0)]
 	q.advance(4.75)
 	_check(q.loads[0].position!=home[0] and q.carts.position!=home[1] and q.rollers[0].rotation!=home[2],"Belt, ore train and hopper move on the game clock")
+	var axis:=q.belt_base.direction_to(q.belt_top)
+	var normal:=axis.cross(Vector3.UP).normalized().cross(axis)
 	for load in q.loads:
+		var low:=INF
+		for point:Vector3 in load.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+			low=minf(low,(load.transform*point-q.belt_base).dot(normal))
+		_check(absf(low-.06)<.0005,"Lowest rock edge rests on the belt face")
 		var target:=Geometry3D.get_closest_point_to_segment(load.position-Vector3.UP*.18,q.belt_base,q.belt_top)
 		_check(load.position.distance_to(target+Vector3.UP*.18)<.001,"Cargo stays on its inclined belt")
 	q.advance(3.25)

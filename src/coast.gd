@@ -45,6 +45,8 @@ var machine:={}
 var current_pump:=-1
 var works:Works
 var _time:=0.
+var _engaged:=0.
+var _rest:=Vector3.ONE*.27
 
 func _init(layout:MapDef):
 	map=layout
@@ -341,7 +343,9 @@ func tide(levels:Array,pump:int,dispatched:=false):
 	works.receive_order(levels.max(),dispatched)
 	var changed:=pump!=current_pump
 	if changed:
+		if current_pump>=0:_rest[current_pump]=fposmod(_shaft(current_pump),TAU)
 		current_pump=pump
+		_engaged=_time
 		_spin()
 	for i in pools.size():
 		var f:=clampf(levels[i],0.,1.)
@@ -355,12 +359,21 @@ func tide(levels:Array,pump:int,dispatched:=false):
 		water[i+1].set_shader_parameter("level",f)
 		water[i+1].set_shader_parameter("pumping",pump==i)
 
+# Integrate a short run-up from the parked angle. Switching duty keeps
+# both shafts in place, even if the player only pauses for one frame.
+func _shaft(i:int)->float:
+	if i!=current_pump:return _rest[i]
+	var age:=_time-_engaged
+	return _rest[i]+7.6*(age-.15*(1.-exp(-age/.15)))
+
 func _spin():
 	for i in pumps.size():
-		var spin:=_time*7.6 if i==current_pump else .27
-		pumps[i].basis=Basis(X,Signs.RISE,Signs.FACE)*Basis(Z,spin)
+		pumps[i].basis=Basis(X,Signs.RISE,Signs.FACE)*Basis(Z,_shaft(i))
 
 func advance(time:float):
+	if time<_engaged or time<=0.:
+		_rest=Vector3.ONE*.27
+		_engaged=0.
 	_time=time
 	works.advance(time)
 	_weather(time)

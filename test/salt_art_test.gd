@@ -237,6 +237,11 @@ func _clearances(s:Salt):
 			if maxf(d.x,d.y)<1.21:clear=false
 		_check(clear,"Dry numbered footing at "+str(site))
 	for i in s.trolleys.size():
+		var shoe:=INF
+		var carriage:=s.trolleys[i] as MeshInstance3D
+		for point:Vector3 in carriage.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+			if point.y>.2:shoe=minf(shoe,(carriage.transform*point).y)
+		_check(absf(shoe-(Salt.BED+2.59+Salt.RAIL_TOP))<.0005,"Spreader shoes touch the top flange")
 		var at:=s.trolleys[i].position
 		s.advance(1.33+i*.87)
 		var moved:=s.trolleys[i].position

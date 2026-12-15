@@ -81,6 +81,22 @@ func _run():
 	root.add_child(dust)
 	dust.advance(3.0)
 	_check(dust.veils.multimesh.instance_count==Ambient.WINDBEDS.size()*3,"Three layers per drift")
+	var boiler:=0
+	for prop in Map.SCENERY:
+		if prop[0]!="boiler":continue
+		var base:=Transform3D(Basis(Vector3.UP,prop[3]),Vector3(prop[1].x,0.,prop[1].y))
+		var mouth:=base*Vector3(-.99,2.705,-.51)
+		var tail:=dust._steam(boiler,1.,3.).origin
+		_check(dust._steam(boiler,0.,3.).origin.is_equal_approx(mouth) and tail.x>mouth.x and tail.y>mouth.y,"Steam rises from the turned stack and follows the prevailing wind")
+		_check(dust.vats[boiler].is_equal_approx(base*Vector3(-.18,1.26,.28)),"Sparks start at the slag tray")
+		boiler+=1
+	for tier in 3:
+		dust.set_quality(tier)
+		dust.advance(1.71)
+		var sheet:=dust.veils.multimesh.get_instance_transform(0)
+		dust.advance(2.87)
+		dust.advance(1.71)
+		_check(sheet==dust.veils.multimesh.get_instance_transform(0) and dust.veils.multimesh.visible_instance_count==12*(tier+1),"Fixed weather budget and repeatable clock at tier "+str(tier))
 	var before := Ambient._drift(0,Ambient._phase(0,3.0))
 	_check(Ambient._drift(0,Ambient._phase(0,3.25)).x>before.x,"Wind advances in the sand layer")
 	_check(Ambient._drift(0,Ambient._phase(0,3.0))==before,"Replaying the same clock restores dust positions")

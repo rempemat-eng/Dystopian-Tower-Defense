@@ -182,6 +182,18 @@ func _states(coast:Coast):
 			if coast.signals[i].visible!=on or coast.water[i+1].get_shader_parameter("pumping")!=on: ok=false
 			if (coast.pumps[i].basis!=before[i])!=on:ok=false
 		_check(ok,"Exactly the requested pump lights and spins (%d)"%choice)
+	coast.advance(2.3)
+	var moving:=coast.pumps[2].basis
+	var parked:=coast.pumps[0].basis
+	coast.tide([.15,.62,.2],0)
+	_check(moving.is_equal_approx(coast.pumps[2].basis) and parked==coast.pumps[0].basis,"Switching the sump leaves both blades at their last angle")
+	coast.advance(2.32)
+	var first:=parked.x.angle_to(coast.pumps[0].basis.x)
+	coast.advance(2.62)
+	parked=coast.pumps[0].basis
+	coast.advance(2.64)
+	_check(first>0. and first<parked.x.angle_to(coast.pumps[0].basis.x)*.3,"Newly engaged sump spins up under load")
+	_check(moving.is_equal_approx(coast.pumps[2].basis),"Stopped shaft holds its angle")
 	var works:=coast.works
 	coast.advance(3.4)
 	var frame:=[works.lamps[0].transform,works.impellers[0].basis,works.sluice.position]

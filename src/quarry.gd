@@ -600,19 +600,23 @@ func _foundry():
 	Shop._strut(b,p-X*.424+Z*.64+UP*1.439,p+X*.114+Z*.899+UP*1.467,.083,IRON)
 	Shop._strut(b,p+X*.694+Z*.789+UP*1.439,p+X*.114+Z*.899+UP*1.467,.083,IRON)
 	_tag(p+X*.115+Z*.916+UP*1.47,.355,"K2",REPAIR)
-	# A shared moving load follows exactly the same pitch and phase on
-	# each run. Crushed fragments leave an uneven line against the belt.
+	# Survey the lower edge perpendicular to the sloping .12 m belt.
+	# The centre still travels .18 m vertically above the conveyor axis.
+	var along:=step.normalized()
+	var across:=along.cross(UP).normalized()
+	var normal:=across.cross(along)
 	var item:=Batch.new()
 	var crust:=item.rim(UP*.097,.115,.176,.061,.13)
 	for j in crust.size():
 		crust[j].y+=.048*sin(2.43*j)
-	item.band(item.rim(-UP*.116,.176,.196,.036,-.154),crust,slate)
+	item.band(item.rim(UP*(.06-.18*normal.y),.176,.196,.036,-.154),crust,slate)
 	item.cap(crust,chalk)
 	item.block(X*.059+UP*.099+Z*.048,Vector3(.14,.094,.164),.031,IVORY,.229)
 	var load_model:=item.finish("Limestone")
 	for i in 7:
 		var piece:MeshInstance3D=load_model if i==0 else load_model.duplicate()
-		piece.rotation.z=atan2(step.y,step.x)
+		var seat:=Basis(along,normal,across).rotated(normal,.34*sin(3.73*i))
+		piece.basis=seat.scaled_local(Vector3(.93+.14*cos(1.7*i),1.,1.+.07*sin(3.*i)))
 		add_child(piece)
 		loads.append(piece)
 	_lamp(p+X*2.+Z*.97,1.15)
