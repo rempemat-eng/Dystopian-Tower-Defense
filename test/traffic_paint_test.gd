@@ -126,7 +126,9 @@ func run():
 		var finish:=truck.head.material_override as ShaderMaterial
 		check(finish!=null and finish==rigs.instances[next.id].head.material_override,"Buggies share a finish")
 		var portrait:=rigs.portraits.get_node("Buggy/Paint") as MeshInstance3D
-		check(portrait.mesh==truck.head.mesh and portrait.material_override is StandardMaterial3D,"No atlas bleed")
+		var study:=portrait.material_override as ShaderMaterial
+		check(portrait.mesh==truck.head.mesh and study!=null and study!=finish and study.shader==finish.shader,"Same mesh and shader, isolated atlas material")
+		check(study==rigs._portrait_paint.materials["buggy"] and not study.get_shader_parameter("crew") and study.get_shader_parameter("detail")==2,"Portrait stock remains independent of map and preset")
 		var fill:=Paint.FILL[game.map.id] as Vector2
 		fills[fill]=true
 		check(finish.get_shader_parameter("exposure")==fill.y and unit.head.material_override.get_shader_parameter("exposure")==fill.x,"Map-specific value")

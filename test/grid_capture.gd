@@ -340,6 +340,7 @@ func run():
 		if not failed and chosen.roads.values().has(0):error("Incomplete section coverage "+str(chosen.roads))
 		quit(int(failed))
 		return
+	root.unfocusable=true
 	app=SCENE.instantiate()
 	app.profile_path=""
 	root.add_child(app)
@@ -349,7 +350,12 @@ func run():
 	app.overlay.set_process(false)
 	app.cursor=Vector2(-999,-999)
 	app.sound.mute(true)
-	if not dry:root.size=SIZE
+	if not dry:
+		# Allow the host's window constraints to settle before the main play
+		# viewport is sized. Never resample a frame from the wrong window.
+		for i in 2:await process_frame
+		root.size=SIZE
+		await process_frame
 	app.prefs.graphics=2
 	app.prefs.auto_graphics=false
 	app.quality.configure(2,false)
