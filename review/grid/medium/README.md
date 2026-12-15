@@ -14,6 +14,7 @@ The G key used to change the material tier but leave the High sun shadow pass ru
 |---|---|---:|---:|---:|
 | [Dock · previous Medium](DockBefore.png) | [2769–2826](DockBefore.csv) | 6,873 | 10,490 | 10,593 |
 | [Dock · current Medium](Dock.png) | [2769–2826](Dock.csv) | 3,008 | 4,621 | 4,640 |
+| [The thaw line](Thaw.png) | [3180–3237](Thaw.csv) | 2,522 | 3,142 | 3,607 |
 
 Godot 4.7.2 release template, Linux Compatibility, Mesa llvmpipe 25.0.7 with two raster threads, windowed 1920 × 1080, 4× MSAA, 165% zoom and Standard 35°. Each sample starts from a real wave-one replay. The camera centres on the site at its [inspection tick](../../logic/). The simulation advances three 60 Hz ticks per frame. The first 12 draws settle the camera and cache. The table covers the next 20 intervals between frame-post-draw signals, including simulation, HUD, transfer and render work. It excludes sound, image capture and the cost of moving the camera. The two dock runs have identical ticks and counts at every sample. Other rendering and test jobs shared this CPU for part of the runs. Load varied, so the difference cannot be attributed entirely to caching. One second of simulated traffic does not establish sustained frame pacing.
 
