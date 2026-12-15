@@ -82,9 +82,12 @@ func calls():
 	r.transfer()
 	r.step(g)
 	expect(boss.armor==4,"One fresh set of felt screens")
-	boss.armor=1
-	r.step(g)
-	expect(boss.armor==1 and r.turns==1,"Screen cannot regenerate")
+	for k in 4:
+		g._hit(g.towers[0],boss,9)
+		r.step(g)
+		expect(boss.hp==100 and boss.armor==3-k and r.turns==1,"Each fresh layer takes exactly one hit")
+	g._hit(g.towers[0],boss,9)
+	expect(boss.hp==91 and g.towers[0].dealt==9,"A stripped press takes ordinary damage")
 
 func vans():
 	for interrupt in ["none","stop","lost","spill","night","across"]:
@@ -234,12 +237,20 @@ func survey():
 		expect(clear,"Window "+str(i)+" keeps each 0.23 m footing off the running surface")
 	expect(not m.buildable(Vector2(20.,-11.3)),"Boundary fence has a working margin")
 	expect(not m.buildable(Vector2(16.8,9.08)),"Keep planted crews off the settling rail")
+	var arriving:=[]
 	for grade in [0,1]:
 		var line:float=m.merge-3.9
 		var point=cab(g,"h",line-m.lengths(grade).front(),grade)
+		arriving.append(point)
 		expect(point.distance<m.merge and absf(point.z-1.34)>1.3,"Independent stopping points at the merge")
+	expect(not g._shares_road(arriving[0],arriving[1]),"A turn on the returns never stops a court cab")
 	var lead=cab(g,"h",m.merge+.1,0)
-	expect(g._shares_road(g.enemies.front(),lead),"Wrecks on the common lane affect both roads")
+	g._kill(lead)
+	expect(g.wrecks.size()==1 and g._shares_road(arriving[1],g.wrecks[0]),"Wrecks on the common lane affect both roads")
+	g._cross(arriving[1],m.merge+.2)
+	expect(g.wrecks.is_empty() and g.pickups.crushed==1,"A court Bowser crushes a returns wreck after the join")
+	g._cross(arriving[0],m.merge+.3)
+	expect(g.pickups.crushed==1,"Both roads account for the wreck only once")
 
 func crew_receipts():
 	var Orders=preload("res://test/frontier/mill/order.gd")
