@@ -53,6 +53,7 @@ func advance(g)->void:
 	super.advance(g)
 
 func barrier(g,e:Dictionary,next:float)->float:
+	if e.type=="kite":return next
 	var room:float=HALF_DECK+.157+e.length*.5
 	if e.distance>=far+room:return next
 	var stop:=near-room
@@ -79,5 +80,11 @@ func barrier(g,e:Dictionary,next:float)->float:
 	if held>0.:
 		held=maxf(0.,held-g.TICK)
 		return e.distance
-	fraction=move_toward(fraction,1.,g.TICK/LOADED_TIME)
+	fraction=move_toward(fraction,1.,g.TICK/(1.02 if e.get("clutched",false) else LOADED_TIME))
 	return far if fraction>=1. else lerpf(near,far,fraction)
+
+func reverse_limit(_map,distance:float)->float:
+	# A recovery winch cannot drag a cab backwards across an absent deck.
+	var apron:=HALF_DECK+3.04
+	if distance<near-apron:return -INF
+	return minf(distance,far+apron)

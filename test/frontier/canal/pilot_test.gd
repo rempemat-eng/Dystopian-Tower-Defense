@@ -1,5 +1,5 @@
 extends SceneTree
-## Threshold, transfer and salvage tests. A --balance pass plays three full runs.
+## Threshold, transfer, grapple and salvage tests. See balance.gd for full shifts.
 const Layout=preload("res://test/frontier/canal/definition.gd")
 const Route=preload("res://test/frontier/canal/traffic.gd")
 var checks:=0
@@ -19,6 +19,7 @@ func test_cart(branch:int):
 	check(g.build(Layout.PLOTS[1],"gang"),"Staff the near bank")
 	check(not g.rules.wind(g),"No call between dispatches")
 	var t:=g.towers[1]
+	check(not g.legal_site(Vector2(-4.6,6.2),"gang"),"West bank out of reach")
 	if branch>=0:
 		g.scrap+=200
 		check(g.upgrade(2,branch) and g.upgrade(2,branch),"Both steps")
@@ -30,16 +31,19 @@ func test_cart(branch:int):
 	g.rules.step(g)
 	check(e.armor==8 and e.carts==2 and e.damage==5,"Two shield carts on one tractor")
 	check(g._valid(t,e),"Within cable reach")
+	var front:float=e.distance+e.length*.5
 	g._shoot(t)
+	check(absf(e.distance+e.length*.5-front)<.001,"Cut changes length without advancing bumper")
 	var dropped:=2 if branch==1 else 1
 	check(e.carts==2-dropped and e.damage==5-dropped*2 and e.armor==8-dropped*4,"Severed cart changes threat once")
 	check(not g._valid(t,e) and not g.rules.can_target(g,t,g.convoy.r),"No second pull or Buggy subsidy")
 	check(g.wrecks.size()==dropped and g.rules.lifted==dropped,"Physical cart drops")
-	for w in g.wrecks:check(w.distance<tr.near-3.09 and w.value==18,"Release on dry ground")
+	var price:int=[23,11,18][branch]
+	for w in g.wrecks:check(w.distance<tr.near-3.09 and w.value==price,"Release on dry ground")
 	if branch==0:
 		check(e.bank_hold and e.slow>0.,"Slack rope and Last trolley")
 		tr.taking=e.id
-		e.distance=tr.near-5.8
+		e.distance=tr.near-Route.HALF_DECK-.157-e.length*.5
 		check(tr.barrier(g,e,e.distance+.1)==e.distance and tr.held>2.5,"Near bank brake")
 		check(g.wrecks[0].protected,"First heavy cannot destroy the slack cart")
 	elif branch==1:
@@ -57,8 +61,8 @@ func test_cart(branch:int):
 		check(g.wrecks[0].id==first.id,"Choose an in-reach load before another outside cable reach")
 		first.x=original_x
 	var value:int=g.scrap
-	check(g.rules.wind(g) and not g.rules.wind(g) and g.scrap==value+30,"One capstan recovery with premium")
-	check(not g.collect(g._next_id-1) and g.scrap==value+30,"No repeat collection")
+	check(g.rules.wind(g) and not g.rules.wind(g) and g.scrap==value+price+12,"One capstan recovery with premium")
+	check(not g.collect(g._next_id-1) and g.scrap==value+price+12,"No repeat collection")
 
 func crossing():
 	var g:=Layout.make()
@@ -89,39 +93,66 @@ func crossing():
 	g.rules.finish_wave(g)
 	check(not tr.order and tr.taking<0 and tr.fraction==0. and tr.held==0.,"No carryover between waves")
 
-func balance(route:int):
-	var g:=Layout.make()
-	var series:=[]
-	for i in 5:
-		if route>=0:
-			if i==0:
-				g.build(Layout.PLOTS[1],"gang")
-				g.build(Layout.PLOTS[6],"repeater")
-			else:
-				if i>1:g.upgrade(2,route)
-				g.upgrade(1,0)
-				if i==1:g.upgrade(2,route)
-				g.upgrade(3,0)
-				g.build(Layout.PLOTS[2],"mortar")
-				g.build(Layout.PLOTS[7],"sight")
+func dredge():
+	for act in ["none","collect","brake","wash","kill"]:
+		var g:=Layout.make()
+		var tr=g.map.traffic
+		g.towers.clear()
 		g.start_wave()
-		for step in 900:
-			g.step(.2)
-			if route>=0:
-				if g.rules.prize(g):g.rules.wind(g)
-				for w in g.wrecks.duplicate():g.collect(w.id)
-			g.events.clear()
-			if g.phase!="wave":break
-		check(g.phase!="wave","No stuck transfer")
-		series.append("%d/%d"%[g.water,g.scrap])
-		if g.phase!="build":break
-	print(["Last trolley","Empty return","Gate only"][route],"    ",series,"    ",g.phase)
-	check(g.phase==("won" if route>=0 else "lost"),"Pilot outcome")
+		var e:=g._make_enemy(g.convoy.X,1104)
+		e.distance=tr.near-11.
+		g._position(e)
+		var blocker:=g._make_enemy(g.convoy.r,98)
+		blocker.distance=tr.near-9.
+		g._position(blocker)
+		var w:Dictionary=g.rules._load(g,tr.near-6.)
+		check(not g.rules.windup(g,e),"No snatching through blockers")
+		g._kill(blocker)
+		g._move()
+		check(e.get("claim",-1)==w.id and e.warning>2.48 and e.velocity==0.,"Warning and hold")
+		for i in 149:g._move()
+		check(g.wrecks.size()==1,"2.5 s claim")
+		match act:
+			"collect":check(g.collect(w.id),"Click beats grapple")
+			"brake":check(g.rules.wind(g),"Capstan beats grapple")
+			"wash":check(g.use_spill(Vector2(e.x,e.z)),"Wash beats grapple")
+			"kill":g._kill(e)
+		for i in 5:g._move()
+		check(g.pickups.stolen==int(act=="none") and e.get("clutched",false)==(act=="none"),"Dredger resolution "+act)
+		if act in ["kill","wash"]:
+			check(g.collect(w.id),"Intact loose load")
+			continue
+		if act!="none":continue
+		for i in 480:
+			g._move()
+			if tr.fraction>0.:break
+		check(tr.fraction>0.,"Snagged approach load")
+		check(g.rules.wind(g),"Single brake still works")
+		for i in 208:g._move()
+		check(tr.held>0. and tr.fraction<.1,"Dredger respects brake")
+		for i in 64:g._move()
+		check(tr.fraction==1.,"Fast stroke completes in 1.02 s")
+
+func planes():
+	var g:=Layout.make()
+	var tr=g.map.traffic
+	g.towers.clear()
+	g.start_wave()
+	var e:=g._make_enemy(g.convoy.k,134)
+	var boarded:=false
+	for i in 1800:
+		g._move()
+		if tr.taking>=0:boarded=true
+		if not g.enemies:break
+	check(not boarded,"Glider avoids table")
+	check(g.water==g.starting_water()-1,"Independent Glider route")
+	check(tr.reverse_limit(g.map,tr.near)==tr.near,"Winch cannot reverse the deck")
+	check(tr.reverse_limit(g.map,tr.far+12.)>tr.far+6.,"Empty throat remains impassable")
 
 func _initialize():
 	for branch in [-1,0,1]:test_cart(branch)
 	crossing()
-	if "--balance" in OS.get_cmdline_user_args():
-		for route in [-1,0,1]:balance(route)
+	dredge()
+	planes()
 	print("Ropewalk · %d checks · %d failed"%[checks,errors])
 	quit(int(errors!=0))

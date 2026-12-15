@@ -27,12 +27,11 @@ var head:MeshInstance3D
 var level:MeshInstance3D
 var lens:MeshInstance3D
 var yard:=Node3D.new()
-var models:={}
 var posts:={}
 var fleet:={}
 var straps:Array=[]
 
-var _lift:MeshInstance3D
+var _lift:Assembly
 var field:=Geo.new(4785)
 var rng:=RandomNumberGenerator.new()
 var _wire:MeshInstance3D
@@ -65,19 +64,13 @@ func build_site(map):
 	fixed_surface.add_child(b.finish("Ropewalk"))
 	add_child(yard)
 	yard.hide()
-	for key in ["tractor","lead","rear","gang1","gang20","gang21","gang30","gang31"]:
-		var body:MeshInstance3D
-		if key=="tractor":body=Stock.tractor()
-		elif key in ["lead","rear"]:body=Stock.cart(key=="rear")
-		else:body=Stock.gang(int(key[4]),int(key[5]) if key.length()>5 else -1)
-		models[key]=body
-		yard.add_child(body)
+	_roller=Rigs._shadow_mesh()
+	yard.add_child(_roller)
 	var strand:=Batch.new()
 	strand.pipe(Vector3.ZERO,X,.019,BONE,6)
 	_wire=strand.finish("Cable")
 	yard.add_child(_wire)
-	_lift=models.rear.duplicate()
-	add_child(_lift)
+	_lift=_mount("rear")
 	_lift.hide()
 
 func _ground(b:Batch,side:float):
@@ -351,36 +344,140 @@ func _link(a:Vector3,end:Vector3,width:=1.)->void:
 
 var _used:=0
 
-func _road_pose(m,e:Dictionary,body:MeshInstance3D,delta:float):
-	if e.distance>m.traffic.near-3.091 and e.distance<m.traffic.far+3.091:
-		body.position=Vector3(e.x+delta,.021,e.z)
-		body.rotation.y=0.
-	else:
-		var at:float=e.distance+delta
-		var i:=clampi(m.distances.bsearch(at)-1,0,m.road.size()-2)
-		var axis:Vector2=m.road[i].direction_to(m.road[i+1])
-		var centre:Vector2=m.road[i]+axis*(at-m.distances[i])
-		body.position=Vector3(centre.x,.022,centre.y)
-		body.rotation.y=-axis.angle()
+# The lock's rolling stock uses the same AO mesh packing, joint representation
+# and native wear shader as Main 06. Only the transfer and cable poses differ.
+const Workshop=preload("res://src/trial_fleet.gd")
+const Props=preload("res://test/frontier/canal/stock.gd")
+const Tackle=preload("res://test/frontier/canal/rules.gd")
+const Rigs=preload("res://src/rigs.gd")
+const PARTS=preload("res://test/frontier/canal/ropewalk.res")
+const SPANS:={"tractor":1.818,"lead":1.387,"rear":1.47,"dredger":3.656}
+const TRESTLE:=.424
+var _quality:=2
+var _session:=-1
+var loose:={}
+var _roller:MeshInstance3D
 
-func _tractor(m,e:Dictionary):
+class Assembly extends Node3D:
+	var key:String
+	var unit:float
+	var bed:=Workshop.Bed.new()
+	var last_hp:=-1.
+	var impact:=-10.
+	var spin:=0.
+
+	func _init(job:String,shade:MeshInstance3D):
+		key=job
+		bed.assemble(PARTS.get_meta("lock")[job])
+		add_child(bed)
+		var on_shore:=key.begins_with("gang")
+		unit=TRESTLE if on_shore else SPANS[key]/bed.limits.size.x
+		var scale_at:=Workshop.FACE.scaled(Vector3.ONE*unit)
+		var centre:=bed.limits.get_center()
+		bed.transform=Transform3D(scale_at,Vector3.ZERO if on_shore else Vector3(centre.x,-bed.limits.position.y,0.)*unit)
+		bed.contact=shade.duplicate() as MeshInstance3D
+		add_child(bed.contact)
+		bed.mark(bed.transform,.017 if on_shore else .006,true)
+
+	func socket(at:Vector3)->Vector3:
+		return transform*bed.transform*at
+
+	func motion(e:Dictionary,at:float,time:float,tier:int):
+		if last_hp>=0 and e.hp<last_hp:impact=time
+		last_hp=e.hp
+		var flash:=1.-smoothstep(.014,.105,time-impact)
+		bed.finish(tier,flash,clampf(1.-float(e.hp)/float(e.max_hp),0.,1.))
+		var drive:=e.get("clutched",false) as bool
+		var taking:=e.has("claim")
+		var progress:=1.-clampf(float(e.warning)*.4,0.,1.) if taking else 0.
+		for j in bed.joints:
+			match j.kind:
+				"roller","wheel":j.swing(Basis(Z,fposmod(at/(unit*j.radius),TAU)))
+				"pulley":j.swing(Basis(Z,(-progress*4.6 if taking else at*(.64 if drive else .041))/j.radius))
+				"eye":
+					j.visible=not taking
+					j.swing(Basis(Z,.066*sin(at*2.731)))
+				"plate":j.swing(Basis(j.axis,1.241 if e.armor>=4*(1+j.radius) else .017))
+
+	func winch(t:Dictionary,tier:int):
+		bed.finish(tier,0.,0.)
+		var age:float=maxf(0.,1./t.rate-t.cooldown)
+		var wound:float=0. if not t.shots else t.shots-1+smoothstep(0.,.61,age)
+		for j in bed.joints:
+			j.swing(Basis(Z,wound*4.491/j.radius))
+
+func set_quality(tier:int):
+	_quality=tier
+
+func _mount(key:String)->Assembly:
+	var model:=Assembly.new(key,_roller)
+	add_child(model)
+	return model
+
+# The table moves broadside. Sample the axles in station space, extrapolating
+# both ends of the deck along its rails, never along the transverse chain.
+static func _point(m,station:float,offset:float)->Vector2:
+	var route=m.traffic
+	var d:=station+offset
+	if station>=route.near and station<=route.far:
+		return Vector2(offset,route.NORTH.y+station-route.near)
+	if station<route.near and d>route.near:return Vector2(d-route.near,route.NORTH.y)
+	if station>route.far and d<route.far:return Vector2(d-route.far,route.SOUTH.y)
+	var i:=clampi(m.distances.bsearch(d)-1,0,m.road.size()-2)
+	var axis:Vector2=m.road[i].direction_to(m.road[i+1])
+	return m.road[i]+axis*(d-m.distances[i])
+
+static func chassis(m,station:float,offset:float,length:float)->Transform3D:
+	var f:=_point(m,station,offset+length*.332)
+	var r:=_point(m,station,offset-length*.332)
+	var at:=(f+r)*.5
+	return Transform3D(Basis(Y,-r.angle_to_point(f)),Vector3(at.x,.033,at.y))
+
+func _train(g,e:Dictionary,time:float):
+	var dredge:bool=e.type=="boss"
 	if not fleet.has(e.id):
 		var train:=[]
-		for type in ["tractor","lead","rear"]:
-			var shell:MeshInstance3D=models[type].duplicate()
-			add_child(shell)
-			train.append(shell)
+		for key in (["dredger"] if dredge else ["tractor","lead","rear"]):
+			train.append(_mount(key))
 		fleet[e.id]=train
 	var pair:Array=fleet[e.id]
-	for j in 3:
-		var body:MeshInstance3D=pair[j]
-		body.visible=(j<=e.carts)
+	var tr=g.map.traffic
+	var travel:float=e.distance-clampf(e.distance-tr.near,0.,tr.far-tr.near)
+	for j in pair.size():
+		var body:Assembly=pair[j]
+		body.visible=(dredge or j<=e.carts)
 		if not body.visible:continue
-		_road_pose(m,e,body,[1.69,-.104,-1.787][j])
-		if not j:continue
-		for s:float in [-1.,1.]:
-			var other:MeshInstance3D=pair[j-1]
-			_link(body.position+body.basis*Vector3(.543,.264,s*.179),other.position+other.basis*Vector3(-.561,.296,.0),1.84)
+		var delta:=0.
+		if not dredge:
+			delta=e.length*.5-(Tackle.CAB*.5 if j==0 else Tackle.CAB+Tackle.SPAN*(j-.5))
+		body.transform=chassis(g.map,e.distance,delta,SPANS[body.key])
+		body.motion(e,travel+delta,time,_quality)
+		if j:
+			var other:Assembly=pair[j-1]
+			var pin:=other.socket(Vector3(2.552,.97,.0) if j==1 else Vector3(1.94,1.014,.0))
+			for s:float in [-1.,1.]:
+				_link(body.socket(Vector3(-1.724,1.037,s*.561)),pin,1.24)
+		elif dredge and e.has("claim"):
+			var load:Dictionary=g._wreck(e.claim)
+			if load:
+				var tip:=body.socket(Props.HAWSE-X*.342)
+				var anchor:=Vector3(load.x,.354,load.z)
+				var bend:Vector3=tip.lerp(anchor,.51)-Y*.281*e.warning
+				_link(tip,bend,1.54)
+				_link(bend,anchor,1.54)
+
+func _cart(w:Dictionary,time:float):
+	if not loose.has(w.id):
+		loose[w.id]=_mount("rear" if w.get("tail",false) else "lead")
+		loose[w.id].set_meta("landed",time)
+	var body:Assembly=loose[w.id]
+	var fall:=smoothstep(.0,.48,time-float(body.get_meta("landed")))
+	var drop:=sin(PI*fall)
+	var side:float=-1. if w.get("tail",false) else 1.
+	var slide:=Vector2.from_angle(w.angle).orthogonal()*side*.69*fall
+	body.position=Vector3(w.x+slide.x,.039+.094*drop,w.z+slide.y)
+	body.rotation=Vector3(.19*side*drop,-w.angle+.154*side*fall,.106*drop)
+	body.bed.finish(_quality,0.,.38)
 
 func sync_local(g,time:float)->void:
 	var tr=g.map.traffic
@@ -388,6 +485,16 @@ func sync_local(g,time:float)->void:
 	head.rotation.y=tr.fraction*11.+(sin(g.rules.tow.age*PI)*3.12 if g.rules.tow else 0.)
 	level.scale.y=maxf(.002,float(g.water)/g.starting_water())
 	level.visible=g.water>0
+	if _session!=g.get_instance_id():
+		_session=g.get_instance_id()
+		alarm=-1.
+		stock=g.water
+		for train in fleet.values():
+			for shell in train:shell.free()
+		fleet.clear()
+		for group in [loose,posts]:
+			for part in group.values():part.free()
+			group.clear()
 	if stock>g.water:alarm=time
 	stock=g.water
 	lens.visible=g.water==0 or time-alarm<.59
@@ -396,16 +503,20 @@ func sync_local(g,time:float)->void:
 	for t in g.towers:
 		if t.type!="gang":continue
 		var key:="gang1" if t.level==1 else "gang%d%d"%[t.level,t.branch]
-		if posts.has(t.id) and posts[t.id].get_meta("key")!=key:
+		if posts.has(t.id) and posts[t.id].key!=key:
 			posts[t.id].free()
 			posts.erase(t.id)
 		if not posts.has(t.id):
-			var post:MeshInstance3D=models[key].duplicate()
-			add_child(post)
-			post.name=key+"_"+str(t.id)
-			post.set_meta("key",key)
+			var post:=_mount(key)
 			post.position=Vector3(t.x,0.,t.z)
+			var close:=Vector2.INF
+			for i in range(0,tr.opening,2):
+				var p:=Vector2(t.x,t.z)
+				var v:=Geometry2D.get_closest_point_to_segment(p,g.map.road[i],g.map.road[i+2])
+				if p.distance_to(v)<p.distance_to(close):close=v
+			post.rotation.y=-Vector2(t.x,t.z).angle_to_point(close)
 			posts[t.id]=post
+		posts[t.id].winch(t,_quality)
 		keep[t.id]=true
 	for id in posts.keys():
 		if not keep.has(id):
@@ -413,27 +524,39 @@ func sync_local(g,time:float)->void:
 			posts.erase(id)
 	keep.clear()
 	for e in g.enemies:
-		if e.type!="chain":continue
-		_tractor(g.map,e)
+		if e.type!="chain" and e.get("machine","")!="dredger":continue
+		_train(g,e,time)
 		keep[e.id]=true
 	for id in fleet.keys():
 		if not keep.has(id):
 			for shell in fleet[id]:shell.free()
 			fleet.erase(id)
+	keep.clear()
+	for w in g.wrecks:
+		if not w.get("cart",false):continue
+		_cart(w,time)
+		keep[w.id]=true
+	for id in loose.keys():
+		if not keep.has(id):
+			loose[id].free()
+			loose.erase(id)
 	for stroke in g.rules.ropes:
-		var p:=Vector3(stroke.at.x+.56,1.947,stroke.at.y)
+		if not posts.has(stroke.post):continue
+		var p:Vector3=posts[stroke.post].socket(Props.HEAD)
 		var q:=Vector3(stroke.end.x,.236,stroke.end.y)
 		var mid:Vector3=p.lerp(q,.5)-Y*(.06+.23*stroke.age)
-		_link(p,mid,1.34)
-		_link(mid,q,1.34)
-	_lift.visible=not g.rules.tow.is_empty()
-	if _lift.visible:
+		_link(p,mid,1.09)
+		_link(mid,q,1.09)
+	_lift.visible=not g.rules.tow.is_empty() and g.rules.tow.cart
+	if g.rules.tow:
 		var cable:Dictionary=g.rules.tow
-		var goal:=WHEEL+Z*1.05
+		var goal:=WHEEL+Z*1.15
 		var pull:=smoothstep(0.,.842,cable.age)
 		var pos:=Vector3(cable.at.x,.051,cable.at.y).lerp(goal,pull)
 		pos.y+=sin(PI*pull)*.682
 		_lift.position=pos
 		_lift.rotation=Vector3(.121*sin(PI*pull),.46*pull,-.294*sin(PI*pull))
+		_lift.bed.contact.hide()
+		_lift.bed.finish(_quality,0.,.38)
 		_link(pos+Y*.464,WHEEL+Y*.612,1.32)
 	for i in range(_used,straps.size()):straps[i].hide()

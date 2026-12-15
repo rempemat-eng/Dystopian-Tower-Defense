@@ -1,6 +1,11 @@
 extends "res://src/rules/road.gd"
 ## Old rope makers work the upper bollards. One stroke per passing tractor.
 const GANG:="gang"
+# Centre advances by half the severed drawbar span. Neither front axle nor
+# bumper moves on a cut, and the next queued truck sees the remaining mass.
+const SPAN:=1.69
+const OPEN:=5.44
+const CAB:=OPEN-2.*SPAN
 var lifted:=0
 var call_wave:=0
 var calls:=0
@@ -8,12 +13,10 @@ var returned:=0
 var ropes:Array=[]
 var tow:={}
 
-
-
 func setup(g)->void:
 	g.loadout=["repeater","mortar","sight","winch","rack"]
 	tower_specs[GANG]={"name":"Line gang","cost":78,"rate":.58,"range":5.11,"damage":0,
-		"description":"Near bank only. Cuts one cart, four plates and two water at risk."}
+		"description":"West only. Drops a tractor cart and saves 2 water. Ignores trucks."}
 	paths[GANG]=[
 		{"name":"Slack rope","cap_name":"Last trolley","description":"Slow 1.8 s. Spare the cart one crush.",
 			"cap_description":"Pin the cab at the bollards for 2.6 s."},
@@ -29,7 +32,7 @@ func build_reason(_map,p:Vector2)->String:
 	if absf(p.y)>9.1:return "Lock apron"
 	return ""
 
-func challenge_met(_g)->bool:return lifted>=6
+func challenge_met(g)->bool:return lifted>=g.map.goal
 
 func step(g)->void:
 	for e in g.enemies:
@@ -42,6 +45,16 @@ func step(g)->void:
 	if tow:
 		tow.age+=g.TICK
 		if tow.age>.86:tow={}
+
+func working_shore(map,p:Vector2)->bool:
+	if p.x>=0:return false
+	var reach:float=tower_specs[GANG].range
+	# A west-bank plot must see a dry, actionable piece of the approach.
+	for i in range(0,map.traffic.opening,2):
+		var at:=Geometry2D.get_closest_point_to_segment(p,map.road[i],map.road[i+2])
+		if at.x< -24. or at.x> -3.31 or p.distance_to(at)>reach:continue
+		if map.line_clear(p,at):return true
+	return false
 
 func can_target(g,t:Dictionary,e:Dictionary)->bool:
 	if t.type!=GANG:return true
@@ -57,20 +70,27 @@ func _load(g,at:float)->Dictionary:
 func fire(g,t:Dictionary,e:Dictionary)->void:
 	if not can_target(g,t,e):return
 	var n:=mini(e.carts,2 if t.branch==1 else 1)
+	var front:float=e.distance+e.length*.5
 	e.cut=true
 	if t.branch==0:
 		g._slow(e,.29,1.8,t)
 		if t.level==3:e.bank_hold=true
 	e.carts-=n
+	e.length=OPEN-SPAN*n
+	e.distance=front-e.length*.5
+	g._position(e)
 	e.damage-=2*n
 	e.armor=maxi(0,e.armor-4*n)
 	lifted+=n
 	for j in n:
-		var distance:float=e.distance-1.76+1.71*j
-		if t.branch==0:distance=maxf(.05,e.distance-2.84)
+		var distance:float=front-OPEN+SPAN*(.5+j)
 		var w:=_load(g,distance)
-		if t.branch==0:w.protected=true
-		ropes.append({"at":Vector2(t.x,t.z),"end":Vector2(w.x,w.z),"age":0.})
+		w.tail=j==0
+		if t.branch==1:w.value=11
+		if t.branch==0:
+			w.protected=true
+			w.value=23
+		ropes.append({"post":t.id,"at":Vector2(t.x,t.z),"end":Vector2(w.x,w.z),"age":0.})
 
 func crew_hold(_g,w:Dictionary)->String:
 	return "Lock cart" if w.get("cart",false) else ""
@@ -89,8 +109,15 @@ func _lift(g,w:Dictionary,bonus:int)->bool:
 	if not g.collect(w.id):
 		w.value=old
 		return false
-	tow={"at":Vector2(w.x,w.z),"age":0.}
+	tow={"at":Vector2(w.x,w.z),"age":0.,"cart":w.get("cart",false)}
 	return true
+
+func tool_status(g)->String:
+	if g.map.traffic.held>0.:return "Brake • %.1f s"%g.map.traffic.held
+	if g.map.traffic.order:return "Hold next trolley"
+	if call_wave==g.wave:return "Capstan spent"
+	if prize(g):return "Haul load • +12"
+	return "Hold trolley • 3.5 s"
 
 func wind(g)->bool:
 	if g.phase!="wave" or call_wave==g.wave:return false
@@ -126,3 +153,41 @@ func finish_wave(g)->void:
 	g.map.traffic.reset()
 	ropes.clear()
 	tow={}
+
+# The dredger snags one abandoned load in the last stretch of towpath.
+# The skipper can use the jammed rope to drive the transfer in 1.02 s.
+# A click, capstan or automatic recovery breaks its claim. Wash does too.
+func _reachable(g,e:Dictionary,w:Dictionary)->bool:
+	if not w or w.hooked or w.owner!=-1:return false
+	var gap:float=w.distance-e.distance
+	if gap<1.98 or gap>8.2:return false
+	if w.distance<g.map.traffic.near-16. or w.distance>=g.map.traffic.near:return false
+	for other in g.enemies:
+		if other.type!="kite" and other.distance>e.distance and other.distance<w.distance:return false
+	return true
+
+func windup(g,e:Dictionary)->bool:
+	if e.attempted or e.distance>=g.map.traffic.near-5.4:return false
+	for w in g.wrecks:
+		if not _reachable(g,e,w):continue
+		e.attempted=true
+		e.claim=w.id
+		return true
+	return false
+
+func collect(g,w:Dictionary)->void:
+	for e in g.enemies:
+		if e.type=="boss" and e.get("claim",-1)==w.id:
+			e.erase("claim")
+			e.warning=0.
+			e.rest=3.
+
+func resolve(g,e:Dictionary)->bool:
+	var w:Dictionary=g._wreck(e.get("claim",-1))
+	e.erase("claim")
+	if _reachable(g,e,w):
+		g.wrecks.erase(w)
+		g.pickups.stolen+=1
+		g._signal("theft",w,w.value)
+		e.clutched=true
+	return true

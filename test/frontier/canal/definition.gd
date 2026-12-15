@@ -25,22 +25,33 @@ const SITES:=[
 	["capstan",Vector2(-4.625,.12),Vector2(.91,.84),0.],
 	["bales",Vector2(17.12,9.96),Vector2(3.16,1.),0.],
 	["sheds",Vector2(-14.03,9.75),Vector2(3.36,1.2),0.]]
+# Both routes leave the old towpath and return to the tank apron. The
+# freight yard stacks and the winding-house tower lie outside both lines.
+const SKY:=[APPROACH[0],Vector2(-19.,5.4),Vector2(-6.,-3.7),Vector2(5.4,2.81),Vector2(15.,1.1),Vector2(19.75,-7.9),EXIT[-1]]
+const RIDGE:=[APPROACH[0],Vector2(-19.,3.9),Vector2(-12.,-.7),Vector2(.2,2.),Vector2(9.,2.9),Vector2(16.,-.1),Vector2(19.75,-7.9),EXIT[-1]]
 const BOOK:=[
 	["Towpath toll",.97,1.29,3.36,"rt rr t"],
 	["Two brass seals",1.38,1.08,3.2,"tr ht rt"],
 	["Empty drums",1.92,1.11,3.12,"rrr th rtt"],
-	["Return stroke",3.04,.94,2.86,"htr rrt tth"],
-	["The morning draw",4.43,.82,2.84,"trh tt rhrt ht"]]
+	["Return stroke",2.72,.94,2.86,"htr rrt tth"],
+	["The morning draw",3.60,.82,2.84,"trh tt rhrt ht"],
+	["Under the wire",4.66,1.08,3.01,"hrk tht rkrr kt"],
+	["Casks and cordage",6.03,.83,2.91,"thh rtt rrht"],
+	["Swing shift",7.28,.98,3.28,"rhkk hr trkr hrt"],
+	["Up the dry bed",8.91,.8,2.9,"rkr tth hrk hht rt"],
+	["Lock keeper",8.05,.95,3.18,"htk rr tX ht kkrr"]]
+
 class Pilot extends Game:
 	func site_reason(pos:Vector2,key:String,installed:=false)->String:
 		var reason:=super.site_reason(pos,key,installed)
 		if reason or key!="gang":return reason
-		if pos.x<0. and map.distance_to_road(pos)<=tower_spec(key).range:return ""
+		if rules.working_shore(map,pos):return ""
 		return "Line gang needs the west approach"
 
-static func make()->Game:
+static func make(mode:=1)->Game:
 	var convoy:Dictionary=Game.CONVOY.duplicate(true)
-	convoy.t={"type":"chain","name":"Chain tractor","hp":144,"speed":2.84,"length":5.44,"reward":7,"damage":5,"carts":2}
+	convoy.t={"type":"chain","name":"Chain tractor","hp":144,"speed":2.84,"length":preload("res://test/frontier/canal/rules.gd").OPEN,"reward":7,"damage":5,"carts":2}
+	convoy.X={"type":"boss","name":"Lock dredger","machine":"dredger","hp":470,"speed":2.18,"length":3.93,"reward":9,"damage":20}
 	var waves:=[]
 	for row in BOOK:
 		waves.append({"name":row[0],"scale":row[1],"spacing":row[2],"gap":row[3],"formation":row[4]})
@@ -48,9 +59,10 @@ static func make()->Game:
 		"id":"canal","title":"Ropewalk","rules":preload("res://test/frontier/canal/rules.gd"),
 		"traffic":Route,"backdrop":"res://test/frontier/canal/scenery.gd",
 		"start":PLOTS[0],"sites":PLOTS,"road":APPROACH,"depot":EXIT.back(),"out":EXIT,
-		"sky":APPROACH,"ridge":APPROACH,"soft":[],"grates":[7*18,11*18+4+3*18],
+		"sky":SKY,"ridge":RIDGE,"soft":[],"grates":[7*18,11*18+4+3*18],
 		"shoulder":.98,"shoulder_run":6,"high_from":9,"bounds":Rect2(-25.4,-10.66,50.8,21.32),
 		"clearance":2.09,"scenery":SITES,"blocks":[0,1,2,3,5,6],"rocks":[],"reservoir":Vector2.ZERO,"basin":Vector2.ZERO,
-		"waves":waves,"convoy":convoy,"equipment":{},"star_water":12,"goal":6,"objective":"LIFT SIX CARTS",
+		"waves":waves,"convoy":convoy,"equipment":{"relief":76,"relief_end":82,"drought_line":12.6},
+		"star_water":12,"goal":23,"objective":"LIFT 23 CARTS",
 		"palette":{"sand":Color("9f704d"),"salt":Color("e8c184"),"edge":Color("624036")}}
-	return Pilot.new(0,1,0,spec)
+	return Pilot.new(0,mode,0,spec)
