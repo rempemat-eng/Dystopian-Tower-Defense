@@ -102,12 +102,12 @@ func _salt_bed():
 	grit.seed=172
 	grit.frequency=.071
 	grit.fractal_octaves=2
-	b.box(Vector3(0,BED-.073,0),Vector3(68,.12,78),Color("987767"))
+	b.box(Vector3(0,BED-.073,0),Vector3(68,.12,65),Color("987767"))
 	var seeds:={}
 	# Keep the original crust and its random stream. The extra rows have
 	# separate seeds so none of the yard or rail detail moves with Fit.
 	var keep:=rng.state
-	for row in range(-12,13)+[-13,-14,-15,13,14,15,-16,-17,-18,16,17,18]:
+	for row in range(-12,13)+[-13,-14,-15,13,14,15]:
 		if row==-13:
 			keep=rng.state
 			rng.seed=9172
@@ -115,7 +115,7 @@ func _salt_bed():
 			var p:=Vector2(col+rng.randf_range(-.38,.38),row+rng.randf_range(-.40,.4))
 			seeds[Vector2i(col,row)]=p*2.31
 	rng.state=keep
-	for row in range(-10,11)+[-11,-12,-13,11,12,13,-14,-15,-16,14,15,16]:
+	for row in range(-10,11)+[-11,-12,-13,11,12,13]:
 		if row==-11:
 			keep=rng.state
 			rng.seed=9173

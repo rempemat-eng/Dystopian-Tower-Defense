@@ -70,7 +70,7 @@ static func _rake(layer, time: float) -> void:
 		if covered:
 			# The fan bearing is fixed at dispatch. Air streaks show which
 			# deposits it will clear without suggesting a mid-wave control.
-			var jet := (Vector2.from_angle(game.fan.angle)*Map.SCALE).normalized()
+			var jet := (Vector2.from_angle(game.fan.angle)*Map.pixels()).normalized()
 			for k in [-1,0,1]:
 				var tip: Vector2 = at+jet.orthogonal()*k*5.+jet*(pulse*9.-3.)
 				var tail: Vector2 = tip-jet*(14. if k==0 else 8.)
@@ -124,7 +124,7 @@ static func wake(e: Dictionary, u: float) -> PackedVector2Array:
 		var f := j/5.
 		var tip: Vector2 = axis*(e.length*15.+u*23.-18.*f*f)
 		var spray := axis.orthogonal()*(19.+17.*u)*f
-		edge.append((bow+(tip+spray)*Map.SCALE/Map.SCALE.x).round())
+		edge.append((bow+(tip+spray)*Map.plane()).round())
 	return edge
 
 

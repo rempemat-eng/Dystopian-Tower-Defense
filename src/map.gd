@@ -21,8 +21,27 @@ const SCALE := GROUND_PLANE*(32./1.4)
 static var magnification := 1.
 static var translation := Vector2.ZERO
 
-static func pixels() -> Vector2:
-	return SCALE*magnification
+# Fit is a survey projection. Preserve the camera, vehicle pitch and width,
+# but open up the plan in depth before rasterisation. Each metre of terrain
+# grows linearly in screen space until Play, where the stage is exactly 1:1.
+# World coordinates, road lengths and collision geometry stay in metres.
+const FIT_DEPTH:=.80
+const PLAY_ZOOM:=1.65
+const FIT_SCALE:=Vector2(1.,FIT_DEPTH)*SCALE.x
+static func pixels(zoom:=magnification) -> Vector2:
+	if zoom>=PLAY_ZOOM:return SCALE*zoom
+	return FIT_SCALE.lerp(SCALE*PLAY_ZOOM,(zoom-1.)/(PLAY_ZOOM-1.))
+
+static func plane(zoom:=magnification) -> Vector2:
+	var px:=pixels(zoom)
+	return px/px.x
+
+static func depth(zoom:=magnification)->float:
+	if zoom>=PLAY_ZOOM:return 1.
+	return plane(zoom).y/EYE.y
+
+static func stage(point:Vector3,zoom:=magnification)->Vector3:
+	return Vector3(point.x,point.y,point.z*depth(zoom))
 
 # At fit, recover a few pixels of machinery on the enlarged boards.
 # Only the art and its attachment points change. Travel stays in metres.
@@ -175,8 +194,8 @@ static func lift(height:float) -> Vector2:
 	return Vector2(0,height*EYE.z*pixels().x)
 
 # Intersection of the viewing ray through a raised part with the ground.
-static func projected_foot(p:Vector3)->Vector2:
-	return Vector2(p.x,p.z-p.y*EYE.z/EYE.y)
+static func projected_foot(p:Vector3,zoom:=magnification)->Vector2:
+	return Vector2(p.x,p.z-p.y*EYE.z/plane(zoom).y)
 
 # A Glider's model floats above its route altitude. Its fabric, reactions
 # and hit markers share the same nominal support height at either airstrip.

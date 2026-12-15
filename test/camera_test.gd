@@ -39,10 +39,10 @@ func _pitch_check():
 	var base:Vector2=app.game.map.start_site
 	for h:float in [0.,.52,1.76,2.55]:
 		var part:=Vector3(base.x,h,base.y)
-		var pixel:=camera.unproject_position(part)*scale
+		var pixel:=camera.unproject_position(Map.stage(part))*scale
 		check(pixel.distance_to(Map.screen(base)-Map.lift(h))<.04 and Map.ground(pixel).distance_to(Map.projected_foot(part))<.005,"Raised part projects onto the pointer ray")
 	var top:=Vector3(base.x,2.55+Map.glider_height(1.)+.51*Map.vehicle_height(),base.y)
-	check(absf((camera.unproject_position(top)*scale).y-Map.screen(base).y+Map.lift(2.55).y+Map.glider_lift(1.))<.04,"Airborne cues follow the Glider")
+	check(absf((camera.unproject_position(Map.stage(top))*scale).y-Map.screen(base).y+Map.lift(2.55).y+Map.glider_lift(1.))<.04,"Airborne cues follow the Glider")
 
 func _fringe_check():
 	var mesh:MeshInstance3D=app.rigs.terrain.fixed_surface
@@ -55,6 +55,10 @@ func _fringe_check():
 
 	# AABB alone can pass with a single cliff vertex at either extreme.
 	# Intersect the real projected bed triangles under both frame edges.
+	var play:Rect2=app.game.map.bounds
+	var height:=Map.screen(play.end).y-Map.screen(play.position).y
+	check(height>=420.,"Playable ground fills at least 70 percent of the field between the HUD plates")
+	check(absf(app.rigs.world.scale.z*Map.EYE.y-Map.FIT_DEPTH)<.00001,"Fit unfolds the plan without pitching the machinery camera")
 	var probes:Array[Vector2]=[]
 	for x:float in [.5,320.,640.,960.,1279.5]:
 		for y:float in [.5,719.5]:probes.append(Map.ground(Vector2(x,y)))
@@ -170,7 +174,7 @@ func run():
 	button(p,MOUSE_BUTTON_MIDDLE,false)
 	lens.goto(Vector2(999,999),9.)
 	settle()
-	check(lens.zoom==Surveyor.MAX_ZOOM and Map.screen((Surveyor.FRAME-Map.ORIGIN)/Map.SCALE).distance_to(Surveyor.FRAME)<.01,"Zoom and pan bounds")
+	check(lens.zoom==Surveyor.MAX_ZOOM and Map.screen((Surveyor.FRAME-Map.ORIGIN)/Map.FIT_SCALE).distance_to(Surveyor.FRAME)<.01,"Zoom and pan bounds")
 	var wreck:Dictionary=app.game._make_enemy(app.game.convoy.h,1)
 	app.game._kill(wreck)
 	var w:Dictionary=app.game.wrecks.back()

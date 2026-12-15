@@ -22,7 +22,6 @@ const BRASS := Color("d4a654")
 const STEEL := Color("cdcbb8")
 const STEAM := Color("deebeb")
 const SKY := Color("548891")
-const PERSPECTIVE := Map.GROUND_PLANE
 @onready var app = get_parent()
 var occupied: Array[Rect2] = []
 var bars := {} # Last frame's hit boxes keep a small bar inspectable.
@@ -431,8 +430,8 @@ func _dust(e: Dictionary, time: float) -> void:
 	var dirt: bool = e.burrowed
 	if tier == 0 and not dirt and not e.jammed and not swimming: return
 	var travel := Vector2.from_angle(e.angle)
-	var across := travel.orthogonal()*PERSPECTIVE
-	travel *= PERSPECTIVE
+	var across := travel.orthogonal()*Map.plane()
+	travel *= Map.plane()
 	var load := _pressure(p)
 	var scale := Map.model_scale()
 	var rear:Vector2 = p-travel*(e.length*14*scale)
@@ -471,12 +470,12 @@ static func _lights(e: Dictionary) -> PackedVector2Array:
 	center.y -= (9 if e.type != "boss" else 14)*Map.model_scale()
 	if e.type == "bike":
 		return [center.round()]
-	var wing := tail.orthogonal() * PERSPECTIVE * (11 if e.type == "boss" else 8)*Map.model_scale()
+	var wing := tail.orthogonal() * Map.plane() * (11 if e.type == "boss" else 8)*Map.model_scale()
 	return [(center+wing).round(), (center-wing).round()]
 
 func _brakes(e: Dictionary, time: float) -> void:
 	if e.jammed:
-		var across:=Vector2.from_angle(e.angle).orthogonal()*PERSPECTIVE
+		var across:=Vector2.from_angle(e.angle).orthogonal()*Map.plane()
 		var reach:=across*clampf(2.1*Map.model_scale(),1.2,3.3)
 		for lamp in _lights(e):
 			draw_line(lamp-reach,lamp+reach,INK,2.7,true)
@@ -493,7 +492,7 @@ func _skid(p: Vector2, t: float, rush: bool) -> void:
 	var load := _pressure(p)
 	for i in _count(10 if rush else 4-roundi(2.*load)):
 		var dir := Vector2.from_angle(i*2.4)
-		var loc := p + dir*PERSPECTIVE*(18+t*(36 if rush else 11))-Vector2(0,t*15)
+		var loc := p + dir*Map.plane()*(18+t*(36 if rush else 11))-Vector2(0,t*15)
 		_puff(loc, 4+t*7, Color(_road_dust if i%2 else _road_chip,(1-t)*.64*(1.-.45*load)))
 
 # Follow metres of spline, not a tangent through the centre of a hairpin.
@@ -523,8 +522,8 @@ func _outrun(e: Dictionary, time: float) -> void:
 	for i in range(0,marks.size(),2):
 		var p := marks[i]
 		var dir := marks[i+1]
-		var face := dir*PERSPECTIVE*7
-		var half := dir.orthogonal()*PERSPECTIVE*15
+		var face := dir*Map.plane()*7
+		var half := dir.orthogonal()*Map.plane()*15
 		var stripe := PackedVector2Array([p-face-half,p+face,p-face+half])
 		draw_polyline(stripe,Color(INK,.78),7,true)
 		draw_polyline(stripe,paint,4,true)
@@ -535,9 +534,9 @@ func _outrun(e: Dictionary, time: float) -> void:
 		for i in 8:
 			var t := fmod(time*3.2+i/8.,1.)
 			var side := aim.orthogonal() * (16 if i%2 else -16)
-			var tarmac := p + PERSPECTIVE*(side-aim*(28+t*45))
+			var tarmac := p + Map.plane()*(side-aim*(28+t*45))
 			_puff(tarmac - Vector2(0,t*9), 4+t*6, Color(_road_dust,.62*(1.-t)))
-			_streak(tarmac,tarmac-aim*PERSPECTIVE*14,1.8,Color(EMBER,1.-t))
+			_streak(tarmac,tarmac-aim*Map.plane()*14,1.8,Color(EMBER,1.-t))
 
 func _boss_badge(e: Dictionary, bar: Rect2) -> void:
 	for i in mini(e.armor,4):
@@ -563,7 +562,7 @@ func _breakup(p: Vector2, t: float, armor: bool) -> void:
 	_sparks(center,Vector2.UP,t,GOLD,7,42)
 	for i in _count(3 if armor else 8):
 		var dir := Vector2.from_angle(i*2.41+p.x)
-		var at := center+PERSPECTIVE*dir*(34+7*(i%3))*t
+		var at := center+Map.plane()*dir*(34+7*(i%3))*t
 		at.y += (25 if armor else 10)*t*t - 4*t*(1-t)*(28+7*(i%4))
 		var edge := dir.rotated(10*t)*(5 if armor else 7)
 		draw_line(at-edge,at+edge,Color(INK,1-t*t),7,true)
@@ -597,7 +596,7 @@ static func _delay_caption(e: Dictionary) -> String:
 	return "DELAY  %.1f / %d s"%[floorf(e.delay*10)/10,Game.DELAY_LIMIT]
 
 func _vent(e: Dictionary) -> void:
-	var engine:Vector2 = Map.actor(e) + Vector2.from_angle(e.angle)*PERSPECTIVE*e.length*7*Map.model_scale()
+	var engine:Vector2 = Map.actor(e) + Vector2.from_angle(e.angle)*Map.plane()*e.length*7*Map.model_scale()
 	engine.y -= (11 if e.type!="boss" else 17)*Map.model_scale()
 	draw_rect(Rect2(engine-Vector2(9,3),Vector2(18,7)),INK)
 	draw_rect(Rect2(engine-Vector2(8,2),Vector2(16,5)),Color(EMBER,.86+.14*sin(app.clock*8)))
@@ -828,7 +827,7 @@ func _wash(spill: Dictionary, time: float) -> void:
 	var remaining := _wash_remaining(spill)
 	var reach := radius/Map.pixels().x
 	var alpha := minf(1.,remaining*10.)
-	draw_set_transform(p,0,PERSPECTIVE)
+	draw_set_transform(p,0,Map.plane())
 	for i in 40:
 		var angle:=-PI*.5+i*TAU/40.
 		var tint:=FOAM if i<remaining*40 else WATER
@@ -849,8 +848,8 @@ func _wash(spill: Dictionary, time: float) -> void:
 		var dir := Vector2(axis.x,axis.y)
 		var swell := fmod(time*1.7+i*.296,1.)
 		var scale := (1-swell)*alpha
-		var a := Map.screen(Vector2(origin.x,origin.y))+PERSPECTIVE*dir.orthogonal()*axis.z*Map.model_scale()*(26-5*swell)
-		var b := a + dir*PERSPECTIVE*(6+13*swell)
+		var a := Map.screen(Vector2(origin.x,origin.y))+Map.plane()*dir.orthogonal()*axis.z*Map.model_scale()*(26-5*swell)
+		var b := a + dir*Map.plane()*(6+13*swell)
 		if tier > 0: _streak(a,b,4,Color(WATER,scale))
 		draw_line(a,b,Color(FOAM if i%3 else SALT,scale),2,true)
 
@@ -867,7 +866,7 @@ func _wet_lane(road:Array,center:Vector2,reach:float,secondary:=false):
 func _splash(p: Vector2, t: float, radius: float) -> void:
 	var r := radius*(1-pow(1-t,3))
 	var alpha := 1-t
-	draw_set_transform(p,0,PERSPECTIVE)
+	draw_set_transform(p,0,Map.plane())
 	for i in 9:
 		var angle:=i*.698+.18*sin(i*5.8)
 		draw_arc(Vector2.ZERO,r*(.94+.057*sin(i*3.7)),angle,angle+.31+.16*cos(i*23.),6,Color(FOAM,alpha*.66),2.2,true)
@@ -875,7 +874,7 @@ func _splash(p: Vector2, t: float, radius: float) -> void:
 	var drops := _count(34)
 	for i in drops:
 		var dir := Vector2.from_angle(i*TAU/drops)
-		var a := p + PERSPECTIVE*dir*r*(.84+.145*sin(i*12.27))
+		var a := p + Map.plane()*dir*r*(.84+.145*sin(i*12.27))
 		a.y -= (8+i%6*8)*4*t*(1-t)
 		_puff(a,4,Color(WATER,alpha))
 		draw_line(a,a+dir*2.25-Vector2(0,3.2),Color(SALT if i%2 else FOAM,alpha),2.8,true)
@@ -940,7 +939,7 @@ func _brass(base: Vector2, heading: Vector2, height: float, t: float) -> void:
 	if not _count(1): return
 	var flight := minf(t,.74)+maxf(0.,t-.74)*.35
 	var side := heading.orthogonal()
-	var shadow := base+((9.+31.*flight)*side-9.*flight*heading)*PERSPECTIVE
+	var shadow := base+((9.+31.*flight)*side-9.*flight*heading)*Map.plane()
 	var at := shadow-Vector2(0,_metal_height(t,height,10.))
 	var axis := Vector2.from_angle(base.y+flight*15.)*3.2
 	var fade := minf(1.,(1.-t)*6.)
@@ -1142,11 +1141,11 @@ func _shock(origin: Vector2, t: float, radius: float, load: float) -> void:
 		var angle:=i*.894+sin(19.*i)*.212
 		var a:=Vector2.from_angle(angle)
 		var b:=Vector2.from_angle(angle+.28+.12*cos(5.*i))
-		_streak(origin+a*PERSPECTIVE*spread,origin+b*PERSPECTIVE*spread*(.92+.08*sin(i)),1.85,Color(_road_dust,.63*alpha))
+		_streak(origin+a*Map.plane()*spread,origin+b*Map.plane()*spread*(.92+.08*sin(i)),1.85,Color(_road_dust,.63*alpha))
 	var pieces := _count(11-roundi(6*load))
 	for i in pieces:
 		var dir := Vector2.from_angle(i*TAU/pieces)
-		var loc := origin + dir*PERSPECTIVE*spread*(.8+.1*sin(i*8.2))
+		var loc := origin + dir*Map.plane()*spread*(.8+.1*sin(i*8.2))
 		_puff(loc,3+6*t,Color(_road_chip if i%2 else _road_dust,.79*alpha))
 		if i%2 and (load<.5 or i%4==1):
 			_metal(origin,dir*(55+i*3),t,i,1.,15+i%4*4)
@@ -1192,7 +1191,7 @@ static func _metal_height(t: float, initial: float, rise: float) -> float:
 
 func _metal(ground: Vector2, velocity: Vector2, t: float, i: int, height: float, rise: float) -> void:
 	var travel := minf(t,.74) + maxf(0,t-.74)*.35
-	var shadow := ground+velocity*travel*PERSPECTIVE
+	var shadow := ground+velocity*travel*Map.plane()
 	var h := _metal_height(t,height,rise)
 	var alpha := minf(1.,(1.-t)*6.)
 	var center := shadow - Vector2(0,h)
@@ -1222,7 +1221,7 @@ func _construction(p: Vector2, kind: String, t: float) -> void:
 		if reverse:
 			_metal(p,run*1.36,f,i,14.+7.*(i%3),7.)
 		elif not refit:
-			var centered:=p+run*PERSPECTIVE*(.61+f*(2.-f))
+			var centered:=p+run*Map.plane()*(.61+f*(2.-f))
 			_puff(centered,2.+5.*f,Color(SAND,.44*(1.-f)*(1.-f)))
 	if reverse:return
 	for i in 2:

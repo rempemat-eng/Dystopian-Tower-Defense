@@ -73,7 +73,7 @@ func run():
 		check(app.aiming,"Fan selects at each scale")
 		for i in 36:
 			var a:=i*PI/18
-			var p:=pivot+Map.SCALE*5.*Vector2.from_angle(a)
+			var p:=Map.screen(Vector2(g.fan.x,g.fan.z)+5.*Vector2.from_angle(a))
 			check(absf(angle_difference(app.wind.angle(p),a))<.0001,"Cursor bearing follows the road projection")
 		tap(pivot+Vector2(0,120))
 		check(not app.aiming and is_equal_approx(g.fan.angle,PI/2),"Bearing set")

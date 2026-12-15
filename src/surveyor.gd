@@ -4,7 +4,7 @@ extends RefCounted
 const Map = preload("res://src/map.gd")
 const FRAME := Vector2(1280,720)
 const CENTER := FRAME*.5
-const PLAY_ZOOM := 1.65
+const PLAY_ZOOM := Map.PLAY_ZOOM
 const MAX_ZOOM := 3.
 const ARROWS := {KEY_LEFT:Vector2.LEFT,KEY_UP:Vector2.UP,KEY_RIGHT:Vector2.RIGHT,KEY_DOWN:Vector2.DOWN}
 var zoom := 1.
@@ -39,12 +39,12 @@ func play_view(stop_index:int, instant:=false):
 
 func _limit():
 	# The frame at fit is the maximum visible ground, even at the corners.
-	var margin:=target_zoom-1.
+	var margin:=Map.pixels(target_zoom)/Map.FIT_SCALE-Vector2.ONE
 	target_offset=target_offset.clamp((Map.ORIGIN-FRAME)*margin, Map.ORIGIN*margin)
 
 func goto(world:Vector2, magnification:float):
 	target_zoom=clampf(magnification,1.,MAX_ZOOM)
-	target_offset=CENTER-Map.ORIGIN-world*Map.SCALE*target_zoom
+	target_offset=CENTER-Map.ORIGIN-world*Map.pixels(target_zoom)
 	_limit()
 
 func magnify(factor:float, focus:=CENTER):
@@ -53,7 +53,7 @@ func magnify(factor:float, focus:=CENTER):
 	# can see now, even if they moved the pointer during the last easing.
 	if next==target_zoom and next==zoom:return
 	var from_origin:=focus-Map.ORIGIN
-	target_offset=from_origin-(from_origin-offset)*(next/zoom)
+	target_offset=from_origin-(from_origin-offset)*(Map.pixels(next)/Map.pixels(zoom))
 	target_zoom=next
 	_limit()
 
@@ -117,8 +117,11 @@ func advance(delta:float) -> bool:
 		pan(-direction.normalized()*650.*dt)
 	if zoom==target_zoom and offset==target_offset:return false
 	var blend:=1.-exp((-38. if panning else -17.)*dt)
+	var old:=Map.pixels(zoom)
 	zoom=lerpf(zoom,target_zoom,blend)
-	offset=offset.lerp(target_offset,blend)
+	var delta_px:=Map.pixels(target_zoom)-old
+	var ty:float=(Map.pixels(zoom).y-old.y)/delta_px.y if absf(delta_px.y)>.001 else blend
+	offset=Vector2(lerpf(offset.x,target_offset.x,blend),lerpf(offset.y,target_offset.y,clampf(ty,0.,1.)))
 	if absf(target_zoom-zoom)<.0002 and target_offset.distance_squared_to(offset)<.01:
 		zoom=target_zoom
 		offset=target_offset

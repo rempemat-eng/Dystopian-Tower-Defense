@@ -73,8 +73,11 @@ static func manifest_rect(map:Map,grade:int,tippers:int,ui:float) -> Rect2:
 	var entry:=Map.screen(lane[10])
 	var width:=185 if tippers else 110
 	var p:=(entry-Vector2(width if grade else 0,31.+1.54*Map.pixels().y)).round()
+	# With the survey view unfolded, the rail grade approaches the large
+	# header. Tuck under it only while a metre of clear road still shows.
+	p.y=maxf(p.y,ceilf(84.*ui))
 	var plate:=Rect2(p,Vector2(width,27))
-	if p.x<4 or plate.end.x>1276 or p.y<84.*ui or entry.y>720.-70.*ui:
+	if p.x<4 or plate.end.x>1276 or plate.end.y+Map.pixels().y>=entry.y or entry.y>720.-70.*ui:
 		return Rect2()
 	return plate
 

@@ -127,7 +127,7 @@ func _floor():
 	var prev := PackedColorArray()
 	const TILE := .625
 	# Continue the same strata beyond both banks of the Fit view.
-	for j in range(-15,98):
+	for j in range(-8,89):
 		var row := PackedColorArray()
 		for i in 103:
 			var p:=Vector2(-31.875+TILE*i,-23+TILE*j)

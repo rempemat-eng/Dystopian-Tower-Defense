@@ -91,10 +91,10 @@ func _scene(stop: int, machine: String, title: String, call: String):
 		g.fan.angle = fan.angle_to_point(sites[0])
 		_check(g.fan_covers(sites[0],g.fan.angle) and not g.fan_covers(sites[1],g.fan.angle),"The fixed fan can protect one grade alone")
 	if machine=="tug":
-		for angle in [0.,PI*.5,PI,-PI*.5]:
+		for angle in [0.,PI*.25,PI*.5,PI,-PI*.75,-PI*.5]:
 			boss.angle = angle
 			var crest := Signals.wake(boss,.5)
-			var path := (crest[5]-Fx._point(boss))/Map.SCALE
+			var path := (crest[5]-Fx._point(boss))/Map.pixels()
 			_check(crest.size()==11 and path.normalized().dot(Vector2.from_angle(angle))>.99,"The wake follows the bow around corners")
 	_check(_caption(g,boss)==call+"   1.3","Round the remaining counterplay window up")
 	_check(Fx.FONT.get_string_size(_caption(g,boss),HORIZONTAL_ALIGNMENT_LEFT,-1,15).x<=100,"Countdown fits the small badge")

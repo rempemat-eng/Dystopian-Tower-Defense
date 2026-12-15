@@ -135,6 +135,8 @@ func set_view(zoom:float,translation:Vector2):
 		for id:int in instances:
 			_size(instances[id],id)
 		if ghost_type:ghost.scale=Vector3.ONE*Map.tower_scale(zoom)
+	# Expand the site in world space for Fit. The camera remains orthographic.
+	world.scale.z=Map.depth(zoom)
 	var pixels:=Map.SCALE*zoom
 	var center:=(Vector2(640,360)-Map.ORIGIN-translation)/pixels
 	stage_camera.size=1280./pixels.x
@@ -286,7 +288,7 @@ static func _project(model: Node3D) -> Rect2:
 		var points:PackedVector3Array=part.mesh.get_meta("portrait_vertices") if part.mesh.has_meta("portrait_vertices") else part.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
 		for v in points:
 			var p:Vector3 = to_world*v
-			bounds = bounds.expand(Map.projected_foot(p)*Map.GROUND_PLANE*32.)
+			bounds = bounds.expand(Map.projected_foot(p,PLAY_ZOOM)*Map.GROUND_PLANE*32.)
 	return bounds
 
 static func _portrait(model:Node3D,slot:Rect2,yaw:float) -> void:

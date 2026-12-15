@@ -87,7 +87,7 @@ func _readability() -> void:
 	_check(Fx._aim_reason(game,tower,{})=="WEAKEST", "No phantom override without a target")
 	_check(Fx._health_fill(true,false).get_luminance()>.95 and Fx._health_fill(true,true)!=Fx._health_fill(true,false), "High contrast uses bright distinct fills")
 	var upgraded := {"radius":5.25,"duration":8.,"time":4.}
-	_check(is_equal_approx(Fx._wash_radius(upgraded),5.25*Map.SCALE.x), "Valve reaches match boosted spill radius")
+	_check(is_equal_approx(Fx._wash_radius(upgraded),5.25*Map.pixels().x), "Valve reaches match boosted spill radius")
 	_check(Fx._wash_remaining(upgraded)==.5, "Valve timer uses actual spill duration")
 	_check(Fx._wash_remaining({"time":Game.SPILL_SECONDS*.5})==.5, "Default timer still uses the base duration")
 
@@ -153,7 +153,8 @@ func _test():
 	_check(lamps.size()==2, "Jammed trucks show both lights")
 	for lamp in lamps:
 		var along := Vector2.from_angle(picker.angle)
-		_check((lamp+Vector2(0,9)-a).dot(along*Map.SCALE)<0, "Brake lights trail the cab")
+		var delta:Vector2=(lamp+Vector2(0,9)*Map.model_scale()-a)/Map.pixels()
+		_check(delta.dot(along)<0, "Brake lights trail the cab")
 	picker.burrowed = true
 	_check(Fx._lights(picker).is_empty(),"Submerged vehicles hide their lights")
 	picker.burrowed = false
@@ -171,7 +172,7 @@ func _test():
 		var d := Map.distance_to_road(Map.ground(marks[i]))
 		_check(d < .03 and marks[i+1].is_normalized(), "Ram marks follow the actual bend")
 	_check(Fx._route_marks(Map.road.size()-2,.5).is_empty(), "No warning beyond the depot")
-	_check(Fx._wash_radius()==Game.SPILL_RADIUS*Map.SCALE.x, "Spill projection matches simulation")
+	_check(Fx._wash_radius()==Game.SPILL_RADIUS*Map.pixels().x, "Spill projection matches simulation")
 	game.spill={"x":6.2,"z":4.9,"time":Game.SPILL_SECONDS}
 	for kind in ["crush","plate","spill","wash","jam","shunt","rush","drop","theft","salvage"]:
 		board.effects.append({"kind":kind,"value":1,"x":2.0,"z":-2.0,"age":0.0,"duration":.75})

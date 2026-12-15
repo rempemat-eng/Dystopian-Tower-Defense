@@ -9,9 +9,13 @@ Open a PNG at actual size. To report a defect give the folder, filename and cell
 | 2 | `salt` | Points | Lease approach, assay return, manifest straight |
 | 3 | `coast` | Lock | Inbound, low road around the intake, elevated return |
 
-Start at **Fit** for context. Read the four Play frames **NW**, **NE**, **SW** and **SE** at 165%. They overlap by 672 native pixels across and 378 down. Each view has a **HUD** frame and a **Clear** frame. Only the HUD and navigation layer are hidden in Clear. The world retains the live effects, damage gauges, weather and vehicles. The camera moves, the game clock stays fixed.
+Start at **Fit** for context. Read the four Play frames **NW**, **NE**, **SW** and **SE** at 165%. In the corrected survey projection they overlap by 672 Play pixels across and about 882 down. Each view has a **HUD** frame and a **Clear** frame. Only the HUD and navigation layer are hidden in Clear. The world retains the live effects, damage gauges, weather and vehicles. The camera moves, the game clock stays fixed.
 
 A completed folder has ten PNGs and a `Frame.json` from the same capture. The record identifies the dispatch, its 60 Hz tick, the shopping order, prior wave results, firing crews, vehicle counts by section, actual renderer and each file's SHA-256. Each camera view lists its rectangle in Fit pixels (left, top, width, height) and the cell of each in-frame model origin by ID. An origin can sit behind another object. Check the Clear frame for sight lines.
+
+**Reading depth.** In `depth-v1` records the camera stays at 35° throughout. At Fit a metre along the ground toward the back of the map projects to 80% of the width of a metre across. At Play this falls to sin(35°), about 57.36%. Each Play view spans 1163.64 × 912.93 Fit pixels on the ground. The fields `pitch_deg`, `zoom`, `depth_ratio` and `depth_scale` record the measured pitch, magnification, projected metre ratio and stage stretch for each view. The labels use the model as drawn. In `origins_px`, the three coordinates are native screen x, screen y and the y of the same point lowered to ground level. This lets the verifier match an elevated truck or Glider across views without moving its cell to the ground.
+
+Earlier 29° and 35° records without a projection field used uniform zoom with 672 × 378 Play pixels of overlap. The verifier preserves their original cell checks. Their manifests alone cannot distinguish the two historic pitch angles.
 
 ## Reproduce
 

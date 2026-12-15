@@ -129,24 +129,61 @@ def busy(data, stop):
 def check_cells(data, views):
     # Reproject each cell to Fit space. A model's origin must have at least
     # one possible common point across all views in which it was recorded.
-    bounds = {}
+    depth = data.get("projection") == "depth-v1"
+    require(depth or "projection" not in data, "unsupported projection")
+    bounds, feet = {}, {}
     for view, (east, south) in VIEWS.items():
         meta = views[view]
         scale = 1 if view == "Fit" else PLAY
-        w, h = (n / scale for n in SIZE)
+        vertical = scale
+        if depth:
+            # A 35 degree camera still projects elevated actors at their true
+            # height. Only the north/south distance along the ground changes.
+            pitch = math.radians(35)
+            ratio = .8 if view == "Fit" else math.sin(pitch)
+            vertical = scale * ratio / .8
+            for field, actual in (("pitch_deg", 35), ("depth_ratio", ratio),
+                                  ("depth_scale", ratio / math.sin(pitch)), ("zoom", scale)):
+                require(number(meta[field]) and abs(meta[field] - actual) < .0001,
+                        f"{view} wrong {field}")
+            origins = meta["origins_px"]
+            require(isinstance(origins, dict) and origins.keys() == set(GROUPS), f"{view} missing origin groups")
+        else:
+            require("origins_px" not in meta and "depth_ratio" not in meta, f"{view} unversioned projection")
+        w, h = SIZE[0] / scale, SIZE[1] / vertical
         expected = (east * (SIZE[0] - w), south * (SIZE[1] - h), w, h)
         rect = meta["fit_pixels"]
         # All four Play views must reach their corner and the centre.
-        # These exact corner limits imply 672 and 378 Play pixels of overlap.
         require(len(rect) == 4 and all(number(a) and abs(a - b) < .01 for a, b in zip(rect, expected)),
                 f"{view} incorrect coverage or overlap")
         groups = meta["cells"]
         require(isinstance(groups, dict) and groups.keys() == set(GROUPS), f"{view} missing cell groups")
         for group, entries in groups.items():
             require(isinstance(entries, dict), f"{view} malformed {group} positions")
+            if depth:
+                require(isinstance(origins[group], dict) and origins[group].keys() == entries.keys(),
+                        f"{view} {group} missing pixel coordinates")
             for unit, label in entries.items():
                 require(re.fullmatch(r"[1-9][0-9]*", unit) and re.fullmatch(r"[A-I](?:[1-9]|1[0-6])", label),
                         f"{view} invalid {group} cell {unit} {label!r}")
+                if depth:
+                    point = origins[group][unit]
+                    require(isinstance(point, list) and len(point) == 3 and all(number(n) for n in point),
+                            f"{view} {group} {unit} invalid origin")
+                    x, y, ground_y = point
+                    # Cell references describe what a player sees on the model.
+                    require(0 <= x < SIZE[0] and 0 <= y < SIZE[1] and
+                            label == chr(65 + int(y // CELL)) + str(1 + int(x // CELL)),
+                            f"{view} {group} {unit} does not land in {label}")
+                    # Compare the foot in Fit pixels, not a raised bridge, wing
+                    # or other model origin projected as a point on the road.
+                    foot = (rect[0] + x / scale, rect[1] + ground_y / vertical)
+                    same = feet.setdefault((group, unit), foot)
+                    require(math.dist(foot, same) < .25,
+                            f"{view} {group} {unit} ground projection drifts at {label}")
+                    continue
+                # Historical 29 and 35 degree records use one scalar zoom and
+                # provide only cell bounds. Preserve that archival check.
                 left = rect[0] + (int(label[1:]) - 1) * CELL / scale
                 top = rect[1] + (ord(label[0]) - ord("A")) * CELL / scale
                 key = (group, unit)

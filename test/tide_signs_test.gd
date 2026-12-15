@@ -108,14 +108,20 @@ func _compact(map:MapDef):
 func _tracking(map:MapDef):
 	var app:={"game":{"map":map},"layer":{"position":Vector2(1,3)},"lifting":true}
 	for i in 3:
-		var anchor:=Board._pivot(map,i)
+		# Project the pump marker from its site, independently of the sign's
+		# 2D projection. Fit stretches ground depth, never post height.
+		var index:int=map.SPILL_SITES[i]
+		var site:Vector2=map.road[index]
+		var peg:=Vector3(site.x,.61,site.y)-Signs.edge(index,map.road)*2.689*float(map.equipment.sides[i])
 		var origin:=Board.plate(map,i,true)
-		for zoom in [1.4,2.,3.]:
+		for zoom in [1.,1.4,MapDef.PLAY_ZOOM,2.,3.]:
 			MapDef.magnification=zoom
-			MapDef.translation=(MapDef.ORIGIN-anchor)*zoom+Vector2(64,-27)
+			var world:=MapDef.stage(peg,zoom)
+			var offset:=Vector2(world.x,world.z*MapDef.EYE.y-world.y*MapDef.EYE.z)
+			MapDef.translation=Vector2(64,-27)-offset*MapDef.SCALE.x*zoom
 			var board:=Board.plate(map,i,true)
 			var expected:Vector2=MapDef.ORIGIN+Vector2(64,-27)+Board.OFFSETS[i]
-			_check(board.get_center().distance_to(expected)<2.6 and board.size==origin.size,
+			_check(board.get_center().distance_to(expected)<.8 and board.size==origin.size,
 				"Zoom and pan follow the pump spindle without enlarging text")
 			_check(Board.hit(app,board.get_center()+app.layer.position)==i,"Pump clicks follow the moving plate")
 			_check(Board.hit(app,origin.get_center()+app.layer.position)!=i,"No stale pump target at the old position")

@@ -112,8 +112,8 @@ func _water(sheet:Batch,channel:bool) -> MeshInstance3D:
 # aggregate sits below the dry line where salt spray collects.
 func _shore():
 	var ocean:=Batch.new()
-	ocean.quad(Vector3(-35,SEA_LEVEL,-34),Vector3(35,SEA_LEVEL,-34),
-		Vector3(35,SEA_LEVEL,38),Vector3(-35,SEA_LEVEL,38),Color.WHITE)
+	ocean.quad(Vector3(-35,SEA_LEVEL,-27),Vector3(35,SEA_LEVEL,-27),
+		Vector3(35,SEA_LEVEL,32),Vector3(-35,SEA_LEVEL,32),Color.WHITE)
 	_water(ocean,false)
 	var field:=FastNoiseLite.new()
 	field.seed=9238

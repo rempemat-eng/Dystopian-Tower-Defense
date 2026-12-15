@@ -170,10 +170,13 @@ const FRAME:=Surveyor.FRAME
 func place(cam:Surveyor,view:String)->Rect2:
 	if view=="Fit":cam.reset()
 	else:
-		cam.goto((WINDOWS[view]*FRAME-G.Map.ORIGIN)/G.Map.SCALE,Surveyor.PLAY_ZOOM)
+		cam.goto((WINDOWS[view]*FRAME-G.Map.ORIGIN)/G.Map.pixels(1.),Surveyor.PLAY_ZOOM)
 		for i in 12:
 			if not cam.advance(.15):break
-	var lens:=Rect2(G.Map.ORIGIN-(G.Map.ORIGIN+cam.offset)/cam.zoom,FRAME/cam.zoom)
+	# Fit stretches the ground along the depth axis only. Convert each
+	# display pixel to a Fit ground pixel independently on both axes.
+	var ratio:=G.Map.pixels(1.)/G.Map.pixels(cam.zoom)
+	var lens:=Rect2(G.Map.ORIGIN-(G.Map.ORIGIN+cam.offset)*ratio,FRAME*ratio)
 	var zoom:=1. if view=="Fit" else Surveyor.PLAY_ZOOM
 	if not is_equal_approx(cam.zoom,zoom) or lens.position.distance_to((FRAME-lens.size)*WINDOWS[view])>.002:
 		error("Pan limit mismatch on "+view)
@@ -192,20 +195,31 @@ func cell(p:Vector2)->String:
 	if not Rect2(Vector2.ZERO,SIZE).has_point(p):return ""
 	return char(65+floori(p.y/120.))+str(1+floori(p.x/120.))
 
-func positions(g)->Dictionary:
+func positions(g,origins:Dictionary)->Dictionary:
 	var locations:={}
 	for group in ["towers","enemies","wrecks"]:
 		var labels:={}
+		var pixels:={}
 		for unit in g.get(group):
 			var id:int=unit.id
 			if group=="towers":id=-id
 			if group=="wrecks":id+=1<<32
 			var rig:Node3D=app.rigs.instances[id]
 			if not rig.visible:continue
-			var p:Vector2=app.rigs.stage_camera.unproject_position(rig.global_position)
-			var label:=cell((p/Vector2(app.rigs.size)+app.layer.position/FRAME)*Vector2(SIZE))
-			if label:labels[str(unit.id)]=label
+			# The label follows the model, including its height above the road.
+			# Compare its foot on the ground between otherwise unequal lenses.
+			var point:=rig.global_position
+			var camera:Camera3D=app.rigs.stage_camera
+			var shift:Vector2=app.layer.position/FRAME*Vector2(SIZE)
+			var p:=camera.unproject_position(point)*Vector2(SIZE)/Vector2(app.rigs.size)+shift
+			var label:=cell(p)
+			if label:
+				labels[str(unit.id)]=label
+				point.y=0.
+				var foot:=camera.unproject_position(point)*Vector2(SIZE)/Vector2(app.rigs.size)+shift
+				pixels[str(unit.id)]=[p.x,p.y,foot.y]
 		locations[group]=labels
+		origins[group]=pixels
 	return locations
 
 func inspect(view:String,lens:Rect2)->Dictionary:
@@ -215,13 +229,23 @@ func inspect(view:String,lens:Rect2)->Dictionary:
 	app._process(0.)
 	if not app.overlay.visible or not app.navigation.visible or not app.rigs.sun.shadow_enabled or app.quality.tier!=2:
 		error("Expected live HUD, controls and High shadows")
+	var camera:Camera3D=app.rigs.stage_camera
+	var pitch:=asin(camera.global_transform.basis.z.normalized().y)
+	var px:=G.Map.pixels(app.surveyor.zoom)
+	var depth:=px.y/px.x
+	if absf(pitch-G.Map.PITCH)>.0001 or absf(depth-(.8 if view=="Fit" else sin(pitch)))>.0001:
+		error("Unexpected pitch or depth correction on "+view)
 	for point:Vector2 in [g.map.start_site,g.map.DEPOT]:
-		var projected:Vector2=app.rigs.stage_camera.unproject_position(Vector3(point.x,0.,point.y))*FRAME/Vector2(app.rigs.size)
+		var projected:Vector2=camera.unproject_position(G.Map.stage(Vector3(point.x,0.,point.y)))*FRAME/Vector2(app.rigs.size)
 		if projected.distance_to(G.Map.screen(point))>.1 or G.Map.ground(projected).distance_to(point)>.01:
 			error("World and camera disagree on "+view)
 	var fit:=Rect2(lens.position*Vector2(SIZE)/FRAME,lens.size*Vector2(SIZE)/FRAME)
+	var origins:={}
+	var labels:=positions(g,origins)
 	return {"view":view,"fit_pixels":[fit.position.x,fit.position.y,fit.size.x,fit.size.y],
-		"cells":positions(g),"shots":[]}
+		"pitch_deg":snappedf(rad_to_deg(pitch),.001),"zoom":app.surveyor.zoom,
+		"depth_ratio":depth,"depth_scale":depth/sin(pitch),
+		"cells":labels,"origins_px":origins,"shots":[]}
 
 func snapshot(path:String,filename:String)->Dictionary:
 	await RenderingServer.frame_post_draw
@@ -252,6 +276,7 @@ func record(live:Dictionary,path:String):
 		if DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(path))!=OK:
 			error("Cannot create "+path)
 			return
+		live.projection="depth-v1"
 		live.renderer=RenderingServer.get_current_rendering_method()
 		live.device=RenderingServer.get_video_adapter_name()
 		live.engine=Engine.get_version_info().string

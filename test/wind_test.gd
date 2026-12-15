@@ -107,6 +107,9 @@ func _manifest(map:Map):
 				var plate:=Wind.manifest_rect(map,grade,tippers,scale)
 				var edge:=plate.end.x if grade else plate.position.x
 				check(plate.has_area() and plate.end.y+Map.pixels().y<entry.y and absf(edge-entry.x)<1.,"Dispatch stays above its own approach")
+				check(plate.position.y>=84.*scale,"A large header never covers the grade dispatch")
+		Map.translation=Vector2(0,-26)
+		check(not Wind.manifest_rect(map,grade,2,1.15).has_area(),"Hide the sign before it crosses its own approach")
 		Map.translation=Vector2(136 if grade else -136,0)
 		check(not Wind.manifest_rect(map,grade,2,1.).has_area(),"Panning out an entrance hides its plate")
 		Map.translation=original
