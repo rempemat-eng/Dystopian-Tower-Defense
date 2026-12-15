@@ -1,9 +1,10 @@
 # The winter road and the diesel quay
 
-Each photograph opens at native 1920 × 1080. The third wave runs the first Standard order on each stop, with Standard tilt, High detail, 300% camera and the interface hidden. The stock, hiring sites and vehicles all come from that shift.
+Each photograph opens at native 1920 × 1080. The first Standard order on each stop shows the lead Runner in wave one, then the recovery team and the staffed posts in wave three. Both use Standard tilt, High detail, 300% camera and the interface hidden. The stock, hiring sites and vehicles all come from that shift.
 
 | Dry Dock 12 · diesel | The thaw line · heating oil |
 |---|---|
+| [![Harbour Runner approaching the weigh station](kit/dock-Runner.png)](kit/dock-Runner.png) | [![Winter Runner passing the north pond](kit/thaw-Runner.png)](kit/thaw-Runner.png) |
 | [![Picker and Bowser pass the check platform](kit/dock-Road.png)](kit/dock-Road.png) | [![Winter convoy on the cinder road](kit/thaw-Road.png)](kit/thaw-Road.png) |
 | [![Berth piles at the outlet bend](kit/dock-Watch.png)](kit/dock-Watch.png) | [![Winter return stands at the east bend](kit/thaw-Watch.png)](kit/thaw-Watch.png) |
 
@@ -25,11 +26,13 @@ The side bin nicked the third pair of tyres, the winter saddle overlapped the in
 
 On Godot 4.7.2 for Linux, all 326 vehicle checks passed. All 1,536 installation checks passed through the three detail presets, upgrades, sales and restarts. The optional sweep also checked 72 installed Medium poses for contact above the footplates. It omits the shadow decal and the intentional joint at the sole. It samples real refits and does not certify every animation frame or Mac driver.
 
-Run the checks and reproduce the four photographs from the project root with a graphical Godot session for the last two commands.
+Run the checks and reproduce the six photographs from the project root with a graphical Godot session for the last four commands.
 
 ```sh
 godot --headless -s test/frontier/regions/region_test.gd
 godot --headless -s test/frontier/regions/berth_test.gd -- --sweep
 godot -s test/frontier/regions/patrol.gd -- "$PWD/review/inland/kit" dock
 godot -s test/frontier/regions/patrol.gd -- "$PWD/review/inland/kit" thaw
+godot -s test/frontier/regions/patrol.gd -- "$PWD/review/inland/kit" dock --runner
+godot -s test/frontier/regions/patrol.gd -- "$PWD/review/inland/kit" thaw --runner
 ```
