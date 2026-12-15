@@ -649,6 +649,9 @@ func action(key:String):
 			return
 		sound.play("select")
 		return
+	if key=="van_pause":
+		if not game.relief_ready():return
+		key="pause"
 	if tutor.practicing() and key not in ["sound","pause","spill","help","ledger","aim","tool"]: return
 	if key=="aim" and tutor.practicing() and lesson!="vent":return
 	if key=="spill" and tutor.practicing() and lesson not in ["rescue","release"]:return

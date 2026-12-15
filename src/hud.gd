@@ -271,13 +271,17 @@ func _wordmark():
 	var text:="DUSTLINE"
 	var size:=122
 	var width:=heavy.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x
-	draw_set_transform_matrix(_zone*Transform2D(0,Vector2(475./width,1.),0,Vector2(30,203)))
+	# Include the stencil stretch when rasterising the extra-wide word.
+	var prior:=_zone
+	_zone*=Transform2D(0,Vector2(475./width,1.),0,Vector2(30,203))
+	draw_set_transform_matrix(_zone)
 	label(0,0,text,size,PAPER,-1,heavy)
 	for i in [0,2,6]:
 		var at:=heavy.get_string_size(text.left(i),HORIZONTAL_ALIGNMENT_LEFT,-1,size).x
 		var span:=heavy.get_string_size(text[i],HORIZONTAL_ALIGNMENT_LEFT,-1,size).x
 		if i==0:box(at+span*.49,-89,2.8,92,BASE)
 		else:box(at+1,-46,span-2,2.7,BASE)
+	_zone=prior
 	draw_set_transform_matrix(_zone)
 	box(0,215,523,5,ENAMEL)
 	box(0,215,427,1,AQUA)
@@ -503,7 +507,7 @@ func _crew():
 	if not practice:
 		if game.fitting==Game.CREW_VAN:
 			if van_ready():
-				slab(Rect2(x,y,164,30),WELL,3)
+				_key("van_pause",Rect2(x,y,164,30),WELL)
 				keycap(x+6,y+5,"P")
 				label(x+37,y+21,"CREW VAN READY",16,AQUA,-1,heavy)
 		elif game.wave>=Game.REPAIR_WAVE:_repair_plate(x,y)
@@ -1155,6 +1159,9 @@ func hint():
 		msg="V   /   Crew banks a wreck after 3 clear seconds. Click if a Picker or heavy is within 5 m behind."
 		if game.map.equipment.has("piled"):
 			msg="V   /   Crew waits for 3 clear seconds. Pickers, flatbeds and heavies within 5 m behind stop the clock."
+	elif key=="van_pause":
+		msg="P    /    Pause, then choose Crew van to exchange one unused key."
+		tint=AQUA
 	elif key=="repair":
 		msg=repair_hint()
 		tint=AQUA if game.can_repair() else GOLD

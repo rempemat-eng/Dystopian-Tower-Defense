@@ -68,8 +68,12 @@ func run():
 	check("Crew van" in ui.repair_hint(g),"Repair before first paint uses current fitting")
 	await paint()
 	check("repair" not in ui.controls and "Crew van" in ui.ledger_rows().back()[0],"No repair bill or button")
+	check("van_pause" in ui.controls,"The ready strip is a real control")
+	var plate:Vector2=ui.controls.van_pause.get_center()
+	check(not app.on_board(plate),"Do not buy a crew behind the ready key")
+	app.click(plate)
+	check(app.modal=="pause","The ready strip follows P")
 	g.wave=G.RELIEF_WAVE-1
-	app.action("pause")
 	await paint()
 	check("van" not in ui.controls,"No early transfer")
 	g.wave+=1
@@ -95,6 +99,8 @@ func run():
 	app.action("issue1")
 	app.action("swap")
 	check(g.relieved and g.loadout[1]=="comb" and app.profile.shift(g.stop)==prior,"One confirmed change on this dispatch only")
+	await paint()
+	check("van_pause" not in ui.controls,"Strip retires when the shift is covered")
 	app.action("pause")
 	await paint()
 	check("van" not in ui.controls,"No second transfer")
