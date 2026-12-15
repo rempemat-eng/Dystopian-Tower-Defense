@@ -133,6 +133,17 @@ func dredge():
 		for i in 64:g._move()
 		check(tr.fraction==1.,"Fast stroke completes in 1.02 s")
 
+func survey():
+	var g:=Layout.make()
+	for p in g.rules.FEED:
+		check(not g.can_build(p),"Poles are occupied")
+	for i in range(1,g.rules.FEED.size()):
+		check(not g.can_build(g.rules.FEED[i-1].lerp(g.rules.FEED[i],.5)),"Wire hangs over site")
+	for rail in g.rules.FENCES:
+		check(not g.can_build(rail[0].lerp(rail[1],.5)),"Fence is occupied")
+	for i in range(1,Layout.PLOTS.size()):
+		check(g.can_build(Layout.PLOTS[i]),"Surveyed plot %d should stay reachable"%i)
+
 func planes():
 	var g:=Layout.make()
 	var tr=g.map.traffic
@@ -153,6 +164,7 @@ func _initialize():
 	for branch in [-1,0,1]:test_cart(branch)
 	crossing()
 	dredge()
+	survey()
 	planes()
 	print("Ropewalk · %d checks · %d failed"%[checks,errors])
 	quit(int(errors!=0))

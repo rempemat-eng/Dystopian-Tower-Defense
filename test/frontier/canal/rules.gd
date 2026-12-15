@@ -6,6 +6,12 @@ const GANG:="gang"
 const SPAN:=1.69
 const OPEN:=5.44
 const CAB:=OPEN-2.*SPAN
+# The pump control and both cable drops are surveyed with the poles.
+# The third segment runs down the riser, outside the live highway.
+const FEED:=[Vector2(-24.84,-2.277),Vector2(-21.,-2.439),Vector2(-19.4,-7.897)]
+const PANEL:=Vector2(-24.777,-3.711)
+const STORE:=Vector2(-20.113,-8.392)
+const FENCES:=[[Vector2(-12.1,3.38),Vector2(-11.8,8.14)],[Vector2(12.618,8.18),Vector2(12.511,11.266)]]
 var lifted:=0
 var call_wave:=0
 var calls:=0
@@ -30,6 +36,11 @@ func tower_stats(_type:String,level:int,_branch:int)->Dictionary:
 func build_reason(_map,p:Vector2)->String:
 	if absf(p.x)<4.29:return "Transfer pit"
 	if absf(p.y)>9.1:return "Lock apron"
+	for i in range(1,FEED.size()):
+		if p.distance_to(Geometry2D.get_closest_point_to_segment(p,FEED[i-1],FEED[i]))<1.34:return "Pan feeder overhead"
+	if p.distance_to(PANEL)<1.36 or p.distance_to(STORE)<1.53:return "Pump controls"
+	for rail in FENCES:
+		if p.distance_to(Geometry2D.get_closest_point_to_segment(p,rail[0],rail[1]))<1.03:return "Lock fence"
 	return ""
 
 func challenge_met(g)->bool:return lifted>=g.map.goal

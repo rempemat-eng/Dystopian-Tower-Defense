@@ -253,12 +253,42 @@ func _works(b:Batch):
 			b.block(q+Y*.314,Vector3(.894,.739,.677),.062,PINE.darkened(.024*i))
 			for d:float in [-1.,1.]:
 				b.beam(q-X*.292+Z*d*.352,q+X*.292+Y*.615+Z*d*.352,.038,.061,INK)
-	b.fence(Vector3(-12.1,-.046,3.38),Vector3(-11.8,-.04,8.14),5)
-	b.fence(Vector3(12.618,-.051,8.18),Vector3(12.511,-.045,11.266),4)
-	b.feed([Vector3(-24.84,-.054,-2.277),Vector3(-21.,-.054,-2.439),Vector3(-19.4,-.051,-7.897)])
+	for i in Tackle.FENCES.size():
+		var rail:Array=Tackle.FENCES[i]
+		b.fence(Vector3(rail[0].x,-.051,rail[0].y),Vector3(rail[1].x,-.051,rail[1].y),5-i)
+	_pump_feed(b)
 	for j in 2:
 		var q:=Vector3(-24.613+2.196*j,0.,-5.592)
 		_tank(b,q,1.54+j*.37,IRON if j else RUST)
+
+func _pump_feed(b:Batch):
+	# Incoming buried feed rises by the northern pan. Both conductors land
+	# on insulated lugs at the cut-out and at the old pump room starter.
+	var poles:=[]
+	for p in Tackle.FEED:poles.append(Vector3(p.x,-.051,p.y))
+	var taps:=b.feed(poles)
+	for end in 2:
+		var p:Vector2=Tackle.PANEL if not end else Tackle.STORE
+		var o:=Vector3(p.x,.0,p.y)
+		var q:=o+Y*.776
+		b.block(o,Vector3(1.002,.251,.847),.067,ASH)
+		b.block(q,Vector3(.732,1.336,.538),.051,TEAL if not end else IRON)
+		b.block(q+Y*.663,Vector3(.827,.074,.653),.026,RUST)
+		b.block(q+Z*.273+Y*.126,Vector3(.596,.812,.052),.012,CAST)
+		b.pipe(q+X*.184+Z*.306,q+X*.184+Z*.363,.063,GOLD,8)
+		for j in 3:
+			var vent:=q+Z*.315+Y*(.129*j+.16)
+			b.beam(vent-X*.209,vent+X*.209,.046,.041,ASH)
+		for j in 2:
+			var lug:=q+Y*.715+Z*(j-.5)*.329
+			b.pipe(lug,lug+Y*.188,.057,MILK,8)
+			b.pipe(lug+Y*.12,lug+Y*.18,.076,IRON,8)
+			b.lead(taps[0 if end==0 else -1]+Z*.636*j,lug+Y*.168,.105,.018)
+		if end:
+			var rise:=o-X*.415
+			b.pipe(rise-Y*.114,rise+Y*.509,.072,INK,8)
+			b.pipe(rise+Y*.508,rise+Y*.51+X*.207,.068,ASH,8)
+		else:b.supply(o+Y*.318,Vector3(-24.613,.337,-4.78),.087,.0,TEAL)
 
 func _tank(b:Batch,o:Vector3,h:float,c:Color):
 	Yard._turn(b,o,Y,[[-.081,1.014],[.21,1.011],[.281,.962],[h,.954],[h+.113,.998],[h+.276,.481],[h+.291,.321]],[IRON,ASH,c,IRON,c,TAR],24)
