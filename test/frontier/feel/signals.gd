@@ -44,7 +44,7 @@ func debit(loss: int):
 func _mill_lamp(site: Node3D):
 	# A small louvred repeater sits on the water column. Mount to
 	# the housing, never to the scaling liquid mesh.
-	var seat := _meter.position + Y * 1.98 - Z * .149
+	var seat := Vector3(_meter.position.x,1.33,_meter.position.z-.1)
 	var bracket := Plant.new()
 	bracket.block(Vector3.ZERO,Vector3(.358,.087,.226),.024,STEEL)
 	bracket.pipe(Y*.031,Y*.093,.116,Color("996644"),10)
@@ -54,12 +54,14 @@ func _mill_lamp(site: Node3D):
 		var rib := X * side * .082 + Z * .077
 		bracket.pipe(rib+Y*.081,rib+Y*.261,.011,STEEL,6)
 	var shroud := bracket.finish("LevelRepeater")
+	shroud.scale = Vector3.ONE*.63
 	shroud.position = seat
 	site.add_child(shroud)
 	var glass := Plant.new()
 	glass.pipe(Y*.093,Y*.237,.102,Color("f25a31"),10)
 	_lamp = glass.finish("LowPressure")
 	_lamp.position = seat
+	_lamp.scale = Vector3.ONE*.63
 	site.add_child(_lamp)
 
 func _mount(site: Node3D, id: String):
@@ -84,12 +86,12 @@ func _mount(site: Node3D, id: String):
 	var span := glass.size.x * .5
 	var lip := glass.end.z
 	var rider := Plant.new()
-	rider.block(Z*(lip+.022),Vector3(2.*span+.093,.067,.034),.008,STEEL)
-	rider.box(Z*(lip+.044),Vector3(2.*span+.044,.033,.014),WHITE)
+	rider.block(Z*(lip+.022),Vector3(2.*span+.053,.035,.021),.008,STEEL)
+	rider.box(Z*(lip+.044),Vector3(2.*span+.024,.018,.009),WHITE)
 	for side: float in [-1.,1.]:
-		var shoe := X * side * (span+.026)
-		rider.block(shoe+Z*.004,Vector3(.046,.112,2.*lip+.042),.006,OCHRE)
-		rider.pipe(shoe+Z*(lip+.026),shoe+Z*(lip+.051),.017,STEEL,6)
+		var shoe := X * side * (span+.016)
+		rider.block(shoe+Z*.004,Vector3(.021,.052,2.*lip+.027),.006,OCHRE)
+		rider.pipe(shoe+Z*(lip+.026),shoe+Z*(lip+.051),.012,STEEL,6)
 	_pointer = rider.finish("TankFloat")
 	site.add_child(_pointer)
 

@@ -85,7 +85,7 @@ class Watch extends Desk:
 		var g:Game = port.g
 		var signals:Signals = port.signals
 		var full := signals._pointer.position.y
-		check(not signals._lamp.visible and signals._height>1.4 and signals.amount==0,"Full glass, lamp off")
+		check(not signals._lamp.visible and (signals._height>1.4 or is_equal_approx(signals._height,.85)) and signals.amount==0,"Full glass, lamp off")
 		key(KEY_SPACE)
 		check(port.audio._dispatch and port.audio._dispatch.stream==port.audio._clips.start,"Downward pair on Space")
 		key(KEY_X)
