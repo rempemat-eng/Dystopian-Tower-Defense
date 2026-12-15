@@ -5,7 +5,7 @@ extends SceneTree
 const Rigs=preload("res://src/rigs.gd")
 const Game=preload("res://src/game.gd")
 const Quality=preload("res://src/quality.gd")
-var rigs:=Rigs.new()
+var rigs:Rigs
 var checks:=0
 var failed:=0
 
@@ -69,6 +69,7 @@ func _render(label:String):
 	check(lit>samples*.24 and different<samples*.002,label+" retains live lighting and depth")
 
 func run():
+	rigs=Rigs.new()
 	root.add_child(rigs)
 	rigs.render_target_update_mode=SubViewport.UPDATE_ALWAYS
 	_contacts()

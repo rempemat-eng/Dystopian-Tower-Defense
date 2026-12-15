@@ -20,3 +20,18 @@ Fit uses a survey projection. A metre in either ground direction occupies 34.29 
 The scene uses live meshes. Occlusion follows the mesh. High casts from the site light and Medium projects a local crew shadow. Low keeps simplified contact shading. The static scenery cache on shadowless presets rebuilds at the new camera pose. The game never rotates or magnifies an old screen capture to animate the move.
 
 [Capture procedure and verifier](../../logic/) · [Measured frame, positions and digests](Tilts.json)
+
+## Settings and material checks
+
+[Camera controls at 115% interface scale](Settings.png) · [Cross-preset test](../../../test/tilt_surface.gd)
+
+The animated centre, land and height projection, roundness, pause state and cast direction checks passed at all four stops. The test also reverses the move while it is in flight. Adjusting the angle exposed a Road comb strip that used to ignore the road transform. The verge lead, strip and reel are checked at the same surveyed clamp now. The Works callout follows the bank coupling. The Cut's dispatch labels can use either side of the approach to clear a large HUD.
+
+In a separate 1920 × 1080 Pass run we compared the first settled frame from the cached scenery against a fresh draw from the same camera. Each pair used the same simulation time and 57,600 sample positions. Counts are samples with more than a 10% difference in at least one channel.
+
+| Graphics | Standard | Overhead | Low tilt |
+|---|---:|---:|---:|
+| Medium | 0 | 0 | 0 |
+| Low | 0 | 0 | 1 |
+
+The one outlier on Low repeated on the second run. This sampling checks for large cache alignment errors. It cannot certify every pixel or predict Mac frame times. Run `godot --resolution 1920x1080 --audio-driver Dummy -s test/tilt_surface.gd` with a display to repeat it.
