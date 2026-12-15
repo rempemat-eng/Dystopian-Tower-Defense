@@ -66,3 +66,5 @@ The fixed pads still give Press the most forgiving late hold. With extra repairs
 ![Unissued key preview before wave six](Van.png)
 
 Day and Night start as copies of your last order on that stop. Previewing the exchange leaves the register and the run alone. Confirming replaces one vacant key for the remainder of this run. The reserve driver takes the place of the repair stock, including any additional seals in Overtime.
+
+![Relief deployed and the dock updated](NewKey.png)
