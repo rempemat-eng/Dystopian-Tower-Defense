@@ -24,6 +24,22 @@ Hold the pointer over a vehicle for a moment. The strip above the dock shows rem
 
 The four source-only stops stay outside campaign saves and the Mac export. The [yard report](works/) covers Ropewalk's displaced carts, the Rag mill blinds, the raised ferry on Dry Dock 12 and stock loss on The thaw line. The optional Dry Road roster still requires its switch in Settings.
 
+## How the roads played
+
+[All 120 orders](Balance.md) · [1,098 waves with water and scrap](Balance.csv)
+
+For each campaign stop, the same six active and four passive orders ran on all three difficulties. These are scripted strategies with stock fittings. They can time a purchase or release the Spillway more precisely than a newcomer.
+
+| Difficulty | Active wins | Passive wins |
+|---|---:|---:|
+| Relief | 24 / 24 | 7 / 16 |
+| Standard | 24 / 24 | 0 / 16 |
+| Drought | 14 / 24 | 0 / 16 |
+
+Wrecks paid 35–39% of the available scrap across Standard winners at each stop. The orders finished with about 49–57 spare scrap at the median. On Drought at the Works, Beacon survived with seven water, Cable and Sluice with two each. Half the active orders lost on that road. On the Pass, the Tow order let two vehicles through in wave nine and three in the finale.
+
+**One difficulty question for a first-time player** is the Cut. Standard winners there kept seven water at the median, compared with 10.5 at Salt and 13 at the Works. The six scripted strategies differ between maps, and the later orders already know where to put the crews. This is worth testing with unfamiliar players before adjusting the waves. No wave, price or local equipment tuning was applied to improve the results.
+
 ## Limits
 
 The crew sheet uses live models on legal plots with a staged budget and facing. At Play zoom the second-level fittings on Standpipe and Tow hook still take a closer look. Dense objects can hide a built crew from a low angle. The survey deliberately keeps the preview visible. A sampled clearance sweep cannot exclude every overlap between samples or every placement between suggested sites.
