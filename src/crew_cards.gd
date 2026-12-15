@@ -32,7 +32,7 @@ const TYPES := {
 	},
 	"rack": {
 		"name":"Bottle rack", "cost":175, "range":5.9, "damage":82, "rate":.39,
-		"description":"Strips up to four plates per hit. Long reload lets groups slip by."
+		"description":"Fires a pair. Each hit strips up to four plates. Slow to reload."
 	},
 	"watch": {
 		"name":"Night watch", "cost":80, "range":6.45, "damage":0, "rate":2.,

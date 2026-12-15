@@ -1242,12 +1242,17 @@ static func fit_size(text:String,face:Font,size:int,width:int)->int:
 	while size>12 and face.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x>width:size-=1
 	return size
 
+# Issued ranges use five-centimetre increments. Do not promise reach
+# outside the surveyed line, e.g. 3.8 m for the Pitch pot's 3.75 m.
+static func reach_text(metres:float)->String:
+	return String.num(metres,2)+" m"
+
 func performance(stats:Dictionary) -> String:
 	if stats.has("summary"):return stats.summary
 	var floor_damage:int=stats.get("min_damage",stats.damage)
 	var damage:=str(floor_damage)
 	if stats.max_damage>floor_damage: damage+="-"+str(stats.max_damage)
-	return "%s hit   %.2f/s   %.1f m" % [damage,stats.rate,stats.range]
+	return "%s hit   %.2f/s   %s" % [damage,stats.rate,reach_text(stats.range)]
 
 func strip_state(t:Dictionary)->String:
 	if t.retracted:return "FLOODED   /   FOLDED"
@@ -1266,6 +1271,9 @@ func surge_state(t:Dictionary)->String:
 
 func refit_note(t:Dictionary,branch:int)->String:
 	var path:Dictionary=game.tower_paths(t.type)[branch]
+	if t.type=="winch" and branch==1 and game.restriction=="manual":
+		if t.level==1:return "Shorter hold. Reel disabled."
+		return "Targets hooking Pickers first. Collect by hand."
 	if game.fitting==2 and t.type=="winch" and branch==0:
 		if t.level==1:return "Longer hold. One kill mark."
 		return "Pull light traffic back. Picker hooks in range take +1.5 s."
@@ -1295,7 +1303,7 @@ func workshop(t:Dictionary):
 	if t.type=="comb":
 		label(target_x,708,strip_state(t),15,GOLD,select_width)
 	elif t.get("detector",false):
-		label(target_x,708,spec.get("hint","%.1f m range"%t.range),15,GOLD,select_width)
+		label(target_x,708,spec.get("hint",reach_text(t.range)+" range"),15,GOLD,select_width)
 	else:
 		_key("priority",Rect2(target_x,689,select_width,28),GOLD)
 		var caption:String="[T]   "+("" if t.type in ["winch","standpipe"] else "TARGET    ")+t.priority.to_upper()
@@ -1411,7 +1419,7 @@ func hint():
 		if key=="winch" and game.restriction=="manual":
 			msg="Slows one truck. Marked heavies pay +1 scrap. This challenge requires hand collection."
 		if t.damage>0:msg+="    /    %d base damage"%t.damage
-		msg+="    /    %s m range"%t.range
+		msg+="    /    %s range"%reach_text(t.range)
 		if t.cost>game.scrap:
 			msg+="     /     Need %d more scrap"%(t.cost-game.scrap)
 			tint=GOLD
@@ -1422,7 +1430,7 @@ func hint():
 		if b.has("summary"):
 			msg="Level %d    /    %s"%[t.level+1,b.summary]
 		else:
-			msg="Level %d    /    %d opening hit    /    %.2f shots/s    /    %.1f m"%[t.level+1,b.damage,b.rate,b.range]
+			msg="Level %d    /    %d opening hit    /    %.2f cycles/s    /    %s"%[t.level+1,b.damage,b.rate,reach_text(b.range)]
 		if t.level==1:
 			msg+="    •    Level 3    /    "+game.tower_paths(t.type)[branch].cap_name
 		if t.upgrade_cost>game.scrap: msg+="     /     Need %d more scrap"%(t.upgrade_cost-game.scrap)

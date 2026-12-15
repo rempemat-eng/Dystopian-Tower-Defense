@@ -96,6 +96,17 @@ func _run():
 	check("Picker" in panel.refit_note(winch,0) and "+1.5 s" in panel.refit_note(winch,0),"Run back gains the Picker delay")
 	check(panel.refit_note(winch,1)==g.tower_paths("winch")[1].cap_description,"Safety cable does not change the other branch")
 	g.fitting=original_fitting
+	var old_restriction:String=g.restriction
+	g.restriction="manual"
+	winch.level=1
+	var second:String=panel.refit_note(winch,1)
+	check("Reel disabled" in second,"Warn before spending on a reel during hand collection")
+	fits(second,panel.book,panel.fit_size(second,panel.book,15,193),193)
+	winch.level=2
+	var right:String=panel.refit_note(winch,1)
+	check("Pickers" in right and "by hand" in right,"Right of way retains targeting, never automatic grabs in manual shifts")
+	fits(right,panel.book,panel.fit_size(right,panel.book,15,416),416)
+	g.restriction=old_restriction
 	var w := {"value":Game.WRECK_BASE,"owner":-1,"hooked":false}
 	check("Salvage" in panel.wreck_hint(w),"Intact wreck shows collect value")
 	var seared:={"gross":Game.WRECK_CAP,"scorched":true,"protected":true,"value":Game.scorched_price(Game.WRECK_CAP)}
@@ -246,6 +257,14 @@ func _check_screens():
 	g.wave=Game.WAVES.size()
 	for scale in [90,100,115]:
 		app.prefs.scale=scale
+		for type in Game.TYPES:
+			for branch in 2:
+				for level in [1,2,3]:
+					var stats:=Game.stats(type,level,branch)
+					var copy:String=panel.performance(stats)
+					fits(copy,panel.book,16,161 if scale==115 else 179)
+					check(copy.ends_with(" m") and is_equal_approx(copy.trim_suffix(" m").get_slice(" ",copy.count(" ")-1).to_float(),stats.range),
+						"%s level %d upgrade must show exact reach at %d%%"%[type,level,scale])
 		for count in [5,6]:
 			var layout:Vector3i=panel.card_layout(count)
 			var room:=layout.x-mini(layout.y,55)-(10 if layout.x<=158 else 42)
