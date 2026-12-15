@@ -29,6 +29,7 @@ func _post(stage,g,t,tier:int)->MeshInstance3D:
 	check(b.position.y<0. and b.end.y>.25 and b.end.y<.62,"Seated hardware "+t.type)
 	check(fitting.get_parent()==rig or t.type=="comb","Under the fixed post "+t.type)
 	check(fitting.get_parent()==rig.head.get_parent() if t.type=="comb" else true,"Moving with strip house")
+	if tier==1 and "--sweep" in OS.get_cmdline_user_args():check(_gap(rig,fitting,t.type),"clear of "+t.type)
 	return fitting
 
 func _issue(book,climate:String):
@@ -94,3 +95,29 @@ func run():
 	await _issue(Thaw,"snow")
 	print("Regional fittings: %d checks, %d failed"%[checks,errors])
 	quit(int(errors>0))
+
+# Steel tie plates and the lower edge of a sole intentionally interlock.
+# Higher up, the heater, ropes and chains must clear every crew mesh,
+# including the deck when the rig is being turned to follow a vehicle.
+func _gap(rig:Node3D,kit:MeshInstance3D,job:String)->bool:
+	var shell:=kit.mesh.generate_triangle_mesh()
+	var box:=kit.get_aabb()
+	var local:=kit.global_transform.affine_inverse()
+	var above:=.053
+	for part:MeshInstance3D in rig.find_children("*","MeshInstance3D",true,false):
+		if part==kit or part.name=="Contact" or not part.mesh or not part.visible:continue
+		var placement:=local*part.global_transform
+		var bounds:AABB=placement*part.get_aabb()
+		if bounds.end.y<above or not box.intersects(bounds):continue
+		var corners:PackedVector3Array=placement*part.mesh.get_faces()
+		for i in range(0,corners.size(),3):
+			var p:=corners[i+2]
+			for q in range(i,i+3):
+				var v:=corners[q]
+				if (v.y>above or p.y>above) and box.intersects_segment(p,v):
+					var hit:=shell.intersect_segment(p,v)
+					if hit and hit.position.y>above:
+						print(job," crossed ",part.name," at ",hit.position)
+						return false
+				p=v
+	return true
