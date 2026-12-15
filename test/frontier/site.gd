@@ -15,6 +15,11 @@ func _init(map):
 	add_child(fixed_surface)
 	build_site(map)
 
+# Sample by metres travelled. Fast, sub-segment ripples alias to teeth
+# where the spline spans lengthen. The asphalt and driveable width stay put.
+static func verge(travel:float,s:float)->float:
+	return .046*sin(.739*travel+2.7*s)+.034*sin(1.94*travel-1.6*s)+.011*cos(4.02*travel+s)
+
 func _fd_pave(batch,path:Array,layer:float):
 	if path.size()<2:return
 	var edges:=[-1.29,-1.07,-.934,-.719,-.399,0.,.399,.719,.934,1.07,1.29]
@@ -29,7 +34,7 @@ func _fd_pave(batch,path:Array,layer:float):
 		if i>0:travel+=p.distance_to(path[i-1])
 		for s:float in edges:
 			var edge:=absf(s)>1.
-			var at:=p+n*(s+(.071*sin(13.8*travel+s)+.031*cos(37.2*travel) if edge else 0.))
+			var at:=p+n*(s+(verge(travel,s) if edge else 0.))
 			row.append(Vector3(at.x,(.008 if edge else .018)+layer,at.y))
 		if i:
 			for j in 10:

@@ -13,9 +13,32 @@ func check(ok:bool,what:String):
 		failures+=1
 		push_error(what)
 
+func markings(g,pier):
+	var prior:=Map.pitch
+	for i in Berth.REAR_PLOTS:
+		var at:Vector2=Layout.PLOTS[i]
+		var face:Vector3=Vector3(at.x,0.,at.y)+Berth.REAR_PLOTS[i]
+		for side:float in [-1.,1.]:
+			var edge:=Vector2(face.x+.397*side,face.z-.119)
+			check(g.map.distance_to_road(edge)>1.38,"Kerb behind pad %d clear of the quay"%(i+1))
+		for tilt in Map.TILTS:
+			Map.pitch=tilt
+			for zoom in [1.,Map.PLAY_ZOOM,3.]:
+				var rail:=Map.projected_foot(Vector3(at.x,2.01,.786),zoom)
+				var edge:=Map.projected_foot(face-Berth.RAKE,zoom)
+				check(edge.y<rail.y,"Number reads over the rail from every inspection angle")
+				check(g.rules.snap(g.map,Map.projected_foot(face,zoom))==at,"Click the number for the matching footing")
+	Map.pitch=prior
+	var rough:=0.
+	for value:float in [-1.29,-1.07,1.07,1.29]:
+		for i in 1200:
+			rough=maxf(rough,absf(pier.verge(i*.1,value)-pier.verge((i+1)*.1,value)))
+	check(rough<.015,"No abrupt teeth in the verge")
+
 func examples():
 	var g:=Layout.make()
 	var pier:=Berth.new(g.map)
+	markings(g,pier)
 	pier.sync_local(g,0.)
 	check(pier.fuel.scale.y==1. and not pier.alarm.visible,"Ready fuel gauge")
 	check(is_equal_approx(pier.lift.position.y,F.RISE),"Upper deck")

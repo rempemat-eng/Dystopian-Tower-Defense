@@ -8,6 +8,7 @@ const Drawing=preload("res://test/frontier/dock/shops.gd")
 const Freight=preload("res://test/frontier/dock/rules.gd")
 const Workshop=preload("res://src/trial_fleet.gd")
 const Rigs=preload("res://src/rigs.gd")
+const Board=preload("res://src/map.gd")
 const X=Vector3.RIGHT
 const Y=Vector3.UP
 const Z=Vector3.BACK
@@ -270,6 +271,29 @@ func _lift(b:B):
 	drum=_piece(cog,"Brake",head+Y*.372)
 const OX=Color("753d31")
 
+# The trestle hides paint on two empty footings at Low. Bolt small,
+# raked number plates to their back kerbs, clear of the crew and quay.
+const REAR_PLOTS:={2:Vector3(.374,.19,-.838),9:Vector3(-.52,.153,-.846)}
+const RAKE:=Vector3(0.,.122,-.041)
+func _kerb_number(b:B,p:Vector3,i:int):
+	var face:Vector3=p+REAR_PLOTS[i]
+	var normal:=X.cross(RAKE).normalized()
+	var back:=face-normal*.036
+	var rim:=RAKE*1.255
+	b.block(Vector3(face.x,.006,face.z),Vector3(.793,.068,.137),.024,STEEL)
+	b.beam(back-rim,back+rim,.769,.063,FALL)
+	for s:float in S:
+		var tab:=face+X*.327*s
+		b.pipe(tab-normal*.032,tab+normal*.01,.019,ALLOY,7)
+	Paint._stamp(b,face,X*.273,RAKE,"%02d"%(i+1))
+
+func masks_site(foot:Vector2)->bool:
+	# Keep the preview and survey strokes legible through the rail. All
+	# deployed geometry retains ordinary depth testing.
+	if foot.x> -7.5:return false
+	var top:=Board.projected_foot(Vector3(foot.x,2.01,.786))
+	return foot.y+.89>=top.y and foot.y<.5
+
 func _working_lane(b:B,map):
 	# A numbered footing and clipped chain cuts in worn chalk. Keep the
 	# numbers away from the driving lane even along the north retaining wall.
@@ -284,7 +308,8 @@ func _working_lane(b:B,map):
 				b.line(q,q-Z*a*.251,.065,BONE)
 				var nut:=q-(X*s+Z*a)*.12
 				b.pipe(nut-Y*.016,nut+Y*.014,.041,STEEL,6)
-		Paint._stamp(b,p+Y*.021,.291*X,-Z*.303,"%02d"%(i+1))
+		if i in REAR_PLOTS:_kerb_number(b,p,i)
+		else:Paint._stamp(b,p+Y*.021,.291*X,-Z*.303,"%02d"%(i+1))
 	for i in map.SPILL_SITES:
 		var p:Vector2=map.road[i]
 		var q:=Vector3(p.x,.048,p.y)
