@@ -111,11 +111,24 @@ func run():
 				check(term in report,"Report includes "+term)
 			b._notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
 			check(b.stage==b.Stage.ERROR and not b.saved,"Interrupted tests never publish a partial file")
+	check(not b.effects_layer.visible and not b.wind.visible and not b.ground.visible and not b.navigation.visible,"No flying receipts, markers or navigation over the frozen panel")
+	b.stage=b.Stage.DONE
+	b._process(1.)
+	check(not b.effects_layer.flights.is_visible_in_tree() and not b.navigation.visible,"A completed report stays above traffic and flying scrap")
 	key(b,KEY_ESCAPE)
 	for i in 3:await process_frame
 	check(title.can_process() and title.visible and title.modal=="menu","Escape restores the title")
 	check(title.quality.tier==1 and title.quality.automatic and pitch==Map.pitch,"Restore camera and quality")
 	check(data==hash([title.profile.checkpoint,title.prefs]) and previous==files(),"Progress and saved files unchanged")
+	title.action("benchmark")
+	b=root.get_node_or_null("Benchmark")
+	check(b!=null and b.stage==b.Stage.LOAD and b.readings.is_empty(),"A second title run starts with clean timers")
+	if b:
+		b.set_process(false)
+		b._process(.1)
+		check(b.navigation.visible and b.effects_layer.visible and b.effects_layer.flights.is_visible_in_tree(),"No hidden layers leak into another run")
+		key(b,KEY_ESCAPE)
+		for i in 3:await process_frame
 	title.queue_free()
 	await process_frame
 	print("Benchmark: %d checks, %d failed"%[checks,errors])

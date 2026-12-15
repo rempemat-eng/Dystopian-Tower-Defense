@@ -172,6 +172,10 @@ func _sample(now:int):
 
 func _freeze():
 	sound.mute(true)
+	# Retire all projected overlays together, including the flying scrap
+	# child that draws above the Ledger even while simulation is stopped.
+	for live in [navigation,ground,wind,effects_layer]:
+		live.hide()
 	rigs.render_target_update_mode=SubViewport.UPDATE_ONCE
 	overlay.queue_redraw()
 
