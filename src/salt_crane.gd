@@ -22,8 +22,14 @@ var magnet:MeshInstance3D
 var wreck:Node3D
 # Salvage is booked at the road, then handled at the east transfer slab.
 # A fixed jib cannot reach fifty metres across a live freight line.
-const TRANSFER:=Vector3(3.22,-.361,.118)
-const HOPPER:=Vector3(0.,.137,.548)
+const TRANSFER:=Vector3(3.22,-.157,.118)
+const HOPPER:=Vector3(0.,.554,.548)
+# The heel is pinned to the outriggers at the front of the cab. Only
+# the lattice and the moving end of the stays pitch around this pin.
+const HEEL:=Vector3(.691,.204,0)
+const HEAD:=Vector3(-.323,1.926,0)
+const CHORD:=Vector3(-.095,.339,0)
+var stays:Array[MeshInstance3D]=[]
 var carriage:MeshInstance3D
 var _active:=false
 var _time:=0.
@@ -44,7 +50,7 @@ func _ready():
 
 func _platform():
 	var b:=Batch.new()
-	b.block(-Y*.568,Vector3(3.85,.41,3.08),.231,INK)
+	b.block(-Y*.643,Vector3(3.85,.56,3.08),.231,INK)
 	for side in [-1.,1.]:
 		var track:Vector3=X*1.41*side-Y*.365
 		b.beam(track-Z*1.461,track+Z*1.461,.302,.153,PLATE)
@@ -160,46 +166,50 @@ func _jib():
 	for i in 5:
 		var coil:=drive-X*(.283-i*.131)
 		b.pipe(coil,coil+X*.049,.201,PLATE,8)
+	for s:float in [-1.,1.]:
+		var side:=Z*.319*s
+		var apex:=side+HEAD
+		b.beam(apex,side-X*.591+Y*1.036,.079,.125,GOLD)
+		b.pipe(apex,side-X*1.243+Y*.529,.036,INK)
+		b.pipe(apex-side*.23,apex+side*.23,.112,PLATE,8)
+		b.pipe(apex+side*.23,apex+side*.291,.078,RUST,8)
+		b.block(HEEL+side-Y*.072,Vector3(.177,.214,.115),.036,RUST)
+	b.pipe(HEAD-Z*.332,HEAD+Z*.332,.044,INK)
 	carriage=b.finish("SlewingDeck")
 	carriage.position=JOINT
 	add_child(carriage)
 	b=Batch.new()
 	for s in [-1.,1.]:
 		var side:Vector3=Z*.319*s
-		var heel:=X*.218+Y*.034+side
+		var heel:=HEEL+side
 		var end:=TIP+side*.68
-		var chord:=Y*.339-X*.095
+		var chord:=CHORD
 		b.beam(heel,end,.087,.113,GOLD)
 		b.beam(heel+chord,end+chord,.068,.067,GOLD)
-		var barrel:=side*.966+X*.509+Y*.063
-		var joint:=heel.lerp(end,.478)
-		b.pipe(barrel,barrel.lerp(joint,.566),.076,RUST,8)
-		b.pipe(barrel.lerp(joint,.558),joint,.047,CAP,6)
 		b.pipe(heel-Z*.083,heel+Z*.083,.103,PLATE,8)
 		for i in 9:
 			var a:=heel.lerp(end,i/9.)
 			var z:=heel.lerp(end,(i+1)/9.)
 			b.beam(a,z+chord,.051,.054,GOLD)
 			b.beam(a+chord,z,.032,.039,RUST)
-		var apex:=side-X*.323+Y*1.926
-		b.beam(apex,side-X*.591+Y*1.072,.079,.125,GOLD)
-		b.pipe(apex,side-X*1.243+Y*.351,.036,INK)
-		b.pipe(apex,end+chord,.033,INK)
-		b.pipe(apex-side*.23,apex+side*.23,.112,PLATE,8)
-		b.pipe(apex+side*.23,apex+side*.291,.078,RUST,8)
 	for j in 10:
-		var at:=X*.123+Y*.373
+		var at:=HEEL+CHORD
 		var cross:=at.lerp(TIP+Y*.339-X*.095,j/9.)
 		var span:=Z*lerpf(.319,.216,j/9.)
 		b.beam(cross-span,cross+span,.054,.041,PLATE if j%2 else GOLD)
-	b.pipe(-X*.323+Y*1.926-Z*.332,-X*.323+Y*1.926+Z*.332,.044,INK)
-	b.pipe(-X*.323+Y*1.998,TIP+Y*.244,.026,PLATE,6)
+	b.pipe(TIP+CHORD-Z*.369,TIP+CHORD+Z*.369,.048,PLATE,8)
 	b.pipe(TIP-Z*.316,TIP+Z*.316,.241,INK)
 	b.pipe(TIP-Z*.34,TIP+Z*.34,.148,GOLD)
 	b.pipe(TIP-Z*.355,TIP+Z*.355,.066,PLATE)
 	arm=b.finish("RecoveryJib")
 	arm.position=JOINT
 	add_child(arm)
+	for i in 2:
+		b=Batch.new()
+		b.pipe(Vector3.ZERO,X,.033,INK,6)
+		var stay:=b.finish("Stay%d"%i)
+		stays.append(stay)
+		add_child(stay)
 
 func _hook():
 	var b:=Batch.new()
@@ -220,12 +230,17 @@ func _hook():
 	magnet=b.finish("LiftingMagnet")
 	add_child(magnet)
 
-func _connect():
-	var from:=arm.transform*TIP
-	var to:=magnet.position+Y*.194
+static func _tension(link:MeshInstance3D,from:Vector3,to:Vector3):
 	var axis:=to-from
 	var side:=axis.cross(Y if absf(axis.normalized().y)<.95 else Z).normalized()
-	wire.transform=Transform3D(Basis(axis,side,axis.normalized().cross(side)),from)
+	link.transform=Transform3D(Basis(axis,side,axis.normalized().cross(side)),from)
+
+func _connect():
+	arm.position=carriage.transform*HEEL-arm.basis*HEEL
+	_tension(wire,arm.transform*TIP,magnet.position+Y*.194)
+	for i in 2:
+		var side:=Z*(.399 if i else -.399)
+		_tension(stays[i],carriage.transform*(HEAD+side),arm.transform*(TIP+CHORD+side*.84))
 
 func _parked() -> Vector3:
 	var tip:=JOINT+TIP.rotated(Y,REST+.049*sin(_time*.35))
@@ -251,12 +266,13 @@ func hoist(_source:Vector2,phase:float):
 	var lift:=smoothstep(.086,.277,phase)*(1.-smoothstep(.727,.91,phase))
 	var swing:=sin(phase*TAU)*lift
 	var contact:=smoothstep(0.,.086,phase)*(1.-smoothstep(.91,1.,phase))
-	wreck.position=TRANSFER.lerp(HOPPER,shift)+Y*(lift*2.318)+Z*.068*swing
-	wreck.rotation=Vector3(.25+.126*swing,lerp_angle(-.31,0.,shift),PI-.069*swing)
-	var hand:=wreck.position+Y*.661
+	wreck.position=TRANSFER.lerp(HOPPER,shift)+Y*(lift*1.74)+Z*.068*swing
+	wreck.rotation=Vector3(.075+.056*swing,lerp_angle(-.31,0.,shift),PI-.069*swing)
+	var hand:=wreck.position+Y*.17
 	var aim:=hand-JOINT
 	var reach:=Vector2(aim.x,aim.z).length()
-	var pitch:=acos(clampf(reach/TIP.length(),0.,1.))-atan2(TIP.y,TIP.x)
+	var span:=TIP-HEEL
+	var pitch:=acos(clampf((reach-HEEL.x)/span.length(),0.,1.))-atan2(span.y,span.x)
 	var rest_angle:=REST+.049*sin(_time*.35)
 	arm.rotation=Vector3(0,lerp_angle(rest_angle,-atan2(aim.z,aim.x),contact),pitch*contact)
 	carriage.rotation.y=arm.rotation.y

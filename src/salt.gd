@@ -376,6 +376,10 @@ func _digits(batch:Batch,i:int,p:Vector3,down:Vector3,unit:float,paint:Color):
 func _foundation(i:int,p:Vector3):
 	# Timber piled docks on a cast footing. Keep the top at the existing
 	# placement height, and angle the starter dock away from the bend.
+	# Set the eighth dock back from the launch ramp's braced legs.
+	# Its shoe still covers the placement centre, with the original stencil.
+	var centre:=p
+	if i==7: p-=Z*.211
 	var yaw:=.121 if i==0 else b.wear.randf_range(-.064,.072)
 	var across:=X.rotated(Y,yaw)
 	var along:=Z.rotated(Y,yaw)
@@ -411,7 +415,7 @@ func _foundation(i:int,p:Vector3):
 		Wear.stripe(b,q,q-across*.296*s,.073,Color("d6ab67"))
 		b.triangle(q+along*.052,q-across*.143*s,q-along*.08,RUST)
 	var paint:=Batch.new()
-	_digits(paint,i,p-Y*.041,Z*1.16,.112,CAP)
+	_digits(paint,i,centre-Y*.041,Z*1.16,.112,CAP)
 	var number:=paint.finish("Stencil%d"%(i+1))
 	add_child(number)
 	numbers.append(number)
@@ -419,6 +423,9 @@ func _foundation(i:int,p:Vector3):
 	# The western curve runs tight against the starter pile. Turn its
 	# plate a little clockwise to clear the raised kerb.
 	var lip:=p+(X*.691+Z*1.067 if i==0 else Z*1.261)+Y*.042
+	# On pad eight the launch ramp passes the south lip. Use the east
+	# corner so fitting a crew cannot push its plaque through the deck.
+	if i==7: lip=p+X*1.052+Z*.709+Y*.042
 	var face:=Signs.FACE
 	var rise:=Signs.RISE
 	tag.block(lip-Y*.246,Vector3(.516,.26,.367),.056,INK)
@@ -592,13 +599,18 @@ func _stack(p:Vector3):
 		b.beam(q+Z*.398,q+Z*.398+Y*.163,.047,.061,RUST)
 		b.beam(q-Z*.396,q-Z*.396+Y*.343,.048,.069,RUST)
 	b.roof(centre+Y*.361-Z*.514,Z*1.06-Y*.198,1.367,[STEEL,BLUE,RED])
-	var ladder:=base+X*(r*.891)+Z*1.211
+	# Leave a boot gap outside the ribs. The rack used to lean into
+	# the lower container above the third rung.
+	var ladder:=base+X*(r*.731)+Z*1.473
 	for s:float in [-1.,1.]:
 		var start:=ladder+X*.189*s
-		b.beam(start,start-Z*.251+Y*1.366,.035,.046,STEEL)
+		b.beam(start,start-Z*.212+Y*1.366,.035,.046,STEEL)
+		for h:float in [.269,1.012]:
+			var anchor:=start+Y*h-Z*(.1552*h)
+			b.beam(anchor,anchor-Z*(anchor.z-base.z-1.071),.047,.048,STEEL)
 	for j in 8:
 		var h:=.152*j+.108
-		var q:=ladder+Y*h-Z*.184*h
+		var q:=ladder+Y*h-Z*.1552*h
 		b.beam(q-X*.198,q+X*.198,.036,.035,CAST)
 
 var trolleys: Array[Node3D]=[]
@@ -932,7 +944,7 @@ const EAST_DRIVE:=[Vector3(32.,ACCESS,-.146),Vector3(19.311,ACCESS,-.176),
 	Vector3(17.341,-.527,-.176),Vector3(15.71,-.268,-.527),
 	Vector3(14.12,-.009,-1.37),Vector3(13.556,-.009,-1.711)]
 const SOUTH_DRIVE:=[Vector3(16.788,ACCESS,31.),Vector3(16.73,ACCESS,12.972),
-	Vector3(19.527,ACCESS,11.486),Vector3(20.847,-.462,9.934),
+	Vector3(20.174,ACCESS,11.863),Vector3(20.847,-.462,9.934),
 	Vector3(20.82,-.009,6.85),Vector3(20.82,-.009,6.224)]
 
 func _trackway(points:Array,width:float):
@@ -996,8 +1008,11 @@ func _shed(position3:Vector3,job:String):
 	for j in 5:
 		var a:=badge+Z*.046+X*(j*.18-.426)
 		b.beam(a-Y*.073,a+Y*.077+X*.068,.031,.089,CAST if j%2 else CAP)
-	b.block(p+X*2.121+Z*.692+Y*.554,Vector3(.261,.717,.382),.056,STEEL)
-	b.beam(p+X*2.179+Z*.692,p+X*2.179+Z*.692+Y*.425,.083,.069,INK)
+	# The pump room has two main sleeves. Its cut-out box belongs on
+	# the clear panel between them.
+	var offset:=0. if job=="pump" else .692
+	b.block(p+X*2.121+Z*offset+Y*.554,Vector3(.261,.717,.382),.056,STEEL)
+	b.beam(p+X*2.179+Z*offset,p+X*2.179+Z*offset+Y*.425,.083,.069,INK)
 
 func _parking(p:Vector3,spaces:int,used:int):
 	const Pool=preload("res://src/yard_trucks.gd")
@@ -1015,7 +1030,7 @@ func _parking(p:Vector3,spaces:int,used:int):
 func _extraction():
 	for row in [[-18.816,-13.72,1.212,.739],[-17.529,-13.166,.789,.476],
 		[4.856,-11.119,1.821,1.08],[7.03,-11.016,1.193,.661],[6.02,-12.682,.939,.71],
-		[26.49,2.44,.892,.614],[-10.627,8.95,.892,.529],[-9.21,9.602,.513,.409]]:
+		[29.996,2.44,.892,.614],[-10.627,8.95,.892,.529],[-9.21,9.602,.513,.409]]:
 		_heap(Vector3(row[0],BED,row[1]),row[2],row[3])
 	# Staff and gate office above the northern road.
 	_trackway(NORTH_DRIVE,1.42)
@@ -1024,7 +1039,7 @@ func _extraction():
 	b.fence(Vector3(-8.03,BED,-9.14),Vector3(-3.741,BED,-9.11),3)
 	# West loading bay, weighing hut and lower yard drive.
 	_trackway(WEST_DRIVE,1.716)
-	_trackway([Vector3(-17.78,ACCESS,7.549),Vector3(-17.43,ACCESS,4.451),Vector3(-17.89,ACCESS,3.48)],1.108)
+	_trackway([Vector3(-17.219,ACCESS,7.549),Vector3(-17.209,ACCESS,4.451),Vector3(-18.002,ACCESS,3.551)],1.108)
 	_service_gate(WEST_DRIVE[0],WEST_DRIVE[1],.42,1.716)
 	_parking(Vector3(-21.189,ACCESS,5.736),2,1)
 	b.fence(Vector3(-27.241,BED,-.313),Vector3(-21.629,BED,-.43),4)
@@ -1053,7 +1068,7 @@ func _extraction():
 	b.lead(taps[1]+Z*Batch.PIN_SPACING,b.service_eye(hut+Y*1.448,hut+Y*2.099),.096)
 	b.lead(taps[2],b.service_eye(walk,walk+Y*.533),.116)
 	for cap in [Vector2(-3.018,-13.52),Vector2(25.545,-10.068),Vector2(25.525,-5.756),
-			Vector2(21.549,-5.492),Vector2(19.992,-4.612),Vector2(20.48,9.557)]:
+			Vector2(21.549,-5.492),Vector2(19.992,-4.612),Vector2(21.907,9.557)]:
 		var at:=_at(cap,BED+.134)
 		b.block(at-Y*.049,Vector3(.514,.228,.408),.066,STEEL)
 		b.block(at+Y*.083,Vector3(.422,.048,.372),.039,INK)
@@ -1080,7 +1095,7 @@ func _extraction():
 	# pressure main at the depot never returns the brine to a town.
 	_sluice(Vector3(-21.267,BED,-3.461),0.)
 	_sluice(Vector3(7.785,BED,1.441),0.)
-	_sluice(Vector3(8.85,BED,8.777),0.)
+	_sluice(Vector3(8.846,BED,9.117),0.)
 
 var wind:MultiMeshInstance3D
 var glints:MultiMeshInstance3D
