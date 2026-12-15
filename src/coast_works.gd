@@ -194,11 +194,13 @@ func _intake(p:Vector3):
 	_ladder(p-X*1.154+Z*1.441+Y*.19,7)
 
 func _hall(p:Vector3):
+	# P04 faces the viaduct. A low lean-to against the inbound lane
+	# keeps even a bike visible over the rear flashing at 35 degrees.
 	_wall(p,4.113,3.473)
-	b.block(p+Y*.919,Vector3(3.784,1.448,2.701),.17,OXIDE)
+	b.block(p+Y*.641+Z*.26,Vector3(3.784,.862,2.048),.17,OXIDE)
 	for i in 3:
 		var at:=p+X*(i-1)*1.169
-		b.block(at+Y*1.422,Vector3(1.123,1.254,2.762),.082,RED)
+		b.block(at+Y*1.298+Z*.954,Vector3(1.123,1.164,.847),.082,RED)
 		var front:=at+Z*1.409
 		b.box(front+Y*.947,Vector3(.921,1.31,.133),INK)
 		for j in 5:
@@ -214,37 +216,34 @@ func _hall(p:Vector3):
 		for j in 5:
 			var shutter:=front+Y*(.451+j*.142)+Z*.155
 			Yard._face(b,shutter,X*.366,Y*.012,HARD)
-		var high:=at+Y*2.46-Z*.964
-		var low:=at+Y*1.97+Z*1.54
+		var high:=at+Y*1.98+Z*.634
+		var low:=at+Y*1.868+Z*1.54
+		var rear:=at+Y*1.026-Z*.827
 		b.beam(high,low,1.157,.112,INK)
+		b.beam(high,rear,1.157,.093,STEEL)
 		var stock:Array=[[TEAL,TEAL,STEEL],[OXIDE,TEAL,TEAL],[STEEL,HARD,TEAL]][i]
-		b.roof(high+Y*.116,low-high,1.169,stock)
-		b.roof(high+Y*.129,-Z*.563-Y*.371,1.169,[OXIDE,STEEL,STEEL],false)
-		# Raised rooflights behind the louvres, each in a leaded frame.
-		var slope:=(low-high).normalized()
-		var skylight:=high+slope*1.926+Y*.184
-		Yard._panel(b,skylight,X*.441,-slope*.324,.057,INK)
-		for cell in 5:
-			var pane:=skylight+Y*.013+X*(cell-2)*.158
-			Yard._face(b,pane,X*.067,-slope*.269,BLUE if cell%3 else STEEL)
-			Yard._face(b,pane+Y*.014-slope*.199,X*.066,-slope*.032,HARD)
-		# Roof hatches and a weathered strip on the windward seam.
-		var hatch:=high.lerp(low,.417)+Y*.172
-		b.block(hatch,Vector3(.67,.155,.826),.073,INK)
-		for k in 4:
-			var louvre:=hatch+Y*.086+Z*(k-1.5)*.18
-			b.beam(louvre-X*.253,louvre+X*.253,.087,.051,STEEL)
-		var ridge:=high+Z*.072
-		b.box(ridge-Y*.274,Vector3(1.091,.407,.234),INK)
-		glow.box(ridge-Y*.247+Z*.149,Vector3(.915,.189,.055),Color(BULB,.834))
+		b.roof(high+Y*.094,low-high,1.169,stock)
+		b.roof(high+Y*.092,rear-high,1.169,[OXIDE,STEEL,STEEL],false)
+		# Three low vents sit on the sheltered face of the ridge.
+		var hatch:=high.lerp(low,.43)+Y*.151
+		b.block(hatch,Vector3(.65,.152,.487),.062,INK)
+		for k in 3:
+			var louvre:=hatch+Y*.086+Z*(k-1)*.127
+			b.beam(louvre-X*.253,louvre+X*.253,.064,.051,STEEL)
 	for s in [-1.,1.]:
 		var a:Vector3=p+X*1.85*s+Z*1.272+Y*1.67
 		_light(a)
-		var vent:Vector3=p+X*1.544*s-Z*1.217
-		Yard._turn(b,vent,Y,[[1.68,.22],[2.51,.22],[2.59,.158],[2.816,.156],[2.883,.156],
-			[3.105,.151],[3.134,.197],[3.189,.194],[3.189,.143],[3.024,.143]],
+		var vent:Vector3=p+X*1.544*s+Z*1.282
+		Yard._turn(b,vent,Y,[[1.74,.183],[2.089,.183],[2.16,.133],[2.256,.132],[2.328,.132],
+			[2.447,.127],[2.489,.167],[2.544,.166],[2.544,.12],[2.412,.12]],
 			[INK,OXIDE,RED,CREAM,RED,STEEL,HARD,INK,BLACK],12)
-		Yard._rib(b,p+X*1.9*s+Y*1.119,Z*(-1.138*s),Y*.836,TEAL,15)
+		var side:Vector3=p+X*1.865*s
+		Yard._rib(b,side+Y*1.092+Z*.912,Z*(-.448*s),Y*.836,TEAL,7)
+		Yard._rib(b,side+Y*.652-Z*.131,Z*(-.604*s),Y*.408,STEEL,9)
+		var heel:=side-Z*.735+Y*1.028
+		var ridge:=side+Z*.51+Y*1.915
+		b.triangle(heel,ridge,side+Z*.51+Y*1.028,TEAL)
+		Yard._strut(b,heel,ridge,.055,HARD)
 	var lintel:=p+Z*1.614+Y*1.85
 	b.beam(lintel-X*1.896,lintel+X*1.896,.137,.217,TEAL)
 	Yard._strut(b,lintel-X*1.896+Y*.115,lintel+X*1.896+Y*.115,.059,HARD)
@@ -253,11 +252,11 @@ func _hall(p:Vector3):
 	_ladder(p+X*1.715+Z*1.498+Y*.174,9)
 	# Main compression manifold and paired elbows enter through the west.
 	for s in [-1.,1.]:
-		var at:Vector3=p-X*1.689-Z*.523+Z*.253*s+Y*.732
-		var bend:=at-X*.578
-		main(b,at,bend,.192,RED)
-		main(b,bend,bend-Z*1.556,.193,OXIDE)
-		b.pipe(bend-Y*.149,bend+Y*.152,.233,OXIDE)
+		var at:Vector3=p-X*1.689-Z*.218+Z*.253*s+Y*.732
+		var bend:=at-X*.435
+		main(b,at,bend,.166,RED)
+		main(b,bend,bend-Y*.796,.166,OXIDE)
+		b.pipe(bend-Y*.149,bend+Y*.152,.191,OXIDE)
 
 func _gate(p:Vector3):
 	_wall(p,3.304,2.328)

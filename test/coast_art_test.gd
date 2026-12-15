@@ -32,6 +32,23 @@ func _geometry(coast:Coast):
 	var lane:={}
 	for p in world.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
 		lane[Vector2(p.x,p.z)]=p.y
+	# Test actual roof, stacks and lamps, including the unshaded batch.
+	# The lane behind P04 must be visible all the way to the near tyre.
+	var hall:Vector3=coast.machine.hall
+	var gap:=INF
+	var count:=0
+	for part in [world,coast.get_node("WorkLights")]:
+		for point:Vector3 in part.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+			if absf(point.x-hall.x)>2.19 or absf(point.z-hall.z)>1.819 or point.y<.31:continue
+			var projected:=MapDef.projected_foot(point)
+			var u:=inverse_lerp(map.road[54].x,map.road[72].x,point.x)
+			var segment:=clampi(54+floori(18*u),54,71)
+			var a:Vector2=map.road[segment]
+			var z:Vector2=map.road[segment+1]
+			var road:=lerpf(a.y,z.y,inverse_lerp(a.x,z.x,point.x))
+			gap=minf(gap,projected.y-road)
+			count+=1
+	_check(count>1200 and gap>.71,"P04 keeps the lane clear at play pitch, measured margin "+str(gap))
 	var follows:=true
 	for i in map.road.size():
 		var p:=map.road[i]
