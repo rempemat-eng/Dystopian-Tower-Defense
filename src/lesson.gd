@@ -332,6 +332,7 @@ func close():
 	step=""
 
 func finish():
+	if not step:return
 	var restart:=practicing()
 	close()
 	app.profile.set_lesson_complete(app.game.stop)
@@ -341,6 +342,7 @@ func finish():
 	if restart and app.game.phase=="wave":
 		app.wave_intro=1.55
 		app.sound.play("start")
+	app.training_finished.emit()
 
 func skip_rect() -> Rect2:
 	return Rect2(1116,73,124,33)

@@ -1,4 +1,6 @@
 extends Node2D
+
+signal training_finished
 const Game = preload("res://src/game.gd")
 const Map = preload("res://src/map.gd")
 const Profile=preload("res://src/profile.gd")
@@ -399,7 +401,7 @@ func _process(delta):
 				if e.type=="mortar":kick_age=0.0
 			if e.kind=="shot":
 				rigs.animate(e,clock)
-				e.duration = SHOT_LIFE[e.type]
+				e.duration = SHOT_LIFE.get(e.type,.22)
 			sound.event(e)
 			effect_pool.push(e)
 		game.events.clear()
