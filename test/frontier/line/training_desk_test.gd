@@ -74,11 +74,11 @@ func _test():
 		var bank:=record.balance()
 		key(KEY_0)
 		key(KEY_ENTER)
-		check(not record.active.has(job) and record.balance()==bank,"Restore Factory free")
+		check(not record.active.has(job) and record.balance()==bank,"Disable training free")
 		for node in [0,5,1,3,2,4]:
 			key(KEY_1+node)
 			key(KEY_ENTER)
-			check(desk._fitted()==node and record.balance()==bank,"Refit free "+job)
+			check(desk._fitted()==(2 if node<3 else 5) and record.balance()==bank,"Refit free "+job)
 	key(KEY_R)
 	for i in 2:await process_frame
 	check(desk.refunding and desk.controls.size()==2,"Confirmation owns input")

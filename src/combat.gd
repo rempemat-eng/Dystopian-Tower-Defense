@@ -397,13 +397,16 @@ func _flak(t:Dictionary,wing:Dictionary)->void:
 	if wing.type!="kite":return
 	var slots:int=(2 if t.branch==0 else 1)+m.get("slots",0)-int(m.has("single"))
 	var used:=[wing.id]
+	var alone:=true
 	for e in enemies.duplicate():
-		if not slots:break
+		if not slots and not (alone and m.has("lone")):break
 		if e.id==wing.id or e.type!="kite" or not _targetable("flak",e) or not _in_range(e,wing,m.get("flock",2.25)):continue
+		alone=false
+		if not slots:break
 		_hit(t,e,roundi(t.damage*m.get("secondary",1.)),true,wing,"second")
 		used.append(e.id)
 		slots-=1
-	if m.has("lone"):t.cooldown/=1.30 if used.size()==1 else .8
+	if m.has("lone"):t.cooldown/=1.30 if alone else .8
 	if t.level==3 and t.branch==0:
 		pending.append({"tower":t,"kind":"sky","time":1.15,"x":wing.x,"z":wing.z,"used":used})
 
@@ -524,7 +527,8 @@ func _pitch(t:Dictionary,primary:Dictionary)->void:
 	var dir:=Vector2.from_angle(t.angle+swing)
 	var m:Dictionary=t.get("practice",Practice.STOCK)
 	var arc:=.62 if t.branch==0 else (.235 if t.branch==1 else .41)
-	arc*=1.5 if primary.jammed and m.has("packed") else m.get("sweep",1.)
+	arc*=m.get("sweep",1.)
+	if primary.jammed and m.has("packed"):arc*=1.15
 	var min_cos:=cos(arc)
 	var clean:bool=t.level==3 and t.branch==1
 	var origin:=_point(t)

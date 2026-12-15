@@ -73,8 +73,11 @@ func _owned(i:int)->bool:
 func _fitted()->int:
 	return records.active.get(job,-1)
 
+func _on_path(index:int,tip:int)->bool:
+	return index==tip or (index>=0 and tip>=index and tip-index<=tip%3)
+
 func _label_for(i:int)->String:
-	return "Factory" if i<0 else Trade.JOBS[job][i][0]
+	return "No training" if i<0 else Trade.JOBS[job][i][0]
 
 func _choose(key:String):
 	if refunding:
@@ -97,12 +100,12 @@ func _choose(key:String):
 		"factory":
 			if records.unlocked(job):focus=-1
 		"sign":
-			if not records.unlocked(job) or focus==_fitted():return
+			if not records.unlocked(job) or _on_path(focus,_fitted()):return
 			var done:=false
 			if _owned(focus):done=records.fit(job,focus)
 			elif records.can_buy(job,focus):done=records.buy(job,focus)
 			else:return
-			message="Fitted "+_label_for(focus)+"." if done else "Could not save the order."
+			message=Trade.path_label(_fitted())+" selected." if done else "Could not save the order."
 		_:
 			if key.begins_with("crew/"):_select(key.trim_prefix("crew/"))
 			elif key.begins_with("node/"):focus=int(key.right(1))
@@ -240,7 +243,7 @@ func _index():
 				var mark:Color=ink if k in records.ranks.get(key,[]) else Color("896c39") if chosen else RULE
 				var x:=209+12*(k%3)
 				var z:=y+7+8*(k/3)
-				if k==records.active.get(key,-1):box(x-1,z-1,9,6,ink)
+				if _on_path(k,records.active.get(key,-1)):box(x-1,z-1,9,6,ink)
 				else:box(x,z+1,7,2,mark)
 
 func _profile():
@@ -267,29 +270,29 @@ func _profile():
 		photo.issue(job,Vector2i((PRINT.size*density).round()))
 		draw_texture_rect(photo.get_texture(),PRINT,false)
 	box(294,373,200,1,Color(INK,.46))
-	_line(296,399,"FITTED" if ready else "AVAILABLE FROM",15,INK,191)
-	_line(295,425,_label_for(_fitted()).to_upper() if ready else Records.NAMES[order].to_upper(),23,WELL,199)
+	_line(296,399,"ACTIVE" if ready else "AVAILABLE FROM",15,INK,191)
+	_line(295,425,Trade.path_label(_fitted()).to_upper() if ready else Records.NAMES[order].to_upper(),23,WELL,199)
 	var factory:=_fitted()<0
-	_button("factory",Rect2(293,435,202,29),"0     FACTORY",INK if focus<0 else Color("3a4b45"),ICE if factory else PAPER,ready)
+	_button("factory",Rect2(293,435,202,29),"0     NO TRAINING",INK if focus<0 else Color("3a4b45"),ICE if factory else PAPER,ready)
 
 func _pipe(a:Vector2,z:Vector2,tint:Color):
 	draw_line(a,z,DARK,8.,true)
 	draw_line(a,z,tint,3.,true)
 
 func _branches():
-	_line(545,113,"Buy from left to right. Only one skill per crew takes effect.",18,PAPER,516,book)
-	_line(1071,113,"LEVELS COST SCRAP",18,BRASS,181,heavy,HORIZONTAL_ALIGNMENT_RIGHT)
+	_line(545,113,"All bought skills on your chosen branch work together.",18,PAPER,516,book)
+	_line(1071,113,"CHOOSE A OR B",18,BRASS,181,heavy,HORIZONTAL_ALIGNMENT_RIGHT)
 	var pivot:=Vector2(531,302)
 	_pipe(Vector2(507,302),pivot,BRASS)
 	for branch in 2:
 		var pin:=Vector2(531,211+180*branch)
-		var opened:bool=_owned(branch*3)
+		var opened:bool=_on_path(branch*3,_fitted())
 		var tint:=AQUA if opened else EDGE
 		_pipe(pivot,pin,tint)
 		_pipe(pin,pin+Vector2(30,0),tint)
 		for j in 2:
 			var start:=pin+Vector2(234+j*244,0)
-			_pipe(start,start+Vector2(30,0),AQUA if _owned(j+3*branch) else EDGE)
+			_pipe(start,start+Vector2(30,0),AQUA if _on_path(j+1+3*branch,_fitted()) else EDGE)
 		for i in 3:
 			var slot:=branch*3+i
 			_tile(slot,Rect2(Vector2(550+244*i,135+180*branch),CARD))
@@ -301,7 +304,7 @@ func _tile(slot:int,r:Rect2):
 	var name_:String=Trade.JOBS[job][slot][0]
 	var key:="node/"+str(slot)
 	var owned:=_owned(slot)
-	var fitted:=_fitted()==slot
+	var fitted:=_on_path(slot,_fitted())
 	var ready:bool=records.unlocked(job) and (slot%3==0 or _owned(slot-1))
 	var p:=r.position
 	var trim:=ICE if owned else BRASS if ready else MUTE
@@ -312,7 +315,7 @@ func _tile(slot:int,r:Rect2):
 	slab(Rect2(p+Vector2(13,11),Vector2(24,22)),trim,2)
 	_line(p.x+13,p.y+28,str(slot+1),17,INK,24,heavy,HORIZONTAL_ALIGNMENT_CENTER)
 	if owned:
-		_line(p.x+45,p.y+28,"FITTED" if fitted else "OWNED",17,PAPER if fitted else ICE,151,heavy,HORIZONTAL_ALIGNMENT_RIGHT)
+		_line(p.x+45,p.y+28,"ACTIVE" if fitted else "OWNED",17,PAPER if fitted else ICE,151,heavy,HORIZONTAL_ALIGNMENT_RIGHT)
 	else:
 		var c:=GOLD if ready else MUTE
 		_punch(p+Vector2(113,23),c)
@@ -326,17 +329,17 @@ func _order():
 	_enamel(Rect2(279,490,974,139),INK,6)
 	var ready:bool=records.unlocked(job)
 	var owned:=_owned(focus)
-	var fitted:=_fitted()==focus
+	var fitted:=_on_path(focus,_fitted())
 	var active:bool=ready and not fitted and (owned or records.can_buy(job,focus))
-	var state:="FITTED"
-	var timing:="Choose another skill or go back to Factory."
+	var state:="ACTIVE"
+	var timing:="Switch branches for free. Keep all purchases."
 	if not ready:
 		state="CREW LOCKED"
 		timing="Reach "+Records.NAMES[Records.ISSUE[job]]+" on the Regional Line."
 	elif not fitted:
 		if owned:
-			state="FIT FREE"
-			timing="Switch from "+_label_for(_fitted())+" at no cost."
+			state="SWITCH"
+			timing="Keep purchases and turn off training." if focus<0 else "Use "+Trade.path_label(records.branch_tip(job,focus))+" for free."
 		elif focus%3 and not _owned(focus-1):
 			state="LOCKED"
 			timing="First buy "+_label_for(focus-1)+" on this branch."
@@ -345,19 +348,19 @@ func _order():
 			timing="Earn "+_price(records.cost(focus)-available)+" more to fit "+_label_for(focus)+"."
 		else:
 			state="BUY & FIT"
-			timing="Replaces "+_label_for(_fitted())+" for "+_price(records.cost(focus))+"."
+			timing="Activate "+Trade.path_label(focus)+" for "+_price(records.cost(focus))+"."
 	if message:timing=message
 	_line(304,520,"TRAINING ORDER",16,BRASS,238)
 	_line(304,553,_label_for(focus).to_upper(),27,PAPER,291)
 	_line(614,548,timing,18,ICE,385,font)
 	box(304,571,923,1,RULE)
-	_line(304,606,"Improve your stars or stock on each difficulty. Earn 2 more stamps for each first challenge win.",17,SUB,884,book)
+	_line(304,606,"Buy training with stamps. During a shift, spend scrap on either refit path. Both keep your active skills.",17,SUB,884,book)
 	_button("sign",Rect2(1008,512,222,47),("ENTER    " if active else "")+state,GOLD if active else IRON,INK if active else SUB,active)
 
 func _footer():
 	box(0,644,1280,76,INK)
 	box(0,644,1280,2,BRASS)
-	_line(41,689,"UP / DOWN    CREW          1–6    SKILL          0    FACTORY          ENTER    SIGN ORDER",18,ICE,708)
+	_line(41,689,"UP / DOWN    CREW          1–6    SKILL          0    NO TRAINING          ENTER    SIGN ORDER",18,ICE,708)
 	_line(763,688,"%d STAMPS SPENT"%paid,17,BRASS,235,heavy,HORIZONTAL_ALIGNMENT_RIGHT)
 	_button("reset",Rect2(1024,660,232,42),"R    REFUND ALL",IRON if paid else WELL,PAPER if paid else MUTE,paid>0)
 	for x in [15,1265]:
@@ -370,7 +373,7 @@ func _confirmation():
 	_punch(Vector2(393,267),GOLD)
 	_line(426,277,"REFUND ALL TRAINING?",27,PAPER,445)
 	box(380,296,519,1,BRASS)
-	_line(380,336,"Return "+_price(paid)+" and set every crew to Factory.",20,PAPER,520,book)
+	_line(380,336,"Return "+_price(paid)+" and clear all crew training.",20,PAPER,520,book)
 	_line(380,368,"Your route, stars and crews stay unlocked.",18,SUB,520,book)
 	_button("cancel",Rect2(379,408,242,49),"ESC     KEEP SKILLS",INK,PAPER)
 	_button("refund",Rect2(651,408,247,49),"Y     REFUND ALL",GOLD,INK)

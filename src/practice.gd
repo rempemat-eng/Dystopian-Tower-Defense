@@ -1,5 +1,5 @@
 extends RefCounted
-## A crew keeps one working practice for the whole shift. Conditions use
+## A crew keeps one training branch for the whole shift. Conditions use
 ## the target as it was when acquired, before its load is changed.
 const STOCK:={}
 static func matches(e:Dictionary,group:String)->bool:
@@ -23,8 +23,9 @@ static func factor(m:Dictionary,group:String,e:Dictionary)->float:
 static func duration(t:Dictionary,e:Dictionary,seconds:float)->float:
 	if not t.has("practice"):return seconds
 	var m:Dictionary=t.practice
+	seconds+=m.get("hold",0.)
 	if m.has("duration"):return seconds*(2. if matches(e,m.duration) else .5)
-	return seconds*.5 if m.has("short") else seconds+m.get("hold",0.)
+	return seconds*.5 if m.has("short") else seconds
 
 static func brake(t:Dictionary,standard:float)->float:
 	return t.practice.get("brake",standard) if t.has("practice") else standard
@@ -32,7 +33,8 @@ static func brake(t:Dictionary,standard:float)->float:
 static func mark(t:Dictionary,e:Dictionary)->float:
 	if not t.has("practice"):return .3
 	var m:Dictionary=t.practice
-	return factor(m,m.mark,e) if m.has("mark") else m.get("bonus",.3)
+	if m.has("mark"):return m.get("bonus",0.)+factor(m,m.mark,e)
+	return m.get("bonus",.3)
 
 # Always start with fresh, unmodified refit terms. Repeated previews and
 # live upgrades must never compound a fitted reach, rate, hit or refund.
@@ -59,12 +61,12 @@ static func panel(s:Dictionary,key:String,m:Dictionary)->Dictionary:
 		high=m.steady
 	if key=="sight":
 		if m.has("focus"):
-			low=m.focus[0]
-			high=maxf(1.5*m.focus[1],2.*m.focus[2])
+			low*=minf(m.focus[0],minf(1.5*m.focus[1],2.*m.focus[2]))
+			high*=maxf(m.focus[0],maxf(1.5*m.focus[1],2.*m.focus[2]))
 		else:high*=2.
 	if key=="watch":
 		var bonus:="+%d%%"%roundi(100.*m.get("bonus",.30))
-		if m.has("mark"):bonus="+%d–%d%%"%[roundi(100.*m.no),roundi(100.*m.yes)]
+		if m.has("mark"):bonus="+%d–%d%%"%[roundi(100.*(m.no+m.get("bonus",0.))),roundi(100.*(m.yes+m.get("bonus",0.)))]
 		s.summary="Mark %s   /   %.2f m"%[bonus,s.range]
 	s.min_damage=roundi(s.damage*low)
 	s.max_damage=roundi(s.damage*high)

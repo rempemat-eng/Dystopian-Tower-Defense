@@ -146,6 +146,11 @@ func accounting():
 	expect(book.fit("comb",3) and not book.fit("comb",4) and book.balance()==12,"Free refit of a purchased option only")
 	expect(book.fit("comb",-1) and book.active.is_empty() and book.balance()==12,"Factory setting leaves the purchases on file")
 	expect(book.buy("comb",4) and book.buy("comb",5),"Second branch needs no first-branch capstone")
+	expect(book.fit("comb",3) and book.active.comb==5,"Select any bought node to issue the full path")
+	expect(book.fit("comb",0) and book.active.comb==0 and book.fit("comb",4),"Other path stays separate")
+	book.active.comb=3
+	expect(Book.Store.stage(target,book._snapshot()) and Book.Store.install(target,true,false),"Write legacy choice of first rank")
+	book.active.comb=5
 	var copy:=Log.new()
 	expect(copy.warning=="" and copy._snapshot()==book._snapshot(),"Load memberships, receipts, rosters and fitted practices together")
 	expect(copy.reset_skills() and copy.active.is_empty() and copy.ranks.is_empty() and copy.balance()==14,"Return all spent stamps")

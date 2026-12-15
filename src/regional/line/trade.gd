@@ -1,6 +1,6 @@
 extends RefCounted
 ## Regional Line training book. A stamp opens a choice of practices.
-## Only the selected practice travels. Prior stamps never add their effects.
+## Train two paths independently. All paid tiers of one path travel together.
 const KEYS:=["repeater","comb","mortar","winch","sight","pitch","flak","rack","watch","standpipe",
 	"gang","bell","scale","condenser","block","sorter","decant","capstan","grit"]
 const NAMES:={
@@ -13,17 +13,17 @@ const COSTS:=[1,2,2,1,2,2]
 const JOBS:={
 	"repeater":[
 		["Change hands","Half the pause on a switch. Rest after 2 fewer shots."],
-		["Pair watch","No switch pause. Lose 0.5 m of reach."],
-		["Roof watch","Prefer Gliders. Cycle 25% faster in air, 15% slower on road."],
+		["Pair watch","Halve the remaining switch pause. Lose 0.25 m of reach."],
+		["Roof watch","Prefer Gliders. Cycle 15% faster in air, 10% slower on road."],
 		["Steady hands","Hold for 4 more shots. Switching adds 0.08 s."],
-		["Gate detail","Hit 25% harder from shot 3. First hit does 25% less."],
-		["Close company","Cycle 30% faster against jams, 15% slower otherwise."]],
+		["Gate detail","Hit 15% harder from shot 3. First hit does 15% less."],
+		["Close company","Cycle 15% faster against jams, 10% slower otherwise."]],
 	"comb":[
 		["Quick lift","Reset 25% faster. Brake for 1.4 s instead of 1.8 s."],
-		["Late pull","Brake for 2.3 s. Reset 20% slower."],
-		["Weigh rail","Brake heavies for 3 s, light traffic for 1 s. Hit 10% less."],
+		["Late pull","Slow by 62% instead of 55%. Lose 0.35 m of reach."],
+		["Weigh rail","Brake heavies for 2.1 s, light traffic for 1 s. Hit 10% less."],
 		["Hard tread","Hit 20% harder. Brake by 40% instead of 55%."],
-		["Trap mat","Brake by 70% instead of 55%. Hit 25% less."],
+		["Trap mat","Brake for 2.1 s. Lose 0.4 m of reach."],
 		["Last crossing","Double the last hit on a strip. Reset 30% slower."]],
 	"mortar":[
 		["Scatter plot","Add 0.5 m of blast radius. Hit 15% less."],
@@ -48,7 +48,7 @@ const JOBS:={
 		["Axle tally","Hit heavies 25% harder, light traffic 30% less."]],
 	"pitch":[
 		["Wide pass","Widen sweep 35%. Lose 0.55 m of reach."],
-		["Ditch fire","Sweep 50% wider at jams. Cycle 15% slower everywhere."],
+		["Ditch fire","Sweep 15% wider at jams. Cycle 15% slower everywhere."],
 		["Hot bed","Burn for 2.6 s. Direct hits do 25% less."],
 		["Narrow pass","Gain 0.6 m of reach. Narrow sweep 30%."],
 		["Short flare","Direct hits do 30% more. Burn for 1 s."],
@@ -63,34 +63,34 @@ const JOBS:={
 	"rack":[
 		["Plate check","Strip 5 plates per hit instead of 4. Hit 12% less."],
 		["Freight depot","Cycle 20% faster on heavies, 25% slower on light traffic."],
-		["Inspection","Prefer plated cabs. Strip 6 plates. Lose 1 m of reach."],
+		["Inspection","Prefer plated cabs. Strip 1 more plate. Lose 1 m of reach."],
 		["Bare steel","Hit 20% harder. Strip 2 plates per hit instead of 4."],
-		["Outer gate","Gain 1 m of reach. Lose 20% against unplated targets."],
-		["Road patrol","Hit light traffic 50% harder, heavies 20% less."]],
+		["Outer gate","Gain 1 m of reach. Hit 10% less."],
+		["Road patrol","Hit light traffic 20% harder, heavies 20% less."]],
 	"watch":[
 		["Long call","Marks last 0.5 s longer. Lose 0.75 m of reach."],
-		["Whistle code","Marks last 1 s longer. Cycle 25% slower."],
+		["Whistle code","Marks last another 0.35 s. Cycle 20% slower."],
 		["Sky signal","Glider marks add 55% damage. Road marks add 20%."],
 		["Close beacon","Marks add 40% damage. Lose 1 m of reach."],
-		["Hill lamp","Gain 1.2 m of reach. Marks add 22% damage."],
-		["Brake lights","Marks add 50% damage in jams, 18% otherwise."]],
+		["Hill lamp","Marks last 0.3 s longer. Cycle 15% slower."],
+		["Brake lights","Add 10 points to marks in jams. Lose 15 points otherwise."]],
 	"standpipe":[
 		["Full bore","Push 1.25 m per pulse. Cycle 15% slower."],
-		["Cross flow","Push Runners 1.6 m, others 0.65 m per pulse."],
-		["Fire break","Push 1.5 m per pulse. Lose 0.8 m of reach."],
+		["Cross flow","Push Runners 20% farther, other traffic 20% less."],
+		["Fire break","Add 0.15 m to each push. Lose 0.8 m of reach."],
 		["Short stroke","Cycle 25% faster. Push only 0.55 m per pulse."],
-		["Long throw","Gain 0.7 m of reach. Push only 0.45 m per pulse."],
-		["Back pressure","Push 0.3 m per pulse. Hit jammed cabs 35% harder."]],
+		["Long throw","Gain 0.7 m of reach. Reduce each push by 0.1 m."],
+		["Back pressure","Reduce each push by 0.15 m. Hit jammed cabs 35% harder."]],
 	"gang":[
 		["Fast release","Cycle 25% faster. Earn 3 less per cart or strap."],
 		["Early catch","Cycle 45% faster after a 2 s lull. Lose 0.6 m of reach."],
 		["Lock porter","Stop a cut truck for 0.6 s. Cycle 20% slower."],
 		["Soft landing","Earn 4 more per cart or strap. Cycle 20% slower."],
 		["Outer bollard","Gain 0.9 m of reach. Earn 3 less per cart or strap."],
-		["Late tally","Earn 8 more per cart or strap. Lose 1.2 m of reach."]],
+		["Late tally","Earn 3 more per cart or strap. Lose 1.2 m of reach."]],
 	"bell":[
 		["Long peal","Calls last 0.5 s longer. Cycle 20% slower."],
-		["In earshot","Calls last 1 s longer. Lose 1 m of reach."],
+		["In earshot","Calls last another 0.25 s. Lose 1 m of reach."],
 		["Courier","Double call time on a jam. Halve it on clear roads."],
 		["Second bell","Cycle 30% faster. Calls end 0.25 s sooner."],
 		["Far court","Gain 1 m of reach. Calls end 0.3 s sooner."],
@@ -100,11 +100,11 @@ const JOBS:={
 		["Brake plate","Slow by 90% instead of 77%. Lose 0.75 m of reach."],
 		["Lift detail","Double braking time for slings and Bowsers, halve for others."],
 		["Quick check","Cycle 25% faster. Brake for 0.4 s less."],
-		["Pier head","Gain 0.85 m of reach. Cycle 20% slower."],
+		["Pier head","Gain 0.85 m of reach. Brake for 0.1 s less."],
 		["Priority freight","Prefer slings and Bowsers. Cycle +30% on them, −25% on others."]],
 	"condenser":[
 		["Flask","Rinses last 0.75 s longer. Cycle 20% slower."],
-		["Cold soak","Rinses last 1.25 s longer. Lose 1 m of reach."],
+		["Cold soak","Rinses last another 0.4 s. Lose 1 m of reach."],
 		["Slow return","Double rinse time for jammed targets, halve it for others."],
 		["Flush fitting","Cycle 25% faster. Rinses end 0.5 s sooner."],
 		["Pond pump","Gain 0.95 m of reach. Rinses end 0.6 s sooner."],
@@ -147,13 +147,13 @@ const JOBS:={
 
 # Fixed factors multiply rates, lengths in metres and hold times in seconds
 # are offsets, and brake is the fraction of road speed left. Each row is an
-# alternative setup. Empty tools never enter the production simulation.
+# increment to its own branch. The rows never mutate at runtime.
 const SETS:={
-	"repeater":[{"change":.5,"burst":-2},{"change":0.,"reach":-.5},
-		{"prefer":"kite","cadence":"kite","yes":1.25,"no":.85},
-		{"burst":4,"pause":.08},{"opening":.75,"steady":1.25},{"cadence":"jam","yes":1.30,"no":.85}],
-	"comb":[{"cycle":1.25,"hold":1.4},{"cycle":.8,"hold":2.3},{"weighted":true,"hit":.90},
-		{"hit":1.2,"brake":.6},{"brake":.30,"hit":.75},{"last":true,"cycle":.70}],
+	"repeater":[{"change":.5,"burst":-2},{"change":.5,"reach":-.25},
+		{"prefer":"kite","cadence":"kite","yes":1.15,"no":.9},
+		{"burst":4,"pause":.08},{"opening":.85,"steady":1.15},{"cadence":"jam","yes":1.15,"no":.9}],
+	"comb":[{"cycle":1.25,"hold":1.4},{"brake":.38,"reach":-.35},{"weighted":true,"hit":.90},
+		{"hit":1.2,"brake":.6},{"hold":2.1,"reach":-.4},{"last":true,"cycle":.70}],
 	"mortar":[{"spread":.5,"hit":.85},{"secondary":1.30,"primary":.75},{"open":true,"reach":-1.},
 		{"primary":1.25,"spread":-.5},{"reach":1.,"blind":.4},{"cadence":"jam","yes":.8,"no":1.25}],
 	"winch":[{"hold":.4,"reach":-.55},{"drag":-.12,"hit":.8},{"duration":"heavy"},
@@ -165,19 +165,19 @@ const SETS:={
 	"flak":[{"flock":3.25,"hit":.85},{"slots":1,"cycle":.8},{"secondary":1.5,"primary":.75},
 		{"reach":1.,"flock":1.5},{"single":true,"primary":1.4},{"lone":true}],
 	"rack":[{"strip":5,"hit":.88},{"cadence":"heavy","yes":1.2,"no":.75},
-		{"prefer":"plate","strip":6,"reach":-1.},{"hit":1.2,"strip":2},{"reach":1.,"hit":.8},
-		{"victim":"heavy","yes":.8,"no":1.5}],
-	"watch":[{"linger":.5,"reach":-.75},{"linger":1.,"cycle":.75},{"mark":"kite","yes":.55,"no":.2},
-		{"bonus":.4,"reach":-1.},{"reach":1.2,"bonus":.22},{"mark":"jam","yes":.5,"no":.18}],
-	"standpipe":[{"push":1.25,"cycle":.85},{"riders":true},{"push":1.5,"reach":-.8},
-		{"cycle":1.25,"push":.55},{"reach":.7,"push":.45},{"push":.3,"victim":"jam","yes":1.35,"no":1.}],
+		{"prefer":"plate","strip":1,"reach":-1.},{"hit":1.2,"strip":2},{"reach":1.,"hit":.9},
+		{"victim":"heavy","yes":.8,"no":1.2}],
+	"watch":[{"linger":.5,"reach":-.75},{"linger":.35,"cycle":.8},{"mark":"kite","yes":.55,"no":.2},
+		{"bonus":.4,"reach":-1.},{"linger":.3,"cycle":.85},{"mark":"jam","yes":.10,"no":-.15}],
+	"standpipe":[{"push":1.25,"cycle":.85},{"riders":true},{"push":.15,"reach":-.8},
+		{"cycle":1.25,"push":.55},{"reach":.7,"push":-.1},{"push":-.15,"victim":"jam","yes":1.35,"no":1.}],
 	"gang":[{"cycle":1.25,"cart":-3},{"after_lull":true,"reach":-.6},{"brake":true,"cycle":.8},
-		{"cart":4,"cycle":.8},{"reach":.9,"cart":-3},{"cart":8,"reach":-1.2}],
-	"bell":[{"hold":.5,"cycle":.8},{"hold":1.,"reach":-1.},{"duration":"jam"},
+		{"cart":4,"cycle":.8},{"reach":.9,"cart":-3},{"cart":3,"reach":-1.2}],
+	"bell":[{"hold":.5,"cycle":.8},{"hold":.25,"reach":-1.},{"duration":"jam"},
 		{"cycle":1.3,"hold":-.25},{"reach":1.,"hold":-.3},{"prefer":"dispatch","duration":"dispatch"}],
 	"scale":[{"hold":.6,"cycle":.8},{"brake":.1,"reach":-.75},{"duration":"freight"},
-		{"cycle":1.25,"hold":-.4},{"reach":.85,"cycle":.8},{"prefer":"freight","cadence":"freight","yes":1.3,"no":.75}],
-	"condenser":[{"hold":.75,"cycle":.8},{"hold":1.25,"reach":-1.},{"duration":"jam"},
+		{"cycle":1.25,"hold":-.4},{"reach":.85,"hold":-.1},{"prefer":"freight","cadence":"freight","yes":1.3,"no":.75}],
+	"condenser":[{"hold":.75,"cycle":.8},{"hold":.4,"reach":-1.},{"duration":"jam"},
 		{"cycle":1.25,"hold":-.5},{"reach":.95,"hold":-.6},{"duration":"clear"}],
 	"block":[{"hold":.5,"cycle":.8},{"brake":.06,"reach":-.65},{"duration":"axles"},
 		{"cycle":1.3,"hold":-.45},{"reach":1.,"brake":.35},{"cadence":"jam","yes":.75,"no":1.35}],
@@ -190,6 +190,26 @@ const SETS:={
 	"grit":[{"hold":.6,"rinse":-.5},{"brake":.25,"reach":-.7},{"short":true,"rinse":2.},
 		{"cycle":1.25,"hold":-.5},{"reach":.9,"rinse":-1.},{"cadence":"full","yes":1.35,"no":.8}]}
 
+# Accumulate flat offsets, multiply independent rate or hit factors.
+# Boolean switches and absolute settings are unique within a path.
+static func effects(job:String,tip:int)->Dictionary:
+	var m:={}
+	for i in range(tip-tip%3,tip+1):
+		var tier:Dictionary=SETS[job][i]
+		for key in tier:
+			if not m.has(key):m[key]=tier[key]
+			elif key in ["cycle","hit","change"]:m[key]*=tier[key]
+			elif key=="focus":
+				m.focus=m.focus.duplicate()
+				for k in 3:m.focus[k]*=tier.focus[k]
+			else:
+				assert(key in ["hold","reach","linger","strip","cart","push"])
+				m[key]+=tier[key]
+	return m
+
+static func path_label(tip:int)->String:
+	return "No training" if tip<0 else "Branch %s   %d/3"%["A" if tip<3 else "B",tip%3+1]
+
 static func apply(game,active:Dictionary)->bool:
 	# Only a fresh dispatch can be fitted. Include the starter whether
 	# or not another Ratchet can be bought from the current crew book.
@@ -201,6 +221,6 @@ static func apply(game,active:Dictionary)->bool:
 		var choice=active[job]
 		if not job is String or not job in JOBS or not choice is int or choice<0 or choice>=6:return false
 		if job in game.tower_types() or job==game.towers[0].type:
-			chosen[job]=SETS[job][choice]
+			chosen[job]=effects(job,choice)
 			notes[job]=JOBS[job][choice][1]
 	return game.train_crews(chosen,notes)

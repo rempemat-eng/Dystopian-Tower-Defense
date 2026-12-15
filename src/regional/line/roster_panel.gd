@@ -156,7 +156,7 @@ func _mark(job:String,p:Vector2,size:int,alpha:=1.):
 
 func _practice(job:String)->String:
 	if not records.active.has(job):return ""
-	return Trade.JOBS[job][records.active[job]][0]
+	return Trade.path_label(records.active[job])
 
 func _order_slot(i:int):
 	var stride:=float(WIDTH+8)/order.size()

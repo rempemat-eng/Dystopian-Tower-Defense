@@ -125,7 +125,11 @@ func _read(path:String,legacy:=false)->Dictionary:
 	if state.is_empty():return {}
 	var sheets=get_script().new(false)
 	sheets._apply(state)
-	return state if sheets._valid() else {}
+	if not sheets._valid():return {}
+	# Former profiles could select a lower tier. Preserve the branch and
+	# activate all paid tiers on it, only after validating the old order.
+	for job in state.active:state.active[job]=sheets.branch_tip(job,state.active[job])
+	return state
 
 func _valid()->bool:
 	for id in results:
@@ -269,8 +273,14 @@ func buy(job:String,index:int)->bool:
 	active[job]=index
 	return _commit(before)
 
+func branch_tip(job:String,index:int)->int:
+	if index<0:return -1
+	while index%3<2 and index+1 in ranks.get(job,[]):index+=1
+	return index
+
 func fit(job:String,index:int)->bool:
 	if not unlocked(job) or (index!=-1 and index not in ranks.get(job,[])):return false
+	index=branch_tip(job,index)
 	if active.get(job,-1)==index:return true
 	var before:=_snapshot()
 	if index==-1:active.erase(job)

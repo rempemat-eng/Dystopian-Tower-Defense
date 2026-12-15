@@ -86,7 +86,7 @@ static func strip(g,t:Dictionary):
 		t.shots+=1
 		if not e.armor:
 			var hold_time:float=m.get("hold",1.8)
-			if m.has("weighted"):hold_time=3. if g.Practice.matches(e,"heavy") else 1.
+			if m.has("weighted"):hold_time+=.7 if g.Practice.matches(e,"heavy") else -.4
 			g._slow(e,m.get("brake",.45),hold_time,t)
 			if hold:e.no_shunt=true
 			if mark.width>1. and e.type=="bike":e.lane_lock=mark.distance+3.2
@@ -199,8 +199,8 @@ static func pulse(g,t:Dictionary,primary:Dictionary):
 	if t.branch==1:wash(g,t,primary)
 	var distance:=.9
 	if t.has("practice"):
-		if t.practice.has("riders"):distance=1.6 if primary.type=="bike" else .65
-		else:distance=t.practice.get("push",.9)
+		distance=t.practice.get("push",.9)
+		if t.practice.has("riders"):distance*=1.2 if primary.type=="bike" else .8
 	push(g,t,primary,distance,"")
 	if ready and primary.hp>0:push(g,t,primary,distance,"second")
 
