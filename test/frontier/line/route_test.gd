@@ -75,6 +75,8 @@ class Walk extends Node:
 				link.panel.dismiss()
 				await tree.process_frame
 			if link.district:
+				tree.key(KEY_C)
+				expect(not tree.contracts_open and tree.contract==0 and tree.g==g,"First shift cannot spend challenge credit")
 				tree.key(KEY_P)
 				expect(tree.hold,"Can pause in district")
 				tree.key(KEY_P)
@@ -106,6 +108,7 @@ class Walk extends Node:
 			g.challenge=false
 			if link.district:
 				tree.line_result.call(g)
+				expect(tree.contracts_open,"A held road opens replay contracts")
 				tree.key(KEY_B)
 			else:
 				link.active._close_shift()

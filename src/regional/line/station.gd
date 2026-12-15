@@ -131,6 +131,7 @@ func begin():
 func _dispatch():
 	var line:=get_tree()
 	var difficulty:=desk.mode
+	desk.challenge=desk.challenge and records.cleared(current)
 	var base:int=Book.BASE[current]
 	if base>=0:
 		active=Stage.new()
@@ -155,6 +156,7 @@ func _dispatch():
 		line.difficulty=difficulty
 		line.fade_hud=fade_hud
 		line.line_issue=_commission
+		line.contracts_open=records.cleared(current)
 		line.contract=1 if desk.challenge else 0
 		line.challenge=desk.challenge
 		if host:
@@ -183,6 +185,7 @@ func report(g):
 	var first:=not records.cleared(current)
 	var before:=records.earned()
 	if records.stamp(current,g):
+		if district:get_tree().contracts_open=true
 		if first:next=records.first_open()
 		var diff:=records.earned()-before
 		payout="%s held.    +%d training stamp%s    /    %d available"%[Book.NAMES[current],diff,"" if diff==1 else "s",records.balance()]

@@ -133,6 +133,7 @@ func dispatch_note()->String:
 	return instructions(g)
 
 var fittings=preload("res://src/regional/return/works.gd").new()
+var contracts_open:=true
 var contract:=0
 var preset:=2
 var tilt:=0
@@ -408,6 +409,9 @@ func key(code:int):
 			sound("won")
 		return
 	if code==KEY_N and not g.map.id in Duty.LESSONS:return
+	if code==KEY_C and not contracts_open:
+		say("Hold this stop first to open challenges and Overtime.")
+		return
 	if code in [KEY_D,KEY_C,KEY_N,KEY_K] and g.phase=="build" and g.wave==1:
 		if g.ledger.spent or g.ledger.sales:
 			say("Pause and restart to change the contract")
@@ -650,7 +654,7 @@ func draw_hud():
 		var road_text:String=dispatch_note()
 		if initial:
 			button(Rect2(270,53,123,33),KEY_D,"D   "+Books.MODES[difficulty],Paper)
-			if not (back or relief):button(Rect2(400,53,135,33),KEY_C,"C   "+Books.TERMS[contract],Ochre)
+			if contracts_open and not (back or relief):button(Rect2(400,53,135,33),KEY_C,"C   "+Books.TERMS[contract],Ochre)
 			if g.map.id in Duty.LESSONS and not relief:
 				button(Rect2(1036,53,112,33),KEY_N,"N   Full shift" if back else "N   Back shift",Jade,back)
 			if not back:
@@ -664,7 +668,7 @@ func draw_hud():
 		if g.wave>=Game.REPAIR_WAVE and g.repairs<g.repair_limit():
 			button(Rect2(1063,53,202,33),KEY_J,"J   +1 %s    −%d"%[unit(),g.repair_cost()],Jade)
 		if announcement<=0.:
-			var x:=(404 if back or relief else 545) if initial else (465 if g.yard_ready() else 270)
+			var x:=(404 if back or relief or not contracts_open else 545) if initial else (465 if g.yard_ready() else 270)
 			var span:=minf((1030 if initial else 1053)-x,Face.get_string_size(road_text,HORIZONTAL_ALIGNMENT_LEFT,-1,18).x+22.)
 			board.slab(Rect2(x,53,span,32),board.WELL)
 			label(x+10,75,road_text,18,Paper,span-20)
