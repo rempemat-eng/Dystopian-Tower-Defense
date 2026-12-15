@@ -826,8 +826,19 @@ static func _cable_path(a: Vector2, b: Vector2, progress: float) -> PackedVector
 		points.append(a.lerp(b,extension*f)+Vector2(0,4*slack*f*(1-f)*extension))
 	return points
 
+# A rehearsal, legacy board or trial can be drawing without campaign stock.
+func _vehicle_socket(driver:Dictionary,key:String)->Vector2:
+	var rigs=app.get("rigs") if app else null
+	if rigs and rigs.has_method("vehicle_socket") and not driver.has("trial"):
+		return rigs.vehicle_socket(driver.id,key)
+	return Vector2.INF
+
+func _picker_eye(picker:Dictionary)->Vector2:
+	var eye:=_vehicle_socket(picker,"scrapper")
+	return eye if eye.is_finite() else Map.actor(picker)-Map.lift(.5*Map.vehicle_height())
+
 func _cable(w: Dictionary, picker: Dictionary, time: float) -> void:
-	var cab := Map.actor(picker)-Map.lift(.5*Map.vehicle_height())
+	var cab := _picker_eye(picker)
 	var hitch := Map.actor(w)-Map.lift(.42)
 	var f := _hook_progress(w,picker)
 	var path := _cable_path(cab,hitch,f)

@@ -160,6 +160,71 @@ func pause_and_turn():
 			var yaw:=atan2(j.basis.z.x,j.basis.z.z)
 			check(yaw>0. and yaw<.239,"Wheel steers into the bend")
 
+# Ask the actual viewport camera for each socket's logical pixel. This
+# independently includes pan, bank, stance and the Fit transform on world.
+func _pixel(part:MeshInstance3D,at:Vector3)->Vector2:
+	return board.stage_camera.unproject_position(part.global_transform*at)*1280./board.size.x
+
+func cables():
+	const Map=Game.Map
+	const Fx=preload("res://src/fx.gd")
+	var fx:Fx=app.effects_layer
+	var g:=Game.new(2)
+	var picker:=g._make_enemy(g.convoy.s,78)
+	var truck:=g._make_enemy(g.convoy.d,107)
+	var boss:=g._make_enemy(g.convoy.X,380)
+	var old_pitch:=Map.pitch
+	var old_zoom:=Map.magnification
+	var old_pan:=Map.translation
+	var clock:=0.
+	for e in [picker,truck,boss]:
+		e.x=1.37*e.id
+		e.z=.42*e.id
+		e.height=1.12
+		e.incline=.146
+		e.axle_rise=.048
+	board.sync(g,clock)
+	for angle:float in Map.TILTS:
+		Map.pitch=angle
+		for z:float in [1.,Map.PLAY_ZOOM,3.]:
+			Map.magnification=z
+			Map.translation=Vector2(57,-31)
+			board.set_view(z,Map.translation,true)
+			for pull in [false,true]:
+				picker.hook=-1 if pull else 52
+				picker.tow=52 if pull else -1
+				truck.working=true
+				boss.warning=.3 if pull else 1.4
+				boss.rush=.4 if pull else 0.
+				for e in [picker,truck,boss]:
+					e.angle+=.58
+					e.distance+=.38
+				clock+=.23
+				board.sync(g,clock)
+				var jack:Line=board.instances[boss.id].van
+				var flatbed:Line=board.instances[truck.id].van
+				var derrick:Line=board.instances[picker.id].van
+				var magnet:=Fx.BossSignals.magnet(boss,fx._vehicle_socket(boss,"jack"))
+				var light:=Fx.Exchange.work_light(truck,fx._vehicle_socket(truck,"flatbed"))
+				# Centre of the illuminated hoop, fifth bend of the hook
+				# and midpoint of the mast beacon in the actual model stock.
+				var coil:=_pixel(jack.parts("coil")[0],Vector3(-3.091,3.024,0))
+				var hook:=_pixel(derrick.parts("hook")[0],Vector3(5.518,2.405,0))
+				var beacon:=_pixel(flatbed.bed.paint,Vector3(.811,2.599,.812))
+				check(magnet.distance_to(coil)<.02,"Jack cable follows its swinging magnet")
+				check(light.distance_to(beacon)<.02,"Repair lead follows the sprung work light")
+				check(fx._picker_eye(picker).distance_to(hook)<.02,"Picker line follows paid and taut tackle")
+	var trial:=picker.duplicate()
+	trial.trial="picker"
+	check(fx._picker_eye(trial).is_equal_approx(Map.actor(trial)-Map.lift(.5*Map.vehicle_height())),"Dry Road uses its previous cable position")
+	truck.type="buggy"
+	board.sync(g,clock)
+	check(not fx._vehicle_socket(truck,"flatbed").is_finite(),"A recovery handoff cannot leave a stale beacon")
+	Map.pitch=old_pitch
+	Map.magnification=old_zoom
+	Map.translation=old_pan
+	board.set_view(old_zoom,old_pan,true)
+
 func run():
 	app=preload("res://main.tscn").instantiate()
 	app.profile_path=""
@@ -170,6 +235,7 @@ func run():
 		stop_test(stop)
 		await process_frame
 	pause_and_turn()
+	cables()
 	check(seen.size()==Roster.size(),"all 13 campaign models")
 	app.sound._music.stop()
 	app.free()

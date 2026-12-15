@@ -90,7 +90,8 @@ static func _rake(layer, time: float) -> void:
 					layer.draw_line(tip,tip-bank*8,ink,width,true)
 
 
-static func magnet(e: Dictionary) -> Vector2:
+static func magnet(e: Dictionary, live:=Vector2.INF) -> Vector2:
+	if live.is_finite():return live
 	# Nominal lowered coil centre on the Rail Jack. Use its axle height,
 	# boom pose and housing scale, including when the deck is raised.
 	var hook:=(Vector3(-.73,1.09,0)+Rig.Jack.TIP.rotated(Vector3.BACK,-.088)-Vector3.UP*.749)*Rig.Works.BOSS_SIZE
@@ -98,7 +99,7 @@ static func magnet(e: Dictionary) -> Vector2:
 
 
 static func _jack(layer, e: Dictionary, w: Dictionary, time: float) -> void:
-	var start := magnet(e)
+	var start := magnet(e,layer._vehicle_socket(e,"jack"))
 	var target: Vector2 = layer._point(w)
 	var end := target-Map.lift(.42)
 	var slack := smoothstep(0.,2.5,e.warning)
