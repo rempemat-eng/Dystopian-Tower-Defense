@@ -399,13 +399,13 @@ func yard():
 			var gauge:MeshInstance3D=plant.levels[index]
 			var drum:MeshInstance3D=plant.drums[index]
 			expect((fabric.scale.y<.13)==lifted and (gauge.position.y>.8)==lifted,"Travel follows visibility")
-			expect(absf(fabric.position.y-plant.DROP*fabric.scale.y-hem.position.y)<.001,"Hem follows the paid length")
+			expect(absf(fabric.position.y+plant.DROP*fabric.scale.y-hem.position.y)<.001,"Hem follows the paid length")
 			var w:Vector3=g.rules.WINDOWS[index]
 			var delta:Vector2=Vector2(gauge.position.x,gauge.position.z)
 			expect(g.map.distance_to_road(delta)>1.32 and absf(gauge.position.z-w.z)>1.35,
 				"Signal housing stays beside the lane")
 			expect(not g.map.buildable(delta+Vector2(-1.,0.)),"Crew foundations cannot cover the actuator")
-			expect(absf(drum.rotation.x-plant.DROP*fabric.scale.y/.098)<.01,"Roller earns its travel")
+			expect(absf(drum.rotation.x+plant.DROP*fabric.scale.y/.098)<.01,"Roller earns its travel")
 	plant.free()
 
 func _initialize():

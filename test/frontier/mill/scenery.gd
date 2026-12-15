@@ -336,51 +336,54 @@ func _rolls(b:B,p:Vector3,stack:=0):
 		for sign_:float in [-1.,1.]:
 			b.pipe(roll+Z*.218*sign_,roll+Z*.218*sign_+Z*.04,.286,COOL,14)
 
-const DROP:=.866
-const LINTEL:=1.108
-const GATHER:=.118
+const DROP:=.98
+# Wind from the base. The open blind leaves clear sky between its
+# uprights, so a working stand on the far side stays in view.
+const REEL:=.052
+const HEAD:=REEL+DROP
+const GATHER:=.106
 const TAKEOFF:=.10
 const HEM_DEPTH:=.166
 
 # Work a single broad length of linen between a pair of steel guides.
 # Uneven hems, shaded folds and a pair of bearing plates give each drop
-# a distinct start and end. The roller and lower bar retain their size.
+# a distinct start and end. The roller and top bar retain their size.
 func _linen(cloth:B,a:Vector3,w:float,dye:Color,index:int):
 	var seed_:float=index*3.7631
 	var points:=19
 	var colour:=dye.darkened(.054+.055*sin(seed_))
-	var last_top:=a
-	var last_mid:=a-Y*DROP*.63
-	var last_end:=a-Y*DROP+Z*(HEM_DEPTH-TAKEOFF)
+	var last_root:=a
+	var last_mid:=a+Y*DROP*.63
+	var last_end:=a+Y*DROP+Z*(HEM_DEPTH-TAKEOFF)
 	for j in range(1,points+1):
 		var f:=float(j)/points
 		var tint:=colour.darkened(.043+.071*sin(2.84*j+seed_))
 		if j==1 or j==points:tint=tint.darkened(.146)
 		var dip:=.5+.5*sin(seed_*.7+j*3.59)
-		var top:=a+X*(w*f)
-		var mid:=top-Y*DROP*.63+Z*(.017+.018*dip)
-		var edge:=top-Y*DROP+Z*(HEM_DEPTH-TAKEOFF)
-		cloth.quad(last_top,last_mid,mid,top,tint)
+		var root:=a+X*(w*f)
+		var mid:=root+Y*DROP*.63+Z*(.017+.018*dip)
+		var edge:=root+Y*DROP+Z*(HEM_DEPTH-TAKEOFF)
+		cloth.quad(last_root,last_mid,mid,root,tint)
 		cloth.quad(last_mid,last_end,edge,mid,tint.darkened(.092+.05*dip))
 		if dip>.774:
 			cloth.triangle(mid+Z*.003,edge+Z*.003,edge-X*.054+Z*.003,tint.darkened(.169))
-		last_top=top
+		last_root=root
 		last_mid=mid
 		last_end=edge
-	var seam:=a-Y*DROP*.798+Z*.047
+	var seam:=a+Y*DROP*.798+Z*.047
 	cloth.beam(seam,seam+X*w,.011,.036,colour.darkened(.249))
 	for v:float in [.13,.872]:
-		var mark:=a+X*(w*v)-Y*.113+Z*.029
-		cloth.beam(mark,mark-Y*.31,.049,.013,colour.darkened(.24))
+		var mark:=a+X*(w*v)+Y*.113+Z*.029
+		cloth.beam(mark,mark+Y*.31,.049,.013,colour.darkened(.24))
 
 func masks_site(foot:Vector2)->bool:
-	# A raised roller can still hide a preview on the narrow aisle behind
-	# it. Apply the same survey-only depth exception as the coast bridge.
+	# Survey against the maximum rise of the take-up hem, including a
+	# transfer that starts while a crew is still being positioned.
 	for i in drums.size():
 		var at:Vector3=drums[i].position
 		var span:Vector3=Rules.WINDOWS[i]
 		if foot.x<span.x-1.6 or foot.x>span.y+.83 or foot.y>=at.z:continue
-		if foot.y+.92>=Board.projected_foot(at+Y*.13).y:return true
+		if foot.y+.92>=Board.projected_foot(at+Y*(DROP+.13)).y:return true
 	return false
 
 func _drying(b:B,w:Vector3,index:int):
@@ -392,11 +395,23 @@ func _drying(b:B,w:Vector3,index:int):
 	var wall:=B.new()
 	var spool:=B.new()
 	var hem:=B.new()
+	# Recess the take-up drum in an iron trench. Two replaceable
+	# wear strips run either side of the slot and stop at each shoe.
+	b.block(line+X*length*.5-Y*.065,Vector3(length,.149,.296),.011,TAR)
+	for k:float in [-1.,1.]:
+		var edge:=line+Z*.142*k+Y*.026
+		b.beam(edge,edge+X*length,.039,.049,SLATE)
 	for i in bays+1:
 		var foot:=line+X*i*step
 		b.block(foot+Y*.093,Vector3(.228,.234,.236),.032,SLATE)
-		b.beam(foot,foot+Y*(LINTEL+.128),.094,.109,DULL)
-		var mount:=foot+Y*LINTEL
+		b.beam(foot,foot+Y*(HEAD+.128),.094,.109,DULL)
+		# A sliding carriage on the inside of each upright pulls the
+		# top hem away from the shaft. Nothing spans an open bay.
+		var mount:=foot+Y*REEL
+		var guide:=foot+Z*HEM_DEPTH
+		b.beam(guide+Y*.076,guide+Y*(HEAD+.069),.042,.055,SLATE)
+		b.beam(foot+Y*(HEAD+.064),guide+Y*(HEAD+.064),.074,.047,trim)
+		b.beam(foot+Y*.086,guide+Y*.086,.073,.035,trim)
 		b.block(mount,Vector3(.12,.29,.238),.037,trim)
 		b.pipe(mount+Z*.117,mount+Z*.138,.049,ASH,9)
 		for hand:float in [-1.,1.]:
@@ -416,6 +431,8 @@ func _drying(b:B,w:Vector3,index:int):
 		# A length of exposed seam travels round the drum as it turns.
 		spool.beam(pivot+Y*.095,pivot+Y*.095+X*width,.034,.011,muslin.darkened(.42))
 		hem.beam(pivot,pivot+X*width,.068,.074,trim)
+		for slide:Vector3 in [pivot-X*.122,pivot+X*(width+.122)]:
+			hem.beam(slide,slide+X*(.14 if slide.x<pivot.x else -.14),.059,.055,trim)
 		for x:float in [.096,.884]:
 			var lug:=pivot+X*(width*x)
 			hem.block(lug,Vector3(.088,.111,.084),.009,ASH)
@@ -423,9 +440,9 @@ func _drying(b:B,w:Vector3,index:int):
 	# Driver sits on the end shoe. The former striped semaphore
 	# projected over the court lane from here. A travelling enamel block
 	# inside the vertical housing indicates how much cloth is paid out.
-	var lintel:=line+Y*LINTEL
+	var drive:=line+Y*REEL
 	var base:=line-X*.344
-	var cap:=base+Y*(LINTEL+.26)
+	var cap:=base+Y*(HEAD+.26)
 	b.block(base+Y*.086,Vector3(.684,.217,.227),.034,ASH)
 	b.block(base+Y*.718,Vector3(.537,1.128,.134),.025,SLATE)
 	b.beam(cap-X*.339,cap+X*.338,.204,.149,trim)
@@ -433,8 +450,8 @@ func _drying(b:B,w:Vector3,index:int):
 	for sign_:float in [-1.,1.]:
 		var rail:=base+X*sign_*.214+Z*.096
 		b.beam(rail+Y*.184,rail+Y*1.083,.049,.052,trim)
-	b.pipe(lintel-X*.223,lintel,.076,SLATE)
-	var plate:=base+Y*(LINTEL+.245)+Z*.13
+	b.pipe(drive-X*.223,drive,.076,SLATE)
+	var plate:=base+Y*(HEAD+.245)+Z*.13
 	for side:float in [-1.,1.]:
 		var pin:=plate+X*side*.252
 		b.pipe(pin-Z*.108,pin+Z*.036,.013,ASH,6)
@@ -444,9 +461,9 @@ func _drying(b:B,w:Vector3,index:int):
 	dial.block(Vector3.ZERO,Vector3(.324,.203,.067),.022,Color("d4a759"))
 	dial.beam(Z*.039-X*.11,Z*.039+X*.11,.014,.049,DULL)
 	levels.append(Stock.paint(dial,"Guide",self,base+Z*.133))
-	drums.append(Stock.paint(spool,"Roller",self,lintel))
-	panels.append(Stock.paint(wall,"Cloth",self,lintel+Z*TAKEOFF))
-	bars.append(Stock.paint(hem,"Hem",self,lintel+Z*HEM_DEPTH))
+	drums.append(Stock.paint(spool,"Roller",self,drive))
+	panels.append(Stock.paint(wall,"Cloth",self,drive+Z*TAKEOFF))
+	bars.append(Stock.paint(hem,"Hem",self,drive+Z*HEM_DEPTH))
 
 func _yard_details(b:B,map):
 	# A second patch of pouring bays under the east stacks and tyre
@@ -598,14 +615,13 @@ func sync_local(g,time:float):
 	last=time
 	gauge.scale.y=maxf(.001,float(g.water)/g.starting_water())
 	for i in panels.size():
-		var raised:bool=g.rules.open==int(i==2)
-		# Retract into a top roller to leave the island clear at Play.
-		var dest:float=GATHER if raised else 1.
+		var clear:bool=g.rules.open==int(i==2)
+		var dest:float=GATHER if clear else 1.
 		var paid:float=move_toward(panels[i].scale.y,dest,3.8*delta) if time>0. else dest
 		panels[i].scale.y=paid
-		bars[i].position.y=LINTEL-paid*DROP
+		bars[i].position.y=REEL+paid*DROP
 		levels[i].position.y=.3+.6*(1.-paid)/(1.-GATHER)
-		drums[i].rotation.x=paid*DROP/.098
+		drums[i].rotation.x=-paid*DROP/.098
 	for body in fittings.values():body.set_meta("seen",false)
 	for t in g.towers:
 		if t.type!="bell":continue

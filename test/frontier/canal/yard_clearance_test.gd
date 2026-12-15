@@ -119,6 +119,41 @@ class Wires extends "res://src/fieldworks.gd":
 	func lead(a:Vector3,end:Vector3,_sag:float,_r:=.014):
 		pairs.append([a,end])
 
+func weigh_window(g,plant):
+	# Actual footprints at register 1. With the returns open, neither
+	# the top hem nor the fixed drive should cover a foot of the scale.
+	var kit:=preload("res://test/frontier/relief/works.gd").new()
+	var at:Vector2=Mill.SITES[1]
+	var point:=Vector3(at.x,.02,at.y)
+	var facing:float=kit.post_yaw(g.map,at)
+	var outside:=0.
+	var width:=0.
+	for state in [[1,-1],[2,0],[3,0],[2,1],[3,1]]:
+		var rig:Node3D=kit.model("decant",state[0],state[1])
+		var bed=rig.get_node("Bed")
+		var basis:Transform3D=Transform3D(Basis(Vector3.UP,facing),point)*bed.transform
+		for j in 8:
+			var corner:Vector3=basis*bed.limits.get_endpoint(j)
+			outside=maxf(outside,corner.z-at.y)
+			width=maxf(width,absf(corner.x-at.x))
+		rig.free()
+	var before:=Board.pitch
+	var minimum:=INF
+	for pitch in Board.TILTS:
+		Board.pitch=pitch
+		for zoom:float in [1.,1.65,2.44,3.]:
+			var clearance:=INF
+			for node in [plant.panels[1],plant.drums[1],plant.bars[1]]:
+				var box:AABB=node.get_aabb()
+				for i in 8:
+					var edge:Vector3=node.transform*box.get_endpoint(i)
+					clearance=minf(clearance,Board.projected_foot(edge,zoom).y-(at.y+outside))
+			minimum=minf(minimum,clearance)
+			expect(clearance>.025,"Open roller leaves the scale clear, margin %.3f"%clearance)
+	Board.pitch=before
+	expect(width<.91,"Scale clears the left guide and its bearing")
+	print("Mill / minimum projected clearance at weighing station: %.3f metres"%minimum)
+
 func paper():
 	var g:=Mill.make()
 	var plant:=Paper.new(g.map)
@@ -143,6 +178,7 @@ func paper():
 	expect(Paper.PITCH>.576 and absf(Paper.SEAT-.1205-.288*cos(PI/14))<.002,"Band feet seat on the pallet without touching adjacent stock")
 	expect(absf(Vector2(.5*Paper.PITCH,Paper.RISE).length()-.567)<.002,"Upper rolls cradle between lower rolls")
 	plant.sync_local(g,0.)
+	weigh_window(g,plant)
 	g.rules.transfer()
 	for step in 19:
 		plant.sync_local(g,(step+1)/60.)
