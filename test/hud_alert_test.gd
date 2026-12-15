@@ -76,6 +76,23 @@ func frame():
 	app._process(0.)
 	await process_frame
 
+func yard_key():
+	var press:=InputEventKey.new()
+	press.keycode=KEY_V
+	press.pressed=true
+	app._input(press)
+
+func yard_wave(g:Game):
+	g.wave=1
+	g.start_wave()
+	for at in [12.,15.]:
+		var bowser:=g._make_enemy(g.convoy.h,20)
+		bowser.distance=at
+		g._position(bowser)
+		g._kill(bowser)
+	g._finish_wave()
+	await frame()
+
 func run():
 	clock_checks()
 	app=preload("res://main.tscn").instantiate()
@@ -111,6 +128,20 @@ func run():
 					check("between waves" in ui.equipment_hint() if stop==1 else "wave" in ui.equipment_hint(),"Tool explains when to use it")
 				check(ui.controls.repair.end.x<=532,"Order strip leaves the dispatch clock clear")
 				check(ui.font.get_string_size(ui.objective_line(),HORIZONTAL_ALIGNMENT_LEFT,-1,17).x<680,"Optional goal fits on pause")
+		if stop==0:
+			var initial:bool=g.sweep
+			for mouse in [false,true]:
+				var saved:int=g.pickups.saved
+				await yard_wave(g)
+				check(ui.controls.has("yard") and not ui.controls.has("sweep"),"One order in the road crew slot")
+				for tap in 2:
+					if mouse:app.click(ui.controls.yard.get_center())
+					else:yard_key()
+				check(g.pickups.saved==saved+2 and not g.wrecks and g.sweep==initial,"Repeat before a repaint must not toggle next shift")
+				await frame()
+				check(ui.controls.has("sweep") and not ui.controls.has("yard"),"Automatic crew toggle returns after collecting")
+			yard_key()
+			check(g.sweep!=initial,"Existing V shortcut when road is clear")
 		if stop==1:
 			app.click(ui.controls.aim.get_center())
 			check(app.aiming,"Fan has a clickable HUD control")
@@ -126,6 +157,9 @@ func run():
 		app.new_run(false,[stop,1,0,true])
 		await frame()
 		if stop==0:
+			await yard_wave(app.game)
+			yard_key()
+			check(not ui.controls.has("yard") and not app.game.pickups.saved and app.game.wrecks.size()==2,"Manual quota cannot be advanced with V")
 			app.game.pickups.saved=21
 			check("21 OF 24" in ui.objective_line() and not ui.controls.has("sweep"),"Manual quota stays visible without an invalid crew toggle")
 		if stop in [1,3]:check("Challenge" in ui.equipment_hint(),"Disabled gear explains its restriction")
