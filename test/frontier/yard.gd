@@ -512,6 +512,12 @@ func key(code:int):
 			elif g.water<=g.spill_cost():say("Keep the last "+unit()+" in the tank")
 			elif g.charged:chosen="spill"
 			else:say("Spillway resets next wave")
+		KEY_S:
+			if g.tower_at(selected).get("type","")!="standpipe":return
+			if g.use_surge(selected):
+				say("Surge    /    1 "+unit()+" used")
+				sound("spill")
+			else:say("Needs a target, a ready valve and 2 "+unit())
 		KEY_R:
 			if g.toggle_reel(selected):
 				var active:bool=g.tower_at(selected).reel
@@ -656,7 +662,7 @@ func draw_hud():
 	if chosen and chosen!="spill":
 		var pos:Vector2=Notes.foot(g,cursor)
 		var spec:=g.tower_spec(chosen)
-		message=spec.description
+		message=spec.description.replace("one water","one "+unit())
 		if over_ground():
 			var err:=refusal(pos)
 			var at:Vector2=g.rules.snap(g.map,pos)
@@ -679,7 +685,7 @@ func draw_hud():
 		circle(Vector2(selected_post.x,selected_post.z),selected_post.range,Paper)
 		var spec:=g.tower_spec(selected_post.type)
 		var terms:="  /  %s  /  Tab changes target"%selected_post.priority if not selected_post.get("detector",false) else ""
-		message="%s%s     ·     %s"%[spec.name,terms,spec.description]
+		message="%s%s     ·     %s"%[spec.name,terms,spec.description.replace("one water","one "+unit())]
 	if g.phase=="build" and not selected_post and not chosen and (not note or life<=0.):
 		message=Books.preview(g)
 	if chosen and chosen!="spill" and not guide and not hold:
@@ -723,10 +729,13 @@ func draw_hud():
 		var vehicle:Dictionary=board.last_hover
 		message="%s    /    %s    /    %d HP"%[board.vehicle_name(vehicle),board.gate_terms(vehicle,g.water,g.reserve_id),roundi(vehicle.hp*g.dispatch().scale)]
 	elif note and life>0. and not chosen:message=note
-	elif g.phase=="wave" and not chosen and not selected_post:
-		if board.cab_hint and over_ground():message=board.cab_hint
+	elif selected_post and board.controls.get("surge",Rect2()).has_point(cursor):
+		message="S    /    Surge costs 1 "+unit()+"    /    Push traffic into open road    /    "+board.surge_state(selected_post)
+	elif not chosen and not selected_post:
+		if g.phase=="wave" and board.cab_hint and over_ground():message=board.cab_hint
 		for key in g.tower_types():
-			if board.controls.get(key,Rect2()).has_point(cursor):message=g.tower_spec(key).description
+			if board.controls.get(key,Rect2()).has_point(cursor):
+				message=g.tower_spec(key).description.replace("one water","one "+unit())
 	board.box(0,622,1280,28,board.WELL)
 	board.box(0,622,1280,1,board.EDGE)
 	board.label(14,641,g.map.title.to_upper(),16,board.CHALK,-1,board.heavy)

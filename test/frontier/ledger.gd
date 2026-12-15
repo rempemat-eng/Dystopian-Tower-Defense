@@ -7,7 +7,7 @@ var _cargo:=""
 var last_hover:={}
 const KEYS:={"speed":KEY_X,"sound":KEY_M,"help":KEY_H,"pause":KEY_P,
 	"spill":KEY_W,"launch":KEY_SPACE,"ledger":KEY_L,"priority":KEY_TAB,
-	"upgrade":KEY_Q,"alternate":KEY_E,"reel":KEY_R,"sell":KEY_DELETE,"close":KEY_ESCAPE}
+	"upgrade":KEY_Q,"alternate":KEY_E,"reel":KEY_R,"surge":KEY_S,"sell":KEY_DELETE,"close":KEY_ESCAPE}
 const SIGNS:={"ROAD BOSS":"CHIEF","LAST DRAW":"DRAW","SKIN CART":"SKIN","ICE RUNNER":"SLED","PONTOON VAN":"RAFT","TOLL":"DREDGE","CHAIN TRACTOR":"CHAIN","LOCK DREDGER":"DREDGE","COVERED DRAY":"DRAY",
 	"BREAKDOWN VAN":"REPAIR","FELT PRESS":"PRESS","PINCH CAB":"PINCH","FELT CARRIER":"FELT",
 	"SERVICE VAN":"SERVICE","TRAVELLING BOILER":"BOILER","SLING CARRIER":"SLING","FLOATING WORKSHOP":"SHOP"}
@@ -179,15 +179,20 @@ func _build_card(i:int,key:String,layout:Vector3i):
 	var active:bool=app.chosen==key
 	var stocked:bool=spec.cost<=game.scrap
 	_key(key,Rect2(x,656,layout.x-4,57),BASE if stocked else INK,active)
-	slab(Rect2(x+3,660,47,47),WELL,4)
-	glyph(key,Vector2(x+27,677),32.)
+	var span:=mini(layout.y,48)
+	slab(Rect2(x+3,660,span-1,47),WELL,4)
+	glyph(key,Vector2(x+3+span/2,677),minf(span-1,32.))
 	keycap(x+3,692,str(i+1))
-	label(x+54,678,spec.name.to_upper(),fit_size(spec.name.to_upper(),heavy,16,layout.x-63),STAMP if active else CHALK,-1,heavy)
+	var left:=x+span+6
+	var title_text:String=spec.name.to_upper()
+	label(left,678,title_text,fit_size(title_text,heavy,16,x+layout.x-left-7),STAMP if active else CHALK,-1,heavy)
 	var ink:=STAMP if active else GOLD if stocked else ORANGE
-	_cost_mark(x+60,695,ink,stocked,active)
-	label(x+69,701,str(spec.cost),18,ink,-1,heavy)
-	box(x+102,688,1,12,EDGE)
-	label(x+108,700,TRADES.get(key,"Local"),14,STAMP if active else SUB)
+	_cost_mark(left+6,695,ink,stocked,active)
+	label(left+15,701,str(spec.cost),18,ink,-1,heavy)
+	var sep:=left+(43 if layout.x<150 else 48)
+	box(sep,688,1,12,EDGE)
+	var hint_text:String=TRADES[key]
+	label(sep+5,700,hint_text,fit_size(hint_text,font,14,x+layout.x-sep-11),STAMP if active else SUB)
 
 func workshop(t:Dictionary):
 	if not driver:
@@ -203,13 +208,19 @@ func workshop(t:Dictionary):
 	if t.type=="comb":label(70,708,strip_state(t),15,GOLD,177)
 	else:
 		var tow:bool=t.type=="winch"
-		var width:=94 if tow else 174
-		var text:String=("TAB  " if tow else "TAB   /   ")+t.priority.to_upper()
+		var surge:bool=t.type=="standpipe"
+		var width:=94 if tow or surge else 174
+		var text:String=("TAB  " if tow or surge else "TAB   /   ")+t.priority.to_upper()
 		_key("priority",Rect2(70,691,width,23),GOLD)
 		label(70,707,text,fit_size(text,heavy,14,width-4),STAMP,width,heavy)
 		if tow:
 			_key("reel",Rect2(168,691,76,23),ICE if t.reel else IRON)
 			label(168,707,"R  REEL "+("ON" if t.reel else "OFF"),14,STAMP if t.reel else CHALK,76,heavy)
+		elif surge:
+			var ready:bool=game.can_surge(t.id)
+			_key("surge",Rect2(168,691,76,23),AQUA if ready else IRON)
+			var action_text:="S  "+("SURGE −1" if ready else surge_state(t))
+			label(168,707,action_text,fit_size(action_text,heavy,14,73),STAMP if ready else CHALK,76,heavy)
 	var options:Array=game.tower_paths(t.type)
 	for i in 2 if t.level==1 else 1:
 		var side:int=t.branch if t.level>1 else i
