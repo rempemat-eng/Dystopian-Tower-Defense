@@ -14,8 +14,47 @@ func unit(g:G,key:String,d:float)->Dictionary:
 	g._position(e)
 	return e
 
+# Measure the tickets at the gate. Clear each place in the queue before
+# admitting the next cab, so escort strength excludes rebuilds, congestion
+# and play decisions. Actual outcomes live in the paired replay table.
+func last_train(stop:int,mode:int):
+	var game:=G.new(stop,mode)
+	var earlier_health:=0
+	var earlier_draw:=0
+	for number in range(1,game.waves.size()+1):
+		game.wave=number
+		game._cursor=0
+		var hp:=0
+		var draw:=0
+		var machines:=0
+		var escorts:=0
+		while game._cursor<game.dispatch().formation.length():
+			game._spawn_in=0.
+			game._spawn()
+			if game.enemies.size()!=1:
+				check(false,"Dispatch stalled while reading an empty gate")
+				return
+			var e:Dictionary=game.enemies.pop_back()
+			hp+=e.max_hp
+			draw+=e.damage
+			if e.type=="boss":machines+=1
+			else:escorts+=e.damage
+		if number<game.waves.size():
+			check(machines==0,"Keep the final machine for its own dispatch")
+			earlier_health=maxi(earlier_health,hp)
+			earlier_draw=maxi(earlier_draw,draw)
+		else:
+			var label:="%s mode %d"%[game.map.title,mode]
+			print(label," / peak earlier to finale / health ",earlier_health," -> ",hp,
+				" / draw ",earlier_draw," -> ",draw," (escort ",escorts,")")
+			check(machines==1,label+" final machine count")
+			check(hp>earlier_health,label+" strongest train")
+			check(escorts>earlier_draw,label+" final pressure still needs support after the machine falls")
+
 func _initialize():
 	quit(1)
+	for stop in 4:
+		for mode in 3:last_train(stop,mode)
 	var g:=G.new()
 	for pair in [[18,6],[24,6],[30,3],[33,3],[36,3],[39,3],[42,0]]:
 		check(g.crossing_gain(pair[0])==pair[1],"Diminishing salvage at %d"%pair[0])

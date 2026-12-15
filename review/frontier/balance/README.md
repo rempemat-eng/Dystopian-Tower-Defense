@@ -74,3 +74,16 @@ The unchanged routes still punish different mistakes. Lift has 244 scrap unspent
 Every opening was replayed without grants. The comparison covers Standard and Drought only. Changed endings also ran from the preceding build checkpoint so the crews, water and purchases matched. Unchanged contracts use the fresh replay on both sides where it agrees with the earlier wave records. The scripts observe the boss at the same cadence as the stock orders.
 
 To replay an order from wave one with no grants, use the stop index from 0 to 3, mode 1 or 2, and an order from the CSV. For example, `godot --headless -s test/finale_replay.gd -- 3 2 Beacon Cable` prints machine telemetry and the same per-wave rows as the campaign matrix. Add `--hold` after the order names to keep the final Spillway in reserve. These scripts measure particular decisions. They cannot predict a new player’s chances.
+
+## How much comes through the gate
+
+The [final machine test](../../../test/finale_test.gd) admits each scheduled vehicle through an empty gate. Each pair gives the largest total in any of waves one through nine, then the total in wave ten. **Draw** adds up water capacity before the crews intervene. The depot would run dry well before these numbers. HP counts the actual health at spawn, excluding plates, repairs and extra vehicles rebuilt on the road.
+
+| Stop | Standard draw | Drought draw | Standard HP | Drought HP |
+|---|---:|---:|---:|---:|
+| Deadwater Pass | 115 → 144 | 118 → 147 | 52,199 → 52,965 | 55,692 → 56,004 |
+| Limekiln Cut | 121 → 149 | 124 → 152 | 39,693 → 55,493 | 44,216 → 61,465 |
+| Salt Exchange | 102 → 141 | 105 → 144 | 44,566 → 50,608 | 49,566 → 55,916 |
+| Low Tide Works | 110 → 139 | 113 → 146 | 53,629 → 65,910 | 60,210 → 76,360 |
+
+Each finale leads on both measures in all three modes, including Relief. Even if a player stops the 20-water final machine immediately, its escorts can carry more than any prior convoy. The Pass has the narrowest HP margin, just 312 on Drought. Interleaving the flights with the rush matters much more there. Air can cover both flights, and some defences still find wave nine harder. Use the paired results above to judge what the player actually faces.
