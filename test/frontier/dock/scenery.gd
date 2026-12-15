@@ -112,7 +112,7 @@ func _coping(b:B,a:Vector3,c:Vector3,side:Vector3):
 		var s:=a.lerp(c,float(i)/n)
 		var e:=a.lerp(c,(i+.99)/n)
 		var ox:=YARD.lerp(ALLOY,rng.randf()*.65)
-		b.beam(s-Y*.477,e-Y*.477,.276,1.39,ox.darkened(.39))
+		b.beam(s-Y*.766,e-Y*.766,.276,1.39,ox.darkened(.39))
 		b.beam(s-Y*.187,e-Y*.187,.297,.372,ox.darkened(.23))
 		b.beam(s,e,.311,.144,ox)
 		# Interrupted salvage paint and salt along the high-water mark.
