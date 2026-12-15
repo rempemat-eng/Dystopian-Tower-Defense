@@ -2,6 +2,10 @@ extends SceneTree
 const Order=preload("res://test/frontier/return/order.gd")
 func _initialize():
 	var options:=OS.get_cmdline_user_args()
+	var detail:="--inspect" in options
+	if detail:options.remove_at(options.find("--inspect"))
+	var attempted:={}
+	var cleared:={}
 	for branch in [1,0]:
 		for mode in [1,2,0]:
 			for site in ["mill","canal"]:
@@ -20,10 +24,22 @@ func _initialize():
 						tick+=1
 						if g.enemies.size()>best and g.enemies.any(func(e):return e.type in ["pinch","carrier"] and e.x> -21.):
 							best=g.enemies.size()
-							if options:print("BUSY ",site," w",wave+1," tick ",tick," count ",best)
+							if detail:print("BUSY ",site," w",wave+1," tick ",tick," count ",best)
 						g.events.clear()
 					if tick>=1200:quit(1);return
 					rows.append("%d/%d"%[g.water,g.scrap])
 				var n:int=g.rules.checked if site=="canal" else g.rules.stripped
+				var key:String=site+str(mode)
+				attempted[key]=attempted.get(key,0)+1
+				if rows.size()!=4 or g.phase not in ["won","lost"] or n<g.map.goal:
+					push_error("Unfinished order or missing local goal for "+key)
+					quit(1)
+					return
+				if g.phase=="won":cleared[key]=true
 				print("RESULT ",site," ",mode," ",branch," ",g.phase," ",rows," count ",n," posts ",g.towers.size()," next ",order.left.slice(0,1))
-	quit()
+	for key in attempted:
+		if attempted[key]==2 and not cleared.has(key):
+			push_error("Neither order cleared "+key)
+			quit(1)
+			return
+	quit(0 if attempted else 1)

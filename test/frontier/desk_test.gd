@@ -259,6 +259,50 @@ class Desk extends Node:
 		key(KEY_C)
 		check(not port.g.challenge and not port.g.overtime, "Return to ordinary duty")
 
+	func back_shift() -> void:
+		key(KEY_C)
+		key(KEY_C)
+		check(port.g.overtime, "Try the Back shift from Overtime")
+		await redraw()
+		button(KEY_N)
+		check(port.back and port.g.waves.size()==4 and not port.g.overtime and not port.g.challenge,
+			"Back shift button opens a four-wave book without carrying over Overtime")
+		if not port.back:
+			key(KEY_C)
+			return
+		var title := "block" if site=="canal" else "sorter"
+		key(KEY_D)
+		check(port.g.mode==2 and port.back and port.g.waves.size()==4, "Difficulty keeps the short book")
+		key(KEY_D)
+		key(KEY_D)
+		key(KEY_N,true)
+		key(KEY_C)
+		check(port.back and port.g.mode==1 and port.contract==0,"Full shift contracts cannot extend the short book")
+		button(KEY_H)
+		await redraw()
+		key(KEY_N)
+		check(port.back and port.guide,"Local guide consumes the switch")
+		key(KEY_H)
+		await redraw()
+		button(KEY_6)
+		check(port.chosen==title,"Back shift position six")
+		press(Map.screen(port.g.map.sites[3 if site=="canal" else 1]))
+		var g: Game=port.g
+		key(KEY_N)
+		check(g==port.g and g.towers.back().type==title,"Trading locks the short book")
+		for wave in 4:
+			key(KEY_SPACE)
+			key(KEY_N)
+			check(port.g==g and g.wave==wave+1 and g.phase=="wave","Stay in the book during dispatch")
+			finish()
+			await redraw()
+		check(g.phase=="won" and g.wave==4 and g.waves.size()==4,"No fifth call on a short ticket")
+		restart()
+		check(port.back and port.g.waves.size()==4,"Restart preserves the short contract")
+		key(KEY_N)
+		check(not port.back and port.g.waves.size()==10 and not title in port.g.tower_types(),
+			"Keyboard restores the original crews and ten waves")
+
 	func results() -> void:
 		port.g.wave = 10
 		key(KEY_SPACE)
@@ -305,6 +349,7 @@ class Desk extends Node:
 			await shop(1)
 			await duty()
 			await alternate()
+			await back_shift()
 			await results()
 			check(campaign() == original, "Campaign books, crews and saves untouched")
 			print(site," through results, ",checks," checks")

@@ -296,6 +296,12 @@ func key(code:int):
 			say("Pause and restart to change the contract")
 			return
 		if code==KEY_D:difficulty=(difficulty+1)%3
+		elif code==KEY_N:
+			back=not back
+			contract=0
+		elif back:
+			say("Press N for a full shift before choosing a contract")
+			return
 		else:contract=(contract+1)%3
 		challenge=contract==1
 		extra_time=contract==2
@@ -319,7 +325,7 @@ func key(code:int):
 			if g.repair():
 				say("Depot refilled    /    +1 water")
 				sound("build")
-			else:say("Repairs available from wave 7 while short of water")
+			else:say("No repair window on a four-wave shift" if back else "Repairs available from wave 7 while short of water")
 		KEY_F:action(g)
 		KEY_W:
 			_cancel()
@@ -452,7 +458,7 @@ func draw_hud():
 		var road_text:String=Duty.LESSONS[g.map.id][g.wave-1] if back else instructions(g)
 		if initial:
 			button(Rect2(10,61,127,32),KEY_D,"D   "+Books.MODES[difficulty],Paper)
-			button(Rect2(144,61,135,32),KEY_C,"C   "+Books.TERMS[contract],Ochre)
+			if not back:button(Rect2(144,61,135,32),KEY_C,"C   "+Books.TERMS[contract],Ochre)
 			button(Rect2(1040,61,226,32),KEY_N,"N    Full shift" if back else "N    Back shift   /   4 waves",Jade)
 			if challenge:road_text="Dry shift. No Spillway for all ten waves. Keep the last water in the east tank."
 			elif extra_time:road_text="Overtime. Hold out as long as you can. Pause between waves to stand down."
@@ -524,7 +530,8 @@ func panel():
 			y+=36
 		label(178,520,"Stars     /     Hold the tank     ·     Keep %d water     ·     %s"%[g.map.star_water,g.map.objective.to_lower()],20,Jade)
 		var spill_hint:="Dry shift    No Spillway" if challenge else "W    Spill on a road once per wave"
-		label(178,559,spill_hint+"       V    Collect between waves       J    Buy water from wave 7       Tab    Change target",19,Paper,919)
+		var repairs:="" if back else "       J    Buy water from wave 7"
+		label(178,559,spill_hint+"       V    Collect between waves"+repairs+"       Tab    Change target",19,Paper,919)
 		label(178,601,"G    Graphics      T    Tilt      M    Audio      P    Pause      X    Speed      F    Local equipment      Esc    Cancel",19,Paper,919)
 		return
 	bar(Rect2(313,191,654,337))
