@@ -77,7 +77,7 @@ func run():
 			for other in regions:
 				if rect.intersects(other):clear=false
 			regions.append(rect)
-		check(clear and regions.size()==14,"Five slots, seven crews and two actions at %d%%"%scale)
+		check(clear and regions.size()==16,"Five slots, seven crews, two shifts and two actions at %d%%"%scale)
 	app.action("slot0")
 	app.action("issue1")
 	check(app.profile.shift(1)[0]=="comb","New team replaces one slot")

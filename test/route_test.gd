@@ -122,7 +122,7 @@ func run():
 			check("route" in ui.controls,"Workshop has an exit at every unlock level")
 			for i in Route.FITS.size():
 				var key:="fit"+str(i)
-				var available:bool=earned>=Preview.FITTING_STARS[i]
+				var available:bool=earned>=Preview.FITTING_STARS[i] and not app.fitting_blocked(i)
 				check((key in ui.controls)==available,"Only unlocked fittings can receive clicks")
 				var previous:int=app.fitting
 				app.action(key)

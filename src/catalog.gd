@@ -181,7 +181,7 @@ func _index():
 		"Pickers, flatbeds and heavies within 5 m behind can delay collection. Click early if the gap is closing.")
 	_equipment("REPAIR","Depot repair","All stops","J","From wave 7","3 in stock","+1 water",
 		"Patch a damaged tank before or during a wave. The depot cannot hold more than its starting supply.",
-		"Stock costs %d, %d, then %d. Overtime adds a %d-scrap seal after waves 15, 20, 25… The portable kit works once."%(Game.REPAIR_PRICES+[Game.RETURN_REPAIR]))
+		"Stock costs %d, %d, then %d. Overtime adds a %d-scrap seal after waves 15, 20, 25… Portable kit once, Crew van none."%(Game.REPAIR_PRICES+[Game.RETURN_REPAIR]))
 	_equipment("FAN","Crosswind fan","Limekiln Cut","G","Between waves","No cost","9.5 m reach",
 		"Select the fan and click the road to set its bearing. The arc stays fixed during the wave.",
 		"Aim where the two grades join at the scale. The arc clears chalk and stops shoulder sprints.")

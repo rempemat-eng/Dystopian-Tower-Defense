@@ -23,6 +23,7 @@ var challenge:=false
 var overtime:=false
 var fitting:=0
 var crew_slot:=0
+var reserve:=""
 var launch_setup:=[0,1,0]
 var preview_game:Game
 var guide:Control
@@ -127,6 +128,7 @@ func _ready():
 	stop=profile.stop
 	mode=profile.mode
 	fitting=profile.fitting
+	if fitting_blocked(fitting):fitting=0
 	prefs=profile.prefs
 	quality.configure(prefs.graphics,prefs.auto_graphics)
 	record=profile.record
@@ -454,6 +456,7 @@ func toggle_fullscreen():
 	_update_pref("fullscreen")
 
 func fitting_blocked(kit:int) -> bool:
+	if kit==Game.CREW_VAN:return profile.pool(stop).size()<=Game.Stock.SLOTS[stop]
 	return kit==4 and challenge and Map.MAPS[stop].definition().equipment.get("restriction","")=="manual"
 
 func _remember_route():
@@ -461,6 +464,46 @@ func _remember_route():
 	profile.fitting=fitting
 	profile.mode=mode
 	if not profile.save():push_warning("Could not save route selection")
+
+func can_swap(slot:int,crew:String)->bool:
+	return game.can_release(slot) and crew not in game.loadout and crew in profile.pool(game.stop)
+
+# The van changes only the current order. Browsing and changing slots
+# before confirmation never mutates either of the saved shifts.
+func _van_control(key:String)->bool:
+	if modal=="pause" and key=="van":
+		if not game.relief_ready() or profile.pool(game.stop).size()<=game.loadout.size():return false
+		reserve=""
+		for i in game.loadout.size():
+			if game.can_release(i):
+				crew_slot=i
+				break
+		modal="relief"
+	elif modal!="relief":return false
+	elif key=="resume":
+		reserve=""
+		modal="pause"
+	elif key.begins_with("slot") and key.substr(4).is_valid_int():
+		var slot:=int(key.substr(4))
+		if not game.can_release(slot):return false
+		crew_slot=slot
+	elif key.begins_with("issue") and key.substr(5).is_valid_int():
+		var index:=int(key.substr(5))
+		if index not in range(Game.TYPES.size()):return false
+		var crew:String=Game.TYPES.keys()[index]
+		if not can_swap(crew_slot,crew):return false
+		reserve=crew
+	elif key=="swap" and can_swap(crew_slot,reserve):
+		if not game.dispatch_relief(crew_slot,reserve,profile.pool(game.stop)):return false
+		cancel()
+		modal=""
+		checkpoint()
+		if not duration:note("Dock %d    /    %s on duty"%[crew_slot+1,Game.TYPES[reserve].name],"clear")
+		reserve=""
+	else:return false
+	overlay.queue_redraw()
+	sound.play("select")
+	return true
 
 func _route_control(key:String) -> bool:
 	if key=="route" and modal in ["menu","shop","pause","lost","won"]:
@@ -491,6 +534,7 @@ func _route_control(key:String) -> bool:
 					challenge=false
 					overtime=false
 				stop=int(key.substr(4))
+				if fitting_blocked(fitting):fitting=0
 			"challenge" when profile.can_challenge(stop):
 				challenge=not challenge
 				overtime=false
@@ -508,6 +552,9 @@ func _route_control(key:String) -> bool:
 	elif modal=="staff":
 		var roster:=profile.shift(stop)
 		if key in ["resume","route"]:modal="route"
+		elif key in ["day","night"]:
+			if not profile.choose_shift(stop,int(key=="night")):return false
+			crew_slot=0
 		elif key=="reset_shift":
 			crew_slot=0
 			profile.assign(stop,Game.Stock.defaults(stop))
@@ -524,7 +571,7 @@ func _route_control(key:String) -> bool:
 		else:return false
 	elif modal=="shop":
 		if key=="resume":modal="route"
-		elif key in ["fit0","fit1","fit2","fit3","fit4","fit5"] and profile.can_fit(int(key.right(1))) and not fitting_blocked(int(key.right(1))):
+		elif key in ["fit0","fit1","fit2","fit3","fit4","fit5","fit6"] and profile.can_fit(int(key.right(1))) and not fitting_blocked(int(key.right(1))):
 			fitting=int(key.right(1))
 			_remember_route()
 		else:return false
@@ -557,7 +604,7 @@ func action(key:String):
 		_update_pref(key)
 		return
 	if modal!="":
-		if _route_control(key):return
+		if _van_control(key) or _route_control(key):return
 		if key=="stand_down" and modal=="pause":
 			if game.overtime and game.phase=="build" and game.wave>1 and game.stand_down():
 				cancel()
@@ -577,7 +624,7 @@ func action(key:String):
 			launch_setup=[0,1,0]
 			if key=="restart":launch_setup=[game.stop,game.mode,game.fitting,game.challenge,game.loadout.duplicate(),game.overtime]
 			if key=="depart":
-				if stop>=Map.MAPS.size() or not profile.can_fit(fitting) or (challenge and overtime) or ((challenge or overtime) and not profile.can_challenge(stop)):
+				if stop>=Map.MAPS.size() or not profile.can_fit(fitting) or fitting_blocked(fitting) or (challenge and overtime) or ((challenge or overtime) and not profile.can_challenge(stop)):
 					sound.play("error")
 					return
 				launch_setup=[stop,mode,fitting,challenge,profile.shift(stop),overtime]
@@ -652,7 +699,7 @@ func action(key:String):
 				if chosen!="" and game.scrap<game.tower_spec(chosen).cost: cancel()
 				checkpoint()
 				note("Depot patched    /    +1 water","select")
-			else:note(overlay.repair_hint() if game.wave>=Game.REPAIR_WAVE else "Repairs open in wave 7","error")
+			else:note(overlay.repair_hint(game) if game.fitting==Game.CREW_VAN or game.wave>=Game.REPAIR_WAVE else "Repairs open in wave 7","error")
 		"sweep":
 			if game.toggle_sweep():
 				checkpoint()

@@ -12,7 +12,7 @@ const RADIO:=[
 	"The deck stays dry. Tell me which bank you want us to hold."
 ]
 const MODES:=["RELIEF","STANDARD","DROUGHT"]
-const FITS:=["STOCK","WIDE SPILL","SAFETY CABLE","BACKFLUSH","QUICK WINCH","RESERVE TANK"]
+const FITS:=["STOCK","WIDE SPILL","SAFETY CABLE","BACKFLUSH","QUICK WINCH","RESERVE TANK","CREW VAN"]
 const PRICE:=preload("res://src/profile.gd").FITTING_STARS
 const CHALLENGES:={
 	"deadwater":"24 hand pickups",
@@ -38,6 +38,12 @@ var age:float
 var dy:float
 
 func draw(hud):
+	# The visiting crew signs in against the paused road.
+	if hud.app.modal=="relief":
+		hud._space()
+		preload("res://src/shift_sheet.gd").draw(hud)
+		hud._space()
+		return
 	h=hud
 	age=Time.get_ticks_msec()*.001
 	dy=roundf((1.15-h.ui_zoom())*144)
@@ -860,48 +866,57 @@ const NOTES:=[
 	["Run back delays Picker hooks","by 1.5 s within reach. High line","gives up its second kill mark."],
 	["Double the spill duration.","10 s on roads, 20 s on valves.","Paid spills cost 2 water."],
 	["Tow reels take 1 s per wreck.","Reels collect up to 18 scrap.","Manual salvage pays in full."],
-	["Repair the depot for 40 scrap","instead of 80. You can only","repair once per run."]
+	["Repair the depot for 40 scrap","instead of 80. You can only","repair once per run."],
+	["Swap one unused crew once.","Pause between waves from wave 6.","No depot repairs for the entire run."]
 ]
 
 func _shop():
 	h._fascia(Rect2(111,63,1058,594),"WORKSHOP",_star_count(h.app.profile.total_stars()))
-	h.label(139,169,"Choose one fitting. Swap it freely before departure. You keep your stars.",20,h.CHALK,-1,h.book)
 	for i in FITS.size():
 		_fitting(i)
+	var note:=_card(7)
+	h.slab(note,h.WELL)
+	h.box(note.position.x,note.position.y,3,note.size.y,h.GOLD)
+	h.label(669,508,"MAIN  06     /     SERVICE NOTE",18,h.GOLD,-1,h.heavy)
+	h.label(669,534,"Fit one part before departure. You keep your stars.",18,h.PAPER,-1,h.book)
+	h.label(669,557,"The van changes the roster. Normal build costs apply.",18,h.PAPER,-1,h.book)
 	h.label(139,623,"EQUIPPED     /     "+FITS[h.app.fitting],19,h.IVORY,-1,h.heavy)
 	h.button("route",806,596,334,"ESC    /    BACK TO THE LINE",true)
 
+static func _card(i:int)->Rect2:
+	return Rect2(136+i%2*512,145+floori(i/2.)*111,496,105)
+
 func _fitting(i:int):
-	var x:=136+i%2*512
-	var y:=185+floori(i/2.)*135
+	var card:=_card(i)
+	var x:=int(card.position.x)
+	var y:=int(card.position.y)
 	var active:bool=h.app.fitting==i
 	var blocked:bool=h.app.fitting_blocked(i)
 	var locked:bool=blocked or not h.app.profile.can_fit(i)
-	var card:=Rect2(x,y,496,123)
 	var hot:bool=not locked and h._register("fit"+str(i),card)
 	h._enamel(card,h.AQUA if active else h.IRON)
 	h.slab(card.grow(-4 if active else -2),h.IRON if hot else h.BASE)
-	h.slab(Rect2(x+9,y+9,157,105),h.WELL)
-	_blueprint(Vector2(x+87,y+61),i)
-	h.label(x+179,y+32,FITS[i],21,h.AQUA if active else h.CHALK,-1,h.heavy)
+	h.slab(Rect2(x+9,y+7,139,91),h.WELL)
+	_blueprint(Vector2(x+78,y+52),i)
+	h.label(x+159,y+26,FITS[i],21,h.AQUA if active else h.CHALK,-1,h.heavy)
 	for j in NOTES[i].size():
-		h.label(x+179,y+59+j*22,NOTES[i][j],18,h.SUB if locked else h.PAPER,-1,h.book)
-	var button:=Rect2(x+366,y+11,116,30)
+		h.label(x+159,y+49+j*21,NOTES[i][j],18,h.SUB if locked else h.PAPER,-1,h.book)
+	var button:=Rect2(x+366,y+7,116,26)
 	h._enamel(button,h.WELL if locked else (h.AQUA if active else h.IVORY))
 	if blocked:
-		h.label(x+366,y+32,"NO REELS",17,h.SUB,116,h.heavy)
+		h.label(x+366,y+26,"NO SPARE" if i==6 else "NO REELS",17,h.SUB,116,h.heavy)
 	elif locked:
-		_lock(Vector2(x+385,y+25))
-		h.label(x+397,y+32,"%d STARS"%PRICE[i],17,h.SUB,80,h.heavy)
+		_lock(Vector2(x+385,y+20))
+		h.label(x+397,y+26,"%d STARS"%PRICE[i],17,h.SUB,80,h.heavy)
 	elif active:
-		h.draw_polyline([Vector2(x+378,y+25),Vector2(x+383,y+30),Vector2(x+392,y+19)],h.STAMP,3,true)
-		h.label(x+395,y+32,"FITTED",17,h.STAMP,78,h.heavy)
+		h.draw_polyline([Vector2(x+378,y+20),Vector2(x+383,y+25),Vector2(x+392,y+14)],h.STAMP,3,true)
+		h.label(x+395,y+26,"FITTED",17,h.STAMP,78,h.heavy)
 	else:
-		h.label(x+366,y+32,"FIT PART",17,h.STAMP,116,h.heavy)
+		h.label(x+366,y+26,"FIT PART",17,h.STAMP,116,h.heavy)
 
 func _blueprint(center:Vector2,id:int):
 	# Each drawing shares the workshop's scale and its own centre.
-	var scale:=.61 if id==1 else .69
+	var scale:=.53 if id==1 else .61
 	h.draw_set_transform_matrix(h._zone*Transform2D(0,Vector2.ONE*scale,0,center))
 	_dot(0x343e3f,0,0,65)
 	h.draw_arc(Vector2.ZERO,64,0,TAU,128,h.EDGE,2,true)
@@ -917,6 +932,7 @@ func _blueprint(center:Vector2,id:int):
 		3: _backflush()
 		4: _winch()
 		5: _tank()
+		6: _crew_van()
 	h.draw_set_transform_matrix(h._zone)
 
 func _wheel(x:int,y:int,r:int):
@@ -1084,6 +1100,48 @@ func _tank():
 	h.draw_arc(Vector2(81,-28),13,-2.8,-.4,24,h.STAMP,4,true)
 	h.draw_line(Vector2(81,-28),Vector2(91,-42),h.RUST,4,true)
 	_dot(IRON,81,-28,4)
+
+func _crew_van():
+	# Ex-service bus. A ladder above three seats, a chipped cab door,
+	# a water seal and one spare wheel on the rear.
+	_rect(IRON,-103,-7,13,38)
+	_rect(0x756256,-98,-4,6,21)
+	_l(IRON,6,[-88,-36,-88,-51,11,-51,11,-36])
+	_l(CREAM,4,[-93,-48,17,-48])
+	for x in [-76,-47,-19,4]:_rect(0xb79970,x,-47,5,11)
+	_rect(IRON,39,-46,17,16)
+	_rect(0xbb6341,42,-44,11,10)
+	_rect(0xe8b16c,42,-44,11,5)
+	_p(IRON,[-95,32,-95,-39,57,-39,79,-5,99,1,99,33])
+	_p(0x32656a,[-91,27,-91,-34,54,-34,76,-1,95,5,95,27])
+	_p(0x50918d,[-91,3,-91,-34,54,-34,76,-1,91,4])
+	_rect(CREAM,-93,-36,150,6)
+	_rect(0xad6244,-91,5,185,7)
+	_rect(0xe7c38b,-90,5,182,3)
+	for x in [-84,-49,-14]:
+		_rect(IRON,x,-26,31,24)
+		_rect(0x203842,x+3,-23,25,16)
+		_p(0x638483,[x+3,-23,x+22,-23,x+8,-10,x+3,-10])
+		_rect(0xab8262,x+21,-17,4,10)
+	_l(0x24454c,3,[20,26,20,-29])
+	_p(IRON,[25,-2,25,-26,54,-26,69,-2])
+	_p(0x77a5a1,[30,-22,52,-22,54,-17,31,-9])
+	_rect(CREAM,24,1,11,3)
+	_rect(0x6c4433,76,22,20,7)
+	_rect(IRON,85,26,17,7)
+	_rect(0xedca88,89,5,6,10)
+	_rect(0xc45a40,-94,5,6,12)
+	_rect(IRON,-34,26,64,7)
+	_rect(0xa69378,-31,26,59,3)
+	for x in [-60,61]:
+		_dot(IRON,x,30,23)
+		_dot(0x465256,x,30,17)
+		_dot(IRON,x,30,14)
+		_dot(CREAM,x,30,10)
+		h.nut(x,30,5,h.EDGE)
+		h.draw_arc(Vector2(x,30),23,PI+.13,TAU-.1,20,h.PAPER,3,true)
+	_dot(IRON,0,11,16)
+	h._drop(Vector2(0,11),h.AQUA)
 
 func badge(hud):
 	var stars:int=hud.app.profile.total_stars()

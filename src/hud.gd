@@ -432,7 +432,7 @@ func _draw():
 	_space()
 	if app.modal=="menu":
 		title()
-	elif app.modal in ["route","shop","staff"]:
+	elif app.modal in ["route","shop","staff","relief"]:
 		survey.draw(self)
 	elif app.modal!="":
 		box(0,0,1280,720,Color("080f12ac"))
@@ -497,22 +497,33 @@ func _crew():
 		slab(Rect2(x+77,y+4,68,21),WELL,3)
 		label(x+77,y+20,state,15,GOLD if ready else SUB,68,heavy)
 		x+=155
-	if not practice and game.wave>=Game.REPAIR_WAVE:_repair_plate(x,y)
+	if not practice:
+		if game.fitting==Game.CREW_VAN:
+			if van_ready():
+				slab(Rect2(x,y,164,30),WELL,3)
+				keycap(x+6,y+5,"P")
+				label(x+37,y+21,"CREW VAN READY",16,AQUA,-1,heavy)
+		elif game.wave>=Game.REPAIR_WAVE:_repair_plate(x,y)
 	_space()
 
+func van_ready()->bool:
+	return game.relief_ready() and app.profile.pool(game.stop).size()>game.loadout.size()
+
 func repair_status() -> String:
+	if game.fitting==Game.CREW_VAN:return "VAN"
 	if game.repairs>=game.repair_limit():return "USED"
 	if game.water>=game.starting_water():return "FULL"
 	return str(game.repair_cost())
 
-func repair_hint() -> String:
-	if game.repairs>=game.repair_limit():
-		if game.overtime and game.fitting!=5:return "No spare seals. Finish wave %d for another repair at %d scrap."%[maxi(15,ceili(game.wave/5.)*5),Game.RETURN_REPAIR]
+func repair_hint(live=game) -> String:
+	if live.fitting==Game.CREW_VAN:return "Crew van    /    Depot repairs unavailable this shift."
+	if live.repairs>=live.repair_limit():
+		if live.overtime and live.fitting!=5:return "No spare seals. Finish wave %d for another repair at %d scrap."%[maxi(15,ceili(live.wave/5.)*5),Game.RETURN_REPAIR]
 		return "All depot repairs used this run."
-	if game.water>=game.starting_water():return "J    /    Spend scrap to restore 1 water. Depot full at %d."%game.starting_water()
-	var cost:int=game.repair_cost()
-	var text:="Repair %d of %d    /    Spend %d scrap to restore 1 water"%[game.repairs+1,game.repair_limit(),cost]
-	if game.scrap<cost:text+="    /    Need %d more scrap"%(cost-game.scrap)
+	if live.water>=live.starting_water():return "J    /    Spend scrap to restore 1 water. Depot full at %d."%live.starting_water()
+	var cost:int=live.repair_cost()
+	var text:="Repair %d of %d    /    Spend %d scrap to restore 1 water"%[live.repairs+1,live.repair_limit(),cost]
+	if live.scrap<cost:text+="    /    Need %d more scrap"%(cost-live.scrap)
 	return text
 
 func _repair_plate(x:int,y:int):
@@ -1214,17 +1225,24 @@ func hint():
 			_register_icon(CATALOGUE.find(app.chosen),Vector2(640-w/2-17,622),31)
 		label(0,629,msg,18,tint,1280)
 
-func forecast()->String:
+var _opening:={}
+func opening_forecast()->String:
+	var id:=Vector2i(app.stop,app.mode)
+	if not _opening.has(id):_opening[id]=forecast(Game.new(app.stop,app.mode))
+	return _opening[id]
+
+func forecast(board=null)->String:
+	if board==null:board=game
 	# Preview the actual lead group including Drought reinforcements.
 	# The gauge carries the inspection date even when a wreck needs attention.
-	var row:Dictionary=game.dispatch()
+	var row:Dictionary=board.dispatch()
 	var first:String=row.formation.strip_edges().get_slice(" ",0)
 	var parts:=PackedStringArray()
 	var count:=0
 	var code:=""
 	for ch in first+" ":
 		if ch!=code:
-			if count:parts.append(("%d × "%count if count>1 else "")+call_sign(game.convoy[code]))
+			if count:parts.append(("%d × "%count if count>1 else "")+call_sign(board.convoy[code]))
 			code=ch
 			count=0
 		count+=1
@@ -1232,7 +1250,7 @@ func forecast()->String:
 	if row.has("grades"):
 		var ground:=[0,0]
 		for i in first.length():
-			if game.convoy[first[i]].type!="kite":ground[game.map.traffic.grade(row,i)]+=1
+			if board.convoy[first[i]].type!="kite":ground[board.map.traffic.grade(row,i)]+=1
 		if ground[0]+ground[1]>0:text+="    •    %d upper, %d lower"%ground
 	return text
 
@@ -1341,7 +1359,7 @@ func ledger_rows() -> Array:
 	return [["Opening stock",Game.START_SCRAP],["Kill bounties",d.bounty],
 		["Tow hook marks",d.tags],["Wreck salvage",d.salvage],["Cleared roads",d.waves],
 		["Tower sales",d.sales],["Builds and refits",-d.spent],
-		["Depot repairs    /    %d of %d"%[game.repairs,game.repair_limit()],-d.repairs]]
+		["Crew van    /    No repairs" if game.fitting==Game.CREW_VAN else "Depot repairs    /    %d of %d"%[game.repairs,game.repair_limit()],-d.repairs]]
 
 func _accounts(x:int,right:int,start:int,pitch:int,size:int):
 	var lines:=ledger_rows()
@@ -1368,7 +1386,10 @@ func ledger():
 	_drop(Vector2(457,452),AQUA)
 	var cost:="All repairs used" if game.repairs>=game.repair_limit() else "Next repair    /    %d scrap for 1 water"%game.repair_cost()
 	var hint_text:="[J]   Repair before or during waves %d–%d."%[Game.REPAIR_WAVE,game.waves.size()]
-	if game.overtime:
+	if game.fitting==Game.CREW_VAN:
+		cost="Crew van    /    No depot repairs"
+		hint_text="Crew change used this shift." if game.relieved else "Pause between waves from wave 6 for one change."
+	elif game.overtime:
 		hint_text="[J]   One portable repair from wave 7." if game.fitting==5 else "[J]   From wave 7. Extra %d-scrap seal after 15, 20, 25…"%Game.RETURN_REPAIR
 		if game.fitting!=5 and game.repairs>=game.repair_limit():cost="Next seal after wave %d"%maxi(15,ceili(game.wave/5.)*5)
 	label(481,457,cost,19,AQUA)
@@ -1543,11 +1564,20 @@ func pause_panel():
 	button("resume",632,226,325,"P    /    RESUME",true)
 	_menu_row("settings","SETTINGS",Rect2(632,275,325,40))
 	_menu_row("help","FIELD GUIDE",Rect2(632,324,325,40))
+	var van:bool=game.fitting==Game.CREW_VAN
+	var span:=159 if van else 325
 	if app.quality.tier==2:
-		button("shadows",632,373,325,"CAST SHADOWS     /     "+("ON" if app.rigs.sun.shadow_enabled else "OFF"))
+		button("shadows",632,373,span,("SHADOWS   " if van else "CAST SHADOWS     /     ")+("ON" if app.rigs.sun.shadow_enabled else "OFF"))
 	else:
-		_enamel(Rect2(632,373,325,40),WELL)
-		label(632,400,"CAST SHADOWS     /     HIGH ONLY",18,SUB,325)
+		_enamel(Rect2(632,373,span,40),WELL)
+		label(632,400,"SHADOWS   /   HIGH" if van else "CAST SHADOWS     /     HIGH ONLY",17 if van else 18,SUB,span)
+	if van:
+		if van_ready():
+			button("van",798,373,159,"CREW VAN",true)
+		else:
+			var state:="USED" if game.relieved else "WAVE 6" if game.wave<Game.RELIEF_WAVE else "AT BUILD" if game.phase=="wave" else "NO SLOT"
+			_enamel(Rect2(798,373,159,40),WELL)
+			label(798,400,"VAN   /   "+state,17,SUB,159)
 	if game.overtime and game.phase=="build" and game.wave>1:
 		button("restart",632,422,159,"RETRY")
 		button("stand_down",798,422,159,"STAND DOWN")
