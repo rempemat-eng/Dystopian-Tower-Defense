@@ -13,7 +13,8 @@ const ORDERS={
 	# Road comb and Stovepipe hold back the queue on the south turn.
 	"Sun":"a2 r4 v1 u3 u3 u1 m3 u4 u4 f5 u5 u5 f10 v6 u6 u2 u2",
 	# Sell the gate and stagger two pits around the crossing. Cover both with Cloudburst.
-	"Plate":"s1 m2 f3 x4 u2 v3 u2 u3 v4 u4 m5 u5 u5 w9 u6 u6",
+	# Put the third pit at the reservoir entrance before calling recovery to the far bend.
+	"Plate":"s1 m2 f3 x4 u2 v3 u2 u3 v4 u4 m5 u5 u5 m7 w9 u6",
 	# Active with the reservoir left open. The same input policy is insufficient.
 	"Bowl":"m11 v1 u2 r13 u1 u2 v3 m14 v4 f17 u5 u3 u4 u5 a1 u6",
 	# Shopping between waves only. No local orders or collection.
