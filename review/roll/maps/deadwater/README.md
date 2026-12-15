@@ -1,0 +1,22 @@
+# Deadwater Pass · shift report
+
+[Grid review](../../../grid/pass/Second.md) · [Final machine](../../fleet/TollCollector.png) · [Full wave records](../../play/Orders.csv)
+
+**One crossing, two chances.** The convoy comes through the west cut and crosses the yellow box twice. On the first pass a wreck can hold the queue for the second. The water tower and illuminated gate sit on the lower return. The first unopposed Runner took one water at 41.3 s.
+
+**Best decision.** Spend on a second line at the double crossing or give the ridge flight its own post. Tow held Standard at 12 water and 19 scrap. On Drought it let five Gliders through in Dust ceiling and ended at 5 / 114. Air traded away the gate Ratchet, covered the ridge and finished at 7 / 69.
+
+**Fix and remaining weakness.** A post could look well placed yet see none of the air route. The placement preview now quotes time in range per Glider. The wreck readout still names the next threat while a reel is winding. Wave nine can overshadow the Toll collector. Neither Tow run lost water to vehicles in the finale.
+
+## Read the route
+
+| Before | After |
+|---|---|
+| ![Planning before](BeforePlay.png) | ![Planning at Play](Play.png) |
+| ![Full map before](BeforeFit.png) | ![Full map with route traces](Fit.png) |
+| ![First arrival before](BeforeLoss.png) | ![First arrival and debit](Loss.png) |
+| ![Earlier grid](../../../logic/deadwater/Fit-HUD.png) | ![Live traffic](Wave.png) |
+
+[Inspect the intact depot at 262%](Gate.png) · [Full-size late wave](Wave.png)
+
+All frames are native 1920 × 1080, High, Standard 35°. Use the originals for a 16 × 9 grid. The first three rows compare the previous build at a8c5ad2 with this pass. On the last row the left image is the original review grid. The right image repeats **Dust ceiling**, Tow order, tick 3804. The simulation fingerprint matches [the grid record](../../../logic/deadwater/Frame.json) at `7bbcd39684e4`. The late image is a scripted shift. The first raid deliberately has no defenders.

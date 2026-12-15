@@ -1,6 +1,6 @@
 extends "res://test/grid_capture.gd"
 ## Actual campaign. Leave the first call unanswered and photograph the first loss.
-## -- /absolute/directory [stop or --campaign]
+## -- /absolute/directory [stop, --campaign or --raids]
 func shot(folder:String,label:String):
 	app._process(0.)
 	app.overlay._process(0.)
@@ -31,9 +31,10 @@ func run():
 	app.prefs.auto_graphics=false
 	app.quality.configure(2,false)
 	app._apply_graphics()
-	await shot(folder,"Title")
+	var only_raids:="--raids" in args
+	if not only_raids:await shot(folder,"Title")
 	for stop in 4:
-		if args.size()>1 and args[1]!="--campaign" and stop!=int(args[1]):continue
+		if not only_raids and args.size()>1 and args[1]!="--campaign" and stop!=int(args[1]):continue
 		app.profile.set_lesson_complete(stop)
 		app.new_run(false,[stop,1,0])
 		var g:G=app.game
@@ -41,19 +42,25 @@ func run():
 		var m:=g.map
 		app.set_tilt(0,true)
 		for s in 12:app._process(.1)
-		await shot(folder,m.id+"-Play")
+		if not only_raids:await shot(folder,m.id+"-Play")
 		app._overview()
-		await shot(folder,m.id+"-Fit")
+		if not only_raids:await shot(folder,m.id+"-Fit")
 		app.surveyor.goto(m.DEPOT,2.62)
 		for i in 15:app._process(.15)
-		await shot(folder,m.id+"-Gate")
+		if not only_raids:await shot(folder,m.id+"-Gate")
 		if not g.start_wave():error("No departure");break
 		var count:=0
 		while g.water==start and count<650:
 			app._process(.1)
 			count+=1
 		if start==g.water:error("No arrival");break
-		for s in 3:app._process(.06)
+		# The detached overlay needs its normal process ticks too. Avoid a
+		# photograph with the old water number alongside the new receipt.
+		app.overlay._process(0.)
+		for s in 3:
+			app._process(.06)
+			app.overlay._process(.06)
+		if app.overlay._display.x!=g.water:error("HUD behind the raid");break
 		await shot(folder,m.id+"-Loss")
 		print(m.id," first raid at ",count," deciseconds, ",start," → ",g.water)
 		if "--campaign" in args:
