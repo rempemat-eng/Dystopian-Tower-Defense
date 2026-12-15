@@ -31,14 +31,14 @@ void fragment() {
 	// Vertex albedos in Dustline are linear. GLES samples them as data.
 	// Lift the toe on dark rubber, asphalt and glazing without bleaching salt.
 	vec3 paint = COLOR.rgb;
-	if (OUTPUT_IS_SRGB) {
+	if (OUTPUT_IS_SRGB && !crew) {
 		paint = mix(paint,sqrt(max(paint,vec3(0.))),(site ? .33 : .24)*(1.-smoothstep(.04,.42,dot(paint,vec3(.26,.63,.11)))));
 	}
 	float top = abs(dot(NORMAL,VIEW_MATRIX[1].xyz));
 	float roof = smoothstep(.31,.95,top);
 	float lightness = dot(paint,vec3(.26,.63,.11));
 	float metal = site ? (1.-roof*.82) : .91;
-	if (!site) {
+	if (!site && !crew) {
 		// Leave the dark frame in shade. Use the existing enamel masks
 		// for one restrained, worn accent rather than emissive hardware.
 		paint = mix(paint,stripe*.61,mark*.36);
@@ -65,16 +65,19 @@ void fragment() {
 	}
 	// Keep route paint light enough to read on the quarry and salt.
 	float value = clamp(1.+grit*(site ? .76 : .86),.53,1.47);
-	// Crews store the offline sky visibility in vertex alpha. Preserve
-	// recesses even when the directional shadow map is disabled.
 	if (crew) {
-		// Dry enamel loses chroma under direct sun. The silver in the
-		// undercoat lifts seams and timber without filling deep cavities.
-		vec3 neutral = vec3(dot(paint,vec3(.29,.57,.14)));
-		paint = mix(paint,neutral,.28);
-		value = mix(1.,value,.66)*mix(.68,1.06,COLOR.a);
-		EMISSION = EMISSION*.62*COLOR.a
-			+ sqrt(max(vec3(0.),paint))*.24*COLOR.a;
+		// The eight rays in tools/crews/stamp.py encode sky as .507–1.
+		// Decode that interval before lighting. Open tank tops reflect
+		// light, while gaps beneath floorboards get the bounce alone.
+		float sky = clamp((COLOR.a-.507)/.493,0.,1.);
+		float daylight = sky*(.55+.45*sky);
+		paint = mix(paint,stripe,mark*.19);
+		value = mix(1.,value,.79)*mix(.26,1.42,daylight);
+		// Reflected sky keeps roof and sunward edges legible at fit.
+		// Tint by the actual enamel. No grey lift on frame or rubber.
+		float edge = 1.-smoothstep(.04,.28,abs(dot(NORMAL,VIEW)));
+		float fill = exposure*(.19+.32*fit)*roof;
+		EMISSION = daylight*(paint*(fill+.04*mark)+vec3(.016)*edge);
 	}
 	ALBEDO = paint*value;
 	ROUGHNESS = clamp(.91-.19*metal+patina.g*.22,.54,.98);

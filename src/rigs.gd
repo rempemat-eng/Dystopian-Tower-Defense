@@ -327,12 +327,19 @@ class PortraitCache:
 # it in world space. Only the silhouette above it casts a directional shadow.
 static func _shadow_mesh() -> MeshInstance3D:
 	var p := preload("res://src/props.gd").new()
-	var core := p.ring(0,0,0,.52,.52,18)
+	# Tuck the darkest patch beneath the deck, with a narrow shoulder
+	# at the feet. Both gradients stay in the existing contact batch.
+	var core := p.ring(0,0,0,.56,.56,18)
+	var foot := p.ring(0,0,0,.76,.76,18)
 	var edge := p.ring(0,0,0,1,1,18)
-	p.cap(core,Color("0d0d0fbe"))
-	p.band(core,edge,Color("0d0d0fbe"))
+	var umbra:=Color("0a090adb")
+	p.cap(core,umbra)
+	p.band(core,foot,umbra)
+	p.band(foot,edge,umbra)
 	for i in p.verts.size():
-		if p.verts[i].length_squared()>.8: p.colors[i].a = 0
+		var r:=p.verts[i].length_squared()
+		if r>.8:p.colors[i].a=0.
+		elif r>.4:p.colors[i].a=.51
 	var shape := p.mesh()
 	shape.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	shape.material_override.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -526,8 +533,10 @@ func _tower(game: Game, t: Dictionary, time: float, dt: float) -> void:
 		rig.level = t.level
 		if t.id != 1 or t.level > 1:
 			rig.created = time
-		var reach:float = 1.07+.081*t.level
-		_ground(rig,t.x,t.z,0,reach*.88,reach*.84,.018)
+		# Keep the penumbra opposite the local key light on all tiers.
+		var away:=-Vector2(sun.position.x,sun.position.z).normalized()*.19
+		var reach:float=1.04+.055*t.level
+		_ground(rig,t.x+away.x,t.z+away.y,0,reach,reach*.93,.018)
 		rig.head = rig.find_child("Head",true,false)
 		rig.plinth = rig.find_child("Plinth",true,false)
 		rig.mate=rig.find_child("Fittings",true,false)

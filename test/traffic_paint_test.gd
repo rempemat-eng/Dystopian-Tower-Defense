@@ -36,6 +36,64 @@ func coverage(key:String,model:String,branch:int):
 	check(matches>=3,model+" branch "+str(branch)+" has painted enamel")
 	body.free()
 
+func contact_profile():
+	var data:=rigs.contacts.multimesh.mesh.surface_get_arrays(0)
+	var levels:={}
+	for i in data[Mesh.ARRAY_VERTEX].size():
+		var r:float=data[Mesh.ARRAY_VERTEX][i].length()
+		levels[roundi(r*100.)]=data[Mesh.ARRAY_COLOR][i].a
+	var radii:=levels.keys()
+	radii.sort()
+	check(radii.size()>=3,"A distinct foot between the contact core and its fade")
+	var previous:=1.
+	for r in radii:
+		check(levels[r]<previous,"Contact density falls outwards")
+		previous=levels[r]
+	check(levels[radii.front()]>.8 and previous==0.,"Firm contact fades to transparent at the edge")
+
+# Three swatches have identical geometry and paint, but different baked
+# visibility. A headless dummy rasteriser cannot measure fragment output.
+func swatches():
+	if DisplayServer.get_name()=="headless":return
+	var view:=SubViewport.new()
+	view.size=Vector2i(240,80)
+	view.own_world_3d=true
+	view.render_target_update_mode=SubViewport.UPDATE_ALWAYS
+	root.add_child(view)
+	var camera:=Camera3D.new()
+	camera.projection=Camera3D.PROJECTION_ORTHOGONAL
+	camera.size=1.
+	camera.environment=Environment.new()
+	camera.environment.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR
+	camera.environment.ambient_light_color=Color("ced6df")
+	camera.environment.ambient_light_energy=.45
+	view.add_child(camera)
+	camera.position=Vector3.BACK*3.
+	var sun:=DirectionalLight3D.new()
+	view.add_child(sun)
+	sun.position=Vector3(-15,9,5)
+	sun.look_at(Vector3.ZERO)
+	var chips:=preload("res://src/props.gd").new()
+	for i in 3:
+		var paint:=Color("ce4f33").srgb_to_linear()
+		paint.a=[.507,.754,1.][i]
+		var x:=float(i)-1.
+		chips.quad(Vector3(x-.45,.45,0.),Vector3(x+.45,.45,0.),Vector3(x+.45,-.45,0.),Vector3(x-.45,-.45,0.),paint)
+	var sample:=chips.mesh()
+	view.add_child(sample)
+	var mat:ShaderMaterial=rigs.finish.materials.pitch
+	sample.material_override=mat
+	for tier in [0,1,2]:
+		rigs.finish.set_detail(tier)
+		await RenderingServer.frame_post_draw
+		var strip:=view.get_texture().get_image()
+		var dark:=strip.get_pixel(40,40)
+		var middle:=strip.get_pixel(120,40)
+		var bright:=strip.get_pixel(200,40)
+		check(dark.r<middle.r and middle.r<bright.r and bright.r>dark.r*2.,"Crew sky gradient on preset "+str(tier))
+		check(bright.r>bright.g*2. and bright.r>.14,"Open enamel retains its colour on preset "+str(tier))
+	view.queue_free()
+
 func run():
 	root.add_child(rigs)
 	for key in Paint.PAINT:
@@ -45,6 +103,8 @@ func run():
 					coverage(key,key+str(level),branch)
 		else:coverage(key,key,-1)
 	check(rigs.finish.materials.size()==23,"One finish per machine type")
+	contact_profile()
+	await swatches()
 	var fills:={}
 	for stop in Map.MAPS.size():
 		var game:=Game.new(stop)
@@ -58,6 +118,11 @@ func run():
 		rigs.sync(game,1.)
 		var unit:Rigs.Rig=rigs.instances[-tower.id]
 		var truck:Rigs.Rig=rigs.instances[car.id]
+		var offset:=unit.shade.transform.origin-unit.position
+		var horizontal:=Vector2(offset.x,offset.z)
+		var source:=Vector2(rigs.sun.position.x,rigs.sun.position.z)
+		check(horizontal.normalized().dot(source.normalized())<-.99 and horizontal.length()<.25,"Ground contact falls away from local sun on "+game.map.id)
+		check(unit.head.material_override.get_shader_parameter("crew") and not truck.head.material_override.get_shader_parameter("crew"),"Only crews carry a sky bake")
 		var finish:=truck.head.material_override as ShaderMaterial
 		check(finish!=null and finish==rigs.instances[next.id].head.material_override,"Buggies share a finish")
 		var portrait:=rigs.portraits.get_node("Buggy/Paint") as MeshInstance3D

@@ -8,7 +8,10 @@ void fragment() {
 	vec4 sample_px = texture(TEXTURE, UV);
 	vec3 lit = sqrt(max(sample_px.rgb,vec3(0.)));
 	float k = dot(lit,vec3(.26,.63,.11));
-	vec3 paint = mix(vec3(k), lit, .66);
+	// Keep the muted sand and smoke grade. Preserve the richer
+	// pigments of enamel swatches using only this native sample.
+	float spread = max(lit.r,max(lit.g,lit.b))-min(lit.r,min(lit.g,lit.b));
+	vec3 paint = mix(vec3(k),lit,.66+.26*smoothstep(.16,.42,spread));
 	paint = paint * (vec3(.79,.81,.85)+paint*vec3(.26,.23,.15));
 	paint += vec3(-.018,-.011,-.003);
 	vec2 p = UV-.5;
