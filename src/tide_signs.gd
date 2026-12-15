@@ -10,15 +10,14 @@ const DRY:=Color("b4c5b7")
 const WET:=Color("6cebcf")
 const WARN:=Color("ffc147")
 const RUN:=Color("e2ef69")
-const OFFSETS:=[Vector2(-55,51),Vector2(69,-30),Vector2(-65,-26)]
+const OFFSETS:=[Vector2(0,19),Vector2(69,-30),Vector2(-65,-26)]
 
 static func _pivot(map:MapDef,i:int)->Vector2:
 	var sample:int=map.SPILL_SITES[i]
-	# The first pump itself sits under the header at Fit. Read the same
-	# line at its dry coupling at every zoom so its lead never crosses traffic.
-	if i==0:
-		var feed:=Signs.spill_anchor(sample,map)
-		return MapDef.screen(Vector2(feed.x,feed.z)).round()
+	# P04 reads the first pump from the dry end of its gated service
+	# walk. The old diagonal from the spill grate crossed two crew sites.
+	# The walk stays closed to placement up to and including this elbow.
+	if i==0:return MapDef.screen(map.equipment.tracks[1][1]).round()
 	var n:=Signs.edge(sample,map.road)
 	var p:Vector2=map.road[sample]-Vector2(n.x,n.z)*2.689*map.equipment.sides[i]
 	return (MapDef.screen(p)-MapDef.lift(.61)).round()
@@ -131,16 +130,31 @@ static func _paint_plate(layer,box:Rect2,i:int,readout_data:Array,aiming:bool,ho
 			layer.draw_polyline([q+Vector2(side*4,-6),q,q+Vector2(side*4,6)],INK,6,true)
 			layer.draw_polyline([q+Vector2(side*4,-6),q,q+Vector2(side*4,6)],WARN,3,true)
 
+# Keep a held crew readable all the way from the deck to the top of
+# its mast. This is a draw decision only. No sign reserves buildable land.
+static func clears_preview(box:Rect2,foot:Vector2,crew:String)->bool:
+	var roof:=preload("res://src/depots.gd").height(crew,1,0)
+	var half:=MapDef.pixels()*MapDef.tower_scale()
+	var kit:=Rect2(foot-half,2.*half)
+	kit=kit.grow_side(SIDE_TOP,MapDef.lift(roof).y*MapDef.tower_scale())
+	return not box.intersects(kit)
+
 static func paint(layer,app):
 	var game=app.game
 	if game.map.id!="coast":return
 	var aiming:bool=app.lifting
-	var hover:=focus_bank(app)
+	var placing:bool=not app.chosen.is_empty()
+	var hover:=-1 if placing else focus_bank(app)
 	for i in 3:
 		var box:=visible_plate(game.map,i,aiming,hover)
+		if placing and not clears_preview(box,app.cursor-app.layer.position,app.chosen):
+			continue
 		var anchor:=_pivot(game.map,i)
 		var stem:=anchor.move_toward(box.get_center(),13.)
 		var edge:=box.get_center()
+		if i==0:
+			# Trace the last stretch of the service walk, toward the bank.
+			stem=anchor-Vector2(0.,minf(42.,MapDef.pixels().y*1.43))
 		layer.draw_line(stem,edge,INK,5,true)
 		layer.draw_line(stem,edge,WARN if hover==i else STEEL,2,true)
 		if hover==i:

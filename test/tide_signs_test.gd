@@ -113,7 +113,7 @@ func _tracking(map:MapDef):
 		var index:int=map.SPILL_SITES[i]
 		var site:Vector2=map.road[index]
 		var peg:=Vector3(site.x,.61,site.y)-Signs.edge(index,map.road)*2.689*float(map.equipment.sides[i])
-		if i==0:peg=Signs.spill_anchor(index,map)
+		if i==0:peg=Vector3(-10.47,0.,-4.18) # surveyed P04 elbow
 		var origin:=Board.plate(map,i,true)
 		for zoom in [1.,1.4,MapDef.PLAY_ZOOM,2.,3.]:
 			MapDef.magnification=zoom
@@ -129,6 +129,33 @@ func _tracking(map:MapDef):
 		MapDef.magnification=1.
 		MapDef.translation=Vector2.ZERO
 
+func _west_gate(map:MapDef):
+	var shift:=Vector2(2,-3)
+	var app:={"game":{"map":map},"layer":{"position":shift},"lifting":true}
+	for zoom:float in [1.,1.2,MapDef.PLAY_ZOOM,2.3,3.]:
+		MapDef.magnification=zoom
+		var target:=Board.plate(map,0,true)
+		var quiet:=Board.visible_plate(map,0,false,-1)
+		_check(quiet.get_center()==target.get_center() and not map.buildable(MapDef.ground(target.get_center())),
+			"The number stays over the reserved service walk")
+		_check(Board.hit(app,target.get_center()+shift)==0,"Pump hit follows the service walk")
+		var old:=Signs.spill_anchor(map.SPILL_SITES[0],map)
+		var retired:=MapDef.screen(Vector2(old.x,old.z))+Vector2(-55,51)
+		_check(Board.hit(app,retired+shift)<0,"Old label is no longer a pump target")
+		# The Lock opening fills the three adjoining sites. Test generous
+		# footings through to the mast, including the wider aiming plate.
+		for j in 3:
+			var base:=MapDef.screen(map.sites[j])
+			var half:=MapDef.pixels()*MapDef.tower_scale()*Vector2(.96,.76)
+			var post:=Rect2(base-half,2.*half).grow_side(SIDE_TOP,MapDef.lift(2.1).y)
+			_check(not target.grow(4).intersects(post),"First gauge clears Lock site "+str(j))
+		app.lifting=false
+		_check(Board.hit(app,target.get_center()+shift)<0,"Placement keeps control of the ground")
+		_check(not Board.clears_preview(quiet,quiet.get_center()+MapDef.lift(1.1),"watch") and
+			Board.clears_preview(quiet,MapDef.screen(map.sites[0]),"watch"),"Only the gauge over a preview steps aside")
+		app.lifting=true
+	MapDef.magnification=1.
+
 func _edge_calls(map:MapDef):
 	var navigator:=preload("res://src/navigation.gd").new()
 	var lens:=preload("res://src/surveyor.gd").new()
@@ -137,6 +164,10 @@ func _edge_calls(map:MapDef):
 	for i in [0,1]:
 		var sign:=Board.plate(map,i,true)
 		_check(Rect2(6,97,1268,517).encloses(sign),"Full plate fits when inspecting a pump visible from Play")
+	# Pan so the flight cue would land on top of the relocated plate.
+	# The initial Play lens now puts it well away from the edge.
+	lens.goto(Vector2(4.65,-1.11),MapDef.PLAY_ZOOM)
+	for i in 12:lens.advance(.15)
 	navigator.app={"effects":[],"layer":{"position":Vector2.ZERO},"lesson":""}
 	for z in [.90,1.,1.15]:
 		var board:=Rect2(0,83*z,1280,720-158*z)
@@ -162,6 +193,7 @@ func _initialize():
 		MapDef.pitch=pitch
 		_position(map)
 		_tracking(map)
+		_west_gate(map)
 		_edge_calls(map)
 	MapDef.pitch=MapDef.PITCH
 	print("Tide signs: %d checks, %d failed"%[checks,failed])
