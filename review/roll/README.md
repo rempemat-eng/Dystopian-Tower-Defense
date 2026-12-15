@@ -37,3 +37,13 @@ These are findings from [24 scripted shifts and eight additional Drought substit
 The Bowser now waits on a worn spur connected to the lane. The background rider that disappeared behind the front cab has gone and the tyres meet the asphalt. This title capture predates the Glider roof revision.
 
 [Previous source and art at a8c5ad2](https://github.com/rempemat-eng/Dystopian-Tower-Defense/tree/archive/pre-fleet-a8c5ad2) remain available. Existing saves keep the same job IDs. No profile reset or expansion unlock is required.
+
+## Verification
+
+[103 suites · 45,183 checks](Checks.csv) passed across the rollout. I ran the default suite list from `test/check.sh` in batches with the Linux Godot 4.7.2 release template and repeated affected checks after corrections. The CSV counts each suite once. The headless audio fixture now waits for the dummy mixer to free its handles after the immediate mute checks. Three verbose editor runs and one template run closed without the earlier shutdown warning. No audio timing in the game changed.
+
+The two new replay tables cover 32 shifts and 312 waves, including four matched Standard pairs and eight Drought substitutions. Those are separate from the normal regression suite. The optional exhaustive difficulty, van and Overtime matrices were not repeated.
+
+The macOS build uses the game, art and settings at [d595483](https://github.com/rempemat-eng/Dystopian-Tower-Defense/commit/d595483). Both architectures passed the ad hoc signature check. The exporter verified Retina support, notices, pack and 90 headless frames from the exported data. All captures here used Linux Compatibility on llvmpipe. There is no physical Mac performance result or Apple notarization.
+
+**Dustline-1.4-road-macOS.zip** · SHA-256 `362c36c55ee5cdd00d8a601abc5933f5af0d4516c563453dbf931191da5c0a22`
