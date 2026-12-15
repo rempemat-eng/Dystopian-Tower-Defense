@@ -29,8 +29,8 @@
   "tilt": 35,
   "views": {
     "Fit": {
-      "Fit-Clear.png": "32bc979682f5a4b72624582b99e62b68bd1f43cf21213e55b9adf0f78775d4cc",
-      "Fit-HUD.png": "2b822f7be971d9d50d74b7105d504e976f2ba03469d381210c546e1abe9bba35",
+      "Fit-Clear.png": "b57660074e1d7a83960654f8087398ed968a7ae4c4853a1e3fe69ae741216736",
+      "Fit-HUD.png": "00519b70ff4ccc6f83a7a1e1c26632f2f7550b223a9da5bae25bd966cde673e3",
       "actors": {
         "boss 155": "C6",
         "buggy 150": "D9",
@@ -42,8 +42,8 @@
         "chain 157": "D4",
         "gang 2": "C6",
         "hauler 156": "C5",
-        "kite 160": "D7",
-        "kite 161": "D6",
+        "kite 160": "C7",
+        "kite 161": "B6",
         "mortar 5": "D13",
         "rack 6": "E13",
         "repeater 1": "D7",
@@ -58,8 +58,8 @@
       ]
     },
     "NE": {
-      "NE-Clear.png": "889e06760d70ceed18a9a34a38ae80d65ea33a5b0d6b8a23f884adfbbd66ffb5",
-      "NE-HUD.png": "a66c61b485a8c8e41c4cf0f302a18a868cb865502ee3d42f03ce8e94ec584e2d",
+      "NE-Clear.png": "3d06917b4de188e866d4973100b6e1b956edb0586dd4c6b416e90f05e9280797",
+      "NE-HUD.png": "2e55baeedd9d3027ca12461195e5b0df0db7de882f4408b99970eb4855d7e0f7",
       "actors": {
         "buggy 150": "E3",
         "buggy 151": "D1",
@@ -78,8 +78,8 @@
       ]
     },
     "NW": {
-      "NW-Clear.png": "305cbcbda525cd1085398b72c871aca43536953670a02be286975d7c137fba11",
-      "NW-HUD.png": "d28ece0cd04bddd4f541b417f527d4bafcd746f17e41388ccec1af7f7751cb10",
+      "NW-Clear.png": "27a0ec67628dc0301c42b217dd24a3abe9f6c939e3e793849d0fc24f636997bd",
+      "NW-HUD.png": "d0ca36a7f3930d3d320dc0b3860c2403b9540f3e2236a99ad79aa10f2f93229c",
       "actors": {
         "boss 155": "D9",
         "buggy 150": "E14",
@@ -90,8 +90,8 @@
         "chain 157": "D6",
         "gang 2": "C9",
         "hauler 156": "D8",
-        "kite 160": "D11",
-        "kite 161": "D9",
+        "kite 160": "B11",
+        "kite 161": "B9",
         "repeater 1": "E10"
       },
       "fit_bounds": [
@@ -102,8 +102,8 @@
       ]
     },
     "SE": {
-      "SE-Clear.png": "f9702514b585e3fc1e44000e5fcdfd6fcbca7f14f2f7864ab15cade8b48794e6",
-      "SE-HUD.png": "6b1926098e88dc7e26ddec5a151a2acceb286f0af62141b5f6df4a9579b3140c",
+      "SE-Clear.png": "c9e10ec9f9643ad8d297cbe0763a840410db1931474d24a129902ab47c817afc",
+      "SE-HUD.png": "fb432e5cfbc5e71b074b9baa6e41e1d1a9727aa52aa3c061ec7738d4db42b878",
       "actors": {
         "buggy 150": "C3",
         "buggy 151": "B1",
@@ -122,8 +122,8 @@
       ]
     },
     "SW": {
-      "SW-Clear.png": "d1875b8c944b7e802a9fef573d00c881b989e73dda3f327d2374332d341b55bc",
-      "SW-HUD.png": "12b54468c52c72855afedfd1faa91b218ec3b3332baf9f5bb40121336d2952ec",
+      "SW-Clear.png": "bf750a55a4924941c66219bd666b37062049a725daf4077208cc89ea0acb1dde",
+      "SW-HUD.png": "800fcf4ce41f5b998df2e19749801f7de16989e25ba1e75d39b4bf1221735292",
       "actors": {
         "boss 155": "B9",
         "buggy 150": "C14",
@@ -134,8 +134,7 @@
         "chain 157": "C6",
         "gang 2": "A9",
         "hauler 156": "B8",
-        "kite 160": "C11",
-        "kite 161": "C9",
+        "kite 160": "A11",
         "repeater 1": "C10"
       },
       "fit_bounds": [
