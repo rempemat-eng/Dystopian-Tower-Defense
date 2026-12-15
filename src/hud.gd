@@ -418,7 +418,10 @@ func _register(id:String,rect:Rect2) -> bool:
 	controls[id]=Rect2(start,_zone*rect.end-start)
 	return controls[id].has_point(app.cursor)
 
+var _visible_plates:Array[ArrayMesh]=[]
+
 func _draw():
+	_visible_plates.clear()
 	game = app.game
 	controls.clear()
 	if drawn_modal!=app.modal:
@@ -667,10 +670,12 @@ func _stud(x,y):
 	draw_line(Vector2(x-1,y+1),Vector2(x+2,y-1),BASE,1,true)
 
 func _enamel(r:Rect2,paint:Color,notch:int=5):
-	draw_mesh(plate_mesh(r,paint,notch),null)
+	draw_mesh(plate_mesh(r,paint,notch,_visible_plates),null)
 
-# The field guide has its own Control but shares this material cache.
-func plate_mesh(r:Rect2,paint:Color,notch:int)->ArrayMesh:
+# draw_mesh queues an RID, not a strong reference. The HUD, guide and
+# lesson each retain their own visible plates until their next repaint.
+# A cache turnover in one canvas must not erase a neighbour's buttons.
+func plate_mesh(r:Rect2,paint:Color,notch:int,visible_list:Array[ArrayMesh])->ArrayMesh:
 	# A fixed vocabulary of plate sizes, keyed by local position rather
 	# than screen coordinates. Zoom, window size and wave do not add copies.
 	var style:=(paint.to_rgba32()<<8)|notch
@@ -680,6 +685,7 @@ func plate_mesh(r:Rect2,paint:Color,notch:int)->ArrayMesh:
 	var options:Dictionary=_plates[r]
 	if not options.has(style):
 		options[style]=Plate.new().make(r,paint,notch)
+	visible_list.append(options[style])
 	return options[style]
 
 func _key(id:String,r:Rect2,paint:Color,active:=false):

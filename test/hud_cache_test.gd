@@ -55,7 +55,17 @@ func run():
 			var old:bool=app.prefs.shadows
 			app.action("shadows")
 			check((app.prefs.shadows!=old)== (tier==2) and app.rigs.sun.shadow_enabled== (tier==2 and not old),"Shadow hot path respects the preset")
+	# Force turnover with a retained canvas still on screen. Compatibility
+	# logs "mesh is null" when a queued plate resource has been dropped.
+	var on_screen:WeakRef=weakref(ui._visible_plates[0])
+	var elsewhere:Array[ArrayMesh]=[]
+	for i in ui.PLATE_LIMIT+1:
+		ui.plate_mesh(Rect2(110+i,100,45,32),ui.WELL,4,elsewhere)
+	check(ui._plates.size()<=ui.PLATE_LIMIT and on_screen.get_ref()!=null,"Live pause meshes survive cache eviction")
 	app.action("resume")
+	await refresh()
+	await refresh()
+	check(on_screen.get_ref()==null,"Release old plates when their canvas repaints")
 	app.prefs.scale=100
 	for stop in 4:
 		app.new_run(false,[stop,1,0])

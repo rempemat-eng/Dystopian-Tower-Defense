@@ -331,7 +331,10 @@ func _card(key:String):
 	draw_colored_polygon([p,p+Vector2(-13,dir*14),p+Vector2(13,dir*14)],INK)
 	draw_colored_polygon([p+Vector2(0,dir*3),p+Vector2(-8,dir*12),p+Vector2(8,dir*12)],GOLD)
 
+var _visible_plates:Array[ArrayMesh]=[]
+
 func _draw():
+	_visible_plates.clear()
 	if not step or app.modal: return
 	_focus_area=Rect2()
 	var header:=""
@@ -473,8 +476,8 @@ func _draw():
 	if Rect2(anchor,size).intersects(_focus_area):
 		anchor.x=55 if _focus_area.get_center().x>640 else 795
 	var rect:=Rect2(anchor,size)
-	draw_mesh(app.overlay.plate_mesh(rect.grow(3),INK,8),null)
-	draw_mesh(app.overlay.plate_mesh(Rect2(anchor,Vector2(422,37)),cue,6),null)
+	draw_mesh(app.overlay.plate_mesh(rect.grow(3),INK,8,_visible_plates),null)
+	draw_mesh(app.overlay.plate_mesh(Rect2(anchor,Vector2(422,37)),cue,6,_visible_plates),null)
 	draw_rect(Rect2(anchor+Vector2(3,40),Vector2(4,56)),cue)
 	draw_string(HEAD,anchor+Vector2(19,25),header,HORIZONTAL_ALIGNMENT_LEFT,-1,22,INK)
 	draw_string(BODY,anchor+Vector2(19,62),task,HORIZONTAL_ALIGNMENT_LEFT,398,19,PAPER)
@@ -492,5 +495,5 @@ func _draw():
 	draw_string(BODY,anchor+Vector2(19,87),foot,HORIZONTAL_ALIGNMENT_LEFT,-1,16,HUD.SUB)
 	if step not in ["clear","swept","banked","dry"]:
 		var skip:=skip_rect()
-		draw_mesh(app.overlay.plate_mesh(skip,PAPER if skip.has_point(app.cursor) else HUD.RUST,5),null)
+		draw_mesh(app.overlay.plate_mesh(skip,PAPER if skip.has_point(app.cursor) else HUD.RUST,5,_visible_plates),null)
 		draw_string(BODY,skip.position+Vector2(0,23),"SKIP TRAINING",HORIZONTAL_ALIGNMENT_CENTER,skip.size.x,17,INK if skip.has_point(app.cursor) else PAPER)

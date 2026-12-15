@@ -274,7 +274,7 @@ func _slab(r:Rect2,paint:Color,cut:=5):
 		Vector2(q.x,q.y-cut),Vector2(q.x-cut,q.y),Vector2(p.x+cut,q.y),Vector2(p.x,q.y-cut),Vector2(p.x,p.y+cut)],paint)
 
 func _plate(r:Rect2,paint:Color):
-	draw_mesh(app.overlay.plate_mesh(r,paint,5),null)
+	draw_mesh(app.overlay.plate_mesh(r,paint,5,_visible_plates),null)
 
 func _txt(x,y,text:String,px:int,paint:=PAPER,face:Font=TITLE,width:=-1.):
 	draw_string(face,Vector2(x,y),text,HORIZONTAL_ALIGNMENT_CENTER if width>0 else HORIZONTAL_ALIGNMENT_LEFT,width,px,paint,
@@ -300,7 +300,10 @@ func _seal(p:Vector2,r:float):
 	draw_colored_polygon([p+Vector2(0,-.60*r),p+Vector2(.50*r,.03*r),p+Vector2(-.50*r,.03*r)],HUD.CHALK)
 	draw_colored_polygon([p+Vector2(-.47*r,.14*r),p+Vector2(.47*r,.14*r),p+Vector2(.30*r,.47*r),p+Vector2(-.30*r,.47*r)],AQUA)
 
+var _visible_plates:Array[ArrayMesh]=[]
+
 func _draw():
+	_visible_plates.clear()
 	for detail in _details:detail.hide()
 	controls.clear()
 	draw_rect(Rect2(0,0,1280,720),Color("080e11ce"))
