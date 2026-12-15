@@ -441,8 +441,13 @@ func run() -> void:
 	audio.mute(false)
 	audio.play("select")
 	check(audio._players[0].playing, "Selection plays again after cooldown")
-	await create_timer(.3).timeout
-	check(not audio._players[0].playing, "One-shot playback stopped")
+	# The mixer uses real time, even when --fixed-fps advances several
+	# seconds of game time before the next audio buffer is consumed.
+	check(audio._clips.select.get_length() < .3, "Selector detent fits the feedback window")
+	var mixer_deadline := Time.get_ticks_msec() + 1000
+	while audio._players[0].playing and Time.get_ticks_msec() < mixer_deadline:
+		await process_frame
+	check(not audio._players[0].playing, "Selector did not finish on the audio clock")
 	check_score(audio)
 	check_quarry(audio)
 	check_exchange(audio)
