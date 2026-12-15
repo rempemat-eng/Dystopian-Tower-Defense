@@ -14,12 +14,12 @@ Choose **Begin at Deadwater**, place Stovepipe at the marked crossing and press 
 
 ## Campaign
 
-Play any stop on **Relief**, **Standard** or **Drought**. Under **Crews**, fill five slots on the first two stops or six on the last two. You always start with one Ratchet. To bring a later crew back to an earlier stop, clear both stops.
+Play any stop on **Relief**, **Standard** or **Drought**. Under **Crews**, fill five slots on the first two stops or six on the last two. You always start with one Ratchet at the gate. At the Pass, six local crews compete for five slots. Sign out Cloudburst to cover both flight paths even if you sell the gate post. To bring a later crew back to an earlier stop, clear both stops.
 
 | Stop | Crews introduced | Water goal | Local goal |
 |---|---|---:|---|
-| Deadwater Pass | Ratchet, Road comb, Stovepipe, Tow hook, Long sight | 10 | Save 33 wrecks |
-| Limekiln Cut | Pitch pot, Cloudburst | 11 | No leaks in waves 9 and 10 |
+| Deadwater Pass | Ratchet, Road comb, Stovepipe, Tow hook, Long sight, Cloudburst | 10 | Save 33 wrecks |
+| Limekiln Cut | Pitch pot | 11 | No leaks in waves 9 and 10 |
 | Salt Exchange | Bottle rack, Night watch | 11 | Allow at most one rebuild |
 | Low Tide Works | Standpipe | 13 | Stop every Tender |
 
