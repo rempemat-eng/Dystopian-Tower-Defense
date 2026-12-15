@@ -15,7 +15,7 @@ static func corners(span:float, line:float, safe:bool) -> MeshInstance3D:
 			for d in [Vector3.LEFT*side,Vector3.FORWARD*end]:
 				paint.line(corner-d*line,corner+d*(reach+line),line*2.14,TAR.srgb_to_linear())
 				var a:=corner+Vector3.UP*.009
-				paint.line(a-d*line*.5,a+d*reach,line*1.25,Color.WHITE if safe else SEAL)
+				paint.line(a-d*line*.5,a+d*reach,line*1.,Color.WHITE if safe else PAPER.srgb_to_linear())
 	var mark:=paint.mesh()
 	mark.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mark.material_override.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED

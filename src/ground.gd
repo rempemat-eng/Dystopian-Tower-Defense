@@ -4,7 +4,8 @@ const Survey = preload("res://src/survey.gd")
 const Map = preload("res://src/map.gd")
 const Game = preload("res://src/game.gd")
 @onready var app = get_parent()
-const ICE = Color("85d4c5")
+const REFUSED := Color("ea8058")
+const ICE = Color("90abbc")
 const GOLD = Color("eac05c")
 const FONT = preload("res://art/fonts/barlow-condensed.ttf")
 
@@ -47,7 +48,7 @@ func _draw():
 				draw_rect(Rect2(pos,Vector2(152,23)),Color("242d2d"))
 				draw_string(FONT,pos+Vector2(0,17),"VALVE   /   %s m    •    %s s"%[game.spill_radius(true),game.spill_seconds(true)],HORIZONTAL_ALIGNMENT_CENTER,152,16,ICE)
 			else:
-				_range(app.cursor-position,game.spill_radius(false),ICE if game.map.spill_site(point) else Color("ff4b48"),false)
+				_range(app.cursor-position,game.spill_radius(false),ICE if game.map.spill_site(point) else REFUSED,false)
 		return
 	if not app.dragging and app.wreck_at(app.cursor): return
 	var tower:Dictionary = game.tower_at(app.selected)
@@ -55,7 +56,7 @@ func _draw():
 		var pos:Vector2 = game.rules.snap(game.map,Map.ground(app.cursor-position))
 		var spec:Dictionary=game.tower_spec(app.chosen)
 		var valid:bool = game.legal_site(pos,app.chosen)
-		_range(Map.screen(pos),spec.range,ICE if valid else Color("ff4b48"),not spec.get("through",app.chosen=="mortar"),app.chosen=="mortar")
+		_range(Map.screen(pos),spec.range,Survey.PAPER if valid else REFUSED,not spec.get("through",app.chosen=="mortar"),app.chosen=="mortar")
 		if valid and app.chosen=="comb":
 			_strip(Map.screen(pos), game.comb_site(pos,spec.range))
 	elif tower:
@@ -65,7 +66,7 @@ func _draw():
 			var branch:int = tower.branch if tower.level==2 else int(hover=="alternate")
 			radius = game.tower_stats(tower.type,tower.level+1,branch).range
 		var center:=Map.screen(Vector2(tower.x,tower.z))
-		_range(center,radius,ICE,tower.type not in ["mortar","flak"],tower.type=="mortar",false)
+		_range(center,radius,Survey.PAPER,tower.type not in ["mortar","flak"],tower.type=="mortar",false)
 
 		if tower.type=="comb" and tower.strip:
 			_strip(center,tower.strip)
@@ -75,8 +76,11 @@ func _strip(site:Vector2,mark:Dictionary):
 	var p:=Map.actor(mark)
 	var across:Vector2=Vector2.from_angle(mark.angle).orthogonal()*Map.pixels()*mark.width
 	var cap:=Vector2.from_angle(mark.angle)*4.
-	var ink:=Color.WHITE if app.prefs.colorblind else Survey.SEAL
-	Survey.boundary(self,PackedVector2Array([site,p]),ink,app.prefs.colorblind)
+	var ink:=Color.WHITE if app.prefs.colorblind else Survey.PAPER
+	if app.chosen=="comb":
+		var near:=p+across if p.distance_squared_to(site+across)<p.distance_squared_to(site-across) else p-across
+		Survey.boundary(self,PackedVector2Array([site,near]),ink,app.prefs.colorblind)
+		Survey.boundary(self,PackedVector2Array([p+across,p-across]),ink,app.prefs.colorblind)
 	for d in [-1,1]:
 		var tip:Vector2=p+d*across
 		draw_line(tip-cap,tip+cap,Survey.TAR,3.8,true)
@@ -84,8 +88,8 @@ func _strip(site:Vector2,mark:Dictionary):
 
 func _range(p:Vector2,radius:float,c:Color,clip:bool,lob:=false,placement:=true):
 	var safe:bool=app.prefs.colorblind
-	var invalid:=c==Color("ff4b48")
-	if safe: c=Color("ffb536") if invalid else Color("92f8ff")
+	var invalid:=c==REFUSED
+	if safe: c=Color("ffb536") if invalid else Color.WHITE
 	var origin:=Map.ground(p)
 	var points:=PackedVector2Array()
 	var blocked:=false

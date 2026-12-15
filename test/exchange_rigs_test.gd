@@ -75,6 +75,11 @@ func _signals():
 		rigs.set_view(zoom,Vector2.ZERO)
 		rigs.sync(g,1.)
 		check(parked.is_equal_approx(mat.global_transform),"Camera never pulls mat off road")
+		var mouth:Vector3=unit.head.get_parent().global_transform*(rigs.depot.MOUTH*unit.head.get_meta("assembly").size)
+		check(unit.lead.visible and unit.lead.top_level and mouth.is_equal_approx(unit.lead.global_position),"Splice remains on the crew reel")
+		var end:Vector3=unit.lead.global_transform*Vector3.BACK
+		var local:=mat.to_local(end)
+		check(absf(local.x)<.001 and is_equal_approx(absf(local.z),.95),"Return reaches the road clamp at every zoom")
 	var lane:=Vector2.from_angle(tower.strip.angle)
 	var edge:=mat.basis.z
 	check(absf(lane.dot(Vector2(edge.x,edge.z)))<.0001,"Strip is across its lane")
@@ -91,7 +96,7 @@ func _signals():
 	tower.retracted=true
 	tower.deploy=0.
 	rigs.sync(g,1.27)
-	check(not mat.visible,"Submerged strip is stowed")
+	check(not mat.visible and not unit.lead.visible,"Submerged strip and lead are stowed")
 	g.sell(tower.id)
 	rigs.sync(g,1.4)
 	check(not rigs.instances.has(-tower.id),"Selling removes the road mark with its parent")

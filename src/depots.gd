@@ -80,6 +80,7 @@ static func detail(part: MeshInstance3D,close:bool):
 # One shared deck per number of surviving paint sections. An incident
 # removes a chalk band rather than adding a number plate above traffic.
 var _mats:={}
+var _link:Mesh
 func strip(count:int,left:int)->ArrayMesh:
 	var key:=count*10+left
 	if _mats.has(key):return _mats[key]
@@ -90,17 +91,24 @@ func strip(count:int,left:int)->ArrayMesh:
 	for i in count:
 		var z:float=-1.+step*(.5+i)
 		var tint:=Color("e4ac48").srgb_to_linear() if i<left else worn
-		p.box(Vector3(0,0,z),Vector3(.232,.024,step-.012),rubber)
+		p.box(Vector3(0,0,z),Vector3(.292,.032,step-.012),rubber)
 		for side in [-1.,1.]:
-			p.box(Vector3(side*.089,.025,z),Vector3(.046,.008,step-.028),tint)
+			p.box(Vector3(side*.113,.033,z),Vector3(.047,.009,step-.028),tint)
 		if i<left:
 			for j in 2:
-				var center:=Vector3(0,.031,z+step*(.25-.5*j))
+				var center:=Vector3(0,.036,z+step*(.25-.5*j))
 				var r:=Vector3(.063,0,0)
 				var f:=Vector3(0,0,.04)
-				var tip:=center+Vector3(0,.083,.013)
+				var tip:=center+Vector3(-.015,.113,.013)
 				p.triangle(center-r,tip,center+f,Color(.69,.62,.51))
 				p.triangle(center+f,tip,center+r,Color(.3,.25,.22))
+				p.triangle(center+r,tip,center-f,Color(.24,.18,.13))
+				p.triangle(center-f,tip,center-r,Color(.51,.45,.38))
+	# End clamps remain at both ends, even when a crew spends the last section.
+	for side in [-1.,1.]:
+		p.box(Vector3(0,.043,side*.947),Vector3(.332,.026,.098),worn)
+		for edge in [-1.,1.]:
+			p.box(Vector3(.125*edge,.069,side*.947),Vector3(.04,.009,.052),Color(.53,.45,.34))
 	var part:=p.mesh(true)
 	_mats[key]=part.mesh
 	part.free()
@@ -115,6 +123,38 @@ func mat_instance(parent:Node3D)->MeshInstance3D:
 	mat.top_level=true
 	mat.hide()
 	return mat
+
+# A short double webbing splice belongs to the verge crew. It follows the
+# edge of the actual mat, even as the game camera changes the deck's scale.
+const MOUTH:=Vector3(1.72,.135,.645)
+func lead_instance(parent:Node3D)->MeshInstance3D:
+	if not _link:
+		var p:=Props.new()
+		var rubber:=Color("211f1c").srgb_to_linear()
+		var tape:=Color("ad8750").srgb_to_linear()
+		for side in [-1.,1.]:
+			var x:float=side*.042
+			p.box(Vector3(x,0,.5),Vector3(.066,.025,1.),rubber)
+			p.box(Vector3(x,.024,.5),Vector3(.026,.004,.99),tape)
+		for mark in [.05,.942]:
+			p.box(Vector3(0,.029,mark),Vector3(.164,.011,.06),Color(.38,.32,.25))
+		var model:=p.mesh(true)
+		_link=model.mesh
+		model.free()
+	var cable:=mat_instance(parent)
+	cable.name="Return"
+	cable.mesh=_link
+	return cable
+
+static func splice(cable:MeshInstance3D,seat:Node3D,unit:float,clamp_at:Vector3):
+	var mouth:=seat.global_transform*(MOUTH*unit)
+	var run:=clamp_at-mouth
+	var right:=Vector3.UP.cross(run)
+	if right.length_squared()<.000001:
+		cable.hide()
+		return
+	right=right.normalized()
+	cable.global_transform=Transform3D(Basis(right,run.cross(right).normalized(),run),mouth)
 
 # Graphic attachment points are measured in the same unscaled local
 # coordinates as the mesh source. The game handles camera magnification.

@@ -73,6 +73,7 @@ class Rig extends Node3D:
 	var fan:Kiln.Fan
 	var mate:MeshInstance3D
 	var mat:MeshInstance3D
+	var lead:MeshInstance3D
 	var detailed:=true
 	var mate_seat:=Vector3.ZERO
 	var flatbed:Exchange.Flatbed
@@ -206,8 +207,10 @@ func _ready():
 	finish.surface(pass_world)
 	for mat in [red,green]:
 		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		mat.albedo_color = Color("ff5547ae") if mat==red else Color("57ffdfbc")
+		mat.vertex_color_use_as_albedo=true
+		mat.roughness=.87
+		mat.cull_mode=BaseMaterial3D.CULL_DISABLED
+		mat.albedo_color = Color("f5946ead") if mat==red else Color("f3e0cbe0")
 	# Share eight short impact flashes across all rigs.
 	# The first entry clears the overlay entirely between impacts.
 	_flashes.append(null)
@@ -492,6 +495,7 @@ func _reel(rig:Rig,t:Dictionary,age:float):
 	var crossing:Dictionary=t.get("strip",{})
 	var active:bool=not crossing.is_empty() and t.get("deploy",0.)>.001 and age>.1
 	rig.mat.visible=active
+	rig.lead.visible=active
 	if not active:
 		rig.head.rotation.z=0.
 		return
@@ -508,7 +512,11 @@ func _reel(rig:Rig,t:Dictionary,age:float):
 	rig.mat.rotation.y=-bearing
 	rig.mat.scale.z=width*extension
 	rig.head.rotation.z=extension*TAU
-	rig.head.get_parent().rotation.y=-toe.angle_to_point(center)
+	var deck:Node3D=rig.head.get_parent()
+	deck.rotation.y=-toe.angle_to_point(center)
+	var fasten:=center+direction*width*(1.-.05*extension)
+	var anchor:=Vector3(fasten.x,rig.mat.position.y+.043,fasten.y)
+	depot.splice(rig.lead,deck,rig.head.get_meta("assembly").size,anchor)
 
 func _attach(key: int, model: String, branch:=-1) -> Rig:
 	var rig := Rig.new()
@@ -556,7 +564,9 @@ func _tower(game: Game, t: Dictionary, time: float, dt: float) -> void:
 		rig.seat = rig.head.position
 		if t.type=="repeater" and t.level>1 and t.branch==0:
 			rig.drum=rig.head.get_node("Drum")
-		if t.type=="comb":rig.mat=depot.mat_instance(rig)
+		if t.type=="comb":
+			rig.mat=depot.mat_instance(rig)
+			rig.lead=depot.lead_instance(rig)
 		elif t.type!="winch":rig.head.rotation.y = starting_angle
 	_detail(rig)
 	rig.seen = _frame
