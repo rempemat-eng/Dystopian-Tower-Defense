@@ -1156,7 +1156,7 @@ func _lime():
 				_brace(left,right,.026,ZINC)
 			1:
 				# A sheet rolls up at one side, tied across the lime.
-				_roll(Vector3(.54,.496,.369*s),Vector3(1,.076,0).normalized(),.061,1.075,CLAY)
+				_roll(Vector3(.582,.496,.369*s),Vector3(1,.076,0).normalized(),.061,.989,CLAY)
 				for x:float in [.183,.764]:
 					var a:=Vector3(x,.643,.019*s)
 					var b:=Vector3(x,.547,.416*s)
@@ -1341,7 +1341,9 @@ func _crib():
 		_chain(Vector3(.104,.615,.62),Vector3(.953,.668,.613),-Y*.252,.023)
 	else:
 		for i in 4:
-			var a:=Vector3(.037+.306*i,.563+.029*i,.571)
+			# Keep the last canvas bow clear of a following cab even
+			# at full tip with the chassis rocking backwards.
+			var a:=Vector3(.159+.265*i,.563+.029*i,.571)
 			var c:=a+Vector3(-.033,.182,-.491)
 			var opposite:=a-Z*1.127
 			_brace(a-Y*.143,a,.021,OXIDE)
@@ -1349,7 +1351,7 @@ func _crib():
 			_brace(c,opposite,.017,ZINC)
 			_brace(opposite,opposite-Y*.139,.022,OXIDE)
 			if i<3:
-				var arm:=X*.313+Y*(.057 if i==0 else .018)
+				var arm:=X*.272+Y*(.057 if i==0 else .018)
 				p.quad(a,c,c+arm,a+arm,TIN if i==2 else SLATE)
 				p.quad(c,opposite,opposite+arm,c+arm,SAGE)
 				p.quad(a,a+arm,a+arm-Y*.206,a-Y*.136,CLOTH if i==0 else SLATE)

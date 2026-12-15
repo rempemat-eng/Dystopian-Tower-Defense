@@ -162,10 +162,10 @@ func _jam_limits():
 						check(absf(angle_difference(steer.front.rotation.z,-distance/steer.radius))<.001,title+" front wheel speed")
 					if steer.rear_radius>0.:
 						check(absf(angle_difference(steer.rear.rotation.z,-distance/steer.rear_radius))<.001,title+" rear wheel speed")
-				# Body kick at crawl is .021 rad, surge or shot impacts
-				# are transient. The parent scale stays 1 along the road.
+				# Body pitch at crawl reaches .021 rad plus the damped
+				# weight transfer on braking or pulling forward.
 				for zoom:float in [1.,Surveyor.PLAY_ZOOM,Surveyor.MAX_ZOOM]:
-					var orientation:=Basis.from_euler(Vector3(.034,0.,.021 if state else -.021))
+					var orientation:=Basis.from_euler(Vector3(.034,0.,.041 if state else -.058))
 					var size:=Vector3(1.,Rigs.Map.vehicle_height(zoom),1.+.05*Rigs.Map.fit_boost(zoom))
 					var extents:=_sweep(vehicle,Transform3D(orientation.scaled_local(size),Vector3.ZERO))
 					closed=closed.max(extents)

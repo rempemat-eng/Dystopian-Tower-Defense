@@ -31,4 +31,4 @@ Jobs 10–14 are proposals only. The register has **36 field conversions and 18 
 
 ### Road clearance
 
-The production fit shortens overhanging bumpers, the Glider tail brace and the Tender's push knees. On the two Buggy rebuilds the drum and cask moved away from the rising brake board. The wheels and cab seats keep their chainage. The shortest straight queue gap in the articulated envelope check is 44 mm. Steering, motion and tow tests still use the original road widths and gameplay spacing.
+The production fit shortens overhanging bumpers, the Glider tail brace and the Tender's push knees. On the two Buggy rebuilds the drum and cask moved away from the rising brake board. The wheels and cab seats keep their chainage. The shortest straight queue gap in the articulated envelope check is 68 mm including the tipped chalk canopy and braking dive. Steering, motion and tow tests still use the original road widths and gameplay spacing.
