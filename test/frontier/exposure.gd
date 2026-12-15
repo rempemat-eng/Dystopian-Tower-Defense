@@ -7,6 +7,7 @@ const WINDOWS:={"Fit":Vector2(.5,.5),"NW":Vector2.ZERO,"NE":Vector2.RIGHT,"SW":V
 const FRAME:=Vector2(1280,720)
 var order
 var rope:bool
+var regional:bool
 var branch:int
 var seconds:=0.
 var shots:={}
@@ -15,6 +16,7 @@ var job:=""
 
 func _init(site:String,index:int):
 	rope=site=="canal"
+	regional=site in ["dock","thaw"]
 	branch=index
 	var script=load("res://test/frontier/"+site+("/orders.gd" if rope else "/order.gd"))
 	order=script.new(index,true) if rope else script
@@ -29,15 +31,21 @@ func window(g,tick:int):
 	for cab in g.enemies:
 		if abs(cab.x)>26. or cab.type=="kite":continue
 		n+=1
-		if cab.get("machine","")=="dredger" or cab.type=="press":special=true
+		if cab.get("machine","")=="dredger" or cab.type in ["press","shop","boiler"]:special=true
 		var index:int
-		if rope:
+		if regional:index=order.section(g,cab)
+		elif rope:
 			index=0 if cab.distance<g.map.traffic.near-3 else (2 if cab.distance>g.map.traffic.far+3 else 1)
 		else:index=2 if cab.distance>=g.map.merge else cab.grade
 		counts[index]+=1
 		outside=maxf(outside,cab.x)
 	var coverage:int=3-counts.count(0)
 	var score:float=coverage*10000+min(9,n)*60+min(2,counts[2])*90+min(2,counts[1])*40+int(special)*120+shots.size()*8+outside*2+g.wave
+	if regional:
+		if g.wave!=10 or not special or coverage!=3 or n<8:return
+		for e in g.enemies:
+			if e.type=="shop" and e.get("height",0.)>.01:score+=155.
+			if e.type=="boiler" and e.get("valve",0.)>0:score+=155.
 	if not best or score>best.score:
 		best={"map":g.map.id,"order":job,"branch":branch,"wave":g.wave,"tick":tick,"seconds":tick/60.,"shooters":shots.keys(),"score":score,"occupied":counts,"road_users":n,"heavy":special,"water":g.water,"scrap":g.scrap}
 
@@ -79,7 +87,7 @@ static func cell(p:Vector2)->String:
 func capture(player,at:int,wave:int)->bool:
 	var g=player.g
 	if not drive(g,at,wave,player):return false
-	var details={"simulation":best,"size":[1920,1080],"play":Surveyor.PLAY_ZOOM,"tilt":35,"views":{}}
+	var details={"simulation":best,"size":[1920,1080],"play":Surveyor.PLAY_ZOOM,"tilt":roundi(-rad_to_deg(player.rigs.stage_camera.rotation.x)),"views":{}}
 	for view in WINDOWS:
 		var cam=player.lens
 		if view=="Fit":cam.reset()

@@ -1,4 +1,4 @@
-"""Verify the two isolated stops' native cameras without decoding or editing pixels."""
+"""Verify the isolated stops' native cameras without decoding or editing pixels."""
 import argparse
 import json
 from pathlib import Path
@@ -13,7 +13,7 @@ def verify(directory):
     meta = json.loads((directory / "Frame.json").read_text(), object_pairs_hook=unique_keys)
     state, views = meta["simulation"], meta["views"]
     site = state["map"]
-    require(site in {"canal", "mill"} and site == directory.name, "Wrong map")
+    require(site in {"canal", "mill", "dock", "thaw"} and site == directory.name, "Wrong map")
     require(meta["size"] == list(SIZE) and meta["play"] == PLAY and meta["tilt"] == 35, "Wrong lens")
     require(set(views) == set(VIEWS), "Missing pan")
     require(state["road_users"] >= 8 and min(state["occupied"]) > 0 and state["shooters"], "Quiet dispatch")
