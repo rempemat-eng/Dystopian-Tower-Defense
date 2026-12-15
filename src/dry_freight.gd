@@ -16,7 +16,11 @@ static func apply(g):
 	g.dry_orders=true
 	g.convoy.z=BREAKER.duplicate()
 	if g.map.id!="limekiln":g.convoy.o=CHIEF.duplicate()
-	if g.map.id=="dock":g.convoy.D=DRAW.duplicate()
+	if g.map.id=="dock":
+		# The workshop has its own code. Remove the unissued Pass boss,
+		# or the manifest counts the train under both X and D.
+		g.convoy.erase("X")
+		g.convoy.D=DRAW.duplicate()
 
 # The Breaker shares the Pass's one-second buffer and combines with
 # ordinary rear-gap checks. An extra metre is spent over a third of a

@@ -25,6 +25,7 @@ func empty_dock(mode:=1)->Game:
 func train():
 	var g:=empty_dock(2)
 	check(g.convoy.w.name=="Floating workshop" and g.waves[9].formation.contains("w"),"The tenth dispatch still has its own machine")
+	check(g.convoy.values().filter(func(e):return e.type=="boss").size()==1 and g.convoy.D.machine=="draw","Exactly one stamp for Last Draw")
 	var cab:=g._make_enemy(g.convoy.D,340,1)
 	check(g.remaining==1 and g.tractor.id==cab.id and g.coupling.grade==1 and not cab.has("drought_line"),"Only the tractor counts as a live arrival")
 	check(g.sightings.has("v:draw") and g.coupling.hp==145,"Vehicle record and per-trailer health")

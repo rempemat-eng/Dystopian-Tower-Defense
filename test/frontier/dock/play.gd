@@ -34,6 +34,12 @@ func instructions(game:Game)->String:
 		return "Truck held. An open sling takes 2 diesel instead of 4. Watch the shore road." if cab.type=="sling" else "Truck held. The shore road stays open."
 	if game.wave==1 and game.rules.last_call==1:
 		return "The brake resets next wave. Cover the bend where the two roads meet."
+	if game.wave==9 and game.convoy.has("D"):
+		if game.tractor:
+			if not game.tractor.tanks:return "Both tanks are off. Stop the cab before it takes 4 diesel."
+			return "Last Draw takes %d diesel. Hit the rear tank to save 8 or stop the cab."%game.tractor.damage
+		if game._cursor<=game.dispatch().formation.find("D"):
+			return "Last Draw takes 4 diesel plus 8 per trailer. Cut the rear tank or stop the cab."
 	if game.wave==10 and (game.rules.canceled or game.rules.fitted):
 		for cab_ in game.enemies:
 			if cab_.type=="shop":
