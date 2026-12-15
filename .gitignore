@@ -16,3 +16,6 @@ Thumbs.db
 *.log
 *.tmp
 *.blend[0-9]
+
+# Offline comparison scripts
+__pycache__/
