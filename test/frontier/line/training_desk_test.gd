@@ -1,0 +1,98 @@
+extends SceneTree
+## Exercise the actual view, controls, slot ordering and storage calls.
+const Desk=preload("res://test/frontier/line/training_desk.gd")
+const Book=preload("res://test/frontier/line/book.gd")
+var desk:=Desk.new()
+var record:=Book.new(false)
+var checks:=0
+var failed:=0
+var returned:=0
+func check(ok:bool,why:String):
+	checks+=1
+	if not ok:
+		push_error(why)
+		failed+=1
+
+func key(code:int,hold:=false):
+	var press:=InputEventKey.new()
+	press.keycode=code
+	press.pressed=true
+	press.echo=hold
+	desk._input(press)
+
+func click(id:String,release:=""):
+	if not desk.controls.has(id):
+		check(false,"Missing "+id)
+		return
+	var event:=InputEventMouseButton.new()
+	event.position=desk.controls[id].get_center()
+	event.button_index=MOUSE_BUTTON_LEFT
+	event.pressed=true
+	desk._input(event)
+	event.pressed=false
+	if release and desk.controls.has(release):event.position=desk.controls[release].get_center()
+	desk._input(event)
+
+func _initialize():call_deferred("_test")
+
+func _test():
+	root.add_child(desk)
+	desk.closed.connect(func():returned+=1)
+	key(KEY_R)
+	check(not desk.visible and not desk.refunding,"Dormant until opened")
+	desk.open(record)
+	for i in 2:await process_frame
+	check(desk.controls.size()>=27 and desk.index.size()==19,"Full register")
+	click("crew/grit")
+	key(KEY_ENTER)
+	check(desk.job=="grit" and not record.ranks and not record.unlocked("grit"),"Inspect a locked tree")
+	key(KEY_DOWN)
+	key(KEY_ENTER)
+	check(desk.job=="repeater" and not record.ranks,"Cannot overspend opening book")
+	for i in 8:
+		record.results[Book.IDS[i]]={}
+		for mode in 3:record.results[Book.IDS[i]][Book.MODES[mode]]=Vector2i(3,15)
+	var initial:=record.balance()
+	for job in desk.index:
+		desk._select(job)
+		for j in 2:await process_frame
+		check(not desk.overflow and desk.controls.size()>=27,"All six skill texts on "+job)
+		click("node/1")
+		key(KEY_ENTER)
+		check(not record.ranks.has(job),"No skipped prerequisite")
+		click("node/0","node/3")
+		check(desk.focus==1,"No choice on a drag release")
+		for node in 6:
+			key(KEY_1+node)
+			key(KEY_ENTER,true)
+			check(node not in record.ranks.get(job,[]),"No key-repeat spending")
+			var then:=record.balance()
+			key(KEY_ENTER)
+			check(then-record.balance()==record.cost(node) and desk._fitted()==node,"Sign and fit "+job)
+			key(KEY_ENTER)
+			check(then-record.balance()==record.cost(node),"No duplicate charge")
+		var bank:=record.balance()
+		key(KEY_0)
+		key(KEY_ENTER)
+		check(not record.active.has(job) and record.balance()==bank,"Restore Factory free")
+		for node in [0,5,1,3,2,4]:
+			key(KEY_1+node)
+			key(KEY_ENTER)
+			check(desk._fitted()==node and record.balance()==bank,"Refit free "+job)
+	key(KEY_R)
+	for i in 2:await process_frame
+	check(desk.refunding and desk.controls.size()==2,"Confirmation owns input")
+	var prior:=record.balance()
+	key(KEY_ENTER)
+	key(KEY_1)
+	key(KEY_ESCAPE)
+	check(not desk.refunding and record.balance()==prior and desk.focus==4 and not returned,"Escape leaves skills intact")
+	key(KEY_R)
+	for i in 2:await process_frame
+	click("refund")
+	check(not record.active and not record.ranks and record.balance()==initial and not desk.refunding,"Refund every crew")
+	key(KEY_ESCAPE)
+	key(KEY_ESCAPE)
+	check(returned==1 and not desk.visible,"Close exactly once")
+	print("Training desk: %d checks, %d failed"%[checks,failed])
+	quit(int(failed>0))
