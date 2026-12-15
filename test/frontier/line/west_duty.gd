@@ -1,0 +1,86 @@
+extends RefCounted
+## Dispatch amendments for the first four stops on the linked route.
+## Cards without a change keep their full original order. In particular
+## waves one and two of the Pass share both openings with the lesson.
+##
+## b Runner, r Buggy, h Bowser, s Picker, k Glider, c Auger, z Breaker,
+## t local tipper or Tender, d flatbed, o Road boss, n Pontoon van.
+## Capitals on the Cut descend the upper grade. X is the local machine.
+
+const PASS:={
+	# The early watch has four crews, all for ground traffic. First
+	# tighten a train on the crossing, then send the bikes round it.
+	4:["Late brakes","rrbbsb bbbhrr rbbhsb rrbbbs hrbbsb rrbbhr bbsrrrbb"],
+	5:["Double draw","bhrbrsb rrhbbbr bbrsbbb hrbrbss bbbbhrb rrrbbrr bbbsbbbr"],
+	6:["Shoulder run","bbbbbb rbrhbbb hbbbsbb bbrbbbr hbbbrrb rrhbsrr bbrbbrr brbbrbbb"],
+	# Back-to-back recovery cabs test a hand pickup and a reel. Paired
+	# tankers on the next shift leave a much shorter collection window.
+	7:["Second hook","hbssrrb bbhrbsb rrbbbhb hbrrssb rbbbrrr bhbssrb hrrbbbr rbbrrbs"],
+	8:["Tanker yard","hhsrrrb rrrbhrsb brrbbrr rrbrsbr hbrrbrs bbsrhhr rbrhsrr rrrbrrsb"],
+	9:["Blind return","bbbbhrr brrbrhb hrbsbbrr brsbhrb rrrbbbs brhbsrb rbbrbss rbrhhbrb"],
+	10:["The toll road","hhsbrrb rrbbrss brrbhhb hrbrrrb hhrbrbbb rbsrXrrh bbrbrssr hhbbrshrrb"]
+}
+const CUT:={
+	# The buffer follows the slowing pickups. Control which train
+	# catches the other at the scales by choosing a fan bearing.
+	3:["Buffer stop","HBrzsb thrzbb rTrBHB hrSzbb TBrbbz hrbsRZ"],
+	5:["Runaway grade","bBBzbbr thBBbR hTbrbBR rbbbsZb TBrZBBb rHBbsrr bbtbHBb RbKkbZb"],
+	7:["Scale queue","HhTrrbc CrzrbcB HcrRbTB ccrBtzb bbrrhZB rthbrCB CrbRRzb hRctbrs"],
+	9:["Night freight","brTHBcbr KkRbrct TCHbrzzr cBrkkrb rbThBrbb rCBtcZrb brbrrbC cTrhbrzb"],
+	10:["Last firing","TchrbrB rrhTBbc KkbRRTbb HRbrcBrc crHBhbrb bthXBrbr crTHrkkbb hTTrhhrc"]
+}
+const SALT:={
+	# A black car leads a rail-buffer escort. The flatbed competes
+	# for wrecks when the same pair returns after the siding.
+	5:["Priority crossing","bbbbrz hrbbsrb rrbbhdb bbrozrr hbbdsrb bbrbrzb rbbrbbb bbrrboz"],
+	7:["Short blocks","brhdrb bccrcb rbrrrdb bcrczb rbcozb brbhdr brrrhdb ccrozbr"],
+	9:["Empty return","hbrdczb drbbrdb bcccbrbr rbhdrzb brozbrb ccbrrzb hbrbrdzb rbbozdb"],
+	10:["No free track","rrbbrdb bcchdrb kbbrkkbc brrcrcb bbhdcrdr rbhXrbc rdbrkbrc cccckkkkkbbbbcrr"]
+}
+const COAST:={
+	# Show the new float gear alongside a Tender before a long
+	# queue. The next crossing puts them on opposite sides of a spill.
+	2:["Side floats","hrtt nrbb hrtbb rbbrt hbbnr brrbt brrhbt"],
+	5:["Silt trap","crrttb hbscrb rcnhbr bcrrbt bbrbbct trbsct rrcbbn bhrbtr"],
+	6:["Shore leave","hbbbrt bbrbbb htrrbzb rbboztt bbbrrbs bbrthrb bbbrhbt brbbozr"],
+	8:["No moorings","bcchtrb trtbnrt kkktrbk ccrtbct rbhtbbt hrtbccr ckbkrrb hrbrtnb"],
+	10:["The last gate","brhbbtr bkktkkb tbbrnrt brrbbtr rrbhbbt hXtrrtt bkbrtkb ttrknbtb ttrtbbrbrt"]
+}
+
+static func apply(g):
+	if g.map.id not in ["deadwater","limekiln","salt","coast"] or g.waves.size()!=10:return
+	var amendments:Dictionary=[PASS,CUT,SALT,COAST][g.stop]
+	var first:int=amendments.keys()[0]
+	if g.waves[first-1].name==amendments[first][0]:return
+	# Keep the original route data intact. Its own difficulty settings
+	# (including Relief's taper) have already adjusted each wave scale.
+	g.waves=g.waves.duplicate(true)
+	g.convoy=g.convoy.duplicate(true)
+	for number in amendments:
+		var order:Array=amendments[number]
+		var row:Dictionary=g.waves[number-1]
+		row.name=order[0]
+		row.formation=order[1]
+		if g.stop==1:
+			row.formation=""
+			row.grades=""
+			for code in order[1]:
+				row.formation+="X" if code=="X" else code.to_lower()
+				row.grades+=" " if code==" " else ("0" if code==code.to_upper() or code=="k" else "1")
+		# Only the replaced formation loses the original Drought escort.
+		# Restore that escort once with its own grade and convoy spacing.
+		if g.mode==2 and "h" in row.formation:
+			g.map.traffic.reinforce(row,row.formation.find("h"))
+	if g.stop==0:
+		# Road groups follow the crossing twice. Longer breathing room
+		# between the late trains keeps their return trips distinct.
+		for i in range(3,10):
+			g.waves[i].gap+=.53
+			g.waves[i].scale*=1.+.08*maxi(0,i-5)
+		# The last escort must put a timely claim on the crossing.
+		# The final machine keeps its original timing and water draw.
+		g.waves[8].scale*=1.20
+	elif g.stop==3:
+		# Floating vans split fire at the flood gates. Give the local
+		# watch a window to stop the tug after the last van emerges.
+		g.convoy.X.hp=513
