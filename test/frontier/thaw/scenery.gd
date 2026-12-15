@@ -501,12 +501,23 @@ func _chimney(b:B,base:Vector3,h:float,r:float):
 		b.pipe(at,at+Y*h*.059,r*(1.021-.36*f),PALE if step>8 and step%2 else SOOT,22,r*(1.-.36*f))
 	b.pipe(base+Y*(h-.106),base+Y*h,.77*r,TAR,24)
 	b.pipe(base+Y*h,base+Y*(h+.019),.61*r,BLACK,22)
-	var toe:=base+Z*(r+.046)
-	var head:=base+Z*(r*.64+.046)+Y*(h-.286)
-	for s:float in [-1.,1.]:b.pipe(toe+X*.151*s,head+X*.151*s,.021,DARK,6)
-	for i in floori(h/.176):
-		var at:=toe.lerp(head,i*.176/h)
-		b.pipe(at-X*.15,at+X*.15,.018,EDGE,6)
+	# The flue tapers. Follow its pitch, with four pairs of welded
+	# saddles landing on the shell behind the uprights.
+	var toe:=base+Y*.318+Z*(r+.058)
+	var head:=base+Y*(h-.236)+Z*(r*.64+.051)
+	for s:float in [-1.,1.]:
+		var edge:=X*.135*s
+		b.pipe(toe+edge,head+edge,.018,DARK,7)
+		for y:float in [.44,h*.371,h*.648,h-.293]:
+			var brace:=toe.lerp(head,(y-.318)/(h-.554))+edge
+			var shell:=r*(1.-.36*y/h)
+			var foot:=base+Y*y+edge+Z*(sqrt(shell*shell-.135*.135)-.021)
+			b.pipe(foot,foot+Z*.043,.028,DARK,6)
+			b.beam(foot+Z*.023,brace,.038,.024,RUST)
+	var steps:=ceili((h-.554)/.176)
+	for i in steps:
+		var at:=toe.lerp(head,(i+.5)/steps)
+		b.pipe(at-X*.135,at+X*.135,.013,EDGE,7)
 	_plume(base+Y*(h+.021),1.11,2.351,true)
 const DARK=Color("2e3135")
 
@@ -518,16 +529,8 @@ func _tank(b:B,base:Vector3,r:float,h:float,number:String):
 		b.pipe(base+Y*y,base+Y*(y+.038),r+.028,BLACK,35)
 	for j in 12:
 		var ray:=X.rotated(Y,j*TAU/12.)
-		var next:=X.rotated(Y,(j+1.)*TAU/12.)
 		var p:=base+ray*r
 		b.beam(p+Y*.191,p+Y*h,.039,.037,CAST)
-		if j!=0:b.pipe(p+Y*(h-.112),p+Y*(h+.444),.019,RUST,6)
-		for delta in [.246,.431]:
-			var rail:Vector3=base+Y*(h+delta)
-			# Leave the east side of the crown open for the service ladder.
-			var a:=rail+ray*r if j!=0 else rail+X*r-Z*.17
-			var c:=rail+next*r if j!=11 else rail+X*r+Z*.17
-			b.pipe(a,c,.017,COPPER,5)
 		if j%2==0:
 			var upper:=p+Y*h+ray*.024
 			b.triangle(upper,upper+ray.cross(Y)*.131,upper-Y*_r(.326,.972),SOOT)
@@ -545,6 +548,7 @@ func _tank(b:B,base:Vector3,r:float,h:float,number:String):
 		var fleck:=field._grain(base+dir*r,1.14)
 		var drift:=.54+.48*sin(TAU*(j-6.)/48.)+.46*fleck
 		var depth:=clampf(.716+.218*drift,.683,.942)
+		if dir.dot(X.rotated(Y,-Local.OIL_FACE))>.947:depth=minf(depth,.745)
 		var root:=base+dir*(r*.65)+Y*(h+.224)
 		var drop:=base+dir*r*depth+Y*(h+.221-(depth-.65)*.598)
 		var row:=[root,drop,drop-Y*.031]
@@ -563,16 +567,7 @@ func _tank(b:B,base:Vector3,r:float,h:float,number:String):
 		var arm:Vector3=sign_+X*.231*s
 		b.beam(arm-Z*.017,arm-Z*.138,.067,.059,CAST)
 	Local.plate(b,sign_,number,.636,.258,TAR,.139)
-	var foot:=base+X*(r+.204)
-	for side:float in [-1.,1.]:
-		var stile:=foot+Z*.17*side
-		b.pipe(stile,stile+Y*(h+.451),.018,BRICK)
-		for lift:float in [.19,h*.5,h-.068,h+.246,h+.431]:
-			var tab:=stile+Y*lift
-			b.pipe(tab,tab-X*(.204 if lift>h else .233),.019,STEEL)
-	for i in range(1,floori(h/.181)+3):
-		var step:=foot+Y*(.181*i)
-		b.pipe(step-Z*.176,step+Z*.176,.016,COPPER,7)
+	Local.tank_access(b,base,r,h,Local.OIL_FACE,.168,BRICK)
 
 func _heating(b:B):
 	# The fuel comes to the far bank through a sleeved main. Its two

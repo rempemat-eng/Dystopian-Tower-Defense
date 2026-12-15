@@ -365,25 +365,12 @@ func _tank(b:B,p:Vector3,r:float,h:float,skin:Color,code:String):
 			b.triangle(run,run+Y*.042+v.cross(Y)*.061,run+v*.008-Y*rng.randf_range(.1,.717),CLAY)
 		var tip:=o+Y*h
 		b.beam(tip,p+Y*(h+.298)+v*r*.24,.039,.037,ALLOY if i%2 else skin)
-		if i>3 and i<28:
-			var f:=tip+Y*.024
-			var end:=p+Y*(h+.024)+v.rotated(Y,TAU/31.)*r
-			b.pipe(f,f+Y*.337,.019,STEEL,6)
-			b.pipe(f+Y*.337,end+Y*.337,.018,ALLOY,6)
 	var badge:=p+Y*h*.714+Z*(r+.078)
 	for side:float in S:
 		var stud:=badge+X*.297*side
 		b.beam(stud-Z*.017,stud-Z*.163,.046,.073,STEEL)
 	Local.plate(b,badge,code,.898,.243,OX,.125)
-	for side:float in S:
-		var q:=p+X*(r+.097)+Z*.184*side
-		b.pipe(q,q+Y*(h+.361),.026,STEEL)
-		for k in 4:
-			var lug:=q+Y*h*(.051+.294*k)
-			b.pipe(lug,lug-X*.21,.017,CLAY,6)
-	for i in int(h/.222):
-		var q:=p+X*(r+.097)+Y*(i+1)*.222
-		b.beam(q-Z*.204,q+Z*.204,.035,.038,GOLD)
+	Local.tank_access(b,p,r,h,Local.DIESEL_FACE,.137,STEEL)
 	var fill:=p+Y*(h+.322)
 	b.pipe(fill,fill+Y*.35,.138,RED,13)
 	b.pipe(fill+Y*.294,fill+Y*.354,.176,STEEL,13)

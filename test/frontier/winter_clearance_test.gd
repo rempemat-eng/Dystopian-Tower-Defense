@@ -16,6 +16,7 @@ class Survey extends "res://src/fieldworks.gd":
 	var members:Array[AABB]=[]
 	var motors:Array[AABB]=[]
 	var guards:Array[AABB]=[]
+	var surface:TriangleMesh
 	var near_vertices:=PackedVector3Array()
 	var skid_vertices:=PackedVector3Array()
 	func fence(a:Vector3,end:Vector3,count:int):
@@ -143,6 +144,38 @@ func check_fenders(b:Survey):
 		var cap:=around(at+Y*.405+Z*.138,.694,.116,.661)
 		check(hits(b.tubes,cap)==0,"Short bent returns leave top of ladder clear")
 
+func tank_access(b:Survey,o:Vector3,r:float,h:float,angle:float,base:float):
+	var normal:=X.rotated(Y,-angle)
+	# Handrails are oblique. The AABB of a roof seam cuts through
+	# empty air at the gate. Sweep the actual triangles instead.
+	if not b.surface:
+		b.surface=TriangleMesh.new()
+		b.surface.create_from_faces(b.verts)
+	var sill:=o+normal*r+Y*h
+	for step:float in [.126,.191,.291,.387]:
+		for dx:float in [-.105,0.,.105]:
+			var q:=sill+normal.cross(Y)*dx+Y*step
+			var hit=b.surface.intersect_segment(q+normal*.194,q-normal*.207)
+			check(hit.is_empty(),"Ladder gate obstructed at "+str(hit))
+	for side:float in [-1.,1.]:
+		var foot:=o+Port.Local.stile(r,angle,side)
+		var radial:=(foot-o).normalized()
+		var clearance:=foot.distance_to(o)-r
+		check(clearance>.09 and clearance<.117,"Hand clearance follows tank chord")
+		check(hits(b.tubes,around(foot+Y*1.15,.045,.06,.045))>0,"Stile on the fitted chord")
+		var anchor:=around(foot+Y*base,.012,.014,.012)
+		# One of the sampled tank slabs is a revolved profile rather than
+		# a cylinder, so verify both sole shoe and upright at the joint.
+		check(hits(b.tubes,anchor)>=2,"Ladder anchored on sill")
+		for lift:float in [.335,h*.39,h*.692,h-.144]:
+			var root:=o+radial*r+Y*lift
+			var tab:=around(root+radial*.041,.024,.02,.024)
+			check(hits(b.members,tab)>0,"Radial stand-off reaches shell")
+			check(hits(b.tubes,around(root,.019,.019,.019))>0,"Seat welded to tank skin")
+		for rise:float in [.186,Port.Local.WALK_RISE]:
+			var top:=foot+Y*(h+rise)
+			check(hits(b.tubes,around(top-normal*.066,.02,.02,.02))>0,"Each handrail returns to the tank crown")
+
 func dock():
 	var map=Dock.make().map
 	var port:=Port.new(map)
@@ -150,6 +183,8 @@ func dock():
 	check_fences(b)
 	check_fenders(b)
 	check_meter(b,port.fuel,port.alarm)
+	tank_access(b,Vector3(22.28,0.,-2.14),1.734,2.957,Port.Local.DIESEL_FACE,.137)
+	tank_access(b,Vector3(23.62,0.,-10.05),1.497,2.356,Port.Local.DIESEL_FACE,.137)
 	pads(b,map)
 	for cleat:Vector3 in Port.MOORINGS:
 		var base:=around(cleat+Y*.037,.505,.105,.402)
@@ -194,11 +229,16 @@ func thaw():
 	var north:=Vector3(24.32,1.04,2.899)
 	check(hits(b.tubes,around(north,.34,1.95,.36))==0,"Oil gate upright clear of fill pipe")
 	for cap in [[Vector3(23.,0,-7.293),1.484,2.839],[Vector3(24.216,0,-2.681),1.943,3.12]]:
-		var rim:Vector3=cap[0]+X*cap[1]
-		var landing:=around(rim+Y*(cap[2]+.32),.114,.226,.229)
-		check(hits(b.tubes,landing)==0,"Ladder gate open over tank")
-		for rail:float in [-1.,1.]:
-			check(hits(b.tubes,around(rim+X*.202+Z*.17*rail+Y*1.15,.053,.155,.05))>0,"Stand-off outside hoops")
+		tank_access(b,cap[0],cap[1],cap[2],Snow.Local.OIL_FACE,.168)
+	for j in 2:
+		var o:=Vector3(-18.436,0,-4.891+j*1.664)
+		var h:=4.49-j*.893
+		var r:=.478-j*.061
+		for side:float in [-1.,1.]:
+			for y:float in [.44,h*.371,h*.648,h-.293]:
+				var face:=r*(1.-.36*y/h)
+				var tab:=o+Y*y+X*side*.135+Z*sqrt(face*face-.135*.135)
+				check(hits(b.members,around(tab+Z*.029,.021,.012,.022))>0,"Anchored flue ladder")
 	for sign_:float in [-1.,1.]:
 		var centre:=Vector3(11.45+.399*sign_,.718,4.146)
 		check(hits(b.boxes,around(centre,.129,.15,.358))==0,"Return plate leaves valve clear")

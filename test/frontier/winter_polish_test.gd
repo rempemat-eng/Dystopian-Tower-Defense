@@ -51,7 +51,7 @@ func harbour():
 			var q:=p+Z*.4-Y*(.163+i*.275)
 			for x:float in [-.171,0.,.171]:
 				var step:=q+X*x
-				check(wall.intersect_segment(step+Y*.056,step-Y*.056)!=null,"Quay rung missing at "+str(step))
+				check(not wall.intersect_segment(step+Y*.056,step-Y*.056).is_empty(),"Quay rung missing at "+str(step))
 		# Test the clear space used to step onto the apron.
 		for h:float in [.138,.318,.616,.87]:
 			var reach:=p+Y*h
@@ -59,7 +59,7 @@ func harbour():
 				var hit=wall.intersect_segment(reach+X*x+Z*.683,reach+X*x-Z*.661)
 				check(not hit,"Blocked ladder approach "+str(hit))
 		var hook:=p+X*.792-Z*.295+Y*.683
-		check(wall.intersect_segment(hook+X*.277-Z*.152,hook+X*.277+Z*.156)!=null,"Rescue float beside the opening")
+		check(not wall.intersect_segment(hook+X*.277-Z*.152,hook+X*.277+Z*.156).is_empty(),"Rescue float beside the opening")
 		check(not wall.intersect_segment(hook+Z*.093,hook+Z*.281),"No paint cap filling the float")
 	# New skin should leave the bow's tow line and foredeck clear.
 	var skin:=B.new()
