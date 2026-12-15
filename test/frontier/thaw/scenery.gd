@@ -481,6 +481,9 @@ func _hall(b:B,p:Vector3,w:float,d:float,h:float,mark:String):
 		var post:=door+X*.955*s
 		b.beam(post,post+Y*1.632,.11,.136,CAST)
 		for j in 3:b.beam(post+Y*(.174+.333*j),post+Y*(.324+.333*j),.126,.149,AMBER)
+		# The head box projects over the shutter. Fold its ends back
+		# into the jambs, below the glazing, to carry the enamel plate.
+		b.beam(post+Y*1.59,post+Y*1.742+Z*.085,.087,.093,CAST)
 	var lintel:=door+Z*.088+Y*1.802
 	b.beam(lintel-X*1.027,lintel+X*1.027,.067,.214,BRICK)
 	Local.plate(b,lintel+Z*.049,mark,1.055 if "BOILER" in mark else .734,.195,TAR,.105)

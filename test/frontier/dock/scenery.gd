@@ -406,6 +406,12 @@ func _receiving(b:B):
 		b.beam(cap-Y*.646,cap+X*.738,.117,.112,STEEL)
 		b.beam(cap+X*1.985,cap+X*1.985-Y*2.728,.167,.167,STEEL)
 	b.beam(entry+Y*2.626-Z*1.717,entry+Y*2.626+Z*1.717,.227,.162,STEEL)
+	# Pack the high side of the sloping canopy up from the portal.
+	# The low end bears directly on the southern beam.
+	for x:float in [0.,1.985]:
+		var north:=entry+X*x-Z*1.615
+		b.beam(north+Y*2.704,north+Y*2.919,.142,.129,OX)
+		b.beam(north+Y*2.909,north+Z*3.23+Y*2.7,.146,.104,STEEL)
 	b.roof(entry+X*1.069+Y*2.978-Z*1.826,Z*3.701-Y*.238,2.426,[RED,OX,CLAY,RED])
 	var at_sign:=entry+Y*2.612+Z*1.766
 	for side:float in S:

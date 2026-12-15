@@ -95,6 +95,17 @@ func pads(b:Survey,m):
 		var keep:=around(Vector3(at.x,1.25,at.y),1.59,2.29,1.49)
 		check(hits(b.boxes,keep)+hits(b.tubes,keep)+hits(b.members,keep)==0,"Clear pad at "+str(at))
 
+func plates(b:Survey,count:int):
+	# A thin enamel casting, with two brass pins through the front.
+	# Catch a return of the original vehicle-sized wayfinding boards.
+	var castings:=b.boxes.filter(func(bb:AABB):return absf(bb.size.z-.036)<.0001 and bb.size.x>.5 and bb.size.y>.14)
+	check(castings.size()==count,"Depot enamel plate count "+str(castings.size()))
+	for badge:AABB in castings:
+		check(badge.size.x<1.06 and badge.size.y<.262,"Plate scale "+str(badge))
+		for side:float in [-1.,1.]:
+			var pin:=badge.get_center()+X*(badge.size.x*.5-.032)*side+Z*.024
+			check(hits(b.tubes,around(pin,.012,.011,.009))>0,"Fastener at "+str(pin))
+
 func check_meter(b:Survey,meter:MeshInstance3D,lamp:MeshInstance3D):
 	var foot:=meter.position-Y*.295-Z*.1
 	var housings:=b.boxes.filter(func(bb:AABB):return bb.size.is_equal_approx(Port.Local.HOUSING) and bb.has_point(foot+Y*.75))
@@ -182,6 +193,11 @@ func dock():
 	var b:=port.b
 	check_fences(b)
 	check_fenders(b)
+	plates(b,6)
+	for x:float in [24.68,26.665]:
+		var pack:=Vector3(x,2.842,-7.815)
+		check(hits(b.members,around(pack,.051,.051,.051))>0,"High side of berth canopy packed up")
+		check(hits(b.members,around(pack+Z*1.615-Y*.036,.034,.027,.091))==1,"Rafter across the portal")
 	check_meter(b,port.fuel,port.alarm)
 	tank_access(b,Vector3(22.28,0.,-2.14),1.734,2.957,Port.Local.DIESEL_FACE,.137)
 	tank_access(b,Vector3(23.62,0.,-10.05),1.497,2.356,Port.Local.DIESEL_FACE,.137)
@@ -226,6 +242,11 @@ func thaw():
 	check_fences(b)
 	check_meter(b,frost.gauge,frost.witness)
 	pads(b,map)
+	plates(b,9)
+	for wall:Vector3 in [Vector3(-23.103,0,-2.2965),Vector3(23.246,0,10.9955)]:
+		for side:float in [-1.,1.]:
+			var jamb:=wall+Y*1.664+Z*.101+X*(side*.955-.339)
+			check(hits(b.members,around(jamb,.016,.012,.021))==1,"Jamb carries the shutter head")
 	var north:=Vector3(24.32,1.04,2.899)
 	check(hits(b.tubes,around(north,.34,1.95,.36))==0,"Oil gate upright clear of fill pipe")
 	for cap in [[Vector3(23.,0,-7.293),1.484,2.839],[Vector3(24.216,0,-2.681),1.943,3.12]]:
