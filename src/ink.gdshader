@@ -17,5 +17,9 @@ void fragment() {
 	vec2 p = UV-.5;
 	float falloff = detail == 0 ? .13 : .16;
 	paint *= 1.013-dot(p,p)*falloff;
-	COLOR = vec4(mix(paint,paint*vec3(.94,.79,.76)+vec3(.05,.01,.035),dusk),sample_px.a);
+	paint = mix(paint,paint*vec3(.94,.79,.76)+vec3(.05,.01,.035),dusk);
+	// Ten percent more chroma at constant display luma, after the grade.
+	// Neutral steel, shadow values and the separate HUD remain unchanged.
+	float y = dot(paint, vec3(.2126,.7152,.0722));
+	COLOR = vec4(vec3(y) + (paint-vec3(y))*1.10, sample_px.a);
 }

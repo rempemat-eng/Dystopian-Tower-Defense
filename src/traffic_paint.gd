@@ -29,6 +29,14 @@ const PAINT := {
 }
 
 const STOCK := preload("res://art/surface.png")
+# Hue of deposits relative to the local substrate. Lime dust, salt
+# crust and wet silt should never share the Pass's orange shoulder.
+const DEPOSITS := {
+	"deadwater":Vector3(1.33,1.10,.81), "limekiln":Vector3(1.28,1.34,1.28),
+	"salt":Vector3(1.42,1.36,1.30), "coast":Vector3(.89,.99,.96),
+	"dock":Vector3(.87,.94,.98), "thaw":Vector3(1.33,1.40,1.47)
+}
+var sediment:Vector3=DEPOSITS.deadwater
 var site:ShaderMaterial
 var detail:=2
 
@@ -44,6 +52,7 @@ func surface(root:Node3D):
 		site.set_shader_parameter("stock",STOCK)
 		site.set_shader_parameter("detail",detail)
 		site.set_shader_parameter("site",true)
+		site.set_shader_parameter("sediment",sediment)
 	var parts:=root.find_children("*","MeshInstance3D",true,false)
 	if root is MeshInstance3D:parts.append(root)
 	for part:MeshInstance3D in parts:
@@ -58,6 +67,8 @@ var fit := 1.
 
 func set_map(id:String):
 	fill=FILL.get(id,FILL.deadwater)
+	sediment=DEPOSITS.get(id,DEPOSITS.deadwater)
+	if site:site.set_shader_parameter("sediment",sediment)
 	materials.clear()
 
 func set_zoom(zoom:float):

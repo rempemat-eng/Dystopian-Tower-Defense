@@ -9,6 +9,7 @@ uniform float exposure;
 uniform float fit;
 uniform int detail = 2;
 uniform bool site = false;
+uniform vec3 sediment;
 uniform bool crew = false;
 varying vec2 grain_uv;
 varying float mark;
@@ -17,6 +18,7 @@ varying float mark;
 varying flat vec2 finish_code;
 varying vec3 local_p;
 varying vec3 local_n;
+varying float site_height;
 
 #ifdef INSTALL
 uniform float installed_to = 64.;
@@ -27,6 +29,7 @@ void vertex() {
 #ifdef INSTALL
 	deck_y = (MODEL_MATRIX * vec4(VERTEX,1.)).y;
 #endif
+	site_height = (MODEL_MATRIX * vec4(VERTEX,1.)).y;
 	finish_code = UV2;
 	local_p = VERTEX;
 	local_n = NORMAL;
@@ -104,21 +107,66 @@ void fragment() {
 	} else {
 		patina = texture(stock,grain_uv,site ? -.125 : 0.).rgb-.5;
 	}
-	float grit = dot(patina,vec3(.56,.32,.57));
+	// One material sample on Low. The second sample on other tiers follows
+	// gravity on cladding and crosses the wind on horizontal surfaces.
+	float wall = site ? 1.-smoothstep(.20,.85,abs(local_n.y)) : 0.;
+	vec3 wear = patina;
 	if (detail>0) {
-		// Cross the scales obliquely. Runoff and grit must not repeat on
-		// the same interval as the large patches of compacted silt.
 		vec2 v = mat2(vec2(.73,.68),vec2(-.68,.73))*grain_uv;
-		vec3 wear = texture(stock,v*.391+vec2(.45,.71)).rgb-.5;
-		grit += dot(wear,vec3(.32,.28,.15));
-		float flake = smoothstep(.22,.48,patina.g*.55 + wear.g*.42 + patina.b*.48);
+		vec2 uv = v*.391 + vec2(.45,.71);
+		if (site) {
+			uv = mix(uv,vec2(grain_uv.x*1.52+.71,grain_uv.y*.21+.13),wall);
+		}
+		wear = texture(stock,uv).rgb-.5;
+	}
+	float grit = dot(patina,vec3(.56,.32,.57));
+	if (detail>0) grit += dot(wear,vec3(.32,.28,.15));
+	float flake = smoothstep(.22,.48,patina.g*.55 + wear.g*.42 + patina.b*.48);
+	float relief = 1.;
+	float stain = 0.;
+	if (site && COLOR.a>.07) {
+		float patchiness = smoothstep(-.05,.27,wear.r+.29*patina.r+.11*patina.b);
+		if (COLOR.a>.51 && COLOR.a<.96) {
+			// Alpha stores metres across the carriageway, interpolated from
+			// the survey. Passing tyres burnish two irregular wandering paths.
+			float lane = (COLOR.a-.54)*4.;
+			float track = 1.-smoothstep(.065,.208,abs(lane-.51-.116*wear.r));
+			float sweep = track * (.62+.38*smoothstep(-.27,.09,wear.g));
+			float verge = smoothstep(.67,1.08,lane+.19*wear.r+.053*patina.g);
+			float deposit = verge*(.12+.88*patchiness);
+			paint = mix(paint,sediment*lightness,.65*deposit);
+			relief = (.39+.52*deposit)*(1.-.52*sweep);
+			stain = -.088*sweep+.065*deposit;
+			flake = 0.;
+		} else {
+			// Splash at the foot of the wall, narrow leaching streaks above
+			// it. Keep roof crowns and dry wall panels largely intact.
+			float foot = 1.-smoothstep(.025,.43,site_height+.24*patina.r);
+			float leak = smoothstep(.13,.33,wear.g+.24*patina.g)*(.38+.62*patchiness);
+			float splash = foot*(.15+.85*patchiness);
+			float rust = wall*(.84*leak+.31*splash);
+			float ground = 1.-smoothstep(.05,.26,site_height);
+			float horizontal = mix(.23+.35*patchiness,.51+.47*patchiness,ground);
+			relief = mix(horizontal,.24+.63*rust+.26*splash,wall);
+			stain = -wall*(.22*splash+.20*leak);
+			paint = mix(paint,lightness*sediment,wall*splash*.34);
+			flake *= .05+.83*rust+.18*patchiness;
+		}
+	} else if (crew) {
+		// The occlusion bake identifies sheltered joints. Keep the exposed
+		// tread and enamel clearer than the dark recesses below them.
+		float sheltered = 1.-smoothstep(.59,.96,COLOR.a);
+		relief = .63+.38*sheltered;
+		flake *= .21+.75*sheltered;
+	}
+	if (detail>0) {
 		paint = mix(paint,vec3(.164,.053,.024),metal*flake*.74);
 		if (detail==2 || crew) {
-			NORMAL = normalize(NORMAL + vec3(wear.g-patina.g,patina.b,0.)*.126);
+			NORMAL = normalize(NORMAL + vec3(wear.g-patina.g,patina.b,0.)*(.126*relief));
 		}
 	}
-	// Keep route paint light enough to read on the quarry and salt.
-	float value = clamp(1.+grit*(site ? .76 : .86),.53,1.47);
+	grit *= relief;
+	float value = clamp(1.+grit*(site ? .76 : .86)+stain,.53,1.47);
 	float gloss = .13+.10*metal;
 	if (site && COLOR.a < .07) {
 		value *= bedding(local_p,patina);
