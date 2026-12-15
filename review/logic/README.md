@@ -1,5 +1,24 @@
 # Live road inspection
 
+## New inland grid sets
+
+Both [Ropewalk](canal/) and [Rag mill](mill/) use the same 120-pixel cells as the campaign. Inspect one frozen Standard dispatch at 35° per stop. Each folder has Fit and the four 165% corners with and without the HUD. Each pair comes directly from the 1920 × 1080 game viewport. The two `Frame.json` records give per-view actor cells, checksums, bounds in the 1280 × 720 layout and the occupied road sections.
+
+| Map and order | Wave ten clock | Ground traffic at the shutter |
+|---|---:|---|
+| [Ropewalk · Tail race](canal/Fit-Clear.png) | 30.05 s | Seven on the west approach, one crossing, one east |
+| [Rag mill · Late cover](mill/Fit-Clear.png) | 45.20 s | Four on returns, three in the court, two beyond the merge |
+
+Reproduce in fresh output folders. The switches after `--grid` select order index, dispatch and tick.
+
+```sh
+godot --windowed --resolution 1920x1080 -s test/frontier/canal/play.gd -- /tmp/grid/canal --grid 4 10 1803
+godot --windowed --resolution 1920x1080 -s test/frontier/mill/play.gd -- /tmp/grid/mill --grid 3 10 2712
+python3 -B test/frontier/verify_grid.py /tmp/grid/canal /tmp/grid/mill
+```
+
+## Campaign archive
+
 **Current inspection set.** The Cut, Exchange and Works use the refreshed geometry. Their original clocks and simulation fingerprints were retained. The Pass still uses the initial four views so older cell reports remain reproducible. See [first](../grid/pass/Findings.md) and [second](../grid/pass/Second.md) correction pairs. See also the [corrected Limekiln pair](../grid/cut/). Keep using the files in this folder for grid reports. The [earlier full set](https://github.com/rempemat-eng/Dystopian-Tower-Defense/tree/48ccd9eaa102517b18a5cdf6884def1276f07b7d/review/logic) is pinned for comparison.
 
 Open a PNG at actual size. To report a defect give the folder, filename and cell, for example `limekiln/NE-Clear.png D11`. Each 1920 × 1080 image has sixteen 120 px columns numbered 1 to 16 from the left and nine 120 px rows lettered A to I from the top. A1 starts at (0, 0), B2 at (120, 120) and I16 at (1800, 960). The grid is a reference only. Neither lines nor labels cover the evidence.

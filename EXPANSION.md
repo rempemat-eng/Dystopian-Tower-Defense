@@ -1,6 +1,6 @@
 # Main 06 · The return draw
 
-**In the game today.** The original four water stops keep their roads, bosses, records, Overtime, Day and Night rosters, Crew van and harbour ending. A water clear at Low Tide Works also opens the [fuel berth](review/receiving/README.md) at that same stop. [The Dry Road](review/dry/) is a separate ten-wave trial, off by default. The [canal and mill](review/frontier/) are standalone five-wave experiments. The new fleet awaits approval for campaign use. The oil and medicine contracts remain proposals.
+**In the game today.** The original four water stops keep their roads, bosses, records, Overtime, Day and Night rosters, Crew van and harbour ending. A water clear at Low Tide Works also opens the [fuel berth](review/receiving/README.md) at that same stop. [The Dry Road](review/dry/) is a separate ten-wave trial, off by default. The [canal and mill](review/frontier/) each have a ten-wave Duty, Dry shift, Overtime and a four-wave Back shift. Neither enters the live campaign before Matt tests the four-stop Mac build. The campaign already uses the approved fleet. The six regional fits remain isolated. The oil and medicine contracts remain proposals.
 
 ## Who owns the next load?
 
@@ -64,7 +64,7 @@ The [three-mode runs](review/dry/Balance.md) cover four active shopping plans an
 
 ### Regional kit
 
-[Coastal and winter plates](review/frontier/regions/) show the Runner, Bowser and Picker in both climates. All six are inspection models. Keep their existing job and draw when fitting the regional cargo. Before release, sweep the new widths through each gate and check moving queues.
+[Coastal and winter plates](review/frontier/regions/) show the Runner, Bowser and Picker in both climates. All six are moving in-engine assemblies with the original job and draw. The comparison uses the Works road for both climates. Keep their existing job and draw when fitting the regional cargo. Before release, sweep the new widths through each gate and check moving queues.
 
 Only **Runner, Picker and Bowser** travel to every region. Keep their wheelbase, crew position and working gesture as cargo changes. A dash means the job stays home. These assignments apply to future contracts. Preserve all dispatches already in the game, including the original water duty at the Works.
 
@@ -109,6 +109,8 @@ Introduce these only after the corresponding stop proves the problem exists. Eac
 |---|---|---|---|
 | Dock · Checkweigher | A deck scale tags loaded cabs as they cross. Delay a release or cash the weight ticket. | **Tare** excludes empties. **Overweight** keeps the next heavy off the lift until the scale clears. | **Duplicate** follows the load onto a wreck. **Goods received** refunds the ticket only when the wreck reaches a Union crew. |
 | Thaw · Condenser | A roof of cold coils recovers spray. It occupies a good sight line itself. | **Rain barrel** stores a local rinse. **Backwash** clears the next short steam interruption automatically, emptying the barrel. | **Cold return** condenses over a jam. **Drip tray** pays out only on a manual rescue, so a safe bend is a poor investment. |
+| Canal Back shift · Stop block | The lock crew trips a light cab on its way to or from the table. A Pinch cab packs a queue, then bolts clear. | **Check shoe** brakes for longer. **Double stop** checks another follower. | **Weigh ticket** pays once per cab. **Scale house** removes a bladder from the load. |
+| Mill Back shift · Rag picker | The sorting crew strips the Felt carrier or the cover it drops on a following cab. | **Comb roll** feeds faster. **Double feed** grabs a second load. | **Tally beam** recovers cloth for scrap. **Baling press** also closes one water container. |
 | Canal · Line gang | A timber tower and a cable drum separate trailers from the tractor that shields them. | **Slack rope** slows the tractor and saves the dropped cart from one crush. **Last trolley** keeps it on the near bank for one crossing. | **Twin sheave** handles a second light cart. **Empty return** takes a loose load on the return stroke, clearing the jam. |
 | Mill · Shift bell | Signal the next visible cab to a second crew through the shed windows. | **Day porter** keeps a sighting through the first shutter. **Hand stamp** carries that sighting to one following vehicle. | **Night porter** warns when service crews stop. **Knock off** interrupts one repair, then the bell must reset. |
 

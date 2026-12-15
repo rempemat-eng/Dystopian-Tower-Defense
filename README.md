@@ -4,7 +4,7 @@ A tower defense game about keeping water moving along Main 06. Leave a wreck in 
 
 ![Low Tide Works in play](review/roll/maps/coast/Wave.png)
 
-[Vehicle, crew and map comparisons](review/roll/) · [Grid archive](review/README.md) · [Four-stop release candidate](https://github.com/rempemat-eng/Dystopian-Tower-Defense/tree/v1.3-rc1) · [Expansion plan](EXPANSION.md) · [Overtime field report](review/return/README.md)
+[Dispatch build and test results](review/feel/) · [Vehicle, crew and map comparisons](review/roll/) · [Grid archive](review/README.md) · [Four-stop release candidate](https://github.com/rempemat-eng/Dystopian-Tower-Defense/tree/v1.3-rc1) · [Expansion plan](EXPANSION.md) · [Overtime field report](review/return/README.md)
 
 ## Play offline
 
@@ -18,7 +18,7 @@ Choose **Begin at Deadwater**, place Stovepipe at the marked crossing and press 
 
 **Settings → Dry Road Trial** adds **The Dry Road** to the title screen. It starts off. Pick five crews and keep water in the Pass depot for ten waves. **H** or **L** opens the trial counter book. Leaving ends the trial. Continue, both saved rosters and campaign records stay with your original shift. [Pictures and controls](review/dry/) · [18 measured runs](review/dry/Balance.md)
 
-The source project also contains two [standalone desert pilots](review/frontier/). Each has five dispatches and its own sixth crew. They stay outside the Mac app, campaign and saves.
+**[Ropewalk and Rag mill](review/frontier/)** are separate ten-wave trials. Run `godot -s test/frontier/canal/play.gd` or `godot -s test/frontier/mill/play.gd` after import. Before buying, **D** changes difficulty, **C** selects Duty, Dry shift or Overtime, and **N** opens a four-wave Back shift with a different crew. These trials and the regional vehicle kits stay outside the four-stop Mac build, campaign and saves.
 
 ## Campaign
 

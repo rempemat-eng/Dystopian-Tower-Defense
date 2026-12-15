@@ -2,9 +2,11 @@
 
 ## Current development build
 
+[Dispatch report](feel/) · [Wave nine and ten](frontier/balance/) · [Ropewalk grid](logic/canal/) · [Rag mill grid](logic/mill/) · [Back shift](frontier/return/) · [Regional vehicles](frontier/regions/)
+
 [Campaign fleet and map review](roll/) · [13 machines and two wreck states](roll/fleet/Issued.png) · [Inspect the pilot](roll/fleet/Pilot.md) · [Shift reports](roll/maps/) · [Drought substitutions](roll/play/Swaps.csv) · [Salt grid](grid/salt/)
 
-The nine campaign jobs and four local final machines use the new vehicle stock. Breaker, Road boss and Last draw stay in the optional Dry Road trial. The four existing stops, their dispatches and the original independent review frames are preserved.
+The nine campaign jobs and four local final machines use the new vehicle stock. Breaker, Road boss and Last draw stay in the optional Dry Road trial. The four roads and original independent review frames are preserved. The Pass and Works now have revised late dispatches.
 
 ## Prior grid and trial notes
 
@@ -12,7 +14,7 @@ The nine campaign jobs and four local final machines use the new vehicle stock. 
 
 ![Original at left and corrected LK 02 lettering at right](grid/cut/NW-A3-C7.png)
 
-The latest changes leave the four roads and their dispatches intact. Older Pass checkpoints move any crew under the extended landing mat to a legal position on the depot road. Every other crew stays put. The inspection archive keeps the references used for the grid review. The comparison pages show the changes at the original tick.
+The earlier geometry corrections left all four dispatch books intact. Older Pass checkpoints move any crew under the extended landing mat to a legal position on the depot road. Every other crew stays put. The inspection archive keeps the references used for the grid review. The comparison pages show the changes at the original tick.
 
 **Try the fleet.** Enable **Dry Road Trial** in Settings, return to the title and select **The Dry Road**. Press **H** or **L** for vehicle counters. The ten-wave trial ends when you leave it. The signed-out crew order, Continue and campaign records remain yours. [Running game](dry/) · [18 orders](dry/Balance.md) · [Three regional plates](frontier/regions/)
 
@@ -20,7 +22,7 @@ The latest changes leave the four roads and their dispatches intact. Older Pass 
 
 **Where it still needs work.** Three active Standard orders kept 11–12 water. The fourth lost on wave nine, yet survived Drought with earlier access to a sixth post. The sample includes several orders sharing the same five crews. It cannot establish roster parity. At Play the Picker's terminal hook is small, and the Auger's tread links stay still while its rollers turn. The three regional fits have no clearance sign-off for live dispatches.
 
-[**Ropewalk and Rag mill**](frontier/) are separate Godot pilots with five Standard waves apiece. The table, shutters and new crew branches work. The canal still pays too well for Empty return. At the mill, a single island serves both routes and the late water loss is abrupt. Neither is ready for the campaign.
+[**Ropewalk and Rag mill**](frontier/) now each offer ten waves on three difficulties plus the four-wave Back shift. They remain separate from the campaign pending Mac testing and grid review.
 
 ### Verification · fleet build
 
