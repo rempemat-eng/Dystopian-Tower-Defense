@@ -23,6 +23,7 @@ The five columns show **stock, A2, A3, B2, B3**. Each row uses the same five leg
 
 - [Combat](../../../test/combat_test.gd) reproduced three failures. Buying both Ratchet upgrades between two jammed targets could drop the next shot with a script error. The post now records the previous jammed cab before any refit. Pitch pot could remember a spent jump after dousing or lend an unused jump to an ordinary burn after expiry. Each continuous burn now owns its own jump.
 - [Workshop](../../../test/hud_test.gd) checks every displayed range at 90%, 100% and 115% UI scale. A 3.75 m Pitch pot previously advertised 3.8 m. The cards now show exact reach and distinguish cycles from shots. Tow hook warns when manual collection disables reeling.
+- [Selection marks](../../../test/fx_test.gd) now share the Tow hook recovery check. A crew targeting a Picker advertises CUT CABLE only with the reel on and the wreck reachable. Road comb shows LAYING until the strip can actually take the next vehicle.
 
 ## What is still hard to read
 

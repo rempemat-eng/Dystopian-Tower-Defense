@@ -141,6 +141,10 @@ func _run():
 		var stats:Dictionary=g.tower_stats("comb",level,0)
 		fits(panel.performance(stats),panel.book,16,161)
 		check(panel.performance(stats).count(" m")==1,"One range for the Road comb")
+		var strip:={"level":level,"branch":1,"teeth":1,"gate":12,"deploy":.5,"retracted":false}
+		check(panel.strip_state(strip)=="LAYING","An approaching cab does not make an unfinished section ready")
+		strip.deploy=1.
+		check(panel.strip_state(strip).begins_with("HEAVY NEXT" if level==3 else "INBOUND"),"Ready state follows the issued section")
 	for type in Game.TYPES:
 		var spec:Dictionary=Game.TYPES[type]
 		fits(spec.name.to_upper(),panel.font,18,109)

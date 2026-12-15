@@ -398,6 +398,7 @@ static func _aim_reason(game:Game, t: Dictionary, target: Dictionary) -> String:
 		if not t.get("strip",{}):return "NO ROAD"
 		if t.get("retracted",false):return "FLOODED"
 		if t.teeth<=0:return "RESET"
+		if t.get("deploy",1.)<.999:return "LAYING"
 		if t.level==3 and t.branch==1:return "HEAVY"
 		return "%d / %d"%[t.teeth,t.level+2]
 	if not target.is_empty():
@@ -409,7 +410,9 @@ static func _aim_reason(game:Game, t: Dictionary, target: Dictionary) -> String:
 				"flak": return "GLIDER"
 				"rack": return "WARNING" if rank==2 else "HEAVY"
 				"mortar": return "OPEN CUT"
-				"winch": return "CUT CABLE" if rank==2 else "MARK HEAVY"
+				"winch":
+					if rank!=2:return "MARK HEAVY"
+					return "CUT CABLE" if Game.Crews.reachable_hook(game,t,target) else "PICKER"
 	return t.priority.to_upper()
 
 static func _priority_axis(priority: String) -> Vector2:

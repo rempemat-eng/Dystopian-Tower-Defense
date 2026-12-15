@@ -132,10 +132,18 @@ static func line(g,t:Dictionary):
 	t.latch=-1
 	t.line_time=0.
 
-static func bank_hook(g,t:Dictionary,e:Dictionary)->void:
-	if not t.reel or g.restriction=="manual":return
+# The Picker can be in reach while the wreck sits outside the arc.
+# Use the same test for the selected crew's stencil and the actual rescue.
+static func reachable_hook(g,t:Dictionary,e:Dictionary)->Dictionary:
+	if not t.reel or g.restriction=="manual":return {}
 	var w:Dictionary=g._wreck(e.hook)
-	if w and not w.hooked and w.owner==e.id and g._in_range(t,w,t.range) and g.map.line_clear(g._point(t),g._point(w)) and g.rules.can_collect(g,w):
+	if not w or w.hooked or w.owner!=e.id:return {}
+	if not g._in_range(t,w,t.range) or not g.map.line_clear(g._point(t),g._point(w)):return {}
+	return w if g.rules.can_collect(g,w) else {}
+
+static func bank_hook(g,t:Dictionary,e:Dictionary)->void:
+	var w:=reachable_hook(g,t,e)
+	if w:
 		g._credit_rescue(t,e)
 		g._collect(w.id,t)
 

@@ -1256,10 +1256,10 @@ func performance(stats:Dictionary) -> String:
 
 func strip_state(t:Dictionary)->String:
 	if t.retracted:return "FLOODED   /   FOLDED"
-	if t.level==3 and t.branch==1:return "HEAVY NEXT" if t.teeth else "WAITING FOR GAP"
 	if not t.teeth:return "WAITING FOR GAP"
-	var state:="READY" if t.deploy>=.999 else "LAYING"
-	if t.gate>=0:state="INBOUND"
+	if t.deploy<.999:return "LAYING"
+	if t.level==3 and t.branch==1:return "HEAVY NEXT"
+	var state:="INBOUND" if t.gate>=0 else "READY"
 	return "%s    /    %d LEFT"%[state,t.teeth]
 
 func surge_state(t:Dictionary)->String:

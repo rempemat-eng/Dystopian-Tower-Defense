@@ -34,6 +34,8 @@ func _readability() -> void:
 	var strip:=game.tower_stats("comb",3,1)
 	strip.merge({"type":"comb","level":3,"branch":1,"teeth":5,"strip":{"grade":0}})
 	_check(Fx._aim_reason(game,strip,{})=="HEAVY" and strip.summary.begins_with("1 heavy"),"Axle stop shows one heavy, never five crossings")
+	strip.deploy=.5
+	_check(Fx._aim_reason(game,strip,{})=="LAYING","A half-laid section cannot yet catch a heavy")
 	strip.teeth=0
 	_check(Fx._aim_reason(game,strip,{})=="RESET","Spent heavy strip still shows its gap")
 	var car := game._make_enemy(Game.CONVOY.r,30)
@@ -83,7 +85,16 @@ func _readability() -> void:
 	tower.branch=1
 	_check(game._target(tower)==heavy and Fx._aim_reason(game,tower,heavy)=="MARK HEAVY", "Mark priority explains the override")
 	thief.hook=5
-	_check(game._target(tower)==thief and Fx._aim_reason(game,tower,thief)=="CUT CABLE", "An active cable beats marks")
+	var load:={"id":5,"owner":thief.id,"hooked":false,"x":thief.x,"z":thief.z}
+	game.wrecks.append(load)
+	_check(game._target(tower)==thief and Fx._aim_reason(game,tower,thief)=="PICKER","A Picker is still targeted with the reel off")
+	tower.reel=true
+	_check(Fx._aim_reason(game,tower,thief)=="CUT CABLE","A live cable can recover the nearby wreck")
+	load.x=tower.x+tower.range+.01
+	_check(Fx._aim_reason(game,tower,thief)=="PICKER","A visible Picker cannot guarantee a distant rescue")
+	load.x=thief.x
+	game.restriction="manual"
+	_check(Fx._aim_reason(game,tower,thief)=="PICKER","Hand collection never promises a rescue")
 	_check(Fx._aim_reason(game,tower,{})=="WEAKEST", "No phantom override without a target")
 	_check(Fx._health_fill(true,false).get_luminance()>.95 and Fx._health_fill(true,true)!=Fx._health_fill(true,false), "High contrast uses bright distinct fills")
 	var upgraded := {"radius":5.25,"duration":8.,"time":4.}
