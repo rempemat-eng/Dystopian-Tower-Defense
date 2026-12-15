@@ -11,7 +11,7 @@ const PLANS:=[
 static func section(g,e)->int:
 	return 2 if e.distance>=g.map.merge else e.grade
 
-static func issue(g,branch:int):
+static func issue(g,branch:int,substitute:=false):
 	var wanted:={}
 	for row in PLANS[branch]:
 		var p:Vector2=g.map.sites[row[0]]
@@ -19,7 +19,8 @@ static func issue(g,branch:int):
 		for t in g.towers:
 			if g._point(t).is_equal_approx(p):post=t;break
 		if row[1] is String:
-			if not post and not g.build(p,row[1]):return
+			var kind:String="repeater" if substitute and row[1]=="scale" else row[1]
+			if not post and not g.build(p,kind):return
 		else:
 			wanted[row[0]]=wanted.get(row[0],1)+1
 			if not post or (post.level<wanted[row[0]] and not g.upgrade(post.id,row[1])):return

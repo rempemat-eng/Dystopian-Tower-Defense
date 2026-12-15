@@ -46,6 +46,16 @@ func yard():
 		var total:=0
 		for t in job.towers:total+=t.level
 		check(total==Order.PLANS[n].size()+1,"Every post and fitting reachable "+Order.NAMES[n])
+		var swapped:=Layout.make()
+		swapped.scrap=9999
+		Order.issue(swapped,n,true)
+		var fits:=job.towers.size()==swapped.towers.size()
+		for i in mini(swapped.towers.size(),job.towers.size()):
+			var standard:Dictionary=job.towers[i]
+			var other:Dictionary=swapped.towers[i]
+			var expected:String="repeater" if standard.type=="scale" else standard.type
+			if job._point(standard)!=swapped._point(other) or other.level!=standard.level or other.type!=expected or other.branch!=standard.branch:fits=false
+		check(fits,"Ratchet substitute keeps sites and fittings "+Order.NAMES[n])
 	for mode in 3:
 		var q:=Layout.make(mode)
 		check(q.waves.size()==10 and q.water==q.starting_water(),"Full book and starting reserve")
@@ -115,6 +125,13 @@ func occupancy():
 		check(aft.distance>=31. and not e in g.enemies,"Return after losing load "+str(kill_at))
 
 func rigging():
+	var test=setup()
+	test._place(Layout.PLOTS[1],"repeater")
+	var freight:=incoming(test,"l")
+	for i in 12:test._move()
+	check(freight.secured and not test._valid(test.towers[0],freight),"Sealed load screens a Ratchet during descent")
+	check(test.rules.call_lift(test) and test._valid(test.towers[0],freight) and freight.damage==2,"A manual stop opens a firing window without a scale")
+
 	for interrupt in [false,true]:
 		var g=setup()
 		var e:=incoming(g,"w")

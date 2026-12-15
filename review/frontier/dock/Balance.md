@@ -1,6 +1,6 @@
 # Dry Dock 12 · Shift receipts
 
-The four orders cleared all twelve attended shifts. With no input during a wave or on a wreck, the same orders all lost on Standard and Drought. On Relief all four survived. The spread is wide. On the hook had two fuel left, Slipway had all twenty.
+The first four orders cleared all twelve attended shifts. With no input during a wave or on a wreck, the same orders all lost on Standard and Drought. On Relief all four survived. The spread is wide. On the hook had two fuel left, Slipway had all twenty.
 
 ## How to read the runs
 
@@ -56,11 +56,28 @@ Each wave cell shows **fuel left / scrap in hand** after the wave and before the
 
 ## Where the orders still look alike
 
-On Standard three attended orders finished with 13 fuel. Those seven missing units went into the seawater pump. Early protection matters more in the fourth order, which exposes the back of the bend and finishes with five. Long quay makes a good safety net in Relief and holds the longest as a passive order on the harder contracts. All four buy a scale eventually. These runs do not establish how easy it is to play without one.
+On Standard three attended orders finished with 13 fuel. Those seven missing units went into the seawater pump. Early protection matters more in the fourth order, which exposes the back of the bend and finishes with five. Long quay makes a good safety net in Relief and holds the longest as a passive order on the harder contracts. All four buy a scale eventually, so we replayed the first order with another Ratchet on 02.
 
 Players can still accumulate scrap late. The scripts order a fixed list and leave all reserve purchases to the player. Final balances include income from the last dispatch. The late Bowser train is worth enough to make spare cash a weak measure of whether a player could have afforded an earlier upgrade.
 
 Run the full matrix with `godot --headless -s test/frontier/dock/balance.gd`. Append `-- 1A0 1P0` for the first Standard pair. The runner checks each receipt against all four income sources, rejects a stalled transfer and reports a missed active clear or an unattended Standard or Drought win.
+
+## Can you skip the Checkweigher?
+
+Yes. The same purchase sequence with a Ratchet replacing the scale on 02 wins all three attended shifts. Each fitting uses the same side of the tree and every other post stays in place. The fitting costs differ, so purchase waves can change. Order the brake on the first sling of each wave and save it for the workshop on wave ten.
+
+| Run | Order | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | Result | Opened | Seconds |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Swap 1A0 | On the hook | 20/48 | 20/90 | 20/128 | 19/158 | 18/160 | 17/195 | 16/248 | 15/166 | 15/183 | 14/251 | won | 9 | 408 |
+| Swap 1P0 | On the hook | 20/48 | 20/90 | 20/68 | 20/50 | 20/103 | 20/159 | 17/110 | 17/66 | 14/131 | 0/49 | lost | 0 | 437 |
+| Swap 2A0 | On the hook | 15/48 | 15/108 | 15/158 | 14/206 | 13/226 | 12/174 | 11/214 | 10/268 | 10/188 | 9/302 | won | 9 | 415 |
+| Swap 2P0 | On the hook | 15/48 | 15/90 | 15/68 | 15/50 | 14/102 | 8/154 | 0/76 | — | — | — | lost | 0 | 287 |
+| Swap 0A0 | On the hook | 20/48 | 20/90 | 20/128 | 20/152 | 19/154 | 18/183 | 17/236 | 16/148 | 16/177 | 15/221 | won | 9 | 400 |
+| Swap 0P0 | On the hook | 20/48 | 20/90 | 20/92 | 20/92 | 20/220 | 20/138 | 20/137 | 20/104 | 20/214 | 5/194 | won | 0 | 415 |
+
+The extra Ratchet makes it easier to kill loads before the bend. On Standard it finished with 14 fuel and on Drought with 9, beating the equivalent scale order by one and four units. It is the stronger survival buy here. The cost is a lost objective. Nine slings opened manually fall short of fourteen, and even ten perfect brake calls cannot cover the target. For a third star, bring a scale.
+
+Reproduce with `godot --headless -s test/frontier/dock/balance.gd -- ratchet 0A0 0P0 1A0 1P0 2A0 2P0`. The usual order and captured frames use the scale.
 
 ## Dry shift · No Spillway
 

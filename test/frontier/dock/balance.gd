@@ -6,6 +6,7 @@ var failures:=0
 var completed:=0
 var dry:=false
 var extra:=false
+var substitute:=false
 
 func _initialize():
 	var args:=Array(OS.get_cmdline_user_args())
@@ -13,6 +14,8 @@ func _initialize():
 	args.erase("dry")
 	extra="overtime" in args
 	args.erase("overtime")
+	substitute="ratchet" in args
+	args.erase("ratchet")
 	if dry and extra:
 		push_error("Select Dry shift or Overtime")
 		quit(1)
@@ -43,7 +46,7 @@ func run(key:String,mode:int,n:int,active:bool):
 			push_error("Pump charged in dry contract "+key)
 			failures+=1
 		if active:g.clear_yard()
-		Order.issue(g,n)
+		Order.issue(g,n,substitute)
 		g.start_wave()
 		for step in 1600:
 			if active:Order.attend(g)
@@ -60,10 +63,13 @@ func run(key:String,mode:int,n:int,active:bool):
 			push_error("Receipts disagree in "+key)
 			break
 		series.append("%d/%d"%[g.water,g.scrap])
-	var required_win:=active and not extra and (not dry or n==2)
-	var required_loss:=not active and mode>0
+	# The socket-for-socket comparison uses order 0. Other substitutions
+	# remain available for experiments without imposing a result on them.
+	var paired:=not substitute or (n==0 and not dry)
+	var required_win:=active and not extra and paired and (not dry or n==2)
+	var required_loss:=not active and mode>0 and paired
 	if g.phase not in ["lost","won"] or (required_win and g.phase!="won") or (required_loss and g.phase!="lost"):
 		push_error("Review ending for "+key)
 		failures+=1
 	while series.size()<(15 if extra else 10):series.append("—")
-	print("| ","Dry " if dry else "OT " if extra else "",key," | ",Order.NAMES[n]," | "," | ".join(series)," | ",g.phase," | ",g.rules.inspected," | ",roundi(ticks/60.)," |")
+	print("| ","Swap " if substitute else "","Dry " if dry else "OT " if extra else "",key," | ",Order.NAMES[n]," | "," | ".join(series)," | ",g.phase," | ",g.rules.inspected," | ",roundi(ticks/60.)," |")
