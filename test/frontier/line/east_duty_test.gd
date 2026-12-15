@@ -27,8 +27,9 @@ func _initialize():
 			expect(pristine==snapshot and not is_same(game.waves,pristine),key+" original contract isolated")
 			expect(game.waves.size()==10 and is_same(game.waves,game.map.waves),key+" same tickets as the map")
 			var copy:Array=game.waves.duplicate(true)
+			var funds:int=game.scrap
 			Duty.apply(game)
-			expect(game.waves==copy,key+" revisit unchanged")
+			expect(game.waves==copy and game.scrap==funds,key+" revisit unchanged")
 			var seen:={}
 			var train:=""
 			for j in 10:

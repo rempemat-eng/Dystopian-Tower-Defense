@@ -6,7 +6,7 @@ const BOOK:={
 	"canal":[
 		["First trolley", "rt rr t"],
 		["Short wheelbase", "tp ht ptr"],
-		["Skins on the bank", "rnn th ntt"],
+		["Skins on the bank", "rnr th rtt"],
 		["Room for the boss", "hoz rpt ttn"],
 		["The west bollards", "tpn tt rpht ht"],
 		["Over the lock", "hrk tnt pkrr kt"],
@@ -48,17 +48,34 @@ const BOOK:={
 		["Skating blind", "vhsv hbrnb hvh rbnv hsbb"],
 		["Fog in the cut", "bnvrb hvhsb hsbvr vhrb bhozn"],
 		["Last boiler charge", "vbhr vhhbs vnBbr bbnvr hvhsb rrbb"]]}
-# Preserve the local price, cadence and mode schedule computed in Game.
+# Standard health curve. The native local schedule supplies the mode
+# multiplier, spacing and breath between groups. Allow the double road
+# time to settle before the two support trucks can reinforce one another.
+const PRESSURE:={
+	"canal":[.97,1.11,1.32,1.96,2.78,3.91,5.08,6.31,7.10,7.83],
+	"mill":[.69,.78,.87,.95,1.14,1.42,1.64,1.90,2.14,2.28],
+	"dock":[.81,.95,1.16,1.52,1.83,2.28,2.66,3.16,3.67,4.11],
+	"thaw":[1.01,1.24,1.42,1.68,1.98,2.22,2.48,2.94,3.46,3.79]}
+const HOME:={
+	"canal":preload("res://test/frontier/canal/definition.gd").BOOK,
+	"mill":preload("res://test/frontier/mill/register.gd").BOOK,
+	"dock":preload("res://test/frontier/dock/definition.gd").BOOK,
+	"thaw":preload("res://test/frontier/thaw/register.gd").BOOK}
+
 # Replacing the formations would otherwise lose the Drought escorts.
 static func apply(g):
 	var site:String=g.map.id
 	if not BOOK.has(site) or g.overtime or g.challenge or g.waves.size()!=10:return
 	var first:=g.waves[0] as Dictionary
 	if first.name==BOOK[site][0][0]:return
+	# Pay for a specialist on the first watch. The local reserve was
+	# originally sized for a roster before the three new freight jobs.
+	g.scrap+={"canal":82,"mill":0,"dock":87,"thaw":79}[site]
 	var tickets:Array=g.waves.duplicate(true)
 	for i in tickets.size():
 		var wave:Dictionary=tickets[i]
 		var text:String=BOOK[site][i][1]
+		wave.scale*=PRESSURE[site][i]/HOME[site][i][1]
 		wave.name=BOOK[site][i][0]
 		wave.formation=text
 		if site=="mill" or site=="dock":
