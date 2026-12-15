@@ -1,0 +1,149 @@
+{
+  "play": 1.65,
+  "simulation": {
+    "branch": 0,
+    "heavy": true,
+    "map": "thaw",
+    "occupied": [
+      2,
+      7,
+      2
+    ],
+    "order": "Backwash",
+    "road_users": 11,
+    "score": 30990.6617774963,
+    "scrap": 229,
+    "seconds": 52.35,
+    "shooters": [
+      3,
+      5,
+      1
+    ],
+    "tick": 3141,
+    "water": 4,
+    "wave": 10
+  },
+  "size": [
+    1920,
+    1080
+  ],
+  "tilt": 35,
+  "views": {
+    "Fit": {
+      "Fit-Clear.png": "b0e762c15bfda5e6337c936a8d97b3c160c0cf3a2e91a1cdec2793b4a3b0fdf6",
+      "Fit-HUD.png": "6f062407d0d82fe5daa5b7ffb0705aab81f2cfdb18ec41dc1d52a6910ba9056b",
+      "actors": {
+        "boiler 156": "E7",
+        "buggy 163": "E8",
+        "buggy 169": "C14",
+        "buggy 170": "C13",
+        "condenser 2": "C13",
+        "flush 154": "G8",
+        "flush 162": "E7",
+        "flush 165": "D13",
+        "hauler 151": "G9",
+        "hauler 164": "D12",
+        "hauler 166": "D13",
+        "repeater 1": "C12",
+        "repeater 4": "E11",
+        "repeater 5": "F13",
+        "scrapper 167": "D14",
+        "sight 3": "F5"
+      },
+      "fit_bounds": [
+        0.0,
+        0.0,
+        1280.0,
+        720.0
+      ]
+    },
+    "NE": {
+      "NE-Clear.png": "87810b42336817ddd39b0bf7a66041fc4092b9dbd9182c195066f836dc4bb092",
+      "NE-HUD.png": "3085a1c3322dfafc980d8ff70014d56a5000431779144cdde88ebbb9d1c0db2d",
+      "actors": {
+        "buggy 163": "E2",
+        "buggy 169": "D12",
+        "buggy 170": "C12",
+        "condenser 2": "D10",
+        "flush 154": "H3",
+        "flush 162": "F1",
+        "flush 165": "E10",
+        "hauler 151": "H4",
+        "hauler 164": "E9",
+        "hauler 166": "E11",
+        "repeater 1": "D9",
+        "repeater 4": "F7",
+        "repeater 5": "F10",
+        "scrapper 167": "D12"
+      },
+      "fit_bounds": [
+        504.242431640625,
+        0.000030517578125,
+        775.757568359375,
+        620.689636230469
+      ]
+    },
+    "NW": {
+      "NW-Clear.png": "5920f60552e344af8fff75ed5911866f0e268d37aa0ad51f84b7ca36b9ae8ab0",
+      "NW-HUD.png": "a9fcc528b2f657cc3f8acb1cd407e72fa2229f7a2a3c7232f0ff4e9d356161de",
+      "actors": {
+        "boiler 156": "F11",
+        "buggy 163": "E13",
+        "flush 154": "H14",
+        "flush 162": "F12",
+        "hauler 151": "H14",
+        "sight 3": "G8"
+      },
+      "fit_bounds": [
+        0.0,
+        0.000030517578125,
+        775.757568359375,
+        620.689636230469
+      ]
+    },
+    "SE": {
+      "SE-Clear.png": "9e61548da62b227a16c1b2827a91190e388647859c8f4eb98582ea38e0ef366c",
+      "SE-HUD.png": "fd944582df918c3da90ce0210c526405b95e3977b5e42b9f936ea4646832f1e0",
+      "actors": {
+        "buggy 163": "D2",
+        "buggy 169": "B12",
+        "buggy 170": "B12",
+        "condenser 2": "B10",
+        "flush 154": "G3",
+        "flush 162": "D1",
+        "flush 165": "D10",
+        "hauler 151": "G4",
+        "hauler 164": "D9",
+        "hauler 166": "C11",
+        "repeater 1": "B9",
+        "repeater 4": "E7",
+        "repeater 5": "E10",
+        "scrapper 167": "C12"
+      },
+      "fit_bounds": [
+        504.242431640625,
+        99.3103485107422,
+        775.757568359375,
+        620.689636230469
+      ]
+    },
+    "SW": {
+      "SW-Clear.png": "2df55e07c12051f28d8512926946845c03bd2d36e9f14d698157665037c73cfa",
+      "SW-HUD.png": "d73ca57503a69474afd3331567655e5d0be7d9d3996fe9ee463f5b942356d12d",
+      "actors": {
+        "boiler 156": "D11",
+        "buggy 163": "D13",
+        "flush 154": "G14",
+        "flush 162": "D12",
+        "hauler 151": "G14",
+        "sight 3": "E8"
+      },
+      "fit_bounds": [
+        0.0,
+        99.3103485107422,
+        775.757568359375,
+        620.689636230469
+      ]
+    }
+  }
+}
