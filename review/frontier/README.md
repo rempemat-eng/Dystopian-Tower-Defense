@@ -51,6 +51,23 @@ The [ten-wave runs](canal/Balance.md) exposed a dependence on Twin sheave on Rop
 
 At the dock, spending slot 02 on another Ratchet instead of the scale held one more fuel on Standard. It left five slings short of the local star. Early buying still carries some crews comfortably through Relief. On the snow road the winning Drought orders finished with 12 and 5 heating oil. A good early investment can leave both sites with little use for scrap in Overtime. These are replay observations. No human difficulty or Mac frame pacing result is implied.
 
-Three returning vehicles now wear regional running gear on the road and the wrecked Bowser retains the local tank. The desk tests run through both refit branches, Overtime, Dry shift, loss, pause, restart and reserve-specific receipts. Both regional shifts currently reuse campaign music, the harbour score for the dock and the Exchange score for snow.
+Three returning vehicles now wear regional running gear on the road and the wrecked Bowser retains the local tank. The desk tests run through both refit branches, Overtime, Dry shift, loss, pause, restart and reserve-specific receipts.
 
 [Six moving regional fittings](regions/) · [Campaign balance](balance/) · [Release criteria](../../EXPANSION.md)
+
+## Inspection handoff
+
+The [native grids](../logic/) are ready for a second pair of eyes. The verifier checks 35° tilt, all four 165% pan bounds, Fit coverage, frame hashes, vehicle counts, at least four crew positions, the final machine and the crews firing during exposure. An actor code marks a projected origin. It cannot certify that a small part clears a rail. The two mill arrivals in the westernmost cell are still outside the 26 m road count boundary.
+
+| Inspection | Checks passed | What the run exercised |
+|---|---:|---|
+| Inland desks | 312 | Controls, both refits, Back shift, pause, clearance, result, sale, tilt and resize |
+| Coastal and snow desks | 279 | Native cache on resize, fittings on moving vehicles and dropped tanks, priority messages, guide, contracts, losses and restart |
+| Ropewalk and Rag mill | 112 + 326 | Transfer timing, coupling, claims, window state, landing clearance, open doors and build exclusions |
+| Back shift and regional vehicle stock | 212 + 218 | Orders, crew variants, supply, dimensions, articulation, contact and towing |
+| Dry Dock 12 | 191 + 107 | Carrier lift, closure, interrupted plate fitting, paid wrecks and working gear |
+| The thaw line | 984 + 83 | Return valves, placement, bank clearance, receipts, timed recovery and visual fittings |
+
+All four source entry points booted after a clean import. The inland regression group also ran 12 short orders and the separate Ropewalk clearance gauge. The last preset and snow changes were retested in the exported tree. No campaign binaries, saves or workshop records changed. The full historical campaign matrix was outside this rerun. [Medium on the software renderer](../grid/medium/) is slow. The Mac gate remains closed.
+
+**Review next.** At the dock look along the trestle handrail toward plot 03. It can cover part of its number up close. At the mill, check how the hanging linen covers nearby post feet. At Ropewalk, check the approach to the recovery deck and the passing wing at Fit. On the snow road steam is quiet against the snow, so use the valve sign and disappearing ice for the active side. The two newer maps borrow the existing harbour and salt themes. No wildlife has been added.
