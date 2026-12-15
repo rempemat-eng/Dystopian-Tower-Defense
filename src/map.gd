@@ -9,7 +9,12 @@ var rules: Rules
 var traffic: Traffic
 var outside: String
 const ORIGIN := Vector2(640,337)
-const SCALE := Vector2(32./1.4,24./1.4)
+# One basis for both orthographic cameras, their painted ground and height
+# cues, the projection of mesh points and the inverse pointer transform.
+const PITCH := deg_to_rad(35.)
+const EYE := Vector3(0.,sin(PITCH),cos(PITCH))
+const GROUND_PLANE := Vector2(1.,EYE.y)
+const SCALE := GROUND_PLANE*(32./1.4)
 
 # Only the live game owns a presentation state. Route previews, replays
 # and the simulation operate in metres and never drive the projection.
@@ -159,7 +164,11 @@ static func ground(p:Vector2) -> Vector2:
 	return (p-ORIGIN-translation)/pixels()
 
 static func lift(height:float) -> Vector2:
-	return Vector2(0,height*sqrt(1.-.75*.75)*pixels().x)
+	return Vector2(0,height*EYE.z*pixels().x)
+
+# Intersection of the viewing ray through a raised part with the ground.
+static func projected_foot(p:Vector3)->Vector2:
+	return Vector2(p.x,p.z-p.y*EYE.z/EYE.y)
 
 # The tow eye follows the traffic path. The load pivots inboard as the
 # Picker passes alongside. Use this anchor for the rig and survey marks.

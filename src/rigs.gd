@@ -126,7 +126,7 @@ func set_view(zoom:float,translation:Vector2):
 	var pixels:=Map.SCALE*zoom
 	var center:=(Vector2(640,360)-Map.ORIGIN-translation)/pixels
 	stage_camera.size=1280./pixels.x
-	stage_camera.position=Vector3(center.x,0.,center.y)+Vector3(0,.75,sqrt(1.-.75*.75))*35.
+	stage_camera.position=Vector3(center.x,0.,center.y)+Map.EYE*35.
 	# Fit and Play are stable immediately. A free view settles after a
 	# short pause. Never stretch or translate a previous colour or depth map.
 	if plate and plate.matches(stage_camera):return
@@ -255,7 +255,7 @@ static func _project(model: Node3D) -> Rect2:
 		var to_world:Transform3D = part.global_transform
 		for v in part.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
 			var p:Vector3 = to_world*v
-			bounds = bounds.expand(Vector2(p.x,p.z*.75-p.y*sqrt(1-.75*.75))*32)
+			bounds = bounds.expand(Map.projected_foot(p)*Map.GROUND_PLANE*32.)
 	return bounds
 
 static func _portrait(model:Node3D,slot:Rect2,yaw:float) -> void:
@@ -264,7 +264,7 @@ static func _portrait(model:Node3D,slot:Rect2,yaw:float) -> void:
 	var fit := (slot.size-Vector2(12,12))/bounds.size
 	var k := minf(fit.x,fit.y)
 	var offset := slot.get_center()-Vector2(600,66)-k*bounds.get_center()
-	model.position = Vector3(offset.x/32,0,offset.y/24)
+	model.position = Vector3(offset.x/32.,0.,offset.y/(32.*Map.EYE.y))
 	model.scale *= k
 
 # One-shot orthographic view of the shared dry dock. The same framing serves
@@ -363,11 +363,11 @@ func _setup(view:SubViewport,dimensions:Vector2i,origin:Vector2):
 	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
 	camera.keep_aspect = Camera3D.KEEP_WIDTH
 	camera.far = 90
-	var scale_px:=Map.SCALE if view==self else Vector2(32,24)
+	var scale_px:=Map.SCALE if view==self else Map.GROUND_PLANE*32.
 	camera.size = dimensions.x/scale_px.x
 	view.add_child(camera)
 	var center := Vector3((dimensions.x/2.0-origin.x)/scale_px.x,0,(dimensions.y/2.0-origin.y)/scale_px.y)
-	camera.position = center + Vector3(0,.75,sqrt(1-.75*.75))*35
+	camera.position = center + Map.EYE*35.
 	camera.look_at(center)
 	var env := Environment.new()
 	env.background_mode = Environment.BG_COLOR

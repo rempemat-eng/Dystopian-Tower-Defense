@@ -13,8 +13,8 @@ const ENAMEL := Color("eee7cf")
 const UP := Vector3.UP
 const RIGHT := Vector3.RIGHT
 # Tilt each enamel face toward the orthographic camera.
-const FACE := Vector3(0,.75,.661438)
-const RISE := Vector3(0,.661438,-.75)
+const FACE := preload("res://src/map.gd").EYE
+const RISE := Vector3(0,FACE.z,-FACE.y)
 
 var _layout
 

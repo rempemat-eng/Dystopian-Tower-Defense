@@ -112,7 +112,7 @@ func _range(p:Vector2,radius:float,c:Color,clip:bool,lob:=false,placement:=true)
 		var blind:=PackedVector2Array()
 		for i in 65: blind.append(p+Vector2.from_angle(TAU*i/64.)*Game.BLIND*Map.pixels())
 		Survey.boundary(self,blind,Color("ffe256") if safe else GOLD,safe)
-	draw_set_transform(p,0,Vector2(1,.75))
+	draw_set_transform(p,0,Map.GROUND_PLANE)
 	if placement:
 		for side in [-1,1]:
 			for end in [-1,1]:

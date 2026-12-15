@@ -65,7 +65,7 @@ func _geometry(coast:Coast):
 		for p in guides[Mesh.ARRAY_VERTEX]:
 			if p.distance_squared_to(anchor)>.95*.95:continue
 			found=true
-			var projected:=Vector2(p.x,p.z-p.y*sqrt(1.-.75*.75)/.75)
+			var projected:=MapDef.projected_foot(p)
 			if map.valve(projected)!=i: clickable=false
 		_check(found and clickable,"Valve projects to the same spill site")
 	for zone in map.SOFT_ZONES:

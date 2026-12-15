@@ -72,7 +72,7 @@ func _guides(q:Quarry,map:MapDef):
 		var valid:=true
 		for p in data[Mesh.ARRAY_VERTEX]:
 			if p.distance_squared_to(pipe)>.95*.95: continue
-			if map.valve(Vector2(p.x,p.z-p.y*sqrt(1.-.75*.75)/.75))!=i:
+			if map.valve(MapDef.projected_foot(p))!=i:
 				valid=false
 		_check(_paint(data,pipe,.8,Signs.ENAMEL) and valid,"Water feed projects to a valid spill click")
 		_check(_paint(data,Signs._point(i,map.road),.3,Signs.DRAIN),"Grate covers the actual spill site")
@@ -87,7 +87,7 @@ func _weather(q:Quarry,map:MapDef):
 		for j in Quarry.WISPS:
 			for step in 17:
 				var p:=Quarry._gust(i,j,step/16.)
-				var z:=p.z-p.y*sqrt(1.-.75*.75)/.75
+				var z:=MapDef.projected_foot(p).y
 				if z>=map.bounds.position.y-.65 and z<=map.bounds.end.y+.65: safe=false
 	_check(safe,"Bench gusts stay outside the projected building area")
 	for i in q.kilns.size():

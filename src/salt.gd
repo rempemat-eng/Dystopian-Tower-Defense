@@ -102,13 +102,23 @@ func _salt_bed():
 	grit.seed=172
 	grit.frequency=.071
 	grit.fractal_octaves=2
-	b.box(Vector3(0,BED-.073,0),Vector3(68,.12,52),Color("987767"))
+	b.box(Vector3(0,BED-.073,0),Vector3(68,.12,65),Color("987767"))
 	var seeds:={}
-	for row in range(-12,13):
+	# Keep the original crust and its random stream. The extra rows have
+	# separate seeds so none of the yard or rail detail moves with Fit.
+	var keep:=rng.state
+	for row in range(-12,13)+[-13,-14,-15,13,14,15]:
+		if row==-13:
+			keep=rng.state
+			rng.seed=9172
 		for col in range(-16,17):
 			var p:=Vector2(col+rng.randf_range(-.38,.38),row+rng.randf_range(-.40,.4))
 			seeds[Vector2i(col,row)]=p*2.31
-	for row in range(-10,11):
+	rng.state=keep
+	for row in range(-10,11)+[-11,-12,-13,11,12,13]:
+		if row==-11:
+			keep=rng.state
+			rng.seed=9173
 		for col in range(-14,15):
 			var key:=Vector2i(col,row)
 			var p:Vector2=seeds[key]
@@ -161,6 +171,8 @@ func _salt_bed():
 					var chip:=inside[i].lerp(inside[j],.323)+Y*.014
 					b.line(chip,split,.026,tint.darkened(.23))
 					b.line(split,split.lerp(mid,.292)+X*.074,.014,tint.darkened(.17))
+
+	rng.state=keep
 
 # Flat wind-scoured pans have straight levees and salt scallops on their
 # leeward banks. The sun catches the western rim and picks out bubbles.

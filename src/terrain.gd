@@ -56,10 +56,13 @@ func _sand():
 	var prev := PackedColorArray()
 	var old := PackedVector3Array()
 	for j in 89:
+		# Fan out the outer rows beyond the cliffs for the low Fit sightline.
+		# Reuse the same grid and random stream under the playable landscape.
+		var fringe:=.70*(maxi(0,j-79)-maxi(0,8-j))
 		var row := PackedColorArray()
 		var points := PackedVector3Array()
 		for i in 115:
-			var p := Vector2(i*.556-31.5,j*.548-22.4)+Vector2(rng.randf_range(-.092,.092),rng.randf_range(-.088,.1))
+			var p := Vector2(i*.556-31.5,j*.548-22.4+fringe)+Vector2(rng.randf_range(-.092,.092),rng.randf_range(-.088,.1))
 			row.append(_earth(p))
 			points.append(at(p,-.053+.026*silt.get_noise_2dv(p*2.9)+rng.randf_range(-.009,.009)))
 			if i==0 or j==0: continue

@@ -126,12 +126,13 @@ func _floor():
 	clay.colors=PackedColorArray([Color("2b323c"),Color("434a50"),slate,Color("818b87"),chalk])
 	var prev := PackedColorArray()
 	const TILE := .625
-	for j in 78:
+	# Continue the same strata beyond both banks of the Fit view.
+	for j in range(-8,89):
 		var row := PackedColorArray()
 		for i in 103:
 			var p:=Vector2(-31.875+TILE*i,-23+TILE*j)
 			row.append(_ground(p))
-			if i==0 or j==0: continue
+			if i==0 or prev.is_empty(): continue
 			var a := _at(p,-.06)
 			b.quad(a-(X+Z)*TILE,a-Z*TILE,a,a-X*TILE,row[i])
 			b.colors[-6]=prev[i-1]
@@ -1013,8 +1014,8 @@ func _depot(p:Vector3):
 	for s:float in [-1.,1.]:
 		Shop._strut(b,plinth+X*.528*s+Z*1.199,plinth+X*.521*s+Z*.854-UP*.429,.052,PLATE)
 	var panel:=body+UP*2.09+Z*1.241
-	var rise:=Vector3(0,.661438,-.75)
-	var face:=Vector3(0,.75,.661438)
+	var rise:=Signs.RISE
+	var face:=Signs.FACE
 	Shop._panel(b,panel,X*.641,rise*.582,.116,IRON,.288)
 	Shop._panel(b,panel+face*.017,X*.564,rise*.492,0.,REPAIR,.277)
 	var center:=panel+face*.046

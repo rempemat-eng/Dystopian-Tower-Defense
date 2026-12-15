@@ -113,7 +113,7 @@ func _water(sheet:Batch,channel:bool) -> MeshInstance3D:
 func _shore():
 	var ocean:=Batch.new()
 	ocean.quad(Vector3(-35,SEA_LEVEL,-27),Vector3(35,SEA_LEVEL,-27),
-		Vector3(35,SEA_LEVEL,28),Vector3(-35,SEA_LEVEL,28),Color.WHITE)
+		Vector3(35,SEA_LEVEL,32),Vector3(-35,SEA_LEVEL,32),Color.WHITE)
 	_water(ocean,false)
 	var field:=FastNoiseLite.new()
 	field.seed=9238

@@ -28,11 +28,11 @@ func _paint_near(p:Vector3,radius:float,paint:Color) -> int:
 	return count
 
 func _clickable(index:int,valve:Vector3) -> bool:
-	# Project the valve and its couplings to the ground with the same 3/4
+	# Project the valve and its couplings to the ground with the same
 	# pitch as the game camera, then check every visible corner.
 	for vertex in points:
 		if valve.distance_squared_to(vertex)>.95*.95: continue
-		var projected := Vector2(vertex.x,vertex.z-vertex.y*sqrt(1.-.75*.75)/.75)
+		var projected := Map.projected_foot(vertex)
 		if Map.valve(projected)!=index: return false
 	return true
 

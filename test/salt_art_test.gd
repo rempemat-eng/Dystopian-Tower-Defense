@@ -47,7 +47,7 @@ func _geometry(s:Salt):
 		for p in data[Mesh.ARRAY_VERTEX]:
 			if p.distance_squared_to(anchor)>.95*.95: continue
 			nearby+=1
-			var at:=Vector2(p.x,p.z-p.y*sqrt(1.-.75*.75)/.75)
+			var at:=MapDef.projected_foot(p)
 			if s.map.valve(at)!=i: clickable=false
 		_check(nearby>0 and clickable,"Every projected valve surface selects its own grate")
 	for zone in s.map.SOFT_ZONES:
