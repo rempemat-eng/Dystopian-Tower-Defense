@@ -749,9 +749,13 @@ static func _gauge_lift(e:Dictionary,rig:Node3D=null)->float:
 
 func _health(e: Dictionary, high_contrast: bool, urgent: bool) -> void:
 	var p := _point(e)
-	if not _visible_anchor(p):return
+	# A visible Glider can be well above the convoy beneath the dock.
+	# Cull, inspect and space its gauge at the same height as its pilot.
+	var anchor:=p
+	if e.type=="kite":anchor.y-=Map.glider_lift(e.get("flight",1.))
+	if not _visible_anchor(anchor):return
 	var boss: bool = e.type == "boss"
-	var load := _pressure(p) if not urgent else 0.
+	var load := _pressure(anchor) if not urgent else 0.
 	var compact := load > .35
 	var heat := _heat(e)
 	var slowed := _slow_visible(e,app.game._wet(e))
@@ -768,7 +772,9 @@ func _health(e: Dictionary, high_contrast: bool, urgent: bool) -> void:
 	var seat := bar.grow_individual(left,above,6 if e.get("spot",0.)>0. else 2,below)
 	seat.position.x=clampf(seat.position.x,3.,1277.-seat.size.x)
 	if seat.position.y<98.:
-		seat.position.y=maxf(98.,roundf(p.y+.35*Map.pixels().y+5.))
+		var below_body:=anchor.y+.35*Map.pixels().y+5.
+		if e.type=="kite":below_body+=Map.lift(.51*Map.vehicle_height()).y
+		seat.position.y=maxf(98.,roundf(below_body))
 	if compact:
 		seat = _local_slot(seat)
 		if not seat.has_area(): return

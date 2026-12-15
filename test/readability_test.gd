@@ -11,7 +11,11 @@ var failures := 0
 class Meter extends Node2D:
 	const SCRAP_POSITION := Vector2(164,23)
 
+class Fleet extends RefCounted:
+	var instances:={}
+
 class Board extends Node2D:
+	var rigs:=Fleet.new()
 	var modal := ""
 	var selected := -1
 	var prefs := {"colorblind":false,"scale":100}
@@ -57,6 +61,7 @@ func _redraw(b: Board):
 
 func _run():
 	for index in 2: await _map(index)
+	await _glider_edges()
 	print("Road readability: %d checks, %d failed" % [checks, failures])
 	quit(1 if failures else 0)
 
@@ -135,5 +140,37 @@ func _map(index: int):
 	var stamp := b.wind.markers.duplicate()
 	await _redraw(b)
 	_check(stamp == b.wind.markers and before == b.effects, "Paused paint keeps the same markers and payments")
+	b.queue_free()
+	await process_frame
+
+
+func _glider_edges():
+	var b:=Board.new()
+	b.game=Game.new()
+	b.game.phase="wave"
+	root.add_child(b)
+	var e:=b.vehicle("k",Vector2.ZERO,60)
+	e.flight=1.
+	e.height=2.55
+	e.delay=0.
+	for pitch:float in Map.TILTS:
+		Map.pitch=pitch
+		for zoom:float in [Map.PLAY_ZOOM,3.]:
+			Map.magnification=zoom
+			for y:float in [109.,316.,603.,-33.,733.]:
+				var cab:=Vector2(640.,y)
+				Map.translation=cab-Map.ORIGIN+Map.lift(e.height)+Vector2(0.,Map.glider_lift(e.flight))
+				b.cursor=cab
+				await _redraw(b)
+				var visible:=y>0. and y<650.
+				var bar:Rect2=b.fx.bars.get(e.id,Rect2())
+				_check(visible==bar.has_area(),"Inspect the sail, even while the ground below it is behind the dock")
+				if not visible:continue
+				_check(b.fx._inspect==e.id and bar.position.y>=98. and bar.end.y<650.,"Glider ticks inside the playfield")
+				if y==109.:
+					_check(bar.position.y>y and bar.position.y-y<.55*Map.pixels().y+Map.lift(.51*Map.vehicle_height()).y+10.,"Top-edge ticks stay by the airframe")
+	Map.pitch=Map.PITCH
+	Map.magnification=1.
+	Map.translation=Vector2.ZERO
 	b.queue_free()
 	await process_frame
