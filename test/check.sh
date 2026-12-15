@@ -65,6 +65,7 @@ run_suite test/award_test.gd
 run_suite test/hud_test.gd
 run_suite test/planning_test.gd
 run_suite test/ledger_test.gd
+run_suite test/ledger_proof.gd
 run_suite test/quality_test.gd
 run_suite test/world_cache_test.gd
 run_suite test/hud_cache_test.gd

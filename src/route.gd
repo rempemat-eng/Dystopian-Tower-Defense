@@ -726,7 +726,7 @@ func _stop(i:int):
 		if chosen: Illustration.disc(h,Vector2(x-95+n*21,y+65),11,h.STAMP)
 		h._star(Vector2(x-95+n*21,y+65),8,n<best.stars)
 	if fuel:
-		var mark:="BEST FUEL   %02d"%best.best_water if best.wins else "NO FUEL CLEAR"
+		var mark:="BEST DIESEL   %02d"%best.best_water if best.wins else "NO DIESEL CLEAR"
 		h.label(x-40,y+71,mark,15,text,151,h.font)
 	else:
 		if best.stars:h.water_quantity(Vector2(x-21,y+64),h.STAMP if chosen else h.AQUA)
@@ -736,7 +736,7 @@ func _stop(i:int):
 	if chosen and h.app.profile.can_reserve(i,"fuel"):
 		for dx in [-84,84]:h.box(x+dx,y+85,4,7,h.EDGE)
 		h._key("fuel",Rect2(x-116,y+92,232,39),h.IRON)
-		var duty:="WATER DUTY" if fuel else "FUEL BERTH"
+		var duty:="WATER DUTY" if fuel else "DIESEL BERTH"
 		h.label(x-114,y+117,"SWITCH TO  /  "+duty,17,h.CHALK,228,h.heavy)
 
 # These records can be set on different runs. Keep water on the site plate
@@ -776,14 +776,14 @@ func _footer():
 		h.box(x,y+16,1,171,h.EDGE)
 		h._stud(x,y+16)
 		h._stud(x,y+187)
-	h.label(40,y+42,"FUEL BERTH" if fuel else STOPS[stop],26,h.PAPER,-1,h.heavy)
+	h.label(40,y+42,"DIESEL BERTH" if fuel else STOPS[stop],26,h.PAPER,-1,h.heavy)
 	h.label(a-66,y+41,"%02d"%(stop+1),24,h.AQUA,47,h.heavy)
 	var site:Dictionary=Map.MAPS[stop].definition()
 	var available:bool=h.app.profile.can_challenge(stop)
 	var challenge:bool=available and h.app.challenge
 	var overtime:bool=available and h.app.overtime
 	var length:="ENDLESS" if overtime else "10 WAVES"
-	var unit:="fuel" if fuel else "water"
+	var unit:="diesel" if fuel else "water"
 	h.label(40,y+67,"%s     /     %d %s     /     160 SCRAP"%[length,15 if mode==2 else 20,unit.to_upper()],17,h.SUB)
 	if overtime:
 		h.label(40,y+102,"OVERTIME    /    NO STARS",19,h.AQUA,-1,h.heavy)
@@ -806,7 +806,7 @@ func _footer():
 	var record:="BEST COMPLETED WAVE    /    EACH MODE" if overtime else _hardest(h.app.profile.best_for(stop),h.app.profile.prior_best(stop))
 	if fuel:
 		var result:Dictionary=h.app.profile.reserve_record(stop,"fuel",mode)
-		record=("%s    /    BEST FUEL  %02d    /    %d WIN%s"%[MODES[mode],result.best_water,result.wins,"" if result.wins==1 else "S"]) if result.wins else "NO FUEL CLEAR    /    "+MODES[mode]
+		record=("%s    /    BEST DIESEL  %02d    /    %d WIN%s"%[MODES[mode],result.best_water,result.wins,"" if result.wins==1 else "S"]) if result.wins else "NO DIESEL CLEAR    /    "+MODES[mode]
 	if record!="":
 		var measure:float=h.font.get_string_size(record,HORIZONTAL_ALIGNMENT_LEFT,-1,16).x
 		h.label(b-20-measure,y+34,record,16,h.SUB)
@@ -852,7 +852,7 @@ func _footer():
 	h.label(x+half+6,y+116,"%d ON DUTY"%shift.size() if h.app.game.Stock.relief(shift) else "NO AIR COVER",15,h.IVORY if h.app.game.Stock.relief(shift) else h.GOLD,half)
 	h._key("depart",Rect2(x,y+136,span,52),h.AQUA)
 	var start:="START OVERTIME" if overtime else ("START CHALLENGE" if challenge else "START RUN")
-	h.label(x,y+160,"DEFEND FUEL BERTH" if fuel else start,21,h.STAMP,span-21,h.heavy)
+	h.label(x,y+160,"DEFEND DIESEL BERTH" if fuel else start,21,h.STAMP,span-21,h.heavy)
 	h.label(x,y+179,"SPACE   /   ENTER",15,h.STAMP,span-21,h.font)
 	h._sign(Vector2(w-54,y+162),"arrow",h.STAMP)
 

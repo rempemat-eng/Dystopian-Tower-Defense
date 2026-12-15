@@ -131,6 +131,9 @@ func run():
 	app.cursor=Vector2(-555,-555)
 	await process_frame
 	await snap("Title","menu")
+	app.prefs.dry_road=true
+	await snap("TrialMenu","menu")
+	app.prefs.dry_road=false
 	for stop in Game.Map.MAPS.size():
 		var cleared:=Game.new(stop)
 		cleared.phase="won"
@@ -141,6 +144,9 @@ func run():
 	app.mode=2
 	app.overtime=true
 	await snap("Route","route")
+	app.reserve_id="fuel"
+	await snap("Berth","route")
+	app.reserve_id="water"
 	app.profile.choose_shift(3,1)
 	await snap("Night","staff")
 	await snap("Workshop","shop")
@@ -177,6 +183,10 @@ func run():
 		app.new_run(false,[stop,0,0])
 		app.game.wave=10
 		await snap("Stop%d"%stop,"")
+	app.new_run(false,[3,1,0])
+	app.game.reserve_id="fuel"
+	await snap("Diesel","")
+	await snap("DieselPause","pause")
 	app.game.phase="won"
 	await snap("Result","won")
 	app.game.phase="lost"

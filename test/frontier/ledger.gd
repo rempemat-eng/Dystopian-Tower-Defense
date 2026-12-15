@@ -14,7 +14,6 @@ const SIGNS:={"SKIN CART":"SKIN","ICE RUNNER":"SLED","PONTOON VAN":"RAFT","TOLL"
 const TRADES:={"decant":"Bleed","grit":"Grit","capstan":"Moor","gang":"Cut","bell":"Relay","sorter":"Peel","block":"Brake","condenser":"Cool","scale":"Weigh"}
 
 func _unit()->String:return driver.unit()
-func _stock()->String:return "DIESEL" if game.reserve_id=="fuel" else super._stock()
 
 func _ready():
 	app=driver

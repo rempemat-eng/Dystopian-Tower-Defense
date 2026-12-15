@@ -80,13 +80,21 @@ func _position(map:MapDef,visible_banks:=3):
 
 func _compact(map:MapDef):
 	var rules=map.rules
+	var face:=preload("res://art/fonts/barlow-condensed.ttf")
+	for size in [false,true]:
+		var span:=Board.plate(map,1,size).size.x
+		for i in 3:
+			_check(face.get_string_size("BANK %d"%(i+1),HORIZONTAL_ALIGNMENT_LEFT,-1,14).x<=46.-8.,"Complete bank number fits")
+		for seconds in range(1,61):
+			for action in ["WET","PUMP","RISE"]:
+				_check(face.get_string_size("%s %d s"%[action,seconds],HORIZONTAL_ALIGNMENT_LEFT,-1,13).x<=span-46.+3.-8.,"Two-digit bank countdown fits")
 	var app:={"game":{"map":map,"rules":rules},"layer":{"position":Vector2(0,3)},"lifting":false,"cursor":Vector2.ZERO}
 	_check(Board.focus_bank(app)==-1,"No countdown until a bank is inspected")
 	for i in 3:
 		var first:int=rules.START+i*rules.INTERVAL
 		var counter:=Board.plate(map,i,false)
-		var marker:=Board.visible_plate(map,i,false,-1)
-		_check(counter.get_center()==marker.get_center() and marker.get_area()<counter.get_area()*.4,"Quiet gauges use under 40 percent of the plate area")
+		var marker:=Board.hover_zone(map,i)
+		_check(counter.get_center()==marker.get_center() and marker.get_area()<counter.get_area()*.4,"Hover wakes within 40 percent of the plate")
 		app.cursor=counter.get_center()+app.layer.position
 		_check(Board.focus_bank(app)==i and Board.hit(app,app.cursor)==-1,"Hover inspects a single bank without capturing clicks")
 		rules.ticks=first-181
@@ -135,7 +143,7 @@ func _west_gate(map:MapDef):
 	for zoom:float in [1.,1.2,MapDef.PLAY_ZOOM,2.3,3.]:
 		MapDef.magnification=zoom
 		var target:=Board.plate(map,0,true)
-		var quiet:=Board.visible_plate(map,0,false,-1)
+		var quiet:=Board.hover_zone(map,0)
 		_check(quiet.get_center()==target.get_center() and not map.buildable(MapDef.ground(target.get_center())),
 			"The number stays over the reserved service walk")
 		_check(Board.hit(app,target.get_center()+shift)==0,"Pump hit follows the service walk")

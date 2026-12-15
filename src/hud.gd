@@ -344,7 +344,7 @@ const DISPATCH:=[
 
 func continue_label()->String:
 	var saved:Dictionary=app.profile.checkpoint
-	var depot:String="FUEL" if saved.get("reserve_id")=="fuel" else ["PASS","CUT","SALT","WORKS"][saved.stop]
+	var depot:String="DIESEL" if saved.get("reserve_id")=="fuel" else ["PASS","CUT","SALT","WORKS"][saved.stop]
 	return "%s   /   %s%02d"%[depot,"OT " if saved.get("overtime",false) else "W",app.save_wave]
 
 func title():
@@ -786,7 +786,7 @@ func _stock()->String:
 
 static func entry_goal(live:Game)->String:
 	if live.reserve_id=="fuel":
-		return "%d waves. Raiders steal fuel at the berth. At zero you lose."%live.waves.size()
+		return "%d waves. Raiders steal diesel at the berth. At zero you lose."%live.waves.size()
 	if live.overtime:return "Protect the depot. Stand down between waves before the water runs out."
 	return "%d waves. Each raider at the depot takes water. At zero you lose."%live.waves.size()
 
@@ -916,7 +916,7 @@ func _control_glyph(id:String,r:Rect2):
 			if app.speed==2:paint=STAMP
 			_triangle(p-Vector2(16,0),6,paint)
 			_triangle(p-Vector2(7,0),6,paint)
-			label(p.x+3,p.y+6,"%dx"%app.speed,17,paint,-1,heavy)
+			label(p.x+3,p.y+6,"%d×"%app.speed,17,paint,-1,heavy)
 		"sound","help":_sign(p,id,paint)
 		"pause":
 			for x in [-7,2]:box(p.x+x-(23 if r.size.x>60 else 0),p.y-7,5,14,AQUA)
@@ -1702,7 +1702,7 @@ func field_notes() -> Array:
 		"manual":binding="Collect %d by hand. Crew and reels are off."%game.map.equipment.quota
 		"fixed":binding="The fan stays fixed through all ten waves."
 		"dry":binding="No pump. Cover the flooded banks."
-	var brief:=["PROTECT THE FUEL BERTH" if game.reserve_id=="fuel" else "PROTECT THE DEPOT","Hold %d waves. Kills, marks and salvage earn scrap."%game.waves.size(),
+	var brief:=["PROTECT THE DIESEL BERTH" if game.reserve_id=="fuel" else "PROTECT THE DEPOT","Hold %d waves. Kills, marks and salvage earn scrap."%game.waves.size(),
 		"Waves 1–%d pay %d each. Keep %s above zero."%[game.waves.size()-1,Game.CLEAR_BONUS,_unit()],
 		ROAD_NOTES[game.map.id]]
 	if Dry.active(game):
@@ -1710,7 +1710,7 @@ func field_notes() -> Array:
 			"Last Draw takes 4 plus 8 per tank. Hit the",
 			"rear tank to cut the loss. Stop the cab to drop all."]
 	if game.reserve_id=="fuel":
-		brief[2]="Spend fuel to pump seawater. Keep one drum at the berth."
+		brief[2]="Spend diesel to pump seawater. Keep one drum at the berth."
 	if game.overtime:
 		brief=["OVERTIME    /    "+inspection_label(),"Keep water above zero. Each clear counts.",
 			"Pause between waves to stand down.",ROAD_NOTES[game.map.id]]
@@ -2169,7 +2169,7 @@ func outcome():
 
 func confirm():
 	var previous=app.checkpoint_preview()
-	_fascia(Rect2(278,206,724,308),"REPLACE CHECKPOINT?","FUEL BERTH" if previous.reserve_id=="fuel" else previous.map.title.to_upper())
+	_fascia(Rect2(278,206,724,308),"REPLACE CHECKPOINT?","DIESEL BERTH" if previous.reserve_id=="fuel" else previous.map.title.to_upper())
 	var notice:="%s  %02d     /     %s"%["OVERTIME" if previous.overtime else "WAVE",previous.wave,previous.dispatch().name.to_upper()]
 	label(319,333,notice,fit_size(notice,heavy,25,641),GOLD,-1,heavy)
 	label(319,368,"Starting over replaces this run with a fresh build on wave 1.",21,CHALK,-1,book)

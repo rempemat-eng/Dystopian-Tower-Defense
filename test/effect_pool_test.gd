@@ -7,7 +7,14 @@ const Game = preload("res://src/game.gd")
 class Meter extends Node2D:
 	const SCRAP_POSITION := Vector2(164,23)
 
+class Store:
+	func gauge_area()->Rect2:return Rect2(742,308,11,24)
+
+class Yard:
+	var receiving:=Store.new()
+
 class Board extends Node2D:
+	var rigs:=Yard.new()
 	var modal := ""
 	var selected := -1
 	var chosen := ""
@@ -91,13 +98,29 @@ func _run():
 	board.add_child(board.overlay)
 	var fx := Fx.new()
 	board.add_child(fx)
-	# The depot stencil occupies a rectangle even on an empty road.
-	# Compare the entire layout across expiry, including that fixed sign.
+	# A first arrival gets a small sign at the sight glass. Neither it
+	# nor its collision reservation survives a fade or later wave.
 	fx.queue_redraw()
 	await process_frame
 	await process_frame
 	var static_areas:=fx.occupied.duplicate()
-	_check(static_areas.size()==1 and fx._rewards.is_empty(),"Fit has one permanent depot label before the spill")
+	_check(static_areas.size()==2 and static_areas.has(board.rigs.receiving.gauge_area()) and fx._rewards.is_empty(),"First arrival gets one depot label")
+	board.overlay.self_modulate.a=0.
+	fx.queue_redraw()
+	await process_frame
+	await process_frame
+	_check(fx.occupied==[board.rigs.receiving.gauge_area()],"Clean view removes the idle label")
+	board.overlay.self_modulate.a=1.
+	board.game.wave=2
+	fx.queue_redraw()
+	await process_frame
+	await process_frame
+	_check(fx.occupied==[board.rigs.receiving.gauge_area()],"No idle billboard on subsequent waves")
+	board.cursor=board.rigs.receiving.gauge_area().get_center()
+	fx.queue_redraw()
+	await process_frame
+	await process_frame
+	_check(fx.occupied==static_areas,"Hover identifies the same physical gauge")
 	for tier in 3:
 		_pressure(tier)
 		var pool := Pool.new()

@@ -23,16 +23,13 @@ static func _pivot(map:MapDef,i:int)->Vector2:
 	return (MapDef.screen(p)-MapDef.lift(.61)).round()
 
 static func plate(map:MapDef,i:int,aiming:bool)->Rect2:
-	var half:=Vector2(53,16) if aiming else Vector2(44,13)
+	var half:=Vector2(53,16) if aiming else Vector2(51,13)
 	return Rect2(_pivot(map,i)+OFFSETS[i]-half,half*2.)
 
 # An idle bank can be inspected by hovering at the survey point.
 # A passive hover never steals clicks from a crew or wreck.
-static func visible_plate(map:MapDef,i:int,aiming:bool,focus:int)->Rect2:
-	var box:=plate(map,i,aiming)
-	if focus==i:return box
-	var size:=Vector2(46,28) if aiming else Vector2(36,22)
-	return Rect2(box.get_center()-size*.5,size)
+static func hover_zone(map:MapDef,i:int)->Rect2:
+	return Rect2(plate(map,i,false).get_center()-Vector2(18,11),Vector2(36,22))
 
 static func focus_bank(app)->int:
 	if app.lifting:
@@ -40,7 +37,7 @@ static func focus_bank(app)->int:
 		if bank>=0:return bank
 		return app.game.rules.nearest(app.game,MapDef.ground(app.cursor-app.layer.position))
 	for i in 3:
-		if visible_plate(app.game.map,i,false,-1).grow(3).has_point(app.cursor-app.layer.position):
+		if hover_zone(app.game.map,i).grow(3).has_point(app.cursor-app.layer.position):
 			return i
 	return -1
 
@@ -104,7 +101,7 @@ static func paint(layer,app):
 		var anchor:=_pivot(game.map,i)
 		Notes.leader(layer,anchor,box,ink)
 		Notes.frame(layer,box,ink,aiming and hover==i)
-		var first:=41. if aiming else 37.
+		var first:=46.
 		var slot:=Rect2(box.position,Vector2(first,box.size.y))
 		Notes.text(layer,slot,"BANK %d"%(i+1),Notes.Paper,14)
 		Notes.text(layer,Rect2(box.position+Vector2(first-3,0),Vector2(box.size.x-first+3,box.size.y)),state[0],ink,15)

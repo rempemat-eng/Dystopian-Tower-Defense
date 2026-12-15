@@ -134,15 +134,15 @@ func controls():
 	app.action("depart")
 	check(app.game.reserve_id=="fuel" and app.game.mode==2 and not app.game.overtime and not app.lesson,"Fifteen fuel with no competing drill")
 	app.overlay.snap_counters()
-	check(app.overlay._unit()=="fuel" and app.overlay.continue_label().begins_with("FUEL"),"The counter and Continue select the new unit before the first draw")
-	check("fuel" in app.overlay.entry_goal(app.game) and "zero" in app.overlay.entry_goal(app.game),"State the cargo and failure condition")
+	check(app.overlay._unit()=="diesel" and app.overlay.continue_label().begins_with("DIESEL"),"The counter and Continue select the new unit before the first draw")
+	check("diesel" in app.overlay.entry_goal(app.game) and "zero" in app.overlay.entry_goal(app.game),"State the cargo and failure condition")
 	var prior:int=app.game.wave
 	app.game.wave=7
-	check("fuel" in app.overlay.repair_hint(),"Local repair unit")
+	check("diesel" in app.overlay.repair_hint(),"Local repair unit")
 	app.game.wave=prior
 	for spec:Dictionary in app.game.convoy.values():
 		var caption:String=app.overlay.gate_terms(spec,app.game.water,app.game.reserve_id)
-		check("fuel" in caption and not "water" in caption,"Each listed vehicle takes the active cargo")
+		check("diesel" in caption and not "water" in caption,"Each listed vehicle takes the active cargo")
 	app.action("pause")
 	app.action("route")
 	app.action("stop0")

@@ -30,7 +30,7 @@ static func advance(g):
 		g.waves.append(next)
 
 static func unit(g)->String:
-	return "diesel" if g.reserve_id=="fuel" else preload("res://src/reserve.gd").unit(g.reserve_id)
+	return preload("res://src/reserve.gd").unit(g.reserve_id)
 
 static func preview(g)->String:
 	var group:String=g.dispatch().formation.get_slice(" ",0)

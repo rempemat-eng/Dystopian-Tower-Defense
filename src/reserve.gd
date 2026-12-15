@@ -3,7 +3,7 @@ extends RefCounted
 ## on the store, the ticket, and every receipt. Only water and fuel have runs.
 const STOCK:={
 	"water":["water","WATER",Color("73bfae")],
-	"fuel":["fuel","FUEL",Color("e2aa58")],
+	"fuel":["diesel","DIESEL",Color("e2aa58")],
 	"oil":["heating oil","OIL",Color("b4c7ec")],
 	"medicine":["medicine","MEDS",Color("ed836a")]
 }

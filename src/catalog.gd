@@ -350,7 +350,7 @@ func _draw():
 func _basics():
 	# The general rules stay available even on a brand new profile.
 	var notes=[
-		["HOLD THE FUEL BERTH","Each raider takes fuel. Keep one drum through wave ten. The Spillway and Standpipe use fuel to pump seawater."] if _reserve=="fuel" else ["HOLD MAIN 06","Raiders take water at the depot. Stop them for ten waves. Lose the last water and the pumps stop."],
+		["HOLD THE DIESEL BERTH","Each raider takes diesel. Keep one drum through wave ten. The Spillway and Standpipe use diesel to pump seawater."] if _reserve=="fuel" else ["HOLD MAIN 06","Raiders take water at the depot. Stop them for ten waves. Lose the last water and the pumps stop."],
 		["STAFF THE ROAD","Choose crews before departure. Build during a wave or take your time between convoys. Inspect a tower to pick its refit."],
 		["READ THE QUEUE","Brake lights mean traffic is stacking up. After %d seconds lost, a hot engine resists further slows. Follow an edge call to find a threat."%Game.DELAY_LIMIT],
 		["SALVAGE","Click a loose wreck for scrap. Passing light traffic raises its value to %d. A heavy or the next wave clears it."%Game.WRECK_CAP],
