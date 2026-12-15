@@ -1,8 +1,8 @@
 # Main 06 · Yard issue
 
-[Workshop comparisons](Workshop.png) · [Footings](Footings.png)
+[On the road](Play.png) · [Workshop comparisons](Workshop.png) · [Footings](Footings.png)
 
-![Three crews in the workshop, before and after](Workshop.png)
+![Three crews at the crossing, before and after](Play.png)
 
 ## Read the platform before the number
 
@@ -28,7 +28,7 @@ All ten families were inspected in Godot across stock and both levels of each fo
 
 ## What the images show
 
-The baseline is [a8c5ad2](https://github.com/rempemat-eng/Dystopian-Tower-Defense/tree/a8c5ad2). Both editions use the same code for the camera, lighting and game. Workshop and Footings use the same full meshes and High materials on a neutral floor. Framing is centred on each issue at a fixed 99 pixels per study metre. The sheet assembler checks the saved PNG pixels against every input. No resizing or sharpening.
+The baseline is [a8c5ad2](https://github.com/rempemat-eng/Dystopian-Tower-Defense/tree/a8c5ad2). Both editions use the same code for the camera, lighting and game. Each Play sample is a 340 × 236 pixel crop from a 1920 × 1080 High frame on Deadwater Pass at 165% and 35°. The game buys and upgrades the crews on real sites. Budget and facing are staged for the comparison, with the HUD hidden. Workshop and Footings use the same full meshes and High materials on a neutral floor. Framing is centred on each issue at a fixed 99 pixels per study metre. The sheet assembler checks the saved PNG pixels against every input. No resizing or sharpening.
 
 Small brackets intentionally disappear into shadow at Play. The high tower and the split watch still share the same trestle ancestry. The five sampled poses per family cover fixed fittings. These images cannot rule out every overlap while a crew turns in a crowd.
 
