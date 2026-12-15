@@ -65,4 +65,11 @@ static func make(mode:=1)->Game:
 		"waves":waves,"convoy":convoy,"equipment":{"relief":76,"relief_end":82,"drought_line":12.6},
 		"star_water":12,"goal":23,"objective":"LIFT 23 CARTS",
 		"palette":{"sand":Color("9f704d"),"salt":Color("e8c184"),"edge":Color("624036")}}
-	return Pilot.new(0,mode,0,spec)
+	var shift:=Pilot.new(0,mode,0,spec)
+	# The ordinary road compresses each pair of short samples for hit
+	# testing. Here the turn off the 9.21 m table must remain two spans.
+	var i:int=shift.map.traffic.opening+2
+	var road:=shift.map.road
+	shift.map.spans[i/2]=[road[i],road[i+1]]
+	shift.map.spans.append([road[i+1],road[i+2]])
+	return shift

@@ -103,7 +103,9 @@ func _ground(b:Batch,side:float):
 	for z:float in [-9.53,-5.6,-1.48,2.57,6.61,10.17]:
 		if side<0 and z>4. and z<9.:continue
 		for i in 6:
-			field.stone(b,Vector3(side*rng.randf_range(26.321,29.),-.185,z+rng.randf_range(-1.8,1.91)),rng.randf_range(.56,1.56),1.02,1.28,.57,tones[0],tones[1],tones[2])
+			var rim:=Vector3(side*rng.randf_range(26.321,29.),-.185,z+rng.randf_range(-1.8,1.91))
+			if side>0. and absf(rim.z+8.05)<3.26:rim.x=maxf(rim.x,28.877)
+			field.stone(b,rim,rng.randf_range(.56,1.56),1.02,1.28,.57,tones[0],tones[1],tones[2])
 	# A dark channel below the lip, dry mud deposits and rusted gauge rails.
 	b.block(Vector3(side*1.596,-1.397,0.),Vector3(3.199,1.11,36.),.008,Color("5d4637"))
 	for j in 95:
@@ -329,6 +331,15 @@ func _cistern(b:Batch):
 	lens=bulb.finish("Draw")
 	add_child(lens)
 	lens.position=point+Y*1.587
+	# The receiving stripe checks the centre of a consist. Leave a full
+	# forebody's worth of hard standing ahead of the measuring point.
+	for i in 6:
+		var slab:=Vector3(24.171+i*.482,-.049,-8.05)
+		b.block(slab,Vector3(.477,.14,2.541),.014,CAST if i%4 else IRON)
+		for s:float in [-1.,1.]:
+			var rail:=slab+Y*.074+Z*s*.476
+			b.line(rail-X*.237,rail+X*.236,.144,TAR)
+			b.block(slab+Z*s*1.283+Y*.048,Vector3(.471,.213,.164),.016,ASH)
 	for i in 5:
 		var stripe:=Vector3(24.03,.049,-9.042+.423*i)
 		b.line(stripe,stripe+Z*.216,.189,BONE)
@@ -337,6 +348,7 @@ func _terrace(b:Batch,map):
 	for i in 1060:
 		var p:=Vector3(rng.randf_range(-27.,27.),-.039,rng.randf_range(-11.7,11.7))
 		if absf(p.x)<3.774:continue
+		if p.x>24. and absf(p.z+8.05)<1.85:p.x+=4.
 		var q:=Vector2(p.x,p.z)
 		if map.distance_to_road(q)<1.576:continue
 		var r:=rng.randf_range(.038,.207)

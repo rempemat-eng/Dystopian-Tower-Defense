@@ -36,6 +36,7 @@ func tower_stats(_type:String,level:int,_branch:int)->Dictionary:
 func build_reason(_map,p:Vector2)->String:
 	if absf(p.x)<4.29:return "Transfer pit"
 	if absf(p.y)>9.1:return "Lock apron"
+	if p.x>=23.94 and absf(p.y+8.05)<2.09:return "Unloading apron"
 	for i in range(1,FEED.size()):
 		if p.distance_to(Geometry2D.get_closest_point_to_segment(p,FEED[i-1],FEED[i]))<1.34:return "Pan feeder overhead"
 	if p.distance_to(PANEL)<1.36 or p.distance_to(STORE)<1.53:return "Pump controls"
