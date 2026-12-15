@@ -36,17 +36,20 @@ var _burning: Array[Dictionary] = []
 var _interrupt_spent := false
 
 func tower_types() -> Array:
-	return loadout if rules.tower_specs.is_empty() else loadout + rules.tower_specs.keys()
+	return loadout if postings or rules.tower_specs.is_empty() else loadout + rules.tower_specs.keys()
 
 func tower_spec(type: String) -> Dictionary:
+	if postings and postings.specs.has(type):return postings.specs[type]
 	return TYPES[type] if TYPES.has(type) else rules.tower_specs.get(type, {})
 
 func tower_paths(type: String) -> Array:
+	if postings and postings.specs.has(type):return postings.paths[type]
 	return BRANCHES[type] if BRANCHES.has(type) else rules.paths.get(type, [])
 
 func tower_stats(type: String, level: int, branch := 0) -> Dictionary:
 	if TYPES.has(type):
 		return stats(type, level, branch)
+	if postings and postings.specs.has(type):return postings.stats(type,level,branch)
 	if not rules.tower_specs.has(type):return {}
 	return rules.tower_stats(type, level, branch)
 
@@ -118,9 +121,15 @@ func _deck_shields(e:Dictionary)->bool:
 	return e.get("height",0.)<.35 and rules.has_method("under_deck") and rules.under_deck(self,e)
 
 func obscured(t: Dictionary, e: Dictionary) -> bool:
-	return t.type!="watch" and e.get("spot",0.)<=0. and rules.obscured(self,t,e)
+	return t.type!="watch" and e.get("spot",0.)<=0. and rules.obscured(self,t,e) and not (postings and postings.clear_sight(t,e))
 
 func _valid(t:Dictionary,e:Dictionary)->bool:
+	if not _valid_side(t,e):return false
+	return not postings or not postings.specs.has(t.type) or postings.can_target(self,t,e)
+
+# Secondary effects keep the same road, sight lines and outreach.
+# A freight brake may also catch a light cab it would never weigh.
+func _valid_side(t:Dictionary,e:Dictionary)->bool:
 	if not _in_range(t,e,t.range):return false
 	if not _targetable(t.type,e):
 		if absf(e.x)>-VISIBLE_FROM:return false
@@ -151,6 +160,7 @@ func _aligned(t:Dictionary,lead:Dictionary)->Dictionary:
 	return next
 
 func _specialty(t:Dictionary,e:Dictionary)->int:
+	if postings and postings.specs.has(t.type):return postings.priority(t,e)
 	match t.type:
 		"sight":
 			if e.id==t.lock:return 2
@@ -257,7 +267,9 @@ func _shoot(t:Dictionary)->void:
 		"flak":_flak(t,target)
 		"standpipe":Crews.pulse(self,t,target)
 		"watch":_watch(t,target)
-		_:rules.fire(self,t,target)
+		_:
+			if postings and postings.specs.has(t.type):postings.fire(self,t,target)
+			else:rules.fire(self,t,target)
 	t.idle=0.
 
 func _ratchet(t:Dictionary,target:Dictionary)->void:
@@ -516,6 +528,7 @@ func comb_site(pos:Vector2,reach:=3.6)->Dictionary:
 	return Crews.comb_site(self,pos,reach)
 
 func _effects_step():
+	if postings:postings.advance(self)
 	if pending:_delayed()
 	if _burning:_heat_step()
 
@@ -586,6 +599,7 @@ func _hit(tower: Dictionary, enemy: Dictionary, damage: int, show_shot := true, 
 		if tower.level==3 and tower.branch==0:_slow(enemy,.7,.4 if splash else 1.,tower)
 	elif tower.type=="winch":
 		_cable(tower,enemy)
+	if postings:postings.assist(self,tower,enemy,damage)
 	if enemy.get("spot",0.)>0.:
 		# Credit the lookout with actual additional damage, excluding overkill.
 		var extra_hit:=mini(maxi(0,enemy.hp-damage),roundi(damage*.3))
