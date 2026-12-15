@@ -45,7 +45,13 @@ class Bed extends Node3D:
 	var enamel:=ShaderMaterial.new()
 	var joints:Array[Joint]=[]
 	var contact:MeshInstance3D
-	var limits:AABB
+	# The local finish is shared by the moving subassemblies. Normalise
+	# hits to this chassis, including swaps to a regional body in place.
+	var limits:AABB:
+		set(value):
+			limits=value
+			enamel.set_shader_parameter("shell_center",value.get_center())
+			enamel.set_shader_parameter("shell_scale",Vector3.ONE/value.size.max(Vector3.ONE*.001))
 	var profile:PackedVector2Array
 	var low:=false
 	var strike:=-1.
@@ -53,9 +59,9 @@ class Bed extends Node3D:
 	var tank_hit:=-INF
 
 	func assemble(data:Dictionary):
+		enamel.shader=SHADE
 		limits=data.bounds
 		profile=data.profile
-		enamel.shader=SHADE
 		enamel.set_shader_parameter("surface",SURFACE)
 		paint.mesh=data.skin
 		paint.material_override=enamel
