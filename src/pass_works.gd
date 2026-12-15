@@ -42,14 +42,14 @@ func _part(root:Node3D,label:String,at:=Vector3.ZERO)->MeshInstance3D:
 	normals.clear()
 	return part
 
-func _ladder(p:Vector3,span:float,w:float,steps:int):
+func _ladder(p:Vector3,span:float,w:float,steps:int,axis:=X):
 	for s in [-1.,1.]:
-		var rail:Vector3=p+X*w*s
+		var rail:Vector3=p+axis*w*s
 		beam(rail,rail+Y*span,.044,.048,IRON)
 		pipe(rail+Y*span*.91,rail+Y*span,.031,BRASS,6)
 	for i in steps:
 		var a:=p+Y*((i+.44)*span/steps)
-		beam(a-X*w,a+X*w,.031,.04,STEEL if i%3 else OXIDE)
+		beam(a-axis*w,a+axis*w,.031,.04,STEEL if i%3 else OXIDE)
 
 # Short unwelded patches running down the flank of a curved plate.
 func _leach(p:Vector3,r:float,count:int,length:float):
@@ -319,15 +319,24 @@ func _depot():
 		var p:=deck[i]
 		var q:=deck[j]
 		quad(p+Y*.011,q+Y*.011,q.lerp(core+Y*1.5,.363),p.lerp(core+Y*1.5,.363),PINE.darkened(_j(.161)))
-		# The ladder arrives at index 8. Leave a real opening with
-		# two posts beside the rails, never a post on the centre rung.
-		if i%2 or i==8:continue
+		# The access bay is on the west quarter, away from the
+		# freestanding water meter in front of the tank.
+		if i%2 or i==12:continue
 		var next:=deck[(i+2)%32]
 		beam(p,p+Y*.369,.036,.036,RUST)
-		if i==6:continue
+		if i==10:continue
 		beam(p+Y*.367,next+Y*.365,.036,.041,BRASS if i%3 else LINEN)
 		beam(p+Y*.191,next+Y*.193,.027,.027,IRON)
-	_ladder(core+Vector3(0,.114,1.196),1.774,.179,9)
+	var out:=(Z-X).normalized()
+	var along:=(Z+X).normalized()
+	var sole:=core+out*1.229
+	block(sole+Y*.053,Vector3(.685,.144,.31),.042,PINE,-PI*.25)
+	_ladder(sole+Y*.114,1.774,.211,9,along)
+	for side:float in [-1.,1.]:
+		var grip:=sole+along*side*.211
+		beam(grip+Y*1.444,grip+Y*1.444-out*.146,.049,.048,IRON)
+		var post:=deck[10 if side>0. else 14]
+		beam(post+Y*.366,grip+Y*1.862,.035,.038,BRASS)
 	# A rolled shell in sixteen two-facet courses. Differential enamel
 	# fading, seams, a patched front sheet and leaks from the retaining hoop.
 	var base:=ring(core.x,1.618,core.z,.942,.942,32)
@@ -376,11 +385,16 @@ func _depot():
 	for j in 8:
 		var mid:=gauge+Y*(j*.112+.082)+Z*.037
 		beam(mid-X*.046,mid+X*(.065 if j%2 else .026),.024,.031,LIME)
-	var down:=core+Vector3(-1.04,0,.296)
-	pipe(down+Y*.113,down+Y*2.753,.078,TEAL)
-	pipe(down+Y*2.7,down+Y*2.7+X*.268,.084,ENAMEL)
+	# Keep the riser outside the rolled catwalk, with the cleanout
+	# facing the service yard and the intake socket down in the apron.
+	var down:=core+Vector3(-1.329,0,-.214)
+	pipe(down-Y*.136,down+Y*2.753,.078,TEAL)
+	pipe(down-Y*.057,down+Y*.121,.153,CAST,10)
+	pipe(down+Y*2.7,down+Y*2.7+X*.428,.084,ENAMEL)
 	for h in [.44,1.85,2.44]:pipe(down+Y*h,down+Y*(h+.076),.111,OXIDE)
-	pipe(down+Y*.207,Vector3(-1.601,.227,1.58),.081,PATINA)
+	var port:=down+Y*.268
+	pipe(port,port+Z*.299,.081,PATINA)
+	pipe(port+Z*.286,port+Z*.332,.107,OXIDE,8)
 	# The truck docks below a leaning corrugated canopy, with one bay
 	# open. There is no closed block or painted-in shadow under this roof.
 	for x in [.654,1.512]:

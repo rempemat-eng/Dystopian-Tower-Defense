@@ -86,6 +86,27 @@ func faces(n:Node3D)->PackedVector3Array:
 		if piece.mesh:pts.append_array(piece.global_transform*piece.mesh.get_faces())
 	return pts
 
+# Test the working space in front of the rungs and the step through the
+# handrail. A sign can miss the steel but still make a ladder unusable.
+func ladder(bay:TriangleMesh,meter:TriangleMesh):
+	var out:=(Vector3.BACK-Vector3.RIGHT).normalized()
+	var along:=(Vector3.BACK+Vector3.RIGHT).normalized()
+	var tank:=Vector3(-23.232,0.,4.703)
+	for i in 9:
+		var step:=tank+Vector3.UP*(.114+(i+.44)*1.774/9.)
+		var rung=bay.intersect_segment(step+out*1.302,step+out*1.183)
+		check(rung!=null,"Missing rung at %s"%step)
+	for i in 21:
+		for j in 7:
+			var p:=tank+along*((j-3)*.094)+Vector3.UP*(.176+.095*i)
+			for shape:TriangleMesh in [bay,meter]:
+				var hit=shape.intersect_segment(p+out*1.289,p+out*1.984)
+				check(not hit,"Reservoir ladder approach at %s"%p)
+	for i in 5:
+		for j in 5:
+			var p:=tank+along*((j-2)*.079)+Vector3.UP*(1.558+.081*i)
+			check(not bay.intersect_segment(p+out*1.33,p+out*1.013),"Guard over landing at %s"%p)
+
 # Compare both ways. A thin rail can pierce a large wall without crossing
 # a single edge of the wall's mesh. The depot tap is the sole shared pipe.
 func yards():
@@ -126,8 +147,10 @@ func yards():
 			check(hit==Vector3.INF,"%s pierced by static dressing at %s"%[kind,hit])
 		var surface:=triangles(data)
 		for other in pieces:
+			var connection:bool=kind=="receiving" and other.kind=="depot"
+			if connection:ladder(other.surface,surface)
 			if not bounds.intersects(other.bounds):continue
-			var key:="tap" if kind=="receiving" and other.kind=="depot" else ""
+			var key:="tap" if connection else ""
 			var hit:=obstruction(data,other.surface,key)
 			if hit==Vector3.INF:hit=obstruction(other.data,surface,key)
 			check(hit==Vector3.INF,"%s crossed %s at %s"%[kind,other.kind,hit])
