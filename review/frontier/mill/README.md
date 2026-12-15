@@ -10,7 +10,7 @@ Run `godot -s test/frontier/mill/play.gd` in Godot 4.7.2 from the repository roo
 
 The **court** runs 60.0 metres along the north side. The **returns** take 114.3 metres through sorting, back past the drying island, then around the paper rolls. Both finish at the same east loading shed. The dark cylinder south of that shed is the cistern. Its blue gauge drains when a cab gets through.
 
-* **F** lifts the court blind or both return blinds. A raised signal arm means crews have a clear shot across that row. Choose freely before sending a wave with **Space**. Mid-wave, the rollers need 4.2 seconds before another change.
+* **F** lifts the court blind or both return blinds. Watch the ochre marker under the nameplate. It rises with the linen when crews have a clear shot across that row. Choose freely before sending a wave with **Space**. Mid-wave, the rollers need 4.2 seconds before another change.
 * A **Covered dray** takes two water. Closed canvas hides it even from its own side. Open the blind briefly while the dray is inside. Miss the whole crossing and it draws the canvas over its cab. Crews can pick it up again at another open blind, under a Spillway wash or at the junction. A sighting from the bell can also give its number away.
 * A **Breakdown van** carries one patch kit and takes two water. It stops behind an injured Bowser on the same road. The striped work flag rises. Stop either cab within 1.92 seconds or the Bowser recovers up to 34% of its maximum health. **W** and a click on either cab interrupt the work. The three grates with green ends extend the wash from five to ten seconds.
 * The **Felt press** takes ten water. It travels on the north court. Keep that blind open from the first post to the last. One closure while the press is inside lets it mount four felt layers. Each catches one hit. Watch the aprons retract beside the rollers.
@@ -56,7 +56,7 @@ The active orders can respond every six game ticks. They favour the busier windo
 * The earlier control hired nobody. A control that bought the same crews exposed a real loophole. The east bend could clear Standard with 17 water while ignoring the blinds. We tried blocking one sight line and the control finished with all 20. Keeping the dray covered after a fully closed pass fixed the incentive. The same idle order now runs dry on wave five. Active Outside line holds ten water.
 * The old second return checked the wrong edge of the island. Shots now respect its own lintel. Lowering a blind onto a moving cab consumes the same sighting as driving into a closed bay.
 * The press now signals its approach to the loading posts. Four side aprons retract with the hits they absorb. The Night porter can relay a stopped van even while the automatic interruption resets.
-* The southern paper stack moved clear of the road. The north fence now reserves its footing. Three slotted grates show where the long wash works. The loading lane continues past the water spout. Working semaphores mark the blind rows. The van raises a striped work signal and winds both hose reels. The cart can draw a second length of canvas over its cab while leaving the driver's slit clear.
+* The southern paper stack moved clear of the road. The north fence now reserves its footing. Three slotted grates show where the long wash works. The loading lane continues past the water spout. Three guided shutters mark the blind rows. The van raises a striped work signal and winds both hose reels. The cart can draw a second length of canvas over its cab while leaving the driver's slit clear.
 
 ### Reproduce
 
@@ -67,7 +67,7 @@ godot --headless -s test/frontier/mill/balance.gd -- details 1A2 1P2
 godot -s test/frontier/mill/play.gd -- /tmp/mill-grid --grid 3 10 2712
 ```
 
-The 289 local checks include the two approaches, reserved footprints and gate piers, road assignments on all three modes, both bell branches, drying and reacquisition, repair interruption, felt loading, physical fittings, the Dry shift valve and the first Overtime extension. The grid for `review/logic/mill` uses a separate **Late cover** run to 45.20 seconds into the final wave. That order follows Hand stamp through wave nine, then sells the gate Ratchet to put a Road comb at the junction and a Tow hook on the lower bend. That frame catches four cabs on the returns, three on the court and two at the outlet. Both covered cabs on the lower bend missed their sighting. The press approaches the loading spout with 150 HP left.
+The [west yard inspection](../../grid/mill/) compares both blind positions. The 326 local checks include the winding drums, wash tank clearance, sandstone edge, the two approaches, reserved footprints and gate piers, road assignments on all three modes, both bell branches, drying and reacquisition, repair interruption, felt loading, physical fittings, the Dry shift valve and the first Overtime extension. The grid for `review/logic/mill` uses a separate **Late cover** run to 45.20 seconds into the final wave. That order follows Hand stamp through wave nine, then sells the gate Ratchet to put a Road comb at the junction and a Tow hook on the lower bend. That frame catches four cabs on the returns, three on the court and two at the outlet. Both covered cabs on the lower bend missed their sighting. The press approaches the loading spout with 150 HP left.
 
 ### Earlier study
 

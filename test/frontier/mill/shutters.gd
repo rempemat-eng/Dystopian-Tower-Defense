@@ -39,7 +39,10 @@ func build_reason(_map,p:Vector2)->String:
 	if p.y< -11. and p.x<17.:return "Sandstone cut"
 	if p.x>18.07 and p.y< -10.47:return "Mill boundary fence"
 	for w in WINDOWS:
-		if p.x>w.x-.87 and p.x<w.y+.87 and absf(p.y-w.z)<2.49:return "Leave the shutters clear"
+		# The drive housing is wider at the head of the blind. Preserve
+		# the open island alongside the central roller spans.
+		var gap:=2.66 if p.x<w.x+.6 else 2.55
+		if p.x>w.x-1.6 and p.x<w.y+1.05 and absf(p.y-w.z)<gap:return "Leave the shutters clear"
 	return ""
 
 func transfer()->bool:

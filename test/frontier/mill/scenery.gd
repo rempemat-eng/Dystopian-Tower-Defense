@@ -18,7 +18,9 @@ const COOL=Color("486b5c")
 const ASH=Color("8e8878")
 var fittings:={}
 var panels:=[]
-var blades:=[]
+var levels:=[]
+var drums:=[]
+var bars:=[]
 var coat:=preload("res://src/traffic_paint.gd").new()
 var gauge:MeshInstance3D
 var last:=0.
@@ -283,6 +285,41 @@ func _rolls(b:B,p:Vector3,stack:=0):
 		for sign_:float in [-1.,1.]:
 			b.pipe(roll+Z*.39*sign_,roll+Z*.39*sign_+Z*.04,.286,COOL,14)
 
+const DROP:=.866
+const LINTEL:=1.108
+const GATHER:=.118
+
+# Work a single broad length of linen between a pair of steel guides.
+# Uneven hems, shaded folds and a pair of bearing plates give each drop
+# a distinct start and end. The roller and lower bar retain their size.
+func _linen(cloth:B,a:Vector3,w:float,dye:Color,index:int):
+	var seed_:float=index*3.7631
+	var points:=19
+	var colour:=dye.darkened(.054+.055*sin(seed_))
+	var last_top:=a
+	var last_mid:=a-Y*DROP*.63
+	var last_end:=a-Y*DROP
+	for j in range(1,points+1):
+		var f:=float(j)/points
+		var tint:=colour.darkened(.043+.071*sin(2.84*j+seed_))
+		if j==1 or j==points:tint=tint.darkened(.146)
+		var dip:=.5+.5*sin(seed_*.7+j*3.59)
+		var top:=a+X*(w*f)
+		var mid:=top-Y*DROP*.63+Z*(.017+.018*dip)
+		var edge:=top-Y*DROP
+		cloth.quad(last_top,last_mid,mid,top,tint)
+		cloth.quad(last_mid,last_end,edge,mid,tint.darkened(.092+.05*dip))
+		if dip>.774:
+			cloth.triangle(mid+Z*.003,edge+Z*.003,edge-X*.054+Z*.003,tint.darkened(.169))
+		last_top=top
+		last_mid=mid
+		last_end=edge
+	var seam:=a-Y*DROP*.798+Z*.029
+	cloth.beam(seam,seam+X*w,.011,.036,colour.darkened(.249))
+	for v:float in [.13,.872]:
+		var mark:=a+X*(w*v)-Y*.113+Z*.029
+		cloth.beam(mark,mark-Y*.31,.049,.013,colour.darkened(.24))
+
 func _drying(b:B,w:Vector3,index:int):
 	var length:=w.y-w.x
 	var line:=Vector3(w.x,0,w.z+(1.55 if index==2 else -1.55))
@@ -290,36 +327,60 @@ func _drying(b:B,w:Vector3,index:int):
 	var step:=length/bays
 	var trim:=OX if index==2 else COOL
 	var wall:=B.new()
+	var spool:=B.new()
+	var hem:=B.new()
 	for i in bays+1:
 		var foot:=line+X*i*step
-		b.block(foot+Y*.127,Vector3(.232,.35,.247),.032,SLATE)
-		b.beam(foot,foot+Y*1.05,.112,.117,DULL)
-		b.beam(foot+Y*.73,foot+Y*1.008+X*.29,.066,.053,RUST)
+		b.block(foot+Y*.093,Vector3(.228,.234,.236),.032,SLATE)
+		b.beam(foot,foot+Y*(LINTEL+.128),.094,.109,DULL)
+		var mount:=foot+Y*LINTEL
+		b.block(mount,Vector3(.12,.29,.238),.037,trim)
+		b.pipe(mount+Z*.117,mount+Z*.138,.049,ASH,9)
+		for hand:float in [-1.,1.]:
+			if (i==0 and hand<0.) or (i==bays and hand>0.):continue
+			var stay:=foot+X*.069*hand
+			b.beam(stay+Y*.19,stay+Y*1.065,.024,.094,ASH)
+			b.beam(mount+X*.046*hand,mount+X*.133*hand,.083,.061,TAR)
 		if i==bays:continue
-		var pivot:=X*i*step
-		for k in 11:
-			var q:=pivot+X*(.12+k*(step-.23)/11.)
-			var h:=.591+sin(i*5.44+k)*.037
-			wall.block(q-Y*h*.5,Vector3(step/11.,h,.043),.01,LINEN.darkened(.068+absf(.086*sin(k*.4+i*.18))))
-		wall.beam(pivot-Y*.59,pivot-Y*.59+X*step,.049,.081,trim)
-	var lintel:=line+Y*1.061
-	b.beam(lintel,lintel+X*length,.162,.16,trim)
-	for j in [-1,1]:b.pipe(lintel+Z*.094*j,lintel+Z*.094*j+X*length,.033,ASH)
-	var post:=lintel+Y*.02+Z*.166-X*.27
-	b.block(post,Vector3(1.39,.436,.04),.018,TAR)
-	Steel._stamp(b,post+Z*.028,X*.587,Y*.119,["SORT","TURN","COURT"][index])
-	var shutter:=Stock.paint(wall,"Dry",self,lintel-Y*.098)
-	panels.append(shutter)
-	# The semaphore is a physical companion to the timber head rail.
-	# Level means shut, raised means a clear shot from this row.
-	b.beam(lintel+X*.974,lintel+X*.974+Y*.529,.066,.072,DULL)
-	var blade:=B.new()
-	blade.block(-X*.334,Vector3(.757,.161,.058),.041,LINEN)
-	for j in 2:
-		var q:=-X*(.207+.249*j)
-		blade.block(q,Vector3(.114,.166,.071),.014,trim)
-	blade.pipe(-Z*.106,Z*.088,.087,SLATE,10)
-	blades.append(Stock.paint(blade,"Semaphore",self,lintel+X*.974+Y*.516+Z*.061))
+		var pivot:=X*(i*step+.122)
+		var width:=step-.244
+		var muslin:=LINEN.lerp(ASH,.11*(i*3%4))
+		_linen(wall,pivot,width,muslin,i+index*8)
+		spool.pipe(pivot,pivot+X*width,.098,muslin.darkened(.098),12)
+		for s:float in [0.,1.]:
+			var hub:=pivot+X*(s*width)
+			spool.pipe(hub-X*.021,hub+X*.021,.119,trim,12)
+		# A length of exposed seam travels round the drum as it turns.
+		spool.beam(pivot+Y*.095,pivot+Y*.095+X*width,.034,.011,muslin.darkened(.42))
+		hem.beam(pivot,pivot+X*width,.068,.074,trim)
+		for x:float in [.096,.884]:
+			var lug:=pivot+X*(width*x)
+			hem.block(lug,Vector3(.088,.111,.084),.009,ASH)
+			hem.pipe(lug+Z*.044,lug+Z*.069,.022,SLATE,6)
+	# Driver sits on the end shoe. The former striped semaphore
+	# projected over the court lane from here. A travelling enamel block
+	# inside the vertical housing indicates how much cloth is paid out.
+	var lintel:=line+Y*LINTEL
+	var base:=line-X*.344
+	var cap:=base+Y*(LINTEL+.26)
+	b.block(base+Y*.086,Vector3(.684,.217,.227),.034,ASH)
+	b.block(base+Y*.718,Vector3(.537,1.128,.134),.025,SLATE)
+	b.beam(cap-X*.339,cap+X*.338,.204,.149,trim)
+	b.block(base+Y*.59+Z*.073,Vector3(.366,.836,.055),.021,TAR)
+	for sign_:float in [-1.,1.]:
+		var rail:=base+X*sign_*.214+Z*.096
+		b.beam(rail+Y*.184,rail+Y*1.083,.049,.052,trim)
+	b.pipe(lintel-X*.223,lintel,.076,SLATE)
+	var plate:=base+Y*1.292+Z*.103
+	b.block(plate,Vector3(1.283,.424,.06),.018,TAR)
+	Steel._stamp(b,plate+Z*.045,X*.558,Y*.116,["SORT","TURN","COURT"][index])
+	var dial:=B.new()
+	dial.block(Vector3.ZERO,Vector3(.324,.203,.067),.022,Color("d4a759"))
+	dial.beam(Z*.039-X*.11,Z*.039+X*.11,.014,.049,DULL)
+	levels.append(Stock.paint(dial,"Guide",self,base+Z*.133))
+	drums.append(Stock.paint(spool,"Roller",self,lintel))
+	panels.append(Stock.paint(wall,"Cloth",self,lintel+Z*.055))
+	bars.append(Stock.paint(hem,"Hem",self,lintel+Z*.055))
 
 func _yard_details(b:B,map):
 	# A second patch of pouring bays under the east stacks and tyre
@@ -442,9 +503,12 @@ func sync_local(g,time:float):
 	for i in panels.size():
 		var raised:bool=g.rules.open==int(i==2)
 		# Retract into a top roller to leave the island clear at Play.
-		var dest:float=.081 if raised else 1.
-		blades[i].rotation.z=lerpf(-.926,0.,dest)
-		panels[i].scale.y=move_toward(panels[i].scale.y,dest,5.2*delta) if time>0. else dest
+		var dest:float=GATHER if raised else 1.
+		var paid:float=move_toward(panels[i].scale.y,dest,3.8*delta) if time>0. else dest
+		panels[i].scale.y=paid
+		bars[i].position.y=LINTEL-paid*DROP
+		levels[i].position.y=.3+.6*(1.-paid)/(1.-GATHER)
+		drums[i].rotation.x=paid*DROP/.098
 	for body in fittings.values():body.set_meta("seen",false)
 	for t in g.towers:
 		if t.type!="bell":continue

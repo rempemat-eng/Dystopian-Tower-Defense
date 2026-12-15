@@ -384,6 +384,26 @@ func yard():
 	expect(apron and tallest>4.9,"Cart-width access to the pulper and its chimney stack")
 	for p in [Vector2(-22.3,9.38),Vector2(-22.3,11.3),Vector2(23.37,-3.66),Vector2(-24.99,9.38)]:
 		expect(not g.legal_site(p,"bell"),"Keep the wash tank and loadouts clear "+str(p))
+	# Both positions of each working blind have to agree with the
+	# simulated sight line and leave their road and signal leg clear.
+	expect(plant.panels.size()==3 and plant.drums.size()==3 and plant.levels.size()==3,"Three independent drying drives")
+	for open in 2:
+		if open:g.rules.transfer()
+		plant.sync_local(g,.45*open)
+		for index in 3:
+			var lifted:=int(index==2)==open
+			var fabric:MeshInstance3D=plant.panels[index]
+			var hem:MeshInstance3D=plant.bars[index]
+			var gauge:MeshInstance3D=plant.levels[index]
+			var drum:MeshInstance3D=plant.drums[index]
+			expect((fabric.scale.y<.13)==lifted and (gauge.position.y>.8)==lifted,"Travel follows visibility")
+			expect(absf(fabric.position.y-plant.DROP*fabric.scale.y-hem.position.y)<.001,"Hem follows the paid length")
+			var w:Vector3=g.rules.WINDOWS[index]
+			var delta:Vector2=Vector2(gauge.position.x,gauge.position.z)
+			expect(g.map.distance_to_road(delta)>1.32 and absf(gauge.position.z-w.z)>1.35,
+				"Signal housing stays beside the lane")
+			expect(not g.map.buildable(delta+Vector2(-1.,0.)),"Crew foundations cannot cover the actuator")
+			expect(absf(drum.rotation.x-plant.DROP*fabric.scale.y/.098)<.01,"Roller earns its travel")
 	plant.free()
 
 func _initialize():
