@@ -45,3 +45,11 @@ Wrecks paid 35–39% of the available scrap across Standard winners at each stop
 The crew sheet uses live models on legal plots with a staged budget and facing. At Play zoom the second-level fittings on Standpipe and Tow hook still take a closer look. Dense objects can hide a built crew from a low angle. The survey deliberately keeps the preview visible. A sampled clearance sweep cannot exclude every overlap between samples or every placement between suggested sites.
 
 Captures use the Linux Compatibility renderer and software OpenGL. The universal macOS archive passed both architecture checks and its exported game pack ran for 90 headless frames on Linux. Native frame pacing, Retina scaling, trackpad gestures and first launch still need a Mac. The build is ad hoc signed and unnotarized.
+
+## Test record
+
+[Checks by script](Checks.csv) lists 50,799 reported checks with zero failures across the core, strategy replays, proving shifts and 12 matrices. These counts include repeated cases at different camera settings. The Ropewalk coupling sweep and 12 Back shift orders passed separately, without a numerical assertion count. The four proving shift archives each passed their ten-frame integrity checks.
+
+The run used Godot 4.7.2 Standard on Linux. We ran the suites in batches, rerunning affected groups after repairs. For slow replays, the official release template ran the test scripts as the temporary project’s main loop. The editor ran the UI, hostile input and startup checks. The debug runs also caught three effects fixtures missing the crew selection field. The fixtures now use the same selection state as the game.
+
+To repeat the main checks from the project root, run `INLAND=1 bash test/check.sh` and `bash test/matrix.sh`. Optional long Overtime and Crew van replay sweeps are outside this run.
