@@ -74,7 +74,7 @@ func _guides(q:Quarry,map:MapDef):
 			if p.distance_squared_to(pipe)>.95*.95: continue
 			if map.valve(MapDef.projected_foot(p))!=i:
 				valid=false
-		_check(_paint(data,pipe,.8,Signs.ENAMEL) and valid,"Water feed projects to a valid spill click")
+		_check(_paint(data,pipe,.8,Signs.SLAT) and not _paint(data,pipe,.42,Signs.ENAMEL) and valid,"Water feed projects to a valid spill click")
 		_check(_paint(data,Signs._point(i,map.road),.3,Signs.DRAIN),"Grate covers the actual spill site")
 		if map.road[i]!=map.lower[i]:
 			_check(not _paint(data,Signs._point(i,map.lower),.3,Signs.DRAIN),"No false grate on the lower grade")
@@ -104,7 +104,7 @@ func _lighting(q:Quarry):
 	q.add_child(sun)
 	q.light(sun,camera)
 	var fill:=camera.environment.ambient_light_color
-	_check(fill.b>fill.r and sun.light_color.b>sun.light_color.r,"Blue-hour grade reaches both ambient and direct light")
+	_check(fill.b>fill.r and sun.light_color.r>sun.light_color.b and sun.position.x<0,"Cold quarry fill with a warm western key on the crew")
 	_check((-sun.basis.z).is_equal_approx(-sun.position.normalized()),"Raking light points into the cut")
 	camera.free()
 	sun.free()

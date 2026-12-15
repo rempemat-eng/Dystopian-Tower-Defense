@@ -5,9 +5,9 @@ const Batch = preload("res://src/props.gd")
 const STEEL := Color("373634")
 const INK := Color("1f2425")
 const AMBER := Color("edb93e")
-const PIPE := Color("2a747e")
+const PIPE := Color("36596d")
 const DARK_BLUE := Color("20444f")
-const WATER := Color("71c6bd")
+const SLAT := Color("668596")
 const DRAIN := Color("315863")
 const ENAMEL := Color("eee7cf")
 const UP := Vector3.UP
@@ -149,7 +149,7 @@ func _warning(b:Batch,p:Vector3):
 			var arm:Vector3 = v+RIGHT*.19*side+RISE*.11
 			b.quad(v,arm,arm-RISE*.095,v-RISE*.095,INK)
 
-# Reinforced blue feed, mechanical couplings and a recessed drain through
+# Recessed feed, mechanical couplings and a recessed drain through
 # the driving lane. The paint sits below the tyres and contact shadows.
 func _spillway(b:Batch,i:int):
 	var p := _point(i,_layout.road)
@@ -160,49 +160,34 @@ func _spillway(b:Batch,i:int):
 	b.line(line-side*1.07,line+side*1.09,.78,INK)
 	for s in [-1,1]:
 		var stripe:Vector3 = line+along*.324*s+UP*.004
-		b.line(stripe-side*1.05,stripe+side*1.06,.069,WATER)
+		b.line(stripe-side*1.05,stripe+side*1.06,.04,STEEL)
 		var rail:Vector3 = line+along*.421*s+UP*.004
 		b.line(rail-side*.88,rail+side*.88,.057,PIPE)
 	for slot in range(-5,6):
 		var center := line+side*.17*slot+UP*.005
 		b.line(center-along*.24,center+along*.24,.093,DRAIN)
 		var tip := center+along*.24+UP*.003
-		b.line(center-along*.24+UP*.003,tip,.036,Color("68837f"))
+		b.line(center-along*.24+UP*.003,tip,.044,SLAT)
 		if slot%3==1:
 			b.triangle(tip+side*.049,tip-side*.049,tip-along*.154+UP*.003,Color("a06443"))
-	# A recessed access cover can carry the outer tyre. Its enamel,
-	# retaining lugs and valve stencil still project inside the snap radius.
+	# A flush rectangular inspection plate with a recessed lifting key.
+	# This is permanent road furniture, independent of a deployed strip.
 	var end:=p+side*1.014
 	b.line(end+UP*.064,pipe+UP*.064,.263,STEEL)
 	b.line(end+UP*.071,pipe+UP*.071,.153,PIPE)
-	var cap:=pipe+UP*.079
-	_tube(b,cap-UP*.118,cap,.424,STEEL,12)
-	_tube(b,cap,cap+UP*.006,.392,INK,12)
-	_tube(b,cap+UP*.006,cap+UP*.012,.344,WATER,12)
-	_tube(b,cap+UP*.012,cap+UP*.016,.291,DARK_BLUE,12)
-	for j in 6:
-		var lug:=cap+RIGHT.rotated(UP,j*TAU/6.)*.368+UP*.014
-		b.box(lug,Vector3(.061,.014,.059),STEEL)
-	var lip:=cap+UP*.023+Vector3.BACK*.047
-	var left:=RIGHT*.148
-	var up:=-Vector3.BACK
-	b.triangle(lip+up*.288,lip+left,lip-left,ENAMEL)
-	for j in 8:
-		var a:=PI*j/8.
-		var next:=PI*(j+1)/8.
-		b.triangle(lip,lip+(RIGHT*cos(a)-up*sin(a))*.148,
-			lip+(RIGHT*cos(next)-up*sin(next))*.148,ENAMEL)
-
-func _tube(b:Batch,start:Vector3,end:Vector3,radius:float,paint:Color,sides:=6):
-	var axis := start.direction_to(end)
-	var u := RIGHT if absf(axis.x)<.001 else axis.cross(UP).normalized()
-	var v := u.cross(axis)
-	var lower := PackedVector3Array()
-	var upper := PackedVector3Array()
-	for j in sides:
-		var angle := (j+.5)*TAU/sides
-		var offset := (u*cos(angle)+v*sin(angle))*radius
-		lower.append(start+offset)
-		upper.append(end+offset)
-	b.band(lower,upper,paint)
-	b.cap(upper,paint)
+	var cap:=pipe+UP*.066
+	b.line(cap-side*.24,cap+side*.24,.67,INK)
+	cap+=UP*.005
+	b.line(cap-side*.195,cap+side*.195,.602,DARK_BLUE)
+	cap+=UP*.004
+	for sign_x in [-1,1]:
+		for sign_y in [-1,1]:
+			var bolt:Vector3=cap+along*.261*sign_x+side*.152*sign_y
+			b.line(bolt-along*.024,bolt+along*.024,.048,SLAT)
+	for slot in range(-2,3):
+		var rib:=cap+along*slot*.085
+		if slot:
+			b.line(rib-side*.143,rib+side*.143,.042,PIPE)
+		else:
+			b.line(rib-side*.092,rib+side*.092,.061,INK)
+			b.line(rib+UP*.003-along*.041,rib+UP*.003+along*.041,.028,SLAT)
