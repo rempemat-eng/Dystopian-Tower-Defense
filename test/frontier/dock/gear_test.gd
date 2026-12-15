@@ -18,6 +18,7 @@ func markings(g,pier):
 	for i in Berth.REAR_PLOTS:
 		var at:Vector2=Layout.PLOTS[i]
 		var face:Vector3=Vector3(at.x,0.,at.y)+Berth.REAR_PLOTS[i]
+		if i==1:check(face.x+.395<at.x-.77,"Plate 02 clears the Checkweigher dial and platform")
 		for side:float in [-1.,1.]:
 			var edge:=Vector2(face.x+.397*side,face.z-.119)
 			check(g.map.distance_to_road(edge)>1.38,"Kerb behind pad %d clear of the quay"%(i+1))

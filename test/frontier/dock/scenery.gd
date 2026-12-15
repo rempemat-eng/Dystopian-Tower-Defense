@@ -274,7 +274,7 @@ const OX=Color("753d31")
 # At Low the rail and the raised lift occlude four pads. Bolt raked
 # plates to their back kerbs, clear of the crew and quay. The lift and
 # the crane need taller posts than the two beside the trestle.
-const REAR_PLOTS:={1:Vector3(-.24,.878,-.901),2:Vector3(.374,.19,-.838),
+const REAR_PLOTS:={1:Vector3(-1.19,.878,-.901),2:Vector3(.374,.19,-.838),
 	3:Vector3(.289,.487,-.894),9:Vector3(-.52,.153,-.846)}
 var plates:={}
 const RAKE:=Vector3(0.,.122,-.041)
