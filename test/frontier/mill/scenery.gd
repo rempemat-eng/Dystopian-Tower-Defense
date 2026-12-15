@@ -1,6 +1,7 @@
 extends "res://test/frontier/site.gd"
 ## The old bleach yard. Dusty greens and ochre ironwork sit against a field
 ## of bleached fibres. Undersides of the low sheds stay dark even at noon.
+const Plant=preload("res://test/frontier/west_plant.gd")
 const Stock=preload("res://test/frontier/mill/stock.gd")
 const Rules=preload("res://test/frontier/mill/shutters.gd")
 const Board=preload("res://src/map.gd")
@@ -81,8 +82,12 @@ func _floor(b:B):
 			for j in range(-6,0):
 				var pos:Vector3=b.verts[j]
 				var n:=broad.get_noise_2d(pos.x,pos.z)
-				var pale:=clampf(.54+n*.44+pos.x*.006+broad.get_noise_2d(pos.x*6,pos.z*6)*.18,.02,1.)
-				b.colors[j]=Color("745b4a").lerp(Color("b5a689"),pale)
+				# Pulp fines drift against the cut and the drying yard.
+				# Damp outfall silt darkens the strip along the wash beds.
+				var edge:=smoothstep(8.6,13.,-pos.z)
+				var damp:=smoothstep(10.7,13.,pos.z+.85*n)
+				var pale:=clampf(.57+n*.512+pos.x*.004+broad.get_noise_2d(pos.x*6,pos.z*6)*.14-.246*damp-.16*edge,.02,1.)
+				b.colors[j]=Color("715344").lerp(Color("b6a687"),pale).lerp(Color("564e42"),damp*.32)
 	_bank(b)
 	_ravel(b,dice)
 	# Continuous bund on the pond's four edges with a scum line in
@@ -103,10 +108,17 @@ func _floor(b:B):
 		b.beam(p,p+down,.19,.23,ASH)
 		b.beam(p+down,p+along+down,.259,.256,ASH.darkened(.094))
 		if i==3:b.beam(p+along,p+along+down,.19,.23,ASH)
-	for p in [Vector3(-9.,-.021,11.2)]:
-		for sign_:float in [-1.,1.]:
-			var a:Vector3=p+Z*.275*sign_
-			_FDWear.new(true).tracks(b,[Vector2(a.x-6.,a.z),Vector2(a.x,a.z+.7),Vector2(a.x+4.2,a.z+.6)],-.019,LIME,Color("816850"),int(p.x*32.))
+	Plant.wash_return(b)
+
+# The dray exits the pulper door, reverses beside the stock pallets,
+# then meets the inside of the long return just west of the first post.
+const DRAY_DRIVE:=[
+	Vector2(-22.3,7.112),Vector2(-22.31,9.68),Vector2(-22.26,10.97),
+	Vector2(-21.971,12.043),Vector2(-20.93,12.493),Vector2(-19.31,12.549),
+	Vector2(-16.82,12.523),Vector2(-15.26,12.222),Vector2(-14.319,11.531),
+	Vector2(-13.973,10.51),Vector2(-13.696,8.863)]
+const YARD_FEED:=[Vector2(-18.095,-3.2),Vector2(-18.14,.267),Vector2(-18.11,5.51),Vector2(-18.21,9.73)]
+const HEAD_DRIVE:=[Vector2(16.71,-1.24),Vector2(18.29,-2.51),Vector2(19.9,-3.328),Vector2(22.5,-3.867),Vector2(23.027,-4.447),Vector2(23.119,-5.41)]
 
 func _pad(b:B,start:Vector3,w:float,h:float,columns:int,rows:int,seed_:int):
 	# Pour bays stop at the road shoulder. Cold joints and patch colour
@@ -170,11 +182,22 @@ func _vessel(b:B,p:Vector3,r:float,h:float,paint:Color):
 	for i in 10:
 		var d:=(r*X).rotated(Y,i*TAU/10)
 		b.beam(p+d,p+d+Y*h,.041,.058,paint.darkened(.22))
-	for sign_:float in [-1.,1.]:
-		b.pipe(p+Z*(r+.05)+X*.175*sign_,p+Z*(r+.05)+X*.175*sign_+Y*(h+.2),.025,SLATE)
+	# The ladder stands off the bottom ring with clips into two hoops.
+	var top:=p+Z*(r+.185)
+	for side:float in [-1.,1.]:
+		var stanchion:=top+X*.191*side
+		b.pipe(stanchion-Y*.046,stanchion+Y*(h+.217),.025,SLATE)
+		b.block(stanchion+Y*.021,Vector3(.118,.108,.129),.011,OX)
+		for f:float in [.14,.94]:
+			var lug:=stanchion+Y*(h*f+.047)
+			b.pipe(lug-Z*.207,lug,.022,SLATE,7)
 	for j in range(1,int(h/.196)+1):
-		var rung:=p+Y*.196*j+Z*(r+.05)
-		b.pipe(rung-.18*X,rung+.18*X,.021,ASH)
+		var rung:=top+Y*.196*j
+		b.pipe(rung-.2*X,rung+.2*X,.021,ASH)
+	Plant.cap(b,p,r,h+.48,r*.28,"06" if paint==RUST else ("04" if paint==COOL else "02"),paint)
+	for i in 12:
+		var ray:=X.rotated(Y,i*TAU/12.)
+		b.beam(p+Y*(h+.019)+ray*(r+.012),p+Y*(h+.418)+ray*r*.27,.022,.031,paint.darkened(.35 if i%4 else .19))
 
 func _sawtooth(b:B,p:Vector3,r:Vector2,number:String):
 	var w:=r.x
@@ -277,10 +300,21 @@ const SEAT:=.121+.288*cos(PI/14)
 const RISE:=sqrt(pow(.281+.286,2)-pow(PITCH*.5,2))
 func _rolls(b:B,p:Vector3,stack:=0):
 	b.block(p,Vector3(2.73,.241,1.53),.04,TAR)
+	for i in 9:
+		var edge:=p+X*(i-4)*.291+Z*.767
+		b.block(edge+Y*.033,Vector3(.278,.139,.039),.011,OX if i%4 else DULL)
+	for side:float in [-1.,1.]:
+		var edge:=p+Z*.799+X*.496*side
+		b.block(edge+Y*.024,Vector3(.293,.083,.055),.009,SLATE)
 	for i in 4:
 		var a:=p+X*(i-1.5)*PITCH+Y*SEAT
 		b.pipe(a-Z*.576,a+Z*.576,.281,LINEN.darkened(.044*(i%3)),18)
 		b.pipe(a+Z*.56,a+Z*.59,.106,OX,10)
+		b.pipe(a+Z*.586,a+Z*.593,.073,TAR,10)
+		# Registration stripe on only the stock cut for the next run.
+		if i==stack:
+			b.line(a+Z*.168+Y*.282,a+Z*.299+Y*.282,.067,OX)
+
 		for sign_:float in [-1.,1.]:
 			b.pipe(a+Z*.34*sign_,a+Z*.34*sign_+Z*.05,.288,SLATE,14)
 	for j in [-1,1]:
@@ -290,6 +324,7 @@ func _rolls(b:B,p:Vector3,stack:=0):
 		var roll:=p+X*(j-1)*PITCH+Y*(SEAT+RISE)
 		b.pipe(roll-Z*.53,roll+Z*.621,.281,LINEN.darkened(.09*(j%2)),18)
 		b.pipe(roll+Z*.613,roll+Z*.638,.098,SLATE,10)
+		b.pipe(roll+Z*.635,roll+Z*.641,.065,TAR,10)
 		for sign_:float in [-1.,1.]:
 			b.pipe(roll+Z*.218*sign_,roll+Z*.218*sign_+Z*.04,.286,COOL,14)
 
@@ -407,13 +442,40 @@ func _yard_details(b:B,map):
 	# marks leading off the west gate give both paper stores access.
 	_pad(b,Vector3(6.33,0.,-7.3),4.16,2.81,3,2,77)
 	_pad(b,Vector3(-21.43,0.,9.51),6.52,1.83,4,2,184)
-	for lane in [[Vector2(-22.3,7.3),Vector2(-22.31,9.7),Vector2(-22.05,11.19),Vector2(-20.24,12.41),Vector2(-18.1,12.73),Vector2(-14.76,12.24),Vector2(-13.44,10.38)],
-			[Vector2(-17.64,-2.52),Vector2(-18.19,.12),Vector2(-18.17,7.45),Vector2(-18.43,9.02)],
-			[Vector2(16.85,-1.83),Vector2(19.11,-3.03),Vector2(22.87,-3.82),Vector2(23.45,-5.56)]]:
-		for side in [-.38,.38]:
-			var points:=[]
-			for point in lane:points.append(point+Vector2(side,-side*.23))
-			_FDWear.new(true).tracks(b,points,-.012,LIME,Color("67584d"),106+int(side*40))
+	Plant.drive(b,DRAY_DRIVE,379,Color("837360"),-.008,.867)
+	Plant.drive(b,YARD_FEED,956,Color("917962"),-.009,.68)
+	Plant.drive(b,HEAD_DRIVE,671,Color("786a5b"),-.006,.744)
+	# Recessed castings on the buried return between the screens,
+	# pulper and pond header. No above-ground pipe across the truck apron.
+	for at:Vector3 in [Vector3(-25.43,0.,11.33),Vector3(-25.46,0.,12.761),
+			Vector3(-15.72,0.,13.781),Vector3(12.31,0.,12.46)]:
+		b.block(at-Y*.028,Vector3(.586,.089,.536),.048,ASH)
+		b.pipe(at+Y*.016,at+Y*.025,.213,TAR,13)
+		for j in 4:
+			var cap:=at+Y*.028+Z*(j-1.5)*.083
+			b.line(cap-X*.144,cap+X*.144,.039,DULL)
+	# A newer narrow cut through the yard follows the buried run.
+	# Its shoulders darken towards the intake. The dray drive crosses
+	# the cut above the buried tube at the pallet bay.
+	for line in [[Vector3(-25.43,-.018,11.33),Vector3(-25.46,-.018,12.761)],
+			[Vector3(-25.46,-.018,12.761),Vector3(-15.72,-.018,13.781)],
+			[Vector3(-15.72,-.018,13.781),Vector3(-10.06,-.018,12.718)],
+			[Vector3(12.31,-.018,12.46),Vector3(9.34,-.018,12.659)],
+			[Vector3(12.31,-.018,12.46),Vector3(13.11,-.018,10.84)]]:
+		var run:Vector3=line[0].direction_to(line[1])
+		var off:=run.cross(Y)*.136
+		b.line(line[0],line[1],.338,Color("756456"))
+		for i in 19:
+			var foot:Vector3=line[0].lerp(line[1],i/19.)
+			var toe:Vector3=line[0].lerp(line[1],(i+.888)/19.)
+			b.line(foot+Y*.002+off,toe+Y*.002+off,.043,ASH)
+	# Collar at the wash tank. Drop outside the shell and leave the
+	# ladder on the operator side clear all the way down to the pad.
+	var return_pipe:=Vector3(-25.813,.53,10.705)
+	b.pipe(return_pipe,Vector3(-25.586,.53,10.415),.081,COOL,10)
+	b.pipe(return_pipe+Y*.039,return_pipe-Y*.603,.082,COOL,10)
+	b.pipe(return_pipe-Y*.371,return_pipe-Y*.264,.104,OX,11)
+	b.pipe(return_pipe-Y*.562,return_pipe-Y*.487,.129,DULL,12)
 	for i in map.SPILL_SITES:
 		# Slotted flushing drains are flush with the asphalt. The
 		# twin enamel tabs say where a Spillway order lasts longer.
