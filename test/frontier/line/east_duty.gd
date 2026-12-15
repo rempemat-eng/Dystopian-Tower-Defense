@@ -11,8 +11,8 @@ const BOOK:={
 		["The west bollards", "tpn tt rpht ht"],
 		["Over the lock", "hrk tnt pkrr kt"],
 		["Empty return", "thp ntp rnht"],
-		["Line under load", "phkk hoz tnk hrt"],
-		["Full cradle", "rkp tth hnk hoz rt"],
+		["Line under load", "phkk hoz tnnk hrt"],
+		["Full cradle", "rkp tth hnk hoz nn"],
 		["Dredge the cut", "htk pn tX ht kkrp"]],
 	"mill":[
 		["Canvas on the court", "dBr dDrr bRdr"],

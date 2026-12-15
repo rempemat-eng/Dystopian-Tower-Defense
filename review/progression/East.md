@@ -15,12 +15,12 @@ Twenty-four complete shifts with no training fitted. Each pair tests the default
 
 | Site | Difficulty | Plan | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | Result | Seconds |
 |---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|---:|
-| canal | Relief | Towpath | 17/109 | 17/190 | 17/187 | 17/201 | 17/322 | 17/265 | 17/289 | 17/265 | 17/244 | 17/213 | won | 340 |
-| canal | Relief | Empty return | 17/182 | 17/148 | 17/247 | 17/218 | 17/287 | 17/212 | 17/223 | 17/249 | 17/264 | 17/244 | won | 401 |
-| canal | Standard | Towpath | 20/116 | 17/190 | 17/187 | 17/201 | 17/340 | 17/265 | 17/289 | 17/265 | 17/244 | 17/213 | won | 371 |
-| canal | Standard | Empty return | 20/189 | 20/155 | 20/254 | 20/225 | 20/294 | 20/219 | 20/230 | 20/256 | 20/271 | 20/251 | won | 458 |
-| canal | Drought | Towpath | 15/116 | 15/215 | 15/230 | 15/262 | 15/271 | 15/197 | 15/289 | 15/243 | 15/262 | 14/224 | won | 372 |
-| canal | Drought | Empty return | 15/189 | 15/173 | 15/185 | 15/214 | 15/261 | 15/309 | 15/338 | 15/382 | 15/319 | 14/224 | won | 470 |
+| canal | Relief | Towpath | 17/109 | 17/190 | 17/187 | 17/201 | 17/322 | 17/265 | 17/289 | 17/270 | 17/227 | 17/196 | won | 334 |
+| canal | Relief | Empty return | 17/182 | 17/148 | 17/247 | 17/218 | 17/287 | 17/212 | 17/223 | 17/254 | 17/248 | 17/228 | won | 407 |
+| canal | Standard | Towpath | 20/116 | 17/190 | 17/187 | 17/201 | 17/340 | 17/265 | 17/289 | 17/270 | 17/227 | 17/196 | won | 367 |
+| canal | Standard | Empty return | 20/189 | 20/155 | 20/254 | 20/225 | 20/294 | 20/219 | 20/230 | 20/261 | 20/255 | 20/235 | won | 464 |
+| canal | Drought | Towpath | 15/116 | 15/215 | 15/230 | 15/262 | 15/271 | 15/197 | 15/289 | 15/248 | 15/241 | 14/203 | won | 366 |
+| canal | Drought | Empty return | 15/189 | 15/173 | 15/185 | 15/214 | 15/261 | 15/309 | 15/338 | 15/387 | 15/212 | 14/212 | won | 468 |
 
 ## Rag mill
 
@@ -57,7 +57,7 @@ Twenty-four complete shifts with no training fitted. Each pair tests the default
 
 ## Where a plan breaks
 
-- At Ropewalk the same Empty return order with Long sight on site 3 instead of site 9 lost on dispatch 7 in Drought and 10 in Standard. Waiting for the second angle matters. The revised plan keeps every unit of water on Standard. This road is generous once solved.
+- Before the late escort change at Ropewalk, the same Empty return order with Long sight on site 3 instead of site 9 lost on dispatch 7 in Drought and 10 in Standard. Waiting for the second angle matters. The revised plan keeps every unit of water on Standard. Dispatches 8 and 9 now bring pairs of Skin carts. That cuts the scrap left before the dredger by 16 to 107 across these six orders. It does not force an extra leak. The road is still generous once solved. A trial with higher health and two extra Gliders made the default fail on Standard while it won on Drought, so that change was dropped.
 - At the mill, Knock off had only three water after dispatch 4 on Drought and finished with two. It is the least forgiving opening in this set.
 - The quay lift has to serve sling carriers while Last Draw comes along the long road on dispatch 9. Both tested Drought orders finished with eight diesel, so this is a timing check with more room than the mill.
 - An earlier gate plan at the boilers with no Condenser lost on dispatch 9 in Standard and Drought. Both winning orders take the Condenser. A second reliable counter at this stop is worth exploring.
