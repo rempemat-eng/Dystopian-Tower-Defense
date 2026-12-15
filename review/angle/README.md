@@ -31,3 +31,9 @@ Each row uses the offline study on the left, the live 300% camera at 3840 × 216
 [Original Pitch pot](../v1.3/rc/Crew02.png)
 
 ![Pitch pot and both capstones](Crew02.png)
+
+## Salt Exchange
+
+[Earlier camera](../v1.3/rc/ExchangePlay.png) · [Full rail yard at Fit](ExchangeFit.png)
+
+![No free track on the Exchange](ExchangePlay.png)
