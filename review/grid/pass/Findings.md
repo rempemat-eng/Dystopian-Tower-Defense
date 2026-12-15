@@ -1,6 +1,6 @@
 # Deadwater Pass · grid check 01
 
-[Northwest](NW-Clear.png) · [Northwest with HUD](NW-HUD.png) · [Original frame record](../../logic/deadwater/Frame.json)
+[Northwest](NW-Clear.png) · [Northwest with HUD](NW-HUD.png) · [Southeast](SE-Clear.png) · [Southeast with HUD](SE-HUD.png) · [Original frame record](../../logic/deadwater/Frame.json)
 
 Wave 9, Dust ceiling. Standard tilt, 165% Play, tick 3804. Each cell covers 120 × 120 native pixels. Letters run down the image, numbers across.
 
@@ -14,3 +14,5 @@ Wave 9, Dust ceiling. Standard tilt, 165% Play, tick 3804. Each cell covers 120 
 | SE H6 | The 06 lid marked one end of the buried pressure main. Its mate stood across the road. | Both crossings now have paired shutoff wheels and bolted collars turning down into the ground. The southern valves moved back about a quarter metre for shoulder clearance. |
 
 The geometry tests check the two stretches of asphalt, the six service approaches, and a minimum 1.45 m from each road centreline to raised valve hardware. The effects test checks the curved wake and clamps it at launch.
+
+The action is unchanged. Both replays have the same state hash, `7bbcd39684e408b75c5ffa83132bddb86256fbd8baaca085922d6949d2ce426e`, with 26 vehicles and 12 water. The camera and output resolution match the grid. These frames isolate the road and grid fixes, before the crew paint and receiving stands. The original forty inspection images remain in place.
