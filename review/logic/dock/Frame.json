@@ -29,8 +29,8 @@
   "tilt": 35,
   "views": {
     "Fit": {
-      "Fit-Clear.png": "8d686d8724368bd16235b69bfd465a37420d9da13908359f3711b30a4626a21b",
-      "Fit-HUD.png": "68404e3fcddeeb463d26bd5da26dd8e787945795855f857a92afdcb4a1bd805f",
+      "Fit-Clear.png": "9946061f22d280702cd8ab3f9a496d656a51fb1cb9128a0ce806b24d697d21b8",
+      "Fit-HUD.png": "de1397b268382030a33bb94e7254cebdaf6c484c6dfca97031c289269410b814",
       "actors": {
         "bike 183": "E10",
         "buggy 181": "D9",
@@ -56,8 +56,8 @@
       ]
     },
     "NE": {
-      "NE-Clear.png": "5c6915f55267a4c6edbc69335e7a9abfa1f8ab632ca49b3690615900e22d1b79",
-      "NE-HUD.png": "8a1860ef783f2f66e91df4b6e1e43e6339e1018fb3d22d94f5528f08c1bb85be",
+      "NE-Clear.png": "2329a1850c9fad40ac904e77f5ba4fd25fbdcf2532dc6d43ca11709dee584c4b",
+      "NE-HUD.png": "f873cf6395f03e095bc8732634b003b8be5b0a033c659c741c09abc0e3de4756",
       "actors": {
         "bike 183": "F5",
         "buggy 181": "E4",
@@ -79,8 +79,8 @@
       ]
     },
     "NW": {
-      "NW-Clear.png": "4d2e592a48138784f54c5c03eaf901b102ecc2fe89e79135f9cc96e68d012c4b",
-      "NW-HUD.png": "e40d46e220366a0f1cce8220c53f3fc8a3a1dc489422d10e3ac55913d0689b22",
+      "NW-Clear.png": "53f32aef34b4fba641dc02bf799a965d269cc78a4e4f17a416c626cf1ad974a9",
+      "NW-HUD.png": "ce69cc0fe1fe587cc12d1dddb3d9b5ff135102bcec8d341d21966b202b9e1149",
       "actors": {
         "bike 183": "F15",
         "buggy 181": "E15",
@@ -102,8 +102,8 @@
       ]
     },
     "SE": {
-      "SE-Clear.png": "feb0cd33be642c2eba30b515b82c3d5e62991ba141eb939d6d118b8aa94efb6f",
-      "SE-HUD.png": "c93cbb6c5f9b8c217338cbcc5f990ea713730f62ac02fd17502b1817d37dd6ea",
+      "SE-Clear.png": "49659b4166c051436ec31559d0ef6bc458073ced08048dc6556a1d9c4bd57699",
+      "SE-HUD.png": "77aca2487f88f91178fe430fe9f2b82a3af1c94573a7da66938d21b3886f2fd1",
       "actors": {
         "bike 183": "D5",
         "buggy 181": "C4",
@@ -125,8 +125,8 @@
       ]
     },
     "SW": {
-      "SW-Clear.png": "bacb795e9cff7315dd5a59c8a530ed973d6d88fe471e4b9b7796e0f1299f14db",
-      "SW-HUD.png": "2d1dcff61e0632eba0ba5bac3e1e7c8681b3c7d1b8316b3e593cb159ecf25dd0",
+      "SW-Clear.png": "0b5fc1feb7d68e7c1b930a74c3325fbef0c81c8bb14b9e93bed8add8bcf2f106",
+      "SW-HUD.png": "f74bfa7057476be8999f2c486d84eed8a4bf66dcb7277bb63b6b83d33df649b2",
       "actors": {
         "bike 183": "D15",
         "buggy 181": "C15",
