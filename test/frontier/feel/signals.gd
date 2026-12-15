@@ -87,7 +87,7 @@ func _mount(site: Node3D, id: String):
 	var lip := glass.end.z
 	var rider := Plant.new()
 	rider.block(Z*(lip+.022),Vector3(2.*span+.053,.035,.021),.008,STEEL)
-	rider.box(Z*(lip+.044),Vector3(2.*span+.024,.018,.009),WHITE)
+	rider.box(Z*(lip+.036),Vector3(2.*span+.024,.018,.009),WHITE)
 	for side: float in [-1.,1.]:
 		var shoe := X * side * (span+.016)
 		rider.block(shoe+Z*.004,Vector3(.021,.052,2.*lip+.027),.006,OCHRE)
