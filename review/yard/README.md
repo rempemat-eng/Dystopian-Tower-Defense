@@ -16,3 +16,17 @@ Run from the project root with a display available. Append `-- Exchange` to repe
 ```sh
 godot --windowed --resolution 1920x1080 --audio-driver Dummy -s test/yard_frames.gd
 ```
+
+## When the camera stops
+
+[Salt Exchange at 0.12 seconds](Settled.png) shows the live terrain on the left and the cached terrain on the right. The clock and crane stand still. Compare the right side with the left half of the [original movement pair](Exchange.png), taken at the same instant with the old cache.
+
+The Compatibility renderer converted dark shades twice when it reused the ground. This also changed two values in the stored depth, briefly exposing parts behind structures. The fix keeps depth codes above the affected range and compensates the colour conversion only in the sRGB output path.
+
+On Linux with Godot 4.7.2 and Mesa llvmpipe, the mean absolute difference across the 880 × 500 crop fell from 3.93 to 0.30 levels per channel on a 0–255 scale. Pixels changing by more than eight levels on any channel fell from 108,652 to 369. Both live control images matched byte for byte. Fine edges can still shift slightly along the gantry, pipe and water when the cache engages. High draws the terrain directly.
+
+Run the [display test](../../test/stage_bytes_test.gd) with a real Compatibility context. It checks all 256 shades and hides or reveals cards one millimetre either side of 64 surfaces at 2× and 4× MSAA.
+
+```sh
+godot --windowed --audio-driver Dummy -s test/stage_bytes_test.gd
+```
