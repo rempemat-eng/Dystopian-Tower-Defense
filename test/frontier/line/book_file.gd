@@ -1,0 +1,85 @@
+extends RefCounted
+## A route book is independent of the four-stop profile and older line trial.
+## Its check digit catches torn writes and accidental edits. No balances or
+## unlock flags are stored. The receipts are the only source of stamps.
+const EDITION:=2
+const MAX_BYTES:=65536
+const PAGES:=["challenges","met","lessons","ranks","active","rosters"]
+
+static func safe(path:String)->bool:
+	var folder:=DirAccess.open("user://")
+	if not folder or path!="user://"+path.get_file():return false
+	for suffix:String in ["",".old",".new",".pending"]:
+		var name:=path.get_file()+suffix
+		if folder.is_link(name) or folder.dir_exists(name):return false
+	return true
+
+static func version(path:String)->String:
+	if not FileAccess.file_exists(path):return ""
+	var file:=FileAccess.open(path,FileAccess.READ)
+	if not file or file.get_length()>MAX_BYTES:return "oversize"
+	file.close()
+	return FileAccess.get_sha256(path)
+
+static func read(path:String,ids:Array,legacy:=false)->Dictionary:
+	if not FileAccess.file_exists(path):return {}
+	var source:=FileAccess.open(path,FileAccess.READ)
+	if not source or source.get_length()>MAX_BYTES:return {}
+	var text:=source.get_as_text()
+	source.close()
+	# Only Vector2i is a valid constructor in a handoff. Never pass object
+	# expressions from a broken or foreign file to the variant parser.
+	if not text.begins_with("[line]") or "(" in text.replace("Vector2i(",""):return {}
+	var data:=ConfigFile.new()
+	if data.parse(text)!=OK:return {}
+	var edition=data.get_value("line","edition",0)
+	if not edition is int or edition!=(1 if legacy else EDITION):return {}
+	var state:={"results":{},"imported":false}
+	if legacy:
+		if data.get_section_keys("line").size()!=1:return {}
+		for key in PAGES:state[key]={}
+	else:
+		if data.get_section_keys("line").size()!=PAGES.size()+3:return {}
+		var seal=data.get_value("line","seal","")
+		if not seal is String or seal.length()!=64:return {}
+		data.erase_section_key("line","seal")
+		if seal!=data.encode_to_text().sha256_text():return {}
+		var imported=data.get_value("line","imported",null)
+		if not imported is bool:return {}
+		state.imported=imported
+		for key in PAGES:
+			var page=data.get_value("line",key,null)
+			if not page is Dictionary:return {}
+			state[key]=page
+	for id in data.get_sections():
+		if id=="line":continue
+		if id not in ids:return {}
+		var slips:={}
+		for key in data.get_section_keys(id):slips[key]=data.get_value(id,key)
+		state.results[id]=slips
+		if legacy:state.lessons[id]=true
+	return state
+
+static func stage(path:String,state:Dictionary)->bool:
+	var data:=ConfigFile.new()
+	data.set_value("line","edition",EDITION)
+	data.set_value("line","imported",state.imported)
+	for key in PAGES:data.set_value("line",key,state[key])
+	for id in state.results:
+		for mode in state.results[id]:
+			data.set_value(id,mode,state.results[id][mode])
+	data.set_value("line","seal",data.encode_to_text().sha256_text())
+	return data.save(path+".pending")==OK
+
+static func install(path:String,rotate:bool,reset:bool)->bool:
+	var folder:=DirAccess.open("user://")
+	var name:=path.get_file()
+	# Keep a verified .new across both renames. Never rotate a bad primary
+	# over the fallback. A reset writes an empty fallback as well.
+	if folder.rename(name+".pending",name+".new")!=OK:return false
+	if reset:
+		if folder.copy(name+".new",name+".pending")!=OK:return false
+		if version(path+".pending")!=version(path+".new"):return false
+		if folder.rename(name+".pending",name+".old")!=OK:return false
+	elif rotate and folder.rename(name,name+".old")!=OK:return false
+	return folder.rename(name+".new",name)==OK

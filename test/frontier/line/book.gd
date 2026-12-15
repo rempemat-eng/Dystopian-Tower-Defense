@@ -1,105 +1,197 @@
 extends RefCounted
-## Separate route stamp book. A next stop is earned by a full duty on
-## any level. No inherited route, user path or Continue slot is read.
-const FILE="user://line-eight.cfg"
-const IDS:=["deadwater","limekiln","canal","mill","salt","coast","dock","thaw"]
-const NAMES:=["Deadwater Pass","Limekiln Cut","Ropewalk","Rag mill","Salt Exchange","Low Tide Works","Dry Dock 12","The thaw line"]
-const BASE:=[0,1,-1,-1,2,3,-1,-1]
+## One line, with receipt keys kept stable across changes in travel order.
+## Neither the old survey nor the four-stop campaign is ever written.
+const FILE="user://main-06.cfg"
+const LEGACY="user://line-eight.cfg"
+const IDS:=["deadwater","limekiln","salt","coast","canal","mill","dock","thaw"]
+const NAMES:=["Deadwater Pass","Limekiln Cut","Salt Exchange","Low Tide Works","Ropewalk","Rag mill","Dry Dock 12","The thaw line"]
+const BASE:=[0,1,2,3,-1,-1,-1,-1]
 const STOCK:=["water","water","water","water","water","water","fuel","oil"]
 const UNITS:=["WATER","WATER","WATER","WATER","WATER","WATER","DIESEL","HEATING OIL"]
-const AREA:=["DRY COUNTRY","DRY COUNTRY","DRY COUNTRY","DRY COUNTRY","DRY COUNTRY","THE HARBOUR","THE HARBOUR","THE NORTH"]
+const AREA:=["DRY COUNTRY","DRY COUNTRY","DRY COUNTRY","THE HARBOUR","DRY COUNTRY","DRY COUNTRY","THE HARBOUR","THE NORTH"]
 const MODES:=["Relief","Standard","Drought"]
-const TITLES:=["The first draw","Chalk on the glass","No road across","Paper money","Last freight","Salt in the main","A drum for the pumps","Boilers at first light"]
+const TITLES:=["The first draw","Chalk on the glass","Last freight","Salt in the main","No road across","Paper money","A drum for the pumps","Boilers at first light"]
 const BEAT:=[
 	"The Board sent its empty tankers back. The lower farms still need their morning water.",
 	"Both quarry benches are emptying. The kilns need clean water to put the fires out.",
-	"The old canal ran dry. The lock crew still hauls traffic across the cut, one load at a time.",
-	"The mill makes paper for ration books. A covered load has slipped into the sorting yard.",
 	"The next water train is due at dawn. Keep the exchange open until the last wagon loads.",
-	"The sea gate is leaking. Salt water in the main would ruin all five inland deliveries.",
+	"The sea gate is leaking. Salt in the main would spoil every inland delivery.",
+	"The inland bypass runs through an old canal lock. The crew still hauls trucks across the cut.",
+	"The mill makes paper for ration books. A covered load has slipped into the sorting yard.",
 	"The pumps have one night of fuel. Keep the diesel here until the northbound ship clears.",
 	"The railhead has gone quiet. One boiler charge will keep the infirmary warm until dawn."]
 const MOVE:=[
 	"Build beside the junction. The same tanker comes past twice.",
 	"Turn the fan before the wave. Keep dust out of the sight line at the scales.",
-	"Cut the water cart. Cash it in or let it block the next crossing.",
-	"Switch the blinds. Expose the short road or cover both returns.",
 	"Spend each pad carefully. Lift a wreck before it turns into another truck.",
 	"Read the tide board. Drain the bank where tenders can pass the queue.",
+	"Cut the water cart. Cash it in or let it block the next crossing.",
+	"Switch the blinds. Expose the short road or cover both returns.",
 	"Hold a sling on the way down or save the brake for the floating workshop.",
 	"Clear one bend of steam. Stop the travelling boiler before it opens the shoulder."]
-const LEVELS:=["Crossing","Two grades","Queues","Sight lines","Limited pads","Rising tide","Lift timing","Steam & ice"]
+const LEVELS:=["Crossing","Two grades","Limited pads","Rising tide","Queues","Sight lines","Lift timing","Steam & ice"]
+const SLOTS:=[5,5,6,6,6,6,6,6]
+const DEFAULTS:=[
+	["repeater","comb","mortar","winch","pitch"],
+	["repeater","pitch","mortar","winch","flak"],
+	["repeater","comb","mortar","winch","flak","sight"],
+	["repeater","standpipe","mortar","winch","flak","rack"],
+	["repeater","gang","block","decant","sight","mortar"],
+	["repeater","bell","sorter","sight","mortar","winch"],
+	["repeater","scale","capstan","sight","mortar","pitch"],
+	["repeater","condenser","grit","sight","mortar","winch"]]
+
+# Orders are issued on arrival. Replaying an earlier shift never relocks
+# the crew or takes away a fitting.
+const ISSUE:={
+	"repeater":0,"comb":0,"mortar":0,"winch":0,
+	"pitch":1,"flak":1,
+	"sight":2,"rack":2,
+	"watch":3,"standpipe":3,
+	"gang":4,"block":4,"decant":4,
+	"bell":5,"sorter":5,
+	"scale":6,"capstan":6,
+	"condenser":7,"grit":7}
+const COST:=preload("res://test/frontier/line/trade.gd").COSTS
+const CHALLENGE_BONUS:=2
+const Fields=preload("res://test/frontier/line/field_cards.gd")
+const Store=preload("res://test/frontier/line/book_file.gd")
+var rosters:={}
+var imported:=false
 var results:={}
+var challenges:={}
+var met:={}
+var lessons:={}
+var ranks:={}
+var active:={}
 var warning:=""
 var persist:=true
+var _version:=""
 
 func _path()->String:
 	return FILE
+
+func _legacy_path()->String:
+	return LEGACY if _path()==FILE else ""
 
 func _init(save_records:=true):
 	persist=save_records
 	if not persist:return
 	var path:=_path()
+	if not Store.safe(path):
+		warning="Cannot open the route book safely."
+		return
+	_version=Store.version(path)
 	if _load(path):return
 	if not FileAccess.file_exists(path) and _load(path+".new"):
 		warning="Recovered the interrupted route stamp"
 	elif _load(path+".old"):
 		warning="Recovered the previous route book"
-	elif FileAccess.file_exists(path):
-		warning="Unreadable trial book. Starting at the Pass."
+	elif FileAccess.file_exists(path) or FileAccess.file_exists(path+".new") or FileAccess.file_exists(path+".old"):
+		imported=true
+		warning="Unreadable route book. Starting at the Pass."
+	else:
+		var old:=_legacy_path()
+		if old.is_empty() or not Store.safe(old):return
+		for suffix in ["",".new",".old"]:
+			if suffix==".new" and FileAccess.file_exists(old):continue
+			var prior:=_read(old+suffix,true)
+			if prior.is_empty():continue
+			_apply(prior)
+			warning="Recovered the earlier route survey." if suffix else ""
+			break
+
+func _snapshot()->Dictionary:
+	return {"imported":imported,"rosters":rosters,"results":results,"challenges":challenges,"met":met,"lessons":lessons,"ranks":ranks,"active":active}.duplicate(true)
+
+func _apply(state:Dictionary):
+	imported=state.imported
+	rosters=state.rosters
+	results=state.results
+	challenges=state.challenges
+	met=state.met
+	lessons=state.lessons
+	ranks=state.ranks
+	active=state.active
 
 func _load(path:String)->bool:
-	var data:=ConfigFile.new()
-	if not FileAccess.file_exists(path) or data.load(path)!=OK:return false
-	var edition=data.get_value("line","edition",-1)
-	if not edition is int or edition!=1:return false
-	for section in data.get_sections():
-		if section!="line" and not section in IDS:return false
-	var restored:={}
-	var open:=true
-	for id in IDS:
-		if not data.has_section(id):
-			open=false
-			continue
-		if not open:return false
-		var modes:={}
-		for key in data.get_section_keys(id):
-			var slip=data.get_value(id,key)
-			if not key in MODES or not slip is Vector2i:return false
-			if slip.x<1 or slip.x>3 or slip.y<1 or slip.y>(15 if key=="Drought" else 20):return false
-			modes[key]=slip
-		if modes.is_empty():return false
-		restored[id]=modes
-	results=restored
+	var state:=_read(path)
+	if state.is_empty():return false
+	_apply(state)
 	return true
 
-func _save()->bool:
-	var data:=ConfigFile.new()
-	data.set_value("line","edition",1)
+func _read(path:String,legacy:=false)->Dictionary:
+	var state:=Store.read(path,IDS,legacy)
+	if state.is_empty():return {}
+	var sheets=get_script().new(false)
+	sheets._apply(state)
+	return state if sheets._valid() else {}
+
+func _valid()->bool:
 	for id in results:
-		for mode in results[id]:data.set_value(id,mode,results[id][mode])
-	var folder:=DirAccess.open("user://")
+		if results[id].is_empty():return false
+		for key in results[id]:
+			if not key in MODES:return false
+			var slip=results[id][key]
+			if not slip is Vector2i or stamp_value(MODES.find(key),slip.x,slip.y)==0:return false
+	for id in challenges:
+		if not results.has(id) or not _tick(challenges[id]):return false
+	for id in lessons:
+		if not id is String or not available(IDS.find(id)) or not _tick(lessons[id]):return false
+	for key in met:
+		if not key is String or not Fields.CARDS.has(key) or not _tick(met[key]):return false
+	for id in rosters:
+		if not id is String or not rosters[id] is Array or not _valid_team(IDS.find(id),rosters[id],true):return false
+	for job in ranks:
+		if not job is String or not unlocked(job):return false
+		if not ranks[job] is Array or ranks[job].is_empty() or ranks[job].size()>COST.size():return false
+		var bought:=[]
+		for node in ranks[job]:
+			if not node is int or not _next(bought,node):return false
+			bought.append(node)
+	for job in active:
+		if not job is String or not active[job] is int or not active[job] in ranks.get(job,[]):return false
+	return balance()>=0
+
+static func _tick(value:Variant)->bool:
+	return value is bool and value
+
+func _save(reset:=false)->bool:
 	var path:=_path()
-	var name:=path.get_file()
-	if not folder or folder.is_link(name) or folder.is_link(name+".old") or folder.is_link(name+".new"):return false
-	if data.save(path+".new")!=OK:return false
-	# Only displace the last known good backup with a valid book.
-	if FileAccess.file_exists(path) and warning=="":
-		# A live edit or partial write to the old book must never cost the fallback.
-		var check=get_script().new(false)
-		if check._load(path) and folder.rename(name,name+".old")!=OK:return false
-	if folder.rename(name+".new",name)!=OK:return false
+	if not Store.safe(path) or (persist and _version!=Store.version(path)):return false
+	var state:=_snapshot()
+	if not Store.stage(path,state) or _read(path+".pending")!=state:return false
+	var rotate:bool=not reset and not _read(path).is_empty()
+	if not Store.install(path,rotate,reset):return false
+	_version=Store.version(path)
 	warning=""
 	return true
+
+# A purchase or erase is only final once the new sheet has been checked.
+# A win can still advance the line for this session on a read-only disk.
+func _commit(before:Dictionary,reset:=false,keep_result:=false)->bool:
+	if not persist or _save(reset):return true
+	if keep_result:
+		warning="Route held in memory. Could not write the route book."
+		return true
+	_apply(before)
+	warning="Trial book unchanged. Could not save."
+	return false
 
 func cleared(index:int)->bool:
 	return index>=0 and index<IDS.size() and results.has(IDS[index])
 
 func available(index:int)->bool:
-	return index>=0 and index<IDS.size() and (index==0 or cleared(index-1))
+	return index>=0 and index<IDS.size() and (index==0 or cleared(index-1) or cleared(index))
+
+func first_open()->int:
+	for index in IDS.size():
+		if not cleared(index):return index
+	return IDS.size()-1
 
 func best(index:int,mode:int)->Vector2i:
-	return results.get(IDS[index],{}).get(MODES[mode],Vector2i.ZERO)
+	if not cleared(index) or mode<0 or mode>=MODES.size():return Vector2i.ZERO
+	return results[IDS[index]].get(MODES[mode],Vector2i.ZERO)
 
 func stars(index:int)->int:
 	var count:=0
@@ -111,13 +203,162 @@ func total()->int:
 	for i in IDS.size():count+=stars(i)
 	return count
 
+# Keep the route rating separate from spendable stamps. Each difficulty
+# pays for one result per stop. A higher star always beats the stock bonus.
+static func stamp_value(mode:int,rating:int,stock:int)->int:
+	var full:=15 if mode==2 else 20
+	if mode<0 or mode>=MODES.size() or rating<1 or rating>3 or stock<1 or stock>full:return 0
+	return 2*rating+mode+int(2*stock>=full)
+
+func earned()->int:
+	var amount:=challenges.size()*CHALLENGE_BONUS
+	for stop in IDS.size():
+		for mode in MODES.size():
+			var slip:=best(stop,mode)
+			amount+=stamp_value(mode,slip.x,slip.y)
+	return amount
+
+func balance()->int:
+	var amount:=earned()
+	for job in ranks:
+		for node in ranks[job]:amount-=cost(node)
+	return amount
+
 func stamp(index:int,g)->bool:
 	if not available(index) or g.map.id!=IDS[index] or g.reserve_id!=STOCK[index]:return false
-	if g.mode not in range(3) or g.phase!="won" or g.challenge or g.overtime or g.waves.size()!=10 or g.wave!=10 or g.water<=0:return false
+	if g.mode not in range(3) or g.phase!="won" or g.overtime or g.waves.size()!=10 or g.wave!=10:return false
+	if g.water<1 or g.water>(15 if g.mode==2 else 20):return false
+	if g.challenge:
+		if not cleared(index) or challenges.has(g.map.id):return false
+		var ticket:=_snapshot()
+		challenges[g.map.id]=true
+		return _commit(ticket,false,true)
 	var slip:=Vector2i(g.run_summary().stars,g.water)
 	var old:=best(index,g.mode)
-	if slip.x<=0 or slip.x<old.x or (slip.x==old.x and slip.y<=old.y):return false
+	if slip.x<1 or slip.x>3 or slip.x<old.x or (slip.x==old.x and slip.y<=old.y):return false
+	var before:=_snapshot()
 	if not results.has(g.map.id):results[g.map.id]={}
 	results[g.map.id][MODES[g.mode]]=slip
-	if persist and not _save():warning="Route held in memory. Could not write the trial book."
+	return _commit(before,false,true)
+
+func unlocked(job:String)->bool:
+	if not ISSUE.has(job):return false
+	# A survey clear retains access to earlier crew issues even if the
+	# restored line has a gap after the ordering change.
+	for index in range(ISSUE[job],IDS.size()):
+		if available(index):return true
+	return false
+
+func unlocked_jobs()->Array:
+	return ISSUE.keys().filter(unlocked)
+
+func cost(index:int)->int:
+	return COST[index] if index>=0 and index<COST.size() else -1
+
+static func _next(nodes:Array,index:int)->bool:
+	return index>=0 and index<COST.size() and index not in nodes and (index%3==0 or index-1 in nodes)
+
+func can_buy(job:String,index:int)->bool:
+	return unlocked(job) and _next(ranks.get(job,[]),index) and balance()>=cost(index)
+
+func buy(job:String,index:int)->bool:
+	if not can_buy(job,index):return false
+	var before:=_snapshot()
+	if not ranks.has(job):ranks[job]=[]
+	ranks[job].append(index)
+	active[job]=index
+	return _commit(before)
+
+func fit(job:String,index:int)->bool:
+	if not unlocked(job) or (index!=-1 and index not in ranks.get(job,[])):return false
+	if active.get(job,-1)==index:return true
+	var before:=_snapshot()
+	if index==-1:active.erase(job)
+	else:active[job]=index
+	return _commit(before)
+
+func reset_skills()->bool:
+	var before:=_snapshot()
+	active.clear()
+	ranks.clear()
+	return _commit(before)
+
+func reset_line()->bool:
+	var before:=_snapshot()
+	imported=true
+	for sheet in [results,lessons,met,challenges,ranks,active,rosters]:sheet.clear()
+	return _commit(before,true)
+
+func learn(ids:Array)->bool:
+	var fresh:=[]
+	for key in ids:
+		if not key is String or not Fields.CARDS.has(key):return false
+		if not met.has(key):fresh.append(key)
+	if fresh.is_empty():return false
+	var before:=_snapshot()
+	for key in fresh:met[key]=true
+	return _commit(before)
+
+func taught(id:String)->bool:
+	return lessons.has(id)
+
+func teach(id:String)->bool:
+	if taught(id) or not available(IDS.find(id)):return false
+	var before:=_snapshot()
+	lessons[id]=true
+	return _commit(before)
+
+func capacity(index:int)->int:
+	if not available(index):return 0
+	return mini(SLOTS[index],unlocked_jobs().size())
+
+func _valid_team(index:int,keys:Array,legacy:=false)->bool:
+	if not available(index):return false
+	if keys.size()!=capacity(index) and not (legacy and index==0 and keys.size()==4):return false
+	var seen:={}
+	for job in keys:
+		if not job is String or seen.has(job) or not unlocked(job):return false
+		seen[job]=true
 	return true
+
+func loadout(index:int)->Array:
+	if not available(index):return []
+	var team:Array=rosters.get(IDS[index],[]).duplicate()
+	var size:=capacity(index)
+	for job in DEFAULTS[index]:
+		if team.size()>=size:break
+		if job not in team and unlocked(job):team.append(job)
+	return team
+
+func assign(index:int,keys:Array)->bool:
+	if not _valid_team(index,keys):return false
+	if rosters.get(IDS[index])==keys:return true
+	var before:=_snapshot()
+	rosters[IDS[index]]=keys.duplicate()
+	return _commit(before)
+
+func import_profile(profile)->bool:
+	# Import through the previous profile's bounded accessors. A duty
+	# present in both books pays once. Neither profile file is rewritten.
+	if imported or not profile:return false
+	var before:=_snapshot()
+	for index in BASE.size():
+		var route:int=BASE[index]
+		if route<0:continue
+		var id:String=IDS[index]
+		for mode in MODES.size():
+			var row:Dictionary=profile.record_for(route,mode)
+			if row.wins<=0 or stamp_value(mode,row.stars,row.best_water)==0:continue
+			var old:=best(index,mode)
+			if old.x>row.stars or (old.x==row.stars and old.y>=row.best_water):continue
+			if not results.has(id):results[id]={}
+			results[id][MODES[mode]]=Vector2i(row.stars,row.best_water)
+		if cleared(index) and profile.challenge_wins(route)>0:challenges[id]=true
+	for key in Fields.CARDS:
+		if profile.knows(key):met[key]=true
+	for index in BASE.size():
+		var route:int=BASE[index]
+		if route<0 or not available(index):continue
+		if profile.lesson_complete(route):lessons[IDS[index]]=true
+	imported=true
+	return _commit(before,false,true)
