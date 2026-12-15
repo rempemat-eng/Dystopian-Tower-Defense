@@ -3,6 +3,13 @@ extends "res://test/grid_capture.gd"
 var directory:String
 var dry_run:=false
 var count:=0
+var failures:=0
+
+func expect(condition:bool,detail:String):
+	count+=1
+	if not condition:
+		failures+=1
+		error(detail)
 
 func advance_frames(t:float):
 	while t>.00001:
@@ -12,7 +19,13 @@ func advance_frames(t:float):
 		t-=delta
 
 func frame(file:String):
-	count+=1
+	var phase:String=app.game.phase
+	if file.begins_with("Start"):
+		expect(phase=="wave" and app.wave_intro>0.,file+" missing launch stamp")
+	elif file.begins_with("Clear"):
+		expect(phase=="build" and app.wave_clear>0.,file+" missing payment")
+	else:
+		expect(phase=="lost" and app.game.water==0 and app.overlay.showing_breach()==(file!="Gate4"),file+" unexpected breach timing")
 	print(file,"  W",app.game.wave," ",app.game.phase,"  ",app.game.water," water, ",app.game.scrap," scrap")
 	if dry_run:return
 	app.overlay.queue_redraw()
@@ -63,7 +76,7 @@ func run():
 	for i in 1400:
 		advance_frames(.1)
 		if app.game.phase!="wave":break
-	if app.game.wave!=2 or app.paid<G.CLEAR_BONUS or app.wave_clear<1.8:error("Clear receipt missing")
+	expect(app.game.wave==2 and app.paid>=G.CLEAR_BONUS and app.wave_clear>=1.8,"Clear receipt missing")
 	advance_frames(.04)
 	await frame("Clear1")
 	advance_frames(.13)
@@ -71,9 +84,9 @@ func run():
 	advance_frames(.48)
 	await frame("Clear3")
 	app.action("launch")
-	if app.wave_clear or app.wave_intro<=0.:error("Rapid dispatch held back")
+	expect(app.wave_clear==0. and app.wave_intro>0.,"Rapid dispatch held back")
 	new_shift()
-	if app.wave_clear or app.paid:error("Old receipt after restart")
+	expect(not (app.wave_clear or app.paid),"Old receipt after restart")
 	app.surveyor.goto(app.game.map.DEPOT,2.22)
 	advance_frames(1.5)
 	for t in app.game.towers.duplicate():app.game.sell(t.id)
@@ -81,7 +94,7 @@ func run():
 		if app.game.phase=="build":app.action("launch")
 		if not app.game.water:break
 		advance_frames(.10)
-	if app.modal!="lost" or not app.overlay.showing_breach() or app.profile.has_run():error("Terminal shift not settled")
+	expect(app.modal=="lost" and app.overlay.showing_breach() and not app.profile.has_run(),"Terminal shift not settled")
 	await frame("Gate1")
 	advance_frames(.25)
 	await frame("Gate2")
@@ -89,13 +102,13 @@ func run():
 	await frame("Gate3")
 	advance_frames(.55)
 	await frame("Gate4")
-	if app.overlay.showing_breach() or not app.overlay._fatal:error("Last delivery was not itemised")
+	expect(not app.overlay.showing_breach() and not app.overlay._fatal.is_empty(),"Last delivery was not itemised")
 	new_shift()
-	if app.overlay._fatal:error("Fatal load leaked across restarts")
+	expect(app.overlay._fatal.is_empty(),"Fatal load leaked across restarts")
 	var g:G=app.game
 	for tag in ["h","r"]:
 		var cab:=g._make_enemy(g.convoy[tag],1)
 		g._kill(cab)
-		if g.events.back().leave_wreck!=(tag=="h"):error("Wreck sound on wrong vehicle")
-	print("Dispatch receipts: ",count," checks, ",int(failed)," failed")
+		expect(g.events.back().leave_wreck==(tag=="h"),"Wreck sound on wrong vehicle")
+	print("Dispatch receipts: ",count," checks, ",maxi(int(failed),failures)," failed")
 	quit(int(failed))

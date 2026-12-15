@@ -131,6 +131,9 @@ echo 'Startup passed'
 if [[ "${INLAND:-0}" == 1 ]]; then
     run_suite test/frontier/desk_test.gd
     run_suite test/frontier/return/rules_test.gd
+    run_godot -s test/frontier/return/runs.gd
+    [[ $(grep -c '^RESULT ' "$log") == 12 ]]
+    echo 'Twelve Back shift orders complete'
     run_godot -s test/frontier/canal/pilot_test.gd
     grep -E '^Ropewalk · [1-9][0-9]* checks · 0 failed$' "$log"
     run_godot -s test/frontier/mill/check.gd
