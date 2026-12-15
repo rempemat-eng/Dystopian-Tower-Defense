@@ -71,6 +71,36 @@ static func flight_wave(g)->int:
 		if "k" in g.waves[wave-1].formation:return wave
 	return maxi(g.wave,g.map.high_from)
 
+# A Ratchet can cover a good bend and still miss every Glider. Quote
+# time within the firing envelope, not guaranteed shots or damage. Clip
+# each route segment at the playable gate and at the post's range.
+static func flight_seconds(g,point:Vector2,radius:float)->float:
+	var q:Vector2=g.rules.snap(g.map,point)
+	var path:Array=g.map.ridge if flight_wave(g)>=g.map.high_from else g.map.sky
+	var metres:=0.
+	for i in path.size()-1:
+		var a:Vector2=path[i]
+		var leg:Vector2=path[i+1]-a
+		var length:=leg.length()
+		if length==0.:continue
+		var axis:=leg/length
+		var cross:=(q-a).cross(axis)
+		var delta:=radius*radius+.000001-cross*cross
+		if delta<=0.:continue
+		var reach:=sqrt(delta)
+		var centre:=(q-a).dot(axis)
+		var first:=maxf(0.,centre-reach)
+		var last:=minf(length,centre+reach)
+		if absf(axis.x)<.000001:
+			if absf(a.x)>Line.ENTRY_LIMIT:continue
+		else:
+			var left:=(-Line.ENTRY_LIMIT-a.x)/axis.x
+			var right:=(Line.ENTRY_LIMIT-a.x)/axis.x
+			first=maxf(first,minf(left,right))
+			last=minf(last,maxf(left,right))
+		metres+=maxf(0.,last-first)
+	return metres/g.convoy.k.speed
+
 static func covers(g,key:String,q:Vector2)->bool:
 	var radius:float=g.tower_spec(key).range
 	var limit:=radius*radius+.000001

@@ -137,12 +137,50 @@ func pump():
 				check(("%.1f s of tide"%(wet/60.) in hint) if wet else "Wait" in hint,"Pumping window matches every forecast tick")
 	check("Choose bank" in ui.pump_hint(-1),"Outside sign or bank")
 
+func flights():
+	const Survey=preload("res://src/site_survey.gd")
+	for stop in 4:
+		for route in 2:
+			var g:=Game.new(stop)
+			ui.game=g
+			g.wave=1 if route==0 else g.map.high_from
+			g.wave=Survey.flight_wave(g)
+			g.start_wave()
+			var wing:=g._make_enemy(g.convoy.k,100)
+			var posts:=[]
+			for kind in ["repeater","flak","watch"]:
+				for site:Vector2 in g.map.sites:
+					posts.append({"type":kind,"x":site.x,"z":site.y,"range":g.tower_spec(kind).range,"seconds":0.})
+			# Actual movement and combat eligibility, with no competing shots.
+			for tick in 2400:
+				g._move()
+				if not g.enemies:break
+				for post in posts:
+					if g._valid(post,wing):post.seconds+=g.TICK
+			check(g.enemies.is_empty(),"One Glider crossed the whole flight path")
+			var best:=0.
+			var missed:=0
+			for post in posts:
+				var p:=Vector2(post.x,post.z)
+				var shown:=Survey.flight_seconds(g,p,post.range)
+				check(absf(post.seconds-shown)<.05,"Flight estimate agrees with actual 60 Hz exposure on "+g.map.id)
+				var note:=ui.air_hint(p,post.range)
+				check(("out of range" in note)==(shown==0.) and "Gliders" in note,"Distinguish a complete miss from a short window")
+				if stop==2:
+					check(Survey.flight_seconds(g,p+Vector2(.15,.13),post.range)==shown,"Measure from the issued Salt pad, not the cursor")
+				if post.type=="repeater":
+					best=maxf(best,shown)
+					if shown==0.:missed+=1
+			check(best>0. and missed>0,"A mixed-use Ratchet can miss or cover a wing on "+g.map.id)
+			print("Flight survey ",g.map.id," ",route," ",missed," of ",g.map.sites.size()," sites miss, longest %.2f s"%best)
+
 func _initialize():
 	loose_loads()
 	crossing()
 	fan()
 	crane()
 	pump()
+	flights()
 	ui.free()
 	print("Road orders: %d checks, %d failed"%[checks,failures])
 	quit(1 if failures else 0)

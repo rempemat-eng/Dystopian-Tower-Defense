@@ -1328,6 +1328,11 @@ func pump_hint(bank:int)->String:
 	if wet==0:return "Bank %d    /    Dry for %d s. Wait to use the 16 s pump."%[bank+1,wait/60]
 	return "Bank %d    /    %.1f s of tide covered by a 16 s pump now    /    Click to pump"%[bank+1,wet/60.]
 
+func air_hint(point:Vector2,radius:float)->String:
+	var seconds:=preload("res://src/site_survey.gd").flight_seconds(game,point,radius)
+	if seconds<=0.:return "Gliders out of range"
+	return "Gliders in range for %s s"%("<0.1" if seconds<.1 else "%.1f"%seconds)
+
 func equipment_hint()->String:
 	if game.fan:
 		if game.restriction=="fixed":return "Challenge    /    Fixed fan. Its wind still clears dust and stops Runner sprints."
@@ -1456,6 +1461,8 @@ func hint():
 			if app.chosen=="comb":note="Strip crosses the marked lane"
 			if app.chosen=="mortar":note="Stripes halve blast radius"
 			if app.chosen=="standpipe" and game.map.equipment.has("pressure"):note="Connected to main"
+			if app.chosen in ["repeater","flak","watch"] and game.convoy.has("k"):
+				note+="    /    "+air_hint(point,spec.range)
 			msg="%s    /    %d scrap    /    %s    •    Esc to cancel"%[spec.name,spec.cost,note]
 			tint=PAPER
 	elif game.phase=="build" and game.wrecks:
@@ -1478,6 +1485,10 @@ func hint():
 	elif game.overtime and game.phase=="build" and app.selected<0:
 		msg=forecast()
 		tint=ICE
+	elif game.phase=="build" and app.selected>=0 and "k" in game.dispatch().formation:
+		var post:Dictionary=game.tower_at(app.selected)
+		if post and post.type in ["repeater","flak","watch"]:
+			msg=air_hint(Vector2(post.x,post.z),post.range)
 	if msg:
 		var w:=font.get_string_size(msg,HORIZONTAL_ALIGNMENT_LEFT,-1,18).x+40
 		_space(Vector2(640,720),minf(ui_zoom(),1240./w))
