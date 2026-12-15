@@ -1,6 +1,6 @@
 # Glider · what survives at Play
 
-[In a live wave, NW D11](../maps/deadwater/NW-HUD.png) · [Native crop](../maps/deadwater/Flight.png) · [Open the native plate](Pilot.png) · [Opposite quarters](Glider.png)
+[In a live wave, NW E11–F12](../maps/deadwater/NW-HUD.png) · [Native crop](../maps/deadwater/Flight.png) · [Open the native plate](Pilot.png) · [Opposite quarters](Glider.png)
 
 ![Eight headings on Medium at 165 percent](Pilot.png)
 
