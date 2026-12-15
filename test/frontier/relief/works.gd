@@ -1,11 +1,13 @@
 extends RefCounted
-## Union auxiliary fittings, issued only to Second call shifts. One shared
+## Union auxiliary fittings shared by the contract and line duties. One
 ## workshop book. Bodies use road coordinates and the actual posted level.
+const Snow=preload("res://test/frontier/relief/duty.gd").Winter
 const Fleet=preload("res://src/trial_fleet.gd")
 const PACK:="res://test/frontier/relief/art/rigs.res"
 const POSTS:=["decant","grit","capstan"]
 const ROAD:={"bladder":1.52,"sled":1.22,"raft":1.67}
 const UNIT:=.406
+const Pose=preload("res://test/frontier/line/freight_pose.gd")
 var fixtures:={}
 var stock:Resource
 
@@ -88,6 +90,16 @@ func model(job:String,level:=1,branch:=-1)->Node3D:
 	bed.finish(2,0.,0.)
 	return body
 
+# On a single crossing the hull opens once. The banks at the Works may
+# require three openings or a mid-stroke reversal when a pump is operated.
+static func hinge(body:Node3D,now:float,raised:bool)->float:
+	var angle:float=body.get_meta("hinge",0.)
+	var dt:=maxf(0.,now-body.get_meta("clock",now))
+	angle=move_toward(angle,float(raised),dt/(.31 if raised else .29))
+	body.set_meta("clock",now)
+	body.set_meta("hinge",angle)
+	return smoothstep(0.,1.,angle)
+
 func sync(host,g,now:float,tier:int):
 	var visible:={}
 	for a in g.towers+g.enemies:
@@ -95,22 +107,24 @@ func sync(host,g,now:float,tier:int):
 		var post:bool=a.type in POSTS
 		var level:int=a.level if post else 0
 		var id:int=-a.id if post else a.id
-		if fixtures.has(id) and fixtures[id].get_meta("revision")!=level:
+		if fixtures.has(id) and (fixtures[id].get_meta("revision")!=level or fixtures[id].get_meta("job")!=a.type):
 			fixtures[id].free()
 			fixtures.erase(id)
 		if not fixtures.has(id):
 			var frame:=model(a.type,level,a.get("branch",-1))
 			frame.set_meta("revision",level)
+			frame.set_meta("job",a.type)
 			host.add_child(frame)
 			fixtures[id]=frame
 			if post:frame.rotation.y=post_yaw(g.map,Vector2(a.x,a.z))
 		visible[id]=true
 		var body:Node3D=fixtures[id]
-		body.position=Vector3(a.x,.02 if post else a.get("height",0.)+.041,a.z)
-		if not post:body.rotation.y=-a.angle
+		var impact:=.0
+		if post:body.position=Vector3(a.x,.02,a.z)
+		else:impact=Pose.seat(body,a,now)
 		if a.type=="sled" and g.get("rules"):
 			var wake:=body.get_node_or_null("SnowKick") as Powder
-			if g.rules.throwing_snow(g,a):
+			if Snow.snow(g,a):
 				if not wake:
 					wake=Powder.new()
 					body.add_child(wake)
@@ -123,14 +137,11 @@ func sync(host,g,now:float,tier:int):
 			action=smoothstep(0.,.085,age)*(1.-smoothstep(.085,.54,age))
 		var triggered:bool=a.get("purged",false) or a.get("gritted",false) or a.get("moored",false)
 		if a.get("unfolded",false) and not body.has_meta("opened"):body.set_meta("opened",now)
-		if a.get("shielded",false):
-			if not body.has_meta("raised"):body.set_meta("raised",now)
-		elif body.has_meta("raised") and not body.has_meta("stowed"):body.set_meta("stowed",now)
 		if triggered and not body.has_meta("tripped"):body.set_meta("tripped",now)
 		var eased:=smoothstep(0.,.36,now-body.get_meta("tripped",now))
 		var open:=smoothstep(0.,.38,now-body.get_meta("opened",now))
-		var shield:=smoothstep(0.,.31,now-body.get_meta("raised",now))*(1.-smoothstep(0.,.29,now-body.get_meta("stowed",now)))
-		bed.finish(tier,0.,0. if post else 1.-float(a.hp)/a.max_hp)
+		var shield:=hinge(body,now,a.shielded) if a.type=="raft" and a.has("shielded") else 0.
+		bed.finish(tier,impact,0. if post else 1.-float(a.hp)/a.max_hp)
 		for j in bed.joints:
 			match j.kind:
 				"wheel":j.swing(Basis(Vector3.BACK,a.distance/(bed.transform.basis.x.length()*j.radius)))

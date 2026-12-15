@@ -7,22 +7,7 @@ const KEYS:=["pinch","block","block20","block21","block30","block31"]
 const UNIT:=.415
 
 static func model(key:String,level:=1,branch:=-1)->Node3D:
-	var book:Resource=load(FILE)
-	var fleet=load("res://src/trial_fleet.gd")
-	var job:=key
-	if key=="block" and level>1:job="block%d%d"%[level,branch]
-	var frame:=Node3D.new()
-	frame.name=job
-	frame.set_meta("issued",book)
-	var stock=fleet.Bed.new()
-	stock.assemble(book.get_meta("kit")[job])
-	stock.name="Bed"
-	frame.add_child(stock)
-	var u:float=1.42/stock.limits.size.x if key=="pinch" else UNIT
-	var pivot:float=stock.limits.get_center().x if key=="pinch" else .0
-	stock.transform=Transform3D(fleet.FACE.scaled(Vector3.ONE*u),Vector3(pivot,-stock.limits.position.y,0.)*u)
-	stock.finish(2,0.,0.)
-	return frame
+	return preload("res://test/frontier/return/lock_model.gd").model(key,level,branch)
 
 class Yard extends "res://test/dry_road/finals/carrier.gd":
 	const VERDIGRIS:=Color("33736e")

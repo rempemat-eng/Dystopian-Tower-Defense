@@ -2,16 +2,23 @@ extends RefCounted
 ## One articulated fitting per live participant. Release on sale, unload
 ## or restart, including a level change which replaces the frame.
 const Duty=preload("res://test/frontier/return/duty.gd")
+const Pose=preload("res://test/frontier/line/freight_pose.gd")
 var fixtures:={}
-var kit:Script
+const Lock=preload("res://test/frontier/return/lock_model.gd")
+const Mill=preload("res://test/frontier/return/mill_kit.gd")
 var latch:={}
 func reset():
 	for frame in fixtures.values():frame.free()
 	fixtures.clear()
 	latch.clear()
 
+# A visiting crew may work alongside the home crew and both cabs.
+static func issue(job:String,level:int,branch:int)->Node3D:
+	var stock:String=Duty.EXTRA.get(job,job)
+	return Lock.model(stock,level,branch) if job in ["block","pinch"] else Mill.model(stock,level,branch)
+
 func post_model(job:String)->Node3D:
-	return kit.model(Duty.EXTRA[job],1,-1)
+	return issue(job,1,-1)
 
 func post_yaw(map,foot:Vector2)->float:
 	var near:=Vector2.INF
@@ -21,33 +28,33 @@ func post_yaw(map,foot:Vector2)->float:
 	return -foot.angle_to_point(near)
 
 func sync(host,g,now:float,tier:int):
-	if not kit:
-		kit=load("res://test/frontier/return/"+("lock_kit" if g.map.id=="canal" else "mill_kit")+".gd")
 	var visible:={}
 	for a in g.towers+g.enemies:
 		if a.type not in ["block","sorter","pinch","carrier"]:continue
 		var level:int=a.get("level",0)
 		var id:int=-a.id if level else a.id
-		if fixtures.has(id) and fixtures[id].get_meta("revision")!=level:
+		if fixtures.has(id) and (fixtures[id].get_meta("revision")!=level or fixtures[id].get_meta("job")!=a.type):
 			fixtures[id].free()
 			fixtures.erase(id)
 		if not fixtures.has(id):
-			var frame:Node3D=kit.model(Duty.EXTRA.get(a.type,a.type),maxi(1,level),a.get("branch",-1))
+			var frame:Node3D=issue(a.type,maxi(1,level),a.get("branch",-1))
 			frame.set_meta("revision",level)
+			frame.set_meta("job",a.type)
 			host.add_child(frame)
 			fixtures[id]=frame
 			if level:frame.rotation.y=post_yaw(g.map,Vector2(a.x,a.z))
 		visible[id]=true
 		var body:Node3D=fixtures[id]
-		body.position=Vector3(a.x,.02 if level else .012,a.z)
-		if not level:body.rotation.y=-a.angle
+		var impact:=.0
+		if level:body.position=Vector3(a.x,.02,a.z)
+		else:impact=Pose.seat(body,a,now,.012)
 		var swing:=0.
 		if level:
 			var age:float=1./a.rate-maxf(0.,a.cooldown)
 			swing=smoothstep(0.,.08,age)*(1.-smoothstep(.08,.47,age))
 		if a.type in ["block","pinch"]:
 			var bed=body.get_node("Bed")
-			bed.finish(tier,0.,0. if level else 1.-float(a.hp)/a.max_hp)
+			bed.finish(tier,impact,0. if level else 1.-float(a.hp)/a.max_hp)
 			for j in bed.joints:
 				match j.kind:
 					"wheel":j.swing(Basis(Vector3.BACK,a.distance/(bed.transform.basis.x.length()*j.radius)))
