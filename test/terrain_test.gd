@@ -39,6 +39,52 @@ func _ridge(lime:bool):
 	for metre in range(-9,9):
 		_check(buried.has(metre),"Foreground backslope reaches the floor at %d, lime=%s"%[metre,lime])
 
+# Native grid review, Deadwater Pass. Check the emitted geometry rather
+# than just the anchors. A displaced post can still block an empty verge.
+func _pass_grid(vertices:PackedVector3Array):
+	for station in [60,622,408,412,416,420]:
+		var center:Vector2=Map.road[station]
+		var side:Vector2=-Map.road[station-1].direction_to(Map.road[station+1]).orthogonal()
+		for bank in ([1.] if station in [408,412,416,420] else [-1.,1.]):
+			var point:=center+side*float(bank)*1.54
+			var clear:=true
+			for v in vertices:
+				# Ignore the overhanging limbs of the snag at the eastern lip.
+				if v.y>.21 and v.y<.42 and Vector2(v.x,v.z).distance_squared_to(point)<.04:
+					clear=false
+					break
+			_check(clear,"No orphan post or guardrail at "+str(point))
+	var landing:=Terrain.Service.new()
+	landing._landing(Map)
+	var flat:=true
+	var strip:=true
+	var end:Vector2=Map.sky[-1]
+	var limit:=-INF
+	for v in landing.verts:
+		var p:=Vector2(v.x,v.z)
+		flat=flat and v.y<.075 and absf(p.y-end.y)<.96
+		strip=strip and not Map.buildable(p)
+		limit=maxf(limit,v.x)
+	_check(flat and absf(limit-Terrain.Service.MAT.end.x)<.03,"Low runout follows the Gliders' final approach")
+	_check(strip and Map.reason(Terrain.Service.MAT.get_center())=="Glider strip","The complete landing mat is reserved")
+	var bay:=Terrain.Service.new()
+	bay._van(Terrain.Service.METER_BAY)
+	var gaps:=[INF,INF]
+	for v in bay.verts:
+		if v.y<.01 or v.y>.023:continue
+		var side:=int(v.x>Terrain.Service.METER_BAY.x)
+		gaps[side]=minf(gaps[side],Map.distance_to_road(Vector2(v.x,v.z)))
+	_check(gaps.max()<.83,"Both ends of the meter apron tuck under the asphalt")
+	var shade:=preload("res://src/pass_works.gd").new()
+	shade._motor_shade()
+	var anchors:={}
+	var tip:=-INF
+	for p in shade.verts:
+		if p.y<1.285 and p.distance_to(Vector3(.62,1.24,-.319))<.41:
+			anchors[p.x>.62]=true
+		tip=maxf(tip,p.x+p.y*1.70)
+	_check(anchors.size()==2 and tip>3.85,"Intake louvres clip to both sides and shade the round motor")
+
 func _run():
 	quit(1)
 	_ridge(false)
@@ -64,6 +110,7 @@ func _run():
 			clear=false
 	_check(clear,"No raised hardware in the eastbound or southbound lanes at the box junction")
 	_check(finite,"Baked surface has no invalid coordinates")
+	_pass_grid(vertices)
 	var east:Vector2=Terrain.Service.MAIN[1][-1]
 	var west:Vector2=Terrain.Service.MAIN[2][0]
 	for box_at:Vector2 in [east,west]:

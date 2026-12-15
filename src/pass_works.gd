@@ -400,7 +400,27 @@ func waterworks(root:Node3D,kind:String,x:float):
 		_isolator()
 		if x<6.0:
 			_tanks(x>0.)
+		else:
+			_motor_shade()
 	_part(root,"Plumbing")
+
+# The exposed east intake has no sand filters to shelter its motor.
+# A louvred cover clips to its collar and keeps air moving under the lid.
+func _motor_shade():
+	var centre:=Vector3(.63,1.64,-.319)
+	for s:float in [-1.,1.]:
+		var edge:=centre+X*s*.485
+		var shoe:=edge-Y*.405
+		beam(shoe-X*s*.102,shoe,.094,.043,IRON)
+		beam(shoe,edge,.048,.048,IRON)
+		for side:float in [-1.,1.]:
+			beam(edge-Y*.273,edge+Z*side*.306,.033,.044,OXIDE)
+		beam(edge-Z*.477,edge+Z*.484,.067,.071,IRON)
+	for j in 5:
+		var blade:=centre+Z*(j-2)*.212+Y*.059
+		var up:=Y*.038-Z*.086
+		quad(blade-X*.567+up,blade+X*.567+up,blade+X*.567-up,blade-X*.567-up,STEEL.darkened(.081*j) if j!=2 else PATINA)
+		beam(blade-X*.567-up,blade+X*.567-up,.028,.031,RUST)
 
 func _tanks(filters:bool):
 	var gap:=1.22 if filters else 1.54

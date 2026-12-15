@@ -45,7 +45,10 @@ func _survey():
 		for z in range(-46,47):
 			if map.buildable(Vector2(x,z)*.25):
 				area+=.0625
-	check(area>192.8125*1.5 and area<192.8125*2,"Buildable area on the quarter-metre grid")
+	# Reserving the Glider threshold + .92 m for scaffold feet takes the
+	# quarter-grid survey from 292.6875 to 289.125 m², 0.09375 m² under
+	# the old 1.5× target. All 18 authored placements remain mandatory.
+	check(area>=289.125 and area<192.8125*2,"Buildable area on the quarter-metre grid")
 	check(map.sites.all(func(p):return map.buildable(p)),"All surveyed placements legal")
 	check(map.road[map.Pass.CROSSING.x]==map.road[map.Pass.CROSSING.y] and map.road[map.Pass.CROSSING.x]==Vector2.ZERO,"Both visits cross the same plate")
 	check(map.valve(Vector2.ZERO)>=0,"Crossing is a charged spill site")

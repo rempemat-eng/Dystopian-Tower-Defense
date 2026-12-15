@@ -55,6 +55,8 @@ const RAILS := [
 ]
 const HARD := [Rect2(-24.13,-5.03,1.49,1.01),Rect2(-4.06,6.72,1.34,2.53),
 	Rect2(-6.55,-6.04,2.72,1.21),Rect2(15.16,-12.03,1.73,.83)]
+# The Glider runout starts inside the airfield's existing reserve.
+const MAT:=Rect2(-26.75,9.92,3.497,1.24)
 static var shore := PackedVector2Array()
 
 static func near(p:Vector2,points:Array,space:float)->bool:
@@ -71,6 +73,7 @@ static func reserve(p:Vector2, lake:Vector2)->String:
 		for i in shore.size():
 			if rel.distance_squared_to(Geometry2D.get_closest_point_to_segment(rel,shore[i-1],shore[i]))<1.21:return "Reservoir bank"
 	if absf(p.x)+absf(p.y)<4.95:return "Keep the crossing in sight"
+	if MAT.grow(.92).has_point(p):return "Glider strip"
 	if near(p,WASH,1.16):return "Flash flood channel"
 	for path in TRAILS:
 		if near(p,path,1.2):return "Crew access"
@@ -117,9 +120,10 @@ func paint(ground):
 	roof(hut-Z*.52+Y*1.154,Z*1.083-Y*.179,1.496,[ZINC,PATINA,CAST,RUST])
 	# Keep service paths open. Only the workshop and boiler yard need fencing.
 	for rail in RAILS:fence(_p(rail[0]),_p(rail[1]),rail[2])
+	_power(m)
 	# A parked meter van shows the width of the off-road lay-by.
 	_van(METER_BAY)
-	_power(m)
+	_landing(m)
 	box(hut+X*.64+Y*.4,Vector3(.161,.289,.224),PATINA)
 	pipe(hut+X*.687+Y*.39,hut+X*.687-Y*.046,.032,TAR,5)
 	for color:Color in colors:ground.b.colors.append(color.srgb_to_linear())
@@ -129,10 +133,73 @@ func paint(ground):
 static func _p(v:Vector2,y:=0.)->Vector3:
 	return Vector3(v.x,y,v.y)
 
+# The steel chevrons at the end of the Glider run mark a landing, not
+# a roadside sign. Carry the hardpack up to the actual stopping deck.
+func _landing(m):
+	var end:=_p(m.sky.back())
+	var along:=end.direction_to(_p(m.sky[-4]))
+	var side:=along.cross(Y)
+	var toe:=end+along*1.67
+	var threshold:=toe+along*MAT.size.x
+	var previous:Array=[]
+	for i in 25:
+		var axis:=toe.lerp(threshold,i/24.)
+		var row:=[]
+		for offset:float in [-.842,-.573,.574,.833]:
+			var lip:=absf(offset)>.63
+			row.append(axis+side*(offset+_j(.088 if lip else .022))+Y*(-.057 if lip else .002))
+		if previous:
+			for j in 3:
+				var tint:=Color("635447") if j==1 else Color("896a4e")
+				quad(previous[j],row[j],row[j+1],previous[j+1],tint.darkened(_j(.058)))
+		previous=row
+	# A bevel at the shoe, two worn margins and piano keys at touchdown.
+	quad(toe-side*.58+Y*.068,toe+along*.33-side*.58,toe+along*.33+side*.58,toe+side*.58+Y*.068,CAST)
+	for sign_:float in [-1.,1.]:
+		var rail:=side*.493*sign_+Y*.009
+		line(toe+along*.313+rail,threshold+rail,.041,LINEN.darkened(.187))
+		for i in 2:
+			var key:=threshold+side*(.082+i*.159)*sign_+Y*.009
+			line(key,key-along*.473,.107,LINEN.darkened(.14))
+	# A Glider in plan, nose pointing to the chevrons, just beyond the ramp.
+	var wing:=toe+along*1.261+Y*.011
+	for s:float in [-1.,1.]:
+		var tip:=wing+along*.216+side*.412*s
+		quad(wing-along*.079,tip,tip+along*.055,wing+along*.102,LINEN)
+	line(wing-along*.142,wing+along*.408,.067,LINEN)
+	line(wing+along*.37-side*.138,wing+along*.37+side*.138,.084,LINEN)
+	for i in 2:
+		var skid:=toe+along*(1.906+i*.568)+Y*.011
+		line(skid,skid+along*.354,.045,LINEN.darkened(.22))
+
 const METER_BAY:=Vector3(16.036,0,-11.982)
 func _van(at:Vector3):
 	const Pool=preload("res://src/yard_trucks.gd")
-	# The shoulder runner passes on the south side of the pull-out.
+	# A two-ended gravel apron. The van faces the downhill exit. Keep both
+	# mouths under the asphalt and grade the inner edge into the hillside.
+	var left:=Vector3(13.28,0.,-10.263)
+	var right:=Vector3(18.857,0.,-10.668)
+	var previous:Array=[]
+	for i in 33:
+		var t:=i/32.
+		var u:=2.*t-1.
+		var centre:=left.lerp(right,t)
+		centre.z=lerpf(at.z,centre.z,u*u*absf(u))
+		var row:=[]
+		for offset:float in [-.761,-.462,.477,.737]:
+			var lip:=absf(offset)>.58
+			row.append(centre+Z*(offset+_j(.065 if lip else .019))+Y*(-.052 if lip else .013))
+		if previous:
+			for j in 3:
+				var tint:=Color("635042") if j==1 else Color("7b6047")
+				quad(previous[j],row[j],row[j+1],previous[j+1],tint.darkened(_j(.074)))
+			if absf(u)>.34:
+				for sign_:float in [-1.,1.]:
+					var a:Vector3=previous[1].lerp(previous[2],.5+.251*sign_)+Y*.009
+					var b:Vector3=row[1].lerp(row[2],.5+.251*sign_)+Y*.009
+					line(a,b,.074+_j(.013),CAST)
+		previous=row
+	at+=Y*.013
 	block(at-Y*.026,Vector3(1.927,.064,.938),.086,CAST)
 	for side:float in [-1.,1.]:
 		var limit:=at+X*.82*side+Y*.009

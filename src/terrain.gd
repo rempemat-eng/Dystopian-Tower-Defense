@@ -165,11 +165,6 @@ func _road(route:Array,first:int,last:int):
 					var u := Vector2(q.x,q.z)
 					_debris(u,rng.randf_range(.049,.127),rng.randi_range(3,9))
 					if rng.randf()<.36 and Map.distance_to_road(u)>1.37: _brush(u,rng.randf_range(.091,.19))
-			if 405<i and i<421 and i%4==0:
-				var base := p+n*1.56
-				var yaw := atan2(-d.z,d.x)
-				b.box(base+UP*.13,Vector3(.109,.35,.109),c("574a40"),yaw)
-				b.box(base+UP*.28,Vector3(.42,.109,.11),c("cda15d") if i%2 else c("483d34"),yaw+.04)
 		previous = section
 		old = p
 		old_n = n
@@ -546,22 +541,6 @@ func _rust(x:float,z:float,r:float,h:float,count:int,side:int):
 func _wear():
 	preload("res://src/asphalt.gd").new().lay(b,Map.road,.038,c("876548"),c("a38a63"),418,
 		[32,72,112,146,177,218,278,321])
-	# Two short culverts over the dry wash. Posts sit clear of riders.
-	for distance in [Map.distances[60],Map.distances[622]]:
-		var first:=Map.distances.bsearch(distance-.91)
-		var last:=Map.distances.bsearch(distance+.83)
-		for side in [-1.,1.]:
-			var prev:=Vector3.ZERO
-			for i in range(first,last+1):
-				var axis:=at(Map.road[i-1].direction_to(Map.road[i+1]),0)
-				var q:Vector3=at(Map.road[i],0.)+axis.cross(UP)*side*1.52
-				if i>first:
-					b.beam(prev+UP*.08,q+UP*.08,.177,.274,c("756553"))
-					b.beam(prev+UP*.35,q+UP*.35,.071,.082,c("bb8541"))
-				if i==first or i==last or i==(first+last)/2:
-					b.box(q+UP*.19,Vector3(.113,.418,.113),c("45372d"))
-					b.box(q+UP*.354,Vector3(.137,.081,.137),c("d8bc7d"))
-				prev=q
 
 func _footings():
 	# Soil crushed beneath each foundation fades out into the existing
