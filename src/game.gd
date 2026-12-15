@@ -1,5 +1,6 @@
 extends "res://src/combat.gd"
 ## Convoy simulation. Movement, transactions and combat all share a fixed 60 Hz clock.
+const Overtime=preload("res://src/overtime.gd")
 const Stock=preload("res://src/shift.gd")
 const Map = preload("res://src/map.gd")
 const FAN_HALF := Fan.HALF
@@ -35,6 +36,9 @@ var convoy:Dictionary
 const MODES=["Relief","Standard","Drought"]
 var sightings:={}
 var challenge:=false
+var overtime:=false
+var _ticket:={}
+var _ticket_wave:=0
 var restriction:=""
 var stop:=0
 var mode:=1
@@ -48,6 +52,7 @@ const LEAK_NAMES := {
 var repairs:=0
 const REPAIR_WAVE:=7
 const REPAIR_PRICES:=[80,125,180]
+const RETURN_REPAIR:=240
 var pickups := {"rebuilt":0, "saved": 0, "stolen": 0, "crushed": 0, "discarded": 0}
 var last_leak := ""
 var sold_best := {}
@@ -61,7 +66,7 @@ var charged := true
 var spill := {}
 var remaining: int:
 	get:
-		var formation: String = waves[wave - 1].formation
+		var formation: String = dispatch().formation
 		return enemies.size() + formation.substr(_cursor).replace(" ", "").length()
 
 var _distances: Array[float] = [0.0]
@@ -72,8 +77,9 @@ var _elapsed := 0.0
 var _spawn_in := 0.0
 
 
-func _init(index:=0, difficulty:=1, kit:=0, custom:Dictionary={},trial:=false) -> void:
+func _init(index:=0, difficulty:=1, kit:=0, custom:Dictionary={},trial:=false,overtime_run:bool=false) -> void:
 	challenge=trial
+	overtime=overtime_run and not challenge
 	stop=index
 	mode=difficulty
 	fitting=kit
@@ -109,6 +115,24 @@ func _init(index:=0, difficulty:=1, kit:=0, custom:Dictionary={},trial:=false) -
 	_distances=map.distances
 	rules.setup(self)
 	_place(map.start_site, "repeater")
+
+func inspection()->bool:
+	return wave==waves.size() or (overtime and wave>waves.size() and wave%5==0)
+
+func dispatch()->Dictionary:
+	if wave<=waves.size():return waves[wave-1]
+	if not overtime:return {}
+	if wave!=_ticket_wave:
+		_ticket=Overtime.make(self,wave)
+		_ticket_wave=wave
+	return _ticket
+
+func stand_down()->bool:
+	if not overtime or phase!="build" or wave<=1 or water<=0:return false
+	pickups.discarded+=wrecks.size()
+	wrecks.clear()
+	phase="won"
+	return true
 
 func set_loadout(keys:Array,portable:=false)->bool:
 	# The mounted watch at the gate comes with the road. A signed-out
@@ -215,11 +239,16 @@ func starting_water()->int:
 	return 15 if mode==2 else 20
 
 func repair_limit()->int:
-	return 1 if fitting==5 else REPAIR_PRICES.size()
+	if fitting==5:return 1
+	# A seal comes back with the receipt for each completed inspection
+	# after the authored ten. The portable repair kit has no depot crew.
+	var spare:=floori(maxi(0,wave-11)/5.) if overtime else 0
+	return REPAIR_PRICES.size()+spare
 
 func repair_cost()->int:
 	if repairs>=repair_limit():return 0
-	return 40 if fitting==5 else REPAIR_PRICES[repairs]
+	if fitting==5:return 40
+	return REPAIR_PRICES[repairs] if repairs<REPAIR_PRICES.size() else RETURN_REPAIR
 
 func can_repair()->bool:
 	return _active() and water>0 and wave>=REPAIR_WAVE and water<starting_water() and repair_cost()>0 and scrap>=repair_cost()
@@ -266,8 +295,8 @@ func set_priority(id: int, choice: String) -> bool:
 
 
 func preview_train() -> String:
-	if mode!=0 or wave>waves.size():return ""
-	return waves[wave-1].formation.substr(_cursor).strip_edges().get_slice(" ",0)
+	if mode!=0 or (not overtime and wave>waves.size()):return ""
+	return dispatch().formation.substr(_cursor).strip_edges().get_slice(" ",0)
 
 func spill_radius(valve:bool) -> float:
 	return (VALVE_RADIUS if valve else SPILL_RADIUS)*(1.5 if fitting==1 else 1.)
@@ -517,7 +546,8 @@ static func _gap(a: Dictionary, b: Dictionary) -> float:
 
 
 func _spawn() -> void:
-	var config: Dictionary = waves[wave - 1]
+	if overtime and wave>waves.size() and enemies.size()>=Overtime.LIMIT:return
+	var config: Dictionary = dispatch()
 	var formation: String = config.formation
 	if _cursor == formation.length():
 		return
@@ -770,7 +800,7 @@ func _departures():
 			wrecks.erase(w)
 			pickups.stolen += 1
 			_signal("theft",w,w.value)
-		if wave == waves.size():
+		if not overtime and wave == waves.size():
 			final_leaks += 1
 		rules.leak(self, escaped)
 		rules.remove(self, escaped)
@@ -804,7 +834,7 @@ func _kill(enemy: Dictionary) -> void:
 func _finish_wave() -> void:
 	# Between trains the player may still click loose wrecks. Terminal
 	# states never sell them, even if a stale tow is still attached.
-	if not water or wave == waves.size():
+	if not water or (not overtime and wave == waves.size()):
 		pickups.discarded += wrecks.size()
 		wrecks.clear()
 	else:
@@ -821,7 +851,7 @@ func _finish_wave() -> void:
 	_elapsed = 0.0
 	if not water:
 		phase = "lost"
-	elif wave == waves.size():
+	elif not overtime and wave == waves.size():
 		phase = "lost" if restriction=="manual" and pickups.saved<map.equipment.quota else "won"
 	else:
 		phase = "build"
@@ -848,7 +878,7 @@ func step(dt: float) -> void:
 		for tower in towers: _shoot(tower)
 		if wrecks: _reel()
 		if sweep and wrecks:_sweep()
-		if enemies.is_empty() and _cursor == waves[wave-1].formation.length():
+		if enemies.is_empty() and _cursor == dispatch().formation.length():
 			_finish_wave()
 
 
@@ -907,7 +937,7 @@ func run_summary() -> Dictionary:
 	for tower in towers:
 		best = _leading_tower(best, tower)
 	var stars := 0
-	if phase == "won" and not challenge:
+	if phase == "won" and not challenge and not overtime:
 		stars = 1 + int(water >= map.star_water) + int(challenge_met())
 	return {
 		"stars": stars, "rebuilt":pickups.rebuilt, "saved": pickups.saved, "stolen": pickups.stolen, "crushed": pickups.crushed,
@@ -916,7 +946,7 @@ func run_summary() -> Dictionary:
 
 
 func challenge_met() -> bool:
-	return rules.challenge_met(self)
+	return not overtime and rules.challenge_met(self)
 
 
 # Compatibility API for the existing fan controls, guide and test harness.

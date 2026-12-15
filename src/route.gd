@@ -667,9 +667,9 @@ func _route():
 	h._stud(283,60)
 	h._space(Vector2(1261,17),z)
 	if h.app.has_save:
-		var short_name:String=["PASS","CUT","SALT","WORKS"][h.app.profile.checkpoint.stop]
+		var resume:String="CONTINUE   /   "+h.continue_label()
 		h._key("continue",Rect2(600,17,218,50),h.BASE)
-		h.label(600,49,"CONTINUE   /   %s   W%02d"%[short_name,h.app.save_wave],18,h.GOLD,218,h.heavy)
+		h.label(600,49,resume,h.fit_size(resume,h.heavy,18,204),h.GOLD,218,h.heavy)
 	h._key("catalog",Rect2(826,17,170,50),h.BASE)
 	h._sign(Vector2(849,41),"help",h.IVORY)
 	h.label(871,49,"FIELD GUIDE",18,h.CHALK,-1,h.heavy)
@@ -755,12 +755,18 @@ func _footer():
 		h._stud(x,y+187)
 	h.label(40,y+42,STOPS[stop],26,h.PAPER,-1,h.heavy)
 	h.label(a-66,y+41,"%02d"%(stop+1),24,h.AQUA,47,h.heavy)
-	h.label(40,y+67,"10 WAVES     /     %d WATER     /     160 SCRAP"%(15 if mode==2 else 20),17,h.SUB)
 	var site:Dictionary=Map.MAPS[stop].definition()
 	var available:bool=h.app.profile.can_challenge(stop)
 	var challenge:bool=available and h.app.challenge
-	var restriction:String=CHALLENGES[site.id]
-	if challenge:
+	var overtime:bool=available and h.app.overtime
+	var length:="ENDLESS" if overtime else "10 WAVES"
+	h.label(40,y+67,"%s     /     %d WATER     /     160 SCRAP"%[length,15 if mode==2 else 20],17,h.SUB)
+	if overtime:
+		h.label(40,y+102,"OVERTIME    /    NO STARS",19,h.AQUA,-1,h.heavy)
+		h.label(40,y+129,"Hold ten waves, then an inspection",17,h.CHALK,-1,h.book)
+		h.label(40,y+150,"every fifth wave. Pause to stand",17,h.CHALK,-1,h.book)
+		h.label(40,y+171,"down between waves.",17,h.CHALK,-1,h.book)
+	elif challenge:
 		var wins:int=h.app.profile.challenge_wins(stop)
 		_flag(Vector2(40,y+97),h.AQUA)
 		h.label(62,y+102,"CHALLENGE  /  %d WIN%s"%[wins,"" if wins==1 else "S"],19,h.AQUA,-1,h.heavy)
@@ -773,7 +779,7 @@ func _footer():
 			h.label(74,y+101+i*33,goals[i],20,h.CHALK,-1,h.book)
 	var width:=b-a-40
 	h.label(a+20,y+34,"DIFFICULTY",18,h.IVORY,-1,h.heavy)
-	var record:=_hardest(h.app.profile.best_for(stop),h.app.profile.prior_best(stop))
+	var record:="BEST COMPLETED WAVE    /    EACH MODE" if overtime else _hardest(h.app.profile.best_for(stop),h.app.profile.prior_best(stop))
 	if record!="":
 		var measure:float=h.font.get_string_size(record,HORIZONTAL_ALIGNMENT_LEFT,-1,16).x
 		h.label(b-20-measure,y+34,record,16,h.SUB)
@@ -790,11 +796,25 @@ func _footer():
 			rule=rule.replace("53%",opening+"%")
 		if i==1 and h.app.fitting==3:rule=rule.replace("1 water","2 water")
 		if i==2:rule=site.equipment.get("hard_rule",rule)
-		h.label(r.position.x+118,r.position.y+27,rule,17,text,-1,h.book)
+		if overtime:
+			var score:int=h.app.profile.overtime_best(stop,i)
+			var stamp:="W%02d"%score if score else "—"
+			var slot:=maxf(54.,h.heavy.get_string_size(stamp,HORIZONTAL_ALIGNMENT_LEFT,-1,16).x+18.)
+			h.slab(Rect2(r.end.x-slot-6,r.position.y+6,slot,29),h.STAMP if active else h.WELL,3)
+			h.label(r.end.x-slot-6,r.position.y+26,stamp,16,h.AQUA if active else h.IVORY,slot,h.heavy)
+			h.label(r.position.x+104,r.position.y+27,rule,h.fit_size(rule,h.book,17,width-slot-119),text,-1,h.book)
+		else:h.label(r.position.x+118,r.position.y+27,rule,17,text,-1,h.book)
 	var span:=w-b-48
 	var x:=b+21
-	_challenge(Rect2(x,y+14,span,53),available,challenge,restriction)
 	var half:=floorf((span-6.)*.5)
+	if available:
+		_variant(Rect2(x,y+14,half,53),"challenge",challenge,CHALLENGES[site.id])
+		_variant(Rect2(x+half+6,y+14,half,53),"overtime",overtime,"Endless shift")
+	else:
+		h._enamel(Rect2(x,y+14,span,53),h.WELL)
+		_lock(Vector2(x+25,y+41))
+		h.label(x+49,y+37,"CHALLENGE   /   OVERTIME",17,h.SUB,-1,h.heavy)
+		h.label(x+49,y+56,"Clear this stop to unlock",17,h.SUB,-1,h.book)
 	h._key("shop",Rect2(x,y+75,half,52),h.IRON)
 	h.label(x,y+97,"WORKSHOP",18,h.CHALK,half,h.heavy)
 	h.label(x,y+116,FITS[h.app.fitting],15,h.IVORY,half)
@@ -803,7 +823,7 @@ func _footer():
 	var shift:Array=h.app.profile.shift(stop)
 	h.label(x+half+6,y+116,"%d ON DUTY"%shift.size() if h.app.game.Stock.relief(shift) else "NO AIR COVER",15,h.IVORY if h.app.game.Stock.relief(shift) else h.GOLD,half)
 	h._key("depart",Rect2(x,y+136,span,52),h.AQUA)
-	h.label(x,y+160,"START CHALLENGE" if challenge else "START RUN",21,h.STAMP,span-21,h.heavy)
+	h.label(x,y+160,"START OVERTIME" if overtime else ("START CHALLENGE" if challenge else "START RUN"),21,h.STAMP,span-21,h.heavy)
 	h.label(x,y+179,"SPACE   /   ENTER",15,h.STAMP,span-21,h.font)
 	h._sign(Vector2(w-54,y+162),"arrow",h.STAMP)
 
@@ -812,22 +832,19 @@ func _flag(p:Vector2,paint:Color):
 	h.draw_colored_polygon([p+Vector2(-6,-11),p+Vector2(13,-11),p+Vector2(8,-4),
 		p+Vector2(13,3),p+Vector2(-6,3)],paint)
 
-func _challenge(r:Rect2,available:bool,active:bool,rule:String):
+func _variant(r:Rect2,key:String,active:bool,rule:String):
+	h._key(key,r,h.IRON,active)
 	var x:=r.position.x
 	var y:=r.position.y
-	if not available:
-		h._enamel(r,h.WELL)
-		_lock(Vector2(x+28,y+27))
-		h.label(x+57,y+23,"CHALLENGE",19,h.SUB,-1,h.heavy)
-		h.label(x+57,y+42,"Clear this stop to unlock",17,h.SUB,-1,h.book)
-		return
-	h._key("challenge",r,h.IRON,active)
+	var width:=r.size.x
 	var paint:Color=h.STAMP if active else h.CHALK
-	_flag(Vector2(x+28,y+26),h.STAMP if active else h.AQUA)
-	h.label(x+57,y+23,"CHALLENGE",19,paint,-1,h.heavy)
-	h.label(x+57,y+42,rule,17,paint,-1,h.book)
-	h.slab(Rect2(r.end.x-57,y+8,44,20),h.STAMP if active else h.WELL)
-	h.label(r.end.x-57,y+24,"ON" if active else "OFF",15,h.GOLD if active else h.PAPER,44,h.heavy)
+	var detail:Color=h.STAMP if active else h.IVORY
+	h.label(x,y+22,key.to_upper(),18,paint,width,h.heavy)
+	var note:="ON    /    Clear" if active else rule
+	h.label(x,y+41,note,h.fit_size(note,h.font,15,width-10),detail,width)
+	if active:
+		h.box(x+5,y+9,3,35,h.STAMP)
+		h.box(r.end.x-8,y+9,3,35,h.STAMP)
 
 func _spanner(p:Vector2):
 	var d:=Vector2(11,-11)

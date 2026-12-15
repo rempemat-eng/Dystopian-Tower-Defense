@@ -3,7 +3,7 @@ const Game = preload("res://src/game.gd")
 const Map = preload("res://src/map.gd")
 const Profile=preload("res://src/profile.gd")
 const SCALES:=[90,100,115]
-var profile_path:="user://profile.json"
+var profile_path:=Profile.PATH
 var profile:Profile
 var prefs:Dictionary
 var record:Dictionary
@@ -20,6 +20,7 @@ var game := Game.new()
 var stop:=0
 var mode:=1
 var challenge:=false
+var overtime:=false
 var fitting:=0
 var crew_slot:=0
 var launch_setup:=[0,1,0]
@@ -122,7 +123,7 @@ const SHOT_LIFE = {"repeater":.14,"comb":.22,"mortar":.42,"winch":.32,"sight":.1
 	"pitch":.37,"flak":.29,"rack":.32,"watch":.36,"standpipe":.38}
 
 func _ready():
-	profile=Profile.new(profile_path)
+	profile=Profile.new(profile_path,Profile.ORIGINAL if profile_path==Profile.PATH else "")
 	stop=profile.stop
 	mode=profile.mode
 	fitting=profile.fitting
@@ -254,7 +255,12 @@ func new_run(resume:=false,setup:=[0,1,0]):
 		rigs.render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE
 	cancel()
 	dragging = false
-	game = profile.restore() if resume else Game.new(setup[0],setup[1],setup[2],{},setup.size()>3 and setup[3])
+	if resume:
+		game=profile.restore()
+	else:
+		var trial:bool=setup.size()>3 and setup[3]
+		var extended:bool=setup.size()>5 and setup[5] and not trial and profile.can_challenge(setup[0])
+		game=Game.new(setup[0],setup[1],setup[2],{},trial,extended)
 	if game==null:
 		game=Game.new()
 		note("The checkpoint could not be restored","error")
@@ -286,6 +292,17 @@ func transaction(kind:String,t:Dictionary,value:int):
 func earned() -> int:
 	var d := game.ledger
 	return d.bounty+d.salvage+d.tags+d.waves
+
+func _close_shift():
+	modal=game.phase
+	tutor.close()
+	if not profile.finish(game):push_warning("Could not save the result")
+	record=profile.record_for(game.stop)
+	sound.play(modal)
+	if game.phase=="won" and game.map.equipment.get("outfall",false) and not (game.challenge or game.overtime):
+		profile.seen_ending=true
+		profile.save()
+		show_ending()
 
 func _process(delta):
 	# Real presentation intervals only. No speed multiplier, artificial test
@@ -339,15 +356,7 @@ func _process(delta):
 				if game.wave==2:
 					tutor.begin()
 			else:
-				modal = game.phase
-				tutor.close()
-				if not profile.finish(game): push_warning("Could not save the result")
-				record=profile.record_for(game.stop)
-				sound.play(modal)
-				if game.phase=="won" and game.map.equipment.get("outfall",false) and not game.challenge:
-					profile.seen_ending=true
-					profile.save()
-					show_ending()
+				_close_shift()
 		rigs.sync(game,clock)
 		if rigs.scenery and rigs.scenery.has_method("hoist"):
 			var at:=Vector2.ZERO
@@ -462,11 +471,13 @@ func _route_control(key:String) -> bool:
 			mode=game.mode
 			fitting=game.fitting
 			challenge=game.challenge
+			overtime=game.overtime
 			show_title()
 			_remember_route()
 		if modal in ["lost","won"]:
 			challenge=false
-			stop=mini(game.stop+int(modal=="won"),Map.MAPS.size()-1)
+			overtime=game.overtime
+			stop=mini(game.stop+int(modal=="won" and not game.overtime),Map.MAPS.size()-1)
 			mode=game.mode
 			fitting=game.fitting
 			show_title()
@@ -476,11 +487,17 @@ func _route_control(key:String) -> bool:
 		match key:
 			"resume","menu":modal="menu"
 			_ when key.begins_with("stop") and key.substr(4).is_valid_int() and int(key.substr(4)) in range(Map.MAPS.size()):
-				if stop!=int(key.substr(4)):challenge=false
+				if stop!=int(key.substr(4)):
+					challenge=false
+					overtime=false
 				stop=int(key.substr(4))
 			"challenge" when profile.can_challenge(stop):
 				challenge=not challenge
+				overtime=false
 				if fitting_blocked(fitting):fitting=0
+			"overtime" when profile.can_challenge(stop):
+				overtime=not overtime
+				challenge=false
 			"mode0","mode1","mode2":mode=int(key.right(1))
 			"shop":modal="shop"
 			"staff":
@@ -541,6 +558,11 @@ func action(key:String):
 		return
 	if modal!="":
 		if _route_control(key):return
+		if key=="stand_down" and modal=="pause":
+			if game.overtime and game.phase=="build" and game.wave>1 and game.stand_down():
+				cancel()
+				_close_shift()
+			return
 		if key=="resume" and modal in ["confirm","help","settings"]:
 			modal=return_to
 		elif key=="resume" and modal in ["pause","ledger"]:
@@ -553,12 +575,12 @@ func action(key:String):
 			return
 		elif (key=="play" and modal=="menu") or (key=="restart" and modal in ["pause","lost","won"]) or (key=="depart" and modal=="route"):
 			launch_setup=[0,1,0]
-			if key=="restart":launch_setup=[game.stop,game.mode,game.fitting,game.challenge,game.loadout.duplicate()]
+			if key=="restart":launch_setup=[game.stop,game.mode,game.fitting,game.challenge,game.loadout.duplicate(),game.overtime]
 			if key=="depart":
-				if stop>=Map.MAPS.size() or not profile.can_fit(fitting) or (challenge and not profile.can_challenge(stop)):
+				if stop>=Map.MAPS.size() or not profile.can_fit(fitting) or (challenge and overtime) or ((challenge or overtime) and not profile.can_challenge(stop)):
 					sound.play("error")
 					return
-				launch_setup=[stop,mode,fitting,challenge]
+				launch_setup=[stop,mode,fitting,challenge,profile.shift(stop),overtime]
 			if has_save:
 				return_to=modal
 				preview_game=profile.restore()

@@ -33,7 +33,7 @@ func first_site(map:Map) -> Vector2:
 	return map.sites[FIRST_SITE[map.id]]
 
 func begin():
-	if app.game.challenge or practicing() or app.profile.lesson_complete(app.game.stop):return
+	if app.game.challenge or app.game.overtime or practicing() or app.profile.lesson_complete(app.game.stop):return
 	if app.game.wave==1:
 		step="place" if app.game.towers.size()==1 else "launch"
 	elif app.game.wave==2:
@@ -50,7 +50,7 @@ func placed():
 
 func launched():
 	step=""
-	if app.game.challenge or app.game.map.id!="deadwater" or app.profile.lesson_complete(app.game.stop) or app.game.wave!=2:return
+	if app.game.challenge or app.game.overtime or app.game.map.id!="deadwater" or app.profile.lesson_complete(app.game.stop) or app.game.wave!=2:return
 	live=app.game
 	var g:=Game.new(0,live.mode,live.fitting)
 	g.loadout=live.loadout.duplicate()

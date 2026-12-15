@@ -1,0 +1,80 @@
+stop,plan,crews,expected,from,inspection,leaks,machine,name,peak,phase,resolved,scale,scrap,seconds,speed,spills,start_crews,water,wave
+Deadwater Pass,Glass,2,25,20,False,{},,First shift,6,build,25,0.75,105,51.5,1,0,2,20,1
+Deadwater Pass,Glass,2,31,20,False,{},,Water carriers,9,build,31,0.91,146,61.5,1,0,2,20,2
+Deadwater Pass,Glass,2,37,20,False,{},,Hook and haul,9,build,37,1.23,216,62.0,1,0,2,20,3
+Deadwater Pass,Glass,2,42,20,False,"{""kite"": 1}",,Crosswinds,9,build,42,1.58,235,74.0,1,0,2,19,4
+Deadwater Pass,Glass,3,45,19,False,{},,Loose ground,11,build,45,2.16,208,66.0,1,1,3,18,5
+Deadwater Pass,Glass,3,56,18,False,{},,Shoulder run,11,build,56,2.97,196,79.0,1,2,3,17,6
+Deadwater Pass,Glass,5,55,17,False,{},,Tailback,18,build,55,5.66,62,78.0,1,3,4,16,7
+Deadwater Pass,Glass,5,58,16,False,{},,Breaker yard,22,build,58,8.17,55,94.5,1,4,5,15,8
+Deadwater Pass,Glass,6,58,15,False,"{""bike"": 1}",,Dust ceiling,23,build,58,12.08,39,101.5,1,5,5,13,9
+Deadwater Pass,Glass,7,63,13,True,{},boss,The toll road,25,build,63,8.58,41,103.75,1,6,6,14,10
+Deadwater Pass,Glass,7,46,14,False,{},,Back through,22,build,46,9.695,63,79.75,2,7,7,13,11
+Deadwater Pass,Glass,8,47,13,False,{},,Wash patrol,22,build,47,10.528,132,87.5,2,8,7,12,12
+Deadwater Pass,Glass,8,47,12,False,{},,Cable run,27,build,47,11.566,116,88.25,2,9,8,11,13
+Deadwater Pass,Glass,9,50,11,False,{},,Ridge relay,29,build,50,12.81,154,89.75,2,10,9,10,14
+Deadwater Pass,Glass,10,56,10,True,"{""crawler"": 1}",boss,Toll docket,22,build,56,14.26,134,105.0,2,11,9,6,15
+Deadwater Pass,Glass,11,47,6,False,{},,Wash patrol,22,build,47,15.916,101,78.5,2,12,10,5,16
+Deadwater Pass,Glass,11,47,5,False,{},,Cable run,25,build,47,17.778,84,92.0,2,12,11,5,17
+Deadwater Pass,Glass,12,50,5,False,"{""kite"": 1}",,Ridge relay,24,build,50,19.846,154,94.0,2,12,12,4,18
+Deadwater Pass,Glass,12,46,4,False,{},,Back through,22,build,46,22.119,247,97.0,2,12,12,4,19
+Deadwater Pass,Glass,12,56,4,True,"{""bike"": 1, ""kite"": 2, ""scrapper"": 1}",boss,Toll docket,36,lost,35,24.599,199,76.75,2,13,12,0,20
+Limekiln Cut,Prism,1,25,20,False,{},,Gate check,7,build,25,0.69,137,62.5,1,0,1,20,1
+Limekiln Cut,Prism,2,29,20,False,{},,White load,11,build,29,0.89,183,67.75,1,0,2,20,2
+Limekiln Cut,Prism,2,36,20,False,{},,Sling shift,9,build,36,1.21,242,64.25,1,0,2,20,3
+Limekiln Cut,Prism,2,43,20,False,{},,High wire,9,build,43,1.77,167,72.0,1,0,2,20,4
+Limekiln Cut,Prism,2,55,20,False,{},,Runaway grade,10,build,55,2.49,236,79.75,1,1,2,19,5
+Limekiln Cut,Prism,3,53,19,False,"{""crawler"": 2}",,Under the belt,21,build,53,3.25,308,88.5,1,2,3,12,6
+Limekiln Cut,Prism,4,56,12,False,{},,Scale queue,20,build,56,4.42,66,84.5,1,3,3,11,7
+Limekiln Cut,Prism,4,60,11,False,{},,Blind siding,22,build,60,5.78,136,88.25,1,4,4,10,8
+Limekiln Cut,Prism,5,61,10,False,{},,Night freight,23,build,61,7.69,147,84.25,1,5,5,9,9
+Limekiln Cut,Prism,5,63,9,True,{},Kiln rake,Last firing,21,build,63,8.84,126,96.0,1,6,5,10,10
+Limekiln Cut,Prism,6,44,10,False,{},,Dust pairs,16,build,44,9.989,130,84.25,2,7,6,9,11
+Limekiln Cut,Prism,7,48,9,False,{},,Rail siding,21,build,48,10.847,92,76.5,2,8,6,8,12
+Limekiln Cut,Prism,7,48,8,False,"{""crawler"": 1}",,Scale test,21,build,48,11.916,58,90.5,2,9,7,4,13
+Limekiln Cut,Prism,8,49,4,False,{},,Stack lift,20,build,49,13.198,69,81.25,2,9,7,4,14
+Limekiln Cut,Prism,9,56,4,True,{},Kiln rake,Kiln purge,21,build,56,14.692,104,98.0,2,10,8,3,15
+Limekiln Cut,Prism,9,48,3,False,{},,Rail siding,24,build,48,16.398,197,83.5,2,10,9,3,16
+Limekiln Cut,Prism,10,48,3,False,"{""hauler"": 1}",,Scale test,25,lost,48,18.316,71,81.25,2,10,9,0,17
+Salt Exchange,Press,2,22,20,False,{},,Third axle,3,build,22,0.47,87,62.25,1,0,2,20,1
+Salt Exchange,Press,2,29,20,False,{},,Backhaul,5,build,29,0.75,173,65.5,1,0,2,20,2
+Salt Exchange,Press,2,36,20,False,{},,Cable rights,5,build,36,1.04,218,68.5,1,0,2,20,3
+Salt Exchange,Press,2,39,20,False,"{""kite"": 4}",,Mirror light,7,build,39,1.51,189,63.75,1,0,2,16,4
+Salt Exchange,Press,2,55,16,False,{},,Outside rail,6,build,55,2.4,263,76.5,1,0,2,16,5
+Salt Exchange,Press,3,48,16,False,{},,Crust break,7,build,48,3.36,286,73.0,1,1,3,15,6
+Salt Exchange,Press,4,51,15,False,{},,Short blocks,9,build,51,4.74,267,72.75,1,2,4,14,7
+Salt Exchange,Press,4,56,14,False,"{""hauler"": 1}",,Sun in the cab,17,build,56,8.14,236,98.5,1,3,4,10,8
+Salt Exchange,Press,5,58,10,False,{},,Empty return,19,build,58,9.65,100,87.0,1,4,5,9,9
+Salt Exchange,Press,6,68,9,True,{},Rail jack,No free track,18,build,68,8.78,75,93.0,1,4,5,11,10
+Salt Exchange,Press,6,46,11,False,{},,Cradle vans,16,build,46,9.921,162,74.75,2,5,6,10,11
+Salt Exchange,Press,7,49,10,False,{},,Gate sprint,18,build,49,10.773,83,75.0,2,6,6,9,12
+Salt Exchange,Press,8,49,9,False,{},,Lift rights,16,build,49,11.835,132,81.75,2,7,7,8,13
+Salt Exchange,Press,8,49,8,False,{},,Rail glare,15,build,49,13.109,97,76.0,2,8,8,7,14
+Salt Exchange,Press,9,56,7,True,{},Rail jack,Weigh ticket,15,build,56,14.592,151,81.5,2,8,8,7,15
+Salt Exchange,Press,10,49,7,False,{},,Gate sprint,15,build,49,16.287,37,71.0,2,9,9,6,16
+Salt Exchange,Press,10,49,6,False,{},,Lift rights,18,build,49,18.192,179,78.5,2,10,10,5,17
+Salt Exchange,Press,11,49,5,False,{},,Rail glare,16,build,49,20.308,55,76.5,2,10,10,5,18
+Salt Exchange,Press,11,46,5,False,{},,Cradle vans,15,build,46,22.635,120,70.5,2,10,11,5,19
+Salt Exchange,Press,11,56,5,True,{},Rail jack,Weigh ticket,21,build,56,25.172,413,94.75,2,11,11,4,20
+Salt Exchange,Press,11,49,4,False,{},,Lift rights,22,build,49,27.92,410,83.25,2,11,11,5,21
+Salt Exchange,Press,11,49,5,False,"{""bike"": 1}",,Rail glare,26,build,49,30.879,350,82.0,2,12,11,4,22
+Salt Exchange,Press,11,46,4,False,"{""kite"": 1}",,Cradle vans,26,build,46,34.049,252,82.75,2,12,11,4,23
+Salt Exchange,Press,11,49,4,False,"{""bike"": 1, ""buggy"": 1, ""kite"": 1}",,Gate sprint,30,lost,25,37.429,326,59.5,2,12,11,0,24
+Low Tide Works,Beacon,1,30,20,False,{},,First sounding,6,build,30,0.73,148,64.0,1,0,1,20,1
+Low Tide Works,Beacon,2,34,20,False,{},,Washed cargo,6,build,34,0.9,204,67.5,1,0,2,20,2
+Low Tide Works,Beacon,2,41,20,False,{},,A line astern,6,build,41,1.28,251,61.0,1,0,2,20,3
+Low Tide Works,Beacon,3,43,20,False,{},,Storm petrels,7,build,43,1.72,311,62.5,1,0,3,20,4
+Low Tide Works,Beacon,3,49,20,False,{},,Silt trap,7,build,49,2.54,217,64.25,1,0,3,20,5
+Low Tide Works,Beacon,3,54,20,False,{},,Dry shoulder,9,build,54,3.95,183,72.5,1,1,3,19,6
+Low Tide Works,Beacon,4,56,19,False,{},,The lock queue,13,build,56,5.5,134,76.25,1,2,3,18,7
+Low Tide Works,Beacon,4,56,18,False,{},,No moorings,13,build,56,7.85,120,78.0,1,3,4,17,8
+Low Tide Works,Beacon,5,58,17,False,"{""bike"": 1, ""crawler"": 1}",,Green water,19,build,58,10.1,125,99.75,1,4,5,12,9
+Low Tide Works,Beacon,5,67,12,True,{},Gate tug,The last gate,20,build,67,10.4,75,105.25,1,5,5,13,10
+Low Tide Works,Beacon,6,48,13,False,{},,Neap tide,20,build,48,11.752,59,87.0,2,6,5,12,11
+Low Tide Works,Beacon,6,49,12,False,{},,Foam line,17,build,49,12.761,95,78.0,2,7,6,11,12
+Low Tide Works,Beacon,7,49,11,False,{},,Intake silt,18,build,49,14.019,75,75.5,2,8,7,10,13
+Low Tide Works,Beacon,8,49,10,False,"{""kite"": 2}",,Breakwater,19,build,49,15.527,116,94.75,2,9,7,7,14
+Low Tide Works,Beacon,8,56,7,True,"{""kite"": 1}",Gate tug,Gate trial,21,build,56,17.285,168,101.0,2,10,8,5,15
+Low Tide Works,Beacon,9,49,5,False,{},,Foam line,24,build,49,19.292,111,84.75,2,10,9,5,16
+Low Tide Works,Beacon,9,49,5,False,"{""crawler"": 1}",,Intake silt,24,build,49,21.549,140,89.25,2,10,9,2,17
+Low Tide Works,Beacon,10,49,2,False,"{""kite"": 2}",,Breakwater,20,lost,10,24.055,84,29.75,2,10,10,0,18

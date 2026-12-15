@@ -27,6 +27,26 @@ var auto_lifts:=0
 var use_crew:=false
 var use_spills:=true
 var use_repairs:=true
+const OT_NAMES:=["Glass","Prism","Press","Beacon"]
+# Keep the same signed-out crews. The extra purchase list is handed over
+# only after wave 10, so it cannot change the opening loadout or timing.
+const OT_EXTENSIONS:=[
+	# Pass. Add an inspection pit and two positions on the east cut.
+	"v7 u7 m6 v8 u8 f17 u9 u9 r10 v10 u10 f1 v11 u11 r7 u12 u12",
+	# Cut. Catch the outer flight, then set the far grade up for a jam.
+	"u7 f14 u8 u8 p9 u9 u9 m13 u10 u10 f6 u11 u11 x10 u12 u12",
+	# Salt. Assign the outlying pads to the exit line, switch and return.
+	"r6 v7 u7 f8 u8 u8 m9 u9 u9 f10 v10 u10 x7 u11 u11",
+	# Coast. Hold the flyover approaches and cover the unpumped bank.
+	"h7 u7 u7 r5 v8 u8 f4 u9 u9 m8 u10 u10 x10 v11 u11 f11 v12 u12"
+]
+
+func prepare_profile(plan:String):
+	if g.wave==11 and OT_NAMES[g.stop]==plan:
+		orders.append_array(OT_EXTENSIONS[g.stop].split(" ",false))
+	if g.wave>10:aim=false # hold the last bearing throughout the timed book
+	prepare()
+
 var g:=Game.new()
 
 func _init(plan:String,play:bool):

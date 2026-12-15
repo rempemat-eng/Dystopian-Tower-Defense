@@ -1,8 +1,10 @@
-# Dustline · v1.3-rc1
+# Dustline · The return draw
 
 A tower defense game about keeping water moving along Main 06. Leave a wreck in the road to stall the Haul Board convoy and earn more scrap. Pull it clear before a Picker hooks it or a heavy crushes it.
 
 ![Low Tide Works in play](review/v1.3/rc/WorksPlay.png)
+
+[Four-stop release candidate](https://github.com/rempemat-eng/Dystopian-Tower-Defense/tree/v1.3-rc1) · [Expansion plan](EXPANSION.md) · [Overtime field report](review/return/README.md)
 
 ## Play offline
 
@@ -22,6 +24,12 @@ Play any stop on **Relief**, **Standard** or **Drought**. Under **Crews**, fill 
 | Low Tide Works | Standpipe | 13 | Stop every Tender |
 
 Win a regular run for one star, plus one per goal met. Stars unlock Workshop fittings. Each win opens a local challenge with separate records. Finish the Works in a regular run to see the ending.
+
+## Overtime
+
+Clear a stop, return to its route plate and choose **Overtime**. Keep your crew through the original ten waves. The Board then sends five more dispatches at a time, with an inspection every fifth wave. Completing an extra inspection releases one more depot repair at 240 scrap. The single-use portable fitting still works just once.
+
+The Ledger records completed waves per stop and difficulty. Press **P** between waves to stand down or continue for a new record. Overtime and Challenge are separate contracts. Neither can add campaign stars.
 
 ## Controls
 
@@ -44,9 +52,9 @@ Win a regular run for one star, plus one per goal met. Stars unlock Workshop fit
 
 ## Saves and upgrades
 
-**Continue** restores the last build. Leaving mid-wave rolls back that wave’s purchases, leaks and water use. Settings, records and one checkpoint live in `user://profile.json`.
+**Continue** restores the last build. Leaving mid-wave rolls back that wave’s purchases, leaks and water use. Settings, records and one checkpoint for the development build live in `user://return.json`. At first launch, the game imports a valid release profile from `user://profile.json`. The files then advance separately.
 
-**Upgrading from v1.2.1 or earlier** keeps records, settings and compatible discoveries. Old checkpoints retire and drills reopen on the rebuilt roads. The first save backs up the old profile as `profile.json.vN.bak`, where N is its format version.
+**Upgrading from v1.2.1 or earlier** keeps records, settings and compatible discoveries. Old checkpoints retire and drills reopen on the rebuilt roads. The development build leaves the old file intact.
 
 ## Five-minute Mac check
 
@@ -62,6 +70,6 @@ Send the F3 capture with Mac model, chip, RAM, macOS, display scaling, preset, a
 
 ## Checks and builds
 
-Run `bash test/check.sh` with Godot on PATH or set `GODOT` to its executable. Add `FULL_MATRIX=1` for all 120 campaign replays and four challenges, and `FULL_SPEED=1` for 2× save comparisons.
+Run `bash test/check.sh` with Godot on PATH or set `GODOT` to its executable. Add `FULL_MATRIX=1` for all 120 campaign replays and four challenges, and `FULL_SPEED=1` for 2× save comparisons. Use `FULL_OVERTIME=1` to play the first extended book on all four stops.
 
 See the [release report](REVIEW.md) for captures and measurements, [Mac build instructions](tools/README.md), [Godot notices](GODOT-NOTICES.txt) and [font licenses](art/fonts/).

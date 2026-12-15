@@ -1,5 +1,6 @@
 extends SceneTree
 ## External, pack-compatible profiler. No in-game changes or profile file.
+## Add -- --overtime for the first extended dispatch book (11–15).
 ## Add -- --no-shadows for the lower-cost setting.
 ## Use --headless for scan only, --headless -- --dry for render-path assertions.
 const G = preload("res://src/game.gd")
@@ -59,12 +60,13 @@ func clear_wrecks(d):
 # interval at that maximum (use the center as the sampling anchor).
 func scan(stop: int, key: String) -> Dictionary:
 	var d = D.new(plans(stop)[key], true)
-	d.g = G.new(stop, 1)
+	var overtime:=options.has("--overtime")
+	d.g = G.new(stop, 1, 0, {}, false, overtime)
 	var g = d.g
 	var out := {"map":g.map.title, "stop":stop, "plan":key, "wave":0,
 		"peak":0, "peak_tick":0, "maxima":[], "ends":[]}
-	for wave in range(1, 11):
-		d.prepare()
+	for wave in range(1, 16 if overtime else 11):
+		d.prepare_profile(key)
 		if not g.start_wave(): break
 		var ticks := 0
 		var high := 0
@@ -89,7 +91,7 @@ func scan(stop: int, key: String) -> Dictionary:
 			d.elapsed += .25
 			d.clock += .25
 			g.events.clear()
-		if high >= out.peak:
+		if high >= out.peak and (not overtime or wave>10):
 			out.wave = wave
 			out.peak = high
 			out.peak_tick = anchor
@@ -101,16 +103,16 @@ func scan(stop: int, key: String) -> Dictionary:
 	out.phase = g.phase
 	out.peak_seconds = out.peak_tick * G.TICK
 	print("SCAN ", JSON.stringify(out))
-	if g.phase != "won":
+	if (g.phase != "won" and not overtime) or (overtime and not out.wave):
 		error("%s %s: select a winning Standard replay" % [out.map,key])
 	return out
 
 func seek(target: Dictionary):
 	var d = D.new(plans(target.stop)[target.plan], true)
-	var g := Playback.new(target.stop, 1)
+	var g := Playback.new(target.stop, 1, 0, {}, false, options.has("--overtime"))
 	d.g = g
 	for wave in range(1, target.wave + 1):
-		d.prepare()
+		d.prepare_profile(target.plan)
 		if not g.start_wave():
 			error("Could not start wave " + str(wave))
 			return null
@@ -230,7 +232,8 @@ func run():
 		if not book:
 			error("Missing plan for stop %d" % stop)
 			break
-		var key: String = options.get("--plan%d"%stop, ["Tow","Lift","Points","Lock"][stop])
+		var defaults:Array=D.OT_NAMES if options.has("--overtime") else ["Tow","Lift","Points","Lock"]
+		var key: String = options.get("--plan%d"%stop, defaults[stop])
 		if not book.has(key):
 			error("Unknown plan " + key)
 			break

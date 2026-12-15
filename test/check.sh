@@ -87,6 +87,10 @@ run_suite test/progression_test.gd
 run_suite test/route_test.gd
 run_suite test/shift_test.gd
 run_suite test/campaign_test.gd
+run_suite test/overtime_test.gd
+run_suite test/overtime_profile_test.gd
+run_suite test/overtime_controls_test.gd
+run_suite test/overtime_ui_test.gd
 run_suite test/scene_test.gd
 run_suite test/hostile_test.gd
 run_suite test/kiln_scene_test.gd
@@ -96,3 +100,4 @@ echo 'Startup passed'
 if [[ "${FULL_SPEED:-0}" == 1 ]]; then run_suite test/speed_test.gd; fi
 if [[ "${FULL_MATRIX:-0}" == 1 ]]; then run_suite test/challenges_test.gd; fi
 if [[ "${FULL_MATRIX:-0}" == 1 ]]; then bash test/matrix.sh; fi
+if [[ "${FULL_OVERTIME:-0}" == 1 ]]; then run_suite test/overtime_replay_test.gd; fi

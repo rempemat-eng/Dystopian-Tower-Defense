@@ -179,9 +179,9 @@ func _index():
 	_equipment("CREW","Road crew","All stops","V","Toggle","No cost","3 clear seconds",
 		"Automatically collects a wreck after 3 clear seconds. An approaching threat resets the clock.",
 		"Pickers, flatbeds and heavies within 5 m behind can delay collection. Click early if the gap is closing.")
-	_equipment("REPAIR","Depot repair","All stops","J","Waves 7–10","3 per run","+1 water",
+	_equipment("REPAIR","Depot repair","All stops","J","From wave 7","3 in stock","+1 water",
 		"Patch a damaged tank before or during a wave. The depot cannot hold more than its starting supply.",
-		"Stock repair prices rise from %d to %d and then %d scrap. Check the ledger before calling a fitter."%Game.REPAIR_PRICES)
+		"Stock costs %d, %d, then %d. Overtime adds a %d-scrap seal after waves 15, 20, 25… The portable kit works once."%(Game.REPAIR_PRICES+[Game.RETURN_REPAIR]))
 	_equipment("FAN","Crosswind fan","Limekiln Cut","G","Between waves","No cost","9.5 m reach",
 		"Select the fan and click the road to set its bearing. The arc stays fixed during the wave.",
 		"Aim where the two grades join at the scale. The arc clears chalk and stops shoulder sprints.")

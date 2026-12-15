@@ -2,7 +2,9 @@ extends RefCounted
 ## Build-phase saves contain decisions, counters and balances. Stats and road
 ## coordinates are re-derived from the game, never deserialized as objects.
 const Game = preload("res://src/game.gd")
-const VERSION := 7
+const VERSION := 8
+const OVERTIME_VERSION := 8
+const MAX_OVERTIME_WAVE := 999999
 # v1.3 moved every pad, lane and spill site. Board coordinates and drill
 # completion refer to the old roads. Route records still follow stop IDs.
 const NEW_ROADS := 7
@@ -27,6 +29,7 @@ var _stop_ids: Array[String] = []
 var _lessons := {}
 var _met := {}
 var _challenge_wins := {}
+var _overtime_records := {}
 var _shifts:={}
 const Stock=Game.Stock
 
@@ -84,12 +87,25 @@ var path: String
 var _finished: WeakRef
 
 
-func _init(filename := "user://profile.json") -> void:
+# Keep the tagged app's save independent of return-shift play. Read the
+# earlier file once when the development profile has not been created.
+const PATH:="user://return.json"
+const ORIGINAL:="user://profile.json"
+
+func _init(filename := PATH, inherit_from := "") -> void:
 	path = filename
 	for registration in Game.Map.MAPS:
 		_stop_ids.append(registration.definition().id)
-	if not reload():
-		_load_progress({}, _stop_ids)
+	if reload():return
+	if not inherit_from.is_empty() and _valid_path() and not FileAccess.file_exists(filename):
+		path=inherit_from
+		var inherited:=reload()
+		path=filename
+		_legacy_version=0 # the source file itself stays untouched
+		if inherited:
+			if not save():push_warning("Could not save the return shift")
+			return
+	_load_progress({}, _stop_ids)
 
 
 static func playable_count() -> int:
@@ -137,6 +153,47 @@ func challenge_wins(route: int) -> int:
 	return _challenge_wins.get(_stop_ids[route], 0)
 
 
+# One high-water mark per stop and difficulty. A receipt catches a copied,
+# mistyped or partially overwritten score. Local saves are not tamper-proof.
+static func _receipt(id:String, difficulty:int, score:int) -> String:
+	return ("Main 06/%s/%d/%d"%[id,difficulty,score]).sha256_text().left(16)
+
+
+func overtime_best(route:int, difficulty:int) -> int:
+	if route<0 or route>=_stop_ids.size() or difficulty<0 or difficulty>=Game.MODES.size():
+		return 0
+	var id:=_stop_ids[route]
+	return int(_overtime_records[id][difficulty].get("score",0)) if id in _overtime_records else 0
+
+
+func _load_overtime(id:String, saved:Variant) -> void:
+	if not saved is Dictionary or not saved.get(id) is Array or saved[id].size()!=Game.MODES.size():
+		return
+	var row:=[]
+	for i in Game.MODES.size():
+		var entry:Variant=saved[id][i]
+		var valid:={}
+		if entry is Dictionary and _whole(entry.get("score"),1,MAX_OVERTIME_WAVE-1):
+			var score:=int(entry.score)
+			var receipt:=_receipt(id,i,score)
+			if entry.get("receipt") is String and entry.receipt==receipt:
+				valid={"score":score,"receipt":receipt}
+		row.append(valid)
+	_overtime_records[id]=row
+
+
+func _record_overtime(game:Game) -> void:
+	var score:=game.wave-1
+	if score<=overtime_best(game.stop,game.mode):
+		return
+	var id:=_stop_ids[game.stop]
+	if id not in _overtime_records:
+		var row:=[]
+		for i in Game.MODES.size():row.append({})
+		_overtime_records[id]=row
+	_overtime_records[id][game.mode]={"score":score,"receipt":_receipt(id,game.mode,score)}
+
+
 func _current_stop(index: Variant, saved_ids: Array) -> int:
 	if not _whole(index, 0, saved_ids.size() - 1) or not saved_ids[int(index)] is String:
 		return -1
@@ -169,6 +226,7 @@ func _load_progress(data: Dictionary, saved_ids: Array) -> void:
 			if key is String:
 				discover(key)
 	_challenge_wins.clear()
+	_overtime_records.clear()
 	var challenges: Variant = data.get("challenge_wins") if current else null
 	_lessons.clear()
 	_records.clear()
@@ -183,6 +241,8 @@ func _load_progress(data: Dictionary, saved_ids: Array) -> void:
 			var saved: Variant = modes[difficulty] if modes is Array and modes.size() > difficulty else null
 			row.append(_read_record(saved, difficulty))
 		_records.append(row)
+		if data.get("version",0)>=OVERTIME_VERSION and can_challenge(_records.size()-1):
+			_load_overtime(id,data.get("overtime_records"))
 		var old:Variant=data.get("earlier",{})
 		if can_challenge(_records.size()-1) and (data.get("version",VERSION)<NEW_ROADS or (old is Dictionary and old.get(id)==true)):
 			earlier[id]=true
@@ -254,7 +314,7 @@ func save() -> bool:
 		"stop_ids": _stop_ids, "lessons": _lessons,
 		"seen_intro": seen_intro, "seen_ending": seen_ending,
 		"earlier":earlier,"shifts": _shifts, "met": _met.keys(), "challenge_wins": _challenge_wins,
-		"checkpoint": checkpoint
+		"overtime_records": _overtime_records, "checkpoint": checkpoint
 	}, "", true, true)
 	if data.to_utf8_buffer().size() > MAX_BYTES:
 		return false
@@ -342,7 +402,10 @@ func _resume(data: Dictionary, version: int) -> Game:
 	var route: Variant = data.get("stop", 0)
 	var unlocked := _whole(route, 0, playable_count() - 1) and can_challenge(int(route))
 	if not _whole(route,0,playable_count()-1) or not eligible(int(route),data.get("loadout")):return null
-	return _decode(data, total_stars(), version, unlocked)
+	var game:=_decode(data, total_stars(), version, unlocked)
+	if game!=null and game.overtime and game.wave-1>overtime_best(game.stop,game.mode):
+		return null
+	return game
 
 
 func restore() -> Game:
@@ -352,6 +415,8 @@ func restore() -> Game:
 # Live controls enforce these restrictions when the player issues an order.
 # Loading writes those orders directly, so check the resulting setup too.
 static func _valid_restriction(game: Game) -> bool:
+	if game.overtime and game.challenge:
+		return false
 	if not game.challenge:
 		return game.restriction.is_empty()
 	if game.restriction.is_empty() or game.restriction != game.map.equipment.get("restriction"):
@@ -375,12 +440,15 @@ func _playable(game: Game) -> bool:
 	return game != null and game.stop >= 0 and game.stop < playable_count() \
 		and game.map.id == _stop_ids[game.stop] and game.mode >= 0 \
 		and game.mode < Game.MODES.size() and can_fit(game.fitting) \
-		and (not game.challenge or can_challenge(game.stop)) and _valid_restriction(game)
+		and game.wave>=1 and game.wave<=(MAX_OVERTIME_WAVE if game.overtime else game.waves.size()) \
+		and (not (game.challenge or game.overtime) or can_challenge(game.stop)) and _valid_restriction(game)
 
 
 func save_run(game: Game) -> bool:
 	if not _playable(game) or not eligible(game.stop,game.loadout) or game.phase != "build" or not game.enemies.is_empty():
 		return false
+	if game.overtime:
+		_record_overtime(game)
 	checkpoint = _encode(game)
 	checkpoint_notice = ""
 	return save()
@@ -395,10 +463,14 @@ func clear_run() -> bool:
 func finish(game: Game) -> bool:
 	if not _playable(game) or game.phase not in ["won", "lost"]:
 		return false
+	if game.overtime and game.phase=="won" and (game.wave<2 or game.water<=0):
+		return false
 	if _finished != null and _finished.get_ref() == game:
 		return save()
 	_finished = weakref(game)
-	if game.phase == "won" and game.challenge:
+	if game.overtime:
+		_record_overtime(game)
+	elif game.phase == "won" and game.challenge:
 		_challenge_wins[game.map.id] = mini(challenge_wins(game.stop) + 1, RECORD_LIMITS.wins)
 	elif game.phase == "won":
 		var result: Dictionary = _records[game.stop][game.mode]
@@ -419,6 +491,10 @@ static func _encode(game: Game) -> Dictionary:
 		"next_tower": game._next_tower, "next_enemy": game._next_id,
 		"towers": [], "wrecks": []
 	}
+	result.overtime=game.overtime
+	if game.overtime:
+		result.generator=Game.Overtime.REVISION
+		result.completed=game.wave-1
 	if game.challenge:
 		result.restriction = game.restriction
 	if game.fan.has("angle"):
@@ -454,12 +530,12 @@ static func _loadout(game: Game, t: Dictionary) -> bool:
 	return _whole(t.get("branch"), -1, -1) if t.level == 1 else _whole(t.get("branch"), 0, 1)
 
 
-static func _support(row: Dictionary, target: Dictionary) -> bool:
-	if not _number(row.get("braking"), 0.0, 9999.0):
+static func _support(row: Dictionary, target: Dictionary, blocks: int) -> bool:
+	if not _number(row.get("braking"), 0.0, 9999.0*blocks):
 		return false
 	target.braking = float(row.get("braking"))
 	for key in ["marks", "rescues", "salvage"]:
-		if not _whole(row.get(key), 0, 99999):
+		if not _whole(row.get(key), 0, 99999*blocks):
 			return false
 		target[key] = int(row.get(key))
 	return target.type == "winch" or (target.marks == 0 and target.salvage == 0)
@@ -489,16 +565,31 @@ static func _decode(data: Dictionary, stars := 0, version := VERSION, unlocked :
 	var challenge: Variant = data.get("challenge", false)
 	if not challenge is bool or (challenge and not unlocked):
 		return null
-	var game := Game.new(int(data.get("stop", 0)), int(data.get("mode", 1)), kit, {}, challenge)
+	var overtime:Variant=data.get("overtime",false)
+	if not overtime is bool or (version>=OVERTIME_VERSION and not data.has("overtime")):
+		return null
+	if overtime:
+		if version<OVERTIME_VERSION or not unlocked or challenge:
+			return null
+		if not _whole(data.get("generator"),Game.Overtime.REVISION,Game.Overtime.REVISION):
+			return null
+		if not _whole(data.get("completed"),0,MAX_OVERTIME_WAVE-1) or not _whole(data.get("wave"),1,MAX_OVERTIME_WAVE):
+			return null
+		if int(data.completed)+1!=int(data.wave):
+			return null
+	elif data.has("generator") or data.has("completed"):
+		return null
+	var game := Game.new(int(data.get("stop", 0)), int(data.get("mode", 1)), kit, {}, challenge, overtime)
 	# Use the map's own restriction. A flipped flag must not relabel a run.
-	if data.get("restriction", "") != game.restriction:
+	if not data.get("restriction", "") is String or data.get("restriction", "") != game.restriction:
 		return null
 	return _restore_build(game, data)
 
 
 static func _restore_build(game: Game, data: Dictionary) -> Game:
 	if not Stock.valid(game.stop,data.get("loadout"),true) or not game.set_loadout(data.loadout,true):return null
-	if not _whole(data.get("wave"), 1, game.waves.size()) or not _whole(data.get("water"), 1, game.water):
+	var limit:=MAX_OVERTIME_WAVE if game.overtime else game.waves.size()
+	if not _whole(data.get("wave"), 1, limit) or not _whole(data.get("water"), 1, game.water):
 		return null
 	if not data.get("free_spill") is bool or (data.free_spill and not game.free_spill):
 		return null
@@ -512,9 +603,12 @@ static func _restore_build(game: Game, data: Dictionary) -> Game:
 		if not game.fan.has("angle") or not _number(data.fan_angle, -PI, PI):
 			return null
 		game.fan.angle = float(data.fan_angle)
-	if not _whole(data.get("scrap"), 0, 99999):
+	# Extend lifetime counter bounds in ten-wave blocks. The board, crew
+	# count and loose-load limits stay fixed regardless of run length.
+	var blocks:=ceili(float(data.wave)/10.0) if game.overtime else 1
+	if not _whole(data.get("scrap"), 0, 99999*blocks):
 		return null
-	if not _whole(data.get("next_tower"), 2, 9999) or not _whole(data.get("next_enemy"), 1, 9999):
+	if not _whole(data.get("next_tower"), 2, 9999*blocks) or not _whole(data.get("next_enemy"), 1, 9999*blocks):
 		return null
 	if not data.get("towers") is Array or data.towers.size() > 128:
 		return null
@@ -527,22 +621,24 @@ static func _restore_build(game: Game, data: Dictionary) -> Game:
 		if not data.get(section) is Dictionary:
 			return null
 		for key in game[section]:
-			if not _whole(data[section].get(key), 0, 99999):
+			if not _whole(data[section].get(key), 0, 99999*blocks):
 				return null
 			game[section][key] = int(data[section][key])
 	var accounts := game.ledger
 	var count: Variant = data.get("repairs", 0)
-	if data.has("repairs") != data.ledger.has("repairs") or not _whole(count, 0, Game.REPAIR_PRICES.size()):
+	if data.has("repairs") != data.ledger.has("repairs") or not _whole(count, 0, game.repair_limit()):
 		return null
 	if count > 0 and game.wave < Game.REPAIR_WAVE:
 		return null
 	var paid := 0
-	for i in int(count):
+	for i in mini(int(count), Game.REPAIR_PRICES.size()):
 		var cost := game.repair_cost()
 		if cost <= 0:
 			return null
 		paid += cost
 		game.repairs += 1
+	paid+=(int(count)-game.repairs)*Game.RETURN_REPAIR
+	game.repairs=int(count)
 	if accounts.repairs != paid:
 		return null
 	var income: int = accounts.bounty + accounts.tags + accounts.salvage + accounts.waves + accounts.sales
@@ -555,11 +651,11 @@ static func _restore_build(game: Game, data: Dictionary) -> Game:
 		return null
 	var sold: Dictionary = data.sold_best
 	if not sold.is_empty():
-		if not _loadout(game, sold) or not _whole(sold.get("damage"), 0, 9999999) or not _whole(sold.get("kills"), 0, 9999):
+		if not _loadout(game, sold) or not _whole(sold.get("damage"), 0, 9999999*blocks) or not _whole(sold.get("kills"), 0, 9999*blocks):
 			return null
 		game.sold_best = {"type": sold.type, "level": int(sold.level), "branch": int(sold.branch),
 			"kills": int(sold.kills), "damage": int(sold.damage)}
-		if not _support(sold, game.sold_best):
+		if not _support(sold, game.sold_best, blocks):
 			return null
 		game.sold_best.score = Game.award_score(game.sold_best)
 		if game.sold_best.score == 0:
@@ -570,7 +666,7 @@ static func _restore_build(game: Game, data: Dictionary) -> Game:
 			return null
 		if not _number(row.get("x"), -INF, INF) or not _number(row.get("z"), -INF, INF) or not _number(row.get("angle"), -TAU, TAU):
 			return null
-		if not _whole(row.get("kills"), 0, 9999) or not _whole(row.get("dealt"), 0, 9999999):
+		if not _whole(row.get("kills"), 0, 9999*blocks) or not _whole(row.get("dealt"), 0, 9999999*blocks):
 			return null
 		var point := Vector2(row.x, row.z)
 		if game.rules.snap(game.map, point) != point or not game.legal_site(point,row.type):return null
@@ -590,7 +686,7 @@ static func _restore_build(game: Game, data: Dictionary) -> Game:
 		t.angle = float(row.angle)
 		t.kills = int(row.kills)
 		t.dealt = int(row.dealt)
-		if not _support(row, t) or not row.get("reel") is bool:
+		if not _support(row, t, blocks) or not row.get("reel") is bool:
 			return null
 		t.reel = row.reel
 		if t.reel and t.type != "winch":

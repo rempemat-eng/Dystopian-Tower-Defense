@@ -306,6 +306,11 @@ const DISPATCH:=[
 	"Take the Pass shift."
 ]
 
+func continue_label()->String:
+	var saved:Dictionary=app.profile.checkpoint
+	var depot:String=["PASS","CUT","SALT","WORKS"][saved.stop]
+	return "%s   /   %s%02d"%[depot,"OT " if saved.get("overtime",false) else "W",app.save_wave]
+
 func title():
 	# The binding runs off the viewport at every UI scale. The button area
 	# stays centred vertically while the wider name plate overlaps the scene.
@@ -343,7 +348,8 @@ func title():
 	label(97,320,titles[0],25,DARK,-1,heavy)
 	label(98,338,"S P A C E     /     E N T E R",12,MARGIN)
 	if app.has_save:
-		label(222,321,["PASS","CUT","SALT","WORKS"][stop]+"   /   W%02d"%app.save_wave,16,DARK,110)
+		var tag:=continue_label()
+		label(222,321,tag,fit_size(tag,font,16,110),DARK,110)
 	var step:=210./(actions.size()-1)
 	for i in range(1,actions.size()):_menu_row(actions[i],titles[i],Rect2(47,360+step*(i-1),291,step))
 	var first:bool=not app.has_save and app.profile.first_launch()
@@ -500,7 +506,9 @@ func repair_status() -> String:
 	return str(game.repair_cost())
 
 func repair_hint() -> String:
-	if game.repairs>=game.repair_limit():return "All depot repairs used this run."
+	if game.repairs>=game.repair_limit():
+		if game.overtime and game.fitting!=5:return "No spare seals. Finish wave %d for another repair at %d scrap."%[maxi(15,ceili(game.wave/5.)*5),Game.RETURN_REPAIR]
+		return "All depot repairs used this run."
 	if game.water>=game.starting_water():return "J    /    Spend scrap to restore 1 water. Depot full at %d."%game.starting_water()
 	var cost:int=game.repair_cost()
 	var text:="Repair %d of %d    /    Spend %d scrap to restore 1 water"%[game.repairs+1,game.repair_limit(),cost]
@@ -542,7 +550,7 @@ func _dispatch():
 		var slide:=sin(PI*.5*clampf(minf(app.wave_intro,1.55-app.wave_intro)/.24,0,1))
 		y=45.+slide*5.
 		if y<=45:return
-		text="WAVE  %02d    /    %s    /    %d INBOUND"%[game.wave,game.waves[game.wave-1].name.to_upper(),_dispatch_size]
+		text="WAVE  %02d    /    %s    /    %d INBOUND"%[game.wave,game.dispatch().name.to_upper(),_dispatch_size]
 		tint=GOLD
 	elif not text:return
 	elif alarm.cue=="tide":tint=GOLD if alarm.left<=3 else AQUA
@@ -702,7 +710,7 @@ var _remaining:=0
 func _read_counts():
 	# Lessons swap boards before the next draw. Count the active manifest.
 	var live=app.game
-	var formation:String=live.waves[live.wave-1].formation
+	var formation:String=live.dispatch().formation
 	if _manifest_id!=live.get_instance_id() or _convoy.size()!=live.convoy.size():
 		_manifest_id=live.get_instance_id()
 		_convoy=live.convoy.values()
@@ -727,6 +735,11 @@ func lineup_counts() -> Dictionary:
 	_read_counts()
 	return _traffic.duplicate()
 
+func inspection_label()->String:
+	if game.inspection():return "INSPECTION NOW"
+	var next:int=maxi(game.waves.size(),game.wave+(5-game.wave%5)%5)
+	return "INSPECTION  W%d"%next if next<10000 else "INSPECTION  +%d"%(next-game.wave)
+
 func top_bar():
 	_space(Vector2.ZERO,ui_zoom())
 	var w:=1280./ui_zoom()
@@ -747,10 +760,11 @@ func top_bar():
 	if _register("ledger",Rect2(123,0,135,45)):box(123,0,135,45,IRON)
 	nut(SCRAP_HUB.x,SCRAP_HUB.y,12,GOLD)
 	label(157,26,"SCRAP",14,SUB)
-	label(199,30,"%02d"%_display.y,23 if _display.y>999 else 26,GOLD,43,heavy)
+	var value:="%02d"%_display.y
+	label(199,30,value,fit_size(value,heavy,23,43) if _display.y>999 else 26,GOLD,43,heavy)
 	draw_polyline([Vector2(245,19),Vector2(249,23),Vector2(245,27)],SUB,1.25,true)
 	_divider(258)
-	var wave:Dictionary=game.waves[game.wave-1]
+	var wave:Dictionary=game.dispatch()
 	_read_counts()
 	var total:=0
 	_remaining=0
@@ -760,15 +774,23 @@ func top_bar():
 		if _codes[i] in wave.formation or amount>0:
 			_lineup[total]=i
 			total+=1
-	box(260,0,62,45,ENAMEL)
-	label(260,14,"W A V E",12,CHALK,62)
-	label(268,37,"%02d"%game.wave,25,CHALK,-1,heavy)
-	label(298,36,"/ %d"%game.waves.size(),14,SUB)
 	var left:=453 if compact else 496
 	var title_text:String=wave.name.to_upper()
-	label(335,25,title_text,fit_size(title_text,heavy,21,left-346),CHALK,-1,heavy)
-	var step:=minf(13.,float(left-346)/game.waves.size())
-	for j in game.waves.size():box(335+roundi(j*step),33,roundi(step)-2,4,AQUA if j<game.wave else WELL)
+	box(260,0,62,45,ENAMEL)
+	if game.overtime:
+		var number:="%02d"%game.wave
+		label(260,14,"OVERTIME",12,CHALK,62)
+		label(260,38,number,fit_size(number,heavy,25,56),CHALK,62,heavy)
+		label(335,21,title_text,fit_size(title_text,heavy,19,left-346),CHALK,-1,heavy)
+		var due:=inspection_label()
+		label(335,39,due,fit_size(due,font,15,left-346),GOLD if game.inspection() else ICE)
+	else:
+		label(260,14,"W A V E",12,CHALK,62)
+		label(268,37,"%02d"%game.wave,25,CHALK,-1,heavy)
+		label(298,36,"/ %d"%game.waves.size(),14,SUB)
+		label(335,25,title_text,fit_size(title_text,heavy,21,left-346),CHALK,-1,heavy)
+		var step:=minf(13.,float(left-346)/game.waves.size())
+		for j in game.waves.size():box(335+roundi(j*step),33,roundi(step)-2,4,AQUA if j<game.wave else WELL)
 	_divider(left)
 	var right:=w-(239 if compact else 290)
 	var pitch:=minf(93.,(right-left-4.)/maxi(1,total))
@@ -1046,7 +1068,7 @@ func vehicle_hint(id:int)->String:
 	# Rebuilds exchange a flatbed for a Buggy mid-wave. The dispatch
 	# sheet is no longer an upper bound for a live vehicle count.
 	var spec:Dictionary=game.convoy.values()[id]
-	var wave:Dictionary=game.waves[game.wave-1]
+	var wave:Dictionary=game.dispatch()
 	return "%s    /    %d left    /    %d HP    /    %d water      •      %s"%[vehicle_name(spec),lineup_counts()[spec.type],roundi(spec.hp*wave.scale),spec.damage,behavior(id)]
 
 func equipment_hint()->String:
@@ -1113,7 +1135,7 @@ func hint():
 		var t:Dictionary=game.tower_at(app.selected)
 		msg=priority_hint(t)+"Then first, last, strongest or weakest by current HP"
 	elif key=="launch":
-		msg="Space    /    Send wave %02d    •    %s"%[game.wave,game.waves[game.wave-1].name]
+		msg="Space    /    Send wave %02d    •    %s"%[game.wave,forecast() if game.overtime else game.dispatch().name]
 		if game.wrecks:
 			msg="Starting now discards %d scrap. Click each wreck to recover it first."%unclaimed_value()
 			tint=ORANGE
@@ -1174,12 +1196,15 @@ func hint():
 	elif app.duration>0:
 		msg=app.notice
 		tint=GOLD
-	elif game.mode==2 and game.wave==10 and game.charged and app.selected<0:
+	elif game.mode==2 and game.inspection() and game.charged and app.selected<0:
 		msg="Drought    /    Spill on the first boss warning to prevent %d extra plates."%Game.DROUGHT_PLATES
 	elif game.phase=="build" and game.wave==1 and game.towers.size()<=1 and app.selected<0:
 		msg="Cover both grades.   G aims the fan between waves." if game.fan else "Protect the water depot.   Drag a tower onto open ground to build."
 		if game.map.equipment.has("piled"):msg="%d foundations    /    Drag a tower to a numbered pad."%game.map.sites.size()
 		if game.challenge:msg="Challenge    /    "+preload("res://src/route.gd").ORDERS[game.map.id]
+	elif game.overtime and game.phase=="build" and app.selected<0:
+		msg=forecast()
+		tint=ICE
 	if msg:
 		var w:=font.get_string_size(msg,HORIZONTAL_ALIGNMENT_LEFT,-1,18).x+40
 		_space(Vector2(640,720),minf(ui_zoom(),1240./w))
@@ -1188,6 +1213,28 @@ func hint():
 			slab(Rect2(640-w/2-36,606,39,33),DARK)
 			_register_icon(CATALOGUE.find(app.chosen),Vector2(640-w/2-17,622),31)
 		label(0,629,msg,18,tint,1280)
+
+func forecast()->String:
+	# Preview the actual lead group including Drought reinforcements.
+	# The gauge carries the inspection date even when a wreck needs attention.
+	var row:Dictionary=game.dispatch()
+	var first:String=row.formation.strip_edges().get_slice(" ",0)
+	var parts:=PackedStringArray()
+	var count:=0
+	var code:=""
+	for ch in first+" ":
+		if ch!=code:
+			if count:parts.append(("%d × "%count if count>1 else "")+call_sign(game.convoy[code]))
+			code=ch
+			count=0
+		count+=1
+	var text:="First convoy    /    "+"    /    ".join(parts)
+	if row.has("grades"):
+		var ground:=[0,0]
+		for i in first.length():
+			if game.convoy[first[i]].type!="kite":ground[game.map.traffic.grade(row,i)]+=1
+		if ground[0]+ground[1]>0:text+="    •    %d upper, %d lower"%ground
+	return text
 
 func frame(x,y,w,h,heading):
 	slab(Rect2(x-3,y,w+6,h+6),DARK,9)
@@ -1219,10 +1266,14 @@ func field_notes() -> Array:
 		"manual":binding="Collect %d by hand. Crew and reels are off."%game.map.equipment.quota
 		"fixed":binding="The fan stays fixed through all ten waves."
 		"dry":binding="No pump. Cover the flooded banks."
+	var brief:=["PROTECT THE DEPOT","Hold %d waves. Kills, marks and salvage earn scrap."%game.waves.size(),
+		"Waves 1–%d pay %d each. Keep water above zero."%[game.waves.size()-1,Game.CLEAR_BONUS],
+		ROAD_NOTES[game.map.id]]
+	if game.overtime:
+		brief=["OVERTIME    /    "+inspection_label(),"Keep water above zero. Each clear counts.",
+			"Pause between waves to stand down.",ROAD_NOTES[game.map.id]]
 	return [
-		["PROTECT THE DEPOT","Hold %d waves. Kills, marks and salvage earn scrap."%game.waves.size(),
-			"Waves 1–%d pay %d each. Keep water above zero."%[game.waves.size()-1,Game.CLEAR_BONUS],
-			ROAD_NOTES[game.map.id]],
+		brief,
 		["READ THE QUEUE","Jam +%d%% blast. Heavy splash gets +15%%."%roundi((Game.JAM_MULTIPLIER-1)*100),
 			"Amber below HP tracks lost time. At %.0f s, heat"%Game.DELAY_LIMIT,
 			"signals slow immunity. Hover to check the limit."],
@@ -1316,8 +1367,12 @@ func ledger():
 	slab(Rect2(433,426,414,50),WELL)
 	_drop(Vector2(457,452),AQUA)
 	var cost:="All repairs used" if game.repairs>=game.repair_limit() else "Next repair    /    %d scrap for 1 water"%game.repair_cost()
+	var hint_text:="[J]   Repair before or during waves %d–%d."%[Game.REPAIR_WAVE,game.waves.size()]
+	if game.overtime:
+		hint_text="[J]   One portable repair from wave 7." if game.fitting==5 else "[J]   From wave 7. Extra %d-scrap seal after 15, 20, 25…"%Game.RETURN_REPAIR
+		if game.fitting!=5 and game.repairs>=game.repair_limit():cost="Next seal after wave %d"%maxi(15,ceili(game.wave/5.)*5)
 	label(481,457,cost,19,AQUA)
-	label(432,502,"[J]   Repair before or during waves %d–%d."%[Game.REPAIR_WAVE,game.waves.size()],17,SUB,416,book)
+	label(432,502,hint_text,17,SUB,416,book)
 	box(436,518,408,1,EDGE)
 	var w:Dictionary=game.pickups
 	label(432,543,"WRECKS    /    %d SAVED    /    %d STOLEN    /    %d REBUILT"%[w.saved,w.stolen,w.rebuilt],17,IVORY,416)
@@ -1464,6 +1519,8 @@ func _gauge(p:Vector2,amount:int,progress:float):
 	for s in [-1,1]: _stud(p.x+43*s,p.y+45)
 
 func objective_line()->String:
+	if game.overtime:
+		return "OVERTIME    /    %d COMPLETE    •    %s BEST    %d    •    %s"%[game.wave-1,Game.MODES[game.mode].to_upper(),app.profile.overtime_best(game.stop,game.mode),inspection_label()]
 	if game.challenge:
 		if game.restriction=="manual":return "CHALLENGE    /    %d OF %d BY HAND"%[game.pickups.saved,game.map.equipment.quota]
 		return "CHALLENGE    /    "+survey.ORDERS[game.map.id].to_upper()
@@ -1475,10 +1532,10 @@ func objective_line()->String:
 
 func pause_panel():
 	_fascia(Rect2(286,127,708,466),"PAUSED",game.map.title.to_upper())
-	var wave:Dictionary=game.waves[game.wave-1]
+	var wave:Dictionary=game.dispatch()
 	var status:="BUILD" if game.phase=="build" else "%d LEFT"%game.remaining
 	label(311,243,"WAVE  %02d     /     %s"%[game.wave,status],18,IVORY,279)
-	label(311,276,wave.name.to_upper(),29,CHALK,279,heavy)
+	label(311,276,wave.name.to_upper(),fit_size(wave.name.to_upper(),heavy,29,277),CHALK,279,heavy)
 	_gauge(Vector2(450,376),game.water,1.)
 	nut(382,487,12,GOLD)
 	label(405,495,"%d   SCRAP"%game.scrap,22,GOLD)
@@ -1491,11 +1548,17 @@ func pause_panel():
 	else:
 		_enamel(Rect2(632,373,325,40),WELL)
 		label(632,400,"CAST SHADOWS     /     HIGH ONLY",18,SUB,325)
-	_menu_row("restart","RETRY",Rect2(632,422,325,40))
+	if game.overtime and game.phase=="build" and game.wave>1:
+		button("restart",632,422,159,"RETRY")
+		button("stand_down",798,422,159,"STAND DOWN")
+	else:_menu_row("restart","RETRY",Rect2(632,422,325,40))
 	button("route",632,471,159,"CAMPAIGN")
 	button("menu",798,471,159,"MAIN MENU")
 	box(323,530,634,1,EDGE)
 	var copy:="Continue restores the start of this wave." if game.phase=="wave" else "Continue restores your latest build."
+	if game.overtime:
+		if game.phase=="wave":copy="Pause between waves to stand down. Continue restores this wave."
+		elif game.wave>1:copy="Stand down ends this shift. Campaign keeps your build for Continue."
 	label(286,550,objective_line(),17,GOLD,708)
 	label(286,571,copy,18,SUB,708,book)
 
@@ -1551,12 +1614,18 @@ func outcome():
 	var won:bool=app.modal=="won"
 	var caption:="DEPOT HELD" if won else "DEPOT DRY"
 	var stamp:String=wave_stamp(game.mode,game.wave,game.waves.size())
-	if game.challenge:caption="CHALLENGE CLEAR" if won else "CHALLENGE FAILED"
+	if game.overtime:
+		caption="SHIFT CLOSED" if won else "DEPOT DRY"
+		stamp=Game.MODES[game.mode].to_upper()+"   /   OVERTIME"
+	elif game.challenge:caption="CHALLENGE CLEAR" if won else "CHALLENGE FAILED"
 	_fascia(Rect2(205,73,870,574),caption,stamp,IVORY if won else RUST)
 	var line:String="%s    /    %d of 3 stars"%[game.map.title,_summary.stars] if won else "0 stars    /    Last through the gate    /    %s"%_summary.last_leak
-	if game.challenge:line=game.map.title+"    /    "+survey.CHALLENGES[game.map.id]
+	if game.overtime:
+		line=game.map.title+("    /    Stood down between waves" if won else "    /    Last through    /    "+str(_summary.last_leak))
+	elif game.challenge:line=game.map.title+"    /    "+survey.CHALLENGES[game.map.id]
 	label(238,181,line,20,CHALK)
-	if game.challenge:label(713,181,"CHALLENGE WINS    %d"%app.profile.challenge_wins(game.stop),17,SUB,318)
+	if game.overtime:label(713,181,"OVERTIME    /    DEPOT  %02d"%(game.stop+1),17,SUB,318)
+	elif game.challenge:label(713,181,"CHALLENGE WINS    %d"%app.profile.challenge_wins(game.stop),17,SUB,318)
 	else:label(713,181,"WINS   %d     /     BEST WATER   %02d"%[app.record.wins,app.record.best_water],17,SUB,318)
 	box(240,194,795,1,EDGE)
 	box(663,210,1,240,EDGE)
@@ -1570,7 +1639,16 @@ func outcome():
 	_best_tower(_summary.best)
 	_earnings()
 	box(240,458,795,1,EDGE)
-	if game.challenge:
+	if game.overtime:
+		_enamel(Rect2(240,476,795,56),IRON)
+		label(262,511,"WAVES COMPLETE",20,IVORY,-1,heavy)
+		var count:=str(game.wave-1)
+		label(437,515,count,fit_size(count,heavy,34,158),GOLD,158,heavy)
+		box(633,486,1,36,EDGE)
+		label(669,511,Game.MODES[game.mode].to_upper()+" BEST",20,IVORY,-1,heavy)
+		var best:=str(app.profile.overtime_best(game.stop,game.mode))
+		label(851,515,best,fit_size(best,heavy,34,158),AQUA,158,heavy)
+	elif game.challenge:
 		var detail:String=survey.ORDERS[game.map.id]
 		if game.restriction=="manual":detail+="    /    %d banked"%game.pickups.saved
 		_enamel(Rect2(240,476,795,56),IRON)
@@ -1584,8 +1662,8 @@ func outcome():
 func confirm():
 	var previous=app.checkpoint_preview()
 	_fascia(Rect2(278,206,724,308),"REPLACE CHECKPOINT?",previous.map.title.to_upper())
-	var stage:int=clampi(app.save_wave,1,previous.waves.size())
-	label(319,333,"WAVE  %02d     /     %s"%[stage,previous.waves[stage-1].name.to_upper()],25,GOLD,-1,heavy)
+	var notice:="%s  %02d     /     %s"%["OVERTIME" if previous.overtime else "WAVE",previous.wave,previous.dispatch().name.to_upper()]
+	label(319,333,notice,fit_size(notice,heavy,25,641),GOLD,-1,heavy)
 	label(319,368,"Starting over replaces this run with a fresh build on wave 1.",21,CHALK,-1,book)
 	label(319,396,"Your best results stay on file.",20,SUB,-1,book)
 	button("resume",319,433,315,"KEEP CURRENT RUN",true)

@@ -51,7 +51,7 @@ func _draw():
 		_dust(g.dust)
 		_scour(p,tint)
 	if g.phase=="build" and app.chosen=="":
-		if not app.tutor.practicing() and app.selected<0:_manifest(g.waves[g.wave-1])
+		if not app.tutor.practicing() and app.selected<0:_manifest(g.dispatch())
 		var a:float=angle(app.cursor) if app.aiming else g.fan.angle
 		var hot:bool=hit(app.cursor) or app.overlay.hit(app.cursor)=="aim"
 		var active:bool=app.aiming or hot

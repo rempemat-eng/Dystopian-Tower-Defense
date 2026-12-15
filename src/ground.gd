@@ -34,7 +34,7 @@ func _draw():
 		for side in [-1,1]:
 			draw_line(p+Vector2(-15,-14*side),p+Vector2(15,14*side),Color("e98051"),6,true)
 		draw_string(FONT,p+Vector2(-37,42),"02  CLOSED",HORIZONTAL_ALIGNMENT_CENTER,74,16,GOLD)
-	if game.phase=="build" and "k" in game.waves[game.wave-1].formation:
+	if game.phase=="build" and "k" in game.dispatch().formation:
 		_flight_path(game.wave)
 	if app.spilling:
 		if app.on_board(app.cursor):
