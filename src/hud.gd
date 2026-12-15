@@ -902,9 +902,13 @@ func _planned_vehicle(spec:Dictionary,amount:int,x:int,width:int):
 	_register_icon(vehicle_slot(spec)+5,Vector2(left+span/2,16),span)
 	label(column,14,"×%d"%amount,15,CHALK,28,heavy)
 	var p:=Vector2(column+4,25)
-	draw_circle(p,3.6,AQUA,true,-1.,true)
-	draw_colored_polygon([p-Vector2(0,6),p+Vector2(3.3,-1),p+Vector2(-3.3,-1)],AQUA)
-	label(column+9,29,gate_debit(spec),14,AQUA,20,heavy)
+	# Match the depot counter, including the Works return. Only scale
+	# the stencil. Portraits, call signs and hit tests keep the row transform.
+	var ink:=Reserve.ink(game.reserve_id)
+	draw_set_transform_matrix(_zone*Transform2D(0,Vector2(.42,.42),0,p))
+	Reserve.stamp(self,Vector2.ZERO,game.reserve_id,ink)
+	draw_set_transform_matrix(_zone)
+	label(column+9,29,gate_debit(spec),14,ink,20,heavy)
 
 func top_bar():
 	_space(Vector2.ZERO,ui_zoom())

@@ -27,6 +27,23 @@ func snap(id:String):
 	var frame:=root.get_texture().get_image()
 	check(frame.get_size()==SIZE and app.rigs.size==SIZE,"Native viewport")
 	check(frame.save_png(out.path_join(id+".png"))==OK,"Capture "+id)
+	if id.ends_with("-dispatch"):
+		var ui=app.overlay
+		var ink:=HUD.Reserve.ink(app.game.reserve_id)
+		var cells:=0
+		for key:String in ui.controls:
+			if not key.begins_with("enemy"):continue
+			var r:Rect2=ui.controls[key]
+			var stamp:=r.position+Vector2(r.size.x*.50+3*ui.ui_zoom(),25*ui.ui_zoom())
+			var px:=Vector2i(stamp*Vector2(frame.get_size())/Vector2(1280,720))
+			var hits:=0
+			for y in range(px.y-6,px.y+7):
+				for x in range(px.x-5,px.x+6):
+					var c:=frame.get_pixel(x,y)
+					if absf(c.r-ink.r)+absf(c.g-ink.g)+absf(c.b-ink.b)<.06:hits+=1
+			check(hits>=20,"Incoming %s mark uses %s ink at %s (%d pixels)"%[key,id,px,hits])
+			cells+=1
+		check(cells>0,"Vehicle preview visible in "+id)
 	print("Photographed ",id)
 
 func witness(kind:String):
@@ -36,6 +53,7 @@ func witness(kind:String):
 	for spec:Dictionary in g.convoy.values():
 		check(kind in HUD.gate_terms(spec,g.water,kind),"Same ledger unit for every arrival")
 	app.cursor=Vector2(-90,-90)
+	await snap(kind+"-dispatch")
 	var before:=g.water
 	var following:=false
 	var seen:=false

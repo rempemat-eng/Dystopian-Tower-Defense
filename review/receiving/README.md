@@ -6,6 +6,10 @@ The four original roads still defend water. After winning the water duty at Low 
 
 ![Switch on the route](fuel-berth.png)
 
+## Before the wave
+
+The top strip lists the number of vehicles above the amount **one** will steal. The preview uses the same stencil as the depot. On the [Pass](water-dispatch.png) each Runner takes one water. At the [fuel berth](fuel-dispatch.png) a Tender takes two drums of diesel. The display check samples every preview stamp in both first waves at native resolution.
+
 ## One arrival at each gate
 
 | Approach | Draw |

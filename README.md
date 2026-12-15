@@ -10,7 +10,7 @@ A tower defense game about keeping water moving along Main 06. Leave a wreck in 
 
 Open `project.godot` in **Godot 4.7.2 Standard**, let the import finish and press **F5**. On macOS, extract the universal ZIP in Finder and open **Dustline.app**. This test build uses ad hoc signing and lacks Apple notarization. If Gatekeeper blocks launch, record the message and use the Godot project.
 
-Choose **Begin at Deadwater**, place Stovepipe at the marked crossing and press **Space**. The convoy crosses twice. Keep water above zero for ten waves. The small number under each incoming vehicle shows how much it takes. The glass beside the depot drops and its lamp flashes when a vehicle gets through.
+Choose **Begin at Deadwater**, place Stovepipe at the marked crossing and press **Space**. The convoy crosses twice. Keep water above zero for ten waves. Before each wave the top bar shows how many of each vehicle are coming and what one will take. The glass beside the depot drops and its lamp flashes when a vehicle gets through.
 
 **Fuel berth** unlocks after a water victory at Low Tide Works. Select the Works on the route and use the switch under its sign. Raiders take fuel there. The Spillway and Standpipe spend it to pump seawater. Your original water record, workshop and ending are safe. This return has its own best result in each difficulty. Older saves resume on water.
 
