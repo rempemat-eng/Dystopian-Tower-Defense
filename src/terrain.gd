@@ -122,7 +122,10 @@ func _debris(p:Vector2,r:float,count:int):
 func _brush(p:Vector2,s:float):
 	# Keep trodden verges and poured footings short, without reseeding the rest of the site.
 	if Map.distance_to_road(p)<1.77:s*=.48
-	elif Map.bounds.has_point(p):s=minf(s,.18)
+	elif Map.bounds.has_point(p):
+		# A seedhead reaches 2.24 times the stem size. Keep it below
+		# a skid on free-build ground as well as the fixed starting sites.
+		s=minf(s,.136)
 	for pad in Map.sites:
 		if p.distance_squared_to(pad)<1.44:
 			s*=.31

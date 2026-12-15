@@ -2,6 +2,7 @@ extends SceneTree
 ## Check the built meshes, not just the broad placement rectangles.
 const Game:=preload("res://src/game.gd")
 const Rigs:=preload("res://src/rigs.gd")
+const Survey:=preload("res://src/site_survey.gd")
 const Span:=preload("res://src/bank_span.gd")
 var checks:=0
 var failed:=0
@@ -33,7 +34,15 @@ func _clearance(g:Game,world:Node3D):
 	var m:=g.map
 	var sites:={}
 	var blocked:={}
-	for p:Vector2 in m.sites:
+	# Repeat the player survey, including free verge plots between authored
+	# pads and the extra choices offered to strip and water crews.
+	var survey:=Survey.new()
+	var marks:=PackedVector2Array(m.sites)
+	for crew in ["repeater","comb","standpipe"]:
+		survey.prepare(g,crew)
+		for p in survey.spots:
+			if p not in marks:marks.append(p)
+	for p in marks:
 		var cell:=Vector2i(p.floor())
 		for i in range(-1,2):
 			for j in range(-1,2):
@@ -48,7 +57,7 @@ func _clearance(g:Game,world:Node3D):
 		var data:=node.mesh.surface_get_arrays(0)
 		var verts:PackedVector3Array=t*data[Mesh.ARRAY_VERTEX]
 		for v in verts:
-			if v.y<=.31 or v.y>=1.6:continue
+			if v.y<=.28 or v.y>=1.6:continue
 			var point:=Vector2(v.x,v.z)
 			if m.id=="deadwater" and point.distance_squared_to(Vector2(-8.01,3.41))<.39:
 				blocked["snag"]=true
@@ -56,7 +65,7 @@ func _clearance(g:Game,world:Node3D):
 			if not sites.has(key):continue
 			for pad:Vector2 in sites[key]:
 				if point.distance_squared_to(pad)<.92*.92:blocked[pad]=true
-	for pad:Vector2 in m.sites:
+	for pad in marks:
 		check(m.buildable(pad) and not blocked.has(pad),m.title+" crew footprint "+str(pad))
 	check(not blocked.has("snag"),m.title+" does not retain the old wash stump")
 	for p in m.warning_posts:

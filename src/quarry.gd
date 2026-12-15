@@ -1433,7 +1433,14 @@ func _water_and_power():
 	_siding_crossing(west,east)
 	b.supply(Vector3(16.2,.494,-2.33),_downturn(north,Z),.123,-.054)
 	b.supply(_downturn(elbow_base,X),_downturn(east,-X),.137,-.053)
-	b.supply(_downturn(west,X),Vector3(-24.887,.359,13.72),.137,-.053)
+	# Follow the outer edge of the service verge, clear of the crew
+	# footings. Retain the original sleeve below the spur and silo tee.
+	var run:=Vector3(2.42,.436,14.107)
+	var bend:=Vector3(-16.02,.38,14.078)
+	b.supply(_downturn(west,X),run,.137,-.053)
+	b.supply(run,bend,.137,-.053)
+	b.supply(bend,Vector3(-20.32,.361,13.72),.137,-.053)
+	b.supply(Vector3(-20.32,.361,13.72),Vector3(-24.887,.359,13.72),.137,-.053)
 	b.pipe(Vector3(-24.887,.359,13.72),Vector3(-24.887,.359,14.04),.147,IRON)
 
 # The teal witness stripe lies above ballast but passes beneath every
