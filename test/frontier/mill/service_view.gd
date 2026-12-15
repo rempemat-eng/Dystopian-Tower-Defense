@@ -2,7 +2,6 @@ extends "res://test/frontier/mill/play.gd"
 ## Native service views. Release the drying screens with the actual local control.
 func samples():
 	var views:=[[Vector2(20.,5.),"MillCistern"],[Vector2(9.8,10.2),"WashReturn"]]
-	if "--blind" in OS.get_cmdline_user_args():views=[]
 	for item in views:
 		goto(item[0],3.)
 		rigs.render_target_update_mode=SubViewport.UPDATE_ONCE
