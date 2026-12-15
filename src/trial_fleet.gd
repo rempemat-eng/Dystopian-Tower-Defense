@@ -154,6 +154,16 @@ class Drive extends Node3D:
 					var turn:=Basis(Vector3.BACK,fposmod(distance/(unit*joint.radius),TAU))
 					if joint.steer:turn=Basis(Vector3.UP,steering)*turn
 					joint.swing(turn)
+				"look":
+					# Keep both hands on the controls. A driver checks the turn,
+					# a lookout scans the queue above the recovery cab. Pausing
+					# freezes both the clock and the suspension response.
+					var phase:=time*1.53+float(e.id)*.76+joint.pivot.x*1.871
+					var glance:=sin(phase)*(.48+.52*sin(phase*.67))
+					var optics:=job=="picker" and joint.pivot.y>4.
+					var yaw:=.027*glance if optics else glance*.124+steering*.44
+					var nod:=.009*cos(phase*.71) if optics else .034*cos(phase*.71)+dip*.85
+					joint.swing(Basis(joint.axis,yaw)*Basis(Vector3.BACK,nod))
 				"drill":
 					joint.swing(Basis(joint.axis,fposmod(distance*5.2+submerged*TAU,TAU)))
 				"shoe":
