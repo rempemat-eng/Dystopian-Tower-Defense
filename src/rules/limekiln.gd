@@ -24,13 +24,41 @@ func build_reason(map, point: Vector2) -> String:
 	if point.x < -23.01 and point.y < -11.28:return "Launch winch"
 	if point.distance_squared_to(Vector2(-19.35,-3.32))<1.31*1.31:return "Switch house motor"
 	if point.distance_squared_to(Vector2(-18.09,9.17))<.91:return "Windsock"
+	return _scale_clearance(map,point,false)
+
+
+func footing_reason(map,point:Vector2)->String:
+	# The uphill catwalk behind the kiln and the ladder to the conveyor
+	# remain accessible above their old narrow ground-level plinths.
+	var kiln:Vector2=map.SCENERY[0][1]
+	var walk:=kiln-Vector2(1.784,1.94)
+	if point.distance_to(Geometry2D.get_closest_point_to_segment(point,walk,walk+Vector2(3.66,0)))<1.01:return "Kiln catwalk"
+	var ladder:Vector2=map.SCENERY[1][1]+Vector2(-.1,-.94)
+	if point.distance_to(ladder)<1.17:return "Conveyor ladder"
+	# The adit, slaker pipe and return sleeve protrude past their pads.
+	if point.x< -24.29 and point.y< -6.71:return "Adit portal"
+	if point.distance_to(Vector2(17.06,-5.17))<1.17:return "Slaker services"
+	for sleeve in [Vector2(5.12,13.72), Vector2(10.69,13.72)]:
+		if point.distance_to(sleeve)<1.09:return "Wash main"
+	if point.distance_to(Vector2(2.76,-2.14))<1.07:return "Quarry face"
+	return _scale_clearance(map,point,true)
+
+
+func _scale_clearance(map,point:Vector2,heads:bool)->String:
 	var i:int=map.distances.bsearch(map.merge)
 	if i+26>=map.road.size():return ""
 	var d:Vector2=map.road[i].direction_to(map.road[i+26])
 	var seam:Vector2=map.road[i]+d*preload("res://src/grade_traffic.gd").SCALE_ENTRY
 	for side:float in [-1.,1.]:
 		var beam:=seam-d.orthogonal()*side*LAMP_OUTSET
-		if point.distance_squared_to(Geometry2D.get_closest_point_to_segment(point,beam,beam+d*lamp_run(side)))<1.17:return "Scale lamps"
+		var tip:=beam+d*lamp_run(side)
+		if heads:
+			# The lamp heads are wider than the beam. Only the two ends
+			# need this extra clearance, leaving the inside of the bend free.
+			for cap:Vector2 in [beam,tip]:
+				var delta:Vector2=(point-cap).abs()
+				if delta.x<1.1 and delta.y<1.01:return "Scale lamps"
+		elif point.distance_squared_to(Geometry2D.get_closest_point_to_segment(point,beam,tip))<1.17:return "Scale lamps"
 	return ""
 
 

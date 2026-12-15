@@ -13,6 +13,24 @@ func build_reason(map, point:Vector2)->String:
 	if map.BASIN == Vector2.ZERO:return ""
 	return Service.reserve(point,map.LAKE,_prior_runout)
 
+# The deck corners of a fully built crew overhang the stock base. Check
+# exposed fence ends, the workshop's east eave and the two rock toes.
+func footing_reason(map,p:Vector2)->String:
+	if map.BASIN==Vector2.ZERO:return ""
+	if Service.near(p,Service.YARD_RETURN,1.01):return "Crew fence"
+	for i in [0,1,4]:
+		var rail:Array=Service.RAILS[i]
+		var foot:=Geometry2D.get_closest_point_to_segment(p,rail[0],rail[1])
+		if p.distance_squared_to(foot)<1.01*1.01:return "Crew fence"
+	var yard:Array=map.SCENERY[0]
+	var local:Vector2=(p-yard[1]).rotated(yard[3])
+	if local.x>0. and (local.abs()-yard[2]).max(Vector2.ZERO).length()<1.07:return "Workshop eave"
+	if p.distance_to(Vector2(26.56,-8.1))<.97:return "Too close to the rocks"
+	# The repair bay extends north of the apron. A rubble toe lies east.
+	if Service.HARD[1].grow_individual(0.,.19,0.,0.).grow(.8).has_point(p):return "Works apron"
+	if p.distance_to(Vector2(-2.01,8.2))<1.:return "Too close to the rocks"
+	return ""
+
 # Only the landing mat grew. Read the entire ticket against its original
 # survey first, including the old deck and all later crew orders. A corrupt
 # or overlapping order must never get a free move by claiming an old date.

@@ -183,7 +183,7 @@ func site_reason(pos:Vector2,key:String,installed:=false)->String:
 	if not _active():return "Shift closed"
 	if not pos.is_finite():return "Outside the site"
 	var at:=rules.snap(map,pos)
-	var blocked:=map.reason(at)
+	var blocked:=map.reason(at,installed)
 	if blocked:return blocked
 	for post in towers:
 		if at.distance_to(Vector2(post.x,post.z))<TOWER_SPACING-.000001:

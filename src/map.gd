@@ -261,7 +261,7 @@ func feed_at(p:Vector2)->Vector2:
 			remaining=d
 	return near
 
-func reason(p:Vector2) -> String:
+func reason(p:Vector2, installed:=false) -> String:
 	if not p.is_finite() or p.x<bounds.position.x or p.x>bounds.end.x or p.y<bounds.position.y or p.y>bounds.end.y:
 		return outside
 	if airfield:
@@ -271,6 +271,8 @@ func reason(p:Vector2) -> String:
 	if distance_to_road(p)<clearance: return "Keep the road clear"
 	for post in warning_posts:
 		if p.distance_squared_to(post)<1.222*1.222:return "Soft ground sign"
+		# The enamel diamond projects almost half a metre either side.
+		if not installed and absf(p.x-post.x)<1.33 and absf(p.y-post.y)<.9:return "Soft ground sign"
 	if BASIN!=Vector2.ZERO and ((p-LAKE)/(BASIN+Vector2(.85,.85))).length()<1: return "Reservoir"
 	var blocked := rules.build_reason(self, p)
 	if not blocked.is_empty(): return blocked
@@ -279,7 +281,7 @@ func reason(p:Vector2) -> String:
 	for item in SCENERY:
 		var d:Vector2 = (p-item[1]).rotated(item[3]).abs()-item[2]
 		if d.max(Vector2.ZERO).length()<.92: return "Blocked by machinery"
-	return ""
+	return "" if installed else rules.footing_reason(self,p)
 
 func buildable(p:Vector2) -> bool:
 	return reason(p)==""

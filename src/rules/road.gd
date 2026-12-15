@@ -18,6 +18,12 @@ func build_reason(_map, _point: Vector2) -> String:
 	return ""
 
 
+# Local projections beyond the original plinths matter when buying a
+# post. Older shifts keep their installed footing and all existing checks.
+func footing_reason(_map, _point: Vector2) -> String:
+	return ""
+
+
 func challenge_met(_game) -> bool:
 	return false
 

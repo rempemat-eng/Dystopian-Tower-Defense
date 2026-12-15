@@ -168,6 +168,35 @@ func on_quay(edges:Array,point:Vector2,radius:float)->bool:
 		if point.distance_squared_to(Geometry2D.get_closest_point_to_segment(point,a,b))<radius*radius:return false
 	return true
 
+# Outboard bollards of the two projecting landings, measured at the
+# concrete toe. The raised walkway itself sits above the low deck.
+const LANDING_TOES:=[Vector2(-17.284,13.795),Vector2(-14.156,13.795),
+	Vector2(3.716,-13.685),Vector2(6.844,-13.685),Vector2(4.734,13.915)]
+func footing_reason(map,p:Vector2)->String:
+	for toe in LANDING_TOES:
+		if p.distance_to(toe)<1.09:return "Quay bollard"
+	for walk in WALKS:
+		if p.distance_to(Geometry2D.get_closest_point_to_segment(p,walk[0],walk[1]))<1.47:return "Quay railing"
+	if p.distance_to(Vector2(-26.21,-8.51))<1.1:return "Gate post"
+	if p.distance_to(Geometry2D.get_closest_point_to_segment(p,Vector2(17.92,-6.242),Vector2(20.21,-6.241)))<.97:return "Penstock fence"
+	for corner in [Vector2(13.91,-12.22),Vector2(22.13,-12.22)]:
+		if p.distance_to(corner)<1.11:return "Penstock corner"
+	# Service arms extend 47 cm each side beyond the access tracks.
+	for i in [0,3,4,5]:
+		var track:Array=map.equipment.tracks[i]
+		var along:Vector2=track[0].direction_to(track[1])
+		var centre:Vector2=track[0]+along*(2.517 if i==3 else 1.76)
+		for side in [-.471,.471]:
+			if p.distance_to(centre+along.orthogonal()*side)<1.12:return "Keep the service gates clear"
+	for i in 3:
+		var bank:Vector2i=map.equipment.pockets[i]
+		for j in [bank.x,bank.y]:
+			var normal:Vector2=map.road[j-1].direction_to(map.road[j+1]).orthogonal()
+			var staff:Vector2=map.road[j]+normal*map.equipment.sides[i]*2.67
+			if p.distance_to(staff)<1.21:return "Tide gauge"
+	return ""
+
+
 func build_reason(map,point:Vector2)->String:
 	if point.x>Span.WEST-1. and point.x<Span.EAST+1. and absf(point.y-.4)<2.378:
 		return "Keep the return walls clear"
