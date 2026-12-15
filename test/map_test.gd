@@ -24,7 +24,7 @@ func _initialize():
 			"A lime tipper pays two scrap on every contract")
 		check(quarry.convoy.c.reward==3 and quarry.convoy.X.reward==50,"Other quarry bounties stay intact")
 	for i in 10:
-		var pct:float=[78,78,78,78,78,78,83.5,89,94.5,100][i]
+		var pct:float=[92,92,92,92,92,92,94,96,98,100][i]
 		check(is_equal_approx(assisted.waves[i].scale,standard.waves[i].scale*pct/100.0),
 			"Cut Relief lets the final four trains close the gap gradually")
 	var pass_run:=Game.new()

@@ -92,7 +92,7 @@ static func definition() -> Dictionary:
 		"high_from":8,"soft":SOFT_ZONES,"grates":SPILL_SITES,
 		"scenery":SCENERY,"blocks":[0,2,4,5,6,7,8,10,11,12,13],"rocks":[],"reservoir":Vector2.ZERO,"basin":Vector2.ZERO,
 		"bounds":Rect2(-25.50,-12.78,51.,25.65),"clearance":1.94,
-		"waves":waves,"convoy":roster,"equipment":{"restriction":"fixed","sides":[1,-1,-1],"relief":78,"relief_end":100,
+		"waves":waves,"convoy":roster,"equipment":{"restriction":"fixed","sides":[1,-1,-1],"relief":92,"relief_end":100,
 			"late_from":7,"late_hp":1.0+DROUGHT_BONUS*.01,
 			"hard_rule":"15 water  •  Escorts  •  +%d%% HP W7+  •  Spill on boss"%DROUGHT_BONUS,
 			"fan":{"x":FAN.x,"z":FAN.y,"angle":2.7}},

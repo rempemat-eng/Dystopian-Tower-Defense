@@ -460,7 +460,7 @@ func _draw():
 			cue=PIPE
 		"swept":
 			header="04   /   FAN SET"
-			task="The wind also stops shoulder sprints inside the arc."
+			task="In chalk, the crew works only inside the fan arc."
 		"hook":
 			header="02   /   TOW DRILL"
 			task="Watch the Picker hook a wreck at the grate."

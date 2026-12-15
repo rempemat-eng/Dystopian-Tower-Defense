@@ -51,6 +51,12 @@ func obscured(game, tower: Dictionary, enemy: Dictionary) -> bool:
 	return not game.dust.is_empty() and Fan.obscured(game, tower, enemy)
 
 
+func crew_hold(game, wreck:Dictionary) -> String:
+	if game.dust.is_empty() or Fan.covers(game.fan, Vector2(wreck.x, wreck.z), game.fan.angle):
+		return ""
+	return "Chalk in yard    /    Crew stays under fan"
+
+
 func finish_wave(game) -> void:
 	game.dust.clear()
 

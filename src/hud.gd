@@ -1096,6 +1096,8 @@ func _claim_hint(wreck:Dictionary) -> String:
 		return "Picker attaching    /    Click now for %d scrap or break the hook with the Spillway"%wreck.value
 	if wreck.get("reeling",-1)>=0: return "Reeling    /    %.1f s left    •    Click to take %d scrap now"%[game.reel_seconds()-wreck.wound,wreck.value]
 	if game.sweep and game.phase=="wave":
+		var hold:String=game.rules.crew_hold(game,wreck)
+		if not hold.is_empty():return "%s    /    Click for %d scrap"%[hold,wreck.value]
 		if game.contested(wreck):return "Crew waiting    /    Click now for %d scrap"%wreck.value
 		return "Crew arriving in %.1f s    /    Click for %d scrap"%( [(Game.SWEEP_SECONDS-wreck.get("safe_time",0.)),wreck.value] )
 	var gross:int= wreck.get("gross",wreck.value)
@@ -1256,7 +1258,9 @@ func hint():
 		tint=GOLD
 	elif key=="sweep":
 		msg="V   /   Auto-collect after 3 clear seconds. Click sooner if a Picker or heavy is within 5 m behind."
-		if game.map.equipment.has("piled"):
+		if game.fan:
+			msg="V   /   Crew needs 3 clear seconds. While chalk hangs in the yard, the crew works only inside the fan arc."
+		elif game.map.equipment.has("piled"):
 			msg="V   /   Auto-collect after 3 clear seconds. Pickers, flatbeds or heavies within 5 m behind reset the timer."
 	elif key=="van_pause":
 		msg="P    /    Pause and choose Crew van to replace one crew with no posts on the road."

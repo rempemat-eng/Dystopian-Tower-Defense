@@ -115,6 +115,14 @@ func run():
 			app.click(ui.controls.aim.get_center())
 			check(app.aiming,"Fan has a clickable HUD control")
 			app.cancel()
+			g.start_wave()
+			g.toggle_sweep()
+			var load_on_road:={"owner":-1,"hooked":false,"value":18,"x":12.,"z":4.,"distance":43.}
+			g.dust.append({"x":0.,"z":0.,"time":3.})
+			var hint:String=ui.wreck_hint(load_on_road)
+			check("Chalk" in hint and "fan" in hint and "18 scrap" in hint,"A held load names both the delay and the manual claim")
+			g.dust.clear()
+			check("arriving" in ui.wreck_hint(load_on_road),"Crew countdown resumes once the yard clears")
 		app.new_run(false,[stop,1,0,true])
 		await frame()
 		if stop==0:

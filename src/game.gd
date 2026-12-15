@@ -497,6 +497,7 @@ func toggle_sweep() -> bool:
 
 func contested(w:Dictionary)->bool:
 	if w.owner>=0 or w.hooked or not rules.can_collect(self,w):return true
+	if rules.crew_hold(self,w):return true
 	for e in enemies:
 		if (e.type!="scrapper" and e.type not in HEAVIES and not (e.get("claims_load",false) and not e.attempted)) or e.get("afloat",false):continue
 		var at := map.traffic.wreck_distance(e,w)

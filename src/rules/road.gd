@@ -44,6 +44,12 @@ func shoulder_clear(_game, _bike: Dictionary) -> bool:
 	return true
 
 
+func crew_hold(_game, _wreck: Dictionary) -> String:
+	# Foot crews alone wait for local conditions. A direct order or a
+	# winch line can still recover any unclaimed load.
+	return ""
+
+
 func can_collect(_game, _wreck: Dictionary) -> bool:
 	# Shared by manual pickups and automatic reels. Must be side-effect free.
 	return true

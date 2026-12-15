@@ -179,13 +179,13 @@ func _index():
 		"Blue grates extend the pool to 5.5 m for 10 s. Keep one water in the depot. Values shown use stock fittings.")
 	_equipment("CREW","Road crew","All stops","V","Toggle","No cost","3 clear seconds",
 		"Automatically collects a wreck after 3 clear seconds. An approaching threat resets the clock.",
-		"Pickers, flatbeds and heavies within 5 m behind can delay collection. Click early if the gap is closing.")
+		"Pickers, flatbeds and heavies within 5 m behind stop the clock. In chalk, crews stay inside the fan arc.")
 	_equipment("REPAIR","Depot repair","All stops","J","From wave 7","3 in stock","+1 water",
 		"Patch a damaged tank before or during a wave. The depot cannot hold more than its starting supply.",
 		"Stock costs %d, %d, then %d. Overtime adds a %d-scrap seal after waves 15, 20, 25… Portable kit once, Crew van none."%(Game.REPAIR_PRICES+[Game.RETURN_REPAIR]))
 	_equipment("FAN","Crosswind fan","Limekiln Cut","G","Between waves","No cost","9.5 m reach",
 		"Select the fan and click the road to set its bearing. The arc stays fixed during the wave.",
-		"Aim where the two grades join at the scale. The arc clears chalk and stops shoulder sprints.")
+		"The arc clears chalk and stops shoulder sprints. In dust, click outside the arc to salvage by hand.")
 	_equipment("CRANE","Yard crane","Salt Exchange","C","Once a wave","No cost","%d scrap"%Game.WRECK_CAP,
 		"Select the crane, then click a loose wreck. Lift before a crush. A scorched load has already lost value.",
 		"Free a claimed load first. Gates close south to north. Freight waits for cabs and trailers on the tracks.")

@@ -12,6 +12,7 @@ func check(ok:bool,label:String):
 
 func _initialize():
 	quit(1)
+	_quarry_pickups()
 	for index in Game.Map.MAPS.size():
 		var g:=Game.new(index)
 		var r:=Game.new(index,0)
@@ -89,3 +90,36 @@ func _initialize():
 	check(run._target(t)==truck,"Empty sky releases the crew to cover the verge")
 	print("Crew and air: %d checks, %d failed"%[checks,failed])
 	quit(1 if failed else 0)
+
+func _quarry_pickups():
+	for mode in 3:
+		var g:=Game.new(1,mode)
+		if not g.sweep:g.toggle_sweep()
+		check(g.aim_fan(0.) and g.start_wave(),"Set the fan before dispatch")
+		var p:=Vector2(g.fan.x,g.fan.z)
+		var cloud:={"x":p.x-2.,"z":p.y,"time":3.}
+		for i in 4:
+			var unit:=g._make_enemy(g.convoy.h,1)
+			unit.x=p.x+(4. if i==0 else -4.)
+			unit.z=p.y
+			g._kill(unit)
+		var clear:=g.wrecks[0]
+		var exposed:=g.wrecks[1]
+		var manual:=g.wrecks[2]
+		var reeled:=g.wrecks[3]
+		for tick in 179:g._sweep()
+		g.dust.append(cloud)
+		check(not g.contested(clear) and g.contested(exposed),"Only the fan lane protects the road crew in chalk")
+		g._sweep()
+		check(g._wreck(clear.id).is_empty() and not exposed.has("safe_time"),"A dust alert resets exposed pickups only")
+		check(g.collect(manual.id),"A direct claim remains available in chalk")
+		g._place(Vector2(reeled.x,reeled.z),"winch")
+		check(g.toggle_reel(2),"Local reel available")
+		for tick in ceili(g.reel_seconds()/Game.TICK)+1:g._reel()
+		check(g._wreck(reeled.id).is_empty() and not g._wreck(exposed.id).is_empty(),"A local line still works in dust")
+		g.toggle_reel(2)
+		g.dust.clear()
+		for tick in 179:g._sweep()
+		check(g.wrecks.size()==1,"Wait three new clear seconds")
+		g._sweep()
+		check(g.wrecks.is_empty() and g.pickups.saved==4,"Clock restarts once the chalk settles")
