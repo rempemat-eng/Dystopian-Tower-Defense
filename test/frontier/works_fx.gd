@@ -1,0 +1,32 @@
+extends "res://src/fx.gd"
+## Keep physical effects in Clear photographs. The isolated player supplies
+## local signs, flight strips and instruments independently of the route.
+func _ready():
+	super._ready()
+	app=get_tree()
+	flights.hide()
+	set_process(false)
+
+func _draw():
+	if not app.g:return
+	_edge.half_pixel=.5/maxf(.5,get_screen_transform().get_scale().x)
+	_particles=0
+	tier=app.preset
+	var g:Game=app.g
+	_surface(g.map.palette)
+	_survey(g)
+	if g.spill:_wash(g.spill,app.elapsed)
+	for e in g.enemies:_dust(e,app.elapsed)
+	for w in g.wrecks:_smoke(w,app.elapsed)
+	for fx in app.slips:
+		var p:=_point(fx)
+		var t:float=fx.age/fx.duration
+		match fx.kind:
+			"shot":
+				if fx.type in Game.TYPES:_shot(fx,p,t)
+			"impact":_shock(p,t,fx.radius,_pressure(p))
+			"kill":_blast(p,t,_impact_lift(fx),Chips.seed_for(fx.x,fx.z))
+			"salvage":_pickup(fx,p,t)
+			"build","upgrade","sell":_construction(p,fx.kind,t)
+			"drop":_snap(p,t)
+			"spill":_splash(p,t,_wash_radius(g.spill))

@@ -18,7 +18,7 @@ func _init(site:String,index:int):
 	branch=index
 	var script=load("res://test/frontier/"+site+("/orders.gd" if rope else "/order.gd"))
 	order=script.new(index,true) if rope else script
-	job=order.TITLE[index] if rope else (order.NAMES[index] if index<3 else "Hand stamp / gate relief")
+	job=order.TITLE[index] if rope else order.NAMES[index]
 
 func window(g,tick:int):
 	if not shots or g.towers.size()<4:return
@@ -44,12 +44,7 @@ func window(g,tick:int):
 func drive(g,until:=0,limit:=10,player=null):
 	while g.phase=="build" and g.wave<=limit:
 		if rope:order.buy(g)
-		elif branch==3 and g.wave==10:
-			# Hold the last purchases. Sell two posts to see the tail
-			# reach the gate before the upper yard has cleared.
-			for post in g.towers.duplicate():
-				if post.id==1 or post.type=="sight":g.sell(post.id)
-		else:order.issue(g,branch%3)
+		else:order.issue(g,branch)
 		if not g.start_wave():return false
 		var tick:=0
 		while g.phase=="wave":

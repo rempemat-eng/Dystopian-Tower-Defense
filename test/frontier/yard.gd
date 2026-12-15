@@ -34,6 +34,11 @@ class Board extends Node2D:
 	func _draw():driver.draw_hud()
 	func _unhandled_input(event):driver.command(event)
 
+var air=preload("res://test/frontier/works_fx.gd").new()
+var game:Game:
+	get:return g
+var effects:Array:
+	get:return slips
 var audio:Audio
 var muted:=false
 var guide:=false
@@ -91,6 +96,7 @@ func _boot():
 	varnish.set_shader_parameter("detail",2)
 	curtain.material=varnish
 	root.add_child(curtain)
+	root.add_child(air)
 	board.driver=self
 	root.add_child(board)
 	root.size_changed.connect(_size)
@@ -144,6 +150,7 @@ func goto(site:Vector2,zoom:float):
 
 func shot(filename:String,hide_ui:=false):
 	hud_visible=not hide_ui
+	air.queue_redraw()
 	board.queue_redraw()
 	await process_frame
 	await RenderingServer.frame_post_draw
@@ -172,18 +179,20 @@ func tick(dt:float):
 	elapsed+=dt
 	if old!=g.phase:
 		Books.advance(g)
+	show_step(dt)
+	if old!=g.phase:
 		if g.phase=="build":
-			say("Wave %02d clear    /    +%d scrap    ·    V takes any loose wrecks"%( [g.wave-1,Game.CLEAR_BONUS] ))
+			if last_cue<0. or elapsed-last_cue>1.6:say("Wave %02d clear    /    +%d scrap    ·    V takes any loose wrecks"%[g.wave-1,Game.CLEAR_BONUS])
 			sound("clear")
 		else:
 			_cancel()
 			sound(g.phase)
-	show_step(dt)
 
 func sound(cue:String):
 	if audio:audio.play(cue)
 
 func show_step(dt:float):
+	air.queue_redraw()
 	life-=dt
 	for i in range(slips.size()-1,-1,-1):
 		slips[i].age+=dt
@@ -191,9 +200,10 @@ func show_step(dt:float):
 	for ev in g.events:
 		if audio:audio.event(ev)
 		if ev.kind=="shot":rigs.animate(ev,elapsed)
-		if ev.kind in ["shot","impact","leak","salvage","kill"]:
+		if ev.kind in ["shot","impact","leak","salvage","kill","build","upgrade","sell","spill","drop"]:
 			ev.age=0.
-			ev.keep=(.42 if ev.get("extra")=="lob" else .14) if ev.kind=="shot" else .48
+			ev.keep={"repeater":.14,"comb":.22,"mortar":.42,"winch":.32,"sight":.16,"rack":.32}.get(ev.type,.23) if ev.kind=="shot" else (.38 if ev.kind=="impact" else .75)
+			ev.duration=ev.keep
 			slips.append(ev)
 		if ev.kind=="leak" and ev.get("lost",ev.value):
 			last_cue=elapsed
@@ -307,17 +317,23 @@ func key(code:int):
 			elif g.charged:chosen="spill"
 			else:say("Spillway resets next wave")
 		KEY_R:
-			if selected>=0 and g.sell(selected):
+			var post:=g.tower_at(selected)
+			if post and g.sell(selected):
+				paint("sell",post)
 				_cancel()
-				sound("sell")
+
 		KEY_Q,KEY_E:
 			var t:=g.tower_at(selected)
 			if t:
-				if g.upgrade(selected,int(code==KEY_E) if t.level==1 else t.branch):sound("upgrade")
+				if g.upgrade(selected,int(code==KEY_E) if t.level==1 else t.branch):
+					paint("upgrade",t)
 				else:say("Check scrap and crew level")
 		KEY_TAB:
 			var t:=g.tower_at(selected)
 			if t:g.set_priority(t.id,Game.PRIORITIES[(Game.PRIORITIES.find(t.priority)+1)%4])
+
+func paint(kind:String,t:Dictionary):
+	g.events.append({"kind":kind,"x":t.x,"z":t.z,"value":0})
 
 func click(at:Vector2):
 	note=""
@@ -327,7 +343,7 @@ func click(at:Vector2):
 		return
 	if chosen:
 		if g.build(at,chosen):
-			sound("build")
+			paint("build",g.towers.back())
 			selected=g.towers.back().id
 			chosen=""
 		else:
@@ -363,19 +379,6 @@ func circle(pos:Vector2,r:float,ink:Color):
 func draw_hud():
 	if not g:return
 	buttons.clear()
-	for s in slips:
-		var p:=Map.screen(Vector2(s.x,s.z))
-		var t:float=s.age/s.keep
-		if s.kind=="shot":
-			var q:=Map.screen(Vector2(s.tx,s.tz))-Map.lift(.55)
-			p-=Map.lift(1.12)
-			if s.get("extra")=="lob":
-				board.draw_circle(p.lerp(q,t)-Vector2(0,126.*t*(1.-t)),2.4,Paper)
-			else:board.draw_line(p.lerp(q,t),q,Color(Ochre,1.-t),1.2,true)
-		elif s.kind=="impact" or s.kind=="kill":
-			for k in 8:
-				var d:=Vector2.from_angle(k*2.41)
-				board.draw_line(p+d*t*19,p+d*t*24,Color(Ochre,1.-t),2,true)
 	if g.spill:circle(Vector2(g.spill.x,g.spill.z),g.spill.radius,Jade)
 	if not hud_visible:return
 	for e in g.enemies:
@@ -500,7 +503,8 @@ func panel():
 			label(355,y,entries()[name_],19,Paper,743)
 			y+=40
 		label(178,520,"Stars     /     Hold the tank     ·     Keep %d water     ·     %s"%[g.map.star_water,g.map.objective.to_lower()],20,Jade)
-		label(178,559,"W    Spill on a road once per wave       V    Collect between waves       J    Buy water from wave 7       Tab    Change target",19,Paper,919)
+		var spill_hint:="Dry shift    No Spillway" if challenge else "W    Spill on a road once per wave"
+		label(178,559,spill_hint+"       V    Collect between waves       J    Buy water from wave 7       Tab    Change target",19,Paper,919)
 		label(178,601,"G    Graphics      T    Tilt      M    Audio      P    Pause      X    Speed      F    Local equipment      Esc    Cancel",19,Paper,919)
 		return
 	bar(Rect2(313,191,654,337))
