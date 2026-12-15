@@ -11,7 +11,7 @@ const PLAN:={
 	"canal":[["decant",3],["gang",1],["repeater",6],[1,0],[2,0],[1,0],[2,0],[4,1],[4,1],["sight",9],[5,0],[5,0],[3,0],[3,0]],
 	"mill":[["decant",1],["sight",6],["bell",2],[2,0],["repeater",8],[1,0],[2,0],[1,0],[5,1],[5,1],[3,0],[3,0],["mortar",3],[6,0],[6,0]],
 	"dock":[["capstan",1],["repeater",6],["scale",2],[1,0],[1,0],[2,0],[2,0],[3,1],[3,1],["sight",3],[5,0],[5,0],[4,0],[4,0]],
-	"thaw":[["grit",2],["condenser",4],[1,0],[1,0],[2,0],[2,0],["repeater",8],[4,1],[4,1],["repeater",9],[5,0],[5,0],["sight",3]]}
+	"thaw":[["grit",2],["condenser",4],[1,0],[1,0],[2,0],[2,0],["sight",6],[4,0],[4,0],["repeater",8],[5,0],[5,0],["repeater",9]]}
 var g
 var left:=[]
 var work:=false
@@ -39,9 +39,12 @@ func buy():
 func attend():
 	# On the short northern road, spend early receipts while the next
 	# group is still rounding the first pond. One shop visit per wave.
-	if g.map.id=="thaw" and g.wave>=3 and g.wave!=stopped and g.scrap>=105:
-		buy()
-		stopped=g.wave
+	if g.map.id=="thaw" and g.wave>=3 and g.wave!=stopped and left:
+		var row:Array=left.front()
+		var price:int=g.tower_spec(row[0]).cost if row[0] is String else g.tower_at(row[0]).upgrade_cost
+		if g.scrap>=maxi(105,price):
+			buy()
+			stopped=g.wave
 	# At the dock and mill, dispatch a fitter in the last call. Salvage
 	# crews buy those fittings before the whistle.
 	if work and g.inspection() and g.wave!=stopped and g.scrap>=115:

@@ -4,13 +4,15 @@ func _initialize():
 	var args:=OS.get_cmdline_user_args()
 	var swap:="--swap" in args
 	if swap:args.remove_at(args.find("--swap"))
+	var both:="--both" in args
+	if both:args.remove_at(args.find("--both"))
 	var skipped:=false
 	var count:=0
 	for site in Order.PLAN:
 		for mode in 3:
 			var won:=false
 			for branch in 2:
-				if swap and (mode==0 or branch==0):continue
+				if swap and not both and (mode==0 or branch==0):continue
 				if args and site not in args and str(mode) not in args and site+str(mode)+str(branch) not in args:continue
 				var order=Order.new(site,mode,branch)
 				if swap:order.left[0][0]="repeater"

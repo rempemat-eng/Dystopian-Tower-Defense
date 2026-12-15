@@ -134,8 +134,40 @@ func moving():
 	works.reset()
 	host.free()
 
+func ice_spray():
+	var host:=Node3D.new()
+	root.add_child(host)
+	var order=preload("res://test/frontier/relief/order.gd").new("thaw",1,0)
+	var g=order.g
+	g.start_wave()
+	var sled:Dictionary=g._make_enemy(g.convoy.n,104)
+	g.towers.clear()
+	for q in 3:
+		works.sync(host,g,.071*(q+1),q)
+		var spray=works.fixtures[sled.id].get_node("SnowKick")
+		var m:MultiMesh=spray.multimesh
+		check(spray.visible and m.visible_instance_count==(14 if q==0 else 28),"Snow scales with preset")
+		var inside:=true
+		var dry:=true
+		for i in m.visible_instance_count:
+			var at:=W.Powder.kick(.071*(q+1),sled.id,i).origin
+			inside=inside and absf(at.x)<.56 and absf(at.z)<.53 and at.y>0.
+			dry=dry and absf(at.z)>=.161
+		check(inside and dry,"Depth-tested snow clears the skis and the next bumper")
+		sled.jammed=true
+		works.sync(host,g,.322,q)
+		check(not spray.visible,"No snow in a queue")
+		sled.jammed=false
+	works.sync(host,g,.54,1)
+	sled.gritted=true
+	works.sync(host,g,.64,1)
+	check(not works.fixtures[sled.id].get_node("SnowKick").visible,"Grit permanently drops powder")
+	works.reset()
+	host.free()
+
 func run():
 	catalogue()
 	moving()
+	ice_spray()
 	print("Relief fittings: %d checks, %d failed"%[checks,failed])
 	quit(1 if failed else 0)

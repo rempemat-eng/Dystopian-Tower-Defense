@@ -52,10 +52,10 @@ const LESSONS:={
 		"Raised hulls screen direct fire until the last bend. Stovepipe can still reach it.",
 		"Twin bitts holds a moored van on the lift. Keep your manual brake for the workshop.",
 		"Brake the Floating workshop mid-descent. Keep a damage crew beyond the merge."],
-	"thaw":["Ice runners skate in steam. A Gritter can reach through it and stop their sprint.",
-		"Divert steam with F or grit the runners, then let a Ratchet take the clear shots.",
-		"Catch a runner near a repair van. Hot sand exposes its neighbours too.",
-		"Save a wash for the boiler. The Gritter only catches sleds."]}
+	"thaw":["Ice runners throw snow. Ratchets need 4 m or less. Grit the skis for a clear shot.",
+		"Steam speeds up the sleds. Switch the return with F or set a Gritter on the approach.",
+		"Long sight sees through snow spray. Hot sand clears steam around an Ice runner.",
+		"Save a wash for the boiler. The Gritter only catches Ice runners."]}
 const DESERT:={
 	"Skin cart":"A jam unfolds skins over the driver. Takes 4 instead of 2. Ratchets lose sight.",
 	"Stand scale":"Cuts a cart to 1 water for good. Twin yoke takes a second cart in reach.",
@@ -67,15 +67,15 @@ const CARDS:={
 		"Mooring post":"Fold a hull down and brake the van. Twin bitts holds it on the lift.",
 		"Barrel sling":"Sell each set of floats for 7 scrap and cut the van’s draw to 2."},
 	"thaw":{
-		"Ice runner":"Takes 2 oil. Sprints in steam. F redirects the plume. A wash brakes it.",
-		"Gritter":"Catches sleds through steam, exposing them for 2 s. Split chute brakes the queue.",
+		"Ice runner":"Takes 2 oil. Snow cuts Ratchet reach to 4 m until grit, braking or a wash.",
+		"Gritter":"Strips the skis through steam. Stops snow spray and sprints for good.",
 		"Hot sand":"Pays 5 scrap and lifts steam from neighbours within 3 m for 2 s."}}
 
 const TERMS:={
 	"decant":["Stand scale",73,55,86,4.9,.61,6,"Bleed Skin carts to one water. Cannot stop a tractor.",
 		["Fast drum","Quicker reset. Brake the cart for 2 s.","Twin yoke","Bleed a second Skin cart in reach with one stroke."],
 		["Hide rack","Sell each empty skin for 6 scrap.","Cross feed","Close one tank on a Bowser within 4 m of a cart. Once per Bowser."]],
-	"grit":["Gritter",79,62,88,5.54,.72,5,"Catch Ice runners in steam. They lose their sprint. Ignores vans.",
+	"grit":["Gritter",79,62,88,5.54,.72,5,"Stop an Ice runner’s spray and sprint. Ignores vans.",
 		["Feed screw","Faster. Brake and clear a sled for 3 s.","Split chute","Brake traffic up to 4 m behind the sled for 1.5 s."],
 		["Scrap runners","Sell each sled’s blades for 5 scrap.","Hot sand","Also clear steam on cabs within 3 m of the sled for 2 s."]],
 	"capstan":["Mooring post",87,58,91,5.32,.52,7,"Fold down a Pontoon van’s shields. Ignores sling loads and the workshop.",
@@ -224,13 +224,23 @@ class Paper extends "res://test/frontier/mill/shutters.gd":
 	func challenge_met(g)->bool:return served>=g.map.goal
 
 class Winter extends "res://test/frontier/thaw/returns.gd":
+	const SPRAY_RANGE:=4.
 	var served:=0
+
+	# The same predicate drives the visible plume and the Ratchet's sight.
+	# Read actual travel after towing, spills, wreck braking and shunts.
+	# Braking stops the spray briefly. Dropping the skis stops it for good.
+	func throwing_snow(g,e:Dictionary)->bool:
+		return not e.gritted and not e.jammed and e.velocity>=NEW.grit.speed and not g._wet(e)
+
 	func tower_stats(key:String,level:int,branch:int)->Dictionary:
 		return Extra.stats(key,level,branch) if key=="grit" else super.tower_stats(key,level,branch)
 	func obscured(g,t:Dictionary,e:Dictionary)->bool:
 		return false if t.type=="grit" else super.obscured(g,t,e)
 	func can_target(g,t:Dictionary,e:Dictionary)->bool:
 		if t.type=="grit":return e.type=="sled" and not e.gritted
+		if t.type=="repeater" and e.type=="sled" and throwing_snow(g,e):
+			return g._in_range(t,e,SPRAY_RANGE)
 		return super.can_target(g,t,e)
 	func fire(g,t:Dictionary,e:Dictionary):
 		if t.type=="grit":Extra.stroke(g,t,e)

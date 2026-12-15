@@ -16,9 +16,8 @@ func attempt(site:int)->Array:
 	var duty:=Order.new("thaw",2,0)
 	# The first post after Split chute is deliberately a Long sight.
 	# Stop here at level two. No extra funds or changes to the convoy.
-	duty.left=duty.left.slice(0,9)
+	duty.left=duty.left.slice(0,8)
 	duty.left[6]=["sight",site]
-	duty.left[8]=[4,0]
 	var g=duty.g
 	var trail:=[]
 	for wave in 4:

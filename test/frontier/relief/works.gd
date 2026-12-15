@@ -9,6 +9,54 @@ const UNIT:=.406
 var fixtures:={}
 var stock:Resource
 
+# Depth-tested flecks. The wake stays inside a cab's length, outside the
+# skis and below the rider. Keeping the arc in model space preserves the
+# two distinct tracks at Low tilt, through bends and under the HUD.
+class Powder extends MultiMeshInstance3D:
+	const TOTAL:=28
+	const INNER:=.162
+	func _init():
+		name="SnowKick"
+		cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var ice:=SphereMesh.new()
+		ice.radial_segments=5
+		ice.rings=2
+		ice.radius=.5
+		ice.height=1.
+		var mat:=StandardMaterial3D.new()
+		mat.albedo_color=Color("e0ebed")
+		mat.roughness=1.
+		mat.metallic_specular=0.
+		mat.vertex_color_use_as_albedo=true
+		ice.material=mat
+		multimesh=MultiMesh.new()
+		multimesh.transform_format=MultiMesh.TRANSFORM_3D
+		multimesh.use_colors=true
+		multimesh.mesh=ice
+		multimesh.instance_count=TOTAL
+		multimesh.custom_aabb=AABB(Vector3(-.59,-.04,-.56),Vector3(1.02,.32,1.12))
+		for i in TOTAL:
+			multimesh.set_instance_color(i,Color.WHITE.darkened(.15+.12*sin(i*5.34)))
+		visible=false
+
+	func spray(time:float,id:int,tier:int):
+		visible=true
+		var count:=14 if tier==0 else TOTAL
+		multimesh.visible_instance_count=count
+		for i in count:
+			multimesh.set_instance_transform(i,kick(time,id,i))
+
+	static func kick(time:float,id:int,i:int)->Transform3D:
+		var seed:=float(i)*1.712+id*3.657
+		var u:=fposmod(seed+time*(5.75+.75*sin(1.38*seed)),1.)
+		var side:=-1. if i%2==0 else 1.
+		var h:=(.128+.059*sin(seed*2.31))*4.*u*(1.-u)
+		var spread:=INNER+u*(.22+.11*cos(seed))
+		var pos:=Vector3(.27-u*(.717+.069*sin(.67*seed)),.016+h,side*spread)
+		var d:=(.07+.011*cos(seed*1.1))*(1.-smoothstep(.48,1.,u))
+		var pose:=Basis(Vector3.BACK,(u-.5)*1.56).scaled_local(Vector3(d*1.73,d*.76,d))
+		return Transform3D(pose,pos)
+
 func reset():
 	for body in fixtures.values():body.free()
 	fixtures.clear()
@@ -60,6 +108,14 @@ func sync(host,g,now:float,tier:int):
 		var body:Node3D=fixtures[id]
 		body.position=Vector3(a.x,.02 if post else a.get("height",0.)+.041,a.z)
 		if not post:body.rotation.y=-a.angle
+		if a.type=="sled" and g.get("rules"):
+			var wake:=body.get_node_or_null("SnowKick") as Powder
+			if g.rules.throwing_snow(g,a):
+				if not wake:
+					wake=Powder.new()
+					body.add_child(wake)
+				wake.spray(now,a.id,tier)
+			elif wake:wake.visible=false
 		var bed:=body.get_node_or_null("Bed") as Fleet.Bed
 		var action:=0.
 		if post:

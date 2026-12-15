@@ -130,6 +130,46 @@ func desert(branch:int):
 	mill.rules.open=0
 	check(mill.rules.can_target(mill,scale,skin),"Opening restores access")
 
+func snow_track(branch:int):
+	var g:=setup("thaw",branch)
+	var t:=g.tower_at(2)
+	var rapid:=g.tower_at(1)
+	var sight:=g.tower_at(4)
+	var spot:=Vector2(6.,-9.25)
+	t.x=spot.x
+	t.z=spot.y+2.
+	rapid.x=spot.x
+	rapid.z=spot.y+4.
+	sight.x=rapid.x
+	sight.z=rapid.z+.7
+	var sled:=van(g,t)
+	sled.x=spot.x
+	sled.z=spot.y
+	g.rules.hot=1
+	check(g.rules.throwing_snow(g,sled),"Live skis throw a plume on a clear road")
+	check(g._valid(rapid,sled),"Four metres still allows a shot")
+	rapid.z+=.0001
+	check(not g._valid(rapid,sled),"No tracking through thrown snow beyond four metres")
+	check(g._valid(sight,sled),"Long sight can track across thrown snow")
+	sled.jammed=true
+	check(g._valid(rapid,sled) and not g.rules.throwing_snow(g,sled),"A jam settles loose snow")
+	sled.jammed=false
+	sled.velocity=2.5
+	check(g._valid(rapid,sled) and not g.rules.throwing_snow(g,sled),"Braking behind a wreck settles loose snow")
+	sled.velocity=sled.speed
+	check(not g._valid(rapid,sled),"Skis throw snow after the hold ends")
+	g.spill={"x":spot.x,"z":spot.y,"radius":1.}
+	check(g._valid(rapid,sled) and not g.rules.throwing_snow(g,sled),"Spillway washes down the powder")
+	g.spill.clear()
+	check(not g._valid(rapid,sled),"Dry lane restores the trail")
+	g.rules.fire(g,t,sled)
+	check(sled.gritted and g._valid(rapid,sled) and not g.rules.throwing_snow(g,sled),"Permanent clear shot after gritting")
+	sled.rinse=0.
+	g.rules.hot=0
+	check(not g._valid(rapid,sled) and not g._valid(sight,sled),"The cleats do not clear an entire pond")
+	g.rules.hot=1
+	check(g._valid(rapid,sled) and not g._valid(t,sled),"Steam lifted and no second treatment")
+
 func ice(branch:int):
 	var g:=setup("thaw",branch)
 	var t:=g.tower_at(2)
@@ -190,6 +230,7 @@ func _initialize():
 	for branch in 2:
 		desert(branch)
 		ice(branch)
+		snow_track(branch)
 		lift(branch)
 	print("Second call: %d checks, %d failed"%[checks,failed])
 	quit(1 if failed else 0)
