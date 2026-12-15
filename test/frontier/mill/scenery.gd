@@ -496,6 +496,9 @@ func _update_body(key:int,style:String,level:int,branch:int)->Node3D:
 	body.set_meta("seen",true)
 	return body
 
+func post_model(_job:String)->Node3D:
+	return Stock.station(1,-1)
+
 func sync_local(g,time:float):
 	var delta:=maxf(0.,time-last)
 	last=time

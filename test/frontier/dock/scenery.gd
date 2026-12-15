@@ -713,6 +713,11 @@ func _mount(id:int,key:String)->Actor:
 	shape.sighted=true
 	return shape
 
+func post_model(_job:String)->Node3D:
+	var post:=Actor.new("scale1",contact)
+	post.bed.contact.hide()
+	return post
+
 func sync_local(g,time:float):
 	if session!=g.get_instance_id():
 		session=g.get_instance_id()

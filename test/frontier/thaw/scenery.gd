@@ -655,6 +655,9 @@ func _model(code:int,job:String,grade:int,branch:int)->Node3D:
 	body.set_meta("shown",true)
 	return body
 
+func post_model(_job:String)->Node3D:
+	return Stock.condenser(1,-1)
+
 func sync_local(g,time:float):
 	if duty!=g.get_instance_id():
 		old_time=time

@@ -153,6 +153,38 @@ class Desk extends Node:
 		port.lens.tilt(0,true)
 		port.goto(Vector2.ZERO,1.)
 
+	func stake_out(crew: String, pad: Vector2) -> void:
+		var g: Game=port.g
+		var stage=port.rigs
+		port.cursor=Map.screen(pad)
+		port.tick(0.)
+		check(stage.trade==crew and is_instance_valid(stage.stake),"Borrow the actual local post before purchase")
+		if not stage.stake:return
+		var model: Node3D=stage.stake
+		var part:=model.find_children("*","MeshInstance3D",true,false).front() as MeshInstance3D
+		check(stage.approved and part.material_override==stage.green and
+			Vector2(model.position.x,model.position.z).distance_to(pad)<.001,
+			"Preview on the exact build site")
+		port.cursor=Map.screen(g.map.start_site)
+		port.tick(0.)
+		check(stage.stake==model and not stage.approved and part.material_override==stage.red,
+			"Moving onto an existing post refuses the site without remaking its preview")
+		var money:=g.scrap
+		g.scrap=g.tower_spec(crew).cost-3
+		port.cursor=Map.screen(pad)
+		port.tick(0.)
+		check(not stage.approved and port.refusal(pad)=="Need 3 more scrap","Unaffordable posts never look valid")
+		g.scrap=money
+		key(KEY_P)
+		check(port.hold and not stage.stake,"Hide the survey during pause")
+		key(KEY_ESCAPE)
+		check(not port.hold and port.chosen==crew and stage.trade==crew,"Escape resumes a paused survey without cancelling")
+		key(KEY_H)
+		check(port.guide and not stage.stake,"Hide the survey in the guide")
+		key(KEY_H)
+		port.tick(0.)
+		check(stage.approved and stage.trade==crew and g.towers.size()==1,"Survey does not place or spend")
+
 	func shop(branch: int, crew: String, plot: int) -> void:
 		var g: Game = port.g
 		var pad: Vector2 = g.map.sites[plot]
@@ -160,6 +192,7 @@ class Desk extends Node:
 		await redraw()
 		button(KEY_6)
 		check(port.chosen == crew, "Local post hot area")
+		stake_out(crew,pad)
 		press(Map.screen(pad), MOUSE_BUTTON_RIGHT)
 		check(not port.chosen and not port.hold, "Right click cancels a purchase")
 		key(KEY_6)
@@ -167,6 +200,8 @@ class Desk extends Node:
 		press(Map.screen(g.map.start_site))
 		check(g.scrap == before and port.chosen == crew and port.note, "Occupied sites cost nothing")
 		press(Map.screen(pad))
+		port.tick(0.)
+		check(not port.rigs.stake and not port.rigs.trade,"Purchase clears the survey")
 		check(g.towers.size() == 2 and g.towers.back().type == crew and port.selected == g.towers.back().id
 			and g.scrap == before - g.tower_spec(crew).cost, "Select and charge one local post")
 		if g.towers.size() < 2:return
@@ -326,7 +361,9 @@ class Desk extends Node:
 		await redraw()
 		button(KEY_6)
 		check(port.chosen==title,"Back shift position six")
-		press(Map.screen(port.g.map.sites[3 if site=="canal" else 1]))
+		var post: Vector2=port.g.map.sites[3 if site=="canal" else 1]
+		stake_out(title,post)
+		press(Map.screen(post))
 		var g: Game=port.g
 		key(KEY_N)
 		check(g==port.g and g.towers.back().type==title,"Trading locks the short book")

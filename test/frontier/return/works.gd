@@ -9,6 +9,16 @@ func reset():
 	fixtures.clear()
 	latch.clear()
 
+func post_model(job:String)->Node3D:
+	return kit.model("picker" if job=="sorter" else job,1,-1)
+
+func post_yaw(map,foot:Vector2)->float:
+	var near:=Vector2.INF
+	for road in [map.road,map.lower]:
+		for v in road:
+			if foot.distance_squared_to(v)<foot.distance_squared_to(near):near=v
+	return -foot.angle_to_point(near)
+
 func sync(host,g,now:float,tier:int):
 	if not kit:
 		kit=load("res://test/frontier/return/"+("lock_kit" if g.map.id=="canal" else "mill_kit")+".gd")
@@ -25,13 +35,7 @@ func sync(host,g,now:float,tier:int):
 			frame.set_meta("revision",level)
 			host.add_child(frame)
 			fixtures[id]=frame
-			if level:
-				var foot:=Vector2(a.x,a.z)
-				var near:=Vector2.INF
-				for road in [g.map.road,g.map.lower]:
-					for v in road:
-						if v.distance_squared_to(foot)<near.distance_squared_to(foot):near=v
-				frame.rotation.y=-foot.angle_to_point(near)
+			if level:frame.rotation.y=post_yaw(g.map,Vector2(a.x,a.z))
 		visible[id]=true
 		var body:Node3D=fixtures[id]
 		body.position=Vector3(a.x,.02 if level else .012,a.z)

@@ -17,6 +17,31 @@ const HD:=Vector2i(1920,1080)
 class Stage extends "res://src/line_rigs.gd":
 	const Issue=preload("res://test/frontier/regions/issue.gd")
 	var climate:=""
+	# Local posts have their own foundations and zoom-independent scale.
+	# Keep them separate from the campaign rig pool and its scaling rules.
+	var stake:Node3D
+	var trade:=""
+	var approved:=false
+	func mark_post(shop,map,job:String,at:Vector2,valid:bool):
+		var fresh:=trade!=job
+		if fresh:
+			if stake:stake.free()
+			trade=job
+			if job:
+				stake=shop.post_model(job)
+				world.add_child(stake)
+		if not job:return
+		if fresh or approved!=valid:
+			approved=valid
+			for part in stake.find_children("*","MeshInstance3D",true,false):
+				part.material_override=green if valid else red
+				part.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var point:=Vector3(at.x,.02,at.y)
+		if fresh or point!=stake.position:
+			stake.position=point
+			stake.rotation.y=shop.post_yaw(map,at)
+		green.no_depth_test=valid and masked_site(at)
+
 	func _obtain(id:int,key:String,serial:int)->Delivery:
 		var rig:=super._obtain(id,key,serial)
 		if climate!="" and key in ["bike","hauler","scrapper"] and not rig.has_meta("district"):
@@ -275,11 +300,29 @@ func show_step(dt:float):
 	rigs.scenery.sync_local(g,elapsed)
 	if back:fittings.sync(rigs.world,g,elapsed,preset)
 	rigs.survey(g.tower_at(selected),false)
-	if chosen in Game.TYPES and cursor.y>52 and cursor.y<620:
-		var at:Vector2=g.rules.snap(g.map,Map.ground(cursor))
-		rigs.preview(chosen,at,g.legal_site(at,chosen),g.comb_site(at) if chosen=="comb" else {})
-	else:rigs.preview("",Vector2.ZERO,false)
+	update_survey()
 	board.queue_redraw()
+
+func over_ground()->bool:
+	if hold or guide or not Rect2(0,52,1280,568).has_point(cursor):return false
+	for hit in buttons:
+		if hit[0].has_point(cursor):return false
+	return true
+
+func refusal(at:Vector2)->String:
+	var err:=g.site_reason(at,chosen)
+	if err:return err
+	var shortfall:int=g.tower_spec(chosen).cost-g.scrap
+	return "Need %d more scrap"%shortfall if shortfall>0 else ""
+
+func update_survey():
+	var job:=chosen if chosen and chosen!="spill" and over_ground() else ""
+	var point:=Map.ground(cursor)
+	var at:Vector2=g.rules.snap(g.map,point) if job else Vector2.ZERO
+	var valid:=not job.is_empty() and not refusal(point)
+	var standard:=job in Game.TYPES
+	rigs.preview(job if standard else "",at,valid,g.comb_site(at) if job=="comb" else {})
+	rigs.mark_post(fittings if back else rigs.scenery,g.map,"" if standard else job,at,valid)
 
 func say(msg:String):
 	note=msg
@@ -314,6 +357,7 @@ func key(code:int):
 	if code==KEY_H or (guide and code==KEY_ESCAPE):
 		guide=not guide
 		lens.stop()
+		update_survey()
 		return
 	if guide:return
 	if code==KEY_T:
@@ -333,12 +377,13 @@ func key(code:int):
 		_reset()
 		return
 	if g.phase in ["won","lost"]:return
-	if code==KEY_ESCAPE and (chosen or selected>=0):
+	if not hold and code==KEY_ESCAPE and (chosen or selected>=0):
 		_cancel()
 		return
 	if code in [KEY_P,KEY_ESCAPE]:
 		hold=not hold
 		lens.stop()
+		update_survey()
 		return
 	if hold:
 		if code==KEY_O and g.overtime and g.stand_down():
@@ -424,8 +469,7 @@ func click(at:Vector2):
 			selected=g.towers.back().id
 			chosen=""
 		else:
-			var message:=g.site_reason(at,chosen)
-			say(message if message else "More scrap needed")
+			say(refusal(at))
 		return
 	for w in g.wrecks:
 		if at.distance_to(Vector2(w.x,w.z))<.91:
@@ -510,18 +554,19 @@ func draw_hud():
 	var message:String=Duty.LESSONS[g.map.id][g.wave-1] if back else instructions(g)
 	if chosen and chosen!="spill":
 		var pos:=Map.ground(cursor)
-		var err:=g.site_reason(pos,chosen)
 		var spec:=g.tower_spec(chosen)
-		if cursor.y>52 and cursor.y<620:
+		message=spec.description
+		if over_ground():
+			var err:=refusal(pos)
 			var at:Vector2=g.rules.snap(g.map,pos)
 			circle(at,spec.range,Rust if err else Paper)
-			circle(at,.92,Rust if err else Jade)
-		message=err if err and cursor.y<620 else spec.description
+			if err:message=err
 	if chosen=="spill":message="Choose a road. The Spillway will always leave one "+unit()+" in reserve."
 	if selected_post:
 		circle(Vector2(selected_post.x,selected_post.z),selected_post.range,Paper)
-		message="%s  /  %s  /  Tab changes target     ·     %s"%[g.tower_spec(selected_post.type).name,selected_post.priority,g.tower_spec(selected_post.type).description]
-	if note and life>0.:message=note
+		var spec:=g.tower_spec(selected_post.type)
+		var terms:="  /  %s  /  Tab changes target"%selected_post.priority if not selected_post.get("detector",false) else ""
+		message="%s%s     ·     %s"%[spec.name,terms,spec.description]
 	if g.phase=="build" and not selected_post and not chosen and (not note or life<=0.):
 		message=Books.preview(g)
 	if not live:board.snap_counters()
@@ -562,7 +607,7 @@ func draw_hud():
 	if board.last_hover:
 		var vehicle:Dictionary=board.last_hover
 		message="%s    /    %s    /    %d HP"%[board.vehicle_name(vehicle),board.gate_terms(vehicle,g.water,g.reserve_id),roundi(vehicle.hp*g.dispatch().scale)]
-	elif note and life>0.:message=note
+	elif note and life>0. and not chosen:message=note
 	elif g.phase=="wave" and not chosen and not selected_post:
 		for key in g.tower_types():
 			if board.controls.get(key,Rect2()).has_point(cursor):message=g.tower_spec(key).description

@@ -54,6 +54,9 @@ func light(sun,camera):
 	camera.environment.ambient_light_energy=.42
 	camera.environment.ambient_light_color=Color("c0ccd4")
 
+# Detached level-one kit for the survey. Only stations that follow the
+# road need to override the bearing of a new post.
+func post_yaw(_map,_foot:Vector2)->float:return 0.
 func set_quality(_tier:int):pass
 func build_site(_map):pass
 func sync_local(_g,_time:float):pass

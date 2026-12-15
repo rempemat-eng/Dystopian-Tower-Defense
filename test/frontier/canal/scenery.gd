@@ -666,6 +666,18 @@ func _cart(w:Dictionary,time:float):
 	body.rotation=Vector3(.19*side*drop,-w.angle+.154*side*fall,.106*drop)
 	body.bed.finish(_quality,0.,.38)
 
+func post_model(_job:String)->Node3D:
+	var post:=Assembly.new("gang1",_roller)
+	post.bed.contact.hide()
+	return post
+
+func post_yaw(map,foot:Vector2)->float:
+	var close:=Vector2.INF
+	for i in range(0,map.traffic.opening,2):
+		var v:=Geometry2D.get_closest_point_to_segment(foot,map.road[i],map.road[i+2])
+		if foot.distance_squared_to(v)<foot.distance_squared_to(close):close=v
+	return -foot.angle_to_point(close)
+
 func sync_local(g,time:float)->void:
 	var tr=g.map.traffic
 	table.position=NORTH.lerp(SOUTH,tr.fraction)
@@ -696,12 +708,7 @@ func sync_local(g,time:float)->void:
 		if not posts.has(t.id):
 			var post:=_mount(key)
 			post.position=Vector3(t.x,0.,t.z)
-			var close:=Vector2.INF
-			for i in range(0,tr.opening,2):
-				var p:=Vector2(t.x,t.z)
-				var v:=Geometry2D.get_closest_point_to_segment(p,g.map.road[i],g.map.road[i+2])
-				if p.distance_to(v)<p.distance_to(close):close=v
-			post.rotation.y=-Vector2(t.x,t.z).angle_to_point(close)
+			post.rotation.y=post_yaw(g.map,Vector2(t.x,t.z))
 			posts[t.id]=post
 		posts[t.id].winch(t,_quality)
 		keep[t.id]=true
