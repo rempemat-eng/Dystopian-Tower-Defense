@@ -85,8 +85,40 @@ func _pass_grid(vertices:PackedVector3Array):
 		tip=maxf(tip,p.x+p.y*1.70)
 	_check(anchors.size()==2 and tip>3.85,"Intake louvres clip to both sides and shade the round motor")
 
+func _intake():
+	var pier:=Terrain.new()
+	pier._intake_walk()
+	var v:=pier.b.verts
+	var toes:={}
+	var deep:=false
+	for p in v:
+		if p.y<-.8:
+			for x:float in [7.061,8.52,9.78]:
+				for z:float in [4.26,5.29]:
+					if Vector2(p.x,p.z).distance_to(Vector2(x,z))<.08:toes[Vector2(x,z)]=true
+		if p.y<-.75 and Vector2(p.x,p.z).distance_to(Terrain.Service.MAIN[3][-1])<.2:deep=true
+	_check(deep,"Intake reaches below water")
+	_check(toes.size()==6,"Both ends of all three bents reach the bed")
+	for x:float in [7.167,7.384,7.605]:
+		var last:=-.045
+		var climb:=true
+		for z:float in [3.45,3.664,3.878,4.092,4.334]:
+			var top:=-INF
+			for i in range(0,v.size(),3):
+				var hit=Geometry3D.segment_intersects_triangle(Vector3(x,1.4,z),Vector3(x,-.1,z),v[i],v[i+1],v[i+2])
+				if hit!=null:top=maxf(top,hit.y)
+			if top<=last or top>last+.185:climb=false
+			last=top
+		_check(climb and absf(last-.648)<.02,"Four usable treads to the pier at "+str(x))
+	var gate:=false
+	for i in range(0,v.size(),3):
+		if Geometry3D.segment_intersects_triangle(Vector3(9.68,1.168,4.8),Vector3(10.,1.168,4.8),v[i],v[i+1],v[i+2])!=null:gate=true
+	_check(gate,"Rail returns across the water end")
+	pier.free()
+
 func _run():
 	quit(1)
+	_intake()
 	_ridge(false)
 	_ridge(true)
 	var field := Terrain.new()

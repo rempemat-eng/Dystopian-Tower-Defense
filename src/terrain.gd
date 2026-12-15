@@ -402,7 +402,7 @@ func _run(start:Vector3,end:Vector3,radius:float,color:Color):
 		var edge := (n*cos(a)-UP*sin(a))*radius*rng.randf_range(.061,.276)
 		b.triangle(p-edge,p+edge,p+d*rng.randf_range(.061,.241),pick(["5e4131","a36b40","546865","7c7561"]))
 	var foot := Vector3(mid.x,-.01,mid.z)
-	b.box(foot+UP*.049,Vector3(.215,.122,.214),c("827461"))
+	b.box(foot+UP*.021,Vector3(.215,.212,.214),c("827461"))
 	b.box(foot+UP*.119,Vector3(.152,.116,.156),c("51433b"))
 	b.pipe(mid-d*.029,mid+d*.029,radius*1.105,c("474039"),12)
 
@@ -466,7 +466,9 @@ func _industry():
 				_run(start,end,.104,teal)
 				start=end
 	for p in [Service.MAIN[1][-1],Service.MAIN[2][0]]:
+		b.pipe(at(p,-.323),at(p,.235),.119,teal,10)
 		_seal(at(p,0.))
+	b.pipe(at(Service.MAIN[1][-1],-.32),at(Service.MAIN[2][0],-.32),.104,teal,10)
 	b.sleeve(at(Service.MAIN[1][-1],0.),at(Service.MAIN[2][0],0.),c("76695a"),teal)
 	for crossing in Service.ROAD_SLEEVES:
 		_road_sleeve(crossing[0],crossing[1])
@@ -558,21 +560,56 @@ func _header():
 		for k in [-1,1]:
 			b.box(Vector3(x+.225*k,.93,z+.964),Vector3(.056,1.62,.073),c("5d4141"))
 		_run(Vector3(x,.266,z-.856),Vector3(x,.245,z-2.92),.161,c("996d39" if side==-1 else "336b65"))
-	# A short supported pier follows the intake line. Its uprights stand on
-	# the bed, with a hinged gate, centre bearer and two shoreside valves.
-	for x in [7.31,8.52,9.78]:
-		for z in [4.26,5.29]:
-			b.pipe(Vector3(x,-.12,z),Vector3(x,.54,z),.085,c("644739"),8)
-			b.pipe(Vector3(x,.37,z),Vector3(x,.44,z),.108,c("8f6239"),8)
-		b.beam(Vector3(x,.47,4.14),Vector3(x,.47,5.42),.125,.121,c("514338"))
+	_intake_walk()
+
+# Timber bents carry two continuous stringers above the suction line.
+# The upshore bay opens to steps, with a returned guard at the wet end.
+func _intake_walk():
+	var iron:=c("53473a")
+	var yellow:=c("b58a4b")
+	var timber:=c("76513a")
+	var x_posts:=[7.061,8.52,9.78]
+	for z:float in [4.26,5.29]:
+		b.beam(Vector3(7.011,.471,z),Vector3(9.947,.471,z),.094,.12,iron)
+		for x:float in x_posts:
+			var foot:=Vector3(x,-.84,z)
+			b.pipe(foot,Vector3(x,.529,z),.076,timber,9)
+			b.pipe(Vector3(x,.311,z),Vector3(x,.393,z),.096,c("855b39"),9)
+			b.beam(Vector3(x,.024,z),Vector3(x+(.406 if x<9. else -.406),.462,z),.075,.079,iron)
+	for x:float in x_posts:
+		b.beam(Vector3(x,.449,4.173),Vector3(x,.449,5.393),.106,.108,iron)
 	for i in 18:
 		var x:=7.08+i*.164
 		b.box(Vector3(x,.588,4.8),Vector3(.159,.12,1.19+rng.randf_range(-.04,.052)),pick(["7d5b41","977557","917655"]))
-	for z in [4.26,5.29]:
-		for x in [7.31,8.52,9.78]:
-			b.pipe(Vector3(x,.58,z),Vector3(x,1.06,z),.023,c("57473c"),6)
-		b.pipe(Vector3(7.28,1.04,z),Vector3(9.83,1.04,z),.026,c("bf914b"),6)
-	_run(Vector3(9.91,.225,4.68),Vector3(9.91,-.25,4.68),.134,c("366059"))
+		for z:float in [4.26,5.29]:
+			b.pipe(Vector3(x,.645,z),Vector3(x,.66,z),.014,iron,6)
+	# Both rails return to the shore steps. Leave a full-width
+	# opening between them for maintenance access from the dry shore.
+	for rail in [[7.061,4.26],[7.061,5.29],[8.52,5.29],[9.78,5.29],[9.78,4.26],[8.52,4.26],[7.708,4.26]]:
+		var toe:=Vector3(rail[0],.622,rail[1])
+		b.pipe(toe,toe+UP*.574,.024,iron,8)
+		b.pipe(toe,toe+UP*.089,.043,c("8f6239"),8)
+	for h:float in [1.168,.916]:
+		var color:=yellow if h>1. else iron
+		var path:=[Vector3(7.061,h,4.26),Vector3(7.061,h,5.29),Vector3(9.78,h,5.29),Vector3(9.78,h,4.26),Vector3(7.708,h,4.26)]
+		for i in range(1,path.size()):
+			b.pipe(path[i-1],path[i],.027,color,8)
+		for x:float in [7.061,7.708]:
+			b.pipe(Vector3(x,h,4.26),Vector3(x,h-.478,3.535),.027,color,8)
+	for x:float in [7.061,7.708]:
+		b.pipe(Vector3(x,-.112,3.535),Vector3(x,.719,3.535),.027,iron,8)
+		b.beam(Vector3(x,-.049,3.388),Vector3(x,.529,4.26),.072,.107,iron)
+	for i in 4:
+		var tread:=Vector3(7.384,.084+i*.133,3.45+i*.214)
+		b.box(tread,Vector3(.69,.083,.221),timber if i%2 else iron)
+		b.line(tread-Vector3(.302,-.044,.082),tread+Vector3(.302,.044,-.082),.028,yellow)
+	# A flanged pickup drops through the outboard bay into the pool.
+	var intake:Vector2=Service.MAIN[3][-1]
+	var neck:=at(intake,.225)
+	_run(neck,at(intake,-.764),.134,c("366059"))
+	b.pipe(neck-UP*.123,neck+UP*.089,.154,iron,12)
+	b.pipe(neck-Vector3(.218,0,0),neck-Vector3(.149,0,0),.143,c("976244"),12)
+	b.pipe(at(intake,-.772),at(intake,-.416),.191,iron,10)
 
 # Cast iron leaches under the collars. Draw the drips on the facets of the tank.
 func _rust(x:float,z:float,r:float,h:float,count:int,side:int):
