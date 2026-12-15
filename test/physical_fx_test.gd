@@ -16,6 +16,7 @@ class Board extends Node2D:
 	var modal:=""
 	var cursor:=Vector2(-100,-100)
 	var selected:=-1
+	var chosen:=""
 	var clock:=0.
 	var prefs:={"colorblind":true}
 	var overlay:=Meter.new()
