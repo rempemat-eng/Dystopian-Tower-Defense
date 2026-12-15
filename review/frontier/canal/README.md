@@ -1,34 +1,66 @@
 # Ropewalk · Lock 05
 
-**A five-dispatch Standard pilot.** The Union's rope makers have kept the old canal's side-running transfer table working. The Board brings trains of empty water carts down the towpath before the public draw. Stop them reaching the east tank. An empty tank ends the shift.
+**Keep water in the east tank through ten dispatches.** The last rope makers still have their dry lock, its powered table and a customer for every coil of cable they can save. The Board sends a Chain tractor with two empty carts to take five units of water. Cut a cart loose and the public keeps two.
 
-[Whole stop](Ropewalk.png) · [Transfer table at Play](Transfer.png)
+Run `godot -s test/frontier/canal/play.gd` from the repository root. This is a separate proving stop. It has no campaign registration, records, saves or Continue. The original [pilot](Ropewalk.png) and [transfer close-up](Transfer.png) show the earlier five-wave version.
 
-![The west approach, dry lock and east tank](Ropewalk.png)
+[Native HUD](../../logic/canal/Fit-HUD.png) · [Without HUD](../../logic/canal/Fit-Clear.png) · [Four Play views](../../logic/canal/) · [All 30 runs](Balance.md)
 
-## Try the crossing
+The grid exposure follows Tail race at 30.05 seconds in dispatch ten. The trolley is midway across, the dredger is in the queue and the Union is firing at traffic on the far bank. The captures use the game camera and scheduled arrivals.
 
-From the repository root run `godot -s test/frontier/canal/play.gd`. This uses the common inland trial harness and the game's existing simulation. It opens a separate session. It has no campaign entry, profile, records or Continue.
+## First crossing
 
-The road ends at the west apron. The table carries one vehicle or articulated train sideways across the old lock, then returns empty. The queue cannot board until the last axle has cleared and the table is back. A broken Bowser on the table goes to the nearer bank.
+* **D** changes difficulty before the first purchase. **C** chooses Duty, Dry shift or Overtime. Dry shift shuts off the Spillway. In Overtime, the dredger returns every fifth dispatch after ten. Pause between dispatches and press **O** to stand down.
+* **6** selects the Line gang. Find a clear plot on the west towpath and leave room for a Ratchet near the far landing. **Space** sends the convoy. Everyone except a Glider needs the table. It cannot return until the whole consist has cleared the landing.
+* A pull cuts one cart, removes up to four plates and leaves a load worth 18 scrap. Take it now or let the queue cross it for a greater return. A Bowser can crush a loose load. **F** once a dispatch banks an unclaimed load in the last 16 m of the towpath for up to 12 extra. If the lane is clear, the same order holds a loaded trolley for 3.5 seconds instead.
+* Select the gang. **Q** chooses **Slack rope**, slows the tractor and protects a 23-scrap drop from one crush. **Last trolley** adds a 2.63-second brake at the west bollards. **E** instead chooses **Twin sheave**, which drops both carts for 11 each. **Empty return** takes one loose load in reach as the deck comes back. A second crew cannot cut the same tractor again.
+* A **Lock dredger** reaches for a load up to 8.2 m ahead. Collect it during the 2.5-second warning or break the line with **W**. A successful claim costs the load and buys the dredger a 1.02-second transfer. A reserved brake still works. The machine takes 20 water if it gets in.
 
-* Put **6 · Line gang** on the west approach. Press **Space** to dispatch. A chain tractor carries two armoured water carts. Its total draw is five water, one for the cab and two per cart. Eight plates protect the train. A cable stroke unpins one cart, removes up to four plates and drops a recoverable load. One crew can work a tractor at a time. Against an ordinary Buggy the gang has no useful target.
-* Pick a light cart up for **18 scrap** or leave it to slow the queue. Passing light traffic can increase its price. A Bowser can crush it.
-* Press **F** once per dispatch. With a loose load near the west apron, the capstan hauls it up for up to 12 extra scrap. Otherwise the brake holds the next loaded crossing for 3.5 seconds. The button states which order will run.
-* Select the gang and press **Q** for **Slack rope**. The cable slows the tractor and shields its dropped cart against one crush. **Last trolley** holds the tractor at the west bollards for another crossing. **E** chooses **Twin sheave** instead. Its second drum drops both carts. **Empty return** collects one nearby loose load as the deck returns.
+Press **H** for the local guide, **G** for graphics and **T** for tilt. **Tab** changes target priority, **R** sells a selected post, **V** takes loose scrap between dispatches and **J** buys back water from dispatch seven. Clear, hold twelve water, and release at least 23 carts for all three stars.
 
-![The transfer sled on the old lock bed](Transfer.png)
+## The ten dispatches
 
-## Measured pilot runs
+| Dispatch | Read the road |
+|---|---|
+| Towpath toll | Learn to split a train before it boards. |
+| Two brass seals | Save the capstan for a load, or keep the brake. |
+| Empty drums | Three tractors test the choice of cable head. |
+| Return stroke | Bowsers arrive at both ends of the queue. |
+| The morning draw | Five tractors leave little space to reset. |
+| Under the wire | Gliders bypass the lock for the first time. |
+| Casks and cordage | A double Bowser can strip both sides of a jam. |
+| Swing shift | Gliders arrive under cover of mixed road traffic. |
+| Up the dry bed | The flight line moves over the south approach. |
+| Lock keeper | A loaded train leads the dredger into the yard. |
 
-Water / scrap at the end of each dispatch. The two active orders put a Line gang on the west queue and a second Ratchet on the east bank. They use the same upgrade and recovery priorities to compare the forks. The control leaves the free gate crew alone.
+## What changed
 
-| Order | Towpath toll | Two brass seals | Empty drums | Return stroke | The morning draw |
-|---|---|---|---|---|---|
-| Gate only | 11 / 196 | Lost · 0 / 200 | — | — | — |
-| Last trolley | 20 / 107 | 14 / 164 | 14 / 143 | 6 / 187 | 6 / 174 |
-| Empty return | 20 / 107 | 14 / 164 | 14 / 197 | 14 / 298 | 14 / 332 |
+* The tractor, two carts, dredger and five forms of Line gang use original full-detail meshes with separate wheels, hoist sheaves, safety plates, hook and shaft motion. The workshop export bakes cavity lighting and edge wear with the same process as the campaign fleet.
+* The deck travels 9.21 m broadside. Reel pulls cannot send anyone backwards onto a missing table. Air traffic no longer takes a slot. Destroyed Bowsers on the table go to the nearer apron. The gang’s placement check requires a clear working line to the west approach.
+* A cut advances the occupied centre while preserving the front bumper. The remaining train now queues at its real length. The old centre left an invisible trailer behind the cab and misplaced the next shot. The cab, carts and dredger follow separate axle chords around bends.
+* A stock road approximation skipped the last corner of the moving table. Spillway picking now respects both actual legs. The northern feeder has a buried supply, a cut-out and a pump control. Building under the wire or through a boundary fence is blocked. The east receiving slab clears a full tractor’s nose beyond the stripe.
 
-Run `godot --headless -s test/frontier/canal/pilot_test.gd -- --balance` to repeat the probes. The script checks 70 conditions including the moving deck, the reservation behind it, loss of a loaded tractor, both upgrades and repeated salvage orders.
+### Clearance
 
-**Open questions.** The first brake design held the tractor too late, outside the approach crew's range. Moving it to the bollards raised the first result from three to six water. Twin sheave still saves more water and earns much more scrap, so the brake needs a stronger use case before campaign balance. The pilot uses Buggy, Bowser and chain tractor traffic only. Detached loads reuse the regular road wreck, and cart handoff at the table is immediate. The ten-dispatch book, lock dredger, difficulty variants, account integration and independent grid review remain outside this prototype.
+A plan sweep every 0.105 m takes the convex hull of each packed body and all its moving parts at rest. Maximum lateral reach from the centreline is 0.587 m for the tractor, 0.441 and 0.448 m for the two carts and 0.8195 m for the dredger. Minimum separation between the bodies at the two couplings is 0.229 m and 0.249 m. This samples the axle poses. It does not certify every possible angle of a moving fitting or every time step of a player-built queue.
+
+## Reproduce
+
+```sh
+godot --headless -s test/frontier/canal/pilot_test.gd
+godot --headless -s test/frontier/canal/gauge.gd
+godot --headless -s test/frontier/canal/balance.gd
+```
+
+The first suite checks both upgrades, release and pickup, repeated inputs, transfer death, interruption, plate handling and build exclusions. The gauge sweeps actual plan hulls, checks the coupling gaps, checks purchase sites and exercises Dry shift and Overtime. The [balance record](Balance.md) uses five orders under each contract difficulty, each repeated without player actions during dispatch.
+
+To rebuild either baked book, choose the corresponding script and a fresh work folder.
+
+```sh
+script=test/frontier/canal/pack.gd
+# For Back shift instead use script=test/frontier/return/lock_kit.gd
+work=$(mktemp -d)
+godot --headless -s "$script" -- cast "$work"
+blender -b --factory-startup -t 1 --python-exit-code 1 -P test/dry_road/bake.py -- "$work"/*.raw
+godot --headless -s "$script" -- pack "$work"
+```
