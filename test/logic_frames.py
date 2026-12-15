@@ -262,7 +262,7 @@ def verify(folder):
         keys = set(VIEWS)
     require(len(data["views"]) == len(keys) and views.keys() == keys, "missing or duplicate views")
     check_cells(data, views, comparison)
-    files, images = set(), set()
+    files, images = set(), {}
     for name, view in views.items():
         expected = {f"{name}.png"} if comparison else {f"{name}-HUD.png", f"{name}-Clear.png"}
         shots = view["shots"]
@@ -275,7 +275,7 @@ def verify(folder):
             files.add(shot["sha256"])
             payload = png(path, shot["sha256"])
             require(payload not in images, f"{path.name} duplicate image data")
-            images.add(payload)
+            images[payload] = (path.name, shot["sha256"], data["map"], data.get("state_sha256"))
     expected = {shot["file"] for v in views.values() for shot in v["shots"]}
     if not comparison:
         require({p.name for p in folder.iterdir() if p.suffix.lower() == ".png"} == expected, "extra PNGs")
@@ -286,12 +286,18 @@ def verify(folder):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("folder", nargs="+", type=Path, help="folder containing Frame.json or Tilts.json")
-    seen = set()
+    seen = {}
     failed = False
     for folder in parser.parse_args().folder:
         try:
             images = verify(folder)
-            require(not seen.intersection(images), "image repeated in another folder")
+            for digest in seen.keys() & images.keys():
+                # The shared reference anchors the two independent Pass runs.
+                past, now = seen[digest], images[digest]
+                require(past and {past[0], now[0]} == {"Fit-HUD.png", "StandardFit.png"}
+                        and past[1:] == now[1:] and now[2] == "deadwater" and now[3],
+                        "image repeated in another folder")
+                images[digest] = None  # never accept a third copy
             seen.update(images)
         except (OSError, ValueError, TypeError, KeyError, OverflowError) as exc:
             print(f"{folder}  FAIL  {exc}", file=sys.stderr)

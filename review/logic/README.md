@@ -56,7 +56,9 @@ Run this from the repository root with Python 3.9 or newer. Supply one or more m
 
 ```sh
 python3 test/logic_frames.py review/logic/deadwater
-python3 test/logic_frames.py review/logic/deadwater review/logic/limekiln review/logic/salt review/logic/coast
+python3 test/logic_frames.py review/logic/deadwater review/logic/limekiln review/logic/salt review/logic/coast review/angle/tilt
 ```
 
 The verifier requires ten distinct native frames per stop or six per tilt comparison. It checks the PNG headers, chunk CRCs, manifest hashes and filenames, rejects repeated compressed image data, and checks the replay history, traffic counts and firing IDs. It confirms the four pan limits and tests whether the reported 120 px cells could describe the same model origins across views. A missing or inconsistent folder makes the command exit with a failure. It does not decompress the image pixels or judge visibility through scenery. Inspect the HUD and Clear pairs at actual size for that.
+
+The two independent runs of the Pass share a control image. Only `deadwater/Fit-HUD.png` and `tilt/StandardFit.png` may repeat across folders, and only if both the file and simulation hashes match.
