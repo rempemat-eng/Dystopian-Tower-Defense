@@ -69,3 +69,34 @@ static func pads(canvas:CanvasItem,g,job:String,pixel:Vector2):
 		var colour:=Available if open else Loss
 		leader(canvas,Map.screen(at).round(),r,colour)
 		tag(canvas,r,"%02d"%(i+1) if open else "×",colour,focus)
+
+static func ticket(p: Vector2, south := false) -> Rect2:
+	var x := p.x - 85. if south else p.x - 56.
+	var y := p.y + 29. if south else p.y - 90.
+	if not south and p.y > 91. and p.y < 152.:
+		x = p.x + 33. if p.x < 1082. else p.x - 203.
+		y = p.y - 18.
+	elif south and y > 577.:
+		x = p.x - 203. if p.x>640. else p.x+33.
+		y = p.y - 18.
+	return Rect2(roundf(clampf(x,9.,1101.)),roundf(clampf(y,102.,577.)),170.,35.)
+
+const Stock=preload("res://src/reserve.gd")
+static func loss(canvas:CanvasItem,g,tip:Vector2,south:bool,amount:int,age:float,travel:float):
+	var body:=ticket(tip,south)
+	var end:=tip.clamp(Vector2(4.,91.),Vector2(1276.,616.))
+	var start:=end.clamp(body.position,body.end)
+	leader(canvas,start.lerp(end,smoothstep(0.,.105,age)),body,Loss)
+	frame(canvas,body,Loss)
+	var at:=body.position
+	text(canvas,Rect2(at+Vector2(3,1),Vector2(91,22)),"−%d %s"%[amount,Stock.short_name(g.reserve_id)],Loss,17)
+	canvas.draw_rect(Rect2(at+Vector2(96,6),Vector2(1,14)),Line)
+	text(canvas,Rect2(at+Vector2(94,1),Vector2(73,22)),"%02d LEFT"%g.water)
+	var size:int=g.starting_water()
+	var previous:=minf(size,g.water+amount*(1.-travel))
+	for i in size:
+		var tint:=Stock.ink(g.reserve_id) if i<g.water else (Loss if i<previous else Line)
+		var a:=roundi(148.*i/size)
+		var b:=roundi(148.*(i+1)/size)
+		canvas.draw_rect(Rect2(at+Vector2(13+a,25),Vector2(b-a-1,4)),tint)
+	return body

@@ -124,44 +124,15 @@ func sync(site: Node3D, g: Game):
 # Three sites unload north of the gauge. The oil line unloads to
 # the south. Hang the order on the yard side of each glass, avoiding
 # the approach lane. If this would run off the edge, use the side.
-static func ticket(p: Vector2, south := false) -> Rect2:
-	var x := p.x - 85. if south else p.x - 56.
-	var y := p.y + 29. if south else p.y - 90.
-	if not south and p.y > 91. and p.y < 152.:
-		x = p.x + 33. if p.x < 1082. else p.x - 203.
-		y = p.y - 18.
-	elif south and y > 577.:
-		x = p.x - 203. if p.x>640. else p.x+33.
-		y = p.y - 18.
-	return Rect2(roundf(clampf(x,9.,1101.)),roundf(clampf(y,102.,577.)),170.,35.)
+const Notes=preload("res://src/field_notes.gd")
+static func ticket(p: Vector2,south:=false)->Rect2:
+	return Notes.ticket(p,south)
 
 func _shortfall(board, g: Game):
 	var south := g.map.DEPOT.y < _meter.position.z
 	var foot := _meter.position if south else _meter.position + Y*_height
 	var tip := Map.screen(Map.projected_foot(foot))
-	var body := ticket(tip,south)
-	var x := body.position.x
-	var y := body.position.y
-	var edge := tip.clamp(Vector2(4.,91.),Vector2(1276.,616.))
-	var start := edge.clamp(body.position,body.end)
-	var mark := start.lerp(edge,smoothstep(.0,.105,age))
-	if start.distance_squared_to(mark) > .1:
-		board.draw_line(start,mark,board.WELL,3.,true)
-		board.draw_line(start,mark,board.ORANGE,1.25,true)
-	board.slab(body,board.WELL,4)
-	board.box(x+5,y+5,3,25,board.ORANGE)
-	var swatch := Stock.ink(g.reserve_id)
-	var left := "%02d LEFT" % g.water
-	board.label(x+10,y+20,"−%d %s"%[amount,board._stock()],17,board.ORANGE,86,board.heavy)
-	board.box(x+96,y+6,1,15,board.RULE)
-	board.label(x+97,y+20,left,16,board.CHALK,70,board.heavy)
-	var size := g.starting_water()
-	var stop := minf(size,g.water+amount*(1.-travel(age)))
-	for i in size:
-		var tint:Color = swatch if i < g.water else (RED if i < stop else board.IRON)
-		var a := roundi(148.*i/size)
-		var b := roundi(148.*(i+1)/size)
-		board.box(x+13+a,y+25,b-a-1,4,tint)
+	Notes.loss(board,g,tip,south,amount,age,travel(age))
 
 # The number and the two punched rules seat on the pair of audible
 # contacts. The text remains fixed while the strip withdraws.

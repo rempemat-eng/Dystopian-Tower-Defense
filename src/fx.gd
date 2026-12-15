@@ -233,6 +233,7 @@ func _urgent(e: Dictionary) -> bool:
 
 # Place the paint on the actual end of the traffic path. The tank itself
 # stands beside the road, on a different side of the lane at each depot.
+const Notes=preload("res://src/field_notes.gd")
 const GatePaint=preload("res://src/gate_paint.gd")
 const Reserve=preload("res://src/reserve.gd")
 
@@ -241,51 +242,31 @@ static func gate_position(map:Map)->Vector2:
 
 func _depot(game:Game)->void:
 	var gate:=gate_position(game.map)
-	var field:=Rect2(1,53,1278,572)
-	if not field.has_point(gate):return
-	var arrival:=Map.screen(game.map.road[-2]).direction_to(gate)
-	var across:=arrival.orthogonal()
-	var span:=Map.pixels().y*1.23
-	var size:=clampi(roundi(13.*sqrt(Map.magnification)),13,21)
-	var width:=ceili(STENCIL.get_string_size("DEPOT",HORIZONTAL_ALIGNMENT_LEFT,-1,size).x)
-	var center:=(gate-arrival*(width*.5+7.)).round()
-	var area:=Rect2(center-Vector2(width*.5,size*.5),Vector2(width,size))
-	var clear:=field.encloses(area) and _free(area.grow(6.*Map.model_scale()))
-	for wreck in game.wrecks:
-		if area.grow(19.*Map.model_scale()).has_point(_point(wreck)):clear=false
-	var strike:=0.
-	for fx in app.effects:
-		if fx.kind=="leak":strike=maxf(strike,1.-fx.age/fx.duration)
-	var ink:=Reserve.ink(game.reserve_id).lerp(EMBER,smoothstep(0.,.6,strike))
-	var fill:=float(game.water)/game.starting_water()
-	# The waterline shortens on both verges as reserves fall. A gauge
-	# stroke sweeps outwards at the instant a cab crosses the line.
-	for side in [-1.,1.]:
-		var a:Vector2=gate+across*span*side
-		var b:=a-arrival*(width+12.)
-		if not field.has_point(b):continue
-		draw_line(a,b,Color(INK,.94),6.,true)
-		# One notch per fifth of the tank. A red trail stays in the lost
-		# portion until the sight glass catches up with the HUD.
-		if strike>0.:
-			var missing:=0
-			for fx in app.effects:
-				if fx.kind=="leak" and fx.age<.53:missing+=int(fx.get("lost",fx.value))
-			var old:=minf(1.,fill+float(missing)/game.starting_water())
-			draw_line(a.lerp(b,fill),a.lerp(b,old),Color(EMBER,strike),4.,true)
-		draw_line(a,a.lerp(b,fill),ink,3.5,true)
-		for i in range(1,5):
-			var tick:=a.lerp(b,i*.2)
-			draw_line(tick-across*2.8,tick+across*2.8,INK,1.4,true)
-		draw_line(a,a-across*side*4.,LIGHT,2.,true)
-		if strike>0.:
-			var dash:=a.lerp(b,1.-strike)
-			draw_line(dash,dash+across*side*7.,Color(LIGHT,strike),2.,true)
-	if clear:
-		var pos:=(center+Vector2(-width*.5,size*.36)).round()
-		draw_string_outline(STENCIL,pos,"DEPOT",HORIZONTAL_ALIGNMENT_LEFT,-1,size,3,INK)
-		draw_string(STENCIL,pos,"DEPOT",HORIZONTAL_ALIGNMENT_LEFT,-1,size,LIGHT.lerp(ink,strike))
-		occupied.append(area)
+	var rig=app.get("rigs")
+	if not rig or not rig.get("receiving") or game.phase=="lost":return
+	var gauge:Rect2=rig.receiving.gauge_area()
+	var south:=gate.y<gauge.get_center().y
+	var point:=Vector2(gauge.get_center().x,gauge.end.y if south else gauge.position.y)
+	var age:=INF
+	for e in app.effects:
+		if e.kind=="leak" and e.get("lost",e.value)>0:age=minf(age,e.age)
+	if is_finite(age):
+		var lost:=0
+		for e in app.effects:
+			if e.kind=="leak" and e.age-age<.43:lost+=int(e.get("lost",e.value))
+		var ticket:Rect2=Notes.loss(self,game,point,south,lost,age,smoothstep(.04,.33,age))
+		occupied.append(ticket.grow(3.))
+		return
+	# A depot is identified once on arrival, or again when inspected.
+	# Moving traffic, empty stocks and a held crew have priority.
+	if app.chosen or app.selected>=0 or app.modal!="":return
+	var pointer:Vector2=app.cursor-position
+	if not (game.phase=="build" and game.wave==1) and not gauge.grow(12).has_point(pointer):return
+	var rect:=Rect2((point+Vector2(-38,13 if south else -37)).round(),Vector2(76,23))
+	if Notes.AREA.encloses(rect) and _free(rect):
+		Notes.leader(self,point,rect,Reserve.ink(game.reserve_id))
+		Notes.tag(self,rect,"DEPOT",Reserve.ink(game.reserve_id))
+		occupied.append(rect)
 
 func _draw() -> void:
 	_edge.half_pixel=.5/maxf(.5,get_screen_transform().get_scale().x)
@@ -1557,13 +1538,8 @@ func _reward(fx: Dictionary) -> void:
 			width = 80
 			tint = FOAM
 		"leak":
-			# The dry depot has one signed receipt, even in a pile-up.
-			if app.game.phase=="lost":return
-			var lost:int=fx.get("lost",fx.value)
-			if not lost:return
-			label = "−%d " % lost+Reserve.short_name(app.game.reserve_id)
-			width = 92
-			tint = Color("ff8363")
+			# One receipt at the gauge even when multiple cabs arrive.
+			return
 		"build", "upgrade", "sell":
 			p.y -= 29
 			width = 46
