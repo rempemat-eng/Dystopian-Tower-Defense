@@ -1,5 +1,6 @@
 extends "res://test/frontier/site.gd"
 ## Lock 05. A cross-haul of nine metres is bridged by a side-running transfer table.
+const Plant=preload("res://test/frontier/west_plant.gd")
 const Batch=preload("res://src/fieldworks.gd")
 const Yard=preload("res://src/yard_steel.gd")
 const Geo=preload("res://src/geology.gd")
@@ -98,7 +99,11 @@ func _ground(b:Batch,side:float):
 			var p:=Vector3((3.1+k*.488)*side,-.035,-17.71+i*.45)
 			var a:=field._grain(p,.094)
 			var c:=field._grain(p,.525)
-			var t:=Color("946342").lerp(Color("cfa072"),clampf(.51+.59*a+.36*c,.061,.91))
+			var t:=Color("875c42").lerp(Color("c69769"),clampf(.495+.65*a+.403*c,.061,.91))
+			# Wind heaps pale fines against the exposed sandstone beds.
+			# Damp at the sill belongs to the lock, never the open cut.
+			var rim:=smoothstep(8.9,12.82,absf(p.z)+1.77*a)
+			t=t.lerp(Color("8f5d44"),.31*rim).lerp(Color("605349"),.37*(1.-smoothstep(3.63,5.43,absf(p.x)+c*.49)))
 			p.y+=c*.046
 			t=t.darkened(.18*(1.-smoothstep(.2,1.52,absf(p.x)-3.05)))
 			next.append([p,t])
@@ -134,6 +139,43 @@ func _ground(b:Batch,side:float):
 			if absf(rock.x)<.29+d or absf(rock.x)>BOGIE-TIE*.5-d:continue
 		field.stone(b,rock,d,d*.6,.073,turn,IRON,ASH,CLAY)
 	_track(b,side)
+	_sill(b,side)
+
+# The mitre gates held brackish water before the dry years. White
+# efflorescence follows the old waterline and drifts of mud settle in the
+# bed outside the bumper stops. Nothing rises into the trolley sweep.
+static func _sill(b:Batch,side:float):
+	var dye:=RandomNumberGenerator.new()
+	dye.seed=594+int(side)
+	for segment in range(-16,16):
+		var pole:=Vector3(side*3.099,-.419,segment*.854)
+		var bleed:=dye.randf_range(.016,.084)
+		b.quad(pole,pole+Z*.826,pole+Z*.826-Y*bleed,pole-Y*.034,Color("a79776"))
+		for j in 3:
+			var seam:=pole+Z*dye.randf_range(.048,.731)-X*side*.006
+			b.triangle(seam,seam+Z*.064,seam-Y*dye.randf_range(.126,.41),Color("68513e"))
+	for end:float in [-1.,1.]:
+		var y:=-.837
+		var outer:=Vector3(side*.021,y,end*9.113)
+		for i in 21:
+			var a:=outer+Z*i*.27*end
+			var e:=outer+Z*(i+1)*.27*end
+			var width:=X*side*3.064
+			b.quad(a,e,e+width,a+width,Color("4f493c").lerp(Color("635141"),i/21.))
+			for j in 3:
+				var crest:=a+width*dye.randf_range(.02,.79)+Y*.003+Z*end*dye.randf_range(.018,.226)
+				var tip:=crest+X*side*dye.randf_range(.121,.549)
+				b.triangle(crest,tip,crest+Z*.058,Color("7c684f"))
+	for i in 51:
+		var q:=Vector3(side*dye.randf_range(.379,1.04),-.834,dye.randf_range(-6.69,5.94))
+		b.line(q,q+X*side*dye.randf_range(.076,.41),.046,Color("6e503b"))
+	# Cast chain inspection covers in the dry section behind each stop.
+	for q:Vector3 in [NORTH-Z*2.227,SOUTH+Z*2.191]:
+		var base:=q+X*side*BOGIE-Y*.815
+		b.block(base,Vector3(1.034,.119,.569),.076,CAST)
+		for i in 8:
+			var slat:=base+Y*.067+X*(i-3.5)*.112
+			b.beam(slat-Z*.228,slat+Z*.228,.059,.037,IRON if i%3 else ASH)
 
 static func _track(b:Batch,side:float):
 	var centre:=X*BOGIE*side
@@ -408,12 +450,29 @@ func _works(b:Batch):
 	var panel:=gantry+Y*.293+Z*1.005
 	Yard._panel(b,panel,X*.969,Y*.261,.079,TEAL)
 	Yard._stamp(b,panel+Z*.012,X*.786,Y*.192,"LOCK  05")
+	# Access up the outer face of the winding house, with the rung
+	# line entirely outside the roof lip and outside the turning drum.
+	_access(b,mill)
 	b.block(Vector3(16.758,-.076,9.457),Vector3(4.78,.177,1.63),.072,CAST)
 	for row in 2:
 		var start:=Vector3(14.89,.067,9.08+row*.754)
 		for i in 5:
 			var q:=start+X*.934*i
-			b.block(q+Y*.314,Vector3(.894,.739,.677),.062,PINE.darkened(.024*i))
+			b.block(q+Y*.314,Vector3(.894,.739,.677),.062,PINE.darkened(.031*((i+2*row)%5)))
+			# Secured lids, dark gaps at the tongue and two packing straps.
+			for k in 5:
+				var lip:=q+X*(k-2)*.167+Y*.692
+				b.beam(lip-Z*.311,lip+Z*.311,.158,.031,Color("936343").darkened(.046*((k+3*i+row)%4)))
+			for side:float in [-1.,1.]:
+				var strap:=q+X*.264*side
+				b.beam(strap+Y*.713-Z*.362,strap+Y*.713+Z*.362,.044,.022,CAST)
+				for face:float in [-1.,1.]:
+					var leg:=strap+Z*.362*face
+					b.beam(leg-Y*.073,leg+Y*.718,.044,.023,CAST)
+			if i%3==row:
+				var stencil:=q+Y*.732
+				b.line(stencil-Z*.167,stencil+Z*.167,.362,TEAL)
+				Yard._stamp(b,stencil+Y*.006,X*.125,-Z*.098,"05")
 			for d:float in [-1.,1.]:
 				b.beam(q-X*.292+Z*d*.352,q+X*.292+Y*.615+Z*d*.352,.038,.061,INK)
 	for i in Tackle.FENCES.size():
@@ -425,6 +484,37 @@ func _works(b:Batch):
 	for j in 2:
 		var q:=Vector3(-24.613+2.196*j,0.,-5.592)
 		_tank(b,q,1.54+j*.37,IRON if j else RUST)
+
+const ASCENT:=1.408
+static func _access(b:Batch,mill:Vector3):
+	var at:=mill+X*ASCENT
+	var tangent:=(Z+X*.54).normalized()
+	for side:float in [-1.,1.]:
+		var rail:=at+tangent*.208*side
+		b.block(rail+Y*.024,Vector3(.18,.172,.136),.028,IRON)
+		b.pipe(rail+Y*.067,rail+Y*3.534,.028,TEAL)
+		for h:float in [.981,2.764]:
+			var pin:=rail+Y*h
+			b.beam(pin,mill+X*.707+Z*side*.771+Y*h,.049,.046,CAST)
+		b.beam(rail+Y*3.085,rail+Y*3.085-X*.433,.076,.067,CAST)
+	for j in 15:
+		var step:=at+Y*(.227+j*.206)
+		b.pipe(step-tangent*.21,step+tangent*.21,.021,ASH,7)
+	for sign_:float in [-1.,1.]:
+		var sill:=mill+Z*.771*sign_
+		# Both bearings are carried by the transverse girt.
+		if sign_<0:
+			b.beam(sill-X*.737+Y*1.627,sill+X*.737+Y*1.627,.092,.117,TAR)
+		b.pipe(sill+Y*1.627-Z*.064,sill+Y*1.627+Z*.064,.168,IRON,12)
+		var nut:=sill+Y*1.627+Z*.107*sign_
+		b.pipe(nut,nut+Z*.042*sign_,.085,RUST,6)
+	# Drop the power lead from the fixed bearing, away from the
+	# swept drum and the exposed stock. A sleeve rises through the sill.
+	var sleeve:=mill+Z*.811-X*.416
+	b.pipe(sleeve+Y*.089,sleeve+Y*.27,.093,TEAL,9)
+	b.pipe(sleeve+Y*.235,sleeve+Y*1.564,.049,TEAL,9)
+	b.block(sleeve+Y*1.541,Vector3(.211,.144,.164),.017,CAST)
+	b.pipe(sleeve+Y*1.503,sleeve+Y*1.443,.063,RUST,9)
 
 func _pump_feed(b:Batch):
 	# Incoming buried feed rises by the northern pan. Both conductors land
@@ -473,6 +563,19 @@ func _tank(b:Batch,o:Vector3,h:float,c:Color):
 	var crown:=o+Y*(h+.301)
 	b.pipe(crown,crown+Y*.149,.291,CAST,16)
 	b.pipe(crown+Y*.141,crown+Y*.164,.33,ASH,16)
+	Plant.cap(b,o,.961,h+.465,.33,"05" if o.x>0. else ("03" if o.x< -23. else "04"),c)
+	for i in 10:
+		var ray:=X.rotated(Y,(i+.2)*TAU/10.)
+		b.beam(o+ray*.99+Y*(h+.119),o+ray*.47+Y*(h+.276),.023,.021,c.darkened(.31))
+	if o.x>0.:
+		for side:float in [-1.,1.]:
+			var heel:=o+X*1.156+Z*.183*side-Z*.146
+			b.pipe(heel+Y*.143,heel+Y*(h+.18),.026,ASH)
+			for y:float in [.44,h-.101]:
+				b.pipe(heel+Y*y,heel+Y*y-X*.294,.027,CAST)
+		for i in 12:
+			var rung:=o+X*1.156+Y*(.31+i*.198)-Z*.146
+			b.pipe(rung-Z*.194,rung+Z*.194,.023,IRON)
 
 func _cistern(b:Batch):
 	var q:=Vector3(23.077,0.,-4.34)
@@ -484,6 +587,9 @@ func _cistern(b:Batch):
 	b.block(q-X*1.334+Y*.215,Vector3(.158,.204,.295),.023,IRON)
 	b.pipe(q+Y*.392-X*1.589,q+Y*1.935-X*1.589,.132,TEAL)
 	b.pipe(q+Y*1.918-X*1.589,q+Y*1.918-X*.874,.114,RUST)
+	# Buried branch to the weigh lane, with a visible intake socket.
+	b.pipe(q+Y*.423-X*1.589,q-Y*.106-X*1.589,.113,TEAL)
+	b.pipe(q+Y*.225-X*1.589,q+Y*.124-X*1.589,.169,CAST,12)
 	var sign:=q+Z*1.116+Y*1.417
 	for side:float in [-1.,1.]:
 		var pin:=sign+X*side*.465
@@ -556,15 +662,29 @@ func _terrace(b:Batch,map):
 				var d:=X.rotated(Y,k*1.47)
 				var tip:=p+d*rng.randf_range(.128,.296)+Y*rng.randf_range(.144,.422)
 				b.triangle(p-d*.059,p+d*.065,tip,Color("79683a"))
-	for run in RUNS:
-		var travel:Vector3=run[0].direction_to(run[1])
-		b.line(run[0],run[1],1.062,Color("865e44"))
-		for s:float in [-1.,1.]:
-			var offset:=travel.cross(Y)*s*.267+Y*.006
-			for k in 26:
-				var old:Vector3=run[0].lerp(run[1],k/26.)
-				var end:Vector3=run[0].lerp(run[1],(k+.99)/26.)
-				if k%13!=4:b.line(old+offset,end+offset,.087+.027*sin(k*1.6),IRON)
+	for i in RUNS.size():
+		var start:Vector3=RUNS[i][0]
+		var end:Vector3=RUNS[i][1]
+		var a:=Vector2(start.x,start.z)
+		var e:=Vector2(end.x,end.z)
+		# Brake early at the loaded bay. The old straight ruler lines
+		# extended to the kerbs with identical tread width and spacing.
+		var bend:=a.direction_to(e).orthogonal()*(.124 if i%2 else -.164)
+		var path:=[a,a.lerp(e,.262)+bend,a.lerp(e,.654)+bend*.37,e]
+		Plant.drive(b,path,571+147*i,Color("986c4a"),.003,.61)
+	# A short turn-in to the service van branches from the shed drive.
+	Plant.drive(b,[Vector2(-17.123,9.235),Vector2(-16.565,8.953),Vector2(-16.126,8.27),
+			Vector2(-16.016,7.46),Vector2(-16.118,6.67)],211,Color("956646"),.001,.632)
+	# Blown-in earth at the heel of the cliff face. The pieces stay
+	# entirely below the line where crews can work on the bank.
+	var grit:=RandomNumberGenerator.new()
+	grit.seed=1562
+	for ridge:Vector2 in [Vector2(-16.,-11.248),Vector2(-6.27,11.19),
+			Vector2(6.7,-11.303),Vector2(22.62,11.381)]:
+		for i in 23:
+			var p:=Vector3(ridge.x+grit.randf_range(-1.65,1.195),-.052,ridge.y+grit.randf_range(-.424,.448))
+			var r:=grit.randf_range(.064,.221)
+			field.stone(b,p,r,r*.627,r*grit.randf_range(.495,1.201),grit.randf(),IRON,CLAY,ASH)
 
 func _link(a:Vector3,end:Vector3,width:=1.)->void:
 	if a.distance_to(end)<.023:return

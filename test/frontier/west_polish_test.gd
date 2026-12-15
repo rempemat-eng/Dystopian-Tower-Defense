@@ -1,6 +1,7 @@
 extends SceneTree
 ## Exercise the service lanes separately from the public convoy and
 ## verify that the new southern basin never displaces a legal mill post.
+const Lift=preload("res://test/frontier/canal/scenery.gd")
 const Mill=preload("res://test/frontier/mill/scenery.gd")
 const Register=preload("res://test/frontier/mill/register.gd")
 const Plant=preload("res://test/frontier/west_plant.gd")
@@ -38,5 +39,24 @@ func _initialize():
 	check(nearest>.775,"Service bridge and return stay south of crew line")
 	for site in Register.SITES:
 		check(map.buildable(site),"Absorbed suggested crew position at %s"%site)
+	# Both supports carry the weight of the winding shaft. The lead
+	# under its front bearing must stay outside the turning drum.
+	var works:=Lift.Batch.new()
+	Lift._access(works,Vector3.ZERO)
+	var gap:=INF
+	var ascent:=INF
+	var legs:=0
+	for p in works.verts:
+		if p.x>1.15 and p.y>3.29:ascent=minf(ascent,p.x)
+		if p.y<.12:legs+=1
+		if absf(p.z)<.679 and absf(p.x)<.64:
+			gap=minf(gap,Vector2(p.x,p.y-1.627).length()-.64)
+	check(is_finite(ascent) and ascent>1.2365,"Ladder must be outside winding house eaves")
+	check(legs>0,"Ground shoes under service ladder")
+	check(gap>.04,"Cable feed clears the winding drum")
+	var lock:=Lift.Def.make()
+	for i in Lift.RUNS.size():
+		var contact:Vector3=Lift.RUNS[i][1]
+		check(lock.map.distance_to_road(Vector2(contact.x,contact.z))<1.19,"Detached branch "+str(i))
 	print("Western loading yards: %d checks, %d failed"%[checks,failures])
 	quit(int(failures>0))
