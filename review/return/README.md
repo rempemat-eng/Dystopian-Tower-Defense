@@ -56,3 +56,13 @@ godot --resolution 1280x720 --disable-vsync -s test/performance.gd -- --overtime
 ```
 
 The fixed pads still give Press the most forgiving late hold. With extra repairs, the first leak came on wave 22 instead of wave 23. That order finished with 326 scrap, down from 831. The Cut and Works fell much sooner. Overtime records compare within one stop and difficulty.
+
+## Shift relief
+
+![Day and Night at the Cut](Night.png)
+
+![Workshop with the relief van fitted](Workshop.png)
+
+![Unissued key preview before wave six](Van.png)
+
+Day and Night start as copies of your last order on that stop. Previewing the exchange leaves the register and the run alone. Confirming replaces one vacant key for the remainder of this run. The reserve driver takes the place of the repair stock, including any additional seals in Overtime.

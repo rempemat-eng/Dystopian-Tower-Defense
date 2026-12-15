@@ -31,6 +31,12 @@ Clear a stop, return to its route plate and choose **Overtime**. Keep your crew 
 
 The Ledger records completed waves per stop and difficulty. Press **P** between waves to stand down or continue for a new record. Overtime and Challenge are separate contracts. Neither can add campaign stars.
 
+## Shift relief
+
+On the route, open the crew register and choose **Day** or **Night**. Each stop remembers two separate orders. Either can depart. Editing a roster leaves the crews on a saved run alone.
+
+At six stars the **Crew van** trades all repair seals for one change of crew. Between waves from wave 6, pause and pick Crew van. Choose a key with no emplacement on site, assign a spare and confirm. Exchanging keys is free. Building the replacement costs its normal scrap. The same trade applies in Overtime.
+
 ## Controls
 
 | Input | Action |
