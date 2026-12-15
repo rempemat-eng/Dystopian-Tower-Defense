@@ -54,10 +54,23 @@ The last two rows sum the dispatch list before combat. Draw ignores the reserve 
 
 Prism remains an outlier on Drought. No vehicle gets through at the Cut, and it has 123 scrap left. The Kiln rake still completes two sweeps and reaches 81%. The Gate tug gets all the way through against Drought Lock. Standard Air, Glass and Yard at the Pass each stop the collector inside 36%.
 
+## Matched shifts
+
+All 14 earlier clears still win and the same six lines lose. Each result gives water / scrap remaining or the wave of defeat. The 16 Drought orders sample different strategies. They include ten clears, with the best remaining reserve now ten at the Cut.
+
+| Stop | Standard | Drought |
+|---|---|---|
+| Deadwater Pass | Tow 11 / 16 | Air 6 / 102 · Glass lost W9 · Tow 4 / 86 |
+| Limekiln Cut | Lift 7 / 75 | Latch 2 / 20 · Lift lost W8 · Pier 6 / 51 · Prism 10 / 123 |
+| Salt Exchange | Fuse 12 / 89 | Ballast lost W9 · Cargo 8 / 47 · Fuse lost W9 · Points 3 / 51 · Press 8 / 67 |
+| Low Tide Works | Lock 10 / 52 | Beacon 7 / 6 · Cable 2 / 62 · Jetty lost W9 · Lock lost W10 |
+
+The unchanged routes still punish different mistakes. Lift has 244 scrap unspent when two Augers and a Buggy end its Drought shift. Latch pays for two repairs and survives eight Glider raids across the last two waves. Cargo holds wave nine at the Exchange, then three Gliders slip through during the Rail jack’s run.
+
 ## Reading the evidence
 
-[Finales.csv](Finales.csv) covers all nine affected-stop orders from [the previous sample](../../roll/play/Orders.csv), six additional Standard controls, and three unchanged controls at the Cut and Exchange. The remaining eight unchanged Drought orders are still running. The previous V and click comparison has one shared result per order. These runs use click collection. Arrival counts exclude Spillway spending and repairs. A blank means the convoy never reached that wave, or that a machine was absent. Machine distance uses the entire entry-to-depot route. The clock samples every quarter second. Warnings count windups, and resolved counts windups that finished. A downed machine can also end a warning.
+[Finales.csv](Finales.csv) pairs all 20 distinct orders from [the earlier sample](../../roll/play/Orders.csv) with their new results and adds six Standard controls. The 195 baseline wave records matched on timing, arrivals, crew counts, opening and closing scrap and remaining water. The previous V and click comparison has one shared result per order. These runs use click collection. Arrival counts exclude Spillway spending and repairs. A blank means the convoy never reached that wave, or that a machine was absent. Machine distance uses the entire entry-to-depot route. The clock samples every quarter second. Warnings count windups, and resolved counts windups that finished. A downed machine can also end a warning.
 
-Every opening was replayed without grants. Changed endings also ran from the preceding build checkpoint so the crews, water and purchases matched. Unchanged contracts use the fresh replay on both sides where it agrees with the earlier wave records. The scripts observe the boss at the same cadence as the stock orders.
+Every opening was replayed without grants. The comparison covers Standard and Drought only. Changed endings also ran from the preceding build checkpoint so the crews, water and purchases matched. Unchanged contracts use the fresh replay on both sides where it agrees with the earlier wave records. The scripts observe the boss at the same cadence as the stock orders.
 
 To replay an order from wave one with no grants, use the stop index from 0 to 3, mode 1 or 2, and an order from the CSV. For example, `godot --headless -s test/finale_replay.gd -- 3 2 Beacon Cable` prints machine telemetry and the same per-wave rows as the campaign matrix. Add `--hold` after the order names to keep the final Spillway in reserve. These scripts measure particular decisions. They cannot predict a new player’s chances.
