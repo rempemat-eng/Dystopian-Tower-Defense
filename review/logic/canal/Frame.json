@@ -29,8 +29,8 @@
   "tilt": 35,
   "views": {
     "Fit": {
-      "Fit-Clear.png": "f769bf8a0e2bacf9db134ff3b52080f68c10f8d5c14754a92c04cad6537f6902",
-      "Fit-HUD.png": "7a2dfba46a46881802196cabb54e3f996d9a83d862da2119df3cb3a236fbd9b7",
+      "Fit-Clear.png": "9c52936d55bf711d9f68c71e4980154e3f32d5ebf8defe4e0a8802c0e5af41dd",
+      "Fit-HUD.png": "bcd8797c2a3f857dcadbcbc70f105051e7cc185977f87ca83d12ba67420b85eb",
       "actors": {
         "boss 155": "C6",
         "buggy 150": "D9",
@@ -58,8 +58,8 @@
       ]
     },
     "NE": {
-      "NE-Clear.png": "9d684c2c7b20fae9b5836c4eeb3c66b2d46101295c473683cea4da460868bca5",
-      "NE-HUD.png": "e00fd7319cec6a78da17810c132563d4875c94d2fd3696f06bf3aaf845af8f23",
+      "NE-Clear.png": "d614fa9ff7e7cd09e4a40871ced55d5f9f68fd7725cd355a5c3be7fec4e02167",
+      "NE-HUD.png": "41228f900c40e645fbc4a1f31820f39cbc1311cc88656a38990fb4ab70045eac",
       "actors": {
         "buggy 150": "E3",
         "buggy 151": "D1",
@@ -102,8 +102,8 @@
       ]
     },
     "SE": {
-      "SE-Clear.png": "e4b6a8d79660e7a9a471a7b4e417ee80ddec84e16b895002e258ec66e3dc32d3",
-      "SE-HUD.png": "7d4fca9cd9f4647b28b63c8b9770758b76e31cc45da09bbd8f462d30d7ead891",
+      "SE-Clear.png": "dec998ddb6091dff83b86abdfe458102420b5188e898da0b58a990abf2ab3916",
+      "SE-HUD.png": "8f0e7c1e1f59b6f4b62f3c2bb6add921256398a17ef4e41a67c19060582c0d65",
       "actors": {
         "buggy 150": "C3",
         "buggy 151": "B1",
