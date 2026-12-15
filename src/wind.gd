@@ -159,7 +159,10 @@ func _chevrons(p:Vector2,a:float,tint:Color):
 		draw_polyline(line,INK,7,true)
 		draw_polyline(line,tint,3,true)
 
+var _edge:=preload("res://src/particle_edge.gd").new(4)
+var _ribbon:=PackedVector2Array([Vector2.ZERO,Vector2.ZERO,Vector2.ZERO,Vector2.ZERO])
 func _gusts(origin:Vector2,a:float,tint:Color):
+	_edge.half_pixel=.5/maxf(.5,get_screen_transform().get_scale().x)
 	# Thin bursts spread from the outlet and settle toward the road.
 	var time:float=app.clock
 	for i in 7:
@@ -173,8 +176,12 @@ func _gusts(origin:Vector2,a:float,tint:Color):
 		if not _silhouettes.is_empty() and _blocked(Rect2(nose-Vector2(8,6),Vector2(16,12))): continue
 		var tail:=nose-step*arc*(1.3+.21*i)
 		var elbow:=nose.lerp(tail,.33)+side*(1.5*arc)
-		draw_colored_polygon([tail,elbow+side*1.6,nose,elbow-side*1.6],Color(CHALK if i%2 else ICE,.64*arc))
-		draw_rect(Rect2(nose.round(),Vector2(3,2)),Color(tint,.87*arc))
+		_ribbon[0]=tail
+		_ribbon[1]=elbow+side*1.6
+		_ribbon[2]=nose
+		_ribbon[3]=elbow-side*1.6
+		_edge.paint(self,_ribbon,Color(CHALK if i%2 else ICE,.64*arc))
+		draw_line(nose,nose-dir*2.45,Color(tint,.87*arc),1.65,true)
 
 func _scour(origin:Vector2,tint:Color):
 	# A load blown clear shears sideways into grains, without making a cloud.
@@ -188,7 +195,7 @@ func _scour(origin:Vector2,tint:Color):
 		for i in 10:
 			var travel:=t*(60.+i%3*17.)
 			var next:=p+axis*travel+side*((5.+21.*t)*sin(i*4.8))-Vector2(0,14*sin(PI*t))
-			draw_rect(Rect2(next.round(),Vector2(4,3)),Color(CHALK,1.-t))
+			draw_line(next,next+axis*3.4+side*sin(i*2.),Color(CHALK,1.-t),2.3,true)
 			if i%3==0:
 				draw_line(next-axis*(6.+27.*sin(PI*t)),next,Color(tint,1.-t),2,true)
 

@@ -40,8 +40,9 @@ var _receipts: Array[Dictionary] = []
 var _wet_marks := PackedVector3Array()
 var _last_spill: Dictionary = {}
 var _quad := PackedVector2Array([Vector2.ZERO,Vector2.ZERO,Vector2.ZERO,Vector2.ZERO])
-var _paint := PackedColorArray([Color.WHITE])
-var _uv := PackedVector2Array()
+const Edge=preload("res://src/particle_edge.gd")
+var _edge:=Edge.new(4)
+var _nut_edge:=Edge.new(6)
 var _hex := PackedVector2Array()
 var _line := PackedVector2Array()
 var _jet := PackedVector2Array()
@@ -136,10 +137,10 @@ func _fly_scrap() -> void:
 		if r < 2: continue
 		for i in 6:
 			_hex[i] = tip + Vector2.from_angle(t*9+i*PI/3.)*r
-		flights.draw_circle(tip,r+1.4,INK)
-		flights.draw_colored_polygon(_hex,GOLD)
+		flights.draw_circle(tip,r+1.4,INK,true,-1.,true)
+		_nut_edge.paint(flights,_hex,GOLD)
 		flights.draw_line(_hex[0],_hex[1],LIGHT,2,true)
-		flights.draw_circle(tip,roundf(r*.44),INK)
+		flights.draw_circle(tip,r*.44,INK,true,-1.,true)
 
 # Estimate crowding in screen space: an empty bend stays quiet even when
 # the other side of the map is jammed. The falloff avoids grid boundaries.
@@ -209,6 +210,8 @@ func _urgent(e: Dictionary) -> bool:
 	return g.map.distances.back() - e.distance <= 2.*speed
 
 func _draw() -> void:
+	_edge.half_pixel=.5/maxf(.5,get_screen_transform().get_scale().x)
+	_nut_edge.half_pixel=_edge.half_pixel
 	var game: Game = app.game
 	var time: float = app.clock
 	occupied.clear()
@@ -360,13 +363,12 @@ func _priority(t: Dictionary, selected: bool, hovered: bool) -> void:
 # Torn wisps at the scale of a wheel. The two planes share the effect pool.
 func _puff(at: Vector2, size: float, color: Color) -> void:
 	var r:=maxf(1.,size*.86)
-	_paint[0]=Color(color,color.a*.62)
 	_quad[0]=at+Vector2(-.81,-.26)*r
 	_quad[1]=at+Vector2(.32,-1.02)*r
 	_quad[2]=at+Vector2(1.22,.27)*r
 	_quad[3]=at+Vector2(-.27,.84)*r
-	draw_primitive(_quad,_paint,_uv)
-	draw_circle(at+Vector2(-.42,.1)*r,r*.61,Color(color,color.a*.49))
+	_edge.paint(self,_quad,Color(color,color.a*.62))
+	draw_circle(at+Vector2(-.42,.1)*r,r*.61,Color(color,color.a*.49),true,-1.,true)
 
 var _road_dust := SAND
 var _road_chip := EARTH
@@ -408,7 +410,7 @@ func _dust(e: Dictionary, time: float) -> void:
 			var loc:Vector2 = p - travel * (e.length*3.*scale+18*t) + side*(8+6*t)
 			loc.y -= 9*sin(t*PI)
 			_puff(loc,3+4*t,Color(_road_chip,.86*(1-t)))
-			draw_rect(Rect2(loc.round()-Vector2(1,5),Vector2(4,3)),Color(_road_dust,1-t))
+			draw_line(loc-Vector2(0,4),loc+travel*3.1-Vector2(0,2),Color(_road_dust,1-t),2.4,true)
 		elif i==0 and (e.jammed or e.length>=2):
 			var smoke:Vector2 = rear + Vector2(7*t,-12.*scale-23.*t)-travel*7.*t
 			_puff(smoke,2+4*t,Color(INK,.58*(1-t)*(1.-.47*load)))
@@ -534,8 +536,8 @@ func _smoke(w: Dictionary, time: float) -> void:
 		_puff(loc, 6+7*t, Color(INK, .88*(1-t)*fade))
 		_puff(loc-Vector2(3,4), 4+6*t, Color(ASH, .82*(1-t)*fade))
 		if i%2 == 0:
-			var ember := (loc + Vector2(6,-3)).round()
-			draw_rect(Rect2(ember,Vector2(2,3)), Color(GOLD,1-t))
+			var ember := loc + Vector2(6,-3)
+			draw_line(ember,ember+Vector2(1,-2.4),Color(GOLD,1-t),1.7,true)
 
 # Delay is accrued travel time lost, not the duration of any single debuff.
 # At the limit a vehicle can still queue, but further slows have no effect.
@@ -666,8 +668,8 @@ func _health(e: Dictionary, high_contrast: bool, urgent: bool) -> void:
 
 func _nut(at: Vector2, radius: float, paint: Color) -> void:
 	for i in 6:
-		_hex[i] = (at+Vector2.from_angle(i*TAU/6)*radius).round()
-	draw_colored_polygon(_hex, paint)
+		_hex[i] = at+Vector2.from_angle(i*TAU/6)*radius
+	_nut_edge.paint(self,_hex,paint)
 	draw_rect(Rect2(at-Vector2.ONE*floorf(radius*.4), Vector2.ONE*floorf(radius*.4)*2), Color(INK,paint.a))
 
 # During hookup the driver can still take the scrap. A taut chain means
@@ -697,8 +699,8 @@ func _cable(w: Dictionary, picker: Dictionary, time: float) -> void:
 	draw_polyline(path,EMBER if w.hooked else GOLD,1.5,true)
 	for i in range(1,12,3):
 		draw_line(path[i],path[i+1],LIGHT,2,true)
-	draw_circle(cab,5,INK)
-	draw_circle(cab,3,EMBER)
+	draw_circle(cab,5,INK,true,-1.,true)
+	draw_circle(cab,3,EMBER,true,-1.,true)
 	var tip := path[-1]
 	draw_arc(tip,5,0,PI*1.53,10,INK,6,true)
 	draw_arc(tip,5,0,PI*1.53,10,LIGHT,3,true)
@@ -726,7 +728,7 @@ func _wreck(w: Dictionary, driver: Dictionary, time: float, contrast: bool) -> v
 			var f:float=clampf(w.wound/app.game.reel_seconds(),0,1)
 			draw_line(drum,p,INK,4,true)
 			draw_dashed_line(drum,p,GOLD,2,6)
-			draw_circle(p.lerp(drum,f),4,LIGHT)
+			draw_circle(p.lerp(drum,f),4,LIGHT,true,-1.,true)
 			draw_arc(p,23,-PI/2,TAU*f-PI/2,32,GOLD,3,true)
 	# A brass notch and number below the chassis leave its hitch clear.
 	var c:=p+Vector2(0,10)
@@ -832,7 +834,7 @@ func _splash(p: Vector2, t: float, radius: float) -> void:
 		var a := p + PERSPECTIVE*dir*r*(.84+.145*sin(i*12.27))
 		a.y -= (8+i%6*8)*4*t*(1-t)
 		_puff(a,4,Color(WATER,alpha))
-		draw_rect(Rect2((a-Vector2(2,4)).round(),Vector2(4,5)),Color(SALT if i%2 else FOAM,alpha))
+		draw_line(a,a+dir*2.25-Vector2(0,3.2),Color(SALT if i%2 else FOAM,alpha),2.8,true)
 
 # Pointed streaks and four-point glints give the shots a bright central pixel.
 func _streak(a: Vector2, b: Vector2, half_width: float, color: Color) -> void:
@@ -844,14 +846,13 @@ func _streak(a: Vector2, b: Vector2, half_width: float, color: Color) -> void:
 	_quad[1] = peak+side
 	_quad[2] = b
 	_quad[3] = peak-side
-	_paint[0] = color
-	draw_primitive(_quad,_paint,_uv)
+	_edge.paint(self,_quad,color)
 
 func _glint(at: Vector2, radius: float, tint: Color, alpha: float) -> void:
-	var p := at.round()
+	var p := at
 	_streak(p-Vector2(radius,0),p+Vector2(radius,0),radius*.28,Color(tint,alpha))
 	_streak(p-Vector2(0,radius),p+Vector2(0,radius),radius*.24,Color(tint,alpha))
-	draw_rect(Rect2(p-Vector2(2,2),Vector2(4,4)), Color(LIGHT,alpha))
+	draw_circle(p,1.87,Color(LIGHT,alpha),true,-1.,true)
 
 func _sparks(p: Vector2, direction: Vector2, t: float, tint: Color, count: int, reach: float) -> void:
 	var phase := p.x*.12+p.y*.45
@@ -912,8 +913,7 @@ func _spot(p: Vector2, q: Vector2, t: float, a: float, width: float) -> void:
 	_quad[1]=p+side*2.
 	_quad[2]=q+side*fan
 	_quad[3]=q-side*fan
-	_paint[0]=Color(LIGHT,.145*a)
-	draw_primitive(_quad,_paint,_uv)
+	_edge.paint(self,_quad,Color(LIGHT,.145*a))
 	_glint(p,6*a,LIGHT,a)
 	draw_arc(q,fan*.87,p.angle_to_point(q)-.86,p.angle_to_point(q)+.86,10,Color(LIGHT,.78*a),1.3,true)
 
@@ -1159,10 +1159,9 @@ func _metal(ground: Vector2, velocity: Vector2, t: float, i: int, height: float,
 	_quad[1] = center+axis-side
 	_quad[2] = center+axis+side
 	_quad[3] = center-axis+side
-	_paint[0] = Color(METAL[i%4],alpha)
 	var opacity := alpha*clampf(.65-h*.009,.13,.65)
 	draw_line(shadow-Vector2(5,0),shadow+Vector2(5,0),Color(INK,opacity),3,true)
-	draw_primitive(_quad,_paint,_uv)
+	_edge.paint(self,_quad,Color(METAL[i%4],alpha))
 	draw_line(_quad[0],_quad[1],Color(LIGHT,alpha),1,true)
 	draw_line(_quad[2],_quad[3],Color(INK,alpha),2,true)
 
@@ -1175,8 +1174,8 @@ func _construction(p: Vector2, kind: String, t: float) -> void:
 		var dir := Vector2.from_angle(i*2.40+.26*sin(p.x+i)) * PERSPECTIVE
 		var o := p + dir*(20+16*t)
 		_puff(o, 3+4*t, Color(SAND,.69*alpha))
-		var loc := (p + dir*24 - Vector2(0,height*(45+i%3*7))).round()
-		draw_rect(Rect2(loc, Vector2(2,7)), Color(paint,alpha))
+		var loc := p + dir*24 - Vector2(0,height*(45+i%3*7))
+		draw_line(loc,loc+Vector2(dir.x,6),Color(paint,alpha),1.7,true)
 		if kind == "upgrade" and i%2:
 			_glint(loc,7,paint,alpha)
 

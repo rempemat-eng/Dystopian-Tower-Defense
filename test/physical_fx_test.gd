@@ -42,7 +42,31 @@ func check(ok:bool,label:String):
 static func contrast(a:Color,b:Color)->float:
 	return (a.srgb_to_linear().get_luminance()+.05)/(b.srgb_to_linear().get_luminance()+.05)
 
+func _edges():
+	# Native coverage is independent of magnification. Vary the viewport
+	# scale (including mixed-DPI windows), rotation and winding.
+	for count in [4,6]:
+		var edge:=Fx.Edge.new(count)
+		var tint:=Color("ac7841cc")
+		for density:float in [.75,1.,1.5,2.,3.]:
+			edge.half_pixel=.5/density
+			for turn in [-1,1]:
+				var points:=PackedVector2Array()
+				for i in count:
+					points.append(Vector2.from_angle(.43+TAU*i*turn/count)*4.)
+				var valid:=edge.cover(points,tint)
+				for i in count:
+					var outward:=(points[i]+points[(i+1)%count]).normalized()
+					var strip:=edge.points[count+i]-edge.points[i]
+					valid=valid and is_equal_approx(strip.dot(outward)*density,1.)
+					valid=valid and edge.colors[i]==tint and edge.colors[count+i]==Color(tint,0.)
+				check(valid,"One native pixel, %d-sided chip ×%.2f, winding %d"%[count,density,turn])
+		var collapsed:=PackedVector2Array()
+		collapsed.resize(count)
+		check(not edge.cover(collapsed,tint),"A closed shutter emits no degenerate triangles")
+
 func _run():
+	_edges()
 	for ink in [Navigation.PAPER,Navigation.GOLD,Navigation.WARNING]:
 		check(contrast(ink,Navigation.STEEL)>4.5,"High contrast offscreen labels")
 	for safe in [false,true]:
