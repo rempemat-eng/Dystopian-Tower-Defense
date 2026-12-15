@@ -1,12 +1,20 @@
 # Dustline · The return draw
 
+### Mac test in three steps
+
+1. Download **Dustline-1.4-benchmark-macOS.zip** from the test handoff. Double-click the ZIP in Finder and move **Dustline.app** to Applications.
+2. Right-click **Dustline.app**, choose **Open**, then **Open** again if offered. This test build is signed locally, without an Apple developer certificate or notarization. If macOS blocks it, send the exact message.
+3. On the title screen choose **Benchmark / 3 min**. Keep the game in front at the same window size. After all three runs choose **Copy report** and paste it back with the Mac model and display scaling.
+
+Each preset runs the same busy minute at Low Tide Works. Loading and warm-up take extra time. **Show file** reveals `Dustline-benchmark.txt` in `~/Library/Application Support/Godot/app_userdata/Dustline/`. The test leaves your shift, settings and records alone. The app includes the four campaign stops. The full Regional Line remains a separate source trial pending the Mac check.
+
 [Eight-stop source trial](review/inland/) · [Regional shifts and balance](review/inland/variety.md) · [Dispatch and depot sounds](review/inland/feel/)
 
 A tower defense game about keeping water moving along Main 06. Leave a wreck in the road to stall the Haul Board convoy and earn more scrap. Pull it clear before a Picker hooks it or a heavy crushes it.
 
 ![Low Tide Works in play](review/roll/maps/coast/Wave.png)
 
-[Latest inspection](review/inspection/) · [Dispatch build and test results](review/feel/) · [Vehicle, crew and map comparisons](review/roll/) · [Grid archive](review/README.md) · [Four-stop release candidate](https://github.com/rempemat-eng/Dystopian-Tower-Defense/tree/v1.3-rc1) · [Expansion plan](EXPANSION.md) · [Overtime field report](review/return/README.md)
+[Readability and Mac test](review/refine/) · [Text guide](TEXT.md) · [Latest inspection](review/inspection/) · [Dispatch build and test results](review/feel/) · [Vehicle, crew and map comparisons](review/roll/) · [Grid archive](review/README.md) · [Four-stop release candidate](https://github.com/rempemat-eng/Dystopian-Tower-Defense/tree/v1.3-rc1) · [Expansion plan](EXPANSION.md) · [Overtime field report](review/return/README.md)
 
 ## Play offline
 
@@ -14,7 +22,7 @@ Open `project.godot` in **Godot 4.7.2 Standard**, let the import finish and pres
 
 Choose **Begin at Deadwater**, place Stovepipe at the marked crossing and press **Space**. The convoy crosses twice. Keep water above zero for ten waves. Hover over a vehicle in the top bar to see how many are coming and what one will take. During a wave, rest the pointer on a vehicle to see its remaining health and the cost of letting it through. The glass beside the depot drops and its lamp flashes when a vehicle gets through.
 
-**Fuel berth** unlocks after a water victory at Low Tide Works. Select the Works on the route and use the switch under its sign. Raiders take fuel there. The Spillway and Standpipe spend it to pump seawater. Your original water record, workshop and ending are safe. This return has its own best result in each difficulty. Older saves resume on water.
+**Diesel berth** unlocks after a water victory at Low Tide Works. Select the Works on the route and use the switch under its sign. Raiders take diesel there. The Spillway and Standpipe spend it to pump seawater. Your original water record, workshop and ending are safe. This return has its own best result in each difficulty. Older saves resume on water.
 
 ## Optional trials
 
@@ -26,10 +34,10 @@ Choose **Begin at Deadwater**, place Stovepipe at the marked crossing and press 
 |---|---|---|
 | [Ropewalk](review/frontier/canal/) · water | Take a loose load or hold the crossing | `godot -s test/frontier/canal/play.gd` |
 | [Rag mill](review/frontier/mill/) · water | Change which drying rows are open | `godot -s test/frontier/mill/play.gd` |
-| [Dry Dock 12](review/frontier/dock/) · fuel | Brake the ferry lift | `godot -s test/frontier/dock/play.gd` |
+| [Dry Dock 12](review/frontier/dock/) · diesel | Brake the ferry lift | `godot -s test/frontier/dock/play.gd` |
 | [The thaw line](review/frontier/thaw/) · heating oil | Send steam to the opposite pond | `godot -s test/frontier/thaw/play.gd` |
 
-Before the first trade, **D** changes difficulty and **C** selects Duty, Dry shift or Overtime. **N** opens the shorter Back shift on Ropewalk and Rag mill. Use **6** for the local hire, **H** for the guide and **Space** to dispatch. In these separate shifts, **R** switches the Tow hook reel and **Delete** or **Backspace** sells the selected crew. On a Mac with the editor installed in Applications, substitute `/Applications/Godot.app/Contents/MacOS/Godot` for `godot`.
+Use **F8** or the **Fade HUD** button in the trial pause menu to fade the bars for this session. Before the first trade, **D** changes difficulty and **C** selects Duty, Dry shift or Overtime. **N** opens the shorter Back shift on Ropewalk and Rag mill. Use **6** for the local hire, **H** for the guide and **Space** to dispatch. In these separate shifts, **R** switches the Tow hook reel and **Delete** or **Backspace** sells the selected crew. On a Mac with the editor installed in Applications, substitute `/Applications/Godot.app/Contents/MacOS/Godot` for `godot`.
 
 
 ## Campaign
@@ -75,6 +83,7 @@ At six stars the **Crew van** trades all repair seals for one change of crew. Be
 | Middle drag, two-finger scroll or arrows | Pan. Click an edge alert to jump to trouble. Home or 0 fits the map. |
 | Esc · Right-click or Control-click | Back or pause · Cancel selection |
 | H · L · M | Quick help in play · Field guide · Mute |
+| F8 · Settings → Fade HUD | Fade idle bars after 1.4 seconds. Move to the top or bottom edge or press any key to restore. Placement, alerts and losses keep the desk visible. |
 | F11 or Control + Command + F · F3 | Toggle fullscreen · Show performance and resolution |
 
 ## Saves and upgrades
