@@ -335,10 +335,13 @@ func _railings(a:Vector3,end:Vector3,count:int,h:=.85):
 			Shop._strut(b,last-UP*h*.453,top-UP*h*.451,.031,TIN)
 		last=top
 
-func _ladder(a:Vector3,width:Vector3,height:float):
+func _ladder(a:Vector3,width:Vector3,height:float,tab:=Vector3.ZERO):
 	for s:float in [-1.,1.]:
 		var toe:=a+width*s
 		Shop._strut(b,toe,toe+UP*(height+.28),.055,IRON)
+		if tab!=Vector3.ZERO:
+			var lug:=toe+UP*(height-.024)
+			Shop._strut(b,lug,lug+tab,.044,PLATE)
 		Shop._strut(b,toe+UP*(height-.187),toe+UP*(height+.292),.061,OCHRE)
 	var steps:=maxi(2,roundi(height/.265))
 	for i in steps:
@@ -529,9 +532,9 @@ func _kiln(p:Vector3,r:float,h:float):
 
 func _foundry():
 	var p:Vector3=origins.kiln
-	_kiln(p-X*.87-Z*.16,1.04,2.73)
-	_kiln(p+X+Z*.12,.86,2.17)
-	var base:=p+X*.18-Z*.89
+	_kiln(p-X*.93-Z*.16,1.04,2.73)
+	_kiln(p+X*1.059+Z*.12,.86,2.17)
+	var base:=p+X*.18-Z*1.181
 	Shop._turn(b,base,UP,[[0,.312],[.342,.303],[2.26,.219],[2.544,.211],[2.776,.202],
 		[3.024,.198],[3.237,.197],[3.388,.208],[3.47,.239],[3.48,.165]],
 		[SOOT,PLATE,IVORY,RED,IVORY,RED,TIN,IRON,SOOT],14)
@@ -539,29 +542,34 @@ func _foundry():
 	for t:float in [-1.,1.]:
 		var pipe:=base+UP*1.66
 		b.pipe(pipe,pipe+X*t,.122,RED)
-		b.pipe(pipe+X*t,pipe+X*t+Z*.57,.122,TIN)
+		b.pipe(pipe+X*t,pipe+X*t+Z*1.024,.122,TIN)
 		_flange(pipe+X*t+Z*.179,Z,.158,IRON)
-	var bridge:=p+UP*1.46-Z*.897
-	_rack(bridge-X*1.784,bridge+X*1.699,.411,5)
-	_ladder(p+X*1.907-Z*.369,Z*.191,1.641)
-	_walk(bridge+X*1.696,bridge+X*1.748+Z*.462,.412)
+	# The shared chimney sits between the two rear feeds. Keep the
+	# service walk behind the stack, with the ladder at its open end.
+	var bridge:=p+UP*1.46-Z*1.748
+	_rack(bridge+X*1.769,bridge-X*1.784,.411,5)
+	_ladder(p+X*1.876-Z*1.748,Z*.17,1.46,-X*.146)
 	# Angle-iron bin with a folded hopper lip, four legs and a narrow
 	# inspection walk tucked along the uphill side of the conveyor.
 	var feeder:Vector3=origins.conveyor
 	belt_base=feeder-X*2.18+UP*.53
-	belt_top=p-X*1.16+UP*2.71-Z*.17
-	var bottom:=belt_base-UP*.54-X*.134
-	var lo:=b.rim(bottom+UP*.283,.275,.254,.058,0)
-	var hi:=b.rim(bottom+UP*.97,.568,.574,.076,0)
+	belt_top=p-X*.96+UP*3.553-Z*.17
+	# Put the feed bin above the moving load. Its trestles straddle
+	# both sides of the belt and leave an open throat between them.
+	var bottom:=belt_base+UP*.471-X*.134
+	var lo:=b.rim(bottom+UP*.239,.262,.245,.058,0)
+	var hi:=b.rim(bottom+UP*.843,.568,.574,.076,0)
 	b.band(lo,hi,BRICK)
-	b.band(hi,b.rim(bottom+UP*1.047,.567,.578,.073,0),TIN)
+	b.band(hi,b.rim(bottom+UP*.921,.567,.578,.073,0),TIN)
 	b.cap(hi,SOOT)
 	for s:float in [-1.,1.]:
 		for e:float in [-1.,1.]:
-			var toe:=bottom+X*.394*s+Z*.438*e
-			Shop._strut(b,toe,toe+UP*.864,.083,IRON)
+			var toe:=bottom+X*.394*s+Z*.459*e
+			Shop._strut(b,Vector3(toe.x,0,toe.z),toe+UP*.748,.083,IRON)
+	var bearer:=belt_base+X*.26-UP*.244
+	b.beam(bearer-Z*.469,bearer+Z*.469,.099,.098,IRON)
 	for i in 9:
-		_stone(bottom+UP*.95+X*.26*(i%3-1)+Z*.26*(i/3-1),.22,rng.randf_range(.12,.31))
+		_stone(bottom+UP*.83+X*.244*(i%3-1)+Z*.251*(i/3-1),.22,rng.randf_range(.12,.31))
 	b.beam(belt_base,belt_top,.68,.12,INK)
 	var step:=(belt_top-belt_base)/12.
 	for s:float in [-1.,1.]:
@@ -577,14 +585,18 @@ func _foundry():
 				b.beam(foot,q,.107,.102,IRON)
 				b.box(foot+UP*.096,Vector3(.308,.215,.294),PLATE)
 				Shop._strut(b,foot+UP*.15,q-UP*.39-Z*.706*s,.047,COLD)
+				if s<0:
+					Shop._strut(b,q-UP*.281,q-Z*.419-UP*.196,.073,COLD)
 			if i%2:
 				Shop._disk(b,q+Z*.041*s,Z*s,.072,IRON,8)
 				Shop._disk(b,q+Z*.049*s,Z*s,.038,DUST,7)
-	var start:=belt_base+step*.689-Z*.564-UP*.159
-	var end:=belt_base+step*9.93-Z*.563-UP*.159
+	var start:=belt_base+step*1.624-Z*.622-UP*.159
+	var end:=belt_base+step*9.93-Z*.621-UP*.159
 	_walk(start,end,.365)
-	_railings(start-Z*.158,end-Z*.158,6,.644)
-	_ladder(belt_base+step*3.-Z*.729-UP*.992,X*.146,.99)
+	var access:=belt_base+step*4.25-Z*.898-UP*.159
+	_railings(start-Z*.158,access-step*.61+Z*.118,2,.644)
+	_railings(access+step*.61+Z*.118,end-Z*.158,4,.644)
+	_ladder(Vector3(access.x,0,access.z),X*.146,access.y,Z*.154)
 	Shop._strut(b,p-X*.424+Z*.64+UP*1.439,p+X*.114+Z*.899+UP*1.467,.083,IRON)
 	Shop._strut(b,p+X*.694+Z*.789+UP*1.439,p+X*.114+Z*.899+UP*1.467,.083,IRON)
 	_tag(p+X*.115+Z*.916+UP*1.47,.355,"K2",REPAIR)
@@ -634,9 +646,13 @@ func _crusher(p:Vector3):
 	# Bolted wear plates along the hopper and a folded access flap on
 	# its west cheek. Keep the moving flywheel faces unobstructed.
 	Shop._turn(b,p+Vector3(.914,.299,-.464),UP,[[0,.079],[1.291,.067]],[IRON],7)
-	_ladder(p-X*1.307+Z*.084,Z*.173,1.739)
-	_tag(p+UP*1.838+Z*.839,.409,"C3",PLATE)
+	_ladder(p-X*1.307+Z*.084,Z*.173,1.739,X*.382)
+	# The two centre ribs used to break through the painted number.
+	var plate:=p+UP*1.838+Z*1.01
+	_tag(plate,.409,"C3",PLATE)
 	for s:float in [-1.,1.]:
+		var lug:=plate+X*.212*s
+		b.pipe(lug-Z*.264,lug-Z*.031,.038,IRON)
 		var cheek:=p+Vector3(.837*s,1.807,.812)
 		Shop._face(b,cheek,X*.309,UP*.222+Z*.087,IRON)
 		_type_stripes(cheek+Z*.021,X*.289,UP*.154+Z*.068)
@@ -654,7 +670,9 @@ func _crusher(p:Vector3):
 	var casting:=fly.finish("Flywheel")
 	for i in 2:
 		var wheel:MeshInstance3D=casting if i==0 else casting.duplicate()
-		wheel.position=p+UP*.858+Z*.69+X*(i-.5)*1.08
+		# Each flywheel seats on a stub shaft proud of the casing.
+		wheel.position=p+UP*.858+Z*.781+X*(i-.5)*1.08
+		b.pipe(wheel.position-Z*.101,wheel.position+Z*.168,.097,IRON,12)
 		add_child(wheel)
 		rollers.append(wheel)
 	_lamp(p-X*1.28+Z*.72,1.25)
@@ -754,6 +772,7 @@ func _gantry(p:Vector3):
 	var tip:=pad-X*2.166+UP*3.686-Z*.148
 	var spur:=X*.406+UP*.172
 	var sheave:=tip+spur*.471
+	var fall:=2.309
 	for s:float in [-1.,1.]:
 		var a:=foot+Z*.317*s
 		var end:=tip+Z*.19*s
@@ -771,16 +790,16 @@ func _gantry(p:Vector3):
 		var rear:=deck+X*.646+UP*1.131+Z*.651*s
 		Shop._strut(b,rear,deck+X*.839+Z*.656*s,.067,TIN)
 		Shop._strut(b,rear,end+spur,.028,SOOT)
-		Shop._strut(b,sheave+Z*.184*s,sheave+Z*.184*s-UP*2.571,.024,IRON)
+		Shop._strut(b,sheave+Z*.184*s,sheave+Z*.184*s-UP*fall,.024,IRON)
 	Shop._turn(b,sheave-Z*.248,Z,[[0,.143],[.458,.141],[.494,.127],[.503,.079]],[INK,TIN,OCHRE],11)
-	var hook:=sheave-UP*2.583
+	var hook:=sheave-UP*fall
 	b.block(hook,Vector3(.448,.227,.566),.064,IRON)
 	for s:float in [-1.,1.]:
 		var joint:=hook+X*.424*s-UP*.274
 		b.beam(hook,joint,.481,.112,BRICK)
 		b.beam(joint,hook-UP*.576+X*.051*s,.537,.113,OCHRE)
 		Shop._disk(b,joint+Z*.269,Z,.069,TIN)
-	_lamp(pad+X*.906+Z*.779,1.682)
+	_lamp(pad+X*.543+Z*1.411,1.682)
 
 func _service():
 	_crusher(origins.crusher)
@@ -876,20 +895,24 @@ func _slaker(p:Vector3) -> void:
 		_flange(base+UP*.412+Z*.841,Z,.136,RUST)
 		var trunk:=base+UP*(h+.356)+Z*.072
 		var tie:=trunk+UP*.315
-		Shop._turn(b,trunk,UP,[[0,.083],[.334,.079]],[IRON],9)
+		Shop._turn(b,trunk,UP,[[-.038,.083],[.334,.079]],[IRON],9)
 		b.pipe(tie,tie-Z*.932,.069,VERDIGRIS)
 		b.pipe(tie-Z*.919,base+UP*1.42-Z*.931,.073,TIN)
-	var front:=p+UP*.721+Z*1.118
+	# Service platform bridges the outlet pipes and their clamps.
+	var front:=p+UP*.922+Z*1.198
 	_walk(front-X*3.14,front+X*3.195,.392)
 	_railings(front-X*3.131+Z*.187,front+X*3.156+Z*.187,8,.528)
 	for i in 6:
 		var q:=front+X*(i-2.5)*1.172
-		Shop._strut(b,q-UP*.562,q,.071,IRON)
-	_ladder(p+X*3.122+UP*.188-Z*.081,Z*.197,2.294)
-	var high:=p-Z*1.127+UP*2.31
-	_walk(high-X*2.618,high+X*3.117,.433)
+		# Plant the legs against the inside stringer, clear of the main.
+		q-=Z*.149
+		Shop._strut(b,q-UP*.758,q,.071,IRON)
+	_ladder(p+X*3.249+UP*.188+Z*1.198,Z*.154,.734,-X*.097)
+	_ladder(p+X*3.122+UP*.188-Z*.081,Z*.197,2.122)
+	var high:=p-Z*1.246+UP*2.31
+	_walk(high-X*2.618,high+X*3.117,.397)
 	_railings(high-X*2.624-Z*.193,high+X*3.117-Z*.193,6,.695)
-	_walk(high+X*3.106,high+X*3.131+Z*.913,.36)
+	_walk(high+X*3.176,high+X*3.182+Z*.946,.307)
 	for i in 3:
 		Shop._strut(b,high+X*2.07*(i-1)-UP*2.19,high+X*2.07*(i-1),.093,PLATE)
 	b.supply(p+X*2.32+Z*1.34+UP*.61,p-X*5.42+Z*1.34+UP*.61,.145,.0,VERDIGRIS)
@@ -984,11 +1007,11 @@ func _duct(p:Vector3) -> void:
 		for k:float in [-1.,1.]:
 			Shop._strut(b,tip+k*X*.131,tip+k*X*.131+UP*.146,.021,IRON)
 		Shop._turn(b,tip,UP,[[.115,.24],[.205,.029]],[BRICK],10)
-	var sidecar:=p+Z*1.026+UP*.391
-	_walk(sidecar-X*2.734,sidecar+X*2.791,.343)
-	_railings(sidecar-X*2.732+Z*.117,sidecar+X*2.796+Z*.117,6,.651)
+	var sidecar:=p+Z*1.294+UP*.391
+	_walk(sidecar-X*2.068,sidecar+X*2.791,.343)
+	_railings(sidecar-X*2.065+Z*.117,sidecar+X*2.796+Z*.117,6,.651)
 	for k in 5:
-		var toe:=sidecar+X*(k-2)*1.2
+		var toe:=sidecar+X*(k*1.131-1.94)
 		Shop._strut(b,toe-UP*.434,toe,.084,IRON)
 	_type_stripes(p+X*1.632+Z*.54+UP*1.479,X*.312,Z*.106)
 
@@ -1020,7 +1043,7 @@ func _switch_house(p:Vector3) -> void:
 		b.box(front+UP*.539,Vector3(.108,1.106,.107),RUST)
 		b.box(front+UP*1.146,Vector3(.158,.178,.131),DUST)
 	b.pump_motor(p-X*1.631+Z*1.492)
-	b.fence(p-X*.56+Z*1.477,p+X*1.409+Z*1.443,2)
+	b.fence(p-X*.56+Z*1.477,p+X*1.285+Z*1.443,2)
 	# Salt-streaked glazing in individual timber rebates. Three lamps remain
 	# lit at the dispatch desk. The stairs turn beside the loading shutter.
 	for j in 9:
@@ -1103,13 +1126,13 @@ func _depot(p:Vector3):
 	b.pipe(elbow+UP*1.461,elbow+X*.409+UP*1.461,.14,blue)
 	for h:float in [.02,.471,1.212]:
 		_flange(elbow+UP*h,UP,.172,IVORY)
-	_ladder(body+X*.897+Z*.896+UP*.216,X*.146,2.926)
+	_ladder(body+X*.881+Z*1.074+UP*.216,X*.146,2.83,Z*.147)
 	var plinth:=body+UP*3.046
-	_walk(plinth-X*.486+Z*1.073,plinth+X*1.092+Z*1.073,.302)
-	_railings(plinth-X*.489+Z*1.208,plinth+X*1.102+Z*1.208,3,.506)
+	_walk(plinth-X*.486+Z*1.319,plinth+X*1.092+Z*1.319,.302)
+	_railings(plinth-X*.489+Z*1.419,plinth+X*1.102+Z*1.419,3,.506)
 	for s:float in [-1.,1.]:
-		Shop._strut(b,plinth+X*.528*s+Z*1.199,plinth+X*.521*s+Z*.854-UP*.429,.052,PLATE)
-	var panel:=body+UP*2.09+Z*1.241
+		Shop._strut(b,plinth+X*.528*s+Z*1.41,plinth+X*.521*s+Z*.854-UP*.429,.052,PLATE)
+	var panel:=body+UP*2.09+Z*1.406
 	var rise:=Signs.RISE
 	var face:=Signs.FACE
 	Shop._panel(b,panel,X*.641,rise*.582,.116,IRON,.288)
@@ -1120,13 +1143,15 @@ func _depot(p:Vector3):
 	glow.triangle(center-X*.18-rise*.245,center+X*.18-rise*.245,center-rise*.316,sky)
 	for s:float in [-1.,1.]:
 		Shop._disk(b,center+X*.479*s,face,.038,DUST,6)
-		Shop._strut(b,panel+X*.442*s,panel+X*.441*s-Z*.424-UP*.376,.063,IRON)
+		Shop._strut(b,panel+X*.442*s,panel+X*.441*s-Z*.547-UP*.376,.063,IRON)
 	glow.pool(p+UP*.019,Vector2(2.57,2.17),Color(sky,.143))
 
 func _rail():
 	# A narrow-gauge line beyond the playable boundary. Sleepers, ballast
 	# and a single direction of traffic keep it distinct from the lanes.
-	var track:=Z*15.83
+	# Gauge the through line to the outermost edge of the depot sign,
+	# including a loaded wagon on the nearest rail.
+	var track:=Z*16.531
 	_loading_siding(track)
 	b.box(track-UP*.041,Vector3(62.,.072,1.45),INK)
 	for i in 107:
@@ -1139,14 +1164,15 @@ func _rail():
 			Shop._face(b,p+UP*.101+Z*.385*s,X*.107,-Z*.107,IRON)
 		if i%3==1:Shop._face(b,p+UP*.105+Z*.493,X*.021,-Z*.02,DUST)
 		if i%17==7:
-			_lamp(p+Z*.72,.49)
+			_lamp(p+Z*.978,.49)
 	for side in [-1.,1.]:
 		b.box(track+Z*.385*side+UP*.136,Vector3(62.,.125,.116),TIN)
 		b.box(track+Z*.385*side+UP*.201,Vector3(62.,.039,.078),DUST)
 	var train:=Batch.new()
 	for k in 3:
 		var p:=track-X*1.86*k
-		train.box(p+UP*.494,Vector3(1.91,.14,.18),IRON)
+		train.box(p+UP*.494,Vector3(1.687,.14,.18),IRON)
+		if k:train.pipe(p+UP*.484+X*.789,p+UP*.484+X*1.071,.048,TIN)
 		for j in [-1.,1.]:
 			var axle:Vector3=p+UP*.421+X*.48*j
 			train.pipe(axle-Z*.494,axle+Z*.494,.206,INK)
@@ -1402,7 +1428,8 @@ func _bay_and_scale():
 		Shop._face(b,pane,X*.229,UP*.192,INK)
 		Shop._face(b,pane+Z*.009,X*.207,UP*.165,LAMP if k==1 else COLD)
 	b.roof(office+UP*1.345-Z*.791,Z*1.59-UP*.221,2.681,[TIN,DUST,TIN,IRON,PLATE])
-	_tag(office+Z*.746+UP*.257,.278,"05",BRICK)
+	_tag(office+Z*.796+UP*.342,.278,"05",BRICK)
+	b.beam(office+Z*.701+UP*.342,office+Z*.768+UP*.342,.29,.052,IRON)
 	var panel:=office+X*1.235+UP*.53
 	b.pipe(panel,panel+X*.263,.059,INK)
 	b.pipe(panel+X*.263,panel+X*.263-UP*.592,.059,TIN)
@@ -1425,8 +1452,8 @@ func _water_and_power():
 	var taps:=b.feed([Vector3(30,0,-6.19), Vector3(25.694,0,-5.938), Vector3(17.31,0,-5.78)])
 	# Keep the service drop on the vat side of the pole and outside the
 	# mixer shell. Its riser sits on the back corner of the service walk.
-	var corner:=slaker+X*2.93-Z*1.281+UP*2.307
-	b.lead(taps[1]+Z*Batch.PIN_SPACING,b.service_eye(corner,corner+UP*.879),.106)
+	var corner:=slaker+X*3.117-Z*1.439+UP*3.004
+	b.lead(taps[1]+Z*Batch.PIN_SPACING,b.service_eye(corner,corner+UP*.335),.106)
 	var gland:=Vector3(taps[2].x,.414,taps[2].z)
 	b.pipe(taps[2],gland-UP*.52,.046,IRON)
 	b.block(gland,Vector3(.279,.428,.186),.039,PLATE)
@@ -1434,7 +1461,7 @@ func _water_and_power():
 	# The wash header ends at the settling basin. The buried connection
 	# crosses the siding under a sleeve, then the exposed main turns west.
 	var elbow:=slaker-X*5.42+Z*1.34+UP*.61
-	b.supply(elbow,Vector3(16.2,.494,-2.33),.122,-.057)
+	b.pipe(elbow,Vector3(16.2,.494,-2.33),.122,VERDIGRIS)
 	b.pipe(Vector3(16.2,.494,-2.33),Vector3(15.37,.272,-2.33),.121,REPAIR)
 	var north:=Vector3(16.157,0.,10.56)
 	var elbow_base:=Vector3(16.157,0.,13.72)
@@ -1450,9 +1477,18 @@ func _water_and_power():
 	var bend:=Vector3(-16.02,.38,14.078)
 	b.supply(_downturn(west,X),run,.137,-.053)
 	b.supply(run,bend,.137,-.053)
-	b.supply(bend,Vector3(-20.32,.361,13.72),.137,-.053)
-	b.supply(Vector3(-20.32,.361,13.72),Vector3(-24.887,.359,13.72),.137,-.053)
-	b.pipe(Vector3(-24.887,.359,13.72),Vector3(-24.887,.359,14.04),.147,IRON)
+	# Lift the return over the silo plinth. Seat its final saddles on
+	# concrete and terminate the short bend at the blue riser.
+	# The receiving gauge picks up the low section at its collar.
+	var coupling:=Vector3(-20.32,.357,13.72)
+	var lift:=Vector3(-21.86,.357,13.72)
+	var sill:=Vector3(-22.734,.551,13.72)
+	var tee:=Vector3(-24.887,.55,13.72)
+	b.supply(bend,coupling,.137,-.053)
+	b.pipe(coupling,lift,.137,VERDIGRIS)
+	b.pipe(lift,sill,.137,VERDIGRIS)
+	b.supply(sill,tee,.137,.216)
+	b.pipe(tee,tee+Z*.32,.147,IRON)
 
 # The teal witness stripe lies above ballast but passes beneath every
 # sleeper. Only the two flanged risers reach the surface.
