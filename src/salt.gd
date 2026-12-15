@@ -961,18 +961,25 @@ func _trackway(points:Array,width:float):
 		foot.y=BED-.067
 		b.pipe(foot,points[j],width*.47,CAST,10)
 
-func _service_gate(p:Vector3,dir:Vector3):
-	var side:=dir.cross(Y)
+# Open on shift. Pick a point on the real drive, then hinge both arms
+# back along its verges. Even the concrete shoes sit outside the lane.
+func _service_gate(a:Vector3,end:Vector3,t:float,width:float):
+	var p:=a.lerp(end,t)
+	var dir:=a.direction_to(end)
+	var side:=dir.cross(Y).normalized()
 	for s:float in [-1.,1.]:
-		var foot:=p+side*s*.869
-		b.block(foot+Y*.08,Vector3(.295,.286,.278),.057,INK)
-		b.pipe(foot,foot+Y*.876,.079,STEEL)
-		b.pipe(foot+Y*.641,foot+Y*.775,.087,CAP)
-		b.pipe(foot+Y*.839,foot+Y*.952,.089,GOLD)
+		var foot:=p+side*s*(width*.5+.211)
+		var bed:=BED-.061
+		b.block(foot-Y*((foot.y-bed-.162)*.5),Vector3(.277,foot.y-bed+.162,.278),.04,INK)
+		b.pipe(foot,foot+Y*.636,.073,STEEL)
+		b.pipe(foot+Y*.417,foot+Y*.55,.081,CAP)
+		b.pipe(foot+Y*.616,foot+Y*.695,.086,GOLD)
+		var hinge:=foot+Y*.342
+		b.block(hinge,Vector3(.204,.192,.21),.025,INK)
 		for i in 5:
-			var a:=foot+Y*.441-side*s*(.156*i)
-			b.beam(a,a-side*s*.156,.077,.129,RED if i%2==0 else FROST)
-	b.line(p+dir*.394+side*.659+Y*.029,p+dir*.394-side*.659+Y*.029,.102,CAP)
+			var head:=hinge+dir*(.075+.16*i)
+			b.beam(head,head+dir*.16,.097,.133,RED if i%2==0 else FROST)
+	b.line(p-dir*.34+side*.565+Y*.029,p-dir*.34-side*.565+Y*.029,.077,CAP)
 
 func _shed(position3:Vector3,job:String):
 	var p:=position3+Y*ACCESS
@@ -1011,23 +1018,23 @@ func _extraction():
 		_heap(Vector3(row[0],BED,row[1]),row[2],row[3])
 	# Staff and gate office above the northern road.
 	_trackway(NORTH_DRIVE,1.42)
-	_service_gate(Vector3(-15.42,ACCESS,-14.81),Z)
+	_service_gate(NORTH_DRIVE[0],NORTH_DRIVE[1],.845,1.42)
 	_parking(Vector3(-16.759,ACCESS,-10.926),1,0)
 	b.fence(Vector3(-8.03,BED,-9.14),Vector3(-3.741,BED,-9.11),3)
 	# West loading bay, weighing hut and lower yard drive.
 	_trackway(WEST_DRIVE,1.716)
 	_trackway([Vector3(-17.78,ACCESS,7.549),Vector3(-17.43,ACCESS,4.451),Vector3(-17.89,ACCESS,3.48)],1.108)
-	_service_gate(Vector3(-26.62,ACCESS,8.494),X)
+	_service_gate(WEST_DRIVE[0],WEST_DRIVE[1],.42,1.716)
 	_parking(Vector3(-21.189,ACCESS,5.736),2,1)
 	b.fence(Vector3(-27.241,BED,-.313),Vector3(-21.629,BED,-.43),4)
 	# East assay bay. Park the swinging head over a dedicated handover
 	# slab and carry the shop feed beneath the siding in a sealed duct.
 	_trackway(EAST_DRIVE,1.513)
-	_service_gate(Vector3(26.554,ACCESS,-.159),-X)
+	_service_gate(EAST_DRIVE[0],EAST_DRIVE[1],.33,1.513)
 	_parking(Vector3(22.142,ACCESS,1.991),1,0)
 	_trackway([Vector3(28.693,ACCESS,-31),Vector3(28.656,ACCESS,-13.49),
 		Vector3(27.889,ACCESS,-11.066),Vector3(26.137,ACCESS,-10.259)],1.571)
-	_service_gate(Vector3(28.681,ACCESS,-14.458),Z)
+	_service_gate(Vector3(28.693,ACCESS,-31),Vector3(28.656,ACCESS,-13.49),.741,1.571)
 	_trackway([Vector3(28.693,ACCESS,-15.105),Vector3(19.928,ACCESS,-14.541),
 		Vector3(18.286,ACCESS,-12.328),Vector3(18.279,ACCESS,-10.462)],1.442)
 	b.block(Vector3(21.768,BED+.069,-2.569),Vector3(2.16,.193,2.733),.139,STEEL)
@@ -1049,7 +1056,7 @@ func _extraction():
 	# Pump house loop and tank bund. The main and return are visible
 	# where the two feeds come back out above the buried drive sleeve.
 	_trackway(SOUTH_DRIVE,1.612)
-	_service_gate(Vector3(20.824,-.07,7.267),Z)
+	_service_gate(SOUTH_DRIVE[3],SOUTH_DRIVE[4],.645,1.612)
 	for side:float in [-1.,1.]:
 		var a:=Vector3(22.129,BED+.403,9.54+side*.548)
 		var end:=Vector3(23.376,.077,9.54+side*.548)

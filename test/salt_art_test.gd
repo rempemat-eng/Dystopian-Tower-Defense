@@ -149,6 +149,8 @@ func _run():
 	_geometry(s)
 	_clearances(s)
 	_drives(s)
+	_rail_level(s)
+	_open_drives(s)
 	_pads(s)
 	_recovery(s)
 	_weather(s)
@@ -176,6 +178,60 @@ func _drives(s:Salt):
 			for side:float in [-1.,1.]:
 				var point:=foot+run.orthogonal().normalized()*.735*side
 				_check(fill.any(func(v):return v.distance_to(point)<.11),"Fill reaches salt bed under each approach wall")
+
+# The three crossings share one level and one set of wheels. Exercise the
+# generated mesh so the timetable cannot hide a step or a floating tyre.
+func _rail_level(s:Salt):
+	const F=Salt.Freight
+	var floor:={}
+	var area:PackedVector3Array=s.fixed_surface.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	for v in area:
+		if absf(v.x)<=1.3:floor[Vector3i((v*10000.).round())]=true
+	for sign_:float in [-1.,1.]:
+		for z:float in [-26.,26.]:
+			var head:=Vector3(.3785*sign_,F.LEVEL,z)
+			_check(floor.has(Vector3i((head*10000.).round())),"Railhead follows the crossing plane at both ends")
+		var bedded:=true
+		for j in range(-52,53):
+			var foot:=Vector3(F.TOE*sign_,F.ROCK,j*.5)
+			if not floor.has(Vector3i((foot*10000.).round())):bedded=false
+		_check(bedded and F.ROCK<Salt.BED,"Continuous retained bank down to the pan floor")
+		for index in s.map.equipment.crossings:
+			var center:=s.map.road[index]
+			var joined:=true
+			for point in [Vector2(.33,F.LEVEL),Vector2(.521,F.LEVEL),Vector2(1.005,F.LEVEL),Vector2(1.22,.024)]:
+				var v:=Vector3(point.x*sign_,point.y,center.y+(1.5085 if point.x<1. else 1.366))
+				if not floor.has(Vector3i((v*10000.).round())):joined=false
+			_check(joined,"Inset crossing and bevel to the blacktop at "+str(center))
+	var wheels:={}
+	var low:=INF
+	for v:Vector3 in s.freight.loco.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+		low=minf(low,v.y)
+		if absf(v.y-F.LEVEL)>.0001:continue
+		var id:=Vector2i(signi(roundi(100.*v.x)),floori(v.z/1.43))
+		var reach:Vector2=wheels.get(id,Vector2(INF,-INF))
+		wheels[id]=Vector2(minf(reach.x,absf(v.x)),maxf(reach.y,absf(v.x)))
+	var seated:=absf(low-F.LEVEL)<.0001 and wheels.size()==12
+	for band:Vector2 in wheels.values():
+		seated=seated and band.x<.3785 and band.y>.4615
+	_check(seated,"All twelve shunter and hopper wheels bear across the full railhead")
+
+func _open_drives(s:Salt):
+	var points:PackedVector3Array=s.fixed_surface.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	for record in [[Salt.WEST_DRIVE,.42,1.716],[Salt.EAST_DRIVE,.33,1.513]]:
+		var a:Vector3=record[0][0]
+		var z:Vector3=record[0][1]
+		var gate:=a.lerp(z,record[1])
+		var t:=a.direction_to(z)
+		var n:=t.cross(Vector3.UP)
+		var closest:=INF
+		var arms:={}
+		for point in points:
+			var d:=point-gate
+			if d.y<.115 or d.y>.71 or absf(d.dot(t))>.92 or absf(d.dot(n))>1.28:continue
+			closest=minf(closest,absf(d.dot(n)))
+			if d.dot(t)>.701:arms[d.dot(n)>0.]=true
+		_check(arms.size()==2 and closest>record[2]*.5+.05,"Open striped arms and concrete shoes clear the full service road at "+str(gate))
 
 func _freight(s:Salt):
 	var f:=s.freight

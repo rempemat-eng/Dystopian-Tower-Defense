@@ -35,47 +35,92 @@ func _init(layout,world:MeshBatch):
 	_train()
 	update()
 
+# Both railheads and all three inset deck panels use this running plane.
+# The transition shoes take out 26 mm between the iron and the blacktop.
+const LEVEL:=.05
+const PLATE_END:=1.005
+const TOE:=1.274
+const SEAT:=-.058
+const ROCK:=-.905
+const TREAD:=.214
+const SIDES:=14
+
 func _embankment(b:MeshBatch):
-	# A low pink ballast bank. The rails run flush through all three decks.
-	b.box(-Y*.47,Vector3(1.76,.76,52),SHALE)
-	b.box(-Y*.15,Vector3(1.61,.156,52),IRON)
+	# Crushed salt and cinders above a retained core. The exposed banks
+	# drop to the pan floor. Every sleeper has four sides and bears on fill.
+	b.box(-Y*.49,Vector3(1.724,.816,52.),IRON)
 	for i in 104:
-		var rail:=Z*(i*.5-25.75)
-		var tip:=X*(.711+.048*sin(i*3.13+.9))+Z*.013*cos(i*4.11)
-		var seat:=rail+Y*.011
-		b.line(seat-tip,seat+tip,.18,RUST.lerp(SHALE,.55+.434*sin(i*1.93)))
-		b.quad(seat-tip+Z*.091,seat+tip+Z*.091,seat+tip+Z*.091-Y*.11,seat-tip+Z*.091-Y*.11,IRON)
+		var p:=Z*(i*.5-25.75)
+		var tie:=p+Y*SEAT
+		var end:=.718+.036*sin(i*3.13+.9)
+		b.box(tie-Y*.047,Vector3(2.*end,.094,.177),RUST.lerp(SHALE,.55+.434*sin(i*1.93)),.014*cos(i*4.11))
 		for s:float in [-1.,1.]:
-			var clip:=seat+X*.533*s+Y*.013
-			b.line(clip-X*.058,clip+X*.058,.081,INK)
-			var stone:=seat+X*s*(.75+.033*sin(i))+Z*.048
-			b.triangle(stone+X*.104,stone-Z*.122,stone+Y*.058,STEEL)
-			b.triangle(stone-X*.087,stone+Z*.137,stone+Y*.058,SHALE)
-	for side in [-1.,1.]:
-		var s:Vector3=X*side
-		b.box(s*.42+Y*.018,Vector3(.142,.072,52.),INK)
-		b.box(s*.42+Y*.061,Vector3(.083,.018,52.),CREAM)
-		b.box(s*.881-Y*.233,Vector3(.081,.232,52.),IRON)
+			var clip:=tie+X*.533*s
+			b.box(clip+Y*.01,Vector3(.12,.032,.08),INK)
+			var edge:=X*s
+			var a:=p-Z*.25*s
+			var z:=p+Z*.25*s
+			var toe:=edge*TOE+Y*ROCK
+			var curb:=edge*1.224-Y*.462
+			var foot:=edge*.862-Y*.082
+			var neck:=edge*.968-Y*.175
+			var shade:=.087*sin(i*3.3+s)
+			b.quad(a+foot,a+neck,z+neck,z+foot,STEEL.darkened(.13+shade))
+			b.quad(a+neck,a+curb,z+curb,z+neck,SHALE.darkened(.07+shade))
+			b.quad(a+curb,a+toe,z+toe,z+curb,INK.lightened(.06+shade*.3))
+			# Chips of ballast sit in the sloped bank below the sleepers.
+
+			for j in 3:
+				var offset:=Z*(.159*(j-1)+.031*sin(i+j*2.35))
+				var ridge:=p+offset+neck.lerp(curb,.5+.311*sin(j*4.1+s+i*.97))-Y*.007
+				var span:=Vector3(.043*s,-.049,0)
+				var span_z:=Z*(.049+.018*cos(j+i))
+				var lip:=ridge+Y*.036
+				b.quad(ridge-span_z-span,ridge-span_z+span,lip+span*.4,lip-span*.43,STEEL.darkened(.14+shade))
+				b.quad(lip-span*.43,lip+span*.4,ridge+span_z+span,ridge+span_z-span,IRON)
+	for side:float in [-1.,1.]:
+		var s:=X*side
+		b.box(s*.42+Y*((SEAT+LEVEL-.018)*.5),Vector3(.142,LEVEL-.018-SEAT,52.),INK)
+		b.box(s*.42+Y*(LEVEL-.009),Vector3(.083,.018,52.),CREAM)
+		# The weathered stringer on the return continues right up to
+		# each abutment, the same section along both banks.
+		b.box(s*1.174-Y*.372,Vector3(.092,.107,52.),IRON)
+		for i in 26:
+			var at:=s*1.212+Z*(i*2.-25.)
+			b.block(at-Y*.606,Vector3(.176,.626,.142),.025,IRON)
+			b.box(at-Y*.315,Vector3(.19,.09,.161),STEEL)
 		for i in 12:
 			var joint:=s*.42+Z*(i*4.2-23.07)
-			b.box(joint+Y*.027,Vector3(.186,.043,.329),STEEL)
-			b.line(joint-X*.061+Y*.073,joint+X*.061+Y*.073,.022,IRON)
+			b.box(joint-Y*.018,Vector3(.186,.047,.329),STEEL)
+			b.line(joint-X*.061+Y*(LEVEL+.002),joint+X*.061+Y*(LEVEL+.002),.022,IRON)
 
 func _crossing(b:MeshBatch,z:float,sign_x:float):
 	var center:=Z*z
 	var stop:=center-X*sign_x*Rail.GATE_OFFSET
 	# Leave two black wheel channels; orange chevrons point up the track.
-	for x in [-.768,0.,.768]:
-		b.box(center+X*x+Y*.041,Vector3(.66 if x==0. else .491,.015,2.79),IRON)
+	for x:float in [-.763,0.,.763]:
+		b.box(center+X*x+Y*(LEVEL-.027),Vector3(.66 if x==0. else .484,.054,3.017),IRON)
+	for s:float in [-1.,1.]:
+		# A paved ramp on each approach meets the flush crossing, with
+		# a cast return joining the old red parapet at all four corners.
+		var a:=center+X*(PLATE_END*s)+Y*LEVEL
+		var toe:=a+X*(.215*s)-Y*.026
+		var reach:=Z*1.366*s
+		b.quad(a-reach,toe-reach,toe+reach,a+reach,STEEL)
+		for bank:float in [-1.,1.]:
+			var at:=center+X*.989*s+Z*1.473*bank
+			b.box(at-Y*.431,Vector3(.327,.902,.128),IRON)
+			b.box(at+Y*.025,Vector3(.325,.04,.149),RUST)
+			b.box(at+Y*.037+X*.108*s,Vector3(.073,.024,.15),CREAM)
 	for i in 3:
-		var q:=center+Y*.051+Z*(i*.656-.83)
+		var q:=center+Y*(LEVEL+.004)+Z*(i*.656-.83)
 		for k in [-1.,1.]:
 			b.line(q,q+X*k*.298+Z*.258,.091,GOLD)
 	b.line(stop-Z*1.345+Y*.056,stop+Z*1.345+Y*.056,.141,CREAM)
 	var light_mesh:=MeshBatch.new()
 	for side in [-1.,1.]:
 		var a:Vector3=stop+Z*side*1.692
-		b.block(a-Y*.302,Vector3(.421,1.039,.384),.076,IRON)
+		b.block(a-Y*.35,Vector3(.421,1.135,.384),.076,IRON)
 		b.block(a+Y*.174,Vector3(.431,.135,.358),.031,GOLD)
 		b.pipe(a+Y*.212,a+Y*.773,.096,RUST,8,.076)
 		b.pipe(a+Y*.438,a+Y*.536,.105,CREAM)
@@ -118,9 +163,10 @@ func _train():
 		b.box(p+Y*.385,Vector3(.274,.147,2.89),IRON)
 		for side in [-1.,1.]:
 			for axle in [-.868,.868]:
-				var hub:Vector3=p+Z*axle+X*side*.444+Y*.286
-				b.pipe(hub,hub+X*side*.26,.214,INK)
-				b.pipe(hub+X*side*.26,hub+X*side*.31,.122,SHALE)
+				# The flat of each polygonal tyre touches the railhead.
+				var axis:Vector3=p+Z*axle+Y*(LEVEL+TREAD*cos(PI/SIDES))
+				b.pipe(axis+X*side*.349,axis+X*side*.491,TREAD,INK,SIDES)
+				b.pipe(axis+X*side*.48,axis+X*side*.68,.122,SHALE)
 		if i:
 			_skip(b,p,i)
 			continue
