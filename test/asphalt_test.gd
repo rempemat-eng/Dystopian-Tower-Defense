@@ -13,6 +13,7 @@ func _check(ok:bool,what:String):
 func _paint(end:Vector3):
 	var b:=Asphalt.Batch.new()
 	Asphalt.stripe(b,Vector3.ZERO,end,.093,Color.WHEAT)
+	_surface(b,"Inclined paint")
 	var again:=Asphalt.Batch.new()
 	Asphalt.stripe(again,Vector3.ZERO,end,.093,Color.WHEAT)
 	_check(b.verts==again.verts and b.colors==again.colors,"Wear stays fixed on replay")
@@ -20,6 +21,7 @@ func _paint(end:Vector3):
 	var slices:={}
 	var coherent:=true
 	var valid:=true
+	var blunt:=true
 	var completed:=0
 	var axis:=end.normalized()
 	var normal:=axis.cross(Vector3.UP).normalized()
@@ -31,6 +33,11 @@ func _paint(end:Vector3):
 		seen[p]=b.colors[i]
 		var t:=roundi(p.dot(axis)*100.)
 		var offset:=normal.dot(p)
+		if i%6==0:
+			# At either end a flake still has at least 40 mm of this
+			# 93 mm stripe. Narrower tips looked like triangular slits.
+			if normal.dot(b.verts[i+4]-p)<.04 or normal.dot(b.verts[i+2]-b.verts[i+1])<.04:
+				blunt=false
 		# Fragments attached inside a stripe don't define the outside edge.
 		if absf(offset)>.031:
 			var key:=Vector2i(t,signi(signf(offset)))
@@ -40,8 +47,77 @@ func _paint(end:Vector3):
 	_check(completed>130 and seen.size()>90 and slices.size()>90,"Long strip retains chipped edges and shared joins")
 	_check(coherent,"Joined paint cuts share width and colour")
 	_check(valid,"Only visible, correctly wound paint facets")
+	_check(blunt,"Chipped dashes have readable width at both ends")
+
+# Every wear facet must share an edge with another one. A bare three-point
+# mark projects as a needle on the lower camera, even at native resolution.
+func _surface(b:Asphalt.Batch,what:String,kerb:=false):
+	var edge_count:={}
+	var faces_up:=true
+	for i in range(0,b.verts.size(),3):
+		for j in 3:
+			var a:=b.verts[i+j]
+			var z:=b.verts[i+(j+1)%3]
+			var edge:=[a,z] if a<z else [z,a]
+			edge_count[edge]=edge_count.get(edge,0)+1
+		if kerb and (b.verts[i].y>.07 or b.verts[i].y<.059):continue
+		if b.normals[i].y<=0.:faces_up=false
+	var loose:=0
+	for i in range(0,b.verts.size(),3):
+		var joined:=false
+		for j in 3:
+			var a:=b.verts[i+j]
+			var z:=b.verts[i+(j+1)%3]
+			if edge_count[[a,z] if a<z else [z,a]]>1:
+				joined=true
+				break
+		if not joined:loose+=1
+	_check(b.verts.size()>0 and loose==0,"%s has no loose triangles (%d)"%[what,loose])
+	_check(faces_up,"%s has no inverted faces"%what)
+
+func _roads():
+	for id in 4:
+		var map:=preload("res://src/map.gd").new(id)
+		var signs:=preload("res://src/soft_ground.gd").new(map)
+		for lane in [map.road,map.lower]:
+			if lane.is_empty():continue
+			var b:=Asphalt.Batch.new()
+			var wear:=Asphalt.new()
+			wear.lay(b,lane,.038,Color.SANDY_BROWN,Color.SILVER,418,[32,72,112,146,177,218,278,321])
+			_surface(b,"Stop %d wear"%id)
+			b=Asphalt.Batch.new()
+			for zone in map.SOFT_ZONES:
+				signs._wash(b,zone,lane)
+			_surface(b,"Stop %d trench kerbs"%id,true)
+		signs.free()
+	var terrain:=preload("res://src/terrain.gd").new()
+	terrain.rng.seed=944
+	for size in [.066,.123]:
+		terrain._debris(Vector2.ZERO,size,23)
+	_surface(terrain.b,"Pass verge")
+	var footings:=0
+	for pos in terrain.b.verts:
+		if pos.y<-.088:footings+=1
+	_check(footings>=46*4,"Roadside chips have feet below the lowest sand")
+	terrain.free()
+
+func _oil():
+	var wear:=Asphalt.new()
+	wear.b=Asphalt.Batch.new()
+	var clear:=PackedVector3Array()
+	wear.rng.seed=218
+	wear._oil(Vector2.ZERO,Vector2.DOWN,.042,.1,clear)
+	var state:=wear.rng.state
+	_check(wear.b.verts.size()>0,"Oil shows on clear asphalt")
+	wear.b=Asphalt.Batch.new()
+	wear.rng.seed=218
+	wear._oil(Vector2.ZERO,Vector2.DOWN,.042,.1,PackedVector3Array([Vector3(-.1,.038,.17)]))
+	_check(wear.b.verts.is_empty(),"No oil figure over a fresh pothole repair")
+	_check(wear.rng.state==state,"Skipping covered oil preserves later wear")
 
 func _initialize():
+	_roads()
+	_oil()
 	_paint(Vector3(12.11,.1,7.234))
 	_paint(Vector3(-7.35,.92,-12.66))
 	var wear:=Asphalt.new()

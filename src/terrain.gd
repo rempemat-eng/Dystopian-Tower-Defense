@@ -88,18 +88,18 @@ func _sand():
 func _debris(p:Vector2,r:float,count:int):
 	var t := _earth(p)
 	for j in count:
-		var q := at(p+Vector2(rng.randfn(0,r*2.4),rng.randfn(0,r*1.23)),-.02+rng.randf_range(0,.005))
+		var spot:=p+Vector2(rng.randfn(0,r*2.4),rng.randfn(0,r*1.23))
+		var sand:=-.053+.026*silt.get_noise_2dv(spot*2.9)+rng.randf_range(0,.005)
 		var dx := Vector3.RIGHT.rotated(UP,rng.randf_range(-1.43,1.14))*r*rng.randf_range(.24,.84)
 		var dz := dx.cross(UP)*rng.randf_range(.22,.71)
-		var top := q+UP*rng.randf_range(.083,.63)*r
-		if r<.085:
-			b.triangle(q-dx,q-dz,q+dx+UP*r*.181,pick(["aa8859","b9a27f","806347","695441"]))
-			b.triangle(q-dx,q+dx+UP*r*.181,q+dz,pick(["8e7c5c","705b42","bc9665"]))
-			continue
-		b.triangle(q-dx,q-dz,top,t.darkened(.29))
-		b.triangle(q-dx,top,q+dz,t.darkened(.51))
-		b.triangle(q+dz,top,q+dx,pick(["aa8859","b9a27f","806347","695441"]))
-		b.triangle(q-dz,q+dx,top,pick(["8e7c5c","705b42","bc9665"]))
+		# An exposed stone is lower than its narrow radius, with enough
+		# buried mass to keep the smallest pebbles from standing on end.
+		var top:=sand+clampf(rng.randf_range(.083,.63)*r,.007,.007+dz.length()*.41)
+		var cap:=pick(["aa8859","b9a27f","806347","695441"])
+		var flank:=pick(["8e7c5c","705b42","bc9665"])
+		# The sand falls to -.088 m. Seat every stone below that floor.
+		var q:=at(spot,-.091)
+		Asphalt.stone(b,q,dx,dz,top-q.y,cap.lerp(t,.35),flank.lerp(t,.44).darkened(.12))
 
 func _brush(p:Vector2,s:float):
 	# Keep trodden verges and poured footings short, without reseeding the rest of the site.

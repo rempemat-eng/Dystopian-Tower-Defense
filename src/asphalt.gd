@@ -61,20 +61,23 @@ static func stripe(batch:Batch,a:Vector3,z:Vector3,width:float,paint:Color):
 		var inner:=tip+n*ink.y
 		var next:=paint.darkened(ink.z)
 		var chip:=posmod(hash(tip),97)
-		if chip>4:
-			batch.quad(left,outer,inner,right,color)
+		if chip:
+			# A worn stripe ends in a blunt flake, never a needle point.
+			var left_a:=left
+			var left_z:=outer
+			var right_z:=inner
+			var right_a:=right
+			if chip<=4:
+				if chip%2:
+					right_z=outer.lerp(inner,.71)
+					right_a=left.lerp(right,.82)
+				else:
+					left_a=left.lerp(right,.29)
+					left_z=outer.lerp(inner,.18)
+			batch.quad(left_a,left_z,right_z,right_a,color)
 			batch.colors[-5]=next
 			batch.colors[-4]=next
 			batch.colors[-3]=next
-		elif chip>0:
-			# A ragged remnant still attached to one edge. Neither join
-			# is an arbitrary jump in the outside silhouette.
-			if chip%2:
-				batch.triangle(left,outer,right.lerp(left,.41),color)
-				batch.colors[-2]=next
-			else:
-				batch.triangle(inner,right,outer.lerp(inner,.33),next)
-				batch.colors[-2]=color
 		left=outer
 		right=inner
 		color=next
@@ -143,6 +146,7 @@ func lay(batch:Batch, route:Array, height:float, drift:Color, grit:Color, seed_v
 	var patch_at := rng.randf_range(2.,5.)
 	var crack_at := rng.randf_range(1.,2.)
 	var distance := 0.
+	var repairs := PackedVector3Array()
 	for i in range(1,route.size()-1):
 		var p := Vector3(route[i].x,height,route[i].y)
 		var step:Vector2 = route[i+1]-route[i-1]
@@ -154,10 +158,12 @@ func lay(batch:Batch, route:Array, height:float, drift:Color, grit:Color, seed_v
 			var q := p+n*rng.randf_range(-.88,.88)
 			for j in rng.randi_range(1,6):
 				var pos := q+d*rng.randfn(0,.105)+n*rng.randfn(0,.044)
-				b.triangle(pos,pos+n*.026,pos+d*rng.randf_range(.036,.093),grit.darkened(.58) if j%3 else rubber)
+				var run := d*rng.randf_range(.023,.055)
+				b.quad(pos,pos+run,pos+run*.74+n*.019,pos+n*.013,grit.darkened(.58) if j%3 else rubber)
 		if distance>patch_at:
 			patch_at += rng.randf_range(2.4,7.)
 			var q := p+n*rng.randf_range(-.48,.48)
+			repairs.append(q)
 			if rng.randf()>.42: _patch(q,d,n)
 			else: _pit(q,d,n,grit)
 		if distance>crack_at:
@@ -166,22 +172,37 @@ func lay(batch:Batch, route:Array, height:float, drift:Color, grit:Color, seed_v
 		if distance>drift_at:
 			drift_at += rng.randf_range(.27,1.38)
 			var side := n if rng.randf()>.5 else -n
-			var q := p+side*1.017+UP*.009
-			var depth := rng.randf_range(.042,.293)
+			# The shoulder drops away outside the painted line. Keep the
+			# deposit on the crown, with two blunt, offset ends in the grit.
+			var q := p+side*.937+UP*.009
+			var depth := rng.randf_range(.042,.235)
 			for j in rng.randi_range(5,16):
-				var start := q+d*rng.randfn(0,.215)-side*depth*rng.randf_range(-.35,1.14)
-				var end := start+d*rng.randf_range(.072,.528)+side*rng.randf_range(-.053,.071)
-				var lip := side*rng.randf_range(.011,.042)
-				b.triangle(start-lip,start+lip,end,drift.lerp(grit,rng.randf()).darkened(rng.randf_range(-.06,.37)))
+				var start := q+d*rng.randfn(0,.145)-side*depth*rng.randf_range(-.077,1.04)
+				var run := d*rng.randf_range(.05,.152)+side*rng.randf_range(-.031,.024)
+				var lip := n*rng.randf_range(.014,.031)
+				var tint := drift.lerp(grit,rng.randf()).darkened(rng.randf_range(.1,.36))
+				# Weather the two ends into the crown instead of laying
+				# opaque brown blades along the kerb.
+				var tip := tint.lerp(repair,.77)
+				tint=tint.lerp(repair,.32)
+				var bend := start+run*.48+side*.007
+				b.quad(start-lip*.84,bend-lip,bend+lip,start+lip*.71+run*.035,tint)
+				b.colors[-6]=tip
+				b.colors[-2]=tip
+				b.colors[-1]=tip
+				b.quad(bend-lip,start+run-lip*.71,start+run*.93+lip*.82,bend+lip,tint)
+				b.colors[-5]=tip
+				b.colors[-4]=tip
+				b.colors[-3]=tip
 				if j%3: continue
-				var chip := start+side*rng.randf_range(-.11,.032)
-				_spall(chip,d*.051,side*.028,grit)
+				var chip := start+side*rng.randf_range(-.084,.016)
+				_spall(chip-UP*.018,d*.041,side*.023,grit.lerp(repair,.42))
 	for start in brakes:
 		if start>=route.size()-1: continue
-		_oil(route[start],route[start+1],height+.004,rng.randf_range(-.256,.304))
+		_oil(route[start],route[start+1],height+.004,rng.randf_range(-.256,.304),repairs)
 		tracks(batch,route.slice(start,start+rng.randi_range(7,16)),height+.011,repair,rubber,start+seed_value,true)
 
-func _puddle(center:Vector3,d:Vector3,n:Vector3,paint:Color):
+func _puddle(center:Vector3,d:Vector3,n:Vector3,paint:Color,visible:=true):
 	var prev := center+d
 	for i in range(1,13):
 		var t := TAU*i/12.
@@ -189,22 +210,31 @@ func _puddle(center:Vector3,d:Vector3,n:Vector3,paint:Color):
 		# Oil pools and broken edges share a continuous dark centre.
 		# Keep the per-spot random stream and avoid a visible triangle fan.
 		var rim:=paint.darkened(rng.randf_range(-.065,.077))
+		if not visible:continue
 		b.triangle(center,prev,q,paint)
 		b.colors[-2]=b.colors[-4] if i>1 else paint
 		b.colors[-1]=rim if i<12 else paint
 		prev=q
 
-func _oil(pos:Vector2,next:Vector2,h:float,offset:float):
+func _oil(pos:Vector2,next:Vector2,h:float,offset:float,repairs:PackedVector3Array):
 	var ahead := (next-pos).normalized()
 	var d := Vector3(ahead.x,0,ahead.y)
 	var n := d.cross(UP)
 	var start := Vector3(pos.x,h,pos.y)+n*offset
+	# A dark spill crossing a pothole and its broken lip looked like
+	# a figure in the lane. Keep brake tracks but let fresh repairs
+	# cover the stain. Still sample each drop to preserve later wear.
+	var clear:=true
+	for patch in repairs:
+		if start.distance_squared_to(patch)<.81:
+			clear=false
+			break
 	for j in rng.randi_range(4,9):
-		var q := start+d*rng.randf_range(.043,.176)*j+n*rng.randfn(0,.098)
-		var r := rng.randf_range(.149,.304)/(1.+j*.85)
-		_puddle(q,d*r,n*r*rng.randf_range(.412,.973),oil)
+		var q := start+d*rng.randf_range(.031,.091)*j+n*rng.randfn(0,.064)
+		var r := rng.randf_range(.124,.233)/(1.+j*.85)
+		_puddle(q,d*r*.66,n*r*rng.randf_range(.77,1.35),oil.lerp(repair,.49),clear)
 		if j<2:
-			_puddle(q+n*r*.108+UP*.001,d*r*.8,n*r*.22,slick)
+			_puddle(q+n*r*.108+UP*.001,d*r*.48,n*r*.41,slick,clear)
 
 func _patch(q:Vector3,d:Vector3,n:Vector3) -> void:
 	var x := d*rng.randf_range(.23,.59)
@@ -212,7 +242,8 @@ func _patch(q:Vector3,d:Vector3,n:Vector3) -> void:
 	b.quad(q-x-y,q+x-y,q+x+y,q-x+y,tar)
 	q += UP*.002
 	panel(b,q-x*.91-y*.83,q+x*.93-y*.86,q+x*.88+y*.85,q-x*.86+y*.78,repair)
-	b.triangle(q-x*.89+y*.45+UP*.002,q-x*.89+y*.81+UP*.002,q-x*.58+y*.8+UP*.002,tar)
+	q+=UP*.002
+	b.quad(q-x*.89+y*.45,q-x*.63+y*.59,q-x*.58+y*.8,q-x*.89+y*.81,tar)
 
 func _pit(q:Vector3,d:Vector3,n:Vector3,grit:Color) -> void:
 	_puddle(q,d*.261,n*.144,repair.lerp(grit,.29))
@@ -221,19 +252,23 @@ func _pit(q:Vector3,d:Vector3,n:Vector3,grit:Color) -> void:
 		var chip := q+d*rng.randf_range(.23,.46)+n*rng.randf_range(-.18,.18)
 		_spall(chip,d*.056,n*.039,rubber)
 
-# Give the larger loose chips a broken flank and a low sun-catching lip.
-# Smaller road grains remain embedded in the same opaque road surface.
-func _spall(p:Vector3,d:Vector3,n:Vector3,paint:Color):
+# A worn flat top and six broken flanks. The bottom can be buried
+# to seat loose rock in the sand or set flush with the asphalt.
+static func stone(batch:Batch,p:Vector3,d:Vector3,n:Vector3,rise:float,top:Color,edge:Color):
 	if d.cross(UP).dot(n)<0:d=-d
-	var low:=p-d-n*.16
-	var high:=p+d*.62+n*.29
-	var chip:=p+n*.91-d*.19
-	var near:=p+d*.43-n*.74
-	var edge:=p-d*.061+UP*minf(.017,n.length()*.42)
-	b.triangle(low,edge,chip,paint)
-	b.triangle(edge,high,chip,paint.lightened(.032))
-	b.triangle(low,near,edge,paint.darkened(.26))
-	b.triangle(edge,near,high,paint.darkened(.22))
+	var foot:=PackedVector3Array([p-d*.93-n*.21,p-d*.26-n*.78,p+d*.53-n*.64,
+			p+d*.86+n*.12,p+d*.31+n*.75,p-d*.53+n*.58])
+	var cap:=PackedVector3Array()
+	for i in foot.size():
+		cap.append(p.lerp(foot[i],.53 if i%2 else .49)+UP*rise)
+	batch.cap(cap,top)
+	batch.band(foot,cap,edge)
+
+func _spall(p:Vector3,d:Vector3,n:Vector3,paint:Color):
+	# Wear sits above the crown. Extend the foot through the falling
+	# verge so even an oblique camera never sees daylight underneath.
+	const BED:=.058
+	stone(b,p-UP*BED,d,n,BED+minf(.017,n.length()*.42),paint,paint.darkened(.22))
 
 func _crack(p:Vector3,d:Vector3,n:Vector3) -> void:
 	var q := p-n*rng.randf_range(.17,.915)

@@ -81,7 +81,8 @@ func _wash(b:Batch,zone:Vector2i,path:Array):
 			var z:Vector3 = end+m*.9*side
 			var outer_a:Vector3 = a+n*.117*side
 			var outer_z:Vector3 = z+m*.117*side
-			b.quad(a,z,outer_z,outer_a,INK)
+			if side>0.:b.quad(a,z,outer_z,outer_a,INK)
+			else:b.quad(outer_a,outer_z,z,a,INK)
 			var lift := UP*.005
 			var length := a.distance_to(z)
 			var count := maxi(1,roundi(length/.38))
@@ -89,14 +90,24 @@ func _wash(b:Batch,zone:Vector2i,path:Array):
 				var t := k/float(count)
 				var head := a.lerp(z,t)+lift
 				var tail := a.lerp(z,t+roll.randf_range(.36,.65)/count)+lift
-				var off_n:Vector3 = n*side*roll.randf_range(.081,.122)+along*.044
-				b.quad(head,tail,tail+off_n,head+off_n,AMBER)
-				if roll.randf()<.56:
-					var pit := head.lerp(tail,.48)+UP*.002
-					b.triangle(pit,pit+off_n*.71+along*.029,pit+along*.056,Color("74523a"))
+				var breadth := roll.randf_range(.081,.111)
+				var off_n:Vector3 = n*side*breadth+along*.044
+				if side<0.:
+					head+=off_n
+					tail+=off_n
+					off_n=-off_n
+				# Abrasion belongs to the end of the stripe. A freestanding
+				# dark mark over each casting reads like a loose tile.
+				var rub:=roll.randf()
+				var heel:=tail+off_n-(tail-head)*maxf(0.,.16-rub)
+				b.quad(head,tail,heel,head+off_n,AMBER)
+				if rub<.56:
+					var worn:=AMBER.darkened(.17+.4*rub)
+					b.colors[-4]=worn
+					b.colors[-3]=worn
 			if roll.randf()<.6:
 				var chip:Vector3 = a.lerp(z,roll.randf())-n*side*roll.randf_range(.044,.227)+UP*.005
-				b.triangle(chip,chip+along*.093,chip+n*.036,Color("937450"))
+				b.quad(chip,chip+along*.064,chip+along*.046+n*.026,chip+n*.013,Color("857053"))
 			# A pair of short angled bars marks each end of the broken kerb.
 			if i in [zone.x,zone.y-1]:
 				for j in 2:
