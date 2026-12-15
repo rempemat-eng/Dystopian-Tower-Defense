@@ -533,7 +533,9 @@ func _bike():
 			# Samplers and a lidded tin sit either side of the rear hub.
 			_roll(Vector3(-.746,.743,.304),X,.161,.55,MARINE)
 			_roll(Vector3(-.758,1.003,-.049),Z,.122,.505,CLAY)
-			_can(Vector3(-.733,.732,-.287),TIN)
+			# Keep the sample can between the carrier and the outermost
+			# pannier straps, clear of the reservoir shoulder at full lean.
+			_can(Vector3(-.733,.732,-.211),TIN)
 			_brace(Vector3(-.905,.719,.315),Vector3(-.574,.831,.145),.033,ZINC)
 			_brace(Vector3(-.936,.769,-.258),Vector3(-.534,.838,-.063),.035,DARK)
 			_chain(Vector3(-.943,.854,.276),Vector3(-.467,.871,.113),-Y*.161,.016)

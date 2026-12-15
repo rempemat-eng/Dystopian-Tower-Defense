@@ -73,6 +73,54 @@ func _footings(map:Map):
 	print(map.title,"  nearest Ratchet foot ",snappedf(worst,.001)," m")
 	garage.free()
 
+# The low sample can on Wash gauge can catch a footing when the rider
+# banks into the reservoir turn. Use the deployed shoulder on the correct
+# side of the lane. The inside of a bend and the outside differ by 1.96 m.
+func _reservoir(map:Map):
+	var carrier:=Fleet.new().make("bike")
+	var kit:=preload("res://src/regulars.gd")
+	kit.fit("bike",1,carrier)
+	var points:PackedVector3Array=carrier.paint.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	var reach:=0.
+	# Include the maximum local steering lag on this gentle bend, a
+	# suspension trough, braking, and the short dip on a hit.
+	for sample:Vector2 in [Vector2(-.02,.035),Vector2(.042,.0146),Vector2(-.04,.054),Vector2(.084,.003)]:
+		var pose:=Basis.from_euler(Vector3(-.042,-.004,sample.x))
+		pose=pose.scaled_local(Vector3(1.,Map.vehicle_height(1.),1.+.05*Map.fit_boost(1.)))
+		for p in Transform3D(pose,Vector3.ZERO)*points:
+			if p.y+sample.y<.4:reach=maxf(reach,-p.z)
+	carrier.free()
+	var yard:=Node3D.new()
+	var depot:=Depot.new()
+	var narrow:=INF
+	# Closest kit corner per verge from a full sweep of the issued meshes.
+	for order in [[7,"repeater",3,0],[8,"flak",3,1],[9,"mortar",3,0],[11,"comb",3,0],[13,"mortar",3,1],[13,"rack",2,1]]:
+		var site:Vector2=map.sites[order[0]-1]
+		var deck:=depot.spawn(order[1]+str(order[2]),yard,order[3])
+		Depot.lay_out(deck,order[1])
+		var part:=deck.get_node("Plinth") as MeshInstance3D
+		for full in [false,true]:
+			Depot.detail(part,full)
+			var outline:=PackedVector2Array()
+			var vertices:PackedVector3Array=part.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+			for p in (deck.transform*part.transform)*vertices:
+				if p.y*Map.tower_scale(1.)<=.4:
+					outline.append(site+Vector2(p.x,p.z)*Map.tower_scale(1.))
+			var hull:=Geometry2D.convex_hull(outline)
+			var gap:=INF
+			for j in map.road.size()-1:
+				var a:=map.road[j]
+				if a.distance_squared_to(site)>13.:continue
+				var b:=map.road[j+1]
+				var offset:=a.direction_to(b).orthogonal()*map.shoulder
+				for k in range(1,hull.size()):
+					var pair:=Geometry2D.get_closest_points_between_segments(a+offset,b+offset,hull[k-1],hull[k])
+					gap=minf(gap,pair[0].distance_to(pair[1])-reach)
+			check(is_finite(gap) and gap>.006,"Pass site %d, %s: %.4f m sample-can clearance"%[order[0],order[1],gap])
+			narrow=minf(narrow,gap)
+	print("Pass low-carrier clearance at full lean %.4f m"%narrow)
+	yard.free()
+
 func _power(wire:PackedVector3Array,map:Map):
 	var clear:=true
 	var deck:=INF
@@ -194,6 +242,7 @@ func run():
 		_footings(map)
 		if i==0:
 			_scale(map)
+			_reservoir(map)
 			_corner(map)
 		else:
 			var district=OTHER[i].new(map)
