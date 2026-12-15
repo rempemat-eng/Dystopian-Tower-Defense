@@ -133,7 +133,7 @@ void fragment() {
 		float bounce = (1.-smoothstep(-.75,.20,up))*(.38+.62*sky);
 		paint = mix(paint,stripe,mark*.028);
 		vec3 dust = vec3(1.,.89,.79)*dot(paint,vec3(.32,.58,.10));
-		paint = mix(paint,dust,.18);
+		paint = mix(paint,dust,.13);
 		int stock_id = int(finish_code.x+.5);
 		float reflected = .006;
 		if (stock_id==1) {
@@ -142,7 +142,7 @@ void fragment() {
 			vec2 growth = vec2(board.x*.105,(board.z+board.y*.56)*2.75);
 			float grain = texture(stock,growth+vec2(.2,patina.g*.03),-.15).r-.5;
 			value = clamp(1.+.53*grit+1.32*grain,.52,1.37);
-			paint *= vec3(1.13,.94,.80);
+			paint *= vec3(1.21,1.14,1.05);
 			rough=.89;
 			gloss=.09;
 		} else if (stock_id==2 || stock_id==3) {
@@ -151,28 +151,39 @@ void fragment() {
 			rough = (steel ? .55 : .66)+patina.r*.29;
 			gloss = steel ? .41 : .27;
 			reflected = steel ? .032 : .012;
-			paint *= steel ? vec3(.88,.93,1.) : vec3(1.09,1.,.96);
+			if (steel) {
+				paint *= vec3(1.,.95,.89);
+			} else {
+				// Worn red and amber paint chalks on the crown. Blue and
+				// green enamel pick up more sky on their exposed curves.
+				float cool = smoothstep(.025,.105,min(paint.g,paint.b)-paint.r);
+				paint *= mix(vec3(.90,.87,.78),vec3(.80,1.42,1.55),cool);
+				value *= 1.+(.19-.24*roof)*(1.-cool);
+			}
 		} else if (stock_id==4) {
-			value = .88+.19*grit;
+			value = 1.23+.33*grit;
 			rough=.83;
 			gloss=.15;
 		} else if (stock_id==5 || stock_id==6) {
 			rough=.96;
 			gloss=.055;
-			value = .93+grit*(stock_id==5 ? .92 : .51);
+			value = .91+grit*(stock_id==5 ? 1.08 : .51);
 		} else if (stock_id>=7) {
 			value=1.+grit*.19;
 			gloss=.08;
 		}
-		value *= mix(.43,1.125,daylight);
+		// The exposed edge takes the sun. Faces behind ladders and
+		// inside the frame keep only the visibility baked into the joint.
+		value *= mix(.305,1.12,daylight);
 		// A small, warm return under overhangs. Leave the darkest joints
 		// closed, and keep the light on the faces that can see the sky.
-		float fill = exposure*(.09+.16*fit)*roof;
-		fill += (.39+.21*sky)*(1.-roof);
-		EMISSION = paint*(vec3(.30,.22,.168)*bounce + vec3(1.,.92,.82)*mix(.29,1.,sky)*fill)
+		float fill = exposure*(.12+.26*fit)*roof;
+		fill += (.11+.19*sky)*(1.-roof);
+		EMISSION = paint*(vec3(.22,.15,.095)*bounce + vec3(1.,.82,.65)*mix(.15,1.,sky)*fill)
 			+ vec3(.92,.94,1.)*reflected*edge*daylight;
-		EMISSION += vec3(.035,.029,.024)*(.415+.585*sky);
-		EMISSION += vec3(.106,.079,.055)*(1.-.4*daylight)*lightness;
+		float return_light = stock_id==4 ? .027+.013*roof : .017;
+		EMISSION += vec3(1.,.89,.79)*return_light*(.36+.64*sky);
+		EMISSION += vec3(.043,.029,.018)*lightness;
 	}
 	ALBEDO = paint*value;
 	ROUGHNESS = clamp(rough,.41,.98);

@@ -51,18 +51,18 @@ func contact_profile():
 		previous=levels[r]
 	check(levels[radii.front()]>.8 and previous==0.,"Firm contact fades to transparent at the edge")
 
-# Three swatches have identical geometry and paint, but different baked
-# visibility. A headless dummy rasteriser cannot measure fragment output.
+# Compare the two enamel families under the same light and three baked
+# sky values. A headless dummy rasteriser cannot measure fragment output.
 func swatches():
 	if DisplayServer.get_name()=="headless":return
 	var view:=SubViewport.new()
-	view.size=Vector2i(240,80)
+	view.size=Vector2i(240,160)
 	view.own_world_3d=true
 	view.render_target_update_mode=SubViewport.UPDATE_ALWAYS
 	root.add_child(view)
 	var camera:=Camera3D.new()
 	camera.projection=Camera3D.PROJECTION_ORTHOGONAL
-	camera.size=1.
+	camera.size=2.
 	camera.environment=Environment.new()
 	camera.environment.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR
 	camera.environment.ambient_light_color=Color("ced6df")
@@ -74,12 +74,20 @@ func swatches():
 	sun.position=Vector3(-15,9,5)
 	sun.look_at(Vector3.ZERO)
 	var chips:=preload("res://src/props.gd").new()
-	for i in 3:
-		var paint:=Color("ce4f33").srgb_to_linear()
-		paint.a=[.507,.754,1.][i]
-		var x:=float(i)-1.
-		chips.quad(Vector3(x-.45,.45,0.),Vector3(x+.45,.45,0.),Vector3(x+.45,-.45,0.),Vector3(x-.45,-.45,0.),paint)
+	var tags:=PackedVector2Array()
+	for row in 2:
+		var y:=.5-float(row)
+		for i in 3:
+			var paint:=Color("ce4f33" if row==0 else "30756e").srgb_to_linear()
+			paint.a=[.507,.754,1.][i]
+			var x:=float(i)-1.
+			chips.quad(Vector3(x-.45,y+.45,0.),Vector3(x+.45,y+.45,0.),Vector3(x+.45,y-.45,0.),Vector3(x-.45,y-.45,0.),paint)
+			for corner in 6:tags.append(Vector2(3.,0.))
 	var sample:=chips.mesh()
+	var data:=sample.mesh.surface_get_arrays(0)
+	data[Mesh.ARRAY_TEX_UV2]=tags
+	sample.mesh=ArrayMesh.new()
+	sample.mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,data)
 	view.add_child(sample)
 	var mat:ShaderMaterial=rigs.finish.materials.pitch
 	sample.material_override=mat
@@ -92,6 +100,10 @@ func swatches():
 		var bright:=strip.get_pixel(200,40)
 		check(dark.r<middle.r and middle.r<bright.r and bright.r>dark.r*2.,"Crew sky gradient on preset "+str(tier))
 		check(bright.r>bright.g*2. and bright.r>.14,"Open enamel retains its colour on preset "+str(tier))
+		var teal:=strip.get_pixel(200,120)
+		var dim:=strip.get_pixel(40,120)
+		check(teal.g>teal.r*2. and teal.b>teal.r*2.,"Open standpipe enamel stays cool on preset "+str(tier))
+		check(dim.g<teal.g*.5 and dim.b<teal.b*.5,"Pipe recesses keep depth on preset "+str(tier))
 	view.queue_free()
 
 func run():

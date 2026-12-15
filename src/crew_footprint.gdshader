@@ -10,5 +10,5 @@ void vertex() {
 }
 void fragment() {
 	if (height > installed_to) discard;
-	ALBEDO = vec3(1., 1. - smoothstep(.015, .48, height), clamp(height * .52, 0., 1.));
+	ALBEDO = vec3(1., 1. - smoothstep(.015, .67, height), clamp(height * .52, 0., 1.));
 }

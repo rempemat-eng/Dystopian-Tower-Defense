@@ -3,6 +3,7 @@
 blender -b --factory-startup -t 2 --python-exit-code 1 -P test/crew_relight.py -- /tmp/35
 godot --windowed --resolution 1920x1080 --audio-driver Dummy -s test/studio_proof.gd -- /tmp/35 full
 python3 test/crew_fidelity.py /tmp/35 review/studio --publish
+python3 test/crew_fidelity.py /tmp/35 review/union --publish --sites
 
 To recheck existing sheets without Blender or a display, use
 CREW_MASKS=/tmp/35 godot --headless -s test/studio_proof.gd
@@ -174,6 +175,22 @@ The [publication script](../../test/crew_fidelity.py) lists both capture command
     (root / "Fidelity.md").write_text(report)
 
 
+def road_crops(masks, root, subset):
+    """Save the same Play rectangles separately for side-by-side review."""
+    site = root / "play"
+    site.mkdir(exist_ok=True, parents=True)
+    for n in subset or range(1, len(TYPES) + 1):
+        panel = np.asarray(Image.open(root / f"Crew{n:02d}.png").convert("RGB"))
+        for slot in range(3):
+            key = f"{n:02d}-{slot}"
+            data = raw(masks / f"play-{key}.rgb", 340, 236)
+            top = 560 + 785 * slot
+            assert np.array_equal(data, panel[top:top+236, 1710:2050])
+            target = site / (key + ".png")
+            Image.fromarray(data).save(target)
+            assert np.array_equal(data, np.asarray(Image.open(target)))
+
+
 if __name__ == "__main__":
     from argparse import ArgumentParser
     parser = ArgumentParser(description=__doc__)
@@ -181,5 +198,8 @@ if __name__ == "__main__":
     parser.add_argument("root", type=Path)
     parser.add_argument("--publish", action="store_true", help="Compose sheets from native captures first")
     parser.add_argument("--crew", nargs="+", type=int, choices=range(1, 11), default=[])
+    parser.add_argument("--sites", action="store_true", help="Also export the native Play crops")
     args = parser.parse_args()
     main(args.masks, args.root, args.publish, args.crew)
+    if args.sites:
+        road_crops(args.masks, args.root, args.crew)
