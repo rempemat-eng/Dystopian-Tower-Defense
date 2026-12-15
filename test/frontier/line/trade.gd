@@ -82,26 +82,26 @@ const JOBS:={
 		["Long throw","Gain 0.7 m of reach. Push only 0.45 m per pulse."],
 		["Back pressure","Push 0.3 m per pulse. Hit jammed cabs 35% harder."]],
 	"gang":[
-		["Fast release","Cycle 25% faster. Carts pay 3 less each."],
-		["Early catch","Cut 1 m nearer the lock. Carts pay 4 less each."],
-		["Lock porter","Cut carts brake the tractor for 1 s. Cycle 20% slower."],
-		["Soft landing","Carts pay 4 more each. Cycle 20% slower."],
-		["Outer bollard","Gain 0.9 m of reach. Carts pay 3 less each."],
-		["Late tally","Carts pay 8 more each. Cut only before the last 6 m."]],
+		["Fast release","Cycle 25% faster. Earn 3 less per cart or strap."],
+		["Early catch","Cycle 45% faster after a 2 s lull. Lose 0.6 m of reach."],
+		["Lock porter","Stop a cut truck for 0.6 s. Cycle 20% slower."],
+		["Soft landing","Earn 4 more per cart or strap. Cycle 20% slower."],
+		["Outer bollard","Gain 0.9 m of reach. Earn 3 less per cart or strap."],
+		["Late tally","Earn 8 more per cart or strap. Lose 1.2 m of reach."]],
 	"bell":[
 		["Long peal","Calls last 0.5 s longer. Cycle 20% slower."],
 		["In earshot","Calls last 1 s longer. Lose 1 m of reach."],
 		["Courier","Double call time on a jam. Halve it on clear roads."],
 		["Second bell","Cycle 30% faster. Calls end 0.25 s sooner."],
 		["Far court","Gain 1 m of reach. Calls end 0.3 s sooner."],
-		["Yard marshal","Prefer drays. Call them twice as long, others half."]],
+		["Yard marshal","Prefer drays and Buggies. Double their call, halve others."]],
 	"scale":[
 		["Long weigh","Brake for 0.6 s longer. Cycle 20% slower."],
 		["Brake plate","Slow by 90% instead of 77%. Lose 0.75 m of reach."],
-		["Lift detail","Double braking time for slings, halve it for other loads."],
+		["Lift detail","Double braking time for slings and Bowsers, halve for others."],
 		["Quick check","Cycle 25% faster. Brake for 0.4 s less."],
 		["Pier head","Gain 0.85 m of reach. Cycle 20% slower."],
-		["Priority freight","Prefer slings. Cycle 30% faster on them, 25% slower on others."]],
+		["Priority freight","Prefer slings and Bowsers. Cycle +30% on them, −25% on others."]],
 	"condenser":[
 		["Flask","Rinses last 0.75 s longer. Cycle 20% slower."],
 		["Cold soak","Rinses last 1.25 s longer. Lose 1 m of reach."],
@@ -112,35 +112,93 @@ const JOBS:={
 	"block":[
 		["Long shoe","Brake 0.5 s longer. Cycle 20% slower."],
 		["Iron heel","Slow by 94% instead of 81%. Lose 0.65 m of reach."],
-		["Cab stop","Double braking time for Pinch cabs, halve it for others."],
+		["Cab stop","Double brake time for Pinch cabs and Runners, halve on others."],
 		["Spring return","Cycle 30% faster. Brake for 0.45 s less."],
 		["Far stop","Gain 1 m of reach. Slow by 65% instead of 81%."],
 		["Running check","Cycle 35% faster on clear roads, 25% slower in jams."]],
 	"sorter":[
 		["Wide comb","Gain 0.75 m of reach. Cycle 15% slower."],
-		["Roll watch","Prefer Felt carriers. Cycle +25% on them, −20% on others."],
-		["Loading bay","Only strip in the courts. Cycle 40% faster."],
+		["Roll watch","Prefer carriers and Bowsers. Cycle +25% on them, −20% on others."],
+		["Loading bay","Only strip moving cabs outside jams. Cycle 40% faster."],
 		["Spare hand","Cycle 20% faster. Lose 0.5 m of reach."],
 		["Bindery","Brake stripped cabs for 1 s. Cycle 20% slower."],
-		["Paper scales","Fresh rolls pay 3 extra scrap. Lose 0.8 m of reach."]],
+		["Paper scales","Each roll or cover pays 3 extra scrap. Lose 0.8 m of reach."]],
 	"decant":[
 		["Hold back","Brake for 0.5 s longer. Cycle 18% slower."],
 		["Hanging straps","Slow by 70% instead of 51%. Lose 0.7 m of reach."],
 		["Night court","Brake jammed carts twice as long, others half as long."],
 		["Through valve","Cycle 25% faster. Brake for 0.35 s less."],
 		["Yard scale","Gain 0.95 m of reach. Slow by 35% instead of 51%."],
-		["Burst seam","Cycle 40% faster on unfolded carts, 15% slower on folded."]],
+		["Burst seam","Cycle +40% on open skins or jammed Bowsers, −15% otherwise."]],
 	"capstan":[
 		["Slip knot","Hold 0.6 s longer. Cycle 20% slower."],
 		["Bollard hitch","Slow by 92% instead of 79%. Lose 0.75 m of reach."],
-		["Dry berth","Double hold on the quay, halve it aboard the lift."],
+		["Dry berth","Double hold on clear roads, halve it in jams."],
 		["Running line","Cycle 30% faster. Hold 0.45 s less."],
 		["Long warp","Gain 0.9 m of reach. Slow by 60% instead of 79%."],
-		["Pilot tug","Cycle 40% faster on shielded vans, 20% slower on others."]],
+		["Pilot tug","Cycle +40% on floats and shoulder riders, −20% otherwise."]],
 	"grit":[
-		["Heavy grit","Brake 0.6 s longer. Sled clears steam for 0.5 s less."],
+		["Heavy grit","Brake 0.6 s longer. Clear spray for 0.5 s less."],
 		["Crushed clinker","Slow by 75% instead of 58%. Lose 0.7 m of reach."],
-		["Steam shed","Clear steam on the sled for 2 s longer. Halve brake time."],
+		["Steam shed","Clear spray on the cab for 2 s longer. Halve brake time."],
 		["Fine sand","Cycle 25% faster. Brake for 0.5 s less."],
-		["Long chute","Gain 0.9 m of reach. Sled clears steam for 1 s less."],
-		["Spray watch","Cycle 35% faster on spraying sleds, 20% slower on others."]]}
+		["Long chute","Gain 0.9 m of reach. Clear spray for 1 s less."],
+		["Spray watch","Cycle +35% at full road speed, −20% on slower cabs."]]}
+
+# Fixed factors multiply rates, lengths in metres and hold times in seconds
+# are offsets, and brake is the fraction of road speed left. Each row is an
+# alternative setup. Empty tools never enter the production simulation.
+const SETS:={
+	"repeater":[{"change":.5,"burst":-2},{"change":0.,"reach":-.5},
+		{"prefer":"kite","cadence":"kite","yes":1.25,"no":.85},
+		{"burst":4,"pause":.08},{"opening":.75,"steady":1.25},{"cadence":"jam","yes":1.30,"no":.85}],
+	"comb":[{"cycle":1.25,"hold":1.4},{"cycle":.8,"hold":2.3},{"weighted":true,"hit":.90},
+		{"hit":1.2,"brake":.6},{"brake":.30,"hit":.75},{"last":true,"cycle":.70}],
+	"mortar":[{"spread":.5,"hit":.85},{"secondary":1.30,"primary":.75},{"open":true,"reach":-1.},
+		{"primary":1.25,"spread":-.5},{"reach":1.,"blind":.4},{"cadence":"jam","yes":.8,"no":1.25}],
+	"winch":[{"hold":.4,"reach":-.55},{"drag":-.12,"hit":.8},{"duration":"heavy"},
+		{"reach":.65,"short":true},{"cycle":1.2,"drag":.15},{"prefer":"scrapper","victim":"scrapper","yes":2.,"no":.8}],
+	"sight":[{"focus":[1.45,1.,.75]},{"fresh":true},{"victim":"heavy","yes":.8,"no":1.3},
+		{"reach":1.25,"focus":[.7,1.,1.]},{"focus":[1.,4./3.,1.],"cycle":.88},{"victim":"heavy","yes":1.25,"no":.7}],
+	"pitch":[{"sweep":1.35,"reach":-.55},{"packed":true,"cycle":.85},{"burn":2.6,"direct":.75},
+		{"reach":.6,"sweep":.7},{"direct":1.3,"burn":1.},{"clean":true,"reach":-.7}],
+	"flak":[{"flock":3.25,"hit":.85},{"slots":1,"cycle":.8},{"secondary":1.5,"primary":.75},
+		{"reach":1.,"flock":1.5},{"single":true,"primary":1.4},{"lone":true}],
+	"rack":[{"strip":5,"hit":.88},{"cadence":"heavy","yes":1.2,"no":.75},
+		{"prefer":"plate","strip":6,"reach":-1.},{"hit":1.2,"strip":2},{"reach":1.,"hit":.8},
+		{"victim":"heavy","yes":.8,"no":1.5}],
+	"watch":[{"linger":.5,"reach":-.75},{"linger":1.,"cycle":.75},{"mark":"kite","yes":.55,"no":.2},
+		{"bonus":.4,"reach":-1.},{"reach":1.2,"bonus":.22},{"mark":"jam","yes":.5,"no":.18}],
+	"standpipe":[{"push":1.25,"cycle":.85},{"riders":true},{"push":1.5,"reach":-.8},
+		{"cycle":1.25,"push":.55},{"reach":.7,"push":.45},{"push":.3,"victim":"jam","yes":1.35,"no":1.}],
+	"gang":[{"cycle":1.25,"cart":-3},{"after_lull":true,"reach":-.6},{"brake":true,"cycle":.8},
+		{"cart":4,"cycle":.8},{"reach":.9,"cart":-3},{"cart":8,"reach":-1.2}],
+	"bell":[{"hold":.5,"cycle":.8},{"hold":1.,"reach":-1.},{"duration":"jam"},
+		{"cycle":1.3,"hold":-.25},{"reach":1.,"hold":-.3},{"prefer":"dispatch","duration":"dispatch"}],
+	"scale":[{"hold":.6,"cycle":.8},{"brake":.1,"reach":-.75},{"duration":"freight"},
+		{"cycle":1.25,"hold":-.4},{"reach":.85,"cycle":.8},{"prefer":"freight","cadence":"freight","yes":1.3,"no":.75}],
+	"condenser":[{"hold":.75,"cycle":.8},{"hold":1.25,"reach":-1.},{"duration":"jam"},
+		{"cycle":1.25,"hold":-.5},{"reach":.95,"hold":-.6},{"duration":"clear"}],
+	"block":[{"hold":.5,"cycle":.8},{"brake":.06,"reach":-.65},{"duration":"axles"},
+		{"cycle":1.3,"hold":-.45},{"reach":1.,"brake":.35},{"cadence":"jam","yes":.75,"no":1.35}],
+	"sorter":[{"reach":.75,"cycle":.85},{"prefer":"roll","cadence":"roll","yes":1.25,"no":.8},
+		{"inside":true,"cycle":1.4},{"cycle":1.2,"reach":-.5},{"brake":true,"cycle":.8},{"cloth":3,"reach":-.8}],
+	"decant":[{"hold":.5,"cycle":.82},{"brake":.30,"reach":-.7},{"duration":"jam"},
+		{"cycle":1.25,"hold":-.35},{"reach":.95,"brake":.65},{"cadence":"unfold","yes":1.4,"no":.85}],
+	"capstan":[{"hold":.6,"cycle":.8},{"brake":.08,"reach":-.75},{"duration":"clear"},
+		{"cycle":1.3,"hold":-.45},{"reach":.9,"brake":.4},{"cadence":"shield","yes":1.4,"no":.8}],
+	"grit":[{"hold":.6,"rinse":-.5},{"brake":.25,"reach":-.7},{"short":true,"rinse":2.},
+		{"cycle":1.25,"hold":-.5},{"reach":.9,"rinse":-1.},{"cadence":"full","yes":1.35,"no":.8}]}
+
+static func apply(game,active:Dictionary)->bool:
+	# Only a fresh dispatch can be fitted. Include the starter whether
+	# or not another Ratchet can be bought from the current crew book.
+	if game.wave!=1 or game.phase!="build" or game.ledger.spent or game.ledger.sales:return false
+	if game.towers.size()!=1 or game.towers[0].level!=1:return false
+	var chosen:={}
+	for job in active:
+		var choice=active[job]
+		if not job is String or not job in JOBS or not choice is int or choice<0 or choice>=6:return false
+		if job in game.tower_types() or job==game.towers[0].type:
+			chosen[job]=SETS[job][choice]
+	return game.train_crews(chosen)

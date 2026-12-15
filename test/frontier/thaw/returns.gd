@@ -66,7 +66,7 @@ func fire(g,t:Dictionary,e:Dictionary):
 	t.stroke=.45
 	t.marks+=1
 	t.water=minf(1.,t.get("water",0.)+.34)
-	e.rinse=3.25 if t.branch==0 else 1.95
+	e.rinse=g.Practice.duration(t,e,3.25 if t.branch==0 else 1.95)
 	g._signal("strip",e)
 	clears+=1
 	if t.branch==0:g._slow(e,.58,1.32,t)
@@ -74,7 +74,7 @@ func fire(g,t:Dictionary,e:Dictionary):
 		for cab in g.enemies:
 			if e.distance>=cab.distance and e.distance-cab.distance<4.4:
 				g._slow(cab,.53,1.35,t)
-				cab.rinse=maxf(cab.get("rinse",0.),1.95)
+				cab.rinse=maxf(cab.get("rinse",0.),g.Practice.duration(t,cab,1.95))
 
 func drip(g,w:Dictionary):
 	for t in g.towers:

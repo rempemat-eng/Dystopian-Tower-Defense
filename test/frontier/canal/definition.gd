@@ -60,7 +60,7 @@ class Pilot extends Game:
 	func site_reason(pos:Vector2,key:String,installed:=false)->String:
 		var reason:=super.site_reason(pos,key,installed)
 		if reason or key!="gang":return reason
-		if rules.working_shore(map,pos):return ""
+		if rules.working_shore(map,pos,tower_spec(key).range):return ""
 		return "Line gang needs the west approach"
 
 static func make(mode:=1)->Game:

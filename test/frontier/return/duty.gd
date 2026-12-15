@@ -38,6 +38,17 @@ class Tools:
 			"rate":.88 if handling else .60,"shots":0,"upgrade_cost":[58,87,0][level-1],
 			"refund":floori(.65*(cost+[0,58,145][level-1]))}
 
+	static func can_strip(t:Dictionary,e:Dictionary)->bool:
+		return not (t.has("practice") and t.practice.has("inside")) or (not e.jammed and e.velocity>.01)
+
+	static func cloth(g,t:Dictionary,e:Dictionary):
+		if not t.has("practice"):return
+		if t.practice.has("brake"):g._slow(e,.36,1.,t)
+		if t.practice.has("cloth"):
+			g._earn("salvage",t.practice.cloth)
+			g._credit_salvage(t,t.practice.cloth)
+			g._signal("salvage",e,t.practice.cloth)
+
 	static func payment(g,t,e):
 		# No recurring payout. Each accepted recipient has been struck from
 		# the outstanding load book before the transaction.
@@ -106,7 +117,7 @@ class Buffers extends "res://test/frontier/canal/rules.gd":
 		if e.type=="pinch":
 			e.speed=4.56
 			e.bolt=0.
-		g._slow(e,.19,2.33 if t.branch==0 else 1.29,t)
+		g._slow(e,g.Practice.brake(t,.19),g.Practice.duration(t,e,2.33 if t.branch==0 else 1.29),t)
 		g._signal("strip",e)
 		if t.branch==1:Tools.payment(g,t,e)
 		checked+=1
@@ -150,12 +161,13 @@ class Sorting extends "res://test/frontier/mill/shutters.gd":
 				rear.cover=3.
 	func can_target(g,t,e):
 		if t.type=="sorter":
-			if e.has("stripped"):return false
+			if e.has("stripped") or not Tools.can_strip(t,e):return false
 			return e.get("rolls",false) or e.get("cover",0.)>0. or e.type=="dray" or (e.type=="press" and e.armor>0)
 		if e.get("cover",0.)>0. and t.type!="mortar":return false
 		if e.has("stripped") and e.type=="dray":return true
 		return super.can_target(g,t,e)
 	func unwind(g,t,e):
+		Tools.cloth(g,t,e)
 		e.rolls=false
 		e.stripped=true
 		e.cover=0.

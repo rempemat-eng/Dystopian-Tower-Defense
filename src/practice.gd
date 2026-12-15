@@ -1,0 +1,72 @@
+extends RefCounted
+## A crew keeps one working practice for the whole shift. Conditions use
+## the target as it was when acquired, before its load is changed.
+const STOCK:={}
+static func matches(e:Dictionary,group:String)->bool:
+	match group:
+		"heavy":return e.type in ["hauler","boss","crawler","chain","press","shop","boiler"]
+		"jam":return e.jammed
+		"clear":return not e.jammed
+		"plate":return e.armor>0
+		"dispatch":return e.type in ["dray","buggy"]
+		"freight":return e.type in ["sling","hauler"]
+		"axles":return e.type in ["pinch","bike"]
+		"roll":return e.type in ["carrier","hauler"]
+		"unfold":return e.get("unfolded",false) or (e.type=="hauler" and e.jammed)
+		"shield":return e.get("shielded",false) or e.get("afloat",false) or absf(e.weave)>.6
+		"full":return not e.jammed and e.velocity>=e.speed
+	return e.type==group
+
+static func factor(m:Dictionary,group:String,e:Dictionary)->float:
+	return m.yes if matches(e,group) else m.no
+
+static func duration(t:Dictionary,e:Dictionary,seconds:float)->float:
+	if not t.has("practice"):return seconds
+	var m:Dictionary=t.practice
+	if m.has("duration"):return seconds*(2. if matches(e,m.duration) else .5)
+	return seconds*.5 if m.has("short") else seconds+m.get("hold",0.)
+
+static func brake(t:Dictionary,standard:float)->float:
+	return t.practice.get("brake",standard) if t.has("practice") else standard
+
+static func mark(t:Dictionary,e:Dictionary)->float:
+	if not t.has("practice"):return .3
+	var m:Dictionary=t.practice
+	return factor(m,m.mark,e) if m.has("mark") else m.get("bonus",.3)
+
+# Always start with fresh, unmodified refit terms. Repeated previews and
+# live upgrades must never compound a fitted reach, rate, hit or refund.
+static func panel(s:Dictionary,key:String,m:Dictionary)->Dictionary:
+	s.practice=m
+	s.range=snappedf(s.range+m.get("reach",0.),.001)
+	s.rate*=m.get("cycle",1.)
+	s.damage=roundi(s.damage*m.get("hit",1.))
+	s.base_damage=s.damage
+	s.radius=s.get("radius",0.)+m.get("spread",0.)
+	var low:=1.
+	var high:=1.
+	if m.has("victim"):
+		low=minf(m.yes,m.no)
+		high=maxf(m.yes,m.no)
+	elif m.has("primary"):
+		low=minf(m.primary,m.get("secondary",1.))
+		high=maxf(m.primary,m.get("secondary",1.))
+	elif m.has("direct"):
+		low=minf(1.,m.direct)
+		high=maxf(1.,m.direct)
+	elif m.has("steady"):
+		low=m.opening
+		high=m.steady
+	if key=="sight":
+		if m.has("focus"):
+			low=m.focus[0]
+			high=maxf(1.5*m.focus[1],2.*m.focus[2])
+		else:high*=2.
+	if key=="watch":
+		var bonus:="+%d%%"%roundi(100.*m.get("bonus",.30))
+		if m.has("mark"):bonus="+%d–%d%%"%[roundi(100.*m.no),roundi(100.*m.yes)]
+		s.summary="Mark %s   /   %.2f m"%[bonus,s.range]
+	s.min_damage=roundi(s.damage*low)
+	s.max_damage=roundi(s.damage*high)
+	if key=="mortar":s.max_damage=roundi(s.max_damage*1.35)
+	return s

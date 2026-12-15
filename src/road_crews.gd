@@ -81,13 +81,17 @@ static func strip(g,t:Dictionary):
 		if t.teeth<=0 or t.deploy<.999:continue
 		touched.append(e)
 		t.teeth=0 if hold else t.teeth-1
+	var m:Dictionary=t.get("practice",g.Practice.STOCK)
 	for e in touched:
 		t.shots+=1
 		if not e.armor:
-			g._slow(e,.45,1.8,t)
+			var hold_time:float=m.get("hold",1.8)
+			if m.has("weighted"):hold_time=3. if g.Practice.matches(e,"heavy") else 1.
+			g._slow(e,m.get("brake",.45),hold_time,t)
 			if hold:e.no_shunt=true
 			if mark.width>1. and e.type=="bike":e.lane_lock=mark.distance+3.2
-		g._hit(t,e,t.damage,true,{},"comb")
+		var last:bool=m.has("last") and not t.teeth and e.id==touched.back().id
+		g._hit(t,e,t.damage*2 if last else t.damage,true,{},"comb")
 	if gap and (t.teeth==0 or t.branch==0 and t.teeth<t.level+2):
 		t.idle+=g.TICK
 		if t.idle>=1./t.rate:
@@ -193,8 +197,12 @@ static func wash(g,t:Dictionary,at:Dictionary)->void:
 static func pulse(g,t:Dictionary,primary:Dictionary):
 	var ready:bool=t.branch==0 and t.get("idle",0.)>.9
 	if t.branch==1:wash(g,t,primary)
-	push(g,t,primary,.9,"")
-	if ready and primary.hp>0:push(g,t,primary,.9,"second")
+	var distance:=.9
+	if t.has("practice"):
+		if t.practice.has("riders"):distance=1.6 if primary.type=="bike" else .65
+		else:distance=t.practice.get("push",.9)
+	push(g,t,primary,distance,"")
+	if ready and primary.hp>0:push(g,t,primary,distance,"second")
 
 static func push(g,t:Dictionary,e:Dictionary,d:float,event:String):
 	g._trace(t,e,{},event,0.)

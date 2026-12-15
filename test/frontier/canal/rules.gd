@@ -72,9 +72,9 @@ func step(g)->void:
 		tow.age+=g.TICK
 		if tow.age>.86:tow={}
 
-func working_shore(map,p:Vector2)->bool:
+func working_shore(map,p:Vector2,reach:float=-1.)->bool:
 	if p.x>=0:return false
-	var reach:float=tower_specs[GANG].range
+	if reach<0.:reach=tower_specs[GANG].range
 	# A west-bank plot must see a dry, actionable piece of the approach.
 	for i in range(0,map.traffic.opening,2):
 		var at:=Geometry2D.get_closest_point_to_segment(p,map.road[i],map.road[i+2])
@@ -98,6 +98,7 @@ func fire(g,t:Dictionary,e:Dictionary)->void:
 	var n:=mini(e.carts,2 if t.branch==1 else 1)
 	var front:float=e.distance+e.length*.5
 	e.cut=true
+	if t.has("practice") and t.practice.has("brake"):g._slow(e,0.,.6,t)
 	if t.branch==0:
 		g._slow(e,.29,1.8,t)
 		if t.level==3:e.bank_hold=true
@@ -116,6 +117,7 @@ func fire(g,t:Dictionary,e:Dictionary)->void:
 		if t.branch==0:
 			w.protected=true
 			w.value=23
+		if t.has("practice"):w.value+=t.practice.get("cart",0)
 		ropes.append({"post":t.id,"load":w.id,"age":0.})
 
 func crew_hold(_g,w:Dictionary)->String:

@@ -80,6 +80,7 @@ func _admit(_g,t:Dictionary,e:Dictionary,partner:int,copy:bool):
 	e.keep_through=t.branch==0 and t.level>1
 	e.stamp=not copy and t.branch==0 and t.level==3
 	if e.keep_through:e.called=2.72
+	if t.has("practice"):e.called=_g.Practice.duration(t,e,e.called)
 	signals+=1
 	t.sounded=.43
 	if copy:handoffs+=1

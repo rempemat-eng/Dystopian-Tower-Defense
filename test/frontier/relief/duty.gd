@@ -127,6 +127,10 @@ class Extra:
 			"rate":terms[5]*(1.56 if level>=2 and branch==0 else 1.),"shots":0,"radius":0.,
 			"upgrade_cost":[terms[2],terms[3],0][level-1],"refund":floori(.65*spent)}
 
+	static func rinse(t:Dictionary,fast:bool)->float:
+		var adjustment:float=t.practice.get("rinse",0.) if t.has("practice") else 0.
+		return (3. if fast else 2.)+adjustment
+
 	static func treat(g,t:Dictionary,e:Dictionary):
 		# Clear the eligibility flag before checking the second recipient.
 		# Even two separate crews on the same bend can bill a cab only once.
@@ -138,7 +142,7 @@ class Extra:
 				e.purged=true
 				e.unfolded=false
 				e.damage=1
-				g._slow(e,.49,2. if fast else .93,t)
+				g._slow(e,g.Practice.brake(t,.49),g.Practice.duration(t,e,2. if fast else .93),t)
 				if top and paid:
 					for cab in g.enemies:
 						if cab.type!="hauler" or cab.has("sealed") or not g._in_range(e,cab,4.):continue
@@ -150,19 +154,19 @@ class Extra:
 			"grit":
 				e.gritted=true
 				e.speed=3.63
-				g._slow(e,.42,3. if fast else 1.73,t)
-				e.rinse=maxf(e.get("rinse",0.),3. if fast else 2.)
+				g._slow(e,g.Practice.brake(t,.42),g.Practice.duration(t,e,3. if fast else 1.73),t)
+				e.rinse=maxf(e.get("rinse",0.),rinse(t,fast))
 				if top and fast:
 					for cab in g.enemies:
 						if cab.distance<e.distance and e.distance-cab.distance<=4.:g._slow(cab,.54,1.5,t)
 				if top and paid:
 					for cab in g.enemies:
-						if g._in_range(e,cab,3.):cab.rinse=maxf(cab.get("rinse",0.),2.)
+						if cab.id!=e.id and g._in_range(e,cab,3.):cab.rinse=maxf(cab.get("rinse",0.),2.)
 			"capstan":
 				e.moored=true
 				e.shielded=false
 				e.tied=fast and top
-				g._slow(e,.21,2.6 if fast else 1.3,t)
+				g._slow(e,g.Practice.brake(t,.21),g.Practice.duration(t,e,2.6 if fast else 1.3),t)
 				if top and paid:e.damage=2
 		t.marks+=1
 		g.rules.served+=1

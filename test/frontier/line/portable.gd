@@ -123,7 +123,7 @@ func can_target(g,t:Dictionary,e:Dictionary)->bool:
 			if e.type not in ["pinch","bike","buggy"] or e.get("checked",false) or e.delay>=g.DELAY_LIMIT:return false
 			return g.map.id!="canal" or e.distance<g.map.traffic.near-3. or e.distance>g.map.traffic.far+3.
 		"sorter":
-			return not e.has("stripped") and (e.get("rolls",false) or e.get("cover",0.)>0. or
+			return Return.Tools.can_strip(t,e) and not e.has("stripped") and (e.get("rolls",false) or e.get("cover",0.)>0. or
 				e.type in ["buggy","hauler","dray"] or (e.type=="press" and e.armor>0))
 		"decant":return (e.type=="bladder" and not e.purged) or (e.type=="hauler" and e.damage>1 and not e.has("sealed"))
 		"capstan":return e.type in ["bike","raft","tender"] and not e.get("moored",false)
@@ -174,7 +174,7 @@ static func _call(g,t:Dictionary,e:Dictionary):
 	var other:=_partner(g,t,e)
 	if not other:return
 	e.relay=other.id
-	e.relay_until=e.age+(2.72 if t.branch==0 else .84)
+	e.relay_until=e.age+g.Practice.duration(t,e,2.72 if t.branch==0 else .84)
 	e.relay_id=t.id
 	t.sounded=.43
 	if t.branch==1:
@@ -216,7 +216,8 @@ func _stroke(g,t:Dictionary,e:Dictionary):
 				var w:Dictionary=g._wreck(id)
 				if cap and invoice and w and g.restriction!="manual" and g._in_range(t,w,t.range) and g.map.line_clear(g._point(t),g._point(w)):
 					g._collect(id,t)
-			else:_pay(g,t,e,5)
+			else:_pay(g,t,e,5+(t.practice.get("cart",0) if t.has("practice") else 0))
+			if t.has("practice") and t.practice.has("brake"):g._slow(e,0.,.6,t)
 			if q:
 				g._slow(e,.29,1.8,t)
 				if cap:g._slow(e,0.,.7,t)
@@ -225,7 +226,7 @@ func _stroke(g,t:Dictionary,e:Dictionary):
 			e.slip=t.id
 			t.stroke=.42
 			if invoice and e.type=="hauler":e.stamp_value=10 if cap else 3
-			g._slow(e,.23,2.2 if q else 1.16,t)
+			g._slow(e,g.Practice.brake(t,.23),g.Practice.duration(t,e,2.2 if q else 1.16),t)
 			if q and cap:
 				for cab in g.enemies:
 					if not cab.has("tank") and cab.type!="kite" and g._shares_road(e,cab) and e.distance>cab.distance and e.distance-cab.distance<=3. and g._valid_side(t,cab):
@@ -234,7 +235,7 @@ func _stroke(g,t:Dictionary,e:Dictionary):
 		"condenser":
 			t.stroke=.45
 			t.water=t.get("water",0.)+1./3.
-			_rinse(g,e,3.25 if q else 1.95)
+			_rinse(g,e,g.Practice.duration(t,e,3.25 if q else 1.95))
 			if invoice and cap:e.drip_id=t.id
 			g._slow(e,.58 if q else .8,1.32 if q else .75,t)
 			var flush:bool=q and cap and t.water>=.999
@@ -245,15 +246,16 @@ func _stroke(g,t:Dictionary,e:Dictionary):
 					if not flush and cab.distance>e.distance:continue
 					if not g._valid_side(t,cab):continue
 					g._slow(cab,.53,1.35,t)
-					_rinse(g,cab,1.95)
+					_rinse(g,cab,g.Practice.duration(t,cab,1.95))
 		"block":
 			e.checked=true
 			if e.type=="pinch":
 				e.speed=4.56
 				e.bolt=0.
-			g._slow(e,.19,2.33 if q else 1.29,t)
+			g._slow(e,g.Practice.brake(t,.19),g.Practice.duration(t,e,2.33 if q else 1.29),t)
 			if invoice:Return.Tools.payment(g,t,e)
 		"sorter":
+			Return.Tools.cloth(g,t,e)
 			e.stripped=true
 			e.rolls=false
 			e.cover=0.
@@ -269,7 +271,7 @@ func _stroke(g,t:Dictionary,e:Dictionary):
 				e.unfolded=false
 				e.damage=1
 			else:_seal(e)
-			g._slow(e,.49,2. if q else .93,t)
+			g._slow(e,g.Practice.brake(t,.49),g.Practice.duration(t,e,2. if q else .93),t)
 			if cap and invoice:
 				for cab in g.enemies:
 					if cab.type!="hauler" or cab.has("sealed") or cab.damage<=1 or not g._shares_road(cab,e) or not g._in_range(e,cab,4.):continue
@@ -281,20 +283,20 @@ func _stroke(g,t:Dictionary,e:Dictionary):
 			e.shielded=false
 			e.tied=q and cap
 			if e.type=="bike":e.lane_lock=maxf(e.get("lane_lock",0.),e.distance+4.)
-			g._slow(e,.21,2.6 if q else 1.3,t)
+			g._slow(e,g.Practice.brake(t,.21),g.Practice.duration(t,e,2.6 if q else 1.3),t)
 			if cap and q:g._slow(e,0.,1.6,t)
 			if cap and invoice:e.damage=maxi(1,e.damage-1)
 		"grit":
 			e.gritted=true
 			if e.type=="sled":e.speed=3.63
 			if e.type=="bike":e.lane_lock=maxf(e.get("lane_lock",0.),e.distance+3.2)
-			g._slow(e,.42,3. if q else 1.73,t)
-			_rinse(g,e,3. if q else 2.)
+			g._slow(e,g.Practice.brake(t,.42),g.Practice.duration(t,e,3. if q else 1.73),t)
+			_rinse(g,e,Relief.Extra.rinse(t,q))
 			if cap:
 				for cab in g.enemies:
 					if cab.has("tank") or cab.type=="kite" or not g._shares_road(e,cab) or not g._valid_side(t,cab):continue
 					if q and e.distance>cab.distance and e.distance-cab.distance<=4.:g._slow(cab,.54,1.5,t)
-					if invoice and g._in_range(e,cab,3.):_rinse(g,cab,2.)
+					if invoice and cab.id!=e.id and g._in_range(e,cab,3.):_rinse(g,cab,2.)
 	if invoice and t.type in Relief.TERMS:_pay(g,t,e,Relief.TERMS[t.type][6])
 	t.marks+=1
 	g._signal("strip",e)

@@ -166,7 +166,7 @@ func fire(g,t:Dictionary,e:Dictionary):
 	elif e.type=="sling":_strip(e)
 	if t.branch==1 and e.type in ["sling","hauler"]:e.ticket=10 if t.level==3 else 3
 	if t.branch==0 and t.level==3 and e.type in ["sling","shop"]:e.reserve=true
-	g._slow(e,.23,2.2 if t.branch==0 else 1.16,t)
+	g._slow(e,g.Practice.brake(t,.23),g.Practice.duration(t,e,2.2 if t.branch==0 else 1.16),t)
 	g._signal("strip",e)
 
 func _pay(g,w:Dictionary,amount:int):

@@ -10,6 +10,10 @@ var rules: RoadMap.Rules
 # visibility and special equipment, including crews visiting another stop.
 var freight
 var postings
+const Practice=preload("res://src/practice.gd")
+var _issued:=false
+var _practices:={}
+var _issued_cards:={}
 var fitting := 0
 var loadout: Array = TYPES.keys()
 var dust: Array[Dictionary] = []
@@ -38,7 +42,27 @@ var _interrupt_spent := false
 func tower_types() -> Array:
 	return loadout if postings or rules.tower_specs.is_empty() else loadout + rules.tower_specs.keys()
 
+func train_crews(terms:Dictionary)->bool:
+	if _issued or towers.size()!=1 or towers[0].level!=1:return false
+	_issued=true
+	for key in terms:
+		var m:Dictionary=terms[key]
+		var spec:=tower_spec(key).duplicate()
+		_practices[key]=m
+		var base:=tower_stats(key,1)
+		for field in ["rate","range","damage"]:spec[field]=base[field]
+		spec.practice=m
+		spec.make_read_only()
+		_issued_cards[key]=spec
+	# Only the free watch is already on duty. All later installations go
+	# through the same tower_stats() call, including post-sale replacements.
+	var watch:Dictionary=towers[0]
+	if _practices.has(watch.type):
+		watch.merge(tower_stats(watch.type,1),true)
+	return true
+
 func tower_spec(type: String) -> Dictionary:
+	if _issued_cards.has(type):return _issued_cards[type]
 	if postings and postings.specs.has(type):return postings.specs[type]
 	return TYPES[type] if TYPES.has(type) else rules.tower_specs.get(type, {})
 
@@ -47,6 +71,11 @@ func tower_paths(type: String) -> Array:
 	return BRANCHES[type] if BRANCHES.has(type) else rules.paths.get(type, [])
 
 func tower_stats(type: String, level: int, branch := 0) -> Dictionary:
+	var s:=_stock_stats(type,level,branch)
+	if not _practices.has(type) or s.is_empty():return s
+	return Practice.panel(s,type,_practices[type])
+
+func _stock_stats(type:String,level:int,branch:int)->Dictionary:
 	if TYPES.has(type):
 		return stats(type, level, branch)
 	if postings and postings.specs.has(type):return postings.stats(type,level,branch)
@@ -138,7 +167,8 @@ func _valid_side(t:Dictionary,e:Dictionary)->bool:
 		elif t.type!="mortar" or t.branch!=1 or t.level!=3 or not e.burrowed or not _open_cut(e):
 			return false
 	if t.type=="mortar":
-		if _in_range(t,e,BLIND) or _deck_shields(e):return false
+		var dead:float=BLIND+t.practice.get("blind",0.) if t.has("practice") else BLIND
+		if _in_range(t,e,dead) or _deck_shields(e):return false
 	elif e.type!="kite" and not map.line_clear(_point(t),_point(e)):
 		return false
 	if freight and not freight.can_target(self,t,e):return false
@@ -160,6 +190,7 @@ func _aligned(t:Dictionary,lead:Dictionary)->Dictionary:
 	return next
 
 func _specialty(t:Dictionary,e:Dictionary)->int:
+	if t.has("practice") and t.practice.has("prefer") and Practice.matches(e,t.practice.prefer):return 4
 	if postings and postings.specs.has(t.type):return postings.priority(t,e)
 	match t.type:
 		"sight":
@@ -255,7 +286,11 @@ func _shoot(t:Dictionary)->void:
 		t.lock=-1
 		return
 	t.angle=atan2(target.z-t.z,target.x-t.x)
-	t.cooldown+=1./t.rate
+	var rate:float=t.rate
+	if t.has("practice") and t.practice.has("cadence"):
+		rate*=Practice.factor(t.practice,t.practice.cadence,target)
+	if t.has("practice") and t.practice.has("after_lull") and t.idle>=2.:rate*=1.45
+	t.cooldown+=1./rate
 	t.shots+=1
 	match t.type:
 		"repeater":_ratchet(t,target)
@@ -277,8 +312,9 @@ func _ratchet(t:Dictionary,target:Dictionary)->void:
 	var air:bool=target.type=="kite"
 	var handoff:bool=t.lock>=0 and t.lock!=target.id
 	var carry:bool=handoff and t.level==3 and t.branch==0 and target.jammed and t.has("last_cab") and _in_range(t.last_cab,target,3.)
+	var m:Dictionary=t.get("practice",Practice.STOCK)
 	if handoff and not carry:
-		t.cooldown+=.035 if air and t.branch==1 else .11
+		t.cooldown+=(.035 if air and t.branch==1 else .11)*m.get("change",1.)+m.get("pause",0.)
 		t.focus=0
 	if air and t.branch!=1:t.cooldown+=.065
 	t.lock=target.id
@@ -289,10 +325,14 @@ func _ratchet(t:Dictionary,target:Dictionary)->void:
 	else:
 		t.erase("last_cab")
 	if t.branch==0 and t.focus>=3:t.cooldown*=.88
-	if t.focus>=(14 if t.branch==0 else 7):
+	var power:int=t.damage
+	if m.has("opening"):
+		if t.focus==1:power=roundi(power*m.opening)
+		elif t.focus>=3:power=roundi(power*m.steady)
+	if t.focus>=(14 if t.branch==0 else 7)+m.get("burst",0):
 		t.cooldown+=.28
 		t.focus=0
-	_hit(t,target,t.damage)
+	_hit(t,target,power)
 	if split:
 		var other:=_target(t,target.id,"second")
 		if other:_hit(t,other,t.damage,true,{},"second")
@@ -306,7 +346,11 @@ func _focus(t:Dictionary,target:Dictionary)->void:
 	if full and t.branch==0:
 		if target.type=="boss" and target.armor>1:target.armor-=1
 		elif target.type!="boss" and _markable(target) and not target.armor:_slow(target,0.,.55,t)
-	_hit(t,target,roundi(t.damage*(1.+.5*t.focus)))
+	var power:float=t.damage*(1.+.5*t.focus)
+	if t.has("practice"):
+		if t.practice.has("fresh"):t.cooldown/=1.25 if t.focus==0 else .85
+		if t.practice.has("focus"):power*=t.practice.focus[t.focus]
+	_hit(t,target,roundi(power))
 	if next:_hit(t,next,t.damage,true,target,"through")
 
 func _rack(t:Dictionary,target:Dictionary)->void:
@@ -342,16 +386,18 @@ func _call(t:Dictionary,target:Dictionary):
 	_hit(t,target,t.damage,true,{},"notice")
 
 func _flak(t:Dictionary,wing:Dictionary)->void:
-	_hit(t,wing,t.damage)
+	var m:Dictionary=t.get("practice",Practice.STOCK)
+	_hit(t,wing,roundi(t.damage*m.get("primary",1.)))
 	if wing.type!="kite":return
-	var slots:=2 if t.branch==0 else 1
+	var slots:int=(2 if t.branch==0 else 1)+m.get("slots",0)
 	var used:=[wing.id]
 	for e in enemies.duplicate():
-		if e.id==wing.id or e.type!="kite" or not _targetable("flak",e) or not _in_range(e,wing,2.25):continue
-		_hit(t,e,t.damage,true,wing,"second")
+		if e.id==wing.id or e.type!="kite" or not _targetable("flak",e) or m.has("single") or not _in_range(e,wing,m.get("flock",2.25)):continue
+		_hit(t,e,roundi(t.damage*m.get("secondary",1.)),true,wing,"second")
 		used.append(e.id)
 		slots-=1
 		if not slots:break
+	if m.has("lone"):t.cooldown/=1.30 if used.size()==1 else .8
 	if t.level==3 and t.branch==0:
 		pending.append({"tower":t,"kind":"sky","time":1.15,"x":wing.x,"z":wing.z,"used":used})
 
@@ -367,6 +413,7 @@ func _spot(t:Dictionary,e:Dictionary)->void:
 	var linger:=.58
 	if t.branch==1:linger=2.5 if t.level==3 else 1.5
 	elif t.branch==0:linger=.97
+	if t.has("practice"):linger+=t.practice.get("linger",0.)
 	if linger>=e.get("spot",0.):
 		e.spot=linger
 		e.observer=t
@@ -379,11 +426,12 @@ func _spot(t:Dictionary,e:Dictionary)->void:
 	_trace(t,e,{},"spot",0.)
 
 func blast_radius(t:Dictionary,target:Dictionary)->float:
+	if t.has("practice") and t.practice.has("open"):return t.radius
 	return t.radius if map.line_clear(_point(t),_point(target)) else t.radius*.5
 
 func _blast(t:Dictionary,e:Dictionary):
 	var radius:=blast_radius(t,e)
-	if radius<t.radius:t.cooldown+=.32
+	if radius<t.radius or (t.has("practice") and t.practice.has("open") and not map.line_clear(_point(t),_point(e))):t.cooldown+=.32
 	if t.branch==0 and t.get("idle",0.)<.5 and t.has("plot") and _in_range(t.plot,e,1.):
 		t.cooldown*=.83
 	t.plot={"x":e.x,"z":e.z}
@@ -409,7 +457,10 @@ func _impact(p:Dictionary):
 		if e.jammed and e.distance<best and _in_range(t,e,t.range):
 			best=e.distance
 			tail=e
-		_hit(t,e,p.damage,false,{},"direct" if e.id==p.target else "")
+		var damage:int=p.damage
+		if t.has("practice"):
+			damage=roundi(damage*t.practice.get("primary" if e.id==p.target else "secondary",1.))
+		_hit(t,e,damage,false,{},"direct" if e.id==p.target else "")
 	if p.kind=="lob" and p.jam and p.level==3 and p.branch==0 and tail:
 		var after:=p.duplicate()
 		after.kind="after"
@@ -455,15 +506,20 @@ func _cable(t:Dictionary,e:Dictionary):
 			e.marked=value
 	if t.get("latch",-1)!=e.id:Crews.release_line(self,t)
 	t.latch=e.id
-	t.line_time=1.4 if t.branch==0 else (.43 if t.branch==1 else .7)
-	_slow(e,.44 if t.branch==0 else .58,t.line_time,t)
+	t.line_time=Practice.duration(t,e,1.4 if t.branch==0 else (.43 if t.branch==1 else .7))
+	var drag:=.44 if t.branch==0 else .58
+	if t.has("practice"):drag+=t.practice.get("drag",0.)
+	_slow(e,drag,t.line_time,t)
 	if t.level==3 and t.branch==1 and e.hook>=0:Crews.bank_hook(self,t,e)
 
 func _pitch(t:Dictionary,primary:Dictionary)->void:
 	var reach:float=t.range
 	var swing:float=(.15 if t.shots%2 else -.15) if t.branch==0 and t.level==3 else 0.
 	var dir:=Vector2.from_angle(t.angle+swing)
-	var min_cos:=cos(.62 if t.branch==0 else (.235 if t.branch==1 else .41))
+	var m:Dictionary=t.get("practice",Practice.STOCK)
+	var arc:=.62 if t.branch==0 else (.235 if t.branch==1 else .41)
+	arc*=1.5 if primary.jammed and m.has("packed") else m.get("sweep",1.)
+	var min_cos:=cos(arc)
 	var clean:bool=t.level==3 and t.branch==1
 	var origin:=_point(t)
 	if t.branch==1:
@@ -477,10 +533,10 @@ func _pitch(t:Dictionary,primary:Dictionary)->void:
 		if reach<=0. or not _in_range(t,e,reach) or not _valid(t,e) or absf(e.get("height",0.)-primary.get("height",0.))>.85:continue
 		if origin.direction_to(_point(e)).dot(dir)<min_cos:continue
 		var blocked:bool=e.armor>0
-		_hit(t,e,t.damage,false)
+		_hit(t,e,roundi(t.damage*m.get("direct",1.)),false)
 		if e.hp>0 and not blocked and not Crews.wet(self,e):
 			_ignite(t,e,t.branch==0 and t.level==3)
-	if clean:return
+	if clean or m.has("clean"):return
 	for w in get("wrecks"):
 		if w.owner>=0 or w.hooked or w.get("scorched",false) or w.get("cooled",false) or Crews.wet(self,w):continue
 		if absf(w.get("height",0.)-primary.get("height",0.))>.85:continue
@@ -496,7 +552,7 @@ func _ignite(t:Dictionary,e:Dictionary,spread:bool):
 	if not e.has("burn"):
 		e.ember=.6 if t.branch==0 else .4
 		_burning.append(e)
-	e.burn=1.75
+	e.burn=t.practice.get("burn",1.75) if t.has("practice") else 1.75
 	e.burn_damage=roundi(t.damage*.5)
 	e.hot_source=t
 	if spread and not e.has("radiated"):e.radiated=false
@@ -590,7 +646,9 @@ func _hit(tower: Dictionary, enemy: Dictionary, damage: int, show_shot := true, 
 	if show_shot:
 		_trace(tower,enemy,source,extra,tower.radius if radius<0. else radius)
 	if enemy.armor>0:
-		enemy.armor=maxi(0,enemy.armor-(4 if tower.type=="rack" else 1))
+		var strip:=4 if tower.type=="rack" else 1
+		if tower.has("practice"):strip=tower.practice.get("strip",strip)
+		enemy.armor=maxi(0,enemy.armor-strip)
 		events.append({"kind":"plate","height":enemy.get("height",0.),"x":enemy.x,"z":enemy.z})
 		return
 	if tower.type=="mortar":
@@ -599,10 +657,12 @@ func _hit(tower: Dictionary, enemy: Dictionary, damage: int, show_shot := true, 
 		if tower.level==3 and tower.branch==0:_slow(enemy,.7,.4 if splash else 1.,tower)
 	elif tower.type=="winch":
 		_cable(tower,enemy)
+	if tower.has("practice") and tower.practice.has("victim"):
+		damage=roundi(damage*Practice.factor(tower.practice,tower.practice.victim,enemy))
 	if postings:postings.assist(self,tower,enemy,damage)
 	if enemy.get("spot",0.)>0.:
 		# Credit the lookout with actual additional damage, excluding overkill.
-		var extra_hit:=mini(maxi(0,enemy.hp-damage),roundi(damage*.3))
+		var extra_hit:=mini(maxi(0,enemy.hp-damage),roundi(damage*Practice.mark(enemy.observer,enemy)))
 		enemy.observer.dealt+=extra_hit
 		enemy.hp-=extra_hit
 	if _has_cable(enemy):
