@@ -30,8 +30,14 @@ func _geometry(coast:Coast):
 	_check(valid,"All machinery, weather and channel triangles have finite area")
 	var world:=coast.get_node("SeaWall") as MeshInstance3D
 	var lane:={}
+	var penstock:Vector3=coast.machine.penstock
+	var returns:={}
 	for p in world.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
 		lane[Vector2(p.x,p.z)]=p.y
+		var delta:Vector3=p-penstock
+		if p.y<Coast.SEA_LEVEL and absf(absf(delta.x)-4.11)<.12 and absf(absf(delta.z)-1.892)<.5:
+			returns[Vector2(signf(delta.x),signf(delta.z))]=true
+	_check(returns.size()==4,"All penstock feet seat into the basin walls below water level")
 	# Test actual roof, stacks and lamps, including the unshaded batch.
 	# The lane behind P04 must be visible all the way to the near tyre.
 	var hall:Vector3=coast.machine.hall

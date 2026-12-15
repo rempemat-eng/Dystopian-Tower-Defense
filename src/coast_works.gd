@@ -542,7 +542,12 @@ func _lock(p:Vector3):
 		var high:=foot+Y*2.829
 		for side in [-1.,1.]:
 			var toe:Vector3=foot+Z*1.892*side
-			b.block(toe+Y*.176,Vector3(.965,.373,.83),.135,INK)
+			# The hoist straddles a wet tank. Return each pile into the
+			# sidewall and carry its cap above the water under the steel shoe.
+			var pile:Vector3=toe+X*.084*i
+			b.block(pile-Y*.407,Vector3(1.237,1.024,.952),.118,STEEL)
+			b.block(pile+Y*.112,Vector3(1.266,.082,.989),.127,HARD)
+			b.block(toe+Y*.252,Vector3(.965,.221,.83),.135,INK)
 			b.block(toe+Y*.398,Vector3(.769,.119,.615),.068,STEEL)
 			b.beam(toe+Y*.291,high,.239,.265,OXIDE)
 			for sign_x in [-1.,1.]:
