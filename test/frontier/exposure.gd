@@ -1,0 +1,111 @@
+extends RefCounted
+## Reproduce the working shifts in each site's order book, including the
+## different command clocks. No spawns, stat changes or teleportation.
+const Map=preload("res://src/map.gd")
+const Surveyor=preload("res://src/surveyor.gd")
+const WINDOWS:={"Fit":Vector2(.5,.5),"NW":Vector2.ZERO,"NE":Vector2.RIGHT,"SW":Vector2.DOWN,"SE":Vector2.ONE}
+const FRAME:=Vector2(1280,720)
+var order
+var rope:bool
+var branch:int
+var seconds:=0.
+var shots:={}
+var best:={}
+var job:=""
+
+func _init(site:String,index:int):
+	rope=site=="canal"
+	branch=index
+	var script=load("res://test/frontier/"+site+("/orders.gd" if rope else "/order.gd"))
+	order=script.new(index,true) if rope else script
+	job=order.TITLE[index] if rope else (order.NAMES[index] if index<3 else "Hand stamp / gate relief")
+
+func window(g,tick:int):
+	if not shots or g.towers.size()<4:return
+	var counts:=[0,0,0]
+	var special:=false
+	var outside:=0.
+	var n:=0
+	for cab in g.enemies:
+		if abs(cab.x)>26. or cab.type=="kite":continue
+		n+=1
+		if cab.get("machine","")=="dredger" or cab.type=="press":special=true
+		var index:int
+		if rope:
+			index=0 if cab.distance<g.map.traffic.near-3 else (2 if cab.distance>g.map.traffic.far+3 else 1)
+		else:index=2 if cab.distance>=g.map.merge else cab.grade
+		counts[index]+=1
+		outside=maxf(outside,cab.x)
+	var coverage:int=3-counts.count(0)
+	var score:float=coverage*10000+min(9,n)*60+min(2,counts[2])*90+min(2,counts[1])*40+int(special)*120+shots.size()*8+outside*2+g.wave
+	if not best or score>best.score:
+		best={"map":g.map.id,"order":job,"branch":branch,"wave":g.wave,"tick":tick,"seconds":tick/60.,"shooters":shots.keys(),"score":score,"occupied":counts,"road_users":n,"heavy":special,"water":g.water,"scrap":g.scrap}
+
+func drive(g,until:=0,limit:=10,player=null):
+	while g.phase=="build" and g.wave<=limit:
+		if rope:order.buy(g)
+		elif branch==3 and g.wave==10:
+			# Hold the last purchases. Sell two posts to see the tail
+			# reach the gate before the upper yard has cleared.
+			for post in g.towers.duplicate():
+				if post.id==1 or post.type=="sight":g.sell(post.id)
+		else:order.issue(g,branch%3)
+		if not g.start_wave():return false
+		var tick:=0
+		while g.phase=="wave":
+			if tick>60*210:return false
+			var expose:bool=player!=null and g.wave==limit and tick>=until-120
+			if not rope and tick%6==0:order.attend(g)
+			var step:int=3 if g.wave>=8 or g.wave==limit else 6
+			tick+=step
+			seconds+=step/60.
+			g.step(step/60.)
+			if rope and tick%12==0:order.act(g)
+			if g.wave>=8:
+				shots.clear()
+				for ev in g.events:
+					if ev.kind=="shot" and not ev.get("jump",false):shots[ev.tower_id]=true
+				if until==0 and g.phase=="wave":window(g,tick)
+			if expose:
+				player.elapsed=seconds
+				player.show_step(step/60.)
+			g.events.clear()
+			if player!=null and tick==until and g.wave==limit and g.phase=="wave":
+				window(g,tick)
+				return not best.is_empty()
+		if not rope:
+			for w in g.wrecks.duplicate():g.collect(w.id)
+	return until==0 and not best.is_empty()
+
+static func cell(p:Vector2)->String:
+	if not Rect2(0,0,1280,720).has_point(p):return ""
+	return "ABCDEFGHI"[floori(p.y/80.)]+str(1+floori(p.x/80.))
+
+func capture(player,at:int,wave:int)->bool:
+	var g=player.g
+	if not drive(g,at,wave,player):return false
+	var details={"simulation":best,"size":[1920,1080],"play":Surveyor.PLAY_ZOOM,"tilt":35,"views":{}}
+	for view in WINDOWS:
+		var cam=player.lens
+		if view=="Fit":cam.reset()
+		else:player.goto((WINDOWS[view]*FRAME-Map.ORIGIN)/Map.pixels(1.),Surveyor.PLAY_ZOOM)
+		player.rigs.set_view(cam.zoom,cam.offset)
+		var ratio:=Map.pixels(1.)/Map.pixels(cam.zoom)
+		var rect:=Rect2(Map.ORIGIN-(Map.ORIGIN+cam.offset)*ratio,FRAME*ratio)
+		if not rect.has_point(FRAME*.5) or not rect.grow(.002).has_point(WINDOWS[view]*FRAME):return false
+		var refs:={}
+		for e in g.enemies+g.towers:
+			var code:=cell(Map.actor(e))
+			if code:refs["%s %s"%[e.type,e.id]]=code
+		var page={"fit_bounds":[rect.position.x,rect.position.y,rect.size.x,rect.size.y],"actors":refs}
+		for suffix in ["HUD","Clear"]:
+			var name_:String=view+"-"+suffix+".png"
+			await player.shot(name_,suffix=="Clear")
+			page[name_]=FileAccess.get_sha256(player.folder.path_join(name_))
+			if not page[name_]:return false
+		if page[view+"-HUD.png"]==page[view+"-Clear.png"]:return false
+		details.views[view]=page
+	var out:=FileAccess.open(player.folder.path_join("Frame.json"),FileAccess.WRITE)
+	out.store_line(JSON.stringify(details,"  "))
+	out.close()
+	return true
