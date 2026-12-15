@@ -274,7 +274,10 @@ static func _project(model: Node3D) -> Rect2:
 	var bounds := Rect2()
 	for part in model.find_children("*","MeshInstance3D",true,false):
 		var to_world:Transform3D = part.global_transform
-		for v in part.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+		# Projection bounds need only the outside points. This avoids a
+		# readback of every normal, UV, index and vertex on the 50 kits.
+		var points:PackedVector3Array=part.mesh.get_meta("portrait_vertices") if part.mesh.has_meta("portrait_vertices") else part.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+		for v in points:
 			var p:Vector3 = to_world*v
 			bounds = bounds.expand(Map.projected_foot(p)*Map.GROUND_PLANE*32.)
 	return bounds
