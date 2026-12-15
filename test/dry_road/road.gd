@@ -11,6 +11,7 @@ const PLAY=1.65
 var app
 var folder:String
 var bad:=false
+var play_only:=false
 func _initialize():call_deferred("run")
 func err(msg):
 	push_error(msg)
@@ -67,25 +68,26 @@ func take(id:String):
 	var v:=-cam.global_basis.y
 	var o:=cam.global_position
 	for j in points.size():
-		var q:Vector3=truck.transform*points[j]-o
+		var q:Vector3=truck.global_transform*points[j]-o
 		var screen:=Vector2(q.dot(u),q.dot(v))
 		area=area.expand(screen) if j else Rect2(screen,Vector2.ZERO)
 	var measured:=area.size*SIZE.x/width
 	print(id," road ",at," heading ",dir," metres ",aabb.size*sc," play px ",measured," triangles ",points.size()/3)
-	for close in [true,false]:
-		var dims:=Vector2i(1120,758) if close else Vector2i(400,224)
+	for close in ([false] if play_only else [true,false]):
+		var dims:=Vector2i(1120,758) if close else Vector2i(400,264)
 		var size:=maxf(area.size.x/(dims.x-146.),area.size.y/(dims.y-109.))*SIZE.x if close else width
 		var center:=area.get_center()
 		cam.size=size
 		cam.position=pos+center.x*u+center.y*v
 		if not close:
 			cam.position=pos
-			if (cam.unproject_position(Vector3(at.x,0.,at.y))-MAP.screen(at)*1.5).length()>.25:
+			if (cam.unproject_position(MAP.stage(Vector3(at.x,0.,at.y)))-MAP.screen(at)*1.5).length()>.25:
 				return err("Play projection drift "+id)
 		await RenderingServer.frame_post_draw
 		var scene:=root.get_texture().get_image()
 		var pixel:=CENTER if close else CENTER+center*SIZE.x/size
 		var crop:=Rect2i(Vector2i((pixel-Vector2(dims)*.5).round()),dims)
+		if measured.y>dims.y-4. or measured.x>dims.x-4.:return err("Vehicle cropped "+id)
 		if scene.get_size()!=SIZE or app.rigs.size!=SIZE or not Rect2i(Vector2i.ZERO,SIZE).encloses(crop):
 			return err("Wrong native size or crop "+id+" "+str(crop))
 		if scene.get_region(crop).save_png(folder.path_join(id+("-detail.png" if close else "-play.png")))!=OK:
@@ -95,6 +97,8 @@ func take(id:String):
 
 func run():
 	var args:=OS.get_cmdline_user_args()
+	play_only=args.has("--play-only")
+	if play_only:args.remove_at(args.find("--play-only"))
 	if args.size()<2:return err("Pass stock folder and job names")
 	folder=args[0]
 	app=GAME.instantiate()

@@ -50,7 +50,7 @@ for i, (key,job,build) in enumerate(DATA):
     fill(32,22,W-64,2,gold)
     text(32,83,'%02d   %s'%(i+1,name.upper()),58,paper,'Heavy')
     text(right,63,'MAIN 06    /    DEADWATER PASS      +      '+job.upper(),25,gold,'Heavy')
-    text(right+908,63,'DUSTLINE     /     07',23,dim,'Heavy')
+    text(right+908,63,'DUSTLINE     /     08',23,dim,'Heavy')
     text(32,131,'ORIGINAL PAINT STUDY',22,dim,'Heavy')
     text(right,131,'GODOT      /      ROAD INSPECTION     +     35°',22,dim,'Heavy')
     x=561*(i%2)
@@ -64,15 +64,15 @@ for i, (key,job,build) in enumerate(DATA):
     page.restoreState()
     text(left,556,'PLAY     /     165%     +     1920 × 1080     /     ACTUAL PIXELS',22,dim,'Heavy',w)
     px=32+(w-400)//2
-    fill(left,580,w,224,'#22383a')
+    fill(left,570,w,264,'#22383a')
     checks=[]
-    for k,xx,yy,width,height in [('detail',right,151,1120,758),('play',px,580,400,224)]:
+    for k,xx,yy,width,height in [('detail',right,151,1120,758),('play',px,570,400,264)]:
         source=stock/f'{key}-{k}.png'
         assert Image.open(source).size==(width,height)
         page.drawImage(str(source),xx,H-yy-height,width,height)
         checks.append((xx,yy,width,height,source))
-    text(32,854,'ONE VEHICLE ON THE EASTERN CUT',23,gold,'Heavy')
-    text(32,887,'High preset   /   staged model   /   live road and light',23,paper,'Book',w)
+    text(32,869,'ONE VEHICLE ON THE EASTERN CUT',23,gold,'Heavy')
+    text(32,901,'High preset   /   staged model   /   live road and light',23,paper,'Book',w)
     fill(32,931,W-64,1,'#68807d')
     text(32,963,'BUILD',22,gold,'Heavy')
     text(32,992,'RULE',22,gold,'Heavy')
