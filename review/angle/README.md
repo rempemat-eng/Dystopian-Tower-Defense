@@ -37,3 +37,40 @@ Each row uses the offline study on the left, the live 300% camera at 3840 × 216
 [Earlier camera](../v1.3/rc/ExchangePlay.png) · [Full rail yard at Fit](ExchangeFit.png)
 
 ![No free track on the Exchange](ExchangePlay.png)
+
+## All ten crews at the new pitch
+
+Each plate includes the issue model and both first-choice branches at their final level.
+
+| Crew | Prior study | Current comparison |
+|---|---|---|
+| Ratchet | [Before](../v1.3/rc/Crew01.png) | [After](Crew01.png) |
+| Pitch pot | [Before](../v1.3/rc/Crew02.png) | [After](Crew02.png) |
+| Stovepipe | [Before](../v1.3/rc/Crew03.png) | [After](Crew03.png) |
+| Long sight | [Before](../v1.3/rc/Crew04.png) | [After](Crew04.png) |
+| Bottle rack | [Before](../v1.3/rc/Crew05.png) | [After](Crew05.png) |
+| Cloudburst | [Before](../v1.3/rc/Crew06.png) | [After](Crew06.png) |
+| Road comb | [Before](../v1.3/rc/Crew07.png) | [After](Crew07.png) |
+| Tow hook | [Before](../v1.3/rc/Crew08.png) | [After](Crew08.png) |
+| Standpipe | [Before](../v1.3/rc/Crew09.png) | [After](Crew09.png) |
+| Night watch | [Before](../v1.3/rc/Crew10.png) | [After](Crew10.png) |
+
+All 60 game crops matched their native sources. The 30 reference images and all pixels outside the replacement crops matched the earlier plates exactly. Unchanged captions retain the wording of the visual study.
+
+**Where the change shows.** For each close frame we measured the middle 220 × 220 pixels and took the difference between the 90th and 10th percentile of 8-bit luma (.2126 R + .7152 G + .0722 B). The median span across 30 samples rose from 59 to 96. The median dark end fell from 64 to 32 while the light end went from 125 to 121. All thirty spans increased. The same check on a central 60 × 60 patch at Play rose from 58 to 92. Perspective and the mix of road, deck and bodywork in those patches changed. These numbers describe the frames, not perceived quality.
+
+**Limits.** The concept column still has a wider tonal range, with a median span of 140 over its central 360 × 360. Soft offline shadows and hand-staged highlights have no exact real-time equivalent here. Pitch pot’s tank cap catches more red than I would like. The low Long sight refit is easiest to distinguish by its fittings when zoomed in. The 35° view gives back the sides of the machinery, at the cost of less space between roads in the depth direction.
+
+## Ledger and crew controls
+
+[Settings after transfer, before](fixes/SettingsBefore.png) · [After, with retained plates](fixes/SettingsAfter.png)
+
+The workshop, register and Settings shared a bounded mesh cache. Filling it could release a plate while the canvas still referenced it. The canvas now holds its own references through the frame. The focused rendered sequence passed 170 checks, including deliberate cache turnover. A separate headless review measured 3,400 labels on 25 screens at 90%, 100% and 115% and passed 953 checks. The contact sheet below is reduced for comparison. The Settings links above are original pixels.
+
+![Ledger layout at the three scales](Ledger.png)
+
+The Crew van strip opens Pause like the P key. It used to accept clicks through the strip onto the road. A failed checkpoint write also used to leave the pending Continue and Overtime record in memory. A later Settings write could commit them. Both now revert together on failure.
+
+### Timing
+
+A purchase now settles the counter immediately, including halfway through an incoming credit. Income still ticks up. A lost unit of water leaves a short half-height impression on the empty part of the gauge. Deliberate water expenditure leaves no such mark. Build, upgrade, sale, salvage, theft, crush, drop and leak messages have 750 ms of presentation time at either speed. Combat traces remain tied to simulation time. Upgrade and repair no longer play a button click over the dedicated mechanical cue.
