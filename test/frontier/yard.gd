@@ -95,6 +95,9 @@ var muted:=false
 var guide:=false
 var hud_visible:=true
 var grid:=PackedStringArray()
+# Supplied only by the linked eight-stop trial, never by a standalone yard.
+var line_home:=Callable()
+var line_result:=Callable()
 var back:=false
 var fittings=preload("res://test/frontier/return/works.gd").new()
 var contract:=0
@@ -273,7 +276,9 @@ func tick(dt:float):
 			receipt=earned()-gross
 			announcement=1.95
 			sound("clear")
-		else:sound(g.phase)
+		else:
+			sound(g.phase)
+			if line_result.is_valid():line_result.call(g)
 
 func sound(cue:String):
 	if audio:audio.play(cue)
@@ -354,6 +359,9 @@ func _cancel():
 	selected=-1
 
 func key(code:int):
+	if code==KEY_B and not guide and line_home.is_valid() and (hold or g.phase in ["won","lost"]):
+		line_home.call()
+		return
 	if code==KEY_M:
 		muted=not muted
 		if audio:audio.mute(muted)
@@ -710,3 +718,5 @@ func panel():
 		label(353,405,"Hits and marks    +%d      ·      Clear bonuses    +%d"%[g.ledger.bounty+g.ledger.tags,g.ledger.waves],20,Paper)
 		button(Rect2(353,445,280,46),KEY_H,"H   Local orders",Jade)
 	button(Rect2(646,445,276,46),KEY_ENTER,"Enter   Restart shift",Ochre)
+	if line_home.is_valid():
+		button(Rect2(470,546,340,42),KEY_B,"B   Leave shift for the regional line" if hold else "B   Back to the line",Jade)

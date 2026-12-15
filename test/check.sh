@@ -138,6 +138,7 @@ run_godot --quit-after 90
 echo 'Startup passed'
 if [[ "${INLAND:-0}" == 1 ]]; then
     run_suite test/frontier/desk_test.gd
+    run_suite test/frontier/line/route_test.gd
     run_suite test/frontier/contracts_test.gd
     run_suite test/frontier/canal/yard_clearance_test.gd
     run_suite test/frontier/dock/check.gd
