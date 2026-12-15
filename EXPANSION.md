@@ -62,17 +62,21 @@ The [Pass register](src/maps/deadwater.gd) gives free road speed in m/s, base HP
 
 ### Regional kit
 
-Carry the driving position, wheelbase and working gesture across regions. A kit changes the silhouette and the job the vehicle appears to be doing. Preserve its speed, targeting and draw unless the forecast explicitly introduces a new rule. Adapt only jobs with a real reason to visit the stop.
+Only **Runner, Picker and Bowser** travel to every region. Keep their wheelbase, crew position and working gesture as cargo changes. A dash means the job stays home. These assignments apply to future contracts. Preserve all dispatches already in the game, including the original water duty at the Works.
 
-| Core job | Desert | Coast | Snow | City |
+| Job | Desert | Coast | Snow | City |
 |---|---|---|---|---|
 | Runner | Scout with a wash can | Dock messenger with a dry bag | Chain courier with bar mitts | Dispatch rider with clinic keys |
-| Breaker | Coupe with a rail buffer | Quay tractor with a rubber face | Yard tractor with a sprung plough | Tram depot pusher with a short buffer |
 | Picker | High salvage lookout | Sling over a stern roller | Heated winch housing | Low boom under tram wires |
-| Auger | Covered mine gallery | Culvert inspection rig | Tracked drift cutter | Utility tunnel crew |
 | Bowser | Water tank and shade deck | Bonded fuel drum rack | Insulated oil tank | Refrigerated case body |
-| Road boss | Black coupe and flag | Harbourmaster’s saloon | Closed foreman’s car | Wholesale inspector’s car |
-| Last Draw | Twin water trailers | Trial twin fuel bowsers on the apron | Trial insulated tanks on a cleared road | Keep it outside the tight city courts |
+| Breaker | Coupe with a rail buffer | — | — | — |
+| Auger | Covered mine gallery | — | Tracked drift cutter | — |
+| Road boss | Black coupe and flag | — | — | — |
+| Last Draw | The long siphon only | — | — | — |
+| Local specialists | Breaker and Road boss | Tender and sling carrier | Service van | Meter reader |
+| Regional final machine | Last Draw | Floating workshop | Travelling boiler | Register lorry |
+
+The desert trials give the Breaker and Road boss their own dispatches. A dock sling needs a lift, a service van needs a fouled return and a meter reader needs a loading bay. Keep those jobs with the infrastructure that makes them useful. Retain each existing stop’s final machine.
 
 ## Route book
 
