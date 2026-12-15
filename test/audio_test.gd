@@ -3,7 +3,7 @@ extends SceneTree
 const Audio = preload("res://src/audio.gd")
 const CUES := [
 	"strip", "theft", "winch", "watch", "select", "build", "spill", "repeater",
-	"pitch", "standpipe", "sight", "flak", "rack", "impact", "mortar", "kill", "error", "start", "leak", "salvage", "clear", "won",
+	"pitch", "standpipe", "sight", "flak", "rack", "impact", "mortar", "kill", "wreck", "error", "start", "leak", "salvage", "clear", "won",
 	"lost", "menu", "upgrade", "sell", "hook", "tow", "drop", "crush", "jam",
 	"shunt", "warning", "rush", "plate", "aim_fan", "scour", "comb", "rebuild", "returned", "crane", "repair", "pump", "tide",
 ]

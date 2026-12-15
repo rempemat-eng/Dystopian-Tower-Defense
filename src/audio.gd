@@ -22,20 +22,28 @@ const RATE := 18000
 const COOLDOWN_MS := {
 	"watch": 270, "winch": 195, "repeater": 85, "mortar": 185, "impact": 185,
 	"pitch": 240, "standpipe": 220, "flak": 155, "sight": 148, "rack": 149,
-	"kill": 125, "leak": 260, "salvage": 105, "select": 60, "error": 160,
+	"kill": 160, "wreck": 370, "leak": 430, "salvage": 105, "select": 60, "error": 160,
 	"theft": 270, "strip": 125,
 	"jam": 2850, "shunt": 810, "plate": 145, "crush": 215,
 	"tow": 140, "drop": 115, "rush": 740, "aim_fan": 80, "scour": 1150,
 	"comb": 148, "returned": 320, "crane": 880, "repair": 630, "pump": 1130, "tide": 1600,
 }
 const COMBAT := ["repeater", "mortar", "watch", "winch", "kill", "comb",
-	"pitch", "standpipe", "flak", "sight", "rack", "impact"]
+	"pitch", "standpipe", "flak", "sight", "rack", "impact", "wreck"]
 const ROAD := ["jam", "shunt", "plate", "crush", "strip", "tow", "drop", "rush", "scour", "returned"]
+const DISPATCH := ["start", "clear", "won", "lost", "menu"]
+const REPORTS := ["repeater", "sight", "flak", "watch"]
 
 var _clips: Dictionary[String, AudioStreamWAV] = {}
 # A second take on the same cue keeps the rotary train on Ratchet's cooldown.
 var _rotary: AudioStreamWAV
 var _players: Array[AudioStreamPlayer] = []
+# The depot itself is audible under a traffic warning. Its siren, like
+# every other horn, must wait for the foreground to be free.
+var _gate := AudioStreamPlayer.new()
+var _dispatch: AudioStreamPlayer
+var _combat_streams := {}
+var _effects_db := 0.
 var _alerts: Dictionary[String, AudioStreamPlayer] = {}
 # Only one warning can occupy the listener's foreground. The gap is
 # measured in real seconds, including when the convoy runs at 2x.
@@ -69,6 +77,7 @@ func _ready() -> void:
 		var player := AudioStreamPlayer.new()
 		add_child(player)
 		_players.append(player)
+	add_child(_gate)
 	# Reserve a voice for each telegraph even in a dense blast sequence.
 	for cue in ["warning", "hook", "rebuild"]:
 		var alert := AudioStreamPlayer.new()
@@ -99,17 +108,27 @@ func _ready() -> void:
 	_coast_cues()
 	_crew_cues()
 	_rng.state = pitch_state
+	for cue in COMBAT:
+		_combat_streams[_clips[cue]] = true
+	_combat_streams[_rotary] = true
 
 
 func set_levels(music: int, effects: int) -> void:
 	_music_level = clampi(music, 0, 100)
 	_effects_level = clampi(effects, 0, 100)
-	var db := -9.0 + linear_to_db(maxf(0.00001, _effects_level / 100.0))
-	for player in _players:
-		player.volume_db = db
+	_effects_db = -9.0 + linear_to_db(maxf(0.00001, _effects_level / 100.0))
+	_gate.volume_db = _effects_db
+	_balance()
 	for alert in _alerts.values():
-		alert.volume_db = db
+		alert.volume_db = _effects_db
 	_apply_levels()
+
+
+func _balance() -> void:
+	# Lower only the combat bed. Upgrade, salvage and tool feedback stay
+	# at the player's chosen level throughout an urgent winch or warning.
+	for player in _players:
+		player.volume_db = _effects_db - (5. if _active != "" and _combat_streams.has(player.stream) else 0.)
 
 
 func mute(muted: bool) -> void:
@@ -120,6 +139,8 @@ func mute(muted: bool) -> void:
 func _apply_levels() -> void:
 	if _muted or _effects_level == 0:
 		reset_traffic()
+		_gate.stop()
+		_next.erase("volley")
 		for player in _players:
 			player.stop()
 	_music.stream_paused = _muted or _music_level == 0
@@ -213,7 +234,8 @@ func reset_traffic() -> void:
 	_quiet_horns()
 	if _active != "":
 		_alerts[_active].stop()
-	_active = ""
+		_active = ""
+		_balance()
 	_owner = -1
 	_rest = 0.
 
@@ -256,6 +278,7 @@ func _follow(cue: String, owner: int, elapsed: float, speed: float) -> void:
 	if _active != "" and (_active != cue or _owner != owner):
 		_alerts[_active].stop()
 		_active = ""
+		_balance()
 		_owner = -1
 		_rest = ALERT_GAP
 	if cue == "":
@@ -272,6 +295,19 @@ func _follow(cue: String, owner: int, elapsed: float, speed: float) -> void:
 		player.play(maxf(elapsed, 0.))
 		_active = cue
 		_owner = owner
+		_balance()
+
+
+## One pass over the same event batch the renderer sees. Secondary arcs and
+## ricochets share their source's report, even at double speed.
+func event(e: Dictionary) -> void:
+	match e.kind:
+		"shot":
+			if not e.get("jump", false):
+				play(e.type, e.get("branch", -1))
+		"wash": play("standpipe")
+		"kill": play("wreck" if e.get("leave_wreck", false) else "kill")
+		_: play(e.kind)
 
 
 func play(cue: String, branch := -1) -> void:
@@ -281,18 +317,43 @@ func play(cue: String, branch := -1) -> void:
 	if cue in _alerts:
 		# sync_traffic chooses the highest-priority action after movement.
 		return
+	if cue == "leak":
+		# Several vehicles can arrive during one double-speed tick.
+		if _gate.playing:
+			return
+		_gate.play()
 	if cue in HORNS and (_active != "" or _rest > 0. or _horn_wait > 0.):
 		return
-	# Repeated impacts and road noise cannot take all the player feedback slots.
+	# One short report per near-simultaneous volley. Landings and wrecks
+	# retain their own slots even under sustained fire.
+	if cue in REPORTS and now < _next.get("volley", 0):
+		return
+	var signal_change := cue in DISPATCH
+	if signal_change:
+		reset_traffic()
+		if _dispatch:
+			_dispatch.stop()
+			_dispatch = null
+		if cue in ["menu", "start"]:
+			_gate.stop()
 	var battle := cue in COMBAT
 	var limit := 8 if battle else (10 if cue in ROAD else _players.size())
+	if battle and cue not in ["impact", "wreck", "kill"]:
+		limit = 5
 	for i in limit:
 		var player := _players[i]
-		if not player.playing:
+		if not player.playing or (signal_change and i == limit - 1):
+			if player == _dispatch:
+				_dispatch = null
+			if signal_change:
+				_dispatch = player
 			_next[cue] = now + COOLDOWN_MS.get(cue, 50)
+			if cue in REPORTS:
+				_next.volley = now + 42
 			if cue in HORNS:
 				_horn_wait = _clips[cue].get_length() + ALERT_GAP
 			player.stream = _rotary if cue == "repeater" and branch == 0 else _clips[cue]
+			player.volume_db = _effects_db - (5. if battle and _active != "" else 0.)
 			player.pitch_scale = _rng.randf_range(0.92, 1.07) if battle else 1.0
 			player.play()
 			return
@@ -366,14 +427,18 @@ func _road() -> void:
 	# Ratchet. The case skips off the base 104 ms after the flash.
 	for rotary in [false, true]:
 		_air(0, 4180, .036, .25)
-		_knock(0, 139 if rotary else 174, .126, .193 if rotary else .126)
+		_knock(0, 139 if rotary else 174, .126, .22 if rotary else .16)
+		_tone(.002, 132, 74, .121, .114)
 		_air(.012, 1160, .117, .208 if rotary else .162)
+		# A short answer off the vehicle body and a quieter return stroke.
+		_knock(.029, 368, .062, .072)
 		if rotary:
 			# A coarse clutch catches and spins down between bursts.
 			for i in 4:
 				_knock(.035 + .014 * i + .002 * i * i, 366, .042, .133 - .015 * i)
 		else:
-			_plate(.039, 517, .078, .084)
+			_plate(.039, 517, .078, .098)
+			_tick(.062, 1208, .082)
 		_plate(.104, 1760, .067, .061)
 		if rotary:
 			_rotary = _record()
@@ -384,18 +449,21 @@ func _road() -> void:
 	# during the flight also postpones the second report.
 	_air(0, 1620, .155, .218)
 	_knock(0, 154, .202, .267)
-	_tone(.007, 198, 222, .136, .076)
-	_plate(.064, 314, .12, .108)
+	_tone(.006, 106, 68, .189, .151)
+	_air(.036, 680, .142, .154)
+	_plate(.13, 314, .105, .139)
+	_tick(.164, 606, .132)
 	_finish("mortar")
 
 	_air(0, 3570, .127, .341)
-	_knock(0, 91, .44, .254)
+	_knock(0, 91, .44, .235)
 	_tone(.004, 88, 46, .384, .195)
 	_plate(.044, 217, .194, .15)
 	_air(.071, 845, .34, .251)
 	_knock(.116, 174, .186, .094)
-	for at in [.134, .173, .236, .259]:
-		_air(at, 2310, .055, .083)
+	# A piece of rim bounces faster as it settles. The small gravel lands
+	# between those rebounds, after the low body of the impact.
+	_fragments(.135, .119)
 	_finish("impact")
 
 	# Winch. Teeth accelerate, the line takes load and the brake catches.
@@ -415,25 +483,54 @@ func _road() -> void:
 	_knock(.095, 723, .086, .061)
 	_finish("watch")
 
-	# Engine mounts tear. A door lands on its hinges, then glass scatters.
-	_air(0, 3100, .148, .312)
-	_knock(0, 115, .321, .199)
-	_air(.039, 581, .298, .178)
-	_plate(.074, 347, .21, .123)
-	_knock(.081, 168, .213, .081)
-	for at in [.123, .136, .178, .214, .289]:
-		_tick(at, _rng.randf_range(1300, 2590), .155 - .38 * at)
+	# Give the last hit its own attack before the door and tyres land.
+	_air(.024, 3100, .116, .287)
+	_knock(.026, 123, .319, .201)
+	_air(.051, 581, .234, .264)
+	_plate(.099, 347, .204, .135)
+	_knock(.104, 168, .201, .113)
+	_fragments(.137, .071)
 	_finish("kill")
 
-	# Falling water pressure and a distant siren.
-	_air(0, 1370, .52, .31)
-	_horn(.021, 227, 127, .361, .205)
+	# The hollow tank and its loose retaining chain identify a wreck that
+	# remains on the road. Other kills never sound the salvage cue.
+	_knock(.022, 83, .406, .223)
+	_air(.033, 817, .38, .294)
+	_plate(.085, 132, .51, .234)
+	_knock(.097, 169, .294, .198)
+	_tone(.089, 66, 52, .571, .157)
+	_plate(.216, 784, .201, .151)
+	_plate(.278, 651, .257, .139)
+	_tick(.336, 1493, .13)
+	_tick(.372, 1077, .094)
+	_finish("wreck")
+
+	# The gate valve slams and a pressure pulse returns up the pipe.
+	# This short mechanical layer has a dedicated voice even at 2x.
+	_plate(0., 245, .204, .165)
+	_knock(.007, 105, .432, .264)
+	_tone(.012, 127, 51, .397, .193)
+	_air(.044, 1190, .53, .315)
+	_knock(.119, 137, .254, .191)
+	_plate(.125, 214, .324, .111)
+	_gate.stream = _record()
+
+	# A distant descending siren is optional when a hook is in progress.
+	_horn(.097, 264, 164, .363, .167)
 	_finish("leak")
 
 	_tick(0, 474, .28)
 	_tone(.034, 530, 197, .24, .16)
 	_plate(.138, 140, .28, .21)
 	_finish("theft")
+
+
+func _fragments(at: float, level: float) -> void:
+	for gap in [0., .152, .253, .317]:
+		_plate(at + gap, 522., .126, level)
+		_knock(at + gap + .004, 281, .087, level * .64)
+		_tick(at + gap + .032, _rng.randf_range(1430, 2510), level * .76)
+		level *= .61
 
 
 func _crew_cues() -> void:
@@ -446,20 +543,22 @@ func _crew_cues() -> void:
 	_finish("comb")
 
 	# Sight. A short report, its reflection and the returned slide.
-	_knock(0, 182, .074, .201)
+	_knock(0, 182, .094, .217)
 	_air(0, 4620, .041, .284)
-	_plate(.011, 418, .058, .13)
+	_plate(.024, 418, .072, .151)
+	_tone(.002, 157, 94, .159, .131)
 	_air(.068, 1180, .138, .155)
-	_tick(.177, 951, .1)
-	_knock(.214, 305, .057, .109)
+	_tick(.164, 951, .135)
+	_knock(.221, 305, .064, .128)
+	_plate(.232, 628, .103, .115)
 	_finish("sight")
 
 	# Pitch. An uneven, low billow follows the pilot catching.
 	_tick(0, 482, .134)
 	_air(.008, 3280, .041, .139)
-	_knock(.022, 102, .178, .119)
+	_knock(.022, 102, .178, .164)
 	for at in [.025, .06, .112, .16, .219]:
-		_air(at, 556 + 1280*at, .19, .216 - .307*at)
+		_air(at, 556 + 1280*at, .19, .267 - .354*at)
 	_finish("pitch")
 
 	# Foam carries a much higher, longer spray than the burner. End on
@@ -478,6 +577,8 @@ func _crew_cues() -> void:
 		_air(at, 2210, .112, .228)
 		_knock(at, 218, .114, .193)
 		_plate(at + .041, 712, .085, .079)
+	_tick(.187, 1030, .141)
+	_knock(.222, 316, .097, .108)
 	_finish("flak")
 
 	# Rack. Brief hiss over a hollow, descending metallic note.
@@ -486,6 +587,8 @@ func _crew_cues() -> void:
 	_tone(.02, 326, 164, .161, .092)
 	_knock(.089, 96, .201, .195)
 	_plate(.163, 237, .129, .093)
+	_tick(.245, 736, .13)
+	_knock(.289, 167, .143, .131)
 	_finish("rack")
 
 
@@ -552,26 +655,36 @@ func _traffic() -> void:
 	_horn(.336, 119, 201, .58, .101)
 	_finish("rush")
 
-	_knock(0, 176, .165, .107)
-	_plate(0, 471, .307, .149)
-	_plate(.033, 556, .184, .104)
-	_tick(.128, 710, .109)
+	# Armour takes the hit but does not break. A high ringing rebound
+	# contrasts with the falling pitch and low slam of a disabled vehicle.
+	_knock(.022, 176, .165, .137)
+	_plate(.023, 471, .307, .194)
+	_plate(.056, 556, .184, .131)
+	_tick(.151, 710, .109)
 	_finish("plate")
 
 
+func _station_bell(at: float, hz: float, level: float) -> void:
+	_plate(at, hz, .42, level * .71)
+	_tone(at + .008, hz * .5, hz * .5, .84, level)
+	_tone(at + .003, hz * 2.05, hz * 2.05, .39, level * .31)
+
+
 func _signals() -> void:
-	# A pair of freight horns, with the low rank coming in a fraction late.
-	_air(0, 1240, .23, .29)
-	_horn(.03, 148, 145, .29, .19)
-	_horn(.064, 111, 109, .24, .16)
-	_horn(.401, 147, 143, .59, .188)
-	_horn(.44, 110, 107, .62, .175)
+	# The station bell drops a fourth on dispatch as the barrier unlocks.
+	# Keep the road horns exclusive to hazards and the boss telegraph.
+	_knock(0., 148, .19, .174)
+	_tick(.044, 675, .136)
+	_air(.061, 1240, .371, .306)
+	_station_bell(.071, 588., .239)
+	_station_bell(.248, 440., .282)
+	_knock(.319, 109, .336, .193)
 	_finish("start")
 
-	_tick(0, 508, .28)
-	_plate(.084, 293, .61, .21)
-	_plate(.105, 442, .55, .165)
-	_plate(.286, 883, .45, .092)
+	# The answer rises, leaving space for a final wreck or gate slam.
+	_tick(.164, 508, .18)
+	_station_bell(.216, 440., .228)
+	_station_bell(.423, 588., .244)
 	_finish("clear")
 
 	_tone(0, 139, 58, .44, .44)
@@ -583,11 +696,15 @@ func _signals() -> void:
 	_plate(.587, 556, 1.06, .17)
 	_finish("won")
 
-	_plate(0, 163, .56, .21)
-	_horn(.033, 111, 52, 1.14, .241)
-	_horn(.116, 165, 83, .95, .156)
-	_air(.65, 790, .93, .17)
-	_tick(1.112, 410, .155)
+	# The final debit already supplied the valve slam. Let the pump spin
+	# down into an empty line, then cut out on one lonely contactor.
+	_plate(.148, 163, .56, .194)
+	_horn(.204, 119, 49, 1.04, .193)
+	_horn(.246, 179, 78, .883, .109)
+	_air(.533, 790, .84, .227)
+	_knock(.858, 91, .359, .137)
+	_tick(1.281, 410, .161)
+	_plate(1.308, 271, .276, .095)
 	_finish("lost")
 
 	# Title: a dragged chain, an offbeat double hit and a far-off answer.
