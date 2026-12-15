@@ -1,5 +1,7 @@
 # Main 06   /   Buffer stock
 
+[Third Breaker stance](stance/) · [Running field test](../dry/) · [Coast and snow](../frontier/regions/)
+
 These seven machines are review models. They do not spawn in the campaign. Both columns use the same section of the eastern cut at Deadwater Pass, High, 35°, Play 165%, 1920 × 1080. Each Play image is a 400 × 264 crop. Open an image at original size to judge it. The rough road here is the control for the [road edge inspection](../roads/).
 
 ## Breaker   /   First into a queue

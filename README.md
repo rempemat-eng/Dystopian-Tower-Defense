@@ -14,6 +14,12 @@ Choose **Begin at Deadwater**, place Stovepipe at the marked crossing and press 
 
 **Fuel berth** unlocks after a water victory at Low Tide Works. Select the Works on the route and use the switch under its sign. Raiders take fuel there. The Spillway and Standpipe spend it to pump seawater. Your original water record, workshop and ending are safe. This return has its own best result in each difficulty. Older saves resume on water.
 
+## Optional trials
+
+**Settings → Dry Road Trial** adds **The Dry Road** to the title screen. It starts off. Pick five crews and keep water in the Pass depot for ten waves. **H** or **L** opens the trial counter book. Leaving ends the trial. Continue, both saved rosters and campaign records stay with your original shift. [Pictures and controls](review/dry/) · [18 measured runs](review/dry/Balance.md)
+
+The source project also contains two [standalone desert pilots](review/frontier/). Each has five dispatches and its own sixth crew. They stay outside the Mac app, campaign and saves.
+
 ## Campaign
 
 Play any stop on **Relief**, **Standard** or **Drought**. Under **Crews**, fill five slots on the first two stops or six on the last two. You always start with one Ratchet at the gate. At the Pass, six local crews compete for five slots. Sign out Cloudburst to cover both flight paths even if you sell the gate post. To bring a later crew back to an earlier stop, clear both stops.

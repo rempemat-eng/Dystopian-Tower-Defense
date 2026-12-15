@@ -1,6 +1,6 @@
 # Main 06 · The return draw
 
-**In the game today.** The original four water stops keep their roads, bosses, records, Overtime, Day and Night rosters, Crew van and harbour ending. A water clear at Low Tide Works also opens the [fuel berth](review/receiving/README.md) at that same stop. The [seven Dry Road prototypes](review/convoy/README.md) still await approval. New stops, oil and medicine remain proposals.
+**In the game today.** The original four water stops keep their roads, bosses, records, Overtime, Day and Night rosters, Crew van and harbour ending. A water clear at Low Tide Works also opens the [fuel berth](review/receiving/README.md) at that same stop. [The Dry Road](review/dry/) is a separate ten-wave trial, off by default. The [canal and mill](review/frontier/) are standalone five-wave experiments. The new fleet awaits approval for campaign use. The oil and medicine contracts remain proposals.
 
 ## Who owns the next load?
 
@@ -21,7 +21,7 @@ The planned route has **six desert stops, two coastal stops, one in snow and one
 | Snow · Heating oil | Deliver the last boiler charge before the night freeze. | The sight glass empties. Windows go dark one building at a time. | Pipe crews wrap the return line and fit steam traps. Drivers carry chains, insulated hoses and shuttered radiators. Show dirty thaw channels in the cinders. |
 | City · Medicine | Leave at least one sealed case for the first clinic round. | The cold room empties by shelf. The porter folds the route cards for missed rounds. | Storekeepers use the signal bell and hand trucks. Couriers drive narrow vans under tram wires and through loading courts. Number each clinic bay. |
 
-An arrival diverts the listed quantity. Zero ends the contract. **Opening stock + receipts − arrivals − emergency calls = remaining stock.** The ledger names the unit, destination, driver and actual quantity lost. Keep scrap as the purchase currency. From wave seven, J pays to recover one ration, drum, boiler charge or case from the reserve yard under the existing repair limits. Tie each visible gate change to the same count and reverse it on recovery. A light going out has no hidden combat penalty. The fuel watch has its own per-mode stars and records. A second shift on the same road earns no extra workshop currency. Version 9 reads earlier Works checkpoints as water and rejects conflicting units. The return uses the existing vehicles and difficulty rules. A new convoy skin still requires fleet approval.
+An arrival diverts the listed quantity. Zero ends the contract. **Opening stock + receipts − arrivals − emergency calls = remaining stock.** The ledger names the unit, destination, driver and actual quantity lost. Keep scrap as the purchase currency. From wave seven, J pays to recover one ration, drum, boiler charge or case from the reserve yard under the existing repair limits. Tie each visible gate change to the same count and reverse it on recovery. A light going out has no hidden combat penalty. The fuel watch has its own per-mode stars and records. A second shift on the same road earns no extra workshop currency. Version 10 keeps the Works contract choice, reads earlier checkpoints as water and moves old Pass posts off the Glider threshold on restore. The return uses the existing vehicles and difficulty rules. A new convoy skin still requires fleet approval.
 
 The Spillway and Standpipe always move water. In the desert they draw on the cistern. At the docks and boiler house, starting the auxiliary pump costs a fuel allotment. In town, an emergency call diverts the porter and a scheduled case goes to the district store instead of the clinic. Show the cost before committing. Keep free calls, fitting costs, cooldowns and the last-unit safeguard. No second life bar. Keep the same unit on the route, HUD, lessons, receipts, results and guide. Key saves by stop and contract. A legacy Works ticket always restores water.
 
@@ -39,11 +39,13 @@ The [Pass register](src/maps/deadwater.gd) gives free road speed in m/s, base HP
 | Road boss · trial | 3.45 · 128 · 4 | Black coachwork, ivory roof stripe and red pennant. A raised flag gives the following escort one shoulder pass. | A defence waiting at a blocked gate. | Pick off the car during the flag call or intercept the escort with Standpipe. | None. The order expires with the car. |
 | Last Draw · trial | 2.05 · 340 cab + 145 per tank · 4 + 8 per attached tank | A high lookout and two separately pivoted tanks. The rear coupling lifts first under load. | A defence that can stop light traffic but has no time for three heavy targets. | Focus the cab with Bottle rack and Long sight or shed a tank early and reclaim the draw. | Each dropped tank leaves one recoverable 18-scrap wreck. The cab pays once. |
 
-**Breaker.** Start with the Buggy’s chassis budget. Replace its first-jam brake action on this variant. After a visible one-second compression, push the next light vehicle up to 1 m into free road. A wet buffer or a stopped Breaker cancels the stroke. Respect spacing, the current lane and any occupied crossing. Never teleport, renew the delay budget or push another Breaker into a second stroke.
+**Breaker.** Once inside Spillway reach, the first eligible queue compresses the rail for one second. The car ahead can gain up to one metre of travel. A wet buffer or a stopped Breaker cancels the stroke. A stopped hook, tow, blocked junction or heavy vehicle cannot be pushed clear by the buffer.
 
-**Road boss.** An elite escort leader can travel in a regular wave. At the first marked shoulder before a queue, raise the pennant for 2 s. One following light escort pulls out if its lane is clear. Lower the flag at the next merge. Stop the car before departure to keep both in line. An escort already out must rejoin through a legal gap. No speed or armour bonus.
+**Road boss.** At a jam on one of three wide shoulder stretches the flag goes up for two seconds. Only the following Breaker gets the call. Wet or stop the flag car before departure to keep both in line. An escort already out must find a legal gap to rejoin.
 
-**Last Draw.** Trial this final machine on The long siphon. Follow the cab’s actual wheel path through both pivots. Offer the exposed rear tank first. A broken coupling frees one tank. The possible loss falls from 20 to 12, then 4. Stopping the cab drops any attached tanks at their own axles. Charge arrivals once when the cab reaches the gate. Pause or restore mid-turn without duplicating salvage. Route the train only over roads where both trailers can turn and a crew can reach a detached tank. Show the two tank marks on the existing inspection strip.
+**Last Draw.** The Pass proving shift borrows this last machine from the planned Long siphon contract. Either cut the exposed rear load or bring the cab down and let both tanks fall. The possible loss drops from 20 to 12 to 4. Only the cab counts at the depot. Each dropped tank enters the same salvage, crush and theft system as a Bowser wreck. A win returns any loose tank to the yard. Trial saves are disabled.
+
+The [three-mode runs](review/dry/Balance.md) cover four active shopping plans and two buying-only controls per mode. Keep the live waves unchanged while the Glass order still fares better on Drought than Standard.
 
 ### Every seat earns its place
 
@@ -61,6 +63,8 @@ The [Pass register](src/maps/deadwater.gd) gives free road speed in m/s, base HP
 | Standpipe | Push riders back when there is room in the lane. | A surge spends reserve. A full queue leaves no room to move. |
 
 ### Regional kit
+
+[Coastal and winter plates](review/frontier/regions/) show the Runner, Bowser and Picker in both climates. All six are inspection models. Keep their existing job and draw when fitting the regional cargo. Before release, sweep the new widths through each gate and check moving queues.
 
 Only **Runner, Picker and Bowser** travel to every region. Keep their wheelbase, crew position and working gesture as cargo changes. A dash means the job stays home. These assignments apply to future contracts. Preserve all dispatches already in the game, including the original water duty at the Works.
 
@@ -80,7 +84,7 @@ The desert trials give the Breaker and Road boss their own dispatches. A dock sl
 
 ## Route book
 
-Build in the order below. The player can take the canal and mill branch or the upland branch first after the thaw. First draw opens when both report ready. The two coastal duties share one stop. Local bosses stay on their own roads.
+Campaign release order stays as shown below. The two desert pilots at 05 and 06 can be tried early from the source tree. The player can take the canal and mill branch or the upland branch first after the thaw. First draw opens when both report ready. The two coastal duties share one stop. Local bosses stay on their own roads.
 
 | Stage and stop | Road and decision | Board job and final machine |
 |---|---|---|
@@ -90,8 +94,8 @@ Build in the order below. The player can take the canal and mill branch or the u
 | Live · Low Tide Works | Rising water takes one shoulder after another. Choose a bank to pump dry. | Tender and Gate tug. |
 | 03 · Dry Dock 12 · Coast | Oxblood drums and tarred boards under the high-water stain. Hold one freight cage and choose when it meets the upper road at the transfer pump. | A sling carrier keeps its load intact on descent. The floating workshop rides a wheeled cradle down in two stages. |
 | 04 · The thaw line · Snow | A cinder bank above short pipe spurs. Send condensate to one of two ponds to keep a sight line open. | A service van clears a fouled return. The travelling boiler thaws a second passage before the last gate. |
-| 05 · Ropewalk · Desert | The old canal is dry. The towpath runs below the locks. Turn the capstan to drag a wreck uphill or hold the crossing trolley. | A chain tractor brings two carts down the bed. The lock dredger drags loose loads into the capstan line. |
-| 06 · Rag mill · Desert | A paper mill survives on reclaimed brine at the edge of a salt basin. Open one row of drying shutters to cover the fast outer court or the double return. | A covered dray hides in the shed. A breakdown van patches a hauler. The felt press turns a fresh screen towards the windows. |
+| 05 · [Ropewalk pilot](review/frontier/canal/) · Desert | The old canal is dry. The towpath runs below the locks. Turn the capstan to drag a wreck uphill or hold the crossing trolley. | A chain tractor brings two carts down the bed. The lock dredger drags loose loads into the capstan line. |
+| 06 · [Rag mill pilot](review/frontier/mill/) · Desert | A paper mill survives on reclaimed brine at the edge of a salt basin. Open one row of drying shutters to cover the fast outer court or the double return. | A covered dray hides in the shed. A breakdown van patches a hauler. The felt press turns a fresh screen towards the windows. |
 | 07 · The long siphon · Desert | Brake road and flume road meet above a dry escarpment. Bleed pressure onto the descent now or keep it for the last pair of tanks. | A Road boss waves a light escort past a jam. Last Draw needs two trailer paths through the hairpin. |
 | 08 · First draw · City | The night market and freight station feed opposite sides of the cold store. Assign one porter to a clinic gate before each dispatch. | A meter reader claims a loading window. The register lorry closes one marked bay until its seal returns. The clinic shutters open as the public tap runs at 05.40. |
 
@@ -105,7 +109,7 @@ Introduce these only after the corresponding stop proves the problem exists. Eac
 |---|---|---|---|
 | Dock · Checkweigher | A deck scale tags loaded cabs as they cross. Delay a release or cash the weight ticket. | **Tare** excludes empties. **Overweight** keeps the next heavy off the lift until the scale clears. | **Duplicate** follows the load onto a wreck. **Goods received** refunds the ticket only when the wreck reaches a Union crew. |
 | Thaw · Condenser | A roof of cold coils recovers spray. It occupies a good sight line itself. | **Rain barrel** stores a local rinse. **Backwash** clears the next short steam interruption automatically, emptying the barrel. | **Cold return** condenses over a jam. **Drip tray** pays out only on a manual rescue, so a safe bend is a poor investment. |
-| Canal · Line gang | A timber tower and a cable drum separate trailers from the tractor that shields them. | **Slack rope** puts the trailer into the next gap. **Last trolley** keeps it on the near bank for one crossing. | **Twin sheave** handles a second light cart. **Empty return** takes a loose load on the return stroke, clearing the jam. |
+| Canal · Line gang | A timber tower and a cable drum separate trailers from the tractor that shields them. | **Slack rope** slows the tractor and saves the dropped cart from one crush. **Last trolley** keeps it on the near bank for one crossing. | **Twin sheave** handles a second light cart. **Empty return** takes a loose load on the return stroke, clearing the jam. |
 | Mill · Shift bell | Signal the next visible cab to a second crew through the shed windows. | **Day porter** keeps a sighting through the first shutter. **Hand stamp** carries that sighting to one following vehicle. | **Night porter** warns when service crews stop. **Knock off** interrupts one repair, then the bell must reset. |
 
 Start with the ten current crews on each new road. If an existing crew solves the new problem just as well, offer its new attachment as a mutually exclusive fitting instead of adding a duplicate crew. Show the trade in the register before departure. No permanent damage multiplier or extra key for grinding a stage.

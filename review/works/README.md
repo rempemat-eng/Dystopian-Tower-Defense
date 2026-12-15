@@ -1,12 +1,12 @@
 # Low Tide Works · No moorings
 
-**Standard, Lock, wave 8 at 62.8 s.** Six vehicles on the approach, eight on the low road and one on the return span. The replay reached the same game state as the [original inspection](../logic/coast/Frame.json), including crew positions, salvage and traffic. These are native 1920 × 1080 High frames with the HUD hidden. Open either image to inspect it at actual size.
+**Standard, Lock, wave 8 at 62.8 s.** Six vehicles on the approach, eight on the low road and one on the return span. The replay reached the same game state as the [original inspection](https://raw.githubusercontent.com/rempemat-eng/Dystopian-Tower-Defense/48ccd9eaa102517b18a5cdf6884def1276f07b7d/review/logic/coast/Frame.json), including crew positions, salvage and traffic. These are native 1920 × 1080 High frames with the HUD hidden. Open either image to inspect it at actual size.
 
 | View | Before | After |
 |---|---|---|
-| Lower queue · Play | [![Earlier south-west view](../logic/coast/SW-Clear.png)](../logic/coast/SW-Clear.png) | [![New south-west view](SW-Clear.png)](SW-Clear.png) |
-| Crossing · Play | [![Earlier south-east view](../logic/coast/SE-Clear.png)](../logic/coast/SE-Clear.png) | [![New south-east view](SE-Clear.png)](SE-Clear.png) |
-| Fit | [![Earlier overview](../logic/coast/Fit-Clear.png)](../logic/coast/Fit-Clear.png) | [![New overview](Fit-Clear.png)](Fit-Clear.png) |
+| Lower queue · Play | [![Earlier south-west view](https://raw.githubusercontent.com/rempemat-eng/Dystopian-Tower-Defense/48ccd9eaa102517b18a5cdf6884def1276f07b7d/review/logic/coast/SW-Clear.png)](https://raw.githubusercontent.com/rempemat-eng/Dystopian-Tower-Defense/48ccd9eaa102517b18a5cdf6884def1276f07b7d/review/logic/coast/SW-Clear.png) | [![New south-west view](SW-Clear.png)](SW-Clear.png) |
+| Crossing · Play | [![Earlier south-east view](https://raw.githubusercontent.com/rempemat-eng/Dystopian-Tower-Defense/48ccd9eaa102517b18a5cdf6884def1276f07b7d/review/logic/coast/SE-Clear.png)](https://raw.githubusercontent.com/rempemat-eng/Dystopian-Tower-Defense/48ccd9eaa102517b18a5cdf6884def1276f07b7d/review/logic/coast/SE-Clear.png) | [![New south-east view](SE-Clear.png)](SE-Clear.png) |
+| Fit | [![Earlier overview](https://raw.githubusercontent.com/rempemat-eng/Dystopian-Tower-Defense/48ccd9eaa102517b18a5cdf6884def1276f07b7d/review/logic/coast/Fit-Clear.png)](https://raw.githubusercontent.com/rempemat-eng/Dystopian-Tower-Defense/48ccd9eaa102517b18a5cdf6884def1276f07b7d/review/logic/coast/Fit-Clear.png) | [![New overview](Fit-Clear.png)](Fit-Clear.png) |
 
 The sun now catches the visible sides of the cabs. Cool fill reaches the queue under the span. Wet slate gives the tyres a lighter backdrop. Fewer chips and lamps compete with moving traffic. The surge keeps its green colour while the sea and settling tanks pick up the grey sky. The yellow warning signs, tidal banks and dry line still mark the same ground.
 
