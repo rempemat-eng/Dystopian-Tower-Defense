@@ -3,6 +3,7 @@ const Game = preload("res://src/game.gd")
 const Map = preload("res://src/map.gd")
 const Profile=preload("res://src/profile.gd")
 const SCALES:=[90,100,115]
+const Notes=preload("res://src/field_notes.gd")
 var profile_path:=Profile.PATH
 var profile:Profile
 var prefs:Dictionary
@@ -435,7 +436,7 @@ func _process(delta):
 	if playing or tilted or _last_modal!=modal:
 		tutor.queue_redraw()
 		if chosen!="" and modal=="" and on_board(cursor) and (dragging or not wreck_at(cursor)):
-			var pos := game.rules.snap(game.map,Map.ground(cursor-layer.position))
+			var pos := game.rules.snap(game.map,Notes.foot(game,cursor-layer.position))
 			var strip:Dictionary=game.comb_site(pos) if chosen=="comb" else {}
 			rigs.preview(chosen,pos,game.legal_site(pos,chosen),strip)
 		else:
@@ -878,7 +879,7 @@ func click(p:Vector2,placing_only:=false):
 		else: checkpoint()
 		return
 	if chosen!="":
-		var pos := Map.ground(p-layer.position)
+		var pos := Notes.foot(game,p-layer.position)
 		if game.build(pos,chosen):
 			tutor.placed()
 			checkpoint()

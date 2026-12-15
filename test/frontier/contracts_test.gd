@@ -15,15 +15,15 @@ class Regional extends Desk:
 		port.lens.tilt(2,true)
 		port.goto(Vector2(-9.2,-1.7),3.)
 		key(KEY_6)
-		var plate:Vector3=port.rigs.scenery.plates[footing]
-		port.cursor=Map.screen(Map.projected_foot(plate))
+		port.cursor=port.Notes.pad_box(footing).get_center()
+		check(port.Notes.foot(g,port.cursor)==footing,"Screen target and underlying dock footing agree")
 		port.tick(0.)
 		var mark:=port.rigs.stake as Node3D
 		check(mark and port.rigs.green.no_depth_test and
 			Vector2(mark.position.x,mark.position.z)==footing,"The Checkweigher preview clears the raised lift")
 		press(port.cursor)
 		var post:Dictionary=g.tower_at(port.selected)
-		check(post and Vector2(post.x,post.z)==footing,"Buy on the same footing by clicking its raised sign")
+		check(post and Vector2(post.x,post.z)==footing,"Buy on the same footing by clicking its screen target")
 		port.lens.tilt(0,true)
 		restart()
 

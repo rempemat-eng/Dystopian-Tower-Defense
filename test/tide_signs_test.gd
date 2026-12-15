@@ -30,13 +30,13 @@ func _clocks(map:MapDef):
 		var first:int=rules.START+i*rules.INTERVAL
 		rules.ticks=first-181
 		_check(Board.readout(rules,i,false)[0]=="DRY","A distant dry bank stays quiet")
-		_check(Board.readout(rules,i,true)[0]=="RISE 4s","Choosing a pump exposes even distant openings")
+		_check(Board.readout(rules,i,true)[0]=="RISE 4 s","Choosing a pump exposes even distant openings")
 		rules.ticks+=1
-		_check(Board.readout(rules,i,false)==["RISE 3s",Board.WARN],"Warning starts on the same tick as the tide cue")
+		_check(Board.readout(rules,i,false)==["RISE 3 s",Board.WARN],"Warning starts on the same tick as the tide cue")
 		rules.ticks=first
-		_check(Board.readout(rules,i,false)==["WET 16s",Board.WET],"Opening changes the forecast to time remaining")
+		_check(Board.readout(rules,i,false)==["WET 16 s",Board.WET],"Opening changes the forecast to time remaining")
 		rules.ticks+=rules.LENGTH-1
-		_check(Board.readout(rules,i,true)[0]=="WET 1s","Never display zero while flooded")
+		_check(Board.readout(rules,i,true)[0]=="WET 1 s","Never display zero while flooded")
 		rules.ticks+=1
 		_check(Board.readout(rules,i,false)[0]=="DRY","No stale wet label after ebb")
 		var matches:=true
@@ -47,7 +47,7 @@ func _clocks(map:MapDef):
 		_check(matches,"Countdown bridges scheduled openings and the Gate tug surge")
 		rules.pumped=i
 		rules.left=61
-		_check(Board.readout(rules,i,false)==["PUMP 2s",Board.RUN],"Active pump overrides a surge")
+		_check(Board.readout(rules,i,false)==["PUMP 2 s",Board.RUN],"Active pump overrides a surge")
 		rules.left=0
 		_check(Board.readout(rules,i,false)[1]==Board.WET,"Spent pump yields to live conditions")
 		rules.surge=0

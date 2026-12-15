@@ -1,4 +1,5 @@
 extends Node2D
+const Notes=preload("res://src/field_notes.gd")
 const Dry=preload("res://src/dry_ticket.gd")
 var _trial_manifest:=[]
 func trial_specs()->Array:
@@ -475,6 +476,11 @@ func _draw():
 			"confirm": confirm()
 			"won","lost": outcome()
 	else:
+		if app.chosen:
+			_space(app.layer.position,1.)
+			draw_set_transform(app.layer.position,0.)
+			Notes.pads(self,game,app.chosen,app.cursor-app.layer.position)
+			_space()
 		top_bar()
 		dock()
 		if not app.tutor.practicing():
@@ -1548,7 +1554,7 @@ func hint():
 		msg=wreck_hint(wreck)
 		tint=GOLD
 	elif app.chosen!="" and app.on_board(app.cursor):
-		var point:=Map.ground(app.cursor-app.layer.position)
+		var point:=Notes.foot(game,app.cursor-app.layer.position)
 		var reason:String=game.site_reason(point,app.chosen)
 		if reason:
 			msg=reason+"    /    Choose a chalk mark"

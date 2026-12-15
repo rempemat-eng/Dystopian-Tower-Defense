@@ -1,5 +1,6 @@
 extends SceneTree
 ## Standalone proving ground. Never loads Main, Profile, route or a checkpoint.
+const Notes=preload("res://src/field_notes.gd")
 const Duty=preload("res://test/frontier/return/duty.gd")
 const Books=preload("res://test/frontier/books.gd")
 const Audio=preload("res://test/frontier/feel/chimes.gd")
@@ -353,7 +354,7 @@ func refusal(at:Vector2)->String:
 
 func update_survey():
 	var job:=chosen if chosen and chosen!="spill" and over_ground() else ""
-	var point:Vector2=rigs.scenery.marked_foot(Map.ground(cursor)) if job else Vector2.ZERO
+	var point:Vector2=Notes.foot(g,cursor) if job else Vector2.ZERO
 	var at:Vector2=g.rules.snap(g.map,point) if job else Vector2.ZERO
 	var valid:=not job.is_empty() and not refusal(point)
 	var standard:=job in Game.TYPES
@@ -529,7 +530,7 @@ func click(at:Vector2):
 		else:say(spill_refusal(at))
 		return
 	if chosen:
-		at=rigs.scenery.marked_foot(at)
+		at=Notes.foot(g,Map.screen(at))
 		if g.build(at,chosen):
 			paint("build",g.towers.back())
 			selected=g.towers.back().id
@@ -601,15 +602,15 @@ func draw_hud():
 		if e.type=="shop" and e.warning>0.:
 			urgent=e.warning
 			marker="HOLD"
-		if urgent>0.:marker+="  %.1f"%urgent
+		if urgent>0.:marker+="  %.1f s"%urgent
 		elif e.get("cover",0.)>0.:marker="FELT"
 		elif e.get("bolt",0.)>0.:marker="SPRINT"
 		elif e.type=="bladder" and e.get("unfolded",false):marker="−4"
 		elif e.get("shielded",false):marker="HULL"
 		elif e.type=="sled" and e.speed>7.:marker="SKATE"
 		if marker:
-			board.slab(Rect2(p.x-34,p.y-23,68,18),board.WELL,3)
-			board.label(p.x-34,p.y-9,marker,15,Rust if urgent else Ochre,68)
+			var span:=maxf(40.,Face.get_string_size(marker,HORIZONTAL_ALIGNMENT_LEFT,-1,15).x+12.)
+			Notes.tag(board,Rect2((p-Vector2(span*.5,25)).round(),Vector2(span,21)),marker,Notes.Loss if urgent else Notes.Amber)
 		if e.get("called",0.)>0.:
 			# A short stroke beside the cab marks a shared sighting.
 			var tag:=p+Vector2(14,0)
@@ -617,12 +618,11 @@ func draw_hud():
 			board.draw_line(tag,tag+Vector2(4,-7),Jade,2.)
 	for w in g.wrecks:
 		var p:=Map.actor(rigs.scenery.wreck_view(w))+Vector2(-10,18)
-		board.draw_rect(Rect2(p-Vector2(4,16),Vector2(37,20)),Ink)
-		label(p.x,p.y,"+%d"%w.value,17,Ochre)
+		Notes.tag(board,Rect2((p-Vector2(8,16)).round(),Vector2(38,22)),"+%d"%w.value,Notes.Amber)
 	var selected_post:=g.tower_at(selected)
 	var message:String=dispatch_note()
 	if chosen and chosen!="spill":
-		var pos:Vector2=rigs.scenery.marked_foot(Map.ground(cursor))
+		var pos:Vector2=Notes.foot(g,cursor)
 		var spec:=g.tower_spec(chosen)
 		message=spec.description
 		if over_ground():
@@ -650,6 +650,14 @@ func draw_hud():
 		message="%s%s     ·     %s"%[spec.name,terms,spec.description]
 	if g.phase=="build" and not selected_post and not chosen and (not note or life<=0.):
 		message=Books.preview(g)
+	if chosen and chosen!="spill" and not guide and not hold:
+		Notes.pads(board,g,chosen,cursor)
+		if over_ground():
+			var why:=refusal(Notes.foot(g,cursor))
+			if why:
+				var width:=ceilf(Face.get_string_size(why,HORIZONTAL_ALIGNMENT_LEFT,-1,16).x)+16.
+				var offset:=Vector2(clampf(cursor.x-width*.5,6.,1274.-width),clampf(cursor.y+23.,98.,583.))
+				Notes.tag(board,Rect2(offset,Vector2(width,22)),why,Notes.Loss)
 	if not live:board.snap_counters()
 	board.top_bar()
 	board.dock()

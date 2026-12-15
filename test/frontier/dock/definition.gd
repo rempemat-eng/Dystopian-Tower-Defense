@@ -65,7 +65,7 @@ static func make(mode:=1)->Game:
 		"sky":sky,"ridge":sky,"high_from":9,"soft":[],"grates":[7*18,10*18,14*18],
 		"scenery":SHOPS,"blocks":range(SHOPS.size()),"rocks":[],"reservoir":Vector2.ZERO,"basin":Vector2.ZERO,
 		"bounds":Rect2(-25.5,-11.3,51.,22.9),"clearance":1.99,"waves":shifts,"convoy":roster,
-		"equipment":{"relief":81,"relief_end":84,"late_from":8,"late_hp":1.045},"palette":{},"star_water":10,"goal":14,"objective":"STRIP 14 SLINGS"}
+		"equipment":{"numbered":true,"relief":81,"relief_end":84,"late_from":8,"late_hp":1.045},"palette":{},"star_water":10,"goal":14,"objective":"STRIP 14 SLINGS"}
 	var g:=Dock.new(0,mode,0,spec)
 	g.reserve_id="fuel"
 	g.scrap=213

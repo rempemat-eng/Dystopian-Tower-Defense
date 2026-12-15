@@ -1,5 +1,6 @@
 extends Node2D
 ## Projection guides, drawn over the diorama.
+const Notes=preload("res://src/field_notes.gd")
 const Survey = preload("res://src/survey.gd")
 const Map = preload("res://src/map.gd")
 const Game = preload("res://src/game.gd")
@@ -35,12 +36,6 @@ func refresh():
 func _draw():
 	var game = app.game
 	if app.modal!="": return
-	if game.restriction=="pad":
-		var p:=Map.screen(game.map.sites[1])
-		draw_circle(p,26,Color("171b1dd5"),true,-1.,true)
-		for side in [-1,1]:
-			draw_line(p+Vector2(-15,-14*side),p+Vector2(15,14*side),Color("e98051"),6,true)
-		draw_string(FONT,p+Vector2(-37,42),"02  CLOSED",HORIZONTAL_ALIGNMENT_CENTER,74,16,GOLD)
 	if app.chosen=="flak":
 		_flight_path(sites.flight_wave(game))
 	elif game.phase=="build" and "k" in game.dispatch().formation:
@@ -55,8 +50,7 @@ func _draw():
 				var pos:=center+Vector2(-76,59)
 				pos.x=clampf(pos.x,4.,1124.)
 				if pos.y+23.>612.:pos.y=center.y-82.
-				draw_rect(Rect2(pos,Vector2(152,23)),Color("242d2d"))
-				draw_string(FONT,pos+Vector2(0,17),"VALVE   /   %s m    •    %s s"%[game.spill_radius(true),game.spill_seconds(true)],HORIZONTAL_ALIGNMENT_CENTER,152,16,ICE)
+				Notes.tag(self,Rect2(pos,Vector2(152,23)),"VALVE   /   %s m    •    %s s"%[game.spill_radius(true),game.spill_seconds(true)],Notes.Available)
 			else:
 				_range(app.cursor-position,game.spill_radius(false),ICE if game.map.spill_site(point) else REFUSED,false)
 		return
@@ -67,7 +61,7 @@ func _draw():
 		return
 	var tower:Dictionary = game.tower_at(app.selected)
 	if app.chosen!="":
-		var pos:Vector2 = game.rules.snap(game.map,Map.ground(app.cursor-position))
+		var pos:Vector2 = game.rules.snap(game.map,Notes.foot(game,app.cursor-position))
 		var spec:Dictionary=game.tower_spec(app.chosen)
 		var valid:bool = game.legal_site(pos,app.chosen)
 		_range(Map.screen(pos),spec.range,Survey.PAPER if valid else REFUSED,not spec.get("through",app.chosen=="mortar"),app.chosen=="mortar")

@@ -142,6 +142,7 @@ func paint(canvas:CanvasItem,app,point:=Vector2.INF,strip:Dictionary={}):
 		var size:=Line.pixels()*Line.tower_scale()
 		footprint=Rect2(Line.screen(point)-size*Vector2(.95,2.1),size*Vector2(1.9,3.))
 	for q in spots:
+		if padded:break
 		var screen:=Line.screen(q)
 		if footprint.has_point(screen):continue
 		if not app.on_board(screen+app.layer.position):continue
@@ -150,11 +151,6 @@ func paint(canvas:CanvasItem,app,point:=Vector2.INF,strip:Dictionary={}):
 		if quiet(g,q):
 			short.append(screen-t)
 			short.append(screen+t)
-		elif padded:
-			for d:float in [-1.,1.]:
-				var edge:=screen+t*d*2.
-				lines.append(edge-n)
-				lines.append(edge+n)
 		elif supply:
 			for d:float in [-1.,1.]:
 				lines.append(screen-t+n*d)
@@ -194,6 +190,4 @@ func paint(canvas:CanvasItem,app,point:=Vector2.INF,strip:Dictionary={}):
 	if app.tutor.showing_ring():return
 	var width:=ceilf(Face.get_string_size(reason,HORIZONTAL_ALIGNMENT_LEFT,-1,15).x)+16.
 	var offset:=Vector2(clampf(center.x-width*.5,6.,1274.-width),clampf(center.y+21.,98.,567.))
-	canvas.draw_rect(Rect2(offset,Vector2(width,22)),Color("191c1de8"))
-	canvas.draw_rect(Rect2(offset,Vector2(2,22)),warning)
-	canvas.draw_string(Face,offset+Vector2(8,16),reason,HORIZONTAL_ALIGNMENT_LEFT,-1,15,Survey.PAPER)
+	preload("res://src/field_notes.gd").tag(canvas,Rect2(offset,Vector2(width,22)),reason,warning)

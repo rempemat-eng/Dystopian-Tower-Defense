@@ -101,6 +101,7 @@ run_suite test/salt_overlap_test.gd
 run_suite test/coast_art_test.gd
 run_suite test/coast_overlap_test.gd
 run_suite test/tide_signs_test.gd
+run_suite test/notes_test.gd
 run_suite test/tide_test.gd
 run_suite test/coast_lesson_test.gd
 run_suite test/grade_traffic_test.gd

@@ -5,6 +5,7 @@ const Wear := preload("res://src/asphalt.gd")
 const MapDef := preload("res://src/map.gd")
 const Batch := preload("res://src/fieldworks.gd")
 const Signs := preload("res://src/soft_ground.gd")
+const Shop := preload("res://src/yard_steel.gd")
 const X := Vector3.RIGHT
 const Y := Vector3.UP
 const Z := Vector3.BACK
@@ -404,18 +405,14 @@ func _foundation(i:int,p:Vector3):
 			var cut:Vector3=end-across*s*b.wear.randf_range(.14,.36)
 			b.triangle(end-along*.026,end+along*.013,cut,rail)
 			if j%3==1: b.pipe(end-across*.109*s,end-across*.109*s+Y*.018,.039,STEEL,6)
-	# Rubbed steel shoe flush with the deck. Only the exposed corners
-	# carry survey paint, some lost under salt and passing pallet runners.
+	# Rubbed steel shoe flush with the deck. The small foundry mark
+	# is part of the metal. Clickable numbers live in the dispatch layer.
 	b.block(p-Y*.094,Vector3(1.772,.08,1.818),.19,BLUE.lerp(INK,.39),yaw)
 	for s in [-1.,1.]:
 		var strike:Vector3=p+along*.996*s-Y*.078
 		b.beam(strike-across*.892,strike+across*.887,.084,.038,rail)
-		var q:Vector3=p+(across+along)*(.715*s)-Y*.049
-		Wear.stripe(b,q,q-along*.34*s,.076,Color("d6ab67"))
-		Wear.stripe(b,q,q-across*.296*s,.073,Color("d6ab67"))
-		b.triangle(q+along*.052,q-across*.143*s,q-along*.08,RUST)
 	var paint:=Batch.new()
-	_digits(paint,i,centre-Y*.041,Z*1.16,.112,CAP)
+	_digits(paint,i,centre-Y*.041,Z*1.06,.025,CAST.lightened(.27))
 	var number:=paint.finish("Stencil%d"%(i+1))
 	add_child(number)
 	numbers.append(number)
@@ -430,7 +427,7 @@ func _foundation(i:int,p:Vector3):
 	var rise:=Signs.RISE
 	tag.block(lip-Y*.246,Vector3(.516,.26,.367),.056,INK)
 	tag.quad(lip-X*.293+rise*.239,lip+X*.293+rise*.239,lip+X*.293-rise*.239,lip-X*.293-rise*.239,INK)
-	_digits(tag,i,lip+face*.015,-rise,.052,CAP)
+	_digits(tag,i,lip+face*.015,-rise,.022,CAST.lightened(.31))
 	var plaque:=tag.finish("Plate%d"%(i+1))
 	plaque.hide()
 	add_child(plaque)
@@ -842,23 +839,7 @@ func _depot(p:Vector3):
 	for j in 12:
 		var q:=deck+X*1.152+Y*(.147+.148*j)
 		b.beam(q-Z*.191,q+Z*.191,.037,.033,CAST)
-	var rise:=Signs.RISE
-	var face:=Signs.FACE
-	var panel:=tank+Y*.996+Z*1.268
-	for s:float in [-1.,1.]:
-		var leg:Vector3=panel+X*.396*s
-		b.beam(leg-Y*.937,leg+Y*.083,.076,.072,RUST)
-		b.beam(leg,leg-Z*.59,.088,.082,STEEL)
-	b.pipe(panel-face*.059,panel+face*.098,.666,INK,8)
-	b.pipe(panel+face*.096,panel+face*.116,.611,TEAL,8)
-	b.pipe(panel+face*.112,panel+face*.129,.514,BLUE,16)
-	var seal:=panel+face*.142-rise*.046
-	b.triangle(seal-X*.287,seal+X*.287,seal+rise*.414,CAP)
-	b.quad(seal-X*.271-rise*.06,seal+X*.271-rise*.06,seal+X*.153-rise*.291,seal-X*.153-rise*.291,WATER)
-	for j in 8:
-		var stud:=panel+face*.127+(rise*cos(j*PI/4)+X*sin(j*PI/4))*.542
-		b.quad(stud-X*.024-rise*.023,stud+X*.024-rise*.023,stud+X*.024+rise*.023,stud-X*.024+rise*.023,INK)
-
+	Shop.tank_plate(b,tank+Y*1.317,1.034,TEAL)
 
 # The renderer reuses scenery between runs. Bind the new timetable even
 # when a replay starts at the same stop and no scenery swap is needed.
@@ -1002,12 +983,12 @@ func _shed(position3:Vector3,job:String):
 	if job in ["shop","gate"]: panels=[RUST,RED,RUST,CAST,TIE,RUST,RED]
 	if job=="pump":panels=[TEAL,INK,TEAL,TEAL,STEEL,BLUE,TEAL]
 	b.bay(p+Y*.12,panels)
-	var badge:=p+Z*1.071+Y*1.37-X*.211
-	b.block(badge,Vector3(1.287,.293,.072),.021,TEAL if job=="pump" else BLUE)
-	# Inspection stamps distinguish the assay hut from the pump annex.
-	for j in 5:
-		var a:=badge+Z*.046+X*(j*.18-.426)
-		b.beam(a-Y*.073,a+Y*.077+X*.068,.031,.089,CAST if j%2 else CAP)
+	var badge:=p+Z*1.064+Y*1.364-X*.211
+	for side:float in [-1.,1.]:
+		var bolt:=badge-X*.132*side
+		b.beam(bolt-Z*.024,bolt-Z*.187,.045,.041,CAST)
+	var code:String={"assay":"A1","shop":"R3","gate":"G2","pump":"P1","shed":"S4"}[job]
+	Shop.plant_plate(b,badge,code,TEAL if job=="pump" else BLUE)
 	# The pump room has two main sleeves. Its cut-out box belongs on
 	# the clear panel between them.
 	var offset:=0. if job=="pump" else .692
