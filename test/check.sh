@@ -63,6 +63,7 @@ run_suite test/chart_test.gd
 run_suite test/model_test.gd
 run_suite test/traffic_paint_test.gd
 run_suite test/crew_shadow_test.gd
+run_suite test/rig_motion_test.gd
 run_suite test/service_clearance_test.gd
 run_suite test/asphalt_test.gd
 run_suite test/fleet_test.gd

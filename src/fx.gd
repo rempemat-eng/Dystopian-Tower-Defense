@@ -1210,18 +1210,28 @@ func _metal(ground: Vector2, velocity: Vector2, t: float, i: int, height: float,
 	draw_line(_quad[2],_quad[3],Color(INK,alpha),2,true)
 
 func _construction(p: Vector2, kind: String, t: float) -> void:
-	var reverse := kind == "sell"
-	var paint := GOLD if reverse else LIGHT
-	var height := 1-t if reverse else t
-	var alpha := 1-t*t
-	for i in 8:
-		var dir := Vector2.from_angle(i*2.40+.26*sin(p.x+i)) * PERSPECTIVE
-		var o := p + dir*(20+16*t)
-		_puff(o, 3+4*t, Color(SAND,.69*alpha))
-		var loc := p + dir*24 - Vector2(0,height*(45+i%3*7))
-		draw_line(loc,loc+Vector2(dir.x,6),Color(paint,alpha),1.7,true)
-		if kind == "upgrade" and i%2:
-			_glint(loc,7,paint,alpha)
+	# The sole settles first. A brief pair of welds travels up the frame.
+	# On recovery, let the loose fittings fall and bounce on the ground.
+	var reverse:=kind=="sell"
+	var refit:=kind=="upgrade"
+	for i in 5:
+		var f:=clampf((t-.024*i)*1.67,0.,1.)
+		if f<=0. or f>=1.:continue
+		var dir:=Vector2.from_angle(i*2.4+.26*sin(p.x+i))
+		var run:=dir*(16.+3.*(i%3))
+		if reverse:
+			_metal(p,run*1.36,f,i,14.+7.*(i%3),7.)
+		elif not refit:
+			var centered:=p+run*PERSPECTIVE*(.61+f*(2.-f))
+			_puff(centered,2.+5.*f,Color(SAND,.44*(1.-f)*(1.-f)))
+	if reverse:return
+	for i in 2:
+		var dt:=t-(.06 if refit else .124)-i*.147
+		if dt<0. or dt>.197:continue
+		var f:=dt/.197
+		var at:=p+Vector2(-13.+26.*i,-(18. if refit else 8.)-i*14.)
+		_glint(at,5.*(1.-f),LIGHT,(1.-f)*(1.-f))
+		_sparks(at,Vector2(-1.+2.*i,.58),f,GOLD,4,13.)
 
 func _pickup(p: Vector2, t: float) -> void:
 	_sparks(p,Vector2.UP,t,BRASS,4,14)

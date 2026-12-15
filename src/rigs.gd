@@ -13,6 +13,7 @@ const Buggy = preload("res://src/buggy.gd")
 const Game = preload("res://src/game.gd")
 const StaticStage = preload("res://src/static_stage.gd")
 const CrewShadow = preload("res://src/crew_shadow.gd")
+const INSTALL:=preload("res://src/installation.gdshader")
 var depot := preload("res://src/depots.gd").new()
 var exchange := Exchange.new()
 var machinery := Final.new(exchange)
@@ -64,6 +65,13 @@ class Rig extends Node3D:
 	var level := 0
 	var seen := 0
 	var created := -INF
+	var finish:ShaderMaterial
+	var temporary:ShaderMaterial
+	var roof:=0.
+	var foundation:=0.
+	var last_speed:=-1.
+	var dive:=0.
+	var settle:=0.
 	var fired := -INF
 	var recoil := 0.0
 	var hp := 0
@@ -78,7 +86,6 @@ class Rig extends Node3D:
 	var mat:MeshInstance3D
 	var lead:MeshInstance3D
 	var detailed:=true
-	var mate_seat:=Vector3.ZERO
 	var flatbed:Exchange.Flatbed
 	var machine:Final.Machine
 	var plates: Array[MeshInstance3D] = []
@@ -553,10 +560,38 @@ func _attach(key: int, model: String, branch:=-1) -> Rig:
 	instances[key] = rig
 	return rig
 
-# A brief overshoot and settle. Scaling about the base keeps feet on the sand.
-static func _lift(t: float) -> float:
-	var x := clampf(t,0,1) - 1.0
-	return 1.0 + x*x*(2.5*x + 1.5)
+# Set the foundation before the braces, then the deck and its machinery.
+# Nothing stretches. Refits preserve the deck, and the first shot always
+# finishes the installation immediately. No build shader in steady play.
+func _commission(rig:Rig,time:float,roof:float):
+	rig.created=time
+	rig.roof=roof
+	rig.foundation=clampf(rig.seat.y,.19*roof,.71*roof)
+	rig.finish=rig.head.material_override
+	rig.temporary=ShaderMaterial.new()
+	rig.temporary.shader=INSTALL
+	for name_ in ["stock","crew","exposure","sample_paint","stripe"]:
+		rig.temporary.set_shader_parameter(name_,rig.finish.get_shader_parameter(name_))
+	for part in [rig.plinth,rig.head,rig.mate,rig.drum]:
+		if part:part.material_override=rig.temporary
+
+func _installation(rig:Rig,age:float)->float:
+	if not rig.temporary:return 64.
+	var refit:=rig.level>1
+	var u:=age/(.246 if refit else .324)
+	if u>=1. or rig.fired>=rig.created:
+		for part in [rig.plinth,rig.head,rig.mate,rig.drum]:
+			if part:part.material_override=rig.finish
+		rig.temporary=null
+		return 64.
+	var deck:=rig.foundation
+	var below:=1. if refit else .19+.81*smoothstep(0.,.49,u)
+	var above:=smoothstep(.045 if refit else .46,1.,u)
+	var height:=deck*below+(rig.roof-deck)*above
+	rig.temporary.set_shader_parameter("installed_to",rig.position.y+height*rig.scale.y)
+	rig.temporary.set_shader_parameter("detail",_quality)
+	rig.temporary.set_shader_parameter("fit",finish.fit)
+	return height
 
 func _crew_ground(rig:Rig):
 	# Low retains the compact batch. On other presets keep its dense
@@ -565,24 +600,22 @@ func _crew_ground(rig:Rig):
 	var reach:float=(1.04+.055*rig.level) if _quality==0 else .48
 	_ground(rig,rig.position.x+away.x,rig.position.z+away.y,0,reach,reach*.93,.018)
 
-func _tower(game: Game, t: Dictionary, time: float, dt: float) -> void:
+func _tower(game: Game, t: Dictionary, time: float, dt: float, joining:=false) -> void:
 	var key: int = -t.id
 	var rig: Rig = instances.get(key)
 	if not rig or rig.level != t.level:
 		var starting_angle: float = -t.angle
 		if rig:
 			starting_angle = rig.head.rotation.y
+			rig.hide()
 			rig.queue_free()
 		rig = _attach(key,t.type+str(t.level),t.branch)
 		rig.position = Vector3(t.x,0,t.z)
 		rig.level = t.level
-		if t.id != 1 or t.level > 1:
-			rig.created = time
 		_crew_ground(rig)
 		rig.head = rig.find_child("Head",true,false)
 		rig.plinth = rig.find_child("Plinth",true,false)
 		rig.mate=rig.find_child("Fittings",true,false)
-		if rig.mate:rig.mate_seat=rig.mate.position
 		rig.seat = rig.head.position
 		if t.type=="repeater" and t.level>1 and t.branch==0:
 			rig.drum=rig.head.get_node("Drum")
@@ -590,6 +623,7 @@ func _tower(game: Game, t: Dictionary, time: float, dt: float) -> void:
 			rig.mat=depot.mat_instance(rig)
 			rig.lead=depot.lead_instance(rig)
 		elif t.type!="winch":rig.head.rotation.y = starting_angle
+		if not joining:_commission(rig,time,depot.height(t.type,t.level,t.branch))
 	_detail(rig)
 	rig.seen = _frame
 	if _shots.has(t.id):
@@ -611,34 +645,14 @@ func _tower(game: Game, t: Dictionary, time: float, dt: float) -> void:
 		rig.sample_at=-INF
 	yaw = lerp_angle(rig.head.rotation.y,yaw,1.0-exp(-dt*(39.0 if since < .09 else 19.0)))
 
-	var base_lift := 1.0
-	var head_lift := 1.0
-	var pulse := 0.0
-	if age < .42:
-		if t.level == 1:
-			base_lift = .22 + .78*_lift(age/.23)
-			head_lift = .08 + .92*_lift((age-.074)/.3)
-		else:
-			pulse = sin(PI*age/.42)
-			head_lift += .135*pulse
-			base_lift += .056*pulse
-	rig.plinth.scale.y = base_lift
-	rig.head.scale = Vector3.ONE*head_lift
-	var glow := _flashes[roundi(pulse*6)]
-	if rig.head.material_overlay != glow:
-		rig.head.material_overlay = glow
-		rig.plinth.material_overlay = glow
-
-	if rig.mate:
-		rig.mate.position=rig.mate_seat*base_lift
-		rig.mate.material_overlay=glow
+	var installed:=_installation(rig,age)
 	if t.type in ["comb","winch"]:
-		rig.head.position=rig.seat*base_lift
+		rig.head.position=rig.seat
 		if t.type=="winch" and (t.get("latch",-1)>0 or since<.397):
 			rig.head.rotation.z-=dt*5.9
 			if rig.mate:rig.mate.rotation.z+=dt*3.8
 		_reel(rig,t,age)
-		CrewShadow.fit(rig,sun,_quality)
+		CrewShadow.fit(rig,sun,_quality,.024,installed)
 		return
 
 	# Each mechanism has a different return stroke. Smooth the first impulse
@@ -651,7 +665,7 @@ func _tower(game: Game, t: Dictionary, time: float, dt: float) -> void:
 		"mortar":recoil=Vector3(-.043,-.014,0)
 		"standpipe","watch","pitch":recoil=Vector3(-.029,-.009,0)
 		"rack":recoil=Vector3(-.121,-.037,0)
-	rig.head.position=rig.seat*base_lift+recoil.rotated(Vector3.UP,yaw)*rig.recoil
+	rig.head.position=rig.seat+recoil.rotated(Vector3.UP,yaw)*rig.recoil
 	var pitch:=.105 if t.type=="mortar" else .046
 	rig.head.rotation=Vector3(0,yaw,pitch*rig.recoil)
 	if rig.mate:
@@ -659,7 +673,22 @@ func _tower(game: Game, t: Dictionary, time: float, dt: float) -> void:
 		rig.mate.rotation.y=yaw+offset
 	if rig.drum and since<.39:
 		rig.drum.rotation.x += dt*18.*(1.-smoothstep(.06,.39,since))
-	CrewShadow.fit(rig,sun,_quality)
+	CrewShadow.fit(rig,sun,_quality,.024,installed)
+
+# A damped, one-shot transfer of weight, derived from actual motion.
+# The settled pitch is zero even if the queue is held for several seconds.
+static func brake(rig:Rig,velocity:float,dt:float,weight:float)->float:
+	if rig.last_speed<0.:rig.last_speed=velocity
+	if dt<=0.:return rig.dive
+	var delta:=clampf(rig.last_speed-velocity,-.9,2.4)
+	rig.last_speed=velocity
+	rig.settle=clampf(rig.settle-delta*.58,-1.45,.68)
+	var k:=19./weight
+	var c:=rig.settle+k*rig.dive
+	var decay:=exp(-k*dt)
+	rig.dive=(rig.dive+c*dt)*decay
+	rig.settle=(rig.settle-k*c*dt)*decay
+	return clampf(rig.dive,-.037,.02)
 
 func _vehicle(e: Dictionary, time: float, dt: float) -> void:
 	var rig: Rig = instances.get(e.id)
@@ -709,6 +738,11 @@ func _vehicle(e: Dictionary, time: float, dt: float) -> void:
 	var pitch := .021*sin(phase+.85) + impact*.062
 	var roll := .034*sin(phase*.61) + turn*(.55 if e.type!="bike" else -1.85)
 	var h := .054 + sin(phase)*.019 - impact*.032
+	if e.type not in ["kite","crawler"]:
+		var inertia:=1.28 if e.type in ["boss","tipper","hauler"] else (.71 if e.type=="bike" else 1.)
+		var transfer:=brake(rig,e.velocity,dt,inertia)
+		pitch+=transfer
+		h+=absf(transfer)*.24
 	if e.type == "kite":
 		var flight:float=e.get("flight",1.)
 		h=Map.glider_height(flight)+(.16*sin(time*3+e.id)-impact*.09)*flight+e.get("deck_rise",0.)
@@ -813,7 +847,8 @@ func sync(game: Game,time: float) -> void:
 			stage_camera.environment.ambient_light_color=Color("ced6df")
 			stage_camera.environment.ambient_light_energy=.45
 		set_quality(_quality)
-	if _session != game.get_instance_id():
+	var joining:=_session != game.get_instance_id()
+	if joining:
 		finish.set_map(game.map.id)
 		if scenery and scenery.has_method("bind_traffic"): scenery.bind_traffic(game.map.traffic)
 		for rig in instances.values():
@@ -843,7 +878,7 @@ func sync(game: Game,time: float) -> void:
 	if game.fan:
 		_fan(game.fan,game.phase=="wave",dt)
 	for t in game.towers:
-		_tower(game,t,time,dt)
+		_tower(game,t,time,dt,joining)
 	for e in game.enemies:
 		_vehicle(e,time,dt)
 	for w in game.wrecks:

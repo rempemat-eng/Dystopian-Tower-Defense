@@ -15,11 +15,13 @@ var _paint:=ShaderMaterial.new()
 var _last_ray:=Vector2.INF
 var _heading:=INF
 var _lift:=-1.
+var _cut:=64.
+var matte:=ShaderMaterial.new()
 var _tier:=-1
 var revisions:=0
 var span:=0.
 
-static func fit(base:Node3D,sun:DirectionalLight3D,tier:int,floor_y:=.024):
+static func fit(base:Node3D,sun:DirectionalLight3D,tier:int,floor_y:=.024,installed:=64.):
 	var stamp=base.get_node_or_null(KEY)
 	if tier==0:
 		if stamp:stamp.hide()
@@ -30,7 +32,7 @@ static func fit(base:Node3D,sun:DirectionalLight3D,tier:int,floor_y:=.024):
 		stamp._copy(base)
 		base.add_child(stamp)
 	stamp.show()
-	stamp._refresh(base,sun,tier,floor_y)
+	stamp._refresh(base,sun,tier,floor_y,installed)
 
 func _copy(base:Node3D):
 	cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -50,7 +52,6 @@ func _copy(base:Node3D):
 	_lens.environment.background_mode=Environment.BG_COLOR
 	_lens.environment.background_color=Color.BLACK
 	mask.add_child(_lens)
-	var matte:=ShaderMaterial.new()
 	matte.shader=CAST
 	for part:MeshInstance3D in base.find_children("*","MeshInstance3D",true,false):
 		# The road comb's strip sits in world space out on the road.
@@ -71,7 +72,7 @@ static func ray(sun:DirectionalLight3D)->Vector2:
 	var sunward:=sun.global_transform.basis.z
 	return -Vector2(sunward.x,sunward.z)/maxf(.1,sunward.y)
 
-func _refresh(base:Node3D,sun:DirectionalLight3D,tier:int,floor_y:float):
+func _refresh(base:Node3D,sun:DirectionalLight3D,tier:int,floor_y:float,installed:float):
 	# A real directional map on High supplies the long shadow, including
 	# self-shadow and changing aim. Keep only tight local occlusion here.
 	var real_cast:=tier==2 and sun.shadow_enabled
@@ -79,8 +80,10 @@ func _refresh(base:Node3D,sun:DirectionalLight3D,tier:int,floor_y:float):
 	var bearing:float=0. if real_cast else _head.get_parent().rotation.y+_head.rotation.y
 	var raised:=_body.scale.y
 	var settled:=is_equal_approx(raised,1.)
-	if tier==_tier and axis==_last_ray and is_equal_approx(position.y,floor_y) and absf(angle_difference(_heading,bearing))<STEP:
+	if is_equal_approx(_cut,installed) and tier==_tier and axis==_last_ray and is_equal_approx(position.y,floor_y) and absf(angle_difference(_heading,bearing))<STEP:
 		if is_equal_approx(_lift,raised) or not settled and absf(_lift-raised)<.12:return
+	_cut=installed
+	matte.set_shader_parameter("installed_to",installed)
 	_tier=tier
 	_last_ray=axis
 	_heading=bearing
