@@ -819,11 +819,11 @@ func wreck_at(p:Vector2) -> Dictionary:
 	# Overlapping hit circles on two levels belong to the closest badge.
 	# At equal distance, prefer the last one painted.
 	var nearest := {}
-	var best := 22.*22.
+	var best := INF
 	for i in range(game.wrecks.size()-1,-1,-1):
 		var w := game.wrecks[i]
 		var center:=Map.actor(w)+layer.position
-		var distance := p.distance_squared_to(center)
+		var distance := Map.wreck_score(w,p-center)
 		if distance < best and on_board(center):
 			best = distance
 			nearest = w

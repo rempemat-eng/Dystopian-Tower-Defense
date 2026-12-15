@@ -228,6 +228,22 @@ static func anchor(item:Dictionary)->Vector2:
 static func actor(item:Dictionary) -> Vector2:
 	return screen(anchor(item))-lift(item.get("height",0.)+item.get("deck_rise",0.)+item.get("axle_rise",0.))
 
+# A salvage receipt is always the first target, even on overlapping
+# decks. At Play and close zoom the fallen tanker projects well beyond
+# that fixed-size label. Also accept the centre of its rolled hull.
+static func wreck_score(w:Dictionary,offset:Vector2)->float:
+	var d:=offset.length_squared()
+	if d<484. or (absf(offset.x)<=15. and offset.y>=4. and offset.y<=19.):
+		return d
+	var angle:float=w.get("angle",0.)
+	var slope:float=w.get("incline",0.)
+	var axis:=Vector2.from_angle(angle)*pixels()*cos(slope)-lift(sin(slope))
+	var middle:=-lift(.31)
+	var half:=axis*.62
+	var spine:=Geometry2D.get_closest_point_to_segment(offset,middle-half,middle+half)
+	if offset.distance_squared_to(spine)>pow(.30*pixels().x,2.):return INF
+	return 600.+d
+
 func distance_to_road(p:Vector2) -> float:
 	var best := INF
 	for seg in spans:

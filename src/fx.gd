@@ -378,7 +378,8 @@ func _draw() -> void:
 		if e.type != "boss": continue
 		if e.warning > 0 or e.rush > 0: BossSignals.paint(self,e,time)
 		_health(e,contrast,true)
-	for w in game.wrecks: _wreck(w,_drivers.get(w.owner,EMPTY),time,contrast)
+	var pointed:Dictionary=app.wreck_at(app.cursor) if game.wrecks and app.has_method("wreck_at") else EMPTY
+	for w in game.wrecks: _wreck(w,_drivers.get(w.owner,EMPTY),time,contrast,is_same(w,pointed))
 	var cursor := to_local(app.cursor)
 	for tower in game.towers:
 		var hovered := cursor.distance_squared_to(_point(tower)+Vector2(19,15)) < 12*12
@@ -913,10 +914,10 @@ func _haul(drum:Vector2,hitch:Vector2,f:float):
 	draw_line(pos-along*4.,pos+along*4.,GOLD,3.1,true)
 	draw_line(pos-along*3.,pos-along,LIGHT,3.1,true)
 
-func _wreck(w: Dictionary, driver: Dictionary, time: float, contrast: bool) -> void:
+func _wreck(w: Dictionary, driver: Dictionary, time: float, contrast: bool, pointed: bool) -> void:
 	var p := Map.actor(w).round()
 	var repair := Exchange.rebuilding(driver)
-	var hover: bool = not repair and to_local(app.cursor).distance_squared_to(p) < 22*22
+	var hover:=not repair and pointed
 	var tint := (Color.WHITE if contrast else EMBER) if w.hooked else GOLD
 	if w.get("reeling",-1)>=0:
 		var t:Dictionary=app.game.tower_at(w.reeling)

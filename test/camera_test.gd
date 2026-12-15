@@ -91,6 +91,32 @@ func _pick_check():
 			check(roof.y>0. and app.tower_at_pixel(p-roof)==test.id and app.tower_at_pixel(p)==test.id,"Refit is selectable at base and highest point")
 	app.game.towers[0]=keep
 
+func _salvage_check():
+	# Aim at the two ends of an overturned Bowser, with the pointer
+	# projected from vehicle space, independent of the HUD's 22 px disc.
+	var lens:Surveyor=app.surveyor
+	var w:Dictionary=app.game.wrecks.back()
+	var keep:=w.duplicate()
+	for index in Map.TILTS.size():
+		lens.tilt(index,true)
+		for zoom in [1.,Surveyor.PLAY_ZOOM,3.]:
+			lens.goto(Vector2.ZERO,zoom)
+			for i in 12:lens.advance(.15)
+			for yaw:float in [0.,PI*.5,1.93]:
+				w.merge({"x":0.,"z":0.,"angle":yaw,"height":.65,"incline":.145},true)
+				var pose:=Basis.from_euler(Vector3(0.,-yaw,.145))
+				var mid:Vector2=Map.actor(w)+app.layer.position
+				for sign_x:float in [-1.,1.]:
+					var tip:=pose*Vector3(sign_x*.72,0.,0.)
+					var aim:=mid+Vector2(tip.x,tip.z)*Map.pixels()-Map.lift(.31+tip.y)
+					check(app.wreck_at(aim)==w,"Hull is clickable beyond the receipt")
+				check(app.wreck_at(mid+Vector2(-15,18))==w,"Full brass value scale is clickable")
+				check(app.wreck_at(mid-Map.lift(.31)+Vector2(1.33,1.33)*Map.pixels()).is_empty(),"Road beyond the load is not clickable")
+	lens.tilt(0,true)
+	w.merge(keep,true)
+	lens.goto(Vector2(999,999),3.)
+	settle()
+
 func run():
 	app=preload("res://main.tscn").instantiate()
 	app.profile_path=""
@@ -197,6 +223,7 @@ func run():
 	var wreck:Dictionary=app.game._make_enemy(app.game.convoy.h,1)
 	app.game._kill(wreck)
 	var w:Dictionary=app.game.wrecks.back()
+	_salvage_check()
 	w.x=Map.ground(Vector2(-2,370)).x
 	w.z=Map.ground(Vector2(-2,370)).y
 	check(app.wreck_at(Vector2(1,370)).is_empty(),"No clicking through screen edge for hidden salvage")
