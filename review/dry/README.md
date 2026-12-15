@@ -19,3 +19,17 @@ The campaign still has its own Buggy, Toll collector, waves and vehicles. A tria
 The original Glider still crosses the Pass. Leave room for a crew that can reach it. The Road boss cannot send two escorts or hand an order to a new car halfway through a call. A dropped tank is a wreck, never a second bounty or a new arrival.
 
 The balance runner takes a mode number and optional order names. For example, run `godot --headless -s test/dry_balance.gd -- 1 Tow Air` at the project root. The three modes use 0, 1 and 2 in menu order.
+
+## Running on the Pass
+
+[First deployment](Order.png) · [Counter book](Counters.png) · [One-second buffer](Buffer.png) · [Two-second flag](Escort.png)
+
+![Last Draw with both loads at Play](LastDraw.png)
+
+[Same turn at 300%](Pins.png) · [One trailer left at the crossing](OneLoad.png)
+
+These are native 1920 × 1080 frames from the Standard Tow order, using the public setting, crew register and starting budget. The two-tank frame is at 165%. **One load** shows the callout drop from 20 to 12. The replay ended with 11 water and 35 scrap. Run `godot --windowed --resolution 1920x1080 -s test/dry_frames.gd -- /tmp/dry-frames Tow` to repeat the seven in-game captures.
+
+**What went wrong in testing.** The Breaker could start a shove outside the gate before a Spillway order was legal. It now waits until its centre is on the playable road. The first pass check used rounded body sizes and only seven longitudinal positions. Sampling the actual packed bounds every 10 cm found a margin as small as 8 mm. Moving the permitted escort 5 cm farther out increased the sampled minimum to 58 mm. The rear axle of a double tank now keeps the crossing closed after its cab leaves. A Runner's can shelf overlapped the swept tyre, so both cradles moved back between wheel and rider.
+
+The trial initially borrowed campaign Drought advice and changed campaign boss portraits. The order register, Relief preview, help and hover now distinguish the trial cars from local machines. The inspection strip and hints read current attached loads. Stars are zero even in the trial's internal result. Pausing works, but you cannot save or resume a trial.
