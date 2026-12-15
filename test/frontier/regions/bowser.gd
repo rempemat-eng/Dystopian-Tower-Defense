@@ -15,11 +15,11 @@ func build():
 		_runners(kit,x,livery)
 	_front(kit,livery)
 	for side:float in S:
-		var bin:=Vector3(.187,1.067,side*1.344)
-		box(bin,Vector3(1.018,.751,.562),livery,.049)
+		var bin:=Vector3(.143,1.067,side*1.344)
+		box(bin,Vector3(.884,.751,.562),livery,.049)
 		for j:float in S:
-			box(bin+X*j*.347,Vector3(.068,.78,.589),IRON)
-			beam(bin+X*j*.347,bin+X*j*.347-Z*side*.755,.08,.072,IRON)
+			box(bin+X*j*.316,Vector3(.068,.78,.589),IRON)
+			beam(bin+X*j*.316,bin+X*j*.316-Z*side*.755,.08,.072,IRON)
 		tally(bin+Z*.284*side,.446,.368,side)
 	if winter:_lagged()
 	else:_rack(kit)
@@ -160,7 +160,7 @@ func _rack(fit):
 	# Cooling air enters behind the raised visor. Collar the snorkel.
 	pipe(Vector3(-3.277,3.272,-.814),Vector3(-3.277,3.334,-.814),.146,STEEL)
 	beam(Vector3(-3.277,3.31,-.814),Vector3(-2.814,3.293,-.948),.049,.048,IRON)
-	hose([Vector3(-2.347,1.89,-.451),Vector3(-2.461,2.071,-.655),
+	hose([Vector3(-2.316,1.89,-.451),Vector3(-2.461,2.071,-.655),
 		Vector3(-2.615,2.164,-.579)],.086,Gear.TAR)
 
 func _lagged():
@@ -216,3 +216,31 @@ func _apron():
 		for j in 3:
 			var q:=edge-X*.066+d*(.159+j*.15)
 			beam(q-Y*.147,q+Y*.155+d*.113,.017,.077,ASH)
+
+# The old roadside saddles meet the outer face of the leaf springs.
+# The rear chains need that space, so use V-supports on the inner webs.
+# The insulated shell covers the barrel and leaves just its dished ends.
+func vessel(c:Vector3,length:float,r:float,paint:Color,sections:int):
+	var half:=length*.5
+	for side:float in S:
+		var face:=c+X*side*half
+		pipe(face-X*side*r*.29,face-X*side*r*.23,r,paint,40)
+		pipe(face-X*side*r*.23,face,r,paint,40,r*.758)
+		pipe(face,face+X*side*r*.028,r*.757,STEEL,36)
+		pipe(face+X*side*r*.028,face+X*side*r*.059,r*.705,paint,36)
+		var hatch:=c+X*side*length*.27+Y*r
+		pipe(hatch-Y*.113,hatch+Y*.16,.426,IRON,24)
+		pipe(hatch+Y*.146,hatch+Y*.204,.49,STEEL,24)
+		pipe(hatch+Y*.2,hatch+Y*.266,.422,paint,24)
+		for i in 10:
+			var stem:=hatch+Vector3(cos(i*PI/5),0,sin(i*PI/5))*.433
+			pipe(stem+Y*.193,stem+Y*.251,.029,BRIGHT,6)
+	for i in range(sections+1):
+		var hoop:=c+X*((i*1./sections-.5)*(length-r*.652))
+		pipe(hoop-X*.07,hoop+X*.07,r+.032,BAR,40)
+		pipe(hoop-X*.031,hoop+X*.031,r+.044,STEEL,40)
+		for side:float in S:
+			box(hoop+Z*r*.933*side-Y*r*.189,Vector3(.22,.277,.18),IRON)
+			box(hoop+Z*r*.97*side-Y*r*.198,Vector3(.111,.134,.195),BRIGHT)
+			var foot:=Vector3(hoop.x,1.308,side*.502)
+			beam(foot,foot+Z*.093*side+Y*.491,.153,.186,IRON)

@@ -32,4 +32,11 @@ func _initialize():
 			print(name,"  ",model.p.verts.size()/3," triangles, duty L/H/W ",dims*(length/dims.x))
 			fleet[job]={"parts":[section],"length":length,"bounds":section.bounds}
 		book.set_meta(region,fleet)
-	quit(ResourceSaver.save(book,"res://test/frontier/regions/stock.res",ResourceSaver.FLAG_COMPRESS))
+	# A simultaneous route test must see either complete book. Avoid
+	# truncating a mounted fleet before the compressed save has finished.
+	var target:=ProjectSettings.globalize_path("res://test/frontier/regions/stock.res")
+	var temporary:=target.get_basename()+".%d.tmp.res"%OS.get_process_id()
+	var error:=ResourceSaver.save(book,temporary,ResourceSaver.FLAG_COMPRESS)
+	if error==OK:error=DirAccess.rename_absolute(temporary,target)
+	if error!=OK and FileAccess.file_exists(temporary):DirAccess.remove_absolute(temporary)
+	quit(error)

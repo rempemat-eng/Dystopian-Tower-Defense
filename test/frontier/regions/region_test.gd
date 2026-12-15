@@ -95,6 +95,7 @@ func _test(job:String,region:String):
 			check(contact.x>5.25 and contact.y>2.2,label+" free of stowed sling")
 		check(poses[2].x>poses[1].x and poses[1].x>poses[0].x,label+" hook, then tow")
 	if job=="bowser":
+		_fenders(van,label)
 		for i in 15:
 			var roll:=van.bed.rolled(i*.117,van.unit)
 			var h:=INF
@@ -118,3 +119,34 @@ func _initialize():
 		for job in Issue.CODES:_test(job,region)
 	print("Regional checks ",checks,", ",failed," failed")
 	quit(int(failed>0))
+
+# A high load used to fit under the flyover yet rub the third axle on
+# every turn. Sweep the centre and two shoulders of all eight tyres,
+# including the inside chain on the winter truck. Ignore the hub itself.
+func _fenders(van:Car,label:String):
+	var shell:=van.bed.paint.mesh.generate_triangle_mesh()
+	for direction:float in [-1.,0.,1.]:
+		for heave:float in [0.,-.023]:
+			var ride:=Vector3(direction*.054,heave,.037 if direction else .0)
+			van.drive(Event,.53,0.,1,0.,ride,direction*.238,.83)
+			Issue.bump_stops(van)
+			var pose:=van.bed.paint.transform
+			Issue.bump_stops(van)
+			check(van.bed.paint.transform.is_equal_approx(pose),label+" no spring drift")
+			for j in van.parts("wheel"):
+				var yaw:=absf(atan2(j.basis.z.x,j.basis.z.z))
+				var clear:=yaw<=Issue.LOCK+.001
+				var from_hub:Transform3D=pose.affine_inverse()*j.transform
+				var bands:=[Vector2(0.,.842),Vector2(-.32,.81),Vector2(.32,.81)]
+				if label.ends_with("snow") and j.pivot.x>0.:
+					bands.append(Vector2(-.426*signf(j.pivot.z),.664))
+				for band:Vector2 in bands:
+					var c:Vector3=j.pivot+Vector3.BACK*band.x
+					for i in 36:
+						var d:=Vector3(cos(TAU*i/36.),sin(TAU*i/36.),0.)
+						var a:=from_hub*(c+d*.466)
+						var b:=from_hub*(c+d*band.y)
+						if shell.intersect_segment(a,b) or shell.intersect_segment(b,a):
+							clear=false
+							break
+				check(clear,label+" tread travel "+str(j.pivot))
