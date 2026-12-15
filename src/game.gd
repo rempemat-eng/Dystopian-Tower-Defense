@@ -1,5 +1,7 @@
 extends "res://src/combat.gd"
 ## Convoy simulation. Movement, transactions and combat all share a fixed 60 Hz clock.
+const DryFreight=preload("res://src/dry_freight.gd")
+var dry_orders:=false
 const Drawbar=preload("res://src/trial_drawbar.gd")
 const TANK_HP:=145
 const TANK_DRAW:=8
@@ -850,6 +852,7 @@ func _move() -> void:
 		if e.chute>0: e.chute=maxf(0.,e.chute-TICK)
 		if e.exposed > 0: e.exposed = maxf(0,e.exposed-TICK)
 		if e.horn > 0: e.horn = maxf(0,e.horn-TICK)
+	if dry_orders:DryFreight.tick(self)
 	map.traffic.advance(self)
 	rules.after_move(self)
 	if freight:freight.after_move(self)

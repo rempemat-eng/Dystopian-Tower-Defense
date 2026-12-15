@@ -57,7 +57,7 @@ func advance(g) -> void:
 	var push := 0.0
 	for i in range(g.enemies.size() - 1, -1, -1):
 		var e: Dictionary = g.enemies[i]
-		if e.type in ["kite", "bike"] or e.get("afloat",false): continue
+		if e.type=="kite" or Queue.outside(e) or e.get("afloat",false): continue
 		var pushing := false
 		if behind and behind.get("gallery",false)==e.get("gallery",false) and e.distance - behind.distance <= Queue.gap(g, behind, e) + 0.21:
 			g._jam(e)
@@ -79,20 +79,24 @@ func advance(g) -> void:
 	for e in g.enemies:
 		var next: float = e.distance + e.velocity * g.TICK
 		if e.has("brake_owner"):
-			g._credit_braking(e, boat if e.get("afloat",false) else (bike if e.type == "bike" else ahead))
+			g._credit_braking(e, boat if e.get("afloat",false) else (bike if Queue.outside(e) else ahead))
 		if e.type == "kite":
 			next = e.distance + e.velocity * g.map.glide_ratio(g.wave) * g.TICK
 		elif e.get("afloat",false):
 			next=minf(e.edge,next)
 			if boat:next=clampf(boat.distance-g._gap(e,boat),e.distance,next)
 			boat=e
-		elif e.type == "bike":
+		elif Queue.outside(e):
 			# Riders can pass trucks, but share a narrow shoulder with other riders.
 			if bike: next = clampf(bike.distance - g._gap(e, bike), e.distance, next)
 			if e.distance<e.get("lane_lock",-INF) and e.delay<g.DELAY_LIMIT:
 				next=Queue.queue_rider(g,e,next,ahead)
 			bike = e
-			var lane := 0.0
+			var lane:=0.
+			if e.type=="breaker":
+				next=minf(next,e.limit)
+				if absf(e.weave)<.9:next=Queue.queue_rider(g,e,next,ahead)
+				lane=g.rules.rider_lane(g,e)
 			for other in g.enemies:
 				if other.type not in ["bike", "kite"] and not other.get("gallery",false) and absf(e.distance - other.distance) < 2.7:
 					lane = g.rules.rider_lane(g, e)

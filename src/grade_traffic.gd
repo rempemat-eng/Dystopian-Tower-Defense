@@ -12,6 +12,10 @@ const TRAILER := 1.72
 const SHARED := 2
 
 
+static func outside(e:Dictionary)->bool:
+	# A tender also has a passing field, holding a vehicle id.
+	return e.type=="bike" or (e.type=="breaker" and e.passing)
+
 static func gap(g, rear: Dictionary, lead: Dictionary) -> float:
 	return g._gap(rear, lead) + (TRAILER if lead.tow >= 0 else 0.0)
 
@@ -83,7 +87,7 @@ static func advance(g, weigh := false) -> void:
 		if not holder and e.distance > line and tail < merge:
 			holder = e
 			if e.distance < merge or e.has("tail"): admitted = e.grade
-		if e.type != "bike":
+		if not outside(e):
 			lanes[_lane(e, merge, admitted)].append(e)
 	for lane in lanes: _pressure(g, lane)
 	# A shunt can bring a vehicle to an empty junction this tick.
@@ -104,8 +108,12 @@ static func advance(g, weigh := false) -> void:
 			g._advance_vehicle(e, e.distance + e.velocity * g.map.glide_ratio(g.wave) * g.TICK)
 			continue
 		var i := _lane(e, merge, admitted)
-		if e.type == "bike":
-			if weigh and e.distance > line and e.distance <= merge + SCALE_EXIT:
+		if outside(e):
+			if e.type=="breaker":
+				next=minf(next,e.limit)
+				if e.weave<.9:next=queue_rider(g,e,next,fronts[i])
+				e.weave=move_toward(e.weave,g.map.shoulder,4.2*g.TICK)
+			elif weigh and e.distance > line and e.distance <= merge + SCALE_EXIT:
 				e.weave = move_toward(e.weave, 0., 4.2 * g.TICK)
 			else:
 				_weave(g, e, merge)

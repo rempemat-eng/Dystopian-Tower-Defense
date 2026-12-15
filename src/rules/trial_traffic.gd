@@ -58,14 +58,14 @@ func _right_of_way(g):
 
 # Store a pulse of extra travel, never a new position. Spend it on this
 # leader only. A queue, closed crossing or wet lane can absorb the pulse.
-func _buffer(g,rear:Dictionary,lead:Dictionary):
+static func _buffer(g,rear:Dictionary,lead:Dictionary):
 	# The western holding lane lies beyond the last legal Spillway aim.
 	# Keep the first shove available until the player can see and wet it.
 	if rear.x<g.VISIBLE_FROM:return
 	if rear.get("spent",false):return
 	if not rear.compression:
 		rear.spent=true
-		if lead.type not in ["breaker","scrapper","chief"] or lead.tow>=0 or lead.hook>=0:return
+		if lead.type not in ["breaker","scrapper","chief","buggy","service"] or lead.tow>=0 or lead.hook>=0:return
 		rear.contact=lead.id
 		rear.spent=false
 	if rear.contact!=lead.id or g._wet(rear) or rear.velocity<=0. or rear.drag<=.45 or lead.tow>=0 or lead.hook>=0:
