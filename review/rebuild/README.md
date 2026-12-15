@@ -21,3 +21,10 @@ The plates use Godot’s Medium materials, a 29° camera and native 4× MSAA. Ea
 | [13 Crew bus](13-bus.png) | Short cab and open bench cage for the day shift | Rock canopy and spare wheels for quarry passengers | Night coach with its factory roof |
 | [14 Road train](14-train.png) | Cradled town tanks and a filling line | Long kiln drum behind a heat screen | Matched tanks and hose lockers |
 | [15 Toll collector](15-boss.png) | Scale booth over the exposed pump and side dial | Exposed motor behind salvaged gate beams | Intact long-haul barrier kit |
+| [16 Kiln rake](16-rake.png) | Broken brick in a side crib shields the crawler | Chimney sleeve and ash separator over the rear deck | Dry cab and slag screen |
+| [17 Rail jack](17-jack.png) | Winding drums fill the cut-away switcher | Track hut and short rail counterweights | Enclosed electrical cabinet |
+| [18 Gate tug](18-tug.png) | Salvaged ferry wheelhouse, mast and single fender | Exposed helm, line handler and three tyre fenders | Enclosed flood patrol |
+
+Jobs 10–14 are proposals only. The register has **36 field conversions and 18 priority vehicles**. The condition is a cue to the crew’s supply arrangements, never a hidden health or speed modifier. The next road check includes maximum steering, tailboard travel and recovery. The longer noses, A-frame clearances and loaded springs are especially worth checking where two vehicles queue.
+
+**Reproduce the submitted designs** at the commit adding all eighteen plates, before importing the corrected bumper clearances. Run `godot --audio-driver Dummy -s test/board/rebuild_proof.gd -- /absolute/output` in an imported source checkout. Pass the sheet numbers 1 through 6 after the path to select a subset. Three calls × 54 checks cover both projections and the source pixels of each previous pose. Use the same command on later builds to inspect production changes against that first register.
