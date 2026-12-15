@@ -50,6 +50,9 @@ const LEAK_NAMES := {
 	"kite": "Glider", "crawler": "Auger", "boss": "Toll collector","tipper":"Lime tipper"
 }
 var repairs:=0
+const CREW_VAN:=6
+const RELIEF_WAVE:=6
+var relieved:=false
 const REPAIR_WAVE:=7
 const REPAIR_PRICES:=[80,125,180]
 const RETURN_REPAIR:=240
@@ -140,6 +143,34 @@ func set_loadout(keys:Array,portable:=false)->bool:
 	if phase!="build" or wave!=1 or _next_tower!=2 or ledger.spent or ledger.sales or towers.size()!=1:return false
 	if not Stock.valid(stop,keys,portable):return false
 	loadout=keys.duplicate()
+	return true
+
+
+# The van swaps a purchase permission. A crew with a live post must
+# finish its job or sell the post first, including the starter watch.
+func can_release(slot:int)->bool:
+	if fitting!=CREW_VAN or relieved or phase!="build" or wave<RELIEF_WAVE or water<=0:return false
+	if slot<0 or slot>=loadout.size():return false
+	for tower in towers:
+		if tower.type==loadout[slot]:return false
+	return true
+
+
+func relief_ready()->bool:
+	for slot in loadout.size():
+		if can_release(slot):return true
+	return false
+
+
+func dispatch_relief(slot:int,key:String,pool:Array)->bool:
+	if not can_release(slot) or key in loadout or key not in pool:return false
+	# The profile supplies the clearance list, including transfers. Stock
+	# independently checks the roster and rejects retired crew keys.
+	var next:=loadout.duplicate()
+	next[slot]=key
+	if not Stock.valid(stop,next,true):return false
+	loadout=next
+	relieved=true
 	return true
 
 
@@ -239,6 +270,7 @@ func starting_water()->int:
 	return 15 if mode==2 else 20
 
 func repair_limit()->int:
+	if fitting==CREW_VAN:return 0
 	if fitting==5:return 1
 	# A seal comes back with the receipt for each completed inspection
 	# after the authored ten. The portable repair kit has no depot crew.
