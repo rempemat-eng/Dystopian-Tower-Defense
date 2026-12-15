@@ -23,6 +23,9 @@ static func make(job:String,load_id:=-1)->Drive:
 		bed.assemble(data.parts[k])
 		drive.add_child(bed)
 		drive.beds.append(bed)
+		if job=="picker":
+			for hinge in bed.joints:
+				if hinge.kind=="hook":drive.bind_hook(hinge)
 	return drive
 
 # Vertices stay in workshop space. Parts rotate around their own centres,
@@ -109,6 +112,8 @@ class Bed extends Node3D:
 class Drive extends Node3D:
 	var beds:Array[Bed]=[]
 	var job:String
+	var socket_part:MeshInstance3D
+	var socket_at:Vector3
 	var load_id:=-1 # -1 live, 0 Bowser wreck, 1 or 2 dropped tank
 	var unit:float
 	var bar:Drawbar
@@ -123,6 +128,12 @@ class Drive extends Node3D:
 	var release_offset:=Transform3D.IDENTITY
 	var prior_hp:=-1.
 	var struck:=-INF
+
+	# Both Picker bodies use the same donor mesh. Store the eye in the
+	# moving hook's coordinates so suspension and cable angle carry it.
+	func bind_hook(hook:Joint):
+		socket_part=hook
+		socket_at=hook.pivot+Vector3(.057,-2.302,0.)
 
 	func shadows(source:MeshInstance3D):
 		for k in beds.size():

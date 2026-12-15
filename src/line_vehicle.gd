@@ -11,8 +11,6 @@ const LENGTHS:={"bike":1.2,"hauler":2.,"scrapper":1.4,"crawler":2.}
 var key:String
 var bed:Stock.Bed
 var hinge:Stock.Joint
-var socket_part:MeshInstance3D
-var socket_at:Vector3
 var axle:Vector3
 var center:Vector3
 var deployment:=0.
@@ -70,9 +68,7 @@ func _init(code:String,version:int=0):
 			socket_part=coil
 			socket_at=coil.pivot-Vector3.UP*(3.187-.177) # ring on the magnet sole
 		"scrapper":
-			var hook:Stock.Joint=parts("hook")[0]
-			socket_part=hook
-			socket_at=hook.pivot+Vector3(.057,-2.302,0.) # inside the crook
+			bind_hook(parts("hook")[0])
 		"flatbed":
 			socket_part=bed.paint
 			socket_at=Vector3(.811,1.169+1.43,.812) # starboard work light

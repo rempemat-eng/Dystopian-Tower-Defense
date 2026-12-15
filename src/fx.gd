@@ -853,8 +853,8 @@ static func _cable_path(a: Vector2, b: Vector2, progress: float) -> PackedVector
 # A rehearsal, legacy board or trial can be drawing without campaign stock.
 func _vehicle_socket(driver:Dictionary,key:String)->Vector2:
 	var rigs=app.get("rigs") if app else null
-	if rigs and rigs.has_method("vehicle_socket") and not driver.has("trial"):
-		return rigs.vehicle_socket(driver.id,key)
+	if rigs and rigs.has_method("vehicle_socket"):
+		return rigs.vehicle_socket(driver.id,driver.get("trial",key))
 	return Vector2.INF
 
 func _picker_eye(picker:Dictionary)->Vector2:

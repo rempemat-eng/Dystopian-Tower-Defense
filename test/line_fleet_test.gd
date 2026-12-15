@@ -216,10 +216,31 @@ func cables():
 				check(fx._picker_eye(picker).distance_to(hook)<.02,"Picker line follows paid and taut tackle")
 	var trial:=picker.duplicate()
 	trial.trial="picker"
-	check(fx._picker_eye(trial).is_equal_approx(Map.actor(trial)-Map.lift(.5*Map.vehicle_height())),"Dry Road uses its previous cable position")
+	check(fx._picker_eye(trial).is_equal_approx(Map.actor(trial)-Map.lift(.5*Map.vehicle_height())),"Do not tether a trial Picker to an old campaign rig with the same serial")
 	truck.type="buggy"
 	board.sync(g,clock)
 	check(not fx._vehicle_socket(truck,"flatbed").is_finite(),"A recovery handoff cannot leave a stale beacon")
+	var dry:=preload("res://src/trial_game.gd").new()
+	var driver:=dry._make_enemy(dry.convoy.s,78)
+	board.sync(dry,clock)
+	for angle:float in Map.TILTS:
+		Map.pitch=angle
+		for z:float in [1.,Map.PLAY_ZOOM,3.]:
+			Map.magnification=z
+			board.set_view(z,Map.translation,true)
+			for pull in [false,true]:
+				driver.hook=-1 if pull else 52
+				driver.tow=52 if pull else -1
+				driver.angle+=.46
+				driver.distance+=.54
+				clock+=.21
+				board.sync(dry,clock)
+				var found:=false
+				for part in board.instances[driver.id].trial.beds[0].joints:
+					if part.kind=="hook":
+						var tip:=_pixel(part,Vector3(5.518,2.405,0))
+						found=fx._picker_eye(driver).distance_to(tip)<.02
+				check(found,"Dry Road cable stays inside moving hook")
 	Map.pitch=old_pitch
 	Map.magnification=old_zoom
 	Map.translation=old_pan
