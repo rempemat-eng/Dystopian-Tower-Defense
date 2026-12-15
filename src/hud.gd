@@ -95,6 +95,7 @@ func refresh():
 	r.observe(app.wave_intro)
 	r.observe(app.wave_clear)
 	r.observe(app.notice)
+	r.observe(cab_hint)
 	r.observe(app.duration>0.)
 	r.observe(hit(app.cursor))
 	if app.selected>=0:
@@ -1348,6 +1349,42 @@ func arrival_load(spec:Dictionary)->int:
 	if spec.get("trial","")=="train" and game.tractor:return game.tractor.damage
 	return spec.damage
 
+# Use the same hovered cab as the in-world ticks, never another marker
+# over traffic. Brief passes under a stationary mouse stay quiet.
+var _cab_id:=-1
+var _cab_game:=-1
+var _cab_time:=0.
+var cab_hint:=""
+
+static func cab_receipt(live:Game,cab:Dictionary)->String:
+	var stock:=Reserve.unit(live.reserve_id)
+	var take:="At depot   −%d %s"%[mini(cab.damage,live.water),stock]
+	if cab.damage>=live.water:take+="   •   Empties depot"
+	var extra:=""
+	if cab.get("armor",0)>0:extra="    /    %d plate%s"%[cab.armor,"" if cab.armor==1 else "s"]
+	if cab.get("tow",-1)>=0:
+		var w:=live._wreck(cab.tow)
+		if w:extra="    /    Towing %d scrap"%w.value
+	return "%s    /    %d of %d HP%s    /    %s"%[vehicle_name(cab),cab.hp,cab.max_hp,extra,take]
+
+func track_cab(live:Game,id:int,delta:float):
+	if live.phase!="wave":id=-1
+	if _cab_game!=live.get_instance_id() or id!=_cab_id:
+		_cab_game=live.get_instance_id()
+		_cab_id=id
+		_cab_time=0.
+		cab_hint=""
+	if id<0:return
+	_cab_time+=minf(delta,.06)
+	if _cab_time<.11:return
+	# The previous frame owns the hover. A cab may have escaped, died
+	# or shed a trailer before this draw. Only quote a live amount.
+	for cab in live.enemies:
+		if cab.id==id:
+			cab_hint=cab_receipt(live,cab)
+			return
+	cab_hint=""
+
 func vehicle_hint(id:int)->String:
 	# Rebuilds exchange a flatbed for a Buggy mid-wave. The dispatch
 	# sheet is no longer an upper bound for a live vehicle count.
@@ -1551,6 +1588,8 @@ func hint():
 		var post:Dictionary=game.tower_at(app.selected)
 		if post and post.type in ["repeater","flak","watch"]:
 			msg=air_hint(Vector2(post.x,post.z),post.range)
+	elif cab_hint and not key and app.on_board(app.cursor):
+		msg=cab_hint
 	if msg:
 		var w:=font.get_string_size(msg,HORIZONTAL_ALIGNMENT_LEFT,-1,18).x+40
 		_space(Vector2(640,720),minf(ui_zoom(),1240./w))

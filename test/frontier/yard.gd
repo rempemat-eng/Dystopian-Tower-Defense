@@ -252,6 +252,8 @@ func _process(delta:float)->bool:
 		if lens.advance(dt) or moving:rigs.set_view(lens.zoom,lens.offset,lens.tilting())
 		if not hold and not guide and g.phase in ["wave","build"]:tick(dt*pace)
 		elif moving or not lens.offset.is_equal_approx(lens.target_offset):tick(0.)
+		var inspected:int=air._inspect if not chosen and selected<0 and over_ground() else -1
+		board.track_cab(g,inspected,dt)
 		board.queue_redraw()
 		audio.sync_traffic(g.enemies,pace,hold or guide)
 		audio.sync_music(g.phase,hold or guide,{"dock":"coast","thaw":"salt","mill":"limekiln"}.get(g.map.id,g.map.id))
@@ -647,6 +649,7 @@ func draw_hud():
 		message="%s    /    %s    /    %d HP"%[board.vehicle_name(vehicle),board.gate_terms(vehicle,g.water,g.reserve_id),roundi(vehicle.hp*g.dispatch().scale)]
 	elif note and life>0. and not chosen:message=note
 	elif g.phase=="wave" and not chosen and not selected_post:
+		if board.cab_hint and over_ground():message=board.cab_hint
 		for key in g.tower_types():
 			if board.controls.get(key,Rect2()).has_point(cursor):message=g.tower_spec(key).description
 	board.box(0,622,1280,28,board.WELL)

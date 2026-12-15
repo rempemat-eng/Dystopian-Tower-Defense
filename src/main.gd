@@ -429,6 +429,8 @@ func _process(delta):
 	if DisplayServer.get_name()!="headless":
 		if ending:sound.sync_music("credits" if ending.page==3 else "ending",false)
 		else:sound.sync_music("menu" if title_scene else game.phase,modal!="",game.map.id)
+	var inspected:=effects_layer._inspect if playing and not lesson and not chosen and not spilling and not lifting else -1
+	overlay.track_cab(game,inspected,delta)
 	overlay.refresh()
 	if playing or tilted or _last_modal!=modal:
 		tutor.queue_redraw()

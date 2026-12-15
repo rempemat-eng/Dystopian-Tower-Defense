@@ -49,6 +49,7 @@ func _run():
 	current_scene=app
 	for i in 4: await process_frame
 	panel = app.overlay
+	_check_cabs()
 	app.set_process(false)
 	app.sound.mute(true)
 	for stop in Game.Map.MAPS.size():
@@ -406,3 +407,37 @@ func _check_depot():
 	app.new_run(false,[0,1,0,true])
 	await refresh()
 	check(panel._fatal.is_empty() and "banked" in panel.loss_reason(),"Missed challenge quota cannot inherit the previous breach")
+
+
+func _check_cabs():
+	var orders:=[Game.new(),Game.new(1),Game.new(2),Game.new(3),preload("res://src/trial_game.gd").new()]
+	for live:Game in orders:
+		live.phase="wave"
+		for spec:Dictionary in live.convoy.values():
+			var cab:=live._make_enemy(spec,500)
+			cab.hp=288
+			panel.track_cab(live,cab.id,.06)
+			check(panel.cab_hint=="","A passing vehicle leaves the road quiet")
+			panel.track_cab(live,cab.id,.06)
+			var line:String=panel.cab_hint
+			check(panel.vehicle_name(cab) in line and "288 of 500 HP" in line and "−%d water"%cab.damage in line,"Show the live vehicle and debit")
+			fits(line,panel.font,18,1024)
+			cab.armor=1
+			cab.damage=2
+			cab.hp=22
+			panel.track_cab(live,cab.id,.02)
+			check("22 of 500 HP" in panel.cab_hint and "1 plate" in panel.cab_hint and "−2 water" in panel.cab_hint,"Hits, plates and dropped cargo update the receipt")
+			live.enemies.erase(cab)
+			panel.track_cab(live,cab.id,.02)
+			check(panel.cab_hint=="","Recycled hover cannot quote departed cargo")
+		live.water=1
+		var picker:=live._make_enemy(live.convoy.s,101)
+		picker.tow=411
+		live.wrecks.append({"id":411,"value":28})
+		for reserve in ["fuel","oil","water"]:
+			live.reserve_id=reserve
+			var line:String=panel.cab_receipt(live,picker)
+			check("−1 "+panel.Reserve.unit(reserve) in line and "Empties depot" in line and "28 scrap" in line,"Clamp lost cargo and keep towed scrap separate")
+			fits(line,panel.font,18,850)
+		panel.track_cab(live,-1,.1)
+		check(panel.cab_hint=="","Leaving the cab clears its message")
