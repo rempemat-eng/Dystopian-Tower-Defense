@@ -1160,7 +1160,8 @@ func _claim_hint(wreck:Dictionary) -> String:
 	if wreck.get("owner",-1)>=0:
 		if not game.rules.can_collect(game,wreck):return "Rebuilding    /    Use water or stop the flatbed before the load is lost"
 		return "Picker attaching    /    Click now for %d scrap or break the hook with the Spillway"%wreck.value
-	if wreck.get("reeling",-1)>=0: return "Reeling    /    %.1f s left    •    Click to take %d scrap now"%[game.reel_seconds()-wreck.wound,wreck.value]
+	var reel:=""
+	if wreck.get("reeling",-1)>=0:reel="Reeling    /    %.1f s left    •    "%(game.reel_seconds()-wreck.wound)
 	if game.phase=="wave":
 		var nearby:Dictionary={}
 		var gap:=INF
@@ -1170,7 +1171,8 @@ func _claim_hint(wreck:Dictionary) -> String:
 				gap=d
 				nearby=e
 		if nearby:
-			return "%s %.1f m behind    /    Click for %d scrap"%[vehicle_name(nearby),maxf(.1,gap),wreck.value]
+			return reel+"%s %.1f m behind    /    Click for %d scrap"%[vehicle_name(nearby),maxf(.1,gap),wreck.value]
+	if reel:return reel+"Click to take %d scrap now"%wreck.value
 	if game.sweep and game.phase=="wave":
 		var hold:String=game.rules.crew_hold(game,wreck)
 		if not hold.is_empty():return "%s    /    Click for %d scrap"%[hold,wreck.value]

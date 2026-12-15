@@ -74,6 +74,12 @@ func crossing():
 	var picker:=g._make_enemy(g.convoy.s,10)
 	picker.distance=arms[1]-2.
 	check(g.contested(w) and "Picker 2.0 m" in ui.wreck_hint(w),"Warn for the nearer vehicle on the other arm")
+	w.reeling=1
+	w.wound=.25
+	var race:=ui.wreck_hint(w)
+	check("2.0 s left" in race and "Picker 2.0 m" in race and "18 scrap" in race,"Incoming claim stays visible while reeling")
+	check((ui.font.get_string_size(race,HORIZONTAL_ALIGNMENT_LEFT,-1,18).x+40.)*1.15<1240.,"Race fits at maximum UI scale")
+	w.reeling=-1
 	picker.distance+=3.
 	check("Bowser 3.0 m" in ui.wreck_hint(w),"Never warn for a vehicle ahead")
 	g.toggle_sweep()
