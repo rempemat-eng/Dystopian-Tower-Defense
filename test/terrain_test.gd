@@ -15,8 +15,23 @@ func _check(ok:bool, description:String):
 		failures += 1
 		push_error(description)
 
+func _ridge(lime:bool):
+	var geology:=preload("res://src/geology.gd").new(736)
+	var edge:=Terrain.Batch.new()
+	geology.escarpment(edge,Vector3(-12,-.07,0),Vector3(12,-.07,0),
+		1.41 if lime else 1.03,[Color.BLACK,Color.GRAY,Color.SILVER,Color.WHITE],lime)
+	# Every metre of the foreground edge should slope into actual ground.
+	var buried:={}
+	for point in edge.verts:
+		if point.z>7. and point.y<-.09:
+			buried[floori(point.x)]=true
+	for metre in range(-9,9):
+		_check(buried.has(metre),"Foreground backslope reaches the floor at %d, lime=%s"%[metre,lime])
+
 func _run():
 	quit(1)
+	_ridge(false)
+	_ridge(true)
 	var field := Terrain.new()
 	root.add_child(field)
 	var model := field.get_child(0) as MeshInstance3D

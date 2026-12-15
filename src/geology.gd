@@ -171,6 +171,20 @@ func escarpment(b:Batch,start:Vector3,end:Vector3,h:float,colors:Array,limestone
 			paint=paint.lerp(colors[2],smoothstep(.492,1.046,stain))
 			var bloom:=smoothstep(.37,.722,_grain(v,1.2))
 			row.append([v,paint.lerp(colors[3],bloom*.394),Y])
+		# At 35 degrees the camera sees the back of the southern ridge.
+		# Return the lip to the floor over a broken shelf and a scree fan.
+		# Do not advance the placement RNG or move anything inside the site.
+		if out.z>.7:
+			var crest:Vector3=row.back()[0]
+			var drift:=_grain(crest,.48)
+			var bed:=_grain(crest,1.26)
+			var width:=3.63+1.12*drift+.47*large
+			for layer in [[.134,.963,.67],[.298,.57,.38],[.658,.225,.49],[1.,0.,.21]]:
+				var run:float=layer[0]*width
+				var v:=crest+out*(run+.104*bed)
+				v.y=lerpf(toe.y-.16,crest.y,layer[1]*(1.+bed*.12))
+				var paint:Color=colors[0].lerp(colors[2],layer[2]+drift*.17+bed*.09)
+				row.append([v,paint,Y])
 		wall.append(row)
 		# Talus erodes from the ravels under a joint. Keep patches open
 		# between the fans. Chips thin towards the floor of the cut.
