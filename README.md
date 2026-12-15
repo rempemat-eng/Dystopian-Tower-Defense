@@ -69,6 +69,8 @@ At six stars the **Crew van** trades all repair seals for one change of crew. Be
 
 **Continue** restores the last build. Leaving mid-wave rolls back that wave’s purchases, leaks and reserve use. Settings, records and one checkpoint for the development build live in `user://return.json`. At first launch, the game imports a valid release profile from `user://profile.json`. The files then advance separately.
 
+**Pass checkpoint adjustment.** If an older build put a crew on the new Glider landing strip, the game looks for open ground along the depot road. The crew keeps its upgrades and spending. If no safe placement exists, the game reports the conflict and preserves the original shift.
+
 **Upgrading from v1.2.1 or earlier** keeps records, settings and compatible discoveries. Old checkpoints retire and drills reopen on the rebuilt roads. The development build leaves the old file intact.
 
 ## Five-minute Mac check

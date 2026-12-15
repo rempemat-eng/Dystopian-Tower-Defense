@@ -1,4 +1,6 @@
-# Dry Road · size trial
+# Dry Road · first size trial
+
+**Historical measurements.** These bounds predate the longer, narrower [rail shunter](stance/) and the separately gated [moving trial](../dry/). The trial measures the current packed meshes, applies bend clearance on both lanes and restricts the shoulder pass to three reaches. The earlier close-queue collisions below describe the reason for that change.
 
 The six rigid vehicles fit the fixed roadside openings at the [proposed Play sizes](README.md). Leave the new models out of dispatches pending review. A straight queue fits too, but two Runners taking the inside of a tight turn would need more room.
 

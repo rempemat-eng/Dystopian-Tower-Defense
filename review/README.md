@@ -1,8 +1,36 @@
 # Dustline · Main 06 field review
 
+## Current development build
+
+[Pass, second grid](grid/pass/Second.md) · [Cut, third grid](grid/cut/) · [Original cell references](logic/) · [Longer Breaker](convoy/stance/) · [Winch in motion](reel/)
+
+![Original at left and corrected LK 02 lettering at right](grid/cut/NW-A3-C7.png)
+
+The latest changes leave the four roads and their dispatches intact. Older Pass checkpoints move any crew under the extended landing mat to a legal position on the depot road. Every other crew stays put. The inspection archive keeps the references used for the grid review. The comparison pages show the changes at the original tick.
+
+**Try the fleet.** Enable **Dry Road Trial** in Settings, return to the title and select **The Dry Road**. Press **H** or **L** for vehicle counters. The ten-wave trial ends when you leave it. The signed-out crew order, Continue and campaign records remain yours. [Running game](dry/) · [18 orders](dry/Balance.md) · [Three regional plates](frontier/regions/)
+
+![Both tanks entering the Pass](dry/LastDraw.png)
+
+**Where it still needs work.** Three active Standard orders kept 11–12 water. The fourth lost on wave nine, yet survived Drought with earlier access to a sixth post. The sample includes several orders sharing the same five crews. It cannot establish roster parity. At Play the Picker's terminal hook is small, and the Auger's tread links stay still while its rollers turn. The three regional fits have no clearance sign-off for live dispatches.
+
+[**Ropewalk and Rag mill**](frontier/) are separate Godot pilots with five Standard waves apiece. The table, shutters and new crew branches work. The canal still pays too well for Empty return. At the mill, a single island serves both routes and the late water loss is abrupt. Neither is ready for the campaign.
+
+### Verification · fleet build
+
+All **98 scripts** in the standard set passed across the run and targeted reruns, with **42,308 checks** in the [ledger](dry/Suites.md). One settings fixture still listed only the old preferences. It now exercises both a saved trial choice and missing or damaged switches. The 70 canal checks, 81 mill checks, 18 fleet runs and 356 checks repeated against the exported game pack are separate. The optional campaign-wide matrices, extended Overtime and all hardware performance gates remain open.
+
+**Mac development build** · [game source b7ec559](https://github.com/rempemat-eng/Dystopian-Tower-Defense/commit/b7ec559) · `Dustline-1.4-trial-macOS.zip`
+
+Verified the archive, ad hoc signatures on Intel and Apple Silicon executables, Retina metadata, resource seal and licenses. The exported game pack completed 90 frames and passed the trial control, simulation and mesh checks on Linux. The pack includes the seven vehicles and excludes the source-only pilots. I have no Mac measurement. The archive lacks Apple notarization.
+
+SHA-256 `e8329f8c315aa2f442d68801c8b6f2b23090fe61e17d094019df31b78e554ac8`
+
+## Previous field review
+
 **[Deadwater Pass grid findings and twelve comparisons](grid/pass/Findings.md)** · [Northwest](grid/pass/NW-Clear.png) · [Southeast](grid/pass/SE-Clear.png) · [Inspection archive](logic/)
 
-Wave 9, Dust ceiling, 63.4 seconds. The newer views use the same 35° tilt, 165% Play camera, 26 vehicles, 12 water and 76 scrap. The simulation hashes match. All forty inspection images remain in place for the rest of the grid review.
+Wave 9, Dust ceiling, 63.4 seconds. The newer views use the same 35° tilt, 165% Play camera, 26 vehicles, 12 water and 76 scrap. The simulation hashes match. The original Pass references stay in place. The other three folders were refreshed at the same clock for the next inspection.
 
 ![Original and corrected lane south of the junction](grid/pass/NW-F13-H15.png)
 
@@ -20,7 +48,7 @@ The shape on the stripe came from a stain touching a repair. The striped arm on 
 | [Placement](placement/) | Strong chalk means useful coverage. Faint strokes warn about poor reach or flooding. A crossed site gives the refusal reason. | The flyover can hide part of an installed shed. Its selection marks remain visible. |
 | [Camera settling](yard/#when-the-camera-stops) | Corrected dark paint and depth when Low and Medium reuse the stationary ground. | A few edge samples still differ between moving and stationary terrain. |
 
-## Verification
+### Previous verification · 3f9c593
 
 All **93 standard suites** in [check.sh](../test/check.sh) passed across the run and targeted reruns, with **41,815 checks** in their final results. Two earlier assertions failed. One expected the quarry's retired Relief factor. It now verifies the current schedule for all forty waves. Another counted the permanent depot sign as a receipt that failed to expire. It now tests the sign and transient receipts separately. Neither correction changed play.
 
