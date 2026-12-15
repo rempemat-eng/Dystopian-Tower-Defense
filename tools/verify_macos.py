@@ -10,7 +10,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_ZIP = ROOT / "exports" / "Dustline-macOS.zip"
-VERSION = "1.4.0"
+VERSION = "1.4.1"
+BENCHMARK = "1.4.0"
 CONTENTS = "Dustline.app/Contents/"
 PACK = CONTENTS + "Resources/Dustline.pck"
 ARCHITECTURES = {0x0100000C: "arm64", 0x01000007: "x86_64"}
@@ -27,7 +28,7 @@ def notices():
     return {path.relative_to(ROOT).as_posix(): path.read_bytes() for path in files}
 
 
-def check_pack(pack, licenses):
+def check_pack(pack, licenses, regional=False):
     # Godot 4.7 stores the v4 directory near the end of the unencrypted pack.
     header = struct.unpack_from("<4s5I2Q", pack)
     require(header[:5] == (b"GDPC", 4, 4, 7, 2), "Expected a Godot 4.7.2 pack")
@@ -35,6 +36,16 @@ def check_pack(pack, licenses):
     count, = struct.unpack_from("<I", pack, cursor)
     cursor += 4
     needed = {"project.binary", "main.tscn.remap", *licenses}
+    if regional:
+        # The game can reach the title even if one dynamically loaded part
+        # is missing. Require every shipping district script and model.
+        needed.update({"src/lobby.gdc", "src/rehearsal.gdc", "src/benchmark.gdc"})
+        for path in (ROOT / "src" / "regional").rglob("*"):
+            if path.is_file() and path.suffix in (".gd", ".res", ".gdshader"):
+                relative = path.relative_to(ROOT)
+                if path.suffix == ".gd":
+                    relative = relative.with_suffix(".gdc")
+                needed.add(relative.as_posix())
     for _ in range(count):
         length, = struct.unpack_from("<I", pack, cursor)
         cursor += 4
@@ -42,6 +53,8 @@ def check_pack(pack, licenses):
         cursor += length
         offset, size = struct.unpack_from("<QQ", pack, cursor)
         cursor += 36  # Offset, size, content digest, flags.
+        if regional:
+            require(not name.startswith(("test/", "review/")), f"Non-game asset in pack: {name}")
         if name in licenses:
             data = pack[base+offset:base+offset+size]
             require(data == licenses[name], f"Changed license in pack: {name}")
@@ -110,13 +123,15 @@ def check_binary(binary, info, manifest):
     require(seen == set(ARCHITECTURES), "Expected signed arm64 and x86_64 slices")
 
 
-def verify(path):
+def verify(path, *, allow_benchmark=False):
     with zipfile.ZipFile(path) as archive:
         require(len(archive.namelist()) == len(set(archive.namelist())), "Duplicate ZIP entry")
         info = archive.read(CONTENTS + "Info.plist")
         metadata = plistlib.loads(info)
         require(metadata["CFBundleIdentifier"] == "com.rempemat.dustline", "Wrong bundle ID")
-        require(metadata["CFBundleVersion"] == metadata["CFBundleShortVersionString"] == VERSION,
+        version = metadata["CFBundleVersion"]
+        accepted = (VERSION, BENCHMARK) if allow_benchmark else (VERSION,)
+        require(version == metadata["CFBundleShortVersionString"] and version in accepted,
                 f"Expected version {VERSION}")
         require(metadata["NSHighResolutionCapable"], "Retina support disabled")
         executable = CONTENTS + "MacOS/" + metadata["CFBundleExecutable"]
@@ -129,17 +144,17 @@ def verify(path):
             digest = hashlib.sha256(archive.read(CONTENTS + name)).digest()
             require(digest == record["hash2"], f"Corrupt resource: {name}")
         licenses = notices()
-        check_pack(archive.read(PACK), licenses)
+        check_pack(archive.read(PACK), licenses, version == VERSION)
         for name, text in licenses.items():
             require(archive.read("Licenses/" + Path(name).name) == text, f"Missing license: {name}")
         check_binary(archive.read(executable), info, manifest)
-    print(f"Dustline {VERSION} passed universal bundle, Retina, pack and license checks")
+    print(f"Dustline {version} passed universal bundle, Retina, pack and license checks")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("archive", nargs="?", type=Path, default=DEFAULT_ZIP)
     try:
-        verify(parser.parse_args().archive)
+        verify(parser.parse_args().archive, allow_benchmark=True)
     except (OSError, ValueError, KeyError, struct.error, zipfile.BadZipFile) as error:
         sys.exit(f"Verification failed: {error}")
