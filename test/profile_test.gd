@@ -110,11 +110,19 @@ func _settings() -> void:
 	var p := Profile.new(path)
 	check(p.prefs == Profile.DEFAULTS and p.record == Profile.EMPTY_RECORD and not p.tutorial_complete, "First boot defaults")
 	check(not p.has_run() and p.restore() == null, "No phantom continue slot")
-	p.prefs = {"music": 0, "effects": 100, "scale": 115, "fullscreen": true, "colorblind": true, "muted": true, "shadows": false, "graphics": 1, "auto_graphics": false, "tilt": 2}
+	p.prefs = {"music": 0, "effects": 100, "scale": 115, "fullscreen": true, "colorblind": true, "muted": true, "shadows": false, "graphics": 1, "auto_graphics": false, "tilt": 2, "dry_road": true}
 	p.tutorial_complete = true
 	check(p.save() and not FileAccess.file_exists(path + ".tmp"), "Atomic settings write leaves no temporary file")
 	var restored := Profile.new(path)
 	check(restored.prefs == p.prefs and restored.tutorial_complete, "All preferences and tutorial state survive restart")
+	p.prefs.erase("dry_road")
+	check(p.save(), "Write a profile from before the trial toggle")
+	restored = Profile.new(path)
+	check(not restored.prefs.dry_road and restored.prefs.tilt==2 and restored.tutorial_complete, "Old profiles keep the trial disabled")
+	for invalid in ["true", 1, [], null]:
+		p.prefs.dry_road=invalid
+		check(p.save() and not Profile.new(path).prefs.dry_road, "Only a boolean can enable the proving shift")
+	p.prefs.dry_road=false
 	for scale in Profile.SCALES:
 		p.prefs.scale = scale
 		check(p.save() and Profile.new(path).prefs.scale == scale, "UI scale %d round-trips" % scale)
