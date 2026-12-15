@@ -340,7 +340,16 @@ func _contracts():
 	var stock:Dictionary=standard.map.equipment
 	var boost:=roundi((stock.late_hp-1.)*100.)
 	check(stock.late_from==6 and stock.hard_rule.contains("+%d%% HP W6+"%boost),"Works register states the Drought increase and first affected train")
+	check("+2 Tenders" in stock.hard_rule,"The extra escort is disclosed on the Drought card")
 	for i in 10:
+		var formation:String=standard.waves[i].formation
+		check(relief.waves[i].formation==formation,"Only Drought changes the sailing order")
+		var escort:=formation.find("h")
+		if escort>=0:formation=formation.insert(escort+1,"h")
+		if i==9:
+			check("Xt" in formation,"A Tender follows the Gate tug on every mode")
+			formation=formation.insert(formation.find("X")+1,"tt")
+		check(formation==drought.waves[i].formation,"Drought adds two Tenders only behind the final tug")
 		var base:float=standard.waves[i].scale
 		var pressure:float=lerpf(stock.relief,stock.relief_end,clampf(float(i-5)/4.,0.,1.))*.01
 		check(is_equal_approx(relief.waves[i].scale/base,pressure),"Relief rises over the last four trains")

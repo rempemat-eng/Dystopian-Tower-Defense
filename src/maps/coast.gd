@@ -72,6 +72,16 @@ const TRAINS=[
  ["Green water",10.1,.59,3.76,"rthstbc brrttbk hbbctrtt bkkbkkt cttrhbb hsrcbtb bcrchrr ccbrtttk"],
  ["The last gate",10.4,.60,3.55,"crhbbtr bkktkkb tcbrsrt crrbbtr ccbhbbt hXtrrtt bkbrtkb ttrksctb ttctbbcbrt"]
 ]
+# Drought keeps the ordinary tanker escort. Two additional Tenders ride
+# the Gate tug's wake instead of spreading out among the patrols. They
+# still need a real queue and a flooded bank to get around the convoy.
+class GateTraffic extends "res://src/rules/traffic.gd":
+	func reinforce(train:Dictionary,at:int)->void:
+		super.reinforce(train,at)
+		if train.has("wake"):
+			var station:int=train.formation.find("X")
+			if station>=0:train.formation=train.formation.insert(station+1,train.wake)
+
 static func definition()->Dictionary:
 	var roster:=Base.CONVOY.duplicate(true)
 	roster.X.merge({"hp":588,"machine":"tug","name":"Gate tug","hint":"Opens all gates. Pump one bank or spill early."},true)
@@ -80,8 +90,10 @@ static func definition()->Dictionary:
 	var waves:=[]
 	for row in TRAINS:
 		waves.append({"name":row[0],"scale":row[1],"spacing":row[2],"gap":row[3],"formation":row[4]})
+	# The marked escort belongs to this dispatch, not later Overtime tugs.
+	waves.back().wake="tt"
 	return {
-		"rules":preload("res://src/rules/tidal.gd"),
+		"traffic":GateTraffic,"rules":preload("res://src/rules/tidal.gd"),
 		"id":"coast","title":"Low Tide Works","start":SITES[0],"sites":SITES,"backdrop":"res://src/coast.gd",
 		"depot":ROAD.back(),"road":ROAD,"shoulder":.98,"shoulder_run":6,
 		"airfield":{"high":.06,"tow":true,"landing_rise":1.64},
@@ -93,7 +105,7 @@ static func definition()->Dictionary:
 		"waves":waves,"convoy":roster,"equipment":{"pressure":{"reach":4.5,"plant":["intake","hall","screens","tanks","gate","manifold","outfall","penstock","wash"]},
 			"tracks":TRACKS,"inlet":INLET,"outfall":true,"restriction":"dry","relief":90,"relief_end":99,"pockets":POCKETS,"sides":SIDES,
 			"late_hp":1.0+DROUGHT_BONUS*.01,"late_from":6,
-			"hard_rule":"15 water  •  Escorts  •  +%d%% HP W6+  •  Spill on boss"%DROUGHT_BONUS,
+			"hard_rule":"15 water · Escort +2 Tenders · +%d%% HP W6+ · Spill tug"%DROUGHT_BONUS,
 			"tool":{"key":"C","label":"PUMP","guide":"Dry one numbered bank for 16 s each wave.","hint":"Choose a bank to keep dry"}},
 		"palette":{"foam":Color("b2ccbb"),"estuary":Color("2d695c"),"iron":Color("33494b")},
 		"star_water":13,"goal":0,"objective":"NO TENDER LEAKS"
