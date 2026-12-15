@@ -36,6 +36,15 @@ func _pressure(tier: int):
 	var pool := Pool.new()
 	var live := pool.active
 	pool.advance(0.,tier)
+	for kind in Pool.RECEIPTS:
+		pool.push(_cue(kind))
+		pool.push(_cue("impact"))
+		pool.advance(.5,tier,.25)
+		_check(live[0].age==.25 and live[1].age==.5,kind+" stays readable at double speed")
+		pool.advance(.25,tier,.25)
+		_check(live.size()==1 and live[0].kind==kind,"Speed change preserves receipt")
+		pool.advance(.25,tier,.25)
+		_check(live.is_empty(),"Normal retirement")
 	pool.push(_cue("hook"))
 	_check(live.is_empty(),"Hook state comes directly from the live cable")
 	var event := _cue("crane")

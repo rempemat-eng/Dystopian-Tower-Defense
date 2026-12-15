@@ -601,8 +601,21 @@ var _target := Vector2.ZERO
 var _display := Vector2i.ZERO
 var _tick := 0.0
 const TICK_TIME := .23
+const LOSS_TIME := .86
+var _lost := 0
+var _loss_left := 0.
+
+func pressure_loss(amount:int):
+	# Keep a short impression in the empty cells of the gauge. Voluntary
+	# water use (Spillway, Surge) never calls this.
+	if _run_id!=app.game.get_instance_id():snap_counters()
+	_lost=mini(_lost+amount,app.game.starting_water()-app.game.water)
+	_loss_left=LOSS_TIME
+	queue_redraw()
 
 func snap_counters():
+	_lost=0
+	_loss_left=0.
 	_run_id = app.game.get_instance_id()
 	_target = Vector2(app.game.water,app.game.scrap)
 	_source = _target
@@ -616,9 +629,17 @@ func _process(delta):
 	if _run_id!=app.game.get_instance_id() or app.modal!="":
 		snap_counters()
 		return
+	if _loss_left>0.:
+		_loss_left=maxf(0.,_loss_left-delta)
+		if _loss_left==0.:_lost=0
+		queue_redraw()
 	var actual := Vector2(app.game.water,app.game.scrap)
 	if actual!=_target:
 		_source = Vector2(_display)
+		# A debit must agree with the cards immediately, even if an
+		# income tick was halfway up when a player spent the money.
+		if actual.y<_target.y:_source.y=actual.y
+		if actual.x>_target.x:_lost=maxi(0,_lost-int(actual.x-_target.x))
 		_target = actual
 		_tick = 0
 	if _tick>=TICK_TIME: return
@@ -766,7 +787,11 @@ func top_bar():
 	var capacity:int=game.starting_water()
 	for j in capacity:
 		var left:=roundi(94.*j/capacity)
-		box(15+left,35,roundi(94.*(j+1)/capacity)-left-1,4,AQUA if j<game.water else WELL)
+		var len_px:=roundi(94.*(j+1)/capacity)-left-1
+		box(15+left,35,len_px,4,AQUA if j<game.water else WELL)
+		if j>=game.water and j<game.water+_lost:
+			# Below the full gauge and half height, so it also reads in monochrome.
+			box(15+left,38,len_px,2,Color(ORANGE,smoothstep(0.,.31,_loss_left)))
 	_divider(121)
 	if _register("ledger",Rect2(123,0,135,45)):box(123,0,135,45,IRON)
 	nut(SCRAP_HUB.x,SCRAP_HUB.y,12,GOLD)

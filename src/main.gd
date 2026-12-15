@@ -323,7 +323,7 @@ func _process(delta):
 		clock += dt
 		duration -= delta
 		wave_intro = maxf(0,wave_intro-delta)
-		effect_pool.advance(dt,quality.tier)
+		effect_pool.advance(dt,quality.tier,minf(delta,.15))
 		var old_phase := game.phase
 		var practicing:=tutor.practicing()
 		if practicing: tutor.advance(minf(delta,.15))
@@ -335,6 +335,7 @@ func _process(delta):
 		for e in game.events:
 			e.age = 0.0
 			e.duration = .75
+			if e.kind=="leak":overlay.pressure_loss(e.value)
 			if e.kind=="pulse":e.duration=.54
 			if e.kind=="crane":e.duration=2.
 			if e.kind=="rush":rigs.animate(e,clock)
@@ -408,7 +409,7 @@ func _camera(delta:float):
 func note(message:String,cue:String="select"):
 	duration = 2.4
 	notice = message
-	sound.play(cue)
+	if not cue.is_empty():sound.play(cue)
 
 func on_board(p:Vector2) -> bool:
 	if p.x<0 or p.x>=1280 or not overlay.on_board_y(p.y):return false
@@ -700,7 +701,7 @@ func action(key:String):
 			if game.repair():
 				if chosen!="" and game.scrap<game.tower_spec(chosen).cost: cancel()
 				checkpoint()
-				note("Depot patched    /    +1 water","select")
+				note("Depot patched    /    +1 water","")
 			else:note(overlay.repair_hint(game) if game.fitting==Game.CREW_VAN or game.wave>=Game.REPAIR_WAVE else "Repairs open in wave 7","error")
 		"sweep":
 			if game.toggle_sweep():
@@ -728,7 +729,7 @@ func action(key:String):
 			if game.upgrade(selected,int(key=="alternate")):
 				checkpoint()
 				transaction("upgrade",t,-price)
-				note("%s    /    %s    •    Level %d" % [game.tower_spec(t.type).name,game.tower_paths(t.type)[t.branch].name,t.level],"select")
+				note("%s    /    %s    •    Level %d" % [game.tower_spec(t.type).name,game.tower_paths(t.type)[t.branch].name,t.level],"")
 			elif price>0: note("Need %d more scrap"%(price-game.scrap),"error")
 		"sell":
 			var t := game.tower_at(selected)

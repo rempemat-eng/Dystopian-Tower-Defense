@@ -206,8 +206,16 @@ func _check_live_display():
 	g.water-=4
 	panel._process(.05)
 	check(panel._display.x<start.x and panel._display.x>g.water and panel._display.y>start.y and panel._display.y<g.scrap,"Water and scrap counters roll in both directions")
+	check(panel._lost==0,"Deliberate water use leaves no loss impression")
 	g.scrap-=60
+	panel._process(.001)
+	check(panel._display.y==g.scrap,"A purchase cuts through unfinished income immediately")
+	panel.pressure_loss(3)
+	panel.pressure_loss(1)
 	panel._process(panel.TICK_TIME)
+	check(panel._lost==4,"Bunched leaks share the same gauge")
+	panel._process(panel.LOSS_TIME)
+	check(panel._lost==0,"Damage marks retire in real time")
 	check(panel._display==Vector2i(g.water,g.scrap),"Back-to-back transactions settle at the actual total")
 	app.new_run()
 	panel._process(.01)

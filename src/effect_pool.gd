@@ -38,11 +38,14 @@ func _least_important() -> int:
 			victim = i
 	return victim
 
-func advance(dt: float, tier: int) -> void:
+# The convoy clock owns motion and equipment. A payment must stay legible
+# for the same time at 1× and 2×, including when speed changes mid-flight.
+const RECEIPTS := ["build","sell","upgrade","salvage","leak","theft","crush","drop"]
+func advance(dt: float, tier: int, presentation_dt: float = -1.) -> void:
 	limit = CAPACITY[tier]
 	for i in range(active.size()-1,-1,-1):
 		var fx := active[i]
-		fx.age += dt
+		fx.age += presentation_dt if presentation_dt>=0. and fx.kind in RECEIPTS else dt
 		if fx.age >= fx.duration:
 			_retire(i)
 	while active.size() > limit:
