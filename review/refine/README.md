@@ -1,6 +1,6 @@
 # Main 06 · Readability and inspection
 
-The Mac comparison build is from `9c7095c`. It includes the four campaign stops, the shared HUD and the benchmark. The [Regional Line](../inland/) still runs separately. The four extra stops and the Second call changes belong to that trial.
+The Mac comparison build is from `8dea882`. It includes the four campaign stops, the shared HUD and the benchmark. The [Regional Line](../inland/) still runs separately. The four extra stops and the Second call changes belong to that trial.
 
 ## What changed
 
