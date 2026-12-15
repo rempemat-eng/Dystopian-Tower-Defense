@@ -21,6 +21,21 @@ func glass(site:Node3D,level:MeshInstance3D,rise:float):
 	check(level.position.y+bounds.end.y<rise+1.16,"Keep the sight line below the nameplate")
 	check(level.get_parent()==site,"Level travels separately from the case")
 
+func ladder(mesh:Plant.B,r:float,face:Vector3):
+	# Measure both side rails at the top of the access run. Their
+	# radial offset gives a shoe room to pass the shell at each rung.
+	var left:=INF
+	var right:=INF
+	for v in mesh.verts:
+		if v.y<2.528 or v.y>2.67:continue
+		var offset:=v.dot(face.cross(Vector3.UP))
+		if absf(offset)<.15 or absf(offset)>.225 or v.dot(face)<r+.08:continue
+		var gap:=Vector2(v.x,v.z).length()-r
+		if offset<0.:left=minf(left,gap)
+		else:right=minf(right,gap)
+	check(is_finite(left) and is_finite(right),"Two raised rails follow the face")
+	check(absf(left-right)<.005 and left>.128 and left<.179,"Rail cleats have equal radial stand-off")
+
 func _initialize():
 	var g:=Register.make()
 	var map=g.map
@@ -38,6 +53,21 @@ func _initialize():
 				var room:=local.length()-1.27 if row[0]=="wash" else (local-Vector2(2.796,.782)).max(Vector2.ZERO).length()
 				distance=minf(distance,room)
 	check(distance>.775,"Loaded turn clear of tank and stock, gap %.3f"%distance)
+	for side:float in [-1.,1.]:
+		var bend:=Mill.B.new()
+		Plant.pump_elbow(bend,Vector3.ZERO,side)
+		var wet:=AABB()
+		var dry:=AABB()
+		for v in bend.verts:
+			if v.y>.15 or v.y< -.1:continue
+			if v.z< -.22:
+				if dry.size==Vector3.ZERO:dry=AABB(v,Vector3.ONE*.001)
+				dry=dry.expand(v)
+			elif v.z>.45:
+				if wet.size==Vector3.ZERO:wet=AABB(v,Vector3.ONE*.001)
+				wet=wet.expand(v)
+		check(dry.size.x>.3 and wet.size.x>.2 and absf(dry.get_center().x-wet.get_center().x)>.7,"Suction and discharge legs read separately from all tilts")
+		check(maxf(dry.end.x*side,wet.end.x*side)<.532 and minf(dry.position.x*side,wet.position.x*side)>-.823,"Pipe ends clear coping and guard feet")
 	var court:=Mill.B.new()
 	Plant.wash_return(court)
 	var nearest:=INF
@@ -67,9 +97,17 @@ func _initialize():
 		check(lock.map.distance_to_road(Vector2(contact.x,contact.z))<1.19,"Detached branch "+str(i))
 	var pump:=Mill.new(g.map)
 	glass(pump,pump.gauge,0.)
+	var cylinder:=Mill.B.new()
+	pump._vessel(cylinder,Vector3.ZERO,1.27,2.38,Mill.RUST)
+	ladder(cylinder,1.27,Vector3.BACK)
 	pump.free()
 	var wharf:=Lift.new(lock.map)
 	glass(wharf,wharf.level,.145)
+	var tank:=Lift.Batch.new()
+	var axis:=(Vector3.BACK+Vector3.RIGHT*.237).normalized()
+	wharf._tank(tank,Vector3.RIGHT*3.,2.472,Lift.TEAL)
+	for i in tank.verts.size():tank.verts[i]-=Vector3.RIGHT*3.
+	ladder(tank,.961,axis)
 	check(is_equal_approx(wharf.lens.position.y,.145+Plant.TOP),"Lock repeater seated inside lens bail")
 	wharf.free()
 	print("Western loading yards: %d checks, %d failed"%[checks,failures])

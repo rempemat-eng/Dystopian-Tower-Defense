@@ -99,8 +99,8 @@ static func cap(b:B,p:Vector3,r:float,h:float,hatch:float,serial:String,shade:Co
 		b.triangle(tip,tangent*.037+q,tip+Y*.039+tangent*.033,shade.darkened(.32))
 
 # Rag mill's last stage returns the screened wash to the pulper. The
-# screened bays are joined below the grated crosswalk. Two working pipe
-# stubs end in underground collars on the public-road side of the yard.
+# screened bays are joined below the grated crosswalk. Dog-legged pairs
+# reach past the guard ends to dismountable risers beside the paving.
 const WASH_WEST:=Vector3(-10.94,0.,13.095)
 const WASH_EAST:=Vector3(10.16,0.,13.035)
 
@@ -180,11 +180,33 @@ static func wash_return(b:B):
 		for h:float in [.438,.744]:
 			b.pipe(inner+Y*h,far+Y*h,.029,CAST if h<.5 else OX)
 		var lip:Vector3=(west+X*.88) if not i else (east-X*.82)
-		var stub:=lip-Z*.376
-		var elbow:=stub+Y*.604
-		b.pipe(stub-Y*.096,stub+Y*.091,.208,ZINC,12)
-		b.pipe(stub+Y*.082,elbow+Y*.04,.124,ZINC,12)
-		b.pipe(elbow,elbow+Z*1.071,.121,OX,12)
-		b.pipe(elbow+Z*1.014,lip+Z*.638-Y*.022,.113,CAST,12)
-		b.pipe(elbow+Z*.338,elbow+Z*.428,.151,STEEL,12)
-		b.beam(lip+Y*.096,lip+Y*.481,.177,.144,CAST)
+		var stance:=1. if not i else -1.
+		pump_elbow(b,lip,stance)
+
+static func pump_elbow(b:B,lip:Vector3,stance:float):
+	# The two drops used to align exactly along the viewing direction.
+	# A lateral header lets a hand get at the wet-end union from the bank.
+	var along:=X*stance
+	var stub:=lip-Z*.408-along*.493
+	var heel:=stub+Y*.572
+	var tip:=heel+along*.754
+	var toe:=tip+Z*1.174
+	b.block(stub+Y*.011,Vector3(.477,.136,.468),.047,STEEL)
+	b.pipe(stub+Y*.069,stub+Y*.142,.177,ZINC,14)
+	b.pipe(stub+Y*.128,heel,.107,ZINC,12)
+	# Cast return fittings straddle the ends of the welded straight spans.
+	for joint:Vector3 in [heel,tip,toe]:
+		b.block(joint,Vector3(.249,.245,.246),.059,OX)
+	b.pipe(heel,tip,.113,OX,12)
+	b.pipe(tip,toe,.113,ZINC,12)
+	b.pipe(toe,toe-Y*.623,.108,CAST,12)
+	for at:Vector3 in [tip+Z*.114,toe-Z*.163]:
+		b.pipe(at-Z*.036,at+Z*.036,.141,STEEL,14)
+	var union:=tip-along*.392
+	b.pipe(union-X*.062,union+X*.062,.158,ZINC,16)
+	for j in 6:
+		var bolt:=union+Y.rotated(X,j*TAU/6)*.128
+		b.pipe(bolt-X*.081,bolt+X*.081,.014,STEEL,6)
+	var seat:=tip+Z*.408
+	b.beam(seat-Y*.474,seat-Y*.107,.169,.137,CAST)
+	b.block(seat-Y*.122,Vector3(.22,.066,.133),.018,STEEL)

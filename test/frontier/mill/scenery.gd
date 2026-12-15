@@ -164,6 +164,9 @@ func _receiving(b:B):
 	b.beam(p-Z*1.7+Y*2.09,p+Z*1.7+Y*2.09,.171,.175,COOL)
 	b.roof(p+X*2.2+Y*2.36-Z*1.73,Z*3.52-Y*.193,4.71,[RUST,OX,TAR,COOL,SLATE])
 	var at:=p+X*1.458+Z*1.793+Y*2.254
+	for side:float in [-1.,1.]:
+		var lug:=at+X*.339*side
+		b.beam(lug,lug-Y*.167-Z*.252,.038,.037,DULL)
 	b.block(at,Vector3(.85,.217,.095),.022,COOL)
 	Steel._stamp(b,at+Z*.057,X*.366,Y*.063,"WATER 06")
 	# Cast-iron neck between weighbridge and cistern.
@@ -183,16 +186,21 @@ func _vessel(b:B,p:Vector3,r:float,h:float,paint:Color):
 		var d:=(r*X).rotated(Y,i*TAU/10)
 		b.beam(p+d,p+d+Y*h,.041,.058,paint.darkened(.22))
 	# The ladder stands off the bottom ring with clips into two hoops.
-	var top:=p+Z*(r+.185)
+	# Both sides have the same clearance from the shell. Anchor the
+	# ladder on every strap rather than leaving its centre unsupported.
+	var top:=p+Z*sqrt(pow(r+.175,2)-pow(.191,2))
 	for side:float in [-1.,1.]:
 		var stanchion:=top+X*.191*side
 		b.pipe(stanchion-Y*.046,stanchion+Y*(h+.217),.025,SLATE)
 		b.block(stanchion+Y*.021,Vector3(.118,.108,.129),.011,OX)
-		for f:float in [.14,.94]:
+		for f:float in [.14,.53,.94]:
 			var lug:=stanchion+Y*(h*f+.047)
-			b.pipe(lug-Z*.207,lug,.022,SLATE,7)
-	for j in range(1,int(h/.196)+1):
-		var rung:=top+Y*.196*j
+			var arm:=(stanchion-p).normalized()
+			var cleat:=lug-arm*.156
+			b.pipe(cleat-arm*.029,cleat+arm*.023,.052,OX,9)
+			b.pipe(cleat,lug,.021,SLATE,7)
+	for j in range(1,int(h/.236)+1):
+		var rung:=top+Y*.236*j
 		b.pipe(rung-.2*X,rung+.2*X,.021,ASH)
 	Plant.cap(b,p,r,h+.48,r*.28,"06" if paint==RUST else ("04" if paint==COOL else "02"),paint)
 	for i in 12:
@@ -462,8 +470,8 @@ func _yard_details(b:B,map):
 	# the cut above the buried tube at the pallet bay.
 	for line in [[Vector3(-25.43,-.018,11.33),Vector3(-25.46,-.018,12.761)],
 			[Vector3(-25.46,-.018,12.761),Vector3(-15.72,-.018,13.781)],
-			[Vector3(-15.72,-.018,13.781),Vector3(-10.06,-.018,12.718)],
-			[Vector3(12.31,-.018,12.46),Vector3(9.34,-.018,12.659)],
+			[Vector3(-15.72,-.018,13.781),Vector3(-10.553,-.018,12.687)],
+			[Vector3(12.31,-.018,12.46),Vector3(9.833,-.018,12.627)],
 			[Vector3(12.31,-.018,12.46),Vector3(13.11,-.018,10.84)]]:
 		var run:Vector3=line[0].direction_to(line[1])
 		var off:=run.cross(Y)*.136

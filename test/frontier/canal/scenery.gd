@@ -573,14 +573,23 @@ func _tank(b:Batch,o:Vector3,h:float,c:Color):
 		var ray:=X.rotated(Y,(i+.2)*TAU/10.)
 		b.beam(o+ray*.99+Y*(h+.119),o+ray*.47+Y*(h+.276),.023,.021,c.darkened(.31))
 	if o.x>0.:
-		for side:float in [-1.,1.]:
-			var heel:=o+X*1.156+Z*.183*side-Z*.146
-			b.pipe(heel+Y*.143,heel+Y*(h+.18),.026,ASH)
-			for y:float in [.44,h-.101]:
-				b.pipe(heel+Y*y,heel+Y*y-X*.294,.027,CAST)
-		for i in 12:
-			var rung:=o+X*1.156+Y*(.31+i*.198)-Z*.146
-			b.pipe(rung-Z*.194,rung+Z*.194,.023,IRON)
+		# Tangent ladder. Both shoes stand on the plinth and every cleat
+		# lands radially on its own hoop, well clear of the signal feed.
+		var out:=(Z+X*.237).normalized()
+		var side:=out.cross(Y)
+		var rise:=o+out*sqrt(pow(1.144,2)-pow(.189,2))
+		for hand:float in [-1.,1.]:
+			var heel:=rise+side*.189*hand
+			b.block(heel+Y*.165,Vector3(.128,.074,.114),.012,CAST)
+			b.pipe(heel+Y*.166,heel+Y*(h+.18),.025,ASH)
+			for y:float in [.44,h*.674,h-.101]:
+				var arm:=(heel-o).normalized()
+				var pin:=heel+Y*(y+.031)
+				b.pipe(pin-arm*.183,pin-arm*.142,.047,CAST)
+				b.pipe(pin-arm*.155,pin,.021,IRON)
+		for i in 10:
+			var rung:=rise+Y*(.334+i*.235)
+			b.pipe(rung-side*.194,rung+side*.194,.019,IRON)
 
 func _cistern(b:Batch):
 	var q:=Vector3(23.077,0.,-4.34)
