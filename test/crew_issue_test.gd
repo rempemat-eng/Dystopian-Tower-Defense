@@ -3,6 +3,7 @@ extends SceneTree
 ## and atlas tests check clearances. Here we check the details that distinguish
 ## the nearest three silhouettes and the previously unsupported offcuts.
 const Depot:=preload("res://src/depots.gd")
+const Paint:=preload("res://src/traffic_paint.gd")
 var checks:=0
 var failures:=0
 
@@ -18,6 +19,7 @@ func inspect(type:String,k:int,plinth:Dictionary,full:bool):
 	var vs:PackedVector3Array=data[Mesh.ARRAY_VERTEX]
 	var tags:PackedVector2Array=data[Mesh.ARRAY_TEX_UV2]
 	var paint:PackedColorArray=data[Mesh.ARRAY_COLOR]
+	var sample:=Paint._linear(Paint.PAINT[type][0])
 	var stock:=0
 	var stamp:="%s/%d/%s"%[type,k,"High" if full else "Low"]
 	for i in vs.size():
@@ -28,7 +30,11 @@ func inspect(type:String,k:int,plinth:Dictionary,full:bool):
 			"repeater":
 				if grain==6 and p.z<.67 and p.x>.67:stock+=1
 			"pitch":
-				if grain==3 and p.x<-.58 and p.z>1.36 and c.r>.29 and c.g>.138 and c.g<.35 and c.b<.08:stock+=1
+				# The drum itself must receive the shader's livery mark.
+				# A refit can also carry unrelated painted trim.
+				if grain==3 and p.x<-.58 and p.z>1.36 and c.r>.29 and c.g>.138 and c.g<.35 and c.b<.08:
+					var delta:=(Vector3(c.r,c.g,c.b)-sample).abs()
+					if delta[delta.max_axis_index()]<.005:stock+=1
 			"sight":
 				# The low blind trades the awning for an open sky.
 				if k==4:

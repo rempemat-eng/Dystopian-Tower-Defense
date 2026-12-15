@@ -15,7 +15,9 @@ const FILL := {
 const PAINT := {
 	"repeater":["ce4f33","ff5935"], "comb":["d59130","ffd357"],
 	"mortar":["b69e71","ebdbb4"], "winch":["d59130","fbb53c"],
-	"sight":["9c8b67","e1c082"], "pitch":["ce4f33","fa5526"],
+	# Pick up the ochre vessel body on every Pitch pot. Only one refit
+	# still has Ratchet-red trim, so it cannot identify the issue.
+	"sight":["9c8b67","e1c082"], "pitch":["a67432","d59e49"],
 	"flak":["476979","85c3d5"], "rack":["30756e","60c1b6"],
 	"watch":["30756e","75cabe"], "standpipe":["30756e","4ecbbd"],
 	"bike":["dfd1ab","fff6ba"], "buggy":["dfd5b4","e3f3ff"],
