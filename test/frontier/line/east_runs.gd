@@ -1,13 +1,13 @@
 extends SceneTree
 ## Full shifts with an empty training book. Buy against earned receipts.
 ## Command line filters: canal, mill, dock or thaw then mode 0..2 and
-## optional roster 0 or 1. Add "passive" to stand down during waves.
-const Duty=preload("res://test/frontier/line/east_duty.gd")
+## optional roster 0 or 1. Dry Dock also supports roster 2. Add "passive" to stand down during waves.
+const Duty=preload("res://src/regional/line/east_duty.gd")
 const Route=preload("res://test/frontier/relief/order.gd").DESKS
-const Book=preload("res://test/frontier/line/book.gd")
-const Local=preload("res://test/frontier/line/local_freight.gd")
+const Book=preload("res://src/regional/line/book.gd")
+const Local=preload("res://src/regional/line/local_freight.gd")
 const Dry=preload("res://src/dry_freight.gd")
-const Portable=preload("res://test/frontier/line/portable.gd")
+const Portable=preload("res://src/regional/line/portable.gd")
 const Canal=preload("res://test/frontier/canal/orders.gd")
 const Mill=preload("res://test/frontier/mill/order.gd")
 const Dock=preload("res://test/frontier/dock/order.gd")
@@ -15,7 +15,7 @@ const Thaw=preload("res://test/frontier/thaw/order.gd")
 const LABELS:={
 	"canal":["Towpath","Empty return"],
 	"mill":["Roll turn","Knock off"],
-	"dock":["Floats","Long quay"],
+	"dock":["Floats","Long quay","No Ratchet"],
 	"thaw":["Salt on the bend","Cold return"]}
 const SECOND:={
 	"canal":["repeater","gang","rack","sight","winch","pitch"],
@@ -37,9 +37,10 @@ const LOCAL:={
 	"thaw":[[4,"condenser"],[0,0],[0,0],[2,"grit"],[8,"sight"],[4,0],[4,0],[8,1],[8,1],
 		[5,"repeater"],[5,1],[5,1],[9,"repeater"],[9,0],[9,0],[7,"mortar"],[7,0],[7,0],
 		[3,"repeater"],[3,1],[3,1],[2,1],[2,1]]}
+const NO_RATCHET:=["sight","scale","capstan","mortar","pitch","rack"]
 var invalid:=0
 
-func hire(g)->bool:
+func hire(g,sold:bool)->bool:
 	var targets:={}
 	for row:Array in LOCAL[g.map.id]:
 		var p:Vector2=g.map.sites[row[0]]
@@ -49,7 +50,8 @@ func hire(g)->bool:
 				t=post
 				break
 		if row[1] is String:
-			if not t and g.build(p,row[1]):return true
+			var crew:String="pitch" if sold and row[1]=="repeater" else row[1]
+			if not t and g.build(p,crew):return true
 			if not t:return false
 		else:
 			targets[row[0]]=targets.get(row[0],1)+1
@@ -61,7 +63,8 @@ func run(site:String,mode:int,plan:int,active:bool):
 	var at:=Book.IDS.find(site)
 	var record:=Book.new(false)
 	for i in at:record.results[Book.IDS[i]]={"Standard":Vector2i(1,4)}
-	if plan==1 and not record.assign(at,SECOND[site]):
+	var sold:=plan==2
+	if plan>0 and not record.assign(at,NO_RATCHET if sold else SECOND[site]):
 		push_error("Locked crew in "+site)
 		invalid+=1
 		return
@@ -79,12 +82,16 @@ func run(site:String,mode:int,plan:int,active:bool):
 	canal.queue=[["gang",1],["repeater",6],["sight",9],[1,0],[2,1],[1,0],[2,1],[3,1],[3,1],[4,0],[4,0],
 		["rack",7],[5,0],[5,0],["winch",2],[6,0],[6,0]]+Canal.EXTRA
 	var initial:int=g.scrap
+	if sold and (not g.sell(g.towers.front().id) or not g.build(g.map.sites[0],"sight")):
+		push_error("Starter sale or first replacement refused")
+		invalid+=1
+		return
 	var line:=PackedStringArray()
 	var time:=0
 	while g.phase=="build" and line.size()<10:
 		if active:g.clear_yard()
-		if plan==0:
-			while hire(g):pass
+		if plan==0 or sold:
+			while hire(g,sold):pass
 		else:
 			match site:
 				"canal":canal.buy(g)
@@ -107,7 +114,7 @@ func run(site:String,mode:int,plan:int,active:bool):
 			g.events.clear()
 			ticks+=1
 		time+=ticks
-		if g.phase=="wave" or g.scrap<0 or g.scrap!=initial+g.ledger.waves+g.ledger.tags+g.ledger.salvage+g.ledger.bounty-g.ledger.spent:
+		if g.phase=="wave" or g.scrap<0 or g.scrap!=initial+g.ledger.sales+g.ledger.waves+g.ledger.tags+g.ledger.salvage+g.ledger.bounty-g.ledger.spent:
 			push_error("Bad receipts or stalled convoy at "+site)
 			invalid+=1
 			return
@@ -130,7 +137,7 @@ func _initialize():
 		if args and args[0]!=site and args[0]!="all":continue
 		for mode in [2,1,0]:
 			if args.size()>1 and args[1]!=str(mode) and args[1]!="all":continue
-			for plan in 2:
+			for plan in LABELS[site].size():
 				if args.size()>2 and args[2]!=str(plan) and args[2]!="all":continue
 				run(site,mode,plan,"passive" not in args)
 	quit(int(invalid>0))
