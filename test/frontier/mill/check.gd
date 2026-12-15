@@ -279,7 +279,52 @@ func crew_receipts():
 	Books.advance(dry)
 	expect(not dry.charged,"A clear cannot reopen a dry valve")
 
+func drays():
+	# A missed identification is recoverable until the very end of
+	# the bay. The rear wall and a sold porter never tag the next cab.
+	for action in ["miss","open","wet","stamp","retry"]:
+		var g=Book.make()
+		var r=g.rules
+		var grade:=0 if action=="retry" else 1
+		if not grade:r.transfer()
+		var e=cab(g,"d",20.,grade)
+		r.after_move(g)
+		expect(r.closed(e),"The covered cart entered a closed drying row")
+		if action=="open":
+			r.transfer()
+			r.after_move(g)
+			r.lock=0.
+			r.transfer()
+			r.after_move(g)
+		if action=="stamp":
+			var bell=issue(g,0)
+			r._admit(g,bell,e,1,true)
+			r.after_move(g)
+		e.distance=g.map.lengths(grade).front()+38.
+		g._position(e)
+		r.after_move(g)
+		var missed:bool=action not in ["open","stamp"]
+		expect(r.closed(e)==missed and r.wrapped==int(missed),"The full crossing determines cover after "+action)
+		if not missed:continue
+		for plot in ["repeater","sight","bell"]:
+			expect(not r.can_target(g,{"type":plot,"id":990},e),"No firing solution through an unregistered canvas")
+		match action:
+			"miss":
+				e.distance=g.map.merge
+				g._position(e)
+			"wet":
+				g.phase="wave"
+				expect(g.use_spill(g._point(e)),"A visible cab can be flushed out past the shutters")
+			"retry":
+				r.lock=0.
+				r.transfer()
+				e.distance=g.map.distances[9*18]
+				g._position(e)
+		r.after_move(g)
+		expect(not r.closed(e),"Reacquire at gate, valve or second opening after "+action)
+
 func _initialize():
+	drays()
 	survey()
 	crew_receipts()
 	contracts()

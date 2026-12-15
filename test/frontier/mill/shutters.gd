@@ -17,6 +17,7 @@ var warning:=0.
 var turns:=0
 var denied:=0
 var press_approach:=false
+var wrapped:=0
 
 func _init():
 	tower_specs.bell={"name":"Shift bell","cost":61,"damage":0,"range":5.7,"rate":1.3,
@@ -51,7 +52,7 @@ static func bay(e:Dictionary)->int:
 	return -1
 
 func closed(e:Dictionary)->bool:
-	return e.grade!=open and bay(e)>=0
+	return e.get("wrapped",false) or e.grade!=open and bay(e)>=0
 
 func can_target(_g,t:Dictionary,e:Dictionary)->bool:
 	if t.type=="bell":
@@ -190,6 +191,24 @@ func step(g):
 				denied+=1
 				_order("Press past the loading bay   /   No spare felt")
 
+func _docket(g,e:Dictionary,here:int,covered:bool):
+	# A closed row can send out an unidentified load. A glimpse through
+	# an open blind registers it for the other crews for that pass.
+	var prior:int=e.get("bay",-1)
+	var identified:bool=g._wet(e) or e.distance>=g.map.merge or e.get("called",0.)>0.
+	if here>=0:
+		if prior!=here:e.unseen=true
+		if not covered:
+			e.unseen=false
+			e.wrapped=false
+	elif prior>=0 and e.get("unseen",false) and not identified:
+		e.wrapped=true
+		wrapped+=1
+		_order("Canvas drawn   /   Catch the dray at the next open blind or junction")
+	if identified:
+		e.unseen=false
+		e.wrapped=false
+
 func after_move(g):
 	for e in g.enemies:
 		var here:=bay(e)
@@ -199,6 +218,7 @@ func after_move(g):
 			else:
 				e.called=0.
 				_call_forward(g,e)
+		if e.type=="dray":_docket(g,e,here,covered)
 		e.bay=here
 		e.covered=covered
 

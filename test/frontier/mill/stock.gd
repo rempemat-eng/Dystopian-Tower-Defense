@@ -75,6 +75,21 @@ static func dray(b:B,body:Node3D,canvas:Color):
 	for z in [-.286,.286]:
 		b.pipe(Vector3(-.861,.834,z),Vector3(-.878,.568,z),.015,DULL,6)
 
+	# Draw the loose end over the cab if no porter logged the load.
+	# Leave the driver's slit open below the canvas brow.
+	var shroud:=B.new()
+	for side:float in [-1.,1.]:
+		var peak:=Vector3(.15,.984,0.)
+		var shoulder:=Vector3(.155,.884,.376*side)
+		var brow:=Vector3(.722,.866,.368*side)
+		var tip:=Vector3(.704,.893,0.)
+		shroud.quad(peak,shoulder,brow,tip,canvas.lightened(.21))
+		shroud.quad(shoulder,brow,brow-Y*.258-X*.094,shoulder-Y*.371,canvas)
+		shroud.beam(shoulder+Z*.008*side,brow+Z*.008*side,.035,.025,DULL)
+		shroud.pipe(brow,brow-Y*.291-X*.097,.013,DULL,6)
+		shroud.beam(peak.lerp(tip,.66)+Y*.009,shoulder.lerp(brow,.66)+Y*.009,.051,.016,IRON)
+	paint(shroud,"Wrap",body,Vector3.ZERO).visible=false
+
 static func service(b:B,body:Node3D):
 	b.block(Vector3(-.338,.59,0.),Vector3(1.17,.58,.738),.072,Color("864d37"))
 	b.block(Vector3(-.34,.879,0),Vector3(1.21,.063,.76),.071,ASH)

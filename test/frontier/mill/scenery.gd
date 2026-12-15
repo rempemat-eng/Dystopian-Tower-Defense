@@ -366,7 +366,9 @@ func sync_local(g,time:float):
 					pad.position.y=move_toward(pad.position.y,1.238-i*.18 if i<e.armor else 1.391,delta*4.3)
 					pad.visible=pad.position.y<1.368
 				for key in ["Front","Rear"]:rig.get_node(key).rotation.z=e.distance*.97
-			"dray":rig.get_node("Canvas").rotation.z=-.09 if g.rules.closed(e) else -.71
+			"dray":
+				rig.get_node("Canvas").rotation.z=-.09 if g.rules.closed(e) else -.71
+				rig.get_node("Wrap").visible=e.get("wrapped",false)
 	for key in fittings.keys():
 		if not fittings[key].get_meta("seen"):
 			fittings[key].queue_free()

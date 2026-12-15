@@ -6,7 +6,7 @@ func make_game()->Game:return Order.Book.make(difficulty)
 func entries()->Dictionary:
 	return {
 		"Drying blinds":"F opens the court or both returns. Leave 4.2 seconds before switching back.",
-		"Covered dray":"Takes 2 water. Hides in closed canvas. Open its row or catch it past the blinds.",
+		"Covered dray":"Takes 2. Open its row once, or it hides to the merge. A Spillway strips cover.",
 		"Breakdown van":"Takes 2. Stops once to mend a Bowser. Stop either cab in 1.92 seconds.",
 		"Felt press":"Takes 10. Keep the court open or break four layers of felt with quick hits.",
 		"Shift bell":"Calls a cab for one nearby crew. Pair with a Ratchet or Long sight.",
@@ -30,7 +30,7 @@ func instructions(game:Game)->String:
 	if game.rules.warning>0.:return game.rules.latest
 	if game.wave>10:return "Another shift. The court is shorter. Keep a second crew at the water gate."
 	return [
-		"Guard the morning water. Press F to open the upper court when a covered dray hides behind canvas.",
+		"Guard the water. Press F to see a covered dray. Miss its whole row and it hides to the junction.",
 		"Place a Shift bell near the Ratchet. Upgrade with Q to keep a sighting when the blinds close.",
 		"A van stops to patch a Bowser. Stop either cab within two seconds to break the repair." if challenge else "A van stops to patch a Bowser. W and a click on either cab interrupt the repair.",
 		"Sorting traffic turns back beside the paper rolls. One post between the rows can cover both passes.",
