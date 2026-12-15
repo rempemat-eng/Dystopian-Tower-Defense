@@ -1,0 +1,184 @@
+extends SceneTree
+const Order=preload("res://test/frontier/relief/order.gd")
+const Duty=Order.Duty
+const Game=preload("res://src/game.gd")
+const DECK=preload("res://test/frontier/dock/rules.gd")
+var failed:=0
+var checks:=0
+
+func check(ok:bool,label:String):
+	checks+=1
+	if not ok:
+		failed+=1
+		push_error(label)
+
+func books(site:String):
+	var old:Game=Order.DESKS[site].make()
+	var crew:String=Duty.LEGEND[site][0]
+	var issuer:Array=Order.PLAN[site].duplicate(true)
+	var factor:=0.
+	for mode in 3:
+		var receipt:=Order.new(site,mode,mode%2)
+		var g:Game=receipt.g
+		check(g.waves.size()==4 and g.rules==g.map.rules and g.mode==mode,"Separate four-call dispatch book")
+		check(g.reserve_id==old.reserve_id and g.map.road==old.map.road and g.map.lower==old.map.lower,"Route and resource intact")
+		check(g.waves[0].scale>factor,"Increasing local pressure")
+		factor=g.waves[0].scale
+		check(g.tower_types().size()==6 and g.tower_types()[5]==crew,"Sixth slot holds the relief crew")
+		check(g.convoy.n.type==Duty.EXTRA[crew],"Matching intruder")
+		var seen:={}
+		for row in g.waves:
+			check(not seen.has(row.name) and row.formation.contains("n"),"Unique dispatch with local opponent")
+			seen[row.name]=true
+			if site in ["dock","mill"]:check(row.grades.length()==row.formation.length(),"Matching approach ledger")
+			for i in row.formation.length():
+				var ch:String=row.formation[i]
+				if ch==" ":continue
+				if not g.convoy.has(ch):check(false,"Missing letter "+site+" "+ch)
+				if site=="dock":check((row.grades[i]=="0")==(ch in ["n","l","w"]),"Ferry clearance")
+		var signature:String={"mill":"f","canal":"X","dock":"w","thaw":"B"}[site]
+		check(g.waves.back().formation.contains(signature),"Machine closes book")
+		g.scrap=g.tower_spec(crew).cost
+		receipt.buy()
+		check(g.scrap==0 and g.tower_at(2).type==crew,"Purchase for marked price")
+		var t:=g.tower_at(2)
+		g.scrap=t.upgrade_cost-1
+		check(not g.upgrade(2,0),"No unpaid fitting")
+		g.scrap=9999
+		receipt.buy()
+		check(t.level==3 and t.branch==mode%2 and t.upgrade_cost==0 and not g.upgrade(2,0),"One complete fitting path")
+		var before:=g.scrap
+		var bill:int=g.tower_spec(crew).cost+g.tower_stats(crew,1).upgrade_cost+g.tower_stats(crew,2,t.branch).upgrade_cost
+		check(g.sell(2) and g.scrap==before+floori(bill*.65) and not g.sell(2),"Refund once")
+		g.rules.served=6
+		check(not g.rules.challenge_met(g),"Below target")
+		g.rules.served+=1
+		check(g.rules.challenge_met(g),"Service target at seven")
+	check(old.waves.size()==10 and not old.convoy.has("n") and not crew in old.tower_types(),"Duty remains detached")
+	check(issuer==Order.PLAN[site],"Read-only order book")
+
+func setup(site:String,branch:int)->Game:
+	var order:=Order.new(site,1,branch)
+	var g:Game=order.g
+	g.scrap=9999
+	order.buy()
+	g.start_wave()
+	return g
+
+func van(g:Game,t:Dictionary,letter:="n",delta:=0.)->Dictionary:
+	var e:=g._make_enemy(g.convoy[letter],100)
+	e.x=t.x+delta
+	e.z=t.z+.71
+	e.distance=26.+delta
+	return e
+
+func stroke(g:Game,t:Dictionary,primary:Dictionary,amount:int):
+	var before:=g.scrap
+	var total:int=g.rules.served
+	var sales:int=g.ledger.salvage
+	var coins:=amount if t.branch==1 else 0
+	check(g._valid(t,primary),"Job in range "+t.type)
+	g.rules.fire(g,t,primary)
+	var served:int=g.rules.served
+	check(served>total and not g._valid(t,primary),"One service per cab")
+	g.rules.fire(g,t,primary)
+	check(g.rules.served==served and g.scrap==before+coins and t.salvage==coins and g.ledger.salvage==sales+coins,"No double collection")
+	var ordinary:=van(g,t,"r",.1)
+	check(not g._valid(t,ordinary),"Wrong tool for a Runner")
+	var remote:=van(g,t,"n",10.)
+	check(not g._valid(t,remote),"Do not reach beyond the survey")
+	g.rules.fire(g,t,remote)
+	check(g.rules.served==served and g.scrap==before+coins,"No phantom payment")
+
+func desert(branch:int):
+	var g:=setup("canal",branch)
+	var t:=g.tower_at(2)
+	var a:=van(g,t)
+	var b:=van(g,t,"n",2.)
+	var c:=van(g,t,"n",3.)
+	var heavy:=van(g,t,"h",1.)
+	var tank:int=heavy.damage
+	check(a.damage==2 and b.damage==2,"Unloaded skins take two")
+	a.jammed=true
+	for tick in 8:g.rules.step(g)
+	check(a.damage==4 and b.damage==2 and a.unfolded,"One unfolded spare skin per stop")
+	stroke(g,t,a,6)
+	g.rules.step(g)
+	check(a.damage==1 and a.purged and not a.unfolded,"Cannot refill under load")
+	check(b.purged==(branch==0) and not c.purged,"Twin yoke takes one extra")
+	if branch==1:
+		check(heavy.damage==tank-1,"Cross feed")
+		g.rules.fire(g,t,b)
+		check(heavy.damage==tank-1,"Cannot drain a Bowser twice")
+	else:check(heavy.damage==tank,"No free cross feed")
+	var mill:=setup("mill",branch)
+	var scale:=mill.tower_at(2)
+	scale.z=-6.08
+	var skin:=van(mill,scale)
+	skin.z=-3.18
+	# A closed sorting blind must block even a second yoke.
+	mill.rules.open=1
+	check(not mill.rules.can_target(mill,scale,skin),"Blinds block the scale")
+	mill.rules.open=0
+	check(mill.rules.can_target(mill,scale,skin),"Opening restores access")
+
+func ice(branch:int):
+	var g:=setup("thaw",branch)
+	var t:=g.tower_at(2)
+	t.x=5.
+	t.z=-8.
+	var sled:=van(g,t)
+	var rear:=van(g,t,"v",-2.3)
+	var front:=van(g,t,"v",1.)
+	g.rules.step(g)
+	check(g.rules.fogged(sled) and sled.speed==7.2 and not g.rules.obscured(g,t,sled),"Steam accelerates a bare sled")
+	g.rules.divert(g)
+	g.rules.step(g)
+	check(sled.speed==Duty.NEW.grit.speed,"Steam diversion stops the sprint")
+	g.rules.surge=.6
+	g.rules.step(g)
+	check(sled.speed==7.2,"Both returns vent")
+	stroke(g,t,sled,5)
+	check(not g.rules.fogged(sled) and sled.gritted and sled.speed==Duty.NEW.grit.speed,"Cleated brake through steam")
+	if branch==0:check(rear.drag<1. and front.drag==1.,"Chute catches only following traffic")
+	else:check(rear.rinse==2. and front.rinse==2. and rear.drag==1.,"Hot sand clears neighbours")
+	sled.rinse=0.
+	g.rules.step(g)
+	check(sled.speed==Duty.NEW.grit.speed,"Skis cannot refit after steam returns")
+
+func lift(branch:int):
+	var g:=setup("dock",branch)
+	var t:=g.tower_at(2)
+	var hull:=van(g,t)
+	var passenger:=van(g,t,"n",1.)
+	passenger.grade=1
+	var direct:=g.tower_at(1)
+	hull.distance=DECK.MID-.01
+	g.rules.after_move(g)
+	check(g.rules.can_target(g,direct,hull),"No cover ahead of the cradle")
+	g.rules.occupant=hull.id
+	hull.distance=DECK.MID
+	g.rules.after_move(g)
+	check(hull.shielded and not passenger.shielded and not g.rules.can_target(g,direct,hull),"Only lift occupants raise armour")
+	check(g.rules.can_target(g,{"type":"mortar"},hull),"Arcing shot into a hull")
+	stroke(g,t,hull,7)
+	g.rules.step(g)
+	check(not hull.shielded and hull.moored and g.rules.can_target(g,direct,hull),"A moored van stays open")
+	if branch==0:
+		check(g.rules.held>1.55 and hull.damage==3,"Twin bitts")
+		for i in 120:g.rules.step(g)
+		check(g.rules.held==0. and g.rules.fraction>0.,"Automatic brake releases")
+	else:check(g.rules.held==0. and hull.damage==2,"Unload without automatic brake")
+	passenger.grade=0
+	passenger.distance=g.map.merge
+	g.rules.after_move(g)
+	check(not passenger.shielded,"Cover ends at the merge")
+
+func _initialize():
+	for site in Order.PLAN:books(site)
+	for branch in 2:
+		desert(branch)
+		ice(branch)
+		lift(branch)
+	print("Second call: %d checks, %d failed"%[checks,failed])
+	quit(1 if failed else 0)
