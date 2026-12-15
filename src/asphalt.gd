@@ -33,25 +33,51 @@ static func panel(batch:Batch,a:Vector3,z:Vector3,q:Vector3,p:Vector3,base:Color
 	batch.colors[-3] = batch.colors[-4]
 	batch.colors[-2] = _tone(p,base)
 
-# Chip either edge of the painted stripe, occasionally exposing a bare patch.
+# One continuous paint film. The old stochastic quad per chip cut every
+# seam to a different width on each side, including otherwise straight
+# dashes. Sample wear at the joint in world space, then share both edge
+# positions and the tint across it. Leave genuine gaps where paint flaked.
+static func _film(at:Vector3)->Vector3:
+	var high:=field.get_noise_2d(at.x*173.,at.z*238.)
+	var low:=field.get_noise_2d(71.+at.z*191.,at.x*245.)
+	var grade:=field.get_noise_2d(at.x*104.,at.z*126.)
+	return Vector3(.434+.098*high,.446+.113*low,.078+.11*grade)
+
 static func stripe(batch:Batch,a:Vector3,z:Vector3,width:float,paint:Color):
-	var dice := RandomNumberGenerator.new()
-	dice.seed = hash(a)
-	var d := a.direction_to(z)
-	var n := d.cross(UP)*width
-	var size := a.distance_to(z)
-	var i := 0.
-	while i<size-.012:
-		var j := minf(size,i+dice.randf_range(.045,.206))
-		var w := dice.randf_range(.3,.5)
-		var start := a+d*i
-		var end := a+d*j
-		if dice.randf()>.054:
-			batch.quad(start-n*w,end-n*dice.randf_range(.2,.51),
-				end+n*w,start+n*dice.randf_range(.26,.54),paint.darkened(dice.randf_range(-.044,.19)))
-		elif dice.randf()<.55:
-			batch.line(start+n*.26,end+n*.35,width*.22,paint)
-		i = j
+	var d:=a.direction_to(z)
+	var size:=a.distance_to(z)
+	if size<.012:return
+	var n:=d.cross(UP).normalized()*width
+	if n.is_zero_approx():return
+	var layers:=ceili(size/.14)
+	var stock:=_film(a)
+	var left:=a-n*stock.x
+	var right:=a+n*stock.y
+	var color:=paint.darkened(stock.z)
+	for i in layers:
+		var tip:=a.lerp(z,(i+1.)/layers) if i<layers-1 else z
+		var ink:=_film(tip)
+		var outer:=tip-n*ink.x
+		var inner:=tip+n*ink.y
+		var next:=paint.darkened(ink.z)
+		var chip:=posmod(hash(tip),97)
+		if chip>4:
+			batch.quad(left,outer,inner,right,color)
+			batch.colors[-5]=next
+			batch.colors[-4]=next
+			batch.colors[-3]=next
+		elif chip>0:
+			# A ragged remnant still attached to one edge. Neither join
+			# is an arbitrary jump in the outside silhouette.
+			if chip%2:
+				batch.triangle(left,outer,right.lerp(left,.41),color)
+				batch.colors[-2]=next
+			else:
+				batch.triangle(inner,right,outer.lerp(inner,.33),next)
+				batch.colors[-2]=color
+		left=outer
+		right=inner
+		color=next
 
 # One vehicle passage. Separate contact pressure, slips and intermittent
 # shoulder ridges on both wheels share the driver's broad steering movement.
@@ -149,7 +175,7 @@ func lay(batch:Batch, route:Array, height:float, drift:Color, grit:Color, seed_v
 				b.triangle(start-lip,start+lip,end,drift.lerp(grit,rng.randf()).darkened(rng.randf_range(-.06,.37)))
 				if j%3: continue
 				var chip := start+side*rng.randf_range(-.11,.032)
-				b.triangle(chip-d*.041,chip+side*.033,chip+d*.061,grit)
+				_spall(chip,d*.051,side*.028,grit)
 	for start in brakes:
 		if start>=route.size()-1: continue
 		_oil(route[start],route[start+1],height+.004,rng.randf_range(-.256,.304))
@@ -160,7 +186,12 @@ func _puddle(center:Vector3,d:Vector3,n:Vector3,paint:Color):
 	for i in range(1,13):
 		var t := TAU*i/12.
 		var q := center+d if i==12 else center+(d*cos(t)+n*sin(t))*rng.randf_range(.61,1.19)
-		b.triangle(center,prev,q,paint.darkened(rng.randf_range(-.065,.077)))
+		# Oil pools and broken edges share a continuous dark centre.
+		# Keep the per-spot random stream and avoid a visible triangle fan.
+		var rim:=paint.darkened(rng.randf_range(-.065,.077))
+		b.triangle(center,prev,q,paint)
+		b.colors[-2]=b.colors[-4] if i>1 else paint
+		b.colors[-1]=rim if i<12 else paint
 		prev=q
 
 func _oil(pos:Vector2,next:Vector2,h:float,offset:float):
@@ -188,20 +219,42 @@ func _pit(q:Vector3,d:Vector3,n:Vector3,grit:Color) -> void:
 	_puddle(q+UP*.002,d*.214,n*.115,tar)
 	for j in 3:
 		var chip := q+d*rng.randf_range(.23,.46)+n*rng.randf_range(-.18,.18)
-		b.triangle(chip-d*.06,chip+n*.068,chip+d*.053,rubber)
+		_spall(chip,d*.056,n*.039,rubber)
+
+# Give the larger loose chips a broken flank and a low sun-catching lip.
+# Smaller road grains remain embedded in the same opaque road surface.
+func _spall(p:Vector3,d:Vector3,n:Vector3,paint:Color):
+	if d.cross(UP).dot(n)<0:d=-d
+	var low:=p-d-n*.16
+	var high:=p+d*.62+n*.29
+	var chip:=p+n*.91-d*.19
+	var near:=p+d*.43-n*.74
+	var edge:=p-d*.061+UP*minf(.017,n.length()*.42)
+	b.triangle(low,edge,chip,paint)
+	b.triangle(edge,high,chip,paint.lightened(.032))
+	b.triangle(low,near,edge,paint.darkened(.26))
+	b.triangle(edge,near,high,paint.darkened(.22))
 
 func _crack(p:Vector3,d:Vector3,n:Vector3) -> void:
 	var q := p-n*rng.randf_range(.17,.915)
 	var tilt := rng.randf_range(-.079,.079)
+	# A shared cut through every corner keeps the seal continuous even
+	# through abrupt kinks. Narrow the main crack into a hairline.
+	var edge := -d*.012
 	for j in rng.randi_range(4,11):
 		var r := q+n*rng.randf_range(.078,.152)+d*(tilt+rng.randf_range(-.138,.138))
 		if (r-p).dot(n)>.98: return
-		b.line(q,r,.021 if j<5 else .012,tar)
+		var taper := -d*lerpf(.012,.006,minf(1.,(j+1.)/10.))
+		b.quad(q-edge,r-taper,r+taper,q+edge,tar)
+		edge=taper
 		if rng.randf()<.285:
 			var fork := q
 			var t := 1. if rng.randf()<.52 else -1.
+			var lip:=n*.009*t
 			for k in rng.randi_range(2,6):
 				var tip := fork+n*rng.randf_range(-.063,.072)+d*rng.randf_range(.06,.14)*t
-				b.line(fork,tip,.015-.0017*k,tar)
+				var point:=n*(.008-.00093*k)*t
+				b.quad(fork-lip,tip-point,tip+point,fork+lip,tar)
+				lip=point
 				fork = tip
 		q = r
