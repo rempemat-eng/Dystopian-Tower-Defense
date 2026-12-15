@@ -136,7 +136,14 @@ func _au_skin(side:float):
 		for j in 14:
 			var a:Vector3=row[j]
 			var d:Vector3=row[j+1]
-			_au_face(a,a*Vector3(1,1,0),d*Vector3(1,1,0),d,AU_SHELL.darkened(.21),-X if end==0 else X)
+			var apex:=a*Vector3(1,1,0)
+			var axis:=-X if end==0 else X
+			if j==13:
+				# The final crown station is already on the centreline.
+				# Cap with a single triangle to avoid a zero-area normal.
+				if (d-a).cross(apex-a).dot(axis)>0:p.triangle(a,apex,d,AU_SHELL.darkened(.21))
+				else:p.triangle(d,apex,a,AU_SHELL.darkened(.21))
+			else:_au_face(a,apex,d*Vector3(1,1,0),d,AU_SHELL.darkened(.21),axis)
 
 func _au_glazing(side:float):
 	var w:=Z*side
@@ -299,7 +306,16 @@ func _au_front():
 		var d:=Vector3(-.825,1.677,.747*side)
 		var n:=(Y*.43-X).normalized()
 		_au_face(a,b,c,d,INK,n)
-		_au_face(a.lerp(d,.13),b.lerp(c,.093),c.lerp(b,.073),d.lerp(a,.052),GLASS,n)
+		# Recessed blackout surround and the driver's hinged dust wiper.
+		# Separate the two nearly coplanar sheets to prevent a flicker.
+		var pad:=n*.007
+		_au_face(a.lerp(d,.13)+pad,b.lerp(c,.093)+pad,c.lerp(b,.073)+pad,d.lerp(a,.052)+pad,GLASS,n)
+		var toe:=a.lerp(d,.828)+n*.036
+		var blade:=a.lerp(b,.334).lerp(d.lerp(c,.334),.464)+n*.026
+		pipe(toe,toe-n*.072,.037,AU_RAIL,10)
+		pipe(toe,blade,.014,STEEL,7)
+		var edge:=w*.218+(b-a)*.126
+		pipe(blade-edge,blade+edge,.021,AU_SEAM,8)
 		pipe(a,d,.032,AU_CLAY,8)
 		pipe(a+Y*.019,d+Y*.017,.014,AU_LIP,7)
 		pipe(a,b,.024,STEEL,7)

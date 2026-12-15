@@ -3,7 +3,7 @@ extends "res://test/dry_road/shop.gd"
 ## The brakeman watches the buffer stroke from the sill behind a wrap rail.
 ## Wide front wings follow the load-bearing quarry tyres. The exposed belt,
 ## one surviving door and the old pressing in the roof give away the donor.
-const RED:=Color("803522")
+const RED:=Color("903c21")
 const BURN:=Color("643423")
 const FLAKE:=Color("ad5840")
 const PRIMER:=Color("5d3a30")
@@ -24,6 +24,8 @@ const REAR:=2.076
 const FRONT_R:=.492
 const REAR_R:=.552
 
+const Worker=preload("res://test/dry_road/worker.gd")
+
 func build():
 	_break_ladder()
 	_break_scuttle()
@@ -32,6 +34,14 @@ func build():
 	_break_bonnet()
 	_break_filter()
 	_break_buffer()
+	# Bent steel sighting vanes on the two buffer corners let the brakeman
+	# see when the face is square on a load. Keep them below the roof.
+	for s:float in S:
+		var base:=Vector3(-2.675,.775,s*.948)
+		box(base+Y*.072,Vector3(.141,.222,.113),OX)
+		pipe(base,base+Y*.623,.022,DULL)
+		pipe(base+Y*.523,base+Y*.583,.031,SHINE)
+		pipe(base+Y*.583,base+Y*.652,.039,BUFFER)
 
 func _break_ladder():
 	# The old central tunnel is still visible between the open side rails.
@@ -288,10 +298,12 @@ func _break_scuttle():
 	box(Vector3(.611,1.044,.924),Vector3(.11,.579,.487),HEARTH_SEAT,.036)
 	beam(Vector3(.59,.427,.711),Vector3(.486,.778,.886),.094,.082,OX)
 	beam(Vector3(.302,.427,.97),Vector3(.311,.763,.909),.062,.068,STEEL)
-	hand(Vector3(.394,.939,.973),true,Color("816243"),.854)
 	var grip:=Vector3(.008,1.264,.974)
 	pipe(Vector3(-.475,.929,.649),grip,.031,DUST)
 	pipe(grip-Z*.218,grip+Z*.208,.024,STEEL)
+	Worker.fit(self,Vector3(.394,.939,.973),"driver",Color("a67442"),.854,
+		[grip-Z*.151,grip+Z*.158],
+		[Vector3(.043,.492,.858),Vector3(.022,.492,1.012)])
 	for s:float in S:
 		pipe(grip+Z*.092*s,grip+Z*.212*s,.033,INK,8)
 	# Open door, sill protector and the brakeman's lap rail.

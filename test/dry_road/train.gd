@@ -1,6 +1,6 @@
 extends "res://test/dry_road/bowser.gd"
 ## A retired travelling priming plant. The two tanks turn separately.
-const ENAMEL=Color("374648")
+const ENAMEL=Color("344448")
 const ASH_WHITE=Color("c4ad89")
 const FRONT:=-10.686
 const HITCH:=-3.977
@@ -102,10 +102,26 @@ func build():
 	# A service platform and the gangway line to the two tank beds.
 	var deck:=Vector3(-8.597,3.973,0.)
 	box(deck,Vector3(2.962,.211,2.359),IRON)
-	hand(deck+Y*.979+Z*.335,false,Color("92593b"))
 	handrail(deck,2.802,1.116)
-	pipe(deck-X*.426,deck-X*.426+Y*1.105,.058,STEEL)
-	valve(deck-X*.426+Y*1.118,.413)
+	var wheel_at:=deck-X*.426+Y*1.214
+	pipe(deck-X*.426,wheel_at,.058,STEEL)
+	valve(wheel_at,.413)
+	Worker.fit(self,Vector3(-8.351,4.979726,.066),"deck",Color("9b4b33"),1.,
+		[wheel_at+Vector3(.278,0.,-.305),wheel_at+Vector3(.337,0.,.239)],
+		[Vector3(-8.409,4.14,-.14),Vector3(-8.284,4.14,.214)])
+	# A forward coaming shields the gangway. The sight line from the
+	# pump wheel clears the centre recess between the two cheek plates.
+	for s:float in S:
+		var side:=s*Z
+		var lower_edge:=deck-X*1.392+side*1.111
+		var lip:=lower_edge+Y*.94-X*.074
+		var turn:=deck-X*1.387+side*.373
+		p.quad(lower_edge,lip,turn+Y*.645-X*.06,turn,ENAMEL)
+		beam(lip,turn+Y*.645-X*.06,.064,.065,STEEL)
+		beam(lower_edge,lip,.071,.063,STEEL)
+		beam(lip,lip+X*.68+Y*.043,.052,.062,STEEL)
+		p.quad(lower_edge,lip,lip+X*.68+Y*.043,lower_edge+X*.667,ENAMEL)
+		tally(lower_edge+Vector3(.346,.512,.023*s),.401,.382,s)
 	ladder(Vector3(-7.12,.806,.418),3.321)
 	powerpack(Vector3(-6.315,1.339,-.087),.794)
 	# The two orange coupling yokes are the only break points.
@@ -122,6 +138,13 @@ func build():
 		vessel(middle,6.44,1.374,paint,5)
 		var top:=middle+Y*1.386
 		handrail(top,5.6,.648)
+		# Twin walkway boards span the round tank and reach the ladder.
+		for side:float in S:
+			var run:=top+Z*side*.563
+			beam(run-X*2.86,run+X*3.391,.221,.061,ASH_WHITE)
+			for xx:float in [-2.8,-1.004,1.026,2.817,3.198]:
+				beam(run+X*xx,run+X*xx-Y*.329-Z*side*.084,.05,.06,IRON)
+		box(top+X*3.135-Z*.297,Vector3(.63,.06,.751),ENAMEL)
 		for s:float in S:
 			var side:=Z*s
 			for i in 2:
@@ -145,6 +168,12 @@ func build():
 			beam(ledge-X*3.156,ledge+X*3.156,.337,.117,IRON)
 			var tank_mark:=belt-X*1.826
 			box(tank_mark,Vector3(1.007,.891,.061),SEA if not k else ENAMEL)
+			# One or two ivory rings identify the first and second tanks
+			# on each independently pivoted running bed.
+			if s>0:
+				for i in range(k+1):
+					var line:=middle+X*(1.033+i*.203)
+					pipe(line-X*.048,line+X*.048,1.394,ASH_WHITE.lightened(.33),42)
 			tally(tank_mark+side*.039,.719,.561,s)
 			var feed:=ledge-X*2.25+Y*.433
 			pipe(feed,feed+X*1.702,.088,SEA)

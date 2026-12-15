@@ -9,6 +9,8 @@ const PK_LOOM:=Color("49312a")
 const PK_WIRE:=Color("292323")
 const PK_CLOTH:=Color("ae6030")
 
+const Worker=preload("res://test/dry_road/worker.gd")
+
 func build():
 	_pk_chassis()
 	_pk_bonnet()
@@ -182,7 +184,8 @@ func _pk_cab():
 		var origin:=Vector3(-2.096,2.345,.487)
 		var dir:=Vector3(-.052,.113,0)
 		pipe(origin+dir*cos(a)+Z*.131*sin(a),origin+dir*cos(b)+Z*.131*sin(b),.013,TYRE,7)
-	hand(Vector3(-1.647,1.834,.593),true,Color("7b5941"),.835)
+	Worker.fit(self,Vector3(-1.647,1.829,.521),"driver",Color("7b5941"),.823,
+		[Vector3(-2.096,2.345,.356),Vector3(-2.096,2.345,.618)])
 	box(Vector3(-1.453,2.195,.583),Vector3(.101,.637,.461),TYRE)
 	for side:float in S:
 		var v:Vector3=Z*side
@@ -245,32 +248,19 @@ func _pk_upper():
 	_pk_tarp()
 
 func _pk_spotter(hip:Vector3):
-	var coat:=Color("926034")
-	var head:=hip+Y*.677-X*.147
-	pipe(hip,hip+Y*.482-X*.078,.139,coat,12,.171)
-	_round(hip+Y*.442-X*.078,Vector3(.137,.133,.211),coat)
-	pipe(hip,hip+Y*.047,.157,IRON)
-	_round(head,Vector3(.106,.137,.098),Color("a76c45"))
-	_round(head+Y*.052,Vector3(.121,.111,.109),PK_FRAME)
-	pipe(head+Y*.058,head+Y*.089,.119,PK_LOOM)
-	pipe(head-Y*.112,head-Y*.024,.119,IRON)
-	for side:float in S:
-		var v:Vector3=Z*side
-		var foot:=hip-Y*.739+v*.169-X*(.081+side*.096)
-		var knee:=foot+Y*.36-X*.084
-		pipe(hip+v*.087,knee,.093,IRON,10,.076)
-		pipe(knee,foot,.076,IRON.darkened(.14),10,.058)
-		pipe(foot,foot+Y*.174,.066,TYRE)
-		box(foot-X*.047,Vector3(.209,.113,.128),TYRE,.033)
-		var lens:=head-X*.188+v*.061
-		pipe(lens+X*.101,lens-X*.104,.041,PK_LOOM,12,.062)
-		pipe(lens-X*.105,lens-X*.127,.052,GLASS)
-		var elbow:=hip-X*.361+v*.24+Y*.331
-		var glove:=lens+v*.076-Y*.047
-		pipe(hip-X*.094+v*.166+Y*.459,elbow,.073,coat,10,.061)
-		pipe(elbow,glove,.054,Color("926443"),9,.043)
-		_round(glove,Vector3(.067,.082,.049),IRON)
-		pipe(glove,lens,.034,IRON,6)
+	var head:=hip+Vector3(-.142,.702,0.)
+	var left:=head-X*.21-Z*.095
+	var right:=head-X*.21+Z*.095
+	Worker.fit(self,hip,"watch",Color("bd8446"),.916,[left,right])
+	# The binoculars and both hands share the lookout's sight line.
+	for s:float in S:
+		var o:=head-X*.16+Z*.059*s
+		pipe(o+X*.044,o-X*.108,.039,PK_LOOM,12,.052)
+		pipe(o-X*.107,o-X*.123,.048,GLASS)
+		pipe(o-X*.018,o-X*.033,.05,STEEL)
+		hose([o-X*.05+Z*.043*s,hip+Vector3(-.312,.34,.14*s),
+			hip+Vector3(-.059,.536,.105*s)],.008,PK_FRAME)
+	pipe(left,right,.021,PK_WIRE)
 	box(hip+Y*.272+X*.08,Vector3(.127,.23,.233),PK_LOOM)
 	pipe(hip+Y*.319+X*.114+Z*.059,hip+Y*.602+X*.176+Z*.068,.008,INK,6)
 
@@ -332,7 +322,8 @@ func _pk_winch():
 		pipe(Vector3(-.8,.82,z),Vector3(-.8,4.14,z),.025,IRON)
 	for i in 11:
 		pipe(Vector3(-.81,.931+i*.294,-1.32),Vector3(-.81,.931+i*.294,-.894),.025,STEEL)
-	hand(Vector3(-.141,2.221,1.03),false,Color("815a36"),.838)
+	Worker.fit(self,Vector3(-.141,2.211,1.03),"rigger",Color("ac6130"),.846,
+		[Vector3(-.56,2.552,.881),Vector3(-.498,2.552,1.195)])
 	box(Vector3(-.718,1.783,1.06),Vector3(.157,.58,.541),IRON)
 	for i in 3:
 		var ball:=Vector3(-.56+i*.031,2.511, .881+i*.157)

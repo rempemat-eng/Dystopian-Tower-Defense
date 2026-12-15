@@ -3,8 +3,10 @@ extends "res://test/dry_road/shop.gd"
 const RED=Color("88402c")
 const SEA=Color("588483")
 const BAR=Color("433730")
-const BODY=Color("aa6040")
+const BODY=Color("ab753b")
 const ASH=Color("b29d7e")
+const Worker=preload("res://test/dry_road/worker.gd")
+
 func build():
 	var nose:=-4.22
 	chassis(nose+.01,4.21,1.13,2.29)
@@ -14,6 +16,15 @@ func build():
 	# on the driver's left. Both bolt to the same crossmember.
 	var o:=Vector3(-3.23,1.328,.774)
 	cab(o,.765,BODY)
+	# A white tin sun visor over the short single-seat cab. Steel stays
+	# tie the free corners back to the door pillars.
+	for s:float in S:
+		var q:=o+Vector3(-.57,1.379,.521*s)
+		beam(q,q+Vector3(-.177,.173,.032*s),.043,.047,IRON)
+		beam(q+Y*.14,q+Y*.255+X*.565,.048,.043,STEEL)
+	box(o+Vector3(-.069,1.621,0.),Vector3(1.626,.071,1.322),ASH,.023)
+	for xx:float in [-.676,.547]:
+		pipe(o+Vector3(xx,1.666,-.645),o+Vector3(xx,1.666,.646),.017,STEEL)
 	powerpack(Vector3(-3.17,1.371,-.554),.818)
 	nose_rail(nose-.084,1.08,1.599)
 	for s:float in S:
@@ -39,14 +50,26 @@ func build():
 			pipe(stem-Y*.38,stem,.052,RUST)
 		for i in 4:
 			var q:=line+X*(-2.29+i*1.516)
-			pipe(q,q+Y*[1.963,2.183,2.035,1.918][i],.026,STEEL)
+			var tie:=_cloth(deck,i/3.,1.+s)
+			pipe(q,q+Y*tie.y-Y*deck.y,.026,STEEL)
+			pipe(Vector3(q.x,tie.y,q.z),tie,.019,BRIGHT)
 			pipe(q+Y*.86,q+Y*1.013,.052,BAR)
-	hand(deck-X*1.466+Y*.914+Z*.174,false,Color("845434"))
-	valve(deck-X*1.873+Y*.426+Z*.177,.269)
-	pipe(deck-X*1.873+Z*.177,deck-X*1.873+Y*.448+Z*.177,.061,IRON)
+	var tap:=deck+Vector3(-1.122,1.094,.155)
+	valve(tap,.269)
+	pipe(tap-Y*1.12,tap,.061,IRON)
+	Worker.fit(self,deck+Vector3(-.592,.871,.175),"deck",Color("bc8243"),.94,
+		[tap+Vector3(.152,0.,-.221),tap+Vector3(.195,0.,.185)])
+	# The rear ladder must reach the catwalk across the domed end.
+	var heel:=Vector3(3.004,deck.y,-.367)
+	box(heel+X*.59,Vector3(1.194,.112,.742),IRON)
+	for side:float in S:
+		var rail:=heel+Z*side*.347
+		for x:float in [.058,1.098]:
+			pipe(rail+X*x-Y*.283,rail+X*x+Y*.897,.029,STEEL)
+		pipe(rail+Y*.897,rail+Y*.897+X*1.114,.027,STEEL)
 	# Cut cloth sewn across four bows. Move corners in the wind.
 	for lane in 2:
-		var c:=RED if lane else Color("97633c")
+		var c:=Color("99612d") if lane else Color("ba8644")
 		for i in 12:
 			var a:=i/12.
 			var d:=(i+1.)/12.
@@ -66,7 +89,9 @@ func _cloth(deck:Vector3,x:float,t:float)->Vector3:
 	var i:=mini(2,floori(x*3))
 	var ratio:=x*3-i
 	var h:float=lerpf(heights[i],heights[i+1],ratio)-.191*sin(ratio*PI)
-	return deck+Vector3(-2.29+4.548*x,h-.108*(1.-absf(t-1.))+.046*cos(x*9.+t),.714*(t-1.)+.065*sin(x*16.+t*.86))
+	var tie:=maxf(0.,t-1.)*exp(-pow((x-.38)*4.,2.))
+	return deck+Vector3(-2.29+4.548*x,h-.108*(1.-absf(t-1.))+.046*cos(x*9.+t)+.085*tie,
+		.714*(t-1.)+.065*sin(x*16.+t*.86)-.303*tie)
 
 func chassis(first:float,last:float,h:float,w:float):
 	var top:=Y*h
@@ -108,10 +133,29 @@ func cab(base:Vector3,scale:float,c:Color):
 		for j in 16:
 			var a:=j*PI*.125
 			row.append(pos+Vector3(signf(cos(a))*pow(absf(cos(a)),.524)*step[1]*.5,0,signf(sin(a))*pow(absf(sin(a)),.524)*step[2]*.5)*u)
-		if _prev.size():p.band(_prev,row,GLASS if step[0]==1.925 else c)
+		if step[0]==1.925 and c==BODY:
+			# Open the right window and the front quarter down to the sill.
+			for j in 16:
+				if j in [3,4,5,6,7,8,9]:continue
+				var k:=(j+1)%16
+				p.quad(_prev[j],_prev[k],row[k],row[j],GLASS)
+		elif _prev.size():p.band(_prev,row,GLASS if step[0]==1.925 else c)
 		_prev=row
 	p.cap(_prev,c)
 	_prev.clear()
+	if c==BODY:
+		var point:=o+Vector3(.179,.735,.144)*u
+		box(point-Y*.105,Vector3(.468,.112,.449),TYRE)
+		box(point+X*.131+Y*.113,Vector3(.088,.571,.472),TYRE)
+		var rim:=o+Vector3(-.46,1.267,.145)*u
+		pipe(rim,rim-X*.232-Y*.177,.034,IRON)
+		var rad:=Z*.142
+		for j in 20:
+			var v:=Vector3(-.084,.107,0.)
+			var a:=j*PI*.1
+			var d:=a+PI*.1
+			pipe(rim+v*sin(a)+rad*cos(a),rim+v*sin(d)+rad*cos(d),.016,TYRE,7)
+		Worker.fit(self,point,"driver",Color("805a38"),u*1.158,[rim-rad,rim+rad])
 	box(o+Vector3(.138,2.024,0)*u,Vector3(1.804,.097,1.494)*u,c.lightened(.05),.04)
 	for s:float in S:
 		for xx:float in [-.826,.017,.821]:

@@ -156,10 +156,13 @@ func _head(neck:Vector3):
 	b._round(_at(neck-Y*.009-X*.029),Vector3(.136,.071,.139)*unit,scarf.lightened(.076))
 	if pose=="rider":
 		var last:=neck+Vector3(.053,.049,-.078)
+		var hem:=last-Y*.094
 		for i in 9:
 			var t:=(i+1.)/9.
 			var next:=neck+Vector3(.053+.564*t,.048+.064*sin(4.2*t)+.056*t,-.078-.087*t)
-			b.p.quad(_at(last),_at(next),_at(next-Y*(.094-.044*t)),_at(last-Y*.091),SCARF if i<7 else DUCK)
+			var low:=next-Y*(.094-.044*t)
+			b.p.quad(_at(last),_at(next),_at(low),_at(hem),SCARF if i<7 else DUCK)
+			hem=low
 			last=next
 	var start:int=b.p.verts.size()
 	b._round(_at(head),Vector3(.102,.135,.094)*unit,Color("9d6745"))

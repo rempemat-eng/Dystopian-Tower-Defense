@@ -4,13 +4,13 @@ extends "res://test/dry_road/shop.gd"
 ## Keep the old brass bead, side steps, three passenger doors and glazed lights.
 const STOVE:=Color("2d2c30")
 const EBONY:=Color("22232a")
-const TOP:=Color("383739")
+const TOP:=Color("272b2c")
 const REFLECT:=Color("47454a")
 const LIP:=Color("675649")
 const STRIPE:=Color("bc9762")
 const BRASS:=Color("bb8a4d")
 const NICKEL:=Color("d0b084")
-const STRAW:=Color("dec190")
+const STRAW:=Color("e0cda4")
 const HEARTH:=Color("3c3231")
 const TREAD:=Color("383330")
 const CLEAR:=Color("141b1c")
@@ -35,6 +35,28 @@ func build():
 		_chief_step(s)
 		_chief_visor(s)
 	_chief_badge()
+	# A fitted brass-edged call board, legible over the coach roof. Keep
+	# the long centre stripe clear and leave the pennant in command.
+	var c:=Vector3(.671,1.884,0.)
+	for side:float in S:
+		var pin:=c+Z*.401*side
+		box(pin,Vector3(.454,.09,.061),LIP)
+		pipe(pin-Y*.081,pin+Y*.115,.032,NICKEL)
+	var heel:=c+Y*.083
+	var crown:=heel+X*.061+Y*.169
+	beam(heel-Z*.456,heel+Z*.456,.171,.059,BRASS)
+	beam(crown-Z*.433,crown+Z*.433,.104,.041,NICKEL)
+	for side:float in S:
+		var l:=heel+Z*.444*side
+		var r:=crown+Z*.418*side
+		beam(l,r,.063,.074,BRASS)
+		var x:=side*.041
+		p.quad(heel-Z*.434+X*x,crown-Z*.417+X*x,crown+Z*.417+X*x,heel+Z*.434+X*x,STOVE)
+		# Three slashes, identical on both directions of approach.
+		for i in 3:
+			var foot:=heel+Z*(i-1)*.168+X*(x+side*.008)
+			var tip:=foot+(crown-heel)+Z*.081
+			p.quad(foot-Z*.021,tip-Z*.021,tip+Z*.024,foot+Z*.024,STRAW)
 
 # Hand-rolled bands interpolate normals across stations without rounding the
 # window frame, coach line or the lower return of the wing. Winding follows

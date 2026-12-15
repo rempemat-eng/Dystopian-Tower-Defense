@@ -1,5 +1,7 @@
 extends "res://test/dry_road/shop.gd"
 ## Wash scouts ride the pump starter between two low-slung sample churns.
+const Worker=preload("res://test/dry_road/worker.gd")
+
 func build():
 	var fork:=Vector3(-1.49,.448,0)
 	var aft:=Vector3(.94,.52,0)
@@ -73,53 +75,9 @@ func build():
 	box(Vector3(.825,.913,0.),Vector3(.458,.271,.411),blood,.041)
 	for u in [-.145,.141]:box(Vector3(.825+u,.913,0.),Vector3(.028,.284,.422),IRON)
 	# Bent-backed outrider, boots braced on the pegs and both hands on the grips.
-	var hip:=Vector3(.264,.944,0.)
-	var shoulder:=Vector3(-.031,1.355,0.)
-	var coat:=Color("ae7539")
-	pipe(hip,shoulder,.172,coat,12,.22)
-	_round(hip,Vector3(.195,.123,.207),IRON)
-	_round(shoulder,Vector3(.175,.165,.247),coat)
-	for side:float in S:
-		var d:=Z*side
-		var knee:=Vector3(-.122,.771,.235*side)
-		var boot:=Vector3(-.244,.345,.291*side)
-		pipe(hip+d*.126,knee,.121,IRON,10,.095)
-		pipe(knee,boot,.097,IRON,10,.072)
-		_round(knee,Vector3(.099,.114,.105),STEEL)
-		pipe(boot,boot+Y*.247,.085,black,10,.103)
-		box(boot-X*.059,Vector3(.243,.124,.157),black,.044)
-		var elbow:=Vector3(-.068,1.18,side*.332)
-		var grip:=Vector3(-.384,1.205,side*.362)
-		pipe(shoulder+d*.158,elbow,.104,coat,10,.084)
-		pipe(elbow,grip,.079,coat,10,.053)
-		_round(elbow,Vector3(.092,.088,.084),black)
-		_round(grip,Vector3(.088,.073,.067),TYRE)
-		pipe(shoulder-X*.056+d*.16,hip+d*.117,.032,black,6)
-	var skull:=Vector3(-.225,1.542,.051)
-	_round(skull,Vector3(.137,.165,.142),Color("ab7752"))
-	for j in 3:
-		var base:=skull-Y*.18+Y*.042*j
-		pipe(base,base+Y*.05,.17-.012*j,blood.lightened(.062*j),14)
-	for s:float in S:
-		var eye:=skull-X*.109+Z*s*.057
-		pipe(eye+X*.029,eye-X*.047,.061,IRON)
-		pipe(eye-X*.046,eye-X*.06,.047,GLASS)
-	_round(skull+Y*.075,Vector3(.146,.128,.159),ASH)
-	pipe(skull+Y*.046,skull+Y*.077,.164,TYRE)
-	pipe(skull+Y*.079,skull+Y*.115,.161,ASH,15,.152)
-	# Two folds in the windward end of the rider's ochre dust wrap.
-	var base_edge:=skull+Vector3(.091,-.081,-.075)
-	var hem:=base_edge-Y*.106
-	for i in 9:
-		var t:float=(i+1)/9.
-		var next:=skull+Vector3(.091+.56*t,-.081+.074*sin(t*4)+.046*t,-.075-.087*t)
-		var lower:=next-Y*(.106-.047*t)
-		p.quad(base_edge,next,lower,hem,Color("ce873d") if i<7 else Color("99683b"))
-		base_edge=next
-		hem=lower
-	for j in range(5):
-		var tip:=skull+Y*.144+Vector3(-.071+.036*j,0.,.0)
-		pipe(tip-Y*.046,tip+Y*(.055-.003*absf(j-2)),.013,IRON)
+	Worker.fit(self,Vector3(.264,.944,0.),"rider",Color("ae7539"),1.,
+		[Vector3(-.384,1.18,-.381),Vector3(-.384,1.18,.381)],
+		[Vector3(-.244,.335,-.291),Vector3(-.244,.335,.291)])
 	# Rescued scaffold brackets over the boot rests.
 	for side:float in S:
 		var knee:=Vector3(-.202,.706,side*.29)
@@ -131,7 +89,6 @@ func build():
 	beam(tip-X*.023,tip+X*.193,.047,.165,GOLD)
 	beam(tip+X*.012,tip+X*.053,.051,.172,IRON)
 
-const ASH=Color("d4ba85")
 # Laced steering wheel from the salt line. Only the rim is solid.
 func _rim(hub:Vector3):
 	pipe(hub-Z*.085,hub+Z*.085,.085,STEEL,14)
