@@ -28,8 +28,8 @@
   "tilt": 35,
   "views": {
     "Fit": {
-      "Fit-Clear.png": "cb13a3e3fe850acbea8076cdba0b60e586635e4298c36c1d9b94ce1e0828dab4",
-      "Fit-HUD.png": "1c6b32b2a89017f443b57671849a96a6347148670a570558edeccdcf79375db7",
+      "Fit-Clear.png": "830682032787021c492892aa09647653171b8fd8a4722a58b3f824c4f984c6b9",
+      "Fit-HUD.png": "9e46cc65004f998649ab5224b4c76f09f1511ed2d70b9e6da3d1e7564814a955",
       "actors": {
         "bell 2": "C7",
         "buggy 194": "E14",
@@ -56,8 +56,8 @@
       ]
     },
     "NE": {
-      "NE-Clear.png": "5f5efdc34cbfa9941b052c38cce42fe3f783e75d5d746ee20286865277838f28",
-      "NE-HUD.png": "ec8e6acc7cace3d48a29595ada3fb7b17303e477ec00ad8311bff0b95fe091f6",
+      "NE-Clear.png": "00b67a75278dd67a4e72104903b555b19e3e0b88a6223bf64d9557807f8cee24",
+      "NE-HUD.png": "d3e6f37d0feb3a66e25c6fd9fe1eb80823e4d3af698b553c6a960812cd74a188",
       "actors": {
         "buggy 194": "F13",
         "comb 6": "E13",
@@ -76,8 +76,8 @@
       ]
     },
     "NW": {
-      "NW-Clear.png": "2d5f588bdd6ce0ea1e714ee766ef4eb56f5d4b308063d7a27045a685975f00b0",
-      "NW-HUD.png": "95093452c7aa39e0a16a181a8187722fa1d32080b4130af7836df78327f32e1f",
+      "NW-Clear.png": "7bf2c18e78346336eae8923431bdb1ada079d30928ad9fafe77f9b4b9a245875",
+      "NW-HUD.png": "55a04547ea092ffdc50f33efe58f2436295d02590c74e2cb0ea5da841d5a8808",
       "actors": {
         "bell 2": "C11",
         "dray 207": "D2",
@@ -98,8 +98,8 @@
       ]
     },
     "SE": {
-      "SE-Clear.png": "bcea1aff2d0a62eb376d2b465ddfcb78e7b5ec96e3852a8692ea6f57d20660e3",
-      "SE-HUD.png": "2aa48ea2784f7fa2fb0550e7fdb8cea8dfbb0e49f4c3913d9e6e3e0130f28b95",
+      "SE-Clear.png": "4fafaaf43573e2715e40e82a3cfcd45e2e88289b99c1405f9d71c3945d01a2bf",
+      "SE-HUD.png": "1225698f1778ac45a13ffdbb3f9f237440a3781b277dfbf64d5506c22d821f11",
       "actors": {
         "buggy 194": "D13",
         "comb 6": "D13",
@@ -118,8 +118,8 @@
       ]
     },
     "SW": {
-      "SW-Clear.png": "12b6a0897f91b92c603e4dbd63038f8256190c7e2574a8bbe055f3512d9284bf",
-      "SW-HUD.png": "7e327eb097c46e6fea36ee26ef9d3d736c118b9ea552e07e58bb23b3907c7443",
+      "SW-Clear.png": "51b0d4f13c597a6bcdffe7e440379eb9e74e00f8442c2792e1add5f47c8c0937",
+      "SW-HUD.png": "63d49f7ecaecb7837aee74a7f02bfad6ec5ba41d98f85a8965cdcbfd412a0716",
       "actors": {
         "bell 2": "B11",
         "dray 207": "C2",
