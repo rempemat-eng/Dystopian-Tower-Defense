@@ -16,3 +16,20 @@ The tests cover the offered sites and sampled paths. A player can still place be
 ## Gameplay checks
 
 [22 focused suites](Checks.csv) passed during the inspection, with 6,941 assertions counting the final run for each. The 155 hostile input checks include saving during a tow, first flood and boss warning, then resuming from the last build. They compare 2× and 1× play through the opening wave of every campaign challenge on all three difficulties. The ten-wave Pass stress order survived 470 attackers with 11 water and 16 scrap. These are scripted tests on Linux. Human pacing preferences and Mac performance need separate review.
+
+## Low Tide Works, south-east shore
+
+At Play, follow the railing from the small pump platform in the lower left to the revolving lamp on the right. At Close, look between the two amber step edges. The deck is clear all the way across. The white centre of the worklight used to spread across the water as a fixed-height patch.
+
+| Lens | Before | After |
+|---|---|---|
+| Play 165% | [![Original catwalk at Play](Before/Play.png)](Before/Play.png) | [![Open gates to the harbour](After/Play.png)](After/Play.png) |
+| Close 300% | [![Motor and pipe filling the doorway](Before/Close.png)](Before/Close.png) | [![Clear passage on the pump landing](After/Close.png)](After/Close.png) |
+
+These are native 1920 × 1080 frames of the opening build phase at Standard 35° on High, using Linux Compatibility and llvmpipe. The camera pans to each limit with the build dock hidden. The original [busy south-east frame](../../logic/coast/SE-Clear.png) remains in place for grid references.
+
+Reproduce the two current views from the project root.
+
+```sh
+godot --audio-driver Dummy --resolution 1920x1080 --windowed -s test/pier_proof.gd -- /tmp/dustline-piers
+```
