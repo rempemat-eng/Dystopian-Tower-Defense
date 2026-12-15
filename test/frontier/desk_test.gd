@@ -1,0 +1,319 @@
+extends SceneTree
+## Run both standalone game loops on the real viewport in one headless process.
+## No save is created. Fast-forward only the untested part of each formation.
+const Mill = preload("res://test/frontier/mill/play.gd")
+const Canal = preload("res://test/frontier/canal/play.gd")
+const Game = preload("res://src/game.gd")
+const Map = preload("res://src/map.gd")
+const Books = preload("res://test/frontier/books.gd")
+
+
+func _initialize():
+	var desk := Desk.new()
+	root.add_child(desk)
+	desk.call_deferred("run")
+
+
+# Keep the inspector on a node while the tree changes to each actual pilot
+# script. Both boots use their own factories, input controller and HUD.
+class Desk extends Node:
+	var port
+	var checks := 0
+	var failed := 0
+	var site := ""
+
+	func check(ok: bool, label: String) -> void:
+		checks += 1
+		if not ok:
+			failed += 1
+			push_error(site + " / " + label)
+
+	func key(code: int, echo := false) -> void:
+		var input := InputEventKey.new()
+		input.keycode = code
+		input.pressed = true
+		input.echo = echo
+		port.board._unhandled_input(input)
+
+	func press(p: Vector2, button := MOUSE_BUTTON_LEFT) -> void:
+		var input := InputEventMouseButton.new()
+		input.position = p
+		input.button_index = button
+		input.pressed = true
+		port.board._unhandled_input(input)
+
+	func redraw() -> void:
+		# Don't let a slow headless host advance the convoy during assertions.
+		port.live = false
+		port.board.queue_redraw()
+		await get_tree().process_frame
+		port.live = true
+
+	func button(code: int) -> void:
+		for hit in port.buttons:
+			if hit[1] == code:
+				press(hit[0].get_center())
+				return
+		check(false, "Missing hit area for " + OS.get_keycode_string(code))
+
+	func restart() -> void:
+		if port.g.phase in ["build", "wave"] and not port.hold:
+			key(KEY_P)
+		key(KEY_ENTER)
+		check(port.g.phase == "build" and port.g.wave == 1 and not port.hold and
+			port.g.towers.size() == 1 and port.chosen == "" and port.selected == -1 and
+			port.slips.is_empty() and port.g.events.is_empty(), "Fresh post, counters and input")
+
+	func opening() -> void:
+		check(port.live and port.audio and port.rigs.scenery and port.g.map.id == site, "Local boot")
+		check(port.g.waves.size() == 10 and port.g.mode == 1 and port.contract == 0, "Standard duty")
+		check(port.entries().size() >= 4 and port.instructions(port.g) and port.local_status(port.g),
+			"Guide, order and local control have copy")
+		button(KEY_H)
+		await redraw()
+		var old_time: float = port.elapsed
+		key(KEY_SPACE)
+		key(KEY_1)
+		key(KEY_C)
+		port._process(.1)
+		check(port.guide and port.buttons.size() == 1 and not port.chosen and port.contract == 0 and
+			port.elapsed == old_time and port.g.phase == "build", "Guide intercepts play keys and stops the clock")
+		button(KEY_H)
+		await redraw()
+		button(KEY_D)
+		for mode in [2, 0, 1]:
+			check(port.difficulty == mode and port.g.mode == mode and port.g.water == port.g.starting_water(),
+				"Cycle modes and reset water")
+			if mode != 1:key(KEY_D)
+		button(KEY_P)
+		await redraw()
+		button(KEY_M)
+		button(KEY_G)
+		button(KEY_T)
+		key(KEY_SPACE)
+		for i in 3:port._process(.14)
+		check(port.hold and port.muted and port.audio._muted and port.g.phase == "build", "Pause owns input")
+		check(port.preset == 0 and port.rigs._quality == 0 and is_equal_approx(Map.pitch, Map.TILTS[1]),
+			"Quality and tilt update during pause")
+		for i in 2:
+			key(KEY_G)
+			key(KEY_T)
+			for j in 3:port._process(.14)
+		check(port.preset == 2 and port.tilt == 0 and is_equal_approx(Map.pitch, Map.PITCH), "View cycles back")
+		key(KEY_M)
+		button(KEY_P)
+		await redraw()
+		press(Vector2(640,340), MOUSE_BUTTON_WHEEL_UP)
+		port._process(.1)
+		check(port.lens.zoom > 1., "Wheel zoom on the playfield")
+		key(KEY_HOME)
+		port.goto(Vector2.ZERO,1.)
+		key(KEY_X,true)
+		check(port.pace == 1, "No repeat toggle on key echo")
+		button(KEY_X)
+		check(port.pace == 2, "Pace button")
+		key(KEY_X)
+
+	func shop(branch: int) -> void:
+		var g: Game = port.g
+		var crew := "bell" if site == "mill" else "gang"
+		var pad: Vector2 = g.map.sites[2 if site == "mill" else 1]
+		check(g.tower_types().size() == 6 and g.tower_types().back() == crew, "Local sixth post")
+		await redraw()
+		button(KEY_6)
+		check(port.chosen == crew, "Local post hot area")
+		press(Map.screen(pad), MOUSE_BUTTON_RIGHT)
+		check(not port.chosen and not port.hold, "Right click cancels a purchase")
+		key(KEY_6)
+		var before := g.scrap
+		press(Map.screen(g.map.start_site))
+		check(g.scrap == before and port.chosen == crew and port.note, "Occupied sites cost nothing")
+		press(Map.screen(pad))
+		check(g.towers.size() == 2 and g.towers.back().type == crew and port.selected == g.towers.back().id
+			and g.scrap == before - g.tower_spec(crew).cost, "Select and charge one local post")
+		if g.towers.size() < 2:return
+		var post: Dictionary = g.towers.back()
+		var old: String = post.priority
+		key(KEY_TAB)
+		check(post.priority != old, "Priority cycles through the Tab handler")
+		key(KEY_TAB, true)
+		check(post.priority == Game.PRIORITIES[1], "Priority ignores key echo")
+		g.scrap += 200
+		for level in [2, 3]:
+			await redraw()
+			var balance: int = g.scrap - post.upgrade_cost
+			button(KEY_Q if branch == 0 else KEY_E)
+			check(post.branch == branch and post.level == level and g.scrap == balance, "Refit follows the selected branch")
+		port.tick(0.)
+		await redraw()
+		var owed: int = g.scrap + post.refund
+		button(KEY_R)
+		key(KEY_R)
+		check(g.scrap == owed and g.towers.size() == 1 and port.selected == -1, "Sell once at the posted price")
+		key(KEY_C)
+		key(KEY_D)
+		check(g == port.g and port.contract == 0 and port.difficulty == 1, "Can't reroll after trading")
+		restart()
+
+	func finish() -> void:
+		var g: Game = port.g
+		g._cursor = g.dispatch().formation.length()
+		for e in g.enemies.duplicate():
+			g._kill(e)
+		port.tick(Game.TICK)
+
+	func duty() -> void:
+		var g: Game = port.g
+		key(KEY_F)
+		if site == "mill":
+			check(g.rules.open == 1 and g.rules.lock == 0, "Choose a blind before dispatch")
+		else:
+			check(not g.map.traffic.order and not g.rules.calls, "Cannot spend capstan in setup")
+		key(KEY_SPACE)
+		key(KEY_F)
+		key(KEY_F)
+		if site == "mill":
+			check(g.rules.open == 0 and g.rules.lock > 4., "Blind lock prevents a double switch")
+		else:
+			check(g.map.traffic.order and g.rules.calls == 1, "Capstan only spends once")
+		port.tick(Game.TICK)
+		check(g.phase == "wave" and not g.enemies.is_empty(), "Dispatch reaches a real spawn")
+		key(KEY_P)
+		var when: float = port.elapsed
+		key(KEY_W)
+		port._process(.11)
+		check(port.elapsed == when and not port.chosen and g.charged, "Pause freezes live dispatch")
+		key(KEY_ESCAPE)
+		key(KEY_W)
+		var pos := Map.screen(g.map.road[120])
+		var water := g.water
+		press(pos)
+		check(g.spill and g.water == water - 1 and not g.charged, "Spill from a map click")
+		key(KEY_W)
+		check(not port.chosen and g.water == water - 1, "Spill once")
+		for index in [120,137]:
+			var load_ := g._make_enemy(g.convoy.h, 1)
+			load_.distance = g.map.distances[index]
+			g._position(load_)
+			g._kill(load_)
+		key(KEY_V)
+		check(g.wrecks.size() == 2, "No mass collection under fire")
+		var w := g.wrecks.front() as Dictionary
+		press(Map.screen(Vector2(w.x,w.z)))
+		check(g.wrecks.size() == 1 and g.ledger.salvage == w.value, "Individual in-wave collection")
+		finish()
+		check(g.phase == "build" and g.wave == 2 and g.ledger.waves == Game.CLEAR_BONUS and g.charged,
+			"Clear pays once and restores Spillway")
+		await redraw()
+		var value: int = g.ledger.salvage + g.wrecks[0].value
+		button(KEY_V)
+		key(KEY_V)
+		check(not g.wrecks and g.ledger.salvage == value, "Clear all pays once")
+		g.wave = Game.REPAIR_WAVE
+		await redraw()
+		var cost := g.repair_cost()
+		var before := g.scrap
+		button(KEY_J)
+		check(g.scrap == before - cost and g.water == water and g.repairs == 1, "Receipt for one water")
+		restart()
+
+	func alternate() -> void:
+		await redraw()
+		button(KEY_C)
+		var g: Game = port.g
+		check(g.challenge and not g.overtime and not g.charged, "Dry shift before dispatch")
+		key(KEY_SPACE)
+		key(KEY_W)
+		check(not port.chosen and not g.use_spill(g.map.road[120]), "No spill in Dry shift")
+		finish()
+		check(g.wave == 2 and not g.charged, "Dry shift stays dry after clear")
+		restart()
+		key(KEY_C)
+		g = port.g
+		check(not g.challenge and g.overtime and g.charged, "Overtime restores Spillway")
+		key(KEY_P)
+		key(KEY_O)
+		check(port.hold and g.phase == "build", "No stand down before first payment")
+		key(KEY_P)
+		g.wave = 10
+		var base := g.waves.duplicate(true)
+		for wave in range(10,21):
+			var row := g.dispatch()
+			check(g.inspection() == (wave % 5 == 0), "Local inspection interval")
+			if wave > 10:
+				check(row.name.begins_with("OT ") and Books.preview(g) and row.scale > base[9].scale * .91,
+					"Local overtime dispatch and pressure")
+				check((row.formation.contains("f" if site=="mill" else "X")) == (wave%5 == 0),
+					"Local machine every fifth dispatch")
+				if site=="mill":check(row.grades.length() == row.formation.length(), "Keep paired route keys")
+			key(KEY_SPACE)
+			finish()
+		check(g.waves.size() == 25 and g.waves.slice(0,10) == base, "Only detached overtime books grow")
+		key(KEY_P)
+		await redraw()
+		button(KEY_O)
+		check(g.phase == "won" and not port.hold and g.run_summary().stars == 0, "Stand down between waves")
+		await redraw()
+		button(KEY_ENTER)
+		check(port.g.overtime and port.g.waves.size() == 10, "Restart keeps contract, drops generated book")
+		key(KEY_C)
+		check(not port.g.challenge and not port.g.overtime, "Return to ordinary duty")
+
+	func results() -> void:
+		port.g.wave = 10
+		key(KEY_SPACE)
+		finish()
+		check(port.g.phase == "won" and port.g.run_summary().stars >= 1, "Last stop of ordinary duty")
+		await redraw()
+		button(KEY_H)
+		key(KEY_ESCAPE)
+		check(not port.guide and port.g.phase == "won", "Return from orders to result")
+		restart()
+		var g: Game = port.g
+		g.water = 1
+		key(KEY_SPACE)
+		var raider := g._make_enemy(g.convoy.b, 1)
+		raider.distance = g.map.distances.back()
+		g._departures()
+		port.tick(Game.TICK)
+		check(g.water == 0 and g.phase == "lost" and port.last_cue == port.elapsed, "Final leak on the clock")
+		check(port.audio._gate.playing and not port.audio._horn_wait and port.audio._dispatch.stream == port.audio._clips.lost,
+			"Defeat keeps the debit and clears its siren")
+		await redraw()
+		key(KEY_SPACE)
+		check(g.phase == "lost", "Can’t dispatch over a loss")
+		restart()
+
+	func campaign() -> Array:
+		var snapshot := [hash(Game.WAVES),hash(Game.CONVOY),hash(Game.TYPES),Map.MAPS.size()]
+		for path in ["user://return.json","user://profile.json"]:
+			snapshot.append(FileAccess.get_sha256(path) if FileAccess.file_exists(path) else "")
+		return snapshot
+
+	func run() -> void:
+		port = get_tree()
+		var original := campaign()
+		var shared: Array = port.root.get_children()
+		for script in [Mill,Canal]:
+			site = "mill" if script == Mill else "canal"
+			print("Booting ",site)
+			port.set_script(script)
+			port._boot()
+			await redraw()
+			await opening()
+			await shop(0)
+			await shop(1)
+			await duty()
+			await alternate()
+			await results()
+			check(campaign() == original, "Campaign books, crews and saves untouched")
+			print(site," through results, ",checks," checks")
+			port.live = false
+			port.audio.mute(true)
+			port.audio._music.stop()
+			port.root.size_changed.disconnect(port._size)
+			for node in port.root.get_children():
+				if node not in shared:node.queue_free()
+			await get_tree().process_frame
+		print("Pilot desk: %d checks, %d failed" % [checks,failed])
+		port.quit(1 if failed else 0)
