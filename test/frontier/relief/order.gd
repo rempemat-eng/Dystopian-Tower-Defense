@@ -1,6 +1,6 @@
 extends RefCounted
 ## Receipt-driven example orders. A bought fitting can be kept or sold
-## as usual. At the dock and mill, the work crew makes one mid-wave stop.
+## as usual. Fitters can spend earnings before the next whistle.
 const Duty=preload("res://test/frontier/relief/duty.gd")
 const DESKS:={
 	"canal":preload("res://test/frontier/canal/definition.gd"),
@@ -37,8 +37,13 @@ func buy():
 			if t.type in ["sight","scale","repeater"]:g.set_priority(t.id,"strongest")
 
 func attend():
-	# Dispatch one fitter at a break in the last call. Salvage crews
-	# carry enough scrap for the same fittings before the whistle.
+	# On the short northern road, spend early receipts while the next
+	# group is still rounding the first pond. One shop visit per wave.
+	if g.map.id=="thaw" and g.wave>=3 and g.wave!=stopped and g.scrap>=105:
+		buy()
+		stopped=g.wave
+	# At the dock and mill, dispatch a fitter in the last call. Salvage
+	# crews buy those fittings before the whistle.
 	if work and g.inspection() and g.wave!=stopped and g.scrap>=115:
 		buy()
 		stopped=g.wave

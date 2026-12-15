@@ -103,9 +103,13 @@ static func commission(g):
 	g.map.goal=7
 	g.map.objective=slip[2]
 	g.waves.clear()
+	# Unlike the single-approach books, both mill courts carry skins
+	# at once. Raising their health by the full amount doubled the
+	# penalty of a missed shutter before the press could arrive.
+	var drought:=1.055 if site=="mill" else 1.115
 	for row:Array in BOOK[site]:
 		var form:String=row[4]
-		var slip_wave:={"name":row[0],"scale":row[1]*[.79,1.,1.115][g.mode],"spacing":row[2],"gap":row[3],"formation":form}
+		var slip_wave:={"name":row[0],"scale":row[1]*[.79,1.,drought][g.mode],"spacing":row[2],"gap":row[3],"formation":form}
 		if site in ["mill","dock"]:
 			var grades:=""
 			for c in form:grades+=str(int((c!=c.to_lower())==(site=="mill")))
@@ -170,7 +174,6 @@ class Extra:
 	static func stroke(g,t:Dictionary,e:Dictionary):
 		if not g._valid(t,e):return
 		treat(g,t,e)
-		if t.type=="repeater" and e.get("unfolded",false):return false
 		if t.type=="decant" and t.level==3 and t.branch==0:
 			for cab in g.enemies:
 				if g._valid(t,cab):
