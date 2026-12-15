@@ -385,11 +385,18 @@ func _depot():
 	var down:=core+Vector3(-1.329,0,-.214)
 	pipe(down-Y*.136,down+Y*2.753,.078,TEAL)
 	pipe(down-Y*.057,down+Y*.121,.153,CAST,10)
-	pipe(down+Y*2.7,down+Y*2.7+X*.428,.084,ENAMEL)
+	pipe(down+Y*2.7,down+Y*2.7+X*.445,.084,ENAMEL)
+	for level:float in [1.883,2.475]:
+		var bracket:=down+Y*level
+		beam(bracket,bracket+X*.44,.058,.05,IRON)
 	for h in [.44,1.85,2.44]:pipe(down+Y*h,down+Y*(h+.076),.111,OXIDE)
 	var port:=down+Y*.268
 	pipe(port,port+Z*.299,.081,PATINA)
-	pipe(port+Z*.286,port+Z*.332,.107,OXIDE,8)
+	pipe(port+Z*.286,port+Z*.332,.107,OXIDE,12)
+	pipe(port+Z*.33,port+Z*.349,.071,CAST,12)
+	for j in 4:
+		var lug:=port+Z*.328+X.rotated(Z,PI*.5*j)*.085
+		pipe(lug,lug+Z*.02,.015,STEEL,6)
 	# The truck docks below a leaning corrugated canopy, with one bay
 	# open. There is no closed block or painted-in shadow under this roof.
 	for x in [.654,1.512]:

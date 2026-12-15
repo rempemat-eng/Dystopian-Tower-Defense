@@ -70,7 +70,15 @@ func _hall_feed(hall:Vector3,intake:Vector3):
 		b.pipe(foot,join,.133,STEEL,12)
 		b.pipe(elbow-Y*.168,elbow-Y*.111,.168,OXIDE,12)
 		b.pipe(elbow-Y*.134,elbow-Y*.119,.172,HARD,12)
-	b.sleeve(left,right,STEEL,TEAL)
+	# Both ends terminate below separate service caps. Leave the tyre
+	# tracks and the entire paved run unbroken between the access pits.
+	for elbow:Vector3 in [left,right]:
+		var cover:=Vector3(elbow.x,.012,elbow.z)
+		b.block(cover-Y*.036,Vector3(.484,.088,.482),.073,INK)
+		b.pipe(cover-Y*.014,cover+Y*.033,.194,STEEL,16)
+		for j in 6:
+			var lug:=cover+X.rotated(Y,j*PI/3.)*.171
+			b.pipe(lug+Y*.033,lug+Y*.055,.014,OXIDE,6)
 
 func _keeper_feed(beacon:Vector3):
 	# The cable follows the quay, tucked behind the open valve gallery.
@@ -107,7 +115,8 @@ func _ladder(p:Vector3,rungs:int,stand:=.233,angle:=0.):
 		var at:Vector3=p+X*.142*side
 		Yard._wire(b,[at,at+Y*h,at+Y*(h+.086)-Z*.09,at+Y*(h+.086)-Z*.209],.036,AMBER)
 		for j in 3:
-			var foot:=at+Y*h*(j+.31)/3.
+			# The top shoe bears on the wall, below the tapered roof.
+			var foot:=at+Y*h*(.103+.248*j)
 			Yard._strut(b,foot,foot-Z*stand,.046,BLACK)
 	for i in count:
 		var q:=p+Y*h*(i+.5)/count
@@ -168,30 +177,76 @@ static func main(batch:Batch,a:Vector3,z:Vector3,r:float,c:Color):
 			if i==lengths-1:
 				Yard._turn(batch,p,axis,[[.189,r*1.027],[.347,r*1.027]],[TEAL],n,false)
 
+# A pitched sheet rolls back from its leading edge. Sweep increases at
+# the tip, camber peaks halfway out. The lip, heel, return and thickness
+# are all modelled in shaft coordinates and turn as one with the rotor.
+static func _vane(t:float,u:float,angle:float)->Vector3:
+	var heel:=.158+.574*t-.023*u*t*t
+	var sweep:=angle+.25*t*t+u*(.62-.316*t)
+	var lift:=.061-.117*u+.047*t+.036*sin(PI*u)*sin(PI*t)
+	return X.rotated(Z,sweep)*heel+Z*lift
+
+static func _blade(fly:Batch,angle:float,coat:Color):
+	var cuts:=[0.,.086,.49,.92,1.]
+	var sheet:=Z*.017
+	for i in 6:
+		var t:=i/6.
+		for j in 4:
+			var start:=_vane(t,cuts[j],angle)
+			var end:=_vane(t+1./6.,cuts[j],angle)
+			var heel:=_vane(t,cuts[j+1],angle)
+			var toe:=_vane(t+1./6.,cuts[j+1],angle)
+			var paint:Color=[HARD,coat,coat.darkened(.118),OXIDE][j]
+			if i==5 and j>0:paint=paint.lerp(STEEL,.43)
+			fly.quad(start,heel,toe,end,paint)
+			fly.quad(start-sheet,end-sheet,toe-sheet,heel-sheet,INK)
+			if not j:fly.quad(start,end,end-sheet,start-sheet,STEEL)
+			if j==3:fly.quad(heel,heel-sheet,toe-sheet,toe,BLACK)
+			if i==5:fly.quad(end,toe,toe-sheet,end-sheet,STEEL)
+			if j==1 and i in [2,4]:
+				var scuff:=Z*.003
+				fly.triangle(start+scuff,start.lerp(heel,.285)+scuff,end+scuff,HARD)
+
 func _impeller(p:Vector3,r:float):
 	var axis:=Signs.FACE
 	var up:=Signs.RISE
-	Yard._turn(b,p,axis,[[-.44,r*.94],[-.074,r*1.024],[.05,r*1.02],[.091,r*.978],
-		[.091,r*.902],[.152,r*.863],[.152,r*.798],[.04,r*.768]],
-		[INK,RED,HARD,OXIDE,STEEL,HARD,BLUE,BLACK],24)
-	for j in 18:
-		var angle:=TAU*j/18.
-		var q:=p+(X*cos(angle)+up*sin(angle))*r*.945
-		b.pipe(q+axis*.089,q+axis*.124,r*.028,BLACK,5)
+	# Recessed iron bell, gasket, face flange and intake throat.
+	Yard._turn(b,p,axis,[[-.439,r*.938],[-.077,r*1.024],[.047,r*1.02],[.084,r*.984],
+		[.084,r*.96],[.108,r*.957],[.108,r*.874],[.137,r*.868],[.185,r*.842],
+		[.195,r*.792],[.175,r*.763],[.096,r*.762]],
+		[INK,RED,STEEL,INK,OXIDE,RED,BLACK,TEAL,HARD,STEEL,INK,Color("101817")],48)
+	for j in 16:
+		var radial:=X.rotated(axis,TAU*j/16.)
+		var q:=p+radial*r*.914
+		b.pipe(q+axis*.1,q+axis*.122,.042,INK,12)
+		b.pipe(q+axis*.122,q+axis*.149,.027,HARD if j%7 else OXIDE,6)
+		var wear:=q+axis*.11
+		b.triangle(wear,wear+radial*.024,wear+radial.cross(axis)*(.061+.037*sin(j*72.)),OXIDE)
+	# A dished guard sits on six feet. Keep the working faces visible
+	# through light wire. The centre bearing cap clears the inner hoop.
+	for j in 6:
+		var radial:=X.rotated(axis,TAU*(j+.43)/6.)
+		var foot:=p+axis*.14+radial*.979
+		var knee:=p+axis*.382+radial*.843
+		var eye:=p+axis*.411+radial*.333
+		Yard._wire(b,[foot,knee,eye],.024,STEEL)
+	for k in 3:
+		var radius:float=[.34,.591,.837][k]
+		var height:=.411-(radius-.333)*.029/.51
+		var lip:=.012 if not k else .007
+		Yard._turn(b,p,axis,[[height-lip,radius],[height,radius+lip],[height+lip,radius],[height,radius-lip],[height-lip,radius]],
+			[INK,STEEL,BLACK,INK],48,false)
 	var fly:=Batch.new()
-	for j in 8:
-		var blade:=X.rotated(Z,TAU*j/8.)
-		var turn:=blade.rotated(Z,.364)
-		fly.quad(blade*.142,blade*.78,turn*.728,turn*.23+Z*.12,TEAL)
-		fly.triangle(blade*.147+Z*.092,blade*.811,blade.rotated(Z,-.186)*.769,HARD)
-	Yard._turn(fly,Vector3.ZERO,Z,[[-.079,.251],[.099,.249],[.143,.18],[.193,.157],[.216,.091]],
-		[BLACK,OXIDE,AMBER,STEEL,HARD])
-	for j in 5:
-		Yard._disk(fly,Z*.106+X.rotated(Z,TAU*j/5.)*.219,Z,.021,CREAM,5)
-	for i in fly.verts.size(): fly.verts[i]*=r
+	for j in 7:_blade(fly,j*TAU/7.,Color("668982") if j!=3 else Color("9f7655"))
+	Yard._turn(fly,Vector3.ZERO,Z,[[-.076,.222],[.115,.221],[.125,.194],[.138,.173],
+		[.146,.116],[.174,.106],[.198,.067]],[BLUE,STEEL,RED,OXIDE,INK,HARD,STEEL],24)
+	for j in 7:
+		var lug:=X.rotated(Z,TAU*(j+.34)/7.)*.146
+		fly.pipe(lug+Z*.137,lug+Z*.158,.019,BLACK,6)
+		fly.pipe(lug+Z*.154,lug+Z*.168,.011,HARD,6)
 	var rotor:=fly.finish("Impeller")
 	add_child(rotor)
-	rotor.position=p+axis*.194
+	rotor.position=p+axis*.235
 	impellers.append(rotor)
 
 func _intake(p:Vector3):
@@ -216,7 +271,7 @@ func _intake(p:Vector3):
 	b.beam(p-X*1.39-Z*.346+Y*2.524,p+X*1.391-Z*.346+Y*2.524,.193,.154,RED)
 	_plate(p+Y*2.524-Z*.242,"03")
 	_impeller(p+Z*.163+Y*1.549,1.168)
-	# Intake bars sit ahead of the rotor opening.
+	# The lower grate returns to the foot of the housing.
 	for i in 10:
 		var q:=p+X*.199*(i-4.5)+Z*1.324
 		b.beam(q-Z*.74+Y*.674,q+Y*.235,.061,.089,INK)
@@ -493,9 +548,10 @@ func _depot(p:Vector3):
 	Yard._turn(b,body,Y,[[2.464,.274],[2.529,.295],[2.561,.191],[2.736,.191],[2.754,.263],[2.821,.267]],
 		[OXIDE,HARD,INK,OXIDE,TEAL,HARD],12)
 	var walk:=body+Y*2.476-X*.954
-	b.block(walk,Vector3(.722,.086,1.987),.064,INK)
-	Yard._rib(b,walk+Y*.053,X*.337,-Z*.974,STEEL,9)
-	rail(b,walk-X*.332-Z*.934,walk-X*.332+Z*.934)
+	var landing:=walk-Z*.141
+	b.block(landing,Vector3(.722,.086,1.706),.064,INK)
+	Yard._rib(b,landing+Y*.053,X*.337,-Z*.84,STEEL,9)
+	rail(b,walk-X*.332-Z*.934,walk-X*.332+Z*.666)
 	for side in [-1.,1.]:
 		var elbow:Vector3=body-X*1.475+Z*.446*side+Y*1.449
 		main(b,elbow-Y*1.288,elbow+Y*.051,.146,RED)
@@ -503,7 +559,14 @@ func _depot(p:Vector3):
 		b.beam(elbow+X*.291-Y*.264,elbow+X*.291+Y*1.012,.101,.117,STEEL)
 		Yard._strut(b,elbow+X*.291+Y*.428,elbow+X*.491+Y*1.013,.075,HARD)
 	Yard.tank_plate(b,body+Y*1.394,1.057,BLUE)
-	_ladder(walk+Z*1.114-Y*2.234,10)
+	# Tangent to the shell, with a pair of returns onto the landing.
+	var normal:=Z.rotated(Y,-.707)
+	var shoe:=body+normal*1.19+Y*.222
+	_ladder(shoe,10,.193,-.707)
+	for side:float in [-1.,1.]:
+		var heel:=shoe+X.rotated(Y,-.707)*.142*side+Y*2.363-normal*.209
+		var tab:=walk+Z*.661+Y*.036+X*.125*side
+		Yard._strut(b,heel,tab,.032,INK)
 	_light(p-X*1.261+Z*.607+Y*1.119)
 
 func advance(time:float):

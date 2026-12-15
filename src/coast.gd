@@ -571,6 +571,7 @@ var pumps:Array[Node3D]=[]
 var signals:Array[Node3D]=[]
 var shower:=ShaderMaterial.new()
 var mist:MultiMeshInstance3D
+var splash_sites:=PackedVector3Array()
 
 func _pump(k:int):
 	var i:int=map.SPILL_SITES[k]
@@ -616,21 +617,23 @@ func _pump(k:int):
 	lamp.position=center+axis*.156
 	signals.append(lamp)
 
-# One fixed rain batch, and a shared set of expanding impact rings.
+# Falling spray lives over open water. A foreground streak across a truss
+# or post reads as a white slash through steel, even with depth testing.
 func _squall():
 	var drops:=Batch.new()
-	for i in 441:
-		var head:=Vector3(rng.randf_range(-29.,32.),4.37,rng.randf_range(-20.,25.))
-		var tail:=head+Vector3(-.181,-.325,.021)*rng.randf_range(.41,1.36)
+	for i in 160:
+		var offshore:=rng.randf_range(18.6,22.3)*(1. if i%2 else -1.)
+		var head:=Vector3(rng.randf_range(-28.,28.),.638,offshore)
+		var tail:=head+Vector3(-.061,-.119,.013)*rng.randf_range(.52,1.11)
 		var color:=Color(rng.randf(),rng.randf(),0.)
-		var w:=X*rng.randf_range(.019,.037)
+		var w:=X*rng.randf_range(.009,.017)
 		drops.quad(head,head+w,tail+w,tail,color)
 	var body:=drops.mesh()
 	shower.shader=preload("res://src/coast_rain.gdshader")
 	body.name="CrossRain"
 	body.material_override=shower
 	body.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	body.extra_cull_margin=5.
+	body.extra_cull_margin=1.6
 	add_child(body)
 	var rings:=Batch.new()
 	for j in 8:
@@ -644,6 +647,15 @@ func _squall():
 	mist.multimesh.mesh=template.mesh
 	mist.multimesh.use_colors=true
 	mist.multimesh.instance_count=62
+	# On land show the impacts only. Use surveyed lane points with a
+	# clear sky above them, away from the viaduct and its approaches.
+	var open:=PackedInt32Array()
+	for i in range(6,271):
+		if absf(map.road[i].y) > 3.2 and is_zero_approx(map.rules.elevation(map,map.distances[i])):
+			open.append(i)
+	for i in mist.multimesh.instance_count*5:
+		var k:=open[rng.randi_range(0,open.size()-1)]
+		splash_sites.append(_at(map.road[k],.043)+Signs.edge(k,map.road)*rng.randf_range(-.67,.67))
 	mist.material_override=template.material_override
 	mist.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mist)
@@ -657,9 +669,8 @@ func _weather(time:float):
 	for j in mist.multimesh.visible_instance_count:
 		var cycle:=time*(.768+.102*(j%4))+j*.616
 		var f:=fmod(cycle,1.)
-		var key:=floorf(cycle)+j*3.41
-		var p:=Vector3(sin(key*1.82)*25.892,.052,cos(key*2.611)*11.986)
-		var r:=.062+.157*f
+		var p:=splash_sites[(j+floori(cycle)*mist.multimesh.instance_count)%splash_sites.size()]
+		var r:=.032+.086*f
 		mist.multimesh.set_instance_transform(j,Transform3D(Basis.from_scale(Vector3(r,1.,r)),p))
 		mist.multimesh.set_instance_color(j,Color(Color("a4beba"),.174*(1.-f)))
 

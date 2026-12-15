@@ -1125,7 +1125,16 @@ func _depot(p:Vector3):
 	b.pipe(elbow+UP*1.461,elbow+X*.409+UP*1.461,.14,blue)
 	for h:float in [.02,.471,1.212]:
 		_flange(elbow+UP*h,UP,.172,IVORY)
-	_ladder(body+X*.881+Z*1.074+UP*.216,X*.146,2.83,Z*.147)
+	# Face the curved shell. The old square ladder floated off both
+	# the drum and the outer lip of the service walk.
+	var normal:=(X*.50+Z*.866).normalized()
+	var rail:=UP.cross(normal)*.146
+	var foot:=body+normal*1.197+UP*.216
+	_ladder(foot,rail,2.83,Z*.251)
+	for side:float in [-1.,1.]:
+		for h:float in [1.132,2.419]:
+			var seat:=foot+rail*side+UP*h
+			Shop._strut(b,seat,seat-normal*.195,.041,PLATE)
 	var plinth:=body+UP*3.046
 	_walk(plinth-X*.486+Z*1.319,plinth+X*1.092+Z*1.319,.302)
 	_railings(plinth-X*.489+Z*1.419,plinth+X*1.102+Z*1.419,3,.506)

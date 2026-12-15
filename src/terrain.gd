@@ -592,10 +592,17 @@ func _header():
 		# Interrupted white index stripes distinguish the return from the inlet.
 		for j in (1 if side==-1 else 2):
 			b.line(Vector3(x-.15,1.808,z-.07+j*.16),Vector3(x+.15,1.808,z-.07+j*.16),.101,c("cebf9c"))
-		for j in 7:
-			b.box(Vector3(x,.26+j*.185,z+.964),Vector3(.4,.052,.07),c("c0aa76"))
-		for k in [-1,1]:
-			b.box(Vector3(x+.225*k,.93,z+.964),Vector3(.056,1.62,.073),c("5d4141"))
+		# Stays enter each curved course. The climbing face clears
+		# both proud hoops, and the feet land on the plinth.
+		for j in 10:
+			b.box(Vector3(x,.199+j*.141,z+1.071),Vector3(.304,.029,.029),c("c0aa76"))
+		for k:float in [-1.,1.]:
+			var toe:=Vector3(x+.149*k,.079,z+1.071)
+			b.beam(toe,toe+UP*1.656,.031,.036,c("5d4141"))
+			b.box(toe+UP*.018,Vector3(.073,.039,.084),c("494039"))
+			for level:float in [.18,.651,1.272]:
+				var seat:=toe+UP*level
+				b.beam(seat,seat-Vector3.BACK*.182,.039,.036,c("544436"))
 		_run(Vector3(x,.266,z-.856),Vector3(x,.245,z-2.92),.161,c("996d39" if side==-1 else "336b65"))
 	_intake_walk()
 
