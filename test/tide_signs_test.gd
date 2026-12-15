@@ -122,6 +122,26 @@ func _tracking(map:MapDef):
 		MapDef.magnification=1.
 		MapDef.translation=Vector2.ZERO
 
+func _edge_calls(map:MapDef):
+	var navigator:=preload("res://src/navigation.gd").new()
+	var lens:=preload("res://src/surveyor.gd").new()
+	lens.play_view(3,true)
+	navigator.app={"effects":[],"layer":{"position":Vector2.ZERO},"lesson":""}
+	for z in [.90,1.,1.15]:
+		var board:=Rect2(0,83*z,1280,720-158*z)
+		var bank:=Board.plate(map,0,true)
+		# Send an off-screen wing along the direction through Bank 1.
+		var point:=MapDef.ground(board.get_center().lerp(bank.get_center(),2.)+Vector2(0,MapDef.glider_lift(1.)))
+		var wing:={"type":"kite","distance":20.,"speed":1.,"x":point.x,"z":point.y}
+		var game:={"map":map,"wave":9,"enemies":[wing],"wrecks":[]}
+		navigator.calls.clear()
+		navigator._watch(game,z)
+		_check(navigator.calls.size()==1 and navigator.calls[0].title=="GLIDER","The wing still has an edge cue")
+		for cue in navigator.calls:
+			_check(not cue.rect.intersects(bank.grow(6.)),"Keep the pump tap target free of edge arrows")
+	lens.reset()
+	navigator.free()
+
 func _initialize():
 	quit(1)
 	var map:=MapDef.new(3)
@@ -129,5 +149,6 @@ func _initialize():
 	_position(map)
 	_compact(map)
 	_tracking(map)
+	_edge_calls(map)
 	print("Tide signs: %d checks, %d failed"%[checks,failed])
 	quit(1 if failed else 0)

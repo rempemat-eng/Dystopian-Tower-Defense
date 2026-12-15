@@ -13,6 +13,7 @@ const RUST:=Color("814034")
 @onready var app=get_parent()
 var calls: Array[Dictionary]=[]
 var _frame:=Rect2()
+var _signs:Array[Rect2]=[]
 var _last:=-1
 var _hover:=false
 
@@ -51,6 +52,13 @@ func refresh():
 func _watch(g,z:float):
 	# Keep the centre of the top rail clear for wave and tide announcements.
 	var board:=Rect2(0,83*z,1280,720-158*z)
+	# Leave room for the full pump hit target, even while its small
+	# number is showing. Hover and camera kick must not move the cue.
+	_signs.clear()
+	if g.map.equipment.has("pockets"):
+		const Tide=preload("res://src/tide_signs.gd")
+		for i in g.map.equipment.pockets.size():
+			_signs.append(Tide.plate(g.map,i,true).grow(7.))
 	for fx in app.effects:
 		if fx.kind=="leak":_cue("LEAK",fx,board,WARNING)
 	for wreck in g.wrecks:
@@ -70,7 +78,7 @@ func _watch(g,z:float):
 func _cue(title:String,item:Dictionary,board:Rect2,tint:Color):
 	var target:=Vector2(item.x,item.z)
 	var pos:=Map.actor(item)+Vector2(app.layer.position)
-	if item.get("type","")=="kite":pos.y-=47.*Map.model_scale()
+	if item.get("type","")=="kite":pos.y-=Map.glider_lift(item.get("flight",1.))
 	if board.has_point(pos) and not _frame.has_point(pos):return
 	for cue in calls:
 		if cue.title==title and cue.dir.dot(board.get_center().direction_to(pos))>.7:
@@ -88,6 +96,11 @@ func _cue(title:String,item:Dictionary,board:Rect2,tint:Color):
 		if not board.encloses(rect) or rect.intersects(_frame.grow(4)):continue
 		if app.lesson and rect.intersects(app.tutor.skip_rect()):continue
 		var taken:=false
+		for sign_rect in _signs:
+			if rect.intersects(sign_rect):
+				taken=true
+				break
+		if taken:continue
 		for cue in calls:
 			if rect.intersects(cue.rect):
 				taken=true
