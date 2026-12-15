@@ -468,8 +468,11 @@ func _tanks(filters:bool):
 			var inlet:=elbow+Vector3(s*.43,0,.014)
 			pipe(elbow-Y*.478,elbow,.079,TEAL)
 			pipe(elbow-X*.062*s,inlet+X*.093*s,.085,ENAMEL)
-			pipe(inlet+Y*.032,inlet-Y*1.789,.091,PATINA)
-			for y in [.24,.97,1.83]:
+			var toe:=Vector3(inlet.x,0.,inlet.z)
+			block(toe,Vector3(.357,.253,.367),.063,STEEL)
+			pipe(inlet+Y*.032,toe-Y*.223,.091,PATINA)
+			pipe(toe+Y*.104,toe+Y*.192,.143,IRON,10)
+			for y in [.24,.97,1.732]:
 				pipe(inlet-Y*(y-.07),inlet-Y*y,.113,OXIDE,8)
 			for j in [1,3,4,6,9]:
 				var a:=p+X.rotated(Y,-TAU*j/24.)*.947

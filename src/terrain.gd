@@ -454,13 +454,37 @@ func _road_sleeve(north:Vector2,south:Vector2):
 			b.pipe(stud,stud+UP*.027,.021,bronze,6)
 		_handwheel(foot+UP*.219,.253)
 
+# Separate the inlet and discharge from the sight glass on the filter.
+# Both pipes enter the steel side through a flange above the concrete boot.
+const FILTER_ELBOWS:=[
+	[Vector3(5.875,.467,4.937),Vector3(5.875,.225,5.464)],
+	[Vector3(6.374,.513,4.927),Vector3(6.837,.225,4.927)]]
+
+func _filter_connections():
+	for pair in FILTER_ELBOWS:
+		var nozzle:Vector3=pair[0]
+		var toe:Vector3=pair[1]
+		var knee:=Vector3(toe.x,nozzle.y,toe.z)
+		var axis:=nozzle.direction_to(knee)
+		var flange:=nozzle+axis*.218
+		b.pipe(nozzle,knee+axis*.049,.103,c("336b65"),12)
+		b.pipe(toe-UP*.076,knee+UP*.038,.106,c("35615a"),12)
+		b.pipe(flange-axis*.041,flange+axis*.041,.146,c("584437"),12)
+		b.pipe(flange+axis*.016,flange+axis*.048,.149,c("ab7144"),12)
+		b.block(Vector3(toe.x,.026,toe.z),Vector3(.327,.236,.34),.043,c("71594a"))
+		b.pipe(toe+UP*.097,toe+UP*.149,.112,c("48413b"),12)
+
 func _industry():
 	var teal := c("2f726b")
+	_filter_connections()
 	for route in Service.MAIN:
 		for j in range(1,route.size()):
 			var length:float=route[j].distance_to(route[j-1])
 			var spans:=ceili(length/2.12)
 			var start:=at(route[j-1],.225)
+			if j==1:
+				if route==Service.MAIN[0]:start=FILTER_ELBOWS[0][1]
+				elif route==Service.MAIN[3]:start=FILTER_ELBOWS[1][1]
 			for i in range(1,spans+1):
 				var end:=at(route[j-1].lerp(route[j],i/float(spans)),.225)
 				if i!=spans:end+=Vector3.RIGHT.rotated(UP,1.52)*rng.randf_range(-.04,.04)

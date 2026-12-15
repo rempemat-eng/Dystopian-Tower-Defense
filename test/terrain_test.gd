@@ -85,6 +85,30 @@ func _pass_grid(vertices:PackedVector3Array):
 		tip=maxf(tip,p.x+p.y*1.70)
 	_check(anchors.size()==2 and tip>3.85,"Intake louvres clip to both sides and shade the round motor")
 
+func _flanges():
+	var field:=Terrain.new()
+	field._filter_connections()
+	var tank:=Vector2(6.07,4.65)
+	for pair in Terrain.FILTER_ELBOWS:
+		var root:=false
+		var enters:=false
+		var foot:=false
+		var toe:=Vector2(pair[1].x,pair[1].z)
+		for p in field.b.verts:
+			var point:=Vector2(p.x,p.z)
+			if point.distance_to(toe)<.27 and p.y<-.06:foot=true
+			if point.distance_to(toe)<.12 and p.y<.22 and p.y>.13:root=true
+			if point.distance_to(tank)<.48 and p.y>.36 and p.distance_to(pair[0])<.11:enters=true
+		_check(foot and root and enters,"Foot and side connection at "+str(toe))
+	var header:=preload("res://src/pass_works.gd").new()
+	header._tanks(false)
+	for s:float in [-1.,1.]:
+		var buried:=false
+		for point in header.verts:
+			if point.y<-.17 and absf(point.x-s*2.623)<.1:buried=true
+		_check(buried,"West header downpipe reaches below its apron")
+	field.free()
+
 func _intake():
 	var pier:=Terrain.new()
 	pier._intake_walk()
@@ -119,6 +143,7 @@ func _intake():
 func _run():
 	quit(1)
 	_intake()
+	_flanges()
 	_ridge(false)
 	_ridge(true)
 	var field := Terrain.new()
