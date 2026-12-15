@@ -24,6 +24,7 @@ const RAID:=.73
 var foot:Vector3
 var resource_id:String
 var site:String
+var sign_face:Vector3
 var glass:MeshInstance3D
 var needle:MeshInstance3D
 var alarm:MeshInstance3D
@@ -81,6 +82,15 @@ func _paint(part:Batch,title:String)->MeshInstance3D:
 	add_child(m)
 	return m
 
+# Protect the actual enamel plate, sight glass and alarm in the label
+# layout. The three share an upright, even at the fuel berth.
+func gauge_area()->Rect2:
+	var top:=sign_face+RISE*.51
+	var bottom:=glass.position-RISE*.12
+	var a:=Map.screen(Map.projected_foot(top-X*.46))
+	var b:=Map.screen(Map.projected_foot(bottom+X*.46))
+	return Rect2(a,b-a).abs().grow(4.)
+
 func _instrument(b:Batch):
 	var color:Color=Reserve.ink(resource_id)
 	var zero:=foot+Y*.505+Z*.134
@@ -104,9 +114,10 @@ func _instrument(b:Batch):
 		for s:float in [-1.,1.]:
 			Yard._face(b,tick+X*(.174+w)*s,X*w,RISE*(.017 if j%5 else .023),paint)
 	var sign:=mid+RISE*.786
+	sign_face=sign+FACE*.024
 	Yard._panel(b,sign,X*.448,RISE*.166,.175,IRON)
 	Yard._panel(b,sign+FACE*.009,X*.431,RISE*.153,.015,color.darkened(.53))
-	Yard._stamp(b,sign+FACE*.024,X*.343,RISE*.108,resource_id.to_upper())
+	Yard._stamp(b,sign_face,X*.343,RISE*.108,resource_id.to_upper())
 	for s:float in [-1.,1.]:
 		var bolt:=sign+X*.394*s+FACE*.018
 		b.pipe(bolt-FACE*.011,bolt+FACE*.014,.019,BONE,6)

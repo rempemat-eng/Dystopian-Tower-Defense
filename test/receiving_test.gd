@@ -2,6 +2,8 @@ extends SceneTree
 ## Physical location, programme ownership and clock-driven level/alert.
 const Game:=preload("res://src/game.gd")
 const Stand:=preload("res://src/receiving.gd")
+const Map=Game.Map
+const FX=preload("res://src/fx.gd")
 var count:=0
 var errors:=0
 
@@ -62,6 +64,25 @@ func survey(stop:int,resource:String):
 	check(not m.glass.visible and m.alarm.visible and m.displayed==0.,id+"empty on final tick")
 	m.reset(9,20)
 	check(m.glass.visible and not m.alarm.visible and is_equal_approx(m.displayed,.45),id+"restored shift")
+	var labels:=FX.new()
+	for pitch in Map.TILTS:
+		Map.pitch=pitch
+		for zoom in [1.,1.65,2.62,3.]:
+			Map.magnification=zoom
+			Map.translation=Vector2(640,330)-Map.ORIGIN-map.DEPOT*Map.pixels()
+			var area:=m.gauge_area()
+			var gate:=FX.gate_position(map)
+			labels.occupied.assign([area])
+			for t in [0.,.28,.76]:
+				var base:=labels._label_slot(gate-Vector2(0.,23.+28.*t),92)
+				var receipt:=Rect2(base-Vector2(0,17),Vector2(92,22))
+				check(not receipt.intersects(area),id+"receipt clears the gauge "+str(zoom))
+			check(area.has_point(Map.screen(Map.projected_foot(m.sign_face))),id+"sign follows tilt")
+	Map.translation=Vector2.ZERO
+	Map.magnification=1.
+	Map.pitch=Map.PITCH
+	labels.flights.free()
+	labels.free()
 	m.free()
 
 func _initialize():

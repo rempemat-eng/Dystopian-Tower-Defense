@@ -302,6 +302,10 @@ func _draw() -> void:
 	if game.phase=="build" and game.wave==1 and not app.chosen and app.selected<0:
 		GatePaint.show(self,game,time,true)
 	_depot(game)
+	# The tank is a physical sign. Reserve its screen footprint before
+	# position-dependent receipts compete for the space above the gate.
+	var board=app.get("rigs")
+	if board and board.get("receiving"):occupied.append(board.receiving.gauge_area())
 	if game.map.equipment.has("pockets"):preload("res://src/tide_signs.gd").paint(self,app)
 	if not game.spill.is_empty():
 		_wash(game.spill, time)
