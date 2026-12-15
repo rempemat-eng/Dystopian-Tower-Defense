@@ -16,6 +16,19 @@ Each job pays one star for holding the tank, another for retaining at least 12 a
 
 The Stand scale replaces the Bottle rack at Ropewalk and the Road comb at the mill. The Gritter takes the comb slot in snow, and the Mooring post takes the Night watch slot at the dock.
 
+## On the road
+
+Godot frames at 1920 × 1080 on High and Standard tilt. Play uses the Q branch at 165%, Close selects the E capstone at 300%. They are separate paid runs. The shots show different traffic because each path changes the receipts and upgrade timing.
+
+| Stop | Play · Q | Close · E |
+|---|---|---|
+| Ropewalk | [Twin yoke](second/canal-Play.png) | [Cross feed](second/canal-Close.png) |
+| Rag mill | [Twin yoke](second/mill-Play.png) | [Cross feed](second/mill-Close.png) |
+| The thaw line | [Split chute](second/thaw-Play.png) | [Hot sand](second/thaw-Close.png) |
+| Dry Dock 12 | [Twin bitts](second/dock-Play.png) | [Barrel sling](second/dock-Close.png) |
+
+At Rag mill the open roller still crosses the bottom of the Stand scale from Standard tilt. The upright and weights remain visible, but the base is harder to read there. The [inspection boards](relief-models/) show both fittings unobstructed.
+
 ## Dispatches
 
 | Stop | 1 | 2 | 3 | 4 |
