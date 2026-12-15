@@ -62,7 +62,7 @@ const TOWER_TIPS={
 	"winch":"Press R to reel in %s s. Manual salvage disables reeling. Quick winch takes 1 s and pays up to %d scrap per load."%[Game.REEL_SECONDS,Game.WRECK_BASE],
 	"sight":"Surveyors need a clear view. A wall or a curtain of chalk can cost the crew its hold.",
 	"pitch":"The kiln crew draws heating oil from a bowser. Lift a loose load before the first scorch takes a quarter of its value.",
-	"flak":"The harbour watch follows wings over the ridge. A bend in the road can take the convoy far from the flight line.",
+	"flak":"At the Pass, sign out Cloudburst at the register. Both flights cross the junction, even after the wind shifts.",
 	"rack":"The rail fitters sign for each port delivery. A burst spent on an escort leaves an empty rack for the next tanker.",
 	"watch":"The watch calls sightings through chalk. Put the lamp where the next crew loses its view.",
 	"standpipe":"Wash water returns to the sump. Press S for a surge. The valve resets after 4 s and locks at one water."
@@ -152,7 +152,7 @@ func _index():
 		if key=="comb":
 			rows[2]=["CROSSINGS","3"]
 			rows[3]=["RESET","1 s gap"]
-		_insert(2,"t:"+key,{"title":title,"tag":"Crew %02d    /    %s"%[i+1,Shift.SOURCE[i]],"slot":HUD.tower_slot(i),
+		_insert(2,"t:"+key,{"title":title,"tag":"Crew %02d    /    %s"%[i+1,Shift.source(i)],"slot":HUD.tower_slot(i),
 			"stats":rows,"head":"AS ISSUED     /     LEVEL 1","text":spec.description,
 			"sub":"SHIFT NOTES","tip":TOWER_TIPS[key]})
 		for branch in 2:

@@ -57,7 +57,7 @@ static func draw(h):
 		var r:=Rect2(x,y,331,65)
 		if key not in pool:
 			h.slab(r,h.WELL)
-			h.label(x+18,y+27,"HELD AT THE "+Stock.SOURCE[i].to_upper(),18,h.SUB,-1,h.heavy)
+			h.label(x+18,y+27,"HELD AT THE "+Stock.source(i).to_upper(),18,h.SUB,-1,h.heavy)
 			h.label(x+18,y+49,"Clear both stops to transfer",16,h.SUB,-1,h.book)
 			continue
 		var active:bool=app.reserve==key if van else assigned==cell

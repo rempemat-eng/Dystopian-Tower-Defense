@@ -5,6 +5,9 @@ const Route=preload("res://src/route.gd")
 class Preview extends "res://src/profile.gd":
 	var count:=0
 	var transferable:=false
+	var no_spare:=false
+	func pool(route:int)->Array:
+		return Stock.defaults(route) if no_spare else super.pool(route)
 	func total_stars()->int:
 		return count
 	func can_challenge(_route:int)->bool:
@@ -53,10 +56,14 @@ func run():
 		check(app.fitting==0,"Direct input cannot skip six-star price")
 		app.stop=0
 		preview.count=6
+		preview.no_spare=true
 		await panel()
 		check(app.fitting_blocked(6) and "fit6" not in ui.controls,"Do not sell a van with no spare crews")
 		app.action("fit6")
 		check(app.fitting==0,"Direct input cannot bypass empty roster")
+		preview.no_spare=false
+		await panel()
+		check("fit6" in ui.controls,"One local reserve is enough before clearing the Pass")
 		preview.transferable=true
 		await panel()
 		check("fit6" in ui.controls,"Pass accepts van when visiting crews can travel")

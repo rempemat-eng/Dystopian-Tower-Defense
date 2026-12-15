@@ -42,11 +42,10 @@ func pool(route:int)->Array:
 	if can_challenge(route):
 		# A team can travel only after clearing both its own duty and
 		# the receiving stop. Visiting a title card alone earns nothing.
-		for i in range(route+1,playable_count()):
-			if can_challenge(i):
-				for idx in range(Stock.ISSUED[i-1],Stock.ISSUED[i]):
-					var key:String=Game.TYPES.keys()[idx]
-					if key not in keys:keys.append(key)
+		var all:=Game.TYPES.keys()
+		for idx in all.size():
+			var origin:int=Stock.ISSUE_STOP[idx]
+			if origin>route and can_challenge(origin):keys.append(all[idx])
 	return keys
 
 func eligible(route:int,keys:Variant)->bool:

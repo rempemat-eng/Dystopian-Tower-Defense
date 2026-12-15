@@ -23,13 +23,17 @@ func run():
 		var g=G.new(stop)
 		var issued:=p.shift(stop)
 		check(g.tower_types()==issued and issued.size()==[5,5,6,6][stop],"Stock dispatch %d"%stop)
-		check(p.pool(stop).size()==[5,7,9,10][stop],"Issue by stop")
+		check(p.pool(stop).size()==[6,7,9,10][stop],"Issue by stop")
 		issued[1]=issued[0]
 		check(not p.assign(stop,issued) and not g.set_loadout(issued,true),"A duplicate is never a fifth slot")
 		check(Stock.valid(stop,p.shift(stop)) and not Stock.valid(stop,[]) and not Stock.valid(stop,{}),"No alias or truncated list")
 		issued[1]="standpipe"
 		if stop<3:check(not p.assign(stop,issued) and not g.set_loadout(issued),"Uncommissioned operator")
 		check(g.start_wave() and not g.set_loadout(p.shift(stop)),"No swap after launch")
+	var gate:=p.shift(0)
+	gate[0]="flak"
+	check(p.assign(0,gate) and G.new(0).set_loadout(gate),"Cloudburst competes for a first-visit slot")
+	check(Stock.source(6)=="Pass" and Stock.source(5)=="Cut" and "pitch" not in p.pool(0),"Air cover does not grant the kiln crew")
 	var travel:=p.shift(0)
 	travel[0]="pitch"
 	for stop in 2:

@@ -75,7 +75,7 @@ func migration(p:Profile):
 		for i in Profile.playable_count():
 			check(p.shift_index(i)==0 and p.shift(i)==old.shifts[p._stop_ids[i]],"Prior roster becomes Day")
 	var id:=p._stop_ids[0]
-	for invalid in [null,{},["comb"],["repeater","comb","mortar","winch","flak"]]:
+	for invalid in [null,{},["comb"],["repeater","comb","mortar","winch","pitch"]]:
 		var damaged:=saved.duplicate(true)
 		damaged.night_shifts[id]=invalid
 		write_file(damaged)
@@ -189,7 +189,7 @@ func selectors(p:Profile):
 	var blocked:=base.duplicate(true)
 	blocked.records[0]=[]
 	write_file(blocked)
-	check(p.reload() and p.can_fit(Game.CREW_VAN) and p.fitting==0,"Skip van on a road without a spare")
+	check(p.reload() and p.can_fit(Game.CREW_VAN) and p.fitting==Game.CREW_VAN and p.pool(0).size()==6,"Uncleared Pass has a local reserve")
 	check(p.has_run() and p.restore().fitting==Game.CREW_VAN,"A different stop can still resume its van")
 	base.version=7
 	base.checkpoint={}
