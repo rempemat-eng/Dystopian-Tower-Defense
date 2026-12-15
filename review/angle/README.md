@@ -84,3 +84,10 @@ Both sides of each comparison use the revised pitch. The first set exposed probl
 | Pass | [Fit](PassFit.png) | [Fit](fixes/PassFit.png) | The cliff on the bottom edge now folds back to the ground. Covers show where the main passes under the wash. |
 | Cut | [Fit](CutFit.png) | [Fit](fixes/CutFit.png) | Close the foreground and carry two buried mains across the siding below the haul road. |
 | Exchange | [Fit](ExchangeFit.png) | [Fit](fixes/ExchangeFit.png) | A road ended abruptly south of the tanks. All four approaches now have fill under them and reach their gates or the edge. |
+| Works | [Play](WorksPlay.png) | [Play](fixes/WorksPlay.png) | The rear roof of P04 used to hide arriving traffic. Lowering it and separating the Glider cue from the bank flag puts both decisions back in view. |
+
+[Works after, Fit](fixes/WorksFit.png) · [Pass after, Play](fixes/PassPlay.png) · [Cut after, Play](fixes/CutPlay.png) · [Exchange after, Play](fixes/ExchangePlay.png)
+
+The matched frames show the first geometry corrections. Later refinements to the scree texture coordinates and submerged coast footings followed the captures. These images also predate the separate road-marking review.
+
+[Original fleet, all vehicle classes and four final machines](Fleet.png). The final pair shows a wreck settling onto the road and under tow. The original shadow ignored the change of heading as the line tightened. It now follows the frame. This reference records the existing bodywork before the Haul Board donor study.
