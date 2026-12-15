@@ -477,7 +477,7 @@ func _bridge(i:int):
 # Two faded chevrons at the approach and exit of each turning bench
 # make the direction of the return leg legible before the first train.
 func _return_arrows(merge:int) -> void:
-	for station in [3,7,12,19,21,27,30]:
+	for station in [3,7,12,19,21,27,30,32]:
 		var index: int = merge+station*MapDef.STEP
 		var p:=_at(map.road[index],.053)
 		var d:=_at(map.road[index+1]-map.road[index-1]).normalized()

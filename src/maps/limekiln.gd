@@ -92,7 +92,7 @@ static func definition() -> Dictionary:
 			Vector2(1.24, -7.34), Vector2(-4.77, 0.48), Vector2(-14.42, -1.32),
 			Vector2(5.24, 1.49), Vector2(-2.08, 7.45), Vector2(5.02, 7.0)],
 		"depot":SHARED.back(),"road":TOP,"lower":LOW,"out":SHARED,"shoulder":.98,"shoulder_run":5,
-		"airfield":{"high":.717},
+		"airfield":{"high":.717,"piano_keys":true},
 		"sky":[Vector2(-22.48,-11.961),Vector2(-18,-10.58),Vector2(-8,-7.15),Vector2(-2,-3),Vector2(-4,4),Vector2(-11,8.25),Vector2(-16.759,8.616)],
 		"ridge":[Vector2(-22.48,-11.961),Vector2(-17,-10.31),Vector2(-6,-8),Vector2(1,-3),Vector2(0,4),Vector2(-7,7),Vector2(-13,8.25),Vector2(-16.759,8.616)],
 		"high_from":8,"soft":SOFT_ZONES,"grates":SPILL_SITES,

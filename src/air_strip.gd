@@ -43,6 +43,13 @@ static func strip(b:Batch,layout,launch:bool):
 				b.beam(head,base,.118,.153,OXIDE)
 				b.beam(base,head+t*(.481 if i<2 else -.493),.068,.068,TAR)
 				b.block(base+Y*.127,Vector3(.332,.249,.31),.023,STEEL,yaw)
+		if not launch and layout.airfield.get("piano_keys",false):
+			# Hold short of the painted landing keys. At the scale house
+			# the road runs alongside the deck and owns both turn arrows.
+			for k in 3:
+				var line:=a+t*.10+n*(.11+.133*k)*side+Y*.037
+				b.line(line,line+t*.247,.068,IVORY)
+			continue
 		for i in 2:
 			var point:=origin+t*(i*.5+.478)+Y*.037
 			b.line(point,point+t*(-.212 if launch else .212)+n*.234*side,.081,IVORY)

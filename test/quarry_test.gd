@@ -105,12 +105,16 @@ func _western_yard(data:Array,map:MapDef,duct:Vector3):
 	_check(not overhang,"No rust-coloured scenery footprint around the clinker drums")
 	for s:float in [-1.,1.]:
 		_check(_paint(data,duct+Vector3(2.912*s,.01,1.017),.003,map.palette.slate),"Sill ends within the drums")
+	# The last road pair belongs on the westbound centreline, one reach
+	# before the tank. The associated recovery boards get stop keys.
+	_check(map.airfield.piano_keys,"Reserve road chevrons for the carriageway")
+	_check(_paint(data,Quarry._at(map.road[-1-MapDef.STEP],.053),.095,Color("d2b78c")),"Last arrows on the asphalt")
 	var stop:=Quarry._at(map.sky.back())
 	var t:=stop.direction_to(Quarry._at(map.sky[-4]))
 	for s:float in [-1.,1.]:
 		var n:=t.cross(Vector3.UP)*s
 		_check(_paint(data,stop+t*1.714+n*.582+Vector3.UP*.079,.003,Quarry.TIN),"Bevel reaches the slat tops")
-		_check(_paint(data,stop+t*2.249+n*.401,.035,Quarry.IVORY),"Glider wing beside the chevrons")
+		_check(_paint(data,stop+t*2.249+n*.401,.035,Quarry.IVORY),"Glider wing before the landing keys")
 		var key:=stop+t*2.674+n*.276
 		_check(_paint(data,key,.06,Quarry.IVORY) and map.reason(Vector2(key.x,key.z))=="Glider strip","Landing keys on reserved ground")
 
