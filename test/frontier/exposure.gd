@@ -93,6 +93,9 @@ func capture(player,at:int,wave:int)->bool:
 			var code:=cell(Map.actor(e))
 			if code:refs["%s %s"%[e.type,e.id]]=code
 		var page={"fit_bounds":[rect.position.x,rect.position.y,rect.size.x,rect.size.y],"actors":refs}
+		# Resolve the real camera once per pan. HUD and indicators are
+		# separate canvas items and share the identical native 3D frame.
+		player.rigs.render_target_update_mode=SubViewport.UPDATE_ONCE
 		for suffix in ["HUD","Clear"]:
 			var name_:String=view+"-"+suffix+".png"
 			await player.shot(name_,suffix=="Clear")

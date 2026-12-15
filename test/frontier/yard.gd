@@ -1,5 +1,6 @@
 extends SceneTree
 ## Standalone proving ground. Never loads Main, Profile, route or a checkpoint.
+const Duty=preload("res://test/frontier/return/duty.gd")
 const Books=preload("res://test/frontier/books.gd")
 const Audio=preload("res://src/audio.gd")
 const Game=preload("res://src/game.gd")
@@ -44,6 +45,8 @@ var muted:=false
 var guide:=false
 var hud_visible:=true
 var grid:=PackedStringArray()
+var back:=false
+var fittings=preload("res://test/frontier/return/works.gd").new()
 var contract:=0
 var preset:=2
 var tilt:=0
@@ -113,6 +116,11 @@ func _boot():
 				push_error("Incomplete exposure")
 				quit(1)
 				return
+		elif "--back-proof" in OS.get_cmdline_user_args():
+			if not await preload("res://test/frontier/return/photos.gd").run(self):
+				push_error("Missing contract crew")
+				quit(1)
+				return
 		else:await samples()
 		quit()
 	else:
@@ -126,7 +134,9 @@ func _size():
 	curtain.scale=Vector2(1280,720)/Vector2(rigs.size)
 
 func _reset():
+	fittings.reset()
 	g=make_game()
+	if back:Duty.commission(g)
 	Books.start(g,contract)
 	if audio:audio.reset_traffic()
 	guide=false
@@ -212,6 +222,7 @@ func show_step(dt:float):
 	g.events.clear()
 	rigs.sync(g,elapsed)
 	rigs.scenery.sync_local(g,elapsed)
+	if back:fittings.sync(rigs.world,g,elapsed,preset)
 	rigs.survey(g.tower_at(selected),false)
 	if chosen in Game.TYPES and cursor.y>52 and cursor.y<620:
 		var at:Vector2=g.rules.snap(g.map,Map.ground(cursor))
@@ -280,7 +291,7 @@ func key(code:int):
 			hold=false
 			sound("won")
 		return
-	if code in [KEY_D,KEY_C] and g.phase=="build" and g.wave==1:
+	if code in [KEY_D,KEY_C,KEY_N] and g.phase=="build" and g.wave==1:
 		if g.ledger.spent or g.ledger.sales:
 			say("Pause and restart to change the contract")
 			return
@@ -386,6 +397,9 @@ func draw_hud():
 		if e.hp<e.max_hp or e.type in ["boss","press"]:
 			board.draw_line(p-Vector2(10,0),p+Vector2(10,0),Ink,4)
 			board.draw_line(p-Vector2(10,0),p+Vector2(20.*e.hp/e.max_hp-10,0),Paper,1.6)
+		if e.get("cover",0.)>0. or e.get("bolt",0.)>0.:
+			board.draw_rect(Rect2(p.x-27,p.y-23,55.,18.),Ink)
+			label(p.x-23,p.y-9,"FELT" if e.type!="pinch" else "SPRINT",16,Ochre,46)
 		if e.get("service_left",0.)>0.:
 			board.draw_rect(Rect2(p.x-34,p.y-23,72.,18.),Ink)
 			label(p.x-30,p.y-9,"PATCH  %.1f"%e.service_left,16,Ochre)
@@ -399,7 +413,7 @@ func draw_hud():
 		board.draw_rect(Rect2(p-Vector2(4,16),Vector2(37,20)),Ink)
 		label(p.x,p.y,"+%d"%w.value,17,Ochre)
 	var selected_post:=g.tower_at(selected)
-	var message:=instructions(g)
+	var message:String=Duty.LESSONS[g.map.id][g.wave-1] if back else instructions(g)
 	if chosen and chosen!="spill":
 		var pos:=Map.ground(cursor)
 		var err:=g.site_reason(pos,chosen)
@@ -416,7 +430,7 @@ func draw_hud():
 	if note and life>0.:message=note
 	if g.phase=="build" and not selected_post and not chosen and (not note or life<=0.):
 		message=Books.preview(g)
-	var grade:String=Books.MODES[difficulty]+"   ·   "+Books.TERMS[contract]
+	var grade:String=Books.MODES[difficulty]+"   ·   "+("Back shift" if back else Books.TERMS[contract])
 	var cue:=elapsed-last_cue if last_cue>=0. else 2.
 	var danger:=Rust if cue<1. or g.water<=5 else Jade
 	bar(Rect2(0,0,1280,52))
@@ -435,10 +449,11 @@ func draw_hud():
 	button(Rect2(1187,9,80,34),KEY_P,"P  Hold")
 	if g.phase=="build" and not chosen and not selected_post:
 		var initial:bool=g.wave==1 and not g.ledger.spent and not g.ledger.sales
-		var road_text:=instructions(g)
+		var road_text:String=Duty.LESSONS[g.map.id][g.wave-1] if back else instructions(g)
 		if initial:
 			button(Rect2(10,61,127,32),KEY_D,"D   "+Books.MODES[difficulty],Paper)
 			button(Rect2(144,61,135,32),KEY_C,"C   "+Books.TERMS[contract],Ochre)
+			button(Rect2(1040,61,226,32),KEY_N,"N    Full shift" if back else "N    Back shift   /   4 waves",Jade)
 			if challenge:road_text="Dry shift. No Spillway for all ten waves. Keep the last water in the east tank."
 			elif extra_time:road_text="Overtime. Hold out as long as you can. Pause between waves to stand down."
 		elif g.yard_ready():button(Rect2(10,61,240,32),KEY_V,"V   Take loose scrap",Ochre)
@@ -496,12 +511,17 @@ func panel():
 		bar(Rect2(143,73,992,570))
 		label(177,124,g.map.title.to_upper()+"     /     LOCAL ORDERS",35,Paper)
 		button(Rect2(985,94,118,40),KEY_H,"H   Close",Ochre)
-		label(178,158,"Hold ten waves. Each arrival costs water. Click loose wrecks for scrap. Select a post to refit it.",21,Jade,913)
+		label(178,158,("Hold four waves." if back else "Hold ten waves.")+" Each arrival costs water. Click loose wrecks for scrap. Select a post to refit it.",21,Jade,913)
 		var y:=206
-		for name_ in entries():
+		var pages:=entries()
+		if back:
+			pages.erase("Day porter")
+			pages.erase("Night porter")
+			pages.merge(Duty.CARDS[g.map.id])
+		for name_ in pages:
 			label(178,y,name_,20,Ochre,160)
-			label(355,y,entries()[name_],19,Paper,743)
-			y+=40
+			label(355,y,pages[name_],19,Paper,743)
+			y+=36
 		label(178,520,"Stars     /     Hold the tank     ·     Keep %d water     ·     %s"%[g.map.star_water,g.map.objective.to_lower()],20,Jade)
 		var spill_hint:="Dry shift    No Spillway" if challenge else "W    Spill on a road once per wave"
 		label(178,559,spill_hint+"       V    Collect between waves       J    Buy water from wave 7       Tab    Change target",19,Paper,919)
