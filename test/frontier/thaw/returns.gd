@@ -1,0 +1,165 @@
+extends "res://src/rules/road.gd"
+## Steam hides cabs at the sides of the receiving pond. Select the other
+## bank to expose them. A service van can put both ponds on line briefly.
+const PONDS:=[Vector2(5.,-4.9),Vector2(-6.,4.7)]
+const CHANGE:=4.6
+const PURGE:=2.2
+const WARM:=3.2
+var hot:=0
+var surge:=0.
+var lock:=0.
+var thaw:=false
+var stopped:=0
+var purges:=0
+var melted:=0
+var clears:=0
+var checks:=0
+var diverted:=0
+var tickets:=0
+
+func _init():
+	tower_specs.condenser={"name":"Condenser","cost":69,"damage":0,"range":6.2,"rate":.84,
+		"description":"Clear steam around one cab. Pair with a crew that can stop it."}
+	paths.condenser=[
+		{"name":"Rain barrel","description":"Rinse one cab for longer and brake it.",
+		"cap_name":"Backwash","cap_description":"Spend a full tank to stop the next valve in reach."},
+		{"name":"Cold return","description":"Brake an entire knot of cabs behind a jam.",
+		"cap_name":"Drip tray","cap_description":"Earn 12 scrap for pulling a hooked load here."}]
+
+func tower_stats(_kind:String,level:int,branch:int)->Dictionary:
+	return {"range":[6.2,6.65,7.05][level-1],"damage":0,"base_damage":0,"rate":1.05 if branch==1 else .84,
+		"shots":0,"radius":0.,"upgrade_cost":[57,83,0][level-1],"refund":[44,81,135][level-1]}
+
+func build_reason(_map,p:Vector2)->String:
+	if p.x< -24.21 and absf(p.y+8.66)<2.79:return "Keep the railhead arch clear"
+	if p.x>22.75 and p.y>=-1. and p.y<8.5:return "Keep the loading hoses clear"
+	for at in PONDS:
+		if ((p-at)/Vector2(5.2,3.1)).length()<=1.:return "Keep clear of the hot return"
+	if p.x>=-13. and p.x<16. and p.y>=7.:return "Reserved for the thaw lane"
+	return ""
+
+func divert(g)->bool:
+	if lock>0. or g.phase not in ["build","wave"]:return false
+	hot=1-hot
+	lock=CHANGE if g.phase=="wave" else 0.
+	diverted+=1
+	return true
+
+static func bank(e:Dictionary)->int:
+	if e.x>=-1. and e.z<1.:return 0
+	if e.x< -1. and e.z> -1.:return 1
+	return -1
+
+func fogged(e:Dictionary)->bool:
+	var n:=bank(e)
+	return n>=0 and (n==hot or surge>0.) and e.get("rinse",0.)<=0.
+
+func obscured(g,t:Dictionary,e:Dictionary)->bool:
+	return t.type not in ["condenser","mortar","comb"] and fogged(e) and not g._wet(e)
+
+func can_target(_g,t:Dictionary,e:Dictionary)->bool:
+	if t.type!="condenser":return true
+	return fogged(e) or (t.branch==1 and e.jammed and e.get("rinse",0.)<=0.)
+
+func fire(g,t:Dictionary,e:Dictionary):
+	t.stroke=.45
+	t.marks+=1
+	t.water=minf(1.,t.get("water",0.)+.34)
+	e.rinse=3.25 if t.branch==0 else 1.95
+	g._signal("strip",e)
+	clears+=1
+	if t.branch==0:g._slow(e,.58,1.32,t)
+	elif t.branch==1 and e.jammed:
+		for cab in g.enemies:
+			if e.distance>=cab.distance and e.distance-cab.distance<4.4:
+				g._slow(cab,.53,1.35,t)
+				cab.rinse=maxf(cab.get("rinse",0.),1.95)
+
+func drip(g,w:Dictionary):
+	for t in g.towers:
+		if t.type=="condenser" and t.level==3 and t.branch==1 and g._in_range(t,w,t.range):
+			g._earn("salvage",12)
+			t.salvage+=12
+			t.stroke=.45
+			g.events.back().value+=12
+			tickets+=1
+			return
+
+func _stop(e:Dictionary):
+	e.working=false
+	e.used=true
+	e.valve=0.
+	e.warning=0.
+	if e.type=="flush":stopped+=1
+
+func worker(g,e:Dictionary):
+	if e.get("used",false):return
+	var van:bool=e.type=="flush"
+	var grate:int=g.map.SPILL_SITES[0 if van else 1]
+	if e.distance<g.map.distances[grate]:return
+	if not e.get("working",false):
+		e.working=true
+		e.valve=PURGE if van else WARM
+		e.warning_seconds=e.valve
+	if g._wet(e):
+		_stop(e)
+		return
+	for t in g.towers:
+		if t.type!="condenser" or t.level<3 or t.branch!=0 or t.get("water",0.)<1.:continue
+		if not g._in_range(t,e,t.range):continue
+		t.stroke=.45
+		t.water=0.
+		_stop(e)
+		checks+=1
+		g._signal("strip",e)
+		return
+	e.valve=maxf(0.,e.valve-g.TICK)
+	e.warning=e.valve
+	if e.valve<=.000001:
+		e.valve=0.
+		e.working=false
+		e.warning=0.
+		e.used=true
+		if van:
+			surge=maxf(6.4,surge)
+			purges+=1
+		else:
+			thaw=true
+			melted+=1
+			surge=9.
+		g._signal("rush",e)
+
+func step(g):
+	lock=maxf(0.,lock-g.TICK)
+	if lock<.000001:lock=0.
+	surge=maxf(0.,surge-g.TICK)
+	for t in g.towers:
+		if t.type=="condenser":t.stroke=maxf(0.,t.get("stroke",0.)-g.TICK)
+	for e in g.enemies:
+		if e.get("rinse",0.)>0.:e.rinse=maxf(0.,e.rinse-g.TICK)
+		if e.type in ["flush","boiler"]:worker(g,e)
+		if thaw and e.type=="bike" and e.segment>=17*18 and e.weave<=0.:
+			var lane:=side(e)
+			if lane>.01:e.weave=move_toward(e.weave,-1.62*lane,11.*g.TICK)
+			e.speed=lerpf(4.3,6.95,lane)
+
+static func side(e:Dictionary)->float:
+	if e.segment<17*18:return 0.
+	return smoothstep(-12.,-8.,e.x)*(1.-smoothstep(11.,15.,e.x))
+
+func rider_lane(g,e:Dictionary)->float:
+	if thaw and e.segment>=17*18 and e.weave<=0.:return -lerpf(1.03,1.62,side(e))
+	return g.map.shoulder
+
+func shoulder_clear(_g,e:Dictionary)->bool:
+	return e.segment<17*18
+
+func kill(_g,e:Dictionary,_wreck:Dictionary):
+	if e.type=="flush" and not e.get("used",false):stopped+=1
+
+func finish_wave(_g):
+	surge=0.
+	lock=0.
+	thaw=false
+
+func challenge_met(g)->bool:return stopped>=g.map.goal
