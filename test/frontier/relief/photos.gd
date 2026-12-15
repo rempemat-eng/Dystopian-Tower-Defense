@@ -34,7 +34,13 @@ static func run(yard)->bool:
 						if e.type==cab and g._in_range(post,e,4.2):
 							ready=true
 							break
+					# Carry actual joint history into the still. Starting an
+					# already-treated vehicle on this frame would show its
+					# previous pose for the duration of the retraction.
+					yard.relief_fittings.sync(yard.rigs.world,g,yard.elapsed,yard.preset)
+				if site=="mill" and path==1 and (g.rules.open!=0 or g.rules.lock>3.8):ready=false
 				if ready and g.enemies.size()>=3:
+					if path==1:yard.selected=post.id
 					var centre:Vector2=g._point(post)+Vector2(-1.15,-.76)
 					yard.goto(centre,3. if path else 1.65)
 					yard.show_step(.1)
