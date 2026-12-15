@@ -1,9 +1,9 @@
 extends SceneTree
-const Shift=preload("res://test/frontier/line/local_freight.gd")
-const Back=preload("res://test/frontier/return/works.gd")
-const Second=preload("res://test/frontier/relief/works.gd")
+const Shift=preload("res://src/regional/line/local_freight.gd")
+const Back=preload("res://src/regional/return/works.gd")
+const Second=preload("res://src/regional/relief/works.gd")
 const Game=preload("res://src/game.gd")
-const Thaw=preload("res://test/frontier/thaw/register.gd")
+const Thaw=preload("res://src/regional/thaw/register.gd")
 const Span=preload("res://src/bank_span.gd")
 var checks:=0
 var failed:=0

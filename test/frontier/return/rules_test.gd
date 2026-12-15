@@ -2,7 +2,7 @@ extends SceneTree
 ## Small Back shift fixtures. Use the actual fire, reward and articulated
 ## model paths without playing either dispatch book from start to finish.
 const Order = preload("res://test/frontier/return/order.gd")
-const Works = preload("res://test/frontier/return/works.gd")
+const Works = preload("res://src/regional/return/works.gd")
 const Game = preload("res://src/game.gd")
 var checks := 0
 var failed := 0

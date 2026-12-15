@@ -7,11 +7,11 @@ extends SceneTree
 ## Examples: -- deadwater all detail    or    -- 2 1 passive
 const Driver=preload("res://test/defense.gd")
 const Game=Driver.Game
-const Book=preload("res://test/frontier/line/book.gd")
+const Book=preload("res://src/regional/line/book.gd")
 const Dry=preload("res://src/dry_freight.gd")
-const Local=preload("res://test/frontier/line/local_freight.gd")
-const Portable=preload("res://test/frontier/line/portable.gd")
-const Duty=preload("res://test/frontier/line/west_duty.gd")
+const Local=preload("res://src/regional/line/local_freight.gd")
+const Portable=preload("res://src/regional/line/portable.gd")
+const Duty=preload("res://src/regional/line/west_duty.gd")
 const LABELS:=["Second crossing","Gravel chute","Assay turn","Lower deck"]
 const ORDERS:=[
 	"m2 v1 u2 u2 u1 w4 v3 u3 r3 v4 u4 m5 u5 u5 w6 v6 u6 a1 u7",

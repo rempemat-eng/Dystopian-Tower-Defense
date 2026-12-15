@@ -3,7 +3,7 @@ extends SceneTree
 ## this branch of the main. No campaign profile or save is touched.
 const Order=preload("res://test/frontier/thaw/order.gd")
 const Book=Order.Book
-const Books=preload("res://test/frontier/books.gd")
+const Books=preload("res://src/regional/books.gd")
 var checks:=0
 var failed:=0
 

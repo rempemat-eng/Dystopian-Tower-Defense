@@ -1,5 +1,5 @@
 extends SceneTree
-const W=preload("res://test/frontier/relief/works.gd")
+const W=preload("res://src/regional/relief/works.gd")
 var works:=W.new()
 var checks:=0
 var failed:=0

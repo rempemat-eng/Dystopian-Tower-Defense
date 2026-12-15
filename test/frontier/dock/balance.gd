@@ -1,6 +1,6 @@
 extends SceneTree
-const Layout=preload("res://test/frontier/dock/definition.gd")
-const Books=preload("res://test/frontier/books.gd")
+const Layout=preload("res://src/regional/dock/definition.gd")
+const Books=preload("res://src/regional/books.gd")
 const Order=preload("res://test/frontier/dock/order.gd")
 var failures:=0
 var completed:=0

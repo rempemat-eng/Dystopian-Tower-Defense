@@ -2,7 +2,7 @@ extends RefCounted
 ## Each dispatch buys the next affordable item, using the same prices and
 ## placement reservations as a player. First number is a marked site,
 ## a string places a crew and a number orders its next upgrade.
-const Book=preload("res://test/frontier/mill/register.gd")
+const Book=preload("res://src/regional/mill/register.gd")
 const NAMES:=["Hand stamp","Knock off","Outside line","Late cover"]
 const PLANS:=[
 	[[2,"bell"],[3,"repeater"],[8,"repeater"],[2,0],[0,0],[2,0],[8,1],[0,0],[5,"sight"],[8,1],[3,0],[3,0],[5,0],[5,0],[7,"repeater"],[7,0],[7,0],[9,"winch"],[9,1],[9,1]],

@@ -2,10 +2,10 @@ extends SceneTree
 ## The same nine visiting jobs travel west twice. Use the linked controller,
 ## its real Ledger buttons and the picking transform. Only prior clearances
 ## and test funds are supplied. No saves or live profiles are opened.
-const Linked=preload("res://test/frontier/line/linked.gd")
-const Book=preload("res://test/frontier/line/book.gd")
-const Issue=preload("res://test/frontier/line/commission.gd")
-const Visitors=preload("res://test/frontier/line/portable.gd").VISITORS
+const Linked=preload("res://src/regional/line/linked.gd")
+const Book=preload("res://src/regional/line/book.gd")
+const Issue=preload("res://src/regional/line/commission.gd")
+const Visitors=preload("res://src/regional/line/portable.gd").VISITORS
 const Map=preload("res://src/map.gd")
 var scene:Linked
 var book:=Book.new(false)

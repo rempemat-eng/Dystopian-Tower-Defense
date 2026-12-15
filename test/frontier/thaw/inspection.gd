@@ -1,8 +1,8 @@
 extends SceneTree
 ## Inspect the moving components against the route and gate measurements.
 ## No grants or fixtures from this script are used for the grid captures.
-const Book=preload("res://test/frontier/thaw/register.gd")
-const Site=preload("res://test/frontier/thaw/scenery.gd")
+const Book=preload("res://src/regional/thaw/register.gd")
+const Site=preload("res://src/regional/thaw/scenery.gd")
 var checked:=0
 var failures:=0
 func check(ok:bool,what:String):

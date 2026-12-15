@@ -2,7 +2,7 @@ extends SceneTree
 ## One dispatch body, two articulated tanks, shared quay clearance.
 const Freight=preload("res://src/dry_freight.gd")
 const Game=preload("res://src/game.gd")
-const Quay=preload("res://test/frontier/dock/definition.gd")
+const Quay=preload("res://src/regional/dock/definition.gd")
 const Rigs=preload("res://src/line_rigs.gd")
 var checks:=0
 var failures:=0

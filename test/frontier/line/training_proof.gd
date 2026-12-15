@@ -1,8 +1,8 @@
 extends SceneTree
 ## Use representative earned records in memory. Every fitted skill
 ## is bought through the desk, with the same prerequisite checks.
-const Form=preload("res://test/frontier/line/training_desk.gd")
-const Book=preload("res://test/frontier/line/book.gd")
+const Form=preload("res://src/regional/line/training_desk.gd")
+const Book=preload("res://src/regional/line/book.gd")
 
 func _initialize():
 	call_deferred("_run")

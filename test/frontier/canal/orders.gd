@@ -1,7 +1,7 @@
 extends RefCounted
 ## Greedy building plans. Each 2-item purchase either hires [key, plot index]
 ## or refits [one-based post ID, branch], using real prices and valid sites.
-const Layout=preload("res://test/frontier/canal/definition.gd")
+const Layout=preload("res://src/regional/canal/definition.gd")
 const TITLE:=["Bollards","Empty return","East watch","Yard shift","Tail race"]
 const FIRST:=[["gang",1],["repeater",6]]
 const STEPS:=[

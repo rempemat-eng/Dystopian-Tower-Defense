@@ -1,10 +1,10 @@
 extends SceneTree
 ## Shore access and winter maintenance equipment. The tests use the
 ## emitted vertices, with vertical checks in metres on the working sites.
-const Dock=preload("res://test/frontier/dock/definition.gd")
-const Winter=preload("res://test/frontier/thaw/register.gd")
-const Port=preload("res://test/frontier/dock/scenery.gd")
-const Snow=preload("res://test/frontier/thaw/scenery.gd")
+const Dock=preload("res://src/regional/dock/definition.gd")
+const Winter=preload("res://src/regional/thaw/register.gd")
+const Port=preload("res://src/regional/dock/scenery.gd")
+const Snow=preload("res://src/regional/thaw/scenery.gd")
 const B=preload("res://src/fieldworks.gd")
 const X=Vector3.RIGHT
 const Y=Vector3.UP

@@ -1,7 +1,7 @@
 extends SceneTree
 ## Production fonts at canvas size. Longest entries and a full page of
 ## the archive must clear both columns and the strip of controls.
-const Cards=preload("res://test/frontier/line/field_cards.gd")
+const Cards=preload("res://src/regional/line/field_cards.gd")
 var checks:=0
 var failed:=0
 var dismissals:=0

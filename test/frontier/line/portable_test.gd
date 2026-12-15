@@ -2,9 +2,9 @@ extends SceneTree
 ## Exercise every issued job on each route, then inspect one road action
 ## per branch in isolation and together with the live freight providers.
 const Game=preload("res://src/game.gd")
-const Crew=preload("res://test/frontier/line/portable.gd")
-const Trade=preload("res://test/frontier/line/trade.gd")
-const Freight=preload("res://test/frontier/line/local_freight.gd")
+const Crew=preload("res://src/regional/line/portable.gd")
+const Trade=preload("res://src/regional/line/trade.gd")
+const Freight=preload("res://src/regional/line/local_freight.gd")
 const Routes=preload("res://test/frontier/relief/order.gd").DESKS
 const EXTRA:=["canal","mill","dock","thaw"]
 var checks:=0

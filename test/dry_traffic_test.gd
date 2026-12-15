@@ -2,10 +2,10 @@ extends SceneTree
 ## Dispatch rules across a transfer, two grades, rail gates, tide and snow.
 const Freight=preload("res://src/dry_freight.gd")
 const Game=preload("res://src/game.gd")
-const Quay=preload("res://test/frontier/dock/definition.gd")
-const Mill=preload("res://test/frontier/mill/register.gd")
-const Canal=preload("res://test/frontier/canal/definition.gd")
-const Thaw=preload("res://test/frontier/thaw/register.gd")
+const Quay=preload("res://src/regional/dock/definition.gd")
+const Mill=preload("res://src/regional/mill/register.gd")
+const Canal=preload("res://src/regional/canal/definition.gd")
+const Thaw=preload("res://src/regional/thaw/register.gd")
 var checks:=0
 var failures:=0
 

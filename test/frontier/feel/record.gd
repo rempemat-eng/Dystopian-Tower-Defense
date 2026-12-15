@@ -2,7 +2,7 @@ extends SceneTree
 ## Solo the effects through the normal Godot master bus at the default
 ## effects setting. Record three calls for each region on a common clock.
 ## godot --headless -s test/frontier/feel/record.gd -- /absolute/path.wav
-const Bank = preload("res://test/frontier/feel/chimes.gd")
+const Bank = preload("res://src/regional/feel/chimes.gd")
 const SPAN := 4.2
 const MARKS := [.10,1.62,2.59]
 

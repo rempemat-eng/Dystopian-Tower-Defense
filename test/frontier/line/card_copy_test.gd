@@ -1,10 +1,10 @@
 extends SceneTree
 ## Run all 14 dispatch books. Identity follows the simulation, including
 ## back-shift remaps of the same formation letter and the local machine.
-const Cards=preload("res://test/frontier/line/field_cards.gd")
+const Cards=preload("res://src/regional/line/field_cards.gd")
 const Game=preload("res://src/game.gd")
-const Back=preload("res://test/frontier/return/duty.gd")
-const Second=preload("res://test/frontier/relief/duty.gd")
+const Back=preload("res://src/regional/return/duty.gd")
+const Second=preload("res://src/regional/relief/duty.gd")
 const Districts=preload("res://test/frontier/relief/order.gd").DESKS
 var seen:={}
 var checks:=0

@@ -1,10 +1,10 @@
 extends SceneTree
 ## Exercise the service lanes separately from the public convoy and
 ## verify that the new southern basin never displaces a legal mill post.
-const Lift=preload("res://test/frontier/canal/scenery.gd")
-const Mill=preload("res://test/frontier/mill/scenery.gd")
-const Register=preload("res://test/frontier/mill/register.gd")
-const Plant=preload("res://test/frontier/west_plant.gd")
+const Lift=preload("res://src/regional/canal/scenery.gd")
+const Mill=preload("res://src/regional/mill/scenery.gd")
+const Register=preload("res://src/regional/mill/register.gd")
+const Plant=preload("res://src/regional/west_plant.gd")
 var checks:=0
 var failures:=0
 

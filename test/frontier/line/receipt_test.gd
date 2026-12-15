@@ -1,7 +1,7 @@
 extends SceneTree
 ## Write to an isolated book, including the two halves of an interrupted
 ## rename. Never ask for a writable user profile or map unlock.
-const Book=preload("res://test/frontier/line/book.gd")
+const Book=preload("res://src/regional/line/book.gd")
 
 class Ledger extends Book:
 	func _path()->String:

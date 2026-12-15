@@ -1,7 +1,7 @@
 extends SceneTree
 ## Threshold, transfer, grapple and salvage tests. See balance.gd for full shifts.
-const Layout=preload("res://test/frontier/canal/definition.gd")
-const Route=preload("res://test/frontier/canal/traffic.gd")
+const Layout=preload("res://src/regional/canal/definition.gd")
+const Route=preload("res://src/regional/canal/traffic.gd")
 var checks:=0
 var errors:=0
 

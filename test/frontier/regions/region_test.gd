@@ -1,7 +1,7 @@
 extends "res://test/dry_road/tread_test.gd"
 ## These contracts never install their skins globally. Verify compatibility
 ## with the moving campaign rig and the real survey envelope at the Works.
-const Issue=preload("res://test/frontier/regions/issue.gd")
+const Issue=preload("res://src/regional/regions/issue.gd")
 const Game=preload("res://src/game.gd")
 const Span=preload("res://src/bank_span.gd")
 const WORKERS={"runner":1,"picker":3,"bowser":2}

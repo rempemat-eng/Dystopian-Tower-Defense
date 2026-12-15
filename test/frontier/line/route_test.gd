@@ -7,7 +7,7 @@ func _initialize():
 	test.call_deferred("run")
 
 class Walk extends Node:
-	const Station=preload("res://test/frontier/line/station.gd")
+	const Station=preload("res://src/regional/line/station.gd")
 	const Book=Station.Book
 	const Plate=Station.Desk
 	var checks:=0

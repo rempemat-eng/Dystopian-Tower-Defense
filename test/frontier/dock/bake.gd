@@ -1,6 +1,6 @@
 extends "res://test/dry_road/stamp.gd"
 const Kit=preload("res://test/frontier/dock/kit.gd")
-const BOOK:="res://test/frontier/dock/quay.res"
+const BOOK:="res://src/regional/dock/quay.res"
 const JOBS:=["sling","shop","scale1","scale20","scale21","scale30","scale31"]
 func _initialize():
 	var args:=OS.get_cmdline_user_args()

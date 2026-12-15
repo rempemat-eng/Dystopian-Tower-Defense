@@ -1,9 +1,9 @@
 extends "res://test/frontier/dock/play.gd"
 ## Reproduce the Standard long-quay order on the linked dispatch book.
 ## No scripted actors, free credit, timeline jumps or changes to stock.
-const Regional=preload("res://test/frontier/line/east_duty.gd")
-const LocalJobs=preload("res://test/frontier/line/local_freight.gd")
-const Gangs=preload("res://test/frontier/line/portable.gd")
+const Regional=preload("res://src/regional/line/east_duty.gd")
+const LocalJobs=preload("res://src/regional/line/local_freight.gd")
+const Gangs=preload("res://src/regional/line/portable.gd")
 const Rail=preload("res://src/dry_freight.gd")
 
 func make_game()->Game:

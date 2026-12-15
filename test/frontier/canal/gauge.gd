@@ -1,12 +1,12 @@
 extends SceneTree
 ## Sweep the occupied hulls of the baked road equipment around the towpath.
 ## Position and material paths are shared with the running stop. No display.
-const Site=preload("res://test/frontier/canal/scenery.gd")
+const Site=preload("res://src/regional/canal/scenery.gd")
 const Map=preload("res://src/map.gd")
-const Layout=preload("res://test/frontier/canal/definition.gd")
-const Rules=preload("res://test/frontier/canal/rules.gd")
+const Layout=preload("res://src/regional/canal/definition.gd")
+const Rules=preload("res://src/regional/canal/rules.gd")
 const Plans=preload("res://test/frontier/canal/orders.gd")
-const Books=preload("res://test/frontier/books.gd")
+const Books=preload("res://src/regional/books.gd")
 const KEYS:=["tractor","lead","rear","dredger"]
 var hulls:={}
 var worst:={}

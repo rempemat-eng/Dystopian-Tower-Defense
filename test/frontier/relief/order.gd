@@ -1,12 +1,12 @@
 extends RefCounted
 ## Receipt-driven example orders. A bought fitting can be kept or sold
 ## as usual. Fitters can spend earnings before the next whistle.
-const Duty=preload("res://test/frontier/relief/duty.gd")
+const Duty=preload("res://src/regional/relief/duty.gd")
 const DESKS:={
-	"canal":preload("res://test/frontier/canal/definition.gd"),
-	"mill":preload("res://test/frontier/mill/register.gd"),
-	"dock":preload("res://test/frontier/dock/definition.gd"),
-	"thaw":preload("res://test/frontier/thaw/register.gd")}
+	"canal":preload("res://src/regional/canal/definition.gd"),
+	"mill":preload("res://src/regional/mill/register.gd"),
+	"dock":preload("res://src/regional/dock/definition.gd"),
+	"thaw":preload("res://src/regional/thaw/register.gd")}
 const PLAN:={
 	"canal":[["decant",3],["gang",1],["repeater",6],[1,0],[2,0],[1,0],[2,0],[4,1],[4,1],["sight",9],[5,0],[5,0],[3,0],[3,0]],
 	"mill":[["decant",1],["sight",6],["bell",2],[2,0],["repeater",8],[1,0],[2,0],[1,0],[5,1],[5,1],[3,0],[3,0],["mortar",3],[6,0],[6,0]],

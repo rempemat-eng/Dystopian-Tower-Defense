@@ -5,7 +5,7 @@ const Mill = preload("res://test/frontier/mill/play.gd")
 const Canal = preload("res://test/frontier/canal/play.gd")
 const Game = preload("res://src/game.gd")
 const Map = preload("res://src/map.gd")
-const Books = preload("res://test/frontier/books.gd")
+const Books = preload("res://src/regional/books.gd")
 
 
 func _initialize():

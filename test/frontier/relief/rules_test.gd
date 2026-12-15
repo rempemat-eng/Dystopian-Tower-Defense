@@ -2,7 +2,7 @@ extends SceneTree
 const Order=preload("res://test/frontier/relief/order.gd")
 const Duty=Order.Duty
 const Game=preload("res://src/game.gd")
-const DECK=preload("res://test/frontier/dock/rules.gd")
+const DECK=preload("res://src/regional/dock/rules.gd")
 var failed:=0
 var checks:=0
 

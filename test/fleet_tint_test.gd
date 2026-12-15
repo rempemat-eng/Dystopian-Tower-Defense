@@ -4,12 +4,12 @@ extends SceneTree
 ## measures a real peak impact with and without the reflection on the GPU.
 const Vehicle:=preload("res://src/line_vehicle.gd")
 const Fleet:=preload("res://src/trial_fleet.gd")
-const District:=preload("res://test/frontier/regions/issue.gd")
-const Mill:=preload("res://test/frontier/mill/stock.gd")
-const Thaw:=preload("res://test/frontier/thaw/stock.gd")
-const Relief:=preload("res://test/frontier/relief/works.gd")
-const Lock:=preload("res://test/frontier/canal/ropewalk.res")
-const Dock:=preload("res://test/frontier/dock/quay.res")
+const District:=preload("res://src/regional/regions/issue.gd")
+const Mill:=preload("res://src/regional/mill/stock.gd")
+const Thaw:=preload("res://src/regional/thaw/stock.gd")
+const Relief:=preload("res://src/regional/relief/works.gd")
+const Lock:=preload("res://src/regional/canal/ropewalk.res")
+const Dock:=preload("res://src/regional/dock/quay.res")
 var seen:=0
 var failed:=0
 
@@ -86,7 +86,7 @@ func _initialize():
 	extra.free()
 	for key in ["dray","service","press"]:
 		cast_body(Mill.convoy(key,1),"Cab",key)
-	cast_body(preload("res://test/frontier/return/mill_kit.gd").model("carrier",1,-1),"Wagon","Felt carrier")
+	cast_body(preload("res://src/regional/return/mill_kit.gd").model("carrier",1,-1),"Wagon","Felt carrier")
 	for boiler in [true,false]:
 		cast_body(Thaw.vehicle(boiler,1),"Bed/Truck","Boiler" if boiler else "Service van")
 	print("Fleet paint: %d checks, %d failed"%[seen,failed])

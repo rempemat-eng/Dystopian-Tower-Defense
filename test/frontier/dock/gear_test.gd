@@ -1,9 +1,9 @@
 extends SceneTree
 ## Use the packed figures and the moving deck. Check the installed
 ## poses as a loaded crossing changes into a bare, unguarded truck.
-const Layout=preload("res://test/frontier/dock/definition.gd")
-const Berth=preload("res://test/frontier/dock/scenery.gd")
-const F=preload("res://test/frontier/dock/rules.gd")
+const Layout=preload("res://src/regional/dock/definition.gd")
+const Berth=preload("res://src/regional/dock/scenery.gd")
+const F=preload("res://src/regional/dock/rules.gd")
 const Map=preload("res://src/map.gd")
 var checks:=0
 var failures:=0

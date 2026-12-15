@@ -1,5 +1,5 @@
 extends SceneTree
-const Commission=preload("res://test/frontier/line/commission.gd")
+const Commission=preload("res://src/regional/line/commission.gd")
 const Book=Commission.Book
 const Game=preload("res://src/game.gd")
 const Desks=preload("res://test/frontier/relief/order.gd").DESKS

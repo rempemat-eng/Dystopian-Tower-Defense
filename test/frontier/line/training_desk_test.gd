@@ -1,7 +1,7 @@
 extends SceneTree
 ## Exercise the actual view, controls, slot ordering and storage calls.
-const Desk=preload("res://test/frontier/line/training_desk.gd")
-const Book=preload("res://test/frontier/line/book.gd")
+const Desk=preload("res://src/regional/line/training_desk.gd")
+const Book=preload("res://src/regional/line/book.gd")
 var desk:=Desk.new()
 var record:=Book.new(false)
 var checks:=0

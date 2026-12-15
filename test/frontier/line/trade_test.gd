@@ -2,8 +2,8 @@ extends SceneTree
 ## A practice stays independent of the two on-site refits. Test the actual
 ## order, previews, shots, resets, handling and payout on both refit sides.
 const Game=preload("res://src/game.gd")
-const Trade=preload("res://test/frontier/line/trade.gd")
-const Crew=preload("res://test/frontier/line/portable.gd")
+const Trade=preload("res://src/regional/line/trade.gd")
+const Crew=preload("res://src/regional/line/portable.gd")
 const Yards=preload("res://test/frontier/relief/order.gd").DESKS
 var checks:=0
 var failed:=0

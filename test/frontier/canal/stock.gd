@@ -7,8 +7,8 @@ const OAK:=Color("9b7047")
 const CUT:=Color("c49b63")
 const HEMP:=Color("b49560")
 const TIN:=Color("7b8684")
-const HAWSE:=Vector3(-5.444,4.529,0.)
-const HEAD:=Vector3(-1.391,4.153,0.)
+const HAWSE=preload("res://src/regional/canal/sockets.gd").HAWSE
+const HEAD=preload("res://src/regional/canal/sockets.gd").HEAD
 
 func sheave(q:Vector3,r:float,b:float,tint:Color,turn:=true):
 	var first:=p.verts.size()

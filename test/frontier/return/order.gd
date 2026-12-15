@@ -1,7 +1,7 @@
 extends RefCounted
-const Duty=preload("res://test/frontier/return/duty.gd")
-const Canal=preload("res://test/frontier/canal/definition.gd")
-const Mill=preload("res://test/frontier/mill/register.gd")
+const Duty=preload("res://src/regional/return/duty.gd")
+const Canal=preload("res://src/regional/canal/definition.gd")
+const Mill=preload("res://src/regional/mill/register.gd")
 const PLAN:={
 	"mill":[["sorter",1],["sight",6],["bell",2],[2,1],["repeater",8],[1,0],[2,1],[1,0],[5,1],[5,1],[3,0],[3,0],["mortar",3],[6,0],[6,0]],
 	"canal":[["block",3],["gang",1],["repeater",6],[1,0],[2,1],[2,1],[1,0],[4,1],[4,1],[3,1],[3,1],["sight",9],[5,0],[5,0]]}

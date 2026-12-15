@@ -1,7 +1,7 @@
 extends SceneTree
 ## Dispatch rules use the production simulation and pilot definition.
 ## No access to campaign state, even when these scripts are run from source.
-const Book=preload("res://test/frontier/mill/register.gd")
+const Book=preload("res://src/regional/mill/register.gd")
 var errors:=0
 var checks:=0
 
@@ -254,7 +254,7 @@ func survey():
 
 func crew_receipts():
 	var Orders=preload("res://test/frontier/mill/order.gd")
-	var Books=preload("res://test/frontier/books.gd")
+	var Books=preload("res://src/regional/books.gd")
 	for branch in 3:
 		var g=Book.make()
 		Orders.issue(g,branch)
@@ -343,7 +343,7 @@ func drays():
 		expect(not r.closed(e),"Reacquire at gate, valve or second opening after "+action)
 
 func hardware():
-	var Stock=preload("res://test/frontier/mill/stock.gd")
+	var Stock=preload("res://src/regional/mill/stock.gd")
 	for style in ["press","service","dray"]:
 		var rig=Stock.convoy(style,1)
 		if style=="press":
@@ -363,7 +363,7 @@ func hardware():
 
 func yard():
 	var g:=Book.make()
-	var plant:=preload("res://test/frontier/mill/scenery.gd").new(g.map)
+	var plant:=preload("res://src/regional/mill/scenery.gd").new(g.map)
 	var skin:Array=plant.fixed_surface.get_node("BleachCourt").mesh.surface_get_arrays(0)
 	var points:PackedVector3Array=skin[Mesh.ARRAY_VERTEX]
 	var shades:PackedColorArray=skin[Mesh.ARRAY_COLOR]

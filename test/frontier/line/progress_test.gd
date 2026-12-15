@@ -1,7 +1,7 @@
 extends SceneTree
 ## Complete a season on temporary receipts. A simulated outcome isolates the
 ## station's validation from the vehicle balance and map objectives.
-const Book=preload("res://test/frontier/line/book.gd")
+const Book=preload("res://src/regional/line/book.gd")
 const Profile=preload("res://src/profile.gd")
 const PREVIOUS:=["deadwater","limekiln","canal","mill","salt","coast","dock","thaw"]
 const EXT:=["",".old",".new",".pending"]

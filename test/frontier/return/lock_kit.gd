@@ -2,12 +2,12 @@ extends "res://test/dry_road/stamp.gd"
 ## Ropewalk back shift. This script also imports its own AO mesh book.
 ## Required keys are block and pinch. Local +X points towards the road
 ## or in the direction of travel. Towers rotate about the installation.
-const FILE:="res://test/frontier/return/lock_kit.res"
+const FILE:="res://src/regional/return/lock_kit.res"
 const KEYS:=["pinch","block","block20","block21","block30","block31"]
 const UNIT:=.415
 
 static func model(key:String,level:=1,branch:=-1)->Node3D:
-	return preload("res://test/frontier/return/lock_model.gd").model(key,level,branch)
+	return preload("res://src/regional/return/lock_model.gd").model(key,level,branch)
 
 class Yard extends "res://test/dry_road/finals/carrier.gd":
 	const VERDIGRIS:=Color("33736e")

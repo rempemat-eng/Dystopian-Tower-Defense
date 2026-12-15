@@ -6,7 +6,7 @@ var regional:Node
 func action(key:String):
 	if regional:return
 	if modal=="menu" and not (guide or ending) and key in ["regional","begin_line"]:
-		regional=load("res://test/frontier/line/station.gd").new(not profile_path.is_empty())
+		regional=load("res://src/regional/line/station.gd").new(not profile_path.is_empty())
 		regional.host=self
 		regional.direct=key=="begin_line"
 		regional.finished.connect(_back)

@@ -1,8 +1,8 @@
 extends SceneTree
 ## Native screenshots of the trial route. The two later chapters use
 ## example records in memory to exercise states without touching a profile.
-const Book=preload("res://test/frontier/line/book.gd")
-const Plate=preload("res://test/frontier/line/desk.gd")
+const Book=preload("res://src/regional/line/book.gd")
+const Plate=preload("res://src/regional/line/desk.gd")
 
 func _initialize():
 	call_deferred("run")

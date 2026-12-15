@@ -1,7 +1,7 @@
 extends "res://test/dry_road/stamp.gd"
 ## Cast and pack with the campaign AO and edge treatment. See
 ## review/inland/relief-models for the two Godot calls and Blender pass.
-const Works=preload("res://test/frontier/relief/works.gd")
+const Works=preload("res://src/regional/relief/works.gd")
 const Vehicles=preload("res://test/frontier/relief/art/vehicles.gd")
 
 func _initialize():

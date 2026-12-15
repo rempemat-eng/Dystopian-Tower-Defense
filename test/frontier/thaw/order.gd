@@ -1,5 +1,5 @@
 extends RefCounted
-const Book=preload("res://test/frontier/thaw/register.gd")
+const Book=preload("res://src/regional/thaw/register.gd")
 const NAMES:=["Backwash","Cold return","Gate watch","Two pits"]
 const PLANS:=[
 	[[4,"condenser"],[0,0],[0,0],[8,"sight"],[4,0],[4,0],[8,1],[8,1],[5,"repeater"],[5,1],[5,1],[9,"repeater"],[9,0],[9,0],[7,"mortar"],[7,0],[7,0],[3,"repeater"],[3,1],[3,1]],

@@ -1,7 +1,7 @@
 extends SceneTree
 ## Inspection bench. Staged stock direct from the live kit. The plate is
 ## drawn at native output size with the same grade and Standard tilt.
-const Works=preload("res://test/frontier/relief/works.gd")
+const Works=preload("res://src/regional/relief/works.gd")
 const Map=preload("res://src/map.gd")
 const PIXELS:=184.
 const SIZE:=Vector2i(1920,1080)

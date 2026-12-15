@@ -34,7 +34,7 @@ func _initialize():
 		book.set_meta(region,fleet)
 	# A simultaneous route test must see either complete book. Avoid
 	# truncating a mounted fleet before the compressed save has finished.
-	var target:=ProjectSettings.globalize_path("res://test/frontier/regions/stock.res")
+	var target:=ProjectSettings.globalize_path("res://src/regional/regions/stock.res")
 	var temporary:=target.get_basename()+".%d.tmp.res"%OS.get_process_id()
 	var error:=ResourceSaver.save(book,temporary,ResourceSaver.FLAG_COMPRESS)
 	if error==OK:error=DirAccess.rename_absolute(temporary,target)

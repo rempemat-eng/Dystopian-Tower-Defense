@@ -1,8 +1,8 @@
 extends "res://test/frontier/yard.gd"
 ## Unedited 300% views from a Standard order. No injected crews, vehicles,
 ## cash, lifted visibility or manually posed axles.
-const Dock=preload("res://test/frontier/dock/definition.gd")
-const Snow=preload("res://test/frontier/thaw/register.gd")
+const Dock=preload("res://src/regional/dock/definition.gd")
+const Snow=preload("res://src/regional/thaw/register.gd")
 var wharf:bool
 var courier:=false
 var order:GDScript

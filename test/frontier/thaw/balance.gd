@@ -2,7 +2,7 @@ extends SceneTree
 ## After -- pass e.g. 1A0 1P0 for Standard Backwash with/without
 ## orders during the wave, or no arguments for the complete matrix.
 const Order=preload("res://test/frontier/thaw/order.gd")
-const Books=preload("res://test/frontier/books.gd")
+const Books=preload("res://src/regional/books.gd")
 var contract:=0
 var hold_oil:=false
 const NAMES:=["Relief","Standard","Drought"]

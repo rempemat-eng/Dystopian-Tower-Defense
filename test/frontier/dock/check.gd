@@ -1,7 +1,7 @@
 extends SceneTree
-const Layout=preload("res://test/frontier/dock/definition.gd")
+const Layout=preload("res://src/regional/dock/definition.gd")
 const Order=preload("res://test/frontier/dock/order.gd")
-const Books=preload("res://test/frontier/books.gd")
+const Books=preload("res://src/regional/books.gd")
 var checks:=0
 var failures:=0
 func check(ok:bool,what:String):

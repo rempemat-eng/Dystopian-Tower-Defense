@@ -3,7 +3,7 @@ extends "res://test/frontier/desk_test.gd"
 ## No scene nodes or timers are substituted in the production yard drivers.
 const Dock = preload("res://test/frontier/dock/play.gd")
 const Thaw = preload("res://test/frontier/thaw/play.gd")
-const Signals = preload("res://test/frontier/feel/signals.gd")
+const Signals = preload("res://src/regional/feel/signals.gd")
 
 func _initialize():
 	var desk := Watch.new()

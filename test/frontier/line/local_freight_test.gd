@@ -1,7 +1,7 @@
 extends SceneTree
 ## Run the actual load, movement, flood and visibility callbacks with
 ## ordinary ten-wave rules. Four-wave commissions share the same jobs.
-const Gear=preload("res://test/frontier/line/local_freight.gd")
+const Gear=preload("res://src/regional/line/local_freight.gd")
 const Routes=preload("res://test/frontier/relief/order.gd").DESKS
 const Game=preload("res://src/game.gd")
 var checks:=0

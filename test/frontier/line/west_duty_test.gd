@@ -3,9 +3,9 @@ extends SceneTree
 ## vehicle. The original four-stop books stay available for old saves.
 const Game=preload("res://src/game.gd")
 const Dry=preload("res://src/dry_freight.gd")
-const Local=preload("res://test/frontier/line/local_freight.gd")
-const Duty=preload("res://test/frontier/line/west_duty.gd")
-const Book=preload("res://test/frontier/line/book.gd")
+const Local=preload("res://src/regional/line/local_freight.gd")
+const Duty=preload("res://src/regional/line/west_duty.gd")
+const Book=preload("res://src/regional/line/book.gd")
 const ISSUED:=["brhsX","brhsktczX","brhskcdzoX","brhskctzonX"]
 const MACHINE:=["boss","rake","jack","tug"]
 var checks:=0

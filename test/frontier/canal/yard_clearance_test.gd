@@ -1,9 +1,9 @@
 extends SceneTree
 ## Off-line geometry tests for the two inland trial yards, in world metres.
 ## Exercise the same batches and moving nodes the 3D view uses.
-const Lock=preload("res://test/frontier/canal/scenery.gd")
-const Paper=preload("res://test/frontier/mill/scenery.gd")
-const Mill=preload("res://test/frontier/mill/register.gd")
+const Lock=preload("res://src/regional/canal/scenery.gd")
+const Paper=preload("res://src/regional/mill/scenery.gd")
+const Mill=preload("res://src/regional/mill/register.gd")
 const Board=preload("res://src/map.gd")
 var failures:=0
 var checks:=0
@@ -122,7 +122,7 @@ class Wires extends "res://src/fieldworks.gd":
 func weigh_window(g,plant):
 	# Actual footprints at register 1. With the returns open, neither
 	# the top hem nor the fixed drive should cover a foot of the scale.
-	var kit:=preload("res://test/frontier/relief/works.gd").new()
+	var kit:=preload("res://src/regional/relief/works.gd").new()
 	var at:Vector2=Mill.SITES[1]
 	var point:=Vector3(at.x,.02,at.y)
 	var facing:float=kit.post_yaw(g.map,at)

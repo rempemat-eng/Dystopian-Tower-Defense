@@ -1,8 +1,8 @@
 extends SceneTree
 ## Read the linked line's own first six notes. The full archive example
 ## uses an independent in-memory book with all pages issued.
-const Cards=preload("res://test/frontier/line/field_cards.gd")
-const Station=preload("res://test/frontier/line/station.gd")
+const Cards=preload("res://src/regional/line/field_cards.gd")
+const Station=preload("res://src/regional/line/station.gd")
 var folder:=""
 
 func _initialize():

@@ -1,7 +1,7 @@
 extends SceneTree
 ## Each control issues the same staffed order, then leaves the crews to work.
 ## Pass 2A0 or 1P2 after -- to run only Drought Bollards or Standard East watch.
-const Layout=preload("res://test/frontier/canal/definition.gd")
+const Layout=preload("res://src/regional/canal/definition.gd")
 const Orders=preload("res://test/frontier/canal/orders.gd")
 var failures:=0
 

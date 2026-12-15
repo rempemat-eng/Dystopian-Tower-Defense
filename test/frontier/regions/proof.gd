@@ -1,7 +1,7 @@
 extends "res://test/dry_road/road.gd"
 ## Two regional issues on the same live carriageway, with one arbitrarily
 ## staged vehicle per photograph. No settings file, dispatch or game save.
-const Dress=preload("res://test/frontier/regions/issue.gd")
+const Dress=preload("res://src/regional/regions/issue.gd")
 const Game=preload("res://src/game.gd")
 const DIMS=[Vector2i(286,190),Vector2i(864,646)]
 var stop:=3

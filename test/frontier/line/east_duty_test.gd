@@ -1,6 +1,6 @@
 extends SceneTree
 ## Check the signed dispatch tickets without loading presentation scenes.
-const Duty=preload("res://test/frontier/line/east_duty.gd")
+const Duty=preload("res://src/regional/line/east_duty.gd")
 const Route=preload("res://test/frontier/relief/order.gd").DESKS
 const Dry=preload("res://src/dry_freight.gd")
 const NEW:={"canal":"tpn","mill":"dvln","dock":"lnD","thaw":"vn"}
@@ -20,7 +20,7 @@ func _initialize():
 		for mode in 3:
 			var game=Route[key].make(mode)
 			Dry.apply(game)
-			preload("res://test/frontier/line/local_freight.gd").apply(game)
+			preload("res://src/regional/line/local_freight.gd").apply(game)
 			var pristine:Array=game.waves
 			var snapshot:=pristine.duplicate(true)
 			Duty.apply(game)

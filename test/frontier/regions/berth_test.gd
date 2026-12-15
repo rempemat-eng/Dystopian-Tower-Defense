@@ -2,9 +2,9 @@ extends SceneTree
 ## Stock on an actual trial rig, through refit, sale and restart. A
 ## photographed model can miss the extra frame installed by the live yard.
 const Yard=preload("res://test/frontier/yard.gd")
-const Dock=preload("res://test/frontier/dock/definition.gd")
-const Thaw=preload("res://test/frontier/thaw/register.gd")
-const Issue=preload("res://test/frontier/regions/issue.gd")
+const Dock=preload("res://src/regional/dock/definition.gd")
+const Thaw=preload("res://src/regional/thaw/register.gd")
+const Issue=preload("res://src/regional/regions/issue.gd")
 const Car=preload("res://src/line_vehicle.gd")
 var checks:=0
 var errors:=0

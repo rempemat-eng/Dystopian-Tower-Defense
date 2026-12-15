@@ -12,7 +12,7 @@ func check(ok:bool,detail:String):
 		push_error(detail)
 
 func _initialize():
-	for game in [G.new(2),preload("res://test/frontier/dock/definition.gd").make()]:
+	for game in [G.new(2),preload("res://src/regional/dock/definition.gd").make()]:
 		check(Notes.numbered(game) and Notes.order(game)=="Choose a numbered pad","Crew requires a footing and the prompt names it")
 		for tilt in Map.TILTS:
 			Map.pitch=tilt

@@ -1,7 +1,7 @@
 extends SceneTree
 ## Render the real roster at fixed points in the campaign. All receipts
 ## are temporary examples and never reach the player's files.
-const Manifest=preload("res://test/frontier/line/roster_panel.gd")
+const Manifest=preload("res://src/regional/line/roster_panel.gd")
 const Book=Manifest.Book
 var page:Manifest
 var records:=Book.new(false)

@@ -1,7 +1,7 @@
 extends "res://test/dry_road/stamp.gd"
 ## Workshop import. See review/frontier/canal/README.md for the three steps.
 const Stock=preload("res://test/frontier/canal/stock.gd")
-const BOOK:="res://test/frontier/canal/ropewalk.res"
+const BOOK:="res://src/regional/canal/ropewalk.res"
 const JOBS:=["dredger","tractor","lead","rear","gang1","gang20","gang21","gang30","gang31"]
 func _initialize():
 	var args:=OS.get_cmdline_user_args()

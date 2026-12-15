@@ -141,13 +141,22 @@ run_suite test/scene_test.gd
 run_suite test/hostile_test.gd
 run_suite test/kiln_scene_test.gd
 run_suite test/shell_test.gd
+# These cover the actual eight-stop main route on every check run. Some
+# controllers report transaction counts before their assertion totals.
+run_suite test/dry_freight_test.gd
+run_suite test/dry_traffic_test.gd
+for suite in test/rehearsal_test.gd test/frontier/line/*_test.gd; do
+    run_godot -s "$suite"
+    if ! grep -E '[1-9][0-9]* checks(, |  /  )0 (failed|failures)$' "$log"; then
+        cat "$log" >&2
+        exit 1
+    fi
+done
 run_godot --quit-after 90
 echo 'Startup passed'
 if [[ "${INLAND:-0}" == 1 ]]; then
     run_suite test/frontier/desk_test.gd
     run_suite test/frontier/copy_test.gd
-    run_suite test/frontier/line/route_test.gd
-    run_suite test/frontier/line/receipt_test.gd
     run_suite test/frontier/contracts_test.gd
     run_suite test/frontier/feel/shift_test.gd
     run_suite test/frontier/regions/berth_test.gd
