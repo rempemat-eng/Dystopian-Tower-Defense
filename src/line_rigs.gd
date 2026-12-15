@@ -93,7 +93,9 @@ func _vehicle(e:Dictionary,time:float,dt:float):
 		roll=clampf(lerpf(rig.rotation.x,bank,1.-exp(-dt*8.)),-.28*f,.28*f)
 		pitch=(.022*cos(drift)+.016*sin(breeze))*f
 		ride=rig.van.check_load(age,rig.impulse)*f
-		h=Map.glider_height(f)+(.118*cos(drift)+.035*sin(breeze)-flash*.09)*f+e.get("deck_rise",0.)
+		# Start at the simulated route, just like shots and the navigation cue.
+		# Deck rise is a visual offset for elevated landing aprons.
+		h=e.height+Map.glider_height(f)+(.118*cos(drift)+.035*sin(breeze)-flash*.09)*f+e.get("deck_rise",0.)
 	else:
 		var phase:float=e.distance*5.7+e.id*1.77
 		ride=_ride(rig,e,dt,0.,phase)+rig.van.check_load(age,rig.impulse)

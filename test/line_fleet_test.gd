@@ -49,7 +49,7 @@ func exercise(g:Game,vehicle:Dictionary):
 	check(rig.transform.is_equal_approx(frozen),key+" paused position")
 	if key=="kite":
 		check(rig.has_node("WingShadow") and not rig.shade,"single airborne shadow")
-		check(absf(rig.position.y-Game.Map.glider_height(vehicle.flight)-vehicle.get("deck_rise",0.))<.165,"flight height")
+		check(absf(rig.position.y-vehicle.height-Game.Map.glider_height(vehicle.flight)-vehicle.get("deck_rise",0.))<.165,"flight height")
 		check(v.bed.enamel.get_shader_parameter("wing"),"woven canvas material")
 	else:check(rig.shade!=null,key+" contact")
 	if key=="crawler":check(not rig.shade.visible and not v.visible,"underground")
@@ -225,6 +225,47 @@ func cables():
 	Map.translation=old_pan
 	board.set_view(old_zoom,old_pan,true)
 
+# Trace endpoints and the navigation cue start at the simulated route
+# altitude. Compare them to a real camera projection of the moving wing.
+# Permit the small periodic heave, but never a missing route or deck rise.
+func flights():
+	const Map=Game.Map
+	const Fx=preload("res://src/fx.gd")
+	var old_pitch:=Map.pitch
+	var old_zoom:=Map.magnification
+	var old_pan:=Map.translation
+	var clock:=0.
+	for stop in 4:
+		var g:=Game.new(stop)
+		var wing:=g._make_enemy(g.convoy.k,100)
+		for wave in [4,9]:
+			g.wave=wave
+			var total:float=g.map.distances.back()
+			for i in 3:
+				Map.pitch=Map.TILTS[i]
+				Map.magnification=[1.,Map.PLAY_ZOOM,3.][i]
+				Map.translation=Vector2(-55,18)
+				board.set_view(Map.magnification,Map.translation,true)
+				for d in [0.,1.7*g.map.glide_ratio(wave),total*.48,total-1.6*g.map.glide_ratio(wave),total]:
+					wing.distance=d
+					g._position(wing)
+					clock+=.21
+					board.sync(g,clock)
+					var rig:Delivery=board.instances[wing.id]
+					var origin:Vector3=rig.global_position+Vector3.UP*.51*Map.vehicle_height()
+					var pixel:Vector2=board.stage_camera.unproject_position(origin)*1280./board.size.x
+					var tower:={"type":"repeater","id":-5,"x":1.,"z":2.,"level":1,"branch":-1}
+					g._trace(tower,wing,{},"",0.)
+					var shot:Dictionary=g.events.back()
+					var impact:=Map.screen(Vector2(shot.tx,shot.tz))-Map.lift(shot.target_height)-Vector2(0,Fx._impact_lift(shot))
+					var cue:=Map.actor(wing)-Vector2(0,Map.glider_lift(wing.flight))
+					check(impact.distance_to(cue)<.01,"Glider cue and shot disagree")
+					check(impact.distance_to(pixel)<Map.lift(.154*wing.flight).y+.02,"%s wave %s at %.2f m misses the Glider by %.2f pixels"%[g.map.title,wave,d,impact.distance_to(pixel)])
+	Map.pitch=old_pitch
+	Map.magnification=old_zoom
+	Map.translation=old_pan
+	board.set_view(old_zoom,old_pan,true)
+
 func run():
 	app=preload("res://main.tscn").instantiate()
 	app.profile_path=""
@@ -235,6 +276,7 @@ func run():
 		stop_test(stop)
 		await process_frame
 	pause_and_turn()
+	flights()
 	cables()
 	check(seen.size()==Roster.size(),"all 13 campaign models")
 	app.sound._music.stop()

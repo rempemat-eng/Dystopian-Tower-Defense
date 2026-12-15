@@ -122,7 +122,7 @@ func flight_gauge(g):
 		for i in 2001:
 			e.distance=total*i/2000.
 			f._position(e)
-			var h:float=Map.glider_height(e.flight)+e.deck_rise
+			var h:float=e.height+Map.glider_height(e.flight)+e.deck_rise
 			if i:
 				worst_slope=maxf(worst_slope,absf(h-prev)/step)
 			prev=h

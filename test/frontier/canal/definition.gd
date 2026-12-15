@@ -50,7 +50,9 @@ class Pilot extends Game:
 		# banks. The later route banks into the updraft over the dry cut.
 		# Lift is carried to the wing, its shadow, tracer, hit and gauge by
 		# the standard deck channel. It never advances the flight clock.
-		e.deck_rise=Tackle.DECK
+		# This route prescribes an absolute elevation. Convert it to a
+		# visual offset from the same combat altitude used by every map.
+		e.deck_rise=Tackle.DECK-e.height
 		if wave>=map.high_from:
 			var lift:=smoothstep(-25.,-10.2,e.x)*(1.-smoothstep(-10.2,6.1,e.x))
 			e.deck_rise+=3.98*lift
