@@ -243,7 +243,7 @@ func _sign(p:Vector2,key:String,paint:Color):
 				draw_polyline([p+Vector2(0,8),p+Vector2(6*d,6),p+Vector2(11*d,6),p+Vector2(11*d,-8),
 					p+Vector2(6*d,-8),p+Vector2(0,-6),p+Vector2(0,8)],paint,1.65,true)
 				for i in [-4,0,4]:draw_line(p+Vector2(3*d,i),p+Vector2(8*d,i-1),paint,1.2,true)
-		"route":
+		"route","regional":
 			var points:=PackedVector2Array([p+Vector2(-11,5),p+Vector2(-5,-4),p+Vector2(4,3),p+Vector2(11,-5)])
 			draw_polyline(points,paint,2,true)
 			for q in points:
@@ -258,6 +258,11 @@ func _sign(p:Vector2,key:String,paint:Color):
 			for i in range(-1,2):
 				var q:=p+Vector2(i*7,0)
 				draw_line(q+Vector2(-2,8),q+Vector2(2,-8),paint,3,true)
+		"training":
+			# A start flag on the route ledger.
+			draw_line(p+Vector2(-8,-10),p+Vector2(-8,10),paint,1.8,true)
+			draw_polyline([p+Vector2(-8,-9),p+Vector2(10,-5),p+Vector2(-8,0)],paint,1.8,true)
+			draw_line(p+Vector2(-12,10),p+Vector2(-4,10),paint,2,true)
 		"benchmark":
 			draw_arc(p+Vector2.DOWN*4,10,PI,TAU,20,paint,1.8,true)
 			draw_line(p+Vector2.DOWN*4,p+Vector2(5,-3),paint,2,true)
@@ -277,7 +282,7 @@ func _sign(p:Vector2,key:String,paint:Color):
 				for d in [-1,1]:draw_line(p+Vector2(3,-4*d),p+Vector2(11,4*d),paint,1.75,true)
 			else:
 				for r in [6,10]:draw_arc(p,r,-.8,.8,7,paint,1.75,true)
-		"play","resume":_triangle(p,9,paint)
+		"play","resume","begin_line":_triangle(p,9,paint)
 		"restart":
 			draw_arc(p,9,-.9,PI*1.45,24,paint,1.75,true)
 			draw_polyline([p+Vector2(4,-7),p+Vector2(-2,-9),p+Vector2(1,-14)],paint,1.75,true)
@@ -364,8 +369,8 @@ func title():
 		_enamel(Rect2(x,14,36,16),IRON,2)
 		for a in [6,30]:box(x+a,14,1,15,INK)
 	_wordmark()
-	var actions:=["route","play","help","settings","benchmark","quit"]
-	var titles:=["CAMPAIGN","QUICK PLAY","FIELD GUIDE","SETTINGS","BENCHMARK   /   3 MIN","QUIT"]
+	var actions:=["regional","play","help","training","settings","benchmark","quit"]
+	var titles:=["REGIONAL LINE","QUICK PLAY","FIELD GUIDE","TRAINING","SETTINGS","BENCHMARK   /   3 MIN","QUIT"]
 	if app.prefs.dry_road:
 		actions.insert(2,"trial")
 		titles.insert(2,"THE DRY ROAD")
@@ -373,10 +378,10 @@ func title():
 		actions.insert(0,"continue")
 		titles.insert(0,"CONTINUE")
 	elif app.profile.first_launch():
-		actions[0]="play"
-		actions[1]="route"
+		actions[0]="begin_line"
+		actions[1]="regional"
 		titles[0]="BEGIN AT DEADWATER"
-		titles[1]="CAMPAIGN"
+		titles[1]="REGIONAL LINE"
 	var stop:int=app.profile.checkpoint.get("stop",0) if app.has_save else app.profile.stop
 	label(47,271,"D E P O T",13,SUB)
 	box(110,266,184,1,RULE)
@@ -502,9 +507,9 @@ func _draw():
 		if not app.tutor.practicing():
 			_crew()
 			if game.mode==0:_preview()
-			if not app.lesson:_dispatch()
+			if app.lesson in ["","traffic"]:_dispatch()
 		elif app.lesson in ["lift","pump","vent"]:_crew()
-		if app.lesson=="":hint()
+		if app.lesson in ["","traffic"]:hint()
 	_portraits.finish()
 	_space()
 
@@ -1180,7 +1185,7 @@ func dock():
 	var w:=160 if wide else 180
 	if app.tutor.practicing():
 		_enamel(Rect2(x,656,w,57),INK)
-		label(x,681,"FAN DRILL" if game.fan else ("PUMP DRILL" if game.rules.has_method("pump") else "CRANE DRILL" if game.map.equipment.has("tool") else "TOW DRILL"),22,CHALK,w,heavy)
+		label(x,681,"FAN DRILL" if game.fan else ("PUMP DRILL" if game.rules.has_method("pump") else "CRANE DRILL" if game.map.equipment.has("tool") else "REFIT DRILL" if app.lesson in ["inspect","refit","trade","paid"] else "TOW DRILL"),22,CHALK,w,heavy)
 		label(x,700,"PRACTICE",15,GOLD,w)
 	elif game.phase=="build":
 		var unclaimed:bool=not game.wrecks.is_empty()
@@ -2022,10 +2027,12 @@ func pause_panel():
 	var status:="BUILD" if game.phase=="build" else "%d LEFT"%game.remaining
 	label(311,243,"WAVE  %02d     /     %s"%[game.wave,status],18,IVORY,279)
 	label(311,276,wave.name.to_upper(),fit_size(wave.name.to_upper(),heavy,29,277),CHALK,279,heavy)
-	_gauge(Vector2(450,376),game.water,1.)
-	nut(382,487,12,GOLD)
-	label(405,495,"%d   SCRAP"%game.scrap,22,GOLD)
+	_gauge(Vector2(450,365 if app.lesson else 376),game.water,1.)
+	var row:=463 if app.lesson else 487
+	nut(382,row,12,GOLD)
+	label(405,row+8,"%d   SCRAP"%game.scrap,22,GOLD)
 	box(604,223,1,294,EDGE)
+	if app.lesson:button("skip_training",335,481,229,"SKIP TRAINING")
 	button("resume",632,226,325,"P    /    RESUME",true)
 	_menu_row("settings","SETTINGS",Rect2(632,275,325,40))
 	_menu_row("help","CONVOY AND COUNTERS" if Dry.active(game) else "FIELD GUIDE",Rect2(632,324,325,40))

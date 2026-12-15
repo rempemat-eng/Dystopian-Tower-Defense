@@ -85,7 +85,7 @@ func run():
 			run.wave=run.waves.size()
 			check(preview.save_run(run),"Each stop can appear on Continue")
 			await panel("menu")
-			for key in ["route","play","continue","settings","help","quit"]:
+			for key in ["regional","play","continue","training","benchmark","settings","help","quit"]:
 				check(key in ui.controls,"Menu exposes "+key)
 			app.action("route")
 			app.action("stop"+str(stop))

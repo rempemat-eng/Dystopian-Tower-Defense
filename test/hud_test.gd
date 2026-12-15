@@ -278,7 +278,7 @@ func _check_screens():
 				check(px>=14,"Every crew name clears the keycap without shrinking below 14")
 				fits(spec.name.to_upper(),panel.heavy,px,room)
 		var zoom:float=scale/100.
-		await _panel("menu",["play","settings","help","sound","quit"])
+		await _panel("menu",["regional","play","settings","help","sound","training","benchmark","quit"])
 		check(panel.controls.has("continue")==app.has_save,"Continue appears only with a checkpoint")
 		await _panel("confirm",["replace","resume"])
 		await _panel("pause",["resume","settings","help","shadows","restart","menu"])

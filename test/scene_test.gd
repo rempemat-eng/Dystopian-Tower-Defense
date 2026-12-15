@@ -74,7 +74,9 @@ func run():
 	press(KEY_ESCAPE)
 	await refresh()
 	check(app.modal=="menu","Guide returns to menu")
-	tap(center("play"))
+	check("begin_line" in app.overlay.controls and "regional" in app.overlay.controls,"First dispatch and line advertised")
+	# This test continues through the original quick-play campaign.
+	app.action("play")
 	await refresh()
 	check(app.modal=="" and app.title_scene==null,"Enter play")
 	tap(center("ledger"))

@@ -71,6 +71,7 @@ func begin():
 		step="place" if app.game.towers.size()==1 else "launch"
 	elif app.game.wave==2:
 		match app.game.map.id:
+			"deadwater":step="forecast"
 			"limekiln":_quarry()
 			"salt":_exchange()
 			"coast":_coast()
@@ -81,14 +82,25 @@ func practicing() -> bool:
 func placed():
 	if step=="place": step="launch"
 
+# Preserve issued variants on the loan board. A traveller may have
+# brought a crew that is absent from the original four-stop roster.
+func _issued_copy()->Game:
+	var copy:=Game.new(live.stop,live.mode,live.fitting)
+	copy.loadout=live.loadout.duplicate()
+	copy.postings=live.postings
+	if live._practices:copy.train_crews(live._practices)
+	copy.waves=live.waves.duplicate(true)
+	copy.convoy=live.convoy.duplicate(true)
+	copy.wave=2
+	copy.towers=live.towers.duplicate(true)
+	return copy
+
 func launched():
-	step=""
+	# Keep the skip target on watch while normal play takes over.
+	step="traffic" if step in ["place","launch"] and app.game.map.id=="deadwater" else ""
 	if app.game.challenge or app.game.overtime or app.game.map.id!="deadwater" or app.profile.lesson_complete(app.game.stop) or app.game.wave!=2:return
 	live=app.game
-	var g:=Game.new(0,live.mode,live.fitting)
-	g.loadout=live.loadout.duplicate()
-	g.wave=2
-	g.towers=live.towers.duplicate(true)
+	var g:=_issued_copy()
 	g.water=maxi(1+g.spill_cost(),live.water)
 	g.scrap=live.scrap
 	g.ledger=live.ledger.duplicate()
@@ -117,10 +129,7 @@ func launched():
 func _practice_board() -> Game:
 	app._overview()
 	live=app.game
-	var g:=Game.new(live.stop,live.mode,live.fitting)
-	g.loadout=live.loadout.duplicate()
-	g.wave=2
-	g.towers=live.towers.duplicate(true)
+	var g:=_issued_copy()
 	g.water=live.water
 	g.free_spill=live.free_spill
 	app.effects.clear()
@@ -269,11 +278,58 @@ func advance(dt:float):
 		app.game.step(dt)
 	elif step=="take" and age<1.0:
 		app.game.step(dt)
-	elif step=="clear" and age>1.25:
+	elif step=="clear" and age>1.:
+		_refit()
+	elif step=="paid" and age>1.8:
 		finish()
+
+# This watch belongs to the workshop. Even a player who sold or
+# upgraded the issued Ratchet can try both transactions without
+# touching the waiting wave, its reserve, branch book or salvage.
+var refund:=0
+func _refit():
+	var copy:=Game.new(0,live.mode)
+	copy.wave=2
+	copy.loadout=["repeater","comb","mortar","winch"]
+	app.game=copy
+	app.cancel()
+	app.effects.clear()
+	app._play_view()
+	_aim_ground=copy.map.start_site
+	app.overlay.snap_counters()
+	step="inspect"
+
+func refit_action(key:String)->bool:
+	if step not in ["refit","trade"] or app.selected!=1:return false
+	var g:Game=app.game
+	var post:=g.tower_at(1)
+	if step=="refit" and key in ["upgrade","alternate"]:
+		var cost:int=post.upgrade_cost
+		if g.upgrade(1,int(key=="alternate")):
+			app.transaction("upgrade",post,-cost)
+			refund=post.refund
+			step="trade"
+			g.sightings.clear()
+		return true
+	if step=="trade" and key=="sell" and g.sell(1):
+		app.transaction("sell",post,refund)
+		app.cancel()
+		age=0.
+		step="paid"
+		return true
+	if key=="close":
+		app.cancel()
+		return true
+	return false
 
 func click(point:Vector2):
 	var g:Game=app.game
+	if step in ["inspect","refit","trade"]:
+		if app.tower_at_pixel(point)==1:
+			app.selected=1
+			if step=="inspect":step="refit"
+			app.sound.play("select")
+		return
 	if step=="pump" and app.lifting:
 		_pump(point)
 	elif step=="release" and app.spilling:
@@ -406,8 +462,11 @@ func _draw():
 	_visible_plates.clear()
 	if not step or app.modal: return
 	_focus_area=Rect2()
+	_skip()
+	if step=="traffic":return
 	var header:=""
 	var task:=""
+	var note:=""
 	var cue:=GOLD
 	var anchor:=Vector2(791,383)
 	var salt:bool=app.game.map.id=="salt"
@@ -422,14 +481,14 @@ func _draw():
 				key=suggestion(app.game)
 				if not key:task="Sell a post or save scrap for a crew."
 				else:
-					task="Try %s at the marked site."%Game.TYPES[key].name
-					if key=="mortar" and app.game.stop==0:task="Try Stovepipe. Hit both roads at the crossing."
+					task="Try %s at the marked site."%app.game.tower_spec(key).name
+					if key=="mortar" and app.game.stop==0:task="Pick Stovepipe. Blast groups at the crossing."
 					elif salt and key=="sight":task="Try Long sight before the train gates."
 					elif app.game.fan and key=="repeater":task="Try a Ratchet between the two grades."
 					elif coast and key==COAST_TOWER:task="Try a second Ratchet by the bridge."
 					_card(key)
 			else:
-				header="01   /   "+Game.TYPES[key].name.to_upper()
+				header="01   /   "+app.game.tower_spec(key).name.to_upper()
 				if key=="flak":task="Only hits Gliders. Cover the dashed flight path."
 				elif key=="comb":task="Set the shed by the road. The strip slows traffic."
 				elif key=="standpipe" and app.game.map.equipment.has("pressure"):
@@ -440,7 +499,9 @@ func _draw():
 				elif key=="winch":task="Slow a heavy and reel in nearby wrecks."
 				elif coast and key==COAST_TOWER:task="The ring covers bank 2 and the deck above."
 				elif app.game.fan:task="Cover the two roads before they meet."
-				elif key=="mortar":task="Click the ring to cover both trips through the X."
+				elif key=="mortar":
+					task="Place in the ring. Traffic crosses here twice."
+					note="Stovepipe hits groups. Ratchet tracks fast Runners."
 				else:task="Place at the ring to cover the road."
 			if showing_ring():
 				_focus(at,34,GOLD)
@@ -451,6 +512,17 @@ func _draw():
 		"launch":
 			header=OBJECTIVE if app.game.stop==0 else "PROTECT THE WATER DEPOT"
 			task=LAUNCH
+			_card("launch")
+			if app.game.stop==0:
+				var orders:String=app.game.dispatch().formation
+				header="INBOUND   /   %d RUNNERS    %d BUGGIES"%[orders.count("b"),orders.count("r")]
+				note="Top row shows water taken. Runner  −%d    Buggy  −%d"%[app.game.convoy.b.damage,app.game.convoy.r.damage]
+				_card("enemy0")
+		"forecast":
+			header="WAVE 02   /   %d BOWSERS"%app.game.dispatch().formation.count("h")
+			task="Each takes %d water. Tow hook slows the tanker."%app.game.convoy.h.damage
+			note="Start wave to practise rescuing a load before traffic moves."
+			_card("enemy2")
 			_card("launch")
 		"flood":
 			header="02   /   HIGH WATER"
@@ -530,8 +602,28 @@ func _draw():
 			_focus(aim,32,GOLD)
 		"clear":
 			header="04   /   LOAD RECOVERED"
-			task="Training complete. Your water and scrap are restored."
+			task="Salvage buys upgrades. Try one on a spare Ratchet."
+		"inspect","refit","trade":
+			header="PRACTICE   /   SPARE RATCHET"
+			note="Your real posts and scrap are safe. Wave 2 is waiting."
+			if app.selected!=1:
+				task="Select the Ratchet inside the ring."
+				_focus(aim-Vector2(0,13),39,GOLD)
+			elif step=="refit":
+				task="U for longer bursts. I to track Gliders faster."
+				note="Choose one upgrade below. That locks in its branch."
+				_card("upgrade")
+				_card("alternate")
+			else:
+				task="Click Sell to get %d scrap back."%refund
+				note="Selling returns 65% and frees the site. Try it here."
+				_card("sell")
+		"paid":
+			header="PRACTICE COMPLETE   /   +%d SCRAP"%refund
+			task="Back to wave 2 with your original posts and scrap." if not app.has_method("end_rehearsal") else "Training ends here. Your campaign is unchanged."
+			note="Keep at least 1 water through wave 10."
 	if live: anchor=Vector2(698,438) if app.game.fan else Vector2(370,424)
+	if step in ["inspect","refit","trade","paid"]:anchor=Vector2(418,429)
 	if salt:anchor=Vector2(762,450)
 	if coast:anchor=Vector2(747,384)
 	var size:=Vector2(422,104)
@@ -540,8 +632,8 @@ func _draw():
 	draw_mesh(app.overlay.plate_mesh(rect.grow(3),INK,8,_visible_plates),null)
 	draw_mesh(app.overlay.plate_mesh(Rect2(anchor,Vector2(422,37)),cue,6,_visible_plates),null)
 	draw_rect(Rect2(anchor+Vector2(3,40),Vector2(4,56)),cue)
-	draw_string(HEAD,anchor+Vector2(19,25),header,HORIZONTAL_ALIGNMENT_LEFT,-1,22,INK)
-	draw_string(BODY,anchor+Vector2(19,62),task,HORIZONTAL_ALIGNMENT_LEFT,398,19,PAPER)
+	draw_string(HEAD,anchor+Vector2(19,25),header,HORIZONTAL_ALIGNMENT_LEFT,-1,HUD.fit_size(header,HEAD,22,389),INK)
+	draw_string(BODY,anchor+Vector2(19,62),task,HORIZONTAL_ALIGNMENT_LEFT,-1,HUD.fit_size(task,BODY,19,389),PAPER)
 	var foot:String="Practice only    /    No water spent" if live else HUD.entry_goal(app.game)
 	if step=="hook":foot="Practice    /    A wreck in the crossing slows both passes."
 	if live and app.game.fan:foot="Practice    /    Keep this aim or adjust before wave 2"
@@ -552,8 +644,10 @@ func _draw():
 	if salt:
 		if step=="release":foot="Practice paused    /    The flatbed has locked this wreck."
 		elif live:foot="Practice    /    Water, scrap and crane charges reset."
-	draw_string(BODY,anchor+Vector2(19,87),foot,HORIZONTAL_ALIGNMENT_LEFT,-1,16,HUD.SUB)
-	if step not in ["clear","swept","banked","dry"]:
-		var skip:=skip_rect()
-		draw_mesh(app.overlay.plate_mesh(skip,PAPER if skip.has_point(app.cursor) else HUD.RUST,5,_visible_plates),null)
-		draw_string(BODY,skip.position+Vector2(0,23),"SKIP TRAINING",HORIZONTAL_ALIGNMENT_CENTER,skip.size.x,17,INK if skip.has_point(app.cursor) else PAPER)
+	if note:foot=note
+	draw_string(BODY,anchor+Vector2(19,87),foot,HORIZONTAL_ALIGNMENT_LEFT,-1,HUD.fit_size(foot,BODY,16,389),HUD.SUB)
+
+func _skip():
+	var skip:=skip_rect()
+	draw_mesh(app.overlay.plate_mesh(skip,PAPER if skip.has_point(app.cursor) else HUD.RUST,5,_visible_plates),null)
+	draw_string(BODY,skip.position+Vector2(0,23),"SKIP TRAINING",HORIZONTAL_ALIGNMENT_CENTER,skip.size.x,17,INK if skip.has_point(app.cursor) else PAPER)

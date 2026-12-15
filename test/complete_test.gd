@@ -40,13 +40,15 @@ func run():
 	await process_frame
 	await process_frame
 	var p=app.profile
-	check(not p.seen_intro and app.overlay.controls.play.position.y<app.overlay.controls.route.position.y,"Direct first dispatch above route")
+	check(not p.seen_intro and app.overlay.controls.begin_line.position.y<app.overlay.controls.regional.position.y,"Direct first dispatch above route")
 	app.action("help")
 	check(app.guide and app.guide.entries.is_empty(),"Unvisited title cannot reveal entries")
 	key(KEY_ESCAPE)
 	check(app.modal=="menu" and not app.guide,"Guide key never launches a game")
-	key(KEY_ENTER)
-	check(app.game.stop==0 and p.seen_intro and app.lesson=="place","One key starts the placement exercise")
+	# The Classic profile owns discovery, its checkpoint and the old ending.
+	# The title now starts the linked profile, verified by the line tests.
+	app.action("play")
+	check(app.game.stop==0 and p.seen_intro and app.lesson=="place","Classic starts the placement exercise")
 	check(p.knows("t:repeater") and p.knows("e:Spillway") and not p.knows("v:bike"),"Only supplied equipment recorded")
 	app.action("comb")
 	app.click(G.Map.screen(app.game.map.sites[2]))

@@ -100,7 +100,8 @@ func checkpoint_preview()->Game:
 
 var surveyor:=preload("res://src/surveyor.gd").new()
 var navigation:=preload("res://src/navigation.gd").new()
-var rigs := preload("res://src/line_rigs.gd").new()
+const RoadRenderer=preload("res://src/line_rigs.gd")
+var rigs:=_create_rig()
 var sound := preload("res://src/audio.gd").new()
 var ground := preload("res://src/ground.gd").new()
 var overlay := preload("res://src/hud.gd").new()
@@ -135,6 +136,9 @@ var _world_live := false
 var _last_modal := ""
 const SHOT_LIFE = {"repeater":.14,"comb":.22,"mortar":.42,"winch":.32,"sight":.16,
 	"pitch":.37,"flak":.29,"rack":.32,"watch":.36,"standpipe":.38}
+
+func _create_rig()->RoadRenderer:
+	return RoadRenderer.new()
 
 func _ready():
 	profile=Profile.new(profile_path,Profile.ORIGINAL if profile_path==Profile.PATH else "")
@@ -382,7 +386,9 @@ func _process(delta):
 		var practicing:=tutor.practicing()
 		if practicing: tutor.advance(minf(delta,.15))
 		else: game.step(dt)
-		if game.sightings:_discover()
+		if game.sightings:
+			if practicing:game.sightings.clear()
+			else:_discover()
 		if spilling and game.water<=game.spill_cost():
 			cancel()
 			note("Keep the last "+Reserve.unit(game.reserve_id)+" in the depot","error")
@@ -437,7 +443,7 @@ func _process(delta):
 	if DisplayServer.get_name()!="headless":
 		if ending:sound.sync_music("credits" if ending.page==3 else "ending",false)
 		else:sound.sync_music("menu" if title_scene else game.phase,modal!="",game.map.id)
-	var inspected:=effects_layer._inspect if playing and not lesson and not chosen and not spilling and not lifting else -1
+	var inspected:=effects_layer._inspect if playing and lesson in ["","traffic"] and not chosen and not spilling and not lifting else -1
 	overlay.track_cab(game,inspected,delta)
 	overlay.refresh()
 	overlay.fold(delta)
@@ -671,12 +677,19 @@ func action(key:String):
 	if guide:
 		if key=="resume":close_guide()
 		return
+	if key=="skip_training" and modal in ["","pause"] and lesson:
+		tutor.finish()
+		return
 	if trial_ticket.press(self,key):
 		overlay.queue_redraw()
 		sound.play("select")
 		return
 	if key=="catalog" or (key=="help" and modal in ["menu","pause"]):
 		show_guide()
+		return
+	if modal=="menu" and key=="training":
+		if process_mode!=Node.PROCESS_MODE_DISABLED:
+			load("res://src/rehearsal.gd").new().open(self)
 		return
 	if modal=="menu" and key=="benchmark":
 		if process_mode!=Node.PROCESS_MODE_DISABLED:
@@ -738,6 +751,7 @@ func action(key:String):
 	if key=="van_pause":
 		if not game.relief_ready():return
 		key="pause"
+	if tutor.practicing() and tutor.refit_action(key):return
 	if tutor.practicing() and key not in ["sound","pause","spill","help","ledger","aim","tool"]: return
 	if key=="aim" and tutor.practicing() and lesson!="vent":return
 	if key=="spill" and tutor.practicing() and lesson not in ["rescue","release"]:return
@@ -761,7 +775,7 @@ func action(key:String):
 		"launch":
 			if game.phase=="build": checkpoint()
 			if game.start_wave():
-				tutor.launched()
+				if not DryTicket.active(game):tutor.launched()
 				if tutor.practicing():_overview()
 				cancel()
 				wave_income = earned()
@@ -853,7 +867,7 @@ func wreck_at(p:Vector2) -> Dictionary:
 
 func click(p:Vector2,placing_only:=false):
 	if not modal and lesson and tutor.skip_rect().has_point(p):
-		if not placing_only: tutor.finish()
+		if not placing_only: action("skip_training")
 		return
 	var key:String = overlay.hit(p)
 	if key!="":
@@ -971,7 +985,7 @@ func _input(event):
 			KEY_P: action("resume" if modal!="" else "pause")
 			KEY_L: action("catalog")
 			KEY_H: action("resume" if modal=="help" else "help")
-			KEY_SPACE, KEY_ENTER: action(("continue" if has_save else ("play" if profile.first_launch() else "route")) if modal=="menu" else ("depart" if modal=="route" else "launch"))
+			KEY_SPACE, KEY_ENTER: action(("continue" if has_save else ("begin_line" if profile.first_launch() else "regional")) if modal=="menu" else ("depart" if modal=="route" else "launch"))
 			KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6:
 				var index:=int(event.keycode-KEY_1)
 				if index<game.tower_types().size():action(game.tower_types()[index])
