@@ -31,12 +31,12 @@ The [Pass register](src/maps/deadwater.gd) gives free road speed in m/s, base HP
 
 | Job · status | Speed · HP · draw | Cue and action | What it beats | Crew answer | Wreck |
 |---|---|---|---|---|---|
-| Runner · live | 4.30 · 48 · 1 | Open fork, torn flag. Weaves around queues and picks up speed on an open shoulder. | A lane strip or a short hold at the front. | Ratchet at the exit, Standpipe on the verge or Both verges. | None. Passes loose loads. |
+| Runner · live | 4.30 · 48 · 1 | Open fork, paired wash cans. Weaves around queues and picks up speed on an open shoulder. | A lane strip or a short hold at the front. | Ratchet at the exit, Standpipe on the verge or Both verges. | None. Passes loose loads. |
 | Breaker · trial | 3.20 · 84 · 2 | The orange rail buffer compresses at the first jam. After one second it gives the car ahead one shove. | A single slow holding a long queue. | Slow it on the approach with Tow hook or catch the packed line with Stovepipe. | None. The rail cannot crush salvage. |
 | Picker · live | 3.80 · 78 · 2 | High lookout and open tow frame. Hooks from behind for 2 s, 3 on Relief, then tows at reduced speed. | Unattended salvage and a crew fixed on the lead cab. | Claim before the line tightens, use Right of way or break a tow with the Spillway. | No new wreck. Stopping the Picker releases its original load intact. |
 | Auger · live | 2.90 · 122 · 3 | A low coupe on tracks disappears at the marked gallery mouth. | Sight lines over covered ground. | Cover the exit with Long sight, or reveal it with Sounding line or Cross light. | None. Crushes loads on the surface only. |
 | Bowser · live | 2.55 · 160 · 3 | Shade deck over a broad tank. Pushes the queue and crushes loose wrecks. | Light traffic control and a salvage pile left too long. | Long sight on the approach, Bottle rack on a heavy pair or Axle stop at the bend. | One wreck starts at 18 and earns up to 42 before deductions. No kill bounty. |
-| Road boss · trial | 3.45 · 128 · 4 | Black coachwork, ivory door and red pennant. A raised flag gives the following escort one shoulder pass. | A defence waiting at a blocked gate. | Pick off the car during the flag call or intercept the escort with Standpipe. | None. The order expires with the car. |
+| Road boss · trial | 3.45 · 128 · 4 | Black coachwork, ivory roof stripe and red pennant. A raised flag gives the following escort one shoulder pass. | A defence waiting at a blocked gate. | Pick off the car during the flag call or intercept the escort with Standpipe. | None. The order expires with the car. |
 | Last Draw · trial | 2.05 · 340 cab + 145 per tank · 4 + 8 per attached tank | A high lookout and two separately pivoted tanks. The rear coupling lifts first under load. | A defence that can stop light traffic but has no time for three heavy targets. | Focus the cab with Bottle rack and Long sight or shed a tank early and reclaim the draw. | Each dropped tank leaves one recoverable 18-scrap wreck. The cab pays once. |
 
 **Breaker.** Start with the Buggy’s chassis budget. Replace its first-jam brake action on this variant. After a visible one-second compression, push the next light vehicle up to 1 m into free road. A wet buffer or a stopped Breaker cancels the stroke. Respect spacing, the current lane and any occupied crossing. Never teleport, renew the delay budget or push another Breaker into a second stroke.
@@ -71,7 +71,7 @@ Only **Runner, Picker and Bowser** travel to every region. Keep their wheelbase,
 | Bowser | Water tank and shade deck | Bonded fuel drum rack | Insulated oil tank | Refrigerated case body |
 | Breaker | Coupe with a rail buffer | — | — | — |
 | Auger | Covered mine gallery | — | Tracked drift cutter | — |
-| Road boss | Black coupe and flag | — | — | — |
+| Road boss | Black saloon and flag | — | — | — |
 | Last Draw | The long siphon only | — | — | — |
 | Local specialists | Breaker and Road boss | Tender and sling carrier | Service van | Meter reader |
 | Regional final machine | Last Draw | Floating workshop | Travelling boiler | Register lorry |

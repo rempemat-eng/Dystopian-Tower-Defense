@@ -22,7 +22,7 @@ MUTED, RULE, TEAL, CLAY, GOLD = "#465351", "#bcad94", "#255f5c", "#92401f", "#e0
 
 # Job, sighting cue, effect, intervention and what remains on the road.
 JOBS = [
-    ("Runner", "Torn flag", "A rider slips past a jam on the shoulder. A clear verge gives it another burst of speed.",
+    ("Runner", "Open fork / cans", "A rider slips past a jam on the shoulder. A clear verge gives it another burst of speed.",
      "Cover the outside bend with Ratchet. Push a rider back with Standpipe.",
      "No wreck. Rides past loose loads."),
     ("Breaker", "Orange buffer", "At the first jam a buffer compresses for one second. It pushes a light car up to 1 m into free road.",
@@ -37,7 +37,7 @@ JOBS = [
     ("Bowser", "Tank and sun deck", "A heavy shunts a slow queue forward. It can crush the very load keeping the road blocked.",
      "Use Long sight on the approach or Axle stop at the bend. Lift a threatened wreck first.",
      "One load, 18 to 42 scrap before deductions. No bounty."),
-    ("Road boss", "Ivory door stripe", "The pennant rises for 2 seconds. One escort gets the shoulder past a jam until the next merge.",
+    ("Road boss", "Ivory roof stripe", "The pennant rises for 2 seconds. One escort gets the shoulder past a jam until the next merge.",
      "Stop the car before the escort pulls out. If it gets by, cover the merge with Standpipe.",
      "No wreck. The pass ends at the merge."),
     ("Last Draw", "Two trailer pivots", "Each attached tank adds 8 to the cab’s 4. Shed the rear tank first. The claim falls from 20 to 12, then 4.",
