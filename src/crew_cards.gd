@@ -4,43 +4,43 @@ extends RefCounted
 const TYPES := {
 	"repeater": {
 		"name":"Ratchet", "cost":70, "range":4.0, "damage":9, "rate":3.75,
-		"description":"Sustained bursts. Loses cadence switching cabs. Can track Gliders."
+		"description":"Tracks Runners and Gliders. Switching targets slows its fire."
 	},
 	"comb": {
 		"name":"Road comb", "cost":75, "range":3.6, "damage":22, "rate":1.,
-		"description":"Three crossings before a gap to reset. Slows passing traffic by 55%."
+		"description":"Slows lane traffic by 55%. Needs a gap after three crossings."
 	},
 	"mortar": {
 		"name":"Stovepipe", "cost":130, "range":5.6, "damage":55, "rate":.72,
-		"description":"Delayed ground hit beyond 1.65 m. Cover halves radius and adds 0.32 s."
+		"description":"Hits road jams hard beyond 1.65 m. Cover halves radius and adds 0.32 s."
 	},
 	"winch": {
 		"name":"Tow hook", "cost":100, "range":4.1, "damage":15, "rate":1.5,
-		"description":"Hold a cab or reel a wreck. Kill marks pay +1 on heavies."
+		"description":"Slows one truck. Marked heavies pay +1 scrap. Reeling stops new shots."
 	},
 	"sight": {
 		"name":"Long sight", "cost":115, "range":7.6, "damage":38, "rate":.92,
-		"description":"Ground only. Two more hits in a clear line bring damage to 2×."
+		"description":"Ground only. Stay on a Bowser to deal double damage from hit three."
 	},
 	"pitch": {
 		"name":"Pitch pot", "cost":95, "range":3.45, "damage":14, "rate":1.6,
-		"description":"Short cone with one lingering burn. Loose salvage loses a quarter."
+		"description":"Burns packed riders at close range. Scorched wrecks pay less."
 	},
 	"flak": {
 		"name":"Cloudburst", "cost":90, "range":5.25, "damage":38, "rate":1.5,
-		"through":true, "description":"Catches up to two Gliders per burst. Ignores the road."
+		"through":true, "description":"Hits up to two nearby Gliders per burst. Ignores road traffic."
 	},
 	"rack": {
 		"name":"Bottle rack", "cost":175, "range":5.9, "damage":82, "rate":.39,
-		"description":"Two hits per burst. Prefers heavy traffic. Each hit takes up to four plates."
+		"description":"Two hits on heavies, then a long reload. Each strips up to four plates."
 	},
 	"watch": {
 		"name":"Night watch", "cost":80, "range":6.45, "damage":0, "rate":2.,
-		"description":"Shares a sighting through dust. Marked traffic takes 30% more damage."
+		"description":"Sees through dust. Allies hit marked targets 30% harder. No direct damage."
 	},
 	"standpipe": {
 		"name":"Standpipe", "cost":125, "range":4.05, "damage":36, "rate":1.,
-		"description":"Clears a gap. Surge spends one water to push back a group."
+		"description":"Pushes riders back into open space. A group surge costs one water."
 	}
 }
 const PRICES := {
@@ -63,63 +63,63 @@ const REFITS := {
 }
 const BRANCHES := {
 	"repeater":[
-		{"name":"Feed drum","description":"Longer bursts between pauses",
-		 "cap_name":"Double clutch","cap_description":"Carry full cadence to the next cab in the same queue."},
-		{"name":"Side deck","description":"Shorter pauses tracking Gliders",
-		 "cap_name":"Split shift","cap_description":"Full second hit on another target. Gliders first."}
+		{"name":"Feed drum","description":"Longer bursts on one target",
+		 "cap_name":"Double clutch","cap_description":"Switch between nearby jammed vehicles without slowing fire."},
+		{"name":"Side deck","description":"Track Gliders faster",
+		 "cap_name":"Split shift","cap_description":"A second shot hits another target. It picks Gliders first."}
 	],
 	"comb":[
-		{"name":"Roll up","description":"Top up a worn strip in a gap",
-		 "cap_name":"Both verges","cap_description":"Catch passing riders too. Force them to queue beyond the strip."},
-		{"name":"Gate chain","description":"Signal the next crossing",
-		 "cap_name":"Axle stop","cap_description":"Hold for a heavy and spend the whole strip to cancel its next shunt."}
+		{"name":"Roll up","description":"Refill a part-used strip in a gap",
+		 "cap_name":"Both verges","cap_description":"Catch shoulder riders and keep them in line past the strip."},
+		{"name":"Gate chain","description":"Signal approaching traffic",
+		 "cap_name":"Axle stop","cap_description":"Use the strip on one heavy to stop it pushing the queue forward."}
 	],
 	"mortar":[
-		{"name":"Second pit","description":"Quick correction at the same spot",
-		 "cap_name":"Aftershock","cap_description":"A second blast follows the tail of a stopped queue."},
-		{"name":"Listening set","description":"Mark an occupied inspection cut",
-		 "cap_name":"Sounding line","cap_description":"Expose a buried Auger at an open cut in place of a blast."}
+		{"name":"Second pit","description":"Reload faster at the same spot",
+		 "cap_name":"Aftershock","cap_description":"Hit a jam to send a second blast to the back of the queue."},
+		{"name":"Listening set","description":"Flag Augers underground",
+		 "cap_name":"Sounding line","cap_description":"Trade a blast to reveal an Auger near the tunnel exit."}
 	],
 	"winch":[
-		{"name":"High line","description":"Longer hold and an extra kill mark",
-		 "cap_name":"Run back","cap_description":"Pull a light vehicle into open road. Hold it if blocked."},
-		{"name":"Second drum","description":"Change to salvage sooner",
-		 "cap_name":"Right of way","cap_description":"With reel on, hold and recover together. Bank a load mid-hook."}
+		{"name":"High line","description":"Hold longer, mark pays +1 extra",
+		 "cap_name":"Run back","cap_description":"Pull a light vehicle back. Hold it in place if blocked."},
+		{"name":"Second drum","description":"Release trucks sooner to salvage",
+		 "cap_name":"Right of way","cap_description":"With reel on, slow trucks while salvaging. Beat a Picker mid-hook."}
 	],
 	"sight":[
-		{"name":"High stool","description":"Keep some focus through brief dust",
+		{"name":"High stool","description":"Keep some aim through dust",
 		 "cap_name":"Still hand","cap_description":"Full focus pins a heavy or strips an extra boss plate."},
-		{"name":"Low rest","description":"Prefer a straight file of vehicles",
-		 "cap_name":"Through ticket","cap_description":"At full focus also hit the next vehicle on the sight line."}
+		{"name":"Low rest","description":"Prefer vehicles lined up in a row",
+		 "cap_name":"Through ticket","cap_description":"From hit three, also hit the vehicle in line behind the target."}
 	],
 	"pitch":[
-		{"name":"Twin heads","description":"Wider cone, slower first burn",
-		 "cap_name":"Backdraught","cap_description":"Alternate sweeps. A burn spreads once on contact in a jam."},
-		{"name":"Shutoff","description":"Narrow jet cuts short near salvage",
-		 "cap_name":"Clean break","cap_description":"Stop at the first wreck. A Bowser dying in the jet leaves clean cargo."}
+		{"name":"Twin heads","description":"Wider cone, later first burn",
+		 "cap_name":"Backdraught","cap_description":"Sweep side to side. Fire can jump once between touching vehicles in a jam."},
+		{"name":"Shutoff","description":"Narrow jet stops before wrecks",
+		 "cap_name":"Clean break","cap_description":"Fire closer to wrecks without scorching fresh Bowser loads."}
 	],
 	"flak":[
-		{"name":"Upper pair","description":"Catch a third wing in each burst",
-		 "cap_name":"Second ceiling","cap_description":"Leave a burst for the next Glider through the same patch of sky."},
-		{"name":"Tracking dish","description":"Longer air coverage",
-		 "cap_name":"Low pass","cap_description":"Track shoulder riders when the sky is empty. Wings take priority."}
+		{"name":"Upper pair","description":"Hit a third nearby Glider",
+		 "cap_name":"Second ceiling","cap_description":"A second burst waits for the next Glider through the same spot."},
+		{"name":"Tracking dish","description":"Reach Gliders 1.25 m farther",
+		 "cap_name":"Low pass","cap_description":"Hit shoulder riders when no Glider is in reach."}
 	],
 	"rack":[
-		{"name":"Upper bank","description":"Store an extra charge in a lull",
-		 "cap_name":"Freight order","cap_description":"Reserve the top row for a second heavy in reach."},
-		{"name":"Call box","description":"Save the second hit for a warning",
+		{"name":"Upper bank","description":"Extra hit after a lull",
+		 "cap_name":"Freight order","cap_description":"Save the extra shot for a second heavy in range."},
+		{"name":"Call box","description":"Save second hit for boss alerts",
 		 "cap_name":"Last notice","cap_description":"Cancel one boss warning per wave, shared by all racks."}
 	],
 	"watch":[
-		{"name":"Two lamps","description":"Keep the last mark on handoff",
-		 "cap_name":"Cross light","cap_description":"Track air and road together. Reveal Augers at inspection cuts."},
-		{"name":"Radio shack","description":"Keep the sighting after it leaves",
-		 "cap_name":"Roll call","cap_description":"Pass the mark to the next crew. A hit on a marked Picker frees its load."}
+		{"name":"Two lamps","description":"Marks last longer after a switch",
+		 "cap_name":"Cross light","cap_description":"Mark road and air together. Reveal Augers near tunnel exits."},
+		{"name":"Radio shack","description":"Keep marks after vehicles leave",
+		 "cap_name":"Roll call","cap_description":"Hit a marked Picker to free a wreck, even in tow."}
 	],
 	"standpipe":[
-		{"name":"Accumulator","description":"Save a second pulse in a lull",
-		 "cap_name":"Return main","cap_description":"A surge sends a second pulse back through the same stretch."},
-		{"name":"Branch valve","description":"Wash away a burn",
-		 "cap_name":"Washdown","cap_description":"Clear dust and cool wrecks. A surge shields a loose load from one crush."}
+		{"name":"Accumulator","description":"Fire twice after a lull",
+		 "cap_name":"Return main","cap_description":"A surge pushes again on the same stretch after 0.8 s."},
+		{"name":"Branch valve","description":"Extinguish fires near the hit",
+		 "cap_name":"Washdown","cap_description":"Clear dust and cool wrecks. Surge protects a loose wreck from one crush."}
 	]
 }

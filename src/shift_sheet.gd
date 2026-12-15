@@ -31,8 +31,8 @@ static func draw(h):
 			var shift:String=["day","night"][i]
 			h._key(shift,Rect2(x,90,149,40),h.BASE,active)
 			h.label(x,117,shift.to_upper(),20,h.STAMP if active else h.CHALK,149,h.heavy)
-	h.label(135,168,"01    RELEASE AN UNUSED KEY" if van else "01    SELECT A DOCK KEY",19,h.IVORY,-1,h.heavy)
-	h.label(475,168,"02    CHOOSE A RELIEF CREW    /    BUILD COST SHOWN" if van else "02    ASSIGN A CREW    /    PICK A CREW ON DUTY TO SWAP KEYS",19,h.IVORY,-1,h.heavy)
+	h.label(135,168,"01    REPLACE AN UNBUILT CREW" if van else "01    CHOOSE A BUILD SLOT",19,h.IVORY,-1,h.heavy)
+	h.label(475,168,"02    CHOOSE A REPLACEMENT    /    BUILD COST SHOWN" if van else "02    PICK A CREW    /    PICK ONE ON DUTY TO SWAP SLOTS",19,h.IVORY,-1,h.heavy)
 	h.box(456,152,1,379,h.EDGE)
 	for i in slots.size():
 		var key:String=slots[i]
@@ -58,7 +58,7 @@ static func draw(h):
 		if key not in pool:
 			h.slab(r,h.WELL)
 			h.label(x+18,y+27,"HELD AT THE "+Stock.source(i).to_upper(),18,h.SUB,-1,h.heavy)
-			h.label(x+18,y+49,"Clear both stops to transfer",16,h.SUB,-1,h.book)
+			h.label(x+18,y+49,"Clear this stop and theirs to transfer",16,h.SUB,-1,h.book)
 			continue
 		var active:bool=app.reserve==key if van else assigned==cell
 		var allowed:bool=not van or app.can_swap(cell,key)
@@ -84,19 +84,21 @@ static func draw(h):
 	h.label(233,559,inbound,h.fit_size(inbound,h.font,17,901),h.PAPER)
 	var team:=slots.duplicate()
 	if swap:team[cell]=app.reserve
-	var note:="Changes save to this shift. Continue keeps the issued crew."
+	var note:="Day and Night save separately. Continue keeps your current crews."
 	if van:
-		note="Built crews stay. A swap leaves your saved shifts intact."
+		note="Built crews stay. A swap lasts for this run only."
 		if swap:note="OUT   %s      /      IN   %s      /      FREE SWAP"%[Cards.TYPES[slots[cell]].name.to_upper(),Cards.TYPES[app.reserve].name.to_upper()]
-	if not Stock.relief(team):helper="No air crew on the dock. Assign Ratchet or Cloudburst to cover Gliders."
-	h.label(136,591,helper,h.fit_size(helper,h.book,17,569),h.CHALK if Stock.relief(team) else h.GOLD,-1,h.book)
-	h.label(136,616,note,h.fit_size(note,h.font,17,569),h.SUB)
+	var air_cover:=Stock.relief(team)
+	if not air_cover:
+		note=note+"    /    No air crew to build" if swap else "Add Ratchet or Cloudburst to defend against Gliders."
+	h.label(136,591,helper,h.fit_size(helper,h.book,17,569),h.CHALK,-1,h.book)
+	h.label(136,616,note,h.fit_size(note,h.font,17,569),h.SUB if air_cover else h.GOLD)
 	if van:
 		if swap:h._key("swap",Rect2(729,576,176,48),h.AQUA)
 		else:h._enamel(Rect2(729,576,176,48),h.WELL)
 		h.label(729,607,"CONFIRM SWAP",18,h.STAMP if swap else h.SUB,176,h.heavy)
 	else:
 		h._key("reset_shift",Rect2(729,576,176,48),h.IRON)
-		h.label(729,607,"LOCAL SHIFT",18,h.CHALK,176,h.heavy)
+		h.label(729,607,"RESET SHIFT",18,h.CHALK,176,h.heavy)
 	h._key("resume",Rect2(916,576,235,48),h.ICE)
 	h.label(916,607,"ESC    /    BACK TO PAUSE" if van else "ESC    /    BACK TO LINE",18,h.STAMP,235,h.heavy)

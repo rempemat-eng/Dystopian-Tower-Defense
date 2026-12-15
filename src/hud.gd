@@ -558,6 +558,61 @@ func _preview():
 	for i in group.length(): portrait(vehicle_slot(game.convoy[group[i]]),x+52+pitch*i,65-pitch/2,pitch)
 	_space()
 
+# Highlight the largest new demand on the defence. Compare dispatches,
+# never enemy HP or a hard-coded wave table. The register above the road
+# still lists the count of every class, including Drought reinforcements.
+func pressure(board)->Dictionary:
+	var row:Dictionary=board.dispatch()
+	var total:int=row.formation.replace(" ","").length()
+	var previous:String=board.waves[board.wave-2].formation if board.wave>1 and board.wave<=board.waves.size() else ""
+	var best:={}
+	var rise:=-INF
+	for code in board.convoy:
+		var count:int=row.formation.count(code)
+		if not count:continue
+		var spec:Dictionary=board.convoy[code]
+		var kind:String=spec.type
+		var delta:int=count-previous.count(code)
+		var basic:=kind in ["bike","buggy"]
+		var specialist:bool=not basic or (kind=="bike" and board.wave==board.map.shoulder_run and count*2>=total)
+		if best:
+			if kind!="boss":
+				if not specialist and best.specialist:continue
+				if specialist==best.specialist and (delta<rise or (delta==rise and count<=best.count)):continue
+		var names:=vehicle_name(spec) if kind=="boss" else call_sign(spec).capitalize()
+		if count>1:names=names.trim_suffix("y")+"ies" if kind=="buggy" else names+"s"
+		best={"class":kind,"total":total,"count":count,"label":names if kind=="boss" and count==1 else "%d %s"%[count,names],
+			"specialist":specialist,"advice":_advice(board,spec)}
+		rise=delta
+		if kind=="boss":break
+	return best
+
+func _advice(board,spec:Dictionary)->String:
+	match spec.type:
+		"bike":return "Cover shoulders" if board.wave>=board.map.shoulder_run else "Slip past jams"
+		"buggy":return "%d water per leak"%spec.damage
+		"hauler":return "Collect wrecks"
+		"scrapper":return "Collect before tow"
+		"crawler":return "Cover tunnel exits"
+		"kite":return "Ratchet or Cloudburst"
+		"tipper":return "Fan clears dust"
+		"flatbed":return "Lift wrecks early"
+		"tender":return "Guard wet banks" if board.restriction=="dry" else "Pump a flooded bank"
+		"boss":
+			if board.mode==2:return "Spill on first warning"
+			match spec.get("machine",""):
+				"jack":return "Lift its marked wreck"
+				"rake":return "Fan clears dust"
+				"tug":return "Opens all gates"
+			return "Spill to stop ram"
+	return spec.get("hint","")
+
+func dispatch_preview(board)->String:
+	var note:=pressure(board)
+	var advice:String=note.advice
+	if alarm.cue=="tide":advice="Bank %d floods at %d s"%[alarm.bank+1,alarm.left]
+	return ("%d inbound  /  %s  /  %s"%[note.total,note.label,advice]).to_upper()
+
 func _dispatch():
 	# The launch card gives way to the next deadline. Keep this space
 	# clear of commands at 115% and clear of the Relief train on the right.
@@ -566,7 +621,10 @@ func _dispatch():
 	var opening:bool=app.wave_intro>0 and game.phase=="wave" and alarm.cue in ["","tide"]
 	var tint:=ORANGE
 	var y:=50.
-	if opening:
+	if game.phase=="build":
+		text=dispatch_preview(game)
+		tint=AQUA if alarm.cue=="tide" else IVORY
+	elif opening:
 		var slide:=sin(PI*.5*clampf(minf(app.wave_intro,1.55-app.wave_intro)/.24,0,1))
 		y=45.+slide*5.
 		if y<=45:return
@@ -577,6 +635,8 @@ func _dispatch():
 	elif alarm.cue=="surge":tint=AQUA
 	var width:=heavy.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,17).x+38
 	var zoom:=minf(ui_zoom(),380./width)
+	# Compress only the ticket. Its top edge stays below the scaled rail.
+	y*=ui_zoom()/zoom
 	_space(Vector2(734,0),zoom)
 	var x:=734.-width*.5
 	slab(Rect2(x,y,width,30),WELL)
@@ -1168,11 +1228,15 @@ func hint():
 	var tint:=PAPER
 	var wreck:Dictionary = app.wreck_at(app.cursor)
 	if key.begins_with("enemy"):
-		var id:=int(key.right(1))
+		var id:=int(key.substr(5))
 		msg=vehicle_hint(id)
 	elif key in game.tower_types():
 		var t:Dictionary=game.tower_spec(key)
-		msg=t.description+"     /     "+performance(game.tower_stats(key,1))
+		msg=t.description
+		if key=="winch" and game.restriction=="manual":
+			msg="Slows one truck. Marked heavies pay +1 scrap. This challenge requires hand collection."
+		if t.damage>0:msg+="    /    %d base damage"%t.damage
+		msg+="    /    %s m range"%t.range
 		if t.cost>game.scrap:
 			msg+="     /     Need %d more scrap"%(t.cost-game.scrap)
 			tint=GOLD
@@ -1191,11 +1255,11 @@ func hint():
 		msg=equipment_hint()
 		tint=GOLD
 	elif key=="sweep":
-		msg="V   /   Crew banks a wreck after 3 clear seconds. Click if a Picker or heavy is within 5 m behind."
+		msg="V   /   Auto-collect after 3 clear seconds. Click sooner if a Picker or heavy is within 5 m behind."
 		if game.map.equipment.has("piled"):
-			msg="V   /   Crew waits for 3 clear seconds. Pickers, flatbeds and heavies within 5 m behind stop the clock."
+			msg="V   /   Auto-collect after 3 clear seconds. Pickers, flatbeds or heavies within 5 m behind reset the timer."
 	elif key=="van_pause":
-		msg="P    /    Pause, then choose Crew van to exchange one unused key."
+		msg="P    /    Pause and choose Crew van to replace one crew with no posts on the road."
 		tint=AQUA
 	elif key=="repair":
 		msg=repair_hint()
@@ -1217,9 +1281,9 @@ func hint():
 		tint=AQUA
 	elif key=="priority":
 		var t:Dictionary=game.tower_at(app.selected)
-		msg=priority_hint(t)+"Then first, last, strongest or weakest by current HP"
+		msg="T    /    "+priority_hint(t)+"First or last in line, strongest or weakest by remaining health."
 	elif key=="launch":
-		msg="Space    /    Send wave %02d    •    %s"%[game.wave,forecast() if game.overtime else game.dispatch().name]
+		msg="Space    /    Wave %02d    •    %s"%[game.wave,forecast()]
 		if game.wrecks:
 			msg="Starting now discards %d scrap. Click each wreck to recover it first."%unclaimed_value()
 			tint=ORANGE
@@ -1320,11 +1384,13 @@ func forecast(board=null)->String:
 	var code:=""
 	for ch in first+" ":
 		if ch!=code:
-			if count:parts.append(("%d × "%count if count>1 else "")+call_sign(board.convoy[code]))
+			if count:parts.append(("%d× "%count if count>1 else "")+call_sign(board.convoy[code]))
 			code=ch
 			count=0
 		count+=1
-	var text:="First convoy    /    "+"    /    ".join(parts)
+	var note:=pressure(board)
+	var text:="%d inbound   /   %s   /   %s    •    First group    "%[note.total,note.label,note.advice]
+	text+="   ".join(parts)
 	if row.has("grades"):
 		var ground:=[0,0]
 		for i in first.length():

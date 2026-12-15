@@ -13,7 +13,7 @@ const DEFAULTS:=[
 	["repeater","comb","mortar","winch","flak","sight"],
 	["repeater","standpipe","mortar","winch","flak","rack"]
 ]
-const JOBS:=["Direct","Road strip","Blast","Recover","Focus","Burn","Air","Barrage","Spotter","Wash"]
+const JOBS:=["Road + air","Slow a lane","Hit jams","Reel wrecks","Hunt trucks","Burn jams","Gliders only","Strip armor","Spot targets","Push back"]
 
 static func source(index:int)->String:
 	return SHORT_NAMES[ISSUE_STOP[index]]
