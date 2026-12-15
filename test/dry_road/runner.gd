@@ -44,7 +44,7 @@ func build():
 		pipe(head,grip,.024,BRIGHT)
 		pipe(grip-d*.049,grip+d*.12,.035,INK)
 		hose([grip-d*.058,head-X*.105-Y*.194,step-X*.082,step+X*.077+Y*.14],.017,TYRE)
-		var can:=Vector3(.352,.522,side*.415)
+		var can:=Vector3(.152,.522,side*.415)
 		box(can-Y*.253,Vector3(.449,.046,.287),IRON)
 		for dx:float in [-.135,.135]:
 			beam(can-Y*.255+X*dx,can-Y*.255+X*dx-d*.274,.042,.044,copper)

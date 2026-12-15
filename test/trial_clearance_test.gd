@@ -2,8 +2,9 @@ extends SceneTree
 ## Collision probes use the whole measured plan box, including the wheels
 ## and rail ends. No camera scale or view-dependent dimensions.
 const Trial=preload("res://src/trial_game.gd")
-const SIZE:={"bike":Vector2(1.20,.487),"breaker":Vector2(1.51,.641),"chief":Vector2(1.80,.719),
-	"scrapper":Vector2(1.47,.459),"crawler":Vector2(2.05,.857),"hauler":Vector2(2.05,.813)}
+const STOCK={"bike":"runner","breaker":"breaker","chief":"chief",
+	"scrapper":"picker","crawler":"auger","hauler":"bowser"}
+var sizes:={}
 var failed:=0
 var checks:=0
 
@@ -14,11 +15,11 @@ func check(ok:bool,reason:String):
 		if failed<12:push_error(reason)
 
 # Separating axes of oriented rectangles. A positive value is a clear gap.
-static func gap(a:Dictionary,b:Dictionary)->float:
+func gap(a:Dictionary,b:Dictionary)->float:
 	var first:=Vector2.from_angle(a.angle)
 	var second:=Vector2.from_angle(b.angle)
-	var q:Vector2=(SIZE[a.type] as Vector2)*.5
-	var p:Vector2=(SIZE[b.type] as Vector2)*.5
+	var q:Vector2=(sizes[a.type] as Vector2)*.5
+	var p:Vector2=(sizes[b.type] as Vector2)*.5
 	var delta:=Vector2(b.x-a.x,b.z-a.z)
 	var c:=absf(first.dot(second))
 	var s:=absf(first.cross(second))
@@ -78,7 +79,8 @@ func queue_pairs():
 			for code in ["r","s","c","h","o"]:
 				var truck:Dictionary=bodies[code]
 				truck.weave=0.
-				for offset in [-1.2,-.7,-.35,0.,.35,.7,1.2]:
+				for step in range(-15,16):
+					var offset:=.1*step
 					truck.distance=rider.distance+offset
 					if truck.distance<=0. or truck.distance>=g.map.distances.back():continue
 					g._position(truck)
@@ -124,6 +126,13 @@ func convoy():
 
 func _initialize():
 	quit(1)
+	# Derive dimensions from the packed render meshes on each run. Rounded
+	# catalogue numbers can hide a corner at full shoulder displacement.
+	var packed:Dictionary=load("res://art/trial_fleet.res").get_meta("fleet")
+	for unit in STOCK:
+		var data:Dictionary=packed[STOCK[unit]]
+		var bounds:Vector3=data.bounds.size
+		sizes[unit]=Vector2(data.length,data.length*bounds.z/bounds.x)
 	queue_pairs()
 	convoy()
 	print("Trial clearance: ",checks," checks, ",failed," failed")

@@ -20,6 +20,7 @@ run_suite() {
 run_godot --import
 run_suite test/game_test.gd
 run_suite test/trial_rig_test.gd
+run_suite test/dry_road/runner_test.gd
 run_suite test/trial_test.gd
 run_suite test/trial_clearance_test.gd
 run_suite test/dry_ui_test.gd
