@@ -37,6 +37,11 @@ var _drivers := {}
 var _first: Array[Dictionary] = []
 var _rest: Array[Dictionary] = []
 var _receipts: Array[Dictionary] = []
+# Two rolling receipt buffers keep a completed pull on the same fairlead
+# through a sale or refit. Only mounts with a live receipt survive a frame.
+var _paid_reels:={}
+var _last_reels:={}
+var _lead:=PackedVector2Array()
 var _wet_marks := PackedVector3Array()
 var _last_spill: Dictionary = {}
 var _quad := PackedVector2Array([Vector2.ZERO,Vector2.ZERO,Vector2.ZERO,Vector2.ZERO])
@@ -92,6 +97,7 @@ var flights := Node2D.new()
 
 func _ready() -> void:
 	_hex.resize(6)
+	_lead.resize(13)
 	_line.resize(3)
 	_jet.resize(3)
 	add_child(flights)
@@ -131,9 +137,16 @@ func _fly_scrap() -> void:
 			continue
 		if t >= .82:
 			var f := (t-.82)/.18
-			flights.draw_arc(destination,11+7*f,0,TAU,24,Color(GOLD,1-f),2,true)
+			# A short strike against the two sides of the ledger stamp.
+			for side:float in [-1.,1.]:
+				var tab:=destination+Vector2((11.+4.*f)*side,0)
+				flights.draw_line(tab-Vector2(0,4),tab+Vector2(0,4),Color(GOLD,1-f),1.65,true)
 			continue
 		var start := Map.actor(fx)-Vector2(0,Map.glider_lift(fx.get("flight",1.)) if fx.get("flying",false) else Map.lift(.52).y)
+		if fx.kind=="salvage" and _paid_reels.has(fx.get("reel",-1)):
+			if t<RETURN_END:continue
+			start=_attachment(_paid_reels[fx.reel])
+			t=remap(t,RETURN_END,.82,.08,.82)
 		var tip := _flight_point(start,destination,t)
 		var trail := _flight_point(start,destination,t-.022)
 		var tail := tip.move_toward(trail,21)
@@ -266,6 +279,10 @@ func _draw() -> void:
 	_nut_edge.half_pixel=_edge.half_pixel
 	var game: Game = app.game
 	var time: float = app.clock
+	var spare:=_last_reels
+	_last_reels=_paid_reels
+	_paid_reels=spare
+	_paid_reels.clear()
 	occupied.clear()
 	_particles = 0
 	_surface(game.map.palette)
@@ -311,7 +328,7 @@ func _draw() -> void:
 			"crane": Exchange.hoist(self,p,t)
 			"kill": _blast(p,t,_impact_lift(fx))
 			"build", "upgrade", "sell": _construction(p, fx.kind, t)
-			"salvage": _pickup(p, t)
+			"salvage": _pickup(fx,p,t)
 			"spill": _splash(p,t,_wash_radius(game.spill))
 			"wash":
 				# Keep the protected cargo readable through a small fan of spray.
@@ -823,6 +840,31 @@ func _snap(p: Vector2, t: float) -> void:
 		draw_line(tip,end,Color(GOLD,1-t),2,true)
 		_sparks(tip,Vector2(side,-1),t,GOLD,4,18)
 
+# The wire leaves the real fairlead. First throw, tension, then the painted
+# sleeve runs back with the line. The wreck is usable until the final tick.
+static func _lead_point(drum:Vector2,hitch:Vector2,f:float,station:float)->Vector2:
+	var reach:=smoothstep(0.,.14,f)
+	var bow:=minf(Map.lift(.32).y,drum.distance_to(hitch)*.16)
+	var sag:=bow*reach*(1.-smoothstep(.14,.71,f))
+	return drum.lerp(hitch,reach*station)+Vector2(0,4.*sag*station*(1.-station))
+
+func _haul(drum:Vector2,hitch:Vector2,f:float):
+	if drum.distance_squared_to(hitch)<4. or f<.006:return
+	for j in _lead.size():_lead[j]=_lead_point(drum,hitch,f,j/12.)
+	draw_polyline(_lead,INK,3.1,true)
+	draw_polyline(_lead,STEEL,1.15,true)
+	var axis:=_lead[11].direction_to(_lead[12])
+	# A shackle pin on the load. Its yellow ferrule travels toward the drum.
+	var pin:=_lead[-1]
+	draw_line(pin-axis.orthogonal()*3.,pin+axis.orthogonal()*3.,INK,4.,true)
+	draw_line(pin-axis.orthogonal()*2.5,pin+axis.orthogonal()*2.5,GOLD,1.8,true)
+	if f<.14:return
+	var pos:=_lead_point(drum,hitch,f,clampf((1.-f)/.86,0.,1.))
+	var along:=drum.direction_to(hitch)
+	draw_line(pos-along*5.,pos+along*5.,INK,5.,true)
+	draw_line(pos-along*4.,pos+along*4.,GOLD,3.1,true)
+	draw_line(pos-along*3.,pos-along,LIGHT,3.1,true)
+
 func _wreck(w: Dictionary, driver: Dictionary, time: float, contrast: bool) -> void:
 	var p := Map.actor(w).round()
 	var repair := Exchange.rebuilding(driver)
@@ -833,10 +875,7 @@ func _wreck(w: Dictionary, driver: Dictionary, time: float, contrast: bool) -> v
 		if t:
 			var drum:=_attachment(t)
 			var f:float=clampf(w.wound/app.game.reel_seconds(),0,1)
-			draw_line(drum,p,INK,4,true)
-			draw_dashed_line(drum,p,GOLD,2,6)
-			draw_circle(p.lerp(drum,f),4,LIGHT,true,-1.,true)
-			draw_arc(p,23,-PI/2,TAU*f-PI/2,32,GOLD,3,true)
+			_haul(drum,_point(w)-Map.lift(.31),f)
 	# A brass notch and number below the chassis leave its hitch clear.
 	var c:=p+Vector2(0,10)
 	if repair:Exchange.padlock(self,c-Vector2(10,1))
@@ -1306,7 +1345,35 @@ func _construction(p: Vector2, kind: String, t: float) -> void:
 		_glint(at,5.*(1.-f),LIGHT,(1.-f)*(1.-f))
 		_sparks(at,Vector2(-1.+2.*i,.58),f,GOLD,4,13.)
 
-func _pickup(p: Vector2, t: float) -> void:
+const RETURN_END:=.31
+static func _retrieve(hitch:Vector2,drum:Vector2,t:float)->Vector2:
+	return hitch.lerp(drum,smoothstep(0.,RETURN_END,t))
+
+func _pickup(fx:Dictionary,p:Vector2,t:float)->void:
+	# Manual collection, sweep crews and the yard crane never borrow an
+	# idle winch. A sale during the receipt keeps its original attachment.
+	var id:=int(fx.get("reel",-1))
+	if id>=0:
+		var crew:Dictionary=_last_reels.get(id,EMPTY)
+		if not crew:
+			var post:Dictionary=app.game.tower_at(id)
+			if post.get("type","")=="winch":
+				crew={"type":"winch","level":post.level,"branch":post.branch,"angle":post.angle,"x":post.x,"z":post.z}
+		if crew:
+			_paid_reels[id]=crew
+			if t<=RETURN_END:
+				var drum:=_attachment(crew)
+				var truss:=_retrieve(p-Map.lift(.31),drum,t)
+				draw_line(drum,truss,INK,3.,true)
+				draw_line(drum,truss,STEEL,1.25,true)
+				var axis:=p.direction_to(drum).rotated(.21*sin(t*16.))
+				if not axis.is_zero_approx():
+					draw_line(truss-axis*6.,truss+axis*6.,INK,7.,true)
+					draw_line(truss-axis*5.,truss+axis*5.,BRASS,4.5,true)
+					draw_line(truss-axis.orthogonal()*3.,truss+axis.orthogonal()*3.,STEEL,2.,true)
+			elif t<.46:
+				_sparks(_attachment(crew),Vector2.DOWN,(t-RETURN_END)/.15,BRASS,3,9)
+			return
 	_sparks(p,Vector2.UP,t,BRASS,4,14)
 
 # Reserve space for older messages, health bars and the clickable wreck.
@@ -1410,8 +1477,11 @@ func _reward(fx: Dictionary) -> void:
 			width = 76
 			tint = LIGHT
 		"salvage":
-			p.x -= 14
-			width = 48
+			# Lift quickly to clear the hitch, then hold the exact payout
+			# still long enough to read it at either simulation speed.
+			p.y+=28.*t-18.*(1.-pow(1.-minf(1.,t/.36),3.))
+			p.x-=14
+			width=48
 		"theft","crush","drop":
 			# Collecting while a hook is in flight cuts it and pays out
 			# immediately. The payment alone is the important feedback.

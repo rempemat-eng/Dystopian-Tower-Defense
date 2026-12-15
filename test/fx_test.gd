@@ -93,6 +93,7 @@ func _readability() -> void:
 
 func _test():
 	_readability()
+	await _return_line()
 	var board := Board.new()
 	root.add_child(board)
 	board.add_child(board.overlay)
@@ -208,3 +209,62 @@ func _test():
 	await process_frame
 	print("Road effects: %d checks, %d failed"%[checks,failed])
 	quit(1 if failed else 0)
+
+# Winding is a live decision. The presentation only takes possession of
+# the wire when the game has paid this exact winch.
+func _return_line():
+	var board:=Board.new()
+	root.add_child(board)
+	board.add_child(board.overlay)
+	var fx:=Fx.new()
+	board.add_child(fx)
+	var game:=board.game
+	_check(game.build(game.map.sites[2],"winch") and game.toggle_reel(2),"Active winch at the crossing")
+	var post:=game.tower_at(2)
+	var bowser:=game._make_enemy(game.convoy.h,1)
+	bowser.x=0.
+	bowser.z=-.35
+	game._kill(bowser)
+	var wreck:=game.wrecks[0]
+	for i in 64:game._reel()
+	_check(wreck.get("reeling",-1)==2 and not post.salvage,"The operator is still winding")
+	for tilt in Map.TILTS:
+		Map.pitch=tilt
+		for quality in 3:
+			fx.tier=quality
+			Map.magnification=[1.,1.65,3.][quality]
+			var drum:=Fx._attachment(post)
+			var hitch:=Map.actor(wreck)-Map.lift(.31)
+			_check(Fx._lead_point(drum,hitch,.06,1.).distance_to(drum)<drum.distance_to(hitch),"Hook casts from the post")
+			_check(Fx._lead_point(drum,hitch,.26,.5).y>Fx._lead_point(drum,hitch,.98,.5).y,"The midpoint pulls taut")
+			_check(Fx._retrieve(hitch,drum,0.)==hitch and Fx._retrieve(hitch,drum,Fx.RETURN_END).is_equal_approx(drum),"The return reaches the drum")
+			fx.queue_redraw()
+			await process_frame
+			await process_frame
+			_check(fx._lead[0].is_equal_approx(drum) and fx._lead[-1].is_equal_approx(hitch),"Both ends stay anchored")
+	Map.pitch=Map.PITCH
+	Map.magnification=1.
+	for i in 75:game._reel()
+	var paid:Dictionary=game.events.back()
+	_check(paid.get("reel",-1)==2 and game.ledger.salvage==wreck.value,"Only the completed reel pays")
+	board.effects.append(paid.duplicate())
+	var receipt:=board.effects[0]
+	receipt.age=.12
+	receipt.duration=.75
+	fx.queue_redraw()
+	await process_frame
+	await process_frame
+	_check(fx._paid_reels.has(2) and fx._rewards.size()==1,"Single transfer, single receipt")
+	game.sell(2)
+	receipt.age=.31
+	fx.queue_redraw()
+	await process_frame
+	await process_frame
+	_check(fx._paid_reels.has(2) and Fx._attachment(fx._paid_reels[2])==Fx._attachment(post),"Selling after collection preserves the receipt origin")
+	receipt.erase("reel")
+	for i in 3:
+		fx.queue_redraw()
+		await process_frame
+	_check(not fx._paid_reels and not fx._last_reels and paid.has("reel"),"A manual receipt cannot borrow an old line or alter the payment")
+	board.queue_free()
+	await process_frame
