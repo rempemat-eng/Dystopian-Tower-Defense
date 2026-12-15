@@ -25,6 +25,16 @@ func instructions(game:Game)->String:
 	var cab:Dictionary=game.rules.passenger(game)
 	if cab and cab.warning>0.:
 		return "Workshop stop. Press F now to prevent twelve plates." if game.rules.last_call!=game.wave else "Brake spent. Set a Checkweigher to Strongest to interrupt the workshop."
+	if game.rules.queued:return "Brake set. The next truck will wait in the lift. The shore road stays open."
+	if cab and game.rules.held>0.:
+		return "Truck held. An open sling takes 2 fuel instead of 4. Watch the shore road." if cab.type=="sling" else "Truck held. The shore road stays open."
+	if game.wave==1 and game.rules.last_call==1:
+		return "The brake resets next wave. Cover the bend where the two roads meet."
+	if game.wave==10 and (game.rules.canceled or game.rules.fitted):
+		for cab_ in game.enemies:
+			if cab_.type=="shop":
+				return "No new plates. Stop the workshop before it takes 15 fuel." if game.rules.canceled else "The workshop fitted 12 plates. Cover the last bend before it takes 15 fuel."
+		return "Keep the remaining loads away from the fuel tanks."
 	if game.wave>10:return "Overtime. Watch the queue on the upper deck and cover the east bend."
 	return [
 		"Stop them reaching the fuel tanks. Press F as the first truck enters the lift.",

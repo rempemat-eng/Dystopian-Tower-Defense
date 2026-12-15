@@ -2,7 +2,7 @@
 
 The tide pumps run on diesel. Keep the Haul Board out of the red tank at the east bend for ten waves. Lose the last fuel unit and the shift ends. This standalone trial leaves the campaign route and saves alone.
 
-[Full view](Dock.png) · [A carrier descending](Lift.png) · [Four orders in all difficulties](Balance.md)
+[Full view](Dock.png) · [A carrier descending](Lift.png) · [Workshop halfway down](Workshop.png) · [Four orders in all difficulties](Balance.md)
 
 ## First watch
 
@@ -19,6 +19,10 @@ From the repository root after import, run `godot -s test/frontier/dock/play.gd`
 | E · Duplicate | Earn three scrap for stopping a marked sling or collecting a marked Bowser wreck. | Goods received raises the tank ticket to ten scrap. A stolen or crushed tank pays nothing. |
 
 A regular shift awards one star each for clearing the workshop wave, keeping ten fuel and opening fourteen slings. Dry shift shuts off the Spillway and retains the lift. Overtime adds repeating five-wave books with a workshop at each inspection. Pause between waves and press **O** to stand down.
+
+## One second to read the order
+
+The [earlier frame](BeforeWarning.png) put a routine +18 receipt in the footer during the workshop stop. In the [same moment with the corrected priority](Workshop.png), the footer explains why to press F. In wave one the order now follows the call from waiting through release and directs attention back to the merge. Both frames come straight from the running game at 1920 × 1080.
 
 ## Reproduce
 
