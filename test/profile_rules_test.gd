@@ -34,13 +34,14 @@ class LocalRules extends "res://src/rules/road.gd":
 func _initialize() -> void:
 	quit(1)
 	_legacy()
+	_landing_threshold()
 	_registrations()
 	_local()
 	_exchange()
 	_repairs()
 	_challenge_checkpoints()
 	_coast_migration()
-	for file in [path, path + ".tmp"]:
+	for file in [path, path + ".tmp",path+".v9.bak"]:
 		if FileAccess.file_exists(file):
 			DirAccess.remove_absolute(file)
 	print("Profile rules: %d checks, %d failed" % [checks, failed])
@@ -319,3 +320,45 @@ func _coast_migration() -> void:
 		check(p.restore() == null and (not p.checkpoint_notice.is_empty()) == (iteration == 0), "A pre-bridge Coast board cannot resume")
 		check(not p.can_challenge(3) and not p.challenge_wins(3), "A tutorial or legacy counter grants no clear")
 		check(p.save(), "Write migrated Coast progress")
+
+func _landing_threshold():
+	var g:=Game.new()
+	g.rules.set("_prior_runout",true)
+	g._earn("bounty",2000)
+	check(g.build(Vector2(-24.5,10.75),"comb") and g.build(Vector2(-22.375,10.75),"winch"),"Both ends of the old apron were legal")
+	check(g.build(Vector2(-19.25,11),"repeater") and g.upgrade(2,1) and g.upgrade(2),"Later orders and a refitted Road comb")
+	var saved:=Profile._encode(g)
+	var board:={"version":9,"checkpoint":saved}
+	_write(board)
+	var original:=FileAccess.get_sha256(path)
+	var disk:=Profile.new(path)
+	var resumed:=disk.restore()
+	check(resumed!=null and "Glider strip" in disk.checkpoint_notice,"Move old posts with a visible notice")
+	if not resumed:return
+	var now:=Profile._encode(resumed)
+	var equal:=saved.duplicate(true)
+	for i in [1,2]:
+		var p:Dictionary=now.towers[i]
+		var site:=Vector2(p.x,p.z)
+		check(resumed.map.buildable(site) and resumed.map.distance_to_road(site)<=3.6,"Replacement stays on a legal verge")
+		equal.towers[i].x=p.x
+		equal.towers[i].z=p.z
+	equal.towers[1].angle=now.towers[1].angle
+	check(now==equal and not resumed.tower_at(2).strip.is_empty(),"Only coordinates and the Road comb bearing change")
+	check(disk.save() and FileAccess.get_sha256(path+".v9.bak")==original,"Save keeps the previous threshold ticket")
+	disk=Profile.new(path)
+	check(disk.checkpoint_notice.is_empty() and Profile._encode(disk.restore())==now,"No second move on reload")
+	check(Profile._decode(saved)==null,"Reject a current ticket on the landing")
+	var overlap:=saved.duplicate(true)
+	overlap.towers[2].x=-24.
+	check(Profile._decode(overlap,0,9)==null,"Never repair an overlap that was illegal before the resurvey")
+	# Fill both sides of the final approach, leaving the two original
+	# posts on their old plots. Never displace someone else to make room.
+	g.rules.set("_prior_runout",false)
+	for x in range(-103,-48):
+		for z in range(15,47):
+			var p:=Vector2(x,z)*.25
+			if g.map.distance_to_road(p)<=3.6:g.build(p,"repeater")
+	_write({"version":9,"checkpoint":Profile._encode(g)})
+	disk=Profile.new(path)
+	check(not disk.has_run() and "No clear verge" in disk.checkpoint_notice,"A full approach explains the obstruction")

@@ -64,7 +64,7 @@ static func near(p:Vector2,points:Array,space:float)->bool:
 		if p.distance_squared_to(Geometry2D.get_closest_point_to_segment(p,points[i-1],points[i]))<space*space:return true
 	return false
 
-static func reserve(p:Vector2, lake:Vector2)->String:
+static func reserve(p:Vector2, lake:Vector2, prior_runout:=false)->String:
 	if shore.is_empty():
 		for v:Vector2 in BANK:shore.append(v*SHORE_SCALE)
 	var rel := p-lake
@@ -73,7 +73,7 @@ static func reserve(p:Vector2, lake:Vector2)->String:
 		for i in shore.size():
 			if rel.distance_squared_to(Geometry2D.get_closest_point_to_segment(rel,shore[i-1],shore[i]))<1.21:return "Reservoir bank"
 	if absf(p.x)+absf(p.y)<4.95:return "Keep the crossing in sight"
-	if MAT.grow(.92).has_point(p):return "Glider strip"
+	if not prior_runout and MAT.grow(.92).has_point(p):return "Glider strip"
 	if near(p,WASH,1.16):return "Flash flood channel"
 	for path in TRAILS:
 		if near(p,path,1.2):return "Crew access"

@@ -2,7 +2,8 @@ extends RefCounted
 ## Build-phase saves contain decisions, counters and balances. Stats and road
 ## coordinates are re-derived from the game, never deserialized as objects.
 const Game = preload("res://src/game.gd")
-const VERSION := 9
+const VERSION := 10
+const APPROACH_VERSION := 10
 const DUTY_VERSION := 9
 # A return belongs to a cleared site. Its stars are local to that ticket.
 const RETURN_DUTY:={"coast":"fuel"}
@@ -454,11 +455,15 @@ func reload() -> bool:
 		var run: Dictionary = data.checkpoint
 		if run.has("stop"):
 			run.stop = _current_stop(run.get("stop", 0), saved_ids)
-		var game := _resume(run, int(data.version))
+		var reports:=[]
+		var game := _resume(run, int(data.version),reports)
 		if game != null:
 			checkpoint = _encode(game)
 		else:
 			checkpoint_notice = "Checkpoint damaged. Records and settings kept."
+		if reports:
+			checkpoint_notice=reports[0]
+			_legacy_version=int(data.version)
 	return true
 
 
@@ -466,13 +471,13 @@ func has_run() -> bool:
 	return not checkpoint.is_empty()
 
 
-func _resume(data: Dictionary, version: int) -> Game:
+func _resume(data: Dictionary, version: int, reports:=[]) -> Game:
 	var route: Variant = data.get("stop", 0)
 	var unlocked := _whole(route, 0, playable_count() - 1) and can_challenge(int(route))
 	if not _whole(route,0,playable_count()-1) or not eligible(int(route),data.get("loadout")):return null
-	var game:=_decode(data, total_stars(), version, unlocked)
-	if game!=null and not _van_allowed(game):return null
-	if game!=null and game.overtime and game.wave-1>overtime_best(game.stop,game.mode):
+	var game:=_decode(data, total_stars(), version, unlocked,reports)
+	if game!=null and (not _van_allowed(game) or (game.overtime and game.wave-1>overtime_best(game.stop,game.mode))):
+		reports.clear()
 		return null
 	return game
 
@@ -651,7 +656,7 @@ static func _known_leak(game: Game, name: Variant) -> bool:
 	return false
 
 
-static func _decode(data: Dictionary, stars := 0, version := VERSION, unlocked := false) -> Game:
+static func _decode(data: Dictionary, stars := 0, version := VERSION, unlocked := false, reports:=[]) -> Game:
 	if version < NEW_ROADS or version > VERSION or not data.has_all(["stop", "mode", "fitting", "challenge", "free_spill", "sweep", "rules"]):
 		return null
 	if not _whole(data.get("stop", 0), 0, playable_count() - 1) or not _whole(data.get("mode", 1), 0, Game.MODES.size() - 1):
@@ -690,6 +695,8 @@ static func _decode(data: Dictionary, stars := 0, version := VERSION, unlocked :
 	# Use the map's own restriction. A flipped flag must not relabel a run.
 	if not data.get("restriction", "") is String or data.get("restriction", "") != game.restriction:
 		return null
+	if version<APPROACH_VERSION and game.rules.has_method("restore_approach"):
+		return game.rules.restore_approach(game,data,_restore_build,reports)
 	return _restore_build(game, data)
 
 
