@@ -640,13 +640,26 @@ func _local_slot(region: Rect2) -> Rect2:
 # The gauge itself stays in native screen pixels at all elevations.
 const ROOF:={"bike":.58,"buggy":.53,"scrapper":.68,"hauler":.74,"flatbed":.72,
 	"tipper":.82,"crawler":.69,"tender":.72}
-static func _gauge_lift(e:Dictionary)->float:
+# Project the two wingtips, keel endpoints and mast of the current rig,
+# including its bank, instead of stamping the ticks through the sail.
+const SAIL:=[Vector3(.67,.84,0.),Vector3(-.27,1.18,0.),Vector3(.05,1.15,0.),
+	Vector3(-.27,.81,1.65),Vector3(-.27,.81,-1.65),
+	Vector3(-.54,.86,1.43),Vector3(-.54,.86,-1.43),
+	Vector3(-.60,.75,1.65),Vector3(-.60,.75,-1.65),
+	Vector3(-.70,.66,.53),Vector3(-.70,.66,-.53)]
+static func _gauge_lift(e:Dictionary,rig:Node3D=null)->float:
 	if e.get("burrowed",false):return 13.*Map.model_scale()
 	if e.type=="kite":
-		# The cloth extends across the lane. A wing turning toward the
-		# depot can project higher than a climbing wing seen broadside.
-		var wing:=absf(cos(e.angle))
-		return Map.glider_lift(e.get("flight",1.))+4.+Map.pixels().y*(.3+.32*wing)
+		var height:=Map.glider_height(e.get("flight",1.))
+		var pose:=Basis(Vector3.UP,-e.angle)
+		if rig:
+			height=rig.position.y-e.height-e.get("deck_rise",0.)
+			pose=rig.basis
+		var unit:=Vector3(0.,Map.lift(1.).y,-Map.pixels().y)
+		var top:=0.
+		for point:Vector3 in SAIL:
+			top=maxf(top,unit.dot(pose*point))
+		return height*unit.y+top+6.
 	if e.type=="boss":return BossSignals.clearance(e)
 	var roof:float=.93 if e.get("chute",0.)>0. else ROOF.get(e.type,.62)
 	var facing:=Vector2.from_angle(e.angle).abs()
@@ -666,7 +679,7 @@ func _health(e: Dictionary, high_contrast: bool, urgent: bool) -> void:
 	var length := 52 if boss else (18 if compact else 25)
 	var height := (5 if boss else (2 if compact else 3))+(2 if high_contrast else 0)
 	var gauge_visible := heat > 0 and (not compact or heat >= .6)
-	var lift:=_gauge_lift(e)
+	var lift:=_gauge_lift(e,app.rigs.instances.get(e.id) if e.type=="kite" else null)
 	var bar := Rect2((p-Vector2(length*.5,lift)).round(), Vector2(length,height))
 	var left := 11 if e.marked else 2
 	var above := 9 if boss else 2
@@ -1053,12 +1066,22 @@ static func _flight(p:Vector2,q:Vector2,t:float)->Vector2:
 	var rise:=minf(Map.lift(1.84).y,18.+p.distance_to(q)*.28)
 	return p.lerp(q,t)-Vector2(0,4.*t*(1.-t)*rise)
 
+# A short, broken wake traces the actual arc. Keep a moving wedge at
+# its head so pausing mid-flight cannot make a ball on a post.
+static func _wake(p:Vector2,q:Vector2,t:float,i:int)->Vector2:
+	return _flight(p,q,maxf(0.,t-.048*i))
+
 func _lob(p:Vector2,q:Vector2,t:float,a:float):
 	var head:=_flight(p,q,t)
-	var tail:=_flight(p,q,maxf(0.,t-.089))
-	draw_line(tail,head,Color(STEAM,.63),1.5,true)
-	draw_circle(head,2.6,INK,true,-1.,true)
-	draw_circle(head-Vector2(.6,.6),1.2,LIGHT,true,-1.,true)
+	var axis:=_wake(p,q,t,1).direction_to(head)
+	var prev:=head
+	for i in range(1,5):
+		var tail:=_wake(p,q,t,i)
+		if tail!=prev:
+			draw_line(prev.lerp(tail,.17),tail,Color(STEAM,.62-.12*i),2.45-.37*i,true)
+		prev=tail
+	_streak(head-axis*4.1,head+axis*2.55,1.96,INK)
+	_streak(head-axis*2.67,head+axis*1.8,.87,STEEL)
 	if t<.16:_glint(p,12.*(1.-t/.16),GOLD,a)
 	if t<.57:
 		for i in _count(4):

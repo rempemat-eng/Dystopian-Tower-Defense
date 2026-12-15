@@ -131,6 +131,57 @@ func _motion():
 		if rig.running:check(wheel.is_equal_approx(rig.running.front.transform),spec.type+" freezes at its steering angle")
 		check(at_pause!=still and at_pause==rig.head.mesh and poses.has(at_pause),spec.type+" reuses a baked pose and freezes on pause")
 
+func _flight():
+	const Fx=preload("res://src/fx.gd")
+	const Map=Rigs.Map
+	const OFF=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var time:=0.
+	for stop in 4:
+		var g:=Game.new(stop)
+		g.wave=9
+		g._next_id=1+stop%3
+		var e:=g._make_enemy(g.convoy.k,100)
+		var path:=g.map.ridge_distances
+		var ratio:=g.map.glide_ratio(g.wave)
+		var right:=0.
+		var left:=0.
+		for tier in 3:
+			rigs.sun.shadow_enabled=tier==2
+			rigs.set_quality(tier)
+			Map.pitch=Map.TILTS[tier]
+			Map.magnification=[1.,Map.PLAY_ZOOM,3.][tier]
+			rigs.set_view(Map.magnification,Vector2.ZERO)
+			for d:float in [0.,.52,2.,3.7,6.,8.,11.,14.,17.,20.,23.,26.,path.back()-1.4,path.back()]:
+				e.distance=d*ratio
+				g._position(e)
+				var before:=e.duplicate(true)
+				time+=.37
+				rigs.sync(g,time)
+				var rig:Rigs.Rig=rigs.instances[e.id]
+				right=maxf(right,rig.rotation.x)
+				left=minf(left,rig.rotation.x)
+				var slope:Vector2=rigs.sail.get_shader_parameter("slope")
+				var ray:=Rigs.CrewShadow.ray(rigs.sun)
+				var line:=slope/Vector2(1.,rigs.world.scale.z)
+				var cast:=rig.get_node("WingShadow") as MeshInstance3D
+				check(cast.visible and cast.material_override==rigs.sail and cast.cast_shadow==OFF and rig.head.cast_shadow==OFF and not rig.shade,"Only one sail shadow at any quality")
+				check(line.length()>.12 and line.length()<.38 and line.normalized().dot(ray.normalized())>.99999,"Cruise offset follows the site sun through Fit and Play")
+				check(absf(rig.rotation.x)<=.281*e.flight+.0001,"Glider levels at the strip")
+				if e.flight<.001:check(absf(rig.rotation.z)<.001,"No chassis shake on landing")
+				var gauge:=Fx._gauge_lift(e,rig)
+				var unit:=Vector3(0.,Map.lift(1.).y,-Map.pixels().y)
+				var high:=-INF
+				for point in rig.transform*rig.head.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+					high=maxf(high,unit.dot(point-Vector3(e.x,e.height+e.deck_rise,e.z)))
+				check(gauge>high+2.,"Ticks clear wing %d at %.1f m, tier %d, margin %.1f px"%[stop,d,tier,gauge-high])
+				var hold:=rig.transform
+				rigs.sync(g,time)
+				check(hold.is_equal_approx(rig.transform) and e==before,"No motion on pause or simulation changes")
+		check(right>.085 and left<-.085,"Glider banks naturally to both sides")
+	Map.pitch=Map.PITCH
+	Map.magnification=1.
+	rigs.set_view(1.,Vector2.ZERO)
+
 func _wreck():
 	var crane := Crane.new(Game.new(2).map)
 	root.add_child(crane)
@@ -171,6 +222,7 @@ func run():
 	_dispatch()
 	_motion()
 	_wreck()
+	_flight()
 	rigs.free()
 	print("Fleet: %d checks, %d failed" % [checks,failed])
 	quit(1 if failed else 0)

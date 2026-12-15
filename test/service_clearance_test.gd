@@ -199,10 +199,49 @@ func _bays(map:Map,fleet:Array):
 	check(edge>1.35 and is_finite(edge),"%s staff and shoulder gap %.3f m"%[map.title,edge])
 	print(map.title," parked clearance ",snappedf(edge,.001)," m")
 
+func _access(map:Map,points:PackedVector3Array):
+	# The service routes are open tracks. Check the actual mesh along each
+	# approach so a misplaced boom cannot silently return across its mouth.
+	for path in Service.TRAILS:
+		var clear:=true
+		var start:Vector2=path[1]
+		var end:Vector2=start.lerp(path[2],.4)
+		for point in points:
+			if point.y<.18 or point.y>.8:continue
+			var q:=Vector2(point.x,point.z)
+			if q.distance_to(Geometry2D.get_closest_point_to_segment(q,start,end))<.17:
+				clear=false
+				break
+		check(clear and not map.buildable(start),"Reserved and unobstructed service approach at "+str(start))
+
+func _sleeves(map:Map):
+	var terrain:=preload("res://src/terrain.gd").new()
+	for pair in Service.ROAD_SLEEVES:
+		var near:=[]
+		for segment in map.spans:
+			if segment[0].distance_squared_to(pair[0])<36.:near.append(segment)
+		var start:=terrain.b.verts.size()
+		terrain._road_sleeve(pair[0],pair[1])
+		var margin:=INF
+		for site:Vector2 in pair:
+			var bottom:=INF
+			var top:=-INF
+			for v:Vector3 in terrain.b.verts.slice(start):
+				var at:=Vector2(v.x,v.z)
+				if at.distance_squared_to(site)>.25:continue
+				bottom=minf(bottom,v.y)
+				top=maxf(top,v.y)
+				if v.y>0.:margin=minf(margin,_distance(at,near))
+			check(bottom<-.21 and top>.58 and not map.buildable(site),"Valve and buried take-off at "+str(site))
+		check(margin>1.45 and is_finite(margin),"Both valve collars stay off the shoulder, %.3f m"%margin)
+	terrain.free()
+
 func _corner(map:Map):
 	var field:=preload("res://src/terrain.gd").new()
 	var steel:=PassMeter.new()
 	steel.paint(field)
+	_access(map,steel.verts)
+	_sleeves(map)
 	_power(steel.wire,map)
 	_bays(map,steel.parked)
 	var stock:=0

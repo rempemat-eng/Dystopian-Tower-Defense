@@ -42,6 +42,27 @@ void vertex() {
 	grain_uv = sheet*(site ? .091 : .36);
 }
 
+// Sandstone has hard ledges and softer, recessed seams. Work in metres
+// through the rock, so a bed wraps a corner and keeps its pitch when the
+// player tilts the camera. Slope the beds enough to expose the broken ends
+// on the reverse face of the foreground ridge.
+float bedding(vec3 p, vec3 grain) {
+	vec2 bed = p.xz + vec2(.21,-.34)*p.y;
+	vec3 seam = texture(stock, bed*.048 + vec2(.37,.2), -.18).rgb-.5;
+	float dip = .044*sin(p.x*1.92+p.z*.61)+.108*sin(p.z*.87-p.x*.57);
+	float height = p.y + .195*p.z + dip + seam.g*.077 + grain.r*.019;
+	float phase = height*3.26 + .13*sin(7.3*height+1.1);
+	float edge = abs(fract(phase+.5)-.5);
+	float footprint = max(fwidth(phase),.008);
+	float bed_line = 1.-smoothstep(.017,.055+.59*footprint,edge);
+	float lip = 1.-smoothstep(.023,.075+.55*footprint,abs(fract(phase+.391)-.5));
+	float ledge = (.35+.65*smoothstep(-.18,.11,seam.r+.6*grain.b))*(1.-smoothstep(.09,.39,footprint));
+	// Cross joints peter out in the softer layers.
+	float cut = abs(sin(3.98*p.x+2.76*p.z+.65*p.y+seam.b*1.24+sin(bed.x*.814)));
+	float joint = (1.-smoothstep(.013,.078,cut))*smoothstep(-.1,.12,seam.g+grain.g);
+	return clamp(1.+dot(seam,vec3(.17,.26,.29))+ledge*(.225*lip-.405*bed_line-.41*joint),.50,1.49);
+}
+
 void fragment() {
 #ifdef INSTALL
 	// Cut only the temporary fitting pass, including directional shadows.
@@ -99,6 +120,10 @@ void fragment() {
 	// Keep route paint light enough to read on the quarry and salt.
 	float value = clamp(1.+grit*(site ? .76 : .86),.53,1.47);
 	float gloss = .13+.10*metal;
+	if (site && COLOR.a < .07) {
+		value *= bedding(local_p,patina);
+		gloss = .045;
+	}
 	float rough = .91-.19*metal+patina.g*.22;
 	if (crew) {
 		float sky = clamp((COLOR.a-.507)/.493,0.,1.);

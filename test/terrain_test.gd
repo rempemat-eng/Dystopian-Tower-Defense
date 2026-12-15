@@ -23,12 +23,18 @@ func _ridge(lime:bool):
 	# Every metre of the foreground edge should slope into actual ground.
 	var buried:={}
 	var continuous:=true
+	var bedded:=true
 	for i in edge.verts.size():
 		var point:=edge.verts[i]
+		if edge.colors[i].a!=0.:bedded=false
 		if point.z>7.25 and edge.normals[i].abs().max_axis_index()!=Vector3.AXIS_Y:
 			continuous=false
 		if point.z>7. and point.y<-.09:
 			buried[floori(point.x)]=true
+	_check(bedded,"Both faces of the ridge carry the rock finish")
+	var concrete:=Terrain.Batch.new()
+	concrete.box(Vector3.ZERO,Vector3.ONE,Color.WHITE)
+	_check(concrete.colors[0].a==1.,"The rock mask does not cover buildings")
 	_check(continuous,"No switch to vertical texture coordinates across the scree")
 	for metre in range(-9,9):
 		_check(buried.has(metre),"Foreground backslope reaches the floor at %d, lime=%s"%[metre,lime])
@@ -47,10 +53,16 @@ func _run():
 	var vertices:PackedVector3Array=data[Mesh.ARRAY_VERTEX]
 	_check(vertices.size()%3==0 and vertices.size()==data[Mesh.ARRAY_COLOR].size(),"Each triangle has vertex paint")
 	var finite := true
+	# SE D4 and E4 at Play. Reject a post or prop anywhere on these two
+	# pieces of carriageway, while allowing the tar patches and grit.
+	var clear:=true
 	for vertex in vertices:
 		if not vertex.is_finite():
 			finite=false
 			break
+		if vertex.y>.12 and ((absf(vertex.x-1.49)<.59 and absf(vertex.z)<.92) or (absf(vertex.x)<.92 and absf(vertex.z-4.5)<.73)):
+			clear=false
+	_check(clear,"No raised hardware in the eastbound or southbound lanes at the box junction")
 	_check(finite,"Baked surface has no invalid coordinates")
 	var east:Vector2=Terrain.Service.MAIN[1][-1]
 	var west:Vector2=Terrain.Service.MAIN[2][0]

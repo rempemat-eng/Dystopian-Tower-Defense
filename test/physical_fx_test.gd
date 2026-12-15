@@ -149,6 +149,14 @@ func _run():
 	var target:=Vector2(128.,136.)
 	check(Fx._flight(source,target,0.)==source and Fx._flight(source,target,1.)==target,"Lob starts at the model and ends on the plotted surface")
 	check(Fx._flight(source,target,.5).y<source.y,"Mid-flight arc clears the crew")
+	# Deadwater SE D4. The wake at the captured instant is a sequence of
+	# previous flight points. At launch, all of them clamp to the crew.
+	var t:=.15/.42
+	var wake:=Fx._wake(source,target,t,1)
+	var tail:=Fx._wake(source,target,t,4)
+	var head:=Fx._flight(source,target,t)
+	check(head.x>wake.x and wake.x>tail.x and absf((wake-head).cross(tail-head))>.5,"Curved flight wake at the box junction")
+	check(Fx._wake(source,target,.03,4)==source,"Wake never extends behind the crew at launch")
 	for zoom in [1.,1.375,1.75,3.]:
 		Map.magnification=zoom
 		var cable:=Fx.Depots.origin("winch",3,-1,0.)*Map.tower_scale()

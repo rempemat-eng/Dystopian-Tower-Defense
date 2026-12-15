@@ -110,6 +110,27 @@ func survey(t:Dictionary,safe:bool):
 	_survey.position=Vector3(t.x,.093,t.z)
 	_survey.show()
 
+var sail:=ShaderMaterial.new()
+var sail_quad:=QuadMesh.new()
+
+# A full sun cast can fall eight metres past a cruising Glider. Keep
+# the sky shadow closer to its wing, along the same site bearing, at
+# every quality. Never combine it with a second hardware silhouette.
+func _sky_light():
+	var slope:=CrewShadow.ray(sun)*Vector2(1.,world.scale.z)*.145
+	sail.set_shader_parameter("slope",slope)
+
+func _sail(rig:Rig):
+	rig.head.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var ink:=MeshInstance3D.new()
+	ink.name="WingShadow"
+	ink.mesh=sail_quad
+	ink.scale.z=rig.head.mesh.get_aabb().size.z/2.78
+	ink.extra_cull_margin=9.
+	ink.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	ink.material_override=sail
+	rig.add_child(ink)
+
 var contacts:=MultiMeshInstance3D.new()
 var _last_time := 0.0
 var _session := 0
@@ -138,7 +159,9 @@ func set_view(zoom:float,translation:Vector2,tilting:=false):
 		if ghost_type:ghost.scale=Vector3.ONE*Map.tower_scale(zoom)
 	# Expand the site in world space for Fit. The camera remains orthographic.
 	var depth:=Map.depth(zoom)
-	if world.scale.z!=depth:world.scale.z=depth
+	if world.scale.z!=depth:
+		world.scale.z=depth
+		_sky_light()
 	# The cast shadow follows the same ground transform as the baked
 	# contact mesh. Keep the physical sun position for the CPU shadow.
 	sun.look_at(Vector3(0.,0.,sun.position.z*(1.-depth)))
@@ -192,6 +215,9 @@ func _ready():
 	# world and colour grade at 1:1. No reconstruction or screen-space AA.
 	msaa_3d=Viewport.MSAA_4X
 	_setup(self,Vector2i(1280,720),Map.ORIGIN)
+	sail.shader=preload("res://src/glider_shadow.gdshader")
+	sail.render_priority=-5
+	_sky_light()
 	var shape:=_shadow_mesh()
 	contacts.multimesh=MultiMesh.new()
 	contacts.multimesh.transform_format=MultiMesh.TRANSFORM_3D
@@ -721,6 +747,7 @@ func _vehicle(e: Dictionary, time: float, dt: float) -> void:
 		rig = _attach(e.id,key)
 		rig.head = rig.find_child("Paint",true,false)
 		rig.rotation.y = -e.angle
+		if e.type=="kite":_sail(rig)
 		rig.hp = e.max_hp
 		if rig.head.get_parent() is Final.Machine:
 			rig.machine = rig.head.get_parent()
@@ -763,8 +790,15 @@ func _vehicle(e: Dictionary, time: float, dt: float) -> void:
 		h+=absf(transfer)*.24
 	if e.type == "kite":
 		var flight:float=e.get("flight",1.)
-		h=Map.glider_height(flight)+(.16*sin(time*3+e.id)-impact*.09)*flight+e.get("deck_rise",0.)
-		roll = .094*sin(time*3+e.id) - turn*1.93
+		# The lifted tip trails the banking input. Unequal thermal periods
+		# keep a formation from rocking in step. Settle level on either deck.
+		var drift:float=time*1.83+e.id*1.71
+		var breeze:float=time*2.97+e.id*.93
+		var bank:=clampf(.133*sin(drift)+.049*sin(breeze)-turn*3.,-.28,.28)
+		roll=lerpf(rig.rotation.x,bank,1.-exp(-dt*8.)) if dt>0. else rig.rotation.x
+		roll=clampf(roll,-.28*flight,.28*flight)
+		pitch=(.022*cos(drift)+.016*sin(breeze)+impact*.062)*flight
+		h=Map.glider_height(flight)+(.118*cos(drift)+.035*sin(breeze)-impact*.09)*flight+e.get("deck_rise",0.)
 	elif e.type == "crawler":
 		rig.submerged = move_toward(rig.submerged,1.0 if e.get("gallery",e.burrowed) else 0.0,dt*5.0)
 		h = lerpf(h,-.63,smoothstep(0,1,rig.submerged))
@@ -865,6 +899,7 @@ func sync(game: Game,time: float) -> void:
 			stage_camera.environment.ambient_light_color=Color("ced6df")
 			stage_camera.environment.ambient_light_energy=.45
 		sun.look_at(Vector3(0.,0.,sun.position.z*(1.-world.scale.z)))
+		_sky_light()
 		set_quality(_quality)
 	var joining:=_session != game.get_instance_id()
 	if joining:

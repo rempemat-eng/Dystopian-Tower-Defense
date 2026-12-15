@@ -395,6 +395,21 @@ func _seal(p:Vector3):
 			var bolt:Vector3 = mid+Vector3(0,.002,.142*s)
 			b.pipe(bolt,bolt+UP*.018,.014,c("8c7958"),6)
 
+# Isolation valves straddle the two buried road crossings. Each visible
+# tee turns down through a bolted collar, well back from the riding line.
+func _road_sleeve(north:Vector2,south:Vector2):
+	var bronze:=c("94673e")
+	var enamel:=c("285b56")
+	b.pipe(at(north,-.24),at(south,-.24),.104,enamel,10)
+	for foot in [at(north,0.),at(south,0.)]:
+		b.block(foot,Vector3(.621,.124,.59),.063,c("796956"))
+		b.pipe(foot-UP*.259,foot+UP*.255,.144,enamel,12)
+		b.pipe(foot+UP*.061,foot+UP*.098,.211,c("413b35"),12)
+		for j in 6:
+			var stud:Vector3=foot+UP*.098+Vector3.RIGHT.rotated(UP,TAU*j/6.)*.179
+			b.pipe(stud,stud+UP*.027,.021,bronze,6)
+		_handwheel(foot+UP*.219,.253)
+
 func _industry():
 	var teal := c("2f726b")
 	for route in Service.MAIN:
@@ -407,19 +422,18 @@ func _industry():
 				if i!=spans:end+=Vector3.RIGHT.rotated(UP,1.52)*rng.randf_range(-.04,.04)
 				_run(start,end,.104,teal)
 				start=end
-	for p in [Service.MAIN[1][0],Service.MAIN[1][-1],Service.MAIN[2][0],Service.MAIN[2][-1]]:
+	for p in [Service.MAIN[1][-1],Service.MAIN[2][0]]:
 		_seal(at(p,0.))
 	b.sleeve(at(Service.MAIN[1][-1],0.),at(Service.MAIN[2][0],0.),c("76695a"),teal)
-	# Buried sleeve under the meter platform. The vertical take-off runs
-	# down to the coast. A small branch supplies the repair shop.
-	_seal(Vector3(6.09,0,8.15))
+	for crossing in Service.ROAD_SLEEVES:
+		_road_sleeve(crossing[0],crossing[1])
+	# The southern take-off runs down to the coast. A branch supplies the shop.
 	_run(Vector3(-4.9,.225,13.27),Vector3(-4.93,.225,11.04),.094,teal)
 	_run(Vector3(-6.02,.225,13.27),Vector3(-6.09,.226,14.95),.11,teal)
 	_seal(Vector3(-6.09,0,14.95))
 	_handwheel(Vector3(-6.02,.225,13.27),.208)
-	_run(Vector3(-21.09,.225,6.67),Vector3(-21.07,.225,5.43),.11,teal)
+	_run(at(Service.DEPOT_TEE,.225),Vector3(-21.07,.225,5.43),.11,teal)
 	_run(Vector3(-21.07,.225,5.43),Vector3(-22.25,.225,5.45),.11,teal)
-	_seal(Vector3(-21.09,0,6.67))
 	# Wind pump overflows at the waterline.
 	_run(Vector3(18.41,.225,2.86),Vector3(18.41,-.071,2.86),.104,teal)
 	# Twin sand filters feed the boiler from either side of the red isolator.

@@ -18,7 +18,7 @@ const WASH := [Vector2(-24,-13.83),Vector2(-21.27,-8.74),Vector2(-18.3,-5.02),
 const TRAILS := [
 	# A staff driveway and a separate weigh office on the west approach.
 	[Vector2(-22.31,-3.),Vector2(-22.27,-4.75),Vector2(-22.72,-5.62),Vector2(-23.85,-5.72)],
-	# A locked spur between the bore and the tank filters.
+	# A service spur between the bore and the tank filters.
 	[Vector2(-12.97,-8.74),Vector2(-13.73,-6.86),Vector2(-14.86,-4.73),
 		Vector2(-14.93,-2.21),Vector2(-14.75,-.43)],
 	# Repair bay apron and access to the old kilns and mill.
@@ -32,14 +32,17 @@ const TRAILS := [
 ]
 const MAIN := [
 	# Pressure branch to ticket desk. Both ends of the buried sections
-	# have access plates. There is no line across the live road surface.
+	# have isolation valves. There is no line across the live road surface.
 	[Vector2(6.1,5.01),Vector2(6.08,8.16),Vector2(7.26,8.14)],
 	# Set both access boxes on dry banks outside the flash channel.
-	[Vector2(6.09,11.62),Vector2(6.04,13.27),Vector2(-12.03,13.27)],
-	[Vector2(-14.36,13.27),Vector2(-21.09,13.27),Vector2(-21.15,10.06)],
+	[Vector2(6.09,11.88),Vector2(6.04,13.27),Vector2(-12.03,13.27)],
+	[Vector2(-14.36,13.27),Vector2(-21.09,13.27),Vector2(-21.15,10.31)],
 	[Vector2(6.08,5.),Vector2(9.91,4.68)],
 	[Vector2(20.31,-.86),Vector2(19.83,1.63),Vector2(18.41,2.86)]
 ]
+const DEPOT_TEE:=Vector2(-21.09,6.67)
+# Matched isolation valves where the pressure main dives below each road.
+const ROAD_SLEEVES:=[[MAIN[0][1],MAIN[1][0]],[DEPOT_TEE,MAIN[2][-1]]]
 # Staff and inspection buildings. The game uses the full rectangular
 # footprints of the existing permanent works in addition to these.
 const RAILS := [
@@ -59,18 +62,6 @@ static func near(p:Vector2,points:Array,space:float)->bool:
 		if p.distance_squared_to(Geometry2D.get_closest_point_to_segment(p,points[i-1],points[i]))<space*space:return true
 	return false
 
-# Survey to the closed arm, including hinges on the edge of the track.
-static func gate_line(i:int)->Vector2:
-	var road:Array=TRAILS[i]
-	var d:Vector2=road[1].direction_to(road[2])
-	var at:Vector2=road[1] if i!=2 else road[1].lerp(road[2],.29)
-	if i==0:at.x+=.39
-	if i==1:at+=d*.18
-	if i==2:at.x-=.29
-	if i==3:at.x-=.316
-	if i==4:at+=d*.27
-	return at
-
 static func reserve(p:Vector2, lake:Vector2)->String:
 	if shore.is_empty():
 		for v:Vector2 in BANK:shore.append(v*SHORE_SCALE)
@@ -83,12 +74,9 @@ static func reserve(p:Vector2, lake:Vector2)->String:
 	if near(p,WASH,1.16):return "Flash flood channel"
 	for path in TRAILS:
 		if near(p,path,1.2):return "Crew access"
-	for i in 5:
-		var axis:Vector2=TRAILS[i][1].direction_to(TRAILS[i][2]).orthogonal()
-		var arm:=gate_line(i)
-		if p.distance_squared_to(Geometry2D.get_closest_point_to_segment(p,arm-axis*.61,arm+axis*.61))<.81*.81:return "Gate clearance"
 	for path in MAIN:
 		if near(p,path,.9):return "Keep the main clear"
+	if p.distance_squared_to(DEPOT_TEE)<.81:return "Keep the main clear"
 	for rail in RAILS:
 		if p.distance_squared_to(Geometry2D.get_closest_point_to_segment(p,rail[0],rail[1]))<.81:return "Crew fence"
 	for pad:Rect2 in HARD:
@@ -99,7 +87,7 @@ static func reserve(p:Vector2, lake:Vector2)->String:
 func paint(ground):
 	var m=ground.Map
 	for path in TRAILS:
-		_ribbon(path,.52,Color("b89671"),Color("a67c55"))
+		_ribbon(path,.58,Color("967c65"),Color("735b48"))
 	_ribbon(WASH,.57,Color("886247"),Color("6c513f"))
 	# Screened wash stones pile up along the west cut.
 	for p:Vector2 in [Vector2(-3.4,7.4),Vector2(-5.27,-5.46)]:
@@ -127,11 +115,7 @@ func paint(ground):
 		box(hut+Y*.748+Z*.463+X*(k-.5)*.517,Vector3(.459,.289,.047),PATINA)
 	beam(hut-X*.56+Y*.522+Z*.533,hut+X*.56+Y*.522+Z*.533,.149,.049,ZINC)
 	roof(hut-Z*.52+Y*1.154,Z*1.083-Y*.179,1.496,[ZINC,PATINA,CAST,RUST])
-	# Marked pedestrian access and half-open service gates.
-	for i in [0,1,2,3,4]:
-		var road:Array=TRAILS[i]
-		var d:Vector3=_p(road[1]).direction_to(_p(road[2]))
-		_gate(_p(gate_line(i)),d)
+	# Keep service paths open. Only the workshop and boiler yard need fencing.
 	for rail in RAILS:fence(_p(rail[0]),_p(rail[1]),rail[2])
 	# A parked meter van shows the width of the off-road lay-by.
 	_van(METER_BAY)
@@ -144,19 +128,6 @@ func paint(ground):
 
 static func _p(v:Vector2,y:=0.)->Vector3:
 	return Vector3(v.x,y,v.y)
-
-func _gate(at:Vector3,d:Vector3):
-	var n:=d.cross(Y)
-	for side in [-1.,1.]:
-		var foot:Vector3=at+n*.525*side
-		block(foot+Y*.038,Vector3(.201,.147,.194),.032,CAST)
-		pipe(foot-Y*.041,foot+Y*.641,.048,RUST,7)
-		pipe(foot+Y*.51,foot+Y*.619,.053,LINEN,7)
-	var pivot:=at-n*.525+Y*.439
-	for i in 7:
-		var t:=pivot+n*.14*i
-		beam(t,t+n*.144,.086,.122,RUST if i%2 else LINEN)
-	box(pivot,Vector3(.169,.208,.15),CAST)
 
 const METER_BAY:=Vector3(16.036,0,-11.982)
 func _van(at:Vector3):
@@ -293,6 +264,6 @@ func _ribbon(track:Array,w:float,base:Color,ink:Color):
 					for k in [1,3]:
 						if wear.randf()<.21:continue
 						var shift:=n*(.044*sin(.44*step+k))
-						line(prev[k]+Y*.009+shift,row[k]+Y*.009+shift,wear.randf_range(.034,.067),Color("745238"))
+						line(prev[k]+Y*.009+shift,row[k]+Y*.009+shift,wear.randf_range(.034,.067),Color("b29371"))
 			prev=row
 			step+=1

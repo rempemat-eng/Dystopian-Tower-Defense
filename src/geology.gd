@@ -28,6 +28,11 @@ static func _face(b:Batch,a:Vector3,q:Vector3,c:Vector3,ca:Color,cq:Color,cc:Col
 	b.verts.append(a)
 	b.verts.append(q)
 	b.verts.append(c)
+	# The site batch is opaque. Alpha zero tags rock for the bedding
+	# pass without changing the projections on nearby concrete or sand.
+	ca.a=0.
+	cq.a=0.
+	cc.a=0.
 	b.colors.append(ca)
 	b.colors.append(cq)
 	b.colors.append(cc)
