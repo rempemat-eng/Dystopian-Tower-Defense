@@ -94,8 +94,10 @@ void fragment() {
 		float daylight = sky*(.48+.52*sky);
 		float edge = 1.-smoothstep(.025,.36,abs(dot(NORMAL,VIEW)));
 		float up = dot(NORMAL,VIEW_MATRIX[1].xyz);
-		float bounce = (1.-smoothstep(-.62,.70,up))*(.38+.62*sky);
-		paint = mix(paint,stripe,mark*.07);
+		float bounce = (1.-smoothstep(-.75,.20,up))*(.38+.62*sky);
+		paint = mix(paint,stripe,mark*.028);
+		vec3 dust = vec3(1.,.89,.79)*dot(paint,vec3(.32,.58,.10));
+		paint = mix(paint,dust,.18);
 		int stock_id = int(finish_code.x+.5);
 		float reflected = .006;
 		if (stock_id==1) {
@@ -113,7 +115,7 @@ void fragment() {
 			rough = (steel ? .55 : .66)+patina.r*.29;
 			gloss = steel ? .41 : .27;
 			reflected = steel ? .032 : .012;
-			paint *= steel ? vec3(.88,.93,1.) : vec3(1.03,.99,.95);
+			paint *= steel ? vec3(.88,.93,1.) : vec3(1.09,1.,.96);
 		} else if (stock_id==4) {
 			value = .88+.19*grit;
 			rough=.83;
@@ -126,12 +128,15 @@ void fragment() {
 			value=1.+grit*.19;
 			gloss=.08;
 		}
-		value *= mix(.21,1.32,daylight);
+		value *= mix(.43,1.125,daylight);
 		// A small, warm return under overhangs. Leave the darkest joints
 		// closed, and keep the light on the faces that can see the sky.
 		float fill = exposure*(.09+.16*fit)*roof;
-		EMISSION = paint*(vec3(.16,.087,.044)*bounce + daylight*fill)
+		fill += (.39+.21*sky)*(1.-roof);
+		EMISSION = paint*(vec3(.30,.22,.168)*bounce + vec3(1.,.92,.82)*mix(.29,1.,sky)*fill)
 			+ vec3(.92,.94,1.)*reflected*edge*daylight;
+		EMISSION += vec3(.035,.029,.024)*(.415+.585*sky);
+		EMISSION += vec3(.106,.079,.055)*(1.-.4*daylight)*lightness;
 	}
 	ALBEDO = paint*value;
 	ROUGHNESS = clamp(rough,.41,.98);
