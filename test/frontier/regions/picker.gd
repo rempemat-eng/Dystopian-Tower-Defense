@@ -106,6 +106,10 @@ func _wharf(kit):
 	for k in range(-4,5):
 		var band:=roll+Z*k*.247
 		pipe(band-Z*.034,band+Z*.034,.182,STEEL,24)
+	# One white band at each end shows the safe winding width.
+	for s:float in S:
+		var caution:=roll+Z*.975*s
+		pipe(caution-Z*.061,caution+Z*.061,.186,Gear.DUCK,20)
 	# Feed the spare web off the reel tangent, round the drum and back
 	# under the rear crossmember. Its loop stays far below the hoist.
 	var path:=[Vector3(3.611,2.606,.806),Vector3(4.175,2.482,.806)]
@@ -176,6 +180,12 @@ func _winter(kit):
 	# The return line ends on the pump's far side, clear of the controls.
 	hose([drum+Vector3(-.396,-.041,-.313),Vector3(-.721,2.272,-.351),
 		Vector3(-.745,1.487,-.412)],.047,PK_FRAME)
+	# Both insulated couplings are captive on the warm feed.
+	for t:float in [.022,.96]:
+		var end:=feed.lerp(rise,t)
+		var along:=feed.direction_to(rise)
+		pipe(end-along*.051,end+along*.051,.083,Gear.OXBLOOD,12)
+		pipe(end-along*.015,end+along*.015,.091,STEEL,12)
 	var bag:=Vector3(3.88,2.578,-.823)
 	pipe(bag-Z*.369,bag+Z*.369,.167,Gear.BLUE,20)
 	for s:float in S:

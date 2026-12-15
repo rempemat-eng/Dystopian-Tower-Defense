@@ -10,7 +10,7 @@ func build():
 	var livery:=Gear.OXBLOOD if winter else Gear.KEEL
 	# The narrow ladder frame runs between the tyres. Separate packers
 	# raise the pump and cab floor above the swept tops of the guards.
-	chassis(-4.21,4.21,1.13,1.55)
+	chassis(-4.21,4.21,1.13,1.32)
 	for x:float in [-3.12,-1.24,1.53,3.31]:
 		_runners(kit,x,livery)
 	_front(kit,livery)
@@ -67,7 +67,7 @@ func _front(kit,c:Color):
 	box(Vector3(-3.223,1.899,.23),Vector3(1.76,.077,2.509),IRON)
 	cab(CAB,.765,BODY)
 	powerpack(MOTOR,.818)
-	nose_rail(-4.304,1.08,1.599)
+	_apron()
 	for s:float in S:
 		var z:=s*1.165
 		lamp(Vector3(-4.339,1.345,z),.169)
@@ -183,3 +183,36 @@ func _lagged():
 		for v:float in S:
 			var screw:=plate+Vector3(.416*s,.285*v,0.)
 			pipe(screw-Z*.09,screw+Z*.034,.024,STEEL,6)
+
+# Narrow braces attach to the frame webs, inside the steered tyre.
+# The wharf collects a rubber fender. Up north a split plough lip
+# and two pale sight stakes mark its edges in the snow.
+func _apron():
+	var nose:=Vector3(-4.304,1.08,0.)
+	box(nose,Vector3(.213,.242,3.198),IRON)
+	for h:float in [-.13,.13]:box(nose+Y*h,Vector3(.291,.047,3.198),STEEL)
+	for s:float in S:
+		var d:=Z*s
+		var pin:=nose+d*.479
+		beam(pin+X*.46,pin-Y*.479,.129,.122,IRON)
+		box(pin-Y*.284,Vector3(.162,.493,.144),STEEL)
+		var edge:=nose-Y*.36-X*.091+d*.751
+		box(edge,Vector3(.122,.473,1.487),RED,.029)
+		box(edge-Y*.212-X*.038,Vector3(.149,.083,1.494),STEEL)
+		for dz:float in [-.604,0.,.604]:
+			pipe(edge+Z*dz,edge+Z*dz-X*.083,.052,IRON,6)
+		if winter:
+			var peg:=nose+d*1.556
+			pipe(peg-Y*.111,peg+Y*.95,.028,IRON,8)
+			pipe(peg+Y*.517,peg+Y*.873,.036,Gear.DUCK,9)
+			pipe(peg+Y*.742,peg+Y*.844,.037,Gear.OXBLOOD,9)
+			beam(peg+Y*.305,peg-Z*s*.239,.038,.038,STEEL)
+		else:
+			var belt:=nose-X*.092+d*1.138
+			pipe(belt-d*.266,belt+d*.266,.095,Gear.TAR,16)
+			for v:float in S:
+				var eye:=belt+d*.156*v
+				pipe(eye-Z*.031,eye+Z*.031,.102,Gear.OILSKIN,16)
+		for j in 3:
+			var q:=edge-X*.066+d*(.159+j*.15)
+			beam(q-Y*.147,q+Y*.155+d*.113,.017,.077,ASH)

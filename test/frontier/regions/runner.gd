@@ -40,6 +40,12 @@ func _rack(kit):
 			beam(loop+X*v*r,bottom,.034,.014,TYRE)
 			beam(bottom,bottom-Y*.068,.037,.021,STEEL)
 			kit.fairlead(bottom+X*v*.006,X*v,.016)
+		# A clipped zinc seal on the end of the tube. The two winter
+		# straps keep mitts clear. The yellow seal floats if dropped.
+		var lock:=cap+d*.044+Y*.059
+		var rim:=lock+X*.073-Y*.028
+		pipe(lock,rim,.013,STEEL,8)
+		pipe(rim,rim-Y*.084,.019,Gear.OXBLOOD if winter else Gear.OILSKIN,9)
 	# The little docket goes on the front of the roll where it can be read.
 	box(c-X*r+Y*.009,Vector3(.018,.103,.201),Gear.DUCK,.007)
 	for i in 3:
