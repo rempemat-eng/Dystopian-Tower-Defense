@@ -74,3 +74,11 @@ The Crew van strip opens Pause like the P key. It used to accept clicks through 
 ### Timing
 
 A purchase now settles the counter immediately, including halfway through an incoming credit. Income still ticks up. A lost unit of water leaves a short half-height impression on the empty part of the gauge. Deliberate water expenditure leaves no such mark. Build, upgrade, sale, salvage, theft, crush, drop and leak messages have 750 ms of presentation time at either speed. Combat traces remain tied to simulation time. Upgrade and repair no longer play a button click over the dedicated mechanical cue.
+
+## Snags at the lower camera
+
+Both sides of each comparison use the revised pitch. The first set exposed problems invisible or less obvious at the steeper angle.
+
+| Site | First capture | Correction | Look here |
+|---|---|---|---|
+| Pass | [Fit](PassFit.png) | [Fit](fixes/PassFit.png) | The cliff on the bottom edge now folds back to the ground. Covers show where the main passes under the wash. |
