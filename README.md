@@ -2,11 +2,11 @@
 
 ### Mac test in three steps
 
-1. Download **Dustline-1.4.2-macOS.zip** from the handoff, or use **Dustline-1.4-benchmark-macOS.zip** for the previous comparison build. Double-click the ZIP in Finder and move **Dustline.app** to Applications. Keep the two versions in separate folders.
-2. Right-click **Dustline.app**, choose **Open**, then **Open** again if offered. This test build is signed locally, without an Apple developer certificate or notarization. If macOS blocks it, send the exact message.
-3. On the title screen choose **Benchmark / 3 min**. Keep the game in front at the same window size. After all three runs choose **Copy report** and paste it back with the Mac model and display scaling.
+1. Download **Dustline-1.4.3-macOS.zip**, double-click it in Finder and move **Dustline.app** to Applications.
+2. Right-click **Dustline.app**, choose **Open**, then **Open** again if offered. The app is signed locally, without an Apple developer certificate or notarization. If macOS blocks it, please report the message.
+3. Click **Benchmark / 3 min** on the title screen. Keep the game in front at one window size. When it finishes, use **Copy report** and paste it back with the Mac model and display scaling.
 
-Each preset runs the same busy minute at Low Tide Works. Loading and warm-up take extra time. **Show file** reveals `Dustline-benchmark.txt` in `~/Library/Application Support/Godot/app_userdata/Dustline/`. The test leaves your shift, settings and records alone. The Regional Line app includes all eight stops. The older benchmark build remains a four-stop control.
+The test runs a fixed 7.5-second stretch of wave ten at Play on each of eight stops, first on Low, then Medium, then High. Scene loading and twelve warm-up frames per stop add time. **Show file** reveals `Dustline-benchmark.txt` in `~/Library/Application Support/Godot/app_userdata/Dustline/`. The report includes 24 rows with average and worst frame times, 1% low FPS and render counters. It does not write to campaign saves.
 
 [Crew cycles and Play clips](review/anim/) · [All vehicles and crews](review/roster/) · [Campaign guide and review](review/progression/) · [Regional vehicles](review/inland/kit.md) · [Dispatch and depot sounds](review/inland/feel/)
 

@@ -46,3 +46,19 @@ static func run(port,observer,wave:int,at:int)->bool:
 		elapsed*.001/count,intervals[ceili(.95*count)-1]*.001,intervals[-1]*.001])
 	await port.shot("Medium.png")
 	return true
+
+static func stats(port,observer,wave:int,at:int)->bool:
+	if not observer.drive(port.g,-mini(at,1050),wave,port):return false
+	print("LIVE ",JSON.stringify(observer.best))
+	port.goto(Vector2.ZERO,1.65)
+	port.rigs.render_target_update_mode=SubViewport.UPDATE_ALWAYS
+	for tier in [2,1]:
+		if tier==1:
+			port.key(KEY_G)
+			port.key(KEY_G)
+		if port.preset!=tier or port.rigs._quality!=tier or port.rigs.size!=port.HD:return false
+		port.tick(0.)
+		for i in 4:await RenderingServer.frame_post_draw
+		preload("res://src/render_stats.gd").census(port.rigs,port.g,tier)
+		if tier==2:await port.shot("Play.png")
+	return true

@@ -26,6 +26,11 @@ static func capture(y):
 			var ok:bool=await preload("res://test/frontier/line/motion.gd").write(y,y.folder,true)
 			y.quit(int(not ok))
 			return
+		if "--stats" in grid:
+			var done:bool=await preload("res://test/frontier/measure.gd").stats(y,proof,int(grid[3]),int(grid[4]))
+			if not done:push_error("Incomplete stats sample")
+			y.quit(int(not done))
+			return
 		if "--medium" in grid:
 			var complete:bool=await preload("res://test/frontier/measure.gd").run(y,proof,int(grid[3]),int(grid[4]))
 			if not complete:push_error("Incomplete Medium sample")

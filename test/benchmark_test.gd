@@ -17,10 +17,15 @@ func check(ok:bool,description:String):
 		push_error(description)
 
 func measure():
+	var distribution:=Watch.Meter.new(0)
+	for i in 101:distribution.sample(distribution.previous+(30000 if i==0 else 10000))
+	var tail:=distribution.entry()
+	check(is_equal_approx(tail.low,50.) and is_equal_approx(tail.slow_ms,20.),"Mean of two slowest frames for 101 samples")
 	var m:=Watch.Meter.new(12_000)
 	check(not m.sample(12_000) and m.count==0,"No zero-length interval")
 	for t in [22_000,38_000,60_000,72_000]:m.sample(t)
 	var e:=m.entry()
+	check(is_equal_approx(e.low,1000./22.),"One worst interval for samples below 100")
 	check(e.frames==4 and is_equal_approx(e.average,15.) and e.worst==22.,"Arithmetic interval mean and actual maximum")
 	check(is_equal_approx(e.fps,4./.06),"Throughput is total frames divided by elapsed time")
 	check(not m.sample(60_011_999),"Do not round 59.999999 seconds up")
@@ -81,16 +86,20 @@ func run():
 	check(b.profile.path=="" and b.profile!=title.profile,"No checkpoint target")
 	check(Map.pitch==Map.PITCH and Map.magnification==1.,"Fixed Standard Fit")
 	var first:=[]
-	for tier in 3:
+	for n in 24:
+		var tier:=floori(n/8.)
+		var site:=n%8
 		b._process(.1)
 		var g=b.game
+		print("Entering ",n," ",g.map.id," vehicles ",g.enemies.size()," posts ",g.towers.size())
 		check(b.stage==b.Stage.WARM and not b.meter,"Construction and lead-in do not count")
-		check(g.map.id=="coast" and g.wave==10 and g.phase=="wave" and g.towers.size()==7,"Real Works wave and all posts")
-		for post in g.towers:check(post.level==3,"Crew reached a capstone")
-		check(g.enemies.size()>=10,"Already busy at first measured frame")
+		if b.stage!=b.Stage.WARM:break
+		check(g.map.id==Watch.Book.IDS[site] and g.wave==10 and g.phase=="wave" and g.towers.size()>=4,"Real final shift with a full defence")
+		check(is_equal_approx(Map.magnification,1.65),"Play framing")
+		check(g.enemies.size()>=6,"Already busy at first measured frame")
 		var fleet=[g.water,g.scrap,g._cursor,hash(g.enemies.map(func(c):return [c.id,c.type,c.distance]))]
-		if tier==0:first=fleet
-		check(fleet==first,"Same convoy and locations at each start")
+		if tier==0:first.append(fleet)
+		check(fleet==first[site],"Same convoy and locations at each start")
 		check(b.quality.tier==tier and not b.quality.automatic and b.rigs._quality==tier,"Pinned preset")
 		check(b.rigs.sun.shadow_enabled==(tier==2),"High includes cast shadows")
 		for i in b.WARM_FRAMES:b._process(.1)
@@ -98,16 +107,15 @@ func run():
 		var start:int=b.meter.start
 		b._sample(start+10_000)
 		b._sample(start+600_000)
-		check(is_equal_approx(b.clock,b.LEAD_IN+.6) and b.meter.count==2,"A slow frame advances its full wall time")
+		check(is_equal_approx(b.clock,b.LEAD_IN[site]+.6) and b.meter.count==2,"A slow frame advances its full wall time")
 		check(b.meter.entry().worst==590.,"Worst frame is not simulation-clamped")
-		if tier<2:
-			b._sample(start+60_010_000)
-			check(b.stage==b.Stage.LOAD and b.readings.size()==tier+1,"Automatic transition")
-			check(g.phase=="wave" and g.enemies.size()>20,"Busy until the last sample")
+		if n<23:
+			b._sample(start+Watch.SLICE+1000)
+			check(b.stage==b.Stage.LOAD and b.samples.size()==n+1,"Automatic transition")
+			check(g.phase=="wave" and g.enemies.size()>=4,"Traffic until the last sample")
 		else:
-			b.readings.append(b.meter.entry())
 			var report:String=b.report()
-			for term in ["Low ","Medium ","High ","average","worst","FPS","Compatibility" if DisplayServer.get_name()!="headless" else "window","world"]:
+			for term in ["Low ","Medium ","High ","average","worst","1% low FPS","Compatibility" if DisplayServer.get_name()!="headless" else "window","world"]+Watch.Book.NAMES:
 				check(term in report,"Report includes "+term)
 			b._notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
 			check(b.stage==b.Stage.ERROR and not b.saved,"Interrupted tests never publish a partial file")

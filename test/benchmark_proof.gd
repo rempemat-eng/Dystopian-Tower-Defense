@@ -50,7 +50,7 @@ func run():
 			await shot(b.quality.NAMES[last]+".png")
 	for i in 4:await process_frame
 	await shot("Results.png")
-	if b.stage!=b.Stage.DONE or b.readings.size()!=3 or not b.saved or FileAccess.get_file_as_string(b.FILE)!=b.paper:
+	if b.stage!=b.Stage.DONE or b.readings.size()!=3 or b.samples.size()!=24 or "1% low FPS" not in b.paper or not b.saved or FileAccess.get_file_as_string(b.FILE)!=b.paper:
 		push_error("No complete report. "+b.status)
 		quit(1)
 		return
