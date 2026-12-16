@@ -43,15 +43,13 @@ class Lane extends "res://src/fx.gd":
 				"radius":site.length(),"hands":app.targets.size(),"seat":k}
 			if job=="mortar":
 				if local>=duration and local<duration+.38:_shock(Map.screen(site),(local-duration)/.38,post.radius,0.)
-			if job=="winch" and post.get("latch",-1)>=0:
-				var contact:=Map.screen(site)-Map.lift(.3)
-				_haul(_attachment(post),contact,clampf(local/.26,0.,1.))
-				continue
 			if app.western or job in ["blade","nest"]:
 				if local<duration:_shot(event,Map.ORIGIN,local/duration)
 			else:_work(event,local/.75)
 
 class Stand extends R.Plate:
+	const Rope=preload("res://src/haul_lines.gd")
+	var harness:Rope
 	var game:=R.Game.new()
 	var key:String
 	var body:Node3D
@@ -212,6 +210,13 @@ class Stand extends R.Plate:
 			var mate:=body.get_node_or_null("Fittings")
 			if mate:mate.rotation.z-=rate*(now-last)*.646
 			t.latch=1 if active and u<.64 else -1
+			if not harness:
+				harness=Rope.new()
+				mount.add_child(harness)
+			harness.begin(1)
+			if t.latch>=0:
+				harness.pay(Rope.exit_at(t,false),targets[0].position+Vector3.UP*.3,smoothstep(0.,.072,age),u*2.)
+			harness.end()
 		elif key=="comb":
 			var out:=1.-Stroke.window(age,0.,.24,period,period+.24)
 			pitch.rotation.z=Stroke.comb(out,since)

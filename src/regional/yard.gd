@@ -22,6 +22,10 @@ class Stage extends "res://src/line_rigs.gd":
 	var climate:=""
 	var travellers=preload("res://src/regional/line/posts.gd").new()
 	var commissioned:=false
+	func travelling_eye(id:int)->Vector3:
+		if not travellers.live.has(id):return Vector3.INF
+		return travellers.live[id].socket(preload("res://src/regional/canal/sockets.gd").HEAD)
+
 	func sync(game:Game,time:float):
 		super.sync(game,time)
 		commissioned=game.postings!=null

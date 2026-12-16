@@ -41,7 +41,6 @@ var _receipts: Array[Dictionary] = []
 # through a sale or refit. Only mounts with a live receipt survive a frame.
 var _paid_reels:={}
 var _last_reels:={}
-var _lead:=PackedVector2Array()
 var _wet_marks := PackedVector3Array()
 var _last_spill: Dictionary = {}
 var _quad := PackedVector2Array([Vector2.ZERO,Vector2.ZERO,Vector2.ZERO,Vector2.ZERO])
@@ -50,7 +49,6 @@ const Chips=preload("res://src/road_debris.gd")
 var _edge:=Edge.new(4)
 var _nut_edge:=Edge.new(6)
 var _hex := PackedVector2Array()
-var _line := PackedVector2Array()
 var _jet := PackedVector2Array()
 
 const EMPTY := {}
@@ -98,8 +96,6 @@ var flights := Node2D.new()
 
 func _ready() -> void:
 	_hex.resize(6)
-	_lead.resize(13)
-	_line.resize(3)
 	_jet.resize(3)
 	add_child(flights)
 	flights.z_index = 1
@@ -341,16 +337,14 @@ func _draw() -> void:
 			"crush","plate": _breakup(p,t,fx.kind=="plate",Chips.seed_for(fx.x,fx.z))
 			"shunt","rush","jam": _skid(p,t,fx.kind == "rush")
 
-	# Lay the sight line, live cables and ram direction above weapon trails.
+	# Physical lines live in the 3D world. Reserve space for the actual hulls.
 	# Reserve decisions before any routine stat bars or income captions.
-	_live_tethers(game)
 	for e in game.enemies:
 		if _heat(e) >= 1.: _vent(e)
 	for w in game.wrecks:
 		if _drivers.has(w.owner):
 			var driver: Dictionary = _drivers[w.owner]
 			if Exchange.rebuilding(driver): Exchange.weld(self,w,driver)
-			else: _cable(w,driver,time)
 		occupied.append(Rect2(_point(w).round()-Vector2(21,13),Vector2(42,30)))
 	for e in game.enemies:
 		if e.type != "boss": continue
@@ -829,16 +823,6 @@ static func _hook_progress(w: Dictionary, picker: Dictionary) -> float:
 		return 0.0
 	return 1.0 if w.hooked else clampf(picker.hook_time / picker.get("hook_seconds",Game.HOOK_SECONDS),0,1)
 
-static func _cable_path(a: Vector2, b: Vector2, progress: float) -> PackedVector2Array:
-	var points := PackedVector2Array()
-	var extension := smoothstep(0.,.36,progress)
-	var slack := lerpf(12.,1.,smoothstep(.36,1.,progress))
-	for i in 13:
-		var f := i/12.
-		points.append(a.lerp(b,extension*f)+Vector2(0,4*slack*f*(1-f)*extension))
-	return points
-
-# A rehearsal, legacy board or trial can be drawing without campaign stock.
 func _vehicle_socket(driver:Dictionary,key:String)->Vector2:
 	var rigs=app.get("rigs") if app else null
 	if rigs and rigs.has_method("vehicle_socket"):
@@ -849,26 +833,6 @@ func _picker_eye(picker:Dictionary)->Vector2:
 	var eye:=_vehicle_socket(picker,"scrapper")
 	return eye if eye.is_finite() else Map.actor(picker)-Map.lift(.5*Map.vehicle_height())
 
-func _cable(w: Dictionary, picker: Dictionary, time: float) -> void:
-	var cab := _picker_eye(picker)
-	var hitch := Map.actor(w)-Map.lift(.42)
-	var f := _hook_progress(w,picker)
-	var path := _cable_path(cab,hitch,f)
-	if cab.distance_squared_to(path[-1]) < 2:
-		return
-	draw_polyline(path,INK,3.5,true)
-	draw_polyline(path,EMBER if w.hooked else GOLD,1.5,true)
-	for i in range(1,12,3):
-		draw_line(path[i],path[i+1],LIGHT,2,true)
-	draw_circle(cab,5,INK,true,-1.,true)
-	draw_circle(cab,3,EMBER,true,-1.,true)
-	var tip := path[-1]
-	draw_arc(tip,5,0,PI*1.53,10,INK,6,true)
-	draw_arc(tip,5,0,PI*1.53,10,LIGHT,3,true)
-	if f < 1:
-		var pulse := fmod(time*2.8,1.)
-		draw_circle(tip,6+9*pulse,Color(GOLD,1-pulse),false,2,true)
-
 func _snap(p: Vector2, t: float) -> void:
 	for side in [-1,1]:
 		var tip := p+Vector2(side*24*t,-12-16*sin(t*PI))
@@ -877,53 +841,11 @@ func _snap(p: Vector2, t: float) -> void:
 		draw_line(tip,end,Color(GOLD,1-t),2,true)
 		_sparks(tip,Vector2(side,-1),t,GOLD,4,18)
 
-# The wire leaves the real fairlead. First throw, tension, then the painted
-# sleeve runs back with the line. The wreck is usable until the final tick.
-static func _lead_point(drum:Vector2,hitch:Vector2,f:float,station:float)->Vector2:
-	var reach:=smoothstep(0.,.14,f)
-	var bow:=minf(Map.lift(.32).y,drum.distance_to(hitch)*.16)
-	var sag:=bow*reach*(1.-smoothstep(.14,.71,f))
-	return drum.lerp(hitch,reach*station)+Vector2(0,4.*sag*station*(1.-station))
-
-func _haul(drum:Vector2,hitch:Vector2,f:float):
-	if drum.distance_squared_to(hitch)<4. or f<.006:return
-	for j in _lead.size():_lead[j]=_lead_point(drum,hitch,f,j/12.)
-	draw_polyline(_lead,INK,3.1,true)
-	draw_polyline(_lead,STEEL,1.15,true)
-	var axis:=_lead[11].direction_to(_lead[12])
-	# A shackle pin on the load. Its yellow ferrule travels toward the drum.
-	var pin:=_lead[-1]
-	draw_line(pin-axis.orthogonal()*3.,pin+axis.orthogonal()*3.,INK,4.,true)
-	draw_line(pin-axis.orthogonal()*2.5,pin+axis.orthogonal()*2.5,GOLD,1.8,true)
-	if f<.14:return
-	var pos:=_lead_point(drum,hitch,f,clampf((1.-f)/.86,0.,1.))
-	var along:=drum.direction_to(hitch)
-	draw_line(pos-along*5.,pos+along*5.,INK,5.,true)
-	draw_line(pos-along*4.,pos+along*4.,GOLD,3.1,true)
-	draw_line(pos-along*3.,pos-along,LIGHT,3.1,true)
-
-func _live_tethers(game:Game):
-	for tower in game.towers:
-		if tower.get("latch",-1)>=0:
-			for cab in game.enemies:
-				if tower.latch==cab.id:
-					_tether(tower,cab)
-					break
-
-func _reel_line(w:Dictionary):
-	if w.get("reeling",-1)>=0:
-		var t:Dictionary=app.game.tower_at(w.reeling)
-		if t:
-			var drum:=_attachment(t)
-			var f:float=clampf(w.wound/app.game.reel_seconds(),0,1)
-			_haul(drum,_point(w)-Map.lift(.31),f)
-
 func _wreck(w: Dictionary, driver: Dictionary, time: float, contrast: bool, pointed: bool) -> void:
 	var p := Map.actor(w).round()
 	var repair := Exchange.rebuilding(driver)
 	var hover:=not repair and pointed
 	var tint := (Color.WHITE if contrast else EMBER) if w.hooked else GOLD
-	_reel_line(w)
 	# A brass notch and number below the chassis leave its hitch clear.
 	var c:=p+Vector2(0,10)
 	if repair:Exchange.padlock(self,c-Vector2(10,1))
@@ -1125,14 +1047,6 @@ static func fairlead(t:Dictionary,e:Dictionary)->Vector2:
 	var along:=maxf(absf(local.x)/maxf(.01,half_length),absf(local.y)/maxf(.01,half_width))
 	return center+(local/maxf(along,1.)).rotated(e.angle)
 
-func _tether(t:Dictionary,e:Dictionary):
-	var drum:=_attachment(t)
-	var hitch:=Map.screen(fairlead(t,e))-Map.lift(e.get("height",0.))-Vector2(0,_cab_lift())
-	var a:=clampf(t.line_time*10.,.4,.9)
-	draw_line(drum,hitch,Color(INK,a),2.8,true)
-	draw_line(drum,hitch,Color(STEEL,a),1.,true)
-	_nut(hitch,2.8,GOLD)
-
 func _embers(e:Dictionary,time:float):
 	var p:=_point(e)-Vector2(0,_cab_lift())
 	var age:=fposmod(time*3.+e.id*.38,1.)
@@ -1245,20 +1159,6 @@ func _burst(p:Vector2,q:Vector2,t:float,a:float,width:float,kind:String,jump:boo
 			_puff(at,3.+5.*t,Color(INK if i%2 else ASH,.88*a))
 	_sparks(q,Vector2.UP,t,BRASS,6,27.*width)
 
-func _line_pull(p: Vector2, q: Vector2, t: float, visible: float, width: float) -> void:
-	var slack := 7.*(1.-smoothstep(0.,.55,t))
-	var hook := q.lerp(p,smoothstep(.61,1.,t))
-	var eye := p.lerp(hook,.5)+Vector2.DOWN*slack
-	_line[0] = p
-	_line[1] = eye
-	_line[2] = hook
-	draw_polyline(_line,Color(INK,visible),maxf(2.5,4.*width),true)
-	draw_polyline(_line,Color(STEEL,visible),1.,true)
-	var normal := eye.direction_to(hook).orthogonal()
-	draw_line(hook-normal*4,hook+normal*4,Color(INK,visible),5.,true)
-	draw_line(hook-normal*3,hook+normal*3,Color(GOLD,visible),3.,true)
-	_sparks(q,p.direction_to(q),t,GOLD,ceili(3*width),21*width)
-
 # Plant work has no ballistic trace. Show the material disturbed at
 # contact, including steam on a covered cab and grit at road level.
 func _work(fx:Dictionary,t:float):
@@ -1275,10 +1175,10 @@ func _work(fx:Dictionary,t:float):
 	at.y-=_impact_lift(fx)
 	if kind=="condenser":
 		var from:=Map.screen(Vector2(fx.x,fx.z+.68))-Map.lift(1.295)
-		for i in _count(9):
-			var progress:=clampf(u*1.48-.057*i,0.,1.)
+		for i in _count(12):
+			var progress:=clampf(u*1.73-.055*i,0.,1.)
 			var curl:=Vector2(1.7*sin(3.1*i),-6.-i*.56)*sin(PI*progress)
-			_puff(from.lerp(at,progress)+curl,1.35+progress*4.,Color("c6e0ec",.53*(1.-u)))
+			_puff(from.lerp(at,progress)+curl,2.7+progress*4.3,Color("d0e4ed",.7*(1.-u)))
 		return
 	if kind=="bell":
 		if u<.53:_glint(at,4.*(1.-u/.53),Color("b9d9ea"),1.-u/.53)
@@ -1336,11 +1236,7 @@ func _shot(fx: Dictionary, p: Vector2, t: float) -> void:
 	match fx.type:
 		"watch": _spot(p,q,t,a,width)
 		"winch":
-			var rig:Dictionary=app.game.tower_at(fx.get("tower_id",-1))
-			if rig.get("latch",-1)>=0:
-				# The persistent tether follows the moving cab. Avoid double ink.
-				_sparks(q,p.direction_to(q),t,GOLD,ceili(3*width),21*width)
-			else: _line_pull(p,q,t,a,width)
+			_sparks(q,p.direction_to(q),t,GOLD,ceili(3*width),21*width)
 		"mortar": _lob(p,q+Vector2(0,_cab_lift()),t,a)
 		"repeater","nest": _tracer(p,q,t,a,width)
 		"blade": _sparks(q,p.direction_to(q),t,GOLD,ceili(8*width),38*width)
@@ -1464,9 +1360,6 @@ func _construction(p: Vector2, kind: String, t: float) -> void:
 		_sparks(at,Vector2(-1.+2.*i,.58),f,GOLD,4,13.)
 
 const RETURN_END:=.31
-static func _retrieve(hitch:Vector2,drum:Vector2,t:float)->Vector2:
-	return hitch.lerp(drum,smoothstep(0.,RETURN_END,t))
-
 func _pickup(fx:Dictionary,p:Vector2,t:float)->void:
 	# Manual collection, sweep crews and the yard crane never borrow an
 	# idle winch. A sale during the receipt keeps its original attachment.
@@ -1479,17 +1372,7 @@ func _pickup(fx:Dictionary,p:Vector2,t:float)->void:
 				crew={"type":"winch","level":post.level,"branch":post.branch,"angle":post.angle,"x":post.x,"z":post.z}
 		if crew:
 			_paid_reels[id]=crew
-			if t<=RETURN_END:
-				var drum:=_attachment(crew)
-				var truss:=_retrieve(p-Map.lift(.31),drum,t)
-				draw_line(drum,truss,INK,3.,true)
-				draw_line(drum,truss,STEEL,1.25,true)
-				var axis:=p.direction_to(drum).rotated(.21*sin(t*16.))
-				if not axis.is_zero_approx():
-					draw_line(truss-axis*6.,truss+axis*6.,INK,7.,true)
-					draw_line(truss-axis*5.,truss+axis*5.,BRASS,4.5,true)
-					draw_line(truss-axis.orthogonal()*3.,truss+axis.orthogonal()*3.,STEEL,2.,true)
-			elif t<.46:
+			if RETURN_END<t and t<.46:
 				_sparks(_attachment(crew),Vector2.DOWN,(t-RETURN_END)/.15,BRASS,3,9)
 			return
 	_sparks(p,Vector2.UP,t,BRASS,4,14)

@@ -37,8 +37,3 @@ func _draw():
 			"build","upgrade","sell":_construction(p,fx.kind,t)
 			"drop":_snap(p,t)
 			"spill":_splash(p,t,_wash_radius(g.spill))
-	# Live attachments outlast the impact event. Keep them in Clear views.
-	_live_tethers(g)
-	for w in g.wrecks:
-		_reel_line(w)
-		if _drivers.has(w.owner):_cable(w,_drivers[w.owner],app.elapsed)

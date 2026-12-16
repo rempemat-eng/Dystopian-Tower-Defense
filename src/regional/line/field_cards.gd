@@ -38,7 +38,7 @@ const CARDS:={
 	"t:repeater":["Ratchet","A salvaged gate sensor follows one cab at a time.","Runners on the shoulder and Gliders over the road.","Give the crew a long view. Switching targets slows its fire."],
 	"t:comb":["Road comb","A passing axle trips the strip. The reel pulls it back to reset.","The front cab in a fast convoy. Slow it to hold up the rest.","Choose a bend already covered by another post. The strip needs a gap after three hits."],
 	"t:mortar":["Stovepipe","Quarry crews plot one blast across a patch of road. It takes time to land.","Packed vehicles in a slow queue.","Leave at least 1.65 m to the target. Cover halves the blast radius."],
-	"t:winch":["Tow hook","Recovery fitters use the same cable to hold a moving truck or pull in a wreck.","Bowsers on the move and Pickers closing on your scrap.","Switch on the reel for salvage. The crew stops firing while it pulls."],
+	"t:winch":["Tow hook","Recovery fitters use the same cable to hold a moving truck or pull in a wreck.","Bowsers on the move and Pickers closing on your scrap.","The reel stops the crew holding a truck. Right of way adds a second drum."],
 	"t:sight":["Long sight","Surveyors track a heavy cab along a clear stretch of road.","Bowsers that stay in view for at least three hits.","A switch costs focus. Gliders pass above its reach."],
 	"t:pitch":["Pitch pot","Kiln hands sweep the verge with a burner. The flame reaches a short stretch of lane.","Riders packed into a turn.","Collect loose scrap first. A scorched wreck loses a quarter of its value."],
 	"t:flak":["Cloudburst","Paired listening cups follow aircraft over the road and beyond it.","Gliders and Patch balloons.","Place under the flight line. The crew ignores road traffic until Low pass."],

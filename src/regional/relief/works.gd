@@ -67,11 +67,7 @@ func post_model(job:String)->Node3D:
 	return model(job)
 
 func post_yaw(map,foot:Vector2)->float:
-	var near:=Vector2.INF
-	for road in [map.road,map.lower]:
-		for v in road:
-			if foot.distance_squared_to(v)<foot.distance_squared_to(near):near=v
-	return -foot.angle_to_point(near)
+	return preload("res://src/haul_lines.gd")._port_yaw(map,foot)
 
 func model(job:String,level:=1,branch:=-1)->Node3D:
 	var body:=Node3D.new()

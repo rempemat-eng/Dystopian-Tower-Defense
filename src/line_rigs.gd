@@ -54,14 +54,13 @@ func _obtain(id:int,key:String,serial:int)->Delivery:
 
 # Resolve at draw time. Tilt and pan can change after sync, even on pause.
 # Project in map space so the Fit depth correction is applied exactly once.
-func vehicle_socket(id:int,key:String)->Vector2:
+func socket_world(id:int,key:String)->Vector3:
 	var rig:Rig=instances.get(id)
 	var van:Trial.Drive
 	if rig is Delivery and rig.van.key==key:van=rig.van
 	elif rig and rig.trial and rig.trial.job==key:van=rig.trial
-	if not van or not van.socket_part:return Vector2.INF
-	var p:=rig.transform*van.transform*van.beds[0].transform*van.socket_part.transform*van.socket_at
-	return Map.screen(Vector2(p.x,p.z))-Map.lift(p.y)
+	if not van or not van.socket_part:return Vector3.INF
+	return rig.transform*van.transform*van.beds[0].transform*van.socket_part.transform*van.socket_at
 
 func _vehicle(e:Dictionary,time:float,dt:float):
 	var rig:=_obtain(e.id,Vehicle.duty(e),e.id)

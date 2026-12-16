@@ -439,6 +439,7 @@ func _start_hook(e: Dictionary, w: Dictionary) -> void:
 	e.hook_time = 0.0
 	e.attempted = true
 	w.reeling=-1
+	w.erase("drag_offset")
 	w.wound=0.
 	w.owner = e.id
 	_signal("hook",w,w.value)
@@ -472,6 +473,7 @@ func _cut_reels(id:int):
 	for w in wrecks:
 		if w.get("reeling",-1)==id:
 			w.reeling=-1
+			w.erase("drag_offset")
 			w.wound=0.
 
 func _reel():
@@ -483,17 +485,19 @@ func _reel():
 		if w.owner >= 0 or w.hooked: continue
 		if not rules.can_collect(self, w):
 			w.reeling = -1
+			w.erase("drag_offset")
 			w.wound = 0.0
 			continue
 		var operator:Dictionary={}
 		for t in towers:
 			if not t.get("reel",false) or busy.has(t.id):continue
-			if t.latch>=0 and not (t.branch==1 and (t.level==3 or t.line_time<=.2)):continue
+			if t.latch>=0 and not (t.branch==1 and t.level==3):continue
 			if _in_range(t,w,t.range) and map.line_clear(Vector2(t.x,t.z),Vector2(w.x,w.z)):
 				operator=t
 				break
 		if not operator:
 			w.reeling=-1
+			w.erase("drag_offset")
 			w.wound=0.
 			continue
 		busy[operator.id]=true
@@ -502,6 +506,11 @@ func _reel():
 			w.reeling=operator.id
 			w.wound=0.
 		w.wound+=TICK
+		# Pull across the verge only after taking up slack. The drag is
+		# shorter than half a lane. Clicks and the rolling hull move together.
+		var pull:=smoothstep(.46,1.,w.wound/reel_seconds())
+		var arm:=Vector2(operator.x-w.x,operator.z-w.z)
+		w.drag_offset=arm.limit_length(minf(.613,maxf(0.,arm.length()-1.68)))*pull
 		if w.wound+.000001>=reel_seconds():
 			_collect(w.id,operator)
 
@@ -1046,6 +1055,7 @@ func _finish_wave() -> void:
 		# callbacks and no dependence on an array shrinking.
 		for w in wrecks:
 			w.reeling=-1
+			w.erase("drag_offset")
 			w.wound=0.
 			w.owner=-1
 			w.hooked=false

@@ -1,5 +1,6 @@
 extends SceneTree
 ## Test projection and animation contracts without opening a display.
+const Rope=preload("res://src/haul_lines.gd")
 const Fx = preload("res://src/fx.gd")
 const Game = preload("res://src/game.gd")
 var Map := preload("res://src/map.gd").new()
@@ -153,12 +154,18 @@ func _test():
 	_check(Fx._hook_progress(wreck,picker)==.5,"Half-time cable meter")
 	var a := Map.screen(Vector2(picker.x,picker.z))
 	var b := Map.screen(Vector2(wreck.x,wreck.z))
-	var cast := Fx._cable_path(a,b,.12)
-	var slack := Fx._cable_path(a,b,.5)
-	var taut := Fx._cable_path(a,b,1.)
-	_check(cast[0].is_equal_approx(a) and cast[-1].distance_to(a)<a.distance_to(b), "Hook leaves the Picker before landing")
-	_check(slack[-1].is_equal_approx(b) and taut[-1].is_equal_approx(b), "Load remains attached while reeling")
-	_check(slack[6].y>taut[6].y and taut[6].distance_to(a.lerp(b,.5))<=1.01, "Chain pulls taut")
+	var paid:=Rope.new()
+	var eyelet:=Vector3(a.x,.6,a.y)
+	var endpoint:=Vector3(b.x,.34,b.y)
+	paid.begin(1)
+	paid.pay(eyelet,endpoint,.3,.1)
+	paid.end()
+	_check(paid.count>Rope.STEPS,"The Picker casts a wire with a physical shackle")
+	var slack:=Rope.bow(eyelet,endpoint,.3,.5,0.,0.)
+	var taut:=Rope.bow(eyelet,endpoint,1.,.5,0.,0.)
+	_check(slack.y<taut.y and slack.y>=.077,"Tension raises the cable, keeping it above the deck")
+	_check(Rope.bow(eyelet,endpoint,.3,1.,0.,0.).is_equal_approx(endpoint),"The pin stays on the load")
+	paid.free()
 	_check(Fx._lights(picker).is_empty(), "No brake lamps in free traffic")
 	picker.jammed = true
 	picker.delay = Game.DELAY_LIMIT
@@ -238,6 +245,14 @@ func _return_line():
 	bowser.z=-.35
 	game._kill(bowser)
 	var wreck:=game.wrecks[0]
+	post.branch=1
+	post.level=2
+	post.latch=14
+	post.line_time=.16
+	game._reel()
+	_check(wreck.get("reeling",-1)<0,"A single drum may not start collecting in the tail of a hold")
+	post.level=3
+	_check(Rope.exit_at(post,false).distance_to(Rope.exit_at(post,true))>.2,"Right of way has separate sheaves")
 	for i in 64:game._reel()
 	_check(wreck.get("reeling",-1)==2 and not post.salvage,"The operator is still winding")
 	for tilt in Map.TILTS:
@@ -245,18 +260,23 @@ func _return_line():
 		for quality in 3:
 			fx.tier=quality
 			Map.magnification=[1.,1.65,3.][quality]
-			var drum:=Fx._attachment(post)
-			var hitch:=Map.actor(wreck)-Map.lift(.31)
-			_check(Fx._lead_point(drum,hitch,.06,1.).distance_to(drum)<drum.distance_to(hitch),"Hook casts from the post")
-			_check(Fx._lead_point(drum,hitch,.26,.5).y>Fx._lead_point(drum,hitch,.98,.5).y,"The midpoint pulls taut")
-			_check(Fx._retrieve(hitch,drum,0.)==hitch and Fx._retrieve(hitch,drum,Fx.RETURN_END).is_equal_approx(drum),"The return reaches the drum")
-			fx.queue_redraw()
-			await process_frame
-			await process_frame
-			_check(fx._lead[0].is_equal_approx(drum) and fx._lead[-1].is_equal_approx(hitch),"Both ends stay anchored")
+			var drum:=Rope.exit_at(post,true,Map.tower_scale())
+			var hitch:=Rope.hitch(wreck,drum,true)
+			var wire:=Rope.new()
+			wire.begin(1,quality==0)
+			wire.pay(drum,hitch,1.,.35)
+			wire.end()
+			_check(wire.spans==1 and wire.count>Rope.STEPS,"One world cable across all tilts")
+			_check(wire.origin.distance_to(drum)<.006,"The fall leaves the model")
+			_check(Rope.bow(drum,hitch,.26,.5,0.,0.).y<Rope.bow(drum,hitch,.98,.5,0.,0.).y,"The midpoint pulls taut")
+			_check(Rope.bow(drum,hitch,1.,1.,0.,0.).is_equal_approx(hitch),"Both ends stay anchored")
+			wire.free()
 	Map.pitch=Map.PITCH
 	Map.magnification=1.
-	for i in 75:game._reel()
+	var before:=Map.anchor(wreck)
+	for i in 25:game._reel()
+	_check(before.distance_to(Map.anchor(wreck))>.005 and Map.anchor(wreck).distance_to(Vector2(post.x,post.z))<before.distance_to(Vector2(post.x,post.z)),"The tank skids toward the winding drum")
+	for i in 50:game._reel()
 	var paid:Dictionary=game.events.back()
 	_check(paid.get("reel",-1)==2 and game.ledger.salvage==wreck.value,"Only the completed reel pays")
 	board.effects.append(paid.duplicate())

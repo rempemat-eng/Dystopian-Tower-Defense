@@ -39,6 +39,8 @@ var backdrops:={}
 var current_set:=""
 var stage_camera:Camera3D
 var world := Node3D.new()
+const Rope=preload("res://src/haul_lines.gd")
+var lines:Rope
 var beam:Node3D
 var rotor:Node3D
 var buoy:Node3D
@@ -544,6 +546,7 @@ func preview(type:String,pos:Vector2,valid:bool,strip:Dictionary={}):
 # Events arrive before sync. A new tower may already have fired or the target
 # may have died during this tick. Store IDs only until their next render pass.
 func animate(event: Dictionary, time: float) -> void:
+	if lines:lines.released(event,time)
 	if event.kind=="leak" and receiving:
 		receiving.raid(time,event.get("lost",event.get("value",0)))
 	# Local machines discharge in place. Their one "rush" cue still fires,
@@ -1021,6 +1024,14 @@ static func load_pose(w:Dictionary)->Transform3D:
 	var rest:=Regulars.wreck_rest(w.get("id",1),loose)
 	return Transform3D(pose,Vector3(pivot.x,rest+w.get("height",0.)+w.get("axle_rise",0.),pivot.y))
 
+func socket_world(_id:int,_key:String)->Vector3:
+	return Vector3.INF
+
+func vehicle_socket(id:int,key:String)->Vector2:
+	var p:=socket_world(id,key)
+	if not p.is_finite():return Vector2.INF
+	return Map.screen(Vector2(p.x,p.z))-Map.lift(p.y)
+
 func sync(game: Game,time: float) -> void:
 	if game.map.backdrop!=current_set:
 		if scenery:scenery.hide()
@@ -1095,6 +1106,11 @@ func sync(game: Game,time: float) -> void:
 			_proving_rig(game.map,w,key,time,dt,joining)
 			continue
 		_wreck(w,key,time,joining)
+	if not lines:
+		lines=Rope.new()
+		world.add_child(lines)
+	if joining:lines.strokes.clear()
+	lines.sync(self,game,time)
 	# One draw for all contact shadows. Compact away buried, airborne and
 	# retired rigs before upload, keeping the allocation between waves.
 	var batch:=contacts.multimesh

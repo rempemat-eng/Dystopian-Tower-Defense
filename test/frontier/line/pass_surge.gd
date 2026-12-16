@@ -5,6 +5,7 @@ func record(_live:Dictionary,path:String):
 	DirAccess.make_dir_recursive_absolute(path)
 	app.set_tilt(0,true)
 	place(app.surveyor,"NW")
+	app.rigs.set_view(app.surveyor.zoom,app.surveyor.offset)
 	app.navigation.visible=false
 	app.overlay.visible=false
 	app._process(0.)

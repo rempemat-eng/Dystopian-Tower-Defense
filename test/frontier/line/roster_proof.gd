@@ -10,7 +10,7 @@ const WATCH:={
 	"repeater":"Follows Runners and Gliders. Loses time switching targets.",
 	"comb":"Slows a line of traffic with a strip across the lane.",
 	"mortar":"Hits a whole queue. Leave room for the blast to land.",
-	"winch":"Holds a truck or reels in a wreck. Cannot do both at once.",
+	"winch":"Holds a truck or reels a wreck. Right of way does both.",
 	"pitch":"Burns packed riders and scorches loose scrap.",
 	"flak":"Catches Gliders and Patch balloons.",
 	"sight":"Builds damage with each hit on the same heavy cab.",
