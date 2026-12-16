@@ -138,6 +138,10 @@ void fragment() {
 			float verge = smoothstep(.67,1.08,lane+.19*wear.r+.053*patina.g);
 			float deposit = verge*(.12+.88*patchiness);
 			paint = mix(paint,sediment*lightness,.65*deposit);
+			// Fractured aggregate at the crumbling lip, rubbed smooth in
+			// the running tracks. Leave the geometric edge untouched.
+			float chips = smoothstep(.15,.33,patina.g+.46*wear.r);
+			paint += sediment*.055*verge*chips*(1.-sweep);
 			relief = (.39+.52*deposit)*(1.-.52*sweep);
 			stain = -.076*sweep+.059*deposit;
 			// Pale aggregate is restricted to the surveyed road channel.
@@ -150,10 +154,25 @@ void fragment() {
 			float leak = smoothstep(.13,.33,wear.g+.24*patina.g)*(.38+.62*patchiness);
 			float splash = foot*(.15+.85*patchiness);
 			float rust = wall*(.84*leak+.31*splash);
+			// Wind scours the high facets. Exposed lip and pan joints
+			// catch the sky, while rain cuts narrow channels down panels.
+			// Reuse both existing samples, including on the small fittings.
+			float crown = smoothstep(.16,.72,site_height)*roof;
+			float bevel = 4.*wall*(1.-wall);
+			float ridge = smoothstep(.04,.27,wear.b+.41*patina.g);
+			float dry = crown*(.14+.28*ridge)*(.24+.76*patchiness);
+			paint = mix(paint,lightness*sediment,dry);
+			paint += vec3(.035,.033,.028)*bevel*(.29+.71*ridge);
+			paint += vec3(.013,.012,.009)*crown*ridge;
+			// Keep streaks local. A vertical stain needs a sheltered
+			// edge or an existing patch of oxidised material.
+			float runoff = wall*leak*smoothstep(-.017,.16,patina.g+.34*wear.r);
+			paint = mix(paint,lightness*vec3(.93,.57,.37),runoff*.48);
 			float ground = 1.-smoothstep(.05,.26,site_height);
 			float horizontal = mix(.23+.35*patchiness,.51+.47*patchiness,ground);
 			relief = mix(horizontal,.24+.63*rust+.26*splash,wall);
-			stain = -wall*(.22*splash+.20*leak);
+			stain = -wall*(.27*splash+.28*leak)-.1*runoff;
+			stain += crown*(.091*ridge-.022) - .17*foot*wall;
 			paint = mix(paint,lightness*sediment,wall*splash*.34);
 			flake *= .05+.83*rust+.18*patchiness;
 		}

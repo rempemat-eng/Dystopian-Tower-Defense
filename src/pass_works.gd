@@ -141,6 +141,17 @@ func _horse(root:Node3D):
 		for x in [-1.283,-.358,.244,1.227]:
 			var brace:=Vector3(x,0,s*.117)
 			beam(brace-Y*.127,brace+Y*.127,.063,.045,IRON)
+	# Replacement strap over the rear splice and witness marks on the
+	# walking beam. Both halves ride on the beam, never on the fixed tower.
+	var strap:=Vector3(-.817,.176,0.)
+	box(strap,Vector3(.512,.029,.389),STEEL)
+	for x:float in [-.18,.18]:
+		for z:float in [-.139,.139]:
+			var pin:=strap+Vector3(x,.012,z)
+			pipe(pin,pin+Y*.032,.036,IRON,6)
+	for i in 3:
+		var at:=Vector3(.644+.139*i,.168,0.)
+		beam(at-X*.064-Z*.179,at+X*.064+Z*.179,.055,.008,LIME if i else OXIDE)
 	for i in 14:
 		var p:=Vector3(_j(1.316),.168,_j(.132))
 		triangle(p,p+Vector3(.031,0,.052),p+X*(.061+_j(.133)),RUST)

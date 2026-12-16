@@ -39,6 +39,7 @@ var sparks: MultiMeshInstance3D
 var haze: MultiMeshInstance3D
 var carts: Node3D
 var loads: Array[MeshInstance3D] = []
+var discharge:MeshInstance3D
 var rollers: Array[MeshInstance3D] = []
 var belt_base: Vector3
 var belt_top: Vector3
@@ -510,6 +511,13 @@ func _kiln(p:Vector3,r:float,h:float):
 		var ring:=p+UP*h*float(course[0])
 		var radius:=r*float(course[1])
 		Shop._turn(b,ring,UP,[[-.036,radius],[.038,radius],[.052,radius*.978]],[IRON,COLD],20,false)
+	# Split bands have seams and dogs where the jacket can expand.
+	for i in 8:
+		var out:=Z.rotated(UP,(i+.33)*TAU/8.)
+		for band in [[.479,.981],[.762,.578]]:
+			var at:=p+out*r*float(band[1])+UP*h*float(band[0])
+			b.pipe(at-out*.025,at+out*.036,.047,TIN,10)
+			b.pipe(at+out*.035,at+out*.056,.026,SOOT,6)
 	_weep(p+UP*h*.921,r*.586,6,.275)
 	Shop._disk(glow,p+UP*(h-.065),UP,r*.423,FIRE,18)
 	Shop._disk(glow,p+UP*(h-.061),UP,r*.281,amber,14)
@@ -618,6 +626,11 @@ func _foundry():
 		piece.basis=seat.scaled_local(Vector3(.93+.14*cos(1.7*i),1.,1.+.07*sin(3.*i)))
 		add_child(piece)
 		loads.append(piece)
+	# A single falling stone takes over at the nose. The seven carriers
+	# remain in contact with the inclined run throughout.
+	discharge=load_model.duplicate()
+	discharge.name="Discharge"
+	add_child(discharge)
 	_lamp(p+X*2.+Z*.97,1.15)
 
 func _crusher(p:Vector3):
@@ -1225,8 +1238,18 @@ func set_quality(tier:int):
 
 func advance(time:float):
 	_wind(time)
+	var cycle:=time*.16
 	for i in loads.size():
-		loads[i].position=belt_base.lerp(belt_top,fmod(time*.16+float(i)/loads.size(),1.))+UP*.18
+		loads[i].position=belt_base.lerp(belt_top,fmod(cycle+float(i)/loads.size(),1.))+UP*.18
+	# Inherit the orientation of the stone that just left. Roll over
+	# the nose before dropping through the hot lining, clear of the steel.
+	var passed:=floori(cycle*loads.size())
+	var elapsed:=(cycle*loads.size()-passed)/(.16*loads.size())
+	var fall:=maxf(0.,elapsed-.178)
+	var release:float=1.-exp(-elapsed*3.7)
+	discharge.visible=fall<.381
+	discharge.basis=Basis(Z,-4.3*elapsed)*loads[posmod(-passed,loads.size())].basis
+	discharge.position=belt_top+X*(.298*release)+UP*(.18+.12*release-9.81*fall*fall)
 	for i in rollers.size():
 		rollers[i].rotation.z=(1-2*i)*fmod(time*1.51,TAU)
 	carts.position.x=37.-fmod(time*1.17+12.7,68.)

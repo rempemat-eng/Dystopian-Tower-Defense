@@ -1087,9 +1087,12 @@ func sync(game: Game,time: float) -> void:
 	else:
 		dust.advance(time)
 		PassWorks.stroke(beam,time*1.3)
-		rotor.rotation.z = -time*1.3
-		buoy.position.y = .053+sin(time*2.8)*.035
-		buoy.rotation.z = cos(time*2.8)*.07
+		# Integrate two gust speeds analytically. Pausing or revisiting a
+		# frame should leave the turbine and marker exactly where they were.
+		rotor.rotation.z = -time*1.3+.31*sin(time*.81)+.11*sin(time*1.51)
+		var ripple:=time*2.8+.22*sin(time*.47)
+		buoy.position.y = .053+sin(ripple)*.027+.008*sin(time*4.32)
+		buoy.rotation.z = cos(ripple-.28)*.055+.015*cos(time*4.32)
 	# IDs are unique per session. Towers use negative keys, vehicles positive,
 	# and static wrecks use a separate range to avoid per-frame string keys.
 	if game.fan:

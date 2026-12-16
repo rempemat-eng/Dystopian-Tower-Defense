@@ -279,6 +279,12 @@ func _lift(b:B):
 				var stud:=foot+Y*3.025+X.rotated(Y,PI*k*.5)*.136
 				b.pipe(stud,stud+Y*.043,.019,STEEL,6)
 			bed.pipe(q-X*.117,q+X*.117,.084,ALLOY,9)
+			# Bronze scuff shoes on the moving corners face the guides.
+			var shoe:=q+v*.103+Y*.16
+			bed.block(shoe,Vector3(.221,.448,.039),.013,TIMBER)
+			for h:float in [-.146,.146]:
+				var pin:=shoe+Y*h
+				bed.pipe(pin,pin+v*.034,.032,ALLOY,6)
 		bed.line(lip-X*2.485-v*.678+Y*.033,lip+X*2.485-v*.678+Y*.033,.346,TAR)
 	bed.block(-Y*.114,Vector3(4.973,.259,2.568),.094,ZINC)
 	for i in 27:
@@ -308,6 +314,10 @@ func _lift(b:B):
 		for i in 6:
 			var end:=(Y*.379).rotated(X,TAU*i/6.)
 			cog.beam(rim+X*s*.043,rim+X*s*.043+end,.051,.041,ALLOY)
+	for i in 5:
+		var d:=Y.rotated(X,i*TAU/5.)
+		var at:=d*.35
+		cog.beam(at-X*.114,at+X*.114,.036,.035,BONE if i==0 else CLAY)
 	drum=_piece(cog,"Brake",head+Y*.372)
 const OX=Color("753d31")
 

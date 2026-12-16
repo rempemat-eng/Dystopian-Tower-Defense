@@ -26,6 +26,7 @@ var bars:=[]
 var coat:=preload("res://src/traffic_paint.gd").new()
 var gauge:MeshInstance3D
 var last:=0.
+var cloth_travel:Array[float]=[]
 
 func light(sun,camera):
 	sun.position=Vector3(-10.5,12.2,7.)
@@ -299,6 +300,13 @@ func _sawtooth(b:B,p:Vector3,r:Vector2,number:String):
 		var slat:=vent+Y*(.061+.076*k)+Z*.381
 		b.beam(slat-X*.447,slat+X*.447,.115,.035,ASH)
 	b.block(vent+Y*.507,Vector3(1.18,.096,.88),.042,OX)
+	# Two battens seal the leaky vent curb. Fasteners penetrate the
+	# existing cap. Keep the fix low enough to clear the sawtooth lights.
+	for s:float in [-1.,1.]:
+		var foot:=vent+X*.39*s+Y*.562
+		b.beam(foot-Z*.397,foot+Z*.397,.068,.026,ASH if s<0 else SLATE)
+		for depth:float in [-.319,.319]:
+			b.pipe(foot+Z*depth,foot+Z*depth+Y*.039,.027,TAR,6)
 
 const DULL=Color("524e40")
 # Centres follow the strap diameter. The upper straps sit within
@@ -462,6 +470,7 @@ func _drying(b:B,w:Vector3,index:int):
 	dial.beam(Z*.039-X*.11,Z*.039+X*.11,.014,.049,DULL)
 	levels.append(Stock.paint(dial,"Guide",self,base+Z*.133))
 	drums.append(Stock.paint(spool,"Roller",self,drive))
+	cloth_travel.append(1.)
 	panels.append(Stock.paint(wall,"Cloth",self,drive+Z*TAKEOFF))
 	bars.append(Stock.paint(hem,"Hem",self,drive+Z*HEM_DEPTH))
 
@@ -617,7 +626,10 @@ func sync_local(g,time:float):
 	for i in panels.size():
 		var clear:bool=g.rules.open==int(i==2)
 		var dest:float=GATHER if clear else 1.
-		var paid:float=move_toward(panels[i].scale.y,dest,3.8*delta) if time>0. else dest
+		# One travel coordinate drives cloth, hem, weight and spindle.
+		# Ease into both limits without a discontinuity on reversal.
+		cloth_travel[i]=move_toward(cloth_travel[i],dest,3.8*delta) if time>0. else dest
+		var paid:=lerpf(GATHER,1.,smoothstep(GATHER,1.,cloth_travel[i]))
 		panels[i].scale.y=paid
 		bars[i].position.y=REEL+paid*DROP
 		levels[i].position.y=.3+.6*(1.-paid)/(1.-GATHER)

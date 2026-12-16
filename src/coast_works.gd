@@ -244,6 +244,13 @@ func _impeller(p:Vector3,r:float):
 		var lug:=X.rotated(Z,TAU*(j+.34)/7.)*.146
 		fly.pipe(lug+Z*.137,lug+Z*.158,.019,BLACK,6)
 		fly.pipe(lug+Z*.154,lug+Z*.168,.011,HARD,6)
+	# A worn inspection mark crosses the cap so the shaft motion is
+	# legible between the fixed mesh and the blade roots.
+	fly.beam(Vector3(.0,.0,.201),Vector3(.054,.0,.201),.025,.009,HARD)
+	for i in 3:
+		var finger:=X.rotated(axis,TAU*(i+.5)/16.)
+		var groove:=p+axis*.104+finger*r*.916
+		b.beam(groove-finger*.043,groove+finger*.043,.026,.013,HARD)
 	var rotor:=fly.finish("Impeller")
 	add_child(rotor)
 	rotor.position=p+axis*.235
@@ -570,8 +577,11 @@ func _depot(p:Vector3):
 	_light(p-X*1.261+Z*.607+Y*1.119)
 
 func advance(time:float):
-	for fan in impellers:
-		fan.basis=Basis(X,Signs.RISE,Signs.FACE)*Basis(Z,-time*1.672)
+	# Independent induction drives, with a small load change as the
+	# impeller draws. Never jump the shaft angle on a tide change.
+	for i in impellers.size():
+		var angle:=time*(1.672+.037*i)+.067*sin(time*1.39+.73*i)
+		impellers[i].basis=Basis(X,Signs.RISE,Signs.FACE)*Basis(Z,-angle)
 	for i in lamps.size():
 		lamps[i].rotation.y=-(.732+i*1.25+time*(.578+.144*i))
 	sluice.position.y=1.055+.421*aperture+.014*sin(time*.382)

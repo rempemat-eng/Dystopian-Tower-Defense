@@ -314,6 +314,17 @@ func _locks(b:Batch):
 	b.pipe(WHEEL+Y*.331,WHEEL+Y*.365,.186,CAST,16)
 	var drum:=Batch.new()
 	Stock.drum(drum,Vector3.ZERO,.569,Y,.364,GOLD)
+	# Keepers on the face of the working drum. The light inspection
+	# stripe turns with the hub, giving a reading of actual payout.
+	for j in 6:
+		var ray:=X.rotated(Y,j*PI/3.)
+		var bearing:=ray*.407+Y*.416
+		drum.pipe(bearing,bearing+Y*.041,.033,IRON,6)
+		drum.pipe(bearing+Y*.039,bearing+Y*.054,.021,ASH,6)
+		if not j:
+			drum.beam(ray*.173+Y*.458,ray*.359+Y*.458,.051,.012,BONE)
+	drum.pipe(Y*.452,Y*.485,.078,IRON,8)
+	drum.pipe(Y*.48,Y*.514,.046,ASH,6)
 	head=drum.finish("Capstan")
 	add_child(head)
 	head.position=WHEEL+Y*.815
@@ -877,7 +888,10 @@ static func haul_position(start:Vector3,pull:float)->Vector3:
 func sync_local(g,time:float)->void:
 	var tr=g.map.traffic
 	table.position=NORTH.lerp(SOUTH,tr.fraction)
-	head.rotation.y=tr.fraction*11.+(sin(g.rules.tow.age*PI)*3.12 if g.rules.tow else 0.)
+	# One full winding over the actual .86 s recovery. The old
+	# half sine stopped part-way and snapped back on release.
+	var wind:float=smoothstep(.0,.86,g.rules.tow.age) if g.rules.tow else 0.
+	head.rotation.y=tr.fraction*11.+TAU*wind
 	level.scale.y=maxf(.002,float(g.water)/g.starting_water())
 	level.visible=g.water>0
 	if _session!=g.get_instance_id():

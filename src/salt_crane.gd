@@ -147,6 +147,12 @@ func _jib():
 		b.line(vane-Z*.267,vane-Z*.088,.03,PLATE)
 	b.pipe(roof+Z*.241+X*.268,roof+Z*.241+X*.268+Y*.107,.067,RUST)
 	b.pipe(roof+Z*.241+X*.268+Y*.088,roof+Z*.241+X*.268+Y*.159,.051,CAP)
+	# Hinged plant hatch. A sun-faded white lip follows the cab when slewing.
+	b.block(roof+X*.118+Y*.066,Vector3(.334,.031,.342),.012,PLATE)
+	b.beam(roof+Vector3(-.048,.086,.12),roof+Vector3(.283,.086,.12),.037,.026,CAP)
+	for x:float in [.018,.219]:
+		var lug:=roof+Vector3(x,.08,-.161)
+		b.pipe(lug-X*.037,lug+X*.037,.023,INK,8)
 	var door:=cab+Y*.219+Z*.407
 	b.box(door,Vector3(.634,.309,.038),TEAL)
 	b.box(door-X*.19+Y*.072+Z*.023,Vector3(.128,.038,.027),INK)
@@ -244,7 +250,9 @@ func _connect():
 
 func _parked() -> Vector3:
 	var tip:=JOINT+TIP.rotated(Y,REST+.049*sin(_time*.35))
-	return tip-Y*(2.139+.147*sin(_time*.61))+Z*.058*sin(_time*1.21)
+	# The parked cable hangs at fixed payout even as the hook follows
+	# the slewing head and swings across the receiving slab.
+	return tip+Vector3(.009*sin(_time*1.03),-1.,.034*sin(_time*1.21)+.019*sin(_time*.35-.84)).normalized()*2.139
 
 func advance(time:float):
 	_time=time

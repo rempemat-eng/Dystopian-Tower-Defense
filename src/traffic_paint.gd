@@ -9,7 +9,9 @@ const FILL := {
 	"deadwater": Vector2(.23,.28),
 	"limekiln": Vector2(.31,.30),
 	"salt": Vector2(.24,.22),
-	"coast": Vector2(.41,.29)
+	"coast": Vector2(.41,.29),
+	"canal": Vector2(.29,.29), "mill": Vector2(.31,.31),
+	"thaw": Vector2(.24,.20), "dock": Vector2(.36,.27)
 }
 # Existing enamel swatch, road treatment. Both are specified as sRGB.
 const PAINT := {
@@ -34,6 +36,7 @@ const STOCK := preload("res://art/surface.png")
 const DEPOSITS := {
 	"deadwater":Vector3(1.33,1.10,.81), "limekiln":Vector3(1.28,1.34,1.28),
 	"salt":Vector3(1.42,1.36,1.30), "coast":Vector3(.89,.99,.96),
+	"mill":Vector3(1.23,.96,.79), "canal":Vector3(1.05,.89,.68),
 	"dock":Vector3(.87,.94,.98), "thaw":Vector3(1.33,1.40,1.47)
 }
 var sediment:Vector3=DEPOSITS.deadwater

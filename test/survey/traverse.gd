@@ -73,7 +73,7 @@ func verify():
 		var expected:=Vector3(.0,.926,0.) if level==3 else Vector3(-.536,.952,.333)
 		check(at.distance_to(expected)<.0001,"Rotating joint did not inherit the lift")
 		model.free()
-	print("Bearing check ",centre," · ",count," checks · ",failures," failed")
+	print("Bearing check: ",count," checks, ",failures," failed")
 
 func run():
 	verify()

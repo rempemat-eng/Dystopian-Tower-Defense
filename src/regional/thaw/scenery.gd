@@ -37,6 +37,7 @@ var gauge:MeshInstance3D
 var witness:MeshInstance3D
 var plate:MeshInstance3D
 var fans:Array=[]
+var speeds:=[0.,0.]
 var rooms:Array=[]
 var open:Array=[]
 var spray:Array=[]
@@ -502,6 +503,16 @@ func _chimney(b:B,base:Vector3,h:float,r:float):
 		var f:=step/13.
 		var at:=base+Y*h*f
 		b.pipe(at,at+Y*h*.059,r*(1.021-.36*f),PALE if step>8 and step%2 else SOOT,22,r*(1.-.36*f))
+	# Galvanised collars around the hot sections. Leave the ladder
+	# saddles clear and break the ice on the warm, leeward side.
+	for band:float in [.28,.514,.744]:
+		var foot:=base+Y*(h*band)
+		var radius:=r*(1.044-.36*band)
+		b.pipe(foot,foot+Y*.056,radius,FROST,22)
+		for i in 6:
+			var ray:=X.rotated(Y,i*TAU/6.)
+			var stop:=foot+Y*.027+ray*(radius-.018)
+			b.pipe(stop,stop+ray*.046,.03,TAR,6)
 	b.pipe(base+Y*(h-.106),base+Y*h,.77*r,TAR,24)
 	b.pipe(base+Y*h,base+Y*(h+.019),.61*r,BLACK,22)
 	# The flue tapers. Follow its pitch, with four pairs of welded
@@ -821,6 +832,9 @@ func post_model(_job:String)->Node3D:
 func sync_local(g,time:float):
 	if duty!=g.get_instance_id():
 		old_time=time
+		for i in fans.size():
+			speeds[i]=0.
+			fans[i].rotation.z=0.
 		duty=g.get_instance_id()
 		previous=g.water
 		warning=0.
@@ -838,7 +852,13 @@ func sync_local(g,time:float):
 		var run:bool=i==g.rules.hot or g.rules.surge>0.
 		open[i].visible=not run
 		latches[i].visible=run
-		if run:fans[i].rotation.z-=3.784*dt
+		# Steam routes at once. Only the rotor coasts. Integrate the
+		# drive exactly so slow frames do not change the winding angle.
+		var demand:=3.784 if run else 0.
+		var tau:=.18 if run else .39
+		var tail:float=(speeds[i]-demand)*(1.-exp(-dt/tau))
+		fans[i].rotation.z-=demand*dt+tail*tau
+		speeds[i]-=tail
 		for j in spray[i].size():
 			var mist:MeshInstance3D=spray[i][j]
 			mist.visible=run and (quality>0 or j%2==0)
