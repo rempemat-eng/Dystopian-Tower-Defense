@@ -312,7 +312,8 @@ func _watch(p:Vector3,d:float,search:=false):
 	for i in 10:
 		var pin:=p+X.rotated(Y,i*TAU/10)*.152*d
 		b.pipe(pin+Y*.04*d,pin+Y*.05*d,.006*d,WHITE,6)
-	_coat(p+Y*.031*d,true,Color("e0bb72"),Color("633631"),d)
+	b.pipe(p+Y*.018*d,p+Y*.072*d,.077*d,Color("623825"),12,.066*d)
+	_coat(p+Y*.059*d,true,Color("e0bb72"),Color("633631"),d)
 	# Small bolt-down inspection light on the far lip of the hatch.
 	if search:
 		var lamp:=p+Vector3(.199,.096,-.138)*d
@@ -391,14 +392,17 @@ func _outrider(at:Vector3,jacket:Color,scarf:Color):
 	bearing=at
 	b.block(at,Vector3(.341,.046,.191),.016,EDGE)
 	for s:float in [-1.,1.]:
-		var foot:=at+X*s*.096
+		var foot:=at+X*s*.103+Z*s*.014
 		b.beam(foot,foot-Z*.22,.034,.042,IRON)
 		b.block(foot+Y*.052,Vector3(.105,.047,.061),.011,BLACK)
 		b.block(foot+Y*.03,Vector3(.111,.013,.063),.005,IRON)
-		var knee:=foot+Vector3(.054,.17,s*.037)
+		var knee:=foot+Vector3(.043,.17,s*.048)
 		b.pipe(foot+Y*.054,knee,.036,IRON,10)
 		b.pipe(foot+Y*.054,foot.lerp(knee,.73),.039,Color("614431"),10,.041)
-		b.pipe(knee,at+Vector3(.006,.267,s*.041),.042,EDGE,10,.049)
+		var hip:=at+Vector3(.004,.267,s*.047)
+		b.pipe(knee,hip,.039,Color("897352") if s>0 else Color("695545"),12,.046)
+		b.pipe(knee.lerp(hip,.19),knee.lerp(hip,.301),.043,BLACK,10)
+		b.block(knee+X*.032,Vector3(.034,.068,.056),.012,LIP)
 	# Rear bracing stays on the inboard edge, clear of both sleeves.
 	var cleat:=at+Vector3(-.154,.306,-.094)
 	b.pipe(at-X*.15-Z*.064,cleat,.017,OX)
@@ -526,6 +530,14 @@ func _work(key:String):
 			_stack(-.673,-.232,.415,.374,.038)
 			_canopy(key,.147,.594,.224,.147)
 		"tipper":
+			# A louvred quarry screen and an asymmetric near-side ladder.
+			_visor(.956,.836,.292,.175,true)
+			_cheek(Vector3(.547,.581,.401),.557,.241,Color("816236"))
+			for rung in 4:
+				var grip:=Vector3(.32,.378+.147*rung,.439)
+				b.beam(grip-X*.124,grip+X*.121,.029,.036,LIP)
+				for side:float in [-1.,1.]:
+					b.pipe(grip+X*.113*side,grip+X*.113*side-Z*.123,.017,IRON,8)
 			_canopy(key,1.033,.957,.344,.253)
 			_nose(1.07,.406,.152,.27,.11,IRON)
 			_stack(.287,-.396,.474,.667)
@@ -542,12 +554,20 @@ func _work(key:String):
 			_canopy(key,.805,.912,.292,.234)
 			_nose(1.298,.48,.095,.223,.12,OX)
 		"flatbed":
+			# A chain guard protecting the cab from the sliding load.
+			_cage(.128,.532,.306,.427,.458)
+			_fall(Vector3(.145,.922,.318),Vector3(.622,.925,.312),.208)
+			_rim(Vector3(.196,.624,.326),.139,.041)
 			_canopy(key,.703,.627,.28,.184)
 			_stack(.2,.313,.301,.527)
 			_sill(.388,.293,.434,.34,.15,OX)
 			_nose(1.073,.309,.164,.145,.098,IRON,false)
 		"chief":
-			_nose(.898,.302,.139,.104,.129,BLACK,false)
+			# Staff car keeps the black coachwork. One pale marshal rides
+			# the step, sheltered by a swept-back front plate.
+			_outrider(Vector3(-.166,.139,.374),Color("b7aaa0"),Color("492f24"))
+			_rake(Vector3(.895,.081,0),.348,.178,.187,BLACK)
+			_visor(.139,.477,.224,.131,false)
 			_sill(-.067,.203,.634,.341,.072,BLACK)
 		"jack":
 			_nose(1.291,.439,.151,.242,.23,IRON)
@@ -558,6 +578,9 @@ func _work(key:String):
 			_nose(.912,.369,.289,.239,.274,OX)
 			_cage(-.298,.491,.273,.475,.412)
 		"raft":
+			_rake(Vector3(.831,.139,0.),.416,.203,.212,OX)
+			_fall(Vector3(.486,.764,.367),Vector3(-.532,.81,.398),.248)
+			_rim(Vector3(.254,.462,.413),.158,.049)
 			_canopy(key,.836,.754,.369,.228)
 			_stack(-.591,-.368,.552,.543)
 		"tug":
@@ -575,6 +598,12 @@ func _work(key:String):
 			_cage(-.214,.31,.183,.349,.495)
 			_sill(-.183,.325,.634,.304,.126,IRON)
 		"bladder":
+			# Tarred side net keeps the skin load inside the Board's cage.
+			_cage(-.691,.394,.372,.59,.658)
+			for n in 5:
+				var end:=Vector3(-.714+n*.152,1.034,.397)
+				b.pipe(end,end-X*.055-Y*.554,.014,IRON,8)
+			_fall(Vector3(-.719,.941,.392),Vector3(-.1,.937,.392),.12)
 			_canopy(key,.751,.94,.334,.282)
 			_nose(.763,.326,.164,.19,.074,OX,false)
 		"dredger":
@@ -586,10 +615,16 @@ func _work(key:String):
 		"dray":
 			_stack(.102,-.333,.339,.321,.031)
 		"carrier":
+			_visor(.576,.771,.235,.177,true)
+			_rake(Vector3(1.207,.133,0),.376,.292,.242,Color("574956"))
+			_cheek(Vector3(.253,.661,.396),.471,.259,Color("6f6550"))
 			_stack(.692,-.282,.449,.832,.041)
 		"press":
 			_watch(Vector3(.635,1.319,0),.968,true)
 		"sling":
+			# Dock hand on the step beside the travelling sling.
+			_outrider(Vector3(.374,.268,.436),Color("d4a04e"),Color("584739"))
+			_rake(Vector3(.961,.133,0),.409,.213,.184,IRON)
 			_stack(.48,-.31,.573,.406)
 		"train":
 			_nose(3.274,.431,.14,.314,.147,IRON)
