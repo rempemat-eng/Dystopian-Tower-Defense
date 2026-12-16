@@ -80,6 +80,8 @@ func run():
 	if failures or not OS.get_cmdline_user_args():
 		quit(mini(failures,1))
 		return
+	# Inspection cameras use the uncompressed ground plane, as in the release reels.
+	Review.R.Plate.Plan.magnification=3.
 	var output:=OS.get_cmdline_user_args()[0]
 	DirAccess.make_dir_recursive_absolute(output)
 	var film:=FileAccess.open(output.path_join("Turn.rgb"),FileAccess.WRITE)
