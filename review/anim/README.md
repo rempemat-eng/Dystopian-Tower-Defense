@@ -35,3 +35,6 @@ The soundtrack uses the isolated game cue at release. Gun nest plays its three I
 |[Road comb](crews/comb.mp4)|Pass|Reel takes the strip in and returns it. The trigger moves only on contact.|
 |[Line gang](crews/gang.mp4)|Fixed|Watch the lever hand pull through the working stroke and let the arm back.|
 |[Mooring post](crews/capstan.mp4)|Fixed|Check the winch hand against the lever as the drum works and settles.|
+|[Bottle rack](crews/rack.mp4)|Fixed|The loader moves with the rack and takes up the next load after the kick.|
+|[Standpipe](crews/standpipe.mp4)|Fixed|Follow the pressure stroke, the jet at the moving tip and the return to idle.|
+|[Tow hook](crews/winch.mp4)|Fixed|Drum turns outward, pays out slack, takes the line in and stops. Also check the separate live Picker and wreck lines on regional roads.|
