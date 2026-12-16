@@ -2,13 +2,13 @@
 
 ### Mac test in three steps
 
-1. Download **Dustline-1.4.5-macOS.zip**, double-click it in Finder and move **Dustline.app** to Applications.
+1. Download [**Dustline-1.4.6-macOS.zip**](https://github.com/rempemat-eng/Dystopian-Tower-Defense/releases/download/v1.4.6/Dustline-1.4.6-macOS.zip), double-click it in Finder and move **Dustline.app** to Applications.
 2. Right-click **Dustline.app**, choose **Open**, then **Open** again if offered. The app is signed locally, without an Apple developer certificate or notarization. If macOS blocks it, please report the message.
-3. Click **Benchmark / 3 min** on the title screen. Keep the game in front at one window size. When it finishes, use **Copy report** and paste it back with the Mac model and display scaling.
+3. From the title, choose **Settings → Benchmark / 3 min**. Keep the game in front at one window size. When it finishes, use **Copy report** and paste it back with the Mac model and display scaling.
 
 The test runs a fixed 7.5-second stretch of wave ten at Play on each of eight stops, first on Low, then Medium, then High. Scene loading and twelve warm-up frames per stop add time. **Show file** reveals `Dustline-benchmark.txt` in `~/Library/Application Support/Godot/app_userdata/Dustline/`. The report includes 24 rows with average and worst frame times, 1% low FPS and render counters. It does not write to campaign saves.
 
-[1.4.5 field review](review/pass/) · [Eight native frames](review/pass/maps/) · [1.4.3 render measurements](review/pass/Render.md)
+[1.4.6 playtest](review/pass/Playtest.md) · [Busy wave with sound](review/pass/Play.mp4) · [1.4.5 field review](review/pass/) · [Eight native frames](review/pass/maps/) · [1.4.3 render measurements](review/pass/Render.md)
 
 [Earlier crew cycles and Play clips](review/anim/) · [All vehicles and crews](review/roster/) · [Campaign guide and review](review/progression/) · [Regional vehicles](review/inland/kit.md) · [Dispatch and depot sounds](review/inland/feel/)
 
@@ -22,16 +22,16 @@ Defend the Union’s water main, diesel berth and northern boiler house against 
 
 Open `project.godot` in **Godot 4.7.2 Standard**, let the import finish and press **F5**. On macOS, extract the universal ZIP in Finder and open **Dustline.app**. This test build uses ad hoc signing and lacks Apple notarization. If Gatekeeper blocks launch, record the message and use the Godot project.
 
-Choose **Begin at Deadwater** for a short playable introduction. Skip at any time. **Training** on the title screen replays the opening without touching your record. **Regional Line** opens the campaign. **Quick Play** and **Classic Route** retain the original four-stop rules.
+Choose **Begin at Deadwater** for a short playable introduction. Skip at any time. **Training** on the title screen replays the opening without touching your record. **Campaign** opens the Regional Line. **Continue** reopens the last stop on the same difficulty. A saved classic shift stays accessible separately. **Quick Play** and **Classic Route** retain the original four-stop rules.
 
 ## The eight-stop campaign
 
 1. Choose a stop with **1–8** or click its plate. **D** changes the difficulty. **Enter** starts a watch. Before each wave, read what is coming and how much each arrival can take. Zero stock ends the watch immediately.
-2. **R** opens the crew order. Start with four crews. Return with five at the Pass, take five to the Cut and six everywhere else. Swap any issued crew into an earlier stop. **A** opens the field guide with filed crew and vehicle cards. **Esc** dismisses a new set of cards and files them together.
+2. **R** opens the crew order. Start with Ratchet, Stovepipe and Tow hook. Limekiln Cut adds Road comb alongside the other quarry crews. Previously issued Road combs stay available. Return with five at the Pass, take five to the Cut and six everywhere else. Swap any issued crew into an earlier stop. **A** opens the field guide with filed crew and vehicle cards. **Esc** dismisses a new set of cards and files them together.
 3. Hold a stop once to try its **C** challenge. Each difficulty records its best result. Earn two training stamps per star, one extra on Standard or two on Drought, and one for keeping at least half the starting stock. A first challenge clear pays two more. Replays pay only the improvement. Earn two more stamps for 24 stars across all eight stops.
 4. **T** on the map opens crew training. Each crew has two three-step paths, costing one, two and two stamps. Every paid step on the selected training path applies for the whole shift. You can switch paths freely. In-level refits still use scrap. Refund training here or confirm a complete Regional Line reset on the map.
 
-See the [dispatch schedule](review/progression/) and [21-crew update](review/branch/). Gun nest unlocks at Limekiln Cut and Blade crew at Ropewalk. All regular orders are tested without training. The Regional Line saves results, lessons, discoveries, orders and training between shifts in `user://main-06.cfg`. Leaving a regional shift ends the attempt. The first visit imports completed classic and earlier survey stops by name. Original saves and Continue remain available.
+See the [dispatch schedule](review/progression/) and [21-crew update](review/branch/). Gun nest unlocks at Limekiln Cut and Blade crew at Ropewalk. All regular orders are tested without training. The Regional Line saves results, lessons, discoveries, orders and training between shifts in `user://main-06.cfg`. **Retry from this wave** (Y while paused in a wave or after a loss) restores the moment before dispatch. Adjust the build before trying again. Leaving a regional shift or closing the app ends the attempt and discards that wave backup. The first visit imports completed classic and earlier survey stops by name. The original classic save stays available.
 
 **Classic diesel berth** unlocks after a water victory at Low Tide Works. Select the Works on the route and use the switch under its sign. Raiders take diesel there. The Spillway and Standpipe spend it to pump seawater. Your original water record, workshop and ending are safe. This return has its own best result in each difficulty. Older saves resume on water.
 
@@ -82,14 +82,14 @@ At six stars the **Crew van** trades all repair seals for one change of crew. Be
 |---|---|
 | Space or Enter · F · P | Start wave · Switch 1× / 2× · Pause or resume |
 | Click a card or press its number (1–6) | Choose a crew, then click to build. Salt requires a numbered pad. |
-| Select a tower, then U or I | Choose a branch. Use U for its capstone. |
+| Select a tower, then Q or E (also U or I) | Choose a branch. Use U for its capstone. |
 | T · R · S | Cycle target priority · Toggle the Tow hook reel · Spend one unit on Standpipe surge |
 | Click a wreck · V | Salvage by hand · V takes all loose scrap between waves when shown. Otherwise V toggles pickup after three clear seconds. Hand-only challenges disable V. |
-| B then click the road | Use the Spillway once per wave to slow traffic and cut a tow. Blue grates widen the pool. |
+| B then click the road | Use the Spillway once per wave to slow traffic and cut a tow. Blue grates widen the pool. During the campaign Toll collector’s charge, B alone stops the ram if a release is available and at least one water will remain. Reaching the depot still costs eight water. |
 | G then click a direction | Aim the Cut’s fan between waves. |
 | C then click a wreck or bank | Once per wave, lift a loose load at Salt or dry a bank for 16 seconds at the Works. |
 | J · Click scrap | Recover one unit from wave 5 · Inspect the ledger |
-| Wheel, pinch or + / − | Zoom between 100% and 300%. Click the percentage to switch between Fit and 165% Play. |
+| Wheel, pinch or + / − | Start at Fit on a fresh profile. Zoom between 100% and 300%. The last zoom is remembered. Click the percentage to switch between Fit and 165% Play. |
 | K · Settings → Camera tilt | Cycle Standard 35°, Overhead 48° and Low 29°. Works during waves and pauses. The profile remembers your choice. |
 | Middle drag, two-finger scroll or arrows | Pan. Click an edge alert to jump to trouble. Home or 0 fits the map. |
 | Esc · Right-click or Control-click | Back or pause · Cancel selection |
@@ -99,7 +99,7 @@ At six stars the **Crew van** trades all repair seals for one change of crew. Be
 
 ## Saves and upgrades
 
-**Classic Continue** restores the last build. Leaving mid-wave rolls back that wave’s purchases, leaks and reserve use. Settings, records and one checkpoint for the development build live in `user://return.json`. At first launch, the game imports a valid release profile from `user://profile.json`. The files then advance separately.
+**Classic Save** (or **Continue** before the first campaign visit) restores the last build. Leaving mid-wave rolls back that wave’s purchases, leaks and reserve use. Settings, records and one checkpoint for the development build live in `user://return.json`. At first launch, the game imports a valid release profile from `user://profile.json`. The files then advance separately.
 
 **Pass checkpoint adjustment.** If an older build put a crew on the new Glider landing strip, the game looks for open ground along the depot road. The crew keeps its upgrades and spending. If no safe placement exists, the game reports the conflict and preserves the original shift.
 
@@ -107,13 +107,13 @@ At six stars the **Crew van** trades all repair seals for one change of crew. Be
 
 ## Five-minute Mac check
 
-Mac launch, trackpad handling and frame times still need hardware verification. Try **Fn** with function keys if macOS intercepts them.
+The 1.4.5 frame test averaged 60 FPS at the cap on one M4 Max. Recheck launch, fullscreen, audio, trackpad handling and frame times on this build. Try **Fn** with function keys if macOS intercepts them.
 
 1. Launch cold, press **F3** and capture the renderer and resolution.
 2. Try Low, Medium and High, fullscreen, and 90% and 115% UI scale. Check labels and click alignment.
 3. Start Low Tide Works. Pinch towards the flyover, pan, try **K** in play and pause, press **0** and return to Play. Try the pump drill.
 4. Compare 1× and 2×. Pause, change preset and resume. Record average and peak frame times and any audio dropouts.
-5. Return to the title during a wave, quit and relaunch. Check settings and the pre-wave build with **Continue**.
+5. Test **Y** during a pause, then leave for the line, click a stop and return to the title. Relaunch and check zoom, settings and the last stop with **Continue**.
 
 Send the F3 capture with Mac model, chip, RAM, macOS, display scaling, preset, automatic setting and wave number.
 
