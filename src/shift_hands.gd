@@ -111,9 +111,14 @@ func station(post:Node3D,job:String,level:int,branch:int):
 		_automatic(desk,seat)
 	elif prone:
 		desk.beam(Vector3(0,-.167,0),seat-Y*.061,.091,.058,OIL)
+		# Lay the bearer under the heels and shoulder. A fold in the
+		# canvas takes the forearms on the two outside boards.
 		for i in [-1.,0.,1.]:
-			desk.block(seat-Y*.061-X*.067+Z*i*.09,Vector3(.548,.046,.088),.006,PLANK)
-		desk.block(seat-Y*.052-X*.077,Vector3(.435,.041,.243),.016,SEAM)
+			desk.block(seat-Y*.044-X*.073+Z*i*.115,Vector3(.601,.046,.111),.006,PLANK)
+		desk.block(seat-Y*.015-X*.126,Vector3(.468,.022,.331),.009,SEAM)
+		desk.block(seat-Y*.003+X*.166,Vector3(.121,.04,.333),.009,SEAM)
+		for s in [-1.,1.]:
+			desk.block(seat-Y*.004+X*.079+Z*s*.122,Vector3(.065,.04,.091),.008,Color("71624b"))
 	else:
 		# A separate walkboard occupies the near side of the foundation.
 		# It is fixed to the deck even when the head turns through 180°.
@@ -290,9 +295,9 @@ func person(parent:Node3D,seat:Vector3,flat:=false,sitting:=true):
 		"watch","grit":
 			Tailor.section(jacket,Vector3.ZERO,X,Y,[[-.046,.079,.084,0.],[.03,.068,.075,0.]],cloth)
 		"nest":
-			for i in (9 if uniform!=1 else 0):
-				var belt:=Vector3(.062,.018+i*.019,.063-i*.016)
-				jacket.pipe(belt,belt+X*.024,.01,BRASS,6)
+			for i in 9:
+				var belt:=Vector3(.054,.018+i*.019,-.052+i*.016)
+				jacket.pipe(belt,belt+X*.021,.008,Color("b29256"),8)
 		"winch","gang","capstan","decant","bell","standpipe":
 			for side in [-1.,1.]:
 				jacket.beam(Vector3(-.043,0,-.047*side),Vector3(-.038,.164,.071*side),.021,.034,BRASS)
@@ -307,13 +312,19 @@ func person(parent:Node3D,seat:Vector3,flat:=false,sitting:=true):
 		var elbow:=Vector3(.061,-.1,.043*sign_z)
 		if task=="nest":elbow.z=.012*sign_z
 		if flat:
-			elbow=Vector3(.013,.074,.054 if sign_z<0 else .021)
-		arm.pipe(Vector3.ZERO,elbow,.044,RIM if flat else SEAM,9,.036)
+			# Across the mat, underneath the shoulder in world space.
+			elbow=Vector3(.055,.064,.058) if sign_z<0 else Vector3(.061,-.043,.045)
+		arm.pipe(Vector3.ZERO,elbow,.041,cloth if flat else SEAM,10,.031)
+		arm.pipe(elbow*.835,elbow,.034,cloth.darkened(.24),10,.032)
 		piece(limb,arm,"Sleeve"+str(sign_z)+task)
 		var lower:=Kit.new()
-		lower.pipe(Vector3.ZERO,X,.036,cloth,8,.026)
-		if task in ["pitch","blade","winch","gang","capstan","sorter"]:
-			lower.pipe(X*.432,X,.043,Color("b76f37"),10,.037)
+		# End the sleeve behind the palm. The annular seam separates
+		# the rolled cuff from the leather at portrait distance.
+		var cuff:=Color("69503f") if task in ["pitch","blade","winch","gang","capstan","sorter","watch"] else cloth.darkened(.35)
+		lower.pipe(Vector3.ZERO,X*.39,.032,cloth,10,.029)
+		lower.pipe(X*.375,X*.82,.03,cloth,10,.021)
+		lower.pipe(X*.755,X*.835,.023,cuff,10,.022)
+		lower.pipe(X*.827,X*.966,.021,cuff.lightened(.12),10,.015)
 		var fore:=piece(limb,lower,"Cuff"+task+str(uniform))
 		var glove:=Kit.new()
 		Tailor.glove(glove,sign_z)
@@ -323,7 +334,7 @@ func person(parent:Node3D,seat:Vector3,flat:=false,sitting:=true):
 		var grip:=Vector3(.26 if task=="sorter" else .218,waist.y+.069,sign_z*.068)
 		if prone:grip=Vector3(.196 if sign_z>0 else .334,.044,-.052)
 		if task in ["rack","mortar"]:grip=Vector3(.231,.356 if sign_z>0 else .438,sign_z*.041)
-		if task=="nest":grip=Vector3(.145 if sign_z>0 else .277,.396,.129)
+		if task=="nest":grip=Vector3(.126 if sign_z>0 else .316,.382 if sign_z>0 else .395,.163)
 		if task=="blade":grip=Vector3(.24,.325,.036*sign_z)
 		var lever:MeshInstance3D
 		if not carry and not prone and task not in ["nest","rack","mortar"]:

@@ -95,8 +95,12 @@ static func jacket(b,cloth:Color,accent:Color,width:float):
 	b.pipe(Y*.183,Y*.207+X*.013,.051,accent.darkened(.33),10,.042)
 
 static func glove(b,sign_z:float):
-	section(b,Vector3.ZERO,Y,X,[[-.026,.019,.018,0.],[-.008,.02,.018,.002],[.015,.017,.019,.001],[.022,.012,.013,-.003]],LEATHER,9)
-	b.pipe(-X*.01+Y*.009,X*.016+Y*.018-Z*.013*sign_z,.009,EDGE,8,.006)
-	for n in 3:
-		var f:=X*(n*.009-.003)-Y*.013
-		b.pipe(f+Z*.012,f-Z*.012,.005,EDGE,7)
+	# Palm wraps the pivot. The thumb crosses the first two fingers.
+	section(b,Vector3.ZERO,Y,X,[[-.025,.014,.014,0.],[-.012,.017,.018,.001],[.009,.016,.018,.001],[.018,.011,.015,-.002]],LEATHER,10)
+	for n in 4:
+		var knuckle:=X*(.009-.001*absf(n-1.5))+Z*((n-1.5)*.008)
+		var bend:=knuckle+X*.012-Y*.003
+		b.pipe(knuckle+Y*.009,bend,.0049,EDGE,8,.0045)
+		b.pipe(bend,knuckle+X*.007-Y*.013,.0047,LEATHER.lightened(.11),8,.004)
+	b.pipe(-X*.009+Y*.004+Z*.014*sign_z,X*.007+Y*.006+Z*.019*sign_z,.007,LEATHER,8)
+	b.pipe(X*.007+Y*.006+Z*.019*sign_z,X*.018+Y*.008+Z*.004*sign_z,.006,EDGE,8,.005)

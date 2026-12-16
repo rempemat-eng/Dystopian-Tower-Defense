@@ -41,7 +41,9 @@ func save(file:String):
 	page.queue_redraw()
 	await RenderingServer.frame_post_draw
 	var im:=stage.get_texture().get_image()
-	if im.save_png(paths[3].path_join(file+".png"))!=OK:quit(1)
+	if im.save_png(paths[3].path_join(file+".png"))!=OK:
+		quit(1)
+		return
 	print("Filed ",file)
 func comparisons(what:String,items:Array,n:int,prefix:String):
 	for k in range(0,items.size(),n):

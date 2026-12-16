@@ -14,6 +14,24 @@ func portrait(name_:String,number:int)->Texture2D:
 		target=host.find_child("WatchPlatform",true,false)
 		target.reparent(host)
 		host.get_node("BoardIron").free()
+	elif name_=="nest":
+		var level:=number+1
+		var deck=lens.stock.crew(host,"nest",level,-1 if not number else (0 if number==1 else 1))
+		target=deck.heads[number]
+		target.reparent(host)
+		target.transform=Transform3D.IDENTITY
+		deck.free()
+	elif name_=="sight":
+		var deck=lens.stock.crew(host,"sight",1,-1)
+		target=Node3D.new()
+		host.add_child(target)
+		var head:=deck.get_node("Head") as Node3D
+		deck.rotation.y=0.
+		head.rotation.y=0.
+		deck.get_node("Watch").work({},.0)
+		deck.get_node("Watch").platform.reparent(target)
+		head.reparent(target)
+		deck.free()
 	else:
 		var hands:=Hands.new()
 		host.add_child(hands)
@@ -23,7 +41,10 @@ func portrait(name_:String,number:int)->Texture2D:
 		hands.person(hands,Vector3.ZERO,hands.prone,name_=="watch")
 		hands.pose(0.,.17,0.)
 		target=hands.worker
-	var axis:=Basis.looking_at(-Vector3(.765,.271,.63).normalized(),Vector3.UP)
+	var direction:=Vector3(.765,.271,.63)
+	if name_=="sight":direction=Vector3(.485,.105,.985)
+	if name_=="nest":direction=Vector3(.488,.202,.94)
+	var axis:=Basis.looking_at(-direction.normalized(),Vector3.UP)
 	var region:AABB
 	var first:=true
 	var meshes:Array=[target] if target is MeshInstance3D else target.find_children("*","MeshInstance3D",true,false)
