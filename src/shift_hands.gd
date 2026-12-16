@@ -144,6 +144,7 @@ func station(post:Node3D,job:String,level:int,branch:int):
 			desk.pipe(seat,seat+Y*.068,.021,OIL)
 			desk.block(seat+Y*.08,Vector3(.126,.033,.135),.009,BOOT)
 	preload("res://src/yard_signatures.gd").mount(desk,job,level,branch)
+	preload("res://src/regional/line/refit_shapes.gd").mount(desk,job,level,branch)
 	piece(platform,desk,"Landing_"+job+str(level)+str(branch))
 	if not trigger:
 		person(platform,seat,prone,job=="watch")

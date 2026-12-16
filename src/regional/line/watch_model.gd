@@ -46,6 +46,7 @@ func _init(job:String,level:int,branch:int):
 	preload("res://src/union_mark.gd").foundation(b,job,level)
 	if saw:_saw(b,branch)
 	else:_gallery(b,branch)
+	if not saw:preload("res://src/regional/line/refit_shapes.gd").mount(b,job,level,branch)
 	Hands.piece(self,b,job+"Yard"+str(level)+str(branch))
 	preload("res://src/district_finish.gd").dress(self,job,"",true)
 
@@ -95,7 +96,8 @@ func _saw(b,side:int):
 	bed.beam(can+Z*.101-Y*.087-X*.065,can+Z*.101+Y*.083+X*.065,.017,.014,FERRO)
 	bed.pipe(can-X*.077+Y*.105,Vector3(.188,.212,-.427),.014,OIL)
 	bed.pipe(Vector3(.11,.398,.415),Vector3(.088,.397,.282),.024,OIL)
-	Hands.piece(pivot,bed,"Turntable")
+	preload("res://src/regional/line/refit_shapes.gd").mount(bed,"blade",revision,side)
+	Hands.piece(pivot,bed,"Turntable"+str(side))
 	var hand:=Hands.new()
 	pivot.add_child(hand)
 	hand.task="blade"
