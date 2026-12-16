@@ -9,11 +9,11 @@ Play at 1920 × 1080, Standard tilt, High. A review cell is 120 × 120. A run of
 | Salt Exchange | The blank intervals between the retaining walls are brine, crane travel or build pads. No new props across the siding. |
 | Low Tide Works | The long apron below the deck is the moving flood boundary. Keep it readable under both water levels. |
 | Ropewalk | Added paired pitch tubs on the left of the winding shed, bound coils beyond the spools and hemp stretched on the south bank between facing heads. Kept the cart approach open. |
-| Rag mill | The inner return has a wash header and three dye vats. The outer bend has a rail of short test lengths. Two carts of dyed cloth, tied cores and runoff occupy the loading court and its west approach. A louvred monitor breaks the roof above the service bench. |
+| Rag mill | The inner return has a wash header and three dye vats. The outer bend has a rail of short test lengths. A strapped pallet of offcuts, two cloth carts, tied cores, a winding stand and runoff occupy the loading court and its west approach. A louvred monitor breaks the roof above the service bench. |
 | Dry Dock 12 | Added spare spools in chocks, stored plate, keel blocks off the short rails and roof ventilation. The unoccupied section in front of the crane is under its hook. |
 | The thaw line | A maintenance sledge between the pools carries lagging on timber runners. Keep the two thaw surfaces and their steam clear. |
 
-The [yard mesh test](../../../test/frontier/workyards.gd) samples the built vertices against the route segments and registered post centres. The first layout crowded the central dock plot. Shifting and narrowing the trestle cleared it. For each of twelve loads the same test places a crew in its footprint, checks that the load clears and checks that the stock returns after a sale. Placing on any regular site keeps the twelve loads in view. Those checks do not simulate machinery travel.
+The [yard mesh test](../../../test/frontier/workyards.gd) samples the built vertices against the route segments and registered post centres. The first layout crowded the central dock plot. Shifting and narrowing the trestle cleared it. For each of fourteen loads the same test places a crew in its footprint, checks that the load clears and checks that the stock returns after a sale. Placing on any regular site keeps the fourteen loads in view. Those checks do not simulate machinery travel.
 
 ## Traffic in front of the yard
 

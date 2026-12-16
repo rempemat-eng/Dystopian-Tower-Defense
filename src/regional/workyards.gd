@@ -158,6 +158,42 @@ static func mill(b:B,store:=Callable()):
 		b.beam(tie-Z*.47,tie+Z*.47,.08,.044,IRON)
 		for side:float in SIDES:b.beam(tie+Z*.47*side,tie+Z*.5*side-Y*.644,.061,.071,IRON)
 
+	# Pressed offcuts in transit. Leave both surveyed crew sites open.
+	if store.is_valid():b=store.call()
+	var pack:=Vector3(-8.16,-.031,-.382)
+	skid(b,pack,1.122,.862)
+	for j in 5:
+		var end:=pack+Vector3(.028*sin(j*3.6),.239+j*.126,.021*cos(j*5.))
+		var dye_tone:=Color("783934") if j<3 else Color("a37a51")
+		b.block(end,Vector3(1.034,.13,.775),.068,dye_tone.lightened(.047*(j%3)),.024*sin(j*3.))
+		b.beam(end-X*.406+Z*.389,end+X*.414+Z*.389,.02,.029,dye_tone.darkened(.29))
+	for side:float in SIDES:
+		var strap:=pack+X*.304*side+Y*.817
+		b.beam(strap-Z*.409,strap+Z*.409,.063,.023,TAR)
+		for t:float in SIDES:b.beam(strap+Z*.409*t,strap+Z*.419*t-Y*.698,.061,.026,TAR)
+
+	# A short winding stand for taking dyed felt off the next cart.
+	if store.is_valid():b=store.call()
+	var spindle:=Vector3(4.335,.904,-.34)
+	for side:float in SIDES:
+		var end:=spindle+X*.632*side
+		var sole:=end-Y*.875
+		b.beam(sole-Z*.521,sole+Z*.521,.132,.118,IRON)
+		for t:float in SIDES:b.beam(sole+Z*.45*t,end,.084,.108,OAK)
+		b.block(end,Vector3(.161,.202,.25),.04,IRON)
+	b.pipe(spindle-X*.775,spindle+X*.839,.064,ZINC,10)
+	b.pipe(spindle-X*.538,spindle+X*.538,.298,Color("495265"),18)
+	for side:float in SIDES:
+		var rim:=spindle+X*.522*side
+		b.pipe(rim,rim+X*.032*side,.326,RUST,18)
+	var crank:=spindle+X*.813
+	var tip:=crank+Vector3(0,-.151,.228)
+	b.beam(crank,tip,.051,.054,IRON)
+	b.pipe(tip,tip+X*.178,.047,OAK,8)
+	var hem:=spindle+Z*.302
+	b.quad(hem-X*.493,hem+X*.493,hem+Vector3(.493,-.594,.11),hem+Vector3(-.493,-.594,.11),Color("525c70"))
+	b.beam(hem+Vector3(-.496,-.59,.11),hem+Vector3(.496,-.59,.11),.033,.052,Color("b99971"))
+
 static func canal(b:B,store:=Callable()):
 	vent(b,Vector3(8.452,1.631,-4.42),1.34)
 	if store.is_valid():b=store.call()
