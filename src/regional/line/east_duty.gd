@@ -16,9 +16,9 @@ const BOOK:={
 		["Dredge the cut", "htk pn tX ht kkrp"]],
 	"mill":[
 		["Canvas on the court", "dBr dDrr bRdr"],
-		["The mending run", "Dddr Hvbr BdDrB dhs"],
-		["Rolls off the loom", "hvDl DRb HLV hdvRs"],
-		["Wet hides", "Dhvbr hnvRs HVdr NLbrD"],
+		["The mending run", "Dddr HVbr BdDrB dhs"],
+		["Rolls off the loom", "hvdl DRb HLV hdvRs"],
+		["Wet hides", "Dhvbr hnvRs HVdr NLbrd"],
 		["Unpaid toll", "brHVS ddlsd BDRbd hozDL"],
 		["Paper ration", "DLrRD HVnvs dDddr HVRbd"],
 		["Under felt", "hdvDR HVdRs lDBrb nHVSd hvdR"],
@@ -53,7 +53,7 @@ const BOOK:={
 # time to settle before the two support trucks can reinforce one another.
 const PRESSURE:={
 	"canal":[.97,1.11,1.32,1.96,2.78,3.91,5.08,6.31,7.10,7.83],
-	"mill":[.69,.78,.87,.95,1.14,1.42,1.64,1.90,2.14,2.28],
+	"mill":[.69,.78,.82,.91,1.14,1.42,1.64,1.90,2.14,2.28],
 	"dock":[.81,.95,1.16,1.52,1.83,2.28,2.66,3.16,3.67,4.11],
 	"thaw":[1.01,1.24,1.42,1.68,1.98,2.22,2.48,2.94,3.46,3.79]}
 const HOME:={

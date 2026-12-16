@@ -20,7 +20,7 @@ const CARDS:={
 	"v:chain":["Chain tractor","Two water carts shield a tractor. Each adds four plates and takes 2 more water at the gate.","Hire a Line gang west of the lock.","Bank the cart for scrap or leave it on the road to hold traffic."],
 	"v:dredger":["Lock dredger","A loose load on the west bank gives the dredger a tow across the cut in just 1 s.","Take the marked load within 2.5 s.","With the west bank clear, save the capstan to hold the crossing."],
 	"v:dray":["Covered dray","A covered cab that slips through a closed row stays hidden until the junction.","Open its row once while it passes the blinds.","If you miss the window, a Spillway can strip the cover."],
-	"v:service":["Breakdown van","The mill sends a fitter to patch a damaged Bowser. Each van gets one repair.","Stop the van or the tanker within 1.92 s.","A Shift bell with Knock off cancels the patch."],
+	"v:service":["Patch balloon","A mill fitter drifts over queues and strips under sewn felt. One repair restores 34% of a Bowser’s health.","Cloudburst and Full gallery hit the balloon.","Flood the Bowser within 1.92 s or cancel the repair with Knock off."],
 	"v:press":["Felt press","The press can wrap itself in four layers of felt behind the court blinds.","Open the court before the press arrives.","If the wrap holds, use rapid hits to tear through it."],
 	"v:flatbed":["Recovery flatbed","The truck claims one wreck. After 2.5 s the load drives on as a Buggy with the same damage.","Soak the flatbed or stop it, then collect the wreck.","There is only one rebuild attempt per truck."],
 	"v:jack":["Rail jack","A loose wreck ahead of the jack can fill its rack with eight plates.","Lift the marked wreck with the yard crane.","You have 2.5 s from the lift warning. Keep a crane call in hand."],
@@ -54,8 +54,8 @@ const CARDS:={
 	"t:decant":["Stand scale","The weigh crew drains spare skins, cutting a Skin cart’s draw to 1 water.","Skin carts before they reach a queue.","The scales can also seal one Bowser tank. Leave tractors to the Line gang."],
 	"t:capstan":["Mooring post","Harbour hands pull down a Pontoon van’s side floats and brake the cab.","Vans on the ferry lift or crossing a flooded bank.","Keep the cradle in reach. The crew can also brake Runners and Tenders."],
 	"t:grit":["Gritter","The winter road crew strips skis from Ice runners, ending their spray and steam sprints.","Ice runners speeding through steam.","It also brakes Runners and Buggies. Keep another post for the boiler."],
-	"t:blade":["Blade crew","A Ropewalk fitter salvaged a quarry saw. The boom winds up before dropping on one truck.","Plated trucks and slow road trains.","Cut three plates or deal a heavy hit. Use Road comb to hold a truck in reach. Gliders fly clear."],
-	"t:nest":["Gun nest","Three hands guard the quarry grades from a sandbagged scaffold. Each follows a different vehicle.","Runners and Buggies arriving together.","Cover the merge. Shots bounce off plate. Only Full gallery can reach Gliders."]}
+	"t:blade":["Blade crew","A Ropewalk fitter salvaged a quarry saw. The boom winds up before dropping on one truck.","Plated trucks and slow road trains.","Cut three plates or deal a heavy hit. Use Road comb to hold a truck in reach. Aircraft fly clear."],
+	"t:nest":["Gun nest","Three hands guard the quarry grades from a sandbagged scaffold. Each follows a different vehicle.","Runners and Buggies arriving together.","Cover the merge. Shots bounce off plate. Only Full gallery can reach aircraft."]}
 
 # Share the training camera and the depot kits. Seven slots cover the
 # open page and the index, even after browsing the entire archive.

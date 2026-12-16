@@ -14,7 +14,7 @@ const JOBS:={
 	"repeater":[
 		["Change hands","Half the pause on a switch. Rest after 2 fewer shots."],
 		["Pair watch","Halve the remaining switch pause. Lose 0.25 m of reach."],
-		["Roof watch","Prefer Gliders. Cycle 15% faster in air, 10% slower on road."],
+		["Roof watch","Prefer aircraft. Cycle 15% faster in air, 10% slower on road."],
 		["Steady hands","Hold for 4 more shots. Switching adds 0.08 s."],
 		["Gate detail","Hit 15% harder from shot 3. First hit does 15% less."],
 		["Close company","Cycle 15% faster against jams, 10% slower otherwise."]],
@@ -55,7 +55,7 @@ const JOBS:={
 		["Cold edge","Spare loose wrecks. Lose 0.7 m of reach."]],
 	"flak":[
 		["Wide net","Catch wings up to 3.25 m apart. Hit 15% less."],
-		["Chain flight","Hit one extra Glider per burst. Cycle 20% slower."],
+		["Chain flight","Hit one extra aircraft per burst. Cycle 20% slower."],
 		["Wing tip","Secondary hits do 50% more. First hit does 25% less."],
 		["Cloud gap","Gain 1 m of reach. Catch wings only 1.5 m apart."],
 		["Single file","Skip one secondary wing. Primary hit does 40% more."],
@@ -70,7 +70,7 @@ const JOBS:={
 	"watch":[
 		["Long call","Marks last 0.5 s longer. Lose 0.75 m of reach."],
 		["Whistle code","Marks last another 0.35 s. Cycle 20% slower."],
-		["Sky signal","Glider marks add 55% damage. Road marks add 20%."],
+		["Sky signal","Air marks add 55% damage. Road marks add 20%."],
 		["Close beacon","Marks add 40% damage. Lose 1 m of reach."],
 		["Hill lamp","Marks last 0.3 s longer. Cycle 15% slower."],
 		["Brake lights","Add 10 points to marks in jams. Lose 15 points otherwise."]],

@@ -25,7 +25,7 @@ func _init():
 	paths.bell=[
 		{"name":"Day porter","description":"Hold a cab through the next blind.",
 		 "cap_name":"Hand stamp","cap_description":"Pass one call to the following cab."},
-		{"name":"Night porter","description":"Call out a stopped van for a partner.",
+		{"name":"Night porter","description":"Call out a hovering balloon for a partner.",
 		 "cap_name":"Knock off","cap_description":"Cancel one patch. Resets in 8 s."}]
 
 func tower_stats(_kind:String,level:int,_branch:int)->Dictionary:
@@ -58,6 +58,7 @@ static func bay(e:Dictionary)->int:
 	return -1
 
 func closed(e:Dictionary)->bool:
+	if e.get("windborne",false):return false
 	if e.type=="dray" and e.get("stripped",false):return false
 	return e.get("wrapped",false) or e.grade!=open and bay(e)>=0
 
@@ -136,13 +137,13 @@ func _repair(g,v:Dictionary):
 		lead=e
 		break
 	if v.get("fix",-1)<0:
-		if not lead or g._wet(v) or g._wet(lead):return
+		if not lead or g._wet(lead):return
 		v.fix=lead.id
 		v.service_left=PATCH
 		for member in [v,lead]:
 			member.working=true
 			member.warning=.01
-	if not lead or g._wet(v) or g._wet(lead):
+	if not lead or g._wet(lead):
 		_close(v,lead)
 		saved+=1
 		return
@@ -165,7 +166,7 @@ func _repair(g,v:Dictionary):
 		lead.patched=true
 		lead.hp=mini(lead.max_hp,lead.hp+roundi(lead.max_hp*.34))
 		patches+=1
-		_order("Bowser patched   /   stop the van sooner")
+		_order("Bowser patched   /   stop the balloon sooner")
 
 func step(g):
 	lock=maxf(0.,lock-g.TICK)
@@ -223,7 +224,7 @@ func _docket(g,e:Dictionary,here:int,covered:bool):
 
 func after_move(g):
 	for e in g.enemies:
-		var here:=bay(e)
+		var here:=-1 if e.get("windborne",false) else bay(e)
 		var covered:bool=here>=0 and e.grade!=open
 		if covered and (not e.get("covered",false) or here!=e.get("bay",-1)) and e.get("called",0.)>0.:
 			if e.get("keep_through",false):e.keep_through=false

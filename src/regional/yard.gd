@@ -574,7 +574,8 @@ func draw_hud():
 	if g.spill:circle(Vector2(g.spill.x,g.spill.z),g.spill.radius,Jade)
 	if not hud_visible:return
 	for e in g.enemies:
-		var p:=Map.actor(e)-Map.lift(1.28)
+		var p:=Map.actor(e)-Map.lift(2.58 if e.get("windborne",false) else 1.28)
+		if e.get("windborne",false) and p.y<82. and p.y> -80.:p.y=82.
 		if e.type=="kite":
 			p=Map.actor(e)-Vector2(0,air._gauge_lift(e,rigs.instances.get(e.id)))
 		if e.hp<e.max_hp or e.type in ["boss","press","boiler","shop"]:

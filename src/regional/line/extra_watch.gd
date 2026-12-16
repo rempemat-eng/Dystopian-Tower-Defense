@@ -1,18 +1,19 @@
 extends RefCounted
+const Flight=preload("res://src/flight.gd")
 ## Commissioned on the Regional Line only. One simulation clock per hand.
 ## Timers belong to the installed post and survive a mid-wave refit.
 const BASE:={
 	"blade":{"name":"Blade crew","cost":116,"range":3.36,"damage":92,"rate":.68},
 	"nest":{"name":"Gun nest","cost":96,"range":4.58,"damage":7,"rate":2.83}}
 const HELP:={
-	"blade":"Wind up at the verge. Cut three plates or hit one cab. Misses Gliders.",
+	"blade":"Wind up at the verge. Cut three plates or hit one cab. Misses aircraft.",
 	"nest":"Three hands track separate light vehicles. Fire bounces off plate."}
 const REFITS:={
 	"blade":[
 		{"name":"Twin kerf","description":"Take five plates from one truck.","cap_name":"Through cut","cap_description":"If the last plate comes off, deal the full hit as well."},
 		{"name":"Long bar","description":"Reach 0.55 m farther. Quicker drop.","cap_name":"Back stroke","cap_description":"Clip one nearby ground cab for half damage on the return."}],
 	"nest":[
-		{"name":"Fourth chair","description":"Watch four different cabs at once.","cap_name":"Full gallery","cap_description":"Five hands. Spare hands can cover passing Gliders."},
+		{"name":"Fourth chair","description":"Watch four different cabs at once.","cap_name":"Full gallery","cap_description":"Five hands. Spare hands can cover aircraft."},
 		{"name":"Long shift","description":"Keep three seats. Harder, slower hits.","cap_name":"Night relief","cap_description":"Every third hit per seat can knock off one plate."}]}
 const PRICES:={"nest":[81,118],"blade":[93,141]}
 const WIND:=.53
@@ -147,6 +148,6 @@ static func _nest(g,t:Dictionary):
 		t.cooldown=maxf(t.cooldown,hand.rest)
 
 static func _rank(e:Dictionary)->int:
-	if e.type=="kite":return 0
+	if Flight.airborne(e):return 0
 	if e.armor>0:return 1
 	return 3 if e.type in ["bike","buggy","pinch","sled"] else 2

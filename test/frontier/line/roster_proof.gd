@@ -12,7 +12,7 @@ const WATCH:={
 	"mortar":"Hits a whole queue. Leave room for the blast to land.",
 	"winch":"Holds a truck or reels in a wreck. Cannot do both at once.",
 	"pitch":"Burns packed riders and scorches loose scrap.",
-	"flak":"Catches several Gliders in a single burst.",
+	"flak":"Catches Gliders and Patch balloons.",
 	"sight":"Builds damage with each hit on the same heavy cab.",
 	"rack":"Strips plates off armoured trucks and final machines.",
 	"watch":"Marks targets through dust so other crews hit harder.",
@@ -26,7 +26,7 @@ const WATCH:={
 	"capstan":"Folds floats on a Pontoon van and holds the cab.",
 	"condenser":"Clears steam around a cab to restore the sight line.",
 	"grit":"Strips skis off Ice runners and clears their spray.",
-	"blade":"Drops on one truck. Cuts plate, misses Gliders.",
+	"blade":"Drops on one truck. Cuts plate, misses aircraft.",
 	"nest":"One light vehicle per hand. Plate turns shots aside."}
 const FLEET:=[
 	{"bike":"Passes a queue on the shoulder.","buggy":"Brakes hard at the first jam from wave 3.","hauler":"Crushes wrecks and leaves salvage when stopped.","scrapper":"Hooks a wreck, then tows the scrap away.","boss":"Crushes a wreck for four plates before a rush."},
@@ -34,7 +34,7 @@ const FLEET:=[
 	{"flatbed":"Rebuilds one wreck as a Buggy in 2.5 s.","chief":"Waves one escort past a jam.","jack":"Lifts a loose wreck for eight plates."},
 	{"tender":"Skirts a queue on flooded ground.","raft":"Raised floats shield it from direct fire.","tug":"Floods every bank for 10 s."},
 	{"chain":"Each attached cart adds four plates and takes 2 more water.","pinch":"Sprints off the far end after a wait at the crossing.","bladder":"Opens spare skins in a jam to take twice the water.","dredger":"Uses a loose load to get a fast tow across the cut."},
-	{"dray":"Stays hidden in a closed row until the junction.","service":"Stops once to repair a damaged Bowser.","carrier":"Covers the next cab for 3 s.","press":"Adds four layers of felt behind closed blinds."},
+	{"dray":"Stays hidden in a closed row until the junction.","service":"Flies over jams. Patches one Bowser in 1.92 s.","carrier":"Covers the next cab for 3 s.","press":"Adds four layers of felt behind closed blinds."},
 	{"sling":"Lands with six plates unless the sling is opened.","draw":"Each attached trailer takes 8 diesel. The cab takes 4.","shop":"Bolts on twelve plates during the ferry stop."},
 	{"flush":"Opens a grate to steam both ponds for 6.4 s.","sled":"Sprays snow and sprints through steam.","boiler":"Thaws a fast lane for Runners along the south bank."}]
 var plate:=Plate.new()

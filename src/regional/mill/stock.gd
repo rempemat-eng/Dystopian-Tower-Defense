@@ -1,6 +1,6 @@
 extends RefCounted
-## Varnished canvas covers a wash-water cart. The breakdown crew carries
-## hose and a work ladder. The mill press retains its two iron rolls.
+## Varnished canvas covers a wash-water cart. The fitter rides a felt balloon.
+## The mill press retains its two iron rolls.
 const B=preload("res://src/fieldworks.gd")
 const YARD=preload("res://src/yard_steel.gd")
 const X=Vector3.RIGHT
@@ -90,33 +90,6 @@ static func dray(b:B,body:Node3D,canvas:Color):
 		shroud.beam(peak.lerp(tip,.66)+Y*.009,shoulder.lerp(brow,.66)+Y*.009,.051,.016,IRON)
 	paint(shroud,"Wrap",body,Vector3.ZERO).visible=false
 
-static func service(b:B,body:Node3D):
-	b.block(Vector3(-.338,.59,0.),Vector3(1.17,.58,.738),.072,Color("864d37"))
-	b.block(Vector3(-.34,.879,0),Vector3(1.21,.063,.76),.071,ASH)
-	for side:float in [-1.,1.]:
-		var f:=Vector3(-.656,.579,.383*side)
-		b.block(f,Vector3(.399,.358,.028),.012,RUST)
-		for i in 3:b.pipe(f+X*.104*i-X*.101-Y*.069,f+X*.104*i-X*.101+Y*.116,.025,DULL)
-		for k in 4:b.beam(Vector3(-.386+k*.041,.718,side*.391),Vector3(-.386+k*.041,.56,side*.391),.013,.015,EDGE)
-		b.block(Vector3(-.444,.944,side*.267),Vector3(1.096,.051,.046),.01,DULL)
-	for i in 8:b.pipe(Vector3(-.91+i*.131,.957,-.264),Vector3(-.91+i*.131,.957,.264),.023,BRASS)
-	for i in 2:
-		var coil:=B.new()
-		for n in 3:
-			var r:=.109+n*.021
-			for j in 13:
-				var a:=Vector3(cos(j*TAU/13.),sin(j*TAU/13.),0.)*r
-				coil.pipe(a,a.rotated(Z,TAU/13.),.014,BRASS if n==2 else DULL,5)
-		paint(coil,"SpareHose" if i else "FeedHose",body,Vector3(-.121,.619,(.412 if i else -.412)))
-	# The service ladder carries a folding, striped work signal.
-	b.beam(Vector3(-.894,.82,.22),Vector3(-.894,1.12,.22),.047,.047,IRON)
-	var board:=B.new()
-	board.block(-X*.21,Vector3(.432,.168,.045),.011,LAC)
-	for j in 3:
-		var a:=-X*(.386-.116*j)
-		board.beam(a+Z*.028-Y*.079,a+Z*.028+X*.085+Y*.078,.049,.018,CREAM)
-	paint(board,"Work",body,Vector3(-.888,1.086,.213))
-
 static func press(b:B,body:Node3D):
 	b.block(Vector3(-.336,.47,0),Vector3(1.836,.226,1.06),.063,RUST)
 	for side:float in [-1.,1.]:
@@ -162,6 +135,7 @@ static func press(b:B,body:Node3D):
 	b.pipe(Vector3(.269,1.426,-.527),Vector3(.269,1.426,.527),.057,RUST,12)
 
 static func convoy(key:String,id:int)->Node3D:
+	if key=="service":return preload("res://src/regional/mill/patch.gd").make()
 	var body:=Node3D.new()
 	var b:=B.new()
 	var large:=key=="press"
@@ -169,12 +143,12 @@ static func convoy(key:String,id:int)->Node3D:
 	var tread:=.46 if large else .346
 	var cab:=Vector3(.767 if large else .431,.19 if large else .094,0.)
 	var pigment:Color=[LAC,Color("665a48"),Color("62716b")][id%3]
-	if key=="service":pigment=Color("a75f35")
 	b.block(Vector3(-.031,.293 if not large else .426,0),Vector3(2.29 if large else 1.56,.139,tread*1.64),.033,TAR)
 	var length:=.839 if large else .526
 	for x in [length,-length]:
-		b.pipe(Vector3(x,r+.021,-tread),Vector3(x,r+.021,tread),.06,TAR)
-		for z in [-tread,tread]:tyre(body,x,z,r,pigment)
+		var radius:float=.235 if not large and x<0. else r
+		b.pipe(Vector3(x,radius+.021,-tread),Vector3(x,radius+.021,tread),.06,TAR)
+		for z in [-tread,tread]:tyre(body,x,z,radius,pigment)
 	if large:
 		for z in [-tread,tread]:tyre(body,-.245,z,r,EDGE)
 	var span:=tread*2.02
@@ -192,7 +166,6 @@ static func convoy(key:String,id:int)->Node3D:
 		for j in 3:b.beam(pass_+X*j*.058,pass_+Y*.111+X*(.043+j*.058),.022,.019,CREAM)
 	for i in 5:b.block(cab+Vector3(.442,.312+i*.022,0),Vector3(.017,.015,.221),.001,TAR)
 	if key=="dray":dray(b,body,CANVAS if id%2 else Color("997556"))
-	if key=="service":service(b,body)
 	if key=="press":press(b,body)
 	paint(b,"Cab",body,Vector3.ZERO)
 	preload("res://src/haul_trim.gd").fit(body,key)

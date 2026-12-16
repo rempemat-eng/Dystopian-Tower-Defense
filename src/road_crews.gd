@@ -1,4 +1,5 @@
 extends RefCounted
+const Flight=preload("res://src/flight.gd")
 ## Interactions with a particular stretch of tarmac. A device at the crossing
 ## has one chainage and one height, even if two centre lines coincide in plan.
 
@@ -68,7 +69,7 @@ static func strip(g,t:Dictionary):
 	# cannot invalidate an advancing iterator or leave a trailer attached.
 	var touched:Array
 	for e in g.enemies:
-		if e.type=="kite" or e.burrowed or e.get("afloat",false):continue
+		if Flight.airborne(e) or e.burrowed or e.get("afloat",false):continue
 		if not g._shares_road(e,mark):continue
 		var remain:float=mark.distance-e.distance
 		if remain>5.:break
@@ -154,7 +155,7 @@ static func bank_hook(g,t:Dictionary,e:Dictionary)->void:
 # Reverse through empty road only. Respect the same road's arrival pocket,
 # gates, tow buffers and portals. Never bypass a stop or erase spent delay.
 static func displace(g,e:Dictionary,metres:float)->bool:
-	if e.type in ["kite","boss"] or e.tow>=0 or e.hook>=0 or e.get("working",false) or e.get("afloat",false) or e.burrowed:
+	if Flight.airborne(e) or e.type=="boss" or e.tow>=0 or e.hook>=0 or e.get("working",false) or e.get("afloat",false) or e.burrowed:
 		return false
 	var lengths:Array=g.map.lengths(e.grade)
 	var to:=maxf(lengths[0],e.distance-minf(metres,(g.DELAY_LIMIT-e.delay)*e.speed))
@@ -165,7 +166,7 @@ static func displace(g,e:Dictionary,metres:float)->bool:
 			if e.distance>lengths[edge]:to=maxf(to,lengths[edge]+.1)
 	if to>=e.distance-.02:return false
 	for other in g.enemies:
-		if e.id==other.id or other.type=="kite" or other.get("afloat",false):continue
+		if e.id==other.id or Flight.airborne(other) or other.get("afloat",false):continue
 		if other.distance>e.distance or not g._shares_road(e,other):continue
 		to=maxf(to,other.distance+g._gap(e,other))
 	for w in g.wrecks:

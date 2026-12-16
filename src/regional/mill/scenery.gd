@@ -634,14 +634,12 @@ func sync_local(g,time:float):
 		if e.type not in ["dray","service","press"]:continue
 		var rig:=_update_body(e.id,e.type,0,0)
 		rig.rotation.y=-e.angle
-		rig.position=Vector3(e.x,.004*sin(e.distance*5.31),e.z)
+		rig.position=Vector3(e.x,e.height+.004*sin(e.distance*5.31),e.z)
 		for item in rig.get_children():
 			if item.has_meta("wheel"):item.rotation.z=-e.distance/item.get_meta("wheel")
 		match e.type:
 			"service":
-				var left:float=e.get("service_left",0.)
-				for key in ["FeedHose","SpareHose"]:rig.get_node(key).rotation.z=left*4.
-				rig.get_node("Work").rotation.z=-1.07 if left>0. else .11
+				preload("res://src/regional/mill/patch.gd").drift(rig,g,e,time)
 			"press":
 				for i in 4:
 					var pad:=rig.get_node("Felt%d"%i)

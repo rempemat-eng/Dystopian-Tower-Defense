@@ -4,7 +4,7 @@ extends RefCounted
 const TYPES := {
 	"repeater": {
 		"name":"Ratchet", "cost":70, "range":4.0, "damage":9, "rate":3.75,
-		"description":"Tracks Runners and Gliders. Switching targets slows its fire."
+		"description":"Tracks Runners and aircraft. Switching targets slows its fire."
 	},
 	"comb": {
 		"name":"Road comb", "cost":75, "range":3.6, "damage":22, "rate":1.,
@@ -20,7 +20,7 @@ const TYPES := {
 	},
 	"sight": {
 		"name":"Long sight", "cost":115, "range":7.6, "damage":38, "rate":.92,
-		"description":"Hits a Bowser twice as hard from shot three. Cannot hit Gliders."
+		"description":"Hits a Bowser twice as hard from shot three. Cannot hit aircraft."
 	},
 	"pitch": {
 		"name":"Pitch pot", "cost":95, "range":3.45, "damage":14, "rate":1.6,
@@ -28,7 +28,7 @@ const TYPES := {
 	},
 	"flak": {
 		"name":"Cloudburst", "cost":90, "range":5.25, "damage":38, "rate":1.5,
-		"through":true, "description":"Hits up to two nearby Gliders per burst. Ignores road traffic."
+		"through":true, "description":"Hits up to two nearby aircraft per burst. Ignores road traffic."
 	},
 	"rack": {
 		"name":"Bottle rack", "cost":175, "range":5.9, "damage":82, "rate":.39,
@@ -65,8 +65,8 @@ const BRANCHES := {
 	"repeater":[
 		{"name":"Feed drum","description":"Longer bursts on one target",
 		 "cap_name":"Double clutch","cap_description":"Switch between nearby jammed vehicles without slowing fire."},
-		{"name":"Side deck","description":"Track Gliders faster",
-		 "cap_name":"Split shift","cap_description":"A second shot hits another target. It picks Gliders first."}
+		{"name":"Side deck","description":"Track aircraft faster",
+		 "cap_name":"Split shift","cap_description":"A second shot hits another target. It picks aircraft first."}
 	],
 	"comb":[
 		{"name":"Roll up","description":"Refill a part-used strip in a gap",
@@ -99,10 +99,10 @@ const BRANCHES := {
 		 "cap_name":"Clean break","cap_description":"Fire closer to wrecks without scorching fresh Bowser loads."}
 	],
 	"flak":[
-		{"name":"Upper pair","description":"Hit a third nearby Glider",
-		 "cap_name":"Second ceiling","cap_description":"A second burst waits for the next Glider through the same spot."},
-		{"name":"Tracking dish","description":"Reach Gliders 1.25 m farther",
-		 "cap_name":"Low pass","cap_description":"Hit shoulder riders when no Glider is in reach."}
+		{"name":"Upper pair","description":"Hit a third nearby aircraft",
+		 "cap_name":"Second ceiling","cap_description":"A second burst waits for the next aircraft through the same spot."},
+		{"name":"Tracking dish","description":"Reach aircraft 1.25 m farther",
+		 "cap_name":"Low pass","cap_description":"Hit shoulder riders when no aircraft is in reach."}
 	],
 	"rack":[
 		{"name":"Upper bank","description":"Extra hit after a lull",

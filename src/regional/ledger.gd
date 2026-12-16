@@ -135,6 +135,12 @@ func glyph(kind:String,p:Vector2,span:float,alpha:=1.):
 					for x in [-11,-5,1,7]:box(x,-7,4,15,ink)
 					box(-12,-11,24,2,trim)
 					box(-11,1,22,2,trim)
+		"service":
+			draw_circle(Vector2(0,-5),8.7,ink,true,-1,true)
+			draw_arc(Vector2(4,-5),9.,2.04,4.24,12,trim,1.8,true)
+			for side in [-1.,1.]:
+				draw_line(Vector2(6.*side,0),Vector2(2.*side,8.),ink,1.7,true)
+			slab(Rect2(-4,7,8,5),trim,1)
 		_:
 			box(-14,4,28,3,ink)
 			for x in [-9,9]:draw_circle(Vector2(x,8),3,ink,true,-1,true)
@@ -152,7 +158,7 @@ func glyph(kind:String,p:Vector2,span:float,alpha:=1.):
 				"pinch":
 					box(-8,-3,10,6,trim)
 					draw_line(Vector2(4,4),Vector2(1,-7),ink,2.4,true)
-				"service","flush":
+				"flush":
 					slab(Rect2(-14,-8,19,11),ink,2)
 					box(-6,-7,3,9,dark)
 					box(-9,-4,9,3,dark)

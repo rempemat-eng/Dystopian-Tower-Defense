@@ -1,4 +1,5 @@
 extends RefCounted
+const Flight=preload("res://src/flight.gd")
 ## Movement at a two-grade junction. Both roads reach the merge at the
 ## same distance. The caller supplies vehicles sorted front to back.
 
@@ -25,7 +26,7 @@ static func _next_in_line(g, line: float) -> Dictionary:
 	# independently of sort order or which road the vehicle took.
 	var first := {}
 	for e in g.enemies:
-		if e.type == "kite" or e.distance > line: continue
+		if Flight.airborne(e) or e.distance > line: continue
 		if e.distance + e.velocity * g.TICK <= line: continue
 		var wait: int = e.get("merge_wait", 0)
 		if not first or wait > first.get("merge_wait", 0) or (
@@ -57,7 +58,7 @@ static func _pressure(g, lane: Array) -> void:
 static func _weave(g, bike: Dictionary, merge: float) -> void:
 	var offset := 0.0
 	for e in g.enemies:
-		if e.type in ["bike", "kite"] or absf(e.distance - bike.distance) >= 2.7: continue
+		if e.type=="bike" or Flight.airborne(e) or absf(e.distance - bike.distance) >= 2.7: continue
 		if e.grade == bike.grade or maxf(e.distance, bike.distance) >= merge:
 			offset = g.map.shoulder
 			break
@@ -80,7 +81,7 @@ static func advance(g, weigh := false) -> void:
 	for e in g.enemies:
 		e.was_jammed = e.jammed
 		e.jammed = false
-		if e.type == "kite": continue
+		if Flight.airborne(e): continue
 		# Front-to-back order finds the occupant before its queue. Never
 		# leave a stale reservation when a Picker drops a load or dies.
 		var tail:float=e.get("tail",e.distance-(TRAILER if e.tow>=0 else 0.))
@@ -104,6 +105,9 @@ static func advance(g, weigh := false) -> void:
 	var deck_lead := {}
 	for e in g.enemies:
 		var next: float = e.distance + e.velocity * g.TICK
+		if e.get("windborne",false):
+			g._advance_vehicle(e,next)
+			continue
 		if e.type == "kite":
 			g._advance_vehicle(e, e.distance + e.velocity * g.map.glide_ratio(g.wave) * g.TICK)
 			continue

@@ -54,7 +54,7 @@ static func make(difficulty:=1)->Game:
 static func definition()->Dictionary:
 	var roster:=Game.CONVOY.duplicate(true)
 	roster.d={"type":"dray","name":"Covered dray","hp":92,"speed":3.75,"length":1.72,"reward":3,"damage":2}
-	roster.v={"type":"service","name":"Breakdown van","hp":102,"speed":3.24,"length":1.84,"reward":3,"damage":2}
+	roster.v={"type":"service","name":"Patch balloon","windborne":true,"lee":-4.49,"hp":57,"speed":2.96,"length":1.84,"reward":3,"damage":2}
 	roster.f={"type":"press","name":"Felt press","hp":545,"speed":2.47,"length":2.54,"reward":12,"damage":10}
 	var shifts:=[]
 	for row in BOOK:

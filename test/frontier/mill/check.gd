@@ -89,6 +89,45 @@ func calls():
 	g._hit(g.towers[0],boss,9)
 	expect(boss.hp==91 and g.towers[0].dealt==9,"A stripped press takes ordinary damage")
 
+func flight():
+	var g=Book.make()
+	var balloon=cab(g,"v",24.)
+	var truck=cab(g,"h",24.5)
+	var r=g.rules
+	r.transfer()
+	r.after_move(g)
+	expect(balloon.height>3. and not balloon.covered and not r.closed(balloon),"Drifts above the blind")
+	expect(g._targetable("flak",balloon) and g._targetable("repeater",balloon),"Both air watches see the balloon")
+	for job in ["pitch","comb","winch","mortar","sight","blade","standpipe"]:
+		expect(not g._targetable(job,balloon),job+" misses balloon")
+	var stand={"x":balloon.x,"z":balloon.z,"type":"nest","level":3,"branch":0,"range":4.}
+	expect(g._valid_side(stand,balloon),"Gallery can track a balloon")
+	stand.branch=1
+	expect(not g._valid_side(stand,balloon),"Heavy chairs are ground only")
+	g._slow(balloon,.1,3.)
+	expect(balloon.drag==1. and g._drive(balloon)==balloon.speed,"No ground slow")
+	var court=cab(g,"v",23.4,1)
+	var tanker=cab(g,"h",23.8,1)
+	expect(court.z> -4.49 and tanker.x-court.x>2.,"Northern balloon clears the tanker and the HUD")
+	g.enemies.erase(court)
+	g.enemies.erase(tanker)
+	var start:float=balloon.distance
+	truck.velocity=0.
+	balloon.velocity=balloon.speed
+	for i in 30:g.map.traffic.advance(g)
+	expect(not balloon.jammed and balloon.distance>truck.distance and is_equal_approx(balloon.distance-start,.5*balloon.speed),"Wind passes queue without Glider shortcut")
+	var model=preload("res://src/regional/mill/patch.gd")
+	var post=model.make()
+	balloon.service_left=1.
+	balloon.fix=truck.id
+	post.position=Vector3(balloon.x,balloon.height,balloon.z)
+	model.drift(post,g,balloon,1.)
+	expect(post.get_node("Fall").visible and post.get_node("Fitter").position.y<0.,"Lower a fitter")
+	balloon.service_left=0.
+	model.drift(post,g,balloon,2.)
+	expect(not post.get_node("Fall").visible and post.get_node("Fitter").position.y>0.,"Retrieve fitter")
+	post.free()
+
 func vans():
 	for interrupt in ["none","stop","lost","spill","night","across"]:
 		var g=Book.make()
@@ -150,7 +189,7 @@ func loading_and_sight():
 	expect(not press.armor and r.turns==0,"No recharge on the exposed approach")
 	g=Book.make()
 	r=g.rules
-	var van=cab(g,"v",25.)
+	var van=cab(g,"b",25.)
 	var bell=issue(g,-1)
 	r.fire(g,bell,van)
 	r.after_move(g)
@@ -349,7 +388,7 @@ func hardware():
 		if style=="press":
 			for i in 4:expect(rig.has_node("Felt%d"%i),"One press apron per hit")
 		elif style=="service":
-			expect(rig.has_node("FeedHose") and rig.has_node("SpareHose") and rig.has_node("Work"),"Both hose reels and repair signal")
+			expect(rig.has_node("Fitter") and rig.has_node("Stove") and rig.has_node("Fall") and rig.has_node("Work"),"Basket, stove and visible rescue line")
 		else:
 			expect(rig.has_node("Canvas") and not rig.get_node("Wrap").visible,"The covering starts rolled up")
 		for part in rig.get_children():
@@ -418,6 +457,7 @@ func _initialize():
 	loading_and_sight()
 	rows_exist()
 	calls()
+	flight()
 	vans()
 	print("Rag mill   /   ",checks," checks   /   ",errors," failures")
 	quit(int(errors>0))

@@ -402,7 +402,7 @@ func use_surge(id:int)->bool:
 	return true
 
 func _wet(e: Dictionary) -> bool:
-	return not spill.is_empty() and e.type != "kite" and e.get("height",0.) <= .35 and _in_range(e,spill,spill.get("radius",SPILL_RADIUS))
+	return not spill.is_empty() and not airborne(e) and e.get("height",0.) <= .35 and _in_range(e,spill,spill.get("radius",SPILL_RADIUS))
 
 
 func _wash(e: Dictionary) -> void:
@@ -622,6 +622,19 @@ func _position(enemy: Dictionary) -> void:
 	enemy.z = point.y
 	enemy.angle = bearing
 	enemy.height = rules.elevation(map,enemy.distance)
+	if enemy.get("windborne",false):
+		# Same steady crosswind on both rows, independent of render time.
+		# The wind track stays on the mill side of the northern bluffs.
+		# A long line reaches the court across the low drying blinds.
+		var drift:float=.39+.206*sin(enemy.distance*.49)
+		var lee:float=enemy.get("lee",enemy.z)
+		# Hold the basket downwind and behind the Bowser so the envelope
+		# leaves the cab and the descending fitter visible against the road.
+		enemy.x-=2.09*smoothstep(0.,3.,lee-enemy.z)
+		enemy.z+=drift+maxf(0.,lee-enemy.z)
+		enemy.flight=.436
+		enemy.height=3.16+.104*sin(enemy.distance*.683)
+		enemy.angle=-.176
 
 
 static func _gap(a: Dictionary, b: Dictionary) -> float:
@@ -643,13 +656,13 @@ func _spawn() -> void:
 	var origin:float=map.lengths(grade)[0]
 	# A trailer may still be across the entry after its cab has passed
 	# the short backward scan. A separate approach remains open.
-	if tractor and tractor.grade==grade and unit.type!="kite" and tractor.tail-origin<maxf(1.25,unit.length*.5+.12):return
+	if tractor and tractor.grade==grade and not airborne(unit) and tractor.tail-origin<maxf(1.25,unit.length*.5+.12):return
 	# The newest arrival may have overtaken a larger, slower unit at the gate.
 	for i in range(enemies.size()-1,-1,-1):
 		var rear := enemies[i]
 		if rear.distance-origin > 5.0: break
 		if rear.grade!=grade:continue
-		if (unit.type=="kite") != (rear.type=="kite"): continue
+		if airborne(unit) != airborne(rear): continue
 		if unit.type=="kite" and rear.distance<_gap(rear,unit)*map.glide_ratio(wave): return
 		if rear.distance-origin < map.traffic.entry_gap(self, unit, rear): return
 	var hp := maxi(1,roundi(unit.hp * config.scale))
@@ -751,7 +764,7 @@ func _boss(e: Dictionary) -> void:
 func _drive(e: Dictionary) -> float:
 	e.erase("brake_owner")
 	if e.get("working",false):return 0.
-	if e.type == "kite": return e.speed
+	if airborne(e): return e.speed
 	var wet := _wet(e)
 	if wet: _wash(e)
 	if e.type == "boss":
@@ -872,7 +885,7 @@ func _move() -> void:
 func _advance_vehicle(e:Dictionary,next:float):
 	e.prior=e.distance
 	rules.before_advance(self, e, next)
-	if e.type != "kite":
+	if not airborne(e):
 		if wrecks and not e.get("afloat",false): _cross(e,next)
 		e.delay = minf(DELAY_LIMIT,e.delay+maxf(0.0,TICK-(next-e.distance)/e.speed))
 	e.distance = next
@@ -942,7 +955,7 @@ func _kill(enemy: Dictionary) -> void:
 	for source in enemy.get("markers", []):
 		source.marks = source.get("marks", 0) + 1
 		_update_sold(source)
-	events.append({"kind":"kill","leave_wreck":enemy.type=="hauler","tag_bonus":enemy.marked,"flying":enemy.type=="kite","flight":enemy.get("flight",1.),
+	events.append({"kind":"kill","leave_wreck":enemy.type=="hauler","tag_bonus":enemy.marked,"flying":airborne(enemy),"flight":enemy.get("flight",1.),
 		"x":enemy.x,"z":enemy.z,"height":enemy.get("height",0.)+enemy.get("deck_rise",0.),"value":enemy.reward+enemy.marked})
 	var wreck := {}
 	if enemy.type == "hauler":

@@ -4,6 +4,7 @@ extends RefCounted
 const STOCK:={}
 static func matches(e:Dictionary,group:String)->bool:
 	match group:
+		"kite":return preload("res://src/flight.gd").airborne(e)
 		"heavy":return e.type in ["hauler","boss","crawler","chain","press","shop","boiler"]
 		"jam":return e.jammed
 		"clear":return not e.jammed

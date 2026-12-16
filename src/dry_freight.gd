@@ -1,4 +1,5 @@
 extends RefCounted
+const Flight=preload("res://src/flight.gd")
 ## Extra traffic issued by the linked route. Keep the local final machine
 ## on its own letter and preserve unlinked contracts and older saves.
 const Queue=preload("res://src/grade_traffic.gd")
@@ -35,7 +36,7 @@ static func _next(g,cab:Dictionary,index:int,direction:int)->Dictionary:
 	var i:=index+direction
 	while i>=0 and i<g.enemies.size():
 		var e:Dictionary=g.enemies[i]
-		if e.type!="kite" and not Queue.outside(e) and not e.get("afloat",false) and _same_lane(g,cab,e):
+		if not Flight.airborne(e) and not Queue.outside(e) and not e.get("afloat",false) and _same_lane(g,cab,e):
 			return e
 		i+=direction
 	return {}
@@ -60,7 +61,7 @@ static func _limit(g,e:Dictionary)->float:
 
 static func _clear(g,e:Dictionary,leaving:bool)->bool:
 	for other in g.enemies:
-		if e.id==other.id or other.type=="kite" or not _same_lane(g,e,other):continue
+		if e.id==other.id or Flight.airborne(other) or not _same_lane(g,e,other):continue
 		if leaving:
 			if (Queue.outside(other) or other.get("afloat",false)) and absf(other.distance-e.distance)<3.5:return false
 		elif not Queue.outside(other) and not other.get("afloat",false):

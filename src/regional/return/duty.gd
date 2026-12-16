@@ -19,7 +19,7 @@ const LESSONS:={
 		"The dredger will steal a loose cart. Strip it off the bank before the warning runs out."],
 	"mill":["Put a Rag picker ahead of the blinds. A loaded carrier covers the cab behind it.",
 		"Sheltered cabs shrug off direct fire. Strip the carrier or drop a shell behind it.",
-		"Grab the roll before the blinds. Stop the repair van before it patches the Bowser.",
+		"Grab the roll before the blinds. Stop the balloon before it patches the Bowser.",
 		"Leave a picker on the freight court. Felt layers on the press count as one more load."]}
 const CARDS:={
 	"canal":{
@@ -153,7 +153,7 @@ class Sorting extends "res://src/regional/mill/shutters.gd":
 			if not e.get("rolls",false) or (e.x< -13. and not e.jammed) or e.x< -24.:continue
 			var rear:={}
 			for b in g.enemies:
-				if b.grade!=e.grade or b.distance>=e.distance or b.type in ["carrier","press","kite"]:continue
+				if b.grade!=e.grade or b.distance>=e.distance or b.get("windborne",false) or b.type in ["carrier","press","kite"]:continue
 				if e.distance-b.distance>5.4 or b.get("cover",0.)>0. or b.has("stripped"):continue
 				if not rear or b.distance>rear.distance:rear=b
 			if rear:

@@ -5,12 +5,12 @@ signal closed
 const Book=preload("res://src/regional/line/book.gd")
 const Trade=preload("res://src/regional/line/trade.gd")
 const ROLES:={
-	"repeater":"Cut down riders and Gliders.",
+	"repeater":"Cut down riders and aircraft.",
 	"comb":"Slow wheels at a bend.",
 	"mortar":"Hit a whole traffic jam.",
 	"winch":"Hold a truck and reel in scrap.",
 	"pitch":"Burn a queue at close range.",
-	"flak":"Catch Gliders in groups.",
+	"flak":"Catch aircraft in groups.",
 	"sight":"Keep one heavy in view.",
 	"rack":"Strip plates in bursts.",
 	"watch":"Mark targets for other crews.",

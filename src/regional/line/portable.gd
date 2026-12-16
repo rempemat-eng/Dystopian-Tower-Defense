@@ -1,4 +1,5 @@
 extends RefCounted
+const Flight=preload("res://src/flight.gd")
 ## Visiting crews bring their own tools. The host road keeps its traffic,
 ## footing tests, sight restrictions, signals and local work orders.
 const Lock=preload("res://src/regional/canal/rules.gd")
@@ -238,7 +239,7 @@ func _stroke(g,t:Dictionary,e:Dictionary):
 			g._slow(e,g.Practice.brake(t,.23),g.Practice.duration(t,e,2.2 if q else 1.16),t)
 			if q and cap:
 				for cab in g.enemies:
-					if not cab.has("tank") and cab.type!="kite" and g._shares_road(e,cab) and e.distance>cab.distance and e.distance-cab.distance<=3. and g._valid_side(t,cab):
+					if not cab.has("tank") and not Flight.airborne(cab) and g._shares_road(e,cab) and e.distance>cab.distance and e.distance-cab.distance<=3. and g._valid_side(t,cab):
 						g._slow(cab,.23,1.,t)
 						break
 		"condenser":
@@ -251,7 +252,7 @@ func _stroke(g,t:Dictionary,e:Dictionary):
 			if t.water>=.999:t.water=0.
 			if flush or (invoice and e.jammed):
 				for cab in g.enemies:
-					if cab.has("tank") or cab.type=="kite" or not g._shares_road(e,cab) or not g._in_range(cab,e,4.4):continue
+					if cab.has("tank") or Flight.airborne(cab) or not g._shares_road(e,cab) or not g._in_range(cab,e,4.4):continue
 					if not flush and cab.distance>e.distance:continue
 					if not g._valid_side(t,cab):continue
 					g._slow(cab,.53,1.35,t)
@@ -303,7 +304,7 @@ func _stroke(g,t:Dictionary,e:Dictionary):
 			_rinse(g,e,Relief.Extra.rinse(t,q))
 			if cap:
 				for cab in g.enemies:
-					if cab.has("tank") or cab.type=="kite" or not g._shares_road(e,cab) or not g._valid_side(t,cab):continue
+					if cab.has("tank") or Flight.airborne(cab) or not g._shares_road(e,cab) or not g._valid_side(t,cab):continue
 					if q and e.distance>cab.distance and e.distance-cab.distance<=4.:g._slow(cab,.54,1.5,t)
 					if invoice and cab.id!=e.id and g._in_range(e,cab,3.):_rinse(g,cab,2.)
 	if invoice and t.type in Relief.TERMS:_pay(g,t,e,Relief.TERMS[t.type][6])

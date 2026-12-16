@@ -1,4 +1,5 @@
 extends "res://src/crew_cards.gd"
+const Flight=preload("res://src/flight.gd")
 ## Sixty ticks per second. Aim uses plan distance. Effects check road height
 ## and cover independently to keep the two sides of a flyover separate.
 const RoadMap=preload("res://src/map.gd")
@@ -126,9 +127,11 @@ static func _in_range(a: Dictionary, b: Dictionary, radius: float) -> bool:
 	return dx * dx + dz * dz <= radius * radius + 0.000001
 
 
+static func airborne(e:Dictionary)->bool:return Flight.airborne(e)
+
 static func _targetable(type:String, e:Dictionary) -> bool:
 	if absf(e.x)>-VISIBLE_FROM:return false
-	if e.type=="kite":return type in ["repeater","flak","watch"]
+	if airborne(e):return type in ["repeater","flak","watch"] or (type=="bell" and e.get("windborne",false))
 	if type=="flak":return false
 	if e.get("afloat",false) and type in ["winch","pitch","standpipe","sight","comb"]:return false
 	return not e.burrowed or e.get("exposed",0.)>0. or type=="watch"
@@ -168,7 +171,7 @@ func _valid(t:Dictionary,e:Dictionary)->bool:
 # A freight brake may also catch a light cab it would never weigh.
 func _valid_side(t:Dictionary,e:Dictionary)->bool:
 	if not _in_range(t,e,t.range):return false
-	if not _targetable(t.type,e) and not (t.type=="nest" and t.level==3 and t.branch==0 and e.type=="kite" and absf(e.x)<=-VISIBLE_FROM):
+	if not _targetable(t.type,e) and not (t.type=="nest" and t.level==3 and t.branch==0 and airborne(e) and absf(e.x)<=-VISIBLE_FROM):
 		if absf(e.x)>-VISIBLE_FROM:return false
 		if t.type=="flak":
 			if t.level!=3 or t.branch!=1 or e.type!="bike" or absf(e.weave)<.55:return false
@@ -177,7 +180,7 @@ func _valid_side(t:Dictionary,e:Dictionary)->bool:
 	if t.type=="mortar":
 		var dead:float=BLIND+t.practice.get("blind",0.) if t.has("practice") else BLIND
 		if _in_range(t,e,dead) or _deck_shields(e):return false
-	elif e.type!="kite" and not map.line_clear(_point(t),_point(e)):
+	elif not airborne(e) and not map.line_clear(_point(t),_point(e)):
 		return false
 	if freight and not freight.can_target(self,t,e):return false
 	return rules.can_target(self,t,e) and not obscured(t,e)
@@ -210,7 +213,7 @@ func _specialty(t:Dictionary,e:Dictionary)->int:
 		"rack":
 			if t.branch==1 and e.warning>0:return 2
 			return int(_markable(e))
-		"flak":return int(e.type=="kite")
+		"flak":return int(airborne(e))
 		"mortar":return int(e.burrowed)
 		"watch":
 			if t.branch==0 and t.level==3 and e.burrowed and _open_cut(e):return 3
@@ -227,13 +230,13 @@ func _target(t:Dictionary,exclude:=-1,filter:="")->Dictionary:
 		if e.id==exclude:continue
 		match filter:
 			"ground":
-				if e.type=="kite":continue
+				if airborne(e):continue
 			"sky":
-				if e.type!="kite":continue
+				if not airborne(e):continue
 			"heavy":
 				if not _markable(e):continue
 		if not _valid(t,e):continue
-		var candidate:=int(e.type=="kite") if filter=="second" else _specialty(t,e)
+		var candidate:=int(airborne(e)) if filter=="second" else _specialty(t,e)
 		if candidate>rank or (candidate==rank and _outranks(priority,e,best)):
 			best=e
 			rank=candidate
@@ -320,7 +323,7 @@ func _shoot(t:Dictionary)->void:
 
 func _ratchet(t:Dictionary,target:Dictionary)->void:
 	var split:bool=t.level==3 and t.branch==1
-	var air:bool=target.type=="kite"
+	var air:bool=airborne(target)
 	var handoff:bool=t.lock>=0 and t.lock!=target.id
 	var carry:bool=handoff and t.level==3 and t.branch==0 and target.jammed and t.has("last_cab") and _in_range(t.last_cab,target,3.)
 	var m:Dictionary=t.get("practice",Practice.STOCK)
@@ -399,13 +402,13 @@ func _call(t:Dictionary,target:Dictionary):
 func _flak(t:Dictionary,wing:Dictionary)->void:
 	var m:Dictionary=t.get("practice",Practice.STOCK)
 	_hit(t,wing,roundi(t.damage*m.get("primary",1.)))
-	if wing.type!="kite":return
+	if not airborne(wing):return
 	var slots:int=(2 if t.branch==0 else 1)+m.get("slots",0)-int(m.has("single"))
 	var used:=[wing.id]
 	var alone:=true
 	for e in enemies.duplicate():
 		if not slots and not (alone and m.has("lone")):break
-		if e.id==wing.id or e.type!="kite" or not _targetable("flak",e) or not _in_range(e,wing,m.get("flock",2.25)):continue
+		if e.id==wing.id or not airborne(e) or not _targetable("flak",e) or not _in_range(e,wing,m.get("flock",2.25)):continue
 		alone=false
 		if not slots:break
 		_hit(t,e,roundi(t.damage*m.get("secondary",1.)),true,wing,"second")
@@ -418,7 +421,7 @@ func _flak(t:Dictionary,wing:Dictionary)->void:
 func _watch(t:Dictionary,target:Dictionary)->void:
 	var cross:bool=t.level==3 and t.branch==0
 	if cross:
-		var second:=_target(t,target.id,"ground" if target.type=="kite" else "sky")
+		var second:=_target(t,target.id,"ground" if airborne(target) else "sky")
 		if second:_spot(t,second)
 	_spot(t,target)
 	t.lock=target.id
@@ -461,7 +464,7 @@ func _impact(p:Dictionary):
 	var tail:={}
 	var best:=INF
 	for e in enemies.duplicate():
-		if e.type=="kite" or absf(e.get("height",0.)-p.height)>.85 or not _in_range(p,e,p.radius):continue
+		if airborne(e) or absf(e.get("height",0.)-p.height)>.85 or not _in_range(p,e,p.radius):continue
 		if p.sound:
 			if e.id==p.target and _open_cut(e):
 				e.exposed=1.5
@@ -494,7 +497,7 @@ func _delayed():
 			continue
 		if p.kind=="sky":
 			for e in enemies:
-				if e.type=="kite" and e.id not in p.used and _in_range(p,e,1.45) and _targetable("flak",e):
+				if airborne(e) and e.id not in p.used and _in_range(p,e,1.45) and _targetable("flak",e):
 					_hit(p.tower,e,p.tower.damage,true,{},"ceiling")
 					p.time=0.
 					break
@@ -609,7 +612,7 @@ func _clear_effects():
 	_interrupt_spent=false
 
 static func _slow(enemy: Dictionary, factor: float, seconds: float, source := {}) -> void:
-	if enemy.type == "kite":
+	if airborne(enemy):
 		return
 	# Each strength has an independent expiry. A short strong effect must
 	# never erase the remainder of a longer one. The strongest wins.
@@ -648,11 +651,11 @@ func _trace(tower: Dictionary, enemy: Dictionary, source: Dictionary, extra: Str
 		"kind": "shot", "type": tower.type, "x": origin.x, "z": origin.z, "extra": extra,
 		"tower_id": tower.id, "target_id": enemy.id, "level": tower.level,
 		"branch": tower.branch, "radius": radius,
-		"jump": not source.is_empty(), "origin_flying": origin.type == "kite",
+		"jump": not source.is_empty(), "origin_flying": airborne(origin),
 		"origin_flight":origin.get("flight",1.),"flight":enemy.get("flight",1.),
 		"height":origin.get("height",0.)+origin.get("deck_rise",0.),
 		"target_height":enemy.get("height",0.)+enemy.get("deck_rise",0.),
-		"tx": enemy.x, "tz": enemy.z, "flying": enemy.type == "kite"
+		"tx": enemy.x, "tz": enemy.z, "flying": airborne(enemy)
 	})
 
 
