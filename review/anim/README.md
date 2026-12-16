@@ -16,3 +16,20 @@ Each silent MP4 covers 32 consecutive frames at 15 fps. These are campaign runs 
 |[The thaw line](maps/thaw.mp4)|10 · 2625|Follow the boiler through the hairpin under fire.|
 
 The [first moving Pass sample](../roster/Road.mp4) predates the articulated searchlight. The [mill repair detail](../branch/polish/Patch.mp4) shows a complete lowering and return.
+
+## Close release checks
+
+Each clip runs at 20 fps. Left to right, Issue, Q and E. Frame 0 starts at rest. The ivory tick at frame 16 (0.80 s) marks contact or first release. Use the frame-step keys in your player. The three cameras share a production model and pose code per job. A test clock orders one action and waits for the slowest recovery. Each column keeps its own cycle length. These are controlled bench runs without road targets or the map effects layer. The soundtrack uses the game's isolated cue at release, with three Issue voices on Gun nest and the 420 ms return on Stovepipe.
+
+|Post · open the MP4|Pass or fix|Watch at release and on the return|
+|---|---|---|
+|[Blade crew](crews/blade.mp4)|Fixed|Boom follows the cab, drops, sheds filings on contact and lifts. Check Q’s second disc and E’s bar.|
+|[Gun nest](crews/nest.mp4)|Fixed|Each seat sweeps, braces, flashes and settles on a separate clock. Gloves follow the travelling grip.|
+|[Ratchet](crews/repeater.mp4)|Pass|Sight turns, carriage checks back, trigger resets. No idle trigger chatter.|
+|[Stovepipe](crews/mortar.mp4)|Fixed|Loader braces, lifts the charge in the glove and settles as the carriage rises. Follow the second sound.|
+|[Long sight](crews/sight.mp4)|Fixed|Prone shooter follows the post, yields at the shoulder and returns over the bipod.|
+|[Pitch pot](crews/pitch.mp4)|Fixed|Masked pourer leans with the arm. Check both wrists as the sweep reverses.|
+|[Cloudburst](crews/flak.mp4)|Pass|The head slews, pitches back and seats as the trip resets.|
+|[Road comb](crews/comb.mp4)|Pass|Reel takes the strip in and returns it. The trigger moves only on contact.|
+|[Line gang](crews/gang.mp4)|Fixed|Watch the lever hand pull through the working stroke and let the arm back.|
+|[Mooring post](crews/capstan.mp4)|Fixed|Check the winch hand against the lever as the drum works and settles.|

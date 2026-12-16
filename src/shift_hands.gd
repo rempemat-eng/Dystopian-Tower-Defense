@@ -30,6 +30,7 @@ static var patterns:={}
 static var cloth_finish:ShaderMaterial
 var coat:Node3D
 var sleeve:Node3D
+var wrists:Array=[]
 var worker:Node3D
 var joint:Node3D
 var prone:=false
@@ -274,23 +275,64 @@ func person(parent:Node3D,seat:Vector3,flat:=false,sitting:=true):
 		if sign_z>0:sleeve=limb
 		var arm:=Kit.new()
 		var elbow:=Vector3(.061,-.1,.043*sign_z)
-		var hand:=Vector3(.198,-.071,-.028*sign_z)
 		if flat:
 			elbow=Vector3(.015,.068,sign_z*.021)
-			hand=Vector3(-.004,.214,-.035)
 		arm.pipe(Vector3.ZERO,elbow,.044,RIM if flat else SEAM,9,.036)
-		arm.pipe(elbow,hand,.036,cloth,8,.026)
-		arm.pipe(hand,hand+(hand-elbow)*.27,.036,BOOT)
+		piece(limb,arm,"Sleeve"+str(sign_z)+task)
+		var lower:=Kit.new()
+		lower.pipe(Vector3.ZERO,X,.036,cloth,8,.026)
 		if task in ["pitch","blade","winch","gang","capstan","sorter"]:
-			arm.pipe(hand.lerp(elbow,.613),hand,.043,Color("b76f37"),10,.037)
-		if task in ["rack","mortar"] and sign_z>0:
+			lower.pipe(X*.432,X,.043,Color("b76f37"),10,.037)
+		var fore:=piece(limb,lower,"Cuff"+task+str(uniform))
+		var glove:=Kit.new()
+		glove.pipe(-X*.019,X*.036,.036,BOOT)
+		var palm:=piece(worker,glove,"Grip")
+		var carry:bool=task in ["rack","mortar"] and sign_z>0
+		var grip:=Vector3(.218,waist.y+.069,sign_z*.068)
+		if prone:grip=Vector3(.298 if sign_z>0 else .264,.082,sign_z*.045)
+		if task=="nest":grip=Vector3(.181,.361,.042*sign_z)
+		if task=="blade":grip=Vector3(.24,.325,.036*sign_z)
+		var lever:MeshInstance3D
+		if not carry and not prone and task!="nest":
+			var shaft:=Kit.new()
+			shaft.pipe(Vector3.ZERO,X,.013,OIL,7)
+			shaft.pipe(.79*X,X,.019,BRASS,8)
+			lever=piece(worker,shaft,"Lever")
+		if carry:
 			var load:=Kit.new()
 			load.pipe(-Y*.075,Y*.103,.039,RIM,10)
 			load.pipe(Y*.103,Y*.183,.039,BRASS,10,.014)
-			charge=piece(limb,load,"Carry_"+task)
-			charge.position=hand
-		piece(limb,arm,"Glove"+str(sign_z)+task+str(uniform))
+			charge=piece(palm,load,"Carry_"+task)
+		wrists.append([limb,elbow,fore,palm,grip,lever,carry,sign_z])
 	pose(0.,0.,0.)
+
+# Each cuff spans the moving elbow and the hand at the lever. A carried
+# load follows its own palm. Use local coordinates so a full pan or top
+# deck recoil cannot leave a hand at yesterday's control position.
+static func _span(part:Node3D,base:Vector3,end:Vector3):
+	var d:=end-base
+	if d.length_squared()<.000001:return
+	var rotation_=Basis(Quaternion(X,d.normalized()))
+	part.transform=Transform3D(rotation_.scaled_local(Vector3(d.length(),1,1)),base)
+
+func reach(kick:float,pull:float):
+	for parts in wrists:
+		var elbow:Vector3=parts[1]
+		var grip:Vector3=parts[4]
+		var s:float=parts[7]
+		if parts[6]:
+			grip+=Vector3(-.058,.125,-.063)*pull
+		elif task=="nest":
+			grip+=Vector3(-.058*kick,.012*kick-.012*pull,0.)
+		elif parts[5] and s>0.:
+			grip+=Vector3(-.062,.034,0.)*pull
+		if parts[5]:
+			var base:=Vector3(.205,.017,.068*s)
+			if task=="blade":base=Vector3(.255,.039,.036*s)
+			_span(parts[5],base,grip)
+		parts[3].position=grip
+		var shoulder:Transform3D=coat.transform*parts[0].transform
+		_span(parts[2],elbow,shoulder.affine_inverse()*grip)
 
 func pose(kick:float,pull:float,idle:float):
 	coat.rotation.z=(-1.345 if prone else -.197)+.19*kick+.035*idle
@@ -301,6 +343,7 @@ func pose(kick:float,pull:float,idle:float):
 	if charge:
 		sleeve.rotation.z+=.724*pull
 		charge.visible=kick<.21 and pull<.96
+	reach(kick,pull)
 
 func work(t:Dictionary,now:float):
 	if joint:platform.rotation.y=joint.rotation.y
@@ -324,3 +367,4 @@ func work(t:Dictionary,now:float):
 	if task=="pitch":coat.rotation.z-=swing*.39
 	if task in ["winch","gang","bell","capstan","standpipe","sorter","decant","grit"]:sleeve.rotation.z+=.828*swing
 	if task=="watch":coat.rotation.y=.27*swing
+	reach(smoothstep(.63,.985,cycle),swing)

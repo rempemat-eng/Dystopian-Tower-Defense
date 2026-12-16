@@ -19,6 +19,9 @@ const BRICK=Color("8c3723")
 var heads:=[]
 var people:=[]
 var flashes:=[]
+var sparks:Array[Node3D]=[]
+var shots:=-1
+var touched:=-INF
 var tools:=[]
 var pivot:Node3D
 var jib:Node3D
@@ -163,6 +166,15 @@ func _saw(b,side:int):
 			disc.beam(p+ray*(radius-.023),p+ray*(radius+.021)+tangent*.031,.047,.041,CHALK)
 			if i%4==0:disc.pipe(p+ray*radius*.44-Z*.058,p+ray*radius*.44+Z*.058,.029,OIL)
 	Hands.piece(wheel,disc,"Disc"+str(side))
+	# Bright filings originate on the lower tooth only after a confirmed
+	# contact. Parent them to the yard so they cannot rise with the jib.
+	for i in 9:
+		var flash:=Batch.new()
+		flash.pipe(Vector3.ZERO,X,.013,Color("ffde83") if i%3 else Color("fc9644"),6,.002)
+		var chip:=Hands.piece(self,flash,"CutFiling"+str(i%3))
+		chip.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		chip.hide()
+		sparks.append(chip)
 	jib.rotation.z=.328
 	if twins==2:
 		slide.position.x=1.225
@@ -284,6 +296,22 @@ func act(t:Dictionary,dt:float,now:float):
 		extension.scale.x=slide.position.x
 		wheel.rotation.z-=dt*(23.*wind+18.*lift)
 		people[0].pose(strike,wind,sin(now*1.8))
+		if shots>=0 and t.shots>shots:
+			touched=now
+			var cut:Vector3=pivot.transform*jib.transform*slide.transform*wheel.position
+			cut.y-=.153 if t.branch==1 else .391 if t.branch==0 else .339
+			for chip in sparks:chip.set_meta("cut",cut)
+		shots=t.shots
+		for i in sparks.size():
+			var chip:=sparks[i]
+			var age:=now-touched-.003*(i%4)
+			chip.visible=age>=0. and age<.142+i*.011
+			if not chip.visible:continue
+			var v:=Vector3(1.94,.42+i*.193,0.).rotated(Y,2.398*i)
+			var origin:Vector3=chip.get_meta("cut")
+			var p:=origin+age*v-Y*(5.8*age*age)
+			if p.y<.039:chip.hide();continue
+			Hands._span(chip,p,p+(v-Y*11.6*age)*.052*(1.-age*3.5))
 		return
 	var chairs:Array=t.get("chairs",[])
 	for i in mini(heads.size(),chairs.size()):
