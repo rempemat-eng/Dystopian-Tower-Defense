@@ -109,7 +109,11 @@ func _process(_dt:float):
 	if token==review_token:return
 	review_token=token
 	var ids:=Commission.due(g,records)
-	if ids:_notes(ids)
+	# Open on the road. The first two waves teach the kit and the first
+	# convoy in place, without a stack of blocking introduction cards.
+	if ids and current==0 and g.wave<=2 and not records.taught("deadwater"):
+		records.learn(ids)
+	elif ids:_notes(ids)
 
 func _commission(g,short:bool):
 	review_token=""

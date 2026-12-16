@@ -40,7 +40,7 @@ class Probe extends Node:
 		if not hub:tree.quit(1);return
 		check(hub.current==0 and hub.active.tutor.step=="place","First play opens on the Pass")
 		check(hub.active.prefs.music==3 and hub.active.prefs.graphics==0,"Preferences honoured")
-		check(hub.panel and hub.pending.size()>=5,"First arrivals and crew notes")
+		check(not hub.panel and hub.pending.is_empty(),"First dispatch opens straight on the crossing")
 		if hub.panel:key(hub.panel,KEY_ESCAPE)
 		await tree.process_frame
 		check(hub.panel==null and hub.records.met.size()>=5,"Notes filed")

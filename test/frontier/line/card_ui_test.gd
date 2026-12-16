@@ -43,6 +43,9 @@ func run():
 	root.add_child(portrait)
 	panel.closed.connect(func():dismissals+=1)
 	check(not panel.visible,"Mounted silently")
+	for id in Cards.CARDS:
+		var brief:String=Cards.FIRST[id]
+		check(brief.count(".")==1 and brief.ends_with(".") and brief.length()<85,"Short first encounter for "+id)
 	panel.show_cards(["t:comb","v:bike","t:comb","unknown",32])
 	check(panel.visible and panel.listing==["t:comb","v:bike"] and not panel.archive,"Unique valid keys in issue order")
 	key(KEY_RIGHT,true)

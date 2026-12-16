@@ -102,6 +102,11 @@ func _issued_copy()->Game:
 	return copy
 
 func launched():
+	# The campaign uses a real wreck in live traffic. Preserve the
+	# loan-board practice for a requested standalone rehearsal.
+	if app.game.postings and app.game.map.id=="deadwater" and app.game.wave==2 and step=="forecast":
+		finish()
+		return
 	# Keep the skip target on watch while normal play takes over.
 	step="traffic" if step in ["place","launch"] and app.game.map.id=="deadwater" else ""
 	if app.game.challenge or app.game.overtime or app.game.map.id!="deadwater" or app.profile.lesson_complete(app.game.stop) or app.game.wave!=2:return
@@ -632,14 +637,29 @@ func _draw():
 	if step in ["inspect","refit","trade","paid"]:anchor=Vector2(418,429)
 	if salt:anchor=Vector2(762,450)
 	if coast:anchor=Vector2(747,384)
-	var size:=Vector2(422,104)
+	var brief:bool=bool(app.game.postings) and not app.has_method("end_rehearsal")
+	if brief and app.game.map.id=="deadwater":
+		if step=="place" and not app.chosen:
+			header="DEPOT   /   ZERO WATER LOSES"
+			if suggestion(app.game)=="mortar":task="Put Stovepipe by the crossing to hit groups of raiders."
+		elif step=="launch":
+			header="SPACE   /   START WAVE"
+			task="Raiders at the depot take the water shown above."
+		elif step=="forecast":
+			header="WAVE 2   /   WATER TANKERS"
+			task="Click a wreck for scrap before a truck crushes it."
+		elif step=="place" and app.chosen=="mortar" and showing_ring() and not refused_site():
+			task="Place it by the crossing to hit the same group twice."
+	if brief and task.count(". ") and not warn:task=task.split(". ")[0]+"."
+	var size:=Vector2(422,78 if brief else 104)
 	anchor=briefing_anchor(anchor,size)
 	var rect:=Rect2(anchor,size)
 	draw_mesh(app.overlay.plate_mesh(rect.grow(3),INK,8,_visible_plates),null)
 	draw_mesh(app.overlay.plate_mesh(Rect2(anchor,Vector2(422,37)),cue,6,_visible_plates),null)
-	draw_rect(Rect2(anchor+Vector2(3,40),Vector2(4,56)),cue)
+	draw_rect(Rect2(anchor+Vector2(3,40),Vector2(4,size.y-48)),cue)
 	draw_string(HEAD,anchor+Vector2(19,25),header,HORIZONTAL_ALIGNMENT_LEFT,-1,HUD.fit_size(header,HEAD,22,389),INK)
 	draw_string(BODY,anchor+Vector2(19,62),task,HORIZONTAL_ALIGNMENT_LEFT,-1,HUD.fit_size(task,BODY,19,389),PAPER)
+	if brief:return
 	var foot:String="Practice only    /    No water spent" if live else HUD.entry_goal(app.game)
 	if step=="hook":foot="Practice    /    A wreck in the crossing slows both passes."
 	if live and app.game.fan:foot="Practice    /    Keep this aim or adjust before wave 2"

@@ -4,6 +4,60 @@ extends "res://src/regional/ledger.gd"
 signal closed
 
 # Title, field observation, response, practical limit or timing cue.
+# One action on first sight. The observations and exceptions stay in the guide.
+const FIRST:={
+	"v:breaker":"Clear the lead before the Breaker shoves a jam forward.",
+	"v:chief":"Stop the black car before it waves an escort past the queue.",
+	"v:draw":"Break off the trailers before they take diesel.",
+	"v:bike":"Put a Ratchet near the exit to catch bikes that slip past queues.",
+	"v:buggy":"Aim Stovepipe at a bend where Buggies bunch up.",
+	"v:hauler":"Collect wrecks before the tanker crushes them.",
+	"v:scrapper":"Stop the Picker before it tows your scrap away.",
+	"v:kite":"Cover the flight path with Cloudburst.",
+	"v:crawler":"Put a fast crew where the drill comes back up.",
+	"v:boss":"Collect wrecks before they armour the ram and keep it out of the depot.",
+	"v:tipper":"Aim the fan across the road to clear the dust.",
+	"v:rake":"Clear the dust where the two roads join.",
+	"v:chain":"Use Line gang to cut off the water carts.",
+	"v:dredger":"Take the loose load on the west bank before the dredger grabs it.",
+	"v:dray":"Open the blinds as the covered cab passes.",
+	"v:service":"Use Cloudburst to stop the flying mechanic from repairing a truck.",
+	"v:press":"Strip the felt with Rag picker before the press turns the corner.",
+	"v:flatbed":"Take wrecks before this truck turns one into a Buggy.",
+	"v:jack":"Clear the road so the jack cannot use wrecks for armour.",
+	"v:tender":"Pump a bank dry to stop this truck going round a jam.",
+	"v:tug":"Keep the pump ready for a flood across all three banks.",
+	"v:sling":"Open the sling before the ferry delivers an armoured load.",
+	"v:shop":"Strip the plates as the workshop pauses at the lift.",
+	"v:flush":"Stop the van before it opens the steam valve.",
+	"v:boiler":"Keep the boiler from thawing a shortcut for the bikes.",
+	"v:pinch":"Use Stop block to prevent a sprint out of the queue.",
+	"v:carrier":"Use Rag picker to uncover the cab behind this one.",
+	"v:bladder":"Drain the spare water bags with Stand scale.",
+	"v:raft":"Pull down its floats with Mooring post.",
+	"v:sled":"Strip the skis with Gritter before the rider reaches steam.",
+	"t:repeater":"Catch fast bikes one at a time with Ratchet.",
+	"t:comb":"Lay a strip where slowing the first truck will hold up the rest.",
+	"t:mortar":"Cover a bend so one blast hits several trucks.",
+	"t:winch":"Hold a truck or pull in a wreck with the same cable.",
+	"t:sight":"Give Long sight a clear view of a heavy truck.",
+	"t:pitch":"Burn a queue at a bend but collect the wrecks first.",
+	"t:flak":"Cover the flight path to bring down Gliders.",
+	"t:rack":"Break heavy armour so faster crews can finish the job.",
+	"t:watch":"Light up hidden vehicles for nearby crews.",
+	"t:standpipe":"Push riders back into the queue.",
+	"t:gang":"Cut the water carts off a Chain tractor.",
+	"t:bell":"Ring the bell so a nearby crew can see a hidden cab.",
+	"t:scale":"Open the sling before the load reaches the ferry.",
+	"t:condenser":"Clear steam so nearby crews can see.",
+	"t:block":"Stop a Pinch cab before it sprints through the crossing.",
+	"t:sorter":"Pull off the felt to expose the cab.",
+	"t:decant":"Drain extra water bags before the cart reaches the depot.",
+	"t:capstan":"Pull down a van’s floats to slow it.",
+	"t:grit":"Strip the skis from an Ice runner before the next steam cloud.",
+	"t:blade":"Cut armour where heavy trucks slow down.",
+	"t:nest":"Cover a group of light vehicles with several gunners."
+}
 const CARDS:={
 	"v:breaker":["Breaker","The convoy crew salvaged a rail buffer. After 1 s in a jam it shoves the cab ahead.","Use a Spillway on the Breaker before the shove.","Leave a post beyond the bend to catch a cab that gets pushed through."],
 	"v:chief":["Road boss","The road boss waves one escort past a jam. Look for a flag on the black car.","Wash the car while the flag is up.","Each car can give the signal once."],
@@ -123,17 +177,20 @@ func dismiss():
 func first_row()->int:
 	return clampi(current-ROWS/2,0,maxi(0,listing.size()-ROWS))
 
+func page_height()->int:
+	return PANEL_HEIGHT if archive else 326
+
 func _layout():
 	var pad:=INDEX_WIDTH if archive else 0
-	sheet_origin=Vector2(640-(PANEL_WIDTH+pad)/2,360-PANEL_HEIGHT/2)
+	sheet_origin=Vector2(640-(PANEL_WIDTH+pad)/2,360-page_height()/2)
 	var x:=sheet_origin.x+pad
 	var y:=sheet_origin.y
 	controls.clear()
 	controls["close"]=Rect2(x+PANEL_WIDTH-144,y+14,122,34)
-	controls["done"]=Rect2(x+PANEL_WIDTH-207,y+404,185,42)
+	controls["done"]=Rect2(x+PANEL_WIDTH-207,y+page_height()-62,185,42)
 	if listing.size()>1:
-		controls["prev"]=Rect2(x+24,y+404,119,42)
-		controls["next"]=Rect2(x+149,y+404,119,42)
+		controls["prev"]=Rect2(x+24,y+page_height()-62,119,42)
+		controls["next"]=Rect2(x+149,y+page_height()-62,119,42)
 	if archive:
 		for i in 2:
 			if sections[i]:controls["section"+str(i)]=Rect2(sheet_origin.x+18+126*i,y+72,121,37)
@@ -303,7 +360,7 @@ func _draw():
 	var crew:=id.begins_with("t:")
 	var job:=id.substr(2)
 	var mark:=PaintCode.tint(job).lightened(.34) if crew else GOLD
-	var r:=Rect2(sheet_origin,Vector2(PANEL_WIDTH+pad,PANEL_HEIGHT))
+	var r:=Rect2(sheet_origin,Vector2(PANEL_WIDTH+pad,page_height()))
 	box(-20,-20,1320,760,Color("071314b3"))
 	slab(r.grow(3.),BRASS,9)
 	_enamel(r,INK,8)
@@ -321,25 +378,28 @@ func _draw():
 			slab(Rect2(x+181,y+77,29,29),PaintCode.tint(job).darkened(.31),3)
 			PaintCode.draw(self,job,Vector2(x+195,y+91),28.)
 			var line:String="SMART    /    "+OrderNotes.NOTES[job]
-			label(x+190,y+225,line,fit_size(line,book,17,482),mark,-1,book)
+			if archive:label(x+190,y+225,line,fit_size(line,book,17,482),mark,-1,book)
 		_blueprint(x+24,y+79,id,mark)
 		label(x+(220 if crew else 189),y+100,PaintCode.TITLES[PaintCode.DEPTS[job]].to_upper() if crew else "HAUL BOARD    /    FINAL MACHINE" if id.substr(2) in ENDS else "HAUL BOARD",17,mark,-1,heavy)
 		label(x+189,y+142,data[0].to_upper(),fit_size(data[0].to_upper(),heavy,38,486),PAPER,-1,heavy)
-		_copy(x+190,y+173,data[1],0,SUB)
-		for i in 2:
-			var top:=y+239+74*i
-			box(x+24,top,656,1,RULE)
-			box(x+24,top+18,3,38,mark if i==0 else BRASS)
-			label(x+39,top+36,"FIELD TIP" if i else "BEST AGAINST" if crew else "COUNTER",17,mark if i==0 else BRASS,-1,heavy)
-			_copy(x+186,top+29,data[i+2],i+1,PAPER if not i else SUB)
+		if not archive:
+			_copy(x+190,y+182,FIRST[id],0,PAPER)
+		else:
+			_copy(x+190,y+173,data[1],0,SUB)
+			for i in 2:
+				var top:=y+239+74*i
+				box(x+24,top,656,1,RULE)
+				box(x+24,top+18,3,38,mark if i==0 else BRASS)
+				label(x+39,top+36,"FIELD TIP" if i else "BEST AGAINST" if crew else "COUNTER",17,mark if i==0 else BRASS,-1,heavy)
+				_copy(x+186,top+29,data[i+2],i+1,PAPER if not i else SUB)
 	else:
 		label(x,y+186,"NO CARDS YET",30,PAPER,PANEL_WIDTH,heavy)
 		label(x,y+230,"Start a shift to meet your crews and the incoming convoy.",19,SUB,PANEL_WIDTH,book)
-	box(x+24,y+386,656,1,RULE)
+	box(x+24,y+page_height()-80,656,1,RULE)
 	var more:=current+1<listing.size()
 	if listing.size()>1:
 		_button_face("prev","‹   PREVIOUS")
 		_button_face("next","NEXT   ›")
-		label(x+270,y+432,"%02d    /    %02d"%[current+1,listing.size()],21,PAPER,202,heavy)
-	elif not archive:label(x+26,y+431,"Filed in the field guide",18,SUB,-1,book)
+		label(x+270,y+page_height()-34,"%02d    /    %02d"%[current+1,listing.size()],21,PAPER,202,heavy)
+	elif not archive:label(x+26,y+page_height()-35,"Filed in the field guide",18,SUB,-1,book)
 	_button_face("done","ENTER    CLOSE" if archive else "ENTER    NEXT" if more else "ENTER    DONE",GOLD)
