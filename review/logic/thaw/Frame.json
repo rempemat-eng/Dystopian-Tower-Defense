@@ -1,26 +1,25 @@
 {
   "play": 1.65,
   "simulation": {
-    "branch": 0,
+    "branch": 1,
+    "campaign": "Regional Line",
     "heavy": true,
     "map": "thaw",
     "occupied": [
-      2,
-      7,
-      2
-    ],
-    "order": "Backwash",
-    "road_users": 11,
-    "score": 30990.6617774963,
-    "scrap": 229,
-    "seconds": 52.35,
-    "shooters": [
-      3,
-      5,
+      8,
+      4,
       1
     ],
-    "tick": 3141,
-    "water": 4,
+    "order": "Cold return",
+    "road_users": 13,
+    "score": 30884.0353431702,
+    "scrap": 120,
+    "seconds": 43.75,
+    "shooters": [
+      6
+    ],
+    "tick": 2625,
+    "water": 15,
     "wave": 10
   },
   "size": [
@@ -30,25 +29,28 @@
   "tilt": 35,
   "views": {
     "Fit": {
-      "Fit-Clear.png": "918f85c14127aa1cc144cff1f0a4a776b77a4d0b95807eaae6a399731d9780b9",
-      "Fit-HUD.png": "3eea9f91d8e500dace6fdef362d72d82b99f843ca3c18947c65df44ed07fd454",
+      "Fit-Clear.png": "495d320cc34b4fef9ffaeec00f14a8f3af80023a1de18fe15b33a769f6343b8e",
+      "Fit-HUD.png": "0b7337ce3f1557925fd092953da336a15abb2df6d6a3637aa2a44c65bf7b9993",
       "actors": {
-        "boiler 156": "E7",
-        "buggy 163": "E8",
-        "buggy 169": "C14",
-        "buggy 170": "C13",
-        "condenser 2": "C13",
-        "flush 154": "G8",
-        "flush 162": "E7",
-        "flush 165": "D13",
-        "hauler 151": "G9",
-        "hauler 164": "D12",
-        "hauler 166": "D13",
+        "bike 168": "E12",
+        "bike 171": "B8",
+        "bike 172": "B7",
+        "boiler 156": "D11",
+        "buggy 163": "D14",
+        "buggy 169": "B7",
+        "buggy 170": "B6",
+        "condenser 2": "D8",
+        "flush 162": "D13",
+        "flush 165": "B9",
+        "hauler 164": "B10",
+        "hauler 166": "B8",
+        "mortar 6": "C13",
         "repeater 1": "C12",
-        "repeater 4": "E11",
+        "repeater 4": "F5",
         "repeater 5": "F13",
-        "scrapper 167": "D14",
-        "sight 3": "F5"
+        "scrapper 167": "B8",
+        "sight 3": "E10",
+        "sled 155": "F4"
       },
       "fit_bounds": [
         0.0,
@@ -58,23 +60,24 @@
       ]
     },
     "NE": {
-      "NE-Clear.png": "1452d7f66ae31c3e70146f61b4520428cb92fcefe9de1956262cf01532b73e40",
-      "NE-HUD.png": "fa1572d6a332ca150ee3eab3dd5b2ace73d0780c2fd0cc0008679e4c27c6efba",
+      "NE-Clear.png": "ffa8561bdb7f2f5c9c369eea1683af23017e621ab7b089ef81b227dd1cce1230",
+      "NE-HUD.png": "1a8a11a9bdd6ac60ee4955b378075079cd5861e9148c5cdc8636d1ec8d7ed5c9",
       "actors": {
-        "buggy 163": "E2",
-        "buggy 169": "D12",
-        "buggy 170": "C12",
-        "condenser 2": "D10",
-        "flush 154": "H3",
-        "flush 162": "F1",
-        "flush 165": "E10",
-        "hauler 151": "H4",
-        "hauler 164": "E9",
-        "hauler 166": "E11",
+        "bike 168": "E9",
+        "bike 171": "B3",
+        "bike 172": "B1",
+        "boiler 156": "E8",
+        "buggy 163": "D12",
+        "condenser 2": "D2",
+        "flush 162": "E11",
+        "flush 165": "B4",
+        "hauler 164": "B5",
+        "hauler 166": "B3",
+        "mortar 6": "D10",
         "repeater 1": "D9",
-        "repeater 4": "F7",
         "repeater 5": "F10",
-        "scrapper 167": "D12"
+        "scrapper 167": "B2",
+        "sight 3": "F6"
       },
       "fit_bounds": [
         504.242431640625,
@@ -84,15 +87,21 @@
       ]
     },
     "NW": {
-      "NW-Clear.png": "43935e29a9cb2182ae9aca9e5e3f7a9f85593212ce87d5cf8b7fa61b12853ed2",
-      "NW-HUD.png": "fa68172d615ca9ec18339d519e40ba9b20b2e1ddd0d90b61edaa61b78eb31762",
+      "NW-Clear.png": "72d7f6a8a6cea040f8be6fff571faa365a7f146fbadc64f1d64c5b1d32665b8a",
+      "NW-HUD.png": "347f5c79255d19db312f13b26b1bd2306e7cd2d35b7ce9115872fb0645336626",
       "actors": {
-        "boiler 156": "F11",
-        "buggy 163": "E13",
-        "flush 154": "H14",
-        "flush 162": "F12",
-        "hauler 151": "H14",
-        "sight 3": "G8"
+        "bike 171": "B13",
+        "bike 172": "B11",
+        "buggy 169": "B11",
+        "buggy 170": "B9",
+        "condenser 2": "D13",
+        "flush 165": "B14",
+        "hauler 164": "B16",
+        "hauler 166": "B13",
+        "repeater 4": "G8",
+        "scrapper 167": "B12",
+        "sight 3": "F16",
+        "sled 155": "G6"
       },
       "fit_bounds": [
         0.0,
@@ -102,23 +111,22 @@
       ]
     },
     "SE": {
-      "SE-Clear.png": "5d6b7b818256f21b614e512bf4be68d189ad8db0a73d4496fcadacb80b235de4",
-      "SE-HUD.png": "dbfd60fa569e741c0fe5307ec89815a67eba82b111206c0b865c80ac6b1365f8",
+      "SE-Clear.png": "bae879d7d7fca819019d42d74c68b401aea2ae903da97d674916fa60e70612e6",
+      "SE-HUD.png": "910dde0fb2ab0f5458133ef0b0b9cb3931875a6a63a586cbd20dd546dab26a1e",
       "actors": {
-        "buggy 163": "D2",
-        "buggy 169": "B12",
-        "buggy 170": "B12",
-        "condenser 2": "B10",
-        "flush 154": "G3",
-        "flush 162": "D1",
-        "flush 165": "D10",
-        "hauler 151": "G4",
-        "hauler 164": "D9",
-        "hauler 166": "C11",
+        "bike 168": "D9",
+        "boiler 156": "D8",
+        "buggy 163": "C12",
+        "condenser 2": "C2",
+        "flush 162": "C11",
+        "flush 165": "A4",
+        "hauler 164": "A5",
+        "hauler 166": "A3",
+        "mortar 6": "B10",
         "repeater 1": "B9",
-        "repeater 4": "E7",
         "repeater 5": "E10",
-        "scrapper 167": "C12"
+        "scrapper 167": "A2",
+        "sight 3": "E6"
       },
       "fit_bounds": [
         504.242431640625,
@@ -128,15 +136,19 @@
       ]
     },
     "SW": {
-      "SW-Clear.png": "dbedcb0c6e0305aa5f3b3c5e916a66f92b8df5509492628d7e3c91394b9ee2dd",
-      "SW-HUD.png": "b92e038a5d5d104592713229f2b72eee77f9f5c506362a0605fa5e5fbff1f7e8",
+      "SW-Clear.png": "3097fec9c73cb7886c3555da2bbab7dd5ade0f541104b40a67b191e95e2f383f",
+      "SW-HUD.png": "dae3a8f7f8f42632a418ff083b67cf4fac54e735dabf474fde794e8681bd2341",
       "actors": {
-        "boiler 156": "D11",
-        "buggy 163": "D13",
-        "flush 154": "G14",
-        "flush 162": "D12",
-        "hauler 151": "G14",
-        "sight 3": "E8"
+        "buggy 169": "A11",
+        "buggy 170": "A9",
+        "condenser 2": "C13",
+        "flush 165": "A14",
+        "hauler 164": "A16",
+        "hauler 166": "A13",
+        "repeater 4": "E8",
+        "scrapper 167": "A12",
+        "sight 3": "E16",
+        "sled 155": "F6"
       },
       "fit_bounds": [
         0.0,
