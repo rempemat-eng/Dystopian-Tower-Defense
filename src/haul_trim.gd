@@ -257,57 +257,69 @@ func _intake(at:Vector3,d:float):
 
 # Low open coaming, hinged lid and a pale sheepskin jacket. The larger
 # wreck crews search the queue by lamp. The others carry binoculars.
+# Same underlying cloth, faces and work gloves as on the Union deck.
+# Bake into the existing moving batch so the garments follow the hinge.
+static func _garment(batch,part,at:Vector3,scale_:float):
+	for i in part.verts.size():
+		batch.verts.append(at+part.verts[i]*scale_)
+	batch.colors.append_array(part.colors)
+	batch.normals.append_array(part.normals)
+
+func _coat(at:Vector3,roof:bool,jacket:Color,scarf:Color,d:float):
+	var shape:=B.new()
+	Tailor.jacket(shape,jacket,scarf,1.05 if roof else .93)
+	var face:=Vector3(.041,.254,.0)
+	Tailor.face(shape,face,X,Y,scarf,"hood" if roof else "wrap",1 if roof else 3,true)
+	shape.beam(Vector3(.07,.072,-.058),Vector3(.066,.169,.047),.025,.029,EDGE)
+	for i in 4:
+		var p:=Vector3(.086,.087+i*.022,-.046+i*.024)
+		shape.pipe(p-X*.008,p+X*.004,.005,WHITE,7)
+	var carry:=Vector3(.167,.159,.067)
+	preload("res://src/board_props.gd").model(shape,carry,roof)
+	for side:float in [-1.,1.]:
+		var pad:=Z*side*.09+Y*.18
+		shape.block(pad,Vector3(.11,.025,.068),.013,OX if side>0 else EDGE)
+		for k in [-1.,1.]:
+			var rivet:Vector3=pad+X*k*.033
+			shape.pipe(rivet,rivet+Y*.018,.005,LIP,6)
+		var elbow:=Vector3(.051,.064,.146) if side>0 else Vector3(.158,.052,-.103)
+		var grip:=carry+Vector3(-.008,-.042,.006) if side>0 else carry+Vector3(.126,-.032,-.009)
+		shape.pipe(pad-Y*.026,elbow,.034,jacket,11,.027)
+		shape.pipe(pad.lerp(elbow,.69),elbow,.032,EDGE,10,.028)
+		shape.pipe(elbow-Y*.003,grip,.027,jacket,11,.017)
+		shape.pipe(elbow.lerp(grip,.51),grip,.026,Color("754631"),10,.017)
+		shape.pipe(elbow.lerp(grip,.62),elbow.lerp(grip,.7),.026,LIP,10)
+		var glove:=B.new()
+		Tailor.glove(glove,side)
+		_garment(shape,glove,grip,1.)
+	_garment(lookout,shape,at,d)
+
 func _watch(p:Vector3,d:float,search:=false):
-	d*=.752
+	d*=.95
 	var frame:=b
 	b=lookout
 	bearing=p
-	var canvas:=Color("ecd19a") if search else Color("e0c28e")
-	b.pipe(p-Y*.094*d,p+Y*.027*d,.184*d,IRON,16)
-	b.pipe(p+Y*.019*d,p+Y*.049*d,.198*d,LIP,16)
-	b.pipe(p+Y*.047*d,p+Y*.055*d,.168*d,BLACK,16)
-	var hinge:=p-X*.166*d+Y*.042*d
-	b.pipe(hinge-Z*.123*d,hinge+Z*.123*d,.025*d,OX)
-	var lid:=hinge+Vector3(-.081,.139,0)*d
-	var n:=Vector3(.865,.502,0)*d
-	b.pipe(lid-n*.026,lid+n*.017,.164*d,EDGE,16)
-	b.pipe(lid+n*.016,lid+n*.031,.124*d,OX,16)
-	var shoulder:=p+Vector3(.017,.249,0)*d
-	b.pipe(p+Y*.033*d,shoulder,.085*d,canvas,12,.131*d)
-	b.pipe(shoulder,shoulder+Y*.042*d,.133*d,canvas,12,.076*d)
-	# Separate the neck, strapped goggles and two shoulders at Play size.
-	var head:=shoulder+Vector3(.027,.164,.0)*d
-	b.pipe(shoulder+Z*.095*d,shoulder-Z*.095*d,.071*d,canvas,12)
-	b.beam(p+Vector3(.081,.081,-.079)*d,shoulder+Z*.102*d,.035*d,.039*d,EDGE)
-	b.beam(p+Vector3(-.086,.064,.058)*d,shoulder-Z*.106*d,.035*d,.039*d,EDGE)
-	b.pipe(shoulder,head-Y*.034*d,.052*d,OX,10,.055*d)
-	Tailor.face(b,head,X*d*1.32,Y*d*1.32,EDGE if search else Color("823d29"),"wrap" if search else "cap",1,true)
-	b.beam(shoulder+Z*.143*d,shoulder+Z*.056*d+Y*.062*d,.098*d,.035*d,EDGE)
-	for s:float in [-1.,1.]:
-		var pad:=shoulder+Z*.109*s*d
-		b.pipe(pad,pad+Y*.064*d,.073*d,OX if s<0 else LIP,8,.055*d)
-		b.pipe(pad+X*.043*d,pad+X*.067*d,.014*d,WHITE)
-		var elbow:=p+Vector3(.085,.132,s*.188)*d
-		var hand:=p+Vector3(.225,.226,s*.092)*d
-		if not search:hand+=Vector3(-.049,.087,0.)*d
-		b.pipe(shoulder+Z*.087*d*s,elbow,.055*d,canvas,9,.041*d)
-		b.pipe(elbow,hand,.044*d,OX,9,.031*d)
-		b.pipe(hand-X*.021*d,hand+X*.039*d,.029*d,EDGE,9)
-		b.pipe(hand+Y*.024*d,hand+X*.029*d+Y*.031*d-Z*s*.015*d,.01*d,LIP)
-		if not search:
-			var lens:=hand-Z*.047*s*d
-			b.pipe(lens-X*.02*d,lens+X*.086*d,.047*d,BLACK,10)
-			b.pipe(lens+X*.082*d,lens+X*.091*d,.042*d,LIP,10)
+	b.pipe(p-Y*.099*d,p+Y*.019*d,.155*d,IRON,16)
+	b.pipe(p+Y*.019*d,p+Y*.042*d,.165*d,LIP,16)
+	b.pipe(p+Y*.042*d,p+Y*.045*d,.139*d,BLACK,16)
+	var hinge:=p+Vector3(-.144,.036,0.)*d
+	b.pipe(hinge-Z*.089*d,hinge+Z*.089*d,.015*d,OX)
+	# The hatch folds nearly flat behind the shoulders.
+	var lid:=hinge+Vector3(-.126,.043,0)*d
+	var n:=Vector3(.326,.946,0.)*d
+	b.pipe(lid-n*.016,lid+n*.012,.136*d,EDGE,16)
+	b.pipe(lid+n*.011,lid+n*.02,.103*d,OX,16)
+	for i in 10:
+		var pin:=p+X.rotated(Y,i*TAU/10)*.152*d
+		b.pipe(pin+Y*.04*d,pin+Y*.05*d,.006*d,WHITE,6)
+	_coat(p+Y*.031*d,true,Color("e0bb72"),Color("633631"),d)
+	# Small bolt-down inspection light on the far lip of the hatch.
 	if search:
-		var lamp:=p+Vector3(.326,.234,.017)*d
-		b.beam(p+X*.127*d,lamp-Y*.047*d,.064*d,.072*d,OX)
-		b.pipe(lamp-X*.116*d,lamp+X*.016*d,.093*d,IRON,16,.146*d)
-		b.pipe(lamp+X*.014*d,lamp+X*.053*d,.151*d,Color("c5883c"),18)
-		b.pipe(lamp+X*.051*d,lamp+X*.065*d,.119*d,WHITE,18,.109*d)
-		b.pipe(lamp+X*.066*d,lamp+X*.074*d,.081*d,Color("ffedbb"),18)
-		for s:float in [-1.,1.]:
-			b.pipe(lamp-X*.11*d+Z*.09*s*d,lamp+Z*.15*s*d,.022*d,BLACK)
-
+		var lamp:=p+Vector3(.199,.096,-.138)*d
+		b.beam(p+Vector3(.092,.026,-.095)*d,lamp,.028*d,.045*d,OX)
+		b.pipe(lamp-X*.052*d,lamp+X*.021*d,.037*d,IRON,14,.054*d)
+		b.pipe(lamp+X*.018*d,lamp+X*.033*d,.058*d,Color("bb7739"),16)
+		b.pipe(lamp+X*.032*d,lamp+X*.036*d,.047*d,WHITE,16)
 	b=frame
 
 # Recovered mine conveyor teeth, pipe bumpers and bolted corner returns.
@@ -377,32 +389,22 @@ func _outrider(at:Vector3,jacket:Color,scarf:Color):
 	var stock:=b
 	b=lookout
 	bearing=at
-	b.block(at,Vector3(.318,.046,.163),.016,EDGE)
+	b.block(at,Vector3(.341,.046,.191),.016,EDGE)
 	for s:float in [-1.,1.]:
-		var foot:=at+X*s*.103
-		var rail:=foot+Vector3(.052,.427,-.034)
-		b.beam(foot,foot-Z*.222,.038,.044,IRON)
-		b.pipe(foot-Z*.071,rail,.018,OX)
-		b.pipe(rail,rail-Z*.174,.021,IRON)
-		b.block(foot+Y*.048,Vector3(.108,.064,.078),.012,BLACK)
-		var knee:=foot+Vector3(.036,.177,.003)
-		b.pipe(foot+Y*.057,knee,.039,IRON,9)
-		b.pipe(knee,at+Vector3(.006,.241-.019*s,.006),.043,EDGE,10)
-		var elbow:=at+Vector3(.009+s*.13,.334,.051)
-		b.pipe(at+Vector3(.021+s*.079,.411,0.),elbow,.039,jacket)
-		b.pipe(elbow,rail,.032,WHITE)
-		b.pipe(elbow.lerp(rail,.81),rail,.035,IRON)
-		b.pipe(rail-Y*.031,rail+Y*.021,.032,LIP)
-	b.pipe(at+Y*.224,at+Vector3(.054,.439,-.017),.086,jacket,11,.124)
-	b.pipe(at+Y*.251,at+Y*.281,.094,BLACK,12)
-	var head:=at+Vector3(.081,.513,-.027)
-	b.pipe(head-Y*.114,head-Y*.031,.047,scarf,10)
-	Tailor.face(b,head,X,Y,scarf,"hood" if jacket.r<.6 else "wrap",3,true)
-	b.beam(at+Vector3(.082,.28,.036),at+Vector3(-.035,.403,.102),.029,.036,EDGE)
-	for side in [-1.,1.]:
-		var shoulder:Vector3=at+Vector3(side*.084,.406,.024)
-		b.beam(shoulder,shoulder+Y*.048-X*side*.048,.067,.044,OX)
-	b.block(at+Vector3(-.04,.28,.073),Vector3(.097,.056,.049),.009,LIP)
+		var foot:=at+X*s*.096
+		b.beam(foot,foot-Z*.22,.034,.042,IRON)
+		b.block(foot+Y*.052,Vector3(.105,.047,.061),.011,BLACK)
+		b.block(foot+Y*.03,Vector3(.111,.013,.063),.005,IRON)
+		var knee:=foot+Vector3(.054,.17,s*.037)
+		b.pipe(foot+Y*.054,knee,.036,IRON,10)
+		b.pipe(foot+Y*.054,foot.lerp(knee,.73),.039,Color("614431"),10,.041)
+		b.pipe(knee,at+Vector3(.006,.267,s*.041),.042,EDGE,10,.049)
+	# Rear bracing stays on the inboard edge, clear of both sleeves.
+	var cleat:=at+Vector3(-.154,.306,-.094)
+	b.pipe(at-X*.15-Z*.064,cleat,.017,OX)
+	b.pipe(cleat,cleat-Z*.15,.014,IRON)
+	b.beam(cleat,at+Vector3(-.046,.316,-.027),.028,.032,EDGE)
+	_coat(at+Y*.252,false,jacket,scarf,1.)
 	b=stock
 
 func _ironwork(key:String):

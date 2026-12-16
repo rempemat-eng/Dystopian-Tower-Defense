@@ -12,7 +12,7 @@ const STRAP=Color("583623")
 const BONE=Color("e6d8ad")
 static func model(b,at:Vector3,roof:bool,f:=1.):
 	var root:=at
-	var long:=.486 if roof else .358
+	var long:=.536 if roof else .412
 	var paint:=Color("807048") if roof else CLAY
 	var s:=Vector3(f,f,f)
 	b.block(root+X*.049*f,Vector3(.196,.064,.049)*f,.008*f,SOOT)
@@ -35,12 +35,21 @@ static func model(b,at:Vector3,roof:bool,f:=1.):
 		for j:float in [-.027,.044,.141]:
 			var v:=panel+X*j*f
 			b.pipe(v,v+Z*.004*side*f,.004*f,EDGE,6)
+	b.beam(root+Vector3(-.022,.031,.019)*f,root+Vector3(.148,.031,.019)*f,.007*f,.007*f,BONE)
 	if roof:
+		b.beam(root+Vector3(.182,.004,0)*f,root+Vector3(.219,-.104,0)*f,.046*f,.027*f,BLUE)
+		b.block(root+Vector3(.216,-.097,0)*f,Vector3(.044,.012,.032)*f,.004*f,EDGE)
+		b.block(root+Vector3(-.126,.021,.0)*f,Vector3(.051,.041,.034)*f,.004*f,STRAP)
 		b.block(root+Vector3(.041,-.044,-.031)*f,Vector3(.059,.059,.064)*f,.007*f,paint)
 		for i in 5:
 			var pt:=root+X*(.187+.026*i)*f
 			b.pipe(pt,pt+X*.011*f,.021*f,SOOT,9)
 	else:
+		var end:=root+X*(long-.135)*f+Z*.031*f
+		b.pipe(root+X*.09*f+Z*.031*f,end,.017*f,BLUE,10)
+		b.pipe(end-X*.029*f,end,.019*f,EDGE,10)
+		b.pipe(end,end+X*.002*f,.013*f,SOOT,9)
+		b.block(root+Vector3(.151,-.013,.01)*f,Vector3(.072,.029,.058)*f,.006*f,STRAP)
 		var old:=root-X*.11*f
 		for i in range(1,9):
 			var h:=float(i)/8.
