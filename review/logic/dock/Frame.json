@@ -1,25 +1,26 @@
 {
   "play": 1.65,
   "simulation": {
-    "branch": 0,
+    "branch": 2,
+    "campaign": "Regional Line",
     "heavy": true,
     "map": "dock",
     "occupied": [
-      3,
-      6,
+      2,
+      5,
       1
     ],
-    "order": "On the hook",
-    "road_users": 10,
-    "score": 30880.7608985901,
-    "scrap": 171,
-    "seconds": 45.5,
+    "order": "Long quay",
+    "road_users": 8,
+    "score": 30970.0953483582,
+    "scrap": 52,
+    "seconds": 22.0,
     "shooters": [
-      3,
+      1,
       4
     ],
-    "tick": 2730,
-    "water": 13,
+    "tick": 1320,
+    "water": 14,
     "wave": 10
   },
   "size": [
@@ -29,24 +30,22 @@
   "tilt": 35,
   "views": {
     "Fit": {
-      "Fit-Clear.png": "dfc60b0e087730f4629e3ff11d63c646603003c5051ba9982ee88780591f8589",
-      "Fit-HUD.png": "9047f99e9341441eec1ae6a025a85db6a2bcb2242c74a80bb5accaaf016d201d",
+      "Fit-Clear.png": "abafc49b28e9a6f649862ad1361c337dd2f955dcb21968137f09728f63db0802",
+      "Fit-HUD.png": "139823e16fd83fca11747c535be59ff6389ea72583dbf0ed0f81c7de7d62445e",
       "actors": {
-        "bike 183": "E10",
-        "buggy 181": "D9",
-        "buggy 186": "C5",
-        "hauler 182": "C6",
-        "hauler 185": "C5",
-        "mortar 4": "E8",
+        "buggy 156": "E10",
+        "hauler 161": "C4",
+        "hauler 162": "C4",
+        "mortar 4": "D6",
+        "raft 155": "E11",
         "repeater 1": "E11",
-        "repeater 3": "D12",
-        "scale 2": "D7",
-        "scrapper 178": "E9",
-        "shop 169": "E12",
-        "sight 5": "D13",
-        "sling 174": "E9",
-        "sling 179": "E7",
-        "sling 184": "E6"
+        "repeater 5": "D13",
+        "scale 3": "D7",
+        "scrapper 158": "E9",
+        "scrapper 163": "C3",
+        "shop 160": "E4",
+        "sight 2": "D12",
+        "sling 159": "E6"
       },
       "fit_bounds": [
         0.0,
@@ -56,20 +55,16 @@
       ]
     },
     "NE": {
-      "NE-Clear.png": "3557ee40b7552a5fe935b2166c8af665d414f801ce8f8bbf4b942e40fe0c3a28",
-      "NE-HUD.png": "f9d11c3ff98ae79584f1324dfcb2053e545ea0cf0a339432e22b810b93e6de30",
+      "NE-Clear.png": "7b792010e7a0f460338905df0d0df223293d64c48815ea1e62129644e9852b83",
+      "NE-HUD.png": "eeda145037b3b129544d0b5df5f0194075791a607193aafaf4e772c861bb1b55",
       "actors": {
-        "bike 183": "F5",
-        "buggy 181": "E4",
-        "mortar 4": "E2",
+        "buggy 156": "F6",
+        "raft 155": "F8",
         "repeater 1": "E7",
-        "repeater 3": "E8",
-        "scale 2": "E1",
-        "scrapper 178": "E5",
-        "shop 169": "F9",
-        "sight 5": "D11",
-        "sling 174": "F4",
-        "sling 179": "F1"
+        "repeater 5": "D11",
+        "scale 3": "E1",
+        "scrapper 158": "E5",
+        "sight 2": "E8"
       },
       "fit_bounds": [
         504.242431640625,
@@ -79,20 +74,18 @@
       ]
     },
     "NW": {
-      "NW-Clear.png": "9e970833e29145c6335f0b43e652af77f3d218a767f78ae3e20ece08699150bc",
-      "NW-HUD.png": "b97e8473e36d4a4f815442be47364291073d36d82b2c16c5c9fc354bfcba65c0",
+      "NW-Clear.png": "efa0327d7a0afcb9233b455f91f5ea10d0acda75ea2a277fc5b70e51538d9e2d",
+      "NW-HUD.png": "5cbb9681ea259e803b00638b153b643823b3718bc0350b52c9c558e591b5c6eb",
       "actors": {
-        "bike 183": "F15",
-        "buggy 181": "E15",
-        "buggy 186": "D7",
-        "hauler 182": "D9",
-        "hauler 185": "D8",
-        "mortar 4": "E13",
-        "scale 2": "E11",
-        "scrapper 178": "E15",
-        "sling 174": "F15",
-        "sling 179": "F11",
-        "sling 184": "E10"
+        "buggy 156": "F16",
+        "hauler 161": "D6",
+        "hauler 162": "C6",
+        "mortar 4": "E10",
+        "scale 3": "E11",
+        "scrapper 158": "E15",
+        "scrapper 163": "C5",
+        "shop 160": "E7",
+        "sling 159": "E9"
       },
       "fit_bounds": [
         0.0,
@@ -102,20 +95,16 @@
       ]
     },
     "SE": {
-      "SE-Clear.png": "5b7be758aa3641057fd8591702b97bd28cb8d2e1404762681d72b65c5e4ccaa7",
-      "SE-HUD.png": "8cdbfc1320b4a680ae7b5c321ea3650d2d5f9fff51d8fa318eb5500d4df8ac8b",
+      "SE-Clear.png": "b1d55aab96554dbb388998cb964e6aee19757c2860fc8ec24b89f2bafb1058f7",
+      "SE-HUD.png": "3701603d1c6760da49f473e1f569d734d4ea49b01a8ff4231a8abd06071f9dac",
       "actors": {
-        "bike 183": "D5",
-        "buggy 181": "C4",
-        "mortar 4": "D2",
+        "buggy 156": "E6",
+        "raft 155": "E8",
         "repeater 1": "D7",
-        "repeater 3": "C8",
-        "scale 2": "D1",
-        "scrapper 178": "D5",
-        "shop 169": "D9",
-        "sight 5": "C11",
-        "sling 174": "E4",
-        "sling 179": "D1"
+        "repeater 5": "C11",
+        "scale 3": "D1",
+        "scrapper 158": "D5",
+        "sight 2": "C8"
       },
       "fit_bounds": [
         504.242431640625,
@@ -125,20 +114,18 @@
       ]
     },
     "SW": {
-      "SW-Clear.png": "97d5c11d3b080b77ab540757b1c5aa973dae1b31198012ce1b75aeeca8925852",
-      "SW-HUD.png": "2e7d0de491499148bdff43b03915878de7e9e9d1c2a86ae0b8af7b67fae96fd4",
+      "SW-Clear.png": "5d1dc189e9a4cf4a66508507d3bed12295bebc16fd0216e4eafe880ea69defc7",
+      "SW-HUD.png": "f568f94786f339c93d535de660a6ac888245244bc10213de38483f897bafa2f1",
       "actors": {
-        "bike 183": "D15",
-        "buggy 181": "C15",
-        "buggy 186": "B7",
-        "hauler 182": "C9",
-        "hauler 185": "C8",
-        "mortar 4": "D13",
-        "scale 2": "D11",
-        "scrapper 178": "D15",
-        "sling 174": "E15",
-        "sling 179": "D11",
-        "sling 184": "D10"
+        "buggy 156": "E16",
+        "hauler 161": "B6",
+        "hauler 162": "B6",
+        "mortar 4": "C10",
+        "scale 3": "D11",
+        "scrapper 158": "D15",
+        "scrapper 163": "B5",
+        "shop 160": "D7",
+        "sling 159": "D9"
       },
       "fit_bounds": [
         0.0,
