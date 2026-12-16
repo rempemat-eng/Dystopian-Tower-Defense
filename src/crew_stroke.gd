@@ -36,7 +36,7 @@ static func pose(key:String,age:float,u:float,branch:int,echo:bool)->Vector4:
 			force=pulse(age,.19)
 			length=.048
 			lift=.042
-			release=.028*window(u,.16,.42,.54,.87)
+			release=.034*window(u,.16,.42,.54,.87)
 		"mortar":
 			force=pulse(age,.259)
 			length=.071
