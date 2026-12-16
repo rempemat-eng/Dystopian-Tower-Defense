@@ -6,6 +6,7 @@ class Delivery extends Rig:
 	var van:Vehicle
 	var plates_left:=-1
 	var impulse:=.0
+	var jolted:=-INF
 
 func display_duty(code:String,host:Node,issue:=0)->Vehicle:
 	var van:=Vehicle.new("collector" if code=="boss" else code,issue)
@@ -27,6 +28,9 @@ func _rolling_portraits():
 
 func animate(event:Dictionary,time:float):
 	super.animate(event,time)
+	if event.kind=="shunt" and event.has("front"):
+		var lead=instances.get(event.front)
+		if lead is Delivery and time-lead.jolted>.38:lead.jolted=time
 	if event.kind=="rush":
 		for rig in instances.values():
 			if rig is Delivery and rig.van.key in Vehicle.FINALS:
@@ -101,6 +105,11 @@ func _vehicle(e:Dictionary,time:float,dt:float):
 	else:
 		var phase:float=e.distance*5.7+e.id*1.77
 		ride=_ride(rig,e,dt,0.,phase)+rig.van.check_load(age,rig.impulse)
+		# Only the sprung cab pitches forward and settles. Contact patches
+		# and collision gaps continue to use the simulated road positions.
+		var jolted:=Vehicle.check_curve(time-rig.jolted)
+		ride.z+=.092*jolted
+		ride.y+=.016*absf(jolted)
 		# A shoulder run and the push behind a stopped cab should read on
 		# the sprung body alone. Never shift the tyre contact or hit point.
 		if e.type=="bike":

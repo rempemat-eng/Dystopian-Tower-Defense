@@ -38,8 +38,9 @@ class Road:
 	func _jam(e: Dictionary) -> void:
 		game._jam(e)
 
-	func _signal(kind: String, e: Dictionary) -> void:
-		if kind == "shunt": shunts.append(e.id)
+	func _bumper_contact(e: Dictionary, rear: Dictionary) -> void:
+		game._bumper_contact(e, rear)
+		shunts.append(game.events.back().front)
 
 	func _wet(e: Dictionary) -> bool:
 		return e.get("wet", false)

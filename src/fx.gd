@@ -337,7 +337,8 @@ func _draw() -> void:
 				_streak(spray-Vector2(8,0),spray+Vector2(8,0),2.,Color(STEAM,1.-t))
 			"drop": _snap(p,t)
 			"crush","plate": _breakup(p,t,fx.kind=="plate",Chips.seed_for(fx.x,fx.z))
-			"shunt","rush","jam": _skid(p,t,fx.kind == "rush")
+			"shunt":_bumper(p,t,fx.get("angle",0.))
+			"rush","jam": _skid(p,t,fx.kind == "rush")
 
 	# Physical lines live in the 3D world. Reserve space for the actual hulls.
 	# Reserve decisions before any routine stat bars or income captions.
@@ -512,6 +513,18 @@ func _brakes(e: Dictionary, time: float) -> void:
 		for s in [-1.,1.]:
 			var q:=p+Vector2(0,s*11)*Map.model_scale()
 			draw_line(q-Vector2(5,0),q+Vector2(5,0),Color(GOLD,minf(1,e.exposed*3)),1.4,true)
+
+func _bumper(p:Vector2,t:float,angle:float):
+	var dir:=Vector2.from_angle(angle)
+	var edge:=dir.orthogonal()*Map.plane()
+	var joint:=p-Map.lift(.27)
+	if t<.23:
+		draw_line(joint-edge*9.,joint+edge*9.,Color(LIGHT,1.-t/.23),2.3,true)
+	_sparks(joint,dir,t,BRASS,5,26.)
+	for i in _count(4):
+		var side:=1 if i%2 else -1
+		var toe:=p+edge*side*(7.+t*(24+i*4))-dir*Map.plane()*t*14.
+		_puff(toe-Vector2(0.,13.*t),3.+9.*t,Color(_road_dust,.75*(1.-t)))
 
 func _skid(p: Vector2, t: float, rush: bool) -> void:
 	var load := _pressure(p)
@@ -1014,21 +1027,30 @@ func _crossfire(fx: Dictionary, end: Vector2) -> float:
 	if app.selected >= 0 and fx.get("tower_id",-1) == app.selected: return 0.
 	return _pressure(end)
 
-# The hit lands on the simulation tick. Only the hot tail of the trace and
-# secondary grit persist. A short white core records the initial direction.
-static func _tail_fraction(distance: float, t: float) -> float:
-	if distance<1.: return 1.
-	return 1.-minf(.61,(14.-6.*t)/distance)*(1.-smoothstep(0.,.68,t))
+# Immediate hits still land on their simulation tick. A short moving
+# streak follows the release, with a separate impact on the cab.
+static func _tail_fraction(distance:float,t:float)->float:
+	if distance<1.:return 1.
+	return 1.-minf(.61,24./distance)*(1.-smoothstep(.24,.68,t))
 
-func _tracer(p: Vector2, q: Vector2, t: float, visible: float, width: float) -> void:
-	var dir := p.direction_to(q)
-	var fade := visible*maxf(0.,1.-t/.68)
+static func _trace_span(distance:float,t:float)->Vector2:
+	var end:=lerpf(.28,1.,smoothstep(0.,.36,t))
+	return Vector2(maxf(0.,end-1.+_tail_fraction(distance,t)),end)
+
+func _tracer(p:Vector2,q:Vector2,t:float,visible:float,width:float):
+	var dir:=p.direction_to(q)
+	var fade:=visible*(1.-smoothstep(.29,.69,t))
 	if fade>0.:
-		var tail := p.lerp(q,_tail_fraction(p.distance_to(q),t))
-		draw_line(tail,q,Color(Color("ffdc9e"),fade*.88),maxf(.7,1.04*width),true)
+		var span:=_trace_span(p.distance_to(q),t)
+		var tail:=p.lerp(q,span.x)
+		var lead:=p.lerp(q,span.y)
+		draw_line(tail,lead,Color(Color("a95820"),fade*.92),1.35+1.21*width,true)
+		draw_line(tail,lead,Color(Color("fff1ba"),fade),.79+.84*width,true)
 	_flash(p,dir,t,width)
 	_contact(q,t,width)
-	_sparks(q,dir,t,GOLD,ceili(4*width),23*width)
+	_sparks(q,dir,t,Color("ffdd83"),ceili(5*width),29*width)
+	if t<.41:
+		draw_circle(q,1.9*width,Color(LIGHT,1.-t/.41),true,-1.,true)
 
 # A brass casing leaves the receiver, tumbles above its own small shadow,
 # bounces once and goes dark. No free-running timers or emitter nodes.
@@ -1124,7 +1146,7 @@ func _water_jet(p:Vector2,q:Vector2,t:float,a:float,width:float,extra:String):
 # A true delayed lob. The ground burst is an independent event, so a sold
 # crew or cancelled wave cannot leave a false impact in the next phase.
 static func _flight(p:Vector2,q:Vector2,t:float)->Vector2:
-	var rise:=minf(Map.lift(1.84).y,18.+p.distance_to(q)*.28)
+	var rise:=minf(Map.lift(2.28).y,25.+p.distance_to(q)*.36)
 	return p.lerp(q,t)-Vector2(0,4.*t*(1.-t)*rise)
 
 # Sample the preceding flight positions, including at pause.
@@ -1132,15 +1154,25 @@ static func _wake(p:Vector2,q:Vector2,t:float,i:int)->Vector2:
 	return _flight(p,q,maxf(0.,t-.048*i))
 
 func _lob(p:Vector2,q:Vector2,t:float,a:float):
+	# Four short arcs on the road converge on the actual pending impact.
+	var r:=clampf(Map.pixels().x*.28,7.,14.)+4.*(1.-t)
+	draw_set_transform(q,0.,Map.plane())
+	for n in 4:
+		var angle:=n*PI*.5
+		draw_arc(Vector2.ZERO,r,angle-.38,angle+.38,6,Color(INK,.75),3.,true)
+		draw_arc(Vector2.ZERO,r,angle-.38,angle+.38,6,Color(GOLD,.82),1.45,true)
+	draw_set_transform(Vector2.ZERO)
 	var head:=_flight(p,q,t)
 	var prev:=head
-	for i in range(1,5):
+	for i in range(1,8):
 		var tail:=_wake(p,q,t,i)
 		if tail!=prev:
-			draw_line(prev.lerp(tail,.17),tail,Color(STEAM,.62-.12*i),2.45-.37*i,true)
+			draw_line(prev,tail,Color(INK,(.56-.078*i)*a),4.2-.29*i,true)
+			draw_line(prev,tail,Color(STEAM,(.93-.119*i)*a),2.76-.24*i,true)
 		prev=tail
-	draw_circle(head,1.67,INK,true,-1.,true)
-	draw_circle(head-Vector2(.31,.46),.78,STEEL,true,-1.,true)
+	draw_circle(head,3.38,INK,true,-1.,true)
+	draw_circle(head-Vector2(.37,.49),2.12,GOLD,true,-1.,true)
+	draw_circle(head-Vector2(.74,.92),.91,LIGHT,true,-1.,true)
 	if t<.48:
 		var dir:=p.direction_to(_flight(p,q,.074))
 		_flash(p,dir,t*1.8,1.15)

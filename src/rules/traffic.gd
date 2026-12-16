@@ -65,7 +65,7 @@ func advance(g) -> void:
 			if push > e.velocity and e.hook == -1 and e.tow == -1 and not e.warning and not e.get("fold_time",0.) and not e.get("working",false) and not g._wet(e) and not Queue.cancel_shunt(g,behind):
 				e.velocity = push
 				pushing = true
-				if not e.pushing: g._signal("shunt", e)
+				if not e.pushing: g._bumper_contact(e,behind)
 		if not pushing: push = 0.0
 		e.pushing = pushing
 		if e.type in g.HEAVIES and not e.warning and e.velocity >= 2.0:

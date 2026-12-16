@@ -472,6 +472,7 @@ func _blast(t:Dictionary,e:Dictionary):
 		"sound":e.burrowed,"jam":e.jammed}
 	pending.append(packet)
 	_trace(t,e,{},"lob",radius)
+	events.back().erase("cab_point") # The ground marker belongs to the predicted landing point.
 	events.back().tx=lead.x
 	events.back().tz=lead.y
 

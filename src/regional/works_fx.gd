@@ -40,5 +40,6 @@ func _draw():
 			"kill":_blast(p,t,_impact_lift(fx),Chips.seed_for(fx.x,fx.z))
 			"salvage":_pickup(fx,p,t)
 			"build","upgrade","sell":_construction(p,fx.kind,t)
+			"shunt":_bumper(p,t,fx.get("angle",0.))
 			"drop":_snap(p,t)
 			"spill":_splash(p,t,_wash_radius(g.spill))

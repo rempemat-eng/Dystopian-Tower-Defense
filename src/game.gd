@@ -417,6 +417,14 @@ func _wash(e: Dictionary) -> void:
 		e.rest = maxf(e.rest,3.0)
 
 
+# Capture the contact point once. Dust stays where the two ends met.
+func _bumper_contact(front:Dictionary,rear:Dictionary):
+	var point:Vector2=Map.anchor(front)-Vector2.from_angle(front.angle)*front.length*.5
+	var nose:Vector2=Map.anchor(rear)+Vector2.from_angle(rear.angle)*rear.length*.5
+	var joint:Vector2=point.lerp(nose,.5)
+	events.append({"kind":"shunt","x":joint.x,"z":joint.y,"height":front.get("height",0.),
+		"angle":front.angle,"front":front.id,"rear":rear.id,"value":0})
+
 func _signal(kind: String, item: Dictionary, value := 0) -> void:
 	if kind=="warning":item.warning_seconds=item.warning
 	events.append({"kind":kind,"height":item.get("height",0.),"x":item.x,"z":item.z,"value":value})

@@ -47,7 +47,7 @@ static func _pressure(g, lane: Array) -> void:
 			if push > e.velocity and e.hook == -1 and not e.warning and not g._wet(e) and not cancel_shunt(g,rear):
 				e.velocity = push
 				pushing = true
-				if not e.pushing: g._signal("shunt", e)
+				if not e.pushing: g._bumper_contact(e,rear)
 		if not pushing: push = 0.0
 		e.pushing = pushing
 		if e.type in g.HEAVIES and not e.warning and e.velocity >= 2.0:

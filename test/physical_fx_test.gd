@@ -130,6 +130,13 @@ func _pivots():
 
 func _run():
 	_edges()
+	var sim:=Game.new()
+	sim._bumper_contact({"x":5.,"z":2.,"angle":0.,"id":4,"length":2.},{"x":2.,"z":2.,"angle":0.,"id":3,"length":3.})
+	var hit:Dictionary=sim.events.back()
+	check(hit.front==4 and hit.rear==3 and hit.x==3.75 and hit.z==2.,"Contact between bumpers, not through a cab")
+	var launch:=Fx._trace_span(200.,0.)
+	var land:=Fx._trace_span(200.,.4)
+	check(launch.y<land.x and land.y==1. and (launch.y-launch.x)*200.<31.,"Short bright trace moves from post to impact")
 	_pivots()
 	for ink in [Navigation.PAPER,Navigation.GOLD,Navigation.WARNING]:
 		check(contrast(ink,Navigation.STEEL)>4.5,"High contrast offscreen labels")
