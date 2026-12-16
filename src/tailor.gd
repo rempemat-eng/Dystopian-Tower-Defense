@@ -85,7 +85,8 @@ static func jacket(b,cloth:Color,accent:Color,width:float):
 		b.block(pocket,Vector3(.021,.052,.046),.005,cloth.darkened(.14))
 		b.block(pocket+Y*.019+X*.006,Vector3(.024,.015,.048),.002,accent)
 		b.pipe(pocket+X*.014+Y*.016,pocket+X*.018+Y*.016,.004,TIN,6)
-		b.pipe(Y*.155+side*s*.061,Y*.163+side*s*.103,.037,cloth,10,.032)
+		var seam:Vector3=Y*.158+side*s*.065
+		section(b,seam,Y,Z*s,[[.0,.037,.047,0.],[.015,.042,.041,.0],[.029,.038,.034,-.003],[.045,.029,.028,-.01]],cloth,12)
 		b.pipe(Y*.155+side*s*.088,Y*.161+side*s*.106,.036,accent,10,.032)
 		b.beam(-X*.043+Y*.059+side*s*.043,-X*.057+Y*.164+side*s*.032,.012,.019,LEATHER)
 		for i in 2:
@@ -99,8 +100,10 @@ static func glove(b,sign_z:float):
 	section(b,Vector3.ZERO,Y,X,[[-.025,.014,.014,0.],[-.012,.017,.018,.001],[.009,.016,.018,.001],[.018,.011,.015,-.002]],LEATHER,10)
 	for n in 4:
 		var knuckle:=X*(.009-.001*absf(n-1.5))+Z*((n-1.5)*.008)
-		var bend:=knuckle+X*.012-Y*.003
+		var bend:=knuckle+X*(.012-.001*absf(n-1.5))-Y*.003
 		b.pipe(knuckle+Y*.009,bend,.0049,EDGE,8,.0045)
-		b.pipe(bend,knuckle+X*.007-Y*.013,.0047,LEATHER.lightened(.11),8,.004)
+		var fold:=knuckle+X*.007-Y*.013
+		b.pipe(bend,fold,.0045,LEATHER.lightened(.17),8,.004)
+		b.pipe(fold,fold-X*.008+Y*.001,.0039,EDGE,8,.0032)
 	b.pipe(-X*.009+Y*.004+Z*.014*sign_z,X*.007+Y*.006+Z*.019*sign_z,.007,LEATHER,8)
 	b.pipe(X*.007+Y*.006+Z*.019*sign_z,X*.018+Y*.008+Z*.004*sign_z,.006,EDGE,8,.005)

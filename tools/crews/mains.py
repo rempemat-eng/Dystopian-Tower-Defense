@@ -222,7 +222,7 @@ def _silhouette(root,dx,mode):
     broad=mode==1
     r=(.096,.092,.081)[mode]
     cyl(c-.307*n,c+.313*n,r*1.34,'iron',20,.021)
-    _shroud(c,n,.178,.77,False)
+    _shroud(c,n,.141,.52,False)
     chin=c+d*.39-v*.154
     beam(c+n*.127,chin,.052,.077,'steel')
     cyl(chin-u*.094,chin+u*.107,.051,'brass',12)
@@ -233,7 +233,7 @@ def _silhouette(root,dx,mode):
     cyl(c+d*.992-v*.069,c+d*1.018-v*.069,.022,'amber',9)
     a=c+n*.173
     z=c+d
-    cyl(a,z,r,'char',26,.009,r*(1.233 if broad else .777))
+    cyl(a,z,r,'char',26,.009,r*(.91 if broad else .75))
     for t in (.38,.79):
         p=c+d*t
         cyl(p-n*.035,p+n*.035,r*(1.30 if broad else 1.11),'rust',26)
@@ -244,7 +244,7 @@ def _silhouette(root,dx,mode):
         for side in [-1,1]:
             beam(p+u*.157*side,z+u*.121*side,.025,.028,'iron')
         wire([c-u*.287-v*.252,c+n*.436-u*.206-v*.165,z-n*.41-u*.188-v*.101,z-n*.141-u*.105-v*.066],.029,'brass')
-    rim=r*(1.422 if broad else .962)
+    rim=r*(1.01 if broad else .91)
     cyl(z-.137*n,z+.056*n,rim,'iron',28,.017)
     cyl(z+.051*n,z+.059*n,rim*.888,'tar',24)
     ring(z+.061*n,n,rim*.901,.016,'rust',28)
@@ -260,6 +260,9 @@ def fire(k=0):
     _deck(h,k)
     _pot((-.815,.228,h+.008),1.257,.516,337)
     if k==1:
+        for post in (-1.21,-.445):
+            beam((post,.27,h),(post,.27,h+1.928),.085,.075,'iron')
+        box((-.816,.27,h+1.928),(1.471,1.08,.117),'steel',.026,(0,.135,0))
         _pot((-.836,-.693,h+.009),.927,.326,183)
     elif k==2:
         _pot((-.791,-.681,h+.006),1.456,.289,365)

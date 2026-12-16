@@ -233,24 +233,42 @@ def _shade(h,hi):
     beam((-.349,-1.321,h),(-.349,-1.147,h-.031),.069,.067,'iron')
 
 def _profile(k=0):
-    # Four feet share the cross-members of the turntable. Keep the
-    # forward edge above the eye and the rear edge inside the deck.
-    for x in (-1.36,.187):
-        for y in (-.929,.399):
-            cyl((x,y,-.431),(x,y,.559-.161*y),.034,'steel',10)
-            box((x,y,-.413),(.118,.102,.107),'iron',.009)
-        beam((x,.401,-.437),(x,-.937,-.437),.067,.06,'timber')
-        beam((x,.399,.495),(x,-.929,.709),.043,.044,'steel')
+    # Irregular two-ended hide. A taut rear selvage, sagging diagonal
+    # matches and gaps in the snagged strips break the rectangular silhouette.
+    posts=[(-1.39,.34,.434),(-1.28,-.92,.562),(.19,-.83,.505)]
+    if k in (1,2): posts[0]=(-1.39,.34,.68)
+    for x,y,z in posts:
+        cyl((x,y,-.438),(x,y,z),.027,'iron',9)
+        box((x,y,-.42),(.114,.12,.09),'wood',.009)
     for y in (-.902,.371):
         beam((-1.391,y,-.435),(.239,y,-.435),.066,.081,'iron')
         beam((-.908,y,-.436),(-.025,0,-.477),.098,.082,'steel')
-    for j in range(8):
-        x=-1.417+j*.21
-        z=.497+.022*sin(6.28*j/4.)
-        w=.497+.022*sin(6.28*(j+1)/4.)
-        mesh([(x,.443,z),(x+.211,.443,w),(x+.211,-.977,w+.228),(x,-.977,z+.228)],[(3,2,1,0)],'oxide' if j==1 else 'canvas')
-    for y in [-.936,.408]:
-        beam((-1.412,y,.496+.16*(.4-y)),(.237,y,.496+.16*(.4-y)),.026,.034,'cloth')
+    for x in (-1.34,.187):
+        beam((x,.401,-.437),(x,-.937,-.437),.067,.06,'timber')
+    a,b,c=map(Vector,posts)
+    d=Vector((-.15 if k<3 else -.52,.22,.406))
+    beam(a,d,.029,.042,'wood')
+    beam(b,c,.033,.04,'wood')
+    wire([a,b,c,d,a],.013,'twine')
+    def snag(i,j):
+        u,v=i/13.,j/11.
+        pt=a.lerp(d,u).lerp(b.lerp(c,u),v)
+        pt.z-=(.052+.027*sin(u*21.))*sin(pi*u)*sin(pi*v)
+        return pt
+    for i in range(14):wire([snag(i,j) for j in range(12)],.008,'twine')
+    for j in range(12):wire([snag(i,j) for i in range(14)],.007,'twine')
+    rng=Random(773+k)
+    for i in range(13):
+        for j in range(11):
+            if rng.random()<(.33 if k<3 else .16):continue
+            mesh([snag(i,j),snag(i+1,j),snag(i+1,j+1),snag(i,j+1)],[(3,2,1,0)],
+                rng.choice(['#7d7850','#a89370','#565742','#55493e','#706341']))
+    if k in [1,2]:
+        wire([c,a],.018,'twine')
+        for h in range(3):beam(a.lerp(b,h*.14),a.lerp(b,h*.14)+Vector((-.061,.005,.28)),.033,.031,'wood')
+    if k>=3:
+        for i in range(2):
+            cyl(a.lerp(b,.31+i*.21),a.lerp(b,.31+i*.21)+Vector((.63,0,.06)),.112,'canvas',10)
     # Dark miniature silhouette, carried together with its canvas rest.
     box((.052,0,.009),(.521,.096,.103),'tar',.021)
     box((-.229,0,-.035),(.301,.093,.109),'wood',.023,(0,-.122,0))
@@ -282,8 +300,8 @@ def _profile(k=0):
     cyl((-.074,-.098,.025),(-.046,-.106,-.022),.015,'edge',9)
     ball((-.046,-.106,-.022),.021,'wood',n=10)
     for side in (-1,1):
-        beam((.307,0,.014),(.414,.19*side,-.212),.041,.038,'iron')
-        box((.414,.19*side,-.226),(.12,.071,.035),'rubber')
+        beam((.307,0,.014),(.39,.22*side,-.212),.041,.038,'iron')
+        box((.39,.22*side,-.226),(.12,.071,.035),'rubber')
     rng=Random(65)
     for i in range(2):
         bag(.424,-.018,-.57+i*.207,pi*.485+i*.12,rng)

@@ -31,6 +31,42 @@ static func mount(b,job:String,level:int,branch:int):
 	var e:=level>1 and branch==1
 	var last:=level==3
 	match job:
+		"gang","grit","sorter":
+			if level==1:return
+			# The spare reel, canvas collector and salt chute all sit on
+			# the service side, opposite the operator's walkboard.
+			var root:=Vector3(-.476,.19,-.434)
+			var height:float={"gang":1.98,"sorter":1.41,"grit":1.16}[job]
+			var top:=root+Y*height*(1. if last else .84)
+			for s in [-1.,1.]:
+				var foot:Vector3=root+X*(s*.154)
+				b.beam(foot-Y*.168,top+X*(s*.126),.074,.075,ZINC)
+				b.beam(foot-Y*.116+Z*.312,foot+Y*.365,.051,.062,CAST)
+			if q:
+				if job=="gang":
+					b.beam(top-X*.246,top+Vector3(.975,.235,0),.096,.083,SIGNAL)
+					b.beam(top-Y*.477,top+Vector3(.634,.162,0),.053,.061,CAST)
+					b.pipe(top+Vector3(.918,.221,-.074),top+Vector3(.918,.221,.073),.153,CAST,14)
+					_bend(b,[top-Y*.3,top+Vector3(.93,.275,0),top+Vector3(.93,-.19,0)],.019,INK)
+				elif job=="sorter":
+					for j in 3:
+						var arm:=top-Y*.201*j
+						b.pipe(arm-X*.24,arm+X*.67,.107,[ZINC,OX,CHALK][j],18)
+						b.pipe(arm-X*.268,arm-X*.233,.126,INK,16)
+				else:
+					b.beam(top-X*.21,top+X*.139,.295,.224,CAST)
+					b.beam(top+X*.11,top+Vector3(.923,-.427,-.19),.331,.19,SIGNAL)
+					b.beam(top+X*.226-Y*.141,top+Vector3(.875,-.467,-.197),.279,.162,INK)
+			else:
+				var axis:=X if job=="gang" else Z
+				var hub:=top-Y*.15
+				b.pipe(hub-axis*.22,hub+axis*.22,.294,CAST,20)
+				for j in 7:
+					var pt:=hub+axis*(.062*j-.198)
+					b.pipe(pt,pt+axis*.049,.323,band if j%2 else ZINC,20)
+				for s in [-1.,1.]:
+					b.pipe(hub+axis*(.211*s),hub+axis*(.259*s),.356,CAST,20)
+					b.pipe(hub+axis*(.258*s),hub+axis*(.278*s),.137,SIGNAL,16)
 		"mortar":
 			# A repurposed quarry loading screen, stepped down on the crew side.
 			for i in 5:
@@ -189,6 +225,13 @@ static func mount(b,job:String,level:int,branch:int):
 					b.beam(end,end+Z*.778,.041,.063,CAST)
 			var p:=Vector3(-.056,1.297,.642)
 			b.pipe(p-Z*.269,p,.47,CAST,24)
+			for j in 3:
+				var foot:=p+X*(.467-.46*j)-Y*1.247
+				b.block(foot,Vector3(.12,.123,.391),.018,INK)
+				b.beam(foot,foot+Y*.709-Z*.166,.079,.073,OX if j==1 else CAST)
+			for side in [-1.,1.]:
+				var pivot:Vector3=p+X*.472*side
+				_bend(b,[pivot-Y*.353,pivot-Z*.231+Y*.312,pivot-Z*.46+Y*.409],.051,Color("735438"))
 			for i in 18:
 				var ray:=X.rotated(Z,i*TAU/18.)
 				var stud:=p+ray*.454+Z*.085

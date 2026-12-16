@@ -126,14 +126,14 @@ def _locker(a,j,y,z,x,l,coat):
     for side in [-1,1]:
         a.box((x-.067,y+.15*side,z-.093),(l-.166,.031,.151),coat,.004)
         a.box((x-.061,y+.15*side,z-.021),(l-.16,.032,.015),'edge',.003)
-    paint='valve' if j%3 else 'green'
-    a.cyl(x-l*.4,nose-.39,y,z,.141,paint,12)
-    a.cyl(nose-.39,nose-.22,y,z,.141,paint,12,.058)
-    a.cyl(nose-.22,nose-.014,y,z,.058,paint,12)
-    a.cyl(nose-.071,nose-.032,y,z,.071,'edge',10)
-    a.cyl(nose-.019,nose+.003,y,z,.046,'ink',10)
-    a.rod((nose,y,z),(nose+.073,y+.027,z+.045),.013,'twine' if j%2 else 'cloth')
-    a.rod((x-.353,y-.085,z+.115),(nose-.393,y-.085,z+.115),.008,'silver')
+    paint='#799054' if j%3 else '#b37731'
+    a.cyl(x-l*.4,nose-.55,y,z,.141,paint,12)
+    a.cyl(nose-.55,nose-.345,y,z,.141,paint,12,.058)
+    a.cyl(nose-.345,nose+.125,y,z,.058,paint,12)
+    a.cyl(nose+.071,nose+.11,y,z,.071,'edge',10)
+    a.cyl(nose+.118,nose+.132,y,z,.046,'ink',10)
+    a.rod((nose+.13,y,z),(nose+.172,y+.027,z+.045),.013,'twine' if j%2 else 'cloth')
+    a.rod((x-.353,y-.085,z+.115),(nose-.553,y-.085,z+.115),.008,'silver')
     for t in [-.51,.27]:
         a.box((x+t,y,z+.172),(.057,.325,.036),'iron',.003)
         for side in [-1,1]:a.box((x+t,y+side*.152,z+.076),(.057,.032,.174),'rust',.002)
@@ -147,14 +147,14 @@ def _bottle_bank(k,a):
         for j in range(count):
             y=(j-(count-1)*.5)*.407
             _locker(a,j+level*5+1,y,z,x,length,['teal','teal','blue','teal','teal'][j])
-        for t in (-.704,.477):
+        for t in (-.704,):
             a.box((x+t,0,z+.236),(.097,span+.078,.067),'rust')
             for s in (-1,1):
                 a.box((x+t,s*(span/2+.017),z),(.107,.053,.541),'oxide')
                 a.rod((x+t,s*(span/2+.041),z+.188),(x+t,s*(span/2+.064),z+.188),.029,'silver')
         for s in (-1,1):
             side=s*(span/2+.053)
-            a.box((x-.039,side,z-.044),(length-.128,.063,.176),'oxide')
+            a.box((x-.139,side,z-.085),(length-.428,.063,.092),'oxide')
             a.box((x-.042,side+s*.031,z-.123),(length-.145,.037,.028),'edge')
             if s<0:
                 a.text('WATER    /    05',(x-.146,side-.036,z-.041),.114,'white')

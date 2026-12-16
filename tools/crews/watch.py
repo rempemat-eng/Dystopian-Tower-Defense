@@ -141,7 +141,7 @@ def _deck(k,h,sky=False):
     if k:
         sheet(.465,-d+.054,h*.518,1.172,h*.541,'blue' if sky else 'rust')
         sheet(w-.028,.057,h*.479,1.204,h*.487,'rust' if sky else 'steel',pi/2)
-        for x in [.137,.378,.623]:
+        for x in ([] if not sky else [.137,.378,.623]):
             box((x,-d-.004,h*.512),(.083,.023,.244),'cream',.003,(0,.46,0))
     return w,d
 
@@ -180,13 +180,11 @@ def _swivel(h):
         a=i*tau/22
         box((1.141*cos(a),1.141*sin(a),z+.041),(.112,.124,.101),'rust' if i%5 else 'edge',.012,(0,0,a))
         if i%2==0:
-            _sector((0,0,z+.161),.725,.371,.022,a,a+.528,'red' if i%6 else 'oxide',5)
+            _sector((0,0,z+.161),.725,.371,.022,a,a+.528,'steel' if i%6 else 'iron',5)
         if i%2:
             cyl((.954*cos(a),.954*sin(a),z+.174),(.954*cos(a),.954*sin(a),z+.208),.035,'edge',6)
-    for i in [0,1,2]:
-        _sector((0,0,z+.185),.733,.344,.009,4.122+i*.183,4.203+i*.183,'cream',3)
     for i in [0,1]:
-        _sector((0,0,z+.166),.971,.064,.373,1.33+i*1.013,2.316+i*1.013,'oxide' if i else 'red')
+        _sector((0,0,z+.166),.971,.064,.373,1.33+i*1.013,2.316+i*1.013,'iron')
         _sector((0,0,z+.533),.958,.085,.043,1.325+i*1.013,2.318+i*1.013,'steel')
     return z+.18
 
@@ -317,7 +315,7 @@ def ratchet(k):
     rng=Random(991+k)
     h=[1.25,1.49,1.779][k]
     w,d=_deck(k,h)
-    _rails(w,d,h,'red' if k else 'rust')
+    _rails(w,d,h,'iron')
     if k==0:
         # The first watch is still all timber and sandbags. One short
         # corrugated sheet blocks the low western sun over the stores.
@@ -340,8 +338,9 @@ def ratchet(k):
         _apron(-.151,-d+.004,h+.228,.739,.574,'iron')
         _badge(.697,-d-.07,h+.318,.807)
         group(lambda:_apron(.043,0,h+.281,1.679,.622,'red'),(w-.028,-.067,0),pi/2)
-        for x in [-.342,-.163,.026]:
-            box((x,-d-.035,h+.282),(.073,.017,.251),'cream',.004,(0,.417,0))
+        # Top profile of the folded side screens.
+        for i in [-1,1]:
+            _apron(.09,i*.812,h+.644,1.184,.913,'steel')
     else:
         # Offset balconies with clear space between their silhouettes.
         box((-.286,.571,h+.238),(1.881,.872,.418),'timber',.019)
@@ -450,8 +449,8 @@ def _blue_side(y,z,s):
     for j in [1,2,3,4,5,6]:
         q=Vector((a[j][0]*.871,y,(a[j][1]-z)*.88+z))
         cyl(q,q+_Y*s*.071,.024,'edge',6)
-    for dist,r,c in [(.061,.203,'steel'),(.091,.149,'iron'),(.124,.097,'ochre'),(.144,.043,'silver')]:
-        cyl((.029,y,z),(.029,y+dist*s,z),r,c,12)
+    for i in range(4):
+        box((-.162+i*.066,y+s*.065,z+.05),(.048,.068,.323),'steel' if i else 'rust',.006,(0,-.22,0))
 
 def _reed(p,v,L,i,k):
     # Stylised blunt silhouette pieces with dark, flat painted end caps.
@@ -459,7 +458,7 @@ def _reed(p,v,L,i,k):
     q=Vector(p)
     def part(a,b,r,c):
         cyl(q+axis*a*L,q+axis*b*L,r,c,14,.005)
-    w=.071 if k==0 else (.061 if k==1 else .059)
+    w=.092 if k==0 else (.073 if k==1 else .078)
     part(-.226,.149,w*1.89,'iron')
     part(.11,.408,w*1.57,'blue' if i%3 else 'steel')
     part(.356,.997,w,'iron')
@@ -472,7 +471,11 @@ def _reed(p,v,L,i,k):
 
 def _cloud(k,h):
     z=h+.987
-    # Side cheeks and swept top, stencilled cards at the back of the deck.
+    # Open silhouette around the paired skyward booms, with a
+    # narrow salvaged binocular bridge and worn observation perch.
+    _seat(-.67,.02,h,'leather')
+    ring((-.316,-.184,z+.581),(1,0,1),.194,.018,'brass',24)
+    beam((-.316,-.184,z+.389),(-.239,-.164,z+.162),.038,.032,'steel')
     width=[.926,1.192,1.298][k]
     box((-.069,.0,z),(.621,width,.502),'iron',.044,(0,-.622,0))
     box((-.206,0,z+.218),(.511,width-.082,.097),'blue',.019,(0,-.622,0))

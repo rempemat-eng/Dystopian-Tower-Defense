@@ -115,8 +115,8 @@ func station(post:Node3D,job:String,level:int,branch:int):
 		# canvas takes the forearms on the two outside boards.
 		for i in [-1.,0.,1.]:
 			desk.block(seat-Y*.044-X*.073+Z*i*.115,Vector3(.601,.046,.111),.006,PLANK)
-		desk.block(seat-Y*.015-X*.126,Vector3(.468,.022,.331),.009,SEAM)
-		desk.block(seat-Y*.003+X*.166,Vector3(.121,.04,.333),.009,SEAM)
+		desk.block(seat-Y*.015-X*.126,Vector3(.468,.022,.331),.009,Color("806746"))
+		desk.block(seat-Y*.003+X*.166,Vector3(.121,.04,.333),.009,Color("907454"))
 		for s in [-1.,1.]:
 			desk.block(seat-Y*.004+X*.079+Z*s*.122,Vector3(.065,.04,.091),.008,Color("71624b"))
 	else:
@@ -157,16 +157,16 @@ func _automatic(frame,foot:Vector3):
 			bearing=Vector3(-.056,1.297,.697)
 			for n in 8:
 				var v:=X.rotated(Z,n*TAU/8)
-				mover.beam(v*.061,v.rotated(Z,.341)*.412,.037,.148,BRASS if n==0 else Color("f7eac3"))
+				mover.beam(v*.061,v.rotated(Z,.341)*.412,.037,.148,BRASS if n==0 else Color("948879") if n%3 else Color("ac9d7c"))
 		"repeater":
 			# Elevated red traverse above the deck has a distinct exposed
 			# undercarriage, unlike the low covered prone post.
 			frame.pipe(-Y*.363,Y*.028,.148,OIL,20)
 			frame.pipe(-Y*.293,-Y*.057,.165,Color("545655"),20)
 			for ring in [-.321,-.088]:
-				frame.pipe(Y*ring,Y*(ring+.029),.188,SEAM,20)
-			for k in 8:
-				var brace:=X.rotated(Y,k*TAU/8.)
+				frame.pipe(Y*ring,Y*(ring+.029),.17,OIL,20)
+			for k in 3:
+				var brace:=X.rotated(Y,k*TAU/3.)
 				frame.beam(brace*.214-Y*.313,brace*.158-Y*.128,.042,.032,Color("494344"))
 				var nut:=brace*.176-Y*.302
 				frame.pipe(nut,nut+Y*.022,.012,Color("9e8c71"),6)
@@ -192,29 +192,15 @@ func _automatic(frame,foot:Vector3):
 		"flak":
 			bearing=Vector3(-.184,.233,.0)
 			frame.beam(-X*.03,bearing,.067,.065,OIL)
+			# Paired survey glass in a narrow sliding weather case.
+			mover.block(Vector3.ZERO,Vector3(.107,.104,.672),.014,OIL)
 			for s in [-1.,1.]:
-				var socket:=Vector3(-.057,.013,.243*s)
-				var axis:=Vector3(.816,.531,.198*s)
-				mover.beam(Vector3.ZERO,socket,.044,.038,SEAM)
-				# Rolled lip and recessed throat, with a genuinely open mouth.
-				var tangent:=axis.cross(Y).normalized()
-				var rim:=PackedVector3Array()
-				var bore:=PackedVector3Array()
-				var collar:=PackedVector3Array()
-				var throat:=PackedVector3Array()
-				for n in 20:
-					var v:=tangent.rotated(axis.normalized(),TAU*n/20.)
-					rim.append(socket+axis*.34+v*.157)
-					bore.append(socket+axis*.34+v*.143)
-					collar.append(socket+axis*.136+v*.058)
-					throat.append(socket+axis*.134+v*.039)
-				mover.band(collar,rim,Color("b4a377"))
-				mover.band(rim,bore,RIM)
-				mover.band(bore,throat,Color("413a34"))
-				mover.cap(throat,BOOT)
-				mover.pipe(socket,socket+axis*.14,.049,OIL,12)
-				mover.pipe(socket,socket-axis*.079,.04,BRASS,12)
-				mover.pipe(socket-axis*.079,Vector3.ZERO,.022,BRASS,10)
+				var lens:Vector3=Z*.322*s
+				var axis:=Vector3(.82,.57,0)
+				mover.pipe(lens-axis*.073,lens+axis*.107,.072,SEAM,16,.065)
+				mover.pipe(lens+axis*.089,lens+axis*.126,.069,BRASS,16)
+				mover.pipe(lens+axis*.126,lens+axis*.128,.056,Color("192928"),16)
+				mover.pipe(lens+axis*.129+Y*.015,lens+axis*.132+Y*.015,.019,RIM,10)
 		"block","comb","scale":
 			bearing=foot+Y*(.468 if task=="scale" else .283)
 			frame.beam(foot-Y*foot.y,bearing,.092,.091,OIL)
@@ -323,7 +309,9 @@ func person(parent:Node3D,seat:Vector3,flat:=false,sitting:=true):
 		# End the sleeve behind the palm. The annular seam separates
 		# the rolled cuff from the leather at portrait distance.
 		var cuff:=Color("69503f") if task in ["pitch","blade","winch","gang","capstan","sorter","watch"] else cloth.darkened(.35)
-		lower.pipe(Vector3.ZERO,X*.39,.032,cloth,10,.029)
+		lower.pipe(Vector3.ZERO,X*.19,.028,cloth,12,.032)
+		lower.pipe(X*.185,X*.39,.032,cloth,12,.029)
+		lower.pipe(X*.21,X*.27,.033,cloth.darkened(.22),12,.031)
 		lower.pipe(X*.375,X*.82,.03,cloth,10,.021)
 		lower.pipe(X*.755,X*.835,.023,cuff,10,.022)
 		lower.pipe(X*.827,X*.966,.021,cuff.lightened(.12),10,.015)
@@ -358,6 +346,19 @@ func person(parent:Node3D,seat:Vector3,flat:=false,sitting:=true):
 			load.pipe(centre+Y*.091,centre+Y*.104,.032,BRASS,12)
 			charge=piece(palm,load,"Carry_"+task)
 		wrists.append([limb,elbow,fore,palm,grip,lever,carry,sign_z])
+	if not prone and task not in ["mortar","rack","nest"]:
+		# A two-slot quadrant bolted across the end of the walkboard.
+		# The handles hinge at the quadrant instead of passing through it.
+		var base:=Kit.new()
+		var toe:=Vector3(.263 if task in ["blade","watch"] else .234,.017,0.)
+		var reach_:=.036 if task=="blade" else .068
+		base.block(toe-Y*.018,Vector3(.087,.031,.186),.007,OIL)
+		base.block(toe-Y*.034-X*.058,Vector3(.201,.019,.061),.005,PLANK)
+		for s:float in [-1.,1.]:
+			var socket:=toe+Z*s*reach_
+			base.pipe(socket-Z*.019,socket+Z*.019,.022,BRASS,10)
+			base.pipe(socket-Z*.021,socket+Z*.021,.009,BOOT,8)
+		piece(worker,base,"Quadrant"+task).set_meta("component","CrankStand")
 	pose(0.,0.,0.)
 
 # Each cuff spans the moving elbow and the hand at the lever. A carried
@@ -388,9 +389,9 @@ func reach(kick:float,pull:float):
 		elif parts[5] and s>0.:
 			grip+=Vector3(-.024,.034,.032)*pull
 		if parts[5]:
-			var base:=Vector3(.234,.017,.068*s)
+			var base:=Vector3(.263 if task in ["blade","watch"] else .234,.017,.068*s)
 			if s>0. and task in ["winch","capstan","gang"]:base=Vector3(.246,.292,.137)
-			if task=="blade":base=Vector3(.239,.008,.036*s)
+			if task=="blade":base=Vector3(.263 if task in ["blade","watch"] else .234,.017,.036*s)
 			_span(parts[5],base,grip)
 		parts[3].position=grip
 		var shoulder:Transform3D=coat.transform*parts[0].transform
