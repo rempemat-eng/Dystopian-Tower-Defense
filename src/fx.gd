@@ -1171,6 +1171,23 @@ func _burst(p:Vector2,q:Vector2,t:float,a:float,width:float,kind:String,jump:boo
 			_puff(at,3.+5.*t,Color(INK if i%2 else ASH,.88*a))
 	_sparks(q,Vector2.UP,t,BRASS,6,27.*width)
 
+# One radial density stamp for the condenser. Its edge falls to zero
+# before the corner of the quad. Only the steam has this falloff.
+static var _vapour:GradientTexture2D
+static func _steam_density()->Texture2D:
+	if not _vapour:
+		var curve:=Gradient.new()
+		curve.offsets=PackedFloat32Array([0.,.21,.62,1.])
+		curve.colors=PackedColorArray([Color("eff4eaff"),Color("e3efe8cc"),Color("c6d9de4c"),Color("a0bbc700")])
+		_vapour=GradientTexture2D.new()
+		_vapour.gradient=curve
+		_vapour.width=96
+		_vapour.height=96
+		_vapour.fill=GradientTexture2D.FILL_RADIAL
+		_vapour.fill_from=Vector2(.5,.5)
+		_vapour.fill_to=Vector2(1.,.5)
+	return _vapour
+
 # Plant work has no ballistic trace. Show the material disturbed at
 # contact, including steam on a covered cab and grit at road level.
 func _work(fx:Dictionary,t:float):
@@ -1186,11 +1203,22 @@ func _work(fx:Dictionary,t:float):
 		return
 	at.y-=_impact_lift(fx)
 	if kind=="condenser":
-		var from:=Map.screen(Vector2(fx.x,fx.z+.68))-Map.lift(1.295)
-		for i in _count(12):
-			var progress:=clampf(u*1.73-.055*i,0.,1.)
-			var curl:=Vector2(1.7*sin(3.1*i),-6.-i*.56)*sin(PI*progress)
-			_puff(from.lerp(at,progress)+curl,2.7+progress*4.3,Color("d0e4ed",.7*(1.-u)))
+		var mouth:Vector3=fx.get("outlet",Vector3(fx.x-.056,1.297,fx.z+.793))
+		var from:=Map.screen(Vector2(mouth.x,mouth.z))-Map.lift(mouth.y)
+		var curls:=_count(16)
+		var density:=_steam_density()
+		for i in curls:
+			# Keep the full reach on Low even with fewer billows.
+			var offset:=float(i)/maxi(curls-1,1)
+			var progress:=u*1.87-.79*offset
+			if progress<0. or progress>1.:continue
+			var bend:=sin(PI*progress)
+			var curl:=Vector2(2.4*sin(2.8*i),-5.-i*.43)*bend
+			var tip:=from.lerp(at,progress)+curl
+			var r:=(4.8+7.1*progress)*(1.+.18*sin(i*4.))
+			var a:=smoothstep(0.,.12,u)*(1.-smoothstep(.54,.985,u))
+			var radius:=Vector2(r*1.08,r*(.94+.2*sin(i*2.)))
+			draw_texture_rect(density,Rect2(tip-radius,radius*2.),false,Color(1.,1.,1.,.65*a))
 		return
 	if kind=="bell":
 		if u<.53:_glint(at,4.*(1.-u/.53),Color("b9d9ea"),1.-u/.53)

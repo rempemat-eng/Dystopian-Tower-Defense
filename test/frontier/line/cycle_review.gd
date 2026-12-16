@@ -45,7 +45,10 @@ class Lane extends "res://src/fx.gd":
 				if local>=duration and local<duration+.38:_shock(Map.screen(site),(local-duration)/.38,post.radius,0.)
 			if app.western or job in ["blade","nest"]:
 				if local<duration:_shot(event,Map.ORIGIN,local/duration)
-			else:_work(event,local/.75)
+			else:
+				if job=="condenser":
+					event.outlet=app.body.transform*Vector3(-.056,1.297,.793)
+				_work(event,local/.75)
 
 class Stand extends R.Plate:
 	const Rope=preload("res://src/haul_lines.gd")
@@ -257,6 +260,17 @@ class Triptych extends Node2D:
 	var caption:String
 	var frame:int
 	var run:int
+	func _ready():
+		# Transparent viewport pixels already contain colour multiplied
+		# by coverage. Applying alpha twice turns white vapour grey.
+		var stock:=CanvasItemMaterial.new()
+		stock.blend_mode=CanvasItemMaterial.BLEND_MODE_PREMULT_ALPHA
+		for i in 3:
+			var tile:=TextureRect.new()
+			tile.texture=part[i].get_texture()
+			tile.material=stock
+			tile.position=Vector2(8+509*i,78)
+			add_child(tile)
 	func _draw():
 		draw_rect(Rect2(Vector2.ZERO,SIZE),Color("172326"))
 		draw_string(FACE,Vector2(24,57),caption,HORIZONTAL_ALIGNMENT_LEFT,-1,44,BONE)
@@ -264,7 +278,6 @@ class Triptych extends Node2D:
 		for i in 3:
 			var p:=Vector2(8+509*i,78)
 			draw_rect(Rect2(p,CELL),Color("b8ae97"))
-			draw_texture(part[i].get_texture(),p)
 			draw_string(FACE,Vector2(p.x+13,692),part[i].title,HORIZONTAL_ALIGNMENT_LEFT,475,29,BONE if not i else GOLD)
 		var pos:=12.+float(frame)/run*1512.
 		draw_rect(Rect2(12,713,1512,5),Color("516363"))
