@@ -34,7 +34,7 @@ const CARDS:={
 	"v:carrier":["Felt carrier","The mill crew unrolls felt over a following cab. Direct fire loses sight of it for 3 s.","A Rag picker strips the roll from the carrier.","Keep a Stovepipe in reach. Its blast can still hit the covered cab."],
 	"v:bladder":["Skin cart","A jam gives the crew time to unfold spare skins. The cart takes 4 water instead of 2.","A Stand scale drains the cart down to 1 water.","Place it before the queue. The open skins hide the driver from Ratchets."],
 	"v:raft":["Pontoon van","Raised floats shield this van on flooded banks at the Works and from the ferry lift to the last bend at the dock.","A Stovepipe can still reach a shielded van.","Pump a bank dry or use a Mooring post to fold the floats down."],
-	"v:sled":["Ice runner","A courier on skis kicks up snow. Steam speeds up the sled. Spray blinds Ratchets beyond 4 m.","A Gritter strips the skis for good.","A jam or a wash stops the spray for a shorter time."],
+	"v:sled":["Ice runner","A courier on skis kicks up snow. Steam makes the rider faster. Spray blinds Ratchets beyond 4 m.","A Gritter strips the skis for good.","A jam or a wash stops the spray for a shorter time."],
 	"t:repeater":["Ratchet","The gate watch tracks one cab with a belt-fed mount on the guard deck.","Runners on the shoulder and Gliders over the road.","Give the crew a long view. Switching targets slows its fire."],
 	"t:comb":["Road comb","A verge crew pulls a tyre strip across the lane and reels it back in to reset.","The front cab in a fast convoy. Slow it to hold up the rest.","Choose a bend already covered by another post. The strip needs a gap after three hits."],
 	"t:mortar":["Stovepipe","Quarry crews plot one blast across a patch of road. It takes time to land.","Packed vehicles in a slow queue.","Leave at least 1.65 m to the target. Cover halves the blast radius."],
@@ -42,7 +42,7 @@ const CARDS:={
 	"t:sight":["Long sight","Surveyors track a heavy cab along a clear stretch of road.","Bowsers that stay in view for at least three hits.","A switch costs focus. Gliders pass above its reach."],
 	"t:pitch":["Pitch pot","Kiln hands sweep the verge with a burner. The flame reaches a short stretch of lane.","Riders packed into a turn.","Collect loose scrap first. A scorched wreck loses a quarter of its value."],
 	"t:flak":["Cloudburst","The air watch follows pairs of Gliders over the road and beyond it.","Two wings crossing the same ground.","Place under the flight line. The crew ignores road traffic until Low pass."],
-	"t:rack":["Bottle rack","Rail fitters fire in pairs to break heavy plating. Each hit strips up to four plates.","Armored tankers and final machines.","Set Strongest. An escort can waste both hits and the reload is long."],
+	"t:rack":["Bottle rack","Rail fitters fire in pairs to break heavy plating. Each hit strips up to four plates.","Armoured tankers and final machines.","Set Strongest. An escort can waste both hits and the reload is long."],
 	"t:watch":["Night watch","A signal crew sees through dust and marks cabs so other posts hit 30% harder.","Truck columns screened by chalk.","Put the lamp where two posts can share the target. It deals no damage on its own."],
 	"t:standpipe":["Standpipe","The pump crew taps the main to push riders back into traffic.","Light vehicles slipping away from a jam.","Plates resist the push. A surge costs one unit from the depot."],
 	"t:gang":["Line gang","Rope makers cut carts off Chain tractors before they reach the lock. Each cut saves 2 water.","Loaded tractors west of the lock.","Away from home they can free a tow or cut a Bowser strap for scrap."],
@@ -53,10 +53,12 @@ const CARDS:={
 	"t:sorter":["Rag picker","Mill hands strip loose felt from a carrier, a covered dray or a layer on the press.","A carrier about to cover the following cab.","Take the wrap before the blinds. A bare Buggy or Bowser can be exposed to harder hits."],
 	"t:decant":["Stand scale","The weigh crew drains spare skins, cutting a Skin cart’s draw to 1 water.","Skin carts before they reach a queue.","The scales can also seal one Bowser tank. Leave tractors to the Line gang."],
 	"t:capstan":["Mooring post","Harbour hands pull down a Pontoon van’s side floats and brake the cab.","Vans on the ferry lift or crossing a flooded bank.","Keep the cradle in reach. The crew can also brake Runners and Tenders."],
-	"t:grit":["Gritter","The winter road crew strips skis from Ice runners, ending their spray and steam sprints.","Sleds on a hot bend, even through steam.","It also brakes Runners and Buggies. Keep another post for the boiler."]}
+	"t:grit":["Gritter","The winter road crew strips skis from Ice runners, ending their spray and steam sprints.","Ice runners speeding through steam.","It also brakes Runners and Buggies. Keep another post for the boiler."]}
 
-# The guide pins the same stencils used on a running shift. Extra jobs
-# have vector stamps instead of packed atlas cells. No viewport is needed.
+# Share the training camera and the depot kits. Seven slots cover the
+# open page and the index, even after browsing the entire archive.
+const Photo=preload("res://src/regional/line/training_plate.gd")
+var photos:={}
 const ROWS:=6
 const INDEX_WIDTH:=282
 const PANEL_WIDTH:=704
@@ -225,34 +227,17 @@ static func lines(text:String,size:int,width:int)->PackedStringArray:
 	result.append(piece)
 	return result
 
-static func atlas(id:String)->int:
-	var kind:=id.substr(2)
-	if id.begins_with("t:"):return CATALOGUE.find(kind)
-	if kind in VEHICLE_SLOT:return VEHICLE_SLOT[kind]+5
-	if kind in BOSS_SLOT:return BOSS_SLOT[kind]+5
-	if kind=="flatbed":return LOCAL_VEHICLE+5
-	return -1
-
-func _stencil(id:String,point:Vector2,span:int):
-	var cell:=atlas(id)
-	if cell<0:
-		glyph(id.substr(2),point,span)
-		return
+func _portrait(id:String,point:Vector2,span:int,slot:int):
 	if not _can_print:return
 	var canvas:=get_viewport_transform()*global_transform
-	var size:=clampi(roundi(canvas.get_scale().x*span),1,256)
-	var key:=Vector2i(cell,size)
-	var viewport_size:=get_window().size
-	if _register_size!=viewport_size:
-		_register_size=viewport_size
-		_ink.clear()
-	if not key in _ink:
-		if _sheet==null:_sheet=REGISTER.get_image()
-		var im:=_sheet.get_region(Rect2i((cell%10)*256,(cell/10)*256,256,256))
-		im.resize(size,size,Image.INTERPOLATE_LANCZOS)
-		_ink[key]=ImageTexture.create_from_image(im)
-	var dest:=Rect2((canvas*point-Vector2.ONE*(size*.5)).round(),Vector2.ONE*size)
-	draw_texture_rect(_ink[key],canvas.affine_inverse()*dest,false)
+	var pixels:=roundi(canvas.get_scale().x*span)
+	if not photos.has(slot):
+		photos[slot]=Photo.new()
+		add_child(photos[slot])
+	var photo:Photo=photos[slot]
+	photo.pose(id,Vector2i.ONE*pixels)
+	var dest:=Rect2((canvas*point-Vector2.ONE*(pixels*.5)).round(),Vector2.ONE*pixels)
+	draw_texture_rect(photo.get_texture(),canvas.affine_inverse()*dest,false)
 
 func _button_face(key:String,s:String,colour:=IRON):
 	var r:Rect2=controls[key]
@@ -275,7 +260,8 @@ func _directory():
 		var id:String=listing[i]
 		slab(r,ENAMEL if i==current else RULE if key==hover_key else INK,2)
 		if i==current:box(x+18,r.position.y+2,3,40,AQUA)
-		_stencil(id,Vector2(r.position.x+27,r.get_center().y),35)
+		slab(Rect2(r.position+Vector2(4,3),Vector2(43,38)),Color("b1a58c"),2)
+		_portrait(id,Vector2(r.position.x+25,r.get_center().y),38,i-first_row())
 		var name_:String=CARDS[id][0]
 		label(x+69,r.position.y+29,name_,fit_size(name_,font,20,193),PAPER if i==current else SUB)
 	# The index scrolls under a slotted brass pointer.
@@ -286,17 +272,17 @@ func _directory():
 	label(x+19,y+444,"A–Z     FIND BY NAME",15,ICE,245,heavy)
 	box(x+INDEX_WIDTH,y+71,1,373,RULE)
 
-func _blueprint(x:float,y:float,id:String,tint:Color):
-	var ink:=Color("304849")
-	slab(Rect2(x,y,144,144),WELL,5)
+func _blueprint(x:float,y:float,id:String,_tint:Color):
+	var ink:=Color("a39a82")
+	slab(Rect2(x,y,144,144),Color("c2b599"),5)
 	for i in range(1,8):
 		box(x+i*18,y+6,1,132,ink)
 		box(x+6,y+i*18,132,1,ink)
 	for dx in [-1,1]:
 		for dy in [-1,1]:
 			var p:=Vector2(x+72+dx*64,y+72+dy*64)
-			draw_polyline([p-Vector2(dx*8,0),p,p-Vector2(0,dy*8)],tint,1.15,true)
-	_stencil(id,Vector2(x+72,y+72),104)
+			draw_polyline([p-Vector2(dx*8,0),p,p-Vector2(0,dy*8)],INK,1.15,true)
+	_portrait(id,Vector2(x+72,y+72),134,ROWS)
 
 func _copy(x:float,y:float,msg:String,field:int,paint:Color):
 	for ln in lines(msg,FACES[field],TEXT_WIDTH[field]):

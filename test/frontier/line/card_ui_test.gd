@@ -6,6 +6,7 @@ var checks:=0
 var failed:=0
 var dismissals:=0
 var panel:=Cards.new()
+var portrait:=Cards.Photo.new()
 
 func check(ok:bool,note:String):
 	checks+=1
@@ -36,6 +37,7 @@ func click(id:String,release:=""):
 func run():
 	quit(1)
 	root.add_child(panel)
+	root.add_child(portrait)
 	panel.closed.connect(func():dismissals+=1)
 	check(not panel.visible,"Mounted silently")
 	panel.show_cards(["t:comb","v:bike","t:comb","unknown",32])
@@ -80,8 +82,8 @@ func run():
 			panel.select_card(i)
 			var id:String=panel.listing[i]
 			var row:Array=Cards.CARDS[id]
-			var icon:=Cards.atlas(id)
-			check(icon in range(25) or id.substr(2) in Cards.TRADES or id.substr(2) in ["bladder","sled","raft","chain","dredger","dray","service","press","pinch","carrier","flush","boiler","sling","shop","breaker","chief","draw"],"Register has glyph for "+id)
+			portrait.pose(id,Vector2i(208,208))
+			check(portrait.bounds.size.x>.1 and portrait.bounds.size.y>.1 and portrait.mount.get_child_count()==1,"Fitted 3D model for "+id)
 			for j in 3:
 				var count:=Cards.FACES[j] as int
 				var width:=Cards.TEXT_WIDTH[j] as int
