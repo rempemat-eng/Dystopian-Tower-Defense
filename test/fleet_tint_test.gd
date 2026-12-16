@@ -39,7 +39,11 @@ func stock(bed:Fleet.Bed,job:String):
 func cast_body(body:Node3D,path:String,job:String):
 	# Parts cast locally by the mill and boiler yards have vertex colours
 	# and no impact shader. Check their actual mesh and material as well.
-	var panel:=body.get_node(path) as MeshInstance3D
+	var panel:=body.get_node_or_null(path) as MeshInstance3D
+	if not panel:
+		check(false,job+" missing painted part "+path)
+		body.free()
+		return
 	var mat:=panel.material_override as StandardMaterial3D
 	check(mat and mat.vertex_color_use_as_albedo and not mat.emission_enabled and not panel.material_overlay,job+" original panel finish")
 	var pigment:PackedColorArray=panel.mesh.surface_get_arrays(0)[Mesh.ARRAY_COLOR]
@@ -85,7 +89,7 @@ func _initialize():
 	stock(extra.get_node("Bed"),"Pinch cab")
 	extra.free()
 	for key in ["dray","service","press"]:
-		cast_body(Mill.convoy(key,1),"Cab",key)
+		cast_body(Mill.convoy(key,1),"Patchwork" if key=="service" else "Cab",key)
 	cast_body(preload("res://src/regional/return/mill_kit.gd").model("carrier",1,-1),"Wagon","Felt carrier")
 	for boiler in [true,false]:
 		cast_body(Thaw.vehicle(boiler,1),"Bed/Truck","Boiler" if boiler else "Service van")

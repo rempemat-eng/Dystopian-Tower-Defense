@@ -57,6 +57,7 @@ static func health_visible(unit:Dictionary, inspected:int, focused:int) -> bool:
 
 static func stamp(priority:String) -> String:
 	match priority:
+		"SMART":return "AUTO"
 		"FIRST":return "1ST"
 		"LAST":return "LAST"
 		"STRONGEST":return "MAX"

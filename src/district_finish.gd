@@ -20,6 +20,14 @@ const HOME={
 	"mill":["dray","service","carrier","press"],"dock":["sling","draw","train","shop"],
 	"thaw":["flush","boiler","sled"]}
 static var finishes:={}
+# The game has one graphics preset. Shared issued panels and future spawns
+# must both switch sampling, even if a setting changes during a pause.
+static var simple:=false
+static func quality(tier:int):
+	if simple==(tier==0):return
+	simple=tier==0
+	for paint in finishes.values():paint.set_shader_parameter("low",simple)
+
 static func region(job:String)->String:
 	for id in HOME:
 		if job in HOME[id]:return id
@@ -63,6 +71,7 @@ static func dress(root:Node3D,job:String,stop:="",union:=false):
 			steel.shader=ENAMEL
 			steel.set_shader_parameter("surface",TOOTH)
 			steel.set_shader_parameter("fabricated",true)
+			steel.set_shader_parameter("low",simple)
 			steel.set_shader_parameter("depot_staff",union)
 			steel.set_shader_parameter("textile",canvas)
 			_weather(steel,district)

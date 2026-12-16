@@ -54,7 +54,7 @@ func run():
 			var site:=rigs.finish.site
 			var paint:ShaderMaterial=rigs.instances[-tower.id].head.material_override
 			check(site.get_shader_parameter("site") and site.get_shader_parameter("detail")==tier,"Site quality")
-			check(paint.get_shader_parameter("detail")==tier and paint.get_shader_parameter("stock")==site.get_shader_parameter("stock"),"One stock texture, live preset switch")
+			check(paint.get_shader_parameter("low")==(tier==0) and paint.get_shader_parameter("surface")==site.get_shader_parameter("stock"),"One stock texture, live preset switch")
 	check(tower==posed,"Art changes leave the defence untouched")
 	for key in Game.TYPES:
 		var rig:=rigs.spawn(key+"1")

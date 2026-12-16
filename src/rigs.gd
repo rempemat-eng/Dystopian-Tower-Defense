@@ -207,6 +207,7 @@ func set_quality(tier:int):
 	_quality=tier
 	msaa_3d=Viewport.MSAA_4X if tier>0 else Viewport.MSAA_2X
 	finish.set_detail(tier)
+	preload("res://src/district_finish.gd").quality(tier)
 	if not stage_camera:return
 	for id:int in instances:
 		if id<0:
