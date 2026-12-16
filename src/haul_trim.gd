@@ -122,7 +122,7 @@ func _nose(x:float,width:float,y:float,depth:float,sweep:float,paint:Color,blade
 		var step:=end-p
 		var lift:=Vector3(-depth*.32,depth,0.)
 		var pad:=p+step*.6
-		b.beam(pad-X*.22,pad+lift*.56,.046,.052,IRON)
+		b.beam(pad-X*.22-Z*s*width*(.41 if width<.36 else 0.),pad+lift*.56,.046,.052,IRON)
 		b.beam(p+Y*.01,end,.036,.035,LIP)
 		_bits(p,step,lift,paint)
 		b.beam(p+Y*.038+X*.002,end+Y*.038+X*.002,.012,.012,EDGE)
@@ -133,7 +133,7 @@ func _nose(x:float,width:float,y:float,depth:float,sweep:float,paint:Color,blade
 			_bits(at,rib,lift,OX if blade else LIP)
 			b.pipe(at+lift*.78,at+lift*.78+X*.008,.009,LIP,6)
 		if blade:
-			var corner:=end-X*.13-Z*s*.04
+			var corner:=end-X*(.043 if width<.36 else .13)-Z*s*.04
 			_bits(end,corner-end,lift,IRON)
 			b.beam(corner+lift,end+lift,.023,.025,EDGE)
 			b.beam(end,end+lift,.022,.03,EDGE)
@@ -284,7 +284,9 @@ func _rake(edge:Vector3,w:float,high:float,overhang:float,c:Color):
 			b.beam(at+X*.012,top+X*.019,.048,.032,c)
 			b.beam(at+heel*.66+X*.02,top+X*.022,.051,.037,WHITE if k==2 else LIP)
 			b.pipe(at-X*.016,at+X*.039,.021,BLACK,6)
-		b.beam(edge+side+heel,edge+side-X*.295,.061,.074,IRON)
+		if w<.36:
+			b.beam(edge+side*.43+heel,edge+side*.21-X*.298,.057,.068,IRON)
+		else:b.beam(edge+side+heel,edge+side-X*.295,.061,.074,IRON)
 
 func _cheek(mid:Vector3,w:float,h:float,tint:Color,side:=1.):
 	# An outer repair plate bent over the original sill. Rivets at old seams.
@@ -364,34 +366,34 @@ func _ironwork(key:String):
 				var tip:=Vector3(.361,.454,s*.064)
 				b.beam(arm,tip,.036,.039,OX)
 				b.quad(arm,tip,tip+Y*.061-X*.091,arm+Y*.123-X*.041,flax if s>0 else clay)
-				b.pipe(Vector3(-.208,.141,s*.206),Vector3(-.535,.303,s*.187),.036,IRON,9,.049)
-				b.pipe(Vector3(-.507,.286,s*.188),Vector3(-.549,.312,s*.186),.052,LIP,10)
-			_cheek(Vector3(-.279,.261,.203),.262,.156,OX)
+				b.pipe(Vector3(-.182,.276,s*.026),Vector3(-.534,.393,s*.027),.022,IRON,9,.026)
+				b.pipe(Vector3(-.514,.386,s*.027),Vector3(-.553,.402,s*.027),.027,LIP,10)
+			_cheek(Vector3(-.134,.332,.229),.193,.12,OX)
 		"buggy":
 			_outrider(Vector3(-.056,.223,.399),Color("a66e32"),enamel)
-			_rake(Vector3(.766,.078,0),.323,.219,.133,clay)
+			_rake(Vector3(.811,.078,0),.323,.219,.112,clay)
 			_visor(.221,.646,.235,.159,true)
-			_stack(-.393,-.264,.204,.587,.036)
-			_cheek(Vector3(-.043,.344,.333),.547,.176,clay)
-			_fall(Vector3(-.309,.361,.353),Vector3(.192,.377,.353),.114)
+			_stack(-.393,-.169,.328,.463,.036)
+			_cheek(Vector3(-.014,.344,.333),.411,.176,clay)
+			_fall(Vector3(-.191,.361,.353),Vector3(.192,.377,.353),.114)
 			for side in [-1.,1.]:
-				var foot:=Vector3(-.647,.291,side*.249)
+				var foot:=Vector3(-.622,.376,side*.177)
 				b.beam(foot,foot+Vector3(.353,.429,.013),.043,.044,IRON)
 				b.beam(foot,foot+Vector3(-.009,.199,0.),.058,.066,OX)
-			_rim(Vector3(-.541,.447,.267),.173,.059)
+			_rim(Vector3(-.541,.519,.267),.173,.059)
 		"breaker":
 			_rake(Vector3(.791,.058,0),.353,.304,.184,OX)
 			_visor(.177,.45,.201,.119,true)
 			for s:float in [-1.,1.]:
 				var v:=Vector3(.544,.315,s*.284)
-				var guard:=Vector3(-.632,.416,s*.298)
+				var guard:=Vector3(-.632,.435,s*.298)
 				b.beam(guard,v,.059,.047,IRON)
-				b.beam(guard-Y*.197,guard,.042,.047,clay)
+				b.beam(guard-Y*.093,guard,.042,.047,clay)
 				for i in 3:
 					var outlet:=guard+X*.064*i
-					b.pipe(outlet+Vector3(.157,-.171,-.084*s),outlet+Y*(.138-i*.028),.034,EDGE,10)
+					b.pipe(outlet+Vector3(.157,-.112,-.107*s),outlet+Y*(.138-i*.028),.034,EDGE,10)
 					b.pipe(outlet+Y*(.117-i*.028),outlet+Y*(.142-i*.028),.038,LIP,10)
-				_cheek(Vector3(-.053,.247,.32*s),.548,.173,OX if s<0 else enamel,s)
+				_cheek(Vector3(-.039,.247,.32*s),.456,.173,OX if s<0 else enamel,s)
 		"collector":
 			_rake(Vector3(1.352,.095,0),.506,.407,.218,clay)
 			_visor(.982,.954,.372,.306,true)
@@ -490,14 +492,14 @@ func _work(key:String):
 	_ironwork(key)
 	match key:
 		"bike":
-			_sill(-.13,.215,.41,.203,.126,BLACK)
-			_stack(-.398,-.138,.32,.362,.025)
+			_sill(-.052,.205,.219,.203,.107,BLACK)
+			_stack(-.398,.037,.408,.274,.025)
 			_visor(.185,.417,.084,.104,false)
 		"buggy":
-			_cage(-.245,.31,.263,.413,.405)
+			_cage(-.177,.31,.228,.309,.405)
 			_intake(Vector3(.42,.435,0.),.86)
-			_nose(.724,.322,.133,.126,.101,BLACK,false)
-			_sill(.004,.312,.531,.354,.134,OX)
+			_nose(.771,.322,.133,.126,.092,BLACK,false)
+			_sill(.005,.312,.411,.354,.134,OX)
 		"bowser","hauler":
 			_visor(.823,.72,.288,.209,true)
 			_sill(-.162,.491,1.243,.402,.195,IRON)
@@ -525,10 +527,10 @@ func _work(key:String):
 			_stack(.287,-.396,.474,.667)
 		"breaker":
 			_nose(.783,.352,.079,.232,.189,BLACK)
-			_sill(-.048,.215,.624,.291,.108,IRON)
+			_sill(-.038,.215,.481,.291,.108,IRON)
 			_intake(Vector3(.378,.38,0),.728)
-			_cage(-.337,.269,.239,.412,.194)
-			_stack(-.439,-.253,.24,.348,.032)
+			_cage(-.264,.307,.185,.365,.194)
+			_stack(-.439,-.176,.33,.258,.032)
 		"rake":
 			_stack(-.742,.365,.571,.741,.052)
 			_watch(Vector3(.544,1.021,0.),.914,true)

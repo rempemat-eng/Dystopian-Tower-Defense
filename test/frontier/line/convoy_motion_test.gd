@@ -19,6 +19,7 @@ func _initialize():
 		for k in region:
 			var truck:=stock.rolling(k)
 			if k in ["bike","buggy","breaker"]:
+				clear_arch(truck,k)
 				var bed=truck.beds[0]
 				var front:=0.
 				var rear:=0.
@@ -58,3 +59,32 @@ func _initialize():
 	verify(piped>=15 and watched>=6,"Check stacks and raised watches")
 	print("Convoy motion ",piped," vents, ",watched," watches, ",checks," checks, ",fails," failed")
 	quit(int(fails>0))
+
+# Sweep each tyre through a full turn in the body frame. Three tracks sample
+# the centre tread and both rounded shoulders. Keep the hub and brake disc
+# out of the test, as these must meet the unsprung axle.
+func clear_arch(truck,key:String):
+	var bed=truck.beds[0]
+	var iron:Node3D=bed.paint.get_node("BoardIron")
+	for skin in [bed.paint,iron]:
+		var outer:TriangleMesh=skin.mesh.generate_triangle_mesh()
+		var inverse:Transform3D=bed.paint.transform.affine_inverse()
+		if skin==iron:inverse=iron.transform.affine_inverse()*inverse
+		for j in bed.joints:
+			if j.kind!="wheel":continue
+			var width:float=j.mesh.get_aabb().size.z
+			if key=="bike" and j.steer:width=.122 # rim, not the protruding axle
+			var lock:=.062 if key=="bike" else .238
+			var angles:=[-lock,0.,lock] if j.steer else [0.]
+			for yaw:float in angles:
+				var orient:=Basis(Vector3.UP,yaw)
+				for band:float in [-.4,.0,.4]:
+					var hits:=0
+					for n in 48:
+						var delta:=Vector3(cos(TAU*n/48.),sin(TAU*n/48.),0.)*float(j.radius)
+						var side:=Vector3.BACK*band*width
+						var a:Vector3=inverse*(j.pivot+orient*(side+delta*.61))
+						var b:Vector3=inverse*(j.pivot+orient*(side+delta*.975))
+						if outer.intersect_segment(a,b) or outer.intersect_segment(b,a):
+							hits+=1
+					verify(hits==0,"%s %s wheel %s, band %.1f yaw %.3f meets metal at %d points" % [key,skin.name,j.pivot,band,yaw,hits])

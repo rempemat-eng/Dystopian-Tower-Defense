@@ -146,9 +146,15 @@ class Drive extends Node3D:
 	# wheels with chains. Always start from the workshop dimensions.
 	func road_stance(bed:Bed):
 		match job:
-			"runner":offroad(bed,1.115,.062,.016)
-			"buggy":offroad(bed,1.355,.089,.049)
-			"breaker":offroad(bed,1.39,.086,.035)
+			"runner":
+				fork_clearance(bed)
+				offroad(bed,1.115,.062,.016)
+			"buggy":
+				flare(bed,Vector3(1.425,.529,0.),.195)
+				offroad(bed,1.315,.089,.053)
+			"breaker":
+				flare(bed,Vector3(2.076,.552,0.),.211)
+				offroad(bed,1.329,.086,.043)
 
 	# Refit tyre vertices once, in donor coordinates. Hub centres rise by
 	# precisely the radius difference. Suspension never scales an axle.
@@ -181,6 +187,48 @@ class Drive extends Node3D:
 		bed.paint.transform=rake
 		for j in bed.joints:
 			if j.kind!="wheel":j.transform=rake
+
+	# Re-press the rear quarter panels around the enlarged wheel opening.
+	# The inner rails, spindle and bed stay fixed. Fade at the panel seams.
+	static var quarter_panels:={}
+	# Separate the two fork legs at the rim. Preserve the dropout bolts
+	# and the narrow steering head. The tyre runs through the middle.
+	func fork_clearance(bed:Bed):
+		var source:=bed.paint.mesh
+		if not quarter_panels.has(source):
+			var arrays:=source.surface_get_arrays(0)
+			var verts:PackedVector3Array=arrays[Mesh.ARRAY_VERTEX]
+			for i in verts.size():
+				var v:=verts[i]
+				if v.x>-.78 or absf(v.z)>.2:continue
+				var lip:=smoothstep(.10,.32,v.x+1.49)*(1.-smoothstep(-1.04,-.78,v.x))
+				verts[i].z+=signf(v.z)*.068*lip
+			arrays[Mesh.ARRAY_VERTEX]=verts
+			var revised:=ArrayMesh.new()
+			revised.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
+			quarter_panels[source]=revised
+		bed.paint.mesh=quarter_panels[source]
+
+	func flare(bed:Bed,centre:Vector3,delta:float):
+		var source:=bed.paint.mesh
+		if not quarter_panels.has(source):
+			var arrays:=source.surface_get_arrays(0)
+			var verts:PackedVector3Array=arrays[Mesh.ARRAY_VERTEX]
+			for i in verts.size():
+				var v:=verts[i]
+				var edge:=smoothstep(.66,.854,absf(v.z))
+				if edge<=0. or absf(v.x-centre.x)>1.4:continue
+				var d:=Vector2(v.x-centre.x,v.y-centre.y)
+				var r:=d.length()
+				var arch:=smoothstep(.265,.497,r)*(1.-smoothstep(.821,1.354,r))
+				if arch<=0.:continue
+				var out:=d.normalized()*(edge*arch*delta)
+				verts[i]+=Vector3(out.x,out.y,0.)
+			arrays[Mesh.ARRAY_VERTEX]=verts
+			var revised:=ArrayMesh.new()
+			revised.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
+			quarter_panels[source]=revised
+		bed.paint.mesh=quarter_panels[source]
 
 	var prior_hp:=-1.
 	var struck:=-INF
@@ -235,7 +283,9 @@ class Drive extends Node3D:
 			match joint.kind:
 				"wheel","roller":
 					var turn:=Basis(Vector3.BACK,fposmod(distance/(unit*joint.radius),TAU))
-					if joint.steer:turn=Basis(Vector3.UP,steering)*turn
+					if joint.steer:
+						var yaw:=clampf(steering,-.062,.062) if job=="runner" else steering
+						turn=Basis(Vector3.UP,yaw)*turn
 					joint.swing(turn)
 				"look":
 					# Keep both hands on the controls. A driver checks the turn,
