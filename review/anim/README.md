@@ -38,3 +38,4 @@ The soundtrack uses the isolated game cue at release. Gun nest plays its three I
 |[Bottle rack](crews/rack.mp4)|Fixed|The loader moves with the rack and takes up the next load after the kick.|
 |[Standpipe](crews/standpipe.mp4)|Fixed|Follow the pressure stroke, the jet at the moving tip and the return to idle.|
 |[Tow hook](crews/winch.mp4)|Fixed|Drum turns outward, pays out slack, takes the line in and stops. Also check the separate live Picker and wreck lines on regional roads.|
+|[Night watch](crews/watch.mp4)|Fixed|Shutter opens on the mark, sweeps briefly, then shuts. The lamp does not recoil.|

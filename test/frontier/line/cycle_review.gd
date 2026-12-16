@@ -64,6 +64,8 @@ class Stand extends R.Plate:
 	var last:=0.
 	var id:int
 	var lane:Lane
+	var strip:MeshInstance3D
+	var lead:MeshInstance3D
 	var targets:Array[Node3D]=[]
 	var selected:=1
 	var rigs:
@@ -108,6 +110,12 @@ class Stand extends R.Plate:
 		mount.add_child(contact)
 		contact.scale=Vector3(.914,1.,.71)
 		contact.position=Vector3(.041,.001,-.034)
+		if key=="comb":
+			body.rotation.y=-square.angle()
+			strip=stock.catalogue.mat_instance(mount)
+			lead=stock.catalogue.lead_instance(mount)
+			strip.mesh=stock.catalogue.strip(t.level+2,t.level+2)
+			lead.show()
 		lane=Lane.new()
 		add_child(lane)
 	func pose_targets(age:float):
@@ -155,7 +163,12 @@ class Stand extends R.Plate:
 		if key=="mortar":panel=3.66
 		camera.size=panel
 		var dx:float={"nest":.0,"blade":.674,"pitch":.54}.get(key,.372)
-		var dy:float=.097 if key=="repeater" else -.104
+		var dy:float=.097 if key in ["repeater","watch"] else -.104
+		if key in ["gang","scale","bell","decant","capstan","condenser","block","grit","sorter"]:
+			var high:=bounds.end.y+.173
+			var low:=-square.y*Plan.EYE.y-.214
+			dy=(high+low)*.5
+			camera.size=maxf(panel,(high-low)*CELL.x/CELL.y)
 		camera.position=camera.basis*Vector3(dx,dy,14.)
 		road()
 		render_target_update_mode=SubViewport.UPDATE_ALWAYS
@@ -198,6 +211,10 @@ class Stand extends R.Plate:
 		elif key=="comb":
 			var out:=1.-Stroke.window(age,0.,.24,period,period+.24)
 			pitch.rotation.z=Stroke.comb(out,since)
+			strip.visible=out>.001
+			strip.position=Vector3(square.x,.067,square.y-.57*(1.-out))
+			strip.scale.z=.57*maxf(.002,out)
+			stock.catalogue.splice(lead,body,pitch.get_meta("assembly").size,Vector3(square.x,.11,square.y-.57*(1.-.05*out)))
 		else:
 			var travel:=Stroke.pose(key,since,u if active else 1.,id,key=="rack" and id==0)
 			var drop:=.026 if key=="mortar" else (.014 if key=="rack" else .004)
