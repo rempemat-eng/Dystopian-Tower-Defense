@@ -28,13 +28,17 @@ func select_sight(part:MeshInstance3D):
 	var pos:PackedVector3Array=arr[Mesh.ARRAY_VERTEX]
 	var idx:PackedInt32Array=arr[Mesh.ARRAY_INDEX]
 	var n:float=part.get_meta("assembly").size
+	var stock:PackedVector2Array=arr[Mesh.ARRAY_TEX_UV2]
 	var tail=PackedInt32Array()
 	for i in range(0,idx.size(),3):
 		var p:Vector3=(pos[idx[i]]+pos[idx[i+1]]+pos[idx[i+2]])/(3.*n)
-		if absf(p.z)<.202 and p.y>-.253 and p.y<.32 and p.x>-.48:tail.append_array(idx.slice(i,i+3))
+		# A corner triangle of the canvas rest can share the feet’s bounds.
+		if p.y<-.13 and roundi(stock[idx[i]].x)==6:continue
+		if absf(p.z)<.23 and (p.y>-.178 or (p.x<.46 and p.x>.32 and absf(p.z)>.103)) and p.y>-.245 and p.length()<.98 and p.y<.32 and p.x>-.48:tail.append_array(idx.slice(i,i+3))
 	var st:=SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for id in tail:
+		st.set_uv2(stock[id])
 		st.set_normal(arr[Mesh.ARRAY_NORMAL][id])
 		st.set_color(arr[Mesh.ARRAY_COLOR][id])
 		st.add_vertex(pos[id])
@@ -81,7 +85,6 @@ func photo(host:Node3D,axis:Basis,dim:Vector2i,person:=false,field:=false)->Text
 		model.position=axis*Vector3(rect.position.x-.091-human.end.x,rect.get_center().y-human.get_center().y,.0)
 		rect=bounds(host,axis)
 		# Centre for scale comparison. Both subjects share one lens.
-		if model.get_parent()==host:model.set_meta("guide",true)
 	lens.camera.basis=axis
 	lens.camera.position=axis*(rect.get_center()+Vector3.BACK*14.)
 	lens.camera.size=maxf(rect.size.x,rect.size.y*dim.x/dim.y)*1.074
