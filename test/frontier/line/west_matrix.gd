@@ -2,8 +2,6 @@ extends SceneTree
 ## One order per stop. Use the same spend, priority and input policy on
 ## every difficulty, with the crews issued at first arrival. No training
 ## purchases, officer bonuses, future unlocks or checkpoint shortcuts.
-## One explicit exception is the flat replay at the Pass. It uses Long
-## sight after clearing the Cut. Each other alternate uses first issue.
 ##
 ## Arguments: 0..3 or map ID, 0..2 or all, optional passive and detail.
 ## Standard controls: -- all 1 sold (no Ratchet) or -- all 1 flat (no Stovepipe).
@@ -17,20 +15,20 @@ const Portable=preload("res://src/regional/line/portable.gd")
 const Duty=preload("res://src/regional/line/west_duty.gd")
 const LABELS:=["Second crossing","Gravel chute","Assay turn","Lower deck"]
 const ORDERS:=[
-	"m2 v1 u2 u2 u1 w4 v3 u3 r3 v4 u4 m5 u5 u5 w6 v6 u6 a1 u7",
+	"m2 v1 u2 u2 u1 w4 v3 u3 r3 v4 u4 m5 u5 u5 w6 v6 u6 r1 u7",
 	"m1 u2 v1 u2 m2 u1 u3 u3 m3 v4 u4 p11 u5 u5 r4 v6 u6",
 	"m3 u1 u2 u2 u1 x1 u3 u3 w4 u4 u4 f5 v5 u5 f2 v6 u6",
 	"m1 u1 u2 u2 u1 x2 v3 u3 r6 u4 u4 b7 u5 u5 h8 u6"]
 const SALES:=["Tandem", "Upper siding", "Ray", "Gantry"]
 const SOLD:=[
-	"s1 m2 w3 u2 u2 v3 u3 m4 u4 u4 m5 u5 u5 w6 v6 u6 a1 u7",
+	"s1 m2 w3 u2 u2 v3 u3 m4 u4 u4 m5 u5 u5 w6 v6 u6 m1 u7",
 	"s1 m1 u2 u2 x5 u3 u3 m2 v4 u4 m3 u5 u5 p11 u6 u6",
 	"s1 m3 f0 u2 u2 v3 x1 u3 u4 u4 f5 v5 u5 w2 u6 u6",
 	"s1 m1 u2 u2 x2 v3 u3 m6 u4 u4 b7 u5 u5 h8 u6"
 ]
 const CROSSING:=["Crosscut", "Second watch", "Rangefinder", "Quay rack"]
 const NO_PIT:=[
-	"r2 v1 v2 u2 u1 r4 v3 u3 w3 u4 u4 r5 v5 u5 r15 v6 u6 r16 v7 u7 a6 v8",
+	"r2 v1 v2 u2 u1 r4 v3 u3 w3 u4 u4 r5 v5 u5 r15 v6 u6 w16 v7 u7 w6 v8",
 	"v1 r2 v2 u1 u2 r1 v3 u3 r3 v4 u4 r14 v5 u5 r5 v6 u6 r11 v7 u7 r9 v8 u8",
 	"a2 v1 u1 u2 u2 f1 u3 u3 r3 v4 u4 w5 u5 u5 f4 v6 u6 r6",
 	"h6 r7 v1 u1 u2 u2 v3 u3 b9 u4 u4 r1 v5 u5 r8 v6 u6 w10 u7 u7"

@@ -8,7 +8,7 @@ extends RefCounted
 ## Capitals on the Cut descend the upper grade. X is the local machine.
 
 const PASS:={
-	# The early watch has four crews, all for ground traffic. First
+	# The early watch has three crews, all for ground traffic. First
 	# tighten a train on the crossing, then send the bikes round it.
 	4:["Late brakes","rrbbsb bbbhrr rbbhsb rrbbbs hrbbsb rrbbhr bbsrrrbb"],
 	5:["Double draw","bhrbrsb rrhbbbr bbrsbbb hrbrbss bbbbhrb rrrbbrr bbbsbbbr"],
@@ -111,6 +111,16 @@ static func apply(g):
 		[1.,1.,1.04,1.09,1.10,1.10,1.07,.96,.99,1.]
 	][g.stop]
 	for i in 10:g.waves[i].scale*=pressure[i]
+	if g.stop==0 and g.mode==2:g.waves[8].scale*=.94
+	if g.stop==0 and g.mode==1:
+		# Put a pair of close trains through the unattended crossing
+		# before the second refit. Separate the return before the ram.
+		for i in range(2,9):
+			g.waves[i].scale*=[1.65,2.12,1.83,1.58,1.19,1.10,.76][i-2]
+		for i in [2,3,4]:g.waves[i].gap-=.74
+		g.waves[8].gap+=.94
+		# Separate the final escort from the ram to let single-target crews turn.
+		g.waves[9].gap+=1.05
 	if g.stop==1 and g.mode==2:
 		for i in range(5,10):g.waves[i].gap+=.38
 	# A shorter interval between middle trains on the two long routes.
