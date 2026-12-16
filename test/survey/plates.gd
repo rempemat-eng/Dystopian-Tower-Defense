@@ -79,8 +79,9 @@ func run():
 		page.say(x+5,y+255,R.Names["t:"+id][0],25)
 	await save("Index")
 	await comparisons("Crews",posts,7,"t")
-	await comparisons("Fleet",fleet,6,"v")
+	if paths.size()<=4:await comparisons("Fleet",fleet,6,"v")
 	for id:String in posts:
+		if paths.size()>4 and not id in paths.slice(4):continue
 		start(2070,1170,R.Names["t:"+id][0],"CLEARANCE   /   4 BEARINGS    ·    QUARTER TURN")
 		for i in 3:
 			var y:=80+356*i
@@ -93,21 +94,24 @@ func run():
 	var all:=posts+fleet
 	for k in range(0,all.size(),6):
 		var group:=all.slice(k,k+6)
-		start(1960,104+432*ceili(group.size()*.5),"Standing measure    ·    %02d"%[1+k/6],"UNION CHECKER    /    1.75 m    ·    0.25 m DIVISIONS")
+		if paths.size()>4 and not group.any(func(v):return v in paths.slice(4)):continue
+		var pitch:=504 if "bell" in group else 432
+		start(1960,104+pitch*ceili(group.size()*.5),"Standing measure    ·    %02d"%[1+k/6],"UNION CHECKER    /    1.75 m    ·    0.25 m DIVISIONS")
 		for i in group.size():
 			var id:String=group[i]
 			var x:=31+950*(i%2)
-			var y:=85+432*(i/2)
-			page.box(x,y,936,382,Color("b1aa96"))
-			page.photo(x+468,y+191,paths[2].path_join("scale-"+id))
-			var zero:=y+191.+(1.56 if id=="bell" else 1.355)*116.
-			for j in 36:
+			var y:=85+pitch*(i/2)
+			var half:=pitch/2-25
+			page.box(x,y,936,2*half,Color("b1aa96"))
+			page.photo(x+468,y+half,paths[2].path_join("scale-"+id))
+			var zero:=y+half+(1.75 if id=="bell" else 1.355)*116.
+			for j in 44:
 				var h:=zero-116.*.6*j/7.
 				if h<y+15:break
 				page.box(x+45,h,29 if j%4==0 else 11,2,BLACK)
 				if j%4==0:page.say(x+14,h+6,str(j/4),18,BLACK)
 			page.box(x+43,y+14,2,zero-13-y,BLACK)
 			page.box(x+45,zero,850,2,Color(BLACK,.5))
-			page.say(x+8,y+412,R.Names[("t:" if id in posts else "v:")+id][0],24)
+			page.say(x+8,y+pitch-20,R.Names[("t:" if id in posts else "v:")+id][0],24)
 		await save("scale/Run-%02d"%[1+k/6])
 	quit()

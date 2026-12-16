@@ -38,7 +38,7 @@ func run():
 						await render(id+str(revision)+"-"+str(i))
 					plate.camera.transform=rest
 					plate.camera.size=size
-			plate.pose(key,Vector2i(936,382),-1)
+			plate.pose(key,Vector2i(936,454) if id=="bell" else Vector2i(936,382),-1)
 			plate.mount.get_child(0).rotation.y=0.
 			var envelope:=range_of(plate.mount,Basis.IDENTITY)
 			plate.mount.position.x=-envelope.position.x-2.55
@@ -53,7 +53,7 @@ func run():
 			var feet:=range_of(visitor,Basis.IDENTITY).position.y
 			visitor.global_position=Vector3(-3.02,-feet,0.)
 			plate.camera.basis=Basis.IDENTITY
-			plate.camera.position=Vector3(0.,1.56 if id=="bell" else 1.355,14.)
+			plate.camera.position=Vector3(0.,1.75 if id=="bell" else 1.355,14.)
 			plate.camera.size=936./116.
 			await render("scale-"+id)
 	quit()
