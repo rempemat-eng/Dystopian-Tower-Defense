@@ -16,6 +16,9 @@ func _draw():
 		label(213,118,"ESC   CANCEL",16,SUB,102)
 		_enamel(Rect2(321,94,238,43),BASE,4)
 		label(333,121,"%02d / 08    %s"%[app.site+1,app.roster.to_upper()],18,CHALK,216,heavy)
+		if app.uncapped:
+			_enamel(Rect2(561,94,124,43),BASE,4)
+			label(561,121,"UNCAPPED",18,AQUA,124,heavy)
 		box(33,127,169,3,RULE)
 		if app.seconds:box(33,127,app.seconds*169./60.,3,GOLD)
 		return
@@ -34,7 +37,7 @@ func _draw():
 		button("exit",509,380,262,"ESC    /    MAIN MENU" if stopped else "ESC    /    CANCEL",true)
 		return
 	frame(260,133,760,454,"FRAME TIMES")
-	label(765,174,"EIGHT STOPS    /    W10",18,AQUA,231,heavy)
+	label(765,174,"UNCAPPED    /    W10" if app.uncapped else "EIGHT STOPS    /    W10",18,AQUA,231,heavy)
 	label(293,230,"%s     /     %d × %d     /     60 s per preset"%[app.driver,app.rendered.x,app.rendered.y],20,SUB,-1,book)
 	var heads:=["PRESET","AVERAGE","WORST","1% LOW FPS"]
 	for i in 4:label(295+i*176,274,heads[i],17,ICE,156,heavy)
@@ -46,7 +49,11 @@ func _draw():
 		for col in 3:
 			var value:String=["%.2f ms"%reading.average,"%.2f ms"%reading.worst,"%.1f"%reading.low][col]
 			label(471+176*col,y+29,value,22,GOLD if col==1 else PAPER,156)
-	label(292,448,"Copy report for all 24 results. At 60 FPS each frame has 16.67 ms.",19,SUB,-1,book)
+	var guide:="Copy report for all 24 results. At 60 FPS each frame has 16.67 ms."
+	if app.uncapped:
+		guide="Average FPS     /     " + "     ·     ".join(app.readings.map(func(r):return "%.1f"%r.fps))
+		if app._observed_sync!=DisplayServer.VSYNC_DISABLED:guide="This driver still reports VSync on. Check the report."
+	label(292,448,guide,19,SUB,-1,book)
 	box(286,466,708,1,RULE)
 	label(292,501,app.status,20,ICE)
 	button("copy",286,522,292,"ENTER    /    COPY REPORT",true)

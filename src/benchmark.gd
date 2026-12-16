@@ -3,6 +3,7 @@ extends "res://src/main.gd"
 ## contacts. The original title and profile sit untouched behind it.
 const Sheet=preload("res://src/benchmark_panel.gd")
 const FILE:="user://Dustline-benchmark.txt"
+const FREE_FILE:="user://Dustline-benchmark-uncapped.txt"
 const WINDOW:=60000000
 # Offset by dispatch. The canal's first platoon has already cleared
 # the transfer table at 15 s, so sample the heavier second group.
@@ -22,6 +23,11 @@ class Meter:
 	var previous:int
 	var worst:=0
 	var count:=0
+	var worst_at:=0
+	var cost_at_worst:=0
+	var peak_update:=0
+	var peak_at:=0
+	var over_budget:=0
 
 	var periods:=PackedInt64Array()
 	var limit:int
@@ -31,10 +37,18 @@ class Meter:
 		previous=now
 		start=now
 
-	func sample(now:int)->bool:
+	func sample(now:int,update_us:=0)->bool:
 		if now<=previous:return false
-		periods.append(now-previous)
-		worst=maxi(worst,now-previous)
+		var interval:=now-previous
+		periods.append(interval)
+		if interval>20000:over_budget+=1
+		if interval>worst:
+			worst=interval
+			worst_at=previous-start
+			cost_at_worst=update_us
+		if update_us>peak_update:
+			peak_update=update_us
+			peak_at=previous-start
 		previous=now
 		count+=1
 		return previous-start>=limit
@@ -49,7 +63,8 @@ class Meter:
 		var tail:=0
 		for i in n:tail+=ranked[-i-1]
 		return {"low":1000000.*n/maxi(1,tail),"slow_ms":.001*tail/maxi(1,n),"frames":count,"seconds":duration(),"average":duration()*1000./maxi(count,1),
-			"worst":worst*.001,"fps":count/maxf(duration(),.000001)}
+			"worst":worst*.001,"worst_at":worst_at*.000001,"cost_at_worst":cost_at_worst*.001,
+			"peak_update":peak_update*.001,"peak_at":peak_at*.000001,"over_budget":over_budget,"fps":count/maxf(duration(),.000001)}
 
 var host
 var before:Dictionary
@@ -102,11 +117,36 @@ func _advance_scene(dt:float):
 		rigs.scenery.sync_local(game,clock)
 		if rigs.climate!="":Yard.Stage.Issue.furnish(rigs,game,quality.tier)
 
-func open(title):
+var uncapped:=false
+var _previous_update:=0
+var _changed_limits:=false
+var _observed_fps:=0
+var _observed_sync:=DisplayServer.VSYNC_DISABLED
+
+func output_file()->String:
+	return FREE_FILE if uncapped else FILE
+
+func _restore_limits():
+	if not _changed_limits:return
+	_changed_limits=false
+	Engine.max_fps=before.fps
+	if DisplayServer.get_name()!="headless":
+		DisplayServer.window_set_vsync_mode(before.vsync,before.window)
+
+func open(title,free_run:=false):
 	name="Benchmark"
 	host=title
-	before={"mode":host.process_mode,"pitch":Map.pitch,"zoom":Map.magnification,"offset":Map.translation,
+	uncapped=free_run
+	var id:int=title.get_window().get_window_id()
+	before={"fps":Engine.max_fps,"vsync":DisplayServer.window_get_vsync_mode(id),"window":id,"mode":host.process_mode,"pitch":Map.pitch,"zoom":Map.magnification,"offset":Map.translation,
 		"updates":host.title_scene.view.render_target_update_mode}
+	if uncapped:
+		_changed_limits=true
+		Engine.max_fps=0
+		if DisplayServer.get_name()!="headless":
+			DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED,id)
+	_observed_fps=Engine.max_fps
+	_observed_sync=DisplayServer.window_get_vsync_mode(id)
 	host.process_mode=Node.PROCESS_MODE_DISABLED
 	host.title_scene.view.render_target_update_mode=SubViewport.UPDATE_DISABLED
 	host.hide()
@@ -165,6 +205,11 @@ func _start():
 	modal=""
 	kick_age=1.
 	clock=LEAD_IN[site]
+	# Begin the new score during setup, before the first warm frame. A
+	# real-time fade can outlast twelve frames on an uncapped machine.
+	if DisplayServer.get_name()!="headless":
+		sound._music.stop()
+		sound.sync_music("wave",false,game.map.id)
 	effects.clear()
 	sound.reset_traffic()
 	overlay.snap_counters()
@@ -188,6 +233,7 @@ func _process(_delta):
 		_advance_scene(0.)
 		if warming<=0:
 			stage=Stage.WATCH
+			_previous_update=0
 			meter=Meter.new(Time.get_ticks_usec(),SLICE)
 			overlay.queue_redraw()
 		return
@@ -196,7 +242,10 @@ func _process(_delta):
 func _sample(now:int):
 	# Sum present-to-present time including stalls. Only the warm frames
 	# before the start mark and the rebuild between settings are omitted.
-	var complete:=meter.sample(now)
+	# Tag the elapsed interval with the work started on the previous
+	# callback. Time on the CPU is distinct from rendering and presentation.
+	var complete:=meter.sample(now,_previous_update)
+	var start_us:=Time.get_ticks_usec()
 	var elapsed:=minf(SLICE*.000001,meter.duration())
 	var dt:=maxf(0.,LEAD_IN[site]+elapsed-clock)
 	# On slow hosts the game normally caps catch-up to 150 ms. Advance
@@ -211,6 +260,7 @@ func _sample(now:int):
 	if game.phase!="wave":
 		_interrupt("The fixed dispatch ended early.")
 		return
+	_previous_update=Time.get_ticks_usec()-start_us
 	if not complete:return
 	var row:=meter.entry()
 	row.stop=site
@@ -228,6 +278,7 @@ func _sample(now:int):
 		overlay.queue_redraw()
 
 func _freeze():
+	_restore_limits()
 	sound.mute(true)
 	# Retire all projected overlays together, including the flying scrap
 	# child that draws above the Ledger even while simulation is stopped.
@@ -253,8 +304,11 @@ func report()->String:
 		"GPU  "+RenderingServer.get_video_adapter_name(),
 		"%s  %s    /    window %d x %d    /    world %d x %d"%[driver,RenderingServer.get_current_rendering_driver_name(),window_size.x,window_size.y,rendered.x,rendered.y],
 		"FPS cap %s    /    VSync %s    /    auto off    /    High shadows on"%[
-			str(Engine.max_fps) if Engine.max_fps else "off",["off","on","adaptive","mailbox"][DisplayServer.window_get_vsync_mode()]],
+			str(_observed_fps) if _observed_fps else "off",["off","on","adaptive","mailbox"][_observed_sync]],
 		"Eight stops    /    wave 10    /    7.5 s per stop    /    Standard tilt    /    Play 165%"])
+	if uncapped:
+		lines.append("Uncapped requested. Both FPS cap and VSync should read off.")
+		if _observed_sync!=DisplayServer.VSYNC_DISABLED:lines.append("This display driver still reports VSync enabled.")
 	for i in readings.size():
 		var row:=readings[i]
 		lines.append("%s    %.2f ms average    %.2f ms worst    %.1f FPS    %d frames in %.3f s"%[
@@ -266,13 +320,18 @@ func report()->String:
 		lines.append("%s | %s | %.1f | %.3f | %.2f | %.3f | %.3f | %d | %.3f | %d | %d | %d | %d | %d | %d | %s"%[
 			quality.NAMES[row.tier],Book.NAMES[row.stop],LEAD_IN[row.stop],row.average,row.low,row.slow_ms,row.worst,row.frames,row.seconds,
 			r.calls,r.primitives,r.objects,r.sun_count,r.atlas,r.particle_slots,"%.1f"%(r.video/1048576.) if r.video else "unavailable"])
+	lines.append("Worst frames include rendering and presentation. Update is CPU time in the game callback. Times are seconds into wave 10.")
+	lines.append("Preset | Stop | Frames over 20 ms | Worst at s | Update then ms | Max update ms | Max update at s")
+	for row in samples:
+		lines.append("%s | %s | %d | %.3f | %.3f | %.3f | %.3f"%[quality.NAMES[row.tier],Book.NAMES[row.stop],
+			row.over_budget,LEAD_IN[row.stop]+row.worst_at,row.cost_at_worst,row.peak_update,LEAD_IN[row.stop]+row.peak_at])
 	return "\n".join(lines)+"\n"
 
 func _write()->bool:
 	var folder:=DirAccess.open("user://")
-	var file:=FILE.get_file()
+	var file:=output_file().get_file()
 	if not folder or folder.is_link(file) or folder.is_link(file+".tmp"):return false
-	var out:=FileAccess.open(FILE+".tmp",FileAccess.WRITE)
+	var out:=FileAccess.open(output_file()+".tmp",FileAccess.WRITE)
 	if not out:return false
 	out.store_string(paper)
 	out.flush()
@@ -285,13 +344,14 @@ func _finish():
 	stage=Stage.DONE
 	paper=report()
 	saved=_write()
-	status="Saved   /   "+FILE.get_file() if saved else "Could not save the file. Use Copy report."
+	status="Saved   /   "+output_file().get_file() if saved else "Could not save the file. Use Copy report."
 
 func press(key:String):
 	match key:
 		"exit":
 			if quitting:return
 			quitting=true
+			_restore_limits()
 			queue_free()
 		"copy":
 			if stage!=Stage.DONE:return
@@ -299,7 +359,7 @@ func press(key:String):
 			status="Report copied. Paste it into your reply."
 		"file":
 			if stage!=Stage.DONE or not saved:return
-			if OS.shell_show_in_file_manager(ProjectSettings.globalize_path(FILE))!=OK:
+			if OS.shell_show_in_file_manager(ProjectSettings.globalize_path(output_file()))!=OK:
 				status="Could not show the file. Use Copy report."
 	overlay.queue_redraw()
 
@@ -317,6 +377,7 @@ func _input(event):
 	if event is InputEventKey or event is InputEventMouseButton:get_viewport().set_input_as_handled()
 
 func _exit_tree():
+	_restore_limits()
 	if not before:return
 	Map.pitch=before.pitch
 	Map.magnification=before.zoom

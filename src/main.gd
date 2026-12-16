@@ -723,10 +723,10 @@ func action(key:String):
 		if process_mode!=Node.PROCESS_MODE_DISABLED:
 			load("res://src/rehearsal.gd").new().open(self)
 		return
-	if key=="benchmark" and title_scene and (modal=="menu" or (modal=="settings" and return_to=="menu")):
+	if key in ["benchmark","uncapped"] and title_scene and (modal=="menu" or (modal=="settings" and return_to=="menu")):
 		modal="menu"
 		if process_mode!=Node.PROCESS_MODE_DISABLED:
-			load("res://src/benchmark.gd").new().open(self)
+			load("res://src/benchmark.gd").new().open(self,key=="uncapped")
 		return
 	if modal=="menu" and key=="credits":
 		show_ending(not profile.seen_ending)

@@ -17,6 +17,13 @@ func check(ok:bool,description:String):
 		push_error(description)
 
 func measure():
+	var spike:=Watch.Meter.new(200)
+	spike.sample(20200,5150)
+	spike.sample(62050,6401)
+	spike.sample(70500,7310)
+	var watch:=spike.entry()
+	check(watch.over_budget==1 and is_equal_approx(watch.worst_at,.02) and is_equal_approx(watch.cost_at_worst,6.401),"Attach the preceding update to the first slow frame")
+	check(is_equal_approx(watch.peak_update,7.31) and is_equal_approx(watch.peak_at,.06185),"Slowest update need not be the slowest frame")
 	var distribution:=Watch.Meter.new(0)
 	for i in 101:distribution.sample(distribution.previous+(30000 if i==0 else 10000))
 	var tail:=distribution.entry()
@@ -34,7 +41,7 @@ func measure():
 
 func files()->Array:
 	var hashes:=[]
-	for path:String in [Watch.Profile.PATH,Watch.Profile.ORIGINAL,Watch.FILE]:
+	for path:String in [Watch.Profile.PATH,Watch.Profile.ORIGINAL,Watch.FILE,Watch.FREE_FILE]:
 		hashes.append(FileAccess.get_sha256(path) if FileAccess.file_exists(path) else "")
 	return hashes
 
@@ -67,11 +74,12 @@ func run():
 		title.action("settings")
 		for i in 3:await process_frame
 		controls=title.overlay.controls
-		check(controls.has("benchmark"),"Run benchmark from title settings")
+		check(controls.has("benchmark") and controls.has("uncapped"),"Run benchmark from title settings")
 		if not controls.has("benchmark"):
 			quit(1)
 			return
 		for id in controls:
+			if id!="uncapped":check(not controls.uncapped.intersects(controls[id]),"Uncapped button separate from "+str(id))
 			if id!="benchmark":check(not controls.benchmark.intersects(controls[id]),"No overlap with "+str(id))
 		check(Rect2(0,0,1280,720).encloses(controls.benchmark),"Within the title at every scale")
 		if size!=100:
@@ -144,6 +152,22 @@ func run():
 		check(b.navigation.visible and b.effects_layer.visible and b.effects_layer.flights.is_visible_in_tree(),"No hidden layers leak into another run")
 		key(b,KEY_ESCAPE)
 		for i in 3:await process_frame
+	var prior:=Engine.max_fps
+	var sync:=DisplayServer.window_get_vsync_mode()
+	for abort in [true,false]:
+		title.action("settings")
+		title.action("uncapped")
+		b=root.get_node_or_null("Benchmark")
+		check(b!=null and b.uncapped and Engine.max_fps==0 and b.output_file()!=Watch.FILE,"Uncapped run owns its limits and output")
+		if b:
+			b.set_process(false)
+			check("FPS cap off" in b.report() and "Uncapped requested" in b.report(),"Report uses observed run settings")
+			if abort:b._interrupt("test interruption")
+			else:key(b,KEY_ESCAPE)
+			check(Engine.max_fps==prior and DisplayServer.window_get_vsync_mode()==sync,"All exits immediately restore presentation limits")
+			if abort:key(b,KEY_ESCAPE)
+			for i in 3:await process_frame
+	check(previous==files(),"Cancelled jobs did not overwrite either report")
 	title.queue_free()
 	await process_frame
 	print("Benchmark: %d checks, %d failed"%[checks,errors])

@@ -18,6 +18,8 @@ func shot(file:String):
 
 func run():
 	var args:=OS.get_cmdline_user_args()
+	var free_run:="--uncapped" in args
+	args.erase("--uncapped")
 	if args.size()==2 and args[1]=="--native":
 		output_size=root.size
 		args.remove_at(1)
@@ -32,10 +34,13 @@ func run():
 	root.size=output_size
 	await process_frame
 	await shot("Title.png")
+	app.action("settings")
+	await process_frame
+	await shot("Settings.png")
 	var press:=InputEventMouseButton.new()
 	press.button_index=MOUSE_BUTTON_LEFT
 	press.pressed=true
-	press.position=app.overlay.controls.benchmark.get_center()
+	press.position=app.overlay.controls["uncapped" if free_run else "benchmark"].get_center()
 	app._input(press)
 	var b=root.get_node_or_null("Benchmark")
 	if not b:
@@ -50,12 +55,12 @@ func run():
 			await shot(b.quality.NAMES[last]+".png")
 	for i in 4:await process_frame
 	await shot("Results.png")
-	if b.stage!=b.Stage.DONE or b.readings.size()!=3 or b.samples.size()!=24 or "1% low FPS" not in b.paper or not b.saved or FileAccess.get_file_as_string(b.FILE)!=b.paper:
+	if b.stage!=b.Stage.DONE or b.readings.size()!=3 or b.samples.size()!=24 or "1% low FPS" not in b.paper or not b.saved or FileAccess.get_file_as_string(b.output_file())!=b.paper:
 		push_error("No complete report. "+b.status)
 		quit(1)
 		return
 	print(b.paper)
-	if DirAccess.copy_absolute(ProjectSettings.globalize_path(b.FILE),output.path_join("Linux.txt"))!=OK:
+	if DirAccess.copy_absolute(ProjectSettings.globalize_path(b.output_file()),output.path_join("Linux.txt"))!=OK:
 		quit(1)
 		return
 	press.position=b.overlay.controls.exit.get_center()
