@@ -30,8 +30,8 @@
   "tilt": 35,
   "views": {
     "Fit": {
-      "Fit-Clear.png": "abafc49b28e9a6f649862ad1361c337dd2f955dcb21968137f09728f63db0802",
-      "Fit-HUD.png": "139823e16fd83fca11747c535be59ff6389ea72583dbf0ed0f81c7de7d62445e",
+      "Fit-Clear.png": "17909284d959f7acf1cc067a087d88614ad306cabc93c21549a1496a59d656b2",
+      "Fit-HUD.png": "2cb7a34d98cfc42cac524f0b13c33a1f2faf59d72dd69d0d3cd7fb46eb8abbc5",
       "actors": {
         "buggy 156": "E10",
         "hauler 161": "C4",
@@ -55,8 +55,8 @@
       ]
     },
     "NE": {
-      "NE-Clear.png": "7b792010e7a0f460338905df0d0df223293d64c48815ea1e62129644e9852b83",
-      "NE-HUD.png": "eeda145037b3b129544d0b5df5f0194075791a607193aafaf4e772c861bb1b55",
+      "NE-Clear.png": "7c08cf23635f5de2fe05183ade0c154c018aee568182ef8a330f08256249bc5b",
+      "NE-HUD.png": "fae64edfa05e5fca3baca9c5f0485e1f97e6b7407c29fca6755e964391057705",
       "actors": {
         "buggy 156": "F6",
         "raft 155": "F8",
@@ -74,8 +74,8 @@
       ]
     },
     "NW": {
-      "NW-Clear.png": "efa0327d7a0afcb9233b455f91f5ea10d0acda75ea2a277fc5b70e51538d9e2d",
-      "NW-HUD.png": "5cbb9681ea259e803b00638b153b643823b3718bc0350b52c9c558e591b5c6eb",
+      "NW-Clear.png": "94844be2dbfb4394eb951022ca813812a68c6c9b98be93c8092c29788d182878",
+      "NW-HUD.png": "752ce64217c944bb27b6491fddf85d506640aeb562fb4be406681403ce209f8f",
       "actors": {
         "buggy 156": "F16",
         "hauler 161": "D6",
@@ -95,8 +95,8 @@
       ]
     },
     "SE": {
-      "SE-Clear.png": "b1d55aab96554dbb388998cb964e6aee19757c2860fc8ec24b89f2bafb1058f7",
-      "SE-HUD.png": "3701603d1c6760da49f473e1f569d734d4ea49b01a8ff4231a8abd06071f9dac",
+      "SE-Clear.png": "f34911a68e51c9d7c0fa269016a5cd10b76c2ca2859ace71a625bd23b28098d4",
+      "SE-HUD.png": "f639d3efe9943ba1a6150e86b51b1f0acd58356114565a01659e003cf3daa665",
       "actors": {
         "buggy 156": "E6",
         "raft 155": "E8",
@@ -114,8 +114,8 @@
       ]
     },
     "SW": {
-      "SW-Clear.png": "5d1dc189e9a4cf4a66508507d3bed12295bebc16fd0216e4eafe880ea69defc7",
-      "SW-HUD.png": "f568f94786f339c93d535de660a6ac888245244bc10213de38483f897bafa2f1",
+      "SW-Clear.png": "967a81239c3ab8bb3ae33c6f423dc8bca95129eaeca978f6dbee804d5834da54",
+      "SW-HUD.png": "170eea08649a8a2399b2e5582fe772be25df8cd7d1a1a8cd4d640bcfb7d6569f",
       "actors": {
         "buggy 156": "E16",
         "hauler 161": "B6",
