@@ -284,7 +284,7 @@ func show_step(dt:float):
 	for ev in g.events:
 		if audio:audio.event(ev)
 		if ev.kind=="shot":rigs.animate(ev,elapsed)
-		if ev.kind in ["shot","impact","leak","salvage","kill","build","upgrade","sell","spill","drop"]:
+		if ev.kind in ["shot","act","impact","leak","salvage","kill","build","upgrade","sell","spill","drop"]:
 			ev.age=0.
 			ev.keep={"repeater":.14,"comb":.22,"mortar":.42,"winch":.32,"sight":.16,"rack":.32}.get(ev.type,.23) if ev.kind=="shot" else (.38 if ev.kind=="impact" else .75)
 			ev.duration=ev.keep

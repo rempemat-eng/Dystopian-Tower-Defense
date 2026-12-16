@@ -82,7 +82,7 @@ func station(post:Node3D,job:String,level:int,branch:int):
 		platform.position=joint.position
 		match job:
 			"repeater":seat=Vector3(-.322,.018,.164)
-			"sight":seat=Vector3(-.237,-.022,.153)
+			"sight":seat=Vector3(-.287,-.089,.019)
 			"pitch":seat=Vector3(-.107,-.292,.284)
 			"flak":seat=Vector3(-.277,-.073,.303)
 			"watch":seat=Vector3(-.23,-.037,.331)
@@ -95,12 +95,9 @@ func station(post:Node3D,job:String,level:int,branch:int):
 		for i in [-1.,0.,1.]:
 			desk.block(seat-Y*.021+Z*i*.084,Vector3(span,.04,.078),.006,PLANK)
 		if prone:
-			# Keep the sight line readable against the shaded parapet.
-			var rail:=Vector3(.245,.045,.102)
-			desk.pipe(rail-X*.379,rail+X*.452,.022,Color("b3aca0"),12)
-			for sign_z in [-1.,1.]:
-				desk.pipe(rail,rail+Vector3(.024,-.135,sign_z*.111),.012,OIL)
-			desk.beam(seat+Vector3(-.26,.092,-.072),seat+Vector3(-.048,.108,-.092),.16,.023,SEAM)
+			# The dark fork and profile belong to the moving head. The
+			# operator rests on the canvas bed inside the near sandbag.
+			desk.beam(seat+Vector3(-.261,.011,-.031),seat+Vector3(-.039,.013,-.031),.157,.018,SEAM)
 		if job=="watch":
 			desk.pipe(seat,seat+Y*.168,.037,OIL)
 			desk.block(seat+Y*.18,Vector3(.15,.04,.196),.012,BOOT)
@@ -289,7 +286,7 @@ func person(parent:Node3D,seat:Vector3,flat:=false,sitting:=true):
 		var palm:=piece(worker,glove,"Grip")
 		var carry:bool=task in ["rack","mortar"] and sign_z>0
 		var grip:=Vector3(.218,waist.y+.069,sign_z*.068)
-		if prone:grip=Vector3(.298 if sign_z>0 else .264,.082,sign_z*.045)
+		if prone:grip=Vector3(.293 if sign_z>0 else .423,.099,sign_z*.025-.018)
 		if task=="nest":grip=Vector3(.181,.361,.042*sign_z)
 		if task=="blade":grip=Vector3(.24,.325,.036*sign_z)
 		var lever:MeshInstance3D
@@ -320,7 +317,10 @@ func reach(kick:float,pull:float):
 		var elbow:Vector3=parts[1]
 		var grip:Vector3=parts[4]
 		var s:float=parts[7]
-		if parts[6]:
+		if prone:
+			grip.x-=kick*.048
+			if s>0.:grip+=Vector3(-.056,.016,.012)*pull
+		elif parts[6]:
 			grip+=Vector3(-.058,.125,-.063)*pull
 		elif task=="nest":
 			grip+=Vector3(-.058*kick,.012*kick-.012*pull,0.)
@@ -340,6 +340,10 @@ func pose(kick:float,pull:float,idle:float):
 	sleeve.rotation.z=(.585 if not prone else -.5)*pull-.14*kick
 	sleeve.position.x=-.065*pull
 	sleeve.position.y=.155-.047*pull
+	if prone:
+		sleeve.rotation.z=-.54+.084*pull
+		sleeve.position=Vector3(-.021*pull,.155,.093)
+		coat.rotation.z=-1.354+.039*kick+.011*idle
 	if charge:
 		sleeve.rotation.z+=.724*pull
 		charge.visible=kick<.21 and pull<.96

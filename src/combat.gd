@@ -318,7 +318,9 @@ func _shoot(t:Dictionary)->void:
 		"watch":_watch(t,target)
 		_:
 			# One mechanical cue per release, even on two-cab refits.
-			events.append({"kind":"act","type":t.type,"x":t.x,"z":t.z,"tower_id":t.id,"target_id":target.id,"height":0.})
+			events.append({"kind":"act","type":t.type,"x":t.x,"z":t.z,"tower_id":t.id,"target_id":target.id,"height":0.,
+				"tx":target.x,"tz":target.z,"target_height":target.get("height",0.)+target.get("deck_rise",0.),
+				"flying":airborne(target),"flight":target.get("flight",1.)})
 			if postings and postings.specs.has(t.type):postings.fire(self,t,target)
 			else:rules.fire(self,t,target)
 	t.idle=0.

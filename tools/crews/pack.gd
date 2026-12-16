@@ -69,7 +69,11 @@ func _initialize():
 	folder=OS.get_cmdline_user_args()[0]
 	var catalog:={}
 	var stock:=Resource.new()
+	var select:=OS.get_cmdline_user_args().slice(1)
+	if select:
+		catalog=load("res://art/crew_shift.res").get_meta("assemblies").duplicate()
 	for type:String in CREWS:
+		if select and type not in select:continue
 		for k in 5:
 			var key:=type+str(k)
 			var pieces:={}

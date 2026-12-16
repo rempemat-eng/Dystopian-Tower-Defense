@@ -28,7 +28,8 @@ var jib:Node3D
 var slide:Node3D
 var wheel:Node3D
 var saw:bool
-var extension:MeshInstance3D
+var sleeves:Array[Node3D]=[]
+var chain:Array[Node3D]=[]
 var revision:int
 
 func _init(job:String,level:int,branch:int):
@@ -118,10 +119,22 @@ func _saw(b,side:int):
 			arm.beam(stud-Y*.061,stud-Y*.061+X*(.019+.021*sin(i)),.009,.013,WOOD)
 	arm.pipe(Vector3(-.86,-.086,-.156),Vector3(-.567,-.086,-.156),.03,OIL)
 	Hands.piece(jib,arm,"Ballast")
-	var shaft:=Batch.new()
-	shaft.beam(Vector3.ZERO,X,.102,.122,FERRO)
-	shaft.beam(Y*.067,Y*.067+X,.028,.043,PLATE)
-	extension=Hands.piece(jib,shaft,"SawSlide")
+	# Rigid nested slides maintain overlap even at full reach. Each
+	# mouth carries a roller. No stretching paint or disappearing rod.
+	for stage in 5:
+		var stock:=Batch.new()
+		var size:=.276-stage*.039
+		var half:=size*.5
+		stock.block(-X*.387,Vector3(.794,size,size),.014,FERRO if stage%2 else SIGNAL)
+		stock.block(-X*.058,Vector3(.099,size+.052,size+.043),.011,OIL)
+		for k in [-1.,1.]:
+			var boss:Vector3=Z*k*(half+.02)-X*.06
+			stock.pipe(boss,boss+Z*k*.039,.054,PLATE,12)
+			stock.pipe(boss+Z*k*.04,boss+Z*k*.052,.019,BRICK,8)
+			var rail:Vector3=Z*k*(half+.003)
+			stock.beam(rail-X*.681,rail-X*.121,.028,.018,CHALK)
+		stock.pipe(Y*(half+.028)-X*.75,Y*(half+.028)-X*.11,.026,PLATE,9)
+		sleeves.append(Hands.piece(jib,stock,"SleeveRail"+str(stage)))
 	slide=_new(jib,X*.92)
 	var guard:=Batch.new()
 	guard.pipe(-Z*.222,Z*.222,.099,OIL,12)
@@ -131,7 +144,10 @@ func _saw(b,side:int):
 	if long_bar:
 		guard.block(X*.154,Vector3(.996,.317,.14),.065,BOOT_INK)
 		guard.block(X*.154,Vector3(.951,.207,.167),.051,SIGNAL)
-		for i in 13:guard.block(Vector3(-.259+i*.069,-.169,0),Vector3(.036,.043,.129),.006,PLATE)
+		for i in 18:
+			var tooth:=Batch.new()
+			tooth.block(Vector3.ZERO,Vector3(.061,.047,.179),.007,CHALK if i%5==0 else PLATE)
+			chain.append(Hands.piece(slide,tooth,"CutLink"+str(i%5)))
 	else:
 		for i in 9:
 			var angle:float=.24+i*.301
@@ -160,6 +176,10 @@ func _saw(b,side:int):
 		disc.pipe(p-Z*.031,p+Z*.031,radius,PLATE,32)
 		disc.pipe(p-Z*.048,p+Z*.048,radius*.657,FERRO,24)
 		disc.pipe(p-Z*.067,p+Z*.067,radius*.257,SIGNAL,12)
+		for j in [0.,.44]:
+			for side_z in [-1.,1.]:
+				var ray:=X.rotated(Z,j)
+				disc.beam(p+ray*radius*.32+Z*.057*side_z,p+ray*radius*.96+Z*.057*side_z,.034,.014,CHALK if j==0 else BRICK)
 		for i in 24:
 			var ray:=Vector3(cos(TAU*i/24),sin(TAU*i/24),0)
 			var tangent:=Vector3(-ray.y,ray.x,0)
@@ -178,7 +198,8 @@ func _saw(b,side:int):
 	jib.rotation.z=.328
 	if twins==2:
 		slide.position.x=1.225
-		extension.scale.x=1.225
+	for i in sleeves.size():sleeves[i].position.x=lerpf(.697,slide.position.x,i*.25)
+	for i in chain.size():chain[i].position=Vector3(-.251+.05*i,-.164,0.)
 
 const BOOT_INK=Color("24262a")
 func _gallery(b,side:int):
@@ -289,12 +310,21 @@ func act(t:Dictionary,dt:float,now:float):
 		var lift:=1.-smoothstep(.017,.353,maxf(0.,maxf(.31,1./t.rate-span)-t.cooldown)) if t.cooldown>0. else 0.
 		var strike:=maxf(lift,smoothstep(.55,.99,wind))
 		var slide_out:=maxf(lift,smoothstep(0.,.66,wind))
-		jib.rotation.z=.328+.098*sin(wind*PI)-.414*strike
+		var chain_bar:bool=t.branch==1
+		jib.rotation.z=(.506 if chain_bar else .36)+.12*sin(wind*PI)-(.676 if chain_bar else .451)*strike
 		var park:=1.225 if t.branch==0 else .92
 		var reach:=maxf(park,t.get("throw",park)-(.508 if t.branch==1 else 0.))
 		slide.position.x=lerpf(park,reach/maxf(.7,cos(jib.rotation.z)),slide_out)
-		extension.scale.x=slide.position.x
+		for stage in sleeves.size():
+			sleeves[stage].position.x=lerpf(.697,slide.position.x,stage*.25)
 		wheel.rotation.z-=dt*(23.*wind+18.*lift)
+		for i in chain.size():
+			var f:=fposmod(float(i)/chain.size()-wheel.rotation.z*.094,1.)
+			var angle:=TAU*f
+			var direction:=Vector3(cos(angle),sin(angle),0.)
+			var across:=direction.x
+			chain[i].position=Vector3(.154+.48*across,.164*direction.y/maxf(.42,absf(direction.y)),0.)
+			chain[i].rotation.z=atan2(.164*direction.x,-.48*direction.y)
 		people[0].pose(strike,wind,sin(now*1.8))
 		if shots>=0 and t.shots>shots:
 			touched=now

@@ -30,6 +30,7 @@ func _draw():
 		match fx.kind:
 			"shot":
 				if fx.type in Game.TYPES or fx.type in ["blade","nest"]:_shot(fx,p,t)
+			"act":_work(fx,t)
 			"impact":_shock(p,t,fx.radius,_pressure(p))
 			"kill":_blast(p,t,_impact_lift(fx),Chips.seed_for(fx.x,fx.z))
 			"salvage":_pickup(fx,p,t)

@@ -324,6 +324,7 @@ func _draw() -> void:
 					var strength := 1.-smoothstep(.48,1.,t)
 					_firing[fx.tower_id] = maxf(strength,_firing.get(fx.tower_id,0.))
 				_shot(fx,p,t)
+			"act":_work(fx,t)
 			"impact": _shock(p,t,fx.radius,_pressure(p))
 			"returned": Exchange.restart(self,p,t)
 			"crane": Exchange.hoist(self,p,t)
@@ -1203,7 +1204,19 @@ func _lob(p:Vector2,q:Vector2,t:float,a:float):
 		prev=tail
 	_streak(head-axis*4.1,head+axis*2.55,1.96,INK)
 	_streak(head-axis*2.67,head+axis*1.8,.87,STEEL)
-	if t<.16:_glint(p,12.*(1.-t/.16),GOLD,a)
+	if t<.19:
+		var strength:=1.-t/.19
+		_glint(p,14.*strength,GOLD,strength)
+		var dir:=p.direction_to(_flight(p,q,.074))
+		_streak(p,p+dir*(9.+12.*strength),3.*strength,Color(LIGHT,strength))
+	if t<.72:
+		# The mouth stays behind as the wad clears it. Only a broken
+		# wisp drifts off the line of flight.
+		var center:=p+Vector2(3.,-18.)*t
+		for i in _count(7):
+			var theta:=TAU*i/7.+t
+			var rim:=center+Vector2(cos(theta),.61*sin(theta))*(3.+t*16.)
+			_puff(rim,1.8+4.*t,Color(STEAM,(.61-.81*t)*(.9+.1*sin(i))))
 	if t<.57:
 		for i in _count(4):
 			var loc:=p+Vector2.from_angle(1.53*i)*(2.+14.*t)-Vector2(0,19*t)
@@ -1244,6 +1257,31 @@ func _line_pull(p: Vector2, q: Vector2, t: float, visible: float, width: float) 
 	draw_line(hook-normal*4,hook+normal*4,Color(INK,visible),5.,true)
 	draw_line(hook-normal*3,hook+normal*3,Color(GOLD,visible),3.,true)
 	_sparks(q,p.direction_to(q),t,GOLD,ceili(3*width),21*width)
+
+# Plant work has no ballistic trace. Show the material disturbed at
+# contact, including steam on a covered cab and grit at road level.
+func _work(fx:Dictionary,t:float):
+	if t>=.57 or not fx.has("tx"):return
+	var at:=Map.screen(Vector2(fx.tx,fx.tz))-Map.lift(fx.get("target_height",0.))
+	var u:=t/.57
+	var kind:String=fx.type
+	if kind in ["block","grit"]:
+		for i in _count(7):
+			var rise:=sin(PI*u)*(.6+i*.38)
+			var chip:=at+Vector2((i-3)*u*6.,i%3*1.7-rise)
+			_streak(chip,chip+Vector2(2.1,1.3),1.4,Color(COPPER if i%2 else STEEL,1.-u))
+		return
+	at.y-=_impact_lift(fx)
+	if kind=="bell":
+		if u<.53:_glint(at,4.*(1.-u/.53),GOLD,1.-u/.53)
+		return
+	if kind in ["gang","scale","capstan"]:
+		_sparks(at,Vector2.UP,u,BRASS,4,19.)
+		return
+	for i in _count(5):
+		var drift:=Vector2(2.*(i-2),-8.-i*3.)*u
+		if kind=="sorter":_streak(at+drift,at+drift+Vector2(3.,-4.).rotated(i+u*4.),1.9,Color(SAND,1.-u))
+		else:_puff(at+drift,1.6+u*3.,Color(STEAM,.77*(1.-u)))
 
 func _shot(fx: Dictionary, p: Vector2, t: float) -> void:
 	var q := Map.screen(Vector2(fx.tx,fx.tz))-Map.lift(fx.get("target_height",0.))

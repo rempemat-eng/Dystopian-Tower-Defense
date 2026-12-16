@@ -41,11 +41,6 @@ static func mount(b,job:String,level:int,branch:int):
 					var bolt:Vector3=top-Y*.089+X*dx
 					b.pipe(bolt,bolt+Z*.065,.014,ZINC,6)
 				if q and (last or i%2==0):b.beam(top-Y*.29+Z*.043,top-Y*.086+Z*.057,.061,.032,SIGNAL)
-			var reel:=Vector3(.467,.385,.31)
-			b.beam(reel-Y*.289,reel,.097,.133,CAST)
-			b.pipe(reel-Z*.262,reel,.141,INK,14)
-			_hoop(b,reel,.192,.039,OX)
-			for i in 3:b.pipe(reel,reel+X.rotated(Z,i*TAU/3)*.191,.015,ZINC)
 			if e:
 				var head:=Vector3(-.441,1.328 if last else 1.111,.054)
 				b.pipe(head-Y*(head.y-.16),head,.046,CAST)

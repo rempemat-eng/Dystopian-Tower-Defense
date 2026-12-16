@@ -176,7 +176,7 @@ static func origin(type:String,level:int,branch:int,angle:float)->Vector3:
 			end=Vector3(1.9,.41,0.) if variant==4 else Vector3(1.38,.10,0.)
 		"mortar":
 			end=Vector3(.35,1.92,0.) if variant==4 else Vector3(.53,1.63,0.)
-		"sight":end=Vector3(1.97,.03,0.)
+		"sight":end=Vector3(1.116,.034,0.)
 		"rack":
 			end=Vector3(1.59,.61,0.) if variant==4 else Vector3(.94,.38,0.)
 		"flak":end=Vector3(1.14,1.38 if variant==2 else 1.12,0.)

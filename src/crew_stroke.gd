@@ -34,13 +34,13 @@ static func pose(key:String,age:float,u:float,branch:int,echo:bool)->Vector4:
 			release=.047*window(u,.25,.56,.62,.9)
 		"sight":
 			force=pulse(age,.19)
-			length=.092
-			lift=.080
-			release=.089*window(u,.16,.42,.54,.87)
+			length=.048
+			lift=.042
+			release=.028*window(u,.16,.42,.54,.87)
 		"mortar":
 			force=pulse(age,.259)
-			length=.047
-			lift=.135
+			length=.071
+			lift=.165
 			release=.167*window(u,.14,.37,.63,.93)
 		"rack":
 			# The paired trace starts a quarter of its 320 ms life later.
