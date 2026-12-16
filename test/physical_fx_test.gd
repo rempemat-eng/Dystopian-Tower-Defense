@@ -8,6 +8,22 @@ const Game=preload("res://src/game.gd")
 var failed:=0
 var checks:=0
 
+# Collect the actual link endpoints before upload. The headless dummy
+# renderer does not retain GPU MultiMesh transforms for inspection.
+class Cable extends "res://src/haul_lines.gd":
+	var links:Array[Vector3]=[]
+	func _strand(a:Vector3,b:Vector3,r:float,c:Color):
+		if is_equal_approx(r,.022): # Exclude the contact trace and end fittings.
+			if links.is_empty():links.append(a)
+			links.append(b)
+		super._strand(a,b,r,c)
+
+	func sample(eye:Vector3,joint:Vector3,f:float,contact:bool):
+		links.clear()
+		begin(1,contact)
+		pull(eye,joint,f,2.)
+		end()
+
 class Meter extends Node2D:
 	const SCRAP_POSITION:=Vector2(164,23)
 
@@ -158,21 +174,37 @@ func _run():
 	var head:=Fx._flight(source,target,t)
 	check(head.x>wake.x and wake.x>tail.x and absf((wake-head).cross(tail-head))>.5,"Curved flight wake at the box junction")
 	check(Fx._wake(source,target,.03,4)==source,"Wake never extends behind the crew at launch")
+	# Raised load. A world cable replaces the old screen line. Test
+	# the sheave and hitch rather than a projected vehicle centre.
+	var rope:=Cable.new()
+	var post:={"x":-2.,"z":0.,"level":3,"branch":0,"angle":0.}
+	var vehicle:={"x":1.,"z":0.,"angle":0.,"height":2.,"length":1.6}
 	for zoom in [1.,1.375,1.75,3.]:
 		Map.magnification=zoom
-		var cable:=Fx.Depots.origin("winch",3,-1,0.)*Map.tower_scale()
-		var start:=Map.screen(Vector2(-2,0)+Vector2(cable.x,cable.z))-Map.lift(cable.y)
-		var end:=Map.screen(Vector2(1,0))-Map.lift(2.+.3*Map.vehicle_height())
+		var start:=Cable.exit_at(post,false,Map.tower_scale())
+		var end:=Cable.hitch(vehicle,start,false)
+		var low:=Cable.hitch(vehicle.merged({"height":0.},true),start,false)
+		check((end-low).is_equal_approx(2.*Vector3.UP),"Raised deck changes height only")
 		for tier in 3:
 			b.fx.tier=tier
 			await b.paint(0.)
-			check(b.fx._line[0].is_equal_approx(start) and b.fx._line[2].is_equal_approx(end),"Raised deck does not change the horizontal bearing")
-			check(b.fx._line[1].y>start.lerp(end,.5).y,"Slack hangs below the attachment points")
+			rope.sample(start,end,.13,tier<2)
+			check(rope.links.size()==Cable.STEPS+1 and rope.links.front().is_equal_approx(start) and rope.links.back().is_equal_approx(end),"Full span from sheave to load")
+			var slack:=rope.links[Cable.STEPS/2]
+			check(_pixel(slack).y>_pixel(start.lerp(end,.5)).y,"Slack hangs below the attachment points")
 			await b.paint(.58)
-			check(b.fx._line[1].is_equal_approx(start.lerp(end,.5)),"Winch takes the strain")
-			await b.paint(.9)
-			check(b.fx._line[2].distance_to(start)<.3*end.distance_to(start),"Line recoils to its mounting")
+			rope.sample(start,end,.58,tier<2)
+			var taut:=rope.links[Cable.STEPS/2]
+			check(taut.y>slack.y and taut.y<start.lerp(end,.5).y,"A loaded line retains slight sag")
+			for i in rope.links.size():
+				check(rope.links[i].y>=2.*i/Cable.STEPS+.076,"Link above deck")
+			await b.paint(.96)
+			rope.sample(start,end,.96,tier<2)
+			check(rope.links.back().distance_to(start)<.3*end.distance_to(start),"Returning line withdraws to its mounting")
+			rope.sample(start,end,1.,tier<2)
+			check(rope.count==0 and not rope.visible,"Released line disappears")
 			check(b.fx._particles<=Fx.DEBRIS[tier],"Shared effect budget")
+	rope.free()
 	Map.magnification=1.
 	var shot:=b.effects[0]
 	shot.tower_id=b.game.towers[0].id
