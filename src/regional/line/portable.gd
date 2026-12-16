@@ -26,7 +26,10 @@ var _cards:={}
 
 static func apply(g,loadout:Array)->bool:
 	if g.phase!="build" or g.wave!=1 or g.postings or g.ledger.spent or g.ledger.sales:return false
-	if g.towers.size()!=1 or g.towers.front().level!=1 or loadout.size() not in [4,5,6]:return false
+	if g.towers.size()!=1 or g.towers.front().level!=1:return false
+	if loadout.size()==3:
+		if g.map.id!="deadwater" or not loadout.all(func(k):return k in ["repeater","mortar","winch"]):return false
+	elif loadout.size() not in [4,5,6]:return false
 	var seen:={}
 	for key in loadout:
 		if not key is String or seen.has(key) or (not g.TYPES.has(key) and key not in VISITORS and key not in Extra.BASE):return false

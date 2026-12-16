@@ -44,7 +44,7 @@ const DEFAULTS:=[
 # Orders are issued on arrival. Replaying an earlier shift never relocks
 # the crew or takes away a fitting.
 const ISSUE:={
-	"repeater":0,"comb":0,"mortar":0,"winch":0,
+	"repeater":0,"comb":1,"mortar":0,"winch":0,
 	"pitch":1,"flak":1,
 	"sight":2,"rack":2,
 	"watch":3,"standpipe":3,
@@ -248,6 +248,9 @@ func stamp(index:int,g)->bool:
 
 func unlocked(job:String)->bool:
 	if not ISSUE.has(job):return false
+	# A pre-1.4.6 Pass may be unfinished. Keep an issued card or
+	# signed roster usable on that save, including after reopening.
+	if job=="comb" and (met.has("t:comb") or "comb" in rosters.get("deadwater",[])):return true
 	# A survey clear retains access to earlier crew issues even if the
 	# restored line has a gap after the ordering change.
 	for index in range(ISSUE[job],IDS.size()):
@@ -325,7 +328,7 @@ func capacity(index:int)->int:
 
 func _valid_team(index:int,keys:Array,legacy:=false)->bool:
 	if not available(index):return false
-	if keys.size()!=capacity(index) and not (legacy and index==0 and keys.size()==4):return false
+	if keys.size()!=capacity(index) and not (legacy and index==0 and keys.size() in [3,4]):return false
 	var seen:={}
 	for job in keys:
 		if not job is String or seen.has(job) or not unlocked(job):return false
@@ -333,7 +336,7 @@ func _valid_team(index:int,keys:Array,legacy:=false)->bool:
 	return true
 
 func defaults(index:int)->Array:
-	return DEFAULTS[index].slice(0,capacity(index)) if available(index) else []
+	return DEFAULTS[index].filter(unlocked).slice(0,capacity(index)) if available(index) else []
 
 func loadout(index:int)->Array:
 	if not available(index):return []

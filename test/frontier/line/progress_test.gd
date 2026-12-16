@@ -108,15 +108,21 @@ func migration():
 		clean()
 
 func accounting():
+	var prior:=Book.new(false)
+	prior.rosters["deadwater"]=["comb","winch","mortar","repeater"]
+	expect(prior._valid() and prior.loadout(0)==prior.rosters.deadwater,"Keep the signed 1.4.5 watch")
+	prior.rosters.clear()
+	prior.met["t:comb"]=true
+	expect(prior.unlocked("comb") and prior.defaults(0).size()==4,"Previously issued card stays open")
 	var book:=Log.new()
-	expect(book.capacity(0)==4 and book.unlocked_jobs()==["repeater","comb","mortar","winch"],"Four initial crews")
+	expect(book.capacity(0)==3 and book.unlocked_jobs()==["repeater","mortar","winch"],"Three initial crews")
 	expect(book.loadout(0)==book.unlocked_jobs() and book.loadout(1).is_empty(),"First crew list")
-	expect(book.assign(0,["comb","repeater","winch","mortar"]),"Reorder the four starters")
-	expect(not book.assign(0,["comb","repeater","winch","pitch"]),"A locked substitution fails")
-	expect(not book.assign(0,["comb","comb","winch","mortar"]),"A repeated crew cannot fill a slot")
+	expect(book.assign(0,["repeater","winch","mortar"]),"Reorder the three starters")
+	expect(not book.assign(0,["comb","repeater","winch"]),"A locked substitution fails")
+	expect(not book.assign(0,["mortar","mortar","winch"]),"A repeated crew cannot fill a slot")
 	expect(not book.assign(0,["comb","mortar"]),"No half-empty orders")
 	expect(not book.teach("thaw") and book.teach("deadwater") and not book.teach("deadwater"),"Lesson once on an open site")
-	expect(book.learn(["v:bike","v:bike","t:comb"]) and not book.learn(["v:bike"]),"Guide discoveries are a set")
+	expect(book.learn(["v:bike","v:bike","t:winch"]) and not book.learn(["v:bike"]),"Guide discoveries are a set")
 	expect(not book.learn(["v:chief","v:imaginary"]) and not book.met.has("v:chief"),"Reject a mixed invalid discovery atomically")
 	expect(book.learn(["v:chief","v:breaker","v:draw"]),"Revised dispatch keys")
 	var fake:=Duty.new(0,1,3,10,true)
@@ -130,7 +136,7 @@ func accounting():
 		fake.set(key,original)
 	expect(not book.stamp(1,Duty.new(1,1,3,20)) and not book.stamp(0,Duty.new(1,1,3,20)),"Locked and wrong map")
 	expect(book.stamp(0,Duty.new(0,1,1,9)) and book.balance()==3,"Initial Standard pay")
-	expect(book.capacity(0)==5 and book.loadout(0)==["comb","repeater","winch","mortar","pitch"],"Append a fifth slot without shuffling")
+	expect(book.capacity(0)==5 and book.loadout(0)==["repeater","winch","mortar","comb","pitch"],"Append new crews without shuffling")
 	expect(book.stamp(0,Duty.new(0,1,1,10)) and book.balance()==4,"Crossing half stock pays the difference")
 	expect(book.stamp(0,Duty.new(0,1,1,18)) and book.balance()==4,"Better stock within one band does not pay twice")
 	expect(not book.stamp(0,Duty.new(0,1,1,18)) and not book.stamp(0,Duty.new(0,1,1,17)),"No repeated or worse result")
@@ -166,7 +172,7 @@ func season():
 		for key in Book.ISSUE:
 			if Book.ISSUE[key]<=i:expect_crew.append(key)
 		expect(book.unlocked_jobs()==expect_crew,"Issue list "+Book.NAMES[i])
-		expect(book.loadout(i)==Book.DEFAULTS[i].slice(0,book.capacity(i)),"First-time order "+Book.NAMES[i])
+		expect(book.loadout(i)==Book.DEFAULTS[i].filter(func(k):return k in expect_crew).slice(0,book.capacity(i)),"First-time order "+Book.NAMES[i])
 		for mode in 3:
 			expect(book.stamp(i,Duty.new(i,mode,3,15)),"Final duty "+Book.NAMES[i])
 		expect(book.stamp(i,Duty.new(i,1,0,11,true)),"First challenge "+Book.NAMES[i])
@@ -181,7 +187,7 @@ func season():
 		team.clear()
 		expect(book.loadout(0).size()==5,"No alias into assigned roster")
 	expect(book.balance()==0 and book.ranks.size()==21,"210 stamps cover the 21 trees")
-	expect(book.reset_line() and not book.taught("deadwater") and book.earned()==0 and book.unlocked_jobs().size()==4 and book.rosters.is_empty(),"Line reset clears all progress")
+	expect(book.reset_line() and not book.taught("deadwater") and book.earned()==0 and book.unlocked_jobs().size()==3 and book.rosters.is_empty(),"Line reset clears all progress")
 
 func bad_pages():
 	var book:=Log.new()
