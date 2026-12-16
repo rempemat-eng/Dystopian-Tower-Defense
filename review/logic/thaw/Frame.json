@@ -29,8 +29,8 @@
   "tilt": 35,
   "views": {
     "Fit": {
-      "Fit-Clear.png": "dc70b6898857b74d093a82c86886f3a71adbf170dad4f886c22693e6d830383a",
-      "Fit-HUD.png": "48c958d7bdbb5c2c0bad59655eaa609a73885ac98323752456fc5d9e78fc1f95",
+      "Fit-Clear.png": "1d60a226d442e9e7929ea4f52845bc82129c91ec2af3bd1e3bdbad73fe0d557f",
+      "Fit-HUD.png": "42d6ad114e37d94b6ee6a4d008589b47d00547f34428bdf13d3619b0f42677a9",
       "actors": {
         "bike 168": "E12",
         "bike 171": "B8",
@@ -60,8 +60,8 @@
       ]
     },
     "NE": {
-      "NE-Clear.png": "65e86da121e5cc5972bb0768eb9ab24690d3a113cd7ce5fdb0a2e40aebb9dd13",
-      "NE-HUD.png": "a6aad999968698c49d29a5adafcb4ad2db7de26d6bff9a30c683a3da46dd25f0",
+      "NE-Clear.png": "a5cebb016f021d72268827a86d1e129a6bdbd1cfb81a42070d1086d6ee80ea27",
+      "NE-HUD.png": "0f2b01236cb7cdd2f4efafdbc86effcde5a965f5a5e059921103993cf1ef8fd9",
       "actors": {
         "bike 168": "E9",
         "bike 171": "B3",
@@ -87,8 +87,8 @@
       ]
     },
     "NW": {
-      "NW-Clear.png": "c1ceba9188fbb4d65c4e841dff80af15b2a1fcda7547f97e09f98189fcf28bd1",
-      "NW-HUD.png": "bdfc856cbb050369fd304e871b64db5401de0ed1d81ea0df2c3e15f8a5c8a7dd",
+      "NW-Clear.png": "ca32fd36d657a6b755eddf2a5923823e994a9ce79f1b52379c3ff6c84b0fd2ed",
+      "NW-HUD.png": "2a5cf39f3f50fbedd84d5ad87619bba5e40058bc1227759df6325cccf8b743a2",
       "actors": {
         "bike 171": "B13",
         "bike 172": "B11",
@@ -111,8 +111,8 @@
       ]
     },
     "SE": {
-      "SE-Clear.png": "4ab8a712d2c1bf2d711c639d109f29cbe09714aab89f90c2bfa8d95690e17c65",
-      "SE-HUD.png": "a77864bd1c5f0372b84ae523f3ed2a3a39216b480a3ab0bb80488f3128314740",
+      "SE-Clear.png": "a8bd2541223e2b87a81dd16b7c828c6d78e1cbd1be25f92d3d4b71d4ea40b49c",
+      "SE-HUD.png": "4d1b71b85cdddd4626658c5017af650d41f7278daf2af88ef0b40e96e2d81e5f",
       "actors": {
         "bike 168": "D9",
         "boiler 156": "D8",
@@ -136,7 +136,7 @@
       ]
     },
     "SW": {
-      "SW-Clear.png": "a83c708731713467469acb2ee27f99011100cc18a06fcb5cec0737f61203900b",
+      "SW-Clear.png": "5a5d0a504e18860bd73ee23433949b385addf153422445ffc13207fbbfb9f799",
       "SW-HUD.png": "46f43e2094d1b052ba68460e126b6a04b9f285aca0a0419ff377844a7fbc7e30",
       "actors": {
         "buggy 169": "A11",
