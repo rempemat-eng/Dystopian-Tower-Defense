@@ -33,8 +33,9 @@ func select_sight(part:MeshInstance3D):
 	for i in range(0,idx.size(),3):
 		var p:Vector3=(pos[idx[i]]+pos[idx[i+1]]+pos[idx[i+2]])/(3.*n)
 		# A corner triangle of the canvas rest can share the feet’s bounds.
-		if p.y<-.13 and roundi(stock[idx[i]].x)==6:continue
-		if absf(p.z)<.23 and (p.y>-.178 or (p.x<.46 and p.x>.32 and absf(p.z)>.103)) and p.y>-.245 and p.length()<.98 and p.y<.32 and p.x>-.48:tail.append_array(idx.slice(i,i+3))
+		var loop:=p.x>-.345 and p.x<.262 and p.z>.016 and p.z<.094 and p.y>-.268
+		if p.y<-.13 and roundi(stock[idx[i]].x)==6 and not loop:continue
+		if absf(p.z)<.23 and (loop or p.y>-.178 or (p.x<.481 and p.x>.23 and absf(p.z)>.103)) and p.y>-.268 and p.length()<.98 and p.y<.32 and p.x>-.48:tail.append_array(idx.slice(i,i+3))
 	var st:=SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for id in tail:

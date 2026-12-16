@@ -220,9 +220,9 @@ def _silhouette(root,dx,mode):
     c,d=Vector(root),Vector(dx)
     n,u,v=_frame(d)
     broad=mode==1
-    r=(.096,.092,.081)[mode]
+    r=(.073,.068,.064)[mode]
     cyl(c-.307*n,c+.313*n,r*1.34,'iron',20,.021)
-    _shroud(c,n,.141,.52,False)
+    _shroud(c,n,.107,.404,False)
     chin=c+d*.39-v*.154
     beam(c+n*.127,chin,.052,.077,'steel')
     cyl(chin-u*.094,chin+u*.107,.051,'brass',12)
@@ -234,30 +234,24 @@ def _silhouette(root,dx,mode):
     a=c+n*.173
     z=c+d
     cyl(a,z,r,'char',26,.009,r*(.91 if broad else .75))
-    for t in (.38,.79):
+    for t in (.28,.566):
         p=c+d*t
-        cyl(p-n*.035,p+n*.035,r*(1.30 if broad else 1.11),'rust',26)
-        ring(p+n*.016,n,r*(1.314 if broad else 1.12),.011,'iron')
+        cyl(p-n*.023,p+n*.022,r*1.06,'rust',22)
+        ring(p+n*.013,n,r,.008,'iron')
     if mode==2:
         p=c+d*.588
         cyl(p-n*.112,p+n*.112,r*1.091,'steel',24)
         for side in [-1,1]:
             beam(p+u*.157*side,z+u*.121*side,.025,.028,'iron')
         wire([c-u*.287-v*.252,c+n*.436-u*.206-v*.165,z-n*.41-u*.188-v*.101,z-n*.141-u*.105-v*.066],.029,'brass')
-    # A narrow soot-dark end with a low ochre spine. Leave clear air
-    # between the short, asymmetrical cheek plates in profile.
-    cyl(z-.212*n,z+.104*n,r*.72,'iron',18,.008,r*.49)
-    ring(z+.105*n,n,r*.46,.007,'copper',16)
-    cyl(z+.105*n,z+.109*n,r*.34,'tar',16)
-    for side in (-1,1):
-        cheek=u*(r*.84*side)
-        beam(z-.373*n+cheek,z-.127*n+cheek,.043,.096,'oxide')
-        beam(z-.188*n+cheek,z-.092*n+cheek,.024,.061,'rust')
-        for x in (.16,.302):
-            t=z-x*n+cheek
-            cyl(t,t+u*.032*side,.016,'steel',8)
-    beam(z-n*.425+v*.081,z-n*.223+v*.087,.052,.064,'ochre')
-    ring(z-.195*n,n,r*.83,.014,'iron',16)
+    # Dry black tip, fine copper highlight and an amber ceramic dot.
+    cyl(z-.27*n,z+.104*n,.044,'iron',18,.004,.033)
+    cyl(z+.105*n,z+.109*n,.025,'tar',16)
+    cyl(z-.307*n,z+.008*n,.047,'steel',20,.004,.036)
+    beam(z-n*.286+v*.041,z-n*.088+v*.041,.014,.017,'edge')
+    cyl(z-.29*n-u*.074,z+.043*n-u*.074,.014,'copper',9)
+    beam(z-.28*n,z-.28*n-u*.084,.032,.031,'steel')
+    ball(z+.044*n-u*.073,.019,'lamp',n=10)
 
 def fire(k=0):
     rng=Random(677+k)
