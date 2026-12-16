@@ -1,8 +1,20 @@
-# Dustline 1.4.4 · Field review
+# Dustline 1.4.5 · Field review
 
 [21 crews at Play](Refits.png) · [Eight stops](maps/) · [First visits](Balance.md) · [People](People.png) · [Equipment](Weapons.png) · [Previous review](https://github.com/rempemat-eng/Dystopian-Tower-Defense/tree/0b38e89/review/pass)
 
-## What to look for
+## 1.4.5 · Six finishing touches
+
+Compare [the previous strip](https://github.com/rempemat-eng/Dystopian-Tower-Defense/blob/d50d1c0/review/pass/Refits.png) with [the new strip](Refits.png) at native size. Shift bell Q has a weathered crossbar with one faded band. Stand scale E carries a graduated measuring chest. Mooring post E has a grooved pulley. All three Condenser columns show iron skids, rust below the fasteners, a patched fan guard and a darker top plate. The crew signs are unchanged.
+
+| Same wave 10 frame | What changed | Reserve / scrap in both runs |
+|---|---|---:|
+| [Dry Dock 12](maps/dock.png) | At the left end of the lift, a raised footing sets the ring back from the railing. The preview, survey marks and release point follow the model. Saved coordinates and reach stay fixed. | 11 / 71 |
+| [Low Tide Works](maps/coast.png) | The Gate tug name sits at the first visible stretch of the entry road. Panning past the approach hides it. Health and action warnings stay with the cab. | 9 / 74 |
+| [Rag mill](maps/mill.png) | Two loads between the blinds give the yard a winding stand and a stack of bound offcuts. They clear for custom placements. | 15 / 66 |
+
+The 63 Play silhouette comparisons passed. The four changed crews cleared the operator check across 20 configurations and 50,944 sampled pairs. The yard check passed for 14 loads. The repair HUD test now follows the campaign's existing wave 5 rule. No change to orders, saves, economy or benchmark. The [balance ledger](Balance.md) and comparison sheets below remain the 1.4.4 record.
+
+## 1.4.4 · What to look for
 
 **At the mill**, follow the cloth across the yard. Two carts and a stack of tied cores occupy the gap between the return roads. Used rolls face the dryer. Three dye baths share a header. The [earlier pass](https://github.com/rempemat-eng/Dystopian-Tower-Defense/blob/0b8056d/review/pass/maps/mill.png) left the middle and the west end open. Compare [the same tick now](maps/mill.png). The apron needs room to get stock past the shutters.
 
@@ -36,7 +48,7 @@ This pass adds no stops, crews or enemies. The earlier [plant studies](plant/), 
 
 ## Package
 
-The universal Mac archive passed resource, signature, executable, Retina and licence checks. The exported pack ran headless for 90 frames in Linux. No Mac runtime test was available. The app has a local ad hoc signature and is not notarized. The checked ZIP has SHA-256 `5a19c992d924b8d94eabaa6dcf5be74c5eac56a349c907f6c9e59dc9d5262bb9`.
+The universal Mac archive passed resource, signature, executable, Retina and licence checks. The exported pack ran headless for 90 frames in Linux. No Mac runtime test was available. The app has a local ad hoc signature and is not notarized. The checked ZIP has SHA-256 `a6fdcf25fd8900107e79442215041c88835a9511040d5bbf4a21ea1f3a34b53e`.
 
 <details>
 <summary>Earlier inspection notes and reproduction commands, retained for reference</summary>
