@@ -127,11 +127,22 @@ func set_levels(music: int, effects: int) -> void:
 	_apply_levels()
 
 
+# Keep the bottom end of a landing clear for a fraction of a beat.
+# Fixed gain on UI, safety calls and the impact itself.
+var _duck:=0.0
+const RELEASE:=.245
+
+func _bed_db(stream:AudioStream) -> float:
+	if not _combat_streams.has(stream):return _effects_db
+	var level:=_effects_db - (5. if _active != "" else 0.)
+	if stream==_clips.impact or stream==_clips.wreck:return level
+	return level-4.5*smoothstep(.0,RELEASE,_duck)
+
 func _balance() -> void:
 	# Lower only the combat bed. Upgrade, salvage and tool feedback stay
 	# at the player's chosen level throughout an urgent winch or warning.
 	for player in _players:
-		player.volume_db = _effects_db - (5. if _active != "" and _combat_streams.has(player.stream) else 0.)
+		player.volume_db = _bed_db(player.stream)
 
 
 func mute(muted: bool) -> void:
@@ -151,7 +162,7 @@ func _apply_levels() -> void:
 
 
 func _music_db() -> float:
-	return -6.0 + linear_to_db(maxf(.00001, _gain * _music_level / 100.0))
+	return -6.0 - 4.0*smoothstep(.0,RELEASE,_duck) + linear_to_db(maxf(.00001, _gain * _music_level / 100.0))
 
 
 func _load_score() -> void:
@@ -186,6 +197,10 @@ func sync_music(phase: String, paused: bool, map_id: String = "") -> void:
 
 
 func _process(delta: float) -> void:
+	if _duck>0.:
+		_duck=maxf(0.,_duck-delta)
+		_balance()
+		if _music.playing:_music.volume_db=_music_db()
 	_rest = maxf(0., _rest - delta)
 	_horn_wait = maxf(0., _horn_wait - delta)
 	if _muted or _music_level == 0 or _phase.is_empty():
@@ -238,6 +253,7 @@ func _quiet_horns() -> void:
 
 
 func reset_traffic() -> void:
+	_duck=0.
 	_quiet_horns()
 	if _active != "":
 		_alerts[_active].stop()
@@ -361,7 +377,11 @@ func play(cue: String, branch := -1) -> void:
 			if cue in HORNS:
 				_horn_wait = _clips[cue].get_length() + ALERT_GAP
 			player.stream = _rotary if cue == "repeater" and branch == 0 else _clips[cue]
-			player.volume_db = _effects_db - (5. if battle and _active != "" else 0.)
+			if cue in ["impact","wreck"]:
+				_duck=RELEASE
+				_balance()
+				if _music.playing:_music.volume_db=_music_db()
+			player.volume_db=_bed_db(player.stream)
 			player.pitch_scale = _rng.randf_range(0.92, 1.07) if battle else 1.0
 			player.play()
 			return
@@ -449,6 +469,7 @@ func _road() -> void:
 			_tick(.062, 1208, .082)
 		_plate(.104, 1760, .067, .061)
 		if rotary:
+			_report("repeater")
 			_rotary = _record()
 		else:
 			_finish("repeater")
@@ -935,7 +956,28 @@ func _horn(at: float, hz: float, end: float, length: float, gain: float) -> void
 		phase += TAU * lerpf(hz, end, t) * (.965 + .035 * breath) / RATE
 
 
+# Three layers printed once into the mono cues. The upper partial of
+# the punch stays audible on small speakers. Two returns decay into air.
+func _report(cue:String):
+	var blast:=cue in ["impact","wreck"]
+	var heavy:=blast or cue in ["mortar","kill"]
+	var time:=.49 if blast else (.32 if heavy else .178)
+	var low:=51. if blast else (67. if heavy else 93.)
+	var weight:=.38 if heavy else .235
+	_air(0.,6600.,.013,.48 if heavy else .39)
+	_tone(.002,low*2.34,low,time*.59,weight)
+	_tone(.013,low*1.28,low*.83,time,weight*.69)
+	_knock(.009,low*3.42,time*.57,weight*.77)
+	_air(.029,690.,time,.48 if heavy else .27)
+	_air(.053,2650.,time*.27,.14)
+	_air(.101,1430.,time*.52,.084)
+	if blast:
+		_air(.146,411.,.47,.38)
+		_knock(.073,105.,.41,.17)
+	for i in _mix.size():_mix[i]=.94*tanh(_mix[i]*1.53)
+
 func _finish(cue: String) -> void:
+	if cue in ["repeater","nest","sight","flak","mortar","impact","kill","wreck"]:_report(cue)
 	_clips[cue] = _record()
 
 

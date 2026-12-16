@@ -449,6 +449,12 @@ func run() -> void:
 	while audio._players[0].playing and Time.get_ticks_msec() < mixer_deadline:
 		await process_frame
 	check(not audio._players[0].playing, "Selector did not finish on the audio clock")
+	var gain:float=audio._bed_db(audio._clips.repeater)
+	audio._duck=Audio.RELEASE
+	check(audio._bed_db(audio._clips.repeater)<gain-4.,"A blast opens space in the combat bed")
+	check(audio._bed_db(audio._clips.impact)==gain and audio._bed_db(audio._clips.salvage)==gain,"Landings and receipts stay clear")
+	audio._process(.25)
+	check(audio._bed_db(audio._clips.repeater)==gain,"Recover after one short beat")
 	check_score(audio)
 	check_quarry(audio)
 	check_exchange(audio)
