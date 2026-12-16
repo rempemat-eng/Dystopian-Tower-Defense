@@ -483,10 +483,6 @@ func _ironwork(key:String):
 				var band:=chimney+Y*(.186-i*.066)
 				b.pipe(band,band+Y*.033,.214,flax,18)
 			b.pipe(chimney+Y*.261,chimney+Y*.286,.176,BLACK,18)
-		"shop":
-			_cheek(Vector3(.998,.593,.634),.972,.419,clay)
-			_rim(Vector3(-.599,.83,.66),.285,.082)
-			_fall(Vector3(-1.429,1.299,.679),Vector3(.185,1.225,.646),.414)
 
 func _work(key:String):
 	_ironwork(key)
@@ -590,9 +586,7 @@ func _work(key:String):
 			if key=="dray":_cage(.217,.504,.302,.39,.321)
 			if key=="carrier":_intake(Vector3(.939,.826,0.),.777)
 		"sling":
-			_visor(.973,1.072,.383,.274,true)
-			_sill(-.152,.433,1.047,.487,.199,IRON)
-			_stack(.248,.404,.537,.769)
+			_stack(.48,-.31,.573,.406)
 		"train":
 			_nose(3.274,.431,.14,.314,.147,IRON)
 			_watch(Vector3(2.418,1.39,.04),.92,true)
@@ -600,10 +594,7 @@ func _work(key:String):
 			_stack(1.774,-.407,.592,.937,.049)
 			_sill(2.314,.468,.832,.444,.182,OX)
 		"shop":
-			_nose(1.693,.631,.173,.38,.27,BLACK)
-			_watch(Vector3(1.043,1.515,0),1.02,true)
-			_stack(-.361,.519,.707,1.444,.074)
-			_sill(.23,.564,1.602,.602,.26,OX)
+			_stack(-.454,.457,.811,1.064,.063)
 		"flush":
 			_visor(.827,.552,.274,.146,false)
 			_sill(-.111,.433,.88,.409,.154,IRON)
@@ -631,10 +622,6 @@ func _work(key:String):
 		"press":
 			_hose(Vector3(.441,.789,-.437),.156)
 			_boom(Vector3(-.354,1.344,-.405),.826)
-		"shop":
-			_visor(1.56,1.246,.516,.321,true)
-			_hose(Vector3(.278,.953,.617),.318)
-			_boom(Vector3(-.976,1.628,-.466),.728)
 		"flush":
 			_watch(Vector3(.301,1.224,.0),.807)
 			_stack(-.101,-.389,.51,.844)

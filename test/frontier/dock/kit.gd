@@ -11,10 +11,31 @@ const DIAL:=Vector3(-.2,3.15,-.72)
 func sling():
 	# A tank pontoon hung from two yokes on a shortened launch tractor.
 	chassis(-2.66,2.77,1.07,2.468)
-	for x:float in [-1.815,1.847]:axle(x,.657,1.164,.454,OXIDE)
-	booth(Vector3(-1.609,1.343,-.435),1.898,1.468,BLUE,CHALK)
-	powerpack(Vector3(-1.618,1.34,.756),.73)
-	nose_rail(-2.68,.846,1.243)
+	# A launch tug. The driver looks past the exposed pack on the
+	# starboard rail. Nothing above the driving well competes with the sling.
+	axle(-1.851,.537,1.16,.412,OXIDE)
+	axle(1.791,.656,1.185,.534,STEEL)
+	powerpack(Vector3(-1.477,1.355,.653),.74)
+	var seat:=Vector3(-1.175,1.937,-.614)
+	box(seat-Y*.316,Vector3(.571,.557,.572),BLUE,.052)
+	box(seat+X*.281+Y*.219,Vector3(.106,.512,.612),BLACK,.035)
+	var tiller:=seat-X*.615+Y*.389
+	hoop(tiller,Vector3(-.65,.76,0),.219,.02,IRON)
+	pipe(tiller,tiller-X*.284-Y*.498,.051,STEEL)
+	box(Vector3(-2.109,1.59,-.589),Vector3(.54,.506,1.118),BLUE,.064)
+	Operator.fit(self,seat,"driver",SAND,.99,[tiller-Z*.199,tiller+Z*.199])
+	for rail:float in [-1.148,-.058]:
+		var foot:=Vector3(-.829,1.354,rail)
+		pipe(foot,foot+Y*1.62,.063,SIGNAL)
+		pipe(foot+Y*1.62,foot+Y*.376-X*1.453,.046,SIGNAL)
+		pipe(foot+Y*.387,foot+Y*.387-X*1.453,.038,IRON)
+	pipe(Vector3(-.829,2.971,-1.148),Vector3(-.829,2.971,-.058),.064,SIGNAL)
+	# Split rubber fender and a tow eye in place of the road fleet plough.
+	for i in 5:
+		var stop:=Vector3(-2.628,.985,.48*(i-2))
+		box(stop,Vector3(.321,.57,.411),GUM,.092)
+		box(stop+Y*.211-X*.166,Vector3(.026,.079,.346),CHALK)
+	hoop(Vector3(-2.556,1.49,0),Z,.148,.045,OXIDE)
 	for s:float in S:
 		var w:=Z*s
 		lamp(Vector3(-2.69,1.218,1.02*s),.135)
@@ -22,8 +43,8 @@ func sling():
 		beam(bar-X*1.418,bar+X*1.747,.109,.15,PETROL)
 		for x:float in [-.323,2.236]:
 			var foot:=X*x+Y*1.336+w*1.103
-			beam(foot,foot+Y*2.399,.131,.171,SIGNAL)
-			beam(foot+Y*1.898,foot+Y*2.4-w*.459,.073,.109,OXIDE)
+			beam(foot,foot+Y*2.374,.131,.171,SIGNAL)
+			beam(foot+Y*1.812,foot+Y*2.391-w*.443,.073,.109,OXIDE)
 			nut(foot+Y*.341+w*.086,w,.063)
 			var pin:=foot+Y*2.379-w*.468
 			hoop(pin-Y*.145,Z,.124,.044,IRON)
@@ -35,7 +56,16 @@ func sling():
 			beam(q,q+Y*(.174+i*.165),.071,.083,IRON)
 	for x:float in [-.323,2.236]:
 		beam(Vector3(x,3.711,-1.23),Vector3(x,3.711,1.23),.173,.161,SIGNAL)
-	beam(Vector3(-.419,3.76,0.),Vector3(2.346,3.76,0.),.171,.167,IRON)
+	# Two opposed falls rise to a lifting eye. The empty wedge between
+	# tank and eye is the recognition mark even with all side plates gone.
+	var pin:=Vector3(.943,4.696,0.)
+	hoop(pin+Y*.259,Z,.272,.068,SIGNAL,21)
+	pipe(pin-Z*.321,pin+Z*.321,.102,STEEL,13)
+	for x:float in [-.323,2.236]:
+		for s:float in S:
+			var toe:=Vector3(x,3.745,.824*s)
+			beam(toe,pin+Z*s*.231,.105,.146,SIGNAL)
+			nut(toe,Z*s,.087)
 	var centre:=Vector3(.945,2.301,0.)
 	vessel(centre,3.145,.799,POT,2)
 	for x:float in [-.323,2.236]:
@@ -65,12 +95,34 @@ func shop():
 	# beam on the roof drops the skirts over the sponsons in the second descent.
 	chassis(-4.68,4.629,1.446,3.23)
 	for x:float in [-3.34,-1.518,1.427,3.291]:axle(x,.779,1.44,.6,RAIL if x>0 else RUST)
-	booth(Vector3(-3.241,1.718,-.622),2.394,1.764,OXIDE,CHALK)
-	powerpack(Vector3(-3.484,1.747,.852),1.)
-	nose_rail(-4.762,1.411,1.584)
+	# A mobile slipway. The front is an actual flared bow with a
+	# continuous rubbing strake, freeing the bridge crew to see both sides.
+	var stem:=Vector3(-4.973,2.857,0.)
+	var keel:=Vector3(-4.676,1.421,0.)
+	for s:float in S:
+		var chine:=Vector3(-2.116,1.65,1.551*s)
+		var shoulder:=Vector3(-3.592,2.68,1.675*s)
+		var aft:=Vector3(-1.538,2.756,1.627*s)
+		var fore:=Vector3(-3.821,1.524,1.22*s)
+		var deck:=Vector3(-1.531,2.756,0.)
+		for panel in [[keel,stem,shoulder,fore],[fore,shoulder,aft,chine],[chine,aft,deck,Vector3(-2.12,1.64,0)]]:
+			p.quad(panel[0],panel[1],panel[2],panel[3],PETROL if s>0 else BLUE)
+		p.quad(stem,shoulder,aft,deck,RAIL)
+		for rib in [[keel,stem],[stem,shoulder],[shoulder,aft],[fore,shoulder],[chine,aft]]:
+			beam(rib[0],rib[1],.103,.143,IRON)
+		for t in [.31,.79]:
+			var stripe:=stem.lerp(keel,t)
+			var knuckle:=shoulder.lerp(fore,t)
+			beam(stripe,knuckle,.081,.101,SALT if t<.4 else RUST)
+			beam(knuckle,aft.lerp(chine,t),.08,.101,SALT if t<.4 else RUST)
+		for x:float in [-3.49,-2.831]:
+			var cleat:=Vector3(x,2.743,1.24*s)
+			pipe(cleat,cleat+Y*.45,.143,BLACK)
+			pipe(cleat+Y*.436,cleat+Y*.526,.195,SAND)
+		beam(Vector3(-4.076,2.765,.866*s),Vector3(-1.622,3.24,1.273*s),.078,.097,OXIDE)
 	for s:float in S:
 		var w:=Z*s
-		lamp(Vector3(-4.708,1.696,1.336*s),.176)
+		lamp(Vector3(-4.09,2.79,.879*s),.176)
 		var o:=Vector3(1.284,2.434,1.063*s)
 		vessel(o,5.786,.664,PETROL if s<0. else BLUE,3)
 		var deck:=Vector3(1.302,3.258,s*1.682)
@@ -90,7 +142,15 @@ func shop():
 			beam(lo-X*.403-Y*.502+w*.035,lo+X*.399+Y*.521+w*.035,.046,.069,COPPER)
 			joint(first,"plate",lo,i+1 if s>0 else i+7)
 	box(Vector3(1.268,3.202,0),Vector3(6.31,.153,3.427),RAIL,.08)
-	booth(Vector3(-.636,3.258,.016),1.927,1.952,BLUE,OXIDE)
+	booth(Vector3(-.636,3.258,.016),1.927,2.612,BLUE,CHALK,.031)
+	# Raised pilot house, mast lamp and paired, bent ventilator cowls.
+	for s:float in S:
+		var vent:=Vector3(.662,3.26,s*1.041)
+		pipe(vent,vent+Y*1.93,.21,OXIDE,16)
+		pipe(vent+Y*1.91,vent+Y*2.19-X*.255,.22,OXIDE,16,.287)
+		pipe(vent+Y*2.19-X*.255,vent+Y*2.19-X*.46,.296,OXIDE,16)
+		pipe(vent+Y*2.19-X*.457,vent+Y*2.19-X*.472,.241,INK,16)
+	beam(Vector3(-.58,5.445,-.844),Vector3(-.58,5.445,.844),.062,.064,STEEL)
 	var bench:=Vector3(1.651,3.777,.522)
 	box(bench,Vector3(1.925,1.058,1.071),RAIL,.065)
 	stair(Vector3(4.643,.761,0.),X,2.49,8)
@@ -98,21 +158,21 @@ func shop():
 		var w:=Z*s
 		for x:float in [1.32,3.51]:
 			var foot:=Vector3(x,3.255,s*1.344)
-			var crown:=Vector3(x,5.648,s*.879)
+			var crown:=Vector3(x,6.278,s*.879)
 			beam(foot,crown,.151,.22,SIGNAL)
 			beam(crown,foot+X*.697,.075,.112,RUST)
 			beam(crown,crown-w*.917,.161,.221,SAND)
 			nut(foot+Y*.123+w*.107,w,.068)
 			nut(crown+w*.112,w,.042)
-		beam(Vector3(1.298,5.68,.873*s),Vector3(4.318,5.68,.873*s),.156,.128,SIGNAL)
+		beam(Vector3(1.298,6.31,.873*s),Vector3(4.318,6.31,.873*s),.156,.128,SIGNAL)
 		for i in 3:
 			var pipe_:=Vector3(2.861+i*.213,3.291,s*.687)
 			pipe(pipe_,pipe_+Y*.876,.087,IRON)
 			pipe(pipe_+Y*.819,pipe_+Y*.944,.118,CHALK)
 		var apron:=Vector3(-1.798,3.164,1.229*s)
 		beam(apron,apron-X*.814-Y*1.457,.114,.169,STEEL)
-	beam(Vector3(3.399,5.648,-.837),Vector3(3.399,5.648,.837),.23,.246,STEEL)
-	var q:=Vector3(3.418,5.32,0)
+	beam(Vector3(3.51,6.278,-.837),Vector3(3.51,6.278,.837),.23,.246,STEEL)
+	var q:=Vector3(3.51,5.95,0)
 	pipe(q-Z*.72,q+Z*.72,.23,INK,18)
 	for s:float in S:
 		var anchor:=q+Z*.34*s
@@ -120,8 +180,8 @@ func shop():
 		pipe(anchor,anchor+Y*.346,.094,IRON)
 	hoop(q-Y*.944,X,.362,.069,SIGNAL)
 	var first:=p.verts.size()
-	pipe(Vector3(-.64,5.014,0),Vector3(-.64,5.427,0),.154,SIGNAL,12)
-	joint(first,"alarm",Vector3(-.64,5.014,0))
+	pipe(Vector3(-.64,5.28,0),Vector3(-.64,5.746,0),.154,SIGNAL,12)
+	joint(first,"alarm",Vector3(-.64,5.28,0))
 	for s:float in S:reel(Vector3(1.712,4.751,s*.482),.372)
 
 func scale_post(level:int,branch:int):
