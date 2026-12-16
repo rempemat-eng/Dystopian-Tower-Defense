@@ -52,9 +52,12 @@ class Probe extends Node:
 		key(hub.panel,KEY_ESCAPE)
 		await tree.process_frame
 		check(hub.records.taught("deadwater"),"Skip is permanent")
+		hub.active.surveyor.goto(Vector2.ZERO,1.4)
+		for i in 15:hub.active.surveyor.advance(.15)
 		hub.active.action("pause")
 		key(hub.active,KEY_B)
 		for i in 4:await tree.process_frame
+		check(title.prefs.zoom==140 and title.prefs.line_stop==1,"Keep the chosen distance and last stop")
 		check(hub.desk.is_processing_input(),"Leave restores real route input after a note")
 		key(hub.desk,KEY_2)
 		check("Deadwater Pass" in hub.desk.notice,"Locked stop explains prerequisite")

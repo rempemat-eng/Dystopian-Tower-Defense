@@ -2199,7 +2199,7 @@ func pause_panel():
 	button("resume",632,226,325,"P    /    RESUME",true)
 	var van:bool=game.fitting==Game.CREW_VAN
 	if app.can_retry_wave():
-		_menu_row("retry_wave","RETRY FROM WAVE %02d"%game.wave,Rect2(632,275,325,40))
+		_menu_row("retry_wave","Y   /   RETRY FROM WAVE %02d"%game.wave,Rect2(632,275,325,40))
 	else:
 		_enamel(Rect2(632,275,325,40),WELL)
 		label(632,301,"WAVE %02d    /    PLANNING"%game.wave,18,SUB,325)
@@ -2325,7 +2325,7 @@ func outcome():
 	if not won and game.map.id=="deadwater" and game.last_leak=="Toll collector":
 		label(205,559,"Clear wrecks before the ram reaches them and use the Spillway as it charges.",17,SUB,870)
 	if app.can_retry_wave():
-		button("retry_wave",241,579,275,"RETRY FROM WAVE %02d"%game.wave,true)
+		button("retry_wave",241,579,275,"Y   /   RETRY FROM WAVE %02d"%game.wave,true)
 		button("restart",526,579,201,"RESTART STOP")
 		button("route",737,579,297,"CHANGE CREWS" if Dry.active(game) else "BACK TO THE LINE")
 		return

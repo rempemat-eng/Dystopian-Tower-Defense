@@ -87,7 +87,12 @@ func exercise():
 			app.modal="lost"
 		else:app.action("pause")
 		check(app.can_retry_wave(),"Retry offered")
-		app.action("retry_wave")
+		if lost:app.action("retry_wave")
+		else:
+			var shortcut:=InputEventKey.new()
+			shortcut.pressed=true
+			shortcut.keycode=KEY_Y
+			app._input(shortcut)
 		check(app.modal=="" and g.wave==10 and g.phase=="build" and g.water==stock and g.charged and not g.enemies,"Reopen wave ten preparation")
 	app.free()
 	print("Playtest: %d checks, %d failed"%[checks,failed])

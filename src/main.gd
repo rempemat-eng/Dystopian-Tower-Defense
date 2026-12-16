@@ -1023,6 +1023,8 @@ func _input(event):
 				elif chosen!="" or selected>=0 or spilling or aiming or lifting: cancel()
 				else: action("pause")
 			KEY_P: action("resume" if modal!="" else "pause")
+			KEY_Y:
+				if can_retry_wave() and not overlay.showing_breach():action("retry_wave")
 			KEY_L: action("catalog")
 			KEY_H: action("resume" if modal=="help" else "help")
 			KEY_SPACE, KEY_ENTER: action(("resume_line" if prefs.get("line_stop",0) else "continue" if has_save else "begin_line" if profile.first_launch() else "regional") if modal=="menu" else ("depart" if modal=="route" else "launch"))
