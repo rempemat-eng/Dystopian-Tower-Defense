@@ -1,0 +1,498 @@
+[
+  {
+    "map": "deadwater",
+    "frame": {
+      "wave": 9,
+      "tick": 2439,
+      "sha256": "ae63fbe30ea16d3aa2b5a7c6521ebdc041257b82ce3e4a6bfb2fc098b1ce68b6"
+    },
+    "High": {
+      "actors": 18,
+      "atlas": 4096,
+      "calls": 609,
+      "map": "deadwater",
+      "meshes": {
+        "Traffic and posts ": 519450,
+        "Traffic and posts BoardIron": 31382,
+        "Traffic and posts Paint": 23058,
+        "Traffic and posts crew_shift.res::ArrayMesh_0oo7c": 55914,
+        "Traffic and posts crew_shift.res::ArrayMesh_5mqw7": 71492,
+        "Traffic and posts crew_shift.res::ArrayMesh_kshki": 32062,
+        "Traffic and posts trial_fleet.res::ArrayMesh_trnta": 33046,
+        "Traffic and posts trial_fleet.res::ArrayMesh_y056o": 88584
+      },
+      "objects": 2268,
+      "particle_slots": 0,
+      "posts": 5,
+      "primitives": 2164112,
+      "shadow_calls": 0,
+      "shadow_tri": 1077391,
+      "sun_count": 1,
+      "tier": 2,
+      "video": 424653256,
+      "visible_calls": 417,
+      "visible_tri": 1080707
+    },
+    "Medium": {
+      "actors": 18,
+      "atlas": 0,
+      "calls": 412,
+      "map": "deadwater",
+      "meshes": {
+        "Traffic and posts ": 519450,
+        "Traffic and posts BoardIron": 31382,
+        "Traffic and posts Paint": 23058,
+        "Traffic and posts crew_shift.res::ArrayMesh_0oo7c": 55914,
+        "Traffic and posts crew_shift.res::ArrayMesh_5mqw7": 71492,
+        "Traffic and posts crew_shift.res::ArrayMesh_kshki": 32062,
+        "Traffic and posts trial_fleet.res::ArrayMesh_trnta": 33046,
+        "Traffic and posts trial_fleet.res::ArrayMesh_y056o": 88584
+      },
+      "objects": 2028,
+      "particle_slots": 0,
+      "posts": 5,
+      "primitives": 1086715,
+      "shadow_calls": 0,
+      "shadow_tri": 0,
+      "sun_count": 0,
+      "tier": 1,
+      "video": 424653256,
+      "visible_calls": 220,
+      "visible_tri": 1080751
+    }
+  },
+  {
+    "map": "limekiln",
+    "frame": {
+      "wave": 9,
+      "tick": 1296,
+      "sha256": "6e69b8a76c4378631af048901e819aeec4a5d041d1635b5e31257416c438f2d1"
+    },
+    "High": {
+      "actors": 14,
+      "atlas": 4096,
+      "calls": 567,
+      "map": "limekiln",
+      "meshes": {
+        "Plant and ground ": 184586,
+        "Traffic and posts ": 89462,
+        "Traffic and posts crew_shift.res::ArrayMesh_0oo7c": 55914,
+        "Traffic and posts crew_shift.res::ArrayMesh_5mqw7": 35746,
+        "Traffic and posts crew_shift.res::ArrayMesh_ddao4": 30757,
+        "Traffic and posts line_fleet.res::ArrayMesh_06oe0": 23132,
+        "Traffic and posts trial_fleet.res::ArrayMesh_o4bqv": 94440,
+        "Traffic and posts trial_fleet.res::ArrayMesh_trnta": 66092
+      },
+      "objects": 2569,
+      "particle_slots": 0,
+      "posts": 4,
+      "primitives": 1553496,
+      "shadow_calls": 0,
+      "shadow_tri": 770701,
+      "sun_count": 1,
+      "tier": 2,
+      "video": 441010032,
+      "visible_calls": 299,
+      "visible_tri": 774795
+    },
+    "Medium": {
+      "actors": 14,
+      "atlas": 0,
+      "calls": 423,
+      "map": "limekiln",
+      "meshes": {
+        "Plant and ground ": 184586,
+        "Traffic and posts ": 89462,
+        "Traffic and posts crew_shift.res::ArrayMesh_0oo7c": 55914,
+        "Traffic and posts crew_shift.res::ArrayMesh_5mqw7": 35746,
+        "Traffic and posts crew_shift.res::ArrayMesh_ddao4": 30757,
+        "Traffic and posts line_fleet.res::ArrayMesh_06oe0": 23132,
+        "Traffic and posts trial_fleet.res::ArrayMesh_o4bqv": 94440,
+        "Traffic and posts trial_fleet.res::ArrayMesh_trnta": 66092
+      },
+      "objects": 2270,
+      "particle_slots": 0,
+      "posts": 4,
+      "primitives": 782125,
+      "shadow_calls": 0,
+      "shadow_tri": 0,
+      "sun_count": 0,
+      "tier": 1,
+      "video": 441009408,
+      "visible_calls": 159,
+      "visible_tri": 774315
+    }
+  },
+  {
+    "map": "salt",
+    "frame": {
+      "wave": 9,
+      "tick": 2454,
+      "sha256": "f923ad8ca6b4bd18b82c10bcd63b2d89a3012a5b430f51ad2b8ee56e80789c08"
+    },
+    "High": {
+      "actors": 15,
+      "atlas": 4096,
+      "calls": 568,
+      "map": "salt",
+      "meshes": {
+        "Plant and ground ": 180362,
+        "Traffic and posts ": 182258,
+        "Traffic and posts crew_shift.res::ArrayMesh_0oo7c": 27957,
+        "Traffic and posts crew_shift.res::ArrayMesh_7080b": 37754,
+        "Traffic and posts crew_shift.res::ArrayMesh_fch77": 34213,
+        "Traffic and posts crew_shift.res::ArrayMesh_x5vmh": 28416,
+        "Traffic and posts trial_fleet.res::ArrayMesh_o4bqv": 47220,
+        "Traffic and posts trial_fleet.res::ArrayMesh_trnta": 33046
+      },
+      "objects": 2323,
+      "particle_slots": 0,
+      "posts": 5,
+      "primitives": 1648771,
+      "shadow_calls": 0,
+      "shadow_tri": 847618,
+      "sun_count": 1,
+      "tier": 2,
+      "video": 445229188,
+      "visible_calls": 308,
+      "visible_tri": 793872
+    },
+    "Medium": {
+      "actors": 15,
+      "atlas": 0,
+      "calls": 417,
+      "map": "salt",
+      "meshes": {
+        "Plant and ground ": 180362,
+        "Traffic and posts ": 182258,
+        "Traffic and posts crew_shift.res::ArrayMesh_0oo7c": 27957,
+        "Traffic and posts crew_shift.res::ArrayMesh_7080b": 37754,
+        "Traffic and posts crew_shift.res::ArrayMesh_fch77": 34213,
+        "Traffic and posts crew_shift.res::ArrayMesh_x5vmh": 28416,
+        "Traffic and posts trial_fleet.res::ArrayMesh_o4bqv": 47220,
+        "Traffic and posts trial_fleet.res::ArrayMesh_trnta": 33046
+      },
+      "objects": 2111,
+      "particle_slots": 0,
+      "posts": 5,
+      "primitives": 800461,
+      "shadow_calls": 0,
+      "shadow_tri": 0,
+      "sun_count": 0,
+      "tier": 1,
+      "video": 445229188,
+      "visible_calls": 157,
+      "visible_tri": 793248
+    }
+  },
+  {
+    "map": "coast",
+    "frame": {
+      "wave": 10,
+      "tick": 4944,
+      "sha256": "f1c0103a5e355dddaceb43f31ac5526509eb4a49c0fd1b73125b713f7d94228c"
+    },
+    "High": {
+      "actors": 17,
+      "atlas": 4096,
+      "calls": 670,
+      "map": "coast",
+      "meshes": {
+        "Plant and ground ": 154626,
+        "Traffic and posts ": 129458,
+        "Traffic and posts BoardIron": 31556,
+        "Traffic and posts crew_shift.res::ArrayMesh_0oo7c": 27957,
+        "Traffic and posts crew_shift.res::ArrayMesh_fch77": 68426,
+        "Traffic and posts crew_shift.res::ArrayMesh_qbg1b": 50085,
+        "Traffic and posts line_fleet.res::ArrayMesh_6y1ef": 32264,
+        "Traffic and posts line_fleet.res::ArrayMesh_pnecu": 130872
+      },
+      "objects": 2834,
+      "particle_slots": 0,
+      "posts": 6,
+      "primitives": 1859030,
+      "shadow_calls": 0,
+      "shadow_tri": 923438,
+      "sun_count": 1,
+      "tier": 2,
+      "video": 469827088,
+      "visible_calls": 410,
+      "visible_tri": 928536
+    },
+    "Medium": {
+      "actors": 17,
+      "atlas": 0,
+      "calls": 476,
+      "map": "coast",
+      "meshes": {
+        "Plant and ground ": 154626,
+        "Traffic and posts ": 129458,
+        "Traffic and posts BoardIron": 31556,
+        "Traffic and posts crew_shift.res::ArrayMesh_0oo7c": 27957,
+        "Traffic and posts crew_shift.res::ArrayMesh_fch77": 68426,
+        "Traffic and posts crew_shift.res::ArrayMesh_qbg1b": 50085,
+        "Traffic and posts line_fleet.res::ArrayMesh_6y1ef": 32264,
+        "Traffic and posts line_fleet.res::ArrayMesh_pnecu": 130872
+      },
+      "objects": 2611,
+      "particle_slots": 0,
+      "posts": 6,
+      "primitives": 935136,
+      "shadow_calls": 0,
+      "shadow_tri": 0,
+      "sun_count": 0,
+      "tier": 1,
+      "video": 469827088,
+      "visible_calls": 216,
+      "visible_tri": 928120
+    }
+  },
+  {
+    "map": "canal",
+    "frame": {
+      "wave": 10,
+      "tick": 1152,
+      "sha256": "2acd48f89cea2d33998622ce6c71afbd821d015f20238e1639acb097e7114d91"
+    },
+    "High": {
+      "actors": 8,
+      "atlas": 4096,
+      "calls": 594,
+      "map": "canal",
+      "meshes": {
+        "Plant and ground ": 35052,
+        "Plant and ground HaulRoad": 108804,
+        "Plant and ground ropewalk.res::ArrayMesh_cfgjm": 40620,
+        "Plant and ground ropewalk.res::ArrayMesh_smund": 31190,
+        "Traffic and posts crew_shift.res::ArrayMesh_0oo7c": 27957,
+        "Traffic and posts crew_shift.res::ArrayMesh_5mqw7": 35746,
+        "Traffic and posts crew_shift.res::ArrayMesh_fch77": 34213,
+        "Traffic and posts trial_fleet.res::ArrayMesh_trnta": 33046
+      },
+      "objects": 1944,
+      "particle_slots": 0,
+      "posts": 8,
+      "primitives": 1410849,
+      "shadow_calls": 0,
+      "shadow_tri": 765602,
+      "sun_count": 1,
+      "tier": 2,
+      "video": 469959464,
+      "visible_calls": 352,
+      "visible_tri": 637202
+    },
+    "Medium": {
+      "actors": 8,
+      "atlas": 0,
+      "calls": 404,
+      "map": "canal",
+      "meshes": {
+        "Plant and ground ": 35052,
+        "Plant and ground HaulRoad": 108804,
+        "Plant and ground ropewalk.res::ArrayMesh_cfgjm": 40620,
+        "Plant and ground ropewalk.res::ArrayMesh_smund": 31190,
+        "Traffic and posts crew_shift.res::ArrayMesh_0oo7c": 27957,
+        "Traffic and posts crew_shift.res::ArrayMesh_5mqw7": 35746,
+        "Traffic and posts crew_shift.res::ArrayMesh_fch77": 34213,
+        "Traffic and posts trial_fleet.res::ArrayMesh_trnta": 33046
+      },
+      "objects": 1691,
+      "particle_slots": 0,
+      "posts": 8,
+      "primitives": 645175,
+      "shadow_calls": 0,
+      "shadow_tri": 0,
+      "sun_count": 0,
+      "tier": 1,
+      "video": 469959464,
+      "visible_calls": 162,
+      "visible_tri": 637202
+    }
+  },
+  {
+    "map": "mill",
+    "frame": {
+      "wave": 10,
+      "tick": 2094,
+      "sha256": "4bc5d4bd251d7233f32096bfa07b01881c9a0b7093fea9302d7f69df353e9a1c"
+    },
+    "High": {
+      "actors": 8,
+      "atlas": 4096,
+      "calls": 532,
+      "map": "mill",
+      "meshes": {
+        "Plant and ground ": 86905,
+        "Plant and ground HaulRoad": 76826,
+        "Traffic and posts ": 32028,
+        "Traffic and posts crew_shift.res::ArrayMesh_5mqw7": 35746,
+        "Traffic and posts crew_shift.res::ArrayMesh_akk35": 30619,
+        "Traffic and posts crew_shift.res::ArrayMesh_fch77": 34213,
+        "Traffic and posts trial_fleet.res::ArrayMesh_trnta": 66092,
+        "Traffic and posts trial_fleet.res::ArrayMesh_y056o": 44292
+      },
+      "objects": 1836,
+      "particle_slots": 0,
+      "posts": 6,
+      "primitives": 1217877,
+      "shadow_calls": 0,
+      "shadow_tri": 642478,
+      "sun_count": 1,
+      "tier": 2,
+      "video": 433032092,
+      "visible_calls": 285,
+      "visible_tri": 567922
+    },
+    "Medium": {
+      "actors": 8,
+      "atlas": 0,
+      "calls": 385,
+      "map": "mill",
+      "meshes": {
+        "Plant and ground ": 86905,
+        "Plant and ground HaulRoad": 76826,
+        "Traffic and posts ": 32028,
+        "Traffic and posts crew_shift.res::ArrayMesh_5mqw7": 35746,
+        "Traffic and posts crew_shift.res::ArrayMesh_akk35": 30619,
+        "Traffic and posts crew_shift.res::ArrayMesh_fch77": 34213,
+        "Traffic and posts trial_fleet.res::ArrayMesh_trnta": 66092,
+        "Traffic and posts trial_fleet.res::ArrayMesh_y056o": 44292
+      },
+      "objects": 1648,
+      "particle_slots": 0,
+      "posts": 6,
+      "primitives": 575349,
+      "shadow_calls": 0,
+      "shadow_tri": 0,
+      "sun_count": 0,
+      "tier": 1,
+      "video": 433032092,
+      "visible_calls": 140,
+      "visible_tri": 567922
+    }
+  },
+  {
+    "map": "dock",
+    "frame": {
+      "wave": 10,
+      "tick": 1377,
+      "sha256": "dc372753d2bcd519568deb0ae8d39892613221cce025f98c3d70225684350c99"
+    },
+    "High": {
+      "actors": 8,
+      "atlas": 4096,
+      "calls": 495,
+      "map": "dock",
+      "meshes": {
+        "Plant and ground ": 34399,
+        "Plant and ground HaulRoad": 109288,
+        "Plant and ground quay.res::ArrayMesh_43d3g": 30274,
+        "Traffic and posts crew_shift.res::ArrayMesh_0oo7c": 27957,
+        "Traffic and posts crew_shift.res::ArrayMesh_d7t88": 29259,
+        "Traffic and posts crew_shift.res::ArrayMesh_fch77": 34213,
+        "Traffic and posts stock.res::ArrayMesh_aywqi": 48728,
+        "Traffic and posts stock.res::ArrayMesh_evogq": 76472
+      },
+      "objects": 1582,
+      "particle_slots": 0,
+      "posts": 5,
+      "primitives": 1390592,
+      "shadow_calls": 0,
+      "shadow_tri": 726857,
+      "sun_count": 1,
+      "tier": 2,
+      "video": 505692304,
+      "visible_calls": 268,
+      "visible_tri": 657275
+    },
+    "Medium": {
+      "actors": 8,
+      "atlas": 0,
+      "calls": 360,
+      "map": "dock",
+      "meshes": {
+        "Plant and ground ": 34399,
+        "Plant and ground HaulRoad": 109288,
+        "Plant and ground quay.res::ArrayMesh_43d3g": 30274,
+        "Traffic and posts crew_shift.res::ArrayMesh_0oo7c": 27957,
+        "Traffic and posts crew_shift.res::ArrayMesh_d7t88": 29259,
+        "Traffic and posts crew_shift.res::ArrayMesh_fch77": 34213,
+        "Traffic and posts stock.res::ArrayMesh_aywqi": 48728,
+        "Traffic and posts stock.res::ArrayMesh_evogq": 76472
+      },
+      "objects": 1440,
+      "particle_slots": 0,
+      "posts": 5,
+      "primitives": 663721,
+      "shadow_calls": 0,
+      "shadow_tri": 0,
+      "sun_count": 0,
+      "tier": 1,
+      "video": 505692304,
+      "visible_calls": 133,
+      "visible_tri": 657275
+    }
+  },
+  {
+    "map": "thaw",
+    "frame": {
+      "wave": 10,
+      "tick": 1056,
+      "sha256": "aae62f4aab9c12c84a0c8f8b659335e6dec555f3787730ef0c00c2bc8b890bd6"
+    },
+    "High": {
+      "actors": 12,
+      "atlas": 4096,
+      "calls": 610,
+      "map": "thaw",
+      "meshes": {
+        "Plant and ground ": 48510,
+        "Plant and ground HaulRoad": 133765,
+        "Traffic and posts ": 74400,
+        "Traffic and posts crew_shift.res::ArrayMesh_5mqw7": 71492,
+        "Traffic and posts crew_shift.res::ArrayMesh_8pn35": 27955,
+        "Traffic and posts crew_shift.res::ArrayMesh_fch77": 34213,
+        "Traffic and posts stock.res::ArrayMesh_jle3p": 114438,
+        "Traffic and posts stock.res::ArrayMesh_k7t3n": 48588
+      },
+      "objects": 1902,
+      "particle_slots": 0,
+      "posts": 6,
+      "primitives": 1810882,
+      "shadow_calls": 0,
+      "shadow_tri": 964083,
+      "sun_count": 1,
+      "tier": 2,
+      "video": 514722468,
+      "visible_calls": 382,
+      "visible_tri": 840141
+    },
+    "Medium": {
+      "actors": 12,
+      "atlas": 0,
+      "calls": 401,
+      "map": "thaw",
+      "meshes": {
+        "Plant and ground ": 48510,
+        "Plant and ground HaulRoad": 133765,
+        "Traffic and posts ": 74400,
+        "Traffic and posts crew_shift.res::ArrayMesh_5mqw7": 71492,
+        "Traffic and posts crew_shift.res::ArrayMesh_8pn35": 27955,
+        "Traffic and posts crew_shift.res::ArrayMesh_fch77": 34213,
+        "Traffic and posts stock.res::ArrayMesh_jle3p": 114438,
+        "Traffic and posts stock.res::ArrayMesh_k7t3n": 48588
+      },
+      "objects": 1682,
+      "particle_slots": 0,
+      "posts": 6,
+      "primitives": 846777,
+      "shadow_calls": 0,
+      "shadow_tri": 0,
+      "sun_count": 0,
+      "tier": 1,
+      "video": 514722468,
+      "visible_calls": 173,
+      "visible_tri": 840141
+    }
+  }
+]
