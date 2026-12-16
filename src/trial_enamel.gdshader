@@ -125,8 +125,8 @@ void fragment(){
 		float rise=((local-shell_center)*shell_scale).y;
 		float band=smoothstep(.04,.13,rise)*(1.-smoothstep(.23,.31,rise));
 		float intact=1.-smoothstep(.51,.73,patina);
-		float coverage=max(panel,.71*band)*ink;
-		metal=mix(metal,trade_paint*(.82+.47*v),coverage*(.55+.36*intact));
+		float coverage=max(.52*panel,.81*band)*ink;
+		metal=mix(metal,trade_paint*(.82+.47*v),coverage*(.32+.48*intact));
 		if(topcoat) metal=mix(metal,vec3(.98,.84,.61),ink*crown*.45);
 	}else if(deposit>0.){
 		// Chalk only sun-facing tops. Keep tyres, windows and dark hoods.

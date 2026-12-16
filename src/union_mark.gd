@@ -50,7 +50,7 @@ static func draw(canvas:CanvasItem,job:String,p:Vector2,span:float,alpha:=1.):
 # Pairs of edge strips give the four trades different plans from overhead.
 static func foundation(b,job:String,level:int):
 	var dept:int=DEPTS[job]
-	var colour:=tint(job)
+	var colour:=tint(job).lerp(Color("977755"),.28)
 	var width:float=[.702,.67,.64,.576][dept]
 	var depth:float=[.71,.558,.71,.597][dept]
 	var left:=job in ["pitch","gang","watch","blade","decant","mortar","rack","bell","capstan","sorter"]
@@ -61,7 +61,11 @@ static func foundation(b,job:String,level:int):
 		var slab:=Vector3((width-.093)*d,.024,0)
 		b.block(slab,Vector3(.19,.078,depth*2),.029,wood if dept==0 else STONE)
 		if dept==1:
-			b.block(slab+Vector3(0,.05,.019),Vector3(.132,.052,1.01),.023,colour)
+			b.block(slab+Vector3(0,.05,.019),Vector3(.132,.052,1.01),.023,Color("908e7c"))
+			# The bearing surface wears through first. Two short lengths
+			# of surviving paint bracket the pale survey bars.
+			for edge in [-.30,.314]:
+				b.block(slab+Vector3(0,.078,edge),Vector3(.118,.009,.311),.002,colour)
 			for end in [-.38,.39]:
 				b.block(slab+Vector3(0,.079,end),Vector3(.136,.012,.095),.003,CHALK,.24)
 		if dept==2:
@@ -76,10 +80,13 @@ static func foundation(b,job:String,level:int):
 		for d in [-.42,.42]:b.block(Vector3(d,1.081,-.446),Vector3(.061,.104,.104),.01,CHALK)
 	# Department paint on the structural sill, visible even from behind.
 	for s in [-1.,1.]:
-		b.beam(Vector3(-width,.078,depth*s),Vector3(width,.078,depth*s),.126,.054,colour)
+		b.beam(Vector3(-width,.078,depth*s),Vector3(width,.078,depth*s),.126,.054,IRON if dept==1 else colour)
+		if dept==1:
+			for at in [-.464,.459]:
+				b.block(Vector3(at,.084,depth*s),Vector3(.315,.054,.132),.006,colour)
 		if dept==0:
 			b.block(Vector3((width-.091)*s,.067,0),Vector3(.169,.028,depth*1.63),.007,colour)
-	b.block(centre,Vector3(.451,.246,.064),.017,colour)
+	b.block(centre,Vector3(.451,.246,.064),.017,tint(job))
 	for line:Vector3 in bars(job):
 		b.block(centre+Vector3((line.x+.5*line.z-3.5)*.029,(3.-line.y)*.029,.034),Vector3(.029*line.z,.029,.004),.001,CHALK)
 	for i in level:
@@ -97,6 +104,8 @@ static func training(b,job:String,count:int):
 		b.block(base+Vector3(-.166*side,.053-i*.053,.034),Vector3(.084,.025,.005),.001,CHALK)
 
 static func issue(paint:ShaderMaterial,job:String):
-	var c:=tint(job).lerp(Color("aa9679"),.16)
+	var c:=tint(job).lerp(Color("997658"),.26)
+	if paint.shader==preload("res://src/traffic_paint.gdshader"):
+		paint.set_shader_parameter("banded",job in ["mortar","flak"])
 	paint.set_shader_parameter("trade_paint",Vector3(c.r,c.g,c.b))
 	paint.set_shader_parameter("topcoat",job in ["block","grit","sorter","condenser","repeater"])

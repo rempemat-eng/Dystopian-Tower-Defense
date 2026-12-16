@@ -26,7 +26,7 @@ static func _hoop(b,hub:Vector3,r:float,width:float,c:Color):
 		if not n%5:b.pipe(hub+a*r,hub+a*r+Z*width*.78,width*.35,ZINC,7)
 
 static func mount(b,job:String,level:int,branch:int):
-	var band:=preload("res://src/union_mark.gd").tint(job)
+	var band:=preload("res://src/union_mark.gd").tint(job).lerp(Color("88664e"),.33)
 	var q:=level>1 and branch==0
 	var e:=level>1 and branch==1
 	var last:=level==3
@@ -36,7 +36,16 @@ static func mount(b,job:String,level:int,branch:int):
 			for i in 5:
 				var mid:=Vector3(-.464+i*.219,.13,-.55+absf(i-2)*.066)
 				var top:=mid+Vector3(0,.404+(.44 if q else .165)*sin(.4+i*.59),-.094)
-				b.beam(mid,top,.213,.085,band if i!=1 else OX)
+				# Five reclaimed sheets with a single broken witness stripe.
+				var plate:Color=[Color("777970"),Color("908577"),Color("78766c"),Color("858782"),Color("706958")][i]
+				b.beam(mid,top,.213,.085,plate)
+				var shoulder:=top.lerp(mid,.28)
+				var toe:=shoulder.lerp(mid,.161)
+				b.beam(shoulder,toe,.215,.088,band if i!=1 else OX)
+				for nick in [Vector3(.047,-.031,.0),Vector3(-.077,-.016,0.)]:
+					var pit:Vector3=shoulder+nick+Z*.046
+					b.block(pit,Vector3(.018+.002*i,.009,.004),.001,plate)
+				b.beam(mid.lerp(top,.11),mid.lerp(top,.21),.215,.088,Color("755440"))
 				b.beam(top-X*.098,top+X*.098,.058,.052,CHALK)
 				for dx in [-.069,.069]:
 					var bolt:Vector3=top-Y*.089+X*dx

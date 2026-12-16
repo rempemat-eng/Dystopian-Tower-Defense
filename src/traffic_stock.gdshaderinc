@@ -3,6 +3,7 @@ render_mode cull_disabled, specular_schlick_ggx;
 // Retain detail along the short axis of oblique roofs, banks and pipework.
 // Keep the full mip chain and neutral bias on moving paint to avoid shimmer.
 uniform vec3 trade_paint;
+uniform bool banded = false;
 uniform bool topcoat = false;
 uniform sampler2D stock : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform vec3 sample_paint;
@@ -188,8 +189,21 @@ void fragment() {
 		float painted=smoothstep(.012,.091,max(paint.r,max(paint.g,paint.b))-min(paint.r,min(paint.g,paint.b)));
 		float coloured=step(paint.r*.94,paint.b)+step(paint.r,paint.g);
 		float cover=max(mark,painted*min(1.,coloured));
-		vec3 fresh=trade_paint*(.82+.35*lightness);
-		paint=mix(paint,fresh,.91*cover*(1.-smoothstep(.49,.88,lightness)));
+		// Paint is signed off in short runs on the cheek plates. Keep the
+		// underlying variations and the dirt in the original metal.
+		float area=cover*(1.-smoothstep(.49,.88,lightness));
+		float missed=smoothstep(.019,.227,patina.g+.52*patina.r);
+		vec3 fresh=trade_paint*(.64+.48*lightness+.21*patina.r);
+		if(banded) {
+			float lane=abs(fract((local_p.y+.046+.005*patina.r)*2.83)-.5);
+			float band=(1.-smoothstep(.078,.124,lane))*(1.-abs(local_n.y));
+			vec3 rolled=mix(vec3(.235,.237,.216),vec3(.56,.57,.52),lightness);
+			rolled*=.94+.26*patina.g+.27*patina.r;
+			paint=mix(paint,rolled,.83*area);
+			area*=band;
+		}
+		paint=mix(paint,fresh,area*(.87-.39*missed));
+		paint=mix(paint,vec3(.32,.159,.077),area*.37*missed);
 		if(topcoat && local_p.x>.16 && local_p.y>.08 && local_p.y<.57 && abs(local_p.z)<.125)
 			paint=mix(paint,vec3(.92,.77,.49),.48);
 		vec3 dust = vec3(1.,.89,.79)*dot(paint,vec3(.32,.58,.10));
