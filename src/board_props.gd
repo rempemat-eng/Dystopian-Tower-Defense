@@ -1,0 +1,49 @@
+extends RefCounted
+## Fictional solid costume pieces on the two exposed Board lookouts.
+## These have no separate actions, targets, ammo or simulation stats.
+const X=Vector3.RIGHT
+const Y=Vector3.UP
+const Z=Vector3.BACK
+const SOOT=Color("352f2b")
+const EDGE=Color("a29376")
+const BLUE=Color("404b4a")
+const CLAY=Color("90452c")
+const STRAP=Color("583623")
+const BONE=Color("e6d8ad")
+static func model(b,at:Vector3,roof:bool,f:=1.):
+	var root:=at
+	var long:=.486 if roof else .358
+	var paint:=Color("807048") if roof else CLAY
+	var s:=Vector3(f,f,f)
+	b.block(root+X*.049*f,Vector3(.196,.064,.049)*f,.008*f,SOOT)
+	b.beam(root-X*.043*f,root+X*.106*f,.027*f,.057*f,BLUE)
+	b.beam(root-X*.135*f-Y*.017*f,root-X*.022*f,.044*f,.034*f,STRAP)
+	b.block(root+Vector3(-.14,-.021,0)*f,Vector3(.022,.068,.038)*f,.006*f,EDGE)
+	b.pipe(root+X*.116*f,root+X*(long-.147)*f,(.019 if roof else .013)*f,BLUE,10)
+	b.pipe(root+X*(long-.167)*f,root+X*(long-.14)*f,.022*f,SOOT,10)
+	b.pipe(root+X*(long-.138)*f,root+X*(long-.136)*f,.014*f,EDGE,10)
+	b.pipe(root+X*(long-.136)*f,root+X*(long-.135)*f,.009*f,SOOT,10)
+	b.block(root+Vector3(.103,.004,0)*f,Vector3(.111,.044,.056)*f,.007*f,paint)
+	b.block(root+Vector3(.015,.035,0)*f,Vector3(.077,.014,.018)*f,.003*f,EDGE)
+	b.beam(root+Y*.011*f,root+Vector3(-.014,-.06,0)*f,.022*f,.026*f,STRAP)
+	for side:float in [-1.,1.]:
+		var panel:=root+Z*.029*f*side
+		b.beam(panel-X*.024*f,panel+X*.031*f,.018*f,.005*f,paint)
+		for j in 3:
+			var m:=panel+X*(.085+j*.013)*f
+			b.beam(m-Y*.013*f,m+Y*.012*f+X*.006*f,.004*f,.004*f,BONE)
+		for j:float in [-.027,.044,.141]:
+			var v:=panel+X*j*f
+			b.pipe(v,v+Z*.004*side*f,.004*f,EDGE,6)
+	if roof:
+		b.block(root+Vector3(.041,-.044,-.031)*f,Vector3(.059,.059,.064)*f,.007*f,paint)
+		for i in 5:
+			var pt:=root+X*(.187+.026*i)*f
+			b.pipe(pt,pt+X*.011*f,.021*f,SOOT,9)
+	else:
+		var old:=root-X*.11*f
+		for i in range(1,9):
+			var h:=float(i)/8.
+			var pt:=root+Vector3(-.11+.251*h,-.081*sin(PI*h),-.02)*f
+			b.beam(old,pt,.011*f,.006*f,STRAP)
+			old=pt
