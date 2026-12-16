@@ -763,13 +763,13 @@ func _tower(game: Game, t: Dictionary, time: float, dt: float, joining:=false) -
 	yaw = lerp_angle(rig.pan,yaw,1.0-exp(-dt*(39.0 if since < .09 else 19.0)))
 
 	var installed:=_installation(rig,age)
-	preload("res://src/shift_hands.gd").attend(rig.head.get_parent(),t.type,t.level,t.branch,t,time,installed)
 	if t.type in ["comb","winch"]:
 		rig.head.position=rig.seat
 		if t.type=="winch":
 			var spin:=Stroke.cable(t.get("latch",-1)>=0,t.get("winding",false),since)
 			rig.head.rotation.z+=dt*spin
 			if rig.mate:rig.mate.rotation.z-=dt*spin*.646
+		preload("res://src/shift_hands.gd").attend(rig.head.get_parent(),t.type,t.level,t.branch,t,time,installed)
 		_reel(rig,t,age,since)
 		CrewShadow.fit(rig,sun,_quality,.024,installed)
 		return
@@ -782,6 +782,7 @@ func _tower(game: Game, t: Dictionary, time: float, dt: float, joining:=false) -
 	var seat:=_seat_angle(rig.level>1,age) if rig.temporary else 0.
 	# Keep the independent pan free of a temporary search or working sweep.
 	rig.head.rotation=Vector3(0,yaw+move.w,move.z+seat)
+	preload("res://src/shift_hands.gd").attend(rig.head.get_parent(),t.type,t.level,t.branch,t,time,installed)
 	rig.pan=yaw
 	if rig.mate:
 		var offset:=.581 if t.type=="pitch" else -.233

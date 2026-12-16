@@ -23,6 +23,9 @@ const STEP:={
 	"sorter":Vector3(-.11,.263,.634),"scale":Vector3(-.02,.14,.531),
 	"capstan":Vector3(-.191,.132,.526),"condenser":Vector3(.036,.137,.669),
 	"grit":Vector3(-.01,.102,.534)}
+const AUTOMATIC:=["repeater","flak","comb","block","scale","condenser"]
+var trigger:Node3D
+var charge:Node3D
 static var patterns:={}
 var coat:Node3D
 var sleeve:Node3D
@@ -69,17 +72,26 @@ func station(post:Node3D,job:String,level:int,branch:int):
 		platform.position=joint.position
 		match job:
 			"repeater":seat=Vector3(-.322,.018,.164)
-			"sight":seat=Vector3(-.36,-.119,.103)
+			"sight":seat=Vector3(-.237,-.022,.153)
 			"pitch":seat=Vector3(-.107,-.292,.284)
 			"flak":seat=Vector3(-.277,-.073,.303)
 			"watch":seat=Vector3(-.23,-.037,.331)
 			"standpipe":seat=Vector3(-.256,-.03,.235)
-		# Slatted footboard bolted back to the rotating chair.
-		var span:=.638 if prone else .315
+	if job in AUTOMATIC:
+		_automatic(desk,seat)
+	elif joint:
+		var span:=.688 if prone else .315
 		desk.beam(Vector3(0,-.017,0),seat-Y*.057,.062,.056,OIL)
 		for i in [-1.,0.,1.]:
 			desk.block(seat-Y*.021+Z*i*.084,Vector3(span,.04,.078),.006,PLANK)
-		if job in ["repeater","flak","watch"]:
+		if prone:
+			# Keep the sight line readable against the shaded parapet.
+			var rail:=Vector3(.245,.045,.102)
+			desk.pipe(rail-X*.379,rail+X*.452,.022,Color("b3aca0"),12)
+			for sign_z in [-1.,1.]:
+				desk.pipe(rail,rail+Vector3(.024,-.135,sign_z*.111),.012,OIL)
+			desk.beam(seat+Vector3(-.26,.092,-.072),seat+Vector3(-.048,.108,-.092),.16,.023,SEAM)
+		if job=="watch":
 			desk.pipe(seat,seat+Y*.168,.037,OIL)
 			desk.block(seat+Y*.18,Vector3(.15,.04,.196),.012,BOOT)
 	else:
@@ -90,14 +102,55 @@ func station(post:Node3D,job:String,level:int,branch:int):
 		if seat.y>.28:
 			for i in range(1,4):
 				desk.beam(seat-X*.165-Y*.117*i,seat+X*.163-Y*.117*i,.031,.048,BRASS)
-		# The crank and control rail are on the plant side of each landing.
 		var rim:=seat-Z*.211+Y*.337
 		for k in [-1.,1.]:desk.pipe(rim+X*.141*k,rim+X*.141*k-Y*.36,.016,OIL)
 		desk.pipe(rim-X*.159,rim+X*.159,.018,BRASS)
-		_plant(desk,job,level,branch)
+	preload("res://src/yard_signatures.gd").mount(desk,job,level,branch)
 	piece(platform,desk,"Landing_"+job+str(level)+str(branch))
-	person(platform,seat,prone,job in ["repeater","flak","watch"])
-	if not joint:worker.rotation.y=1.34
+	if not trigger:
+		person(platform,seat,prone,job=="watch")
+		if not joint:worker.rotation.y=1.34
+
+func _automatic(frame,foot:Vector3):
+	var mover:=Kit.new()
+	var bearing:=foot
+	match task:
+		"condenser":
+			bearing=Vector3(-.056,1.297,.697)
+			for n in 8:
+				var v:=X.rotated(Z,n*TAU/8)
+				mover.beam(v*.061,v.rotated(Z,.341)*.412,.037,.148,BRASS if n==0 else SEAM.lightened(.21))
+		"repeater","flak":
+			# Rotating cradle carries a weather hood and a flag showing each cycle.
+			var can:=foot+Vector3(.025,.226,.137)
+			frame.beam(Vector3.ZERO,can,.091,.079,OIL)
+			frame.block(can,Vector3(.324,.257,.222),.031,SEAM)
+			frame.block(can+Y*.144,Vector3(.36,.052,.25),.014,BRASS)
+			for i in 4:
+				var at:=can+Vector3(i*.068-.116,0.,.114)
+				frame.beam(at-Y*.082,at+Y*.082,.017,.019,OIL)
+			bearing=can+Y*.221
+			frame.pipe(can,bearing,.043,OIL)
+			if task=="flak":
+				for k in [-.23,.23]:
+					var cup:=Vector3(k,.061,0)
+					mover.beam(Vector3.ZERO,cup,.033,.045,RIM)
+					mover.pipe(cup,cup+Y*.12,.054,BRASS,14,.141)
+					mover.pipe(cup+Y*.118,cup+Y*.125,.115,OIL,14)
+			else:
+				mover.pipe(-X*.086,X*.113,.085,OIL,12)
+				mover.pipe(X*.11,X*.161,.095,BRASS,12)
+				mover.pipe(X*.16,X*.178,.071,RIM,12)
+		"block","comb","scale":
+			bearing=foot+Y*(.468 if task=="scale" else .283)
+			frame.beam(foot-Y*foot.y,bearing,.092,.091,OIL)
+			frame.pipe(bearing-Z*.129,bearing,.112,SEAM,12)
+			mover.pipe(Vector3.ZERO,Z*.063,.082,BRASS,12)
+			for i in 4:
+				mover.beam(Vector3(-.071*i,0,.036),Vector3(-.071*(i+1),0,.036),.064,.077,RUST if i%2 else RIM)
+			mover.block(Vector3(.09,0,.034),Vector3(.109,.149,.126),.012,OIL)
+	trigger=piece(platform,mover,"Trip_"+task)
+	trigger.position=bearing
 
 func person(parent:Node3D,seat:Vector3,flat:=false,sitting:=true):
 	worker=Node3D.new()
@@ -121,20 +174,50 @@ func person(parent:Node3D,seat:Vector3,flat:=false,sitting:=true):
 	worker.add_child(coat)
 	coat.position=waist
 	var jacket:=Kit.new()
-	jacket.pipe(Vector3.ZERO,Y*.178,.092,CLOTH,10,.116)
+	var cloth:=Color("cebf93") if flat else Color("b47a33") if task=="watch" else CLOTH
+	var cap:=Color("f2ddb0") if flat else HELMET
+	jacket.pipe(Vector3.ZERO,Y*.178,.092,cloth,10,.116)
 	jacket.pipe(Y*.033,Y*.057,.104,BOOT,10)
 	jacket.pipe(Y*.128,Y*.15,.113,BRASS,10)
-	jacket.pipe(Y*.16,Y*.201,.116,SEAM,10,.084)
+	jacket.pipe(Y*.16,Y*.201,.116,RIM if flat else SEAM,10,.084)
 	jacket.pipe(Y*.189,Y*.225,.082,RUST,9)
 	var head:=Y*.274+X*.042
 	if flat:head+=X*-.042
 	jacket.pipe(head-Y*.066,head+Y*.05,.066,Color("96593c"),10,.076)
 	jacket.pipe(head-Y*.022,head+Y*.017,.078,BOOT,12)
 	jacket.block(head+X*.072,Vector3(.038,.026,.084),.007,Color("82918b"))
-	jacket.pipe(head+Y*.017,head+Y*.038,.098,HELMET,14)
-	jacket.pipe(head+Y*.037,head+Y*.091,.083,HELMET,12,.052)
+	jacket.pipe(head+Y*.017,head+Y*.038,.098,cap,14)
+	jacket.pipe(head+Y*.037,head+Y*.091,.083,cap,12,.052)
 	jacket.block(head+Y*.069,Vector3(.15,.051,.024),.009,RIM)
-	piece(coat,jacket,"Jacket"+str(flat))
+	# Yard leather, high-visibility shoulder tabs and task-specific kit.
+	for side in [-1.,1.]:
+		jacket.pipe(Vector3(-.032,.156,side*.099),Vector3(.041,.159,side*.097),.044,RIM)
+	match task:
+		"sight":
+			jacket.pipe(Y*.17,Y*.222,.103,Color("ae5132"),10,.077)
+			jacket.block(head-X*.083+Y*.061,Vector3(.167,.024,.16),.009,cap)
+			jacket.beam(-X*.093+Y*.19,-X*.133-Y*.032,.087,.027,RUST)
+		"mortar","rack":
+			jacket.pipe(head-Z*.107,head+Z*.107,.046,OIL,12)
+			for side in [-1.,1.]:
+				var p:Vector3=head+Z*.104*side
+				jacket.pipe(p,p+Z*.021*side,.036,BRASS,10)
+		"pitch","blade","sorter":
+			jacket.block(Vector3(.098,.038,0),Vector3(.041,.271,.186),.016,Color("914c2e"))
+			jacket.block(head+X*.093,Vector3(.041,.13,.164),.016,OIL)
+			jacket.block(head+X*.117,Vector3(.011,.066,.131),.004,Color("94b7b0"))
+		"watch","grit":
+			jacket.pipe(-Y*.089,Y*.083,.144,cloth,12,.102)
+			jacket.pipe(Y*.165,Y*.213,.114,BRASS,10,.095)
+		"nest":
+			for i in 7:
+				var belt:=Vector3(.085,i*.023,.069-i*.022)
+				jacket.pipe(belt,belt+X*.054,.014,BRASS,6)
+		"winch","gang","capstan","decant","bell","standpipe":
+			for side in [-1.,1.]:
+				jacket.beam(Vector3(-.098,0,-.047*side),Vector3(-.09,.202,.084*side),.021,.034,BRASS)
+				jacket.beam(Vector3(.102,.021,side*.046),Vector3(.089,.187,side*.087),.032,.033,BRASS)
+	piece(coat,jacket,"Jacket_"+task)
 	for sign_z in [-1.,1.]:
 		var limb:=Node3D.new()
 		coat.add_child(limb)
@@ -146,10 +229,18 @@ func person(parent:Node3D,seat:Vector3,flat:=false,sitting:=true):
 		if flat:
 			elbow=Vector3(.015,.068,sign_z*.021)
 			hand=Vector3(-.004,.214,-.035)
-		arm.pipe(Vector3.ZERO,elbow,.044,SEAM,9,.036)
-		arm.pipe(elbow,hand,.036,CLOTH,8,.026)
+		arm.pipe(Vector3.ZERO,elbow,.044,RIM if flat else SEAM,9,.036)
+		arm.pipe(elbow,hand,.036,cloth,8,.026)
 		arm.pipe(hand,hand+(hand-elbow)*.27,.036,BOOT)
-		piece(limb,arm,"Glove"+str(sign_z)+str(flat))
+		if task in ["pitch","blade","winch","gang","capstan","sorter"]:
+			arm.pipe(hand.lerp(elbow,.613),hand,.043,Color("b76f37"),10,.037)
+		if task in ["rack","mortar"] and sign_z>0:
+			var load:=Kit.new()
+			load.pipe(-Y*.075,Y*.103,.039,RIM,10)
+			load.pipe(Y*.103,Y*.183,.039,BRASS,10,.014)
+			charge=piece(limb,load,"Carry_"+task)
+			charge.position=hand
+		piece(limb,arm,"Glove"+str(sign_z)+task)
 	pose(0.,0.,0.)
 
 func pose(kick:float,pull:float,idle:float):
@@ -158,71 +249,25 @@ func pose(kick:float,pull:float,idle:float):
 	sleeve.rotation.z=(.585 if not prone else -.5)*pull-.14*kick
 	sleeve.position.x=-.065*pull
 	sleeve.position.y=.155-.047*pull
+	if charge:
+		sleeve.rotation.z+=.724*pull
+		charge.visible=kick<.21 and pull<.96
 
 func work(t:Dictionary,now:float):
 	if joint:platform.rotation.y=joint.rotation.y
 	var cycle:=clampf(t.get("cooldown",0.)*t.get("rate",1.),0.,1.)
-	var swing:=sin((1.-cycle)*PI)
+	cycle=maxf(cycle,clampf(t.get("stroke",0.)/.42,0.,1.))
+	cycle=maxf(cycle,clampf(t.get("sounded",0.)/.43,0.,1.))
+	var idle:=sin(now*2.7+float(t.get("id",0)))
+	var swing:=sin(cycle*PI)
+	if trigger:
+		match task:
+			"condenser":trigger.rotation.z=-now*3.4+cycle*4.
+			"repeater","flak":trigger.rotation.y=.46*idle+.525*swing
+			_:trigger.rotation.z=-.39+1.56*swing
+		return
 	if t.get("winding",false) or t.get("latch",-1)>=0:swing=sin(now*12.)
-	pose(smoothstep(.63,.985,cycle),swing,sin(now*2.7+float(t.get("id",0))))
+	pose(smoothstep(.63,.985,cycle),swing,idle)
 	if task=="pitch":coat.rotation.z-=swing*.39
-	if task in ["winch","comb","gang","bell","capstan"]:sleeve.rotation.z+=.828*swing
+	if task in ["winch","gang","bell","capstan","standpipe","sorter","decant","grit"]:sleeve.rotation.z+=.828*swing
 	if task=="watch":coat.rotation.y=.27*swing
-
-func _plant(b,job:String,level:int,branch:int):
-	var q:=branch==0
-	var improved:=level>1
-	match job:
-		"mortar":
-			# Raised, scalloped blast screen behind the dugout.
-			for i in range(6 if q else 4):
-				var v:=Vector3(cos(-2.99+i*.412),0,sin(-2.99+i*.412))
-				var mid:=v*.617
-				var h:=.518 if improved and q else .383
-				b.beam(mid+Y*.109,mid+Y*h,.077,.079,OIL)
-				b.block(mid+Y*h*.65,Vector3(.048,h*.59,.283),.012,PLANK if i%2 else RUST,2.99-i*.412)
-				b.pipe(mid+Y*h,mid+Y*(h+.04),.05,BRASS)
-		"scale":
-			var side:=Vector3(.468,.035,.153)
-			b.beam(side,side+Y*1.34,.085,.085,OIL)
-			var tip:=side+Vector3(-.276,1.49,.165)
-			b.beam(side+Y*1.31,tip,.108,.093,BRASS)
-			b.pipe(tip,tip-Y*.389,.019,BOOT)
-			b.pipe(tip-Y*.39,tip-Y*.56,.127,RUST,8,.061)
-			if improved and q:
-				b.beam(tip,tip+X*.69,.077,.103,OIL)
-				for n in 5:b.block(tip+X*(.031+n*.139),Vector3(.062,.125,.112),.008,HELMET)
-		"bell":
-			var brace:=Vector3(.098,1.25,.259)
-			b.beam(brace-Y*1.213,brace+Y*.883,.073,.074,OIL)
-			for i in range(2 if q or not improved else 4):
-				var foot:=brace+Y*(i*.236)
-				var direction:=Vector3(1. if i%2 else -1.,.164,.383)
-				b.pipe(foot,foot+direction*(.94 if q else .796),.044,RUST,12,.177)
-				b.pipe(foot+direction*(.94 if q else .796),foot+direction*(.952 if q else .808),.145,BOOT,12)
-		"capstan","decant":
-			# Offset fairlead or a twin-hose take-off.
-			var point:=Vector3(.518,.131,-.245)
-			var count:=2 if improved and q else 1
-			for i in count:
-				var line:=point-Z*.203*i
-				b.beam(line,line+Y*.896,.083,.074,OIL)
-				var top:=line+Y*.769
-				b.pipe(top-Z*.09,top+Z*.09,.226,BRASS,18)
-				b.pipe(top-Z*.107,top+Z*.107,.166,OIL,16)
-				b.pipe(top-Z*.142,top+Z*.142,.082,RUST,12)
-				b.pipe(top+Y*.212,top+Y*.119-X*.503,.021,BOOT)
-			if improved and not q:
-				b.beam(point+Y*.84,point+Y*1.309-X*.744,.091,.096,BRASS)
-				b.pipe(point+Y*1.309-X*.744,point+Y*.853-X*.744,.017,OIL)
-		"condenser":
-			# Vertical coiled return on Q, banks of low louvers on E.
-			var p:=Vector3(.652,.039,.37)
-			if improved and not q:
-				for n in 9:b.block(p+Y*(.191+n*.112),Vector3(.491,.044,.829),.012,SEAM)
-				for side in [-1.,1.]:b.pipe(p+Z*side*.321,p+Z*side*.321+Y*1.24,.05,RUST)
-			else:
-				var height:=2.391 if improved else 1.312
-				b.pipe(p,p+Y*height,.166,OIL,14)
-				for i in range(4,17 if improved else 9):b.pipe(p+Y*.133*i,p+Y*(.133*i+.05),.187,BRASS,14)
-				b.pipe(p+Y*height,p+Y*height-X*.419,.098,SEAM)

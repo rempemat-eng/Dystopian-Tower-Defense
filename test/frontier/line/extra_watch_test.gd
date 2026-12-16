@@ -103,7 +103,16 @@ func issue():
 			var count:=0
 			for mesh in crew.find_children("*","MeshInstance3D",true,false):
 				if str(mesh.name).begins_with("Jacket"):count+=1
-			var expected:=1
+			var auto:bool=job in ["repeater","flak","scale","condenser","block","comb"]
+			var expected:=0 if auto else 1
+			if auto:
+				var device=crew.get_node("Watch")
+				var start:Vector3=device.trigger.rotation
+				device.work({"cooldown":.5,"rate":1.},.77)
+				verify(device.trigger.rotation!=start,job+" active mechanism")
+				var stop:Vector3=device.trigger.rotation
+				device.work({"cooldown":.5,"rate":1.},.77)
+				verify(device.trigger.rotation==stop,job+" paused mechanism")
 			if job=="nest":expected=2+revision[0] if revision[1]==0 else 3
 			verify(count==expected,job+" staffed on "+str(revision))
 			crew.free()

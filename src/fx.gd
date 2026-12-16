@@ -1285,7 +1285,10 @@ func _shot(fx: Dictionary, p: Vector2, t: float) -> void:
 				var intensity:=a*(1.-t/.47)
 				draw_line(p,q,Color(STEAM,.53*intensity),1.,true)
 				_streak(q-dir*21.,q,1.3,Color(LIGHT,intensity))
-				if not jumping:_glint(p,9*width,GOLD,intensity)
+				if not jumping:
+					var flank:=dir.orthogonal()*width
+					draw_colored_polygon(PackedVector2Array([p,p+dir*5.+flank*4.,p+dir*21.*width,p+dir*5.-flank*4.]),Color(GOLD,intensity))
+					_glint(p+dir*4.,12*width,LIGHT,intensity)
 			_sparks(q,dir,t,BRASS,4,18)
 		"pitch": _burner(fx,p,heading,t,a,width)
 		"standpipe": _water_jet(p,q,t,a,width,extra)

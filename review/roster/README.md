@@ -15,3 +15,33 @@ godot -s test/frontier/line/roster_proof.gd -- "$PWD/review/roster"
 [Before and after for all 30 vehicles](Fleet-change.png) uses the original West and East sheets at [1cba820](https://github.com/rempemat-eng/Dystopian-Tower-Defense/tree/1cba820/review/roster) on the left. Both columns use the same light. The changes are visual. Board plates, mesh and watch positions follow the sprung bodies. The collector carries a lookout, the Breaker leads with a low rail wedge and the Road boss keeps its black bodywork. Only stack tips have a moving heat trace.
 
 [Original 19 crews before and after staffing](Watch.png) · [Two additional watches](../branch/)
+
+## Who stays on watch
+
+Six posts run unattended once the Union has set them up. Their moving hardware uses the shift clock and pauses with traffic. Fifteen need hands, including the two new watches. The same assembly feeds the field guide, training and road. In [the paired sheet](Watch.png) the left sample omits the watch fittings and the right uses the current assembly. [Previous staffed sheet](https://github.com/rempemat-eng/Dystopian-Tower-Defense/blob/54c02e8/review/roster/Crews.png).
+
+|Post|Decision and visible reason|
+|---|---|
+|Ratchet|Automatic. A salvaged traverse head follows one cab. A hooded feed box and scanning eye replace the chair.|
+|Road comb|Automatic. The axle trips the striped rocker. The reel draws in the strip.|
+|Stovepipe|Loader. Ear cups, a round in the glove and a low worked screen identify the pit. The loader ducks and comes back up.|
+|Tow hook|Winch hand. A harnessed fitter chooses between a tow and a wreck and works the crank.|
+|Pitch pot|Pourer. Leather bib, shield and gauntlets protect the operator leaning into the sweep.|
+|Cloudburst|Automatic. A pair of swinging listening cups follows the flight line.|
+|Long sight|Marksman. A pale field shirt and scarf show beneath the awning. The prone watch settles behind the supported sight after the flash.|
+|Bottle rack|Loader. The rail hand lifts a fresh bottle between volleys. Ear defenders stay on.|
+|Night watch|Lamp hand. A seated watcher in oilskins turns with the lamp and calls the target.|
+|Standpipe|Valve hand. A braced operator checks the sweep and returns the wheel.|
+|Line gang|Rope fitter. A harness and gauntlets suit the exposed winch deck.|
+|Stop block|Automatic. A counterweighted flag rocks when the axle trips the brake.|
+|Stand scale|Weigh hand. The fitter watches the sight tube and draws off the extra load.|
+|Shift bell|Porter. The worker pulls the line to call a particular partner through the blinds.|
+|Rag picker|Sorter. A visor and gloves protect the attendant feeding the stripping rolls.|
+|Checkweigher|Automatic. A load trips the balance beam. The jaw and poise above the dial make the weighing cycle visible.|
+|Mooring post|Dock hand. A harnessed worker takes up slack on the falls under the sheer legs.|
+|Condenser|Automatic. The steam cycle drives an exposed extraction fan behind a guard.|
+|Gritter|Road hand. A winter coat and high collar suit the operator working the hopper gate.|
+|Blade crew|Saw operator. A shielded fitter rides the turntable and pulls back as the boom drops.|
+|Gun nest|Three independent seats. Each hand turns and recovers separately. The gallery adds one staffed seat per refit.|
+
+At Play the silhouette and movement do most of the work. Ear cups, straps and the small tools need close zoom. Long sight still loses part of the body under the shade at Overhead.

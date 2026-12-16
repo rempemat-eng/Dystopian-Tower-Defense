@@ -68,6 +68,7 @@ func _saw(b,side:int):
 	Hands.piece(pivot,bed,"Turntable")
 	var hand:=Hands.new()
 	pivot.add_child(hand)
+	hand.task="blade"
 	hand.person(hand,Vector3(-.145,.073,.379))
 	people.append(hand)
 	jib=_new(pivot,Y*.58)
@@ -157,6 +158,7 @@ func _gallery(b,side:int):
 		heads.append(stand)
 		var hand:=Hands.new()
 		stand.add_child(hand)
+		hand.task="nest"
 		hand.person(hand,-X*.076)
 		people.append(hand)
 		var stool:=Batch.new()
