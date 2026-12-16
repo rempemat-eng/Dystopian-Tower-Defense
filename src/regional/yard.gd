@@ -457,7 +457,7 @@ func key(code:int):
 			_cancel()
 			if challenge:say("Dry shift    /    No Spillway")
 			elif g.phase!="wave":say("Open the Spillway during a wave")
-			elif g.water<=g.spill_cost():say("Keep the last "+unit()+" in the tank")
+			elif g.water<=g.spill_cost():say("Keep the last "+unit()+" in the depot")
 			elif g.charged:chosen="spill"
 			else:say("Spillway resets next wave")
 		KEY_S:
@@ -477,10 +477,10 @@ func key(code:int):
 				paint("sell",post)
 				_cancel()
 
-		KEY_Q,KEY_E:
+		KEY_Q,KEY_E,KEY_U,KEY_I:
 			var t:=g.tower_at(selected)
 			if t:
-				if g.upgrade(selected,int(code==KEY_E) if t.level==1 else t.branch):
+				if g.upgrade(selected,int(code in [KEY_E,KEY_I]) if t.level==1 else t.branch):
 					paint("upgrade",t)
 				else:say("Check scrap and crew level")
 		KEY_TAB:
@@ -505,7 +505,7 @@ func wreck_at(point:Vector2)->Dictionary:
 	return best
 
 func spill_refusal(point:Vector2)->String:
-	if g.water<=g.spill_cost():return "Keep the last "+unit()+" in reserve"
+	if g.water<=g.spill_cost():return "Keep the last "+unit()+" in the depot"
 	if not g.map.spill_site(point):return "Choose a road or drain"
 	return ""
 
@@ -663,7 +663,7 @@ func draw_hud():
 					"K   Return to full duty" if relief else ("K   Second call   /   4 waves" if all_room else "K  Second call"),Jade,relief)
 			if challenge:road_text="Dry shift. No Spillway for all ten waves. Guard the "+unit()+" supply."
 			elif extra_time:road_text="Overtime. Hold out as long as you can. Pause between waves to stand down."
-			message="Hold the "+unit()+" for %d waves. Each arrival takes some. At zero you lose."%g.waves.size()
+			message="Defend the depot for %d waves. Raiders take %s. At zero you lose."%[g.waves.size(),unit()]
 		elif g.yard_ready():button(Rect2(264,53,193,33),KEY_V,"V   Take loose scrap",Ochre)
 		if g.wave>=Game.REPAIR_WAVE and g.repairs<g.repair_limit():
 			button(Rect2(1063,53,202,33),KEY_J,"J   +1 %s    −%d"%[unit(),g.repair_cost()],Jade)
@@ -713,7 +713,7 @@ func panel():
 			label(178,y,name_,20,Ochre,160)
 			label(355,y,pages[name_],19,Paper,743)
 			y+=pitch
-		label(178,520,"Stars     /     Hold the tank     ·     Keep %d %s     ·     %s"%[g.map.star_water,unit(),g.map.objective.to_lower()],20,Jade)
+		label(178,520,"Stars     /     Hold the depot     ·     Keep %d %s     ·     %s"%[g.map.star_water,unit(),g.map.objective.to_lower()],20,Jade)
 		var spill_hint:="Dry shift    No Spillway" if challenge else "W    Spill on a road once per wave"
 		var repairs:="" if back or relief else "       J    Buy "+unit()+" from wave 7"
 		label(178,559,spill_hint+"       V    Collect between waves"+repairs+"       Tab    Change target",19,Paper,919)

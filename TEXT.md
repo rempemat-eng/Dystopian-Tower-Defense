@@ -16,4 +16,10 @@ Write for someone looking between the road and the desk. Name the action, its co
 
 A physical plate identifies the plant up close. It never carries a price, countdown, hit area or moving receipt. Attach decisions to a projected point with a fine leader, a square steel frame and a short colour bar. Use chalk for names, blue-green for available ground, amber for approaching change and red lead for loss or refusal. Pair colour with words, numbers or a cross. Stock colours identify the contents of a store, not its condition.
 
-Check all three UI scales and the longest local names. Include a disabled action, a warning, a two-digit timer, an empty store and a continued shift. Check button bounds, clipped glyphs and overlap before compressing type. Shorten the copy first. Use `test/ledger_proof.gd` for the campaign, `test/tide_signs_test.gd` for bank timings and `test/frontier/copy_test.gd` plus `test/frontier/line/route_test.gd` for the linked trial.
+Check all three UI scales and the longest local names. Include a disabled action, a warning, a two-digit timer, an empty store and a continued shift. Check button bounds, clipped glyphs and overlap before compressing type. Shorten the copy first. Use `test/ledger_proof.gd` for the campaign, `test/tide_signs_test.gd` for bank timings and `test/frontier/copy_test.gd` plus `test/frontier/line/route_test.gd` for the Regional Line.
+
+## Depot and controls
+
+Use **depot** for the destination on all eight stops. Name the contents in the same sentence when teaching the goal. The HUD counts water, diesel or heating oil. A reservoir is a landscape feature. A berth is a place at the quay. Neither replaces the depot in instructions or receipts.
+
+Use **Auto scrap** for collection after three clear seconds. With loose scrap between waves, V takes it immediately and leaves the setting alone. Keep the scrap nut beside every price. Use red for a shortfall and state the missing amount on refusal. Q and E are the two refit paths. Legacy U and I remain aliases.

@@ -182,8 +182,8 @@ func _index():
 	_equipment("Spillway","Spillway","All stops","B","Once a wave",cost,"4 m   /   5 s",
 		"Click the road to slow traffic by 70% and break a tow, repair or ram. At the bridge only the lane below gets wet.",
 		"Blue grates extend the pool to 5.5 m for 10 s. Keep one "+unit+" in reserve. Costs assume stock fittings.")
-	_equipment("CREW","Road crew","All stops","V","Take or toggle","No cost","3 clear seconds",
-		"V takes loose wrecks between waves. Otherwise V toggles the crew. Hand collection challenges disable both.",
+	_equipment("CREW","Auto scrap","All stops","V","Take or toggle","No cost","3 clear seconds",
+		"V takes loose wrecks between waves. Otherwise V toggles automatic collection. Hand collection challenges disable both.",
 		"Pickers, flatbeds and heavies within 5 m behind stop the clock. In chalk, crews stay inside the fan arc.")
 	_equipment("REPAIR","Depot repair","All stops","J","From wave 7","3 in stock","+"+cost,
 		"Patch a damaged tank before or during a wave. The depot cannot hold more than its starting supply.",
@@ -350,7 +350,7 @@ func _draw():
 func _basics():
 	# The general rules stay available even on a brand new profile.
 	var notes=[
-		["HOLD THE DIESEL BERTH","Each raider takes diesel. Keep one drum through wave ten. The Spillway and Standpipe use diesel to pump seawater."] if _reserve=="fuel" else ["HOLD MAIN 06","Raiders take water at the depot. Stop them for ten waves. Lose the last water and the pumps stop."],
+		["HOLD THE DIESEL DEPOT","Each raider takes diesel. Keep one drum through wave ten. The Spillway and Standpipe use diesel to pump seawater."] if _reserve=="fuel" else ["HOLD MAIN 06","Raiders take water at the depot. Stop them for ten waves. Lose the last water and the pumps stop."],
 		["STAFF THE ROAD","Choose crews before departure. Build during a wave or take your time between convoys. Inspect a tower to pick its refit."],
 		["READ THE QUEUE","Brake lights mean traffic is stacking up. After %d seconds lost, a hot engine resists further slows. Follow an edge call to find a threat."%Game.DELAY_LIMIT],
 		["SALVAGE","Click a loose wreck for scrap. Passing light traffic raises its value to %d. A heavy or the next wave clears it."%Game.WRECK_CAP],
@@ -365,7 +365,7 @@ func _basics():
 	_txt(721,229,"CONTROLS",21,IVORY)
 	var keys=[
 		["1–6","Choose a crew from the dock"],["SPACE","Start the next convoy"],["T","Cycle target priority"],
-		["U / I","Choose a refit"],["F","Toggle speed"],["M","Toggle sound"],
+		["Q / E","Choose a refit"],["F","Toggle speed"],["M","Toggle sound"],
 		["P","Pause or resume"],["H","Open quick help"],["ESC","Cancel or go back"],
 		["PAN","Arrows, middle drag or two-finger scroll"],
 		["ZOOM","Wheel, pinch, + − or click %"],["HOME / 0","Return to the whole map"]]

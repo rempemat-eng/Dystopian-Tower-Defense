@@ -535,8 +535,8 @@ func _crew():
 		else:
 			_key("sweep",r,IRON,game.sweep)
 			keycap(x+8,y+5,"V")
-			label(x+37,y+21,"CREW",16,STAMP if game.sweep else PAPER,-1,heavy)
-			label(x+84,y+21,"ON" if game.sweep else "OFF",15,STAMP if game.sweep else SUB,37,heavy)
+			var auto_text:="AUTO SCRAP ON" if game.sweep else "AUTO SCRAP OFF"
+			label(x+31,y+20,auto_text,fit_size(auto_text,heavy,15,94),STAMP if game.sweep else PAPER,94,heavy)
 	x+=135
 	if game.fan or game.map.equipment.has("tool"):
 		var state:String
@@ -792,7 +792,7 @@ func _stock()->String:
 
 static func entry_goal(live:Game)->String:
 	if live.reserve_id=="fuel":
-		return "%d waves. Raiders steal diesel at the berth. At zero you lose."%live.waves.size()
+		return "%d waves. Raiders take diesel at the depot. At zero you lose."%live.waves.size()
 	if live.overtime:return "Protect the depot. Stand down between waves before the water runs out."
 	return "%d waves. Each raider at the depot takes water. At zero you lose."%live.waves.size()
 
@@ -1118,10 +1118,9 @@ func card_layout(count:int)->Vector3i:
 	return Vector3i(158,49,17) if _large() else Vector3i(184,63,18)
 
 # A slash across an empty nut also flags unaffordable orders in greyscale.
-func _cost_mark(x,y,paint:Color,available:bool,active:=false):
+func _cost_mark(x,y,paint:Color,active:=false):
 	nut(x,y,7,paint)
-	if not available:draw_line(Vector2(x-6,y+6),Vector2(x+6,y-6),paint,2,true)
-	elif active:draw_circle(Vector2(x,y),3,GOLD,true,-1.,true)
+	if active:draw_circle(Vector2(x,y),3,GOLD,true,-1.,true)
 
 func card_type_size(text:String,layout:Vector3i)->int:
 	var room:=layout.x-mini(layout.y,55)-(10 if layout.x<=158 else 42)
@@ -1145,7 +1144,7 @@ func _build_card(i:int,key:String,layout:Vector3i):
 	var at:=x+span+6
 	label(at,y+22,t.name.to_upper(),card_type_size(t.name,layout),text,-1,heavy)
 	var paint:=STAMP if active else (GOLD if available else ORANGE)
-	_cost_mark(at+6,y+39,paint,available,active)
+	_cost_mark(at+6,y+39,paint,active)
 	label(at+15,y+45,str(t.cost),18,paint,-1,heavy)
 	var sep:=at+(43 if pitch<150 else 50)
 	box(sep,y+32,1,12,MARGIN if active else EDGE)
@@ -1350,13 +1349,13 @@ func workshop(t:Dictionary):
 			_enamel(box_rect,BASE)
 		var size:=43 if wide and t.level==1 else 65
 		portrait(index,x,683-size/2,size,branch,mini(3,t.level+1))
-		var choice:String="[%s]  "%("I" if i else "U")+path.name.to_upper()
+		var choice:String="[%s]  "%("E" if i else "Q")+path.name.to_upper()
 		if t.level>1:
 			choice=("[U]  " if t.level==2 else "MAX    /    ")+path.cap_name.to_upper()+"    /    "+path.name.to_upper()
 		label(x+size,671,choice,17,PAPER,-1,heavy)
 		if t.level<3:
 			var paint:=GOLD if available else ORANGE
-			_cost_mark(x+w-46,665,paint,available)
+			_cost_mark(x+w-46,665,paint)
 			label(x+w-34,671,str(t.upgrade_cost),17,paint,-1,heavy)
 		var detail:=refit_note(t,branch)
 		label(x+size,690,detail,fit_size(detail,book,15,w-size-5),PAPER,-1,book)
@@ -1507,7 +1506,7 @@ func hint():
 	elif key=="sweep":
 		msg="V   /   Auto-collect after 3 clear seconds. Click sooner if a Picker or heavy is within 5 m behind."
 		if game.fan:
-			msg="V   /   Crew needs 3 clear seconds. While chalk hangs in the yard, the crew works only inside the fan arc."
+			msg="V   /   Auto-collect needs 3 clear seconds. While chalk hangs in the yard, the crew works only inside the fan arc."
 		elif game.map.equipment.has("piled"):
 			msg="V   /   Auto-collect after 3 clear seconds. Pickers, flatbeds or heavies within 5 m behind reset the timer."
 	elif key=="van_pause":
@@ -1703,7 +1702,7 @@ const ROAD_NOTES:={
 
 func field_notes() -> Array:
 	var pads:bool=game.map.equipment.has("piled")
-	var binding:="G aims wind to clear dust and stop Runner sprints." if game.fan else "U or I picks a branch. R toggles the Tow reel."
+	var binding:="G aims wind to clear dust and stop Runner sprints." if game.fan else "Q or E picks a branch. R toggles the Tow reel."
 	if game.map.equipment.has("tool"):
 		var tool:Dictionary=game.map.equipment.tool
 		binding="%s    /    %s"%[tool.key,tool.get("guide",tool.label)]
@@ -1711,7 +1710,7 @@ func field_notes() -> Array:
 		"manual":binding="Collect %d by hand. Crew and reels are off."%game.map.equipment.quota
 		"fixed":binding="The fan stays fixed through all ten waves."
 		"dry":binding="No pump. Cover the flooded banks."
-	var brief:=["PROTECT THE DIESEL BERTH" if game.reserve_id=="fuel" else "PROTECT THE DEPOT","Hold %d waves. Kills, marks and salvage earn scrap."%game.waves.size(),
+	var brief:=["PROTECT THE DIESEL DEPOT" if game.reserve_id=="fuel" else "PROTECT THE DEPOT","Hold %d waves. Kills, marks and salvage earn scrap."%game.waves.size(),
 		"Waves 1–%d pay %d each. Keep %s above zero."%[game.waves.size()-1,Game.CLEAR_BONUS,_unit()],
 		ROAD_NOTES[game.map.id]]
 	if Dry.active(game):
@@ -2100,7 +2099,7 @@ func _earnings():
 	label(913,444,str(game.scrap),21,GOLD,94,heavy)
 
 func _rating(won:bool):
-	var goals:=["HOLD THE BERTH" if game.reserve_id=="fuel" else "HOLD THE DEPOT","KEEP %d "%game.map.star_water+_stock(),game.map.objective]
+	var goals:=["HOLD THE DEPOT","KEEP %d "%game.map.star_water+_stock(),game.map.objective]
 	var earned:=[won,won and game.water>=game.map.star_water,won and game.challenge_met()]
 	for i in 3:
 		var x:=240+i*269

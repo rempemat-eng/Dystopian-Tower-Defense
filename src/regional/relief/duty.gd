@@ -6,7 +6,7 @@ const LEGEND:={
 	"canal":["decant","rack","Bleed 7 carts",357],
 	"mill":["decant","comb","Bleed 7 carts",459],
 	"dock":["capstan","watch","Moor 7 vans",469],
-	"thaw":["grit","comb","Grit 7 sleds",426]}
+	"thaw":["grit","comb","Stop 7 Ice runners",426]}
 const NEW:={
 	# Body 1.52 m. Keep 14 cm of turning space at either end for
 	# the slings where a close queue comes around a tight return.
@@ -53,7 +53,7 @@ const LESSONS:={
 		"Twin bitts holds a moored van on the lift. Keep your manual brake for the workshop.",
 		"Brake the Floating workshop mid-descent. Keep a damage crew beyond the merge."],
 	"thaw":["Ratchets lose Ice runners in snow spray beyond 4 m. Place a Gritter before the bend.",
-		"Steam speeds up the sleds. Switch the return with F or set a Gritter on the approach.",
+		"Steam speeds up Ice runners. Switch the return with F or set a Gritter on the approach.",
 		"Long sight sees through snow spray. Hot sand clears steam around an Ice runner.",
 		"Save a wash for the boiler. The Gritter only catches Ice runners."]}
 const DESERT:={
@@ -76,8 +76,8 @@ const TERMS:={
 		["Fast drum","Quicker reset. Brake the cart for 2 s.","Twin yoke","Bleed a second Skin cart in reach with one stroke."],
 		["Hide rack","Sell each empty skin for 6 scrap.","Cross feed","Close one tank on a Bowser within 4 m of a cart. Once per Bowser."]],
 	"grit":["Gritter",79,62,88,5.54,.72,5,"Stop an Ice runner’s spray and sprint. Ignores vans.",
-		["Feed screw","Faster. Brake and clear a sled for 3 s.","Split chute","Brake traffic up to 4 m behind the sled for 1.5 s."],
-		["Scrap runners","Sell each sled’s blades for 5 scrap.","Hot sand","Also clear steam on cabs within 3 m of the sled for 2 s."]],
+		["Feed screw","Faster. Brake an Ice runner and clear spray for 3 s.","Split chute","Brake traffic up to 4 m behind the Ice runner for 1.5 s."],
+		["Scrap runners","Sell each Ice runner’s skis for 5 scrap.","Hot sand","Also clear steam on cabs within 3 m of the rider for 2 s."]],
 	"capstan":["Mooring post",87,58,91,5.32,.52,7,"Fold down a Pontoon van’s shields. Ignores sling loads and the workshop.",
 		["Snub line","Rewind faster. Hold for 2.6 s.","Twin bitts","Hold a moored van on the lift for 1.6 s. A longer brake takes priority."],
 		["Float salvage","Each set of floats pays 7 scrap.","Barrel sling","Take one drum off each moored van. It now takes 2 diesel."]]}

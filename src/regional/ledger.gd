@@ -8,7 +8,7 @@ var last_hover:={}
 const KEYS:={"speed":KEY_X,"sound":KEY_M,"help":KEY_H,"pause":KEY_P,
 	"spill":KEY_W,"launch":KEY_SPACE,"ledger":KEY_L,"priority":KEY_TAB,
 	"upgrade":KEY_Q,"alternate":KEY_E,"reel":KEY_R,"surge":KEY_S,"sell":KEY_DELETE,"close":KEY_ESCAPE}
-const SIGNS:={"ROAD BOSS":"CHIEF","LAST DRAW":"DRAW","SKIN CART":"SKIN","ICE RUNNER":"SLED","PONTOON VAN":"RAFT","TOLL":"DREDGE","CHAIN TRACTOR":"CHAIN","LOCK DREDGER":"DREDGE","COVERED DRAY":"DRAY",
+const SIGNS:={"ROAD BOSS":"CHIEF","LAST DRAW":"DRAW","SKIN CART":"SKIN","ICE RUNNER":"ICE RUN.","PONTOON VAN":"RAFT","TOLL":"DREDGE","CHAIN TRACTOR":"CHAIN","LOCK DREDGER":"DREDGE","COVERED DRAY":"DRAY",
 	"BREAKDOWN VAN":"REPAIR","FELT PRESS":"PRESS","PINCH CAB":"PINCH","FELT CARRIER":"FELT",
 	"SERVICE VAN":"SERVICE","TRAVELLING BOILER":"BOILER","SLING CARRIER":"SLING","FLOATING WORKSHOP":"SHOP"}
 const TRADES:={"decant":"Bleed","grit":"Grit","capstan":"Moor","gang":"Cut","bell":"Relay","sorter":"Peel","block":"Brake","condenser":"Cool","scale":"Weigh"}
@@ -187,7 +187,7 @@ func _build_card(i:int,key:String,layout:Vector3i):
 	var title_text:String=spec.name.to_upper()
 	label(left,678,title_text,fit_size(title_text,heavy,16,x+layout.x-left-7),STAMP if active else CHALK,-1,heavy)
 	var ink:=STAMP if active else GOLD if stocked else ORANGE
-	_cost_mark(left+6,695,ink,stocked,active)
+	_cost_mark(left+6,695,ink,active)
 	label(left+15,701,str(spec.cost),18,ink,-1,heavy)
 	var sep:=left+(43 if layout.x<150 else 48)
 	box(sep,688,1,12,EDGE)
@@ -234,7 +234,7 @@ func workshop(t:Dictionary):
 			_key("alternate" if side else "upgrade",r,IRON if game.scrap>=t.upgrade_cost else BASE)
 			keycap(x+8,662,"E" if side else "Q")
 			var ink:=GOLD if t.upgrade_cost<=game.scrap else ORANGE
-			_cost_mark(x+w-46,671,ink,t.upgrade_cost<=game.scrap)
+			_cost_mark(x+w-46,671,ink)
 			label(x+w-35,677,str(t.upgrade_cost),16,ink,-1,heavy)
 		else:
 			_enamel(r,BASE,4)

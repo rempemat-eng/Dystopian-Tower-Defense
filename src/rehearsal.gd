@@ -13,7 +13,7 @@ class RehearsalPanel extends "res://src/hud.gd":
 		label(331,483,"Your records, supplies and settings are safe.",18,SUB,618)
 
 	func outcome():
-		_fascia(Rect2(329,188,622,334),"RESERVOIR EMPTY","TRAINING")
+		_fascia(Rect2(329,188,622,334),"WATER DEPOT EMPTY","TRAINING")
 		label(331,318,"Every arrival took water. Hold the crossing next time.",21,CHALK,618)
 		button("restart",411,368,226,"TRY AGAIN",true)
 		button("skip_training",643,368,226,"EXIT TRAINING")

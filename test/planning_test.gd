@@ -73,7 +73,7 @@ func inspect(ui,g):
 func _initialize():
 	var ui:=HUD.new()
 	ui.app={"tutor":Lesson.new()}
-	check("RESERVOIR" in Lesson.OBJECTIVE and Lesson.HEAD.get_string_size(Lesson.OBJECTIVE,HORIZONTAL_ALIGNMENT_LEFT,-1,22).x<=393,"First shift names the reservoir within the card")
+	check("WATER DEPOT" in Lesson.OBJECTIVE and Lesson.HEAD.get_string_size(Lesson.OBJECTIVE,HORIZONTAL_ALIGNMENT_LEFT,-1,22).x<=393,"First shift names the water depot within the card")
 	check(Lesson.BODY.get_string_size(Lesson.LAUNCH,HORIZONTAL_ALIGNMENT_LEFT,-1,19).x<=398,"First launch key and button fit")
 	for stop in Game.Map.MAPS.size():
 		verify_gate(ui,Game.new(stop,1))

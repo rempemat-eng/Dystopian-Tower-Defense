@@ -815,7 +815,7 @@ func action(key:String):
 		"sweep":
 			if game.toggle_sweep():
 				checkpoint()
-				note("Crew collects after 3 clear seconds    /    Click contested wrecks" if game.sweep else "Crew stood down    /    Hold wrecks for traffic")
+				note("Auto-collect on after 3 clear seconds    /    Click contested wrecks" if game.sweep else "Auto-collect off    /    Wrecks slow traffic")
 		"surge":
 			if game.tower_at(selected).get("type","")!="standpipe":return
 			if game.use_surge(selected):note("Surge    /    1 "+Reserve.unit(game.reserve_id)+" used","spill")
@@ -989,8 +989,8 @@ func _input(event):
 			KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6:
 				var index:=int(event.keycode-KEY_1)
 				if index<game.tower_types().size():action(game.tower_types()[index])
-			KEY_U: action("upgrade")
-			KEY_I: action("alternate")
+			KEY_Q, KEY_U: action("upgrade")
+			KEY_E, KEY_I: action("alternate")
 			KEY_G: action("aim")
 			KEY_B: action("spill")
 			KEY_V:
