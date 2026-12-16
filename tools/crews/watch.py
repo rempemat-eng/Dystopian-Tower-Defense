@@ -204,10 +204,12 @@ def _links(y,z):
     for j in range(13):
         t=j/12
         pts.append(Vector((-.223-.389*t,y-.194*sin(t*pi),z-.228*sin(pi*t)-t*.247)))
-    wire(pts,.039,'tar')
+    ribbon=wire(pts,.039,'tar')
+    ribbon.data.resolution_u=2
+    ribbon.data.bevel_resolution=0
     for i,p in enumerate(pts):
         a=(pts[min(i+1,12)]-pts[max(i-1,0)]).normalized().cross(_Y)
-        beam(p-a*.074,p+a*.084,.044,.048,'brass' if i%4 else 'copper',.008)
+        beam(p-a*.074,p+a*.084,.044,.048,'brass' if i%4 else 'copper',.003)
     box((-.691,y+.027,z-.374),(.308,.246,.332),'green',.027)
     box((-.691,y+.027,z-.207),(.336,.277,.052),'steel')
     box((-.699,y-.116,z-.285),(.062,.022,.105),'iron')
@@ -225,21 +227,29 @@ def _rat_head(k):
         beam((-.221,s*.168,.146),(-.048,s*.181,.681),.057,.08,'rust')
     z=.926 if big else .952
     box((-.091,0,z),(.963,.364,.281),'iron',.043)
-    box((-.137,0,z+.144),(.821,.351,.094),'red',.018)
+    box((-.137,0,z+.144),(.821,.351,.094),'steel',.018)
     box((-.174,0,z+.211),(.488,.178,.052),'steel',.012)
     box((-.09,0,z+.24),(.133,.152,.027),'cream',.003)
     for s in [-1,1]:
         y=.189*s
         profile=[(-.473,z-.093),(-.227,z-.174),(.257,z-.154),(.374,z+.078),(.27,z+.144),(-.355,z+.147)]
-        _plate(profile,y,.041,'oxide' if s==1 else 'red')
+        _plate(profile,y,.041,'steel' if s==1 else 'iron')
         for x in [-.352,.244]:
             cyl((x,y,z+.039),(x,y+s*.04,z+.039),.029,'edge',6)
-    _fleck(-.076,-.211,z,.632,.241,'iron')
+    _fleck(-.076,-.211,z,.632,.241,'rust')
+    for i in [-1,1]:
+        cyl((-.16,.2*i,z+.035),(-.16,.287*i,z+.035),.031,'iron',8)
+        cyl((-.201,.287*i,z+.035),(-.083,.287*i,z+.035),.037,'wood',9)
+        box((.103,.216*i,z+.086),(.291,.028,.056),'oxide')
+        for j in range(3):
+            cyl((.009+j*.09,.223*i,z+.086),(.009+j*.09,.241*i,z+.086),.014,'edge',6)
+    box((-.077,0,z-.207),(.266,.154,.11),'steel',.016)
+    box((-.077,0,z-.263),(.202,.119,.014),'tar',.002)
     for t in [-.131,-.041,.049]:
         box((t,-.215,z+.02),(.033,.012,.148),'cream',.002,(0,.361,0))
     if big:
         cyl((.174,0,z),(.541,0,z),.224,'iron',12)
-        cyl((.231,0,z),(.477,0,z),.231,'red',12)
+        cyl((.231,0,z),(.477,0,z),.231,'steel',12)
         drum_start=len(bpy.context.scene.collection.objects)
         for i in range(5):
             a=i*tau/5+.27
@@ -247,18 +257,27 @@ def _rat_head(k):
             cyl(Vector((.454,0,z))+off,Vector((1.622,0,z))+off,.047,'steel',12)
             cyl(Vector((1.549,0,z))+off,Vector((1.637,0,z))+off,.053,'iron',12)
             cyl(Vector((1.634,0,z))+off,Vector((1.641,0,z))+off,.035,'tar',12,.001)
-        for x,c in [(.597,'iron'),(.92,'red'),(1.411,'iron')]:
+        for x,c in [(.597,'iron'),(.92,'steel'),(1.411,'iron')]:
             cyl((x,0,z),(x+.082,0,z),.184,c,16)
             ring((x+.074,0,z),_X,.182,.012,'edge')
         for ob in bpy.context.scene.collection.objects[drum_start:]:ob['rotor']=True
-        cyl((-.203,-.263,z),(-.662,-.263,z),.214,'rust')
-        for x in [-.606,-.293]:
-            cyl((x-.028,-.263,z),(x+.031,-.263,z),.224,'steel')
-        wire([(-.51,-.317,z-.084),(-.327,-.483,.523),(-.138,-.359,.299),(.024,-.28,.181)],.028,'tar')
+        # The spare drum was visually competing with the carrier. Give
+        # this edition a narrow battered lock box and crossed seams.
+        box((-.358,-.17,z-.018),(.51,.164,.244),'steel',.017)
+        box((-.358,-.17,z+.098),(.522,.167,.039),'iron',.007)
+        for x in [-.514,-.23]:
+            box((x,-.257,z-.012),(.04,.022,.236),'rust')
+            cyl((x,-.263,z+.011),(x,-.287,z+.011),.026,'edge',6)
     else:
         L=1.401 if k==0 else 1.26
         cyl((.345,0,z),(.643,0,z),.098,'iron')
         cyl((.604,0,z),(L,0,z),.054,'steel')
+        cyl((.641,0,z),(L-.149,0,z),.082,'iron',14)
+        for j in range(5):
+            x=.722+j*(L-.945)*.24
+            for side in [-1,1]:
+                cyl((x,.069*side,z),(x,.085*side,z),.029,'tar',8,.001)
+            cyl((x,0,z+.066),(x,0,z+.084),.027,'tar',10,.001)
         for x,c in [(.413,'oxide'),(.555,'edge'),(.671,'iron')]:
             cyl((x,0,z),(x+.051,0,z),.106 if x<.6 else .071,c)
         cyl((L-.121,0,z),(L+.052,0,z),.079,'iron')

@@ -202,9 +202,9 @@ def _shroud(root,axis,r,span,spotted):
         for t,k in profile:
             rows.append([point(t,j/21,k) for j in range(22)])
         _skin(rows if side<0 else list(reversed(rows)),'char')
-        wire([point(.348,i/12,1.012) for i in range(13)],.019,'iron')
+        wire([point(.348,i/12,1.012) for i in range(13)],.019,'iron').data.resolution_u=2
         for t in [-.236,.131]:
-            wire([point(t,i/12,1.042) for i in range(13)],.018,'steel')
+            wire([point(t,i/12,1.042) for i in range(13)],.018,'steel').data.resolution_u=2
         for j in range(4):
             t=.117-j*.079
             beam(point(t,.571,1.075),point(t-.057,.726,1.075),.052,.021,'ochre')
@@ -222,7 +222,15 @@ def _silhouette(root,dx,mode):
     broad=mode==1
     r=(.096,.092,.081)[mode]
     cyl(c-.307*n,c+.313*n,r*1.34,'iron',20,.021)
-    _shroud(c,n,(.311,.272,.317)[mode],(1.,1.014,1.397)[mode],mode==2)
+    _shroud(c,n,.178,.77,False)
+    chin=c+d*.39-v*.154
+    beam(c+n*.127,chin,.052,.077,'steel')
+    cyl(chin-u*.094,chin+u*.107,.051,'brass',12)
+    ring(chin+u*.124,u,.087,.014,'rust',14)
+    beam(chin+u*.124-v*.085,chin+u*.124+v*.085,.021,.022,'oxide')
+    wire([c-n*.213-v*.094,c-v*.338,chin-v*.07,c+d*.81-v*.108,c+d*.954-v*.079],.027,'rubber')
+    beam(c+d*.86-v*.069,c+d*.995-v*.068,.032,.037,'brass')
+    cyl(c+d*.992-v*.069,c+d*1.018-v*.069,.022,'amber',9)
     a=c+n*.173
     z=c+d
     cyl(a,z,r,'char',26,.009,r*(1.233 if broad else .777))

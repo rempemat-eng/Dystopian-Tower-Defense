@@ -119,22 +119,24 @@ def _desk(x,y,phone):
 
 
 def _locker(a,j,y,z,x,l,coat):
-    # Solid pressed metal numbered inspection covers. No internal geometry.
+    # Board glass above a shallow cradle. The green shoulder and the
+    # broken glint are visible above the rail, even in the Play strip.
     nose=x+l/2
-    a.box((x,y,z),(l,.371,.394),coat,.048)
-    a.box((x,y,z+.193),(l-.092,.186,.03),'teal' if coat=='teal' else 'steel')
-    a.box((nose-.097,y,z),(.122,.389,.417),'iron',.021)
-    a.cyl(nose-.042,nose+.018,y,z,.179,'steel',16)
-    a.cyl(nose+.015,nose+.042,y,z,.157,'tar',24)
-    a.cyl(nose+.039,nose+.053,y,z,.133,'oxide' if j%4 else 'ochre',24)
-    a.text('%02d'%j,(nose+.056,y,z+.006),.155,'white',(pi/2,0,pi/2))
-    a.box((nose+.037,y,z+.154),(.081,.194,.034),'edge')
-    a.box((nose+.054,y,z-.139),(.058,.063,.059),'iron')
-    a.box((nose-.292,y,z+.214),(.116,.252,.015),'cream')
-    a.box((x-.31,y,z+.215),(.128,.218,.019),'iron')
-    a.line([(x-.366,y-.064,z+.216),(x-.354,y-.051,z+.254),
-            (x-.354,y+.051,z+.254),(x-.366,y+.064,z+.216)],.012,'edge')
-
+    a.box((x-.07,y,z-.17),(l-.17,.298,.049),'iron',.008)
+    for side in [-1,1]:
+        a.box((x-.067,y+.15*side,z-.093),(l-.166,.031,.151),coat,.004)
+        a.box((x-.061,y+.15*side,z-.021),(l-.16,.032,.015),'edge',.003)
+    paint='valve' if j%3 else 'green'
+    a.cyl(x-l*.4,nose-.39,y,z,.141,paint,12)
+    a.cyl(nose-.39,nose-.22,y,z,.141,paint,12,.058)
+    a.cyl(nose-.22,nose-.014,y,z,.058,paint,12)
+    a.cyl(nose-.071,nose-.032,y,z,.071,'edge',10)
+    a.cyl(nose-.019,nose+.003,y,z,.046,'ink',10)
+    a.rod((nose,y,z),(nose+.073,y+.027,z+.045),.013,'twine' if j%2 else 'cloth')
+    a.rod((x-.353,y-.085,z+.115),(nose-.393,y-.085,z+.115),.008,'silver')
+    for t in [-.51,.27]:
+        a.box((x+t,y,z+.172),(.057,.325,.036),'iron',.003)
+        for side in [-1,1]:a.box((x+t,y+side*.152,z+.076),(.057,.032,.174),'rust',.002)
 
 def _bottle_bank(k,a):
     banks=[(5,.0,.0,1.887)] if k==0 else [(5,.0,.0,2.118),(4,.487,-.265,2.056)]
@@ -182,7 +184,10 @@ def _long_pair(a):
             a.box((x,y,.017),(.082,.402,.391),'iron' if x<0 else 'cream',.029)
         a.box((1.302,y,.009),(.171,.334,.301),'ochre',.046)
         a.box((1.389,y,.007),(.02,.261,.213),'ink')
-        a.text('0%d'%(1 if s<0 else 2),(1.401,y,.009),.157,'white',(pi/2,0,pi/2))
+        a.cyl(1.4,1.56,y,.009,.128,'valve',16,.061)
+        a.cyl(1.56,1.68,y,.009,.061,'green',14)
+        a.cyl(1.632,1.667,y,.009,.073,'silver',12)
+        a.rod((1.68,y,.009),(1.747,y+.02,.06),.014,'twine')
         a.text('B - 05',(-.282,y,.216),.189,'white',(0,0,0))
         for j in range(6):
             a.box((-.917+j*.124,y,.218),(.042,.189,.019),'iron')

@@ -106,6 +106,6 @@ static func training(b,job:String,count:int):
 static func issue(paint:ShaderMaterial,job:String):
 	var c:=tint(job).lerp(Color("997658"),.26)
 	if paint.shader==preload("res://src/traffic_paint.gdshader"):
-		paint.set_shader_parameter("banded",job in ["mortar","flak"])
+		paint.set_shader_parameter("banded",job in ["mortar","flak","repeater"])
 	paint.set_shader_parameter("trade_paint",Vector3(c.r,c.g,c.b))
-	paint.set_shader_parameter("topcoat",job in ["block","grit","sorter","condenser","repeater"])
+	paint.set_shader_parameter("topcoat",job in ["block","grit","sorter","condenser"])

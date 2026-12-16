@@ -57,7 +57,7 @@ def mark_pit(tall=False):
 
 mark_mod(watch,'_rat_head',mark_ra)
 mark_mod(bench,'_form',mark_pit)
-mark_mod(bench,'_profile',lambda:((0,-.211,[.747,1.899,.389][s.k]+.942),-.164))
+mark_mod(bench,'_profile',lambda *args:((0,-.211,[.747,1.899,.389][s.k]+.942),-.164))
 mark_mod(watch,'_cloud',lambda k,h:((0,0,h+.982),-.271 if k!=2 else -.304))
 mark_mod(mains,'_silhouette',lambda p,d,mode:(tuple(p),math.atan2(d[1],d[0])))
 for name in ['_bottle_bank','_long_pair']:
@@ -109,22 +109,17 @@ def additions(t,b):
         else:
             p=Vector((-.536,-.333,.952))
             n=len(root)
-            cyl(p-X*.183,p+X*.276,.294,'red',18)
-            for a in [-.139,.221]:cyl(p+X*a,p+X*(a+.042),.317,'steel',20)
+            cyl(p-X*.183,p+X*.276,.196,'iron',18)
+            for a in [-.139,.221]:cyl(p+X*a,p+X*(a+.042),.201,'steel',20)
             for y in [-1,1]:
-                box((-.551,-.343+y*.196,.983),(.364,.104,.418),'ochre')
+                box((-.551,-.343+y*.177,.953),(.221,.037,.143),'rust')
             for ob in root[n:]:
                 ob['part']='Drum'
             s.shift=True
             works.sheet(.597,-1.078,1.69,.744,.714,'oxide')
     elif t=='sight':
-        if b:
-            beam((-1.512,-.622,1.201),(1.741,-.989,1.201),.141,.121,'teal')
-            for x in [-1.3,1.636]:beam((x,-.82-.13*x,.801),(x,-.82-.13*x,1.201),.103,.117,'iron')
-        else:
-            bench._tripod(.67,.59,.764,1.086,.312,False)
-            bench._glass(.686,.59,1.963,-.49,1.429)
-            works.sheet(1.421,.641,1.156,1.07,.746,'blue',pi/2)
+        # No elevated side furniture in the swivel's swept volume.
+        works.sheet(-.061,-1.268,.612,.91,.241,'oxide' if b else 'blue')
     elif t=='pitch':
         if b:
             mains._wheel((.363,-.549,1.781),-Y,.286,'ochre')
@@ -205,6 +200,7 @@ def build(t,k):
     s.level=[1,2,3,2,3][k]
     s.shift=False
     s.info={'Plinth':((0,0,0),0)}
+    bench.WATCH_TIER=k
     protos[t](s.k)
     if k in [1,3]:additions(t,k==3)
     if t=='repeater' and k in [1,2]:

@@ -52,6 +52,30 @@ def _form(tall=False):
         B=(.664,.36*i,.043)
         beam(B,P(.513),.044,.05,'green')
         box(B,(.138,.11,.061),'iron')
+    # Reclaimed survey casting, dirty rims and a small fleck of range paint.
+    wire([P(.27),P(.27)+Vector((-.14,.0,.045)),P(.4)+Vector((-.14,.0,.045)),P(.4)],.019,'iron').data.bevel_resolution=0
+    for sign in (-1,1):
+        cyl((.33,.17*sign,.54),(.34,.243*sign,.54),.079,'steel',12)
+        cyl((.34,.244*sign,.54),(.34,.256*sign,.54),.046,'iron',8)
+        beam((.42,.054*sign,.882),(.664,.36*sign,.046),.045,.049,'iron')
+        for j in range(4):
+            f=.26+.072*j
+            x=.42+(.664-.42)*f
+            y=(.054+.306*f)*sign
+            z=.882-.836*f
+            cyl((x,y,z),(x+.006,y+.009*sign,z-.022),.047,'steel',7,.002)
+    beam((.57,.244,.306),(.57,-.244,.306),.054,.066,'steel')
+    cyl((.571,-.288,.303),(.571,.302,.303),.031,'steel',9)
+    ring((.57,-.292,.306),(0,1,0),.077,.013,'iron',10)
+    beam((.57,-.293,.239),(.57,-.293,.374),.019,.024,'iron')
+    beam(P(.54),P(.54)+Vector((-.057,-.211,.074)),.057,.064,'iron')
+    base=P(.54)+Vector((-.057,-.211,.074))
+    box(base,(.091,.107,.117),'green',.009)
+    cyl(base-Vector((1,0,0))*.083,base+Vector((1,0,0))*.102,.039,'iron',12)
+    ring(base+Vector((1,0,0))*.103,(1,0,0),.036,.009,'edge',12)
+    for i in range(6):
+        v=Vector((cos(i*tau/6),sin(i*tau/6),0))
+        cyl(v*.277+Vector((0,0,.091)),v*.277+Vector((0,0,.118)),.022,'edge',6,0.)
     wire([(.295,.014,.74),(.441,.23,.419),(.475,.18,.029)],.014,'cloth')
 
 def _rack(x,y,a):
@@ -64,6 +88,8 @@ def _rack(x,y,a):
             for v in (-1,1):
                 box((.339*d,.224*v,.19),(.084,.021,.295),'iron')
                 cyl((.345*d,.231*v,.227),(.345*d,.245*v,.227),.017,'edge',6)
+        for d in [-1,1]:
+            wire([(.371*d,-.119,.26),(.42*d,-.113,.173),(.42*d,.104,.17),(.371*d,.121,.261)],.019,'twine')
         for i in range(4):
             u=(i-1.5)*.161
             cyl((u,0,.11),(u,0,.371),.061,'green',14)
@@ -206,25 +232,25 @@ def _shade(h,hi):
     wire([p(1,0),(-.276,-1.001,h+.685),(-.349,-1.321,h)],.012,'twine')
     beam((-.349,-1.321,h),(-.349,-1.147,h-.031),.069,.067,'iron')
 
-def _profile():
+def _profile(k=0):
     # Four feet share the cross-members of the turntable. Keep the
     # forward edge above the eye and the rear edge inside the deck.
     for x in (-1.36,.187):
         for y in (-.929,.399):
-            cyl((x,y,-.431),(x,y,.453-.161*y),.034,'steel',10)
+            cyl((x,y,-.431),(x,y,.559-.161*y),.034,'steel',10)
             box((x,y,-.413),(.118,.102,.107),'iron',.009)
         beam((x,.401,-.437),(x,-.937,-.437),.067,.06,'timber')
-        beam((x,.399,.389),(x,-.929,.603),.043,.044,'steel')
+        beam((x,.399,.495),(x,-.929,.709),.043,.044,'steel')
     for y in (-.902,.371):
         beam((-1.391,y,-.435),(.239,y,-.435),.066,.081,'iron')
         beam((-.908,y,-.436),(-.025,0,-.477),.098,.082,'steel')
     for j in range(8):
         x=-1.417+j*.21
-        z=.391+.022*sin(6.28*j/4.)
-        w=.391+.022*sin(6.28*(j+1)/4.)
+        z=.497+.022*sin(6.28*j/4.)
+        w=.497+.022*sin(6.28*(j+1)/4.)
         mesh([(x,.443,z),(x+.211,.443,w),(x+.211,-.977,w+.228),(x,-.977,z+.228)],[(3,2,1,0)],'oxide' if j==1 else 'canvas')
     for y in [-.936,.408]:
-        beam((-1.412,y,.39+.16*(.4-y)),(.237,y,.39+.16*(.4-y)),.026,.034,'cloth')
+        beam((-1.412,y,.496+.16*(.4-y)),(.237,y,.496+.16*(.4-y)),.026,.034,'cloth')
     # Dark miniature silhouette, carried together with its canvas rest.
     box((.052,0,.009),(.521,.096,.103),'tar',.021)
     box((-.229,0,-.035),(.301,.093,.109),'wood',.023,(0,-.122,0))
@@ -238,10 +264,26 @@ def _profile():
     cyl((.742,0,.034),(.851,0,.034),.039,'iron',16)
     box((.017,0,.091),(.209,.067,.068),'iron',.011)
     cyl((-.136,0,.143),(.216,0,.143),.054,'tar',16)
-    cyl((.213,0,.143),(.23,0,.143),.049,'amber',14)
+    brim=.23+(.086 if k in [1,2] else .042 if k else 0.)
+    cyl((.191,0,.143),(brim,0,.143),.059,'steel' if k else 'tar',16)
+    cyl((brim,0,.143),(brim+.008,0,.143),.046,'amber',14)
+    for at in [-.146,brim]:
+        ring((at,0,.143),(1,0,0),.055,.009,'iron',14)
+    for x in [.041,.075,.11]:
+        box((x,-.048,.001),(.011,.018,.068),'wood',.001)
+    for i in [-1,1]:
+        cyl((-.189,.035*i,-.043),(-.189,.053*i,-.043),.014,'edge',8)
+    if k>=3:
+        for x in [.478,.52,.562,.605]:
+            cyl((x,0,.034),(x+.026,0,.034),.041,'twine',10)
+    box((-.262,0,.016),(.174,.106,.049),'leather',.012)
+    box((-.106,0,-.072),(.056,.065,.096),'wood',.012,(0,-.27,0))
+    cyl((-.049,-.046,.031),(-.074,-.098,.025),.014,'steel',10)
+    cyl((-.074,-.098,.025),(-.046,-.106,-.022),.015,'edge',9)
+    ball((-.046,-.106,-.022),.021,'wood',n=10)
     for side in (-1,1):
-        beam((.307,0,.014),(.394,.149*side,-.212),.041,.038,'iron')
-        box((.397,.149*side,-.226),(.12,.071,.035),'rubber')
+        beam((.307,0,.014),(.414,.19*side,-.212),.041,.038,'iron')
+        box((.414,.19*side,-.226),(.12,.071,.035),'rubber')
     rng=Random(65)
     for i in range(2):
         bag(.424,-.018,-.57+i*.207,pi*.485+i*.12,rng)
@@ -265,11 +307,10 @@ def _timbers(h,rng):
             beam((-.746,i*1.103,h-.266),(1.219,i*1.103,.311),.091,.11,'steel')
     for i in range(14):
         box((rng.uniform(-.033,.03),i*.19-1.235,h-.045),(rng.uniform(3.067,3.25),.179,.092),rng.choice(['wood','pine','wood','timber']),.009)
+    # Keep the static deck below the moving bed at every bearing.
     for i in [-1,1]:
-        beam((1.475,i*1.222,h+.032),(1.48,i*1.211,h+.575),.093,.103,'wood')
-        beam((-.697,i*1.216,h+.038),(-.691,i*1.226,h+.473),.092,.1,'pine')
-        beam((-1.569,i*1.21,h+.325),(1.568,i*1.21,h+.387),.106,.13,'timber')
-        for x in [-.698,1.47]:bolt(x,-1.26,h+.371)
+        beam((-1.548,i*1.211,h+.042),(1.541,i*1.211,h+.044),.074,.095,'timber')
+        for x in [-1.25,.007,1.226]:bolt(x,i*1.25,h+.052)
     if h>1.:
         for y in [.39,.907]:
             beam((-1.791,y,.033),(-1.426,y,h+.427),.066,.068,'pine')
@@ -293,6 +334,7 @@ def _timbers(h,rng):
         for x in [.317,.92]:
             box((x,-1.203,h-.059),(.087,.137,.191),'iron')
 
+WATCH_TIER=0
 def rifle(k):
     h=[.747,1.899,.389][k]
     rng=Random(137+k)
@@ -300,49 +342,15 @@ def rifle(k):
     # Leave the rotating litter clear. The bags travel with the operator.
     cyl((0,-.124,h),(0,-.124,h+.568),.166,'iron',18)
 
-    group(_profile,(0,-.211,h+.942),-.164)
-    if k!=2:
-        # The canopy follows the bed so its posts cannot cross a turning rider.
-        bag(1.143,.568,h+.127,pi*.503,rng)
-        bag(.426,.873,h+.131,-.133,rng)
-        bag(-.183,-.901,h+.132,.053,rng)
-        if k==1:
-            # Lookout glass stands apart on the high side of the deck.
-            _tripod(.534,.611,h+.008,1.317,.393,False)
-            _glass(.582,.603,h+1.481,-.457,1.472)
-            beam((.57,.615,h+.637),(.567,1.151,h+.322),.067,.071,'steel')
-            for x in [-1.478,1.445]:
-                cyl((x,1.238,h),(x,1.246,h+1.047),.034,'steel')
-            for z in [h+.708,h+1.002]:
-                cyl((-1.477,1.236,z),(1.445,1.247,z),.025,'steel')
-            wire([(-1.472,1.23,h+1.017),(-.788,1.285,h+.768),(.073,1.26,h+.914)],.014,'twine')
-            sheet(1.439,.761,h+.411,.925,.729,'blue',pi/2)
-        else:
-            bag(-1.104,-1.408,.129,-.046,rng)
-            bag(-.132,-1.43,.127,.125,rng)
-            bag(-.508,-1.351,.349,.046,rng)
-            sheet(-1.551,.389,h+.149,1.378,.34,'valve',pi/2)
+    group(lambda: _profile(WATCH_TIER),(0,-.211,h+.942),-.164)
+    # One course at deck level. The cover, mat and spotter turn as one.
+    for i in [-1,1]:
+        for n in range(3):
+            bag(-.941+n*.937,i*1.037,h+.119,rng.uniform(-.051,.051),rng)
+    if k==1:
+        sheet(.012,-1.104,h-.393,.891,.504,'blue')
+    elif k==2:
+        sheet(-1.072,-1.21,h+.013,.791,.28,'blue')
     else:
-        # The continuous striped edge is visible with the camera above the model.
-        for x in [-1.332,-.089,1.377]:
-            y=-.798-.117*x
-            box((x,y,h+.238),(.101,.09,.472),'iron')
-        beam((-1.512,-.622,h+.468),(1.952,-1.027,h+.468),.132,.102,'teal')
-        beam((-1.514,-.625,h+.523),(1.949,-1.029,h+.523),.036,.014,'cream')
-        for i in range(12):
-            x=-1.362+.281*i
-            y=-.798-.117*x
-            box((x,y,h+.526),(.024,.132,.018),'brass',.003,(0,0,-.117))
-        for x in [-1.284,1.541]:
-            y=-.798-.117*x
-            ring((x,y,h+.653),(1,-.117,0),.139,.022,'ochre')
-            for i in [-1,1]:
-                box((x,y+i*.109,h+.538),(.084,.041,.127),'iron')
-        for j in range(3):
-            bag(.771-j*.819,.858,h+.12,.074-.12*j,rng)
-        sheet(-.924,1.21,h+.389,1.284,.76,'teal')
-        sheet(.462,1.21,h+.29,1.432,.533,'oxide')
-        for t in [-1,1]:
-            sheet(1.435,t*.883,h+.299,.611,.537,'green',pi/2)
-            beam((1.411,t*1.273,h+.568),(1.431,t*.548,h+.589),.062,.071,'pine')
-        _bank(0,0,1.594,-2.171,-1.002,1,rng)
+        bag(-1.104,-1.408,.129,-.046,rng)
+        bag(-.132,-1.43,.127,.125,rng)

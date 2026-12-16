@@ -53,6 +53,9 @@ func spawn(key:String,container:Node,branch:int) -> Node3D:
 	if plan.has("Fittings"):_mount(model,"Fittings",plan.Fittings)
 	if plan.has("Drum"):
 		var drum:=_mount(head,"Drum",plan.Drum)
+		# The packed pivot is relative to the original deck. The raised
+		# carrier and its rotating insert must share the same translation.
+		if type=="repeater":drum.position.y+=LIFT
 		drum.transform=head.transform.affine_inverse()*drum.transform
 	return model
 

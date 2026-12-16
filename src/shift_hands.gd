@@ -102,7 +102,7 @@ func station(post:Node3D,job:String,level:int,branch:int):
 		platform.position=joint.position
 		match job:
 			"repeater":seat=Vector3(-.322,.018,.164)
-			"sight":seat=Vector3(-.244,-.056,.104)
+			"sight":seat=Vector3(-.244,-.056,.13)
 			"pitch":seat=Vector3(-.107,-.292,.284)
 			"flak":seat=Vector3(-.277,-.073,.303)
 			"watch":seat=Vector3(-.23,-.037,.331)
@@ -162,12 +162,14 @@ func _automatic(frame,foot:Vector3):
 			# Elevated red traverse above the deck has a distinct exposed
 			# undercarriage, unlike the low covered prone post.
 			frame.pipe(-Y*.363,Y*.028,.148,OIL,20)
-			frame.pipe(-Y*.293,-Y*.057,.179,Mark.tint(task),20)
+			frame.pipe(-Y*.293,-Y*.057,.165,Color("545655"),20)
 			for ring in [-.321,-.088]:
-				frame.pipe(Y*ring,Y*(ring+.038),.198,RIM,20)
+				frame.pipe(Y*ring,Y*(ring+.029),.188,SEAM,20)
 			for k in 8:
 				var brace:=X.rotated(Y,k*TAU/8.)
-				frame.beam(brace*.24-Y*.313,brace*.171-Y*.128,.042,.032,BRASS)
+				frame.beam(brace*.214-Y*.313,brace*.158-Y*.128,.042,.032,Color("494344"))
+				var nut:=brace*.176-Y*.302
+				frame.pipe(nut,nut+Y*.022,.012,Color("9e8c71"),6)
 			var tray:=Vector3(-.237,.288,.189)
 			frame.beam(Vector3.ZERO,tray,.068,.057,OIL)
 			frame.block(tray,Vector3(.199,.129,.137),.017,Color("665740"))
@@ -332,7 +334,7 @@ func person(parent:Node3D,seat:Vector3,flat:=false,sitting:=true):
 		palm.set_meta("component","Grip")
 		var carry:bool=task in ["rack","mortar"] and sign_z>0
 		var grip:=Vector3(.26 if task=="sorter" else .218,waist.y+.069,sign_z*.068)
-		if prone:grip=Vector3(.196 if sign_z>0 else .334,.044,-.052)
+		if prone:grip=Vector3(.196 if sign_z>0 else .334,.044,-.078)
 		if task in ["rack","mortar"]:grip=Vector3(.231,.356 if sign_z>0 else .438,sign_z*.041)
 		if task=="nest":grip=Vector3(.126 if sign_z>0 else .316,.382 if sign_z>0 else .395,.163)
 		if task=="blade":grip=Vector3(.24,.325,.036*sign_z)

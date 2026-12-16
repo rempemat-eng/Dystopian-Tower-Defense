@@ -50,6 +50,12 @@ func _quad(points:Array,n:Vector3,paint:Color,kind:int,axis:Vector3):
 
 func _stock(type:String,k:int):
 	match type:
+		"sight":
+			# Separate refits below the sweep. Raised observation deck gets a
+			# cross brace and low return gets a pair of corner shoes.
+			if k==1:_member(Vector3(-1.26,-1.01,.56),Vector3(-.53,-1.01,.105),.082,.092,EDGE,STEEL)
+			if k==3:
+				for x in [-1.25,1.25]:_member(Vector3(x,-1.11,.071),Vector3(x,-1.11,.547),.181,.059,ANGLE,CONTACT)
 		"comb":
 			for x in [-1.119,.066]:
 				_member(Vector3(x,.089,.035),Vector3(x,1.092,.035),.143,.078,PLANK,WOOD)
