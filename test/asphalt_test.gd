@@ -198,7 +198,25 @@ func _survey():
 		Asphalt.panel(b,prev,row,0,Color.WHITE,reverse)
 		_check(b.colors[-1].a==1. and b.colors[-2].a==1.,"Retaining walls remain outside the wheel mask")
 
+func _junction_wear():
+	var wear:=Asphalt.new()
+	var road:=preload("res://src/map.gd").new(0)
+	var brakes:=[32,72,112,146,177,218,278,321]
+	# Back project the round mark at (1568,760) in NW Play at 1920px.
+	var p:=Vector3(-.269,.038,4.42)
+	_check(wear._braking_zone(p,road.road,brakes),"No round pit touching the skid south of the box junction")
+	_check(not wear._braking_zone(Vector3(24.,0.,-21.),road.road,brakes),"Remote damage is retained")
+	wear.rng.seed=418
+	wear.b=Asphalt.Batch.new()
+	wear._pit(p,Vector3.RIGHT,Vector3.BACK,Color.GRAY,false)
+	_check(wear.b.verts.is_empty(),"Omit pit, lip and chips together")
+	var sequence:=wear.rng.state
+	wear.rng.seed=418
+	wear._pit(p,Vector3.RIGHT,Vector3.BACK,Color.GRAY)
+	_check(wear.rng.state==sequence and not wear.b.verts.is_empty(),"Other road repairs keep their original positions")
+
 func _initialize():
+	_junction_wear()
 	_survey()
 	_join_geometry()
 	_kerb_mounts()

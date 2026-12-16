@@ -216,7 +216,7 @@ func lay(batch:Batch, route:Array, height:float, drift:Color, grit:Color, seed_v
 			var q := p+n*rng.randf_range(-.48,.48)
 			repairs.append(q)
 			if rng.randf()>.42: _patch(q,d,n)
-			else: _pit(q,d,n,grit)
+			else: _pit(q,d,n,grit,not _braking_zone(q,route,brakes))
 		if distance>crack_at:
 			crack_at += rng.randf_range(1.1,3.7)
 			_crack(p+UP*.006,d,n)
@@ -290,12 +290,24 @@ func _patch(q:Vector3,d:Vector3,n:Vector3) -> void:
 	q+=UP*.002
 	b.quad(q-x*.89+y*.45,q-x*.63+y*.59,q-x*.58+y*.8,q-x*.89+y*.81,tar)
 
-func _pit(q:Vector3,d:Vector3,n:Vector3,grit:Color) -> void:
-	_puddle(q,d*.248,n*.134,repair.lerp(grit,.22))
-	_puddle(q+UP*.002,d*.204,n*.102,tar.lerp(repair,.21))
+# Brake ribbons run up to sixteen samples. Keep compact, round damage
+# out of their path on the way in and at the tips, including the other
+# arm of a crossing. Use physical distance so a hairpin still works.
+static func _braking_zone(q:Vector3,route:Array,brakes:Array)->bool:
+	var point:=Vector2(q.x,q.z)
+	for start in brakes:
+		if start<0:continue
+		for step in range(start,mini(route.size()-1,start+15)):
+			var nearest:=Geometry2D.get_closest_point_to_segment(point,route[step],route[step+1])
+			if nearest.distance_squared_to(point)<.91*.91:return true
+	return false
+
+func _pit(q:Vector3,d:Vector3,n:Vector3,grit:Color,visible:=true) -> void:
+	_puddle(q,d*.248,n*.134,repair.lerp(grit,.22),visible)
+	_puddle(q+UP*.002,d*.204,n*.102,tar.lerp(repair,.21),visible)
 	for j in 3:
 		var chip := q+d*rng.randf_range(.23,.46)+n*rng.randf_range(-.18,.18)
-		_spall(chip-UP*.014,d*.042,n*.031,rubber.lerp(repair,.64))
+		if visible:_spall(chip-UP*.014,d*.042,n*.031,rubber.lerp(repair,.64))
 
 # A worn flat top and six broken flanks. The bottom can be buried
 # to seat loose rock in the sand or set flush with the asphalt.
