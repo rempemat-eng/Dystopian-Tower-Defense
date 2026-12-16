@@ -39,3 +39,58 @@ The soundtrack uses the isolated game cue at release. Gun nest plays its three I
 |[Standpipe](crews/standpipe.mp4)|Fixed|Follow the pressure stroke, the jet at the moving tip and the return to idle.|
 |[Tow hook](crews/winch.mp4)|Fixed|Drum turns outward, pays out slack, takes the line in and stops. Also check the separate live Picker and wreck lines on regional roads.|
 |[Night watch](crews/watch.mp4)|Fixed|Shutter opens on the mark, sweeps briefly, then shuts. The lamp does not recoil.|
+|[Checkweigher](crews/scale.mp4)|Fixed|The balance arm releases and the load returns. Check clearance above the jaw in E.|
+|[Shift bell](crews/bell.mp4)|Fixed|The hand draws the cord before the bell settles. The glint marks the called cab.|
+|[Stand scale](crews/decant.mp4)|Fixed|Watch the operator and the stroke at the tank, then the release at the board.|
+|[Stop block](crews/block.mp4)|Pass|The weighted trip works once, gravel skips at the axle and the flag comes back.|
+|[Gritter](crews/grit.mp4)|Pass|Watch the gate hand and the short scatter low at the contact point.|
+|[Rag picker](crews/sorter.mp4)|Fixed|The rollers take the load and scraps come off the board. Check headroom at the top of E.|
+|[Condenser](crews/condenser.mp4)|Fixed|The guarded fan runs through the pressure stroke. The last vapour drifts after release.|
+
+## Vehicle checks
+
+“Pass” covers the named check at the sampled pose or in the linked road section. “Fixed” flags a changed rig, attachment, effect or capture. Parked [close and Play plates](../roster/) cover all 30. The eight live excerpts are short and do not include every special state.
+
+|Haul Board job|Result|Check|
+|---|---|---|
+|Runner|Fixed|Rear tyre circumference, saddle pitch and return from lean.|
+|Buggy|Fixed|Raked cage, rear hub, outside rider and brake lid travel.|
+|Bowser|Pass|Tank moves with the springs. Look along the straps on braking.|
+|Picker|Fixed|Hook and tow lines persist on regional roads and in Clear.|
+|Toll collector|Fixed|The lit search head and watcher turn on the hatch bearing.|
+|Glider|Fixed|Check bank and offset shadow. The flight path leaves no road dust.|
+|Auger|Pass|Drill follows travel, then the rig sinks at the marked stretch.|
+|Lime tipper|Pass|The bed pitches with travel and dust follows the truck.|
+|Breaker|Fixed|Rear hubs stay grounded as the front buffers load.|
+|Kiln rake|Pass|Compare the rake action with the chalk on both grades.|
+|Recovery flatbed|Pass|The ramp travels with the rear bed during recovery.|
+|Road boss|Pass|Saloon body settles on the axles in a queue.|
+|Rail jack|Pass|The hoist remains on its chassis during the lift.|
+|Amphibious tender|Pass|Compare the bank departure, platform and return at the span.|
+|Pontoon van|Pass|Look along the float mounts as the cab turns.|
+|Gate tug|Pass|Watch the load at the tide warning and during the surge.|
+|Chain tractor|Pass|The two carts track the bend separately at the table.|
+|Pinch cab|Fixed|Side rider travels with the step across the crossing.|
+|Skin cart|Pass|Check the cargo on the turn into a queue.|
+|Lock dredger|Pass|Check the low attachment at the transfer stop.|
+|Covered dray|Fixed|The folded hood stays on its own open cab.|
+|Patch balloon|Fixed|The fitter lowers from the basket to the tank and returns. No wheel dust.|
+|Felt carrier|Fixed|Check the two rolls against the new bonnet on the bend.|
+|Felt press|Fixed|Watch the raised cab, rider, rollers and stack assembly.|
+|Sling carrier|Pass|The suspended load clears the truck on landing.|
+|Last Draw|Pass|Inspect both pivots and the detached load on the road.|
+|Floating workshop|Pass|The raised load follows the ferry stop.|
+|Service van|Fixed|Winter cab and hose bank stay together under pitch.|
+|Ice runner|Pass|Look for the skid contact and spray on acceleration.|
+|Travelling boiler|Pass|Compare the high stack and watch position on the south bend.|
+
+## Reproduction and limits
+
+Use a windowed Godot 4.7.2 session and FFmpeg. Pass one or more job IDs after the output directory to record a subset.
+
+```
+godot --resolution 320x180 --audio-driver Dummy -s test/frontier/line/cycle_review.gd -- /tmp/dust-motion
+python3 tools/encode_motion.py /tmp/dust-motion review/anim/crews
+```
+
+The cycle test exercises 63 variants. Attachment tests cover origins, timings and moving anchors. The convoy test samples each model at rest, on acceleration, on damage, during pause and after braking. A pose test cannot detect every possible intersection in traffic. The lane plates show the production impact effects and a mechanical contact witness. They have no health pool or floating damage numbers. Use the Play clips for actual targets and the timing tests for damage. The Play clips were recorded before the final cab and grip changes. Use the revised grid PNGs for the current mill and winter profiles.
