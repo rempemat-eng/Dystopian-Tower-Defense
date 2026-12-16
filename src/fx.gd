@@ -345,7 +345,9 @@ func _draw() -> void:
 		if _drivers.has(w.owner):
 			var driver: Dictionary = _drivers[w.owner]
 			if Exchange.rebuilding(driver): Exchange.weld(self,w,driver)
-		occupied.append(Rect2(_point(w).round()-Vector2(21,13),Vector2(42,30)))
+		var hull:=_point(w).round()
+		var price:=_price_at(hull)
+		occupied.append(Rect2(hull-Vector2(21,13),Vector2(42,30)).merge(Rect2(price-Vector2(17,10),Vector2(36,21))))
 	for e in game.enemies:
 		if e.type != "boss": continue
 		if e.warning > 0 or e.rush > 0: BossSignals.paint(self,e,time)
@@ -421,7 +423,9 @@ func _priority(t: Dictionary, selected: bool, hovered: bool) -> void:
 	var attach:=base+Vector2(4*sign_x,-cap*.62) if not side_tag else base+Vector2(span*.48*sign_x,0)
 	if tip.distance_squared_to(attach)<pow(maxf(55.,span),2):
 		draw_line(attach,tip,KEYLINE,2.2,true)
-		draw_line(attach,tip,Survey.PAPER,1.,true)
+		var paint:=preload("res://src/union_mark.gd")
+		var colour:Color=paint.tint(t.type) if t.type in paint.DEPTS else Survey.PAPER
+		draw_line(attach,tip,colour,1.,true)
 	draw_string_outline(FONT,pos,caption,HORIZONTAL_ALIGNMENT_LEFT,width,TYPE_SIZE,3,KEYLINE)
 	var warmth:float=_firing.get(t.id,0.)
 	draw_string(FONT,pos,caption,HORIZONTAL_ALIGNMENT_LEFT,width,TYPE_SIZE,Survey.PAPER.lerp(GOLD,warmth))
@@ -841,13 +845,19 @@ func _snap(p: Vector2, t: float) -> void:
 		draw_line(tip,end,Color(GOLD,1-t),2,true)
 		_sparks(tip,Vector2(side,-1),t,GOLD,4,18)
 
+# Put the price on the free side of a wreck as it nears the build
+# dock. Never bring an off-camera load back on screen with a price.
+static func _price_at(p:Vector2)->Vector2:
+	if p.x<0. or p.x>=1280. or p.y<48. or p.y>=650.:
+		return p+Vector2(0,10)
+	return Vector2(clampf(p.x,19.,1261.),minf(p.y-26.,592.) if p.y>598. else maxf(85.,p.y+10.))
+
 func _wreck(w: Dictionary, driver: Dictionary, time: float, contrast: bool, pointed: bool) -> void:
 	var p := Map.actor(w).round()
 	var repair := Exchange.rebuilding(driver)
 	var hover:=not repair and pointed
 	var tint := (Color.WHITE if contrast else EMBER) if w.hooked else GOLD
-	# A brass notch and number below the chassis leave its hitch clear.
-	var c:=p+Vector2(0,10)
+	var c:=_price_at(p)
 	if repair:Exchange.padlock(self,c-Vector2(10,1))
 	else:
 		var nut:=c-Vector2(10,0)
@@ -872,11 +882,13 @@ func _wreck(w: Dictionary, driver: Dictionary, time: float, contrast: bool, poin
 	var pos := _label_slot(p-Vector2(0,48),80)
 	var x := pos.x
 	var y := pos.y-17
-	if absf(x+40-p.x) > 35 or y < p.y-80:
+	if pointed and (absf(x+40-p.x) > 35 or y < p.y-80):
 		var hitch := p-Map.lift(.42)
 		var stem := Vector2(x+40,y+20)
-		draw_line(stem,hitch,INK,3,true)
-		draw_line(stem,hitch,tint,1,true)
+		if stem.distance_squared_to(hitch)<96.*96.:
+			var paint:=preload("res://src/union_mark.gd").tint("winch")
+			draw_dashed_line(stem,hitch,INK,3.,4.,true,true)
+			draw_dashed_line(stem,hitch,paint,1.,4.,true,true)
 	var action:="TOWING" if w.hooked else ("REBUILD" if repair else "HOOKING")
 	draw_string_outline(FONT,pos-Vector2(0,2),action,HORIZONTAL_ALIGNMENT_CENTER,80,14,3,KEYLINE)
 	draw_string(FONT,pos-Vector2(0,2),action,HORIZONTAL_ALIGNMENT_CENTER,80,14,LIGHT if contrast else tint)

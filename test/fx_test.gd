@@ -107,6 +107,9 @@ func _readability() -> void:
 func _test():
 	_readability()
 	await _return_line()
+	_check(Fx._price_at(Vector2(617,632)).y<603.,"Raise a winding price above the dock")
+	_check(Fx._price_at(Vector2(22,530))==Vector2(22,540),"Keep normal receipts beneath the load")
+	_check(Fx._price_at(Vector2(-44,530)).x<0,"No ghost price beyond the camera")
 	var board := Board.new()
 	root.add_child(board)
 	board.add_child(board.overlay)
