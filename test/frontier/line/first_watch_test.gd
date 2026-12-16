@@ -36,5 +36,19 @@ func _initialize():
 	check(overlay.lesson_tip().contains("8 water") and overlay.lesson_tip().contains("10"),"Name the ram cost one wave early")
 	check(Hud.ram_fill({})==0. and Hud.ram_fill({"warning":1.25,"warning_seconds":2.5})==.5 and Hud.ram_fill({"rush":1.})==1.,"Track the real warning clock")
 	overlay.free()
+	# Actively reinvest scrap, but never use B or buy water. An invisible
+	# hard requirement to press the counter would fail this replay.
+	var defence:=Matrix.Game.new(0,1)
+	check(Issue.issue(defence,Matrix.Book.new(false),0),"First visit without training")
+	var paid:=Matrix.Driver.new(Matrix.ORDERS[0],true)
+	paid.g=defence
+	paid.signed_out=true
+	paid.use_spills=false
+	paid.use_repairs=false
+	paid.field_orders=3
+	paid.run()
+	check(defence.phase=="won" and not paid.spills and not defence.repairs,"A crew defence can win without spending water")
+	check(paid.logs.size()==10 and not paid.logs.back()[5].has("boss"),"Defeat the Toll collector on the road")
+	print("Reinvested / no Spillway ",paid.logs.map(func(row):return "%d/%d"%[row[1],row[2]]))
 	print("First watch: %d checks, %d failed"%[checks,failed])
 	quit(1 if failed else 0)
