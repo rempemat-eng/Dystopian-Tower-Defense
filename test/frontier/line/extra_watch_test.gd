@@ -66,7 +66,7 @@ func nest():
 		var t:Dictionary=g.tower_at(2)
 		var a:=cab(g,2.8)
 		for i in 14:g._shoot(t)
-		verify(a.hp==2000-t.damage and t.shots==1,"One seat per cab")
+		verify(a.hp==2000-3*t.damage and t.shots==3,"Staggered hands can share a lone cab")
 		var flight:=cab(g,2.33,"k")
 		verify(g._valid(t,flight)==(side==0),"Only Full gallery takes aircraft")
 		for k in 7:cab(g,2.+k*.22)
@@ -113,12 +113,49 @@ func issue():
 				var stop:Vector3=device.trigger.rotation
 				device.work({"cooldown":.5,"rate":1.},.77)
 				verify(device.trigger.rotation==stop,job+" paused mechanism")
-			if job=="nest":expected=2+revision[0] if revision[1]==0 else 3
+			if job=="nest":expected=2+revision[0] if revision[1]==0 else 4 if revision[0]>1 else 3
 			verify(count==expected,job+" staffed on "+str(revision))
 			crew.free()
 	host.free()
 
+func dispatch():
+	var g=setup("nest")
+	var t:Dictionary=g.tower_at(2)
+	var big:=cab(g,3.53,"h")
+	var light:=cab(g,2.67)
+	var weak:=cab(g,2.02)
+	light.hp=42
+	weak.hp=6
+	g._shoot(t)
+	verify(weak.hp<=0 and light.hp==42,"Lowest HP gets the first hand")
+	verify(t.chairs[1].lock==light.id and t.chairs[2].lock==big.id,"Split across surviving cabs")
+	var lob:={"tower":t,"kind":"lob","target":light.id,"damage":70,"time":.19,"height":0.,"x":light.x,"z":light.z,"radius":.48,"sound":false}
+	g.pending.append(lob)
+	verify(g._target(t)==big,"Skip a fatal pending hit")
+	light.armor=2
+	verify(g._target(t)==light,"A plate can absorb the forecast")
+	light.armor=0
+	g.pending.clear()
+	for id in g.Aim.NOTES:
+		verify(id in Issue.Book.ISSUE,"Registered targeting rule "+id)
+		if id=="comb":continue
+		t.type=id
+		t.lock=-1
+		var score:float=g.Aim.score(g,t,big)
+		verify(is_finite(score),"Finite priority "+id)
+	t.type="sight"
+	verify(g._target(t)==big,"Hold the high HP carrier")
+	t.type="mortar"
+	verify(g._target(t)==big,"A heavy beats a lone light")
+	t.type="rack"
+	light.armor=3
+	verify(g._target(t)==light,"Take plates first")
+	t.type="repeater"
+	t.lock=big.id
+	verify(g._target(t)==big,"Avoid a free switch")
+
 func _initialize():
+	dispatch()
 	blade()
 	nest()
 	issue()

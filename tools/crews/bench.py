@@ -201,27 +201,32 @@ def _shade(h,hi):
     beam((-.349,-1.321,h),(-.349,-1.147,h-.031),.069,.067,'iron')
 
 def _profile():
-    # A single dark chasing line, with a carved wood silhouette behind it.
-    profile=[(-.704,-.18),(-.711,-.021),(-.331,.008),(-.183,-.023),(.109,-.006),
-             (.301,.018),(.564,.015),(.517,-.077),(-.148,-.104),(-.237,-.181),
-             (-.286,-.189),(-.256,-.107),(-.36,-.091)]
-    n=len(profile)
-    vs=[(x,y,z) for y in [-.042,.042] for x,z in profile]
-    fs=[tuple(reversed(range(n))),tuple(range(n,n*2))]
-    fs.extend([(i,(i+1)%n,(i+1)%n+n,i+n) for i in range(n)])
-    mesh(vs,fs,'timber',.014)
-    box((-.707,0,-.096),(.044,.098,.166),'rubber',.012,(0,.037,0))
-    box((.137,0,.013),(.654,.102,.083),'iron')
-    cyl((.289,0,.034),(1.032,0,.034),.046,'tar',18,.005,.027)
-    cyl((.988,0,.034),(1.116,0,.034),.051,'tar',18)
-    for x in [-.51,.335,.489]:box((x,0,-.037),(.068,.096,.093),'leather')
-    box((.096,0,.082),(.228,.074,.09),'steel')
-    _glass(.149,0,.164,0,.52)
-    # Two dark fork silhouettes over the light fabric.
+    # A short shade cut from a water bag. The entire litter swivels.
+    for x in (-1.68,-.91):
+        for y in (-1.138,.323):
+            cyl((x,y,-.43),(x,y,.476-.179*y),.027,'steel',9)
+        beam((x,.323,-.40),(x,-1.138,-.40),.052,.048,'timber')
+        beam((x,.323,.417),(x,-1.138,.68),.043,.044,'steel')
+    for j in range(6):
+        x=-1.763+j*.155
+        z=.404+.071*cos(6.28*j/6.)
+        mesh([(x,.349,z),(x+.155,.349,.404+.071*cos(6.28*(j+1)/6.)),(x+.155,-1.182,.669+.071*cos(6.28*(j+1)/6.)),(x,-1.182,z+.265)],[(0,1,2,3)],'cream' if j==1 else 'canvas')
+    # Dark miniature silhouette, carried together with its canvas rest.
+    box((.052,0,.009),(.521,.096,.103),'tar',.021)
+    box((-.161,0,-.035),(.18,.101,.121),'leather',.016)
+    cyl((.247,0,.034),(.822,0,.034),.034,'tar',14,.005,.024)
+    cyl((.742,0,.034),(.851,0,.034),.039,'iron',16)
+    box((.017,0,.091),(.209,.067,.068),'iron',.011)
+    cyl((-.136,0,.143),(.216,0,.143),.054,'tar',16)
+    cyl((.213,0,.143),(.23,0,.143),.049,'amber',14)
     for side in (-1,1):
-        beam((.493,0,.018),(.563,.201*side,-.337),.042,.048,'tar')
-        box((.563,.201*side,-.331),(.124,.065,.034),'iron')
-    wire([(-.537,.037,-.09),(-.293,.046,-.217),(.26,.044,-.261),(.509,.047,-.059)],.018,'leather')
+        beam((.307,0,.014),(.394,.149*side,-.212),.041,.038,'iron')
+        box((.397,.149*side,-.226),(.12,.071,.035),'rubber')
+    rng=Random(65)
+    for i in range(2):
+        bag(.424,-.018,-.57+i*.207,pi*.485+i*.12,rng)
+    box((.391,0,-.69),(.47,.838,.084),'timber',.012)
+    beam((.01,0,-.53),(.41,0,-.704),.132,.077,'iron')
 
 def _timbers(h,rng):
     for i in [-1,1]:
@@ -272,19 +277,12 @@ def rifle(k):
     h=[.747,1.899,.389][k]
     rng=Random(137+k)
     _timbers(h,rng)
-    # Canvas bedroll laid open down the centre of the broken deck.
-    box((-.614,-.073,h+.027),(1.833,.704,.071),'cloth',.03,(0,0,-.151))
-    box((-.641,-.087,h+.071),(1.742,.621,.07),'canvas',.029,(0,0,-.144))
-    _roll(-1.378,.027,h+.078,pi*.454)
-    _chest(-1.079,.878,h,-.094,'green' if k!=1 else 'blue')
-    _chest(-1.114,-.902,h,.074,'blue')
-    for i in range(2):
-        bag(.597,-.227,h+.143+i*.21,pi*.485+i*.161,rng)
-    for i in range(2):
-        bag(-.551,-.543,h+.146+i*.144,.049,rng)
-    group(_profile,(0,-.124,h+.541),-.164)
+    # Leave the rotating litter clear. The bags travel with the operator.
+    cyl((0,-.124,h),(0,-.124,h+.568),.166,'iron',18)
+
+    group(_profile,(0,-.124,h+.942),-.164)
     if k!=2:
-        _shade(h,k==1)
+        # The canopy follows the bed so its posts cannot cross a turning rider.
         bag(1.143,.568,h+.127,pi*.503,rng)
         bag(.426,.873,h+.131,-.133,rng)
         bag(-.183,-.901,h+.132,.053,rng)
@@ -303,7 +301,7 @@ def rifle(k):
             bag(-1.104,-1.408,.129,-.046,rng)
             bag(-.132,-1.43,.127,.125,rng)
             bag(-.508,-1.351,.349,.046,rng)
-            sheet(-1.551,.389,h+.442,1.378,.823,'valve',pi/2)
+            sheet(-1.551,.389,h+.149,1.378,.34,'valve',pi/2)
     else:
         # The continuous striped edge is visible with the camera above the model.
         for x in [-1.332,-.089,1.377]:

@@ -215,7 +215,7 @@ func _place(pos: Vector2, type: String) -> void:
 		"id": _next_tower, "reel": false, "x": pos.x, "z": pos.y, "type": type,
 		"dealt": 0, "kills": 0,
 		"braking": 0.0, "marks": 0, "rescues": 0, "salvage": 0,
-		"level": 1, "priority": "first", "branch": -1, "angle": PI, "cooldown": 0.0, "focus": 0, "lock": -1
+		"level": 1, "priority": "first" if type=="comb" else "smart", "branch": -1, "angle": PI, "cooldown": 0.0, "focus": 0, "lock": -1
 	}
 	tower.merge(tower_stats(type, 1))
 	tower.idle=0.

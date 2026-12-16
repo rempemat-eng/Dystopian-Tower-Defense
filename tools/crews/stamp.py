@@ -57,7 +57,7 @@ def mark_pit(tall=False):
 
 mark_mod(watch,'_rat_head',mark_ra)
 mark_mod(bench,'_form',mark_pit)
-mark_mod(bench,'_profile',lambda:((0,-.124,[.747,1.899,.389][s.k]+.541),-.164))
+mark_mod(bench,'_profile',lambda:((0,-.124,[.747,1.899,.389][s.k]+.942),-.164))
 mark_mod(watch,'_cloud',lambda k,h:((0,0,h+.982),-.271 if k!=2 else -.304))
 mark_mod(mains,'_silhouette',lambda p,d,mode:(tuple(p),math.atan2(d[1],d[0])))
 for name in ['_bottle_bank','_long_pair']:

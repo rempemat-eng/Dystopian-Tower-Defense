@@ -71,7 +71,7 @@ func _initialize():
 			if name in ["Air","Glass","Sun"]:
 				check(not l.tags and g.towers.all(func(t):return t.type!="winch"),name+" viable without a Tow hook")
 		else:
-			check(not d.spills and not l.salvage and g.towers.all(func(t):return t.priority=="first"),name+" no player actions")
+			check(not d.spills and not l.salvage and g.towers.all(func(t):return t.priority==("first" if t.type=="comb" else "smart")),name+" no player actions")
 			check(g.phase=="lost" and g.wave<=8,name+" passive build defeated by wave eight")
 	# A single-drum line now has to choose between a pull and salvage.
 	# Keep the old twelve automatic pickup target with both services

@@ -2,6 +2,7 @@ extends Node3D
 ## Small travelling operators. The floor is in the post's own space.
 ## Only the hips, coat and working arm articulate. Meshes are shared
 ## across all shifts, including the training desk and field guide.
+const Mark=preload("res://src/union_mark.gd")
 const Kit=preload("res://src/quarry_mesh.gd")
 const X=Vector3.RIGHT
 const Y=Vector3.UP
@@ -16,13 +17,15 @@ const RIM=Color("e6d2a6")
 const PLANK=Color("70513b")
 const HELMET=Color("e8a13d")
 const STEP:={
-	"comb":Vector3(.192,.093,.449),"winch":Vector3(.049,.165,.505),
-	"mortar":Vector3(-.219,.093,.364),"rack":Vector3(-.36,.114,.529),
-	"gang":Vector3(-.075,.453,.561),"block":Vector3(.24,.128,.499),
-	"decant":Vector3(-.19,.127,.492),"bell":Vector3(-.126,.506,.633),
-	"sorter":Vector3(-.11,.263,.634),"scale":Vector3(-.02,.14,.531),
-	"capstan":Vector3(-.191,.132,.526),"condenser":Vector3(.036,.137,.669),
-	"grit":Vector3(-.01,.102,.534)}
+	"watch":Vector3(-.275,.669,.84),"standpipe":Vector3(-.161,.196,.798),
+	"pitch":Vector3(-.109,.584,.858),
+	"comb":Vector3(.192,.093,.449),"winch":Vector3(.049,.286,.872),
+	"mortar":Vector3(-.219,.264,.953),"rack":Vector3(-.36,.224,.936),
+	"gang":Vector3(-.075,.719,.974),"block":Vector3(.24,.128,.499),
+	"decant":Vector3(-.19,.381,.882),"bell":Vector3(-.126,.644,.967),
+	"sorter":Vector3(-.11,.487,.971),"scale":Vector3(-.02,.14,.531),
+	"capstan":Vector3(-.191,.225,.883),"condenser":Vector3(.036,.137,.669),
+	"grit":Vector3(-.01,.209,.878)}
 const AUTOMATIC:=["repeater","flak","comb","block","scale","condenser"]
 var trigger:Node3D
 var crank:=0.
@@ -56,6 +59,7 @@ static func piece(host:Node3D,b,key:String)->MeshInstance3D:
 			cloth_finish.set_shader_parameter("tooth",preload("res://art/surface.png"))
 		if key!="Flash":shape.material_override=cloth_finish
 		patterns[key]=[shape.mesh,shape.material_override]
+	shape.set_meta("component",key)
 	host.add_child(shape)
 	return shape
 
@@ -72,9 +76,13 @@ static func attend(post:Node3D,job:String,level:int,branch:int,t:Dictionary={},n
 
 func station(post:Node3D,job:String,level:int,branch:int):
 	task=job
+	var sill:=Kit.new()
+	Mark.foundation(sill,job,level)
+	piece(self,sill,"Yard_"+job+str(level))
 	prone=job=="sight"
 	joint=post.get_node_or_null("Head") if not job in STEP else null
 	var base=post.get_node_or_null("Plinth")
+	if base and joint:get_child(0).rotation.y=base.rotation.y
 	if base and not joint:rotation.y=base.rotation.y
 	var desk:=Kit.new()
 	platform=Node3D.new()
@@ -84,41 +92,42 @@ func station(post:Node3D,job:String,level:int,branch:int):
 		platform.position=joint.position
 		match job:
 			"repeater":seat=Vector3(-.322,.018,.164)
-			"sight":seat=Vector3(-.287,-.089,.019)
+			"sight":seat=Vector3(-.249,-.093,.169)
 			"pitch":seat=Vector3(-.107,-.292,.284)
 			"flak":seat=Vector3(-.277,-.073,.303)
 			"watch":seat=Vector3(-.23,-.037,.331)
 			"standpipe":seat=Vector3(-.256,-.03,.235)
 	if job in AUTOMATIC:
 		_automatic(desk,seat)
-	elif joint:
-		var span:=.688 if prone else .315
-		desk.beam(Vector3(0,-.017,0),seat-Y*.057,.062,.056,OIL)
+	elif prone:
+		desk.beam(Vector3(0,-.167,0),seat-Y*.061,.091,.058,OIL)
 		for i in [-1.,0.,1.]:
-			desk.block(seat-Y*.021+Z*i*.084,Vector3(span,.04,.078),.006,PLANK)
-		if prone:
-			# The dark fork and profile belong to the moving head. The
-			# operator rests on the canvas bed inside the near sandbag.
-			desk.beam(seat+Vector3(-.261,.011,-.031),seat+Vector3(-.039,.013,-.031),.157,.018,SEAM)
-		if job=="watch":
-			desk.pipe(seat,seat+Y*.168,.037,OIL)
-			desk.block(seat+Y*.18,Vector3(.15,.04,.196),.012,BOOT)
+			desk.block(seat-Y*.061-X*.066+Z*i*.098,Vector3(.601,.044,.096),.006,PLANK)
+		desk.block(seat-Y*.054-X*.101,Vector3(.449,.041,.245),.016,SEAM)
 	else:
-		desk.block(seat-Y*.045-Z*.065,Vector3(.36,.078,.328),.014,PLANK)
+		# A separate walkboard occupies the near side of the foundation.
+		# It is fixed to the deck even when the head turns through 180°.
+		for i in 4:
+			desk.block(seat-Y*.033-Z*(i*.114-.112),Vector3(.396,.06,.109),.009,PLANK if i%2 else Color("998261"))
 		for sign_x in [-1.,1.]:
-			var foot:Vector3=seat+X*.131*sign_x
-			desk.beam(foot-Y*.059,Vector3(foot.x,.013,foot.z),.042,.048,OIL)
+			var foot:Vector3=seat+X*.168*sign_x
+			desk.beam(foot-Y*.059,Vector3(foot.x,.013,foot.z),.041,.045,OIL)
+			desk.beam(foot-Y*.064+Z*.09,foot-Y*.064-Z*.494,.051,.061,OIL)
+			desk.beam(foot-Y*.12,foot-Y*.048-Z*.297,.035,.044,SEAM)
+			desk.block(Vector3(foot.x,.023,foot.z),Vector3(.101,.05,.103),.005,SEAM)
 		if seat.y>.28:
-			for i in range(1,4):
-				desk.beam(seat-X*.165-Y*.117*i,seat+X*.163-Y*.117*i,.031,.048,BRASS)
-		var rim:=seat-Z*.211+Y*.337
-		for k in [-1.,1.]:desk.pipe(rim+X*.141*k,rim+X*.141*k-Y*.36,.016,OIL)
-		desk.pipe(rim-X*.159,rim+X*.159,.018,BRASS)
+			var steps:=ceili(seat.y/.115)
+			for i in range(1,steps):
+				var step:=seat-Y*(seat.y*i/steps)+Z*.026
+				desk.beam(step-X*.165,step+X*.163,.026,.044,BRASS)
+		if job=="watch":
+			desk.pipe(seat,seat+Y*.068,.021,OIL)
+			desk.block(seat+Y*.08,Vector3(.126,.033,.135),.009,BOOT)
 	preload("res://src/yard_signatures.gd").mount(desk,job,level,branch)
 	piece(platform,desk,"Landing_"+job+str(level)+str(branch))
 	if not trigger:
 		person(platform,seat,prone,job=="watch")
-		if not joint:worker.rotation.y=1.34
+		if not joint:worker.rotation.y=PI*.5
 
 func _automatic(frame,foot:Vector3):
 	var mover:=Kit.new()
@@ -129,27 +138,34 @@ func _automatic(frame,foot:Vector3):
 			for n in 8:
 				var v:=X.rotated(Z,n*TAU/8)
 				mover.beam(v*.061,v.rotated(Z,.341)*.412,.037,.148,BRASS if n==0 else SEAM.lightened(.21))
-		"repeater","flak":
-			# Rotating cradle carries a weather hood and a flag showing each cycle.
-			var can:=foot+Vector3(.025,.226,.137)
-			frame.beam(Vector3.ZERO,can,.091,.079,OIL)
-			frame.block(can,Vector3(.324,.257,.222),.031,SEAM)
-			frame.block(can+Y*.144,Vector3(.36,.052,.25),.014,BRASS)
-			for i in 4:
-				var at:=can+Vector3(i*.068-.116,0.,.114)
-				frame.beam(at-Y*.082,at+Y*.082,.017,.019,OIL)
-			bearing=can+Y*.221
-			frame.pipe(can,bearing,.043,OIL)
-			if task=="flak":
-				for k in [-.23,.23]:
-					var cup:=Vector3(k,.061,0)
-					mover.beam(Vector3.ZERO,cup,.033,.045,RIM)
-					mover.pipe(cup,cup+Y*.12,.054,BRASS,14,.141)
-					mover.pipe(cup+Y*.118,cup+Y*.125,.115,OIL,14)
-			else:
-				mover.pipe(-X*.086,X*.113,.085,OIL,12)
-				mover.pipe(X*.11,X*.161,.095,BRASS,12)
-				mover.pipe(X*.16,X*.178,.071,RIM,12)
+		"repeater":
+			var tray:=foot+Vector3(.061,.184,.117)
+			frame.beam(Vector3.ZERO,tray,.068,.057,OIL)
+			frame.block(tray,Vector3(.301,.154,.197),.017,Color("665740"))
+			for d in [-1.,1.]:
+				frame.block(tray+X*.109*d,Vector3(.028,.172,.204),.004,SEAM)
+			frame.block(tray+Z*.101,Vector3(.091,.031,.009),.003,RIM)
+			var prev:=tray+Y*.083
+			for i in 12:
+				var f:=float(i)/11.
+				var link:=prev.lerp(Vector3(0,.168,.016),f)+Y*.107*sin(f*PI)
+				frame.pipe(link-X*.054,link+X*.05,.017,BRASS if i%4 else OIL,7)
+			bearing=Vector3(.14,.116,-.184)
+			frame.beam(Vector3.ZERO,bearing,.047,.048,OIL)
+			mover.pipe(-Z*.042,Z*.045,.069,SEAM,11)
+			mover.beam(Vector3.ZERO,Vector3(.106,.105,0),.036,.025,RUST)
+			mover.pipe(Vector3(.106,.105,-.038),Vector3(.106,.105,.041),.029,RIM)
+		"flak":
+			bearing=Vector3(-.184,.233,.0)
+			frame.beam(-X*.03,bearing,.067,.065,OIL)
+			for s in [-1.,1.]:
+				var socket:=Vector3(-.057,.013,.243*s)
+				var axis:=Vector3(.816,.531,.198*s)
+				mover.beam(Vector3.ZERO,socket,.044,.038,SEAM)
+				mover.pipe(socket,socket+axis*.284,.051,RIM,16,.147)
+				mover.pipe(socket+axis*.283,socket+axis*.305,.154,RUST,16)
+				mover.pipe(socket+axis*.303,socket+axis*.309,.133,OIL,16)
+				mover.pipe(socket+axis*.307,socket+axis*.322,.041,BRASS,12)
 		"block","comb","scale":
 			bearing=foot+Y*(.468 if task=="scale" else .283)
 			frame.beam(foot-Y*foot.y,bearing,.092,.091,OIL)
@@ -165,6 +181,7 @@ func person(parent:Node3D,seat:Vector3,flat:=false,sitting:=true):
 	worker=Node3D.new()
 	parent.add_child(worker)
 	worker.position=seat
+	worker.scale=Vector3.ONE*.92
 	var legs:=Kit.new()
 	var waist:=Vector3(0,.224 if sitting else .285,0)
 	if flat:waist=Vector3(-.044,.074,0)
@@ -174,7 +191,7 @@ func person(parent:Node3D,seat:Vector3,flat:=false,sitting:=true):
 		var boot:=Vector3(.15 if sitting else side*.054,.044,side*.092)
 		if flat:
 			knee=Vector3(-.182,.061,side*.072)
-			boot=Vector3(-.324,.067,side*.096)
+			boot=Vector3(-.301,.077,side*.072)
 		legs.pipe(hip,knee,.056,CLOTH,8,.046)
 		legs.pipe(knee,boot,.047,OIL,9,.033)
 		legs.block(boot,Vector3(.093,.079,.072),.016,BOOT)
@@ -205,6 +222,12 @@ func person(parent:Node3D,seat:Vector3,flat:=false,sitting:=true):
 		cap=RIM
 	elif task=="nest":
 		cloth=SEAM if uniform==0 else Color("875435")
+	var paint:=Mark.tint(task)
+	cap=paint.lightened(.124) if task!="nest" or uniform%2 else RIM
+	# Leather satchel over a tucked shirt. Ears, brow and cheek stay
+	# on the upper torso node so the face follows the idle and the load.
+	jacket.block(Vector3(.018,.056,.099),Vector3(.081,.051,.028),.008,Color("72513a"))
+	jacket.block(Vector3(.018,.071,.115),Vector3(.081,.012,.009),.003,RIM)
 	jacket.pipe(Vector3.ZERO,Y*.178,.092,cloth,10,.116)
 	jacket.pipe(Y*.033,Y*.057,.104,BOOT,10)
 	jacket.pipe(Y*.128,Y*.15,.113,BRASS,10)
@@ -220,9 +243,10 @@ func person(parent:Node3D,seat:Vector3,flat:=false,sitting:=true):
 		jacket.pipe(head-up*.066,head+up*.048,.065,Color("995c43"),11,.073)
 		jacket.pipe(head-up*.018,head+up*.021,.077,BOOT,12)
 		jacket.beam(head+ahead*.072-Z*.048,head+ahead*.072+Z*.048,.022,.032,Color("839b90"))
-		jacket.pipe(head+up*.021,head+up*.078,.083,Color("ac7046"),14,.059)
+		jacket.pipe(head+up*.021,head+up*.078,.083,paint,14,.059)
 		var bill:=head+up*.034+ahead*.053
-		jacket.beam(bill-Z*.059,bill+Z*.059,.106,.017,Color("654838"))
+		jacket.pipe(head+up*.021,head+up*.034,.111,paint,14)
+		jacket.beam(bill-Z*.063,bill+Z*.063,.106,.017,Color("654838"))
 	else:
 		jacket.pipe(head-Y*.066,head+Y*.05,.066,Color("96593c"),10,.076)
 		jacket.pipe(head-Y*.022,head+Y*.017,.078,BOOT,12)
@@ -251,7 +275,32 @@ func person(parent:Node3D,seat:Vector3,flat:=false,sitting:=true):
 		else:
 			jacket.pipe(head-Y*.077,head-Y*.023,.096,RUST,11)
 	# One carry stripe in every job, including the covered faces.
-	jacket.pipe(Y*.13,Y*.159,.119,HELMET,12)
+	jacket.pipe(Y*.13,Y*.159,.119,paint,12)
+	var ahead_dir:=Vector3(.218,.976,0.) if flat else X
+	var crown:=Vector3(-.976,.218,0.) if flat else Y
+	var chin:=head-crown*.066+ahead_dir*.017
+	jacket.pipe(chin,head+ahead_dir*.026,.042,Color("9c6042"),10,.057)
+	if not visor:
+		var face:=head+ahead_dir*.067
+		jacket.pipe(face-crown*.026,face+ahead_dir*.026-crown*.019,.015,Color("ae7755"),7,.01)
+		for side in [-1.,1.]:
+			var eye:Vector3=face+Z*.033*side+crown*.006
+			jacket.pipe(eye,eye+ahead_dir*.015,.025,BOOT,10)
+			jacket.pipe(eye+ahead_dir*.014,eye+ahead_dir*.018,.019,Color("839996"),10)
+	if task=="watch":
+		jacket.pipe(head-X*.03+Y*.028,head-X*.03+Y*.05,.129,paint,14,.093)
+	if task=="decant":
+		jacket.pipe(head+Y*.05,head+Y*.093,.079,BRASS,10,.018)
+	if task=="gang":
+		jacket.block(head+Y*.061,Vector3(.041,.05,.143),.014,RIM)
+	if task=="winch":
+		jacket.pipe(head+Y*.012,head+Y*.04,.109,paint,12)
+	if task=="capstan":
+		jacket.pipe(head+Y*.036,head+Y*.063,.109,RIM,11)
+	if task=="rack":
+		jacket.pipe(head+Y*.077,head+Y*.101,.043,paint,10)
+	if task=="standpipe":
+		jacket.pipe(head+Y*.055,head+Y*.109,.066,paint,10,.043)
 	# Yard leather, high-visibility shoulder tabs and task-specific kit.
 	for side in [-1.,1.]:
 		jacket.pipe(Vector3(-.032,.156,side*.099),Vector3(.041,.159,side*.097),.044,RIM)
@@ -265,11 +314,11 @@ func person(parent:Node3D,seat:Vector3,flat:=false,sitting:=true):
 				var p:Vector3=head+Z*.104*side
 				jacket.pipe(p,p+Z*.021*side,.036,BRASS,10)
 		"pitch","blade","sorter":
-			jacket.block(Vector3(.098,.038,0),Vector3(.041,.271,.186),.016,Color("914c2e"))
+			jacket.block(Vector3(.098,.069,0),Vector3(.041,.185,.186),.016,Color("914c2e"))
 			jacket.block(head+X*.093,Vector3(.041,.13,.164),.016,OIL)
 			jacket.block(head+X*.117,Vector3(.011,.066,.131),.004,Color("94b7b0"))
 		"watch","grit":
-			jacket.pipe(-Y*.089,Y*.083,.144,cloth,12,.102)
+			jacket.pipe(-Y*(.039 if task=="watch" else .089),Y*.083,.144,cloth,12,.102)
 			jacket.pipe(Y*.165,Y*.213,.114,BRASS,10,.095)
 		"nest":
 			for i in (9 if uniform!=1 else 0):
@@ -288,7 +337,7 @@ func person(parent:Node3D,seat:Vector3,flat:=false,sitting:=true):
 		var arm:=Kit.new()
 		var elbow:=Vector3(.061,-.1,.043*sign_z)
 		if flat:
-			elbow=Vector3(.015,.068,sign_z*.021)
+			elbow=Vector3(.015,.068,.026 if sign_z<0 else .021)
 		arm.pipe(Vector3.ZERO,elbow,.044,RIM if flat else SEAM,9,.036)
 		piece(limb,arm,"Sleeve"+str(sign_z)+task)
 		var lower:=Kit.new()
@@ -300,9 +349,10 @@ func person(parent:Node3D,seat:Vector3,flat:=false,sitting:=true):
 		glove.pipe(-X*.019,X*.036,.036,BOOT)
 		var palm:=piece(worker,glove,"Grip")
 		var carry:bool=task in ["rack","mortar"] and sign_z>0
-		var grip:=Vector3(.218,waist.y+.069,sign_z*.068)
-		if prone:grip=Vector3(.293 if sign_z>0 else .423,.099,sign_z*.025-.018)
-		if task=="nest":grip=Vector3(.181,.361,.042*sign_z)
+		var grip:=Vector3(.26 if task=="sorter" else .218,waist.y+.069,sign_z*.068)
+		if prone:grip=Vector3(.254 if sign_z>0 else .356,.113,-.065)
+		if carry:grip.z=.133
+		if task=="nest":grip=Vector3(.15 if sign_z>0 else .308,.411,.098 if sign_z>0 else .079)
 		if task=="blade":grip=Vector3(.24,.325,.036*sign_z)
 		var lever:MeshInstance3D
 		if not carry and not prone and task!="nest":
@@ -312,9 +362,9 @@ func person(parent:Node3D,seat:Vector3,flat:=false,sitting:=true):
 			lever=piece(worker,shaft,"Lever")
 			if sign_z>0 and task in ["winch","capstan","gang"]:
 				var axle:=Kit.new()
-				var hub:=Vector3(.205,.279,.094)
-				axle.beam(hub-Z*.059,Vector3(.205,.0,.035),.037,.042,OIL)
-				axle.pipe(hub-Z*.076,hub+Z*.012,.026,BRASS)
+				var hub:=Vector3(.246,.292,.137)
+				axle.beam(hub-Z*.108,Vector3(.246,.0,.029),.022,.025,OIL)
+				axle.pipe(hub-Z*.116,hub-Z*.067,.013,BRASS)
 				piece(worker,axle,"CrankStand")
 		if carry:
 			var load:=Kit.new()
@@ -339,22 +389,22 @@ func reach(kick:float,pull:float):
 		var grip:Vector3=parts[4]
 		var s:float=parts[7]
 		if prone:
-			grip.x-=kick*.048
-			if s>0.:grip+=Vector3(-.056,.016,.012)*pull
+			grip.x-=kick*.024
+			if s>0.:grip+=Vector3(-.028,.008,.011)*pull
 		elif parts[6]:
-			grip+=Vector3(-.058,.125,-.063)*pull
+			grip+=Vector3(-.019,.116,.037)*pull
 		elif task=="nest":
-			grip+=Vector3(-.058*kick,.012*kick-.012*pull,0.)
+			grip+=Vector3(-.043*kick,.024*kick-.05*pull,-.022*pull)
 		elif parts[5] and s>0. and task in ["winch","capstan","gang"]:
 			# One rotation per winding stroke. The other hand holds
 			# the brake lever. The grip and rod share one pivot.
-			grip=Vector3(.205,.279,.094)+Vector3(.072*cos(crank),.072*sin(crank),0.)
+			grip=Vector3(.246,.292,.137)+Vector3(.072*cos(crank),.072*sin(crank),0.)
 		elif parts[5] and s>0.:
-			grip+=Vector3(-.062,.034,0.)*pull
+			grip+=Vector3(-.024,.034,.032)*pull
 		if parts[5]:
-			var base:=Vector3(.205,.017,.068*s)
-			if s>0. and task in ["winch","capstan","gang"]:base=Vector3(.205,.279,.094)
-			if task=="blade":base=Vector3(.255,.039,.036*s)
+			var base:=Vector3(.234,.017,.068*s)
+			if s>0. and task in ["winch","capstan","gang"]:base=Vector3(.246,.292,.137)
+			if task=="blade":base=Vector3(.239,.008,.036*s)
 			_span(parts[5],base,grip)
 		parts[3].position=grip
 		var shoulder:Transform3D=coat.transform*parts[0].transform
@@ -367,6 +417,7 @@ func pose(kick:float,pull:float,idle:float):
 	coat.rotation.y=.139*pull
 	coat.rotation.x=-.073*pull
 	coat.position.x=-.032*kick+.018*pull
+	if task=="nest":coat.rotation.z=.16*kick-.374*pull-.061+.04*idle
 	sleeve.rotation.z=(.585 if not prone else -.5)*pull-.14*kick
 	sleeve.position.x=-.065*pull
 	sleeve.position.y=.155-.047*pull
@@ -382,6 +433,7 @@ func pose(kick:float,pull:float,idle:float):
 
 func work(t:Dictionary,now:float):
 	if joint:platform.rotation.y=joint.rotation.y
+	if prone:platform.transform=joint.transform
 	var cycle:=clampf(t.get("cooldown",0.)*t.get("rate",1.),0.,1.)
 	cycle=maxf(cycle,clampf(t.get("stroke",0.)/.42,0.,1.))
 	cycle=maxf(cycle,clampf(t.get("sounded",0.)/.43,0.,1.))
@@ -402,7 +454,7 @@ func work(t:Dictionary,now:float):
 	if task in ["winch","gang","capstan"]:swing=sin(crank)
 	elif t.get("winding",false) or t.get("latch",-1)>=0:swing=sin(now*9.)
 	pose(smoothstep(.63,.985,cycle),swing,idle)
-	if task=="pitch":coat.rotation.z-=swing*.288
+	if task=="pitch":coat.rotation.z+=swing*.103
 	if task in ["winch","gang","bell","capstan","standpipe","sorter","decant","grit"]:sleeve.rotation.z+=.36*swing
 	if task in ["winch","gang","capstan"]:
 		coat.rotation.y=.37*swing

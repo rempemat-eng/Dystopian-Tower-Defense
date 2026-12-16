@@ -395,6 +395,7 @@ static func _aim_reason(game:Game, t: Dictionary, target: Dictionary) -> String:
 
 static func _priority_axis(priority: String) -> Vector2:
 	match priority:
+		"smart":return Vector2(.70710678,-.70710678)
 		"last": return Vector2.LEFT
 		"strongest": return Vector2.UP
 		"weakest": return Vector2.DOWN
@@ -1298,10 +1299,10 @@ func _shot(fx: Dictionary, p: Vector2, t: float) -> void:
 		if fx.type=="nest":
 			var seat:=preload("res://src/regional/line/extra_watch.gd").seat(fx.get("seat",0),fx.get("hands",3))
 			var aim:=(Vector2(fx.tx-fx.x-seat.x,fx.tz-fx.z-seat.z)).normalized()
-			var span:float=.504 if fx.get("branch",-1)==1 else .428
+			var span:float=.465 if fx.get("branch",-1)==1 else .361
 			var age:float=fx.get("age",0.)
 			var kick:=smoothstep(.64,.991,clampf(1.-age*(2.21 if span>.45 else 2.83),0.,1.))
-			offset=seat+Vector3(span-.058*kick,.397+.124*span*kick,0).rotated(Vector3.UP,-aim.angle())
+			offset=seat+Vector3(span-.036*kick,.435+.11*span*kick,.167).rotated(Vector3.UP,-aim.angle())
 		if (fx.type in ["watch","pitch","standpipe"] or (t<.1 and fx.type in ["repeater","sight","flak","mortar","rack"])) and app:
 			var rig=app.get("rigs")
 			if rig and rig.has_method("working_tip"):

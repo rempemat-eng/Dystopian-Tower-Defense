@@ -1,4 +1,6 @@
 extends Node2D
+const PaintCode=preload("res://src/union_mark.gd")
+const OrderNotes=preload("res://src/dispatch_aim.gd")
 const Notes=preload("res://src/field_notes.gd")
 const Dry=preload("res://src/dry_ticket.gd")
 var _trial_manifest:=[]
@@ -1135,12 +1137,12 @@ func _build_card(i:int,key:String,layout:Vector3i):
 	var x:=8+i*pitch
 	var y:=656
 	var r:=Rect2(x,y,pitch-4,57)
-	_key(key,r,BASE if available else INK,active)
+	_key(key,r,PaintCode.wash(key,BASE if available else INK),active)
 	var index:=CATALOGUE.find(key)
 	var span:=mini(layout.y,55)
 	var compact:=pitch<=158
-	slab(Rect2(x+3,y+4,span-1,47),WELL,4)
-	_register_icon(index,Vector2(x+3+span/2,y+(21 if compact else 27)),mini(span,38 if compact else 52))
+	slab(Rect2(x+3,y+4,span-1,47),PaintCode.tint(key).darkened(.29),4)
+	PaintCode.draw(self,key,Vector2(x+3+span/2,y+(21 if compact else 27)),mini(span,36 if compact else 45))
 	var at:=x+span+6
 	label(at,y+22,t.name.to_upper(),card_type_size(t.name,layout),text,-1,heavy)
 	var paint:=STAMP if active else (GOLD if available else ORANGE)
@@ -1532,7 +1534,7 @@ func hint():
 		tint=AQUA
 	elif key=="priority":
 		var t:Dictionary=game.tower_at(app.selected)
-		msg="T    /    "+priority_hint(t)+"First or last in line, strongest or weakest by remaining health."
+		msg="T    /    Smart, first, last, strongest or weakest.    "+OrderNotes.NOTES[t.type]
 	elif key=="launch":
 		msg=launch_hint(game)
 		if game.wrecks:
@@ -1623,9 +1625,9 @@ func hint():
 		var w:=font.get_string_size(msg,HORIZONTAL_ALIGNMENT_LEFT,-1,18).x+40
 		_space(Vector2(640,720),minf(ui_zoom(),1240./w))
 		slab(Rect2(640-w/2,606,w,33),Color("0c1417f7"))
-		if app.chosen in CATALOGUE:
+		if app.chosen in PaintCode.DEPTS:
 			slab(Rect2(640-w/2-36,606,39,33),DARK)
-			_register_icon(CATALOGUE.find(app.chosen),Vector2(640-w/2-17,622),31)
+			PaintCode.draw(self,app.chosen,Vector2(640-w/2-17,622),31)
 		label(0,629,msg,18,tint,1280)
 
 var _opening:={}

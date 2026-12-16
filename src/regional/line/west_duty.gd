@@ -88,8 +88,16 @@ static func apply(g):
 		g.waves[6].scale*=.952
 		for i in [7,8,9]:
 			g.waves[i].gap+=.34
-			g.waves[i].scale*=.966
+			g.waves[i].scale*=.91
+		# Clear a window for the air watch on the second grade.
+		g.waves[3].gap+=.19
+	elif g.stop==2:
+		# Separate the shoulder riders on the short pad run.
+		g.waves[7].gap+=.49
+		g.waves[7].scale*=.93
 	elif g.stop==3:
 		# Floating vans split fire at the flood gates. Give the local
 		# watch a window to stop the tug after the last van emerges.
 		g.convoy.X.hp=513
+		# Do not let both tenders reach the flooded bypass in lockstep.
+		for i in [7,8,9]:g.waves[i].gap+=.42

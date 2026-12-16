@@ -1,0 +1,81 @@
+extends RefCounted
+## One cut stencil per job. A bit run is a single pass of paint, on either
+## the Ledger or the timber. Keep the neg space open at a 22 px card size.
+const TITLES:=["Gunnery","Road gang","Salvage and weighing","Signals"]
+const COLOURS:=[Color("d44536"),Color("f28b26"),Color("61a546"),Color("468ed2")]
+const CHALK:=Color("fff0cb")
+const STONE:=Color("b3aa91")
+const IRON:=Color("667470")
+const DEPTS:={
+	"repeater":0,"nest":0,"sight":0,"mortar":0,"flak":0,"rack":0,"pitch":0,
+	"comb":1,"block":1,"winch":1,"standpipe":1,"gang":1,"grit":1,
+	"blade":2,"sorter":2,"decant":2,"scale":2,"capstan":2,
+	"watch":3,"bell":3,"condenser":3}
+const CUT:={
+	"repeater":[0,3,126,120,16,40,68],"nest":[0,73,73,73,127,62,0],
+	"sight":[8,62,73,107,73,62,8],"mortar":[3,7,14,28,24,44,127],
+	"flak":[8,8,28,127,8,28,0],"rack":[42,42,127,107,107,127,0],
+	"pitch":[4,12,29,63,119,99,54],"comb":[0,0,42,42,127,127,0],
+	"block":[0,63,63,27,27,127,0],"winch":[12,12,8,12,67,99,62],
+	"standpipe":[3,28,97,24,62,28,62],"gang":[3,5,10,20,40,80,96],
+	"grit":[127,62,28,8,42,8,65],"blade":[20,62,119,99,119,62,20],
+	"sorter":[8,127,8,62,42,42,0],"decant":[8,127,42,73,107,8,28],
+	"scale":[8,8,127,99,65,127,0],"capstan":[62,28,127,85,127,28,62],
+	"watch":[1,35,55,55,35,17,56],"bell":[8,28,54,54,99,127,8],
+	"condenser":[6,38,52,8,22,50,48]}
+static func tint(key:String)->Color:return COLOURS[DEPTS[key]]
+static func wash(key:String,c:Color)->Color:return c.lerp(tint(key),.235)
+static func bars(job:String)->Array:
+	var out:=[]
+	for y in 7:
+		var x:=0
+		while x<7:
+			if not CUT[job][y]&(64>>x):
+				x+=1
+				continue
+			var start:=x
+			while x<7 and CUT[job][y]&(64>>x):x+=1
+			out.append(Vector3(start,y,x-start))
+	return out
+
+static func draw(canvas:CanvasItem,job:String,p:Vector2,span:float,alpha:=1.):
+	var s:=span/9.
+	var ink:=Color(CHALK,alpha)
+	for line:Vector3 in bars(job):
+		var a:=(p+s*Vector2(line.x-3.5,line.y-3.5)).round()
+		var b:=(p+s*Vector2(line.x+line.z-3.5,line.y-2.5)).round()
+		canvas.draw_rect(Rect2(a,b-a),ink)
+
+# Cast bedding is deliberately broken up. Never run a ring round a post.
+# Pairs of edge strips give the four trades different plans from overhead.
+static func foundation(b,job:String,level:int):
+	var dept:int=DEPTS[job]
+	var colour:=tint(job)
+	var width:float=[.702,.67,.64,.576][dept]
+	var depth:float=[.71,.558,.71,.597][dept]
+	var left:=job in ["pitch","gang","watch","blade","decant","mortar","rack","bell","capstan","sorter"]
+	var side:float=1. if left else -1.
+	var centre:=Vector3((width-.218)*side,.124,depth+.045)
+	var wood:=Color("aa8760")
+	for d in [-1.,1.]:
+		var slab:=Vector3((width-.093)*d,.024,0)
+		b.block(slab,Vector3(.19,.078,depth*2),.029,wood if dept==0 else STONE)
+		if dept==1:
+			b.block(slab+Vector3(0,.05,.019),Vector3(.132,.052,1.01),.023,colour)
+			for end in [-.38,.39]:
+				b.block(slab+Vector3(0,.079,end),Vector3(.136,.012,.095),.003,CHALK,.24)
+		if dept==2:
+			b.beam(slab+Vector3(0,.036,-.53),slab+Vector3(-d*.139,.326,0),.059,.068,IRON)
+			b.beam(slab+Vector3(0,.036,.53),slab+Vector3(-d*.139,.326,0),.059,.068,colour)
+		if dept==3:
+			b.beam(slab+Vector3(0,.042,-.446),slab+Vector3(0,1.076,-.446),.071,.064,IRON)
+			b.beam(slab+Vector3(0,.045,-.205),slab+Vector3(0,.67,-.446),.047,.047,colour)
+		b.block(Vector3(0,.032,depth*d),Vector3(2*width,.097,.117),.019,wood if dept==0 else STONE)
+	if dept==3:
+		b.block(Vector3(0,1.079,-.446),Vector3(width*2,.099,.1),.012,colour)
+		for d in [-.42,.42]:b.block(Vector3(d,1.081,-.446),Vector3(.061,.104,.104),.01,CHALK)
+	b.block(centre,Vector3(.451,.246,.064),.017,colour)
+	for line:Vector3 in bars(job):
+		b.block(centre+Vector3((line.x+.5*line.z-3.5)*.029,(3.-line.y)*.029,.034),Vector3(.029*line.z,.029,.004),.001,CHALK)
+	for i in level:
+		b.block(centre+Vector3((.186-.031*i)*side,0,.034),Vector3(.021,.169,.005),.001,CHALK)

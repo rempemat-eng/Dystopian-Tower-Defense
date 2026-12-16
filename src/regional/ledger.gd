@@ -72,6 +72,9 @@ func _register_icon(cell:int,center:Vector2,span:int,opacity:=1.):
 	glyph(_cargo,center,span,opacity)
 
 func glyph(kind:String,p:Vector2,span:float,alpha:=1.):
+	if kind in PaintCode.DEPTS:
+		PaintCode.draw(self,kind,p,span,alpha)
+		return
 	# Deliberately broad cuts. A vehicle stamp is 21 to 36 logical pixels.
 	var ink:=Color(IVORY,alpha)
 	var trim:=Color(GOLD,alpha)
@@ -195,10 +198,10 @@ func _build_card(i:int,key:String,layout:Vector3i):
 	var x:=8+i*layout.x
 	var active:bool=app.chosen==key
 	var stocked:bool=spec.cost<=game.scrap
-	_key(key,Rect2(x,656,layout.x-4,57),BASE if stocked else INK,active)
+	_key(key,Rect2(x,656,layout.x-4,57),PaintCode.wash(key,BASE if stocked else INK),active)
 	var span:=mini(layout.y,48)
-	slab(Rect2(x+3,660,span-1,47),WELL,4)
-	glyph(key,Vector2(x+3+span/2,677),minf(span-1,32.))
+	slab(Rect2(x+3,660,span-1,47),PaintCode.tint(key).darkened(.29),4)
+	PaintCode.draw(self,key,Vector2(x+3+span/2,677),minf(span-1,32.))
 	keycap(x+3,692,str(i+1))
 	var left:=x+span+6
 	var title_text:String=spec.name.to_upper()

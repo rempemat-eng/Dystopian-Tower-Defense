@@ -18,6 +18,7 @@ run_suite() {
     fi
 }
 run_godot --import
+bash test/survey/check.sh
 run_suite test/game_test.gd
 run_suite test/stroke_test.gd
 run_suite test/load_motion_test.gd

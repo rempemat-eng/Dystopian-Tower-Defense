@@ -23,7 +23,8 @@ const DUST_RADIUS := Fan.DUST_RADIUS
 const DUST_REACH := Fan.DUST_REACH
 const TICK := 1.0 / 60
 const VISIBLE_FROM := -RoadMap.ENTRY_LIMIT
-const PRIORITIES := ["first", "last", "strongest", "weakest"]
+const Aim=preload("res://src/dispatch_aim.gd")
+const PRIORITIES := ["first", "last", "strongest", "weakest","smart"]
 const JAM_MULTIPLIER := 1.35
 const BLIND := 1.65
 const LOB_TIME := .42
@@ -224,8 +225,9 @@ func _specialty(t:Dictionary,e:Dictionary)->int:
 func _target(t:Dictionary,exclude:=-1,filter:="")->Dictionary:
 	if t.get("detector",false):return {}
 	var best:={}
-	var rank:=-1
-	var priority:String=t.get("priority","first")
+	var rank:=-INF
+	var priority:String=t.get("priority","smart")
+	var smart:=priority=="smart" and filter!="second"
 	for e in enemies:
 		if e.id==exclude:continue
 		match filter:
@@ -236,8 +238,10 @@ func _target(t:Dictionary,exclude:=-1,filter:="")->Dictionary:
 			"heavy":
 				if not _markable(e):continue
 		if not _valid(t,e):continue
-		var candidate:=int(airborne(e)) if filter=="second" else _specialty(t,e)
-		if candidate>rank or (candidate==rank and _outranks(priority,e,best)):
+		if pending and Aim.remaining(self,e)<=0:continue
+		var candidate:=Aim.score(self,t,e) if smart else float(int(airborne(e)) if filter=="second" else _specialty(t,e))
+		if smart and t.has("practice") and t.practice.has("prefer") and Practice.matches(e,t.practice.prefer):candidate+=2e7
+		if candidate>rank or (candidate==rank and (Aim.breaks_tie(e,best) if smart else _outranks(priority,e,best))):
 			best=e
 			rank=candidate
 	return best
@@ -412,7 +416,7 @@ func _flak(t:Dictionary,wing:Dictionary)->void:
 	var alone:=true
 	for e in enemies.duplicate():
 		if not slots and not (alone and m.has("lone")):break
-		if e.id==wing.id or not airborne(e) or not _targetable("flak",e) or not _in_range(e,wing,m.get("flock",2.25)):continue
+		if e.id==wing.id or (pending and Aim.remaining(self,e)<=0) or not airborne(e) or not _targetable("flak",e) or not _in_range(e,wing,m.get("flock",2.25)):continue
 		alone=false
 		if not slots:break
 		_hit(t,e,roundi(t.damage*m.get("secondary",1.)),true,wing,"second")
@@ -455,12 +459,18 @@ func _blast(t:Dictionary,e:Dictionary):
 	if radius<t.radius or (t.has("practice") and t.practice.has("open") and not map.line_clear(_point(t),_point(e))):t.cooldown+=.32
 	if t.branch==0 and t.get("idle",0.)<.5 and t.has("plot") and _in_range(t.plot,e,1.):
 		t.cooldown*=.83
-	t.plot={"x":e.x,"z":e.z}
-	var packet:={"tower":t,"kind":"lob","time":LOB_TIME,"x":e.x,"z":e.z,"height":e.get("height",0.),
+	var lead:=Aim.point(self,e,LOB_TIME) if t.get("priority","smart")=="smart" and not e.burrowed else _point(e)
+	var delta:=lead-_point(t)
+	if delta.length()>t.range:lead=_point(t)+delta.limit_length(t.range)
+	t.angle=_point(t).angle_to_point(lead)
+	t.plot={"x":lead.x,"z":lead.y}
+	var packet:={"tower":t,"kind":"lob","time":LOB_TIME,"x":lead.x,"z":lead.y,"height":e.get("height",0.),
 		"radius":radius,"target":e.id,"damage":t.damage,"level":t.level,"branch":t.branch,
 		"sound":e.burrowed,"jam":e.jammed}
 	pending.append(packet)
 	_trace(t,e,{},"lob",radius)
+	events.back().tx=lead.x
+	events.back().tz=lead.y
 
 func _impact(p:Dictionary):
 	events.append({"kind":"impact","type":p.tower.type,"x":p.x,"z":p.z,"height":p.height,"radius":p.radius})

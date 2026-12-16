@@ -53,9 +53,9 @@ const BOOK:={
 # time to settle before the two support trucks can reinforce one another.
 const PRESSURE:={
 	"canal":[.97,1.11,1.32,1.96,2.78,3.91,5.08,6.31,7.10,7.83],
-	"mill":[.69,.78,.82,.91,1.14,1.42,1.64,1.90,2.14,2.28],
+	"mill":[.67,.72,.75,.81,1.,1.26,1.5,1.90,2.14,2.28],
 	"dock":[.81,.95,1.16,1.52,1.83,2.28,2.66,3.16,3.67,4.11],
-	"thaw":[1.01,1.24,1.42,1.68,1.98,2.22,2.48,2.94,3.46,3.79]}
+	"thaw":[1.01,1.24,1.42,1.54,1.71,1.98,2.28,2.7,3.46,3.79]}
 const HOME:={
 	"canal":preload("res://src/regional/canal/definition.gd").BOOK,
 	"mill":preload("res://src/regional/mill/register.gd").BOOK,

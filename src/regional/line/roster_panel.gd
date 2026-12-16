@@ -152,8 +152,8 @@ func _line(x:float,y:float,s:String,n:int,ink:Color,w:int,f:Font=heavy):
 	draw_string(f,Vector2(x,y),s,HORIZONTAL_ALIGNMENT_LEFT,w,size,ink)
 
 func _mark(job:String,p:Vector2,size:int,alpha:=1.):
-	if job in CATALOGUE:_register_icon(CATALOGUE.find(job),p,size,alpha)
-	else:glyph(job,p,size,alpha)
+	slab(Rect2(p-Vector2.ONE*size*.5,Vector2.ONE*size),Color(PaintCode.tint(job).darkened(.27),alpha),3)
+	PaintCode.draw(self,job,p,size,alpha)
 
 func _practice(job:String)->String:
 	if not records.active.has(job):return ""
@@ -165,7 +165,7 @@ func _order_slot(i:int):
 	var p:=r.position
 	var job:String=order[i]
 	var focus:=i==slot
-	_face("slot"+str(i),r,MARGIN if focus else BASE)
+	_face("slot"+str(i),r,PaintCode.wash(job,MARGIN if focus else BASE))
 	if focus:box(p.x+5,p.y+1,r.size.x-10,3,GOLD)
 	_line(p.x+11,p.y+24,"%02d"%(i+1),17,GOLD if focus else SUB,36)
 	_mark(job,p+Vector2(23,46),32)
@@ -184,7 +184,7 @@ func _cell(j:int):
 	var place:=order.find(job)
 	var unlocked:=records.unlocked(job)
 	var focus:=job==hover_id or (not hover_id in jobs and j==candidate)
-	_face(job,r,MARGIN if place>=0 else BASE if unlocked else Color("182528"))
+	_face(job,r,PaintCode.wash(job,MARGIN if place>=0 else BASE) if unlocked else Color("182528"))
 	if focus:box(p.x+1,p.y+3,3,50,GOLD if unlocked else BRASS)
 	_mark(job,p+Vector2(27,30),34,1. if unlocked else .42)
 	_line(p.x+52,p.y+25,Trade.NAMES[job].to_upper(),18,PAPER if unlocked else SUB,158)

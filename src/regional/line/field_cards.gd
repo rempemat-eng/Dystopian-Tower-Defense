@@ -55,7 +55,7 @@ const CARDS:={
 	"t:capstan":["Mooring post","Harbour hands pull down a Pontoon van’s side floats and brake the cab.","Vans on the ferry lift or crossing a flooded bank.","Keep the cradle in reach. The crew can also brake Runners and Tenders."],
 	"t:grit":["Gritter","The winter road crew strips skis from Ice runners, ending their spray and steam sprints.","Ice runners speeding through steam.","It also brakes Runners and Buggies. Keep another post for the boiler."],
 	"t:blade":["Blade crew","A Ropewalk fitter salvaged a quarry saw. The boom winds up before dropping on one truck.","Plated trucks and slow road trains.","Cut three plates or deal a heavy hit. Use Road comb to hold a truck in reach. Aircraft fly clear."],
-	"t:nest":["Gun nest","Three hands guard the quarry grades from a sandbagged scaffold. Each follows a different vehicle.","Runners and Buggies arriving together.","Cover the merge. Shots bounce off plate. Only Full gallery can reach aircraft."]}
+	"t:nest":["Gun nest","Three hands guard the quarry grades from a sandbagged scaffold. They spread out in a group.","Runners and Buggies arriving together.","Cover the merge. Shots bounce off plate. Only Full gallery can reach aircraft."]}
 
 # Share the training camera and the depot kits. Seven slots cover the
 # open page and the index, even after browsing the entire archive.
@@ -276,7 +276,7 @@ func _directory():
 
 func _blueprint(x:float,y:float,id:String,_tint:Color):
 	var ink:=Color("a39a82")
-	slab(Rect2(x,y,144,144),Color("c2b599"),5)
+	slab(Rect2(x,y,144,144),Color("c2b599").lerp(_tint,.38) if id.begins_with("t:") else Color("c2b599"),5)
 	for i in range(1,8):
 		box(x+i*18,y+6,1,132,ink)
 		box(x+6,y+i*18,132,1,ink)
@@ -301,7 +301,8 @@ func _draw():
 	var y:=sheet_origin.y
 	var id:String=listing[current] if listing else ""
 	var crew:=id.begins_with("t:")
-	var mark:=AQUA if crew else GOLD
+	var job:=id.substr(2)
+	var mark:=PaintCode.tint(job).lightened(.34) if crew else GOLD
 	var r:=Rect2(sheet_origin,Vector2(PANEL_WIDTH+pad,PANEL_HEIGHT))
 	box(-20,-20,1320,760,Color("071314b3"))
 	slab(r.grow(3.),BRASS,9)
@@ -315,8 +316,14 @@ func _draw():
 	if archive:_directory()
 	if id:
 		var data:Array=CARDS[id]
+		if crew:
+			slab(Rect2(x+16,y+68,672,167),PaintCode.wash(job,INK),6)
+			slab(Rect2(x+181,y+77,29,29),PaintCode.tint(job).darkened(.31),3)
+			PaintCode.draw(self,job,Vector2(x+195,y+91),28.)
+			var line:String="SMART    /    "+OrderNotes.NOTES[job]
+			label(x+190,y+225,line,fit_size(line,book,17,482),mark,-1,book)
 		_blueprint(x+24,y+79,id,mark)
-		label(x+189,y+100,"UNION CREW" if crew else "HAUL BOARD    /    FINAL MACHINE" if id.substr(2) in ENDS else "HAUL BOARD",17,mark,-1,heavy)
+		label(x+(220 if crew else 189),y+100,PaintCode.TITLES[PaintCode.DEPTS[job]].to_upper() if crew else "HAUL BOARD    /    FINAL MACHINE" if id.substr(2) in ENDS else "HAUL BOARD",17,mark,-1,heavy)
 		label(x+189,y+142,data[0].to_upper(),fit_size(data[0].to_upper(),heavy,38,486),PAPER,-1,heavy)
 		_copy(x+190,y+173,data[1],0,SUB)
 		for i in 2:

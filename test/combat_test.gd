@@ -84,7 +84,7 @@ func _priority() -> void:
 	g.upgrade(tower.id, 1)
 	check(tower.priority == "strongest", "Refit preserves target order")
 	g._place(Vector2(0, 3), "sight")
-	check(g.towers.back().priority == "first", "Priority is local to one tower")
+	check(g.towers.back().priority == "smart", "Priority is local to one tower")
 	g.phase = "won"
 	check(not g.set_priority(tower.id, "first"), "No orders after victory")
 	for type in Game.TYPES:
@@ -214,6 +214,7 @@ func _stovepipe():
 	settle()
 	check(runner.hp==1000 and not g.pending,"Incoming damage belongs to the old position")
 	runner.x=3.
+	g.set_priority(tower.id,"first") # Isolate the named impact from automatic target selection.
 	runner.jammed=true
 	var truck:=unit("h",4.5)
 	truck.jammed=true
@@ -239,6 +240,7 @@ func _cover():
 	var pump:Vector2=g.map.SCENERY[3][1]
 	tower.x=pump.x-2.
 	tower.z=pump.y
+	g.set_priority(tower.id,"first") # Isolate the named impact from automatic target selection.
 	var direct:=unit("r",pump.x+2.)
 	var inside:=unit("r",direct.x+tower.radius*.5-.01)
 	var edge:=unit("r",direct.x+tower.radius*.5+.01)
@@ -283,6 +285,7 @@ func _tow_hook():
 	g._reel()
 	check(heavy.drag==1. and g.wrecks.front().reeling==tower.id,"A dive releases the line")
 	setup("winch",3,0)
+	g.set_priority(tower.id,"first") # Isolate the named impact from automatic target selection.
 	var leader:=unit("b",1.)
 	var rear:=unit("r",1.5)
 	rear.distance=leader.distance-Game._gap(leader,rear)

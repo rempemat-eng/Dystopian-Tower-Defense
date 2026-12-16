@@ -485,7 +485,7 @@ func key(code:int):
 				else:say("Check scrap and crew level")
 		KEY_TAB:
 			var t:=g.tower_at(selected)
-			if t:g.set_priority(t.id,Game.PRIORITIES[(Game.PRIORITIES.find(t.priority)+1)%4])
+			if t:g.set_priority(t.id,Game.PRIORITIES[(Game.PRIORITIES.find(t.priority)+1)%Game.PRIORITIES.size()])
 
 func paint(kind:String,t:Dictionary):
 	g.events.append({"kind":kind,"x":t.x,"z":t.z,"value":0})

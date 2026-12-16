@@ -94,7 +94,7 @@ static func _blade(g,t:Dictionary):
 
 static func seat(k:int,n:int)->Vector3:
 	var phi:=TAU*k/n+.236
-	return Vector3(.508*cos(phi),.709,.508*sin(phi))
+	return Vector3(.469*cos(phi),.711,.469*sin(phi))
 
 static func _nest(g,t:Dictionary):
 	if not t.has("chairs"):t.chairs=[]
@@ -102,34 +102,30 @@ static func _nest(g,t:Dictionary):
 	while chairs.size()<t.hands:
 		var i:=chairs.size()
 		chairs.append({"lock":-1,"rest":.084*i,"yaw":TAU*i/t.hands+.236,"fired":0,"pulse":0.})
+	# Lease a different cab to every ready hand. A lone survivor can
+	# take the entire burst. Resolve each hit before assigning the next.
+	var options:=[]
+	for e in g.enemies:
+		if e.hp>0 and g._valid(t,e) and (not g.pending or g.Aim.remaining(g,e)>0):options.append(e)
 	var claimed:={}
-	# A seat keeps its own cab. A free hand cannot double up on it,
-	# even if that hand's previous vehicle left in the same tick.
-	for hand in chairs:
-		hand.rest=maxf(0.,hand.rest-g.TICK)
-		hand.pulse=maxf(0.,hand.pulse-g.TICK)
-		if hand.lock<0:continue
-		var held:=false
-		for e in g.enemies:
-			if e.id!=hand.lock:continue
-			if g._valid(t,e):
-				held=true
-				claimed[e.id]=e
-			break
-		if not held:hand.lock=-1
 	t.cooldown=0.
 	t.lock=-1
 	for i in chairs.size():
 		var hand:Dictionary=chairs[i]
-		var picked:Dictionary=claimed.get(hand.lock,{})
+		hand.rest=maxf(0.,hand.rest-g.TICK)
+		hand.pulse=maxf(0.,hand.pulse-g.TICK)
+		var picked:={}
+		for e in options:
+			if e.hp<=0 or (options.size()>1 and claimed.has(e.id)):continue
+			if not picked:picked=e
+			elif t.priority=="smart":
+				if e.hp<picked.hp or (e.hp==picked.hp and g.Aim.breaks_tie(e,picked)):picked=e
+			elif g._outranks(t.priority,e,picked):picked=e
 		if not picked:
-			for e in g.enemies:
-				if e.hp<=0 or claimed.has(e.id) or not g._valid(t,e):continue
-				var rank:=_rank(e)
-				if not picked or rank>_rank(picked) or (rank==_rank(picked) and g._outranks(t.priority,e,picked)):picked=e
-			if not picked:continue
-			hand.lock=picked.id
-			claimed[hand.lock]=picked
+			hand.lock=-1
+			continue
+		hand.lock=picked.id
+		claimed[hand.lock]=true
 		var offset:=seat(i,t.hands)
 		hand.yaw=atan2(picked.z-t.z-offset.z,picked.x-t.x-offset.x)
 		if t.lock<0:
@@ -146,8 +142,3 @@ static func _nest(g,t:Dictionary):
 			if picked.armor<=0 or (t.branch==1 and t.level==3 and hand.fired%3==0):
 				g._hit(t,picked,t.damage,false)
 		t.cooldown=maxf(t.cooldown,hand.rest)
-
-static func _rank(e:Dictionary)->int:
-	if Flight.airborne(e):return 0
-	if e.armor>0:return 1
-	return 3 if e.type in ["bike","buggy","pinch","sled"] else 2

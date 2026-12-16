@@ -1,0 +1,113 @@
+extends RefCounted
+## Smart fire orders. Keep physical eligibility in Combat so neither
+## a preference nor a training pick grants sight through a wall.
+const NOTES={
+	"repeater":"Follows the fastest light raider until it leaves range.",
+	"mortar":"Leads heavy vehicles and aims into packed traffic.",
+	"comb":"Catches the next ground vehicle crossing the strip.",
+	"winch":"Holds the largest load, then reels if Auto scrap is on.",
+	"sight":"Stays on the toughest heavy vehicle in sight.",
+	"rack":"Picks the vehicle with the most plates left.",
+	"flak":"Picks repairing balloons, then tight groups in the air.",
+	"watch":"Lights the vehicle most other crews can reach.",
+	"pitch":"Picks exposed riders before enclosed cabs.",
+	"standpipe":"Pushes shoulder riders and light cabs first.",
+	"gang":"Cuts Chain tractor carts and towing lines first.",
+	"block":"Stops a Pinch cab before bikes and buggies.",
+	"bell":"Calls out covered vehicles first.",
+	"sorter":"Strips working felt rolls and covered cabs first.",
+	"decant":"Weighs whoever would take the most at the gate.",
+	"scale":"Weighs a loaded sling before other heavy loads.",
+	"capstan":"Catches a Pontoon van before other riders.",
+	"condenser":"Clears steaming vehicles before other cabs.",
+	"grit":"Catches Ice runners before bikes and buggies.",
+	"blade":"Cuts the most plated ground vehicle in reach.",
+	"nest":"Splits fire by lowest health. All hands can hit one cab."}
+
+static func breaks_tie(e:Dictionary,other:Dictionary)->bool:
+	var take:int=e.get("damage",0)
+	var previous:int=other.get("damage",0)
+	if take!=previous:return take>previous
+	return e.distance>other.distance or (e.distance==other.distance and e.id<other.id)
+
+static func point(g,e:Dictionary,seconds:float)->Vector2:
+	var here:=Vector2(e.x,e.z)
+	if e.get("velocity",0.)<=0. or e.has("tank") or g.airborne(e) or e.get("afloat",false):return here
+	var grade:int=e.get("grade",0)
+	var path:Array=g.map.route(grade)
+	var meters:Array=g.map.lengths(grade)
+	var i:int=clampi(e.segment,0,path.size()-2)
+	if here.distance_squared_to(Geometry2D.get_closest_point_to_segment(here,path[i],path[i+1]))>1.44:return here
+	var end:=minf(e.distance+seconds*e.velocity,meters[-1])
+	if end<=e.distance:return here
+	var start:Vector2=path[i].lerp(path[i+1],inverse_lerp(meters[i],meters[i+1],e.distance))
+	var j:=clampi(meters.bsearch(end)-1,i,path.size()-2)
+	return path[j].lerp(path[j+1],inverse_lerp(meters[j],meters[j+1],end))+here-start
+
+# Direct hits debit HP on release. Only committed area hits have time in
+# flight. Re-evaluate with current speed after braking, shunting or rescue.
+static func remaining(g,e:Dictionary)->int:
+	var hp:int=e.hp
+	if not g.pending or g.airborne(e) or e.burrowed or g._deck_shields(e):return hp
+	var plates:int=e.armor
+	for p in g.pending:
+		if p.kind not in ["lob","after"] or p.sound or p.tower.get("sold",false):continue
+		if absf(p.height-e.get("height",0.))>.85:continue
+		if point(g,e,p.time).distance_squared_to(Vector2(p.x,p.z))>p.radius*p.radius:continue
+		if plates>0:
+			plates-=1
+			continue
+		var d:int=p.damage
+		var mode:Dictionary=p.tower.get("practice",{})
+		if mode:d=roundi(d*mode.get("primary" if p.target==e.id else "secondary",1.))
+		if e.jammed:d=roundi(d*(1.15 if p.target!=e.id and g._markable(e) else g.JAM_MULTIPLIER))
+		hp-=d
+	return hp
+
+static func group(g,e:Dictionary,radius:float,sky:bool)->int:
+	var number:=0
+	for other in g.enemies:
+		if other.id==e.id or g.airborne(other)!=sky:continue
+		if not sky and (other.burrowed or absf(e.get("height",0.)-other.get("height",0.))>.85):continue
+		if g._in_range(e,other,radius):number+=1
+	return number
+
+static func score(g,t:Dictionary,e:Dictionary)->float:
+	var light:bool=e.type in ["bike","buggy","pinch","sled"]
+	var heavy:bool=g._markable(e) or e.get("length",0.)>=1.9 or e.armor>0
+	match t.type:
+		"repeater":
+			if e.id==t.lock:return 1e6
+			return (100. if light or g.airborne(e) else 0.)+float(e.get("speed",0.))
+		"mortar":
+			if e.burrowed:return 99.
+			return (4. if heavy else 0.)+group(g,e,g.blast_radius(t,e),false)+int(e.jammed)
+		"sight":
+			if e.id==t.lock:return 1e7
+			return (1e6 if heavy else 0.)+e.hp
+		"rack","blade":return e.armor
+		"winch":
+			if t.level==3 and t.branch==1 and e.hook>=0:return 1000.
+			return e.get("damage",0)
+		"pitch":return 2. if e.type in ["bike","pinch","sled"] else float(e.type=="buggy")
+		"flak":
+			if not g.airborne(e):return 0.
+			if e.get("service_left",0.)>0.:return 100.
+			return 1.+group(g,e,t.get("practice",{}).get("flock",2.25),true)
+		"watch":
+			var n:=0
+			for post in g.towers:
+				if post.type in ["watch","comb","bell"] or not g._in_range(post,e,post.range):continue
+				if g._valid(post,e):n+=1
+			return n
+		"standpipe":return 2. if e.type=="bike" else float(light)
+		"bell":return float(e.get("wrapped",false) or e.get("cover",0.)>0. or e.type=="dray")
+		"block":return float(e.type=="pinch")
+		"condenser":return float(e.get("working",false) or e.type in ["flush","boiler"])
+		"scale":return float(e.type in ["hauler","sling"])
+		"decant":return float(e.get("damage",0))
+		"gang":return 2. if e.type=="chain" and e.get("carts",2)>0 else float(g._specialty(t,e)>0)
+		"grit":return 2. if e.type=="sled" else float(light)
+		"sorter":return float(e.get("rolls",false) or e.get("cover",0.)>0. or e.type in ["dray","carrier","press"])
+		"nest":return 1e7-e.hp
+	return g._specialty(t,e)
