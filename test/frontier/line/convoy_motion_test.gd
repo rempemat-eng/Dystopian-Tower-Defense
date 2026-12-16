@@ -18,6 +18,19 @@ func _initialize():
 	for region in FLEET:
 		for k in region:
 			var truck:=stock.rolling(k)
+			if k in ["bike","buggy","breaker"]:
+				var bed=truck.beds[0]
+				var front:=0.
+				var rear:=0.
+				for j in bed.joints:
+					if j.kind!="wheel":continue
+					var radius:float=truck.unit*j.radius
+					var hub:Vector3=bed.transform*j.pivot
+					verify(absf(hub.y-radius)<.001,k+" tread meets the road")
+					if j.steer:front=radius
+					else:rear=radius
+				verify(front>0. and rear>front,k+" unequal tyre radii")
+				verify(truck.rake.basis.x.y>.04,k+" cab rises towards rear")
 			var pose:={"distance":0.,"id":1,"hp":100,"max_hp":100,"velocity":0.}
 			Trim.ride(truck,pose,0.)
 			var fittings:Array=truck.get_meta("road_motion")

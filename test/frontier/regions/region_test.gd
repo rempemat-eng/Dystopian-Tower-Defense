@@ -45,6 +45,16 @@ func _test(job:String,region:String):
 		van.free()
 		donor.free()
 		return
+	# A reissued rig must neither drop the winter chains nor raise the hub
+	# again when the same yard loads another shift.
+	if job=="runner":
+		var wheel=van.parts("wheel").filter(func(j):return not j.steer)[0]
+		var fixed:Vector3=wheel.pivot
+		var radius:float=wheel.radius
+		var mesh:Mesh=wheel.mesh
+		check(Issue.fit(van,region),label+" remount")
+		check(fixed==wheel.pivot and radius==wheel.radius and mesh==wheel.mesh,label+" one tyre refit only")
+		check(absf((van.bed.transform*fixed).y-radius*van.unit)<.001,label+" chained hub on ground")
 	var turn:=van.bed.limits.size*van.unit
 	var ref:=donor.bed.limits.size*donor.unit
 	check(is_equal_approx(ref.x,turn.x) and is_equal_approx(ref.z,turn.z),label+" same footprint")

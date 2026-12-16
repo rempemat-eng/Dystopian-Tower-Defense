@@ -28,7 +28,8 @@ static func make(job:String,load_id:=-1)->Drive:
 			bed.enamel.set_shader_parameter("char_level",.48 if job=="chief" else .91)
 			if k==0:
 				Trim.seat(bed,drive.unit,data.bounds,job)
-				if job=="breaker":drive.offroad(bed,1.39,.086,.035)
+				drive.road_stance(bed)
+		if job=="runner":drive.road_stance(bed)
 		if job=="picker":
 			for hinge in bed.joints:
 				if hinge.kind=="hook":drive.bind_hook(hinge)
@@ -141,6 +142,14 @@ class Drive extends Node3D:
 	var release_offset:=Transform3D.IDENTITY
 	var rake:=Transform3D.IDENTITY
 	static var tread_stock:={}
+	# Use the same hub clearance on the dispatch body and the replacement
+	# wheels with chains. Always start from the workshop dimensions.
+	func road_stance(bed:Bed):
+		match job:
+			"runner":offroad(bed,1.115,.062,.016)
+			"buggy":offroad(bed,1.355,.089,.049)
+			"breaker":offroad(bed,1.39,.086,.035)
+
 	# Refit tyre vertices once, in donor coordinates. Hub centres rise by
 	# precisely the radius difference. Suspension never scales an axle.
 	func offroad(bed:Bed,ratio:float,angle:float,track:float):

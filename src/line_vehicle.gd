@@ -55,8 +55,7 @@ func _init(code:String,version:int=0):
 	bed.transform=Transform3D(frame,-(frame*center))
 	bed.enamel.set_shader_parameter("char_level",.65 if key=="kite" else .9)
 	Stock.Trim.fit(bed.paint,key,bed.transform)
-	if code=="buggy":offroad(bed,1.355,.089,.049)
-	elif code=="bike":offroad(bed,1.158,.052,.009)
+	road_stance(bed)
 	for j in bed.joints:
 		if not _parts.has(j.kind):_parts[j.kind]=[]
 		_parts[j.kind].append(j)
