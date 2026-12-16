@@ -35,8 +35,9 @@ func click(id:String,release:=""):
 	panel._input(event)
 
 func run():
-	var label:=preload("res://src/regional/ledger.gd").SIGNS
-	check(label.get("PATCH BALLOON","")=="BALLOON","The former repair van has a compact flight forecast")
+	for name_ in ["Patch balloon","Ice runner","Pontoon van","Travelling boiler","Floating workshop"]:
+		var text:=preload("res://src/hud.gd").call_sign({"name":name_,"type":"job"})
+		check(text==name_.to_upper(),"Uncut field name "+name_)
 	quit(1)
 	root.add_child(panel)
 	root.add_child(portrait)

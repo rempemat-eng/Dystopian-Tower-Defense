@@ -8,9 +8,6 @@ var last_hover:={}
 const KEYS:={"speed":KEY_X,"sound":KEY_M,"help":KEY_H,"pause":KEY_P,
 	"spill":KEY_W,"launch":KEY_SPACE,"ledger":KEY_L,"priority":KEY_TAB,
 	"upgrade":KEY_Q,"alternate":KEY_E,"reel":KEY_R,"surge":KEY_S,"sell":KEY_DELETE,"close":KEY_ESCAPE}
-const SIGNS:={"ROAD BOSS":"CHIEF","LAST DRAW":"DRAW","SKIN CART":"SKIN","ICE RUNNER":"ICE RUN.","PONTOON VAN":"RAFT","TOLL":"DREDGE","CHAIN TRACTOR":"CHAIN","LOCK DREDGER":"DREDGE","COVERED DRAY":"DRAY",
-	"PATCH BALLOON":"BALLOON","FELT PRESS":"PRESS","PINCH CAB":"PINCH","FELT CARRIER":"FELT",
-	"SERVICE VAN":"SERVICE","TRAVELLING BOILER":"BOILER","SLING CARRIER":"SLING","FLOATING WORKSHOP":"SHOP"}
 const TRADES:={"blade":"Cut","nest":"Split","decant":"Bleed","grit":"Grit","capstan":"Moor","gang":"Cut","bell":"Relay","sorter":"Peel","block":"Brake","condenser":"Cool","scale":"Weigh"}
 
 func _unit()->String:return driver.unit() if driver else super._unit()
@@ -58,12 +55,6 @@ func _register(id:String,r:Rect2)->bool:
 
 func keycap(x,y,key:String):
 	super.keycap(x,y,"W" if driver and key=="B" else key)
-
-func label(x,y,s,size,color=PAPER,width=-1,f=font):
-	if y==40 and width>0 and size==12:
-		s=SIGNS.get(s,s)
-		size=fit_size(s,f,size,width-1)
-	super.label(x,y,s,size,color,width,f)
 
 func _register_icon(cell:int,center:Vector2,span:int,opacity:=1.):
 	if _cargo not in ["breaker","chief","draw","bladder","sled","raft","chain","dredger","dray","service","press","pinch","carrier","flush","boiler","sling","shop"]:

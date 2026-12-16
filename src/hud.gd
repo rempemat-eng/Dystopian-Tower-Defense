@@ -636,7 +636,7 @@ func pressure(board)->Dictionary:
 			if kind!="boss":
 				if not specialist and best.specialist:continue
 				if specialist==best.specialist and (delta<rise or (delta==rise and count<=best.count)):continue
-		var names:=vehicle_name(spec) if kind=="boss" else call_sign(spec).capitalize()
+		var names:=vehicle_name(spec)
 		if count>1:names=names.trim_suffix("y")+"ies" if kind=="buggy" else names+"s"
 		best={"class":kind,"total":total,"count":count,"label":names if kind=="boss" and count==1 else "%d %s"%[count,names],
 			"specialist":specialist,"advice":_advice(board,spec)}
@@ -655,7 +655,7 @@ func _advice(board,spec:Dictionary)->String:
 		"kite":return "Ratchet or Cloudburst"
 		"tipper":return "Fan clears dust"
 		"flatbed":return "Lift wrecks early"
-		"tender":return "Guard wet banks" if board.restriction=="dry" else "Pump a flooded bank"
+		"tender":return "Guard wet banks" if board.restriction=="dry" else "Pump wet banks"
 		"boss":
 			if board.mode==2:return "Spill on first warning"
 			match spec.get("machine",""):
@@ -669,7 +669,7 @@ func dispatch_preview(board)->String:
 	var note:=pressure(board)
 	var advice:String=note.advice
 	if alarm.cue=="tide":advice="Bank %d floods at %d s"%[alarm.bank+1,alarm.left]
-	return ("%d inbound  /  %s  /  %s"%[note.total,note.label,advice]).to_upper()
+	return ("%d inbound · %s · %s"%[note.total,note.label,advice]).to_upper()
 
 # One sign hangs off the manifest rail. The two brass stops run in first,
 # the type seats on the rebound, then a rule sweeps under the line.
@@ -934,16 +934,27 @@ func _divider(x):
 	box(x,5,1,35,DARK)
 	box(x+1,5,1,35,RULE)
 
-# Use the depot shorthand under each glyph. Hover and quick help give its
-# full call sign, toll and behaviour, including the four distinct end crews.
+# The top register has one shared name source. A long two-word
+# entry gets two baselines and a shorter icon row, never ellipses.
 static func call_sign(spec:Dictionary)->String:
-	if spec.has("trial") and spec.type in Dry.SHORT:return Dry.SHORT[spec.type]
-	match spec.type:
-		"boss":return {"rake":"RAKE","jack":"JACK","tug":"TUG"}.get(spec.get("machine",""),"TOLL")
-		"tipper":return "TIPPER"
-		"flatbed":return "FLATBED"
-		"tender":return "TENDER"
 	return vehicle_name(spec).to_upper()
+
+static func register_lines(text:String,face:Font,width:int)->PackedStringArray:
+	if face.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,12).x<=width-3 or " " not in text:
+		return PackedStringArray([text])
+	return text.split(" ",false,1)
+
+func _manifest_name(x:int,width:int,text:String,ink:Color):
+	var rows:=register_lines(text,heavy,width)
+	for i in rows.size():
+		var line:=rows[i]
+		var em:=12 if rows.size()==1 else 11
+		var span:=heavy.get_string_size(line,HORIZONTAL_ALIGNMENT_LEFT,-1,em).x
+		var squeeze:=minf(1.,(width-3.)/span) if span else 1.
+		var anchor:=Vector2(x+width*.5,(40 if rows.size()==1 else 30+i*12))
+		draw_set_transform_matrix(_zone*Transform2D(0.,Vector2(squeeze,1.),0.,anchor))
+		label(-span*.5,0,line,em,ink,-1,heavy)
+	draw_set_transform_matrix(_zone)
 
 # Keep the same portrait slots when a type runs out. Units already on the
 # road and entries waiting at the gate both count toward the live total.
@@ -1090,14 +1101,22 @@ func top_bar():
 		var cell_width:=roundi(first+(j+1)*pitch)-x
 		if _register("enemy"+str(index),Rect2(x,0,cell_width,45)):box(x,0,cell_width,45,IRON)
 		if j>0:box(x,7,1,31,RULE)
+		var words:=call_sign(spec)
+		var two:=register_lines(words,heavy,cell_width).size()>1
 		if game.phase=="build":
+			var hold:=_zone
+			if two:
+				_zone=_zone*Transform2D(0.,Vector2(.77,.72),0.,Vector2((x+cell_width*.5)*.23,0))
+				draw_set_transform_matrix(_zone)
 			_planned_vehicle(spec,amount,x,cell_width)
+			_zone=hold
+			draw_set_transform_matrix(_zone)
 		else:
-			var span:=mini(36,cell_width-22)
+			var span:=mini(21 if two else 30,cell_width-22)
 			var cx:=x+cell_width/2
-			Dry.ink(self,spec,Vector2(cx-10,16),span,1. if amount else .35)
-			label(cx+span/2-8,23,str(amount),18 if span>31 else 16,CHALK if amount else SUB,21,heavy)
-		label(x,40,call_sign(spec),12,SUB if amount else Color("91a09c"),cell_width)
+			Dry.ink(self,spec,Vector2(cx-10,11 if two else 16),span,1. if amount else .35)
+			label(cx+span/2-8,16 if two else 23,str(amount),15 if two else 18,CHALK if amount else SUB,21,heavy)
+		_manifest_name(x,cell_width,words,SUB if amount else Color("91a09c"))
 	_divider(right)
 	_control_glyph("speed",Rect2(right+9,6,67,34))
 	_control_glyph("sound",Rect2(right+80,6,45,34))
@@ -1639,7 +1658,7 @@ func opening_forecast()->String:
 func forecast(board=null)->String:
 	if board==null:board=game
 	var note:=pressure(board)
-	return "%d inbound  /  %s  /  %s   •   %s"%[note.total,note.label,note.advice,_first_group(board)]
+	return "%d inbound · %s · %s  /  %s"%[note.total,note.label,note.advice,_first_group(board)]
 
 func launch_hint(board)->String:
 	# The upper strip already gives the count and key threat. At the
@@ -1653,7 +1672,7 @@ func _first_group(board)->String:
 	var row:Dictionary=board.dispatch()
 	var first:String=row.formation.strip_edges().get_slice(" ",0)
 	var parts:=PackedStringArray()
-	var text:="First group   "
+	var text:="First group  "
 	if board.phase=="build":
 		# Show one entry per class, ordered by first arrival. Alternating
 		# convoys can have eight cabs and still need room for grade counts.
@@ -1664,7 +1683,7 @@ func _first_group(board)->String:
 			var spec:Dictionary=board.convoy[code]
 			var n:=first.count(code)
 			parts.append(("%d×"%n if n>1 else "")+call_sign(spec)+" "+gate_debit(spec))
-		text+="  ".join(parts)+"  /  "+_unit()+" each"
+		text+=" ".join(parts)+" / "+_unit()+" each"
 	else:
 		var count:=0
 		var code:=""
@@ -1679,7 +1698,7 @@ func _first_group(board)->String:
 		var ground:=[0,0]
 		for i in first.length():
 			if board.convoy[first[i]].type!="kite":ground[board.map.traffic.grade(row,i)]+=1
-		if ground[0]+ground[1]>0:text+="    •    %d upper, %d lower"%ground
+		if ground[0]+ground[1]>0:text+=" · %d upper, %d lower"%ground
 	return text
 
 func frame(x,y,w,h,heading):
@@ -1845,7 +1864,7 @@ func ledger():
 		cost="Crew van    /    No depot repairs"
 		hint_text="Crew change used this shift." if game.relieved else "Pause between waves from wave 6 for one change."
 	elif game.overtime:
-		hint_text="[J]   One portable repair from wave 7." if game.fitting==5 else "[J]   From wave 7. Extra %d-scrap seal after 15, 20, 25…"%Game.RETURN_REPAIR
+		hint_text="[J]   One portable repair from wave 5." if game.fitting==5 else "[J]   From wave 5. Extra %d-scrap seal after 15, 20, 25…"%Game.RETURN_REPAIR
 		if game.fitting!=5 and game.repairs>=game.repair_limit():cost="Next seal after wave %d"%maxi(15,ceili(game.wave/5.)*5)
 	label(481,457,cost,19,AQUA)
 	label(432,502,hint_text,17,SUB,416,book)

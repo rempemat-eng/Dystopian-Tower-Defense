@@ -87,7 +87,9 @@ func _run():
 			var kind:String=spec.get("machine",spec.type)
 			check(cell in range(10,25) and slots.get(cell,kind)==kind,"Fleet glyph belongs to "+kind)
 			slots[cell]=kind
-			fits(panel.call_sign(spec),panel.font,12,49)
+			var full:String=panel.call_sign(spec)
+			var parts:PackedStringArray=panel.register_lines(full,panel.heavy,49)
+			check(parts.size()<=2 and " ".join(parts)==panel.vehicle_name(spec).to_upper(),"Full register name "+kind)
 	check(slots.size()==13,"Every vehicle and local final has a distinct glyph")
 	var winch:={"type":"winch","level":1}
 	var original_fitting:int=g.fitting
