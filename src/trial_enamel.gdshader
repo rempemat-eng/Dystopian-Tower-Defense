@@ -15,6 +15,7 @@ uniform vec3 shell_center = vec3(0.);
 uniform vec3 shell_scale = vec3(1.);
 uniform float damage = 0.;
 uniform bool fabricated = false;
+uniform bool depot_staff = false;
 uniform bool textile = false;
 uniform vec3 shop_red;
 uniform vec3 shop_blue;
@@ -113,6 +114,15 @@ void fragment(){
 	// Board tallies light across regional paint and donor swaps.
 	metal *= 1.-char_level*(.18+.27*soot)*(1.-smoothstep(.52,.84,v))*(1.-.48*wear);
 	metal *= 1.-damage*(.067+.42*soot);
+	float crown=smoothstep(.48,.95,upper);
+	float ink=smoothstep(.08,.27,v)*(1.-smoothstep(.67,.89,v));
+	if(depot_staff){
+		vec3 primer=mix(vec3(.62,.57,.49),vec3(.57,.69,.65),step(coat.r,coat.b));
+		metal=mix(metal*1.075,primer,ink*.27);
+	}else if(deposit>0.){
+		// Chalk only sun-facing tops. Keep tyres, windows and dark hoods.
+		metal+=vec3(.128,.113,.084)*crown*ink*(.64+.55*patina);
+	}
 	ALBEDO=metal*ao;
 	ROUGHNESS=clamp(.94-wear*.23-paint*.18+grains.g*.065,.53,.98);
 	SPECULAR=.23+paint*.15;
@@ -122,7 +132,7 @@ void fragment(){
 		SPECULAR=.025;
 		ALBEDO=mix(ALBEDO,pow(max(coat,vec3(.0)),vec3(1.52))*ao*vec3(.80,.72,.59),flake*.81);
 	}
-	EMISSION=metal*vec3(.072,.046,.027)*ao;
+	EMISSION=metal*vec3(.072,.046,.027)*ao+vec3(.055,.049,.044)*pow(1.-abs(dot(NORMAL,VIEW)),3.);
 	// A strike catches the raised edges of the near shoulder. Local
 	// machines and indirect hits have no incoming plane. Keep that
 	// glint on the forward cab instead of lighting the whole body.

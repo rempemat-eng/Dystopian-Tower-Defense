@@ -22,6 +22,7 @@ void fragment(){
 	float paper=smoothstep(.53,.82,dot(enamel,vec3(.29,.6,.11)));
 	vec3 paint=mix(enamel,vec3(.61,.41,.26),.43*chip*(1.-paper));
 	ALBEDO=paint*clamp(.82+.39*grain.r+.18*(streak-.5)+.06*facing,.68,1.18);
+	EMISSION=vec3(.044,.041,.031)*pow(1.-abs(dot(NORMAL,VIEW)),3.);
 	ROUGHNESS=.89-.18*chip;
 	SPECULAR=.19;
 }

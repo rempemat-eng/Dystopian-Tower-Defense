@@ -1273,15 +1273,23 @@ func _work(fx:Dictionary,t:float):
 			_streak(chip,chip+Vector2(2.1,1.3),1.4,Color(COPPER if i%2 else STEEL,1.-u))
 		return
 	at.y-=_impact_lift(fx)
-	if kind=="bell":
-		if u<.53:_glint(at,4.*(1.-u/.53),GOLD,1.-u/.53)
+	if kind=="condenser":
+		var from:=Map.screen(Vector2(fx.x,fx.z+.68))-Map.lift(1.295)
+		for i in _count(9):
+			var progress:=clampf(u*1.48-.057*i,0.,1.)
+			var curl:=Vector2(1.7*sin(3.1*i),-6.-i*.56)*sin(PI*progress)
+			_puff(from.lerp(at,progress)+curl,1.35+progress*4.,Color("c6e0ec",.53*(1.-u)))
 		return
-	if kind in ["gang","scale","capstan"]:
+	if kind=="bell":
+		if u<.53:_glint(at,4.*(1.-u/.53),Color("b9d9ea"),1.-u/.53)
+		return
+	if kind in ["scale","capstan","decant"]:
 		_sparks(at,Vector2.UP,u,BRASS,4,19.)
 		return
 	for i in _count(5):
 		var drift:=Vector2(2.*(i-2),-8.-i*3.)*u
-		if kind=="sorter":_streak(at+drift,at+drift+Vector2(3.,-4.).rotated(i+u*4.),1.9,Color(SAND,1.-u))
+		if kind=="gang":_streak(at+drift,at+drift+Vector2(2,-4),1.36,Color(STEAM,.71*(1.-u)))
+		elif kind=="sorter":_streak(at+drift,at+drift+Vector2(3.,-4.).rotated(i+u*4.),1.9,Color(SAND,1.-u))
 		else:_puff(at+drift,1.6+u*3.,Color(STEAM,.77*(1.-u)))
 
 func _shot(fx: Dictionary, p: Vector2, t: float) -> void:

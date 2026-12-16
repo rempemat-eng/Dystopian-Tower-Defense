@@ -48,6 +48,7 @@ static func dress(root:Node3D,job:String,stop:="",union:=false):
 	for node:MeshInstance3D in root.find_children("*","MeshInstance3D",true,false):
 		var mat:=node.material_override
 		if mat is ShaderMaterial and mat.shader==ENAMEL and not mat.get_shader_parameter("fabricated"):
+			mat.set_shader_parameter("depot_staff",union)
 			if mat not in stamped and not union and job!="chief":
 				_weather(mat,stop)
 				stamped[mat]=true
@@ -62,6 +63,7 @@ static func dress(root:Node3D,job:String,stop:="",union:=false):
 			steel.shader=ENAMEL
 			steel.set_shader_parameter("surface",TOOTH)
 			steel.set_shader_parameter("fabricated",true)
+			steel.set_shader_parameter("depot_staff",union)
 			steel.set_shader_parameter("textile",canvas)
 			_weather(steel,district)
 			finishes[code]=steel

@@ -281,7 +281,7 @@ class Yard extends "res://test/dry_road/finals/carrier.gd":
 		for z:float in S:
 			pipe(high,Vector3(1.342,1.046,z*.306),.032,STEEL,8)
 		hoop(high,X,.082,.024,OXIDE,13)
-		Operator.fit(self,saddle+Y*.066,"rider",DOOR,1.,grips,boots)
+		Operator.fit(self,saddle+Y*.066,"rider",DOOR,.827,grips,boots)
 
 func _initialize():
 	var args:=OS.get_cmdline_user_args()

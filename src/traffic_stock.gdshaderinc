@@ -136,7 +136,9 @@ void fragment() {
 			float deposit = verge*(.12+.88*patchiness);
 			paint = mix(paint,sediment*lightness,.65*deposit);
 			relief = (.39+.52*deposit)*(1.-.52*sweep);
-			stain = -.088*sweep+.065*deposit;
+			stain = -.076*sweep+.059*deposit;
+			// Pale aggregate is restricted to the surveyed road channel.
+			paint += mix(vec3(.097,.079,.057),sediment*.111,.38)*(.84-.29*sweep+.19*patchiness);
 			flake = 0.;
 		} else {
 			// Splash at the foot of the wall, narrow leaching streaks above
@@ -232,6 +234,16 @@ void fragment() {
 		float return_light = stock_id==4 ? .027+.013*roof : .017;
 		EMISSION += vec3(1.,.89,.79)*return_light*(.36+.64*sky);
 		EMISSION += vec3(.043,.029,.018)*lightness;
+	}
+	if(site){
+		float grey=dot(paint,vec3(.22,.68,.1));
+		paint=mix(paint,vec3(grey),.23);
+		value=mix(value,1.,.12);
+	}else if(crew){
+		// Lift only legible middle values. Keep joints and glass dark.
+		float enamel=smoothstep(.018,.154,lightness)*(1.-smoothstep(.54,.91,lightness));
+		paint=mix(paint,paint*1.17+vec3(.066,.067,.061),enamel*.84);
+		EMISSION+=vec3(.062,.054,.044)*pow(1.-abs(dot(NORMAL,VIEW)),3.);
 	}
 	ALBEDO = paint*value;
 	ROUGHNESS = clamp(rough,.41,.98);

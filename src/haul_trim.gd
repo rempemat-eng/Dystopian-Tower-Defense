@@ -169,6 +169,42 @@ func _stack(x:float,z:float,y:float,dy:float,r:=.04):
 	b.pipe(tip,tip+Y*.005,r*.97,BLACK,10)
 	vents.append(tip)
 
+# A work-specific shield or roof rail. Only the fighter pair keep bars.
+func _canopy(key:String,x:float,y:float,w:float,h:float):
+	var top:=Vector3(x,y,0)
+	var edge:=top-X*.083
+	match key:
+		"tender","raft","bladder":
+			for i in 3:
+				var p:=top+Z*w*(i-1)*.61
+				b.pipe(p-Z*.053,p+Z*.053,.034,WHITE if i==1 else OX,9)
+			b.pipe(top-Z*w,top+Z*w,.019,LIP,10)
+		"pinch","bike","sled":
+			# Low wrapped deflector with a single white cut.
+			b.beam(top-Z*w,top+Z*w,.024,.031,OX)
+			b.beam(top-Z*w*.33,top+Z*w*.05,.028,.035,WHITE)
+		"rake","jack","tractor","collector":
+			var slope:=Vector3(.074,-h*.81,0.)
+			for sign_:float in [-1.,1.]:
+				var start:=top+Z*w*sign_
+				var stop:=top+Z*w*sign_*.4+slope
+				b.beam(start,stop,.035,.044,OX if sign_>0 else LIP)
+				b.beam(start-X*.218,start,.039,.041,EDGE)
+			b.beam(top-Z*w,top+Z*w,.044,.044,WHITE)
+		"picker","scrapper","flatbed":
+			var end:=edge-X*(w*.51)
+			b.pipe(edge-Z*w,edge+Z*w,.021,OX)
+			for side:float in [-1.,1.]:
+				b.beam(end+Z*side*w-Y*.035,edge+Z*side*w,.041,.031,IRON)
+			_fall(edge-Z*w*.87,edge+Z*w*.56,.089)
+		_:
+			var sail:=Color("a98055") if key in ["crawler","tipper"] else WHITE
+			b.block(edge,Vector3(.206,.028,w*2.),.012,sail)
+			for side:float in [-1.,1.]:
+				var p:=top+Z*side*(w-.035)
+				b.beam(p-X*.163,p-Y*h*.67,.021,.029,OX)
+				b.pipe(p-X*.188+Y*.017,p+X*.008+Y*.017,.013,EDGE)
+
 func _visor(x:float,y:float,w:float,height:float,mesh:bool):
 	var top:=Vector3(x,y,-w)
 	var skirt:=Vector3(.034,-height,0.)
@@ -221,6 +257,7 @@ func _intake(at:Vector3,d:float):
 # Low open coaming, hinged lid and a pale sheepskin jacket. The larger
 # wreck crews search the queue by lamp. The others carry binoculars.
 func _watch(p:Vector3,d:float,search:=false):
+	d*=.752
 	var frame:=b
 	b=lookout
 	bearing=p
@@ -242,6 +279,9 @@ func _watch(p:Vector3,d:float,search:=false):
 	b.pipe(shoulder+Z*.095*d,shoulder-Z*.095*d,.071*d,canvas,12)
 	b.beam(p+Vector3(.081,.081,-.079)*d,shoulder+Z*.102*d,.035*d,.039*d,EDGE)
 	b.beam(p+Vector3(-.086,.064,.058)*d,shoulder-Z*.106*d,.035*d,.039*d,EDGE)
+	b.pipe(head-Y*.083*d,head-Y*.032*d,.052*d,Color("8f5634"),10,.071*d)
+	b.pipe(head+X*.07*d-Y*.036*d,head+X*.111*d-Y*.021*d,.017*d,LIP,7)
+	b.beam(shoulder+Z*.143*d,shoulder+Z*.056*d+Y*.062*d,.098*d,.035*d,EDGE)
 	b.pipe(head-Y*.081*d,head+Y*.049*d,.072*d,Color("985837"),12,.09*d)
 	b.pipe(head-Y*.09*d,head-Y*.041*d,.096*d,OX,12)
 	b.pipe(head+Y*.03*d,head+Y*.09*d,.091*d,Color("835c39"),14,.055*d)
@@ -361,7 +401,15 @@ func _outrider(at:Vector3,jacket:Color,scarf:Color):
 	b.pipe(head-Y*.051,head+Y*.058,.074,BLACK,11)
 	b.pipe(head-Y*.047,head-Y*.017,.084,scarf,11)
 	b.pipe(head+Y*.029,head+Y*.099,.094,Color("c28549"),11,.056)
-	b.block(head+Vector3(.061,.016,.027),Vector3(.053,.035,.117),.008,Color("b2b395"))
+	b.pipe(head+X*.071-Y*.019,head+X*.093,.019,EDGE,8)
+	b.pipe(head-Y*.068+X*.016,head-Y*.039,.048,OX,10,.067)
+	for side in [-1.,1.]:
+		var eye:Vector3=head+Z*side*.036+Y*.014+X*.06
+		b.pipe(eye,eye+X*.031,.032,EDGE,10)
+		b.pipe(eye+X*.031,eye+X*.036,.022,Color("aeaf96"),10)
+		var shoulder:Vector3=at+Vector3(side*.084,.406,.024)
+		b.beam(shoulder,shoulder+Y*.048-X*side*.048,.067,.044,OX)
+	b.block(at+Vector3(-.04,.28,.073),Vector3(.097,.056,.049),.009,LIP)
 	b=stock
 
 func _ironwork(key:String):
@@ -407,7 +455,7 @@ func _ironwork(key:String):
 				_cheek(Vector3(-.039,.247,.32*s),.456,.173,OX if s<0 else enamel,s)
 		"collector":
 			_rake(Vector3(1.352,.095,0),.506,.407,.218,clay)
-			_visor(.982,.954,.372,.306,true)
+			_canopy(key,.982,.954,.372,.306)
 			for s:float in [-1.,1.]:
 				_cheek(Vector3(.371,.569,s*.478),.912,.333,OX if s<0 else enamel,s)
 				var top:=Vector3(.727,.957,s*.418)
@@ -416,10 +464,10 @@ func _ironwork(key:String):
 			_fall(Vector3(-.126,.826,.523),Vector3(.604,.862,.523),.398)
 		"pinch":
 			# Narrow split prow lets the cable crew race the transfer stop.
-			_outrider(Vector3(-.094,.241,.344),Color("d5cbb4"),clay)
+			_fall(Vector3(-.21,.43,.293),Vector3(.051,.414,.306),.057)
 			_rake(Vector3(.755,.114,0),.289,.222,.292,flax)
 			_stack(-.291,-.182,.257,.619,.047)
-			_visor(.312,.698,.187,.189,true)
+			_canopy(key,.312,.698,.187,.189)
 			_cheek(Vector3(-.081,.322,.296),.516,.243,clay)
 			_fall(Vector3(-.359,.447,.337),Vector3(.129,.478,.337),.222)
 		"dray":
@@ -455,19 +503,19 @@ func _work(key:String):
 		"bike":
 			_sill(-.052,.205,.219,.203,.107,BLACK)
 			_stack(-.398,.037,.408,.274,.025)
-			_visor(.185,.417,.084,.104,false)
+			_canopy(key,.185,.417,.084,.104)
 		"buggy":
 			_cage(-.177,.31,.228,.309,.405)
 			_intake(Vector3(.42,.435,0.),.86)
 			_nose(.771,.322,.133,.126,.092,BLACK,false)
 			_sill(.005,.312,.411,.354,.134,OX)
 		"bowser","hauler":
-			_visor(.823,.72,.288,.209,true)
+			_canopy(key,.823,.72,.288,.209)
 			_sill(-.162,.491,1.243,.402,.195,IRON)
 			_stack(.311,.353,.585,.764)
 			_nose(.995,.364,.206,.237,.095,IRON)
 		"picker","scrapper":
-			_visor(.363,.594,.14,.126,true)
+			_canopy(key,.363,.594,.14,.126)
 			_sill(.113,.274,.399,.186,.091,IRON)
 			_stack(.017,-.188,.3,.469,.024)
 		"collector":
@@ -481,9 +529,9 @@ func _work(key:String):
 		"crawler":
 			_sill(-.372,.424,.85,.332,.14,IRON)
 			_stack(-.673,-.232,.415,.374,.038)
-			_visor(.147,.594,.224,.147,true)
+			_canopy(key,.147,.594,.224,.147)
 		"tipper":
-			_visor(1.033,.957,.344,.253,true)
+			_canopy(key,1.033,.957,.344,.253)
 			_nose(1.07,.406,.152,.27,.11,IRON)
 			_stack(.287,-.396,.474,.667)
 		"breaker":
@@ -496,10 +544,10 @@ func _work(key:String):
 			_stack(-.742,.365,.571,.741,.052)
 			_watch(Vector3(.544,1.021,0.),.914,true)
 			_sill(-.127,.483,1.491,.451,.23,BLACK)
-			_visor(.805,.912,.292,.234,true)
+			_canopy(key,.805,.912,.292,.234)
 			_nose(1.298,.48,.095,.223,.12,OX)
 		"flatbed":
-			_visor(.703,.627,.28,.184,true)
+			_canopy(key,.703,.627,.28,.184)
 			_stack(.2,.313,.301,.527)
 			_sill(.388,.293,.434,.34,.15,OX)
 			_nose(1.073,.309,.164,.145,.098,IRON,false)
@@ -509,13 +557,13 @@ func _work(key:String):
 		"jack":
 			_nose(1.291,.439,.151,.242,.23,IRON)
 			_sill(.025,.419,1.49,.451,.173,BLACK)
-			_visor(-.35,.935,.274,.26,true)
+			_canopy(key,-.35,.935,.274,.26)
 			_stack(-.473,-.316,.551,.636,.044)
 		"tender":
 			_nose(.912,.369,.289,.239,.274,OX)
 			_cage(-.298,.491,.273,.475,.412)
 		"raft":
-			_visor(.836,.754,.369,.228,true)
+			_canopy(key,.836,.754,.369,.228)
 			_stack(-.591,-.368,.552,.543)
 		"tug":
 			_nose(1.284,.41,.281,.336,.284,IRON)
@@ -524,7 +572,7 @@ func _work(key:String):
 			_watch(Vector3(.284,1.124,-.013),.91,true)
 		"tractor":
 			_nose(.907,.432,.209,.244,.093,BLACK)
-			_visor(.628,.971,.346,.313,true)
+			_canopy(key,.628,.971,.346,.313)
 			_stack(-.428,.387,.47,.871,.057)
 		"lead","rear":
 			_sill(0.,.495,1.083,.358,.127,OX if key=="lead" else IRON)
@@ -532,7 +580,7 @@ func _work(key:String):
 			_cage(-.214,.31,.183,.349,.495)
 			_sill(-.183,.325,.634,.304,.126,IRON)
 		"bladder":
-			_visor(.751,.94,.334,.282,true)
+			_canopy(key,.751,.94,.334,.282)
 			_nose(.763,.326,.164,.19,.074,OX,false)
 		"dredger":
 			_sill(-.29,.573,1.744,.552,.204,IRON)
@@ -560,10 +608,10 @@ func _work(key:String):
 			_stack(.113,-.333,.516,.651,.039)
 		"sled":
 			_sill(-.243,.181,.556,.147,.084,OX)
-			_visor(.142,.351,.098,.124,false)
+			_canopy(key,.142,.351,.098,.124)
 		"boiler":
 			_nose(1.221,.55,.076,.38,.337,IRON)
-			_visor(1.182,1.09,.327,.272,true)
+			_canopy(key,1.182,1.09,.327,.272)
 			_stack(.295,-.465,.541,.972,.056)
 			_cage(.451,.897,.352,.297,.382)
 			_sill(-.127,.479,1.197,.554,.211,BLACK)

@@ -39,7 +39,7 @@ func inspect(type:String,k:int,plinth:Dictionary,full:bool):
 				# The low blind trades the awning for an open sky.
 				if k==4:
 					if grain==3 and p.x<-.71 and p.y<-.6 and c.b>c.r:stock+=1
-				elif grain==6 and p.z>1.52 and c.b>c.r:stock+=1
+				elif grain==6 and p.x<-.67 and p.z>.29 and c.r>c.b:stock+=1
 			"mortar":
 				if k==4:
 					if grain==1 and p.x<-.61 and absf(p.z-.795)<.052:stock+=1
@@ -66,6 +66,8 @@ func _initialize():
 	var stock=Depot.new()
 	for type in ["repeater","pitch","sight","mortar","rack","flak","comb","winch","standpipe","watch"]:
 		for k in 5:
-			for detail in [true,false]:inspect(type,k,stock.catalog[type+str(k)].Plinth,detail)
+			# Shade cloth now turns with the operator. The low blind still has its own fixed screen.
+			var part:="Head" if type=="sight" and k!=4 else "Plinth"
+			for detail in [true,false]:inspect(type,k,stock.catalog[type+str(k)][part],detail)
 	print("Issue stock: ",checks," checks, ",failures," failed")
 	quit(int(failures>0))
