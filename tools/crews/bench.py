@@ -257,10 +257,16 @@ def _profile(k=0):
         return pt
     for i in range(14):wire([snag(i,j) for j in range(12)],.008,'twine')
     for j in range(12):wire([snag(i,j) for i in range(14)],.007,'twine')
+    # At Low, individual net squares disappear during decimation.
+    # Retain the shade as staggered canvas patches with a split downwind edge.
+    if LOW_SHADE:
+        for i,j,w,h in [(0,0,4,5),(0,5,3,4),(4,1,5,5),(4,7,4,4),(10,2,3,6),(9,8,3,2)]:
+            mesh([snag(i,j),snag(i+w,j),snag(i+w,j+h),snag(i,j+h)],[(3,2,1,0)],'canvas')
     rng=Random(773+k)
     for i in range(13):
         for j in range(11):
             if rng.random()<(.33 if k<3 else .16):continue
+            if LOW_SHADE:continue
             mesh([snag(i,j),snag(i+1,j),snag(i+1,j+1),snag(i,j+1)],[(3,2,1,0)],
                 rng.choice(['#7d7850','#a89370','#565742','#55493e','#706341']))
     if k in [1,2]:
@@ -374,6 +380,7 @@ def _timbers(h,rng):
         for x in [.317,.92]:
             box((x,-1.203,h-.059),(.087,.137,.191),'iron')
 
+LOW_SHADE=False
 WATCH_TIER=0
 def rifle(k):
     h=[.747,1.899,.389][k]

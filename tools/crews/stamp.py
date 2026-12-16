@@ -201,6 +201,7 @@ def build(t,k):
     s.shift=False
     s.info={'Plinth':((0,0,0),0)}
     bench.WATCH_TIER=k
+    bench.LOW_SHADE=s.far
     protos[t](s.k)
     if k in [1,3]:additions(t,k==3)
     if t=='repeater' and k in [1,2]:
