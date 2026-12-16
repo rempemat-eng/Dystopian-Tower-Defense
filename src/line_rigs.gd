@@ -100,6 +100,15 @@ func _vehicle(e:Dictionary,time:float,dt:float):
 	else:
 		var phase:float=e.distance*5.7+e.id*1.77
 		ride=_ride(rig,e,dt,0.,phase)+rig.van.check_load(age,rig.impulse)
+		# A shoulder run and the push behind a stopped cab should read on
+		# the sprung body alone. Never shift the tyre contact or hit point.
+		if e.type=="bike":
+			ride.x+=.116*rig.travel*sin(e.distance*1.58+e.id)
+		elif e.type=="buggy":
+			ride.x-=.047*rig.travel*sin(e.distance*2.02+e.id)
+			ride.z-=.043 if e.get("pushing",false) else 0.
+		elif e.type=="boss" and e.get("rush",0.)>0.:
+			ride.z+=.044*rig.travel
 		var buried:bool=e.get("gallery",e.burrowed)
 		if e.type=="crawler":
 			rig.submerged=float(buried) if fresh else move_toward(rig.submerged,float(buried),dt*5.)

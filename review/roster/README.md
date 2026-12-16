@@ -12,7 +12,14 @@ Rebuild with Godot 4.7.2 in a windowed session. The exporter fails if the model 
 godot -s test/frontier/line/roster_proof.gd -- "$PWD/review/roster"
 ```
 
-[Before and after for all 30 vehicles](Fleet-change.png) uses the original West and East sheets at [1cba820](https://github.com/rempemat-eng/Dystopian-Tower-Defense/tree/1cba820/review/roster) on the left. Both columns use the same light. The changes are visual. Board plates, mesh and watch positions follow the sprung bodies. The collector carries a lookout, the Breaker leads with a low rail wedge and the Road boss keeps its black bodywork. Only stack tips have a moving heat trace.
+[Before and after for all 30 vehicles](Fleet-change.png) uses the original West and East sheets at [1cba820](https://github.com/rempemat-eng/Dystopian-Tower-Defense/tree/1cba820/review/roster) on the left. Both columns use the same light. The repair slot changed from the Breakdown van to the [Patch balloon](../branch/polish/Patch.mp4). The other changes on these plates are visual. Board plates, mesh and watch positions follow the sprung bodies. The collector carries a lookout, the Breaker leads with a low rail wedge and the Road boss keeps its black bodywork. Only stack tips have a moving heat trace.
+
+[Second pass against 54c02e8](Fleet-second.png) shows both distances again. Look along the roof and wheel lines.
+
+* The Covered dray runs on a short two-axle wagon with larger rear wheels and bowed canvas. Its neighbour now has a basket and no wheels. The Felt carrier has crosswise rolls above the forks. The press keeps its rollers inside the travelling frame.
+* The Runner has an exposed saddle, the Buggy has an open welded cage, the Breaker pushes a broad rail wedge and the Pinch cab has a split prow. The Road boss keeps the clean black saloon.
+* The Toll collector lookout sweeps the road for loose wrecks. A yellow coat sits above a dark open hatch with a lid behind and a round work lamp in front. Press, boiler and other high watches share the work lamp. The dray hand uses binoculars. These are visual cues only.
+* The Chain tractor trails separate carts. Last Draw has a taller, plated cab and tank trailers. The ice runner carries runners under the nose, the valve van has hose loops and the boiler carries its steam drum high.
 
 [Original 19 crews before and after staffing](Watch.png) · [Two additional watches](../branch/)
 

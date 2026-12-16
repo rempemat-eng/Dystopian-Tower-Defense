@@ -30,6 +30,7 @@ static func fit(body:Node3D,job:String,seat:=Transform3D.IDENTITY):
 			var draft:=ribbon.mesh()
 			var heat:=ShaderMaterial.new()
 			heat.shader=ASH
+			heat.set_shader_parameter("hot",job in ["breaker","buggy","pinch","bike","collector","press","boiler"])
 			template.append_array([draft.mesh,heat])
 			draft.free()
 		tools[job]=template
@@ -165,29 +166,242 @@ func _intake(at:Vector3,d:float):
 		b.pipe(p+X*.104*d,p+X*.11*d,.038*d,BLACK,10)
 		b.pipe(p+X*.11*d,p+X*.113*d,.019*d,OX,8)
 
-# A masked lookout in a riveted cupola. Forearms meet the rail. The
-# paired eye-slits and three strokes echo the driver's screen below.
-func _watch(p:Vector3,d:float):
-	b.pipe(p-Y*.11*d,p+Y*.02*d,.175*d,BLACK,12)
-	b.pipe(p,p+Y*.219*d-X*.024*d,.104*d,Color("493a2d"),9,.137*d)
-	var face:=p+Vector3(.011,.31,0.)*d
-	b.pipe(face-Y*.079*d,face+Y*.073*d,.076*d,BLACK,10,.098*d)
-	b.pipe(face+Y*.034*d,face+Y*.093*d,.103*d,EDGE,10,.06*d)
-	b.block(face+X*.074*d,Vector3(.04,.038,.146)*d,.008,Color("b07339"))
-	b.pipe(face-Y*.081*d,face-Y*.035*d,.102*d,OX,9)
-	for side in [-1.,1.]:
-		var arm:=Vector3(.022,.192,side*.11)*d
-		var hand:=Vector3(.198,.195,side*.09)*d
-		b.pipe(p+arm,p+hand,.033*d,IRON,8)
-		b.pipe(p+hand-X*.014,p+hand+X*.033,.037*d,BLACK,8)
-		b.pipe(p+Z*.155*d*side,p+hand,.014*d,EDGE)
-		b.pipe(p+hand,p+hand-Z*.09*d*side,.018*d,BLACK)
-		var edge:=p+Vector3(.175,0,side*.142)*d
-		_bits(edge,Vector3(-.211,0,side*.035)*d,Vector3(0,.128,0)*d,OX)
-		_bits(edge,-Z*.142*side*d,Vector3(.026,.164,0)*d,IRON)
-	b.beam(p+Vector3(.195,.175,0)*d,p+Vector3(.39,.185,0)*d,.055*d,.071*d,BLACK)
+# Low open coaming, hinged lid and a pale sheepskin jacket. The larger
+# wreck crews search the queue by lamp. The others carry binoculars.
+func _watch(p:Vector3,d:float,search:=false):
+	var canvas:=Color("d6bc89") if search else Color("bf9c68")
+	b.pipe(p-Y*.094*d,p+Y*.027*d,.184*d,IRON,16)
+	b.pipe(p+Y*.019*d,p+Y*.049*d,.198*d,LIP,16)
+	b.pipe(p+Y*.047*d,p+Y*.055*d,.168*d,BLACK,16)
+	var hinge:=p-X*.166*d+Y*.042*d
+	b.pipe(hinge-Z*.123*d,hinge+Z*.123*d,.025*d,OX)
+	var lid:=hinge+Vector3(-.081,.139,0)*d
+	var n:=Vector3(.865,.502,0)*d
+	b.pipe(lid-n*.026,lid+n*.017,.164*d,EDGE,16)
+	b.pipe(lid+n*.016,lid+n*.031,.124*d,OX,16)
+	var shoulder:=p+Vector3(.017,.249,0)*d
+	b.pipe(p+Y*.033*d,shoulder,.085*d,canvas,12,.131*d)
+	b.pipe(shoulder,shoulder+Y*.042*d,.133*d,canvas,12,.076*d)
+	# Separate the neck, strapped goggles and two shoulders at Play size.
+	var head:=shoulder+Vector3(.027,.164,.0)*d
+	b.pipe(shoulder+Z*.095*d,shoulder-Z*.095*d,.071*d,canvas,12)
+	b.beam(p+Vector3(.081,.081,-.079)*d,shoulder+Z*.102*d,.035*d,.039*d,EDGE)
+	b.beam(p+Vector3(-.086,.064,.058)*d,shoulder-Z*.106*d,.035*d,.039*d,EDGE)
+	b.pipe(head-Y*.081*d,head+Y*.049*d,.072*d,Color("985837"),12,.09*d)
+	b.pipe(head-Y*.09*d,head-Y*.041*d,.096*d,OX,12)
+	b.pipe(head+Y*.03*d,head+Y*.09*d,.091*d,Color("835c39"),14,.055*d)
+	b.pipe(head+Y*.019*d,head+Y*.04*d,.091*d,OX,14)
+	b.pipe(head-Y*.025*d,head+Y*.012*d,.088*d,BLACK,14)
+	for s:float in [-1.,1.]:
+		var glass:=head+Vector3(.086,-.003,s*.035)*d
+		b.pipe(glass,glass+X*.024*d,.024*d,Color("a4b1a2"),10)
+		var elbow:=p+Vector3(.085,.132,s*.188)*d
+		var hand:=p+Vector3(.225,.226,s*.092)*d
+		if not search:hand+=Vector3(-.049,.087,0.)*d
+		b.pipe(shoulder+Z*.087*d*s,elbow,.055*d,canvas,9,.041*d)
+		b.pipe(elbow,hand,.044*d,OX,9,.031*d)
+		b.pipe(hand-X*.021*d,hand+X*.046*d,.039*d,EDGE,9)
+		if not search:
+			var lens:=hand-Z*.047*s*d
+			b.pipe(lens-X*.02*d,lens+X*.086*d,.047*d,BLACK,10)
+			b.pipe(lens+X*.082*d,lens+X*.091*d,.042*d,LIP,10)
+	if search:
+		var lamp:=p+Vector3(.326,.234,.017)*d
+		b.beam(p+X*.127*d,lamp-Y*.047*d,.064*d,.072*d,OX)
+		b.pipe(lamp-X*.116*d,lamp+X*.016*d,.093*d,IRON,16,.146*d)
+		b.pipe(lamp+X*.014*d,lamp+X*.053*d,.151*d,Color("c5883c"),18)
+		b.pipe(lamp+X*.051*d,lamp+X*.065*d,.119*d,WHITE,18,.109*d)
+		b.pipe(lamp+X*.066*d,lamp+X*.074*d,.081*d,Color("ffedbb"),18)
+		for s:float in [-1.,1.]:
+			b.pipe(lamp-X*.11*d+Z*.09*s*d,lamp+Z*.15*s*d,.022*d,BLACK)
+
+# Recovered mine conveyor teeth, pipe bumpers and bolted corner returns.
+# Ends fold back at the corners so the tyres can still occupy one lane.
+func _rake(edge:Vector3,w:float,high:float,overhang:float,c:Color):
+	for s:float in [-1.,1.]:
+		var side:=Vector3(-overhang,0,w*s)
+		var heel:=Vector3(-high*.49,high,0.)
+		b.beam(edge,edge+side,.046,.049,LIP)
+		b.beam(edge+heel,edge+heel+side,.052,.064,c)
+		for k in 4:
+			var at:=edge+side*((k+.33)/4.)
+			var top:=at+heel+Y*(.03 if k==3 else -.006)
+			b.beam(at-X*.044,top,.064,.067,IRON)
+			b.beam(at+X*.012,top+X*.019,.048,.032,c)
+			b.beam(at+heel*.66+X*.02,top+X*.022,.051,.037,WHITE if k==2 else LIP)
+			b.pipe(at-X*.016,at+X*.039,.021,BLACK,6)
+		b.beam(edge+side+heel,edge+side-X*.295,.061,.074,IRON)
+
+func _cheek(mid:Vector3,w:float,h:float,tint:Color,side:=1.):
+	# An outer repair plate bent over the original sill. Rivets at old seams.
+	var l:=mid-X*w*.495
+	var r:=mid+X*w*.49+Y*h*.091
+	var tl:=l+Vector3(-.056,h,.022*side)
+	var tr:=r+Vector3(-.112,.756*h,.022*side)
+	b.quad(l,r,tr,tl,tint)
+	b.beam(l,r,.032,.041,IRON)
+	b.beam(tl,tr,.026,.027,LIP)
+	b.beam(tl,l,.025,.03,OX)
+	for i in range(4):
+		var p:=tl.lerp(tr,.089+i*.268)
+		b.pipe(p,p+Z*side*.028,.014,LIP,6)
+	for p in [l,r]:
+		b.beam(p,p-Z*side*.169-Y*.064,.034,.034,IRON)
+	_tally(mid+Z*.022*side+Y*h*.159,h*.45,side)
+
+func _fall(p:Vector3,q:Vector3,drop:float):
+	var a:=p
+	for i in range(1,12):
+		var ratio:=float(i)/11.
+		var end:=p.lerp(q,ratio)-Y*(4.*ratio*(1.-ratio)*drop)
+		b.pipe(a,end,.016 if i%2 else .022,LIP if i%2 else IRON,6)
+		a=end
+
+func _rim(at:Vector3,r:float,d:float):
+	# A spare hangs from the side of the tray, strapped down at the hub.
+	b.pipe(at-Z*d,at+Z*d,r,BLACK,20)
+	b.pipe(at,at+Z*d*1.13,r*.63,EDGE,16)
+	b.pipe(at+Z*d,at+Z*d*1.23,r*.343,OX,14)
+	for i in 16:
+		var v:=X.rotated(Z,i*TAU/16.)
+		b.beam(at+v*r-Z*d,at+v*r+Z*d,.038,.045,IRON)
+	b.beam(at-X*r+Z*d,at+X*r+Z*d,.031,.027,LIP)
+
+func _ironwork(key:String):
+	var clay:=Color("b75835")
+	var flax:=Color("cf9c53")
+	var enamel:=Color("457470")
+	match key:
+		"bike":
+			# Forward-raked number shield and two trailing filters, with a
+			# battered kidney plate tucked inside the rider's boot.
+			for s:float in [-1.,1.]:
+				var arm:=Vector3(.152,.335,s*.118)
+				var tip:=Vector3(.361,.454,s*.064)
+				b.beam(arm,tip,.036,.039,OX)
+				b.quad(arm,tip,tip+Y*.061-X*.091,arm+Y*.123-X*.041,flax if s>0 else clay)
+				b.pipe(Vector3(-.208,.141,s*.206),Vector3(-.535,.303,s*.187),.036,IRON,9,.049)
+				b.pipe(Vector3(-.507,.286,s*.188),Vector3(-.549,.312,s*.186),.052,LIP,10)
+			_cheek(Vector3(-.279,.261,.203),.262,.156,OX)
+		"buggy":
+			_rake(Vector3(.766,.078,0),.323,.219,.133,clay)
+			_visor(.221,.646,.235,.159,true)
+			_stack(-.393,-.264,.204,.587,.036)
+			_cheek(Vector3(-.043,.344,.333),.547,.176,clay)
+			_fall(Vector3(-.309,.361,.353),Vector3(.192,.377,.353),.114)
+			for side in [-1.,1.]:
+				var foot:=Vector3(-.647,.291,side*.249)
+				b.beam(foot,foot+Vector3(.353,.429,.013),.043,.044,IRON)
+				b.beam(foot,foot+Vector3(-.009,.199,0.),.058,.066,OX)
+			_rim(Vector3(-.541,.447,.267),.173,.059)
+		"breaker":
+			_rake(Vector3(.791,.058,0),.353,.304,.184,OX)
+			_visor(.177,.45,.201,.119,true)
+			for s:float in [-1.,1.]:
+				var v:=Vector3(.544,.315,s*.284)
+				var guard:=Vector3(-.632,.416,s*.298)
+				b.beam(guard,v,.059,.047,IRON)
+				b.beam(guard-Y*.197,guard,.042,.047,clay)
+				for i in 3:
+					var outlet:=guard+X*.064*i
+					b.pipe(outlet+Vector3(.157,-.171,-.084*s),outlet+Y*(.138-i*.028),.034,EDGE,10)
+					b.pipe(outlet+Y*(.117-i*.028),outlet+Y*(.142-i*.028),.038,LIP,10)
+				_cheek(Vector3(-.053,.247,.32*s),.548,.173,OX if s<0 else enamel,s)
+		"collector":
+			_rake(Vector3(1.352,.095,0),.506,.407,.218,clay)
+			_visor(.982,.954,.372,.306,true)
+			for s:float in [-1.,1.]:
+				_cheek(Vector3(.371,.569,s*.478),.912,.333,OX if s<0 else enamel,s)
+				var top:=Vector3(.727,.957,s*.418)
+				b.beam(top,Vector3(1.104,.421,s*.471),.081,.079,IRON)
+				b.beam(top,Vector3(-.146,.793,s*.411),.052,.048,LIP)
+			_fall(Vector3(-.126,.826,.523),Vector3(.604,.862,.523),.398)
+		"pinch":
+			# Narrow split prow lets the cable crew race the transfer stop.
+			_rake(Vector3(.755,.114,0),.289,.222,.292,flax)
+			_stack(-.291,-.182,.257,.619,.047)
+			_visor(.312,.698,.187,.189,true)
+			_cheek(Vector3(-.081,.322,.296),.516,.243,clay)
+			_fall(Vector3(-.359,.447,.337),Vector3(.129,.478,.337),.222)
+		"dray":
+			# Cranked side bows support a scalloped, hand-patched wagon cover.
+			for i in range(3):
+				var left:=Vector3(-.747+i*.392,.502,.39)
+				var ridge:=left+Vector3(-.029,.568,-.389)
+				for s:float in [-1.,1.]:
+					var knee:=ridge+Vector3(0,-.177,.388*s)
+					b.pipe(knee,ridge,.026,IRON)
+					b.pipe(knee,Vector3(left.x,left.y,.39*s),.03,OX)
+			_cheek(Vector3(-.395,.539,.399),.779,.265,Color("856340"))
+			_fall(Vector3(-.701,.759,.438),Vector3(-.011,.691,.432),.202)
+			_rim(Vector3(-.635,.692,.406),.195,.063)
+		"carrier":
+			# A pair of uncoilers sits high in the open forks.
+			for i in 2:
+				var hub:=Vector3(-.787+i*.412,1.318-i*.118,.047)
+				b.pipe(hub-Z*.533,hub+Z*.539,.193,flax if i else Color("95735a"),20)
+				for j in [-.399,-.138,.226,.434]:
+					var pin:Vector3=hub+Z*j
+					b.pipe(pin,pin+Z*.037,.201,OX if j>0. else EDGE,18)
+				for s:float in [-1.,1.]:
+					var lug:=hub+Z*s*.543
+					b.pipe(lug-Z*.043,lug+Z*.047,.063,IRON,10)
+					b.pipe(lug-Z*.068,lug+Z*.066,.035,LIP,10)
+					b.beam(lug,lug-Y*.579,.049,.061,OX)
+			_cheek(Vector3(.662,.411,.537),.781,.398,enamel)
+			_fall(Vector3(.406,.697,.567),Vector3(.812,.682,.57),.199)
+		"press":
+			_rake(Vector3(1.28,.111,0),.518,.332,.181,clay)
+			for s:float in [-1.,1.]:
+				var head:=Vector3(-.947,1.46,s*.568)
+				var end:=Vector3(.276,1.392,s*.568)
+				b.beam(head,end,.078,.128,OX)
+				b.beam(head,end-Y*.669,.071,.073,LIP)
+				b.beam(head-Y*.683,end,.079,.084,IRON)
+				b.beam(head,head-Y*.763,.122,.112,IRON)
+				b.pipe(head-Z*.062,head+Z*.063,.089,flax)
+			_cheek(Vector3(.599,.511,.511),.632,.294,clay)
+			# Keep the outside faces clear of the travelling felt curtains.
+			var shaft:=Vector3(-.437,1.632,.503)
+			b.beam(shaft-Y*.247,shaft,.098,.146,IRON)
+			b.pipe(shaft-Z*.091,shaft+Z*.122,.105,OX,14)
+			for i in 16:
+				var ring:=shaft+Z*.108
+				var a:=X.rotated(Z,i*TAU/16.)
+				var d:=X.rotated(Z,(i+1)*TAU/16.)
+				b.beam(ring+a*.286,ring+d*.286,.067,.047,clay)
+				if not i%2:b.beam(ring,ring+a*.262,.047,.044,flax)
+			_fall(Vector3(-.937,1.406,-.655),Vector3(.28,1.363,-.659),.392)
+			_stack(.309,-.514,.64,1.091,.06)
+		"flush":
+			# Tied steam hoses on a low ice apron. Keep the red service
+			# square and glass separate from the road-coloured jacket.
+			_rake(Vector3(.909,.103,0),.44,.235,.232,enamel)
+			_cheek(Vector3(.484,.369,.444),.492,.319,clay)
+			_rim(Vector3(-.622,.733,.473),.214,.076)
+			_fall(Vector3(-.721,.478,.497),Vector3(.203,.489,.489),.142)
+			for i in 3:
+				var top:=Vector3(-.676+i*.186,1.256-i*.041,-.275)
+				b.pipe(top-Y*.511,top,.059,OX)
+				b.pipe(top,top+Z*.561,.063,flax)
+				b.pipe(top+Z*.561,top+Z*.554-Y*.544,.057,IRON)
+		"boiler":
+			_rake(Vector3(1.274,.102,0),.574,.421,.371,OX)
+			_cheek(Vector3(.721,.454,.536),.841,.456,enamel)
+			_fall(Vector3(.424,.855,.58),Vector3(1.079,.762,.563),.342)
+			var chimney:=Vector3(-.614,1.841,0)
+			b.pipe(chimney-Y*.323,chimney+Y*.273,.178,IRON,17,.207)
+			for i in 4:
+				var band:=chimney+Y*(.186-i*.066)
+				b.pipe(band,band+Y*.033,.214,flax,18)
+			b.pipe(chimney+Y*.261,chimney+Y*.286,.176,BLACK,18)
+		"shop":
+			_cheek(Vector3(.998,.593,.634),.972,.419,clay)
+			_rim(Vector3(-.599,.83,.66),.285,.082)
+			_fall(Vector3(-1.429,1.299,.679),Vector3(.185,1.225,.646),.414)
 
 func _work(key:String):
+	_ironwork(key)
 	match key:
 		"bike":
 			_sill(-.13,.215,.41,.203,.126,BLACK)
@@ -209,7 +423,7 @@ func _work(key:String):
 			_stack(.017,-.188,.3,.469,.024)
 		"collector":
 			_nose(1.303,.468,.136,.386,.176,IRON)
-			_watch(Vector3(.573,1.063,-.02),.88)
+			_watch(Vector3(.535,1.124,.049),1.03,true)
 			_stack(.062,.419,.64,.82,.052)
 			_sill(.2,.48,1.07,.481,.21,OX)
 		"kite":
@@ -231,7 +445,7 @@ func _work(key:String):
 			_stack(-.439,-.253,.24,.348,.032)
 		"rake":
 			_stack(-.742,.365,.571,.741,.052)
-			_watch(Vector3(.544,.993,0.),.886)
+			_watch(Vector3(.544,1.021,0.),.914,true)
 			_sill(-.127,.483,1.491,.451,.23,BLACK)
 			_visor(.805,.912,.292,.234,true)
 			_nose(1.298,.48,.095,.223,.12,OX)
@@ -258,7 +472,7 @@ func _work(key:String):
 			_nose(1.284,.41,.281,.336,.284,IRON)
 			_sill(0.,.529,1.432,.446,.192,OX)
 			_stack(-.621,-.372,.636,.772,.055)
-			_watch(Vector3(.284,1.124,-.013),.801)
+			_watch(Vector3(.284,1.124,-.013),.91,true)
 		"tractor":
 			_nose(.907,.432,.209,.244,.093,BLACK)
 			_visor(.628,.971,.346,.313,true)
@@ -277,30 +491,29 @@ func _work(key:String):
 			# The dredger needs a clear arc under the travelling hook.
 			_cage(-.875,1.024,.424,.674,.604)
 			_nose(1.235,.548,.197,.257,.206,IRON)
-		"dray","service","press","carrier":
+		"dray","press","carrier":
 			var heavy:=key in ["press","carrier"]
 			var roof:=1.086 if key=="carrier" else .936 if heavy else .838
 			_visor(1.02 if heavy else .73,roof,.348 if heavy else .315,.247,true)
-			_nose(1.237 if heavy else .91,.445 if heavy else .378,.164,.268 if heavy else .183,.109,IRON if key!="service" else OX,heavy)
+			_nose(1.237 if heavy else .91,.445 if heavy else .378,.164,.268 if heavy else .183,.109,IRON,heavy)
 			_stack(.319 if heavy else .134,-.429 if heavy else -.356,.415,roof-.232)
 			_sill(-.255,.424,.91 if heavy else .69,.448 if heavy else .399,.172,OX if key=="carrier" else BLACK)
-			if key=="press":_watch(Vector3(.799,.965,0),.879)
-			if key=="service":_cage(.258,.728,.286,.322,.181)
+			if key=="press":_watch(Vector3(.736,.965,0),.998,true)
 			if key=="dray":_cage(.24,.711,.299,.376,.226)
-			if key=="carrier":_intake(Vector3(.689,1.158,.04),.778)
+			if key=="carrier":_intake(Vector3(.937,.983,.276),.582)
 		"sling":
 			_visor(.973,1.072,.383,.274,true)
 			_sill(-.152,.433,1.047,.487,.199,IRON)
 			_stack(.248,.404,.537,.769)
 		"train":
 			_nose(3.274,.431,.14,.314,.147,IRON)
-			_watch(Vector3(2.418,1.326,.04),.862)
+			_watch(Vector3(2.418,1.39,.04),.92,true)
 			_stack(1.774,.411,.588,1.029,.052)
 			_stack(1.774,-.407,.592,.937,.049)
 			_sill(2.314,.468,.832,.444,.182,OX)
 		"shop":
 			_nose(1.693,.631,.173,.38,.27,BLACK)
-			_watch(Vector3(1.043,1.486,0),1.02)
+			_watch(Vector3(1.043,1.515,0),1.02,true)
 			_stack(-.361,.519,.707,1.444,.074)
 			_sill(.23,.564,1.602,.602,.26,OX)
 		"flush":
@@ -314,25 +527,22 @@ func _work(key:String):
 			_nose(1.221,.55,.076,.38,.337,IRON)
 			_visor(1.182,1.09,.327,.272,true)
 			_stack(.295,-.465,.541,.972,.056)
-			_cage(.568,.897,.352,.423,.392)
+			_cage(.451,.897,.352,.297,.382)
 			_sill(-.127,.479,1.197,.554,.211,BLACK)
 	# Keep roofs asymmetric. An observer rides on the cab, and job-specific
 	# tools stay out on the working side of the tray.
 	match key:
 		"dray":
-			_watch(Vector3(.507,.865,.046),.8)
-			_bales(Vector3(-.487,.972,0),.745)
-		"service":
-			_watch(Vector3(.533,.868,-.053),.83)
-			_hose(Vector3(-.472,.701,.435),.212)
-			_boom(Vector3(-.134,.949,-.232),.95)
+			_watch(Vector3(.466,.924,.046),.837)
+			_bales(Vector3(-.487,.985,0),.743)
+			_stack(-.618,-.354,.337,.904,.042)
 		"carrier":
 			_watch(Vector3(.724,1.149,-.156),.827)
-			_bales(Vector3(-.796,1.171,.065),.98)
+			_bales(Vector3(-.109,.896,-.025),.66)
 			_hose(Vector3(-.12,.7,.51),.179)
 		"press":
-			_hose(Vector3(-.551,.684,.61),.262)
-			_boom(Vector3(-.354,1.226,.405),.826)
+			_hose(Vector3(.441,.789,-.437),.156)
+			_boom(Vector3(-.354,1.344,-.405),.826)
 		"shop":
 			_visor(1.56,1.246,.516,.321,true)
 			_hose(Vector3(.278,.953,.617),.318)
@@ -342,7 +552,7 @@ func _work(key:String):
 			_stack(-.101,-.389,.51,.844)
 			_hose(Vector3(-.241,.61,.411),.231)
 		"boiler":
-			_watch(Vector3(.868,1.182,.061),.89)
+			_watch(Vector3(.868,1.2,.061),.927,true)
 			_hose(Vector3(.099,.727,.556),.261)
 			for k in 3:
 				var top:=Vector3(-.28-.171*k,1.431,.412)

@@ -10,6 +10,7 @@ class Gallery extends Node2D:
 	const GOLD:=Color("ecac62")
 	const FACE:=preload("res://art/fonts/barlow-900.ttf")
 	var pages:=[]
+	var prior:="1cba820"
 	func line(x:int,y:int,value:String,n:int,c:Color):
 		draw_string(FACE,Vector2(x,y),value,HORIZONTAL_ALIGNMENT_LEFT,-1,n,c)
 	func _draw():
@@ -22,7 +23,7 @@ class Gallery extends Node2D:
 			var x:=34+2270*page
 			line(x+22,161,"FIRST SEEN",29,GOLD)
 			for col in 2:
-				line(x+298+col*954,161,"BEFORE    /    1cba820" if not col else "AFTER    /    MAIN 06",34,LABEL if not col else GOLD)
+				line(x+298+col*954,161,"BEFORE    /    "+prior if not col else "AFTER    /    MAIN 06",34,LABEL if not col else GOLD)
 				line(x+752+col*954,161,"PLAY                CLOSE",27,LABEL)
 		for group in Register.FLEET:
 			for key in group:
@@ -51,12 +52,13 @@ func _initialize():call_deferred("run")
 
 func run():
 	var args:=OS.get_cmdline_user_args()
-	if args.size()!=2:quit(1);return
+	if args.size() not in [2,3]:quit(1);return
 	var paper:=SubViewport.new()
 	paper.size=PAGE
 	root.add_child(paper)
 	var sheet:=Gallery.new()
-	for folder in args:
+	if args.size()==3:sheet.prior=args[2]
+	for folder in args.slice(0,2):
 		for src in ["West","East"]:
 			var pic:=Image.load_from_file(folder.path_join(src+".png"))
 			if not pic or pic.get_width()!=2148:quit(1);return

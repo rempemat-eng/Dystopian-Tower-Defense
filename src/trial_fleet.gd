@@ -295,7 +295,9 @@ class Drive extends Node3D:
 		# and the tow point stay on the surveyed road.
 		var wobble:float=sin(e.distance*5.7+e.id*1.77)*.009*travel
 		var lean:=steer*(.52 if job=="runner" else -.147)*travel
-		var ride:=travel_stop(job,Vector3(lean,0.,dip+wobble-flash*.015),unit)
+		# Compress over the front axle while the Breaker loads its buffers.
+		var brace:float=e.get("compression",0.) if job=="breaker" else 0.
+		var ride:=travel_stop(job,Vector3(lean,0.,dip+wobble-flash*.015-.056*brace),unit)
 		var tilt:=Basis(Vector3.RIGHT,ride.x)*Basis(Vector3.BACK,ride.z)
 		var axle:=origin+Vector3.UP*bed.limits.size.y*.21
 		var transfer:=Transform3D(tilt,axle-tilt*axle)
