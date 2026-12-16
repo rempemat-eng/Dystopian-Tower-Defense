@@ -205,10 +205,26 @@ static func mount(b,job:String,level:int,branch:int):
 			if q:
 				for s:float in SIDES:
 					var back:=Vector3(.651*s,.762,-.694)
-					var arch:=back+Y*.738
-					b.beam(back-Y*.08,arch,.046,.049,IRON)
-					b.beam(arch-Y*.227,arch-X*.179*s,.037,.042,STEEL)
-					slats(b,arch-Z*.173,arch+Z*.232+Y*.138,.476,CANVAS)
+					# Two shielded task lamps over the loading benches. Bent
+					# conduit, dark metal hoods and a recessed amber lens.
+					var top:=back+Y*(.785 if s<0. else .719)
+					var crown:=top+Z*.21
+					b.pipe(back-Y*.08,top-Y*.092,.031,IRON,9)
+					b.pipe(top-Y*.092,top+Z*.071,.033,STEEL,9)
+					b.pipe(top+Z*.071,crown,.032,STEEL,9)
+					b.pipe(crown,crown-Y*.106,.041,IRON,10)
+					var axis:=(Z*.78-Y*.56-X*.15*s).normalized()
+					var lamp:=crown-Y*.174
+					b.pipe(lamp-axis*.126,lamp-axis*.039,.074,IRON,12,.136)
+					b.pipe(lamp-axis*.04,lamp+axis*.106,.136,GREEN,16,.169)
+					b.pipe(lamp+axis*.106,lamp+axis*.129,.176,STEEL,16)
+					b.pipe(lamp+axis*.129,lamp+axis*.142,.151,IRON,16)
+					b.pipe(lamp+axis*.142,lamp+axis*.15,.129,BRASS,16)
+					b.pipe(lamp+axis*.15,lamp+axis*.159,.111,Color("ffe1a3"),16,.094)
+					var vertical:=axis.cross(X).normalized()
+					for i in [-1.,0.,1.]:
+						var point:Vector3=lamp+axis*.163+vertical*.066*i
+						b.beam(point-X*.117,point+X*.117,.013,.014,IRON)
 					var frame:=Vector3(.711*s,.575,-.026)
 					b.beam(frame-X*s*.194,frame+X*s*.267,.802,.074,IRON)
 					for i in 6:
