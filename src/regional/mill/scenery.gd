@@ -601,7 +601,7 @@ func build_site(map):
 	b.fence(Vector3(19.,0.,-11.44),Vector3(18.47,0.,-12.72),1)
 	b.supply(Vector3(14.926,.71,10.27),Vector3(17.4,.71,10.27),.123,0.,COOL)
 	b.pipe(Vector3(17.4,.71,10.27),Vector3(17.4,-.03,10.27),.124,COOL)
-	preload("res://src/regional/workyards.gd").mill(b)
+	_yard_stock(b,preload("res://src/regional/workyards.gd").mill)
 	fixed_surface.add_child(b.finish("BleachCourt"))
 
 func _update_body(key:int,style:String,level:int,branch:int)->Node3D:
@@ -624,6 +624,7 @@ func post_model(_job:String)->Node3D:
 	return Stock.station(1,-1)
 
 func sync_local(g,time:float):
+	_clear_stock(g.towers)
 	var delta:=maxf(0.,time-last)
 	last=time
 	gauge.scale.y=maxf(.001,float(g.water)/g.starting_water())

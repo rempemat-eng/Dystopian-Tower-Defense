@@ -7,6 +7,7 @@ const Dock=preload("res://src/regional/dock/definition.gd")
 
 func _initialize():
 	var failed:=false
+	var samples:=4
 	for run in [[Yard.thaw,Thaw.SITES,[Thaw.ROAD]],[Yard.mill,Mill.SITES,[Mill.RETURN,Mill.FREIGHT]],[Yard.canal,Canal.PLOTS,[Canal.EXIT,Canal.APPROACH]],[Yard.dock,Dock.PLOTS,[Dock.TRESTLE,Dock.QUAY,Dock.OUT]]]:
 		var b:=Yard.B.new()
 		run[0].call(b)
@@ -32,5 +33,25 @@ func _initialize():
 					plot=q
 		print(run[0].get_method()," nearest lane ",lane," at ",point," pad ",pad," at ",plot)
 		if seen.is_empty() or lane<1.43 or pad<1.18:failed=true
-	print("4 checks, ",int(failed)," failed")
+		# Draw as individual loads exactly as a live map does. Registered
+		# plots must keep their neighbours. A custom placement in the same
+		# footprint moves the load away until the player sells that crew.
+		var site:=preload("res://src/regional/site.gd").new({"lower":[],"road":run[2][0]})
+		site._yard_stock(Yard.B.new(),run[0])
+		var registered:=[]
+		for p in run[1]:registered.append({"x":p.x,"z":p.y})
+		if site._skids.is_empty():failed=true
+		for slot in site._skids:
+			var center:Vector2=slot[1].get_center()
+			site._clear_stock(registered)
+			if not slot[0].visible:
+				print("Plot obstructs ",run[0].get_method()," load at ",center)
+				failed=true
+			site._clear_stock([{"x":center.x,"z":center.y}])
+			if slot[0].visible:failed=true
+			site._clear_stock([])
+			if not slot[0].visible:failed=true
+			samples+=3
+		site.free()
+	print(samples," checks, ",int(failed)," failed")
 	quit(int(failed))

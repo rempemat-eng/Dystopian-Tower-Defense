@@ -79,3 +79,32 @@ func set_quality(_tier:int):pass
 func build_site(_map):pass
 func sync_local(_g,_time:float):pass
 func advance(_time:float):pass
+
+# A service crew clears only the occupied skid. Retain free placements
+# and old saves even when loose yard stock has been added since the save.
+var _skids:=[]
+
+func _yard_stock(fixed:_FDBatch,draw:Callable):
+	var parts:=[]
+	var store:=func():
+		var load_mesh:=_FDBatch.new()
+		load_mesh.fixed_upright=true
+		parts.append(load_mesh)
+		return load_mesh
+	draw.call(fixed,store)
+	for batch in parts:
+		var node:MeshInstance3D=batch.finish("YardStock")
+		fixed_surface.add_child(node)
+		var box:=node.get_aabb()
+		_skids.append([node,Rect2(box.position.x,box.position.z,box.size.x,box.size.z)])
+
+func _clear_stock(towers:Array):
+	for slot:Array in _skids:
+		var footprint:Rect2=slot[1]
+		var clear:=true
+		for tower:Dictionary in towers:
+			var here:=Vector2(tower.x,tower.z)
+			if here.distance_squared_to(here.clamp(footprint.position,footprint.end))<1.:
+				clear=false
+				break
+		slot[0].visible=clear

@@ -805,7 +805,7 @@ func build_site(map):
 	_return(b)
 	for n in 2:_pool(b,n)
 	_windbreak(b)
-	preload("res://src/regional/workyards.gd").thaw(b)
+	_yard_stock(b,preload("res://src/regional/workyards.gd").thaw)
 	fixed_surface.add_child(b.finish("CinderRoad"))
 
 func set_quality(tier:int):
@@ -832,6 +832,7 @@ func post_model(_job:String)->Node3D:
 	return Stock.condenser(1,-1)
 
 func sync_local(g,time:float):
+	_clear_stock(g.towers)
 	if duty!=g.get_instance_id():
 		old_time=time
 		for i in fans.size():

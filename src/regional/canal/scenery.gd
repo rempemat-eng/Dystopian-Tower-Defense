@@ -80,7 +80,7 @@ func build_site(map):
 	_locks(b)
 	_cistern(b)
 	_laying_floor(b)
-	preload("res://src/regional/workyards.gd").canal(b)
+	_yard_stock(b,preload("res://src/regional/workyards.gd").canal)
 	fixed_surface.add_child(b.finish("Ropewalk"))
 	add_child(yard)
 	yard.hide()
@@ -888,6 +888,7 @@ static func haul_position(start:Vector3,pull:float)->Vector3:
 	return at
 
 func sync_local(g,time:float)->void:
+	_clear_stock(g.towers)
 	var tr=g.map.traffic
 	table.position=NORTH.lerp(SOUTH,tr.fraction)
 	# One full winding over the actual .86 s recovery. The old

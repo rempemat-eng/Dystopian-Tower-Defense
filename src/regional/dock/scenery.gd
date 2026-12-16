@@ -807,7 +807,7 @@ func build_site(map):
 	_apron(b)
 	_rescue(b)
 	_hose_stores(b)
-	preload("res://src/regional/workyards.gd").dock(b)
+	_yard_stock(b,preload("res://src/regional/workyards.gd").dock)
 	fixed_surface.add_child(b.finish("Pier"))
 	contact=Rigs._shadow_mesh()
 	add_child(contact)
@@ -883,6 +883,7 @@ func post_model(_job:String)->Node3D:
 	return post
 
 func sync_local(g,time:float):
+	_clear_stock(g.towers)
 	if session!=g.get_instance_id():
 		session=g.get_instance_id()
 		for shape in hardware.values():shape.free()

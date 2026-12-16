@@ -49,8 +49,62 @@ static func basin(b:B,p:Vector3,r:float,coat:Color,fill:Color):
 		b.beam(grip-Z*.107,grip+Z*.107,.123,.078,ZINC)
 	b.beam(p+Vector3(-.12,.803,.146),p+Vector3(.45,1.092,-.34),.055,.059,OAK)
 
-static func mill(b:B):
+# A slung cloth skip on a braked bogie. The low handle and flexible
+# load leave the drying blinds visible from the south side of the yard.
+static func cloth_skip(b:B,p:Vector3,tint:Color):
+	for s:float in SIDES:
+		var axle:=p+X*(.567*s)+Y*.155
+		b.pipe(axle-Z*.516,axle+Z*.516,.037,IRON,8)
+		for side:float in SIDES:
+			var h:=axle+Z*.445*side
+			b.pipe(h-Z*.061,h+Z*.061,.153,TAR,14)
+			b.pipe(h-Z*.071,h+Z*.071,.094,ZINC,12)
+			b.pipe(h-Z*.081,h+Z*.081,.047,RUST,8)
+		var rail:=p+Z*.334*s+Y*.231
+		b.beam(rail-X*.804,rail+X*.809,.109,.118,IRON)
+		var tip:=rail+Y*.623-X*.961
+		b.pipe(rail-X*.698,tip,.035,ZINC)
+		if s>0.:b.pipe(tip,tip-Z*.668,.042,OAK)
+		var bar:=p+Z*.444*s+Y*.641
+		for x in [-.716,.703]:
+			b.beam(bar+X*x-Y*.361,bar+X*x+Y*.023,.065,.063,IRON)
+		b.beam(bar-X*.778,bar+X*.774,.063,.062,ZINC)
+	for i in 8:
+		var a:=p+X*(i*.198-.694)+Y*.317
+		b.beam(a-Z*.437,a+Z*.437,.189,.068,OAK)
+	for j in 4:
+		var roll:=p+X*(j*.363-.551)+Y*.519
+		var color:Color=[tint,Color("b99e7a"),tint.darkened(.24),Color("4e565b")][j]
+		b.pipe(roll-Z*.399,roll+Z*.401,.171,color,15)
+		b.pipe(roll+Z*.399,roll+Z*.417,.106,color.lightened(.23),14)
+		b.pipe(roll+Z*.417,roll+Z*.42,.041,TAR,9)
+	# Folded sample spilling over the near rail, kept above the axle.
+	for i in 6:
+		var a:=p+Vector3(-.343+.102*i,.712+.032*sin(2.1*i),-.292)
+		var hem:=a+Z*.793
+		var edge:=hem-Y*(.293+.035*sin(i))
+		b.quad(a,a+X*.106,hem+X*.106,hem,tint.lightened(.061*i))
+		b.quad(hem,hem+X*.106,edge+X*.106,edge,tint.lightened(.04*i))
+		b.beam(edge,edge+X*.108,.013,.023,Color("bea785"))
+
+static func spill(b:B,p:Vector3,stain:Color):
+	for j in 3:
+		var r:float=[.91,.213,.121][j]
+		var q:=p+X*j*.714+Z*(.19*sin(j))
+		var ring:=PackedVector3Array()
+		for k in 23:
+			var a:=k*TAU/23.
+			var growth:=r*(1.+.16*sin(3*a+j)+.11*sin(7*a)+.058*cos(9*a))
+			ring.append(q+(X*cos(a)+Z*.423*sin(a))*growth)
+		b.cap(ring,stain)
+		for i in [2,3,4,11,16]:
+			b.line(ring[i],ring[i+1],.033,stain.lightened(.182))
+
+static func mill(b:B,store:=Callable()):
+	spill(b,Vector3(-13.79,-.017,.478),Color("634443"))
+	spill(b,Vector3(.23,-.017,-.815),Color("504854"))
 	vent(b,Vector3(-7.184,1.598,5.61),1.65)
+	if store.is_valid():b=store.call()
 	var dye:=Vector3(11.89,-.021,2.87)
 	skid(b,dye,3.55,1.841)
 	for j in 3:
@@ -65,6 +119,7 @@ static func mill(b:B):
 		b.pipe(q-Y*.55,q-Y*.55+Z*.423,.045,IRON)
 		b.pipe(q-Y*.112,q+Y*.047,.075,ZINC)
 	# Test lengths drying on paired rails in the crook of the switchback.
+	if store.is_valid():b=store.call()
 	var p:=Vector3(10.973,-.02,-3.74)
 	skid(b,p,2.582,1.412)
 	for s:float in SIDES:
@@ -85,13 +140,33 @@ static func mill(b:B):
 			b.beam(a0,a1,.023,.047,Color("b19874"))
 			b.quad(u-Z*.066,l-Z*.066,l-Y*.483-Z*.15,u-Y*.483-Z*.15,col.darkened(.21))
 
-static func canal(b:B):
+	# The west apron takes empty rollers. Cut lengths await the dye shop
+	# between the two return blinds. No stock on the operating side.
+	if store.is_valid():b=store.call()
+	cloth_skip(b,Vector3(-14.19,-.033,-.487),Color("854439"))
+	if store.is_valid():b=store.call()
+	cloth_skip(b,Vector3(1.42,-.033,-.243),Color("3f4965"))
+	if store.is_valid():b=store.call()
+	var tray:=Vector3(-3.462,-.031,-.34)
+	skid(b,tray,1.64,1.05)
+	for j in 6:
+		var core:=tray+Z*((j%3)-1)*.298+Y*(.312+.278*floorf(j/3.))
+		b.pipe(core-X*.741,core+X*.713,.144,OAK.lightened(.128*(j%3)),11)
+		b.pipe(core-X*.821,core+X*.785,.049,IRON,9)
+	for x in [-.51,.479]:
+		var tie:Vector3=tray+X*x+Y*.744
+		b.beam(tie-Z*.47,tie+Z*.47,.08,.044,IRON)
+		for side:float in SIDES:b.beam(tie+Z*.47*side,tie+Z*.5*side-Y*.644,.061,.071,IRON)
+
+static func canal(b:B,store:=Callable()):
 	vent(b,Vector3(8.452,1.631,-4.42),1.34)
+	if store.is_valid():b=store.call()
 	var p:=Vector3(5.031,-.038,-2.53)
 	skid(b,p,1.693,2.63)
 	for s:float in SIDES:
 		basin(b,p+Z*.613*s+Y*.178,.538,Color("615448"),TAR)
 	# Hemp is tensioned between the iron jaws before the rope is laid up.
+	if store.is_valid():b=store.call()
 	var bed:=Vector3(11.634,-.023,7.028)
 	skid(b,bed,4.081,1.244)
 	for s:float in SIDES:
@@ -107,6 +182,7 @@ static func canal(b:B):
 		for s:float in SIDES:
 			b.pipe(mid,end+X*1.64*s,.042,Color("b38a58").darkened(.11*(j%3)))
 	# Pair of hemp hanks waiting to go on the winding drums.
+	if store.is_valid():b=store.call()
 	var stock:=Vector3(14.59,-.029,-1.126)
 	skid(b,stock,2.513,1.356)
 	for n in 2:
@@ -118,10 +194,11 @@ static func canal(b:B):
 			var tie:=stock+X*(-.61+1.26*n)+Z*.46*s
 			b.beam(tie+Y*.171,tie+Y*(.772-.194*n),.079,.144,IRON)
 
-static func dock(b:B):
+static func dock(b:B,store:=Callable()):
 	vent(b,Vector3(5.707,3.26,-8.646),2.04)
 	# Keel blocks and replacement pipe spools await the derrick. Keep the
 	# bollards, railway, safety stripe and both approach roads clear.
+	if store.is_valid():b=store.call()
 	var p:=Vector3(11.382,-.026,5.055)
 	skid(b,p,3.467,1.376)
 	for row in 3:
@@ -137,6 +214,7 @@ static func dock(b:B):
 			b.beam(o+Z*.566*face+Y*.17,o+Z*.566*face+Y*.667,.102,.102,RUST)
 			b.beam(o+Z*.55*face+Y*.657,o+Y*1.117,.086,.047,TAR)
 	# Patch plates on a sloping trestle, outside the sweep of the lift.
+	if store.is_valid():b=store.call()
 	p=Vector3(.091,-.019,-.58)
 	skid(b,p,1.198,1.381)
 	for s:float in SIDES:
@@ -145,6 +223,7 @@ static func dock(b:B):
 	for i in 5:
 		var c:=p+Z*(.063*i+.041)+Y*.954
 		b.beam(c+Z*.366-Y*.744,c,1.122-.033*i,.055,[RUST,IRON,ZINC,IRON,Color("576c68")][i])
+	if store.is_valid():b=store.call()
 	for j in 3:
 		var base:=Vector3(4.522+.619*j,-.02,-2.13+.113*sin(j))
 		b.block(base+Y*.066,Vector3(.565,.164,.883),.036,IRON)
@@ -153,9 +232,10 @@ static func dock(b:B):
 			b.beam(layer-Z*.379,layer+Z*.379,.437,.141,OAK.darkened(.087*((k+j)%3)))
 		b.block(base+Y*(.591+.142*(j%2)),Vector3(.417,.064,.699),.021,ZINC)
 
-static func thaw(b:B):
+static func thaw(b:B,store:=Callable()):
 	# Maintenance sledge between the ponds. Frost on the spare lagging,
 	# paired runner marks behind it. Keep the clear snow at the two plots.
+	if store.is_valid():b=store.call()
 	var p:=Vector3(-5.526,-.065,-3.347)
 	var rim:=Color("c9d0ce")
 	for s:float in SIDES:
