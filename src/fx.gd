@@ -431,14 +431,10 @@ func _priority(t: Dictionary, selected: bool, hovered: bool) -> void:
 	draw_string(FONT,pos,caption,HORIZONTAL_ALIGNMENT_LEFT,width,TYPE_SIZE,Survey.PAPER.lerp(GOLD,warmth))
 
 # Torn wisps at the scale of a wheel. The two planes share the effect pool.
-func _puff(at: Vector2, size: float, color: Color) -> void:
-	var r:=maxf(1.,size*.86)
-	_quad[0]=at+Vector2(-.81,-.26)*r
-	_quad[1]=at+Vector2(.32,-1.02)*r
-	_quad[2]=at+Vector2(1.22,.27)*r
-	_quad[3]=at+Vector2(-.27,.84)*r
-	_edge.paint(self,_quad,Color(color,color.a*.62))
-	draw_circle(at+Vector2(-.42,.1)*r,r*.61,Color(color,color.a*.49),true,-1.,true)
+func _puff(at:Vector2,size:float,color:Color):
+	# A feathered alpha stamp, never a filter over the rendered scene.
+	var r:=maxf(1.,size*1.37)
+	draw_texture_rect(_steam_density(),Rect2(at-Vector2.ONE*r,Vector2.ONE*2.*r),false,color)
 
 var _road_dust := SAND
 var _road_chip := EARTH
@@ -601,7 +597,7 @@ func _boss_badge(e: Dictionary, bar: Rect2) -> void:
 func _breakup(p:Vector2,t:float,armor:bool,seed:float):
 	var height:=.67 if armor else .23
 	var center:=p-Map.lift(height)
-	if t<.23:_glint(center,17.*(1.-t),GOLD,1.-t/.23)
+	if t<.23:_ember(center,17.*(1.-t),GOLD,1.-t/.23)
 	_sparks(center,Vector2.UP,minf(1.,t*1.56),GOLD,6,33)
 	for i in _count(3 if armor else 7):
 		_fragment(p,t,seed,i,height,armor)
@@ -964,31 +960,43 @@ func _splash(p: Vector2, t: float, radius: float) -> void:
 		_puff(a,4,Color(WATER,alpha))
 		draw_line(a,a+dir*2.25-Vector2(0,3.2),Color(SALT if i%2 else FOAM,alpha),2.8,true)
 
-# Pointed streaks and four-point glints give the shots a bright central pixel.
-func _streak(a: Vector2, b: Vector2, half_width: float, color: Color) -> void:
-	if a.distance_squared_to(b) < 1:
-		return
-	var side := a.direction_to(b).orthogonal() * half_width
-	var peak := a.lerp(b,.68)
-	_quad[0] = a
-	_quad[1] = peak+side
-	_quad[2] = b
-	_quad[3] = peak-side
-	_edge.paint(self,_quad,color)
+# Uniform, short hot streaks. Pressure and dust dissipate independently.
+func _streak(a:Vector2,b:Vector2,half_width:float,color:Color):
+	if a.distance_squared_to(b)>.25:draw_line(a,b,color,clampf(half_width,.68,2.),true)
 
-func _glint(at: Vector2, radius: float, tint: Color, alpha: float) -> void:
-	var p := at
-	_streak(p-Vector2(radius,0),p+Vector2(radius,0),radius*.28,Color(tint,alpha))
-	_streak(p-Vector2(0,radius),p+Vector2(0,radius),radius*.24,Color(tint,alpha))
-	draw_circle(p,1.87,Color(LIGHT,alpha),true,-1.,true)
+func _ember(at:Vector2,radius:float,tint:Color,alpha:float):
+	_puff(at,minf(3.1,.41*radius),Color(tint,.81*alpha))
+
+func _flash(p:Vector2,dir:Vector2,t:float,width:float):
+	var unit:=clampf(Map.pixels().x/38.,.63,1.38)*width
+	if t<.28 and dir.length_squared()>.5:
+		var force:=1.-t/.28
+		var side:=dir.orthogonal()*unit
+		var tip:=p+dir*(4.+5.*force)*unit
+		_quad[0]=p-side*.41
+		_quad[1]=tip-side*1.51
+		_quad[2]=tip+side*1.83
+		_quad[3]=p+side*.41
+		_edge.paint(self,_quad,Color(GOLD,force*.81))
+		draw_line(p,p.lerp(tip,.71),Color(LIGHT,force),unit,true)
+	if t<.86 and _count(1):
+		var drift:=Vector2(2.,-6.)*t
+		_puff(p+dir*unit*(2.+4.*t)+drift,unit*(2.4+5.*t),Color(STEAM,.38*(1.-t/.86)))
+
+func _contact(q:Vector2,t:float,width:float):
+	if t>.92:return
+	var n:=_count(2)
+	for i in n:
+		var v:=Vector2(-4.,-5.) if i else Vector2(5.,-2.)
+		_puff(q+v*t*width,(2.4+4.3*t)*width,Color(_road_dust if i else ASH,.68*(1.-t)))
 
 func _sparks(p: Vector2, direction: Vector2, t: float, tint: Color, count: int, reach: float) -> void:
 	var phase:=direction.angle()*1.72
 	for i in _count(count):
 		var a := direction.rotated(sin(i*3.763+phase)*1.54)
-		var r := reach*(.76+.24*cos(i*7.25+phase))
-		var tip := p + a*r*(1-(1-t)*(1-t)) + Vector2(0,reach*t*(t-.76))
-		_streak(tip-a*(3+7*(1-t)),tip,1.65-.8*t,Color(tint if i%2 else LIGHT,1-t))
+		var r := reach*(.38+.16*cos(i*7.25+phase))
+		var tip := p + a*r*(1-(1-t)*(1-t)) + Vector2(0,reach*.57*t*(t-.76))
+		_streak(tip-a*(1.+3.*(1.-t)),tip,1.-.43*t,Color(tint if i%2 else BRASS,1.-t))
 
 # Selected towers keep the full trace. Shorten routine afterimages in a
 # crossfire without losing the first impact or changing any simulated time.
@@ -1000,23 +1008,17 @@ func _crossfire(fx: Dictionary, end: Vector2) -> float:
 # secondary grit persist. A short white core records the initial direction.
 static func _tail_fraction(distance: float, t: float) -> float:
 	if distance<1.: return 1.
-	return 1.-minf(.61,(30.-12.*t)/distance)*(1.-smoothstep(0.,.68,t))
+	return 1.-minf(.61,(14.-6.*t)/distance)*(1.-smoothstep(0.,.68,t))
 
 func _tracer(p: Vector2, q: Vector2, t: float, visible: float, width: float) -> void:
 	var dir := p.direction_to(q)
 	var fade := visible*maxf(0.,1.-t/.68)
 	if fade>0.:
 		var tail := p.lerp(q,_tail_fraction(p.distance_to(q),t))
-		draw_line(tail,q,Color(COPPER,fade),3*width,true)
-		draw_line(tail,q,Color(LIGHT,fade),1.,true)
-	if t<.48:
-		var force := visible*(1.-t/.48)
-		_streak(p-dir*3,p+dir*16.,5.*width,Color(GOLD,force))
-		_streak(p,p+dir*10.,2.*width,Color(LIGHT,force))
-	elif _count(1):
-		_puff(p+dir*6.+Vector2(4,-8)*t,3+3*t,Color(STEAM,.51*visible))
-	_sparks(q,dir,t,GOLD,ceili(4*width),24*width)
-	if t<.36: _glint(q,7*(1.-t/.36),LIGHT,visible)
+		draw_line(tail,q,Color(Color("ffdc9e"),fade*.88),maxf(.7,1.04*width),true)
+	_flash(p,dir,t,width)
+	_contact(q,t,width)
+	_sparks(q,dir,t,GOLD,ceili(4*width),23*width)
 
 # A brass casing leaves the receiver, tumbles above its own small shadow,
 # bounces once and goes dark. No free-running timers or emitter nodes.
@@ -1026,12 +1028,12 @@ func _brass(base: Vector2, heading: Vector2, height: float, t: float) -> void:
 	var side := heading.orthogonal()
 	var shadow := base+((9.+31.*flight)*side-9.*flight*heading)*Map.plane()
 	var at := shadow-Vector2(0,_metal_height(t,height,10.))
-	var axis := Vector2.from_angle(heading.angle()+flight*15.)*3.2
+	var axis := Vector2.from_angle(heading.angle()+flight*15.)*1.32
 	var fade := minf(1.,(1.-t)*6.)
 	draw_line(shadow-Vector2(3,0),shadow+Vector2(3,0),Color(INK,.48*fade),2.,true)
-	draw_line(at-axis,at+axis,Color(INK,fade),4.,true)
-	draw_line(at-axis,at+axis,Color(BRASS,fade),2.,true)
-	draw_line(at-axis,at,Color(LIGHT,fade),1.,true)
+	draw_line(at-axis,at+axis,Color(INK,fade),1.81,true)
+	draw_line(at-axis,at+axis,Color(BRASS,fade),.96,true)
+
 
 # Night watch opens the shutter without showering the cab in sparks.
 func _spot(p: Vector2, q: Vector2, t: float, a: float, width: float) -> void:
@@ -1042,7 +1044,7 @@ func _spot(p: Vector2, q: Vector2, t: float, a: float, width: float) -> void:
 	_quad[2]=q+side*fan
 	_quad[3]=q-side*fan
 	_edge.paint(self,_quad,Color(LIGHT,.145*a))
-	_glint(p,6*a,LIGHT,a)
+	_ember(p,6*a,LIGHT,a)
 	draw_arc(q,fan*.87,p.angle_to_point(q)-.86,p.angle_to_point(q)+.86,10,Color(LIGHT,.78*a),1.3,true)
 
 static func _attachment(t:Dictionary)->Vector2:
@@ -1091,7 +1093,7 @@ func _burner(fx:Dictionary,p:Vector2,heading:Vector2,t:float,a:float,width:float
 		_streak(p,hot,w*.59,Color(GOLD,.9*a))
 		if i%2==1 and _count(1):
 			_puff(q+Vector2(5,-7)*t,3.+3.*t,Color(ASH,.79*a))
-	_glint(p,5.*width,LIGHT,.66*a)
+	_ember(p,5.*width,LIGHT,.66*a)
 
 func _water_jet(p:Vector2,q:Vector2,t:float,a:float,width:float,extra:String):
 	var side:=p.direction_to(q).orthogonal()
@@ -1115,61 +1117,35 @@ static func _flight(p:Vector2,q:Vector2,t:float)->Vector2:
 	var rise:=minf(Map.lift(1.84).y,18.+p.distance_to(q)*.28)
 	return p.lerp(q,t)-Vector2(0,4.*t*(1.-t)*rise)
 
-# A short, broken wake traces the actual arc. Keep a moving wedge at
-# its head so pausing mid-flight cannot make a ball on a post.
+# Sample the preceding flight positions, including at pause.
 static func _wake(p:Vector2,q:Vector2,t:float,i:int)->Vector2:
 	return _flight(p,q,maxf(0.,t-.048*i))
 
 func _lob(p:Vector2,q:Vector2,t:float,a:float):
 	var head:=_flight(p,q,t)
-	var axis:=_wake(p,q,t,1).direction_to(head)
 	var prev:=head
 	for i in range(1,5):
 		var tail:=_wake(p,q,t,i)
 		if tail!=prev:
 			draw_line(prev.lerp(tail,.17),tail,Color(STEAM,.62-.12*i),2.45-.37*i,true)
 		prev=tail
-	_streak(head-axis*4.1,head+axis*2.55,1.96,INK)
-	_streak(head-axis*2.67,head+axis*1.8,.87,STEEL)
-	if t<.19:
-		var strength:=1.-t/.19
-		_glint(p,14.*strength,GOLD,strength)
+	draw_circle(head,1.67,INK,true,-1.,true)
+	draw_circle(head-Vector2(.31,.46),.78,STEEL,true,-1.,true)
+	if t<.48:
 		var dir:=p.direction_to(_flight(p,q,.074))
-		_streak(p,p+dir*(9.+12.*strength),3.*strength,Color(LIGHT,strength))
-	if t<.72:
-		# The mouth stays behind as the wad clears it. Only a broken
-		# wisp drifts off the line of flight.
-		var center:=p+Vector2(3.,-18.)*t
-		for i in _count(7):
-			var theta:=TAU*i/7.+t
-			var rim:=center+Vector2(cos(theta),.61*sin(theta))*(3.+t*16.)
-			_puff(rim,1.8+4.*t,Color(STEAM,(.61-.81*t)*(.9+.1*sin(i))))
-	if t<.57:
-		for i in _count(4):
-			var loc:=p+Vector2.from_angle(1.53*i)*(2.+14.*t)-Vector2(0,19*t)
-			_puff(loc,3.+6*t,Color(STEAM if i%2 else ASH,.72*(1.-t/.57)))
-	for i in _count(4):
-		var u:=t-.06*i-.05
-		if u>0.:_puff(_flight(p,q,u),1.8+.77*i,Color(_road_dust,.62-i*.12))
+		_flash(p,dir,t*1.8,1.15)
+		for i in _count(3):
+			_puff(p+dir*(4.+t*11.)+Vector2(3.-i*3.,-12.)*t,3.+10*t,Color(ASH if i==2 else STEAM,.64*(1.-t/.48)))
 
 func _burst(p:Vector2,q:Vector2,t:float,a:float,width:float,kind:String,jump:bool):
 	var dir:=p.direction_to(q)
-	if not jump and t<.64:
-		var fade:=a*(1.-t/.64)
-		_streak(p,p+dir*11.,4.*width,Color(BRASS,fade))
-		var end:=p.lerp(q,1.-.46*t)
-		_streak(end-dir*21.,end,1.6*width,Color(LIGHT,fade))
-	if kind=="rack":
-		for i in _count(6):
-			var at:=p.lerp(q,(i+.6)/6.)+Vector2(-4,-12)*t
-			_puff(at,2.+6.*t,Color(ASH if i%2 else STEAM,.56*a))
-		if t<.25:_glint(q,16.*(1.-t/.25),GOLD,a)
-	else:
-		if t<.21:_glint(q,9.*(1.-t/.21),LIGHT,a)
-		for i in _count(4):
-			var at:=q+Vector2.from_angle(1.53*i)*(3.+13.*t)
-			_puff(at,3.+5.*t,Color(INK if i%2 else ASH,.88*a))
-	_sparks(q,Vector2.UP,t,BRASS,6,27.*width)
+	if not jump:
+		_flash(p,dir,t,width)
+		if t<.44:_streak(q-dir*minf(13.,p.distance_to(q)*.32),q,width,Color(LIGHT,.72*a*(1.-t/.44)))
+	_contact(q,t,width)
+	if kind=="rack":_ember(q,5.,EMBER,maxf(0.,1.-t*3.))
+	else:_puff(q+Vector2(3.,-7.)*t,2.+5.*t,Color(INK,.66*a))
+	_sparks(q,Vector2.UP,t,BRASS,5,23.*width)
 
 # One radial density stamp for the condenser. Its edge falls to zero
 # before the corner of the quad. Only the steam has this falloff.
@@ -1221,7 +1197,7 @@ func _work(fx:Dictionary,t:float):
 			draw_texture_rect(density,Rect2(tip-radius,radius*2.),false,Color(1.,1.,1.,.65*a))
 		return
 	if kind=="bell":
-		if u<.53:_glint(at,4.*(1.-u/.53),Color("b9d9ea"),1.-u/.53)
+		if u<.53:_ember(at,4.*(1.-u/.53),Color("b9d9ea"),1.-u/.53)
 		return
 	if kind in ["scale","capstan","decant"]:
 		_sparks(at,Vector2.UP,u,BRASS,4,19.)
@@ -1285,12 +1261,9 @@ func _shot(fx: Dictionary, p: Vector2, t: float) -> void:
 			var dir:=p.direction_to(q)
 			if t<.47:
 				var intensity:=a*(1.-t/.47)
-				draw_line(p,q,Color(STEAM,.53*intensity),1.,true)
-				_streak(q-dir*21.,q,1.3,Color(LIGHT,intensity))
-				if not jumping:
-					var flank:=dir.orthogonal()*width
-					draw_colored_polygon(PackedVector2Array([p,p+dir*5.+flank*4.,p+dir*21.*width,p+dir*5.-flank*4.]),Color(GOLD,intensity))
-					_glint(p+dir*4.,12*width,LIGHT,intensity)
+				_streak(q-dir*minf(15.,p.distance_to(q)*.45),q,.96,Color(LIGHT,intensity))
+			if not jumping:_flash(p,dir,t,width)
+			_contact(q,t,width)
 			_sparks(q,dir,t,BRASS,4,18)
 		"pitch": _burner(fx,p,heading,t,a,width)
 		"standpipe": _water_jet(p,q,t,a,width,extra)
@@ -1300,27 +1273,30 @@ func _shot(fx: Dictionary, p: Vector2, t: float) -> void:
 			_sparks(tyre,Vector2.UP,t,BRASS,4,13)
 			if _count(1):_puff(tyre+Vector2(-3,-6)*t,3.+5*t,Color(_road_dust,a*.66))
 
-func _shock(origin: Vector2, t: float, radius: float, load: float) -> void:
-	var q:=origin-Vector2(0,_cab_lift())
-	var spread := radius*Map.pixels().x * (1-(1-t)*(1-t))
-	var alpha := (1-t)*(1.-.55*load)
-	# A broken pressure front. Let the farthest chips carry the radius.
-	for i in 7:
-		var angle:=i*.894+sin(19.*i)*.212
-		var a:=Vector2.from_angle(angle)
-		var b:=Vector2.from_angle(angle+.28+.12*cos(5.*i))
-		_streak(origin+a*Map.plane()*spread,origin+b*Map.plane()*spread*(.92+.08*sin(i)),1.85,Color(_road_dust,.63*alpha))
-	var pieces := _count(11-roundi(6*load))
-	for i in pieces:
-		var dir := Vector2.from_angle(i*2.401)
-		var loc := origin + dir*Map.plane()*spread*(.8+.1*sin(i*8.2))
-		_puff(loc,3+6*t,Color(_road_chip if i%2 else _road_dust,.79*alpha))
-		if i%2 and (load<.5 or i%4==1):
-			_metal(origin,dir*(55+i*3),t,i,1.,15+i%4*4)
-	if t < .62:
-		_puff(q,(1-t)*17,Color(EMBER if t<.21 else ASH,alpha))
-		if t<.21:_glint(q,27*alpha,LIGHT,alpha)
-	_sparks(q,Vector2.UP,t,GOLD,7,40)
+func _shock(origin:Vector2,t:float,radius:float,load:float):
+	var q:=origin-Vector2(0,_cab_lift()*.65)
+	var unit:=clampf(Map.pixels().x/38.,.61,1.47)*(1.-load*.25)
+	var spread:=minf(radius*Map.pixels().x,14.*unit)*(1.-pow(1.-t,3.))
+	var fade:=(1.-t)*(1.-.36*load)
+	# Airborne grit settles around the contact. Gameplay splash radius is
+	# not a permanent outline and does not dictate the size of the flame.
+	for i in _count(7):
+		var v:=Vector2.from_angle(i*2.4+.2)
+		var dust:=origin+v*Map.plane()*spread
+		_puff(dust,(2.8+4.*t)*unit,Color(_road_dust,.81*fade))
+		var grit:=dust-Vector2(0.,(8.+i%4*2.7)*unit*4.*t*(1.-t))
+		draw_line(grit,grit+v*(1.5+i%3),Color(_road_chip if i%2 else INK,fade),1.38,true)
+	for i in _count(4):
+		var rise:=clampf(t*1.35-float(i)*.084,0.,1.)
+		var at:=q+Vector2(sin(i*4.2)*4.+3.*rise,-(10.+i*3.4)*rise)*unit
+		_puff(at,unit*(4.+5.*rise),Color(Color("312e29") if i%2 else Color("584e43"),.92*fade))
+	if t<.43:
+		var heat:=1.-t/.43
+		for i in 3:
+			var at:=q+Vector2(i*3.-3.,-t*(12.+i*2.))*unit
+			_puff(at,unit*(4.+heat*3.),Color(Color("dc692c"),heat))
+			_puff(at,unit*(1.+heat*3.),Color(Color("ffdc87"),heat))
+	_sparks(q,Vector2.UP,t,GOLD,5,26.*unit)
 
 func _blast(ground:Vector2,t:float,height:float,seed:float):
 	var p:=ground-Vector2(0,height)
@@ -1331,15 +1307,15 @@ func _blast(ground:Vector2,t:float,height:float,seed:float):
 	var clouds := _count(5)
 	for i in clouds:
 		var normal:=Vector2.from_angle(seed+i*2.401)
-		var loc:=p+normal*spread*16.-Vector2(0,28.*t)
-		var size:=3.95+5.46*sin(t*PI)
+		var loc:=p+normal*spread*8.-Vector2(0,18.*t)
+		var size:=2.92+4.21*sin(t*PI)
 		_puff(loc,size,Color(INK,.85*smoke))
 		_puff(loc-Vector2(2,4),size*.74,Color(ASH,smoke))
 		if age < 1:
 			_puff(loc,size+2,Color(EMBER,1-age))
 			_puff(loc-Vector2(1,3),size*.74,Color(GOLD,1-age))
 	if age < 1:
-		_glint(p,24*(1-age),LIGHT,1-age)
+		_ember(p,24*(1-age),LIGHT,1-age)
 		_sparks(p,Vector2.UP,age,EMBER,9,34)
 	# Use the same altitude as the initial strike, even in mid-takeoff.
 	var pieces := _count(7-roundi(4.*load))
@@ -1396,7 +1372,7 @@ func _construction(p: Vector2, kind: String, t: float) -> void:
 		if dt<0. or dt>.197:continue
 		var f:=dt/.197
 		var at:=p+Vector2(-.41+.82*i,0)*Map.pixels()-Map.lift((.68 if refit else .3)+i*.53)
-		_glint(at,5.*(1.-f),LIGHT,(1.-f)*(1.-f))
+		_ember(at,5.*(1.-f),LIGHT,(1.-f)*(1.-f))
 		_sparks(at,Vector2(-1.+2.*i,.58),f,GOLD,4,13.)
 
 const RETURN_END:=.31

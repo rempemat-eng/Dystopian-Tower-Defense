@@ -29,7 +29,7 @@ static func weld(layer, wreck: Dictionary, driver: Dictionary) -> void:
 	layer.draw_polyline(path,layer.INK,4,true)
 	layer.draw_polyline(path,layer.SAND,1,true)
 	var strike := fmod(driver.repair*2.4,1.)
-	layer._glint(seam,6.+6.*(1.-strike),layer.ICE,1.-strike*.7)
+	layer._ember(seam,6.+6.*(1.-strike),layer.ICE,1.-strike*.7)
 	layer._sparks(seam,Vector2.UP,strike,layer.GOLD,6,24.)
 
 
@@ -37,7 +37,7 @@ static func restart(layer, p: Vector2, t: float) -> void:
 	if t >= .6: return
 	var f := t/.6
 	var ignition := p-Vector2(0,10)
-	layer._glint(ignition,22.*(1.-f),layer.LIGHT,1.-f)
+	layer._ember(ignition,22.*(1.-f),layer.LIGHT,1.-f)
 	for sign_x in [-1,1]:
 		var wheel := p+Vector2(10*sign_x,-3)
 		layer._sparks(wheel,Vector2(sign_x,-1).normalized(),f,layer.GOLD,5,30.)
