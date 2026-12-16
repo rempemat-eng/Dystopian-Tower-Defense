@@ -700,6 +700,27 @@ static func _decode(data: Dictionary, stars := 0, version := VERSION, unlocked :
 	return _restore_build(game, data)
 
 
+# The quarry survey moved a sign and a switch house. A previously legal
+# checkpoint keeps its crew, investment and orders. Nudge just that footing
+# to the nearest free quarter mark, accounting for the later rows too.
+static func _survey_repair(game:Game,p:Vector2,job:String,rows:Array)->Vector2:
+	var nearest:=Vector2.INF
+	var distance:=INF
+	for x in range(-7,8):
+		for z in range(-7,8):
+			var q:=p+Vector2(x,z)*.25
+			var step:=q.distance_squared_to(p)
+			if step>=distance or game.rules.snap(game.map,q)!=q or game.site_reason(q,job)!="":continue
+			var clear:=true
+			for other in rows:
+				if not other is Dictionary or not _number(other.get("x"),-INF,INF) or not _number(other.get("z"),-INF,INF):return Vector2.INF
+				var future:=Vector2(other.x,other.z)
+				if future!=p and q.distance_to(future)<2.1:clear=false
+			if clear:
+				nearest=q
+				distance=step
+	return nearest
+
 static func _restore_build(game: Game, data: Dictionary) -> Game:
 	if game.fitting==Game.CREW_VAN:
 		if not data.get("relieved") is bool:return null
@@ -789,6 +810,9 @@ static func _restore_build(game: Game, data: Dictionary) -> Game:
 			return null
 		var point := Vector2(row.x, row.z)
 		if game.rules.snap(game.map, point) != point or not game.site_reason(point,row.type,true).is_empty():return null
+		if game.map.equipment.has("former_centres") and game.map.reason(point) in ["Soft ground sign","Blocked by machinery"]:
+			point=_survey_repair(game,point,row.type,data.towers)
+			if not point.is_finite():return null
 		if row.type not in game.tower_types() and (row.id!=1 or point!=game.map.start_site):return null
 		if row.id==1 and (row.type!="repeater" or point!=game.map.start_site):return null
 		if row.type=="comb" and row.get("priority")!="first":return null

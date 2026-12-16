@@ -168,9 +168,9 @@ func _init(index:=0,custom:Dictionary={}):
 		if not lower.is_empty() and lower[zone.x]!=road[zone.x]:
 			warning_posts.append(warning_anchor(zone,lower))
 
-func warning_anchor(zone:Vector2i,path:Array)->Vector2:
+func warning_anchor(zone:Vector2i,path:Array,former:=false)->Vector2:
 	var low:bool=equipment.has("outfall") and zone==SOFT_ZONES.back()
-	var station:int=equipment.get("warning_station",{}).get(zone.x,5 if low else 1)
+	var station:int=equipment.get("warning_station",{}).get(zone.x,5 if low else 1) if not former else 5 if low else 1
 	var i:=clampi(zone.x+station,1,path.size()-2)
 	var side:=-1 if low or SOFT_ZONES.find(zone)==1 else 1
 	if zone.x==equipment.get("north_warning",-1) and is_same(path,road):side=-1
@@ -272,7 +272,11 @@ func reason(p:Vector2, installed:=false) -> String:
 				return "Glider strip"
 	if distance_to_road(p)<clearance: return "Keep the road clear"
 	for post in warning_posts:
-		if p.distance_squared_to(post)<1.222*1.222:return "Soft ground sign"
+		if p.distance_squared_to(post)<1.222*1.222:
+			if not installed or not equipment.has("warning_station"):return "Soft ground sign"
+			for zone in SOFT_ZONES:
+				for path in [road,lower]:
+					if path and p.distance_squared_to(warning_anchor(zone,path,true))<1.222*1.222:return "Soft ground sign"
 		# The enamel diamond projects almost half a metre either side.
 		if not installed and absf(p.x-post.x)<1.33 and absf(p.y-post.y)<.9:return "Soft ground sign"
 	if BASIN!=Vector2.ZERO and ((p-LAKE)/(BASIN+Vector2(.85,.85))).length()<1: return "Reservoir"
@@ -281,7 +285,8 @@ func reason(p:Vector2, installed:=false) -> String:
 	for cactus in CACTI:
 		if p.distance_to(cactus)<1.32: return "Too close to the rocks"
 	for item in SCENERY:
-		var d:Vector2 = (p-item[1]).rotated(item[3]).abs()-item[2]
+		var center:Vector2=equipment.get("former_centres",{}).get(item[0],item[1]) if installed else item[1]
+		var d:Vector2 = (p-center).rotated(item[3]).abs()-item[2]
 		if d.max(Vector2.ZERO).length()<.92: return "Blocked by machinery"
 	return "" if installed else rules.footing_reason(self,p)
 

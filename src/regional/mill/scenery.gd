@@ -152,27 +152,27 @@ func _receiving(b:B):
 	for sign_:float in [-1.,1.]:
 		var foot:=p+Z*sign_*1.542
 		b.block(foot+Y*.093,Vector3(.66,.254,.48),.048,ASH)
-		b.beam(foot,foot+Y*2.12,.176,.162,COOL)
-		b.beam(foot+Y*1.46,foot+Y*2.08-Z*sign_*.45,.067,.091,DULL)
+		b.beam(foot,foot+Y*2.61,.176,.162,COOL)
+		b.beam(foot+Y*1.94,foot+Y*2.57-Z*sign_*.45,.067,.091,DULL)
 		for k in 4:
 			var bar:=foot+Y*(.32+k*.249)
 			b.beam(bar,bar+Y*.121,.187,.173,LINEN)
 		var beyond:=foot+X*4.36
 		b.fence(foot,beyond,4)
-		b.beam(beyond,beyond+Y*2.095,.162,.133,DULL)
-		b.beam(foot+Y*2.08,beyond+Y*2.08,.169,.152,COOL)
-	b.beam(p-Z*1.7+Y*2.09,p+Z*1.7+Y*2.09,.171,.175,COOL)
-	b.roof(p+X*2.2+Y*2.36-Z*1.73,Z*3.52-Y*.193,4.71,[RUST,OX,TAR,COOL,SLATE])
-	var at:=p+X*1.458+Z*1.793+Y*2.254
+		b.beam(beyond,beyond+Y*2.585,.162,.133,DULL)
+		b.beam(foot+Y*2.57,beyond+Y*2.57,.169,.152,COOL)
+	b.beam(p-Z*1.7+Y*2.58,p+Z*1.7+Y*2.58,.171,.175,COOL)
+	b.roof(p+X*2.2+Y*2.85-Z*1.73,Z*3.52-Y*.193,4.71,[RUST,OX,TAR,COOL,SLATE])
+	var at:=p+X*1.458+Z*1.793+Y*2.744
 	for side:float in [-1.,1.]:
 		var lug:=at+X*.339*side
 		b.beam(lug,lug-Y*.167-Z*.252,.038,.037,DULL)
 	b.block(at,Vector3(.85,.217,.095),.022,COOL)
 	Steel._stamp(b,at+Z*.057,X*.366,Y*.063,"WATER 06")
 	# Cast-iron neck between weighbridge and cistern.
-	b.pipe(p+Z*1.76,p+Z*1.76+Y*1.934,.097,SLATE)
-	b.pipe(p+Z*1.76+Y*1.923,p+Y*1.923,.093,SLATE)
-	b.pipe(p+Y*1.934,p+Y*1.796,.117,OX)
+	b.pipe(p+Z*1.76,p+Z*1.76+Y*2.495,.097,SLATE)
+	b.pipe(p+Z*1.76+Y*2.484,p+Y*2.484,.093,SLATE)
+	b.pipe(p+Y*2.495,p+Y*2.331,.117,OX)
 	b.supply(p+Z*1.76+Y*.63,Vector3(23.901,.63,4.521),.103,0.,COOL)
 
 func _vessel(b:B,p:Vector3,r:float,h:float,paint:Color):

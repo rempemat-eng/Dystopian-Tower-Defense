@@ -100,7 +100,7 @@ static func definition() -> Dictionary:
 		"scenery":SCENERY,"blocks":[0,2,4,5,6,7,8,10,11,12,13],"rocks":[],"reservoir":Vector2.ZERO,"basin":Vector2.ZERO,
 		"bounds":Rect2(-25.50,-12.78,51.,25.65),"clearance":1.94,
 		"waves":waves,"convoy":roster,"equipment":{"restriction":"fixed","sides":[1,-1,-1],"relief":92,"relief_end":100,
-			"north_warning":46,"warning_station":{406:13}, # East of the pit on the same soft run.
+			"former_centres":{"head":Vector2(-18.11,-4.9)},"north_warning":46,"warning_station":{406:13}, # East of the pit on the same soft run.
 			"late_from":7,"late_hp":1.0+DROUGHT_BONUS*.01,
 			"hard_rule":"15 water  •  Escorts  •  +%d%% HP W7+  •  Spill on boss"%DROUGHT_BONUS,
 			"fan":{"x":FAN.x,"z":FAN.y,"angle":2.7}},

@@ -160,14 +160,19 @@ func paper():
 	var skin:=points(plant.fixed_surface.get_node("BleachCourt"))
 	# Actual convoy bounds at Fit, including the protective felts.
 	var crown:=0.
-	for type in ["press","dray","service"]:
-		var vehicle:=Paper.Stock.convoy(type,1)
+	# The repair vehicle now flies. Its basket goes above the roof.
+	for type in ["press","dray","carrier"]:
+		var vehicle:Node3D=Paper.Stock.convoy(type,1) if type!="carrier" else preload("res://src/regional/return/mill_kit.gd").model(type,1,-1)
 		for child in vehicle.get_children():
 			if child is MeshInstance3D:
 				var box:AABB=child.transform*child.get_aabb()
 				crown=maxf(crown,box.end.y)
 		vehicle.free()
 	envelope(g,skin,crown*Board.vehicle_height(1.)+.10)
+	var top:=0.
+	for v in skin:
+		if v.x>24. and v.x<27. and absf(v.z-.92)<1.52:top=maxf(top,v.y)
+	expect(top>2.6 and top<3.056,"Receiving canopy must leave sky clearance")
 	var gap:=INF
 	var wash:=Vector2(-24.99,9.38)
 	for p in skin:

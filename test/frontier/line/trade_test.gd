@@ -159,7 +159,7 @@ func action(g:Game,t:Dictionary,node:int):
 				if wing.hp<5000:count+=1
 			var base:=3 if q else 2
 			check(count==base+int(node in [1,2])-int(node>=4),tag+" secondary wings")
-			if node==2:check(e.hp==5000-roundi(.75*t.damage),tag+" lead wing")
+			if node==2:check(g.enemies.back().hp==5000-roundi(.75*t.damage),tag+" leading wing in a tied group")
 			if node==5:check(is_equal_approx(t.cooldown,normal/.8),tag+" group pause")
 		"rack":
 			if node in [0,2,3]:
