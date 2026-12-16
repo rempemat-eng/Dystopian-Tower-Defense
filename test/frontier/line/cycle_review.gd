@@ -124,7 +124,7 @@ class Stand extends R.Plate:
 		for i in targets.size():
 			var a:=age-(.084*i if key=="nest" else .42 if key=="mortar" else .0)
 			targets[i].rotation.x=0. if a<0. else .55*sin(a*17.)*exp(-4.7*a)
-	func arrange(job:String,choice:int):
+	func arrange(job:String,choice:int,rank:=3):
 		var roster:=["repeater","mortar","comb","winch"]
 		if job not in roster:roster.append(job)
 		R.Portable.apply(game,roster)
@@ -132,13 +132,13 @@ class Stand extends R.Plate:
 		key=job
 		id=choice
 		title="ISSUE    /    1" if choice<0 else ("Q" if choice==0 else "E")+"    /    "+game.tower_paths(job)[choice].cap_name.to_upper()
-		var level:=1 if choice<0 else 3
+		var level:=1 if choice<0 else rank
 		t=game.tower_stats(key,level,choice)
 		t.merge({"type":key,"x":0.,"z":0.,"level":level,"branch":choice,"id":1,"shots":0,"cooldown":0.,"lock":-1,"angle":.0})
 		game.towers.append(t)
 		period=1./t.rate
 		western=stock.catalogue.catalog.has(job+"0")
-		pose("t:"+key,CELL,choice)
+		pose("t:"+key,CELL,choice,false,true,rank)
 		body=mount.get_child(0)
 		if western:
 			body.rotation.y=0.
@@ -260,6 +260,8 @@ func run():
 	page.size=SIZE
 	page.render_target_update_mode=SubViewport.UPDATE_ALWAYS
 	root.add_child(page)
+	var inspection:="--proof" in args
+	if inspection:args.remove_at(args.find("--proof"))
 	var jobs:=R.WATCH.keys() if args.size()==1 else Array(args.slice(1))
 	for key in jobs:
 		var row:=Triptych.new()
@@ -273,19 +275,22 @@ func run():
 			row.part.append(stand)
 		row.run=STRIKE+ceili((longest+.44)*RATE)
 		page.add_child(row)
-		var out:=FileAccess.open(folder.path_join(key+".rgb"),FileAccess.WRITE)
+		var out:=FileAccess.open(folder.path_join(key+".rgb"),FileAccess.WRITE) if not inspection else null
 		recording._clips[key].save_to_wav(folder.path_join(key+".wav"))
 		if key=="mortar":recording._clips.impact.save_to_wav(folder.path_join("impact.wav"))
 		for frame in range(-1,row.run):
 			row.frame=maxi(frame,0)
 			for stand in row.part:stand.advance(row.frame)
+			if inspection and frame not in [STRIKE-1,STRIKE+1,STRIKE+5]:continue
 			row.queue_redraw()
 			await RenderingServer.frame_post_draw
 			if frame<0:continue
 			var rgb:=page.get_texture().get_image()
 			rgb.convert(Image.FORMAT_RGB8)
-			out.store_buffer(rgb.get_data())
-		out.close()
+			if inspection:
+				if rgb.save_png(folder.path_join(key+"-%02d.png"%frame))!=OK:quit(1);return
+			else:out.store_buffer(rgb.get_data())
+		if out:out.close()
 		print("CYCLE ",key," ",row.run)
 		for stand in row.part:stand.free()
 		row.free()

@@ -9,10 +9,11 @@ func run():
 	var stream:=FileAccess.open(args[0],FileAccess.WRITE)
 	for key in Bench.R.WATCH:
 		if args.size()>1 and not key in args:continue
-		for option:int in [-1,0,1]:
+		for model in [[-1,1],[0,2],[1,2],[0,3],[1,3]]:
+			var option:int=model[0]
 			var frame:=Bench.Stand.new()
 			root.add_child(frame)
-			frame.arrange(key,option)
+			frame.arrange(key,option,model[1])
 			frame.advance(0)
 			var parts:=[]
 			var people:=[]
@@ -26,7 +27,7 @@ func run():
 				var label:=str(mesh.get_meta("component",mesh.name))
 				var held:=label.begins_with("Carry_") or label in ["Lever","CrankStand"]
 				parts.append([mesh,owner,held])
-			stream.store_pascal_string(key+"/"+str(option))
+			stream.store_pascal_string(key+"/"+str(option)+"/"+str(model[1]))
 			stream.store_32(parts.size())
 			var length:=Bench.STRIKE+ceili(frame.period*Bench.RATE)+12
 			stream.store_32(length)

@@ -31,8 +31,8 @@ func _init():
 func issue(job:String,dimensions:Vector2i):
 	pose("t:"+job,dimensions)
 
-func pose(id:String,dimensions:Vector2i,branch:=-1,play:=false,occupied:=true):
-	var key:=id+"/"+str(branch)+"/"+str(play)+str(occupied)
+func pose(id:String,dimensions:Vector2i,branch:=-1,play:=false,occupied:=true,rank:=3):
+	var key:=id+"/"+str(branch)+"/"+str(play)+str(occupied)+"/"+str(rank)
 	if key==subject and size==dimensions:return
 	if mount:mount.free()
 	size=dimensions
@@ -42,7 +42,7 @@ func pose(id:String,dimensions:Vector2i,branch:=-1,play:=false,occupied:=true):
 	mount=Node3D.new()
 	add_child(mount)
 	if crew:
-		var post:=stock.crew(mount,job,1 if branch<0 else 3,branch,occupied)
+		var post:=stock.crew(mount,job,1 if branch<0 else rank,branch,occupied)
 		if play:
 			if stock.catalogue.catalog.has(job+"0"):post.scale*=Plan.tower_scale(Plan.PLAY_ZOOM)
 			mount.scale.z=Plan.depth(Plan.PLAY_ZOOM)
