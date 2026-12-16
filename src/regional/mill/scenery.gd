@@ -324,7 +324,7 @@ func _rolls(b:B,p:Vector3,stack:=0):
 		b.block(edge+Y*.024,Vector3(.293,.083,.055),.009,SLATE)
 	for i in 4:
 		var a:=p+X*(i-1.5)*PITCH+Y*SEAT
-		b.pipe(a-Z*.576,a+Z*.576,.281,LINEN.darkened(.044*(i%3)),18)
+		b.pipe(a-Z*.576,a+Z*.576,.281,(Color("846349") if p.x< -5 else Color("6b787e") if p.x>3 else LINEN).darkened(.071*(i%3)),18)
 		b.pipe(a+Z*.56,a+Z*.59,.106,OX,10)
 		b.pipe(a+Z*.586,a+Z*.593,.073,TAR,10)
 		# Registration stripe on only the stock cut for the next run.
@@ -338,7 +338,7 @@ func _rolls(b:B,p:Vector3,stack:=0):
 		b.beam(chock-Z*.746,chock+Z*.746,.131,.16,OX)
 	for j in stack:
 		var roll:=p+X*(j-1)*PITCH+Y*(SEAT+RISE)
-		b.pipe(roll-Z*.53,roll+Z*.621,.281,LINEN.darkened(.09*(j%2)),18)
+		b.pipe(roll-Z*.53,roll+Z*.621,.281,(Color("c59469") if p.x< -5 else Color("82766c")).darkened(.11*(j%2)),18)
 		b.pipe(roll+Z*.613,roll+Z*.638,.098,SLATE,10)
 		b.pipe(roll+Z*.635,roll+Z*.641,.065,TAR,10)
 		for sign_:float in [-1.,1.]:
@@ -564,6 +564,7 @@ func build_site(map):
 	_pad(b,Vector3(19.21,0.,-10.26),10.33,20.81,6,13,891)
 	_pad(b,Vector3(-14.05,0.,-7.48),19.92,2.79,14,2,361)
 	_receiving(b)
+	_dye_cart(b)
 	_yard_details(b,map)
 	for row in map.SCENERY:
 		var p:=Vector3(row[1].x,0,row[1].y)
@@ -666,3 +667,28 @@ func sync_local(g,time:float):
 		if not fittings[key].get_meta("seen"):
 			fittings[key].queue_free()
 			fittings.erase(key)
+
+func _dye_cart(b:B):
+	# Push cart on the loading slab. Two loose dye drums are banded
+	# together at axle height. The next empty is tied down at the other end.
+	for pos:Vector3 in [Vector3(6.76,.0,5.22), Vector3(-19.321,0,-.91)]:
+		var bed:=pos+Y*.331
+		for i in 7:
+			b.block(bed+X*.21*(i-3),Vector3(.199,.074,.841),.013,Color("956746"))
+		for s:float in [-1.,1.]:
+			var axle:=pos+X*.511*s+Y*.17
+			b.pipe(axle-Z*.49,axle+Z*.49,.041,ASH,10)
+			for face:float in [-1.,1.]:
+				var w:=axle+Z*.392*face
+				b.pipe(w-Z*.065,w+Z*.065,.175,TAR,16)
+				b.pipe(w-Z*.069,w+Z*.069,.089,RUST,12)
+				b.beam(w-Y*.025,w+Y*.229,.072,.061,SLATE)
+			b.beam(bed+X*.629+Z*.376*s,bed+Vector3(.838,.544,.376*s),.054,.054,SLATE)
+			var drum:=bed+X*s*.315
+			b.pipe(drum,drum+Y*.701,.269,RUST if s>0 else Color("404b62"),18)
+			for height:float in [.138,.581,.697]:
+				b.pipe(drum+Y*height,drum+Y*(height+.034),.278,ASH,18)
+			b.pipe(drum+Y*.734+Z*.13,drum+Y*.763+Z*.13,.046,SLATE)
+			b.beam(bed+Z*.275*s+Y*.333-X*.613,bed+Z*.275*s+Y*.333+X*.621,.036,.041,SLATE)
+			b.beam(bed+X*.61*s-Z*.293+Y*.333,bed+X*.61*s+Z*.293+Y*.333,.036,.041,SLATE)
+		b.beam(bed+Vector3(.838,.544,-.376),bed+Vector3(.838,.544,.376),.059,.059,ASH)

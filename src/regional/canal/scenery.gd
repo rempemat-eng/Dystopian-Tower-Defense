@@ -79,6 +79,7 @@ func build_site(map):
 	_terrace(b,map)
 	_locks(b)
 	_cistern(b)
+	_laying_floor(b)
 	fixed_surface.add_child(b.finish("Ropewalk"))
 	add_child(yard)
 	yard.hide()
@@ -975,3 +976,29 @@ func sync_local(g,time:float)->void:
 		_lift.bed.finish(_quality,0.,.38)
 		_link(pos+Y*.464,WHEEL+Y*.782,1.32)
 	for i in range(_used,straps.size()):straps[i].hide()
+
+# Hemp spools wait outside the winding shop. Two low tracks of
+# worn-in pitch lead to the payoff cradle without crossing the east road.
+func _laying_floor(b:Batch):
+	var oak:=Color("956b43")
+	var foot:=Vector3(10.485,-.039,-1.48)
+	b.block(foot,Vector3(4.37,.136,1.839),.061,Color("654634"))
+	for j in 24:
+		var p:=foot+Vector3(-2.04+.177*j,.063,0)
+		b.block(p,Vector3(.168,.038,1.79-.03*cos(3.1*j)),.006,oak.darkened(.12+.087*sin(j*.715)))
+	for i in 3:
+		var p:=foot+Vector3(-1.396+1.361*i,.61,.018+sin(3.7*i)*.087)
+		for side:float in [-1.,1.]:
+			var pin:=p+X*.439*side
+			for toe:float in [-1.,1.]:
+				b.beam(pin,pin-Y*.535+Z*toe*.441,.066,.075,IRON)
+			b.pipe(pin-X*.049,pin+X*.051,.084,IRON,10)
+			b.pipe(p+X*.323*side,p+X*.382*side,.475,oak,18)
+			b.pipe(p+X*.374*side,p+X*.391*side,.293,IRON,14)
+		b.pipe(p-X*.476,p+X*.476,.05,IRON,9)
+		for j in 14:
+			var start:=p+X*(.045*j-.316)
+			b.pipe(start,start+X*.042,.394-.105*i,Color("5c4936") if i!=1 else Color("ba9460"),16)
+	for z:float in [-.166,.19]:
+		var p:=Vector3(8.23,-.007,-1.67+z)
+		b.line(p,p-X*1.814,.119,Color("684836"))

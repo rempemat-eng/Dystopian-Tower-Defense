@@ -804,6 +804,7 @@ func build_site(map):
 	_stores(b)
 	_return(b)
 	for n in 2:_pool(b,n)
+	_windbreak(b)
 	fixed_surface.add_child(b.finish("CinderRoad"))
 
 func set_quality(tier:int):
@@ -921,3 +922,25 @@ func _vapour(g,time:float):
 		jet.material_override.set_shader_parameter("wind",time+e.id*.273)
 		count+=1
 	for j in range(count,wisps.size()):wisps[j].hide()
+
+func _windbreak(b:B):
+	# Staggered plank snow fence beside the boiler return. Lee drifts
+	# taper into the field. No post on a foot, pond or passing shoulder.
+	for row in [[Vector3(-11.34,0.,-6.26),5],[Vector3(3.71,0.,5.62),6]]:
+		var origin:Vector3=row[0]
+		for i in int(row[1]):
+			var p:=origin+Vector3(.697*i,0.,.083*sin(2.81*i))
+			var q:=p+X*.69+Z*(.083*sin(2.81*(i+1))-.083*sin(2.81*i))
+			b.pipe(p-Y*.208,p+Y*(.795+.075*sin(i)),.041,CAST,8)
+			for j in 4:
+				var top:=Y*(.18+.153*j)
+				b.beam(p+top,q+top,.044,.093,BRICK if i%3==1 else CINDER)
+			b.beam(p+Y*.689,q+Y*.689,.091,.049,MILK)
+			var ridge:=p+Z*.182+Y*(.193+.093*sin(i))
+			var crest:=q+Z*.182+Y*(.193+.093*sin(i+1))
+			b.quad(p-Y*.153,ridge,crest,q-Y*.153,ICE)
+			b.quad(ridge,p+Z*.788-Y*.136,q+Z*.788-Y*.136,crest,MILK)
+		var end:Vector3=origin+X*(.697*row[1])
+		b.pipe(end-Y*.146,end+Y*.757,.041,CAST,8)
+	for pos:Vector3 in [Vector3(-9.745,-.01,-4.163),Vector3(-8.854,-.016,-3.614),Vector3(6.98,-.01,4.196),Vector3(8.204,-.014,5.071)]:
+		_spruce(b,pos,1.51+.472*sin(pos.z*3.19))

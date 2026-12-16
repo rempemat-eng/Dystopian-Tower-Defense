@@ -806,6 +806,7 @@ func build_site(map):
 	_fittings(b,map)
 	_apron(b)
 	_rescue(b)
+	_hose_stores(b)
 	fixed_surface.add_child(b.finish("Pier"))
 	contact=Rigs._shadow_mesh()
 	add_child(contact)
@@ -993,3 +994,24 @@ func _apron(b:B):
 			var row:=[]
 			for step:Vector2 in track:row.append(step+Vector2(.146,.198)*s)
 			_FDWear.new(true).tracks(b,row,-.008,YARD,TIMBER,72+int(s*2))
+
+func _hose_stores(b:B):
+	# Suction hose rack facing the maintenance lane. The central
+	# triangle between the road and depot stays clear for the crew.
+	for point:Vector3 in [Vector3(8.219,DRIVE,-3.948),Vector3(-.979,DRIVE,-8.984)]:
+		for face:float in [-1.,1.]:
+			var stanchion:=point+X*face*.837
+			b.block(stanchion,Vector3(.353,.148,1.023),.022,YARD)
+			b.beam(stanchion-Z*.437,stanchion+Z*.437,.119,.174,STEEL)
+			for edge:float in [-1.,1.]:
+				var toe:=stanchion+Z*.413*edge
+				b.beam(toe,toe+Y*1.186,.083,.094,CLAY)
+				b.beam(toe+Y, toe+Y*1.154,.087,.1,GOLD)
+			b.beam(stanchion+Z*.431+Y*.679,stanchion-Z*.431+Y*.679,.081,.079,STEEL)
+		for j in 2:
+			for k in 2:
+				var centre:=point+Y*(.293+.622*j)+Z*(.374*k-.187)
+				var end:=centre+X*(1.196+.133*sin(j+k))
+				b.pipe(centre-X*1.216,end,.184,STEEL if k==j else Color("453f3a"),16)
+				b.pipe(end-X*.124,end,.199,CLAY,16)
+				b.pipe(end,end+X*.009,.14,Color("242325"),16)
