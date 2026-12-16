@@ -12,32 +12,9 @@ func record(_live:Dictionary,path:String):
 	DirAccess.make_dir_recursive_absolute(path)
 	for job in ["mortar","nest"]:
 		if OS.get_environment("DUSTLINE_REEL") and OS.get_environment("DUSTLINE_REEL")!=job:continue
-		app.new_run(false,[0,1,0])
-		app.overlay.visible=false
+		var targets:=arrange(job)
+		if not targets:return
 		var g=app.game
-		g.towers.clear()
-		g._place(g.map.start_site,job)
-		var t=g.towers[0]
-		if not g.start_wave():
-			error("Road closed")
-			return
-		g._spawn_in=100.
-		var targets:={}
-		var station:=0
-		for j in g.map.road.size():
-			if g.map.road[j].distance_squared_to(Vector2(-21,-2.2))<g.map.road[station].distance_squared_to(Vector2(-21,-2.2)):station=j
-		for i in 3:
-			var unit=g.convoy[["r","h","b"][i]]
-			var e=g._make_enemy(unit,unit.hp)
-			e.distance=g.map.distances[station]+.72-i*1.94
-			g._position(e)
-			targets[e.id]=unit.type
-		app.surveyor.goto(Vector2(-21.5,-1.),1.65)
-		for j in 12:app.surveyor.advance(.15)
-		app.rigs.play_offset=app.surveyor.offset
-		app.rigs.set_view(app.surveyor.zoom,app.surveyor.offset)
-		app.quality.configure(1,false)
-		app._apply_graphics()
 		for i in 2:
 			app._process(0.)
 			await RenderingServer.frame_post_draw
@@ -61,3 +38,31 @@ func record(_live:Dictionary,path:String):
 		movie.close()
 		if job=="nest" and (not picked.values().has("bike") or not picked.values().has("hauler") or not picked.values().has("buggy")):error("Did not split "+str(picked))
 		if job=="mortar" and picked.get(0)!="hauler":error("Did not lead on tanker "+str(picked))
+
+func arrange(job:String)->Dictionary:
+	app.new_run(false,[0,1,0])
+	app.overlay.visible=false
+	var g=app.game
+	g.towers.clear()
+	g._place(g.map.start_site,job)
+	if not g.start_wave():
+		error("Road closed")
+		return {}
+	g._spawn_in=100.
+	var targets:={}
+	var station:=0
+	for j in g.map.road.size():
+		if g.map.road[j].distance_squared_to(Vector2(-21,-2.2))<g.map.road[station].distance_squared_to(Vector2(-21,-2.2)):station=j
+	for i in 3:
+		var unit=g.convoy[["r","h","b"][i]]
+		var e=g._make_enemy(unit,unit.hp)
+		e.distance=g.map.distances[station]+.72-i*1.94
+		g._position(e)
+		targets[e.id]=unit.type
+	app.surveyor.goto(Vector2(-21.5,-1.),1.65)
+	for j in 12:app.surveyor.advance(.15)
+	app.rigs.play_offset=app.surveyor.offset
+	app.rigs.set_view(app.surveyor.zoom,app.surveyor.offset)
+	app.quality.configure(1,false)
+	app._apply_graphics()
+	return targets

@@ -116,6 +116,8 @@ run_suite test/coast_lesson_test.gd
 run_suite test/grade_traffic_test.gd
 run_suite test/junction_test.gd
 run_suite test/play_gap_test.gd
+run_godot -s test/survey/nest_clearance.gd -- --dry --stop=0 --at=9:2439
+grep -q "Play hulls: 7 checks, 0 failed" "$log" || { cat "$log" >&2; exit 1; }
 run_suite test/wind_test.gd
 run_suite test/dust_batch_test.gd
 run_suite test/road_guide_test.gd
