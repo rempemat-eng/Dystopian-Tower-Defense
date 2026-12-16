@@ -135,17 +135,19 @@ void fragment() {
 			float lane = (COLOR.a-.54)*4.;
 			float track = 1.-smoothstep(.065,.208,abs(lane-.51-.116*wear.r));
 			float sweep = track * (.62+.38*smoothstep(-.27,.09,wear.g));
-			float verge = smoothstep(.67,1.08,lane+.19*wear.r+.053*patina.g);
-			float deposit = verge*(.12+.88*patchiness);
+			// Two scales of wind scour move the feather independently of the road mesh.
+			float drift = sin(local_p.x*1.61+local_p.z*.68+wear.g)*.096+.4*wear.r+.18*patina.g;
+			float verge = smoothstep(.69,1.23,lane+drift);
+			float deposit = verge*(.05+.85*patchiness);
 			paint = mix(paint,sediment*lightness,.65*deposit);
 			// Fractured aggregate at the crumbling lip, rubbed smooth in
 			// the running tracks. Leave the geometric edge untouched.
 			float chips = smoothstep(.15,.33,patina.g+.46*wear.r);
-			paint += sediment*.055*verge*chips*(1.-sweep);
+			paint += sediment*.039*verge*chips*(1.-sweep);
 			relief = (.39+.52*deposit)*(1.-.52*sweep);
 			stain = -.076*sweep+.059*deposit;
 			// Pale aggregate is restricted to the surveyed road channel.
-			paint += mix(vec3(.097,.079,.057),sediment*.111,.38)*(.84-.29*sweep+.19*patchiness);
+			paint += mix(vec3(.097,.079,.057),sediment*.111,.38)*(.84-.29*sweep+.19*patchiness)*(1.-smoothstep(.76,1.16,lane+drift));
 			flake = 0.;
 		} else {
 			// Splash at the foot of the wall, narrow leaching streaks above
@@ -215,10 +217,10 @@ void fragment() {
 		vec3 fresh=trade_paint*(.64+.48*lightness+.21*patina.r);
 		if(banded) {
 			float lane=abs(fract((local_p.y+.046+.005*patina.r)*2.83)-.5);
-			float band=(1.-smoothstep(.078,.124,lane))*(1.-abs(local_n.y));
+			float band=(1.-smoothstep(.05,.086,lane))*(1.-abs(local_n.y));
 			vec3 rolled=mix(vec3(.235,.237,.216),vec3(.56,.57,.52),lightness);
 			rolled*=.94+.26*patina.g+.27*patina.r;
-			paint=mix(paint,rolled,.83*area);
+			paint=mix(paint,rolled,.69*area);
 			area*=band;
 		}
 		paint=mix(paint,fresh,area*(.87-.39*missed));

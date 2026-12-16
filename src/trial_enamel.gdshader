@@ -76,8 +76,8 @@ void fragment(){
 		vec3 enamel=mix(shop_blue,shop_red,warm);
 		float masked=smoothstep(.15,.32,v)*(1.-smoothstep(.61,.82,v));
 		float ratio=v/max(.09,dot(enamel,vec3(.26,.64,.1)));
-		float coat_mix=mix(.21,.67,smoothstep(.018,.144,chroma));
-		coat=mix(coat,enamel*clamp(ratio,.62,1.31),masked*(frozen?.70:coat_mix));
+		float coat_mix=mix(.29,.85,smoothstep(.018,.144,chroma));
+		coat=mix(coat,enamel*clamp(ratio,.57,1.16),masked*(frozen?.70:coat_mix));
 		float high=smoothstep(.27,.91,upper);
 		float grain=grains.r*.4+patina*.34+tooth*.26;
 		float salt=smoothstep(.49,.69,grain+.064*wear);
@@ -91,7 +91,7 @@ void fragment(){
 	vec3 metal=mix(coat,vec3(.39,.188,.086),paint*flake*.78);
 	metal=mix(metal,vec3(.78,.68,.52),wear*(.085+.3*paint)*(.36+tooth));
 	metal=mix(metal,vec3(.69,.525,.35),clamp((.24-local.y*.097)*dust,.0,.16));
-	metal=mix(metal,fallout,clamp(chalk,0.,.78)*smoothstep(.085,.3,v));
+	// A single deposition pass below keeps the paint in shadow intact.
 	if(fabricated){
 		float grain=texture(surface,local.xz*.36+local.y*vec2(.31,.53)).g;
 		float grime=1.-smoothstep(.32,.54,patina*.71+tooth*.29);
@@ -125,17 +125,21 @@ void fragment(){
 		float rise=((local-shell_center)*shell_scale).y;
 		float band=smoothstep(.04,.13,rise)*(1.-smoothstep(.23,.31,rise));
 		float intact=1.-smoothstep(.51,.73,patina);
-		float coverage=max(.52*panel,.81*band)*ink;
+		float coverage=max(.25*panel,.72*band)*ink;
 		metal=mix(metal,trade_paint*(.82+.47*v),coverage*(.32+.48*intact));
 		if(topcoat) metal=mix(metal,vec3(.98,.84,.61),ink*crown*.45);
 	}else if(deposit>0.){
 		// Chalk only sun-facing tops. Keep tyres, windows and dark hoods.
-		metal+=vec3(.128,.113,.084)*crown*ink*(.64+.55*patina);
+		metal*=1.-ink*(.30-.16*crown);
+		metal+=vec3(.066,.06,.049)*crown*ink*(.47+.51*patina);
 		// Deposits gather on shoulders, upward-facing cowlings and seams.
 		// Keep clean black officer paint untouched (deposit = 0).
 		float ledge=smoothstep(.31,.79,upper);
-		float settled=clamp(.18+.64*ledge+.49*wear+.3*soot,0.,1.);
-		metal=mix(metal,fallout,ink*deposit*settled*(.4+.42*patina));
+		float settled=clamp(.07+.55*ledge+.34*wear-.08*soot,0.,1.);
+		float bloom=ink*(.34*chalk+.27*deposit*settled)*(.21+.79*ledge);
+		metal=mix(metal,fallout,min(.32,bloom));
+		// Chalk collects on seams, never over the cab glass.
+		metal+=vec3(.075,.07,.05)*wear*crown*ink;
 	}
 	ALBEDO=metal*ao;
 	ROUGHNESS=clamp(.94-wear*.23-paint*.18+grains.g*.065,.53,.98);

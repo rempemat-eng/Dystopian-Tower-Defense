@@ -5,14 +5,14 @@ const ENAMEL=preload("res://src/trial_enamel.gdshader")
 const SITE=preload("res://src/traffic_paint.gdshader")
 const TOOTH=preload("res://art/surface.png")
 const ATLAS={
-	"deadwater":["b56541","50948a","ead294",.46],
-	"limekiln":["ce9353","75938c","f6efdb",.71],
-	"salt":["aa5b3c","658d9a","eef4e8",.58],
+	"deadwater":["a5753c","50948a","ead294",.46],
+	"limekiln":["88642f","75938c","f6efdb",.71],
+	"salt":["835131","658d9a","eef4e8",.58],
 	"coast":["d66639","37756f","acc5bd",.25],
 	"canal":["916334","544b40","caa56a",.32],
-	"mill":["aa4337","465878","975a41",.22],
+	"mill":["51456b","384e61","975a41",.22],
 	"dock":["c45835","355976","cfd9c9",.31],
-	"thaw":["d6502a","df9c30","e9f5f7",.62]}
+	"thaw":["b74c14","986128","e9f5f7",.62]}
 const HOME={
 	"limekiln":["kite","crawler","tipper","breaker","rake"],
 	"salt":["flatbed","chief","jack"],"coast":["tender","raft","tug"],

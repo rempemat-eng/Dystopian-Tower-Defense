@@ -2,7 +2,7 @@ extends RefCounted
 ## One cut stencil per job. A bit run is a single pass of paint, on either
 ## the Ledger or the timber. Keep the neg space open at a 22 px card size.
 const TITLES:=["Gunnery","Road gang","Salvage and weighing","Signals"]
-const COLOURS:=[Color("d44536"),Color("f28b26"),Color("61a546"),Color("468ed2")]
+const COLOURS:=[Color("973c2a"),Color("f28b26"),Color("61a546"),Color("468ed2")]
 const CHALK:=Color("fff0cb")
 const STONE:=Color("b3aa91")
 const IRON:=Color("667470")
@@ -80,12 +80,12 @@ static func foundation(b,job:String,level:int):
 		for d in [-.42,.42]:b.block(Vector3(d,1.081,-.446),Vector3(.061,.104,.104),.01,CHALK)
 	# Department paint on the structural sill, visible even from behind.
 	for s in [-1.,1.]:
-		b.beam(Vector3(-width,.078,depth*s),Vector3(width,.078,depth*s),.126,.054,IRON if dept==1 else colour)
+		b.beam(Vector3(-width,.078,depth*s),Vector3(width,.078,depth*s),.126,.054,IRON if dept<=1 else colour)
 		if dept==1:
 			for at in [-.464,.459]:
 				b.block(Vector3(at,.084,depth*s),Vector3(.315,.054,.132),.006,colour)
 		if dept==0:
-			b.block(Vector3((width-.091)*s,.067,0),Vector3(.169,.028,depth*1.63),.007,colour)
+			b.block(Vector3((width-.091)*s,.067,0),Vector3(.084,.028,depth*.96),.007,colour)
 	b.block(centre,Vector3(.451,.246,.064),.017,tint(job))
 	for line:Vector3 in bars(job):
 		b.block(centre+Vector3((line.x+.5*line.z-3.5)*.029,(3.-line.y)*.029,.034),Vector3(.029*line.z,.029,.004),.001,CHALK)
@@ -104,8 +104,9 @@ static func training(b,job:String,count:int):
 		b.block(base+Vector3(-.166*side,.053-i*.053,.034),Vector3(.084,.025,.005),.001,CHALK)
 
 static func issue(paint:ShaderMaterial,job:String):
-	var c:=tint(job).lerp(Color("997658"),.26)
+	var c:=tint(job).lerp(Color("805840"),.26)
+	if DEPTS[job]==0:c=Color("772b19").srgb_to_linear()
 	if paint.shader==preload("res://src/traffic_paint.gdshader"):
-		paint.set_shader_parameter("banded",job in ["mortar","flak","repeater"])
+		paint.set_shader_parameter("banded",DEPTS[job]==0)
 	paint.set_shader_parameter("trade_paint",Vector3(c.r,c.g,c.b))
 	paint.set_shader_parameter("topcoat",job in ["block","grit","sorter","condenser"])
