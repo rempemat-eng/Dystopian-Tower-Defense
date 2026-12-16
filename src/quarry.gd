@@ -819,7 +819,15 @@ func _service():
 	_slaker(origins.slaker)
 	_duct(origins.duct)
 	_glider_mat()
+	# Lower the switch house roof without changing the depth of the
+	# stairs. Keep its rear eave out of the projected traffic lane.
+	start=b.verts.size()
+	lamps=glow.verts.size()
 	_switch_house(origins.head)
+	for batch:Batch in [b,glow]:
+		for k in range(start if batch==b else lamps,batch.verts.size()):
+			batch.verts[k]*=MapDef.MAPS[1].HOUSE_SCALE
+			batch.normals[k]=(batch.normals[k]/MapDef.MAPS[1].HOUSE_SCALE).normalized()
 	_yards()
 	_water_and_power()
 	_bay_and_scale()
@@ -1031,12 +1039,10 @@ func _switch_house(p:Vector3) -> void:
 	b.roof(p+X*2.408+UP*1.889-Z*.835,Z*1.763-UP*.359,1.233,[PLATE,RUST,TIN])
 	for x in [1.956,2.873]:
 		b.beam(p+X*x+Z*.712+UP*1.18,p+X*x+Z*.712+UP*1.579,.078,.069,PLATE)
-	# Take a short span from the top radio crossarm to the lean-to.
-	# Both eyes must clear the ridge and the top lip of the folded tin.
-	var mast:=p-X*1.61+UP*2.33
-	var arm:=mast+X*.248+UP*1.61
-	var drop:=p+X*2.873-Z*.699
-	b.lead(b.service_eye(arm,arm+UP*.191),b.service_eye(drop+UP*1.149,drop+UP*3.189),.212)
+	# The dispatch desk uses a wall conduit below the eaves. The old aerial
+	# lead and its far insulator projected onto the high grade.
+	b.pipe(p+X*2.804+Z*1.254,p+X*2.804+Z*1.254+UP*1.071,.026,IRON)
+	b.block(p+X*2.804+Z*1.254+UP*.53,Vector3(.198,.277,.124),.012,TIN)
 	for x in [-2.441,-1.029,.331,1.61]:
 		var front:Vector3=p+X*x+Z*1.243
 		b.box(front+UP*.539,Vector3(.108,1.106,.107),RUST)
@@ -1062,8 +1068,8 @@ func _switch_house(p:Vector3) -> void:
 		var pane:=rooflight-UP*.021+X*(i-1.5)*.331
 		Shop._face(b,pane,X*.146,-slope*.912,Color("465862"))
 		Shop._face(b,pane+UP*.012-slope*.412,X*.143,-slope*.247,Color("a6b9b6"))
-	var roof_sign:Vector3=p+MapDef.MAPS[1].PLATE_CENTER
-	Shop._face(b,roof_sign,MapDef.MAPS[1].PLATE_X,-MapDef.MAPS[1].PLATE_Z,REPAIR)
+	var roof_sign:Vector3=p+MapDef.MAPS[1].PLATE_CENTER/MapDef.MAPS[1].HOUSE_SCALE
+	Shop._face(b,roof_sign,MapDef.MAPS[1].PLATE_X,-MapDef.MAPS[1].PLATE_Z/MapDef.MAPS[1].HOUSE_SCALE,REPAIR)
 	Shop._stamp(b,roof_sign+UP*.013,X*.332,-slope*.393,"LK 02")
 	_railings(p+Vector3(-.674,1.245,1.325),p+Vector3(1.635,1.245,1.325),4,.48)
 	Shop._rib(b,p+Vector3(.611,.516,1.212),X*.842,UP*.502,COLD,14)
@@ -1077,11 +1083,6 @@ func _switch_house(p:Vector3) -> void:
 		Shop._face(b,step+UP*.047+X*.068,X*.032,-Z*.221,OCHRE if j%3==0 else DUST)
 	for s:float in [-1.,1.]:
 		Shop._strut(b,start+Z*.181*s,end+Z*.181*s,.09,PLATE)
-	b.pipe(mast,mast+UP*1.93,.061,RUST)
-	glow.box(mast+UP*1.94,Vector3(.147,.138,.138),FIRE)
-	for j in 3:
-		var bar:=mast+UP*(.83+.39*j)
-		b.beam(bar-X*.31,bar+X*.31,.077,.058,IRON)
 	_lamp(p-X*2.81+Z*1.27,1.88)
 
 

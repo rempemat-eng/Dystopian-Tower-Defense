@@ -240,11 +240,11 @@
 			"shots": [
 				{
 					"file": "Fit-HUD.png",
-					"sha256": "ad1b255aea7dbb75691ad4a2d683e6927a573d6c44b7139b70045954684ba93a"
+					"sha256": "69943cd3bf01eb193a32761f4b9c0ce19f36a1dbd5c7e9786e2acdeaa48234c5"
 				},
 				{
 					"file": "Fit-Clear.png",
-					"sha256": "3bef3d9b3902b68cc889f69b118e8e5a2b00b764df4f68200100cdbea9d28d50"
+					"sha256": "9e201768db72c2341dde4d83cbeb77b608152da3eb87d8d185bedacd44c052ec"
 				}
 			],
 			"state_sha256": "71218b6928f9d82d6b17755fbff19fa2306d300c6dd7449566908fc03b29e582",
@@ -375,11 +375,11 @@
 			"shots": [
 				{
 					"file": "NW-HUD.png",
-					"sha256": "a5a09c159ec0dc7e01c7df57b6ccb4dcac35250b065ea7dad5c9342225f2fb0e"
+					"sha256": "413c926a391723696180af441aaab4e7a1c972906eaa96b27a7cc00b61417a8f"
 				},
 				{
 					"file": "NW-Clear.png",
-					"sha256": "44b35c2c05d52f242933ca959df2ba4a41dffefe2fb5fd9b5991807899c3f3af"
+					"sha256": "22546443c793e490018297bf61cbfb1cf43417c60887e5b0d12356d6ebc352d9"
 				}
 			],
 			"state_sha256": "71218b6928f9d82d6b17755fbff19fa2306d300c6dd7449566908fc03b29e582",
@@ -510,11 +510,11 @@
 			"shots": [
 				{
 					"file": "NE-HUD.png",
-					"sha256": "a6b0814da1f12e902b3766dba5cd220fe65c5ccdba8e87e0b7a4f712447d82df"
+					"sha256": "6b44e4b69bcbab96395e21fed1f92d9bc60a186211af8a21b51997701ac63629"
 				},
 				{
 					"file": "NE-Clear.png",
-					"sha256": "62e79cdfc4a7765a388e2f35aa27f0e6ca5b56aa7a06282a2adbcc382486471a"
+					"sha256": "651b7582e3a2042028d5beba86882e5f4c2033558279c6cd5a2af3a75c26ff22"
 				}
 			],
 			"state_sha256": "71218b6928f9d82d6b17755fbff19fa2306d300c6dd7449566908fc03b29e582",
@@ -645,11 +645,11 @@
 			"shots": [
 				{
 					"file": "SW-HUD.png",
-					"sha256": "20a443d8cbefcb6b4fbca2fccb5a4a5ab147d6d4b33eac0e4099d2c79efb9faf"
+					"sha256": "13c6885296fa3ebf9ff3752e77eea77dfc9b85c988a477fc84a7fba5fc784812"
 				},
 				{
 					"file": "SW-Clear.png",
-					"sha256": "57a3d474b4ab3e51ae903b55bb6aa6150e932d521c5485177c77f36bfb3aa025"
+					"sha256": "bb17e133797d93463b962349e66659dde07cdbe29417a70ed2223f31826d8255"
 				}
 			],
 			"state_sha256": "71218b6928f9d82d6b17755fbff19fa2306d300c6dd7449566908fc03b29e582",
@@ -780,11 +780,11 @@
 			"shots": [
 				{
 					"file": "SE-HUD.png",
-					"sha256": "b56379af6019ac77a76638d0fb0e4769ae469e00c1e1d2f1b576358d93eff1f4"
+					"sha256": "73514a60ecc775abc98e4198e7a149306bb5655a26e4c6a98ea54aa308bec69f"
 				},
 				{
 					"file": "SE-Clear.png",
-					"sha256": "54f77ec1b04b365edf8dd87ea84dd0794eb8239aa5766191963535911083b879"
+					"sha256": "e9e7b38debcbdc8274940407d827ef31c924e0674cea2c4f9251a0fd9360b6a5"
 				}
 			],
 			"state_sha256": "71218b6928f9d82d6b17755fbff19fa2306d300c6dd7449566908fc03b29e582",

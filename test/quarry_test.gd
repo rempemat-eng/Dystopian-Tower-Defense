@@ -71,6 +71,9 @@ func _apron_joins(data:Array,map:MapDef):
 	_check(faces>100 and reversed==0,"Scale approach has no folded road faces (%d reversed of %d)"%[reversed,faces])
 
 func _guides(q:Quarry,map:MapDef):
+	_check(map.warning_posts[0].y<map.road[46].y-1.5,"High-grade sign clears the LK 02 eave")
+	_check(map.warning_posts[-1].distance_to(Vector2(2.22,7.23))>2., "Keep the soft-ground sign clear of the third firing pit, even in projection")
+	_check(map.reason(map.warning_posts[-1])!="" and map.reason(Vector2(2.22,7.23))=="","Reserve the relocated footing and keep the crew site")
 	var signs:Signs
 	for child in q.get_children():
 		if child is Signs: signs=child

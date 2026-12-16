@@ -170,8 +170,10 @@ func _init(index:=0,custom:Dictionary={}):
 
 func warning_anchor(zone:Vector2i,path:Array)->Vector2:
 	var low:bool=equipment.has("outfall") and zone==SOFT_ZONES.back()
-	var i:=clampi(zone.x+(5 if low else 1),1,path.size()-2)
+	var station:int=equipment.get("warning_station",{}).get(zone.x,5 if low else 1)
+	var i:=clampi(zone.x+station,1,path.size()-2)
 	var side:=-1 if low or SOFT_ZONES.find(zone)==1 else 1
+	if zone.x==equipment.get("north_warning",-1) and is_same(path,road):side=-1
 	var along:Vector2=path[i-1].direction_to(path[i+1])
 	return path[i]-along.orthogonal()*float(equipment.get("service_offset",1.766))*side
 
