@@ -276,6 +276,77 @@ func check_quarry(audio: Audio) -> void:
 	music.stop()
 
 
+func check_district_keys(audio: Audio) -> void:
+	audio.mute(true)
+	for pair in [["mill", Audio.QUARRY], ["canal", Audio.THEMES], ["thaw", Audio.EXCHANGE], ["dock", Audio.COAST]]:
+		audio.sync_music("wave", false, pair[0])
+		check(audio._score.get_sync_stream(1) == pair[1][1], "Benchmark uses the shift's wave score at " + pair[0])
+	audio.sync_music("menu", true, "dock")
+	check(audio._score.get_sync_stream(0) == Audio.THEMES[0], "A district return respects the title score")
+	audio.mute(false)
+	audio._music.stop()
+
+
+func snap_fraction(clip: AudioStreamWAV) -> float:
+	# Goertzel bins in the attack only, before the longer resonance and tail.
+	var count := roundi(.05 * clip.mix_rate)
+	var samples := clip.data
+	var total := 0.
+	var attack := PackedFloat64Array()
+	for i in count:
+		var value := float(samples.decode_s16(i * 2))
+		total += value * value
+		attack.append(value)
+	var band := 0.
+	for bin in range(100, 250): # 20 Hz per bin, 2 to 5 kHz
+		var k := 2. * cos(TAU * bin / count)
+		var a := 0.
+		var b := 0.
+		for sample in attack:
+			var v: float = sample + k * a - b
+			b = a
+			a = v
+		band += a * a + b * b - k * a * b
+	return 2. * band / maxf(total * count, 1.)
+
+
+func check_output(audio: Audio) -> void:
+	var buses := AudioServer.bus_count
+	Audio._ensure_buses()
+	var bed := AudioServer.get_bus_index(Audio.BED)
+	var mix := AudioServer.get_bus_index(Audio.OUTPUT)
+	check(AudioServer.bus_count == buses, "A new region must not duplicate the effects chain")
+	check(AudioServer.get_bus_send(bed) == Audio.OUTPUT, "Traffic and music share the final limiter")
+	var eq := AudioServer.get_bus_effect(bed, 0) as AudioEffectEQ10
+	check(eq.get_band_gain_db(2) <= -5. and eq.get_band_gain_db(3) <= -3., "Clear room at 125 and 250 Hz")
+	var limiter := AudioServer.get_bus_effect(mix, 0) as AudioEffectHardLimiter
+	check(limiter.ceiling_db <= -1. and limiter.ceiling_db >= -2., "Overlap leaves true-peak headroom")
+	check(audio._music.bus == Audio.BED and audio._gate.bus == Audio.OUTPUT, "The depot bypasses traffic EQ")
+	for player in audio._alerts.values():
+		check(player.bus == Audio.OUTPUT, "Telegraphs bypass traffic EQ")
+	for cue in ["repeater", "nest", "sight", "mortar", "flak", "wreck", "kill", "impact", "plate"]:
+		check(snap_fraction(audio._clips[cue]) > .075, "Missing bright attack on " + cue)
+	audio._recording = true
+	audio._movie_ms = 1000.
+	audio._next.clear()
+	audio.play("shunt")
+	audio.play("repeater")
+	check(audio._players[0].bus == Audio.BED and audio._players[1].bus == Audio.OUTPUT, "Shunt under the volley")
+	audio.play("nest")
+	check(not audio._next.has("nest"), "A slow render cannot pile up simultaneous reports")
+	audio._process(.05)
+	audio.play("nest")
+	check(audio._next.nest == 1050 + Audio.COOLDOWN_MS.nest, "Movie Maker advances on the audio timeline")
+	var dry := audio._players[1].volume_db
+	audio.play("impact")
+	check(audio._players[1].volume_db < dry - 5., "A hit cuts through an ongoing burst")
+	audio.reset_traffic()
+	check(is_equal_approx(dry, audio._players[1].volume_db), "Pause or retry during a hit releases ducking")
+	audio.mute(true)
+	audio._next.clear()
+	audio._recording = false
+
+
 func check_exchange(audio: Audio) -> void:
 	var music := audio._music
 	audio.set_levels(70, 70)
@@ -449,10 +520,13 @@ func run() -> void:
 	while audio._players[0].playing and Time.get_ticks_msec() < mixer_deadline:
 		await process_frame
 	check(not audio._players[0].playing, "Selector did not finish on the audio clock")
-	var gain:float=audio._bed_db(audio._clips.repeater)
+	var gain := audio._bed_db(audio._clips.repeater)
+	var impact := audio._bed_db(audio._clips.impact)
+	var salvage := audio._bed_db(audio._clips.salvage)
+	check(impact > gain + 6., "Landings are in front of repeated shots")
 	audio._duck=Audio.RELEASE
 	check(audio._bed_db(audio._clips.repeater)<gain-4.,"A blast opens space in the combat bed")
-	check(audio._bed_db(audio._clips.impact)==gain and audio._bed_db(audio._clips.salvage)==gain,"Landings and receipts stay clear")
+	check(audio._bed_db(audio._clips.impact)==impact and audio._bed_db(audio._clips.salvage)==salvage,"Landings and receipts stay clear")
 	audio._process(.25)
 	check(audio._bed_db(audio._clips.repeater)==gain,"Recover after one short beat")
 	check_score(audio)
@@ -460,6 +534,8 @@ func run() -> void:
 	check_exchange(audio)
 	check_coast(audio)
 	check_outfall(audio)
+	check_district_keys(audio)
+	check_output(audio)
 	# Give the mixer real time to release the stopped music streams.
 	var release_at := Time.get_ticks_msec()+300
 	while Time.get_ticks_msec()<release_at:

@@ -18,6 +18,7 @@ const COAST := [
 ]
 const OUTFALL := preload("res://art/music/outfall.ogg")
 const SCORES := {"deadwater": THEMES, "limekiln": QUARRY, "salt": EXCHANGE, "coast": COAST}
+const DISTRICT_SCORE := {"mill": "limekiln", "dock": "coast", "thaw": "salt"}
 const RATE := 18000
 const COOLDOWN_MS := {
 	"blade":201,"nest":74,"gang":212,"scale":229,"bell":380,"condenser":291,
@@ -34,6 +35,10 @@ const COMBAT := ["blade","nest","gang","scale","bell","condenser","block","sorte
 	"pitch", "standpipe", "flak", "sight", "rack", "impact", "wreck"]
 const ROAD := ["jam", "shunt", "plate", "crush", "strip", "tow", "drop", "rush", "scour", "returned"]
 const DISPATCH := ["start", "clear", "won", "lost", "menu"]
+const CUE_TRIM_DB := {
+	"repeater": 3.5, "sight": 4., "nest": 3.5, "flak": 3., "rack": 3.,
+	"mortar": 4.8, "impact": 10.1, "kill": 1.5, "wreck": 8.5, "plate": 3.
+}
 const REPORTS := ["nest","repeater", "sight", "flak", "watch"]
 
 var _clips: Dictionary[String, AudioStreamWAV] = {}
@@ -45,6 +50,7 @@ var _players: Array[AudioStreamPlayer] = []
 var _gate := AudioStreamPlayer.new()
 var _dispatch: AudioStreamPlayer
 var _combat_streams := {}
+var _trim: Dictionary[AudioStream, float] = {}
 var _effects_db := 0.
 var _alerts: Dictionary[String, AudioStreamPlayer] = {}
 # Only one warning can occupy the listener's foreground. The gap is
@@ -73,7 +79,40 @@ var _blend := 0.0
 var _gain := 0.0
 
 
+# The title, training and regional shifts can share an output. Keep a
+# single limiter across those transitions, scoped to the game's voices.
+const OUTPUT := &"Dustline"
+const BED := &"Plant and traffic"
+
+
+static func _ensure_buses() -> void:
+	if AudioServer.get_bus_index(OUTPUT) >= 0:
+		return
+	var mix := AudioServer.bus_count
+	AudioServer.add_bus()
+	AudioServer.set_bus_name(mix, OUTPUT)
+	var limiter := AudioEffectHardLimiter.new()
+	# Leave room for intersample peaks and AAC encoding in the review clips.
+	limiter.ceiling_db = -1.72
+	limiter.release = .067
+	AudioServer.add_bus_effect(mix, limiter)
+	var bed := AudioServer.bus_count
+	AudioServer.add_bus()
+	AudioServer.set_bus_name(bed, BED)
+	AudioServer.set_bus_send(bed, OUTPUT)
+	# Roll the low-mid engine notes out of the score and gearbox bed.
+	# Leave the warning horn, release bell and impacts on the dry return.
+	var eq := AudioEffectEQ10.new()
+	eq.set_band_gain_db(2, -6.) # 125 Hz
+	eq.set_band_gain_db(3, -4.) # 250 Hz
+	AudioServer.add_bus_effect(bed, eq)
+
+
 func _ready() -> void:
+	_ensure_buses()
+	_recording = not Engine.get_write_movie_path().is_empty()
+	_music.bus = BED
+	_gate.bus = OUTPUT
 	_rng.seed = 583
 	for i in 12:
 		var player := AudioStreamPlayer.new()
@@ -83,6 +122,7 @@ func _ready() -> void:
 	# Reserve a voice for each telegraph even in a dense blast sequence.
 	for cue in ["warning", "hook", "rebuild"]:
 		var alert := AudioStreamPlayer.new()
+		alert.bus = OUTPUT
 		add_child(alert)
 		_alerts[cue] = alert
 
@@ -111,6 +151,9 @@ func _ready() -> void:
 	_crew_cues()
 	_yard_cues()
 	_rng.state = pitch_state
+	for cue in CUE_TRIM_DB:
+		_trim[_clips[cue]] = CUE_TRIM_DB[cue]
+	_trim[_rotary] = _trim[_clips.repeater]
 	for cue in COMBAT:
 		_combat_streams[_clips[cue]] = true
 	_combat_streams[_rotary] = true
@@ -130,13 +173,21 @@ func set_levels(music: int, effects: int) -> void:
 # Keep the bottom end of a landing clear for a fraction of a beat.
 # Fixed gain on UI, safety calls and the impact itself.
 var _duck:=0.0
-const RELEASE:=.245
+var _recording := false
+var _movie_ms := 0.
+const RELEASE := .245
 
-func _bed_db(stream:AudioStream) -> float:
-	if not _combat_streams.has(stream):return _effects_db
-	var level:=_effects_db - (5. if _active != "" else 0.)
-	if stream==_clips.impact or stream==_clips.wreck:return level
-	return level-4.5*smoothstep(.0,RELEASE,_duck)
+
+func _bed_db(stream: AudioStream) -> float:
+	var level: float = _effects_db + _trim.get(stream, 0.)
+	if not _combat_streams.has(stream):
+		return level
+	if _active != "":
+		level -= 6.
+	if stream == _clips.impact or stream == _clips.wreck:
+		return level
+	return level - 6.5 * smoothstep(.0, RELEASE, _duck)
+
 
 func _balance() -> void:
 	# Lower only the combat bed. Upgrade, salvage and tool feedback stay
@@ -162,7 +213,7 @@ func _apply_levels() -> void:
 
 
 func _music_db() -> float:
-	return -6.0 - 4.0*smoothstep(.0,RELEASE,_duck) + linear_to_db(maxf(.00001, _gain * _music_level / 100.0))
+	return -9.0 - 6.0*smoothstep(.0,RELEASE,_duck) + linear_to_db(maxf(.00001, _gain * _music_level / 100.0))
 
 
 func _load_score() -> void:
@@ -189,6 +240,7 @@ func sync_music(phase: String, paused: bool, map_id: String = "") -> void:
 		_next_site = "outfall"
 	else:
 		_paused = paused
+		map_id = DISTRICT_SCORE.get(map_id, map_id)
 		_next_site = map_id if phase != "menu" and map_id in SCORES else "deadwater"
 	if _site != _next_site and (_muted or not _music.playing or _music_level == 0):
 		_load_score()
@@ -197,6 +249,8 @@ func sync_music(phase: String, paused: bool, map_id: String = "") -> void:
 
 
 func _process(delta: float) -> void:
+	if _recording:
+		_movie_ms += delta * 1000.
 	if _duck>0.:
 		_duck=maxf(0.,_duck-delta)
 		_balance()
@@ -253,12 +307,15 @@ func _quiet_horns() -> void:
 
 
 func reset_traffic() -> void:
-	_duck=0.
+	var restore_mix := _duck > 0. or _active != ""
+	_duck = 0.
 	_quiet_horns()
 	if _active != "":
 		_alerts[_active].stop()
 		_active = ""
+	if restore_mix:
 		_balance()
+		_music.volume_db = _music_db()
 	_owner = -1
 	_rest = 0.
 
@@ -335,7 +392,9 @@ func event(e: Dictionary) -> void:
 
 
 func play(cue: String, branch := -1) -> void:
-	var now := Time.get_ticks_msec()
+	# In Movie Maker the audio advances by rendered frames, which can
+	# each cost seconds of wall time. Keep volley cooldowns tied to the mix.
+	var now := roundi(_movie_ms) if _recording else Time.get_ticks_msec()
 	if _muted or _effects_level == 0 or not _clips.has(cue) or now < _next.get(cue, 0):
 		return
 	if cue in _alerts:
@@ -376,6 +435,7 @@ func play(cue: String, branch := -1) -> void:
 				_next.volley = now + 42
 			if cue in HORNS:
 				_horn_wait = _clips[cue].get_length() + ALERT_GAP
+			player.bus = BED if cue in ROAD and cue not in HORNS and cue != "plate" else OUTPUT
 			player.stream = _rotary if cue == "repeater" and branch == 0 else _clips[cue]
 			if cue in ["impact","wreck"]:
 				_duck=RELEASE
@@ -485,8 +545,8 @@ func _road() -> void:
 	_finish("mortar")
 
 	_air(0, 3570, .127, .341)
-	_knock(0, 91, .44, .235)
-	_tone(.004, 88, 46, .384, .195)
+	_knock(0, 91, .251, .148)
+	_tone(.004, 108, 50, .253, .13)
 	_plate(.044, 217, .194, .15)
 	_air(.071, 845, .34, .251)
 	_knock(.116, 174, .186, .094)
@@ -523,11 +583,11 @@ func _road() -> void:
 
 	# The hollow tank and its loose retaining chain identify a wreck that
 	# remains on the road. Other kills never sound the salvage cue.
-	_knock(.022, 83, .406, .223)
+	_knock(.022, 83, .27, .152)
 	_air(.033, 817, .38, .294)
 	_plate(.085, 132, .51, .234)
 	_knock(.097, 169, .294, .198)
-	_tone(.089, 66, 52, .571, .157)
+	_tone(.089, 80, 58, .348, .114)
 	_plate(.216, 784, .201, .151)
 	_plate(.278, 651, .257, .139)
 	_tick(.336, 1493, .13)
@@ -736,6 +796,7 @@ func _traffic() -> void:
 	# Armour takes the hit but does not break. A high ringing rebound
 	# contrasts with the falling pitch and low slam of a disabled vehicle.
 	_knock(.022, 176, .165, .137)
+	_knock(.022,3590.,.041,.282)
 	_plate(.023, 471, .307, .194)
 	_plate(.056, 556, .184, .131)
 	_tick(.151, 710, .109)
@@ -963,18 +1024,31 @@ func _report(cue:String):
 	var heavy:=blast or cue in ["mortar","kill"]
 	var time:=.49 if blast else (.32 if heavy else .178)
 	var low:=51. if blast else (67. if heavy else 93.)
-	var weight:=.38 if heavy else .235
+	var weight:=.162 if heavy else .098
 	_air(0.,6600.,.013,.48 if heavy else .39)
 	_tone(.002,low*2.34,low,time*.59,weight)
-	_tone(.013,low*1.28,low*.83,time,weight*.69)
+	_tone(.013,low*1.28,low*.83,time*.77,weight*.62)
 	_knock(.009,low*3.42,time*.57,weight*.77)
 	_air(.029,690.,time,.48 if heavy else .27)
 	_air(.053,2650.,time*.27,.14)
 	_air(.101,1430.,time*.52,.084)
 	if blast:
-		_air(.146,411.,.47,.38)
-		_knock(.073,105.,.41,.17)
-	for i in _mix.size():_mix[i]=.94*tanh(_mix[i]*1.53)
+		_air(.146,693.,.36,.25)
+		_knock(.073,385.,.19,.093)
+	# Steel crack. A short pair of inharmonic
+	# resonances, followed by a second glance off the road surface.
+	var f := 2360. if blast else (2800. if heavy else 3350.)
+	var gain := .255 if blast else (.19 if heavy else .232)
+	_knock(0.,f,.047,gain)
+	_knock(.003,f*1.38,.066,gain*.58)
+	_tone(.012,f*1.19,f*1.16,.103,gain*.23)
+	_knock(.020,614.,.075,.132)
+	_air(.025,4750.,.081,.153)
+	if blast:
+		_knock(.033,3470.,.059,.216)
+		_knock(.019,559.,.135,.196)
+		_tone(.065,1742.,1634.,.22,.068)
+	for i in _mix.size():_mix[i]=.94*tanh(_mix[i]*1.66)
 
 func _finish(cue: String) -> void:
 	if cue in ["repeater","nest","sight","flak","mortar","impact","kill","wreck"]:_report(cue)
