@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1280 1180" width="1280" height="1180">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1280 1510" width="1280" height="1510">
   <title>Main 06 · Branch survey</title>
-  <desc>Six road proposals. White arrows show where the Haul Board enters. Pale dots mark the road centre. Orange cross strokes show a hazard. A dark square with concentric rings marks the protected store.</desc>
+  <desc>Eight road proposals. White arrows show where the Haul Board enters. Pale dots mark the road centre. Orange cross strokes show a hazard. A dark square with concentric rings marks the protected store.</desc>
   <defs>
     <style>
       text {font-family:'DejaVu Sans',sans-serif;font-size:15px;font-weight:bold;fill:#eee2ca}
@@ -35,7 +35,7 @@
     <path id="e" d="M0 50L148 38L253 54L407 46Q508 41 499 85Q494 108 413 114L198 144Q92 157 98 191Q103 216 172 212L432 190L536 212"/>
     <path id="f" d="M79 0L95 78L171 110L198 204H266M600 50H455L397 92L398 157L348 204"/>
   </defs>
-  <rect width="1280" height="1180" fill="#17272a"/>
+  <rect width="1280" height="1510" fill="#17272a"/>
   <text x="37" y="57" class="title" style="font-size:34px">MAIN 06   /   BEFORE THE TAPS OPEN</text>
   <text x="1240" y="53" text-anchor="end" class="id">UNION SURVEY     /     PROPOSED</text>
   <use xlink:href="#gate" x="52" y="106"/><text x="80" y="112">Board entry</text>
@@ -85,7 +85,24 @@
     <text x="23" y="29" class="note">Outer slip</text><text x="19" y="184" class="note">Inner slip</text><text x="161" y="121" class="note">Capstan</text><text x="459" y="60" class="note">Fuel berth</text>
   </g>
   <g transform="translate(30 871)">
-    <text class="title" y="-19">13    SNOW GALLERY</text><text x="592" y="-19" text-anchor="end" class="id">HEATING OIL</text>
+    <text class="title" y="-19">13    FILTER BEDS</text><text x="592" y="-19" text-anchor="end" class="id">WATER</text>
+    <rect width="600" height="252" fill="#bf986b"/>
+    <path d="M52 115H118L172 68L323 65L382 119L329 180H148Z" fill="#5d5949" stroke="#786348" stroke-width="11"/>
+    <g fill="#739083" stroke="#96846b" stroke-width="5">
+      <path d="M97 117L177 76H230V164H155Z"/><path d="M242 76H310L367 118L320 163H242Z"/>
+    </g>
+    <path class="pipe" d="M223 109H380L398 119H523V0"/>
+    <path class="line" id="beds" d="M0 46L123 47L168 30L334 33L413 118H544M0 209L105 222L338 213L413 118"/>
+    <path class="dash" d="M0 46L123 47L168 30L334 33L413 118H544M0 209L105 222L338 213L413 118"/>
+    <use xlink:href="#gate" x="20" y="46"/><use xlink:href="#gate" x="20" y="211"/>
+    <path d="M129 64L169 48L214 48M176 199L255 196" fill="none" stroke="#ecd9af" stroke-width="6"/>
+    <use xlink:href="#risk" x="192" y="48"/><use xlink:href="#tank" x="545" y="118"/>
+    <use xlink:href="#shed" x="455" y="182"/>
+    <text x="24" y="86" class="note">West apron</text><text x="254" y="139" class="note">Beds</text>
+    <text x="242" y="190" class="note">East apron</text><text x="410" y="86" class="note">Backwash</text>
+  </g>
+  <g transform="translate(650 871)">
+    <text class="title" y="-19">14    SNOW GALLERY</text><text x="592" y="-19" text-anchor="end" class="id">HEATING OIL</text>
     <rect width="600" height="252" fill="#bac6c3"/>
     <path d="M0 95L163 75L367 91L189 123L67 188L0 201ZM582 0L539 66L553 118L447 156L600 183V0Z" fill="#748788"/>
     <path class="topo" d="M6 107L94 95L201 102L81 149L18 182M182 179L407 144L536 111M600 48L570 78L581 115"/>
@@ -95,8 +112,24 @@
     <use xlink:href="#risk" transform="translate(190 145) rotate(-8)"/><use xlink:href="#tank" x="538" y="212"/>
     <text x="240" y="90" class="note">Avalanche roof</text><text x="29" y="132" class="note">Turnout</text><text x="434" y="238" class="note">Boiler house</text>
   </g>
-  <g transform="translate(650 871)">
-    <text class="title" y="-19">14    TAP STREET</text><text x="592" y="-19" text-anchor="end" class="id">WATER</text>
+  <g transform="translate(30 1203)">
+    <text class="title" y="-19">15    KILOMETRE ZERO</text><text x="592" y="-19" text-anchor="end" class="id">WATER</text>
+    <rect width="600" height="252" fill="#ac7e56"/>
+    <path d="M4 0H243L226 60L120 51L104 28L0 27Z M0 122L109 134L166 197H99L41 164H0Z" fill="#685044"/>
+    <path class="topo" d="M12 14L111 19L125 39L219 49L234 10M19 141L63 151L104 188L132 190"/>
+    <path class="pipe" d="M537 84L555 111V252"/>
+    <path class="line" id="spring" d="M0 80L134 94L232 116L377 111L446 81H542M313 0L314 43L377 111M0 210L106 234L235 222L377 111"/>
+    <path d="M383 139L287 33L248 100Z" fill="#f8df99" fill-opacity=".43"/>
+    <path class="dash" d="M0 80L134 94L232 116L377 111L446 81H542M313 0L314 43L377 111M0 210L106 234L235 222L377 111"/>
+    <use xlink:href="#gate" transform="translate(21 83) rotate(6)"/><use xlink:href="#gate" transform="translate(313 16) rotate(90)"/>
+    <use xlink:href="#gate" transform="translate(21 215) rotate(12)"/>
+    <use xlink:href="#shed" x="176" y="145"/><use xlink:href="#shed" x="399" y="12"/>
+    <use xlink:href="#risk" x="383" y="139"/><use xlink:href="#tank" x="545" y="81"/>
+    <text x="34" y="64" class="note">Bore road</text><text x="40" y="195" class="note">Camp</text>
+    <text x="409" y="148" class="note">Yard light</text><text x="472" y="217" class="note">Spring</text>
+  </g>
+  <g transform="translate(650 1203)">
+    <text class="title" y="-19">16    TAP STREET</text><text x="592" y="-19" text-anchor="end" class="id">WATER</text>
     <rect width="600" height="252" fill="#c79a70"/>
     <path d="M263 0L282 68L286 174H324L315 62L292 0Z" fill="#816951"/>
     <path class="pipe" d="M278 0L297 64L306 204H269M306 204H351"/>

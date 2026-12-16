@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1200 708" width="1200" height="708">
+  <title>Main 06 · Crew 22 · Wrecking ball</title>
+  <desc>Salvage and Weighing's market crane swings across one traffic queue. The empty return has no effect. Plan view shows how a cab loses ground while a nearby aircraft passes over the arc.</desc>
+  <defs>
+    <style>
+      text {font-family:'DejaVu Sans',sans-serif;font-weight:700;fill:#ebdfc9;font-size:17px}
+      .big{font-size:32px;letter-spacing:1px}.tag{fill:#d9a164;font-size:15px;letter-spacing:1.2px}
+      .note{fill:#292f2d;font-size:15px}.chalk{stroke:#e9d9b3;stroke-width:2;fill:none;stroke-dasharray:7 5}
+      .leader{fill:none;stroke:#493e31;stroke-width:2}
+    </style>
+    <g id="load">
+      <circle r="32" fill="#414343" stroke="#202a2a" stroke-width="4"/>
+      <path d="M-21 21Q14 24 22-16Q30 14 9 26Q-7 32-21 21" fill="#262e30"/>
+      <path d="M-25-5Q-14-29 7-24L12-19Q-9-18-20 1Z" fill="#8e8879"/>
+      <path d="M-9-31L-6-41H6L10-31M-28-13Q0-1 29-12" fill="none" stroke="#202929" stroke-width="5"/>
+      <path d="M-29-11Q0 2 30-11" stroke="#ac7d53" fill="none" stroke-width="2"/>
+    </g>
+    <g id="car">
+      <path d="M-28-18H-15V18H-28ZM15-18H26V18H15Z" fill="#1d292a"/>
+      <path d="M-32-14H23L33-9V10L24 14H-32Z" fill="#a95f41" stroke="#231e20" stroke-width="2"/>
+      <path d="M0-14H11L15-10V10L11 14H0Z" fill="#c9bca1"/>
+      <path d="M-27-9H-6V9H-27Z" fill="#52463d"/>
+    </g>
+    <pattern id="marks" patternUnits="userSpaceOnUse" width="26" height="26"><path d="M0 2H2" stroke="#3b301a" stroke-opacity=".29" stroke-width="2"/></pattern>
+    <pattern id="links" patternUnits="userSpaceOnUse" width="8" height="14"><rect x="1" y="1" width="6" height="12" rx="3" fill="none" stroke="#1b2929" stroke-width="3"/></pattern>
+  </defs>
+  <rect width="1200" height="708" fill="#192a2c"/>
+  <text x="33" y="53" class="big">22   /   WRECKING BALL</text>
+  <text x="1166" y="29" class="tag" text-anchor="end">FIRST DRAW    /    MARKET YARD</text>
+  <text x="1166" y="56" text-anchor="end">SALVAGE AND WEIGHING   ·   PROPOSAL</text>
+  <rect x="28" y="83" width="672" height="405" fill="#b6a689"/>
+  <path d="M28 430H700V488H28Z" fill="#8d7c62"/>
+  <path d="M28 430H700" stroke="#473e33" stroke-width="3"/>
+  <rect x="28" y="83" width="672" height="405" fill="url(#marks)"/>
+  <path d="M61 429L79 400H303L315 430Z" fill="#706a5e" stroke="#383836" stroke-width="3"/>
+  <path d="M94 400L110 346H272L294 400ZM73 346L84 299H285L292 346Z" fill="#445349" stroke="#2a3431" stroke-width="5"/>
+  <path d="M91 318H266V339H89Z" fill="#679562"/>
+  <path d="M97 324H155M176 323H188M251 333H263" stroke="#4c5d47" stroke-width="3"/>
+  <path d="M146 299V235L210 214L253 283V299Z" fill="#8d795b" stroke="#323535" stroke-width="5"/>
+  <path d="M101 294L192 174L241 296M172 292L194 174L505 124" stroke="#433c31" stroke-width="5" fill="none"/>
+  <path d="M191 302L500 124L527 143L229 322Z" fill="#97714a" stroke="#40382f" stroke-width="6"/>
+  <path d="M243 272L293 279L288 246L340 251L336 219L387 222L382 191L434 195L431 165L479 166L479 139L517 142" stroke="#463b2f" stroke-width="6" fill="none"/>
+  <path d="M228 319L523 142" stroke="#6e885c" stroke-width="6"/>
+  <circle cx="513" cy="135" r="15" fill="#49362c" stroke="#1b2929" stroke-width="4"/>
+  <circle cx="513" cy="135" r="6" fill="#daaa70"/>
+  <path d="M64 294H151V258H70Z" stroke="#3a3e37" stroke-width="4" fill="#857666"/>
+  <path d="M79 259H139L146 237H83Z" fill="#655e51" stroke="#383931" stroke-width="3"/>
+  <path d="M168 313V243L228 231L250 283V313Z" fill="#394344" stroke="#d2bf9e" stroke-width="5"/>
+  <circle cx="202" cy="256" r="10" fill="#d19967"/>
+  <path d="M189 253Q188 240 201 240Q213 239 215 253Z" fill="#8eac78"/>
+  <path d="M185 286L191 268H208L225 286H234M203 269L215 281L231 278" stroke="#cfbc9e" stroke-width="7" fill="none"/>
+  <path d="M174 291H244V312H174Z" fill="#6d9568"/>
+  <circle cx="230" cy="302" r="7" fill="#89523d"/>
+  <g stroke="#c4b293" stroke-width="4"><path d="M116 352L107 423M142 352L133 423M115 364H141M113 380H139M111 397H137M109 413H135"/></g>
+  <path d="M513 149L397 298M513 149L637 291" class="chalk"/>
+  <path d="M397 298Q510 373 637 291" class="chalk"/>
+  <path d="M506 146V296H514V146" transform="translate(3 0)" fill="url(#links)" stroke="#2c3734" stroke-width="1.5"/>
+  <use xlink:href="#load" x="513" y="335"/>
+  <g opacity=".36"><use xlink:href="#load" x="397" y="298"/><use xlink:href="#load" x="637" y="291"/></g>
+  <path d="M99 222V182H57M235 127H297L351 209M522 135H594V175" class="leader"/>
+  <text x="47" y="171" class="note">Ballast</text><text x="141" y="132" class="note">Yard jib</text>
+  <text x="552" y="194" class="note">Pulley</text>
+  <text x="56" y="463">01   WIND</text><text x="278" y="463">02   SWING</text><text x="476" y="463">03   RETURN</text>
+  <rect x="720" y="83" width="451" height="405" fill="#304345"/>
+  <text x="743" y="120" class="tag">MARKET APPROACH    /    PLAN</text>
+  <path d="M720 252H1171" stroke="#67635a" stroke-width="93"/>
+  <path d="M720 210H1171M720 296H1171" stroke="#b2a384" stroke-width="3"/>
+  <path d="M720 256H1171" class="chalk"/>
+  <path d="M918 381L841 204A193 193 0 0 1 995 204Z" fill="#ecc281" fill-opacity=".21" stroke="#efc995" stroke-width="2"/>
+  <path d="M912 370L969 218" stroke="#c2ae85" stroke-width="6"/>
+  <g transform="translate(917 377)"><rect x="-36" y="-32" width="72" height="65" fill="#aba389" stroke="#243033" stroke-width="4"/><rect x="-29" y="-24" width="56" height="47" fill="#4b6752"/><rect x="-11" y="-18" width="30" height="25" fill="#373b34"/></g>
+  <use xlink:href="#car" x="808" y="242"/><use xlink:href="#car" x="882" y="242"/><use xlink:href="#car" x="957" y="242"/>
+  <use xlink:href="#load" transform="translate(968 219) scale(.54)"/>
+  <path d="M968 275H873M869 275L881 267M869 275L881 283" stroke="#ffd99c" stroke-width="4" fill="none"/>
+  <path d="M748 179H807L795 169M807 179L795 189" stroke="#e9d9b3" stroke-width="3" fill="none"/>
+  <text x="818" y="185">Inbound</text><text x="1079" y="184">Clinic</text>
+  <text x="747" y="335">Shove</text>
+  <path d="M1060 382L1087 323L1119 373L1089 354Z" fill="#c3b295" stroke="#e2dbbe" stroke-width="2"/>
+  <text x="746" y="453">One contact per cab. Aircraft pass.</text>
+  <path d="M28 516H1171" stroke="#866a4d" stroke-width="2"/>
+  <g transform="translate(86 594)">
+    <use xlink:href="#load"/><path d="M-35-11L-45 0L-35 11M35-11L45 0L35 11M-12 35L0 45L12 35" fill="#ac8666" stroke="#1b2929" stroke-width="3"/>
+  </g>
+  <text x="150" y="568" class="tag">Q    /    BREAKER’S YARD</text>
+  <text x="150" y="604">Studded face · heavier hit</text><text x="150" y="634">Shorter sweep across the lane.</text>
+  <path d="M600 544V659" stroke="#576666" stroke-width="2"/>
+  <path d="M635 621L790 561L777 545L635 602Z" stroke="#ac956c" stroke-width="4" fill="#645444"/>
+  <path d="M659 594L679 601L685 582L703 592L712 570L730 578L739 560L758 572" stroke="#af9364" stroke-width="4" fill="none"/>
+  <path d="M789 561V615" class="chalk"/>
+  <use xlink:href="#load" transform="translate(789 632) scale(.43)"/>
+  <text x="832" y="568" class="tag">E    /    LONG REACH</text>
+  <text x="832" y="604">Long jib · wider arc</text><text x="832" y="634">More time between passes.</text>
+  <text x="33" y="687" class="tag">MAIN 06    /    FIELD SKETCH    ·    FOR REVIEW ONLY</text>
+</svg>
