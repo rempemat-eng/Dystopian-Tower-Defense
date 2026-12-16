@@ -59,7 +59,8 @@ func inspect(type:String,k:int,plinth:Dictionary,full:bool):
 			"standpipe":
 				if grain==2 and p.x<-.41 and p.y<-.87 and p.z<.016:stock+=1
 			"watch":
-				if grain==4 and absf(p.y)<.41 and absf(p.x)<.708 and p.z<.018:stock+=1
+				# Four concrete corner shoes carry the open mast. The shed in the middle is gone.
+				if grain==5 and absf(absf(p.y)-.716)<.215 and absf(absf(p.x)-.847)<.215 and p.z<.018:stock+=1
 	check(stock>=3,stamp+" missing crew hardware ("+str(stock)+" samples)")
 
 func _initialize():

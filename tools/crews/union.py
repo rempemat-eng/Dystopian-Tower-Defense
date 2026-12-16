@@ -25,10 +25,13 @@ def monitor(k):
         a=Vector((0,(i-.5)*.55 if n==2 else 0,.475+i*.19))
         q=lambda t:a+axis*t
         cyl(a,q(1.128),R,'teal',26,.008,R*.73)
-        cyl(q(.195),q(.795),R*1.025,'water',26,.008,R*.87)
+        cyl(q(.195),q(.795),R*1.025,'steel',26,.008,R*.87)
         cyl(q(.861),q(1.31),R*.99,'iron',24,.017,R*1.21)
         for s,col,r in ((.203,'cream',1.06),(.767,'brass',.972),(.939,'steel',1.18),(1.237,'ochre',1.248)):
             cyl(q(s),q(s+.054),R*r,col,18)
+        for j in range(6):
+            lug=Vector((0,cos(j*pi/3),sin(j*pi/3)))*R*1.17
+            cyl(q(1.202)+lug,q(1.325)+lug,.032,'brass',8)
         cyl(q(1.302),q(1.507),R*1.21,'silver',24,.007,R*.76)
         cyl(q(1.487),q(1.541),R*.853,'iron',22)
         cyl(q(1.539),q(1.551),R*.616,'tar',22)

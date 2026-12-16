@@ -262,30 +262,10 @@ def _watch_base(k):
     for l,r in ((0,1),(2,4)):
         for z in (2.617,2.958):
             cyl((*rail[l],z),(*rail[r],z),.017 if z<2.9 else .027,'ochre' if z>2.9 else 'steel',12)
-    # Clear passage up the inclined ladder.
-    for s in (-1,1):
-        y=.101+.227*s
-        beam((-1.569,y,.027),(-1.182,y,2.211),.048,.059,'teal')
-        wire([(-1.201,y,2.102),(-1.13,y,2.47),(-.983,y,2.531),(-.89,y,2.157)],.021,'iron')
-    for j in range(8):
-        z=.206+.262*j; x=-1.57+z*.177
-        cyl((x,-.141,z),(x,.346,z),.019,'edge',10)
-    # Windward instrument case, coil, and loose supply cable.
-    box((.278,.061,.575),(.675,.659,.912),'iron',.044)
-    box((.278,.061,1.037),(.706,.704,.095),'teal')
-    box((.617,.061,.619),(.077,.581,.64),'blue')
-    for j in range(6):
-        box((.669,.066,.475+j*.068),(.084,.425,.026),'steel',.004,(0,.17,0))
-    for j in range(4):
-        ring((.592,-.518-j*.031,1.443),(0,1,0),.204+j*.008,.016,'rubber',20)
-    box((.578,-.556,1.638),(.092,.283,.056),'ochre')
-    wire([(.539,-.568,1.681),(.381,-.558,1.439),(.408,-.589,.791),(.596,-.089,.386)],.019,'rubber')
-    wire([(.493,-.481,1.839),(.717,-.527,1.141),(.744,-.354,.984),(.545,-.225,.848)],.021,'copper')
+    # The near-side operator landing carries the ladder and seat.
+    # A single supply lead runs up the far leg to the lamp table.
+    wire([(.79,.692,.24),(.685,.61,1.17),(.55,.46,1.98),(.159,.107,2.131)],.022,'rubber')
     _plaque(-.039,-.614,1.914,'N-10')
-    _desk(-.369,-1.078,k==2)
-    _stores(1.204,-.098,0.,'teal',1.311)
-    _stores(1.209,-.058,.359,'wood',1.213)
-
 
 def _yoke(x,y,base,h,yaw,r):
     # Cast yoke shared by the lanterns and the relay dish.
@@ -393,10 +373,6 @@ def spot(k):
     _watch_base(k)
     if k==0:
         _lamp(.173,.043,2.221,3.07,-.654,.319,.58,'teal')
-        # Small spare lens cabinet under the north rail.
-        box((-.529,.299,2.309),(.413,.459,.302),'blue',.026)
-        box((-.529,.299,2.471),(.448,.489,.057),'steel')
-        label('GLASS',(-.528,.302,2.502),.131,'white',(0,0,0))
     elif k==1:
         box((.153,.011,2.271),(.461,1.74,.129),'oxide')
         beam((.217,.251,2.339),(.017,.607,2.668),.121,.109,'iron')

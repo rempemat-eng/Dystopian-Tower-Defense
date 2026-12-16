@@ -142,6 +142,10 @@ class Stand extends R.Plate:
 		body=mount.get_child(0)
 		if western:
 			body.rotation.y=0.
+			# Match the live build order. A portrait has a seated watch already.
+			# Seating first would rotate the operator twice during the canopy test.
+			var former:=body.get_node_or_null("Watch")
+			if former:former.free()
 			Stock.Stock.lay_out(body,job)
 			pitch=body.get_node("Head")
 			home=pitch.position

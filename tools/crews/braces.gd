@@ -67,12 +67,9 @@ func _stock(type:String,k:int):
 				_member(foot+Vector3(0,-.054,0),foot+Vector3(0,.12,0),.149,.071,EDGE,STEEL)
 				if k==2:_member(Vector3(x,-1.132,.112),Vector3(x,-1.132,.25),.079,.113,EDGE,STEEL)
 		"watch":
-			# Feet under the split control case. Secure both portable cases.
-			for y in [-.174,.296]:_member(Vector3(-.11,y,.073),Vector3(.666,y,.073),.123,.152,ANGLE,CONTACT)
-			for x in [1.104,1.316]:
-				_member(Vector3(x,-.439,.717),Vector3(x,.316,.717),.041,.028,PLANK,WOOD)
-				_member(Vector3(x,-.439,.717),Vector3(x,-.504,.023),.037,.035,PLANK,WOOD)
-				_member(Vector3(x,.316,.717),Vector3(x,.294,.022),.037,.035,PLANK,WOOD)
+			# One landing ties the seat into the lamp frame.
+			for x in [-1.01,-.46]:
+				_member(Vector3(x,-.53,1.45),Vector3(x,-1.55,1.45),.067,.082,ANGLE,CONTACT)
 		"winch":
 			# Both corners of the blue service housing meet a deck runner.
 			for x in [-1.309,-1.016]:_member(Vector3(x,-1.022,.461),Vector3(x,-.563,.461),.079,.127,ANGLE,CONTACT)

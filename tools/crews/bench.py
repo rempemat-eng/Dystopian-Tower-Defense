@@ -55,17 +55,23 @@ def _form(tall=False):
     wire([(.295,.014,.74),(.441,.23,.419),(.475,.18,.029)],.014,'cloth')
 
 def _rack(x,y,a):
+    # Open shipping case with corner irons, straps and a sloping lid.
     def build():
-        for t in [-1,1]:
-            box((t*.356,0,.331),(.066,.415,.654),'wood')
-            box((t*.356,-.125,.344),(.081,.033,.679),'iron')
-        for i in range(3):
-            z=.039+i*.262
-            box((0,0,z),(.723,.428,.052),'timber')
-            if i<2:
-                box((0,.042,z+.133),(.594,.347,.189),'green' if i else 'oxide',.012)
-                box((0,.22,z+.133),(.151,.029,.047),'iron')
-        box((0,.115,.613),(.77,.126,.081),'pine')
+        box((0,0,.066),(.768,.44,.086),'timber',.012)
+        for d in (-1,1):
+            box((.36*d,0,.224),(.051,.443,.304),'pine',.008)
+            box((0,.204*d,.181),(.71,.041,.211),'wood',.009)
+            for v in (-1,1):
+                box((.339*d,.224*v,.19),(.084,.021,.295),'iron')
+                cyl((.345*d,.231*v,.227),(.345*d,.245*v,.227),.017,'edge',6)
+        for i in range(4):
+            u=(i-1.5)*.161
+            cyl((u,0,.11),(u,0,.371),.061,'green',14)
+            cyl((u,0,.37),(u,0,.469),.059,'steel',12,.004,.016)
+            cyl((u,0,.312),(u,0,.341),.063,'cream',12)
+        box((0,.253,.466),(.748,.049,.426),'green',.008,(-.18,0,0))
+        for u in [-.246,.246]:
+            box((u,.281,.472),(.056,.031,.414),'iron',.006,(-.18,0,0))
     group(build,(x,y,0),a)
 
 def _tripod(x,y,z,h,r,kind):
@@ -201,19 +207,33 @@ def _shade(h,hi):
     beam((-.349,-1.321,h),(-.349,-1.147,h-.031),.069,.067,'iron')
 
 def _profile():
-    # A short shade cut from a water bag. The entire litter swivels.
-    for x in (-1.68,-.91):
-        for y in (-1.138,.323):
-            cyl((x,y,-.43),(x,y,.476-.179*y),.027,'steel',9)
-        beam((x,.323,-.40),(x,-1.138,-.40),.052,.048,'timber')
-        beam((x,.323,.417),(x,-1.138,.68),.043,.044,'steel')
-    for j in range(6):
-        x=-1.763+j*.155
-        z=.404+.071*cos(6.28*j/6.)
-        mesh([(x,.349,z),(x+.155,.349,.404+.071*cos(6.28*(j+1)/6.)),(x+.155,-1.182,.669+.071*cos(6.28*(j+1)/6.)),(x,-1.182,z+.265)],[(0,1,2,3)],'cream' if j==1 else 'canvas')
+    # Four feet share the cross-members of the turntable. Keep the
+    # forward edge above the eye and the rear edge inside the deck.
+    for x in (-1.36,.187):
+        for y in (-.929,.399):
+            cyl((x,y,-.431),(x,y,.453-.161*y),.034,'steel',10)
+            box((x,y,-.413),(.118,.102,.107),'iron',.009)
+        beam((x,.401,-.437),(x,-.937,-.437),.067,.06,'timber')
+        beam((x,.399,.389),(x,-.929,.603),.043,.044,'steel')
+    for y in (-.902,.371):
+        beam((-1.391,y,-.435),(.239,y,-.435),.066,.081,'iron')
+        beam((-.908,y,-.436),(-.025,0,-.477),.098,.082,'steel')
+    for j in range(8):
+        x=-1.417+j*.21
+        z=.391+.022*sin(6.28*j/4.)
+        w=.391+.022*sin(6.28*(j+1)/4.)
+        mesh([(x,.443,z),(x+.211,.443,w),(x+.211,-.977,w+.228),(x,-.977,z+.228)],[(3,2,1,0)],'oxide' if j==1 else 'canvas')
+    for y in [-.936,.408]:
+        beam((-1.412,y,.39+.16*(.4-y)),(.237,y,.39+.16*(.4-y)),.026,.034,'cloth')
     # Dark miniature silhouette, carried together with its canvas rest.
     box((.052,0,.009),(.521,.096,.103),'tar',.021)
-    box((-.161,0,-.035),(.18,.101,.121),'leather',.016)
+    box((-.229,0,-.035),(.301,.093,.109),'wood',.023,(0,-.122,0))
+    box((-.376,0,-.052),(.041,.107,.138),'leather',.011)
+    for x in (-.23,-.214):box((x,0,-.034),(.012,.106,.117),'twine')
+    wire([(-.28,.038,-.066),(-.138,.043,-.107),(.064,.039,-.127),(.316,0,-.032)],.011,'leather')
+    for x in (-.071,.141):box((x,0,.088),(.042,.079,.098),'steel',.004)
+    ring((-.136,0,.143),(1,0,0),.054,.012,'steel')
+    ring((.227,0,.143),(1,0,0),.051,.011,'leather')
     cyl((.247,0,.034),(.822,0,.034),.034,'tar',14,.005,.024)
     cyl((.742,0,.034),(.851,0,.034),.039,'iron',16)
     box((.017,0,.091),(.209,.067,.068),'iron',.011)
@@ -280,7 +300,7 @@ def rifle(k):
     # Leave the rotating litter clear. The bags travel with the operator.
     cyl((0,-.124,h),(0,-.124,h+.568),.166,'iron',18)
 
-    group(_profile,(0,-.124,h+.942),-.164)
+    group(_profile,(0,-.211,h+.942),-.164)
     if k!=2:
         # The canopy follows the bed so its posts cannot cross a turning rider.
         bag(1.143,.568,h+.127,pi*.503,rng)
