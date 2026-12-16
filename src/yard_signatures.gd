@@ -64,6 +64,22 @@ static func mount(b,job:String,level:int,branch:int):
 				b.block(foot+Vector3(0,.569,.195),Vector3(.105,.689,.043),.011,GLASS)
 				for j in 6:b.beam(foot+Vector3(-.061,.297+j*.105,.224),foot+Vector3(.016,.297+j*.105,.224),.016,.015,CHALK)
 				_bend(b,[top+Y*.081,top+Y*.262,top+Vector3(.228,.314,.01),Vector3(.422,.92,-.053)],.051,INK)
+				for k in 8:
+					var spoke:=X.rotated(Y,TAU*k/8.)
+					var pin:=top-Y*.027+spoke*.181
+					b.pipe(pin,pin+Y*.056,.011,CHALK,6)
+				for k in [1,3,6]:
+					var port:Vector3=foot+X*.135+Z*.122+Y*(.199+.127*k)
+					b.pipe(port,port+Z*.043,.023,OX,8)
+					b.pipe(port+Z*.043,port+Z*.046,.012,INK,8)
+			var gauge:=Vector3(-.428,1.243,.041)
+			_bend(b,[gauge-Z*.128,gauge-Y*.063,gauge+X*.273-Y*.065],.035,CAST)
+			b.pipe(gauge-Z*.091,gauge,.131,CAST,18)
+			b.pipe(gauge,gauge+Z*.019,.11,CHALK,16)
+			b.beam(gauge+Z*.026,gauge+Z*.026+Vector3(.067,.056,0.),.015,.015,OX)
+			for i in 6:
+				var tip:=gauge+Z*.023+X.rotated(Z,.35+.502*i)*.086
+				b.pipe(tip,tip+Z*.011,.008,INK,6)
 			if e:
 				var drum:=Vector3(.177,1.513 if last else 1.236,-.251)
 				b.pipe(drum-X*.409,drum+X*.497,.237,OX,18)
@@ -168,6 +184,19 @@ static func mount(b,job:String,level:int,branch:int):
 					b.beam(end,end+Z*.778,.041,.063,CAST)
 			var p:=Vector3(-.056,1.297,.642)
 			b.pipe(p-Z*.269,p,.47,CAST,24)
+			for i in 18:
+				var ray:=X.rotated(Z,i*TAU/18.)
+				var stud:=p+ray*.454+Z*.085
+				b.pipe(stud-Z*.092,stud+Z*.054,.019,SIGNAL if i%4==0 else ZINC,6)
+				if i%3==0:b.pipe(stud+Z*.038,stud+Z*.066,.016,INK,6)
+			# A patched intake shroud with exposed return coils on the west.
+			var back:=Vector3(-.528,1.608,.39)
+			for i in 5:
+				var bend:=back-Y*(.12*i)
+				_bend(b,[bend+X*.182,bend-X*.102,bend-X*.139-Z*.086,bend-X*.139-Z*.321,bend+X*.029-Z*.359],.027,OX if i==1 else ZINC)
+			for i in [-.102,-.296]:
+				var brace:Vector3=back-X*.145+Z*i
+				b.beam(brace+Y*.052,brace-Y*.567,.034,.051,CAST)
 			_hoop(b,p+Z*.094,.458,.058,ZINC)
 			for i in 6:b.pipe(p+Z*.122,p+Z*.12+X.rotated(Z,i*TAU/6)*.47,.014,INK)
 			b.pipe(p+Z*.093,p+Z*.153,.102,SIGNAL,14)

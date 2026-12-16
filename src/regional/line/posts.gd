@@ -81,6 +81,6 @@ func sync(host:Node3D,g,time:float,tier:int):
 				body.get_node("Bell").rotation.z=.75*sin((.43-hit)*14.)*minf(1.,hit*4.)
 			"condenser":
 				var stroke:float=post.get("stroke",0.)
-				body.get_node("Impeller").rotation.y-=dt*(1.71+31.*stroke)
+				body.get_node("Impeller").rotation.y-=dt*31.*stroke
 				body.get_node("Wheel").rotation.z=sin(stroke*PI/.45)*1.67
 				if post.level>1 and post.branch==0:body.get_node("Level").scale.y=maxf(.008,post.get("water",0.))

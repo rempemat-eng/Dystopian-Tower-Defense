@@ -52,3 +52,9 @@ Six posts run unattended once the Union has set them up. Their moving hardware u
 |Gun nest|Three independent seats. Each hand turns and recovers separately. The gallery adds one staffed seat per refit.|
 
 At Play the silhouette and movement do most of the work. Ear cups, straps and the small tools need close zoom. Long sight still loses part of the body under the shade at Overhead.
+
+## Work clothes and refits
+
+[Before the kit pass](https://github.com/rempemat-eng/Dystopian-Tower-Defense/blob/e8ceec4/review/roster/Crews.png) · [After](Crews.png)
+
+Read the amber shoulder stripe as the Union mark. The headwear separates the jobs. Look for the canvas hoods, ear cups, peaked caps, shields and the variation between the three seats. Through cut has two spaced discs under one wide bolted shroud. The machine carries its ballast behind the pivot. The gallery's brown and teal boxes are strapped stores. Look below the near rail for the spare and beside the ladder for the water can. Stand scale has an outside dial and level marks. The Condenser has an exposed return coil and a bolted grille.

@@ -54,6 +54,11 @@ func _saw(b,side:int):
 			b.pipe(foot,foot+Y*.077,.055,PLATE,6)
 	b.pipe(Y*.137,Y*.263,.558,FERRO,16)
 	b.pipe(Y*.26,Y*.326,.481,SIGNAL,20)
+	for i in 22:
+		var edge:=X.rotated(Y,TAU*i/22)
+		var pin:=edge*.512+Y*.26
+		b.pipe(pin,pin+Y*.023,.022,PLATE,6)
+		if i%3==0:b.pipe(edge*.561+Y*.15,edge*.561+Y*.224,.012,BRICK,7)
 	pivot=_new(self,Y*.325)
 	var bed:=Batch.new()
 	bed.block(Vector3(.01,.054,0),Vector3(1.032,.124,.956),.042,UNION)
@@ -65,6 +70,15 @@ func _saw(b,side:int):
 	bed.block(Vector3(-.147,.157,.363),Vector3(.314,.134,.23),.032,OIL)
 	bed.block(Vector3(-.1,.224,-.391),Vector3(.66,.284,.256),.049,BRICK)
 	for i in 6:bed.block(Vector3(-.321+.069*i,.274,-.526),Vector3(.038,.139,.013),.003,OIL)
+	var can:=Vector3(.343,.254,-.342)
+	bed.block(can,Vector3(.193,.294,.196),.027,Color("995133"))
+	bed.pipe(can+Y*.147,can+Y*.181,.036,OIL)
+	for x in [-.072,.072]:
+		bed.beam(can+X*x+Y*.107,can+X*x+Y*.199,.019,.023,PLATE)
+	bed.pipe(can+Y*.199-X*.072,can+Y*.199+X*.072,.013,PLATE)
+	bed.beam(can+Z*.101-Y*.087-X*.065,can+Z*.101+Y*.083+X*.065,.017,.014,FERRO)
+	bed.pipe(can-X*.077+Y*.105,Vector3(.188,.212,-.427),.014,OIL)
+	bed.pipe(Vector3(.11,.398,.415),Vector3(.088,.397,.282),.024,OIL)
 	Hands.piece(pivot,bed,"Turntable")
 	var hand:=Hands.new()
 	pivot.add_child(hand)
@@ -78,6 +92,28 @@ func _saw(b,side:int):
 	arm.beam(-X*.289,X*.72,.161,.176,SIGNAL)
 	arm.pipe(Y*.113,X*.531+Y*.11,.053,FERRO)
 	arm.pipe(Vector3(.059,.11,0),Vector3(-.168,.186,0),.031,OIL)
+	# Laminated counterweight behind the bearing, cover latches and drive.
+	for i in 4:
+		var slab:=Vector3(-.712-.046*i,.035,0.)
+		arm.block(slab,Vector3(.043,.374,.446),.012,FERRO if i%2 else PLATE)
+	for k in [-1.,1.]:
+		var hub:=Vector3(-.457,.041,.264*k)
+		arm.pipe(hub-Z*.023*k,hub+Z*.033*k,.129,BRICK,18)
+		arm.pipe(hub+Z*.033*k,hub+Z*.054*k,.061,PLATE,9)
+		for i in 7:
+			var bolt:=hub+X.rotated(Z,TAU*i/7.)*.099
+			arm.pipe(bolt,bolt+Z*.046*k,.014,CHALK,6)
+		for h in [-1.,1.]:
+			var foot:Vector3=hub+Y*.127*h
+			arm.beam(foot,Vector3(.321,.014+.073*h,.263*k),.037,.03,BOOT_INK)
+		var shaft_end:=Vector3(.321,.014,.263*k)
+		arm.pipe(shaft_end,shaft_end-Z*.211*k,.081,FERRO,12)
+		arm.pipe(shaft_end,shaft_end+Z*.022*k,.042,SIGNAL,8)
+		for i in 7:
+			var stud:=Vector3(.066+i*.087,.035,.088*k)
+			arm.pipe(stud,stud+Z*.013*k,.013,PLATE,6)
+			arm.beam(stud-Y*.061,stud-Y*.061+X*(.019+.021*sin(i)),.009,.013,WOOD)
+	arm.pipe(Vector3(-.86,-.086,-.156),Vector3(-.567,-.086,-.156),.03,OIL)
 	Hands.piece(jib,arm,"Ballast")
 	var shaft:=Batch.new()
 	shaft.beam(Vector3.ZERO,X,.102,.122,FERRO)
@@ -88,21 +124,36 @@ func _saw(b,side:int):
 	guard.pipe(-Z*.222,Z*.222,.099,OIL,12)
 	var long_bar:=side==1
 	var twins:=2 if side==0 else 1
+	var reach:=.451 if twins==2 else .384
 	if long_bar:
 		guard.block(X*.154,Vector3(.996,.317,.14),.065,BOOT_INK)
 		guard.block(X*.154,Vector3(.951,.207,.167),.051,SIGNAL)
 		for i in 13:guard.block(Vector3(-.259+i*.069,-.169,0),Vector3(.036,.043,.129),.006,PLATE)
 	else:
 		for i in 9:
-			var angle:float=.24+i*.311
-			var centre:=Vector3(cos(angle),sin(angle),0.)*.384
-			guard.beam(centre,Vector3(cos(angle+.314),sin(angle+.314),0.)*.384,.093,.359 if twins==2 else .149,BRICK if i<6 else SIGNAL)
+			var angle:float=.24+i*.301
+			var centre:=Vector3(cos(angle),sin(angle),0.)*reach
+			var rim:=Vector3(cos(angle+.301),sin(angle+.301),0.)*reach
+			var width:=Z*(.295 if twins==2 else .079)
+			var sheet:Color=(SIGNAL if i%3 else FERRO) if twins==2 else (BRICK if i<6 else SIGNAL)
+			guard.quad(centre-width,centre+width,rim+width,rim-width,sheet)
+			for k:float in [-1.,1.]:
+				guard.quad(centre+width*k,rim+width*k,rim*.8+width*k,centre*.8+width*k,sheet.darkened(.12))
+				guard.pipe(centre+width*k,rim+width*k,.012,PLATE,7)
+			for k in [-1.,1.]:
+				var lip:Vector3=centre+Z*k*(.295 if twins==2 else .079)
+				guard.pipe(lip-Z*.012*k,lip+Z*.014*k,.021,CHALK,6)
+				if i in [1,7]:guard.beam(lip,Z*k*(.279 if twins==2 else .078),.043,.044,FERRO)
+	if twins==2:
+		guard.pipe(-Z*.338,Z*.338,.078,BRICK,14)
+		guard.beam(Z*.318,Z*.318-X*.502+Y*.082,.087,.071,SIGNAL)
+		guard.beam(Z*.318-X*.502+Y*.082,X*-.469,.077,.06,FERRO)
 	Hands.piece(slide,guard,"Guard"+str(side))
 	wheel=_new(slide,X*.508 if long_bar else Vector3.ZERO)
 	var disc:=Batch.new()
 	for k in twins:
-		var p:=Z*(.103 if k else -.103) if twins==2 else Vector3.ZERO
-		var radius:=.164 if long_bar else .355
+		var p:=Z*(.197 if k else -.197) if twins==2 else Vector3.ZERO
+		var radius:=.164 if long_bar else reach-.029
 		disc.pipe(p-Z*.031,p+Z*.031,radius,PLATE,32)
 		disc.pipe(p-Z*.048,p+Z*.048,radius*.657,FERRO,24)
 		disc.pipe(p-Z*.067,p+Z*.067,radius*.257,SIGNAL,12)
@@ -113,6 +164,9 @@ func _saw(b,side:int):
 			if i%4==0:disc.pipe(p+ray*radius*.44-Z*.058,p+ray*radius*.44+Z*.058,.029,OIL)
 	Hands.piece(wheel,disc,"Disc"+str(side))
 	jib.rotation.z=.328
+	if twins==2:
+		slide.position.x=1.225
+		extension.scale.x=1.225
 
 const BOOT_INK=Color("24262a")
 func _gallery(b,side:int):
@@ -134,13 +188,42 @@ func _gallery(b,side:int):
 			if j in [1,2] and i==2:continue
 			for h in 2:
 				var p:Vector3=Vector3(.731,.786+h*.092,-.607+j*.293+.035*h).rotated(Y,a)
-				b.block(p,Vector3(.177,.127,.295),.046,[PLATE,Color("826d4d"),Color("b49970")][(i+h+j)%3],a+.043*sin(j*8.2))
+				var yaw:=a+.057*sin(j*8.2+i)
+				var v:=Z.rotated(Y,yaw)
+				var normal:=X.rotated(Y,yaw)
+				var canvas:Color=[PLATE,Color("826d4d"),Color("b49970")][(i+h+j)%3]
+				b.pipe(p-v*.147,p+v*.142,.084,canvas,9,.076)
+				b.pipe(p+v*.139,p+v*.167,.059,canvas.darkened(.28),8,.022)
+				b.beam(p+normal*.081-v*.135,p+normal*.073+v*.125,.011,.016,canvas.lightened(.26))
+				for k in 3:
+					var fold:=p+normal*.058+Y*.052+v*(.089*k-.109)
+					b.beam(fold,fold+normal*.017-Y*.025+v*.027,.008,.012,canvas.darkened(.24))
 	for x in [-1.,1.]:b.beam(Vector3(-.902,0,.14+x*.134),Vector3(-.686,.866,.14+x*.134),.038,.041,PLATE)
 	for i in 6:
 		var p:=Vector3(-.869+.036*i,.094+.134*i,.14)
 		b.pipe(p-Z*.154,p+Z*.154,.022,PINE)
-	b.block(Vector3(0,.815,0),Vector3(.466,.204,.391),.031,UNION)
-	for h in [-1.,1.]:b.block(Vector3(.137*h,.934,0),Vector3(.037,.023,.39),.004,FERRO)
+	# Two strapped supply trays with an open top. Clear the seat sweeps.
+	for i in 2:
+		var lid:=Vector3(.013*i,.765+.113*i,0)
+		b.block(lid,Vector3(.381,.109,.273),.013,WOOD if i==0 else UNION)
+		for k in [-1.,1.]:
+			var rail:Vector3=lid+X*.135*k
+			b.block(rail,Vector3(.024,.12,.292),.004,PLATE)
+			b.beam(rail+Y*.049-Z*.146,rail+Y*.049+Z*.146,.015,.022,FERRO)
+		b.block(lid+Z*.138,Vector3(.083,.031,.018),.004,BRASS_INK)
+		for j in 6:
+			var at:=lid+Vector3(-.084+j*.032,.059,.049)
+			b.pipe(at-Z*.045,at+Z*.045,.013,BRASS_INK,7)
+	var can:=Vector3(-.544,.861,-.288)
+	b.pipe(can-Y*.133,can+Y*.086,.089,UNION,12)
+	b.pipe(can+Y*.086,can+Y*.119,.043,PLATE,9)
+	b.pipe(can+Y*.121,can+Y*.128,.049,CHALK,9)
+	for k in [-.451,.377]:
+		b.beam(Vector3(k,.551,.526),Vector3(k,.539,.72),.045,.057,FERRO)
+	b.pipe(Vector3(-.58,.571,.693),Vector3(.485,.571,.693),.031,FERRO,12)
+	for i in 19:
+		var spent:=Vector3(.322*cos(i*2.45),.721,.38*sin(i*2.451))
+		b.pipe(spent,spent+X.rotated(Y,i*3.21)*.047,.009,BRASS_INK,6)
 	if steep:
 		for x in [-1.,1.]:
 			b.beam(Vector3(.599*x,.71,-.663),Vector3(.599*x,1.533,-.663),.051,.056,OIL)
@@ -159,6 +242,7 @@ func _gallery(b,side:int):
 		var hand:=Hands.new()
 		stand.add_child(hand)
 		hand.task="nest"
+		hand.uniform=k
 		hand.person(hand,-X*.076)
 		people.append(hand)
 		var stool:=Batch.new()
@@ -172,6 +256,9 @@ func _gallery(b,side:int):
 		kit.block(Vector3(.142,0,0),Vector3(.283,.092,.094),.013,OIL)
 		kit.pipe(X*.255,X*(.504 if steep else .428),.028 if steep else .017,FERRO)
 		kit.block(Vector3(.182,-.068,.058),Vector3(.086,.097,.061),.009,UNION)
+		for j in 6:
+			var round_:=Vector3(.129+.017*j,-.007-.012*j,.063+.012*sin(.54*j))
+			kit.pipe(round_,round_+X*.039,.011,BRASS_INK,7)
 		if steep:kit.block(Vector3(.222,-.038,-.008),Vector3(.04,.181,.278),.017,FERRO)
 		Hands.piece(tool,kit,"Rail"+str(steep))
 		var hot:=Batch.new()
@@ -191,7 +278,9 @@ func act(t:Dictionary,dt:float,now:float):
 		var strike:=maxf(lift,smoothstep(.55,.99,wind))
 		var slide_out:=maxf(lift,smoothstep(0.,.66,wind))
 		jib.rotation.z=.328+.098*sin(wind*PI)-.414*strike
-		slide.position.x=lerpf(.92,maxf(.94,t.get("throw",.92)-(.473 if t.branch==1 else 0.)),slide_out)
+		var park:=1.225 if t.branch==0 else .92
+		var reach:=maxf(park,t.get("throw",park)-(.508 if t.branch==1 else 0.))
+		slide.position.x=lerpf(park,reach/maxf(.7,cos(jib.rotation.z)),slide_out)
 		extension.scale.x=slide.position.x
 		wheel.rotation.z-=dt*(23.*wind+18.*lift)
 		people[0].pose(strike,wind,sin(now*1.8))

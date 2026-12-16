@@ -27,12 +27,16 @@ const AUTOMATIC:=["repeater","flak","comb","block","scale","condenser"]
 var trigger:Node3D
 var charge:Node3D
 static var patterns:={}
+static var cloth_finish:ShaderMaterial
 var coat:Node3D
 var sleeve:Node3D
 var worker:Node3D
 var joint:Node3D
 var prone:=false
 var task:=""
+var uniform:=0
+var count:=-1
+var contact:=-INF
 var platform:Node3D
 
 static func piece(host:Node3D,b,key:String)->MeshInstance3D:
@@ -44,6 +48,11 @@ static func piece(host:Node3D,b,key:String)->MeshInstance3D:
 		shape.material_override=patterns[key][1]
 	else:
 		shape=b.finish(key)
+		if not cloth_finish:
+			cloth_finish=ShaderMaterial.new()
+			cloth_finish.shader=preload("res://src/workwear.gdshader")
+			cloth_finish.set_shader_parameter("tooth",preload("res://art/surface.png"))
+		if key!="Flash":shape.material_override=cloth_finish
 		patterns[key]=[shape.mesh,shape.material_override]
 	host.add_child(shape)
 	return shape
@@ -174,8 +183,26 @@ func person(parent:Node3D,seat:Vector3,flat:=false,sitting:=true):
 	worker.add_child(coat)
 	coat.position=waist
 	var jacket:=Kit.new()
-	var cloth:=Color("cebf93") if flat else Color("b47a33") if task=="watch" else CLOTH
-	var cap:=Color("f2ddb0") if flat else HELMET
+	# A Union shoulder stripe is common. The head profile identifies the job.
+	var hood:=task in ["watch","grit","capstan"] or task=="nest" and uniform==2
+	var peak:=flat or task in ["bell","decant","gang"] or task=="nest" and uniform==1
+	var visor:=task in ["pitch","blade","sorter"]
+	var cloth:=CLOTH
+	var cap:=HELMET
+	if hood:
+		cap=Color("c39243") if task=="watch" else SEAM
+		cloth=Color("b28142") if task=="watch" else Color("798580")
+	elif visor:
+		cap=Color("53443c")
+		cloth=Color("846550")
+	elif peak:
+		cap=Color("eed19b") if flat else Color("a55631")
+		cloth=Color("cebf93") if flat else Color("718272")
+	elif task in ["rack","mortar"]:
+		cloth=Color("677465")
+		cap=RIM
+	elif task=="nest":
+		cloth=SEAM if uniform==0 else Color("875435")
 	jacket.pipe(Vector3.ZERO,Y*.178,.092,cloth,10,.116)
 	jacket.pipe(Y*.033,Y*.057,.104,BOOT,10)
 	jacket.pipe(Y*.128,Y*.15,.113,BRASS,10)
@@ -186,9 +213,31 @@ func person(parent:Node3D,seat:Vector3,flat:=false,sitting:=true):
 	jacket.pipe(head-Y*.066,head+Y*.05,.066,Color("96593c"),10,.076)
 	jacket.pipe(head-Y*.022,head+Y*.017,.078,BOOT,12)
 	jacket.block(head+X*.072,Vector3(.038,.026,.084),.007,Color("82918b"))
-	jacket.pipe(head+Y*.017,head+Y*.038,.098,cap,14)
-	jacket.pipe(head+Y*.037,head+Y*.091,.083,cap,12,.052)
-	jacket.block(head+Y*.069,Vector3(.15,.051,.024),.009,RIM)
+	if hood:
+		jacket.pipe(head-X*.037-Y*.102,head-X*.026+Y*.059,.105,cap,12,.094)
+		jacket.pipe(head-X*.023+Y*.053,head-X*.018+Y*.094,.096,cap,10,.055)
+		jacket.pipe(head-Y*.073,head-Y*.033,.099,RUST,12)
+	elif peak:
+		jacket.pipe(head+Y*.019,head+Y*.067,.084,cap,12,.073)
+		jacket.block(head+Y*.027+X*.081,Vector3(.111,.019,.144),.008,cap)
+	elif visor:
+		jacket.pipe(head+Y*.016,head+Y*.082,.086,cap,12,.064)
+		jacket.beam(head+Y*.057-X*.031,head+Y*.074+X*.1,.119,.025,OIL)
+		jacket.pipe(head-Z*.092,head+Z*.092,.027,BRASS,9)
+	else:
+		jacket.pipe(head+Y*.017,head+Y*.038,.098,cap,14)
+		jacket.pipe(head+Y*.037,head+Y*.091,.083,cap,12,.052)
+		jacket.block(head+Y*.069,Vector3(.15,.051,.024),.009,RIM)
+	if task=="nest":
+		if uniform%2==0:
+			for k in [-1.,1.]:
+				var lens:Vector3=head+X*.078+Z*.037*k
+				jacket.pipe(lens,lens+.026*X,.037,OIL,9)
+				jacket.pipe(lens+.026*X,lens+.033*X,.028,Color("9cb4b1"),9)
+		else:
+			jacket.pipe(head-Y*.077,head-Y*.023,.096,RUST,11)
+	# One carry stripe in every job, including the covered faces.
+	jacket.pipe(Y*.13,Y*.159,.119,HELMET,12)
 	# Yard leather, high-visibility shoulder tabs and task-specific kit.
 	for side in [-1.,1.]:
 		jacket.pipe(Vector3(-.032,.156,side*.099),Vector3(.041,.159,side*.097),.044,RIM)
@@ -210,14 +259,14 @@ func person(parent:Node3D,seat:Vector3,flat:=false,sitting:=true):
 			jacket.pipe(-Y*.089,Y*.083,.144,cloth,12,.102)
 			jacket.pipe(Y*.165,Y*.213,.114,BRASS,10,.095)
 		"nest":
-			for i in 7:
-				var belt:=Vector3(.085,i*.023,.069-i*.022)
+			for i in (9 if uniform!=1 else 0):
+				var belt:=Vector3(.085,i*.023,.077-i*.02)
 				jacket.pipe(belt,belt+X*.054,.014,BRASS,6)
 		"winch","gang","capstan","decant","bell","standpipe":
 			for side in [-1.,1.]:
 				jacket.beam(Vector3(-.098,0,-.047*side),Vector3(-.09,.202,.084*side),.021,.034,BRASS)
 				jacket.beam(Vector3(.102,.021,side*.046),Vector3(.089,.187,side*.087),.032,.033,BRASS)
-	piece(coat,jacket,"Jacket_"+task)
+	piece(coat,jacket,"Jacket_"+task+str(uniform))
 	for sign_z in [-1.,1.]:
 		var limb:=Node3D.new()
 		coat.add_child(limb)
@@ -240,7 +289,7 @@ func person(parent:Node3D,seat:Vector3,flat:=false,sitting:=true):
 			load.pipe(Y*.103,Y*.183,.039,BRASS,10,.014)
 			charge=piece(limb,load,"Carry_"+task)
 			charge.position=hand
-		piece(limb,arm,"Glove"+str(sign_z)+task)
+		piece(limb,arm,"Glove"+str(sign_z)+task+str(uniform))
 	pose(0.,0.,0.)
 
 func pose(kick:float,pull:float,idle:float):
@@ -258,12 +307,16 @@ func work(t:Dictionary,now:float):
 	var cycle:=clampf(t.get("cooldown",0.)*t.get("rate",1.),0.,1.)
 	cycle=maxf(cycle,clampf(t.get("stroke",0.)/.42,0.,1.))
 	cycle=maxf(cycle,clampf(t.get("sounded",0.)/.43,0.,1.))
+	var shots:int=t.get("shots",0)
+	if count>=0 and shots>count:contact=now
+	count=shots
+	if task=="comb":cycle=maxf(cycle,1.-clampf((now-contact)/.26,0.,1.))
 	var idle:=sin(now*2.7+float(t.get("id",0)))
-	var swing:=sin(cycle*PI)
+	var swing:=sin(cycle*PI) if cycle>0. and cycle<1. else 0.
 	if trigger:
 		match task:
-			"condenser":trigger.rotation.z=-now*3.4+cycle*4.
-			"repeater","flak":trigger.rotation.y=.46*idle+.525*swing
+			"condenser":trigger.rotation.z=TAU*(1.-smoothstep(0.,1.,cycle)) if cycle>0. else 0.
+			"repeater","flak":trigger.rotation.y=.525*swing
 			_:trigger.rotation.z=-.39+1.56*swing
 		return
 	if t.get("winding",false) or t.get("latch",-1)>=0:swing=sin(now*12.)
