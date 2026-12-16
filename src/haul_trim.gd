@@ -316,3 +316,69 @@ func _work(key:String):
 			_stack(.295,-.465,.541,.972,.056)
 			_cage(.568,.897,.352,.423,.392)
 			_sill(-.127,.479,1.197,.554,.211,BLACK)
+	# Keep roofs asymmetric. An observer rides on the cab, and job-specific
+	# tools stay out on the working side of the tray.
+	match key:
+		"dray":
+			_watch(Vector3(.507,.865,.046),.8)
+			_bales(Vector3(-.487,.972,0),.745)
+		"service":
+			_watch(Vector3(.533,.868,-.053),.83)
+			_hose(Vector3(-.472,.701,.435),.212)
+			_boom(Vector3(-.134,.949,-.232),.95)
+		"carrier":
+			_watch(Vector3(.724,1.149,-.156),.827)
+			_bales(Vector3(-.796,1.171,.065),.98)
+			_hose(Vector3(-.12,.7,.51),.179)
+		"press":
+			_hose(Vector3(-.551,.684,.61),.262)
+			_boom(Vector3(-.354,1.226,.405),.826)
+		"shop":
+			_visor(1.56,1.246,.516,.321,true)
+			_hose(Vector3(.278,.953,.617),.318)
+			_boom(Vector3(-.976,1.628,-.466),.728)
+		"flush":
+			_watch(Vector3(.578,.97,.079),.781)
+			_stack(-.101,-.389,.51,.844)
+			_hose(Vector3(-.241,.61,.411),.231)
+		"boiler":
+			_watch(Vector3(.868,1.182,.061),.89)
+			_hose(Vector3(.099,.727,.556),.261)
+			for k in 3:
+				var top:=Vector3(-.28-.171*k,1.431,.412)
+				b.pipe(top-Y*.83,top,.059,OX,12)
+				b.pipe(top,top-Z*.466,.057,LIP,10)
+		"sled":
+			for side in [-1.,1.]:
+				var ski:=Vector3(.413,.056,side*.179)
+				b.beam(ski-X*.332,ski,.064,.038,BLACK)
+				b.beam(ski,ski+Vector3(.15,.059,0.),.061,.035,OX)
+				b.pipe(ski-X*.101,Vector3(.121,.209,side*.078),.018,LIP)
+			_stack(-.379,-.111,.115,.245,.023)
+
+func _bales(foot:Vector3,d:float):
+	# Folded felt and the webbing which holds it down.
+	for row in 3:
+		var p:=foot+Y*d*(.041+row*.081)
+		b.block(p,Vector3(.59-.047*row,.106,.66)*d,.039,[EDGE,Color("74523a"),Color("877352")][row],.038*row)
+	for side in [-1.,1.]:
+		var p:Vector3=foot+X*.157*side*d+Y*.27*d
+		b.beam(p-Z*.339*d,p+Z*.339*d,.044,.02,BLACK)
+		for end in [-1.,1.]:
+			b.beam(p+Z*end*.339*d,p+Z*end*.393*d-Y*.446*d,.039,.025,BLACK)
+
+func _hose(p:Vector3,r:float):
+	b.pipe(p-Z*.177,p+Z*.08,r*.86,OX,14)
+	b.pipe(p-Z*.04,p+Z*.108,r*.74,BLACK,16)
+	b.pipe(p,p+Z*.143,r*.262,LIP,10)
+	for i in 5:
+		var direction:=X*cos(i*TAU/5.)+Y*sin(i*TAU/5.)
+		b.beam(p+Z*.124,p+Z*.118+direction*r*.824,.024,.023,EDGE)
+
+func _boom(p:Vector3,d:float):
+	var tip:=p+Vector3(-.712,.419,0)*d
+	b.beam(p-Y*.25,tip,.082,.091,IRON)
+	b.beam(p-X*.41-Y*.156,tip+X*.186,.056,.064,OX)
+	b.pipe(tip-Z*.061,tip+Z*.061,.065,LIP,12)
+	b.pipe(tip,tip-Y*.21,.012,BLACK)
+	b.pipe(tip-Y*.201,tip-Y*.268,.038,OX,8)
