@@ -1,5 +1,28 @@
 # Main 06 · campaign roster
 
+## Reading a Union post
+
+[Play at 35°](../pass/Index.png) · [Value check](../pass/Value.png) · [Four sides of each post](../pass/angles/) · [Same height reference](../pass/scale/)
+
+First find the footing. Look up to the moving part to identify the job. The small cream stencil by the approach is the same cut pattern used for the crew card and field guide. Its upright strokes count issue and refit levels. Short cross strokes record training. Changing a refit keeps the original stencil and foundation.
+
+|Department|Paint order|Permanent shape|Members|
+|---|---|---|---|
+|Gunnery|Oxide red, D44536. Keep the discharge side clear.|Timber crib or bagged pit with painted sills|Ratchet, Gun nest, Long sight, Stovepipe, Cloudburst, Bottle rack, Pitch pot|
+|Road gang|Works orange, F28B26, with chalk bars for passing drivers|Low skid or verge frame with paired runners|Road comb, Stop block, Tow hook, Standpipe, Line gang, Gritter|
+|Salvage and weighing|Inspection green, 61A546, on load-bearing cheeks|Trestle feet, projecting beam or rolls|Blade crew, Rag picker, Stand scale, Checkweigher, Mooring post|
+|Signals|Signal blue, 468ED2, with pale witness marks on raised plant|Overhead crosspiece over stayed uprights|Night watch, Shift bell, Condenser|
+
+These are the four paint masters, reserved for Union identification. Outdoor paint wears through to primer and bare metal. Board tally marks use bone white over regional salvage paint. A rust panel or a hazard lamp can approach a department hue under local light. Shape and the stencil must carry the distinction even in greyscale.
+
+Keep the working part about a quarter larger where scale allows, with a light rubbed edge. Preserve the family frame through both refits. Keep deck stores behind that silhouette. A broad brim, ear cups, a pourer's shield, a rain hood or a sawyer's visor should reinforce the role. In motion, look for the winding drum, the lamp turn and the return stroke. Keep recoil and idle motion separate. A trigger should stay still until traffic calls for it.
+
+Warm flashes, white dust or water, brief chips and cool signals distinguish the trades. Keep the arc true to the job. A tow line belongs to the drum and to the load. Its slack, contact and shadow follow the road in 3D. No luminous outline around a post. Let the pale road, restrained scenery, contact shadow and upper edge light do the separation. Check both a sunlit road and a dark quay at 165% before signing off.
+
+## Earlier roster sheets
+
+The following images record the progression of the art. The [current inspection](../pass/) supersedes these earlier poses and fittings.
+
 [21 crews at issue and at both final refits](Crews.png) · [First 16 vehicles and machines](West.png) · [Remaining 14 vehicles and machines](East.png)
 
 Open the PNGs at original size. The middle vehicle column uses the pixel density of Play at 165% on a 1920 × 1080 screen. Close views fit each machine individually. The crews share a 35° camera, exposure and heading. Q and E are the two refit paths bought with scrap during a shift, independent of training.
@@ -32,9 +55,9 @@ Six posts run unattended once the Union has set them up. Their moving hardware u
 |Ratchet|Automatic. A salvaged traverse head follows one cab. A hooded feed box and scanning eye replace the chair.|
 |Road comb|Automatic. The axle trips the striped rocker. The reel draws in the strip.|
 |Stovepipe|Loader. Ear cups, a round in the glove and a low worked screen identify the pit. The loader ducks and comes back up.|
-|Tow hook|Winch hand. A harnessed fitter chooses between a tow and a wreck and works the crank.|
+|Tow hook|Winch hand. A harnessed fitter chooses between a tow and a wreck and works the crank. Right of way adds an independent second drum.|
 |Pitch pot|Pourer. Leather bib, shield and gauntlets protect the operator leaning into the sweep.|
-|Cloudburst|Automatic. A pair of swinging listening cups follows the flight line.|
+|Cloudburst|Automatic. Twin hollow acoustic horns follow the flight line.|
 |Long sight|Marksman. A pale field shirt and scarf show beneath the awning. The prone watch settles behind the supported sight after the flash.|
 |Bottle rack|Loader. The rail hand lifts a fresh bottle between volleys. Ear defenders stay on.|
 |Night watch|Lamp hand. A seated watcher in oilskins turns with the lamp and calls the target.|
@@ -49,7 +72,7 @@ Six posts run unattended once the Union has set them up. Their moving hardware u
 |Condenser|Automatic. The steam cycle drives an exposed extraction fan behind a guard.|
 |Gritter|Road hand. A winter coat and high collar suit the operator working the hopper gate.|
 |Blade crew|Saw operator. A shielded fitter rides the turntable and pulls back as the boom drops.|
-|Gun nest|Three independent seats. Each hand turns and recovers separately. The gallery adds one staffed seat per refit.|
+|Gun nest|Three independent hands at the parapet. The wide gallery adds hands up to five. The other path keeps three firing positions and adds a loader.|
 
 At Play the silhouette and movement do most of the work. Ear cups, straps and the small tools need close zoom. Long sight still loses part of the body under the shade at Overhead.
 
