@@ -45,15 +45,21 @@ static func suggestion(g:Game)->String:
 		if g.scrap>=g.tower_spec(key).cost:return key
 	return ""
 
+# Stand slightly upstream under the return deck. With smart tracking,
+# the old centre lost a Tender as the light vehicles drew the first shot.
+static func _lesson_site(map:Map)->Vector2:
+	return Vector2(5.12,-2.53) if map.id=="coast" else map.sites[FIRST_SITE[map.id]]
+
 func first_site(map:Map) -> Vector2:
-	var anchor:Vector2=map.sites[FIRST_SITE[map.id]]
+	var anchor:Vector2=_lesson_site(map)
 	if not app or step!="place" or map!=app.game.map:return anchor
 	var key:String=app.chosen if app.chosen else suggestion(app.game)
 	if key.is_empty():return anchor
 	return working_site(app.game,key)
 
 func working_site(g:Game,key:String)->Vector2:
-	var anchor:Vector2=g.map.sites[FIRST_SITE[g.map.id]]
+	var anchor:Vector2=_lesson_site(g.map)
+	if g.map.id=="coast" and key==COAST_TOWER and g.site_reason(anchor,key)=="":return anchor
 	_survey.prepare(g,key)
 	var best:=Vector2.INF
 	var cost:=INF
