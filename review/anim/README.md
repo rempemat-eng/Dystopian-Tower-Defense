@@ -8,5 +8,8 @@ Each silent MP4 covers 32 consecutive frames at 15 fps. These are campaign runs 
 |---|---|---|
 |[Salt Exchange](maps/salt.mp4)|8 · 3489|Watch the queue split at the railway, then follow the turn at the east pan.|
 |[Ropewalk](maps/canal.mp4)|10 · 1866|Count the axles coming off the moving table. Watch the couplers, wheels and the crossing stop.|
+|[Low Tide Works](maps/coast.mp4)|9 · 3978|Follow traffic from the quay to the flooded bank and across the span.|
+|[Deadwater Pass](maps/deadwater.mp4)|9 · 3141|Follow the turns and braking at the approach to the junction.|
+|[Rag mill](maps/mill.mp4)|10 · 2823|Follow the drays, the basket and the press at the merge.|
 
 The [first moving Pass sample](../roster/Road.mp4) predates the articulated searchlight. The [mill repair detail](../branch/polish/Patch.mp4) shows a complete lowering and return.
