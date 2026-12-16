@@ -8,7 +8,9 @@
 
 The test runs a fixed 7.5-second stretch of wave ten at Play on each of eight stops, first on Low, then Medium, then High. Scene loading and twelve warm-up frames per stop add time. **Show file** reveals `Dustline-benchmark.txt` in `~/Library/Application Support/Godot/app_userdata/Dustline/`. The report includes 24 rows with average and worst frame times, 1% low FPS and render counters. It does not write to campaign saves.
 
-[Crew cycles and Play clips](review/anim/) · [All vehicles and crews](review/roster/) · [Campaign guide and review](review/progression/) · [Regional vehicles](review/inland/kit.md) · [Dispatch and depot sounds](review/inland/feel/)
+[1.4.3 field review](review/pass/) · [Eight native frames](review/pass/maps/) · [Render measurements](review/pass/Render.md)
+
+[Earlier crew cycles and Play clips](review/anim/) · [All vehicles and crews](review/roster/) · [Campaign guide and review](review/progression/) · [Regional vehicles](review/inland/kit.md) · [Dispatch and depot sounds](review/inland/feel/)
 
 Defend the Union’s water main, diesel berth and northern boiler house against the Haul Board. A wreck can break up a queue, but leave it too long and a recovery truck can hook it. Hold at least one unit of the depot’s reserve through ten waves to open the next stop.
 
@@ -86,7 +88,7 @@ At six stars the **Crew van** trades all repair seals for one change of crew. Be
 | B then click the road | Use the Spillway once per wave to slow traffic and cut a tow. Blue grates widen the pool. |
 | G then click a direction | Aim the Cut’s fan between waves. |
 | C then click a wreck or bank | Once per wave, lift a loose load at Salt or dry a bank for 16 seconds at the Works. |
-| J · Click scrap | Recover one unit from wave seven · Inspect the ledger |
+| J · Click scrap | Recover one unit from wave 5 · Inspect the ledger |
 | Wheel, pinch or + / − | Zoom between 100% and 300%. Click the percentage to switch between Fit and 165% Play. |
 | K · Settings → Camera tilt | Cycle Standard 35°, Overhead 48° and Low 29°. Works during waves and pauses. The profile remembers your choice. |
 | Middle drag, two-finger scroll or arrows | Pan. Click an edge alert to jump to trouble. Home or 0 fits the map. |

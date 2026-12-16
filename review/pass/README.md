@@ -1,14 +1,29 @@
-# Main 06 · field review
+# Dustline 1.4.3 · eight-stop field review
 
-[Busy crossing before](../logic/deadwater/NW-HUD.png) · [Busy crossing after](maps/Pass-final.png) · [Earlier paired Play crop](../play/Deadwater.png) · [Cable investigation](lines/) · [Map checks](maps/) · [Balance ledger](Balance.md)
+[Native Play frames](maps/) · [Rendering and M4 test](Render.md) · [All 39 shifts](Balance.md) · [People](People.png) · [Equipment off the post](Weapons.png) · [Play index](Index.png) · [Greyscale](Value.png)
 
-The silhouettes and the crew colours help most when the camera is moving. The toughest remaining read is the group around a stopped heavy vehicle. The most important logic fix is at the recovery post. Its intermediate refit could begin a second job in the last 0.2 seconds of a hold.
+The most useful comparison is the [previous Pass crossing](https://github.com/rempemat-eng/Dystopian-Tower-Defense/blob/ea1a30e/review/pass/maps/Pass-final.png) beside the [new crossing](maps/Pass-final.png). Both are High at 35° and 165%. The new orders and spacing change arrival times. The two busy views are 21 simulation ticks apart. The [previous sheets](https://github.com/rempemat-eng/Dystopian-Tower-Defense/tree/ea1a30e/review/pass) and the [first colour correction](https://github.com/rempemat-eng/Dystopian-Tower-Defense/tree/99c7c30/review/pass) remain available for comparison.
 
-**Review verdict.** The scripted campaign is playable across all three modes. I would still flag crowd separation, the two weighing silhouettes and performance for human review. I cannot sign off real-time frame pacing here. The [Medium samples](maps/) on this shared Linux software renderer averaged 4,771 to 47,897 ms per frame. That is a failure on this host. There is no new result from the target Mac. A fast offline render or a clip encoded at 25 fps would tell us nothing about that machine.
+![Blind return, wave 9 at Play](maps/Pass-final.png)
 
-[Latest equipment sheet](Weapons.png) · [Long sight in motion](Turn.mp4) · [All eight plant comparisons](plant/) · [All 21 releases](releases/) · [Family silhouettes](Value.png)
+## What I would check first
 
-![Blind return, Standard, wave 9 at Play](maps/Pass-final.png)
+* **Impact and recovery.** In the [Stovepipe clip](mortar.mp4) the first impact blooms near 0.45 s. At 0.7 s the separated brown dust and dark fragments show the point of contact. By 1.3 s the truck has moved and the smoke remains behind. The plume rises and fades over two seconds. Small impacts use short sparks and dirt. The muzzle effect and unheaded tracer replaced the four-point flares and orange darts. The [turning watch](Turn.mp4) shows the revised profile in three directions.
+* **Queue clearance.** In the [Gun nest split](nest.mp4), check the Runner behind the Bowser at frames 12–18. At this angle the tank hides part of the bike. I checked every frame from 12 through 18. The tightest gap between the [two model outlines viewed from above](maps/Runner.svg) is **0.316 m**. The separate 60 Hz traffic test finds **0.354 m** between simplified rounded footprints during these 21 ticks and **0.216 m** over the encounter. The model test includes the projecting parts. Neither test excludes camera occlusion or certifies every vehicle pairing.
+* **Crew colour.** The glyph plates keep the original stencil. The backing timbers and sill now show between short patches of oxide. The bright end of the automatic post is gone. The low net and prone watch, broad open parapet and tall automatic head are the first three marks I look for in [Gunnery](Crews-01.png). The ladder has a clear arrival point. The high perch now moves with Cloudburst. Look at the [equipment sheet](Equipment-01.png) at its native size. Small fittings remain far easier to distinguish up close.
+* **People.** The fingertips now curl separately around the shared control poses. Seams split the knuckles and the elbows have separate guards. The two Board hands have lighter scarves, layered shoulders, knee straps and different silhouettes. A coat and belt rise clear of the roof opening. [People](People.png) isolates these poses. The hand details still disappear first at Play.
+* **Fleet.** A stone brow braces the tipper. A roof hand on the Felt carrier now clears the moving rolls. The Sling carrier has a dock hand and tied lifting links. The Pontoon van has paired push knees and tyre fenders. Reusing the mill wagon used to drop nested animated parts. Every copy now gets its own rider and exhaust material. The road test instantiates two, then checks animation, pause and acceleration across the fleet.
+* **Wear and crossings.** I traced the remaining figure south of the Pass crossing to a circular pit touching a separate skid. A regression projects the round mark back into the affected road section. Pits and their chips now stay out of braking runs, including on crossing approaches. Skipping a pit still consumes its random samples so repairs farther down the road do not jump. Deposits break up the shoulder and the bright edge grit is smaller. Salt’s ramp caps sit below the surface and the crane holds mixed offcuts. The Gate tug lost the floating wave symbol.
+* **Forecast.** Read the unshortened vehicle names on [Low Tide Works](maps/coast.png), [Rag mill](maps/mill.png) and [The thaw line](maps/thaw.png). Long names use two baselines inside the same strip.
+* **Performance.** The [two-preset census](Render.md) records geometry and submissions per stop. The Works submitted the most draw calls on High (670). The Pass submitted the most primitives (2.16 million, including 1.08 million for shadows). The 24-row Mac reporting path and 358 benchmark checks passed here. The Linux machine uses software rasterization. I have no M4 timings.
+
+**Test scope.** The closing run covered 17 targeted gameplay, road, scenery and rig suites with 6,577 checks. Separate checks covered vehicle motion, materials, forecast text, hit effects and the benchmark. I did not repeat every historical control replay.
+
+The material changes keep a deliberate separation between top and side faces. In [the Cut](Fleet-02.png) dust collects on a dark chassis. In [the mill](Fleet-04.png) indigo and madder sit apart from the Union trim. At Play the weakest distinctions are still the two weighing jobs and the small monitor fittings. A crowded shoulder can be physically clear but difficult to read. The campaign orders win without training. Two still take very little damage before wave nine.
+
+## Supporting checks
+
+The following detail notes cover the work leading to this revision. The [plant studies](plant/), [cable investigation](lines/), [release triptychs](releases/) and [four-quadrant captures](../logic/) are earlier inspection records. Use the eight native frames and the two Play clips above for current effects and colours.
 
 ## What crossed the road
 
@@ -88,15 +103,15 @@ The clips use controlled traffic on the actual road at Play. They isolate a deci
 * In the first minute I look for the entrance, the resource at the gate, the number of waves, the incoming cost per vehicle and the damage a leak causes. Water applies through the mill, heating oil on the thaw line and diesel at the dock. Losing the last unit ends the shift. The existing first-shift practice teaches placement and a recovery.
 * A crew card and guide entry use the same short targeting note. The survey preview tests the actual selected footprint. Manual orders still work. The strip responds to a crossing, independent of aim orders.
 * The default tracks fast light traffic, heavy loads, exposed riders, damaged cabs or the appropriate regional threat by job. It breaks otherwise equal choices by loss at the gate, then progress. The nest can share a lone target. With several targets it spreads its first passes and checks remaining health after committed damage. A delayed impact is a prediction. A shunt can change who is there when it lands.
-* Seven first-visit runs failed immediately after changing the defaults. I adjusted the spacing of late groups on the grades, salt road and coast and the overlapping health increases at the mill and in snow. I also moved the suggested Low Tide opening after a Tender escaped in the pump lesson. That exercise now passes in all three modes.
-* The matrix retains some thin margins. The quarry and two dock orders can finish Drought with just two units. The Salt order finishes Standard with only three. Several lighter orders still leave over 100 scrap. These results show a route through every stop, without proving equal value for every loadout.
-* The old four-stop control replays use their original first-in-line choice. The Sun control needed a new site after its clear time fell below the pacing floor. The old timing constraint remains in force. They are separate from the Regional Line campaign results above, which use smart orders.
+* The middle of the Pass now puts more strain on an unrefitted first post. Limekiln gives the grades more separation on Drought. The dock opens more space between early slings and asks for the next fitting before the late ferry. Depot repair opens on wave five with 80, 125 and 180 scrap as the three base prices.
+* On Standard the lowest finish moved from 3 to 8. On Drought it moved from 2 to 4. Average Standard scrap at the end of waves 2–8 fell from 192.5 to 106.7. Lower deck still reaches wave six untouched on Standard. Empty return at Ropewalk can reach wave eight untouched. Those orders feel easier than a blind first visit.
+* Ropewalk has twelve marked sites. The old grid script stopped hiring after wave six. It then showed 793 scrap while build sites remained open. Removing the cutoff and letting the script spend through the wave brought the new live capture down to 9 scrap. Expansion and refits already fit on the existing road. I left its footprint and prices alone.
 
 ## 3 · Physical checks
 
 [Grid and timing evidence](maps/) · [Release evidence](releases/) · [Recovery and dual-service checks](lines/)
 
-The automated test samples the actual moving mesh triangles every 40 ms through the bench cycle. It checks issue, both intermediate refits and both final refits for every job. The 105 configurations produced 394,656 candidate pairs with no reported crossing. I also repeated all five Long sight poses with the revised bedding. The 63 issue and final poses have a separate 10,776-check motion test. Other runs covered 2,251 attachment and timing checks, 519 built clearances, 293 convoy motion checks and the road effects cases.
+The automated test samples the actual moving mesh triangles every 40 ms through the bench cycle. It checks issue, both intermediate refits and both final refits for every job. The 105 configurations produced 420,936 candidate pairs with no reported crossing. I also repeated all five Long sight poses with the revised bedding. The 63 issue and final poses have a separate 10,776-check motion test. Other runs covered 2,251 attachment and timing checks, 519 built clearances, 293 convoy motion checks and the road effects cases.
 
 The gate ignores self-intersection within a single person, the intended contact with that person's own control or carried load, and non-solid flashes and shadows. It catches crossing surfaces at the sampled poses. It cannot exclude total containment, a collision between samples, arbitrary simultaneous pans and target changes, or loose equipment outside the operator mesh. A four-view inspection still mattered. It caught two floating Night watch desk supports that passed the gate and a clipped top on the Shift bell scale proof.
 
@@ -106,9 +121,9 @@ I checked the four clear quadrants per stop in the existing [logic sets](../logi
 
 [Union paint and staffing orders](../roster/) · [Colour grouping](Index.png) · [Greyscale grouping](Value.png)
 
-The glyph cut is common to the department plate and the Ledger. Refits add vertical marks and training uses cross marks. I kept the approved plate colours and moved most of the other paint to worn sills, trim and short bands. The first repaint covered too much of the body, especially the quarry shields and paired horns. The [comparison](paint/) shows the correction. I also caught a clipped Patch balloon caption at Rag mill. Its narrow forecast uses BALLOON. The card and the guide give the full name.
+The same cut stencil appears on the post and in the Ledger. The level markings remain on the plate. Short worn bands identify departments from behind. Pale top edges, dark cabs and rusty repair plates keep traffic separate from road and crew.
 
-In colour the department is my quickest cue. In greyscale the saw, lamp, horn pair and fan still read. The two weighing jobs and the smaller road fittings take longer. The taller Ratchet and the low shade over Long sight separate better from above than from the gate side. Scale, work clothing and symbols help distinguish small figures, but the hand poses are legible mainly at close zoom. Some operators still share the same underlying weight transfer. Weathered red and orange also occur on rust and hulls, so hue alone cannot tell the sides apart.
+In colour I read the crew from the facing plate and working part. In greyscale I look for the low net, fan, saw, lamp or cradle. Small refit changes still need closer inspection, particularly at Fit.
 
 ### What this review cannot certify
 
@@ -120,6 +135,11 @@ Run these from the project root with Godot and a C++17 compiler. The first comma
 
 ```sh
 bash test/survey/check.sh
+godot --headless -s test/benchmark_test.gd
+godot --headless -s test/play_gap_test.gd
+godot --headless -s test/survey/nest_clearance.gd -- --stop=0 --dry --at=9:2439
+godot --headless -s test/asphalt_test.gd
+godot --headless -s test/frontier/line/convoy_motion_test.gd
 godot --headless -s test/survey/traverse.gd
 godot --headless -s test/survey/machinery.gd
 godot --headless -s test/physical_fx_test.gd

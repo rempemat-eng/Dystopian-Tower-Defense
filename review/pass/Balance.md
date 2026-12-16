@@ -12,6 +12,12 @@ These are active scripted orders. They buy refits during the shift from wave thr
 
 The Pass remains a gentle start. Some clean Relief runs can still bank a large payout. In particular a player saving for a more expensive crew can sit on a surplus for several waves. Repairs trade scrap for a cushion, with a rising price.
 
+### Where pressure remains
+
+The sharpest one-wave drop in waves 4–8 on Standard was eight units. It is now four. On Drought, **Floats** previously fell from 15 diesel at the end of wave two to 1 at wave six. It now reaches wave six with 12 and finishes with 10. The biggest remaining late hit is on **Lower deck** at the Works. Its Drought run falls from 11 to 6 during wave nine. On Standard that same build takes no damage until wave seven. **Empty return** at Ropewalk reaches wave nine untouched on Standard. Good spending still buys a long quiet stretch on those two lines.
+
+Ropewalk has twelve sites on the banks. Its previous capture script stopped hiring after wave six. The current [transfer frame](maps/canal.png) shows eight posts and nine scrap after continued hiring and refitting. A player can still bank a large balance by leaving crews at issue.
+
 ## Deadwater Pass
 
 | Order | Mode | Version | W1 | W2 | W3 | W4 | W5 | W6 | W7 | W8 | W9 | W10 |
