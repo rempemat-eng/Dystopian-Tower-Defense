@@ -29,3 +29,10 @@ One full shift per row. Each cell is water left / spare scrap. No training. Each
 | Ropewalk | Drought | E | 15/116 | 15/215 | 15/230 | 15/262 | 15/271 | 15/197 | 15/288 | 15/281 | 15/246 | 14/16 | won |
 
 **Limits.** The nest cannot replace the first blast position in the Gravel chute opening. Those runs lost by wave 5 on Standard. It earns a place at the merge behind a working defence. The scripted Drought pilot still carries excess scrap there. At Ropewalk the two saw paths give identical final reserves on this order, even though their damage totals differ. A separate test exercises plate removal, flying and elevated targets, misses, sweep contacts and seat independence. The scripted results establish viability, not parity or a human playtest.
+
+## On the road · 35° Play
+
+|Shift|Before placement|After placement|In traffic|
+|---|---|---|---|
+|Limekiln Cut · Night freight · Drought|[Empty](action/Nest-Before.png)|[Staffed](action/Nest-After.png)|[Crossfire at the merge](action/Nest-Play.png)|
+|Ropewalk · Line under load · Standard|[Empty](action/Blade-Before.png)|[Staffed](action/Blade-After.png)|[Spool](action/Blade-Spool.png) · [Contact](action/Blade-Play.png) · [Lift](action/Blade-Lift.png)|
