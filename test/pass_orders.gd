@@ -11,7 +11,7 @@ const ORDERS={
 	# No blast. Mark the north turn, then hold the east return with a strip.
 	"Yard":"w3 v1 r4 v3 u1 u3 f2 v4 u4 f5 u5 u5 f9 u6 v2 u2 a6 u6",
 	# Road comb and Stovepipe hold back the queue on the south turn.
-	"Sun":"a2 r4 v1 u3 u3 u1 m3 u4 u4 f5 u5 u5 f10 v6 u6 u2 u2",
+	"Sun":"a2 r4 v1 u3 u3 u1 m3 u4 u4 f9 u5 u5 f10 v6 u6 u2 u2",
 	# Sell the gate and stagger two pits around the crossing. Cover both with Cloudburst.
 	# Put the third pit at the reservoir entrance before calling recovery to the far bend.
 	"Plate":"s1 m2 f3 x4 u2 v3 u2 u3 v4 u4 m5 u5 u5 m7 w9 u6",

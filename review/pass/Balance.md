@@ -65,3 +65,7 @@ The preferences can also cost reserve. Concentrating on heavy vehicles leaves fa
 | thaw | Standard | Salt on the bend | 20/118 | 20/48 | 20/91 | 18/122 | 17/127 | 14/124 | 12/144 | 11/179 | 9/161 | 9/140 |
 
 Run `godot --headless -s test/frontier/line/west_matrix.gd -- all all detail` and `godot --headless -s test/frontier/line/east_runs.gd -- all all all detail`. These are complete simulations. They do not measure human reaction, frame rate or input latency.
+
+### Replay check after the cable fix
+
+I repeated the 39 untrained orders after separating single and double recovery lines. All 390 end-of-wave reserve and scrap pairs matched the tuned run. The earlier four-stop controls run separately. In that set the old Sun order now cleared in 709 seconds, below its pacing floor. Moving its second Long sight purchase to the later site brought the run to 751 seconds with 11 water and 89 scrap. The time check remains in place.
