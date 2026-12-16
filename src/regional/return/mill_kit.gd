@@ -250,13 +250,14 @@ static func _scales(b: B, body: Node3D, tall: bool, press: bool) -> void:
 
 
 static func _wagon(b: B, body: Node3D) -> void:
-	# Stub bonnet, close-coupled cab and tandem bogie below the drop bed.
+	# Long bonnet, close-coupled cab and tandem bogie below the drop bed.
 	for z: float in [-.251,.251]:
 		b.beam(Vector3(-1.159,.354,z),Vector3(1.154,.354,z),.114,.153,Mill.DULL)
-	for x: float in [-.855,-.307,.782]:
-		b.pipe(Vector3(x,.248,-.446),Vector3(x,.248,.446),.067,OIL,10)
+	for x: float in [-.855,-.307,.921]:
+		var y:=.212 if x>0. else .248
+		b.pipe(Vector3(x,y,-.446),Vector3(x,y,.446),.067,OIL,10)
 		for z: float in [-.441,.441]:
-			Mill.tyre(body,x,z,.227,RED if x>0. else EDGE)
+			Mill.tyre(body,x,z,y-.021,RED if x>0. else EDGE)
 			b.pipe(Vector3(x-.195,.305,z*.729),Vector3(x+.177,.305,z*.729),.031,IRON)
 	for x: float in [-1.115,-.591,.244]:
 		b.beam(Vector3(x,.457,-.406),Vector3(x,.457,.406),.078,.088,BARK)
@@ -286,38 +287,31 @@ static func _wagon(b: B, body: Node3D) -> void:
 
 
 static func _cab(b:B):
-	# A narrow long-bonnet carrier. The forward axle sits under the
-	# uncovered fan, leaving the square bunks clear behind the driver.
-	var blue:=Color("3c626d")
-	b.block(Vector3(.516,.681,0),Vector3(.486,.445,.783),.042,blue)
-	b.block(Vector3(.519,1.014,0),Vector3(.366,.251,.711),.028,GLASS)
-	b.block(Vector3(.48,1.169,0),Vector3(.588,.076,.894),.034,Mill.CREAM)
-	b.block(Vector3(.925,.659,0),Vector3(.537,.308,.489),.047,blue)
-	b.block(Vector3(1.193,.621,0),Vector3(.032,.269,.398),.013,IRON)
+	# A narrow mill lorry with a long louvred engine cover. Leave
+	# daylight above both half-rolls so their loss changes the skyline.
+	b.block(Vector3(.45,.536,0),Vector3(.434,.338,.716),.038,MAIN)
+	b.block(Vector3(.41,.827,0),Vector3(.355,.272,.637),.034,GLASS)
+	b.block(Vector3(.445,.993,0),Vector3(.53,.07,.777),.023,BRASS)
+	b.block(Vector3(.921,.516,0),Vector3(.661,.302,.383),.047,MAIN)
+	b.block(Vector3(.941,.69,0),Vector3(.639,.059,.46),.017,BRASS)
+	b.block(Vector3(1.25,.529,0),Vector3(.045,.354,.342),.018,IRON)
 	for i in 7:
-		var rail:=Vector3(1.213,.515,(i-3)*.05)
-		b.pipe(rail,rail+Y*.214,.011,DARK,7)
+		var g:=Vector3(1.279,.389,(i-3)*.046)
+		b.pipe(g,g+Y*.278,.012,ASH,6)
 	for side:float in [-1.,1.]:
-		var door:=Vector3(.479,.737,.408*side)
-		b.block(door,Vector3(.355,.259,.056),.017,blue.lightened(.054))
-		b.beam(door+Y*.037,door+Y*.434,.042,.037,CUT)
-		for q in [0.,.141,.313]:
-			var foot:Vector3=Vector3(.331+q,.853,.354*side)
-			b.beam(foot,foot+Y*.31,.039,.037,IRON)
-		var lamp:=Vector3(1.059,.715,.32*side)
-		b.pipe(lamp-X*.147,lamp,.072,IRON)
-		b.pipe(lamp,lamp+X*.023,.053,CREAM)
-		b.beam(lamp,lamp-Z*.137*side,.041,.039,DARK)
-		b.beam(Vector3(.741,.493,.407*side),Vector3(1.107,.489,.407*side),.151,.038,blue)
-		for j in 4:
-			var slit:=Vector3(.771+.081*j,.578,.247*side)
-			b.beam(slit,slit+Y*.156-X*.023,.022,.016,DARK)
-		b.pipe(door-X*.088+Z*.043*side,door+Z*.043*side,.013,EDGE)
-	b.beam(Vector3(1.157,.408,-.446),Vector3(1.157,.408,.446),.09,.11,Mill.DULL)
-	b.beam(Vector3(.699,.869,0),Vector3(.691,1.159,0),.041,.051,CUT)
-	for i in 3:
-		var low:=Vector3(.707,.931+i*.047,-.345)
-		b.beam(low,low+Z*.69,.017,.011,IRON)
+		var a:=Vector3(.64,.966,side*.337)
+		b.beam(a,a-Y*.29,.039,.047,BRASS)
+		b.beam(a,a-X*.391,.038,.036,CREAM)
+		b.beam(a-X*.346,a-X*.346-Y*.288,.036,.044,MAIN)
+		b.beam(Vector3(.658,.46,side*.405),Vector3(1.166,.46,side*.405),.251,.042,MAIN)
+		b.pipe(Vector3(1.117,.522,.345*side),Vector3(1.199,.522,.345*side),.064,DARK)
+		b.pipe(Vector3(1.199,.522,.345*side),Vector3(1.211,.522,.345*side),.056,CREAM)
+		b.pipe(Vector3(.319,.59,.367*side),Vector3(.426,.59,.367*side),.018,ASH)
+		for i in 7:
+			var slat:=Vector3(.78+i*.051,.506,side*.196)
+			b.beam(slat,slat+Y*.124+X*.018,.028,.021,OIL)
+	b.pipe(Vector3(.603,.701,0),Vector3(.603,.968,0),.017,ASH)
+
 
 static func _arc(angle: float, side: float) -> Vector3:
 	return Vector3(0.,sin(angle),side*cos(angle))

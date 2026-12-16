@@ -115,31 +115,86 @@ static func _coil(b:B,base:Vector3,axis:Vector3,r:float,tube:float,color:Color,n
 		b.pipe(last,next,tube,color,6)
 		last=next
 
+# A single instanced tread follows a capsule round the driver and idler.
+# Its top run travels towards the cab. The contact run cancels road speed.
+class Crawler extends MultiMeshInstance3D:
+	const R=.17
+	const SPAN=.551
+	const LOOP=2.*SPAN+TAU*R
+	const COUNT=26
+	func _init():
+		var cleat:=B.new()
+		cleat.block(Vector3.ZERO,Vector3(.085,.034,.198),.009,BLACK)
+		cleat.block(Y*.018,Vector3(.025,.017,.192),.005,STEEL)
+		var plate:=cleat.finish("Tread")
+		multimesh=MultiMesh.new()
+		multimesh.transform_format=MultiMesh.TRANSFORM_3D
+		multimesh.mesh=plate.mesh
+		material_override=plate.material_override
+		plate.free()
+		multimesh.instance_count=COUNT
+		roll(0.)
+	func roll(distance:float):
+		for i in COUNT:
+			multimesh.set_instance_transform(i,link(i,distance))
+	static func link(i:int,distance:float)->Transform3D:
+		var along:=fposmod(distance+i*LOOP/COUNT,LOOP)
+		var reverse:=along>=LOOP*.5
+		if reverse:along-=LOOP*.5
+		var angle:=-maxf(0.,along-SPAN)/R
+		var point:=(minf(along,SPAN)-SPAN*.5)*X+(Y*R).rotated(Z,angle)
+		if reverse:
+			point=-point
+			angle-=PI
+		return Transform3D(Basis(Z,angle),point)
+
+static func _track(root:Node3D,side:float):
+	var wheelhouse:=Vector3(-.389,.208,side*.339)
+	var track:=Crawler.new()
+	track.position=wheelhouse
+	root.add_child(track)
+	for i in 3:
+		var hub:=B.new()
+		var r:=.151 if i!=1 else .109
+		hub.pipe(-Z*.078,Z*.078,r,BLACK,18)
+		var flange:=Z*side*.078
+		hub.pipe(flange,flange*1.12,r*.775,OXIDE,14)
+		for j in 5:hub.pipe(flange*1.12,flange*1.12+X.rotated(Z,j*TAU/5)*r*.71,.012,EDGE,6)
+		hub.pipe(flange,flange*1.31,.045,OCHRE,9)
+		var centre:=wheelhouse+X*(i-1)*Crawler.SPAN*.5-Y*(.151-r)
+		mount(root,hub,"Bogie",centre).set_meta("radius",r)
+
 static func _van(body:Node3D,b:B,id:int):
-	# Ice-line fitters ride in a narrow stove-heated doghouse. A
-	# sloped windscreen runs down to the apron above the valve nose.
+	# A forward sloping ice screen and a split salt blade. Keep the
+	# service hose exposed so its rotation reads from either approach.
 	var frost:=LINEN if id%2 else Color("aab8b5")
-	b.block(Vector3(.463,.536,0),Vector3(.618,.279,.712),.061,GREEN)
-	b.block(Vector3(.331,.903,0),Vector3(.376,.534,.595),.079,frost)
-	b.block(Vector3(.358,1.185,0),Vector3(.567,.091,.749),.044,GREEN)
+	b.block(Vector3(.424,.565,0),Vector3(.571,.255,.698),.044,GREEN)
+	b.block(Vector3(.228,.78,0),Vector3(.163,.601,.626),.028,frost)
+	b.block(Vector3(.308,1.125,0),Vector3(.408,.068,.702),.027,GREEN)
+	b.pipe(Vector3(.317,1.144,0),Vector3(.317,1.206,0),.064,BLACK)
+	b.pipe(Vector3(.317,1.206,0),Vector3(.317,1.289,0),.053,OCHRE,10,.044)
 	for side:float in [-1.,1.]:
-		var edge:=Vector3(.759,.663,.329*side)
-		var lintel:=Vector3(.538,1.167,.287*side)
-		b.beam(edge,lintel,.044,.045,frost)
-		b.triangle(edge,lintel,Vector3(.455,.66,.318*side),GLASS)
-		b.beam(edge,edge-X*.611,.052,.057,STEEL)
-		b.block(Vector3(.341,.697,.34*side),Vector3(.278,.291,.064),.036,GREEN)
-		b.block(Vector3(.341,.945,.302*side),Vector3(.19,.176,.035),.029,GLASS)
-		b.pipe(edge-Y*.084,edge+X*.062-Y*.084,.063,OCHRE)
-		b.beam(edge+Y*.041,lintel-X*.094,.019,.023,OXIDE)
-	b.quad(Vector3(.748,.654,-.322),Vector3(.748,.654,.322),Vector3(.536,1.149,.286),Vector3(.536,1.149,-.286),GLASS)
-	b.beam(Vector3(.777,.65,0),Vector3(.55,1.172,0),.026,.028,frost)
-	b.block(Vector3(.755,.502,0),Vector3(.154,.203,.511),.041,DARK)
-	for k in 5:
-		b.beam(Vector3(.838,.466+k*.027,-.192),Vector3(.838,.466+k*.027,.192),.018,.012,EDGE)
-	for side:float in [-1.,1.]:
-		b.pipe(Vector3(.559,1.257,side*.226),Vector3(.661,1.257,side*.226),.046,STEEL)
-		b.pipe(Vector3(.66,1.257,side*.226),Vector3(.678,1.257,side*.226),.038,OCHRE)
+		var low:=Vector3(.82,.588,.332*side)
+		var high:=Vector3(.487,1.103,.313*side)
+		b.quad(Vector3(.233,.591,.335*side),low,high,Vector3(.231,1.099,.313*side),GLASS)
+		b.quad(low,high,high*Vector3(1,1,0),low*Vector3(1,1,0),GLASS)
+		b.beam(low,high,.043,.047,frost)
+		b.beam(high,high-X*.298,.041,.049,frost)
+		b.beam(low,low-X*.669,.064,.053,STEEL)
+		b.beam(low-X*.36,high-X*.137,.023,.022,frost)
+		b.pipe(low-X*.051-Y*.051,low+X*.018-Y*.044,.058,OCHRE)
+		var a:=Vector3(1.066,.074,0)
+		var v:=Vector3(.816,.074,side*.449)
+		for j in 4:
+			var drop:=Y*(.09*j)-X*(.087*sin(PI*j/4.))
+			var next:=Y*(.09*(j+1))-X*(.087*sin(PI*(j+1)/4.))
+			b.quad(a+drop,v+drop,v+next,a+next,STEEL if j else SILVER)
+			b.beam(v+drop,v+next,.034,.031,OXIDE)
+		b.beam(a+Y*.36,v+Y*.36,.043,.048,RED)
+		b.beam(Vector3(.464,.31,side*.152),a.lerp(v,.38)+Y*.228-X*.072,.052,.048,OXIDE)
+		b.beam(Vector3(.244,.453,side*.23),Vector3(.187,1.08,side*.234),.048,.041,STEEL)
+	b.beam(Vector3(.821,.587,0),Vector3(.488,1.106,0),.028,.03,frost)
+	b.block(Vector3(.69,.564,0),Vector3(.25,.098,.676),.02,DARK)
 	b.block(Vector3(-.348,.497,0),Vector3(1.026,.111,.805),.034,DARK)
 	# Opposed hose reels on a common shaft sit under a hinged bar cage.
 	var centre:=Vector3(-.365,.797,0)
@@ -167,15 +222,12 @@ static func _van(body:Node3D,b:B,id:int):
 			var cab:=Vector3(-.731,.55+.133*j,side*.246)
 			b.pipe(cab,cab+X*.116,.065,GREEN,9)
 			b.pipe(cab+X*.019,cab+X*.047,.069,EDGE,9)
-	for i in 4:
-		var cross:=Vector3(-.806+.31*i,1.093,0.)
-		b.pipe(cross-Z*.335,cross+Z*.335,.017,DULL,6)
 	b.block(Vector3(-.829,.713,0),Vector3(.074,.312,.652),.014,STEEL)
-	var cap:=Vector3(-.779,1.085,0)
-	b.pipe(cap,cap+Y*.109,.057,OXIDE)
-	b.pipe(cap+Y*.064,cap+Y*.111,.053,OCHRE)
-	b.pipe(Vector3(.203,.443,-.292),Vector3(.203,1.143,-.292),.037,DARK)
-	b.pipe(Vector3(.202,1.118,-.292),Vector3(.144,1.177,-.292),.037,DARK)
+	for x:float in [-.803,.12]:
+		b.pipe(Vector3(x,1.095,-.339),Vector3(x,1.095,.34),.026,STEEL)
+	# Short hose from the pressure pump to the back of the cab.
+	b.pipe(Vector3(.008,.483,-.201),Vector3(.056,.73,-.201),.038,OXIDE)
+	b.pipe(Vector3(.056,.73,-.201),Vector3(.19,.754,-.201),.037,OXIDE)
 
 const DULL=Color("484a4b")
 static func _boiler(body:Node3D,b:B):
@@ -244,7 +296,7 @@ static func vehicle(boiler:bool,id:int)->Node3D:
 	var length:=2.252 if boiler else 1.65
 	var width:=.436 if boiler else .324
 	var radius:=.242 if boiler else .191
-	var axles:=[-.85,-.296,.292,.806] if boiler else [-.627,.543]
+	var axles:=[-.85,-.296,.292,.806] if boiler else [.508]
 	b.block(Y*radius*1.59,Vector3(length,radius*.758,width*1.8),.04,BLACK)
 	for x:float in axles:
 		b.pipe(Vector3(x,radius,-width),Vector3(x,radius,width),.051,DARK)
@@ -254,7 +306,9 @@ static func vehicle(boiler:bool,id:int)->Node3D:
 			b.block(p,Vector3(radius*2.19,.051,radius*.94),.038,RED if boiler else STEEL)
 			b.beam(p-Y*.168-Z*width*side,p,.024,.044,STEEL)
 	if boiler:_boiler(body,b)
-	else:_van(body,b,id)
+	else:
+		for side:float in [-1.,1.]:_track(root,side)
+		_van(body,b,id)
 	mount(body,b,"Truck",Vector3.ZERO)
 	shade(root,Vector2(length*.557,width*1.54))
 	preload("res://src/haul_trim.gd").fit(body,"boiler" if boiler else "flush")

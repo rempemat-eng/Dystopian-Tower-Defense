@@ -412,43 +412,10 @@ func _ironwork(key:String):
 			_cheek(Vector3(-.081,.322,.296),.516,.243,clay)
 			_fall(Vector3(-.359,.447,.337),Vector3(.129,.478,.337),.222)
 		"dray":
-			# Cranked side bows support a scalloped, hand-patched wagon cover.
-			for i in range(3):
-				var left:=Vector3(-.747+i*.392,.502,.39)
-				var ridge:=left+Vector3(-.029,.568,-.389)
-				for s:float in [-1.,1.]:
-					var knee:=ridge+Vector3(0,-.177,.388*s)
-					b.pipe(knee,ridge,.026,IRON)
-					b.pipe(knee,Vector3(left.x,left.y,.39*s),.03,OX)
-			_cheek(Vector3(-.395,.539,.399),.779,.265,Color("856340"))
-			_fall(Vector3(-.701,.759,.438),Vector3(-.011,.691,.432),.202)
-			_rim(Vector3(-.635,.692,.406),.195,.063)
+			_fall(Vector3(-.765,.687,.391),Vector3(-.12,.659,.39),.087)
 		"carrier":
-			# A pair of uncoilers sits high in the open forks.
-			for i in 2:
-				var hub:=Vector3(-.787+i*.412,1.318-i*.118,.047)
-				b.pipe(hub-Z*.533,hub+Z*.539,.193,flax if i else Color("95735a"),20)
-				for j in [-.399,-.138,.226,.434]:
-					var pin:Vector3=hub+Z*j
-					b.pipe(pin,pin+Z*.037,.201,OX if j>0. else EDGE,18)
-				for s:float in [-1.,1.]:
-					var lug:=hub+Z*s*.543
-					b.pipe(lug-Z*.043,lug+Z*.047,.063,IRON,10)
-					b.pipe(lug-Z*.068,lug+Z*.066,.035,LIP,10)
-					b.beam(lug,lug-Y*.579,.049,.061,OX)
-			_cheek(Vector3(.662,.411,.537),.781,.398,enamel)
-			_fall(Vector3(.406,.697,.567),Vector3(.812,.682,.57),.199)
+			_sill(-.545,.517,1.137,.483,.064,OX)
 		"press":
-			_rake(Vector3(1.28,.111,0),.518,.332,.181,clay)
-			for s:float in [-1.,1.]:
-				var head:=Vector3(-.947,1.46,s*.568)
-				var end:=Vector3(.276,1.392,s*.568)
-				b.beam(head,end,.078,.128,OX)
-				b.beam(head,end-Y*.669,.071,.073,LIP)
-				b.beam(head-Y*.683,end,.079,.084,IRON)
-				b.beam(head,head-Y*.763,.122,.112,IRON)
-				b.pipe(head-Z*.062,head+Z*.063,.089,flax)
-			_cheek(Vector3(.599,.511,.511),.632,.294,clay)
 			# Keep the outside faces clear of the travelling felt curtains.
 			var shaft:=Vector3(-.437,1.632,.503)
 			b.beam(shaft-Y*.247,shaft,.098,.146,IRON)
@@ -459,20 +426,7 @@ func _ironwork(key:String):
 				var d:=X.rotated(Z,(i+1)*TAU/16.)
 				b.beam(ring+a*.286,ring+d*.286,.067,.047,clay)
 				if not i%2:b.beam(ring,ring+a*.262,.047,.044,flax)
-			_fall(Vector3(-.937,1.406,-.655),Vector3(.28,1.363,-.659),.392)
-			_stack(.309,-.514,.64,1.091,.06)
-		"flush":
-			# Tied steam hoses on a low ice apron. Keep the red service
-			# square and glass separate from the road-coloured jacket.
-			_rake(Vector3(.909,.103,0),.44,.235,.232,enamel)
-			_cheek(Vector3(.484,.369,.444),.492,.319,clay)
-			_rim(Vector3(-.622,.733,.473),.214,.076)
-			_fall(Vector3(-.721,.478,.497),Vector3(.203,.489,.489),.142)
-			for i in 3:
-				var top:=Vector3(-.676+i*.186,1.256-i*.041,-.275)
-				b.pipe(top-Y*.511,top,.059,OX)
-				b.pipe(top,top+Z*.561,.063,flax)
-				b.pipe(top+Z*.561,top+Z*.554-Y*.544,.057,IRON)
+			_stack(.274,-.486,.64,1.091,.056)
 		"boiler":
 			_rake(Vector3(1.274,.102,0),.574,.421,.371,OX)
 			_cheek(Vector3(.721,.454,.536),.841,.456,enamel)
@@ -575,16 +529,12 @@ func _work(key:String):
 			# The dredger needs a clear arc under the travelling hook.
 			_cage(-.875,1.024,.424,.674,.604)
 			_nose(1.235,.548,.197,.257,.206,IRON)
-		"dray","press","carrier":
-			var heavy:=key in ["press","carrier"]
-			var roof:=1.086 if key=="carrier" else .936 if heavy else .838
-			if key=="press":_visor(1.196,1.141,.417,.257,true)
-			_nose(1.237 if heavy else .91,.445 if heavy else .378,.164,.268 if heavy else .183,.109,IRON,heavy)
-			_stack(.319 if heavy else .134,-.429 if heavy else -.356,.415,roof-.232)
-			_sill(-.255,.424,.91 if heavy else .69,.448 if heavy else .399,.172,OX if key=="carrier" else BLACK)
-			if key=="press":_watch(Vector3(.736,1.181,0),.998,true)
-			if key=="dray":_cage(.217,.504,.302,.39,.321)
-			if key=="carrier":_intake(Vector3(.939,.826,0.),.777)
+		"dray":
+			_stack(.102,-.333,.339,.321,.031)
+		"carrier":
+			_stack(.692,-.282,.449,.832,.041)
+		"press":
+			_watch(Vector3(.635,1.319,0),.968,true)
 		"sling":
 			_stack(.48,-.31,.573,.406)
 		"train":
@@ -596,9 +546,7 @@ func _work(key:String):
 		"shop":
 			_stack(-.454,.457,.811,1.064,.063)
 		"flush":
-			_visor(.827,.552,.274,.146,false)
-			_sill(-.111,.433,.88,.409,.154,IRON)
-			_nose(.878,.407,.118,.183,.158,EDGE)
+			_stack(.113,-.333,.516,.651,.039)
 		"sled":
 			_sill(-.243,.181,.556,.147,.084,OX)
 			_visor(.142,.351,.098,.124,false)
@@ -611,21 +559,6 @@ func _work(key:String):
 	# Keep roofs asymmetric. An observer rides on the cab, and job-specific
 	# tools stay out on the working side of the tray.
 	match key:
-		"dray":
-			_sill(.351,.411,.379,.365,.143,IRON)
-			_bales(Vector3(-.487,.985,0),.743)
-			_stack(-.618,-.354,.337,.904,.042)
-		"carrier":
-			_watch(Vector3(.454,1.214,-.133),.827)
-			_bales(Vector3(-.109,.896,-.025),.66)
-			_hose(Vector3(-.12,.7,.51),.179)
-		"press":
-			_hose(Vector3(.441,.789,-.437),.156)
-			_boom(Vector3(-.354,1.344,-.405),.826)
-		"flush":
-			_watch(Vector3(.301,1.224,.0),.807)
-			_stack(-.101,-.389,.51,.844)
-			_hose(Vector3(-.241,.61,.411),.231)
 		"boiler":
 			_watch(Vector3(.868,1.2,.061),.927,true)
 			_hose(Vector3(.099,.727,.556),.261)

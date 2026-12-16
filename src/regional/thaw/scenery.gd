@@ -867,7 +867,8 @@ func sync_local(g,time:float):
 		bed.position.y=.0061*sin(e.distance*6.912+e.id*.679)
 		bed.rotation.z=.0063*cos(e.distance*3.409+e.id*.332)-(.019 if e.jammed else 0.)
 		for wheel in rig.get_children():
-			if wheel.has_meta("radius"):
+			if wheel is Stock.Crawler:wheel.roll(e.distance)
+			elif wheel.has_meta("radius"):
 				wheel.rotation.z=-e.distance/wheel.get_meta("radius")
 		if e.type=="flush":
 			if engaged:

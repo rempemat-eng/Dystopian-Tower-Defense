@@ -27,7 +27,7 @@ static func paint(b:B,tag:String,host:Node3D,at:Vector3)->MeshInstance3D:
 
 static func tyre(body:Node3D,x:float,z:float,r:float,hub:Color):
 	var wheel:=B.new()
-	var side:=signf(z)
+	var side:=1. if is_zero_approx(z) else signf(z)
 	wheel.pipe(-Z*.088,Z*.088,r,TAR,16)
 	wheel.pipe(Z*side*.087,Z*side*.101,r*.71,Color("322d2b"),14)
 	wheel.pipe(Z*side*.101,Z*side*.112,r*.48,hub,12)
@@ -38,40 +38,41 @@ static func tyre(body:Node3D,x:float,z:float,r:float,hub:Color):
 	wheel.pipe(Z*side*.112+Y*r*.3,Z*side*.12+Y*r*.3,.011,CREAM,6)
 	var part:=paint(wheel,"Axle",body,Vector3(x,r+.021,z))
 	part.set_meta("wheel",r)
+	if is_zero_approx(z):part.scale.z=.68
 
 static func dray(b:B,body:Node3D,canvas:Color):
-	# Double slopes over a central rope ridge, with loose folded edges.
-	for side in [-1.,1.]:
-		b.block(Vector3(-.3,.41,side*.342),Vector3(.99,.19,.051),.016,RUST)
-		for i in 3:
-			var post:=Vector3(-.725+i*.413,.46,side*.359)
-			b.pipe(post,post+Y*.373,.017,EDGE)
+	# A sprung wagon bow over a single steer wheel. The wet canvas
+	# falls between the hoops, leaving the driver clear of the arc.
+	for side:float in [-1.,1.]:
+		b.block(Vector3(-.33,.47,.342*side),Vector3(1.03,.26,.046),.016,RUST)
 	b.block(Vector3(-.305,.361,0),Vector3(1.043,.115,.732),.043,EDGE)
 	for z in [-.177,.177]:
 		b.pipe(Vector3(-.4,.437,z),Vector3(-.4,.846,z),.159,MAIN,13)
 		for y in [.504,.76]:b.pipe(Vector3(-.4,y,z),Vector3(-.4,y+.033,z),.166,IRON)
-	for i in 6:
-		var u:=-.854+.173*i
-		var fold:=canvas.darkened(.072 if i in [0,4] else .021)
+	for i in 8:
+		var x:=-.848+.125*i
+		var u:=.026*(i%2)
+		var v:=.026*((i+1)%2)
 		for side:float in [-1.,1.]:
-			var low:=Vector3(u,.538,side*.375)
-			var edge:=Vector3(u,.861,side*.337)
-			var ridge:=Vector3(u,.968,0.)
-			b.quad(low,edge,edge+X*.174,low+X*.174,fold.darkened(.24))
-			b.quad(edge,ridge,ridge+X*.174,edge+X*.174,fold)
-			if i in [1,4]:
-				b.beam(low-Y*.111,edge+Z*.012*side,.041,.021,DULL)
-				b.beam(edge+Z*.012*side,ridge+Y*.011,.042,.022,IRON)
-			if i==3:b.pipe(edge+Y*.02,edge-X*.096-Y*.169,.007,CREAM,5)
-	for z in [-.285,.285]:b.pipe(Vector3(-.822,.409,z),Vector3(-.827,.845,z),.025,EDGE)
-	# Patch lies on the slope of the tarp, clear of its ridge.
-	var patch:=Vector3(-.47,.952,.075)
-	var drop:=Z*.173-Y*.055
-	b.quad(patch,patch+X*.214,patch+X*.214+drop,patch+drop,LAC)
-	b.pipe(Vector3(-.845,.937,0),Vector3(.231,.937,0),.039,DULL)
+			var last:=Vector3(x,.59,.38*side)
+			var next:=last+X*.125
+			for k in 7:
+				var a:=k*PI/12.
+				var point:=Vector3(x,.876+(.368-u)*sin(a),(.38-u)*cos(a)*side)
+				var edge:=Vector3(x+.125,.876+(.368-v)*sin(a),(.38-v)*cos(a)*side)
+				b.quad(last,next,edge,point,LAC if i in [2,3] and k in [3,4] else canvas.darkened(.025*(i%3)+.09*(6-k)/6.))
+				if i%2==0:
+					b.beam(last,point,.031,.033,DULL)
+					if k==0:b.pipe(last,last-Y*.183,.017,IRON)
+				if i==7:b.pipe(next,edge,.019,IRON)
+				if i in [0,7] and k>0:
+					var cap:=X*.125 if i==7 else Vector3.ZERO
+					b.triangle(last+cap,point+cap,Vector3(x,.876,0.)+cap,canvas.darkened(.18))
+				last=point
+				next=edge
 	var flap:=B.new()
 	flap.block(Vector3(0,-.119,0),Vector3(.041,.254,.539),.013,canvas.darkened(.15))
-	paint(flap,"Canvas",body,Vector3(-.866,.753,0))
+	paint(flap,"Canvas",body,Vector3(-.849,.763,0))
 	for z in [-.286,.286]:
 		b.pipe(Vector3(-.861,.834,z),Vector3(-.878,.568,z),.015,DULL,6)
 
@@ -79,10 +80,10 @@ static func dray(b:B,body:Node3D,canvas:Color):
 	# Leave the driver's slit open below the canvas brow.
 	var shroud:=B.new()
 	for side:float in [-1.,1.]:
-		var peak:=Vector3(.15,.984,0.)
-		var shoulder:=Vector3(.155,.884,.376*side)
-		var brow:=Vector3(.722,.866,.368*side)
-		var tip:=Vector3(.704,.893,0.)
+		var peak:=Vector3(.15,1.224,0.)
+		var shoulder:=Vector3(.155,.897,.376*side)
+		var brow:=Vector3(.697,.957,.368*side)
+		var tip:=Vector3(.694,.989,0.)
 		shroud.quad(peak,shoulder,brow,tip,canvas.lightened(.21))
 		shroud.quad(shoulder,brow,brow-Y*.258-X*.094,shoulder-Y*.371,canvas)
 		shroud.beam(shoulder+Z*.008*side,brow+Z*.008*side,.035,.025,DULL)
@@ -139,57 +140,66 @@ static func convoy(key:String,id:int)->Node3D:
 	var body:=Node3D.new()
 	var b:=B.new()
 	var large:=key=="press"
-	var r:=.264 if large else .195
-	var tread:=.46 if large else .346
 	var pigment:Color=[LAC,Color("665a48"),Color("62716b")][id%3]
-	b.block(Vector3(-.031,.293 if not large else .426,0),Vector3(2.29 if large else 1.56,.139,tread*1.64),.033,TAR)
-	var length:=.839 if large else .526
-	for x in [length,-length]:
-		var radius:float=.258 if not large and x<0. else r
-		b.pipe(Vector3(x,radius+.021,-tread),Vector3(x,radius+.021,tread),.06,TAR)
-		for z in [-tread,tread]:tyre(body,x,z,radius,pigment)
 	if large:
-		for z in [-tread,tread]:tyre(body,-.245,z,r,EDGE)
-	if large:
-		# A foundry tractor with the cab above the first roller. The
-		# projecting nose is a blunt horizontal billet, never a bonnet.
-		b.block(Vector3(.794,.625,0),Vector3(.873,.411,.968),.071,Color("936335"))
-		b.block(Vector3(.864,.962,0),Vector3(.639,.326,.906),.049,Color("202526"))
-		b.block(Vector3(.814,1.137,0),Vector3(.91,.097,1.073),.027,DULL)
-		b.block(Vector3(1.239,.627,0),Vector3(.04,.279,.887),.012,IRON)
-		for j in 9:
-			var low:=Vector3(1.264,.514,.069*(j-4))
-			b.beam(low,low+Y*.23,.019,.022,TAR)
-		for side in [-1.,1.]:
-			var lip:Vector3=Vector3(1.248,1.154,.466*side)
-			b.beam(lip,lip-X*.052-Y*.354,.046,.048,BRASS)
-			b.beam(lip,lip-X*.928,.046,.053,BRASS)
-			b.pipe(lip-Y*.513,lip-Y*.513+X*.068,.058,CREAM)
-			b.block(Vector3(.776,.594,.49*side),Vector3(.637,.316,.053),.016,RUST)
-			b.pipe(Vector3(.562,.708,.523*side),Vector3(.765,.708,.523*side),.027,ASH)
-		b.beam(Vector3(1.213,.816,0.),Vector3(1.258,1.147,0),.046,.051,IRON)
+		# Salvaged street roller with the press riding on its bogie.
+		for x:float in [-.876,-.227]:
+			b.pipe(Vector3(x,.285,-.46),Vector3(x,.285,.46),.066,TAR)
+			for z:float in [-.46,.46]:tyre(body,x,z,.264,pigment)
+		var drum:=B.new()
+		drum.pipe(-Z*.46,Z*.46,.302,EDGE,24)
+		for j in 20:
+			var rib:=(Y*.3).rotated(Z,j*TAU/20)
+			drum.beam(rib-Z*.46,rib+Z*.46,.026,.017,ASH if j%5==0 else IRON)
+		var hub:=Vector3(.924,.323,0)
+		for side:float in [-1.,1.]:
+			var face:=Z*.454*side
+			drum.pipe(face,face+Z*.026*side,.287,RUST,24)
+			drum.pipe(face,face+Z*.038*side,.209,TAR,20)
+			for j in 6:drum.beam(face+Z*.041*side,face+Z*.041*side+X.rotated(Z,j*PI/3.)*.19,.039,.024,BRASS)
+			var at:=hub+Z*.53*side
+			b.pipe(at-Z*.064,at+Z*.064,.091,ASH)
+			b.beam(at,at+Vector3(-.59,.211,0),.088,.127,IRON)
+			b.beam(at,at+Vector3(-.223,.409,0),.06,.07,BRASS)
+		paint(drum,"Compactor",body,hub).set_meta("wheel",.302)
+		b.block(Vector3(.651,.724,0),Vector3(.864,.145,1.084),.053,Color("986435"))
+		b.block(Vector3(.621,.876,0),Vector3(.587,.199,.704),.034,BRASS)
+		b.block(Vector3(.61,1.098,0),Vector3(.54,.293,.663),.034,Color("21302e"))
+		b.block(Vector3(.632,1.276,0),Vector3(.733,.086,.81),.021,DULL)
+		for side:float in [-1.,1.]:
+			var lip:=Vector3(.968,1.272,.358*side)
+			b.beam(lip,lip-X*.054-Y*.348,.035,.046,BRASS)
+			b.beam(lip,lip-X*.624,.048,.049,BRASS)
+			b.pipe(lip-Y*.441,lip-Y*.441+X*.065,.052,CREAM)
+			var rail:=Vector3(1.032,.992,.51*side)
+			b.beam(rail,rail-X*.636,.032,.039,ASH)
+			for i in 3:b.pipe(rail-X*.31*i,rail-X*.31*i-Y*.209,.016,IRON)
+		b.beam(Vector3(.914,.927,0.),Vector3(.932,1.257,0.),.039,.043,BRASS)
 	else:
-		# A cut-back wagon with an open driving well. The folds draw
-		# over its low hoops when the blinds shut.
-		b.block(Vector3(.477,.377,0),Vector3(.614,.224,.634),.047,MAIN)
-		b.block(Vector3(.656,.49,0),Vector3(.347,.23,.486),.054,Color("59716b"))
-		for j in 5:
-			b.beam(Vector3(.828,.409+j*.038,-.165),Vector3(.828,.409+j*.038,.165),.023,.019,DARK)
+		var axle:=Vector3(-.449,.283,0)
+		b.pipe(axle-Z*.446,axle+Z*.446,.062,IRON)
+		for side:float in [-1.,1.]:
+			tyre(body,axle.x,.448*side,.262,pigment)
+			var fork:=Vector3(.67,.229,.092*side)
+			b.pipe(fork,fork+Vector3(-.071,.369,0),.031,BRASS)
+			b.beam(Vector3(.109,.367,.226*side),fork+Vector3(-.085,.292,0),.061,.058,MAIN)
+			b.block(Vector3(.413,.255,.14*side),Vector3(.323,.049,.127),.011,IRON)
+		tyre(body,.67,0.,.208,DULL)
+		b.block(Vector3(.279,.335,0),Vector3(.446,.166,.326),.038,MAIN)
+		b.pipe(Vector3(.592,.537,0),Vector3(.717,.537,0),.076,DARK)
+		b.pipe(Vector3(.717,.537,0),Vector3(.729,.537,0),.063,CREAM)
 		var seat:=Vector3(.331,.414,.022)
 		b.pipe(seat,seat+Vector3(.063,.222,0),.079,LAC,9,.11)
 		b.pipe(seat+Vector3(.07,.211,0),seat+Vector3(.102,.349,0),.083,TAR)
 		b.pipe(seat+Vector3(.091,.312,0),seat+Vector3(.098,.391,0),.103,BRASS,12,.063)
 		b.block(seat+Vector3(.172,.289,0),Vector3(.032,.045,.122),.01,ASH)
 		for side:float in [-1.,1.]:
-			var bar:=Vector3(.61,.598,.269*side)
-			b.beam(bar,bar-Y*.184,.046,.038,IRON)
-			b.beam(bar,bar-X*.396-Y*.133,.037,.042,RUST)
-			b.pipe(bar+Vector3(.183,-.092,0),bar+Vector3(.229,-.092,0),.043,CREAM)
+			var bar:=Vector3(.603,.598,.163*side)
+			b.pipe(seat+Vector3(.025,.039,side*.077),Vector3(.47,.277,side*.14),.046,TAR)
 			var elbow:=seat+Vector3(.094,.104,side*.127)
 			b.pipe(seat+Vector3(.043,.203,.083*side),elbow,.039,LAC)
-			b.pipe(elbow,bar-Z*.194*side,.032,EDGE)
-		b.pipe(Vector3(.61,.598,-.27),Vector3(.61,.598,.27),.023,IRON)
-		b.block(Vector3(.859,.312,0),Vector3(.09,.103,.789),.015,EDGE)
+			b.pipe(elbow,bar,.032,EDGE)
+		b.pipe(Vector3(.603,.598,-.194),Vector3(.603,.598,.194),.023,IRON)
 	if key=="dray":dray(b,body,CANVAS if id%2 else Color("997556"))
 	if key=="press":press(b,body)
 	paint(b,"Cab",body,Vector3.ZERO)
