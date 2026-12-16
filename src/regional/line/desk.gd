@@ -32,6 +32,8 @@ func _ready():
 func _process(_delta):pass
 
 func show_map():
+	# Field cards temporarily own input, even while this desk is hidden.
+	set_process_input(true)
 	show()
 	over=""
 	selected_stop(stop)
@@ -41,7 +43,7 @@ func selected_stop(index:int):
 	stop=clampi(index,0,7)
 	challenge=false
 	confirm_reset=false
-	notice=""
+	notice="" if stamps.available(stop) else "Hold %s to open %s."%[Logbook.NAMES[stop-1],Logbook.NAMES[stop]]
 	press=""
 	queue_redraw()
 
@@ -117,7 +119,7 @@ func _open(k:String):
 func issue():
 	if not visible:return
 	if not stamps.available(stop):
-		notice="First hold "+Logbook.NAMES[stamps.first_open()]
+		notice="Hold %s to open %s."%[Logbook.NAMES[stop-1],Logbook.NAMES[stop]]
 		queue_redraw()
 		return
 	hide()

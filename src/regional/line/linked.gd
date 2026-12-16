@@ -23,10 +23,10 @@ class Slip extends "res://src/regional/ledger.gd":
 			if key=="route":
 				if app.modal=="pause":
 					super(key,632,y,325,"B    /    LEAVE FOR THE LINE")
-				else:
-					super(key,474,y,560,"B    /    BACK TO THE LINE",true)
+				elif app.can_retry_wave():super(key,x,y,w,"B    /    BACK TO THE LINE")
+				else:super(key,474,y,560,"B    /    BACK TO THE LINE",true)
 				return
-			if key=="restart" and app.modal in ["won","lost"]:
+			if key=="restart" and app.modal in ["won","lost"] and not app.can_retry_wave():
 				super(key,241,y,215,msg,primary)
 				return
 		super(key,x,y,w,msg,primary)
@@ -36,7 +36,7 @@ class Slip extends "res://src/regional/ledger.gd":
 
 	func label(x,y,s,size,color=PAPER,width=-1,f=font):
 		if app.modal=="pause" and str(s).begins_with("Continue restores"):
-			s="Leaving ends this attempt. Only a completed duty earns a route stamp."
+			s="Leave ends this attempt and clears its wave backup."
 		elif app.modal=="settings":
 			if s=="DRY ROAD TRIAL":s="REGIONAL LINE"
 			elif s=="Add fleet test to the main menu":s="Settings apply to this shift."

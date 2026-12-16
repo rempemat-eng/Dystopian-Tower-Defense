@@ -39,6 +39,7 @@ class Probe extends Node:
 		check(hub!=null and not title.visible,"First launch gives window to line")
 		if not hub:tree.quit(1);return
 		check(hub.current==0 and hub.active.tutor.step=="place","First play opens on the Pass")
+		check(hub.active.surveyor.zoom==1.,"First map opens at Fit")
 		check(hub.active.tutor.short_prompts(),"Fresh campaign shows the concise road lesson")
 		check(hub.active.prefs.music==3 and hub.active.prefs.graphics==0,"Preferences honoured")
 		check(not hub.panel and hub.pending.is_empty(),"First dispatch opens straight on the crossing")
@@ -46,9 +47,18 @@ class Probe extends Node:
 		await tree.process_frame
 		check(hub.panel==null and hub.records.met.size()>=5,"Notes filed")
 		hub.active.tutor.finish()
+		# An arrival note disables the desk until the next map visit.
+		hub._notes(["v:bike"])
+		key(hub.panel,KEY_ESCAPE)
+		await tree.process_frame
 		check(hub.records.taught("deadwater"),"Skip is permanent")
 		hub.active.action("pause")
 		key(hub.active,KEY_B)
+		for i in 4:await tree.process_frame
+		check(hub.desk.is_processing_input(),"Leave restores real route input after a note")
+		key(hub.desk,KEY_2)
+		check("Deadwater Pass" in hub.desk.notice,"Locked stop explains prerequisite")
+		key(hub.desk,KEY_1)
 		for step in 4:await tree.process_frame
 		var map=hub.desk
 		check(map.visible and hub.current==-1,"One exit to the line")

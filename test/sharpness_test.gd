@@ -46,6 +46,7 @@ func run():
 	app.prefs.shadows=true
 	check(app.title_scene.view.msaa_3d==Viewport.MSAA_4X,"Title uses geometry AA")
 	check(app.title_scene.view.size==app.rigs.size,"Title and world share the same pixel dimensions")
+	app.prefs.zoom=165
 	for stop in 4:
 		app.profile.set_lesson_complete(stop,true)
 		app.new_run(false,[stop,1,0])

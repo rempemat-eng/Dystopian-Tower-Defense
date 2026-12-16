@@ -240,7 +240,7 @@ func workshop(t:Dictionary):
 		var w:=285 if t.level==1 else 574
 		var r:=Rect2(x,654,w,61)
 		var heading:String=(path.cap_name if t.level>1 else path.name).to_upper()
-		var detail:String=path.cap_description if t.level>1 else path.description
+		var detail:=refit_benefit(t,side)
 		if t.level<3:
 			_key("alternate" if side else "upgrade",r,IRON if game.scrap>=t.upgrade_cost else BASE)
 			keycap(x+8,662,"E" if side else "Q")
@@ -251,7 +251,9 @@ func workshop(t:Dictionary):
 			_enamel(r,BASE,4)
 			heading="MAX   /   "+heading
 		label(x+36,677,heading,fit_size(heading,heavy,17,w-99),PAPER,-1,heavy)
-		label(x+10,699,detail,fit_size(detail,font,17,w-20),SUB)
+		label(x+10,694,detail,fit_size(detail,font,15,w-20),PAPER)
+		var delta:=refit_delta(t,side)
+		label(x+10,710,delta,fit_size(delta,font,15,w-20),GAIN if t.level<3 else SUB)
 	_key("sell",Rect2(836,654,90,27),RUST)
 	var price:="DEL  SELL +%d"%t.refund
 	label(836,673,price,fit_size(price,heavy,15,84),CHALK,90,heavy)

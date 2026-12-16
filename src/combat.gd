@@ -242,6 +242,9 @@ func _target(t:Dictionary,exclude:=-1,filter:="")->Dictionary:
 				if not _markable(e):continue
 		if not _valid(t,e):continue
 		if pending and Aim.remaining(self,e)<=0:continue
+		# A charging toll cab takes precedence for smart direct fire.
+		# Keep real reach, sight, dead zones and player overrides intact.
+		if smart and e.get("presented",false) and e.warning>0 and t.type in ["repeater","mortar","sight","rack"]:return e
 		var candidate:=Aim.score(self,t,e) if smart else float(int(airborne(e)) if filter=="second" else _specialty(t,e))
 		if smart and t.has("practice") and t.practice.has("prefer") and Practice.matches(e,t.practice.prefer):candidate+=2e7
 		if candidate>rank or (candidate==rank and (Aim.breaks_tie(e,best) if smart else _outranks(priority,e,best))):
@@ -249,6 +252,14 @@ func _target(t:Dictionary,exclude:=-1,filter:="")->Dictionary:
 			rank=candidate
 	return best
 
+static func ratchet_burst(branch:int,practice:Dictionary)->int:
+	return (14 if branch==0 else 7)+practice.get("burst",0)
+
+static func swap_delay(branch:int,air:bool,practice:Dictionary)->float:
+	return (.035 if air and branch==1 else .11)*practice.get("change",1.)+practice.get("pause",0.)
+
+const REPEAT_RELOAD:=.83
+const SUSTAINED_RELOAD:=.88
 func _shoot(t:Dictionary)->void:
 	if t.type=="comb":return
 	if t.type in ["nest","blade"]:
@@ -339,7 +350,7 @@ func _ratchet(t:Dictionary,target:Dictionary)->void:
 	var carry:bool=handoff and t.level==3 and t.branch==0 and target.jammed and t.has("last_cab") and _in_range(t.last_cab,target,3.)
 	var m:Dictionary=t.get("practice",Practice.STOCK)
 	if handoff and not carry:
-		t.cooldown+=(.035 if air and t.branch==1 else .11)*m.get("change",1.)+m.get("pause",0.)
+		t.cooldown+=swap_delay(t.branch,air,m)
 		t.focus=0
 	if air and t.branch!=1:t.cooldown+=.065
 	t.lock=target.id
@@ -349,12 +360,12 @@ func _ratchet(t:Dictionary,target:Dictionary)->void:
 		t.last_cab={"x":target.x,"z":target.z}
 	else:
 		t.erase("last_cab")
-	if t.branch==0 and t.focus>=3:t.cooldown*=.88
+	if t.branch==0 and t.focus>=3:t.cooldown*=SUSTAINED_RELOAD
 	var power:int=t.damage
 	if m.has("opening"):
 		if t.focus==1:power=roundi(power*m.opening)
 		elif t.focus>=3:power=roundi(power*m.steady)
-	if t.focus>=(14 if t.branch==0 else 7)+m.get("burst",0):
+	if t.focus>=ratchet_burst(t.branch,m):
 		t.cooldown+=.28
 		t.focus=0
 	_hit(t,target,power)
@@ -461,7 +472,7 @@ func _blast(t:Dictionary,e:Dictionary):
 	var radius:=blast_radius(t,e)
 	if radius<t.radius or (t.has("practice") and t.practice.has("open") and not map.line_clear(_point(t),_point(e))):t.cooldown+=.32
 	if t.branch==0 and t.get("idle",0.)<.5 and t.has("plot") and _in_range(t.plot,e,1.):
-		t.cooldown*=.83
+		t.cooldown*=REPEAT_RELOAD
 	var lead:=Aim.point(self,e,LOB_TIME) if t.get("priority","smart")=="smart" and not e.burrowed else _point(e)
 	var delta:=lead-_point(t)
 	if delta.length()>t.range:lead=_point(t)+delta.limit_length(t.range)

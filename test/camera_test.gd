@@ -128,7 +128,7 @@ func run():
 	app._process(0)
 	await process_frame
 	var lens:Surveyor=app.surveyor
-	check(lens.zoom==Surveyor.PLAY_ZOOM,"Begin at working distance")
+	check(lens.zoom==1.,"First visit opens at Fit")
 	_pick_check()
 	key(KEY_HOME)
 	settle()
@@ -276,10 +276,12 @@ func run():
 	check(app.rigs.plate==null and is_equal_approx(app.rigs.stage_camera.size,1280./Map.pixels().x),"Changing presets while paused and zoomed cannot restore a stale stage")
 	app.action("resume")
 	app.navigation.calls.append({"rect":Rect2(400,300,55,24)})
+	app.prefs.zoom=165
 	app.new_run()
 	check(app.navigation.calls.is_empty(),"New runs cannot inherit a previous edge target even before redraw")
 	check(Map.magnification==Surveyor.PLAY_ZOOM and Map.translation==app.rigs.play_offset,"New runs reset to the local play view")
 	for stop in Map.MAPS.size():
+		app.prefs.zoom=165
 		app.new_run(false,[stop,1,0])
 		app.tutor.finish()
 		app.prefs.scale=[90,100,115,100][stop]

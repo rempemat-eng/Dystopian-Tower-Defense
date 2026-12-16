@@ -98,7 +98,7 @@ func run():
 		var controls:Dictionary=host.overlay.controls
 		for id in controls:
 			if id!="training":check(not controls[id].intersects(controls.training),"Training clear of "+id)
-		check("benchmark" in controls and "continue" in controls and "trial" in controls,"All title actions")
+		check("benchmark" not in controls and "continue" in controls and "trial" in controls,"All title actions")
 	var baseline:=snapshot()
 	if not await enter():quit(1);return
 	await draw("01-Goal")

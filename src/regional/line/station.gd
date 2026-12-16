@@ -51,7 +51,13 @@ func add_child_after_load():
 	desk.show_map()
 	get_window().title="Dustline    /    Main 06"
 
-	if direct and not records.results:desk.issue()
+	if direct and host and host.prefs.get("line_stop",0)>0:
+		var previous:int=host.prefs.line_stop-1
+		if records.available(previous):
+			desk.selected_stop(previous)
+			desk.mode=host.prefs.line_mode
+			desk.issue()
+	elif direct and not records.results:desk.issue()
 
 func _page(page:String):
 	if panel or current!=-1 or starting:return
@@ -135,6 +141,10 @@ func begin():
 func _dispatch():
 	var line:=get_tree()
 	var difficulty:=desk.mode
+	if host:
+		host.prefs.line_stop=current+1
+		host.prefs.line_mode=difficulty
+		host.profile.save()
 	desk.challenge=desk.challenge and records.cleared(current)
 	var base:int=Book.BASE[current]
 	if base>=0:
@@ -184,6 +194,8 @@ func _dispatch():
 
 func report(g):
 	if current<0 or g.get_instance_id()==receipt:return
+	# A failed attempt can be retried on the same live game.
+	if g.phase!="won":return
 	receipt=g.get_instance_id()
 	desk.mode=g.mode
 	var first:=not records.cleared(current)
@@ -209,6 +221,7 @@ func _release():
 		line.root.size_changed.disconnect(line._size)
 		line.line_issue=Callable()
 		if host:
+			host.prefs.zoom=roundi(line.lens.zoom*100.)
 			host.prefs.fullscreen=line.prefs.get("fullscreen",host.prefs.fullscreen)
 			host.prefs.tilt=line.tilt
 			host.prefs.graphics=line.preset
@@ -219,6 +232,7 @@ func _release():
 		mounted.clear()
 	else:
 		fade_hud=active.prefs.fade_hud
+		if not active.tutor.practicing():active.prefs.zoom=roundi(active.surveyor.zoom*100.)
 		if host:host.prefs.merge(active.prefs,true)
 		active.set_process_input(false)
 		active.queue_free()

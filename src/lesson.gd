@@ -305,7 +305,7 @@ func _refit():
 	app.game=copy
 	app.cancel()
 	app.effects.clear()
-	app._play_view()
+	app._play_view(165)
 	_aim_ground=copy.map.start_site
 	app.overlay.snap_counters()
 	step="inspect"

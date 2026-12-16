@@ -82,6 +82,9 @@ static func apply(g):
 		g.waves[8].scale*=.963
 		g.waves[9].gap+=.25
 		g.convoy.X.hp=roundi(g.convoy.X.hp*.86)
+		g.convoy.X.damage=8
+		# Brake in the player's first kill zone, not beyond the last bend.
+		g.convoy.X.toll_line=g.map.distances[preload("res://src/maps/deadwater.gd").CROSSING.x]-.6
 	elif g.stop==1:
 		# Keep both grades live but separate the final flight from the
 		# ground rush. The first airborne pair still teaches air cover.

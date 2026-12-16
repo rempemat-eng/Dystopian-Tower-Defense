@@ -63,13 +63,20 @@ func run():
 		title.prefs.scale=size
 		for i in 3:await process_frame
 		var controls:=title.overlay.controls
-		check(controls.has("benchmark") and controls.has("continue") and controls.has("trial"),"Benchmark with both optional rows")
+		check(not controls.has("benchmark") and controls.has("continue") and controls.has("trial"),"Keep the title clear")
+		title.action("settings")
+		for i in 3:await process_frame
+		controls=title.overlay.controls
+		check(controls.has("benchmark"),"Run benchmark from title settings")
 		if not controls.has("benchmark"):
 			quit(1)
 			return
 		for id in controls:
 			if id!="benchmark":check(not controls.benchmark.intersects(controls[id]),"No overlap with "+str(id))
 		check(Rect2(0,0,1280,720).encloses(controls.benchmark),"Within the title at every scale")
+		if size!=100:
+			title.action("resume")
+			for i in 3:await process_frame
 	var down:=InputEventMouseButton.new()
 	down.pressed=true
 	down.button_index=MOUSE_BUTTON_LEFT

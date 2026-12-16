@@ -15,6 +15,7 @@ var has_save:bool:
 var save_wave:int:
 	get: return int(profile.checkpoint.wave) if has_save else 0
 var return_to:=""
+var dispatch_save:=preload("res://src/wave_start.gd").new()
 var tutor:=preload("res://src/lesson.gd").new()
 var diagnostics:=preload("res://src/diagnostics.gd").new()
 var lesson:String:
@@ -252,9 +253,13 @@ func _overview():
 	surveyor.reset()
 	rigs.set_view(1.,Vector2.ZERO)
 
-func _play_view():
+func _play_view(force_percent:=0):
 	navigation.reset()
-	surveyor.play_view(game.stop,true)
+	surveyor.reset()
+	var zoom:=clampf((force_percent if force_percent else prefs.get("zoom",100))/100.,1.,3.)
+	if zoom>1.:
+		surveyor.goto(Map.MAPS[game.stop].PLAY_FOCUS,zoom)
+		for i in 14:surveyor.advance(.15)
 	rigs.play_offset=surveyor.offset
 	rigs.set_view(surveyor.zoom,surveyor.offset)
 	overlay.queue_redraw()
@@ -264,6 +269,7 @@ func _exit_tree():
 	Map.pitch=Map.PITCH
 
 func show_title():
+	dispatch_save.forget()
 	_overview()
 	tutor.close()
 	sound.reset_traffic()
@@ -286,6 +292,7 @@ func new_run(resume:=false,setup:=[0,1,0],field_trial:=false):
 		if not profile.can_reserve(setup[0],setup[6]) or (setup[6]!="water" and (setup[3] or setup[5])):
 			sound.play("error")
 			return
+	dispatch_save.forget()
 	_overview()
 	tutor.close()
 	sound.reset_traffic()
@@ -426,6 +433,7 @@ func _process(delta):
 			rigs.scenery.hoist(at,phase)
 		_camera(delta)
 		if not tutor.practicing() and surveyor.advance(delta):
+			prefs.zoom=roundi(100.*surveyor.target_zoom)
 			rigs.set_view(surveyor.zoom,surveyor.offset)
 			overlay.queue_redraw()
 	else:
@@ -662,6 +670,35 @@ func _route_control(key:String) -> bool:
 	sound.play("select")
 	return true
 
+func last_stop_name()->String:
+	return preload("res://src/regional/line/book.gd").NAMES[prefs.line_stop-1]
+
+func can_retry_wave()->bool:
+	return modal in ["pause","lost"] and not tutor.practicing() and dispatch_save.ready(game)
+
+func retry_wave():
+	if not can_retry_wave() or not dispatch_save.restore(game):return
+	tutor.close()
+	cancel()
+	dragging=false
+	profile._finished=null
+	modal=""
+	return_to=""
+	clock=dispatch_save.clock
+	wave_intro=0.
+	wave_clear=0.
+	kick_age=1.
+	speed=1
+	effects.clear()
+	sound.reset_traffic()
+	rigs._session=-1
+	rigs.sync(game,clock)
+	overlay._run_id=-1
+	overlay.snap_counters()
+	overlay.queue_redraw()
+	checkpoint()
+	note("Wave %d restored    /    Adjust crews before starting"%game.wave,"select")
+
 func action(key:String):
 	if ending:
 		if key=="route":close_ending()
@@ -676,6 +713,9 @@ func action(key:String):
 		overlay.queue_redraw()
 		sound.play("select")
 		return
+	if key=="retry_wave":
+		retry_wave()
+		return
 	if key=="catalog" or (key=="help" and modal in ["menu","pause"]):
 		show_guide()
 		return
@@ -683,7 +723,8 @@ func action(key:String):
 		if process_mode!=Node.PROCESS_MODE_DISABLED:
 			load("res://src/rehearsal.gd").new().open(self)
 		return
-	if modal=="menu" and key=="benchmark":
+	if key=="benchmark" and title_scene and (modal=="menu" or (modal=="settings" and return_to=="menu")):
+		modal="menu"
 		if process_mode!=Node.PROCESS_MODE_DISABLED:
 			load("res://src/benchmark.gd").new().open(self)
 		return
@@ -765,7 +806,9 @@ func action(key:String):
 				aiming=start
 				sound.play("select")
 		"launch":
-			if game.phase=="build": checkpoint()
+			if game.phase=="build":
+				checkpoint()
+				dispatch_save.take(game,clock)
 			if game.start_wave():
 				if not DryTicket.active(game):tutor.launched()
 				if tutor.practicing():_overview()
@@ -780,6 +823,11 @@ func action(key:String):
 			elif game.phase!="wave": note("Open the Spillway during a wave","error")
 			elif game.water<=game.spill_cost(): note("Keep the last "+Reserve.unit(game.reserve_id)+" in the depot","error")
 			elif not game.charged: note("The Spillway refills next wave","error")
+			elif game.charging_ram():
+				var cab:=game.charging_ram()
+				cancel()
+				if game.use_spill(Vector2(cab.x,cab.z)):note("Ram stopped","spill")
+				else:note("Wait for the ram to enter the road","error")
 			else:
 				cancel()
 				spilling = true
@@ -977,7 +1025,7 @@ func _input(event):
 			KEY_P: action("resume" if modal!="" else "pause")
 			KEY_L: action("catalog")
 			KEY_H: action("resume" if modal=="help" else "help")
-			KEY_SPACE, KEY_ENTER: action(("continue" if has_save else ("begin_line" if profile.first_launch() else "regional")) if modal=="menu" else ("depart" if modal=="route" else "launch"))
+			KEY_SPACE, KEY_ENTER: action(("resume_line" if prefs.get("line_stop",0) else "continue" if has_save else "begin_line" if profile.first_launch() else "regional") if modal=="menu" else ("depart" if modal=="route" else "launch"))
 			KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6:
 				var index:=int(event.keycode-KEY_1)
 				if index<game.tower_types().size():action(game.tower_types()[index])

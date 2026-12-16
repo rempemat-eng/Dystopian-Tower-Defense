@@ -21,6 +21,7 @@ const SCALES := [90, 100, 115]
 const DEFAULTS := {
 	"music": 65, "effects": 85, "scale": 100, "fullscreen": false,
 	"colorblind": false, "shadows": true, "muted": false,
+	"zoom":100,"line_stop":0,"line_mode":1,
 	"graphics": 2, "auto_graphics": true, "tilt": 0, "dry_road": false, "fade_hud": false
 }
 const RECORD_LIMITS := {"stars": 3, "wins": 999999, "best_water": 20}
@@ -423,7 +424,11 @@ func reload() -> bool:
 			if prefs[key] is bool:
 				if value is bool:
 					prefs[key] = value
-			elif key in ["graphics", "tilt"]:
+			elif key=="zoom":
+				if _whole(value,100,300):prefs.zoom=int(value)
+			elif key=="line_stop":
+				if _whole(value,0,8):prefs.line_stop=int(value)
+			elif key in ["graphics", "tilt","line_mode"]:
 				# Missing tilt on an older profile keeps the standard view.
 				if _whole(value, 0, 2):prefs[key]=int(value)
 			elif key == "scale":

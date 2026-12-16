@@ -151,6 +151,7 @@ var tilt:=0
 var last_cue:=0.
 var rigs:=Stage.new()
 var board:=Board.new()
+var dispatch_save:=preload("res://src/wave_start.gd").new()
 var lens:=preload("res://src/surveyor.gd").new()
 var difficulty:=1
 var challenge:=false
@@ -214,6 +215,7 @@ func _size():
 		rigs.set_quality(preset)
 
 func _reset():
+	dispatch_save.forget()
 	fittings.reset()
 	relief_fittings.reset()
 	g=make_game()
@@ -239,7 +241,7 @@ func _reset():
 	slips.clear()
 	lens.tilt(tilt,true)
 	lens.reset()
-	goto(Vector2.ZERO,1.)
+	goto(Vector2.ZERO,clampf(prefs.get("zoom",100)/100.,1.,3.))
 	tick(0.)
 
 func goto(site:Vector2,zoom:float):
@@ -408,6 +410,21 @@ func key(code:int):
 		curtain.material.set_shader_parameter("detail",preset)
 		return
 	if code==KEY_X:pace=3-pace
+	if code==KEY_Y and (hold or g.phase=="lost") and dispatch_save.restore(g):
+		hold=false
+		_cancel()
+		slips.clear()
+		signals.reset()
+		announcement=0.
+		elapsed=dispatch_save.clock
+		pace=1
+		board._run_id=-1
+		board.snap_counters()
+		audio.reset_traffic()
+		rigs._session=-1
+		show_step(0.)
+		say("Wave %d restored. Adjust crews before starting."%g.wave)
+		return
 	if code==KEY_ENTER and (g.phase in ["lost","won"] or hold):
 		_reset()
 		return
@@ -453,6 +470,7 @@ func key(code:int):
 		sound("select")
 	match code:
 		KEY_SPACE:
+			if g.phase=="build":dispatch_save.take(g,elapsed)
 			if g.start_wave():
 				announcement=1.55
 				gross=earned()
@@ -760,6 +778,9 @@ func panel():
 		label(353,373,"%d %s left    /    %d scrap recovered"%[g.water,unit(),g.ledger.salvage],21,Paper)
 		if result.best:label(353,405,"Best crew    /    "+g.tower_spec(result.best.type).name,20,Paper)
 		button(Rect2(353,445,280,46),KEY_H,"H   Local orders",Jade)
-	button(Rect2(646,445,276,46),KEY_ENTER,"Enter   Restart shift",Ochre)
+	if dispatch_save.ready(g):
+		button(Rect2(646,445,276,46),KEY_Y,"Y   Retry from this wave",Ochre)
+		button(Rect2(353,497,569,30),KEY_ENTER,"Enter   Restart shift",Paper)
+	else:button(Rect2(646,445,276,46),KEY_ENTER,"Enter   Restart shift",Ochre)
 	if line_home.is_valid():
 		button(Rect2(470,546,340,42),KEY_B,"B   Leave shift for the regional line" if hold else "B   Back to the line",Jade)

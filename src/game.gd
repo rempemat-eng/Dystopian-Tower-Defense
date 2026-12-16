@@ -369,6 +369,11 @@ func spill_cost() -> int:
 	if free_spill:return 0
 	return 2 if fitting==3 else 1
 
+func charging_ram()->Dictionary:
+	for e in enemies:
+		if e.has("toll_line") and (e.warning>0 or e.rush>0):return e
+	return {}
+
 func use_spill(point: Vector2) -> bool:
 	var cost:=spill_cost()
 	if phase != "wave" or water <= cost or not charged or not map.spill_site(point):
@@ -757,6 +762,16 @@ func _boss(e: Dictionary) -> void:
 		e.warning = WARNING_SECONDS
 		_signal("warning", e)
 		return
+	# Drought already has a compulsory first charge. Do not start another
+	# if the player has just spent their one release to cancel it.
+	if mode!=2 and e.has("toll_line") and not e.get("presented",false) and e.distance>=e.toll_line:
+		e.presented=true
+		if not _wet(e):
+			e.rush=0.
+			e.rest=0.
+			e.warning=3.5
+			_signal("warning",e)
+			return
 	if e.rest > 0:
 		e.rest = maxf(0.0,e.rest-TICK)
 	elif e.warning > 0:
@@ -813,6 +828,7 @@ func _drive(e: Dictionary) -> float:
 		e.tow = e.hook
 		e.hook = -1
 		_signal("tow",e,load.value)
+	if e.get("presented",false) and e.warning>0. and e.distance<e.toll_line+1.:return 0.
 	if e.rush > 0: return 5.8
 	# Control effects have a finite budget per chassis. Queue spacing remains
 	# physical, but an exhausted front vehicle cannot be slowed again.

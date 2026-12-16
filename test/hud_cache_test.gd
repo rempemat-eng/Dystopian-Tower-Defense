@@ -64,12 +64,13 @@ func run():
 			var enabled:bool=app.prefs.auto_graphics
 			app.click(ui.controls.auto_graphics.get_center())
 			check(app.quality.automatic!=enabled and app.prefs.auto_graphics!=enabled,"Auto switch updates preference and runtime")
-			app.action("resume")
 			await refresh()
-			check(app.modal=="pause" and ui.controls.has("shadows")== (tier==2),"Manual shadows only available on High")
+			check(app.modal=="settings" and ui.controls.has("shadows")== (tier==2),"Manual shadows only available on High")
 			var old:bool=app.prefs.shadows
 			app.action("shadows")
 			check((app.prefs.shadows!=old)== (tier==2) and app.rigs.sun.shadow_enabled== (tier==2 and not old),"Shadow hot path respects the preset")
+			app.action("resume")
+			await refresh()
 		var key:=InputEventKey.new()
 		key.keycode=KEY_K
 		key.pressed=true

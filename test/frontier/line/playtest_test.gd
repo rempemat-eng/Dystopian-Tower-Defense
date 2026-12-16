@@ -1,0 +1,94 @@
+extends SceneTree
+## Replay a dispatch twice. A refund, a spill or a lost final wave must not
+## copy anything into the next attempt or destroy a previous receipt.
+const Matrix=preload("res://test/frontier/line/west_matrix.gd")
+const Issue=preload("res://src/regional/line/commission.gd")
+const Stage=preload("res://src/regional/line/linked.gd")
+const Save=preload("res://src/wave_start.gd")
+const Extra:=[preload("res://src/regional/canal/definition.gd"),
+	preload("res://src/regional/mill/register.gd"),preload("res://src/regional/dock/definition.gd"),
+	preload("res://src/regional/thaw/register.gd")]
+var failed:=0
+var checks:=0
+
+func check(ok:bool,why:String):
+	checks+=1
+	if not ok:
+		failed+=1
+		push_error(why)
+
+func _initialize():
+	call_deferred("exercise")
+
+func exercise():
+	var records:=Matrix.Book.new(false)
+	for index in 8:
+		var g:Matrix.Game=Matrix.Game.new(index,1) if index<4 else Extra[index-4].make(1)
+		var name:String=g.map.title
+		check(Issue.issue(g,records,index),name+" issue")
+		var save:=Save.new()
+		var cash:=g.scrap
+		var stock:=g.water
+		var towers:=g.towers.size()
+		for fail in [false,true]:
+			save.take(g,154.)
+			check(g.start_wave() and save.ready(g),name+" start")
+			g.step(.5)
+			g._place(g.map.start_site,"repeater")
+			g.ledger.sales+=20
+			g.scrap+=20
+			g.charged=false
+			g.water=0
+			if fail:g.phase="lost"
+			check(save.restore(g) and not save.restore(g),name+" restore exactly once")
+			check(g.water==stock and g.scrap==cash and g.ledger.sales==0 and g.charged,name+" no double credit")
+			check(g.phase=="build" and g.towers.size()==towers and not g.enemies and not g.pending and not g.events,name+" no stale actors")
+			check(g.wave==1 and save.clock==154.,name+" same time")
+		save.take(g,0.)
+		g.phase="won"
+		check(not save.restore(g),name+" wins stay final")
+		records.results[Matrix.Book.IDS[index]]={"Standard":Vector2i(1,1)}
+	var app:=Stage.new()
+	app.commission=func(g,short):Issue.issue(g,Matrix.Book.new(false),0,short)
+	root.add_child(app)
+	app.set_process(false)
+	app.sound.mute(true)
+	app.profile.set_lesson_complete(0)
+	app.new_run()
+	var g:=app.game
+	var hud:=app.overlay
+	hud.game=g
+	g._place(g.map.start_site,"repeater")
+	var post:Dictionary=g.towers.back()
+	check("7 to 14" in hud.refit_benefit(post,0) and "35 ms" in hud.refit_benefit(post,1),"Different Ratchet refits")
+	check("+" in hud.refit_delta(post,0),"Signed gains against current post")
+	g._place(g.map.start_site,"mortar")
+	post=g.towers.back()
+	check("17%" in hud.refit_benefit(post,0) and "Augers" in hud.refit_benefit(post,1),"Different Stovepipe refits")
+	g.wave=10
+	var stock:=g.water
+	for lost in [false,true]:
+		app.action("launch")
+		var cab:=g._make_enemy(g.convoy.X,1200)
+		check(cab.damage==8,"Max depot take")
+		cab.distance=cab.toll_line
+		g._position(cab)
+		g._boss(cab)
+		check(g.charging_ram()==cab and cab.warning>=3. and g._drive(cab)==0.,"Brake in front of crews")
+		post=g.towers.back()
+		post.x=cab.x-3.
+		post.z=cab.z
+		check(g._target(post)==cab,"Smart direct fire can engage a halted cab")
+		app.action("spill")
+		check(not g.charging_ram() and not g.charged and g.water==stock-1 and not app.spilling,"Spill key directly arrests the charge")
+		if lost:
+			g.phase="lost"
+			g.water=0
+			app.modal="lost"
+		else:app.action("pause")
+		check(app.can_retry_wave(),"Retry offered")
+		app.action("retry_wave")
+		check(app.modal=="" and g.wave==10 and g.phase=="build" and g.water==stock and g.charged and not g.enemies,"Reopen wave ten preparation")
+	app.free()
+	print("Playtest: %d checks, %d failed"%[checks,failed])
+	quit(int(failed>0))

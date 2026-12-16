@@ -455,6 +455,13 @@ func _dust(e: Dictionary, time: float) -> void:
 	_brakes(e,time)
 	var swimming: bool = e.get("afloat",false)
 	var dirt: bool = e.burrowed
+	if dirt and e.get("inspected",false):
+		# A listening crew flags the actual underground position. Do not
+		# suggest the cab can be hit until it surfaces.
+		var post:=p-Vector2(0,17)
+		draw_line(p,post,INK,3.)
+		draw_line(p,post,GOLD,1.)
+		draw_colored_polygon(PackedVector2Array([post,post+Vector2(10,3),post+Vector2(0,6)]),GOLD)
 	if tier == 0 and not dirt and not e.jammed and not swimming: return
 	var travel := Vector2.from_angle(e.angle)
 	var across := travel.orthogonal()*Map.plane()
@@ -888,6 +895,11 @@ func _wreck(w: Dictionary, driver: Dictionary, time: float, contrast: bool, poin
 			draw_line(nut+Vector2(-4,4),nut+Vector2(4,-4),INK,3.,true)
 			draw_line(nut+Vector2(-4,4),nut+Vector2(4,-4),EMBER,1.3,true)
 	var text:=str(w.value)
+	if hover and not repair and driver.is_empty():
+		var limit:=Game.scorched_price(Game.WRECK_CAP) if w.get("scorched",false) else Game.WRECK_CAP
+		var tip:="TAKE %d  /  MAX %d"%[w.value,limit]
+		draw_string_outline(FONT,c-Vector2(59,12),tip,HORIZONTAL_ALIGNMENT_CENTER,118,15,3,KEYLINE)
+		draw_string(FONT,c-Vector2(59,12),tip,HORIZONTAL_ALIGNMENT_CENTER,118,15,LIGHT)
 	var weight:=17 if hover or contrast else 15
 	draw_string_outline(FONT,c+Vector2(-4,5),text,HORIZONTAL_ALIGNMENT_CENTER,20,weight,3,KEYLINE)
 	draw_string(FONT,c+Vector2(-4,5),text,HORIZONTAL_ALIGNMENT_CENTER,20,weight,LIGHT if hover else tint)

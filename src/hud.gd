@@ -137,6 +137,8 @@ func refresh():
 		var cab:=collector()
 		r.observe(roundi(100.*ram_fill(cab)))
 		r.observe(cab.get("rush",0.)>0.)
+		r.observe(cab.get("hp",0))
+		r.observe(cab.get("rest",0.)>0.)
 	if game.fan:r.observe(app.wind.hit(app.cursor))
 	# Ground targets, moving wrecks and held reels have live context text.
 	var live:bool=app.spilling or app.lifting or app.aiming or app.chosen!="" or (not game.wrecks.is_empty() and app.on_board(app.cursor) and not app.wreck_at(app.cursor).is_empty())
@@ -376,20 +378,22 @@ func title():
 		_enamel(Rect2(x,14,36,16),IRON,2)
 		for a in [6,30]:box(x+a,14,1,15,INK)
 	_wordmark()
-	var actions:=["regional","play","help","training","settings","benchmark","quit"]
-	var titles:=["REGIONAL LINE","QUICK PLAY","FIELD GUIDE","TRAINING","SETTINGS","BENCHMARK   /   3 MIN","QUIT"]
+	var actions:=["regional","play","training","help","settings","quit"]
+	var titles:=["CAMPAIGN","QUICK PLAY","TRAINING","FIELD GUIDE","SETTINGS","QUIT"]
 	if app.prefs.dry_road:
 		actions.insert(2,"trial")
 		titles.insert(2,"THE DRY ROAD")
+	var last:int=app.prefs.get("line_stop",0)
 	if app.has_save:
 		actions.insert(0,"continue")
-		titles.insert(0,"CONTINUE")
-	elif app.profile.first_launch():
-		actions[0]="begin_line"
-		actions[1]="regional"
-		titles[0]="BEGIN AT DEADWATER"
-		titles[1]="REGIONAL LINE"
-	var stop:int=app.profile.checkpoint.get("stop",0) if app.has_save else app.profile.stop
+		titles.insert(0,"CLASSIC SAVE" if last else "CONTINUE")
+	if last:
+		actions.push_front("resume_line")
+		titles.push_front("CONTINUE")
+	elif not app.has_save and app.profile.first_launch():
+		actions.push_front("begin_line")
+		titles.push_front("BEGIN AT DEADWATER")
+	var stop:int=last-1 if last else (app.profile.checkpoint.get("stop",0) if app.has_save else app.profile.stop)
 	label(47,271,"D E P O T",13,SUB)
 	box(110,266,184,1,RULE)
 	label(312,272,"%02d"%(stop+1),18,AQUA,34,heavy)
@@ -399,7 +403,10 @@ func title():
 	_sign(Vector2(70+(4 if hot else 0),319),"arrow",DARK)
 	label(97,320,titles[0],25,DARK,-1,heavy)
 	label(98,338,"S P A C E     /     E N T E R",12,MARGIN)
-	if app.has_save:
+	if last:
+		var last_name:String=app.last_stop_name()
+		label(212,321,last_name,fit_size(last_name,font,16,123),DARK,123)
+	elif app.has_save:
 		var tag:=continue_label()
 		label(222,321,tag,fit_size(tag,font,16,110),DARK,110)
 	var step:=210./(actions.size()-1)
@@ -752,9 +759,11 @@ func lesson_tip()->String:
 			if game.phase=="build":
 				match game.wave:
 					3:return "Select a crew and choose one of its two upgrades."
-					4:return "Cover both roads to catch bikes that skip the queue."
-					5:return "Press B during a wave to slow a group for one water." if game.spill_cost()==1 else ""
-			elif game.wave==2 and game.wrecks:return "Click a wreck for scrap before the Picker takes it."
+					4:return "Press B during the wave, then click the road to slow traffic."
+					5:return "Each light vehicle adds scrap to a wreck, up to 42."
+					8:return "When the ram charges in wave 10, press B to stop it."
+			elif game.wave==2 and game.wrecks:return "Click for scrap now or risk a Picker stealing a bigger haul."
+			elif game.wave==4 and game.charged and game.water>game.spill_cost():return "B   /   Spillway slows traffic for %d water."%game.spill_cost()
 		"limekiln":
 			if game.phase=="build":
 				match game.wave:
@@ -792,11 +801,31 @@ func _dispatch():
 	var meter:=-1.
 	if boss:
 		var action:="RAM READY"
-		if boss.warning>0:action="RAM CHARGING"
+		if boss.warning>0:action="RAM IN %.1f s"%(.1*ceili(boss.warning*10.))
 		elif boss.rush>0:action="RAMMING"
 		elif boss.rest>0:action="RAM RESETTING"
 		else:action="TOLL COLLECTOR"
 		text="%s   /   −%d WATER AT DEPOT"%[action,boss.damage]
+		if boss.has("toll_line"):
+			var urgent:bool=boss.warning>0 or boss.rush>0
+			var counter:="B   STOP RAM" if can_spill() else ("SPILLWAY SPENT" if not game.charged else "LAST WATER")
+			var x0:=553.
+			var y0:=50.*ui_zoom()
+			var height:=76 if urgent else 56
+			_space()
+			slab(Rect2(x0,y0,362,height),WELL,5)
+			box(x0,y0,4,height,ORANGE if urgent else GOLD)
+			label(x0+12,y0+25,action,22 if urgent else 18,ORANGE if urgent else PAPER,-1,heavy)
+			if urgent:label(x0+167,y0+25,counter,20,GOLD,183,heavy)
+			else:label(x0+170,y0+24,"−%d WATER AT DEPOT"%boss.damage,16,GOLD,180)
+			if urgent:
+				for i in 24:box(x0+12+14*i,y0+33,13,7,ORANGE if i<24*ram_fill(boss) else EDGE)
+			var foot:=y0+height-18
+			var health:float=clampf(float(boss.hp)/boss.max_hp,0.,1.)
+			box(x0+12,foot-4,176,7,EDGE)
+			box(x0+12,foot-4,176*health,7,AQUA)
+			label(x0+196,foot+5,"%d / %d HP"%[boss.hp,boss.max_hp],16,IVORY,157,heavy)
+			return
 		tint=ORANGE if boss.warning>0 or boss.rush>0 else GOLD
 		meter=ram_fill(boss)
 	elif not app.chosen and app.selected<0 and not app.spilling and not app.lifting and not app.aiming:
@@ -1308,6 +1337,7 @@ func spill_status() -> String:
 	if game.water<=game.spill_cost(): return "LAST "+_stock()
 	if game.phase!="wave": return "IN WAVE"
 	if not game.charged: return "SPENT"
+	if game.charging_ram():return "STOP RAM"
 	return "AIM AT ROAD" if app.spilling else ("FREE" if game.free_spill else "%d "%game.spill_cost()+_stock())
 
 func priority_hint(t:Dictionary) -> String:
@@ -1346,6 +1376,8 @@ func _claim_hint(wreck:Dictionary) -> String:
 			if d<gap:
 				gap=d
 				nearby=e
+		if nearby and not reel and not wreck.get("scorched",false):
+			return "Take %d now or risk up to %d    /    %s approaching"%[wreck.value,Game.WRECK_CAP,vehicle_name(nearby)]
 		if nearby:
 			return reel+"%s %.1f m behind    /    Click for %d scrap"%[vehicle_name(nearby),maxf(.1,gap),wreck.value]
 	if reel:return reel+"Click to take %d scrap now"%wreck.value
@@ -1403,6 +1435,35 @@ func refit_note(t:Dictionary,branch:int)->String:
 		return "Pull light traffic back. Picker hooks in range take +1.5 s."
 	return path.cap_description if t.level>1 else path.description
 
+const GAIN:=Color("afe398")
+
+func refit_delta(t:Dictionary,branch:int)->String:
+	if t.level>=3:return performance(t)
+	var next:Dictionary=game.tower_stats(t.type,t.level+1,branch)
+	var parts:=PackedStringArray()
+	var power:int=next.damage-t.damage
+	if power:parts.append("%+d hit"%power)
+	if absf(next.rate-t.rate)>.001:parts.append("%+.2f/s"%(next.rate-t.rate))
+	if absf(next.range-t.range)>.001:parts.append("%+.2f m"%(next.range-t.range))
+	if next.get("hands",0)>t.get("hands",0):parts.append("+%d crew"%(next.hands-t.hands))
+	return "    ".join(parts) if parts else performance(next)
+
+func refit_benefit(t:Dictionary,branch:int)->String:
+	if t.level!=1:return refit_note(t,branch)
+	var m:Dictionary=t.get("practice",{})
+	match t.type:
+		"repeater":
+			if branch==0:
+				return "%d to %d shots, −%d%% delay after 3"%[Game.ratchet_burst(-1,m),Game.ratchet_burst(0,m),roundi(100.*(1.-Game.SUSTAINED_RELOAD))]
+			return "Switch to air in %d ms, down from %d"%[roundi(1000.*Game.swap_delay(1,true,m)),roundi(1000.*Game.swap_delay(-1,true,m))]
+		"mortar":
+			var next:Dictionary=game.tower_stats(t.type,2,branch)
+			if branch==0:
+				return "+%.1f m blast, −%d%% repeat reload"%[next.radius-t.radius,roundi((1.-Game.REPEAT_RELOAD)*100.)]
+			return "Flag buried Augers within %s m"%String.num(next.range,2)
+		"pitch":return "Spray widens from 47° to 71°" if branch==0 else "27° jet stops before wrecks"
+	return refit_note(t,branch)
+
 func workshop(t:Dictionary):
 	var wide:=_large()
 	var index:int=CATALOGUE.find(t.type)
@@ -1454,9 +1515,10 @@ func workshop(t:Dictionary):
 			var paint:=GOLD if available else ORANGE
 			_cost_mark(x+w-46,665,paint)
 			label(x+w-34,671,str(t.upgrade_cost),17,paint,-1,heavy)
-		var detail:=refit_note(t,branch)
+		var detail:=refit_benefit(t,branch)
 		label(x+size,690,detail,fit_size(detail,book,15,w-size-5),PAPER,-1,book)
-		label(x+size,708,performance(game.tower_stats(t.type,mini(3,t.level+1),branch)),16,SUB)
+		var delta:=refit_delta(t,branch)
+		label(x+size,708,delta,fit_size(delta,book,16,w-size-5),GAIN if t.level<3 else SUB,-1,book)
 	var at:=start+step*2
 	_key("sell",Rect2(at,653,84,28),RUST)
 	label(at,673,"SELL  +%d"%t.refund,16,CHALK,84)
@@ -2040,7 +2102,12 @@ func settings():
 	_meter("music",146,"MUSIC")
 	_meter("effects",194,"EFFECTS")
 	button("sound",300,243,159,"M    /    UNMUTE" if app.muted else "M    /    MUTE ALL")
-	label(480,270,"Muted    /    Your levels are saved" if app.muted else "Click a meter or use the step buttons.",18,SUB,-1,book)
+	if app.quality.tier==2:
+		button("shadows",469,243,238,"CAST SHADOWS    /    "+("ON" if app.prefs.shadows else "OFF"))
+	else:label(469,269,"CAST SHADOWS    /    HIGH ONLY",16,SUB,238)
+	if app.title_scene and app.return_to=="menu":
+		button("benchmark",717,243,255,"BENCHMARK    /    3 MIN")
+	else:label(717,270,"Click a meter to set volume.",17,SUB,255,book)
 	box(300,291,672,1,EDGE)
 	label(300,327,"FULL SCREEN",21,PAPER,-1,heavy)
 	label(403,326,WindowControls.hint(),16,SUB,80)
@@ -2130,15 +2197,14 @@ func pause_panel():
 	box(604,223,1,294,EDGE)
 	if app.lesson:button("skip_training",335,481,229,"SKIP TRAINING")
 	button("resume",632,226,325,"P    /    RESUME",true)
-	_menu_row("settings","SETTINGS",Rect2(632,275,325,40))
-	_menu_row("help","CONVOY AND COUNTERS" if Dry.active(game) else "FIELD GUIDE",Rect2(632,324,325,40))
 	var van:bool=game.fitting==Game.CREW_VAN
-	var span:=159 if van else 325
-	if app.quality.tier==2:
-		button("shadows",632,373,span,("SHADOWS   " if van else "CAST SHADOWS     /     ")+("ON" if app.rigs.sun.shadow_enabled else "OFF"))
+	if app.can_retry_wave():
+		_menu_row("retry_wave","RETRY FROM WAVE %02d"%game.wave,Rect2(632,275,325,40))
 	else:
-		_enamel(Rect2(632,373,span,40),WELL)
-		label(632,400,"SHADOWS   /   HIGH" if van else "CAST SHADOWS     /     HIGH ONLY",17 if van else 18,SUB,span)
+		_enamel(Rect2(632,275,325,40),WELL)
+		label(632,301,"WAVE %02d    /    PLANNING"%game.wave,18,SUB,325)
+	_menu_row("settings","SETTINGS",Rect2(632,324,325,40))
+	_menu_row("help","FIELD GUIDE",Rect2(632,373,159 if van else 325,40))
 	if van:
 		if van_ready():
 			button("van",798,373,159,"CREW VAN",true)
@@ -2149,7 +2215,7 @@ func pause_panel():
 	if game.overtime and game.phase=="build" and game.wave>1:
 		button("restart",632,422,159,"RETRY")
 		button("stand_down",798,422,159,"STAND DOWN")
-	elif not Dry.active(game) or app.prefs.dry_road:_menu_row("restart","RETRY",Rect2(632,422,325,40))
+	elif not Dry.active(game) or app.prefs.dry_road:_menu_row("restart","RESTART STOP",Rect2(632,422,325,40))
 	if not Dry.active(game):button("route",632,471,159,"CAMPAIGN")
 	elif app.prefs.dry_road:button("route",632,471,159,"CHANGE CREWS")
 	button("menu",798,471,159,"MAIN MENU")
@@ -2258,6 +2324,11 @@ func outcome():
 	else:_rating(won)
 	if not won and game.map.id=="deadwater" and game.last_leak=="Toll collector":
 		label(205,559,"Clear wrecks before the ram reaches them and use the Spillway as it charges.",17,SUB,870)
+	if app.can_retry_wave():
+		button("retry_wave",241,579,275,"RETRY FROM WAVE %02d"%game.wave,true)
+		button("restart",526,579,201,"RESTART STOP")
+		button("route",737,579,297,"CHANGE CREWS" if Dry.active(game) else "BACK TO THE LINE")
+		return
 	button("menu",241,579,219,"MAIN MENU")
 	if not Dry.active(game) or app.prefs.dry_road:
 		button("restart",474,579,207,"RETRY")
