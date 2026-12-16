@@ -16,7 +16,11 @@ func _draw():
 	_surface(g.map.palette)
 	_survey(g)
 	if g.spill:_wash(g.spill,app.elapsed)
-	for e in g.enemies:_dust(e,app.elapsed)
+	_drivers.clear()
+	for e in g.enemies:
+		_dust(e,app.elapsed)
+		if e.get("burn",0.)>0.:_embers(e,app.elapsed)
+		if e.type=="scrapper" and (e.hook!=-1 or e.tow!=-1):_drivers[e.id]=e
 	for w in g.wrecks:
 		# A severed water cart has no burning engine at the cut point.
 		if not w.get("cart",false):_smoke(w,app.elapsed)
@@ -32,3 +36,8 @@ func _draw():
 			"build","upgrade","sell":_construction(p,fx.kind,t)
 			"drop":_snap(p,t)
 			"spill":_splash(p,t,_wash_radius(g.spill))
+	# Live attachments outlast the impact event. Keep them in Clear views.
+	_live_tethers(g)
+	for w in g.wrecks:
+		_reel_line(w)
+		if _drivers.has(w.owner):_cable(w,_drivers[w.owner],app.elapsed)

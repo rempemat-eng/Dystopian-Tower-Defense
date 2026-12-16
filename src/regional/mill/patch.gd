@@ -93,11 +93,16 @@ static func make()->Node3D:
 	_put(flare,rig,"Work",Vector3.ZERO).hide()
 	return rig
 
+# Tank seam, measured from the deck of the tanker. Its position is
+# independent of the sway of the basket and follows either direction of travel.
+static func seam(target:Dictionary)->Vector3:
+	return Vector3(target.x,target.get("height",0.)+1.285,target.z)+Z.rotated(Y,-target.get("angle",0.))*.142
+
 static func drift(rig:Node3D,g,e:Dictionary,time:float):
 	var left:float=e.get("service_left",0.)
 	var fitter:=rig.get_node("Fitter") as Node3D
 	var at:=Vector3(.082,.308,.023)
-	var hook:=Vector3(.234,.222,0.)
+	var hook:Vector3=rig.get_node("Fall").position
 	var line:=rig.get_node("Fall") as Node3D
 	var flash:=rig.get_node("Work") as Node3D
 	var stove:=rig.get_node("Stove") as Node3D
@@ -110,16 +115,21 @@ static func drift(rig:Node3D,g,e:Dictionary,time:float):
 	if left<=0.:return
 	for target in g.enemies:
 		if target.id!=e.get("fix",-1):continue
-		var contact:=rig.transform.affine_inverse()*Vector3(target.x,1.285,target.z+.142)
+		var contact:=rig.transform.affine_inverse()*seam(target)
 		var u:=smoothstep(0.,.51,1.92-left)*smoothstep(0.,.353,left)
-		var dest:=contact+Vector3(-.143,.269,.06)
-		fitter.position=at.lerp(dest,u)+Y*sin(u*PI)*.239
+		var dest:=contact+Vector3(-.143,.328,.06)
+		# Step over the basket rim before descending, then retrace the same
+		# path on the return. The falls leave the outside of the rim.
+		var step:=smoothstep(0.,.23,u)
+		var fall:=smoothstep(.23,1.,u)
+		var sill:=hook+Vector3(.208,.239,0.)
+		fitter.position=at.lerp(sill,step).lerp(dest,fall)+Y*sin(step*PI)*.118
 		fitter.rotation.z=-.16-.51*u
 		var delta:=fitter.position-hook
 		if delta.y<-.05:
 			line.visible=true
 			line.basis=Basis(Quaternion(-Y,delta.normalized())).scaled_local(Vector3(1.,delta.length(),1.))
-		flash.visible=u>.92 and sin(38.*left)>-.3
+		flash.visible=fall>.92 and sin(38.*left)>-.3
 		flash.position=contact
 		flash.rotation.y=left*9.7
 		break

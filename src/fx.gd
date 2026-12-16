@@ -342,12 +342,7 @@ func _draw() -> void:
 
 	# Lay the sight line, live cables and ram direction above weapon trails.
 	# Reserve decisions before any routine stat bars or income captions.
-	for tower in game.towers:
-		if tower.get("latch",-1)>=0:
-			for cab in game.enemies:
-				if tower.latch==cab.id:
-					_tether(tower,cab)
-					break
+	_live_tethers(game)
 	for e in game.enemies:
 		if _heat(e) >= 1.: _vent(e)
 	for w in game.wrecks:
@@ -454,7 +449,7 @@ func _surface(palette: Dictionary) -> void:
 	_road_chip = palette.get("slate",palette.get("iron",EARTH))
 
 func _dust(e: Dictionary, time: float) -> void:
-	if e.type == "kite" or absf(e.x) > -Game.VISIBLE_FROM: return
+	if Game.airborne(e) or absf(e.x) > -Game.VISIBLE_FROM: return
 	var p := Map.actor(e)
 	if not _MARGIN.has_point(p): return
 	_brakes(e,time)
@@ -905,17 +900,28 @@ func _haul(drum:Vector2,hitch:Vector2,f:float):
 	draw_line(pos-along*4.,pos+along*4.,GOLD,3.1,true)
 	draw_line(pos-along*3.,pos-along,LIGHT,3.1,true)
 
-func _wreck(w: Dictionary, driver: Dictionary, time: float, contrast: bool, pointed: bool) -> void:
-	var p := Map.actor(w).round()
-	var repair := Exchange.rebuilding(driver)
-	var hover:=not repair and pointed
-	var tint := (Color.WHITE if contrast else EMBER) if w.hooked else GOLD
+func _live_tethers(game:Game):
+	for tower in game.towers:
+		if tower.get("latch",-1)>=0:
+			for cab in game.enemies:
+				if tower.latch==cab.id:
+					_tether(tower,cab)
+					break
+
+func _reel_line(w:Dictionary):
 	if w.get("reeling",-1)>=0:
 		var t:Dictionary=app.game.tower_at(w.reeling)
 		if t:
 			var drum:=_attachment(t)
 			var f:float=clampf(w.wound/app.game.reel_seconds(),0,1)
 			_haul(drum,_point(w)-Map.lift(.31),f)
+
+func _wreck(w: Dictionary, driver: Dictionary, time: float, contrast: bool, pointed: bool) -> void:
+	var p := Map.actor(w).round()
+	var repair := Exchange.rebuilding(driver)
+	var hover:=not repair and pointed
+	var tint := (Color.WHITE if contrast else EMBER) if w.hooked else GOLD
+	_reel_line(w)
 	# A brass notch and number below the chassis leave its hitch clear.
 	var c:=p+Vector2(0,10)
 	if repair:Exchange.padlock(self,c-Vector2(10,1))
@@ -1109,9 +1115,17 @@ static func _attachment(t:Dictionary)->Vector2:
 
 # Winch stays attached to the live cab position until the simulation lets go,
 # even if the original impact has left the pool under load.
+static func fairlead(t:Dictionary,e:Dictionary)->Vector2:
+	var center:=Vector2(e.x,e.z)
+	var local:=(Vector2(t.x,t.z)-center).rotated(-e.angle)
+	var half_length:float=minf(.85,e.length*.38)
+	var half_width:float=minf(.39,e.length*.22)
+	var along:=maxf(absf(local.x)/maxf(.01,half_length),absf(local.y)/maxf(.01,half_width))
+	return center+(local/maxf(along,1.)).rotated(e.angle)
+
 func _tether(t:Dictionary,e:Dictionary):
 	var drum:=_attachment(t)
-	var hitch:=_point(e)-Vector2(0,_cab_lift())
+	var hitch:=Map.screen(fairlead(t,e))-Map.lift(e.get("height",0.))-Vector2(0,_cab_lift())
 	var a:=clampf(t.line_time*10.,.4,.9)
 	draw_line(drum,hitch,Color(INK,a),2.8,true)
 	draw_line(drum,hitch,Color(STEEL,a),1.,true)
