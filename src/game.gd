@@ -656,7 +656,13 @@ static func _span(e:Dictionary)->float:
 
 static func _gap(a: Dictionary, b: Dictionary) -> float:
 	if b.has("tail"):return _span(a)*.5+.19+b.distance-b.tail
-	var clearance:=.29 if a.get("type")=="bike" and b.get("type")=="bike" else .185
+	var clearance:=.185
+	if a.get("type")=="bike" and b.get("type")=="bike":
+		# An inside shoulder describes a shorter arc than the centreline.
+		# Reserve space before the first rider pulls out.
+		# Keep this space even on the straight. A bend must never grow
+		# a vehicle’s minimum footprint inside an existing queue.
+		clearance=.63
 	return (_span(a) + _span(b)) * .5 + clearance
 
 

@@ -115,6 +115,7 @@ run_suite test/tide_test.gd
 run_suite test/coast_lesson_test.gd
 run_suite test/grade_traffic_test.gd
 run_suite test/junction_test.gd
+run_suite test/play_gap_test.gd
 run_suite test/wind_test.gd
 run_suite test/dust_batch_test.gd
 run_suite test/road_guide_test.gd

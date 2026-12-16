@@ -5,6 +5,20 @@ const Ice=preload("res://src/regional/thaw/register.gd")
 var samples:=0
 var failed:=0
 
+# Test actual projected ground positions as well as arc length. The
+# rounded footprint includes the wheels, excludes aerials and mirrors.
+func body(e:Dictionary)->PackedVector2Array:
+	var centre:=Vector2(e.x,e.z)
+	var radius:float={"bike":.15,"tender":.47,"hauler":.4,"buggy":.34,"sled":.23}.get(e.type,.34)
+	var axis:=Vector2.from_angle(e.angle)*(Game._span(e)*.5-radius)
+	return PackedVector2Array([centre-axis,centre+axis,Vector2(radius,0.)])
+
+func clearance_at_turn(a:Dictionary,b:Dictionary)->float:
+	var p:=body(a)
+	var q:=body(b)
+	var near:=Geometry2D.get_closest_points_between_segments(p[0],p[1],q[0],q[1])
+	return near[0].distance_to(near[1])-p[2].x-q[2].x
+
 func queue(g,keys:String):
 	g.start_wave()
 	g.towers.clear()
@@ -31,15 +45,61 @@ func queue(g,keys:String):
 				var width:=.24 if a.type=="bike" and b.type=="bike" else .66
 				var separation:float=absf(a.weave-b.weave)
 				var clearance:float=gap-.5*(Game._span(a)+Game._span(b))
+				var turn:=clearance_at_turn(a,b)
+				if turn<-.002:
+					push_error("%s frame %d %s / %s overlap %.3f"%[g.map.id,frame,a.type,b.type,-turn])
+					failed+=1
+					return
 				if separation<width and clearance<.025:
 					push_error("%s frame %d %s / %s clearance %.3f offset %.3f"%[g.map.id,frame,a.type,b.type,clearance,separation])
 					failed+=1
 					return
 
+# Same three vehicles and positions as the Gun nest Play clip. Inspect
+# every simulation tick, including those in between the recorded frames.
+func approach():
+	var g:=Game.new(0)
+	if not preload("res://src/regional/line/portable.gd").apply(g,["repeater","comb","mortar","winch","nest"]):
+		failed+=1
+		return
+	g.towers.clear()
+	g._place(g.map.start_site,"nest")
+	g.start_wave()
+	g._spawn_in=100.
+	var station:=0
+	for j in g.map.road.size():
+		if g.map.road[j].distance_squared_to(Vector2(-21,-2.2))<g.map.road[station].distance_squared_to(Vector2(-21,-2.2)):station=j
+	for i in 3:
+		var spec:Dictionary=g.convoy[["r","h","b"][i]]
+		var car:Dictionary=g._make_enemy(spec,spec.hp)
+		car.distance=g.map.distances[station]+.72-i*1.94
+		g._position(car)
+	var bowser:Dictionary=g.enemies[1]
+	var runner:Dictionary=g.enemies[2]
+	var minimum:=INF
+	var window:=INF
+	var seen:=0
+	for tick in 96:
+		g.step(Game.TICK)
+		if not runner in g.enemies or not bowser in g.enemies:break
+		var gap:=clearance_at_turn(runner,bowser)
+		# Each recorded frame integrates three fixed steps at 20 fps.
+		if tick>=36 and tick<=56:
+			seen+=1
+			window=minf(window,gap)
+		samples+=1
+		minimum=minf(minimum,gap)
+		if gap<-.002:
+			if tick%4==0:print(tick," clearance ",gap," distance ",bowser.distance-runner.distance," offset ",runner.weave," ",runner.angle," ",bowser.angle)
+			failed+=1
+	if seen!=21 or window<.10:failed+=1
+	print("Runner and Bowser, minimum clearance ",minimum,", frames 12–18 ",window," over ",seen," ticks")
+
 func _initialize():
 	quit(1)
+	approach()
 	queue(Game.new(0),"rhrbb")
 	queue(Game.new(3),"tbrbb")
 	queue(Ice.make(1),"vBbb")
-	print("Play clearance: %d pairs, %d failed"%[samples,failed])
+	print("Play clearance: %d checks, %d failed"%[samples,failed])
 	quit(int(samples<500 or failed>0))

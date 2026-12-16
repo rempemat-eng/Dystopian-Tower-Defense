@@ -7,7 +7,7 @@ These are active scripted orders. They buy refits during the shift from wave thr
 | Mode | Mean spare scrap W2–8 | Mean reserve W6 | Mean reserve W10 | Lowest finish |
 |---|---:|---:|---:|---:|
 | Relief | 197.5 → 105.8 | 17.2 → 17.4 | 15.4 → 15.2 | 9.0 → 11.0 |
-| Standard | 192.5 → 106.5 | 14.8 → 16.2 | 10.8 → 12.5 | 3.0 → 8.0 |
+| Standard | 192.5 → 106.7 | 14.8 → 16.2 | 10.8 → 12.4 | 3.0 → 8.0 |
 | Drought | 211.3 → 109.1 | 9.7 → 11.8 | 7.2 → 8.9 | 2.0 → 4.0 |
 
 The Pass remains a gentle start. Some clean Relief runs can still bank a large payout. In particular a player saving for a more expensive crew can sit on a surplus for several waves. Repairs trade scrap for a cushion, with a rising price.
@@ -17,11 +17,11 @@ The Pass remains a gentle start. Some clean Relief runs can still bank a large p
 | Order | Mode | Version | W1 | W2 | W3 | W4 | W5 | W6 | W7 | W8 | W9 | W10 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | Second crossing | Relief | Previous | 20/90 | 20/177 | 20/197 | 20/196 | 20/256 | 20/230 | 20/276 | 19/359 | 18/86 | 19/78 |
-| Second crossing | Relief | Now | 20/90 | 20/177 | 20/38 | 20/109 | 20/79 | 20/130 | 20/119 | 19/133 | 18/105 | 18/93 |
+| Second crossing | Relief | Now | 20/90 | 20/177 | 20/38 | 20/109 | 20/79 | 20/130 | 20/119 | 19/133 | 18/111 | 18/99 |
 | Second crossing | Standard | Previous | 20/90 | 20/171 | 20/197 | 20/214 | 19/178 | 18/255 | 17/334 | 16/287 | 14/72 | 14/104 |
-| Second crossing | Standard | Now | 20/90 | 20/171 | 20/32 | 20/109 | 19/83 | 18/78 | 17/158 | 16/154 | 15/165 | 15/88 |
+| Second crossing | Standard | Now | 20/90 | 20/171 | 20/32 | 20/109 | 19/83 | 18/78 | 17/158 | 16/154 | 15/153 | 16/90 |
 | Second crossing | Drought | Previous | 15/90 | 15/159 | 15/185 | 15/220 | 14/203 | 13/311 | 11/325 | 10/386 | 9/71 | 10/136 |
-| Second crossing | Drought | Now | 15/90 | 15/159 | 15/185 | 15/121 | 14/113 | 13/56 | 12/93 | 11/109 | 10/78 | 11/97 |
+| Second crossing | Drought | Now | 15/90 | 15/159 | 15/185 | 15/121 | 14/113 | 13/56 | 12/93 | 11/109 | 10/182 | 11/99 |
 
 ## Limekiln Cut
 
@@ -30,9 +30,9 @@ The Pass remains a gentle start. Some clean Relief runs can still bank a large p
 | Gravel chute | Relief | Previous | 20/92 | 20/243 | 20/230 | 18/229 | 17/302 | 16/273 | 15/337 | 13/333 | 12/51 | 11/6 |
 | Gravel chute | Relief | Now | 20/92 | 20/243 | 20/65 | 18/93 | 18/160 | 17/53 | 16/152 | 15/103 | 14/126 | 12/76 |
 | Gravel chute | Standard | Previous | 20/92 | 20/231 | 20/218 | 17/209 | 14/247 | 13/218 | 12/288 | 10/260 | 9/118 | 7/87 |
-| Gravel chute | Standard | Now | 20/92 | 20/231 | 20/53 | 17/79 | 16/31 | 15/186 | 14/120 | 13/59 | 12/99 | 9/100 |
+| Gravel chute | Standard | Now | 20/92 | 20/231 | 20/53 | 17/79 | 16/31 | 15/186 | 14/120 | 13/71 | 12/105 | 9/88 |
 | Gravel chute | Drought | Previous | 15/92 | 14/260 | 14/265 | 11/274 | 10/235 | 9/275 | 8/369 | 7/373 | 4/69 | 2/38 |
-| Gravel chute | Drought | Now | 15/92 | 15/255 | 15/101 | 12/127 | 11/97 | 10/147 | 9/149 | 7/52 | 4/112 | 4/96 |
+| Gravel chute | Drought | Now | 15/92 | 15/255 | 15/101 | 12/127 | 11/97 | 10/147 | 9/149 | 7/52 | 4/112 | 4/105 |
 
 ## Salt Exchange
 
@@ -41,9 +41,9 @@ The Pass remains a gentle start. Some clean Relief runs can still bank a large p
 | Assay turn | Relief | Previous | 20/87 | 20/167 | 20/218 | 16/189 | 16/270 | 16/293 | 16/272 | 15/263 | 14/118 | 15/97 |
 | Assay turn | Relief | Now | 20/87 | 20/167 | 20/53 | 17/86 | 17/106 | 17/70 | 17/179 | 16/47 | 15/115 | 16/92 |
 | Assay turn | Standard | Previous | 20/87 | 20/167 | 20/224 | 16/195 | 15/186 | 13/297 | 12/276 | 4/254 | 2/116 | 3/101 |
-| Assay turn | Standard | Now | 20/87 | 20/167 | 20/59 | 17/92 | 16/112 | 15/82 | 14/191 | 13/63 | 12/128 | 12/87 |
+| Assay turn | Standard | Now | 20/87 | 20/167 | 20/59 | 17/92 | 16/112 | 15/82 | 14/191 | 13/63 | 10/126 | 10/87 |
 | Assay turn | Drought | Previous | 15/87 | 15/185 | 15/272 | 15/146 | 14/260 | 13/248 | 12/275 | 11/262 | 10/56 | 10/94 |
-| Assay turn | Drought | Now | 15/87 | 15/185 | 15/107 | 15/56 | 14/59 | 13/59 | 12/43 | 11/187 | 10/34 | 11/108 |
+| Assay turn | Drought | Now | 15/87 | 15/185 | 15/107 | 15/56 | 14/59 | 13/59 | 12/43 | 11/187 | 10/34 | 11/106 |
 
 ## Low Tide Works
 
