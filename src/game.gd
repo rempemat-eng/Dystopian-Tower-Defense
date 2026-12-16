@@ -898,6 +898,7 @@ func _move() -> void:
 	map.traffic.advance(self)
 	rules.after_move(self)
 	if freight:freight.after_move(self)
+	preload("res://src/queue_pose.gd").step(self)
 	for t in towers:
 		match t.type:
 			"comb":Crews.strip(self,t)
@@ -979,8 +980,9 @@ func _kill(enemy: Dictionary) -> void:
 	for source in enemy.get("markers", []):
 		source.marks = source.get("marks", 0) + 1
 		_update_sold(source)
+	var visible:=Map.anchor(enemy)
 	events.append({"kind":"kill","leave_wreck":enemy.type=="hauler","tag_bonus":enemy.marked,"flying":airborne(enemy),"flight":enemy.get("flight",1.),
-		"x":enemy.x,"z":enemy.z,"height":enemy.get("height",0.)+enemy.get("deck_rise",0.),"value":enemy.reward+enemy.marked})
+		"x":visible.x,"z":visible.y,"height":enemy.get("height",0.)+enemy.get("deck_rise",0.),"value":enemy.reward+enemy.marked})
 	var wreck := {}
 	if enemy.type == "hauler":
 		var payout:=WRECK_BASE

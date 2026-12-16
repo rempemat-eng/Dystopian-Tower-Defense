@@ -65,5 +65,11 @@ func push(event: Dictionary) -> void:
 	# recycled slot before binding it, preserving the dictionary allocation.
 	slot.clear()
 	slot.merge(event,true)
+	place_on_cab(slot)
 	slot.rank = rank
 	active.append(slot)
+
+static func place_on_cab(item:Dictionary):
+	if item.has("cab_point"):
+		item.tx=item.cab_point.x
+		item.tz=item.cab_point.y

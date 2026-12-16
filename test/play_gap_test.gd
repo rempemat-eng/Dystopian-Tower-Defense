@@ -8,7 +8,7 @@ var failed:=0
 # Test actual projected ground positions as well as arc length. The
 # rounded footprint includes the wheels, excludes aerials and mirrors.
 func body(e:Dictionary)->PackedVector2Array:
-	var centre:=Vector2(e.x,e.z)
+	var centre:=Game.Map.anchor(e)
 	var radius:float={"bike":.15,"tender":.47,"hauler":.4,"buggy":.34,"sled":.23}.get(e.type,.34)
 	var axis:=Vector2.from_angle(e.angle)*(Game._span(e)*.5-radius)
 	return PackedVector2Array([centre-axis,centre+axis,Vector2(radius,0.)])
@@ -97,9 +97,55 @@ func approach():
 
 func _initialize():
 	quit(1)
+	side_steps()
 	approach()
 	queue(Game.new(0),"rhrbb")
 	queue(Game.new(3),"tbrbb")
 	queue(Ice.make(1),"vBbb")
 	print("Play clearance: %d checks, %d failed"%[samples,failed])
 	quit(int(samples<500 or failed>0))
+
+func side_steps():
+	# Exercise both travel directions and the shoulder hand-off without
+	# changing the station, trigger or the coordinates in the shot log.
+	var g:=Game.new(0)
+	var Pose=preload("res://src/queue_pose.gd")
+	var Pool=preload("res://src/effect_pool.gd")
+	for angle in [0.,PI*.5,PI,PI*1.5]:
+		var direction:=Vector2.from_angle(angle)
+		for code in ["b","r"]:
+			g.enemies.clear()
+			var truck:=g._make_enemy(g.convoy.h,100)
+			var rider:=g._make_enemy(g.convoy[code],100)
+			truck.distance=22.
+			rider.distance=22.-Game._gap(rider,truck)
+			truck.angle=angle
+			rider.angle=angle
+			truck.x=0.
+			truck.z=0.
+			rider.x=direction.x*(rider.distance-truck.distance)
+			rider.z=direction.y*(rider.distance-truck.distance)
+			var station:=Vector2(rider.x,rider.z)
+			var last:=station
+			for tick in 20:
+				Pose.step(g)
+				var next:=Game.Map.anchor(rider)
+				if last.distance_to(next)>Pose.RATE*g.TICK+.0001:failed+=1
+				last=next
+				samples+=1
+			var delta:=last-station
+			if absf(direction.dot(delta))>.0001 or delta.length()<.15 or delta.length()>.22:failed+=1
+			if Vector2(rider.x,rider.z)!=station or rider.weave!=0. or truck.get("sightline",0.):failed+=1
+			if clearance_at_turn(rider,truck)<0.:failed+=1
+			g._trace({"id":1,"x":0.,"z":0.,"type":"repeater","level":1,"branch":-1},rider,{},"",0.)
+			var combat:Dictionary=g.events.back()
+			var draw:=combat.duplicate()
+			Pool.place_on_cab(draw)
+			if Vector2(combat.tx,combat.tz)!=station or Vector2(draw.tx,draw.tz)!=last:failed+=1
+			g.enemies.erase(truck)
+			for tick in 20:Pose.step(g)
+			if Game.Map.anchor(rider)!=station:failed+=1
+			g.enemies.append(truck)
+			rider.weave=.91
+			for tick in 20:Pose.step(g)
+			if Game.Map.anchor(rider)!=station:failed+=1

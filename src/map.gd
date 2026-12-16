@@ -223,6 +223,7 @@ static func glider_lift(flight:float)->float:
 # Picker passes alongside. Use this anchor for the rig and survey marks.
 static func anchor(item:Dictionary)->Vector2:
 	var p:=Vector2(item.x,item.z)
+	if item.get("sightline",0.):p+=Vector2.from_angle(item.angle).orthogonal()*item.sightline
 	if item.has("drag_offset"):p+=item.drag_offset
 	if item.get("hooked",false):
 		p-=Vector2.from_angle(item.get("angle",0.)).orthogonal()*(.12/.9)*item.get("weave",0.)

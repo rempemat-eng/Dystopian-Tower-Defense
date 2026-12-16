@@ -1041,7 +1041,7 @@ static func _attachment(t:Dictionary)->Vector2:
 # Winch stays attached to the live cab position until the simulation lets go,
 # even if the original impact has left the pool under load.
 static func fairlead(t:Dictionary,e:Dictionary)->Vector2:
-	var center:=Vector2(e.x,e.z)
+	var center:=Map.anchor(e)
 	var local:=(Vector2(t.x,t.z)-center).rotated(-e.angle)
 	var half_length:float=minf(.85,e.length*.38)
 	var half_width:float=minf(.39,e.length*.22)

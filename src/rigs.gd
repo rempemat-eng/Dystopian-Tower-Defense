@@ -949,7 +949,8 @@ func _vehicle(e: Dictionary, time: float, dt: float) -> void:
 		rig.submerged = move_toward(rig.submerged,1.0 if e.get("gallery",e.burrowed) else 0.0,dt*5.0)
 		h = lerpf(h,-.63,smoothstep(0,1,rig.submerged))
 		pitch += sin(PI*rig.submerged)*(-.285 if e.get("gallery",e.burrowed) else .285)
-	rig.position = Vector3(e.x,h+e.get("height",0.)+e.get("axle_rise",0.),e.z)
+	var anchor:=Map.anchor(e)
+	rig.position = Vector3(anchor.x,h+e.get("height",0.)+e.get("axle_rise",0.),anchor.y)
 	rig.rotation = Vector3(roll,yaw,pitch+incline)
 	if rig.machine:
 		rig.machine.advance(e,time,dt)
@@ -973,7 +974,7 @@ func _vehicle(e: Dictionary, time: float, dt: float) -> void:
 	if e.type!="kite":
 		var width:float = .215 if e.type=="bike" else (.75 if e.type=="boss" else .48)
 		var half:float = .364 if e.type=="bike" else e.length*.58
-		_ground(rig,e.x,e.z,yaw,half,width,.069+e.get("height",0.),e.get("incline",0.))
+		_ground(rig,anchor.x,anchor.y,yaw,half,width,.069+e.get("height",0.),e.get("incline",0.))
 		rig.shade.visible = not e.get("gallery",e.burrowed)
 
 static func _active_plate(panel:MeshInstance3D,index:int,attached:bool,dt:float,flank:=false,stowed:=false) -> void:

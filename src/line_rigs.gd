@@ -64,6 +64,7 @@ func socket_world(id:int,key:String)->Vector3:
 
 func _vehicle(e:Dictionary,time:float,dt:float):
 	var rig:=_obtain(e.id,Vehicle.duty(e),e.id)
+	var anchor:=Map.anchor(e)
 	var fresh:=rig.seen==0
 	rig.seen=_frame
 	var hit:=_hits.has(e.id)
@@ -117,9 +118,9 @@ func _vehicle(e:Dictionary,time:float,dt:float):
 			rig.van.visible=rig.submerged<1.
 			rig.van.submerged=rig.submerged
 		var span:=rig.van.bed.limits.size*rig.van.unit
-		_ground(rig,e.x,e.z,yaw,span.x*.546,span.z*.60,h+.028,pitch)
+		_ground(rig,anchor.x,anchor.y,yaw,span.x*.546,span.z*.60,h+.028,pitch)
 		rig.shade.visible=not buried and not e.get("afloat",false)
-	rig.position=Vector3(e.x,h,e.z)
+	rig.position=Vector3(anchor.x,h,anchor.y)
 	rig.rotation=Vector3(roll,yaw,pitch)
 	if fresh:rig.van.resume_duty(e)
 	rig.van.drive(e,time,dt,_quality,flash,ride,rig.steering,rig.travel)

@@ -674,6 +674,9 @@ func _trace(tower: Dictionary, enemy: Dictionary, source: Dictionary, extra: Str
 		"target_height":enemy.get("height",0.)+enemy.get("deck_rise",0.),
 		"tx": enemy.x, "tz": enemy.z, "flying": airborne(enemy)
 	})
+	# A monitor or replay reads the legal combat coordinates. Only the
+	# rendered copy follows the vehicle's slight sideways movement.
+	if enemy.get("sightline",0.):events.back().cab_point=RoadMap.anchor(enemy)
 
 
 func _hit(tower: Dictionary, enemy: Dictionary, damage: int, show_shot := true, source := {}, extra := "", radius := -1.0) -> void:

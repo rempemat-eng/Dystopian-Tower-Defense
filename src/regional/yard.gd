@@ -292,6 +292,7 @@ func show_step(dt:float):
 			ev.age=0.
 			ev.keep={"repeater":.14,"comb":.22,"mortar":.42,"winch":.32,"sight":.16,"rack":.32}.get(ev.type,.23) if ev.kind=="shot" else (preload("res://src/road_debris.gd").duration(ev.type) if ev.kind=="impact" else .75)
 			ev.duration=ev.keep
+			preload("res://src/effect_pool.gd").place_on_cab(ev)
 			slips.append(ev)
 		if ev.kind=="leak":
 			var debit:int=ev.get("lost",ev.value)
