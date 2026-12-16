@@ -130,6 +130,9 @@ func _pivots():
 
 func _run():
 	_edges()
+	for hp in [100,73,72,44,43,19,18,1]:
+		var phase:=Fx.damage_phase({"hp":hp,"max_hp":100})
+		check(phase==[0,0,1,1,2,2,3,3][[100,73,72,44,43,19,18,1].find(hp)],"Damage threshold at "+str(hp))
 	var sim:=Game.new()
 	sim._bumper_contact({"x":5.,"z":2.,"angle":0.,"id":4,"length":2.},{"x":2.,"z":2.,"angle":0.,"id":3,"length":3.})
 	var hit:Dictionary=sim.events.back()

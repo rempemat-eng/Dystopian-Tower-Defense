@@ -144,6 +144,7 @@ func sync(host,g,now:float,tier:int):
 		var open:=smoothstep(0.,.38,now-body.get_meta("opened",now))
 		var shield:=hinge(body,now,a.shielded) if a.type=="raft" and a.has("shielded") else 0.
 		bed.finish(tier,impact,0. if post else 1.-float(a.hp)/a.max_hp)
+		if not post:bed.loose_plate(a.distance)
 		for j in bed.joints:
 			match j.kind:
 				"wheel":j.swing(Basis(Vector3.BACK,a.distance/(bed.transform.basis.x.length()*j.radius)))

@@ -894,6 +894,7 @@ class Actor extends Node3D:
 		last_hp=e.hp
 		var hit:=1.-smoothstep(.012,.112,time-last_impact)
 		bed.finish(tier_,hit,clampf(1.-float(e.hp)/e.max_hp,0.,1.))
+		bed.loose_plate(e.distance)
 		for j in bed.joints:
 			match j.kind:
 				"wheel":j.swing(Basis(Z,fposmod(e.distance/(j.radius*unit),TAU)))

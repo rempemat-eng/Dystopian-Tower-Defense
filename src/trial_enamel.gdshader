@@ -32,6 +32,12 @@ varying vec3 edge;
 varying float shade;
 void vertex(){
 	local=VERTEX*(fabricated ? 3.05 : 1.);
+	// Two small creases in the painted flank, away from the axles.
+	if (damage >= .28 && !wing && !fabricated) {
+		vec3 p=(VERTEX-shell_center)*shell_scale;
+		float dent=1.-smoothstep(.02,.19,length(p.xy*vec2(1.5,1.)-vec2(.22,.075)));
+		VERTEX.z-=p.z*dent*.22*smoothstep(.22,.37,abs(p.z))/shell_scale.z;
+	}
 	upper=NORMAL.y;
 	axis=abs(NORMAL);
 	edge=vec3(UV,UV2.x);

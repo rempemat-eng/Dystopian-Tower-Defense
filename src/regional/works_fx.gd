@@ -19,6 +19,7 @@ func _draw():
 	_drivers.clear()
 	for e in g.enemies:
 		_dust(e,app.elapsed)
+		_damage(e,app.elapsed)
 		if e.get("burn",0.)>0.:_embers(e,app.elapsed)
 		if e.type=="scrapper" and (e.hook!=-1 or e.tow!=-1):_drivers[e.id]=e
 	for w in g.wrecks:

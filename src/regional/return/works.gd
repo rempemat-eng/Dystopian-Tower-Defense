@@ -57,6 +57,7 @@ func sync(host,g,now:float,tier:int):
 		if a.type in ["block","pinch"]:
 			var bed=body.get_node("Bed")
 			bed.finish(tier,impact,0. if level else 1.-float(a.hp)/a.max_hp)
+			if not level:bed.loose_plate(a.distance)
 			for j in bed.joints:
 				match j.kind:
 					"wheel":j.swing(Basis(Vector3.BACK,a.distance/(bed.transform.basis.x.length()*j.radius)))

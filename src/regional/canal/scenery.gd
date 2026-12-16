@@ -761,6 +761,7 @@ class Assembly extends Node3D:
 		last_hp=e.hp
 		var flash:=1.-smoothstep(.014,.105,time-impact)
 		bed.finish(tier,flash,clampf(1.-float(e.hp)/float(e.max_hp),0.,1.))
+		bed.loose_plate(e.distance)
 		var drive:=e.get("clutched",false) as bool
 		var taking:=e.has("claim")
 		var progress:=1.-clampf(float(e.warning)*.4,0.,1.) if taking else 0.

@@ -180,6 +180,11 @@ func resume_duty(e:Dictionary):
 func drive(e:Dictionary,clock:float,dt:float,quality:int,flash:float,ride:Vector3,steering:float,run:float):
 	bed.finish(quality,flash,clampf(1.-float(e.hp)/e.max_hp,0.,1.))
 	travel=run
+	if key!="kite":
+		bed.loose_plate(e.distance)
+		if bed.wear>=.82:
+			ride.x+=.062*sin(e.distance*4.35)
+			ride.z+=.029*cos(e.distance*4.35)
 	ride=travel_stop(key,ride,unit)
 	dip=ride.z
 	for j in bed.joints:

@@ -302,6 +302,7 @@ func _draw() -> void:
 			_dust(e,time)
 			if e.type == "scrapper" and (e.hook != -1 or e.tow != -1):
 				_drivers[e.id] = e
+		_damage(e,time)
 		if e.get("burn",0.)>0.: _embers(e,time)
 		if e.type == "boss": continue
 		if _urgent(e):
@@ -1092,6 +1093,30 @@ static func fairlead(t:Dictionary,e:Dictionary)->Vector2:
 	var half_width:float=minf(.39,e.length*.22)
 	var along:=maxf(absf(local.x)/maxf(.01,half_length),absf(local.y)/maxf(.01,half_width))
 	return center+(local/maxf(along,1.)).rotated(e.angle)
+
+static func damage_phase(e:Dictionary)->int:
+	var hp:float=float(e.hp)/maxf(1.,e.max_hp)
+	return 3 if hp<=.18 else 2 if hp<=.43 else 1 if hp<=.72 else 0
+
+func _damage(e:Dictionary,time:float):
+	if e.get("burrowed",false) or e.get("gallery",false):return
+	var phase:=damage_phase(e)
+	if phase<2:return
+	var p:=_point(e)
+	p.y-=Map.glider_lift(e.get("flight",1.)) if e.type=="kite" else _cab_lift()
+	if not _MARGIN.has_point(p):return
+	var stamp:float=time+e.id*.367
+	var size:=clampf(Map.pixels().x*.044,.78,1.55)
+	for i in _count(3):
+		var a:=fposmod(stamp*1.66+i*.333,1.)
+		var offset:=Vector2((6.+sin(stamp*7.+i)*2.)*a,-16.*a)*size
+		_puff(p+offset,(3.+5.*a)*size,Color(.136,.124,.117,.81*(1.-a)))
+	var pop:=fposmod(stamp*1.33,1.)
+	if pop<.29:_sparks(p,Vector2.UP,pop/.29,Color("ffa350"),3,15.*size)
+	if phase==3:
+		var tip:=p+Vector2(sin(stamp*19.)*2.,-7.-sin(stamp*26.)*2.)*size
+		_streak(p,tip,2.3*size,Color("ec561b"))
+		_streak(p,p.lerp(tip,.61),1.25*size,Color("ffdf82"))
 
 func _embers(e:Dictionary,time:float):
 	var p:=_point(e)-Vector2(0,_cab_lift())

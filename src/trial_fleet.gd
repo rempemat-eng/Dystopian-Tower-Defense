@@ -86,6 +86,45 @@ class Bed extends Node3D:
 			add_child(j)
 			joints.append(j)
 
+	# Find a real panel seam on the body once per donor, never on a wheel
+	# or a suspension pivot. The torn plate moves with the sprung body.
+	static var seams:={}
+	static var flap:Array
+	var skirt:MeshInstance3D
+	func loose_plate(distance:float):
+		if wear<.28 or wear>=1.:
+			if skirt:skirt.visible=false
+			return
+		if not skirt:
+			if not flap:
+				var b:=preload("res://src/quarry_mesh.gd").new()
+				b.box(Vector3(.18,-.35,0),Vector3(1.,.76,.075),Color("5c4334"))
+				b.box(Vector3(.18,-.32,0),Vector3(.95,.55,.08),Color("a89474"))
+				b.box(Vector3(.18,-.68,0),Vector3(1.,.09,.092),Color("d9c192"))
+				b.pipe(Vector3(0,0,-.09),Vector3(0,0,.09),.092,Color("313133"))
+				var plate:=b.finish("Torn sill")
+				flap=[plate.mesh,plate.material_override]
+				plate.free()
+			var bounds:=paint.mesh.get_aabb()
+			if not seams.has(paint.mesh):
+				var best:=INF
+				var hinge:=bounds.get_center()
+				var target:=Vector3(.0,.055,.46)
+				for v:Vector3 in paint.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+					var d:=((v-bounds.get_center())/bounds.size.max(Vector3.ONE*.001)).distance_squared_to(target)
+					if d<best:
+						best=d
+						hinge=v
+				seams[paint.mesh]=hinge
+			skirt=MeshInstance3D.new()
+			skirt.mesh=flap[0]
+			skirt.material_override=flap[1]
+			paint.add_child(skirt)
+			skirt.position=seams[paint.mesh]
+			skirt.scale=Vector3.ONE*minf(bounds.size.x*.16,bounds.size.y*.34)
+		skirt.visible=true
+		skirt.rotation=Vector3(-.51-.16*sin(distance*5.),0.,-.24-.22*wear)
+
 	func finish(quality:int,impact:float,damage:float):
 		if low!=(quality==0):
 			low=quality==0
@@ -328,6 +367,7 @@ class Drive extends Node3D:
 			var wear:=clampf(1.-health,0.,1.)
 			if k and bed.wear>=0. and wear>bed.wear:bed.tank_hit=clock
 			bed.finish(quality,impact(clock-bed.tank_hit) if k else flash,wear)
+			bed.loose_plate(e.distance)
 			bed.mark(bed.transform,.028,true)
 			# Track steering at the joint in front of each independently
 			# turning bed, including the tangent before the gate.
@@ -385,10 +425,12 @@ class Drive extends Node3D:
 			bed.visible=submerged<1.
 		bed.mark(bed.transform,.028,not buried)
 		bed.finish(quality,flash,clampf(1.-float(e.hp)/maxf(1.,e.max_hp),0.,1.))
+		bed.loose_plate(e.distance)
 		_wheels(bed,e,e.distance,clock,steer)
 		# The body springs pivot over the suspension. The tyre contact
 		# and the tow point stay on the surveyed road.
 		var wobble:float=sin(e.distance*5.7+e.id*1.77)*.009*travel
+		if bed.wear>=.82:wobble+=.05*travel*sin(e.distance*4.35)
 		var lean:=steer*(.52 if job=="runner" else -.147)*travel
 		# Compress over the front axle while the Breaker loads its buffers.
 		var brace:float=e.get("compression",0.) if job=="breaker" else 0.
