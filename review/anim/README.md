@@ -11,5 +11,8 @@ Each silent MP4 covers 32 consecutive frames at 15 fps. These are campaign runs 
 |[Low Tide Works](maps/coast.mp4)|9 · 3978|Follow traffic from the quay to the flooded bank and across the span.|
 |[Deadwater Pass](maps/deadwater.mp4)|9 · 3141|Follow the turns and braking at the approach to the junction.|
 |[Rag mill](maps/mill.mp4)|10 · 2823|Follow the drays, the basket and the press at the merge.|
+|[Limekiln Cut](maps/limekiln.mp4)|10 · 4212|Watch the shoulder and the final machine on the grade.|
+|[Dry Dock 12](maps/dock.mp4)|10 · 1320|Follow the raised load near the lift.|
+|[The thaw line](maps/thaw.mp4)|10 · 2625|Follow the boiler through the hairpin under fire.|
 
 The [first moving Pass sample](../roster/Road.mp4) predates the articulated searchlight. The [mill repair detail](../branch/polish/Patch.mp4) shows a complete lowering and return.
