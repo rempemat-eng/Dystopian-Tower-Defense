@@ -43,10 +43,10 @@ func repair_checks(scale:int,mode:int):
 	app.new_run(false,[2,mode,0])
 	app.prefs.scale=scale
 	var g:Game=app.game
-	g.wave=6
+	g.wave=Game.REPAIR_WAVE-1
 	await refresh()
 	check(not ui.controls.has("repair"),"No repair offer on early waves")
-	g.wave=7
+	g.wave=Game.REPAIR_WAVE
 	await refresh()
 	buttons()
 	check(ui.controls.has("repair") and ui.repair_status()=="FULL","A full depot stays capped at the current difficulty")
