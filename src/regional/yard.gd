@@ -160,6 +160,7 @@ var g:Game
 var elapsed:=0.
 var live:=false
 var hold:=false
+var pause_settings:=false
 var pace:=1
 var cursor:=Vector2(-40,-40)
 var chosen:=""
@@ -204,7 +205,7 @@ func _mount_yard():
 	root.size_changed.connect(_size)
 	_size()
 	rigs.set_quality(preset)
-	rigs.sun.shadow_enabled=preset==2
+	rigs.sun.shadow_enabled=preset==2 and prefs.get("shadows",true)
 	_reset()
 
 func _size():
@@ -230,6 +231,7 @@ func _reset():
 	board.reset_order()
 	if audio:audio.reset_traffic()
 	guide=false
+	pause_settings=false
 	last_cue=-1.
 	if not rigs.receiving:rigs.stage_local(g)
 	elapsed=0.
@@ -379,6 +381,16 @@ func _cancel():
 	selected=-1
 
 func key(code:int):
+	if hold and not guide:
+		if code==KEY_S or (pause_settings and code==KEY_ESCAPE):
+			pause_settings=not pause_settings
+			return
+		if pause_settings and code==KEY_L:
+			if preset==2:
+				prefs.shadows=not prefs.get("shadows",true)
+				rigs.sun.shadow_enabled=prefs.shadows
+			return
+		if pause_settings and code not in [KEY_M,KEY_G,KEY_F8,KEY_T,KEY_P]:return
 	if code==KEY_F8 and not guide and g.phase in ["wave","build"]:
 		fade_hud=not fade_hud
 		board.quiet.wake(board)
@@ -405,7 +417,7 @@ func key(code:int):
 		preset=(preset+1)%3
 		# Match the campaign. Let a parked Medium or Low lens cache native
 		# colour plus depth. Full dynamic shadows invalidate it every frame.
-		rigs.sun.shadow_enabled=preset==2
+		rigs.sun.shadow_enabled=preset==2 and prefs.get("shadows",true)
 		rigs.set_quality(preset)
 		curtain.material.set_shader_parameter("detail",preset)
 		return
@@ -416,11 +428,14 @@ func key(code:int):
 		slips.clear()
 		signals.reset()
 		announcement=0.
+		last_cue=-1.
+		gross=earned()
+		receipt=0
 		elapsed=dispatch_save.clock
 		pace=1
 		board._run_id=-1
 		board.snap_counters()
-		audio.reset_traffic()
+		if audio:audio.reset_traffic()
 		rigs._session=-1
 		show_step(0.)
 		say("Wave %d restored. Adjust crews before starting."%g.wave)
@@ -434,6 +449,7 @@ func key(code:int):
 		return
 	if code in [KEY_P,KEY_ESCAPE]:
 		hold=not hold
+		pause_settings=false
 		lens.stop()
 		update_survey()
 		return
@@ -735,7 +751,7 @@ func panel():
 	buttons.clear()
 	board.draw_rect(Rect2(0,0,1280,720),Color("0d121597"))
 	if guide:
-		board._fascia(Rect2(143,73,992,570),"LOCAL ORDERS",g.map.title.to_upper())
+		board._fascia(Rect2(143,73,992,570),"FIELD GUIDE",g.map.title.to_upper())
 
 		button(Rect2(970,562,132,41),KEY_H,"H   Close",Ochre)
 		var salvage:="Click wrecks for scrap." if "winch" not in g.tower_types() else "Click wrecks or press R on a Tow hook to reel them in."
@@ -756,18 +772,32 @@ func panel():
 		label(178,588,"G    Graphics      T    Tilt      M    Audio      P    Pause      X    Speed      F    Local equipment      Esc    Cancel",19,Paper,760)
 		return
 
-	var title:="PAUSED" if hold else ("DEPOT HELD" if g.water else "DEPOT DRY")
+	var title:="SETTINGS" if pause_settings else "PAUSED" if hold else ("DEPOT HELD" if g.water else "DEPOT DRY")
 	if g.overtime and g.phase=="won":title="STOOD DOWN"
 	board._fascia(Rect2(313,185,654,350),title,g.map.title.to_upper(),board.RUST if not g.water else board.IVORY)
 	label(353,287,"%s    /    %s    /    Wave %02d    /    %d %s"%[contract_title(),Books.MODES[difficulty],g.wave,g.water,unit()],22,Jade)
-	if hold:
+	if pause_settings:
 		button(Rect2(353,318,170,44),KEY_G,"G  "+["Low","Medium","High"][preset],Ochre)
-		button(Rect2(533,318,191,44),KEY_T,"T  "+["Standard","Overhead","Low"][tilt])
+		button(Rect2(533,318,191,44),KEY_T,"T  "+["Standard","Overhead","Low"][tilt],Jade)
 		button(Rect2(734,318,188,44),KEY_M,"M  Audio off" if muted else "M  Audio on")
-		button(Rect2(632,375,290,43),KEY_F8,"F8   Fade HUD "+("on" if fade_hud else "off"),Jade,fade_hud)
-		if g.overtime and g.wave>1 and g.phase=="build":
-			button(Rect2(353,375,260,43),KEY_O,"O   Stand down",Rust)
-		button(Rect2(353,445,280,46),KEY_P,"P   Resume",Jade)
+		button(Rect2(353,375,276,43),KEY_F8,"F8   Fade HUD "+("on" if fade_hud else "off"),Jade,fade_hud)
+		if preset==2:button(Rect2(641,375,281,43),KEY_L,"L   Cast shadows "+("on" if rigs.sun.shadow_enabled else "off"),Paper)
+		else:label(650,402,"Shadows on High only",20,Paper,270)
+		button(Rect2(353,445,569,46),KEY_ESCAPE,"Esc   Back to pause",Jade,true)
+		return
+	if hold:
+		button(Rect2(353,313,280,46),KEY_P,"P   Resume",Jade,true)
+		if dispatch_save.ready(g):button(Rect2(646,313,276,46),KEY_Y,"Y   Retry from this wave",Ochre)
+		elif g.overtime and g.wave>1 and g.phase=="build":
+			button(Rect2(646,313,276,46),KEY_O,"O   Stand down",Rust)
+		else:label(665,342,"Planning wave %02d"%g.wave,20,Paper,249)
+		button(Rect2(353,371,280,46),KEY_S,"S   Settings")
+		button(Rect2(646,371,276,46),KEY_H,"H   Field guide")
+		button(Rect2(353,429,280,46),KEY_ENTER,"Enter   Restart stop",Paper)
+		if line_home.is_valid():
+			button(Rect2(646,429,276,46),KEY_B,"B   Leave for the line",Jade)
+			label(353,510,"Leaving ends this attempt and clears its wave backup.",19,Paper,569)
+		return
 	else:
 		var result:=g.run_summary()
 		var outcome:="%d of 3 stars   /   %s"%[result.stars,g.map.objective.to_lower()]
@@ -777,7 +807,7 @@ func panel():
 		label(353,334,outcome,23,Ochre,570)
 		label(353,373,"%d %s left    /    %d scrap recovered"%[g.water,unit(),g.ledger.salvage],21,Paper)
 		if result.best:label(353,405,"Best crew    /    "+g.tower_spec(result.best.type).name,20,Paper)
-		button(Rect2(353,445,280,46),KEY_H,"H   Local orders",Jade)
+		button(Rect2(353,445,280,46),KEY_H,"H   Field guide",Jade)
 	if dispatch_save.ready(g):
 		button(Rect2(646,445,276,46),KEY_Y,"Y   Retry from this wave",Ochre)
 		button(Rect2(353,497,569,30),KEY_ENTER,"Enter   Restart shift",Paper)

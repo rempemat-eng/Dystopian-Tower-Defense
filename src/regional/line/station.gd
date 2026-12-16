@@ -225,6 +225,7 @@ func _release():
 			host.prefs.fullscreen=line.prefs.get("fullscreen",host.prefs.fullscreen)
 			host.prefs.tilt=line.tilt
 			host.prefs.graphics=line.preset
+			host.prefs.shadows=line.prefs.get("shadows",true)
 			host.prefs.muted=line.muted
 		line.line_home=Callable()
 		line.line_result=Callable()
