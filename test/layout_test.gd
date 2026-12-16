@@ -28,11 +28,13 @@ func _survey():
 		if m.equipment.restriction=="pad":
 			check(m.sites.size()==11,"Rail yard uses eleven pads")
 		else:
-			# Half-metre sample for the quick test. The report uses 0.25 m.
+			# Keep the historic half-metre grid for single roads. The quarry's
+			# two narrow benches need quarter-metre sampling along both grades.
+			var samples:=4 if m.merge>=0 else 2
 			var area:=0.
-			for x in range(-54,55):
-				for z in range(-26,27):
-					if m.buildable(Vector2(x,z)*.5): area+=.25
+			for x in range(-27*samples,27*samples+1):
+				for z in range(-13*samples,13*samples+1):
+					if m.buildable(Vector2(x,z)/samples):area+=1./(samples*samples)
 			var ratio:float=area/[192.8125,157.625,1.,156.1875][i]
 			check(ratio>1.5 and ratio<2.,m.title+" usable building area")
 	var g:=Game.new(1)
