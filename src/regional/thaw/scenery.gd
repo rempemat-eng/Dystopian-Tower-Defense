@@ -805,6 +805,7 @@ func build_site(map):
 	_return(b)
 	for n in 2:_pool(b,n)
 	_windbreak(b)
+	preload("res://src/regional/workyards.gd").thaw(b)
 	fixed_surface.add_child(b.finish("CinderRoad"))
 
 func set_quality(tier:int):

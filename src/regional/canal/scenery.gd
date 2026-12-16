@@ -80,6 +80,7 @@ func build_site(map):
 	_locks(b)
 	_cistern(b)
 	_laying_floor(b)
+	preload("res://src/regional/workyards.gd").canal(b)
 	fixed_surface.add_child(b.finish("Ropewalk"))
 	add_child(yard)
 	yard.hide()

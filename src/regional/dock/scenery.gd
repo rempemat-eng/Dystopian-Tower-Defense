@@ -807,6 +807,7 @@ func build_site(map):
 	_apron(b)
 	_rescue(b)
 	_hose_stores(b)
+	preload("res://src/regional/workyards.gd").dock(b)
 	fixed_surface.add_child(b.finish("Pier"))
 	contact=Rigs._shadow_mesh()
 	add_child(contact)

@@ -324,7 +324,9 @@ func _rolls(b:B,p:Vector3,stack:=0):
 		b.block(edge+Y*.024,Vector3(.293,.083,.055),.009,SLATE)
 	for i in 4:
 		var a:=p+X*(i-1.5)*PITCH+Y*SEAT
-		b.pipe(a-Z*.576,a+Z*.576,.281,(Color("846349") if p.x< -5 else Color("6b787e") if p.x>3 else LINEN).darkened(.071*(i%3)),18)
+		var cloth:Color=Color("846349") if p.x< -5 else Color("6b787e") if p.x>3 else LINEN
+		if p.x>-5. and p.x<0.:cloth=[Color("743d37"),Color("73443c"),Color("4d4e60"),Color("474760")][i]
+		b.pipe(a-Z*.576,a+Z*.576,.281,cloth.darkened(.071*(i%3)),18)
 		b.pipe(a+Z*.56,a+Z*.59,.106,OX,10)
 		b.pipe(a+Z*.586,a+Z*.593,.073,TAR,10)
 		# Registration stripe on only the stock cut for the next run.
@@ -599,6 +601,7 @@ func build_site(map):
 	b.fence(Vector3(19.,0.,-11.44),Vector3(18.47,0.,-12.72),1)
 	b.supply(Vector3(14.926,.71,10.27),Vector3(17.4,.71,10.27),.123,0.,COOL)
 	b.pipe(Vector3(17.4,.71,10.27),Vector3(17.4,-.03,10.27),.124,COOL)
+	preload("res://src/regional/workyards.gd").mill(b)
 	fixed_surface.add_child(b.finish("BleachCourt"))
 
 func _update_body(key:int,style:String,level:int,branch:int)->Node3D:

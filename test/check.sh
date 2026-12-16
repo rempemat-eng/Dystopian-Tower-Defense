@@ -167,6 +167,7 @@ if [[ "${INLAND:-0}" == 1 ]]; then
     run_suite test/frontier/feel/shift_test.gd
     run_suite test/frontier/regions/berth_test.gd
     run_suite test/frontier/canal/yard_clearance_test.gd
+    run_suite test/frontier/workyards.gd
     run_suite test/frontier/dock/check.gd
     run_suite test/frontier/dock/gear_test.gd
     run_suite test/frontier/thaw/check.gd
