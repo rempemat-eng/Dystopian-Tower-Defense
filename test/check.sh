@@ -66,6 +66,7 @@ run_suite test/reel_test.gd
 run_suite test/crew_test.gd
 run_suite test/award_test.gd
 run_suite test/hud_test.gd
+run_suite test/window_controls_test.gd
 run_suite test/frontier/line/first_watch_test.gd
 run_suite test/planning_test.gd
 run_suite test/ledger_test.gd

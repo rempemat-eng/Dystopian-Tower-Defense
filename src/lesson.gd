@@ -1,6 +1,6 @@
 extends Node2D
-## First-run prompts on the road. The wave-two exercise borrows the real
-## suspension, salvage, cable and water rules without touching the run.
+## The Pass starts with two live waves. In separate training and the
+## local equipment lessons the player can practise on a borrowed board.
 const Game=preload("res://src/game.gd")
 const Map=Game.Map
 const COAST_TOWER:="repeater"
@@ -469,6 +469,9 @@ func briefing_anchor(anchor:Vector2,size:Vector2)->Vector2:
 				return alternate
 	return anchor
 
+func short_prompts()->bool:
+	return app.game.postings!=null and not app.has_method("end_rehearsal")
+
 func _draw():
 	_visible_plates.clear()
 	if not step or app.modal: return
@@ -500,18 +503,18 @@ func _draw():
 					_card(key)
 			else:
 				header="01   /   "+app.game.tower_spec(key).name.to_upper()
-				if key=="flak":task="Starts against Gliders. Cover the flight path."
-				elif key=="comb":task="Set the shed by the road. The strip slows traffic."
+				if key=="flak":task="Cover the flight path to hit Gliders."
+				elif key=="comb":task="Put the shed by the road to slow passing trucks."
 				elif key=="standpipe" and app.game.map.equipment.has("pressure"):
 					task="Twin chalk strokes mark a water connection."
-				elif salt:task="Use pad %02d. Faint marks miss the lane centre."%(app.game.map.sites.find(site)+1)
-				elif key=="watch":task="Marks targets. It needs another crew to hit them."
-				elif key=="pitch":task="Cover a tight bend. Burnt wrecks pay less."
+				elif salt:task="Put the crew on pad %02d to cover the lane."%(app.game.map.sites.find(site)+1)
+				elif key=="watch":task="Mark vehicles where another crew can hit them."
+				elif key=="pitch":task="Burn a group at a bend before it reaches a wreck."
 				elif key=="winch":task="Hold one truck or reel in a wreck."
 				elif coast and key==COAST_TOWER:task="The ring covers bank 2 and the deck above."
 				elif app.game.fan:task="Cover the two roads before they meet."
 				elif key=="mortar":
-					task="Place in the ring. Traffic crosses here twice."
+					task="Place it in the ring to cover both passes."
 					note="Stovepipe hits groups. Ratchet tracks fast Runners."
 				else:task="Place at the ring to cover the road."
 			if showing_ring():
@@ -531,8 +534,8 @@ func _draw():
 				_card("enemy0")
 		"forecast":
 			header="WAVE 02   /   %d BOWSERS"%app.game.dispatch().formation.count("h")
-			task="Each takes %d water. Road comb slows Bowsers."%app.game.convoy.h.damage
-			note="Select Start wave for a tow drill. Wave 2 waits."
+			task="Each tanker that gets through takes %d water."%app.game.convoy.h.damage
+			note="Press Space to practise saving a wreck from a Picker."
 			_card("enemy2")
 			_card("launch")
 		"flood":
@@ -550,7 +553,7 @@ func _draw():
 			_focus(aim,27,GOLD)
 		"dry":
 			header="04   /   DRY SHOULDER"
-			task="One Tender is stranded. The next joins the queue."
+			task="The next Tender has to join the queue."
 			_focus(_project(Vector2(driver.x,driver.z))-Vector2(0,8),38,GOLD)
 		"repair":
 			header="02   /   RECOVERY FLATBED"
@@ -576,14 +579,14 @@ func _draw():
 			_focus(aim,26,GOLD)
 		"banked":
 			header="04   /   +%d SCRAP"%Game.WRECK_CAP
-			task="Lift once per wave. Keep jams near closed gates."
+			task="Leave wrecks by closed gates to hold the queue."
 		"chalk":
 			header="02   /   LIME TIPPER"
-			task="Its dust cuts direct ground fire beyond 3 m."
+			task="Dust hides the convoy from distant crews."
 			_focus(_project(Vector2(driver.x,driver.z)),34,GOLD)
 		"vent":
 			header="03   /   CLEAR THE SCALES"
-			task="Press G or select Fan. Aim before dispatch."
+			task="Press G to aim the fan before the wave starts."
 			if app.aiming:
 				task="Click the ring to blow the dust off the bridge." if not warn else "Cover the ring with the fan’s wedge."
 				_focus(aim,32,PIPE)
@@ -593,7 +596,7 @@ func _draw():
 			cue=PIPE
 		"swept":
 			header="04   /   FAN SET"
-			task="In dust, auto-collect works only in the fan arc."
+			task="Only clear ground lets crews collect scrap for you."
 		"hook":
 			header="02   /   TOW DRILL"
 			task="The Picker is hooking a wreck to steal its scrap."
@@ -613,7 +616,7 @@ func _draw():
 			_focus(aim,32,GOLD)
 		"clear":
 			header="04   /   LOAD RECOVERED"
-			task="Salvage buys upgrades. Try one on a spare Ratchet."
+			task="Spend scrap to upgrade the spare Ratchet."
 		"inspect","refit","trade":
 			header="PRACTICE   /   SPARE RATCHET"
 			note="Your real posts and scrap are safe. Wave 2 is waiting."
@@ -621,7 +624,7 @@ func _draw():
 				task="Select the Ratchet inside the ring."
 				_focus(aim-Vector2(0,13),39,GOLD)
 			elif step=="refit":
-				task="Q for longer bursts. E to track Gliders faster."
+				task="Choose Q for longer bursts or E to track Gliders faster."
 				note="Choose one upgrade below. That locks in its branch."
 				_card("upgrade")
 				_card("alternate")
@@ -637,10 +640,10 @@ func _draw():
 	if step in ["inspect","refit","trade","paid"]:anchor=Vector2(418,429)
 	if salt:anchor=Vector2(762,450)
 	if coast:anchor=Vector2(747,384)
-	var brief:bool=bool(app.game.postings) and not app.has_method("end_rehearsal")
+	var brief:=short_prompts()
 	if brief and app.game.map.id=="deadwater":
 		if step=="place" and not app.chosen:
-			header="DEPOT   /   ZERO WATER LOSES"
+			header="PROTECT THE DEPOT   /   ZERO WATER LOSES"
 			if suggestion(app.game)=="mortar":task="Put Stovepipe by the crossing to hit groups of raiders."
 		elif step=="launch":
 			header="SPACE   /   START WAVE"
@@ -650,7 +653,6 @@ func _draw():
 			task="Click a wreck for scrap before a truck crushes it."
 		elif step=="place" and app.chosen=="mortar" and showing_ring() and not refused_site():
 			task="Place it by the crossing to hit the same group twice."
-	if brief and task.count(". ") and not warn:task=task.split(". ")[0]+"."
 	var size:=Vector2(422,78 if brief else 104)
 	anchor=briefing_anchor(anchor,size)
 	var rect:=Rect2(anchor,size)

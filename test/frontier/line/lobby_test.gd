@@ -39,6 +39,7 @@ class Probe extends Node:
 		check(hub!=null and not title.visible,"First launch gives window to line")
 		if not hub:tree.quit(1);return
 		check(hub.current==0 and hub.active.tutor.step=="place","First play opens on the Pass")
+		check(hub.active.tutor.short_prompts(),"Fresh campaign shows the concise road lesson")
 		check(hub.active.prefs.music==3 and hub.active.prefs.graphics==0,"Preferences honoured")
 		check(not hub.panel and hub.pending.is_empty(),"First dispatch opens straight on the crossing")
 		if hub.panel:key(hub.panel,KEY_ESCAPE)
