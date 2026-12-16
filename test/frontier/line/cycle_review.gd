@@ -5,15 +5,51 @@ const R=preload("res://test/frontier/line/roster_proof.gd")
 const Stroke=preload("res://src/crew_stroke.gd")
 const Hands=preload("res://src/shift_hands.gd")
 const Audio=preload("res://src/audio.gd")
-const RATE=20
-const STRIKE=16
-const SIZE=Vector2i(1536,640)
-const CELL=Vector2i(502,476)
+const RATE=25
+const STRIKE=20
+const SIZE=Vector2i(1536,736)
+const CELL=Vector2i(502,572)
 const FACE=preload("res://art/fonts/barlow-900.ttf")
 const GOLD=Color("ecac62")
 const BONE=Color("ede3c9")
 var folder:String
 var recording:=Audio.new()
+
+# One presentation canvas per cell. Unproject once at this camera, then
+# paint the same shot / plant / impact functions used by both districts.
+class Lane extends "res://src/fx.gd":
+	var age:=0.
+	func _ready():
+		super._ready()
+		set_process(false)
+		flights.hide()
+		_surface({"slate":Color("ab8a6f"),"chalk":Color("e6cba6")})
+	func _draw():
+		if age<0.:return
+		_particles=0
+		var scale_:float=app.size.x/app.camera.size/Map.pixels().x
+		var zero:Vector2=app.camera.unproject_position(Vector3.ZERO)
+		draw_set_transform(zero-Map.ORIGIN*scale_,0.,Vector2.ONE*scale_)
+		var job:String=app.key
+		var post:Dictionary=app.t
+		var duration:float=preload("res://src/main.gd").SHOT_LIFE.get(job,.22)
+		for k in app.targets.size():
+			var local:float=age-(k*.084 if job=="nest" else .0)
+			if local<0.:continue
+			var target:Vector3=app.targets[k].position
+			var site:=Vector2(target.x,target.z)
+			var event:={"age":local,"tx":site.x,"tz":site.y,"type":job,"x":0.,"z":0.,
+				"level":post.level,"branch":post.branch,"tower_id":post.id,"target_id":2,
+				"radius":site.length(),"hands":app.targets.size(),"seat":k}
+			if job=="mortar":
+				if local>=duration and local<duration+.38:_shock(Map.screen(site),(local-duration)/.38,post.radius,0.)
+			if job=="winch" and post.get("latch",-1)>=0:
+				var contact:=Map.screen(site)-Map.lift(.3)
+				_haul(_attachment(post),contact,clampf(local/.26,0.,1.))
+				continue
+			if app.western or job in ["blade","nest"]:
+				if local<duration:_shot(event,Map.ORIGIN,local/duration)
+			else:_work(event,local/.75)
 
 class Stand extends R.Plate:
 	var game:=R.Game.new()
@@ -27,6 +63,59 @@ class Stand extends R.Plate:
 	var western:bool
 	var last:=0.
 	var id:int
+	var lane:Lane
+	var targets:Array[Node3D]=[]
+	var selected:=1
+	var rigs:
+		get:return self
+	var square:=Vector2(1.33,2.32)
+	func working_tip(fx:Dictionary)->Vector3:
+		var delta:=Stock.Stock.origin(key,t.level,t.branch,0.)-home
+		return pitch.transform*delta
+
+	func road():
+		var kit:=Hands.Kit.new()
+		var iron:=Color("423d37")
+		var edge:=Color("c7ac79")
+		var bed:=Color("716252")
+		kit.block(Vector3(0.,-.046,square.y),Vector3(8,.084,1.06),.012,iron)
+		for side in [-.448,.448]:
+			kit.beam(Vector3(-4,.003,square.y+side),Vector3(4,.003,square.y+side),.017,.029,bed)
+		for j in 24:
+			var at:=Vector3(-4.+.359*j,.009,square.y+.39)
+			kit.beam(at,at+Vector3(.169,.0,0.),.021,.014,edge)
+		for j in 8:
+			var at:=Vector3(-3.+.769*j,.008,square.y-.207)
+			kit.beam(at,at+Vector3(.014,.0,.223),.012,.007,bed)
+		var n:int=t.hands if key=="nest" else 1
+		for j in n:
+			var here:=Vector3(square.x if n==1 else (j-(n-1)*.5)*.542,.0,square.y)
+			kit.block(here+Vector3.UP*.047,Vector3(.424,.081,.241),.022,bed)
+			for side in [-.147,.147]:
+				var axle:Vector3=here+Vector3(side,.072,0.)
+				kit.pipe(axle-Vector3.BACK*.143,axle+Vector3.BACK*.145,.067,Hands.OIL,12)
+			var plate:=Hands.Kit.new()
+			plate.block(Vector3(0,.301,0),Vector3(.413,.429,.043),.037,Color("9e4a32"))
+			plate.block(Vector3(0,.30,.034),Vector3(.342,.35,.026),.026,Color("bd7647"))
+			for i in 3:
+				plate.beam(Vector3(-.103+i*.083,.218,.053),Vector3(-.059+i*.083,.39,.053),.018,.027,Hands.RIM)
+			plate.pipe(Vector3(-.209,.096,0),Vector3(.209,.096,0),.044,Hands.OIL,12)
+			var flag:=Hands.piece(mount,plate,"CatchBoard")
+			flag.position=here
+			targets.append(flag)
+		Hands.piece(mount,kit,"Track_"+key+str(n))
+		var contact:=Stock.Local.Rigs._shadow_mesh()
+		mount.add_child(contact)
+		contact.scale=Vector3(.914,1.,.71)
+		contact.position=Vector3(.041,.001,-.034)
+		lane=Lane.new()
+		add_child(lane)
+	func pose_targets(age:float):
+		lane.age=age
+		lane.queue_redraw()
+		for i in targets.size():
+			var a:=age-(.084*i if key=="nest" else .42 if key=="mortar" else .0)
+			targets[i].rotation.x=0. if a<0. else .55*sin(a*17.)*exp(-4.7*a)
 	func arrange(job:String,choice:int):
 		var roster:=["repeater","mortar","comb","winch"]
 		if job not in roster:roster.append(job)
@@ -44,6 +133,8 @@ class Stand extends R.Plate:
 		pose("t:"+key,CELL,choice)
 		body=mount.get_child(0)
 		if western:
+			body.rotation.y=0.
+			Stock.Stock.lay_out(body,job)
 			pitch=body.get_node("Head")
 			home=pitch.position
 		else:
@@ -53,11 +144,20 @@ class Stand extends R.Plate:
 			for node in body.find_children("*","MeshInstance3D",true,false):
 				if node.name in ["Contact","Shadow","Underside"]:node.hide()
 			body.rotation.y=Stock.Stock.SETTING
-		if key=="blade":
-			camera.size=4.57
-			camera.position+=Vector3(.602,.22,.28)
-		elif key=="nest":camera.size*=1.08
-		else:camera.size*=1.195
+		if key in ["nest","blade"]:body.rotation.y=0.
+		if key=="nest":square=Vector2(.0,2.269)
+		elif key=="sight":square=Vector2(1.491,1.873)
+		elif key=="blade":square=Vector2(1.646,2.237)
+		elif key=="mortar":square=Vector2(1.674,2.486)
+		var panel:=maxf(3.382,camera.size*1.182)
+		if key=="nest":panel=3.618
+		if key=="blade":panel=4.04
+		if key=="mortar":panel=3.66
+		camera.size=panel
+		var dx:float={"nest":.0,"blade":.674,"pitch":.54}.get(key,.372)
+		var dy:float=.097 if key=="repeater" else -.104
+		camera.position=camera.basis*Vector3(dx,dy,14.)
+		road()
 		render_target_update_mode=SubViewport.UPDATE_ALWAYS
 
 	func advance(frame:int):
@@ -68,13 +168,14 @@ class Stand extends R.Plate:
 		t.cooldown=maxf(0.,period-age) if active else 0.
 		t.shots=int(active)
 		t.lock=1 if age>-.37 and not active else -1
-		t.angle=-.211+.285*smoothstep(-.376,-.012,age)
+		t.angle=square.angle()-(.267 if key=="blade" else .677)*(1.-smoothstep(-.42,-.012,age))
+		pose_targets(age)
 		t.stroke=maxf(0.,(.45 if key=="condenser" else .42)-age) if active and key in ["scale","condenser"] else 0.
 		t.sounded=maxf(0.,.43-age) if active and key=="bell" else 0.
 		t.water=.33 if active else .0
 		if not western:
 			if key=="blade":
-				t.throw=2.144
+				t.throw=square.length()
 				t.drop=maxf(0.,-age)
 				t.lock=2 if age>=-t.wind and age<0. else -1
 				if active:t.cooldown=maxf(0.,period-t.wind-age)
@@ -82,7 +183,8 @@ class Stand extends R.Plate:
 				t.chairs=[]
 				for k:int in t.hands:
 					var elapsed:=age-.084*k
-					var yaw:float=TAU*k/t.hands+.236+.372*smoothstep(-.31,0.,elapsed)
+					var delta:=targets[k].position-preload("res://src/regional/line/extra_watch.gd").seat(k,t.hands)
+					var yaw:float=atan2(delta.z,delta.x)+.485*(1.-smoothstep(-.31,0.,elapsed))
 					t.chairs.append({"yaw":yaw,"pulse":maxf(0.,period-elapsed) if elapsed>=0. else 0.})
 			stock.local.sync(mount,game,now,2)
 			return
@@ -118,20 +220,21 @@ class Triptych extends Node2D:
 	func _draw():
 		draw_rect(Rect2(Vector2.ZERO,SIZE),Color("172326"))
 		draw_string(FACE,Vector2(24,57),caption,HORIZONTAL_ALIGNMENT_LEFT,-1,44,BONE)
-		draw_string(FACE,Vector2(844,53),"UNION    /    RELEASE CHECK         35°       × 1",HORIZONTAL_ALIGNMENT_RIGHT,664,27,GOLD)
+		draw_string(FACE,Vector2(844,53),"UNION    /    LANE CHECK         35°       × 1",HORIZONTAL_ALIGNMENT_RIGHT,664,27,GOLD)
 		for i in 3:
 			var p:=Vector2(8+509*i,78)
 			draw_rect(Rect2(p,CELL),Color("b8ae97"))
 			draw_texture(part[i].get_texture(),p)
-			draw_string(FACE,Vector2(p.x+13,596),part[i].title,HORIZONTAL_ALIGNMENT_LEFT,475,29,BONE if not i else GOLD)
+			draw_string(FACE,Vector2(p.x+13,692),part[i].title,HORIZONTAL_ALIGNMENT_LEFT,475,29,BONE if not i else GOLD)
 		var pos:=12.+float(frame)/run*1512.
-		draw_rect(Rect2(12,617,1512,5),Color("516363"))
-		draw_rect(Rect2(12,617,pos-12.,5),Color("dda357"))
-		draw_rect(Rect2(12.+float(STRIKE)/run*1512.,608,3,22),BONE)
+		draw_rect(Rect2(12,713,1512,5),Color("516363"))
+		draw_rect(Rect2(12,713,pos-12.,5),Color("dda357"))
+		draw_rect(Rect2(12.+float(STRIKE)/run*1512.,704,3,22),BONE)
 
 func _initialize():call_deferred("run")
 
 func run():
+	R.Plate.Plan.magnification=3.
 	var args:=OS.get_cmdline_user_args()
 	folder=args[0]
 	DirAccess.make_dir_recursive_absolute(folder)

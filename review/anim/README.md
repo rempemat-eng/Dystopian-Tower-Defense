@@ -19,7 +19,9 @@ The [first moving Pass sample](../roster/Road.mp4) predates the articulated sear
 
 ## Close release checks
 
-Each clip runs at 20 fps. Left to right, Issue, Q and E. Frame 0 starts at rest. The ivory tick at frame 16 (0.80 s) marks contact or first release. Use the frame-step keys in your player. The three cameras share a production model and pose code per job. A test clock orders one action and waits for the slowest recovery. Each column keeps its own cycle length. These are controlled bench runs without road targets or the map effects layer. The soundtrack uses the game's isolated cue at release, with three Issue voices on Gun nest and the 420 ms return on Stovepipe.
+Each lane check runs at 25 fps. Left to right, Issue, Q and E. Frame 0 starts at rest. The ivory tick at frame 20 (0.80 s) marks first release. The three columns use the same models, working joints and effects painters as the game. The lane boards are hinged dummies. Their swing is a contact witness, independent of damage. The bench orders a single release and waits for the longest reset. Targets stay still so timing and origin are easy to compare.
+
+The soundtrack uses the isolated game cue at release. Gun nest plays its three Issue voices. On Stovepipe, count 420 ms from launch to impact. The 60 Hz simulation applies the hit on the first tick at or after that delay. In these 25 fps recordings the first sampled impact is frame 31. Later particles at the edge of the shot can travel outside the close camera.
 
 |Post · open the MP4|Pass or fix|Watch at release and on the return|
 |---|---|---|

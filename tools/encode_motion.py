@@ -3,8 +3,8 @@ import argparse
 from pathlib import Path
 import subprocess
 
-FPS = 20
-PIXELS = (1536, 640)
+FPS = 25
+PIXELS = (1536, 736)
 STRIKE = 800
 
 
