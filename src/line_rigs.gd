@@ -82,6 +82,7 @@ func _vehicle(e:Dictionary,time:float,dt:float):
 	# The bumper centres and the contact ellipse use the physical tangent.
 	var heading:float=-e.angle
 	var yaw:=heading if fresh else lerp_angle(rig.rotation.y,heading,1.-exp(-dt*24.))
+	if e.type=="crawler":yaw=heading # Track shoes stay aligned with the gallery.
 	var h:=Trial.SEAT+float(e.get("height",0.))+float(e.get("axle_rise",0.))
 	var pitch:float=e.get("incline",0.)
 	var roll:=0.

@@ -1,0 +1,12 @@
+# Motion review · Main 06
+
+## Play
+
+Each silent MP4 covers 32 consecutive frames at 15 fps. These are campaign runs at 35°, Play 165%, native 1920 × 1080. The clock advances four simulation ticks per frame. The driver hands over at the corresponding [grid](../logic/) tick. No extra traffic, interpolation or post-sharpening.
+
+|Stop|Dispatch and first tick|What to follow|
+|---|---|---|
+|[Salt Exchange](maps/salt.mp4)|8 · 3489|Watch the queue split at the railway, then follow the turn at the east pan.|
+|[Ropewalk](maps/canal.mp4)|10 · 1866|Count the axles coming off the moving table. Watch the couplers, wheels and the crossing stop.|
+
+The [first moving Pass sample](../roster/Road.mp4) predates the articulated searchlight. The [mill repair detail](../branch/polish/Patch.mp4) shows a complete lowering and return.

@@ -5,6 +5,10 @@ func record(_live:Dictionary,path:String):
 		error("Missing output folder")
 		return
 	app.set_tilt(0,true)
+	if OS.get_environment("DUSTLINE_MOVIE")=="1":
+		place(app.surveyor,["NW","NE","SW","SE"][app.game.stop])
+		if not await preload("res://test/frontier/line/motion.gd").write(app,path,false):error("Lost Play framing")
+		return
 	place(app.surveyor,"NW")
 	app.navigation.visible=false
 	app.overlay.visible=false

@@ -935,6 +935,7 @@ func sync_local(g,time:float)->void:
 	for e in g.enemies:
 		if e.type!="chain" and e.get("machine","")!="dredger":continue
 		_train(g,e,time)
+		preload("res://src/haul_trim.gd").ride(fleet[e.id][0],e,time)
 		keep[e.id]=true
 	for id in fleet.keys():
 		if not keep.has(id):

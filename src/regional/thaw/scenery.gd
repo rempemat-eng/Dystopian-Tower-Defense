@@ -853,12 +853,13 @@ func sync_local(g,time:float):
 		preload("res://src/shift_hands.gd").attend(rig,t.type,t.level,t.branch,t,time)
 		rig.position=Vector3(t.x,.013,t.z)
 		var action:float=t.get("stroke",0.)
-		rig.get_node("Impeller").rotation.y-=dt*(1.71+31.*action)
+		rig.get_node("Impeller").rotation.y-=dt*31.*action
 		rig.get_node("Wheel").rotation.z=sin(action*PI/.45)*1.67
 		if t.level>1 and t.branch==0:rig.get_node("Level").scale.y=maxf(.008,t.get("water",0.))
 	for e in g.enemies:
 		if e.type not in ["flush","boiler"]:continue
 		var rig:=_model(e.id,e.type,0,0)
+		preload("res://src/haul_trim.gd").ride(rig,e,time)
 		var engaged:bool=e.get("working",false)
 		rig.rotation.y=-e.angle
 		rig.position=Vector3(e.x,0.,e.z)

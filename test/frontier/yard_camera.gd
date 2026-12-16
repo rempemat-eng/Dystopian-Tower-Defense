@@ -21,6 +21,11 @@ static func capture(y):
 		if "--line" in grid:
 			proof.commissioned=true
 			proof.job=preload("res://test/frontier/line/east_runs.gd").LABELS[y.g.map.id][0 if proof.rope else 1]
+		if "--film" in grid:
+			if not proof.drive(y.g,int(grid[4]),int(grid[3]),y):y.quit(1);return
+			var ok:bool=await preload("res://test/frontier/line/motion.gd").write(y,y.folder,true)
+			y.quit(int(not ok))
+			return
 		if "--medium" in grid:
 			var complete:bool=await preload("res://test/frontier/measure.gd").run(y,proof,int(grid[3]),int(grid[4]))
 			if not complete:push_error("Incomplete Medium sample")

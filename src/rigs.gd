@@ -760,7 +760,9 @@ func _tower(game: Game, t: Dictionary, time: float, dt: float, joining:=false) -
 		yaw=rig.aim
 	else:
 		rig.sample_at=-INF
-	yaw = lerp_angle(rig.pan,yaw,1.0-exp(-dt*(39.0 if since < .09 else 19.0)))
+	# A new contact can be behind the last one. Keep the release frame
+	# and its flash on exactly the same bearing, even at a low frame rate.
+	if since>.09:yaw=lerp_angle(rig.pan,yaw,1.0-exp(-dt*19.))
 
 	var installed:=_installation(rig,age)
 	if t.type in ["comb","winch"]:
@@ -1085,6 +1087,7 @@ func sync(game: Game,time: float) -> void:
 	for e in game.enemies:
 		if e.get("trial","")!="":_proving_rig(game.map,e,e.id,time,dt,joining)
 		else:_vehicle(e,time,dt)
+		if instances.has(e.id):preload("res://src/haul_trim.gd").ride(instances[e.id],e,time)
 	for w in game.wrecks:
 		var key: int = (1 << 32) + w.id
 		if w.get("trial","")!="":

@@ -123,6 +123,7 @@ func sync(host,g,now:float,tier:int):
 			if post:frame.rotation.y=post_yaw(g.map,Vector2(a.x,a.z))
 		visible[id]=true
 		var body:Node3D=fixtures[id]
+		if not post:preload("res://src/haul_trim.gd").ride(body,a,now)
 		if level:preload("res://src/shift_hands.gd").attend(body,a.type,a.level,a.branch,a,now)
 		var impact:=.0
 		if post:body.position=Vector3(a.x,.02,a.z)

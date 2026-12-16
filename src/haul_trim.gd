@@ -15,6 +15,8 @@ const ASH=preload("res://src/stack_heat.gdshader")
 static var tools:={}
 var b:=B.new()
 var vents:=PackedVector3Array()
+var lookout:=B.new()
+var bearing:=Vector3.ZERO
 
 static func fit(body:Node3D,job:String,seat:=Transform3D.IDENTITY):
 	if not tools.has(job):
@@ -22,7 +24,11 @@ static func fit(body:Node3D,job:String,seat:=Transform3D.IDENTITY):
 		shop._work(job)
 		if shop.b.verts.is_empty():return
 		var master:=shop.b.finish("BoardIron") as MeshInstance3D
-		var template:=[master.mesh,master.material_override]
+		var template:=[master.mesh,master.material_override,null,null]
+		if not shop.lookout.verts.is_empty():
+			var hand:MeshInstance3D=shop.lookout.finish("WatchPlatform")
+			template.append_array([hand.mesh,hand.material_override,shop.bearing])
+			hand.free()
 		if shop.vents.size()>0:
 			var ribbon:=B.new()
 			for p in shop.vents:
@@ -31,7 +37,8 @@ static func fit(body:Node3D,job:String,seat:=Transform3D.IDENTITY):
 			var heat:=ShaderMaterial.new()
 			heat.shader=ASH
 			heat.set_shader_parameter("hot",job in ["breaker","buggy","pinch","bike","collector","press","boiler"])
-			template.append_array([draft.mesh,heat])
+			template[2]=draft.mesh
+			template[3]=heat
 			draft.free()
 		tools[job]=template
 		master.free()
@@ -42,13 +49,49 @@ static func fit(body:Node3D,job:String,seat:=Transform3D.IDENTITY):
 	iron.material_override=parts[1]
 	iron.transform=seat.affine_inverse()
 	body.add_child(iron)
-	if parts.size()>2:
+	if parts.size()>4:
+		var watch:=MeshInstance3D.new()
+		watch.name="WatchPlatform"
+		watch.mesh=parts[4]
+		watch.material_override=parts[5]
+		watch.set_meta("hinge",parts[6])
+		iron.add_child(watch)
+	if parts[2]:
 		var draft:=MeshInstance3D.new()
 		draft.name="StackHeat"
 		draft.mesh=parts[2]
-		draft.material_override=parts[3]
+		draft.material_override=parts[3].duplicate()
 		draft.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		iron.add_child(draft)
+
+# Carry the cupola, hands and lamp through one bearing. The engine
+# pulse is a change in speed, never a flash tied to map coordinates.
+static func ride(root:Node3D,e:Dictionary,now:float):
+	if not root.has_meta("road_motion"):
+		root.set_meta("road_motion",root.find_children("StackHeat","MeshInstance3D",true,false)+root.find_children("WatchPlatform","MeshInstance3D",true,false))
+	var pieces:Array=root.get_meta("road_motion")
+	if pieces.is_empty():return
+	var dt:=now-float(root.get_meta("prior_time",now))
+	if dt<=0. and root.has_meta("prior_time"):return
+	var speed:=float(e.get("velocity",e.get("speed",0.)))
+	if dt>0.:speed=maxf(0.,(float(e.distance)-float(root.get_meta("chainage",e.distance)))/dt)
+	var hit:=float(root.get_meta("impact",0.))*exp(-dt*9.)
+	if e.hp<root.get_meta("condition",e.hp):hit=1.
+	var surge:=maxf(smoothstep(.29,1.49,speed-root.get_meta("road_speed",speed)),float(root.get_meta("boost",0.))*exp(-dt*8.))
+	root.set_meta("boost",surge)
+	root.set_meta("prior_time",now)
+	root.set_meta("condition",e.hp)
+	root.set_meta("impact",hit)
+	root.set_meta("road_speed",speed)
+	root.set_meta("chainage",e.distance)
+	var phase:=now*1.63+float(e.id)*2.47
+	for item in pieces:
+		if item.has_meta("hinge"):
+			var p:Vector3=item.get_meta("hinge")
+			var r:=Basis(Y,.26*sin(phase)*cos(.413*phase))*Basis(Z,.009*sin(phase*3.71)+hit*.082)
+			item.transform=Transform3D(r,p-r*p)
+		else:
+			item.material_override.set_shader_parameter("engine",Vector3(phase,surge,clampf(1.-float(e.hp)/maxf(1.,e.max_hp),0.,1.)))
 
 static func seat(bed,unit:float,box:AABB,job:String):
 	var foot:=box.get_center()
@@ -169,6 +212,9 @@ func _intake(at:Vector3,d:float):
 # Low open coaming, hinged lid and a pale sheepskin jacket. The larger
 # wreck crews search the queue by lamp. The others carry binoculars.
 func _watch(p:Vector3,d:float,search:=false):
+	var frame:=b
+	b=lookout
+	bearing=p
 	var canvas:=Color("d6bc89") if search else Color("bf9c68")
 	b.pipe(p-Y*.094*d,p+Y*.027*d,.184*d,IRON,16)
 	b.pipe(p+Y*.019*d,p+Y*.049*d,.198*d,LIP,16)
@@ -214,6 +260,8 @@ func _watch(p:Vector3,d:float,search:=false):
 		b.pipe(lamp+X*.066*d,lamp+X*.074*d,.081*d,Color("ffedbb"),18)
 		for s:float in [-1.,1.]:
 			b.pipe(lamp-X*.11*d+Z*.09*s*d,lamp+Z*.15*s*d,.022*d,BLACK)
+
+	b=frame
 
 # Recovered mine conveyor teeth, pipe bumpers and bolted corner returns.
 # Ends fold back at the corners so the tyres can still occupy one lane.
