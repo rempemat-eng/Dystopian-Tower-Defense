@@ -1,29 +1,47 @@
-# Dustline 1.4.3 · eight-stop field review
+# Dustline 1.4.4 · Field review
 
-[Native Play frames](maps/) · [Rendering and M4 test](Render.md) · [All 39 shifts](Balance.md) · [People](People.png) · [Equipment off the post](Weapons.png) · [Play index](Index.png) · [Greyscale](Value.png)
+[21 crews at Play](Refits.png) · [Eight stops](maps/) · [First visits](Balance.md) · [People](People.png) · [Equipment](Weapons.png) · [Previous review](https://github.com/rempemat-eng/Dystopian-Tower-Defense/tree/0b38e89/review/pass)
 
-The most useful comparison is the [previous Pass crossing](https://github.com/rempemat-eng/Dystopian-Tower-Defense/blob/ea1a30e/review/pass/maps/Pass-final.png) beside the [new crossing](maps/Pass-final.png). Both are High at 35° and 165%. The new orders and spacing change arrival times. The two busy views are 21 simulation ticks apart. The [previous sheets](https://github.com/rempemat-eng/Dystopian-Tower-Defense/tree/ea1a30e/review/pass) and the [first colour correction](https://github.com/rempemat-eng/Dystopian-Tower-Defense/tree/99c7c30/review/pass) remain available for comparison.
+## What to look for
 
-![Blind return, wave 9 at Play](maps/Pass-final.png)
+**At the mill**, follow the cloth across the yard. Two carts and a stack of tied cores occupy the gap between the return roads. Used rolls face the dryer. Three dye baths share a header. The [earlier pass](https://github.com/rempemat-eng/Dystopian-Tower-Defense/blob/0b8056d/review/pass/maps/mill.png) left the middle and the west end open. Compare [the same tick now](maps/mill.png). The apron needs room to get stock past the shutters.
 
-## What I would check first
+**At Play**, compare the three columns of the [refit strip](Refits.png) at actual size. Each row keeps its Issue model and shows the final Q and E refits. Silhouette changes start when the crew takes a branch. Gun nest Q now has two hooded task lamps. The first pair of shades looked like signs on posts. E retains its full roof. The [four views](angles/nest.png) show how the lamps sit behind the parapet.
 
-* **Impact and recovery.** In the [Stovepipe clip](mortar.mp4) the first impact blooms near 0.45 s. At 0.7 s the separated brown dust and dark fragments show the point of contact. By 1.3 s the truck has moved and the smoke remains behind. The plume rises and fades over two seconds. Small impacts use short sparks and dirt. The muzzle effect and unheaded tracer replaced the four-point flares and orange darts. The [turning watch](Turn.mp4) shows the revised profile in three directions.
-* **Queue clearance.** In the [Gun nest split](nest.mp4), check the Runner behind the Bowser at frames 12–18. At this angle the tank hides part of the bike. I checked every frame from 12 through 18. The tightest gap between the [two model outlines viewed from above](maps/Runner.svg) is **0.316 m**. The separate 60 Hz traffic test finds **0.354 m** between simplified rounded footprints during these 21 ticks and **0.216 m** over the encounter. The model test includes the projecting parts. Neither test excludes camera occlusion or certifies every vehicle pairing.
-* **Crew colour.** The glyph plates keep the original stencil. The backing timbers and sill now show between short patches of oxide. The bright end of the automatic post is gone. The low net and prone watch, broad open parapet and tall automatic head are the first three marks I look for in [Gunnery](Crews-01.png). The ladder has a clear arrival point. The high perch now moves with Cloudburst. Look at the [equipment sheet](Equipment-01.png) at its native size. Small fittings remain far easier to distinguish up close.
-* **People.** The fingertips now curl separately around the shared control poses. Seams split the knuckles and the elbows have separate guards. The two Board hands have lighter scarves, layered shoulders, knee straps and different silhouettes. A coat and belt rise clear of the roof opening. [People](People.png) isolates these poses. The hand details still disappear first at Play.
-* **Fleet.** A stone brow braces the tipper. A roof hand on the Felt carrier now clears the moving rolls. The Sling carrier has a dock hand and tied lifting links. The Pontoon van has paired push knees and tyre fenders. Reusing the mill wagon used to drop nested animated parts. Every copy now gets its own rider and exhaust material. The road test instantiates two, then checks animation, pause and acceleration across the fleet.
-* **Wear and crossings.** I traced the remaining figure south of the Pass crossing to a circular pit touching a separate skid. A regression projects the round mark back into the affected road section. Pits and their chips now stay out of braking runs, including on crossing approaches. Skipping a pit still consumes its random samples so repairs farther down the road do not jump. Deposits break up the shoulder and the bright edge grit is smaller. Salt’s ramp caps sit below the surface and the crane holds mixed offcuts. The Gate tug lost the floating wave symbol.
-* **Forecast.** Read the unshortened vehicle names on [Low Tide Works](maps/coast.png), [Rag mill](maps/mill.png) and [The thaw line](maps/thaw.png). Long names use two baselines inside the same strip.
-* **Performance.** The [two-preset census](Render.md) records geometry and submissions per stop. The Works submitted the most draw calls on High (670). The Pass submitted the most primitives (2.16 million, including 1.08 million for shadows). The 24-row Mac reporting path and 358 benchmark checks passed here. The Linux machine uses software rasterization. I have no M4 timings.
+**At the bend**, watch the [Buggy behind a Bowser](maps/Queue.png). The 1.4.3 frame is on top. The cab below edges towards the camera while the Bowser holds its line. The [split-fire clip](nest.mp4) shows the handover to real shoulder travel. The tanker still hides part of the rider at some bearings. The closest gap between their overhead outlines in frames 12–18 was [0.316 m](maps/Runner.svg).
 
-**Test scope.** The closing run covered 17 targeted gameplay, road, scenery and rig suites with 6,577 checks. Separate checks covered vehicle motion, materials, forecast text, hit effects and the benchmark. I did not repeat every historical control replay.
+**Up close**, the [crew portraits](People.png) show individual curled fingers and a separate thumb. The [equipment sheet](Weapons.png) and [turning watch](Turn.mp4) show the revised Long sight outline. Pitch pot has a narrower, straight-ended profile. At Play the hand reads as a grip. Individual fingers are usually smaller than a pixel.
 
-The material changes keep a deliberate separation between top and side faces. In [the Cut](Fleet-02.png) dust collects on a dark chassis. In [the mill](Fleet-04.png) indigo and madder sit apart from the Union trim. At Play the weakest distinctions are still the two weighing jobs and the small monitor fittings. A crowded shoulder can be physically clear but difficult to read. The campaign orders win without training. Two still take very little damage before wave nine.
+## Reading the comparisons
 
-## Supporting checks
+[Issue index](Index.png) · [Greyscale](Value.png) · [Scale reference](scale/) · [Four bearings](angles/)
 
-The following detail notes cover the work leading to this revision. The [plant studies](plant/), [cable investigation](lines/), [release triptychs](releases/) and [four-quadrant captures](../logic/) are earlier inspection records. Use the eight native frames and the two Play clips above for current effects and colours.
+| Play and close | Sheets |
+|---|---|
+| Posts at Issue | [1–7](Crews-01.png) · [8–14](Crews-02.png) · [15–21](Crews-03.png) |
+| Branches and height reference | [1–7](Equipment-01.png) · [8–14](Equipment-02.png) · [15–21](Equipment-03.png) |
+| Haul Board | [1–6](Fleet-01.png) · [7–12](Fleet-02.png) · [13–18](Fleet-03.png) · [19–24](Fleet-04.png) · [25–30](Fleet-05.png) |
+
+The comparison baseline is 1.4.3. Vehicle finishes and the department plates were already approved. Expect small changes in the people and no new fleet liveries. The [impact clip](mortar.mp4) and [render measurements](Render.md) remain the 1.4.3 records. The benchmark is unchanged pending Matt’s M4 run.
+
+## Checks and remaining limits
+
+* The [silhouette test](../../test/survey/refits.gd) compares each pair of alpha masks at 165%. All 63 pairs differ. The closest pair was Long sight Issue versus E, with 1,632 changed pixels. The low side screens are easier to see across the post than along it. A difference in coverage alone cannot establish that a player can name a branch.
+* The operator check sampled 105 configurations, including both intermediate refits. Moving the shade supports cleared the initial contacts. The revised Gun nest alone passed a further five configurations with 140,096 pair checks. The Low asset test caught three canvas omissions. All 94 stock checks now pass.
+* The queue test exercises four headings and the return from a shoulder pass. A first implementation logged a shifted cab position as the combat target. A legal edge shot then failed the range check. The log now keeps the road station and passes the offset only to the renderer. All 2,462 queue checks and 149 stress checks passed.
+* [Yard inspection](maps/Workyards.md) covers loose stock, road edges and crew space. A trestle originally crowded a dock site. Some custom placements could also overlap loose stock. The game now removes only the occupied load for the duration of the placement. The quay inspection now addresses the pier by name because loose stock can precede it in the scenery list.
+* [Balance](Balance.md) covers active, untrained campaign orders. It cannot predict a first-time player’s success. Empty return at Ropewalk is still the more forgiving order. The Drought floor applies to the tested orders. There is no in-game protection from a loss.
+
+This pass adds no stops, crews or enemies. The earlier [plant studies](plant/), [cable investigation](lines/), [release frames](releases/) and [four-quadrant captures](../logic/) are archived evidence from their respective revisions.
+
+## Package
+
+The universal Mac archive passed resource, signature, executable, Retina and licence checks. The exported pack ran headless for 90 frames in Linux. No Mac runtime test was available. The app has a local ad hoc signature and is not notarized. The checked ZIP has SHA-256 `5a19c992d924b8d94eabaa6dcf5be74c5eac56a349c907f6c9e59dc9d5262bb9`.
+
+<details>
+<summary>Earlier inspection notes and reproduction commands, retained for reference</summary>
+
+The notes below predate 1.4.4. For the images that accompanied them, use the [original inspection folder](https://github.com/rempemat-eng/Dystopian-Tower-Defense/tree/0b38e89/review/pass).
 
 ## What crossed the road
 
@@ -148,3 +166,5 @@ godot --headless -s test/frontier/line/attachment_test.gd
 godot --headless -s test/fx_test.gd
 godot --resolution 320x180 -s test/frontier/line/cycle_review.gd -- /tmp/union-check --proof
 ```
+
+</details>

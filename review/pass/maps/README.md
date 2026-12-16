@@ -1,34 +1,27 @@
-# Eight stops at Play · 1.4.3
+# Eight stops at Play · 1.4.4
 
-Each linked PNG is one 1920 × 1080 Godot frame. High, Standard difficulty, 35° tilt, 165% zoom, normal HUD. The 16 × 9 grid starts at the top left. Each cell measures 120 pixels square. The game played through the preceding waves with the available crew roster. The recorder requires at least four posts, eight vehicles in the simulation and a firing event. Some vehicles can be outside this camera view.
+These are native 1920 × 1080 Godot frames, captured with the HUD at 165%, Standard tilt (35°), High graphics and Standard difficulty. The PNGs are untouched. Each capture follows a live order from wave one. The recorder requires at least four posts, eight vehicles and a firing event in the simulation. Some traffic can be outside the crop. Ticks are local to the named wave.
 
-| Stop | Inspection area | Result at Play |
-|---|---|---|
-|[Deadwater Pass](deadwater.png)|C4–D5 and G14|The entering pair clear the rail. A compact round pit formed a head over a forked tyre print south of the box junction. Keeping pits out of the tyre run removes the head. The two faintly diverging tracks remain. Above them the dark cloud is the short-lived smoke from the hit.|
-|[Limekiln Cut](limekiln.png)|C3–D6, C10–E13 and H4–H6|The lettering, conveyor, road edge and pit are separate. A dark cab remains visible on the ramp past the kiln. The upper grade brushes the forecast when the camera is centred. Pan north for the whole entry queue.|
-|[Salt Exchange](salt.png)|F3–G6 and B12–G13|The low service caps no longer stand on the ramp. The hopper holds broken panels, wheels, pipe and loose cable. The crossing stays readable without bright chips along the wheel path.|
-|[Low Tide Works](coast.png)|D6–D15 and H12–H16|The tender keeps its lateral offset through rejoining. A passing bike has to clear the hull before returning. The deck still hides part of an underpassing vehicle. The large side wave mark is gone.|
-|[Ropewalk](canal.png)|C3–C7 and D7–G14|A dark smoke puff trails the stop on the west approach. Both tracks have paired rails. The winding yard has a cable laydown area with a clear gate. At the camera edge the last trailer can be off-screen.|
-|[Rag mill](mill.png)|B2–C8, C11–D12 and F3–G12|The blind ends are clear of the turning road. The yard separates rolls by finish. The dye cart and shed can both be approached. The Patch balloon label uses both lines. The high approach is still visually busier than the lower yard.|
-|[Dry Dock 12](dock.png)|C3–D6, D8–G14 and H9–H16|The cradle meets the road at the lift. The rack and long tubular stock sit outside the bend. Fenders alternate with timber posts. A crew on the far side can project onto a cab on the lift.|
-|[The thaw line](thaw.png)|B2–B14, C9–D14 and F11–G13|Daylight remains between the upper queue's ground contacts. The snow fences and conifers break the flat open ground without crossing the service pipes. Ice runner and Travelling boiler retain their full names.|
+| Stop | Wave / tick | Reserve / scrap | What to check in the frame |
+|---|---:|---:|---|
+| [Deadwater Pass](deadwater.png) | 9 / 2439 | 15 / 96 | Look above the beam pump at the Buggy following a Bowser. The [same-tick crop](Queue.png) pairs 1.4.3 above 1.4.4. The east bank is a free building area. |
+| [Limekiln Cut](limekiln.png) | 9 / 1296 | 12 / 86 | The kiln apron stays open between the cooling line and the siding. The two slopes show different sight lines into the queue. |
+| [Salt Exchange](salt.png) | 9 / 2454 | 12 / 141 | The original sampling tick no longer met the firing requirement. This frame shows a shot on the crossing run. Brine, the working radius of the crane and empty pads stay clear. |
+| [Low Tide Works](coast.png) | 10 / 4944 | 9 / 74 | The lower road is loaded while the upper deck is free. The band below the ramp is reserved for the changing tide. The elevated deck can briefly hide traffic below it. |
+| [Ropewalk](canal.png) | 10 / 1152 | 8 / 14 | Look right of the table for the winding shed, twin pitch tubs, bound coils and tension frame. The west cart track gives access to the large drums. |
+| [Rag mill](mill.png) | 10 / 2094 | 15 / 66 | Follow the two cloth skips, tied cores, dye stains, drying samples and vats from west to east. Compare the [first revision at the same tick](https://github.com/rempemat-eng/Dystopian-Tower-Defense/blob/0b8056d/review/pass/maps/mill.png). |
+| [Dry Dock 12](dock.png) | 10 / 1377 | 11 / 71 | Chocked pipe, keel blocks, roof vents and a narrow plate trestle occupy the repair area. The turn and crane travel stay clear. |
+| [The thaw line](thaw.png) | 10 / 1056 | 12 / 108 | A sledge of insulated stock sits between the basins. Keep both thaw surfaces and the steam visible. |
 
-[Render counters by stop](../Render.md) · [First-arrival spending and reserve](../Balance.md) · [Runner and Bowser check](../../../test/play_gap_test.gd)
+## Open ground
 
-## How to read this evidence
+I checked all eight images on the 16 × 9 grid. For a second pass I looked for groups of four or more neighbouring quiet cells. Each cell is 120 pixels square. The screen test uses the seven full rows between HUD bars, luminance deviation under 13.2 and fewer than 3.8% of pixels with a combined horizontal and vertical brightness step above 30. A low-detail surface can be useful, so the flags lead to a visual inspection.
 
-The grid checks are visual. One frame cannot establish clearance through a whole animation. The vehicle test checks oriented footprints through the original three-vehicle approach and on three busy curves. The operator mesh gate uses different geometry and checks the moving crews themselves.
+* **Pass, B13–B15 and C15–C16.** Outer dirt along the long bend. The rock and dry scrub break its surface. I kept the open shoulder available for placement.
+* **Ropewalk, E2–E5 and F2.** The wheel tracks end at the bank of cable drums. A rack or another cart would fill the access path. The new yard work sits across the water.
+* **Mill, E14 and F13–G14.** This area was flagged in the earlier frame. The dye header and three vats break it up in this one. I also added work between the blinds after visual feedback, even though that area passed the image test.
+* No other group of four met both thresholds. The test does not cover other camera positions or prove clearance throughout a wave.
 
-[Pass-final](Pass-final.png) duplicates the new Pass frame so previous links still work. [Crossing](Crossing.png) and the eight CSV files are **earlier inspections**. Their scene revisions and timings differ. Use [the previous set](https://github.com/rempemat-eng/Dystopian-Tower-Defense/tree/ea1a30e/review/pass/maps) for comparisons and the title benchmark for timing the current build.
+[Workyard notes](Workyards.md) · [Runner and Bowser outlines](Runner.svg) · [All shifts](../Balance.md) · [1.4.3 comparison](https://github.com/rempemat-eng/Dystopian-Tower-Defense/tree/0b38e89/review/pass/maps)
 
-## Did the front wheel enter the tanker?
-
-![Runner and Bowser clearance](Runner.svg)
-
-The [Gun nest clip](../nest.mp4) runs at 20 frames per second. At frames 12, 15 and 18 the shapes above trace the convex outlines of the actual moving meshes, including the tyres. Each pair is centred on the two vehicles. The short pale line connects the nearest edges after removing the camera transform. It excludes shadows, contact decals and exhaust. The gaps for all seven frames in order are **388, 375, 371, 382, 365, 333 and 316 mm**. The camera places the bike on the far side. Its front wheel disappears behind the tank without entering it.
-
-The regular [Play check](../../../test/play_gap_test.gd) also samples the intervening simulation ticks with cheaper rounded footprints. The [mesh check](../../../test/survey/nest_clearance.gd) uses the same setup as the clip. Recreate the figure with the following command from the project root.
-
-```sh
-godot --headless -s test/survey/nest_clearance.gd -- --stop=0 --dry --at=9:2439 --out=/tmp/queue
-```
+Pass-final.png is the same Pass frame for existing links. Crossing.png and the CSVs are earlier inspection files. No new performance measurements were taken.
