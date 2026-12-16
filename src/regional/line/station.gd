@@ -205,6 +205,7 @@ func _release():
 		line.root.size_changed.disconnect(line._size)
 		line.line_issue=Callable()
 		if host:
+			host.prefs.fullscreen=line.prefs.get("fullscreen",host.prefs.fullscreen)
 			host.prefs.tilt=line.tilt
 			host.prefs.graphics=line.preset
 			host.prefs.muted=line.muted

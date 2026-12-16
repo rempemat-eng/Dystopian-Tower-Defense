@@ -151,13 +151,6 @@ func _ready():
 	surveyor.tilt(prefs.tilt,true)
 	quality.configure(prefs.graphics,prefs.auto_graphics)
 	record=profile.record
-	if DisplayServer.get_name() != "headless":
-		var usable := DisplayServer.screen_get_usable_rect()
-		var window := get_window()
-		if window.size.x > usable.size.x or window.size.y+55 > usable.size.y:
-			var scale_factor := minf(usable.size.x/1280.0,(usable.size.y-55)/720.0)
-			window.size = Vector2i(Vector2(1280,720)*scale_factor)
-			window.move_to_center()
 	_mount_shift()
 	_apply_settings(true)
 	show_title()
@@ -188,8 +181,7 @@ func _apply_settings(window_change:=false):
 	sound.set_levels(prefs.music,prefs.effects)
 	sound.mute(muted)
 	_apply_graphics()
-	if window_change and DisplayServer.get_name()!="headless":
-		get_window().mode=Window.MODE_FULLSCREEN if prefs.fullscreen else Window.MODE_WINDOWED
+	if window_change:preload("res://src/window_controls.gd").set_mode(get_window(),prefs.fullscreen)
 
 func _apply_graphics():
 	var tier := quality.tier
@@ -934,6 +926,9 @@ func click(p:Vector2,placing_only:=false):
 		sound.play("select")
 
 func _input(event):
+	if preload("res://src/window_controls.gd").matches(event):
+		toggle_fullscreen()
+		return
 	overlay.quiet.input(overlay,event,overlay.ui_zoom())
 	if guide:return
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_F8 and not (event.meta_pressed or event.ctrl_pressed) and modal in ["","settings","pause"]:
@@ -973,9 +968,6 @@ func _input(event):
 			click(cursor,true)
 		dragging = false
 	if event is InputEventKey and event.pressed and not event.echo:
-		if event.keycode==KEY_F and event.meta_pressed and event.ctrl_pressed:
-			toggle_fullscreen()
-			return
 		if event.meta_pressed or event.ctrl_pressed: return
 		match event.keycode:
 			KEY_ESCAPE:
@@ -1008,7 +1000,6 @@ func _input(event):
 			KEY_T: action("priority")
 			KEY_F: action("speed")
 			KEY_M: action("sound")
-			KEY_F11: toggle_fullscreen()
 			KEY_F3: diagnostics.toggle()
 
 func _notification(what):

@@ -351,6 +351,11 @@ func say(msg:String):
 
 func command(event:InputEvent):
 	if not live:return
+	if preload("res://src/window_controls.gd").matches(event):
+		prefs.fullscreen=not prefs.get("fullscreen",false)
+		preload("res://src/window_controls.gd").set_mode(root,prefs.fullscreen)
+		return
+	if event is InputEventKey and (event.ctrl_pressed or event.meta_pressed):return
 	board.quiet.input(board,event,1.)
 	if event is InputEventMouse:cursor=event.position
 	if event is InputEventKey and event.pressed and event.keycode==KEY_TAB:

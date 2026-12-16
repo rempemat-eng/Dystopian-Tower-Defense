@@ -1,4 +1,5 @@
 extends Node2D
+const WindowControls=preload("res://src/window_controls.gd")
 const PaintCode=preload("res://src/union_mark.gd")
 const OrderNotes=preload("res://src/dispatch_aim.gd")
 const Notes=preload("res://src/field_notes.gd")
@@ -1815,7 +1816,7 @@ func guide():
 			label(680,y,row[j],18,PAPER,-1,book)
 		y+=29
 	box(197,594,880,1,EDGE)
-	label(0,614,"Space   Start wave       F   Speed       P   Pause       M   Sound       H   Quick help       F11   Full screen       F3   Performance",17,PAPER,1280)
+	label(0,614,"Space   Start wave       F   Speed       P   Pause       M   Sound       H   Quick help       %s   Full screen       F3   Performance"%WindowControls.hint(),17,PAPER,1280)
 	label(0,633,"%s     /     Esc   Pause or cancel     /     Right-click or Ctrl + click on Mac to cancel"%("Manual salvage only" if game.restriction=="manual" else "V   Take loose scrap between waves or toggle auto-collect"),17,SUB,1280)
 	label(0,652,CAMERA_KEYS,17,GOLD,1280)
 
@@ -1967,7 +1968,7 @@ func settings():
 	label(480,270,"Muted    /    Your levels are saved" if app.muted else "Click a meter or use the step buttons.",18,SUB,-1,book)
 	box(300,291,672,1,EDGE)
 	label(300,327,"FULL SCREEN",21,PAPER,-1,heavy)
-	label(444,326,"F11",18,SUB)
+	label(403,326,WindowControls.hint(),16,SUB,80)
 	_switch("fullscreen",299,app.prefs.fullscreen,486,122)
 	box(634,304,1,32,EDGE)
 	label(661,327,"UI SCALE",21,PAPER,-1,heavy)

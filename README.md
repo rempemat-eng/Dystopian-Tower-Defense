@@ -95,7 +95,7 @@ At six stars the **Crew van** trades all repair seals for one change of crew. Be
 | Esc · Right-click or Control-click | Back or pause · Cancel selection |
 | H · L · M | Quick help in play · Field guide · Mute |
 | F8 · Settings → Fade HUD | Fade idle bars after 1.4 seconds. Move to the top or bottom edge or press any key to restore. Placement, alerts and losses keep the desk visible. |
-| F11 or Control + Command + F · F3 | Toggle fullscreen · Show performance and resolution |
+| Control + Command + F on Mac, F11 elsewhere · F3 | Toggle fullscreen · Show performance and resolution |
 
 ## Saves and upgrades
 
