@@ -132,11 +132,21 @@ static func _port_yaw(map,point:Vector2)->float:
 			if point.distance_squared_to(v)<point.distance_squared_to(near):near=v
 	return -point.angle_to_point(near)
 
+static func mooring_eye(branch:int)->Vector3:
+	return Vector3(.471,1.919,.365) if branch==1 else Vector3(.245,1.528,.365)
+
+static func pull_time(kind:String)->float:
+	return .53 if kind=="gang" else .81
+
+func pull(eye:Vector3,bite:Vector3,f:float,deck:=0.):
+	if 0.<=f and f<1.:
+		pay(eye,bite,smoothstep(0.,.13,f)*(1.-smoothstep(.83,1.,f)),sin(PI*f),.0,deck)
+
 func _visiting(host,g,t:Dictionary,now:float):
 	if t.type=="gang" and g.map.id=="canal":return # the local transfer owns the cut cart
 	if not strokes.has(t.id):return
 	var call:Array=strokes[t.id]
-	var f:float=(now-call[1])/(.53 if t.type=="gang" else .81)
+	var f:float=(now-call[1])/pull_time(t.type)
 	if f<0. or f>=1.:
 		strokes.erase(t.id)
 		return
@@ -144,8 +154,7 @@ func _visiting(host,g,t:Dictionary,now:float):
 	var foot:=Vector3(t.x,.02,t.z)
 	var eye:=Vector3.INF
 	if t.type=="capstan":
-		var invoice:bool=t.branch==1
-		var port:=Vector3(.471 if invoice else .245,1.919 if invoice else 1.528,.365)
+		var port:=mooring_eye(t.branch)
 		var turn:=_port_yaw(g.map,pos)
 		eye=foot+port.rotated(Y,turn)
 	elif host.has_method("travelling_eye"):
@@ -154,7 +163,7 @@ func _visiting(host,g,t:Dictionary,now:float):
 	for e in g.enemies:
 		if e.id!=call[0] or e.get("burrowed",false):continue
 		if not g.map.line_clear(pos,Vector2(e.x,e.z)) or not g._in_range(t,e,t.range):break
-		pay(eye,hitch(e,eye,false),smoothstep(0.,.13,f)*(1.-smoothstep(.83,1.,f)),sin(PI*f),.0,e.get("height",0.))
+		pull(eye,hitch(e,eye,false),f,e.get("height",0.))
 		return
 	strokes.erase(t.id)
 
