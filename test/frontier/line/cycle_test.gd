@@ -24,6 +24,9 @@ func run():
 			var gloves:=[]
 			for part in model.body.find_children("*","Node3D",true,false):
 				if part is Hands and part.worker:gloves.append(part)
+			var heads:={}
+			for hand in gloves:
+				heads[hand]=[hand.coat.transform*Vector3.UP*.274,0.]
 			var auto:bool=key in Hands.AUTOMATIC
 			check((gloves.is_empty()==auto),label+" staffing")
 			var trigger:Node3D=model.body.get_node("Watch").trigger if auto else null
@@ -49,10 +52,15 @@ func run():
 						var hand=model.body.people[i]
 						check(hand.coat.position.x<=.001,label+" operator follows seat")
 				for hand in gloves:
+					var head:Vector3=hand.coat.transform*Vector3.UP*.274
+					heads[hand][1]=maxf(heads[hand][1],head.distance_to(heads[hand][0]))
+					if hand.prone:check(head.y<.171,label+" cheek remains low")
 					for arm in hand.wrists:
 						var at:Vector3=arm[2].global_transform*Vector3.RIGHT
 						check(at.is_finite() and at.distance_to(arm[3].global_position)<.0001,label+" cuff joins glove")
 						if arm[5]:check((arm[5].global_transform*Vector3.RIGHT).distance_to(at)<.0001,label+" lever meets glove")
+			for hand in gloves:
+				check(heads[hand][1]>(.038 if hand.prone else .072),label+" visible weight transfer "+str(heads[hand][1]))
 			if auto:check(moved and first.is_equal_approx(trigger.transform),label+" returns to rest")
 			if key=="blade":check(spark and not model.body.sparks[0].visible,label+" filings finish")
 			if key=="nest":check(flash_seen and not model.body.flashes[0].visible,label+" volley finishes")

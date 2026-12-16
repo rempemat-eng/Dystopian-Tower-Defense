@@ -25,6 +25,7 @@ const STEP:={
 	"grit":Vector3(-.01,.102,.534)}
 const AUTOMATIC:=["repeater","flak","comb","block","scale","condenser"]
 var trigger:Node3D
+var crank:=0.
 var charge:Node3D
 static var patterns:={}
 static var cloth_finish:ShaderMaterial
@@ -183,19 +184,21 @@ func person(parent:Node3D,seat:Vector3,flat:=false,sitting:=true):
 	var jacket:=Kit.new()
 	# A Union shoulder stripe is common. The head profile identifies the job.
 	var hood:=task in ["watch","grit","capstan"] or task=="nest" and uniform==2
-	var peak:=flat or task in ["bell","decant","gang"] or task=="nest" and uniform==1
+	var peak:=task in ["bell","decant","gang"] or task=="nest" and uniform==1
 	var visor:=task in ["pitch","blade","sorter"]
 	var cloth:=CLOTH
 	var cap:=HELMET
-	if hood:
+	if flat:
+		cloth=Color("ad9b72")
+	elif hood:
 		cap=Color("c39243") if task=="watch" else SEAM
 		cloth=Color("b28142") if task=="watch" else Color("798580")
 	elif visor:
 		cap=Color("53443c")
 		cloth=Color("846550")
 	elif peak:
-		cap=Color("eed19b") if flat else Color("a55631")
-		cloth=Color("cebf93") if flat else Color("718272")
+		cap=Color("a55631")
+		cloth=Color("718272")
 	elif task in ["rack","mortar"]:
 		cloth=Color("677465")
 		cap=RIM
@@ -207,10 +210,22 @@ func person(parent:Node3D,seat:Vector3,flat:=false,sitting:=true):
 	jacket.pipe(Y*.16,Y*.201,.116,RIM if flat else SEAM,10,.084)
 	jacket.pipe(Y*.189,Y*.225,.082,RUST,9)
 	var head:=Y*.274+X*.042
-	if flat:head+=X*-.042
-	jacket.pipe(head-Y*.066,head+Y*.05,.066,Color("96593c"),10,.076)
-	jacket.pipe(head-Y*.022,head+Y*.017,.078,BOOT,12)
-	jacket.block(head+X*.072,Vector3(.038,.026,.084),.007,Color("82918b"))
+	if flat:
+		# The prone torso turns its local X axis towards the floor.
+		# Keep the head upright and the single cloth peak over the eyes.
+		var up:=Vector3(-.976,.218,0)
+		var ahead:=Vector3(.218,.976,0)
+		head=Y*.277-X*.004
+		jacket.pipe(head-up*.066,head+up*.048,.065,Color("995c43"),11,.073)
+		jacket.pipe(head-up*.018,head+up*.021,.077,BOOT,12)
+		jacket.beam(head+ahead*.072-Z*.048,head+ahead*.072+Z*.048,.022,.032,Color("839b90"))
+		jacket.pipe(head+up*.021,head+up*.078,.083,Color("ac7046"),14,.059)
+		var bill:=head+up*.034+ahead*.053
+		jacket.beam(bill-Z*.059,bill+Z*.059,.106,.017,Color("654838"))
+	else:
+		jacket.pipe(head-Y*.066,head+Y*.05,.066,Color("96593c"),10,.076)
+		jacket.pipe(head-Y*.022,head+Y*.017,.078,BOOT,12)
+		jacket.block(head+X*.072,Vector3(.038,.026,.084),.007,Color("82918b"))
 	if hood:
 		jacket.pipe(head-X*.037-Y*.102,head-X*.026+Y*.059,.105,cap,12,.094)
 		jacket.pipe(head-X*.023+Y*.053,head-X*.018+Y*.094,.096,cap,10,.055)
@@ -222,7 +237,7 @@ func person(parent:Node3D,seat:Vector3,flat:=false,sitting:=true):
 		jacket.pipe(head+Y*.016,head+Y*.082,.086,cap,12,.064)
 		jacket.beam(head+Y*.057-X*.031,head+Y*.074+X*.1,.119,.025,OIL)
 		jacket.pipe(head-Z*.092,head+Z*.092,.027,BRASS,9)
-	else:
+	elif not flat:
 		jacket.pipe(head+Y*.017,head+Y*.038,.098,cap,14)
 		jacket.pipe(head+Y*.037,head+Y*.091,.083,cap,12,.052)
 		jacket.block(head+Y*.069,Vector3(.15,.051,.024),.009,RIM)
@@ -242,7 +257,6 @@ func person(parent:Node3D,seat:Vector3,flat:=false,sitting:=true):
 	match task:
 		"sight":
 			jacket.pipe(Y*.17,Y*.222,.103,Color("ae5132"),10,.077)
-			jacket.block(head-X*.083+Y*.061,Vector3(.167,.024,.16),.009,cap)
 			jacket.beam(-X*.093+Y*.19,-X*.133-Y*.032,.087,.027,RUST)
 		"mortar","rack":
 			jacket.pipe(head-Z*.107,head+Z*.107,.046,OIL,12)
@@ -295,6 +309,12 @@ func person(parent:Node3D,seat:Vector3,flat:=false,sitting:=true):
 			shaft.pipe(Vector3.ZERO,X,.013,OIL,7)
 			shaft.pipe(.79*X,X,.019,BRASS,8)
 			lever=piece(worker,shaft,"Lever")
+			if sign_z>0 and task in ["winch","capstan","gang"]:
+				var axle:=Kit.new()
+				var hub:=Vector3(.205,.279,.094)
+				axle.beam(hub-Z*.059,Vector3(.205,.0,.035),.037,.042,OIL)
+				axle.pipe(hub-Z*.076,hub+Z*.012,.026,BRASS)
+				piece(worker,axle,"CrankStand")
 		if carry:
 			var load:=Kit.new()
 			load.pipe(-Y*.075,Y*.103,.039,RIM,10)
@@ -324,10 +344,15 @@ func reach(kick:float,pull:float):
 			grip+=Vector3(-.058,.125,-.063)*pull
 		elif task=="nest":
 			grip+=Vector3(-.058*kick,.012*kick-.012*pull,0.)
+		elif parts[5] and s>0. and task in ["winch","capstan","gang"]:
+			# One rotation per winding stroke. The other hand holds
+			# the brake lever. The grip and rod share one pivot.
+			grip=Vector3(.205,.279,.094)+Vector3(.072*cos(crank),.072*sin(crank),0.)
 		elif parts[5] and s>0.:
 			grip+=Vector3(-.062,.034,0.)*pull
 		if parts[5]:
 			var base:=Vector3(.205,.017,.068*s)
+			if s>0. and task in ["winch","capstan","gang"]:base=Vector3(.205,.279,.094)
 			if task=="blade":base=Vector3(.255,.039,.036*s)
 			_span(parts[5],base,grip)
 		parts[3].position=grip
@@ -335,15 +360,20 @@ func reach(kick:float,pull:float):
 		_span(parts[2],elbow,shoulder.affine_inverse()*grip)
 
 func pose(kick:float,pull:float,idle:float):
-	coat.rotation.z=(-1.345 if prone else -.197)+.19*kick+.035*idle
-	coat.position.x=(-.044 if prone else 0.)-.047*kick
+	# Transfer weight from hips to shoulders. Recompute both cuffs
+	# after posing the torso so the hands stay on the controls.
+	coat.rotation.z=-.197+.416*kick-.245*pull+.027*idle
+	coat.rotation.y=.139*pull
+	coat.rotation.x=-.073*pull
+	coat.position.x=-.032*kick+.018*pull
 	sleeve.rotation.z=(.585 if not prone else -.5)*pull-.14*kick
 	sleeve.position.x=-.065*pull
 	sleeve.position.y=.155-.047*pull
 	if prone:
 		sleeve.rotation.z=-.54+.084*pull
 		sleeve.position=Vector3(-.021*pull,.155,.093)
-		coat.rotation.z=-1.354+.039*kick+.011*idle
+		coat.rotation=Vector3(.051*pull,-.135*pull,-1.354+.074*kick+.013*idle)
+		coat.position.x=-.044-.057*kick-.048*pull
 	if charge:
 		sleeve.rotation.z+=.724*pull
 		charge.visible=kick<.21 and pull<.96
@@ -366,9 +396,18 @@ func work(t:Dictionary,now:float):
 			"repeater","flak":trigger.rotation.y=.525*swing
 			_:trigger.rotation.z=-.39+1.56*swing
 		return
-	if t.get("winding",false) or t.get("latch",-1)>=0:swing=sin(now*12.)
+	crank=TAU*(1.-cycle)
+	if t.get("winding",false) or t.get("latch",-1)>=0:crank=now*9.
+	if task in ["winch","gang","capstan"]:swing=sin(crank)
+	elif t.get("winding",false) or t.get("latch",-1)>=0:swing=sin(now*9.)
 	pose(smoothstep(.63,.985,cycle),swing,idle)
-	if task=="pitch":coat.rotation.z-=swing*.39
-	if task in ["winch","gang","bell","capstan","standpipe","sorter","decant","grit"]:sleeve.rotation.z+=.828*swing
-	if task=="watch":coat.rotation.y=.27*swing
+	if task=="pitch":coat.rotation.z-=swing*.288
+	if task in ["winch","gang","bell","capstan","standpipe","sorter","decant","grit"]:sleeve.rotation.z+=.36*swing
+	if task in ["winch","gang","capstan"]:
+		coat.rotation.y=.37*swing
+		coat.rotation.x=.14*(1.-cos(crank))
+	elif task in ["bell","standpipe","sorter","decant","grit"]:
+		coat.rotation.z-=.166*swing
+		coat.rotation.y=.288*swing
+	if task=="watch":coat.rotation.y=.514*swing
 	reach(smoothstep(.63,.985,cycle),swing)
