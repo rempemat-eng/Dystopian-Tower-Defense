@@ -92,7 +92,7 @@ class Buffers extends "res://src/regional/canal/rules.gd":
 		tower_specs.block={"name":"Stop block","cost":74,"range":4.65,"rate":.6,"damage":0,
 			"description":"Brake each fast cab once and stop its sprint. Misses heavy traffic."}
 		paths.block=[
-			{"name":"Check shoe","description":"Longer brake stroke. Resets sooner.","cap_name":"Double stop","cap_description":"Catch another fast cab up to 3 m behind."},
+			{"name":"Check shoe","description":"Longer brake stroke. Resets sooner.","cap_name":"Double stop","cap_description":"Catch a second fast vehicle close behind."},
 			{"name":"Weigh ticket","description":"Earn 4 scrap for each checked cab.","cap_name":"Scale house","cap_description":"Also remove one water of cargo capacity. Minimum one."}]
 	func tower_stats(key:String,level:int,branch:int)->Dictionary:
 		return Tools.stats(level,branch,74) if key=="block" else super.tower_stats(key,level,branch)

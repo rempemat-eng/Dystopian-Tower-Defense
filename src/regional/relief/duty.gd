@@ -73,13 +73,13 @@ const CARDS:={
 
 const TERMS:={
 	"decant":["Stand scale",73,55,86,4.9,.61,6,"Bleed Skin carts to one water. Cannot stop a tractor.",
-		["Fast drum","Quicker reset. Brake the cart for 2 s.","Twin yoke","Bleed a second Skin cart in reach with one stroke."],
-		["Hide rack","Sell each empty skin for 6 scrap.","Cross feed","Close one tank on a Bowser within 4 m of a cart. Once per Bowser."]],
+		["Fast drum","Reset sooner and brake the cart.","Twin yoke","Bleed a second Skin cart in reach with one stroke."],
+		["Hide rack","Sell each empty skin for 6 scrap.","Cross feed","Seal one tank on a nearby Bowser. Once per Bowser."]],
 	"grit":["Gritter",79,62,88,5.54,.72,5,"Stop an Ice runner’s spray and sprint. Ignores vans.",
-		["Feed screw","Faster. Brake an Ice runner and clear spray for 3 s.","Split chute","Brake traffic up to 4 m behind the Ice runner for 1.5 s."],
-		["Scrap runners","Sell each Ice runner’s skis for 5 scrap.","Hot sand","Also clear steam on cabs within 3 m of the rider for 2 s."]],
+		["Feed screw","Brake Ice runners and clear spray.","Split chute","Brake the queue behind the Ice runner."],
+		["Scrap runners","Sell each Ice runner’s skis for 5 scrap.","Hot sand","Also clear steam from nearby vehicles."]],
 	"capstan":["Mooring post",87,58,91,5.32,.52,7,"Fold down a Pontoon van’s shields. Ignores sling loads and the workshop.",
-		["Snub line","Rewind faster. Hold for 2.6 s.","Twin bitts","Hold a moored van on the lift for 1.6 s. A longer brake takes priority."],
+		["Snub line","Rewind faster and hold longer.","Twin bitts","Hold a van on the lift. Keep any longer brake."],
 		["Float salvage","Each set of floats pays 7 scrap.","Barrel sling","Take one drum off each moored van. It now takes 2 diesel."]]}
 
 static func commission(g):

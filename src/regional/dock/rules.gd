@@ -25,7 +25,7 @@ func _init():
 		"description":"Strip slings. Strongest also blocks workshop plates. Deals no damage."}
 	paths.scale=[
 		{"name":"Tare","description":"Ignore light cabs. Brake freight for 2.2 seconds.",
-		 "cap_name":"Overweight","cap_description":"Lock the lift for 2 s after checked ferry freight."},
+		 "cap_name":"Overweight","cap_description":"Stop the lift for two seconds after weighing freight."},
 		{"name":"Duplicate","description":"Pay 3 extra per stopped sling or recovered tank.",
 		 "cap_name":"Goods received","cap_description":"Pay 10 extra on recovery. Lost tanks pay nothing."}]
 

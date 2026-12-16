@@ -11,7 +11,7 @@ const HELP:={
 const REFITS:={
 	"blade":[
 		{"name":"Twin kerf","description":"Take five plates from one truck.","cap_name":"Through cut","cap_description":"If the last plate comes off, deal the full hit as well."},
-		{"name":"Long bar","description":"Reach 0.55 m farther. Quicker drop.","cap_name":"Back stroke","cap_description":"Clip one nearby ground cab for half damage on the return."}],
+		{"name":"Long bar","description":"Reaches farther and drops faster.","cap_name":"Back stroke","cap_description":"Clip one nearby ground cab for half damage on the return."}],
 	"nest":[
 		{"name":"Fourth chair","description":"Watch four different cabs at once.","cap_name":"Full gallery","cap_description":"Five hands. Spare hands can cover aircraft."},
 		{"name":"Long shift","description":"Keep three seats. Harder, slower hits.","cap_name":"Night relief","cap_description":"Every third hit per seat can knock off one plate."}]}

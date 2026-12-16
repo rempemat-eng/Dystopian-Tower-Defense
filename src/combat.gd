@@ -75,6 +75,21 @@ func tower_paths(type: String) -> Array:
 	if postings and postings.specs.has(type):return postings.paths[type]
 	return BRANCHES[type] if BRANCHES.has(type) else rules.paths.get(type, [])
 
+# Q and E pairs. Entries omitted here are already distinct in their home specs.
+const CHOICES:={
+	"repeater":[{"rate":4.65},{"range":4.8}],
+	"comb":[{"damage":40},{}],
+	"mortar":[{"damage":90},{"range":6.25}],
+	"winch":[{"damage":26},{"rate":1.80}],
+	"sight":[{"rate":1.10},{"range":8.45}],
+	"pitch":[{"rate":1.98},{"range":3.95}],
+	"rack":[{"damage":136},{"range":6.5}],
+	"watch":[{"rate":2.65},{}],
+	"standpipe":[{"damage":61},{"range":4.6}],
+	"gang":[{},{"range":5.75}],
+	"bell":[{},{"range":6.65}]
+}
+
 func tower_stats(type: String, level: int, branch := 0) -> Dictionary:
 	var s:=_stock_stats(type,level,branch)
 	if s.is_empty():return s
@@ -89,6 +104,19 @@ func tower_stats(type: String, level: int, branch := 0) -> Dictionary:
 	return s
 
 func _stock_stats(type:String,level:int,branch:int)->Dictionary:
+	var s:=_base_stats(type,level,branch)
+	# First refit only. The final refit still uses the fully equipped post's
+	# numbers. Keep archival orders outside the Regional Line reproducible.
+	if postings and level==2 and CHOICES.has(type) and not s.is_empty():
+		var tuning:Dictionary=CHOICES[type][branch]
+		s.merge(tuning,true)
+		if tuning.has("damage"):
+			s.base_damage=s.damage
+			s.min_damage=s.damage
+			s.max_damage=roundi(s.damage*JAM_MULTIPLIER) if type=="mortar" else s.damage
+	return s
+
+func _base_stats(type:String,level:int,branch:int)->Dictionary:
 	if TYPES.has(type):
 		return stats(type, level, branch)
 	if postings and postings.specs.has(type):return postings.stats(type,level,branch)

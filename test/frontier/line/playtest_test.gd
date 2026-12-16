@@ -60,11 +60,26 @@ func exercise():
 	hud.game=g
 	g._place(g.map.start_site,"repeater")
 	var post:Dictionary=g.towers.back()
-	check("7 to 14" in hud.refit_benefit(post,0) and "35 ms" in hud.refit_benefit(post,1),"Different Ratchet refits")
+	check("7 to 14" in hud.refit_benefit(post,0) and "3× faster" in hud.refit_benefit(post,1),"Different Ratchet refits")
 	check("+" in hud.refit_delta(post,0),"Signed gains against current post")
 	g._place(g.map.start_site,"mortar")
 	post=g.towers.back()
-	check("17%" in hud.refit_benefit(post,0) and "Augers" in hud.refit_benefit(post,1),"Different Stovepipe refits")
+	check("Bigger blast" in hud.refit_benefit(post,0) and "Augers" in hud.refit_benefit(post,1),"Different Stovepipe refits")
+	var jobs=g.TYPES.keys()+g.postings.specs.keys()
+	check(jobs.size()==21,"All campaign crews in refit comparison")
+	for job in jobs:
+		var issued=g.tower_stats(job,1)
+		issued.type=job
+		issued.level=1
+		var q=g.tower_stats(job,2,0)
+		var e=g.tower_stats(job,2,1)
+		check(q.damage!=e.damage or q.rate!=e.rate or q.range!=e.range,job+" changes a live stat")
+		check(hud.refit_delta(issued,0)!=hud.refit_delta(issued,1),job+" gains differ on screen")
+		for b in 2:
+			var help=hud.refit_benefit(issued,b)
+			check(" ms" not in help and " m " not in help and "°" not in help,job+" uses player terms")
+	check(g.tower_stats("mortar",2,0).max_damage==roundi(90.*g.JAM_MULTIPLIER),"Crowd hit follows actual damage")
+	check(g.tower_stats("repeater",2,1).range==4.8 and g.tower_stats("repeater",2,0).rate==4.65,"Reach versus sustained fire")
 	g.wave=10
 	var stock:=g.water
 	for lost in [false,true]:

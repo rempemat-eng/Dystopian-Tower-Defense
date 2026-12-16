@@ -36,8 +36,8 @@ func setup(g)->void:
 	tower_specs[GANG]={"name":"Line gang","cost":78,"rate":.58,"range":5.11,"damage":0,
 		"description":"West only. Drops a tractor cart and saves 2 water. Ignores trucks."}
 	paths[GANG]=[
-		{"name":"Slack rope","cap_name":"Last trolley","description":"Slow 1.8 s. Spare the cart one crush.",
-			"cap_description":"Pin the cab at the bollards for 2.6 s."},
+		{"name":"Slack rope","cap_name":"Last trolley","description":"Slow the truck and save its cart once.",
+			"cap_description":"Hold the truck at the bollards for longer."},
 		{"name":"Twin sheave","cap_name":"Empty return","description":"Take both light carts with one pull.",
 			"cap_description":"Bank one loose load as the trolley returns."}]
 

@@ -12,7 +12,7 @@ const TYPES := {
 	},
 	"mortar": {
 		"name":"Stovepipe", "cost":130, "range":5.6, "damage":55, "rate":.72,
-		"description":"Hits jams beyond 1.65 m. Cover halves blast radius and adds 0.32 s."
+		"description":"Hits crowds beyond the inner ring. Cover delays and halves the blast."
 	},
 	"winch": {
 		"name":"Tow hook", "cost":100, "range":4.1, "damage":15, "rate":1.5,
@@ -63,9 +63,9 @@ const REFITS := {
 }
 const BRANCHES := {
 	"repeater":[
-		{"name":"Feed drum","description":"Longer bursts on one target",
+		{"name":"Feed drum","description":"Fires longer bursts on one target",
 		 "cap_name":"Double clutch","cap_description":"Switch between nearby jammed vehicles without slowing fire."},
-		{"name":"Side deck","description":"Track aircraft faster",
+		{"name":"Side deck","description":"Switches to aircraft faster",
 		 "cap_name":"Split shift","cap_description":"A second shot hits another target. It picks aircraft first."}
 	],
 	"comb":[
@@ -75,13 +75,13 @@ const BRANCHES := {
 		 "cap_name":"Axle stop","cap_description":"Use the strip on one heavy to stop it pushing the queue forward."}
 	],
 	"mortar":[
-		{"name":"Second pit","description":"Reload faster at the same spot",
+		{"name":"Second pit","description":"Bigger blast, faster repeat shots",
 		 "cap_name":"Aftershock","cap_description":"Hit a jam to send a second blast to the back of the queue."},
-		{"name":"Listening set","description":"Flag Augers underground",
+		{"name":"Listening set","description":"Spots buried Augers in range",
 		 "cap_name":"Sounding line","cap_description":"Trade a blast to reveal an Auger near the tunnel exit."}
 	],
 	"winch":[
-		{"name":"High line","description":"Hold longer, mark pays +1 extra",
+		{"name":"High line","description":"Hold longer for 1 extra scrap",
 		 "cap_name":"Run back","cap_description":"Pull a light vehicle back. Hold it in place if blocked."},
 		{"name":"Second drum","description":"Release trucks sooner to salvage",
 		 "cap_name":"Right of way","cap_description":"With reel on, slow trucks while salvaging. Beat a Picker mid-hook."}
@@ -101,7 +101,7 @@ const BRANCHES := {
 	"flak":[
 		{"name":"Upper pair","description":"Hit a third nearby aircraft",
 		 "cap_name":"Second ceiling","cap_description":"A second burst waits for the next aircraft through the same spot."},
-		{"name":"Tracking dish","description":"Reach aircraft 1.25 m farther",
+		{"name":"Tracking dish","description":"Covers more of the flight path",
 		 "cap_name":"Low pass","cap_description":"Hit shoulder riders when no aircraft is in reach."}
 	],
 	"rack":[
@@ -118,7 +118,7 @@ const BRANCHES := {
 	],
 	"standpipe":[
 		{"name":"Accumulator","description":"Fire twice after a lull",
-		 "cap_name":"Return main","cap_description":"A surge pushes again on the same stretch after 0.8 s."},
+		 "cap_name":"Return main","cap_description":"A surge pushes twice on the same stretch."},
 		{"name":"Branch valve","description":"Extinguish fires near the hit",
 		 "cap_name":"Washdown","cap_description":"Clear dust and cool wrecks. Surge protects a loose wreck from one crush."}
 	]

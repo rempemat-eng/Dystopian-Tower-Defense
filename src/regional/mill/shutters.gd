@@ -26,7 +26,7 @@ func _init():
 		{"name":"Day porter","description":"Hold a cab through the next blind.",
 		 "cap_name":"Hand stamp","cap_description":"Pass one call to the following cab."},
 		{"name":"Night porter","description":"Call out a hovering balloon for a partner.",
-		 "cap_name":"Knock off","cap_description":"Cancel one patch. Resets in 8 s."}]
+		 "cap_name":"Knock off","cap_description":"Stop a repair once every eight seconds."}]
 
 func tower_stats(_kind:String,level:int,_branch:int)->Dictionary:
 	return {"rate":1.3,"damage":0,"base_damage":0,"range":[5.7,6.4,6.8][level-1],

@@ -1432,7 +1432,7 @@ func refit_note(t:Dictionary,branch:int)->String:
 		return "Targets hooking Pickers first. Collect by hand."
 	if game.fitting==2 and t.type=="winch" and branch==0:
 		if t.level==1:return "Longer hold. One kill mark."
-		return "Pull light traffic back. Picker hooks in range take +1.5 s."
+		return "Pull light vehicles back. Pickers need 1.5 extra seconds in range."
 	return path.cap_description if t.level>1 else path.description
 
 const GAIN:=Color("afe398")
@@ -1443,10 +1443,12 @@ func refit_delta(t:Dictionary,branch:int)->String:
 	var parts:=PackedStringArray()
 	var power:int=next.damage-t.damage
 	if power:parts.append("%+d hit"%power)
-	if absf(next.rate-t.rate)>.001:parts.append("%+.2f/s"%(next.rate-t.rate))
-	if absf(next.range-t.range)>.001:parts.append("%+.2f m"%(next.range-t.range))
+	if absf(next.rate-t.rate)>.001 and t.rate>0:
+		parts.append("%+d%% speed"%roundi(100.*(next.rate/t.rate-1.)))
+	if absf(next.range-t.range)>.001 and t.range>0:
+		parts.append("%+d%% reach"%roundi(100.*(next.range/t.range-1.)))
 	if next.get("hands",0)>t.get("hands",0):parts.append("+%d crew"%(next.hands-t.hands))
-	return "    ".join(parts) if parts else performance(next)
+	return "   ".join(parts) if parts else performance(next)
 
 func refit_benefit(t:Dictionary,branch:int)->String:
 	if t.level!=1:return refit_note(t,branch)
@@ -1454,14 +1456,13 @@ func refit_benefit(t:Dictionary,branch:int)->String:
 	match t.type:
 		"repeater":
 			if branch==0:
-				return "%d to %d shots, −%d%% delay after 3"%[Game.ratchet_burst(-1,m),Game.ratchet_burst(0,m),roundi(100.*(1.-Game.SUSTAINED_RELOAD))]
-			return "Switch to air in %d ms, down from %d"%[roundi(1000.*Game.swap_delay(1,true,m)),roundi(1000.*Game.swap_delay(-1,true,m))]
+				return "Burst grows from %d to %d shots"%[Game.ratchet_burst(-1,m),Game.ratchet_burst(0,m)]
+			var ratio:=Game.swap_delay(-1,true,m)/Game.swap_delay(1,true,m)
+			if ratio<2.95:return "Switches to aircraft faster"
+			return "Switches to aircraft 3× faster"
 		"mortar":
-			var next:Dictionary=game.tower_stats(t.type,2,branch)
-			if branch==0:
-				return "+%.1f m blast, −%d%% repeat reload"%[next.radius-t.radius,roundi((1.-Game.REPEAT_RELOAD)*100.)]
-			return "Flag buried Augers within %s m"%String.num(next.range,2)
-		"pitch":return "Spray widens from 47° to 71°" if branch==0 else "27° jet stops before wrecks"
+			return "Bigger blast, faster repeat shots" if branch==0 else "Spots buried Augers in range"
+		"pitch":return "Wider spray, slower first burn" if branch==0 else "Narrow jet spares wrecks"
 	return refit_note(t,branch)
 
 func workshop(t:Dictionary):
@@ -1648,11 +1649,7 @@ func hint():
 	elif key in ["upgrade","alternate"]:
 		var t:Dictionary=game.tower_at(app.selected)
 		var branch:int=t.branch if t.level>1 else int(key=="alternate")
-		var b:Dictionary=game.tower_stats(t.type,t.level+1,branch)
-		if b.has("summary"):
-			msg="Level %d    /    %s"%[t.level+1,b.summary]
-		else:
-			msg="Level %d    /    %d opening hit    /    %.2f cycles/s    /    %s"%[t.level+1,b.damage,b.rate,reach_text(b.range)]
+		msg="Level %d    /    %s"%[t.level+1,refit_benefit(t,branch)]
 		if t.level==1:
 			msg+="    •    Level 3    /    "+game.tower_paths(t.type)[branch].cap_name
 		if t.upgrade_cost>game.scrap: msg+="     /     Need %d more scrap"%(t.upgrade_cost-game.scrap)

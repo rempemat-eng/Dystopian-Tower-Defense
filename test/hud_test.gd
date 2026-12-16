@@ -96,7 +96,7 @@ func _run():
 	g.fitting=2
 	check("One kill mark" in panel.refit_note(winch,0),"High line gives up its second mark with Safety cable")
 	winch.level=2
-	check("Picker" in panel.refit_note(winch,0) and "+1.5 s" in panel.refit_note(winch,0),"Run back gains the Picker delay")
+	check("Picker" in panel.refit_note(winch,0) and "1.5 extra seconds" in panel.refit_note(winch,0),"Run back gains the Picker delay")
 	check(panel.refit_note(winch,1)==g.tower_paths("winch")[1].cap_description,"Safety cable does not change the other branch")
 	g.fitting=original_fitting
 	var old_restriction:String=g.restriction

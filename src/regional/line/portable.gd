@@ -72,17 +72,17 @@ func _issue(key:String):
 	var e:Dictionary=paths[key][1]
 	match key:
 		"gang":
-			q.description="Brake a cut truck for 1.8 s."
-			q.cap_description="Also pin the truck for the first 0.7 s."
+			q.description="Brake the truck after cutting the line."
+			q.cap_description="Hold the truck still before it slows."
 			e.description="Cut a second truck within reach."
 			e.cap_description="Bank a released tow when it lies within reach."
 		"bell":
-			q.description="Keep the call for 2.7 s."
+			q.description="Keep the target marked longer."
 			q.cap_description="Call the next cab in the same queue too."
-			e.description="Prefer jammed cabs and brake them for 1.3 s."
+			e.description="Brake jammed vehicles first."
 			e.cap_description="Cancel the next shove by a called heavy."
 		"scale":
-			q.cap_description="Brake a second cab within 3 m behind the heavy."
+			q.cap_description="Brake the next cab close behind the truck."
 			e.description="Pay 3 extra scrap on a recovered Bowser."
 			e.cap_description="Pay 10 extra on recovery. Lost tanks pay nothing."
 		"condenser":
@@ -96,14 +96,14 @@ func _issue(key:String):
 			e.description="Sell each drained skin or cap for 6 scrap."
 			e.cap_description="Seal a nearby Bowser too. One seal per Bowser."
 		"capstan":
-			q.cap_description="Hold the cab still for the first 1.6 s."
+			q.cap_description="Stop the cab before slowing it."
 			e.description="Recover 7 scrap from each moored cab."
 			e.cap_description="Remove one drum from the load. Minimum one."
 		"grit":
-			q.description="Brake the cab and clear its view for 3 s."
-			q.cap_description="Brake traffic up to 4 m behind the cab for 1.5 s."
+			q.description="Brake and clear the cab for longer."
+			q.cap_description="Briefly brake the queue behind the cab."
 			e.description="Recover 5 scrap per set of runners or treads."
-			e.cap_description="Clear nearby cabs of dust or steam for 2 s."
+			e.cap_description="Clear dust and steam from nearby cabs."
 
 func stats(key:String,level:int,branch:int)->Dictionary:
 	if key in Extra.BASE:return Extra.terms(key,level,branch)
