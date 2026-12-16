@@ -314,6 +314,10 @@ static func vehicle(boiler:bool,id:int)->Node3D:
 	preload("res://src/haul_trim.gd").fit(body,"boiler" if boiler else "flush")
 	return root
 
+# Moisture runs down from the fan guard bolts and collects in the skids.
+const IRON_BLUE:=Color("384847")
+const SCALE_RUST:=Color("814626")
+
 static func _filter(b:B,p:Vector3,w:float):
 	b.block(p,Vector3(w,.475,.189),.026,BLACK)
 	for j in 17:
@@ -321,7 +325,7 @@ static func _filter(b:B,p:Vector3,w:float):
 		b.beam(tip-Y*.215,tip+Y*.212,.051,.02,SILVER if j%5 else EDGE)
 	for s:float in [-1.,1.]:
 		b.pipe(p+X*w*.512*s-Y*.23,p+X*w*.512*s+Y*.256,.054,COPPER,10)
-		b.beam(p-X*w*.5+Y*.224*s,p+X*w*.5+Y*.224*s,.264,.063,BLUE)
+		b.beam(p-X*w*.5+Y*.224*s,p+X*w*.5+Y*.224*s,.264,.063,IRON_BLUE)
 	for i in 3:
 		var t:=p+Y*(i*.122-.122)+Z*.153
 		b.pipe(t-X*w*.493,t+X*w*.493,.018,DARK)
@@ -338,7 +342,16 @@ static func condenser(level:int,branch:int)->Node3D:
 		for z:float in [-.498,.435]:
 			var foot:=Vector3(.601*s,.124,z)
 			b.block(foot+Y*.051,Vector3(.186,.122,.179),.032,BLACK)
-			b.beam(foot,foot+Y*1.632,.071,.074,BLUE)
+			b.beam(foot,foot+Y*1.632,.108,.108,IRON_BLUE)
+			b.block(foot+Y*.194,Vector3(.148,.236,.142),.014,SCALE_RUST)
+			b.block(foot+Y*.301,Vector3(.156,.041,.15),.01,STEEL)
+			b.pipe(foot+Y*.194+Z*.07,foot+Y*.194+Z*.092,.027,DARK,6)
+			if z>0.:
+				var leak:=foot+Y*1.565+Z*.055
+				var run:=leak-Y*(.61 if s<0. else .34)
+				b.quad(leak-X*.051,run-X*.014,run+X*.009,leak+X*.029,SCALE_RUST)
+				b.quad(leak-X*.024,run-X*.004+Z*.002,run+X*.005+Z*.002,leak+X*.001,Color("a36137"))
+				b.pipe(leak-Z*.018,leak+Z*.036,.037,STEEL,6)
 			b.beam(foot+Y*.109,foot+Y*.822-Z*z*1.79,.054,.041,STEEL)
 		b.beam(Vector3(.608*s,1.71,-.567),Vector3(.608*s,1.71,.56),.083,.112,OXIDE)
 	_filter(b,Vector3(0,1.361,.411),1.014)
@@ -359,17 +372,25 @@ static func condenser(level:int,branch:int)->Node3D:
 	S._stamp(b,Vector3(-.193,.978,.516),X*.232,Y*.063,"C 04")
 	# Pull-through fan and its belt cage. Rotor is recessed below two
 	# steel guards, always legible at the fit-plan projection.
-	b.block(Y*1.769,Vector3(1.384,.081,1.146),.061,BLUE)
+	b.block(Y*1.741,Vector3(1.384,.133,1.146),.061,DARK)
+	b.block(Y*1.788,Vector3(1.348,.048,1.109),.042,IRON_BLUE)
+	for s:float in [-1.,1.]:
+		for t:float in [-1.,1.]:
+			var lug:=Vector3(s*.571,1.812,t*.432)
+			b.pipe(lug,lug+Y*.006,.091,SCALE_RUST,8,.075)
+			b.pipe(lug+Y*.006,lug+Y*.05,.047,STEEL,6)
+			b.pipe(lug+Y*.05,lug+Y*.067,.025,EDGE,6)
+		b.beam(Vector3(s*.649,1.794,-.492),Vector3(s*.649,1.794,.5),.042,.071,STEEL)
 	b.pipe(Y*1.807,Y*1.91,.488,STEEL,24)
 	b.pipe(Y*1.911,Y*1.92,.441,DARK,24)
 	var fan:=B.new()
 	for i in 7:
 		var arm:=X.rotated(Y,TAU*i/7.)
 		var axis:=arm.cross(Y)
-		fan.quad(arm*.067,arm*.403+axis*.061,arm*.376+axis*.197+Y*.022,arm*.072+axis*.055,SILVER)
+		fan.quad(arm*.067,arm*.403+axis*.061,arm*.376+axis*.197+Y*.022,arm*.072+axis*.055,EDGE if i%3 else Color("75654e"))
 	fan.pipe(-Y*.028,Y*.044,.126,OXIDE,12)
 	mount(root,fan,"Impeller",Y*1.941)
-	_coil(b,Y*1.991,Y,.495,.031,BLUE)
+	_coil(b,Y*1.991,Y,.495,.031,IRON_BLUE)
 	for s:float in [-1.,1.]:
 		var start:=Y*1.911+X*.477*s
 		b.pipe(start,start+Y*.097,.022,EDGE,6)
@@ -398,7 +419,7 @@ static func condenser(level:int,branch:int)->Node3D:
 		for j in 5:
 			var blade:=Vector3(.53,.604+j*.136,.118)
 			b.pipe(blade-Z*.526,blade+Z*.242,.034,COPPER,10)
-		b.block(Vector3(-.624,.83,-.122),Vector3(.187,1.39,.623),.026,BLUE)
+		b.block(Vector3(-.624,.83,-.122),Vector3(.187,1.39,.623),.026,IRON_BLUE)
 		if level==3:
 			b.block(Vector3(0,.203,.686),Vector3(1.394,.087,.464),.034,STEEL)
 			for k in 13:b.block(Vector3(.098*(k-6),.278,.685),Vector3(.063,.093,.436),.011,COPPER)

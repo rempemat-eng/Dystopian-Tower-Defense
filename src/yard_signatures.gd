@@ -18,11 +18,11 @@ static func _bend(b,points:Array,r:float,paint:Color):
 		var v:Vector3=p.direction_to(points[1] if p==points[0] else points[-2])
 		b.pipe(p,p+v*r*1.42,r*1.23,ZINC,10)
 
-static func _hoop(b,hub:Vector3,r:float,width:float,c:Color):
+static func _hoop(b,hub:Vector3,r:float,width:float,c:Color,patches:Dictionary={}):
 	for n in 20:
 		var a:=X.rotated(Z,n*TAU/20)
 		var v:=X.rotated(Z,(n+1)*TAU/20)
-		b.beam(hub+a*r,hub+v*r,width,width,c)
+		b.beam(hub+a*r,hub+v*r,width,width,patches.get(n,c))
 		if not n%5:b.pipe(hub+a*r,hub+a*r+Z*width*.78,width*.35,ZINC,7)
 
 static func mount(b,job:String,level:int,branch:int):
@@ -93,7 +93,7 @@ static func mount(b,job:String,level:int,branch:int):
 				b.pipe(head-X*.228,head+X*.228,.097,GREEN,12)
 				b.pipe(head+X*.216,head+X*.255,.108,CHALK,12)
 		"decant":
-			# Measured draw. Twin necks and a cross-feed tank have different skylines.
+			# Measured draw. Twin necks and a calibrated header have different skylines.
 			for i in (2 if q else 1):
 				var foot:=Vector3(-.464+.421*i,.162,-.28)
 				var top:=foot+Y*(1.33 if i==0 else 1.12)
@@ -122,12 +122,24 @@ static func mount(b,job:String,level:int,branch:int):
 				var tip:=gauge+Z*.023+X.rotated(Z,.35+.502*i)*.086
 				b.pipe(tip,tip+Z*.011,.008,INK,6)
 			if e:
-				var drum:=Vector3(.177,1.513 if last else 1.236,-.251)
-				b.pipe(drum-X*.409,drum+X*.497,.237,OX,18)
-				for dx in [-.257,.326]:
-					var hoop:Vector3=drum+X*dx
-					b.pipe(hoop,hoop+X*.054,.246,ZINC,16)
-					b.beam(hoop,hoop-Y*.674,.058,.064,CAST)
+				# Square measuring chest below the cross-feed. A recessed
+				# sight glass lines up with the marks on the main vessel.
+				var chest:=Vector3(.177,1.513 if last else 1.236,-.251)
+				b.block(chest,Vector3(.842,.41,.372),.054,Color("665338"))
+				b.block(chest+Y*.198,Vector3(.882,.066,.415),.035,Color("67715d"))
+				for s:float in [-1.,1.]:
+					var brace:=chest+X*.321*s
+					b.beam(brace,brace-Y*.674,.064,.071,CAST)
+					b.block(brace,Vector3(.051,.43,.397),.009,Color("4f4940"))
+					for dy:float in [-.156,.134]:
+						var lug:=brace+Y*dy+Z*.196
+						b.pipe(lug,lug+Z*.018,.021,ZINC,7)
+				var face:=chest+Z*.187
+				b.block(face,Vector3(.435,.266,.027),.021,INK)
+				b.block(face+Z*.017-Y*.051,Vector3(.384,.112,.019),.006,GLASS.darkened(.31))
+				for j in 7:
+					var mark:=face+X*(j-3)*.054+Y*.098+Z*.03
+					b.beam(mark,mark-Y*(.084 if j%3 else .145),.014,.016,ZINC)
 		"capstan":
 			# The dock's leaning steel sheer legs carry a single hanging block.
 			var head:=Vector3(.471 if e else .245,1.919 if e else 1.528,.252)
@@ -137,8 +149,22 @@ static func mount(b,job:String,level:int,branch:int):
 				b.beam(foot.lerp(head,.48),foot.lerp(head,.58),.128,.107,INK)
 				b.pipe(foot+Z*.544,head,.029,CAST)
 			var block:=head+Z*.113
-			b.pipe(head-Z*.142,block,.175,CAST,16)
-			b.pipe(block,block+Z*.043,.104,OX,14)
+			if e and last:
+				# A larger grooved sheave on a through pin. The fall leaves
+				# the right rim in line with the hook below it.
+				b.pipe(head-Z*.18,block+Z*.057,.181,CAST,24)
+				for dz:float in [-.083,.078]:
+					var cheek:=head+Z*dz
+					b.pipe(cheek,cheek+Z*.033,.246,Color("58605b"),24)
+				_hoop(b,block,.217,.043,Color("877454"))
+				for i in 6:
+					var spoke:=X.rotated(Z,TAU*i/6.)
+					b.beam(block+Z*.019,block+Z*.019+spoke*.21,.034,.035,ZINC.darkened(.2))
+				b.pipe(block+Z*.046,block+Z*.105,.091,Color("916b3f"),12)
+				b.pipe(block+Z*.102,block+Z*.123,.055,CAST,6)
+			else:
+				b.pipe(head-Z*.142,block,.175,CAST,16)
+				b.pipe(block,block+Z*.043,.104,OX,14)
 			for i in (2 if q else 1):
 				var hook:=block+X*(.18-i*.367)
 				b.pipe(hook,hook-Y*.554,.023,INK)
@@ -149,11 +175,6 @@ static func mount(b,job:String,level:int,branch:int):
 					var bit:=Vector3(dx,.624,-.335)
 					b.pipe(bit,bit+Y*(.91 if last else .66),.141,GREEN,14)
 					b.pipe(bit+Y*(.842 if last else .595),bit+Y*(.934 if last else .68),.179,ZINC,14)
-			if e and last:
-				b.pipe(head-X*.312,head+X*.268,.158,OX,16)
-				for i in [-.224,.144]:
-					var ring:Vector3=head+X*i
-					b.pipe(ring,ring+X*.041,.171,ZINC,12)
 		"bell":
 			# Unequal steam whistles share the bell's supply manifold.
 			var foot:=Vector3(-.028,2.17,.166)
@@ -175,8 +196,12 @@ static func mount(b,job:String,level:int,branch:int):
 				for s in [-1.,1.]:
 					var mid:=tier+Y*.331
 					var end:=mid+Vector3(s*(1.069 if last else .782),.117*s,0)
-					b.beam(mid,end,.071,.183,OX)
-					b.beam(mid.lerp(end,.682),mid.lerp(end,.837),.081,.196,CHALK)
+					b.beam(mid,end,.071,.183,Color("635e55"))
+					b.beam(mid+Y*.09,end+Y*.09,.079,.017,ZINC)
+					if s>0.:b.beam(mid.lerp(end,.67),mid.lerp(end,.81),.079,.19,Color("b2925c"))
+					for t:float in [.1,.9]:
+						var bolt:=mid.lerp(end,t)+Z*.035
+						b.pipe(bolt,bolt+Z*.016,.025,CAST,7)
 		"scale":
 			# A port balance arm, full size sling jaws and a sliding iron poise.
 			var knee:=Vector3(.41,1.463,-.127)
@@ -245,6 +270,12 @@ static func mount(b,job:String,level:int,branch:int):
 			for i in [-.102,-.296]:
 				var brace:Vector3=back-X*.145+Z*i
 				b.beam(brace+Y*.052,brace-Y*.567,.034,.051,CAST)
-			_hoop(b,p+Z*.094,.458,.081,band)
+			# The split guard drains through the bottom seam. Oxide collects
+			# under the bolts, with a little of the old blue enamel left.
+			var lip:=p+Z*.094
+			var rust:=Color("85482c")
+			var worn:=band.darkened(.53)
+			_hoop(b,lip,.458,.087,Color("484b47"),{1:rust,4:rust,7:rust,11:worn,13:worn,16:worn,18:worn})
 			for i in 6:b.pipe(p+Z*.122,p+Z*.12+X.rotated(Z,i*TAU/6)*.47,.014,INK)
-			b.pipe(p+Z*.093,p+Z*.153,.102,CHALK,14)
+			b.pipe(p+Z*.093,p+Z*.153,.102,ZINC,14)
+			b.pipe(p+Z*.151,p+Z*.182,.058,CAST,6)

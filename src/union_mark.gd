@@ -110,4 +110,4 @@ static func issue(paint:ShaderMaterial,job:String):
 	if paint.shader==preload("res://src/traffic_paint.gdshader"):
 		paint.set_shader_parameter("banded",DEPTS[job]==0)
 	paint.set_shader_parameter("trade_paint",Vector3(c.r,c.g,c.b))
-	paint.set_shader_parameter("topcoat",job in ["block","grit","sorter","condenser"])
+	paint.set_shader_parameter("topcoat",job in ["block","grit","sorter"])
