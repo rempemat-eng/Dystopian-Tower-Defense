@@ -56,7 +56,8 @@ static func foundation(b,job:String,level:int):
 	var left:=job in ["pitch","gang","watch","blade","decant","mortar","rack","bell","capstan","sorter"]
 	var side:float=1. if left else -1.
 	var centre:=Vector3((width-.218)*side,.124,depth+.045)
-	var wood:=Color("aa8760")
+	var wood:=Color("967e64")
+	if dept==0:colour=Color("743923")
 	for d in [-1.,1.]:
 		var slab:=Vector3((width-.093)*d,.024,0)
 		b.block(slab,Vector3(.19,.078,depth*2),.029,wood if dept==0 else STONE)
@@ -85,7 +86,7 @@ static func foundation(b,job:String,level:int):
 			for at in [-.464,.459]:
 				b.block(Vector3(at,.084,depth*s),Vector3(.315,.054,.132),.006,colour)
 		if dept==0:
-			b.block(Vector3((width-.091)*s,.067,0),Vector3(.084,.028,depth*.96),.007,colour)
+			b.block(Vector3((width-.091)*s,.067,0),Vector3(.055,.027,depth*.39),.007,colour)
 	b.block(centre,Vector3(.451,.246,.064),.017,tint(job))
 	for line:Vector3 in bars(job):
 		b.block(centre+Vector3((line.x+.5*line.z-3.5)*.029,(3.-line.y)*.029,.034),Vector3(.029*line.z,.029,.004),.001,CHALK)

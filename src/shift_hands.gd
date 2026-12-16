@@ -188,7 +188,8 @@ func _automatic(frame,foot:Vector3):
 			frame.beam(Vector3.ZERO,bearing,.047,.048,OIL)
 			mover.pipe(-Z*.042,Z*.045,.069,SEAM,11)
 			mover.beam(Vector3.ZERO,Vector3(.106,.105,0),.036,.025,RUST)
-			mover.pipe(Vector3(.106,.105,-.038),Vector3(.106,.105,.041),.029,RIM)
+			mover.block(Vector3(.106,.105,0),Vector3(.055,.048,.065),.006,Color("4f5046"))
+			mover.block(Vector3(.106,.13,0),Vector3(.041,.006,.017),.002,Color("bf8543"))
 		"flak":
 			bearing=Vector3(-.184,.233,.0)
 			frame.beam(-X*.03,bearing,.067,.065,OIL)

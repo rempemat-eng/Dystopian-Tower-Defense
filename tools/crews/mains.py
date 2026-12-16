@@ -244,14 +244,20 @@ def _silhouette(root,dx,mode):
         for side in [-1,1]:
             beam(p+u*.157*side,z+u*.121*side,.025,.028,'iron')
         wire([c-u*.287-v*.252,c+n*.436-u*.206-v*.165,z-n*.41-u*.188-v*.101,z-n*.141-u*.105-v*.066],.029,'brass')
-    rim=r*(1.01 if broad else .91)
-    cyl(z-.137*n,z+.056*n,rim,'iron',28,.017)
-    cyl(z+.051*n,z+.059*n,rim*.888,'tar',24)
-    ring(z+.061*n,n,rim*.901,.016,'rust',28)
-    ring(z+.062*n,n,rim*.636,.011,'copper',24)
-    _bolts(z+.06*n,n,rim*.738,8,'char',.012)
-    # A warped ochre patch catches light behind the black lip.
-    cyl(z-.219*n,z-.158*n,rim*.936,'ochre',24)
+    # A narrow soot-dark end with a low ochre spine. Leave clear air
+    # between the short, asymmetrical cheek plates in profile.
+    cyl(z-.212*n,z+.104*n,r*.72,'iron',18,.008,r*.49)
+    ring(z+.105*n,n,r*.46,.007,'copper',16)
+    cyl(z+.105*n,z+.109*n,r*.34,'tar',16)
+    for side in (-1,1):
+        cheek=u*(r*.84*side)
+        beam(z-.373*n+cheek,z-.127*n+cheek,.043,.096,'oxide')
+        beam(z-.188*n+cheek,z-.092*n+cheek,.024,.061,'rust')
+        for x in (.16,.302):
+            t=z-x*n+cheek
+            cyl(t,t+u*.032*side,.016,'steel',8)
+    beam(z-n*.425+v*.081,z-n*.223+v*.087,.052,.064,'ochre')
+    ring(z-.195*n,n,r*.83,.014,'iron',16)
 
 def fire(k=0):
     rng=Random(677+k)

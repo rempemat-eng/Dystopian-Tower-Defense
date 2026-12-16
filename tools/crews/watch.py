@@ -473,7 +473,18 @@ def _cloud(k,h):
     z=h+.987
     # Open silhouette around the paired skyward booms, with a
     # narrow salvaged binocular bridge and worn observation perch.
-    _seat(-.67,.02,h,'leather')
+    # A cantilever bench rides on the same pivot as the optics.
+    for side in [-1,1]:
+        a=Vector((-.80,.151*side,h+.454))
+        b=Vector((-.29,.34*side,h+.632))
+        beam(a,b,.069,.113,'steel')
+        beam(a+_X*.086,b-_Z*.307,.044,.061,'rust')
+        cyl(a+_X*.134-_Y*.034,a+_X*.134+_Y*.034,.079,'iron',12)
+        beam(a-_X*.073,a-_X*.162+_Z*.323,.042,.064,'iron')
+        beam(b-_Z*.249,b+_X*.177-_Z*.249,.181,.096,'steel')
+    box((-.748,0,h+.521),(.441,.437,.103),'leather',.043)
+    box((-.915,0,h+.744),(.132,.481,.265),'leather',.042,(0,-.21,0))
+    box((-.962,0,h+.748),(.059,.495,.194),'steel',.018,(0,-.21,0))
     ring((-.316,-.184,z+.581),(1,0,1),.194,.018,'brass',24)
     beam((-.316,-.184,z+.389),(-.239,-.164,z+.162),.038,.032,'steel')
     width=[.926,1.192,1.298][k]

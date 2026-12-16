@@ -217,7 +217,12 @@ void fragment() {
 		vec3 fresh=trade_paint*(.64+.48*lightness+.21*patina.r);
 		if(banded) {
 			float lane=abs(fract((local_p.y+.046+.005*patina.r)*2.83)-.5);
-			float band=(1.-smoothstep(.05,.086,lane))*(1.-abs(local_n.y));
+			// Rub old red primer back to the underlying dull steel. Stencils
+			// use a separate unmodified material on the bolted plate.
+			float primer=smoothstep(.035,.14,paint.r-paint.g*1.39);
+			vec3 substrate=vec3(.34,.28,.218)*(.39+lightness+.19*patina.r);
+			paint=mix(paint,substrate,.62*primer);
+			float band=(1.-smoothstep(.022,.043,lane))*(1.-abs(local_n.y));
 			vec3 rolled=mix(vec3(.235,.237,.216),vec3(.56,.57,.52),lightness);
 			rolled*=.94+.26*patina.g+.27*patina.r;
 			paint=mix(paint,rolled,.69*area);
