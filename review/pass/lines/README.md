@@ -1,6 +1,6 @@
 # What crossed the lane?
 
-The right half of [the original pair](../../play/Deadwater.png) shows two old screen strokes and one real post. In the recorded ninth wave, post 3 was holding cab 383 and winding wreck 362. The yellow sleeve belonged to the hold. The brass nut marked the salvage value. The **+33** was a receipt, separate from those two destinations.
+The right half of [the original pair](../../play/Deadwater.png) shows two old screen strokes and one real post. In the recorded ninth wave, post 3 was holding cab 383 and winding wreck 362. The small brass nut at the end of the straight line marked the held cab. The yellow sleeve travelled back along the salvage line. A separate nut accompanied the price beneath the wreck. The **+33** was a receipt, separate from those two destinations.
 
 The post had **Right of way**, the final E refit with two independent drums. A normal Tow hook has to choose. The audit also found a loophole on the intermediate E refit that let it start salvage in the last 0.2 seconds of a hold. That exception has gone.
 
