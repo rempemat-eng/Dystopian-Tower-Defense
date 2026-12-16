@@ -53,6 +53,8 @@ func _init(code:String,version:int=0):
 	var frame:=Stock.FACE.scaled(Vector3.ONE*unit)
 	axle=center+Vector3.UP*bed.limits.size.y*.21
 	bed.transform=Transform3D(frame,-(frame*center))
+	bed.enamel.set_shader_parameter("char_level",.65 if key=="kite" else .9)
+	Stock.Trim.fit(bed.paint,key,bed.transform)
 	for j in bed.joints:
 		if not _parts.has(j.kind):_parts[j.kind]=[]
 		_parts[j.kind].append(j)

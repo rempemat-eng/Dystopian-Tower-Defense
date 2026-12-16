@@ -6,6 +6,7 @@ uniform bool low = false;
 // Same duty, different donor paint and local repair. Keep safety marks,
 // black tyres, work clothing and the pale strokes legible on every truck.
 uniform int issue = 0;
+uniform float char_level = 0.;
 uniform bool wing = false;
 uniform float strike = 0.;
 // Donor-space direction and signed distance from the centre of this cab.
@@ -58,6 +59,9 @@ void fragment(){
 	// The shared world resolve takes the square root. Keep full pigment on worn steel.
 	metal=pow(max(metal,vec3(.0)),vec3(1.55,1.59,1.62));
 	float soot=smoothstep(.41,.67,tooth*.43+patina*.57);
+	// Blackened steel in the recesses. Keep exposed seams and the
+	// Board tallies light across regional paint and donor swaps.
+	metal *= 1.-char_level*(.18+.27*soot)*(1.-smoothstep(.52,.84,v))*(1.-.48*wear);
 	metal *= 1.-damage*(.067+.42*soot);
 	ALBEDO=metal*ao;
 	ROUGHNESS=clamp(.94-wear*.23-paint*.18+grains.g*.065,.53,.98);

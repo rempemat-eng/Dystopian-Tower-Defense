@@ -113,7 +113,7 @@ func run():
 	if not args or DirAccess.make_dir_recursive_absolute(args[0])!=OK:quit(1);return
 	folder=args[0]
 	root.add_child(plate)
-	for i in 3:
+	for i in range(1 if "vehicles" in args else 0,3):
 		var paper:=SubViewport.new()
 		paper.size=[Vector2i(3660,4100),Vector2i(2148,5170),Vector2i(2148,4550)][i]
 		paper.render_target_update_mode=SubViewport.UPDATE_DISABLED
@@ -148,4 +148,4 @@ func run():
 		print(sheet.entries.size()," entries, ",total," renders / ",paper.size)
 		if not sheet.valid or page.save_png(folder.path_join(["Crews","West","East"][i]+".png"))!=OK:quit(1);return
 		paper.free()
-	quit(int(total!=117))
+	quit(int(total!=(60 if "vehicles" in args else 117)))

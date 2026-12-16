@@ -11,3 +11,5 @@ Rebuild with Godot 4.7.2 in a windowed session. The exporter fails if the model 
 ```
 godot -s test/frontier/line/roster_proof.gd -- "$PWD/review/roster"
 ```
+
+[Before and after for all 30 vehicles](Fleet-change.png) uses the original West and East sheets at [1cba820](https://github.com/rempemat-eng/Dystopian-Tower-Defense/tree/1cba820/review/roster) on the left. Both columns use the same light. The changes are visual. Board plates, mesh and watch positions follow the sprung bodies. The collector carries a lookout, the Breaker leads with a low rail wedge and the Road boss keeps its black bodywork. Only stack tips have a moving heat trace.

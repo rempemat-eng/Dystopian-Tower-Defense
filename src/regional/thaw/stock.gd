@@ -234,6 +234,7 @@ static func vehicle(boiler:bool,id:int)->Node3D:
 	else:_van(body,b,id)
 	mount(body,b,"Truck",Vector3.ZERO)
 	shade(root,Vector2(length*.557,width*1.54))
+	preload("res://src/haul_trim.gd").fit(body,"boiler" if boiler else "flush")
 	return root
 
 static func _filter(b:B,p:Vector3,w:float):

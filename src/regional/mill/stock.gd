@@ -195,6 +195,7 @@ static func convoy(key:String,id:int)->Node3D:
 	if key=="service":service(b,body)
 	if key=="press":press(b,body)
 	paint(b,"Cab",body,Vector3.ZERO)
+	preload("res://src/haul_trim.gd").fit(body,key)
 	return body
 
 static func station(level:int,branch:int)->Node3D:

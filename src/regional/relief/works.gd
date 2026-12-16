@@ -88,6 +88,9 @@ func model(job:String,level:=1,branch:=-1)->Node3D:
 	at.y=-bed.limits.position.y
 	bed.transform=Transform3D(Fleet.FACE.scaled(Vector3.ONE*v),at*v)
 	bed.finish(2,0.,0.)
+	if job in ROAD:
+		Fleet.Trim.fit(bed.paint,job,bed.transform)
+		bed.enamel.set_shader_parameter("char_level",.95)
 	return body
 
 # On a single crossing the hull opens once. The banks at the Works may

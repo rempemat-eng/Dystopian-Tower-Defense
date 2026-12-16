@@ -40,6 +40,7 @@ static func model(key: String, level: int, branch: int) -> Node3D:
 		_jacket(body,-1.)
 		_jacket(body,1.)
 		Mill.paint(b,"Wagon",body,Vector3.ZERO)
+		preload("res://src/haul_trim.gd").fit(body,"carrier")
 	else:
 		_stage(b)
 		_opener(b,body)

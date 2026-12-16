@@ -823,6 +823,9 @@ class Actor extends Node3D:
 		point.y=bed.limits.position.y
 		var axes:=basis.scaled(Vector3.ONE*unit)
 		bed.transform=Transform3D(axes,-(axes*point))
+		if not tower:
+			Workshop.Trim.fit(bed.paint,key,bed.transform)
+			bed.enamel.set_shader_parameter("char_level",.94)
 		bed.contact=shade.duplicate()
 		add_child(bed.contact)
 		bed.mark(bed.transform,-.002,true)

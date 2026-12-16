@@ -1,5 +1,6 @@
 extends RefCounted
 ## Shared Dry Road workshop stock. Extra campaign kits live in line_fleet.res.
+const Trim=preload("res://src/haul_trim.gd")
 const Drawbar=preload("res://src/trial_drawbar.gd")
 const MapDef=preload("res://src/map.gd")
 const SHADE=preload("res://src/trial_enamel.gdshader")
@@ -23,6 +24,9 @@ static func make(job:String,load_id:=-1)->Drive:
 		bed.assemble(data.parts[k])
 		drive.add_child(bed)
 		drive.beds.append(bed)
+		if job in ["train","chief","breaker"]:
+			bed.enamel.set_shader_parameter("char_level",.48 if job=="chief" else .91)
+			if k==0:Trim.seat(bed,drive.unit,data.bounds,job)
 		if job=="picker":
 			for hinge in bed.joints:
 				if hinge.kind=="hook":drive.bind_hook(hinge)

@@ -733,6 +733,9 @@ class Assembly extends Node3D:
 		var scale_at:=Workshop.FACE.scaled(Vector3.ONE*unit)
 		var centre:=bed.limits.get_center()
 		bed.transform=Transform3D(scale_at,Vector3.ZERO if on_shore else Vector3(centre.x,-bed.limits.position.y,0.)*unit)
+		if not on_shore:
+			Workshop.Trim.fit(bed.paint,key,bed.transform)
+			bed.enamel.set_shader_parameter("char_level",.94)
 		bed.contact=shade.duplicate() as MeshInstance3D
 		add_child(bed.contact)
 		bed.mark(bed.transform,.017 if on_shore else .006,true)

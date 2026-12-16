@@ -19,4 +19,7 @@ static func model(key:String,level:=1,branch:=-1)->Node3D:
 	var pivot:float=stock.limits.get_center().x if key=="pinch" else .0
 	stock.transform=Transform3D(Fleet.FACE.scaled(Vector3.ONE*u),Vector3(pivot,-stock.limits.position.y,0.)*u)
 	stock.finish(2,0.,0.)
+	if key=="pinch":
+		Fleet.Trim.fit(stock.paint,key,stock.transform)
+		stock.enamel.set_shader_parameter("char_level",.85)
 	return frame
