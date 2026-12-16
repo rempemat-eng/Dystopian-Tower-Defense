@@ -26,6 +26,9 @@ func _draw():
 		if not w.get("cart",false):_smoke(w,app.elapsed)
 	for fx in app.slips:
 		var p:=_point(fx)
+		if fx.kind=="shot" and not fx.get("jump",false):
+			var shift:Vector3=app.rigs.footing_offset(fx.type,Vector2(fx.x,fx.z))
+			p+=Vector2(shift.x,shift.z)*Map.pixels()-Map.lift(shift.y)
 		var t:float=fx.age/fx.duration
 		match fx.kind:
 			"shot":

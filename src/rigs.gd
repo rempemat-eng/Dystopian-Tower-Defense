@@ -117,6 +117,9 @@ var _stamp:=Vector3.ZERO
 func masked_site(site:Vector2)->bool:
 	return scenery!=null and scenery.has_method("masks_site") and scenery.masks_site(site)
 
+func footing_offset(_job:String,_at:Vector2)->Vector3:
+	return Vector3.ZERO
+
 func survey(t:Dictionary,safe:bool):
 	if t.is_empty():
 		if _survey:_survey.hide()
@@ -127,7 +130,7 @@ func survey(t:Dictionary,safe:bool):
 		_stamp=stamp
 		_survey=preload("res://src/survey.gd").corners((.874+.044*t.level)*Map.tower_scale(_zoom),(1.28 if safe else 1.)/(Map.SCALE.x*_zoom),safe)
 		world.add_child(_survey)
-	_survey.position=Vector3(t.x,.093,t.z)
+	_survey.position=Vector3(t.x,.093,t.z)+footing_offset(t.type,Vector2(t.x,t.z))
 	_survey.material_override.no_depth_test=masked_site(Vector2(t.x,t.z))
 	_survey.show()
 
@@ -717,7 +720,7 @@ func _tower(game: Game, t: Dictionary, time: float, dt: float, joining:=false) -
 			rig.hide()
 			rig.queue_free()
 		rig = _attach(key,t.type+str(t.level),t.branch)
-		rig.position = Vector3(t.x,0,t.z)
+		rig.position = Vector3(t.x,0,t.z)+footing_offset(t.type,Vector2(t.x,t.z))
 		rig.level = t.level
 		_crew_ground(rig)
 		rig.head = rig.find_child("Head",true,false)

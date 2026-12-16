@@ -34,12 +34,19 @@ class Stage extends "res://src/line_rigs.gd":
 			travellers.reset(game)
 			travellers.session=-1
 
+	func footing_offset(job:String,at:Vector2)->Vector3:
+		if scenery and scenery.has_method("footing_offset"):return scenery.footing_offset(job,at)
+		return Vector3.ZERO
+
 	func preview(job:String,pos:Vector2,valid:bool,strip:Dictionary={}):
 		if commissioned:
 			var standard:=job in Game.TYPES
 			super(job if standard else "",pos,valid,strip)
 			mark_post(travellers,travellers.map,"" if standard else job,pos,valid)
 		else:super(job,pos,valid,strip)
+		if scenery and scenery.has_method("preview_footing"):
+			scenery.preview_footing(job if valid else "",pos)
+			if ghost_type and valid:ghost.position+=footing_offset(job,pos)
 
 	# Local posts have their own foundations and zoom-independent scale.
 	# Keep them separate from the campaign rig pool and its scaling rules.

@@ -324,6 +324,42 @@ const OX=Color("753d31")
 # The raised deck can mask a survey preview at low tilt. The physical
 # rail keeps its depth. Plot identifiers belong to the viewport only.
 var rail_sites:={}
+# The ferry rail is above the repair apron. Set the removable pit back on
+# a short crib, keeping the surveyed footing and the old save coordinates.
+const CRIB:=Vector3(0.,.68,-.235)
+var loading_foot:Vector2
+var crib:MeshInstance3D
+var preview_crib:=false
+var installed_crib:=false
+
+func footing_offset(job:String,at:Vector2)->Vector3:
+	return CRIB if job=="mortar" and at.is_equal_approx(loading_foot) else Vector3.ZERO
+
+func preview_footing(job:String,at:Vector2):
+	preview_crib=footing_offset(job,at)!=Vector3.ZERO
+	crib.visible=preview_crib or installed_crib
+
+func _repair_crib(at:Vector2):
+	loading_foot=at
+	var base:=B.new()
+	base.block(Y*.274,Vector3(1.894,.642,1.691),.197,Color("746c5e"))
+	base.block(Y*.599,Vector3(2.055,.157,1.746),.181,TIMBER)
+	for side:float in S:
+		var bar:=Z*.844*side+Y*.593
+		base.beam(bar-X*.828,bar+X*.828,.094,.116,STEEL)
+		for x:float in [-.739,-.422,.408,.703]:
+			var lug:=bar+X*x
+			base.pipe(lug,lug+Z*side*.062,.029,ALLOY,7)
+	# Access from the west, along the apron rather than through the rail.
+	for i in 3:
+		var h:=.16*(i+1)
+		var toe:=-X*(1.51-.212*i)+Y*h
+		base.block(toe-Y*h*.5,Vector3(.23,h+.044,.651),.022,CLAY)
+		base.beam(toe-Z*.337,toe+Z*.337,.229,.046,STEEL)
+	crib=_piece(base,"QuayCrib",Vector3(at.x,0.,at.y+CRIB.z))
+	crib.hide()
+
+
 func masks_site(foot:Vector2)->bool:
 	if not rail_sites.has(foot):return false
 	var top:=Board.projected_foot(Vector3(foot.x,2.107,.812))
@@ -802,6 +838,7 @@ func build_site(map):
 	_lighter(b)
 	_derrick(b)
 	_working_lane(b,map)
+	_repair_crib(map.sites[2])
 	_receiving(b)
 	_fittings(b,map)
 	_apron(b)
@@ -898,13 +935,16 @@ func sync_local(g,time:float):
 	drum.rotation.x=g.rules.fraction*5.451
 	marks.front().visible=g.rules.held>0. or g.rules.queued or g.rules.latch>0.
 	for body in hardware.values():body.sighted=false
+	installed_crib=false
 	for t in g.towers:
+		if footing_offset(t.type,Vector2(t.x,t.z))!=Vector3.ZERO:installed_crib=true
 		if t.type!="scale":continue
 		var key:="scale1" if t.level==1 else "scale%d%d"%[t.level,t.branch]
 		var rig:=_mount(-t.id,key)
 		rig.position=Vector3(t.x,.019,t.z)
 		rig.fire(t,tier)
 		preload("res://src/shift_hands.gd").attend(rig,t.type,t.level,t.branch,t,time)
+	crib.visible=preview_crib or installed_crib
 	for e in g.enemies:
 		if e.type not in ["sling","shop"]:continue
 		var rig:=_mount(e.id,e.type)

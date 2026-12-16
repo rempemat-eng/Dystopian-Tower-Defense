@@ -33,10 +33,37 @@ func markings(g,pier):
 			rough=maxf(rough,absf(pier.verge(i*.1,value)-pier.verge((i+1)*.1,value)))
 	check(rough<.015,"No abrupt teeth in the verge")
 
+func lift_clearance(g,pier):
+	var at:Vector2=Layout.PLOTS[2]
+	var off:Vector3=pier.footing_offset("mortar",at)
+	check(g.map.distance_to_road(at+Vector2(off.x,off.z))>1.96,"Repair crib clears upper road")
+	check(pier.footing_offset("scale",at)==Vector3.ZERO and pier.footing_offset("mortar",Layout.PLOTS[1])==Vector3.ZERO,"Only the ring by the lift needs a crib")
+	var prior:=Map.pitch
+	for tilt in Map.TILTS:
+		Map.pitch=tilt
+		var edge:=Map.projected_foot(Vector3(at.x,0.,at.y+.95)+off,Map.PLAY_ZOOM)
+		var rail:=Map.projected_foot(Vector3(at.x,2.107,.812),Map.PLAY_ZOOM)
+		check(edge.y<rail.y,"Sandbags behind lift rail at Play")
+	Map.pitch=prior
+	var run:=Layout.make()
+	run.scrap=850
+	pier.preview_footing("mortar",at)
+	check(pier.crib.visible,"Preview includes the footing")
+	pier.preview_footing("",at)
+	check(not pier.crib.visible,"No orphaned crib after cancel")
+	if run.build(at,"mortar"):
+		pier.sync_local(run,0.)
+		check(pier.crib.visible and run.towers.back().z==at.y,"Lift uses original plot")
+		run.sell(run.towers.back().id)
+		pier.sync_local(run,0.)
+		check(not pier.crib.visible,"Clear crib on sale")
+	else:check(false,"Quay plot accepts Stovepipe")
+
 func examples():
 	var g:=Layout.make()
 	var pier:=Berth.new(g.map)
 	markings(g,pier)
+	lift_clearance(g,pier)
 	pier.sync_local(g,0.)
 	check(pier.fuel.scale.y==1. and not pier.alarm.visible,"Ready fuel gauge")
 	check(is_equal_approx(pier.lift.position.y,F.RISE),"Upper deck")
