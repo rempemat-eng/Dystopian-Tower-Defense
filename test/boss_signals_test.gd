@@ -105,6 +105,10 @@ func _scene(stop: int, machine: String, title: String, call: String):
 	var before := g.enemies.duplicate(true)
 	await b.paint()
 	_check(b.fx.bars.has(boss.id) and b.fx.occupied.filter(func(r): return r.size==Vector2(106,22)).size()==1,"One priority label and boss HP for "+title)
+	const Gate=Fx.GatePaint
+	var entry_point:=Gate.project(g.map,boss.grade,Gate.approach(g.map,boss.grade))
+	var labels:=b.fx.occupied.filter(func(r):return r.size==Vector2(106,22))
+	_check(labels.size()==1 and labels.front().get_center().distance_to(entry_point)<Map.pixels().y,"Name at inbound road for "+title)
 	_check(g.enemies==before and g.dust.is_empty(),"Painting leaves convoy and road state alone")
 	boss.drought_line = boss.distance
 	_check(_caption(g,boss)=="SPILL   1.3" and not Signals.claim(g,boss),"Drought suppresses the local signal")

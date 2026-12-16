@@ -28,6 +28,25 @@ static func entry(map:Map,grade:int)->float:
 			return lerpf(lengths[i-1],lengths[i],inverse_lerp(absf(line[i-1].x),absf(line[i].x),24.))
 	return lengths[0]
 
+# At Play the physical gate can be off the left edge. Follow only the
+# inbound stretch to the viewport. Never clamp a label onto a later bend.
+static func approach(map:Map,grade:int)->float:
+	var start:=entry(map,grade)
+	var p:=project(map,grade,start)
+	var inset:=FIELD.grow_individual(-57.,-36.,-57.,-16.)
+	if inset.has_point(p):return start
+	for i in 24:
+		var d:=start+.5*(i+1)
+		var q:=project(map,grade,d)
+		if inset.has_point(q):
+			var a:=d-.5
+			for step in 5:
+				var mid:=(a+d)*.5
+				if inset.has_point(project(map,grade,mid)):d=mid
+				else:a=mid
+			return d
+	return INF
+
 static func _mark(canvas:CanvasItem,p:Vector2,d:Vector2,k:float,c:Color):
 	var front:=p+d*k*.43
 	var rear:=p-d*k*.38

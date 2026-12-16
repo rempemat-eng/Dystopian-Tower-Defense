@@ -351,6 +351,8 @@ func _draw() -> void:
 	for e in game.enemies:
 		if e.type != "boss": continue
 		if e.warning > 0 or e.rush > 0: BossSignals.paint(self,e,time)
+		if e.get("trial","")!="train" and not e.rush and e.armor<=4 and BossSignals.warning(game,e)!="miss":
+			_entry_name(game.map,e)
 		_health(e,contrast,true)
 	var pointed:Dictionary=app.wreck_at(app.cursor) if game.wrecks and app.has_method("wreck_at") else EMPTY
 	for w in game.wrecks: _wreck(w,_drivers.get(w.owner,EMPTY),time,contrast,is_same(w,pointed))
@@ -561,6 +563,27 @@ func _outrun(e: Dictionary, time: float) -> void:
 			_puff(tarmac - Vector2(0,t*9), 4+t*6, Color(_road_dust,.62*(1.-t)))
 			_streak(tarmac,tarmac-aim*Map.plane()*14,1.8,Color(EMBER,1.-t))
 
+# Route identification belongs at the entry. Keep only health, plates
+# and immediate actions attached to the travelling machine.
+func _entry_name(map:Map,e:Dictionary)->void:
+	var d:=GatePaint.approach(map,e.grade)
+	if not is_finite(d):return
+	var p:=GatePaint.project(map,e.grade,d)
+	var facing:=p.direction_to(GatePaint.project(map,e.grade,d+.4))
+	var side:=facing.orthogonal()
+	if side.y>0.:side=-side
+	for sign_ in [1.,-1.]:
+		var anchor:Vector2=(p+side*sign_*(Map.pixels().y*.74)).round()
+		var box:=Rect2(anchor-Vector2(53,11),Vector2(106,22))
+		if box.position.y<84 or box.end.y>608 or not _free(box):continue
+		occupied.append(box)
+		var nameplate:=BossSignals.caption(e,"")
+		var pos:=box.position+Vector2(8,16)
+		draw_string_outline(FONT,pos,nameplate,HORIZONTAL_ALIGNMENT_CENTER,90,14,3,INK)
+		draw_string(FONT,pos,nameplate,HORIZONTAL_ALIGNMENT_CENTER,90,14,GOLD)
+		GatePaint._mark(self,anchor+facing*45.,facing,8.,GOLD)
+		return
+
 func _boss_badge(e: Dictionary, bar: Rect2) -> void:
 	if e.get("trial","")=="train":
 		# The two ochre tanks are the two claims on water. The exposed
@@ -583,7 +606,7 @@ func _boss_badge(e: Dictionary, bar: Rect2) -> void:
 		draw_rect(Rect2(p-Vector2.ONE,Vector2(12,5)), INK)
 		draw_rect(Rect2(p,Vector2(10,3)), GOLD)
 	var cue := BossSignals.warning(app.game,e)
-	# The HUD carries the countdown. Keep the cab identified and flashing.
+	if not e.rush and e.armor<=4 and cue!="miss":return
 	var caption := BossSignals.caption(e,"miss" if cue=="miss" else "")
 	var accent := LIGHT if e.rush > 0 else GOLD
 	if cue: accent = LIGHT.lerp(FOAM if cue=="tug" else GOLD,.5+.5*sin(app.clock*18))
