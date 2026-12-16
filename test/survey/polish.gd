@@ -4,7 +4,8 @@ func record(live:Dictionary,path:String):
 	print("LIVE ",JSON.stringify(live))
 	place(app.surveyor,"NW" if live.map=="deadwater" else "Play")
 	app.rigs.set_view(app.surveyor.zoom,app.surveyor.offset)
-	for tier in [2,1]:
+	var photo:="--photo" in OS.get_cmdline_user_args()
+	for tier in ([2] if photo else [2,1]):
 		app.prefs.graphics=tier
 		app.quality.configure(tier,false)
 		app._apply_graphics()
@@ -14,5 +15,5 @@ func record(live:Dictionary,path:String):
 		if app.quality.tier!=tier or app.rigs.size!=SIZE:
 			error("Incorrect native preset")
 			return
-		preload("res://src/render_stats.gd").census(app.rigs,app.game,tier)
+		if not photo:preload("res://src/render_stats.gd").census(app.rigs,app.game,tier)
 		if tier==2:await snapshot(path,"Play.png")

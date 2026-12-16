@@ -52,13 +52,14 @@ static func stats(port,observer,wave:int,at:int)->bool:
 	print("LIVE ",JSON.stringify(observer.best))
 	port.goto(Vector2.ZERO,1.65)
 	port.rigs.render_target_update_mode=SubViewport.UPDATE_ALWAYS
-	for tier in [2,1]:
+	var photo:="--photo" in OS.get_cmdline_user_args()
+	for tier in ([2] if photo else [2,1]):
 		if tier==1:
 			port.key(KEY_G)
 			port.key(KEY_G)
 		if port.preset!=tier or port.rigs._quality!=tier or port.rigs.size!=port.HD:return false
 		port.tick(0.)
 		for i in 4:await RenderingServer.frame_post_draw
-		preload("res://src/render_stats.gd").census(port.rigs,port.g,tier)
+		if not photo:preload("res://src/render_stats.gd").census(port.rigs,port.g,tier)
 		if tier==2:await port.shot("Play.png")
 	return true

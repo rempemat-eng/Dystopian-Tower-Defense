@@ -402,7 +402,7 @@ func run():
 		return
 	for arg in OS.get_cmdline_user_args():
 		var kv:=arg.split("=",true,1)
-		if kv[0] not in ["--stop","--plan","--out","--at","--dry","--scan","--tilts"] or options.has(kv[0]) or ((kv.size()==1)!=(kv[0] in ["--dry","--scan","--tilts"])):
+		if kv[0] not in ["--stop","--plan","--out","--at","--dry","--scan","--tilts","--photo"] or options.has(kv[0]) or ((kv.size()==1)!=(kv[0] in ["--dry","--scan","--tilts","--photo"])):
 			error("Unknown, incomplete or duplicate option "+arg)
 			quit(1)
 			return
