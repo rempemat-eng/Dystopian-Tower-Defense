@@ -92,6 +92,10 @@ static func _blade(g,t:Dictionary):
 				other=cab
 		if other:g._hit(t,other,roundi(t.damage*.5),true,{},"sweep")
 
+# Shared by the painted profile, short flash, and the field tracer.
+static func silhouette(heavy:bool)->float:
+	return .501 if heavy else .439
+
 static func seat(k:int,n:int)->Vector3:
 	var phi:=TAU*k/n+.236
 	return Vector3(.469*cos(phi),.711,.469*sin(phi))

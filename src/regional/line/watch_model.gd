@@ -32,6 +32,10 @@ var wheel:Node3D
 var saw:bool
 var sleeves:Array[Node3D]=[]
 var chain:Array[Node3D]=[]
+var drive:Node3D
+const BAR:=.874
+const PITCH_RADIUS:=.194
+const PERIMETER:=2.*BAR+TAU*PITCH_RADIUS
 var revision:int
 
 func _init(job:String,level:int,branch:int):
@@ -150,17 +154,37 @@ func _saw(b,side:int):
 	var twins:=2 if side==0 else 1
 	var reach:=.451 if twins==2 else .384
 	if long_bar:
-		guard.block(X*.154,Vector3(.996,.317,.14),.065,BOOT_INK)
-		guard.block(X*.154,Vector3(.951,.207,.167),.051,SIGNAL)
-		for i in 18:
+		# Slim centre web, two bare hubs and a cropped guard over the heel.
+		guard.block(X*BAR*.5,Vector3(BAR,.242,.065),.021,Color("918471"))
+		for side_z:float in [-1.,1.]:
+			guard.block(X*BAR*.5+Z*.033*side_z,Vector3(BAR*.699,.145,.009),.004,Color("575448"))
+			guard.block(X*BAR*.5+Z*.039*side_z,Vector3(BAR*.525,.032,.008),.002,CHALK)
+			for j in 3:
+				var pin:=X*(.312+.122*j)-Y*.039+Z*.046*side_z
+				guard.pipe(pin,pin+Z*side_z*.012,.012,OIL,6)
+		guard.block(Vector3(.033,.239,0),Vector3(.398,.064,.266),.017,SIGNAL)
+		guard.beam(Vector3(-.178,.23,.0),Vector3(-.268,.077,.0),.068,.261,FERRO)
+		for s:float in [-1.,1.]:
+			guard.beam(Z*s*.12,Z*s*.12+Y*.227,.044,.027,FERRO)
+		var stock:=Batch.new()
+		stock.pipe(-Z*.103,Z*.103,.155,FERRO,24)
+		for i in 15:
+			var spoke:=X.rotated(Z,TAU*i/15.)
+			stock.beam(spoke*.147,spoke*.183,.036,.136,PLATE)
+			if i%3==0:stock.pipe(spoke*.102-Z*.113,spoke*.102+Z*.113,.016,CHALK,7)
+		drive=Hands.piece(slide,stock,"Drive")
+		for i in 40:
 			var tooth:=Batch.new()
-			tooth.block(Vector3.ZERO,Vector3(.061,.047,.179),.007,CHALK if i%5==0 else PLATE)
+			tooth.block(Vector3.ZERO,Vector3(.077,.026,.125),.003,FERRO)
+			tooth.block(Y*.021,Vector3(.04,.027,.134),.004,CHALK if i%5==0 else PLATE)
+			tooth.pipe(-Z*.066,Z*.066,.008,CHALK,6)
 			chain.append(Hands.piece(slide,tooth,"CutLink"+str(i%5)))
+		_chain_pose(.0)
 	else:
 		for i in 9:
-			var angle:float=.24+i*.301
+			var angle:float=.544+i*.234
 			var centre:=Vector3(cos(angle),sin(angle),0.)*reach
-			var rim:=Vector3(cos(angle+.301),sin(angle+.301),0.)*reach
+			var rim:=Vector3(cos(angle+.234),sin(angle+.234),0.)*reach
 			var width:=Z*(.295 if twins==2 else .079)
 			var sheet:Color=(SIGNAL if i%3 else FERRO) if twins==2 else (BRICK if i<6 else SIGNAL)
 			guard.quad(centre-width,centre+width,rim+width,rim-width,sheet)
@@ -176,11 +200,11 @@ func _saw(b,side:int):
 		guard.beam(Z*.318,Z*.318-X*.502+Y*.082,.087,.071,SIGNAL)
 		guard.beam(Z*.318-X*.502+Y*.082,X*-.469,.077,.06,FERRO)
 	Hands.piece(slide,guard,"Guard"+str(side))
-	wheel=_new(slide,X*.508 if long_bar else Vector3.ZERO)
+	wheel=_new(slide,X*BAR if long_bar else Vector3.ZERO)
 	var disc:=Batch.new()
 	for k in twins:
 		var p:=Z*(.197 if k else -.197) if twins==2 else Vector3.ZERO
-		var radius:=.164 if long_bar else reach-.029
+		var radius:=.157 if long_bar else reach-.029
 		disc.pipe(p-Z*.031,p+Z*.031,radius,PLATE,32)
 		disc.pipe(p-Z*.048,p+Z*.048,radius*.657,FERRO,24)
 		disc.pipe(p-Z*.067,p+Z*.067,radius*.257,SIGNAL,12)
@@ -299,32 +323,114 @@ func _gallery(b,side:int):
 		var tool:=_new(stand,Y*.435+Z*.167)
 		tools.append(tool)
 		var kit:=Batch.new()
-		var span:=.465 if steep else .361
+		var span:=Watch.silhouette(steep)
 		kit.beam(Vector3(.018,.022,-.002),Vector3(.101,0.,0.),.042,.031,Color("715036"))
 		kit.block(Vector3(.184,0,0),Vector3(.214,.052,.038),.007,OIL)
 		for j in 2:
 			var front:=X*(.14+.126*j)
 			kit.block(front-Y*.025-Z*.004,Vector3(.03,.022,.034),.004,Color("77573f"))
 		kit.pipe(X*.278,X*span,.022 if steep else .015,FERRO)
-		kit.pipe(X*(span-.046),X*span,.025,PLATE)
+		kit.pipe(X*(span-.032),X*span,.021,FERRO)
+		kit.pipe(X*span,X*(span+.004),.015,OIL,10)
+		for sign_z:float in [-1.,1.]:
+			var panel:=Z*sign_z*.019
+			kit.block(panel+X*.163,Vector3(.092,.029,.007),.003,Color("615343"))
+			for m in [.132,.151,.194]:
+				var rivet:Vector3=panel+X*m
+				kit.pipe(rivet,rivet+Z*.005*sign_z,.003,PLATE,7)
+			var hinge:=panel+X*.263
+			kit.beam(hinge,hinge+Vector3(-.065,-.011,.005*sign_z),.005,.005,FERRO)
+			kit.pipe(hinge,hinge+Z*.004*sign_z,.005,PLATE,6)
+		kit.block(Vector3(.042,.025,.0),Vector3(.073,.039,.033),.006,WOOD)
+		kit.beam(X*.121,X*.121-Y*.035,.021,.017,WOOD)
+		kit.block(Vector3(.178,.034,0),Vector3(.056,.014,.019),.004,FERRO)
+		# A light broken edge on the upper silhouette survives the Play lens.
+		kit.beam(Vector3(.122,.027,.018),Vector3(.281,.027,.018),.006,.007,CHALK)
+		kit.beam(Vector3(.011,-.008,0),Vector3(.026,.041,0),.027,.041,FERRO)
+		kit.beam(X*.055+Y*.016,X*.079+Y*.001,.017,.024,WOOD)
+		kit.block(Vector3(.204,.009,.024),Vector3(.063,.016,.004),.002,OIL)
+		kit.pipe(X*.155,X*.155+Z*.039,.005,PLATE,7)
+		kit.block(X*.147+Z*.041,Vector3(.024,.011,.009),.003,FERRO)
+		kit.pipe(X*.279,X*(span-.046),.022,Color("776e60"),12)
+		for j in 7:
+			var detail:=X*(.286+j*(span-.349)/6.)
+			kit.pipe(detail+Y*.012+Z*.015,detail+Y*.014+Z*.019,.006,OIL,6)
+			kit.pipe(detail+Y*.019,detail+Y*.023,.005,OIL,6)
+		for a in [.114,span-.06]:
+			var loop:Vector3=X*a
+			kit.beam(loop,loop+Y*.046,.01,.009,FERRO)
+			kit.beam(loop+Y*.046-Z*.01,loop+Y*.046+Z*.01,.006,.006,PLATE)
+		var prev_loop:=Vector3(.058,.009,.022)
+		for j in range(1,13):
+			var u:=j/12.
+			var sweep:=Vector3(.058+.24*u,.009-.078*sin(PI*u),.022+.024*sin(PI*u))
+			kit.beam(prev_loop,sweep,.008,.005,Color("8e6544"))
+			prev_loop=sweep
+		for sign_z:float in [-1.,1.]:
+			var end:=Vector3(.374,-.015,sign_z*.019)
+			kit.beam(Vector3(.294,-.012,sign_z*.017),end,.007,.007,FERRO)
+			kit.block(end,Vector3(.017,.008,.011),.003,OIL)
+		if steep:
+			kit.beam(X*.158+Y*.031,X*.176+Y*.061,.009,.009,FERRO)
+			kit.beam(X*.236+Y*.03,X*.228+Y*.061,.009,.009,FERRO)
+			kit.beam(X*.173+Y*.061,X*.233+Y*.061,.014,.014,WOOD)
 		kit.block(Vector3(.125,.026,0),Vector3(.092,.017,.037),.005,WOOD)
 		Hands.piece(tool,kit,"CarryRail"+str(steep))
 		var pack:=Batch.new()
-		if revision==1:pack.block(-Y*.044,Vector3(.047,.083,.021),.005,PLATE)
-		elif revision==2 or not steep:pack.pipe(-Y*.037-Z*.019,-Y*.037+Z*.035,.047,UNION,12)
+		if revision==1:
+			var previous:=Y*.014
+			for j in range(1,6):
+				var curve:=Vector3(.0019*j*j,.015+.017*j,.0)
+				pack.beam(previous,curve,.038,.021,FERRO)
+				pack.beam(previous+Z*.011,curve+Z*.011,.005,.003,PLATE)
+				previous=curve
+			pack.block(previous,Vector3(.039,.009,.023),.003,PLATE)
+		elif revision==2 or not steep:
+			pack.pipe(Y*.019,Y*.061,.063,FERRO,20)
+			pack.pipe(Y*.047,Y*.054,.065,PLATE,20)
+			pack.pipe(Y*.061,Y*.067,.058,Color("795235"),20)
+			pack.pipe(Y*.067,Y*.076,.014,PLATE,10)
+			for k_ in 9:
+				var spoke:=X.rotated(Y,k_*TAU/9.)
+				pack.beam(spoke*.022+Y*.066,spoke*.052+Y*.066,.005,.006,FERRO)
 		else:
+			pack.block(Vector3(.014,-.081,.058),Vector3(.083,.077,.056),.006,Color("60583d"))
+			pack.block(Vector3(.014,-.042,.058),Vector3(.085,.011,.058),.002,WOOD)
+			var prev:=Vector3.ZERO
 			for j in 8:
-				var link:=Z*(.013*j)-Y*(.002*j*j)
-				pack.pipe(link,link+X*.054,.009,BRASS_INK,7)
+				var link:=Z*(.01*j)-Y*(.00081*j*j)
+				if j:pack.beam(prev,link,.028,.007,FERRO)
+				pack.pipe(link-X*.013,link+X*.024,.004,BRASS_INK,7)
+				prev=link
 		var belt:=Hands.piece(tool,pack,"Feed"+str(revision)+str(steep))
 		belt.position=X*.218
 		feeds.append(belt)
 		var hot:=Batch.new()
 		hot.pipe(Vector3.ZERO,X*.165,.054,Color("ffdb81"),7,.006)
 		var flare:=Hands.piece(tool,hot,"Flash")
-		flare.position=X*(.504 if steep else .428)
+		flare.position=X*span
 		flare.hide()
 		flashes.append(flare)
+
+# Parameterise by distance on two tangents and two half-circles.
+# Initial placement matters for portraits which never run act().
+func _chain_pose(phase:float):
+	drive.rotation.z=phase
+	var half:=PI*PITCH_RADIUS
+	for i in chain.size():
+		var d:=fposmod(i*PERIMETER/chain.size()-phase*PITCH_RADIUS,PERIMETER)
+		var a:=.0
+		var x:=.0
+		if d<BAR:x=d
+		elif d<BAR+half:
+			a=-(d-BAR)/PITCH_RADIUS
+			x=BAR
+		elif d<2.*BAR+half:
+			a=-PI
+			x=2.*BAR+half-d
+		else:a=-PI-(d-2.*BAR-half)/PITCH_RADIUS
+		chain[i].position=X*x+Y.rotated(Z,a)*PITCH_RADIUS
+		chain[i].rotation.z=a
 
 const BRASS_INK=Color("c88e42")
 func act(t:Dictionary,dt:float,now:float):
@@ -339,23 +445,17 @@ func act(t:Dictionary,dt:float,now:float):
 		var chain_bar:bool=t.branch==1
 		jib.rotation.z=(.506 if chain_bar else .36)+.12*sin(wind*PI)-(.676 if chain_bar else .451)*strike
 		var park:=1.225 if t.branch==0 else .92
-		var reach:=maxf(park,t.get("throw",park)-(.508 if t.branch==1 else 0.))
-		slide.position.x=lerpf(park,reach/maxf(.7,cos(jib.rotation.z)),slide_out)
+		var reach:float=maxf(park,t.get("throw",park))
+		slide.position.x=lerpf(park,maxf(.771,reach/maxf(.7,cos(jib.rotation.z))-(BAR if chain_bar else .0)),slide_out)
 		for stage in sleeves.size():
 			sleeves[stage].position.x=lerpf(.697,slide.position.x,stage*.25)
 		wheel.rotation.z-=dt*(23.*wind+18.*lift+.58)
-		for i in chain.size():
-			var f:=fposmod(float(i)/chain.size()-wheel.rotation.z*.094,1.)
-			var angle:=TAU*f
-			var direction:=Vector3(cos(angle),sin(angle),0.)
-			var across:=direction.x
-			chain[i].position=Vector3(.154+.48*across,.164*direction.y/maxf(.42,absf(direction.y)),0.)
-			chain[i].rotation.z=atan2(.164*direction.x,-.48*direction.y)
+		if chain_bar:_chain_pose(wheel.rotation.z)
 		people[0].pose(strike,wind,sin(now*1.8))
 		if shots>=0 and t.shots>shots:
 			touched=now
 			var cut:Vector3=pivot.transform*jib.transform*slide.transform*wheel.position
-			cut.y-=.153 if t.branch==1 else .391 if t.branch==0 else .339
+			cut.y-=.206 if t.branch==1 else .391 if t.branch==0 else .339
 			for chip in sparks:chip.set_meta("cut",cut)
 		shots=t.shots
 		for i in sparks.size():
@@ -380,6 +480,7 @@ func act(t:Dictionary,dt:float,now:float):
 		heads[i].rotation.y=target if kick>.7 else lerp_angle(heads[i].rotation.y,target,1.-exp(-dt*21.))
 		people[i].pose(kick,load,sin(now*3.+i))
 		flashes[i].visible=cycle>.926 or (.766<cycle and cycle<.838)
-		feeds[i].position.y=-.046*load
+		feeds[i].position.y=(.046 if revision<3 or t.branch!=1 else -.029)*load
+		feeds[i].rotation.z=.195*load
 		tools[i].position.x=-.036*kick
 		tools[i].rotation.z=.11*kick-.068*load
