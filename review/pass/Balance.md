@@ -68,4 +68,4 @@ Run `godot --headless -s test/frontier/line/west_matrix.gd -- all all detail` an
 
 ### Replay check after the cable fix
 
-I repeated the 39 untrained orders after separating single and double recovery lines. All 390 end-of-wave reserve and scrap pairs matched the tuned run. The earlier four-stop controls run separately. In that set the old Sun order now cleared in 709 seconds, below its pacing floor. Moving its second Long sight purchase to the later site brought the run to 751 seconds with 11 water and 89 scrap. The time check remains in place.
+I repeated the 39 untrained orders after separating single and double recovery lines. All 390 end-of-wave reserve and scrap pairs matched the tuned run. The earlier four-stop controls run separately. In that set the old Sun order now cleared in 709 seconds, below its pacing floor. Moving its first Long sight purchase from site 5 to site 9 brought the run to 751 seconds with 11 water and 89 scrap. The time check remains in place.
