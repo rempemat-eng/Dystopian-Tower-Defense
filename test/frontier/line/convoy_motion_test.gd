@@ -53,6 +53,8 @@ func _initialize():
 				var frozen:Transform3D=item.transform
 				Trim.ride(truck,pose,.1)
 				verify(frozen==item.transform,k+" pause is stationary")
+			Trim.ride(truck,pose,.14)
+			verify(truck.get_meta("boost",0.)==0.,k+" cut flare immediately on stopping")
 			Trim.ride(truck,pose,1.1)
 			verify(truck.get_meta("boost",0.)<.01,k+" no boost in a queue")
 			truck.free()

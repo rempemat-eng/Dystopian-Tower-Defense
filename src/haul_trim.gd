@@ -83,7 +83,8 @@ static func ride(root:Node3D,e:Dictionary,now:float):
 	var hit:=float(root.get_meta("impact",0.))*exp(-dt*9.)
 	if e.hp<root.get_meta("condition",e.hp):hit=1.
 	var accel:float=(speed-root.get_meta("road_speed",speed))/maxf(.001,dt)
-	var surge:=maxf(smoothstep(.96,6.1,accel),float(root.get_meta("boost",0.))*exp(-dt*5.9))
+	var surge:=maxf(smoothstep(.96,6.1,accel),float(root.get_meta("boost",0.))*exp(-dt*4.05))
+	if speed<.05:surge=0.
 	root.set_meta("boost",surge)
 	root.set_meta("prior_time",now)
 	root.set_meta("condition",e.hp)
@@ -221,7 +222,7 @@ func _watch(p:Vector3,d:float,search:=false):
 	var frame:=b
 	b=lookout
 	bearing=p
-	var canvas:=Color("d6bc89") if search else Color("bf9c68")
+	var canvas:=Color("ecd19a") if search else Color("e0c28e")
 	b.pipe(p-Y*.094*d,p+Y*.027*d,.184*d,IRON,16)
 	b.pipe(p+Y*.019*d,p+Y*.049*d,.198*d,LIP,16)
 	b.pipe(p+Y*.047*d,p+Y*.055*d,.168*d,BLACK,16)
@@ -275,7 +276,14 @@ func _rake(edge:Vector3,w:float,high:float,overhang:float,c:Color):
 	for s:float in [-1.,1.]:
 		var side:=Vector3(-overhang,0,w*s)
 		var heel:=Vector3(-high*.49,high,0.)
-		b.beam(edge,edge+side,.046,.049,LIP)
+		# Only the struck surfaces lose the mill scale. Break the polished
+		# edge at the joint instead of outlining the whole vehicle.
+		b.beam(edge,edge+side,.056,.053,LIP)
+		var lip:=edge+X*.022+Y*.014
+		var scrape:=Color("eedcba")
+		b.beam(lip,lip+side*.53,.052,.044,scrape)
+		b.beam(lip+side*.594,lip+side*.987,.046,.042,Color("c6c1ad"))
+		b.beam(edge+heel+Y*.028,edge+heel+Y*.028+side*.97,.05,.03,Color("d5bc90"))
 		b.beam(edge+heel,edge+heel+side,.052,.064,c)
 		for k in 4:
 			var at:=edge+side*((k+.33)/4.)
@@ -342,14 +350,15 @@ func _outrider(at:Vector3,jacket:Color,scarf:Color):
 		b.pipe(knee,at+Vector3(.006,.241-.019*s,.006),.043,EDGE,10)
 		var elbow:=at+Vector3(.009+s*.13,.334,.051)
 		b.pipe(at+Vector3(.021+s*.079,.411,0.),elbow,.039,jacket)
-		b.pipe(elbow,rail,.029,IRON)
+		b.pipe(elbow,rail,.032,WHITE)
+		b.pipe(elbow.lerp(rail,.81),rail,.035,IRON)
 		b.pipe(rail-Y*.031,rail+Y*.021,.032,LIP)
-	b.pipe(at+Y*.224,at+Vector3(.054,.439,-.017),.078,jacket,11,.114)
+	b.pipe(at+Y*.224,at+Vector3(.054,.439,-.017),.086,jacket,11,.124)
 	b.pipe(at+Y*.251,at+Y*.281,.094,BLACK,12)
 	var head:=at+Vector3(.081,.479,-.027)
 	b.pipe(head-Y*.051,head+Y*.058,.074,BLACK,11)
 	b.pipe(head-Y*.047,head-Y*.017,.084,scarf,11)
-	b.pipe(head+Y*.029,head+Y*.099,.094,OX,11,.056)
+	b.pipe(head+Y*.029,head+Y*.099,.094,Color("c28549"),11,.056)
 	b.block(head+Vector3(.061,.016,.027),Vector3(.053,.035,.117),.008,Color("b2b395"))
 	b=stock
 
@@ -370,7 +379,7 @@ func _ironwork(key:String):
 				b.pipe(Vector3(-.514,.386,s*.027),Vector3(-.553,.402,s*.027),.027,LIP,10)
 			_cheek(Vector3(-.134,.332,.229),.193,.12,OX)
 		"buggy":
-			_outrider(Vector3(-.056,.223,.399),Color("a66e32"),enamel)
+			_outrider(Vector3(-.056,.223,.399),Color("edd6a0"),enamel)
 			_rake(Vector3(.811,.078,0),.323,.219,.112,clay)
 			_visor(.221,.646,.235,.159,true)
 			_stack(-.393,-.169,.328,.463,.036)
@@ -405,7 +414,7 @@ func _ironwork(key:String):
 			_fall(Vector3(-.126,.826,.523),Vector3(.604,.862,.523),.398)
 		"pinch":
 			# Narrow split prow lets the cable crew race the transfer stop.
-			_outrider(Vector3(-.094,.241,.344),enamel,clay)
+			_outrider(Vector3(-.094,.241,.344),Color("d5cbb4"),clay)
 			_rake(Vector3(.755,.114,0),.289,.222,.292,flax)
 			_stack(-.291,-.182,.257,.619,.047)
 			_visor(.312,.698,.187,.189,true)
