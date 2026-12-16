@@ -14,3 +14,9 @@ Play at 1920 × 1080, Standard tilt, High. A review cell is 120 × 120. A run of
 | The thaw line | A maintenance sledge between the pools carries lagging on timber runners. Keep the two thaw surfaces and their steam clear. |
 
 The new yard mesh test samples the built vertices against the route segments and registered post centres. The first layout crowded the central dock plot. Shifting and narrowing the trestle cleared it. This test supplements visual inspection and does not simulate machinery travel.
+
+## Traffic in front of the yard
+
+The two [native crops](Queue.png) come from the Pass at wave 9, tick 2439. **Top** is [1.4.3](https://github.com/rempemat-eng/Dystopian-Tower-Defense/blob/0b38e89/review/pass/maps/deadwater.png). **Bottom** is [1.4.4](deadwater.png). Compare the Buggy's front wheel with the Bowser's rear wheel. The trucks, road and lane markings retain their positions.
+
+A light cab eases out by up to 16–17 cm, a bike by up to 21 cm. The offset fades when an actual shoulder manoeuvre takes over. It moves the model, contact shadow, marker and strike point. Orders, collision distances and attack ranges use the original road station. The [clearance test](../../../test/play_gap_test.gd) checks that difference in four directions and exercises the return to the lane. The offset improves sight lines. A tall load can still mask the rider behind it from some directions.
