@@ -626,6 +626,7 @@ func sync_local(g,time:float):
 	for t in g.towers:
 		if t.type!="bell":continue
 		var rig:=_update_body(-t.id,t.type,t.level,t.branch)
+		preload("res://src/shift_hands.gd").attend(rig,t.type,t.level,t.branch,t,time)
 		rig.position=Vector3(t.x,.02,t.z)
 		var hit:float=t.get("sounded",0.)
 		rig.get_node("Bell").rotation.z=.75*sin((.43-hit)*14.)*minf(1.,hit*4.)

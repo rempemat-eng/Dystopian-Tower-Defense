@@ -891,6 +891,7 @@ func sync_local(g,time:float):
 		var rig:=_mount(-t.id,key)
 		rig.position=Vector3(t.x,.019,t.z)
 		rig.fire(t,tier)
+		preload("res://src/shift_hands.gd").attend(rig,t.type,t.level,t.branch,t,time)
 	for e in g.enemies:
 		if e.type not in ["sling","shop"]:continue
 		var rig:=_mount(e.id,e.type)

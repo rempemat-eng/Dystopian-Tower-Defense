@@ -908,6 +908,7 @@ func sync_local(g,time:float)->void:
 			post.rotation.y=post_yaw(g.map,Vector2(t.x,t.z))
 			posts[t.id]=post
 		posts[t.id].winch(t,_quality)
+		preload("res://src/shift_hands.gd").attend(posts[t.id],t.type,t.level,t.branch,t,time)
 		keep[t.id]=true
 	for id in posts.keys():
 		if not keep.has(id):

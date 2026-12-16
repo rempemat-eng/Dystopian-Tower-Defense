@@ -763,6 +763,7 @@ func _tower(game: Game, t: Dictionary, time: float, dt: float, joining:=false) -
 	yaw = lerp_angle(rig.pan,yaw,1.0-exp(-dt*(39.0 if since < .09 else 19.0)))
 
 	var installed:=_installation(rig,age)
+	preload("res://src/shift_hands.gd").attend(rig.head.get_parent(),t.type,t.level,t.branch,t,time,installed)
 	if t.type in ["comb","winch"]:
 		rig.head.position=rig.seat
 		if t.type=="winch":

@@ -9,10 +9,11 @@ const Cab=preload("res://src/regional/canal/rules.gd")
 var catalogue:=Stock.new()
 var local:=Local.new()
 
-func crew(host:Node,job:String,level:int,branch:int)->Node3D:
+func crew(host:Node,job:String,level:int,branch:int,occupied:=true)->Node3D:
 	if catalogue.catalog.has(job+"0"):
 		var base:=catalogue.spawn(job+str(level),host,branch)
 		base.rotation.y=Stock.SETTING
+		if occupied:preload("res://src/shift_hands.gd").attend(base,job,level,branch)
 		return base
 	var post:Node3D
 	if job in Local.HOME:post=local._plant(job,level,branch)
@@ -22,6 +23,7 @@ func crew(host:Node,job:String,level:int,branch:int)->Node3D:
 		post.bed.contact.hide()
 		post.bed.finish(2,0.,0.)
 	post.rotation.y=Stock.SETTING
+	if occupied:preload("res://src/shift_hands.gd").attend(post,job,level,branch)
 	host.add_child(post)
 	return post
 

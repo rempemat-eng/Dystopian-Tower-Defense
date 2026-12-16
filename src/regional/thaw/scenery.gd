@@ -850,6 +850,7 @@ func sync_local(g,time:float):
 	for t in g.towers:
 		if t.type!="condenser":continue
 		var rig:=_model(-t.id,t.type,t.level,t.branch)
+		preload("res://src/shift_hands.gd").attend(rig,t.type,t.level,t.branch,t,time)
 		rig.position=Vector3(t.x,.013,t.z)
 		var action:float=t.get("stroke",0.)
 		rig.get_node("Impeller").rotation.y-=dt*(1.71+31.*action)

@@ -114,6 +114,7 @@ func run():
 	folder=args[0]
 	root.add_child(plate)
 	for i in range(1 if "vehicles" in args else 0,3):
+		if "posts" in args and i>0:break
 		var paper:=SubViewport.new()
 		paper.size=[Vector2i(3660,4100),Vector2i(2148,5170),Vector2i(2148,4550)][i]
 		paper.render_target_update_mode=SubViewport.UPDATE_DISABLED
@@ -148,4 +149,4 @@ func run():
 		print(sheet.entries.size()," entries, ",total," renders / ",paper.size)
 		if not sheet.valid or page.save_png(folder.path_join(["Crews","West","East"][i]+".png"))!=OK:quit(1);return
 		paper.free()
-	quit(int(total!=(60 if "vehicles" in args else 117)))
+	quit(int(total!=(57 if "posts" in args else 60 if "vehicles" in args else 117)))

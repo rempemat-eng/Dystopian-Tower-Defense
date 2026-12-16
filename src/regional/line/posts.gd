@@ -68,6 +68,7 @@ func sync(host:Node3D,g,time:float,tier:int):
 			host.add_child(frame)
 			live[post.id]=frame
 		var body:Node3D=live[post.id]
+		preload("res://src/shift_hands.gd").attend(body,post.type,post.level,post.branch,post,time)
 		match post.type:
 			"gang":body.winch(post,tier)
 			"scale":body.fire(post,tier)
