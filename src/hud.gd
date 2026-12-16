@@ -133,6 +133,10 @@ func refresh():
 	r.observe(alarm.cue)
 	r.observe(alarm.left)
 	r.observe(alarm.bank)
+	if game.map.id=="deadwater" and game.wave==10:
+		var cab:=collector()
+		r.observe(roundi(100.*ram_fill(cab)))
+		r.observe(cab.get("rush",0.)>0.)
 	if game.fan:r.observe(app.wind.hit(app.cursor))
 	# Ground targets, moving wrecks and held reels have live context text.
 	var live:bool=app.spilling or app.lifting or app.aiming or app.chosen!="" or (not game.wrecks.is_empty() and app.on_board(app.cursor) and not app.wreck_at(app.cursor).is_empty())
@@ -720,6 +724,50 @@ func _last_draw():
 	box(x-155,y+62,315,2,IRON)
 	box(x-155,y+62,315.*(1.-prog),2,ORANGE)
 
+func collector()->Dictionary:
+	if game.map.id=="deadwater" and game.wave==10:
+		for e in game.enemies:
+			if e.type=="boss" and not e.has("machine") and not e.has("tanks"):return e
+	return {}
+
+static func ram_fill(cab:Dictionary)->float:
+	if cab.get("rush",0.)>0:return 1.
+	var seconds:float=cab.get("warning",0.)
+	return clampf(1.-seconds/maxf(seconds,cab.get("warning_seconds",Game.WARNING_SECONDS)),0.,1.) if seconds>0 else 0.
+
+func idle_tip()->String:
+	if game.scrap<250:return ""
+	for post in game.towers:
+		if post.level<3 and post.upgrade_cost<=game.scrap:return "Select a crew to spend scrap on an upgrade."
+	if game.can_repair():return "Buy back one "+_unit()+" with spare scrap."
+	return "Spend spare scrap on another crew."
+
+func lesson_tip()->String:
+	if not game.postings or game.challenge or game.overtime:return ""
+	match game.map.id:
+		"deadwater":
+			if game.wave in [9,10]:
+				var when:="WAVE 10" if game.wave==9 else "FINAL WAVE"
+				return "%s   /   Toll collector takes %d water at the depot."%[when,game.convoy.X.damage]
+			if game.phase=="build":
+				match game.wave:
+					3:return "Select a crew and choose one of its two upgrades."
+					4:return "Cover both roads to catch bikes that skip the queue."
+					5:return "Press B during a wave to slow a group for one water." if game.spill_cost()==1 else ""
+			elif game.wave==2 and game.wrecks:return "Click a wreck for scrap before the Picker takes it."
+		"limekiln":
+			if game.phase=="build":
+				match game.wave:
+					3:return "Tow hook can hold a truck or reel a wreck, one at a time."
+					4:return "Press V to change automatic scrap collection."
+					5:return "Buy back lost water with scrap beside the water gauge."
+		"salt":
+			if game.phase=="build":
+				match game.wave:
+					3:return "Select a crew and press Tab to change its target."
+					4:return "Sell a crew to move your defence to a different pad."
+	return ""
+
 func _dispatch():
 	# The launch card gives way to the next deadline. Keep this space
 	# clear of commands at 115% and clear of the Relief train on the right.
@@ -738,9 +786,30 @@ func _dispatch():
 	elif opening:
 		_stamp(1.55-app.wave_intro,game.wave,game.dispatch().name.to_upper(),"%d inbound    /    %s"%[_dispatch_size,pressure(game).label],GOLD)
 		return
-	elif not text:return
 	elif alarm.cue=="tide":tint=GOLD if alarm.left<=3 else AQUA
 	elif alarm.cue=="surge":tint=AQUA
+	var boss:=collector()
+	var meter:=-1.
+	if boss:
+		var action:="RAM READY"
+		if boss.warning>0:action="RAM CHARGING"
+		elif boss.rush>0:action="RAMMING"
+		elif boss.rest>0:action="RAM RESETTING"
+		else:action="TOLL COLLECTOR"
+		text="%s   /   −%d WATER AT DEPOT"%[action,boss.damage]
+		tint=ORANGE if boss.warning>0 or boss.rush>0 else GOLD
+		meter=ram_fill(boss)
+	elif not app.chosen and app.selected<0 and not app.spilling and not app.lifting and not app.aiming:
+		var teach:=lesson_tip()
+		if game.phase=="build" or not text:
+			var spend:=idle_tip()
+			if teach and (game.phase=="build" or game.wave==2):
+				text=teach
+				tint=ORANGE if game.wave>=9 else IVORY
+			elif spend and not (game.map.id=="deadwater" and game.wave>=9):
+				text=spend
+				tint=GOLD
+	if not text:return
 	var width:=heavy.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,17).x+38
 	var zoom:=minf(ui_zoom(),380./width)
 	# Compress only the ticket. Its top edge stays below the scaled rail.
@@ -751,6 +820,9 @@ func _dispatch():
 	for side in [-1,1]:
 		box(732+side*(width/2-7),y+7,4,16,tint)
 	label(x,y+21,text,17,tint,width,heavy)
+	if meter>=0:
+		var span:=(width-20.)/20.
+		for i in 20:box(x+10+i*span,y+29,span-1.,5,ORANGE if meter*20>i else EDGE)
 	_space()
 
 
@@ -1056,7 +1128,10 @@ func top_bar():
 	_divider(121)
 	if _register("ledger",Rect2(123,0,135,45)):box(123,0,135,45,IRON)
 	nut(SCRAP_HUB.x,SCRAP_HUB.y,12,GOLD)
-	label(157,26,"SCRAP",14,SUB)
+	if game.scrap>=250:
+		label(156,17,"SCRAP",12,GOLD)
+		label(156,34,"SPEND",13,GOLD,-1,heavy)
+	else:label(157,26,"SCRAP",14,SUB)
 	var value:="%02d"%_display.y
 	label(199,30,value,fit_size(value,heavy,23,43) if _display.y>999 else 26,GOLD,43,heavy)
 	draw_polyline([Vector2(245,19),Vector2(249,23),Vector2(245,27)],SUB,1.25,true)
@@ -2105,20 +2180,12 @@ func _best_tower(best:Dictionary):
 		name+= "    /    "+(path.cap_name if best.level==3 else path.name)
 	portrait(tower_slot(CATALOGUE.find(best.type),best.branch),480,245,112,best.branch,best.level)
 	label(407,386,name.to_upper(),17,IVORY,258,heavy)
-	if (_zone * Rect2(407,203,252,164)).has_point(app.cursor):
-		label(409,406,"1 / HP     •     %d / SECOND HELD"%Game.POINTS_PER_SECOND,16,GOLD,254)
-		label(409,426,"%d / MARK SCRAP     •     %d / RESCUE"%[Game.POINTS_PER_MARK,Game.POINTS_PER_RESCUE],15,CHALK,254)
-		label(409,446,"%d / REELED SCRAP"%Game.POINTS_PER_SCRAP,16,CHALK,254)
-	else:
-		label(409,406,"%d DAMAGE   /   %d KILLS"%[best.damage,best.kills],16,CHALK,254)
-		label(409,426,"%.1f s HELD   /   %d MARK SCRAP"%[best.braking,best.marks],16,CHALK,254)
-		label(409,446,"%d RESCUED   /   %d REELED SCRAP"%[best.rescues,best.salvage],16,CHALK,254)
+	label(413,414,"Most impact this shift",17,SUB,246,book)
 
 func _earnings():
-	_accounts(694,913,250,22,18)
-	box(693,419,314,1,EDGE)
-	label(694,444,"SCRAP LEFT",19,GOLD)
-	label(913,444,str(game.scrap),21,GOLD,94,heavy)
+	nut(850,281,21,GOLD)
+	label(694,357,str(game.ledger.salvage),47,IVORY,314,heavy)
+	label(694,394,"Scrap recovered from wrecks",19,SUB,314,book)
 
 func _rating(won:bool):
 	var goals:=["HOLD THE DEPOT","KEEP %d "%game.map.star_water+_stock(),game.map.objective]
@@ -2152,7 +2219,7 @@ func outcome():
 		stamp=Game.MODES[game.mode].to_upper()+"   /   OVERTIME"
 	elif game.challenge:caption="CHALLENGE CLEAR" if won else "CHALLENGE FAILED"
 	_fascia(Rect2(205,73,870,574),caption,stamp,IVORY if won else RUST)
-	var line:="%s    /    %d of 3 stars"%[game.map.title,_summary.stars]
+	var line:String=game.map.title
 	if Dry.active(game):line="THE DRY ROAD    /    WATER HELD"
 	if not won:line=loss_reason()
 	elif game.overtime:line=game.map.title+"    /    Stood down between waves"
@@ -2160,18 +2227,14 @@ func outcome():
 	label(238,181,line,fit_size(line,font,20,458),CHALK)
 	if Dry.active(game):label(713,181,"TRIAL   /   CAMPAIGN UNCHANGED",17,SUB,318)
 	elif game.overtime:label(713,181,"OVERTIME    /    DEPOT  %02d"%(game.stop+1),17,SUB,318)
-	elif game.challenge:label(713,181,"CHALLENGE WINS    %d"%app.profile.challenge_wins(game.stop),17,SUB,318)
-	else:label(713,181,"WINS   %d     /     BEST %s   %02d"%[app.record.wins,_stock(),app.record.best_water],17,SUB,318)
 	box(240,194,795,1,EDGE)
 	box(663,210,1,240,EDGE)
 	label(228,223,"DEPOT",18,AQUA,169)
-	var medal:Dictionary = _summary.best
-	label(408,223,"BEST CREW" if medal.is_empty() else "BEST CREW    /    %d PTS"%medal.score,18,AQUA,258)
-	label(694,223,"SCRAP LEDGER",18,AQUA)
+	label(408,223,"BEST CREW",18,AQUA,258)
+	label(694,223,"SALVAGE",18,AQUA,314)
 	var drain:int=_fatal.get("amount",0) if not won and not game.water else 0
 	_gauge(Vector2(315,309),game.water,smoothstep(.12 if drain else 0.,.81,_summary_time),drain)
-	label(228,410,"1 WRECK SAVED" if _summary.saved==1 else "%d WRECKS SAVED"%_summary.saved,17,IVORY,175,heavy)
-	label(228,435,"%d LOST"%_summary.lost,17,CHALK,175)
+	label(228,414,"Reserve left",17,SUB,175,book)
 	_best_tower(_summary.best)
 	_earnings()
 	box(240,458,795,1,EDGE)
@@ -2193,7 +2256,8 @@ func outcome():
 		_enamel(Rect2(240,476,795,56),IRON)
 		label(240,511,"REPAIRS    %d            WRECKS SAVED    %d            WAVES CLEARED    %d"%[game.repairs,_summary.saved,game.wave-int(not won)],20,CHALK,795,heavy)
 	else:_rating(won)
-	label(205,559,loss_line(_summary),17,SUB,870)
+	if not won and game.map.id=="deadwater" and game.last_leak=="Toll collector":
+		label(205,559,"Clear wrecks before the ram reaches them and use the Spillway as it charges.",17,SUB,870)
 	button("menu",241,579,219,"MAIN MENU")
 	if not Dry.active(game) or app.prefs.dry_road:
 		button("restart",474,579,207,"RETRY")

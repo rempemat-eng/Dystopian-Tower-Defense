@@ -757,8 +757,8 @@ func panel():
 		if g.overtime:outcome="Overtime   /   %d waves held"%(g.wave-1)
 		if not g.water:outcome=board.loss_reason()
 		label(353,334,outcome,23,Ochre,570)
-		label(353,373,"Salvaged    +%d scrap    /    %d saved    /    %d lost"%[g.ledger.salvage,result.saved,result.lost],21,Paper)
-		label(353,405,"Hits and marks    +%d      ·      Clear bonuses    +%d"%[g.ledger.bounty+g.ledger.tags,g.ledger.waves],20,Paper)
+		label(353,373,"%d %s left    /    %d scrap recovered"%[g.water,unit(),g.ledger.salvage],21,Paper)
+		if result.best:label(353,405,"Best crew    /    "+g.tower_spec(result.best.type).name,20,Paper)
 		button(Rect2(353,445,280,46),KEY_H,"H   Local orders",Jade)
 	button(Rect2(646,445,276,46),KEY_ENTER,"Enter   Restart shift",Ochre)
 	if line_home.is_valid():
