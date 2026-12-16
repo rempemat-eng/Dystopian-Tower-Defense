@@ -403,7 +403,7 @@ func _process(delta):
 			if e.kind=="crane":e.duration=2.
 			if e.kind=="rush":rigs.animate(e,clock)
 			if e.kind=="impact":
-				e.duration=.38
+				e.duration=preload("res://src/road_debris.gd").duration(e.type)
 				if e.type=="mortar":kick_age=0.0
 			if e.kind=="shot":
 				rigs.animate(e,clock)

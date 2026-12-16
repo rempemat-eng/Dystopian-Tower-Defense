@@ -3,6 +3,10 @@ extends RefCounted
 ## never changes with Fit, pan, crowding or the available particle slots.
 const GRAVITY:=40.
 const LIFE:=.75
+const SMOKE:=2.0
+
+static func duration(kind:String)->float:
+	return SMOKE if kind=="mortar" else .38
 
 static func seed_for(x:float,z:float)->float:
 	return fposmod(x*2.035+z*4.193,TAU)

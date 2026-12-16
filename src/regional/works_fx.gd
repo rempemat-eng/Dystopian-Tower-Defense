@@ -31,7 +31,9 @@ func _draw():
 			"shot":
 				if fx.type in Game.TYPES or fx.type in ["blade","nest"]:_shot(fx,p,t)
 			"act":_work(fx,t)
-			"impact":_shock(p,t,fx.radius,_pressure(p))
+			"impact":
+				if fx.type=="mortar":_shell_cloud(p,fx.age,_pressure(p),Chips.seed_for(fx.x,fx.z))
+				else:_shock(p,t,fx.radius,_pressure(p))
 			"kill":_blast(p,t,_impact_lift(fx),Chips.seed_for(fx.x,fx.z))
 			"salvage":_pickup(fx,p,t)
 			"build","upgrade","sell":_construction(p,fx.kind,t)

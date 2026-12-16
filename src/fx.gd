@@ -52,7 +52,7 @@ var _hex := PackedVector2Array()
 var _jet := PackedVector2Array()
 
 const EMPTY := {}
-const METAL := [Color("873c2d"),Color("b46a39"),ASH,Color("c19b67")]
+const METAL := [Color("503528"),Color("322d27"),Color("3c4140"),Color("685342")]
 const LOST := {"theft":"STOLEN","crush":"CRUSHED","drop":"RELEASED"}
 const NEAR_X := [0,-7,7]
 const NEAR_Y := [0,-8,-16]
@@ -321,7 +321,9 @@ func _draw() -> void:
 					_firing[fx.tower_id] = maxf(strength,_firing.get(fx.tower_id,0.))
 				_shot(fx,p,t)
 			"act":_work(fx,t)
-			"impact": _shock(p,t,fx.radius,_pressure(p))
+			"impact":
+				if fx.type=="mortar":_shell_cloud(p,fx.age,_pressure(p),Chips.seed_for(fx.x,fx.z))
+				else:_shock(p,t,fx.radius,_pressure(p))
 			"returned": Exchange.restart(self,p,t)
 			"crane": Exchange.hoist(self,p,t)
 			"kill": _blast(p,t,_impact_lift(fx),Chips.seed_for(fx.x,fx.z))
@@ -614,12 +616,12 @@ func _fragment(ground:Vector2,t:float,seed:float,i:int,height:float,plate:bool):
 	var shade:=axis*Map.plane()
 	draw_line(contact-shade,contact+shade,Color(INK,.56*opacity/(1.+pose.y*4.)),extent*.62,true)
 	_quad[0]=at-axis-corner
-	_quad[1]=at+axis-corner*.72
-	_quad[2]=at+axis*.61+corner
-	_quad[3]=at-axis*.89+corner*.74
+	_quad[1]=at+axis-corner*(.23+.19*(i%3))
+	_quad[2]=at+axis*(.12+.26*(i%3))+corner
+	_quad[3]=at-axis*.71+corner*(.38+.24*(i%3))
 	_edge.paint(self,_quad,Color(METAL[i%4],opacity))
 	draw_line(_quad[2],_quad[3],Color(INK,opacity),1.43,true)
-	draw_line(_quad[0],_quad[1],Color(LIGHT,(.41+.48*absf(sin(pose.w)))*opacity),.94,true)
+	draw_line(_quad[0],_quad[1],Color(Color("a78258"),(.19+.18*absf(sin(pose.w)))*opacity),.75,true)
 	var age:=(t*Chips.LIFE-arc.x)/.086
 	if age>=0. and age<1. and _count(1):
 		_puff(contact,1.88+age*3.5,Color(_road_dust,.4*(1.-age)))
@@ -1257,6 +1259,42 @@ func _shot(fx: Dictionary, p: Vector2, t: float) -> void:
 			var tyre:=q+Vector2(0,_cab_lift())
 			_sparks(tyre,Vector2.UP,t,BRASS,4,13)
 			if _count(1):_puff(tyre+Vector2(-3,-6)*t,3.+5*t,Color(_road_dust,a*.66))
+
+# The hot core, the pressure front in the dust and the rising exhaust
+# live on different clocks. None of them changes the simulation radius.
+func _shell_cloud(origin:Vector2,seconds:float,load:float,seed:float):
+	var px:=Map.pixels().x
+	var q:=origin-Vector2(0,_cab_lift()*.76)
+	var unit:=clampf(px/35.,.55,1.85)
+	var plume:=clampf(seconds/Chips.SMOKE,0.,1.)
+	var alpha:=(1.-smoothstep(.28,1.,plume))*(1.-load*.29)
+	# The first wisp is always visible. Additional wisps share the pool.
+	for i in 1+_count(5):
+		var life:=maxf(0.,plume-.045*i)
+		if i and life<=0:continue
+		var wobble:=sin(7.1*life+i*2.6)
+		var puff:=q+Vector2(22.*life+4.*wobble+float(i%2)*3.,-5.-(32.+i*3.)*sqrt(life)+wobble*1.8)*unit
+		var diameter:=(6.+11.*sqrt(life)+float(i%3))*unit
+		_puff(puff,diameter,Color(Color("27221e") if i%2==0 else Color("443b32"),alpha*.89))
+		if i%2==0:_puff(puff-Vector2(2,3)*unit,diameter*.61,Color(Color("6b5e4e"),alpha*.33))
+	if seconds>.81:return
+	var t:=seconds/.81
+	var extent:=(1.-pow(1.-t,5.))*18.*unit
+	var dust:=(1.-smoothstep(.13,1.,t))*(1.-.39*load)
+	for i in 3+_count(5):
+		var v:=Vector2.from_angle(seed+i*2.4)
+		var at:=origin+v*Map.plane()*extent-Vector2(0,unit*(3.+t*(5+i%3)))
+		_puff(at,(4.+10.*sqrt(t))*unit,Color(Color("895635") if i%2 else Color("af8051"),.92*dust))
+	if seconds<.26:
+		var age:=seconds/.26
+		var heat:=1.-smoothstep(.21,1.,age)
+		var radius:=clampf(px*.214,3.6,24.)*(.93+.26*sin(PI*age))
+		for i in 5:
+			var point:=q+Vector2.from_angle(seed+2.4*i)*radius*.5-Vector2(0.,age*radius)
+			_puff(point,radius*.83,Color(Color("ec591b"),heat))
+		_puff(q-Vector2(0,age*radius),radius*.9,Color(Color("ffbc46"),heat))
+		_puff(q-Vector2(0,age*radius),radius*.57,Color(Color("fff1b4"),heat))
+		_sparks(q,Vector2.UP,age,GOLD,6,26.*unit)
 
 func _shock(origin:Vector2,t:float,radius:float,load:float):
 	var q:=origin-Vector2(0,_cab_lift()*.65)

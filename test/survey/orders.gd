@@ -10,7 +10,8 @@ func play(_target:Dictionary)->Dictionary:
 
 func record(_live:Dictionary,path:String):
 	DirAccess.make_dir_recursive_absolute(path)
-	for job in ["nest","mortar"]:
+	for job in ["mortar","nest"]:
+		if OS.get_environment("DUSTLINE_REEL") and OS.get_environment("DUSTLINE_REEL")!=job:continue
 		app.new_run(false,[0,1,0])
 		app.overlay.visible=false
 		var g=app.game
@@ -33,7 +34,10 @@ func record(_live:Dictionary,path:String):
 			targets[e.id]=unit.type
 		app.surveyor.goto(Vector2(-21.5,-1.),1.65)
 		for j in 12:app.surveyor.advance(.15)
+		app.rigs.play_offset=app.surveyor.offset
 		app.rigs.set_view(app.surveyor.zoom,app.surveyor.offset)
+		app.quality.configure(1,false)
+		app._apply_graphics()
 		for i in 2:
 			app._process(0.)
 			await RenderingServer.frame_post_draw
@@ -42,7 +46,7 @@ func record(_live:Dictionary,path:String):
 		print("CROP ",job," ",box," zoom ",app.surveyor.zoom)
 		var movie:=FileAccess.open(path.path_join(job+".rgb"),FileAccess.WRITE)
 		var picked:={}
-		for i in 32:
+		for i in (52 if job=="mortar" else 32):
 			app._process(1./20.)
 			for fx in app.effects:
 				if fx.age==0. and fx.kind=="shot":
