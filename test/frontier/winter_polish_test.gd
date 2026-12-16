@@ -44,7 +44,7 @@ func harbour():
 	var rescue:=B.new()
 	port._rescue(rescue)
 	clearance(rescue,m,1.91,1.08)
-	var wall:=mesh(port.fixed_surface.get_child(0).mesh.get_faces())
+	var wall:=mesh(port.fixed_surface.get_node("Pier").mesh.get_faces())
 	for p:Vector3 in Port.RESCUE:
 		# Two full rungs above the changing waterline and one near it.
 		for i in 4:
