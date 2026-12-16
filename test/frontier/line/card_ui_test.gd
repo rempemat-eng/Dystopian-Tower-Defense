@@ -35,6 +35,8 @@ func click(id:String,release:=""):
 	panel._input(event)
 
 func run():
+	var label:=preload("res://src/regional/ledger.gd").SIGNS
+	check(label.get("PATCH BALLOON","")=="BALLOON","The former repair van has a compact flight forecast")
 	quit(1)
 	root.add_child(panel)
 	root.add_child(portrait)
