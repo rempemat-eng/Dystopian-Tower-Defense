@@ -108,6 +108,18 @@ func advance(g) -> void:
 					if passing.get("afloat",false) and absf(e.distance-passing.distance)<2.7 and passing.weave*lane>0:
 						lane = -lane
 						break
+			# Never swap verges through a cab. Hold the current side until
+			# longitudinal separation allows a crossing. A departing hull
+			# keeps its bank until it has fully rejoined the carriageway.
+			if e.type=="bike":
+				for cab in g.enemies:
+					if cab.type in ["bike","kite"] or cab.get("windborne",false):continue
+					if absf(e.distance-cab.distance)>g._gap(e,cab)+.42:continue
+					if cab.type=="tender" and absf(cab.weave)>.22:
+						lane=-signf(cab.weave)*g.map.shoulder
+					elif absf(e.weave)>.68 and lane*e.weave<0:
+						lane=signf(e.weave)*maxf(g.map.shoulder,absf(lane))
+				if ahead and ahead.distance-e.distance>=g._gap(e,ahead)-.00001 and absf(e.weave-ahead.weave)<.71:next=Queue.queue_rider(g,e,next,ahead)
 			e.weave = move_toward(e.weave, lane, 4.2 * g.TICK)
 		else:
 			# Reserve the physical trailer gap on single roads as on a

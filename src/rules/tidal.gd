@@ -127,7 +127,8 @@ func channel(g,e:Dictionary)->void:
 		var room:=true
 		var passed:=false
 		for other in g.enemies:
-			if other==e or other.type in ["bike","kite"] or other.get("afloat",false):continue
+			if other==e or other.type=="kite" or other.get("afloat",false):continue
+			if other.type=="bike" and other.weave*e.weave<0 and absf(other.weave)>.71:continue
 			var dx:float=other.distance-e.distance
 			if dx<0 and other.id==e.passing:passed=true
 			if absf(dx)<g._gap(other,e)+(g.map.traffic.TRAILER if dx>=0 and other.tow>=0 else 0.)+.03:room=false
@@ -142,7 +143,10 @@ func channel(g,e:Dictionary)->void:
 	if edge-e.distance<3.:return
 	var trapped:=false
 	for other in g.enemies:
-		if other==e or other.type in ["bike","kite"]:continue
+		if other==e or other.type=="kite":continue
+		if other.type=="bike":
+			if absf(other.distance-e.distance)<g._gap(other,e)+.28 and other.weave*g.map.equipment.sides[i]>-.72:return
+			continue
 		var dx:float=other.distance-e.distance
 		if other.get("afloat",false):
 			if absf(dx)<g._gap(e,other)+.2:return

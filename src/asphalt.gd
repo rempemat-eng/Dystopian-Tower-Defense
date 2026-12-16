@@ -277,7 +277,7 @@ func _oil(pos:Vector2,next:Vector2,h:float,offset:float,repairs:PackedVector3Arr
 	for j in rng.randi_range(4,9):
 		var q := start+d*rng.randf_range(.031,.091)*j+n*rng.randfn(0,.064)
 		var r := rng.randf_range(.124,.233)/(1.+j*.85)
-		_puddle(q,d*r*.66,n*r*rng.randf_range(.77,1.35),oil.lerp(repair,.49),clear)
+		_puddle(q,d*r*.66,n*r*rng.randf_range(.77,1.35),oil.lerp(repair,.94),clear and j==0)
 		if j<2:
 			_puddle(q+n*r*.108+UP*.001,d*r*.48,n*r*.41,slick,clear)
 

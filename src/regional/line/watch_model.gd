@@ -244,13 +244,13 @@ func _gallery(b,side:int):
 		b.beam(p,p+Y*.703,.144,.152,BRICK)
 		var neighbour:=p.rotated(Y,PI*.5)
 		b.beam(p+Y*.152,neighbour+Y*.61,.074,.075,PINE)
-		b.beam(p+Y*.574,neighbour+Y*.574,.144,.122,Color("d44536"))
+		b.beam(p+Y*.574,neighbour+Y*.574,.144,.122,Color("893e2c"))
 	for k in 10:
 		b.block(Vector3(.156*k-.705,.662,0.),Vector3(.15,.093,1.574-.018*abs(k-4)),.012,WOOD if k%3 else PINE)
 	for i in 4:
 		var a:=TAU*i*.25
 		for j in 5:
-			if j in [1,2] and i==2:continue
+			if j in [1,2,3] and i==2:continue
 			for h in 2:
 				var p:Vector3=Vector3(.731,.786+h*.092,-.607+j*.293+.035*h).rotated(Y,a)
 				var yaw:=a+.057*sin(j*8.2+i)
@@ -263,6 +263,7 @@ func _gallery(b,side:int):
 				for k in 3:
 					var fold:=p+normal*.058+Y*.052+v*(.089*k-.109)
 					b.beam(fold,fold+normal*.017-Y*.025+v*.027,.008,.012,canvas.darkened(.24))
+	b.block(Vector3(-.786,.674,.14),Vector3(.181,.068,.41),.014,FERRO)
 	for x in [-1.,1.]:b.beam(Vector3(-.902,0,.14+x*.134),Vector3(-.686,.866,.14+x*.134),.038,.041,PLATE)
 	for i in 6:
 		var p:=Vector3(-.869+.036*i,.094+.134*i,.14)

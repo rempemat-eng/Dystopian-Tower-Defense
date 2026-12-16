@@ -646,9 +646,18 @@ func _position(enemy: Dictionary) -> void:
 		enemy.angle=-.176
 
 
+# Dispatch lengths also govern gate and tow timings. Include the actual
+# bumper/rack envelope at Play when it projects past the nominal body.
+const PLAY_LENGTH:={"bike":1.25,"buggy":1.65,"hauler":2.01,"tipper":2.16,"breaker":1.65,
+	"flatbed":2.18,"chief":1.81,"raft":1.7,"pinch":1.51,"dray":1.78,"carrier":2.51,
+	"flush":1.97,"sled":1.38,"boiler":2.6,"boss":2.62}
+static func _span(e:Dictionary)->float:
+	return maxf(e.length,PLAY_LENGTH.get(e.get("type",""),0.))
+
 static func _gap(a: Dictionary, b: Dictionary) -> float:
-	if b.has("tail"):return a.length*.5+.12+b.distance-b.tail
-	return (a.length + b.length) / 2 + 0.12
+	if b.has("tail"):return _span(a)*.5+.19+b.distance-b.tail
+	var clearance:=.29 if a.get("type")=="bike" and b.get("type")=="bike" else .185
+	return (_span(a) + _span(b)) * .5 + clearance
 
 
 func _spawn() -> void:

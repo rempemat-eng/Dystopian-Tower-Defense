@@ -188,7 +188,7 @@ func _crossings():
 		var lead:=_unit(g,"r",stop-.008)
 		var bike:=_unit(g,"b",stop-.012)
 		var glider:=_unit(g,"k",stop-.019)
-		var bowser:=_unit(g,"h",lead.distance-1.85)
+		var bowser:=_unit(g,"h",lead.distance-G._gap(lead,g.convoy.h))
 		lead.delay=G.DELAY_LIMIT-.01
 		g.step(.5)
 		check(lead.distance==stop and bike.distance==stop and glider.distance>stop,"Bikes and drivers share the red light, Gliders do not")

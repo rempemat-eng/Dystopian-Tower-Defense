@@ -140,7 +140,7 @@ static func advance(g, weigh := false) -> void:
 		if e.has("brake_owner"):
 			# Use the actual room left by the gate or trailer. Waiting at
 			# the line never awards a tower credit for additional delay.
-			var stop := {} if is_inf(limit) else {"distance": limit + g._gap(e, e), "length": e.length}
+			var stop := {} if is_inf(limit) else {"distance": limit + g._gap(e, e), "length": e.length, "type": e.type}
 			g._credit_braking(e, stop)
 		fronts[i] = e
 		# If a cable deploys inside an existing gap, wait for the new

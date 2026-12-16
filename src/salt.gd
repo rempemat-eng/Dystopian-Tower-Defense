@@ -296,9 +296,9 @@ func _causeway():
 			if fmod(map.distances[i],1.48)<.71 and i%38!=6:
 				Wear.stripe(b,a,q,.083,Color("cfad76"))
 			for side in [-1.,1.]:
-				var width:=rng.randf_range(.31,.721)
-				var chip:Vector3=q+n*side*width
-				b.line(chip,chip-d*rng.randf_range(.06,.24),.033,STEEL if i%3 else INK)
+				# Keep the later bay placements deterministic without the stray flecks.
+				rng.randf()
+				rng.randf()
 				Wear.stripe(b,a+prev_n*.917*side,q+n*.917*side,.036,CAST)
 			if map.distances[i]>next_joint and absf(p.x)>1.62 and _clear_kerb(p):
 				next_joint=map.distances[i]+rng.randf_range(3.84,5.26)
@@ -953,7 +953,10 @@ func _trackway(points:Array,width:float):
 	for j in range(1,points.size()-1):
 		var foot:Vector3=points[j]
 		foot.y=BED-.067
-		b.pipe(foot,points[j],width*.47,CAST,10)
+		# The former horizontal cap cut straight through the inclined skin.
+		var drop:=maxf(absf(points[j-1].y-points[j].y)/points[j-1].distance_to(points[j]),
+			absf(points[j+1].y-points[j].y)/points[j+1].distance_to(points[j]))
+		b.pipe(foot,points[j]-Y*(.088+drop*width*.54),width*.432,TIE,12)
 
 # Open on shift. Pick a point on the real drive, then hinge both arms
 # back along its verges. Even the concrete shoes sit outside the lane.

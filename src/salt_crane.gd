@@ -75,12 +75,29 @@ func _platform():
 	b.band(rim,inner,GOLD)
 	b.band(trough,inner,INK)
 	b.cap(trough,PLATE)
-	for j in 9:
-		var at:=skip+X*(.222*j-.898)-Y*.11+Z*.261*sin(j*2.51)
-		b.block(at,Vector3(.288,.217+.085*sin(j),.523),.057,RUST if j%3 else PLATE,j*.479)
-		if j%4==0:
-			b.pipe(at+Y*.122,at+Y*.18,.209,PLATE,8)
-			b.pipe(at+Y*.178,at+Y*.19,.109,INK,8)
+	# A folded door skin, cut pipe, one buckled rim and a coil of cable.
+	for j in 7:
+		var p:=skip+Vector3(.255*j-.738,-.01+.017*j,.16*sin(j*2.51))
+		var edge:=X*.206+Z*(.131*cos(j))
+		b.beam(p-edge,p+Y*.082,.39,.06,RUST if j%2 else PLATE)
+		b.beam(p+Y*.082,p+edge+Y*.033,.38,.05,TEAL if j%3 else INK)
+	for j in 2:
+		var a:=skip+Vector3(.23,.193+j*.096,-.33+j*.19)
+		var z:=a+Vector3(.584,.078,.155)
+		b.pipe(a,z,.09,RUST,12)
+		b.pipe(z,z+(z-a)*.014,.068,INK,12)
+	for j in 38:
+		var phi:=TAU*j/16.
+		var p:=skip+Vector3(-.513,.241,-.04)+Vector3(.252*cos(phi),.005*j,.199*sin(phi))
+		var q:=p+Vector3(-.252*sin(phi),0,.199*cos(phi))*.412
+		b.pipe(p,q,.022,INK,6)
+	var hub:=skip+Vector3(.018,.204,.218)
+	for j in 16:
+		var a:=TAU*j/16.
+		var p:=hub+X*.19*cos(a)+Z*.19*sin(a)
+		var q:=hub+X*.19*cos(a+.4)+Z*.19*sin(a+.4)
+		b.pipe(p,q,.047,INK,7)
+		if j%4==0:b.pipe(hub,p,.017,PLATE,6)
 	var lip:=skip+Z*.891+Y*.509
 	b.beam(lip-X*1.081,lip+X*1.081,.052,.093,GOLD)
 	for j in 10:

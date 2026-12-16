@@ -339,8 +339,6 @@ func _draw() -> void:
 
 	# Physical lines live in the 3D world. Reserve space for the actual hulls.
 	# Reserve decisions before any routine stat bars or income captions.
-	for e in game.enemies:
-		if _heat(e) >= 1.: _vent(e)
 	for w in game.wrecks:
 		if _drivers.has(w.owner):
 			var driver: Dictionary = _drivers[w.owner]
@@ -651,19 +649,6 @@ static func _slow_visible(e: Dictionary, wet := false) -> bool:
 static func _delay_caption(e: Dictionary) -> String:
 	if _heat(e)>=1.: return "SLOW IMMUNE"
 	return "DELAY  %.1f / %d s"%[floorf(e.delay*10)/10,Game.DELAY_LIMIT]
-
-func _vent(e: Dictionary) -> void:
-	var engine:Vector2 = Map.actor(e) + Vector2.from_angle(e.angle)*Map.plane()*e.length*7*Map.model_scale()
-	engine-=Map.lift((.41 if e.type!="boss" else .65)*Map.vehicle_height())
-	draw_rect(Rect2(engine-Vector2(9,3),Vector2(18,7)),INK)
-	draw_rect(Rect2(engine-Vector2(8,2),Vector2(16,5)),Color(EMBER,.86+.14*sin(app.clock*8)))
-	# Three wavy coils are recognizable by shape even without the orange.
-	for i in 3:
-		var base := engine+Vector2(5*i-5,2)
-		var sway := 1.8*sin(app.clock*7+i*.9)
-		var line := PackedVector2Array([base,base+Vector2(-sway,-4),base+Vector2(sway,-8),base+Vector2(0,-12)])
-		draw_polyline(line,INK,4,true)
-		draw_polyline(line,LIGHT,2,true)
 
 static func _health_fill(high_contrast: bool, slowed: bool) -> Color:
 	if high_contrast: return Color("6ae5ff") if slowed else Color.WHITE

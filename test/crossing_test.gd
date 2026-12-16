@@ -107,7 +107,7 @@ func _right_of_way(arm:int):
 	var front:=_unit(g,"r",occupied)
 	var car:=_unit(g,"r",other-Traffic.STOP)
 	Game._slow(car,.35,5.)
-	var heavy:=_unit(g,"h",car.distance-1.91)
+	var heavy:=_unit(g,"h",car.distance-Game._gap(car,g.convoy.h))
 	var rider:=_unit(g,"b",car.distance-.1)
 	g.enemies.sort_custom(g._ahead)
 	g.step(.5)

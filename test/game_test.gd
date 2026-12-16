@@ -159,7 +159,7 @@ func _traffic():
 			_check(buggy.chute==0. and buggy.velocity==buggy.speed,"Sail stows and never triggers twice")
 	var g:=_road()
 	var lead:=_unit(g,"r",13)
-	var rear:=_unit(g,"h",11.09)
+	var rear:=_unit(g,"h",lead.distance-Game._gap(lead,g.convoy.h))
 	Game._slow(lead,0.35,6)
 	g.step(Game.TICK)
 	_check(lead.jammed and rear.jammed and lead.pushing,"Touching heavy pushes a slow lead")
