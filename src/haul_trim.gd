@@ -580,13 +580,13 @@ func _work(key:String):
 		"dray","press","carrier":
 			var heavy:=key in ["press","carrier"]
 			var roof:=1.086 if key=="carrier" else .936 if heavy else .838
-			_visor(1.02 if heavy else .73,roof,.348 if heavy else .315,.247,true)
+			if key=="press":_visor(1.196,1.141,.417,.257,true)
 			_nose(1.237 if heavy else .91,.445 if heavy else .378,.164,.268 if heavy else .183,.109,IRON,heavy)
 			_stack(.319 if heavy else .134,-.429 if heavy else -.356,.415,roof-.232)
 			_sill(-.255,.424,.91 if heavy else .69,.448 if heavy else .399,.172,OX if key=="carrier" else BLACK)
-			if key=="press":_watch(Vector3(.736,.965,0),.998,true)
-			if key=="dray":_cage(.24,.711,.299,.376,.226)
-			if key=="carrier":_intake(Vector3(.937,.983,.276),.582)
+			if key=="press":_watch(Vector3(.736,1.181,0),.998,true)
+			if key=="dray":_cage(.217,.504,.302,.39,.321)
+			if key=="carrier":_intake(Vector3(.939,.826,0.),.777)
 		"sling":
 			_visor(.973,1.072,.383,.274,true)
 			_sill(-.152,.433,1.047,.487,.199,IRON)
@@ -603,7 +603,7 @@ func _work(key:String):
 			_stack(-.361,.519,.707,1.444,.074)
 			_sill(.23,.564,1.602,.602,.26,OX)
 		"flush":
-			_visor(.864,.934,.324,.243,true)
+			_visor(.827,.552,.274,.146,false)
 			_sill(-.111,.433,.88,.409,.154,IRON)
 			_nose(.878,.407,.118,.183,.158,EDGE)
 		"sled":
@@ -619,11 +619,11 @@ func _work(key:String):
 	# tools stay out on the working side of the tray.
 	match key:
 		"dray":
-			_watch(Vector3(.466,.924,.046),.837)
+			_sill(.351,.411,.379,.365,.143,IRON)
 			_bales(Vector3(-.487,.985,0),.743)
 			_stack(-.618,-.354,.337,.904,.042)
 		"carrier":
-			_watch(Vector3(.724,1.149,-.156),.827)
+			_watch(Vector3(.454,1.214,-.133),.827)
 			_bales(Vector3(-.109,.896,-.025),.66)
 			_hose(Vector3(-.12,.7,.51),.179)
 		"press":
@@ -634,7 +634,7 @@ func _work(key:String):
 			_hose(Vector3(.278,.953,.617),.318)
 			_boom(Vector3(-.976,1.628,-.466),.728)
 		"flush":
-			_watch(Vector3(.578,.97,.079),.781)
+			_watch(Vector3(.301,1.224,.0),.807)
 			_stack(-.101,-.389,.51,.844)
 			_hose(Vector3(-.241,.61,.411),.231)
 		"boiler":

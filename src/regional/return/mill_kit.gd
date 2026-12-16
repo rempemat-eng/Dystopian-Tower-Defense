@@ -285,49 +285,39 @@ static func _wagon(b: B, body: Node3D) -> void:
 	_cab(b)
 
 
-static func _cab(b: B) -> void:
-	for z: float in [-.248,.248]:
-		b.beam(Vector3(.417,.473,z),Vector3(.946,.473,z),.107,.133,OIL)
-	b.block(Vector3(.685,.674,0),Vector3(.724,.324,.837),.084,RED)
-	b.block(Vector3(1.032,.667,0),Vector3(.282,.301,.656),.045,Mill.LAC)
-	b.block(Vector3(.66,.946,0),Vector3(.626,.274,.746),.047,GLASS)
-	b.block(Vector3(.653,1.098,0),Vector3(.711,.061,.861),.064,ASH)
-	b.block(Vector3(.622,1.135,0),Vector3(.397,.028,.493),.018,EDGE)
-	b.beam(Vector3(1.157,.427,-.491),Vector3(1.157,.427,.491),.115,.103,Mill.DULL)
+static func _cab(b:B):
+	# A narrow long-bonnet carrier. The forward axle sits under the
+	# uncovered fan, leaving the square bunks clear behind the driver.
+	var blue:=Color("3c626d")
+	b.block(Vector3(.516,.681,0),Vector3(.486,.445,.783),.042,blue)
+	b.block(Vector3(.519,1.014,0),Vector3(.366,.251,.711),.028,GLASS)
+	b.block(Vector3(.48,1.169,0),Vector3(.588,.076,.894),.034,Mill.CREAM)
+	b.block(Vector3(.925,.659,0),Vector3(.537,.308,.489),.047,blue)
+	b.block(Vector3(1.193,.621,0),Vector3(.032,.269,.398),.013,IRON)
 	for i in 7:
-		b.block(Vector3(1.173,.55+i*.034,0),Vector3(.029,.02,.343),.009,DARK)
-	for side: float in [-1.,1.]:
-		var z: float = side*.399
-		var lamp := Vector3(1.16,.665,.264*side)
-		b.pipe(lamp-X*.041,lamp+X*.042,.066,DARK,12)
-		b.pipe(lamp+X*.042,lamp+X*.054,.046,CREAM,12)
-		b.block(Vector3(.786,.527,.467*side),Vector3(.578,.063,.185),.035,Mill.LAC)
-		b.block(Vector3(.572,.705,z),Vector3(.371,.222,.063),.019,Mill.LAC)
-		b.block(Vector3(.618,.697,z+side*.032),Vector3(.249,.187,.012),.005,RED.darkened(.121))
-		b.pipe(Vector3(.438,.751,z*1.09),Vector3(.515,.751,z*1.09),.014,ASH)
-		for i in 3:
-			var p := Vector3(.534+.063*i,.622,z+side*.04)
-			b.beam(p,p+Y*.121+X*.044,.019,.014,CREAM)
-		for x: float in [.373,.766,.937]:
-			b.beam(Vector3(x,.795,z*.916),Vector3(x-.019,1.078,z*.965),.046,.048,RED)
-		# Mesh visor shades the driver's slit without hiding the red nose.
-		b.beam(Vector3(.955,1.076,z),Vector3(1.077,1.044,z),.035,.039,BARK)
-		b.beam(Vector3(.83,.837,z),Vector3(.844,1.051,z),.026,.024,IRON)
-		b.beam(Vector3(.823,1.011,z),Vector3(.905,.986,.496*side),.019,.024,DARK)
-		b.block(Vector3(.909,.967,.499*side),Vector3(.039,.115,.063),.011,EDGE)
-		b.beam(Vector3(.331,.346,z),Vector3(.487,.346,z),.103,.047,IRON)
-		b.beam(Vector3(.403,.35,z),Vector3(.412,.523,z),.038,.04,EDGE)
-	b.beam(Vector3(.984,.788,0),Vector3(.964,1.097,0),.041,.043,RED)
-	b.beam(Vector3(1.028,1.063,-.406),Vector3(1.028,1.063,.406),.135,.031,BARK)
+		var rail:=Vector3(1.213,.515,(i-3)*.05)
+		b.pipe(rail,rail+Y*.214,.011,DARK,7)
+	for side:float in [-1.,1.]:
+		var door:=Vector3(.479,.737,.408*side)
+		b.block(door,Vector3(.355,.259,.056),.017,blue.lightened(.054))
+		b.beam(door+Y*.037,door+Y*.434,.042,.037,CUT)
+		for q in [0.,.141,.313]:
+			var foot:Vector3=Vector3(.331+q,.853,.354*side)
+			b.beam(foot,foot+Y*.31,.039,.037,IRON)
+		var lamp:=Vector3(1.059,.715,.32*side)
+		b.pipe(lamp-X*.147,lamp,.072,IRON)
+		b.pipe(lamp,lamp+X*.023,.053,CREAM)
+		b.beam(lamp,lamp-Z*.137*side,.041,.039,DARK)
+		b.beam(Vector3(.741,.493,.407*side),Vector3(1.107,.489,.407*side),.151,.038,blue)
+		for j in 4:
+			var slit:=Vector3(.771+.081*j,.578,.247*side)
+			b.beam(slit,slit+Y*.156-X*.023,.022,.016,DARK)
+		b.pipe(door-X*.088+Z*.043*side,door+Z*.043*side,.013,EDGE)
+	b.beam(Vector3(1.157,.408,-.446),Vector3(1.157,.408,.446),.09,.11,Mill.DULL)
+	b.beam(Vector3(.699,.869,0),Vector3(.691,1.159,0),.041,.051,CUT)
 	for i in 3:
-		b.beam(Vector3(.981,.911+i*.045,-.361),Vector3(.981,.911+i*.045,.361),.011,.013,IRON)
-	var intake := Vector3(.242,.511,-.31)
-	b.pipe(intake,intake+Y*.684,.042,IRON,11)
-	b.pipe(intake+Y*.656,intake+Y*.734,.075,DARK,10)
-	b.pipe(intake+Y*.732,intake+Y*.751,.082,ASH,10)
-	for h: float in [.187,.526]:
-		b.pipe(intake+Y*h,intake+X*.183+Y*h,.022,IRON)
-
+		var low:=Vector3(.707,.931+i*.047,-.345)
+		b.beam(low,low+Z*.69,.017,.011,IRON)
 
 static func _arc(angle: float, side: float) -> Vector3:
 	return Vector3(0.,sin(angle),side*cos(angle))

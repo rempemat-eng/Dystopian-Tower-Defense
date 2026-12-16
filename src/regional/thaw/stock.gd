@@ -116,7 +116,30 @@ static func _coil(b:B,base:Vector3,axis:Vector3,r:float,tube:float,color:Color,n
 		last=next
 
 static func _van(body:Node3D,b:B,id:int):
-	_cab(b,Vector3(.487,.406,0),.35,OCHRE if id%2 else Color("ad7939"))
+	# Ice-line fitters ride in a narrow stove-heated doghouse. A
+	# sloped windscreen runs down to the apron above the valve nose.
+	var frost:=LINEN if id%2 else Color("aab8b5")
+	b.block(Vector3(.463,.536,0),Vector3(.618,.279,.712),.061,GREEN)
+	b.block(Vector3(.331,.903,0),Vector3(.376,.534,.595),.079,frost)
+	b.block(Vector3(.358,1.185,0),Vector3(.567,.091,.749),.044,GREEN)
+	for side:float in [-1.,1.]:
+		var edge:=Vector3(.759,.663,.329*side)
+		var lintel:=Vector3(.538,1.167,.287*side)
+		b.beam(edge,lintel,.044,.045,frost)
+		b.triangle(edge,lintel,Vector3(.455,.66,.318*side),GLASS)
+		b.beam(edge,edge-X*.611,.052,.057,STEEL)
+		b.block(Vector3(.341,.697,.34*side),Vector3(.278,.291,.064),.036,GREEN)
+		b.block(Vector3(.341,.945,.302*side),Vector3(.19,.176,.035),.029,GLASS)
+		b.pipe(edge-Y*.084,edge+X*.062-Y*.084,.063,OCHRE)
+		b.beam(edge+Y*.041,lintel-X*.094,.019,.023,OXIDE)
+	b.quad(Vector3(.748,.654,-.322),Vector3(.748,.654,.322),Vector3(.536,1.149,.286),Vector3(.536,1.149,-.286),GLASS)
+	b.beam(Vector3(.777,.65,0),Vector3(.55,1.172,0),.026,.028,frost)
+	b.block(Vector3(.755,.502,0),Vector3(.154,.203,.511),.041,DARK)
+	for k in 5:
+		b.beam(Vector3(.838,.466+k*.027,-.192),Vector3(.838,.466+k*.027,.192),.018,.012,EDGE)
+	for side:float in [-1.,1.]:
+		b.pipe(Vector3(.559,1.257,side*.226),Vector3(.661,1.257,side*.226),.046,STEEL)
+		b.pipe(Vector3(.66,1.257,side*.226),Vector3(.678,1.257,side*.226),.038,OCHRE)
 	b.block(Vector3(-.348,.497,0),Vector3(1.026,.111,.805),.034,DARK)
 	# Opposed hose reels on a common shaft sit under a hinged bar cage.
 	var centre:=Vector3(-.365,.797,0)
