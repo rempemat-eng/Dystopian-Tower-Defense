@@ -35,7 +35,7 @@ Keep the diagonal docket on Board cabs. Give local drivers the clothing, cargo a
 
 ## One reserve per contract
 
-Beyond the eight stops, the longer plan has **six desert stops, two coastal stops, one in snow and one in the city**. Preserve the original water campaign. Clearing Low Tide Works opens the coast with a second duty at its existing depot. Turn the route plate over to defend the fuel berth on that same road, with the same tide, sump pump and Gate tug. This return contract gets its own record. It adds no stop or compulsory replay to the four-stop campaign.
+[Before the taps open](review/next/) proposes six optional watches beyond the existing eight. The full proposal has eight desert stops, three coastal stops, two in snow and one in the city. All six new watches and the 21 shift refits are design notes only. Keep the original water campaign. Clearing Low Tide Works opens the coast with a second duty at its existing depot. Turn the route plate over to defend the fuel berth on that same road, with the same tide, sump pump and Gate tug. This return contract gets its own record. It adds no stop or compulsory replay to the four-stop campaign.
 
 | Region and reserve | What must survive the tenth wave | What changes at the base as stock falls | Local crews, drivers and ground |
 |---|---|---|---|
