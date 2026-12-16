@@ -1,26 +1,30 @@
 {
   "play": 1.65,
   "simulation": {
+    "aircraft": [
+      "service"
+    ],
     "branch": 1,
     "campaign": "Regional Line",
     "heavy": true,
+    "last_sale": 3,
     "map": "mill",
     "occupied": [
-      4,
+      3,
       4,
       1
     ],
     "order": "Knock off",
-    "road_users": 9,
-    "score": 30897.1929779053,
-    "scrap": 123,
-    "seconds": 44.35,
+    "road_users": 8,
+    "score": 30835.0820579529,
+    "scrap": 279,
+    "seconds": 47.05,
     "shooters": [
-      3,
+      5,
       4
     ],
-    "tick": 2661,
-    "water": 11,
+    "tick": 2823,
+    "water": 10,
     "wave": 10
   },
   "size": [
@@ -30,25 +34,23 @@
   "tilt": 35,
   "views": {
     "Fit": {
-      "Fit-Clear.png": "5728a893981a4a0e67cad8a1a8cfab6123800c641fc61259b6d5eb1f23fcf325",
-      "Fit-HUD.png": "2c09e7d68947d9ae1178c5397917d3c7cb1bf1b535a2491549da7e4c67c6fdc6",
+      "Fit-Clear.png": "699d434b07ef8d586e71cece97e32fec4cda24ce9b2057978f27212e944d346b",
+      "Fit-HUD.png": "27ed155b581d4f576194c69232c60aa6d1d1916560cade625c4daa81038f7421",
       "actors": {
         "bell 2": "C7",
-        "buggy 205": "D6",
         "comb 5": "C13",
-        "dray 192": "G12",
-        "dray 204": "D8",
-        "dray 207": "D1",
-        "hauler 196": "D13",
-        "hauler 202": "B5",
-        "hauler 206": "D1",
+        "dray 192": "F13",
+        "dray 197": "D13",
+        "dray 207": "D3",
+        "dray 209": "B2",
+        "hauler 202": "B9",
+        "hauler 206": "D3",
         "mortar 6": "E7",
         "press 193": "E14",
         "repeater 1": "C6",
-        "repeater 3": "C9",
         "repeater 4": "D14",
-        "service 198": "C12",
-        "service 203": "B5"
+        "scrapper 199": "C13",
+        "service 208": "C2"
       },
       "fit_bounds": [
         0.0,
@@ -58,17 +60,16 @@
       ]
     },
     "NE": {
-      "NE-Clear.png": "61f5bef0d85bc7eb138884698f5a938ca28e18f25b84bea363806b70672892c7",
-      "NE-HUD.png": "1c50655727a786ace5e022785b3510fc5bdbd3b12fec694972356fee21fd1564",
+      "NE-Clear.png": "a6b7976418a7e985252542d67f550b34412eedce14cd5c8f1a46926f00a231fd",
+      "NE-HUD.png": "80a9042c9b78233975b2d78ded6615f97e3de4f84b7d6d804826c41316a73238",
       "actors": {
         "comb 5": "D11",
-        "dray 192": "H8",
-        "dray 204": "D2",
-        "hauler 196": "D10",
+        "dray 192": "G10",
+        "dray 197": "D10",
+        "hauler 202": "B3",
         "press 193": "F13",
-        "repeater 3": "C4",
         "repeater 4": "E13",
-        "service 198": "D10"
+        "scrapper 199": "D10"
       },
       "fit_bounds": [
         504.242431640625,
@@ -78,19 +79,17 @@
       ]
     },
     "NW": {
-      "NW-Clear.png": "af6b091c4d679b3ad4a13dbac17e57e5a9469b6f9eda34a7724fafcca48950d8",
-      "NW-HUD.png": "8dee5d75b4aa9aee0cbc996d96c3719042f15dc3703890f6ce78ed7af43ccc52",
+      "NW-Clear.png": "0a90e84e97c3c5131f5a240715e91f4daa794201087ff2d207c179baad3f0249",
+      "NW-HUD.png": "92c184bbab9c0272a067dd17d7f3da4e71a12000889e0b180725df2c1f1f88ea",
       "actors": {
         "bell 2": "C11",
-        "buggy 205": "D9",
-        "dray 204": "D13",
-        "dray 207": "D1",
-        "hauler 202": "B8",
-        "hauler 206": "D2",
+        "dray 207": "D4",
+        "dray 209": "B2",
+        "hauler 202": "B14",
+        "hauler 206": "D5",
         "mortar 6": "E11",
         "repeater 1": "C10",
-        "repeater 3": "C14",
-        "service 203": "B7"
+        "service 208": "C3"
       },
       "fit_bounds": [
         0.0,
@@ -100,17 +99,16 @@
       ]
     },
     "SE": {
-      "SE-Clear.png": "f3ca55a37859a842f77af8fd574466db816fc8b7eafe07806794f7892bd5839f",
-      "SE-HUD.png": "42b65233fc1b53402f760f9740b88d9112bdca4d2b11fa9f94e5c155e84057f3",
+      "SE-Clear.png": "717c4b382829ceacac8456b0ab136b3b41048b348db558ddb47f082b9d276c28",
+      "SE-HUD.png": "65c0a89a3979829dd10a0a71ce9a809759e0e09a57a321f9833fda677fdaf2ad",
       "actors": {
         "comb 5": "B11",
-        "dray 192": "G8",
-        "dray 204": "C2",
-        "hauler 196": "C10",
+        "dray 192": "F10",
+        "dray 197": "C10",
+        "hauler 202": "A3",
         "press 193": "D13",
-        "repeater 3": "B4",
         "repeater 4": "D13",
-        "service 198": "B10"
+        "scrapper 199": "B10"
       },
       "fit_bounds": [
         504.242431640625,
@@ -120,19 +118,17 @@
       ]
     },
     "SW": {
-      "SW-Clear.png": "9cfc111ec36d4c0f06a41b520125eeb03cd23846ea49230d8c009ca4bca5653b",
-      "SW-HUD.png": "df41dbb22121fa89e2fc1021f5a410c1ca55446a4e88b267fae671368e17a731",
+      "SW-Clear.png": "01a19f3547dc8434dae1b39673253d1f759bbf722791f41bb4923ec51f2fd72b",
+      "SW-HUD.png": "126e9f19df8a3c5f96cbe4e507fd42bc01868694202fbf31024ff463118f9632",
       "actors": {
         "bell 2": "B11",
-        "buggy 205": "C9",
-        "dray 204": "C13",
-        "dray 207": "C1",
-        "hauler 202": "A8",
-        "hauler 206": "C2",
+        "dray 207": "C4",
+        "dray 209": "A2",
+        "hauler 202": "A14",
+        "hauler 206": "C5",
         "mortar 6": "D11",
         "repeater 1": "B10",
-        "repeater 3": "B14",
-        "service 203": "A7"
+        "service 208": "B3"
       },
       "fit_bounds": [
         0.0,

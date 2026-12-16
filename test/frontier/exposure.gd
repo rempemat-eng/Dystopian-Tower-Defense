@@ -44,7 +44,7 @@ func window(g,tick:int):
 	var outside:=0.
 	var n:=0
 	for cab in g.enemies:
-		if abs(cab.x)>26. or cab.type=="kite":continue
+		if abs(cab.x)>26. or g.airborne(cab):continue
 		n+=1
 		if cab.get("machine","")=="dredger" or cab.type in ["press","shop","boiler"]:special=true
 		var index:int
@@ -71,6 +71,11 @@ func drive(g,until:=0,limit:=10,player=null):
 			while g.wave<=6 and load("res://test/frontier/line/east_runs.gd").hire(g,"repeater"):pass
 		elif rope:order.buy(g)
 		else:order.issue(g,branch)
+		# During the mill grid replay, sell the court watch before the
+		# finale. This opens a sight line on the last ground arrival.
+		# A balloon no longer occupies the merge. Normal pilots keep the post.
+		if commissioned and g.map.id=="mill" and g.wave==10:
+			if not g.sell(3):return false
 		if not g.start_wave():return false
 		var tick:=0
 		while g.phase=="wave":
@@ -105,7 +110,11 @@ static func cell(p:Vector2)->String:
 func capture(player,at:int,wave:int)->bool:
 	var g=player.g
 	if not drive(g,at,wave,player):return false
-	if commissioned:best.campaign="Regional Line"
+	if commissioned:
+		best.campaign="Regional Line"
+		if g.map.id=="mill":
+			best.aircraft=["service"]
+			best.last_sale=3
 	var details={"simulation":best,"size":[1920,1080],"play":Surveyor.PLAY_ZOOM,"tilt":roundi(-rad_to_deg(player.rigs.stage_camera.rotation.x)),"views":{}}
 	for view in WINDOWS:
 		var cam=player.lens

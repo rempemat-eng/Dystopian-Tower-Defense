@@ -17,6 +17,11 @@ def check_traffic(state, actors):
     vehicles = {"bike", "buggy", "hauler", "scrapper", "crawler", "chain", "dray",
                 "service", "sling", "flush", "carrier", "bladder", "sled", "raft", "pinch", "breaker",
                 "chief", "draw", "tipper", "tender", "flatbed", *machines.values()}
+    # Legacy mill captures show the original ground van. The new docket
+    # explicitly records its balloon replacement. Never count it as a post.
+    sky = set(state.get("aircraft", []))
+    require(not sky or (sky == {"service"} and site == "mill"), "Unknown aircraft entry")
+    vehicles -= sky
     names = [name.split() for name in actors]
     require(all(len(row) == 2 and row[1].isdigit() for row in names), "Bad model identifier")
     require(sum(job == machines[site] for job, _ in names) == 1, "Local final missing")
@@ -27,7 +32,7 @@ def check_traffic(state, actors):
     fringe = sum(key.split()[0] in vehicles and cell[1:] in ("1", "16") for key, cell in actors.items())
     require(len(counts) == 3 and sum(counts) == state["road_users"], "Road count mismatch")
     require(traffic - fringe <= sum(counts) <= traffic, "Ground vehicles missing from Fit")
-    posts = {int(i) for job, i in names if job not in vehicles and job != "kite"}
+    posts = {int(i) for job, i in names if job not in vehicles and job not in sky and job != "kite"}
     require(len(posts) >= 4 and posts.issuperset(state["shooters"]), "Firing post missing")
 
 

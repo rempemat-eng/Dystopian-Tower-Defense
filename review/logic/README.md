@@ -1,5 +1,16 @@
 # Live road inspection
 
+## Regional Line
+
+The latest Rag mill grid includes the Patch balloon. The shutter caught eight road vehicles and one aircraft on Knock off at 47.05 s, with two posts firing. Post 3 was sold before the last dispatch for this inspection run. The aircraft no longer counts toward road coverage. [Prior mill grid](https://github.com/rempemat-eng/Dystopian-Tower-Defense/tree/f7c98a6/review/logic/mill).
+
+```sh
+godot --windowed --resolution 1920x1080 -s test/frontier/mill/play.gd -- /tmp/line/mill --grid 1 10 2823 --line
+python3 test/frontier/verify_grid.py /tmp/line/mill
+```
+
+For each stop use the current Frame.json for the exact tick, order and cells. Older examples below describe earlier runs.
+
 ## Proving shifts
 
 All four proving shifts use the same 120-pixel cells as the campaign. See [the eight-stop trial](../inland/) for the connected mill yard, lock hardware, quay ladders, snow returns, installed crew fittings and stock gauges. [The earlier west yards](../grid/) are retained for comparison. Inspect one frozen Standard dispatch at 35° per stop. Each folder has Fit and the four 165% corners with and without the HUD. Each pair comes directly from the 1920 × 1080 game viewport. The four `Frame.json` records give per-view actor cells, checksums, bounds in the 1280 × 720 layout and the occupied road sections.
