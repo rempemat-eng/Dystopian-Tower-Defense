@@ -63,6 +63,7 @@ func run(stop:int,mode:int,active:bool,detail:bool):
 	elif "flat" in parts:docket=NO_PIT[stop]
 	var watch:=Driver.new(docket,active)
 	watch.g=g
+	watch.field_orders=3
 	watch.final_anchors="flat" in parts and stop==0
 	if "flat" in parts and stop!=2:watch.field_orders=6
 	watch.signed_out=true

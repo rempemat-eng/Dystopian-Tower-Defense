@@ -185,7 +185,7 @@ func _index():
 	_equipment("CREW","Auto scrap","All stops","V","Take or toggle","No cost","3 clear seconds",
 		"V takes loose wrecks between waves. Otherwise V toggles automatic collection. Hand collection challenges disable both.",
 		"Pickers, flatbeds and heavies within 5 m behind stop the clock. In chalk, crews stay inside the fan arc.")
-	_equipment("REPAIR","Depot repair","All stops","J","From wave 7","3 in stock","+"+cost,
+	_equipment("REPAIR","Depot repair","All stops","J","From wave 5","3 in stock","+"+cost,
 		"Patch a damaged tank before or during a wave. The depot cannot hold more than its starting supply.",
 		"Stock costs %d, %d, then %d. Overtime adds a %d-scrap seal after waves 15, 20, 25… Portable kit once, Crew van none."%(Game.REPAIR_PRICES+[Game.RETURN_REPAIR]))
 	_equipment("FAN","Crosswind fan","Limekiln Cut","G","Between waves","No cost","9.5 m reach",

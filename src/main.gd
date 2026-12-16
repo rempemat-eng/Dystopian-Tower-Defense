@@ -806,7 +806,7 @@ func action(key:String):
 				if chosen!="" and game.scrap<game.tower_spec(chosen).cost: cancel()
 				checkpoint()
 				note("Depot patched    /    +1 "+Reserve.unit(game.reserve_id),"")
-			else:note(overlay.repair_hint(game) if game.fitting==Game.CREW_VAN or game.wave>=Game.REPAIR_WAVE else "Repairs open in wave 7","error")
+			else:note(overlay.repair_hint(game) if game.fitting==Game.CREW_VAN or game.wave>=Game.REPAIR_WAVE else "Repairs open in wave 5","error")
 		"yard":
 			var paid:=game.clear_yard()
 			if paid:

@@ -78,6 +78,7 @@ func search(stop:int,plan:String)->Dictionary:
 	d.g=G.new(stop,1)
 	issue_line(d.g)
 	d.signed_out=true
+	d.field_orders=3
 	var g:=d.g
 	var best:={}
 	for wave in range(1,11):
@@ -124,6 +125,7 @@ func play(target:Dictionary)->Dictionary:
 	var d:=D.new(plans(target.stop)[target.plan],true)
 	d.g=app.game
 	d.signed_out=true
+	d.field_orders=3
 	var g:=d.g
 	var ends:=[]
 	for wave in range(1,target.wave+1):

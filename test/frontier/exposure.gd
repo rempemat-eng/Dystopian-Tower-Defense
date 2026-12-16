@@ -68,19 +68,19 @@ func drive(g,until:=0,limit:=10,player=null):
 	while g.phase=="build" and g.wave<=limit:
 		if commissioned:g.clear_yard()
 		if rope and commissioned:
-			while g.wave<=6 and load("res://test/frontier/line/east_runs.gd").hire(g,"repeater"):pass
+			while load("res://test/frontier/line/east_runs.gd").hire(g,"repeater"):pass
 		elif rope:order.buy(g)
 		else:order.issue(g,branch)
-		# During the mill grid replay, sell the court watch before the
-		# finale. This opens a sight line on the last ground arrival.
-		# A balloon no longer occupies the merge. Normal pilots keep the post.
-		if commissioned and g.map.id=="mill" and g.wave==10:
-			if not g.sell(3):return false
 		if not g.start_wave():return false
 		var tick:=0
 		while g.phase=="wave":
 			if tick>60*210:return false
-			var expose:bool=player!=null and g.wave==limit and tick>=until-120
+			var expose:bool=player!=null and g.wave==limit and tick>=absi(until)-120
+			if commissioned and g.wave>=3 and tick>0 and tick%720==0:
+				if rope:
+					while load("res://test/frontier/line/east_runs.gd").hire(g,"repeater"):pass
+				else:order.issue(g,branch)
+				if g.wave<=8 and g.can_repair() and g.scrap>=g.repair_cost()+84:g.repair()
 			if not rope and tick%6==0:order.attend(g)
 			var step:int=3 if g.wave>=8 or g.wave==limit else 6
 			tick+=step
@@ -96,9 +96,14 @@ func drive(g,until:=0,limit:=10,player=null):
 				player.elapsed=seconds
 				player.show_step(step/60.)
 			g.events.clear()
-			if player!=null and tick==until and g.wave==limit and g.phase=="wave":
+			if player!=null and (tick==until or (until<0 and tick>=-until)) and g.wave==limit and g.phase=="wave":
 				window(g,tick)
-				return not best.is_empty()
+				if until>=0 or best:return not best.is_empty()
+				# A single Play view needs traffic and an active crew. Unlike
+				# four-quadrant QA it need not fill all three roads with a boss.
+				if shots and g.enemies.size()>=8 and g.towers.size()>=4:
+					best={"map":g.map.id,"wave":limit,"tick":tick,"shooters":shots.keys(),"water":g.water,"scrap":g.scrap}
+					return true
 		if not rope:
 			for w in g.wrecks.duplicate():g.collect(w.id)
 	return until==0 and not best.is_empty()
@@ -114,7 +119,6 @@ func capture(player,at:int,wave:int)->bool:
 		best.campaign="Regional Line"
 		if g.map.id=="mill":
 			best.aircraft=["service"]
-			best.last_sale=3
 	var details={"simulation":best,"size":[1920,1080],"play":Surveyor.PLAY_ZOOM,"tilt":roundi(-rad_to_deg(player.rigs.stage_camera.rotation.x)),"views":{}}
 	for view in WINDOWS:
 		var cam=player.lens

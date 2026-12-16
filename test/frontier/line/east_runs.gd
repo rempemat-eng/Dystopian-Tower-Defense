@@ -65,6 +65,17 @@ static func canal_queue()->Array:
 	return [["gang",1],["repeater",6],["sight",9],[1,0],[2,1],[1,0],[2,1],[3,1],[3,1],[4,0],[4,0],
 		["rack",7],[5,0],[5,0],["winch",2],[6,0],[6,0]]+Canal.EXTRA
 
+static func purchase(g,plan:int,canal,next_watch:String,sold:bool):
+	var site:String=g.map.id
+	if plan==0 or sold:
+		while hire(g,next_watch):pass
+	else:
+		match site:
+			"canal":canal.buy(g)
+			"mill":Mill.issue(g,1)
+			"dock":Dock.issue(g,2)
+			"thaw":Thaw.issue(g,1)
+
 func run(site:String,mode:int,plan:int,active:bool,replace_with:=""):
 	var at:=Book.IDS.find(site)
 	var record:=Book.new(false)
@@ -112,14 +123,7 @@ func run(site:String,mode:int,plan:int,active:bool,replace_with:=""):
 	var time:=0
 	while g.phase=="build" and line.size()<10:
 		if active:g.clear_yard()
-		if plan==0 or sold:
-			while hire(g,next_watch):pass
-		else:
-			match site:
-				"canal":canal.buy(g)
-				"mill":Mill.issue(g,1)
-				"dock":Dock.issue(g,2)
-				"thaw":Thaw.issue(g,1)
+		purchase(g,plan,canal,next_watch,sold)
 		if not g.start_wave():
 			push_error("Dispatch refused")
 			invalid+=1
@@ -127,6 +131,9 @@ func run(site:String,mode:int,plan:int,active:bool,replace_with:=""):
 		var ticks:=0
 		while g.phase=="wave" and ticks<2000:
 			if active:
+				if g.wave>=3 and ticks>0 and ticks%120==0:
+					purchase(g,plan,canal,next_watch,sold)
+					if g.wave<=8 and g.can_repair() and g.scrap>=g.repair_cost()+84:g.repair()
 				# Keep a last repair available once the final machine is
 				# on the road. Do not wait until the win freezes the depot.
 				if g.wave==10 and ticks>=240 and ticks%40==0 and g.can_repair():g.repair()

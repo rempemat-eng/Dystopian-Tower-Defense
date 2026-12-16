@@ -122,6 +122,8 @@ func act():
 		if danger or age>=2.5 or w.value>=Game.WRECK_BASE+2*Game.WRECK_STEP:
 			g.collect(w.id)
 			break
+	if use_repairs and g.postings and g.wave in [5,6,7,8] and clock==30. and g.scrap>=g.repair_cost()+95 and g.can_repair():
+		g.repair()
 	if use_repairs and g.wave==10 and clock>55. and int(clock*4)%4==0 and g.can_repair():
 		g.repair()
 	if use_spills and g.charged:

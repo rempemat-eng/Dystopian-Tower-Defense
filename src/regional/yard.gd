@@ -455,7 +455,7 @@ func key(code:int):
 			if g.repair():
 				say("Depot refilled    /    +1 "+unit())
 				sound("build")
-			else:say("No repair window on a four-wave shift" if back or relief else "Repairs from wave 7 while short of "+unit())
+			else:say("No repair window on a four-wave shift" if back or relief else "Repairs from wave 5 while short of "+unit())
 		KEY_F:action(g)
 		KEY_W:
 			_cancel()
@@ -720,7 +720,7 @@ func panel():
 			y+=pitch
 		label(178,520,"Stars     /     Hold the depot     ·     Keep %d %s     ·     %s"%[g.map.star_water,unit(),g.map.objective.to_lower()],20,Jade)
 		var spill_hint:="Dry shift    No Spillway" if challenge else "W    Spill on a road once per wave"
-		var repairs:="" if back or relief else "       J    Buy "+unit()+" from wave 7"
+		var repairs:="" if back or relief else "       J    Buy "+unit()+" from wave 5"
 		label(178,559,spill_hint+"       V    Collect between waves"+repairs+"       Tab    Change target",19,Paper,919)
 		label(178,588,"G    Graphics      T    Tilt      M    Audio      P    Pause      X    Speed      F    Local equipment      Esc    Cancel",19,Paper,760)
 		return

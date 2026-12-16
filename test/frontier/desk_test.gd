@@ -210,7 +210,7 @@ class Desk extends Node:
 		key(KEY_TAB)
 		check(post.priority != old, "Priority cycles through the Tab handler")
 		key(KEY_TAB, true)
-		check(post.priority == Game.PRIORITIES[1], "Priority ignores key echo")
+		check(post.priority == Game.PRIORITIES[(Game.PRIORITIES.find(old)+1)%Game.PRIORITIES.size()], "Priority ignores key echo")
 		g.scrap += 200
 		for level in [2, 3]:
 			await redraw()
@@ -235,8 +235,9 @@ class Desk extends Node:
 			button(KEY_R)
 			key(KEY_R,true)
 			check(tug.reel and not g.tower_at(tug.id).is_empty(),"The reel button winds once despite key repeat")
+			var old_priority:String=tug.priority
 			key(KEY_TAB)
-			check(tug.priority=="last" and tug.reel,"Changing targets leaves the reel running")
+			check(tug.priority==Game.PRIORITIES[(Game.PRIORITIES.find(old_priority)+1)%Game.PRIORITIES.size()] and tug.reel,"Changing targets leaves the reel running")
 			key(KEY_P)
 			key(KEY_R)
 			key(KEY_BACKSPACE)

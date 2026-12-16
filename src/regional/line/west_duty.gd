@@ -101,3 +101,15 @@ static func apply(g):
 		g.convoy.X.hp=513
 		# Do not let both tenders reach the flooded bypass in lockstep.
 		for i in [7,8,9]:g.waves[i].gap+=.42
+
+	# Front-load the contest for the first refit. A wider gap on the
+	# Cut lets the upper convoy clear before the last lower escort.
+	var pressure:Array=[
+		[1.,1.,1.06,1.14,1.18,1.21,1.16,1.12,1.01,1.],
+		[1.,1.,1.03,1.01,1.04,1.04,1.01,.98,.94,.94],
+		[1.,1.,1.03,1.,1.05,1.06,1.05,1.02,1.,1.],
+		[1.,1.,1.04,1.09,1.10,1.10,1.07,.96,.99,1.]
+	][g.stop]
+	for i in 10:g.waves[i].scale*=pressure[i]
+	if g.stop==1 and g.mode==2:
+		for i in range(5,10):g.waves[i].gap+=.38

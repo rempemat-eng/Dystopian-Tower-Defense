@@ -52,10 +52,10 @@ const BOOK:={
 # multiplier, spacing and breath between groups. Allow the double road
 # time to settle before the two support trucks can reinforce one another.
 const PRESSURE:={
-	"canal":[.97,1.11,1.32,1.96,2.78,3.91,5.08,6.31,7.10,7.83],
-	"mill":[.67,.72,.75,.81,1.,1.26,1.5,1.90,2.14,2.28],
-	"dock":[.81,.95,1.16,1.52,1.83,2.28,2.66,3.16,3.67,4.11],
-	"thaw":[1.01,1.24,1.42,1.54,1.71,1.98,2.28,2.7,3.46,3.79]}
+	"canal":[.97,1.11,1.43,2.05,2.81,4.07,5.44,6.46,7.14,7.76],
+	"mill":[.67,.72,.75,.81,1.01,1.23,1.63,2.04,2.22,2.36],
+	"dock":[.81,.95,1.12,1.47,1.79,2.23,2.75,3.25,3.68,4.05],
+	"thaw":[1.01,1.24,1.48,1.64,1.83,2.06,2.33,2.72,3.37,3.76]}
 const HOME:={
 	"canal":preload("res://src/regional/canal/definition.gd").BOOK,
 	"mill":preload("res://src/regional/mill/register.gd").BOOK,
@@ -90,6 +90,11 @@ static func apply(g):
 				wave.formation+=letter if tanker else letter.to_lower()
 				wave.grades+="1" if tanker or (upper==(site=="mill")) else "0"
 		if g.mode==2:
+			# Separate early slings on the lift while the player has only
+			# two watches. Keep the later ferry and long road simultaneous.
+			if site=="dock" and i in [2,3,4,5]:
+				wave.scale*=.9
+				wave.gap+=.47
 			var at:int=wave.formation.find("h")
 			if at>=0:g.map.traffic.reinforce(wave,at)
 	g.waves=tickets
