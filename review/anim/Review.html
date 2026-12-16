@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dustline · Motion review</title>
+<style>
+:root { color-scheme: dark; --coal:#10191b; --plate:#1c2b2d; --ink:#e9dfc9; --mark:#ecb16d; --rule:#425657; }
+* { box-sizing:border-box }
+body { margin:0; background:var(--coal); color:var(--ink); font:16px/1.45 system-ui,sans-serif }
+main { max-width:1990px; margin:0 auto; padding:1rem clamp(.75rem,3vw,2.5rem) }
+header,nav,footer,#cues,.buttons { display:flex; align-items:center; flex-wrap:wrap; gap:.55rem }
+header { justify-content:space-between; padding:.6rem 0 1rem; border-top:3px solid #89b0a2 }
+h1 { margin:0; font-size:clamp(1.2rem,2vw,1.7rem); font-weight:650 }
+small,output { font:600 .85rem ui-monospace,monospace; color:var(--mark); letter-spacing:.04em }
+button,select { border:1px solid var(--rule); border-radius:2px; color:var(--ink); background:var(--plate); font:inherit; font-size:.92rem; font-weight:550; padding:.53rem .85rem }
+button:hover,select:hover,button:focus-visible,select:focus-visible { border-color:var(--mark) }
+button[aria-pressed=true],button:active { color:var(--coal); background:var(--mark) }
+select { max-width:100%; min-width:min(17rem,80vw) }
+button:disabled { opacity:.46 }
+#stage { overflow:auto; display:grid; background:#0a1011; max-height:70vh; border:1px solid var(--rule); position:relative }
+video { display:block; width:100%; max-height:69vh; object-fit:contain; margin:auto }
+#stage.actual { display:block }
+#stage.actual video { max-height:none; width:auto; max-width:none }
+nav { margin:.85rem 0 0 }
+input { flex:1; min-width:9rem; height:1.6rem; accent-color:var(--mark) }
+output { display:block; min-width:13rem; text-align:right }
+#cues button { padding:.32rem .65rem; font-size:.86rem; border-color:#596762 }
+p { color:#d4cebc; margin:.85rem 0 }
+footer { border-top:1px solid var(--rule); margin-top:1rem; padding-top:.8rem; color:#b7c6bf; font-size:.85rem; justify-content:space-between }
+#failure { color:#ffa389 }
+</style>
+<main>
+<header>
+<div><small>MAIN 06 &nbsp; / &nbsp; MOTION REVIEW</small><h1 id="name">Dustline</h1></div>
+<div class="buttons">
+<select id="choice" aria-label="Recording"></select>
+<button id="native" aria-pressed="false">100% pixels</button>
+</div>
+</header>
+<div id="stage"><video id="clip" playsinline preload="auto" aria-label="Motion recording"></video></div>
+<div id="failure" role="alert"></div>
+<nav aria-label="Playback">
+<button id="play">Play</button>
+<button id="back" aria-label="Previous frame">−1</button>
+<button id="forward" aria-label="Next frame">+1</button>
+<input type="range" min="0" max="0" value="0" id="timeline" aria-label="Frame">
+<output id="time"></output>
+</nav>
+<p id="note"></p><div id="cues"></div>
+<footer><span>← → &nbsp; Step one frame &nbsp; · &nbsp; Space &nbsp; Play or pause</span><span id="format"></span></footer>
+</main>
+<script>
+const $ = id => document.getElementById(id)
+const clip=$('clip'), choice=$('choice'), timeline=$('timeline')
+const recordings = [
+  ["Blade crew", "crews/blade.mp4", "Boom follows the cab, drops, sheds filings on contact and lifts. Check Q’s second disc and E’s bar."],
+  ["Gun nest", "crews/nest.mp4", "Each seat sweeps, braces, flashes and settles on a separate clock. Gloves follow the travelling grip."],
+  ["Ratchet", "crews/repeater.mp4", "Sight turns, carriage checks back, trigger resets. No idle trigger chatter."],
+  ["Stovepipe", "crews/mortar.mp4", "Loader braces, lifts the charge in the glove and settles as the carriage rises. Follow the second sound."],
+  ["Long sight", "crews/sight.mp4", "Prone shooter follows the post, yields at the shoulder and returns over the bipod."],
+  ["Pitch pot", "crews/pitch.mp4", "Masked pourer leans with the arm. Check both wrists as the sweep reverses."],
+  ["Cloudburst", "crews/flak.mp4", "The head slews, pitches back and seats as the trip resets."],
+  ["Road comb", "crews/comb.mp4", "Reel takes the strip in and returns it. The trigger moves only on contact."],
+  ["Line gang", "crews/gang.mp4", "Watch the lever hand pull through the working stroke and let the arm back."],
+  ["Mooring post", "crews/capstan.mp4", "Check the winch hand against the lever as the drum works and settles."],
+  ["Bottle rack", "crews/rack.mp4", "The loader moves with the rack and takes up the next load after the kick."],
+  ["Standpipe", "crews/standpipe.mp4", "Follow the pressure stroke, the jet at the moving tip and the return to idle."],
+  ["Tow hook", "crews/winch.mp4", "Drum turns outward, pays out slack, takes the line in and stops. Also check the separate live Picker and wreck lines on regional roads."],
+  ["Night watch", "crews/watch.mp4", "Shutter opens on the mark, sweeps briefly, then shuts. The lamp does not recoil."],
+  ["Checkweigher", "crews/scale.mp4", "The balance arm releases and the load returns. Check clearance above the jaw in E."],
+  ["Shift bell", "crews/bell.mp4", "The hand draws the cord before the bell settles. The glint marks the called cab."],
+  ["Stand scale", "crews/decant.mp4", "Watch the operator and the stroke at the tank, then the release at the board."],
+  ["Stop block", "crews/block.mp4", "The weighted trip works once, gravel skips at the axle and the flag comes back."],
+  ["Gritter", "crews/grit.mp4", "Watch the gate hand and the short scatter low at the contact point."],
+  ["Rag picker", "crews/sorter.mp4", "The rollers take the load and scraps come off the board. Check headroom at the top of E."],
+  ["Condenser", "crews/condenser.mp4", "The guarded fan runs through the pressure stroke. The last vapour drifts after release."],
+  ["Salt Exchange", "maps/salt.mp4", "Watch the queue split at the railway, then follow the turn at the east pan."],
+  ["Ropewalk", "maps/canal.mp4", "Count the axles coming off the moving table. Watch the couplers, wheels and the crossing stop."],
+  ["Low Tide Works", "maps/coast.mp4", "Follow traffic from the quay to the flooded bank and across the span."],
+  ["Deadwater Pass", "maps/deadwater.mp4", "Follow the turns and braking at the approach to the junction."],
+  ["Rag mill", "maps/mill.mp4", "Follow the drays, the basket and the press at the merge."],
+  ["Limekiln Cut", "maps/limekiln.mp4", "Watch the shoulder and the final machine on the grade."],
+  ["Dry Dock 12", "maps/dock.mp4", "Follow the raised load near the lift."],
+  ["The thaw line", "maps/thaw.mp4", "Follow the boiler through the hairpin under fire."],
+  ["Runner · Buggy · Breaker", "../roster/Acceleration.mp4", "Follow the stack tips, tyre rotation and the rider beside the cage. The lower trace shows speed."],
+]
+let group, fps=25, frames=1, cursor=0, request=0
+for (const [i,[title,file]] of recordings.entries()) {
+  const kind=file.startsWith('crews/')?'Crews · Issue / Q / E':file.startsWith('maps/')?'Regional Line · Play':'Convoy test'
+  if (!group || group.label!==kind) {
+    group=document.createElement('optgroup')
+    group.label=kind
+    choice.append(group)
+  }
+  group.append(new Option(title,String(i)))
+}
+function display(n) {
+  cursor=Math.max(0,Math.min(frames-1,n))
+  timeline.value=String(cursor)
+  $('time').value='F '+String(cursor).padStart(2,'0')+' / '+(frames-1)+'    '+(cursor/fps).toFixed(3)+' s'
+  $('back').disabled=cursor===0
+  $('forward').disabled=cursor===frames-1
+}
+function seek(n) {
+  if (!clip.readyState) return
+  clip.pause()
+  display(n)
+  // Seek inside the sample so browser rounding cannot choose its predecessor.
+  clip.currentTime=(cursor+.24)/fps
+}
+function toggle() {
+  if (!clip.paused) {clip.pause();return}
+  if (cursor===frames-1) seek(0)
+  clip.play().catch(e=>{ if(e.name!=='AbortError') $('failure').textContent=e.message })
+}
+function refresh() {
+  if (clip.paused) return
+  display(Math.floor(clip.currentTime*fps+0.0001))
+  request=requestAnimationFrame(refresh)
+}
+function openReel() {
+  clip.pause()
+  const [title,path,note]=recordings[Number(choice.value)]
+  const crew=path.startsWith('crews/'), map=path.startsWith('maps/')
+  fps=map?15:25
+  $('name').textContent=title
+  $('note').textContent=note
+  $('failure').textContent=''
+  $('format').textContent=''
+  $('stage').scrollTo(0,0)
+  frames=1
+  display(0)
+  const marks=crew?[[0,'Rest'],[16,'Approach'],[20,'Release']]:map?[[0,'Start'],[15,'One second']]:[[0,'Idle'],[15,'Acceleration'],[32,'Hit'],[65,'Stop']]
+  if (path.endsWith('/mortar.mp4')) marks.push([26,'Flight'],[31,'Impact'])
+  if (path.endsWith('/nest.mp4')) marks.push([22,'Second seat'],[24,'Third seat'])
+  if (path.endsWith('/blade.mp4')) marks.push([23,'Lift'])
+  $('cues').replaceChildren()
+  for (const [n,label] of [...marks,[-1,crew?'Reset':'End']]) {
+    const button=document.createElement('button')
+    button.textContent=label+(n<0?'':'  ·  '+n)
+    button.onclick=()=>seek(n<0?frames-1:n)
+    $('cues').append(button)
+  }
+  clip.src=path
+  clip.load()
+}
+function pixelScale() {
+  const actual=$('stage').classList.contains('actual')
+  clip.style.width=actual && clip.videoWidth ? clip.videoWidth/(window.devicePixelRatio || 1)+'px' : ''
+}
+window.addEventListener('resize',pixelScale)
+clip.onloadedmetadata=()=>{
+  pixelScale()
+  frames=Math.round(clip.duration*fps)
+  timeline.max=String(frames-1)
+  display(0)
+  $('format').textContent=clip.videoWidth+' × '+clip.videoHeight+'   /   '+fps+' fps   /   '+frames+' frames'
+}
+clip.onerror=()=>{$('failure').textContent='Open this file after extracting the entire review folder. The MP4 files must stay beside it in their original folders.'}
+clip.onplay=()=>{ $('play').textContent='Pause';cancelAnimationFrame(request);refresh() }
+clip.onpause=()=>{ $('play').textContent='Play';cancelAnimationFrame(request) }
+clip.onended=()=>display(frames-1)
+choice.onchange=openReel
+$('native').onclick=()=>{
+  const actual=$('stage').classList.toggle('actual')
+  $('native').setAttribute('aria-pressed',String(actual))
+  pixelScale()
+}
+$('play').onclick=toggle
+$('back').onclick=()=>seek(cursor-1)
+$('forward').onclick=()=>seek(cursor+1)
+timeline.oninput=()=>seek(Number(timeline.value))
+document.addEventListener('keydown',e=>{
+  if(e.ctrlKey || e.altKey || e.metaKey || e.target===choice || e.target===timeline) return
+  if (e.key==='ArrowRight' || e.key==='ArrowLeft') {
+    e.preventDefault()
+    seek(cursor+(e.key==='ArrowRight'?1:-1))
+  } else if (e.code==='Space') {
+    e.preventDefault()
+    toggle()
+  }
+})
+choice.value='0'
+openReel()
+</script>
+</html>

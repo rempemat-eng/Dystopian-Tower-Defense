@@ -1,5 +1,7 @@
 # Motion review · Main 06
 
+Extract the review ZIP and open [Review.html](Review.html) locally in a browser. Keep the **anim** and **roster** folders together. Pick a recording, click a cue, then step with the arrow keys or the −1 and +1 buttons. Space plays and pauses. Frame numbers start at zero. **100% pixels** uses the source dimensions and the display pixel ratio. Scroll to compare the three columns on a smaller screen.
+
 ## Play
 
 Each silent MP4 covers 32 consecutive frames at 15 fps. These are campaign runs at 35°, Play 165%, native 1920 × 1080. The clock advances four simulation ticks per frame. The driver hands over at the corresponding [grid](../logic/) tick. No extra traffic, interpolation or post-sharpening.
