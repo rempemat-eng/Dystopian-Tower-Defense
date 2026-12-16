@@ -124,6 +124,10 @@ static func apply(g):
 		g.waves[8].gap+=.94
 		# Separate the final escort from the ram to let single-target crews turn.
 		g.waves[9].gap+=1.05
+		# Four early returns raise pressure ahead of the ordinary escorts.
+		for i in range(3,7):
+			g.waves[i].scale*=[1.06,1.24,1.66,1.10][i-3]
+			g.waves[i].gap-=[.60,.50,1.40,0.][i-3]
 	if g.stop==1 and g.mode==2:
 		for i in range(5,10):g.waves[i].gap+=.38
 	# A shorter interval between middle trains on the two long routes.

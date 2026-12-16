@@ -49,6 +49,9 @@ func _initialize():
 	paid.run()
 	check(defence.phase=="won" and not paid.spills and not defence.repairs,"A crew defence can win without spending water")
 	check(paid.logs.size()==10 and not paid.logs.back()[5].has("boss"),"Defeat the Toll collector on the road")
+	check(defence.water>=14 and defence.water<=17,"Good untrained defence feels pressure but has a reserve")
+	if paid.logs.size()==10:
+		check(paid.logs[5][1]<paid.logs[4][1] and paid.logs[5][1]>=14,"The crossing leaks in the middle without collapsing")
 	print("Reinvested / no Spillway ",paid.logs.map(func(row):return "%d/%d"%[row[1],row[2]]))
 	print("First watch: %d checks, %d failed"%[checks,failed])
 	quit(1 if failed else 0)
