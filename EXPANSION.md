@@ -1,6 +1,6 @@
 # Main 06 · The return draw
 
-**Current campaign.** Regional Line issues 19 distinct crews over eight shifts. [The schedule](review/progression/) covers all 30 vehicle and machine cards. Classic Route keeps the four-stop rules, original records, Overtime, Day and Night rosters, Crew van, diesel berth and harbour ending.
+**Current campaign.** Regional Line issues 21 distinct crews over eight shifts. [The schedule](review/progression/) covers all 30 vehicle and machine cards. Classic Route keeps the four-stop rules, original records, Overtime, Day and Night rosters, Crew van, diesel berth and harbour ending.
 
 ## Eight stops on one line
 
@@ -116,7 +116,7 @@ The first eight are the linked campaign. Later rows describe proposals only.
 | Live · Salt Exchange | Numbered pads between brine pans. Use the crane to clear a jam or leave it exposed to a recovery crew. | Recovery flatbed and Rail jack. |
 | Live · Low Tide Works | Rising water takes one shoulder after another. Choose a bank to pump dry. | Tender and Gate tug. |
 | 05 · [Ropewalk pilot](review/frontier/canal/) · Desert | The old canal is dry. The towpath runs below the locks. Turn the capstan to drag a wreck uphill or hold the crossing trolley. | A chain tractor brings two carts down the bed. The lock dredger drags loose loads into the capstan line. |
-| 06 · [Rag mill pilot](review/frontier/mill/) · Desert | A paper mill survives on reclaimed brine at the edge of a salt basin. Open one row of drying shutters to cover the fast outer court or the double return. | A covered dray hides in the shed. A breakdown van patches a hauler. The felt press turns a fresh screen towards the windows. |
+| 06 · [Rag mill pilot](review/frontier/mill/) · Desert | A paper mill survives on reclaimed brine at the edge of a salt basin. Open one row of drying shutters to cover the fast outer court or the double return. | A covered dray hides in the shed. A Patch balloon lowers a fitter onto a damaged Bowser. The felt press turns a fresh screen towards the windows. |
 | 07 · [Dry Dock 12 pilot](review/frontier/dock/) · Coast | Oxblood drums and tarred boards under the high-water stain. Hold one freight cage and choose when it meets the upper road at the transfer pump. | A sling carrier keeps its load intact on descent. The floating workshop rides a wheeled cradle down in two stages. |
 | 08 · [The thaw line pilot](review/frontier/thaw/) · Snow | A cinder bank above short pipe spurs. Send condensate to one of two ponds to keep a sight line open. | A service van clears a fouled return. The travelling boiler thaws a second passage before the last gate. |
 | Proposed · The long siphon · Desert | Brake road and flume road meet above a dry escarpment. Bleed pressure onto the descent now or keep it for the last pair of tanks. | A Road boss waves a light escort past a jam. Last Draw needs two trailer paths through the hairpin. |

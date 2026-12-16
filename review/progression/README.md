@@ -7,15 +7,15 @@ The first four dispatches keep their numbers. The second half turns inland at th
 | Stop | Issue | First arrivals | Final machine | Store |
 |---|---|---|---|---|
 | 01 Deadwater Pass | Ratchet, Road comb, Stovepipe, Tow hook | Runner, Buggy, Bowser, Picker | Toll collector | Water |
-| 02 Limekiln Cut | Pitch pot, Cloudburst | Glider, Auger, Lime tipper, Breaker | Kiln rake | Water |
+| 02 Limekiln Cut | Pitch pot, Cloudburst, Gun nest | Glider, Auger, Lime tipper, Breaker | Kiln rake | Water |
 | 03 Salt Exchange | Long sight, Bottle rack | Recovery flatbed, Road boss | Rail jack | Water |
 | 04 Low Tide Works | Night watch, Standpipe | Amphibious tender, Pontoon van | Gate tug | Water |
-| 05 Ropewalk | Line gang, Stop block, Stand scale | Chain tractor, Pinch cab, Skin cart | Lock dredger | Water |
-| 06 Rag mill | Shift bell, Rag picker | Covered dray, Breakdown van, Felt carrier | Felt press | Water |
+| 05 Ropewalk | Line gang, Stop block, Stand scale, Blade crew | Chain tractor, Pinch cab, Skin cart | Lock dredger | Water |
+| 06 Rag mill | Shift bell, Rag picker | Covered dray, Patch balloon, Felt carrier | Felt press | Water |
 | 07 Dry Dock 12 | Checkweigher, Mooring post | Sling carrier, Last Draw | Floating workshop | Diesel |
 | 08 The thaw line | Condenser, Gritter | Service van, Ice runner | Travelling boiler | Heating oil |
 
-The count includes all 19 existing crew jobs, including the crews previously limited to Back shift and Second call. Last Draw brings its trailer train to the dock before the final machine. The separate Dry Road run keeps its original ending. The [benchmark build](../refine/) remains the control for the earlier four-stop campaign.
+The count includes all 21 crew jobs, including the crews previously limited to Back shift and Second call. Last Draw brings its trailer train to the dock before the final machine. The separate Dry Road run keeps its original ending. The [benchmark build](../refine/) remains the control for the earlier four-stop campaign.
 
 ## How to review
 
@@ -40,11 +40,13 @@ The route and training pictures use example records. The training pictures show 
 
 * **R** on the map opens the [crew order](crew/). Four crews start at the Pass. A fifth place opens there when the Cut opens. The Cut takes five, the rest six. Once issued, crews can travel back. Regional posts have a use away from home. The Gritter, for instance, can still brake Runners and Buggies on dry roads.
 * The route awards two stamps per star, plus one for Standard or two for Drought, and one for keeping at least half the starting stock. Only the best star and stock result for each difficulty at each stop counts. A first challenge win adds two more. Replaying an identical result pays nothing.
-* All 19 crews have [two three-step paths](trees/). Each costs 1, 2 and 2 stamps in order. Buying fits that practice. Only one practice per crew is active. Change it freely or refund the training book. In-level refits still use scrap. For example, Ratchet can trade reach for instant switching before a run, then choose either refit in the field.
+* All 21 crews have [two three-step paths](../branch/trees/). Steps cost 1, 2 and 2 stamps in order. All purchased steps on the selected path work together. Switch paths freely or refund training. In-level refits still use scrap. For example, Ratchet can trade reach for instant switching before a run, then choose either refit in the field.
 * The new route book imports the best original results and the former eight-stop survey by permanent stop ID. A Ropewalk clear cannot turn into a Salt Exchange clear. A player keeps access to a later clear after a gap. Old discoveries, completed lessons, settings and Continue stay available. A confirmed reset clears the new route and suppresses automatic reimport. Training alone can be refunded separately.
 * **Classic Route** preserves the original workshop, crew van, Day and Night orders, Overtime, diesel berth and ending. The optional Dry Road run retains its own finish. The new campaign saves between shifts. Leaving an unfinished Regional Line shift ends that attempt. Continue belongs to the original checkpoint.
 
-## Balance and verification
+## Original release balance and verification
+
+The table below records the earlier 19-crew campaign. See the [subsequent balance comparison](../branch/Balance.md) and [two extra crews in play](../branch/).
 
 [Stops 01–04 and wave receipts](West.md) · [Stops 05–08 and wave receipts](East.md)
 
