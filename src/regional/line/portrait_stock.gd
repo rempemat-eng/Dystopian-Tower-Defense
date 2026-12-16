@@ -71,7 +71,12 @@ func _train(key:String)->Node3D:
 		bed.finish(2,0.,0.)
 	return model
 
-func rolling(key:String)->Node3D:
+func rolling(key:String,stop:="")->Node3D:
+	var vehicle:=_issue(key)
+	preload("res://src/district_finish.gd").dress(vehicle,key,stop)
+	return vehicle
+
+func _issue(key:String)->Node3D:
 	match key:
 		"draw","chief","breaker":return _train(key)
 		"chain","dredger":return _lock(key=="chain")

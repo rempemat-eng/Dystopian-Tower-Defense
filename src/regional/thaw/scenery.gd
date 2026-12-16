@@ -859,7 +859,7 @@ func sync_local(g,time:float):
 	for e in g.enemies:
 		if e.type not in ["flush","boiler"]:continue
 		var rig:=_model(e.id,e.type,0,0)
-		preload("res://src/haul_trim.gd").ride(rig,e,time)
+		preload("res://src/haul_trim.gd").ride(rig,e,time,g.map.id)
 		var engaged:bool=e.get("working",false)
 		rig.rotation.y=-e.angle
 		rig.position=Vector3(e.x,0.,e.z)

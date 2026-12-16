@@ -1087,7 +1087,7 @@ func sync(game: Game,time: float) -> void:
 	for e in game.enemies:
 		if e.get("trial","")!="":_proving_rig(game.map,e,e.id,time,dt,joining)
 		else:_vehicle(e,time,dt)
-		if instances.has(e.id):preload("res://src/haul_trim.gd").ride(instances[e.id],e,time)
+		if instances.has(e.id):preload("res://src/haul_trim.gd").ride(instances[e.id],e,time,game.map.id)
 	for w in game.wrecks:
 		var key: int = (1 << 32) + w.id
 		if w.get("trial","")!="":

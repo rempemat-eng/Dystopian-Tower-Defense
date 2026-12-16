@@ -898,7 +898,7 @@ func sync_local(g,time:float):
 		rig.position=Vector3(e.x,e.height+.041,e.z)
 		rig.rotation.y=-e.angle
 		rig.run(e,time,tier)
-		preload("res://src/haul_trim.gd").ride(rig,e,time)
+		preload("res://src/haul_trim.gd").ride(rig,e,time,g.map.id)
 	for id in hardware.keys():
 		if not hardware[id].sighted:
 			hardware[id].free()

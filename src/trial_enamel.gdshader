@@ -14,12 +14,22 @@ uniform vec3 hit_plane = vec3(0.);
 uniform vec3 shell_center = vec3(0.);
 uniform vec3 shell_scale = vec3(1.);
 uniform float damage = 0.;
+uniform bool fabricated = false;
+uniform bool textile = false;
+uniform vec3 shop_red;
+uniform vec3 shop_blue;
+uniform vec3 fallout;
+uniform float deposit = 0.;
+uniform bool frozen = false;
+uniform bool brine = false;
+varying float upper;
 varying vec3 local;
 varying vec3 axis;
 varying vec3 edge;
 varying float shade;
 void vertex(){
-	local=VERTEX;
+	local=VERTEX*(fabricated ? 3.05 : 1.);
+	upper=NORMAL.y;
 	axis=abs(NORMAL);
 	edge=vec3(UV,UV2.x);
 	shade=COLOR.a;
@@ -37,6 +47,10 @@ void fragment(){
 	float patina=low ? grains.r : texture(surface,seam*vec2(.138,.052)).r;
 	float tooth=low ? grains.b : texture(surface,seam*vec2(.69,.91)).r;
 	vec3 coat=COLOR.rgb;
+	if(fabricated){
+		// QuarryMesh supplies linear colour and no edge/AO atlas.
+		coat=1.055*pow(max(coat,vec3(.0001)),vec3(.416667))-.055;
+	}
 	float v=dot(coat,vec3(.26,.64,.1));
 	float paint=smoothstep(.2,.34,v)*(1.-smoothstep(.68,.91,v));
 	if(issue != 0){
@@ -49,15 +63,51 @@ void fragment(){
 	float dist=min(edge.x,min(edge.y,edge.z));
 	float width=.002+max(0.,grains.r-.41)*.028;
 	float wear=1.-smoothstep(width*.4,width+max(fwidth(dist)*.61,.002),dist);
+	if(fabricated)wear=smoothstep(.635,.798,tooth*.71+grains.r*.29)*.49;
+	float chalk=0.;
+	if(deposit>0.){
+		// Enamel keeps its warm or cool identity. Leave tyres, lamps,
+		// sight glass and pale ID marks out of the repaint.
+		float chroma=max(coat.r,max(coat.g,coat.b))-min(coat.r,min(coat.g,coat.b));
+		float warm=smoothstep(-.04,.07,coat.r-coat.b);
+		vec3 enamel=mix(shop_blue,shop_red,warm);
+		float masked=smoothstep(.15,.32,v)*(1.-smoothstep(.61,.82,v));
+		float ratio=v/max(.09,dot(enamel,vec3(.26,.64,.1)));
+		float coat_mix=mix(.13,.46,smoothstep(.018,.144,chroma));
+		coat=mix(coat,enamel*clamp(ratio,.62,1.31),masked*(frozen?.70:coat_mix));
+		float high=smoothstep(.27,.91,upper);
+		float grain=grains.r*.4+patina*.34+tooth*.26;
+		float salt=smoothstep(.49,.69,grain+.064*wear);
+		chalk=deposit*mix(.16,1.,salt)*(.25+.74*high+.28*wear);
+		if(frozen) chalk=deposit*(high*(.41+.68*salt)+.29*salt);
+		if(brine) coat=mix(coat,vec3(.57,.27,.126),.36*wear*salt*(1.-high));
+	}
 	float flake=smoothstep(.58,.705,(.43*tooth+.33*patina+.24*grains.r)+.105*wear);
+	if(fabricated)flake*=textile?.07:.31;
 	float dust=smoothstep(.1,.79,grains.r*.74+tooth*.26);
 	vec3 metal=mix(coat,vec3(.39,.188,.086),paint*flake*.78);
 	metal=mix(metal,vec3(.78,.68,.52),wear*(.085+.3*paint)*(.36+tooth));
 	metal=mix(metal,vec3(.69,.525,.35),clamp((.24-local.y*.097)*dust,.0,.16));
+	metal=mix(metal,fallout,clamp(chalk,0.,.78)*smoothstep(.085,.3,v));
+	if(fabricated){
+		float grain=texture(surface,local.xz*.36+local.y*vec2(.31,.53)).g;
+		float grime=1.-smoothstep(.32,.54,patina*.71+tooth*.29);
+		metal*=.965+.11*grain-.124*grime;
+		if(textile){
+			// Cross weave fades before a thread is smaller than a pixel.
+			vec2 thread=seam*92.;
+			float weave=cos(thread.x)*sin(thread.y);
+			metal*=1.+.083*weave*(1.-smoothstep(.38,2.9,length(fwidth(thread))));
+		}
+	}
 	metal*=clamp(.69+grains.r*.45+tooth*.21,.65,1.28);
-	float ao=.18+shade*.94;
+	float ao=fabricated ? (.9+.1*upper) : .18+shade*.94;
 	// The shared world resolve takes the square root. Keep full pigment on worn steel.
 	metal=pow(max(metal,vec3(.0)),vec3(1.55,1.59,1.62));
+	if(fabricated){
+		vec3 intact=pow(max(coat,vec3(0.)),vec3(1.54));
+		metal=mix(metal,intact,textile?.43:.20);
+	}
 	float soot=smoothstep(.41,.67,tooth*.43+patina*.57);
 	// Blackened steel in the recesses. Keep exposed seams and the
 	// Board tallies light across regional paint and donor swaps.
@@ -66,6 +116,7 @@ void fragment(){
 	ALBEDO=metal*ao;
 	ROUGHNESS=clamp(.94-wear*.23-paint*.18+grains.g*.065,.53,.98);
 	SPECULAR=.23+paint*.15;
+	if(textile){ROUGHNESS=.98;SPECULAR=.035;}
 	if(wing && abs(local.z)>.45 && local.y>1.67){
 		ROUGHNESS=.99;
 		SPECULAR=.025;

@@ -71,7 +71,9 @@ static func fit(body:Node3D,job:String,seat:=Transform3D.IDENTITY):
 
 # Carry the cupola, hands and lamp through one bearing. The engine
 # pulse is a change in speed, never a flash tied to map coordinates.
-static func ride(root:Node3D,e:Dictionary,now:float):
+static func ride(root:Node3D,e:Dictionary,now:float,stop:=""):
+	if stop!="" and not root.has_meta("finish_district"):
+		preload("res://src/district_finish.gd").dress(root,e.type,stop)
 	if not root.has_meta("road_motion"):
 		root.set_meta("road_motion",root.find_children("StackHeat","MeshInstance3D",true,false)+root.find_children("WatchPlatform","MeshInstance3D",true,false))
 	var pieces:Array=root.get_meta("road_motion")

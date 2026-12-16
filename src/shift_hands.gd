@@ -66,6 +66,7 @@ static func attend(post:Node3D,job:String,level:int,branch:int,t:Dictionary={},n
 		hands.name="Watch"
 		post.add_child(hands)
 		hands.station(post,job,level,branch)
+		preload("res://src/district_finish.gd").dress(post,job,"",true)
 	hands.visible=built>.68
 	if hands.visible:hands.work(t,now)
 

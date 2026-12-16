@@ -1,0 +1,68 @@
+extends RefCounted
+## Donor enamel and hand-built stock share the weathering pass. Only the
+## donor material is per actor, because it also carries hits and working wear.
+const ENAMEL=preload("res://src/trial_enamel.gdshader")
+const SITE=preload("res://src/traffic_paint.gdshader")
+const TOOTH=preload("res://art/surface.png")
+const ATLAS={
+	"deadwater":["b56541","50948a","ddb779",.28],
+	"limekiln":["ce9353","75938c","ede7d6",.51],
+	"salt":["aa5b3c","658d9a","f1e6dc",.4],
+	"coast":["d66639","37756f","acc5bd",.25],
+	"canal":["916334","544b40","caa56a",.22],
+	"mill":["aa4337","465878","975a41",.22],
+	"dock":["c45835","355976","cfd9c9",.31],
+	"thaw":["d6502a","df9c30","e9f5f7",.62]}
+const HOME={
+	"limekiln":["kite","crawler","tipper","breaker","rake"],
+	"salt":["flatbed","chief","jack"],"coast":["tender","raft","tug"],
+	"canal":["chain","tractor","lead","rear","pinch","bladder","dredger"],
+	"mill":["dray","service","carrier","press"],"dock":["sling","draw","train","shop"],
+	"thaw":["flush","boiler","sled"]}
+static var finishes:={}
+static func region(job:String)->String:
+	for id in HOME:
+		if job in HOME[id]:return id
+	return "deadwater"
+
+static func _pigment(hex:String)->Vector3:
+	var c:=Color(hex)
+	return Vector3(c.r,c.g,c.b)
+
+static func _weather(m:ShaderMaterial,stop:String):
+	if not stop in ATLAS:return
+	var dye:Array=ATLAS[stop]
+	m.set_shader_parameter("shop_red",_pigment(dye[0]))
+	m.set_shader_parameter("shop_blue",_pigment(dye[1]))
+	m.set_shader_parameter("fallout",_pigment(dye[2]))
+	m.set_shader_parameter("deposit",dye[3])
+	m.set_shader_parameter("frozen",stop=="thaw")
+	m.set_shader_parameter("brine",stop in ["salt","dock","coast"])
+
+static func dress(root:Node3D,job:String,stop:="",union:=false):
+	if stop=="":stop=region(job)
+	var district:="works" if union else "staff" if job=="chief" else stop
+	if root.get_meta("finish_district","")==district:return
+	root.set_meta("finish_district",district)
+	var stamped:={}
+	for node:MeshInstance3D in root.find_children("*","MeshInstance3D",true,false):
+		var mat:=node.material_override
+		if mat is ShaderMaterial and mat.shader==ENAMEL and not mat.get_shader_parameter("fabricated"):
+			if mat not in stamped and not union and job!="chief":
+				_weather(mat,stop)
+				stamped[mat]=true
+			continue
+		if mat is StandardMaterial3D:
+			if not mat.vertex_color_use_as_albedo or mat.transparency or mat.shading_mode==BaseMaterial3D.SHADING_MODE_UNSHADED:continue
+		elif not mat is ShaderMaterial or mat.shader not in [SITE,ENAMEL]:continue
+		var canvas:=node.name in ["Canvas","Patchwork","Wrap"] or node.name.begins_with("Felt")
+		var code:=district+("Cloth" if canvas else "Plate")
+		if code not in finishes:
+			var steel:=ShaderMaterial.new()
+			steel.shader=ENAMEL
+			steel.set_shader_parameter("surface",TOOTH)
+			steel.set_shader_parameter("fabricated",true)
+			steel.set_shader_parameter("textile",canvas)
+			_weather(steel,district)
+			finishes[code]=steel
+		node.material_override=finishes[code]
