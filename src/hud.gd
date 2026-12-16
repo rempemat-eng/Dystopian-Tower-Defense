@@ -521,7 +521,10 @@ func _draw():
 		if not app.tutor.practicing():
 			_crew()
 			if game.mode==0:_preview()
-			if app.lesson in ["","traffic"]:_dispatch()
+			if app.lesson in ["","traffic"]:
+				_dispatch()
+				if not app.chosen and app.selected<0 and not app.spilling and not app.lifting and not app.aiming:
+					spend_receipt()
 		elif app.lesson in ["lift","pump","vent"]:_crew()
 		if app.lesson in ["","traffic"]:hint()
 	_portraits.finish()
@@ -742,12 +745,38 @@ static func ram_fill(cab:Dictionary)->float:
 	var seconds:float=cab.get("warning",0.)
 	return clampf(1.-seconds/maxf(seconds,cab.get("warning_seconds",Game.WARNING_SECONDS)),0.,1.) if seconds>0 else 0.
 
-func idle_tip()->String:
-	if game.scrap<250:return ""
+const SPARE:=250
+
+func ready_refit()->Dictionary:
+	if game.scrap<SPARE:return {}
+	var choice:Dictionary={}
 	for post in game.towers:
-		if post.level<3 and post.upgrade_cost<=game.scrap:return "Select a crew to spend scrap on an upgrade."
-	if game.can_repair():return "Buy back one "+_unit()+" with spare scrap."
+		if post.level>=3 or post.upgrade_cost>game.scrap:continue
+		if not choice or post.upgrade_cost<choice.upgrade_cost:choice=post
+	return choice
+
+func idle_tip()->String:
+	if game.scrap<SPARE:return ""
+	var post:=ready_refit()
+	if post:return "View %s upgrade"%game.tower_spec(post.type).name
+	if game.can_repair():return "J   Restore 1 "+_unit()
 	return "Spend spare scrap on another crew."
+
+func spend_receipt():
+	# Never compete with a deadline or the next dispatch for its text slot.
+	# Opening this ticket only selects the suggested crew. Q / E still buys.
+	if game.scrap<SPARE:return
+	var post:=ready_refit()
+	if not post:return
+	_space(Vector2.ZERO,ui_zoom())
+	var r:=Rect2(7,89,251,29)
+	_key("view_refit",r,GOLD)
+	var text:=idle_tip()
+	label(17,109,text,fit_size(text,heavy,16,177),STAMP,-1,heavy)
+	_cost_mark(204,103,STAMP)
+	label(213,109,str(post.upgrade_cost),16,STAMP,30,heavy)
+	label(241,109,"›",18,STAMP,13,heavy)
+	_space()
 
 func lesson_tip()->String:
 	if not game.postings or game.challenge or game.overtime:return ""
@@ -835,7 +864,7 @@ func _dispatch():
 			if teach and (game.phase=="build" or game.wave==2):
 				text=teach
 				tint=ORANGE if game.wave>=9 else IVORY
-			elif spend and not (game.map.id=="deadwater" and game.wave>=9):
+			elif spend and not ready_refit() and not text:
 				text=spend
 				tint=GOLD
 	if not text:return
@@ -1157,7 +1186,9 @@ func top_bar():
 	_divider(121)
 	if _register("ledger",Rect2(123,0,135,45)):box(123,0,135,45,IRON)
 	nut(SCRAP_HUB.x,SCRAP_HUB.y,12,GOLD)
-	if game.scrap>=250:
+	if game.scrap>=SPARE:
+		box(124,2,132,40,Color(GOLD,.14))
+		box(124,42,132,3,GOLD)
 		label(156,17,"SCRAP",12,GOLD)
 		label(156,34,"SPEND",13,GOLD,-1,heavy)
 	else:label(157,26,"SCRAP",14,SUB)
@@ -1407,7 +1438,7 @@ func performance(stats:Dictionary) -> String:
 	if stats.has("summary"):return stats.summary
 	var floor_damage:int=stats.get("min_damage",stats.damage)
 	var damage:=str(floor_damage)
-	if stats.max_damage>floor_damage: damage+="-"+str(stats.max_damage)
+	if stats.get("max_damage",floor_damage)>floor_damage: damage+="-"+str(stats.max_damage)
 	return "%s hit   %.2f/s   %s" % [damage,stats.rate,reach_text(stats.range)]
 
 func strip_state(t:Dictionary)->String:
@@ -1438,7 +1469,7 @@ func refit_note(t:Dictionary,branch:int)->String:
 const GAIN:=Color("afe398")
 
 func refit_delta(t:Dictionary,branch:int)->String:
-	if t.level>=3:return performance(t)
+	if t.level>=3:return "Fully upgraded"
 	var next:Dictionary=game.tower_stats(t.type,t.level+1,branch)
 	var parts:=PackedStringArray()
 	var power:int=next.damage-t.damage
@@ -1448,7 +1479,7 @@ func refit_delta(t:Dictionary,branch:int)->String:
 	if absf(next.range-t.range)>.001 and t.range>0:
 		parts.append("%+d%% reach"%roundi(100.*(next.range/t.range-1.)))
 	if next.get("hands",0)>t.get("hands",0):parts.append("+%d crew"%(next.hands-t.hands))
-	return "   ".join(parts) if parts else performance(next)
+	return "   ".join(parts) if parts else "New ability, same base stats"
 
 func refit_benefit(t:Dictionary,branch:int)->String:
 	if t.level!=1:return refit_note(t,branch)
@@ -1646,6 +1677,9 @@ func hint():
 		if t.cost>game.scrap:
 			msg+="     /     Need %d more scrap"%(t.cost-game.scrap)
 			tint=GOLD
+	elif key=="view_refit":
+		msg="Compare upgrades. Choose one before spending scrap."
+		tint=GOLD
 	elif key in ["upgrade","alternate"]:
 		var t:Dictionary=game.tower_at(app.selected)
 		var branch:int=t.branch if t.level>1 else int(key=="alternate")

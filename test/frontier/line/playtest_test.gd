@@ -81,6 +81,16 @@ func exercise():
 	check(g.tower_stats("mortar",2,0).max_damage==roundi(90.*g.JAM_MULTIPLIER),"Crowd hit follows actual damage")
 	check(g.tower_stats("repeater",2,1).range==4.8 and g.tower_stats("repeater",2,0).rate==4.65,"Reach versus sustained fire")
 	g.wave=10
+	var purse:=g.scrap
+	g.scrap=249
+	check(hud.ready_refit().is_empty(),"Below the spending threshold")
+	g.scrap=1070
+	var offered:=hud.ready_refit()
+	check(not offered.is_empty() and offered.upgrade_cost<=g.scrap and g.tower_spec(offered.type).name in hud.idle_tip(),"Wave ten suggests a specific upgrade")
+	app.action("view_refit")
+	check(app.selected==offered.id and g.scrap==1070 and offered.level==1,"Ticket selects without charging scrap")
+	app.cancel()
+	g.scrap=purse
 	var stock:=g.water
 	for lost in [false,true]:
 		app.action("launch")

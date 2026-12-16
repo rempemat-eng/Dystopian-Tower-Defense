@@ -65,6 +65,7 @@ class Desk extends Node:
 			port.slips.is_empty() and port.g.events.is_empty(), "Fresh post, counters and input")
 
 	func opening() -> void:
+		check(port.board.refit_delta({"level":3,"type":"bell","damage":0},0)=="Fully upgraded","Final support refit needs no weapon damage fields")
 		check(port.live and port.audio and port.rigs.scenery and port.g.map.id == site, "Local boot")
 		check(port.g.waves.size() == 10 and port.g.mode == 1 and port.contract == 0, "Standard duty")
 		check(port.entries().size() >= 4 and port.instructions(port.g) and port.local_status(port.g),
@@ -87,6 +88,9 @@ class Desk extends Node:
 			if mode != 1:key(KEY_D)
 		button(KEY_P)
 		await redraw()
+		button(KEY_S)
+		await redraw()
+		check(port.hold and port.pause_settings,"Settings stays paused")
 		button(KEY_M)
 		button(KEY_G)
 		button(KEY_T)
@@ -119,7 +123,21 @@ class Desk extends Node:
 			for j in 3:port._process(.14)
 		check(port.preset == 2 and port.tilt == 0 and is_equal_approx(Map.pitch, Map.PITCH), "View cycles back")
 		key(KEY_M)
+		button(KEY_ESCAPE)
+		await redraw()
+		check(port.hold and not port.pause_settings,"Settings returns to pause")
 		button(KEY_P)
+		await redraw()
+		var cash:int=port.g.scrap
+		port.g.scrap=1070
+		await redraw()
+		var ticket:Rect2=port.board.controls.get("view_refit",Rect2())
+		check(ticket.has_area(),"High scrap opens a separate upgrade ticket")
+		if ticket.has_area():
+			press(ticket.get_center())
+			check(port.selected==port.g.towers[0].id and port.g.scrap==1070,"Compare upgrades without buying")
+			key(KEY_ESCAPE)
+		port.g.scrap=cash
 		await redraw()
 		press(Vector2(640,340), MOUSE_BUTTON_WHEEL_UP)
 		port._process(.1)

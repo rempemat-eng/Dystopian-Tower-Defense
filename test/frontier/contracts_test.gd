@@ -30,6 +30,8 @@ class Regional extends Desk:
 	func freight() -> void:
 		key(KEY_P)
 		await redraw()
+		button(KEY_S)
+		await redraw()
 		button(KEY_F8)
 		check(port.hold and port.fade_hud,"Regional pause toggles fade without resuming")
 		key(KEY_P)

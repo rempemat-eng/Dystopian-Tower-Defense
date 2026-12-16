@@ -841,6 +841,12 @@ func action(key:String):
 				cancel()
 				lifting=true
 				sound.play("select")
+		"view_refit":
+			var post:Dictionary=overlay.ready_refit()
+			if post:
+				cancel()
+				selected=post.id
+				sound.play("select")
 		"repair":
 			if game.repair():
 				if chosen!="" and game.scrap<game.tower_spec(chosen).cost: cancel()

@@ -369,6 +369,13 @@ func command(event:InputEvent):
 	if event is InputEventMouseButton and event.pressed:
 		if event.button_index==MOUSE_BUTTON_RIGHT:key(KEY_ESCAPE)
 		if event.button_index==MOUSE_BUTTON_LEFT:
+			if not guide and not hold and g.phase in ["build","wave"] and board.controls.get("view_refit",Rect2()).has_point(cursor):
+				var post:Dictionary=board.ready_refit()
+				if post:
+					_cancel()
+					selected=post.id
+					sound("select")
+				return
 			for b in buttons:
 				if b[0].has_point(cursor):
 					key(b[1])
@@ -724,6 +731,8 @@ func draw_hud():
 			var span:=minf((1030 if initial else 1053)-x,Face.get_string_size(road_text,HORIZONTAL_ALIGNMENT_LEFT,-1,18).x+22.)
 			board.slab(Rect2(x,53,span,32),board.WELL)
 			label(x+10,75,road_text,18,Paper,span-20)
+	if not selected_post and not chosen and not guide and not hold and g.phase in ["build","wave"]:
+		board.spend_receipt()
 	signals.draw(self,selected_post)
 	if board.last_hover:
 		var vehicle:Dictionary=board.last_hover
