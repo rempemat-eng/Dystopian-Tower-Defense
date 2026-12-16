@@ -19,6 +19,10 @@ All PNGs use the full 1920 × 1080 back buffer. The grid is 16 columns by 9 rows
 
 The two full views use the same orders, heading, 35° tilt and 165% zoom. The old frame is tick 3141. Smart orders moved the busy moment to tick 2418. These are two real moments in the same dispatch. The centre bore now has a water feed, the road has a paler worn surface and each Union post has a distinct footing. The after photo predates the [second coat](../paint/) and is useful for seeing why we reduced the paint coverage.
 
+### Final Pass repeat
+
+[Full frame, wave 9 at tick 2418](Pass-final.png). The same High preset and Play view now include the working wire, worn department paint, raised joints and final plant materials. The gate at E2–E4 and pump at D7–F9 clear the road. At E13–F14 the queue overlaps the drain in projection. The east tank partially covers the right post at F15. At H15 the wreck price stays above the dock. A projected overlap still deserves a second angle when checking ground clearance.
+
 ## Capture limits
 
 The map photos are evidence collected over the pass. The western Medium tests began before the wire, final clothes and paint revisions. The eastern captures use later builds. For the physical lines use [the two close checks](../lines/). For current post finishes use the [roster](../). No camera or map geometry was changed for a capture.
