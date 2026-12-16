@@ -20,6 +20,8 @@ const OUTFALL := preload("res://art/music/outfall.ogg")
 const SCORES := {"deadwater": THEMES, "limekiln": QUARRY, "salt": EXCHANGE, "coast": COAST}
 const RATE := 18000
 const COOLDOWN_MS := {
+	"blade":201,"nest":74,"gang":212,"scale":229,"bell":380,"condenser":291,
+	"block":222,"sorter":272,"capstan":206,"grit":258,"decant":260,
 	"watch": 270, "winch": 195, "repeater": 85, "mortar": 185, "impact": 185,
 	"pitch": 240, "standpipe": 220, "flak": 155, "sight": 148, "rack": 149,
 	"kill": 160, "wreck": 370, "leak": 430, "salvage": 105, "select": 60, "error": 160,
@@ -28,11 +30,11 @@ const COOLDOWN_MS := {
 	"tow": 140, "drop": 115, "rush": 740, "aim_fan": 80, "scour": 1150,
 	"comb": 148, "returned": 320, "crane": 880, "repair": 630, "pump": 1130, "tide": 1600,
 }
-const COMBAT := ["repeater", "mortar", "watch", "winch", "kill", "comb",
+const COMBAT := ["blade","nest","gang","scale","bell","condenser","block","sorter","capstan","grit","decant","repeater", "mortar", "watch", "winch", "kill", "comb",
 	"pitch", "standpipe", "flak", "sight", "rack", "impact", "wreck"]
 const ROAD := ["jam", "shunt", "plate", "crush", "strip", "tow", "drop", "rush", "scour", "returned"]
 const DISPATCH := ["start", "clear", "won", "lost", "menu"]
-const REPORTS := ["repeater", "sight", "flak", "watch"]
+const REPORTS := ["nest","repeater", "sight", "flak", "watch"]
 
 var _clips: Dictionary[String, AudioStreamWAV] = {}
 # A second take on the same cue keeps the rotary train on Ratchet's cooldown.
@@ -107,6 +109,7 @@ func _ready() -> void:
 	_finish("repair")
 	_coast_cues()
 	_crew_cues()
+	_yard_cues()
 	_rng.state = pitch_state
 	for cue in COMBAT:
 		_combat_streams[_clips[cue]] = true
@@ -308,7 +311,8 @@ func event(e: Dictionary) -> void:
 	match e.kind:
 		"shot":
 			if not e.get("jump", false):
-				play("repeater" if e.type=="nest" else "comb" if e.type=="blade" else e.type, e.get("branch", -1))
+				play(e.type, e.get("branch", -1))
+		"act": play(e.type)
 		"wash": play("standpipe")
 		"kill": play("wreck" if e.get("leave_wreck", false) else "kill")
 		_: play(e.kind)
@@ -594,6 +598,55 @@ func _crew_cues() -> void:
 	_tick(.245, 736, .13)
 	_knock(.289, 167, .143, .131)
 	_finish("rack")
+
+
+# Give the new posts different envelopes even at double dispatch speed.
+# Keep the call short and dry so the long traffic alarms have priority.
+func _yard_cues():
+	_knock(0,173,.12,.21)
+	_tone(.012,876,442,.324,.093)
+	_air(.011,3380,.261,.184)
+	for j in 5:_tick(.022+j*.031,1600-91*j,.104)
+	_plate(.244,432,.152,.149)
+	_finish("blade")
+	_knock(0,238,.08,.164)
+	_air(0,3982,.052,.218)
+	_tick(.068,817,.113)
+	_finish("nest")
+	_plate(0,581,.18,.164)
+	for i in 4:_knock(.031+.05*i,256-26*i,.078,.109)
+	_finish("gang")
+	_knock(0,199,.091,.19)
+	_plate(.036,783,.127,.177)
+	_tick(.21,372,.172)
+	_finish("scale")
+	_station_bell(0.,711.,.176)
+	_finish("bell")
+	_air(0,1511,.251,.202)
+	_tone(.031,224,462,.173,.081)
+	_air(.189,414,.212,.21)
+	_finish("condenser")
+	_knock(0,112,.18,.285)
+	_knock(.075,183,.122,.122)
+	_tick(.256,677,.128)
+	_finish("block")
+	for i in 3:
+		_air(.066*i,1180,.089,.241)
+		_knock(.068*i,167,.117,.141)
+	_finish("sorter")
+	_knock(0,157,.108,.179)
+	_tone(.019,272,611,.26,.077)
+	for i in 4:_tick(.032+.048*i,632,.144)
+	_plate(.276,454,.142,.124)
+	_finish("capstan")
+	for i in 7:_tick(.004+i*.029,1900.+(i%3)*240.,.084)
+	_air(.062,5400,.192,.149)
+	_finish("grit")
+	_tick(0,680,.168)
+	_air(.008,622,.236,.224)
+	for i in 4:_tone(.051*i+.029,214+i*52,154,.09,.092)
+	_plate(.204,316,.124,.113)
+	_finish("decant")
 
 
 func _traffic() -> void:

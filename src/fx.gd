@@ -1246,8 +1246,11 @@ func _shot(fx: Dictionary, p: Vector2, t: float) -> void:
 		if fx.type=="nest":
 			var seat:=preload("res://src/regional/line/extra_watch.gd").seat(fx.get("seat",0),fx.get("hands",3))
 			var aim:=(Vector2(fx.tx-fx.x-seat.x,fx.tz-fx.z-seat.z)).normalized()
-			offset=seat+Vector3(aim.x*.41,.41,aim.y*.41)
-		if fx.type in ["watch","pitch","standpipe"] and app:
+			var span:float=.504 if fx.get("branch",-1)==1 else .428
+			var age:float=fx.get("age",0.)
+			var kick:=smoothstep(.64,.991,clampf(1.-age*(2.21 if span>.45 else 2.83),0.,1.))
+			offset=seat+Vector3(span-.058*kick,.397+.124*span*kick,0).rotated(Vector3.UP,-aim.angle())
+		if (fx.type in ["watch","pitch","standpipe"] or (t<.1 and fx.type in ["repeater","sight","flak","mortar","rack"])) and app:
 			var rig=app.get("rigs")
 			if rig and rig.has_method("working_tip"):
 				var local:Vector3=rig.working_tip(fx)
@@ -1263,6 +1266,8 @@ func _shot(fx: Dictionary, p: Vector2, t: float) -> void:
 		t = (t-.25)/.75
 	if fx.type=="repeater" and not jumping:
 		_brass(base,heading,height,t)
+	elif fx.type=="nest" and not jumping:
+		_brass(p+Vector2(0,height)-heading*6.,heading,height,t)
 	if fx.type != "mortar":
 		t *= 1.+load*(.85 if jumping else .44)
 		if t >= 1.: return

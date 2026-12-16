@@ -317,6 +317,8 @@ func _shoot(t:Dictionary)->void:
 		"standpipe":Crews.pulse(self,t,target)
 		"watch":_watch(t,target)
 		_:
+			# One mechanical cue per release, even on two-cab refits.
+			events.append({"kind":"act","type":t.type,"x":t.x,"z":t.z,"tower_id":t.id,"target_id":target.id,"height":0.})
 			if postings and postings.specs.has(t.type):postings.fire(self,t,target)
 			else:rules.fire(self,t,target)
 	t.idle=0.
