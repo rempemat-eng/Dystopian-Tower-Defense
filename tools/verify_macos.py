@@ -10,7 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_ZIP = ROOT / "exports" / "Dustline-macOS.zip"
-VERSION = "1.4.2"
+VERSION = "1.4.4"
 BENCHMARK = "1.4.0"
 CONTENTS = "Dustline.app/Contents/"
 PACK = CONTENTS + "Resources/Dustline.pck"
@@ -39,7 +39,8 @@ def check_pack(pack, licenses, regional=False):
     if regional:
         # The game can reach the title even if one dynamically loaded part
         # is missing. Require every shipping district script and model.
-        needed.update({"src/lobby.gdc", "src/rehearsal.gdc", "src/benchmark.gdc"})
+        needed.update({"src/lobby.gdc", "src/rehearsal.gdc", "src/benchmark.gdc",
+                       "src/queue_pose.gdc", "art/crew_shift.res"})
         for path in (ROOT / "src" / "regional").rglob("*"):
             if path.is_file() and path.suffix in (".gd", ".res", ".gdshader"):
                 relative = path.relative_to(ROOT)

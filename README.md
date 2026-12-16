@@ -2,13 +2,13 @@
 
 ### Mac test in three steps
 
-1. Download **Dustline-1.4.3-macOS.zip**, double-click it in Finder and move **Dustline.app** to Applications.
+1. Download **Dustline-1.4.4-macOS.zip**, double-click it in Finder and move **Dustline.app** to Applications.
 2. Right-click **Dustline.app**, choose **Open**, then **Open** again if offered. The app is signed locally, without an Apple developer certificate or notarization. If macOS blocks it, please report the message.
 3. Click **Benchmark / 3 min** on the title screen. Keep the game in front at one window size. When it finishes, use **Copy report** and paste it back with the Mac model and display scaling.
 
 The test runs a fixed 7.5-second stretch of wave ten at Play on each of eight stops, first on Low, then Medium, then High. Scene loading and twelve warm-up frames per stop add time. **Show file** reveals `Dustline-benchmark.txt` in `~/Library/Application Support/Godot/app_userdata/Dustline/`. The report includes 24 rows with average and worst frame times, 1% low FPS and render counters. It does not write to campaign saves.
 
-[1.4.3 field review](review/pass/) · [Eight native frames](review/pass/maps/) · [Render measurements](review/pass/Render.md)
+[1.4.4 field review](review/pass/) · [Eight native frames](review/pass/maps/) · [1.4.3 render measurements](review/pass/Render.md)
 
 [Earlier crew cycles and Play clips](review/anim/) · [All vehicles and crews](review/roster/) · [Campaign guide and review](review/progression/) · [Regional vehicles](review/inland/kit.md) · [Dispatch and depot sounds](review/inland/feel/)
 
