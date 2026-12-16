@@ -50,7 +50,7 @@ func comparisons(what:String,items:Array,n:int,prefix:String):
 		var group:=items.slice(k,k+n)
 		start(2410,137+341*group.size(),what+"     ·     %02d"%[1+k/n],"35°     /     NATIVE PLAY  165%     ·     CLOSE FITTED PER SUBJECT")
 		for j in 4:
-			page.say([342,683,1133,1810][j],102,["PLAY    1.4.2","PLAY    NOW","CLOSE    1.4.2","CLOSE    NOW"][j],23,GOLD)
+			page.say([342,683,1133,1810][j],102,["PLAY    PREVIOUS","PLAY    NOW","CLOSE    PREVIOUS","CLOSE    NOW"][j],23,GOLD)
 		var y:=120
 		for job in group:
 			var id:String=prefix+":"+job
