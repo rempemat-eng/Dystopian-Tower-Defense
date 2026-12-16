@@ -129,6 +129,15 @@ func paint(ground):
 		if i==2 or i==3:
 			fence(_p(YARD_RETURN[i-2]),_p(YARD_RETURN[i-1]),rail[2])
 		else:fence(_p(rail[0]),_p(rail[1]),rail[2])
+	# Face the return across the back of the pump skid. The mesh panel
+	# down its side otherwise projects edge-on as a lone pole at Standard.
+	var foot:=_p(RAILS[1][0])
+	var jamb:Vector3=_posts[foot]
+	var far:=foot-X*1.37
+	pipe(far-Y*.06,far+Y*.942,.046,CAST,8)
+	for h in [.38,.88]:
+		beam(far+Y*h,foot.lerp(jamb,h/.95),.059,.067,PATINA)
+	beam(far+Y*.372,foot.lerp(jamb,.925),.039,.044,ZINC)
 	_power(m)
 	# A parked meter van shows the width of the off-road lay-by.
 	_van(METER_BAY)

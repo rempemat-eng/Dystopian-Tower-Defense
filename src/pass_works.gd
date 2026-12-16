@@ -74,8 +74,8 @@ func _horse(root:Node3D):
 		for side in [-1.,1.]:
 			var foot:Vector3=rail+Vector3(side*.841,.313,0)
 			var apex:Vector3=PIVOT+Z*s*.346-Y*.096
-			beam(foot,apex,.144,.127,RED)
-			beam(foot+rail*.127,apex+rail*.127,.036,.162,OXIDE)
+			beam(foot,apex,.144,.127,TEAL)
+			beam(foot+rail*.127,apex+rail*.127,.036,.162,SKY)
 			block(foot+Y*.06,Vector3(.345,.146,.241),.026,CAST)
 			pipe(foot+Y*.12+X*side*.12,foot+Y*.17+X*side*.12,.036,STEEL,6)
 			beam(foot,apex-Z*s*.694,.061,.066,CAST)
@@ -116,12 +116,28 @@ func _horse(root:Node3D):
 	pipe(well+Y*.574,well+Y*.574+Z*.81,.11,ENAMEL)
 	pipe(well+Y*.574+Z*.78,well+Z*.786,.116,PATINA)
 	pipe(well+Y*.569+Z*.526,well+Y*.569+Z*.625,.143,OXIDE)
+	# Clean-water surge pot saddled on the near skid, outboard of the
+	# walking beam and its hanging rod. The outlet tees into the buried main.
+	var pot:=Vector3(1.267,.352,.622)
+	pipe(pot,pot+Y*.119,.265,IRON,18)
+	pipe(pot+Y*.11,pot+Y*1.15,.244,TEAL,22)
+	pipe(pot+Y*1.15,pot+Y*1.25,.244,SKY,22,.156)
+	pipe(pot+Y*1.25,pot+Y*1.318,.098,CAST,12)
+	for h in [.173,.922,1.126]:
+		pipe(pot+Y*h,pot+Y*(h+.038),.258,LIME if h==.922 else STEEL,18)
+	pipe(pot+Y*.222,well+Y*.574+Z*.622,.087,SKY,12)
+	pipe(pot+Vector3(.308,.222,0),pot+Vector3(.361,.222,0),.127,BRASS,12)
+	var sight:=pot+Z*.253
+	box(sight+Y*.587,Vector3(.075,.625,.047),CAST)
+	box(sight+Y*.513+Z*.028,Vector3(.041,.44,.019),SKY)
+	for h in [.262,.89]:
+		pipe(pot+Y*h+Z*.226,sight+Y*h+Z*.066,.053,BRASS,8)
 	_part(root,"Wellhead")
 	# Flanged walking beam. Arc of the horsehead is concentric with the
 	# pivot so the polished rod stays vertical across the entire stroke.
-	beam(-X*1.472,X*1.59,.198,.285,RED)
+	beam(-X*1.472,X*1.59,.198,.285,TEAL)
 	for s in [-1.,1.]:
-		beam(Vector3(-1.507,s*.141,0),Vector3(1.61,s*.141,0),.401,.051,OXIDE)
+		beam(Vector3(-1.507,s*.141,0),Vector3(1.61,s*.141,0),.401,.051,SKY)
 		for x in [-1.283,-.358,.244,1.227]:
 			var brace:=Vector3(x,0,s*.117)
 			beam(brace-Y*.127,brace+Y*.127,.063,.045,IRON)
@@ -138,7 +154,7 @@ func _horse(root:Node3D):
 			var u:=pivot+b
 			var v:=pivot+c
 			var inside:=Vector3(1.346,0.,0)+pivot
-			triangle(inside,u,v,REPAIR if j!=3 else OXIDE)
+			triangle(inside,u,v,TEAL if j!=3 else SKY)
 			beam(u,v,.049,.054,RUST)
 			if s>0:quad(u,v,v-pivot*2.,u-pivot*2.,IRON)
 		beam(pivot+X*1.391,pivot+X*1.813,.053,.062,RUST)
