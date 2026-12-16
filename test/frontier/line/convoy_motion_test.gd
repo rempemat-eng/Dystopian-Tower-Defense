@@ -13,6 +13,15 @@ func verify(value:bool,label:String):
 
 func _initialize():
 	var stock:=Stock.new()
+	var first:=stock.rolling("carrier")
+	var second:=stock.rolling("carrier")
+	for instance in [first,second]:
+		verify(instance.has_node("BoardIron/WatchPlatform"),"Felt lookout survives reuse")
+		verify(instance.has_node("BoardIron/StackHeat"),"Felt exhaust survives reuse")
+	if not fails:
+		verify(first.get_node("BoardIron/StackHeat").material_override!=second.get_node("BoardIron/StackHeat").material_override,"A queued carrier does not inherit another cab’s acceleration")
+	first.free()
+	second.free()
 	var watched:=0
 	var piped:=0
 	for region in FLEET:

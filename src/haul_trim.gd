@@ -268,30 +268,45 @@ static func _garment(batch,part,at:Vector3,scale_:float):
 func _coat(at:Vector3,roof:bool,jacket:Color,scarf:Color,d:float):
 	var shape:=B.new()
 	Tailor.jacket(shape,jacket,scarf,1.05 if roof else .93)
-	var face:=Vector3(.041,.254,.0)
+	var face:=Vector3(.042,.264,.0)
+	# An old bleached scarf sits between the respirator and the shoulder tabs.
+	var wrap:=Color("b96439") if not roof else Color("b8b18a")
+	shape.pipe(Y*.181,Y*.212+X*.017,.055,wrap,11,.049)
+	shape.pipe(Y*.194+X*.006,Y*.2+X*.01,.056,Color("ded0a8"),11,.052)
+	shape.beam(Y*.199-Z*.041,Y*.159-X*.115-Z*.041,.015,.038,wrap)
 	Tailor.face(shape,face,X,Y,scarf,"hood" if roof else "wrap",1 if roof else 3,true)
 	shape.beam(Vector3(.07,.072,-.058),Vector3(.066,.169,.047),.025,.029,EDGE)
 	for i in 4:
 		var p:=Vector3(.086,.087+i*.022,-.046+i*.024)
 		shape.pipe(p-X*.008,p+X*.004,.005,WHITE,7)
-	var carry:=Vector3(.167,.159,.067)
+	var carry:=Vector3(.167,.143,.056)
 	preload("res://src/board_props.gd").model(shape,carry,roof)
 	for side:float in [-1.,1.]:
 		var pad:=Z*side*.09+Y*.18
-		shape.block(pad,Vector3(.11,.025,.068),.013,OX if side>0 else EDGE)
+		var brass:=Color("c6ad7a") if side>0 else EDGE
+		var cap:=pad-Y*.027+Z*.018*side
+		shape.pipe(cap-Y*.021,cap+Y*.027,.043,scarf,12,.053)
+		shape.pipe(cap+Y*.024,cap+Y*.042,.052,OX,12,.031)
+		shape.pipe(cap+Y*.013,cap+Y*.02,.054,brass,12,.052)
+		shape.beam(pad-X*.048,pad+X*.048,.022,.059,EDGE)
 		for k in [-1.,1.]:
 			var rivet:Vector3=pad+X*k*.033
 			shape.pipe(rivet,rivet+Y*.018,.005,LIP,6)
-		var elbow:=Vector3(.051,.064,.146) if side>0 else Vector3(.158,.052,-.103)
+		var elbow:=Vector3(.051,.049,.143) if side>0 else Vector3(.152,.046,-.099)
 		var grip:=carry+Vector3(-.008,-.042,.006) if side>0 else carry+Vector3(.126,-.032,-.009)
-		shape.pipe(pad-Y*.026,elbow,.034,jacket,11,.027)
+		shape.pipe(cap,elbow,.04,jacket,12,.031)
+		shape.pipe(cap.lerp(elbow,.32),cap.lerp(elbow,.41),.041,wrap,12,.039)
+		shape.pipe(elbow,elbow+Z*side*.036,.027,EDGE,10,.023)
+		shape.pipe(elbow+Z*side*.035,elbow+Z*side*.042,.017,OX,10,.013)
 		shape.pipe(pad.lerp(elbow,.69),elbow,.032,EDGE,10,.028)
-		shape.pipe(elbow-Y*.003,grip,.027,jacket,11,.017)
+		shape.pipe(elbow-Y*.003,grip,.032,jacket,11,.017)
+		shape.pipe(elbow.lerp(grip,.16),elbow.lerp(grip,.36),.033,jacket.darkened(.16),12,.029)
+		shape.pipe(elbow.lerp(grip,.82),elbow.lerp(grip,.91),.022,wrap,10,.02)
 		shape.pipe(elbow.lerp(grip,.51),grip,.026,Color("754631"),10,.017)
 		shape.pipe(elbow.lerp(grip,.62),elbow.lerp(grip,.7),.026,LIP,10)
 		var glove:=B.new()
 		Tailor.glove(glove,side)
-		_garment(shape,glove,grip,1.)
+		_garment(shape,glove,grip,1.12)
 	_garment(lookout,shape,at,d)
 
 func _watch(p:Vector3,d:float,search:=false):
@@ -312,8 +327,14 @@ func _watch(p:Vector3,d:float,search:=false):
 	for i in 10:
 		var pin:=p+X.rotated(Y,i*TAU/10)*.152*d
 		b.pipe(pin+Y*.04*d,pin+Y*.05*d,.006*d,WHITE,6)
-	b.pipe(p+Y*.018*d,p+Y*.072*d,.077*d,Color("623825"),12,.066*d)
-	_coat(p+Y*.059*d,true,Color("e0bb72"),Color("633631"),d)
+	# The coat continues below the gunwale. Avoid a bare cylindrical
+	# stalk between the lookout and the open hatch.
+	Tailor.section(b,p,X*d,Y*d,[[.019,.061,.073,0.],[.066,.069,.089,.0],[.114,.061,.074,.001]],Color("8b633f"),12)
+	b.pipe(p+Y*.076*d,p+Y*.094*d,.083*d,EDGE,12)
+	for side:float in [-1.,1.]:
+		b.block(p+Vector3(.026,.089,side*.073)*d,Vector3(.057,.061,.027)*d,.008*d,OX)
+		b.block(p+Vector3(.026,.109,side*.076)*d,Vector3(.058,.015,.029)*d,.004*d,LIP)
+	_coat(p+Y*.101*d,true,Color("e0bb72"),Color("633631"),d)
 	# Small bolt-down inspection light on the far lip of the hatch.
 	if search:
 		var lamp:=p+Vector3(.199,.096,-.138)*d
@@ -396,13 +417,17 @@ func _outrider(at:Vector3,jacket:Color,scarf:Color):
 		b.beam(foot,foot-Z*.22,.034,.042,IRON)
 		b.block(foot+Y*.052,Vector3(.105,.047,.061),.011,BLACK)
 		b.block(foot+Y*.03,Vector3(.111,.013,.063),.005,IRON)
-		var knee:=foot+Vector3(.043,.17,s*.048)
+		b.pipe(foot+Y*.046,foot+Y*.077,.043,EDGE,11,.039)
+		var knee:=foot+Vector3(.039,.166,s*.054)
 		b.pipe(foot+Y*.054,knee,.036,IRON,10)
 		b.pipe(foot+Y*.054,foot.lerp(knee,.73),.039,Color("614431"),10,.041)
 		var hip:=at+Vector3(.004,.267,s*.047)
 		b.pipe(knee,hip,.039,Color("897352") if s>0 else Color("695545"),12,.046)
 		b.pipe(knee.lerp(hip,.19),knee.lerp(hip,.301),.043,BLACK,10)
-		b.block(knee+X*.032,Vector3(.034,.068,.056),.012,LIP)
+		b.pipe(knee+X*.019,knee+X*.056,.037,OX,10,.025)
+		b.pipe(knee+X*.053,knee+X*.061,.021,LIP,10,.019)
+		b.pipe(foot.lerp(knee,.53),foot.lerp(knee,.61),.042,Color("bb9662"),10)
+		b.pipe(knee.lerp(hip,.48),knee.lerp(hip,.58),.044,Color("9e7552"),10)
 	# Rear bracing stays on the inboard edge, clear of both sleeves.
 	var cleat:=at+Vector3(-.154,.306,-.094)
 	b.pipe(at-X*.15-Z*.064,cleat,.017,OX)
@@ -469,10 +494,68 @@ func _ironwork(key:String):
 			_canopy(key,.312,.698,.187,.189)
 			_cheek(Vector3(-.081,.322,.296),.516,.243,clay)
 			_fall(Vector3(-.359,.447,.337),Vector3(.129,.478,.337),.222)
+		"tipper":
+			# A bruised stone guard takes the first impact at the nose.
+			# Braces run back to the canopy rather than piercing the tip bed.
+			_rake(Vector3(1.139,.115,0),.427,.361,.21,Color("926132"))
+			var top:=Vector3(.921,1.116,0)
+			b.beam(top-Z*.373,top+Z*.373,.079,.073,OX)
+			for side:float in [-1.,1.]:
+				var brace:=top+Z*side*.356
+				var toe:=Vector3(1.046,.348,.375*side)
+				b.beam(toe,brace,.063,.067,IRON)
+				b.beam(toe+X*.018,brace+X*.018,.037,.046,Color("c69242"))
+				b.beam(brace,Vector3(.391,.915,.284*side),.07,.052,EDGE)
+				b.beam(toe+X*.031,toe+Y*.188,.055,.071,LIP)
+			for i in 3:
+				var lug:=top+Z*(i-1)*.205
+				b.beam(lug-X*.197-Y*.107,lug+X*.102+Y*.069,.081,.059,IRON)
+				b.beam(lug+X*.04+Y*.032,lug+X*.106+Y*.073,.083,.06,WHITE)
+		"raft":
+			# Two cut-down quay knees pin the bow against a floating gate.
+			# Everything stays inboard of the hinged floats.
+			for side:float in [-1.,1.]:
+				var heel:=Vector3(.79,.21,.222*side)
+				var head:=Vector3(.887,.729,.246*side)
+				b.beam(heel,head,.123,.085,Color("80432f"))
+				b.beam(heel+X*.057,head+X*.054,.057,.099,BLACK)
+				b.beam(head,Vector3(.515,.389,.257*side),.063,.079,LIP)
+				b.beam(head-Y*.087,head+Y*.012,.135,.097,Color("d2b476"))
+				b.pipe(head-Z*.066,head+Z*.066,.042,EDGE,10)
+			_fall(Vector3(.943,.717,-.246),Vector3(.943,.717,.246),.158)
+			_rim(Vector3(-.387,.445,.445),.173,.054)
+		"sling":
+			# Lifting links are dogged to the bow for the road crossing.
+			var head:=Vector3(.907,.79,-.219)
+			b.beam(head,Vector3(.746,.4,-.23),.144,.117,OX)
+			b.beam(head,Vector3(.47,.553,-.18),.087,.091,IRON)
+			b.pipe(head-Z*.162,head+Z*.059,.083,EDGE,12)
+			for side:float in [-1.,1.]:
+				var leg:=head+Z*.11*side
+				var end:=leg+Vector3(.108,-.31,0.)
+				b.beam(leg,end,.065,.05,IRON)
+				b.beam(end,end+Vector3(-.164,-.082,.009),.051,.06,LIP)
+				b.pipe(leg-X*.021,leg+X*.079,.036,WHITE,8)
+			_fall(head+Z*.05,Vector3(.838,.289,.327),.121)
+			_cheek(Vector3(.036,.285,-.44),.624,.244,Color("415a56"),-1.)
 		"dray":
 			_fall(Vector3(-.765,.687,.391),Vector3(-.12,.659,.39),.087)
 		"carrier":
 			_sill(-.545,.517,1.137,.483,.064,OX)
+			# A salvaged mill gate folds round the bonnet, sloped at the
+			# front and tied into the sides. The cloth feed remains clear.
+			for side:float in [-1.,1.]:
+				var nose:=Vector3(1.076,.362,.316*side)
+				var sill:=Vector3(.57,.872,.339*side)
+				b.beam(nose,sill,.076,.054,IRON)
+				b.beam(nose+X*.031,sill+X*.034,.076,.027,Color("8a5141"))
+				b.beam(sill,Vector3(.082,.846,.318*side),.052,.052,EDGE)
+				b.beam(nose,nose-X*.168-Y*.224,.08,.054,LIP)
+				for i in 3:
+					var at:=nose.lerp(sill,.183+.229*i)
+					b.pipe(at,at+Z*side*.049,.024,LIP,8)
+			_outrider(Vector3(.467,1.048,.139),Color("c7ab87"),Color("783731"))
+			_fall(Vector3(-.52,.522,.512),Vector3(.27,.562,.462),.144)
 		"press":
 			# Keep the outside faces clear of the travelling felt curtains.
 			var shaft:=Vector3(-.437,1.632,.503)
@@ -616,14 +699,14 @@ func _work(key:String):
 			_stack(.102,-.333,.339,.321,.031)
 		"carrier":
 			_visor(.576,.771,.235,.177,true)
-			_rake(Vector3(1.207,.133,0),.376,.292,.242,Color("574956"))
+			_rake(Vector3(1.305,.133,0),.376,.292,.242,Color("574956"))
 			_cheek(Vector3(.253,.661,.396),.471,.259,Color("6f6550"))
 			_stack(.692,-.282,.449,.832,.041)
 		"press":
 			_watch(Vector3(.635,1.319,0),.968,true)
 		"sling":
 			# Dock hand on the step beside the travelling sling.
-			_outrider(Vector3(.374,.268,.436),Color("d4a04e"),Color("584739"))
+			_outrider(Vector3(.164,.299,.481),Color("d4a04e"),Color("584739"))
 			_rake(Vector3(.961,.133,0),.409,.213,.184,IRON)
 			_stack(.48,-.31,.573,.406)
 		"train":

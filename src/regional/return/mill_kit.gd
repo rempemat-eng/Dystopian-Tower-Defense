@@ -31,7 +31,10 @@ static func model(key: String, level: int, branch: int) -> Node3D:
 	# Store resource references and rest transforms, never an orphaned
 	# prototype. Moving or repainting a joint cannot change the next issue.
 	var pattern := "carrier" if key == "carrier" else "picker%d%d" % [level, branch if level > 1 else -1]
-	if _patterns.has(pattern):return _patterns[pattern].instantiate() as Node3D
+	if _patterns.has(pattern):
+		var copy:=_patterns[pattern].instantiate() as Node3D
+		if key=="carrier":preload("res://src/haul_trim.gd").fit(copy,"carrier")
+		return copy
 	var body := Node3D.new()
 	var b := B.new()
 	body.name = "Carrier" if key == "carrier" else "Picker"
@@ -40,7 +43,6 @@ static func model(key: String, level: int, branch: int) -> Node3D:
 		_jacket(body,-1.)
 		_jacket(body,1.)
 		Mill.paint(b,"Wagon",body,Vector3.ZERO)
-		preload("res://src/haul_trim.gd").fit(body,"carrier")
 	else:
 		_stage(b)
 		_opener(b,body)
@@ -54,6 +56,9 @@ static func model(key: String, level: int, branch: int) -> Node3D:
 		n.owner = body
 	var stock := PackedScene.new()
 	if stock.pack(body) == OK:_patterns[pattern] = stock
+	# Only cache the rigid body. Stack material and rider transforms are
+	# individual and sit one level below the packed body's owned nodes.
+	if key=="carrier":preload("res://src/haul_trim.gd").fit(body,"carrier")
 	return body
 
 

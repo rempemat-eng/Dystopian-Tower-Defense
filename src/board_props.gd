@@ -12,9 +12,21 @@ const STRAP=Color("583623")
 const BONE=Color("e6d8ad")
 static func model(b,at:Vector3,roof:bool,f:=1.):
 	var root:=at
-	var long:=.536 if roof else .412
+	var long:=.57 if roof else .454
 	var paint:=Color("807048") if roof else CLAY
-	var s:=Vector3(f,f,f)
+	# The lookout carries a battered painted casing. The step rider
+	# has a split leather cover, with a pale seam readable against his coat.
+	var finish:=Color("486265") if roof else Color("a96138")
+	for sign_:float in [-1.,1.]:
+		var cheek:=root+Z*.032*sign_*f
+		b.beam(cheek-X*.047*f,cheek+X*.089*f,.048*f,.012*f,finish)
+		b.beam(cheek-X*.046*f+Y*.022*f,cheek+X*.092*f+Y*.022*f,.007*f,.012*f,BONE)
+		for n in range(3 if roof else 2):
+			var dot:=cheek+X*(.01+.022*n)*f
+			b.beam(dot+Y*.012*f,dot-X*.009*f-Y*.014*f,.008*f,.017*f,BONE if roof else SOOT)
+		for n in range(3):
+			var strap:=root-X*(.066+.014*n)*f-Y*.014*f
+			b.block(strap,Vector3(.008,.046,.038)*f,.003,CLAY if n==1 else EDGE)
 	b.block(root+X*.049*f,Vector3(.196,.064,.049)*f,.008*f,SOOT)
 	b.beam(root-X*.043*f,root+X*.106*f,.027*f,.057*f,BLUE)
 	b.beam(root-X*.135*f-Y*.017*f,root-X*.022*f,.044*f,.034*f,STRAP)
