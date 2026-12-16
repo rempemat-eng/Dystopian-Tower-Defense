@@ -75,6 +75,14 @@ static func apply(g):
 	for i in tickets.size():
 		var wave:Dictionary=tickets[i]
 		var text:String=BOOK[site][i][1]
+		# Riders on the transfer table cannot keep pace with a flight.
+		# Stagger the air escort across several crossings, leaving the
+		# dredger and all Drought escorts on their original schedules.
+		if site=="canal" and g.mode!=2:
+			if i==5:text="hrk tnt pkrr kkt"
+			if i==6:text="thp ntpk rnhtkk" if g.mode==1 else "thp ntp rnhtk"
+			if i==7:text="phkk hoz tnnkk hkrkt"
+			if g.mode==1 and i==8:text="rkkp tth hnkk hoz nknk"
 		wave.scale*=PRESSURE[site][i]/HOME[site][i][1]
 		# Local workshops stop buying common parts as their racks fill.
 		# Keep every wreck, field repair, load and clear bonus at full value.
@@ -89,6 +97,12 @@ static func apply(g):
 				var tanker:bool=site=="dock" and letter=="D"
 				wave.formation+=letter if tanker else letter.to_lower()
 				wave.grades+="1" if tanker or (upper==(site=="mill")) else "0"
+		# Shorten the first return intervals once the initial refits arrive.
+		if site=="canal" and g.mode!=2 and i in [4,5,6,7]:
+			wave.gap-=.31 if g.mode==1 else .19
+			wave.scale*=1.14 if g.mode==1 else 1.065
+		if site=="mill" and g.mode==0 and i in [5,6,7]:
+			wave.scale*=1.068
 		if g.mode==2:
 			# Separate early slings on the lift while the player has only
 			# two watches. Keep the later ferry and long road simultaneous.

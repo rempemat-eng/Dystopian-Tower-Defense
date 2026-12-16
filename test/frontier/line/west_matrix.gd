@@ -91,6 +91,8 @@ func run(stop:int,mode:int,active:bool,detail:bool):
 	check(g.tower_types()==keys and g.towers.all(func(t):return t.type in keys),title+" loadout")
 	if active:
 		check(g.phase=="won" and watch.logs.size()==10 and g.water>0,title+" failed on "+Book.MODES[mode])
+		if mode==2 and title==LABELS[stop]:
+			check(g.water>=3,title+" below the Drought reserve floor")
 		if mode>0:check(ledger.salvage>0 and watch.spills>0,title+" has no active inputs")
 	else:
 		check(watch.spills==0 and not watch.reels,title+" issued orders on the road")

@@ -161,6 +161,9 @@ func run(site:String,mode:int,plan:int,active:bool,replace_with:=""):
 	print("| ",site," | ",Book.MODES[mode]," | ",label,("" if active else " passive")," | "," | ".join(line)," | ",g.phase," | ",roundi(time*.1)," |")
 	if "detail" in OS.get_cmdline_user_args():print("Issued ",keys," / "," ".join(crews))
 	if active and g.phase!="won":invalid+=1
+	if active and mode==2 and g.water<3:
+		push_error(label+" below the Drought reserve floor")
+		invalid+=1
 
 func _initialize():
 	quit(1)

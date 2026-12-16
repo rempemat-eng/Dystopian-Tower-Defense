@@ -113,3 +113,13 @@ static func apply(g):
 	for i in 10:g.waves[i].scale*=pressure[i]
 	if g.stop==1 and g.mode==2:
 		for i in range(5,10):g.waves[i].gap+=.38
+	# A shorter interval between middle trains on the two long routes.
+	# Leave the teaching waves, the last pair and the Drought book alone.
+	if g.mode==0 and g.stop in [0,2,3]:
+		for i in range(4,7):
+			g.waves[i].gap-=.36
+			g.waves[i].scale*=[1.139,1.,1.043,1.143][g.stop]
+	if g.mode==1 and g.stop==3:
+		for i in range(4,8):
+			g.waves[i].scale*=1.076
+			g.waves[i].gap-=.23
