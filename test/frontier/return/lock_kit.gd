@@ -145,17 +145,14 @@ class Yard extends "res://test/dry_road/finals/carrier.gd":
 		for k in 4:
 			box(post+Y*(.543+k*.155),Vector3(.372,.144,.357),IRON if k else SIGNAL)
 		joint(first,"weight",post)
-		# Operator, cabling and a service step from the stem of the cut.
-		for i in 6:
-			box(Vector3(1.358,.306,(i-2.5)*.366),Vector3(1.144,.116,.35),WOOD if i%2 else CUT)
-		var hands:=[]
-		for s:float in S:
-			var grip:=Vector3(.917,1.344,s*.279)
-			hands.append(grip)
-			pipe(grip,grip+X*.064-Y*.953,.036,STEEL)
-			pipe(grip-Z*.071,grip+Z*.067,.043,TAR)
-		Operator.fit(self,Vector3(1.54,1.194,0.),"rigger",PETROL,.978,hands)
-		box(Vector3(1.439,.153,-1.214),Vector3(.834,.185,.327),IRON)
+		# No operator on this automatic post. A padded crosshead stops
+		# against the end cheeks. Leave the trip arm and weight clear.
+		for i:float in S:
+			box(Vector3(1.31,.39,i*.713),Vector3(.25,.51,.264),STEEL,.033)
+		beam(Vector3(1.32,.573,-.915),Vector3(1.32,.573,.915),.224,.221,SIGNAL)
+		for z in [-.69,.69]:
+			box(Vector3(1.463,.579,z),Vector3(.103,.263,.321),TAR,.024)
+			nut(Vector3(1.52,.58,z),X,.037)
 		if level>1 and branch==0:
 			var q:=Vector3(.327,1.489,-1.293)
 			box(q,Vector3(.723,.309,.237),DOOR)
