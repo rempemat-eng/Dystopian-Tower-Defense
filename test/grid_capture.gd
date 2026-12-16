@@ -8,7 +8,20 @@ const SAMPLE:=3 # 50 ms, five visible frames per pilot command
 const STEPS:=TICKS/SAMPLE
 const LIVE:=120 # include 2 s of real effects before stopping the clock
 const LATE:=8
-const ORDERS:=["Tow","Lift","Points","Lock"]
+const Matrix=preload("res://test/frontier/line/west_matrix.gd")
+const Commission=preload("res://src/regional/line/commission.gd")
+const ORDERS=Matrix.LABELS
+func plans(stop:int)->Dictionary:
+	var routes:=super.plans(stop).duplicate()
+	routes[Matrix.LABELS[stop]]=Matrix.ORDERS[stop]
+	routes[Matrix.SALES[stop]]=Matrix.SOLD[stop]
+	return routes
+
+func issue_line(g,short:=false):
+	var book:=Commission.Book.new(false)
+	for i in g.stop:book.results[Commission.Book.IDS[i]]={"Standard":Vector2i(1,1)}
+	if not Commission.issue(g,book,g.stop,short):error("Could not sign out campaign roster")
+
 const SECTIONS:={
 	"deadwater":["approach","reservoir","return"],
 	"limekiln":["high grade","rail grade","common road"],
@@ -63,6 +76,8 @@ func candidate(g, tick:int, shots:Dictionary)->Dictionary:
 func search(stop:int,plan:String)->Dictionary:
 	var d:=D.new(plans(stop)[plan],true)
 	d.g=G.new(stop,1)
+	issue_line(d.g)
+	d.signed_out=true
 	var g:=d.g
 	var best:={}
 	for wave in range(1,11):
@@ -108,6 +123,7 @@ func play(target:Dictionary)->Dictionary:
 	app.new_run(false,[target.stop,1,0])
 	var d:=D.new(plans(target.stop)[target.plan],true)
 	d.g=app.game
+	d.signed_out=true
 	var g:=d.g
 	var ends:=[]
 	for wave in range(1,target.wave+1):
@@ -149,7 +165,7 @@ func play(target:Dictionary)->Dictionary:
 				if target.has("score") and (live.score!=target.score or live.roads!=target.roads or live.vehicles!=target.vehicles):
 					error("Live inputs diverged from scan")
 					return {}
-				live.merge({"map":g.map.id,"dispatch":g.dispatch().name,"mode":"Standard","plan":target.plan,
+				live.merge({"map":g.map.id,"dispatch":g.dispatch().name,"mode":"Standard","campaign":"Regional Line","plan":target.plan,
 					"orders":plans(target.stop)[target.plan],"previous_waves":ends,"scrap":g.scrap,"water":g.water,
 					"seconds":snappedf(tick*G.TICK,.01),"clock":app.clock,"preset":"High","zoom":Surveyor.PLAY_ZOOM,
 					"pixel_size":[SIZE.x,SIZE.y],"grid_px":120,"views":[]})
@@ -422,7 +438,8 @@ func run():
 		quit(int(failed))
 		return
 	root.unfocusable=true
-	app=SCENE.instantiate()
+	app=preload("res://src/regional/line/linked.gd").new()
+	app.commission=issue_line
 	app.profile_path=""
 	root.add_child(app)
 	current_scene=app

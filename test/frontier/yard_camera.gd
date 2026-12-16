@@ -7,6 +7,8 @@ static func prepare(y):
 	if not args.is_empty():
 		y.folder=args[0]
 		if args.size()>=5 and args[1]=="--grid":y.grid=args
+		if "--line" in args:
+			y.line_issue=func(g,short):preload("res://test/frontier/exposure.gd").new(g.map.id,int(args[2])).issue_line(g,short)
 		y.root.unfocusable=true
 	y.call_deferred("_boot")
 
@@ -16,6 +18,9 @@ static func capture(y):
 	var grid:PackedStringArray=y.grid
 	if grid:
 		var proof=preload("res://test/frontier/exposure.gd").new(y.g.map.id,int(grid[2]))
+		if "--line" in grid:
+			proof.commissioned=true
+			proof.job=preload("res://test/frontier/line/east_runs.gd").LABELS[y.g.map.id][0 if proof.rope else 1]
 		if "--medium" in grid:
 			var complete:bool=await preload("res://test/frontier/measure.gd").run(y,proof,int(grid[3]),int(grid[4]))
 			if not complete:push_error("Incomplete Medium sample")

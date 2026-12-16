@@ -22,6 +22,21 @@ func _init(site:String,index:int):
 	order=script.new(index,true) if rope else script
 	job=order.TITLE[index] if rope else order.NAMES[index]
 
+var commissioned:=false
+
+func issue_line(g,short:bool)->bool:
+	var runner=load("res://test/frontier/line/east_runs.gd")
+	var book=runner.Book.new(false)
+	var site:String=g.map.id
+	var at:int=runner.Book.IDS.find(site)
+	for i in at:book.results[runner.Book.IDS[i]]={"Standard":Vector2i(1,1)}
+	if not rope and not book.assign(at,runner.SECOND[site]):return false
+	if not preload("res://src/regional/line/commission.gd").issue(g,book,at,short):return false
+	job=runner.LABELS[site][0 if rope else 1]
+
+	commissioned=true
+	return true
+
 func window(g,tick:int):
 	if not shots or g.towers.size()<4:return
 	var counts:=[0,0,0]
@@ -41,7 +56,7 @@ func window(g,tick:int):
 		outside=maxf(outside,cab.x)
 	var coverage:int=3-counts.count(0)
 	var score:float=coverage*10000+min(9,n)*60+min(2,counts[2])*90+min(2,counts[1])*40+int(special)*120+shots.size()*8+outside*2+g.wave
-	if regional:
+	if regional or commissioned:
 		if g.wave!=10 or not special or coverage!=3 or n<8:return
 		for e in g.enemies:
 			if e.type=="shop" and e.get("height",0.)>.01:score+=155.
@@ -51,7 +66,10 @@ func window(g,tick:int):
 
 func drive(g,until:=0,limit:=10,player=null):
 	while g.phase=="build" and g.wave<=limit:
-		if rope:order.buy(g)
+		if commissioned:g.clear_yard()
+		if rope and commissioned:
+			while g.wave<=6 and load("res://test/frontier/line/east_runs.gd").hire(g,"repeater"):pass
+		elif rope:order.buy(g)
 		else:order.issue(g,branch)
 		if not g.start_wave():return false
 		var tick:=0
@@ -87,6 +105,7 @@ static func cell(p:Vector2)->String:
 func capture(player,at:int,wave:int)->bool:
 	var g=player.g
 	if not drive(g,at,wave,player):return false
+	if commissioned:best.campaign="Regional Line"
 	var details={"simulation":best,"size":[1920,1080],"play":Surveyor.PLAY_ZOOM,"tilt":roundi(-rad_to_deg(player.rigs.stage_camera.rotation.x)),"views":{}}
 	for view in WINDOWS:
 		var cam=player.lens

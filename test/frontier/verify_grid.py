@@ -15,7 +15,8 @@ def check_traffic(state, actors):
     site = state["map"]
     machines = {"canal": "boss", "mill": "press", "dock": "shop", "thaw": "boiler"}
     vehicles = {"bike", "buggy", "hauler", "scrapper", "crawler", "chain", "dray",
-                "service", "sling", "flush", *machines.values()}
+                "service", "sling", "flush", "carrier", "bladder", "sled", "raft", "pinch", "breaker",
+                "chief", "draw", "tipper", "tender", "flatbed", *machines.values()}
     names = [name.split() for name in actors]
     require(all(len(row) == 2 and row[1].isdigit() for row in names), "Bad model identifier")
     require(sum(job == machines[site] for job, _ in names) == 1, "Local final missing")
