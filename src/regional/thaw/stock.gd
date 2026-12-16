@@ -122,16 +122,21 @@ class Crawler extends MultiMeshInstance3D:
 	const SPAN=.551
 	const LOOP=2.*SPAN+TAU*R
 	const COUNT=26
+	static var cleat:Mesh
+	static var finish:Material
 	func _init():
-		var cleat:=B.new()
-		cleat.block(Vector3.ZERO,Vector3(.085,.034,.198),.009,BLACK)
-		cleat.block(Y*.018,Vector3(.025,.017,.192),.005,STEEL)
-		var plate:=cleat.finish("Tread")
+		if not cleat:
+			var b:=B.new()
+			b.block(Vector3.ZERO,Vector3(.085,.034,.198),.009,BLACK)
+			b.block(Y*.018,Vector3(.025,.017,.192),.005,STEEL)
+			var plate:=b.finish("Tread")
+			cleat=plate.mesh
+			finish=plate.material_override
+			plate.free()
 		multimesh=MultiMesh.new()
 		multimesh.transform_format=MultiMesh.TRANSFORM_3D
-		multimesh.mesh=plate.mesh
-		material_override=plate.material_override
-		plate.free()
+		multimesh.mesh=cleat
+		material_override=finish
 		multimesh.instance_count=COUNT
 		roll(0.)
 	func roll(distance:float):
@@ -150,9 +155,6 @@ class Crawler extends MultiMeshInstance3D:
 
 static func _track(root:Node3D,side:float):
 	var wheelhouse:=Vector3(-.389,.208,side*.339)
-	var track:=Crawler.new()
-	track.position=wheelhouse
-	root.add_child(track)
 	for i in 3:
 		var hub:=B.new()
 		var r:=.151 if i!=1 else .109
@@ -287,7 +289,35 @@ static func _boiler(body:Node3D,b:B):
 		b.beam(tip+Y*.15-Z*.22*side,tip+Y*.221-X*.352-Z*.244*side,.065,.066,OXIDE)
 const BRASS=Color("cd8c46")
 
+# Two frost liveries and one boiler. Bake only the rigid mesh hierarchy.
+# Each live rig owns its articulation, tread buffers and exhaust material.
+static var patterns:Dictionary[int,PackedScene]={}
+
+static func prepare_fleet():
+	for k in 3:
+		if not patterns.has(k):
+			vehicle(k==2,k).free()
+
 static func vehicle(boiler:bool,id:int)->Node3D:
+	var key:=2 if boiler else id & 1
+	if not patterns.has(key):
+		var donor:=_fabricate(boiler,key)
+		for part in donor.find_children("*","",true,false):part.owner=donor
+		var pattern:=PackedScene.new()
+		var result:=pattern.pack(donor)
+		donor.free()
+		assert(result==OK)
+		patterns[key]=pattern
+	var root:=patterns[key].instantiate() as Node3D
+	if not boiler:
+		for side:float in [-1.,1.]:
+			var track:=Crawler.new()
+			track.position=Vector3(-.389,.208,side*.339)
+			root.add_child(track)
+	preload("res://src/haul_trim.gd").fit(root.get_node("Bed"),"boiler" if boiler else "flush")
+	return root
+
+static func _fabricate(boiler:bool,id:int)->Node3D:
 	var root:=Node3D.new()
 	var body:=Node3D.new()
 	body.name="Bed"
@@ -311,7 +341,6 @@ static func vehicle(boiler:bool,id:int)->Node3D:
 		_van(body,b,id)
 	mount(body,b,"Truck",Vector3.ZERO)
 	shade(root,Vector2(length*.557,width*1.54))
-	preload("res://src/haul_trim.gd").fit(body,"boiler" if boiler else "flush")
 	return root
 
 # Moisture runs down from the fan guard bolts and collects in the skids.

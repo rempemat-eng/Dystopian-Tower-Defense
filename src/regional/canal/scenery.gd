@@ -67,6 +67,7 @@ func light(sun,camera):
 	camera.environment.ambient_light_color=Color("bac7c9")
 
 func build_site(map):
+	preload("res://src/regional/return/lock_model.gd").prepare()
 	rng.seed=702353
 	var b:=Batch.new()
 	b.fixed_upright=true
@@ -735,7 +736,7 @@ class Assembly extends Node3D:
 	var bed:=Workshop.Bed.new()
 	var last_hp:=-1.
 	var impact:=-10.
-	var spin:=0.
+	var spin:=-INF
 
 	func _init(job:String,shade:MeshInstance3D):
 		key=job
@@ -747,6 +748,7 @@ class Assembly extends Node3D:
 		var centre:=bed.limits.get_center()
 		bed.transform=Transform3D(scale_at,Vector3.ZERO if on_shore else Vector3(centre.x,-bed.limits.position.y,0.)*unit)
 		if not on_shore:
+			bed.pin(job)
 			Workshop.Trim.fit(bed.paint,key,bed.transform)
 			bed.enamel.set_shader_parameter("char_level",.94)
 		bed.contact=shade.duplicate() as MeshInstance3D
@@ -765,9 +767,14 @@ class Assembly extends Node3D:
 		var drive:=e.get("clutched",false) as bool
 		var taking:=e.has("claim")
 		var progress:=1.-clampf(float(e.warning)*.4,0.,1.) if taking else 0.
+		# A broadside transfer moves the deck, not the tyres. Keep
+		# unchanged axle poses out of both the colour and shadow updates.
+		var rolling:=at!=spin
+		spin=at
 		for j in bed.joints:
 			match j.kind:
-				"roller","wheel":j.swing(Basis(Z,fposmod(at/(unit*j.radius),TAU)))
+				"roller","wheel":
+					if rolling:j.swing(Basis(Z,fposmod(at/(unit*j.radius),TAU)))
 				"pulley":j.swing(Basis(Z,(-progress*4.6 if taking else at*(.64 if drive else .041))/j.radius))
 				"eye":
 					j.visible=not taking
@@ -830,7 +837,8 @@ func _train(g,e:Dictionary,time:float):
 		var delta:=0.
 		if not dredge:
 			delta=e.length*.5-(Tackle.CAB*.5 if j==0 else Tackle.CAB+Tackle.SPAN*(j-.5))
-		body.transform=chassis(g.map,e.distance,delta,SPANS[body.key])
+		var pose:=chassis(g.map,e.distance,delta,SPANS[body.key])
+		if body.transform!=pose:body.transform=pose
 		body.motion(e,travel+delta,time,_quality)
 		if j:
 			var other:Assembly=pair[j-1]

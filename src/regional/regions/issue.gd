@@ -36,6 +36,7 @@ static func fit(van:Car,region:String)->bool:
 	bed.profile=part.profile
 	bed.limits=part.bounds
 	van.road_stance(bed)
+	bed.pin(region+van.key if van.key=="hauler" else van.key)
 	van.center=bed.limits.get_center()
 	van.center.y=bed.limits.position.y
 	van.axle=van.center+Vector3.UP*dims.y*.21

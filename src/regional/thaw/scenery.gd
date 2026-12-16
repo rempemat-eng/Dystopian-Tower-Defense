@@ -793,6 +793,7 @@ func _return(b:B):
 	Local.plate(b,tag,"RETURN",.738,.192,TAR,.085)
 
 func build_site(map):
+	Stock.prepare_fleet()
 	rng.seed=12152385
 	var b:=B.new()
 	b.fixed_upright=true

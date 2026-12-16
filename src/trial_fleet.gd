@@ -88,7 +88,28 @@ class Bed extends Node3D:
 
 	# Find a real panel seam on the body once per donor, never on a wheel
 	# or a suspension pivot. The torn plate moves with the sprung body.
+	# Socket coordinates for the transfer train and winter convoy in
+	# workshop space. A single hit on the Ropewalk train used to read
+	# back and search all three meshes in the same frame. profiles_test
+	# checks each pin against the original nearest-vertex search.
+	const HINGE:={
+		"dredger":Vector3(-.256597400,2.697999954,1.548539400),
+		"tractor":Vector3(.364999950,1.971500039,1.260760069),
+		"lead":Vector3(.039500002,1.881253958,.899690032),
+		"rear":Vector3(.039500002,1.881253958,.899690032),
+		"pinch":Vector3(.356499970,.988499939,.722999990),
+		"bike":Vector3(-0.384000003,1.134999990,0.481999993),
+		"scrapper":Vector3(-0.197783127,2.713116407,1.221705437),
+		"hauler":Vector3(0.039078206,3.348210096,1.345000029),
+		"buggy":Vector3(0.192879990,1.260284662,0.896256685),
+		"kite":Vector3(0.213368148,2.275131464,3.347274780),
+		"snowhauler":Vector3(0.083362788,3.284497976,1.363000035),
+		"coasthauler":Vector3(0.272500038,3.425512075,1.406000018),
+		"sled":Vector3(-0.096740127,0.863000035,0.480740100),
+	}
 	static var seams:={}
+	func pin(job:String):
+		if HINGE.has(job):seams[paint.mesh]=HINGE[job]
 	static var flap:Array
 	var skirt:MeshInstance3D
 	func loose_plate(distance:float):

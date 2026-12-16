@@ -85,6 +85,7 @@ func model(job:String,level:=1,branch:=-1)->Node3D:
 	bed.transform=Transform3D(Fleet.FACE.scaled(Vector3.ONE*v),at*v)
 	bed.finish(2,0.,0.)
 	if job in ROAD:
+		bed.pin(job)
 		Fleet.Trim.fit(bed.paint,job,bed.transform)
 		if job=="sled":bed.transform=bed.transform.scaled(Vector3(1.13,1.22,1.17))
 		bed.enamel.set_shader_parameter("char_level",.95)

@@ -56,6 +56,7 @@ func _init(code:String,version:int=0):
 	bed.enamel.set_shader_parameter("char_level",.65 if key=="kite" else .9)
 	Stock.Trim.fit(bed.paint,key,bed.transform)
 	road_stance(bed)
+	bed.pin(key)
 	for j in bed.joints:
 		if not _parts.has(j.kind):_parts[j.kind]=[]
 		_parts[j.kind].append(j)
