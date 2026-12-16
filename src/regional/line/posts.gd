@@ -6,7 +6,7 @@ const Dock=preload("res://src/regional/dock/scenery.gd")
 const Mill=preload("res://src/regional/mill/stock.gd")
 const Thaw=preload("res://src/regional/thaw/stock.gd")
 const Rigs=preload("res://src/rigs.gd")
-const HOME:={"gang":"canal","bell":"mill","scale":"dock","condenser":"thaw"}
+const HOME:={"nest":"line","blade":"line","gang":"canal","bell":"mill","scale":"dock","condenser":"thaw"}
 var returns=preload("res://src/regional/return/works.gd").new()
 var relief=preload("res://src/regional/relief/works.gd").new()
 var live:={}
@@ -26,6 +26,7 @@ func reset(g):
 	prior=0.
 
 func _plant(job:String,level:int,branch:int)->Node3D:
+	if job in ["blade","nest"]:return preload("res://src/regional/line/watch_model.gd").new(job,level,branch)
 	if job=="bell":return Mill.station(level,branch)
 	if job=="condenser":return Thaw.condenser(level,branch)
 	var shadow:=Rigs._shadow_mesh()
@@ -68,6 +69,9 @@ func sync(host:Node3D,g,time:float,tier:int):
 			host.add_child(frame)
 			live[post.id]=frame
 		var body:Node3D=live[post.id]
+		if post.type in ["blade","nest"]:
+			body.act(post,dt,time)
+			continue
 		preload("res://src/shift_hands.gd").attend(body,post.type,post.level,post.branch,post,time)
 		match post.type:
 			"gang":body.winch(post,tier)

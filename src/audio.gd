@@ -308,7 +308,7 @@ func event(e: Dictionary) -> void:
 	match e.kind:
 		"shot":
 			if not e.get("jump", false):
-				play(e.type, e.get("branch", -1))
+				play("repeater" if e.type=="nest" else "comb" if e.type=="blade" else e.type, e.get("branch", -1))
 		"wash": play("standpipe")
 		"kill": play("wreck" if e.get("leave_wreck", false) else "kill")
 		_: play(e.kind)

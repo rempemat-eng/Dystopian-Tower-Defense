@@ -111,11 +111,19 @@ func action(g:Game,t:Dictionary,node:int):
 		e.x=1.7
 		g.wrecks.append({"x":2.18,"z":.0,"value":20,"owner":-1,"hooked":false})
 	if job=="winch" and node==5:e.hp=5000
+	if job=="nest":t.erase("chairs")
+	if job=="blade":
+		g._shoot(t)
+		check(t.lock==e.id and t.shots==0,tag+" cast commits")
+		while t.drop>g.TICK+.00001:g._shoot(t)
 	g._shoot(t)
 	check(t.shots==1 and t.cooldown>0.,tag+" completes a cycle")
 	if t.shots!=1:return
 	var normal:=1./float(t.rate)
 	match job:
+		"nest","blade":
+			var expected:int=roundi(t.damage*g.Practice.factor(m,m.victim,e)) if m.has("victim") else t.damage
+			check(e.hp==5000-expected,tag+" trained hit")
 		"repeater":
 			var extra:float=[.055,.0275,0.,.19,0.,0.][node]
 			if node in [0,1,3]:check(is_equal_approx(t.cooldown,normal+extra),tag+" changeover")
@@ -209,7 +217,7 @@ func issue():
 	check(Trade.KEYS==Trade.JOBS.keys() and Trade.KEYS==Trade.NAMES.keys() and Trade.KEYS==Trade.SETS.keys(),"Stable keys")
 	for node in 6:
 		for first in [0,5,10,15]:
-			var jobs:=Trade.KEYS.slice(first,first+5)
+			var jobs:=Trade.KEYS.slice(first,first+6 if first==15 else first+5)
 			var active:={}
 			for key in jobs:
 				var word:Array=Trade.JOBS[key][node]
@@ -229,7 +237,7 @@ func issue():
 				if key=="repeater":check(t.practice==g.towers[0].practice and t.range==g.towers[0].range,"Starter and new watch match")
 				order(g,key,t,node)
 			check(stock.towers[0]==original and stock.tower_spec("repeater")==Game.TYPES.repeater,"No cross-run changes")
-	check(visits==570,"All 114 practices at level one and both in-wave levels on Q and E")
+	check(visits==630,"All 126 practices at level one and both in-wave levels on Q and E")
 	var next:=Game.new()
 	check(not Trade.apply(next,{"repeater":-1}) and not Trade.apply(next,{"winch":"1"}) and not Trade.apply(next,{"tower":0}),"Malformed practice rejected")
 	check(Trade.apply(next,{}) and next.towers[0]==original,"Restart without a stamp is stock")

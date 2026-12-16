@@ -10,6 +10,7 @@ class Foreman extends Node:
 	const Station=preload("res://src/regional/line/station.gd")
 	const Map=preload("res://src/map.gd")
 	const ORDERS:=[
+		["nest","blade","sight","pitch","flak","mortar"],
 		["gang","decant","grit","capstan","scale","standpipe"],
 		["bell","condenser","block","sorter","winch","standpipe"]]
 	var count:=0
@@ -118,4 +119,4 @@ class Foreman extends Node:
 				link.home()
 				for i in 4:await yard.process_frame
 		print("District crew controls: ",completed," forks, ",count," checks, ",failed," failed")
-		yard.quit(int(failed>0 or completed!=96))
+		yard.quit(int(failed>0 or completed!=144))

@@ -170,7 +170,7 @@ func season():
 		for mode in 3:
 			expect(book.stamp(i,Duty.new(i,mode,3,15)),"Final duty "+Book.NAMES[i])
 		expect(book.stamp(i,Duty.new(i,1,0,11,true)),"First challenge "+Book.NAMES[i])
-	expect(book.earned()==208 and book.total()==24,"All possible receipts")
+	expect(book.earned()==210 and book.total()==24,"All possible receipts")
 	for job in Book.ISSUE:
 		for node in [0,3,4,1,2,5]:
 			var before:=book.balance()
@@ -180,7 +180,7 @@ func season():
 		expect(book.assign(0,team) and job in book.loadout(0),"Return to the Pass with "+job)
 		team.clear()
 		expect(book.loadout(0).size()==5,"No alias into assigned roster")
-	expect(book.balance()==18 and book.ranks.size()==19,"190 stamps worth of training available from 208")
+	expect(book.balance()==0 and book.ranks.size()==21,"210 stamps cover the 21 trees")
 	expect(book.reset_line() and not book.taught("deadwater") and book.earned()==0 and book.unlocked_jobs().size()==4 and book.rosters.is_empty(),"Line reset clears all progress")
 
 func bad_pages():

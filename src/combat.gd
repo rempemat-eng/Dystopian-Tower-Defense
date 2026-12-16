@@ -75,7 +75,9 @@ func tower_stats(type: String, level: int, branch := 0) -> Dictionary:
 	var s:=_stock_stats(type,level,branch)
 	if s.is_empty():return s
 	if _practices.has(type):s=Practice.panel(s,type,_practices[type])
-	if postings and not TYPES.has(type):
+	if type in ["blade","nest"]:
+		s.summary=("%d × %d   /   %s m"%[s.hands,s.damage,String.num(s.range,2)]) if type=="nest" else "%d hit   /   %s m"%[s.damage,String.num(s.range,2)]
+	elif postings and not TYPES.has(type):
 		# Visiting crews are paid for holds, calls and recoveries. They
 		# have no opening hit to quote on a campaign workshop card.
 		s.summary="%.2f/s   /   %s m"%[s.rate,String.num(s.range,2)]
@@ -166,7 +168,7 @@ func _valid(t:Dictionary,e:Dictionary)->bool:
 # A freight brake may also catch a light cab it would never weigh.
 func _valid_side(t:Dictionary,e:Dictionary)->bool:
 	if not _in_range(t,e,t.range):return false
-	if not _targetable(t.type,e):
+	if not _targetable(t.type,e) and not (t.type=="nest" and t.level==3 and t.branch==0 and e.type=="kite" and absf(e.x)<=-VISIBLE_FROM):
 		if absf(e.x)>-VISIBLE_FROM:return false
 		if t.type=="flak":
 			if t.level!=3 or t.branch!=1 or e.type!="bike" or absf(e.weave)<.55:return false
@@ -239,6 +241,9 @@ func _target(t:Dictionary,exclude:=-1,filter:="")->Dictionary:
 
 func _shoot(t:Dictionary)->void:
 	if t.type=="comb":return
+	if t.type in ["nest","blade"]:
+		preload("res://src/regional/line/extra_watch.gd").step(self,t)
+		return
 	# Idle towers still store a pulse or reserve in empty intervals. Avoid
 	# all targeting scans until the first arrival enters the simulation.
 	if enemies.is_empty() and t.cooldown<=0. and t.lock<0:

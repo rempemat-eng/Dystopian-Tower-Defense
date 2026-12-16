@@ -67,7 +67,7 @@ func run():
 	panel.show_cards(Cards.CARDS.keys(),true)
 	for group in [1,0]:
 		key(KEY_TAB)
-		check(panel.section==group and panel.listing.size()==[19,30][group],"Both tabs browse independently")
+		check(panel.section==group and panel.listing.size()==[21,30][group],"Both tabs browse independently")
 		key(KEY_R)
 		key(KEY_A)
 		key(KEY_T if group==0 else KEY_I)

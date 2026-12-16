@@ -58,13 +58,13 @@ func run():
 	station.desk.selected_stop(7)
 	station._page("archive")
 	var page:Cards=station.panel
-	for id in ["t:grit","v:draw"]:
+	for id in ["t:grit","v:draw","t:blade","t:nest"]:
 		page._act("section"+str(int(id.begins_with("v:"))))
 		if not id in page.listing:
 			quit(1)
 			return
 		page.select_card(page.listing.find(id))
-		if not await snap("Gritter" if id=="t:grit" else "LastDraw"):
+		if not await snap({"t:grit":"Gritter","v:draw":"LastDraw","t:blade":"BladeCrew","t:nest":"GunNest"}[id]):
 			quit(1)
 			return
 	page.dismiss()

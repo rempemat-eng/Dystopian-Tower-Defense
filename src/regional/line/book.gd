@@ -51,7 +51,7 @@ const ISSUE:={
 	"gang":4,"block":4,"decant":4,
 	"bell":5,"sorter":5,
 	"scale":6,"capstan":6,
-	"condenser":7,"grit":7}
+	"condenser":7,"grit":7,"blade":4,"nest":1}
 const COST:=preload("res://src/regional/line/trade.gd").COSTS
 const CHALLENGE_BONUS:=2
 const Fields=preload("res://src/regional/line/field_cards.gd")
@@ -216,6 +216,7 @@ static func stamp_value(mode:int,rating:int,stock:int)->int:
 
 func earned()->int:
 	var amount:=challenges.size()*CHALLENGE_BONUS
+	if total()==24:amount+=2 # Final pair for a three-star line.
 	for stop in IDS.size():
 		for mode in MODES.size():
 			var slip:=best(stop,mode)

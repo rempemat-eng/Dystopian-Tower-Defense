@@ -54,7 +54,7 @@ func verify():
 	expect(not page.visible and not page.open(records,7),"No preview of an unissued order")
 	expect(page.open(records,0) and page.order.size()==4,"Order on arrival")
 	await picture("PassOrder")
-	expect(page.controls.size()==26,"Four slots and nineteen crew options")
+	expect(page.controls.size()==28,"Four slots and twenty-one crew options")
 	tap("slot1")
 	tap("grit")
 	expect(page.notice!="" and page.order==records.loadout(0),"Cannot assign an unreached crew")
@@ -70,7 +70,7 @@ func verify():
 	await picture("DockOrder")
 	key(KEY_2)
 	await picture("TrainedOrder")
-	expect(page.controls.size()==28,"All slot buttons")
+	expect(page.controls.size()==30,"All slot buttons")
 	for button in page.controls:
 		var r:Rect2=page.controls[button]
 		expect(r.size.x>25 and r.size.y>28,"Useful click area "+button)

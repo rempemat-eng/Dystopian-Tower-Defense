@@ -1243,6 +1243,10 @@ func _shot(fx: Dictionary, p: Vector2, t: float) -> void:
 		p.y -= Map.glider_lift(fx.get("origin_flight",1.)) if fx.get("origin_flying",false) else _cab_lift()
 	else:
 		var offset := _muzzle(fx.type,fx.level,fx.get("branch",-1),heading.angle())
+		if fx.type=="nest":
+			var seat:=preload("res://src/regional/line/extra_watch.gd").seat(fx.get("seat",0),fx.get("hands",3))
+			var aim:=(Vector2(fx.tx-fx.x-seat.x,fx.tz-fx.z-seat.z)).normalized()
+			offset=seat+Vector3(aim.x*.41,.41,aim.y*.41)
 		if fx.type in ["watch","pitch","standpipe"] and app:
 			var rig=app.get("rigs")
 			if rig and rig.has_method("working_tip"):
@@ -1272,7 +1276,8 @@ func _shot(fx: Dictionary, p: Vector2, t: float) -> void:
 				_sparks(q,p.direction_to(q),t,GOLD,ceili(3*width),21*width)
 			else: _line_pull(p,q,t,a,width)
 		"mortar": _lob(p,q+Vector2(0,_cab_lift()),t,a)
-		"repeater": _tracer(p,q,t,a,width)
+		"repeater","nest": _tracer(p,q,t,a,width)
+		"blade": _sparks(q,p.direction_to(q),t,GOLD,ceili(8*width),38*width)
 		"sight":
 			if not jumping: _brass(base,heading,height,t)
 			var dir:=p.direction_to(q)

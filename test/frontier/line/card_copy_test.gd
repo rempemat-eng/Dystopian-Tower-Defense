@@ -35,6 +35,9 @@ func roster(g):
 			verify("v:"+("draw" if cab.get("trial","")=="train" else cab.get("machine",cab.type)),Cards.vehicle_name(cab))
 
 func _initialize():
+	var regional:=Game.new()
+	check(preload("res://src/regional/line/portable.gd").apply(regional,["blade","nest","repeater","comb"]),"Visiting campaign order")
+	roster(regional)
 	roster(preload("res://src/trial_game.gd").new())
 	for i in 4:roster(Game.new(i))
 	for id in Districts:
@@ -46,7 +49,7 @@ func _initialize():
 			var alternate=Districts[id].make()
 			Back.commission(alternate)
 			roster(alternate)
-	check(seen.size()==49 and seen.size()==Cards.CARDS.size(),"Every card can be earned in normal play")
+	check(seen.size()==51 and seen.size()==Cards.CARDS.size(),"Every card can be earned in normal play")
 	for id in Cards.CARDS:check(id in seen,"No leftover card "+id)
 	print("Field copy     ",checks," checks, ",failed," failures")
 	quit(1 if failed else 0)

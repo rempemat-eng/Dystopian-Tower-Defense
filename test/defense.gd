@@ -5,7 +5,7 @@ const Game=preload("res://src/game.gd")
 const PLANS=preload("res://test/pass_orders.gd").ORDERS
 const SALT=preload("res://test/salt_orders.gd").ORDERS
 const QUARRY=preload("res://test/cut_orders.gd").ORDERS
-const TYPES={"r":"repeater","m":"mortar","w":"winch","a":"comb","f":"sight","x":"flak","p":"pitch","b":"rack","n":"watch","h":"standpipe"}
+const TYPES={"j":"nest","y":"blade","r":"repeater","m":"mortar","w":"winch","a":"comb","f":"sight","x":"flak","p":"pitch","b":"rack","n":"watch","h":"standpipe"}
 const COAST=preload("res://test/coast_orders.gd").ORDERS
 const FAN_AIMS=[-2.36,-1.15,-2.38,-2.71,-1.51,-2.44,-2.65,-1.25,-2.55,-2.36]
 var orders:PackedStringArray

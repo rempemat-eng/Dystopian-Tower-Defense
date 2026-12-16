@@ -25,7 +25,9 @@ const WATCH:={
 	"scale":"Opens slings and stops incoming plates on the lift.",
 	"capstan":"Folds floats on a Pontoon van and holds the cab.",
 	"condenser":"Clears steam around a cab to restore the sight line.",
-	"grit":"Strips skis off Ice runners and clears their spray."}
+	"grit":"Strips skis off Ice runners and clears their spray.",
+	"blade":"Drops on one truck. Cuts plate, misses Gliders.",
+	"nest":"One light vehicle per hand. Plate turns shots aside."}
 const FLEET:=[
 	{"bike":"Passes a queue on the shoulder.","buggy":"Brakes hard at the first jam from wave 3.","hauler":"Crushes wrecks and leaves salvage when stopped.","scrapper":"Hooks a wreck, then tows the scrap away.","boss":"Crushes a wreck for four plates before a rush."},
 	{"kite":"Flies over bends, queues and strips.","crawler":"Dives under wrecks and strips at the chevrons.","tipper":"Dust hides nearby traffic from distant crews for 3 s.","breaker":"Shoves the cab ahead after 1 s in a jam.","rake":"Blows chalk across both grades at once."},
@@ -64,14 +66,14 @@ class Print extends Node2D:
 		draw_rect(Rect2(0,0,size.x,10),ORANGE)
 		line(50,64,880,"MAIN 06     /     UNION DISPATCH     +     FIELD REGISTER",HEAD,32,ORANGE)
 		line(50,144,1220,["CREW ISSUE & REFITS","HAUL BOARD    /    01 – 04","HAUL BOARD    /    05 – 08"][page],HEAD,70,TITLE)
-		line(size.x-820,67,758,["19 CREWS     /     57 ASSEMBLIES","16 VEHICLES     /     WEST","14 VEHICLES     /     EAST"][page],HEAD,33,TITLE)
+		line(size.x-820,67,758,["21 CREWS     /     63 ASSEMBLIES","16 VEHICLES     /     WEST","14 VEHICLES     /     EAST"][page],HEAD,33,TITLE)
 		line(size.x-820,133,765,"ISSUE     •     Q AND E SHOW THE FINAL REFITS" if page==0 else "STANDARD    /    35°      •      PLAY AT 1920 × 1080",TEXT,25,ORANGE)
 		for i in entries.size():
 			var e:Dictionary=entries[i]
-			var x:=46+1800*(i/10) if page==0 else 46
-			var y:=190+(i%10)*388 if page==0 else 190+i*310
+			var x:=46+1800*(i/11) if page==0 else 46
+			var y:=190+(i%11)*388 if page==0 else 190+i*310
 			var w:=1768 if not page else 2056
-			draw_rect(Rect2(x,y,w,367 if not page else 294),CARD if (i+(i/10 if not page else page))%2==0 else ALT)
+			draw_rect(Rect2(x,y,w,367 if not page else 294),CARD if (i+(i/11 if not page else page))%2==0 else ALT)
 			draw_rect(Rect2(x,y,10,367 if not page else 294),Color("814b32") if e.end else Color("355d59"))
 			line(x+35,y+53,550,"%02d    /    %s"%[e.stop+1,e.stop_name.to_upper()],HEAD,26,Color("324d4b"))
 			line(x+35,y+128,713 if page else 530,e.title.to_upper(),HEAD,62,INK)
@@ -90,9 +92,9 @@ class Print extends Node2D:
 				draw_texture(image,Vector2(tx+tw/2, y+th/2-18)-image.get_size()*.5)
 				line(tx+6,y+th-21,tw-12,e.labels[k],HEAD,24,INK,true)
 		if not page:
-			line(1930,3888,1500,"IN THE FIELD",HEAD,46,ORANGE)
-			line(1930,3953,1500,"Spend scrap on one refit path during a shift. Each path ends in different hardware.",TEXT,31,TITLE)
-			line(1930,4007,1500,"Training carries over to either path. Switch training branches between shifts.",TEXT,31,TITLE)
+			line(1930,4276,1500,"IN THE FIELD",HEAD,46,ORANGE)
+			line(1930,4341,1500,"Spend scrap on one refit path during a shift. Each path ends in different hardware.",TEXT,31,TITLE)
+			line(1930,4395,1500,"Training carries over to either path. Switch training branches between shifts.",TEXT,31,TITLE)
 
 func _initialize():call_deferred("run")
 
@@ -116,7 +118,7 @@ func run():
 	for i in range(1 if "vehicles" in args else 0,3):
 		if "posts" in args and i>0:break
 		var paper:=SubViewport.new()
-		paper.size=[Vector2i(3660,4100),Vector2i(2148,5170),Vector2i(2148,4550)][i]
+		paper.size=[Vector2i(3660,4480),Vector2i(2148,5170),Vector2i(2148,4550)][i]
 		paper.render_target_update_mode=SubViewport.UPDATE_DISABLED
 		var sheet:=Print.new()
 		sheet.size=paper.size
@@ -149,4 +151,4 @@ func run():
 		print(sheet.entries.size()," entries, ",total," renders / ",paper.size)
 		if not sheet.valid or page.save_png(folder.path_join(["Crews","West","East"][i]+".png"))!=OK:quit(1);return
 		paper.free()
-	quit(int(total!=(57 if "posts" in args else 60 if "vehicles" in args else 117)))
+	quit(int(total!=(63 if "posts" in args else 60 if "vehicles" in args else 123)))

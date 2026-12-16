@@ -42,15 +42,16 @@ func _test():
 	check(not desk.visible and not desk.refunding,"Dormant until opened")
 	desk.open(record)
 	for i in 2:await process_frame
-	check(desk.controls.size()>=27 and desk.index.size()==19,"Full register")
-	click("crew/grit")
+	check(desk.controls.size()>=27 and desk.index.size()==21,"Full register")
+	click("crew/nest")
 	key(KEY_ENTER)
-	check(desk.job=="grit" and not record.ranks and not record.unlocked("grit"),"Inspect a locked tree")
+	check(desk.job=="nest" and not record.ranks and not record.unlocked("nest"),"Inspect a locked tree")
 	key(KEY_DOWN)
 	key(KEY_ENTER)
 	check(desk.job=="repeater" and not record.ranks,"Cannot overspend opening book")
 	for i in 8:
 		record.results[Book.IDS[i]]={}
+		record.challenges[Book.IDS[i]]=true
 		for mode in 3:record.results[Book.IDS[i]][Book.MODES[mode]]=Vector2i(3,15)
 	var initial:=record.balance()
 	for job in desk.index:

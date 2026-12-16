@@ -6,7 +6,7 @@
 2. Right-click **Dustline.app**, choose **Open**, then **Open** again if offered. This test build is signed locally, without an Apple developer certificate or notarization. If macOS blocks it, send the exact message.
 3. On the title screen choose **Benchmark / 3 min**. Keep the game in front at the same window size. After all three runs choose **Copy report** and paste it back with the Mac model and display scaling.
 
-Each preset runs the same busy minute at Low Tide Works. Loading and warm-up take extra time. **Show file** reveals `Dustline-benchmark.txt` in `~/Library/Application Support/Godot/app_userdata/Dustline/`. The test leaves your shift, settings and records alone. The app includes the four campaign stops. The full Regional Line remains a separate source trial pending the Mac check.
+Each preset runs the same busy minute at Low Tide Works. Loading and warm-up take extra time. **Show file** reveals `Dustline-benchmark.txt` in `~/Library/Application Support/Godot/app_userdata/Dustline/`. The test leaves your shift, settings and records alone. The Regional Line app includes all eight stops. The older benchmark build remains a four-stop control.
 
 [Campaign guide and review](review/progression/) · [Regional vehicles](review/inland/kit.md) · [Dispatch and depot sounds](review/inland/feel/)
 
@@ -26,10 +26,10 @@ Choose **Begin at Deadwater** for a short playable introduction. Skip at any tim
 
 1. Choose a stop with **1–8** or click its plate. **D** changes the difficulty. **Enter** starts a watch. Before each wave, read what is coming and how much each arrival can take. Zero stock ends the watch immediately.
 2. **R** opens the crew order. Start with four crews. Return with five at the Pass, take five to the Cut and six everywhere else. Swap any issued crew into an earlier stop. **A** opens the field guide with filed crew and vehicle cards. **Esc** dismisses a new set of cards and files them together.
-3. Hold a stop once to try its **C** challenge. Each difficulty records its best result. Earn two training stamps per star, one extra on Standard or two on Drought, and one for keeping at least half the starting stock. A first challenge clear pays two more. Replays pay only the improvement.
-4. **T** on the map opens crew training. Each crew has two three-step paths, costing one, two and two stamps. Own several practices and fit one at a time. The trade applies to that crew for the whole shift. In-level refits still use scrap. Refund training here or confirm a complete Regional Line reset on the map.
+3. Hold a stop once to try its **C** challenge. Each difficulty records its best result. Earn two training stamps per star, one extra on Standard or two on Drought, and one for keeping at least half the starting stock. A first challenge clear pays two more. Replays pay only the improvement. Earn two more stamps for 24 stars across all eight stops.
+4. **T** on the map opens crew training. Each crew has two three-step paths, costing one, two and two stamps. Every paid step on the selected training path applies for the whole shift. You can switch paths freely. In-level refits still use scrap. Refund training here or confirm a complete Regional Line reset on the map.
 
-See the [unlock order and new arrivals](review/progression/). All regular orders are tested without training. The Regional Line saves results, lessons, discoveries, orders and training between shifts in `user://main-06.cfg`. Leaving a regional shift ends the attempt. The first visit imports completed classic and earlier survey stops by name. Original saves and Continue remain available.
+See the [original dispatch schedule](review/progression/) and [21-crew update](review/branch/). Gun nest unlocks at Limekiln Cut and Blade crew at Ropewalk. All regular orders are tested without training. The Regional Line saves results, lessons, discoveries, orders and training between shifts in `user://main-06.cfg`. Leaving a regional shift ends the attempt. The first visit imports completed classic and earlier survey stops by name. Original saves and Continue remain available.
 
 **Classic diesel berth** unlocks after a water victory at Low Tide Works. Select the Works on the route and use the switch under its sign. Raiders take diesel there. The Spillway and Standpipe spend it to pump seawater. Your original water record, workshop and ending are safe. This return has its own best result in each difficulty. Older saves resume on water.
 

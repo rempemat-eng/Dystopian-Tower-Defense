@@ -264,6 +264,7 @@ func _draw():
 	var footer:String=notice if notice else stamps.warning
 	if not footer:
 		footer="All eight held. The infirmary has heat and the farms have their morning draw." if stamps.results.size()==8 else "Hold through wave ten to open the next stop. Stars earn training stamps."
+	if stamps.total()==24:footer="24 stars across Main 06. Your stamp balance includes the two-stamp completion bonus."
 	if challenge:footer="Challenge    /    "+CHALLENGES[stop]+"    /    2 stamps on your first clear"
 	_text(40,674,footer,18,PAPER,782)
 	_text(40,701,"1–8    CHANGE STOP          D    DIFFICULTY          ENTER    DISPATCH",15,SUB,479,heavy)

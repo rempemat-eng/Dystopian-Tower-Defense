@@ -7,6 +7,7 @@ const Quay=preload("res://src/regional/dock/rules.gd")
 const Return=preload("res://src/regional/return/duty.gd")
 const Relief=preload("res://src/regional/relief/duty.gd")
 const Boiler=preload("res://src/regional/thaw/returns.gd")
+const Extra=preload("res://src/regional/line/extra_watch.gd")
 const VISITORS:=["gang","bell","scale","condenser","block","sorter","decant","capstan","grit"]
 const HELP:={
 	"gang":"Free a tow or cut a Bowser strap for 5 scrap. One pull per truck.",
@@ -27,9 +28,13 @@ static func apply(g,loadout:Array)->bool:
 	if g.towers.size()!=1 or g.towers.front().level!=1 or loadout.size() not in [4,5,6]:return false
 	var seen:={}
 	for key in loadout:
-		if not key is String or seen.has(key) or (not g.TYPES.has(key) and key not in VISITORS):return false
+		if not key is String or seen.has(key) or (not g.TYPES.has(key) and key not in VISITORS and key not in Extra.BASE):return false
 		seen[key]=true
 	var crew=new()
+	for key in Extra.BASE:
+		crew.specs[key]=Extra.BASE[key].duplicate()
+		crew.specs[key].description=Extra.HELP[key]
+		crew.paths[key]=Extra.REFITS[key].duplicate(true)
 	for key in VISITORS:
 		# A home gang already owns an action, the associated cut scene
 		# and a goal. Keep that implementation on its own work order.
@@ -97,6 +102,7 @@ func _issue(key:String):
 			e.cap_description="Clear nearby cabs of dust or steam for 2 s."
 
 func stats(key:String,level:int,branch:int)->Dictionary:
+	if key in Extra.BASE:return Extra.terms(key,level,branch)
 	if key in Relief.TERMS:return Relief.Extra.stats(key,level,branch)
 	return _cards[key].tower_stats(key,level,branch)
 
@@ -113,6 +119,8 @@ static func _partner(g,t:Dictionary,e:Dictionary)->Dictionary:
 	return best
 
 func can_target(g,t:Dictionary,e:Dictionary)->bool:
+	if t.type=="blade":return e.get("height",0.)<=.35 and not e.get("afloat",false)
+	if t.type=="nest":return true
 	if e.has("tank"):return false
 	match t.type:
 		"gang":return not e.has("strap") and (e.type=="hauler" or g._has_cable(e))
@@ -136,6 +144,7 @@ func clear_sight(t:Dictionary,e:Dictionary)->bool:
 func priority(t:Dictionary,e:Dictionary)->int:
 	match t.type:
 		"gang":return int(giving_tow(e))
+		"blade":return 2 if e.armor>0 else int(e.type in ["chain","boss","hauler","press","boiler","shop"])
 		"bell":return int(t.branch==1 and e.jammed)
 		"scale":return int(e.type=="hauler")
 		"sorter":return int(e.type in ["carrier","dray","press"] or e.get("cover",0.)>0.)

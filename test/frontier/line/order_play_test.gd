@@ -1,11 +1,11 @@
 extends SceneTree
-## The same nine visiting jobs travel west twice. Use the linked controller,
+## The same eleven visiting jobs travel west twice. Use the linked controller,
 ## its real Ledger buttons and the picking transform. Only prior clearances
 ## and test funds are supplied. No saves or live profiles are opened.
 const Linked=preload("res://src/regional/line/linked.gd")
 const Book=preload("res://src/regional/line/book.gd")
 const Issue=preload("res://src/regional/line/commission.gd")
-const Visitors=preload("res://src/regional/line/portable.gd").VISITORS
+const Visitors=preload("res://src/regional/line/portable.gd").VISITORS+["blade","nest"]
 const Map=preload("res://src/map.gd")
 var scene:Linked
 var book:=Book.new(false)
@@ -123,10 +123,11 @@ func run_site():
 	scene.stop=site
 	scene.profile.set_lesson_complete(site)
 	var capacity:=book.capacity(site)
-	for row in 2:
+	for row in ceili(float(Visitors.size())/capacity):
 		var list:Array=Visitors.slice(row*capacity,(row+1)*capacity)
 		var order:=list.duplicate()
 		for job in Book.DEFAULTS[site]:
+			if job in order:continue
 			if order.size()==capacity:break
 			order.append(job)
 		expect(book.assign(site,order),"Sign a full order")

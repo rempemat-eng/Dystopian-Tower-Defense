@@ -25,7 +25,7 @@ func _draw():
 		var t:float=fx.age/fx.duration
 		match fx.kind:
 			"shot":
-				if fx.type in Game.TYPES:_shot(fx,p,t)
+				if fx.type in Game.TYPES or fx.type in ["blade","nest"]:_shot(fx,p,t)
 			"impact":_shock(p,t,fx.radius,_pressure(p))
 			"kill":_blast(p,t,_impact_lift(fx),Chips.seed_for(fx.x,fx.z))
 			"salvage":_pickup(fx,p,t)

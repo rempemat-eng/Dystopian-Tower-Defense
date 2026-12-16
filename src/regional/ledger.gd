@@ -11,7 +11,7 @@ const KEYS:={"speed":KEY_X,"sound":KEY_M,"help":KEY_H,"pause":KEY_P,
 const SIGNS:={"ROAD BOSS":"CHIEF","LAST DRAW":"DRAW","SKIN CART":"SKIN","ICE RUNNER":"ICE RUN.","PONTOON VAN":"RAFT","TOLL":"DREDGE","CHAIN TRACTOR":"CHAIN","LOCK DREDGER":"DREDGE","COVERED DRAY":"DRAY",
 	"BREAKDOWN VAN":"REPAIR","FELT PRESS":"PRESS","PINCH CAB":"PINCH","FELT CARRIER":"FELT",
 	"SERVICE VAN":"SERVICE","TRAVELLING BOILER":"BOILER","SLING CARRIER":"SLING","FLOATING WORKSHOP":"SHOP"}
-const TRADES:={"decant":"Bleed","grit":"Grit","capstan":"Moor","gang":"Cut","bell":"Relay","sorter":"Peel","block":"Brake","condenser":"Cool","scale":"Weigh"}
+const TRADES:={"blade":"Cut","nest":"Split","decant":"Bleed","grit":"Grit","capstan":"Moor","gang":"Cut","bell":"Relay","sorter":"Peel","block":"Brake","condenser":"Cool","scale":"Weigh"}
 
 func _unit()->String:return driver.unit() if driver else super._unit()
 
@@ -78,9 +78,20 @@ func glyph(kind:String,p:Vector2,span:float,alpha:=1.):
 	var dark:=Color(WELL,alpha)
 	draw_set_transform_matrix(_zone*Transform2D(0,Vector2.ONE*span/32.,0,p.round()))
 	match kind:
-		"gang","sorter","block","bell","scale","condenser","decant","grit","capstan":
+		"gang","sorter","block","bell","scale","condenser","decant","grit","capstan","blade","nest":
 			box(-14,10,28,2,ink)
 			match kind:
+				"blade":
+					for i in 10:
+						var ray:=Vector2.RIGHT.rotated(i*TAU/10.)
+						draw_line(ray*8.,ray*12.,ink,3.,true)
+					draw_circle(Vector2.ZERO,9,trim,true,-1,true)
+					draw_circle(Vector2.ZERO,3,dark,true,-1,true)
+				"nest":
+					for j in [-9,0,9]:
+						draw_circle(Vector2(j,-4),4.2,trim,true,-1,true)
+						box(j-3,1,6,6,ink)
+					box(-14,8,28,3,trim)
 				"decant":
 					box(-9,-9,3,19,ink)
 					box(6,-9,3,19,ink)

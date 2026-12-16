@@ -226,12 +226,12 @@ func _index():
 		var hot:=hover==code
 		var chosen:=key==job
 		var allowed:bool=records.unlocked(key)
-		var row:=Rect2(23,130+i*26,233,25)
+		var row:=Rect2(23,130+i*24,233,23)
 		controls[code]=row
 		var y:=row.position.y
 		if chosen or hot:
 			slab(row,(GOLD if chosen else INFO).darkened(.1 if code==press else .0),2)
-		else:box(32,y+25,212,1,Color("2c4143"))
+		else:box(32,y+23,212,1,Color("2c4143"))
 		var tint:=INK if chosen else PAPER if allowed else MUTE
 		_line(34,y+18,"%02d"%(i+1),15,INK if chosen else BRASS if allowed else EDGE,29)
 		_line(68,y+18,Trade.NAMES[key],18,tint,134,font)

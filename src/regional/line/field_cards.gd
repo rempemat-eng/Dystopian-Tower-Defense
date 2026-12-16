@@ -53,7 +53,9 @@ const CARDS:={
 	"t:sorter":["Rag picker","Mill hands strip loose felt from a carrier, a covered dray or a layer on the press.","A carrier about to cover the following cab.","Take the wrap before the blinds. A bare Buggy or Bowser can be exposed to harder hits."],
 	"t:decant":["Stand scale","The weigh crew drains spare skins, cutting a Skin cart’s draw to 1 water.","Skin carts before they reach a queue.","The scales can also seal one Bowser tank. Leave tractors to the Line gang."],
 	"t:capstan":["Mooring post","Harbour hands pull down a Pontoon van’s side floats and brake the cab.","Vans on the ferry lift or crossing a flooded bank.","Keep the cradle in reach. The crew can also brake Runners and Tenders."],
-	"t:grit":["Gritter","The winter road crew strips skis from Ice runners, ending their spray and steam sprints.","Ice runners speeding through steam.","It also brakes Runners and Buggies. Keep another post for the boiler."]}
+	"t:grit":["Gritter","The winter road crew strips skis from Ice runners, ending their spray and steam sprints.","Ice runners speeding through steam.","It also brakes Runners and Buggies. Keep another post for the boiler."],
+	"t:blade":["Blade crew","A Ropewalk fitter salvaged a quarry saw. The boom winds up before dropping on one truck.","Plated trucks and slow road trains.","Cut three plates or deal a heavy hit. Use Road comb to hold a truck in reach. Gliders fly clear."],
+	"t:nest":["Gun nest","Three hands guard the quarry grades from a sandbagged scaffold. Each follows a different vehicle.","Runners and Buggies arriving together.","Cover the merge. Shots bounce off plate. Only Full gallery can reach Gliders."]}
 
 # Share the training camera and the depot kits. Seven slots cover the
 # open page and the index, even after browsing the entire archive.

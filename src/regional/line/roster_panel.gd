@@ -23,7 +23,7 @@ const ROLES:={
 	"scale":"Open slings before landing.",
 	"capstan":"Pull floats off a Pontoon van.",
 	"condenser":"Expose a target in steam.",
-	"grit":"Pull skis off Ice runners."}
+	"grit":"Pull skis off Ice runners.","blade":"Cut plate at the verge.","nest":"Track separate light cabs."}
 var records:Book
 var index:=-1
 var order:=[]
@@ -102,8 +102,9 @@ func _hit_order(p:Vector2)->String:
 
 func _vertical(direction:int):
 	# The final cell is Restore. Stay in the same crew column on wrap.
-	candidate=posmod(candidate+4*direction,20)
-	if candidate==jobs.size():candidate=posmod(candidate+4*direction,20)
+	var cells:=ceili(jobs.size()/4.)*4
+	candidate=posmod(candidate+4*direction,cells)
+	while candidate>=jobs.size():candidate=posmod(candidate+4*direction,cells)
 
 func _input(event):
 	if not visible:return
@@ -173,7 +174,7 @@ func _order_slot(i:int):
 	_line(p.x+49,p.y+53,fitted if fitted else "Standard issue",15,GOLD if fitted else SUB,int(r.size.x-55),book)
 
 func _cell(j:int):
-	var r:=Rect2(LEFT+(j%4)*306,222+floori(j/4.)*70,298,62)
+	var r:=Rect2(LEFT+(j%4)*306,219+floori(j/4.)*60,298,56)
 	var p:=r.position
 	if j==jobs.size():
 		_face("defaults",r,INK)
@@ -184,7 +185,7 @@ func _cell(j:int):
 	var unlocked:=records.unlocked(job)
 	var focus:=job==hover_id or (not hover_id in jobs and j==candidate)
 	_face(job,r,MARGIN if place>=0 else BASE if unlocked else Color("182528"))
-	if focus:box(p.x+1,p.y+5,3,50,GOLD if unlocked else BRASS)
+	if focus:box(p.x+1,p.y+3,3,50,GOLD if unlocked else BRASS)
 	_mark(job,p+Vector2(27,30),34,1. if unlocked else .42)
 	_line(p.x+52,p.y+25,Trade.NAMES[job].to_upper(),18,PAPER if unlocked else SUB,158)
 	_line(p.x+52,p.y+46,ROLES[job],15,SUB if unlocked else Color("a4b4af"),236,book)
@@ -208,7 +209,7 @@ func _draw():
 	stationery(self,Vector2(54,34),20)
 	_line(94,46,"CREW ORDER",33,PAPER,244)
 	_line(336,44,"MAIN 06     /     %02d    %s"%[index+1,Book.NAMES[index].to_upper()],22,ICE,620)
-	_line(1040,43,"%02d / 19   CREWS ISSUED"%records.unlocked_jobs().size(),19,BRASS,207)
+	_line(1040,43,"%02d / %02d   CREWS ISSUED"%[records.unlocked_jobs().size(),jobs.size()],19,BRASS,207)
 	_line(LEFT,92,"1–%d    SELECT A SLOT"%order.size(),16,ICE,295)
 	_line(340,92,"Choose a crew below. Two assigned crews swap places.",17,SUB,888,book)
 	for i in order.size():_order_slot(i)

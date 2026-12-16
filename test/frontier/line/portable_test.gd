@@ -28,7 +28,7 @@ func manifest():
 		for first in [0,5,10,15]:
 			var g:=route(i)
 			Freight.apply(g)
-			var keys:=Trade.KEYS.slice(first,first+5)
+			var keys:=Trade.KEYS.slice(first,first+6 if first==15 else first+5)
 			var hand:=keys.duplicate()
 			var old=g.rules
 			check(Crew.apply(g,hand),"Issue a team on "+g.map.id)

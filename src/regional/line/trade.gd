@@ -2,13 +2,13 @@ extends RefCounted
 ## Regional Line training book. A stamp opens a choice of practices.
 ## Train two paths independently. All paid tiers of one path travel together.
 const KEYS:=["repeater","comb","mortar","winch","sight","pitch","flak","rack","watch","standpipe",
-	"gang","bell","scale","condenser","block","sorter","decant","capstan","grit"]
+	"gang","bell","scale","condenser","block","sorter","decant","capstan","grit","blade","nest"]
 const NAMES:={
 	"repeater":"Ratchet","comb":"Road comb","mortar":"Stovepipe","winch":"Tow hook",
 	"sight":"Long sight","pitch":"Pitch pot","flak":"Cloudburst","rack":"Bottle rack",
 	"watch":"Night watch","standpipe":"Standpipe","gang":"Line gang","bell":"Shift bell",
 	"scale":"Checkweigher","condenser":"Condenser","block":"Stop block","sorter":"Rag picker",
-	"decant":"Stand scale","capstan":"Mooring post","grit":"Gritter"}
+	"decant":"Stand scale","capstan":"Mooring post","grit":"Gritter","blade":"Blade crew","nest":"Gun nest"}
 const COSTS:=[1,2,2,1,2,2]
 const JOBS:={
 	"repeater":[
@@ -143,7 +143,21 @@ const JOBS:={
 		["Steam shed","Clear spray on the cab for 2 s longer. Halve brake time."],
 		["Fine sand","Cycle 25% faster. Brake for 0.5 s less."],
 		["Long chute","Gain 0.9 m of reach. Clear spray for 1 s less."],
-		["Spray watch","Cycle +35% at full road speed, −20% on slower cabs."]]}
+		["Spray watch","Cycle +35% at full road speed, −20% on slower cabs."]],
+	"blade":[
+		["Short jib","Cycle 9% faster. Give up 0.19 m of reach."],
+		["Stone wheel","Deal 12% more damage. Cycle 10% slower."],
+		["Truck stand","Hit heavy trucks 12% harder, other vehicles 10% less."],
+		["Long shoe","Gain 0.26 m of reach. Hit 9% less hard."],
+		["Return spring","Cycle 9% faster. Give up 0.1 m of reach."],
+		["Stop line","Deal 14% more in a jam, 10% less outside one."]],
+	"nest":[
+		["Short turns","Cycle 10% faster. Give up 0.35 m of reach."],
+		["Deep boxes","Gain 0.16 m of reach. Cycle 5% slower."],
+		["Rider watch","Hit Runners 18% harder, other vehicles 9% less."],
+		["High seats","Gain 0.45 m of reach. Cycle 10% slower."],
+		["Long belts","Hit 15% harder. Cycle 12% slower."],
+		["Clear lane","Hit moving traffic 12% harder, jammed vehicles 14% less."]]}
 
 # Fixed factors multiply rates, lengths in metres and hold times in seconds
 # are offsets, and brake is the fraction of road speed left. Each row is an
@@ -188,7 +202,11 @@ const SETS:={
 	"capstan":[{"hold":.6,"cycle":.8},{"brake":.08,"reach":-.75},{"duration":"clear"},
 		{"cycle":1.3,"hold":-.45},{"reach":.9,"brake":.4},{"cadence":"shield","yes":1.4,"no":.8}],
 	"grit":[{"hold":.6,"rinse":-.5},{"brake":.25,"reach":-.7},{"short":true,"rinse":2.},
-		{"cycle":1.25,"hold":-.5},{"reach":.9,"rinse":-1.},{"cadence":"full","yes":1.35,"no":.8}]}
+		{"cycle":1.25,"hold":-.5},{"reach":.9,"rinse":-1.},{"cadence":"full","yes":1.35,"no":.8}],
+	"blade":[{"cycle":1.09,"reach":-.19},{"hit":1.12,"cycle":.9},{"victim":"heavy","yes":1.12,"no":.9},
+		{"reach":.26,"hit":.91},{"cycle":1.09,"reach":-.10},{"victim":"jam","yes":1.14,"no":.90}],
+	"nest":[{"cycle":1.1,"reach":-.35},{"reach":.16,"cycle":.95},{"victim":"bike","yes":1.18,"no":.91},
+		{"reach":.45,"cycle":.9},{"hit":1.15,"cycle":.88},{"victim":"clear","yes":1.12,"no":.86}]}
 
 # Accumulate flat offsets, multiply independent rate or hit factors.
 # Boolean switches and absolute settings are unique within a path.

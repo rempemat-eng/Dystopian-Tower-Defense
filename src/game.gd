@@ -200,6 +200,7 @@ func site_reason(pos:Vector2,key:String,installed:=false)->String:
 	for post in towers:
 		if at.distance_to(Vector2(post.x,post.z))<TOWER_SPACING-.000001:
 			return "Pad occupied" if map.equipment.has("piled") else "Too close to another crew"
+	if key=="blade" and not installed and comb_site(at,tower_stats(key,1).range).is_empty():return "Needs a low road in reach"
 	if key=="comb" and comb_site(at).is_empty():return "Needs a clear road verge"
 	if key=="standpipe" and not installed and map.equipment.has("pressure"):
 		if map.feed_at(at)==Vector2.INF:return "Too far from a pump or main"
@@ -335,6 +336,8 @@ func start_wave() -> bool:
 		tower.focus = 0
 		tower.idle = 0.
 		tower.erase("plot")
+		if tower.type=="nest":tower.erase("chairs")
+		if tower.type=="blade":tower.drop=0.
 		Crews.prepare(self,tower)
 	return true
 
@@ -1004,7 +1007,7 @@ func _stow():
 		enemies.erase(coupling)
 
 func _shoot(t:Dictionary)->void:
-	if not coupling or (t.cooldown>TICK and t.type not in ["rack","sight"]):
+	if not coupling or (t.cooldown>TICK and t.type not in ["rack","sight","nest","blade"]):
 		super._shoot(t)
 		return
 	_expose()

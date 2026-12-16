@@ -23,7 +23,7 @@ func crew(host:Node,job:String,level:int,branch:int,occupied:=true)->Node3D:
 		post.bed.contact.hide()
 		post.bed.finish(2,0.,0.)
 	post.rotation.y=Stock.SETTING
-	if occupied:preload("res://src/shift_hands.gd").attend(post,job,level,branch)
+	if occupied and job not in ["blade","nest"]:preload("res://src/shift_hands.gd").attend(post,job,level,branch)
 	host.add_child(post)
 	return post
 
