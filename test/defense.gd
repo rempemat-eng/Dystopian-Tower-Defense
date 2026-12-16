@@ -88,6 +88,11 @@ func prepare():
 	if active:
 		for w in g.wrecks.duplicate(): g.collect(w.id)
 	buy()
+	# The archived four-stop tapes predate automatic targeting. Replay
+	# their original orders. Regional Line dispatches use the live policy.
+	if not g.postings:
+		for t in g.towers:
+			if t.priority=="smart":g.set_priority(t.id,"first")
 	if active:
 		for t in g.towers:
 			if t.type=="winch" and not t.reel: g.toggle_reel(t.id)
