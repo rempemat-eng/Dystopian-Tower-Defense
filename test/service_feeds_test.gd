@@ -10,8 +10,10 @@ var failed:=0
 
 class Survey extends "res://src/fieldworks.gd":
 	var spans:=[]
+	var conduit:=[]
 	var terminals:=PackedVector3Array()
 	func pipe(a:Vector3,b:Vector3,r:float,c:Color,sides:=8,end_radius:=-1.0):
+		if is_equal_approx(r,.026) and b.y>a.y+1.:conduit.append([a,b])
 		if c==PATINA and is_equal_approx(r,.048):terminals.append(a+Y*.13)
 		if c==BRASS and is_equal_approx(r,.028):terminals.append(a.lerp(b,.5))
 		super.pipe(a,b,r,c,sides,end_radius)
@@ -72,8 +74,10 @@ func _initialize():
 	q.b=meter
 	for item in q.map.SCENERY:q.origins[item[0]]=q._at(item[1])
 	q._switch_house(q.origins.head)
-	endpoints("Switch house",meter,1)
-	clear_above("Tin roof",meter,0,3.)
+	endpoints("Switch house",meter,0)
+	var foot:=Vector3(2.804,0,1.254)
+	var face:Vector3=q.origins.head+foot
+	check(meter.conduit.any(func(w):return w[0].is_equal_approx(face) and w[1].is_equal_approx(face+Vector3.UP*1.071)),"Switch house conduit stays on the front wall below the eaves")
 	meter=Survey.new()
 	q.b=meter
 	q._water_and_power()

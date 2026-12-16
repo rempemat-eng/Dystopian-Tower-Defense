@@ -55,6 +55,9 @@ static func dress(root:Node3D,job:String,stop:="",union:=false):
 	var stamped:={}
 	for node:MeshInstance3D in root.find_children("*","MeshInstance3D",true,false):
 		var mat:=node.material_override
+		# Preserve the per-viewport bake on stock already painted by Rigs.
+		# Those parts carry joint AO, zoom fill and the installation mask.
+		if mat is ShaderMaterial and mat.shader==SITE:continue
 		if mat is ShaderMaterial and mat.shader==ENAMEL and not mat.get_shader_parameter("fabricated"):
 			mat.set_shader_parameter("depot_staff",union)
 			if mat not in stamped and not union and job!="chief":
@@ -63,7 +66,7 @@ static func dress(root:Node3D,job:String,stop:="",union:=false):
 			continue
 		if mat is StandardMaterial3D:
 			if not mat.vertex_color_use_as_albedo or mat.transparency or mat.shading_mode==BaseMaterial3D.SHADING_MODE_UNSHADED:continue
-		elif not mat is ShaderMaterial or mat.shader not in [SITE,ENAMEL]:continue
+		elif not mat is ShaderMaterial or mat.shader!=ENAMEL:continue
 		var canvas:=node.name in ["Canvas","Patchwork","Wrap"] or node.name.begins_with("Felt")
 		var code:=district+("Cloth" if canvas else "Plate")
 		if code not in finishes:

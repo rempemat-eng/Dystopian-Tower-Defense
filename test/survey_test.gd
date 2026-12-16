@@ -36,6 +36,11 @@ func run():
 	var rigs:=Rigs.new()
 	root.add_child(rigs)
 	rigs.sync(game,0.)
+	var panel=preload("res://src/quarry_mesh.gd").new()
+	panel.block(Vector3.ZERO,Vector3.ONE,.02,Color.TAN)
+	var sample:=Node3D.new()
+	sample.add_child(panel.finish("Patch"))
+	preload("res://src/district_finish.gd").dress(sample,"nest","",true)
 	var posed:=tower.duplicate(true)
 	var area:=Vector2(tower.x,tower.z)
 	for zoom in [1.,1.375,1.75,3.]:
@@ -54,7 +59,9 @@ func run():
 			var site:=rigs.finish.site
 			var paint:ShaderMaterial=rigs.instances[-tower.id].head.material_override
 			check(site.get_shader_parameter("site") and site.get_shader_parameter("detail")==tier,"Site quality")
-			check(paint.get_shader_parameter("low")==(tier==0) and paint.get_shader_parameter("surface")==site.get_shader_parameter("stock"),"One stock texture, live preset switch")
+			check(paint.get_shader_parameter("detail")==tier and paint.get_shader_parameter("stock")==site.get_shader_parameter("stock"),"One stock texture, live preset switch")
+			var plate=sample.get_child(0).material_override
+			check(plate and plate.get_shader_parameter("low")==(tier==0) and plate.get_shader_parameter("surface")==site.get_shader_parameter("stock"),"Fabricated panel follows preset")
 	check(tower==posed,"Art changes leave the defence untouched")
 	for key in Game.TYPES:
 		var rig:=rigs.spawn(key+"1")
@@ -62,6 +69,7 @@ func run():
 		check(rig.get_node("Head").position.is_equal_approx(joint.at),key+" uses its baked head joint")
 		check(Fx._muzzle(key,1).is_equal_approx(Fx.Depots.origin(key,1,-1,0.)*Fx.Map.tower_scale()),key+" uses its surveyed rig scale")
 		rig.free()
+	sample.free()
 	rigs.queue_free()
 	await process_frame
 	print("Survey: %d checks, %d failed"%[checks,failed])
