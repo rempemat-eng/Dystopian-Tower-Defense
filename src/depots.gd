@@ -4,6 +4,7 @@ extends RefCounted
 ## visibility lives in vertex alpha. Materials stay local to each viewport.
 const LIBRARY:=preload("res://art/crew_shift.res")
 const Props:=preload("res://src/props.gd")
+const LIFT:=.314
 var catalog:Dictionary=LIBRARY.get_meta("assemblies")
 var _surface:=StandardMaterial3D.new()
 
@@ -25,7 +26,7 @@ static func height(type:String,level:int,branch:int)->float:
 		for variant in 5:
 			var top:=0.
 			for part:Dictionary in assemblies[type+str(variant)].values():
-				top=maxf(top,part.full.get_aabb().end.y+part.at.y)
+				top=maxf(top,part.full.get_aabb().end.y+part.at.y+(LIFT if type=="repeater" and part==assemblies[type+str(variant)].Head else 0.))
 			heights.append(top)
 		_roofs[type]=heights
 	return _roofs[type][0 if level<=1 else level-1+2*maxi(0,branch)]
@@ -43,7 +44,11 @@ func spawn(key:String,container:Node,branch:int) -> Node3D:
 	model.name=key
 	container.add_child(model)
 	# Place independent joints at the actual deck pivots, not the origin.
-	var head:=_mount(model,"Head",plan.Head)
+	var swivel:Dictionary=plan.Head
+	if type=="repeater":
+		swivel=swivel.duplicate()
+		swivel.at+=Vector3.UP*LIFT
+	var head:=_mount(model,"Head",swivel)
 	_mount(model,"Plinth",plan.Plinth)
 	if plan.has("Fittings"):_mount(model,"Fittings",plan.Fittings)
 	if plan.has("Drum"):
@@ -185,4 +190,5 @@ static func origin(type:String,level:int,branch:int,angle:float)->Vector3:
 		"winch":
 			return Vector3(1.09 if variant==2 else 1.29,3.555 if variant==2 else (1.904 if variant==4 else 2.225),0.).rotated(Vector3.UP,SETTING)*float(joint.size)
 	var seat:Vector3=joint.at if type=="comb" else joint.at.rotated(Vector3.UP,SETTING)
+	if type=="repeater":seat.y+=LIFT
 	return seat+end.rotated(Vector3.UP,-angle)*float(joint.size)

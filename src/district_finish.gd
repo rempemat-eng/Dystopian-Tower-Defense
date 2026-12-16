@@ -5,11 +5,11 @@ const ENAMEL=preload("res://src/trial_enamel.gdshader")
 const SITE=preload("res://src/traffic_paint.gdshader")
 const TOOTH=preload("res://art/surface.png")
 const ATLAS={
-	"deadwater":["b56541","50948a","ddb779",.28],
-	"limekiln":["ce9353","75938c","ede7d6",.51],
-	"salt":["aa5b3c","658d9a","f1e6dc",.4],
+	"deadwater":["b56541","50948a","ead294",.46],
+	"limekiln":["ce9353","75938c","f6efdb",.71],
+	"salt":["aa5b3c","658d9a","eef4e8",.58],
 	"coast":["d66639","37756f","acc5bd",.25],
-	"canal":["916334","544b40","caa56a",.22],
+	"canal":["916334","544b40","caa56a",.32],
 	"mill":["aa4337","465878","975a41",.22],
 	"dock":["c45835","355976","cfd9c9",.31],
 	"thaw":["d6502a","df9c30","e9f5f7",.62]}
@@ -49,7 +49,7 @@ static func _weather(m:ShaderMaterial,stop:String):
 
 static func dress(root:Node3D,job:String,stop:="",union:=false):
 	if stop=="":stop=region(job)
-	var district:="works" if union else "staff" if job=="chief" else stop
+	var district:="works_"+job if union else "staff" if job=="chief" else stop
 	if root.get_meta("finish_district","")==district:return
 	root.set_meta("finish_district",district)
 	var stamped:={}
@@ -60,6 +60,7 @@ static func dress(root:Node3D,job:String,stop:="",union:=false):
 		if mat is ShaderMaterial and mat.shader==SITE:continue
 		if mat is ShaderMaterial and mat.shader==ENAMEL and not mat.get_shader_parameter("fabricated"):
 			mat.set_shader_parameter("depot_staff",union)
+			if union:preload("res://src/union_mark.gd").issue(mat,job)
 			if mat not in stamped and not union and job!="chief":
 				_weather(mat,stop)
 				stamped[mat]=true
@@ -77,6 +78,7 @@ static func dress(root:Node3D,job:String,stop:="",union:=false):
 			steel.set_shader_parameter("low",simple)
 			steel.set_shader_parameter("depot_staff",union)
 			steel.set_shader_parameter("textile",canvas)
+			if union:preload("res://src/union_mark.gd").issue(steel,job)
 			_weather(steel,district)
 			finishes[code]=steel
 		node.material_override=finishes[code]

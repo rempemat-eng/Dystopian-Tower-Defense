@@ -14,6 +14,7 @@ var postings
 const Practice=preload("res://src/practice.gd")
 var _issued:=false
 var _practices:={}
+var _training_tips:={}
 var _issued_cards:={}
 var fitting := 0
 var loadout: Array = TYPES.keys()
@@ -44,9 +45,10 @@ var _interrupt_spent := false
 func tower_types() -> Array:
 	return loadout if postings or rules.tower_specs.is_empty() else loadout + rules.tower_specs.keys()
 
-func train_crews(terms:Dictionary,notes:Dictionary={})->bool:
+func train_crews(terms:Dictionary,notes:Dictionary={},tips:Dictionary={})->bool:
 	if _issued or towers.size()!=1 or towers[0].level!=1:return false
 	_issued=true
+	_training_tips=tips.duplicate()
 	for key in terms:
 		var m:Dictionary=terms[key]
 		var spec:=tower_spec(key).duplicate()
@@ -77,6 +79,7 @@ func tower_stats(type: String, level: int, branch := 0) -> Dictionary:
 	var s:=_stock_stats(type,level,branch)
 	if s.is_empty():return s
 	if _practices.has(type):s=Practice.panel(s,type,_practices[type])
+	if _training_tips.has(type):s.training=int(_training_tips[type])%3+1
 	if type in ["blade","nest"]:
 		s.summary=("%d × %d   /   %s m"%[s.hands,s.damage,String.num(s.range,2)]) if type=="nest" else "%d hit   /   %s m"%[s.damage,String.num(s.range,2)]
 	elif postings and not TYPES.has(type):

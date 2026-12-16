@@ -2,6 +2,8 @@ render_mode cull_disabled, specular_schlick_ggx;
 
 // Retain detail along the short axis of oblique roofs, banks and pipework.
 // Keep the full mip chain and neutral bias on moving paint to avoid shimmer.
+uniform vec3 trade_paint;
+uniform bool topcoat = false;
 uniform sampler2D stock : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform vec3 sample_paint;
 uniform vec3 stripe;
@@ -181,7 +183,15 @@ void fragment() {
 		float edge = 1.-smoothstep(.025,.36,abs(dot(NORMAL,VIEW)));
 		float up = dot(NORMAL,VIEW_MATRIX[1].xyz);
 		float bounce = (1.-smoothstep(-.75,.20,up))*(.38+.62*sky);
-		paint = mix(paint,stripe,mark*.028);
+		// New workshop enamel goes on old painted faces. Preserve timber,
+		// cable, stencilled lettering and the baked occlusion underneath.
+		float painted=smoothstep(.012,.091,max(paint.r,max(paint.g,paint.b))-min(paint.r,min(paint.g,paint.b)));
+		float coloured=step(paint.r*.94,paint.b)+step(paint.r,paint.g);
+		float cover=max(mark,painted*min(1.,coloured));
+		vec3 fresh=trade_paint*(.82+.35*lightness);
+		paint=mix(paint,fresh,.91*cover*(1.-smoothstep(.49,.88,lightness)));
+		if(topcoat && local_p.x>.16 && local_p.y>.08 && local_p.y<.57 && abs(local_p.z)<.125)
+			paint=mix(paint,vec3(.92,.77,.49),.48);
 		vec3 dust = vec3(1.,.89,.79)*dot(paint,vec3(.32,.58,.10));
 		paint = mix(paint,dust,.13);
 		int stock_id = int(finish_code.x+.5);

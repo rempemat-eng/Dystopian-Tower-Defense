@@ -1,5 +1,7 @@
 shader_type spatial;
 render_mode cull_disabled,specular_schlick_ggx;
+uniform vec3 trade_paint;
+uniform bool topcoat = false;
 uniform sampler2D surface : repeat_enable,filter_linear_mipmap_anisotropic;
 // No blended proxy or screen texture. Keep baked wear on the moving mesh.
 uniform bool low = false;
@@ -74,7 +76,7 @@ void fragment(){
 		vec3 enamel=mix(shop_blue,shop_red,warm);
 		float masked=smoothstep(.15,.32,v)*(1.-smoothstep(.61,.82,v));
 		float ratio=v/max(.09,dot(enamel,vec3(.26,.64,.1)));
-		float coat_mix=mix(.13,.46,smoothstep(.018,.144,chroma));
+		float coat_mix=mix(.21,.67,smoothstep(.018,.144,chroma));
 		coat=mix(coat,enamel*clamp(ratio,.62,1.31),masked*(frozen?.70:coat_mix));
 		float high=smoothstep(.27,.91,upper);
 		float grain=grains.r*.4+patina*.34+tooth*.26;
@@ -119,9 +121,21 @@ void fragment(){
 	if(depot_staff){
 		vec3 primer=mix(vec3(.62,.57,.49),vec3(.57,.69,.65),step(coat.r,coat.b));
 		metal=mix(metal*1.075,primer,ink*.27);
+		float panel=smoothstep(.018,.15,max(coat.b,coat.g)-coat.r+.012);
+		float rise=((local-shell_center)*shell_scale).y;
+		float band=smoothstep(.04,.13,rise)*(1.-smoothstep(.23,.31,rise));
+		float intact=1.-smoothstep(.51,.73,patina);
+		float coverage=max(panel,.71*band)*ink;
+		metal=mix(metal,trade_paint*(.82+.47*v),coverage*(.55+.36*intact));
+		if(topcoat) metal=mix(metal,vec3(.98,.84,.61),ink*crown*.45);
 	}else if(deposit>0.){
 		// Chalk only sun-facing tops. Keep tyres, windows and dark hoods.
 		metal+=vec3(.128,.113,.084)*crown*ink*(.64+.55*patina);
+		// Deposits gather on shoulders, upward-facing cowlings and seams.
+		// Keep clean black officer paint untouched (deposit = 0).
+		float ledge=smoothstep(.31,.79,upper);
+		float settled=clamp(.18+.64*ledge+.49*wear+.3*soot,0.,1.);
+		metal=mix(metal,fallout,ink*deposit*settled*(.4+.42*patina));
 	}
 	ALBEDO=metal*ao;
 	ROUGHNESS=clamp(.94-wear*.23-paint*.18+grains.g*.065,.53,.98);

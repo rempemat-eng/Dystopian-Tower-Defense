@@ -85,6 +85,7 @@ func mount(model:Node3D,key:String,tower:bool):
 		material.set_shader_parameter("stock",STOCK)
 		material.set_shader_parameter("detail",detail)
 		material.set_shader_parameter("crew",tower)
+		if tower:preload("res://src/union_mark.gd").issue(material,key)
 		var colors:Array=PAINT[key]
 		material.set_shader_parameter("sample_paint",_linear(colors[0]))
 		material.set_shader_parameter("stripe",_linear(colors[1]))

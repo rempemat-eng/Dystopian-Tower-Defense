@@ -241,4 +241,4 @@ static func apply(game,active:Dictionary)->bool:
 		if job in game.tower_types() or job==game.towers[0].type:
 			chosen[job]=effects(job,choice)
 			notes[job]=JOBS[job][choice][1]
-	return game.train_crews(chosen,notes)
+	return game.train_crews(chosen,notes,active)

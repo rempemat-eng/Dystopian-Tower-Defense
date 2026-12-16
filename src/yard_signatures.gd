@@ -26,6 +26,7 @@ static func _hoop(b,hub:Vector3,r:float,width:float,c:Color):
 		if not n%5:b.pipe(hub+a*r,hub+a*r+Z*width*.78,width*.35,ZINC,7)
 
 static func mount(b,job:String,level:int,branch:int):
+	var band:=preload("res://src/union_mark.gd").tint(job)
 	var q:=level>1 and branch==0
 	var e:=level>1 and branch==1
 	var last:=level==3
@@ -35,7 +36,7 @@ static func mount(b,job:String,level:int,branch:int):
 			for i in 5:
 				var mid:=Vector3(-.464+i*.219,.13,-.55+absf(i-2)*.066)
 				var top:=mid+Vector3(0,.404+(.44 if q else .165)*sin(.4+i*.59),-.094)
-				b.beam(mid,top,.213,.085,GREEN if i!=1 else OX)
+				b.beam(mid,top,.213,.085,band if i!=1 else OX)
 				b.beam(top-X*.098,top+X*.098,.058,.052,CHALK)
 				for dx in [-.069,.069]:
 					var bolt:Vector3=top-Y*.089+X*dx
@@ -51,7 +52,7 @@ static func mount(b,job:String,level:int,branch:int):
 			for i in (2 if q else 1):
 				var foot:=Vector3(-.464+.421*i,.162,-.28)
 				var top:=foot+Y*(1.33 if i==0 else 1.12)
-				b.pipe(foot,top,.191,GREEN,18)
+				b.pipe(foot,top,.191,band,18)
 				b.pipe(top,top+Y*.123,.191,ZINC,16,.089)
 				for h in [.11,.791,.982]:
 					var ring:=foot.lerp(top,h)
@@ -79,15 +80,15 @@ static func mount(b,job:String,level:int,branch:int):
 				var drum:=Vector3(.177,1.513 if last else 1.236,-.251)
 				b.pipe(drum-X*.409,drum+X*.497,.237,OX,18)
 				for dx in [-.257,.326]:
-					var band:Vector3=drum+X*dx
-					b.pipe(band,band+X*.054,.246,ZINC,16)
-					b.beam(band,band-Y*.674,.058,.064,CAST)
+					var hoop:Vector3=drum+X*dx
+					b.pipe(hoop,hoop+X*.054,.246,ZINC,16)
+					b.beam(hoop,hoop-Y*.674,.058,.064,CAST)
 		"capstan":
 			# The dock's leaning steel sheer legs carry a single hanging block.
 			var head:=Vector3(.471 if e else .245,1.919 if e else 1.528,.252)
 			for s in [-1.,1.]:
 				var foot:=Vector3(s*.531,.167,-.266)
-				b.beam(foot,head,.117,.099,SIGNAL)
+				b.beam(foot,head,.117,.099,band)
 				b.beam(foot.lerp(head,.48),foot.lerp(head,.58),.128,.107,INK)
 				b.pipe(foot+Z*.544,head,.029,CAST)
 			var block:=head+Z*.113
@@ -109,19 +110,21 @@ static func mount(b,job:String,level:int,branch:int):
 					var ring:Vector3=head+X*i
 					b.pipe(ring,ring+X*.041,.171,ZINC,12)
 		"bell":
-			# Horn mouths sit outside the eaves. Keep the bell itself visible.
+			# Unequal steam whistles share the bell's supply manifold.
 			var foot:=Vector3(-.028,2.17,.166)
-			var tier:=foot+Y*(1.066 if e else .564)
-			b.pipe(foot-Y*.434,tier,.065,CAST)
+			var tier:=foot+Y*(.77 if e else .546)
+			b.pipe(foot-Y*.434,tier,.069,CAST)
 			for i in (4 if e and last else 2):
-				var p:=tier-Y*(i*.239)
-				var d:=Vector3(1. if i%2 else -1.,.134,.432)
-				var lip:=p+d*(.81 if i>1 else 1.014)
-				b.pipe(p,p.lerp(lip,.462),.069,CAST)
-				b.pipe(p.lerp(lip,.435),lip,.072,OX if i%2 else SIGNAL,18,.242)
-				b.pipe(lip,lip+d*.049,.243,CHALK,18)
-				b.pipe(lip+d*.049,lip+d*.053,.205,INK,18)
-				b.pipe(lip,lip+d*.081,.064,ZINC)
+				var p:=tier-Y*(.093*i)
+				var base:=p+Vector3((1 if i%2 else -1)*(.53 if i<2 else .841),.0,.09*i)
+				b.pipe(p,base,.05,CAST,12)
+				b.pipe(base-Y*.054,base+Y*.104,.085,ZINC,14)
+				b.pipe(base+Y*.061,base+Y*.116,.113,CAST,14)
+				b.pipe(base+Y*.116,base+Y*.165,.043,INK,12)
+				var lid:=base+Y*(.59-i*.072)
+				b.pipe(base+Y*.161,lid,.098,Color("a38350"),16)
+				b.pipe(lid-Y*.031,lid+Y*.021,.109,ZINC,16)
+				b.pipe(lid,lid+Y*.062,.041,CAST,10)
 			if q:
 				b.beam(tier,tier+Y*.391,.062,.074,CAST)
 				for s in [-1.,1.]:
@@ -135,15 +138,12 @@ static func mount(b,job:String,level:int,branch:int):
 			var heel:=knee+Vector3(.552,.196,0)
 			var tip:=knee+Vector3(-1.151,.591 if not e else .912,0.)
 			b.beam(knee-Y*1.31,heel.lerp(tip,.326),.132,.152,CAST)
-			b.beam(heel,tip,.102,.149,SIGNAL)
-			for i in 7:
-				var a:=heel.lerp(tip,i/7.)
-				var c:=heel.lerp(tip,(i+1)/7.)
-				b.beam(a,a.lerp(c,.52)+Y*.171,.039,.043,CAST)
-				b.beam(a.lerp(c,.52)+Y*.171,c,.039,.043,CAST)
-			b.beam(heel+Y*.172,tip+Y*.172,.056,.052,OX)
-			b.beam(heel,heel+Y*.177,.046,.041,CAST)
-			b.beam(tip,tip+Y*.177,.046,.041,CAST)
+			b.beam(heel,tip,.152,.194,Color("737a6e"))
+			for dy in [-.085,.085]:b.beam(heel+Y*dy,tip+Y*dy,.034,.233,ZINC)
+			for i in 8:
+				var station:=heel.lerp(tip,.04+.92*i/7.)
+				for d in [-1.,1.]:
+					b.pipe(station+Z*d*.081,station+Z*d*.125,.021,CAST,7)
 			b.block(heel-Y*.19,Vector3(.279,.454 if q else .305,.337),.023,GREEN)
 			for i in (2 if e else 1):
 				var lip:=tip.lerp(heel,.291*i)
@@ -151,8 +151,9 @@ static func mount(b,job:String,level:int,branch:int):
 				b.pipe(lip,jaw,.026,INK)
 				for side in [-1.,1.]:
 					var knuckle:=jaw+Vector3(side*.172,-.145,0)
-					b.beam(jaw,knuckle,.075,.061,OX)
-					b.beam(knuckle,jaw+Vector3(.066*side,-.313,0),.053,.049,ZINC)
+					b.beam(jaw,knuckle,.087,.068,CAST)
+					b.beam(knuckle,jaw+Vector3(.066*side,-.313,0),.061,.052,Color("807160"))
+					b.pipe(knuckle-Z*.056,knuckle+Z*.056,.052,ZINC,10)
 			if q:
 				var bar:=heel+Y*.499
 				b.beam(bar,bar-X*(1.469 if last else .935),.094,.091,GREEN)
@@ -192,6 +193,6 @@ static func mount(b,job:String,level:int,branch:int):
 			for i in [-.102,-.296]:
 				var brace:Vector3=back-X*.145+Z*i
 				b.beam(brace+Y*.052,brace-Y*.567,.034,.051,CAST)
-			_hoop(b,p+Z*.094,.458,.058,ZINC)
+			_hoop(b,p+Z*.094,.458,.081,band)
 			for i in 6:b.pipe(p+Z*.122,p+Z*.12+X.rotated(Z,i*TAU/6)*.47,.014,INK)
-			b.pipe(p+Z*.093,p+Z*.153,.102,SIGNAL,14)
+			b.pipe(p+Z*.093,p+Z*.153,.102,CHALK,14)

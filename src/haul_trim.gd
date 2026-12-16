@@ -1,6 +1,7 @@
 extends RefCounted
 ## Board salvage marks. Built in road metres, then attached in the donor
 ## frame so the kit follows pitch, banking, recoil and detachable loads.
+const Tailor=preload("res://src/tailor.gd")
 const B=preload("res://src/quarry_mesh.gd")
 const X=Vector3.RIGHT
 const Y=Vector3.UP
@@ -279,23 +280,20 @@ func _watch(p:Vector3,d:float,search:=false):
 	b.pipe(shoulder+Z*.095*d,shoulder-Z*.095*d,.071*d,canvas,12)
 	b.beam(p+Vector3(.081,.081,-.079)*d,shoulder+Z*.102*d,.035*d,.039*d,EDGE)
 	b.beam(p+Vector3(-.086,.064,.058)*d,shoulder-Z*.106*d,.035*d,.039*d,EDGE)
-	b.pipe(head-Y*.083*d,head-Y*.032*d,.052*d,Color("8f5634"),10,.071*d)
-	b.pipe(head+X*.07*d-Y*.036*d,head+X*.111*d-Y*.021*d,.017*d,LIP,7)
+	b.pipe(shoulder,head-Y*.034*d,.052*d,OX,10,.055*d)
+	Tailor.face(b,head,X*d*1.32,Y*d*1.32,EDGE if search else Color("823d29"),"wrap" if search else "cap",1,true)
 	b.beam(shoulder+Z*.143*d,shoulder+Z*.056*d+Y*.062*d,.098*d,.035*d,EDGE)
-	b.pipe(head-Y*.081*d,head+Y*.049*d,.072*d,Color("985837"),12,.09*d)
-	b.pipe(head-Y*.09*d,head-Y*.041*d,.096*d,OX,12)
-	b.pipe(head+Y*.03*d,head+Y*.09*d,.091*d,Color("835c39"),14,.055*d)
-	b.pipe(head+Y*.019*d,head+Y*.04*d,.091*d,OX,14)
-	b.pipe(head-Y*.025*d,head+Y*.012*d,.088*d,BLACK,14)
 	for s:float in [-1.,1.]:
-		var glass:=head+Vector3(.086,-.003,s*.035)*d
-		b.pipe(glass,glass+X*.024*d,.024*d,Color("a4b1a2"),10)
+		var pad:=shoulder+Z*.109*s*d
+		b.pipe(pad,pad+Y*.064*d,.073*d,OX if s<0 else LIP,8,.055*d)
+		b.pipe(pad+X*.043*d,pad+X*.067*d,.014*d,WHITE)
 		var elbow:=p+Vector3(.085,.132,s*.188)*d
 		var hand:=p+Vector3(.225,.226,s*.092)*d
 		if not search:hand+=Vector3(-.049,.087,0.)*d
 		b.pipe(shoulder+Z*.087*d*s,elbow,.055*d,canvas,9,.041*d)
 		b.pipe(elbow,hand,.044*d,OX,9,.031*d)
-		b.pipe(hand-X*.021*d,hand+X*.046*d,.039*d,EDGE,9)
+		b.pipe(hand-X*.021*d,hand+X*.039*d,.029*d,EDGE,9)
+		b.pipe(hand+Y*.024*d,hand+X*.029*d+Y*.031*d-Z*s*.015*d,.01*d,LIP)
 		if not search:
 			var lens:=hand-Z*.047*s*d
 			b.pipe(lens-X*.02*d,lens+X*.086*d,.047*d,BLACK,10)
@@ -397,16 +395,11 @@ func _outrider(at:Vector3,jacket:Color,scarf:Color):
 		b.pipe(rail-Y*.031,rail+Y*.021,.032,LIP)
 	b.pipe(at+Y*.224,at+Vector3(.054,.439,-.017),.086,jacket,11,.124)
 	b.pipe(at+Y*.251,at+Y*.281,.094,BLACK,12)
-	var head:=at+Vector3(.081,.479,-.027)
-	b.pipe(head-Y*.051,head+Y*.058,.074,BLACK,11)
-	b.pipe(head-Y*.047,head-Y*.017,.084,scarf,11)
-	b.pipe(head+Y*.029,head+Y*.099,.094,Color("c28549"),11,.056)
-	b.pipe(head+X*.071-Y*.019,head+X*.093,.019,EDGE,8)
-	b.pipe(head-Y*.068+X*.016,head-Y*.039,.048,OX,10,.067)
+	var head:=at+Vector3(.081,.513,-.027)
+	b.pipe(head-Y*.114,head-Y*.031,.047,scarf,10)
+	Tailor.face(b,head,X,Y,scarf,"hood" if jacket.r<.6 else "wrap",3,true)
+	b.beam(at+Vector3(.082,.28,.036),at+Vector3(-.035,.403,.102),.029,.036,EDGE)
 	for side in [-1.,1.]:
-		var eye:Vector3=head+Z*side*.036+Y*.014+X*.06
-		b.pipe(eye,eye+X*.031,.032,EDGE,10)
-		b.pipe(eye+X*.031,eye+X*.036,.022,Color("aeaf96"),10)
 		var shoulder:Vector3=at+Vector3(side*.084,.406,.024)
 		b.beam(shoulder,shoulder+Y*.048-X*side*.048,.067,.044,OX)
 	b.block(at+Vector3(-.04,.28,.073),Vector3(.097,.056,.049),.009,LIP)

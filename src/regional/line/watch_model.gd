@@ -101,7 +101,7 @@ func _saw(b,side:int):
 	var arm:=Batch.new()
 	arm.block(Vector3(-.452,.024,0),Vector3(.433,.329,.485),.049,OIL)
 	for n in 4:arm.block(Vector3(-.571+n*.079,.025,.244),Vector3(.042,.291,.017),.004,PLATE)
-	arm.beam(-X*.289,X*.72,.161,.176,SIGNAL)
+	arm.beam(-X*.289,X*.72,.161,.176,Color("61a546"))
 	arm.pipe(Y*.113,X*.531+Y*.11,.053,FERRO)
 	arm.pipe(Vector3(.059,.11,0),Vector3(-.168,.186,0),.031,OIL)
 	# Laminated counterweight behind the bearing, cover latches and drive.
@@ -217,10 +217,10 @@ func _gallery(b,side:int):
 		var phi:=TAU*i/4.+.7854
 		var p:=Vector3(cos(phi)*.742,0,sin(phi)*.742)
 		b.block(p+Y*.058,Vector3(.246,.144,.252),.017,FERRO)
-		b.beam(p,p+Y*.703,.144,.152,WOOD)
+		b.beam(p,p+Y*.703,.144,.152,BRICK)
 		var neighbour:=p.rotated(Y,PI*.5)
 		b.beam(p+Y*.152,neighbour+Y*.61,.074,.075,PINE)
-		b.beam(p+Y*.604,neighbour+Y*.604,.103,.109,WOOD)
+		b.beam(p+Y*.574,neighbour+Y*.574,.144,.122,Color("d44536"))
 	for k in 10:
 		b.block(Vector3(.156*k-.705,.662,0.),Vector3(.15,.093,1.574-.018*abs(k-4)),.012,WOOD if k%3 else PINE)
 	for i in 4:
@@ -265,9 +265,9 @@ func _gallery(b,side:int):
 	for k in [-.451,.377]:
 		b.beam(Vector3(k,.551,.526),Vector3(k,.539,.72),.045,.057,FERRO)
 	b.pipe(Vector3(-.58,.571,.693),Vector3(.485,.571,.693),.031,FERRO,12)
-	for i in 19:
+	for i in 9:
 		var spent:=Vector3(.231*cos(i*2.45),.718,.201*sin(i*2.451))
-		b.pipe(spent,spent+X.rotated(Y,i*3.21)*.047,.009,BRASS_INK,6)
+		b.pipe(spent,spent+X.rotated(Y,i*3.21)*.021,.004,BRASS_INK,6)
 	if steep:
 		for x in [-1.,1.]:
 			b.beam(Vector3(.599*x,.71,-.663),Vector3(.599*x,1.533,-.663),.051,.056,OIL)
@@ -300,7 +300,11 @@ func _gallery(b,side:int):
 		tools.append(tool)
 		var kit:=Batch.new()
 		var span:=.465 if steep else .361
+		kit.beam(Vector3(.018,.022,-.002),Vector3(.101,0.,0.),.042,.031,Color("715036"))
 		kit.block(Vector3(.184,0,0),Vector3(.214,.052,.038),.007,OIL)
+		for j in 2:
+			var front:=X*(.14+.126*j)
+			kit.block(front-Y*.025-Z*.004,Vector3(.03,.022,.034),.004,Color("77573f"))
 		kit.pipe(X*.278,X*span,.022 if steep else .015,FERRO)
 		kit.pipe(X*(span-.046),X*span,.025,PLATE)
 		kit.block(Vector3(.125,.026,0),Vector3(.092,.017,.037),.005,WOOD)
@@ -324,6 +328,7 @@ func _gallery(b,side:int):
 
 const BRASS_INK=Color("c88e42")
 func act(t:Dictionary,dt:float,now:float):
+	Hands.training(self,t)
 	if saw:
 		pivot.rotation.y=-t.angle
 		var span:float=t.get("wind_span",t.wind)

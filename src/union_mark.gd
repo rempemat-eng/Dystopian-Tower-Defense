@@ -74,8 +74,29 @@ static func foundation(b,job:String,level:int):
 	if dept==3:
 		b.block(Vector3(0,1.079,-.446),Vector3(width*2,.099,.1),.012,colour)
 		for d in [-.42,.42]:b.block(Vector3(d,1.081,-.446),Vector3(.061,.104,.104),.01,CHALK)
+	# Department paint on the structural sill, visible even from behind.
+	for s in [-1.,1.]:
+		b.beam(Vector3(-width,.078,depth*s),Vector3(width,.078,depth*s),.126,.054,colour)
+		if dept==0:
+			b.block(Vector3((width-.091)*s,.067,0),Vector3(.169,.028,depth*1.63),.007,colour)
 	b.block(centre,Vector3(.451,.246,.064),.017,colour)
 	for line:Vector3 in bars(job):
 		b.block(centre+Vector3((line.x+.5*line.z-3.5)*.029,(3.-line.y)*.029,.034),Vector3(.029*line.z,.029,.004),.001,CHALK)
 	for i in level:
 		b.block(centre+Vector3((.186-.031*i)*side,0,.034),Vector3(.021,.169,.005),.001,CHALK)
+
+# The same work order travels with both the card and the model. Narrow
+# horizontal witness marks count training, vertical cuts count yard refits.
+static func training(b,job:String,count:int):
+	var dept:int=DEPTS[job]
+	var depth:float=[.71,.558,.71,.597][dept]
+	var width:float=[.702,.67,.64,.576][dept]
+	var side:=1. if job in ["pitch","gang","watch","blade","decant","mortar","rack","bell","capstan","sorter"] else -1.
+	var base:=Vector3((width-.218)*side,.124,depth+.045)
+	for i in count:
+		b.block(base+Vector3(-.166*side,.053-i*.053,.034),Vector3(.084,.025,.005),.001,CHALK)
+
+static func issue(paint:ShaderMaterial,job:String):
+	var c:=tint(job).lerp(Color("aa9679"),.16)
+	paint.set_shader_parameter("trade_paint",Vector3(c.r,c.g,c.b))
+	paint.set_shader_parameter("topcoat",job in ["block","grit","sorter","condenser","repeater"])
