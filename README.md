@@ -2,13 +2,15 @@
 
 ### Mac test in three steps
 
-1. Download [**Dustline-1.4.6-macOS.zip**](https://github.com/rempemat-eng/Dystopian-Tower-Defense/releases/download/v1.4.6/Dustline-1.4.6-macOS.zip), double-click it in Finder and move **Dustline.app** to Applications.
+1. Download [**Dustline-1.4.7-macOS.zip**](https://github.com/rempemat-eng/Dystopian-Tower-Defense/releases/download/v1.4.7/Dustline-1.4.7-macOS.zip), double-click it in Finder and move **Dustline.app** to Applications.
 2. Right-click **Dustline.app**, choose **Open**, then **Open** again if offered. The app is signed locally, without an Apple developer certificate or notarization. If macOS blocks it, please report the message.
-3. From the title, choose **Settings → Benchmark / 3 min**. Keep the game in front at one window size. When it finishes, use **Copy report** and paste it back with the Mac model and display scaling.
+3. From the title, choose **Settings → Benchmark → Uncapped**. Keep Dustline in front at the same window size. At the end choose **Copy report**. Please include the Mac model and display scaling. For a comparison with the original run, choose **60 FPS** in the same row.
 
-The test runs a fixed 7.5-second stretch of wave ten at Play on each of eight stops, first on Low, then Medium, then High. Scene loading and twelve warm-up frames per stop add time. **Show file** reveals `Dustline-benchmark.txt` in `~/Library/Application Support/Godot/app_userdata/Dustline/`. The report includes 24 rows with average and worst frame times, 1% low FPS and render counters. It does not write to campaign saves.
+Each run samples 7.5 seconds of wave ten at Play on all eight stops, first on Low, then Medium, then High. Allow about three minutes plus loading. Uncapped requests VSync off and removes the game’s frame cap for this test only. Check that the report header shows both off. The final table gives the time of the worst frame and how much time Dustline spent updating the game.
 
-[1.4.6 playtest](review/pass/Playtest.md) · [Busy wave with sound](review/pass/Play.mp4) · [1.4.5 field review](review/pass/) · [Eight native frames](review/pass/maps/) · [1.4.3 render measurements](review/pass/Render.md)
+**Show file** reveals `Dustline-benchmark-uncapped.txt` or `Dustline-benchmark.txt` in `~/Library/Application Support/Godot/app_userdata/Dustline/`. The tests leave campaign saves alone.
+
+[1.4.7 changes and measurements](review/pass/1.4.7/) · [New sound comparison](review/pass/1.4.7/Play.mp4) · [1.4.6 playtest](review/pass/Playtest.md) · [Busy wave with sound](review/pass/Play.mp4) · [1.4.5 field review](review/pass/) · [Eight native frames](review/pass/maps/) · [1.4.3 render measurements](review/pass/Render.md)
 
 [Earlier crew cycles and Play clips](review/anim/) · [All vehicles and crews](review/roster/) · [Campaign guide and review](review/progression/) · [Regional vehicles](review/inland/kit.md) · [Dispatch and depot sounds](review/inland/feel/)
 
@@ -89,6 +91,7 @@ At six stars the **Crew van** trades all repair seals for one change of crew. Be
 | G then click a direction | Aim the Cut’s fan between waves. |
 | C then click a wreck or bank | Once per wave, lift a loose load at Salt or dry a bank for 16 seconds at the Works. |
 | J · Click scrap | Recover one unit from wave 5 · Inspect the ledger |
+| Gold upgrade ticket | With at least 250 scrap, click to compare an affordable refit. Choose a branch to spend scrap. |
 | Wheel, pinch or + / − | Start at Fit on a fresh profile. Zoom between 100% and 300%. The last zoom is remembered. Click the percentage to switch between Fit and 165% Play. |
 | K · Settings → Camera tilt | Cycle Standard 35°, Overhead 48° and Low 29°. Works during waves and pauses. The profile remembers your choice. |
 | Middle drag, two-finger scroll or arrows | Pan. Click an edge alert to jump to trouble. Home or 0 fits the map. |

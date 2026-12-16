@@ -1,0 +1,41 @@
+build,stop,preset,start,tick,wave_seconds,game_us,scene_us,local_us,fittings_us,total_visual_us
+6129584,Ropewalk,High,cold,37,26.117,338,5138,225,2,5365
+6129584,Ropewalk,High,cold,94,27.067,501,443,26529,2,26974
+6129584,Ropewalk,High,cold,117,27.450,429,505,16557,1,17063
+6129584,Ropewalk,High,cold,210,29.000,340,13978,220,0,14198
+6129584,Ropewalk,High,cold,241,29.517,1067,7800,234,1,8035
+6129584,Ropewalk,High,cold,267,29.950,328,8357,204,1,8562
+6129584,The thaw line,High,cold,47,24.783,653,1136,202,39,1377
+6129584,The thaw line,High,cold,64,25.067,564,15572,215,66,15853
+6129584,The thaw line,High,cold,199,27.317,494,5781,168,47,5996
+6129584,The thaw line,High,cold,338,29.633,597,599,16947,112,17658
+6129584,Ropewalk,High,warm,37,26.117,371,792,314,1,1107
+6129584,Ropewalk,High,warm,94,27.067,411,894,231,38,1163
+6129584,Ropewalk,High,warm,117,27.450,516,804,209,0,1013
+6129584,Ropewalk,High,warm,210,29.000,350,1315,183,1,1499
+6129584,Ropewalk,High,warm,241,29.517,541,489,183,0,672
+6129584,Ropewalk,High,warm,267,29.950,335,643,137,1,781
+6129584,The thaw line,High,warm,47,24.783,698,1307,124,39,1470
+6129584,The thaw line,High,warm,64,25.067,534,750,122,37,909
+6129584,The thaw line,High,warm,199,27.317,505,623,115,34,772
+6129584,The thaw line,High,warm,338,29.633,558,825,15993,99,16917
+6129584 + a7841fc vehicle changes,Ropewalk,High,cold,37,26.117,354,908,144,1,1053
+6129584 + a7841fc vehicle changes,Ropewalk,High,cold,94,27.067,623,482,417,1,900
+6129584 + a7841fc vehicle changes,Ropewalk,High,cold,117,27.450,372,508,229,1,738
+6129584 + a7841fc vehicle changes,Ropewalk,High,cold,210,29.000,324,1121,151,1,1273
+6129584 + a7841fc vehicle changes,Ropewalk,High,cold,241,29.517,373,788,192,1,981
+6129584 + a7841fc vehicle changes,Ropewalk,High,cold,267,29.950,339,651,139,0,790
+6129584 + a7841fc vehicle changes,The thaw line,High,cold,47,24.783,1219,2077,223,57,2357
+6129584 + a7841fc vehicle changes,The thaw line,High,cold,64,25.067,1053,1133,248,58,1439
+6129584 + a7841fc vehicle changes,The thaw line,High,cold,199,27.317,842,1007,227,55,1289
+6129584 + a7841fc vehicle changes,The thaw line,High,cold,338,29.633,1501,1926,1494,260,3680
+6129584 + a7841fc vehicle changes,Ropewalk,High,warm,37,26.117,622,1522,293,1,1816
+6129584 + a7841fc vehicle changes,Ropewalk,High,warm,94,27.067,698,678,396,1,1075
+6129584 + a7841fc vehicle changes,Ropewalk,High,warm,117,27.450,660,1091,359,1,1451
+6129584 + a7841fc vehicle changes,Ropewalk,High,warm,210,29.000,1121,1686,288,0,1974
+6129584 + a7841fc vehicle changes,Ropewalk,High,warm,241,29.517,723,993,251,1,1245
+6129584 + a7841fc vehicle changes,Ropewalk,High,warm,267,29.950,620,1190,239,1,1430
+6129584 + a7841fc vehicle changes,The thaw line,High,warm,47,24.783,684,1263,124,35,1422
+6129584 + a7841fc vehicle changes,The thaw line,High,warm,64,25.067,883,725,119,36,880
+6129584 + a7841fc vehicle changes,The thaw line,High,warm,199,27.317,496,592,111,32,735
+6129584 + a7841fc vehicle changes,The thaw line,High,warm,338,29.633,4185,2153,1049,125,3327
