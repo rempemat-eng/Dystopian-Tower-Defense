@@ -11,6 +11,7 @@ const FAN_AIMS=[-2.36,-1.15,-2.38,-2.71,-1.51,-2.44,-2.65,-1.25,-2.55,-2.36]
 var orders:PackedStringArray
 var active:bool
 var field_orders:=9
+var final_anchors:=false
 var late_hold:=.68
 var cancel_local:=true
 var aim:=true
@@ -90,7 +91,7 @@ func prepare():
 	if active:
 		for t in g.towers:
 			if t.type=="winch" and not t.reel: g.toggle_reel(t.id)
-			if t.type=="sight" or (t.type=="mortar" and t.branch==1):
+			if t.type=="sight" or (t.type=="mortar" and t.branch==1) or (final_anchors and g.wave==10 and t.type=="repeater" and t.id<=5):
 				g.set_priority(t.id,"strongest")
 	clock=0.0
 

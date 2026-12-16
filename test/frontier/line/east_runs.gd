@@ -42,7 +42,7 @@ const LOCAL:={
 const NO_RATCHET:=["sight","scale","capstan","mortar","pitch","rack"]
 var invalid:=0
 
-func hire(g,next_watch:String)->bool:
+static func hire(g,next_watch:String)->bool:
 	var targets:={}
 	for row:Array in LOCAL[g.map.id]:
 		var p:Vector2=g.map.sites[row[0]]
@@ -60,6 +60,10 @@ func hire(g,next_watch:String)->bool:
 			if not t:return false
 			if t.level<targets[row[0]]:return g.upgrade(t.id,row[1])
 	return false
+
+static func canal_queue()->Array:
+	return [["gang",1],["repeater",6],["sight",9],[1,0],[2,1],[1,0],[2,1],[3,1],[3,1],[4,0],[4,0],
+		["rack",7],[5,0],[5,0],["winch",2],[6,0],[6,0]]+Canal.EXTRA
 
 func run(site:String,mode:int,plan:int,active:bool,replace_with:=""):
 	var at:=Book.IDS.find(site)
@@ -92,10 +96,13 @@ func run(site:String,mode:int,plan:int,active:bool,replace_with:=""):
 		invalid+=1
 		return
 	Duty.apply(g)
+	if "trained" in OS.get_cmdline_user_args():
+		if not preload("res://src/regional/line/trade.gd").apply(g,{"repeater":5}):
+			invalid+=1
+			return
 	var canal:=Canal.new(1,active)
 	# Let Long sight cover the east exit after the skins open.
-	canal.queue=[["gang",1],["repeater",6],["sight",9],[1,0],[2,1],[1,0],[2,1],[3,1],[3,1],[4,0],[4,0],
-		["rack",7],[5,0],[5,0],["winch",2],[6,0],[6,0]]+Canal.EXTRA
+	canal.queue=canal_queue()
 	var initial:int=g.scrap
 	if sold and (not g.sell(g.towers.front().id) or not g.build(g.map.sites[0],first_watch)):
 		push_error("Starter sale or first replacement refused")
@@ -120,6 +127,9 @@ func run(site:String,mode:int,plan:int,active:bool,replace_with:=""):
 		var ticks:=0
 		while g.phase=="wave" and ticks<2000:
 			if active:
+				# Keep a last repair available once the final machine is
+				# on the road. Do not wait until the win freezes the depot.
+				if g.wave==10 and ticks>=240 and ticks%40==0 and g.can_repair():g.repair()
 				match site:
 					"canal":canal.act(g)
 					"mill":Mill.attend(g)
@@ -129,7 +139,7 @@ func run(site:String,mode:int,plan:int,active:bool,replace_with:=""):
 			g.events.clear()
 			ticks+=1
 		time+=ticks
-		if g.phase=="wave" or g.scrap<0 or g.scrap!=initial+g.ledger.sales+g.ledger.waves+g.ledger.tags+g.ledger.salvage+g.ledger.bounty-g.ledger.spent:
+		if g.phase=="wave" or g.scrap<0 or g.scrap!=initial+g.ledger.sales+g.ledger.waves+g.ledger.tags+g.ledger.salvage+g.ledger.bounty-g.ledger.spent-g.ledger.repairs:
 			push_error("Bad receipts or stalled convoy at "+site)
 			invalid+=1
 			return

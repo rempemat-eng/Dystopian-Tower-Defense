@@ -30,7 +30,7 @@ const SOLD:=[
 ]
 const CROSSING:=["Crosscut", "Second watch", "Rangefinder", "Quay rack"]
 const NO_PIT:=[
-	"r2 v1 v2 u2 u1 r4 v3 u3 r3 v4 u4 r5 v5 u5 f15 u6 u6 f16 u7 u7",
+	"r2 v1 v2 u2 u1 r4 v3 u3 w3 u4 u4 r5 v5 u5 r15 v6 u6 r16 v7 u7 a6 v8",
 	"v1 r2 v2 u1 u2 r1 v3 u3 r3 v4 u4 r14 v5 u5 r5 v6 u6 r11 v7 u7 r9 v8 u8",
 	"a2 v1 u1 u2 u2 f1 u3 u3 r3 v4 u4 w5 u5 u5 f4 v6 u6 r6",
 	"h6 r7 v1 u1 u2 u2 v3 u3 b9 u4 u4 r1 v5 u5 r8 v6 u6 w10 u7 u7"
@@ -50,12 +50,6 @@ func run(stop:int,mode:int,active:bool,detail:bool):
 	# issue book and adapters as the line without loading personal saves.
 	for prior in stop:book.results[Book.IDS[prior]]={"Standard":Vector2i(1,1)}
 	var parts=OS.get_cmdline_user_args()
-	if "flat" in parts and stop==0:
-		book.results.deadwater={"Standard":Vector2i(1,1)}
-		book.results.limekiln={"Standard":Vector2i(1,1)}
-		if not book.assign(0,["repeater","comb","winch","pitch","sight"]):
-			check(false,"Return roster")
-			return
 	var keys:=book.loadout(stop)
 	Dry.apply(g)
 	Local.apply(g)
@@ -63,11 +57,13 @@ func run(stop:int,mode:int,active:bool,detail:bool):
 		check(false,"Crew issue failed at "+g.map.title)
 		return
 	Duty.apply(g)
+	if "trained" in parts:check(preload("res://src/regional/line/trade.gd").apply(g,{"repeater":5}),"Use all three tiers")
 	var docket=ORDERS[stop]
 	if "sold" in parts:docket=SOLD[stop]
 	elif "flat" in parts:docket=NO_PIT[stop]
 	var watch:=Driver.new(docket,active)
 	watch.g=g
+	watch.final_anchors="flat" in parts and stop==0
 	if "flat" in parts and stop!=2:watch.field_orders=6
 	watch.signed_out=true
 	for order in watch.orders:

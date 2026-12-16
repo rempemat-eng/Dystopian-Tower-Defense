@@ -34,6 +34,7 @@ func _initialize():
 			var train:=""
 			for j in 10:
 				var row:Dictionary=game.waves[j]
+				expect(row.get("bounty_cut",0)==(0 if j<8 else 1 if j==8 else 3),key+" late bounty only")
 				var formation:String=row.formation
 				expect(not seen.has(row.name),key+" unique dispatch name")
 				seen[row.name]=true

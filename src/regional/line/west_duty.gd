@@ -26,8 +26,8 @@ const CUT:={
 	3:["Buffer stop","HBrzsb thrzbb rTrBHB hrSzbb TBrbbz hrbsRZ"],
 	5:["Runaway grade","bBBzbbr thBBbR hTbrbBR rbbbsZb TBrZBBb rHBbsrr bbtbHBb RbKkbZb"],
 	7:["Scale queue","HhTrrbc CrzrbcB HcrRbTB ccrBtzb bbrrhZB rthbrCB CrbRRzb hRctbrs"],
-	9:["Night freight","brTHBcbr KkRbrct TCHbrzzr cBrkkrb rbThBrbb rCBtcZrb brbrrbC cTrhbrzb"],
-	10:["Last firing","TchrbrB rrhTBbc KkbRRTbb HRbrcBrc crHBhbrb bthXBrbr crTHrkkbb hTTrhhrc"]
+	9:["Night freight","brTHBcbr KkRbrct TCHbrzzr cBrbrrb rbThBrbb rCBtcZrb brbrrbC cTrhbrzb"],
+	10:["Last firing","TchrbrB rrhTBbc KkbRRTbb HRbrcBrc crHBhbrb bthXBrbr crTHrkbbb hTTrhhrc"]
 }
 const SALT:={
 	# A black car leads a rail-buffer escort. The flatbed competes
@@ -77,9 +77,18 @@ static func apply(g):
 		for i in range(3,10):
 			g.waves[i].gap+=.53
 			g.waves[i].scale*=1.+.08*maxi(0,i-5)
-		# The last escort must put a timely claim on the crossing.
-		# The final machine keeps its original timing and water draw.
-		g.waves[8].scale*=1.20
+		# Avoid a second health spike on the return road. Give a
+		# sustained single-target order time to turn onto the collector.
+		g.waves[8].scale*=.963
+		g.waves[9].gap+=.25
+		g.convoy.X.hp=roundi(g.convoy.X.hp*.86)
+	elif g.stop==1:
+		# Keep both grades live but separate the final flight from the
+		# ground rush. The first airborne pair still teaches air cover.
+		g.waves[6].scale*=.952
+		for i in [7,8,9]:
+			g.waves[i].gap+=.34
+			g.waves[i].scale*=.966
 	elif g.stop==3:
 		# Floating vans split fire at the flood gates. Give the local
 		# watch a window to stop the tug after the last van emerges.

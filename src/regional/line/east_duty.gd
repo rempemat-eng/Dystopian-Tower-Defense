@@ -76,6 +76,9 @@ static func apply(g):
 		var wave:Dictionary=tickets[i]
 		var text:String=BOOK[site][i][1]
 		wave.scale*=PRESSURE[site][i]/HOME[site][i][1]
+		# Local workshops stop buying common parts as their racks fill.
+		# Keep every wreck, field repair, load and clear bonus at full value.
+		if i>=8:wave.bounty_cut=1 if i==8 else 3
 		wave.name=BOOK[site][i][0]
 		wave.formation=text
 		if site=="mill" or site=="dock":

@@ -650,7 +650,9 @@ func _spawn() -> void:
 		if unit.type=="kite" and rear.distance<_gap(rear,unit)*map.glide_ratio(wave): return
 		if rear.distance-origin < map.traffic.entry_gap(self, unit, rear): return
 	var hp := maxi(1,roundi(unit.hp * config.scale))
-	_make_enemy(unit,hp,grade)
+	var arrived:=_make_enemy(unit,hp,grade)
+	if config.has("bounty_cut") and arrived.reward>1:
+		arrived.reward=maxi(1,arrived.reward-config.bounty_cut)
 	_cursor += 1
 	_spawn_in = config.spacing
 	if _cursor < formation.length() and formation[_cursor] == " ":
