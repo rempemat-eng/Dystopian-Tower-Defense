@@ -132,7 +132,7 @@ function openReel() {
   display(0)
   const marks=crew?[[0,'Rest'],[16,'Approach'],[20,'Release']]:map?[[0,'Start'],[15,'One second']]:[[0,'Idle'],[15,'Acceleration'],[32,'Hit'],[65,'Stop']]
   if (path.endsWith('/mortar.mp4')) marks.push([26,'Flight'],[31,'Impact'])
-  if (path.endsWith('/nest.mp4')) marks.push([22,'Second seat'],[24,'Third seat'])
+  if (path.endsWith('/nest.mp4')) marks.push([23,'Second seat'],[25,'Third seat'])
   if (path.endsWith('/blade.mp4')) marks.push([23,'Lift'])
   $('cues').replaceChildren()
   for (const [n,label] of [...marks,[-1,crew?'Reset':'End']]) {

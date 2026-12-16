@@ -95,4 +95,19 @@ godot --resolution 320x180 --audio-driver Dummy -s test/frontier/line/cycle_revi
 python3 tools/encode_motion.py /tmp/dust-motion review/anim/crews
 ```
 
-The cycle test exercises 63 variants. Attachment tests cover origins, timings and moving anchors. The convoy test samples each model at rest, on acceleration, on damage, during pause and after braking. A pose test cannot detect every possible intersection in traffic. The lane plates show the production impact effects and a mechanical contact witness. They have no health pool or floating damage numbers. Use the Play clips for actual targets and the timing tests for damage. The Play clips were recorded before the final cab and grip changes. Use the revised grid PNGs for the current mill and winter profiles.
+The cycle test exercises 63 variants. Attachment tests cover origins, timings and moving anchors. The convoy test samples each model at rest, on acceleration, on damage, during pause and after braking. A pose test cannot detect every possible intersection in traffic. The lane plates show the production impact effects and a mechanical contact witness. They have no health pool or floating damage numbers. Use the Play clips for actual targets and the timing tests for damage. The Play clips use the revised cabs and crew poses. The Pass, Cut and mill takes predate the last small wheel-arch and brace adjustments. The [road test](../roster/Acceleration.mp4) shows the final clearances. The current snow take includes the chained Runner kit.
+
+
+## Frame notes · 1.4.2
+
+|Take|Frames to compare|What changed|
+|---|---|---|
+|Blade crew|16, 20, 23, 31|Nested sleeves and travelling guides support the boom. Look for the tooth marks passing the guard, the filings at contact and the full return of the E bar.|
+|Stovepipe|16, 20, 26, 31|Removed the loose red dial. Watch the carriage move, the release flash and broken smoke ring, the dark projectile at 26 and the first impact at 31.|
+|Long sight|16, 20, 23, 31|The prone operator stays behind the bags. The dark, shorter silhouette sits on a support. The recovery hand now travels close to the stock under the awning.|
+|Gun nest|20, 23, 25|The three Issue releases are 84 ms apart. These are the first frames on or after those releases at 25 fps.|
+|Convoy|0, 15, 32, 65|Look for the changing rear tyre speed, exhaust pulse, the outside rider and settling on the front springs.|
+
+The most visible remaining compromise is scale. At Play the operator's posture and the motion of the machine are clearer than the hands. The stacked covers and short hand travel are easier to inspect at close scale. The impact tick is exact in the simulation. Recorded video samples it at 40 ms intervals on the bench and about 67 ms on the road.
+
+Run `python3 tools/check_motion.py` from the project root. It checks the index, file dimensions, frame counts, release audio, motion above the lane in all three columns and duplicate frames in each Play sequence. It cannot decide whether a grip or a cable looks right.
