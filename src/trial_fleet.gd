@@ -26,7 +26,9 @@ static func make(job:String,load_id:=-1)->Drive:
 		drive.beds.append(bed)
 		if job in ["train","chief","breaker"]:
 			bed.enamel.set_shader_parameter("char_level",.48 if job=="chief" else .91)
-			if k==0:Trim.seat(bed,drive.unit,data.bounds,job)
+			if k==0:
+				Trim.seat(bed,drive.unit,data.bounds,job)
+				if job=="breaker":drive.offroad(bed,1.39,.086,.035)
 		if job=="picker":
 			for hinge in bed.joints:
 				if hinge.kind=="hook":drive.bind_hook(hinge)
@@ -137,6 +139,40 @@ class Drive extends Node3D:
 	var submerged:=0.
 	var born:=-INF
 	var release_offset:=Transform3D.IDENTITY
+	var rake:=Transform3D.IDENTITY
+	static var tread_stock:={}
+	# Refit tyre vertices once, in donor coordinates. Hub centres rise by
+	# precisely the radius difference. Suspension never scales an axle.
+	func offroad(bed:Bed,ratio:float,angle:float,track:float):
+		var nose:=bed.limits.get_center()
+		for j in bed.joints:
+			if j.kind!="wheel":continue
+			if j.steer:
+				nose.x=j.pivot.x
+				nose.y=j.pivot.y
+				continue
+			var hub:Vector3=j.pivot
+			var offset:=Vector3(0.,j.radius*(ratio-1.),signf(hub.z-nose.z)*track/unit)
+			var source:=j.mesh
+			if not tread_stock.has(source):
+				var items:=source.surface_get_arrays(0)
+				var ring:PackedVector3Array=items[Mesh.ARRAY_VERTEX]
+				for k in ring.size():
+					var local:=ring[k]-hub
+					ring[k]=hub+offset+Vector3(local.x*ratio,local.y*ratio,local.z*1.07)
+				items[Mesh.ARRAY_VERTEX]=ring
+				var issued:=ArrayMesh.new()
+				issued.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,items)
+				tread_stock[source]=issued
+			j.mesh=tread_stock[source]
+			j.pivot+=offset
+			j.radius*=ratio
+		var tilt:=Basis(Vector3.BACK,angle)
+		rake=Transform3D(tilt,nose-tilt*nose)
+		bed.paint.transform=rake
+		for j in bed.joints:
+			if j.kind!="wheel":j.transform=rake
+
 	var prior_hp:=-1.
 	var struck:=-INF
 
@@ -300,7 +336,7 @@ class Drive extends Node3D:
 		var ride:=travel_stop(job,Vector3(lean,0.,dip+wobble-flash*.015-.056*brace),unit)
 		var tilt:=Basis(Vector3.RIGHT,ride.x)*Basis(Vector3.BACK,ride.z)
 		var axle:=origin+Vector3.UP*bed.limits.size.y*.21
-		var transfer:=Transform3D(tilt,axle-tilt*axle)
+		var transfer:=Transform3D(tilt,axle-tilt*axle)*rake
 		bed.paint.transform=transfer
 		for joint in bed.joints:
 			if joint.kind not in ["wheel","roller"]:

@@ -15,8 +15,8 @@ void vertex(){
 void fragment(){
 	float r=local.x+.23*sin(local.y*9.0-6.0*engine.x);
 	float beat=.5+.5*sin(12.*engine.x);
-	float pulse=hot?engine.y*(.76+.24*beat):0.;
-	float flame=pulse*(1.-smoothstep(.04,.86,local.y))*(1.-smoothstep(.11,.72,abs(local.x)));
-	ALBEDO=mix(vec3(.145,.123,.103),vec3(1.,.372,.082),flame);
+	float pulse=hot?smoothstep(.06,.85,engine.y)*(.81+.19*beat):0.;
+	float flame=pulse*(1.-smoothstep(.27,1.,local.y))*(1.-smoothstep(.22,.88,abs(r)));
+	ALBEDO=mix(vec3(.145,.123,.103),mix(vec3(1.,.21,.032),vec3(1.,.88,.37),flame*flame),flame);
 	ALPHA=min(1.,flame+(.09+.075*beat+.46*engine.z)*(1.-local.y)*(1.-smoothstep(.12,.78,abs(r))));
 }

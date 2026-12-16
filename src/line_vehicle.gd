@@ -55,6 +55,8 @@ func _init(code:String,version:int=0):
 	bed.transform=Transform3D(frame,-(frame*center))
 	bed.enamel.set_shader_parameter("char_level",.65 if key=="kite" else .9)
 	Stock.Trim.fit(bed.paint,key,bed.transform)
+	if code=="buggy":offroad(bed,1.355,.089,.049)
+	elif code=="bike":offroad(bed,1.158,.052,.009)
 	for j in bed.joints:
 		if not _parts.has(j.kind):_parts[j.kind]=[]
 		_parts[j.kind].append(j)
@@ -84,7 +86,7 @@ func exhibit():
 		j.visible=true
 		j.swing(Basis(j.axis,-1.2))
 	for j in parts("brakelid"):
-		j.swing(Basis.IDENTITY)
+		j.transform=rake
 
 func _lift(target:float,dt:float,value:float,rate:=4.2)->float:
 	return move_toward(value,target,dt*rate)
@@ -189,7 +191,7 @@ func drive(e:Dictionary,clock:float,dt:float,quality:int,flash:float,ride:Vector
 	# Return every actuator to its own local pivot before applying the
 	# suspension. Never multiply a fresh pose onto yesterday's spring.
 	var swing:=Basis(Vector3.RIGHT,-ride.x)*Basis(Vector3.BACK,-ride.z)
-	var transfer:=Transform3D(swing,axle-swing*axle+Vector3.UP*(ride.y/unit))
+	var transfer:=Transform3D(swing,axle-swing*axle+Vector3.UP*(ride.y/unit))*rake
 	bed.paint.transform=transfer
 	for j in bed.joints:
 		if j.kind not in ["wheel","roller"]:

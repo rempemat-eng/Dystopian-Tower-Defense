@@ -32,7 +32,12 @@ static func fit(body:Node3D,job:String,seat:=Transform3D.IDENTITY):
 		if shop.vents.size()>0:
 			var ribbon:=B.new()
 			for p in shop.vents:
-				ribbon.quad(p-Z*.045,p+Z*.045,p+Z*.069+Y*.168-X*.075,p-Z*.069+Y*.168-X*.075,Color.WHITE)
+				var lip:Vector3=p-X*.012+Y*.008
+				var tip:Vector3=p-X*.179+Y*.293
+				# The edge-on strip vanished at head-on crossings. A second
+				# intersecting wisp always presents an oblique face.
+				for axis in [X,Z]:
+					ribbon.quad(lip-axis*.058,lip+axis*.058,tip+axis*.112,tip-axis*.112,Color.WHITE)
 			var draft:=ribbon.mesh()
 			var heat:=ShaderMaterial.new()
 			heat.shader=ASH
@@ -77,7 +82,8 @@ static func ride(root:Node3D,e:Dictionary,now:float):
 	if dt>0.:speed=maxf(0.,(float(e.distance)-float(root.get_meta("chainage",e.distance)))/dt)
 	var hit:=float(root.get_meta("impact",0.))*exp(-dt*9.)
 	if e.hp<root.get_meta("condition",e.hp):hit=1.
-	var surge:=maxf(smoothstep(.29,1.49,speed-root.get_meta("road_speed",speed)),float(root.get_meta("boost",0.))*exp(-dt*8.))
+	var accel:float=(speed-root.get_meta("road_speed",speed))/maxf(.001,dt)
+	var surge:=maxf(smoothstep(.96,6.1,accel),float(root.get_meta("boost",0.))*exp(-dt*5.9))
 	root.set_meta("boost",surge)
 	root.set_meta("prior_time",now)
 	root.set_meta("condition",e.hp)
@@ -88,7 +94,7 @@ static func ride(root:Node3D,e:Dictionary,now:float):
 	for item in pieces:
 		if item.has_meta("hinge"):
 			var p:Vector3=item.get_meta("hinge")
-			var r:=Basis(Y,.26*sin(phase)*cos(.413*phase))*Basis(Z,.009*sin(phase*3.71)+hit*.082)
+			var r:=Basis(Y,(.05 if p.y<.3 else .26)*sin(phase)*cos(.413*phase))*Basis(Z,.009*sin(phase*3.71)+hit*.082)
 			item.transform=Transform3D(r,p-r*p)
 		else:
 			item.material_override.set_shader_parameter("engine",Vector3(phase,surge,clampf(1.-float(e.hp)/maxf(1.,e.max_hp),0.,1.)))
@@ -315,6 +321,36 @@ func _rim(at:Vector3,r:float,d:float):
 		b.beam(at+v*r-Z*d,at+v*r+Z*d,.038,.045,IRON)
 	b.beam(at-X*r+Z*d,at+X*r+Z*d,.031,.027,LIP)
 
+# Crew braced on a folded step. The foot, hand and rail rotate as a
+# single sprung assembly about the lower frame bolts.
+func _outrider(at:Vector3,jacket:Color,scarf:Color):
+	var stock:=b
+	b=lookout
+	bearing=at
+	b.block(at,Vector3(.318,.046,.163),.016,EDGE)
+	for s:float in [-1.,1.]:
+		var foot:=at+X*s*.103
+		var rail:=foot+Vector3(.052,.427,-.034)
+		b.beam(foot,foot-Z*.222,.038,.044,IRON)
+		b.pipe(foot-Z*.071,rail,.018,OX)
+		b.pipe(rail,rail-Z*.174,.021,IRON)
+		b.block(foot+Y*.048,Vector3(.108,.064,.078),.012,BLACK)
+		var knee:=foot+Vector3(.036,.177,.003)
+		b.pipe(foot+Y*.057,knee,.039,IRON,9)
+		b.pipe(knee,at+Vector3(.006,.241-.019*s,.006),.043,EDGE,10)
+		var elbow:=at+Vector3(.009+s*.13,.334,.051)
+		b.pipe(at+Vector3(.021+s*.079,.411,0.),elbow,.039,jacket)
+		b.pipe(elbow,rail,.029,IRON)
+		b.pipe(rail-Y*.031,rail+Y*.021,.032,LIP)
+	b.pipe(at+Y*.224,at+Vector3(.054,.439,-.017),.078,jacket,11,.114)
+	b.pipe(at+Y*.251,at+Y*.281,.094,BLACK,12)
+	var head:=at+Vector3(.081,.479,-.027)
+	b.pipe(head-Y*.051,head+Y*.058,.074,BLACK,11)
+	b.pipe(head-Y*.047,head-Y*.017,.084,scarf,11)
+	b.pipe(head+Y*.029,head+Y*.099,.094,OX,11,.056)
+	b.block(head+Vector3(.061,.016,.027),Vector3(.053,.035,.117),.008,Color("b2b395"))
+	b=stock
+
 func _ironwork(key:String):
 	var clay:=Color("b75835")
 	var flax:=Color("cf9c53")
@@ -332,6 +368,7 @@ func _ironwork(key:String):
 				b.pipe(Vector3(-.507,.286,s*.188),Vector3(-.549,.312,s*.186),.052,LIP,10)
 			_cheek(Vector3(-.279,.261,.203),.262,.156,OX)
 		"buggy":
+			_outrider(Vector3(-.056,.223,.399),Color("a66e32"),enamel)
 			_rake(Vector3(.766,.078,0),.323,.219,.133,clay)
 			_visor(.221,.646,.235,.159,true)
 			_stack(-.393,-.264,.204,.587,.036)
@@ -366,6 +403,7 @@ func _ironwork(key:String):
 			_fall(Vector3(-.126,.826,.523),Vector3(.604,.862,.523),.398)
 		"pinch":
 			# Narrow split prow lets the cable crew race the transfer stop.
+			_outrider(Vector3(-.094,.241,.344),enamel,clay)
 			_rake(Vector3(.755,.114,0),.289,.222,.292,flax)
 			_stack(-.291,-.182,.257,.619,.047)
 			_visor(.312,.698,.187,.189,true)
