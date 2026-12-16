@@ -62,3 +62,10 @@ Read the amber shoulder stripe as the Union mark. The headwear separates the job
 [Cab and stance comparison against e8ceec4](Fleet-third.png) pairs both distances on the same sheet. Follow the rooflines even when the paint is hard to see. The dray has an open hoop and folded canvas, the carrier a long blue bonnet and two rolls, the press an overhanging cab and tall travelling frame, and the Service van a sloping winter cab and hose bank. The Service van works on The thaw line. The Rag mill repairer is the Patch balloon. The three fast fighting vehicles now sit nose down, with larger rear tyres and different front and rear rotation rates.
 
 The final stance check samples both shoulders and the middle of every tyre at 48 positions. It also checks both steering limits against the shell and fitted ironwork. The Runner's fork opens around the rim, the Buggy and Breaker have wider wheel arches, and the nose braces meet the inner crossmember. The snow and harbour Runner take the same hub lift as the desert model. Reissuing the same vehicle leaves axle height unchanged.
+
+[Acceleration · Runner, Buggy and Breaker](Acceleration.mp4) is a silent 25 fps motion test at 35°. Each camera follows one cab. The bottom trace is speed. Compare frame 0 at rest, 15 under acceleration, 32 on the hit and 65 after braking. The drive clock turns each wheel at its own rolling radius. A burst at the stack lip follows a change in speed, then decays. This test uses a controlled speed and damage trace. [Play](../anim/) shows the normal traffic controller.
+
+```
+godot --resolution 320x180 --audio-driver Dummy -s test/frontier/line/convoy_review.gd -- /tmp/acceleration.rgb
+ffmpeg -f rawvideo -framerate 25 -video_size 1536x500 -pix_fmt rgb24 -i /tmp/acceleration.rgb -c:v libx264 -crf 14 -pix_fmt yuv420p -movflags faststart Acceleration.mp4
+```

@@ -49,7 +49,7 @@ The soundtrack uses the isolated game cue at release. Gun nest plays its three I
 
 ## Vehicle checks
 
-“Pass” covers the named check at the sampled pose or in the linked road section. “Fixed” flags a changed rig, attachment, effect or capture. Parked [close and Play plates](../roster/) cover all 30. The eight live excerpts are short and do not include every special state.
+“Pass” covers the named check at the sampled pose or in the linked road section. “Fixed” flags a changed rig, attachment, effect or capture. The [acceleration clip](../roster/Acceleration.mp4) compares all three changes of stance. Parked [close and Play plates](../roster/) cover all 30. The eight live excerpts are short and do not include every special state.
 
 |Haul Board job|Result|Check|
 |---|---|---|
