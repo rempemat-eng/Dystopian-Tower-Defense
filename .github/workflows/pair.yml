@@ -4,7 +4,7 @@ on:
     inputs:
       group:
         type: choice
-        options: [all, field, controls, ferry, siphon, registry, draw]
+        options: [all, gate, field, controls, ferry, siphon, registry, draw]
         default: all
 permissions:
   contents: read
@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        site: ${{ fromJSON(contains(fromJSON('["all","field","controls"]'), inputs.group) && '["siphon","draw","registry","ferry"]' || format('["{0}"]', inputs.group)) }}
+        site: ${{ fromJSON(contains(fromJSON('["all","gate","field","controls"]'), inputs.group) && '["siphon","draw","registry","ferry"]' || format('["{0}"]', inputs.group)) }}
     env:
       SITE: ${{ matrix.site }}
       PLAN: ${{ inputs.group }}
@@ -65,6 +65,9 @@ jobs:
           ferry) controls="coast thaw" ;;
         esac
         test "$PLAN" != field || controls=""
+        # Same Mac for the candidate and the measured high-water marks
+        # from the eight-road scan (thaw calls, pass primitives).
+        test "$PLAN" != gate || controls="thaw deadwater"
         if [[ "$PLAN" == controls ]]; then roads="$controls"; else roads="$controls $SITE"; fi
         for road in $roads; do
           log="$RUNNER_TEMP/$SITE-$road.log"
@@ -75,6 +78,10 @@ jobs:
         import gzip,base64,pathlib,sys
         text=pathlib.Path(sys.argv[1]).read_text()
         kept=[line for line in text.splitlines() if line.startswith(('PROXY ','TIMES '))]
+        errors=[line for line in text.splitlines() if line.startswith(('SCRIPT ERROR:','ERROR:'))]
+        if errors:
+            print('::error::'+' | '.join(errors)[:2400])
+            raise SystemExit(1)
         if len([line for line in kept if line.startswith('PROXY ')])!=2:
             print("::error::"+' '.join([s for s in text.splitlines() if s not in kept])[-2900:])
             raise SystemExit(1)

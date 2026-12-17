@@ -14,8 +14,11 @@ static func _piece(view:SubViewport,mesh:Mesh,mat:Material,cell:int,shadow:bool)
 	view.add_child(chip)
 
 static func prime(stage:SubViewport,light:DirectionalLight3D,camera:Camera3D,local:Shader):
-	if DisplayServer.get_name()=="headless" or stage.has_meta("paint_primed"):return
-	stage.set_meta("paint_primed",true)
+	if DisplayServer.get_name()=="headless":return
+	# A dock or the title can commission the first post before Settings
+	# applies the player's High preset. Shadow and sample count affect PSOs.
+	var key_id:="finish_%s_%s"%[int(light.shadow_enabled),stage.msaa_3d]
+	if stage.has_meta(key_id):return
 	var view:=SubViewport.new()
 	view.size=Vector2i(96,96)
 	view.msaa_3d=stage.msaa_3d
@@ -72,6 +75,12 @@ static func prime(stage:SubViewport,light:DirectionalLight3D,camera:Camera3D,loc
 		_piece(view,panel.mesh,district,7,true)
 		_piece(view,skin,district,8,true)
 	panel.free()
+	# A taut recovery cable is an instanced draw. Warming a normal mesh is
+	# insufficient even if both use the same vertex colours.
+	var tow:=preload("res://src/haul_lines.gd").new()
+	tow._strand(Vector3(-1.,0.,1.4),Vector3(-.3,0.,1.4),.12,Color("535357"))
+	tow.end()
+	view.add_child(tow)
 	# Indexed positions and UVs only, identical to the header wash.
 	var data:=[]
 	data.resize(Mesh.ARRAY_MAX)
@@ -89,5 +98,6 @@ static func prime(stage:SubViewport,light:DirectionalLight3D,camera:Camera3D,loc
 	var hold:=[]
 	for chip in view.get_children():
 		if chip is MeshInstance3D:hold.append(chip.material_override)
-	stage.set_meta("primed_finishes",hold)
+	hold.append(tow.material_override)
+	stage.set_meta(key_id,hold)
 	RenderingServer.frame_post_draw.connect(view.queue_free,CONNECT_ONE_SHOT)
