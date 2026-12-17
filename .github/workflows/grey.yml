@@ -1,0 +1,56 @@
+name: Road trials
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  evaluate:
+    if: contains(github.event.head_commit.message, '[greybox]')
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        site: [siphon,draw,registry]
+    runs-on: ubuntu-latest
+    steps:
+    - name: Import the exact game and fonts
+      run: |
+        git init -q
+        git sparse-checkout init --cone
+        git sparse-checkout set src art test tools
+        git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+        git fetch --filter=blob:none --quiet --no-tags --depth 1 origin "$GITHUB_SHA"
+        git checkout --quiet --detach FETCH_HEAD
+        zip=Godot_v4.7.2-stable_linux.x86_64.zip
+        curl -fsSL --retry 3 -o "$zip" "https://github.com/godotengine/godot/releases/download/4.7.2-stable/$zip"
+        echo "cadd3204e728a35d3f13adb7fd0d7902636b79f6b95c40c265eb73b6c35329e4  $zip" | sha256sum -c
+        unzip -q "$zip"
+        mv "${zip%.zip}" godot
+        cp -R test/season/grey/* src/regional/
+        ./godot --headless --import > import.log
+
+    - name: Measure approaches on the survey before commissioning
+      env:
+        STOP: ${{ matrix.site }}
+      run: |
+        set -eu
+        printf '%s\n' good a b weak spam mortar | xargs -n1 -P 3 bash -c '
+          err=0
+          timeout 480 ./godot --headless -s test/season/runs.gd -- "$STOP" "$1" 1 > "$1.log" 2>&1 || err=$?
+          sed -n "/^SUM /s/^/::notice::/p;/^FLAG /s/^/::notice::/p" "$1.log"
+          if [[ "$err" != 0 ]]; then
+            grep -A2 -E "ERROR|failed|Missing" "$1.log" | head -6 | cut -c1-190 | sed "s/^/::error::/"
+            exit "$err"
+          fi
+          grep -q "^SUM " "$1.log"
+        ' _ || fail=1
+        python3 - <<'PYCODE'
+        import base64,gzip,pathlib
+        raw=b''.join(s for f in sorted(pathlib.Path('.').glob('*.log')) for s in f.read_bytes().splitlines(True) if s.startswith(b'REF '))
+        ledger=base64.b64encode(gzip.compress(raw,mtime=0)).decode()
+        for i in range(0,len(ledger),3400):
+            print(f'::notice::DATA {i:05d} {ledger[i:i+3400]}')
+        PYCODE
+        test "${fail:-0}" = 0
