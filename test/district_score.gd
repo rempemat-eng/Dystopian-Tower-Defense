@@ -30,6 +30,7 @@ func check():
 			quit(1)
 			return
 		used[key]=true
-	print("SCORE ",Book.IDS.size()," shifts, ",used.size()," distinct synchronized pairs")
+	var failed:=int(used.size()!=7 or Book.IDS.size()!=16)
+	print("SCORE ",Book.IDS.size()," shifts, ",used.size()," distinct synchronized pairs, ",failed," failed")
 	sound.free()
-	quit(int(used.size()!=7 or Book.IDS.size()!=16))
+	quit(failed)

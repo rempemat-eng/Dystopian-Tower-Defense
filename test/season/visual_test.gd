@@ -24,6 +24,9 @@ class Proof extends Node:
 			if not world or not world.can_instantiate():return line.quit(1)
 			desk.selected=i
 			desk.begin()
+			if line.get_script()!=Menu.DRIVERS.get(site) or not line.has_method("_boot"):
+				push_error("Survey entry failed for "+site)
+				return line.quit(2)
 			line.live=false
 			var game=line.g
 			if not game or game.map.id!=site or game.line_contract!=0 or game.waves.size()<25:return line.quit(1)

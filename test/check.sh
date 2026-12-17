@@ -136,6 +136,11 @@ run_suite test/balance_test.gd
 run_suite test/kiln_balance_test.gd
 run_suite test/transfer_test.gd
 run_suite test/audio_test.gd
+run_godot -s test/district_score.gd
+run_godot -s test/access_text_test.gd
+run_godot -s test/access_survey_test.gd
+run_godot -s test/ultra/rules.gd
+run_godot -s test/season/teaching_test.gd
 run_suite test/foley_test.gd
 run_suite test/profile_test.gd
 run_suite test/progression_test.gd

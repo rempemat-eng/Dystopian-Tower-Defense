@@ -7,6 +7,18 @@ func _initialize():
 	root.add_child.call_deferred(desk)
 
 class Selector extends Control:
+	# Static dependencies let a copied survey fail at import with the exact
+	# missing script instead of losing the SceneTree driver during begin().
+	const DRIVERS:={
+		"siphon":preload("res://test/season/grey/siphon/play.gd"),
+		"draw":preload("res://test/season/grey/draw/play.gd"),
+		"registry":preload("res://test/season/grey/registry/play.gd"),
+		"ferry":preload("res://test/season/grey/ferry/play.gd"),
+		"beds":preload("res://test/season/grey/beds/play.gd"),
+		"gallery":preload("res://test/season/grey/gallery/play.gd"),
+		"zero":preload("res://test/season/grey/zero/play.gd"),
+		"taps":preload("res://test/season/grey/taps/play.gd")
+	}
 	const Title=preload("res://art/fonts/barlow-condensed.ttf")
 	const Map=preload("res://src/map.gd")
 	const NAMES:=["The long siphon","First draw","Wind registry","Chain ferry","Filter beds","Snow gallery","Kilometre zero","Tap street"]
@@ -117,15 +129,21 @@ class Selector extends Control:
 	func begin():
 		if moving or not visible:return
 		moving=true
-		var scene=Gate._file(Gate.SITES[selected],"play")
-		if not scene:
-			push_error("Unavailable site "+Gate.SITES[selected])
+		var site:String=Gate.SITES[selected]
+		var scene:Script=DRIVERS.get(site)
+		if not scene or not scene.can_instantiate() or scene.get_instance_base_type()!=&"SceneTree":
+			push_error("Unavailable survey controller for "+site)
 			moving=false
 			return
 		hide()
 		var line=get_tree()
 		var before:Array=line.root.get_children()
 		line.set_script(scene)
+		if line.get_script()!=scene or not line.has_method("_boot"):
+			push_error("Could not mount "+scene.resource_path+" on the survey tree")
+			show()
+			moving=false
+			return
 		line.field_order=ISSUE[order_index]
 		line.line_home=home
 		if prefs:
