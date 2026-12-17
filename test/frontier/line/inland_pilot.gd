@@ -13,6 +13,7 @@ var spilt:=false
 
 func buy(g,good:bool):
 	var plan:Array=Orders.LOCAL[g.map.id] if good else LIGHT[g.map.id]
+	if g.map.id=="mill" and g.challenge and good:plan=Orders.MILL_NIGHT
 	while cursor<plan.size():
 		var step:Array=plan[cursor]
 		var site:Vector2=g.map.sites[step[0]]

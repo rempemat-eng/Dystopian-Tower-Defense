@@ -23,8 +23,8 @@ const TOWPATH:=[
 	[11,"repeater"],[11,1],[11,1],[5,"sight"],[5,0],[5,0],[4,"sight"],[4,0],[4,0]]
 const CROSSFIRE:=[
 	[1,"gang"],[6,"nest"],[2,"mortar"],[2,0],[0,0],[6,0],[0,0],[6,0],[3,"flak"],
-	[3,0],[3,0],[2,0],[1,0],[1,0],[9,"sight"],[9,1],[9,1],
-	[11,"nest"],[11,0],[11,0],[4,"sight"],[4,0],[4,0]]
+	[3,0],[3,0],[2,0],[1,0],[1,0],[5,"blade"],[5,0],[5,0],
+	[11,"nest"],[11,0],[11,0],[4,"blade"],[4,1],[4,1]]
 
 # Direct proximity at the two courts reveals drays for the scale.
 # The alternative builds a lamp where Long sight sees the return.

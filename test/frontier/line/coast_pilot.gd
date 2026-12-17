@@ -16,6 +16,11 @@ func _init(without_counter:=false):
 func prepare(g,good:bool):
 	if not orders:
 		var plan:String=West.ORDERS[g.stop] if good else BASIC[g.stop-2]
+		# GOOD uses the west end of the bank to cover the hairpin.
+		# WEAK finishes the two starting posts before buying basic
+		# air and rear cover. Four between-wave refits in total.
+		if g.stop==2 and g.line_contract==0:
+			plan=West.ORDERS[2].replace("m3","m8") if good else "m3 u1 u2 u2 u1 x1 r4"
 		if good and counterfactual:plan=plan.replace("u2 u2","v2 u2")
 		orders=West.Driver.new(plan,good)
 		orders.g=g

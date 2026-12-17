@@ -26,14 +26,17 @@ const SECOND:={
 	"thaw":["repeater","winch","mortar","sight","condenser","pitch"]}
 # Hire a crew at a painted site or buy the next fitting on that site.
 # Root 0 is always the watch supplied with the road.
+const MILL_NIGHT:=[[2,"watch"],[3,"repeater"],[8,"repeater"],[2,1],[0,0],[2,1],[8,1],[0,0],
+		[1,"sorter"],[5,"sight"],[8,1],[3,0],[3,0],[5,0],[5,0],[7,"repeater"],[7,0],[7,0],
+		[4,"bell"],[4,1],[4,1],[1,1],[1,1],[9,"sorter"],[9,0],[9,0]]
 const LOCAL:={
 	"canal":[[1,"gang"],[6,"repeater"],[3,"decant"],[0,0],[1,0],[0,0],[1,0],[6,1],[6,1],
 		[2,"mortar"],[2,0],[2,0],[9,"sight"],[9,0],[9,0],[5,"block"],[5,1],[5,1],
 		[11,"repeater"],[11,1],[11,1],[3,1],[3,1],[4,"sight"],[4,0],[4,0],
 		[10,"repeater"],[10,0],[10,0],[8,"mortar"],[8,0],[8,0]],
-	"mill":[[2,"watch"],[3,"repeater"],[8,"repeater"],[2,1],[0,0],[2,1],[8,1],[0,0],
-		[1,"sorter"],[5,"sight"],[8,1],[3,0],[3,0],[5,0],[5,0],[7,"repeater"],[7,0],[7,0],
-		[4,"bell"],[4,1],[4,1],[1,1],[1,1],[9,"sorter"],[9,0],[9,0]],
+	"mill":[[4,"watch"],[6,"sight"],[7,"repeater"],[0,0],[7,0],[0,0],[6,0],[7,0],[6,0],
+		[2,"repeater"],[2,0],[2,0],[1,"sorter"],[1,1],[1,1],[4,1],[4,1],[9,"mortar"],
+		[9,0],[9,0],[3,"bell"],[3,0],[3,0],[8,"repeater"],[8,0],[8,0]],
 	"dock":[[1,"scale"],[6,"repeater"],[0,0],[2,"capstan"],[1,0],[6,0],[0,0],[6,0],[1,0],
 		[3,"mortar"],[3,0],[3,0],[7,"sight"],[7,0],[7,0],[5,"repeater"],[5,0],[5,0],
 		[2,0],[2,0],[8,"sight"],[8,0],[8,0]],

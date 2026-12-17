@@ -4,16 +4,16 @@ extends RefCounted
 ## Capitals use the lift except Last Draw (D), which needs the long quay.
 ## On ice all traffic shares one road and B is the Travelling boiler.
 const DOCK:=[
-	["Double bottom",1.52,1.3,5.36,2,14,"Lhhrb Nbr hsbL rbR rbr Nrb",
+	["Double bottom",1.52,1.27,4.31,2,9,"Lhhrb NBrr hsbL rbRr bRbr Nrb",
 		"Hold the lift while your guns hit the two Bowsers below."],
-	["Deckhands",1.73,1.34,5.26,3,12,"rLb Nrr rbLb Lrh zrr bLr rrz",
+	["Deckhands",1.73,1.32,4.09,3,7,"rLbr NrRr rbLb Lrhr zRrr bLr Rrrz",
 		"Post a fast gun for the riders behind the first sling."],
-	["Spare chain",1.94,1.17,4.76,3,9,"Lbrb rrbb hLs Nrrb brL RrLh",
+	["Spare chain",1.94,1.16,3.96,3,6,"Lbrb rrNbb hLs Nrrb bRrL RrLh",
 		"Watch for the Picker right behind the first Bowser."],
-	["Light draught",1.8,1.51,5.36,3,14,"rzzb bRb rbz Rbb brr zzLr rbN",
+	["Light draught",1.8,1.44,4.04,3,8,"rzzb bRbr rNbz RbRb brNr zzLr rbNR",
 		"Brake the lone sling to split it from the Breakers."],
 	# A flag on the quay competes with loaded slings on the lift.
-	["Quay patrol",2.23,1.14,5.26,3,10,"hLsrb Nbbr Lrs hozLrr ozrb Lrbb Lrr",
+	["Quay patrol",2.23,1.12,4.71,3,7,"hLsrb Nbbr LrsR hozLrr ozRrb Lrbb LrRr",
 		"Catch the Breaker that the Road boss waves past the queue."],
 	["Heel and trim",2.59,1.13,5.36,3,13,"rLbr hsrR rNb LrLr brNz Lhrr rrs",
 		"Watch the last Bowser while the lift is busy."],
@@ -22,7 +22,7 @@ const DOCK:=[
 	# Last Draw on the long road, then a lighter watch to refit.
 	["Last Draw",3.46,1.04,5.26,4,10,"rbLr rNs D LbrL hsr Lbrs rbs Lbbr",
 		"Take both trailers off Last Draw on the long quay road."],
-	["Empty hooks",2.94,1.38,5.46,3,18,"bLrb rbLrr bbr rbbr Lrrb rbbL rbbr",
+	["Empty hooks",2.94,1.39,4.61,3,14,"bLrb rbLrr bRbr rbbrR Lrrb RrbbL rbbRr",
 		"Cover the shoulder against Runners on the empty quay."],
 	["Tarpaulins",3.82,1.22,5.36,4,9,"NbrL rbrN Lhs rrLb zhrb bLrN rzb",
 		"Use a Mooring post to fold down the Pontoon vans’ shields."],
@@ -43,36 +43,36 @@ const DOCK:=[
 		"Keep the last tanker apart from the two late slings."],
 	["Oilskins",6.7,0.84,4.91,4,8,"Lrbr brhLr NrrLh hzbbz brLsr ozrLr rNrh rLbr brbrb",
 		"Bring down both vans’ shields before the last bend."],
-	["Workshop afloat",7.46,1.02,5.03,4,10,"Lrb brrr Lhbrh Nrbs rrRr LWhhs bLrhr sLbr rbLhr",
+	["Workshop afloat",7.46,1.02,5.03,5,10,"Lrb brrr Lhbrh Nrbs rrRr LWhhs bLrhr sLbr rbLhr",
 		"Press F when the Floating workshop stops to fit armour."],
 ]
 
 const THAW:=[
 	["Drain key",2.24,1.29,4.97,3,15,"rvbr bhsr vhnb hsr bv rrs",
 		"Watch for Pickers while the vans open the steam pipes."],
-	["Winter mail",2.69,1.2,5.22,3,11,"rbnn bnr vhrb rbr nrv nrz bsr",
+	["Winter mail",2.97,1.19,4.98,3,9,"vrbnn bnr vhrb rbr nrv nrz bsr",
 		"Cover the bend where Ice runners pick up speed."],
 	["Frost pocket",2.82,1.25,5.43,3,12,"vhh brnr rsvbb rshv bnr br",
 		"Stop the first van to keep the Bowsers out of steam."],
-	["Dry chimney",2.56,1.31,5.34,4,15,"bbr zbbr bbzb rbbz rrzb zbr brr",
+	["Dry chimney",2.62,1.31,4.76,4,12,"bbr zbbrb bbzb rbbzr rrzb zbrb brr",
 		"Watch the shoulder for Runners overtaking the Breakers."],
 	# Ice runners can use a van’s steam to get past the first bend.
-	["Spray off the pond",3.39,1.18,4.98,4,11,"bhsv rnbv hrbr vrs rrbb rvb nrb",
+	["Spray off the pond",3.92,1.17,4.89,4,11,"bhsv rnbv hrbr vrs rrbb rvb nrb",
 		"Slow the Ice runners before the next steam burst."],
 	["Escort on the sill",4.26,1.19,4.92,4,14,"hrvb bvrsb vhozb brv rsr nbb oz",
 		"Stop the Road boss before it waves a Breaker past the van."],
-	["South valves",4.07,1.16,4.81,4,10,"vbrv bbvn brhv bsr rnrv hbrb rvb",
+	["South valves",4.78,1.16,4.75,4,10,"vbrv bbvn brhv bsr rnrv hbrb rvb",
 		"Clear the south bend when the second Service van gets through."],
 	# A convoy built around one valve stop, followed by open ice.
 	["Head of steam",5.32,.99,4.61,4,9,"vbr nrbv vvnb hrsvb bnnv hrrb voz",
 		"Hit the lead Service van before the next three arrive."],
 	["Cold flue",4.36,1.32,5.1,4,10,"rbbr nrrb brrbb rnb rbbr nnbr bbz",
 		"Use this break between vans to stop Ice runners at the bend."],
-	["Skating blind",5.42,1.14,4.57,4,10,"vhsv rbrnb rvr rbnv rsbb rbnv bn",
+	["Skating blind",5.83,1.14,4.53,4,10,"vhsv rbrnb rvr rbnv rsbb rbnv bn",
 		"Set Gritters near the bends before the next steam burst."],
 	["Coal drag",5.98,1.09,4.83,4,10,"rnhv bhozz vbrn vhrb rsoz brrz brb",
 		"Hit the Breakers before they can shove the stalled traffic."],
-	["Frost burn",6.4,1.04,4.61,4,11,"bbvnb vnbb vhbrr vrhv bzvr nbbrv bbzz",
+	["Frost burn",6.79,1.04,4.54,4,11,"bbvnb vnbb vhbrr vrhv bzvr nbbrv bbzz",
 		"Cover the oil tanks against riders rushing past the vans."],
 	["Fog in the cut",7.21,1.04,4.74,4,9,"bnvrb vhvsb rbvrr vhbr brozn bnrs vb",
 		"Guard the return bend against the Road boss and its escort."],
@@ -83,7 +83,7 @@ const THAW:=[
 		"Aim past the first jam to catch the Road boss."],
 	["Thin ice",8.88,0.89,4.72,5,11,"vbbnr vhrb nnbb rbv vvoznsnnz rbbs brzn vrvs",
 		"Keep a Gritter on the north road for two Ice runners in a row."],
-	["Chimney sweep",8.13,0.97,4.76,5,9,"rrnbb vnrv vhvr rsnb bbrv rrvbz rrbzr nvnb vbnr",
+	["Chimney sweep",8.83,0.97,4.75,5,9,"rrnbb vnrv vhvr rsnb bbrv rrvbz rrbzr nvnb vbnr",
 		"Cover the north valve against the string of Service vans."],
 	["Frozen head",9.41,0.82,4.42,5,8,"bbvnz hvrr rrbvr rszozz vnnbv rbrb vhrzb ozrr",
 		"Break up the two escort groups before they reach the steam."],
@@ -108,7 +108,7 @@ static func apply(g):
 		g.waves[1].formation="vhrb bbr vbrb rbr vbb"
 		g.waves[1].scale=1.93
 		g.waves[2].formation="vbrn bbnr vhbsrv rnbbv"
-		g.waves[2].scale=2.21
+		g.waves[2].scale=2.46
 	for i in 3:g.waves[i].brief=INDUCTION[0 if dock else 1][i]
 	for row:Array in (DOCK if dock else THAW):
 		var wave:={"name":row[0],"scale":row[1],"spacing":row[2],"gap":row[3],
