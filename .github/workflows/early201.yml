@@ -7,13 +7,13 @@ permissions:
   contents: read
 jobs:
   clear:
-    if: (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[early201]'))
+    if: (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[early201]') || contains(github.event.head_commit.message, '[early201-grounds]'))
     runs-on: ubuntu-latest
     timeout-minutes: 18
     strategy:
       fail-fast: false
       matrix:
-        site: [deadwater, limekiln, salt, coast, canal, mill, dock, thaw]
+        site: ${{ fromJSON(contains(github.event.head_commit.message, '[early201-grounds]') && '["salt","mill","dock"]' || '["deadwater","limekiln","salt","coast","canal","mill","dock","thaw"]') }}
     steps:
     - name: Import this exact commit
       run: |
@@ -32,6 +32,7 @@ jobs:
         ./godot --headless --import > import.log
     - name: Replace the starter and run every order through real purchases
       env:
+        DRIVER: ${{ contains(github.event.head_commit.message, '[early201-grounds]') && 'grounds' || 'orders' }}
         STOP: ${{ matrix.site }}
       run: |
         set -euo pipefail
@@ -41,7 +42,7 @@ jobs:
         seq 0 $((split - 1)) | xargs -P4 -n1 bash -c '
           set -eu
           f="plan-$1.log"
-          ./godot --headless -s test/frontier/field201/orders.gd -- "$STOP" "$1/$split" > "$f" 2>&1 || { tail -c 1200 "$f";exit 1; }
+          ./godot --headless -s "test/frontier/field201/$DRIVER.gd" -- "$STOP" "$1/$split" > "$f" 2>&1 || { tail -c 1200 "$f";exit 1; }
           if grep -E "SCRIPT ERROR|ERROR:" "$f";then exit 1;fi
           grep -q "^EARLY " "$f"
         ' _
