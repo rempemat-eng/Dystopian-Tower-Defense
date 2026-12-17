@@ -1,0 +1,57 @@
+name: Campaign High stress
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  sample:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[max-play]')
+    strategy:
+      fail-fast: false
+      matrix:
+        site: [deadwater, limekiln, salt, coast, canal, mill, dock, thaw]
+    runs-on: macos-15
+    timeout-minutes: 32
+    env:
+      SITE: ${{ matrix.site }}
+    steps:
+    - name: Fetch source and verify runtime
+      run: |
+        set -euo pipefail
+        git init -q
+        git sparse-checkout init --cone
+        git sparse-checkout set src art test tools
+        git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+        git fetch --filter=blob:none --quiet --no-tags --depth 1 origin "$GITHUB_SHA"
+        git checkout --quiet --detach FETCH_HEAD
+        zip=Godot_v4.7.2-stable_macos.universal.zip
+        curl -fsSL --retry 3 -o "$RUNNER_TEMP/$zip" "https://github.com/godotengine/godot/releases/download/4.7.2-stable/$zip"
+        echo "c58a24e31d720be9d62f60cb5627c4e695fb72f21b0cfe1bc9ccaa9a3b3ba63e  $RUNNER_TEMP/$zip" | shasum -a 256 -c
+        ditto -x -k "$RUNNER_TEMP/$zip" "$RUNNER_TEMP"
+        engine="$RUNNER_TEMP/Godot.app/Contents/MacOS/Godot"
+        echo "GODOT=$engine" >> "$GITHUB_ENV"
+        "$engine" --headless --import > "$RUNNER_TEMP/import.log"
+    - name: Real clock sample on a hosted display
+      run: |
+        set -euo pipefail
+        clang -fobjc-arc -fmodules -framework Cocoa -framework CoreGraphics tools/film/display.m -o "$RUNNER_TEMP/screen"
+        "$RUNNER_TEMP/screen" "$RUNNER_TEMP/index" & helper=$!
+        trap 'kill "$helper" 2>/dev/null || :' EXIT
+        for i in {1..100}; do
+          [[ -s "$RUNNER_TEMP/index" ]] && break
+          kill -0 "$helper" 2>/dev/null || break
+          sleep .1
+        done
+        SCREEN=$(cat "$RUNNER_TEMP/index" 2>/dev/null || echo 0)
+        export SCREEN
+        python3 tools/highwatch/run.py "$SITE" "$RUNNER_TEMP/profile" --mode maxed
+    - name: Diagnostic receipts
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: highwatch-${{ matrix.site }}
+        path: |
+          ${{ runner.temp }}/profile
+          ${{ runner.temp }}/import.log

@@ -1,0 +1,313 @@
+Order ID,Stop,Crew,Policy,Outcome,Last wave,Left,Stars,Scrap left,Start scrap,Starter sale,Income,Spent,Posts,Paid hires,Q or E branch reached,Fittings,Damage,Kills,Support score,No more ground found
+deadwater-repeater-Q,Deadwater Pass,Ratchet,Q,lost,16,0,0,41,160,0,1296,1415,6,5,True,Q3 Q3 Q3 Q3 Q3 Q1,239460,586,0,False
+deadwater-repeater-E,Deadwater Pass,Ratchet,E,lost,17,0,0,46,160,0,1301,1415,6,5,True,E3 E3 E3 E3 E3 E1,276381,636,1000,False
+deadwater-repeater-mix,Deadwater Pass,Ratchet,mix,lost,17,0,0,9,160,0,1310,1461,6,5,True,E3 Q3 E3 Q3 E3 Q2,274916,633,2000,False
+deadwater-comb-Q,Deadwater Pass,Road comb,Q,lost,6,0,0,11,160,45,181,375,2,2,True,Q3 III,11203,53,52108,False
+deadwater-comb-E,Deadwater Pass,Road comb,E,lost,5,0,0,3,160,45,152,354,2,2,True,E3 II,2282,38,10897,False
+deadwater-mortar-Q,Deadwater Pass,Stovepipe,Q,won,18,16,2,102,160,45,1926,2029,5,5,True,Q3 Q3 Q3 Q3 III,335050,699,97291,False
+deadwater-mortar-E,Deadwater Pass,Stovepipe,E,won,18,3,1,116,160,45,1743,1832,4,4,True,E3 E3 E3 E3,333842,687,1000,False
+deadwater-winch-Q,Deadwater Pass,Tow hook,Q,lost,7,0,0,86,160,45,593,712,2,2,True,Q3 Q3,37727,169,49965,False
+deadwater-winch-E,Deadwater Pass,Tow hook,E,lost,7,0,0,88,160,45,595,712,2,2,True,E3 E3,33612,142,61554,False
+deadwater-sight-Q,Deadwater Pass,Long sight,Q,won,18,7,1,113,160,45,1918,2010,5,5,True,Q3 Q3 Q3 Q3 Q3,334010,688,21754,False
+deadwater-sight-E,Deadwater Pass,Long sight,E,won,18,10,1,117,160,45,1922,2010,5,5,True,E3 E3 E3 E3 E3,334240,692,2000,False
+deadwater-pitch-Q,Deadwater Pass,Pitch pot,Q,lost,8,0,0,102,160,45,498,601,2,2,True,Q3 Q2,61221,242,1000,False
+deadwater-pitch-E,Deadwater Pass,Pitch pot,E,lost,7,0,0,25,160,45,421,601,2,2,True,E3 E2,41372,194,1000,False
+deadwater-flak-Q,Deadwater Pass,Cloudburst,Q,lost,5,0,0,78,160,45,94,221,1,1,True,Q2,0,0,0,False
+deadwater-flak-E,Deadwater Pass,Cloudburst,E,lost,5,0,0,78,160,45,94,221,1,1,True,E2,0,0,0,False
+deadwater-rack-Q,Deadwater Pass,Bottle rack,Q,lost,5,0,0,91,160,45,456,570,1,1,True,Q3,14969,93,0,False
+deadwater-rack-E,Deadwater Pass,Bottle rack,E,lost,5,0,0,134,160,45,338,409,1,1,True,E2,9923,55,0,False
+deadwater-watch-Q,Deadwater Pass,Night watch,Q,lost,5,0,0,7,160,45,94,292,1,1,True,Q3,0,0,0,False
+deadwater-watch-E,Deadwater Pass,Night watch,E,lost,5,0,0,7,160,45,94,292,1,1,True,E3,0,0,0,False
+deadwater-standpipe-Q,Deadwater Pass,Standpipe,Q,lost,7,0,0,9,160,45,353,549,2,2,True,Q3 Issue,29462,129,17650,False
+deadwater-standpipe-E,Deadwater Pass,Standpipe,E,lost,6,0,0,26,160,45,245,424,1,1,True,E3,18752,100,13735,False
+deadwater-gang-Q,Deadwater Pass,Line gang,Q,lost,5,0,0,53,160,45,94,246,1,1,True,Q3,0,0,40806,False
+deadwater-gang-E,Deadwater Pass,Line gang,E,lost,5,0,0,53,160,45,94,246,1,1,True,E3,0,0,22536,False
+deadwater-scale-Q,Deadwater Pass,Checkweigher,Q,lost,5,0,0,42,160,45,94,257,1,1,True,Q3,0,0,57455,False
+deadwater-scale-E,Deadwater Pass,Checkweigher,E,lost,5,0,0,42,160,45,94,257,1,1,True,E3,0,0,38665,False
+deadwater-condenser-Q,Deadwater Pass,Condenser,Q,lost,5,0,0,66,160,45,94,233,1,1,True,Q3,0,0,95745,False
+deadwater-condenser-E,Deadwater Pass,Condenser,E,lost,5,0,0,66,160,45,94,233,1,1,True,E3,0,0,75904,False
+deadwater-sorter-Q,Deadwater Pass,Rag picker,Q,lost,5,0,0,47,160,45,94,252,1,1,True,Q3,0,0,39750,False
+deadwater-sorter-E,Deadwater Pass,Rag picker,E,lost,5,0,0,35,160,45,1172,1342,6,6,True,E3 E3 E3 E3 E3 Issue,0,0,233290,False
+deadwater-decant-Q,Deadwater Pass,Stand scale,Q,lost,5,0,0,60,160,45,94,239,1,1,True,Q3,0,0,38166,False
+deadwater-decant-E,Deadwater Pass,Stand scale,E,lost,5,0,0,44,160,45,556,717,3,3,True,E3 E3 E3,0,0,111666,False
+deadwater-capstan-Q,Deadwater Pass,Mooring post,Q,lost,5,0,0,37,160,45,94,262,1,1,True,Q3,0,0,78822,False
+deadwater-capstan-E,Deadwater Pass,Mooring post,E,lost,5,0,0,73,160,45,654,786,3,3,True,E3 E3 E3,0,0,151564,False
+deadwater-grit-Q,Deadwater Pass,Gritter,Q,lost,5,0,0,44,160,45,94,255,1,1,True,Q3,0,0,61389,False
+deadwater-grit-E,Deadwater Pass,Gritter,E,lost,5,0,0,43,160,45,489,651,3,3,True,E3 E3 E1,0,0,117151,False
+deadwater-blade-Q,Deadwater Pass,Blade crew,Q,lost,5,0,0,62,160,45,248,391,1,1,True,Q3,7225,44,0,False
+deadwater-blade-E,Deadwater Pass,Blade crew,E,lost,5,0,0,52,160,45,238,391,1,1,True,E3,8697,44,0,False
+deadwater-nest-Q,Deadwater Pass,Gun nest,Q,lost,15,0,0,53,160,45,1164,1316,4,4,True,Q3 Q3 Q3 Q3,216271,547,1000,False
+deadwater-nest-E,Deadwater Pass,Gun nest,E,lost,16,0,0,13,160,45,1220,1412,5,5,True,E3 E3 E3 E3 Issue,244348,596,2000,False
+limekiln-repeater-Q,Limekiln Cut,Ratchet,Q,lost,17,0,0,4,160,0,1464,1620,7,6,True,Q3 Q3 Q3 Q3 Q3 Q3 Issue,181219,704,2000,False
+limekiln-repeater-E,Limekiln Cut,Ratchet,E,lost,17,0,0,39,160,0,1429,1550,6,5,True,E3 E3 E3 E3 E3 E3,182009,705,2000,False
+limekiln-repeater-mix,Limekiln Cut,Ratchet,mix,lost,17,0,0,39,160,0,1429,1550,6,5,True,E3 Q3 E3 Q3 E3 Q3,181805,705,3000,False
+limekiln-comb-Q,Limekiln Cut,Road comb,Q,lost,5,0,0,57,160,45,115,263,1,1,True,Q3,2678,18,8833,False
+limekiln-comb-E,Limekiln Cut,Road comb,E,lost,5,0,0,46,160,45,104,263,1,1,True,E3,823,10,2990,False
+limekiln-mortar-Q,Limekiln Cut,Stovepipe,Q,lost,18,0,0,178,160,45,1805,1832,4,4,True,Q3 Q3 Q3 Q3,191340,725,57206,False
+limekiln-mortar-E,Limekiln Cut,Stovepipe,E,lost,17,0,0,73,160,45,1700,1832,4,4,True,E3 E3 E3 E3,180449,697,0,False
+limekiln-winch-Q,Limekiln Cut,Tow hook,Q,lost,9,0,0,43,160,45,1006,1168,4,4,True,Q3 Q3 Q3 Issue,53142,296,61387,False
+limekiln-winch-E,Limekiln Cut,Tow hook,E,lost,8,0,0,92,160,45,849,962,3,3,True,E3 E3 E2,39477,235,64854,False
+limekiln-sight-Q,Limekiln Cut,Long sight,Q,lost,17,0,0,27,160,45,1700,1878,5,5,True,Q3 Q3 Q3 Q3 Q2,164910,657,5726,False
+limekiln-sight-E,Limekiln Cut,Long sight,E,lost,17,0,0,46,160,45,1651,1810,5,5,True,E3 E3 E3 E3 E1,164862,656,2000,False
+limekiln-pitch-Q,Limekiln Cut,Pitch pot,Q,lost,7,0,0,15,160,45,530,720,2,2,True,Q3 Q3,30049,210,0,False
+limekiln-pitch-E,Limekiln Cut,Pitch pot,E,lost,8,0,0,6,160,45,665,864,3,3,True,E3 E3 III,44541,271,1000,False
+limekiln-flak-Q,Limekiln Cut,Cloudburst,Q,lost,5,0,0,79,160,45,95,221,1,1,True,Q2,45,1,0,False
+limekiln-flak-E,Limekiln Cut,Cloudburst,E,lost,5,0,0,79,160,45,95,221,1,1,True,E2,45,1,0,False
+limekiln-rack-Q,Limekiln Cut,Bottle rack,Q,lost,5,0,0,138,160,45,503,570,1,1,True,Q3,11944,113,0,False
+limekiln-rack-E,Limekiln Cut,Bottle rack,E,lost,5,0,0,77,160,45,442,570,1,1,True,E3,10057,95,1000,False
+limekiln-watch-Q,Limekiln Cut,Night watch,Q,lost,5,0,0,7,160,45,94,292,1,1,True,Q3,0,0,0,False
+limekiln-watch-E,Limekiln Cut,Night watch,E,lost,5,0,0,7,160,45,94,292,1,1,True,E3,0,0,0,False
+limekiln-standpipe-Q,Limekiln Cut,Standpipe,Q,lost,7,0,0,82,160,45,597,720,2,2,True,Q3 Q2,34131,233,1402,False
+limekiln-standpipe-E,Limekiln Cut,Standpipe,E,lost,6,0,0,29,160,45,399,575,2,2,True,E3 II,19700,164,162,False
+limekiln-gang-Q,Limekiln Cut,Line gang,Q,lost,5,0,0,53,160,45,94,246,1,1,True,Q3,0,0,50327,False
+limekiln-gang-E,Limekiln Cut,Line gang,E,lost,5,0,0,53,160,45,94,246,1,1,True,E3,0,0,26759,False
+limekiln-scale-Q,Limekiln Cut,Checkweigher,Q,lost,5,0,0,42,160,45,94,257,1,1,True,Q3,0,0,55566,False
+limekiln-scale-E,Limekiln Cut,Checkweigher,E,lost,5,0,0,42,160,45,94,257,1,1,True,E3,0,0,40570,False
+limekiln-condenser-Q,Limekiln Cut,Condenser,Q,lost,5,0,0,66,160,45,94,233,1,1,True,Q3,0,0,105474,False
+limekiln-condenser-E,Limekiln Cut,Condenser,E,lost,5,0,0,66,160,45,94,233,1,1,True,E3,0,0,81075,False
+limekiln-sorter-Q,Limekiln Cut,Rag picker,Q,lost,5,0,0,47,160,45,94,252,1,1,True,Q3,0,0,37500,False
+limekiln-sorter-E,Limekiln Cut,Rag picker,E,lost,5,0,0,89,160,45,1144,1260,5,5,True,E3 E3 E3 E3 E3,0,0,226500,False
+limekiln-decant-Q,Limekiln Cut,Stand scale,Q,lost,5,0,0,60,160,45,94,239,1,1,True,Q3,0,0,40676,False
+limekiln-decant-E,Limekiln Cut,Stand scale,E,lost,5,0,0,74,160,45,586,717,3,3,True,E3 E3 E3,0,0,118582,False
+limekiln-capstan-Q,Limekiln Cut,Mooring post,Q,lost,5,0,0,37,160,45,94,262,1,1,True,Q3,0,0,66095,False
+limekiln-capstan-E,Limekiln Cut,Mooring post,E,lost,5,0,0,66,160,45,570,709,3,3,True,E3 E3 E2,0,0,125301,False
+limekiln-grit-Q,Limekiln Cut,Gritter,Q,lost,5,0,0,44,160,45,94,255,1,1,True,Q3,0,0,50355,False
+limekiln-grit-E,Limekiln Cut,Gritter,E,lost,5,0,0,14,160,45,434,625,3,3,True,E3 E3 III,0,0,97204,False
+limekiln-blade-Q,Limekiln Cut,Blade crew,Q,lost,5,0,0,19,160,45,344,530,2,2,True,Q3 II,9800,97,0,False
+limekiln-blade-E,Limekiln Cut,Blade crew,E,lost,5,0,0,10,160,45,335,530,2,2,True,E3 II,10777,99,0,False
+limekiln-nest-Q,Limekiln Cut,Gun nest,Q,won,18,14,2,80,160,45,1849,1974,6,6,True,Q3 Q3 Q3 Q3 Q3 Q3,211661,782,3000,False
+limekiln-nest-E,Limekiln Cut,Gun nest,E,lost,13,0,0,69,160,45,1180,1316,4,4,True,E3 E3 E3 E3,112955,508,3000,False
+salt-repeater-Q,Salt Exchange,Ratchet,Q,lost,9,0,0,63,160,0,824,921,4,3,True,Q3 Q3 Q3 Q2,92621,306,0,False
+salt-repeater-E,Salt Exchange,Ratchet,E,lost,17,0,0,88,160,0,1389,1461,6,5,True,E3 E3 E3 E3 E3 E2,316316,664,0,False
+salt-repeater-mix,Salt Exchange,Ratchet,mix,lost,16,0,0,59,160,0,1360,1461,6,5,True,E3 Q3 E3 Q3 E3 Q2,290526,635,0,False
+salt-comb-Q,Salt Exchange,Road comb,Q,lost,4,0,0,30,160,45,88,263,1,1,True,Q3,4186,7,20238,False
+salt-comb-E,Salt Exchange,Road comb,E,lost,4,0,0,28,160,45,86,263,1,1,True,E3,1786,5,9792,False
+salt-mortar-Q,Salt Exchange,Stovepipe,Q,lost,16,0,0,2,160,45,1489,1692,4,4,True,Q3 Q3 Q3 Q2,277387,603,110695,False
+salt-mortar-E,Salt Exchange,Stovepipe,E,lost,8,0,0,129,160,45,700,776,2,2,True,E3 E2,66449,237,0,False
+salt-winch-Q,Salt Exchange,Tow hook,Q,lost,6,0,0,92,160,45,599,712,2,2,True,Q3 Q3,27995,139,39460,False
+salt-winch-E,Salt Exchange,Tow hook,E,lost,6,0,0,49,160,45,556,712,2,2,True,E3 E3,26498,121,46361,False
+salt-sight-Q,Salt Exchange,Long sight,Q,lost,16,0,0,35,160,45,1438,1608,4,4,True,Q3 Q3 Q3 Q3,259999,586,13680,False
+salt-sight-E,Salt Exchange,Long sight,E,lost,16,0,0,52,160,45,1455,1608,4,4,True,E3 E3 E3 E3,259870,586,0,False
+salt-pitch-Q,Salt Exchange,Pitch pot,Q,lost,7,0,0,12,160,45,706,899,3,3,True,Q3 Q3 Q1,65001,238,0,False
+salt-pitch-E,Salt Exchange,Pitch pot,E,lost,6,0,0,98,160,45,494,601,2,2,True,E3 E2,33691,161,0,False
+salt-flak-Q,Salt Exchange,Cloudburst,Q,lost,4,0,0,69,160,45,85,221,1,1,True,Q2,148,2,0,False
+salt-flak-E,Salt Exchange,Cloudburst,E,lost,4,0,0,69,160,45,85,221,1,1,True,E2,148,2,0,False
+salt-rack-Q,Salt Exchange,Bottle rack,Q,lost,4,0,0,78,160,45,443,570,1,1,True,Q3,14414,98,0,False
+salt-rack-E,Salt Exchange,Bottle rack,E,lost,4,0,0,154,160,45,358,409,1,1,True,E2,10514,65,0,False
+salt-watch-Q,Salt Exchange,Night watch,Q,lost,4,0,0,88,160,45,81,198,1,1,True,Q2,0,0,0,False
+salt-watch-E,Salt Exchange,Night watch,E,lost,4,0,0,88,160,45,81,198,1,1,True,E2,0,0,0,False
+salt-standpipe-Q,Salt Exchange,Standpipe,Q,lost,5,0,0,11,160,45,416,610,2,2,True,Q3 III,22345,138,3977,False
+salt-standpipe-E,Salt Exchange,Standpipe,E,lost,5,0,0,95,160,45,314,424,1,1,True,E3,19478,123,4043,False
+salt-gang-Q,Salt Exchange,Line gang,Q,lost,4,0,0,40,160,45,81,246,1,1,True,Q3,0,0,34185,False
+salt-gang-E,Salt Exchange,Line gang,E,lost,4,0,0,40,160,45,81,246,1,1,True,E3,0,0,17554,False
+salt-scale-Q,Salt Exchange,Checkweigher,Q,lost,4,0,0,29,160,45,81,257,1,1,True,Q3,0,0,42723,False
+salt-scale-E,Salt Exchange,Checkweigher,E,lost,4,0,0,29,160,45,81,257,1,1,True,E3,0,0,28766,False
+salt-condenser-Q,Salt Exchange,Condenser,Q,lost,4,0,0,53,160,45,81,233,1,1,True,Q3,0,0,90877,False
+salt-condenser-E,Salt Exchange,Condenser,E,lost,4,0,0,53,160,45,81,233,1,1,True,E3,0,0,81022,False
+salt-sorter-Q,Salt Exchange,Rag picker,Q,lost,4,0,0,34,160,45,81,252,1,1,True,Q3,0,0,22750,False
+salt-sorter-E,Salt Exchange,Rag picker,E,lost,4,0,0,66,160,45,543,682,3,3,True,E3 E3 E2,0,0,106160,False
+salt-decant-Q,Salt Exchange,Stand scale,Q,lost,4,0,0,47,160,45,81,239,1,1,True,Q3,0,0,27976,False
+salt-decant-E,Salt Exchange,Stand scale,E,lost,4,0,0,15,160,45,393,583,3,3,True,E3 E3 III,0,0,77527,False
+salt-capstan-Q,Salt Exchange,Mooring post,Q,lost,4,0,0,24,160,45,81,262,1,1,True,Q3,0,0,37485,False
+salt-capstan-E,Salt Exchange,Mooring post,E,lost,4,0,0,49,160,45,368,524,2,2,True,E3 E3,0,0,76891,False
+salt-grit-Q,Salt Exchange,Gritter,Q,lost,4,0,0,31,160,45,81,255,1,1,True,Q3,0,0,33105,False
+salt-grit-E,Salt Exchange,Gritter,E,lost,4,0,0,35,160,45,226,396,2,2,True,E3 E1,0,0,50488,False
+salt-blade-Q,Salt Exchange,Blade crew,Q,lost,4,0,0,15,160,45,81,271,1,1,True,Q2,0,0,0,False
+salt-blade-E,Salt Exchange,Blade crew,E,lost,4,0,0,23,160,45,209,391,1,1,True,E3,6204,31,0,False
+salt-nest-Q,Salt Exchange,Gun nest,Q,lost,13,0,0,49,160,45,1160,1316,4,4,True,Q3 Q3 Q3 Q3,203239,507,0,False
+salt-nest-E,Salt Exchange,Gun nest,E,lost,13,0,0,50,160,45,1161,1316,4,4,True,E3 E3 E3 E3,187010,474,0,False
+coast-repeater-Q,Low Tide Works,Ratchet,Q,lost,13,0,0,34,160,0,1335,1461,6,5,True,Q3 Q3 Q3 Q3 Q3 Q2,160851,533,2000,False
+coast-repeater-E,Low Tide Works,Ratchet,E,lost,15,0,0,86,160,0,1387,1461,6,5,True,E3 E3 E3 E3 E3 E2,221567,656,4000,False
+coast-repeater-mix,Low Tide Works,Ratchet,mix,lost,14,0,0,5,160,0,1395,1550,6,5,True,E3 Q3 E3 Q3 E3 Q3,202606,616,4000,False
+coast-comb-Q,Low Tide Works,Road comb,Q,lost,4,0,0,29,160,45,87,263,1,1,True,Q3,3688,6,18670,False
+coast-comb-E,Low Tide Works,Road comb,E,lost,4,0,0,27,160,45,85,263,1,1,True,E3,1657,4,9564,False
+coast-mortar-Q,Low Tide Works,Stovepipe,Q,lost,14,0,0,18,160,45,1432,1619,4,4,True,Q3 Q3 Q3 Q1,183200,566,66010,False
+coast-mortar-E,Low Tide Works,Stovepipe,E,lost,13,0,0,101,160,45,1270,1374,3,3,True,E3 E3 E3,156231,512,0,False
+coast-winch-Q,Low Tide Works,Tow hook,Q,lost,4,0,0,28,160,45,429,606,2,2,True,Q3 Q2,9678,81,23590,False
+coast-winch-E,Low Tide Works,Tow hook,E,lost,4,0,0,20,160,45,421,606,2,2,True,E3 E2,9680,71,17959,False
+coast-sight-Q,Low Tide Works,Long sight,Q,lost,13,0,0,113,160,45,1384,1476,4,4,True,Q3 Q3 Q3 Q2,155356,512,4182,False
+coast-sight-E,Low Tide Works,Long sight,E,lost,13,0,0,115,160,45,1386,1476,4,4,True,E3 E3 E3 E2,156114,514,4000,False
+coast-pitch-Q,Low Tide Works,Pitch pot,Q,lost,4,0,0,104,160,45,140,241,1,1,True,Q2,7710,41,0,False
+coast-pitch-E,Low Tide Works,Pitch pot,E,lost,4,0,0,14,160,45,169,360,1,1,True,E3,7597,51,0,False
+coast-flak-Q,Low Tide Works,Cloudburst,Q,lost,4,0,0,83,160,45,99,221,1,1,True,Q2,693,9,0,False
+coast-flak-E,Low Tide Works,Cloudburst,E,lost,4,0,0,83,160,45,99,221,1,1,True,E2,693,9,0,False
+coast-rack-Q,Low Tide Works,Bottle rack,Q,lost,4,0,0,66,160,45,431,570,1,1,True,Q3,9851,87,0,False
+coast-rack-E,Low Tide Works,Bottle rack,E,lost,4,0,0,56,160,45,421,570,1,1,True,E3,9193,79,0,False
+coast-watch-Q,Low Tide Works,Night watch,Q,lost,4,0,0,88,160,45,81,198,1,1,True,Q2,0,0,0,False
+coast-watch-E,Low Tide Works,Night watch,E,lost,4,0,0,88,160,45,81,198,1,1,True,E2,0,0,0,False
+coast-standpipe-Q,Low Tide Works,Standpipe,Q,lost,4,0,0,2,160,45,346,549,2,2,True,Q3 Issue,9761,86,874,False
+coast-standpipe-E,Low Tide Works,Standpipe,E,lost,4,0,0,15,160,45,234,424,1,1,True,E3,8640,77,1036,False
+coast-gang-Q,Low Tide Works,Line gang,Q,lost,4,0,0,40,160,45,81,246,1,1,True,Q3,0,0,48685,False
+coast-gang-E,Low Tide Works,Line gang,E,lost,4,0,0,40,160,45,81,246,1,1,True,E3,0,0,26824,False
+coast-scale-Q,Low Tide Works,Checkweigher,Q,lost,4,0,0,29,160,45,81,257,1,1,True,Q3,0,0,61548,False
+coast-scale-E,Low Tide Works,Checkweigher,E,lost,4,0,0,29,160,45,81,257,1,1,True,E3,0,0,42010,False
+coast-condenser-Q,Low Tide Works,Condenser,Q,lost,4,0,0,53,160,45,81,233,1,1,True,Q3,0,0,90348,False
+coast-condenser-E,Low Tide Works,Condenser,E,lost,4,0,0,53,160,45,81,233,1,1,True,E3,0,0,85055,False
+coast-sorter-Q,Low Tide Works,Rag picker,Q,lost,4,0,0,34,160,45,81,252,1,1,True,Q3,0,0,28250,False
+coast-sorter-E,Low Tide Works,Rag picker,E,lost,4,0,0,62,160,45,865,1008,4,4,True,E3 E3 E3 E3,0,0,169370,False
+coast-decant-Q,Low Tide Works,Stand scale,Q,lost,4,0,0,47,160,45,81,239,1,1,True,Q3,0,0,41773,False
+coast-decant-E,Low Tide Works,Stand scale,E,lost,4,0,0,7,160,45,519,717,3,3,True,E3 E3 E3,0,0,109935,False
+coast-capstan-Q,Low Tide Works,Mooring post,Q,lost,4,0,0,24,160,45,81,262,1,1,True,Q3,0,0,61188,False
+coast-capstan-E,Low Tide Works,Mooring post,E,lost,4,0,0,4,160,45,508,709,3,3,True,E3 E3 E2,0,0,115626,False
+coast-grit-Q,Low Tide Works,Gritter,Q,lost,4,0,0,31,160,45,81,255,1,1,True,Q3,0,0,34668,False
+coast-grit-E,Low Tide Works,Gritter,E,lost,4,0,0,71,160,45,301,435,2,2,True,E3 E2,0,0,65253,False
+coast-blade-Q,Low Tide Works,Blade crew,Q,lost,4,0,0,77,160,45,143,271,1,1,True,Q2,4482,25,0,False
+coast-blade-E,Low Tide Works,Blade crew,E,lost,4,0,0,76,160,45,142,271,1,1,True,E2,5419,34,0,False
+coast-nest-Q,Low Tide Works,Gun nest,Q,lost,16,0,0,78,160,45,1518,1645,5,5,True,Q3 Q3 Q3 Q3 Q3,246568,687,5000,False
+coast-nest-E,Low Tide Works,Gun nest,E,lost,12,0,0,10,160,45,1217,1412,5,5,True,E3 E3 E3 E3 Issue,141421,491,3000,False
+canal-repeater-Q,Ropewalk,Ratchet,Q,lost,13,0,0,17,242,0,696,921,4,3,True,Q3 Q3 Q3 Q2,77516,334,0,False
+canal-repeater-E,Ropewalk,Ratchet,E,lost,16,0,0,63,242,0,831,1010,4,3,True,E3 E3 E3 E3,123837,448,0,False
+canal-repeater-mix,Ropewalk,Ratchet,mix,lost,18,0,0,9,242,0,884,1117,5,4,True,Q3 E3 Q3 Q3 III,144233,486,0,False
+canal-comb-Q,Ropewalk,Road comb,Q,lost,4,0,0,2,242,45,90,375,2,2,True,Q3 III,2227,22,4418,False
+canal-comb-E,Ropewalk,Road comb,E,lost,4,0,0,9,242,45,60,338,2,2,True,E3 Issue,437,0,2248,False
+canal-mortar-Q,Ropewalk,Stovepipe,Q,lost,4,0,0,51,242,45,222,458,1,1,True,Q3,6023,63,556,False
+canal-mortar-E,Ropewalk,Stovepipe,E,lost,4,0,0,51,242,45,222,458,1,1,True,E3,6021,63,0,False
+canal-winch-Q,Ropewalk,Tow hook,Q,lost,4,0,0,11,242,45,235,511,2,2,True,Q3 III,6216,58,11749,False
+canal-winch-E,Ropewalk,Tow hook,E,lost,4,0,0,36,242,45,229,480,2,2,True,E3 II,6090,55,10578,False
+canal-sight-Q,Ropewalk,Long sight,Q,lost,8,0,0,46,242,45,431,672,2,2,True,Q3 Q2,22707,151,0,False
+canal-sight-E,Ropewalk,Long sight,E,lost,8,0,0,50,242,45,435,672,2,2,True,E3 E2,23833,155,0,False
+canal-pitch-Q,Ropewalk,Pitch pot,Q,lost,4,0,0,20,242,45,209,476,2,2,True,Q3 II,6036,64,0,False
+canal-pitch-E,Ropewalk,Pitch pot,E,lost,4,0,0,21,242,45,210,476,2,2,True,E3 II,5429,58,0,False
+canal-flak-Q,Ropewalk,Cloudburst,Q,lost,4,0,0,20,242,45,60,327,1,1,True,Q3,0,0,0,False
+canal-flak-E,Ropewalk,Cloudburst,E,lost,4,0,0,29,242,45,69,327,1,1,True,E3,699,9,0,False
+canal-rack-Q,Ropewalk,Bottle rack,Q,lost,5,0,0,26,242,45,309,570,1,1,True,Q3,10145,85,0,False
+canal-rack-E,Ropewalk,Bottle rack,E,lost,4,0,0,51,242,45,173,409,1,1,True,E2,5618,49,0,False
+canal-watch-Q,Ropewalk,Night watch,Q,lost,4,0,0,55,242,45,60,292,1,1,True,Q3,0,0,0,False
+canal-watch-E,Ropewalk,Night watch,E,lost,4,0,0,55,242,45,60,292,1,1,True,E3,0,0,0,False
+canal-standpipe-Q,Ropewalk,Standpipe,Q,lost,4,0,0,54,242,45,191,424,1,1,True,Q3,5683,61,289,False
+canal-standpipe-E,Ropewalk,Standpipe,E,lost,4,0,0,53,242,45,190,424,1,1,True,E3,5539,60,289,False
+canal-gang-Q,Ropewalk,Line gang,Q,lost,4,0,0,66,242,45,271,492,2,2,True,Q3 Q3,0,0,19294,False
+canal-gang-E,Ropewalk,Line gang,E,lost,4,0,0,7,242,45,290,570,3,3,True,E3 E3 Issue,0,0,12278,False
+canal-scale-Q,Ropewalk,Checkweigher,Q,lost,4,0,0,11,242,45,60,336,2,2,True,Q3 Issue,0,0,12706,False
+canal-scale-E,Ropewalk,Checkweigher,E,lost,4,0,0,11,242,45,60,336,2,2,True,E3 Issue,0,0,10451,False
+canal-condenser-Q,Ropewalk,Condenser,Q,lost,4,0,0,12,242,45,60,335,2,2,True,Q3 III,0,0,149067,False
+canal-condenser-E,Ropewalk,Condenser,E,lost,4,0,0,12,242,45,60,335,2,2,True,E3 III,0,0,160179,False
+canal-sorter-Q,Ropewalk,Rag picker,Q,lost,4,0,0,13,242,45,60,334,2,2,True,Q3 Issue,0,0,15000,False
+canal-sorter-E,Ropewalk,Rag picker,E,lost,4,0,0,11,242,45,480,756,3,3,True,E3 E3 E3,0,0,90600,False
+canal-decant-Q,Ropewalk,Stand scale,Q,lost,4,0,0,3,242,45,60,344,2,2,True,Q3 III,0,0,16849,False
+canal-decant-E,Ropewalk,Stand scale,E,lost,4,0,0,35,242,45,354,606,3,3,True,E3 E3 E1,0,0,68514,False
+canal-capstan-Q,Ropewalk,Mooring post,Q,lost,4,0,0,85,242,45,60,262,1,1,True,Q3,0,0,21092,False
+canal-capstan-E,Ropewalk,Mooring post,E,lost,4,0,0,18,242,45,95,364,2,2,True,E3 II,0,0,17433,False
+canal-grit-Q,Ropewalk,Gritter,Q,lost,4,0,0,13,242,45,60,334,2,2,True,Q3 Issue,0,0,16715,False
+canal-grit-E,Ropewalk,Gritter,E,lost,4,0,0,2,242,45,85,370,2,2,True,E3 III,0,0,17942,False
+canal-blade-Q,Ropewalk,Blade crew,Q,lost,4,0,0,80,242,45,184,391,1,1,True,Q3,5120,45,0,False
+canal-blade-E,Ropewalk,Blade crew,E,lost,4,0,0,105,242,45,209,391,1,1,True,E3,5006,47,0,False
+canal-nest-Q,Ropewalk,Gun nest,Q,lost,4,0,0,5,242,45,224,506,2,2,True,Q3 Q1,6138,65,0,False
+canal-nest-E,Ropewalk,Gun nest,E,lost,4,0,0,5,242,45,224,506,2,2,True,E3 E1,6138,65,0,False
+mill-repeater-Q,Rag mill,Ratchet,Q,lost,17,0,0,57,224,0,1113,1280,5,4,True,Q3 Q3 Q3 Q3 Q3,97100,520,0,False
+mill-repeater-E,Rag mill,Ratchet,E,lost,17,0,0,59,224,0,1115,1280,5,4,True,E3 E3 E3 E3 E3,98551,528,0,False
+mill-repeater-mix,Rag mill,Ratchet,mix,lost,17,0,0,68,224,0,1124,1280,5,4,True,Q3 E3 Q3 E3 Q3,98118,525,0,False
+mill-comb-Q,Rag mill,Road comb,Q,lost,4,0,0,8,224,45,114,375,2,2,True,Q3 III,2037,25,5807,False
+mill-comb-E,Rag mill,Road comb,E,lost,4,0,0,12,224,45,81,338,2,2,True,E3 Issue,363,0,2698,False
+mill-mortar-Q,Rag mill,Stovepipe,Q,lost,11,0,0,14,224,45,906,1161,3,3,True,Q3 Q3 Q1,41935,305,10506,False
+mill-mortar-E,Rag mill,Stovepipe,E,lost,11,0,0,39,224,45,883,1113,3,3,True,E3 E3 III,42561,306,0,False
+mill-winch-Q,Rag mill,Tow hook,Q,lost,11,0,0,74,224,45,873,1068,3,3,True,Q3 Q3 Q3,41300,298,41063,False
+mill-winch-E,Rag mill,Tow hook,E,lost,6,0,0,26,224,45,469,712,2,2,True,E3 E3,10697,113,17229,False
+mill-sight-Q,Rag mill,Long sight,Q,lost,11,0,0,67,224,45,872,1074,3,3,True,Q3 Q3 Q2,42309,307,0,False
+mill-sight-E,Rag mill,Long sight,E,lost,11,0,0,67,224,45,872,1074,3,3,True,E3 E3 E2,42309,307,0,False
+mill-pitch-Q,Rag mill,Pitch pot,Q,lost,11,0,0,101,224,45,793,961,3,3,True,Q3 Q3 Q2,41794,303,0,False
+mill-pitch-E,Rag mill,Pitch pot,E,lost,11,0,0,45,224,45,856,1080,3,3,True,E3 E3 E3,41668,303,0,False
+mill-flak-Q,Rag mill,Cloudburst,Q,lost,4,0,0,31,224,45,89,327,1,1,True,Q3,188,4,0,False
+mill-flak-E,Rag mill,Cloudburst,E,lost,4,0,0,34,224,45,92,327,1,1,True,E3,326,7,0,False
+mill-rack-Q,Rag mill,Bottle rack,Q,lost,4,0,0,63,224,45,364,570,1,1,True,Q3,4507,62,0,False
+mill-rack-E,Rag mill,Bottle rack,E,lost,4,0,0,66,224,45,367,570,1,1,True,E3,4413,60,0,False
+mill-watch-Q,Rag mill,Night watch,Q,lost,4,0,0,58,224,45,81,292,1,1,True,Q3,0,0,0,False
+mill-watch-E,Rag mill,Night watch,E,lost,4,0,0,58,224,45,81,292,1,1,True,E3,0,0,0,False
+mill-standpipe-Q,Rag mill,Standpipe,Q,lost,11,0,0,29,224,45,838,1078,3,3,True,Q3 Q3 Q1,41955,304,591,False
+mill-standpipe-E,Rag mill,Standpipe,E,lost,10,0,0,12,224,45,742,999,3,3,True,E3 E3 II,30517,249,324,False
+mill-gang-Q,Rag mill,Line gang,Q,lost,4,0,0,12,224,45,81,338,2,2,True,Q3 II,0,0,34071,False
+mill-gang-E,Rag mill,Line gang,E,lost,4,0,0,12,224,45,81,338,2,2,True,E3 II,0,0,17203,False
+mill-scale-Q,Rag mill,Checkweigher,Q,lost,4,0,0,14,224,45,81,336,2,2,True,Q3 Issue,0,0,39141,False
+mill-scale-E,Rag mill,Checkweigher,E,lost,4,0,0,14,224,45,81,336,2,2,True,E3 Issue,0,0,26195,False
+mill-condenser-Q,Rag mill,Condenser,Q,lost,4,0,0,15,224,45,81,335,2,2,True,Q3 III,0,0,44918,False
+mill-condenser-E,Rag mill,Condenser,E,lost,4,0,0,15,224,45,81,335,2,2,True,E3 III,0,0,42880,False
+mill-sorter-Q,Rag mill,Rag picker,Q,lost,4,0,0,1,224,45,81,349,2,2,True,Q3 II,0,0,14500,False
+mill-sorter-E,Rag mill,Rag picker,E,lost,4,0,0,49,224,45,536,756,3,3,True,E3 E3 E3,0,0,98150,False
+mill-decant-Q,Rag mill,Stand scale,Q,lost,4,0,0,6,224,45,81,344,2,2,True,Q3 III,0,0,31674,False
+mill-decant-E,Rag mill,Stand scale,E,lost,4,0,0,24,224,45,399,644,3,3,True,E3 E3 E2,0,0,79368,False
+mill-capstan-Q,Rag mill,Mooring post,Q,lost,4,0,0,1,224,45,81,349,2,2,True,Q3 Issue,0,0,13826,False
+mill-capstan-E,Rag mill,Mooring post,E,lost,4,0,0,34,224,45,172,407,2,2,True,E3 E1,0,0,24361,False
+mill-grit-Q,Rag mill,Gritter,Q,lost,4,0,0,0,224,45,81,350,2,2,True,Q3 II,0,0,10990,False
+mill-grit-E,Rag mill,Gritter,E,lost,4,0,0,19,224,45,146,396,2,2,True,E3 E1,0,0,19516,False
+mill-blade-Q,Rag mill,Blade crew,Q,lost,4,0,0,29,224,45,290,530,2,2,True,Q3 II,3696,50,0,False
+mill-blade-E,Rag mill,Blade crew,E,lost,6,0,0,86,224,45,479,662,2,2,True,E3 E2,11971,128,0,False
+mill-nest-Q,Rag mill,Gun nest,Q,lost,17,0,0,62,224,45,1109,1316,4,4,True,Q3 Q3 Q3 Q3,97391,523,0,False
+mill-nest-E,Rag mill,Gun nest,E,lost,11,0,0,20,224,45,854,1103,4,4,True,E3 E3 E3 II,42366,307,0,False
+dock-repeater-Q,Dry Dock 12,Ratchet,Q,lost,15,0,0,54,300,0,945,1191,5,4,True,Q3 Q3 Q3 Q3 Q2,79652,352,0,False
+dock-repeater-E,Dry Dock 12,Ratchet,E,lost,16,0,0,13,300,0,993,1280,5,4,True,E3 E3 E3 E3 E3,92304,382,0,False
+dock-repeater-mix,Dry Dock 12,Ratchet,mix,lost,16,0,0,19,300,0,999,1280,5,4,True,Q3 E3 Q3 E3 E3,92113,382,0,False
+dock-comb-Q,Dry Dock 12,Road comb,Q,lost,4,0,0,41,300,45,98,402,2,2,True,Q3 Q1,3188,17,15661,False
+dock-comb-E,Dry Dock 12,Road comb,E,lost,4,0,0,24,300,45,81,402,2,2,True,E3 E1,661,0,6772,False
+dock-mortar-Q,Dry Dock 12,Stovepipe,Q,lost,4,0,0,56,300,45,299,588,2,2,True,Q3 Issue,5592,57,724,False
+dock-mortar-E,Dry Dock 12,Stovepipe,E,lost,4,0,0,49,300,45,292,588,2,2,True,E3 Issue,5574,56,0,False
+dock-winch-Q,Dry Dock 12,Tow hook,Q,lost,18,0,0,56,300,45,1385,1674,5,5,True,Q3 Q3 Q3 Q3 Q2,117318,442,120117,False
+dock-winch-E,Dry Dock 12,Tow hook,E,lost,10,0,0,11,300,45,734,1068,3,3,True,E3 E3 E3,34521,205,68110,False
+dock-sight-Q,Dry Dock 12,Long sight,Q,lost,15,0,0,64,300,45,1127,1408,4,4,True,Q3 Q3 Q3 Q1,79046,327,1836,False
+dock-sight-E,Dry Dock 12,Long sight,E,lost,15,0,0,2,300,45,1133,1476,4,4,True,E3 E3 E3 E2,79045,327,0,False
+dock-pitch-Q,Dry Dock 12,Pitch pot,Q,lost,4,0,0,30,300,45,189,504,2,2,True,Q3 III,4741,48,0,False
+dock-pitch-E,Dry Dock 12,Pitch pot,E,lost,4,0,0,16,300,45,210,539,2,2,True,E3 E1,4981,49,0,False
+dock-flak-Q,Dry Dock 12,Cloudburst,Q,lost,4,0,0,9,300,45,81,417,2,2,True,Q3 Issue,0,0,0,False
+dock-flak-E,Dry Dock 12,Cloudburst,E,lost,4,0,0,14,300,45,86,417,2,2,True,E3 Issue,273,5,0,False
+dock-rack-Q,Dry Dock 12,Bottle rack,Q,lost,14,0,0,4,300,45,1062,1403,3,3,True,Q3 Q3 III,66816,298,0,False
+dock-rack-E,Dry Dock 12,Bottle rack,E,lost,4,0,0,33,300,45,258,570,1,1,True,E3,4409,44,0,False
+dock-watch-Q,Dry Dock 12,Night watch,Q,lost,4,0,0,13,300,45,81,413,2,2,True,Q3 III,0,0,0,False
+dock-watch-E,Dry Dock 12,Night watch,E,lost,4,0,0,13,300,45,81,413,2,2,True,E3 III,0,0,0,False
+dock-standpipe-Q,Dry Dock 12,Standpipe,Q,lost,4,0,0,7,300,45,211,549,2,2,True,Q3 Issue,4055,45,0,False
+dock-standpipe-E,Dry Dock 12,Standpipe,E,lost,4,0,0,124,300,45,203,424,1,1,True,E3,3986,43,0,False
+dock-gang-Q,Dry Dock 12,Line gang,Q,lost,4,0,0,8,300,45,81,418,2,2,True,Q3 Q2,0,0,20909,False
+dock-gang-E,Dry Dock 12,Line gang,E,lost,4,0,0,8,300,45,81,418,2,2,True,E3 E2,0,0,15375,False
+dock-scale-Q,Dry Dock 12,Checkweigher,Q,lost,4,0,0,28,300,45,81,398,2,2,True,Q3 Q1,0,0,25912,False
+dock-scale-E,Dry Dock 12,Checkweigher,E,lost,4,0,0,28,300,45,81,398,2,2,True,E3 E1,0,0,20325,False
+dock-condenser-Q,Dry Dock 12,Condenser,Q,lost,4,0,0,30,300,45,81,396,2,2,True,Q3 Q2,0,0,94381,False
+dock-condenser-E,Dry Dock 12,Condenser,E,lost,4,0,0,30,300,45,81,396,2,2,True,E3 E2,0,0,80906,False
+dock-sorter-Q,Dry Dock 12,Rag picker,Q,lost,4,0,0,34,300,45,81,392,2,2,True,Q3 Q1,0,0,13750,False
+dock-sorter-E,Dry Dock 12,Rag picker,E,lost,4,0,0,59,300,45,396,682,3,3,True,E3 E3 E2,0,0,70450,False
+dock-decant-Q,Dry Dock 12,Stand scale,Q,lost,4,0,0,21,300,45,81,405,2,2,True,Q3 Q2,0,0,22226,False
+dock-decant-E,Dry Dock 12,Stand scale,E,lost,4,0,0,6,300,45,267,606,3,3,True,E3 E3 E1,0,0,50281,False
+dock-capstan-Q,Dry Dock 12,Mooring post,Q,lost,4,0,0,19,300,45,81,407,2,2,True,Q3 Q1,0,0,14227,False
+dock-capstan-E,Dry Dock 12,Mooring post,E,lost,4,0,0,7,300,45,109,447,2,2,True,E3 E2,0,0,16195,False
+dock-grit-Q,Dry Dock 12,Gritter,Q,lost,4,0,0,30,300,45,81,396,2,2,True,Q3 Q1,0,0,10766,False
+dock-grit-E,Dry Dock 12,Gritter,E,lost,4,0,0,21,300,45,111,435,2,2,True,E3 E2,0,0,14579,False
+dock-blade-Q,Dry Dock 12,Blade crew,Q,lost,4,0,0,6,300,45,191,530,2,2,True,Q3 II,3940,41,0,False
+dock-blade-E,Dry Dock 12,Blade crew,E,lost,4,0,0,7,300,45,223,561,2,2,True,E3 III,4156,44,0,False
+dock-nest-Q,Dry Dock 12,Gun nest,Q,lost,10,0,0,97,300,45,639,887,3,3,True,Q3 Q3 Q2,33000,206,0,False
+dock-nest-E,Dry Dock 12,Gun nest,E,lost,13,0,0,32,300,45,851,1164,4,4,True,E3 E3 E3 E1,62384,304,0,False
+thaw-repeater-Q,The thaw line,Ratchet,Q,lost,15,0,0,19,397,0,1009,1387,6,5,True,Q3 Q3 Q3 Q3 Q3 III,125147,346,0,False
+thaw-repeater-E,The thaw line,Ratchet,E,lost,16,0,0,13,397,0,982,1366,6,5,True,E3 E3 E3 E3 E3 II,141718,372,0,False
+thaw-repeater-mix,The thaw line,Ratchet,mix,lost,15,0,0,21,397,0,1011,1387,6,5,True,Q3 Q3 Q3 E3 E3 III,125814,348,0,False
+thaw-comb-Q,The thaw line,Road comb,Q,lost,5,0,0,38,397,45,122,526,2,2,True,Q3 Q3,8116,26,40404,False
+thaw-comb-E,The thaw line,Road comb,E,lost,4,0,0,79,397,45,81,444,2,2,True,E3 E2,2122,0,15479,False
+thaw-mortar-Q,The thaw line,Stovepipe,Q,lost,15,0,0,122,397,45,1054,1374,3,3,True,Q3 Q3 Q3,113827,307,45877,False
+thaw-mortar-E,The thaw line,Stovepipe,E,lost,15,0,0,3,397,45,1065,1504,4,4,True,E3 E3 E3 Issue,112409,306,0,False
+thaw-winch-Q,The thaw line,Tow hook,Q,lost,13,0,0,10,397,45,992,1424,4,4,True,Q3 Q3 Q3 Q3,89417,276,66450,False
+thaw-winch-E,The thaw line,Tow hook,E,lost,11,0,0,24,397,45,845,1263,4,4,True,E3 E3 E3 E1,63015,216,81987,False
+thaw-sight-Q,The thaw line,Long sight,Q,lost,15,0,0,80,397,45,1114,1476,4,4,True,Q3 Q3 Q3 Q2,112986,307,2088,False
+thaw-sight-E,The thaw line,Long sight,E,lost,15,0,0,68,397,45,1102,1476,4,4,True,E3 E3 E3 E2,112986,307,0,False
+thaw-pitch-Q,The thaw line,Pitch pot,Q,lost,16,0,0,64,397,45,1062,1440,4,4,True,Q3 Q3 Q3 Q3,145475,376,0,False
+thaw-pitch-E,The thaw line,Pitch pot,E,lost,11,0,0,44,397,45,682,1080,3,3,True,E3 E3 E3,67836,229,0,False
+thaw-flak-Q,The thaw line,Cloudburst,Q,lost,4,0,0,30,397,45,81,493,2,2,True,Q3 Q1,0,0,0,False
+thaw-flak-E,The thaw line,Cloudburst,E,lost,4,0,0,42,397,45,93,493,2,2,True,E3 E1,1201,12,0,False
+thaw-rack-Q,The thaw line,Bottle rack,Q,lost,14,0,0,15,397,45,1038,1465,3,3,True,Q3 Q3 Q1,99173,285,0,False
+thaw-rack-E,The thaw line,Bottle rack,E,lost,5,0,0,146,397,45,274,570,1,1,True,E3,11531,59,0,False
+thaw-watch-Q,The thaw line,Night watch,Q,lost,4,0,0,33,397,45,81,490,2,2,True,Q3 Q2,0,0,0,False
+thaw-watch-E,The thaw line,Night watch,E,lost,4,0,0,33,397,45,81,490,2,2,True,E3 E2,0,0,0,False
+thaw-standpipe-Q,The thaw line,Standpipe,Q,lost,16,0,0,52,397,45,1178,1568,4,4,True,Q3 Q3 Q3 Q2,138814,367,9433,False
+thaw-standpipe-E,The thaw line,Standpipe,E,lost,14,0,0,3,397,45,958,1397,4,4,True,E3 E3 E3 Issue,103939,305,7782,False
+thaw-gang-Q,The thaw line,Line gang,Q,lost,4,0,0,31,397,45,81,492,2,2,True,Q3 Q3,0,0,25073,False
+thaw-gang-E,The thaw line,Line gang,E,lost,4,0,0,31,397,45,81,492,2,2,True,E3 E3,0,0,12137,False
+thaw-scale-Q,The thaw line,Checkweigher,Q,lost,4,0,0,9,397,45,81,514,2,2,True,Q3 Q3,0,0,27819,False
+thaw-scale-E,The thaw line,Checkweigher,E,lost,4,0,0,9,397,45,81,514,2,2,True,E3 E3,0,0,19622,False
+thaw-condenser-Q,The thaw line,Condenser,Q,lost,4,0,0,57,397,45,81,466,2,2,True,Q3 Q3,0,0,79823,False
+thaw-condenser-E,The thaw line,Condenser,E,lost,4,0,0,57,397,45,81,466,2,2,True,E3 E3,0,0,81260,False
+thaw-sorter-Q,The thaw line,Rag picker,Q,lost,4,0,0,19,397,45,81,504,2,2,True,Q3 Q3,0,0,15250,False
+thaw-sorter-E,The thaw line,Rag picker,E,lost,4,0,0,16,397,45,508,934,4,4,True,E3 E3 E3 E2,0,0,92110,False
+thaw-decant-Q,The thaw line,Stand scale,Q,lost,4,0,0,45,397,45,81,478,2,2,True,Q3 Q3,0,0,19027,False
+thaw-decant-E,The thaw line,Stand scale,E,lost,4,0,0,16,397,45,291,717,3,3,True,E3 E3 E3,0,0,52043,False
+thaw-capstan-Q,The thaw line,Mooring post,Q,lost,4,0,0,76,397,45,81,447,2,2,True,Q3 Q2,0,0,28867,False
+thaw-capstan-E,The thaw line,Mooring post,E,lost,4,0,0,36,397,45,263,669,3,3,True,E3 E3 E1,0,0,48870,False
+thaw-grit-Q,The thaw line,Gritter,Q,lost,4,0,0,13,397,45,81,510,2,2,True,Q3 Q3,0,0,29444,False
+thaw-grit-E,The thaw line,Gritter,E,lost,4,0,0,42,397,45,251,651,3,3,True,E3 E3 E1,0,0,52562,False
+thaw-blade-Q,The thaw line,Blade crew,Q,lost,4,0,0,22,397,45,110,530,2,2,True,Q3 II,3544,12,0,False
+thaw-blade-E,The thaw line,Blade crew,E,lost,5,0,0,8,397,45,228,662,2,2,True,E3 E2,11158,50,0,False
+thaw-nest-Q,The thaw line,Gun nest,Q,lost,16,0,0,88,397,45,962,1316,4,4,True,Q3 Q3 Q3 Q3,141940,370,0,False
+thaw-nest-E,The thaw line,Gun nest,E,lost,16,0,0,92,397,45,966,1316,4,4,True,E3 E3 E3 E3,141725,373,0,False

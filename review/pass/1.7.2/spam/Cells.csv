@@ -1,0 +1,153 @@
+Stop,Crew,Q,E,Alternating,Best policy,Outcome,Last wave,Left,Stars,Scrap left,Spent,Posts,Best order ID
+Deadwater Pass,Ratchet,L16,L17,L17,E,lost,17,0,0,46,1415,6,deadwater-repeater-E
+Limekiln Cut,Ratchet,L17,L17,L17,Q,lost,17,0,0,4,1620,7,limekiln-repeater-Q
+Salt Exchange,Ratchet,L9,L17,L16,E,lost,17,0,0,88,1461,6,salt-repeater-E
+Low Tide Works,Ratchet,L13,L15,L14,E,lost,15,0,0,86,1461,6,coast-repeater-E
+Ropewalk,Ratchet,L13,L16,L18,mix,lost,18,0,0,9,1117,5,canal-repeater-mix
+Rag mill,Ratchet,L17,L17,L17,Q,lost,17,0,0,57,1280,5,mill-repeater-Q
+Dry Dock 12,Ratchet,L15,L16,L16,E,lost,16,0,0,13,1280,5,dock-repeater-E
+The thaw line,Ratchet,L15,L16,L15,E,lost,16,0,0,13,1366,6,thaw-repeater-E
+Deadwater Pass,Road comb,L6,L5,,Q,lost,6,0,0,11,375,2,deadwater-comb-Q
+Limekiln Cut,Road comb,L5,L5,,Q,lost,5,0,0,57,263,1,limekiln-comb-Q
+Salt Exchange,Road comb,L4,L4,,Q,lost,4,0,0,30,263,1,salt-comb-Q
+Low Tide Works,Road comb,L4,L4,,Q,lost,4,0,0,29,263,1,coast-comb-Q
+Ropewalk,Road comb,L4,L4,,Q,lost,4,0,0,2,375,2,canal-comb-Q
+Rag mill,Road comb,L4,L4,,Q,lost,4,0,0,8,375,2,mill-comb-Q
+Dry Dock 12,Road comb,L4,L4,,Q,lost,4,0,0,41,402,2,dock-comb-Q
+The thaw line,Road comb,L5,L4,,Q,lost,5,0,0,38,526,2,thaw-comb-Q
+Deadwater Pass,Stovepipe,16,3,,Q,won,18,16,2,102,2029,5,deadwater-mortar-Q
+Limekiln Cut,Stovepipe,L18,L17,,Q,lost,18,0,0,178,1832,4,limekiln-mortar-Q
+Salt Exchange,Stovepipe,L16,L8,,Q,lost,16,0,0,2,1692,4,salt-mortar-Q
+Low Tide Works,Stovepipe,L14,L13,,Q,lost,14,0,0,18,1619,4,coast-mortar-Q
+Ropewalk,Stovepipe,L4,L4,,Q,lost,4,0,0,51,458,1,canal-mortar-Q
+Rag mill,Stovepipe,L11,L11,,Q,lost,11,0,0,14,1161,3,mill-mortar-Q
+Dry Dock 12,Stovepipe,L4,L4,,Q,lost,4,0,0,56,588,2,dock-mortar-Q
+The thaw line,Stovepipe,L15,L15,,Q,lost,15,0,0,122,1374,3,thaw-mortar-Q
+Deadwater Pass,Tow hook,L7,L7,,Q,lost,7,0,0,86,712,2,deadwater-winch-Q
+Limekiln Cut,Tow hook,L9,L8,,Q,lost,9,0,0,43,1168,4,limekiln-winch-Q
+Salt Exchange,Tow hook,L6,L6,,Q,lost,6,0,0,92,712,2,salt-winch-Q
+Low Tide Works,Tow hook,L4,L4,,Q,lost,4,0,0,28,606,2,coast-winch-Q
+Ropewalk,Tow hook,L4,L4,,Q,lost,4,0,0,11,511,2,canal-winch-Q
+Rag mill,Tow hook,L11,L6,,Q,lost,11,0,0,74,1068,3,mill-winch-Q
+Dry Dock 12,Tow hook,L18,L10,,Q,lost,18,0,0,56,1674,5,dock-winch-Q
+The thaw line,Tow hook,L13,L11,,Q,lost,13,0,0,10,1424,4,thaw-winch-Q
+Deadwater Pass,Long sight,7,10,,E,won,18,10,1,117,2010,5,deadwater-sight-E
+Limekiln Cut,Long sight,L17,L17,,Q,lost,17,0,0,27,1878,5,limekiln-sight-Q
+Salt Exchange,Long sight,L16,L16,,Q,lost,16,0,0,35,1608,4,salt-sight-Q
+Low Tide Works,Long sight,L13,L13,,Q,lost,13,0,0,113,1476,4,coast-sight-Q
+Ropewalk,Long sight,L8,L8,,Q,lost,8,0,0,46,672,2,canal-sight-Q
+Rag mill,Long sight,L11,L11,,Q,lost,11,0,0,67,1074,3,mill-sight-Q
+Dry Dock 12,Long sight,L15,L15,,Q,lost,15,0,0,64,1408,4,dock-sight-Q
+The thaw line,Long sight,L15,L15,,Q,lost,15,0,0,80,1476,4,thaw-sight-Q
+Deadwater Pass,Pitch pot,L8,L7,,Q,lost,8,0,0,102,601,2,deadwater-pitch-Q
+Limekiln Cut,Pitch pot,L7,L8,,E,lost,8,0,0,6,864,3,limekiln-pitch-E
+Salt Exchange,Pitch pot,L7,L6,,Q,lost,7,0,0,12,899,3,salt-pitch-Q
+Low Tide Works,Pitch pot,L4,L4,,Q,lost,4,0,0,104,241,1,coast-pitch-Q
+Ropewalk,Pitch pot,L4,L4,,Q,lost,4,0,0,20,476,2,canal-pitch-Q
+Rag mill,Pitch pot,L11,L11,,Q,lost,11,0,0,101,961,3,mill-pitch-Q
+Dry Dock 12,Pitch pot,L4,L4,,Q,lost,4,0,0,30,504,2,dock-pitch-Q
+The thaw line,Pitch pot,L16,L11,,Q,lost,16,0,0,64,1440,4,thaw-pitch-Q
+Deadwater Pass,Cloudburst,L5,L5,,Q,lost,5,0,0,78,221,1,deadwater-flak-Q
+Limekiln Cut,Cloudburst,L5,L5,,Q,lost,5,0,0,79,221,1,limekiln-flak-Q
+Salt Exchange,Cloudburst,L4,L4,,Q,lost,4,0,0,69,221,1,salt-flak-Q
+Low Tide Works,Cloudburst,L4,L4,,Q,lost,4,0,0,83,221,1,coast-flak-Q
+Ropewalk,Cloudburst,L4,L4,,Q,lost,4,0,0,20,327,1,canal-flak-Q
+Rag mill,Cloudburst,L4,L4,,Q,lost,4,0,0,31,327,1,mill-flak-Q
+Dry Dock 12,Cloudburst,L4,L4,,Q,lost,4,0,0,9,417,2,dock-flak-Q
+The thaw line,Cloudburst,L4,L4,,Q,lost,4,0,0,30,493,2,thaw-flak-Q
+Deadwater Pass,Bottle rack,L5,L5,,Q,lost,5,0,0,91,570,1,deadwater-rack-Q
+Limekiln Cut,Bottle rack,L5,L5,,Q,lost,5,0,0,138,570,1,limekiln-rack-Q
+Salt Exchange,Bottle rack,L4,L4,,Q,lost,4,0,0,78,570,1,salt-rack-Q
+Low Tide Works,Bottle rack,L4,L4,,Q,lost,4,0,0,66,570,1,coast-rack-Q
+Ropewalk,Bottle rack,L5,L4,,Q,lost,5,0,0,26,570,1,canal-rack-Q
+Rag mill,Bottle rack,L4,L4,,Q,lost,4,0,0,63,570,1,mill-rack-Q
+Dry Dock 12,Bottle rack,L14,L4,,Q,lost,14,0,0,4,1403,3,dock-rack-Q
+The thaw line,Bottle rack,L14,L5,,Q,lost,14,0,0,15,1465,3,thaw-rack-Q
+Deadwater Pass,Night watch,L5,L5,,Q,lost,5,0,0,7,292,1,deadwater-watch-Q
+Limekiln Cut,Night watch,L5,L5,,Q,lost,5,0,0,7,292,1,limekiln-watch-Q
+Salt Exchange,Night watch,L4,L4,,Q,lost,4,0,0,88,198,1,salt-watch-Q
+Low Tide Works,Night watch,L4,L4,,Q,lost,4,0,0,88,198,1,coast-watch-Q
+Ropewalk,Night watch,L4,L4,,Q,lost,4,0,0,55,292,1,canal-watch-Q
+Rag mill,Night watch,L4,L4,,Q,lost,4,0,0,58,292,1,mill-watch-Q
+Dry Dock 12,Night watch,L4,L4,,Q,lost,4,0,0,13,413,2,dock-watch-Q
+The thaw line,Night watch,L4,L4,,Q,lost,4,0,0,33,490,2,thaw-watch-Q
+Deadwater Pass,Standpipe,L7,L6,,Q,lost,7,0,0,9,549,2,deadwater-standpipe-Q
+Limekiln Cut,Standpipe,L7,L6,,Q,lost,7,0,0,82,720,2,limekiln-standpipe-Q
+Salt Exchange,Standpipe,L5,L5,,Q,lost,5,0,0,11,610,2,salt-standpipe-Q
+Low Tide Works,Standpipe,L4,L4,,Q,lost,4,0,0,2,549,2,coast-standpipe-Q
+Ropewalk,Standpipe,L4,L4,,Q,lost,4,0,0,54,424,1,canal-standpipe-Q
+Rag mill,Standpipe,L11,L10,,Q,lost,11,0,0,29,1078,3,mill-standpipe-Q
+Dry Dock 12,Standpipe,L4,L4,,Q,lost,4,0,0,7,549,2,dock-standpipe-Q
+The thaw line,Standpipe,L16,L14,,Q,lost,16,0,0,52,1568,4,thaw-standpipe-Q
+Deadwater Pass,Line gang,L5,L5,,Q,lost,5,0,0,53,246,1,deadwater-gang-Q
+Limekiln Cut,Line gang,L5,L5,,Q,lost,5,0,0,53,246,1,limekiln-gang-Q
+Salt Exchange,Line gang,L4,L4,,Q,lost,4,0,0,40,246,1,salt-gang-Q
+Low Tide Works,Line gang,L4,L4,,Q,lost,4,0,0,40,246,1,coast-gang-Q
+Ropewalk,Line gang,L4,L4,,Q,lost,4,0,0,66,492,2,canal-gang-Q
+Rag mill,Line gang,L4,L4,,Q,lost,4,0,0,12,338,2,mill-gang-Q
+Dry Dock 12,Line gang,L4,L4,,Q,lost,4,0,0,8,418,2,dock-gang-Q
+The thaw line,Line gang,L4,L4,,Q,lost,4,0,0,31,492,2,thaw-gang-Q
+Deadwater Pass,Checkweigher,L5,L5,,Q,lost,5,0,0,42,257,1,deadwater-scale-Q
+Limekiln Cut,Checkweigher,L5,L5,,Q,lost,5,0,0,42,257,1,limekiln-scale-Q
+Salt Exchange,Checkweigher,L4,L4,,Q,lost,4,0,0,29,257,1,salt-scale-Q
+Low Tide Works,Checkweigher,L4,L4,,Q,lost,4,0,0,29,257,1,coast-scale-Q
+Ropewalk,Checkweigher,L4,L4,,Q,lost,4,0,0,11,336,2,canal-scale-Q
+Rag mill,Checkweigher,L4,L4,,Q,lost,4,0,0,14,336,2,mill-scale-Q
+Dry Dock 12,Checkweigher,L4,L4,,Q,lost,4,0,0,28,398,2,dock-scale-Q
+The thaw line,Checkweigher,L4,L4,,Q,lost,4,0,0,9,514,2,thaw-scale-Q
+Deadwater Pass,Condenser,L5,L5,,Q,lost,5,0,0,66,233,1,deadwater-condenser-Q
+Limekiln Cut,Condenser,L5,L5,,Q,lost,5,0,0,66,233,1,limekiln-condenser-Q
+Salt Exchange,Condenser,L4,L4,,Q,lost,4,0,0,53,233,1,salt-condenser-Q
+Low Tide Works,Condenser,L4,L4,,Q,lost,4,0,0,53,233,1,coast-condenser-Q
+Ropewalk,Condenser,L4,L4,,Q,lost,4,0,0,12,335,2,canal-condenser-Q
+Rag mill,Condenser,L4,L4,,Q,lost,4,0,0,15,335,2,mill-condenser-Q
+Dry Dock 12,Condenser,L4,L4,,Q,lost,4,0,0,30,396,2,dock-condenser-Q
+The thaw line,Condenser,L4,L4,,Q,lost,4,0,0,57,466,2,thaw-condenser-Q
+Deadwater Pass,Rag picker,L5,L5,,Q,lost,5,0,0,47,252,1,deadwater-sorter-Q
+Limekiln Cut,Rag picker,L5,L5,,Q,lost,5,0,0,47,252,1,limekiln-sorter-Q
+Salt Exchange,Rag picker,L4,L4,,Q,lost,4,0,0,34,252,1,salt-sorter-Q
+Low Tide Works,Rag picker,L4,L4,,Q,lost,4,0,0,34,252,1,coast-sorter-Q
+Ropewalk,Rag picker,L4,L4,,Q,lost,4,0,0,13,334,2,canal-sorter-Q
+Rag mill,Rag picker,L4,L4,,Q,lost,4,0,0,1,349,2,mill-sorter-Q
+Dry Dock 12,Rag picker,L4,L4,,Q,lost,4,0,0,34,392,2,dock-sorter-Q
+The thaw line,Rag picker,L4,L4,,Q,lost,4,0,0,19,504,2,thaw-sorter-Q
+Deadwater Pass,Stand scale,L5,L5,,Q,lost,5,0,0,60,239,1,deadwater-decant-Q
+Limekiln Cut,Stand scale,L5,L5,,Q,lost,5,0,0,60,239,1,limekiln-decant-Q
+Salt Exchange,Stand scale,L4,L4,,Q,lost,4,0,0,47,239,1,salt-decant-Q
+Low Tide Works,Stand scale,L4,L4,,Q,lost,4,0,0,47,239,1,coast-decant-Q
+Ropewalk,Stand scale,L4,L4,,Q,lost,4,0,0,3,344,2,canal-decant-Q
+Rag mill,Stand scale,L4,L4,,Q,lost,4,0,0,6,344,2,mill-decant-Q
+Dry Dock 12,Stand scale,L4,L4,,Q,lost,4,0,0,21,405,2,dock-decant-Q
+The thaw line,Stand scale,L4,L4,,Q,lost,4,0,0,45,478,2,thaw-decant-Q
+Deadwater Pass,Mooring post,L5,L5,,Q,lost,5,0,0,37,262,1,deadwater-capstan-Q
+Limekiln Cut,Mooring post,L5,L5,,Q,lost,5,0,0,37,262,1,limekiln-capstan-Q
+Salt Exchange,Mooring post,L4,L4,,Q,lost,4,0,0,24,262,1,salt-capstan-Q
+Low Tide Works,Mooring post,L4,L4,,Q,lost,4,0,0,24,262,1,coast-capstan-Q
+Ropewalk,Mooring post,L4,L4,,Q,lost,4,0,0,85,262,1,canal-capstan-Q
+Rag mill,Mooring post,L4,L4,,Q,lost,4,0,0,1,349,2,mill-capstan-Q
+Dry Dock 12,Mooring post,L4,L4,,Q,lost,4,0,0,19,407,2,dock-capstan-Q
+The thaw line,Mooring post,L4,L4,,Q,lost,4,0,0,76,447,2,thaw-capstan-Q
+Deadwater Pass,Gritter,L5,L5,,Q,lost,5,0,0,44,255,1,deadwater-grit-Q
+Limekiln Cut,Gritter,L5,L5,,Q,lost,5,0,0,44,255,1,limekiln-grit-Q
+Salt Exchange,Gritter,L4,L4,,Q,lost,4,0,0,31,255,1,salt-grit-Q
+Low Tide Works,Gritter,L4,L4,,Q,lost,4,0,0,31,255,1,coast-grit-Q
+Ropewalk,Gritter,L4,L4,,Q,lost,4,0,0,13,334,2,canal-grit-Q
+Rag mill,Gritter,L4,L4,,Q,lost,4,0,0,0,350,2,mill-grit-Q
+Dry Dock 12,Gritter,L4,L4,,Q,lost,4,0,0,30,396,2,dock-grit-Q
+The thaw line,Gritter,L4,L4,,Q,lost,4,0,0,13,510,2,thaw-grit-Q
+Deadwater Pass,Blade crew,L5,L5,,Q,lost,5,0,0,62,391,1,deadwater-blade-Q
+Limekiln Cut,Blade crew,L5,L5,,Q,lost,5,0,0,19,530,2,limekiln-blade-Q
+Salt Exchange,Blade crew,L4,L4,,Q,lost,4,0,0,15,271,1,salt-blade-Q
+Low Tide Works,Blade crew,L4,L4,,Q,lost,4,0,0,77,271,1,coast-blade-Q
+Ropewalk,Blade crew,L4,L4,,Q,lost,4,0,0,80,391,1,canal-blade-Q
+Rag mill,Blade crew,L4,L6,,E,lost,6,0,0,86,662,2,mill-blade-E
+Dry Dock 12,Blade crew,L4,L4,,Q,lost,4,0,0,6,530,2,dock-blade-Q
+The thaw line,Blade crew,L4,L5,,E,lost,5,0,0,8,662,2,thaw-blade-E
+Deadwater Pass,Gun nest,L15,L16,,E,lost,16,0,0,13,1412,5,deadwater-nest-E
+Limekiln Cut,Gun nest,14,L13,,Q,won,18,14,2,80,1974,6,limekiln-nest-Q
+Salt Exchange,Gun nest,L13,L13,,Q,lost,13,0,0,49,1316,4,salt-nest-Q
+Low Tide Works,Gun nest,L16,L12,,Q,lost,16,0,0,78,1645,5,coast-nest-Q
+Ropewalk,Gun nest,L4,L4,,Q,lost,4,0,0,5,506,2,canal-nest-Q
+Rag mill,Gun nest,L17,L11,,Q,lost,17,0,0,62,1316,4,mill-nest-Q
+Dry Dock 12,Gun nest,L10,L13,,E,lost,13,0,0,32,1164,4,dock-nest-E
+The thaw line,Gun nest,L16,L16,,Q,lost,16,0,0,88,1316,4,thaw-nest-Q
