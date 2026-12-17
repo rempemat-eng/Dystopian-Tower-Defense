@@ -26,6 +26,8 @@ static func entry(map:Map,grade:int)->float:
 	# A side entry may already be inside the frame. For a north or south
 	# road, clipping only X extrapolated metres beyond the actual lane.
 	var frame:=map.bounds.grow(-1.)
+	# The field gates align with the 48 m survey across the first roads.
+	if map.id not in ["zero","taps"]:frame=Rect2(-24.,-64.,48.,128.)
 	if frame.has_point(line[0]):return lengths[0]
 	for i in range(1,line.size()):
 		if not frame.has_point(line[i]):continue

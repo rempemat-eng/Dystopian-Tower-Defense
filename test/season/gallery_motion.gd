@@ -54,6 +54,11 @@ func _initialize():
 		charge(g,row[1]-3.,plough)
 		g.rules.step(g)
 		check(plough.banking>0. and plough.banking<1. and g.rules.bank_time==0.,"telegraph")
+		if row[0]==2:
+			check(plough.armor==2,"initial plough plates")
+			plough.armor=0
+			g.rules.step(g)
+			check(plough.armor==0,"plates lost, never restored")
 		charge(g,row[1]+.1,plough)
 		charge(g,row[1]-3.7,rider)
 		g.rules.step(g)

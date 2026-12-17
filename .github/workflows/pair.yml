@@ -4,7 +4,7 @@ on:
     inputs:
       group:
         type: choice
-        options: [all, gate, field, controls, ferry, siphon, registry, draw]
+        options: [all, gate, field, controls, beds, gallery, zero, taps]
         default: all
 permissions:
   contents: read

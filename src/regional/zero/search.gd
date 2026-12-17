@@ -17,7 +17,7 @@ var glass:MeshInstance3D
 const RADIUS:=L.REACH
 const HALF_WIDTH:=L.CONE
 
-func _init(b:B):
+func _init(b:B,map):
 	name="YardLight"
 	position=Vector3(L.BASE.x,0,L.BASE.y)
 	var p:=position
@@ -73,6 +73,13 @@ func _init(b:B):
 	mat.shader=preload("res://src/regional/zero/beam.gdshader")
 	mat.set_shader_parameter("radius",RADIUS)
 	mat.set_shader_parameter("spread",tan(HALF_WIDTH))
+	# The engine house cuts the quarry-side edge of the sweep. The
+	# other stop buildings all lie behind the lamp or beyond its reach.
+	for house in map.SCENERY:
+		if house[0]!="engine":continue
+		var near_corner:Vector2=house[1]-house[2]-L.BASE
+		var far_corner:Vector2=house[1]+house[2]-L.BASE
+		mat.set_shader_parameter("house",Vector4(near_corner.x,near_corner.y,far_corner.x,far_corner.y))
 	floor_light.material_override=mat
 	floor_light.position=Y*.059
 	add_child(floor_light)

@@ -81,7 +81,7 @@ static func tank(b:B):
 			var q:=upper[j]+axis*.007+right*.076-Y*.154
 			b.triangle(q,q+right*.054,q-Y*(.358+.207*cos(j*1.12)),RUST)
 		for run in [1.03,2.32]:
-			var bolt:=floor_[j]+Y*run+axis*.016+right*.04
+			var bolt:Vector3=floor_[j]+Y*run+axis*.016+right*.04
 			b.pipe(bolt,bolt+axis*.019,.022,EDGE,6)
 	for h in [.742,.876,1.92,3.16,3.423]:
 		b.pipe(c+Y*(h-.031),c+Y*(h+.03),1.868,IRON,36)

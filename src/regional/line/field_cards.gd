@@ -9,7 +9,7 @@ const Aid=preload("res://src/spell_notes.gd")
 const SPELLS=Aid.CARDS
 const FIRST:={
 	"t:bore":"Aim down a straight road to hit several trucks with one shot.",
-	"v:clearing":"Brake the train before its chute banks snow across the outside shoulder.",
+	"v:clearing":"Strip its two plough plates before the chute blocks the outside shoulder.",
 	"v:cornice":"Use direct fire while the snow fences catch shells.",
 	"v:manifold":"Use Tow hook to break the hose link before the next leak costs extra water.",
 	"v:mainhead":"Break the tank loose, then the pump, then stop the intake.",
@@ -74,7 +74,7 @@ const FIRST:={
 }
 const CARDS:={
 	"t:bore":["Bore gun","A patrol crew fires a steel shaft through a line of ground vehicles.","Tight queues on long straights.","Aim along a turnout. The shaft stops at a wall or a change of grade. It cannot hit aircraft."],
-	"v:clearing":["Clearing train","The blower turns its chute before piling snow across the outside shoulder.","Brake the tractor early or aim a Bore gun along the resulting queue.","Watch the far exit. Riders already on the shoulder can finish their pass."],
+	"v:clearing":["Clearing train","Two plough plates guard the cab as the chute throws snow onto the shoulder.","Strip the plates or aim a Bore gun along the queue.","Watch the far exit. Riders already on the shoulder can finish their pass."],
 	"v:cornice":["Cornice","Each avalanche fence catches one mortar shell and falls flat over the oil tank.","Direct fire reaches the cab while the fences are up.","Switch to shells when the last panel drops."],
 	"v:manifold":["Manifold truck","Once both hoses latch, the next leak costs one extra water. Then the link opens.","Hold the truck with Tow hook to break the connection.","Defend both avenues. A leak on either side can drain the shared tank."],
 	"v:mainhead":["Head of line","A travelling pump station draws from the main. Only the exposed joint takes damage.","Shoot away the tank, then the pump. The intake comes last.","Keep guns within reach of the next joint when a section breaks free."],

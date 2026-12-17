@@ -6,10 +6,10 @@ const STRENGTH:={
 	"draw":[.81,.91,1.04,1.18,1.68,1.32,2.04,2.47],
 	"registry":[.86,.93,1.01,1.12,1.19,1.08,1.27,1.48],
 	"ferry":[.64,.74,.80,.93,1.26,1.14,1.34,1.54],
-	"beds":[.91,1.04,1.22,1.38,1.56,1.39,1.98,2.34],
-	"gallery":[.88,.97,1.08,1.28,1.46,1.27,1.65,2.05],
+	"beds":[.91,1.04,1.22,1.36,1.53,1.39,1.97,2.14],
+	"gallery":[.88,.97,1.08,1.27,1.20,1.23,1.59,2.02],
 	"zero":[.84,.98,1.17,1.38,1.55,1.31,1.79,2.31],
-	"taps":[.72,.88,.96,1.02,1.14,1.05,1.32,1.51]}
+	"taps":[.72,.88,.96,1.02,1.14,1.05,1.39,2.06]}
 const ROWS:=[0,2,5,8,12,10,16,-1]
 
 static func assemble(g):
@@ -37,7 +37,7 @@ static func assemble(g):
 			"zero":
 				if i==0:w.brief="The lamp only covers the bore road. Light the other gates with Night watch."
 			"taps":
-				w.gap+=.69
+				w.gap+=1.37
 				if i==0:w.brief="Each broken coupling releases an escort on the opposite avenue."
 		book.append(w)
 	g.waves=book

@@ -17,7 +17,7 @@ const RUST:=Color("864933")
 const SAND:=Color("c29153")
 const ICE:=Color("a4b5c0")
 const SNOW:=Color("d3d8d5")
-const SHADOW:=Color("8197a5")
+const SHADOW:=Color("718693")
 const TOP:=Vector3(21.73,0,-9.08)
 const WORKS:=Vector3(20.26,0,4.68)
 const TANK:=Vector3(21.44,0,8.94)
@@ -63,7 +63,7 @@ func _field(b:B,map):
 			var shade:=weather.get_noise_2d(p.x*.83,p.z*1.9)
 			var grain:=weather.get_noise_2d(p.x*.47,(p.z+.126*p.x)*5.8+2.3*shade)
 			var sun:=weather.get_noise_2d(p.x*.38,p.z*.61)
-			var soil:=SHADOW.lerp(SNOW,clampf(.49+.61*shade+.36*grain+.32*sun,0.,1.))
+			var soil:=SHADOW.lerp(SNOW,clampf(.39+.55*shade+.24*grain+.41*sun,0.,1.))
 			soil=soil.lerp(Color("716963"),smoothstep(.17,.92,grain-.71*shade)*.49)
 			row.append([p,soil])
 			if i and j:
@@ -92,6 +92,13 @@ func _field(b:B,map):
 			next+=width*.8+_r(.23,.55)
 	_verges(b,map)
 
+# The outside of each turnout has a compacted-grit haunch for the cutter.
+# Its outermost teeth sweep 1.424 m from centre on the sharper eastern turn.
+static func extra_width(p:Vector2,side:float)->float:
+	if p.x>0. and p.y<0. and side>0.:return smoothstep(12.,14.75,p.x)*.421
+	if p.x<0. and p.y>0. and side<0.:return smoothstep(14.,16.24,-p.x)*.39
+	return 0.
+
 func _verges(b:B,map):
 	for side:float in [-1.,1.]:
 		var prev:=[]
@@ -100,19 +107,20 @@ func _verges(b:B,map):
 			var axis:Vector2=map.road[i-1].direction_to(map.road[i+1]).orthogonal()*side
 			var t:float=map.distances[i]
 			var inside:=absf(p.x+2.)<8.45 and absf(p.y+.47+.165*p.x)<1.
-			var toe:=1.103+.073*cos(t*2.16)+.061*sin(t*6.15)
+			var extra:=extra_width(p,side)
+			var toe:=1.103+extra+.073*cos(t*2.16)+.061*sin(t*6.15)
 			var depth:=.059+.031*cos(t*1.912+side)+.021*sin(6.91*t)
-			var spread:=.227+.076*sin(t*2.13)+.05*sin(t*1.13)
+			var spread:=.104+.094*sin(t*2.13)+.064*sin(t*1.13)
 			var row:=[]
-			for corner:Array in [[toe,-.003],[toe+.092,depth*.72],[1.29,depth],[1.32+spread,-.002]]:
+			for corner:Array in [[.99,.003],[1.294+extra,.004],[toe,-.003],[toe+.092,depth*.72],[1.29+extra,depth],[1.32+spread+extra,-.002]]:
 				var v:=p+axis*float(corner[0])
 				row.append(Vector3(v.x,-.011 if inside else float(corner[1]),v.y))
 			if prev:
-				for k in 3:
-					var tint:Color=[CONCRETE,ICE,SNOW][k]
+				for k in [0,2,3,4]:
+					var tint:Color=[Color("6d665f"),B.TAR,CONCRETE,SHADOW,ICE][k]
 					var a:Array=[prev[k],row[k],row[k+1],prev[k+1]]
 					if side>0:a.reverse()
-					b.quad(a[0],a[1],a[2],a[3],tint.darkened(_r(.0,.067)))
+					b.quad(a[0],a[1],a[2],a[3],tint.lerp(SHADOW,_r(.03,.36)+.25*absf(sin(3.18*t))))
 			prev=row
 	for upper:bool in [true,false]:
 		var key:="Upper" if upper else "Lower"
@@ -177,9 +185,13 @@ func _gallery(b:B,row:Array):
 			# follow the back wall rather than extending into the road.
 			var drift:=root+axis*(span*.5)+Y*2.961+normal*.596
 			b.block(drift-Y*.041,Vector3(span-.015,.193,1.277),.02,CONCRETE,yaw)
-			for k in 4:
-				var spot:=drift+axis*((k-1.51)*.588)+Y*.033
-				cliff.stone(b,spot,.482,.428,_r(.122,.349),yaw,SHADOW,ICE,SNOW)
+			for k in 8:
+				var spot:=drift+axis*((k-3.5)*.317)+Y*.021
+				var depth:=.13+.045*sin(i*2.9+.71*k)+.045*sin(k*.534)
+				cliff.stone(b,spot,.437,_r(.333,.58),depth,yaw,SHADOW,SHADOW,ICE)
+			for k in 3:
+				var cleat:=drift-axis*.933+axis*k*.211-normal*.593
+				b.beam(cleat,cleat+normal*1.249,.07,.228,IRON)
 			for j in range(1,8):
 				var across:=bridge+axis*(span*j/8.)+Y*.159
 				b.beam(across-normal*.39,across+normal*1.524,.09,.097,BLUE)
@@ -256,21 +268,23 @@ func _fan(b:B,p:Vector3):
 
 func _house(b:B,p:Vector3,tag:String):
 	b.bay(p,[BLUE,RUST,B.ZINC,IRON,RUST,BLUE])
-	for x:float in [-1.65,-1.21,.002,.913,1.569]:
-		var along:=p-Z*.71+X*x+Y*1.662
-		cliff.stone(b,along,.345,.303,_r(.097,.168),.21,SHADOW,ICE,SNOW)
+	for x:float in ([-1.64,-1.21,-.342,.002,.913,1.569] if p==TOP else [-1.26,-.913,1.354]):
+		var along:=p-Z*.71+X*x+Y*1.644
+		cliff.stone(b,along,.383,.303,_r(.091,.145),.21,SHADOW,ICE,SNOW)
 	var lintel:=p-X*.907+Z*1.19+Y*1.214
 	for s:float in [-1.,1.]:
 		var bracket:=lintel+X*.346*s
 		b.beam(bracket-Z*.364,bracket,.051,.062,IRON)
 	Local.plate(b,lintel,tag,1.233,.226,BLUE,.119)
 	_stack(b,p-X*1.237+Z*.29,_r(2.47,3.19))
-	Yard.vent(b,p+Y*1.675+X*.376,1.2)
+	Yard.vent(b,p+Y*1.675+X*.376,1.2 if p==TOP else 1.74)
 	_fan(b,p+X*.923+Z*.991+Y*.842)
 
 func _heating(b:B):
 	_house(b,WORKS,"BOILER 14")
-	_house(b,TOP,"TOP SHOP")
+	_house(b,TOP,"PLOUGH")
+	# The boiler house takes a shorter second flue over the oil feed.
+	_stack(b,WORKS+X*1.604-Z*.437,2.579)
 	b.block(TANK-X*2.364,Vector3(2.11,.051,2.23),.077,CONCRETE)
 	b.block(TANK-X*2.56+Y*.028,Vector3(.903,.032,1.47),.037,BLUE)
 	b.pipe(TANK-Y*.047,TANK+Y*.16,1.576,IRON,30)
@@ -373,6 +387,7 @@ func build_site(map):
 	_gallery(b,map.SCENERY[0])
 	_heating(b)
 	_low_shed(b)
+	_stands(b)
 	_yard_stock(b,_stores)
 	fixed_surface.add_child(b.finish("Snow gallery plant"))
 	Stock.prepare_fleet()
@@ -437,3 +452,54 @@ func sync_local(g,time:float):
 		jet.visible=tier>0
 		if jet.visible:jet.material_override.set_shader_parameter("wind",time)
 	_move(g,time,dt)
+
+# Fans of short wind-cut needles, with snow on the crowns and the lee side.
+func _pine(b:B,at:Vector3,h:float):
+	var tip:=at+Vector3(_r(-.246,.00),h,_r(-.098,.131))
+	b.pipe(at-Y*.058,tip,.056*h,B.TIMBER,9,.011)
+	for i in 58:
+		if dice.randf()<.167:continue
+		var t:=.179+i*.014
+		var axis:=X.rotated(Y,2.395*i+at.z)
+		var start:=at.lerp(tip,t)
+		var width:=h*(1.-t)*_r(.225,.437)
+		var end:=start+axis*width-Y*width*.432
+		var centre:=start.lerp(end,.61)
+		var high:=centre+Y*width*.246
+		var left:=axis.cross(Y)*width
+		var green:=Color("304447").lightened(_r(.0,.063))
+		var colour:=green.lerp(ICE,_r(.377,.913)) if dice.randf()<.56 else green
+		b.pipe(start,centre,.012,B.TIMBER,5)
+		for k:float in [-1.,1.]:
+			var point:=centre+left*.338*k-Y*width*.113
+			b.triangle(start,point,end,green)
+			b.triangle(start,high,point,colour.darkened(.128))
+			b.triangle(end,high,point,colour)
+			b.triangle(start,end+left*k*.19,point,green)
+
+func _stands(b:B):
+	# The sparse tree line shares the rock footprints. Keep the verge,
+	# skids and free-placement ground clear.
+	for tree in [[-24.09,-3.19,1.78],[-23.37,-3.4,2.33],[-22.82,-3.07,1.53],
+		[-19.82,-3.18,1.89],[-15.92,-3.02,1.37],[-13.71,-3.29,2.56],
+		[-12.92,-3.239,1.524],[5.38,2.85,1.46],[6.139,3.089,2.28],
+		[7.039,3.232,1.49],[10.321,3.116,1.96],[14.42,3.052,1.73],[15.231,3.081,2.314],
+		[20.271,.874,1.62],[21.219,.697,2.34],[23.37,.812,1.91]]:
+		_pine(b,Vector3(tree[0],0,tree[1]),tree[2])
+	for group in [[-21.,-12.23,5],[-9.2,-12.09,8],[9.361,-12.01,4],[18.91,-12.114,6],
+		[-22.8,12.912,7],[-7.134,13.228,4],[2.117,12.985,5],[16.112,13.189,7]]:
+		for i in group[2]:
+			_pine(b,Vector3(group[0]+.763*i,0,group[1]+_r(-.429,.422)),_r(.916,2.524))
+	# The service crews service both portal mouths from the open yards.
+	for route in [[[16.694,-6.391],[18.201,-6.169],[19.522,-6.638],[21.23,-7.81]],
+		[[16.7,-5.48],[19.11,-5.24],[21.45,-4.87],[22.94,-4.27]],
+		[[-18.85,5.28],[-20.06,4.38],[-21.845,3.88],[-21.49,.126]],
+		[[-19.02,4.026],[-21.12,5.28],[-22.559,6.93]],
+		[[-18.64,7.561],[-19.87,9.254],[-21.24,9.741],[-22.912,9.42]],
+		[[9.51,7.27],[10.86,6.334],[10.136,5.606],[9.06,5.574]],
+		[[15.304,7.75],[16.002,6.348],[17.018,5.608],[19.406,5.818]],
+		[[1.341,-8.967],[.69,-7.182],[-.401,-6.284],[-1.018,-5.965]],
+		[[-7.994,9.1],[-8.23,7.08],[-9.122,5.869],[-9.782,3.088]]]:
+		var pts:=[]
+		for point in route:pts.append(Vector2(point[0],point[1]))
+		_FDWear.new(true).tracks(b,pts,.0024,SHADOW,BLUE,dice.randi_range(0,9999))

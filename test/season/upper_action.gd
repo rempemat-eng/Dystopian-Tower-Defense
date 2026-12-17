@@ -75,7 +75,8 @@ class CameraCar extends Film.Director:
 				g.events.clear()
 			if watch.failure or g.phase=="wave":return false
 			if merit>0. and wave==n and start+STEP*FRAMES>=at-6:merit=-1.
-			if merit>0. and (key=="cornice" or key=="mainhead" or merit>=.995 and key!="bore" or merit>=7.):break
+			if n%5==0 or merit>0.:print("Attempt ",style," ",key," W",n," score ",merit)
+			if merit>0. and (key=="cornice" or key=="mainhead" or merit>=.995 and key!="bore" or merit>=4.4):break
 		return merit>0.
 
 	func target()->Vector2:
@@ -94,7 +95,16 @@ class CameraCar extends Film.Director:
 		key=args[0]
 		site=DISTRICT[key]
 		style=args[1] if args.size()>1 else ("a" if key=="cornice" else "good")
-		if not choose():return fail("No qualifying live event on "+site+" "+style+" "+key)
+		var orders:=[style] if args.size()>1 else [style,"b","a" if style=="good" else "good","weak"]
+		var found:=false
+		for mode in orders:
+			style=mode
+			spans.clear()
+			merit=-1.
+			if choose():
+				found=true
+				break
+		if not found:return fail("No qualifying live event on "+site+" "+style+" "+key)
 		print("ACTION ",key," ",site," ",style," W",wave," start ",(start-spans[wave])/60.," s, event ",(action_at-start)/60.," s at ",goal," score ",merit)
 		if DisplayServer.get_name()=="headless":
 			tree.quit()

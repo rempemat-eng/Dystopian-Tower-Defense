@@ -19,7 +19,8 @@ const COAST := [
 const OUTFALL := preload("res://art/music/outfall.ogg")
 const SCORES := {"deadwater": THEMES, "limekiln": QUARRY, "salt": EXCHANGE, "coast": COAST}
 const DISTRICT_SCORE := {"mill": "limekiln", "dock": "coast", "thaw": "salt",
-	"siphon":"deadwater", "draw":"limekiln", "registry":"salt", "ferry":"coast"}
+	"siphon":"deadwater", "draw":"limekiln", "registry":"salt", "ferry":"coast",
+	"beds":"coast", "gallery":"salt", "zero":"deadwater", "taps":"limekiln"}
 const RATE := 18000
 const COOLDOWN_MS := {
 	"ball": 275, "ferry_hand": 154, "bore": 297,

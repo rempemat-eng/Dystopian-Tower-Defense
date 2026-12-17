@@ -13,6 +13,7 @@ const MARK:=Color("b34b20")
 const WRAP:=Color("966131")
 const ICE:=Color("ccd6d0")
 const BLUE:=Color("526771")
+var cheeks:Array[Node3D]=[]
 var screw:Node3D
 var chute:Node3D
 var flakes:Array[Node3D]=[]
@@ -97,6 +98,22 @@ func _cut(b:B):
 		b.beam(Vector3(1.477,.066,.577*s),Vector3(2.027,.052,.641*s),.113,.056,IRON)
 		b.beam(Vector3(1.799,.543,.612*s),Vector3(1.95,.077,.644*s),.06,.067,ASH)
 		lamp(b,Vector3(1.929,.621,s*.484),X,.057)
+		# Two sacrificial cheeks shield the mouth. They bolt outside the
+		# guide shoes and clear the rotor tube and its split axle.
+		var cheek:=B.new()
+		var web:=Vector3(1.535,.385,s*.65)
+		cheek.block(web,Vector3(.248,.45,.04),.016,BLUE)
+		cheek.beam(web-X*.112+Y*.201,web+X*.108+Y*.201,.056,.078,ICE)
+		cheek.beam(web-X*.092-Y*.179,web-X*.026+Y*.18,.049,.068,OX)
+		for j in 4:
+			var nut:=web+Vector3(-.09,.18-j*.125,.019*s)
+			cheek.pipe(nut,nut+Z*.03*s,.018,ASH,6)
+		# Narrow top return folds onto the plate protecting the chute.
+		var bent:=Vector3(1.62,.697,.65*s)
+		cheek.block(bent-Y*.059,Vector3(.439,.212,.04),.01,BLUE)
+		cheek.block(bent+Y*.04-Z*s*.127,Vector3(.432,.028,.284),.008,BLUE)
+		cheek.beam(bent+Y*.058-X*.18-Z*.05*s,bent+Y*.058+X*.188-Z*.12*s,.021,.046,ICE)
+		cheeks.append(assemble(cheek,"PloughPlate"))
 	var rotor:=B.new()
 	rotor.pipe(-Z*.633,Z*.633,.088,IRON,18)
 	for s:float in SIDES:
@@ -185,6 +202,7 @@ func _init(_branch:int=-1):
 
 func run(e:Dictionary,_map):
 	var t:float=e.age
+	for j in 2:cheeks[j].visible=e.get("armor",2)>j
 	var d:float=e.distance
 	for i in 82:
 		var a:=i*4.19637/41.-d

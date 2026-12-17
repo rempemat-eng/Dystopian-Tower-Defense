@@ -19,11 +19,22 @@ func heading()->float:
 	var current:=BASE.angle_to_point(FACES[beam])
 	return lerp_angle(current,BASE.angle_to_point(FACES[(beam+1)%3]),1.-smoothstep(0.,TILT_TIME,lock))
 
+# Below the head house the pump and the riser have short exposed
+# service runs. Keep their maintenance corridors free of new footings.
+const RETURN_PIPE:=[
+	[Vector2(19.84,-9.84),Vector2(19.84,-5.29)],
+	[Vector2(19.84,-5.29),Vector2(22.59,-2.85)],
+	[Vector2(24.09,.81),Vector2(29.24,.82)],
+	[Vector2(8.09,-8.71),Vector2(9.66,-8.71)]]
+
 func build_reason(_m,p:Vector2)->String:
 	if p.y< -10.95 or p.y>11.14:return "Sandstone edge"
 	if p.x>14.89 and p.y>6.4:return "Red gorge"
 	if p.x< -12.1 and p.y< -6.42:return "Sandstone shelf"
 	if p.x< -17.55 and p.y>-.08 and p.y<4.51:return "Bore wall"
+	for segment in RETURN_PIPE:
+		if p.distance_to(Geometry2D.get_closest_point_to_segment(p,segment[0],segment[1]))<1.08:
+			return "Keep the main clear"
 	return ""
 
 func commission_cycle(g)->void:

@@ -39,10 +39,10 @@ static func definition()->Dictionary:
 	var roster:=Game.CONVOY.duplicate(true)
 	roster.n=preload("res://src/regional/relief/duty.gd").NEW.grit.duplicate()
 	roster.v={"type":"flush","name":"Service van","hp":101,"speed":3.47,"length":1.8,"reward":4,"damage":2}
-	roster.B={"type":"boiler","name":"Travelling boiler","hp":308,"speed":2.45,"length":2.6,"reward":15,"damage":6}
+	roster.B={"type":"boiler","name":"Travelling boiler","hp":297,"speed":2.45,"length":2.6,"reward":15,"damage":6}
 	roster.q={"type":"clearing","name":"Clearing train","hp":202,"speed":2.82,"length":4.21,
-		"reward":7,"damage":4,"banking":0.}
-	roster.w={"type":"boss","machine":"cornice","name":"Cornice","hp":644,"speed":2.35,
+		"reward":7,"damage":4,"banking":0.,"armor":2}
+	roster.w={"type":"boss","machine":"cornice","name":"Cornice","hp":696,"speed":2.35,
 		"length":3.24,"reward":35,"damage":6,"fences":3}
 	var sky:=[ROAD.front(),Vector2(-17.5,-9.37),Vector2(-5.4,-6.23),Vector2(1.3,-3.2),
 		Vector2(8.15,1.48),Vector2(15.94,6.26),ROAD.back()]

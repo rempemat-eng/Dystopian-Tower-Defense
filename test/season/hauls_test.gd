@@ -21,6 +21,9 @@ func _initialize():
 		var v:=g._make_enemy(g.convoy.q if id=="gallery" else g.convoy.m,200)
 		var t:Dictionary=g.towers.front().duplicate()
 		t.type="mortar"
+		if id=="gallery":
+			g.rules._plough(g,v)
+			check(v.armor==2,"two cheek plates on spawn")
 		for tick in 241:
 			v.age=tick/30.
 			w.age=v.age
@@ -41,8 +44,18 @@ func _initialize():
 					var right:Transform3D=set_[j+1].transform
 					var err:float=(left*Vector3(-1.362,0.,0.)).distance_to(right*Vector3(1.362,0.,0.))
 					check(err<.001,"train pin separation %.3f"%err)
+					if j==1:
+						var here:Vector3=yard.fleet[w.id].transform*right*Vector3(1.362,0.,0.)
+						check(Vector2(here.x,here.z).distance_to(g.map.anchor(w))<.001,"aim at active joint")
 				for j in 2:
 					check(absf(yard.fleet[v.id].collars[j].position.z)<=1.418,"hose overrun")
+			elif tick in [0,21,42]:
+				var rig=yard.fleet[v.id]
+				check(rig.runners.size()==2 and rig.powder.size()==3,"five moving batches")
+				var cheeks:int=int(rig.cheeks[0].visible)+int(rig.cheeks[1].visible)
+				check(cheeks==v.armor,"plough cheek count")
+				if tick<42:g._hit(t,v,50,false)
+				check(v.hp==200,"two hits catch the plough")
 			elif tick in [49,100,155,222]:
 				g._hit(t,w,35,false)
 				check(w.hp==(664 if tick==222 else 699),"Cornice stops exactly three mortars")

@@ -26,7 +26,7 @@ const SITES:=[
 	Vector2(11.29,-3.71),Vector2(15.05,1.02),Vector2(-1.35,7.91),
 	Vector2(-3.67,-8.41),Vector2(14.87,-4.11),Vector2(17.51,1.12),Vector2(-10.39,-5.38)]
 const BLOCKS:=[
-	["spring",Vector2(21.06,-1.35),Vector2(2.04,2.35),0.],
+	["spring",Vector2(21.79,-1.35),Vector2(2.77,2.35),0.],
 	["engine",Vector2(6.26,-8.14),Vector2(1.97,1.93),0.],
 	["boiler",Vector2(10.36,-8.71),Vector2(1.27,1.17),0.],
 	["workshop",Vector2(-6.81,-7.44),Vector2(1.84,1.21),0.],

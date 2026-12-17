@@ -164,6 +164,13 @@ class Walk extends Node:
 			g.challenge=false
 			if link.district:
 				tree.line_result.call(g)
+				if Book.IDS[i]=="taps":
+					expect(link.ending!=null and not tree.live,"The first Tap street clear opens the line film")
+					if link.ending:
+						link.ending.show_credits()
+						link.ending.advance()
+						for j in 2:await tree.process_frame
+					expect(link.ending==null and tree.live,"A single exit returns to the winning receipt")
 				expect(tree.contracts_open,"A held road opens replay contracts")
 				tree.key(KEY_B)
 				expect(not link.starting,"B is inactive on district results")

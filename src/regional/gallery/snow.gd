@@ -18,7 +18,8 @@ func setup(g)->void:
 
 func commission_cycle(g)->void:challenge=g.challenge
 func lift_contract()->void:challenge=false
-func build_reason(_map,p:Vector2)->String:
+func build_reason(map,p:Vector2)->String:
+	if ((p.x>16.74 and p.y<.3) or (p.x< -18.79 and p.y>1.49)) and map.distance_to_road(p)<2.45:return "Keep the plough turn clear"
 	if challenge and p.x>6. and p.y<.9:return "Upper turnout closed"
 	return ""
 
@@ -35,6 +36,8 @@ func rider_lane(g,bike:Dictionary)->float:
 
 func _plough(g,e:Dictionary)->void:
 	if not e.has("tip_at"):
+		# Main plate and cutting lip protect the cab from small arms.
+		e.armor+=g.convoy.q.armor
 		var top:bool=g.wave==14 or g.wave%2==1
 		e.tip_at=upper if top else lower
 		e.turnout="Upper" if top else "Lower"

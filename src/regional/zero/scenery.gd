@@ -20,8 +20,8 @@ const BOILER=Color("a0643f")
 const WATER=Color("368382")
 const PIPE=Color("3c6361")
 const BASE=Color("71665a")
-const TANK:=Vector3(21.39,0,-1.48)
-const GLASS:=Vector3(20.16,0,.114)
+const TANK:=Vector3(22.59,0,-1.48)
+const GLASS:=Vector3(21.36,0,.114)
 const INTAKE:=Vector3(19.84,0,-9.84)
 var lamp:Lamp
 var local:Haul
@@ -47,6 +47,12 @@ func _fd_finish(batch,path:Array,layer:float):
 	_FDWear.new(true).lay(batch,trim,.032+layer,Color("96563a"),Color("ba835e"),1682+int(layer*1000),[36,86,150])
 
 func _pump(b:B):
+	# Apron ahead of the storage plinth. The press and the loaded felt
+	# truck can both get their noses through the gauge without clipping it.
+	for ix in 4:
+		for iz in 4:
+			var tile:=Vector3(18.69+ix*.688,-.042,-2.55+iz*.761)
+			b.block(tile,Vector3(.685,.116,.758),.021,BASE.darkened(.037*((ix+iz*3)%4)))
 	var seat:=TANK+Y*.22
 	b.pipe(TANK-Y*.05,seat,1.807,BASE,32,1.711)
 	b.pipe(seat,seat+Y*2.56,1.42,PIPE,36)
@@ -71,7 +77,7 @@ func _pump(b:B):
 	add_child(float_shoe)
 	add_child(alarm)
 	alarm.position=stock_pin()-Y*.15
-	var riser:=Vector3(22.89,.57,-.18)
+	var riser:=Vector3(24.09,.57,-.18)
 	var wall:=TANK+Vector3(.81,.57,.945)
 	b.pipe(wall,riser,.121,PIPE,12)
 	b.pipe(riser,riser+Z*.99,.117,PIPE,12)
@@ -157,7 +163,7 @@ func build_site(map):
 	var end:int=map.third_distances.bsearch(map.merge)
 	_fd_pave(b,map.third.slice(0,end+1),.004)
 	_yard_stock(b,_stock)
-	lamp=Lamp.new(b)
+	lamp=Lamp.new(b,map)
 	add_child(lamp)
 	fixed_surface.add_child(b.finish("Spring yard"))
 	local=Haul.new()

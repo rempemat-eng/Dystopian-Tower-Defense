@@ -19,6 +19,9 @@ func _initialize():call_deferred("_go")
 func _go():
 	var g=Gate.issue("zero")
 	var m=g.map
+	for segment in g.rules.RETURN_PIPE:
+		for i in 10:
+			expect(not m.buildable(segment[0].lerp(segment[1],i*.1)),"Post on a live pipe")
 	expect(m.grade_count()==3,"Missing camp road")
 	for grade in m.grade_count():
 		var points:Array=m.route(grade)
