@@ -25,6 +25,54 @@ func check(ok: bool, what: String) -> void:
 		push_error(what)
 
 
+# Measure the fraction of a release carried by one audible action, not
+# its raw sample hash. Duplicating the Ratchet and trimming its gain, for
+# example, should not pass as a separate magazine-fed report.
+func energy_in(clip: AudioStreamWAV, start: float, end: float) -> float:
+	var pcm := clip.data
+	var first := roundi(start * clip.mix_rate) * 2
+	var last := roundi(end * clip.mix_rate) * 2
+	var band := 0.
+	var total := 0.
+	for i in range(0, pcm.size(), 2):
+		var sample := float(pcm.decode_s16(i))
+		total += sample * sample
+		if first <= i and i < last:
+			band += sample * sample
+	return band / maxf(1., total)
+
+
+func check_posts(audio: Audio) -> void:
+	var jobs := preload("res://src/union_mark.gd").DEPTS.keys()
+	var actions := ["gang","scale","bell","condenser","block","sorter","capstan","grit","decant"]
+	check(jobs.size() == 21, "Every Union post has a report")
+	for job: String in jobs:
+		audio.mute(false)
+		audio._next.clear()
+		audio.event({"kind": "act" if job in actions else "shot", "type": job})
+		var voice := audio._players[0]
+		check(voice.playing and voice.stream == audio._clips[job], job + " routed the wrong release")
+		check(audio._combat_streams.has(voice.stream), job + " ignores combat ducking")
+		audio.mute(true)
+	var bank := audio._clips
+	check(energy_in(bank.nest, .10, .16) < .01, "Gun nest magazine latch closes promptly")
+	check(energy_in(bank.repeater, .10, .16) > .03, "Ratchet link did not land on the sill")
+	check(energy_in(bank.sight, .2, .31) > .13, "Long sight bolt did not seat after the echo")
+	check(energy_in(bank.flak, .07, .11) > .24, "Cloudburst lost its second barrel")
+	check(energy_in(bank.pitch, .14, .22) > .2, "Pitch pot pilot never catches")
+	check(energy_in(bank.standpipe, .26, .32) > .07, "Standpipe valve does not seat")
+	check(energy_in(bank.condenser, .11, .27) > .22, "Condenser lost the impeller pulses")
+	# At a busy bend a freshly lit cab can be shot on the same step.
+	for order in [["watch", "repeater"], ["repeater", "watch"]]:
+		audio.mute(false)
+		audio._next.clear()
+		for job in order:
+			audio.event({"kind": "shot", "type": job})
+		check(audio._players[1].playing and audio._players[1].stream == bank[order[1]], "Shutter and gun share the same tick")
+		audio.mute(true)
+	audio._next.clear()
+
+
 func check_traffic(audio: Audio) -> void:
 	audio.mute(false)
 	var a := {"id": 101, "hook": 2, "hook_time": 1.12, "warning": 0.0}
@@ -504,6 +552,7 @@ func run() -> void:
 		check(not audio._players[1].playing, cue + " cooldown")
 		audio.mute(true)
 		check(not player.playing, cue + " failed to stop")
+	check_posts(audio)
 	check_traffic(audio)
 	check_busy_mix(audio)
 	# The first frame includes synthesis time. Cooldowns use the wall clock.

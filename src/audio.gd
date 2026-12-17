@@ -40,9 +40,14 @@ const CUE_TRIM_DB := {
 	"charge": 4., "detonate": 9.8, "blockade": 5.4, "breach": 5.8,
 	"drill_in": 5., "drill_out": 5.8,
 	"repeater": 3.5, "sight": 4., "nest": 3.5, "flak": 3., "rack": 3.,
-	"mortar": 4.8, "impact": 10.1, "kill": 1.5, "wreck": 8.5, "plate": 3.
+	"mortar": 4.8, "impact": 10.1, "kill": 1.5, "wreck": 8.5, "plate": 3.,
+	# Keep work sounds behind the firearms but above the plant bed.
+	"watch": 2.5, "condenser": 4., "grit": 3., "sorter": 1.5,
+	"decant": 2.5, "standpipe": 1.5, "capstan": 1., "pitch": 1.5,
 }
-const REPORTS := ["nest","repeater", "sight", "flak", "watch"]
+# The searchlight shutter is mechanical. It should neither steal a
+# simultaneous gun report nor fall silent when it marks a busy convoy.
+const REPORTS := ["nest", "repeater", "sight", "flak"]
 
 var _clips: Dictionary[String, AudioStreamWAV] = {}
 # A second take on the same cue keeps the rotary train on Ratchet's cooldown.
@@ -1094,6 +1099,12 @@ func _report(cue:String):
 	var heavy:=blast or cue in ["mortar","kill"]
 	var time:=.49 if blast else (.32 if heavy else .178)
 	var low:=51. if blast else (67. if heavy else 93.)
+	# A light magazine gun has very little receiver mass. Use a
+	# shorter body and a higher return than the belt-fed Ratchet.
+	if cue == "nest":
+		low = 151.
+	elif cue == "sight":
+		low = 73.
 	var weight:=.162 if heavy else .098
 	_air(0.,6600.,.013,.48 if heavy else .39)
 	_tone(.002,low*2.34,low,time*.59,weight)
@@ -1108,6 +1119,8 @@ func _report(cue:String):
 	# Steel crack. A short pair of inharmonic
 	# resonances, followed by a second glance off the road surface.
 	var f := 2360. if blast else (2800. if heavy else 3350.)
+	if cue == "sight": f = 4040.
+	if cue == "nest": f = 2450.
 	var gain := .255 if blast else (.19 if heavy else .232)
 	_knock(0.,f,.047,gain)
 	_knock(.003,f*1.38,.066,gain*.58)
@@ -1118,10 +1131,109 @@ func _report(cue:String):
 		_knock(.033,3470.,.059,.216)
 		_knock(.019,559.,.135,.196)
 		_tone(.065,1742.,1634.,.22,.068)
+	# End the three hand-fed reports differently. The magazine latch
+	# is part of a shot, never a second report on a different target.
+	var state := _rng.state
+	match cue:
+		"repeater":
+			_knock(.049, 329, .082, .174)
+			_plate(.107, 1884, .086, .119)
+		"nest":
+			# Stop the light receiver ringing well before the next gun.
+			# Shorten the release after synthesis so the noise generator
+			# still gives the same takes to every subsequent crew.
+			_mix.resize(int(RATE * .16))
+			for i in range(int(RATE * .081),_mix.size()):
+				_mix[i] *= 1. - smoothstep(.081, .16, float(i) / RATE)
+			_plate(.031, 1096, .088, .215)
+			_knock(.057, 767, .065, .139)
+		"flak":
+			_knock(.074, 235, .129, .148)
+			_plate(.082, 935, .085, .143)
+		"sight":
+			_air(.091, 1906., .218, .3)
+			_knock(.102, 370., .108, .135)
+			_plate(.204, 1253., .116, .154)
+			_knock(.236, 249., .111, .149)
+	_rng.state = state
 	for i in _mix.size():_mix[i]=.94*tanh(_mix[i]*1.66)
+
+
+# Foley sits in the same mono buffer as the primary action. No extra
+# mixer voices and no deferred sounds that could fire after a pause.
+func _work_sound(cue: String) -> void:
+	match cue:
+		"watch":
+			# Lens shutter closes. The carbon arc spits before it seats.
+			_air(.026, 6200, .095, .177)
+			_plate(.117, 1319, .081, .134)
+		"rack":
+			# Two bottles chatter against the guide as the rack rocks.
+			_tone(.043, 1732, 1707, .17, .106)
+			_tone(.102, 2116, 2085, .093, .087)
+		"pitch":
+			# Primer cough, then flame catches in the shroud.
+			_air(.07, 1437, .21, .225)
+			_knock(.145, 218, .209, .152)
+			_air(.194, 2297, .132, .134)
+		"standpipe":
+			# The wet tail of the jet breaks into separate drops.
+			for i in 5:
+				_tone(.116 + .019*i, 610.+79*i, 1451.+181*i, .048, .085)
+		"blade":
+			# Lateral vibration of the disc dies away as the teeth bite.
+			_tone(.023, 2019, 1268, .24, .128)
+			_tone(.161, 1491, 1053, .19, .09)
+			for i in 9:
+				_knock(.058 + .011*i + .0012*i*i, 2654.-153*i, .055, .085)
+		"block":
+			# Steel wedge kicks up and latches after the heavy thud.
+			_plate(.078, 342, .155, .146)
+			_tick(.12, 2321, .181)
+		"gang":
+			# Slack shortens link by link. The last link hits the hook.
+			for i in 4:
+				_plate(.031+.058*i, 1722.-81*i, .067, .09)
+			_knock(.217, 289, .085, .151)
+		"capstan":
+			# A rope under tension sings against a timber bollard.
+			_horn(.054, 293, 441, .196, .068)
+			_air(.116, 962, .221, .208)
+		"scale":
+			# Grab closes, then the empty scale beam rings in its socket.
+			_tone(.049, 1383, 1371, .197, .111)
+			_plate(.172, 404, .157, .122)
+		"decant":
+			# Last gulp and the rubber seal being forced home.
+			_tone(.145, 431, 801, .124, .149)
+			_knock(.235, 173, .128, .166)
+		"condenser":
+			# Three impeller passes under a long escaping plume.
+			for i in 3:
+				_air(.064 + .066*i, 4610, .184, .216 - .035*i)
+				_tone(.064 + .066*i, 585, 528, .111, .066)
+		"sorter":
+			# Canvas tears in short dry fibres over the three roll beats.
+			for i in 11:
+				_air(.019*i, 4890, .05, .168 - .004*i)
+		"grit":
+			# Stones patter down the chute and bounce off one mudguard.
+			for i in 7:
+				_knock(.007*i + .003*i*i, 449. + (i*197)%510, .056, .077)
+			_plate(.168, 992, .082, .093)
+		"bell":
+			# Wheeze of the rocker. One low answer, distinct from the
+			# two pitched dispatch bells at wave start and clear.
+			_knock(.007, 360, .08, .124)
+			_tone(.029, 1092, 1087, .486, .076)
 
 func _finish(cue: String) -> void:
 	if cue in ["repeater","nest","sight","flak","mortar","impact","kill","wreck","detonate"]:_report(cue)
+	if cue in COMBAT:
+		# Keep the unrelated random takes and pitch sequence unchanged.
+		var state := _rng.state
+		_work_sound(cue)
+		_rng.state = state
 	_clips[cue] = _record()
 
 
