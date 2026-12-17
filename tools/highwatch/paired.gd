@@ -12,6 +12,28 @@ class Paired extends Probe.Sampler:
 	var post_usec:=0
 	var pre_usec:=0
 	var resumed:=0
+	var approach:=[]
+	var types:={}
+
+	# Present every previously skipped frame from 23.3 to 24.1 s. Keep
+	# the same 48 simulation ticks and the same reference commands. A seek
+	# that only draws its last tick misses short-lived work like a shot,
+	# a hit or a wheel spray. Record the entire fixed-step approach as a
+	# separate diagnostic. Timed play below still uses the real clock.
+	func approach_step(dt:float):
+		var begin:=Time.get_ticks_usec()
+		advance_scene(dt)
+		var update:=Time.get_ticks_usec()-begin
+		var arrivals:=[]
+		for e in g.enemies:
+			if not types.has(e.type):arrivals.append(e.type)
+			types[e.type]=true
+		await tree.process_frame
+		var end:=Time.get_ticks_usec()
+		approach.append([end-begin,update,pre_usec-begin,post_usec-pre_usec,end-post_usec,
+			int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)),
+			int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)),
+			g.enemies.size(),arrivals,Performance.get_monitor(Performance.OBJECT_NODE_COUNT)])
 
 	# The fast-forward runner used to render no earlier waves before either
 	# scene. Draw the live roster and changing traffic once in each previous
@@ -26,10 +48,13 @@ class Paired extends Probe.Sampler:
 		return super.driver(world)
 
 	func find_peak()->bool:
+		RenderingServer.frame_pre_draw.connect(func():pre_usec=Time.get_ticks_usec())
+		RenderingServer.frame_post_draw.connect(func():post_usec=Time.get_ticks_usec())
 		shot={"wave":ceili(g.waves.size()*.5),"start":241,"seconds":8.,"centre":Vector2.ZERO}
 		return true
 
 	func timing():
+		if approach.size()!=48:return false
 		var periods:=[]
 		var reports:=[]
 		var seen:={}
@@ -76,14 +101,15 @@ class Paired extends Probe.Sampler:
 		var receipt:={"stop":site,"wave":shot.wave,"host":bench,"valid":valid and actual>=periods.size()-1 and peak_calls>0 and elapsed>=shot.seconds,"frames":periods.size(),
 			"peak_calls":peak_calls,"peak_prims":peak_prims,"worst_ms":worst,"median_ms":median,"multiple":worst/median,
 			"fps":1.e6*periods.size()/float(periods.reduce(func(a,b):return a+b,0)),"slow_index":worst_index,"slow":reports[worst_index]}
+		receipt["approach"]=approach
 		print("PROXY ",JSON.stringify(receipt))
+		approach.clear()
+		types.clear()
 		for i in range(0,reports.size(),40):print("TIMES ",JSON.stringify([site,shot.wave,i,reports.slice(i,i+40)]))
 		resumed=live_controls+sample
 		return receipt.valid
 
 	func sample_scene():
-		RenderingServer.frame_pre_draw.connect(func():pre_usec=Time.get_ticks_usec())
-		RenderingServer.frame_post_draw.connect(func():post_usec=Time.get_ticks_usec())
 		if not await timing():return stop("invalid midpoint")
 		# Advance the same game from the measured midpoint into its finale.
 		var i:=resumed

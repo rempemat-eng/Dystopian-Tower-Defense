@@ -237,6 +237,9 @@ class Sampler extends Node:
 
 	func render_approach(_wave:int,_tick:int)->bool:return false
 
+	func approach_step(dt:float):
+		advance_scene(dt)
+
 	func seek()->bool:
 		pilot=driver(g)
 		var next_pulse:=Time.get_ticks_msec()+400
@@ -270,7 +273,7 @@ class Sampler extends Node:
 					advance_scene(0.)
 					await tree.process_frame
 				if wave==shot.wave and i>=shot.start-8:
-					for j in 6:advance_scene(1./60.)
+					for j in 6:await approach_step(1./60.)
 				else:
 					g.step(.1)
 					g.events.clear()
