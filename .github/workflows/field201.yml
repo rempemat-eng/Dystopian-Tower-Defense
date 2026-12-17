@@ -13,7 +13,7 @@ permissions:
   contents: read
 jobs:
   trial:
-    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[field201]') || contains(github.event.head_commit.message, '[field201-support]') || contains(github.event.head_commit.message, '[field201-ball]') || contains(github.event.head_commit.message, '[field201-cross]')
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[field201]') || contains(github.event.head_commit.message, '[field201-support]') || contains(github.event.head_commit.message, '[field201-ball]') || contains(github.event.head_commit.message, '[field201-cross]') || contains(github.event.head_commit.message, '[field201-paired]')
     runs-on: ubuntu-latest
     timeout-minutes: 24
     strategy:
@@ -24,7 +24,7 @@ jobs:
     env:
       STOP: ${{ matrix.site }}
       WING: ${{ matrix.wing }}
-      PART: ${{ inputs.group || contains(github.event.head_commit.message, '[field201-cross]') && 'cross' || contains(github.event.head_commit.message, '[field201-ball]') && 'ball' || contains(github.event.head_commit.message, '[field201-support]') && 'support' || 'survey' }}
+      PART: ${{ inputs.group || contains(github.event.head_commit.message, '[field201-paired]') && 'paired' || contains(github.event.head_commit.message, '[field201-cross]') && 'cross' || contains(github.event.head_commit.message, '[field201-ball]') && 'ball' || contains(github.event.head_commit.message, '[field201-support]') && 'support' || 'survey' }}
     steps:
     - name: Import the exact game and font set
       run: |
@@ -79,11 +79,26 @@ jobs:
           done > orders
         fi
         if [[ ! -s orders ]]; then exit 0; fi
-        xargs -P4 -n3 bash -c '
-          set -eu
-          log="field-$1-$2-$3.log"
-          ./godot --headless -s test/season/field201/trial.gd -- "$STOP" "$1" "$2" "$3" > "$log" 2>&1 || { head -c 800 "$log"|sed "s/^/::error::/"; exit 1; }
-          if grep -E "ERROR|SCRIPT ERROR" "$log";then head -c 800 "$log"|sed "s/^/::error::/";exit 1;fi
-        ' _ < orders
-        if ! grep -h '^TRIAL ' field-*.log > played; then echo '::notice::No eligible sites'; exit 0; fi
+        play_orders() {
+          local batch="$1"
+          xargs -P4 -n3 bash -c '
+            set -eu
+            log="field-$0-$1-$2-$3.log"
+            ./godot --headless -s test/season/field201/trial.gd -- "$STOP" "$1" "$2" "$3" > "$log" 2>&1 || { head -c 800 "$log"|sed "s/^/::error::/"; exit 1; }
+            if grep -E "ERROR|SCRIPT ERROR" "$log"; then head -c 800 "$log"|sed "s/^/::error::/"; exit 1; fi
+          ' "$batch"
+          if grep -h '^TRIAL ' field-"$batch"-*.log > "played-$batch"; then
+            sed "s/^TRIAL /$batch /" "played-$batch" >> played
+          fi
+        }
+        play_orders TRIAL < orders
+        if [[ $PART == paired ]]; then
+          # Re-run the same new test harness against the unmodified playtest
+          # source. Only this temporary checkout changes, never a ref or download.
+          git fetch --filter=blob:none --quiet --no-tags --depth 1 origin 1da1e96c0c2fa6db45dcf13fe7c43d0f259a9fb1
+          git checkout FETCH_HEAD -- src
+          ./godot --headless --import > prior-import.log 2>&1
+          grep ' full$' orders | play_orders PRIOR
+        fi
+        if [[ ! -s played ]]; then echo '::notice::No eligible sites'; exit 0; fi
         gzip -c played | base64 -w 0 | fold -w 3300 | awk '{print "::notice::DATA " NR " " $0}'

@@ -197,12 +197,14 @@ func trial(site:String,seed_order:String,index:int,mode:String)->bool:
 	if g.spell_casts or g.repairs or l.repairs or l.sales or money+income!=g.scrap+l.spent:return false
 	if g.phase not in ["won","lost"] or g.scrap<0:return false
 	var posts:=[]
+	var positions:=[]
 	for t in g.towers:
+		positions.append([snappedf(t.x,.01),snappedf(t.z,.01)])
 		posts.append([t.type,t.stage,t.branch,t.dealt,t.kills,t.shots])
 		if t.type==focus:paid+=1
 	var schedule:=[start]
 	schedule.append_array(order.plan)
 	print("TRIAL ",JSON.stringify({"site":site,"policy":seed_order,"variant":index,"mode":mode,"focus":focus,"paid":paid,
 		"kit":kit,"phase":g.phase,"water":g.water,"wave":span.size(),"span":span,"scrap":g.scrap,"opening":money,"income":income,
-		"spent":l.spent,"installed":posts,"schedule":schedule,"stars":g.run_summary().stars,"band":band,"ticks":ticks,"quiet":quiet}))
+		"spent":l.spent,"positions":positions,"installed":posts,"schedule":schedule,"stars":g.run_summary().stars,"band":band,"ticks":ticks,"quiet":quiet}))
 	return true
