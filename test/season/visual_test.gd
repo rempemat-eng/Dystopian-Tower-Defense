@@ -31,6 +31,21 @@ class Proof extends Node:
 			var ok:bool=cam._at(line,1,30)
 			cam.free()
 			if not ok or game.enemies.is_empty() or game.towers.is_empty():return line.quit(1)
+			var yard=line.rigs.scenery
+			if yard._skids.is_empty():return line.quit(1)
+			for slot in yard._skids:
+				var stock:Node3D=slot[0]
+				var at:Vector2=slot[1].get_center()
+				if stock.get_parent()!=yard:return line.quit(1)
+				yard._clear_stock([])
+				yard.survey_foot(true,at)
+				if stock.visible:return line.quit(1)
+				yard._clear_stock([{"x":at.x,"z":at.y}])
+				yard.survey_foot(false,at)
+				if stock.visible:return line.quit(1)
+				yard._clear_stock([])
+				if not stock.visible:return line.quit(1)
+			yard._clear_stock(game.towers)
 			print("Mounted ",site," with ",game.waves.size()," waves, ",game.enemies.size()," vehicles, ",game.towers.size()," posts")
 			desk.home()
 			for j in 3:await line.process_frame

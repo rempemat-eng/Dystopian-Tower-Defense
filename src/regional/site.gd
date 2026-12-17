@@ -90,14 +90,27 @@ func _yard_stock(fixed:_FDBatch,draw:Callable):
 	draw.call(fixed,store)
 	for batch in parts:
 		var node:MeshInstance3D=batch.finish("YardStock")
-		fixed_surface.add_child(node)
+		# The fixed surface is baked once on shadowless presets. A skid
+		# must be able to leave the yard when its spot is commissioned.
+		add_child(node)
 		var box:=node.get_aabb()
 		_skids.append([node,Rect2(box.position.x,box.position.z,box.size.x,box.size.z)])
 
+var _stock_preview:=false
+var _stock_where:=Vector2.ZERO
+var _stock_posts:Array=[]
+
+func survey_foot(placing:bool,where:Vector2):
+	if _stock_preview==placing and (not placing or _stock_where==where):return
+	_stock_preview=placing
+	_stock_where=where
+	_clear_stock(_stock_posts)
+
 func _clear_stock(towers:Array):
+	_stock_posts=towers
 	for slot:Array in _skids:
 		var footprint:Rect2=slot[1]
-		var clear:=true
+		var clear:=not _stock_preview or _stock_where.distance_squared_to(_stock_where.clamp(footprint.position,footprint.end))>=1.
 		for tower:Dictionary in towers:
 			var here:=Vector2(tower.x,tower.z)
 			if here.distance_squared_to(here.clamp(footprint.position,footprint.end))<1.:
