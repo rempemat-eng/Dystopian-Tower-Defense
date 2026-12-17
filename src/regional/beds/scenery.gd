@@ -330,6 +330,32 @@ func _stores(fixed:B,store:Callable):
 		for dx:float in [-.441,.441]:
 			fixed.beam(v+X*dx-Z*.378+Y*.021,v+X*dx+Z*.378+Y*.021,.065,.016,GALV)
 
+# One batch for the whole yard used to submit both outer works even
+# with just the central filters in view. Keep complete triangles in the
+# original coordinate system. Godot culls each group independently for
+# the camera *and* the shadow pass, including while panning or tilting.
+static func _sections(terrain:B)->Array[B]:
+	var sections:Array[B]=[B.new(),B.new(),B.new()]
+	var points:=terrain.verts
+	var start:=0
+	var current:=0
+	for i in range(0,points.size()+1,3):
+		var next:=-1
+		if i<points.size():
+			var a:=points[i].x
+			var b:=points[i+1].x
+			var c:=points[i+2].x
+			next=1 if maxf(a,maxf(b,c))< -17.2 else 2 if minf(a,minf(b,c))>17.2 else 0
+		if next==current:continue
+		if i>start:
+			var piece:=sections[current]
+			piece.verts.append_array(points.slice(start,i))
+			piece.normals.append_array(terrain.normals.slice(start,i))
+			piece.colors.append_array(terrain.colors.slice(start,i))
+		current=next
+		start=i
+	return sections
+
 func build_site(map):
 	rain.seed=713521
 	var terrain:=B.new()
@@ -347,7 +373,9 @@ func build_site(map):
 	_works(terrain)
 	_yard_stock(terrain,_stores)
 	_depot(terrain)
-	fixed_surface.add_child(terrain.finish("Water filters"))
+	var sections:=_sections(terrain)
+	for i in sections.size():
+		fixed_surface.add_child(sections[i].finish(["Water filters","Raw water bank","Depot bank"][i]))
 	var flow:=water.finish("Wetland")
 	flow.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	liquid.shader=preload("res://src/regional/beds/wash.gdshader")
