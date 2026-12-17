@@ -13,6 +13,33 @@ func check(ok:bool,why:String):
 		push_error(why)
 		failures+=1
 
+# Check the fixed collar and its matching rotating bearing, in the
+# author's metre coordinates. The marksman has an open field of fire.
+func inspect_sight(k:int,parts:Dictionary,full:bool):
+	var stamp:="sight/%d/%s"%[k,"High" if full else "Low"]
+	var deck:float=1.899 if k==2 else (.389 if k==4 else .747)
+	var pivot:=Vector3(0.,deck+.942,.211)
+	check((parts.Head.at/parts.Head.size).distance_to(pivot)<.003,stamp+" displaced swivel axis")
+	var shoes:={}
+	for part in ["Plinth","Head"]:
+		var mesh:ArrayMesh=parts[part].full if full else parts[part].small
+		var data:=mesh.surface_get_arrays(0)
+		var vs:PackedVector3Array=data[Mesh.ARRAY_VERTEX]
+		var tags:PackedVector2Array=data[Mesh.ARRAY_TEX_UV2]
+		var steel:=0
+		for i in vs.size():
+			var p:=vs[i]/float(parts[part].size)
+			var grain:=int(tags[i].x)
+			if part=="Plinth":
+				if grain==5 and absf(absf(p.z)-1.002)<.22 and absf(absf(p.x)-1.305)<.22 and p.y<.24:
+					shoes[Vector2(signf(p.x),signf(p.z))]=true
+				var radius:=Vector2(p.x,p.z-pivot.z).length()
+				if grain==2 and absf(radius-.207)<.006 and absf(p.y-deck-.194)<.08:steel+=1
+			elif grain==2 and absf(Vector2(p.x,p.z).length()-.234)<.006 and absf(p.y+.543)<.062:
+				steel+=1
+		check(steel>=3,stamp+" missing steel swivel on "+part)
+	check(shoes.size()==4,stamp+" missing concrete corner shoe")
+
 func inspect(type:String,k:int,plinth:Dictionary,full:bool):
 	var mesh:ArrayMesh=plinth.full if full else plinth.small
 	var data:=mesh.surface_get_arrays(0)
@@ -35,11 +62,6 @@ func inspect(type:String,k:int,plinth:Dictionary,full:bool):
 				if grain==3 and p.x<-.58 and p.z>1.36 and c.r>.29 and c.g>.138 and c.g<.35 and c.b<.08:
 					var delta:=(Vector3(c.r,c.g,c.b)-sample).abs()
 					if delta[delta.max_axis_index()]<.005:stock+=1
-			"sight":
-				# The low blind trades the awning for an open sky.
-				if k==4:
-					if grain==3 and p.x<-.71 and p.y<-.6 and c.b>c.r:stock+=1
-				elif grain==6 and p.x<-.67 and p.z>.29 and c.r>c.b:stock+=1
 			"mortar":
 				if k==4:
 					if grain==1 and p.x<-.61 and absf(p.z-.795)<.052:stock+=1
@@ -67,8 +89,9 @@ func _initialize():
 	var stock=Depot.new()
 	for type in ["repeater","pitch","sight","mortar","rack","flak","comb","winch","standpipe","watch"]:
 		for k in 5:
-			# Shade cloth now turns with the operator. The low blind still has its own fixed screen.
-			var part:="Head" if type=="sight" and k!=4 else "Plinth"
-			for detail in [true,false]:inspect(type,k,stock.catalog[type+str(k)][part],detail)
+			var parts:Dictionary=stock.catalog[type+str(k)]
+			for detail in [true,false]:
+				if type=="sight":inspect_sight(k,parts,detail)
+				else:inspect(type,k,parts.Plinth,detail)
 	print("Issue stock: ",checks," checks, ",failures," failed")
 	quit(int(failures>0))

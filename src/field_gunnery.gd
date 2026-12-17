@@ -34,9 +34,9 @@ static func add(post:Node3D,job:String,stage:int,branch:int):
 		"rack":_bottles(b,stage,q,e)
 	M.part(post,post,b,"Service")
 
-static func _tie(b,foot:Vector3,r:=.142):
+static func _tie(b,foot:Vector3,r:=.142,inset:=0.):
 	var inward:=Vector3(-foot.x,0,-foot.z).normalized()
-	var at:=Vector3(foot.x,.061,foot.z)
+	var at:=Vector3(foot.x,.061,foot.z)+inward*inset
 	b.beam(at,at+inward*.42,.095,.068,HIDE)
 	b.block(at,Vector3(r,.12,r),.013,HAMMER)
 	b.block(at+Y*.052,Vector3(r+.012,.027,r+.012),.011,GUN)
@@ -148,7 +148,9 @@ static func _nest(post,b,n:int,q:bool,e:bool):
 		for d:float in BOTH:
 			if d<0 and post.helper:continue
 			var line:=Vector3(.035,.662,.92*d)
-			for s:float in BOTH:_tie(b,line+X*.526*s,.101)
+			# Keep the shelf clear of the shield but rake its legs back
+			# to the crib. Neither the shoe nor the bolts sit outside it.
+			for s:float in BOTH:_tie(b,line+X*.526*s,.101,.114)
 			b.block(line,Vector3(1.326,.072,.164),.015,HIDE)
 			for j in 4:
 				var center:=line+X*(j-.5*3.)*.319+Y*.112
