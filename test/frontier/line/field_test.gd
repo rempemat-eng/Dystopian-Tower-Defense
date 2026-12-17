@@ -160,13 +160,23 @@ func _initialize():
 			expect(here.is_finite(),"No valid ground for "+job)
 			if not here.is_finite():continue
 			var names:={}
+			var fittings:={}
 			for goal in range(1,STAGES+1):
 				for side in (1 if goal<4 else 2):
 					var label:String=g.stage_label(goal,-1 if goal<4 else side)
 					var expected:String=["Issue","II","III"][goal-1] if goal<4 else ("Q" if side==0 else "E")+str(goal-3)
 					expect(label==expected and not names.has(label),"Wrong or repeated stage label "+label)
 					names[label]=true
+					var part:String=g.FieldRefits.part(g,job,goal,-1 if goal<4 else side)
+					expect(g.FieldRefits.FITTINGS.has(job) and part.strip_edges()!="","Missing part for "+job+" "+label)
+					expect(part.length()<=17 and not fittings.has(part.to_lower()),"Long or repeated part for "+job+" "+label+" "+part)
+					fittings[part.to_lower()]=true
+					if goal<4:expect(g.FieldRefits.part(g,job,goal,1)==part,"Shared kit depends on a future branch")
+					if goal in [4,6]:
+						var path:Dictionary=g.tower_paths(job)[side]
+						expect(part==(path.name if goal==4 else path.cap_name),"Wrong installed fitting on "+label)
 					_pose(g,job,here,goal,side)
+			expect(fittings.size()==9,"Need nine different kit names for "+job)
 		expect(g.scrap==BUDGET-g.ledger.spent+g.ledger.sales,"Whole-stop ledger")
 	expect(roster.size()==21 and poses==21*9,"Incomplete crew or refit coverage")
 	print("Field refits | %d crews | %d poses | %d checks | %d failed"%[roster.size(),poses,checks,failed])

@@ -9,6 +9,43 @@ static func label(stage:int,branch:int)->String:
 	if stage<=3:return SHARED[stage]
 	return ("E" if branch==1 else "Q")+str(stage-3)
 
+# The name belongs to the part fitted, not the number on the receipt.
+# Issue, II and III share a rig. Q2 and E2 have a separate fitting each.
+# Use the same Q1/E1 and Q3/E3 names as the crew's branch cards.
+const FITTINGS := {
+	"repeater":["Belt gun","Belt reel","Gun shield","Twin feed","Range bar"],
+	"nest":["Three gunners","Pan drums","Bag wall","Belt tray","Armour shutters"],
+	"sight":["Scoped rifle","Spotting scope","Hide skirt","Wind vane","Flank shield"],
+	"mortar":["Tube mortar","Shell crib","Blast baffles","Loading crane","Listening horns"],
+	"flak":["Twin flak guns","Clip bins","Optical bar","Clip bridge","Altitude dial"],
+	"rack":["Bottle rails","Ready bottles","Launch apron","Feed rollers","Blast screen"],
+	"pitch":["Oil burner","Reserve tank","Hose reel","Pressure coil","Foam manifold"],
+	"comb":["Spike strip","Spike cassettes","Chain return","Verge rollers","Axle clamp"],
+	"winch":["Tow drum","Snatch block","Haul brake","Counterweight","Quick hook"],
+	"standpipe":["Water cannon","Gauge manifold","Charge pump","Second hose","Intake screen"],
+	"gang":["Cable hook","Rope cutter","Crank wheel","Rail brake","Twin grabs"],
+	"grit":["Grit chute","Salt hopper","Bucket lift","Spreader","Firebox"],
+	"blade":["Quarry saw","Spare disc rack","Coolant tank","Twin guard","Chain oiler"],
+	"sorter":["Stripping rolls","Dye reel","Cloth rollers","Bale press","Cloth chute"],
+	"decant":["Weigh beam","Measure can","Dip pipe","Twin vents","Drain wheel"],
+	"scale":["Weighing jaw","Test weights","Dial face","Brake pistons","Chain fall"],
+	"capstan":["Mooring winch","Hemp coil","Bollards","Cross bollard","Cable drum"],
+	"watch":["Searchlight","Battery bank","Ladder lamp","Arc light","Shutter screen"],
+	"condenser":["Cooling fan","Cooling coil","Header tank","Vent stacks","Radiator bank"],
+	# Still inspectable in the archive. Neither is issued on a new line.
+	"block":["Wheel brake","Anchor pins","Return spring","Brake frame","Guard plate"],
+	"bell":["Shift horn","Steam bottle","Pull cord","Hooter stand","Rain cover"]}
+
+static func part(g,job:String,stage:int,branch:int)->String:
+	if label(stage,branch)=="" or (stage>3 and branch not in [0,1]):return ""
+	if stage in [4,6]:
+		var paths:Array=g.tower_paths(job)
+		if paths.size()!=2:return ""
+		return paths[branch].name if stage==4 else paths[branch].cap_name
+	var slot:=3+branch if stage==5 else stage-1
+	if not FITTINGS.has(job):return ["Issued kit","Mount","Feed","First fitting","Second fitting"][slot]
+	return FITTINGS[job][slot]
+
 static func prices(issue:int,first:int,second:int)->Array[int]:
 	# Keep the first contract intact. Put the premium on the final mechanism.
 	# Rounding belongs here, so buying in pieces never loses a scrap.

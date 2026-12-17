@@ -133,11 +133,7 @@ func _row(g,job:String,t:Dictionary)->Dictionary:
 	var stage:int=t.stage
 	var branch:int=t.branch
 	var label:String=g.stage_label(stage,branch)
-	var path:=""
-	if branch<0:path="Shared upgrade" if stage>1 else "Starting kit"
-	else:
-		var page:Dictionary=g.tower_paths(job)[branch]
-		path=page.cap_name if stage==6 else page.name
+	var path:String=g.FieldRefits.part(g,job,stage,branch)
 	var hit:=String.num(t.damage,2) if t.damage else "—"
 	if job=="nest":hit="%d × %s"%[t.hands,hit]
 	var values:=[hit,String.num(t.rate,2),String.num(t.range,2)+" m",str(t.stage_cost),str(t.paid),str(t.upgrade_cost) if t.upgrade_cost else "—",str(t.refund)]

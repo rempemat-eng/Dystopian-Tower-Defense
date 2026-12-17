@@ -1690,9 +1690,7 @@ func _refit_card(t:Dictionary,i:int,x:int,w:int):
 		model_branch=next.branch
 		model_level=next.level
 		var next_label:String=game.stage_label(next.stage,next.branch)
-		title="UPGRADE TO "+next_label
-		if next.branch>=0:
-			title=next_label+"  /  "+str(path.cap_name if next.stage==6 else path.name).to_upper()
+		title=next_label+"  /  "+Game.FieldRefits.part(game,t.type,next.stage,next.branch).to_upper()
 	_post_image(t,x+4,684-span/2,span,model_branch,model_level)
 	var left:=x+span+8
 	var room:=w-span-16
@@ -2670,7 +2668,9 @@ func _best_tower(best:Dictionary):
 		draw_line(hub+dir*40,hub+dir*58,EDGE,2,true)
 	draw_circle(hub,49,BASE,true,-1.,true)
 	var crew:String=game.tower_spec(best.type).name
-	if best.level>1:
+	if best.has("stage"):
+		crew+="  /  "+Game.FieldRefits.part(game,best.type,best.stage,best.branch)
+	elif best.level>1:
 		var path:Dictionary=game.tower_paths(best.type)[best.branch]
 		crew+="    /    "+(path.cap_name if best.level==3 else path.name)
 	portrait(tower_slot(CATALOGUE.find(best.type),best.branch),584,256,112,best.branch,best.level)

@@ -24,7 +24,8 @@ static func preview(g,post:Dictionary,alternate:bool)->Dictionary:
 	return g.tower_stats(post.type,post.level+1,path)
 
 static func receipt(g,post:Dictionary,price:int)->String:
-	return "%s   /   %s   ·   %d scrap spent"%[g.tower_spec(post.type).name,g.stage_label(post.stage,post.branch),price]
+	var part:String=g.FieldRefits.part(g,post.type,post.stage,post.branch)
+	return "%s  /  %s  %s  ·  %d scrap spent"%[g.tower_spec(post.type).name,g.stage_label(post.stage,post.branch),part,price]
 
 static func delta(post:Dictionary,next:Dictionary)->String:
 	var parts:=PackedStringArray()

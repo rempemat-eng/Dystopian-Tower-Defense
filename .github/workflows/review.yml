@@ -56,6 +56,9 @@ jobs:
         sudo apt-get -qq install -y ffmpeg xvfb xauth libgl1-mesa-dri >/dev/null
         version=$(sed -n 's/^config\/version="\([0-9.]*\)"/\1/p' project.godot)
         echo "VERSION=$version" >> "$GITHUB_ENV"
+        tag=v$version
+        if [[ "$version" == 1.7.1 ]]; then tag=v1.7.1-r2; fi
+        echo "RELEASE_TAG=$tag" >> "$GITHUB_ENV"
     - name: Capture one full-speed boss engagement with sound and three Play frames
       if: env.CHOICE == 'all' || env.CHOICE == env.STOP
       run: |
@@ -104,12 +107,12 @@ jobs:
       run: |
         cd /tmp/films
         opt=()
-        if [[ $(gh release view "v$VERSION" -R "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft) == true ]]; then
+        if [[ $(gh release view "$RELEASE_TAG" -R "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft) == true ]]; then
           opt=(--clobber)
         fi
         if [[ "$PROOF" == true ]]; then
-          gh release upload "v$VERSION" "$STOP-Proof.zip" -R "$GITHUB_REPOSITORY" "${opt[@]}"
+          gh release upload "$RELEASE_TAG" "$STOP-Proof.zip" -R "$GITHUB_REPOSITORY" "${opt[@]}"
           exit 0
         fi
-        gh release upload "v$VERSION" "$STOP-Frames.zip" "$STOP-Play.mp4" -R "$GITHUB_REPOSITORY" "${opt[@]}"
+        gh release upload "$RELEASE_TAG" "$STOP-Frames.zip" "$STOP-Play.mp4" -R "$GITHUB_REPOSITORY" "${opt[@]}"
         echo "::notice::$(cat sound.txt) $(sha256sum "$STOP-Play.mp4")"

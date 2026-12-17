@@ -60,6 +60,9 @@ jobs:
         "$engine" --headless --import > "$RUNNER_TEMP/import.log"
         version=$(sed -n 's/^config\/version="\([0-9.]*\)"/\1/p' project.godot)
         echo "VERSION=$version" >> "$GITHUB_ENV"
+        tag=v$version
+        if [[ "$version" == 1.7.1 ]]; then tag=v1.7.1-r2; fi
+        echo "RELEASE_TAG=$tag" >> "$GITHUB_ENV"
         if ! command -v ffprobe >/dev/null; then
           npm install --ignore-scripts --no-fund --no-audit --prefix "$RUNNER_TEMP/film" @ffmpeg-installer/darwin-arm64 @ffprobe-installer/darwin-arm64
           for tool in ffmpeg ffprobe; do
@@ -81,4 +84,4 @@ jobs:
         GH_TOKEN: ${{ github.token }}
       run: |
         cd /tmp/films
-        gh release upload "v$VERSION" "$STOP-Play.mp4" "$STOP-Frames.zip" -R "$GITHUB_REPOSITORY"
+        gh release upload "$RELEASE_TAG" "$STOP-Play.mp4" "$STOP-Frames.zip" -R "$GITHUB_REPOSITORY"

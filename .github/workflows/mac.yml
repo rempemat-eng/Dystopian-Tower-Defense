@@ -41,6 +41,9 @@ jobs:
         version=$(sed -n 's/^config\/version="\([0-9.]*\)"/\1/p' project.godot)
         [[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
         echo "VERSION=$version" >> "$GITHUB_ENV"
+        tag=v$version
+        if [[ "$version" == 1.7.1 ]]; then tag=v1.7.1-r2; fi
+        echo "RELEASE_TAG=$tag" >> "$GITHUB_ENV"
         GODOT="$RUNNER_TEMP/godot" python3 tools/export_macos.py "$RUNNER_TEMP/Dustline-$version-macOS.zip" 2>export.log || { tail -12 export.log | sed "s/^/::error::/"; exit 1; }
     - name: Attach the archive to the matching unpublished draft
       env:
@@ -49,7 +52,7 @@ jobs:
         set -euo pipefail
         trap 'echo "::error::Failed at line $LINENO with status $?"' ERR
         zip="$RUNNER_TEMP/Dustline-$VERSION-macOS.zip"
-        test "$(gh release view "v$VERSION" --json isDraft --jq .isDraft -R "$GITHUB_REPOSITORY")" = true
+        test "$(gh release view "$RELEASE_TAG" --json isDraft --jq .isDraft -R "$GITHUB_REPOSITORY")" = true
         # Rebuild only the matching private draft. Never overwrite a public package.
-        gh release upload "v$VERSION" "$zip" -R "$GITHUB_REPOSITORY" --clobber
+        gh release upload "$RELEASE_TAG" "$zip" -R "$GITHUB_REPOSITORY" --clobber
         echo "::notice::$(sha256sum "$zip")"
