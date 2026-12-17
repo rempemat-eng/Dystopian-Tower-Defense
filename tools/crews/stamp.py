@@ -252,10 +252,13 @@ CLASSES={key:i for i,keys in enumerate([
 # Some surfaces use a literal swatch instead of named stock. Keep
 # the enamel drum and faded awnings in the correct finish family.
 CLASSES.update({'#44616b':6,'#697f81':6,'#a67432':3,'#c2ad87':6,'#d1c097':6,'#8cbdb3':7})
+# Bench shade patches and locker bottles use literal canvas and glass swatches.
+CLASSES.update(dict.fromkeys(('#7d7850','#a89370','#565742','#55493e','#706341'),6))
+CLASSES.update(dict.fromkeys(('#799054','#b37731'),4))
 
 def surface(ob,part):
     key=ob.data.materials[0].name.split('•')[-1].strip()
-    tag=8 if ob.type=='FONT' else CLASSES.get(key,0)
+    tag=8 if ob.type=='FONT' else CLASSES[key]
     basis=Matrix.Rotation(-s.info[part][1],3,'Z')@ob.matrix_world.to_3x3().normalized()
     axis=max((axis*size for axis,size in zip(basis.col,ob.dimensions)),key=lambda d:d.x*d.x+d.y*d.y)
     return tag, float(abs(axis.y)>abs(axis.x))
