@@ -192,7 +192,7 @@ def per_site(site,runs):
     full=max(runs.values(),key=lambda r:len(r["rows"]))
     fail=[gate for gate,ok in gates(runs).items() if not ok]
     out=[f"# {number} · {name}",f"[M3 overview](README.md) · {resource} · {len(full['rows'])} waves · {boss}",
-         "**Review** · "+", ".join(fail) if fail else "All measured GOOD targets passed. Three distinct mixed orders won and both single-crew controls lost.",
+         "**Review** · "+", ".join(fail) if fail else "GOOD passed the pressure checks. Three mixed orders won. The Ratchet and Stovepipe controls lost. Check the [full single-crew sweep](Solo.md) separately.",
          table(["Order","Outcome","Traffic 1×","In band","Quiet","Scrap left","Final posts"],
                [[PLANS[k],result(r),mm(r["seconds"]),f"{r['band']}/{len(r['rows'])}",f"{r['quiet']:.1f}%",r["rows"][-1][1],fielded(r)] for k,r in runs.items()]),
          "## What to watch","\n".join("- "+s for s in weak_spots(runs)),
@@ -247,21 +247,21 @@ def generate(path,destination):
         writes(dest,link(site),per_site(site,group))
     count=sum(max(len(data[s,k,1]["rows"]) for k in PLANS) for s in SITES)
     sample=sum(len(data[s,p,1]["rows"]) for s in SITES for p in MAIN)
-    checks.append(f"{len(data)} issued orders, including {sum(k[2]==2 for k in data)} at 2×. The four ledgers cover {count} dispatches and {sample} wave outcomes across GOOD, A, B and WEAK. The two single-crew orders appear as controls.")
+    checks.append(f"{len(data)} reference runs, including {sum(k[2]==2 for k in data)} at 2×. The four ledgers cover {count} dispatches and {sample} wave outcomes across GOOD, A, B and WEAK. The two single-crew orders appear as controls.")
     text=["# M3 · Detached road tests",
           "These four greyboxes run through the test gate. They do not unlock campaign stops or write progression. Each order begins with 20 reserve and an issued Ratchet. Orders spend the initial allowance and earned scrap. Training, spells, repairs and wave retries are off.",
           " ".join(checks),
-          "## Findings","\n".join("- "+x for x in flags) if flags else "All four stops met the measured gates. Twelve mixed orders won. The eight Ratchet-only and Stovepipe-only controls lost.",
+          "## Findings","\n".join("- "+x for x in flags) if flags else "All four GOOD builds met the timing and pressure thresholds. Twelve mixed orders won. The eight Ratchet-only and Stovepipe-only controls lost.",
           table(["Stop","Mixed wins","60–80% reach","Quiet","Easy streak","Reach by third","GOOD scrap left","Gate"],pressure),
           "GOOD must clear at least 25 waves in 26–30 minutes of traffic, retain 12–17 reserve, keep at least 60% of waves in the 60–80% reach band, have less than 30% quiet time, and avoid more than two consecutive waves below 60% reach. Average reach must be greatest in the last third. A and B must win with different orders. A wave can take at most six reserve. The reserve and pressure targets are specific to GOOD.",
           "## Outcomes",table(["Stop","Store",*PLANS.values()],orders),
-          "GOOD, A and B reinvest between waves and during traffic. They collect valuable or contested wrecks. WEAK builds at most four posts, buys only between waves and leaves salvage to the automatic sweep. The Stovepipe control sells its issued Ratchet. The single-crew tests buy along GOOD’s route first and then try remaining sites. Two failed orders cannot exclude an undiscovered winning placement.",
+          "GOOD, A and B reinvest between waves and during traffic. They collect valuable or contested wrecks. WEAK builds at most four posts, buys only between waves and leaves surviving wrecks to wave-end collection. The Stovepipe control sells its issued Ratchet. The single-crew tests buy along GOOD’s route first and then try remaining sites. The [single-crew sweep](Solo.md) tests both branches separately. Neither test searches for optimal sites.",
           "## Time at normal and double speed",table(["Stop","Waves","Traffic 1×","Traffic 2×","Sitting 1×","Sitting 2×"],times),
           "Traffic uses the exact combat clock excluding build breaks, reading and pauses. The wave ledgers round individual 0.1-second samples. A 2× estimate halves the measured 1× clock. Measured 2× times use their own playback frames. Both sitting estimates add 30 seconds to open and 15 seconds for each later build break.",
           "## Limits and review points","\n".join(watch),
           "Pressure samples every 0.1 s. Quiet measures time without a legal target, including empty approaches. It does not measure how often the player clicks. A cutoff can register zero remaining metres without a reserve loss. The foreman is scheduled at wave 13 on these four layouts. Verify the formation check with the strict runner because REF carries the dispatch description but omits the foreman code. These tests measure scripted feasibility and provide no frame time or human playtest evidence.",
           "## Reproduction",
-          "`godot --headless -s test/season/runs.gd -- all all 1,2 strict` runs all orders in a tree containing the four detached stops. Save the REF lines, with or without their prefix, then run `python3 ledger.py REF output-folder --strict`. Strict mode returns a failing status for a missed gate. The input checksum identifies the underlying run.",
+          "`godot --headless -s test/season/runs.gd -- all all 1,2 strict` runs all orders in a tree containing the four detached stops. Save the REF lines, with or without their prefix, then run `python3 test/season/ledger.py REF output-folder --strict`. Strict mode returns a failing status for a missed gate. The input checksum identifies the underlying run.",
           f"SHA-256 `{digest}`"]
     writes(dest,"README.md","\n\n".join(text))
     return flags
