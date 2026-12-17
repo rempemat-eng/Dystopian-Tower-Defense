@@ -41,7 +41,7 @@ jobs:
         for ((j=PART;j<${#files[@]};j+=8));do
           f=${files[$j]}
           echo "Checking $f"
-          if ! ./godot --headless -s $f > suite.log 2>&1 || grep -qE 'ERROR:|SCRIPT ERROR' suite.log || ! grep -Eq '0 failed|0 failures' suite.log;then
+          if ! ./godot --headless -s $f > suite.log 2>&1 || grep -qE 'ERROR:|SCRIPT ERROR' suite.log || ! grep -Eq '(^|[[:space:]])0 (failed|failures)($|[^a-z])' suite.log;then
             grep -m1 -A7 -E 'ERROR:|failed' suite.log |cut -c1-165|sed 's/^/::error::/' || true
             echo "::error::$f"
             fail=1

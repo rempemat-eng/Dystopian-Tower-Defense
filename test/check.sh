@@ -162,7 +162,7 @@ run_suite test/dry_freight_test.gd
 run_suite test/dry_traffic_test.gd
 for suite in test/rehearsal_test.gd test/frontier/line/*_test.gd; do
     run_godot -s "$suite"
-    if ! grep -E '[1-9][0-9]* checks(, |  /  )0 (failed|failures)$' "$log"; then
+    if ! grep -E '[1-9][0-9]* checks[, /|]+0 (failed|failures)$' "$log"; then
         cat "$log" >&2
         exit 1
     fi
