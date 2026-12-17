@@ -1,0 +1,1359 @@
+site,order,wave,name,reach_percent,closest_m,leaks,reserve_loss,reserve,scrap,quiet_s,traffic_s,choices
+deadwater,good,1,First shift,6.1,131.84,0,0,20,74,37.5,47.3,"Stovepipe Issue (130), Ratchet II (16)"
+deadwater,good,2,Water carriers,7.4,130.05,0,0,20,183,32.5,50.0,"Ratchet III (21), Ratchet R1 (28)"
+deadwater,good,3,Hook and haul,75.8,33.95,0,0,20,139,14.7,64.4,"Stovepipe II (29), Stovepipe III (38), Stovepipe L1 (48), Stovepipe L2 (73)"
+deadwater,good,4,Late brakes,76.9,32.44,0,0,20,50,15.7,68.7,"Stovepipe L3 (140), Ratchet R2 (46)"
+deadwater,good,5,Fence runners,81.2,26.38,0,0,20,30,18.2,81.3,Ratchet R3 (89)
+deadwater,good,6,Second hook,29.0,99.73,0,0,20,21,15.4,70.6,Tow hook Issue (100)
+deadwater,good,7,Cold engines,32.6,94.61,0,0,20,68,13.8,71.0,"Tow hook II (24), Tow hook III (31)"
+deadwater,good,8,Tanker yard,77.7,31.36,0,0,20,112,10.3,78.5,"Tow hook R1 (40), Tow hook R2 (55)"
+deadwater,good,9,Twin bowsers,78.5,30.15,0,0,20,46,24.4,100.4,"Tow hook R3 (106), Ratchet Issue (70)"
+deadwater,good,10,Empty saddle,68.4,44.4,0,0,20,42,19.8,76.5,"Ratchet II (16), Ratchet III (21), Ratchet R1 (28)"
+deadwater,good,11,Cross traffic,76.8,32.53,0,0,20,24,8.3,95.0,"Ratchet R2 (46), Ratchet R3 (89)"
+deadwater,good,12,Tow in tandem,77.5,31.62,0,0,20,126,3.7,77.1,
+deadwater,good,13,Tankers last,76.0,33.71,0,0,20,64,14.0,80.6,"Stovepipe Issue (130), Stovepipe II (29), Stovepipe III (38)"
+deadwater,good,14,Shoulder run,72.1,39.1,0,0,20,21,12.5,68.4,"Stovepipe L1 (48), Stovepipe L2 (73)"
+deadwater,good,15,Gate cutters,69.1,43.44,0,0,20,145,2.9,68.3,
+deadwater,good,16,Blind return,69.8,42.39,0,0,20,105,1.6,66.1,Stovepipe L3 (140)
+deadwater,good,17,Last recovery,72.4,38.73,0,0,20,18,9.6,76.9,"Tow hook Issue (100), Tow hook II (24), Tow hook III (31), Tow hook R1 (40)"
+deadwater,good,18,The toll road,74.8,35.36,0,0,20,63,3.5,81.2,"Ratchet Issue (70), Ratchet Issue (70), Ratchet II (16)"
+deadwater,weak,1,First shift,6.1,131.84,0,0,20,74,37.5,47.3,"Stovepipe Issue (130), Ratchet II (16)"
+deadwater,weak,2,Water carriers,7.4,130.05,0,0,20,126,32.5,50.0,"Ratchet III (21), Ratchet R1 (28)"
+deadwater,weak,3,Hook and haul,33.3,93.62,0,0,20,129,12.0,67.7,"Ratchet Issue (70), Stovepipe II (29)"
+deadwater,weak,4,Late brakes,80.5,27.43,0,0,20,125,8.6,71.5,"Stovepipe III (38), Stovepipe L1 (48)"
+deadwater,weak,5,Fence runners,81.1,26.53,0,0,20,119,11.9,81.4,Tow hook Issue (100)
+deadwater,weak,6,Second hook,81.5,26.04,0,0,20,148,21.0,83.2,Ratchet R2 (46)
+deadwater,weak,7,Cold engines,80.6,27.25,0,0,20,151,7.4,72.1,Ratchet R3 (89)
+deadwater,weak,8,Tanker yard,82.6,24.38,0,0,20,166,4.5,72.4,Stovepipe L2 (73)
+deadwater,weak,9,Twin bowsers,82.0,25.26,0,0,20,117,9.5,78.9,Stovepipe L3 (140)
+deadwater,weak,10,Empty saddle,29.1,99.57,0,0,20,179,11.4,67.7,
+deadwater,weak,11,Cross traffic,81.2,26.45,0,0,20,257,10.3,88.7,
+deadwater,weak,12,Tow in tandem,83.3,23.39,0,0,20,397,8.6,79.3,
+deadwater,weak,13,Tankers last,81.3,26.3,0,0,20,469,2.7,67.1,
+deadwater,weak,14,Shoulder run,100.0,0.0,3,3,17,563,8.0,67.2,
+deadwater,weak,15,Gate cutters,79.6,28.58,0,0,17,672,5.1,70.0,
+deadwater,weak,16,Blind return,100.0,0.0,1,1,16,773,12.8,89.2,
+deadwater,weak,17,Last recovery,100.0,0.0,4,4,12,861,9.3,92.1,
+deadwater,weak,18,The toll road,100.0,0.0,4,4,8,924,12.6,100.0,
+deadwater,a,1,First shift,31.2,96.51,0,0,20,135,43.1,57.6,Stovepipe Issue (130)
+deadwater,a,2,Water carriers,32.0,95.51,0,0,20,137,31.1,62.9,"Tow hook Issue (100), Stovepipe II (29)"
+deadwater,a,3,Hook and haul,80.1,27.93,0,0,20,119,20.9,66.2,"Stovepipe III (38), Stovepipe L1 (48), Stovepipe L2 (73)"
+deadwater,a,4,Late brakes,82.3,24.79,0,0,20,48,21.3,72.7,"Stovepipe L3 (140), Tow hook II (24)"
+deadwater,a,5,Fence runners,79.9,28.18,0,0,20,47,19.5,69.7,"Tow hook III (31), Tow hook R1 (40)"
+deadwater,a,6,Second hook,80.1,27.91,0,0,20,85,24.1,72.4,Tow hook R2 (55)
+deadwater,a,7,Cold engines,31.3,96.47,0,0,20,83,13.4,71.9,Tow hook R3 (106)
+deadwater,a,8,Tanker yard,100.0,0.0,1,1,19,47,14.8,71.5,"Stovepipe Issue (130), Stovepipe II (29)"
+deadwater,a,9,Twin bowsers,80.9,26.85,0,0,19,98,13.9,78.1,"Stovepipe III (38), Stovepipe L1 (48)"
+deadwater,a,10,Empty saddle,34.0,92.7,0,0,19,87,20.4,67.5,Stovepipe L2 (73)
+deadwater,a,11,Cross traffic,81.7,25.66,0,0,19,55,9.4,76.9,Stovepipe L3 (140)
+deadwater,a,12,Tow in tandem,75.2,34.87,0,0,19,147,14.9,68.7,
+deadwater,a,13,Tankers last,77.9,31.05,0,0,19,58,9.7,65.8,"Stovepipe Issue (130), Stovepipe II (29), Stovepipe III (38)"
+deadwater,a,14,Shoulder run,31.7,95.85,0,0,19,83,10.4,55.9,Stovepipe L1 (48)
+deadwater,a,15,Gate cutters,30.8,97.07,0,0,19,125,14.0,68.1,Stovepipe L2 (73)
+deadwater,a,16,Blind return,100.0,0.0,1,1,18,86,17.9,78.7,Stovepipe L3 (140)
+deadwater,a,17,Last recovery,35.6,90.44,0,0,18,70,12.9,69.5,"Tow hook Issue (100), Tow hook II (24)"
+deadwater,a,18,The toll road,34.0,92.63,0,0,18,157,12.5,72.2,"Tow hook III (31), Tow hook R1 (40), Tow hook R2 (55)"
+deadwater,b,1,First shift,5.0,133.42,0,0,20,69,38.8,47.0,"Ratchet Issue (70), Ratchet II (16), Ratchet III (21), Ratchet R1 (28), Ratchet II (16)"
+deadwater,b,2,Water carriers,7.4,130.05,0,0,20,172,32.5,50.0,"Ratchet III (21), Ratchet R1 (28)"
+deadwater,b,3,Hook and haul,34.2,92.35,0,0,20,46,18.0,66.2,"Ratchet R2 (46), Ratchet R3 (89), Ratchet R2 (46), Ratchet R3 (89)"
+deadwater,b,4,Late brakes,30.2,97.96,0,0,20,30,24.3,70.3,"Ratchet Issue (70), Ratchet II (16), Ratchet III (21)"
+deadwater,b,5,Fence runners,32.6,94.61,0,0,20,25,8.4,68.7,"Ratchet R1 (28), Ratchet R2 (46)"
+deadwater,b,6,Second hook,76.5,33.03,0,0,20,21,12.7,70.2,Ratchet R3 (89)
+deadwater,b,7,Cold engines,34.1,92.52,0,0,20,105,12.8,71.6,
+deadwater,b,8,Tanker yard,80.2,27.83,0,0,20,44,6.4,71.8,"Tow hook Issue (100), Tow hook II (24), Tow hook III (31)"
+deadwater,b,9,Twin bowsers,81.8,25.59,0,0,20,45,10.0,79.7,"Tow hook L1 (40), Tow hook L2 (55)"
+deadwater,b,10,Empty saddle,28.2,100.81,0,0,20,114,10.1,66.9,
+deadwater,b,11,Cross traffic,79.6,28.67,0,0,20,20,3.8,85.7,"Tow hook L3 (106), Ratchet Issue (70), Ratchet II (16)"
+deadwater,b,12,Tow in tandem,76.0,33.7,0,0,20,25,6.1,75.7,"Ratchet III (21), Ratchet R1 (28), Ratchet R2 (46)"
+deadwater,b,13,Tankers last,32.0,95.42,0,0,20,71,2.1,73.4,Ratchet R3 (89)
+deadwater,b,14,Shoulder run,32.1,95.34,0,0,20,25,7.3,62.6,"Ratchet Issue (70), Ratchet II (16), Ratchet III (21), Ratchet R1 (28)"
+deadwater,b,15,Gate cutters,78.9,29.62,0,0,20,97,4.4,75.3,Ratchet R2 (46)
+deadwater,b,16,Blind return,33.4,93.43,0,0,20,18,1.6,76.4,"Ratchet R3 (89), Tow hook Issue (100)"
+deadwater,b,17,Last recovery,79.6,28.67,0,0,20,21,16.2,96.7,"Tow hook II (24), Tow hook III (31), Tow hook R1 (40)"
+deadwater,b,18,The toll road,100.0,0.0,1,4,16,81,13.1,100.3,Tow hook R2 (55)
+limekiln,good,1,Gate check,61.3,43.15,0,0,20,63,32.6,61.9,"Stovepipe Issue (130), Stovepipe II (29)"
+limekiln,good,2,White load,67.0,36.85,0,0,20,158,27.9,69.4,Stovepipe III (38)
+limekiln,good,3,Buffer stop,65.3,38.52,0,0,20,139,20.1,68.3,"Stovepipe L1 (48), Ratchet II (16), Ratchet III (21), Ratchet R1 (28), Stovepipe L2 (73)"
+limekiln,good,4,High wire,100.0,0.0,1,1,19,103,17.1,71.1,Stovepipe L3 (140)
+limekiln,good,5,Crosswind,78.0,24.57,0,0,19,64,13.0,76.4,Stovepipe Issue (130)
+limekiln,good,6,Under the belt,85.5,16.05,0,0,19,27,9.6,82.9,"Cloudburst Issue (90), Ratchet R2 (46)"
+limekiln,good,7,Upper bench,62.4,41.91,0,0,19,114,13.1,77.6,
+limekiln,good,8,Scale queue,61.7,42.72,0,0,19,22,15.5,83.5,"Ratchet R3 (89), Stovepipe II (29), Stovepipe III (38), Stovepipe L1 (48)"
+limekiln,good,9,Twin tips,61.8,42.45,0,0,19,46,9.4,78.6,Stovepipe L2 (73)
+limekiln,good,10,Dust settles,57.2,47.68,0,0,19,109,19.7,62.1,
+limekiln,good,11,Blind siding,60.7,43.79,0,0,19,20,14.3,84.9,"Stovepipe L3 (140), Cloudburst II (19), Cloudburst III (25)"
+limekiln,good,12,Split shifts,61.4,43.04,0,0,19,83,9.0,80.5,Cloudburst L1 (32)
+limekiln,good,13,Cutter teeth,62.4,41.9,0,0,19,17,11.6,76.9,"Cloudburst L2 (55), Cloudburst L3 (106)"
+limekiln,good,14,Breakbulk,59.4,45.26,0,0,19,89,11.7,68.3,
+limekiln,good,15,Night freight,60.6,43.96,0,0,19,39,12.5,76.1,"Pitch pot Issue (95), Pitch pot II (21), Pitch pot III (28)"
+limekiln,good,16,Red brake,61.4,43.03,0,0,19,49,6.8,79.9,"Pitch pot L1 (35), Ratchet Issue (70)"
+limekiln,good,17,Borrowed light,60.9,43.63,0,0,19,62,6.8,80.4,"Ratchet Issue (70), Ratchet II (16), Ratchet III (21)"
+limekiln,good,18,Last firing,61.5,42.75,0,0,19,79,8.8,84.7,"Ratchet R1 (28), Ratchet II (16), Ratchet III (21), Ratchet L1 (28), Pitch pot L2 (62)"
+limekiln,weak,1,Gate check,34.3,73.25,0,0,20,63,32.9,61.5,"Stovepipe Issue (130), Stovepipe II (29)"
+limekiln,weak,2,White load,35.3,72.11,0,0,20,143,24.5,59.0,Stovepipe III (38)
+limekiln,weak,3,Buffer stop,100.0,0.0,1,1,19,129,11.0,60.4,"Cloudburst Issue (90), Stovepipe L1 (48)"
+limekiln,weak,4,High wire,47.8,57.9,0,0,19,133,24.8,65.9,"Ratchet II (16), Ratchet III (21), Ratchet L1 (28)"
+limekiln,weak,5,Crosswind,58.2,46.58,0,0,19,94,11.4,66.1,Stovepipe Issue (130)
+limekiln,weak,6,Under the belt,85.5,16.05,0,0,19,108,7.4,75.4,Stovepipe L2 (73)
+limekiln,weak,7,Upper bench,63.7,40.49,0,0,19,177,9.4,69.6,
+limekiln,weak,8,Scale queue,66.4,37.46,0,0,19,119,10.2,75.7,Stovepipe L3 (140)
+limekiln,weak,9,Twin tips,77.9,24.55,0,0,19,95,7.1,74.6,"Stovepipe II (29), Stovepipe III (38), Stovepipe L1 (48)"
+limekiln,weak,10,Dust settles,81.4,20.64,0,0,19,170,9.6,56.2,
+limekiln,weak,11,Blind siding,100.0,0.0,1,1,18,270,8.7,81.5,
+limekiln,weak,12,Split shifts,72.3,30.86,0,0,18,347,6.8,75.3,
+limekiln,weak,13,Cutter teeth,79.2,23.09,0,0,18,406,9.4,77.5,
+limekiln,weak,14,Breakbulk,72.4,30.67,0,0,18,502,7.6,65.4,
+limekiln,weak,15,Night freight,100.0,0.0,2,2,16,558,8.9,77.3,
+limekiln,weak,16,Red brake,100.0,0.0,2,3,13,635,5.8,86.0,
+limekiln,weak,17,Borrowed light,100.0,0.0,3,4,9,753,13.0,87.6,
+limekiln,weak,18,Last firing,100.0,0.0,3,4,5,843,15.8,98.6,
+limekiln,a,1,Gate check,38.4,68.73,0,0,20,137,46.3,61.5,Stovepipe Issue (130)
+limekiln,a,2,White load,34.1,73.21,0,0,20,133,35.9,60.0,"Gun nest Issue (96), Stovepipe II (29)"
+limekiln,a,3,Buffer stop,36.2,71.18,0,0,20,141,19.0,60.0,"Stovepipe III (38), Stovepipe L1 (48), Stovepipe L2 (73)"
+limekiln,a,4,High wire,100.0,0.0,1,1,19,27,29.9,67.4,"Stovepipe L3 (140), Cloudburst Issue (90)"
+limekiln,a,5,Crosswind,36.8,70.46,0,0,19,65,26.0,65.9,"Gun nest II (20), Gun nest III (27)"
+limekiln,a,6,Under the belt,100.0,0.0,2,2,17,76,26.8,73.1,"Gun nest R1 (34), Gun nest R2 (52)"
+limekiln,a,7,Upper bench,34.9,72.59,0,0,17,44,27.1,66.2,"Gun nest R3 (100), Cloudburst II (19)"
+limekiln,a,8,Scale queue,35.0,72.17,0,0,17,26,24.8,74.8,"Cloudburst III (25), Cloudburst R1 (32), Cloudburst R2 (55)"
+limekiln,a,9,Twin tips,70.6,32.65,0,0,17,23,18.5,71.7,Cloudburst R3 (106)
+limekiln,a,10,Dust settles,67.6,36.02,0,0,17,92,32.3,56.0,
+limekiln,a,11,Blind siding,68.8,34.67,0,0,17,28,18.8,75.6,"Stovepipe Issue (130), Stovepipe II (29)"
+limekiln,a,12,Split shifts,43.0,63.29,0,0,17,85,16.8,72.9,Stovepipe III (38)
+limekiln,a,13,Cutter teeth,52.0,53.48,0,0,17,59,10.2,68.7,"Stovepipe R1 (48), Stovepipe R2 (73)"
+limekiln,a,14,Breakbulk,42.4,64.26,0,0,17,137,14.4,59.7,
+limekiln,a,15,Night freight,67.2,36.42,0,0,17,109,10.6,69.4,Stovepipe R3 (140)
+limekiln,a,16,Red brake,38.3,68.83,0,0,17,45,11.5,73.0,"Pitch pot Issue (95), Pitch pot II (21), Pitch pot III (28), Pitch pot L1 (35)"
+limekiln,a,17,Borrowed light,70.6,32.65,0,0,17,103,11.6,74.9,Pitch pot L2 (62)
+limekiln,a,18,Last firing,73.0,29.95,0,0,17,26,10.5,79.6,"Pitch pot L3 (119), Stovepipe Issue (130)"
+limekiln,b,1,Gate check,31.6,76.32,0,0,20,157,45.3,60.4,"Ratchet II (16), Ratchet III (21), Ratchet R1 (28)"
+limekiln,b,2,White load,31.8,76.0,0,0,20,135,38.0,58.4,"Gun nest Issue (96), Gun nest II (20), Gun nest III (27)"
+limekiln,b,3,Buffer stop,32.4,75.36,0,0,20,81,25.8,56.2,"Gun nest R1 (34), Ratchet R2 (46), Ratchet R3 (89), Gun nest R2 (52)"
+limekiln,b,4,High wire,37.0,69.95,0,0,20,86,41.8,64.9,Gun nest R3 (100)
+limekiln,b,5,Crosswind,31.4,76.46,0,0,20,36,35.0,63.0,"Ratchet Issue (70), Ratchet II (16), Ratchet III (21), Ratchet R1 (28)"
+limekiln,b,6,Under the belt,40.8,65.78,0,0,20,83,21.5,72.0,Ratchet R2 (46)
+limekiln,b,7,Upper bench,32.6,75.14,0,0,20,81,21.1,65.1,Ratchet R3 (89)
+limekiln,b,8,Scale queue,33.1,74.59,0,0,20,50,21.5,73.9,"Gun nest Issue (96), Gun nest II (20), Gun nest III (27)"
+limekiln,b,9,Twin tips,43.6,62.59,0,0,20,61,12.3,68.3,"Gun nest L1 (34), Gun nest L2 (52)"
+limekiln,b,10,Dust settles,38.8,67.99,0,0,20,24,24.6,53.8,Gun nest L3 (100)
+limekiln,b,11,Blind siding,44.0,62.19,0,0,20,49,13.0,73.6,Ratchet Issue (70)
+limekiln,b,12,Split shifts,35.0,72.51,0,0,20,85,13.4,70.3,"Ratchet II (16), Ratchet III (21), Ratchet R1 (28)"
+limekiln,b,13,Cutter teeth,34.9,72.61,0,0,20,45,10.3,67.6,"Ratchet R2 (46), Ratchet R3 (89)"
+limekiln,b,14,Breakbulk,33.1,74.31,0,0,20,27,11.8,59.3,Cloudburst Issue (90)
+limekiln,b,15,Night freight,41.7,64.75,0,0,20,45,8.6,67.7,"Cloudburst II (19), Cloudburst III (25), Cloudburst L1 (32)"
+limekiln,b,16,Red brake,35.7,71.71,0,0,20,105,8.1,71.3,Cloudburst L2 (55)
+limekiln,b,17,Borrowed light,42.6,63.67,0,0,20,49,7.0,72.2,"Cloudburst L3 (106), Ratchet Issue (70)"
+limekiln,b,18,Last firing,47.9,57.8,0,0,20,92,9.5,74.5,"Ratchet II (16), Ratchet III (21), Ratchet R1 (28), Ratchet R2 (46)"
+salt,good,1,Third axle,21.6,89.7,0,0,20,87,17.6,42.5,Stovepipe Issue (130)
+salt,good,2,Backhaul,62.1,43.32,0,0,20,162,15.6,69.2,Ratchet Issue (70)
+salt,good,3,Cable rights,63.2,42.08,0,0,20,52,21.4,83.0,"Stovepipe II (29), Stovepipe III (38), Stovepipe L1 (48), Ratchet II (16), Ratchet III (21), Ratchet R1 (28), Cloudburst Issue (90)"
+salt,good,4,Mirror light,100.0,0.0,2,2,18,115,22.7,65.8,Stovepipe L2 (73)
+salt,good,5,Buffer crew,100.0,0.0,1,2,16,28,8.0,70.3,"Stovepipe L3 (140), Ratchet II (16), Ratchet III (21)"
+salt,good,6,Drill shift,65.3,39.7,0,0,16,45,12.4,93.4,"Ratchet R1 (28), Ratchet R2 (46)"
+salt,good,7,Salvage rights,63.2,42.08,0,0,16,18,12.7,82.9,"Ratchet R3 (89), Ratchet R2 (46)"
+salt,good,8,Sun in the cab,100.0,0.0,1,1,15,18,16.0,88.3,Ratchet R3 (89)
+salt,good,9,Priority crossing,60.4,45.31,0,0,15,40,16.0,90.4,"Cloudburst II (19), Cloudburst III (25), Cloudburst R1 (32)"
+salt,good,10,Salt sweep,54.7,51.9,0,0,15,65,16.1,68.8,Cloudburst R2 (55)
+salt,good,11,Shunting limits,60.6,45.07,0,0,15,10,16.8,91.3,Cloudburst R3 (106)
+salt,good,12,Pan reflections,62.5,42.87,0,0,15,102,12.4,93.7,
+salt,good,13,Second drum,68.8,35.68,0,0,15,42,14.6,90.9,"Long sight Issue (115), Long sight II (22), Long sight III (29)"
+salt,good,14,Broken crust,66.5,38.3,0,0,15,35,7.0,91.7,"Long sight R1 (36), Long sight R2 (68)"
+salt,good,15,Empty wagons,61.3,44.3,0,0,15,78,12.2,80.1,
+salt,good,16,Rail priority,64.6,40.5,0,0,15,42,12.7,91.1,Long sight R3 (132)
+salt,good,17,Empty return,83.3,19.06,0,0,15,57,3.6,85.8,Tow hook Issue (100)
+salt,good,18,No free track,95.3,5.35,0,0,15,55,3.7,99.4,"Ratchet Issue (70), Tow hook II (24), Tow hook III (31), Tow hook L1 (40)"
+salt,weak,1,Third axle,21.5,89.8,0,0,20,71,17.7,42.5,"Stovepipe Issue (130), Ratchet II (16)"
+salt,weak,2,Backhaul,23.4,87.68,0,0,20,152,20.6,66.7,"Ratchet III (21), Ratchet L1 (28)"
+salt,weak,3,Cable rights,63.2,42.08,0,0,20,119,25.6,82.4,"Stovepipe II (29), Stovepipe III (38), Stovepipe L1 (48)"
+salt,weak,4,Mirror light,100.0,0.0,2,2,18,179,32.0,69.7,Stovepipe L2 (73)
+salt,weak,5,Buffer crew,62.7,42.63,0,0,18,130,6.3,65.5,Stovepipe L3 (140)
+salt,weak,6,Drill shift,59.6,46.18,0,0,18,133,12.9,90.2,Ratchet L2 (46)
+salt,weak,7,Salvage rights,63.2,42.08,0,0,18,149,13.5,81.3,Ratchet L3 (89)
+salt,weak,8,Sun in the cab,62.8,42.55,0,0,18,137,17.8,87.8,Cloudburst Issue (90)
+salt,weak,9,Priority crossing,57.9,48.14,0,0,18,123,12.5,89.4,Ratchet Issue (70)
+salt,weak,10,Salt sweep,55.9,50.44,0,0,18,203,3.1,55.2,
+salt,weak,11,Shunting limits,100.0,0.0,3,5,13,251,10.1,87.9,
+salt,weak,12,Pan reflections,100.0,0.0,5,6,7,287,8.4,93.4,
+salt,weak,13,Second drum,100.0,0.0,6,6,1,345,9.0,91.9,
+salt,weak,14,Broken crust,100.0,0.0,1,1,0,358,3.7,42.5,
+salt,a,1,Third axle,59.1,46.82,0,0,20,132,19.3,44.6,Stovepipe Issue (130)
+salt,a,2,Backhaul,21.3,90.03,0,0,20,162,30.1,67.2,Long sight Issue (115)
+salt,a,3,Cable rights,59.4,46.48,0,0,20,140,14.9,71.6,"Stovepipe II (29), Stovepipe III (38), Stovepipe L1 (48), Stovepipe L2 (73)"
+salt,a,4,Mirror light,100.0,0.0,2,2,18,49,35.5,63.6,"Stovepipe L3 (140), Long sight II (22), Long sight III (29), Long sight R1 (36)"
+salt,a,5,Buffer crew,26.0,84.71,0,0,18,50,9.3,63.0,Cloudburst Issue (90)
+salt,a,6,Drill shift,52.9,53.94,0,0,18,73,14.8,83.9,Long sight R2 (68)
+salt,a,7,Salvage rights,51.3,55.75,0,0,18,30,16.6,79.9,"Long sight R3 (132), Cloudburst II (19)"
+salt,a,8,Sun in the cab,100.0,0.0,2,2,16,61,12.8,79.3,"Cloudburst III (25), Cloudburst L1 (32)"
+salt,a,9,Priority crossing,58.2,47.84,0,0,16,104,10.7,80.1,Cloudburst L2 (55)
+salt,a,10,Salt sweep,25.7,85.02,0,0,16,78,6.0,55.2,Cloudburst L3 (106)
+salt,a,11,Shunting limits,100.0,0.0,2,3,13,12,12.6,80.2,Long sight Issue (115)
+salt,a,12,Pan reflections,75.5,28.04,0,0,13,17,9.7,79.8,"Long sight II (22), Long sight III (29), Long sight R1 (36)"
+salt,a,13,Second drum,77.9,25.28,0,0,13,55,8.4,78.5,Long sight R2 (68)
+salt,a,14,Broken crust,74.4,29.24,0,0,13,20,3.7,80.7,Long sight R3 (132)
+salt,a,15,Empty wagons,48.3,59.12,0,0,13,63,5.0,70.0,
+salt,a,16,Rail priority,60.6,45.1,0,0,13,35,10.0,83.7,"Tow hook Issue (100), Tow hook II (24)"
+salt,a,17,Empty return,100.0,0.0,1,1,12,21,5.4,79.4,"Tow hook III (31), Tow hook L1 (40), Tow hook L2 (55)"
+salt,a,18,No free track,100.0,0.0,1,1,11,73,6.2,95.8,Tow hook L3 (106)
+salt,b,1,Third axle,56.6,49.7,0,0,20,77,26.7,43.6,"Road comb Issue (75), Ratchet II (16), Ratchet III (21), Ratchet R1 (28)"
+salt,b,2,Backhaul,56.6,49.68,0,0,20,158,34.4,71.0,Ratchet R2 (46)
+salt,b,3,Cable rights,57.9,48.2,0,0,20,53,27.4,83.7,"Ratchet R3 (89), Road comb II (16), Road comb III (21), Road comb L1 (27), Road comb L2 (42), Road comb L3 (82)"
+salt,b,4,Mirror light,52.7,54.13,0,0,20,56,28.6,66.7,"Long sight Issue (115), Long sight II (22)"
+salt,b,5,Buffer crew,56.1,50.27,0,0,20,14,7.3,65.0,"Long sight III (29), Long sight L1 (36), Long sight L2 (68)"
+salt,b,6,Drill shift,100.0,0.0,2,4,16,103,5.5,90.3,
+salt,b,7,Salvage rights,100.0,0.0,1,1,15,78,5.8,83.5,Long sight L3 (132)
+salt,b,8,Sun in the cab,54.8,51.76,0,0,15,33,6.6,81.6,"Ratchet Issue (70), Ratchet II (16), Ratchet III (21), Ratchet R1 (28)"
+salt,b,9,Priority crossing,58.2,47.84,0,0,15,85,5.6,88.3,Ratchet R2 (46)
+salt,b,10,Salt sweep,26.1,84.52,0,0,15,76,5.9,55.7,Ratchet R3 (89)
+salt,b,11,Shunting limits,54.0,52.6,0,0,15,27,5.7,86.6,Tow hook Issue (100)
+salt,b,12,Pan reflections,50.6,56.53,0,0,15,24,3.4,80.5,"Tow hook II (24), Tow hook III (31), Tow hook L1 (40)"
+salt,b,13,Second drum,58.0,48.03,0,0,15,85,4.8,86.3,Tow hook L2 (55)
+salt,b,14,Broken crust,59.2,46.65,0,0,15,82,4.0,90.6,Tow hook L3 (106)
+salt,b,15,Empty wagons,49.5,57.84,0,0,15,125,4.2,68.9,
+salt,b,16,Rail priority,100.0,0.0,1,1,14,22,1.8,88.9,"Long sight Issue (115), Long sight II (22), Long sight III (29), Long sight R1 (36)"
+salt,b,17,Empty return,100.0,0.0,1,2,12,53,3.6,84.7,Long sight R2 (68)
+salt,b,18,No free track,100.0,0.0,5,5,7,19,5.0,101.2,"Long sight R3 (132), Ratchet Issue (70)"
+coast,good,1,First sounding,64.0,48.4,0,0,20,87,39.8,75.4,"Stovepipe Issue (130), Ratchet II (16)"
+coast,good,2,Side floats,65.9,45.81,0,0,20,209,36.5,77.3,"Ratchet III (21), Ratchet L1 (28)"
+coast,good,3,A line astern,61.8,51.39,0,0,20,93,31.6,75.0,"Cloudburst Issue (90), Stovepipe II (29), Stovepipe III (38), Stovepipe L1 (48), Stovepipe L2 (73)"
+coast,good,4,Storm petrels,61.3,52.03,0,0,20,103,22.2,70.7,Stovepipe L3 (140)
+coast,good,5,Silt trap,65.6,46.33,0,0,20,66,42.5,99.2,"Ratchet L2 (46), Ratchet L3 (89)"
+coast,good,6,Tide gauge,68.3,42.68,0,0,20,161,28.6,96.5,
+coast,good,7,Ferry escort,71.0,38.98,0,0,20,61,17.2,78.8,"Stovepipe Issue (130), Stovepipe II (29), Stovepipe III (38)"
+coast,good,8,Sea birds,63.2,49.55,0,0,20,42,19.5,78.1,"Stovepipe L1 (48), Cloudburst II (19), Cloudburst III (25)"
+coast,good,9,Harbour master,100.0,0.0,1,1,19,53,6.5,85.7,"Cloudburst R1 (32), Cloudburst R2 (55)"
+coast,good,10,Low slack,62.5,50.46,0,0,19,119,23.4,77.4,
+coast,good,11,Under the apron,68.0,42.98,0,0,19,33,11.8,82.6,"Cloudburst R3 (106), Stovepipe L2 (73)"
+coast,good,12,Flood doors,70.0,40.38,0,0,19,139,6.9,82.4,
+coast,good,13,The lock queue,100.0,0.0,1,2,17,88,10.6,89.2,Stovepipe L3 (140)
+coast,good,14,No moorings,67.6,43.62,0,0,17,45,8.9,77.9,"Ratchet Issue (70), Ratchet II (16), Ratchet III (21), Ratchet L1 (28)"
+coast,good,15,By the wall,62.4,50.56,0,0,17,67,12.6,73.1,Ratchet L2 (46)
+coast,good,16,Green water,68.0,43.0,0,0,17,70,10.8,81.0,Ratchet L3 (89)
+coast,good,17,Surge watch,82.8,23.13,0,0,17,50,6.4,87.4,"Ratchet Issue (70), Ratchet II (16), Ratchet III (21)"
+coast,good,18,The last gate,100.0,0.0,1,2,15,96,2.6,92.8,"Ratchet R1 (28), Ratchet Issue (70)"
+coast,weak,1,First sounding,68.4,42.48,0,0,20,103,55.9,76.2,Stovepipe Issue (130)
+coast,weak,2,Side floats,69.3,41.36,0,0,20,122,23.2,62.2,"Ratchet Issue (70), Ratchet II (16)"
+coast,weak,3,A line astern,85.8,19.11,0,0,20,250,25.2,63.8,"Ratchet III (21), Ratchet L1 (28)"
+coast,weak,4,Storm petrels,35.2,87.22,0,0,20,174,15.0,50.8,"Cloudburst Issue (90), Stovepipe II (29), Stovepipe III (38), Stovepipe L1 (48)"
+coast,weak,5,Silt trap,72.3,37.24,0,0,20,217,22.8,74.8,Stovepipe L2 (73)
+coast,weak,6,Tide gauge,70.4,39.8,0,0,20,160,38.0,82.1,Stovepipe L3 (140)
+coast,weak,7,Ferry escort,83.9,21.7,0,0,20,183,21.6,80.2,"Ratchet II (16), Ratchet III (21), Ratchet R1 (28)"
+coast,weak,8,Sea birds,70.3,39.9,0,0,20,271,11.7,69.4,
+coast,weak,9,Harbour master,100.0,0.0,2,6,14,389,9.9,92.7,
+coast,weak,10,Low slack,82.1,24.09,0,0,14,467,21.7,77.9,
+coast,weak,11,Under the apron,100.0,0.0,4,6,8,518,11.2,83.3,
+coast,weak,12,Flood doors,100.0,0.0,3,6,2,591,11.6,83.4,
+coast,weak,13,The lock queue,100.0,0.0,1,2,0,608,4.8,43.4,
+coast,a,1,First sounding,14.0,115.68,0,0,20,81,40.0,55.1,"Stovepipe Issue (130), Stovepipe II (29), Stovepipe III (38)"
+coast,a,2,Side floats,70.8,39.31,0,0,20,204,41.9,72.8,Stovepipe L1 (48)
+coast,a,3,A line astern,69.8,40.56,0,0,20,63,26.7,51.1,"Stovepipe L2 (73), Stovepipe L3 (140), Cloudburst Issue (90)"
+coast,a,4,Storm petrels,68.1,42.91,0,0,20,88,29.2,65.3,"Cloudburst II (19), Cloudburst III (25), Cloudburst R1 (32), Cloudburst R2 (55)"
+coast,a,5,Silt trap,100.0,0.0,1,2,18,73,37.2,88.7,Cloudburst R3 (106)
+coast,a,6,Tide gauge,100.0,0.0,1,1,17,37,21.4,79.7,Stovepipe Issue (130)
+coast,a,7,Ferry escort,69.0,41.7,0,0,17,25,15.0,76.1,"Stovepipe II (29), Stovepipe III (38), Stovepipe L1 (48)"
+coast,a,8,Sea birds,70.3,39.9,0,0,17,25,21.1,81.0,Stovepipe L2 (73)
+coast,a,9,Harbour master,100.0,0.0,3,6,11,127,8.1,87.7,
+coast,a,10,Low slack,37.7,83.82,0,0,11,53,7.2,58.4,Stovepipe L3 (140)
+coast,a,11,Under the apron,100.0,0.0,2,3,8,150,15.6,83.0,
+coast,a,12,Flood doors,70.0,40.32,0,0,8,37,10.1,80.3,"Bottle rack Issue (175), Bottle rack II (38)"
+coast,a,13,The lock queue,42.0,78.07,0,0,8,33,8.9,76.5,"Bottle rack III (50), Bottle rack L1 (62)"
+coast,a,14,No moorings,39.6,81.29,0,0,8,29,5.1,71.1,Bottle rack L2 (84)
+coast,a,15,By the wall,39.0,82.04,0,0,8,103,3.8,64.7,
+coast,a,16,Green water,44.1,75.13,0,0,8,22,7.5,71.4,Bottle rack L3 (161)
+coast,a,17,Surge watch,80.0,26.96,0,0,8,115,8.0,85.7,
+coast,a,18,The last gate,100.0,0.0,1,1,7,29,4.5,86.3,"Standpipe Issue (125), Standpipe II (26), Standpipe III (35), Standpipe L1 (44)"
+coast,b,1,First sounding,100.0,0.0,1,2,18,106,46.6,82.0,Standpipe Issue (125)
+coast,b,2,Side floats,100.0,0.0,3,6,12,197,28.0,76.9,"Ratchet Issue (70), Ratchet II (16)"
+coast,b,3,A line astern,68.4,42.54,0,0,12,114,22.7,59.1,"Ratchet III (21), Ratchet R1 (28), Ratchet R2 (46), Ratchet R3 (89), Standpipe II (26), Standpipe III (35)"
+coast,b,4,Storm petrels,32.6,90.69,0,0,12,184,17.8,56.8,"Standpipe L1 (44), Standpipe L2 (66)"
+coast,b,5,Silt trap,33.6,89.34,0,0,12,71,34.8,85.8,"Standpipe L3 (128), Ratchet II (16), Ratchet III (21), Ratchet R1 (28)"
+coast,b,6,Tide gauge,67.7,43.42,0,0,12,126,25.0,85.8,Ratchet R2 (46)
+coast,b,7,Ferry escort,82.8,23.16,0,0,12,134,14.5,80.8,Ratchet R3 (89)
+coast,b,8,Sea birds,69.5,41.01,0,0,12,38,6.7,67.9,Bottle rack Issue (175)
+coast,b,9,Harbour master,91.8,10.99,0,0,12,67,17.4,97.3,"Bottle rack II (38), Bottle rack III (50)"
+coast,b,10,Low slack,34.0,88.73,0,0,12,71,14.7,67.5,Bottle rack L1 (62)
+coast,b,11,Under the apron,92.7,9.87,0,0,12,80,7.3,74.2,Bottle rack L2 (84)
+coast,b,12,Flood doors,86.9,17.64,0,0,12,19,13.1,86.8,Bottle rack L3 (161)
+coast,b,13,The lock queue,100.0,0.0,1,2,10,32,10.2,86.0,Ratchet Issue (70)
+coast,b,14,No moorings,89.3,14.35,0,0,10,53,19.0,93.4,"Ratchet II (16), Ratchet III (21), Ratchet R1 (28)"
+coast,b,15,By the wall,40.1,80.58,0,0,10,75,4.0,67.9,Ratchet R2 (46)
+coast,b,16,Green water,87.2,17.23,0,0,10,14,8.5,78.6,"Ratchet R3 (89), Ratchet Issue (70)"
+coast,b,17,Surge watch,89.5,14.12,0,0,10,36,7.0,85.9,"Ratchet II (16), Ratchet III (21), Ratchet R1 (28)"
+coast,b,18,The last gate,100.0,0.0,3,6,4,34,4.9,107.3,"Ratchet R2 (46), Ratchet R3 (89)"
+canal,good,1,First trolley,68.2,25.73,0,0,20,196,34.5,63.0,"Line gang Issue (78), Ratchet Issue (70)"
+canal,good,2,Short wheelbase,40.1,48.48,0,0,20,180,7.2,52.9,"Long sight Issue (115), Ratchet II (16), Ratchet III (21), Ratchet L1 (28), Line gang II (14)"
+canal,good,3,Skins on the bank,61.8,30.88,0,0,20,72,3.4,57.0,"Line gang III (18), Line gang L1 (24), Ratchet L2 (46), Ratchet L3 (89), Line gang L2 (38)"
+canal,good,4,Room for the boss,39.8,48.73,0,0,20,31,1.6,51.6,"Line gang L3 (74), Ratchet II (16), Ratchet III (21)"
+canal,good,5,West bollards,61.7,31.03,0,0,20,52,4.6,57.6,"Ratchet R1 (28), Ratchet R2 (46)"
+canal,good,6,The east landing,64.5,28.73,0,0,20,44,10.3,67.6,Ratchet R3 (89)
+canal,good,7,Short tow,63.2,29.81,0,0,20,129,6.4,67.9,
+canal,good,8,Empty return,64.4,28.8,0,0,20,17,3.0,76.3,"Stovepipe Issue (130), Stovepipe II (29), Stovepipe III (38)"
+canal,good,9,Above the ropes,59.0,33.22,0,0,20,38,6.0,78.9,Stovepipe L1 (48)
+canal,good,10,Pinch point,64.4,28.8,0,0,20,59,2.6,81.9,Stovepipe L2 (73)
+canal,good,11,The head rigger,66.2,27.35,0,0,20,36,2.1,78.8,Stovepipe L3 (140)
+canal,good,12,Towpath patrol,52.5,38.42,0,0,20,12,4.2,77.2,"Stand scale Issue (73), Stand scale II (14)"
+canal,good,13,Snatch block,62.3,30.52,0,0,20,66,1.3,70.0,"Stand scale III (18), Stand scale L1 (23), Stand scale L2 (38)"
+canal,good,14,Pawl and ratchet,66.1,27.43,0,0,20,83,2.8,70.6,Stand scale L3 (73)
+canal,good,15,Cradle watch,64.3,28.88,0,0,20,31,1.3,69.2,"Blade crew Issue (116), Blade crew II (23)"
+canal,good,16,Lift the hawser,68.0,25.91,0,0,20,77,1.3,74.4,"Blade crew III (31), Blade crew L1 (39)"
+canal,good,17,Sand ballast,55.1,36.34,0,0,20,36,1.3,73.4,Ratchet Issue (70)
+canal,good,18,Tight draw,64.7,28.56,0,0,20,7,2.1,72.6,"Ratchet Issue (70), Ratchet II (16)"
+canal,good,19,Full cradle,68.9,25.19,0,0,20,17,1.3,71.3,"Ratchet III (21), Ratchet R1 (28)"
+canal,good,20,Brake shoes,68.2,25.75,0,0,20,62,0.9,80.4,Ratchet R2 (46)
+canal,good,21,Slack tide,81.7,14.84,0,0,20,14,1.4,79.2,"Ratchet R3 (89), Long sight II (22)"
+canal,good,22,Dredge the cut,86.4,11.04,0,0,20,35,6.8,89.6,Long sight III (29)
+canal,weak,1,First trolley,68.1,25.83,0,0,20,232,35.1,64.4,"Line gang Issue (78), Ratchet Issue (70)"
+canal,weak,2,Short wheelbase,37.9,50.27,0,0,20,272,35.7,55.6,"Long sight Issue (115), Ratchet II (16), Ratchet III (21), Ratchet L1 (28)"
+canal,weak,3,Skins on the bank,60.6,31.89,0,0,20,361,28.9,61.4,"Line gang II (14), Line gang III (18), Line gang R1 (24)"
+canal,weak,4,Room for the boss,41.4,47.4,0,0,20,378,30.8,56.2,"Ratchet L2 (46), Ratchet L3 (89)"
+canal,weak,5,West bollards,41.6,47.24,0,0,20,464,38.6,60.9,"Ratchet II (16), Ratchet III (21), Ratchet R1 (28)"
+canal,weak,6,The east landing,61.9,30.81,0,0,20,667,36.5,68.1,
+canal,weak,7,Short tow,100.0,0.0,2,2,18,823,27.8,69.0,
+canal,weak,8,Empty return,100.0,0.0,3,4,14,1025,23.3,78.0,
+canal,weak,9,Above the ropes,100.0,0.0,4,6,8,1101,17.8,83.2,
+canal,weak,10,Pinch point,100.0,0.0,5,5,3,1155,19.8,84.9,
+canal,weak,11,The head rigger,100.0,0.0,2,3,0,1164,7.5,35.7,
+canal,a,1,First trolley,68.2,25.73,0,0,20,196,34.5,63.0,"Line gang Issue (78), Ratchet Issue (70)"
+canal,a,2,Short wheelbase,66.3,27.3,0,0,20,180,29.8,54.2,"Long sight Issue (115), Ratchet II (16), Ratchet III (21), Ratchet L1 (28), Line gang II (14)"
+canal,a,3,Skins on the bank,62.2,30.6,0,0,20,70,32.6,60.1,"Line gang III (18), Line gang R1 (24), Ratchet L2 (46), Ratchet L3 (89), Line gang R2 (38)"
+canal,a,4,Room for the boss,67.5,26.3,0,0,20,12,26.5,55.2,"Line gang R3 (74), Ratchet II (16), Ratchet III (21), Ratchet R1 (28)"
+canal,a,5,West bollards,65.5,27.96,0,0,20,71,31.4,59.6,Ratchet R2 (46)
+canal,a,6,The east landing,64.1,29.09,0,0,20,22,27.1,67.3,"Ratchet R3 (89), Long sight II (22), Long sight III (29)"
+canal,a,7,Short tow,70.1,24.22,0,0,20,70,29.4,72.4,Long sight L1 (36)
+canal,a,8,Empty return,70.6,23.82,0,0,20,97,13.3,80.4,Long sight L2 (68)
+canal,a,9,Above the ropes,69.9,24.38,0,0,20,34,14.7,85.5,Long sight L3 (132)
+canal,a,10,Pinch point,71.2,23.3,0,0,20,127,12.4,85.4,
+canal,a,11,The head rigger,100.0,0.0,1,1,19,39,11.4,88.2,"Bottle rack Issue (175), Bottle rack II (38)"
+canal,a,12,Towpath patrol,66.2,27.32,0,0,19,52,21.2,77.2,Bottle rack III (50)
+canal,a,13,Snatch block,66.7,26.96,0,0,19,37,9.2,81.3,"Bottle rack L1 (62), Bottle rack L2 (84)"
+canal,a,14,Pawl and ratchet,66.7,26.92,0,0,19,126,7.9,76.1,
+canal,a,15,Cradle watch,66.8,26.87,0,0,19,62,14.7,79.0,Bottle rack L3 (161)
+canal,a,16,Lift the hawser,68.3,25.67,0,0,19,22,10.2,91.4,"Tow hook Issue (100), Tow hook II (24), Tow hook III (31)"
+canal,a,17,Sand ballast,63.8,29.28,0,0,19,11,14.6,79.9,Tow hook L1 (40)
+canal,a,18,Tight draw,100.0,0.0,3,3,16,21,10.4,79.8,Tow hook L2 (55)
+canal,a,19,Full cradle,100.0,0.0,2,2,14,89,12.0,77.3,
+canal,a,20,Brake shoes,100.0,0.0,5,5,9,70,7.0,89.6,Tow hook L3 (106)
+canal,a,21,Slack tide,100.0,0.0,6,6,3,30,9.0,87.6,"Ratchet Issue (70), Ratchet II (16), Ratchet III (21)"
+canal,a,22,Dredge the cut,79.9,16.28,0,0,3,19,18.9,91.2,"Ratchet R1 (28), Ratchet R2 (46)"
+canal,b,1,First trolley,63.3,29.71,0,0,20,170,35.0,62.5,"Line gang Issue (78), Gun nest Issue (96)"
+canal,b,2,Short wheelbase,64.6,28.67,0,0,20,178,24.1,58.4,"Blade crew Issue (116), Blade crew II (23), Blade crew III (31)"
+canal,b,3,Skins on the bank,59.8,32.55,0,0,20,44,28.1,54.2,"Blade crew L1 (39), Ratchet II (16), Ratchet III (21), Ratchet L1 (28), Gun nest II (20), Gun nest III (27), Gun nest L1 (34), Ratchet L2 (46)"
+canal,b,4,Room for the boss,61.7,31.03,0,0,20,32,18.0,54.9,Ratchet L3 (89)
+canal,b,5,West bollards,39.6,48.87,0,0,20,77,29.9,53.7,Gun nest L2 (52)
+canal,b,6,The east landing,59.5,32.79,0,0,20,60,23.8,63.9,Gun nest L3 (100)
+canal,b,7,Short tow,60.7,31.79,0,0,20,31,19.5,67.4,"Cloudburst Issue (90), Cloudburst II (19)"
+canal,b,8,Empty return,61.8,30.94,0,0,20,61,12.5,74.5,"Cloudburst III (25), Cloudburst L1 (32)"
+canal,b,9,Above the ropes,61.0,31.53,0,0,20,75,15.1,80.3,Cloudburst L2 (55)
+canal,b,10,Pinch point,62.9,30.04,0,0,20,58,10.9,80.6,Cloudburst L3 (106)
+canal,b,11,The head rigger,100.0,0.0,1,3,17,108,6.2,78.2,Blade crew L2 (62)
+canal,b,12,Towpath patrol,61.1,31.48,0,0,17,19,24.5,74.6,"Blade crew L3 (120), Line gang II (14), Line gang III (18)"
+canal,b,13,Snatch block,66.6,27.06,0,0,17,16,11.8,76.2,"Line gang L1 (24), Line gang L2 (38), Line gang L3 (74)"
+canal,b,14,Pawl and ratchet,67.3,26.5,0,0,17,94,9.8,73.1,
+canal,b,15,Cradle watch,62.6,30.24,0,0,17,22,12.4,73.5,"Stovepipe Issue (130), Stovepipe II (29)"
+canal,b,16,Lift the hawser,64.4,28.8,0,0,17,40,12.8,80.5,"Stovepipe III (38), Stovepipe L1 (48)"
+canal,b,17,Sand ballast,59.3,32.97,0,0,17,69,24.8,75.8,
+canal,b,18,Tight draw,65.1,28.26,0,0,17,53,18.6,72.8,Stovepipe L2 (73)
+canal,b,19,Full cradle,63.8,29.32,0,0,17,112,19.0,74.1,
+canal,b,20,Brake shoes,100.0,0.0,1,2,15,50,12.0,81.0,Stovepipe L3 (140)
+canal,b,21,Slack tide,64.6,28.69,0,0,15,17,12.8,79.8,Gun nest Issue (96)
+canal,b,22,Dredge the cut,100.0,0.0,1,6,9,17,29.6,89.4,"Gun nest II (20), Gun nest III (27)"
+mill,good,1,Canvas on the court,69.5,18.26,0,0,20,74,18.2,37.5,"Night watch Issue (80), Long sight Issue (115)"
+mill,good,2,The mending run,79.8,12.12,0,0,20,99,11.1,52.5,Ratchet Issue (70)
+mill,good,3,Rolls off the loom,41.5,35.06,0,0,20,66,25.2,47.6,"Ratchet II (16), Ratchet III (21), Ratchet L1 (28), Ratchet II (16), Ratchet III (21), Ratchet L1 (28), Ratchet L2 (46)"
+mill,good,4,Wet hides,40.6,35.65,0,0,20,65,27.2,56.3,"Ratchet L3 (89), Long sight II (22), Long sight III (29)"
+mill,good,5,Bone dry,75.9,14.47,0,0,20,20,32.0,66.7,"Long sight L1 (36), Ratchet L2 (46)"
+mill,good,6,The porter’s cut,75.5,14.69,0,0,20,13,25.9,61.4,Ratchet L3 (89)
+mill,good,7,Belt slip,78.4,12.97,0,0,20,65,18.1,66.3,
+mill,good,8,The back stair,75.8,14.52,0,0,20,83,23.9,74.2,Long sight L2 (68)
+mill,good,9,Offcuts,80.5,11.72,0,0,20,14,27.7,91.4,Long sight L3 (132)
+mill,good,10,Unpaid toll,83.8,9.69,0,0,20,74,14.7,81.1,
+mill,good,11,The master fuller,77.3,13.63,0,0,20,16,10.0,80.5,"Ratchet Issue (70), Ratchet II (16), Ratchet III (21), Ratchet R1 (28)"
+mill,good,12,Paper ration,74.5,15.29,0,0,20,53,24.9,71.7,
+mill,good,13,Under felt,76.9,13.85,0,0,20,71,14.2,87.5,Ratchet R2 (46)
+mill,good,14,Thin bleach,100.0,0.0,1,2,18,55,9.5,84.6,Ratchet R3 (89)
+mill,good,15,Changing light,80.0,11.97,0,0,18,27,8.1,70.1,"Rag picker Issue (82), Rag picker II (15), Rag picker III (19)"
+mill,good,16,Picker patrol,76.2,14.29,0,0,18,28,8.5,85.1,"Rag picker L1 (24), Rag picker L2 (38)"
+mill,good,17,Calender rolls,78.3,13.04,0,0,18,41,9.9,85.4,"Rag picker L3 (74), Night watch II (18), Night watch III (23)"
+mill,good,18,Covered escort,78.3,13.04,0,0,18,59,6.9,73.3,"Night watch R1 (29), Night watch R2 (48)"
+mill,good,19,Last drying,76.2,14.25,0,0,18,102,12.6,77.2,
+mill,good,20,Pulp and dye,100.0,0.0,1,2,16,103,5.4,83.2,Night watch R3 (94)
+mill,good,21,Turn the cloth,75.7,14.58,0,0,16,68,6.9,71.7,"Gun nest Issue (96), Gun nest II (20), Gun nest III (27), Gun nest L1 (34)"
+mill,good,22,Last impression,100.0,0.0,1,2,14,73,11.6,69.6,Ratchet Issue (70)
+mill,weak,1,Canvas on the court,42.3,34.6,0,0,20,59,21.6,37.5,"Ratchet Issue (70), Ratchet Issue (70), Ratchet Issue (70)"
+mill,weak,2,The mending run,81.6,11.06,0,0,20,111,16.2,47.5,"Ratchet II (16), Ratchet III (21)"
+mill,weak,3,Rolls off the loom,96.0,4.57,0,0,20,238,20.6,57.0,Ratchet R1 (28)
+mill,weak,4,Wet hides,97.0,3.46,0,0,20,233,37.7,83.8,"Ratchet R2 (46), Ratchet R3 (89)"
+mill,weak,5,Bone dry,97.1,3.34,0,0,20,205,32.0,86.8,"Ratchet II (16), Ratchet III (21), Ratchet L1 (28)"
+mill,weak,6,The porter’s cut,96.5,3.96,0,0,20,249,32.3,77.6,"Ratchet II (16), Ratchet III (21), Ratchet L1 (28)"
+mill,weak,7,Belt slip,100.0,0.0,1,2,18,321,30.3,81.8,
+mill,weak,8,The back stair,98.3,1.96,0,0,18,413,32.9,95.4,
+mill,weak,9,Offcuts,98.4,1.86,0,0,18,500,33.5,104.0,
+mill,weak,10,Unpaid toll,100.0,0.0,3,6,12,572,31.5,101.9,
+mill,weak,11,The master fuller,100.0,0.0,2,5,7,645,24.3,94.1,
+mill,weak,12,Paper ration,96.3,4.17,0,0,7,682,36.5,93.1,
+mill,weak,13,Under felt,100.0,0.0,2,6,1,720,29.4,107.1,
+mill,weak,14,Thin bleach,100.0,0.0,1,1,0,731,11.6,46.2,
+mill,a,1,Canvas on the court,37.5,37.47,0,0,20,103,27.9,36.8,"Gun nest Issue (96), Ratchet Issue (70)"
+mill,a,2,The mending run,53.1,28.11,0,0,20,102,26.9,45.4,"Ratchet Issue (70), Gun nest II (20)"
+mill,a,3,Rolls off the loom,41.8,34.91,0,0,20,95,29.3,48.2,"Gun nest III (27), Gun nest R1 (34), Ratchet II (16), Ratchet III (21), Ratchet L1 (28)"
+mill,a,4,Wet hides,41.2,35.24,0,0,20,70,35.3,56.1,"Gun nest R2 (52), Gun nest R3 (100)"
+mill,a,5,Bone dry,40.2,35.87,0,0,20,61,42.1,67.2,Ratchet L2 (46)
+mill,a,6,The porter’s cut,51.2,29.29,0,0,20,17,37.5,61.0,"Ratchet L3 (89), Ratchet II (16), Ratchet III (21)"
+mill,a,7,Belt slip,48.4,30.97,0,0,20,41,41.0,65.5,Ratchet L1 (28)
+mill,a,8,The back stair,54.2,27.46,0,0,20,115,43.8,73.7,
+mill,a,9,Offcuts,45.0,33.01,0,0,20,59,51.8,87.9,"Stand scale Issue (73), Ratchet L2 (46)"
+mill,a,10,Unpaid toll,55.0,26.97,0,0,20,30,36.0,80.6,Ratchet L3 (89)
+mill,a,11,The master fuller,55.1,26.92,0,0,20,48,34.1,75.3,"Ratchet II (16), Ratchet III (21), Ratchet R1 (28)"
+mill,a,12,Paper ration,41.5,35.08,0,0,20,39,37.9,66.6,Ratchet R2 (46)
+mill,a,13,Under felt,56.1,26.33,0,0,20,14,34.5,81.7,Ratchet R3 (89)
+mill,a,14,Thin bleach,42.7,34.38,0,0,20,76,38.4,79.2,
+mill,a,15,Changing light,47.7,31.38,0,0,20,40,32.5,68.2,"Road comb Issue (75), Road comb II (16), Road comb III (21)"
+mill,a,16,Picker patrol,47.6,31.45,0,0,20,34,36.8,81.9,"Road comb L1 (27), Road comb L2 (42)"
+mill,a,17,Calender rolls,50.0,29.98,0,0,20,56,30.3,80.4,Road comb L3 (82)
+mill,a,18,Covered escort,49.0,30.59,0,0,20,139,26.7,69.9,
+mill,a,19,Last drying,40.7,35.54,0,0,20,23,39.0,76.5,"Stovepipe Issue (130), Stovepipe II (29)"
+mill,a,20,Pulp and dye,45.6,32.63,0,0,20,39,31.8,79.3,"Stovepipe III (38), Stovepipe L1 (48)"
+mill,a,21,Turn the cloth,46.9,31.86,0,0,20,90,25.8,69.0,Stovepipe L2 (73)
+mill,a,22,Last impression,100.0,0.0,1,6,14,160,24.9,68.2,
+mill,b,1,Canvas on the court,69.5,18.26,0,0,20,74,18.2,37.5,"Night watch Issue (80), Long sight Issue (115)"
+mill,b,2,The mending run,89.7,6.2,0,0,20,99,11.4,52.5,Ratchet Issue (70)
+mill,b,3,Rolls off the loom,41.5,35.06,0,0,20,66,25.2,47.6,"Ratchet II (16), Ratchet III (21), Ratchet L1 (28), Ratchet II (16), Ratchet III (21), Ratchet L1 (28), Ratchet L2 (46)"
+mill,b,4,Wet hides,40.6,35.65,0,0,20,65,27.2,56.3,"Ratchet L3 (89), Long sight II (22), Long sight III (29)"
+mill,b,5,Bone dry,85.9,8.47,0,0,20,20,32.0,66.7,"Long sight L1 (36), Ratchet L2 (46)"
+mill,b,6,The porter’s cut,86.1,8.31,0,0,20,13,25.9,61.4,Ratchet L3 (89)
+mill,b,7,Belt slip,89.6,6.22,0,0,20,65,17.1,66.3,
+mill,b,8,The back stair,86.0,8.41,0,0,20,83,23.9,74.2,Long sight L2 (68)
+mill,b,9,Offcuts,90.5,5.72,0,0,20,14,29.5,93.0,Long sight L3 (132)
+mill,b,10,Unpaid toll,94.6,5.54,0,0,20,74,14.6,81.1,
+mill,b,11,The master fuller,85.8,8.54,0,0,20,76,11.4,81.7,Road comb Issue (75)
+mill,b,12,Paper ration,80.1,11.91,0,0,20,27,35.1,72.6,"Ratchet Issue (70), Ratchet II (16)"
+mill,b,13,Under felt,94.6,6.17,0,0,20,42,18.3,82.6,"Ratchet III (21), Ratchet L1 (28)"
+mill,b,14,Thin bleach,93.8,7.05,0,0,20,64,13.0,85.3,Ratchet L2 (46)
+mill,b,15,Changing light,94.4,6.36,0,0,20,26,10.5,68.7,"Ratchet L3 (89), Road comb II (16), Road comb III (21)"
+mill,b,16,Picker patrol,82.9,10.27,0,0,20,62,12.0,83.6,Road comb L1 (27)
+mill,b,17,Calender rolls,84.4,9.34,0,0,20,48,16.4,86.1,"Road comb L2 (42), Road comb L3 (82), Night watch II (18)"
+mill,b,18,Covered escort,92.1,4.74,0,0,20,49,8.1,69.3,"Night watch III (23), Night watch R1 (29), Night watch R2 (48)"
+mill,b,19,Last drying,76.2,14.25,0,0,20,92,19.1,76.1,
+mill,b,20,Pulp and dye,98.0,2.31,0,0,20,94,6.8,83.0,Night watch R3 (94)
+mill,b,21,Turn the cloth,83.2,10.05,0,0,20,39,7.2,72.6,"Stovepipe Issue (130), Stovepipe II (29), Stovepipe III (38)"
+mill,b,22,Last impression,94.7,5.28,0,0,20,67,10.5,73.5,Stovepipe L1 (48)
+dock,good,1,Drums in the sling,67.0,19.86,0,0,20,126,42.2,52.6,"Checkweigher Issue (79), Ratchet Issue (70), Ratchet II (16), Ratchet III (21), Ratchet L1 (28)"
+dock,good,2,Float test,65.8,20.63,0,0,20,75,32.5,52.2,"Mooring post Issue (87), Checkweigher II (16), Checkweigher III (20)"
+dock,good,3,Salt on the rollers,75.1,15.94,0,0,20,68,29.8,52.4,"Checkweigher L1 (26), Ratchet II (16), Ratchet III (21), Ratchet L1 (28)"
+dock,good,4,Double bottom,75.9,15.42,0,0,20,27,32.3,65.5,"Ratchet L2 (46), Ratchet L3 (89)"
+dock,good,5,Deckhands,67.0,19.91,0,0,20,42,39.0,74.3,Ratchet L2 (46)
+dock,good,6,Spare chain,74.2,15.52,0,0,20,114,30.8,66.9,
+dock,good,7,Light draught,67.1,19.8,0,0,20,33,48.6,82.9,"Ratchet L3 (89), Checkweigher L2 (40)"
+dock,good,8,Quay patrol,74.3,15.65,0,0,20,46,35.7,81.7,Checkweigher L3 (76)
+dock,good,9,Heel and trim,75.5,15.42,0,0,20,127,33.2,77.1,
+dock,good,10,White oil,79.8,12.16,0,0,20,34,12.1,70.1,"Stovepipe Issue (130), Stovepipe II (29), Stovepipe III (38)"
+dock,good,11,Last Draw,100.0,0.0,1,6,14,41,13.0,76.2,Stovepipe L1 (48)
+dock,good,12,Empty hooks,67.0,21.12,0,0,14,87,23.6,84.5,
+dock,good,13,Tarpaulins,67.4,20.89,0,0,14,110,11.2,76.9,Stovepipe L2 (73)
+dock,good,14,Slipway race,71.9,17.98,0,0,14,181,13.6,77.2,
+dock,good,15,Deadweight,70.8,18.67,0,0,14,55,16.1,81.0,"Stovepipe L3 (140), Long sight Issue (115)"
+dock,good,16,Slipping the clutch,69.4,19.58,0,0,14,48,9.0,86.1,"Long sight II (22), Long sight III (29), Long sight L1 (36)"
+dock,good,17,Night ferry,68.6,20.08,0,0,14,53,15.1,77.7,Long sight L2 (68)
+dock,good,18,Two captains,71.4,18.31,0,0,14,27,11.5,91.6,Long sight L3 (132)
+dock,good,19,Low on the blocks,69.9,19.28,0,0,14,41,9.2,86.8,"Ratchet Issue (70), Ratchet II (16), Ratchet III (21)"
+dock,good,20,Shore leave,67.9,20.34,0,0,14,86,11.3,92.9,"Ratchet L1 (28), Ratchet L2 (46)"
+dock,good,21,Oilskins,70.7,18.73,0,0,14,17,7.7,88.5,"Ratchet L3 (89), Ratchet Issue (70), Mooring post II (15), Mooring post III (19), Mooring post L1 (24)"
+dock,good,22,Workshop afloat,100.0,0.0,1,2,12,122,10.8,97.1,"Ratchet II (16), Ratchet III (21), Ratchet L1 (28)"
+dock,weak,1,Drums in the sling,67.0,19.86,0,0,20,126,42.2,52.6,"Checkweigher Issue (79), Ratchet Issue (70), Ratchet II (16), Ratchet III (21), Ratchet L1 (28)"
+dock,weak,2,Float test,65.9,20.63,0,0,20,74,31.7,52.2,"Mooring post Issue (87), Ratchet II (16), Ratchet III (21)"
+dock,weak,3,Salt on the rollers,68.1,19.2,0,0,20,112,23.7,51.6,Ratchet L1 (28)
+dock,weak,4,Double bottom,75.1,15.96,0,0,20,148,28.3,65.4,Ratchet L2 (46)
+dock,weak,5,Deckhands,68.2,19.15,0,0,20,120,35.7,73.5,Ratchet L3 (89)
+dock,weak,6,Spare chain,74.2,15.52,0,0,20,128,28.0,67.4,Ratchet L2 (46)
+dock,weak,7,Light draught,67.0,19.86,0,0,20,87,45.8,82.1,Ratchet L3 (89)
+dock,weak,8,Quay patrol,73.1,16.22,0,0,20,167,20.5,80.0,
+dock,weak,9,Heel and trim,70.4,18.95,0,0,20,260,25.7,76.3,
+dock,weak,10,White oil,77.4,13.6,0,0,20,397,17.8,69.8,
+dock,weak,11,Last Draw,100.0,0.0,1,6,14,474,19.4,77.4,
+dock,weak,12,Empty hooks,77.7,13.42,0,0,14,520,37.2,86.4,
+dock,weak,13,Tarpaulins,74.4,16.35,0,0,14,625,23.7,77.8,
+dock,weak,14,Slipway race,100.0,0.0,3,6,8,664,18.5,78.7,
+dock,weak,15,Deadweight,100.0,0.0,3,6,2,722,18.3,83.9,
+dock,weak,16,Slipping the clutch,100.0,0.0,1,2,0,727,11.0,29.0,
+dock,a,1,Drums in the sling,65.5,20.77,0,0,20,114,42.9,51.4,"Ratchet II (16), Ratchet III (21), Long sight Issue (115), Ratchet L1 (28), Ratchet L2 (46)"
+dock,a,2,Float test,65.2,21.0,0,0,20,81,38.3,49.2,"Ratchet L3 (89), Long sight II (22)"
+dock,a,3,Salt on the rollers,63.9,21.73,0,0,20,94,38.9,49.5,"Long sight III (29), Long sight L1 (36)"
+dock,a,4,Double bottom,67.3,19.68,0,0,20,126,47.9,62.6,Long sight L2 (68)
+dock,a,5,Deckhands,68.2,19.15,0,0,20,49,53.5,70.7,Long sight L3 (132)
+dock,a,6,Spare chain,71.2,17.34,0,0,20,26,49.3,66.5,"Checkweigher Issue (79), Checkweigher II (16)"
+dock,a,7,Light draught,64.6,21.32,0,0,20,28,67.5,81.0,"Checkweigher III (20), Checkweigher L1 (26)"
+dock,a,8,Quay patrol,65.0,21.1,0,0,20,71,53.4,80.1,Checkweigher L2 (40)
+dock,a,9,Heel and trim,73.6,15.89,0,0,20,76,49.9,75.7,Checkweigher L3 (76)
+dock,a,10,White oil,83.4,10.62,0,0,20,15,22.0,65.5,"Stovepipe Issue (130), Stovepipe II (29)"
+dock,a,11,Last Draw,75.6,15.63,0,0,20,78,10.3,74.6,"Stovepipe III (38), Stovepipe L1 (48)"
+dock,a,12,Empty hooks,56.6,27.78,0,0,20,51,17.4,81.4,Stovepipe L2 (73)
+dock,a,13,Tarpaulins,60.9,23.55,0,0,20,153,11.4,70.2,
+dock,a,14,Slipway race,60.1,25.55,0,0,20,14,15.9,73.3,"Stovepipe L3 (140), Ratchet Issue (70)"
+dock,a,15,Deadweight,60.1,25.52,0,0,20,44,18.2,73.5,"Ratchet II (16), Ratchet III (21), Ratchet L1 (28), Ratchet L2 (46)"
+dock,a,16,Slipping the clutch,61.3,24.77,0,0,20,35,17.9,84.6,Ratchet L3 (89)
+dock,a,17,Night ferry,60.5,25.29,0,0,20,108,15.3,74.1,
+dock,a,18,Two captains,65.3,22.21,0,0,20,35,11.8,90.9,"Pitch pot Issue (95), Pitch pot II (21), Pitch pot III (28), Pitch pot L1 (35)"
+dock,a,19,Low on the blocks,66.6,20.13,0,0,20,106,15.8,84.8,Pitch pot L2 (62)
+dock,a,20,Shore leave,65.2,21.0,0,0,20,112,10.8,89.1,Pitch pot L3 (119)
+dock,a,21,Oilskins,74.4,15.45,0,0,20,64,5.0,82.8,"Long sight Issue (115), Long sight II (22), Long sight III (29), Long sight L1 (36)"
+dock,a,22,Workshop afloat,85.7,8.62,0,0,20,151,11.8,95.6,Long sight L2 (68)
+dock,b,1,Drums in the sling,67.0,19.86,0,0,20,126,42.2,52.6,"Checkweigher Issue (79), Ratchet Issue (70), Ratchet II (16), Ratchet III (21), Ratchet L1 (28)"
+dock,b,2,Float test,65.8,20.63,0,0,20,75,32.5,52.2,"Mooring post Issue (87), Checkweigher II (16), Checkweigher III (20)"
+dock,b,3,Salt on the rollers,75.1,15.94,0,0,20,31,26.5,51.2,"Checkweigher R1 (26), Ratchet II (16), Ratchet III (21), Ratchet L1 (28), Ratchet L2 (46)"
+dock,b,4,Double bottom,75.9,15.42,0,0,20,51,30.7,64.7,Ratchet L3 (89)
+dock,b,5,Deckhands,67.0,19.86,0,0,20,81,39.0,73.5,Ratchet L2 (46)
+dock,b,6,Spare chain,73.7,15.83,0,0,20,42,31.4,66.1,"Ratchet L3 (89), Checkweigher R2 (40)"
+dock,b,7,Light draught,67.0,19.86,0,0,20,17,45.9,82.1,Checkweigher R3 (76)
+dock,b,8,Quay patrol,74.3,15.63,0,0,20,10,21.5,77.9,"Long sight Issue (115), Long sight II (22), Long sight III (29)"
+dock,b,9,Heel and trim,64.6,22.62,0,0,20,59,18.5,73.1,"Long sight R1 (36), Long sight R2 (68)"
+dock,b,10,White oil,66.3,21.55,0,0,20,11,10.1,65.0,"Long sight R3 (132), Pitch pot Issue (95), Pitch pot II (21)"
+dock,b,11,Last Draw,66.2,20.34,0,0,20,95,18.5,71.5,"Pitch pot III (28), Pitch pot L1 (35), Pitch pot L2 (62)"
+dock,b,12,Empty hooks,49.8,32.15,0,0,20,62,35.9,80.0,Pitch pot L3 (119)
+dock,b,13,Tarpaulins,63.3,23.5,0,0,20,46,20.2,72.7,"Long sight Issue (115), Long sight II (22), Long sight III (29)"
+dock,b,14,Slipway race,64.8,22.55,0,0,20,73,22.5,73.3,"Long sight L1 (36), Long sight L2 (68)"
+dock,b,15,Deadweight,69.3,19.62,0,0,20,37,22.2,77.0,"Long sight L3 (132), Ratchet Issue (70), Ratchet II (16), Ratchet III (21)"
+dock,b,16,Slipping the clutch,66.3,21.58,0,0,20,93,13.9,82.2,"Ratchet L1 (28), Ratchet L2 (46)"
+dock,b,17,Night ferry,64.7,22.61,0,0,20,39,20.9,74.3,"Ratchet L3 (89), Mooring post II (15), Mooring post III (19), Mooring post L1 (24), Mooring post L2 (40)"
+dock,b,18,Two captains,68.2,20.34,0,0,20,33,9.8,89.2,"Mooring post L3 (77), Long sight Issue (115)"
+dock,b,19,Low on the blocks,65.9,21.8,0,0,20,71,3.6,82.9,"Long sight II (22), Long sight III (29), Long sight L1 (36), Long sight L2 (68)"
+dock,b,20,Shore leave,66.3,21.59,0,0,20,102,3.7,83.7,Long sight L3 (132)
+dock,b,21,Oilskins,70.6,18.78,0,0,20,52,3.0,83.0,"Ratchet Issue (70), Ratchet II (16), Ratchet III (21), Ratchet R1 (28), Ratchet R2 (46), Ratchet R3 (89)"
+dock,b,22,Workshop afloat,79.0,13.46,0,0,20,291,6.2,91.3,
+thaw,good,1,Ash on the return,35.4,87.91,0,0,20,89,38.3,45.8,"Condenser Issue (69), Ratchet II (16), Ratchet III (21), Ratchet L1 (28), Ratchet L2 (46), Gritter Issue (79), Ratchet L3 (89)"
+thaw,good,2,Loose return,36.2,86.71,0,0,20,168,29.5,51.3,
+thaw,good,3,Tracks on ice,63.3,49.9,0,0,20,42,22.7,56.6,"Long sight Issue (115), Condenser II (14), Condenser III (19), Condenser L1 (24), Condenser L2 (37)"
+thaw,good,4,Drain key,66.8,45.18,0,0,20,44,31.4,64.7,"Condenser L3 (70), Long sight II (22)"
+thaw,good,5,Winter mail,63.1,50.21,0,0,20,39,21.4,74.1,"Long sight III (29), Long sight R1 (36)"
+thaw,good,6,Frost pocket,60.1,54.27,0,0,20,65,24.9,67.0,Long sight R2 (68)
+thaw,good,7,Dry chimney,59.1,55.68,0,0,20,134,24.4,81.7,
+thaw,good,8,Spray off the pond,72.4,37.5,0,0,20,74,19.7,76.0,Long sight R3 (132)
+thaw,good,9,Escort on the sill,64.2,48.68,0,0,20,31,18.0,77.2,"Ratchet Issue (70), Ratchet II (16), Ratchet III (21), Ratchet R1 (28)"
+thaw,good,10,South valves,62.6,50.85,0,0,20,75,13.5,81.2,Ratchet R2 (46)
+thaw,good,11,Head of steam,66.4,45.74,0,0,20,72,14.3,80.2,Ratchet R3 (89)
+thaw,good,12,Cold flue,58.2,56.79,0,0,20,50,14.1,80.8,"Ratchet Issue (70), Ratchet II (16)"
+thaw,good,13,Skating blind,64.0,48.92,0,0,20,64,15.5,74.2,"Ratchet III (21), Ratchet L1 (28)"
+thaw,good,14,Coal drag,76.5,31.93,0,0,20,38,17.1,76.7,"Ratchet L2 (46), Ratchet L3 (89)"
+thaw,good,15,Frost burn,66.4,45.68,0,0,20,135,10.4,78.8,
+thaw,good,16,Fog in the cut,79.4,27.99,0,0,20,58,11.8,80.6,"Stovepipe Issue (130), Stovepipe II (29)"
+thaw,good,17,Return pipes,56.2,59.52,0,0,20,78,14.4,79.9,Stovepipe III (38)
+thaw,good,18,Pipe lagging,74.2,35.09,0,0,20,35,17.2,89.2,"Stovepipe L1 (48), Stovepipe L2 (73)"
+thaw,good,19,Thin ice,85.9,19.16,0,0,20,106,9.8,92.0,
+thaw,good,20,Chimney sweep,69.0,42.1,0,0,20,31,10.9,96.6,Stovepipe L3 (140)
+thaw,good,21,Frozen head,71.1,39.26,0,0,20,43,10.2,91.5,"Ratchet Issue (70), Ratchet II (16)"
+thaw,good,22,Last boiler charge,100.0,0.0,3,6,14,30,12.4,96.9,"Ratchet III (21), Ratchet R1 (28), Ratchet R2 (46)"
+thaw,weak,1,Ash on the return,43.7,76.63,0,0,20,303,34.5,45.3,"Condenser Issue (69), Ratchet II (16), Ratchet III (21), Ratchet L1 (28)"
+thaw,weak,2,Loose return,36.2,86.71,0,0,20,180,29.5,51.3,"Gritter Issue (79), Ratchet L2 (46), Ratchet L3 (89)"
+thaw,weak,3,Tracks on ice,56.8,58.8,0,0,20,115,21.9,54.9,"Long sight Issue (115), Long sight II (22), Long sight III (29)"
+thaw,weak,4,Drain key,41.6,79.42,0,0,20,161,28.6,64.6,Long sight R1 (36)
+thaw,weak,5,Winter mail,58.8,55.97,0,0,20,153,22.4,73.8,Long sight R2 (68)
+thaw,weak,6,Frost pocket,59.4,55.19,0,0,20,103,24.7,66.9,Long sight R3 (132)
+thaw,weak,7,Dry chimney,58.6,56.3,0,0,20,184,24.3,81.2,
+thaw,weak,8,Spray off the pond,61.2,52.7,0,0,20,244,20.4,76.9,
+thaw,weak,9,Escort on the sill,66.5,45.5,0,0,20,306,18.7,79.3,
+thaw,weak,10,South valves,62.6,50.82,0,0,20,393,13.6,81.4,
+thaw,weak,11,Head of steam,100.0,0.0,1,2,18,508,12.6,85.1,
+thaw,weak,12,Cold flue,62.4,51.14,0,0,18,566,17.3,80.7,
+thaw,weak,13,Skating blind,100.0,0.0,2,4,14,642,12.3,79.1,
+thaw,weak,14,Coal drag,100.0,0.0,3,6,8,749,14.6,82.3,
+thaw,weak,15,Frost burn,100.0,0.0,4,6,2,825,13.8,86.7,
+thaw,weak,16,Fog in the cut,100.0,0.0,2,2,0,839,9.2,61.1,
+thaw,a,1,Ash on the return,32.0,92.46,0,0,20,53,36.8,45.0,"Ratchet II (16), Ratchet III (21), Condenser Issue (69), Ratchet L1 (28), Ratchet L2 (46), Long sight Issue (115), Ratchet L3 (89)"
+thaw,a,2,Loose return,42.9,77.63,0,0,20,99,30.6,51.8,"Condenser II (14), Condenser III (19)"
+thaw,a,3,Tracks on ice,49.9,68.11,0,0,20,34,21.0,51.4,"Condenser R1 (24), Long sight II (22), Long sight III (29), Long sight L1 (36), Condenser R2 (37)"
+thaw,a,4,Drain key,48.9,69.5,0,0,20,58,26.8,66.8,Condenser R3 (70)
+thaw,a,5,Winter mail,53.2,63.62,0,0,20,50,21.0,72.8,Long sight L2 (68)
+thaw,a,6,Frost pocket,46.3,73.07,0,0,20,144,25.9,67.2,
+thaw,a,7,Dry chimney,50.2,67.77,0,0,20,81,26.1,81.4,Long sight L3 (132)
+thaw,a,8,Spray off the pond,51.0,66.61,0,0,20,24,21.7,75.0,"Ratchet Issue (70), Ratchet II (16), Ratchet III (21), Ratchet R1 (28)"
+thaw,a,9,Escort on the sill,50.4,67.45,0,0,20,64,20.6,76.2,Ratchet R2 (46)
+thaw,a,10,South valves,60.4,53.86,0,0,20,53,12.8,77.8,Ratchet R3 (89)
+thaw,a,11,Head of steam,65.6,46.75,0,0,20,53,10.4,77.1,"Ratchet Issue (70), Ratchet II (16)"
+thaw,a,12,Cold flue,52.1,65.15,0,0,20,28,21.4,80.0,"Ratchet III (21), Ratchet R1 (28), Ratchet R2 (46)"
+thaw,a,13,Skating blind,69.7,41.23,0,0,20,91,14.6,73.9,
+thaw,a,14,Coal drag,62.6,50.86,0,0,20,105,17.0,76.2,Ratchet R3 (89)
+thaw,a,15,Frost burn,66.4,45.66,0,0,20,49,12.7,77.9,"Stovepipe Issue (130), Stovepipe II (29)"
+thaw,a,16,Fog in the cut,59.5,55.04,0,0,20,51,7.7,74.5,"Stovepipe III (38), Stovepipe L1 (48)"
+thaw,a,17,Return pipes,46.0,73.4,0,0,20,36,13.2,76.0,Stovepipe L2 (73)
+thaw,a,18,Pipe lagging,48.7,69.7,0,0,20,126,14.2,86.3,
+thaw,a,19,Thin ice,50.6,67.18,0,0,20,63,13.2,81.2,Stovepipe L3 (140)
+thaw,a,20,Chimney sweep,46.1,73.36,0,0,20,28,16.3,92.7,Tow hook Issue (100)
+thaw,a,21,Frozen head,50.2,67.7,0,0,20,59,11.3,81.2,"Tow hook II (24), Tow hook III (31)"
+thaw,a,22,Last boiler charge,100.0,0.0,4,6,14,46,14.5,98.0,"Tow hook R1 (40), Tow hook R2 (55)"
+thaw,b,1,Ash on the return,33.2,90.86,0,0,20,40,38.0,44.8,"Stovepipe Issue (130), Ratchet II (16), Ratchet III (21), Ratchet L1 (28), Ratchet L2 (46), Ratchet L3 (89), Stovepipe II (29), Stovepipe III (38)"
+thaw,b,2,Loose return,42.7,77.91,0,0,20,119,30.4,51.8,
+thaw,b,3,Tracks on ice,48.2,70.49,0,0,20,81,21.2,50.7,"Stovepipe L1 (48), Stovepipe L2 (73)"
+thaw,b,4,Drain key,46.4,72.91,0,0,20,175,33.0,66.0,
+thaw,b,5,Winter mail,52.6,64.41,0,0,20,101,24.1,73.9,Stovepipe L3 (140)
+thaw,b,6,Frost pocket,49.4,68.82,0,0,20,36,26.7,66.9,"Stovepipe Issue (130), Stovepipe II (29)"
+thaw,b,7,Dry chimney,46.7,72.44,0,0,20,55,26.2,81.1,Stovepipe III (38)
+thaw,b,8,Spray off the pond,49.6,68.59,0,0,20,12,23.1,73.8,"Stovepipe L1 (48), Stovepipe L2 (73)"
+thaw,b,9,Escort on the sill,46.8,72.35,0,0,20,110,29.5,75.2,
+thaw,b,10,South valves,47.7,71.13,0,0,20,42,24.7,71.1,Stovepipe L3 (140)
+thaw,b,11,Head of steam,49.9,68.19,0,0,20,134,17.3,74.9,
+thaw,b,12,Cold flue,47.9,70.87,0,0,20,61,21.7,76.7,"Long sight Issue (115), Long sight II (22)"
+thaw,b,13,Skating blind,59.3,55.33,0,0,20,65,16.2,69.7,"Long sight III (29), Long sight R1 (36)"
+thaw,b,14,Coal drag,49.5,68.63,0,0,20,100,21.4,75.9,Long sight R2 (68)
+thaw,b,15,Frost burn,52.9,64.1,0,0,20,71,16.5,78.2,Long sight R3 (132)
+thaw,b,16,Fog in the cut,51.8,65.59,0,0,20,36,13.0,76.7,"Ratchet Issue (70), Ratchet II (16), Ratchet III (21), Ratchet L1 (28)"
+thaw,b,17,Return pipes,49.3,68.96,0,0,20,48,14.0,76.6,Ratchet L2 (46)
+thaw,b,18,Pipe lagging,50.9,66.76,0,0,20,49,16.9,87.2,Ratchet L3 (89)
+thaw,b,19,Thin ice,52.8,64.16,0,0,20,19,8.9,82.5,"Ratchet Issue (70), Ratchet II (16), Ratchet III (21)"
+thaw,b,20,Chimney sweep,54.1,62.49,0,0,20,22,16.2,93.7,"Ratchet L1 (28), Ratchet L2 (46)"
+thaw,b,21,Frozen head,52.1,65.12,0,0,20,126,8.5,83.1,
+thaw,b,22,Last boiler charge,100.0,0.0,1,1,19,26,10.7,93.3,"Ratchet L3 (89), Gritter Issue (79), Gritter II (16), Gritter III (20)"
+siphon,good,1,The flume riders,88.5,10.67,0,0,20,32,17.0,59.3,"Stovepipe Issue (130), Line gang Issue (78), Ratchet II (16), Ratchet III (21)"
+siphon,good,2,Header test,65.0,15.68,0,0,20,112,35.2,69.2,Ratchet L1 (28)
+siphon,good,3,Second coupling,100.0,0.0,1,3,17,73,16.4,69.0,"Long sight Issue (115), Stovepipe II (29)"
+siphon,good,4,Dry race,66.3,15.1,0,0,17,42,24.2,60.3,"Stovepipe III (38), Stovepipe L1 (48)"
+siphon,good,5,Seized brakes,74.9,15.53,0,0,17,58,17.9,61.6,Ratchet L2 (46)
+siphon,good,6,Roof crew,79.3,15.39,0,0,17,111,20.1,62.1,
+siphon,good,7,Lunch carts,75.0,18.33,0,0,17,40,29.8,74.6,"Ratchet L3 (89), Gun nest Issue (96)"
+siphon,good,8,Two deep,87.9,11.25,0,0,17,68,11.7,66.2,Stovepipe L2 (73)
+siphon,good,9,Breaking ground,78.7,16.68,0,0,17,104,13.0,63.2,
+siphon,good,10,The long drawbar,86.8,12.22,0,0,17,80,9.9,71.9,"Stovepipe L3 (140), Line gang II (14), Line gang III (18)"
+siphon,good,11,Twin streams,85.8,13.17,0,0,17,66,20.5,60.5,"Line gang R1 (24), Long sight II (22), Long sight III (29)"
+siphon,good,12,Dry flags,81.9,14.24,0,0,17,21,14.4,60.2,"Long sight L1 (36), Gun nest II (20), Gun nest III (27)"
+siphon,good,13,Chief of the cut,84.9,14.01,0,0,17,76,9.4,66.2,"Gun nest L1 (34), Gun nest L2 (52)"
+siphon,good,14,Sweepers,64.3,15.96,0,0,17,132,17.5,63.2,
+siphon,good,15,Lower shelf,69.2,15.96,0,0,17,55,20.4,65.3,"Gun nest L3 (100), Line gang R2 (38)"
+siphon,good,16,Three hitches,77.9,16.25,0,0,17,121,8.2,65.0,Line gang R3 (74)
+siphon,good,17,The outside line,66.1,15.18,0,0,17,95,14.4,60.6,Long sight L2 (68)
+siphon,good,18,Poachers,79.7,14.67,0,0,17,88,11.6,76.0,Long sight L3 (132)
+siphon,good,19,Dusk patrol,65.5,15.46,0,0,17,66,15.8,67.9,Tow hook Issue (100)
+siphon,good,20,Three axle cut,78.3,13.53,0,0,17,34,9.9,79.8,"Tow hook II (24), Tow hook III (31), Tow hook L1 (40), Tow hook L2 (55)"
+siphon,good,21,Ledge run,77.0,10.3,0,0,17,118,8.9,67.1,
+siphon,good,22,Night signals,82.4,14.46,0,0,17,39,6.3,73.9,"Tow hook L3 (106), Ratchet Issue (70), Ratchet II (16)"
+siphon,good,23,Water to spare,73.1,14.6,0,0,17,140,10.5,66.9,"Ratchet III (21), Ratchet R1 (28), Ratchet R2 (46)"
+siphon,good,24,The last descent,100.0,0.0,1,1,16,57,5.6,85.9,"Ratchet R3 (89), Long sight Issue (115), Long sight II (22), Long sight III (29), Long sight L1 (36)"
+siphon,good,25,Pay at the bend,86.6,10.95,0,0,16,25,7.9,76.4,"Long sight L2 (68), Long sight L3 (132)"
+siphon,weak,1,The flume riders,88.5,10.67,0,0,20,32,17.0,59.3,"Stovepipe Issue (130), Line gang Issue (78), Ratchet II (16), Ratchet III (21)"
+siphon,weak,2,Header test,65.0,15.68,0,0,20,82,35.2,69.2,Ratchet L1 (28)
+siphon,weak,3,Second coupling,100.0,0.0,2,6,14,119,33.5,79.4,"Stovepipe II (29), Stovepipe III (38)"
+siphon,weak,4,Dry race,66.3,15.1,0,0,14,126,29.8,60.3,Stovepipe L1 (48)
+siphon,weak,5,Seized brakes,85.0,13.9,0,0,14,82,21.2,67.6,Long sight Issue (115)
+siphon,weak,6,Roof crew,84.9,13.99,0,0,14,107,14.9,63.2,Ratchet L2 (46)
+siphon,weak,7,Lunch carts,85.1,13.79,0,0,14,141,29.8,80.8,Ratchet L3 (89)
+siphon,weak,8,Two deep,90.6,8.7,0,0,14,262,11.0,74.6,Stovepipe L2 (73)
+siphon,weak,9,Breaking ground,78.7,18.26,0,0,14,158,14.8,63.5,Stovepipe L3 (140)
+siphon,weak,10,The long drawbar,90.4,8.91,0,0,14,342,10.1,74.6,
+siphon,weak,11,Twin streams,88.3,10.86,0,0,14,405,19.6,62.1,
+siphon,weak,12,Dry flags,86.9,12.12,0,0,14,443,13.3,62.2,
+siphon,weak,13,Chief of the cut,100.0,0.0,3,6,8,597,7.7,75.0,
+siphon,weak,14,Sweepers,91.6,7.76,0,0,8,664,17.0,66.1,
+siphon,weak,15,Lower shelf,100.0,0.0,3,5,3,723,16.3,66.0,
+siphon,weak,16,Three hitches,100.0,0.0,1,3,0,743,5.6,56.1,
+siphon,a,1,The flume riders,87.7,11.43,0,0,20,43,29.2,61.9,"Stovepipe Issue (130), Line gang Issue (78)"
+siphon,a,2,Header test,62.1,16.97,0,0,20,131,42.8,69.3,Gun nest II (20)
+siphon,a,3,Second coupling,100.0,0.0,2,6,14,14,30.2,78.4,"Gun nest III (27), Gun nest L1 (34), Bottle rack Issue (175)"
+siphon,a,4,Dry race,67.4,17.9,0,0,14,40,19.2,66.0,Stovepipe II (29)
+siphon,a,5,Seized brakes,90.3,8.99,0,0,14,58,19.1,68.1,Stovepipe III (38)
+siphon,a,6,Roof crew,100.0,0.0,5,5,9,18,26.3,67.1,"Stovepipe L1 (48), Gun nest L2 (52)"
+siphon,a,7,Lunch carts,75.1,19.62,0,0,9,32,40.2,76.0,Gun nest L3 (100)
+siphon,a,8,Two deep,87.4,11.7,0,0,9,85,17.6,69.7,Gun nest Issue (96)
+siphon,a,9,Breaking ground,76.2,19.62,0,0,9,48,14.1,67.0,Stovepipe L2 (73)
+siphon,a,10,The long drawbar,88.5,10.65,0,0,9,84,14.9,71.4,"Stovepipe L3 (140), Line gang II (14)"
+siphon,a,11,Twin streams,74.7,18.19,0,0,9,15,31.3,66.0,"Line gang III (18), Line gang R1 (24), Bottle rack II (38), Bottle rack III (50)"
+siphon,a,12,Dry flags,75.1,18.26,0,0,9,53,11.7,59.2,
+siphon,a,13,Chief of the cut,87.5,11.63,0,0,9,21,8.7,70.0,"Bottle rack L1 (62), Gun nest II (20), Gun nest III (27), Gun nest L1 (34), Gun nest L2 (52), Gun nest L3 (100)"
+siphon,a,14,Sweepers,66.7,18.26,0,0,9,75,21.1,65.0,Line gang R2 (38)
+siphon,a,15,Lower shelf,66.6,18.33,0,0,9,14,23.0,66.8,"Line gang R3 (74), Bottle rack L2 (84)"
+siphon,a,16,Three hitches,73.0,16.75,0,0,9,121,7.9,63.9,Bottle rack L3 (161)
+siphon,a,17,The outside line,66.2,16.75,0,0,9,29,12.1,67.6,"Cloudburst Issue (90), Cloudburst II (19), Cloudburst III (25)"
+siphon,a,18,Poachers,81.5,16.04,0,0,9,109,14.6,74.6,"Cloudburst L1 (32), Cloudburst L2 (55)"
+siphon,a,19,Dusk patrol,72.1,16.75,0,0,9,99,18.0,70.9,Cloudburst L3 (106)
+siphon,a,20,Three axle cut,79.6,16.11,0,0,9,98,14.5,80.6,"Gun nest Issue (96), Gun nest II (20), Gun nest III (27), Gun nest R1 (34), Gun nest R2 (52)"
+siphon,a,21,Ledge run,79.6,14.17,0,0,9,19,12.5,74.7,"Gun nest R3 (100), Blade crew Issue (116), Blade crew II (23)"
+siphon,a,22,Night signals,79.6,16.04,0,0,9,90,11.6,78.8,"Blade crew III (31), Blade crew L1 (39), Blade crew L2 (62), Blade crew L3 (120)"
+siphon,a,23,Water to spare,70.4,16.75,0,0,9,139,11.6,70.8,"Stovepipe Issue (130), Stovepipe II (29), Stovepipe III (38)"
+siphon,a,24,The last descent,90.9,4.07,0,0,9,99,7.4,87.8,"Stovepipe R1 (48), Stovepipe R2 (73), Stovepipe R3 (140)"
+siphon,a,25,Pay at the bend,78.1,15.68,0,0,9,124,4.3,74.0,"Gun nest Issue (96), Gun nest II (20), Gun nest III (27), Gun nest R1 (34), Gun nest R2 (52)"
+siphon,b,1,The flume riders,88.6,10.57,0,0,20,32,28.5,61.9,"Ratchet Issue (70), Line gang Issue (78), Ratchet II (16), Ratchet III (21)"
+siphon,b,2,Header test,65.0,15.68,0,0,20,112,42.5,69.3,Ratchet L1 (28)
+siphon,b,3,Second coupling,100.0,0.0,2,6,14,29,28.4,75.2,"Bottle rack Issue (175), Stovepipe II (29)"
+siphon,b,4,Dry race,67.2,15.1,0,0,14,46,21.7,64.6,Stovepipe III (38)
+siphon,b,5,Seized brakes,91.0,8.35,0,0,14,54,21.8,67.2,Stovepipe L1 (48)
+siphon,b,6,Roof crew,79.3,15.39,0,0,14,73,22.4,67.1,Ratchet L2 (46)
+siphon,b,7,Lunch carts,75.1,17.61,0,0,14,98,40.2,76.0,Ratchet L3 (89)
+siphon,b,8,Two deep,81.0,17.4,0,0,14,78,18.2,67.1,"Gun nest Issue (96), Stovepipe L2 (73)"
+siphon,b,9,Breaking ground,78.7,16.68,0,0,14,114,14.0,67.0,
+siphon,b,10,The long drawbar,87.7,11.44,0,0,14,80,17.5,72.3,"Stovepipe L3 (140), Line gang II (14), Line gang III (18), Line gang R1 (24), Bottle rack II (38)"
+siphon,b,11,Twin streams,85.8,13.17,0,0,14,29,29.0,66.0,"Bottle rack III (50), Bottle rack L1 (62)"
+siphon,b,12,Dry flags,81.9,14.24,0,0,14,20,10.6,60.2,"Gun nest II (20), Gun nest III (27)"
+siphon,b,13,Chief of the cut,84.9,14.01,0,0,14,97,8.9,70.0,"Gun nest L1 (34), Gun nest L2 (52), Gun nest L3 (100)"
+siphon,b,14,Sweepers,66.7,16.11,0,0,14,77,20.6,65.0,"Line gang R2 (38), Line gang R3 (74)"
+siphon,b,15,Lower shelf,66.6,15.96,0,0,14,90,22.4,66.8,Bottle rack L2 (84)
+siphon,b,16,Three hitches,73.0,16.25,0,0,14,73,7.6,63.9,"Tow hook Issue (100), Bottle rack L3 (161), Tow hook II (24)"
+siphon,b,17,The outside line,66.2,15.18,0,0,14,44,12.0,67.6,"Tow hook III (31), Tow hook L1 (40)"
+siphon,b,18,Poachers,81.5,14.67,0,0,14,50,14.6,74.6,"Tow hook L2 (55), Tow hook L3 (106)"
+siphon,b,19,Dusk patrol,72.1,15.46,0,0,14,39,17.8,70.9,"Ratchet Issue (70), Ratchet II (16), Ratchet III (21)"
+siphon,b,20,Three axle cut,79.6,13.53,0,0,14,104,14.5,80.6,"Ratchet R1 (28), Ratchet R2 (46), Ratchet R3 (89)"
+siphon,b,21,Ledge run,79.6,10.52,0,0,14,51,9.0,73.4,"Bottle rack Issue (175), Bottle rack II (38)"
+siphon,b,22,Night signals,79.3,14.46,0,0,14,17,11.1,75.1,"Bottle rack III (50), Bottle rack L1 (62), Bottle rack L2 (84), Bottle rack L3 (161)"
+siphon,b,23,Water to spare,67.4,14.6,0,0,14,64,19.9,68.6,"Stovepipe Issue (130), Stovepipe II (29)"
+siphon,b,24,The last descent,88.9,9.99,0,0,14,138,7.1,83.0,"Stovepipe III (38), Stovepipe R1 (48), Stovepipe R2 (73)"
+siphon,b,25,Pay at the bend,86.6,10.95,0,0,14,51,5.3,74.0,"Stovepipe R3 (140), Gun nest Issue (96), Gun nest II (20), Gun nest III (27), Gun nest R1 (34)"
+draw,good,1,Two keys,78.6,9.2,0,0,20,60,24.6,62.9,"Gun nest Issue (96), Ratchet Issue (70), Ratchet II (16)"
+draw,good,2,Night porter,70.4,12.72,0,0,20,55,31.9,64.4,"Ratchet III (21), Ratchet L1 (28)"
+draw,good,3,Ward round,73.2,11.51,0,0,20,67,23.3,60.4,"Gun nest II (20), Gun nest III (27), Gun nest R1 (34)"
+draw,good,4,Last orders,79.1,9.08,0,0,20,49,15.8,60.1,"Ratchet Issue (70), Ratchet L2 (46)"
+draw,good,5,Side entrance,62.7,16.02,0,0,20,95,19.0,67.9,
+draw,good,6,Pry bar,66.1,14.56,0,0,20,72,17.5,64.3,Ratchet L3 (89)
+draw,good,7,Clear the court,69.1,13.39,0,0,20,112,14.5,66.3,Gun nest R2 (52)
+draw,good,8,Roof patrol,66.2,14.67,0,0,20,61,16.4,69.5,Gun nest R3 (100)
+draw,good,9,Ironmongers,67.3,14.06,0,0,20,46,16.0,70.2,"Cloudburst Issue (90), Ratchet II (16)"
+draw,good,10,Open cases,71.6,12.19,0,0,20,53,19.3,68.1,"Ratchet III (21), Ratchet R1 (28), Ratchet II (16), Ratchet III (21), Ratchet L1 (28)"
+draw,good,11,Outpatient run,61.8,16.4,0,0,20,105,20.3,74.3,
+draw,good,12,Locksmiths,77.1,9.93,0,0,20,86,12.0,69.5,Long sight Issue (115)
+draw,good,13,Market captain,76.5,10.07,0,0,20,45,13.6,66.7,Stovepipe Issue (130)
+draw,good,14,Hand baskets,62.4,16.15,0,0,20,99,22.4,73.9,
+draw,good,15,Fire escape,86.0,6.06,0,0,20,30,12.1,66.0,"Wrecking ball Issue (148), Long sight II (22)"
+draw,good,16,Freight stamps,68.8,13.54,0,0,20,35,14.1,64.9,"Long sight III (29), Long sight L1 (36), Stovepipe II (29)"
+draw,good,17,Locked ward,83.0,7.36,0,0,20,18,11.2,64.0,"Stovepipe III (38), Stovepipe L1 (48)"
+draw,good,18,Empty ambulance,67.2,14.24,0,0,20,73,15.8,69.4,
+draw,good,19,Broken seal,81.8,7.91,0,0,20,85,10.6,70.4,Long sight L2 (68)
+draw,good,20,Clinic relief,83.1,7.33,0,0,20,90,11.6,71.4,Long sight L3 (132)
+draw,good,21,Crossfire,82.3,7.68,0,0,20,104,11.1,71.4,Stovepipe L2 (73)
+draw,good,22,Clean linen,63.6,15.65,0,0,20,25,14.1,75.1,Stovepipe L3 (140)
+draw,good,23,Both shutters,100.0,0.0,2,3,17,69,10.5,70.8,Ratchet L2 (46)
+draw,good,24,Civil defence,100.0,0.0,1,2,15,37,7.1,77.6,"Ratchet L3 (89), Ratchet R2 (46)"
+draw,good,25,Ward breaker,100.0,0.0,1,1,14,31,10.1,76.2,"Ratchet R3 (89), Cloudburst II (19), Cloudburst III (25)"
+draw,weak,1,Two keys,100.0,0.0,5,6,14,167,22.0,65.0,Ratchet Issue (70)
+draw,weak,2,Night porter,100.0,0.0,3,5,9,41,31.6,71.9,"Stovepipe Issue (130), Ratchet II (16), Ratchet III (21)"
+draw,weak,3,Ward round,100.0,0.0,3,6,3,129,20.1,63.1,Ratchet L1 (28)
+draw,weak,4,Last orders,58.3,18.1,0,0,3,145,27.5,60.7,Long sight Issue (115)
+draw,weak,5,Side entrance,52.3,20.5,0,0,3,76,40.2,66.9,"Stovepipe II (29), Stovepipe III (38), Stovepipe R1 (48)"
+draw,weak,6,Pry bar,81.7,7.86,0,0,3,142,17.8,64.0,
+draw,weak,7,Clear the court,86.6,5.75,0,0,3,267,15.5,66.4,
+draw,weak,8,Roof patrol,72.6,11.88,0,0,3,316,26.9,68.9,
+draw,weak,9,Ironmongers,76.1,10.28,0,0,3,425,16.2,71.0,
+draw,weak,10,Open cases,97.6,1.04,0,0,3,540,15.6,68.2,
+draw,weak,11,Outpatient run,71.4,12.4,0,0,3,592,21.0,74.6,
+draw,weak,12,Locksmiths,100.0,0.0,2,3,0,596,4.1,16.3,
+draw,a,1,Two keys,75.1,10.71,0,0,20,56,25.9,62.5,"Gun nest Issue (96), Ratchet Issue (70), Gun nest II (20)"
+draw,a,2,Night porter,67.9,13.78,0,0,20,73,33.4,63.7,Gun nest III (27)
+draw,a,3,Ward round,79.8,8.75,0,0,20,73,22.7,60.6,"Gun nest L1 (34), Ratchet II (16), Ratchet III (21), Ratchet L1 (28)"
+draw,a,4,Last orders,76.7,10.02,0,0,20,36,25.5,60.1,"Ratchet L2 (46), Ratchet L3 (89)"
+draw,a,5,Side entrance,67.9,13.78,0,0,20,30,35.0,68.4,Gun nest L2 (52)
+draw,a,6,Pry bar,76.1,10.25,0,0,20,96,27.3,64.9,
+draw,a,7,Clear the court,70.0,12.87,0,0,20,82,25.3,66.3,Gun nest L3 (100)
+draw,a,8,Roof patrol,66.2,14.67,0,0,20,131,27.5,69.9,
+draw,a,9,Ironmongers,67.5,13.97,0,0,20,92,24.3,70.1,Stovepipe Issue (130)
+draw,a,10,Open cases,89.4,4.54,0,0,20,60,20.7,68.5,"Stovepipe Issue (130), Stovepipe II (29)"
+draw,a,11,Outpatient run,65.7,14.85,0,0,20,26,20.3,74.3,"Stovepipe III (38), Stovepipe L1 (48)"
+draw,a,12,Locksmiths,68.6,13.6,0,0,20,116,10.3,69.6,
+draw,a,13,Market captain,78.0,9.54,0,0,20,62,11.2,67.3,"Gun nest Issue (96), Gun nest II (20), Gun nest III (27)"
+draw,a,14,Hand baskets,65.1,14.99,0,0,20,30,23.2,74.5,"Gun nest L1 (34), Gun nest L2 (52)"
+draw,a,15,Fire escape,72.4,11.97,0,0,20,19,9.1,66.1,Gun nest L3 (100)
+draw,a,16,Freight stamps,70.6,12.74,0,0,20,57,8.6,65.3,Stovepipe L2 (73)
+draw,a,17,Locked ward,81.4,8.0,0,0,20,126,10.4,65.5,
+draw,a,18,Empty ambulance,68.2,13.78,0,0,20,41,11.9,70.4,Stovepipe L3 (140)
+draw,a,19,Broken seal,81.6,7.99,0,0,20,32,8.0,71.2,Pitch pot Issue (95)
+draw,a,20,Clinic relief,82.5,7.57,0,0,20,169,8.1,73.8,
+draw,a,21,Crossfire,81.2,8.15,0,0,20,43,5.3,72.0,"Bottle rack Issue (175), Bottle rack II (38)"
+draw,a,22,Clean linen,74.1,11.24,0,0,20,54,6.6,75.5,Bottle rack III (50)
+draw,a,23,Both shutters,95.7,1.86,0,0,20,90,7.8,71.0,Bottle rack L1 (62)
+draw,a,24,Civil defence,89.7,4.47,0,0,20,110,7.8,76.5,Bottle rack L2 (84)
+draw,a,25,Ward breaker,100.0,0.0,1,3,17,59,5.4,77.2,Bottle rack L3 (161)
+draw,b,1,Two keys,75.1,10.71,0,0,20,56,31.1,62.5,"Ratchet Issue (70), Ratchet Issue (70), Gun nest II (20)"
+draw,b,2,Night porter,78.4,9.38,0,0,20,73,37.1,63.7,Gun nest III (27)
+draw,b,3,Ward round,100.0,0.0,1,1,19,72,24.2,60.6,"Gun nest L1 (34), Ratchet II (16), Ratchet III (21), Ratchet L1 (28)"
+draw,b,4,Last orders,76.7,10.02,0,0,19,35,29.2,60.3,"Ratchet L2 (46), Ratchet L3 (89)"
+draw,b,5,Side entrance,67.9,13.78,0,0,19,29,38.1,68.4,Gun nest L2 (52)
+draw,b,6,Pry bar,76.1,10.25,0,0,19,107,30.0,64.9,
+draw,b,7,Clear the court,79.8,8.76,0,0,19,93,29.2,66.5,Gun nest L3 (100)
+draw,b,8,Roof patrol,66.6,14.48,0,0,19,42,34.2,69.9,Tow hook Issue (100)
+draw,b,9,Ironmongers,67.5,13.97,0,0,19,134,23.4,70.4,
+draw,b,10,Open cases,77.6,9.71,0,0,19,77,19.8,67.7,"Pitch pot Issue (95), Pitch pot II (21), Pitch pot III (28), Pitch pot L1 (35)"
+draw,b,11,Outpatient run,66.1,14.7,0,0,19,13,22.4,75.0,"Gun nest Issue (96), Gun nest II (20)"
+draw,b,12,Locksmiths,78.2,9.44,0,0,19,51,12.5,69.2,"Gun nest III (27), Gun nest L1 (34)"
+draw,b,13,Market captain,82.3,7.67,0,0,19,90,13.5,67.3,Gun nest L2 (52)
+draw,b,14,Hand baskets,66.6,14.35,0,0,19,44,16.8,74.9,Gun nest L3 (100)
+draw,b,15,Fire escape,77.0,9.98,0,0,19,85,11.4,66.7,Pitch pot L2 (62)
+draw,b,16,Freight stamps,76.5,10.18,0,0,19,53,11.4,66.0,Pitch pot L3 (119)
+draw,b,17,Locked ward,76.5,10.18,0,0,19,123,9.0,66.6,
+draw,b,18,Empty ambulance,71.4,12.4,0,0,19,83,12.8,70.3,Pitch pot Issue (95)
+draw,b,19,Broken seal,81.3,8.1,0,0,19,43,7.4,71.3,"Pitch pot Issue (95), Pitch pot II (21)"
+draw,b,20,Clinic relief,95.8,1.83,0,0,19,108,10.5,72.5,"Pitch pot III (28), Pitch pot L1 (35)"
+draw,b,21,Crossfire,76.2,10.22,0,0,19,134,9.2,71.2,Pitch pot L2 (62)
+draw,b,22,Clean linen,68.8,13.41,0,0,19,76,12.0,76.2,Pitch pot L3 (119)
+draw,b,23,Both shutters,93.7,2.72,0,0,19,175,5.4,72.8,
+draw,b,24,Civil defence,95.7,1.85,0,0,19,61,6.5,79.2,"Bottle rack Issue (175), Bottle rack II (38)"
+draw,b,25,Ward breaker,100.0,0.0,1,6,13,68,7.2,76.1,"Bottle rack III (50), Bottle rack L1 (62)"
+registry,good,1,Pegs in the lake,62.2,21.73,0,0,20,58,24.8,61.6,"Stovepipe Issue (130), Gun nest Issue (96), Ratchet II (16)"
+registry,good,2,Southern limits,60.3,22.83,0,0,20,69,22.9,57.9,"Ratchet III (21), Ratchet L1 (28)"
+registry,good,3,Drift warning,64.3,20.55,0,0,20,49,23.7,59.1,"Stovepipe II (29), Stovepipe III (38)"
+registry,good,4,Black stakes,67.8,18.51,0,0,20,51,19.0,63.9,"Stovepipe R1 (48), Gun nest II (20), Gun nest III (27)"
+registry,good,5,Gust front,60.6,22.85,0,0,20,37,27.1,64.5,"Gun nest L1 (34), Ratchet L2 (46)"
+registry,good,6,Fence riders,62.5,21.56,0,0,20,104,20.3,63.0,
+registry,good,7,Dune face,64.7,22.14,0,0,20,43,15.6,61.1,"Ratchet L3 (89), Stovepipe R2 (73)"
+registry,good,8,Two blue flags,100.0,0.0,1,1,19,112,31.3,69.5,
+registry,good,9,Clay lenses,67.3,19.57,0,0,19,25,11.7,66.7,"Stovepipe R3 (140), Gun nest L2 (52)"
+registry,good,10,Off the clock,23.5,44.02,0,0,19,77,22.0,60.6,
+registry,good,11,Lost pegs,68.6,19.73,0,0,19,48,11.9,67.5,Gun nest L3 (100)
+registry,good,12,White sky,66.5,21.02,0,0,19,50,18.6,67.5,Ratchet Issue (70)
+registry,good,13,The survey chief,78.1,12.6,0,0,19,141,18.7,66.6,
+registry,good,14,Lost convoy,58.2,24.07,0,0,19,27,19.0,63.9,"Long sight Issue (115), Long sight II (22), Long sight III (29)"
+registry,good,15,Turn the load,68.2,20.0,0,0,19,49,7.1,65.4,"Long sight L1 (36), Ratchet II (16), Ratchet III (21), Ratchet R1 (28)"
+registry,good,16,Blowing east,71.9,16.17,0,0,19,57,15.9,67.9,Long sight L2 (68)
+registry,good,17,Rods and chains,65.3,20.75,0,0,19,17,9.4,66.0,Long sight L3 (132)
+registry,good,18,The lee side,71.1,16.63,0,0,19,49,13.3,66.2,Ratchet R2 (46)
+registry,good,19,Sounding party,71.1,16.63,0,0,19,122,10.3,64.0,
+registry,good,20,Scour marks,100.0,0.0,1,3,16,145,6.5,71.2,Ratchet R3 (89)
+registry,good,21,Dead calm,71.4,16.47,0,0,16,24,12.1,68.3,"Long sight Issue (115), Long sight II (22), Long sight III (29), Long sight L1 (36)"
+registry,good,22,Deep sounding,74.8,15.85,0,0,16,86,7.1,70.8,Long sight L2 (68)
+registry,good,23,Empty drums,71.2,16.56,0,0,16,148,15.9,70.1,
+registry,good,24,Bore guards,71.7,16.31,0,0,16,116,6.8,68.8,Long sight L3 (132)
+registry,good,25,Last reading,80.3,12.34,0,0,16,69,9.0,70.7,"Stovepipe Issue (130), Stovepipe II (29), Stovepipe III (38)"
+registry,weak,1,Pegs in the lake,62.2,21.73,0,0,20,58,24.8,61.6,"Stovepipe Issue (130), Gun nest Issue (96), Ratchet II (16)"
+registry,weak,2,Southern limits,60.3,22.83,0,0,20,69,23.0,57.9,"Ratchet III (21), Ratchet L1 (28)"
+registry,weak,3,Drift warning,64.3,20.55,0,0,20,49,23.7,59.1,"Stovepipe II (29), Stovepipe III (38)"
+registry,weak,4,Black stakes,100.0,0.0,1,1,19,79,17.0,64.3,Stovepipe R1 (48)
+registry,weak,5,Gust front,62.5,21.57,0,0,19,98,24.8,64.9,"Gun nest II (20), Gun nest III (27)"
+registry,weak,6,Fence riders,62.4,21.62,0,0,19,131,16.5,62.5,Gun nest L1 (34)
+registry,weak,7,Dune face,100.0,0.0,2,6,13,148,11.2,62.2,Ratchet L2 (46)
+registry,weak,8,Two blue flags,100.0,0.0,1,1,12,152,30.4,69.5,Ratchet L3 (89)
+registry,weak,9,Clay lenses,100.0,0.0,2,6,6,150,11.7,66.8,Ratchet Issue (70)
+registry,weak,10,Off the clock,23.5,44.02,0,0,6,202,22.0,60.6,
+registry,weak,11,Lost pegs,100.0,0.0,2,6,0,235,8.9,57.2,
+registry,a,1,Pegs in the lake,71.7,16.29,0,0,20,63,23.1,63.3,"Stovepipe Issue (130), Ratchet Issue (70), Ratchet II (16), Ratchet III (21)"
+registry,a,2,Southern limits,63.1,21.23,0,0,20,79,23.0,57.9,"Ratchet L1 (28), Ratchet II (16)"
+registry,a,3,Drift warning,63.7,20.87,0,0,20,48,23.8,59.1,"Ratchet III (21), Ratchet L1 (28), Stovepipe II (29)"
+registry,a,4,Black stakes,70.2,17.17,0,0,20,59,17.7,64.3,"Stovepipe III (38), Stovepipe R1 (48)"
+registry,a,5,Gust front,71.7,17.77,0,0,20,79,30.3,65.1,Ratchet L2 (46)
+registry,a,6,Fence riders,65.9,19.64,0,0,20,69,18.5,57.5,Ratchet L3 (89)
+registry,a,7,Dune face,71.2,18.08,0,0,20,97,14.9,61.1,Stovepipe R2 (73)
+registry,a,8,Two blue flags,67.0,19.01,0,0,20,27,24.4,63.9,Stovepipe R3 (140)
+registry,a,9,Clay lenses,72.5,17.25,0,0,20,86,11.4,67.5,Ratchet L2 (46)
+registry,a,10,Off the clock,23.5,44.02,0,0,20,49,22.0,60.6,Ratchet L3 (89)
+registry,a,11,Lost pegs,68.1,20.05,0,0,20,120,15.1,70.0,
+registry,a,12,White sky,64.0,20.7,0,0,20,62,16.0,68.2,Stovepipe Issue (130)
+registry,a,13,The survey chief,100.0,0.0,1,4,16,35,15.5,67.1,"Gun nest Issue (96), Gun nest II (20)"
+registry,a,14,Lost convoy,63.1,22.05,0,0,16,26,18.4,64.0,"Gun nest III (27), Gun nest L1 (34)"
+registry,a,15,Turn the load,69.1,18.53,0,0,16,34,6.6,65.9,"Stovepipe II (29), Stovepipe III (38), Stovepipe L1 (48)"
+registry,a,16,Blowing east,79.2,11.96,0,0,16,58,14.1,68.1,Gun nest L2 (52)
+registry,a,17,Rods and chains,68.7,18.02,0,0,16,50,8.5,66.8,Gun nest L3 (100)
+registry,a,18,The lee side,70.5,17.01,0,0,16,55,12.4,66.0,Stovepipe L2 (73)
+registry,a,19,Sounding party,70.9,16.74,0,0,16,128,8.6,64.6,
+registry,a,20,Scour marks,75.1,14.31,0,0,16,101,4.5,72.7,Stovepipe L3 (140)
+registry,a,21,Dead calm,73.0,15.55,0,0,16,27,9.4,68.2,"Tow hook Issue (100), Tow hook II (24), Tow hook III (31)"
+registry,a,22,Deep sounding,71.0,16.68,0,0,16,62,6.6,72.5,"Tow hook L1 (40), Tow hook L2 (55)"
+registry,a,23,Empty drums,72.7,15.7,0,0,16,124,14.2,70.1,
+registry,a,24,Bore guards,74.3,14.79,0,0,16,32,4.2,69.0,"Tow hook L3 (106), Ratchet Issue (70), Ratchet II (16)"
+registry,a,25,Last reading,100.0,0.0,1,6,10,39,5.1,73.1,"Ratchet III (21), Ratchet L1 (28), Ratchet L2 (46)"
+registry,b,1,Pegs in the lake,66.0,19.58,0,0,20,46,20.2,59.9,"Pitch pot Issue (95), Ratchet Issue (70), Stovepipe II (29)"
+registry,b,2,Southern limits,59.3,23.43,0,0,20,80,23.4,62.3,Stovepipe III (38)
+registry,b,3,Drift warning,28.0,41.44,0,0,20,42,22.4,59.4,"Stovepipe L1 (48), Ratchet II (16), Ratchet III (21)"
+registry,b,4,Black stakes,27.8,41.57,0,0,20,62,16.7,57.7,"Ratchet L1 (28), Pitch pot II (21), Pitch pot III (28)"
+registry,b,5,Gust front,63.2,23.1,0,0,20,20,23.5,62.8,"Pitch pot R1 (35), Stovepipe L2 (73)"
+registry,b,6,Fence riders,65.8,19.7,0,0,20,87,11.9,58.1,
+registry,b,7,Dune face,64.5,20.46,0,0,20,48,14.9,58.9,Stovepipe L3 (140)
+registry,b,8,Two blue flags,65.3,21.81,0,0,20,56,31.9,64.4,Pitch pot R2 (62)
+registry,b,9,Clay lenses,58.3,24.02,0,0,20,42,15.8,66.0,Pitch pot R3 (119)
+registry,b,10,Off the clock,62.6,23.46,0,0,20,48,23.7,60.9,Ratchet L2 (46)
+registry,b,11,Lost pegs,63.9,21.65,0,0,20,30,19.2,68.5,Ratchet L3 (89)
+registry,b,12,White sky,62.1,23.82,0,0,20,114,20.8,61.7,
+registry,b,13,The survey chief,61.5,24.18,0,0,20,75,20.7,67.2,Stovepipe Issue (130)
+registry,b,14,Lost convoy,62.7,21.46,0,0,20,31,16.7,59.2,Gun nest Issue (96)
+registry,b,15,Turn the load,67.0,20.7,0,0,20,44,12.7,61.9,"Gun nest II (20), Gun nest III (27), Gun nest L1 (34), Stovepipe II (29)"
+registry,b,16,Blowing east,63.7,22.82,0,0,20,34,23.8,62.2,"Stovepipe III (38), Stovepipe L1 (48)"
+registry,b,17,Rods and chains,64.2,20.58,0,0,20,74,11.7,60.0,Gun nest L2 (52)
+registry,b,18,The lee side,63.6,22.89,0,0,20,52,23.2,65.1,Gun nest L3 (100)
+registry,b,19,Sounding party,58.9,23.65,0,0,20,52,13.9,58.4,Stovepipe L2 (73)
+registry,b,20,Scour marks,69.1,17.78,0,0,20,165,13.9,64.6,
+registry,b,21,Dead calm,65.3,20.48,0,0,20,26,19.5,65.1,"Stovepipe L3 (140), Night watch Issue (80)"
+registry,b,22,Deep sounding,70.2,17.15,0,0,20,86,4.8,66.7,"Night watch II (18), Night watch III (23), Night watch L1 (29)"
+registry,b,23,Empty drums,63.3,23.03,0,0,20,100,20.9,63.9,Night watch L2 (48)
+registry,b,24,Bore guards,69.9,17.32,0,0,20,106,1.8,64.4,Night watch L3 (94)
+registry,b,25,Last reading,100.0,0.0,1,6,14,42,7.1,67.7,"Cloudburst Issue (90), Cloudburst II (19), Cloudburst III (25), Cloudburst L1 (32)"
+ferry,good,1,Chain tight,69.4,10.28,0,0,20,85,15.0,62.2,"Gun nest Issue (96), Night watch Issue (80), Ratchet II (16), Ratchet III (21), Ratchet R1 (28), Gun nest II (20), Gun nest III (27), Gun nest R1 (34)"
+ferry,good,2,Walking deck,65.8,11.51,0,0,20,102,16.6,63.2,Gun nest R2 (52)
+ferry,good,3,Loose bridle,71.5,9.59,0,0,20,55,11.9,60.9,Gun nest R3 (100)
+ferry,good,4,Half tide,70.2,10.02,0,0,20,56,18.6,59.4,Ratchet R2 (46)
+ferry,good,5,Bottle return,65.1,11.74,0,0,20,100,14.4,61.3,
+ferry,good,6,Red hose,62.9,12.48,0,0,20,120,11.9,65.3,Ratchet R3 (89)
+ferry,good,7,Salvage rights,71.2,10.9,0,0,20,98,15.8,64.0,Quay runner Issue (123)
+ferry,good,8,Tern island,57.4,14.51,0,0,20,35,12.6,66.2,Long sight Issue (115)
+ferry,good,9,Lifeboat drill,68.9,10.47,0,0,20,44,7.1,61.4,"Long sight II (22), Long sight III (29)"
+ferry,good,10,Tow in fog,67.5,10.95,0,0,20,113,5.8,62.1,Long sight L1 (36)
+ferry,good,11,Empty cradle,58.6,13.93,0,0,20,55,17.6,64.7,Long sight Issue (115)
+ferry,good,12,Scupper run,74.0,9.85,0,0,20,19,10.2,61.2,"Mooring post Issue (87), Quay runner II (23), Quay runner III (30)"
+ferry,good,13,Harbour master,71.7,9.73,0,0,20,57,5.3,62.0,Quay runner L1 (39)
+ferry,good,14,Watch change,58.4,13.98,0,0,20,60,11.6,65.3,Quay runner L2 (54)
+ferry,good,15,Red pennant,75.1,8.36,0,0,20,65,4.8,61.4,Quay runner L3 (103)
+ferry,good,16,Dock strike,78.4,7.25,0,0,20,96,5.1,58.5,Long sight L2 (68)
+ferry,good,17,Two alongside,100.0,0.0,1,1,19,24,3.1,62.5,Long sight L3 (132)
+ferry,good,18,Chain oil,66.1,11.41,0,0,19,98,10.9,62.8,
+ferry,good,19,Yellow float,74.4,8.6,0,0,19,18,3.7,65.9,"Long sight Issue (115), Long sight II (22), Long sight III (29), Long sight L1 (36)"
+ferry,good,20,Locked winch,86.4,5.15,0,0,19,55,3.6,68.9,Long sight L2 (68)
+ferry,good,21,Night deposit,73.2,9.02,0,0,19,22,3.7,64.4,Long sight L3 (132)
+ferry,good,22,Last tender,70.6,9.88,0,0,19,26,5.4,59.8,"Long sight II (22), Long sight III (29)"
+ferry,good,23,Twin hoses,77.6,8.47,0,0,19,18,3.3,64.9,"Long sight R1 (36), Long sight R2 (68)"
+ferry,good,24,Board inspection,81.0,7.18,0,0,19,111,2.3,65.5,
+ferry,good,25,Pay out,72.5,9.24,0,0,19,48,4.4,61.9,Long sight R3 (132)
+ferry,good,26,Ballast king,100.0,0.0,1,3,16,42,3.5,71.2,"Ratchet Issue (70), Ratchet II (16), Ratchet III (21)"
+ferry,weak,1,Chain tight,100.0,0.0,1,1,19,271,44.6,66.1,"Ratchet Issue (70), Ratchet II (16), Ratchet III (21), Ratchet L1 (28)"
+ferry,weak,2,Walking deck,69.9,10.13,0,0,19,145,44.1,63.1,"Stovepipe Issue (130), Ratchet II (16), Ratchet III (21), Ratchet L1 (28)"
+ferry,weak,3,Loose bridle,69.6,11.52,0,0,19,54,36.8,61.9,"Long sight Issue (115), Stovepipe II (29)"
+ferry,weak,4,Half tide,75.3,9.35,0,0,19,63,29.4,60.7,Stovepipe III (38)
+ferry,weak,5,Bottle return,63.7,13.69,0,0,19,59,30.1,59.7,Stovepipe L1 (48)
+ferry,weak,6,Red hose,73.9,9.86,0,0,19,114,26.2,66.2,"Long sight II (22), Long sight III (29)"
+ferry,weak,7,Salvage rights,90.1,3.76,0,0,19,176,29.1,65.4,Long sight L1 (36)
+ferry,weak,8,Tern island,65.4,11.96,0,0,19,228,41.2,64.7,
+ferry,weak,9,Lifeboat drill,100.0,0.0,1,3,16,284,16.9,62.3,
+ferry,weak,10,Tow in fog,100.0,0.0,1,3,13,367,14.2,63.6,
+ferry,weak,11,Empty cradle,68.6,11.87,0,0,13,424,32.8,65.3,
+ferry,weak,12,Scupper run,100.0,0.0,2,6,7,490,17.5,65.8,
+ferry,weak,13,Harbour master,100.0,0.0,2,6,1,560,14.7,67.1,
+ferry,weak,14,Watch change,75.4,9.31,0,0,1,617,19.4,69.0,
+ferry,weak,15,Red pennant,100.0,0.0,1,1,0,627,3.7,21.5,
+ferry,a,1,Chain tight,69.4,10.28,0,0,20,85,15.0,62.2,"Ratchet Issue (70), Night watch Issue (80), Ratchet II (16), Ratchet III (21), Ratchet R1 (28), Gun nest II (20), Gun nest III (27), Gun nest R1 (34)"
+ferry,a,2,Walking deck,65.8,11.51,0,0,20,102,16.6,63.2,Gun nest R2 (52)
+ferry,a,3,Loose bridle,71.5,9.59,0,0,20,55,11.9,60.9,Gun nest R3 (100)
+ferry,a,4,Half tide,70.2,10.02,0,0,20,56,18.6,59.4,Ratchet R2 (46)
+ferry,a,5,Bottle return,65.1,11.74,0,0,20,100,14.4,61.3,
+ferry,a,6,Red hose,62.9,12.48,0,0,20,120,11.9,65.3,Ratchet R3 (89)
+ferry,a,7,Salvage rights,71.2,10.9,0,0,20,98,15.8,64.0,Quay runner Issue (123)
+ferry,a,8,Tern island,57.6,14.51,0,0,20,150,12.8,66.2,
+ferry,a,9,Lifeboat drill,68.9,10.47,0,0,20,51,6.7,61.2,"Stovepipe Issue (130), Stovepipe II (29)"
+ferry,a,10,Tow in fog,67.5,10.95,0,0,20,82,5.2,62.1,"Stovepipe III (38), Stovepipe L1 (48)"
+ferry,a,11,Empty cradle,58.6,13.93,0,0,20,139,15.1,64.7,
+ferry,a,12,Scupper run,67.5,10.92,0,0,20,125,9.5,62.0,Stovepipe Issue (130)
+ferry,a,13,Harbour master,100.0,0.0,1,4,16,61,5.7,63.3,"Mooring post Issue (87), Quay runner II (23), Quay runner III (30)"
+ferry,a,14,Watch change,58.4,13.98,0,0,16,25,12.2,65.3,"Quay runner L1 (39), Quay runner L2 (54)"
+ferry,a,15,Red pennant,71.5,9.58,0,0,16,115,5.5,61.4,
+ferry,a,16,Dock strike,74.5,9.53,0,0,16,111,5.0,60.5,Quay runner L3 (103)
+ferry,a,17,Two alongside,100.0,0.0,1,3,13,95,1.8,63.1,Stovepipe L2 (73)
+ferry,a,18,Chain oil,63.7,12.22,0,0,13,41,7.0,64.0,Stovepipe L3 (140)
+ferry,a,19,Yellow float,100.0,0.0,1,3,10,147,5.7,66.6,
+ferry,a,20,Locked winch,77.5,7.58,0,0,10,49,3.7,69.6,"Stovepipe Issue (130), Stovepipe II (29), Stovepipe III (38)"
+ferry,a,21,Night deposit,75.9,8.12,0,0,10,39,3.2,64.1,"Stovepipe L1 (48), Stovepipe L2 (73)"
+ferry,a,22,Last tender,73.2,9.0,0,0,10,94,3.7,61.1,
+ferry,a,23,Twin hoses,84.3,5.29,0,0,10,50,2.4,66.8,Stovepipe L3 (140)
+ferry,a,24,Board inspection,88.1,4.49,0,0,10,64,2.4,67.5,"Stovepipe II (29), Stovepipe III (38)"
+ferry,a,25,Pay out,73.2,9.03,0,0,10,85,1.5,63.8,Stovepipe R1 (48)
+ferry,a,26,Ballast king,100.0,0.0,1,2,8,108,1.7,73.8,Stovepipe R2 (73)
+ferry,b,1,Chain tight,69.4,10.28,0,0,20,127,17.0,62.6,"Ratchet Issue (70), Ratchet II (16), Ratchet III (21), Night watch Issue (80), Ratchet R1 (28), Ratchet II (16), Ratchet III (21), Ratchet L1 (28)"
+ferry,b,2,Walking deck,65.8,11.51,0,0,20,196,14.1,63.2,
+ferry,b,3,Loose bridle,69.6,11.52,0,0,20,28,14.9,61.9,"Bottle rack Issue (175), Ratchet R2 (46)"
+ferry,b,4,Half tide,71.3,10.86,0,0,20,75,12.4,60.7,
+ferry,b,5,Bottle return,63.7,12.46,0,0,20,30,12.3,61.2,Ratchet R3 (89)
+ferry,b,6,Red hose,70.2,11.28,0,0,20,87,9.3,65.8,Ratchet L2 (46)
+ferry,b,7,Salvage rights,80.5,7.39,0,0,20,61,14.2,64.5,"Ratchet L3 (89), Bottle rack II (38)"
+ferry,b,8,Tern island,59.3,14.51,0,0,20,63,11.5,66.2,Bottle rack III (50)
+ferry,b,9,Lifeboat drill,79.7,7.69,0,0,20,61,6.1,62.4,Bottle rack L1 (62)
+ferry,b,10,Tow in fog,76.8,8.79,0,0,20,88,6.2,62.8,Bottle rack L2 (84)
+ferry,b,11,Empty cradle,60.9,13.93,0,0,20,145,13.6,64.7,
+ferry,b,12,Scupper run,89.1,4.12,0,0,20,88,8.5,64.5,Bottle rack L3 (161)
+ferry,b,13,Harbour master,100.0,0.0,1,4,16,26,7.5,64.0,"Mooring post Issue (87), Mooring post II (15), Mooring post III (19), Mooring post R1 (24)"
+ferry,b,14,Watch change,67.8,12.19,0,0,16,92,11.7,67.8,Mooring post R2 (40)
+ferry,b,15,Red pennant,100.0,0.0,1,1,15,55,2.4,63.9,"Mooring post R3 (77), Stovepipe Issue (130)"
+ferry,b,16,Dock strike,76.5,8.88,0,0,15,89,5.9,62.3,"Stovepipe II (29), Stovepipe III (38), Stovepipe L1 (48)"
+ferry,b,17,Two alongside,80.8,7.26,0,0,15,40,4.4,65.0,"Tow hook Issue (100), Stovepipe L2 (73)"
+ferry,b,18,Chain oil,82.4,6.67,0,0,15,164,5.3,68.1,
+ferry,b,19,Yellow float,100.0,0.0,1,1,14,73,4.8,66.2,"Stovepipe L3 (140), Tow hook II (24), Tow hook III (31), Tow hook L1 (40), Tow hook L2 (55)"
+ferry,b,20,Locked winch,89.8,3.87,0,0,14,50,5.4,79.3,"Tow hook L3 (106), Night watch II (18), Night watch III (23), Night watch L1 (29), Night watch L2 (48)"
+ferry,b,21,Night deposit,90.0,3.78,0,0,14,141,2.2,77.2,Night watch L3 (94)
+ferry,b,22,Last tender,66.1,11.74,0,0,14,48,11.0,68.7,"Stovepipe Issue (130), Stovepipe II (29), Stovepipe III (38)"
+ferry,b,23,Twin hoses,81.5,7.0,0,0,14,100,1.7,77.3,"Stovepipe L1 (48), Stovepipe L2 (73)"
+ferry,b,24,Board inspection,100.0,0.0,1,2,12,114,3.4,78.3,Stovepipe L3 (140)
+ferry,b,25,Pay out,67.9,11.48,0,0,12,26,4.5,64.4,"Bottle rack Issue (175), Bottle rack II (38)"
+ferry,b,26,Ballast king,100.0,0.0,2,3,9,35,1.4,83.6,"Bottle rack III (50), Bottle rack R1 (62), Bottle rack R2 (84)"
+beds,good,1,Two waters,76.0,12.33,0,0,20,72,19.1,60.6,"Gun nest Issue (96), Stovepipe Issue (130), Night watch Issue (80), Ratchet II (16)"
+beds,good,2,First wash,75.3,12.43,0,0,20,90,22.8,60.7,"Ratchet III (21), Ratchet L1 (28), Gun nest II (20)"
+beds,good,3,Return load,75.9,12.38,0,0,20,78,26.1,58.5,"Gun nest III (27), Gun nest L1 (34), Gun nest L2 (52)"
+beds,good,4,Needle valves,100.0,0.0,1,2,18,59,22.2,59.7,Gun nest L3 (100)
+beds,good,5,Dry socks,38.4,30.96,0,0,18,61,27.5,47.0,Ratchet L2 (46)
+beds,good,6,Clear stream,75.9,12.1,0,0,18,61,22.1,64.2,Ratchet L3 (89)
+beds,good,7,Top skim,74.1,13.04,0,0,18,75,30.6,64.8,Ratchet Issue (70)
+beds,good,8,Stepping stones,74.1,13.0,0,0,18,45,27.2,67.2,Blade crew Issue (116)
+beds,good,9,Waste pond,64.6,18.18,0,0,18,80,23.9,61.4,"Stovepipe II (29), Stovepipe III (38)"
+beds,good,10,Rush basket,63.4,18.39,0,0,18,34,33.0,66.1,"Stovepipe L1 (48), Blade crew II (23), Blade crew III (31)"
+beds,good,11,Pitch seal,75.1,12.76,0,0,18,121,17.6,67.4,Blade crew L1 (39)
+beds,good,12,Split samples,74.4,13.15,0,0,18,172,16.2,63.2,Stovepipe L2 (73)
+beds,good,13,Recovery foreman,78.2,11.19,0,0,18,112,16.7,68.1,"Stovepipe L3 (140), Ratchet II (16), Ratchet III (21), Ratchet L1 (28)"
+beds,good,14,Resting bed,40.5,29.9,0,0,18,48,24.8,46.8,"Gun nest Issue (96), Gun nest II (20)"
+beds,good,15,Second draw,66.0,17.44,0,0,18,89,13.4,66.5,"Gun nest III (27), Gun nest R1 (34)"
+beds,good,16,Green water,72.8,13.96,0,0,18,67,10.2,64.0,"Gun nest R2 (52), Gun nest R3 (100)"
+beds,good,17,Slack rope,100.0,0.0,1,1,17,36,10.3,68.0,"Night watch Issue (80), Night watch II (18), Night watch III (23), Night watch L1 (29)"
+beds,good,18,Fresh screens,42.8,28.78,0,0,17,88,26.5,48.3,
+beds,good,19,Fast drain,83.4,8.52,0,0,17,153,7.9,76.4,Tow hook Issue (100)
+beds,good,20,Open penstock,76.4,12.09,0,0,17,69,4.6,69.9,"Stovepipe Issue (130), Stovepipe II (29), Stovepipe III (38), Stovepipe R1 (48)"
+beds,good,21,Head loss,71.6,14.59,0,0,17,143,6.2,71.9,Blade crew L2 (62)
+beds,good,22,Filter cloth,100.0,0.0,2,2,15,29,10.0,64.6,"Blade crew L3 (120), Ratchet L2 (46)"
+beds,good,23,Soot filter,79.8,10.36,0,0,15,94,6.6,71.1,Ratchet L3 (89)
+beds,good,24,Drain keeper,74.0,13.37,0,0,15,111,4.2,77.3,"Night watch L2 (48), Night watch L3 (94)"
+beds,good,25,Short rinse,64.4,18.27,0,0,15,120,6.8,64.1,Stovepipe R2 (73)
+beds,good,26,Clean side,100.0,0.0,1,1,14,66,3.9,79.2,"Stovepipe R3 (140), Tow hook II (24), Tow hook III (31), Tow hook L1 (40)"
+beds,weak,1,Two waters,76.7,11.71,0,0,20,59,35.0,65.2,"Ratchet Issue (70), Stovepipe Issue (130), Ratchet Issue (70), Ratchet II (16), Ratchet III (21), Ratchet L1 (28)"
+beds,weak,2,First wash,75.3,12.43,0,0,20,91,29.6,61.2,"Ratchet II (16), Ratchet III (21)"
+beds,weak,3,Return load,75.8,12.17,0,0,20,173,24.7,59.1,Ratchet R1 (28)
+beds,weak,4,Needle valves,83.4,8.35,0,0,20,221,32.9,67.8,
+beds,weak,5,Dry socks,45.0,27.67,0,0,20,269,38.8,47.5,
+beds,weak,6,Clear stream,100.0,0.0,1,1,19,357,22.9,68.3,
+beds,weak,7,Top skim,87.9,6.23,0,0,19,447,20.2,69.0,
+beds,weak,8,Stepping stones,100.0,0.0,1,2,17,544,17.2,72.5,
+beds,weak,9,Waste pond,100.0,0.0,1,2,15,633,12.4,66.4,
+beds,weak,10,Rush basket,100.0,0.0,3,5,10,686,14.2,70.3,
+beds,weak,11,Pitch seal,100.0,0.0,3,6,4,746,12.5,71.3,
+beds,weak,12,Split samples,100.0,0.0,2,4,0,760,5.8,35.8,
+beds,a,1,Two waters,76.0,12.33,0,0,20,72,19.1,60.6,"Ratchet Issue (70), Stovepipe Issue (130), Night watch Issue (80), Ratchet II (16)"
+beds,a,2,First wash,75.3,12.43,0,0,20,90,22.8,60.7,"Ratchet III (21), Ratchet L1 (28), Gun nest II (20)"
+beds,a,3,Return load,75.9,12.38,0,0,20,78,25.9,58.5,"Gun nest III (27), Gun nest R1 (34), Gun nest R2 (52)"
+beds,a,4,Needle valves,100.0,0.0,1,2,18,59,22.0,59.7,Gun nest R3 (100)
+beds,a,5,Dry socks,38.4,30.96,0,0,18,61,27.5,47.0,Ratchet L2 (46)
+beds,a,6,Clear stream,74.1,13.0,0,0,18,61,21.8,64.2,Ratchet L3 (89)
+beds,a,7,Top skim,74.1,13.04,0,0,18,49,29.6,64.3,Gun nest Issue (96)
+beds,a,8,Stepping stones,74.1,13.0,0,0,18,40,27.6,66.8,Pitch pot Issue (95)
+beds,a,9,Waste pond,74.1,13.04,0,0,18,75,24.0,61.3,"Stovepipe II (29), Stovepipe III (38)"
+beds,a,10,Rush basket,45.0,27.65,0,0,18,83,33.1,65.4,Stovepipe L1 (48)
+beds,a,11,Pitch seal,74.3,13.19,0,0,18,130,18.1,66.5,Stovepipe L2 (73)
+beds,a,12,Split samples,74.4,13.15,0,0,18,59,15.5,63.4,"Stovepipe L3 (140), Pitch pot II (21), Pitch pot III (28)"
+beds,a,13,Recovery foreman,78.2,11.19,0,0,18,82,13.9,70.2,"Pitch pot L1 (35), Gun nest II (20), Gun nest III (27), Gun nest L1 (34)"
+beds,a,14,Resting bed,41.2,29.58,0,0,18,39,24.4,46.8,Pitch pot Issue (95)
+beds,a,15,Second draw,73.6,13.57,0,0,18,53,11.1,65.3,"Pitch pot II (21), Pitch pot III (28), Pitch pot R1 (35)"
+beds,a,16,Green water,73.9,13.38,0,0,18,145,10.5,64.4,Pitch pot R2 (62)
+beds,a,17,Slack rope,100.0,0.0,1,1,17,46,11.3,68.4,"Pitch pot R3 (119), Gun nest Issue (96)"
+beds,a,18,Fresh screens,42.5,28.93,0,0,17,51,26.1,48.4,"Gun nest II (20), Gun nest III (27)"
+beds,a,19,Fast drain,78.2,11.18,0,0,17,176,9.5,71.3,Gun nest L1 (34)
+beds,a,20,Open penstock,72.7,14.01,0,0,17,35,7.2,67.9,"Bottle rack Issue (175), Night watch Issue (80), Night watch II (18), Night watch III (23)"
+beds,a,21,Head loss,78.0,11.28,0,0,17,101,8.2,71.8,"Night watch R1 (29), Gun nest L2 (52)"
+beds,a,22,Filter cloth,100.0,0.0,2,2,15,53,8.5,65.0,Gun nest L3 (100)
+beds,a,23,Soot filter,72.7,14.02,0,0,15,129,6.9,69.2,Pitch pot L2 (62)
+beds,a,24,Drain keeper,68.1,16.38,0,0,15,101,3.0,75.3,"Pitch pot L3 (119), Gun nest L2 (52)"
+beds,a,25,Short rinse,51.5,24.4,0,0,15,33,10.5,64.1,"Gun nest L3 (100), Bottle rack II (38)"
+beds,a,26,Clean side,84.3,8.03,0,0,15,99,5.6,77.7,"Bottle rack III (50), Bottle rack L1 (62)"
+beds,b,1,Two waters,66.3,17.28,0,0,20,66,21.9,60.6,"Ratchet Issue (70), Gun nest Issue (96), Night watch Issue (80), Ratchet II (16), Ratchet III (21)"
+beds,b,2,First wash,65.9,17.16,0,0,20,105,23.2,60.7,"Ratchet L1 (28), Gun nest II (20)"
+beds,b,3,Return load,45.8,27.23,0,0,20,99,28.2,58.5,"Gun nest III (27), Gun nest R1 (34), Ratchet L2 (46)"
+beds,b,4,Needle valves,45.0,27.66,0,0,20,40,26.7,59.7,"Ratchet L3 (89), Gun nest R2 (52)"
+beds,b,5,Dry socks,38.7,30.8,0,0,20,88,29.9,47.0,
+beds,b,6,Clear stream,71.6,14.27,0,0,20,77,23.7,64.2,Gun nest R3 (100)
+beds,b,7,Top skim,71.5,14.31,0,0,20,46,29.7,64.3,Long sight Issue (115)
+beds,b,8,Stepping stones,71.6,14.27,0,0,20,37,27.8,66.8,Pitch pot Issue (95)
+beds,b,9,Waste pond,64.4,17.88,0,0,20,48,23.6,61.3,"Long sight II (22), Long sight III (29), Long sight L1 (36)"
+beds,b,10,Rush basket,45.0,27.65,0,0,20,55,33.1,65.4,"Pitch pot II (21), Pitch pot III (28)"
+beds,b,11,Pitch seal,62.1,19.03,0,0,20,68,20.1,66.5,"Pitch pot L1 (35), Long sight L2 (68)"
+beds,b,12,Split samples,63.5,18.74,0,0,20,50,15.6,63.4,Long sight L3 (132)
+beds,b,13,Recovery foreman,62.9,18.65,0,0,20,102,15.0,68.4,"Long sight II (22), Long sight III (29), Long sight L1 (36)"
+beds,b,14,Resting bed,41.2,29.58,0,0,20,38,24.4,46.8,"Gun nest Issue (96), Gun nest II (20)"
+beds,b,15,Second draw,60.3,19.97,0,0,20,75,12.6,66.2,"Gun nest III (27), Gun nest R1 (34)"
+beds,b,16,Green water,67.8,16.52,0,0,20,59,10.2,64.0,"Gun nest R2 (52), Gun nest R3 (100)"
+beds,b,17,Slack rope,100.0,0.0,1,1,19,57,12.3,68.0,"Night watch Issue (80), Night watch II (18), Night watch III (23)"
+beds,b,18,Fresh screens,42.5,28.93,0,0,19,80,26.1,48.4,Night watch L1 (29)
+beds,b,19,Fast drain,67.4,16.71,0,0,19,64,11.0,73.4,"Pitch pot Issue (95), Ratchet Issue (70), Ratchet II (16)"
+beds,b,20,Open penstock,64.7,18.14,0,0,19,120,5.6,69.1,"Ratchet III (21), Ratchet R1 (28), Pitch pot L2 (62)"
+beds,b,21,Head loss,67.5,16.66,0,0,19,76,7.0,71.6,"Pitch pot L3 (119), Long sight L2 (68)"
+beds,b,22,Filter cloth,65.6,17.64,0,0,19,130,12.6,64.6,
+beds,b,23,Soot filter,67.8,16.53,0,0,19,110,7.1,69.8,"Long sight L3 (132), Night watch L2 (48)"
+beds,b,24,Drain keeper,62.6,18.82,0,0,19,141,5.1,75.6,"Night watch L3 (94), Ratchet R2 (46)"
+beds,b,25,Short rinse,56.9,22.13,0,0,19,50,8.5,64.1,"Ratchet R3 (89), Pitch pot II (21), Pitch pot III (28), Pitch pot L1 (35)"
+beds,b,26,Clean side,75.2,12.74,0,0,19,35,4.1,77.7,"Pitch pot L2 (62), Pitch pot L3 (119)"
+gallery,good,1,First snow,68.3,39.89,0,0,20,85,24.2,66.3,"Bore gun Issue (154), Gun nest Issue (96), Ratchet II (16)"
+gallery,good,2,Lay the bank,67.8,40.63,0,0,20,88,23.9,64.0,"Ratchet III (21), Ratchet R1 (28), Gun nest II (20)"
+gallery,good,3,Outside track,67.5,40.93,0,0,20,42,18.2,64.8,"Gun nest III (27), Gun nest L1 (34), Bore gun II (28), Bore gun III (37)"
+gallery,good,4,Second tank,67.4,41.05,0,0,20,121,20.6,65.5,Bore gun L1 (48)
+gallery,good,5,Chain up,68.6,39.52,0,0,20,71,18.2,63.5,"Gritter Issue (79), Ratchet Issue (70)"
+gallery,good,6,Boiler van,66.7,41.99,0,0,20,93,21.1,61.6,Bore gun L2 (63)
+gallery,good,7,Rail guards,67.0,41.53,0,0,20,58,18.9,62.0,Bore gun L3 (123)
+gallery,good,8,In the clear,64.5,44.7,0,0,20,56,21.1,61.0,Gun nest L2 (52)
+gallery,good,9,Western drift,68.4,39.82,0,0,20,30,20.1,63.3,"Gun nest L3 (100), Ratchet II (16)"
+gallery,good,10,Gravel seam,67.4,41.13,0,0,20,137,14.8,65.5,"Ratchet III (21), Ratchet L1 (28)"
+gallery,good,11,Across the ridge,65.9,42.96,0,0,20,23,17.3,63.9,Bottle rack Issue (175)
+gallery,good,12,Drover convoy,66.7,41.97,0,0,20,65,15.1,69.6,"Bottle rack II (38), Bottle rack III (50)"
+gallery,good,13,Snow poles,65.9,42.96,0,0,20,55,20.3,61.3,Bottle rack L1 (62)
+gallery,good,14,Travelling fire,85.5,18.22,0,0,20,48,12.5,64.6,Bottle rack L2 (84)
+gallery,good,15,Cold coals,60.6,49.67,0,0,20,99,34.0,58.3,
+gallery,good,16,Sheet metal,67.1,41.4,0,0,20,119,7.0,63.8,Bottle rack L3 (161)
+gallery,good,17,Downwind cargo,68.6,39.59,0,0,20,80,18.8,70.4,Bore gun Issue (154)
+gallery,good,18,Overhead lines,100.0,0.0,4,4,16,33,14.8,63.4,"Bore gun II (28), Bore gun III (37), Bore gun R1 (48)"
+gallery,good,19,Short loads,62.3,47.54,0,0,16,40,31.2,58.3,Ratchet L2 (46)
+gallery,good,20,Under the lee,68.0,40.31,0,0,16,41,7.9,64.8,"Ratchet L3 (89), Bore gun R2 (63)"
+gallery,good,21,Three whistles,67.0,41.54,0,0,16,125,10.8,65.7,
+gallery,good,22,The last siding,100.0,0.0,3,3,13,25,11.9,63.7,"Bore gun R3 (123), Ratchet R2 (46)"
+gallery,good,23,Quarry platoon,75.1,31.33,0,0,13,91,6.5,70.2,Ratchet R3 (89)
+gallery,good,24,Up the chute,68.0,40.38,0,0,13,54,18.2,69.7,"Gun nest Issue (96), Gun nest II (20), Gun nest III (27)"
+gallery,good,25,Hollow wind,64.6,44.6,0,0,13,44,20.2,62.2,"Gun nest L1 (34), Gun nest L2 (52)"
+gallery,good,26,All eight valves,72.3,34.85,0,0,13,62,7.1,64.9,"Gun nest L3 (100), Gritter II (16), Gritter III (20)"
+gallery,good,27,Cornice,89.1,13.71,0,0,13,40,6.5,70.4,"Gritter R1 (26), Gritter R2 (39), Gritter R3 (75), Road comb Issue (75), Road comb II (16), Road comb III (21)"
+gallery,weak,1,First snow,41.5,73.76,0,0,20,222,19.1,52.0,"Ratchet Issue (70), Ratchet II (16), Ratchet III (21), Ratchet L1 (28)"
+gallery,weak,2,Lay the bank,34.4,82.7,0,0,20,105,16.9,51.2,"Stovepipe Issue (130), Ratchet II (16), Ratchet III (21), Ratchet L1 (28)"
+gallery,weak,3,Outside track,33.9,83.27,0,0,20,98,15.8,51.6,Gun nest Issue (96)
+gallery,weak,4,Second tank,40.4,75.15,0,0,20,98,10.1,48.6,"Stovepipe II (29), Stovepipe III (38)"
+gallery,weak,5,Chain up,42.3,72.73,0,0,20,161,9.6,47.6,Stovepipe L1 (48)
+gallery,weak,6,Boiler van,42.4,72.59,0,0,20,177,10.8,47.7,"Gun nest II (20), Gun nest III (27), Gun nest L1 (34)"
+gallery,weak,7,Rail guards,42.6,72.36,0,0,20,247,9.6,48.2,
+gallery,weak,8,In the clear,35.7,81.05,0,0,20,297,14.3,47.3,
+gallery,weak,9,Western drift,42.5,72.41,0,0,20,396,5.6,51.6,
+gallery,weak,10,Gravel seam,62.2,47.63,0,0,20,480,11.1,62.9,
+gallery,weak,11,Across the ridge,43.3,71.43,0,0,20,541,5.4,53.0,
+gallery,weak,12,Drover convoy,63.9,45.45,0,0,20,629,12.6,68.7,
+gallery,weak,13,Snow poles,64.0,45.37,0,0,20,681,13.1,50.0,
+gallery,weak,14,Travelling fire,66.4,42.37,0,0,20,758,7.8,59.5,
+gallery,weak,15,Cold coals,8.1,115.77,0,0,20,809,21.2,43.0,
+gallery,weak,16,Sheet metal,64.1,45.24,0,0,20,870,6.0,58.5,
+gallery,weak,17,Downwind cargo,65.0,44.12,0,0,20,961,10.7,69.4,
+gallery,weak,18,Overhead lines,100.0,0.0,4,4,16,1039,7.4,60.1,
+gallery,weak,19,Short loads,32.5,85.13,0,0,16,1092,24.8,49.9,
+gallery,weak,20,Under the lee,66.9,41.76,0,0,16,1161,3.9,63.4,
+gallery,weak,21,Three whistles,65.2,43.86,0,0,16,1269,5.3,62.5,
+gallery,weak,22,The last siding,100.0,0.0,3,3,13,1359,7.1,61.2,
+gallery,weak,23,Quarry platoon,100.0,0.0,1,4,9,1444,10.1,71.7,
+gallery,weak,24,Up the chute,100.0,0.0,2,2,7,1554,8.9,69.2,
+gallery,weak,25,Hollow wind,100.0,0.0,1,1,6,1623,5.7,60.5,
+gallery,weak,26,All eight valves,100.0,0.0,1,1,5,1698,3.6,64.6,
+gallery,weak,27,Cornice,100.0,0.0,4,5,0,1755,1.6,75.4,
+gallery,a,1,First snow,82.2,22.46,0,0,20,76,28.2,66.1,"Ratchet Issue (70), Stovepipe Issue (130), Ratchet II (16), Ratchet III (21)"
+gallery,a,2,Lay the bank,80.2,25.0,0,0,20,85,20.9,63.4,"Ratchet R1 (28), Stovepipe II (29)"
+gallery,a,3,Outside track,79.4,25.9,0,0,20,47,17.7,64.1,"Stovepipe III (38), Stovepipe R1 (48), Gun nest II (20)"
+gallery,a,4,Second tank,63.8,45.57,0,0,20,101,23.3,62.2,"Gun nest III (27), Gun nest L1 (34)"
+gallery,a,5,Chain up,78.8,26.71,0,0,20,109,23.5,62.6,Gritter Issue (79)
+gallery,a,6,Boiler van,79.4,26.02,0,0,20,62,15.3,61.9,"Night watch Issue (80), Gun nest L2 (52)"
+gallery,a,7,Rail guards,78.8,26.67,0,0,20,44,16.7,62.0,Gun nest L3 (100)
+gallery,a,8,In the clear,61.3,48.76,0,0,20,21,28.1,61.0,Stovepipe R2 (73)
+gallery,a,9,Western drift,64.2,45.14,0,0,20,111,25.2,63.7,
+gallery,a,10,Gravel seam,75.4,30.99,0,0,20,62,19.8,64.8,"Stovepipe R3 (140), Night watch II (18), Night watch III (23)"
+gallery,a,11,Across the ridge,75.3,31.08,0,0,20,94,18.9,62.4,Night watch L1 (29)
+gallery,a,12,Drover convoy,64.6,44.65,0,0,20,64,22.1,68.2,"Long sight Issue (115), Long sight II (22), Long sight III (29)"
+gallery,a,13,Snow poles,62.9,46.77,0,0,20,80,27.6,61.6,Long sight L1 (36)
+gallery,a,14,Travelling fire,83.3,21.09,0,0,20,89,10.4,62.1,Long sight L2 (68)
+gallery,a,15,Cold coals,60.6,49.67,0,0,20,140,34.0,58.3,
+gallery,a,16,Sheet metal,79.1,26.4,0,0,20,159,6.5,62.2,Long sight L3 (132)
+gallery,a,17,Downwind cargo,71.7,35.68,0,0,20,59,22.2,68.3,"Stovepipe Issue (130), Stovepipe II (29), Stovepipe III (38)"
+gallery,a,18,Overhead lines,100.0,0.0,4,4,16,29,17.5,63.6,"Stovepipe R1 (48), Night watch L2 (48)"
+gallery,a,19,Short loads,60.7,49.53,0,0,16,82,32.0,58.3,
+gallery,a,20,Under the lee,70.0,37.76,0,0,16,56,9.0,64.0,"Night watch L3 (94), Stovepipe R2 (73)"
+gallery,a,21,Three whistles,68.1,40.23,0,0,16,140,13.8,63.1,
+gallery,a,22,The last siding,100.0,0.0,3,3,13,23,14.5,63.3,"Stovepipe R3 (140), Ratchet R2 (46)"
+gallery,a,23,Quarry platoon,84.2,19.97,0,0,13,89,12.3,70.1,Ratchet R3 (89)
+gallery,a,24,Up the chute,66.4,42.41,0,0,13,46,23.3,68.1,"Gun nest Issue (96), Gun nest II (20), Gun nest III (27)"
+gallery,a,25,Hollow wind,67.1,41.53,0,0,13,30,21.5,62.2,"Gun nest L1 (34), Gun nest L2 (52)"
+gallery,a,26,All eight valves,77.7,28.17,0,0,13,62,5.4,63.3,"Gun nest L3 (100), Gritter II (16)"
+gallery,a,27,Cornice,76.2,30.02,0,0,13,29,3.0,73.1,"Gritter III (20), Gritter R1 (26), Gritter R2 (39), Gritter R3 (75), Night watch Issue (80), Night watch II (18)"
+gallery,b,1,First snow,73.1,33.94,0,0,20,69,27.8,65.9,"Bore gun Issue (154), Ratchet Issue (70), Pitch pot II (21)"
+gallery,b,2,Lay the bank,78.6,27.02,0,0,20,77,22.0,63.0,"Pitch pot III (28), Pitch pot L1 (35)"
+gallery,b,3,Outside track,77.6,28.28,0,0,20,28,19.0,64.5,"Bore gun II (28), Bore gun III (37), Bore gun R1 (48), Ratchet II (16)"
+gallery,b,4,Second tank,63.7,45.8,0,0,20,76,24.0,61.0,"Ratchet III (21), Ratchet L1 (28)"
+gallery,b,5,Chain up,67.3,41.24,0,0,20,88,24.2,59.1,Road comb Issue (75)
+gallery,b,6,Boiler van,65.9,42.95,0,0,20,54,21.5,55.6,Blade crew Issue (116)
+gallery,b,7,Rail guards,66.3,42.47,0,0,20,76,20.6,56.9,Bore gun R2 (63)
+gallery,b,8,In the clear,62.9,46.81,0,0,20,126,25.8,55.3,
+gallery,b,9,Western drift,72.7,34.45,0,0,20,28,24.7,63.3,"Bore gun R3 (123), Pitch pot L2 (62)"
+gallery,b,10,Gravel seam,66.9,41.71,0,0,20,44,21.4,64.3,Pitch pot L3 (119)
+gallery,b,11,Across the ridge,66.4,42.35,0,0,20,51,21.3,62.7,"Blade crew II (23), Blade crew III (31)"
+gallery,b,12,Drover convoy,65.4,43.66,0,0,20,137,23.7,68.8,Blade crew L1 (39)
+gallery,b,13,Snow poles,66.7,41.92,0,0,20,23,28.7,61.3,"Cloudburst Issue (90), Cloudburst II (19), Cloudburst III (25), Cloudburst L1 (32)"
+gallery,b,14,Travelling fire,100.0,0.0,1,6,14,33,16.2,62.3,Cloudburst L2 (55)
+gallery,b,15,Cold coals,8.1,115.77,0,0,14,84,21.2,43.0,
+gallery,b,16,Sheet metal,65.5,43.5,0,0,14,125,15.5,62.6,Cloudburst L3 (106)
+gallery,b,17,Downwind cargo,66.7,41.91,0,0,14,70,22.8,69.0,Bore gun Issue (154)
+gallery,b,18,Overhead lines,76.2,29.99,0,0,14,27,16.4,63.9,"Bore gun II (28), Bore gun III (37), Bore gun L1 (48)"
+gallery,b,19,Short loads,60.6,49.64,0,0,14,80,33.7,58.3,
+gallery,b,20,Under the lee,66.2,42.61,0,0,14,39,9.9,64.2,"Blade crew L2 (62), Blade crew L3 (120)"
+gallery,b,21,Three whistles,82.6,21.9,0,0,14,56,13.3,66.7,Bore gun L2 (63)
+gallery,b,22,The last siding,77.3,28.64,0,0,14,128,12.5,63.5,
+gallery,b,23,Quarry platoon,78.0,27.73,0,0,14,104,9.3,69.9,"Bore gun L3 (123), Ratchet L2 (46)"
+gallery,b,24,Up the chute,77.0,28.97,0,0,14,45,15.9,69.7,"Ratchet L3 (89), Ratchet Issue (70)"
+gallery,b,25,Hollow wind,67.5,40.91,0,0,14,56,17.0,62.2,"Ratchet II (16), Ratchet III (21), Ratchet L1 (28)"
+gallery,b,26,All eight valves,82.4,22.17,0,0,14,55,3.5,68.7,"Ratchet L2 (46), Ratchet L3 (89), Road comb II (16)"
+gallery,b,27,Cornice,100.0,0.0,2,6,8,113,4.3,73.6,"Road comb III (21), Road comb R1 (27), Road comb R2 (42)"
+zero,good,1,First drawdown,61.5,18.99,0,0,20,57,20.6,61.2,"Gun nest Issue (96), Night watch Issue (80), Ratchet II (16), Ratchet III (21), Ratchet R1 (28), Gun nest II (20), Gun nest III (27), Gun nest R1 (34), Gun nest R2 (52)"
+zero,good,2,Forecourt,61.3,17.59,0,0,20,111,20.0,61.9,
+zero,good,3,Red canvas,63.3,15.55,0,0,20,63,21.0,63.2,Gun nest R3 (100)
+zero,good,4,Shift bus,63.9,15.32,0,0,20,72,17.5,63.4,Ratchet R2 (46)
+zero,good,5,Last shade,60.9,19.3,0,0,20,36,19.0,63.6,Ratchet R3 (89)
+zero,good,6,Pressure hose,64.5,16.12,0,0,20,143,16.3,62.3,
+zero,good,7,Haul bell,64.6,16.71,0,0,20,103,9.0,63.2,Stovepipe Issue (130)
+zero,good,8,Ticket check,63.4,18.64,0,0,20,158,9.8,60.9,
+zero,good,9,Ledge flight,64.7,17.98,0,0,20,48,11.5,61.0,"Bore gun Issue (154), Stovepipe II (29)"
+zero,good,10,Scoured cloth,66.2,15.75,0,0,20,32,10.4,60.7,"Stovepipe III (38), Stovepipe L1 (48)"
+zero,good,11,Cross draught,67.0,16.83,0,0,20,39,10.6,61.9,"Bore gun II (28), Bore gun III (37)"
+zero,good,12,Cut stone,67.5,16.56,0,0,20,51,13.0,62.6,Bore gun R1 (48)
+zero,good,13,Before the wind,66.7,13.88,0,0,20,68,6.9,61.2,Stovepipe L2 (73)
+zero,good,14,Flying spanner,69.9,14.03,0,0,20,140,6.3,60.9,
+zero,good,15,Empty return,60.6,19.98,0,0,20,54,16.1,49.6,Stovepipe L3 (140)
+zero,good,16,Two hoists,100.0,0.0,1,2,18,142,7.4,60.2,
+zero,good,17,Dawn patrol,60.9,19.67,0,0,18,56,16.2,49.6,"Gun nest Issue (96), Gun nest II (20), Gun nest III (27)"
+zero,good,18,Free stone,66.8,16.91,0,0,18,29,10.2,61.0,"Gun nest L1 (34), Gun nest L2 (52)"
+zero,good,19,Weak seam,69.4,13.65,0,0,18,121,7.1,59.7,
+zero,good,20,Both filters,79.1,10.65,0,0,18,31,5.6,61.9,"Gun nest L3 (100), Rag picker Issue (82), Rag picker II (15)"
+zero,good,21,Wind shifts,60.8,19.35,0,0,18,42,9.1,49.6,"Rag picker III (19), Rag picker L1 (24)"
+zero,good,22,Haul rope,71.0,13.44,0,0,18,54,5.6,64.2,"Rag picker L2 (38), Rag picker L3 (74)"
+zero,good,23,Engine room,69.9,13.54,0,0,18,112,3.1,66.2,Bore gun R2 (63)
+zero,good,24,Lamp test,67.0,13.87,0,0,18,48,3.9,62.2,Bore gun R3 (123)
+zero,good,25,Against the light,81.2,9.57,0,0,18,158,5.4,66.0,
+zero,good,26,Stone train,72.1,13.44,0,0,18,104,4.8,65.2,"Stovepipe Issue (130), Stovepipe II (29), Stovepipe III (38)"
+zero,good,27,Bore crew,69.9,13.52,0,0,18,81,5.5,60.5,"Stovepipe R1 (48), Stovepipe R2 (73)"
+zero,good,28,At the spring,100.0,0.0,1,2,16,61,3.7,69.1,Stovepipe R3 (140)
+zero,weak,1,First drawdown,65.3,17.68,0,0,20,270,46.2,61.5,"Gun nest Issue (96), Ratchet II (16), Ratchet III (21), Ratchet L1 (28)"
+zero,weak,2,Forecourt,61.8,17.91,0,0,20,113,47.6,62.0,"Stovepipe Issue (130), Gun nest II (20), Gun nest III (27), Gun nest R1 (34)"
+zero,weak,3,Red canvas,63.3,13.03,0,0,20,56,45.3,63.3,"Night watch Issue (80), Stovepipe II (29)"
+zero,weak,4,Shift bus,63.9,13.23,0,0,20,73,45.0,63.4,Stovepipe III (38)
+zero,weak,5,Last shade,62.4,18.34,0,0,20,78,45.0,64.1,Stovepipe L1 (48)
+zero,weak,6,Pressure hose,66.5,13.5,0,0,20,97,34.1,62.9,"Night watch II (18), Night watch III (23), Night watch L1 (29)"
+zero,weak,7,Haul bell,69.5,13.4,0,0,20,199,27.5,63.5,
+zero,weak,8,Ticket check,67.2,13.47,0,0,20,254,30.2,61.1,
+zero,weak,9,Ledge flight,100.0,0.0,2,2,18,337,20.5,61.5,
+zero,weak,10,Scoured cloth,100.0,0.0,1,1,17,406,24.1,61.2,
+zero,weak,11,Cross draught,100.0,0.0,1,1,16,483,20.9,62.3,
+zero,weak,12,Cut stone,68.4,13.26,0,0,16,543,25.7,63.1,
+zero,weak,13,Before the wind,71.7,11.21,0,0,16,633,15.9,62.4,
+zero,weak,14,Flying spanner,100.0,0.0,3,6,10,685,15.1,61.4,
+zero,weak,15,Empty return,61.8,13.27,0,0,10,739,38.1,49.8,
+zero,weak,16,Two hoists,100.0,0.0,4,6,4,836,14.3,60.8,
+zero,weak,17,Dawn patrol,67.6,16.48,0,0,4,893,28.3,50.5,
+zero,weak,18,Free stone,100.0,0.0,1,1,3,951,15.4,65.8,
+zero,weak,19,Weak seam,100.0,0.0,2,3,0,962,7.2,24.8,
+zero,a,1,First drawdown,61.5,18.99,0,0,20,57,20.6,61.2,"Ratchet Issue (70), Night watch Issue (80), Ratchet II (16), Ratchet III (21), Ratchet R1 (28), Gun nest II (20), Gun nest III (27), Gun nest R1 (34), Gun nest R2 (52)"
+zero,a,2,Forecourt,61.3,17.59,0,0,20,111,20.0,61.9,
+zero,a,3,Red canvas,63.3,15.55,0,0,20,63,21.0,63.2,Gun nest R3 (100)
+zero,a,4,Shift bus,63.9,15.32,0,0,20,72,17.8,63.4,Ratchet R2 (46)
+zero,a,5,Last shade,60.9,19.3,0,0,20,36,19.0,63.6,Ratchet R3 (89)
+zero,a,6,Pressure hose,64.5,16.12,0,0,20,143,16.3,62.3,
+zero,a,7,Haul bell,64.6,16.71,0,0,20,103,9.0,63.2,Stovepipe Issue (130)
+zero,a,8,Ticket check,63.4,18.64,0,0,20,43,10.0,60.9,Long sight Issue (115)
+zero,a,9,Ledge flight,66.7,16.96,0,0,20,49,12.4,61.0,"Stovepipe II (29), Stovepipe III (38)"
+zero,a,10,Scoured cloth,66.2,15.19,0,0,20,49,10.5,60.7,"Stovepipe L1 (48), Long sight II (22)"
+zero,a,11,Cross draught,67.0,16.83,0,0,20,56,10.7,61.9,"Long sight III (29), Long sight L1 (36)"
+zero,a,12,Cut stone,67.5,16.56,0,0,20,43,14.0,62.6,Stovepipe L2 (73)
+zero,a,13,Before the wind,65.7,13.67,0,0,20,133,8.1,61.4,
+zero,a,14,Flying spanner,69.9,14.51,0,0,20,65,6.6,61.2,Stovepipe L3 (140)
+zero,a,15,Empty return,60.6,20.08,0,0,20,119,16.4,49.6,
+zero,a,16,Two hoists,100.0,0.0,1,2,18,64,8.7,60.1,"Gun nest Issue (96), Gun nest II (20), Gun nest III (27)"
+zero,a,17,Dawn patrol,60.9,19.92,0,0,18,35,18.0,49.6,"Gun nest R1 (34), Gun nest R2 (52)"
+zero,a,18,Free stone,66.5,17.08,0,0,18,94,10.8,61.0,
+zero,a,19,Weak seam,68.4,13.65,0,0,18,92,7.5,59.7,Gun nest R3 (100)
+zero,a,20,Both filters,100.0,0.0,1,2,16,76,5.6,62.5,"Tow hook Issue (100), Tow hook II (24)"
+zero,a,21,Wind shifts,58.0,20.95,0,0,16,59,8.7,49.7,"Tow hook III (31), Tow hook R1 (40)"
+zero,a,22,Haul rope,67.8,13.57,0,0,16,136,5.3,64.2,Tow hook R2 (55)
+zero,a,23,Engine room,67.8,13.54,0,0,16,85,2.9,66.1,"Tow hook R3 (106), Long sight L2 (68)"
+zero,a,24,Lamp test,64.9,16.9,0,0,16,144,3.5,62.2,
+zero,a,25,Against the light,100.0,0.0,1,2,14,135,6.7,65.8,Long sight L3 (132)
+zero,a,26,Stone train,72.1,13.44,0,0,14,47,4.9,64.9,"Stovepipe Issue (130), Stovepipe II (29), Stovepipe III (38), Stovepipe R1 (48)"
+zero,a,27,Bore crew,66.8,13.52,0,0,14,85,6.1,60.7,Stovepipe R2 (73)
+zero,a,28,At the spring,100.0,0.0,1,2,12,86,6.1,69.0,Stovepipe R3 (140)
+zero,b,1,First drawdown,67.2,16.72,0,0,20,69,18.8,62.0,"Stovepipe Issue (130), Night watch Issue (80), Stovepipe II (29), Stovepipe III (38), Stovepipe R1 (48), Ratchet II (16), Ratchet III (21)"
+zero,b,2,Forecourt,65.6,17.52,0,0,20,95,20.2,62.4,Ratchet R1 (28)
+zero,b,3,Red canvas,67.0,15.5,0,0,20,101,20.6,62.8,Ratchet R2 (46)
+zero,b,4,Shift bus,66.4,14.66,0,0,20,67,15.6,63.8,Ratchet R3 (89)
+zero,b,5,Last shade,64.5,17.08,0,0,20,47,20.5,63.9,Stovepipe R2 (73)
+zero,b,6,Pressure hose,68.5,12.61,0,0,20,160,11.0,61.9,
+zero,b,7,Haul bell,69.6,15.51,0,0,20,122,7.6,64.2,Stovepipe R3 (140)
+zero,b,8,Ticket check,67.8,16.39,0,0,20,81,12.3,60.8,Gun nest Issue (96)
+zero,b,9,Ledge flight,69.7,15.03,0,0,20,154,8.5,60.5,
+zero,b,10,Scoured cloth,70.7,14.05,0,0,20,49,8.2,60.2,Bottle rack Issue (175)
+zero,b,11,Cross draught,70.4,15.09,0,0,20,14,9.6,61.5,"Gun nest II (20), Gun nest III (27), Gun nest L1 (34), Bottle rack II (38)"
+zero,b,12,Cut stone,67.7,16.25,0,0,20,24,13.5,62.1,Bottle rack III (50)
+zero,b,13,Before the wind,70.7,14.67,0,0,20,52,7.2,61.3,Bottle rack R1 (62)
+zero,b,14,Flying spanner,72.5,13.24,0,0,20,72,4.8,61.7,Gun nest L2 (52)
+zero,b,15,Empty return,61.3,18.63,0,0,20,126,14.5,49.2,
+zero,b,16,Two hoists,70.1,15.26,0,0,20,121,6.7,60.5,Gun nest L3 (100)
+zero,b,17,Dawn patrol,63.7,18.35,0,0,20,35,15.7,50.0,"Gun nest Issue (96), Gun nest II (20), Gun nest III (27)"
+zero,b,18,Free stone,68.7,15.96,0,0,20,60,8.7,61.0,Gun nest R1 (34)
+zero,b,19,Weak seam,72.2,13.49,0,0,20,112,6.8,59.6,Gun nest R2 (52)
+zero,b,20,Both filters,73.6,12.94,0,0,20,119,4.9,61.6,Gun nest R3 (100)
+zero,b,21,Wind shifts,63.7,18.14,0,0,20,33,9.8,50.0,"Rag picker Issue (82), Rag picker II (15), Rag picker III (19), Rag picker L1 (24)"
+zero,b,22,Haul rope,74.4,12.63,0,0,20,107,5.1,64.3,Rag picker L2 (38)
+zero,b,23,Engine room,73.3,13.13,0,0,20,142,2.5,66.6,Rag picker L3 (74)
+zero,b,24,Lamp test,70.8,14.2,0,0,20,117,3.4,62.5,Bottle rack R2 (84)
+zero,b,25,Against the light,75.7,12.37,0,0,20,78,4.7,65.7,Bottle rack R3 (161)
+zero,b,26,Stone train,78.1,11.18,0,0,20,36,5.0,65.0,"Stovepipe Issue (130), Stovepipe II (29), Stovepipe III (38)"
+zero,b,27,Bore crew,72.8,13.08,0,0,20,86,5.3,60.7,Stovepipe R1 (48)
+zero,b,28,At the spring,100.0,0.0,1,6,14,138,4.0,70.1,Stovepipe R2 (73)
+taps,good,1,The queue,76.6,8.18,0,0,20,220,14.2,51.8,"Gun nest Issue (96), Tow hook Issue (100)"
+taps,good,2,Meter bypass,45.9,19.32,0,0,20,54,29.0,57.6,"Bore gun Issue (154), Ratchet II (16), Ratchet III (21), Ratchet L1 (28)"
+taps,good,3,Bath night,64.5,12.39,0,0,20,59,23.0,53.6,"Gun nest II (20), Gun nest III (27), Gun nest R1 (34), Ratchet L2 (46)"
+taps,good,4,Empty barrels,62.1,13.24,0,0,20,74,23.0,53.9,Ratchet L3 (89)
+taps,good,5,Back steps,53.2,16.36,0,0,20,74,26.5,55.4,Gun nest R2 (52)
+taps,good,6,Pavement cut,63.1,12.89,0,0,20,63,20.4,54.8,Gun nest R3 (100)
+taps,good,7,Broken pumps,73.7,9.2,0,0,20,57,21.2,58.5,"Bore gun II (28), Bore gun III (37), Bore gun L1 (48)"
+taps,good,8,Laundry line,46.5,18.7,0,0,20,118,25.3,60.1,
+taps,good,9,Gatehouse,66.3,11.78,0,0,20,68,21.8,57.2,Bore gun Issue (154)
+taps,good,10,Red permit,56.0,15.38,0,0,20,76,19.3,57.6,Cloudburst Issue (90)
+taps,good,11,Curfew,75.0,8.73,0,0,20,138,24.6,60.8,
+taps,good,12,Divided shift,64.1,12.55,0,0,20,78,20.5,57.5,"Stovepipe Issue (130), Bore gun II (28), Bore gun III (37)"
+taps,good,13,Soot on glass,77.0,8.04,0,0,20,86,19.1,56.9,"Bore gun L1 (48), Stovepipe II (29), Stovepipe III (38)"
+taps,good,14,Towel carts,74.4,8.94,0,0,20,45,23.6,59.5,"Stovepipe L1 (48), Bore gun L2 (63)"
+taps,good,15,Last Draw,66.1,11.83,0,0,20,116,24.5,59.5,Bore gun L3 (123)
+taps,good,16,The blanket run,37.6,21.81,0,0,20,106,24.2,38.4,Bore gun L2 (63)
+taps,good,17,Broken standpipe,83.1,5.92,0,0,20,66,11.4,59.8,"Bore gun L3 (123), Tow hook II (24), Tow hook III (31)"
+taps,good,18,Public steps,37.9,21.7,0,0,20,76,20.4,38.6,Tow hook R1 (40)
+taps,good,19,White sheets,74.8,8.8,0,0,20,81,13.8,60.7,Tow hook R2 (55)
+taps,good,20,One night's draw,64.4,12.43,0,0,20,103,7.3,60.8,Tow hook R3 (106)
+taps,good,21,Closed market,73.3,9.33,0,0,20,80,8.5,56.7,Bore gun Issue (154)
+taps,good,22,Flash lamps,90.5,3.3,0,0,20,45,3.8,60.0,Gun nest Issue (96)
+taps,good,23,Cistern keys,42.1,20.21,0,0,20,30,17.4,40.0,"Bore gun II (28), Bore gun III (37)"
+taps,good,24,Falling head,67.0,11.76,0,0,20,51,8.8,60.3,"Bore gun R1 (48), Cloudburst II (19), Cloudburst III (25), Cloudburst R1 (32)"
+taps,good,25,Lamp check,62.3,13.16,0,0,20,31,3.2,60.3,"Gun nest II (20), Gun nest III (27), Gun nest L1 (34)"
+taps,good,26,Bypass open,67.7,11.3,0,0,20,91,4.8,63.7,Bore gun R2 (63)
+taps,good,27,Mending shift,79.7,7.11,0,0,20,70,3.8,64.3,"Bore gun R3 (123), Stovepipe L2 (73)"
+taps,good,28,First light,63.5,12.74,0,0,20,125,7.9,54.3,
+taps,good,29,Rolling reserve,69.4,10.68,0,0,20,44,4.0,61.4,"Stovepipe L3 (140), Gun nest L2 (52), Gun nest L3 (100)"
+taps,good,30,Head of line,100.0,0.0,1,6,14,66,3.0,62.4,Stovepipe Issue (130)
+taps,weak,1,The queue,43.9,19.59,0,0,20,118,23.6,51.5,"Gun nest Issue (96), Stovepipe Issue (130), Ratchet II (16), Ratchet III (21), Ratchet L1 (28)"
+taps,weak,2,Meter bypass,58.4,14.84,0,0,20,75,27.7,57.6,Gun nest Issue (96)
+taps,weak,3,Bath night,62.6,13.34,0,0,20,92,18.7,53.9,"Stovepipe II (29), Stovepipe III (38)"
+taps,weak,4,Empty barrels,100.0,0.0,1,3,17,112,13.7,55.7,Stovepipe R1 (48)
+taps,weak,5,Back steps,100.0,0.0,2,2,15,162,14.8,57.5,
+taps,weak,6,Pavement cut,100.0,0.0,1,3,12,230,13.9,55.1,
+taps,weak,7,Broken pumps,68.2,11.37,0,0,12,317,14.9,60.0,
+taps,weak,8,Laundry line,100.0,0.0,3,3,9,375,15.4,65.7,
+taps,weak,9,Gatehouse,100.0,0.0,3,6,3,464,7.6,59.2,
+taps,weak,10,Red permit,100.0,0.0,1,3,0,486,6.6,35.0,
+taps,a,1,The queue,76.6,8.18,0,0,20,220,14.2,51.8,"Ratchet Issue (70), Tow hook Issue (100)"
+taps,a,2,Meter bypass,45.9,19.32,0,0,20,54,29.0,57.6,"Bore gun Issue (154), Ratchet II (16), Ratchet III (21), Ratchet L1 (28)"
+taps,a,3,Bath night,64.5,12.39,0,0,20,59,23.0,53.6,"Gun nest II (20), Gun nest III (27), Gun nest R1 (34), Ratchet L2 (46)"
+taps,a,4,Empty barrels,62.1,13.24,0,0,20,74,23.0,53.9,Ratchet L3 (89)
+taps,a,5,Back steps,53.2,16.36,0,0,20,74,26.5,55.4,Gun nest R2 (52)
+taps,a,6,Pavement cut,63.1,12.89,0,0,20,63,20.4,54.8,Gun nest R3 (100)
+taps,a,7,Broken pumps,73.7,9.2,0,0,20,57,21.2,58.5,"Bore gun II (28), Bore gun III (37), Bore gun L1 (48)"
+taps,a,8,Laundry line,46.5,18.7,0,0,20,118,25.3,60.1,
+taps,a,9,Gatehouse,66.3,11.78,0,0,20,68,21.8,57.2,Bore gun Issue (154)
+taps,a,10,Red permit,56.0,15.38,0,0,20,76,19.3,57.6,Cloudburst Issue (90)
+taps,a,11,Curfew,75.0,8.73,0,0,20,138,24.6,60.8,
+taps,a,12,Divided shift,64.1,12.55,0,0,20,70,20.6,57.5,"Bottle rack Issue (175), Bore gun II (28)"
+taps,a,13,Soot on glass,77.0,8.04,0,0,20,71,18.8,56.7,"Bore gun III (37), Bore gun L1 (48), Bottle rack II (38)"
+taps,a,14,Towel carts,74.4,8.94,0,0,20,91,23.6,59.5,Bottle rack III (50)
+taps,a,15,Last Draw,66.1,11.83,0,0,20,160,24.6,59.5,"Bottle rack L1 (62), Bore gun L2 (63)"
+taps,a,16,The blanket run,37.6,21.81,0,0,20,27,24.2,38.4,"Bore gun L3 (123), Bore gun L2 (63)"
+taps,a,17,Broken standpipe,83.1,5.92,0,0,20,42,11.5,60.1,Bore gun L3 (123)
+taps,a,18,Public steps,37.9,21.7,0,0,20,37,20.4,38.6,"Tow hook II (24), Tow hook III (31)"
+taps,a,19,White sheets,74.8,8.8,0,0,20,57,13.7,60.7,Tow hook R1 (40)
+taps,a,20,One night's draw,64.4,12.43,0,0,20,130,7.1,60.7,Tow hook R2 (55)
+taps,a,21,Closed market,73.3,9.33,0,0,20,155,8.5,56.7,Tow hook R3 (106)
+taps,a,22,Flash lamps,90.5,3.3,0,0,20,62,3.8,60.0,Bore gun Issue (154)
+taps,a,23,Cistern keys,42.1,20.21,0,0,20,112,17.4,40.0,
+taps,a,24,Falling head,64.8,12.3,0,0,20,48,8.5,60.3,"Gun nest Issue (96), Bore gun II (28), Bore gun III (37), Bore gun R1 (48)"
+taps,a,25,Lamp check,62.3,13.16,0,0,20,33,3.2,60.3,"Cloudburst II (19), Cloudburst III (25), Cloudburst R1 (32)"
+taps,a,26,Bypass open,68.0,11.3,0,0,20,24,5.2,63.7,"Gun nest II (20), Gun nest III (27), Gun nest L1 (34), Bore gun R2 (63)"
+taps,a,27,Mending shift,79.7,7.11,0,0,20,64,3.9,64.3,Bore gun R3 (123)
+taps,a,28,First light,63.5,12.74,0,0,20,35,7.9,54.3,Bottle rack L2 (84)
+taps,a,29,Rolling reserve,69.4,10.68,0,0,20,33,3.6,61.4,"Bottle rack L3 (161), Gun nest L2 (52)"
+taps,a,30,Head of line,100.0,0.0,1,6,14,96,2.9,63.3,Gun nest L3 (100)
+taps,b,1,The queue,76.6,8.18,0,0,20,162,13.5,54.2,"Ratchet Issue (70), Tow hook Issue (100)"
+taps,b,2,Meter bypass,45.9,19.32,0,0,20,54,29.0,57.6,"Gun nest Issue (96), Ratchet II (16), Ratchet III (21), Ratchet L1 (28)"
+taps,b,3,Bath night,64.5,12.39,0,0,20,59,23.0,53.6,"Gun nest II (20), Gun nest III (27), Gun nest R1 (34), Ratchet L2 (46)"
+taps,b,4,Empty barrels,62.1,13.24,0,0,20,74,23.0,53.9,Ratchet L3 (89)
+taps,b,5,Back steps,53.2,16.36,0,0,20,74,26.5,55.4,Gun nest R2 (52)
+taps,b,6,Pavement cut,63.1,12.89,0,0,20,63,20.4,54.8,Gun nest R3 (100)
+taps,b,7,Broken pumps,73.7,9.2,0,0,20,57,21.2,58.5,"Bore gun II (28), Bore gun III (37), Bore gun L1 (48)"
+taps,b,8,Laundry line,46.5,18.7,0,0,20,118,25.3,60.1,
+taps,b,9,Gatehouse,66.3,11.78,0,0,20,68,21.8,57.2,Bore gun Issue (154)
+taps,b,10,Red permit,56.0,15.38,0,0,20,86,19.3,57.6,Night watch Issue (80)
+taps,b,11,Curfew,100.0,0.0,1,1,19,32,22.6,60.8,Long sight Issue (115)
+taps,b,12,Divided shift,62.4,13.14,0,0,19,96,21.9,57.5,"Bore gun II (28), Bore gun III (37)"
+taps,b,13,Soot on glass,77.0,8.04,0,0,19,84,19.3,56.7,"Bore gun L1 (48), Long sight II (22), Long sight III (29), Long sight L1 (36)"
+taps,b,14,Towel carts,100.0,0.0,1,1,18,90,21.4,59.5,Bore gun L2 (63)
+taps,b,15,Last Draw,65.1,12.18,0,0,18,98,24.7,59.5,"Bore gun L3 (123), Bore gun L2 (63)"
+taps,b,16,The blanket run,37.6,21.81,0,0,18,28,24.2,38.4,Bore gun L3 (123)
+taps,b,17,Broken standpipe,100.0,0.0,1,1,17,70,11.5,59.8,"Tow hook II (24), Tow hook III (31), Tow hook R1 (40)"
+taps,b,18,Public steps,37.9,21.7,0,0,17,65,20.4,38.6,Tow hook R2 (55)
+taps,b,19,White sheets,100.0,0.0,2,2,15,17,12.3,60.7,Tow hook R3 (106)
+taps,b,20,One night's draw,61.9,13.3,0,0,15,145,7.9,60.8,
+taps,b,21,Closed market,64.0,12.59,0,0,15,122,8.5,56.7,Bore gun Issue (154)
+taps,b,22,Flash lamps,100.0,0.0,2,2,13,20,3.8,61.7,"Gun nest Issue (96), Bore gun II (28), Bore gun III (37)"
+taps,b,23,Cistern keys,42.1,20.21,0,0,13,70,17.4,40.0,
+taps,b,24,Falling head,64.8,12.3,0,0,13,50,8.7,60.3,"Bore gun R1 (48), Night watch II (18), Night watch III (23), Night watch R1 (29), Gun nest II (20), Gun nest III (27)"
+taps,b,25,Lamp check,62.3,13.16,0,0,13,77,3.5,59.7,Gun nest L1 (34)
+taps,b,26,Bypass open,67.7,11.53,0,0,13,137,5.8,63.7,Bore gun R2 (63)
+taps,b,27,Mending shift,100.0,0.0,3,6,7,105,4.0,66.7,"Bore gun R3 (123), Long sight L2 (68)"
+taps,b,28,First light,63.5,12.74,0,0,7,28,7.9,54.3,Long sight L3 (132)
+taps,b,29,Rolling reserve,66.5,11.7,0,0,7,93,4.3,61.4,"Gun nest L2 (52), Gun nest L3 (100)"
+taps,b,30,Head of line,100.0,0.0,2,3,4,72,6.0,64.8,"Long sight Issue (115), Long sight II (22), Long sight III (29), Long sight L1 (36)"
