@@ -48,9 +48,15 @@ func _initialize():
 	trail.runs[1]={"grade":0,"start":4.,"tip":7.,"at":1.,"height":0.}
 	trail.sync(site,1.1,false)
 	check(trail.visible and trail.mesh.get_surface_count()==1,"Raised asphalt uses one batch")
-	trail.sync(site,1.899,false)
+	var peak:=trail.mesh.get_aabb().end.y
+	trail.sync(site,2.6,false)
+	var middle:=trail.mesh.get_aabb().end.y
+	check(trail.visible and middle<peak and middle>.09,"Loose slabs settle over several seconds")
+	trail.sync(site,2.6,false)
+	check(is_equal_approx(trail.mesh.get_aabb().end.y,middle),"Paused slabs stay in place")
+	trail.sync(site,1.+Trail.SETTLE-.001,false)
 	check(not trail.visible and not trail.mesh.get_surface_count(),"Hide fully settled plates before expiring their run")
-	trail.sync(site,2.,false)
+	trail.sync(site,1.+Trail.SETTLE,false)
 	check(trail.runs.is_empty(),"Forget the last furrow")
 	trail.free()
 	print("Road motion: %d checks, %d failed"%[count,failed])

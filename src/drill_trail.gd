@@ -4,7 +4,7 @@ extends MeshInstance3D
 const Drill=preload("res://src/auger.gd")
 const DIVE:=.44
 const RISE:=.26
-const SETTLE:=.9
+const SETTLE:=3.
 var broken:=ImmediateMesh.new()
 var runs:={}
 var frame:=-1.
@@ -68,42 +68,57 @@ func _face(a:Vector3,b:Vector3,c:Vector3,tint:Color):
 	broken.surface_add_vertex(b)
 	broken.surface_add_vertex(c)
 
+# The fracture opens down the lane, with two staggered courses of loose
+# surfacing. Keep a broken top plane, a vertical cut face and earth below it.
+func _slab(base:Vector3,along:Vector3,out:Vector3,pressure:float,seed:float):
+	var skew:=sin(seed*4.37)
+	var grain:=sin(seed*8.13)
+	var v:=out*(.49+.095*grain)*smoothstep(0.,.23,pressure)
+	var u:=along
+	var heel:=base+v*(.11+.08*skew)+u*(.09+.06*grain)
+	var lift:=Vector3.UP*pressure
+	var inner:=heel+lift*(.175+.049*skew)
+	# Fractures are oblique to the cut. Clip a different corner on each
+	# chunk instead of raising a row of identical pointed facets.
+	var edge:=u*(.84-.07*grain)+v*(.08*skew)+lift*(.056*grain)
+	var slope:=v*(.85+.08*skew)+u*(.105*skew)-lift*(.056+.035*skew)
+	var top:=[inner,inner+edge*.87,inner+edge+slope*(.21+.12*grain),
+		inner+edge*.92+slope*.84,inner+edge*(.38+.17*skew)+slope,
+		inner+slope*(.69+.18*skew)]
+	var stone:=Color("676e74").lightened(.065+.064*grain)
+	for j in range(1,top.size()-1):
+		_face(top[0],top[j],top[j+1],stone)
+	for j in top.size():
+		var p:Vector3=top[j]
+		var q:Vector3=top[(j+1)%top.size()]
+		var b:=Vector3(p.x,base.y,p.z)
+		var c:=Vector3(q.x,base.y,q.z)
+		var tint:=Color("353336").lightened(.024+.021*sin(seed+j))
+		_face(p,q,c,tint)
+		_face(p,c,b,tint)
+
 func _fault(m,cut:Dictionary,fade:float):
 	var start:float=cut.start
 	var tip:float=cut.tip
-	var a:=Drill.at(m,cut,start)
-	for i in range(ceili((tip-start+.57)*5.)):
-		var grain:=sin(14.43*i+start)
-		var d:=start+(i+1.+.18*grain)*.2
-		var b:=Drill.at(m,cut,d)
-		var side:=a.direction_to(b).orthogonal()
-		var pressure:=fade*smoothstep(.0,.61,tip+.60-d)*(.43+.57*smoothstep(tip-2.,tip,d))
-		if pressure<.01:break
-		var left:=Vector3(a.x,cut.height+.046,a.y)
-		var right:=Vector3(b.x,left.y,b.y)
-		var wing:=Vector3(side.x,0.,side.y)
-		# A dark open joint between both faces, looser orange subgrade,
-		# sheared stone kerfs and the original road surface tipping up.
-		for sign_dir:float in [-1.,1.]:
-			var n:=sin(11.27*i+sign_dir*4.63+start)
-			var w:=wing*sign_dir*(.47+.116*n)*pressure
-			var rise:=Vector3.UP*pressure*(.213+.064*grain+.048*n)
-			var p:=left+w*.17+rise
-			var q:=right+w*.24+rise*(1.-.29*n)
-			var r:=right+w*1.14
-			var s:=left+w*.88
-			var grit:=Color("bf8553").darkened(.17+.16*n)
-			_face(left,right,p,Color("241e18"))
-			_face(p,right,q,grit)
-			_face(p,q,s,grit.lightened(.24))
-			_face(q,r,s,grit)
-			_face(left,s,p,Color("51372c"))
-			_face(right,r,q,Color("604231"))
-			var edge:=p.lerp(s,.18)+Vector3.UP*.048*pressure
-			var far:=q.lerp(r,.3+.13*grain)+Vector3.UP*.029*pressure
-			var slab:=Color("584e44").lightened(.07+.13*n)
-			_face(edge,far,s,slab)
-			_face(far,r.lerp(s,.1),s,slab.darkened(.12))
-			_face(edge,far,p.lerp(s,.17),Color("393431"))
-			_face(far,q.lerp(r,.24),p.lerp(s,.17),Color("3d3531"))
-		a=b
+	for sign_dir:float in [-1.,1.]:
+		var d:=start
+		var seed:=start+sign_dir*1.83
+		while d<tip+.48:
+			seed+=1.72
+			var end:=d+.45+.126*sin(seed*2.93)
+			var pressure:=fade*smoothstep(0.,.52,tip+.48-d)*(.6+.4*smoothstep(tip-2.,tip,d))
+			if pressure<.01:break
+			var a:=Drill.at(m,cut,d)
+			var b:=Drill.at(m,cut,end)
+			var side:=a.direction_to(b).orthogonal()*sign_dir
+			var start_pt:=Vector3(a.x,cut.height+.046,a.y)
+			var u:=Vector3(b.x-a.x,0.,b.y-a.y)
+			var v:=Vector3(side.x,0.,side.y)
+			# Leave uneven bands of loose dirt visible through the gaps.
+			var lip:=v*(.35+.08*cos(seed*1.17))*smoothstep(0.,.29,pressure)
+			var crest:=start_pt+Vector3.UP*.038*pressure
+			var dirt:=Color("79503a").lightened(.067+.066*sin(seed*2.))
+			_face(crest,crest+u,start_pt+lip,dirt)
+			_face(crest+u,start_pt+u+lip*.8,start_pt+lip,dirt.darkened(.11))
+			_slab(start_pt,u,v,pressure,seed)
+			d=end
