@@ -442,7 +442,7 @@ class Drive extends Node3D:
 		if job=="auger":
 			const DrillTrail=preload("res://src/drill_trail.gd")
 			submerged=DrillTrail.depth(e,submerged,dt,joining)
-			parent.rotate_object_local(Vector3.BACK,DrillTrail.angle(submerged,buried))
+			parent.rotate_object_local(Vector3.BACK,DrillTrail.angle(submerged,buried or e.get("cut_shield",false)))
 			parent.position.y-=.85*smoothstep(0.,1.,submerged)
 			bed.visible=submerged<1.
 		bed.mark(bed.transform,.028,not buried)

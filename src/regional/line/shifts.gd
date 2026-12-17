@@ -3,12 +3,12 @@ extends RefCounted
 const HARDNESS:=[1,2,3,4,3,4,5,5]
 const MODES:=[0,0,1,1,1,1,1,1]
 const CHALLENGES:=[
-	"Hand salvage","Fixed bearing","Pad 02 closed","Flood watch",
+	"Hand salvage","Fixed bearing","Closed ground","Flood watch",
 	"Over the lock","Night repairs","Double sling","Dry return"]
 const TWISTS:=[
 	"Collect 12 wrecks by hand.",
 	"The quarry fan cannot turn.",
-	"Defend the causeway without pad 02.",
+	"The upper yard east of the tracks is closed.",
 	"The sump pump is offline.",
 	"Gliders escort every tractor convoy.",
 	"Patch balloons follow Bowsers on both roads.",
@@ -25,6 +25,13 @@ static func count(index:int,contract:int)->int:
 static func apply(g,index:int,contract:int):
 	if g.line_contract!=-1:return
 	g.line_contract=contract
+	# Run this after the initial commission and before drawing previews.
+	# Historical replays still issue their saved pad orders verbatim.
+	g.map.equipment.free_ground=true
+	g.map.equipment.erase("piled")
+	g.map.equipment.erase("numbered")
+	# Classic Relief auto-collection stays on its own replay book.
+	g.sweep=false
 	if index>=4:
 		# The historic short books bypass the Regional Line's eastern
 		# dispatches. Commission them once for these contracts as well.
@@ -42,6 +49,7 @@ static func apply(g,index:int,contract:int):
 	if contract==1:_challenge(g,index)
 	else:_campaign(g,index)
 	g.map.waves=g.waves
+	if g.rules.has_method("commission_cycle"):g.rules.commission_cycle(g)
 
 const WATCHES:=[
 	preload("res://src/regional/line/opening_watch.gd"),

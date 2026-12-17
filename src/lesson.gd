@@ -163,11 +163,14 @@ func _quarry():
 	var g:=_practice_board()
 	g.scrap=live.scrap
 	g.ledger=live.ledger.duplicate()
-	g.aim_fan(-PI/2)
+	if live.line_contract>=0:
+		g.line_contract=live.line_contract
+		g.rules.commission_cycle(g)
+	else:g.aim_fan(-PI/2)
 	driver=g._make_enemy(g.convoy.t,g.convoy.t.hp)
 	driver.distance=g.map.merge-7.7
 	g._position(driver)
-	step="chalk"
+	step="watch_fan" if live.line_contract>=0 else "chalk"
 
 func _exchange():
 	var g:=_practice_board()
@@ -276,6 +279,18 @@ func advance(dt:float):
 			app.game._move()
 			ticks+=1
 		if age>=2.25:finish()
+	elif step=="watch_fan":
+		# The same movement clock drives the loan-board extractor,
+		# both tipper trails and the hand-off between benches.
+		while ticks<floori(age/Game.TICK):
+			if ticks==roundi(3.2/Game.TICK):
+				var tip:Dictionary=app.game.convoy.t
+				driver=app.game._make_enemy(tip,tip.hp,1)
+				driver.distance=app.game.map.merge-9.
+				app.game._position(driver)
+			app.game._move()
+			ticks+=1
+		if age>=6.8:finish()
 	elif step=="chalk":
 		while ticks<mini(floori(age/Game.TICK),192):
 			app.game._move()
@@ -514,6 +529,7 @@ func _draw():
 				elif key=="comb":task="Put the shed by the road to slow passing trucks."
 				elif key=="standpipe" and app.game.map.equipment.has("pressure"):
 					task="Twin chalk strokes mark a water connection."
+				elif salt and app.game.map.equipment.has("free_ground"):task="Place the crew on a marked salt bank."
 				elif salt:task="Put the crew on pad %02d to cover the lane."%(app.game.map.sites.find(site)+1)
 				elif key=="watch":task="Mark vehicles where another crew can hit them."
 				elif key=="pitch":task="Burn a group at a bend before it reaches a wreck."
@@ -587,6 +603,11 @@ func _draw():
 		"banked":
 			header="04   /   +%d SCRAP"%Game.WRECK_CAP
 			task="Leave wrecks by closed gates to hold the queue."
+		"watch_fan":
+			header="LIME TIPPER   /   AUTO FAN"
+			task="Chalk slows tracking until the fan sweeps it away."
+			cue=PIPE
+			_focus(_project(Vector2(app.game.fan.x,app.game.fan.z)),48,PIPE)
 		"chalk":
 			header="02   /   LIME TIPPER"
 			task="Dust hides the convoy from distant crews."
@@ -674,7 +695,8 @@ func _draw():
 	if brief:return
 	var foot:String="Practice only    /    Your scrap is safe." if live else HUD.entry_goal(app.game)
 	if step=="hook":foot="Practice    /    A wreck in the crossing slows both passes."
-	if live and app.game.fan:foot="Practice    /    Keep this aim or adjust before wave 2"
+	if live and app.game.fan:
+		foot="Watch the fan turn towards the rail grade." if step=="watch_fan" else "Practice    /    Keep this aim or adjust before wave 2"
 	if coast and live:
 		if step=="flood":foot="Practice    /    Tenders pass on flooded shoulders."
 		elif step=="pump":foot="Practice paused    /    Dry one bank for 16 s."

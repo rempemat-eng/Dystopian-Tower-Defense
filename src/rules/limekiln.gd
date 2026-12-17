@@ -13,6 +13,36 @@ func setup(game) -> void:
 	game.fan = game.map.equipment.fan.duplicate()
 
 
+# A cam on the extractor dwells on each chalk vent, then sweeps
+# smoothly to the opposite bench. Fixed bearing pins the cam at the
+# high-grade vent. Use the same home bearing on the saved build board.
+const BEARINGS:=[-2.45,-1.48]
+const STROKE:=5.2
+const SWING:=1.15
+var bench:=0
+var next_sweep:=STROKE
+
+func commission_cycle(g):
+	bench=0
+	next_sweep=STROKE
+	g.map.equipment.fan.angle=BEARINGS[0]
+	g.fan.angle=BEARINGS[0]
+
+func step(g):
+	if g.line_contract<0:return
+	if g.restriction=="fixed":
+		g.fan.angle=BEARINGS[0]
+		return
+	next_sweep-=g.TICK
+	if next_sweep<=.000001:
+		next_sweep=STROKE
+		bench=1-bench
+	g.fan.angle=lerpf(BEARINGS[1-bench],BEARINGS[bench],smoothstep(0.,SWING,next_sweep))
+
+func tool_status(g)->String:
+	if g.restriction=="fixed":return "Fixed high"
+	return "%s  %.1f s"%["High → rail" if bench==0 else "Rail → high",ceilf(next_sweep*10.)/10.]
+
 func build_reason(map, point: Vector2) -> String:
 	var fan: Dictionary = map.equipment.fan
 	if point.distance_to(Vector2(fan.x, fan.z)) < 2.05: return "Keep the fan clear"
@@ -76,7 +106,7 @@ func shoulder_clear(game, bike: Dictionary) -> bool:
 
 
 func obscured(game, tower: Dictionary, enemy: Dictionary) -> bool:
-	return not game.dust.is_empty() and Fan.obscured(game, tower, enemy)
+	return game.line_contract<0 and not game.dust.is_empty() and Fan.obscured(game, tower, enemy)
 
 
 func crew_hold(game, wreck:Dictionary) -> String:
@@ -87,6 +117,7 @@ func crew_hold(game, wreck:Dictionary) -> String:
 
 func finish_wave(game) -> void:
 	game.dust.clear()
+	if game.line_contract>=0:commission_cycle(game)
 
 
 # Saved at the turn between the last two trains. A rewind to the start

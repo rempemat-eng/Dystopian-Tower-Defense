@@ -40,7 +40,7 @@ static func rotor(base:Vector2,bearing:float)->Vector2:
 	return base+Vector2(spindle.x,spindle.z)*Map.pixels()-Map.lift(spindle.y)
 
 func hit(screen_point:Vector2)->bool:
-	if app.game.restriction=="fixed":return false
+	if app.game.line_contract>=0 or app.game.restriction=="fixed":return false
 	if app.game.fan.is_empty() or app.game.phase!="build" or app.modal!="": return false
 	if app.aiming or app.chosen!="": return false
 	var p:=to_local(screen_point)
@@ -61,6 +61,11 @@ func _draw():
 	if g.fan.is_empty() or app.modal!="": return
 	var p:=Map.screen(_origin())
 	var tint:=ICE if app.prefs.colorblind else LIME
+	if g.phase=="build" and g.line_contract>=0 and app.tutor.practicing():
+		_dust(g.dust)
+		_gusts(p,g.fan.angle,tint)
+		_scour(p,tint)
+		return
 	if g.phase=="build" and g.dust:
 		_dust(g.dust)
 		_scour(p,tint)

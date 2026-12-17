@@ -955,7 +955,7 @@ func _vehicle(e: Dictionary, time: float, dt: float) -> void:
 	elif e.type == "crawler":
 		rig.submerged = DrillTrail.depth(e,rig.submerged,dt,false)
 		h = lerpf(h,-.63,smoothstep(0,1,rig.submerged))
-		pitch += DrillTrail.angle(rig.submerged,e.burrowed)
+		pitch += DrillTrail.angle(rig.submerged,e.burrowed or e.get("cut_shield",false))
 		rig.head.visible=rig.submerged<1.
 	var anchor:=Map.anchor(e)
 	rig.position = Vector3(anchor.x,h+e.get("height",0.)+e.get("axle_rise",0.),anchor.y)

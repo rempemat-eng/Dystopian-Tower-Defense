@@ -123,7 +123,7 @@ func _vehicle(e:Dictionary,time:float,dt:float):
 		if e.type=="crawler":
 			rig.submerged=DrillTrail.depth(e,rig.submerged,dt,fresh)
 			h-=.88*smoothstep(0.,1.,rig.submerged)
-			pitch+=DrillTrail.angle(rig.submerged,buried)
+			pitch+=DrillTrail.angle(rig.submerged,buried or e.get("cut_shield",false))
 			rig.van.visible=rig.submerged<1.
 			rig.van.submerged=rig.submerged
 		var span:=rig.van.bed.limits.size*rig.van.unit

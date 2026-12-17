@@ -85,6 +85,6 @@ static func step(g):
 	var source:={"type":"charge","id":-1,"radius":packet.radius,"level":1,"branch":-1}
 	# Use the normal kill path for income, towing, the boss and salvage.
 	for e in g.enemies.duplicate():
-		if g.airborne(e) or e.burrowed or absf(e.height-packet.height)>.82:continue
+		if g.airborne(e) or (e.burrowed and g.line_contract<0) or absf(e.height-packet.height)>.82:continue
 		if e.get("tanks",0)>0 or not g._in_range(e,packet,packet.radius):continue
 		g._hit(source,e,g.spell_damage(),false)

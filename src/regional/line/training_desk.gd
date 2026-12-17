@@ -1,5 +1,5 @@
 extends "res://src/hud.gd"
-## A roster, a shop plate and two ordered branches. Inspect a skill first,
+## A roster, a shop plate and three ranks and one capstone. Inspect a skill first,
 ## then sign the order. A change of mind costs nothing after purchase.
 const Trade=preload("res://src/regional/line/trade.gd")
 const Records=preload("res://src/regional/line/book.gd")
@@ -101,13 +101,13 @@ func _select(key:String):
 	_cancel()
 
 func _owned(i:int)->bool:
-	return i<0 or i in records.ranks.get(job,[])
+	return i<0 or records.branch_tip(job,i)>=0
 
 func _fitted()->int:
 	return records.active.get(job,-1)
 
 func _on_path(index:int,tip:int)->bool:
-	return index==tip or (index>=0 and tip>=index and tip-index<=tip%3)
+	return index==tip or (index>=0 and index<3 and tip>=index)
 
 func _label_for(i:int)->String:
 	return "No training" if i<0 else Trade.JOBS[job][i][0]
@@ -191,7 +191,7 @@ func _input(event:InputEvent):
 			_:
 				if spell_tab and event.keycode>=KEY_1 and event.keycode<=KEY_9:
 					_choose("spell/"+str(event.keycode-KEY_1))
-				elif event.keycode>=KEY_1 and event.keycode<=KEY_6:
+				elif event.keycode>=KEY_1 and event.keycode<=KEY_5:
 					_choose("node/"+str(event.keycode-KEY_1))
 	if event is InputEventMouse:
 		app.cursor=event.position
@@ -216,20 +216,20 @@ func _line(x:float,y:float,text:String,n:int,c:Color,w:int,f:Font=heavy,align:=H
 	if f.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,n).x>w+.5:overflow=true
 	menu_text(f,Vector2(x,y),text,align,w,n,c)
 
-func _blurb(p:Vector2,text:String,colour:Color):
+func _blurb(p:Vector2,text:String,colour:Color,width:=188):
 	for n in [16,15,14]:
 		var lines:=PackedStringArray()
 		var phrase:=""
 		for word in text.split(" ",false):
 			var test:=word if phrase=="" else phrase+" "+word
-			if book.get_string_size(test,HORIZONTAL_ALIGNMENT_LEFT,-1,n).x>188:
+			if book.get_string_size(test,HORIZONTAL_ALIGNMENT_LEFT,-1,n).x>width:
 				lines.append(phrase)
 				phrase=word
 			else:phrase=test
 		lines.append(phrase)
 		if lines.size()>3 and n!=14:continue
 		if lines.size()>3:overflow=true
-		for i in lines.size():_line(p.x,p.y+i*19,lines[i],n,colour,188,book)
+		for i in lines.size():_line(p.x,p.y+i*19,lines[i],n,colour,width,book)
 		return
 
 func _price(n:int)->String:
@@ -296,13 +296,13 @@ func _index():
 		if not allowed:
 			_lock(234,y+12,tint)
 		else:
-			for k in 6:
-				var ink:Color=INK if chosen else ICE
-				var mark:Color=ink if k in records.ranks.get(key,[]) else Color("896c39") if chosen else RULE
-				var x:=209+12*(k%3)
-				var z:=y+7+8*(k/3)
-				if _on_path(k,records.active.get(key,-1)):box(x-1,z-1,9,6,ink)
-				else:box(x,z+1,7,2,mark)
+			var ink:Color=INK if chosen else ICE
+			var stage:int=records.active.get(key,-1)
+			for k in 3:
+				var x:=208+9*k
+				if _on_path(k,stage):box(x,y+8,6,9,ink)
+				else:box(x,y+12,6,2,ink if k in records.ranks.get(key,[]) else RULE)
+			if stage>=3:_line(236,y+18,"A" if stage==3 else "B",15,ink,12)
 
 func _profile():
 	var order:int=Records.ISSUE[job]
@@ -338,33 +338,24 @@ func _pipe(a:Vector2,z:Vector2,tint:Color):
 	draw_line(a,z,tint,3.,true)
 
 func _branches():
-	_line(552,104,"Skills on the same branch work together.",18,PAPER,516,book)
-	_line(1072,104,"1–6    CHOOSE A SKILL",18,BRASS,176,heavy,HORIZONTAL_ALIGNMENT_RIGHT)
-	var pivot:=Vector2(532,296)
-	_pipe(Vector2(508,296),pivot,BRASS)
-	for branch in 2:
-		var pin:=Vector2(532,204+192*branch)
-		var opened:bool=_on_path(branch*3,_fitted())
-		var tint:=AQUA if opened else EDGE
-		_pipe(pivot,pin,tint)
-		_pipe(pin,pin+Vector2(30,0),tint)
-		for j in 2:
-			var start:=pin+Vector2(234+j*240,0)
-			_pipe(start,start+Vector2(30,0),AQUA if _on_path(j+1+3*branch,_fitted()) else EDGE)
-		for i in 3:
-			var slot:=branch*3+i
-			_tile(slot,Rect2(Vector2(552+240*i,128+192*branch),CARD))
-		draw_circle(pin,10.,DARK,true,-1,true)
-		_line(523,pin.y+5,"A" if not branch else "B",15,tint,18,heavy,HORIZONTAL_ALIGNMENT_CENTER)
-	nut(532,296,7,BRASS)
+	_line(552,104,"TRAIN IN ORDER    /    EACH RANK ADDS TO THE LAST",18,ICE,488)
+	_line(1056,104,"1–5    INSPECT",18,BRASS,192,heavy,HORIZONTAL_ALIGNMENT_RIGHT)
+	for i in 3:
+		var x:=552+240*i
+		_pipe(Vector2(x-27,204),Vector2(x+5,204),ICE if _on_path(i,_fitted()) else EDGE)
+		_tile(i,Rect2(Vector2(x,128),CARD))
+	_line(552,307,"AT RANK 3    /    CHOOSE ONE CAPSTONE",18,ICE,385)
+	_line(944,307,"SWAP BETWEEN THEM FOR FREE",17,BRASS,304,heavy,HORIZONTAL_ALIGNMENT_RIGHT)
+	for i in 2:_tile(3+i,Rect2(552+360*i,320,336,152))
 
 func _tile(slot:int,r:Rect2):
 	var name_:String=Trade.JOBS[job][slot][0]
 	var key:="node/"+str(slot)
 	var owned:=_owned(slot)
 	var fitted:=_on_path(slot,_fitted())
-	var ready:bool=records.unlocked(job) and (slot%3==0 or _owned(slot-1))
+	var ready:bool=records.unlocked(job) and (slot==0 or _owned(mini(2,slot-1)))
 	var p:=r.position
+	var w:=int(r.size.x)
 	var trim:=ICE if owned else BRASS if ready else MUTE
 	controls[key]=r
 	if slot==focus or hover==key:slab(r.grow(3),GOLD if slot==focus else ICE,5)
@@ -372,16 +363,20 @@ func _tile(slot:int,r:Rect2):
 	_enamel(r,body.darkened(.17) if key==press else body,4)
 	slab(Rect2(p+Vector2(13,11),Vector2(24,22)),trim,2)
 	_line(p.x+13,p.y+28,str(slot+1),17,INK,24,heavy,HORIZONTAL_ALIGNMENT_CENTER)
+	if slot>=3:_line(p.x+48,p.y+28,"A" if slot==3 else "B",17,trim,24)
 	if owned:
-		_line(p.x+45,p.y+28,"ACTIVE" if fitted else "OWNED",17,PAPER if fitted else ICE,151,heavy,HORIZONTAL_ALIGNMENT_RIGHT)
+		var status:="ACTIVE" if fitted else "FREE SWAP" if slot>=3 else "PAID"
+		_line(p.x+45,p.y+28,status,17,PAPER if fitted else ICE,w-64,heavy,HORIZONTAL_ALIGNMENT_RIGHT)
 	else:
 		var c:=GOLD if ready else MUTE
-		_punch(p+Vector2(113,23),c)
-		_line(p.x+132,p.y+28,_price(records.cost(slot)).to_upper(),16,c,74)
-	_line(p.x+12,p.y+56,name_.to_upper(),21,PAPER if ready else IVORY,191)
-	box(p.x+13,p.y+64,188,1,Color(PAPER,.20))
-	_blurb(p+Vector2(13,85),Trade.JOBS[job][slot][1],PAPER if fitted else SUB)
-	if not ready:_lock(p.x+191,p.y+136,EDGE)
+		_punch(p+Vector2(w-103,23),c)
+		_line(p.x+w-84,p.y+28,_price(records.cost(slot)).to_upper(),16,c,74)
+	_line(p.x+12,p.y+56,name_.to_upper(),21,PAPER if ready else IVORY,w-25)
+	box(p.x+13,p.y+64,w-28,1,Color(PAPER,.20))
+	_blurb(p+Vector2(13,89),Trade.JOBS[job][slot][1],PAPER if fitted else SUB,w-28)
+	if slot<3:
+		for i in 3:box(p.x+13+i*48,p.y+123,43,5,trim if i<=slot else RULE)
+	if not ready:_lock(p.x+w-25,p.y+132,EDGE)
 
 func _order():
 	_enamel(Rect2(280,488,968,144),INK,6)
@@ -390,7 +385,7 @@ func _order():
 	var fitted:=_on_path(focus,_fitted())
 	var active:bool=ready and not fitted and (owned or records.can_buy(job,focus))
 	var state:="ACTIVE"
-	var timing:="Switch branches for free. Keep all purchases."
+	var timing:="Ranks stay active with either capstone."
 	if not ready:
 		state="CREW LOCKED"
 		timing="Reach "+Records.NAMES[Records.ISSUE[job]]+" on the Regional Line."
@@ -398,9 +393,9 @@ func _order():
 		if owned:
 			state="SWITCH"
 			timing="Keep purchases and turn off training." if focus<0 else "Use "+Trade.path_label(records.branch_tip(job,focus))+" for free."
-		elif focus%3 and not _owned(focus-1):
+		elif focus>0 and not _owned(mini(2,focus-1)):
 			state="LOCKED"
-			timing="First buy "+_label_for(focus-1)+" on this branch."
+			timing="First buy "+_label_for(mini(2,focus-1))+"."
 		elif not active:
 			state="NEED STAMPS"
 			timing="Earn "+_price(records.cost(focus)-available)+" more to fit "+_label_for(focus)+"."
@@ -412,7 +407,7 @@ func _order():
 	_line(304,552,_label_for(focus).to_upper(),27,PAPER,291)
 	_line(600,552,timing,18,ICE,400,font)
 	box(304,576,920,1,RULE)
-	_line(304,608,"Buy skills with stamps. During a shift, spend scrap on either refit path. Both keep your active skills.",17,SUB,884,book)
+	_line(304,608,"Stamps train the crew permanently. During a shift, both Q and E refits cost scrap and keep your training.",17,SUB,884,book)
 	_button("sign",Rect2(1016,520,208,40),("ENTER    " if active else "")+state,GOLD if active else IRON,INK if active else SUB,active)
 
 func _signed_spell(slot:int)->bool:

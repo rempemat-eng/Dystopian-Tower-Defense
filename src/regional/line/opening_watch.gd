@@ -12,7 +12,7 @@ const OPENINGS:=[
 		"Protect the first wreck from the Picker coming up behind it.",
 	],[
 		"Cover the weighbridge where both grades meet.",
-		"Aim the fan across the first Lime tipper to clear its dust.",
+		"Watch the fan clear chalk behind the first Lime tipper.",
 		"Separate the first Breaker from the queue before it shoves.",
 	]
 ]
@@ -62,11 +62,11 @@ const CUT:=[
 	["High wire",1.61,.89,4.42,"RTbrbk hrrbtb bBhrSbb rrbrTB hRbbRb BbrTRs bRrb",
 		"Keep a gun on the ridge flight while Tippers mask the road."],
 	["Crosswind",1.9,.86,4.55,"tbrbB rthBBb Rbbrb TBrbbz bbrBB rTBrb tHbbsr",
-		"Turn the fan toward the bench carrying the next Tipper."],
+		"Guard the bench outside the fan’s sweep."],
 	["Under the belt",2.14,.83,4.41,"CrtBr cbhsrB CtBcb rccbrb bBCrrT CrHTCb kkbCrb CtbBrs",
 		"Cover the place where each Auger surfaces near the belt."],
 	["Upper bench",2.49,.79,4.67,"TTbrZ RTrBb rTBbsB tbrhBz RTbBrb TrBzbr cRhrbB",
-		"Turn the fan up the grade before the paired Tippers arrive."],
+		"Watch the far grade while the fan clears the first tipper."],
 	["Scale queue",2.57,.78,4.56,"HhTrrb CrzrbB crRbTB cBrBtz bBrrZB rthbrC CrbRRz Rctbrs",
 		"Aim a mortar at the two Bowsers meeting at the scales."],
 	# Both tips arrive together. Breakers drive the pair into a jam on

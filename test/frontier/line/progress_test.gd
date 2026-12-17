@@ -156,16 +156,13 @@ func accounting():
 	expect(not book.stamp(0,Duty.new(0,0,0,20,true)) and book.balance()==14,"Changing mode does not repeat a challenge")
 	expect(book.stars(0)==2 and book.total()==3,"Best old rating plus one challenge star")
 	expect(not book.buy("sight",0) and not book.buy("comb",2) and not book.buy("comb",4),"Open issue and previous fitting required")
-	expect(book.buy("comb",3) and book.buy("comb",0) and not book.buy("comb",3),"Independent first ranks")
-	expect(book.active=={"comb":0} and book.balance()==12,"Purchases replace the fitted node")
-	expect(book.fit("comb",3) and not book.fit("comb",4) and book.balance()==12,"Free refit of a purchased option only")
-	expect(book.fit("comb",-1) and book.active.is_empty() and book.balance()==12,"Factory setting leaves the purchases on file")
-	expect(book.buy("comb",4) and book.buy("comb",5),"Second branch needs no first-branch capstone")
-	expect(book.fit("comb",3) and book.active.comb==5,"Select any bought node to issue the full path")
-	expect(book.fit("comb",0) and book.active.comb==0 and book.fit("comb",4),"Other path stays separate")
-	book.active.comb=3
-	expect(Book.Store.stage(target,book._snapshot()) and Book.Store.install(target,true,false),"Write legacy choice of first rank")
-	book.active.comb=5
+	expect(not book.buy("comb",3) and book.buy("comb",0) and not book.buy("comb",0),"Single first rank")
+	expect(book.active=={"comb":0} and book.balance()==13,"First rank fits automatically")
+	expect(book.buy("comb",1) and not book.fit("comb",3) and book.balance()==12,"No early capstone")
+	expect(book.fit("comb",-1) and book.active.is_empty() and book.balance()==12,"Disable without losing ranks")
+	expect(book.buy("comb",2) and book.buy("comb",4) and not book.buy("comb",3),"Choose only one perk")
+	expect(book.fit("comb",3) and book.active.comb==3 and book.ranks.comb==[0,1,2,3],"Exchange capstone")
+	expect(book.fit("comb",0) and book.active.comb==3 and book.fit("comb",4) and book.balance()==8,"Keep all ranks and swap for free")
 	var copy:=Log.new()
 	expect(copy.warning=="" and copy._snapshot()==book._snapshot(),"Load memberships, receipts, rosters and fitted practices together")
 	expect(copy.reset_skills() and copy.active.is_empty() and copy.ranks.is_empty() and copy.balance()==14,"Return all spent stamps")
@@ -187,7 +184,7 @@ func season():
 		expect(book.stamp(i,Duty.new(i,1,0,11,true)),"First challenge "+Book.NAMES[i])
 	expect(book.earned()==210 and book.total()==32,"Every legacy stamp and eight challenge stars")
 	for job in Book.ISSUE:
-		for node in [0,3,4,1,2,5]:
+		for node in [0,1,2,4]:
 			var before:=book.balance()
 			expect(book.buy(job,node) and book.active[job]==node and before-book.balance()==book.cost(node),"Rank %s %d"%[job,node])
 		var team:=book.loadout(0)
@@ -195,15 +192,15 @@ func season():
 		expect(book.assign(0,team) and job in book.loadout(0),"Return to the Pass with "+job)
 		team.clear()
 		expect(book.loadout(0).size()==5,"No alias into assigned roster")
-	expect(book.balance()==0 and book.ranks.size()==21,"210 stamps cover the 21 trees")
-	expect(not book.train_spell("spill",1,true),"Crew and spell training spend the same stamps")
+	expect(book.balance()==84 and book.ranks.size()==21,"Each full crew training costs six stamps")
+	expect(book.train_spell("spill",1,true) and book.balance()==83,"Crew and spell training spend the same stamps")
 	expect(book.reset_line() and not book.taught("deadwater") and book.earned()==0 and book.unlocked_jobs().size()==3 and book.rosters.is_empty(),"Line reset clears all progress")
 
 func spells():
 	var book:=Log.new()
 	expect(book.spell_count()==1 and not book.train_spell("spill",1,true),"No borrowing stamps for spells")
 	expect(book.stamp(0,Duty.new(0,1,3,20)) and book.buy("repeater",0),"Initial crew receipt")
-	# A signed edition-two book must preserve all skills and earnings.
+	# A signed edition-two book refunds retired skills and preserves all earnings.
 	var old:=ConfigFile.new()
 	expect(old.load(target)==OK,"Load private stamp book")
 	old.erase_section_key("line","overtime_imported")
@@ -215,7 +212,7 @@ func spells():
 	expect(old.save(target)==OK,"Write prior release format")
 	var original:=FileAccess.get_sha256(target)
 	var restored:=Log.new()
-	expect(not restored.warning and restored._snapshot()==book._snapshot(),"Migrate pre-spell progress")
+	expect("Returned 1 crew stamp" in restored.warning and restored.balance()==book.earned() and restored.results==book.results,"Migrate pre-spell progress")
 	expect(original==FileAccess.get_sha256(target),"Read-only until the next purchase")
 	expect(not restored.train_spell("charge",2,true) and not restored.train_spell("spill",3,true),"No early spell or invalid order")
 	expect(restored.stamp(1,Duty.new(1,0,3,18)) and restored.spell_count()==2,"Issue at Salt")
@@ -289,29 +286,34 @@ func old_points():
 		for mode in 3:prior.stamp(i,Duty.new(i,mode,3,15))
 		prior.stamp(i,Duty.new(i,1,0,11,true))
 	prior.imported=true
+	var retired:={}
+	var active:={}
 	for job in Book.ISSUE.keys().slice(0,20):
-		for node in 6:prior.buy(job,node)
+		retired[job]=[0,1,2,3,4,5]
+		active[job]=5
 	for id in Book.SpellBook.IDS:
 		for bit in Book.SPELL_BITS:prior.train_spell(id,bit,true)
-	expect(prior.balance()==1 and prior._save(),"Legacy receipts fund the full signed loadout")
+	expect(prior.balance()==201 and prior._save(),"Legacy receipts fund the full signed loadout")
 	var old:=ConfigFile.new()
 	expect(old.load(target)==OK,"Open signed fixture")
 	for field in ["seal","infinite","overtime_imported"]:old.erase_section_key("line",field)
 	old.set_value("line","edition",3)
+	old.set_value("line","ranks",retired)
+	old.set_value("line","active",active)
 	old.set_value("line","seal",old.encode_to_text().sha256_text())
 	expect(old.save(target)==OK,"Write pre-contract profile")
 	var book:=Log.new()
-	expect(book.warning.is_empty() and book._snapshot()==prior._snapshot() and book.balance()==1,"Restore training, refits, spells and all paid stamps")
-	expect(book.stamp(0,ticket(0,0,20)) and book.balance()==1,"Better reserve does not reissue three old stars")
+	expect("Returned 200 crew stamps" in book.warning and book._snapshot()==prior._snapshot() and book.balance()==201,"Refund old training and restore spells")
+	expect(book.stamp(0,ticket(0,0,20)) and book.balance()==201,"Better reserve does not reissue three old stars")
 	var profile:=Profile.new("")
 	var id:=Book.IDS[0]
 	var wins:={"wins":1,"stars":2,"best_water":12}
 	var old_runs:=[{"score":6,"receipt":Profile._receipt(id,0,6)},{"score":13,"receipt":Profile._receipt(id,1,13)},{"score":18,"receipt":"torn"}]
 	profile._load_progress({"version":10,"records":[[null,wins,null]],"overtime_records":{id:old_runs}},[id])
-	expect(book.import_profile(profile) and book.best_infinite(0)==13 and book.balance()==3,"Credit only the highest verified Overtime record")
+	expect(book.import_profile(profile) and book.best_infinite(0)==13 and book.balance()==203,"Credit only the highest verified Overtime record")
 	var again:=Log.new()
-	expect(not again.import_profile(profile) and not again.bank_infinite(0,10) and again.balance()==3,"No duplicate Overtime stamps")
-	expect(again.bank_infinite(0,15) and again.balance()==4,"Pay only the missing milestone")
+	expect(not again.import_profile(profile) and not again.bank_infinite(0,10) and again.balance()==203,"No duplicate Overtime stamps")
+	expect(again.bank_infinite(0,15) and again.balance()==204,"Pay only the missing milestone")
 	expect(again.reset_line() and not Log.new().import_profile(profile) and Log.new().earned()==0,"Reset blocks reimport")
 	clean()
 
@@ -348,13 +350,13 @@ func bad_pages():
 	expect(not book.bank_infinite(0,5) and book._snapshot()==cleared,"Unwritable high score can be retried")
 	expect(not book.reset_line() and book._snapshot()==cleared,"No phantom erase")
 	expect(DirAccess.remove_absolute(blocker)==OK,"Unblock private staging path")
-	expect(book.buy("comb",0) and book.balance()==2 and book.buy("comb",1) and book.balance()==0,"Can spend exact funds after failed writes")
+	expect(book.buy("comb",0) and book.balance()==2 and book.buy("comb",1) and book.buy("comb",2) and book.balance()==0,"Can spend exact funds after failed writes")
 	expect(not book.buy("pitch",0) and book.balance()==0,"No borrowing from an unearned score")
 	var broken:=FileAccess.open(target,FileAccess.WRITE)
 	broken.store_string("[line]\nedition=2\n")
 	broken.close()
 	var prior_state:=Log.new()
-	expect(prior_state.warning!="" and prior_state.active.get("comb")==0,"Partial write falls back one transaction")
+	expect(prior_state.warning!="" and prior_state.active.get("comb")==1,"Partial write falls back one transaction")
 	clean()
 
 func _initialize():

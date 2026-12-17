@@ -5,22 +5,22 @@ const NOTES={
 	"repeater":"Follows the fastest light raider until it leaves range.",
 	"mortar":"Leads heavy vehicles and aims into packed traffic.",
 	"comb":"Catches the next ground vehicle crossing the strip.",
-	"winch":"Holds the largest load, then reels if Auto scrap is on.",
+	"winch":"Holds the biggest load, then the one nearest the depot.",
 	"sight":"Stays on the toughest heavy vehicle in sight.",
 	"rack":"Picks the vehicle with the most plates left.",
 	"flak":"Picks repairing balloons, then tight groups in the air.",
-	"watch":"Lights the vehicle most other crews can reach.",
+	"watch":"Finds Covered drays first, then marks a busy target.",
 	"pitch":"Picks exposed riders before enclosed cabs.",
 	"standpipe":"Pushes shoulder riders and light cabs first.",
 	"gang":"Cuts Chain tractor carts and towing lines first.",
-	"block":"Stops a Pinch cab before bikes and buggies.",
-	"bell":"Calls out covered vehicles first.",
+	"block":"Stops a Pinch cab before other traffic.",
+	"bell":"Calls exposed drays and felt loads first.",
 	"sorter":"Strips working felt rolls and covered cabs first.",
 	"decant":"Weighs whoever would take the most at the gate.",
-	"scale":"Weighs a loaded sling before other heavy loads.",
+	"scale":"Checks the workshop and loaded slings first.",
 	"capstan":"Catches a Pontoon van before other riders.",
-	"condenser":"Clears steaming vehicles before other cabs.",
-	"grit":"Catches Ice runners before bikes and buggies.",
+	"condenser":"Rinses steam workers first.",
+	"grit":"Catches Ice runners before other fast cabs.",
 	"blade":"Cuts the most plated ground vehicle in reach.",
 	"nest":"Splits fire by lowest health. All hands can hit one cab."}
 
@@ -48,7 +48,7 @@ static func point(g,e:Dictionary,seconds:float)->Vector2:
 # flight. Re-evaluate with current speed after braking, shunting or rescue.
 static func remaining(g,e:Dictionary)->int:
 	var hp:int=e.hp
-	if not g.pending or g.airborne(e) or e.burrowed or g._deck_shields(e):return hp
+	if not g.pending or g.airborne(e) or (e.burrowed and g.line_contract<0) or g._deck_shields(e):return hp
 	var plates:int=e.armor
 	for p in g.pending:
 		if p.kind not in ["lob","after"] or p.sound or p.tower.get("sold",false):continue
@@ -61,14 +61,14 @@ static func remaining(g,e:Dictionary)->int:
 		var mode:Dictionary=p.tower.get("practice",{})
 		if mode:d=roundi(d*mode.get("primary" if p.target==e.id else "secondary",1.))
 		if e.jammed:d=roundi(d*(1.15 if p.target!=e.id and g._markable(e) else g.JAM_MULTIPLIER))
-		hp-=d
+		hp-=g.guarded_hit(p.tower,e,d)
 	return hp
 
 static func group(g,e:Dictionary,radius:float,sky:bool)->int:
 	var number:=0
 	for other in g.enemies:
 		if other.id==e.id or g.airborne(other)!=sky:continue
-		if not sky and (other.burrowed or absf(e.get("height",0.)-other.get("height",0.))>.85):continue
+		if not sky and ((other.burrowed and g.line_contract<0) or absf(e.get("height",0.)-other.get("height",0.))>.85):continue
 		if g._in_range(e,other,radius):number+=1
 	return number
 
@@ -87,7 +87,7 @@ static func score(g,t:Dictionary,e:Dictionary)->float:
 			return (1e6 if heavy else 0.)+e.hp
 		"rack","blade":return e.armor
 		"winch":
-			if t.level==3 and t.branch==1 and e.hook>=0:return 1000.
+			if g.line_contract<0 and t.level==3 and t.branch==1 and e.hook>=0:return 1000.
 			return e.get("damage",0)
 		"pitch":return 2. if e.type in ["bike","pinch","sled"] else float(e.type=="buggy")
 		"flak":
@@ -95,6 +95,7 @@ static func score(g,t:Dictionary,e:Dictionary)->float:
 			if e.get("service_left",0.)>0.:return 100.
 			return 1.+group(g,e,t.get("practice",{}).get("flock",2.25),true)
 		"watch":
+			if g.concealed(e):return 100.
 			var n:=0
 			for post in g.towers:
 				if post.type in ["watch","comb","bell"] or not g._in_range(post,e,post.range):continue
@@ -104,8 +105,8 @@ static func score(g,t:Dictionary,e:Dictionary)->float:
 		"bell":return float(e.get("wrapped",false) or e.get("cover",0.)>0. or e.type=="dray")
 		"block":return float(e.type=="pinch")
 		"condenser":return float(e.get("working",false) or e.type in ["flush","boiler"])
-		"scale":return float(e.type in ["hauler","sling"])
-		"decant":return float(e.get("damage",0))
+		"scale":return 3. if e.type=="shop" else (2. if e.type=="sling" else float(e.type=="hauler"))
+		"decant":return float(e.get("damage",0))+int(e.type=="bladder" and e.damage>1)*.5
 		"gang":return 2. if e.type=="chain" and e.get("carts",2)>0 else float(g._specialty(t,e)>0)
 		"grit":return 2. if e.type=="sled" else float(light)
 		"sorter":return float(e.get("rolls",false) or e.get("cover",0.)>0. or e.type in ["dray","carrier","press"])

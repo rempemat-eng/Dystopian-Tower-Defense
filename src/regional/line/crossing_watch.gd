@@ -76,7 +76,7 @@ const COAST:=[
 
 const INDUCTION:=[
 	[
-		[0.83,"Cover two stretches of the causeway with the first pad."],
+		[0.83,"Cover two stretches of the causeway from the same bank."],
 		[1.21,"Lift a Bowser wreck before a flatbed can rebuild it."],
 		[2.72,"Take the first wreck by hand if you need the crane for the Picker."],
 		[2.31,"Cover the low flight path across the salt pans."]],

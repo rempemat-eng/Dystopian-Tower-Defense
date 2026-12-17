@@ -49,9 +49,9 @@ const VEHICLE_NOTES={
 		"Trace the flight line to the landing strip. A stopped convoy cannot hold a wing."],
 	"crawler":[Game.AUGER_ROLE,Game.AUGER_COUNTER+" Watch its dust trail. It surfaces before the depot."],
 	"boss":["The first crush deploys four guard plates once. At RAM IN, keep firing before the 3 s rush.",OPENING],
-	"tipper":["The quarry sends road stone under a split cover. A chalk trail hangs for 3 s and breaks long ground sightings.",
-		"Aim the fan before dispatch. Cover the scale or clear one approach. Close sightings within 3 m still work."],
-	"rake":["At CHALK IN, dust covers both grades after 2.5 s. Aim the fan across the scale before dispatch.",OPENING],
+	"tipper":["The quarry sends road stone under a split cover. Chalk hangs for 3 s and slows long shots.",
+		"Keep direct fire within 3 m or use a Stovepipe to shoot over the dust."],
+	"rake":["At CHALK IN, dust covers both grades after 2.5 s. Cover the merge with a close post.",OPENING],
 	"flatbed":["The yard crew claims a wreck for 2.5 s. After the bed drops, the same cab leaves as a Buggy with its damage intact.",
 		"Soak the truck or destroy it, then collect the load. Each flatbed gets one attempt."],
 	"jack":["One loose load 1.65–3.1 m ahead fills the rack. At LIFT NOW, bank it within 2.5 s to deny eight plates.",OPENING],
@@ -189,15 +189,20 @@ func _index():
 	_equipment("Spillway","Spillway","All stops","B","28 s cooldown","60 scrap","Slows traffic",
 		"Press B and click anywhere on the road to slow traffic, break a tow or stop a repair.",
 		"A flood can also stop a ram. Backflush doubles the duration and the scrap cost.")
-	_equipment("CREW","Auto scrap","All stops","V","Take or toggle","No cost","3 clear seconds",
-		"V takes loose wrecks between waves. Otherwise V toggles automatic collection. Hand collection challenges disable both.",
-		"Pickers, flatbeds and heavies within 5 m behind stop the clock. In chalk, crews stay inside the fan arc.")
-	_equipment("REPAIR","Depot repair","All stops","J","From wave 5","3 in stock","+"+cost,
-		"Patch a damaged tank before or during a wave. The depot cannot hold more than its starting supply.",
-		"Stock costs %d, %d, then %d. Overtime adds a %d-scrap seal after waves 15, 20, 25… Portable kit once, Crew van none."%(Game.REPAIR_PRICES+[Game.RETURN_REPAIR]))
-	_equipment("FAN","Crosswind fan","Limekiln Cut","G","Between waves","No cost","9.5 m reach",
-		"Select the fan and click the road to set its bearing. The arc stays fixed during the wave.",
-		"The arc clears chalk and stops shoulder sprints. In dust, click outside the arc to salvage by hand.")
+	if app.game and app.game.line_contract>=0:
+		_equipment("CREW","Wreck salvage","All stops","Click","During a wave","No cost","Up to 42 scrap",
+			"Click to take the current price. A light cab crossing a wreck can raise its value. Pickers and heavy trucks can cost you the load.",
+			"Loose wrecks pay at wave clear. Only clicks count toward Hand salvage.")
+	else:
+		_equipment("CREW","Auto scrap","All stops","V","Take or toggle","No cost","3 clear seconds",
+			"V takes loose wrecks between waves. Otherwise V toggles automatic collection. Hand collection challenges disable both.",
+			"Pickers, flatbeds and heavies within 5 m behind stop the clock. In chalk, crews stay inside the fan arc.")
+		_equipment("REPAIR","Depot repair","All stops","J","From wave 5","3 in stock","+"+cost,
+			"Patch a damaged tank before or during a wave. The depot cannot hold more than its starting supply.",
+			"Stock costs %d, %d, then %d. Overtime adds a %d-scrap seal after waves 15, 20, 25… Portable kit once, Crew van none."%(Game.REPAIR_PRICES+[Game.RETURN_REPAIR]))
+	_equipment("FAN","Crosswind fan","Limekiln Cut","Auto","Each wave","No cost","5.2 s sweep",
+		"The fan sweeps between the high and rail grades, clearing chalk at the scales.",
+		"Cover the grade away from the wind. Fixed bearing keeps the fan on the high grade.")
 	_equipment("CRANE","Yard crane","Salt Exchange","C","Once a wave","No cost","%d scrap"%Game.WRECK_CAP,
 		"Select the crane, then click a loose wreck. Lift before a crush. A scorched load has already lost value.",
 		"Free a claimed load first. Gates close south to north. Freight waits for cabs and trailers on the tracks.")
@@ -354,10 +359,10 @@ func _draw():
 func _basics():
 	# The general rules stay available even on a brand new profile.
 	var notes=[
-		["HOLD THE DIESEL DEPOT","Each raider takes diesel. Keep one drum through wave ten. Standpipe surges use diesel. Spells cost scrap."] if _reserve=="fuel" else ["HOLD THE WATER DEPOT","Raiders take water at the depot. Stop them for ten waves. Lose the last water and the pumps stop."],
+		["HOLD THE DIESEL DEPOT","Each raider takes diesel. Keep one drum to the end. Standpipe surges use diesel. Spells cost scrap."] if _reserve=="fuel" else ["HOLD THE WATER DEPOT","Raiders take water at the depot. Stop every convoy. Lose the last water and the pumps stop."],
 		["STAFF THE ROAD","Choose crews before departure. Build during a wave or take your time between convoys. Inspect a crew to pick its refit."],
 		["READ THE QUEUE","Brake lights mark a queue. After %d seconds lost, a hot engine resists further slows. Arrows point to threats off screen."%Game.DELAY_LIMIT],
-		["SALVAGE","Click a loose wreck for scrap. Passing light traffic raises its value to %d. A heavy or the next wave clears it."%Game.WRECK_CAP],
+		["SALVAGE","Light traffic raises wrecks to %d scrap. Click before a heavy or Picker arrives. Safe wrecks pay at wave clear."%Game.WRECK_CAP],
 		["KEEP A RECORD","Meet vehicles, place crews and fit each branch to record it here. Discoveries stay with the union across shifts."]]
 	if app.guide_origin in ["","pause"] and app.game.line_contract>=0:
 		var unit:=HUD.Reserve.unit(_reserve)

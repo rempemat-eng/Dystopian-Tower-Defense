@@ -532,6 +532,7 @@ func key(code:int):
 				rigs.sun.shadow_enabled=prefs.shadows
 			return
 		if pause_settings and code not in [KEY_M,KEY_G,KEY_F8,KEY_T,KEY_P]:return
+	if g.line_contract>=0 and code in [KEY_J,KEY_V,KEY_R] and not hold and not guide:return
 	if code==KEY_F8 and not guide and g.phase in ["wave","build"]:
 		fade_hud=not fade_hud
 		prefs.fade_hud=fade_hud
@@ -640,7 +641,8 @@ func key(code:int):
 				say("Depot refilled    /    +1 "+unit())
 				sound("build")
 			else:say("No repair window on a four-wave shift" if back or relief else "Repairs from wave 5 while short of "+unit())
-		KEY_F:action(g)
+		KEY_F:
+			if g.line_contract<0 or g.map.id=="dock":action(g)
 		KEY_B,KEY_A,KEY_Z:
 			var id:String=Game.Spells.IDS[[KEY_B,KEY_A,KEY_Z].find(code)]
 			var cancel:bool=id==aimed_spell
@@ -781,6 +783,8 @@ func pending_order()->String:
 				return instructions(g)
 	return ""
 
+var placement_wash:=preload("res://src/site_wash.gd").new()
+
 func draw_hud():
 	if not g:return
 	board.drawn_modal=modal
@@ -790,6 +794,7 @@ func draw_hud():
 		else:panel()
 		return
 	if not hud_visible:return
+	if chosen and not aimed_spell and g.line_contract>=0:placement_wash.paint(board,g,chosen,prefs.colorblind)
 	for e in g.enemies:
 		var p:=Map.actor(e)-Map.lift(2.58 if e.get("windborne",false) else 1.28)
 		if e.get("windborne",false) and p.y<82. and p.y> -80.:p.y=82.
@@ -835,7 +840,7 @@ func draw_hud():
 			var err:=refusal(pos)
 			var at:Vector2=g.rules.snap(g.map,pos)
 			circle(at,spec.range,Rust if err else Paper)
-			if err:message=err
+			if err:message=Notes.order(g)
 	if aimed_spell:
 		message=board.spell_aim(aimed_spell)
 		if over_ground():
@@ -868,7 +873,11 @@ func draw_hud():
 	board.draw_set_transform_matrix(board._zone)
 	var grade:String=contract_title() if g.line_contract>=0 else Books.MODES[difficulty]+"    /    "+contract_title()
 	var initial:bool=g.phase=="build" and g.wave==1 and not g.ledger.spent and not g.ledger.sales
-	button(LOCAL_TOOL,KEY_F,"F    "+local_status(g),Jade,true)
+	if g.line_contract>=0 and g.map.id!="dock":
+		var cycle:=local_status(g)
+		board.slab(LOCAL_TOOL,board.WELL,3)
+		label(16,75,cycle,board.fit_size(cycle,Face,18,237),Paper,237)
+	else:button(LOCAL_TOOL,KEY_F,"F    "+local_status(g),Jade,true)
 	if g.phase=="build" and not chosen and not selected_post:
 		var road_text:String=board.foreman_label(g)
 		if not road_text:road_text=dispatch_note()
@@ -889,8 +898,8 @@ func draw_hud():
 			if challenge:road_text="Dry shift. No Spillway for all ten waves. Guard the "+unit()+" supply."
 			elif extra_time:road_text="Overtime. Hold out as long as you can. Pause between waves to stand down."
 			message="Defend the depot for %d waves. Raiders take %s. At zero you lose."%[g.waves.size(),unit()]
-		elif g.yard_ready():button(Rect2(264,53,193,33),KEY_V,"V   Take loose scrap",Ochre)
-		if g.wave>=Game.REPAIR_WAVE and g.repairs<g.repair_limit():
+		elif g.line_contract<0 and g.yard_ready():button(Rect2(264,53,193,33),KEY_V,"V   Take loose scrap",Ochre)
+		if g.line_contract<0 and g.wave>=Game.REPAIR_WAVE and g.repairs<g.repair_limit():
 			button(Rect2(1063,53,202,33),KEY_J,"J   +1 %s    −%d"%[unit(),g.repair_cost()],Jade)
 		if announcement<=0.:
 			var x:=(404 if back or relief or not contracts_open else 545) if initial and g.line_contract<0 else (465 if g.yard_ready() else 270)
@@ -962,7 +971,7 @@ func panel():
 
 func _guide():
 	board._fascia(Rect2(136,8,1008,704),"FIELD GUIDE",g.map.title.to_upper())
-	var salvage:="Click wrecks for scrap." if "winch" not in g.tower_types() else "Click wrecks or press R on a Tow hook to reel them in."
+	var salvage:="Loose wrecks pay at wave clear." if g.line_contract>=0 else "Click wrecks for scrap." if "winch" not in g.tower_types() else "Click wrecks or press R on a Tow hook to reel them in."
 	var loss_note:String=board.limit_note() if g.limited() else "Each arrival costs "+unit()+"."
 	label(176,112,("Hold as long as you can. " if g.overtime else "Hold %d waves. "%g.waves.size())+loss_note+" "+salvage,19,Jade,928)
 	var pages:=entries()
@@ -980,8 +989,9 @@ func _guide():
 	var spells:=preload("res://src/spell_notes.gd").actions(g)
 	var repairs:="" if back or relief else "       J    Buy "+unit()+" from wave 5"
 	label(176,576,"Optional    /    Press a key and click the road.       "+spells,18,Paper,928)
-	label(176,600,"V    Collect between waves"+repairs+"       Tab    Change target       Del    Sell",18,Paper,928)
-	label(176,624,"G    Graphics       T    Tilt       M    Audio       P    Pause       X    Speed       F    Local equipment       Esc    Cancel",18,Paper,928)
+	var scrap:="Click wrecks to lock in the price." if g.line_contract>=0 else "V    Collect between waves"+repairs
+	label(176,600,scrap+"       Tab    Change target       Del    Sell",18,Paper,928)
+	label(176,624,"G    Graphics       T    Tilt       M    Audio       P    Pause       X    Speed       "+("F    Lift brake       " if g.map.id=="dock" else "")+"Esc    Cancel",18,Paper,928)
 	board.box(176,640,928,1,board.EDGE)
 	_choice(KEY_H,544,656,192,"ESC    /    BACK",true)
 

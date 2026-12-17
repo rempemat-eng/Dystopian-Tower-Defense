@@ -43,6 +43,7 @@ static func numbered(g)->bool:
 	return g.map.equipment.has("piled") or g.map.equipment.has("numbered")
 
 static func order(g)->String:
+	if g.map.equipment.has("free_ground"):return "Build on the marked ground"
 	return "Choose a numbered pad" if numbered(g) else "Choose a chalk mark"
 
 static func occupied(g,at:Vector2)->bool:

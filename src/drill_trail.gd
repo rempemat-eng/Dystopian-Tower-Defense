@@ -21,6 +21,11 @@ func _init():
 # Reconstruct the entry angle on paused joins too. The cutter bites
 # before the tail drops, then noses up first through the split surface.
 static func depth(e:Dictionary,last:float,dt:float,joining:bool)->float:
+	if e.get("cut_shield",false):
+		# Tilt the working end into the asphalt while the cab stays
+		# visible. Raise it without the full underground breach motion.
+		if e.burrowed:return .14*smoothstep(0.,DIVE,Drill.SECONDS-e.dig_time)
+		return 0. if joining else move_toward(last,0.,dt*.14/RISE)
 	if e.burrowed and e.has("dig_time"):
 		return clampf((Drill.SECONDS-e.dig_time)/DIVE,0.,1.)
 	if joining:return float(e.burrowed)

@@ -198,7 +198,10 @@ func _survey(game: Game) -> void:
 		_samples += 1
 		_faces.append(Rect2(p-Vector2(15,9),Vector2(30,18)))
 	bars.clear()
+	_locks.clear()
+	_signs.clear()
 	for tower in game.towers:
+		if tower.type=="sight" and tower.get("focus",0)>0:_locks[tower.lock]=true
 		if app.selected == tower.id: _focus = game._target(tower)
 		var p := _point(tower)
 		_density[_samples] = p-Vector2(0,15)
@@ -304,10 +307,13 @@ func _draw() -> void:
 				_drivers[e.id] = e
 		_damage(e,time)
 		if e.get("burn",0.)>0.: _embers(e,time)
+		if game.line_contract>=0:
+			var flags:=conditions(game,e,_locks.has(e.id))
+			if flags:_signs[e.id]=flags
 		if e.type == "boss": continue
 		if _urgent(e):
 			_first.append(e)
-		elif e.hp < e.max_hp or _heat(e)>0 or e.marked or e.get("spot",0.)>0.:
+		elif e.hp < e.max_hp or _heat(e)>0 or e.marked or _signs.has(e.id) or e.get("spot",0.)>0.:
 			_rest.append(e)
 	for w in game.wrecks: _smoke(w, time)
 	for fx in app.effects:
@@ -815,7 +821,7 @@ const SAIL:=[Vector3(.67,.84,0.),Vector3(-.27,1.18,0.),Vector3(.05,1.15,0.),
 	Vector3(-.60,.75,1.65),Vector3(-.60,.75,-1.65),
 	Vector3(-.70,.66,.53),Vector3(-.70,.66,-.53)]
 static func _gauge_lift(e:Dictionary,rig:Node3D=null)->float:
-	if e.get("burrowed",false):return 13.*Map.model_scale()
+	if e.get("burrowed",false) and not e.get("cut_shield",false):return 13.*Map.model_scale()
 	if e.type=="kite":
 		var height:=Map.glider_height(e.get("flight",1.))
 		var pose:=Basis(Vector3.UP,-e.angle)
@@ -837,6 +843,60 @@ static func _gauge_lift(e:Dictionary,rig:Node3D=null)->float:
 	var depth:=maxf(.21*facing.x,.34*e.length*facing.y)
 	return 4.+Map.lift(roof*Map.vehicle_height()).y+depth*Map.pixels().y
 
+# Each state owns one stencil position, however many crews caused it.
+# The shield takes an inset bar for breakaway plates. The boss plate
+# counter already reserves that information above its own gauge.
+const HIDDEN:=1
+const ARMOUR:=2
+const MARK:=4
+const FOCUS:=8
+const BURN:=16
+const BRAKE_STATE:=32
+const SIGNS:=[HIDDEN,ARMOUR,MARK,FOCUS,BURN,BRAKE_STATE]
+const TONES:=[LIGHT,GOLD,ICE,LIGHT,EMBER,ICE]
+var _locks:={}
+var _signs:={}
+
+static func conditions(game:Game,e:Dictionary,focused:bool)->int:
+	var state:=0
+	if game.concealed(e):state|=HIDDEN
+	if e.type!="boss" and (e.armor>0 or Game.guarded(e)):state|=ARMOUR
+	if e.get("spot",0.)>0. or e.get("relay_until",0.)>e.get("age",0.):state|=MARK
+	if focused:state|=FOCUS
+	if e.get("burn",0.)>0.:state|=BURN
+	if _slow_visible(e,game._wet(e)):state|=BRAKE_STATE
+	return state
+
+# Strokes are drawn in native HUD space. The dark stroke stays below
+# the light one, and shape carries the meaning in high-contrast mode.
+const STROKES:=[
+	[Vector2(-4,0),Vector2(0,-2),Vector2(4,0),Vector2(0,2),Vector2(-4,0)],
+	[Vector2(-3,-3),Vector2(3,-3),Vector2(3,1),Vector2(0,4),Vector2(-3,1),Vector2(-3,-3)],
+	[Vector2(-3,0),Vector2(0,-3),Vector2(3,0),Vector2(0,3),Vector2(-3,0)],
+	[Vector2(-3,0),Vector2(-1,0),Vector2(0,-3),Vector2(1,0),Vector2(3,0)],
+	[Vector2(-2,3),Vector2(-3,-1),Vector2(-1,0),Vector2(0,-4),Vector2(3,1),Vector2(1,3),Vector2(-2,3)],
+	[Vector2(-3,-3),Vector2(0,-1),Vector2(3,-3)]]
+func _stencils(flags:int,point:Vector2,solid:bool,contrast:bool):
+	for i in SIGNS.size():
+		var code:int=SIGNS[i]
+		if not (flags & code):continue
+		var strokes:Array=STROKES[i]
+		for under in [true,false]:
+			var paint:Color=KEYLINE if under else (Color.WHITE if contrast else TONES[i])
+			var weight:=3.1 if under else 1.28
+			for j in range(1,strokes.size()):
+				draw_line(point+strokes[j-1],point+strokes[j],paint,weight,true)
+			match code:
+				HIDDEN:draw_line(point+Vector2(-3,3),point+Vector2(3,-3),paint,weight,true)
+				ARMOUR:
+					if solid:draw_line(point+Vector2(-2,-.5),point+Vector2(2,-.5),paint,weight,true)
+				MARK:draw_circle(point,.75,paint)
+				FOCUS:draw_line(point+Vector2.DOWN,point+Vector2(0,4),paint,weight,true)
+				BRAKE_STATE:
+					draw_line(point+Vector2(-3,1),point+Vector2(0,3),paint,weight,true)
+					draw_line(point+Vector2(0,3),point+Vector2(3,1),paint,weight,true)
+		point.x+=10.
+
 func _health(e: Dictionary, high_contrast: bool, urgent: bool) -> void:
 	var p := _point(e)
 	# A visible Glider can be well above the convoy beneath the dock.
@@ -849,17 +909,24 @@ func _health(e: Dictionary, high_contrast: bool, urgent: bool) -> void:
 	var compact := load > .35
 	var heat := _heat(e)
 	var slowed := _slow_visible(e,app.game._wet(e))
-	if compact and not boss and heat < .6 and e.hp == e.max_hp and not slowed and not e.marked:
+	var flags:int=_signs.get(e.id,0)
+	var lead:bool=e.get("foreman",false)
+	if compact and not flags and not boss and heat < .6 and e.hp == e.max_hp and not slowed and not e.marked:
 		return
-	var length := 52 if boss else (18 if compact else 25)
+	var length := 52 if boss else (18 if compact and not lead else 25)
 	var height := (5 if boss else (2 if compact else 3))+(2 if high_contrast else 0)
 	var gauge_visible := heat > 0 and (not compact or heat >= .6)
 	var lift:=_gauge_lift(e,app.rigs.instances.get(e.id) if e.type=="kite" else null)
 	var bar := Rect2((p-Vector2(length*.5,lift)).round(), Vector2(length,height))
-	var left := 11 if e.marked else 2
-	var above := 9 if boss else 2
-	var below := 6 if gauge_visible else 2
-	var seat := bar.grow_individual(left,above,6 if e.get("spot",0.)>0. else 2,below)
+	var left := (10 if lead else 2)+(8 if e.marked else 0)
+	var above := 9 if boss else (5 if flags or lead else 2)
+	var below := 6 if gauge_visible else (5 if flags or lead else 2)
+	var right:=2
+	if flags:
+		for bit in SIGNS:
+			if flags & bit:right+=10
+	elif e.get("spot",0.)>0.:right=6
+	var seat := bar.grow_individual(left,above,right,below)
 	seat.position.x=clampf(seat.position.x,3.,1277.-seat.size.x)
 	if seat.position.y<98.:
 		var below_body:=anchor.y+.35*Map.pixels().y+5.
@@ -888,7 +955,6 @@ func _health(e: Dictionary, high_contrast: bool, urgent: bool) -> void:
 		draw_rect(Rect2(bar.position-Vector2(0,5),Vector2(roundf(length*fill),2)),GOLD if flag else LIGHT)
 	# Keep the larger, stable hover seat. Only paint the centre of it.
 	var focused:bool=e.id==_focus.get("id",-1)
-	var lead:bool=e.get("foreman",false)
 	var visible_hp:=lead or Survey.health_visible(e,_inspect,_focus.get("id",-1))
 	var span:=48 if boss else 25 if lead else (17 if e.id==_inspect or high_contrast else 14)
 	var pos0:=(bar.get_center()-Vector2(span*.5,0)).round()
@@ -912,7 +978,7 @@ func _health(e: Dictionary, high_contrast: bool, urgent: bool) -> void:
 			draw_rect(Rect2(q-Vector2(.38,.61),Vector2(width+.76,thickness+1.22)),KEYLINE)
 			if amount>0.:
 				draw_rect(Rect2(q,Vector2(maxf(.8,amount*width),thickness)),fill)
-		if high_contrast and slowed:
+		if high_contrast and slowed and not flags:
 			draw_line(pos0-Vector2(0,2),pos0+Vector2(span,-2),Color.WHITE,1,true)
 	if focused:
 		var tip:=bar.get_center()-Vector2(0,2)
@@ -921,8 +987,12 @@ func _health(e: Dictionary, high_contrast: bool, urgent: bool) -> void:
 			draw_line(tip,arm,KEYLINE,3.,true)
 			draw_line(tip,arm,Color.WHITE if high_contrast else Survey.SEAL,1.4,true)
 	if e.marked:
-		_nut(pos0-Vector2(5,0),3.1,GOLD)
-	if e.get("spot",0.)>0.:
+		_nut(pos0-Vector2(13 if lead else 5,0),3.1,GOLD)
+	if flags:
+		var origin:=pos0+Vector2(span+6,0)
+		if not visible_hp and not gauge_visible:origin.x-=floorf((right+span)*.5)
+		_stencils(flags,origin,e.armor>0,high_contrast)
+	elif e.get("spot",0.)>0.:
 		# A single engraved slash marks a sighting. No extra text over cabs.
 		var cut:=pos0+Vector2(span+2,2)
 		draw_line(cut,cut+Vector2(2,-4),KEYLINE,3.,true)

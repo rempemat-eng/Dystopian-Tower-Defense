@@ -91,7 +91,7 @@ func _stamp_progress()->String:
 
 func _challenge_rule()->String:
 	if game.restriction=="manual":
-		return "%d OF %d BY HAND"%[game.pickups.saved,game.map.equipment.quota]
+		return "%d OF %d BY HAND"%[game.hand_salvage() if _contract()>=0 else game.pickups.saved,game.map.equipment.quota]
 	return Shifts.TWISTS[_line_stop()]
 
 var drawn_modal := ""
@@ -190,7 +190,7 @@ func refresh():
 				r.observe(tower.retracted)
 				r.observe(tower.gate)
 				r.observe(tower.deploy>=.999)
-	if game.map.equipment.has("tool"):
+	if game.map.equipment.has("tool") or (game.fan and _contract()>=0):
 		r.observe(tool_status())
 	alarm.read(game)
 	r.observe(alarm.cue)
@@ -606,11 +606,11 @@ func _crew():
 	var y:=50
 	var practice:bool=app.tutor.practicing()
 	var x:=7
-	if not practice:
+	if not practice and (_contract()<0 or game.restriction=="manual"):
 		var r:=Rect2(x,y,130,30)
 		if game.restriction=="manual":
 			slab(r,WELL,3)
-			label(x,y+21,"%d / %d BY HAND"%[game.pickups.saved,game.map.equipment.quota],16,GOLD,130,heavy)
+			label(x,y+21,"%d / %d BY HAND"%[game.hand_salvage() if _contract()>=0 else game.pickups.saved,game.map.equipment.quota],16,GOLD,130,heavy)
 		elif game.yard_ready():
 			_key("yard",r,IRON,true)
 			keycap(x+8,y+5,"V")
@@ -620,8 +620,13 @@ func _crew():
 			keycap(x+8,y+5,"V")
 			var auto_text:="AUTO SCRAP ON" if game.sweep else "AUTO SCRAP OFF"
 			label(x+31,y+20,auto_text,fit_size(auto_text,heavy,15,94),STAMP if game.sweep else PAPER,94,heavy)
-	x+=135
-	if game.fan or game.map.equipment.has("tool"):
+		x+=135
+	if game.fan and _contract()>=0:
+		var vane:="FAN    /    "+tool_status().to_upper()
+		slab(Rect2(x,y,200,30),WELL,3)
+		label(x+4,y+21,vane,fit_size(vane,heavy,16,192),CHALK,192,heavy)
+		x+=205
+	elif game.fan or game.map.equipment.has("tool"):
 		var state:String
 		var nameplate:String
 		if game.fan:
@@ -646,7 +651,7 @@ func _crew():
 				_key("van_pause",Rect2(x,y,164,30),WELL)
 				keycap(x+6,y+5,"P")
 				label(x+37,y+21,"CREW VAN READY",16,AQUA,-1,heavy)
-		elif game.wave>=Game.REPAIR_WAVE:_repair_plate(x,y)
+		elif _contract()<0 and game.wave>=Game.REPAIR_WAVE:_repair_plate(x,y)
 	_space()
 
 func van_ready()->bool:
@@ -1573,7 +1578,7 @@ func _claim_hint(wreck:Dictionary) -> String:
 		if nearby:
 			return reel+"%s %.1f m behind    /    Click for %d scrap"%[vehicle_name(nearby),maxf(.1,gap),wreck.value]
 	if reel:return reel+"Click to take %d scrap now"%wreck.value
-	if game.sweep and game.phase=="wave":
+	if _contract()<0 and game.sweep and game.phase=="wave":
 		var hold:String=game.rules.crew_hold(game,wreck)
 		if not hold.is_empty():return "%s    /    Click for %d scrap"%[hold,wreck.value]
 		return "Crew arriving in %.1f s    /    Click for %d scrap"%( [(Game.SWEEP_SECONDS-wreck.get("safe_time",0.)),wreck.value] )
@@ -1654,7 +1659,7 @@ func refit_benefit(t:Dictionary,branch:int)->String:
 			if ratio<2.95:return "Switches to aircraft faster"
 			return "Switches to aircraft 3× faster"
 		"mortar":
-			return "Bigger blast, faster repeat shots" if branch==0 else "Hits Augers underground"
+			return "Bigger blast, faster repeat shots" if branch==0 else "Bypass the drill shield"
 		"pitch":return "Wider spray, slower first burn" if branch==0 else "Narrow jet spares wrecks"
 	return refit_note(t,branch)
 
@@ -1705,10 +1710,12 @@ func workshop(t:Dictionary):
 	label(x+36,669,heading,fit_size(heading,heavy,17,span-40),CHALK,-1,heavy)
 	var stats:=performance(t)
 	label(x+36,684,stats,fit_size(stats,book,16,span-40),IVORY,-1,book)
-	var tow:bool=t.type=="winch" and game.restriction!="manual"
+	var tow:bool=_contract()<0 and t.type=="winch" and game.restriction!="manual"
 	var surge:bool=t.type=="standpipe"
 	var w:=(span-4)/2 if tow or surge else span
-	if t.type=="comb" or t.get("detector",false):
+	if _contract()>=0 and t.type=="winch":
+		label(x,705,"HOLD BIGGEST LOAD",15,GOLD,w,heavy)
+	elif t.type=="comb" or t.get("detector",false):
 		var state:String=strip_state(t) if t.type=="comb" else spec.get("hint",reach_text(t.range)+" range")
 		label(x,705,state,fit_size(state,font,15,w-8),GOLD,w)
 	else:
@@ -1836,6 +1843,7 @@ func air_hint(point:Vector2,radius:float)->String:
 
 func equipment_hint()->String:
 	if game.fan:
+		if _contract()>=0 and game.restriction!="fixed":return "The fan sweeps both grades and clears dust automatically."
 		if game.restriction=="fixed":return "Challenge    /    Fixed fan. Its wind still clears dust and stops Runner sprints."
 		if app.aiming:return fan_hint(app.wind.angle(app.cursor))
 		return "G    /    Aim between waves. Wind clears dust and stops Runner sprints in the highlighted area."
@@ -1983,7 +1991,7 @@ func hint():
 			tint=ORANGE
 		else:
 			var spec:Dictionary=game.tower_spec(app.chosen)
-			var note:="Dry ground"
+			var note:="Clear footing"
 			if game.map.equipment.has("piled"):note="Open concrete pad"
 			if app.chosen=="comb":note="Strip crosses the marked lane"
 			if app.chosen=="mortar":note="Stripes halve blast radius"
@@ -2004,8 +2012,8 @@ func hint():
 	elif not Dry.active(game) and game.mode==2 and game.inspection() and game.phase=="wave" and app.selected<0:
 		msg="Boss armour adds %d plates. Cover the final approach."%Game.DROUGHT_PLATES
 	elif game.phase=="build" and game.wave==1 and game.towers.size()<=1 and app.selected<0:
-		var order:="Drag a crew onto open ground."
-		if game.fan:order="Cover both grades. G aims the fan."
+		var order:="Drag a crew onto marked ground."
+		if game.fan:order="Cover both grades. The fan clears dust."
 		if game.map.equipment.has("piled"):order="Drag a crew to a numbered pad."
 		if game.challenge:order=Shifts.TWISTS[_line_stop()] if _contract()==1 else survey.ORDERS[game.map.id]
 		msg=entry_goal(game)+"    /    "+order
@@ -2123,12 +2131,12 @@ func _spell_notes()->Array:
 
 func field_notes() -> Array:
 	var pads:bool=game.map.equipment.has("piled")
-	var binding:="G aims wind to clear dust and stop Runner sprints." if game.fan else "Q or E picks a branch. R toggles the Tow reel."
+	var binding:="The fan automatically clears dust." if game.fan else "Use Q or E to choose a refit."
 	if game.map.equipment.has("tool"):
 		var tool:Dictionary=game.map.equipment.tool
 		binding="%s    /    %s"%[tool.key,tool.get("guide",tool.label)]
 	match game.restriction:
-		"manual":binding="Collect %d by hand. Crew and reels are off."%game.map.equipment.quota
+		"manual":binding="Click %d wrecks before the wave ends."%game.map.equipment.quota
 		"fixed":binding="The fan stays fixed for the whole shift."
 		"dry":binding="No pump. Cover the flooded banks."
 	var brief:=["PROTECT THE DIESEL DEPOT" if game.reserve_id=="fuel" else "PROTECT THE DEPOT","Hold %d waves. Kills, marks and salvage earn scrap."%game.waves.size(),
@@ -2157,11 +2165,11 @@ func field_notes() -> Array:
 			"signals slow immunity. Hover to check the limit."],
 		["SALVAGE","Wrecks start at %d. Light traffic adds 6 on the"%Game.WRECK_BASE,
 			"first two, then 3 up to %d. Heavies crush them."%Game.WRECK_CAP,
-			"A win banks loose Last Draw tanks." if Dry.active(game) else "The next wave or the end of the run clears it."],
+			"Loose wrecks pay out at wave clear." if _contract()>=0 else "A win banks loose Last Draw tanks." if Dry.active(game) else "The next wave or the end of the run clears it."],
 		_spell_notes(),
 		["BUILD    /    1–%d"%game.tower_types().size(),
-			"Only numbered pads carry towers." if pads else "Machinery blocks direct shots. Stripes mark",
-			"Choose a pad near the rail queue." if pads else "half blast radius. T cycles target priority.",
+			"Only numbered pads carry towers." if pads else "Build on marked ground. Keep a clear shot.",
+			"Choose a pad near the rail queue." if pads else "Stripes halve blasts. T changes targeting.",
 			binding]
 	]
 
@@ -2228,7 +2236,7 @@ func guide():
 		y+=28
 	box(112,552,1056,1,EDGE)
 	label(112,576,"Space   Start wave       F   Speed       P   Pause       M   Sound       H   Quick help       %s   Full screen       F3   Performance"%WindowControls.hint(),17,PAPER,1056)
-	label(112,596,"%s     /     Esc   Pause or cancel     /     Right-click or Ctrl + click on Mac to cancel"%("Manual salvage only" if game.restriction=="manual" else "V   Take loose scrap between waves or toggle auto-collect"),17,SUB,1056)
+	label(112,596,"%s     /     Esc   Pause or cancel     /     Right-click or Ctrl + click on Mac to cancel"%("Click wrecks early to secure their value" if _contract()>=0 else "Manual salvage only" if game.restriction=="manual" else "V   Take loose scrap between waves or toggle auto-collect"),17,SUB,1056)
 	label(112,616,CAMERA_KEYS,17,GOLD,1056)
 	button("resume",544,656,192,"ESC    /    BACK")
 
@@ -2237,10 +2245,12 @@ func ledger_rows() -> Array:
 	var d:Dictionary=game.ledger
 	# Later stops issue different amounts at the start of the shift.
 	var opening:int=game.scrap+d.spent+d.repairs-d.bounty-d.tags-d.salvage-d.waves-d.sales
-	return [["Opening stock",opening],["Kill bounties",d.bounty],
+	var rows:=[["Opening stock",opening],["Kill bounties",d.bounty],
 		["Tow hook marks",d.tags],["Wreck salvage",d.salvage],["Cleared roads",d.waves],
 		["Tower sales",d.sales],["Crews, refits and spells",-d.spent],
 		["Crew van    /    No repairs" if game.fitting==Game.CREW_VAN else "Depot repairs    /    %d of %d"%[game.repairs,game.repair_limit()],-d.repairs]]
+	if _contract()>=0:rows.pop_back()
+	return rows
 
 func _accounts(x:int,right:int,start:int,pitch:int,size:int):
 	var lines:=ledger_rows()
@@ -2271,6 +2281,7 @@ func ledger():
 			var p:=Vector2(457,452-5*d)
 			draw_line(p-Vector2(11*d,0),p+Vector2(11*d,0),IVORY,2,true)
 			draw_polyline([p+Vector2(6*d,-4),p+Vector2(11*d,0),p+Vector2(6*d,4)],IVORY,2,true)
+	elif _contract()>=0:nut(457,452,9,GOLD)
 	elif game.repairs<game.repair_limit():Reserve.stamp(self,Vector2(457,452),game.reserve_id,Reserve.ink(game.reserve_id))
 	else:draw_line(Vector2(449,452),Vector2(465,452),EDGE,2,true)
 	var cost:="All repairs used" if game.repairs>=game.repair_limit() else "Next repair    /    %d scrap for 1 %s"%[game.repair_cost(),_unit()]
@@ -2283,6 +2294,10 @@ func ledger():
 		if _contract()==2 and game.fitting!=5:
 			hint_text="[J]   Extra %d-scrap repair after wave %d and every 5 waves after."%[Game.RETURN_REPAIR,game.waves.size()+5-game.infinite_origin]
 		if game.fitting!=5 and game.repairs>=game.repair_limit():cost="Next seal after wave %d"%next_repair_wave(game)
+	if _contract()>=0:
+		cost="Loose wrecks pay at wave clear"
+		hint_text="Click early to bank scrap before a Picker or a heavy reaches it."
+		if game.restriction=="manual":hint_text="Only wrecks you collect by hand count toward the contract."
 	label(481,457,cost,19,AQUA)
 	label(432,502,hint_text,fit_size(hint_text,book,17,408),SUB,416,book)
 	box(436,518,408,1,EDGE)
@@ -2492,7 +2507,7 @@ func objective_line()->String:
 	if game.overtime:
 		return "OVERTIME    /    %d COMPLETE    •    BEST    %d    •    %s"%[game.wave-1,app.profile.overtime_best(game.stop,game.mode),inspection_label()]
 	if game.challenge:
-		if game.restriction=="manual":return "CHALLENGE    /    %d OF %d BY HAND"%[game.pickups.saved,game.map.equipment.quota]
+		if game.restriction=="manual":return "CHALLENGE    /    %d OF %d BY HAND"%[game.hand_salvage() if _contract()>=0 else game.pickups.saved,game.map.equipment.quota]
 		return "CHALLENGE    /    "+survey.ORDERS[game.map.id].to_upper()
 	var status:="ON TRACK" if game.challenge_met() else "MISSED"
 	if game.map.goal>0:status="%d SAVED"%game.pickups.saved
@@ -2679,7 +2694,7 @@ func wave_stamp(_mode:int,wave:int,total:int) -> String:
 
 func loss_reason()->String:
 	if game.water>0 and game.restriction=="manual":
-		return "Manual salvage    /    %d of %d wrecks banked"%[game.pickups.saved,game.map.equipment.quota]
+		return "Manual salvage    /    %d of %d wrecks banked"%[game.hand_salvage() if _contract()>=0 else game.pickups.saved,game.map.equipment.quota]
 	if not _fatal:return "Last through the gate    /    "+game.last_leak
 	var text:="%s took the last %d %s"%[_fatal.unit,_fatal.amount,_unit()]
 	if _fatal.stolen:text+="    /    %d scrap stolen"%_fatal.stolen

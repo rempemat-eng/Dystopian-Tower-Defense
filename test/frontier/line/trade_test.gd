@@ -28,10 +28,15 @@ func order(g:Game,job:String,t:Dictionary,node:int):
 	var spec:=g.tower_spec(job)
 	check(t.range==spec.range and t.rate==spec.rate and t.damage==spec.damage,tag+" actual figures on preview")
 	var terms:Dictionary=Trade.effects(job,node)
-	for i in range(node-node%3,node+1):
-		for key in Trade.SETS[job][i]:check(terms.has(key),tag+" retains "+key)
-	if node%3:check(Trade.effects(job,node-1)!=terms,tag+" tier has a real effect")
-	else:check(terms==Trade.SETS[job][node],tag+" no inheritance from other path")
+	var rank:=mini(3,node+1)
+	var stat:="reach" if job in Trade.REACH else "cycle"
+	check(is_equal_approx(terms[stat],.1*rank if job in Trade.REACH else 1.+.03*rank),tag+" cumulative rank")
+	check(t.training==rank,tag+" stripes never reset on fitting a capstone")
+	if node>=3:
+		var expected:=Trade.effects(job,2)
+		expected.merge(Trade.PERKS[job][node-3][2])
+		check(terms==expected and terms!=Trade.effects(job,7-node),tag+" one distinct capstone only")
+	else:check(terms.size()==1,tag+" one plain stat")
 	var ledger:=g.tower_paths(job)
 	check(ledger.size()==2 and ledger[0].name!=ledger[1].name and ledger[0].cap_name!=ledger[1].cap_name,tag+" separate branches")
 	for branch in 2:
@@ -82,35 +87,29 @@ func action(g:Game,t:Dictionary,node:int):
 	var tag:="%s practice %d, level %d"%[job,node,t.level]
 	var code:="h"
 	if job in ["grit","block","capstan","standpipe","pitch"]:code="b"
-	if job=="winch" and node==5:code="s"
-	if job=="flak" or (job=="watch" and node==2) or (job=="repeater" and node==2):code="k"
+	if job=="flak" or (job in ["watch","repeater"] and node==3):code="k"
 	var e:=cab(g,code)
 	var old:=g.scrap
 	var q:bool=t.branch==0
 	var m:Dictionary=t.practice
-	if job=="sorter" and node==2:
-		check(not g._valid(t,e),tag+" skips jam")
-		e.jammed=false
 	if job=="comb":
 		t.strip={"distance":e.distance-.1,"grade":0,"width":.75,"height":0.,"x":e.x,"z":0.}
 		e.prior=e.distance-.23
 		t.teeth=1
 		t.deploy=1.
 		g.Crews.strip(g,t)
-		check(e.hp==5000-t.damage*(2 if node==5 else 1),tag+" last crossing")
-		check(is_equal_approx(e.slow,[1.4,1.4,2.1,1.8,2.1,2.1][node]),tag+" strip time")
-		check(is_equal_approx(e.drag,[.45,.38,.38,.6,.6,.6][node]),tag+" grip")
+		check(e.hp==5000-t.damage*(2 if node==4 else 1),tag+" last crossing")
+		check(is_equal_approx(e.slow,2.5 if node==3 else 1.8),tag+" strip time")
+		check(is_equal_approx(e.drag,.45),tag+" grip")
 		return
-	if job=="repeater" and node in [0,1,3]:t.lock=777
 	if job=="flak":
 		cab(g,"k",2.7)
 		cab(g,"k",2.9)
 		cab(g,"k",3.1)
-	if job=="rack" and node in [0,2,3]:e.armor=100
+	if job=="rack":e.armor=100
 	if job=="pitch":
 		e.x=1.7
 		g.wrecks.append({"x":2.18,"z":.0,"value":20,"owner":-1,"hooked":false})
-	if job=="winch" and node==5:e.hp=5000
 	if job=="nest":t.erase("chairs")
 	if job=="blade":
 		g._shoot(t)
@@ -125,97 +124,84 @@ func action(g:Game,t:Dictionary,node:int):
 			var expected:int=roundi(t.damage*g.Practice.factor(m,m.victim,e)) if m.has("victim") else t.damage
 			check(e.hp==5000-expected,tag+" trained hit")
 		"repeater":
-			var extra:float=[.055,.0275,0.,.19,0.,0.][node]
-			if node in [0,1,3]:check(is_equal_approx(t.cooldown,normal+extra),tag+" changeover")
-			if node==2:check(is_equal_approx(t.cooldown,normal/1.15+(.065 if t.branch!=1 else 0.)),tag+" Glider cycle")
-			if node==4:check(e.hp==5000-roundi(.85*t.damage),tag+" initial hit")
-			if node==5:check(is_equal_approx(t.cooldown,normal/1.15),tag+" jam cadence")
+			var extra:=.065 if node==3 and t.branch!=1 else 0.
+			check(is_equal_approx(t.cooldown,normal/(1.15 if node>=3 else 1.)+extra),tag+" fire rate bonus")
 		"mortar":
 			var packet:Dictionary=g.pending.pop_front()
-			check(is_equal_approx(packet.radius,(2.7 if q else 2.4)+[.5,.5,.5,-.5,-.5,-.5][node]),tag+" blast radius")
+			check(is_equal_approx(packet.radius,2.7 if q else 2.4),tag+" blast radius")
 			g._impact(packet)
-			check(e.hp==5000-roundi(roundi(t.damage*[1.,.75,.75,1.25,1.25,1.25][node])*1.35),tag+" primary in jam")
+			check(e.hp==5000-roundi(roundi(t.damage*(1.15 if node==4 else 1.))*1.35),tag+" primary in jam")
 			e.x=1.9
-			check(g._valid(t,e)==(node<4),tag+" blind approach")
+			check(g._valid(t,e),tag+" blind approach")
 		"winch":
 			var duration:=1.4 if q else (.43 if t.branch==1 else .7)
-			var expected:float=[duration+.4,duration+.4,(duration+.4)*2.,duration*.5,duration*.5,duration*.5][node]
-			check(is_equal_approx(t.line_time,expected),tag+" contact duration")
-			check(is_equal_approx(e.drag,(.44 if q else .58)+[0.,-.12,-.12,0.,.15,.15][node]),tag+" contact speed")
-			check(e.hp==5000-t.damage*(2 if node==5 else 1),tag+" Picker")
+			check(is_equal_approx(t.line_time,duration+(.5 if node==3 else 0.)),tag+" contact duration")
+			check(is_equal_approx(e.drag,(.44 if q else .58)-(.12 if node==4 else 0.)),tag+" contact speed")
 		"sight":
-			check(e.hp==5000-roundi(roundi(t.damage*(1.45 if node<3 else .7))*[1.,1.,.8,1.,1.,1.25][node]),tag+" first reading")
+			check(e.hp==5000-roundi(t.damage*[1.,1.,1.,1.2,1.15][node]),tag+" first reading")
 			t.cooldown=0.
 			var second:int=e.hp
 			g._shoot(t)
-			if node==4:check(second-e.hp==t.damage*2,tag+" hit two")
-			if node==1:check(is_equal_approx(t.cooldown,normal/.85),tag+" repeat cycle")
+			check(second-e.hp==roundi(roundi(t.damage*1.5)*(1.15 if node==4 else 1.)),tag+" second reading")
 		"pitch":
-			check(is_equal_approx(e.burn,[1.75,1.75,2.6,1.75,1.,1.][node]),tag+" burn duration")
-			if t.branch!=1:check(g.wrecks[0].value==(20 if node==5 else 15),tag+" loose scrap")
+			check(is_equal_approx(e.burn,2.25 if node==3 else 1.75),tag+" burn duration")
+			if t.branch!=1:check(g.wrecks[0].value==(20 if node==4 else 15),tag+" loose scrap")
 		"flak":
 			var count:=0
 			for wing in g.enemies:
 				if wing.hp<5000:count+=1
-			var base:=3 if q else 2
-			check(count==base+int(node in [1,2])-int(node>=4),tag+" secondary wings")
-			if node==2:check(g.enemies.back().hp==5000-roundi(.75*t.damage),tag+" leading wing in a tied group")
-			if node==5:check(is_equal_approx(t.cooldown,normal/.8),tag+" group pause")
+			check(count==(3 if q else 2),tag+" secondary wings")
+			if node==3:check(g.enemies.back().hp==5000-t.damage,tag+" leading wing in a tied group")
+			if node==4:check(is_equal_approx(t.cooldown,normal/.8),tag+" group pause")
 		"rack":
-			if node in [0,2,3]:
-				var hits:=1 if t.branch==1 else (3 if q and t.level==2 else 2)
-				check(e.armor==100-hits*[5,4,6,2,4,4][node],tag+" plate count")
-			if node==1:check(is_equal_approx(t.cooldown,normal/1.2),tag+" heavy cycle")
+			var hits:=1 if t.branch==1 else (3 if q and t.level==2 else 2)
+			check(e.armor==100-hits*(5 if node==3 else 4),tag+" plate count")
 		"watch":
 			g._hit(g.towers.front(),e,100,false)
-			check(e.hp==4900-[30,30,55,40,40,50][node],tag+" mark bonus")
+			check(e.hp==4900-(45 if node>=3 else 30),tag+" mark bonus")
 			var linger:=.58 if t.branch==-1 else (.97 if q else (1.5 if t.level==2 else 2.5))
-			check(is_equal_approx(e.spot,linger+[.5,.85,.85,0.,.3,.3][node]),tag+" mark time")
+			check(is_equal_approx(e.spot,linger),tag+" mark time")
 		"standpipe":
-			var lead:float=[1.25,1.5,1.68,.55,.45,.3][node]
-			check(is_equal_approx(19.5-e.distance,lead*(2 if q else 1)),tag+" real displacement")
-			if node==5:check(5000-e.hp==roundi(1.35*t.damage)*(2 if q else 1),tag+" jammed rider")
+			check(is_equal_approx(19.5-e.distance,(1.125 if node==3 else .9)*(2 if q else 1)),tag+" real displacement")
+			if node==4:check(5000-e.hp==roundi(1.2*t.damage)*(2 if q else 1),tag+" jammed rider")
 		"gang":
-			check(g.scrap==old+[2,2,2,9,6,9][node],tag+" strap receipt")
-			if node==1:check(is_equal_approx(t.cooldown,normal/1.45),tag+" pulling after a lull")
-			if node==2:check(e.drag==0. and is_equal_approx(e.slow,1.3 if q and t.level==3 else .6),tag+" pin")
+			check(g.scrap==old+(3 if node==4 else 0),tag+" strap receipt")
+			if node==3:check(e.drag==0. and is_equal_approx(e.slow,1.3 if q and t.level==3 else .6),tag+" pin")
 		"bell":
 			var base:=2.72 if q else .84
-			check(is_equal_approx(e.relay_until,[base+.5,base+.75,(base+.75)*2.,base-.25,base-.55,(base-.55)*.5][node]),tag+" partner call")
+			check(is_equal_approx(e.relay_until,base+.5 if node==3 else base*.5 if node==4 else base),tag+" partner call")
 		"scale":
 			var base:=2.2 if q else 1.16
-			check(is_equal_approx(e.slow,[base+.6,base+.6,(base+.6)*2.,base-.4,base-.5,base-.5][node]),tag+" freight brake")
-			if node==5:check(is_equal_approx(t.cooldown,normal/1.3),tag+" freight cycle")
+			check(is_equal_approx(e.slow,base+(.5 if node==3 else 0.)),tag+" freight brake")
+			if node==4:check(is_equal_approx(t.cooldown,normal/1.25),tag+" freight cycle")
 		"condenser":
 			var base:=3.25 if q else 1.95
-			check(is_equal_approx(e.rinse,[base+.75,base+1.15,(base+1.15)*2.,base-.5,base-1.1,(base-1.1)*.5][node]),tag+" rinse")
+			check(is_equal_approx(e.rinse,base+int(node==3)),tag+" rinse")
+			if node==4:check(is_equal_approx(t.cooldown,normal/1.25),tag+" steam vent")
 		"block":
-			var base:=2.33 if q else 1.29
-			check(is_equal_approx(e.slow,[base+.5,base+.5,(base+.5)*2.,base-.45,base-.45,base-.45][node]),tag+" axle brake")
-			if node==5:check(is_equal_approx(t.cooldown,normal/.75),tag+" close queue")
+			check(is_equal_approx(e.slow,2.33 if q else 1.29),tag+" axle brake")
+			check(is_equal_approx(e.drag,.1 if node==3 else .19),tag+" brake force")
 		"sorter":
-			if node==1:check(is_equal_approx(t.cooldown,normal/1.25),tag+" Bowser cadence")
-			if node==4:check(e.slow==1.,tag+" brake after stripping")
-			check(g.scrap==old+int(node==5)*3+int(t.branch==1)*7,tag+" cover receipts")
+			if node==3:check(e.slow==1.,tag+" brake after stripping")
+			check(g.scrap==old+int(node==4)*3+int(t.branch==1)*7,tag+" cover receipts")
 		"decant":
 			var base:=2. if q else .93
-			check(is_equal_approx(e.slow,[base+.5,base+.5,(base+.5)*2.,base-.35,base-.35,base-.35][node]),tag+" hold after seal")
-			if node==5:check(is_equal_approx(t.cooldown,normal/1.4),tag+" seal jammed Bowser")
+			check(is_equal_approx(e.slow,base+(.5 if node==3 else 0.)),tag+" hold after seal")
+			if node==4:check(is_equal_approx(t.cooldown,normal/1.25),tag+" seal jammed Bowser")
 		"capstan":
 			var base:=2.6 if q else 1.3
-			check(is_equal_approx(e.slows.get(m.get("brake",.21),0.),[base+.6,base+.6,(base+.6)*.5,base-.45,base-.45,base-.45][node]),tag+" anchor time")
-			if node==5:check(is_equal_approx(t.cooldown,normal/.8),tag+" unshielded")
+			check(is_equal_approx(e.slows.get(.21,0.),base+(.5 if node==3 else 0.)),tag+" anchor time")
+			if node==4:check(is_equal_approx(t.cooldown,normal),tag+" unshielded")
 		"grit":
 			var base:=3. if q else 1.73
-			check(is_equal_approx(e.slow,[base+.6,base+.6,(base+.6)*.5,base-.5,base-.5,base-.5][node]),tag+" grit hold")
-			check(is_equal_approx(e.rinse,(3. if q else 2.)+[-.5,-.5,1.5,0.,-1.,-1.][node]),tag+" grit clears spray")
-			if node==5:check(is_equal_approx(t.cooldown,normal/.8),tag+" spray settled")
+			check(is_equal_approx(e.slow,base+(.5 if node==3 else 0.)),tag+" grit hold")
+			check(is_equal_approx(e.rinse,(3. if q else 2.)+2*int(node==4)),tag+" grit clears spray")
 
 func issue():
 	var stock:=Game.new()
 	var original:=stock.towers[0].duplicate(true)
-	check(Trade.KEYS==Trade.JOBS.keys() and Trade.KEYS==Trade.NAMES.keys() and Trade.KEYS==Trade.SETS.keys(),"Stable keys")
-	for node in 6:
+	check(Trade.KEYS==Trade.JOBS.keys() and Trade.KEYS==Trade.NAMES.keys() and Trade.KEYS==Trade.PERKS.keys(),"Stable keys")
+	for node in 5:
 		for first in [0,5,10,15]:
 			var jobs:=Trade.KEYS.slice(first,first+6 if first==15 else first+5)
 			var active:={}
@@ -237,7 +223,7 @@ func issue():
 				if key=="repeater":check(t.practice==g.towers[0].practice and t.range==g.towers[0].range,"Starter and new watch match")
 				order(g,key,t,node)
 			check(stock.towers[0]==original and stock.tower_spec("repeater")==Game.TYPES.repeater,"No cross-run changes")
-	check(visits==630,"All 126 practices at level one and both in-wave levels on Q and E")
+	check(visits==525,"All 105 practices at level one and both in-wave levels on Q and E")
 	var next:=Game.new()
 	check(not Trade.apply(next,{"repeater":-1}) and not Trade.apply(next,{"winch":"1"}) and not Trade.apply(next,{"tower":0}),"Malformed practice rejected")
 	check(Trade.apply(next,{}) and next.towers[0]==original,"Restart without a stamp is stock")

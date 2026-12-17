@@ -19,8 +19,7 @@ static func comb_site(g,pos:Vector2,reach:float)->Dictionary:
 	for grade in (2 if g.map.merge>=0. else 1):
 		var road:Array=g.map.route(grade)
 		var lengths:Array=g.map.lengths(grade)
-		for i in road.size()-1:
-			if grade==1 and lengths[i]>=g.map.merge:break
+		for i:int in g.map.road_contact(pos,reach,grade):
 			var at:=Geometry2D.get_closest_point_to_segment(pos,road[i],road[i+1])
 			var d:=pos.distance_squared_to(at)
 			if d>=limit or absf(at.x)>g.map.ENTRY_LIMIT:continue
@@ -122,7 +121,7 @@ static func release_line(g,t:Dictionary):
 
 static func line(g,t:Dictionary):
 	t.winding=false
-	if t.reel:
+	if g.line_contract<0 and t.reel:
 		for w in g.wrecks:
 			if w.get("reeling",-1)==t.id and w.owner<0 and not w.hooked and g.rules.can_collect(g,w):
 				t.winding=true
@@ -140,7 +139,7 @@ static func line(g,t:Dictionary):
 # The Picker can be in reach while the wreck sits outside the arc.
 # Use the same test for the selected crew's stencil and the actual rescue.
 static func reachable_hook(g,t:Dictionary,e:Dictionary)->Dictionary:
-	if not t.reel or g.restriction=="manual":return {}
+	if g.line_contract>=0 or not t.reel or g.restriction=="manual":return {}
 	var w:Dictionary=g._wreck(e.hook)
 	if not w or w.hooked or w.owner!=e.id:return {}
 	if not g._in_range(t,w,t.range) or not g.map.line_clear(g._point(t),g._point(w)):return {}

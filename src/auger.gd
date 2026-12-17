@@ -73,7 +73,10 @@ static func start(g,e:Dictionary):
 	e.dig_end=e.distance+RUN
 	e.dig_time=SECONDS
 	e.digs=e.get("digs",0)+1
-	e.spot=0.
+	# In the Regional Line only the cutter bites into the road. The
+	# armoured cab, and hence the lamp's mark, remain above it.
+	if g.line_contract>=0:e.cut_shield=true
+	else:e.spot=0.
 	if e.has("burn"):e.burn=0.
 	# A hit may arm the drill on a bridge. Sound the teeth only when
 	# the machine actually enters the road.

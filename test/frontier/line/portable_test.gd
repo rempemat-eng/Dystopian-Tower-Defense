@@ -98,7 +98,7 @@ func service(job:String,side:int):
 	check(t.shots==1 and t.cooldown>0. and t.marks>0,job+" takes the lead once")
 	check(not g.postings.can_target(g,t,e),"Duplicate same-tick contact refused "+job)
 	match job:
-		"gang":check(e.strap and (e.drag==0. if side==0 else rear.strap) and g.scrap==before+(10 if side else 5),"Cut one or two straps")
+		"gang":check(e.strap and (e.drag==0. if side==0 else rear.strap) and g.scrap==before,"Hold one or two loads without printing a hidden receipt")
 		"bell":
 			g._hit(g.towers.front(),e,20,false)
 			check(e.hp==275 and t.dealt==5 and (e.no_shunt if side else rear.has("relay")),"Only one partner gets the call")
@@ -161,6 +161,102 @@ func tackle():
 	g._shoot(t)
 	check(e.tow==-1 and not g.wrecks and t.rescues==1 and g.pickups.saved==1,"Empty return lands the tow once")
 
+# Keep the dispatch contract active here. The archived freight providers
+# above exercise their own visibility policy on unlinked orders.
+func everyday():
+	for job in Crew.VISITORS:
+		var base:=trial(job,-1)
+		base.line_contract=0
+		var home:int={"gang":4,"bell":5,"scale":6,"condenser":7,"block":4,
+			"sorter":5,"decant":4,"capstan":6,"grit":7}[job]
+		var local:=trial(job,-1,home)
+		local.line_contract=0
+		check(base.tower_spec(job)==local.tower_spec(job) and base.tower_paths(job)==local.tower_paths(job),job+" consistent cards")
+		for g in [base,local]:
+			var t:Dictionary=g.towers.back()
+			var e:=cab(g,"r")
+			e.armor=0
+			e.damage=2
+			e.speed=4.2
+			e.weave=.7
+			e.cover=0.
+			if job=="bell":
+				# Put the partner directly next to the test cab, without
+				# asking a sight line to pass through a local obstruction.
+				g.towers[0].x=e.x
+				g.towers[0].z=e.z
+			check(g.postings.can_target(g,t,e),job+" has a useful job on "+g.map.id)
+			var gun:Dictionary=g.towers.front()
+			gun.cooldown=1./gun.rate
+			g.postings.fire(g,t,e)
+			check(t.marks>0,job+" issued in "+g.map.id)
+			check(not g.postings.can_target(g,t,e),job+" cannot double tap")
+			match job:
+				"gang":check(e.strap and e.drag<1.,"A cargo snag slows a truck")
+				"bell":
+					g._hit(gun,e,20,false)
+					g._hit(gun,e,20,false)
+					check(e.hp==255 and t.dealt==5,"One call covers one shot")
+				"scale":check(e.has("slip") and e.drag<1.,"Inspect an ordinary load")
+				"condenser":
+					var first:float=gun.cooldown
+					Crew.cool(g,t,true)
+					check(first==gun.cooldown and first<1./gun.rate,"No stacking during one reload")
+					gun.shots+=1
+					gun.cooldown=1./gun.rate
+					Crew.cool(g,t,true)
+					check(is_equal_approx(gun.cooldown,.84/gun.rate),"Steam boost on a new shot")
+				"block":check(e.checked and e.drag<1.,"Brake a passing cab")
+				"sorter":check(e.stripped and e.spot>0.,"Expose an unarmoured target")
+				"decant":check(e.sealed and e.damage==1,"Leave one unit")
+				"capstan":check(e.moored and e.lane_lock>e.distance,"Cover the shoulder")
+				"grit":check(e.gritted and e.drag<1.,"Brake the quick cab")
+
+func combinations():
+	var g:=trial("block",-1)
+	g.line_contract=0
+	var t:Dictionary=g.towers.back()
+	var heavy:=cab(g,"h")
+	check(g._valid(t,heavy),"A heavy no longer ignores the shoe")
+	g._shoot(t)
+	check(heavy.checked and heavy.no_shunt and heavy.drag<1.,"The shoe cancels a heavy shove")
+	g=trial("sorter",-1)
+	g.line_contract=0
+	t=g.towers.back()
+	var van:=cab(g,"s")
+	van.armor=1
+	check(not g._valid(t,van),"Cannot strip steel")
+	van.armor=0
+	check(g._valid(t,van),"Bare Picker eligible")
+	g=trial("scale",-1,6)
+	g.line_contract=0
+	t=g.towers.back()
+	var shop:=cab(g,"w")
+	shop.warning=1.
+	check(g.postings.can_target(g,t,shop),"Workshop interrupt needs no priority trick")
+	g.postings.fire(g,t,shop)
+	check(shop.warning==0. and shop.passed,"Cancel incoming plates")
+	var sling:=cab(g,"l")
+	Crew._seal(sling)
+	g.rules._strip(sling)
+	check(sling.damage==1,"Stripping a sealed sling cannot restore capacity")
+	g=trial("gang",1,4)
+	g.line_contract=0
+	t=g.towers.back()
+	var tractor:=cab(g,"t")
+	Crew._seal(tractor)
+	g.postings.fire(g,t,tractor)
+	check(tractor.carts==0 and tractor.damage==1 and g.wrecks.size()==2,"A double cut preserves one unit after sealing")
+	g=trial("decant",-1,6)
+	g.line_contract=0
+	t=g.towers.back()
+	var train:Dictionary=g._make_enemy(preload("res://src/dry_freight.gd").DRAW,340,1)
+	check(train.damage==g.train_load(2),"Full train uses the published draw")
+	g.postings.fire(g,t,train)
+	for left in [1,0]:
+		g._drop_tank()
+		check(train.damage==maxi(1,g.train_load(left)-1),"Dropping a trailer preserves prior seals")
+
 func _initialize():
 	quit(1)
 	manifest()
@@ -168,5 +264,7 @@ func _initialize():
 		for side in 2:service(job,side)
 	freight()
 	tackle()
+	everyday()
+	combinations()
 	print("Visiting crews   ",checks," checks, ",failed," failures")
 	quit(int(failed>0))

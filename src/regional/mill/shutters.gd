@@ -5,6 +5,7 @@ const WINDOWS:=[Vector3(-14.,5.5,-3.12),Vector3(-11.1,5.,2.46),Vector3(-14.6,5.7
 const TRANSFER:=4.2
 const RESET:=8.
 const PATCH:=1.92
+var automatic:=false
 var open:=0
 var lock:=0.
 var saved:=0
@@ -45,8 +46,16 @@ func build_reason(_map,p:Vector2)->String:
 		if p.x>w.x-1.6 and p.x<w.y+1.05 and absf(p.y-w.z)<gap:return "Leave the shutters clear"
 	return ""
 
+func commission_cycle(_g):
+	automatic=true
+	open=0
+	lock=TRANSFER
+
+func tool_status(_g)->String:
+	return "%s → %s  %.1f s"%["Court" if open else "Returns","Returns" if open else "Court",ceilf(lock*10.)/10.]
+
 func transfer()->bool:
-	if lock>0.:return false
+	if automatic or lock>0.:return false
 	open=1-open
 	lock=TRANSFER
 	return true
@@ -58,11 +67,13 @@ static func bay(e:Dictionary)->int:
 	return -1
 
 func closed(e:Dictionary)->bool:
+	if e.has("concealed"):return e.concealed
 	if e.get("windborne",false):return false
 	if e.type=="dray" and (e.get("stripped",false) or e.get("rinsed",false)):return false
 	return e.get("wrapped",false) or e.grade!=open and bay(e)>=0
 
 func can_target(_g,t:Dictionary,e:Dictionary)->bool:
+	if _g.line_contract>=0:return not _g.obscured(t,e)
 	if t.type=="bell":
 		if e.type=="dray" and closed(e):return false
 		return e.get("called",0.)<=0.
@@ -170,7 +181,11 @@ func _repair(g,v:Dictionary):
 
 func step(g):
 	lock=maxf(0.,lock-g.TICK)
-	if lock<.000001:lock=0.
+	if lock<.000001:
+		lock=0.
+		if automatic:
+			open=1-open
+			lock=TRANSFER
 	alarm=maxf(0.,alarm-g.TICK)
 	warning=maxf(0.,warning-g.TICK)
 	press_approach=false
@@ -189,7 +204,7 @@ func step(g):
 			# The roller has one fresh pack. The Board can only load it
 			# inside the first closed drying bay it passes.
 			if e.x>=-25. and e.x<=5.7:press_approach=true
-			if closed(e):
+			if e.grade!=open and bay(e)>=0:
 				e.turned=true
 				e.armor=4
 				turns+=1
@@ -227,6 +242,10 @@ func _docket(g,e:Dictionary,here:int,covered:bool):
 		e.wrapped=false
 
 func after_move(g):
+	if g.line_contract>=0:
+		for e in g.enemies:
+			if e.type=="dray":e.concealed=g.concealed(e)
+		return
 	for e in g.enemies:
 		var here:=-1 if e.get("windborne",false) else bay(e)
 		var covered:bool=here>=0 and e.grade!=open
@@ -250,6 +269,7 @@ func remove(g,e:Dictionary):
 
 func finish_wave(g):
 	lock=0.
+	if automatic:commission_cycle(g)
 	press_approach=false
 	warning=0.
 	alarm=0.

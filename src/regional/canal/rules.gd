@@ -106,7 +106,7 @@ func fire(g,t:Dictionary,e:Dictionary)->void:
 	e.length=OPEN-SPAN*n
 	e.distance=front-e.length*.5
 	g._position(e)
-	e.damage-=2*n
+	e.damage=maxi(1,e.damage-2*n)
 	e.armor=maxi(0,e.armor-4*n)
 	lifted+=n
 	for j in n:
@@ -118,6 +118,7 @@ func fire(g,t:Dictionary,e:Dictionary)->void:
 			w.protected=true
 			w.value=23
 		if t.has("practice"):w.value+=t.practice.get("cart",0)
+		_west_load(g,w)
 		ropes.append({"post":t.id,"load":w.id,"age":0.})
 
 func crew_hold(_g,w:Dictionary)->String:
@@ -134,13 +135,30 @@ func _lift(g,w:Dictionary,bonus:int)->bool:
 	if not w:return false
 	var old:int=w.value
 	w.value=mini(g.WRECK_CAP,old+bonus)
-	if not g.collect(w.id):
+	if not g.collect(w.id,false):
 		w.value=old
 		return false
 	tow={"id":w.id,"at":Vector2(w.x,w.z),"age":0.,"cart":w.get("cart",false)}
 	return true
 
+# No speculative empty crossings. Time the loaded stroke, unloading
+# and empty return separately, including an accelerated dredger tow.
+func _deck_status(g)->String:
+	var deck=g.map.traffic
+	if deck.held>0.:return "Shore brake  %.1f s"%(ceilf(deck.held*10.)/10.)
+	if deck.taking<0:
+		if deck.fraction>0.:return "West in  %.1f s"%(ceilf(deck.fraction*deck.EMPTY_TIME*10.)/10.)
+		return "Table ready  /  %.1f s crossing"%deck.LOADED_TIME
+	if deck.fraction>=1.:return "Table unloading"
+	for cab in g.enemies:
+		if cab.id!=deck.taking:continue
+		if cab.distance<deck.near:return "Boarding  /  West bank"
+		var seconds:float=(1.-deck.fraction)*(1.02 if cab.get("clutched",false) else deck.LOADED_TIME)
+		return "East in  %.1f s"%(ceilf(seconds*10.)/10.)
+	return "Table returning"
+
 func tool_status(g)->String:
+	if g.line_contract>=0:return _deck_status(g)
 	if g.map.traffic.held>0.:return "Brake • %.1f s"%g.map.traffic.held
 	if g.map.traffic.order:return "Hold next trolley"
 	if call_wave==g.wave:return "Capstan spent"
@@ -148,6 +166,7 @@ func tool_status(g)->String:
 	return "Hold trolley • 3.5 s"
 
 func wind(g)->bool:
+	if g.line_contract>=0:return false
 	if g.phase!="wave" or call_wave==g.wave:return false
 	var w:=prize(g)
 	if w:
@@ -166,6 +185,16 @@ func return_stroke(g)->void:
 				returned+=1
 				return
 
+# The first west-side recovery each wave still earns the capstan
+# allowance. Stamp the price on that one load while it is on the road
+# so waiting for a jam can actually cost the player the marked scrap.
+func _west_load(g,w:Dictionary):
+	if g.line_contract<0 or call_wave==g.wave:return
+	var gap:float=g.map.traffic.near-w.distance
+	if gap<=0. or gap>=16.:return
+	w.value=mini(g.WRECK_CAP,w.value+12)
+	call_wave=g.wave
+
 func kill(g,_e:Dictionary,w:Dictionary)->void:
 	if not w:return
 	var line=g.map.traffic
@@ -173,6 +202,7 @@ func kill(g,_e:Dictionary,w:Dictionary)->void:
 	if w.distance>line.near-3.5 and w.distance<line.far+3.5:
 		w.distance=line.near-4.35 if line.fraction<.5 else line.far+4.35
 		g._position(w)
+	_west_load(g,w)
 
 func remove(g,e:Dictionary)->void:
 	g.map.traffic.release(g,e)

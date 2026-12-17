@@ -48,6 +48,7 @@ class Jobs:
 				e.shielded=not e.moored and bank>=0 and g.rules.flooded(bank)
 
 	func can_target(g,t:Dictionary,e:Dictionary)->bool:
+		if g.line_contract>=0:return true
 		if t.type=="repeater":
 			if e.get("unfolded",false):return false
 			if e.type=="sled" and Second.Winter.snow(g,e):

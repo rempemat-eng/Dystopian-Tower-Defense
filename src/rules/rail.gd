@@ -55,7 +55,7 @@ func blocked(g,i:int)->bool:
 	# Never intercept a tow or pay the full tool bonus for an automatic lift.
 	for w in g.wrecks.duplicate():
 		if absf(w.distance-centers[i])>DECK_MARGIN:continue
-		if w.owner>=0 or w.hooked or not g.collect(w.id):return true
+		if w.owner>=0 or w.hooked or not g.collect(w.id,false):return true
 		g.events.back().deck=i
 	return false
 

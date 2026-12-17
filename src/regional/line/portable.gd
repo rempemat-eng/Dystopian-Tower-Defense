@@ -11,15 +11,15 @@ const Boiler=preload("res://src/regional/thaw/returns.gd")
 const Extra=preload("res://src/regional/line/extra_watch.gd")
 const VISITORS:=["gang","bell","scale","condenser","block","sorter","decant","capstan","grit"]
 const HELP:={
-	"gang":"Free a tow or cut a Bowser strap for 5 scrap. One pull per truck.",
-	"bell":"Call a cab for a nearby crew. That crew hits 25% harder.",
-	"scale":"Brake a cab once. Weigh a Bowser before it can shove the queue.",
-	"condenser":"Slow a cab and keep it visible through chalk.",
-	"block":"Check Runners, Buggies and Pinch cabs once. Stops a sprint.",
-	"sorter":"Strip felt or expose a Buggy or Bowser for 2 s of stronger hits.",
-	"decant":"Drain Skin carts to 1. Seal one tank per Bowser.",
-	"capstan":"Lower a Pontoon van’s shields. Brake Runners and Tenders.",
-	"grit":"End snow spray and brake Ice runners, Runners and Buggies."}
+	"gang":"Snag a load. Cut a Picker tow or a Chain tractor cart.",
+	"bell":"Call one stronger hit. Best against covered traffic.",
+	"scale":"Brake a load. Open slings and stop workshop plates.",
+	"condenser":"Cool nearby guns between shots. Steam doubles the boost.",
+	"block":"Brake each cab once. Cancel a Pinch cab sprint.",
+	"sorter":"Expose bare cabs to stronger hits. Strip felt first.",
+	"decant":"Cut a load by one. Drain Skin carts down to one.",
+	"capstan":"Hold passing riders. Pull down a Pontoon van’s floats.",
+	"grit":"Brake fast traffic. Strip an Ice runner’s skis."}
 var specs:={}
 var paths:={}
 var _cards:={}
@@ -39,10 +39,9 @@ static func apply(g,loadout:Array)->bool:
 		crew.specs[key]=Extra.BASE[key].duplicate()
 		crew.specs[key].description=Extra.HELP[key]
 		crew.paths[key]=Extra.REFITS[key].duplicate(true)
-	for key in VISITORS:
-		# A home gang already owns an action, the associated cut scene
-		# and a goal. Keep that implementation on its own work order.
-		if not g.rules.tower_specs.has(key):crew._issue(key)
+	# One issue and one set of refit cards everywhere. The lock and lift
+	# retain their own cart geometry and loading operations.
+	for key in VISITORS:crew._issue(key)
 	g.postings=crew
 	if g.convoy.has("D") and g.convoy.D.get("trial","")=="train":
 		g.convoy.D.damage=g.train_load(2)
@@ -77,26 +76,31 @@ func _issue(key:String):
 		"gang":
 			q.description="Brake the truck after cutting the line."
 			q.cap_description="Hold the truck still before it slows."
-			e.description="Cut a second truck within reach."
+			e.description="Cut both carts or snag two cabs."
 			e.cap_description="Bank a released tow when it lies within reach."
 		"bell":
-			q.description="Keep the target marked longer."
+			q.description="Give the gunner longer to take the shot."
 			q.cap_description="Call the next cab in the same queue too."
 			e.description="Brake jammed vehicles first."
-			e.cap_description="Cancel the next shove by a called heavy."
+			e.cap_description="Stop repairs or cancel a heavy shove."
 		"scale":
-			q.cap_description="Brake the next cab close behind the truck."
-			e.description="Pay 3 extra scrap on a recovered Bowser."
+			q.description="Hold a heavy load longer."
+			q.cap_description="Hold the lift or brake a following cab."
+			e.description="Pay 3 extra on a sling or Bowser."
 			e.cap_description="Pay 10 extra on recovery. Lost tanks pay nothing."
 		"condenser":
-			q.cap_description="Every third rinse also brakes nearby cabs."
+			q.description="Rinse longer and brake harder."
+			q.cap_description="Stop a valve or brake nearby cabs."
 			e.cap_description="Collect a rinsed Bowser’s wreck for 6 extra scrap."
-		"block":e.cap_description="Close one cargo slot on each checked cab. Minimum one."
+		"block":
+			q.cap_description="Brake a second cab close behind."
+			e.cap_description="Close one cargo slot on each checked cab. Minimum one."
 		"sorter":
 			q.cap_description="Strip a second cab in reach."
 			e.cap_description="Also close one cargo slot. Minimum one."
 		"decant":
-			e.description="Sell each drained skin or cap for 6 scrap."
+			q.cap_description="Reduce two loads in one stroke."
+			e.description="Sell a drained skin or cap for 6 scrap."
 			e.cap_description="Seal a nearby Bowser too. One seal per Bowser."
 		"capstan":
 			q.cap_description="Stop the cab before slowing it."
@@ -130,21 +134,29 @@ func can_target(g,t:Dictionary,e:Dictionary)->bool:
 	if t.type=="nest":return true
 	if e.has("tank"):return false
 	match t.type:
-		"gang":return not e.has("strap") and (e.type=="hauler" or g._has_cable(e))
+		"gang":
+			if e.type=="chain":return g.rules.can_target(g,t,e)
+			return not e.has("strap") and (g._has_cable(e) or (e.damage>1 and e.type!="scrapper"))
 		"bell":return e.get("relay_until",0.)<=e.age and not _partner(g,t,e).is_empty()
-		"scale":return not e.has("slip") and (t.branch!=0 or e.type in g.HEAVIES)
-		"condenser":return e.get("mist_until",0.)<=e.age and e.delay<g.DELAY_LIMIT
+		"scale":
+			if e.type in ["shop","sling"]:return g.rules.can_target(g,t,e)
+			return not e.has("slip") and e.delay<g.DELAY_LIMIT and (e.damage>1 or e.type in g.HEAVIES)
+		"condenser":return e.get("mist_until",0.)<=e.age
 		"block":
-			if e.type not in ["pinch","bike","buggy"] or e.get("checked",false) or e.delay>=g.DELAY_LIMIT:return false
+			if e.get("afloat",false) or e.get("checked",false) or e.delay>=g.DELAY_LIMIT:return false
 			return g.map.id!="canal" or e.distance<g.map.traffic.near-3. or e.distance>g.map.traffic.far+3.
 		"sorter":
-			return Return.Tools.can_strip(t,e) and not e.has("stripped") and (e.get("rolls",false) or e.get("cover",0.)>0. or
-				e.type in ["buggy","hauler","dray"] or (e.type=="press" and e.armor>0))
-		"decant":return (e.type=="bladder" and not e.purged) or (e.type=="hauler" and e.damage>1 and not e.has("sealed"))
-		"capstan":return e.type in ["bike","raft","tender"] and not e.get("moored",false)
-		"grit":return e.type in ["sled","bike","buggy"] and not e.get("gritted",false)
+			if e.has("stripped") or not Return.Tools.can_strip(t,e):return false
+			return e.armor==0 or e.get("rolls",false) or e.get("cover",0.)>0. or e.type in ["dray","press"]
+		"decant":return e.damage>1 and not e.get("purged",false) and not e.has("sealed")
+		"capstan":
+			return not e.get("moored",false) and (e.type in ["bike","raft","tender"] or absf(e.weave)>.55 or e.get("afloat",false))
+		"grit":
+			return not e.get("gritted",false) and not e.get("afloat",false) and (e.speed>=4. or absf(e.weave)>.55)
 	return false
 
+# Archived route tapes use mist as an occluder. Live contracts use
+# Combat.concealed and grant these jobs no special vision.
 func clear_sight(t:Dictionary,e:Dictionary)->bool:
 	return e.get("mist_until",0.)>e.get("age",0.) or (t.type in ["condenser","grit"] and t.type in specs)
 
@@ -166,6 +178,7 @@ static func giving_tow(e:Dictionary)->bool:
 func advance(g):
 	for t in g.towers:
 		if not specs.has(t.type):continue
+		if g.rules.tower_specs.has(t.type):continue # the local animation already advances
 		if t.has("sounded"):t.sounded=maxf(0.,t.sounded-g.TICK)
 		if t.has("stroke"):t.stroke=maxf(0.,t.stroke-g.TICK)
 
@@ -201,12 +214,28 @@ func assist(g,t:Dictionary,e:Dictionary,damage:int):
 	if not e.has("relay") or e.relay!=t.id or e.relay_until<=e.age:return
 	var bell:Dictionary=g.tower_at(e.relay_id)
 	if not bell:return
-	var gain:=mini(maxi(0,e.hp-damage),roundi(.25*damage))
+	# A call pays for exactly one landed hit. The partner cannot
+	# multiply a whole magazine by being the fastest nearby gun.
+	e.erase("relay")
+	var strong:bool=e.type=="dray" or e.get("cover",0.)>0.
+	var gain:=mini(maxi(0,e.hp-damage),roundi((.4 if strong else .25)*damage))
 	bell.dealt+=gain
 	e.hp-=gain
 	return
 
+# A shot number, rather than a global time window, makes the recovery
+# cap independent of frame rate, weapon speed and the number of fans.
+static func cool(g,t:Dictionary,steam:bool):
+	for gun in g.towers:
+		if gun.damage<=0 or gun.cooldown<=0. or not g._in_range(t,gun,t.range):continue
+		if gun.get("cooled_shot",-1)==gun.shots:continue
+		gun.cooled_shot=gun.shots
+		gun.cooldown=maxf(0.,gun.cooldown-(.16 if steam else .08)/gun.rate)
+
 func fire(g,t:Dictionary,e:Dictionary):
+	if (t.type=="gang" and e.type=="chain") or (t.type=="scale" and e.type in ["sling","shop"]):
+		g.rules.fire(g,t,e)
+		return
 	_stroke(g,t,e)
 	if t.level!=3:return
 	if (t.type=="gang" and t.branch==1) or (t.type in ["decant","sorter","block","bell"] and t.branch==0):
@@ -214,6 +243,7 @@ func fire(g,t:Dictionary,e:Dictionary):
 			if e.id==other.id:continue
 			if t.type in ["bell","block"]:
 				if not g._shares_road(e,other) or e.distance<=other.distance or e.distance-other.distance>3.:continue
+			if t.type=="gang" and other.type=="chain":continue # the cart must detach on its own coupling
 			if g._valid(t,other):
 				_stroke(g,t,other)
 				return
@@ -232,7 +262,9 @@ func _stroke(g,t:Dictionary,e:Dictionary):
 				var w:Dictionary=g._wreck(id)
 				if cap and invoice and w and g.restriction!="manual" and g._in_range(t,w,t.range) and g.map.line_clear(g._point(t),g._point(w)):
 					g._collect(id,t)
-			else:_pay(g,t,e,5+(t.practice.get("cart",0) if t.has("practice") else 0))
+			else:
+				g._slow(e,.65,1.15,t)
+				if t.get("practice",{}).has("cart"):_pay(g,t,e,t.practice.cart)
 			var pin:=.6 if t.has("practice") and t.practice.has("brake") else 0.
 			if q and cap:pin+=.7
 			if pin>0.:g._slow(e,0.,pin,t)
@@ -240,6 +272,7 @@ func _stroke(g,t:Dictionary,e:Dictionary):
 		"bell":_call(g,t,e)
 		"scale":
 			e.slip=t.id
+			if e.type in g.HEAVIES:e.no_shunt=true
 			t.stroke=.42
 			if invoice and e.type=="hauler":e.stamp_value=10 if cap else 3
 			g._slow(e,g.Practice.brake(t,.23),g.Practice.duration(t,e,2.2 if q else 1.16),t)
@@ -250,12 +283,14 @@ func _stroke(g,t:Dictionary,e:Dictionary):
 						break
 		"condenser":
 			t.stroke=.45
-			t.water=t.get("water",0.)+1./3.
+			var pond:bool=g.rules.has_method("fogged")
+			cool(g,t,pond and g.rules.fogged(e))
+			t.water=minf(1.,t.get("water",0.)+1./3.)
 			_rinse(g,e,g.Practice.duration(t,e,3.25 if q else 1.95))
 			if invoice and cap:e.drip_id=t.id
 			g._slow(e,.58 if q else .8,1.32 if q else .75,t)
-			var flush:bool=q and cap and t.water>=.999
-			if t.water>=.999:t.water=0.
+			var flush:bool=q and cap and not pond and t.water>=.999
+			if t.water>=.999 and not pond:t.water=0.
 			if flush or (invoice and e.jammed):
 				for cab in g.enemies:
 					if cab.has("tank") or Flight.airborne(cab) or not g._shares_road(e,cab) or not g._in_range(cab,e,4.4):continue
@@ -265,6 +300,7 @@ func _stroke(g,t:Dictionary,e:Dictionary):
 					_rinse(g,cab,g.Practice.duration(t,cab,1.95))
 		"block":
 			e.checked=true
+			if e.type in g.HEAVIES:e.no_shunt=true
 			if e.type=="pinch":
 				e.speed=4.56
 				e.bolt=0.
@@ -298,7 +334,7 @@ func _stroke(g,t:Dictionary,e:Dictionary):
 			e.moored=true
 			e.shielded=false
 			e.tied=q and cap
-			if e.type=="bike":e.lane_lock=maxf(e.get("lane_lock",0.),e.distance+4.)
+			e.lane_lock=maxf(e.get("lane_lock",0.),e.distance+4.)
 			g._slow(e,g.Practice.brake(t,.21),g.Practice.duration(t,e,2.6 if q else 1.3),t)
 			if cap and q:g._slow(e,0.,1.6,t)
 			if cap and invoice:e.damage=maxi(1,e.damage-1)

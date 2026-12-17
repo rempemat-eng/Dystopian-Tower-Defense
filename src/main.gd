@@ -44,7 +44,7 @@ func _discover():
 	if DryTicket.active(game):
 		game.sightings.clear()
 		return
-	if game.wave>=Game.REPAIR_WAVE and not profile.knows("e:REPAIR"):game.sightings["e:REPAIR"]=true
+	if game.line_contract<0 and game.wave>=Game.REPAIR_WAVE and not profile.knows("e:REPAIR"):game.sightings["e:REPAIR"]=true
 	if game.restriction!="manual" and not profile.knows("e:CREW"):game.sightings["e:CREW"]=true
 	var changed:=false
 	for key in game.sightings:
@@ -783,6 +783,7 @@ func action(key:String):
 		show_ending(not profile.seen_ending)
 		return
 	if not modal:
+		if game.line_contract>=0 and key in ["repair","sweep","reel","yard","aim"]:return
 		if (key in ["sweep","reel","yard"] and game.restriction=="manual") or (key=="aim" and game.restriction=="fixed") or (key=="tool" and game.restriction=="dry"):
 			note("Challenge    /    "+preload("res://src/route.gd").CHALLENGES[game.map.id],"error")
 			return
@@ -978,7 +979,7 @@ func click(p:Vector2,placing_only:=false):
 		return
 	if modal!="" or not on_board(p): return
 	if tutor.practicing():
-		if wind.hit(p):action("aim")
+		if game.line_contract<0 and wind.hit(p):action("aim")
 		else:tutor.click(p)
 		return
 	if aimed_spell:
@@ -989,13 +990,13 @@ func click(p:Vector2,placing_only:=false):
 			var why:=game.spell_reason(aimed_spell)
 			note(why if why else "Aim at the road","error")
 		return
-	if aiming and game.fan:
+	if game.line_contract<0 and aiming and game.fan:
 		if game.aim_fan(wind.angle(p)):
 			aiming=false
 			sound.play("aim_fan")
 			checkpoint()
 		return
-	if wind.hit(p) and not wreck_at(p) and tower_at_pixel(p)<0:
+	if game.line_contract<0 and wind.hit(p) and not wreck_at(p) and tower_at_pixel(p)<0:
 		action("aim")
 		return
 	if lifting:

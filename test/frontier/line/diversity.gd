@@ -149,10 +149,12 @@ func compare(index:int,variant:String,dry:bool):
 	var opening:int=g.scrap
 	if index>=4 and variant=="mortar":check(g.sell(g.towers.front().id),tag+" sell starter")
 	var rows:=[]
+	var meter:=preload("res://test/frontier/line/pressure.gd").new()
 	while g.phase=="build" and rows.size()<g.waves.size():
 		var start:int=g.water
 		var tick:=0
 		var leaks:={}
+		meter.start(g)
 		owner.prepare(g,true)
 		if dry:
 			print("READY ",tag," ",kits," ",g.towers.size()," posts")
@@ -162,16 +164,19 @@ func compare(index:int,variant:String,dry:bool):
 			return
 		while g.phase=="wave" and tick<2000:
 			owner.act(g,true,tick)
+			meter.sample(g)
 			for frame in 6:
 				g.step(1./60.)
 				if g.phase!="wave":break
 			for ev in g.events:
+				if ev.kind in ["leak","cutoff"]:meter.gate(ev)
 				if ev.kind=="leak":leaks[ev.type]=leaks.get(ev.type,0)+1
 			g.events.clear()
 			tick+=1
 		check(g.phase!="wave" and start-g.water<=g.wave_limit(),tag+" time or loss cap")
 		var fits:=0
 		for t in g.towers:fits+=t.level-1
+		meter.finish(g)
 		rows.append([g.water,g.scrap,g.towers.size(),fits,leaks,tick])
 		if index>=4:Books.advance(g)
 	var posts:=[]
@@ -184,7 +189,7 @@ func compare(index:int,variant:String,dry:bool):
 	var left=owner.orders.orders if index<4 else owner.orders
 	print("ALT ",JSON.stringify({"site":site,"order":variant,"label":NAMES.get(variant,LABELS[index][int(variant=="b")]),
 		"loadout":kits,"phase":g.phase,"wave":rows.size(),"stars":g.run_summary().stars,"water":g.water,"scrap":g.scrap,
-		"spent":l.spent,"posts":posts,"rows":rows,"unfilled":left}))
+		"spent":l.spent,"posts":posts,"pressure":meter.rows if variant in ["a","b"] else [],"rows":rows,"unfilled":left}))
 
 func _initialize():
 	var args:=OS.get_cmdline_user_args()

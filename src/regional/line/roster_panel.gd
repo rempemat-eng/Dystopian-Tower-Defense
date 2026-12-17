@@ -8,7 +8,7 @@ const ROLES:={
 	"repeater":"Cut down riders and aircraft.",
 	"comb":"Slow wheels at a bend.",
 	"mortar":"Hit a whole traffic jam.",
-	"winch":"Hold a truck and reel in scrap.",
+	"winch":"Hold the most valuable cab.",
 	"pitch":"Burn a queue at close range.",
 	"flak":"Catch aircraft in groups.",
 	"sight":"Keep one heavy in view.",

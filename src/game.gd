@@ -48,8 +48,6 @@ const MODES=["Relief","Standard","Drought"]
 var sightings:={}
 var challenge:=false
 var overtime:=false
-# -1 identifies the original free-play books, retained for checkpoints.
-var line_contract:=-1
 var infinite_origin:=0
 signal infinite_clear(held:int)
 var _ticket:={}
@@ -79,6 +77,9 @@ const REPAIR_WAVE:=5
 const REPAIR_PRICES:=[80,125,180]
 const RETURN_REPAIR:=240
 var pickups := {"rebuilt":0, "saved": 0, "stolen": 0, "crushed": 0, "discarded": 0}
+# Includes crane lifts, regional recovery equipment and clear receipts.
+# Per-shift state travels with the same retry snapshot as the scrap ledger.
+var _assisted_pickups:=0
 var last_leak := ""
 var sold_best := {}
 var phase := "build"
@@ -348,6 +349,7 @@ func starting_water()->int:
 	return 15 if mode==2 else 20
 
 func repair_limit()->int:
+	if line_contract>=0:return 0
 	if fitting==CREW_VAN:return 0
 	if fitting==5:return 1
 	# A seal comes back with the receipt for each completed inspection
@@ -608,7 +610,7 @@ func reel_seconds() -> float:
 	return 1.0 if fitting==4 else REEL_SECONDS
 
 func toggle_reel(id:int) -> bool:
-	if restriction=="manual":return false
+	if line_contract>=0 or restriction=="manual":return false
 	var tower:=tower_at(id)
 	if not _active() or not tower or tower.type!="winch":return false
 	tower.reel=not tower.reel
@@ -662,7 +664,7 @@ func _reel():
 
 # The crew never wins a contested pickup. A local reel goes first.
 func toggle_sweep() -> bool:
-	if restriction=="manual":return false
+	if line_contract>=0 or restriction=="manual":return false
 	if not _active():return false
 	sweep=not sweep
 	for w in wrecks:w.erase("safe_time")
@@ -687,7 +689,7 @@ func contested(w:Dictionary)->bool:
 # Only unsecured loads left between waves qualify. The individual pickups
 # still own the price, receipt and checkpoint state. No reel or crane bonus.
 func yard_ready() -> bool:
-	if phase!="build" or restriction=="manual" or not water or enemies or not wrecks:return false
+	if line_contract>=0 or phase!="build" or restriction=="manual" or not water or enemies or not wrecks:return false
 	for w in wrecks:
 		if w.owner>=0 or w.hooked or not rules.can_collect(self,w):return false
 	return true
@@ -708,11 +710,17 @@ func _sweep():
 		if w.safe_time+.000001>=SWEEP_SECONDS and collect(w.id):
 			events.back().sweep=true
 
-func collect(id: int) -> bool:
-	return _collect(id, {})
+func hand_salvage()->int:
+	return pickups.saved-_assisted_pickups
+
+func collect(id:int,by_hand:=true)->bool:
+	if not _collect(id,{}):return false
+	if line_contract>=0 and not by_hand:_assisted_pickups+=1
+	return true
 
 
 func _collect(id: int, reel: Dictionary) -> bool:
+	if line_contract>=0 and (phase!="wave" or reel.get("type","")=="winch"):return false
 	if not _active(): return false
 	var wreck := _wreck(id)
 	if not wreck or wreck.hooked or not rules.can_collect(self, wreck): return false
@@ -731,6 +739,7 @@ func _collect(id: int, reel: Dictionary) -> bool:
 	_earn("salvage",paid)
 	_signal("salvage",wreck,paid)
 	if reel:
+		if line_contract>=0:_assisted_pickups+=1
 		_credit_salvage(reel,paid)
 		events.back().reel=reel.id
 	return true
@@ -1242,10 +1251,20 @@ func _effects_step():
 	super._effects_step()
 	_stow()
 
+# Settle only loose loads. Driver deaths and escapes have already released
+# or removed their cargo. A stale owner is never permission to sell it.
+func _bank_clear():
+	if water>0 and enemies.is_empty():
+		for w in wrecks.duplicate():
+			if w.owner<0 and not w.hooked and collect(w.id,false):
+				events.back().banked=true
+	pickups.discarded+=wrecks.size()
+	wrecks.clear()
+
 func _finish_wave() -> void:
-	# Between trains the player may still click loose wrecks. Terminal
-	# states never sell them, even if a stale tow is still attached.
-	if not water or (not overtime and wave == waves.size()):
+	if line_contract>=0:
+		_bank_clear()
+	elif not water or (not overtime and wave == waves.size()):
 		pickups.discarded += wrecks.size()
 		wrecks.clear()
 	else:
@@ -1267,7 +1286,7 @@ func _finish_wave() -> void:
 	if not water:
 		phase = "lost"
 	elif not overtime and wave == waves.size():
-		phase = "lost" if restriction=="manual" and pickups.saved<map.equipment.quota else "won"
+		phase = "lost" if restriction=="manual" and hand_salvage()<map.equipment.quota else "won"
 	else:
 		_between_waves()
 		if line_contract==2:infinite_clear.emit(infinite_held())
@@ -1300,8 +1319,9 @@ func step(dt: float) -> void:
 			break
 		_effects_step()
 		for tower in towers: _shoot(tower)
-		if wrecks: _reel()
-		if sweep and wrecks:_sweep()
+		if wrecks and line_contract<0:
+			_reel()
+			if sweep and wrecks:_sweep()
 		if enemies.is_empty() and _cursor == dispatch().formation.length():
 			_finish_wave()
 

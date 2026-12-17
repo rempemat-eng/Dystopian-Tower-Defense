@@ -74,7 +74,7 @@ func barrier(g,e:Dictionary,next:float)->float:
 	if e.distance>=far:
 		if next>=far+room:release(g,e)
 		return next
-	if order:
+	if order and g.line_contract<0:
 		order=false
 		held+=3.5
 	if held>0.:

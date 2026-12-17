@@ -7,12 +7,17 @@ const Fan=preload("res://src/rules/fan.gd")
 const Crews=preload("res://src/road_crews.gd")
 const Drill=preload("res://src/auger.gd")
 var auger_twice:=Drill.TWICE
+
+const CLOSE_SIGHT:=3.
 var map: RoadMap
 var rules: RoadMap.Rules
 # Optional per-dispatch providers. Map rules retain the final say on
 # visibility and special equipment, including crews visiting another stop.
 var freight
 var postings
+# Regional contracts own their combat rules. The classic checkpoints and
+# direct replay constructors use -1 and keep their original cables.
+var line_contract:=-1
 const Practice=preload("res://src/practice.gd")
 var _issued:=false
 var _practices:={}
@@ -163,10 +168,11 @@ static func _in_range(a: Dictionary, b: Dictionary, radius: float) -> bool:
 
 static func airborne(e:Dictionary)->bool:return Flight.airborne(e)
 
-static func _targetable(type:String, e:Dictionary) -> bool:
+static func _targetable(type:String, e:Dictionary, live:=false) -> bool:
 	if absf(e.x)>-VISIBLE_FROM:return false
 	if airborne(e):return type in ["repeater","flak","watch"] or (type=="bell" and e.get("windborne",false))
 	if type=="flak":return false
+	if live:return type!="comb" or not (e.burrowed or e.get("afloat",false))
 	if e.get("afloat",false) and type in ["winch","pitch","standpipe","sight","comb"]:return false
 	return not e.burrowed
 
@@ -187,7 +193,17 @@ static func _point(u:Dictionary)->Vector2:
 func _deck_shields(e:Dictionary)->bool:
 	return e.get("height",0.)<.35 and rules.has_method("under_deck") and rules.under_deck(self,e)
 
+# A sentry calls a dray for everyone. A working lamp can also find
+# it beyond the sentry radius. Neither lets a shot go through a wall.
+func concealed(e:Dictionary)->bool:
+	if e.type!="dray" or line_contract<0:return false
+	if e.get("lamp_until",0.)>e.get("age",0.):return false
+	for post in towers:
+		if _in_range(post,e,CLOSE_SIGHT) and map.line_clear(_point(post),_point(e)):return false
+	return true
+
 func obscured(t: Dictionary, e: Dictionary) -> bool:
+	if line_contract>=0:return t.type!="watch" and concealed(e)
 	return t.type!="watch" and e.get("spot",0.)<=0. and rules.obscured(self,t,e) and not (postings and postings.clear_sight(t,e))
 
 func _valid(t:Dictionary,e:Dictionary)->bool:
@@ -198,7 +214,7 @@ func _valid(t:Dictionary,e:Dictionary)->bool:
 # A freight brake may also catch a light cab it would never weigh.
 func _valid_side(t:Dictionary,e:Dictionary)->bool:
 	if not _in_range(t,e,t.range):return false
-	if not _targetable(t.type,e) and not (t.type=="nest" and t.level==3 and t.branch==0 and airborne(e) and absf(e.x)<=-VISIBLE_FROM):
+	if not _targetable(t.type,e,line_contract>=0) and not (t.type=="nest" and t.level==3 and t.branch==0 and airborne(e) and absf(e.x)<=-VISIBLE_FROM):
 		if absf(e.x)>-VISIBLE_FROM:return false
 		if t.type=="flak":
 			if t.level!=3 or t.branch!=1 or e.type!="bike" or absf(e.weave)<.55:return false
@@ -209,6 +225,9 @@ func _valid_side(t:Dictionary,e:Dictionary)->bool:
 		if _in_range(t,e,dead) or _deck_shields(e):return false
 	elif not airborne(e) and not map.line_clear(_point(t),_point(e)):
 		return false
+	# Portable posts own their local work orders. Closed shutters, steam,
+	# felt, floats and lift cabins no longer revoke otherwise valid shots.
+	if line_contract>=0 and postings:return not obscured(t,e)
 	if freight and not freight.can_target(self,t,e):return false
 	return rules.can_target(self,t,e) and not obscured(t,e)
 
@@ -235,6 +254,7 @@ func _specialty(t:Dictionary,e:Dictionary)->int:
 			if e.id==t.lock:return 2
 			if t.branch==1 and _aligned(t,e):return 1
 		"winch":
+			if line_contract>=0:return 0
 			if t.branch==1 and t.level==3 and e.hook>=0:return 2
 			return int(_markable(e) and e.marked==0)
 		"rack":
@@ -344,6 +364,8 @@ func _shoot(t:Dictionary)->void:
 	if t.has("practice") and t.practice.has("cadence"):
 		rate*=Practice.factor(t.practice,t.practice.cadence,target)
 	if t.has("practice") and t.practice.has("after_lull") and t.idle>=2.:rate*=1.45
+	if line_contract>=0 and dust and t.type!="watch" and not (t.type=="sight" and t.branch==0) and Fan.obscured(self,t,target):
+		rate*=.75
 	t.cooldown+=1./rate
 	t.shots+=1
 	match t.type:
@@ -475,6 +497,10 @@ func _spot(t:Dictionary,e:Dictionary)->void:
 	if t.branch==1:linger=2.5 if t.level==3 else 1.5
 	elif t.branch==0:linger=.97
 	if t.has("practice"):linger+=t.practice.get("linger",0.)
+	# Another crew's longer damage mark cannot suppress a lamp reveal.
+	if line_contract>=0 and e.type=="dray":
+		e.lamp_until=maxf(e.get("lamp_until",0.),e.get("age",0.)+linger)
+		e.concealed=false
 	if linger>=e.get("spot",0.):
 		e.spot=linger
 		e.observer=t
@@ -492,14 +518,14 @@ func _blast(t:Dictionary,e:Dictionary):
 	if radius<t.radius or (t.has("practice") and t.practice.has("open") and not map.line_clear(_point(t),_point(e))):t.cooldown+=.32
 	if t.branch==0 and t.get("idle",0.)<.5 and t.has("plot") and _in_range(t.plot,e,1.):
 		t.cooldown*=REPEAT_RELOAD
-	var lead:=Aim.point(self,e,LOB_TIME) if t.get("priority","smart")=="smart" and not e.burrowed else _point(e)
+	var lead:=Aim.point(self,e,LOB_TIME) if t.get("priority","smart")=="smart" and (line_contract>=0 or not e.burrowed) else _point(e)
 	var delta:=lead-_point(t)
 	if delta.length()>t.range:lead=_point(t)+delta.limit_length(t.range)
 	t.angle=_point(t).angle_to_point(lead)
 	t.plot={"x":lead.x,"z":lead.y}
 	var packet:={"tower":t,"kind":"lob","time":LOB_TIME,"x":lead.x,"z":lead.y,"height":e.get("height",0.),
 		"radius":radius,"target":e.id,"damage":t.damage,"level":t.level,"branch":t.branch,
-		"sound":e.burrowed,"jam":e.jammed}
+		"sound":e.burrowed and line_contract<0,"jam":e.jammed}
 	pending.append(packet)
 	_trace(t,e,{},"lob",radius)
 	events.back().erase("cab_point") # The ground marker belongs to the predicted landing point.
@@ -519,7 +545,7 @@ func _impact(p:Dictionary):
 			if e.id==p.target:
 				_hit(t,e,roundi(p.damage*(1.25 if p.level==3 and e.burrowed else 1.)),false,{},"direct")
 			continue
-		if not _targetable("mortar",e):continue
+		if not _targetable("mortar",e,line_contract>=0):continue
 		if e.jammed and e.distance<best and _in_range(t,e,t.range):
 			best=e.distance
 			tail=e
@@ -576,7 +602,14 @@ func _cable(t:Dictionary,e:Dictionary):
 	var drag:=.44 if t.branch==0 else .58
 	if t.has("practice"):drag+=t.practice.get("drag",0.)
 	_slow(e,drag,t.line_time,t)
-	if t.level==3 and t.branch==1 and e.hook>=0:Crews.bank_hook(self,t,e)
+	if t.level==3 and t.branch==1:
+		if line_contract>=0:
+			# Right of way catches the Picker's cab. The broken tow drops
+			# at its real position, still open to passing trucks.
+			if _has_cable(e):
+				_credit_rescue(t,e)
+				_release(e)
+		elif e.hook>=0:Crews.bank_hook(self,t,e)
 
 func _pitch(t:Dictionary,primary:Dictionary)->void:
 	var reach:float=t.range
@@ -711,9 +744,20 @@ func _trace(tower: Dictionary, enemy: Dictionary, source: Dictionary, extra: Str
 	if enemy.get("sightline",0.):events.back().cab_point=RoadMap.anchor(enemy)
 
 
+# Felt, raised floats and the drill plate all use the same shield.
+# The benefit never stacks. Ordinary breakaway plates still absorb a hit.
+static func guarded(e:Dictionary)->bool:
+	return e.get("shielded",false) or e.get("cover",0.)>0. or e.get("burrowed",false)
+
+func guarded_hit(t:Dictionary,e:Dictionary,hit:int)->int:
+	if line_contract<0 or not guarded(e):return hit
+	if e.get("burrowed",false) and t.type=="mortar" and t.branch==1:
+		return roundi(hit*1.25) if t.level==3 else hit
+	return ceili(hit*.5)
+
 func _hit(tower: Dictionary, enemy: Dictionary, damage: int, show_shot := true, source := {}, extra := "", radius := -1.0) -> void:
 	if enemy.hp<=0:return
-	if enemy.get("burrowed",false) and not (tower.type=="mortar" and tower.branch==1):return
+	if line_contract<0 and enemy.get("burrowed",false) and not (tower.type=="mortar" and tower.branch==1):return
 	var previous:int=enemy.hp
 	if show_shot:
 		_trace(tower,enemy,source,extra,tower.radius if radius<0. else radius)
@@ -731,6 +775,7 @@ func _hit(tower: Dictionary, enemy: Dictionary, damage: int, show_shot := true, 
 		_cable(tower,enemy)
 	if tower.has("practice") and tower.practice.has("victim"):
 		damage=roundi(damage*Practice.factor(tower.practice,tower.practice.victim,enemy))
+	damage=guarded_hit(tower,enemy,damage)
 	if postings:postings.assist(self,tower,enemy,damage)
 	if enemy.get("spot",0.)>0.:
 		# Credit the lookout with actual additional damage, excluding overkill.

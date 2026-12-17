@@ -1,8 +1,10 @@
 extends "res://src/rules/road.gd"
-## Steam hides cabs at the sides of the receiving pond. Select the other
-## bank to expose them. A service van can put both ponds on line briefly.
+## A timed diverter alternates warm road surfaces. A Service van may
+## open both vents. Its timer does not interrupt the underlying cycle.
 const PONDS:=[Vector2(5.,-4.9),Vector2(-6.,4.7)]
 const CHANGE:=4.6
+const RUN:=1.8
+const THRUST:=1.17
 const PURGE:=2.2
 const WARM:=3.2
 var hot:=0
@@ -39,8 +41,16 @@ func build_reason(_map,p:Vector2)->String:
 	if p.x>=-13. and p.x<16. and p.y>=7.:return "Reserved for the thaw lane"
 	return ""
 
+func commission_cycle(_g):
+	hot=0
+	lock=CHANGE
+
+func tool_status(_g)->String:
+	if surge>0.:return "Both vents  %.1f s"%(ceilf(surge*10.)/10.)
+	return "%s → %s  %.1f s"%["South" if hot else "North","North" if hot else "South",ceilf(lock*10.)/10.]
+
 func divert(g)->bool:
-	if lock>0. or g.phase not in ["build","wave"]:return false
+	if g.line_contract>=0 or lock>0. or g.phase not in ["build","wave"]:return false
 	hot=1-hot
 	lock=CHANGE if g.phase=="wave" else 0.
 	diverted+=1
@@ -56,7 +66,7 @@ func fogged(e:Dictionary)->bool:
 	return n>=0 and (n==hot or surge>0.) and e.get("rinse",0.)<=0.
 
 func obscured(g,t:Dictionary,e:Dictionary)->bool:
-	return t.type not in ["condenser","mortar","comb"] and fogged(e) and not g._wet(e)
+	return g.line_contract<0 and t.type not in ["condenser","mortar","comb"] and fogged(e) and not g._wet(e)
 
 func can_target(_g,t:Dictionary,e:Dictionary)->bool:
 	if t.type!="condenser":return true
@@ -77,6 +87,7 @@ func fire(g,t:Dictionary,e:Dictionary):
 				cab.rinse=maxf(cab.get("rinse",0.),g.Practice.duration(t,cab,1.95))
 
 func drip(g,w:Dictionary):
+	if g.postings:return # Regional Line pays once on a rinsed wreck
 	for t in g.towers:
 		if t.type=="condenser" and t.level==3 and t.branch==1 and g._in_range(t,w,t.range):
 			g._earn("salvage",12)
@@ -152,15 +163,39 @@ func worker(g,e:Dictionary):
 			surge=9.
 		g._signal("rush",e)
 
+# A short run on first entering each active bank. No stacking if
+# a van opens both vents, no speed left behind by a rinse or a thaw.
+func _warm_enter(g,e:Dictionary):
+	var n:=bank(e)
+	if e.has("cold_speed"):
+		e.speed=e.cold_speed
+		e.erase("cold_speed")
+	e.steam_time=maxf(0.,e.get("steam_time",0.)-g.TICK)
+	if n<0 or g._wet(e) or e.get("rinse",0.)>0. or e.get("gritted",false):
+		e.steam_time=0.
+		return
+	if fogged(e) and e.get("hot_bank",-1)!=n:
+		e.hot_bank=n
+		e.steam_time=RUN
+	# Ice runners have their own gear ratio at the ski rig.
+	if e.type!="sled" and e.steam_time>.000001:
+		e.cold_speed=e.speed
+		e.speed*=THRUST
+
 func step(g):
 	lock=maxf(0.,lock-g.TICK)
-	if lock<.000001:lock=0.
+	if lock<.000001:
+		lock=0.
+		if g.line_contract>=0:
+			hot=1-hot
+			lock=CHANGE
 	surge=maxf(0.,surge-g.TICK)
 	for t in g.towers:
 		if t.type=="condenser":t.stroke=maxf(0.,t.get("stroke",0.)-g.TICK)
 	for e in g.enemies:
 		if e.get("rinse",0.)>0.:e.rinse=maxf(0.,e.rinse-g.TICK)
 		if e.type in ["flush","boiler"]:worker(g,e)
+		if g.line_contract>=0:_warm_enter(g,e)
 		if thaw and e.type=="bike" and e.segment>=17*18 and e.weave<=0.:
 			var lane:=side(e)
 			if lane>.01:e.weave=move_toward(e.weave,-1.62*lane,11.*g.TICK)
@@ -183,10 +218,11 @@ func kill(_g,e:Dictionary,_wreck:Dictionary):
 func remove(_g,e:Dictionary):
 	if e.type=="boiler":past_boiler=true
 
-func finish_wave(_g):
+func finish_wave(g):
 	past_boiler=false
 	surge=0.
 	lock=0.
+	if g.line_contract>=0:commission_cycle(g)
 	thaw=false
 
 func challenge_met(g)->bool:return stopped>=g.map.goal

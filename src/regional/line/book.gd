@@ -22,14 +22,14 @@ const BEAT:=[
 	"The railhead has gone quiet. One boiler charge will keep the infirmary warm until dawn."]
 const MOVE:=[
 	"Build beside the junction. The same tanker comes past twice.",
-	"Turn the fan before the wave. Keep dust out of the sight line at the scales.",
-	"Spend each pad carefully. Lift a wreck before it turns into another truck.",
+	"Cover both grades. The fan sweeps chalk off the merge.",
+	"Build on firm ground. Lift a wreck before it turns into another truck.",
 	"Read the tide board. Drain the bank where tenders can pass the queue.",
 	"Cut the water cart. Cash it in or let it block the next crossing.",
-	"Switch the blinds. Expose the short road or cover both returns.",
+	"Keep a Night watch on the shortcut or build close to both roads.",
 	"Hold a sling on the way down or save the brake for the floating workshop.",
-	"Clear one bend of steam. Stop the travelling boiler before it opens the shoulder."]
-const LEVELS:=["Crossing","Two grades","Limited pads","Rising tide","Queues","Sight lines","Lift timing","Steam & ice"]
+	"Watch the vents. Stop the Travelling boiler before it opens the shoulder."]
+const LEVELS:=["Crossing","Two grades","Salt banks","Rising tide","Queues","Sight lines","Lift timing","Steam & ice"]
 const SLOTS:=[5,5,6,6,6,6,6,6]
 const DEFAULTS:=[
 	["repeater","comb","mortar","winch","pitch"],
@@ -53,6 +53,7 @@ const ISSUE:={
 	"scale":6,"capstan":6,
 	"condenser":7,"grit":7,"blade":4,"nest":1}
 const COST:=preload("res://src/regional/line/trade.gd").COSTS
+const OLD_COST:=[1,2,2,1,2,2]
 const CHALLENGE_BONUS:=2
 const STAR_PAY:=2
 const CAMPAIGN:="Campaign"
@@ -135,6 +136,8 @@ func _load(path:String)->bool:
 	var state:=_read(path)
 	if state.is_empty():return false
 	_apply(state)
+	if state.has("refund"):
+		warning="Training changed. Returned %d crew stamp%s. Spell upgrades kept."%[state.refund,"" if state.refund==1 else "s"]
 	return true
 
 func _read(path:String,legacy:=false)->Dictionary:
@@ -142,13 +145,19 @@ func _read(path:String,legacy:=false)->Dictionary:
 	if state.is_empty():return {}
 	var sheets=get_script().new(false)
 	sheets._apply(state)
-	if not sheets._valid():return {}
-	# Former profiles could select a lower tier. Preserve the branch and
-	# activate all paid tiers on it, only after validating the old order.
-	for job in state.active:state.active[job]=sheets.branch_tip(job,state.active[job])
+	var old:bool=state.erase("old_training")
+	if not sheets._valid(old):return {}
+	if old and state.ranks:
+		# Retired practices have no one-to-one equivalent. Release exactly
+		# their old cost by clearing the spend records, never minting stamps.
+		# Saving later upgrades this book atomically, like any other purchase.
+		var available:int=sheets.balance(true)
+		state.ranks.clear()
+		state.active.clear()
+		state.refund=sheets.balance()-available
 	return state
 
-func _valid()->bool:
+func _valid(old:=false)->bool:
 	for id in results:
 		if id not in IDS or results[id].is_empty():return false
 		for key in results[id]:
@@ -169,18 +178,22 @@ func _valid()->bool:
 		if not id is String or not rosters[id] is Array or not _valid_team(IDS.find(id),rosters[id],true):return false
 	for job in ranks:
 		if not job is String or not unlocked(job):return false
-		if not ranks[job] is Array or ranks[job].is_empty() or ranks[job].size()>COST.size():return false
+		if not ranks[job] is Array or ranks[job].is_empty() or ranks[job].size()>(6 if old else 4):return false
 		var bought:=[]
 		for node in ranks[job]:
-			if not node is int or not _next(bought,node):return false
+			if not node is int:return false
+			if old:
+				if node<0 or node>=OLD_COST.size() or node in bought or (node%3 and node-1 not in bought):return false
+			elif not _next(bought,node):return false
 			bought.append(node)
 	for job in active:
 		if not job is String or not active[job] is int or not active[job] in ranks.get(job,[]):return false
+		if not old and active[job]!=ranks[job].back():return false
 	for id in spell_levels:
 		if not id is String or not spell_available(id):return false
 		var bits=spell_levels[id]
 		if not bits is int or bits<1 or bits>7:return false
-	return balance()>=0
+	return balance(old)>=0
 
 static func _tick(value:Variant)->bool:
 	return value is bool and value
@@ -276,10 +289,10 @@ func earned()->int:
 	if legacy_stars==IDS.size()*3:amount+=2 # Paid in older editions.
 	return amount
 
-func balance()->int:
+func balance(old:=false)->int:
 	var amount:=earned()
 	for job in ranks:
-		for node in ranks[job]:amount-=cost(node)
+		for node in ranks[job]:amount-=OLD_COST[node] if old else cost(node)
 	for bits in spell_levels.values():
 		for bit in SPELL_BITS:
 			if bits & bit:amount-=1
@@ -347,7 +360,7 @@ func cost(index:int)->int:
 	return COST[index] if index>=0 and index<COST.size() else -1
 
 static func _next(nodes:Array,index:int)->bool:
-	return index>=0 and index<COST.size() and index not in nodes and (index%3==0 or index-1 in nodes)
+	return index>=0 and index<COST.size() and nodes.size()==mini(index,3)
 
 func can_buy(job:String,index:int)->bool:
 	return unlocked(job) and _next(ranks.get(job,[]),index) and balance()>=cost(index)
@@ -361,17 +374,23 @@ func buy(job:String,index:int)->bool:
 	return _commit(before)
 
 func branch_tip(job:String,index:int)->int:
-	if index<0:return -1
-	while index%3<2 and index+1 in ranks.get(job,[]):index+=1
-	return index
+	var bought:Array=ranks.get(job,[])
+	if index<0 or bought.is_empty():return -1
+	if index in [3,4] and bought.size()==4:return index
+	return bought.back() if index in bought else -1
 
 func fit(job:String,index:int)->bool:
-	if not unlocked(job) or (index!=-1 and index not in ranks.get(job,[])):return false
-	index=branch_tip(job,index)
-	if active.get(job,-1)==index:return true
+	if not unlocked(job):return false
+	var tip:=branch_tip(job,index)
+	if tip<0 and index!=-1:return false
+	if active.get(job,-1)==tip:return true
 	var before:=_snapshot()
-	if index==-1:active.erase(job)
-	else:active[job]=index
+	if tip==-1:active.erase(job)
+	else:
+		# Only one capstone is ever owned. A swap replaces the signed
+		# choice in place, including when saving a previously idle crew.
+		if tip>=3:ranks[job][3]=tip
+		active[job]=tip
 	return _commit(before)
 
 func reset_skills()->bool:

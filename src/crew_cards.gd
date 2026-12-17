@@ -4,8 +4,8 @@ extends RefCounted
 # The encounter card, forecast and both field guides use the same dig rule.
 const AUGER_THRESHOLD:="67% and 33% health" if preload("res://src/auger.gd").TWICE else "half health"
 const AUGER_DIG:="Digs at "+AUGER_THRESHOLD+"."
-const AUGER_ROLE:=AUGER_DIG+" It goes under wrecks and Road comb strips."
-const AUGER_COUNTER:="Only a Stovepipe with the Listening set can hit it underground."
+const AUGER_ROLE:=AUGER_DIG+" Its drill bypasses wrecks and strips. The shield halves hits."
+const AUGER_COUNTER:="A Stovepipe with the Listening set ignores the drill shield."
 const TYPES := {
 	"repeater": {
 		"name":"Ratchet", "cost":70, "range":4.0, "damage":9, "rate":3.75,
@@ -41,7 +41,7 @@ const TYPES := {
 	},
 	"watch": {
 		"name":"Night watch", "cost":80, "range":6.45, "damage":0, "rate":2.,
-		"description":"Sees through dust. Allies hit marked targets 30% harder. No direct damage."
+		"description":"Reveals Covered drays. Allies hit marks 30% harder. No direct damage."
 	},
 	"standpipe": {
 		"name":"Standpipe", "cost":125, "range":4.05, "damage":36, "rate":1.,
@@ -82,8 +82,8 @@ const BRANCHES := {
 	"mortar":[
 		{"name":"Second pit","description":"Bigger blast, faster repeat shots",
 		 "cap_name":"Aftershock","cap_description":"Hit a jam to send a second blast to the back of the queue."},
-		{"name":"Listening set","description":"Hits Augers underground",
-		 "cap_name":"Sounding line","cap_description":"Deal 25% more damage to Augers underground."}
+		{"name":"Listening set","description":"Bypass the Auger drill shield",
+		 "cap_name":"Sounding line","cap_description":"Deal 25% more damage to a digging Auger."}
 	],
 	"winch":[
 		{"name":"High line","description":"Hold longer for 1 extra scrap",
@@ -92,7 +92,7 @@ const BRANCHES := {
 		 "cap_name":"Right of way","cap_description":"With reel on, slow trucks while salvaging. Beat a Picker mid-hook."}
 	],
 	"sight":[
-		{"name":"High stool","description":"Keep some aim through dust",
+		{"name":"High stool","description":"Shoot through chalk at full speed",
 		 "cap_name":"Still hand","cap_description":"Full focus pins a heavy or strips an extra boss plate."},
 		{"name":"Low rest","description":"Prefer vehicles lined up in a row",
 		 "cap_name":"Through ticket","cap_description":"From hit three, also hit the vehicle in line behind the target."}

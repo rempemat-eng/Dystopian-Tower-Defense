@@ -243,6 +243,41 @@ func feed_at(p:Vector2)->Vector2:
 			remaining=d
 	return near
 
+# Placement uses the same exact road segments as before. Bucket by
+# neighbourhood so a whole terrain survey can afford to test each one.
+const FIELD_CELL:=3.0
+var _street:={}
+var _contact:={}
+
+static func _index(cells:Dictionary,a:Vector2,b:Vector2,padding:float,id:int):
+	var edge:=Vector2.ONE*padding
+	var lo:=Vector2i(((a.min(b)-edge)/FIELD_CELL).floor())
+	var hi:=Vector2i(((a.max(b)+edge)/FIELD_CELL).floor())
+	for y in range(lo.y,hi.y+1):
+		for x in range(lo.x,hi.x+1):
+			var tile:=Vector2i(x,y)
+			if not cells.has(tile):cells[tile]=[]
+			cells[tile].append(id)
+
+func road_contact(p:Vector2,reach:float,grade:int)->Array:
+	var id:=Vector2(reach,grade)
+	if not _contact.has(id):
+		var cells:={}
+		var path:=route(grade)
+		for i in path.size()-1:
+			if grade and lower_distances[i]>=merge:break
+			_index(cells,path[i],path[i+1],reach+.001,i)
+		_contact[id]=cells
+	return _contact[id].get(Vector2i((p/FIELD_CELL).floor()),[])
+
+func blocks_footing(p:Vector2)->bool:
+	if _street.is_empty():
+		for i in spans.size():_index(_street,spans[i][0],spans[i][1],clearance+.001,i)
+	for i:int in _street.get(Vector2i((p/FIELD_CELL).floor()),[]):
+		var seg:Array=spans[i]
+		if p.distance_to(Geometry2D.get_closest_point_to_segment(p,seg[0],seg[1]))<clearance:return true
+	return false
+
 func reason(p:Vector2, installed:=false) -> String:
 	if not p.is_finite() or p.x<bounds.position.x or p.x>bounds.end.x or p.y<bounds.position.y or p.y>bounds.end.y:
 		return outside
@@ -250,7 +285,7 @@ func reason(p:Vector2, installed:=false) -> String:
 		for path in [sky,ridge]:
 			if p.distance_to(Geometry2D.get_closest_point_to_segment(p,path[0],path[0].move_toward(path[16],2.09)))<1.84 or p.distance_to(Geometry2D.get_closest_point_to_segment(p,path[-1],path[-1].move_toward(path[-17],1.89)))<1.84:
 				return "Glider strip"
-	if distance_to_road(p)<clearance: return "Keep the road clear"
+	if blocks_footing(p): return "Keep the road clear"
 	if BASIN!=Vector2.ZERO and ((p-LAKE)/(BASIN+Vector2(.85,.85))).length()<1: return "Reservoir"
 	var blocked := rules.build_reason(self, p)
 	if not blocked.is_empty(): return blocked

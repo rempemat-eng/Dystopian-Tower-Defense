@@ -2,7 +2,7 @@ extends RefCounted
 ## A route book is independent of the four-stop profile and older line trial.
 ## Its check digit catches torn writes and accidental edits. No balances or
 ## unlock flags are stored. The receipts are the only source of stamps.
-const EDITION:=4
+const EDITION:=5
 const MAX_BYTES:=65536
 const PREVIOUS_PAGES:=["challenges","met","lessons","ranks","active","rosters"]
 const SPELL_PAGES:=PREVIOUS_PAGES+["spell_levels"]
@@ -35,15 +35,16 @@ static func read(path:String,ids:Array,legacy:=false)->Dictionary:
 	var data:=ConfigFile.new()
 	if data.parse(text)!=OK:return {}
 	var edition=data.get_value("line","edition",0)
-	if not edition is int or (edition!=1 if legacy else edition not in [2,3,EDITION]):return {}
+	if not edition is int or (edition!=1 if legacy else edition not in [2,3,4,EDITION]):return {}
 	var state:={"results":{},"imported":false,"spell_levels":{},"infinite":{},"overtime_imported":false}
 	if legacy:
 		if data.get_section_keys("line").size()!=1:return {}
 		for key in PAGES:state[key]={}
 	else:
+		if edition<5:state.old_training=true
 		# Check the old signed pages as written. New pages start empty.
 		var pages:Array=PREVIOUS_PAGES if edition==2 else SPELL_PAGES if edition==3 else PAGES
-		if data.get_section_keys("line").size()!=pages.size()+(4 if edition==4 else 3):return {}
+		if data.get_section_keys("line").size()!=pages.size()+(4 if edition>=4 else 3):return {}
 		var seal=data.get_value("line","seal","")
 		if not seal is String or seal.length()!=64:return {}
 		data.erase_section_key("line","seal")
@@ -52,7 +53,7 @@ static func read(path:String,ids:Array,legacy:=false)->Dictionary:
 		var imported=data.get_value("line","imported")
 		if not imported is bool:return {}
 		state.imported=imported
-		if edition==4:
+		if edition>=4:
 			var carried=data.get_value("line","overtime_imported",null)
 			if not carried is bool:return {}
 			state.overtime_imported=carried

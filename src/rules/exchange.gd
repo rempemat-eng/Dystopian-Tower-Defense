@@ -12,11 +12,14 @@ func lift_contract()->void:
 	closed=Vector2.INF
 
 func snap(map,point:Vector2)->Vector2:
+	if map.equipment.has("free_ground"):return point
 	for pad in map.sites:
 		if point.distance_squared_to(pad)<=1.44*1.44:return pad
 	return point
 
 func build_reason(map,point:Vector2)->String:
+	if map.equipment.has("free_ground"):
+		return preload("res://src/hardstanding.gd").salt(point,closed.is_finite())
 	if point==closed:return "Pad 02 closed for maintenance"
 	return "" if point in map.sites else "Choose an open concrete pad"
 
@@ -32,7 +35,7 @@ func bank(g,id:int)->bool:
 	if w.is_empty() or w.owner>=0 or w.hooked or not can_collect(g,w):return false
 	var old:int=w.value
 	w.value=crane_value(g,w)
-	if not g.collect(id):
+	if not g.collect(id,false):
 		w.value=old
 		return false
 	last_lift=g.wave

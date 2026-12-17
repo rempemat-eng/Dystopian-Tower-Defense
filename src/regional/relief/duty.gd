@@ -192,7 +192,7 @@ class Extra:
 		for e in g.enemies:
 			if e.type=="bladder" and e.jammed and not e.purged and not e.unfolded:
 				e.unfolded=true
-				e.damage=4
+				e.damage+=2
 				g._signal("rush",e)
 
 class Lock extends "res://src/regional/canal/rules.gd":
@@ -258,6 +258,7 @@ class Winter extends "res://src/regional/thaw/returns.gd":
 		for e in g.enemies:
 			if e.type!="sled":continue
 			var sprint:bool=not e.gritted and g.rules.fogged(e) and not g._wet(e)
+			if g.line_contract>=0:sprint=e.get("steam_time",0.)>.000001
 			e.speed=7.2 if sprint else (3.63 if e.gritted else NEW.grit.speed)
 	func challenge_met(g)->bool:return served>=g.map.goal
 

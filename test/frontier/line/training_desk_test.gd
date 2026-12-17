@@ -81,13 +81,13 @@ func _test():
 	for job in desk.index:
 		desk._select(job)
 		for j in 2:await process_frame
-		check(not desk.overflow and desk.controls.size()>=27,"All six skill texts on "+job)
+		check(not desk.overflow and desk.controls.size()>=27,"Three ranks and both perks fit on "+job)
 		click("node/1")
 		key(KEY_ENTER)
 		check(not record.ranks.has(job),"No skipped prerequisite")
 		click("node/0","node/3")
 		check(desk.focus==1,"No choice on a drag release")
-		for node in 6:
+		for node in 4:
 			key(KEY_1+node)
 			key(KEY_ENTER,true)
 			check(node not in record.ranks.get(job,[]),"No key-repeat spending")
@@ -100,10 +100,11 @@ func _test():
 		key(KEY_0)
 		key(KEY_ENTER)
 		check(not record.active.has(job) and record.balance()==bank,"Disable training free")
-		for node in [0,5,1,3,2,4]:
+		for node in [0,4,1,3,2,4]:
+			var perk:int=record.ranks[job].back() if node<3 else node
 			key(KEY_1+node)
 			key(KEY_ENTER)
-			check(desk._fitted()==(2 if node<3 else 5) and record.balance()==bank,"Refit free "+job)
+			check(desk._fitted()==perk and record.ranks[job]==[0,1,2,perk] and record.balance()==bank,"Refit free "+job)
 	key(KEY_R)
 	for i in 2:await process_frame
 	check(desk.refunding and desk.controls.size()==2,"Confirmation owns input")

@@ -8,7 +8,7 @@ const DUST_REACH := 3.0
 
 
 static func aim(game, angle: float) -> bool:
-	if not game.fan or game.phase != "build" or not is_finite(angle):
+	if game.line_contract>=0 or not game.fan or game.phase != "build" or not is_finite(angle):
 		return false
 	game.fan.angle = wrapf(angle, -PI, PI)
 	return true
@@ -25,7 +25,10 @@ static func step(game) -> void:
 	var dust: Array = game.dust
 	for i in range(dust.size() - 1, -1, -1):
 		dust[i].time -= game.TICK
-		if dust[i].time < 0.00001:
+		if game.line_contract>=0 and covers(game.fan,Vector2(dust[i].x,dust[i].z),game.fan.angle):
+			game.events.append({"kind":"scour","x":dust[i].x,"z":dust[i].z})
+			dust.remove_at(i)
+		elif dust[i].time < 0.00001:
 			dust.remove_at(i)
 	for e in game.enemies:
 		if e.type != "tipper" or absf(e.x) > -game.VISIBLE_FROM or e.velocity < 0.01:

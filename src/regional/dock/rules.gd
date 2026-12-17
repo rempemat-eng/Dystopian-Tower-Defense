@@ -35,11 +35,13 @@ func tower_stats(_type:String,level:int,branch:int)->Dictionary:
 		"upgrade_cost":[62,90,0][level-1],"refund":[51,91,150][level-1]}
 
 func build_reason(map,p:Vector2)->String:
+	if map.equipment.has("free_ground"):return preload("res://src/hardstanding.gd").dock(p)
 	for plot in map.sites:
 		if p.is_equal_approx(plot):return ""
 	return "Use a numbered quay footing"
 
 func snap(map,p:Vector2)->Vector2:
+	if map.equipment.has("free_ground"):return p
 	for plot in map.sites:
 		if p.distance_to(plot)<=1.26:return plot
 	return p
@@ -84,7 +86,7 @@ func passenger(g)->Dictionary:
 func _strip(e:Dictionary):
 	if e.get("secured",false):
 		e.secured=false
-		e.damage=2
+		e.damage=maxi(1,e.damage-2)
 		inspected+=1
 
 func _interrupt(e:Dictionary):
@@ -150,13 +152,13 @@ func step(g):
 		if cab.type=="shop":cab.halves=0
 		if cab.get("secured",false):cab.armor+=6
 
-func can_target(_g,t:Dictionary,e:Dictionary)->bool:
+func can_target(g,t:Dictionary,e:Dictionary)->bool:
 	if t.type=="scale":
-		if e.type=="shop":return e.warning>0. and t.priority=="strongest"
+		if e.type=="shop":return e.warning>0. and (g.postings!=null or t.priority=="strongest")
 		if e.has("weighed"):return false
 		if e.type=="sling":return e.secured and (e.distance<MID or (e.id==occupant and fraction<1.))
 		return t.branch!=0 or e.type=="hauler"
-	return not (e.get("secured",false) and e.id==occupant and fraction<1.)
+	return g.line_contract>=0 or not (e.get("secured",false) and e.id==occupant and fraction<1.)
 
 func fire(g,t:Dictionary,e:Dictionary):
 	if not can_target(g,t,e):return

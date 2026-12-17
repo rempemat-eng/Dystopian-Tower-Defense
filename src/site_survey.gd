@@ -4,6 +4,7 @@ extends RefCounted
 const Line=preload("res://src/map.gd")
 const Survey=preload("res://src/survey.gd")
 const Face=preload("res://art/fonts/barlow-500.ttf")
+var wash:=preload("res://src/site_wash.gd").new()
 var spots:=PackedVector2Array()
 var limited:={}
 var _banks:={}
@@ -132,7 +133,9 @@ func paint(canvas:CanvasItem,app,point:=Vector2.INF,strip:Dictionary={}):
 	var g=app.game
 	var key:String=app.chosen
 	var safe:bool=app.prefs.colorblind
-	prepare(g,key)
+	var free:bool=g.map.equipment.has("free_ground")
+	if free:wash.paint(canvas,g,key,safe)
+	else:prepare(g,key)
 	var lines:=PackedVector2Array()
 	var short:=PackedVector2Array()
 	var padded:bool=g.map.equipment.has("piled")
@@ -142,7 +145,7 @@ func paint(canvas:CanvasItem,app,point:=Vector2.INF,strip:Dictionary={}):
 		var size:=Line.pixels()*Line.tower_scale()
 		footprint=Rect2(Line.screen(point)-size*Vector2(.95,2.1),size*Vector2(1.9,3.))
 	for q in spots:
-		if padded:break
+		if free or padded:break
 		var screen:=Line.screen(q)
 		if footprint.has_point(screen):continue
 		if not app.on_board(screen+app.layer.position):continue
