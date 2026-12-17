@@ -13,7 +13,7 @@ permissions:
   contents: read
 jobs:
   play:
-    if: github.ref == 'refs/heads/campaign-qa' && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[crew-checks]') || contains(github.event.head_commit.message, '[crew-end]'))
+    if: (github.ref == 'refs/heads/campaign-qa' || (github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch')) && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[crew-checks]') || contains(github.event.head_commit.message, '[crew-end]'))
     runs-on: ubuntu-latest
     timeout-minutes: 18
     strategy:
@@ -82,7 +82,7 @@ jobs:
         PY
 
   substitute:
-    if: github.ref == 'refs/heads/campaign-qa' && (inputs.part == 'last' || contains(github.event.head_commit.message, '[crew-end]') || contains(github.event.head_commit.message, '[nest-swap]'))
+    if: (github.ref == 'refs/heads/campaign-qa' || (github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch')) && (inputs.part == 'last' || contains(github.event.head_commit.message, '[crew-end]') || contains(github.event.head_commit.message, '[nest-swap]'))
     runs-on: ubuntu-latest
     timeout-minutes: 16
     strategy:

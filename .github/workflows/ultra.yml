@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   contracts:
-    if: github.ref_type == 'branch' && github.ref_name != 'main' && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[ultra]'))
+    if: github.ref_type == 'branch' && (github.event_name == 'workflow_dispatch' || (github.ref_name != 'main' && contains(github.event.head_commit.message, '[ultra]')))
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
