@@ -47,6 +47,10 @@ const MODES=["Relief","Standard","Drought"]
 var sightings:={}
 var challenge:=false
 var overtime:=false
+# -1 identifies the original free-play books, retained for checkpoints.
+var line_contract:=-1
+var infinite_origin:=0
+signal infinite_clear(held:int)
 var _ticket:={}
 var _ticket_wave:=0
 var restriction:=""
@@ -165,14 +169,30 @@ func _init(index:=0, difficulty:=1, kit:=0, custom:Dictionary={},trial:=false,ov
 	rules.setup(self)
 	_place(map.start_site, "repeater")
 
+func infinite_held()->int:
+	return maxi(0,wave-1-infinite_origin) if overtime else 0
+
+func keep_going()->bool:
+	if line_contract not in [0,1] or phase!="won" or wave!=waves.size() or water<=0:return false
+	# Carry the actual field into the first extra wave. Completed Campaign
+	# or Challenge waves cannot pay out as newly survived Infinite waves.
+	line_contract=2
+	infinite_origin=wave
+	challenge=false
+	restriction=""
+	overtime=true
+	_between_waves()
+	return true
+
 func inspection()->bool:
+	if line_contract==2 and wave>waves.size():return (wave-waves.size())%5==0
 	return wave==waves.size() or (overtime and wave>waves.size() and wave%5==0)
 
 func dispatch()->Dictionary:
 	if wave<=waves.size():return waves[wave-1]
 	if not overtime:return {}
 	if wave!=_ticket_wave:
-		_ticket=Overtime.make(self,wave)
+		_ticket=Overtime.next_ticket(self,wave-waves.size()) if line_contract==2 else Overtime.make(self,wave)
 		_ticket_wave=wave
 	return _ticket
 
@@ -330,7 +350,8 @@ func repair_limit()->int:
 	if fitting==5:return 1
 	# A seal comes back with the receipt for each completed inspection
 	# after the authored ten. The portable repair kit has no depot crew.
-	var spare:=floori(maxi(0,wave-11)/5.) if overtime else 0
+	var end:=waves.size() if line_contract==2 else 10
+	var spare:=floori(maxi(0,wave-end-1)/5.) if overtime else 0
 	return REPAIR_PRICES.size()+spare
 
 func repair_cost()->int:
@@ -1240,11 +1261,15 @@ func _finish_wave() -> void:
 	elif not overtime and wave == waves.size():
 		phase = "lost" if restriction=="manual" and pickups.saved<map.equipment.quota else "won"
 	else:
-		phase = "build"
-		charged = true
-		wave += 1
-		_cursor = 0
-		_earn("waves", CLEAR_BONUS)
+		_between_waves()
+		if line_contract==2:infinite_clear.emit(infinite_held())
+
+func _between_waves():
+	phase = "build"
+	charged = restriction!="dry_shift"
+	wave += 1
+	_cursor = 0
+	_earn("waves", CLEAR_BONUS)
 
 
 func step(dt: float) -> void:
@@ -1325,7 +1350,8 @@ func run_summary() -> Dictionary:
 		best = _leading_tower(best, tower)
 	var stars := 0
 	if phase == "won" and not challenge and not overtime:
-		stars = 1 + int(water >= map.star_water) + int(challenge_met())
+		if line_contract==0:stars=1+int(water>=12)+int(water>=18)
+		else:stars=1+int(water>=map.star_water)+int(challenge_met())
 	return {
 		"stars": stars, "rebuilt":pickups.rebuilt, "saved": pickups.saved, "stolen": pickups.stolen, "crushed": pickups.crushed,
 		"lost": pickups.rebuilt + pickups.stolen + pickups.crushed + pickups.discarded, "last_leak": last_leak, "best": best

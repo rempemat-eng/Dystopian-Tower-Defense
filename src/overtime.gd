@@ -74,3 +74,22 @@ static func make(g, number:int)->Dictionary:
 	if grades!="":row.grades=grades
 	if g.mode==2:g.map.traffic.reinforce(row,formation.find("h"))
 	return row
+
+# A five-dispatch book on every stop. Keep only the active ticket, even
+# after hours of play. The return train always includes the local machine.
+static func next_ticket(g,extra:int)->Dictionary:
+	var row:Dictionary
+	if BOOKS.has(g.map.id):
+		row=make(g,extra+10)
+	else:
+		# Rotate whole eastern formations. Each has matching grade and
+		# cargo metadata that cannot be shuffled character by character.
+		var book:=(extra-1)/5
+		var slot:=(extra-1)%5
+		var source:int=-1 if slot==4 else -2-(slot+book)%4
+		row=g.waves[source].duplicate(true)
+		row.spacing=maxf(.50,float(row.spacing)*pow(.96,book+1))
+		row.gap=maxf(1.35,float(row.gap)*pow(.93,book+1))
+	var step:=extra-1.
+	row.scale=float(g.waves.back().scale)*(1.09+.055*step+.002*step*step)
+	return row

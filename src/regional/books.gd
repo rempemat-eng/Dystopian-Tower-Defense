@@ -11,7 +11,7 @@ static func start(g,contract:int):
 		g.charged=false
 
 static func advance(g):
-	if g.phase!="build":return
+	if g.phase!="build" or g.line_contract>=0:return
 	if g.challenge:g.charged=false
 	# The campaign's Overtime deck only contains the four signed stops.
 	# Extend this detached copy five tickets at a time before the next
