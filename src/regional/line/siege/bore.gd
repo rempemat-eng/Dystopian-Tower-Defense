@@ -1,9 +1,16 @@
 extends "res://src/regional/return/fleet/bore.gd"
 ## The same pneumatic head and carriage as the shop drawing. Shot stations
 ## are captured at discharge, so a later turn never bends a spent shaft.
+var swarf
 func _init(refit:int=-1,stage:=0):
 	super(refit,stage)
 	Person.badge(self,"bore",preload("res://src/field_refits.gd").RIG[rank])
+	# One additive material for the 13 sparks (26 on the double head).
+	# Preserve each fleck's release time, trajectory and visibility.
+	var pieces:=[]
+	for row in rails:pieces.append_array(row.sparks)
+	swarf=preload("res://src/regional/line/repeated_castings.gd").Run.new(self,pieces)
+	swarf.copies.visible_instance_count=0
 	act({},0.,0.)
 
 func act(post:Dictionary,_dt:float,time:float):
@@ -40,3 +47,4 @@ func act(post:Dictionary,_dt:float,time:float):
 			var v:=Vector3((i%4-1)*.81,.69+i*.129,sin(i*5.4)*1.16)
 			flake.position=foot+forward*along+v*age-Y*(age*age*5.)
 			flake.basis=Basis(Quaternion(X,(v-Y*age*10.).normalized()))
+	if is_inside_tree():swarf.sync(global_transform.affine_inverse())

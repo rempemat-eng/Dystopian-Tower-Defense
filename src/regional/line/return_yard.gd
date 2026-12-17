@@ -12,6 +12,7 @@ class ReserveSignal extends "res://src/regional/feel/signals.gd":
 		Notes.loss(board,state,tip,state.map.DEPOT.y<pin.z,amount,age,travel(age))
 
 class LocalStage extends Stage:
+	const Powder=preload("res://src/regional/gallery/powder.gd")
 	var hauls:=preload("res://src/regional/return/fleet/hauls.gd").new()
 	func sync(game:Game,time:float):
 		var dt:=maxf(0.,time-_last_time)
@@ -30,6 +31,10 @@ class LocalStage extends Stage:
 		# The local road owns the folding shutters and ferry crane.
 		if e.get("machine",e.type) in ["ward","ballast","lineboat","ferry_cart","clearing","cornice","manifold","mainhead"]:return
 		super(e,time,dt)
+		if climate=="snow":
+			var delivery=instances.get(e.id)
+			if delivery is Delivery and (_quality==2 or delivery.van.has_meta(Powder.Key)):
+				Powder.animate(delivery.van)
 
 class Desk extends Board:
 	func _build_role(job:String)->String:
