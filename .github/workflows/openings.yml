@@ -1,6 +1,10 @@
 name: Survey opening crews
 on:
   workflow_dispatch:
+    inputs:
+      sites:
+        type: string
+        default: '["siphon","draw","registry","ferry"]'
   push:
     branches: [main]
 permissions:
@@ -12,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        site: [siphon,draw,registry,ferry]
+        site: ${{ fromJSON(inputs.sites || '["siphon","draw","registry","ferry"]') }}
         shard: [0,1,2,3]
     runs-on: ubuntu-latest
     steps:

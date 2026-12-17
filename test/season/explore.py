@@ -31,10 +31,22 @@ def candidates(site,source):
         for base in ("B","A","GOOD"):
             yield {"base":base,"opening":start,"replace":"sight","order":[[slot,start if v=="repeater" else v] for slot,v in source[base]]}
 
+def crossings(source):
+    # Reverse the two slips and try buying the other gun first. Keep late
+    # hires independent of the starter, including the two reserve Ratchets.
+    for base in ["B","GOOD"]:
+        for start in ["nest","mortar","sight","ferry_hand"]:
+            for other in ["repeater","nest"]:
+                for counter in ["sight","mortar","rack","winch"]:
+                    plan=[[slot,other if slot==1 and type(v)==str else counter if v=="sight" else v] for slot,v in source[base]]
+                    if len({start}|{v for _,v in plan if type(v)==str})>6:continue
+                    yield {"base":base,"opening":start,"replace":counter,"order":plan}
+
 def mount(site):
     dest=Path("src/regional")/site/"orders.gd"
     source=read(dest)
-    plans=list(candidates(site,source))
+    plans=list(crossings(source) if site=="ferry" else candidates(site,source))
+    dest.write_text(re.sub(r'^const OPENERS:=.*$','',dest.read_text(),flags=re.M))
     with dest.open("a") as f:
         print('',file=f)
         print('const OPENERS:='+json.dumps({f'p{i}':r['opening'] for i,r in enumerate(plans)}),file=f)
