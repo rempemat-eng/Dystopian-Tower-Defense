@@ -8,7 +8,7 @@
 
 ## Checks
 
-The survey test drives both real input controllers at all 16 stops at Fit and Play, across all three tilts. Its 960 checks cover keyboard placement, price, occupied ground, repeat suppression, stale pause frames and pointer takeover. The menu test includes all 16 Ultra contracts, both tab directions, four window sizes and all three UI scales. The 696 layouts passed. The text test includes a temporary dictionary, reordered fields, the missing-field fallback, native digits, non-ASCII search, word wrapping and keyboard-only selection. The Guide and Training suites passed separately.
+The survey test drives both real input controllers at all 16 stops at Fit and Play, across all three tilts. Its 960 checks cover keyboard placement, price, occupied ground, repeat suppression, stale pause frames and pointer takeover. The menu test includes all 16 Ultra contracts, both tab directions, four window sizes, three interface scales and three text settings. All 2,088 layouts passed, with 799,058 checks. See [Reading the line](Accessibility/README.md) for the caption, colour and motion checks and [Key bindings](Keyboard/) for remapping. The text test includes a temporary dictionary, reordered fields, the missing-field fallback, native digits, non-ASCII search, word wrapping and keyboard-only selection. The Guide and Training suites passed separately.
 
 From the project root run each test with `godot --headless -s` and one of these paths.
 

@@ -74,7 +74,13 @@ static func paint(canvas,game):
 		var seam:=camera.unproject_position(sill.to_global(Mark.SHIELD_FACE+Vector3.RIGHT*.226))/density-offset
 		var r:=tab_at(seam,density)
 		var lip:=3. if Mark.Legible.marked else 0.
-		var pair:=Rect2(r.position-Vector2(12.,lip),r.size+Vector2(12.,lip))
+		var width:=12.
+		if Mark.Legible.marked:
+			# The mark has a fixed-width tab, but the cast shield grows in
+			# world space. Cover the old glyph right to its far seam.
+			var left:=camera.unproject_position(sill.to_global(Mark.SHIELD_FACE-Vector3.RIGHT*.226))/density-offset
+			width=maxf(width,r.position.x-left.x)
+		var pair:=Rect2(r.position-Vector2(width,lip),r.size+Vector2(width,lip))
 		for i in masks.size():
 			pair=_clear_deck(pair,masks[i],sill.global_position.z,depths[i],density)
 		var lifted:=pair.position.y!=r.position.y-lip
@@ -83,10 +89,13 @@ static func paint(canvas,game):
 			# The bridge hides the original casting as it rises. Carry
 			# the whole mark to the lip. No detached numbers on the lift.
 			r.position.y=pair.position.y+lip
-			var plate:=Rect2(pair.position+Vector2(0.,lip),Vector2(12.,12.))
+			var plate:=Rect2(pair.position+Vector2(0.,lip),Vector2(width,12.))
 			canvas.draw_rect(plate.grow(.5),KEY)
 			canvas.draw_rect(plate,Mark.sign_ink(t.type) if Mark.Legible.marked else Mark.sign_ink(t.type).darkened(.17))
 			Mark.draw(canvas,t.type,plate.get_center(),11.)
+			if Mark.Legible.marked:
+				for k in mini(3,t.get("training",0)):
+					canvas.draw_rect(Rect2(plate.get_center().x-5.5+4.*k,plate.end.y-1.4,3.,1.3),Mark.Legible.stencil(Mark.DEPTS[t.type]))
 		elif not clear.encloses(r) or not _available(canvas.occupied,r):continue
 		_tab(canvas,r,name,TYPE_SIZE,t.stage==6,t.type)
 		canvas.occupied.append((pair if lifted or Mark.Legible.marked else r).grow(1.))

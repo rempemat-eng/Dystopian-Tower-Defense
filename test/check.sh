@@ -141,6 +141,11 @@ run_godot -s test/access_text_test.gd
 run_godot -s test/access_survey_test.gd
 run_godot -s test/ultra/rules.gd
 run_godot -s test/season/teaching_test.gd
+run_godot -s test/legibility_test.gd
+run_godot -s test/key_bindings_test.gd
+run_godot -s test/key_routes_test.gd
+run_godot -s test/finish/legacy.gd
+python3 -B tools/ledger_catalog.py --check
 run_suite test/foley_test.gd
 run_suite test/profile_test.gd
 run_suite test/progression_test.gd

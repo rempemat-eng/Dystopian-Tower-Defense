@@ -133,6 +133,13 @@ class Probe extends Node:
 					break
 			check(placed,"Crew "+selected[i])
 		tree.goto(Vector2.ZERO,1.65)
+		# Let the installation, dust and first-placement hint run their
+		# normal course before freezing the paired pictures.
+		for step in 22:tree.tick(.1)
+		for tower in g.towers:
+			if tower.type in g.TYPES:
+				var post=tree.rigs.instances.get(-tower.id)
+				check(post!=null and post.temporary==null,"Installed "+tower.type)
 		for mode in [false,true]:
 			tree._setting("colorblind")
 			tree._setting("text_size2" if mode else "text_size0")
