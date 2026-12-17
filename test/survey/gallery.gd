@@ -1,5 +1,5 @@
 extends "res://test/frontier/line/crew_reel.gd"
-## godot --headless -s test/survey/gallery.gd
+## godot --headless -s test/survey/gallery.gd [-- --stress]
 ## Real crew, controller, barrel transforms and occluder triangles. Sweep one
 ## lane, an oblique crossing and a mixed air/ground engagement at every tier.
 const Posts=preload("res://src/regional/line/posts.gd")
@@ -145,17 +145,26 @@ func _run():
 		support.reset(g)
 		print("Gallery ",label.get_slice(" ",0),"  ",shots," shots  ",flashes," burst poses  ",errors," failures")
 	for side in 2:reel(host,side)
+	if "--stress" in OS.get_cmdline_user_args():
+		for sample in [20,60]:reel(host,0,true,sample)
 	host.free()
 	if errors:print(tally)
-	print("Nest lines: %d checks, %d shots, %d flash poses, %d failed"%[tests,shots,flashes,errors])
+	print("Traced %d shots at %d flash poses"%[shots,flashes])
+	print("Nest lines: %d checks, %d failed"%[tests,errors])
 	quit(int(errors>0))
 
 
 # Match the recorded live exercise: same controller, moving targets,
 # deployment and 20 Hz sampling. It includes a late group crossing the line.
-func reel(host:Node3D,side:int):
-	var take:=scout("nest",side)
+func reel(host:Node3D,side:int,stress:=false,sample:=20):
+	var take:Dictionary={"start":0} if stress else scout("nest",side)
 	var g=prepare("nest",side)
+	# Replace the close reel's first departure with the unmodified ninth
+	# route dispatch, leaving one fully paid Q3 on the same crossing.
+	if stress:
+		g.phase="build"
+		g.wave=9
+		check(g.start_wave(),"start campaign wave 9")
 	var post:Dictionary=g.towers[0]
 	for tick in take.start:
 		g.step(1./60.)
@@ -168,12 +177,13 @@ func reel(host:Node3D,side:int):
 	meshes(body)
 	var hits:=0
 	var swept:=0.
-	for frame in 80:
+	for frame in (sample*150 if stress else 80):
+		if g.phase!="wave":break
 		label="Live %s %d"%[g.stage_label(6,side),frame]
 		var prior:float=body.traverse
-		g.step(.05)
+		g.step(1./sample)
 		g.events.clear()
-		clock+=.05
+		clock+=1./sample
 		support.sync(host,g,clock,2)
 		swept=maxf(swept,absf(angle_difference(prior,body.traverse)))
 		for channel in post.hands:
@@ -182,7 +192,7 @@ func reel(host:Node3D,side:int):
 			var mark:Vector3=body.transform*Rank.raised(hand.released,hand.air_release)
 			trace(body,channel,mark,0,{})
 			hits+=1
-	check(hits>10,"missing volley")
+	check(hits>500 if stress else hits>10,"missing volley")
 	check(swept<deg_to_rad(15.),"turntable snapped")
-	print("Reel ",side," flash poses ",hits," max step ",rad_to_deg(swept))
+	print("Wave 9" if stress else "Reel "+str(side)," ",sample," Hz flash poses ",hits," max step ",rad_to_deg(swept))
 	support.reset(g)

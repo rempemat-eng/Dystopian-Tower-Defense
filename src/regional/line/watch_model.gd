@@ -541,8 +541,15 @@ func act(t:Dictionary,dt:float,now:float):
 	for mark in marks:
 		if mark.is_finite():heading+=Vector2.from_angle(atan2(mark.z,mark.x)*2.)
 	if heading==Vector2.ZERO and incoming.is_finite():heading=Vector2.from_angle(atan2(incoming.z,incoming.x)*2.)
+	if heading.length_squared()<=.1:
+		# Bearings a quarter-turn apart can cancel the double-angle
+		# average. Follow their bisector instead of stalling on the turn.
+		var front:=Vector2.ZERO
+		for mark in marks:
+			if mark.is_finite():front+=Vector2(mark.x,mark.z).normalized()
+		if front.length_squared()>.1:heading=Vector2.from_angle(2.*front.angle())
 	if fresh:aligned=false
-	if not aligned and (busy or releases):
+	if not aligned and (busy or releases or (fresh and heading!=Vector2.ZERO and not incoming.is_finite())):
 		fresh=true
 		traverse=Rank.traverse(traverse,marks)
 	elif heading.length_squared()>.1:
@@ -553,11 +560,15 @@ func act(t:Dictionary,dt:float,now:float):
 	if releases:
 		cover(marks,releases,busy)
 		for k:int in releases:busy[k]=true
+	_present(chairs,t.rate,dt,now,fresh,incoming,marks,busy)
+	if busy:_check_lanes(chairs,t.rate,now,incoming,marks,busy)
+
+func _present(chairs:Array,rate:float,dt:float,now:float,fresh:bool,incoming:Vector3,marks:Array[Vector3],busy:Dictionary):
 	rail.rotation.y=-traverse
 	for k in chairs.size():
 		var i:int=stations[k]
 		var hand:Dictionary=chairs[k]
-		var cycle:=clampf(hand.pulse*t.rate,0.,1.)
+		var cycle:=clampf(hand.pulse*rate,0.,1.)
 		var kick:=smoothstep(.59,.956,cycle)*(.78+.22*cos((1.-cycle)*TAU*5.))
 		var load:=sin(minf(cycle/Rank.BURST,1.)*PI)
 		var seat:=Watch.seat(i,heads.size()).rotated(Y,-traverse)
@@ -592,7 +603,7 @@ func act(t:Dictionary,dt:float,now:float):
 					aim.y=minf(.76,aim.y+.19)
 		heads[i].rotation.y=-aim.x
 		flashes[i].visible=cycle>.926 or (.766<cycle and cycle<.838)
-		feeds[i].position.y=(.046 if revision<3 or t.branch!=1 else -.029)*load
+		feeds[i].position.y=(.046 if revision<3 or not helper else -.029)*load
 		feeds[i].rotation.z=.195*load
 		tools[i].transform=Rank.mount(aim.y+.061*load,kick)
 		people[i].pose(kick,load,sin(now*3.+i))
@@ -640,3 +651,71 @@ func cover(marks:Array[Vector3],releases:Array,busy:Dictionary):
 			taken[stations[source]]=true
 			break
 	stations=order
+
+
+# Only moving channels need this second check. First discard people
+# beyond arm's reach of the shroud, then test their elbow-to-hand
+# capsules and the grip and barrel. Mesh tests stay in the review suite.
+func _risk(marks:Array[Vector3],busy:Dictionary)->int:
+	for channel in busy:
+		var i:=stations[channel]
+		var pose:Transform3D=heads[i].transform*tools[i].transform
+		var a:=pose*(X*.265)
+		var b:=marks[channel]
+		var ray:=b-a
+		var length:=ray.length()
+		if length<=.01:continue
+		var axis:=ray/length
+		if b.y<.98:
+			var edge:=a.lerp(b,clampf((a.y-.953)/maxf(.001,a.y-b.y),0.,1.))
+			if maxf(absf(edge.x),absf(edge.z))<.850:return channel
+		for j in heads.size():
+			if j==i:continue
+			var seat:Vector3=heads[j].position
+			var mid:=seat+Y*.31-a
+			var gap:=axis*clampf(mid.dot(axis),0.,length)-mid
+			if gap.length_squared()>.48:continue
+			if Vector2(gap.x,gap.z).length_squared()<.023 and absf(gap.y)<.40:return channel
+			var tool:Transform3D=heads[j].transform*tools[j].transform
+			var operator_pose:Transform3D=heads[j].transform*people[j].worker.transform*people[j].coat.transform
+			for arm in people[j].wrists:
+				var sleeve:Transform3D=operator_pose*arm[0].transform*arm[2].transform
+				var first:=sleeve.origin
+				var delta:=sleeve.basis.x*.99
+				var hit:=Geometry3D.get_closest_points_between_segments(a,b,first,first+delta)
+				if hit[0].distance_squared_to(hit[1])<.0011:return channel
+			for sample in 7:
+				var v:=tool*(X*(.09+.067*sample))-a
+				if v.distance_squared_to(axis*clampf(v.dot(axis),0.,length))<.0017:return channel
+			for d in 2:
+				var joint:=tool*Vector3(.13+.15*d,-.074,0.)-a
+				if joint.distance_squared_to(axis*clampf(joint.dot(axis),0.,length))<.0025:return channel
+	return -1
+
+# Correct a close crossing with a few degrees of travel if possible.
+# Fall back to handing that shot to a clear station. Never change its
+# target, cadence or damage, and do not advance animations on a retry.
+func _check_lanes(chairs:Array,rate:float,now:float,incoming:Vector3,marks:Array[Vector3],busy:Dictionary):
+	var k:=_risk(marks,busy)
+	if k<0:return
+	var saved:=traverse
+	for d:float in [.04,-.04,.083,-.083]:
+		traverse=saved+d
+		_present(chairs,rate,0.,now,false,incoming,marks,busy)
+		if _risk(marks,busy)<0:return
+	traverse=saved
+	for j in stations.size():
+		if j==k:continue
+		var before:=stations[k]
+		stations[k]=stations[j]
+		stations[j]=before
+		_present(chairs,rate,0.,now,false,incoming,marks,busy)
+		if _risk(marks,busy)<0:return
+		for d:float in [-.097,.097]:
+			traverse=saved+d
+			_present(chairs,rate,0.,now,false,incoming,marks,busy)
+			if _risk(marks,busy)<0:return
+		traverse=saved
+		stations[j]=stations[k]
+		stations[k]=before
+	_present(chairs,rate,0.,now,false,incoming,marks,busy)

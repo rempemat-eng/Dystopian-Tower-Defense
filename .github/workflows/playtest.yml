@@ -40,6 +40,7 @@ jobs:
         fail=0
         for ((j=PART;j<${#files[@]};j+=8));do
           f=${files[$j]}
+          if [[ "$f" == test/survey/gallery.gd ]]; then f="$f -- --stress"; fi
           echo "Checking $f"
           if ! ./godot --headless -s $f > suite.log 2>&1 || grep -qE 'ERROR:|SCRIPT ERROR' suite.log || ! grep -Eq '(^|[[:space:]])0 (failed|failures)($|[^a-z])' suite.log;then
             grep -m1 -A7 -E 'ERROR:|failed' suite.log |cut -c1-165|sed 's/^/::error::/' || true
@@ -47,7 +48,13 @@ jobs:
             fail=1
           else tail -1 suite.log; fi
         done
-        if [ "$PART" == 4 ];then bash test/survey/check.sh;fi
+        if [ "$PART" == 4 ];then
+          if ! bash test/survey/check.sh >poses.log 2>&1;then
+            tail -14 poses.log | cut -c1-215 | sed 's/^/::error::/'
+            exit 1
+          fi
+          tail -1 poses.log | sed 's/^/::notice::/'
+        fi
         if [ "$PART" == 7 ];then
           if ! bash test/survey/check.sh --all-stages >motion.log 2>&1;then
             tail -14 motion.log | cut -c1-215 | sed 's/^/::error::/'

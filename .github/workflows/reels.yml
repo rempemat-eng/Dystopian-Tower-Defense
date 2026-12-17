@@ -14,12 +14,12 @@ permissions:
 jobs:
   record:
     runs-on: ubuntu-latest
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[crew-close]') || contains(github.event.head_commit.message, '[crew-reels]') || contains(github.event.head_commit.message, '[crew-smoke]'))
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[gallery-review]') || contains(github.event.head_commit.message, '[crew-close]') || contains(github.event.head_commit.message, '[crew-reels]') || contains(github.event.head_commit.message, '[crew-smoke]'))
     timeout-minutes: 35
     strategy:
       fail-fast: false
       matrix:
-        job: ${{ fromJSON((inputs.job == 'close' || contains(github.event.head_commit.message, '[crew-close]')) && '["nest","sight","blade","standpipe"]' || (inputs.job == 'smoke' || contains(github.event.head_commit.message, '[crew-smoke]')) && '["repeater","gang"]' || (inputs.job && inputs.job != 'all') && format('["{0}"]', inputs.job) || '["repeater","comb","mortar","winch","pitch","flak","sight","rack","watch","standpipe","gang","decant","sorter","scale","capstan","condenser","grit","blade","nest"]') }}
+        job: ${{ fromJSON(contains(github.event.head_commit.message, '[gallery-review]') && '["nest"]' || (inputs.job == 'close' || contains(github.event.head_commit.message, '[crew-close]')) && '["nest","sight","blade","standpipe"]' || (inputs.job == 'smoke' || contains(github.event.head_commit.message, '[crew-smoke]')) && '["repeater","gang"]' || (inputs.job && inputs.job != 'all') && format('["{0}"]', inputs.job) || '["repeater","comb","mortar","winch","pitch","flak","sight","rack","watch","standpipe","gang","decant","sorter","scale","capstan","condenser","grit","blade","nest"]') }}
     concurrency:
       group: crew-reel-${{ matrix.job }}
     env:

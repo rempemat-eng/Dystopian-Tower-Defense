@@ -8,12 +8,12 @@ permissions:
 jobs:
   compare:
     runs-on: ubuntu-latest
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[four-posts]'))
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[gallery-review]') || contains(github.event.head_commit.message, '[four-posts]'))
     timeout-minutes: 35
     strategy:
       fail-fast: false
       matrix:
-        job: [nest,sight,blade,standpipe]
+        job: ${{ fromJSON(contains(github.event.head_commit.message, '[gallery-review]') && '["nest"]' || '["nest","sight","blade","standpipe"]') }}
     concurrency:
       group: post-proof-${{ matrix.job }}
     env:

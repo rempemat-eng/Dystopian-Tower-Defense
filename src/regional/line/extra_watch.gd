@@ -160,7 +160,7 @@ static func _nest(g,t:Dictionary):
 			hand.released=hand.aim
 			hand.air_release=hand.air
 			g.events.back().cab_point=Vector2(t.x+hand.aim.x,t.z+hand.aim.z)
-			g.events.back().target_height+=picked.get("axle_rise",0.)+Rank.target_rise(picked,hand.air)
+			g.events.back().target_height=hand.aim.y-(Rank.Map.glider_height(picked.get("flight",1.)) if hand.air else 0.)
 			if picked.armor<=0 or (t.branch==1 and t.level==3 and hand.fired%3==0):
 				g._hit(t,picked,t.damage,false)
 		t.cooldown=maxf(t.cooldown,hand.rest)

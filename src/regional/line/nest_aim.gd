@@ -14,15 +14,16 @@ static func seat(index:int,count:int)->Vector3:
 
 # Aim for the cab or rider above the wheel centre. A tall truck's
 # windscreen sits higher than a bike tank, and aircraft use the wing.
-static func target_rise(e:Dictionary,air:bool)->float:
+static func target_rise(e:Dictionary,air:bool,reach:float)->float:
 	if air:return 0.
-	if e.type in ["bike","trike"]:return .14
+	# At point blank aim above the rim for the rider's chest, not the tank.
+	if e.type in ["bike","trike"]:return .14+.13*(1.-smoothstep(1.62,2.2,reach))
 	if e.type in ["buggy","chief","breaker"]:return .22
 	return .32
 
 static func contact(e:Dictionary,air:bool,t:Dictionary)->Vector3:
 	var site:=Map.anchor(e)-Vector2(t.x,t.z)
-	var height:float=target_rise(e,air)+e.get("height",0.)+e.get("deck_rise",0.)+e.get("axle_rise",0.)
+	var height:float=target_rise(e,air,site.length())+e.get("height",0.)+e.get("deck_rise",0.)+e.get("axle_rise",0.)
 	return Vector3(site.x,height+(Map.glider_height(e.get("flight",1.)) if air else 0.),site.y)
 
 static func raised(point:Vector3,air:bool)->Vector3:
