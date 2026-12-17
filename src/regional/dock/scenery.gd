@@ -296,6 +296,7 @@ func _lift(b:B):
 	Paint._stamp(bed,Y*.041,X*.161,-Z*.119,"12")
 	lift=_piece(bed,"Cradle",DECK+Y*Freight.RISE)
 	lift.add_to_group(preload("res://src/stage_plate.gd").OBSTRUCTION)
+	lift.set_meta(preload("res://src/stage_plate.gd").LIP,Vector3(0,.046,-1.284))
 	var head:=Vector3(-6.984,.402,4.493)
 	b.block(head-Y*.217,Vector3(1.72,.448,.911),.069,STEEL)
 	for s:float in S:

@@ -77,20 +77,32 @@ static func attend(post:Node3D,job:String,level:int,branch:int,t:Dictionary={},n
 	hands.visible=built>.68
 	if hands.visible:hands.work(t,now)
 
-static func training(sill:Node3D,t:Dictionary):
-	if t.has("stage") and t.has("id"):preload("res://src/stage_plate.gd").register(sill,t.id)
-	var turns:int=t.get("training",0)
-	if turns==0 or sill.has_meta("training"):return
+static func badge(sill:Node3D,job:String,level:int):
 	var b:=Kit.new()
-	Mark.training(b,t.type,turns)
-	piece(sill,b,"Witness_"+t.type+str(turns))
-	sill.set_meta("training",turns)
+	Mark.badge(b,job,level)
+	var face:=piece(sill,b,"Shield_"+job+str(level))
+	sill.set_meta(&"shield_face",face)
+
+static func training(sill:Node3D,t:Dictionary):
+	var face:=sill.get_meta(&"shield_face") as Node3D
+	# Local decks have several pre-rotations. Road comb also follows the
+	# lane. Resolve the front in map space even at nonuniform Fit depth.
+	var frame:=sill.global_basis if sill.is_inside_tree() else sill.basis
+	var yaw:=atan2(frame.x.z,frame.z.z)
+	if not is_equal_approx(face.rotation.y,yaw):face.rotation.y=yaw
+	if t.has("stage") and t.has("id"):preload("res://src/stage_plate.gd").register(face,t.id)
+	var turns:int=t.get("training",0)
+	if turns==0 or face.has_meta("training"):return
+	var b:=Kit.new()
+	Mark.training(b,turns)
+	piece(face,b,"Witness_"+str(turns))
+	face.set_meta("training",turns)
 
 func station(post:Node3D,job:String,level:int,branch:int):
 	task=job
 	var sill:=Kit.new()
 	Mark.foundation(sill,job,level)
-	piece(self,sill,"Yard_"+job+str(level))
+	badge(piece(self,sill,"Yard_"+job+str(level)),job,level)
 	prone=job=="sight"
 	joint=post.get_node_or_null("Head") if not job in STEP else null
 	var base=post.get_node_or_null("Plinth")

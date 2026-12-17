@@ -49,19 +49,18 @@ static func draw(canvas:CanvasItem,job:String,p:Vector2,span:float,alpha:=1.):
 # Both the surveyor and the foundry use this front face of the sill.
 const WIDTHS:=[.702,.67,.64,.576]
 const DEPTHS:=[.71,.558,.71,.597]
-static func shield(job:String)->Vector3:
-	var side:=1. if job in ["pitch","gang","watch","blade","decant","mortar","rack","bell","capstan","sorter"] else -1.
-	return Vector3((WIDTHS[DEPTS[job]]-.218)*side,.124,DEPTHS[DEPTS[job]]+.045)
+# Every sill carries the same low socket on the camera-facing edge. This
+# stays below the operator platform, even when the shed follows the road.
+const SHIELD:=Vector3(-.19,.177,.952)
+const SHIELD_FACE:=SHIELD+Vector3.BACK*.036
 
 # Cast bedding is deliberately broken up. Never run a ring round a post.
 # Pairs of edge strips give the four trades different plans from overhead.
-static func foundation(b,job:String,level:int):
+static func foundation(b,job:String,_level:int):
 	var dept:int=DEPTS[job]
 	var colour:=tint(job).lerp(Color("977755"),.28)
 	var width:float=WIDTHS[dept]
 	var depth:float=DEPTHS[dept]
-	var centre:=shield(job)
-	var side:=signf(centre.x)
 	var wood:=Color("967e64")
 	if dept==0:colour=Color("743923")
 	if job=="blade":colour=Color("596445")
@@ -100,29 +99,22 @@ static func foundation(b,job:String,level:int):
 				b.block(Vector3(at,.084,depth*s),Vector3(.315,.054,.132),.006,colour)
 		if dept==0:
 			b.block(Vector3((width-.091)*s,.067,0),Vector3(.055,.027,depth*.39),.007,colour)
+
+static func badge(b,job:String,level:int):
+	var centre:=SHIELD
+	# Bolted tongue from the bedding to the foot of the shield.
+	b.block(Vector3(centre.x,.028,.68),Vector3(.295,.055,.59),.01,IRON)
+	b.block(Vector3(centre.x,.064,.922),Vector3(.444,.122,.067),.008,Color("403e34"))
 	b.block(centre,Vector3(.451,.246,.064),.017,Color("587442") if job=="blade" else tint(job))
 	for line:Vector3 in bars(job):
 		b.block(centre+Vector3((line.x+.5*line.z-3.5)*.029,(3.-line.y)*.029,.034),Vector3(.029*line.z,.029,.004),.001,CHALK)
 	for i in level:
-		b.block(centre+Vector3((.186-.031*i)*side,0,.034),Vector3(.021,.169,.005),.001,CHALK)
+		b.block(centre+Vector3(-.186+.031*i,0,.034),Vector3(.021,.169,.005),.001,CHALK)
 
-# The same work order travels with both the card and the model. Narrow
-# horizontal witness marks count training, vertical cuts count yard refits.
-static func training(b,job:String,count:int):
-	var dept:int=DEPTS[job]
-	var depth:float=DEPTHS[dept]
-	var width:float=WIDTHS[dept]
-	var side:=signf(shield(job).x)
-	# A separate, inclined steel tab on the near sill. The old strokes
-	# were under one pixel high at Play and crowded the trade glyph.
-	var base:=Vector3((width-.18)*-side,.134,depth+.032)
-	var slope:=-.42
-	var face:=Basis(Vector3.RIGHT,slope)
-	var up:=face.y
-	b.beam(base-up*.13,base+up*.13,.322,.063,IRON)
+# Training stripes sit below the glyph. Never count these as shift tiers.
+static func training(b,count:int):
 	for i in mini(3,count):
-		var stripe:=base+face*Vector3(0.,.078-i*.078,.035)
-		b.beam(stripe-up*.022,stripe+up*.022,.24,.009,CHALK)
+		b.block(Vector3(SHIELD.x-.135+i*.135,.028,.979),Vector3(.108,.041,.009),.003,CHALK)
 
 static func issue(paint:ShaderMaterial,job:String):
 	var c:=tint(job).lerp(Color("805840"),.26)

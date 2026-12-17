@@ -5,10 +5,12 @@ extends RefCounted
 const Mark=preload("res://src/union_mark.gd")
 const Refits=preload("res://src/field_refits.gd")
 const Frame=preload("res://src/window_frame.gd")
-const Map=preload("res://src/map.gd")
+const TYPE_SIZE:=11
+const TAB:=Vector2(16.,12.)
 const Face=preload("res://art/fonts/barlow-900.ttf")
 const SILL:=&"field_plate_sill"
 const OBSTRUCTION:=&"field_plate_obstruction"
+const LIP:=&"shield_lip"
 const KEY:=Color("211f1b")
 const STEEL:=Color("7e8076")
 const GOLD:=Color("c79544")
@@ -40,7 +42,7 @@ static func paint(canvas,game):
 	if not hud or not hud.is_visible_in_tree() or hud.self_modulate.a<.05:return
 	var density:=view.size.x/1280.
 	var offset:=Vector2(0.,Frame.extra)
-	var type_size:=roundi(lerpf(11.,16.,(Map.magnification-1.)*.5))
+
 	var zoom:float=hud.ui_zoom()
 	var clear:=Rect2(2.,50.*zoom-Frame.extra,1276.,720.+2.*Frame.extra-148.*zoom)
 	# Moving foreground structures can hide the shield. Project them once
@@ -52,6 +54,13 @@ static func paint(canvas,game):
 		var box:=mesh.get_aabb()
 		var mask:=Rect2(camera.unproject_position(mesh.global_position)/density-offset,Vector2.ZERO)
 		for j in 8:mask=mask.expand(camera.unproject_position(mesh.to_global(box.get_endpoint(j)))/density-offset)
+		# Tall corner guides do not hide the centre of the far rail.
+		# Carry the measured deck edge with the moving mesh.
+		if mesh.has_meta(LIP):
+			var edge:=camera.unproject_position(mesh.to_global(mesh.get_meta(LIP)))/density-offset
+			var end:=mask.end.y
+			mask.position.y=edge.y
+			mask.size.y=end-edge.y
 		masks.append(mask)
 		depths.append(mesh.global_position.z)
 	for sill:Node3D in view.get_tree().get_nodes_in_group(SILL):
@@ -60,27 +69,29 @@ static func paint(canvas,game):
 		if not displayed(game,t):continue
 		var name:=Refits.tag(t.stage,t.branch)
 		if not name:continue
-		var shield:=Mark.shield(t.type)+Vector3.BACK*.036
-		var pin:=camera.unproject_position(sill.to_global(shield))/density-offset
-		var foot:=camera.unproject_position(sill.global_position)/density-offset
-		var side:=1. if pin.x>=foot.x else -1.
-		var wing:=camera.unproject_position(sill.to_global(shield+Vector3.RIGHT*.226))/density-offset-pin
-		var depth:=camera.unproject_position(sill.to_global(shield+Vector3.DOWN*.123))/density-offset-pin
-		var rim:=Vector2(absf(wing.x)+.5,absf(wing.y)+absf(depth.y)+.5)
-		var size:=Vector2(maxf(11.,ceilf(Face.get_string_size(name,HORIZONTAL_ALIGNMENT_LEFT,-1,type_size).x)+6.),type_size+1)
-		# Prefer the outboard edge. When a receipt or another shield owns
-		# that patch of ground, use the lower lip of the same casting.
-		var across:=Vector2(side*(rim.x+size.x*.5),.8)
-		var under:=Vector2(0.,rim.y+size.y*.5)
-		var down:=pin.y>foot.y+absf(pin.x-foot.x)*1.7
-		for edge:Vector2 in [under,across] if down else [across,under]:
-			var r:=Rect2(((pin+edge-size*.5)*density).round()/density,size)
-			for i in masks.size():
-				r=_clear_deck(r,masks[i],sill.global_position.z,depths[i],density)
-			if not clear.encloses(r) or not _available(canvas.occupied,r):continue
-			_tab(canvas,r,name,type_size,t.stage==6)
-			canvas.occupied.append(r.grow(1.))
-			break
+		# Read the actual right seam. One screen-space face for every
+		# stage, independent of kit, heading, magnification and tilt.
+		var seam:=camera.unproject_position(sill.to_global(Mark.SHIELD_FACE+Vector3.RIGHT*.226))/density-offset
+		var r:=tab_at(seam,density)
+		var pair:=Rect2(r.position-Vector2(12.,0),r.size+Vector2(12.,0))
+		for i in masks.size():
+			pair=_clear_deck(pair,masks[i],sill.global_position.z,depths[i],density)
+		var lifted:=pair.position.y!=r.position.y
+		if lifted:
+			if not clear.encloses(pair) or not _available(canvas.occupied,pair):continue
+			# The bridge hides the original casting as it rises. Carry
+			# the whole mark to the lip. No detached numbers on the lift.
+			r.position.y=pair.position.y
+			var plate:=Rect2(pair.position,Vector2(12.,12.))
+			canvas.draw_rect(plate.grow(.5),KEY)
+			canvas.draw_rect(plate,Mark.tint(t.type).darkened(.17))
+			Mark.draw(canvas,t.type,plate.get_center(),11.)
+		elif not clear.encloses(r) or not _available(canvas.occupied,r):continue
+		_tab(canvas,r,name,TYPE_SIZE,t.stage==6)
+		canvas.occupied.append((pair if lifted else r).grow(1.))
+
+static func tab_at(seam:Vector2,density:float)->Rect2:
+	return Rect2(((seam+Vector2(.5,-TAB.y*.5))*density).round()/density,TAB)
 
 static func _clear_deck(tab:Rect2,deck:Rect2,post_z:float,deck_z:float,density:float)->Rect2:
 	if post_z<deck_z and deck.intersects(tab):

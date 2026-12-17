@@ -48,6 +48,7 @@ func _init(job:String,level:int,branch:int):
 	else:_gallery(b,branch)
 	if not saw:preload("res://src/regional/line/refit_shapes.gd").mount(b,job,level,branch)
 	Hands.piece(self,b,job+"Yard"+str(level)+str(branch))
+	Hands.badge(self,job,level)
 	preload("res://src/district_finish.gd").dress(self,job,"",true)
 
 func _new(parent:Node3D,pos:Vector3)->Node3D:
