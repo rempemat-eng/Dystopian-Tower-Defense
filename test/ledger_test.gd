@@ -107,13 +107,14 @@ func double_resume():
 		if pipe.priority=="strongest":break
 		key(KEY_T)
 	check(pipe.priority=="strongest","Priority controls remain active beside Surge")
-	for scale in [90,100,115]:
+	for scale in Profile.SCALES:
 		app.prefs.scale=scale
 		await paint()
 		var width:float=ui.controls.priority.size.x/ui.ui_zoom()
-		var type_size:=14 if width<100 else 16
-		var printed:float=ui.font.get_string_size("[T]   STRONGEST",HORIZONTAL_ALIGNMENT_LEFT,-1,type_size).x
-		var valve:float=ui.font.get_string_size("[S] LAST WATER",HORIZONTAL_ALIGNMENT_LEFT,-1,14).x
+		var type_size:int=ui.fit_size("T   STRONGEST",ui.heavy,16,int(width)-8)
+		var printed:float=ui.heavy.get_string_size("T   STRONGEST",HORIZONTAL_ALIGNMENT_LEFT,-1,type_size).x
+		var valve:float=ui.heavy.get_string_size("S  LAST WATER",HORIZONTAL_ALIGNMENT_LEFT,-1,14).x
+		check(type_size>=14,"Priority remains readable")
 		check(printed+4<=width and valve+4<=ui.controls.surge.size.x/ui.ui_zoom(),"Monitor legends fully legible at %d%%"%scale)
 
 func equipment():

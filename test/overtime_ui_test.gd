@@ -109,7 +109,7 @@ func run():
 		for stop in Game.Map.MAPS.size():
 			app.stop=stop
 			app.overtime=true
-			app.mode=app.SCALES.find(scale)
+			app.mode=app.SCALES.find(scale)%3
 			await panel("route")
 			for key in ["overtime","challenge","depart","mode0","mode1","mode2","staff","shop"]:
 				check(key in ui.controls,"Order controls include "+key)

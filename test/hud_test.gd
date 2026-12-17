@@ -285,14 +285,19 @@ func _check_screens():
 		await _panel("confirm",["replace","resume"])
 		await _panel("pause",["resume","settings","help","restart","menu"])
 		await _panel("settings",["music","effects","music_up","music_down","effects_up","effects_down","sound","fullscreen","scale_up","scale_down","tilt0","tilt1","tilt2","colorblind","resume"])
+		var settings_zoom:float=panel.menu_zoom()
+		check(not panel.controls.has("dry_road"),"No test fleet entry in player settings")
+		for key in ["sound","fullscreen","auto_graphics","fade_hud","colorblind","graphics0","graphics1","graphics2","tilt0","tilt1","tilt2"]:
+			var r:Rect2=panel.controls[key]
+			check(r.size.is_equal_approx(Vector2(132,36)*settings_zoom),"Fixed-size setting "+key)
 		for key in ["music","effects"]:
 			var r:Rect2=panel.controls[key]
-			check(is_equal_approx(r.size.x,340.*zoom),"Scale changes the installed volume meter")
+			check(is_equal_approx(r.size.x,340.*settings_zoom),"Meter follows the fitted settings grid")
 			check(panel.volume_at(key,r.position)==0 and panel.volume_at(key,r.end)==100,"Meter spans silence to maximum")
 			check(panel.volume_at(key,r.get_center())==50,"Center of scaled track is half volume")
 			var segments:=true
 			for i in 20:
-				var at:=r.position+Vector2(17+16*i,21)*zoom
+				var at:=r.position+Vector2(17+16*i,18)*settings_zoom
 				if panel.volume_at(key,at)!=(i+1)*5: segments=false
 			check(segments,"Clicking each painted segment lights that segment")
 		await _panel("help",["resume"])
@@ -329,8 +334,9 @@ func _check_compact_type():
 	for tier in 3:
 		app.rigs.set_quality(tier)
 		var samples:=4 if app.rigs.msaa_3d==Viewport.MSAA_4X else 2
-		check(("%d× MSAA"%samples) in panel.DETAIL[tier],"Graphics caption agrees with world sampling")
-		fits(panel.DETAIL[tier],panel.book,18,466)
+		check(samples==[2,4,4][tier],"World sampling is unchanged by the plain-language labels")
+		check(not "MSAA" in panel.DETAIL[tier] and panel.PRESETS[tier].capitalize() in panel.DETAIL[tier],"Graphics note names the current preset")
+		fits(panel.DETAIL[tier],panel.book,16,276)
 	app.rigs.set_quality(app.quality.tier)
 	for wave in Game.WAVES:
 		fits(wave.name.to_upper(),panel.heavy,16,119)

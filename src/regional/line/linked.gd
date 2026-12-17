@@ -17,30 +17,8 @@ class Slip extends "res://src/regional/ledger.gd":
 		if app.modal in ["won","lost"]:post=game.run_summary().best
 		if post:glyph(post.type,Vector2(x+size*.5,y+size*.5),size*.8)
 
-	func button(key,x,y,w,msg,primary:=false):
-		if app.modal in ["pause","won","lost"]:
-			if key=="menu":return
-			if key=="route":
-				if app.modal=="pause":
-					super(key,632,y,325,"B    /    LEAVE FOR THE LINE")
-				elif app.can_retry_wave():super(key,x,y,w,"B    /    BACK TO THE LINE")
-				else:super(key,474,y,560,"B    /    BACK TO THE LINE",true)
-				return
-			if key=="restart" and app.modal in ["won","lost"] and not app.can_retry_wave():
-				super(key,241,y,215,msg,primary)
-				return
-		super(key,x,y,w,msg,primary)
-
-	func _switch(key:String,y:int,enabled:bool,x:=783,w:=189):
-		if key!="dry_road":super(key,y,enabled,x,w)
-
-	func label(x,y,s,size,color=PAPER,width=-1,f=font):
-		if app.modal=="pause" and str(s).begins_with("Continue restores"):
-			s="Leave ends this attempt and clears its wave backup."
-		elif app.modal=="settings":
-			if s=="DRY ROAD TRIAL":s="REGIONAL LINE"
-			elif s=="Add fleet test to the main menu":s="Settings apply to this shift."
-		super(x,y,s,size,color,width,f)
+	func _line_exit_only()->bool:
+		return true
 
 func _create_rig()->RoadRenderer:
 	return Yard.Stage.new()

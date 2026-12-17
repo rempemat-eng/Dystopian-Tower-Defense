@@ -86,7 +86,8 @@ class Foreman extends Node:
 		if key=="standpipe" and branch==0:check_valve(post)
 		for level in [2,3]:
 			var due:int=g.scrap-post.upgrade_cost
-			if not button(order):return
+			if level==3:check("upgrade" in yard.board.controls and not "alternate" in yard.board.controls,"One capstone on the chosen branch")
+			if not button(order if level==2 else "upgrade"):return
 			check(g.scrap==due and post.branch==branch and post.level==level,"Refit on correct fork")
 			await draw_cards()
 		var refund:int=g.scrap+post.refund

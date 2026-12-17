@@ -2,10 +2,10 @@ extends "res://src/hud.gd"
 ## One annotated survey, with the dispatch docket on a separate sheet of steel.
 const Chart=preload("res://src/regional/line/relief_map.gd")
 const Logbook=preload("res://src/regional/line/book.gd")
-const MODES_Y:=488
+const MODES_Y:=416
 const STAMP_INK:=Color("203234")
 const PAPER_INK:=Color("f2dfb8")
-const START:=Rect2(938,567,304,56)
+const START:=Rect2(936,576,320,40)
 signal depart
 signal request(page:String)
 var challenge:=false
@@ -25,6 +25,7 @@ class Print extends Node2D:
 	func _draw():chart.print_chart(self,stamps)
 
 func _ready():
+	app={"cursor":Vector2(-1,-1)}
 	sheet.stamps=stamps
 	add_child(sheet)
 	sheet.show_behind_parent=true
@@ -54,10 +55,11 @@ func _key_at(p:Vector2)->String:
 
 func _input(event:InputEvent):
 	if not visible:return
+	if navigate(event):return
 	if confirm_reset:
 		if event is InputEventKey and event.pressed and not event.echo:
 			if event.keycode==KEY_ESCAPE:_open("cancel")
-			if event.keycode==KEY_ENTER:_open("erase")
+			if event.keycode==KEY_Y:_open("erase")
 		elif event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT:
 			if event.pressed:press=_key_at(event.position)
 			elif press in ["cancel","erase"] and press==_key_at(event.position):_open(press)
@@ -80,6 +82,7 @@ func _input(event:InputEvent):
 		get_viewport().set_input_as_handled()
 		queue_redraw()
 	if event is InputEventMouse:
+		app.cursor=event.position
 		var k:=_key_at(event.position)
 		if k!=over:
 			over=k
@@ -128,18 +131,18 @@ func issue():
 func _text(x,y,s,n,color,width=-1,f=font):
 	if width>0:
 		while n>13 and f.get_string_size(s,HORIZONTAL_ALIGNMENT_LEFT,-1,n).x>width:n-=1
-	draw_string(f,Vector2(x,y),s,HORIZONTAL_ALIGNMENT_LEFT,width,n,color)
+	menu_text(f,Vector2(x,y),s,HORIZONTAL_ALIGNMENT_LEFT,width,n,color)
 
 func _wrap(y,s:String,n:int,colour:Color):
 	var ln:=""
 	for word in s.split(" "):
 		var proposal:=word if ln=="" else ln+" "+word
-		if book.get_string_size(proposal,HORIZONTAL_ALIGNMENT_LEFT,-1,n).x>289.:
-			_text(944,y,ln,n,colour,-1,book)
+		if book.get_string_size(proposal,HORIZONTAL_ALIGNMENT_LEFT,-1,n).x>316.:
+			_text(936,y,ln,n,colour,-1,book)
 			ln=word
-			y+=n+6
+			y+=20
 		else:ln=proposal
-	_text(944,y,ln,n,colour,-1,book)
+	_text(936,y,ln,n,colour,-1,book)
 	return y
 
 func _seal(p:Vector2):
@@ -159,9 +162,9 @@ func _plate(i:int):
 	var open:bool=stamps.available(i)
 	var col:=GOLD if chosen else (ICE if open else Color("c4ae91"))
 	var name_:String=Logbook.NAMES[i].to_upper()
-	var w:=int(maxf(114,heavy.get_string_size(name_,HORIZONTAL_ALIGNMENT_LEFT,-1,18).x+52))
-	var at:=Rect2(roundf(site.x-w*.5),site.y+5,w,32)
-	controls[key]=Rect2(at.position.x-4,site.y-77,w+8,119)
+	var w:=168
+	var at:=Rect2(site.x-w*.5,site.y+4,w,32)
+	controls[key]=Rect2(at.position.x-4,site.y-76,w+8,112)
 	if chosen or over==key:
 		slab(at.grow(3.),col,5)
 		for side in [-1,1]:
@@ -187,7 +190,7 @@ func _star_mark(p:Vector2,r:float,c:Color):
 	draw_colored_polygon(poly,c)
 
 func _legend():
-	for ref in [[42,122,"I    /    DRY COUNTRY",PAPER_INK],[643,610,"II    /    THE HARBOUR",ICE],[705,114,"III    /    THE NORTH",PAPER]]:
+	for ref in [[42,120,"I    /    DRY COUNTRY",PAPER_INK],[648,620,"II    /    THE HARBOUR",ICE],[705,112,"III    /    THE NORTH",PAPER]]:
 		var w:=heavy.get_string_size(ref[2],HORIZONTAL_ALIGNMENT_LEFT,-1,18).x+24
 		slab(Rect2(ref[0]-8,ref[1]-20,w,27),Color("182729c9"),2)
 		_text(ref[0],ref[1],ref[2],18,ref[3],-1,heavy)
@@ -206,92 +209,102 @@ func _ticket():
 	var tint:Color=Reserve.ink(stock)
 	var ready:bool=stamps.available(stop)
 	var win:Vector2i=stamps.best(stop,mode)
-	_enamel(Rect2(911,72,363,577),INK,6)
-	slab(Rect2(937,100,67,66),tint,5)
-	label(937,151,"%02d"%(stop+1),54,WELL,67,heavy)
-	_text(1019,121,Logbook.AREA[stop],16,tint,-1,heavy)
-	_text(1017,158,Logbook.NAMES[stop].to_upper(),34,PAPER,224,heavy)
-	box(938,184,305,1,EDGE)
-	Reserve.stamp(self,Vector2(951,208),stock,tint)
-	_text(974,216,Logbook.UNITS[stop],20,tint,-1,heavy)
-	_text(1135,214,"10  WAVES",18,SUB,-1,heavy)
-	_wrap(258,Logbook.BEAT[stop],17,PAPER)
-	_text(944,350,Logbook.LEVELS[stop].to_upper(),19,GOLD,-1,heavy)
-	_wrap(375,Logbook.MOVE[stop],16,SUB)
-	box(938,432,305,1,RULE)
-	for i in 3:_star_mark(Vector2(952+22*i,457),9.,GOLD if i<win.x else EDGE)
-	_text(1022,463,("Best stock    %d"%win.y if win.x else "No clear on "+Logbook.MODES[mode]) if ready else "Route locked",17,PAPER,220)
+	_enamel(Rect2(912,72,368,568),INK,6)
+	slab(Rect2(936,96,64,64),tint,4)
+	label(936,144,"%02d"%(stop+1),48,WELL,64,heavy)
+	_text(1016,116,Logbook.AREA[stop],16,tint,-1,heavy)
+	_text(1016,152,Logbook.NAMES[stop].to_upper(),32,PAPER,240,heavy)
+	box(936,176,320,1,EDGE)
+	Reserve.stamp(self,Vector2(948,200),stock,tint)
+	_text(968,208,Logbook.UNITS[stop],19,tint,-1,heavy)
+	_text(1184,208,"10 WAVES",18,SUB,72,heavy)
+	_wrap(232,Logbook.BEAT[stop],17,PAPER)
+	_text(936,304,Logbook.LEVELS[stop].to_upper(),18,GOLD,-1,heavy)
+	_wrap(328,Logbook.MOVE[stop],16,SUB)
+	box(936,376,320,1,RULE)
+	for i in 3:_star_mark(Vector2(948+24*i,396),9.,GOLD if i<win.x else EDGE)
+	_text(1024,402,("Best stock    %d"%win.y if win.x else "No clear on "+Logbook.MODES[mode]) if ready else "Route locked",17,PAPER,184)
+	_text(1208,402,"D    MODE",14,SUB,48,heavy)
 	for i in 3:
-		var rect:=Rect2(938+i*103,MODES_Y,98,34)
+		var rect:=Rect2(936+i*112,MODES_Y,96,40)
 		var k:="mode"+str(i)
 		controls[k]=rect
-		slab(rect,ENAMEL if mode==i else RULE if over==k else WELL,3)
-		label(rect.position.x,MODES_Y+23,Logbook.MODES[i].to_upper(),17,PAPER if i==mode else SUB,98,heavy)
-	_text(941,546,["20 stock    /    One free spill, longer hooks","20 stock    /    Standard loads and hooks","15 stock    /    Extra tanker escorts"][mode],16,SUB,301)
-	controls["send"]=START
-	var fill:=GOLD if ready else RULE
-	slab(START,fill.darkened(.1) if press=="send" else fill.lightened(.12) if over=="send" else fill)
-	if ready:
-		_text(958,604,"CHALLENGE" if challenge else "REPLAY SHIFT" if stamps.cleared(stop) else "TAKE THE WATCH",25,INK,-1,heavy)
-		slab(Rect2(1166,579,62,32),INK,3)
-		label(1166,601,"ENTER",17,PAPER,62,heavy)
+		slab(rect,ENAMEL if mode==i else RULE if over==k else WELL,4)
+		if mode==i:box(rect.position.x+8,rect.end.y-4,80,2,ICE)
+		label(rect.position.x,MODES_Y+26,Logbook.MODES[i].to_upper(),17,PAPER if i==mode else SUB,96,heavy)
+	_text(936,480,["20 stock    /    One free spill, longer hooks","20 stock    /    Standard loads and hooks","15 stock    /    Extra tanker escorts"][mode],16,SUB,320)
+	box(936,496,320,1,RULE)
+	if stamps.cleared(stop):
+		_text(936,536,"C    CHALLENGE"+("    HELD" if stamps.challenges.has(Logbook.IDS[stop]) else ""),17,PAPER,176,heavy)
+		_switch("challenge",512,challenge,1124)
 	else:
-		label(START.position.x,604,"HOLD "+Logbook.NAMES[stamps.first_open()].to_upper()+" FIRST",20,SUB,304,heavy)
+		_text(936,536,"Clear this stop to unlock its challenge.",17,SUB,320,book)
+	var fill:=GOLD if ready else RULE
+	_enamel(START,fill.darkened(.1) if press=="send" else fill.lightened(.12) if over=="send" else fill,4)
+	if ready:
+		_text(952,603,"START CHALLENGE" if challenge else "REPLAY SHIFT" if stamps.cleared(stop) else "TAKE THE WATCH",21,INK,204,heavy)
+		slab(Rect2(1176,584,64,24),INK,3)
+		label(1176,602,"ENTER",16,PAPER,64,heavy)
+	else:
+		label(936,603,"HOLD "+Logbook.NAMES[stamps.first_open()].to_upper()+" FIRST",19,SUB,320,heavy)
+
+func _dispatch_note():
+	var text:String=notice if notice else stamps.warning
+	if not text:
+		if challenge:text=CHALLENGES[stop]+"    /    Two stamps on your first clear"
+		elif stamps.total()==24:text="All 24 stars earned. Two bonus stamps added."
+		elif stamps.results.size()==8:text="All eight held. The infirmary has heat and the farms have water."
+		else:text="Hold all ten waves to open the next stop. Stars earn stamps."
+	slab(Rect2(176,596,448,36),Color("182729e8"),4)
+	_text(192,620,text,16,ICE if challenge else PAPER,416,book)
 
 func _draw():
 	_visible_plates.clear()
 	controls.clear()
+	controls["send"]=START
 	_space()
 	_legend()
 	for i in 8:_plate(i)
-	box(-40,-40,1350,118,INK)
-	box(905,72,425,660,WELL)
-	box(0,73,1280,3,BRASS)
-	box(-14,73,30,590,INK)
-	box(-20,643,1330,102,INK)
-	_seal(Vector2(49,37))
-	_text(92,49,"MAIN 06",35,PAPER,-1,heavy)
-	_text(224,45,"REGIONAL LINE",24,ICE,-1,heavy)
-	_tab("archive",420,16,138,"A   FIELD GUIDE")
-	_tab("roster",570,16,118,"R   CREWS")
-	_tab("training",700,16,157,"T   TRAINING")
-	_text(890,45,"%d / 8 HELD"%stamps.results.size(),19,SUB,-1,heavy)
-	_star_mark(Vector2(1020,37),10.,GOLD)
-	_text(1041,45,"%02d / 24"%stamps.total(),20,GOLD,-1,heavy)
-	_text(1131,45,"%02d STAMPS"%stamps.balance(),21,ICE,122,heavy)
+	_dispatch_note()
+	box(904,72,416,568,WELL)
 	_ticket()
-	box(0,643,1280,2,BRASS)
-	for x in [15,1265]:
-		for y in [37,678]:_stud(x,y)
-	var footer:String=notice if notice else stamps.warning
-	if not footer:
-		footer="All eight held. The infirmary has heat and the farms have their morning draw." if stamps.results.size()==8 else "Hold through wave ten to open the next stop. Stars earn training stamps."
-	if stamps.total()==24:footer="24 stars across Main 06. Your stamp balance includes the two-stamp completion bonus."
-	if challenge:footer="Challenge    /    "+CHALLENGES[stop]+"    /    2 stamps on your first clear"
-	_text(40,674,footer,18,PAPER,782)
-	_text(40,701,"1–8    CHANGE STOP          D    DIFFICULTY          ENTER    DISPATCH",15,SUB,479,heavy)
-	_tab("title",534,679,115,"ESC   TITLE",29)
-	_tab("classic",660,679,146,"CLASSIC ROUTE",29)
-	_tab("reset",820,661,101,"RESET",40)
-	if stamps.cleared(stop):
-		_tab("challenge",938,661,304,"C    /    CHALLENGE    "+("ON" if challenge else "OFF")+("    HELD" if stamps.challenges.has(Logbook.IDS[stop]) else ""),40)
-	else:_text(953,687,"Challenges open after a clear.",18,SUB,282)
+	box(0,0,1280,72,INK)
+	box(0,70,1280,2,BRASS)
+	box(0,72,16,568,INK)
+	_seal(Vector2(48,36))
+	_text(88,46,"MAIN 06",30,PAPER,104,heavy)
+	_text(200,44,"REGIONAL LINE",18,ICE,112,heavy)
+	_tab("roster",320,16,120,"R    CREWS")
+	_tab("training",448,16,120,"T    TRAINING")
+	_tab("archive",576,16,120,"A    FIELD GUIDE")
+	_tab("classic",704,16,120,"CLASSIC ROUTE")
+	_text(848,43,"%d / 8 HELD"%stamps.results.size(),17,SUB,80,heavy)
+	_star_mark(Vector2(944,36),9.,GOLD)
+	_text(960,43,"%02d / 24"%stamps.total(),17,GOLD,64,heavy)
+	_text(1032,43,"%02d STAMPS"%stamps.balance(),17,ICE,80,heavy)
+	box(1116,16,1,40,EDGE)
+	_tab("reset",1128,16,120,"RESET LINE")
+	box(0,640,1280,80,INK)
+	box(0,640,1280,2,BRASS)
+	button("title",544,656,192,"ESC    /    BACK")
+	for x in [16,1264]:
+		for y in [36,676]:_stud(x,y)
 	if confirm_reset:
 		controls.clear()
-		box(-300,-200,2000,1300,Color("0b1114d9"))
-		_enamel(Rect2(326,222,628,264),INK,8)
-		_text(370,284,"RESET REGIONAL LINE?",32,GOLD,-1,heavy)
-		_text(370,329,"Erase all eight stops, training, cards and crew choices?",21,PAPER)
-		_text(370,358,"Your classic route and settings stay. This cannot be undone.",19,SUB)
-		_tab("cancel",369,396,241,"ESC    KEEP PROGRESS")
-		_tab("erase",635,396,274,"ENTER    RESET THE LINE")
+		box(0,0,1280,720,Color("0b1114d9"))
+		_enamel(Rect2(336,216,608,288),INK,8)
+		_text(376,280,"RESET REGIONAL LINE?",32,GOLD,-1,heavy)
+		_text(376,328,"Erase all eight stops, training, cards and crew choices?",21,PAPER,528)
+		_text(376,360,"Your classic route and settings stay. This cannot be undone.",19,SUB,528)
+		_tab("cancel",376,424,232,"ESC    KEEP PROGRESS")
+		_tab("erase",672,424,232,"Y    RESET THE LINE")
 
 const CHALLENGES:=["24 hand pickups","Fan direction locked","Pad 02 closed","No sump pump","No Spillway","No Spillway","No Spillway","No Spillway"]
 
-func _tab(k:String,x:int,y:int,w:int,caption:String,height:=42):
+func _tab(k:String,x:int,y:int,w:int,caption:String,height:=40):
 	var bounds:=Rect2(x,y,w,height)
 	controls[k]=bounds
 	var picked:=k==over or (k=="challenge" and challenge)
 	slab(bounds,ENAMEL if picked else RULE,4)
 	slab(bounds.grow(-1),WELL if press==k else ENAMEL if picked else Color("27393c"),3)
-	label(x,y+height*.5+6,caption,17,GOLD if k=="erase" else PAPER if picked else ICE,w,heavy)
+	label(x,y+height*.5+6,caption,17,ORANGE if k in ["reset","erase"] else PAPER if picked else ICE,w,heavy)

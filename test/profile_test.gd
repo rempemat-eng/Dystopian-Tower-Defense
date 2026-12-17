@@ -135,6 +135,7 @@ func _settings() -> void:
 		check(p.save(), "Write damaged preference fixture")
 		restored = Profile.new(path)
 		check(restored.prefs.tilt == 0 and restored.prefs.graphics == 1 and restored.tutorial_complete, "Only malformed tilt resets to Standard")
+	p.prefs.scale=115 # Keep a genuine pre-1.4.8 scale in the migration fixture.
 	p.prefs.erase("tilt")
 	check(p.save_run(Game.new()), "Write a current checkpoint without a camera preference")
 	restored = Profile.new(path)

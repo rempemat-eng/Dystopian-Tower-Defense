@@ -67,7 +67,7 @@ class Probe extends Desk:
 		for level in [2,3]:
 			await redraw()
 			var owed:int=g.scrap-t.upgrade_cost
-			button(KEY_Q if branch==0 else KEY_E)
+			button(KEY_U if level==3 else (KEY_Q if branch==0 else KEY_E))
 			port.tick(0.)
 			check(t.level==level and t.branch==branch and g.scrap==owed,"Exact refit and charge")
 		await redraw()

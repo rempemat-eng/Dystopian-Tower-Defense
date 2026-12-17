@@ -34,14 +34,14 @@ var press_id:=""
 var notice:=""
 var jobs:=Book.ISSUE.keys()
 const LEFT:=32
-const WIDTH:=1216
+const WIDTH:=1208
 
 func _init():
 	hide()
 
 func _ready():
 	# The print atlas sizes its ink to the actual viewport.
-	app={"rigs":get_viewport()}
+	app={"rigs":get_viewport(),"cursor":Vector2(-1,-1)}
 	get_viewport().size_changed.connect(queue_redraw)
 
 func _process(_delta):pass
@@ -101,13 +101,14 @@ func _hit_order(p:Vector2)->String:
 	return ""
 
 func _vertical(direction:int):
-	# The final cell is Restore. Stay in the same crew column on wrap.
+	# Skip unused cells in the last row. Stay in the same crew column on wrap.
 	var cells:=ceili(jobs.size()/4.)*4
 	candidate=posmod(candidate+4*direction,cells)
 	while candidate>=jobs.size():candidate=posmod(candidate+4*direction,cells)
 
 func _input(event):
 	if not visible:return
+	if navigate(event):return
 	if event is InputEventKey:
 		if not event.pressed or event.echo or event.meta_pressed or event.ctrl_pressed:return
 		press_id=""
@@ -129,6 +130,7 @@ func _input(event):
 		get_viewport().set_input_as_handled()
 		queue_redraw()
 	elif event is InputEventMouse:
+		app.cursor=event.position
 		var key:=_hit_order(event.position)
 		if key!=hover_id:
 			hover_id=key
@@ -149,7 +151,7 @@ func _face(key:String,r:Rect2,paint:Color):
 
 func _line(x:float,y:float,s:String,n:int,ink:Color,w:int,f:Font=heavy):
 	var size:=fit_size(s,f,n,w)
-	draw_string(f,Vector2(x,y),s,HORIZONTAL_ALIGNMENT_LEFT,w,size,ink)
+	menu_text(f,Vector2(x,y),s,HORIZONTAL_ALIGNMENT_LEFT,w,size,ink)
 
 func _mark(job:String,p:Vector2,size:int,alpha:=1.):
 	slab(Rect2(p-Vector2.ONE*size*.5,Vector2.ONE*size),Color(PaintCode.tint(job).darkened(.27),alpha),3)
@@ -160,35 +162,32 @@ func _practice(job:String)->String:
 	return Trade.path_label(records.active[job])
 
 func _order_slot(i:int):
-	var stride:=float(WIDTH+8)/order.size()
-	var r:=Rect2(roundf(LEFT+i*stride),101,roundf(stride)-8,72)
+	var stride:=floori(float(WIDTH+8)/order.size()/8)*8
+	var start:=LEFT+roundi((WIDTH+8-stride*order.size())/16.)*8
+	var r:=Rect2(start+i*stride,104,stride-8,64)
 	var p:=r.position
 	var job:String=order[i]
 	var focus:=i==slot
 	_face("slot"+str(i),r,PaintCode.wash(job,MARGIN if focus else BASE))
 	if focus:box(p.x+5,p.y+1,r.size.x-10,3,GOLD)
-	_line(p.x+11,p.y+24,"%02d"%(i+1),17,GOLD if focus else SUB,36)
-	_mark(job,p+Vector2(23,46),32)
-	_line(p.x+49,p.y+31,Trade.NAMES[job].to_upper(),19,PAPER,int(r.size.x-55))
+	_line(p.x+8,p.y+20,"%02d"%(i+1),17,GOLD if focus else SUB,36)
+	_mark(job,p+Vector2(24,40),32)
+	_line(p.x+48,p.y+28,Trade.NAMES[job].to_upper(),19,PAPER,int(r.size.x-56))
 	var fitted:=_practice(job)
-	_line(p.x+49,p.y+53,fitted if fitted else "Standard issue",15,GOLD if fitted else SUB,int(r.size.x-55),book)
+	_line(p.x+48,p.y+48,fitted if fitted else "Standard issue",15,GOLD if fitted else SUB,int(r.size.x-56),book)
 
 func _cell(j:int):
-	var r:=Rect2(LEFT+(j%4)*306,219+floori(j/4.)*60,298,56)
+	var r:=Rect2(LEFT+(j%4)*304,208+floori(j/4.)*64,296,56)
 	var p:=r.position
-	if j==jobs.size():
-		_face("defaults",r,INK)
-		label(p.x,p.y+37,"D    /    RESTORE DEFAULTS",18,ICE,r.size.x,heavy)
-		return
 	var job:String=jobs[j]
 	var place:=order.find(job)
 	var unlocked:=records.unlocked(job)
 	var focus:=job==hover_id or (not hover_id in jobs and j==candidate)
 	_face(job,r,PaintCode.wash(job,MARGIN if place>=0 else BASE) if unlocked else Color("182528"))
 	if focus:box(p.x+1,p.y+3,3,50,GOLD if unlocked else BRASS)
-	_mark(job,p+Vector2(27,30),34,1. if unlocked else .42)
-	_line(p.x+52,p.y+25,Trade.NAMES[job].to_upper(),18,PAPER if unlocked else SUB,158)
-	_line(p.x+52,p.y+46,ROLES[job],15,SUB if unlocked else Color("a4b4af"),236,book)
+	_mark(job,p+Vector2(24,28),32,1. if unlocked else .42)
+	_line(p.x+48,p.y+24,Trade.NAMES[job].to_upper(),18,PAPER if unlocked else SUB,158)
+	_line(p.x+48,p.y+44,ROLES[job],15,SUB if unlocked else Color("a4b4af"),236,book)
 	var status:=""
 	if place>=0:status="SLOT %d"%(place+1)
 	elif not unlocked:status="STOP %02d"%(Book.ISSUE[job]+1)
@@ -204,35 +203,36 @@ func _draw():
 	var amount:=minf(room.x/1280.,room.y/720.)
 	_zone=Transform2D(0.,Vector2.ONE*amount,0.,(room-Vector2(1280,720)*amount)*.5)
 	draw_set_transform_matrix(_zone)
-	box(0,0,1280,69,INK)
-	box(0,68,1280,2,BRASS)
-	stationery(self,Vector2(54,34),20)
-	_line(94,46,"CREW ORDER",33,PAPER,244)
-	_line(336,44,"MAIN 06     /     %02d    %s"%[index+1,Book.NAMES[index].to_upper()],22,ICE,620)
-	_line(1040,43,"%02d / %02d   CREWS ISSUED"%[records.unlocked_jobs().size(),jobs.size()],19,BRASS,207)
-	_line(LEFT,92,"1–%d    SELECT A SLOT"%order.size(),16,ICE,295)
-	_line(340,92,"Choose a crew below. Two assigned crews swap places.",17,SUB,888,book)
+	box(0,0,1280,72,INK)
+	box(0,70,1280,2,BRASS)
+	stationery(self,Vector2(48,36),20)
+	_line(88,48,"CREW ORDER",32,PAPER,232)
+	_line(336,44,"MAIN 06    /    %02d    %s"%[index+1,Book.NAMES[index].to_upper()],21,ICE,440)
+	_line(800,44,"%02d / %02d    CREWS ISSUED"%[records.unlocked_jobs().size(),jobs.size()],18,BRASS,200)
+	box(1016,16,1,40,RULE)
+	_face("confirm",Rect2(944,592,296,40),GOLD)
+	label(944,619,"ENTER    SAVE ORDER",20,INK,296,heavy)
+	_line(LEFT,96,"1–%d    SELECT A SLOT"%order.size(),16,ICE,288)
+	_line(336,96,"Choose a crew below. Two assigned crews swap places.",17,SUB,600,book)
+	_line(944,96,"%d / %d    SLOTS FULL"%[order.size(),records.capacity(index)],16,BRASS,296)
 	for i in order.size():_order_slot(i)
-	_line(LEFT,207,"ALL CREWS",18,BRASS,165)
+	_line(LEFT,196,"ALL CREWS",18,BRASS,280)
 	var helper:="Reach the numbered stop to unlock a crew."
-	if records.unlocked_jobs().size()==jobs.size():helper="Every crew can travel. Training stays with the crew."
-	_line(195,207,helper,17,SUB,639,book)
-	_line(910,207,"ARROWS    BROWSE          SPACE    ASSIGN",17,ICE,338)
-	for j in jobs.size()+1:_cell(j)
+	if records.unlocked_jobs().size()==jobs.size():helper="Training stays with a crew at every stop."
+	_line(336,196,helper,17,SUB,592,book)
+	_line(944,196,"ARROWS    BROWSE       SPACE    ASSIGN",16,ICE,296)
+	for j in jobs.size():_cell(j)
+	_face("defaults",Rect2(1048,16,192,40),IRON)
+	label(1048,42,"D    RESTORE DEFAULTS",17,PAPER,192,heavy)
 	var job:String=hover_id if hover_id in jobs else jobs[candidate]
 	var fitted:=_practice(job)
 	var detail:String=Trade.NAMES[job]+"    /    "
 	if not records.unlocked(job):detail+="Available at "+Book.NAMES[Book.ISSUE[job]]+"."
 	elif fitted:detail+=fitted+"    /    "+Trade.JOBS[job][records.active[job]][1]
 	else:detail+=Book.Fields.CARDS["t:"+job][3]
-	_line(LEFT,607,notice if notice else detail,18,ORANGE if notice else PAPER,WIDTH,book)
-	box(0,632,1280,88,INK)
-	box(0,632,1280,2,BRASS)
-	_line(LEFT,684,"%d / %d   SLOTS FULL"%[order.size(),records.capacity(index)],19,BRASS,192)
-	_line(231,684,"Save to use this order at "+Book.NAMES[index]+".",18,SUB,471,book)
-	_face("cancel",Rect2(725,651,210,51),BASE)
-	label(725,683,"ESC    /    CANCEL",18,PAPER,210,heavy)
-	_face("confirm",Rect2(948,651,300,51),ENAMEL)
-	label(948,684,"ENTER    /    SAVE ORDER",21,PAPER,300,heavy)
-	for x in [13,1266]:
-		for y in [34,675]:_stud(x,y)
+	_line(LEFT,616,notice if notice else detail,18,ORANGE if notice else PAPER,896,book)
+	box(0,640,1280,80,INK)
+	box(0,640,1280,2,BRASS)
+	button("cancel",544,656,192,"ESC    /    BACK")
+	for x in [16,1264]:
+		for y in [36,676]:_stud(x,y)

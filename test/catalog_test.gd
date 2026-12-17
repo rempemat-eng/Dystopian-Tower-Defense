@@ -38,9 +38,10 @@ func click(id:String):
 	root.push_input(e,true)
 	await process_frame
 
-func press(code:Key):
+func press(code:Key,backward:=false):
 	var e:=InputEventKey.new()
 	e.keycode=code
+	e.shift_pressed=backward
 	e.pressed=true
 	root.push_input(e,true)
 	e.pressed=false
@@ -50,8 +51,17 @@ func press(code:Key):
 func bounds():
 	var cells:=[]
 	var valid:=true
+	var widths:={}
+	var zoom:float=app.overlay.menu_zoom()
+	check(book.controls.back==book._view*Catalog.FOOTER or book.controls.back.position.is_equal_approx(book._view*Catalog.FOOTER.position),"Footer position follows menu zoom")
+	if app.prefs.scale==100:check(book.controls.back==Rect2(544,656,192,40),"Shared back footer")
 	for id in book.controls:
 		var area:Rect2=book.controls[id]
+		check(is_equal_approx(area.size.y,40*zoom) or absf(area.size.y-40*zoom)<.001,"Equal button height "+id)
+		if id!="back":check(area.end.y<book.controls.back.position.y,"Back alone in footer")
+		var row:=roundi(area.position.y)
+		if row in widths:check(absf(widths[row]-area.size.x)<.001,"Equal widths within each row "+id)
+		widths[row]=area.size.x
 		if book.hit(area.get_center())!=id or not Rect2(0,0,1280,720).encloses(area):valid=false
 		for prev in cells:
 			if area.intersects(prev):valid=false
@@ -95,7 +105,7 @@ func inspect_cell():
 		var detail:=book._details[i]
 		check(detail.visible==(i<slots),"Only known model close-ups are visible")
 		if i>=slots:continue
-		var expected:=roundi((172 if slots==1 else 124)*app.prefs.scale*.01*app.rigs.size.x/1280.)
+		var expected:=roundi((172 if slots==1 else 124)*app.overlay.menu_zoom()*app.rigs.size.x/1280.)
 		check(detail.cell.size==Vector2i.ONE*expected and detail.cell.find_world_3d()==atlas.find_world_3d(),"Native size and shared dry dock")
 		var src:=Rect2(item.get("slot",13)*100,0,100,100)
 		if slots==2:src=Rect2((item.slot*2+item.branch)*120,100+i*116,120,116)
@@ -172,16 +182,29 @@ func run():
 		for index in 2:
 			var refit:Dictionary=book.entries["b:%s:%d"%[type,index]]
 			var path:Dictionary=registry.tower_paths(type)[index]
-			check(refit.slot==i and refit.branch==index,"Branch portrait for "+path.name)
+			check(refit.slot==i and refit.branch==index and refit.tag.ends_with("QE"[index]),"Branch portrait for "+path.name)
 			check(refit.title==path.name and refit.text.begins_with(path.description) and path.cap_name in refit.sub and refit.tip.begins_with(path.cap_description),"Refit and capstone notes for "+type)
 	check("Press S" in book.entries["t:standpipe"].tip and "Press R" in book.entries["t:winch"].tip,"Crew actions show their bindings")
 	check(book.entries["b:comb:1"].stats[-1][1]=="4 / 1 heavy" and book.entries["b:comb:0"].stats[-1][1]=="4 / 5","Only Axle stop spends its whole strip on one heavy")
-	check("0.32 s" in book.entries["t:mortar"].text and "reel on" in book.entries["b:winch:1"].tip,"Cover and reel limits on the issued cards")
+	check("blast radius halves" in book.entries["t:mortar"].tip and "reloading takes longer" in book.entries["t:mortar"].tip,"Cover affects both blast and reload")
+	check("reel on" in book.entries["b:winch:1"].tip,"Reel required for Right of way")
 	check("shared" in book.entries["b:rack:1"].tip and "second hit" in book.entries["b:rack:1"].text,"Call box has one shared interruption")
 	check("Pass" in book.entries["t:flak"].tag and "Cut" in book.entries["t:pitch"].tag,"Air cover and the kiln crews are issued at separate stops")
 	var safety:Dictionary=book.entries["b:winch:0"]
 	check("Safety cable" in safety.text and "1.5 s" in safety.tip and "Quick winch" in book.entries["t:winch"].tip,"Account for the workshop on both winch controls")
-	for scale in [90,100,115]:
+	await press(KEY_TAB)
+	check(book.menu_cursor.current=="tab0","First keyboard focus is the first section")
+	await press(KEY_TAB,true)
+	check(book.menu_cursor.current=="back","Reverse tab wraps to footer")
+	await press(KEY_TAB)
+	await press(KEY_TAB)
+	await press(KEY_ENTER)
+	check(book.page==1,"Enter selects the focused section")
+	await press(KEY_PAGEDOWN)
+	check(book.page==2 and book.menu_cursor.current=="","Page Down changes section")
+	await press(KEY_PAGEUP)
+	check(book.page==1,"Page Up returns to previous section")
+	for scale in [80,90,100,115,150]:
 		app.prefs.scale=scale
 		book.queue_redraw()
 		await process_frame

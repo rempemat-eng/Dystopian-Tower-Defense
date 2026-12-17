@@ -98,13 +98,20 @@ class Stage extends "res://src/line_rigs.gd":
 const Board=preload("res://src/regional/ledger.gd")
 const Reserve=preload("res://src/reserve.gd")
 var tutor:=preload("res://src/lesson.gd").new()
-var prefs:={"scale":100,"safe":false}
+const Profile=preload("res://src/profile.gd")
+var prefs:Dictionary=Profile.DEFAULTS.duplicate()
+var quality=preload("res://src/quality.gd").new()
+var title_scene=null
+var return_to:="pause"
 var speed:int:
 	get:return pace
 var spilling:bool:
 	get:return chosen=="spill"
 var modal:String:
-	get:return g.phase if g and g.phase in ["won","lost"] else ("pause" if hold else "help" if guide else "")
+	get:
+		if guide:return "help"
+		if hold:return "settings" if pause_settings else "pause"
+		return g.phase if g and g.phase in ["won","lost"] else ""
 var announcement:=0.
 var gross:=0
 var receipt:=0
@@ -181,6 +188,11 @@ func _initialize():
 	call_deferred("_boot")
 
 func _boot():
+	prefs.safe=prefs.colorblind
+	prefs.graphics=preset
+	prefs.tilt=tilt
+	prefs.fade_hud=fade_hud
+	quality.configure(preset,prefs.auto_graphics)
 	_mount_yard()
 	audio=Audio.new(g.reserve_id)
 	root.add_child(audio)
@@ -254,6 +266,10 @@ func goto(site:Vector2,zoom:float):
 func _process(delta:float)->bool:
 	if live:
 		var dt:=minf(delta,.15)
+		if quality.automatic and preset>0 and DisplayServer.get_name()!="headless":
+			if quality.sample(Time.get_ticks_usec(),not hold and not guide and g.phase=="wave"):
+				_apply_preset()
+				say("Graphics switched to "+quality.NAMES[preset])
 		var moving:=lens.tilt_step(dt)
 		if lens.advance(dt) or moving:rigs.set_view(lens.zoom,lens.offset,lens.tilting())
 		if not hold and not guide and g.phase in ["wave","build"]:tick(dt*pace)
@@ -353,6 +369,58 @@ func say(msg:String):
 	note=msg
 	life=1.6
 
+func _apply_preset():
+	preset=quality.tier
+	rigs.sun.shadow_enabled=preset==2 and prefs.shadows
+	rigs.set_quality(preset)
+	curtain.material.set_shader_parameter("detail",preset)
+
+func _setting(id:String):
+	match id:
+		"resume":key(KEY_ESCAPE)
+		"sound":key(KEY_M)
+		"fade_hud":key(KEY_F8)
+		"shadows":key(KEY_L)
+		"tilt0","tilt1","tilt2":
+			tilt=int(id.right(1))
+			prefs.tilt=tilt
+			lens.tilt(tilt)
+		"graphics0","graphics1","graphics2","auto_graphics":
+			if id=="auto_graphics":prefs.auto_graphics=not prefs.auto_graphics
+			else:prefs.graphics=int(id.right(1))
+			quality.configure(prefs.graphics,prefs.auto_graphics)
+			_apply_preset()
+		"music","effects","music_up","music_down","effects_up","effects_down":
+			var channel:=id.get_slice("_",0)
+			if channel==id:prefs[channel]=board.volume_at(id,cursor)
+			else:prefs[channel]=clampi(prefs[channel]+(5 if id.ends_with("up") else -5),0,100)
+			audio.set_levels(prefs.music,prefs.effects)
+		"scale_up","scale_down":
+			var idx:=Profile.SCALES.find(int(prefs.scale))+(1 if id=="scale_up" else -1)
+			prefs.scale=Profile.SCALES[clampi(idx,0,Profile.SCALES.size()-1)]
+		"colorblind":
+			prefs.colorblind=not prefs.colorblind
+			prefs.safe=prefs.colorblind
+		"fullscreen":
+			prefs.fullscreen=not prefs.fullscreen
+			Board.WindowControls.set_mode(root,prefs.fullscreen)
+	board.queue_redraw()
+
+func _navigate(event:InputEvent)->bool:
+	if event is InputEventKey and event.pressed:
+		var focus:String=board.menu_cursor.current if board.menu_cursor and board.menu_cursor.scope==modal else ""
+		if not focus and event.keycode in [KEY_UP,KEY_DOWN]:
+			var step:InputEventKey=event.duplicate()
+			step.keycode=KEY_TAB
+			step.shift_pressed=event.keycode==KEY_UP
+			return board.navigate(step)
+		if focus in ["music","effects"]:
+			if event.keycode in [KEY_ENTER,KEY_KP_ENTER,KEY_SPACE]:return true
+			if event.keycode in [KEY_LEFT,KEY_RIGHT]:
+				_setting(focus+("_up" if event.keycode==KEY_RIGHT else "_down"))
+				return true
+	return board.navigate(event)
+
 func command(event:InputEvent):
 	if not live:return
 	if preload("res://src/window_controls.gd").matches(event):
@@ -362,13 +430,17 @@ func command(event:InputEvent):
 	if event is InputEventKey and (event.ctrl_pressed or event.meta_pressed):return
 	board.quiet.input(board,event,1.)
 	if event is InputEventMouse:cursor=event.position
+	if modal and board.drawn_modal==modal and _navigate(event):return
 	if event is InputEventKey and event.pressed and event.keycode==KEY_TAB:
 		if not event.echo:key(KEY_TAB)
 		return
-	if not guide and lens.handle(event,cursor,cursor.y>52. and cursor.y<620.):return
+	if not modal and lens.handle(event,cursor,cursor.y>52. and cursor.y<620.):return
 	if event is InputEventMouseButton and event.pressed:
 		if event.button_index==MOUSE_BUTTON_RIGHT:key(KEY_ESCAPE)
 		if event.button_index==MOUSE_BUTTON_LEFT:
+			if pause_settings:
+				_setting(board.hit(cursor))
+				return
 			if not guide and not hold and g.phase in ["build","wave"] and board.controls.get("view_refit",Rect2()).has_point(cursor):
 				var post:Dictionary=board.ready_refit()
 				if post:
@@ -400,6 +472,7 @@ func key(code:int):
 		if pause_settings and code not in [KEY_M,KEY_G,KEY_F8,KEY_T,KEY_P]:return
 	if code==KEY_F8 and not guide and g.phase in ["wave","build"]:
 		fade_hud=not fade_hud
+		prefs.fade_hud=fade_hud
 		board.quiet.wake(board)
 		board.queue_redraw()
 		return
@@ -408,6 +481,7 @@ func key(code:int):
 		return
 	if code==KEY_M:
 		muted=not muted
+		prefs.muted=muted
 		if audio:audio.mute(muted)
 		return
 	if code==KEY_H or (guide and code==KEY_ESCAPE):
@@ -418,15 +492,11 @@ func key(code:int):
 	if guide:return
 	if code==KEY_T:
 		tilt=(tilt+1)%3
+		prefs.tilt=tilt
 		lens.tilt(tilt)
 		return
 	if code==KEY_G:
-		preset=(preset+1)%3
-		# Match the campaign. Let a parked Medium or Low lens cache native
-		# colour plus depth. Full dynamic shadows invalidate it every frame.
-		rigs.sun.shadow_enabled=preset==2 and prefs.get("shadows",true)
-		rigs.set_quality(preset)
-		curtain.material.set_shader_parameter("detail",preset)
+		_setting("graphics"+str((preset+1)%3))
 		return
 	if code==KEY_X:pace=3-pace
 	if code==KEY_Y and (hold or g.phase=="lost") and dispatch_save.restore(g):
@@ -597,7 +667,7 @@ func click(at:Vector2):
 func label(x:float,y:float,s:String,n:int,c:Color,width:float=-1):
 	if width>0:
 		while n>13 and Face.get_string_size(s,HORIZONTAL_ALIGNMENT_LEFT,-1,n).x>width:n-=1
-	board.draw_string(Face,Vector2(x,y),s,HORIZONTAL_ALIGNMENT_LEFT,width,n,c)
+	board.menu_text(Face,Vector2(x,y),s,HORIZONTAL_ALIGNMENT_LEFT,width,n,c)
 
 func button(at:Rect2,keycode:int,s:String,c:Color=Paper,active:=false):
 	buttons.append([at,keycode])
@@ -630,7 +700,12 @@ func pending_order()->String:
 
 func draw_hud():
 	if not g:return
+	board.drawn_modal=modal
 	buttons.clear()
+	if modal and hud_visible:
+		if board.showing_breach() and not guide:board._last_draw()
+		else:panel()
+		return
 	if g.spill:circle(Vector2(g.spill.x,g.spill.z),g.spill.radius,Jade)
 	if not hud_visible:return
 	for e in g.enemies:
@@ -652,7 +727,9 @@ func draw_hud():
 		if urgent>0.:marker+="  %.1f s"%urgent
 		elif e.get("cover",0.)>0.:marker="FELT"
 		elif e.get("bolt",0.)>0.:marker="SPRINT"
-		elif e.type=="bladder" and e.get("unfolded",false):marker="−4"
+		elif e.type=="bladder" and e.get("unfolded",false):
+			var draw:=g.take_at_gate(e.damage)
+			marker="−%d"%draw if draw else ""
 		elif e.get("shielded",false):marker="HULL"
 		elif e.type=="sled" and e.speed>7.:marker="SKATE"
 		if marker:
@@ -757,74 +834,116 @@ func draw_hud():
 	var warning:=pending_order()
 	label(divider+13,642,warning if warning else message,18,Ochre if warning else Paper,1018-divider)
 	label(1050,642,grade,16,Jade,210)
-	if board.showing_breach() and not guide:board._last_draw()
-	elif guide or hold or g.phase in ["won","lost"]:panel()
+
+# Commands use the same transformed rectangles for mouse, keyboard and tests.
+func _choice(code:int,x:int,y:int,w:int,text:String,primary:=false):
+	var id:="district_"+str(code)
+	board.button(id,x,y,w,text,primary)
+	buttons.append([board.controls[id],code])
 
 func panel():
 	buttons.clear()
-	board.draw_rect(Rect2(0,0,1280,720),Color("0d121597"))
-	if guide:
-		board._fascia(Rect2(143,73,992,570),"FIELD GUIDE",g.map.title.to_upper())
+	board.controls.clear()
+	board.drawn_selection=selected
+	board.drawn_scale=prefs.scale
+	board._space()
+	board.draw_rect(Rect2(0,0,1280,720),Color("080f12ac"))
+	board._space(board.CENTER,board.menu_zoom())
+	if guide:_guide()
+	elif pause_settings:
+		board.settings()
+		# Preserve the district shortcuts for cycling the graphics and camera.
+		var keys:={"resume":KEY_ESCAPE,"fade_hud":KEY_F8,"shadows":KEY_L}
+		keys["graphics"+str((preset+1)%3)]=KEY_G
+		keys["tilt"+str((tilt+1)%3)]=KEY_T
+		for id in keys:
+			if board.controls.has(id):buttons.append([board.controls[id],keys[id]])
+	elif hold:_pause()
+	else:_results()
+	board._space()
 
-		button(Rect2(970,562,132,41),KEY_H,"H   Close",Ochre)
-		var salvage:="Click wrecks for scrap." if "winch" not in g.tower_types() else "Click wrecks or press R on a Tow hook to reel them in."
-		var loss_note:String=board.limit_note() if g.limited() else "Each arrival costs "+unit()+"."
-		label(178,169,("Hold four waves. " if back or relief else "Hold ten waves. ")+loss_note+" "+salvage+" Del sells the selected post.",21,Jade,913)
-		var y:=206
-		var pages:=entries()
-		if relief:pages.merge(Relief.CARDS[g.map.id])
-		elif back:pages.merge(Duty.CARDS[g.map.id])
-		var pitch:=mini(36,roundi(308./pages.size()))
-		for name_ in pages:
-			label(178,y,name_,20,Ochre,160)
-			label(355,y,pages[name_],19,Paper,743)
-			y+=pitch
-		label(178,520,"Stars     /     Hold the depot     ·     Keep %d %s     ·     %s"%[g.map.star_water,unit(),g.map.objective.to_lower()],20,Jade)
-		var spill_hint:="Dry shift    No Spillway" if challenge else "W    Spill on a road once per wave"
-		var repairs:="" if back or relief else "       J    Buy "+unit()+" from wave 5"
-		label(178,559,spill_hint+"       V    Collect between waves"+repairs+"       Tab    Change target",19,Paper,919)
-		label(178,588,"G    Graphics      T    Tilt      M    Audio      P    Pause      X    Speed      F    Local equipment      Esc    Cancel",19,Paper,760)
-		return
+func _guide():
+	board._fascia(Rect2(136,8,1008,704),"FIELD GUIDE",g.map.title.to_upper())
+	var salvage:="Click wrecks for scrap." if "winch" not in g.tower_types() else "Click wrecks or press R on a Tow hook to reel them in."
+	var loss_note:String=board.limit_note() if g.limited() else "Each arrival costs "+unit()+"."
+	label(176,112,("Hold four waves. " if back or relief else "Hold ten waves. ")+loss_note+" "+salvage,19,Jade,928)
+	var pages:=entries()
+	if relief:pages.merge(Relief.CARDS[g.map.id])
+	elif back:pages.merge(Duty.CARDS[g.map.id])
+	var pitch:=mini(44,4*floori(384./pages.size()/4.))
+	var y:=152
+	for name_ in pages:
+		board.box(176,y-24,928,1,board.RULE)
+		label(176,y,name_,20,Ochre,164)
+		label(352,y,pages[name_],19,Paper,752)
+		y+=pitch
+	board.box(176,520,928,1,board.EDGE)
+	label(176,548,"Stars    /    Hold the depot    ·    Keep %d %s    ·    %s"%[g.map.star_water,unit(),g.map.objective.to_lower()],19,Jade,928)
+	var spill_hint:="Dry shift    No Spillway" if challenge else "W    Spill on a road once per wave"
+	var repairs:="" if back or relief else "       J    Buy "+unit()+" from wave 5"
+	label(176,584,spill_hint+"       V    Collect between waves"+repairs+"       Tab    Change target       Del    Sell",18,Paper,928)
+	label(176,616,"G    Graphics       T    Tilt       M    Audio       P    Pause       X    Speed       F    Local equipment       Esc    Cancel",18,Paper,928)
+	board.box(176,640,928,1,board.EDGE)
+	_choice(KEY_H,544,656,192,"ESC    /    BACK",true)
 
-	var title:="SETTINGS" if pause_settings else "PAUSED" if hold else ("DEPOT HELD" if g.water else "DEPOT DRY")
-	if g.overtime and g.phase=="won":title="STOOD DOWN"
-	board._fascia(Rect2(313,185,654,350),title,g.map.title.to_upper(),board.RUST if not g.water else board.IVORY)
-	label(353,287,"%s    /    %s    /    Wave %02d    /    %d %s"%[contract_title(),Books.MODES[difficulty],g.wave,g.water,unit()],22,Jade)
-	if pause_settings:
-		button(Rect2(353,318,170,44),KEY_G,"G  "+["Low","Medium","High"][preset],Ochre)
-		button(Rect2(533,318,191,44),KEY_T,"T  "+["Standard","Overhead","Low"][tilt],Jade)
-		button(Rect2(734,318,188,44),KEY_M,"M  Audio off" if muted else "M  Audio on")
-		button(Rect2(353,375,276,43),KEY_F8,"F8   Fade HUD "+("on" if fade_hud else "off"),Jade,fade_hud)
-		if preset==2:button(Rect2(641,375,281,43),KEY_L,"L   Cast shadows "+("on" if rigs.sun.shadow_enabled else "off"),Paper)
-		else:label(650,402,"Shadows on High only",20,Paper,270)
-		button(Rect2(353,445,569,46),KEY_ESCAPE,"Esc   Back to pause",Jade,true)
-		return
-	if hold:
-		button(Rect2(353,313,280,46),KEY_P,"P   Resume",Jade,true)
-		if dispatch_save.ready(g):button(Rect2(646,313,276,46),KEY_Y,"Y   Retry from this wave",Ochre)
-		elif g.overtime and g.wave>1 and g.phase=="build":
-			button(Rect2(646,313,276,46),KEY_O,"O   Stand down",Rust)
-		else:label(665,342,"Planning wave %02d"%g.wave,20,Paper,249)
-		button(Rect2(353,371,280,46),KEY_S,"S   Settings")
-		button(Rect2(646,371,276,46),KEY_H,"H   Field guide")
-		button(Rect2(353,429,280,46),KEY_ENTER,"Enter   Restart stop",Paper)
-		if line_home.is_valid():
-			button(Rect2(646,429,276,46),KEY_B,"B   Leave for the line",Jade)
-			label(353,510,"Leaving ends this attempt and clears its wave backup.",19,Paper,569)
-		return
-	else:
-		var result:=g.run_summary()
-		var outcome:="%d of 3 stars   /   %s"%[result.stars,g.map.objective.to_lower()]
-		if g.challenge:outcome="Dry shift   /   No Spillway"
-		if g.overtime:outcome="Overtime   /   %d waves held"%(g.wave-1)
-		if not g.water:outcome=board.loss_reason()
-		label(353,334,outcome,23,Ochre,570)
-		label(353,373,"%d %s left    /    %d scrap recovered"%[g.water,unit(),g.ledger.salvage],21,Paper)
-		if result.best:label(353,405,"Best crew    /    "+g.tower_spec(result.best.type).name,20,Paper)
-		button(Rect2(353,445,280,46),KEY_H,"H   Field guide",Jade)
-	if dispatch_save.ready(g):
-		button(Rect2(646,445,276,46),KEY_Y,"Y   Retry from this wave",Ochre)
-		button(Rect2(353,497,569,30),KEY_ENTER,"Enter   Restart shift",Paper)
-	else:button(Rect2(646,445,276,46),KEY_ENTER,"Enter   Restart shift",Ochre)
-	if line_home.is_valid():
-		button(Rect2(470,546,340,42),KEY_B,"B   Leave shift for the regional line" if hold else "B   Back to the line",Jade)
+func _pause():
+	board._fascia(Rect2(280,112,720,496),"PAUSED",g.map.title.to_upper())
+	board.label(320,230,"WAVE  %02d     /     %s"%[g.wave,Books.MODES[difficulty].to_upper()],18,Paper,256)
+	var title_:String=g.dispatch().name.to_upper()
+	board.label(320,264,title_,board.fit_size(title_,board.heavy,28,252),board.CHALK,256,board.heavy)
+	board._gauge(Vector2(448,360),g.water,1.)
+	board.nut(376,464,11,board.GOLD)
+	board.label(400,472,"%d   SCRAP"%g.scrap,22,board.GOLD)
+	board.box(600,208,1,296,board.EDGE)
+	_choice(KEY_P,624,208,336,"P   /   RESUME",true)
+	if dispatch_save.ready(g):_choice(KEY_Y,624,256,336,"Y   /   RETRY WAVE %02d"%g.wave)
+	elif g.overtime and g.wave>1 and g.phase=="build":_choice(KEY_O,624,256,336,"O   /   STAND DOWN")
+	else:board.label(624,282,"PLANNING WAVE %02d"%g.wave,17,board.SUB,336)
+	_choice(KEY_S,624,304,336,"S   /   SETTINGS")
+	_choice(KEY_H,624,352,336,"H   /   FIELD GUIDE")
+	board.box(624,404,336,1,board.EDGE)
+	_choice(KEY_ENTER,624,416,336,"RESTART STOP")
+	if line_home.is_valid():_choice(KEY_B,624,464,336,"B   /   LEAVE FOR CAMPAIGN")
+	board.box(320,536,640,1,board.EDGE)
+	var copy:="Leaving ends this attempt and clears the wave backup." if line_home.is_valid() else "Restarting ends this attempt."
+	board.label(320,560,contract_title()+"    /    "+g.map.objective,17,board.GOLD,640)
+	board.label(320,584,copy,17,board.SUB,640,board.book)
+
+func _results():
+	var won:=g.phase=="won"
+	var title_:="STOOD DOWN" if g.overtime and won else "DEPOT HELD" if won else "DEPOT DRY"
+	board._fascia(Rect2(200,56,880,608),title_,board.wave_stamp(g.mode,g.wave,g.waves.size()),board.IVORY if won else board.RUST)
+	var result:=g.run_summary()
+	var detail:="%d of 3 stars    /    %s"%[result.stars,g.map.objective.to_lower()]
+	if g.challenge:detail="Dry shift    /    No Spillway"
+	if g.overtime:detail="Overtime    /    %d waves held"%(g.wave-1)
+	if not won:detail=board.loss_reason()
+	label(240,168,g.map.title+"    /    "+detail,21,Paper,800)
+	board.box(240,184,800,1,board.EDGE)
+	for x in [504,776]:board.box(x,200,1,232,board.EDGE)
+	for i in 3:board.label(240+i*272,216,["DEPOT","BEST CREW","SALVAGE"][i],18,Jade,256)
+	board._gauge(Vector2(368,312),g.water,1.)
+	board.label(240,424,"Reserve left",17,board.SUB,256,board.book)
+	if result.best:
+		board.glyph(result.best.type,Vector2(640,304),96,1.)
+		board.label(512,400,g.tower_spec(result.best.type).name.to_upper(),18,Paper,256,board.heavy)
+		board.label(512,424,"Most impact this shift",17,board.SUB,256,board.book)
+	else:board.label(512,320,"NO SCORE",21,board.SUB,256)
+	board._earnings()
+	board.box(240,440,800,1,board.EDGE)
+	if not g.challenge and not g.overtime:board._rating(won)
+	var retry:=dispatch_save.ready(g) and not won
+	if retry:_choice(KEY_Y,512,536,256,"Y   /   RETRY WAVE %02d"%g.wave,true)
+	elif line_home.is_valid():_choice(KEY_B,512,536,256,"B   /   CAMPAIGN",true)
+	else:_choice(KEY_H,512,536,256,"H   /   FIELD GUIDE",true)
+	board.box(240,588,800,1,board.RULE)
+	var exit_button:=retry and line_home.is_valid()
+	var guide_button:=retry or line_home.is_valid()
+	var x:=512-136*(int(exit_button)+int(guide_button))
+	if exit_button:
+		_choice(KEY_B,x,600,256,"B   /   CAMPAIGN")
+		x+=272
+	if guide_button:
+		_choice(KEY_H,x,600,256,"H   /   FIELD GUIDE")
+		x+=272
+	_choice(KEY_ENTER,x,600,256,"RESTART STOP")

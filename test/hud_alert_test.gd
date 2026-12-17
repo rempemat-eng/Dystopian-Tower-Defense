@@ -121,10 +121,10 @@ func run():
 				g.mode=mode
 				await frame()
 				var y:float=ui.controls.sweep.position.y
-				check(ui.controls.repair.position.y==y and is_equal_approx(ui.controls.sweep.position.x,7.*scale/100.),"All modes keep one equipment row")
+				check(ui.controls.repair.position.y==y and is_equal_approx(ui.controls.sweep.position.x,7.*ui.ui_zoom()),"All modes keep one equipment row")
 				if stop:
 					var action:="aim" if stop==1 else "tool"
-					check(ui.controls[action].position.y==y and is_equal_approx(ui.controls[action].position.x,142.*scale/100.),"Local equipment has a fixed slot")
+					check(ui.controls[action].position.y==y and is_equal_approx(ui.controls[action].position.x,142.*ui.ui_zoom()),"Local equipment has a fixed slot")
 					check("between waves" in ui.equipment_hint() if stop==1 else "wave" in ui.equipment_hint(),"Tool explains when to use it")
 				check(ui.controls.repair.end.x<=532,"Order strip leaves the dispatch clock clear")
 				check(ui.font.get_string_size(ui.objective_line(),HORIZONTAL_ALIGNMENT_LEFT,-1,17).x<680,"Optional goal fits on pause")

@@ -4,7 +4,7 @@ signal training_finished
 const Game = preload("res://src/game.gd")
 const Map = preload("res://src/map.gd")
 const Profile=preload("res://src/profile.gd")
-const SCALES:=[90,100,115]
+const SCALES:=Profile.SCALES
 const Notes=preload("res://src/field_notes.gd")
 var profile_path:=Profile.PATH
 var profile:Profile
@@ -986,6 +986,8 @@ func _input(event):
 		return
 	overlay.quiet.input(overlay,event,overlay.ui_zoom())
 	if guide:return
+	if not ending and overlay.drawn_modal==modal and (modal or overlay.menu_cursor or (event is InputEventKey and event.keycode==KEY_TAB)):
+		if overlay.navigate(event,true):return
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_F8 and not (event.meta_pressed or event.ctrl_pressed) and modal in ["","settings","pause"]:
 		_update_pref("fade_hud")
 		overlay.queue_redraw()

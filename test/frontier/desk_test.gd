@@ -91,6 +91,20 @@ class Desk extends Node:
 		button(KEY_S)
 		await redraw()
 		check(port.hold and port.pause_settings,"Settings stays paused")
+		var controls:Dictionary=port.board.controls
+		check(not controls.has("benchmark") and not controls.has("launch") and not controls.has("dry_road"),"No live or title controls behind settings")
+		check(controls.get("resume")==Rect2(544,656,192,40),"Common Back footer")
+		check(controls.has("auto_graphics") and controls.has("scale_up") and controls.has("music_down"),"Shared campaign settings")
+		if controls.has("music_down"):
+			var volume:int=port.prefs.music
+			key(KEY_TAB)
+			key(KEY_ENTER)
+			check(port.hold and port.prefs.music==volume-5,"Keyboard focus changes volume without restarting the stop")
+			press(controls.music_up.get_center())
+			check(port.prefs.music==volume,"Mouse and focus share the volume controls")
+			press(controls.colorblind.get_center())
+			check(port.prefs.safe and port.prefs.colorblind,"Marker contrast uses the campaign preference")
+			press(controls.colorblind.get_center())
 		button(KEY_M)
 		button(KEY_G)
 		button(KEY_T)
@@ -233,7 +247,7 @@ class Desk extends Node:
 		for level in [2, 3]:
 			await redraw()
 			var balance: int = g.scrap - post.upgrade_cost
-			button(KEY_Q if branch == 0 else KEY_E)
+			button(KEY_U if level == 3 else KEY_Q if branch == 0 else KEY_E)
 			check(post.branch == branch and post.level == level and g.scrap == balance, "Refit follows the selected branch")
 		port.tick(0.)
 		await redraw()

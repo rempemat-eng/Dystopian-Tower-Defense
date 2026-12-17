@@ -15,6 +15,10 @@ func _unit()->String:return driver.unit() if driver else super._unit()
 func _ready():
 	if driver:app=driver
 
+# Synthetic clicks from menu focus go through the same input as the mouse.
+func _input(event):
+	if driver and menu_cursor and menu_cursor.activating:driver.command(event)
+
 func _unhandled_input(event):
 	if driver:driver.command(event)
 
@@ -48,7 +52,8 @@ func _register(id:String,r:Rect2)->bool:
 		_cargo=spec.get("machine",spec.type)
 		if hit_:last_hover=spec
 	elif driver and KEYS.has(id):
-		driver.buttons.append([controls[id],KEYS[id]])
+		var capstone:bool=id=="upgrade" and game.tower_at(driver.selected).get("level",0)==2
+		driver.buttons.append([controls[id],KEY_U if capstone else KEYS[id]])
 	elif driver and id in game.tower_types():
 		driver.buttons.append([controls[id],KEY_1+game.tower_types().find(id)])
 	return hit_
@@ -181,84 +186,17 @@ func glyph(kind:String,p:Vector2,span:float,alpha:=1.):
 					if kind=="shop":box(-4,-14,5,4,trim)
 	draw_set_transform_matrix(_zone)
 
-func _build_card(i:int,key:String,layout:Vector3i):
-	if key in CATALOGUE:
-		super._build_card(i,key,layout)
-		return
-	var spec:Dictionary=game.tower_spec(key)
-	var x:=8+i*layout.x
-	var active:bool=app.chosen==key
-	var stocked:bool=spec.cost<=game.scrap
-	_key(key,Rect2(x,656,layout.x-4,57),PaintCode.wash(key,BASE if stocked else INK),active)
-	var span:=mini(layout.y,48)
-	slab(Rect2(x+3,660,span-1,47),PaintCode.tint(key).darkened(.29),4)
-	PaintCode.draw(self,key,Vector2(x+3+span/2,677),minf(span-1,32.))
-	keycap(x+3,692,str(i+1))
-	var left:=x+span+6
-	var title_text:String=spec.name.to_upper()
-	label(left,678,title_text,fit_size(title_text,heavy,16,x+layout.x-left-7),STAMP if active else CHALK,-1,heavy)
-	var ink:=STAMP if active else GOLD if stocked else ORANGE
-	_cost_mark(left+6,695,ink,active)
-	label(left+15,701,str(spec.cost),18,ink,-1,heavy)
-	var sep:=left+(43 if layout.x<150 else 48)
-	box(sep,688,1,12,EDGE)
-	var hint_text:String=TRADES[key]
-	label(sep+5,700,hint_text,fit_size(hint_text,font,14,x+layout.x-sep-11),STAMP if active else SUB)
+func _build_role(key:String)->String:
+	return TRADES[key] if key in TRADES else super._build_role(key)
 
-func workshop(t:Dictionary):
-	if not driver:
-		super.workshop(t)
-		return
-	var spec:Dictionary=game.tower_spec(t.type)
-	var index:=CATALOGUE.find(t.type)
-	if index<0:glyph(t.type,Vector2(37,680),42)
-	else:_register_icon(index,Vector2(38,681),42)
-	var title_text:String=spec.name.to_upper()+"    /    L%d"%t.level
-	label(70,671,title_text,fit_size(title_text,heavy,18,177),CHALK,-1,heavy)
-	label(70,687,"%s    •    %.2f/s"%[reach_text(t.range),t.rate],15,IVORY)
-	if t.type=="comb":label(70,708,strip_state(t),15,GOLD,177)
-	else:
-		var tow:bool=t.type=="winch"
-		var surge:bool=t.type=="standpipe"
-		var width:=94 if tow or surge else 174
-		var text:String=("TAB  " if tow or surge else "TAB   /   ")+t.priority.to_upper()
-		_key("priority",Rect2(70,691,width,23),GOLD)
-		label(70,707,text,fit_size(text,heavy,14,width-4),STAMP,width,heavy)
-		if tow:
-			_key("reel",Rect2(168,691,76,23),ICE if t.reel else IRON)
-			label(168,707,"R  REEL "+("ON" if t.reel else "OFF"),14,STAMP if t.reel else CHALK,76,heavy)
-		elif surge:
-			var ready:bool=game.can_surge(t.id)
-			_key("surge",Rect2(168,691,76,23),AQUA if ready else IRON)
-			var action_text:="S  "+("SURGE −1" if ready else surge_state(t))
-			label(168,707,action_text,fit_size(action_text,heavy,14,73),STAMP if ready else CHALK,76,heavy)
-	var options:Array=game.tower_paths(t.type)
-	for i in 2 if t.level==1 else 1:
-		var side:int=t.branch if t.level>1 else i
-		var path:Dictionary=options[side]
-		var x:=254+289*i
-		var w:=285 if t.level==1 else 574
-		var r:=Rect2(x,654,w,61)
-		var heading:String=(path.cap_name if t.level>1 else path.name).to_upper()
-		var detail:=refit_benefit(t,side)
-		if t.level<3:
-			_key("alternate" if side else "upgrade",r,IRON if game.scrap>=t.upgrade_cost else BASE)
-			keycap(x+8,662,"E" if side else "Q")
-			var ink:=GOLD if t.upgrade_cost<=game.scrap else ORANGE
-			_cost_mark(x+w-46,671,ink)
-			label(x+w-35,677,str(t.upgrade_cost),16,ink,-1,heavy)
-		else:
-			_enamel(r,BASE,4)
-			heading="MAX   /   "+heading
-		label(x+36,677,heading,fit_size(heading,heavy,17,w-99),PAPER,-1,heavy)
-		label(x+10,694,detail,fit_size(detail,font,15,w-20),PAPER)
-		var delta:=refit_delta(t,side)
-		label(x+10,710,delta,fit_size(delta,font,15,w-20),GAIN if t.level<3 else SUB)
-	_key("sell",Rect2(836,654,90,27),RUST)
-	var price:="DEL  SELL +%d"%t.refund
-	label(836,673,price,fit_size(price,heavy,15,84),CHALK,90,heavy)
-	_key("close",Rect2(836,686,90,28),IRON)
-	label(836,705,"ESC   BACK",15,CHALK,90)
+func _post_image(t:Dictionary,x:int,y:int,span:int,branch:int,level:int):
+	if driver:glyph(t.type,Vector2(x+span/2,y+span/2),span-4)
+	else:super._post_image(t,x,y,span,branch,level)
+
+func _priority_key()->String:return "TAB" if driver else super._priority_key()
+
+func _sale_label(refund:int)->String:
+	return "DEL  SELL +%d"%refund if driver else super._sale_label(refund)
 
 func spill_status()->String:
 	return "DRY SHIFT" if driver and game.challenge else super.spill_status()

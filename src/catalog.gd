@@ -25,14 +25,20 @@ const ENAMEL:=Color("215f59")
 const LID:=Color("203235")
 const STEEL:=Color("192629")
 const ACCENTS=[AQUA,Color("dcb094"),Color("dfc085"),AQUA]
-const PANEL=Rect2(134,63,1012,594)
+const PANEL=Rect2(80,24,1120,608)
+const FOOTER=Rect2(544,656,192,40)
+const ROW_HEIGHT=40
+const Focus=preload("res://src/menu_focus.gd")
+var menu_cursor:=Focus.new()
+var drawn_modal:="guide"
+var text_probe:Callable
 const CENTER=Vector2(640,360)
 # A field entry describes the load, its warning, and one useful response.
 # Keep Board work orders separate from the union's numbered crew issues.
 const OPENING:="On Drought, use the Spillway within 2 s of SPILL to stop 36 plates and an 8 s rush."
 const VEHICLE_NOTES={
 	"bike":["The Board sends signed water orders ahead by bike. Riders pass a queue on the shoulder and reach 4.71 m/s on salt.",
-		"Watch the outside edge. Riders queue for the scale at the Cut. They can pass again beyond it."],
+		"Watch the outside edge. Riders queue at the Cut’s scale, then pass again."],
 	"buggy":["The pipe patrol paces the tankers. From wave 3 its striped tailboard opens on the first jam as the driver brakes.",
 		"The pause happens once. Watch the gap close behind the pickup."],
 	"hauler":["Empty tankers come for a draw. A Bowser shunts traffic, crushes loose loads and leaves recoverable gear.",
@@ -58,7 +64,7 @@ const VEHICLE_NOTES={
 const TOWER_TIPS={
 	"repeater":"The old checkpoint still has two guards on shift. Give their watch deck a long view down the queue.",
 	"comb":"The crossing gang works from a verge. Put the reel beside the stretch where the queue should start.",
-	"mortar":"The quarry’s night crew keeps a plot board at the pit. Follow the brake lights to a queue that will still be there at impact.",
+	"mortar":"Behind cover the blast radius halves and reloading takes longer. Follow the brake lights to find a queue.",
 	"winch":"Press R to reel in %s s. Manual salvage disables reeling. Quick winch takes 1 s and pays up to %d scrap per load."%[Game.REEL_SECONDS,Game.WRECK_BASE],
 	"sight":"Surveyors need a clear view. A wall or a curtain of chalk can cost the crew its hold.",
 	"pitch":"The kiln crew draws heating oil from a bowser. Lift a loose load before the first scorch takes a quarter of its value.",
@@ -118,6 +124,8 @@ func _ready():
 		var detail:=Detail.new(app.rigs.portraits,app.ink)
 		add_child(detail)
 		_details.append(detail)
+	add_child(menu_cursor)
+	draw.connect(menu_cursor._refresh)
 	queue_redraw()
 
 func _insert(group:int,key:String,data:Dictionary):
@@ -173,7 +181,7 @@ func _index():
 			if key=="winch" and branch==0:
 				second_note+=". Safety cable limits High line to one mark."
 				third_note+=" Safety cable adds 1.5 s to Picker hooks in reach."
-			_insert(2,"b:%s:%d"%[key,branch],{"title":path.name,"tag":title+"   /   "+"AB"[branch],
+			_insert(2,"b:%s:%d"%[key,branch],{"title":path.name,"tag":title+"   /   "+"QE"[branch],
 				"slot":HUD.tower_slot(i,branch),"branch":branch,
 				"stats":[["LEVEL 2","%d scrap"%stock.upgrade_cost],["LEVEL 3","%d scrap"%second.upgrade_cost],
 					["RANGE","%s / %s m"%[second.range,third.range]],effect],
@@ -239,8 +247,12 @@ func _close():
 	_closed=true
 	finished.emit()
 
+func navigate(event:InputEvent,main:=false)->bool:
+	return menu_cursor.handle(self,event,main)
+
 func _input(event):
 	if _closed:return
+	if navigate(event):return
 	get_viewport().set_input_as_handled()
 	if event is InputEventMouse:
 		_cursor=event.position
@@ -259,9 +271,8 @@ func _input(event):
 	elif event is InputEventKey and event.pressed and not event.echo:
 		match event.keycode:
 			KEY_ESCAPE,KEY_L,KEY_H:_close()
-			KEY_LEFT:turn(page-1)
-			KEY_RIGHT:turn(page+1)
-			KEY_TAB:turn(page+(-1 if event.shift_pressed else 1))
+			KEY_LEFT,KEY_PAGEUP:turn(page-1)
+			KEY_RIGHT,KEY_PAGEDOWN:turn(page+1)
 			KEY_1,KEY_2,KEY_3,KEY_4:turn(event.keycode-KEY_1)
 			KEY_UP:cycle(-1)
 			KEY_DOWN:cycle(1)
@@ -282,6 +293,7 @@ func _plate(r:Rect2,paint:Color):
 	draw_mesh(app.overlay.plate_mesh(r,paint,5,_visible_plates),null)
 
 func _txt(x,y,text:String,px:int,paint:=PAPER,face:Font=TITLE,width:=-1.):
+	if text_probe.is_valid():text_probe.call(face,Vector2(x,y),text,HORIZONTAL_ALIGNMENT_CENTER if width>0 else HORIZONTAL_ALIGNMENT_LEFT,width,px,_view)
 	draw_string(face,Vector2(x,y),text,HORIZONTAL_ALIGNMENT_CENTER if width>0 else HORIZONTAL_ALIGNMENT_LEFT,width,px,paint,
 		HUD.JUSTIFY,TextServer.DIRECTION_AUTO,TextServer.ORIENTATION_HORIZONTAL,get_viewport().get_oversampling()*_view.get_scale().x)
 
@@ -302,27 +314,20 @@ func _draw():
 	for detail in _details:detail.hide()
 	controls.clear()
 	draw_rect(Rect2(0,0,1280,720),Color("080e11ce"))
-	var scale_:float=app.prefs.scale*.01
+	var scale_:float=app.overlay.menu_zoom()
 	_view=Transform2D(0,Vector2.ONE*scale_,0,CENTER*(1.-scale_))
 	draw_set_transform_matrix(_view)
 	_slab(PANEL.grow(6),DARK,13)
 	_slab(PANEL.grow(3),EDGE,11)
 	_slab(PANEL,INK,10)
-	_plate(Rect2(143,71,994,57),LID)
-	for x in [154,1125]:_rivet(Vector2(x,98))
-	HUD.stationery(self,Vector2(189,98),16)
-	_txt(226,111,"FIELD GUIDE",37,PAPER)
-	draw_line(Vector2(432,82),Vector2(432,116),EDGE)
-	_txt(452,95,"MAIN 06     /     WATERWORKS UNION",15,AQUA)
-	_txt(452,114,"ROAD INSPECTION COPY",14,SUB,BODY)
+	_plate(Rect2(88,32,1104,48),LID)
+	HUD.stationery(self,Vector2(128,56),16)
+	_txt(160,66,"FIELD GUIDE",28,PAPER)
+	_txt(360,63,"MAIN 06     /     WATERWORKS UNION",17,AQUA)
 	var count:int=pages[1].size()+pages[2].size()+pages[3].size()
-	_txt(737,104,"%02d   /   %02d"%[entries.size(),count],22,AQUA)
-	_txt(839,104,"RECORDED",16,SUB)
-	var back:=Rect2(947,79,161,37)
-	_plate(back,HUD.RUST if _control("back",back) else IRON)
-	_txt(947,104,"BACK    /    ESC",17,PAPER,TITLE,161)
+	_txt(912,64,"%02d    /    %02d    RECORDED"%[entries.size(),count],18,SUB,TITLE,264)
 	for i in TAB_NAMES.size():
-		var r:=Rect2(150+246*i,138,241,42)
+		var r:=Rect2(96+272*i,88,264,ROW_HEIGHT)
 		var hot:=_control("tab"+str(i),r)
 		var active:=i==page
 		_slab(r,ENAMEL if active else (IRON if hot else STEEL),3)
@@ -330,39 +335,37 @@ func _draw():
 		draw_rect(Rect2(p+Vector2(9,8),Vector2(26,26)),WELL)
 		_txt(p.x+9,p.y+27,str(i+1),17,AQUA if active else IVORY,TITLE,26)
 		_txt(p.x+46,p.y+29,TAB_NAMES[i],21,PAPER if active else IVORY)
-		if i:_txt(p.x+173,p.y+27,"%02d / %02d"%[_count(i),pages[i].size()],16,PAPER if active else SUB,TITLE,63)
+		if i:_txt(p.x+184,p.y+27,"%02d / %02d"%[_count(i),pages[i].size()],16,PAPER if active else SUB,TITLE,63)
 		if active or hot:draw_rect(Rect2(p.x+1,r.end.y-2,r.size.x-2,2),AQUA)
 	if page==0:_basics()
 	else:
 		_roster()
 		if selected in entries:_detail(entries[selected])
 		else:_sealed()
-	draw_line(Vector2(157,608),Vector2(1123,608),EDGE,1)
-	_txt(158,636,"1–4    SECTIONS",16,IVORY)
-	_txt(295,636,"LEFT / RIGHT    OR    TAB    CHANGE SECTION",16,IVORY)
-	if page:
-		_txt(610,636,"UP / DOWN    BROWSE",16,IVORY)
-		_txt(805,636,"BASE VALUES",16,SUB)
-	_txt(942,636,"L / H    CLOSE GUIDE",16,IVORY)
-	for x in [147,1132]:_rivet(Vector2(x,641))
+	draw_line(Vector2(96,592),Vector2(1176,592),EDGE,1)
+	for i in 4:
+		var hint:String=["1–4    SECTIONS","LEFT / RIGHT    CHANGE SECTION","UP / DOWN    BROWSE" if page else "H / L    CLOSE GUIDE","TAB    FOCUS     /     ENTER    SELECT"][i]
+		_txt(96+272*i,616,hint,16,IVORY,TITLE,264)
+	_plate(FOOTER,ENAMEL if _control("back",FOOTER) else IRON)
+	_txt(FOOTER.position.x,FOOTER.position.y+26,"ESC    /    BACK",17,PAPER,TITLE,FOOTER.size.x)
 	_portraits.finish()
 
 func _basics():
 	# The general rules stay available even on a brand new profile.
 	var notes=[
 		["HOLD THE DIESEL DEPOT","Each raider takes diesel. Keep one drum through wave ten. The Spillway and Standpipe use diesel to pump seawater."] if _reserve=="fuel" else ["HOLD MAIN 06","Raiders take water at the depot. Stop them for ten waves. Lose the last water and the pumps stop."],
-		["STAFF THE ROAD","Choose crews before departure. Build during a wave or take your time between convoys. Inspect a tower to pick its refit."],
-		["READ THE QUEUE","Brake lights mean traffic is stacking up. After %d seconds lost, a hot engine resists further slows. Follow an edge call to find a threat."%Game.DELAY_LIMIT],
+		["STAFF THE ROAD","Choose crews before departure. Build during a wave or take your time between convoys. Inspect a crew to pick its refit."],
+		["READ THE QUEUE","Brake lights mark a queue. After %d seconds lost, a hot engine resists further slows. Arrows point to threats off screen."%Game.DELAY_LIMIT],
 		["SALVAGE","Click a loose wreck for scrap. Passing light traffic raises its value to %d. A heavy or the next wave clears it."%Game.WRECK_CAP],
 		["KEEP A RECORD","Meet vehicles, place crews and fit each branch to record it here. Discoveries stay with the union across shifts."]]
 	for i in notes.size():
-		var y:=201+i*80
-		_txt(161,y+16,"%02d"%(i+1),18,EDGE)
-		_txt(202,y+16,notes[i][0],19,GOLD)
-		_paragraph(202,y+39,notes[i][1],480,17)
-		if i<notes.size()-1:draw_line(Vector2(202,y+67),Vector2(676,y+67),IRON)
-	_slab(Rect2(700,198,422,394),WELL)
-	_txt(721,229,"CONTROLS",21,IVORY)
+		var y:=144+i*88
+		_txt(104,y+20,"%02d"%(i+1),18,EDGE)
+		_txt(144,y+20,notes[i][0],19,GOLD)
+		_paragraph(144,y+46,notes[i][1],512,17)
+		if i<notes.size()-1:draw_line(Vector2(144,y+76),Vector2(656,y+76),IRON)
+	_slab(Rect2(680,144,496,436),WELL)
+	_txt(704,176,"CONTROLS",21,IVORY)
 	var keys=[
 		["1–6","Choose a crew from the dock"],["SPACE","Start the next convoy"],["T","Cycle target priority"],
 		["Q / E","Choose a refit"],["F","Toggle speed"],["M","Toggle sound"],
@@ -370,12 +373,11 @@ func _basics():
 		["PAN","Arrows, middle drag or two-finger scroll"],
 		["ZOOM","Wheel, pinch, + − or click %"],["HOME / 0","Return to the whole map"]]
 	for i in keys.size():
-		var y:=239+i*25
-		_slab(Rect2(721,y,76,23),IRON,3)
-		_txt(721,y+17,keys[i][0],15,PAPER,TITLE,76)
-		_txt(812,y+17,keys[i][1],16,PAPER,BODY)
-	_txt(721,561,"Click a tower to inspect it. Right-click or",17,SUB,BODY)
-	_txt(721,582,"Control-click on Mac to cancel.",17,SUB,BODY)
+		var y:=192+i*28
+		_slab(Rect2(704,y,96,24),IRON,3)
+		_txt(704,y+18,keys[i][0],15,PAPER,TITLE,96)
+		_txt(816,y+18,keys[i][1],17,PAPER,BODY)
+	_txt(704,558,"Inspect a crew with a click. Right-click or Control-click to cancel.",16,SUB,BODY)
 
 func _paragraph(x:int,y:int,text:String,width:int,px:=18):
 	draw_multiline_string(BODY,Vector2(x,y),text,HORIZONTAL_ALIGNMENT_LEFT,width,px,3,PAPER,
@@ -383,21 +385,21 @@ func _paragraph(x:int,y:int,text:String,width:int,px:=18):
 		TextServer.ORIENTATION_HORIZONTAL,get_viewport().get_oversampling()*_view.get_scale().x)
 
 func _roster():
-	_slab(Rect2(150,194,409,403),WELL)
+	# Keep every discovery on the page. Issue and both refits are the
+	# same size, with one family per row, even when still locked.
 	var items:Array=pages[page]
+	var columns:=3 if page==2 else 2
+	var step:=480/columns
 	for i in items.size():
-		var r:Rect2
-		var compact:=false
-		if page==2:
-			var col:=i%3
-			var x:float=[156,334,444][col]
-			r=Rect2(x,201+int(i/3)*39,175 if col==0 else 107,36)
-			compact=col!=0
-		elif page==1:
-			r=Rect2(157+(i%2)*199,202+int(i/2)*56,195,51)
-		else:
-			r=Rect2(157+(i%2)*199,202+int(i/2)*130,195,124)
-		_row(items[i],r,compact)
+		var row:=int(i/columns)
+		var col:=i%columns
+		var r:=Rect2(96+col*step,144+row*(ROW_HEIGHT+4),step-8,ROW_HEIGHT)
+		_row(items[i],r,page==2 and col!=0)
+	if page!=2:
+		var start:=144+int((items.size()+1)/2)*44+16
+		draw_line(Vector2(96,start),Vector2(568,start),IRON)
+		_txt(96,start+32,"FIELD RECORD",17,AQUA)
+		_paragraph(96,start+60,"A vehicle is filed the first time it joins a convoy." if page==1 else "Equipment is filed when you reach the stop that issues it.",464,18)
 
 func _row(key:String,r:Rect2,compact:bool):
 	var p:=r.position
@@ -405,14 +407,10 @@ func _row(key:String,r:Rect2,compact:bool):
 	if not entries.has(key):
 		var light:=Color("879a96")
 		draw_rect(r,STEEL if not compact else LID)
-		if compact:
-			_lock(center,light)
-		elif page==3:
-			_lock(center-Vector2(0,11),light)
-			_txt(p.x,center.y+23,"UNSEEN",15,light,TITLE,r.size.x)
+		if compact:_lock(center,light)
 		else:
-			_lock(Vector2(p.x+22,center.y),light)
-			_txt(p.x+45,center.y+6,"UNSEEN",15,light)
+			_lock(Vector2(p.x+24,center.y),light)
+			_txt(p.x+48,center.y+6,"UNSEEN",15,light)
 		return
 	var item:Dictionary=entries[key]
 	var active:=selected==key
@@ -420,31 +418,24 @@ func _row(key:String,r:Rect2,compact:bool):
 	draw_rect(r,ENAMEL if active else (IRON if hot else (LID if compact else STEEL)))
 	if hot or active:
 		draw_rect(Rect2(r.position,Vector2(3,r.size.y)),AQUA)
-	if page==3:
-		_art(item,center-Vector2(0,12),90)
-		_txt(p.x,r.end.y-11,item.title.to_upper(),18,PAPER,TITLE,r.size.x)
-	elif compact:
-		var name:String=item.title.to_upper()
-		var px:=15 if TITLE.get_string_size(name,HORIZONTAL_ALIGNMENT_LEFT,-1,15).x<99 else 13
-		_txt(p.x+2,center.y+5,name,px,PAPER if active else SUB,TITLE,r.size.x-4)
-	elif page==2:
-		_art(item,Vector2(p.x+24,center.y),36)
-		_txt(p.x+46,center.y+6,item.title.to_upper(),17,PAPER)
+	var title:String=item.title.to_upper()
+	if compact:
+		var px:=HUD.fit_size(title,TITLE,16,int(r.size.x)-16)
+		_txt(p.x+8,center.y+6,title,px,PAPER if active else SUB,TITLE,r.size.x-16)
 	else:
-		_art(item,Vector2(p.x+26,center.y),49)
-		var name:String=item.title.to_upper()
-		var px:=17 if TITLE.get_string_size(name,HORIZONTAL_ALIGNMENT_LEFT,-1,17).x<133 else 15
-		_txt(p.x+55,center.y+6,name,px,PAPER)
+		_art(item,Vector2(p.x+24,center.y),36)
+		var px:=HUD.fit_size(title,TITLE,17,int(r.size.x)-56)
+		_txt(p.x+48,center.y+6,title,px,PAPER)
 
 func _sealed():
-	var center:=Vector2(851,329)
-	_drawing_ground(Rect2(574,194,555,402),center)
+	var center:=Vector2(880,304)
+	_drawing_ground(Rect2(584,144,592,436),center)
 	draw_circle(center,44,IRON,true,-1.,true)
 	draw_circle(center,39,WELL,true,-1.,true)
 	_lock(center,SUB)
-	_txt(574,452,"NO ENTRIES YET",25,PAPER,TITLE,555)
-	var line:String=["","Entries open when a vehicle reaches the road.","Place a tower or fit a branch to record it.","Encounter equipment on the line to record it."][page]
-	_txt(574,486,line,19,SUB,BODY,555)
+	_txt(584,432,"NO ENTRIES YET",25,PAPER,TITLE,592)
+	var line:String=["","Entries open when a vehicle reaches the road.","Place a crew or fit a branch to record it.","Encounter equipment on the line to record it."][page]
+	_txt(584,464,line,19,SUB,BODY,592)
 
 func _drawing_ground(r:Rect2,hub:=Vector2.ZERO):
 	_slab(r,WELL)
@@ -461,27 +452,29 @@ func _drawing_ground(r:Rect2,hub:=Vector2.ZERO):
 
 func _detail(item:Dictionary):
 	var accent:Color=ACCENTS[page]
-	_txt(578,222,item.title.to_upper(),27,PAPER)
-	draw_rect(Rect2(578,228,110,2),accent)
-	_txt(922,220,item.tag.to_upper(),17,accent,TITLE,205)
-	_drawing_ground(Rect2(577,237,257,180))
+	var title:String=item.title.to_upper()
+	var tag:String=item.tag.to_upper()
+	_txt(592,176,title,HUD.fit_size(title,TITLE,27,336),PAPER)
+	draw_rect(Rect2(592,184,112,2),accent)
+	_txt(936,176,tag,HUD.fit_size(tag,TITLE,17,240),accent,TITLE,240)
+	_drawing_ground(Rect2(592,200,272,184))
 	if item.has("branch"):
-		_art(item,Vector2(641,321),124,2)
-		_art(item,Vector2(769,321),124,3)
-		_txt(582,406,"L2",16,IVORY,TITLE,119)
-		_txt(709,406,"L3",16,IVORY,TITLE,119)
+		_art(item,Vector2(664,272),124,2)
+		_art(item,Vector2(792,272),124,3)
+		_txt(600,368,"LEVEL 2",16,IVORY,TITLE,128)
+		_txt(728,368,"LEVEL 3",16,IVORY,TITLE,128)
 	else:
-		_art(item,Vector2(705,327),172)
+		_art(item,Vector2(728,292),172)
 	for i in 4:
 		var stat:Array=item.stats[i]
-		var y:=245+i*43
-		_txt(854,y+23,stat[0],16,SUB)
-		_txt(970,y+24,stat[1],19,accent,TITLE,154)
-		draw_line(Vector2(856,y+34),Vector2(1120,y+34),IRON)
-	_txt(579,447,item.head.to_upper(),18,accent)
-	_paragraph(579,470,item.text,538)
-	_txt(579,531,item.sub.to_upper(),18,accent)
-	_paragraph(579,554,item.tip,538)
+		var y:=200+i*48
+		_txt(880,y+26,stat[0],16,SUB)
+		_txt(1016,y+26,stat[1],19,accent,TITLE,160)
+		draw_line(Vector2(880,y+40),Vector2(1176,y+40),IRON)
+	_txt(592,416,item.head.to_upper(),18,accent)
+	_paragraph(592,440,item.text,576)
+	_txt(592,504,item.sub.to_upper(),18,accent)
+	_paragraph(592,528,item.tip,576)
 
 func _art(item:Dictionary,p:Vector2,size_:float,level:=2):
 	if item.has("part") and item.part!="FAN":

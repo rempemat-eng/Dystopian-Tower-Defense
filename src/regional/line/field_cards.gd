@@ -116,11 +116,16 @@ const CARDS:={
 const Photo=preload("res://src/regional/line/training_plate.gd")
 var photos:={}
 const ROWS:=6
-const INDEX_WIDTH:=282
-const PANEL_WIDTH:=704
-const PANEL_HEIGHT:=466
+const INDEX_WIDTH:=320
+const PANEL_WIDTH:=720
+const PANEL_HEIGHT:=528
+const CLOSE_RECT:=Rect2(544,656,192,40)
+const COPY_X:=192
+const SHELF_Y:=128
+const PITCH:=48
+const ROW_HEIGHT:=40
 const FACES:=[20,20,19]
-const TEXT_WIDTH:=[490,494,494]
+const TEXT_WIDTH:=[496,496,496]
 const PREFIX:=["t:","v:"]
 const TAB:=["CREWS","VEHICLES"]
 const ENDS:=["boss","rake","jack","tug","dredger","press","shop","boiler"]
@@ -149,6 +154,7 @@ func _process(_delta:float):pass
 func _unhandled_input(_event):pass
 
 func show_cards(ids:Array,browse:bool=false):
+	if menu_cursor:menu_cursor.clear()
 	archive=browse
 	sections=[[],[]]
 	issued=[]
@@ -178,24 +184,29 @@ func first_row()->int:
 	return clampi(current-ROWS/2,0,maxi(0,listing.size()-ROWS))
 
 func page_height()->int:
-	return PANEL_HEIGHT if archive else 326
+	return PANEL_HEIGHT if archive else 352
 
+# Draw, pointer and keyboard navigation all use these exact rectangles.
+# The advance key on a packet changes its label on the last note.
 func _layout():
 	var pad:=INDEX_WIDTH if archive else 0
-	sheet_origin=Vector2(640-(PANEL_WIDTH+pad)/2,360-page_height()/2)
+	sheet_origin=Vector2(640-(PANEL_WIDTH+pad)/2,344-page_height()/2)
 	var x:=sheet_origin.x+pad
 	var y:=sheet_origin.y
+	var actions:=y+page_height()-64
 	controls.clear()
-	controls["close"]=Rect2(x+PANEL_WIDTH-144,y+14,122,34)
-	controls["done"]=Rect2(x+PANEL_WIDTH-207,y+page_height()-62,185,42)
-	if listing.size()>1:
-		controls["prev"]=Rect2(x+24,y+page_height()-62,119,42)
-		controls["next"]=Rect2(x+149,y+page_height()-62,119,42)
 	if archive:
 		for i in 2:
-			if sections[i]:controls["section"+str(i)]=Rect2(sheet_origin.x+18+126*i,y+72,121,37)
+			if sections[i]:
+				controls["section"+str(i)]=Rect2(sheet_origin.x+24+136*i,y+80,128,ROW_HEIGHT)
 		for i in range(first_row(),mini(first_row()+ROWS,listing.size())):
-			controls["card"+str(i)]=Rect2(sheet_origin.x+18,y+118+(i-first_row())*47,247,44)
+			controls["card"+str(i)]=Rect2(sheet_origin.x+24,y+SHELF_Y+(i-first_row())*PITCH,264,ROW_HEIGHT)
+	else:
+		controls["done"]=Rect2(x+504,actions,192,ROW_HEIGHT)
+	if listing.size()>1:
+		controls["prev"]=Rect2(x+24,actions,192,ROW_HEIGHT)
+		if archive:controls["next"]=Rect2(x+504,actions,192,ROW_HEIGHT)
+	controls["close"]=CLOSE_RECT
 
 func select_card(i:int):
 	current=wrapi(i,0,listing.size()) if listing else 0
@@ -241,13 +252,14 @@ func _find_name(letter:String):
 
 func _input(event:InputEvent):
 	if not is_visible_in_tree():return
+	if navigate(event):return
 	get_viewport().set_input_as_handled()
 	if event is InputEventKey and event.pressed and not event.echo:
 		match event.keycode:
 			KEY_ESCAPE:dismiss()
 			KEY_LEFT,KEY_UP:_act("prev")
 			KEY_RIGHT,KEY_DOWN:_act("next")
-			KEY_TAB:_act("section"+str(1-section))
+			KEY_PAGEUP,KEY_PAGEDOWN:_act("section"+str(1-section))
 			KEY_ENTER,KEY_KP_ENTER,KEY_SPACE:_act("done")
 			KEY_HOME:select_card(0)
 			KEY_END:select_card(listing.size()-1)
@@ -312,24 +324,27 @@ func _directory():
 	for i in 2:
 		var text:String=TAB[i]+"  %02d"%sections[i].size()
 		if sections[i]:_button_face("section"+str(i),text,ENAMEL if section==i else IRON)
-		else:label(x+18+i*126,y+96,text,16,SUB,121,heavy)
+		else:label(x+24+i*136,y+106,text,16,SUB,128,heavy)
 	for i in range(first_row(),mini(first_row()+ROWS,listing.size())):
 		var key:="card"+str(i)
 		var r:Rect2=controls[key]
 		var id:String=listing[i]
-		slab(r,ENAMEL if i==current else RULE if key==hover_key else INK,2)
-		if i==current:box(x+18,r.position.y+2,3,40,AQUA)
-		slab(Rect2(r.position+Vector2(4,3),Vector2(43,38)),Color("b1a58c"),2)
-		_portrait(id,Vector2(r.position.x+25,r.get_center().y),38,i-first_row())
+		slab(r,ENAMEL if i==current else RULE if key==hover_key else WELL,2)
+		if i==current:box(r.position.x,r.position.y+2,3,ROW_HEIGHT-4,AQUA)
+		slab(Rect2(r.position+Vector2(8,2),Vector2(40,36)),Color("b1a58c"),2)
+		_portrait(id,Vector2(r.position.x+28,r.get_center().y),36,i-first_row())
 		var name_:String=CARDS[id][0]
-		label(x+69,r.position.y+29,name_,fit_size(name_,font,20,193),PAPER if i==current else SUB)
-	# The index scrolls under a slotted brass pointer.
+		label(r.position.x+56,r.get_center().y+7,name_,fit_size(name_,font,20,200),PAPER if i==current else SUB)
 	if listing.size()>ROWS:
-		box(x+270,y+119,2,277,RULE)
-		box(x+269,y+119+roundi(233.*first_row()/(listing.size()-ROWS)),4,44,BRASS)
-	label(x+19,y+422,"TAB     CHANGE INDEX",15,SUB,245,heavy)
-	label(x+19,y+444,"A–Z     FIND BY NAME",15,ICE,245,heavy)
-	box(x+INDEX_WIDTH,y+71,1,373,RULE)
+		var travel:=(ROWS-1)*PITCH
+		var offset:=roundi(float(travel)*first_row()/(listing.size()-ROWS))
+		box(x+296,y+SHELF_Y,2,travel+ROW_HEIGHT,RULE)
+		box(x+295,y+SHELF_Y+offset,4,ROW_HEIGHT,BRASS)
+	box(x+INDEX_WIDTH,y+80,1,PANEL_HEIGHT-104,RULE)
+	box(x+24,y+PANEL_HEIGHT-80,264,1,RULE)
+	for i in 2:
+		label(x+24,y+PANEL_HEIGHT-48+i*24,["PG UP  /  PG DN","A–Z"][i],16,ICE,-1,heavy)
+		label(x+152,y+PANEL_HEIGHT-48+i*24,["CHANGE INDEX","FIND BY NAME"][i],16,SUB,-1,heavy)
 
 func _blueprint(x:float,y:float,id:String,_tint:Color):
 	var ink:=Color("a39a82")
@@ -346,7 +361,7 @@ func _blueprint(x:float,y:float,id:String,_tint:Color):
 func _copy(x:float,y:float,msg:String,field:int,paint:Color):
 	for ln in lines(msg,FACES[field],TEXT_WIDTH[field]):
 		label(x,y,ln,FACES[field],paint,-1,book)
-		y+=FACES[field]+5
+		y+=24
 
 func _draw():
 	if not visible:return
@@ -361,45 +376,49 @@ func _draw():
 	var job:=id.substr(2)
 	var mark:=PaintCode.tint(job).lightened(.34) if crew else GOLD
 	var r:=Rect2(sheet_origin,Vector2(PANEL_WIDTH+pad,page_height()))
-	box(-20,-20,1320,760,Color("071314b3"))
+	box(-20,-20,1320,760,Color("071314cf"))
 	slab(r.grow(3.),BRASS,9)
 	_enamel(r,INK,8)
-	slab(Rect2(left+5,y+5,r.size.x-10,53),WELL,6)
-	stationery(self,Vector2(left+39,y+31),17.)
-	label(left+72,y+39,"FIELD GUIDE" if archive else "NEW CREW" if crew else "NEW VEHICLE",23,PAPER,-1,heavy)
-	label(left+256,y+38,"MAIN 06     /     UNION DISPATCH",17,ICE)
-	_button_face("close","ESC    CLOSE")
-	box(left+6,y+58,r.size.x-12,2,BRASS)
+	slab(Rect2(left+4,y+4,r.size.x-8,56),WELL,6)
+	stationery(self,Vector2(left+40,y+32),17.)
+	label(left+72,y+40,"FIELD GUIDE" if archive else "NEW CREW" if crew else "NEW VEHICLE",24,PAPER,-1,heavy)
+	label(x+456,y+39,"MAIN 06     /     UNION DISPATCH",17,ICE,240)
+	box(left+8,y+62,r.size.x-16,2,BRASS)
 	if archive:_directory()
 	if id:
 		var data:Array=CARDS[id]
+		var origin:=x+COPY_X
+		var title:String=data[0].to_upper()
+		var category:="HAUL BOARD    /    FINAL MACHINE" if job in ENDS else "HAUL BOARD"
+		slab(Rect2(x+24,y+80,672,208 if archive else 176),PaintCode.wash(job,INK) if crew else WELL,6)
 		if crew:
-			slab(Rect2(x+16,y+68,672,167),PaintCode.wash(job,INK),6)
-			slab(Rect2(x+181,y+77,29,29),PaintCode.tint(job).darkened(.31),3)
-			PaintCode.draw(self,job,Vector2(x+195,y+91),28.)
-			var line:String="SMART    /    "+OrderNotes.NOTES[job]
-			if archive:label(x+190,y+225,line,fit_size(line,book,17,482),mark,-1,book)
-		_blueprint(x+24,y+79,id,mark)
-		label(x+(220 if crew else 189),y+100,PaintCode.TITLES[PaintCode.DEPTS[job]].to_upper() if crew else "HAUL BOARD    /    FINAL MACHINE" if id.substr(2) in ENDS else "HAUL BOARD",17,mark,-1,heavy)
-		label(x+189,y+142,data[0].to_upper(),fit_size(data[0].to_upper(),heavy,38,486),PAPER,-1,heavy)
-		if not archive:
-			_copy(x+190,y+182,FIRST[id],0,PAPER)
-		else:
-			_copy(x+190,y+173,data[1],0,SUB)
+			category=PaintCode.TITLES[PaintCode.DEPTS[job]].to_upper()
+			slab(Rect2(origin,y+88,32,32),PaintCode.tint(job).darkened(.31),3)
+			PaintCode.draw(self,job,Vector2(origin+16,y+104),28.)
+		_blueprint(x+32,y+(112 if archive else 96),id,mark)
+		label(origin+(40 if crew else 0),y+110,category,17,mark,-1,heavy)
+		label(origin,y+152,title,fit_size(title,heavy,38,TEXT_WIDTH[0]),PAPER,-1,heavy)
+		_copy(origin,y+184,data[1] if archive else FIRST[id],0,SUB if archive else PAPER)
+		if archive:
+			if crew:
+				var line:String="SMART    /    "+OrderNotes.NOTES[job]
+				label(origin,y+272,line,fit_size(line,book,17,TEXT_WIDTH[0]),mark,-1,book)
 			for i in 2:
-				var top:=y+239+74*i
-				box(x+24,top,656,1,RULE)
-				box(x+24,top+18,3,38,mark if i==0 else BRASS)
-				label(x+39,top+36,"FIELD TIP" if i else "BEST AGAINST" if crew else "COUNTER",17,mark if i==0 else BRASS,-1,heavy)
-				_copy(x+186,top+29,data[i+2],i+1,PAPER if not i else SUB)
+				var top:=y+304+72*i
+				box(x+24,top,672,1,RULE)
+				box(x+24,top+16,3,40,mark if i==0 else BRASS)
+				label(x+40,top+32,"FIELD TIP" if i else "BEST AGAINST" if crew else "COUNTER",17,mark if i==0 else BRASS,-1,heavy)
+				_copy(origin,top+32,data[i+2],i+1,PAPER if not i else SUB)
 	else:
-		label(x,y+186,"NO CARDS YET",30,PAPER,PANEL_WIDTH,heavy)
-		label(x,y+230,"Start a shift to meet your crews and the incoming convoy.",19,SUB,PANEL_WIDTH,book)
-	box(x+24,y+page_height()-80,656,1,RULE)
-	var more:=current+1<listing.size()
+		label(x,y+216,"NO CARDS YET",30,PAPER,PANEL_WIDTH,heavy)
+		label(x,y+256,"Start a shift to meet your crews and the incoming convoy.",19,SUB,PANEL_WIDTH,book)
+	var base:=y+page_height()
+	box(x+24,base-80,672,1,RULE)
 	if listing.size()>1:
 		_button_face("prev","‹   PREVIOUS")
-		_button_face("next","NEXT   ›")
-		label(x+270,y+page_height()-34,"%02d    /    %02d"%[current+1,listing.size()],21,PAPER,202,heavy)
-	elif not archive:label(x+26,y+page_height()-35,"Filed in the field guide",18,SUB,-1,book)
-	_button_face("done","ENTER    CLOSE" if archive else "ENTER    NEXT" if more else "ENTER    DONE",GOLD)
+		if archive:_button_face("next","NEXT   ›")
+		label(x+224,base-36,"%02d    /    %02d"%[current+1,listing.size()],21,PAPER,272,heavy)
+	elif not archive:label(x+24,base-36,"Filed in the field guide",18,SUB,-1,book)
+	if not archive:
+		_button_face("done","ENTER    NEXT   ›" if current+1<listing.size() else "ENTER    DONE",GOLD)
+	_button_face("close","ESC    BACK" if archive else "ESC    CLOSE")

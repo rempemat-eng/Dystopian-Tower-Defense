@@ -17,7 +17,7 @@ const NEW_ROADS := 7
 const LEGACY_STOPS := ["deadwater", "limekiln"]
 const FITTING_STARS := [0, 2, 4, 6, 8, 10, 6]
 const MAX_BYTES := 256 * 1024
-const SCALES := [90, 100, 115]
+const SCALES := [80, 90, 100, 115, 150]
 const DEFAULTS := {
 	"music": 65, "effects": 85, "scale": 100, "fullscreen": false,
 	"colorblind": false, "shadows": true, "muted": false,
@@ -432,7 +432,7 @@ func reload() -> bool:
 				# Missing tilt on an older profile keeps the standard view.
 				if _whole(value, 0, 2):prefs[key]=int(value)
 			elif key == "scale":
-				if _whole(value, 90, 115) and int(value) in SCALES:
+				if _whole(value, SCALES.front(), SCALES.back()) and int(value) in SCALES:
 					prefs.scale = int(value)
 			elif _whole(value, 0, 100):
 				prefs[key] = int(value)
