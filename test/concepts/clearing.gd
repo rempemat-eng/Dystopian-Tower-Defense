@@ -150,10 +150,21 @@ func _init(_branch:int=-1):
 	assemble(b,"WinterTrain")
 	Enamel.dress(self,"boiler","thaw")
 	bank=mount("Bank",Vector3.ZERO)
-	for i in 33:
+	# Overlapping drifts bank up where the chute actually lands. Lower,
+	# broader skirts merge the individual loads into one windrow.
+	for i in 39:
 		b=B.new()
-		b.pipe(Vector3.ZERO,Y*(.093+.155*absf(sin(i*7.))),.161,ICE.darkened(.04*(i%4)),8,.06)
-		snow.append(assemble(b,"Settled",Vector3(-.25+3.9*i/33.,0.,1.39+.175*sin(i*13.)),bank))
+		var x:=-1.54+i*.138+.034*sin(i*8.21)
+		var z:=1.398+.081*sin(i*.77)+.062*cos(i*2.923)
+		var h:=.165+.039*sin(i*.92)+.046*cos(i*2.86)
+		var r:=.347+.063*sin(i*5.67)
+		var heel:=b.ring(0.,-.023,0.,r,.27,13,i)
+		var mid:=b.ring(.024*sin(i),h*.67,.037,r*.61,.168,13,i)
+		var lip:=b.ring(.052*cos(i),h,.082,r*.23,.049,13,i)
+		b.band(heel,mid,ICE.darkened(.037*(i%3)))
+		b.band(mid,lip,ICE)
+		b.cap(lip,ICE.lightened(.061))
+		snow.append(assemble(b,"Settled",Vector3(x,0.,z),bank))
 	for i in 72:
 		b=B.new()
 		b.pipe(-X*.016,X*.017,.023,ICE.darkened(.053*(i%3)),7,.008)
@@ -170,7 +181,9 @@ func pose(t:float,_target:Vector3):
 	screw.rotation.z=t*7.17
 	bank.position.x=-d
 	for lump in snow:
-		lump.scale=Vector3.ONE*(.001+.999*smoothstep(-.29,.39,1.097+d-lump.position.x))
+		var depth:=smoothstep(-.109,.274,1.134+d-lump.position.x)
+		lump.visible=depth>0.
+		lump.scale=Vector3(.59+.41*depth,.001+.999*depth,.4+.6*depth)
 	bank.visible=get_meta("action",false)
 	for i in flakes.size():
 		var k:=fposmod(.393*i+t*1.43,1.)

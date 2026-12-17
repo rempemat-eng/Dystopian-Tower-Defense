@@ -7,13 +7,13 @@ permissions:
   contents: write
 jobs:
   render:
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[kit-180]') || contains(github.event.head_commit.message, '[kit-tiers]'))
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[kit-180]') || contains(github.event.head_commit.message, '[kit-tiers]') || contains(github.event.head_commit.message, '[kit-cover]'))
     runs-on: ubuntu-latest
     timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
-        design: ${{ fromJSON(contains(github.event.head_commit.message, '[kit-tiers]') && '["ball","ferry","bore"]' || '["ball","ferry","bore","shutter","lineboat","clearing","manifold","salvage","ballast","cornice","mainhead"]') }}
+        design: ${{ fromJSON(contains(github.event.head_commit.message, '[kit-tiers]') && '["ball","ferry","bore"]' || contains(github.event.head_commit.message, '[kit-cover]') && '["shutter","clearing"]' || '["ball","ferry","bore","shutter","lineboat","clearing","manifold","salvage","ballast","cornice","mainhead"]') }}
     env:
       DESIGN: ${{ matrix.design }}
     steps:

@@ -7,8 +7,12 @@ const PEER:="dray"
 const RULE:="The parked lorry screens one clinic door until a crew moves it."
 const STILL:=3.
 const STOP:="salt"
-const POST:="bell"
-const TARGET:=Vector3(-.21,0.,-2.62)
+const POST:="repeater"
+const TARGET:=Vector3(-1.49,0.,-2.38)
+const VOLLEY:=[2.67,2.92,3.17,3.42,3.67]
+var flight:MeshInstance3D
+var flash:MeshInstance3D
+var sparks:Array[MeshInstance3D]=[]
 const WINE:=Color("763b38")
 const DYE:=Color("605f63")
 const LINEN:=Color("c5aa78")
@@ -89,11 +93,58 @@ func _init(_branch:int=-1):
 	Enamel.dress(self,"dray","salt")
 	pose(0.,Vector3.ZERO)
 
-func pose(t:float,_target:Vector3):
+# The comparison plate and driving model never carry the study effects.
+# Kit supplies the current Ratchet muzzle in lorry space. Clip the tracer
+# at the first shutter rail facing the gun, with no line through the cases.
+func _volley(t:float,muzzle:Vector3):
+	if not flash:
+		var b:=B.new()
+		b.pipe(Vector3.ZERO,-Z,.017,Color("ffdca2"),8,.004)
+		flight=b.finish("Shot",true)
+		add_child(flight)
+		b=B.new()
+		b.pipe(Vector3.ZERO,-Z*.184,.056,Color("ffbd69"),9,.002)
+		flash=b.finish("Muzzle",true)
+		add_child(flash)
+		for i in 8:
+			b=B.new()
+			b.pipe(Vector3.ZERO,-Z*.095,.013,Color("ffb35f") if i%2 else Color("ffeab6"),6,.002)
+			var spark:=b.finish("Rivet",true)
+			sparks.append(spark)
+			add_child(spark)
+	var round_id:=-1
+	for i in VOLLEY.size():
+		var shot:float=VOLLEY[i]
+		tell(t,shot,"repeater")
+		tell(t,shot+.111,"plate")
+		if t>=shot:round_id=i
+	var u:float=t-VOLLEY[maxi(round_id,0)]
+	var impact:=Vector3(-.22+.052*sin(round_id*2.73),1.396+.079*sin(round_id*3.92),-.475)
+	var direction:=muzzle.direction_to(impact)
+	var axis:=Basis.looking_at(direction,Y)
+	flight.visible=u>=0. and u<.111
+	flash.visible=u>=0. and u<.085
+	if flash.visible:flash.transform=Transform3D(axis,muzzle)
+	if flight.visible:
+		var tip:=clampf(u/.111+.12,0.,1.)
+		var tail:=maxf(0.,tip-.39)
+		flight.position=muzzle.lerp(impact,tail)
+		flight.basis=axis.scaled_local(Vector3(1.,1.,(tip-tail)*muzzle.distance_to(impact)))
+	var age:=u-.111
+	for i in sparks.size():
+		var bit:=sparks[i]
+		bit.visible=age>=0. and age<.134
+		if not bit.visible:continue
+		var v:=Vector3(2.26*sin(i*4.13),1.65+i*.221,-.67-.152*i)
+		bit.position=impact+v*age-Y*age*age*8.
+		bit.basis=Basis.looking_at(v-Y*age*16.,Y).scaled_local(Vector3.ONE*(1.-age/.16))
+
+func pose(t:float,target:Vector3):
 	var raised:=smoothstep(1.13,1.92,t)*(1.-smoothstep(4.31,4.87,t))
 	var screen:=smoothstep(1.88,2.63,t)*(1.-smoothstep(3.92,4.37,t))
 	lift.position.y=.49+.489*raised
 	for k in 3:wings[k].position.x=(k-1)*.847*screen
+	if get_meta("action",false):_volley(t,target)
 	tell(t,1.12,"winch")
 	tell(t,2.62,"plate")
 	tell(t,3.97,"tow")
