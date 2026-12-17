@@ -21,8 +21,11 @@ func inspect(ui,g,limit:int):
 	var tag:="%s %d "%[g.map.id,g.mode]
 	check(g.limited() and "%d %s at risk"%[limit,stock] in ui.reserve_hint(),tag+"reserve hover")
 	check("%d "%limit+stock in ui.limit_note() and HUD.book.get_string_size(ui.limit_note(),HORIZONTAL_ALIGNMENT_LEFT,-1,18).x<=400,tag+"field guide limit")
+	check("Standpipe surges" in ui.reserve_hint() and "surges" in ui.limit_note(),tag+"only Standpipe surges share the raid limit")
 	for wave in range(1,11):
 		g.wave=wave
+		if g.map.id=="salt" and wave==3:
+			check("press T " in ui.lesson_tip(),tag+"western targeting key")
 		var forecast:=Books.preview(g)
 		for code in g.convoy:
 			var spec:Dictionary=g.convoy[code]
@@ -48,6 +51,16 @@ func inspect(ui,g,limit:int):
 	check(not ui.can_spill(),tag+"short by one scrap")
 	g.scrap+=1
 	check(ui.can_spill(),tag+"can buy a wash with one unit exposed")
+	if g.map.id=="deadwater":
+		g.enemies.append({"toll_line":1.,"warning":1.})
+		check("Press B now" in ui.spell_hint("spill"),tag+"direct ram counter ready")
+		g.scrap-=1
+		check("Press B now" not in ui.spell_hint("spill") and "Need 1 more scrap" in ui.spell_hint("spill"),tag+"ram counter unaffordable")
+		g.scrap+=1
+		g.spell_timers.spill=5.
+		check("Press B now" not in ui.spell_hint("spill") and "Ready in 5 s" in ui.spell_hint("spill"),tag+"ram counter recharging")
+		g.spell_timers.clear()
+		g.enemies.pop_back()
 	g._debit(1)
 	check("sealed" in ui.reserve_hint() and "sealed" in HUD.cab_receipt(g,cab),tag+"seal")
 	check(HUD.gate_debit(cab,g)=="0" and "sealed" in HUD.gate_terms(cab,g.water,g.reserve_id,g),tag+"sealed forecast")

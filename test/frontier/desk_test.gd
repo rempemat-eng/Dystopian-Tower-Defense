@@ -355,9 +355,12 @@ class Desk extends Node:
 		button(KEY_C)
 		var g: Game = port.g
 		check(g.challenge and not g.overtime and not g.charged, "Dry shift before dispatch")
+		await redraw()
+		check("Unavailable" in port.board.spell_hint("spill"),"Dry shift keeps the Spillway off while planning")
 		key(KEY_SPACE)
 		key(KEY_B)
 		check(not port.chosen and not g.use_spill(g.map.road[120]), "No spill in Dry shift")
+		check("Unavailable" in port.board.spell_hint("spill"),"Dry shift keeps the Spillway off during traffic")
 		finish()
 		check(g.wave == 2 and not g.charged, "Dry shift stays dry after clear")
 		restart()

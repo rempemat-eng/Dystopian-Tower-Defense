@@ -827,7 +827,7 @@ func lesson_tip()->String:
 		"salt":
 			if game.phase=="build":
 				match game.wave:
-					3:return "Select a crew and press Tab to change its target."
+					3:return "Select a crew and press T to change its target."
 					4:return "Sell a crew to move your defence to a different pad."
 	return ""
 
@@ -1185,11 +1185,11 @@ static func gate_terms(spec:Dictionary,remaining:int,kind:="water",live:Game=nul
 	return ("Takes all remaining " if amount>=remaining else "Each takes %d "%amount)+Reserve.unit(kind)
 
 func limit_note()->String:
-	return "Up to %d %s per wave for raids and abilities."%[game.wave_limit(),_unit()]
+	return "Up to %d %s per wave for raids and surges."%[game.wave_limit(),_unit()]
 
 func reserve_hint()->String:
 	if not game.exposure():return "Depot sealed until the next wave. Pickers can still steal wrecks."
-	return "%d %s at risk this wave. Raiders and paid abilities share the limit of %d."%[
+	return "%d %s at risk this wave. Raiders and Standpipe surges share the limit of %d."%[
 		game.take_at_gate(game.wave_limit()),_unit(),game.wave_limit()]
 
 func _planned_vehicle(spec:Dictionary,amount:int,x:int,width:int):
@@ -1321,9 +1321,10 @@ func top_bar():
 func _spell_button(index:int,x:int,w:int):
 	var id:String=Actions.IDS[index]
 	var issued:bool=index<game.spell_count
+	var dry:bool=id=="spill" and game.restriction=="dry_shift"
 	var active:bool=app.aimed_spell==id
 	var ready:bool=game.spell_ready(id)
-	var ink:=STAMP if active else (CHALK if issued else SUB)
+	var ink:=STAMP if active else (CHALK if issued and not dry else SUB)
 	var left:float=game.spell_cooldown(id)
 	var title:String=["SPILLWAY","CHARGE","ROADBLOCK"][index]
 	if id=="spill" and ready and game.charging_ram():title="STOP RAM"
@@ -1338,8 +1339,8 @@ func _spell_button(index:int,x:int,w:int):
 	elif ready:
 		draw_arc(center,11.5,0,TAU,32,AQUA,2.,true)
 	label(x+5,698,Actions.KEYS[index],14,CHALK if issued else SUB,22,heavy)
-	if not issued:
-		label(x+29,698,"Stop %d"%Actions.STOPS[index],13,SUB,w-31)
+	if not issued or dry:
+		label(x+29,698,"Off" if dry else "Stop %d"%Actions.STOPS[index],13,SUB,w-31)
 		return
 	var cost:int=game.spell_cost(id)
 	var color:=STAMP if active else (ORANGE if cost>game.scrap else (SUB if left>0 else GOLD))
@@ -1777,12 +1778,13 @@ func spell_hint(id:String)->String:
 	var i:=Actions.IDS.find(id)
 	var title:="%s  %s"%[Actions.KEYS[i],Actions.NAMES[i]]
 	if i>=game.spell_count:return "%s    /    Unlocks at stop %d"%[title,Actions.STOPS[i]]
+	if id=="spill" and game.restriction=="dry_shift":return title+"    /    Unavailable on a dry shift."
 	var use:=""
 	match id:
 		"spill":use="Slow traffic or cut a tow"
 		"charge":use="Blast ground traffic for %d damage"%game.spell_damage()
 		"blockade":use="Stop road traffic until the barrier breaks"
-	if id=="spill" and game.charging_ram():use="Press B now to stop the ram"
+	if id=="spill" and game.spell_ready(id) and game.charging_ram():use="Press B now to stop the ram"
 	var parts:=[title,use,_spell_timing(id)]
 	var levels:int=game.spell_levels.get(id,0)
 	if levels&1:parts.append("−12% cost")
@@ -1920,7 +1922,7 @@ func hint():
 	elif app.duration>0:
 		msg=app.notice
 		tint=GOLD
-	elif not Dry.active(game) and game.mode==2 and game.inspection() and can_spill() and app.selected<0:
+	elif not Dry.active(game) and game.mode==2 and game.inspection() and game.phase=="wave" and app.selected<0:
 		msg="Drought    /    Boss armour adds %d plates. Cover the final approach."%Game.DROUGHT_PLATES
 	elif game.phase=="build" and game.wave==1 and game.towers.size()<=1 and app.selected<0:
 		var order:="Drag a crew onto open ground."

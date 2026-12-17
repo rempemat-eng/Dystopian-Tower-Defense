@@ -16,6 +16,8 @@ class Reader extends Desk:
 	func contract():
 		var g:Game=port.g
 		var pages:Dictionary=port.entries()
+		if site=="dock":check(("Unavailable" in pages["Spillway"])==g.challenge,"Ferry flood instruction follows the contract")
+		if site=="mill":check(("wash" in pages["Covered dray"])!=g.challenge,"No wash prompt for a dray on Dry shift")
 		if port.relief:pages.merge(port.Relief.CARDS[site])
 		elif port.back:pages.merge(port.Duty.CARDS[site])
 		check(pages.size()<=14,"Guide rows clear the objective and controls")

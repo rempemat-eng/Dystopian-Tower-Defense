@@ -6,7 +6,7 @@ func make_game()->Game:return DistrictMap.make(difficulty)
 func entries()->Dictionary:
 	return {
 		"Drying blinds":"F opens the court or both returns. Leave 4.2 seconds before switching back.",
-		"Covered dray":"Takes 2. Open its row or wash the cab to reveal it until the next blind.",
+		"Covered dray":"Takes 2. Open its row to reveal it until the next blind." if challenge else "Takes 2. Open its row or wash the cab to reveal it until the next blind.",
 		"Patch balloon":"Takes 2. Flies above queues. Stop its Bowser repair within 1.92 s.",
 		"Felt press":"Keep the court open or break four layers of felt with quick hits.",
 		"Shift bell":"Calls a cab for one nearby crew. Pair with a Ratchet or Long sight.",

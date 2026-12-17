@@ -11,7 +11,7 @@ func entries()->Dictionary:
 		"Tare":"Brake only freight. Overweight locks the lift for 2 s after a checked load.",
 		"Duplicate":"Collect on a stopped sling or recovered tank. Goods received pays 10 per tank.",
 		"Workshop":"Press F or set a scale to Strongest during its 2 s stop to prevent 12 plates.",
-		"Spillway":"Flood either road with seawater, even on the ferry deck."}
+		"Spillway":"Unavailable on a dry shift." if challenge else "Flood either road with seawater, even on the ferry deck."}
 
 func action(game:Game)->void:
 	if game.rules.call_lift(game):sound("build")
