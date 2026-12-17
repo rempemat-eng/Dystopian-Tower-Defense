@@ -41,9 +41,6 @@ def prepare(site, plans):
     gate=Path("test/season/gate.gd")
     text=gate.read_text().replace('const STYLES:=[','const STYLES:=['+','.join(map(json.dumps,jobs))+',')
     gate.write_text(text)
-    meter=Path("test/frontier/line/pressure.gd")
-    text=meter.read_text().replace('if contact:\n\t\tquiet=0','if contact:\n\t\tif not current.has("first"):current.first=tick*.1\n\t\tquiet=0')
-    meter.write_text(text)
     return list(jobs)
 
 def summary(path):

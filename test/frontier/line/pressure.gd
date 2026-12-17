@@ -84,6 +84,9 @@ func sample(g):
 				contact=true
 				break
 	if contact:
+		# The driver samples before each 0.1 s step. The first sample
+		# therefore measures t=0, regardless of the playback speed.
+		if not current.has("first"):current.first=snappedf((tick-1)*.1,.1)
 		quiet=0
 	else:
 		quiet+=1

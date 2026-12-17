@@ -113,6 +113,14 @@ func shift(site:String,style:String,speed:int):
 	check(g.phase in ["won","lost"],"unfinished")
 	if style in ["good","a","b"]:check(g.phase=="won","lost",true)
 	elif style in ["spam","mortar"]:check(g.phase=="lost","single crew won",true)
+	if site in ["siphon","draw"]:
+		if style=="good":
+			var opener:Dictionary=meter.rows[0]
+			check(opener.get("first",INF)<=4.5,"first legal shot later than 4.5 seconds",true)
+			check(opener.idle*2<=rows[0][5],"no legal target for over half the opening",true)
+		elif style in ["a","b"]:
+			check(band*2>=g.waves.size(),"alternative pressure under half the route",true)
+			check(g.scrap<150,"alternative left a refit unspent",true)
 	if style=="good":
 		check(seconds>=1560. and seconds<=1800.,"duration",true)
 		check(band>=ceil(g.waves.size()*.60),"pressure",true)
