@@ -1,6 +1,6 @@
 extends SceneTree
 ## Run the signed 1.5 orders against the public line, without training, spells,
-## retries or purchases of water. Optional filters: -- deadwater,canal 0,1 good,weak
+## retries or purchases of water. Optional filters: -- deadwater,canal 0,1 good,weak 1,2
 const Previous=preload("res://test/frontier/line/references.gd")
 const Shifts=preload("res://src/regional/line/shifts.gd")
 const Books=preload("res://src/regional/books.gd")
@@ -40,7 +40,7 @@ static func pilot(g,index:int):
 		order.orders.use_spills=false
 	return order
 
-func shift(site:String,contract:int,style:String):
+func shift(site:String,contract:int,style:String,speed:int):
 	var index:=Book.IDS.find(site)
 	var good:=style=="good"
 	var g=issue(index,contract)
@@ -52,7 +52,7 @@ func shift(site:String,contract:int,style:String):
 	var opening:int=g.scrap
 	var initial:int=g.water
 	var rows:=[]
-	var ticks:=0
+	var frames:=0
 	check(g.waves.size()==Shifts.count(index,contract) and initial==20,tag+" book length and reserve")
 	while g.phase=="build" and rows.size()<g.waves.size():
 		var spent:=0
@@ -63,12 +63,16 @@ func shift(site:String,contract:int,style:String):
 			break
 		while g.phase=="wave" and spent<2000:
 			owner.act(g,good,spent)
-			g.step(.1)
+			# Play at a nominal 60 Hz. Issue the same order every six
+			# simulation ticks at either speed. Stop on the true clear frame.
+			for tick in range(0,6,speed):
+				g.step(speed/60.)
+				frames+=1
+				if g.phase!="wave":break
 			for ev in g.events:
 				if ev.kind=="leak":leaks[ev.type]=leaks.get(ev.type,0)+1
 			g.events.clear()
 			spent+=1
-		ticks+=spent
 		check(g.phase!="wave",tag+" stalled on "+str(g.wave))
 		var refits:=0
 		for post in g.towers:refits+=post.level-1
@@ -77,9 +81,9 @@ func shift(site:String,contract:int,style:String):
 	var l=g.ledger
 	check(g.phase in ["won","lost"] and g.scrap>=0 and g.scrap==opening+l.sales+l.waves+l.bounty+l.salvage+l.tags-l.spent-l.repairs,tag+" ledger")
 	check(g.repairs==0 and g.spell_casts.is_empty(),tag+" no repairs or spells")
-	var seconds:=ticks*.1
+	var seconds:=frames*speed/60.
 	var stars:int=g.run_summary().stars
-	print("REF ",JSON.stringify({"site":site,"mode":g.mode,"contract":contract,"player":style,"rows":rows,"phase":g.phase,
+	print("REF ",JSON.stringify({"speed":speed,"frames":frames,"play_seconds":frames/60.,"site":site,"mode":g.mode,"contract":contract,"player":style,"rows":rows,"phase":g.phase,
 		"salvage":l.salvage,"spent":l.spent,"stock":initial,"saved":g.pickups.saved,"stars":stars,"seconds":seconds}))
 	if good:
 		check(g.phase=="won" and l.salvage>0,tag+" hold the depot with earned scrap")
@@ -99,7 +103,11 @@ func _initialize():
 					quit(2)
 					return
 				if contract=="1" and style=="weak":continue
-				shift(site,int(contract),style)
+				for speed in ("1,2" if args.size()<4 else args[3]).split(","):
+					if speed not in ["1","2"]:
+						quit(2)
+						return
+					shift(site,int(contract),style,int(speed))
 	check(runs>0,"No orders selected")
 	print("Regional shifts: %d issued, %d failed"%[runs,errors])
 	quit(int(errors>0))

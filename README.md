@@ -2,7 +2,7 @@
 
 ### Mac test in three steps
 
-1. Download [**Dustline-1.5.1-macOS.zip**](https://github.com/rempemat-eng/Dystopian-Tower-Defense/releases/download/v1.5.1/Dustline-1.5.1-macOS.zip), double-click it in Finder and move **Dustline.app** to Applications.
+1. Download [**Dustline-1.6.0-macOS.zip**](https://github.com/rempemat-eng/Dystopian-Tower-Defense/releases/download/v1.6.0/Dustline-1.6.0-macOS.zip), double-click it in Finder and move **Dustline.app** to Applications.
 2. Right-click **Dustline.app**, choose **Open**, then **Open** again if offered. The app is signed locally, without an Apple developer certificate or notarization. If macOS blocks it and you trust this download, choose **Done**. Open **System Settings → Privacy & Security**, scroll to **Security** and choose **Open Anyway** for Dustline. Confirm when prompted.
 3. From the title, choose **Settings → Benchmark → Uncapped**. Keep Dustline in front at the same window size. At the end choose **Copy report**. Please include the Mac model and display scaling. For a comparison with the original run, choose **60 FPS** in the same row.
 
@@ -10,15 +10,17 @@ Each run samples 7.5 seconds of wave ten at Play on all eight stops, first on Lo
 
 **Show file** reveals `Dustline-benchmark-uncapped.txt` or `Dustline-benchmark.txt` in `~/Library/Application Support/Godot/app_userdata/Dustline/`. The tests leave campaign saves alone.
 
-[Three spells in play](review/pass/1.5.0/Spells.mp4) · [1.5.0 balance and Auger comparison](review/pass/1.5.0/Difficulty.md) · [Map proposals](review/next/Maps.md)
+[Campaign timings, stars and Victory](review/pass/1.6.0/) · [Mechanics for review](review/next/Mechanics.md) · [Spells and Auger in motion](review/pass/1.5.1/)
+
+[Earlier three-spell comparison](review/pass/1.5.0/Spells.mp4) · [1.5.0 balance and Auger comparison](review/pass/1.5.0/Difficulty.md) · [Map proposals](review/next/Maps.md)
 
 [1.4.9 full-height Mac captures](review/pass/1.4.9/) · [1.4.8 menus and Mac build](review/pass/1.4.8/) · [All 48 difficulty runs](review/pass/1.4.8/Difficulty.md) · [1.4.7 changes and measurements](review/pass/1.4.7/) · [New sound comparison](review/pass/1.4.7/Play.mp4) · [1.4.6 playtest](review/pass/Playtest.md) · [Busy wave with sound](review/pass/Play.mp4) · [1.4.5 field review](review/pass/) · [Eight native frames](review/pass/maps/) · [1.4.3 render measurements](review/pass/Render.md)
 
 [Earlier crew cycles and Play clips](review/anim/) · [All vehicles and crews](review/roster/) · [Campaign guide and review](review/progression/) · [Regional vehicles](review/inland/kit.md) · [Dispatch and depot sounds](review/inland/feel/)
 
-Defend the Union’s water main, diesel berth and northern boiler house against the Haul Board. A wreck can break up a queue, but leave it too long and a recovery truck can hook it. Hold at least one unit of the depot’s reserve through ten waves to open the next stop.
+Defend the Union’s water main, diesel berth and northern boiler house against the Haul Board. A wreck can break up a queue, but leave it too long and a recovery truck can hook it. Hold at least one unit of the depot’s reserve through the last wave to open the next stop.
 
-![Regional Line](review/progression/map/First.png)
+![Regional Line](review/pass/1.6.0/Route.png)
 
 [Readability and Mac test](review/refine/) · [Text guide](TEXT.md) · [Latest inspection](review/inspection/) · [Dispatch build and test results](review/feel/) · [Vehicle, crew and map comparisons](review/roll/) · [Grid archive](review/README.md) · [Four-stop release candidate](https://github.com/rempemat-eng/Dystopian-Tower-Defense/tree/v1.3-rc1) · [Expansion plan](EXPANSION.md) · [Overtime field report](review/return/README.md)
 
@@ -26,7 +28,7 @@ Defend the Union’s water main, diesel berth and northern boiler house against 
 
 Open `project.godot` in **Godot 4.7.2 Standard**, let the import finish and press **F5**. On macOS, extract the universal ZIP in Finder and open **Dustline.app**. This test build uses ad hoc signing and lacks Apple notarization. The Mac instructions above explain how to open a verified download.
 
-Choose **Begin at Deadwater** for a short playable introduction. Skip at any time. **Training** on the title screen lets you practise the opening or spend training stamps. **Campaign** opens the Regional Line. **Continue** reopens the last stop on the same difficulty. A saved classic shift stays accessible separately. **Quick Play** and **Classic Route** retain the original four-stop rules.
+Choose **Begin at Deadwater** for a short playable introduction. Skip at any time. **Training** on the title screen lets you practise the opening or spend training stamps. **Campaign** opens the Regional Line. **Continue** starts a new Campaign watch on the last stop. A saved classic shift stays accessible separately. **Quick play** opens the original four-stop route with its own records and workshop.
 
 ## Navigating menus
 
@@ -48,22 +50,21 @@ Choose **Training → Spells**. Each fitting costs one training stamp and can be
 
 ## The eight-stop campaign
 
-A wave exposes at most **4** units on Relief, **6** on Standard or **5** on Drought. Raids, the ram and Standpipe surges share that allowance. Spells spend scrap only. Repairs restore stock without reopening the tank. Each wave resets the allowance. At zero stock the watch is lost. These rules apply to the Regional Line.
+Each stop sets the pace. Look for the five hardness bars by its name. Your depot starts with **20 water, diesel or heating oil**. Each arrival takes the amount shown on its card, up to the wave allowance. The first two Campaign stops expose four units per wave. Later stops expose six. The ram and Standpipe share that allowance. At zero the watch ends.
 
-1. Choose a stop with **1–8** or click its plate. **D** changes the difficulty. **Enter** starts a watch. Before each wave, read what is coming and how much each arrival can take. Zero stock ends the watch immediately.
+1. Choose a stop with **1–8** or click its plate. **P** selects Campaign. **Enter** starts a watch. The first four stops last ten waves each. The remaining four last twelve. A clear earns one star. Keep 12 units for two or 18 for three. Each new Campaign star pays two training stamps.
 2. **R** opens the crew order. Start with Ratchet, Stovepipe and Tow hook. Limekiln Cut adds Road comb alongside the other quarry crews. Previously issued Road combs stay available. Return with five at the Pass, take five to the Cut and six everywhere else. Swap any issued crew into an earlier stop. **A** opens the field guide with filed crew and vehicle cards. **Esc** dismisses a new set of cards and files them together.
-3. Hold a stop once to try its **C** challenge. Each difficulty records its best result. Earn two training stamps per star, one extra on Standard or two on Drought, and one for keeping at least half the starting stock. A first challenge clear pays two more. Replays pay only the improvement. Earn two more stamps for 24 stars across all eight stops.
+3. Hold a stop to unlock **C · Challenge** and **I · Infinite** there. Beat the seven- or eight-wave Challenge for a fourth star and two bonus stamps. Start Infinite from the map, or select **Keep going** after a win to carry your crew, refits, scrap and stock into Infinite wave one. Your first clear of Infinite waves 5, 10 and 15 pays one stamp each per stop. Your best wave and earned stamps stay banked after a loss. Repeating the same milestone pays nothing.
 4. **T** on the map opens crew training. Each crew has two three-step paths, costing one, two and two stamps. Every paid step on the selected training path applies for the whole shift. You can switch paths freely. In-level refits still use scrap. Refund training here or confirm a complete Regional Line reset on the map.
 
 See the [dispatch schedule](review/progression/) and [21-crew update](review/branch/). Gun nest unlocks at Limekiln Cut and Blade crew at Ropewalk. All regular orders are tested without training. The Regional Line saves results, lessons, discoveries, orders and training between shifts in `user://main-06.cfg`. **Retry from this wave** (Y while paused in a wave or after a loss) restores the moment before dispatch. Adjust the build before trying again. Leaving a regional shift or closing the app ends the attempt and discards that wave backup. The first visit imports completed classic and earlier survey stops by name. The original classic save stays available.
 
-**Classic diesel berth** unlocks after a water victory at Low Tide Works. Select the Works on the route and use the switch under its sign. Raiders take diesel there. Standpipe surges use diesel to pump seawater. The Spillway costs scrap. Your original water record, workshop and ending are safe. This return has its own best result in each difficulty. Older saves resume on water.
+**Classic diesel berth** unlocks after a water victory at Low Tide Works. Select the Works on the route and use the switch under its sign. Raiders take diesel there. Standpipe surges use diesel to pump seawater. The Spillway costs scrap. Your original water record, workshop and ending are safe. This return keeps its own best result. Older saves resume on water.
 
-## Additional contracts
+## Standalone developer checks
 
-**Settings → Dry Road Trial** adds **The Dry Road** to the title screen. It starts off. Pick five crews and keep water in the Pass depot for ten waves. **H** or **L** opens the trial counter book. Leaving ends the trial. Continue, both saved rosters and campaign records stay with your original shift. [Pictures and controls](review/dry/) · [18 measured runs](review/dry/Balance.md)
 
-The last four stops also have standalone inspection runners. Use the title screen for the linked campaign and the commands below for the original standalone versions.
+The last four stops also have standalone inspection runners. These scripts still expose the old difficulty controls for regression testing. Use the title screen for the linked campaign and the commands below for the original standalone versions.
 
 | Shift | Press F to | Run after import from the project root |
 |---|---|---|
@@ -77,7 +78,7 @@ Use **F8** or the **Fade HUD** button in the trial pause menu to fade the bars f
 
 ## Classic Route
 
-Open **Classic Route** at the foot of the Regional Line map. Play any stop on **Relief**, **Standard** or **Drought**. Under **Crews**, fill five slots on the first two stops or six on the last two. You always start with one Ratchet at the gate. At the Pass, six local crews compete for five slots. Sign out Cloudburst to cover both flight paths even if you sell the gate post. To bring a later crew back to an earlier stop, clear both stops.
+Open **Quick play** from the title or Regional Line. Each stop sets the pace. Under **Crews**, fill five slots on the first two stops or six on the last two. You always start with one Ratchet at the gate. At the Pass, six local crews compete for five slots. Sign out Cloudburst to cover both flight paths even if you sell the gate post. To bring a later crew back to an earlier stop, clear both stops.
 
 | Stop | Crews introduced | Water goal | Local goal |
 |---|---|---:|---|
@@ -92,7 +93,7 @@ Win a regular run for one star, plus one per goal met. Stars unlock Workshop fit
 
 Clear a stop, return to its route plate and choose **Overtime**. Keep your crew through the original ten waves. The Board then sends five more dispatches at a time, with an inspection every fifth wave. Completing an extra inspection releases one more depot repair at 240 scrap. The single-use portable fitting still works just once.
 
-The Ledger records completed waves per stop and difficulty. Press **P** between waves to stand down or continue for a new record. Overtime and Challenge are separate contracts. Neither can add campaign stars.
+The Ledger retains old records and records new completed waves per stop. Press **P** between waves to stand down or continue for a new record. Overtime and Challenge are separate contracts. Neither can add campaign stars.
 
 ### Classic shift relief
 
@@ -146,4 +147,6 @@ Send the F3 capture with Mac model, chip, RAM, macOS, display scaling, preset, a
 
 Run `bash test/check.sh` with Godot on PATH or set `GODOT` to its executable. Add `INLAND=1` to include the four proving shifts and their grid checks. Add `FULL_MATRIX=1` for all 120 campaign replays and four challenges, and `FULL_SPEED=1` for 2× save comparisons. Use `FULL_OVERTIME=1` to play the first extended book on all four stops.
 
-See the [1.5.0 report](review/pass/1.5.0/), [earlier release report](REVIEW.md) for captures and measurements, [Mac build instructions](tools/README.md), [Godot notices](GODOT-NOTICES.txt) and [font licenses](art/fonts/).
+Run `godot --headless -s test/frontier/line/modes_runs.gd` to replay the current 48 timed orders across both speeds. The optional legacy matrices above cover the archived tuning books.
+
+See the [1.6.0 report](review/pass/1.6.0/), [1.5.0 report](review/pass/1.5.0/), [earlier release report](REVIEW.md) for captures and measurements, [Mac build instructions](tools/README.md), [Godot notices](GODOT-NOTICES.txt) and [font licenses](art/fonts/).
