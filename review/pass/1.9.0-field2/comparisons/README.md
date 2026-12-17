@@ -16,3 +16,5 @@
 **11 Wind registry.** Salt pans and a sampling jetty break up the central flat. The windsock, measuring cups and drifting salt over the northern lane show when the shortcut closes. The old fork still has a sharp paving seam. The low ridge masks part of the mortar lip from this angle. These images precede the final reduction in bright salt chips and the adjustment to the shed plates.
 
 **12 Chain ferry.** A grab crane works between the dredger and the spoil lighter. The articulated cart follows the Line boat out of the slip, with working winches, fenders and loading areas on the quay. The grab appears close to the foreground quay edge from this angle. The tow is short and easiest to follow in motion.
+
+The [final build](../frames/registry/Final.png) breaks the road-edge paint before the fork. This preserves the earlier paired captures as a record of the first change.

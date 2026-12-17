@@ -1,0 +1,19 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Gallery Issue  216 shots  612 burst poses  0 failures
+Gallery II  432 shots  1224 burst poses  0 failures
+Gallery III  648 shots  1836 burst poses  0 failures
+Gallery Q1  900 shots  2556 burst poses  0 failures
+Gallery Q2  1152 shots  3276 burst poses  0 failures
+Gallery Q3  1536 shots  4380 burst poses  0 failures
+Gallery E1  1716 shots  4848 burst poses  0 failures
+Gallery E2  1896 shots  5316 burst poses  0 failures
+Gallery E3  2076 shots  5784 burst poses  0 failures
+CHECK (-5.7, -10.66) nest 0 41 41 at [417, ["shot", 3, -10.4822063446045, -10.6838226318359]] last [623, ["shot", 4, -8.18574619293213, -8.82422161102295]]
+Reel 0 20 Hz flash poses 31 max step 8.16464858061435
+CHECK (-5.7, -10.66) nest 1 25 25 at [417, ["shot", 3, -10.4822063446045, -10.6838226318359]] last [625, ["shot", 2, -3.68175196647644, -8.23520660400391]]
+Reel 1 20 Hz flash poses 22 max step 8.16464858061435
+Wave 9 20 Hz flash poses 672 max step 8.16464858061435
+Wave 9 60 Hz flash poses 2046 max step 2.72154952687156
+Traced 2076 shots at 5784 flash poses
+Nest lines: 30812 checks, 0 failed
