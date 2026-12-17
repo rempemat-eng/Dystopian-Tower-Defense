@@ -1,0 +1,131 @@
+extends SceneTree
+## Independent entry point, including in the Godot export template.
+## Reuses the window and yard driver. Never opens a profile or the signed Line.
+const Gate=preload("res://test/season/gate.gd")
+func _initialize():
+	var desk:=Selector.new()
+	root.add_child.call_deferred(desk)
+
+class Selector extends Control:
+	const Title=preload("res://art/fonts/barlow-condensed.ttf")
+	const Map=preload("res://src/map.gd")
+	const NAMES:=["The long siphon","First draw","Wind registry","Chain ferry"]
+	const DUTY:=["Water    /    Ride the pressure wash","Medicine    /    Guard the two doors","Water    /    Catch the shortcut riders","Diesel    /    Split the defence"]
+	const GOLD:=Color("e4ac58")
+	const PAPER:=Color("d7d0b7")
+	const TEAL:=Color("85c4b5")
+	const INK:=Color("141e20")
+	var moving:=false
+	var selected:=0
+	var shift:=[]
+	var zone:=Transform2D.IDENTITY
+	var prefs:={}
+
+	func _ready():
+		set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		resized.connect(queue_redraw)
+		get_window().title="Dustline    /    Field stops"
+		var args:=OS.get_cmdline_user_args()
+		if args and args[0] in Gate.SITES:
+			selected=Gate.SITES.find(args[0])
+			begin.call_deferred()
+
+	func _row(i:int)->Rect2:return Rect2(178,196+86*i,924,72)
+	func _write(point:Vector2,text:String,span:int,tint:Color):
+		draw_string(Title,point,text,HORIZONTAL_ALIGNMENT_LEFT,-1,span,tint)
+
+	func _draw():
+		var scale_:=minf(size.x/1280.,size.y/720.)
+		draw_rect(Rect2(Vector2.ZERO,size),INK)
+		zone=Transform2D(0.,Vector2.ONE*scale_,0.,(size-Vector2(1280.,720.)*scale_)*.5)
+		draw_set_transform_matrix(zone)
+		_write(Vector2(178,104),"FIELD STOPS",52,PAPER)
+		_write(Vector2(178,144),"Survey shift    /    No campaign progress or profile changes",24,TEAL)
+		for i in 4:
+			var r:=_row(i)
+			draw_rect(r,GOLD if i==selected else Color("263538"))
+			var at:=r.position+Vector2(24,45)
+			_write(at,"%d    /    %02d"%[i+1,9+i],22,INK if i==selected else TEAL)
+			_write(at+Vector2(120,0),NAMES[i].to_upper(),28,INK if i==selected else PAPER)
+			_write(at+Vector2(460,0),DUTY[i],22,INK if i==selected else PAPER)
+		draw_line(Vector2(178,558),Vector2(1102,558),TEAL)
+		_write(Vector2(178,604),"1–4   Select and play              ↑ ↓   Choose              Enter   Start              Esc   Exit",21,PAPER)
+
+	func _input(e:InputEvent):
+		if not visible or moving:return
+		if e is InputEventMouse:
+			var p:Vector2=zone.affine_inverse()*e.position
+			for i in 4:
+				if _row(i).has_point(p):
+					selected=i
+					queue_redraw()
+					if e is InputEventMouseButton and e.pressed and e.button_index==MOUSE_BUTTON_LEFT:begin.call_deferred()
+					return
+		if e is InputEventKey and e.pressed and not e.echo:
+			get_viewport().set_input_as_handled()
+			match e.keycode:
+				KEY_ESCAPE:get_tree().quit()
+				KEY_ENTER,KEY_SPACE:begin.call_deferred()
+				KEY_UP:selected=(selected+3)%4
+				KEY_DOWN:selected=(selected+1)%4
+				_:
+					if e.keycode>=KEY_1 and e.keycode<=KEY_4:
+						selected=e.keycode-KEY_1
+						begin.call_deferred()
+			queue_redraw()
+
+	func begin():
+		if moving or not visible:return
+		moving=true
+		var scene=Gate._file(Gate.SITES[selected],"play")
+		if not scene:
+			push_error("Unavailable site "+Gate.SITES[selected])
+			moving=false
+			return
+		hide()
+		var line=get_tree()
+		var before:Array=line.root.get_children()
+		line.set_script(scene)
+		line.line_home=home
+		if prefs:
+			line.prefs.merge(prefs,true)
+			line.tilt=prefs.tilt
+			line.preset=prefs.graphics
+			line.fade_hud=prefs.fade_hud
+		line._boot()
+		line.muted=line.prefs.muted
+		line.audio.set_levels(line.prefs.music,line.prefs.effects)
+		line.audio.mute(line.muted)
+		for n:Node in line.root.get_children():
+			if n not in before:shift.append(n)
+		get_window().title="Dustline    /    "+NAMES[selected]
+		var args:=OS.get_cmdline_user_args()
+		if args.size()>=2 and args[0] in Gate.SITES:
+			var capture=load("res://test/season/bench.gd" if args[1]=="bench" else "res://test/season/camera.gd").new()
+			add_child(capture)
+			capture.run.call_deferred(args)
+		moving=false
+
+	func home():
+		if moving:return
+		moving=true
+		_unmount.call_deferred()
+
+	func _unmount():
+		var line=get_tree()
+		line.live=false
+		line.audio.mute(true)
+		line.audio._music.stop()
+		prefs=line.prefs.duplicate()
+		line.root.size_changed.disconnect(line._size)
+		line.line_issue=Callable()
+		line.line_home=Callable()
+		for node in shift:node.queue_free()
+		shift.clear()
+		await line.process_frame
+		line.set_script(null)
+		Map.pitch=Map.PITCH
+		get_window().title="Dustline    /    Field stops"
+		show()
+		moving=false
+		queue_redraw()

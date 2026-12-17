@@ -7,21 +7,29 @@
 +				else:play(e.type, e.get("branch", -1))
 --- a/src/combat.gd
 +++ b/src/combat.gd
-@@ -6,0 +7 @@
+@@ -6 +6,2 @@
+-const Fan=preload("res://src/rules/fan.gd")
++const Fan=preload("res://src/rules/fan.gd")
 +const Siege=preload("res://src/regional/line/siege/duty.gd")
-@@ -131 +132 @@
--	if type in ["blade","nest"]:
-+	if type in ["blade","nest"] or type in Siege.BASE:
-@@ -332,0 +334,3 @@
+@@ -133 +134 @@
+-	elif type in ["blade","nest"]:
++	elif type in ["blade","nest"] or type in Siege.BASE:
+@@ -345 +346,4 @@
+-	if t.type=="comb" or t.get("sold",false):return
++	if t.type=="comb" or t.get("sold",false):return
 +	if t.type in Siege.BASE:
 +		Siege.step(self,t)
 +		return
 --- a/src/dispatch_aim.gd
 +++ b/src/dispatch_aim.gd
-@@ -4,0 +5,2 @@
+@@ -4 +4,3 @@
+-const NOTES={
++const NOTES={
 +	"ball":"Swings at the front of a packed ground queue.",
 +	"ferry_hand":"Holds one landing until its road clears, then crosses.",
-@@ -90,0 +93,9 @@
+@@ -116 +118,10 @@
+-			return (1e6 if heavy else 0.)+(1e5 if line else 0.)+e.hp
++			return (1e6 if heavy else 0.)+(1e5 if line else 0.)+e.hp
 +		"ball":
 +			var trucks:=0
 +			for other in g.enemies:
@@ -33,45 +41,59 @@
 +		"ferry_hand":return float(preload("res://src/regional/line/siege/duty.gd").side(t,e)==t.side)
 --- a/src/fx.gd
 +++ b/src/fx.gd
-@@ -1424,0 +1425,2 @@
+@@ -1425 +1425,3 @@
+-func _shot(fx: Dictionary, p: Vector2, t: float) -> void:
++func _shot(fx: Dictionary, p: Vector2, t: float) -> void:
 +	# The crane chain and cradle are moving 3D effect origins.
 +	if fx.type in ["ball","ferry_hand"]:return
 --- a/src/game.gd
 +++ b/src/game.gd
-@@ -255 +255,4 @@
+@@ -258 +258,4 @@
 -		if at.distance_to(Vector2(post.x,post.z))<TOWER_SPACING-.000001:
 +		var spacing:=TOWER_SPACING
 +		if post.type=="ferry_hand":spacing+=.46
 +		if key=="ferry_hand":spacing+=.46
 +		if at.distance_to(Vector2(post.x,post.z))<spacing-.000001:
-@@ -257 +260,2 @@
+@@ -260 +263,2 @@
 -	if key=="blade" and not installed and comb_site(at,tower_stats(key,1).range).is_empty():return "Needs a low road in reach"
 +	if key=="ferry_hand" and not installed and not is_finite(Siege.alignment(map,at)):return "Needs room for both landings"
 +	if key in ["blade","ball"] and not installed and comb_site(at,tower_stats(key,1).range).is_empty():return "Needs a low road in reach"
-@@ -276,0 +281 @@
+@@ -279 +283,2 @@
+-	Crews.prepare(self,tower)
++	Crews.prepare(self,tower)
 +	if type in Siege.BASE:Siege.prepare(self,tower)
-@@ -407,0 +413 @@
+@@ -419 +424,2 @@
+-		Crews.prepare(self,tower)
++		Crews.prepare(self,tower)
 +		if tower.type in Siege.BASE:Siege.prepare(self,tower)
-@@ -1252 +1258 @@
+@@ -1269 +1275 @@
 -	if not coupling or (t.cooldown>TICK and t.type not in ["rack","sight","nest","blade"]):
 +	if not coupling or (t.cooldown>TICK and t.type not in ["rack","sight","nest","blade","ball","ferry_hand"]):
 --- a/src/regional/line/portable.gd
 +++ b/src/regional/line/portable.gd
-@@ -10,0 +11 @@
+@@ -10 +10,2 @@
+-const Boiler=preload("res://src/regional/thaw/returns.gd")
++const Boiler=preload("res://src/regional/thaw/returns.gd")
 +const Siege=preload("res://src/regional/line/siege/duty.gd")
 @@ -35 +36 @@
 -		if not key is String or seen.has(key) or (not g.TYPES.has(key) and key not in VISITORS and key not in Extra.BASE):return false
 +		if not key is String or seen.has(key) or (not g.TYPES.has(key) and key not in VISITORS and key not in Extra.BASE and key not in Siege.BASE):return false
-@@ -37,0 +39,6 @@
+@@ -37 +38,7 @@
+-	var crew=new()
++	var crew=new()
 +	# Commissioned jobs stay private to a loadout that requested them.
 +	for key in Siege.BASE:
 +		if key not in loadout:continue
 +		crew.specs[key]=Siege.BASE[key].duplicate()
 +		crew.specs[key].description=Siege.HELP[key]
 +		crew.paths[key]=Siege.REFITS[key].duplicate(true)
-@@ -116,0 +124 @@
+@@ -116 +123,2 @@
+-func stats(key:String,level:int,branch:int)->Dictionary:
++func stats(key:String,level:int,branch:int)->Dictionary:
 +	if key in Siege.BASE:return Siege.terms(key,level,branch)
-@@ -133,0 +142 @@
+@@ -133 +141,2 @@
+-func can_target(g,t:Dictionary,e:Dictionary)->bool:
++func can_target(g,t:Dictionary,e:Dictionary)->bool:
 +	if t.type in Siege.BASE:return Siege.can_target(g,t,e)
 --- a/src/regional/line/portrait_stock.gd
 +++ b/src/regional/line/portrait_stock.gd
@@ -83,22 +105,79 @@
 @@ -9 +9 @@
 -const HOME:={"nest":"line","blade":"line","gang":"canal","bell":"mill","scale":"dock","condenser":"thaw"}
 +const HOME:={"ball":"line","ferry_hand":"line","nest":"line","blade":"line","gang":"canal","bell":"mill","scale":"dock","condenser":"thaw"}
-@@ -28,0 +29,2 @@
-+	if job=="ball":return preload("res://src/regional/line/siege/ball.gd").new(branch if level>1 else -1)
-+	if job=="ferry_hand":return preload("res://src/regional/line/siege/ferry.gd").new(branch if level>1 else -1)
-@@ -48,0 +51,3 @@
+@@ -28 +28,11 @@
+-func _plant(job:String,level:int,branch:int)->Node3D:
++# Retain the issue fitting until each payment. A model from the same
++# carriage level can have a different purchase stage or a different fork.
++static func _grade(post:Dictionary)->int:
++	if post.type in ["ball","ferry_hand"]:
++		return 3*post.get("stage",[0,1,4,6][post.level])+post.branch
++	return post.level
++
++func _plant(job:String,level:int,branch:int,stage:=0)->Node3D:
++	if stage==0:stage=[0,1,4,6][level]
++	if job=="ball":return preload("res://src/regional/line/siege/ball.gd").new(branch if level>1 else -1,stage)
++	if job=="ferry_hand":return preload("res://src/regional/line/siege/ferry.gd").new(branch if level>1 else -1,stage)
+@@ -48 +58,4 @@
+-func post_yaw(ground,at:Vector2)->float:
++func post_yaw(ground,at:Vector2)->float:
 +	if preview_job=="ferry_hand":
 +		var yaw:=preload("res://src/regional/line/siege/duty.gd").alignment(ground,at)
 +		return yaw if is_finite(yaw) else 0.
-@@ -72 +77 @@
+@@ -59 +72 @@
+-		if not post or live[id].get_meta("grade")!=post.level:
++		if not post or live[id].get_meta("grade")!=_grade(post):
+@@ -65,2 +78,2 @@
+-			var frame:=_plant(post.type,post.level,post.branch)
+-			frame.set_meta("grade",post.level)
++			var frame:=_plant(post.type,post.level,post.branch,post.get("stage",0))
++			frame.set_meta("grade",_grade(post))
+@@ -72 +85 @@
 -		if post.type in ["blade","nest"]:
 +		if post.type in ["blade","nest","ball","ferry_hand"]:
 --- a/src/field_perks.gd
 +++ b/src/field_perks.gd
-@@ -4,0 +5,6 @@
+@@ -4 +4,7 @@
+-const COPY:={
++const COPY:={
 +	"ball":[
 +		["Hits harder with a shorter shove.","Shoves up to 3 cabs at once."],
 +		["Strips 2 plates from the lead cab.","Shoves 4 cabs. Followers take half damage."]],
 +	"ferry_hand":[
 +		["Crosses in under a second.","Hits harder but crosses slower."],
 +		["First hit after crossing deals double damage.","A second cab on that bank takes half damage."]],
+--- a/src/field_refits.gd
++++ b/src/field_refits.gd
+@@ -23 +23,3 @@
+-const FITTINGS := {
++const FITTINGS := {
++	"ball":["Lattice jib","Auxiliary winch","Hydraulic reserve","Hydraulic brake","Outboard stays"],
++	"ferry_hand":["Cable cradle","Shore drum","Shore magazine","Drum shelter","Ammunition hoist"],
+--- a/src/union_mark.gd
++++ b/src/union_mark.gd
+@@ -9 +9,2 @@
+-const DEPTS:={
++const DEPTS:={
++	"ball":2,"ferry_hand":1,
+@@ -14 +15,2 @@
+-const CUT:={
++const CUT:={
++	"ball":[3,4,8,16,56,56,16],"ferry_hand":[127,65,8,20,34,62,28],
+--- a/src/hud.gd
++++ b/src/hud.gd
+@@ -2621 +2621,3 @@
+-func leave_confirm(drops_attempt:bool,target:String):
++func route_name()->String:return "CAMPAIGN"
++
++func leave_confirm(drops_attempt:bool,target:String):
+@@ -2631 +2633 @@
+-	var destination:="MAIN MENU" if target=="menu" else "CREW SELECTION" if Dry.active(game) else "CAMPAIGN"
++	var destination:="MAIN MENU" if target=="menu" else "CREW SELECTION" if Dry.active(game) else route_name()
+--- a/src/regional/yard.gd
++++ b/src/regional/yard.gd
+@@ -1045 +1045 @@
+-	if line_home.is_valid():board.button("route",624,432,336,"LEAVE FOR CAMPAIGN")
++	if line_home.is_valid():board.button("route",624,432,336,"LEAVE FOR "+board.route_name())
+@@ -1061 +1061 @@
+-		detail=contract_title() if g.challenge else "Infinite    /    %d waves held"%g.infinite_held() if g.overtime else "Campaign    /    %d of 3 stars"%result.stars
++		detail=contract_title() if g.challenge else "Infinite    /    %d waves held"%g.infinite_held() if g.overtime else "%s    /    %d of 3 stars"%[contract_title(),result.stars]

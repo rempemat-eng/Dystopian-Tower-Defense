@@ -1,0 +1,87 @@
+name: Package detached High Gate
+on:
+  workflow_dispatch:
+    inputs:
+      draft_tag:
+        description: Optional. Enter v1.9.0-preview to attach a verified Mac ZIP to that existing draft from main.
+        type: string
+        default: ''
+        required: false
+permissions:
+  contents: read
+jobs:
+  mac:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      digest: ${{ steps.bundle.outputs.digest }}
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        sparse-checkout: |
+          src
+          art
+          test
+          tools
+    - name: Fetch the matching editor and universal template
+      run: |
+        set -euo pipefail
+        zip=Godot_v4.7.2-stable_linux.x86_64.zip
+        curl -fsSL --retry 3 -o "$zip" "https://github.com/godotengine/godot/releases/download/4.7.2-stable/$zip"
+        echo "cadd3204e728a35d3f13adb7fd0d7902636b79f6b95c40c265eb73b6c35329e4  $zip" | sha256sum -c
+        unzip -q "$zip"
+        mv "${zip%.zip}" "$RUNNER_TEMP/godot"
+        cd "$RUNNER_TEMP"
+        file=Godot_v4.7.2-stable_export_templates.tpz
+        curl -fsSL --retry 3 -o "$file" "https://github.com/godotengine/godot/releases/download/4.7.2-stable/$file"
+        echo "f298490b8d44d934be425a5a65a51bf15f422428b229a06a6e11d9ffea248011  $file" | sha256sum -c
+        dir="$HOME/.local/share/godot/export_templates/4.7.2.stable"
+        mkdir -p "$dir"
+        unzip -qj "$file" templates/macos.zip -d "$dir"
+        echo "88df5e2e6fee99088699be66e6d42e4da4fb0c5619d054297d755a49558a4792  $dir/macos.zip" | sha256sum -c
+    - name: Verify both architectures, signatures, resources and the 12 launch paths
+      id: bundle
+      run: |
+        set -euo pipefail
+        zip="$RUNNER_TEMP/Dustline-High-Gate-${GITHUB_SHA:0:12}-macOS.zip"
+        GODOT="$RUNNER_TEMP/godot" python3 -B test/highgate/package.py . "$zip"
+        echo "digest=$(sha256sum "$zip" | cut -d ' ' -f1)" >> "$GITHUB_OUTPUT"
+    - name: Store the Mac download
+      id: hold
+      uses: actions/upload-artifact@v4
+      with:
+        name: Dustline-High-Gate
+        path: ${{ runner.temp }}/Dustline-High-Gate-*-macOS.zip
+        if-no-files-found: error
+        compression-level: 0
+        retention-days: 30
+    - name: Link the build and its hash
+      env:
+        URL: ${{ steps.hold.outputs.artifact-url }}
+        SHA256: ${{ steps.bundle.outputs.digest }}
+      run: |
+        echo "[Download the Mac study]($URL)" >> "$GITHUB_STEP_SUMMARY"
+        echo "Extract the artifact, then the Mac ZIP inside. Inner ZIP SHA-256 is $SHA256." >> "$GITHUB_STEP_SUMMARY"
+  private-draft:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.draft_tag != ''
+    needs: mac
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: write
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        sparse-checkout: test/highgate
+    - uses: actions/download-artifact@v4
+      with:
+        name: Dustline-High-Gate
+        path: ${{ runner.temp }}/study
+    - name: Check the exact existing draft, attach once and verify the download
+      env:
+        GH_TOKEN: ${{ github.token }}
+        REQUESTED_TAG: ${{ inputs.draft_tag }}
+        EXPECTED_SHA256: ${{ needs.mac.outputs.digest }}
+      run: python3 -B test/highgate/draft.py "$RUNNER_TEMP/study"

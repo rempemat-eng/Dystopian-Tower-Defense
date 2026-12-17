@@ -1,0 +1,136 @@
+extends "res://test/frontier/line/spam.gd"
+## First-visit, first-attempt controls. Each order is monotonous on purpose.
+## Run prepare.py against a commissioned test tree before using this file.
+const Gate=preload("solo_gate.gd")
+
+class Pilot extends Gate:
+	var hire:Callable
+	func buy(g,_full:=true):
+		hire.call(g,refits)
+
+static func roster(site:String)->Array:
+	var keys:=Gate.Book.ISSUE.keys()
+	if site in ["draw","registry","ferry"]:keys.append("ball")
+	if site=="ferry":keys.append("ferry_hand")
+	return keys
+
+func _ground(g,p:Vector2)->Vector2:
+	# The campaign survey already tests concentric rings, other saved
+	# footings and the verge. Near a melee anchor, allow room for the
+	# approach stroke. A vehicle touching just the tip of a 2.56 m arc
+	# would leave it before a 0.67 s swing could land.
+	if job in ["blade","ball"] and not g.legal_site(p,job):
+		var reach:float=g.tower_spec(job).range*.84
+		for k in range(1,13):
+			for i in 24:
+				var q:=p+Vector2.from_angle(i*TAU/24.)*.25*k
+				if g.legal_site(q,job) and not g.comb_site(q,reach).is_empty():return q
+	return super(g,p)
+
+func solo(site:String):
+	cursor=0
+	ids.clear()
+	placed.clear()
+	error=""
+	unavailable=false
+	var g=Gate.issue(site,job)
+	if not g or g.towers.size()!=1 or g.towers[0].type!="repeater" or g.towers[0].stage!=1:
+		error="No issued Ratchet"
+		return
+	var legal:=roster(site)
+	if job not in g.loadout or g.loadout.size()!=6 or not g.loadout.all(func(k):return k in legal):
+		error="Invalid first-visit crew list"
+		return
+	if g.line_contract!=0 or g.overtime or g._training_tips or g._practices or g.spell_levels:
+		error="Unexpected challenge, Infinite, training or spell fittings"
+		return
+	opening=g.scrap
+	refund=g.towers[0].refund
+	var starter:Vector2=g._point(g.towers.front())
+	row={"site":site,"player":"solo","kit":g.loadout.duplicate(),"reserve":[],
+		"moves":[],"posts":[],"sites":[],"side":[],"ticks":0}
+	if job=="repeater":
+		ids[0]=g.towers.front().id
+		placed[0]=[1,0]
+	elif not g.sell(g.towers.front().id):
+		error="Starter sale refused"
+		return
+	# The existing all-Ratchet order starts at 0, follows GOOD's sites and
+	# then offers every other saved footing. Keep the actual hired IDs after
+	# fallback. A moved post must still get both of its paid refit goals.
+	var seen:={}
+	for move in Gate.order(g,"spam"):
+		var ix:int=move[0]
+		if seen.has(ix):continue
+		seen[ix]=true
+		var k:int=row.sites.size()
+		row.sites.append(starter if ix==0 else g.map.sites[ix])
+		row.side.append(int(tactic=="E"))
+		row.posts.append(job)
+		if k>0 or job!="repeater":row.moves.append([k,true])
+		row.moves.append_array([[k,false],[k,false]])
+	if not row.sites or row.sites.front()!=starter:
+		error="No starter footing"
+		return
+	var pilot:=Pilot.new()
+	pilot.hire=_hire
+	while g.phase=="build" and row.reserve.size()<g.waves.size():
+		var before:int=g.water
+		wave_tick=0
+		pilot.prepare(g,false)
+		if error:return
+		if not g.towers or not g.start_wave():
+			error="Launch refused"
+			return
+		while g.phase=="wave" and wave_tick<2400:
+			pilot.act(g,wave_tick)
+			if error:return
+			g.step(.1)
+			g.events.clear()
+			wave_tick+=1
+		if g.phase=="wave" or before-g.water>g.wave_limit():
+			error="Wave stalled or loss cap broken"
+			return
+		row.ticks+=wave_tick
+		row.reserve.append(g.water)
+		if cut and row.reserve.size()>=cut:break
+	var l=g.ledger
+	if g.spell_casts or g.repairs or l.repairs or g.scrap<0 or g.scrap!=opening+l.sales+l.waves+l.bounty+l.tags+l.salvage-l.spent:
+		error="Unbalanced ledger, repairs or spells"
+		return
+	row.moved=0
+	for k in ids:
+		if not row.sites[k].is_equal_approx(g._point(g.tower_at(ids[k]))):row.moved+=1
+	_record(g)
+
+func _initialize():
+	var args:=OS.get_cmdline_user_args()
+	if args.is_empty() or args[0] not in Gate.SITES:
+		printerr("Expected site [list | Q/E [job or comma list [wave limit]]]")
+		quit(2)
+		return
+	var site:=args[0]
+	var jobs:=roster(site)
+	if args.size()==1 or args[1]=="list":
+		print("JOBS "," ".join(jobs))
+		quit(0)
+		return
+	if args[1] not in ["Q","E"] or (args.size()>3 and (not args[3].is_valid_int() or int(args[3])<=0)):
+		quit(2)
+		return
+	tactic=args[1]
+	if args.size()>3:cut=int(args[3])
+	for key:String in (Array(args[2].split(",")) if args.size()>2 and args[2]!="all" else jobs):
+		if key not in jobs:
+			push_error("Not a first-visit job at "+site+": "+key)
+			quit(2)
+			return
+		job=key
+		solo(site)
+		if error or (not cut and row.phase not in ["lost","won"]):
+			push_error("%s %s %s %s"%[site,key,tactic,error])
+			quit(1)
+			return
+		print("SUM %s %s %s %s W%d %d left %d posts %d spent %d unspent %d moved"%[site,key,tactic,row.phase,row.wave,row.water,row.installed.size(),row.spent,row.scrap,row.moved])
+		print("REF ",JSON.stringify(row))
+	quit(0)

@@ -58,5 +58,5 @@ func _cut(g,t:Dictionary,e:Dictionary):
 func tool_status(g)->String:
 	for e in g.enemies:
 		if e.type=="chain" and e.carts:
-			return "Cart on %s slip   /   cut with Line gang"%["inner" if e.grade else "outer"]
+			return "Line boat on %s slip   /   guard the bend"%["inner" if e.grade else "outer"]
 	return "Two slips    /    One diesel berth"

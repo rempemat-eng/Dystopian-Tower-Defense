@@ -3,6 +3,7 @@ extends SceneTree
 ## profile, paid skills, crew rosters or unlocks on the eight signed roads.
 const Gate=preload("res://test/season/gate.gd")
 const Book=preload("res://src/regional/line/book.gd")
+const Plate=preload("res://src/stage_plate.gd")
 const Snapshot=preload("res://src/wave_start.gd")
 var failures:=0
 var count:=0
@@ -99,8 +100,63 @@ func post(site:String):
 	expect([g.water,g.scrap,g.towers,g.ledger]==before,site+" retry changes initial purchases")
 	for style in Gate.STYLES:orders(site,style)
 
+# Both signed-off hardware studies and the survey use the same refit ledger.
+# Read each receipt off a real purchase so a stale stage, rig or special
+# (shove distance or crossing time) is visible here, not just in a table.
+func test_fittings(site:String):
+	var id:="ball" if site=="draw" else "ferry"
+	var job:="ball" if site=="draw" else "ferry_hand"
+	var study=preload("res://test/concepts/tier_sheet.gd").new()
+	var observed:={}
+	expect(Plate.Mark.DEPTS.get(job)==(2 if job=="ball" else 1) and not Plate.Mark.bars(job).is_empty(),job+" department stencil")
+	for fork in [0,1]:
+		var g=Gate.issue(site)
+		var site_id:=-1
+		for line in Gate.order(g,"good"):
+			if line[1] is String and line[1]==job:
+				site_id=line[0]
+				break
+		g.scrap=100000
+		if site_id<0 or not g.build(g.map.sites[site_id],job):
+			expect(false,site+" no study post in the working order")
+			return
+		var t:Dictionary=g.towers.back()
+		var host:=Node3D.new()
+		var works=preload("res://src/regional/line/posts.gd").new()
+		for step in range(1,7):
+			var branch:int=fork if step>3 else -1
+			var index:=step-1+(3 if branch==1 else 0)
+			var marks:String=job+" "+g.stage_label(step,branch)
+			if step>1 and not g.upgrade(t.id,branch):
+				expect(false,marks+" could not refit")
+				break
+			var bill:Dictionary=study.Refits.panel(study,id,step,branch)
+			for term in ["paid","stage_cost","upgrade_cost","refund","damage","range","rate","level","stage","branch"]:
+				expect(t[term]==bill[term],marks+" different "+term)
+			var actual:float=t.force if job=="ball" else t.cross
+			expect(is_equal_approx(actual,float(study.DETAIL[id][index].get_slice(" ",0))),marks+" different stroke")
+			expect(study.Refits.part(g,job,step,branch)==study.TERMS[id][index].get_slice("/",0).strip_edges(),marks+" different fitting name")
+			works.sync(host,g,0.,2)
+			var frame:Node3D=works.live[t.id]
+			var face:=frame.get_meta(&"shield_face") as Node3D
+			expect(face!=null and face.is_in_group(Plate.SILL) and face.get_meta(Plate.SILL)==t.id,marks+" missing tab socket")
+			expect(face!=null and (frame.basis*face.basis).is_equal_approx(Basis.IDENTITY),marks+" rotating shield")
+			var code:String=["I","II","III","L1","L2","L3","R1","R2","R3"][index]
+			expect(Plate.displayed(g,t) and Plate.Refits.tag(t.stage,t.branch)==code,marks+" wrong tag")
+			var mesh_list:=[]
+			for part in works.live[t.id].find_children("*","MeshInstance3D",true,false):
+				if part.mesh:mesh_list.append(hash(part.mesh.get_faces()))
+			var fingerprint:=hash(mesh_list)
+			expect(not mesh_list.is_empty() and observed.get(fingerprint,marks)==marks,marks+" old fittings")
+			observed[fingerprint]=marks
+		works.reset(g)
+		host.free()
+	expect(observed.size()==9,job+" nine visible configurations")
+
 func _initialize():
 	var args:=OS.get_cmdline_user_args()
-	for site in (args[0].split(",") if not args.is_empty() else Gate.SITES):post(site)
+	for site in (args[0].split(",") if not args.is_empty() else Gate.SITES):
+		post(site)
+		if site in ["draw","ferry"]:test_fittings(site)
 	print("Season gate: %d checks, %d failed"%[count,failures])
 	quit(int(failures>0))

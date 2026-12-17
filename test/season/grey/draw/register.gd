@@ -46,14 +46,14 @@ class Clinic extends Game:
 		return super._drive(e)
 	func _valid_side(t:Dictionary,e:Dictionary)->bool:
 		return super._valid_side(t,e) and rules.can_target(self,t,e)
-	func _hit(t:Dictionary,e:Dictionary,power:int,show:=true,source:={},extra:="",radius:=-1.)->void:
+	func _hit(t:Dictionary,e:Dictionary,power:int,show:=true,source:={},extra:="",radius:=-1.,fired:={})->void:
 		if e.get("nets",0)>0 and power>0 and e.hp>0:
 			if show:_trace(t,e,source,extra,t.radius if radius<0. else radius)
 			e.nets-=1
 			e["net_%d"%e.nets]=e.age
 			events.append({"kind":"plate","height":e.height,"x":e.x,"z":e.z})
 			return
-		super._hit(t,e,power,show,source,extra,radius)
+		super._hit(t,e,power,show,source,extra,radius,fired)
 
 static func make(difficulty:=1)->Game:
 	var g:=Clinic.new(0,difficulty,0,definition())

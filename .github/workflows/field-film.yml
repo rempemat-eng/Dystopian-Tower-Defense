@@ -1,0 +1,104 @@
+name: Detached field review
+on:
+  workflow_dispatch:
+    inputs:
+      stop:
+        description: Preview one detached stop or all four
+        type: choice
+        options: [all, siphon, draw, registry, ferry]
+        default: siphon
+      probe:
+        type: boolean
+        description: Validate four seconds and stills without retaining media
+        default: true
+      draft_tag:
+        description: Optional, enter v1.9.0-preview only to attach to that existing private draft from main
+        type: string
+        required: false
+        default: ''
+permissions:
+  contents: read
+jobs:
+  film:
+    runs-on: macos-15
+    timeout-minutes: 36
+    strategy:
+      fail-fast: false
+      matrix:
+        site: ${{ fromJSON(inputs.stop == 'all' && '["siphon","draw","registry","ferry"]' || format('["{0}"]', inputs.stop)) }}
+    env:
+      STOP: ${{ matrix.site }}
+      PROBE: ${{ inputs.probe }}
+      VERSION: m3-preview
+    steps:
+    - name: Reject any other destination before capture
+      env:
+        REQUESTED_TAG: ${{ inputs.draft_tag }}
+      run: |
+        [[ -z "$REQUESTED_TAG" || ( "$REQUESTED_TAG" == "v1.9.0-preview" && "$GITHUB_REF" == refs/heads/main ) ]]
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        sparse-checkout: |
+          src
+          art
+          test
+          tools
+    - name: Mount the field tests in a new temporary project
+      run: |
+        set -euo pipefail
+        python3 tools/film/field.py "$RUNNER_TEMP/field-root"
+        cd "$RUNNER_TEMP/field-root"
+        zip=Godot_v4.7.2-stable_macos.universal.zip
+        curl -fsSL --retry 3 -o "$RUNNER_TEMP/$zip" "https://github.com/godotengine/godot/releases/download/4.7.2-stable/$zip"
+        echo "c58a24e31d720be9d62f60cb5627c4e695fb72f21b0cfe1bc9ccaa9a3b3ba63e  $RUNNER_TEMP/$zip" | shasum -a 256 -c
+        ditto -x -k "$RUNNER_TEMP/$zip" "$RUNNER_TEMP"
+        engine="$RUNNER_TEMP/Godot.app/Contents/MacOS/Godot"
+        echo "GODOT=$engine" >> "$GITHUB_ENV"
+        "$engine" --headless --import > "$RUNNER_TEMP/import.log"
+        "$engine" --headless -s test/season/gate_test.gd
+        if ! command -v ffprobe >/dev/null; then
+          npm install --ignore-scripts --no-fund --no-audit --prefix "$RUNNER_TEMP/film" @ffmpeg-installer/darwin-arm64 @ffprobe-installer/darwin-arm64
+          for tool in ffmpeg ffprobe; do
+            bin="$RUNNER_TEMP/film/node_modules/@$tool-installer/darwin-arm64"
+            chmod +x "$bin/$tool"
+            echo "$bin" >> "$GITHUB_PATH"
+          done
+        fi
+    - name: Use the campaign native display, movie writer, live mixer and media checks
+      run: |
+        set -euo pipefail
+        cd "$RUNNER_TEMP/field-root"
+        GITHUB_WORKSPACE="$PWD" bash tools/film/mac.sh
+        python3 tools/film/field_output.py "$STOP" /tmp/films "$RUNNER_TEMP/preview"
+    - name: Hold preview files for review only
+      if: inputs.probe == false
+      uses: actions/upload-artifact@v4
+      with:
+        path: ${{ runner.temp }}/preview/
+        name: M3-${{ matrix.site }}-preview
+        compression-level: 0
+        retention-days: 5
+        if-no-files-found: error
+  private-draft:
+    needs: film
+    if: github.ref == 'refs/heads/main' && inputs.probe == false && inputs.draft_tag == 'v1.9.0-preview'
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        sparse-checkout: tools/film
+    - uses: actions/download-artifact@v4
+      with:
+        pattern: M3-*-preview
+        path: ${{ runner.temp }}/previews
+    - name: Recheck the existing draft before attaching verified previews
+      env:
+        GH_TOKEN: ${{ github.token }}
+        REQUESTED_TAG: ${{ inputs.draft_tag }}
+        STOP: ${{ inputs.stop }}
+      run: python3 tools/film/field_draft.py "$RUNNER_TEMP/previews"

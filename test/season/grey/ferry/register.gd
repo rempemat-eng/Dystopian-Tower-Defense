@@ -37,7 +37,7 @@ static func definition()->Dictionary:
 	roster.erase("X")
 	roster.v=Rigs.NEW.capstan.duplicate()
 	roster.l={"type":"chain","machine":"lineboat","name":"Line boat","hp":153,"speed":2.82,
-		"length":3.81,"carts":1,"reward":4,"damage":4,"hint":"Cut off the cart with Line gang to save two diesel."}
+		"length":3.81,"carts":1,"reward":4,"damage":4,"hint":"Stop the Line boat and its cart before they take 4 diesel."}
 	roster.w={"type":"boss","machine":"ballast","name":"Ballast king","hp":604,"speed":2.05,
 		"length":3.22,"reward":13,"damage":2,"hint":"Each landing gets a cart. Guard both delivery roads."}
 	roster.d={"type":"ferry_cart","name":"Ballast cart","hp":179,"speed":2.64,"length":1.39,
