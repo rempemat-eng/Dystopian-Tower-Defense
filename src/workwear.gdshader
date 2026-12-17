@@ -1,5 +1,7 @@
 shader_type spatial;
 render_mode cull_disabled;
+#include "res://src/union_weather.gdshaderinc"
+uniform bool stencil = false;
 uniform sampler2D tooth : repeat_enable,filter_linear_mipmap_anisotropic;
 varying vec2 grain_uv;
 varying float facing;
@@ -21,8 +23,16 @@ void fragment(){
 	if(OUTPUT_IS_SRGB){enamel=1.055*pow(enamel,vec3(.4166667))-.055;}
 	float paper=smoothstep(.53,.82,dot(enamel,vec3(.29,.6,.11)));
 	vec3 paint=mix(enamel,vec3(.61,.41,.26),.43*chip*(1.-paper));
-	ALBEDO=paint*clamp(.82+.39*grain.r+.18*(streak-.5)+.06*facing,.68,1.18);
-	EMISSION=vec3(.044,.041,.031)*pow(1.-abs(dot(NORMAL,VIEW)),3.);
+	if (stencil) {
+		ALBEDO=paint*clamp(.82+.39*grain.r+.18*(streak-.5)+.06*facing,.68,1.18);
+	} else {
+		// The world resolve lifts midtones. Leave more of the original
+		// linear pigment under the light than on the high-contrast sign.
+		if (OUTPUT_IS_SRGB) paint=mix(paint,COLOR.rgb,.38);
+		paint=union_wear(paint,grain,streak,facing,dot(NORMAL,VIEW),0.);
+		ALBEDO=paint*clamp(.76+.42*grain.r+.22*(streak-.5)+.023*facing,.61,1.13);
+	}
+	EMISSION=vec3(.044,.041,.031)*(stencil ? 1. : .48)*pow(1.-abs(dot(NORMAL,VIEW)),3.);
 	ROUGHNESS=.89-.18*chip;
 	SPECULAR=.19;
 }

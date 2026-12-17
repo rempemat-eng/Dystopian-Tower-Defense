@@ -33,6 +33,7 @@ var crank:=0.
 var charge:Node3D
 static var patterns:={}
 static var cloth_finish:ShaderMaterial
+static var stencil_finish:ShaderMaterial
 var coat:Node3D
 var sleeve:Node3D
 var wrists:Array=[]
@@ -58,7 +59,12 @@ static func piece(host:Node3D,b,key:String)->MeshInstance3D:
 			cloth_finish=ShaderMaterial.new()
 			cloth_finish.shader=preload("res://src/workwear.gdshader")
 			cloth_finish.set_shader_parameter("tooth",preload("res://art/surface.png"))
-		if key!="Flash":shape.material_override=cloth_finish
+		if key.begins_with("Shield_") or key.begins_with("Witness_"):
+			if not stencil_finish:
+				stencil_finish=cloth_finish.duplicate()
+				stencil_finish.set_shader_parameter("stencil",true)
+			shape.material_override=stencil_finish
+		elif key!="Flash":shape.material_override=cloth_finish
 		patterns[key]=[shape.mesh,shape.material_override]
 	shape.set_meta("component",key)
 	host.add_child(shape)

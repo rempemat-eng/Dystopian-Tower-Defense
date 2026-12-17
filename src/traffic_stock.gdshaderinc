@@ -2,6 +2,7 @@ render_mode cull_disabled, specular_schlick_ggx;
 
 // Retain detail along the short axis of oblique roofs, banks and pipework.
 // Keep the full mip chain and neutral bias on moving paint to avoid shimmer.
+#include "res://src/union_weather.gdshaderinc"
 uniform vec3 trade_paint;
 uniform bool banded = false;
 uniform bool topcoat = false;
@@ -257,7 +258,7 @@ void fragment() {
 				// Worn red and amber paint chalks on the crown. Blue and
 				// green enamel pick up more sky on their exposed curves.
 				float cool = smoothstep(.025,.105,min(paint.g,paint.b)-paint.r);
-				paint *= mix(vec3(.90,.87,.78),vec3(.80,1.42,1.55),cool);
+				paint *= mix(vec3(.90,.87,.78),vec3(.86,1.18,1.23),cool);
 				value *= 1.+(.19-.24*roof)*(1.-cool);
 			}
 		} else if (stock_id==4) {
@@ -292,8 +293,9 @@ void fragment() {
 	}else if(crew){
 		// Lift only legible middle values. Keep joints and glass dark.
 		float enamel=smoothstep(.018,.154,lightness)*(1.-smoothstep(.54,.91,lightness));
-		paint=mix(paint,paint*1.17+vec3(.066,.067,.061),enamel*.84);
-		EMISSION+=vec3(.062,.054,.044)*pow(1.-abs(dot(NORMAL,VIEW)),3.);
+		paint=mix(paint,paint*1.14+vec3(.059,.060,.055),enamel*.76);
+		paint=union_wear(paint,patina+.5,wear.r+.5,local_n.y,dot(NORMAL,VIEW),1.-COLOR.a);
+		EMISSION+=vec3(.038,.032,.026)*pow(1.-abs(dot(NORMAL,VIEW)),3.);
 	}
 	ALBEDO = paint*value;
 	ROUGHNESS = clamp(rough,.41,.98);

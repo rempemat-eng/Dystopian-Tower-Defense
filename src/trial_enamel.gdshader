@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode cull_disabled,specular_schlick_ggx;
+#include "res://src/union_weather.gdshaderinc"
 uniform vec3 trade_paint;
 uniform bool topcoat = false;
 uniform sampler2D surface : repeat_enable,filter_linear_mipmap_anisotropic;
@@ -134,6 +135,7 @@ void fragment(){
 		float coverage=max(.25*panel,.72*band)*ink;
 		metal=mix(metal,trade_paint*(.82+.47*v),coverage*(.32+.48*intact));
 		if(topcoat) metal=mix(metal,vec3(.98,.84,.61),ink*crown*.45);
+		metal=union_wear(metal,grains,patina,upper,dot(NORMAL,VIEW),1.-ao);
 	}else if(deposit>0.){
 		// Chalk only sun-facing tops. Keep tyres, windows and dark hoods.
 		metal*=1.-ink*(.30-.16*crown);
