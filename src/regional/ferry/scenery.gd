@@ -292,6 +292,40 @@ func _tank(b:B,o:Vector3,tint:Color,code:String):
 	b.pipe(tap+Z*.45-Y*.418,tap+Z*.45-Y*.15,.053,STEEL)
 	b.supply(tap,Vector3(GAUGE.x,.437,GAUGE.z-.209),.092,-.03,HULL)
 
+# Lifebuoys are hung from studs on the rope house and the chain shed.
+# The dark return line loops around the ring and ends on a brass hook.
+func _buoy(b:B,p:Vector3):
+	var rim:=.316
+	for i in 20:
+		var a:=X*cos(TAU*i/20.)+Y*sin(TAU*i/20.)
+		var c:=X*cos(TAU*(i+1)/20.)+Y*sin(TAU*(i+1)/20.)
+		b.pipe(p+a*rim,p+c*rim,.064,WHITE if i%5==2 else OX,7)
+		b.pipe(p+a*.428,p+c*.428,.011,TIMBER,5)
+		if i%5==2:b.pipe(p+a*.351,p+a*.429,.014,GOLD,6)
+	for s:float in [-1.,1.]:
+		var peg:=p+X*.186*s+Y*.207
+		b.pipe(peg-Z*.124,peg+Z*.069,.017,STEEL)
+		b.pipe(peg+Z*.069,peg+Z*.069+Y*.079,.018,GOLD)
+
+# Faded dock paint around bays, with short salt streaks at drain grilles.
+# Low-profile work marks cannot obstruct a crew or be mistaken for a pad.
+func _service_bays(b:B):
+	for spec in [[7.83,-8.31,3.71],[21.87,-.147,3.52],[3.37,-8.704,3.183],[12.377,.985,2.82]]:
+		var mid:=Vector3(spec[0],-.013,spec[1])
+		for side:float in [-1.,1.]:
+			var start:Vector3=mid-X*spec[2]*.5+Z*.684*side
+			for n in 7:
+				var a:Vector3=start+X*(n*spec[2]/7.)
+				b.line(a,a+X*spec[2]*(.098+.021*sin(n*2.7)),.055,WHITE.darkened(.235+.126*cos(n*1.6)))
+	for spec in [[10.15,-5.205],[4.07,-9.815],[13.22,5.42],[13.92,-6.65]]:
+		var p:=Vector3(spec[0],-.014,spec[1])
+		b.line(p-X*.613,p+X*.613,.179,STEEL)
+		for n in 14:
+			var at:=p+X*(n*.084-.546)+Y*.003
+			b.line(at-Z*.078,at+Z*.078,.039,ZINC)
+			if n%3==1:
+				b.triangle(at-Z*.082,at-X*.046-Z*.335,at+X*.064-Z*(.17+.088*cos(n)),YARD.darkened(.22))
+
 func _shed(b:B,p:Vector3,r:Vector2,h:float,colour:Color):
 	b.block(p+Y*h*.49,Vector3(r.x*2.,h+.053,r.y*2.),.037,colour)
 	for i in roundi(2.*r.x/.125):
@@ -307,6 +341,7 @@ func _shed(b:B,p:Vector3,r:Vector2,h:float,colour:Color):
 	var door:=p+Z*(r.y+.041)
 	b.block(door+Y*.474,Vector3(1.04,.96,.063),.018,TAR)
 	for j in 8:b.beam(door+Z*.046-X*.501+Y*(.053+.112*j),door+Z*.046+X*.501+Y*(.053+.112*j),.062,.102,ZINC)
+	if p.z<0.:_buoy(b,door-X*1.18+Y*.621+Z*.098)
 	var code:=("DRUMS" if p.z>0 else "ROPE") if h<1.5 else ("ENGINE" if p.z>0 else "CHAIN")
 	Local.plate(b,door+Z*.009+Y*1.106,code,.792,.195,HULL,.096)
 	if h>=1.5:Stores.vent(b,p+Y*(h+.418)+X*.36,1.322)
@@ -333,6 +368,7 @@ func build_site(map):
 			"box":_shed(b,p,row[2],1.19,OX if p.z<0 else TIDE)
 	for a in [map.road[0],map.lower[0]]:_ferry(b,_v(a))
 	_service(b)
+	_service_bays(b)
 	for a in [map.road.back(),map.lower.back()]:_bay(b,a)
 	_yard_stock(b,_stores)
 	Local.sight(b,GAUGE,HULL)
@@ -479,25 +515,36 @@ func _capstan(b:B,p:Vector3):
 		b.pipe(c+Y*.585-X*.178,c+Y*.585+X*.178,.099,STEEL,12)
 		b.pipe(c-X*.113*s+Y*.594,c-X*.151*s+Y*.594,.39,OX,21)
 		b.pipe(c-X*.16*s+Y*.594,c-X*.181*s+Y*.594,.196,TIDE,18)
-	b.pipe(p-X*.353+Y*.594,p+X*.353+Y*.594,.271,TAR,18)
+	var full:=p.z<0. and p.x<15.
+	var wire:=HULL if p.z>0. else TIMBER
+	b.pipe(p-X*.353+Y*.594,p+X*.353+Y*.594,.271 if full else .18,TAR,18)
 	for k in 12:
 		var at:=p+X*(k*.057-.35)+Y*.594
-		b.pipe(at,at+X*.053,.306,TIMBER if k%3 else GOLD,18)
-	b.lead(p+Z*.269+Y*.718,p+Z*.499+Y*.186,.029,.024)
+		b.pipe(at,at+X*.053,.306 if full else .218,wire if k%3 else STONE,18)
+	b.lead(p+Z*(.255 if full else .164)+Y*.718,p+Z*.499+Y*.186,.029,.024)
+	# Stop pawl and rusted ratchet wheel on the accessible side.
+	var hub:=p+X*.708+Y*.585
+	b.pipe(hub-X*.086,hub,.154,OX if full else TIDE,12)
+	b.pipe(hub,hub+X*.035,.061,STEEL)
+	b.beam(hub-X*.034+Y*.111,hub-X*.135-Z*.216-Y*.126,.062,.043,STEEL)
 
 func _racks(b:B,p:Vector3):
 	Stores.skid(b,p,1.765,1.05)
 	for row in 2:
 		for j in 4:
 			var a:=p+X*(j*.408-.628)+Z*(row*.434-.217)+Y*.175
+			if p.x<0 and j>=2:continue
 			var paint:=OX if (j+row)%3 else TIDE
+			if p.x>8.:paint=HULL if (j+row)%4 else OX
+			if p.z>0.:paint=GOLD.darkened(.18) if j%2 else TIDE
 			b.pipe(a,a+Y*.61,.19,paint,20)
 			for u:float in [.027,.323,.572]:
 				b.pipe(a+Y*u,a+Y*(u+.025),.197,STEEL,20)
 			b.pipe(a+Y*.609,a+Y*.618,.136,ZINC,15)
 			b.pipe(a+Y*.618+X*.11,a+Y*.634+X*.11,.031,TAR,7)
 	for s:float in [-1.,1.]:
-		var top:=p+X*(s*.402)+Y*.818
+		if p.x<0. and s>0.:continue
+		var top:=p+X*(s*.402)+Y*.803
 		b.beam(top-Z*.463,top+Z*.463,.055,.026,TIMBER)
 		for v:float in [-1.,1.]:
 			var q:=top+Z*.463*v

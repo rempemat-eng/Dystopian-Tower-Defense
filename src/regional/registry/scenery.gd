@@ -289,9 +289,9 @@ func build_site(map):
 			[-1.084,.528,.204,.49],[-.409,.412,.223,.62],
 			[.243,.51,.192,.87],[1.081,.492,.219,.67]]
 		for i in blocks.size():
-			var row:Array=blocks[i]
-			var rock:=base+axis*float(row[0])+side*(.019*cos(i*2.44))
-			geo.stone(b,rock,row[1],row[2],row[3],yaw,CLAY[0],CLAY[1].lerp(CLAY[2],.16*i),CLAY[2])
+			var block_rock:Array=blocks[i]
+			var rock:=base+axis*float(block_rock[0])+side*(.019*cos(i*2.44))
+			geo.stone(b,rock,block_rock[1],block_rock[2],block_rock[3],yaw,CLAY[0],CLAY[1].lerp(CLAY[2],.16*i),CLAY[2])
 			for j in 3:
 				var ankle:=rock+axis*(.206*j-.166)+side*(.126+.028*cos(i+j*2.89))
 				geo.stone(b,ankle,.103+.029*sin(i+j),.086,.121+.046*cos(j),yaw,CLAY[0],CLAY[1],CLAY[2])

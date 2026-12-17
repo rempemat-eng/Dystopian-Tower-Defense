@@ -660,7 +660,7 @@ func _oxygen_works(b:B):
 		for t:float in [.2,.67,.94]:
 			var band:=base+Y*(t*ht)
 			b.pipe(band,band+Y*.043,.572,IRON if t>.22 else SLATE,20)
-		for k in [0,2,3,6]:
+		for k:int in [0,2,3,6]:
 			var angle:=k*.483+.204*j
 			var edge:=base+(X*cos(angle)+Z*sin(angle))*.55+Y*ht*.67
 			b.pipe(edge,edge-Y*(.14+.048*k),.012,IRON,5,.004)
@@ -669,7 +669,7 @@ func _oxygen_works(b:B):
 		b.pipe(elbow+X*.066,elbow+X*.117,.085,BRASS,10)
 		b.pipe(elbow,elbow+Y*.132,.018,SLATE,7)
 		b.pipe(elbow+Y*.125,elbow+Y*.151,.076,IRON,8)
-	# Bed and raised saddle of the ward's cylinder exchange trolley.
+	# Raised saddle and tie-downs at the ward’s bottle exchange.
 	var dock:=p+Z*7.188
 	b.block(dock+Y*.047,Vector3(1.64,.121,2.54),.067,COBBLE)
 	for j in 3:

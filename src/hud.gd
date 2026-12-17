@@ -1039,8 +1039,8 @@ func _stock()->String:
 
 static func entry_goal(live:Game)->String:
 	if live.line_contract==2:return "Survive as long as you can. Every five waves earn a stamp, up to three."
-	if live.reserve_id=="fuel":
-		return "%d waves. Raiders take diesel at the depot. At zero you lose."%live.waves.size()
+	if live.reserve_id!="water":
+		return "%d waves. Raiders take %s at the depot. At zero you lose."%[live.waves.size(),Reserve.unit(live.reserve_id)]
 	if live.overtime:return "Protect the depot. Stand down between waves before the water runs out."
 	return "%d waves. Each raider at the depot takes water. At zero you lose."%live.waves.size()
 

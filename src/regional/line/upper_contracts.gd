@@ -2,10 +2,10 @@ extends RefCounted
 ## Eight local dispatches. Each starts with the normal issue, finishes with
 ## its own machine and pays for eight waves of buying, not a full shift.
 const STRENGTH:={
-	"siphon":[1.17,1.12,1.56,1.80,2.10,1.89,2.68,3.61],
+	"siphon":[1.17,.90,1.56,1.80,2.10,1.89,2.68,3.14],
 	"draw":[.81,.91,1.04,1.18,1.68,1.32,2.04,2.47],
 	"registry":[.86,.93,1.01,1.12,1.19,1.08,1.27,1.48],
-	"ferry":[.68,.81,.96,1.09,1.47,1.25,1.41,1.72]}
+	"ferry":[.64,.69,.80,.93,1.26,1.14,1.34,1.54]}
 const ROWS:=[0,2,5,8,12,10,16,-1]
 
 static func assemble(g):
