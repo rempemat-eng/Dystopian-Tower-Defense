@@ -2,7 +2,7 @@
 
 [Overview](../Return.md) · Water · 30 waves · Head of line
 
-GOOD passed the pressure checks. Three mixed orders won. The Ratchet and Stovepipe controls lost. See the full crew audit for the other jobs.
+GOOD passed the pressure checks. Three mixed orders won. The Ratchet and Stovepipe controls lost. The Stovepipe control sells the opening Ratchet before traffic starts. See the [crew audit](../Roster.md) for all other posts.
 
 | Order | Opener | First contact | Outcome | Traffic 1× | In band | Quiet | Scrap left | Final posts |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |

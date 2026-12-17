@@ -1,0 +1,1051 @@
+{
+  "source": "ca99c7925908a5cfc6514e759685b5b30fdfc89d",
+  "run": "50157938933",
+  "tick_hz": 60,
+  "proof": {
+    "checks": 4092,
+    "cleared": 16,
+    "errors": 0,
+    "film": 1,
+    "reloads": 36,
+    "replays": 1,
+    "stamps": 70,
+    "stars": 35
+  },
+  "campaign": [
+    {
+      "again": false,
+      "bank": 6,
+      "built": [
+        "repeater",
+        "mortar",
+        "winch"
+      ],
+      "cards": [
+        "s:spill",
+        "t:repeater",
+        "t:mortar",
+        "t:winch",
+        "v:bike",
+        "v:buggy",
+        "v:hauler",
+        "v:scrapper",
+        "v:boss"
+      ],
+      "kit": [
+        "repeater",
+        "mortar",
+        "winch"
+      ],
+      "reserve": 20,
+      "scrap": 63,
+      "spent": 2093,
+      "stamps": 6,
+      "stars": 3,
+      "stop": "deadwater",
+      "ticks": 79304,
+      "waves": 18
+    },
+    {
+      "again": false,
+      "bank": 12,
+      "built": [
+        "repeater",
+        "mortar",
+        "flak",
+        "pitch"
+      ],
+      "cards": [
+        "t:comb",
+        "t:pitch",
+        "t:flak",
+        "t:nest",
+        "v:tipper",
+        "v:breaker",
+        "v:kite",
+        "v:crawler",
+        "v:rake"
+      ],
+      "kit": [
+        "repeater",
+        "pitch",
+        "mortar",
+        "winch",
+        "flak"
+      ],
+      "reserve": 19,
+      "scrap": 79,
+      "spent": 1954,
+      "stamps": 6,
+      "stars": 3,
+      "stop": "limekiln",
+      "ticks": 81762,
+      "waves": 18
+    },
+    {
+      "again": false,
+      "bank": 16,
+      "built": [
+        "repeater",
+        "mortar",
+        "flak",
+        "sight",
+        "winch"
+      ],
+      "cards": [
+        "s:charge",
+        "t:sight",
+        "t:rack",
+        "v:flatbed",
+        "v:chief",
+        "v:jack"
+      ],
+      "kit": [
+        "repeater",
+        "comb",
+        "mortar",
+        "winch",
+        "flak",
+        "sight"
+      ],
+      "reserve": 15,
+      "scrap": 55,
+      "spent": 1922,
+      "stamps": 4,
+      "stars": 2,
+      "stop": "salt",
+      "ticks": 88406,
+      "waves": 18
+    },
+    {
+      "again": false,
+      "bank": 20,
+      "built": [
+        "repeater",
+        "mortar",
+        "flak"
+      ],
+      "cards": [
+        "t:watch",
+        "t:standpipe",
+        "v:tender",
+        "v:raft",
+        "v:tug"
+      ],
+      "kit": [
+        "repeater",
+        "standpipe",
+        "mortar",
+        "winch",
+        "flak",
+        "rack"
+      ],
+      "reserve": 15,
+      "scrap": 96,
+      "spent": 1918,
+      "stamps": 4,
+      "stars": 2,
+      "stop": "coast",
+      "ticks": 88797,
+      "waves": 18
+    },
+    {
+      "again": false,
+      "bank": 26,
+      "built": [
+        "repeater",
+        "gang",
+        "sight",
+        "mortar",
+        "decant",
+        "blade"
+      ],
+      "cards": [
+        "s:blockade",
+        "t:gang",
+        "t:decant",
+        "t:blade",
+        "v:chain",
+        "v:pinch",
+        "v:bladder",
+        "v:dredger"
+      ],
+      "kit": [
+        "repeater",
+        "gang",
+        "blade",
+        "decant",
+        "sight",
+        "mortar"
+      ],
+      "reserve": 20,
+      "scrap": 35,
+      "spent": 2128,
+      "stamps": 6,
+      "stars": 3,
+      "stop": "canal",
+      "ticks": 93625,
+      "waves": 22
+    },
+    {
+      "again": false,
+      "bank": 30,
+      "built": [
+        "repeater",
+        "watch",
+        "sight",
+        "sorter",
+        "nest"
+      ],
+      "cards": [
+        "t:sorter",
+        "v:dray",
+        "v:service",
+        "v:carrier",
+        "v:press"
+      ],
+      "kit": [
+        "repeater",
+        "nest",
+        "sorter",
+        "sight",
+        "mortar",
+        "watch"
+      ],
+      "reserve": 14,
+      "scrap": 73,
+      "spent": 1933,
+      "stamps": 4,
+      "stars": 2,
+      "stop": "mill",
+      "ticks": 94427,
+      "waves": 22
+    },
+    {
+      "again": false,
+      "bank": 34,
+      "built": [
+        "repeater",
+        "scale",
+        "capstan",
+        "mortar",
+        "sight"
+      ],
+      "cards": [
+        "t:scale",
+        "t:capstan",
+        "v:sling",
+        "v:draw",
+        "v:shop"
+      ],
+      "kit": [
+        "repeater",
+        "scale",
+        "capstan",
+        "sight",
+        "mortar",
+        "pitch"
+      ],
+      "reserve": 12,
+      "scrap": 122,
+      "spent": 2137,
+      "stamps": 4,
+      "stars": 2,
+      "stop": "dock",
+      "ticks": 101469,
+      "waves": 22
+    },
+    {
+      "again": false,
+      "bank": 38,
+      "built": [
+        "repeater",
+        "condenser",
+        "grit",
+        "sight",
+        "mortar"
+      ],
+      "cards": [
+        "t:condenser",
+        "t:grit",
+        "v:flush",
+        "v:sled",
+        "v:boiler"
+      ],
+      "kit": [
+        "repeater",
+        "condenser",
+        "grit",
+        "sight",
+        "mortar",
+        "winch"
+      ],
+      "reserve": 14,
+      "scrap": 30,
+      "spent": 2093,
+      "stamps": 4,
+      "stars": 2,
+      "stop": "thaw",
+      "ticks": 101514,
+      "waves": 22
+    },
+    {
+      "again": false,
+      "bank": 42,
+      "built": [
+        "repeater",
+        "mortar",
+        "gang",
+        "sight",
+        "nest",
+        "winch"
+      ],
+      "cards": [],
+      "kit": [
+        "repeater",
+        "gang",
+        "mortar",
+        "sight",
+        "nest",
+        "winch"
+      ],
+      "reserve": 16,
+      "scrap": 25,
+      "spent": 2733,
+      "stamps": 4,
+      "stars": 2,
+      "stop": "siphon",
+      "ticks": 101485,
+      "waves": 25
+    },
+    {
+      "again": false,
+      "bank": 46,
+      "built": [
+        "repeater",
+        "nest",
+        "flak",
+        "sight",
+        "mortar",
+        "ball"
+      ],
+      "cards": [
+        "t:ball",
+        "v:shutter",
+        "v:ward"
+      ],
+      "kit": [
+        "repeater",
+        "mortar",
+        "sight",
+        "nest",
+        "ball",
+        "flak"
+      ],
+      "reserve": 14,
+      "scrap": 25,
+      "spent": 2281,
+      "stamps": 4,
+      "stars": 2,
+      "stop": "draw",
+      "ticks": 102904,
+      "waves": 25
+    },
+    {
+      "again": false,
+      "bank": 50,
+      "built": [
+        "repeater",
+        "mortar",
+        "nest",
+        "sight"
+      ],
+      "cards": [],
+      "kit": [
+        "repeater",
+        "mortar",
+        "nest",
+        "sight",
+        "comb",
+        "winch"
+      ],
+      "reserve": 16,
+      "scrap": 69,
+      "spent": 2328,
+      "stamps": 4,
+      "stars": 2,
+      "stop": "registry",
+      "ticks": 98521,
+      "waves": 25
+    },
+    {
+      "again": false,
+      "bank": 54,
+      "built": [
+        "repeater",
+        "nest",
+        "watch",
+        "ferry_hand",
+        "sight",
+        "capstan"
+      ],
+      "cards": [
+        "t:ferry_hand",
+        "v:lineboat",
+        "v:ballast",
+        "v:ferry_cart"
+      ],
+      "kit": [
+        "repeater",
+        "nest",
+        "sight",
+        "ferry_hand",
+        "watch",
+        "capstan"
+      ],
+      "reserve": 15,
+      "scrap": 41,
+      "spent": 2451,
+      "stamps": 4,
+      "stars": 2,
+      "stop": "ferry",
+      "ticks": 98742,
+      "waves": 26
+    },
+    {
+      "again": false,
+      "bank": 58,
+      "built": [
+        "repeater",
+        "nest",
+        "mortar",
+        "watch",
+        "blade",
+        "winch"
+      ],
+      "cards": [],
+      "kit": [
+        "repeater",
+        "nest",
+        "mortar",
+        "winch",
+        "watch",
+        "blade"
+      ],
+      "reserve": 14,
+      "scrap": 66,
+      "spent": 3072,
+      "stamps": 4,
+      "stars": 2,
+      "stop": "beds",
+      "ticks": 100550,
+      "waves": 26
+    },
+    {
+      "again": false,
+      "bank": 62,
+      "built": [
+        "repeater",
+        "bore",
+        "nest",
+        "grit",
+        "rack",
+        "comb"
+      ],
+      "cards": [
+        "t:bore",
+        "v:clearing",
+        "v:cornice"
+      ],
+      "kit": [
+        "repeater",
+        "bore",
+        "comb",
+        "grit",
+        "nest",
+        "rack"
+      ],
+      "reserve": 13,
+      "scrap": 40,
+      "spent": 3041,
+      "stamps": 4,
+      "stars": 2,
+      "stop": "gallery",
+      "ticks": 104506,
+      "waves": 27
+    },
+    {
+      "again": false,
+      "bank": 66,
+      "built": [
+        "repeater",
+        "nest",
+        "watch",
+        "mortar",
+        "bore",
+        "sorter"
+      ],
+      "cards": [],
+      "kit": [
+        "repeater",
+        "nest",
+        "watch",
+        "sorter",
+        "mortar",
+        "bore"
+      ],
+      "reserve": 16,
+      "scrap": 61,
+      "spent": 2629,
+      "stamps": 4,
+      "stars": 2,
+      "stop": "zero",
+      "ticks": 102696,
+      "waves": 28
+    },
+    {
+      "again": false,
+      "bank": 70,
+      "built": [
+        "repeater",
+        "nest",
+        "winch",
+        "bore",
+        "flak",
+        "mortar"
+      ],
+      "cards": [
+        "v:manifold",
+        "v:mainhead"
+      ],
+      "kit": [
+        "repeater",
+        "nest",
+        "winch",
+        "bore",
+        "mortar",
+        "flak"
+      ],
+      "reserve": 14,
+      "scrap": 66,
+      "spent": 3397,
+      "stamps": 4,
+      "stars": 2,
+      "stop": "taps",
+      "ticks": 101720,
+      "waves": 30
+    }
+  ],
+  "replay": {
+    "again": true,
+    "bank": 70,
+    "built": [
+      "repeater",
+      "nest",
+      "winch",
+      "bore",
+      "flak",
+      "mortar"
+    ],
+    "cards": [],
+    "kit": [
+      "repeater",
+      "nest",
+      "winch",
+      "bore",
+      "mortar",
+      "flak"
+    ],
+    "reserve": 14,
+    "scrap": 66,
+    "spent": 3397,
+    "stamps": 0,
+    "stars": 2,
+    "stop": "taps",
+    "ticks": 101720,
+    "waves": 30
+  },
+  "four_posts": [
+    {
+      "frames": 80696,
+      "fresh": true,
+      "jobs": [
+        "repeater",
+        "mortar",
+        "winch"
+      ],
+      "posts": 4,
+      "reserve": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        17,
+        17,
+        16,
+        12,
+        8
+      ],
+      "site": "deadwater",
+      "spare": 924,
+      "stars": 1
+    },
+    {
+      "frames": 78773,
+      "fresh": true,
+      "jobs": [
+        "repeater",
+        "mortar",
+        "flak"
+      ],
+      "posts": 4,
+      "reserve": [
+        20,
+        20,
+        19,
+        19,
+        19,
+        19,
+        19,
+        19,
+        19,
+        19,
+        18,
+        18,
+        18,
+        18,
+        16,
+        13,
+        9,
+        5
+      ],
+      "site": "limekiln",
+      "spare": 843,
+      "stars": 1
+    },
+    {
+      "frames": 58026,
+      "fresh": true,
+      "jobs": [
+        "repeater",
+        "mortar",
+        "flak"
+      ],
+      "posts": 4,
+      "reserve": [
+        20,
+        20,
+        20,
+        18,
+        17,
+        16,
+        15,
+        13,
+        13,
+        13,
+        8,
+        2,
+        0
+      ],
+      "site": "salt",
+      "spare": 276,
+      "stars": 0
+    },
+    {
+      "frames": 56386,
+      "fresh": false,
+      "jobs": [
+        "repeater",
+        "mortar",
+        "flak"
+      ],
+      "posts": 4,
+      "reserve": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        14,
+        14,
+        8,
+        2,
+        0
+      ],
+      "site": "coast",
+      "spare": 608,
+      "stars": 0
+    },
+    {
+      "frames": 43019,
+      "fresh": false,
+      "jobs": [
+        "repeater",
+        "gang",
+        "sight"
+      ],
+      "posts": 4,
+      "reserve": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        18,
+        14,
+        8,
+        3,
+        0
+      ],
+      "site": "canal",
+      "spare": 1164,
+      "stars": 0
+    },
+    {
+      "frames": 66788,
+      "fresh": false,
+      "jobs": [
+        "repeater"
+      ],
+      "posts": 4,
+      "reserve": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        18,
+        18,
+        18,
+        12,
+        7,
+        7,
+        1,
+        0
+      ],
+      "site": "mill",
+      "spare": 731,
+      "stars": 0
+    },
+    {
+      "frames": 66206,
+      "fresh": false,
+      "jobs": [
+        "repeater",
+        "scale",
+        "capstan"
+      ],
+      "posts": 4,
+      "reserve": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        14,
+        14,
+        14,
+        8,
+        2,
+        0
+      ],
+      "site": "dock",
+      "spare": 727,
+      "stars": 0
+    },
+    {
+      "frames": 68984,
+      "fresh": false,
+      "jobs": [
+        "repeater",
+        "condenser",
+        "grit",
+        "sight"
+      ],
+      "posts": 4,
+      "reserve": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        18,
+        18,
+        14,
+        8,
+        2,
+        0
+      ],
+      "site": "thaw",
+      "spare": 839,
+      "stars": 0
+    },
+    {
+      "frames": 64763,
+      "fresh": false,
+      "jobs": [
+        "repeater",
+        "mortar",
+        "gang",
+        "sight"
+      ],
+      "posts": 4,
+      "reserve": [
+        20,
+        20,
+        14,
+        14,
+        14,
+        14,
+        14,
+        14,
+        14,
+        14,
+        14,
+        14,
+        8,
+        8,
+        3,
+        0
+      ],
+      "site": "siphon",
+      "spare": 743,
+      "stars": 0
+    },
+    {
+      "frames": 45396,
+      "fresh": false,
+      "jobs": [
+        "repeater",
+        "mortar",
+        "sight"
+      ],
+      "posts": 4,
+      "reserve": [
+        14,
+        9,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        0
+      ],
+      "site": "draw",
+      "spare": 596,
+      "stars": 0
+    },
+    {
+      "frames": 41167,
+      "fresh": false,
+      "jobs": [
+        "repeater",
+        "mortar",
+        "nest"
+      ],
+      "posts": 4,
+      "reserve": [
+        20,
+        20,
+        20,
+        19,
+        19,
+        19,
+        13,
+        12,
+        6,
+        6,
+        0
+      ],
+      "site": "registry",
+      "spare": 235,
+      "stars": 0
+    },
+    {
+      "frames": 55313,
+      "fresh": false,
+      "jobs": [
+        "repeater",
+        "mortar",
+        "sight"
+      ],
+      "posts": 4,
+      "reserve": [
+        19,
+        19,
+        19,
+        19,
+        19,
+        19,
+        19,
+        19,
+        16,
+        13,
+        13,
+        7,
+        1,
+        1,
+        0
+      ],
+      "site": "ferry",
+      "spare": 627,
+      "stars": 0
+    },
+    {
+      "frames": 45242,
+      "fresh": false,
+      "jobs": [
+        "repeater",
+        "mortar"
+      ],
+      "posts": 4,
+      "reserve": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        19,
+        19,
+        17,
+        15,
+        10,
+        4,
+        0
+      ],
+      "site": "beds",
+      "spare": 760,
+      "stars": 0
+    },
+    {
+      "frames": 92881,
+      "fresh": false,
+      "jobs": [
+        "repeater",
+        "mortar",
+        "nest"
+      ],
+      "posts": 4,
+      "reserve": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        16,
+        16,
+        16,
+        16,
+        13,
+        9,
+        7,
+        6,
+        5,
+        0
+      ],
+      "site": "gallery",
+      "spare": 1755,
+      "stars": 0
+    },
+    {
+      "frames": 67482,
+      "fresh": false,
+      "jobs": [
+        "repeater",
+        "nest",
+        "mortar",
+        "watch"
+      ],
+      "posts": 4,
+      "reserve": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        18,
+        17,
+        16,
+        16,
+        16,
+        10,
+        10,
+        4,
+        4,
+        3,
+        0
+      ],
+      "site": "zero",
+      "spare": 962,
+      "stars": 0
+    },
+    {
+      "frames": 33045,
+      "fresh": false,
+      "jobs": [
+        "repeater",
+        "nest",
+        "mortar"
+      ],
+      "posts": 4,
+      "reserve": [
+        20,
+        20,
+        20,
+        17,
+        15,
+        12,
+        12,
+        9,
+        3,
+        0
+      ],
+      "site": "taps",
+      "spare": 486,
+      "stars": 0
+    }
+  ]
+}

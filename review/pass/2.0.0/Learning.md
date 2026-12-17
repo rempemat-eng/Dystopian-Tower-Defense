@@ -10,7 +10,7 @@ The Campaign route card and the opening placement bar now share one short tactic
 | 04 | Low Tide Works | Drain a flooded bank to stop Tenders passing the queue. |
 | 05 | Ropewalk | Cover the west bank while trucks wait to cross one at a time. |
 | 06 | Rag mill | Build close to the shortcut to spot Covered drays. |
-| 07 | Dry Dock 12 | Brake the lift with F to hold a Sling carrier in range. |
+| 07 | Dry Dock 12 | Brake the lift to hold a Sling carrier in range. |
 | 08 | The thaw line | Stop the Service van by the north pond before both roads speed up. |
 | 09 | The long siphon | Cover the return bend where the wash slows traffic. |
 | 10 | First draw | Fire over a shutter with shells or stop the lorry raising it. |
@@ -20,6 +20,8 @@ The Campaign route card and the opening placement bar now share one short tactic
 | 14 | Snow gallery | Aim down the straight where trucks emerge from the snow roof. |
 | 15 | Kilometre zero | Keep a gun close to a dark gate to spot Covered drays. |
 | 16 | Tap street | Cover both avenues because either tap can drain the town tank. |
+
+[First visits 01–08](First-01.png) · [First visits 09–16](First-09.png) · Matched crops from 1920 × 1080, at native size.
 
 [First visits 01–08](First-01.png) · [First visits 09–16](First-09.png) · Matched crops from 1920 × 1080, at native size.
 

@@ -1,0 +1,322 @@
+{
+  "site": "taps",
+  "index": 15,
+  "commit": "c72dd27fcffb36dd8e2370a4b01a8dc38c2b5407",
+  "kit": [
+    "repeater",
+    "nest",
+    "winch",
+    "bore",
+    "mortar",
+    "flak"
+  ],
+  "legs": [
+    {
+      "spans": [
+        0,
+        2245,
+        4415,
+        6528,
+        8600
+      ],
+      "held": [
+        20,
+        20,
+        18,
+        13
+      ],
+      "scrap": [
+        55,
+        99,
+        68,
+        124
+      ]
+    },
+    {
+      "spans": [
+        0,
+        2202,
+        4406,
+        6473,
+        8513
+      ],
+      "held": [
+        19,
+        19,
+        19,
+        19
+      ],
+      "scrap": [
+        124,
+        69,
+        121,
+        56
+      ]
+    },
+    {
+      "spans": [
+        0,
+        2299,
+        4247,
+        6632,
+        10913
+      ],
+      "held": [
+        20,
+        20,
+        19,
+        13
+      ],
+      "scrap": [
+        97,
+        60,
+        118,
+        47
+      ]
+    }
+  ],
+  "waves": [
+    {
+      "leg": 1,
+      "wave": 1,
+      "name": "Meter bypass",
+      "loss": 0,
+      "reach": 68.2,
+      "line": 5,
+      "busy": 0.714,
+      "start": 0,
+      "end": 2245
+    },
+    {
+      "leg": 1,
+      "wave": 2,
+      "name": "Empty barrels",
+      "loss": 0,
+      "reach": 75.2,
+      "line": 6,
+      "busy": 0.7512,
+      "start": 2245,
+      "end": 4415
+    },
+    {
+      "leg": 1,
+      "wave": 3,
+      "name": "Pavement cut",
+      "loss": 2,
+      "reach": 100.0,
+      "line": 6,
+      "busy": 0.7586,
+      "start": 4415,
+      "end": 6528
+    },
+    {
+      "leg": 1,
+      "wave": 4,
+      "name": "Gatehouse",
+      "loss": 5,
+      "reach": 100.0,
+      "line": 8,
+      "busy": 0.7625,
+      "start": 6528,
+      "end": 8600
+    },
+    {
+      "leg": 2,
+      "wave": 1,
+      "name": "Bath night",
+      "loss": 1,
+      "reach": 100.0,
+      "line": 5,
+      "busy": 0.7493,
+      "start": 0,
+      "end": 2202
+    },
+    {
+      "leg": 2,
+      "wave": 2,
+      "name": "Back steps",
+      "loss": 0,
+      "reach": 50.9,
+      "line": 5,
+      "busy": 0.5154,
+      "start": 2202,
+      "end": 4406
+    },
+    {
+      "leg": 2,
+      "wave": 3,
+      "name": "Laundry line",
+      "loss": 0,
+      "reach": 48.8,
+      "line": 5,
+      "busy": 0.6401,
+      "start": 4406,
+      "end": 6473
+    },
+    {
+      "leg": 2,
+      "wave": 4,
+      "name": "Curfew",
+      "loss": 0,
+      "reach": 53.3,
+      "line": 4,
+      "busy": 0.6118,
+      "start": 6473,
+      "end": 8513
+    },
+    {
+      "leg": 3,
+      "wave": 1,
+      "name": "Broken pumps",
+      "loss": 0,
+      "reach": 65.1,
+      "line": 5,
+      "busy": 0.6842,
+      "start": 0,
+      "end": 2299
+    },
+    {
+      "leg": 3,
+      "wave": 2,
+      "name": "Red permit",
+      "loss": 0,
+      "reach": 52.0,
+      "line": 6,
+      "busy": 0.5749,
+      "start": 2299,
+      "end": 4247
+    },
+    {
+      "leg": 3,
+      "wave": 3,
+      "name": "Divided shift",
+      "loss": 1,
+      "reach": 100.0,
+      "line": 6,
+      "busy": 0.7082,
+      "start": 4247,
+      "end": 6632
+    },
+    {
+      "leg": 3,
+      "wave": 4,
+      "name": "Head of line",
+      "loss": 6,
+      "reach": 100.0,
+      "line": 9,
+      "busy": 0.7239,
+      "start": 6632,
+      "end": 10913
+    }
+  ],
+  "peak": {
+    "leg": 3,
+    "wave": 4,
+    "name": "Head of line",
+    "loss": 6,
+    "reach": 100.0,
+    "line": 9,
+    "busy": 0.7239,
+    "start": 6632,
+    "end": 10913
+  },
+  "start": 6972,
+  "tilt": 35,
+  "zoom": 165,
+  "preset": "Medium",
+  "fps": 12,
+  "frames": 720,
+  "snapshots": [
+    1,
+    1,
+    4
+  ],
+  "duration": 60,
+  "Opening": {
+    "commit": "c72dd27fcffb36dd8e2370a4b01a8dc38c2b5407",
+    "engine": "4.7.2-stable (official)",
+    "kit": [
+      "repeater",
+      "nest",
+      "winch",
+      "bore",
+      "mortar",
+      "flak"
+    ],
+    "leg": 1,
+    "reserve": 20,
+    "scrap": 10,
+    "seconds": 12.7166666666667,
+    "shot": "Opening",
+    "site": "taps",
+    "traffic": 2,
+    "wave": 1
+  },
+  "Midpoint": {
+    "commit": "c72dd27fcffb36dd8e2370a4b01a8dc38c2b5407",
+    "engine": "4.7.2-stable (official)",
+    "kit": [
+      "repeater",
+      "nest",
+      "winch",
+      "bore",
+      "mortar",
+      "flak"
+    ],
+    "leg": 2,
+    "reserve": 19,
+    "scrap": 49,
+    "seconds": 19.45,
+    "shot": "Midpoint",
+    "site": "taps",
+    "traffic": 2,
+    "wave": 1
+  },
+  "Final": {
+    "commit": "c72dd27fcffb36dd8e2370a4b01a8dc38c2b5407",
+    "engine": "4.7.2-stable (official)",
+    "kit": [
+      "repeater",
+      "nest",
+      "winch",
+      "bore",
+      "mortar",
+      "flak"
+    ],
+    "leg": 3,
+    "reserve": 19,
+    "scrap": 29,
+    "seconds": 51.4,
+    "shot": "Final",
+    "site": "taps",
+    "traffic": 3,
+    "wave": 4
+  },
+  "Play": {
+    "commit": "c72dd27fcffb36dd8e2370a4b01a8dc38c2b5407",
+    "engine": "4.7.2-stable (official)",
+    "first_wave": 4,
+    "frames": 720,
+    "kit": [
+      "repeater",
+      "nest",
+      "winch",
+      "bore",
+      "mortar",
+      "flak"
+    ],
+    "last_wave": 4,
+    "leg": 3,
+    "reserve": 13,
+    "scrap": 11,
+    "shot": "Play",
+    "site": "taps",
+    "start": 6972,
+    "ticks": 3600
+  },
+  "audio": {
+    "channels": 2,
+    "codec": "aac",
+    "average_dBFS": -23.4
+  }
+}
