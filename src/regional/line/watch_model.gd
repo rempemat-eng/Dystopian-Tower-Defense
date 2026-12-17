@@ -23,6 +23,7 @@ var last_seating:=[]
 var aligned:=false
 var stations:Array[int]=[]
 var cycles:Array[int]=[]
+var braces:Array[float]=[]
 var heads:=[]
 var people:=[]
 var flashes:=[]
@@ -276,32 +277,34 @@ func _gallery(b,side:int):
 				var yaw:=a+.057*sin(j*8.2+i)
 				var v:=Z.rotated(Y,yaw)
 				var normal:=X.rotated(Y,yaw)
-				var canvas:Color=[PLATE,Color("826d4d"),Color("b49970")][(i+h+j)%3]
+				var canvas:Color=[Color("62513d"),Color("584935"),Color("735d41")][(i+h+j)%3]
+				if h==0:canvas=canvas.darkened(.22)
 				b.pipe(p-v*.147,p+v*.142,.084,canvas,9,.076)
 				b.pipe(p+v*.139,p+v*.167,.059,canvas.darkened(.28),8,.022)
-				b.beam(p+normal*.081-v*.135,p+normal*.073+v*.125,.011,.016,canvas.lightened(.26))
+				b.beam(p+normal*.081-v*.135,p+normal*.073+v*.125,.011,.016,canvas.lightened(.084))
 				for k in 3:
 					var fold:=p+normal*.058+Y*.052+v*(.089*k-.109)
 					b.beam(fold,fold+normal*.017-Y*.025+v*.027,.008,.012,canvas.darkened(.24))
+				var stain:=p+normal*.076-Y*.025+v*(.045*sin(i*3+j))
+				b.beam(stain-v*.066,stain+v*.058+Y*.007,.012,.019,canvas.darkened(.34))
 	b.block(Vector3(-.786,.674,.14),Vector3(.181,.068,.41),.014,FERRO)
 	for x in [-1.,1.]:b.beam(Vector3(-.902,0,.14+x*.134),Vector3(-.686,.866,.14+x*.134),.038,.041,PLATE)
 	for i in 6:
 		var p:=Vector3(-.869+.036*i,.094+.134*i,.14)
 		b.pipe(p-Z*.154,p+Z*.154,.022,PINE)
-	# Two strapped supply trays with an open top. Clear the seat sweeps.
-	for i in 2:
-		var lid:=Vector3(.013*i,.765+.113*i,0)
-		b.block(lid,Vector3(.381,.109,.273),.013,WOOD if i==0 else UNION)
-		for k in [-1.,1.]:
-			var rail:Vector3=lid+X*.135*k
-			b.block(rail,Vector3(.024,.12,.292),.004,PLATE)
-			b.beam(rail+Y*.049-Z*.146,rail+Y*.049+Z*.146,.015,.022,FERRO)
-		b.block(lid+Z*.138,Vector3(.083,.031,.018),.004,BRASS_INK)
-		if i==1:
-			# A folded canvas feed comes over the lip of the crate.
-			for j in 9:
-				var at:=lid+Vector3(-.09,.061-maxi(j-4,0)*.031,.033+.024*mini(j,5))
-				b.beam(at-X*.036,at+X*.041,.016,.022,BRASS_INK if j%2 else PLATE)
+	# Enclosed magazine sits on a low crossbrace below the firing
+	# floor. Its handle and locking straps face the loader's station.
+	for sx:float in [-1.,1.]:
+		var pole:=Vector3(.31*sx,.309,.41)
+		b.beam(pole,pole-Z*.813,.07,.073,FERRO)
+		var end:=pole-Z*.86
+		b.beam(end,end+X*.209*sx,.066,.073,FERRO)
+		b.beam(pole,pole+X*.209*sx,.066,.073,FERRO)
+	var tray:=Vector3(0,.435,0)
+	b.block(tray,Vector3(.735,.186,.649),.014,Color("37514b"))
+	for buckle:float in [-1.,1.]:
+		b.block(tray+X*.252*buckle,Vector3(.042,.205,.664),.008,FERRO)
+	b.beam(tray-Z*.345-X*.092,tray-Z*.345+X*.092,.049,.037,BRASS_INK)
 	var can:=Vector3(-.592,.477,.557)
 	b.pipe(can-Y*.133,can+Y*.086,.069,UNION,12)
 	b.pipe(can+Y*.086,can+Y*.119,.043,PLATE,9)
@@ -310,31 +313,50 @@ func _gallery(b,side:int):
 	for k in [-.451,.377]:
 		b.beam(Vector3(k,.551,.526),Vector3(k,.539,.72),.045,.057,FERRO)
 	b.pipe(Vector3(-.58,.571,.693),Vector3(.485,.571,.693),.031,FERRO,12)
-	for i in 9:
-		var spent:=Vector3(.231*cos(i*2.45),.718,.201*sin(i*2.451))
-		b.pipe(spent,spent+X.rotated(Y,i*3.21)*.021,.004,BRASS_INK,6)
-	# The slewing walk rides above the magazine and rear loader.
-	# Keep its ring and hydraulic centre on the fixed lower scaffold.
-	for side_:float in [-1.,1.]:
-		var leg:=Vector3(.389*side_,.71,0.)
-		b.beam(leg,leg+Y*.297,.121,.122,FERRO)
-		for z:float in [-1.,1.]:
-			b.beam(leg+Z*.263*z,leg+Y*.286,.076,.061,PINE)
-	b.pipe(Y*.971,Y*.998,.469,FERRO,28)
-	b.pipe(Y*.997,Y*1.023,.44,PLATE,28)
-	b.pipe(Y*1.022,Y*1.039,.463,OIL,28)
-	rail=_new(self,Y*Rank.WALK)
+	# The old tank hatch is a level firing step INSIDE the parapet.
+	# Four hardwood sleepers stand on the original joists. Trimmers
+	# carry the roller track between them, right under the boots.
+	var top:=Rank.WALK
+	for sx:float in [-1.,1.]:
+		for sz:float in [-1.,1.]:
+			var base:=Vector3(.332*sx,.708,.332*sz)
+			b.block(base+Y*.057,Vector3(.18,.117,.19),.008,WOOD)
+			b.block(base+Y*.016,Vector3(.198,.029,.21),.006,FERRO)
+			b.beam(base+Y*.014,base-X*.196*sx+Y*.11,.059,.071,PINE)
+			b.pipe(base+Y*.061,base+Y*.061+X*.105*sx,.016,OIL,7)
+		var tip:=Vector3(.332*sx,.827,.493)
+		b.beam(tip,tip-Z*.986,.127,.065,WOOD)
+	# Ladder meets the opening on the left. A short sill covers the
+	# last step up without intruding on the moving rim.
+	b.block(Vector3(-.719,.808,.14),Vector3(.142,.077,.4),.011,WOOD)
+	b.beam(Vector3(-.788,.849,-.064),Vector3(-.788,.849,.344),.024,.021,FERRO)
+	b.pipe(Y*.848,Y*(top-.078),.57,FERRO,36)
+	b.pipe(Y*(top-.078),Y*(top-.062),.623,OIL,36)
+	for j in 16:
+		var pin:=X.rotated(Y,TAU*j/16.)*.601
+		b.pipe(pin+Y*(top-.063),pin+Y*(top-.049),.012,PLATE,6)
+	rail=_new(self,Y*top)
 	var walk:=Batch.new()
-	var width:float=absf(Watch.seat(0,n).z)+.184
-	for j in 4:
-		var ends:=Vector3(.122*j-.183,-.029,width)
-		walk.beam(ends,ends-Z*2.*width,.118,.058,PINE if j%2 else WOOD)
-	for d:float in [-1.,1.]:
-		var rim:=Vector3(d*.245,-.038,width)
-		walk.beam(rim,rim-Z*2.*width,.029,.074,FERRO)
-		walk.beam(rim,rim-X*.49*d,.038,.069,BRICK)
+	walk.pipe(-Y*.062,-Y*.042,.585,FERRO,36)
+	walk.pipe(-Y*.042,-Y*.017,.607,Color("574434"),36)
+	# Short scarred planks span a full circular deck. Its bronze rim
+	# and dogged joints show where the step slews in its surround.
+	for row in 11:
+		var z:float=.107*(row-5)
+		var run:=sqrt(.586*.586-pow(absf(z)+.044,2.))
+		var a:=Vector3(-run,-.013,z)
+		var c:=Vector3(run,-.013,z)
+		var colour:Color=[Color("785336"),Color("644832"),Color("815c41")][row%3]
+		walk.beam(a,c,.104,.023,colour)
+		for end:Vector3 in [a,c]:
+			var pin:=end-X*signf(end.x)*.03
+			walk.pipe(pin+Y*.011,pin+Y*.012,.009,OIL,6)
+	for j in 32:
+		var a:=X.rotated(Y,TAU*j/32.)*.597-Y*.026
+		var c:=X.rotated(Y,TAU*(j+1)/32.)*.597-Y*.026
+		walk.beam(a,c,.034,.042,FERRO if j%5 else Color("825a36"))
 	for k in n:
-		var seat:=Watch.seat(k,n)-Y*Rank.WALK
+		var seat:=Watch.seat(k,n)-Y*top
 		walk.pipe(seat-Y*.011,seat-Y*.005,.151,FERRO,16)
 		walk.pipe(seat-Y*.005,seat-Y*.001,.129,PLATE,16)
 	Hands.piece(rail,walk,"Turntable"+str(n))
@@ -358,6 +380,7 @@ func _gallery(b,side:int):
 		heads.append(stand)
 		stations.append(k)
 		cycles.append(-1)
+		braces.append(Rank.SHOULDER.z)
 		var hand:=Hands.new()
 		stand.add_child(hand)
 		hand.task="nest"
@@ -535,7 +558,9 @@ func act(t:Dictionary,dt:float,now:float):
 			if not fresh and fired!=cycles[k]:releases.append(k)
 			else:busy[k]=true
 		cycles[k]=fired
-		if fresh:stations[k]=k
+		if fresh:
+			stations[k]=k
+			braces[k]=Rank.SHOULDER.z
 	var heading:=Vector2.ZERO
 	var incoming:Vector3=t.get("incoming",Vector3.INF)
 	for mark in marks:
@@ -561,7 +586,15 @@ func act(t:Dictionary,dt:float,now:float):
 		cover(marks,releases,busy)
 		for k:int in releases:busy[k]=true
 	_present(chairs,t.rate,dt,now,fresh,incoming,marks,busy)
-	if busy:_check_lanes(chairs,t.rate,now,incoming,marks,busy)
+	if busy:
+		var lit:={}
+		for k:int in busy:
+			if flashes[stations[k]].visible:lit[k]=true
+		if lit:_check_lanes(chairs,t.rate,now,incoming,marks,lit)
+
+func _yaw(i:int)->float:
+	var facing:Vector3=heads[i].basis.x
+	return atan2(facing.z,facing.x)
 
 func _present(chairs:Array,rate:float,dt:float,now:float,fresh:bool,incoming:Vector3,marks:Array[Vector3],busy:Dictionary):
 	rail.rotation.y=-traverse
@@ -581,31 +614,55 @@ func _present(chairs:Array,rate:float,dt:float,now:float,fresh:bool,incoming:Vec
 			var nearest:=INF
 			for target:Vector3 in marks:
 				if not target.is_finite():continue
-				var miss:=absf(angle_difference(-heads[i].rotation.y,Rank.sight(target-seat).x))
+				var miss:=absf(angle_difference(_yaw(i),Rank.sight(target-seat).x))
 				if miss<nearest:
 					nearest=miss
 					scan=target
-		var aim:=Rank.sight(scan-seat) if scan.is_finite() else Vector2(-heads[i].rotation.y,0.)
+		var offset:=braces[i]
+		if dt>0. and busy.has(k) and scan.is_finite():
+			# Shoulder or tuck the stock to leave an open lane between
+			# neighbouring jackets, then keep that hold for the burst.
+			var gap:=Rank.aisle(i,traverse,scan,heads.size(),offset)
+			if gap<.17:
+				for arm:float in [Rank.SHOULDER.z,.092,-.132,-.19,.203]:
+					var alternate:=Rank.aisle(i,traverse,scan,heads.size(),arm)
+					if alternate<=gap+.016:continue
+					gap=alternate
+					offset=arm
+					if gap>.225:break
+			braces[i]=offset
+		var aim:=Rank.sight(scan-seat,offset) if scan.is_finite() else Vector2(_yaw(i),0.)
 		if not fresh and not busy.has(k):
-			aim.x=rotate_toward(-heads[i].rotation.y,aim.x,dt*9.4)
+			aim.x=rotate_toward(_yaw(i),aim.x,dt*9.4)
 			aim.y=rotate_toward(tools[i].rotation.z,aim.y,dt*4.2)
 			# When two guns sweep past, the off-duty hand lifts the
 			# barrel away from the live line instead of crossing it.
 			for channel in busy:
 				var gun:=Watch.seat(stations[channel],heads.size()).rotated(Y,-traverse)
-				var line:=Rank.sight(marks[channel]-gun)
-				var start:=Rank.tip(gun,line,.205,0.)
+				var line:=Rank.sight(marks[channel]-gun,braces[stations[channel]])
+				var start:=Rank.tip(gun,line,.205,0.,braces[stations[channel]])
 				for retry in 4:
-					var breech:=Rank.tip(seat,aim,.132,0.)
-					var tip:=Rank.tip(seat,aim,.522,0.)
+					var breech:=Rank.tip(seat,aim,.132,0.,offset)
+					var tip:=Rank.tip(seat,aim,.522,0.,offset)
 					var gap:=Geometry3D.get_closest_points_between_segments(start,marks[channel],breech,tip)
 					if gap[0].distance_squared_to(gap[1])>.007:break
 					aim.y=minf(.76,aim.y+.19)
-		heads[i].rotation.y=-aim.x
+		# Keep an idle barrel clear while turning through an occupied
+		# lane. The hand's grip and the shoulder socket rise with it.
+		if not busy.has(k):
+			var u:=Vector2.from_angle(aim.x)
+			for j in heads.size():
+				if j==i:continue
+				var q:=Watch.seat(j,heads.size()).rotated(Y,-traverse)-seat
+				var n:=Vector2(q.x,q.z)
+				if n.dot(u)<.12 or n.dot(u)>.71:continue
+				if absf(u.cross(n)-offset)<.153:
+					aim.y=maxf(.67,aim.y)
+		heads[i].basis=Basis(Y,-aim.x).scaled_local(Vector3(1.,1.,signf(offset)))
 		flashes[i].visible=cycle>.926 or (.766<cycle and cycle<.838)
 		feeds[i].position.y=(.046 if revision<3 or not helper else -.029)*load
 		feeds[i].rotation.z=.195*load
-		tools[i].transform=Rank.mount(aim.y+.061*load,kick)
+		tools[i].transform=Rank.mount(aim.y+.061*load,kick,absf(offset))
 		people[i].pose(kick,load,sin(now*3.+i))
 
 
@@ -623,7 +680,7 @@ func cover(marks:Array[Vector3],releases:Array,busy:Dictionary):
 			var i:=stations[candidate]
 			var foot:=Watch.seat(i,heads.size()).rotated(Y,-traverse)
 			var line:=Rank.sight(marks[k]-foot)
-			var swing:=absf(angle_difference(-heads[i].rotation.y,line.x))
+			var swing:=absf(angle_difference(_yaw(i),line.x))
 			var cost:=swing*swing+(.026 if candidate!=k else 0.)
 			var gap:=Rank.aisle(i,traverse,marks[k],heads.size())
 			if gap<.205:cost+=25.+(.205-gap)*50.
@@ -666,17 +723,18 @@ func _risk(marks:Array[Vector3],busy:Dictionary)->int:
 		var length:=ray.length()
 		if length<=.01:continue
 		var axis:=ray/length
-		if b.y<.98:
-			var edge:=a.lerp(b,clampf((a.y-.953)/maxf(.001,a.y-b.y),0.,1.))
-			if maxf(absf(edge.x),absf(edge.z))<.850:return channel
+		if Rank.obstacles(a,b)>0.:return channel
 		for j in heads.size():
 			if j==i:continue
 			var seat:Vector3=heads[j].position
 			var mid:=seat+Y*.31-a
 			var gap:=axis*clampf(mid.dot(axis),0.,length)-mid
 			if gap.length_squared()>.48:continue
-			if Vector2(gap.x,gap.z).length_squared()<.023 and absf(gap.y)<.40:return channel
+			if Vector2(gap.x,gap.z).length_squared()<.0164 and absf(gap.y)<.40:return channel
 			var tool:Transform3D=heads[j].transform*tools[j].transform
+			if helper and revision==3:
+				var box:=tool*Vector3(.232,-.081,.058)-a
+				if box.distance_squared_to(axis*clampf(box.dot(axis),0.,length))<.0054:return channel
 			var operator_pose:Transform3D=heads[j].transform*people[j].worker.transform*people[j].coat.transform
 			for arm in people[j].wrists:
 				var sleeve:Transform3D=operator_pose*arm[0].transform*arm[2].transform
@@ -698,7 +756,27 @@ func _risk(marks:Array[Vector3],busy:Dictionary)->int:
 func _check_lanes(chairs:Array,rate:float,now:float,incoming:Vector3,marks:Array[Vector3],busy:Dictionary):
 	var k:=_risk(marks,busy)
 	if k<0:return
+	# If more than one gun is masked, solve their handovers together.
 	var saved:=traverse
+	if heads.size()==5:
+		# When five hands are converging on one cab the outside pair
+		# shoots outboard and the inner three tuck their stocks in.
+		var axis:=marks[k].rotated(Y,traverse)
+		var flank:=-1. if axis.x<0. else 1.
+		var last:=braces.duplicate()
+		for space:float in [.066,.098,.044]:
+			braces.assign([-.176*flank,space*flank,space*flank,-space*flank,.176*flank])
+			_present(chairs,rate,0.,now,false,incoming,marks,busy)
+			if _risk(marks,busy)<0:return
+		braces=last
+		_present(chairs,rate,0.,now,false,incoming,marks,busy)
+	if _brace(chairs,rate,now,incoming,marks,busy,k):return
+	var original:=stations.duplicate()
+	if busy.size()>1:
+		cover(marks,busy.keys(),{})
+		_present(chairs,rate,0.,now,false,incoming,marks,busy)
+		k=_risk(marks,busy)
+		if k<0:return
 	for d:float in [.04,-.04,.083,-.083]:
 		traverse=saved+d
 		_present(chairs,rate,0.,now,false,incoming,marks,busy)
@@ -710,7 +788,9 @@ func _check_lanes(chairs:Array,rate:float,now:float,incoming:Vector3,marks:Array
 		stations[k]=stations[j]
 		stations[j]=before
 		_present(chairs,rate,0.,now,false,incoming,marks,busy)
-		if _risk(marks,busy)<0:return
+		var blocked:=_risk(marks,busy)
+		if blocked<0:return
+		if heads.size()==3 and _brace(chairs,rate,now,incoming,marks,busy,blocked):return
 		for d:float in [-.097,.097]:
 			traverse=saved+d
 			_present(chairs,rate,0.,now,false,incoming,marks,busy)
@@ -718,4 +798,23 @@ func _check_lanes(chairs:Array,rate:float,now:float,incoming:Vector3,marks:Array
 		traverse=saved
 		stations[j]=stations[k]
 		stations[k]=before
+	stations=original
 	_present(chairs,rate,0.,now,false,incoming,marks,busy)
+	k=_risk(marks,busy)
+	if k>=0:_brace(chairs,rate,now,incoming,marks,busy,k)
+
+# If an occupied elbow still masks the target, let that pair change
+# shoulders in place. At most two hands change before a handover.
+func _brace(chairs:Array,rate:float,now:float,incoming:Vector3,marks:Array[Vector3],busy:Dictionary,k:int,depth:=0)->bool:
+	var i:=stations[k]
+	var prior:=braces[i]
+	for arm:float in [.167,.074,-.113,-.19,.21]:
+		if is_equal_approx(arm,prior):continue
+		braces[i]=arm
+		_present(chairs,rate,0.,now,false,incoming,marks,busy)
+		var risk:=_risk(marks,busy)
+		if risk<0:return true
+		if risk!=k and depth<1 and _brace(chairs,rate,now,incoming,marks,busy,risk,depth+1):return true
+	braces[i]=prior
+	_present(chairs,rate,0.,now,false,incoming,marks,busy)
+	return false

@@ -43,6 +43,39 @@ func meshes(body):
 			cache[key]=hull
 		solids.append([mesh,owner,cache[key]])
 
+# Check the real planks, not just the seat formula. A level deck belongs
+# below the top of the bags, wholly inside their inner faces. The four
+# sleepers must meet the lower platform, the trimmers and the track.
+func foundations(body):
+	var walk:MeshInstance3D=body.rail.get_child(0)
+	var yard:MeshInstance3D
+	for part in solids:
+		if str(part[0].get_meta("component","")).begins_with("nestYard"):
+			yard=part[0]
+	check(yard!=null,"missing fixed support frame")
+	if not yard:return
+	var ring:=0.
+	for vertex in walk.mesh.get_faces():
+		ring=maxf(ring,Vector2(vertex.x,vertex.z).length())
+	check(ring<.641 and body.rail.position.y<.963,"firing step outside the parapet")
+	check(body.rail.basis.y.is_equal_approx(Vector3.UP),"sloped firing step")
+	var hull:TriangleMesh=cache[yard.mesh.get_instance_id()]
+	for x:float in [-.332,.332]:
+		for z:float in [-.332,.332]:
+			for level:float in [.708,.822,.858,Rank.WALK-.062]:
+				var point:=Vector3(x,level,z)
+				check(not hull.intersect_segment(point+Vector3.UP*.015,point-Vector3.UP*.015).is_empty(),"unseated bearing at "+str(level))
+	for i in body.heads.size():
+		var seat:Vector3=body.rail.to_local(body.heads[i].global_position)
+		check(absf(seat.y)<.001 and absf(seat.x)>.11,"station missing its stagger")
+		for j in i:
+			check(body.heads[i].position.distance_to(body.heads[j].position)>.488,"crowded station")
+	var board:TriangleMesh=cache[walk.mesh.get_instance_id()]
+	for i in body.people.size():
+		for f:float in [-1.,1.]:
+			var boot:Vector3=walk.to_local(body.people[i].worker.to_global(Vector3(f*.054,0.,f*.092)))
+			check(not board.intersect_segment(boot+Vector3.UP*.007,boot-Vector3.UP*.007).is_empty(),"boot above unsupported edge")
+
 func trace(body,channel:int,point:Vector3,id:int,event:Dictionary):
 	var i:int=body.station(channel)
 	var barrel:Transform3D=body.tools[i].global_transform
@@ -90,6 +123,8 @@ func _run():
 		support.sync(host,g,0.,2)
 		var body=support.live[t.id]
 		meshes(body)
+		label=g.stage_label(step[0],step[1])
+		foundations(body)
 		var clock:=0.
 		for pattern in range(4):
 			var count:int=1 if pattern==0 else t.hands

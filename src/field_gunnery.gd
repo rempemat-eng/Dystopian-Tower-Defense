@@ -133,7 +133,7 @@ static func _nest(post,b,n:int,q:bool,e:bool):
 			post.feeds[i]=part
 	# Drum changer outside the gallery. Operators keep an uninterrupted
 	# sweep and the left-hand ladder still meets the gap in the parapet.
-	var well:=Vector3(.931,.554,0.)
+	var well:=Vector3(.956,.399,0.)
 	for d:float in BOTH:
 		_tie(b,well+Z*.235*d)
 	b.block(well,Vector3(.216,.071,.689),.017,GUN)
@@ -155,9 +155,9 @@ static func _nest(post,b,n:int,q:bool,e:bool):
 			for j in 4:
 				var center:=line+X*(j-.5*3.)*.319+Y*.112
 				var v:=X.rotated(Y,.026*sin(j*3.25))
-				b.pipe(center-v*.153,center+v*.153,.079,[HIDE,DUST,Color("9c845e")][j%3],11,.071)
+				b.pipe(center-v*.153,center+v*.153,.079,[Color("635441"),Color("766444"),Color("5d503e")][j%3],11,.071)
 				b.pipe(center+v*.143,center+v*.166,.044,HIDE,9,.022)
-				b.beam(center-v*.131+Z*.073*d,center+v*.129+Z*.073*d,.01,.013,DUST)
+				b.beam(center-v*.131+Z*.073*d,center+v*.129+Z*.073*d,.01,.013,Color("816c50"))
 	if q:_belt_tray(b,well)
 	if e:_shutters(b,well)
 
