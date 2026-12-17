@@ -26,7 +26,11 @@ const SPACING:={
 		["sight flak",1,0,-18.5,0,4],["sight flak",1,0,-18.5,3,4],
 		["sight flak",1,0,-18.5,4,5],["sight flak",1,0,-18.5,4,7],
 		["sight flak",1,0,-18.5,4,6],["sight flak",1,0,-18.5,6,4],
-		["sight flak",1,0,-18.5,6,7],["sight flak",1,0,-18.5,5,4]]}
+		["sight flak",1,0,-18.5,6,7],["sight flak",1,0,-18.5,5,4],
+		["sight flak",1,0,-17.0,4,6,-12.0,0.5],["sight flak",1,0,-17.0,4,6,-12.0,3.5],
+		["sight flak",1,0,-17.0,4,6,-6.0,3.5],["sight flak",1,0,-17.0,4,6,-6.0,5.8],
+		["sight flak",1,0,-16.0,4,6,-9.0,2.0],["sight flak",1,0,-16.0,4,6,-12.0,4.0],
+		["sight flak",1,0,-17.0,4,6,-3.0,2.0],["sight flak",1,0,-17.0,4,6,3.5,-3.0]]}
 
 var pattern:Array
 func _order(index:int)->Dictionary:
@@ -43,12 +47,15 @@ func _order(index:int)->Dictionary:
 				4:[0,4,2,3,6,1,7,8,9],
 				5:[0,2,4,7,6,1,3,8,9]}[variant]
 			for slot in plots.size():p.sites[slot]=sites[plots[slot]]
-			if pattern.size()==6:
+			if pattern.size()>=6:
 				var chosen:=[2,pattern[4],pattern[5]]
 				for spare in [6,1,3,8,9,7,4,5,0]:
 					if spare not in chosen:chosen.append(spare)
 				p.sites[0]=Vector2(pattern[3],-6.08)
 				for k in range(1,p.sites.size()):p.sites[k]=sites[chosen[k-1]]
+				if pattern.size()==8:
+					p.sites[1]=Vector2(pattern[6],-6.0)
+					p.sites[2]=Vector2(pattern[7],-6.0)
 			if variant in [3,4]:
 				p.posts[1]="repeater"
 				p.posts[3]="watch"
