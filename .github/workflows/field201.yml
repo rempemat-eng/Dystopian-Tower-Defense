@@ -5,7 +5,7 @@ on:
       group:
         description: Mixed trial or follow-up
         type: choice
-        options: [survey, paired]
+        options: [survey, support, paired]
         default: survey
   push:
     branches: [main]
@@ -13,7 +13,7 @@ permissions:
   contents: read
 jobs:
   trial:
-    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[field201]')
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[field201]') || contains(github.event.head_commit.message, '[field201-support]')
     runs-on: ubuntu-latest
     timeout-minutes: 24
     strategy:
@@ -24,7 +24,7 @@ jobs:
     env:
       STOP: ${{ matrix.site }}
       WING: ${{ matrix.wing }}
-      PART: ${{ inputs.group || 'survey' }}
+      PART: ${{ inputs.group || contains(github.event.head_commit.message, '[field201-support]') && 'support' || 'survey' }}
     steps:
     - name: Import the exact game and font set
       run: |
@@ -46,6 +46,17 @@ jobs:
         set -euo pipefail
         if [[ $PART == paired ]]; then
           python3 test/season/field201/followup.py "$STOP" "$WING" > orders
+        elif [[ $PART == support ]]; then
+          case "$STOP" in
+            siphon|draw) exit 0 ;;
+            registry|ferry) end=19 ;;
+            *) end=23 ;;
+          esac
+          for seed in good a b; do
+            for ((i=16+WING;i<=end;i+=2));do
+              if [[ $STOP != beds || $i -ge 20 ]]; then echo "$seed $i full"; fi
+            done
+          done > orders
         else
           for seed in good a b; do
             end=15

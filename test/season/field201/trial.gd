@@ -33,7 +33,7 @@ func _initialize():
 				return
 		quit()
 		return
-	if id<0 or id>=VARIANTS.size() or mode not in ["omit","full"] or not trial(args[0],args[1],id,mode):
+	if id<0 or id>=24 or mode not in ["omit","full"] or not trial(args[0],args[1],id,mode):
 		push_error("Bad trial "+str(args))
 		quit(1)
 		return
@@ -41,8 +41,9 @@ func _initialize():
 
 func trial(site:String,seed_order:String,index:int,mode:String)->bool:
 	var width:=Book.IDS.find(site)
-	var replacement:Array=VARIANTS[index]
-	var focus:=F if F in replacement else B if B in replacement else ""
+	var support:=index>=16
+	var replacement:Array=VARIANTS[index] if not support else [R,N]
+	var focus:=F if F in replacement or index>=20 else B if B in replacement or support else ""
 	if focus and Book.ISSUE[focus]>=width:return true
 	var g=Gate._file(site,"register").make(1)
 	var order:=Gate.new()
@@ -56,7 +57,21 @@ func trial(site:String,seed_order:String,index:int,mode:String)->bool:
 	var focal_slot:=-1
 	# One specialist per plan. Favour a second site over replacing the
 	# opener when there is more than one copy of the original job.
-	if focus:
+	var support_role:=""
+	if support:
+		# Keep the opening pair. Replace the third, fourth, fifth or
+		# sixth distinct crew, rolling repeat purchases into the
+		# original lead job. A specialist is always bought only once.
+		var jobs:=[]
+		for pair in plan:
+			if not pair[1] is String or pair[1] in jobs:continue
+			jobs.append(pair[1])
+			if jobs.size()==3+index%4:
+				support_role=pair[1]
+				focal_slot=pair[0]
+				break
+		if focal_slot==-1:return true
+	elif focus:
 		var replaced:String=[R,N][replacement.find(focus)]
 		for pair in plan:
 			if pair[1] is String and pair[1]==replaced:
@@ -67,6 +82,8 @@ func trial(site:String,seed_order:String,index:int,mode:String)->bool:
 		if pair[1] is String:
 			var old:String=pair[1]
 			var job:String=replacement[0] if old==R else replacement[1] if old==N else old
+			if support and old==support_role:
+				job=focus if pair[0]==focal_slot else plan[0][1]
 			if focus and job==focus and pair[0]!=focal_slot:
 				job="pitch" if "pitch" in replacement else ("watch" if "watch" in replacement else "mortar")
 			if job!=old:match_found=true
@@ -118,6 +135,7 @@ func trial(site:String,seed_order:String,index:int,mode:String)->bool:
 				if roles[other] in ["blade","comb","ferry_hand","ball","standpipe"]:continue
 				if not g.legal_site(g.map.sites[j],focus):continue
 				var room:=true
+				if at.distance_to(g.map.sites[j])<g.TOWER_SPACING+(.46 if focus==F else 0.)-.000001:continue
 				for rest in new_slot:
 					if rest==other:continue
 					var gap:float=g.TOWER_SPACING+(.46 if focus==F else 0.)+(.46 if roles[rest]==F else 0.)
