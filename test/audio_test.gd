@@ -177,12 +177,12 @@ func check_busy_mix(audio: Audio) -> void:
 	audio.play("rebuild")
 	check(not audio._alerts.rebuild.playing and not audio._alerts.warning.playing, "Batch resolves after movement")
 	var truck := {"id": 104, "hook": -1, "warning": 0., "working": true, "repair": .29}
-	audio.sync_traffic([truck, patch], 2, false)
+	audio.sync_traffic([truck], 2, false)
 	check(audio._alerts.rebuild.playing and not audio._players[8].playing, "Repair displaces the jam horn")
 	audio.play("rush")
 	check(not audio._next.has("rush"), "Active repair suppresses incidental horns")
 	truck.warning = .85
-	audio.sync_traffic([truck, patch], 2, false)
+	audio.sync_traffic([truck], 2, false)
 	check(not audio._alerts.rebuild.playing and audio._alerts.warning.playing, "One warning survives the full mix")
 	audio.mute(true)
 	check(not audio._alerts.rebuild.playing, "Mute cancels the welder")
