@@ -20,7 +20,15 @@ def sample(plan, seed, rounds):
                 swaps = {"repeater":rng.choice(single), "mortar":rng.choice(area)}
                 # Neither post is forced to survive the swap. Trial jobs
                 # go into an early paid slot, never a last-wave placeholder.
-                swaps[str(slot)] = job
+                if epoch==2:
+                    # A separate neighbourhood keeps the original opening.
+                    # Change a paid post in the first half, vary a second
+                    # refit, then play out the entire remaining shift.
+                    swaps = {}
+                    eligible = [i for i,k in enumerate(base) if 1<i<=len(base)//2 and k!=job]
+                    swaps[str(rng.choice(eligible or [slot]))] = job
+                else:
+                    swaps[str(slot)] = job
                 picked = [swaps.get(str(i),swaps.get(k,k)) for i,k in enumerate(base)]
                 desk = set(picked[1:] if picked[0]=="repeater" else picked)
                 if len(desk)>plan["capacity"] or len(desk)<3:
@@ -28,6 +36,10 @@ def sample(plan, seed, rounds):
                 if not set(picked[:5]).intersection({"repeater","nest","flak"}):
                     continue
                 sides = {str(i):rng.randrange(2) for i in range(len(base))}
+                if epoch==2:
+                    sides = {s: sides[s] for s in swaps}
+                    extra = str(rng.randrange(len(base)))
+                    sides[extra] = rng.randrange(2)
                 yield {"id": f'{plan["site"]}-{seed}-{epoch}-{turn:02}', "site":plan["site"],
                        "swap":swaps,"side":sides,"replay":True,"probe":job}
                 break

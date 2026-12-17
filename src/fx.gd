@@ -104,6 +104,13 @@ func _ready() -> void:
 	flights.z_index = 1
 	flights.draw.connect(_fly_scrap)
 
+# The high diffuse fill on these two dry yards compresses the tonal range.
+# Trim only the ends of the shared print curve, on both physical layers.
+func set_stock(site:String,world:ShaderMaterial):
+	var fill:Vector2={"deadwater":Vector2(.021,.053),"mill":Vector2(.043,.007)}.get(site,Vector2.ZERO)
+	if world:world.set_shader_parameter("fill_trim",fill)
+	if material:material.set_shader_parameter("fill_trim",fill)
+
 func _process(_dt: float) -> void:
 	# Erase the last flight on the first empty frame, then leave this canvas
 	# untouched between volleys.

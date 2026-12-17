@@ -2,6 +2,9 @@
 // Zero gives the previous print for the two proofs of the same frozen frame.
 uniform float print_strength : hint_range(0., 1.) = 1.;
 
+// Black and white trims for the two flatter, dusty lighting rigs.
+uniform vec2 fill_trim = vec2(0.);
+
 vec3 finish_print(vec3 display) {
 	float y = dot(display, vec3(.2126, .7152, .0722));
 	// Keep the black and white anchors. A small bias below the half tone
@@ -15,14 +18,20 @@ vec3 finish_print(vec3 display) {
 	// Keep the previous print at zero. Shift all three channels together so
 	// the chroma lift survives the extra contrast. Ease off towards snow.
 	float luma = y + curve;
-	float shade = .118 * (luma - .40)
-		- .018 * (1. - smoothstep(.13, .30, luma))
-		+ .011 * smoothstep(.46, .57, luma);
+	float shade = .094 * (luma - .40)
+		- .025 * (1. - smoothstep(.13, .29, luma))
+		+ .015 * smoothstep(.46, .57, luma);
+	shade -= fill_trim.x * (1. - smoothstep(.18, .29, luma));
+	shade += fill_trim.y * smoothstep(.42, .53, luma);
 	shade *= 1. - smoothstep(.57, .83, luma);
 	// Reserve headroom in the nearest channel. Never push a deep blue
 	// or a hot lamp to a new black or white clip.
 	float lower = min(plate.r, min(plate.g, plate.b));
 	float upper = max(plate.r, max(plate.g, plate.b));
 	float room = max(0., (shade < 0. ? lower : 1. - upper) - .006);
-	return plate + vec3(print_strength * clamp(shade, -.8 * room, .8 * room));
+	vec3 trimmed = plate + vec3(clamp(shade, -.8 * room, .8 * room));
+	// Leave two levels above black on glass and deep recesses, including
+	// subpixel edges composited into the eight-bit colour buffer.
+	vec3 toe = .011 * max(vec3(0.), 1. - max(trimmed, vec3(0.)) * 48.);
+	return mix(plate, trimmed + toe, print_strength);
 }

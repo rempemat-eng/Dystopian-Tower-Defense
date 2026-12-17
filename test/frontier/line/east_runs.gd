@@ -46,6 +46,13 @@ const LOCAL:={
 const NO_RATCHET:=["sight","scale","capstan","mortar","pitch","rack"]
 var invalid:=0
 
+# The two returns need cover before the late workshop. Give the extra
+# Ratchet its first branch and cover the back lane with a rifle before
+# finishing the mooring drum. The search varies this same order.
+static func dock_plan()->Array:
+	var plan:Array=LOCAL.dock
+	return plan.slice(0,18)+[[4,"repeater"],[2,0],[4,0],[8,"sight"],[2,0],[8,0],[8,0],[4,0]]
+
 static func hire(g,next_watch:String,refits=null)->bool:
 	var targets:={}
 	var plan:Array=LOCAL[g.map.id]
@@ -55,8 +62,7 @@ static func hire(g,next_watch:String,refits=null)->bool:
 			# instead of waiting for a fully upgraded pit.
 			plan=plan.slice(0,9)+[[7,"sight"],[7,1],[7,1],[3,"mortar"],[3,0],[3,0]]
 		else:
-			plan=plan.duplicate()
-			plan.insert(18,[4,"repeater"])
+			plan=dock_plan()
 	for row:Array in plan:
 		var p:Vector2=g.map.sites[row[0]]
 		var t:={}

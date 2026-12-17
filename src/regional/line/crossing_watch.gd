@@ -7,7 +7,7 @@ const SALT:=[
 	# then the Breakers try to push the next queue across the short block.
 	["Buffer crew",3.54,0.76,2.84,"bbbbrz hrbbsrd zbb rrbbzb brrds rbsrbr bbrrbz brbbr",
 		"Stop a Breaker before its rail buffer shoves the queue."],
-	["Drill shift",5.65,0.72,4.73,"crbrb bzr rbccbrrbccrbb rb hcbdsr rcrb bcrbr rccbbr",
+	["Drill shift",5.65,0.72,5.16,"crbrb bzr rbccbrrbccrbb rb hcbdsr rcrb bcrbr rccbbr",
 		"Cover the next turn before the Augers come up."],
 	["Salvage rights",5.31,0.68,4.85,"brhdrb bcs bccrcb rbr rdbbcrczb rbhdsb brbbr drbbrz",
 		"Choose which of the two recovery trains gets the crane."],
@@ -33,7 +33,7 @@ const SALT:=[
 		"Let the first Breakers bunch up before the next rush."],
 	["Rail priority",10.27,0.65,4.48,"krbrr rkk rbcozb hbrbdr rrdkkbrrzbrbcc kkb rbb rbs brozzr",
 		"Keep air cover when both Road bosses flag their escorts ahead."],
-	["Empty return",10.72,0.64,4.26,"hbrdcz drbbrb bccbrbrrbdrrz br ozbr ccbrrz hbrbdz rbbozb",
+	["Empty return",10.09,0.64,4.21,"hbrdcz drbbrb bccbrbrrbdrrz br ozbr ccbrrz hbrbdz rbbozb",
 		"Choose a safe lift while the last two escorts close in."],
 	["No free track",9.58,0.61,4.15,"rrbbrdb bccrdrb kbbrkkbc brrcrcb bbbdcrdr rbhXrbc rdbrkbrc cccckkkkkbbbbcrr",
 		"Save a crane lift for the wreck marked by the Rail jack."]
@@ -44,7 +44,7 @@ const COAST:=[
 	# other bank as the tide turns. Gliders take the upper line on eight.
 	["Silt trap",2.28,0.87,4.27,"crrtb hbscrb rcnrbr bcrbt bbrbct trbsct rrcbbn bhrbtr",
 		"Cover the return lane where Augers and Tenders rejoin."],
-	["Tide gauge",3.17,0.88,4.09,"hrbsrr bbrttt ttr brrbt rcbtrr rtbbbr bbrrtt bbrhbt brrtt",
+	["Tide gauge",2.81,0.88,3.80,"hrbsrr bbrttt btr brrbt rcbtrr rtbbbr bbrrtb bbrhbt brrtb",
 		"Save the pump for the three Tenders running together."],
 	["Ferry escort",3.77,0.82,4.47,"bnrtb tbbrr nrt rtrbz hrrzbb brrbtt bbrhzr bttrrr rbb",
 		"Stop the Breaker before a shielded van reaches the queue."],
@@ -56,7 +56,7 @@ const COAST:=[
 		"Break up the lead escort before the Road boss flags a Breaker through."],
 	["Low slack",4.14,0.99,4.38,"bbrrb rrbrb btbrbr rbbrh rbrbb bbrrbr rbrtr",
 		"Use the light patrols to strengthen the far side of the bridge."],
-	["Under the apron",5.15,0.79,4.33,"ccbrb hrbcrt trbcrc cbrrrb cbhrsr brrcbt ttrcbz rbbrcc",
+	["Under the apron",4.94,0.79,4.24,"ccbrb hrbcrt trbcrc cbrrrb cbhrsr brrcbt ttrcbz rbbrcc",
 		"Cover the far bank against the last pair of Augers."],
 	["Flood doors",5.43,0.75,4.32,"trbrh btrnr ntr rtbrrr rbbsbz brntr rbbhbr trtnrr ntrbrt",
 		"Drain a bank when Pontoon vans and Tenders arrive together."],
@@ -103,6 +103,9 @@ static func apply(g):
 	if salt:
 		# Small patrols follow closely on the empty first block.
 		g.waves[0].gap=1.95
+		# A scout pair crosses first. Save sustained air pressure for
+		# Sun in the cab, after players can finish a Cloudburst.
+		g.waves[3].formation="bbkkr rhrdb bbrb rbbhbr rrbrb brbdrb rbrbrb"
 	else:
 		# Close the gaps before the first air and freight surge. Traffic
 		# caught on the lower quay no longer waits for a second full tide.

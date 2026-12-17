@@ -35,6 +35,7 @@ static func panel(g,job:String,stage:int,side:int)->Dictionary:
 	if not start:return {}
 	var first:Dictionary=g._stock_stats(job,2,branch)
 	var cost:=prices(g.tower_spec(job).cost,start.upgrade_cost,first.upgrade_cost)
+	var initial_cycle:float=first.rate
 	var rig:int=RIG[stage]
 	var s:=start
 	if stage in [2,3]:
@@ -52,7 +53,7 @@ static func panel(g,job:String,stage:int,side:int)->Dictionary:
 		var cadence:float=g._stock_stats(job,1,0).rate
 		s.rate=maxf(s.rate,cadence*[0.,1.,1.06,1.12,1.14,1.21,1.24][stage])
 		if stage>=5 and branch==0:
-			s.rate=maxf(s.rate,first.rate*(1.06 if stage==5 else 1.1))
+			s.rate=maxf(s.rate,initial_cycle*(1.06 if stage==5 else 1.1))
 	if stage in [2,3,5]:
 		if job=="mortar":s.max_damage=roundi(s.damage*g.JAM_MULTIPLIER)
 		if job=="sight":s.max_damage=s.damage*2

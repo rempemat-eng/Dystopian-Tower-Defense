@@ -124,6 +124,7 @@ func _pose(g,job:String,site:Vector2,goal:int,side:int):
 		if stage==3:expect(paid==installed+old_first,"Cost through the fork must match old level two")
 		if stage==5:expect(paid==installed+old_first+old_last+roundi(old_last*.29),"Final price must include one signature premium")
 		expect(t.shots==before.shots and is_equal_approx(t.cooldown*t.rate,.39),"Lost shot count or reload progress")
+		if t.damage==0:expect(t.rate>=before.rate,"A support purchase cannot make its reset slower")
 		# Utility crews may gain only reach or speed. Damage crews can
 		# trade cadence for a heavier shot, e.g. the Gun nest E guns.
 		expect(t.damage>before.damage or t.rate>before.rate or t.range>before.range or t.get("hands",0)>before.get("hands",0),

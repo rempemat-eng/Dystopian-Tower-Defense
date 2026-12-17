@@ -36,7 +36,7 @@ jobs:
       run: |
         set -euo pipefail
         ./godot --headless -s test/frontier/line/search.gd -- plans plans.jsonl
-        python3 tools/field_search.py plans.jsonl "$STOP" --rounds 2 > all.jsonl
+        python3 tools/field_search.py plans.jsonl "$STOP" --rounds 3 > all.jsonl
         split --numeric-suffixes --number=r/4 all.jsonl hand
         ls hand?? | xargs -P4 -n1 bash -c '
           timeout 1040 ./godot --headless -s test/frontier/line/search.gd -- "$1" "$1.ledger" > "$1.log" 2>&1 || exit 1

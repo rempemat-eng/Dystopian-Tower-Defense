@@ -75,7 +75,7 @@ func _order(index:int)->Dictionary:
 			plan[17]=[7,"repeater"]
 			plan.insert(22,[7,1])
 		if site=="mill":plan.insert(19,[8,"repeater"])
-		if site=="dock":plan.insert(18,[4,"repeater"])
+		if site=="dock":plan=East.dock_plan()
 		for step in plan:
 			var plot:int=step[0]
 			if step[1] is String:

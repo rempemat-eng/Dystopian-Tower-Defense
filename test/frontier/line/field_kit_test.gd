@@ -37,7 +37,7 @@ func _initialize():
 						var at:=kit.transform*v
 						limit=maxf(limit,Vector2(at.x,at.z).length())
 					check(limit<1.07 and kit.mesh.get_aabb().position.y>=0.,tag+" inside footings")
-				var offset:=PI*.5 if job in Field.REAR else 0.
+				var offset:=PI*.5 if job in Field.REAR else PI if job=="condenser" else 0.
 				check(kit.visible and absf(angle_difference(kit.rotation.y,bed.rotation.y+offset))<.0001,tag+" aligned to sill")
 				var shape:=kit.mesh
 				Field.fit(base,job,step,path,.19)

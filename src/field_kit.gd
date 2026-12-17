@@ -18,15 +18,15 @@ const BRASS=Stock.BRASS
 const IRON=Stock.IRON
 const STEEL=Stock.STEEL
 const CANVAS=Stock.CANVAS
-# Stock runs lengthwise behind traps and the condenser, clear of their
-# tracks and water level. Short racks fit below the moving gallery guns.
-const REAR=["comb","block","condenser"]
+# Keep the trap tracks clear. The condenser carries its supply to
+# port, opposite the sight glass and clear of the fan housing.
+const REAR=["comb","block"]
 const SIZES={
 	"mortar":Vector3(.70,1,1),"winch":Vector3(1,.85,1),
 	"pitch":Vector3(1,.61,1),"rack":Vector3(1,.72,1),
 	"standpipe":Vector3(1,.85,.82),"gang":Vector3(1,1,.82),
 	"bell":Vector3(.83,1,1),"sorter":Vector3(1,.72,1),
-	"capstan":Vector3(1,1,.82),"grit":Vector3(.70,1,1),
+	"condenser":Vector3(.70,1,1),"capstan":Vector3(1,1,.82),"grit":Vector3(.70,1,1),
 	"blade":Vector3(.83,1,1),"nest":Vector3(1,.61,1)}
 static var cache:={}
 static var finish:ShaderMaterial
@@ -62,6 +62,7 @@ static func fit(post:Node3D,job:String,stage:int,branch:int,built:=1.):
 		var bed:Node3D=post.get_node_or_null("Plinth")
 		var face:float=bed.rotation.y if bed else 0.
 		if job in REAR:face+=PI*.5
+		if job=="condenser":face+=PI
 		kit.scale=SIZES.get(job,Vector3.ONE)
 		kit.rotation.y=face
 		# A narrower case shifts out to the same perimeter.

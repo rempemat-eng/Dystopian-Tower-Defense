@@ -145,7 +145,7 @@ const RETURNS_CHALLENGE:={
 		["Check both drums",1.36,1.05,4.62,"LhsL rbbr Nrrh rbLL hsrR brrb"],
 		["Second descent",1.98,.89,4.38,"LLhrb Nbrs hsbL LrbR ozbr hbrb rbrN"],
 		["Unsealed drums",2.57,.74,4.12,"Nhbrb LLbr rbhr ozrh hhsrR bLhrL brbb"],
-		["Lift queue",3.12,.72,3.97,"LLhrr hrrb Nhsr rbrLL hhbs rrrL Lhrb"],
+		["Lift queue",2.96,.75,3.97,"LLhrr hrrb Nhsr rbrLL hbrs rrrL Lhrb"],
 		["Truck and trailer",3.87,.77,4.44,"LLhrb Nrrs D rbrL Lhbr hsrb LLhr"],
 		["One brake left",3.88,.78,4.32,"LLhrb Nrb hhrL LWhhs bLrhr srLbr hbLhrL"]],
 	"thaw":[
