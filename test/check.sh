@@ -18,6 +18,7 @@ run_suite() {
     fi
 }
 run_godot --import
+python3 tools/reference_report.py
 bash test/survey/check.sh
 run_suite test/survey/traverse.gd
 run_suite test/survey/machinery.gd
