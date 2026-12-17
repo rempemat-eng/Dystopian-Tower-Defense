@@ -17,7 +17,7 @@ const SITES:=[
 	Vector2(3.7,-1.48),Vector2(3.3,3.47),Vector2(8.52,.27),Vector2(-5.13,-8.56),
 	Vector2(-5.62,3.76),Vector2(1.28,-6.24),Vector2(6.15,7.61),Vector2(10.69,-6.11),
 	Vector2(10.92,6.71),Vector2(11.35,-.49),Vector2(13.8,1.45),Vector2(-.67,-6.98),
-	Vector2(-3.19,3.58),Vector2(-2.11,8.75),Vector2(-2.48,-7.82)]
+	Vector2(-3.19,3.58),Vector2(-2.11,8.75),Vector2(-2.35,-9.11)]
 const BLOCKS:=[
 	["tank",Vector2(20.63,-3.71),Vector2(2.02,2.02),0.],
 	["tank",Vector2(20.63,3.79),Vector2(2.02,2.02),0.],

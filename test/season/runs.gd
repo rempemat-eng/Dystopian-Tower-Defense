@@ -34,6 +34,8 @@ func shift(site:String,style:String,speed:int):
 	var band:=0
 	var idle:=0
 	var foremen:=[]
+	var hull:Dictionary={}
+	var gate_hp:="none"
 	var thirds:=[0.,0.,0.]
 	var sizes:=[0,0,0]
 	check(g.waves.size()>=25 and initial==20,"book length and reserve")
@@ -51,6 +53,11 @@ func shift(site:String,style:String,speed:int):
 			check(false,"launch")
 			break
 		while g.phase=="wave" and ticks<2400:
+			if g.wave==g.waves.size() and not hull:
+				for e in g.enemies:
+					if e.type=="boss":
+						hull=e
+						break
 			if not weak:pilot.act(g,ticks)
 			if not pilot.failure.is_empty():
 				check(false,pilot.failure)
@@ -62,6 +69,10 @@ func shift(site:String,style:String,speed:int):
 				if g.phase!="wave":break
 			for ev in g.events:
 				if ev.kind in ["leak","cutoff"]:meter.gate(ev)
+				if ev.kind in ["leak","cutoff"] and ev.type=="boss" and hull:
+					gate_hp="%d/%d"%[hull.hp,hull.max_hp]
+					meter.current.boss_hp=hull.hp
+					meter.current.boss_full=hull.max_hp
 				if ev.kind=="leak":leaks[ev.type]=leaks.get(ev.type,0)+1
 			g.events.clear()
 			ticks+=1
@@ -94,7 +105,7 @@ func shift(site:String,style:String,speed:int):
 	var stars:int=g.run_summary().stars
 	var quiet:=idle*10./maxf(seconds,.001)
 	for i in 3:thirds[i]=snappedf(thirds[i]/maxi(1,sizes[i]),.1)
-	print("SUM %s %s W%d %d reserve %d scrap %dm%02ds in-band %d/%d quiet %.1f%% easy %d reach %s foreman %s"%[tag,g.phase,rows.size(),g.water,g.scrap,int(seconds/60.),int(seconds)%60,band,rows.size(),quiet,streak,thirds,foremen])
+	print("SUM %s %s W%d %d reserve %d scrap %dm%02ds in-band %d/%d quiet %.1f%% easy %d reach %s foreman %s boss through %s"%[tag,g.phase,rows.size(),g.water,g.scrap,int(seconds/60.),int(seconds)%60,band,rows.size(),quiet,streak,thirds,foremen,gate_hp])
 	print("REF ",JSON.stringify({"pressure":meter.rows,"spells":g.spell_casts,"speed":speed,"frames":frames,"play_seconds":frames/60.,"site":site,"mode":g.mode,"contract":0,"player":style,"rows":rows,"phase":g.phase,
 		"salvage":l.salvage,"spent":l.spent,"stock":initial,"saved":g.pickups.saved,"stars":stars,"seconds":seconds,"band":band,"quiet":quiet,"easy":streak,"thirds":thirds}))
 	if last_wave>0:return

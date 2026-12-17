@@ -4,19 +4,19 @@ extends RefCounted
 ## course, switching to the lower ridge once the first officer has gone.
 # Each line gives the name, strength, interval, rest, formation and watch.
 const BOOK:=[
-	["The flume riders",.96,1.29,4.77,"bbb Bbb brb brr BbB brb bBr",
+	["The flume riders",.96,1.29,4.77,"bbb Bbb brt brr BbB brb bBr",
 		"Put one gun on the descent and leave the Ratchet watching the riders."],
-	["Header test",1.21,1.16,4.55,"bhrb rrBb Bbr rhr bBB brrb hrr",
+	["Header test",1.21,1.16,4.55,"btrb rrBb Bbr rhr bBB brrb hrr",
 		"Watch for the wash to hold the Bowser on the return bend."],
 	["Second coupling",1.45,1.29,4.31,"trb BBbr brt rrb Bbb rrt brBr",
 		"Cut a water cart loose or hit the tractor hard on both passes."],
-	["Dry race",1.57,1.02,4.28,"Brbr bbrr brbBB hrbs Bbbr bBbr brBB",
+	["Dry race",1.57,1.02,4.28,"Brbr bbrr btbBB hrbs Bbbr bBbr brBB",
 		"Cover the short eastern shelf against groups of riders."],
 	["Seized brakes",1.9,1.03,4.38,"rzbB rrb rzbr hsrbr Bbb rzzrb brbB",
 		"Break the rail rams before they can shove their way through the wash."],
 	["Roof crew",2.28,1.17,4.23,"kbBr rbrk hbr rBk kbbr rrb krBB",
 		"The first Gliders pass high over the header."],
-	["Lunch carts",1.84,1.23,4.07,"tbb brBr bbB tbr bbbrb Bbb rtb",
+	["Lunch carts",1.84,1.23,4.07,"tbb brBr bbB rbr bbbrb Bbb rrb",
 		"Use the lighter escorts to improve your return guns."],
 	["Two deep",2.59,1.19,4.14,"hhtb bBs trb rzbr Bbrs hsr zrbB",
 		"Take the first Bowser wreck before the second load crushes it."],
@@ -28,7 +28,7 @@ const BOOK:=[
 		"Keep riders and gliders apart by covering the shelf before the bend."],
 	["Dry flags",3.91,1.04,3.94,"rozb rBB brbBrz cbcc rkBr ozrb rsBB",
 		"Stop a Road boss before it flags the Breaker past the queue."],
-	["Chief of the cut",4.58,1.,3.75,"rzcb tkB rrozt bBbbB hrrs trBb bczrb",
+	["Chief of the cut",4.82,1.,3.75,"rzcb tkB rrozt bBbbB hrrs trBb bczrb",
 		"The armoured Road boss leads the tractor through the wash."],
 	["Sweepers",3.1,1.36,4.17,"brb Brr brrb bbrB trr bbBr bbB",
 		"Refit a gun on the shared delivery road before the wings move south."],
@@ -50,9 +50,9 @@ const BOOK:=[
 		"Hold the second Breaker while its officer tries to wave it on."],
 	["Water to spare",5.82,1.14,4.24,"hrB hrbr bBtr tbrs bzBb ttkb bbrB",
 		"Bank loose loads before the last two crossings."],
-	["The last descent",7.74,.83,3.79,"rttczB ccbb krBrb rhrbs ozrtb cczk kBrBB brrt",
+	["The last descent",8.31,.83,3.79,"rttczB cctb krBrb rhrbs ozttb cctk kBrBB brtt",
 		"Set up a clear shot along the return for the collector behind this train."],
-	["Pay at the bend",7.25,.84,3.77,"rrtbr cBrk hrrzB rttXbr kBkrb rtBrs brkkkkB bbBr",
+	["Pay at the bend",7.25,.84,3.77,"rrtbr cBrk hrrzB rttXbr kBkrb rtBrs brkkkkB bkBr",
 		"The Toll collector stops to ram before the two roads meet. Put it under fire there."]]
 
 static func watch()->Array:

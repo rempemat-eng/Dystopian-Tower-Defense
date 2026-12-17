@@ -29,7 +29,7 @@ const BLOCKS:=[
 	["court",Vector2(-20.1,-7.43),Vector2(2.61,2.44),0.],
 	["freight",Vector2(12.49,-9.38),Vector2(2.01,1.87),0.],
 	["shed",Vector2(17.,-10.03),Vector2(1.17,1.51),0.],
-	["store",Vector2(-17.54,9.59),Vector2(5.42,1.44),0.],
+	["store",Vector2(-17.54,10.12),Vector2(5.42,1.44),0.],
 	["ward",Vector2(19.52,8.79),Vector2(3.26,2.14),0.],
 	["garage",Vector2(20.86,1.37),Vector2(3.38,1.52),0.],
 	["stalls",Vector2(-24.83,-7.12),Vector2(1.1,3.18),0.],
@@ -70,7 +70,7 @@ static func definition()->Dictionary:
 	roster.q={"type":"shutter","name":"Shutter lorry","hp":154,"speed":2.82,"length":2.25,
 		"reward":4,"damage":3,"screen":0.,"parked":false,"parking":false,
 		"hint":"Screens one ramp for 4.5 seconds. Move the lorry or shoot over it."}
-	roster.w={"type":"boss","machine":"ward","name":"Ward breaker","hp":912,"speed":2.12,"length":3.65,
+	roster.w={"type":"boss","machine":"ward","name":"Ward breaker","hp":395,"speed":2.12,"length":3.65,
 		"reward":15,"damage":6,"nets":2,"hint":"Two catch nets stop a hit each. Open with a fast gun."}
 	var air:=[MARKET.front(),Vector2(-19.,1.),Vector2(-10.,-4.81),Vector2(-2.99,-3.84),MARKET.back()]
 	return {"id":"draw","title":"First draw","rules":preload("res://src/regional/draw/screen.gd"),
