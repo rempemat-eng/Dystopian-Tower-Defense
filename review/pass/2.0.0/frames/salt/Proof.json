@@ -1,0 +1,322 @@
+{
+  "site": "salt",
+  "index": 2,
+  "commit": "53d165dfeea3768e81084fa45e30d6051d86b231",
+  "kit": [
+    "repeater",
+    "comb",
+    "mortar",
+    "winch",
+    "flak",
+    "sight"
+  ],
+  "legs": [
+    {
+      "spans": [
+        0,
+        3249,
+        6294,
+        8965,
+        11679
+      ],
+      "held": [
+        20,
+        18,
+        18,
+        14
+      ],
+      "scrap": [
+        143,
+        110,
+        88,
+        107
+      ]
+    },
+    {
+      "spans": [
+        0,
+        2248,
+        4254,
+        6673,
+        9175
+      ],
+      "held": [
+        20,
+        20,
+        15,
+        15
+      ],
+      "scrap": [
+        103,
+        69,
+        113,
+        132
+      ]
+    },
+    {
+      "spans": [
+        0,
+        1770,
+        4282,
+        6676,
+        12137
+      ],
+      "held": [
+        20,
+        20,
+        14,
+        8
+      ],
+      "scrap": [
+        65,
+        129,
+        33,
+        73
+      ]
+    }
+  ],
+  "waves": [
+    {
+      "leg": 1,
+      "wave": 1,
+      "name": "Backhaul",
+      "loss": 0,
+      "reach": 54.5,
+      "line": 13,
+      "busy": 0.6196,
+      "start": 0,
+      "end": 3249
+    },
+    {
+      "leg": 1,
+      "wave": 2,
+      "name": "Mirror light",
+      "loss": 2,
+      "reach": 100.0,
+      "line": 14,
+      "busy": 0.7655,
+      "start": 3249,
+      "end": 6294
+    },
+    {
+      "leg": 1,
+      "wave": 3,
+      "name": "Drill shift",
+      "loss": 0,
+      "reach": 81.8,
+      "line": 18,
+      "busy": 0.836,
+      "start": 6294,
+      "end": 8965
+    },
+    {
+      "leg": 1,
+      "wave": 4,
+      "name": "Priority crossing",
+      "loss": 4,
+      "reach": 100.0,
+      "line": 17,
+      "busy": 0.7082,
+      "start": 8965,
+      "end": 11679
+    },
+    {
+      "leg": 2,
+      "wave": 1,
+      "name": "Cable rights",
+      "loss": 0,
+      "reach": 53.9,
+      "line": 6,
+      "busy": 0.7144,
+      "start": 0,
+      "end": 2248
+    },
+    {
+      "leg": 2,
+      "wave": 2,
+      "name": "Buffer crew",
+      "loss": 0,
+      "reach": 57.5,
+      "line": 7,
+      "busy": 0.6889,
+      "start": 2248,
+      "end": 4254
+    },
+    {
+      "leg": 2,
+      "wave": 3,
+      "name": "Sun in the cab",
+      "loss": 5,
+      "reach": 100.0,
+      "line": 8,
+      "busy": 0.6652,
+      "start": 4254,
+      "end": 6673
+    },
+    {
+      "leg": 2,
+      "wave": 4,
+      "name": "Shunting limits",
+      "loss": 0,
+      "reach": 68.8,
+      "line": 10,
+      "busy": 0.7482,
+      "start": 6673,
+      "end": 9175
+    },
+    {
+      "leg": 3,
+      "wave": 1,
+      "name": "Salvage rights",
+      "loss": 0,
+      "reach": 23.6,
+      "line": 7,
+      "busy": 0.8237,
+      "start": 0,
+      "end": 1770
+    },
+    {
+      "leg": 3,
+      "wave": 2,
+      "name": "Salt sweep",
+      "loss": 0,
+      "reach": 59.9,
+      "line": 7,
+      "busy": 0.6919,
+      "start": 1770,
+      "end": 4282
+    },
+    {
+      "leg": 3,
+      "wave": 3,
+      "name": "Pan reflections",
+      "loss": 6,
+      "reach": 100.0,
+      "line": 11,
+      "busy": 0.6867,
+      "start": 4282,
+      "end": 6676
+    },
+    {
+      "leg": 3,
+      "wave": 4,
+      "name": "No free track",
+      "loss": 6,
+      "reach": 100.0,
+      "line": 13,
+      "busy": 0.8407,
+      "start": 6676,
+      "end": 12137
+    }
+  ],
+  "peak": {
+    "leg": 3,
+    "wave": 4,
+    "name": "No free track",
+    "loss": 6,
+    "reach": 100.0,
+    "line": 13,
+    "busy": 0.8407,
+    "start": 6676,
+    "end": 12137
+  },
+  "start": 7606,
+  "tilt": 35,
+  "zoom": 165,
+  "preset": "Medium",
+  "fps": 12,
+  "frames": 720,
+  "snapshots": [
+    1,
+    3,
+    4
+  ],
+  "duration": 60,
+  "Opening": {
+    "commit": "53d165dfeea3768e81084fa45e30d6051d86b231",
+    "engine": "4.7.2-stable (official)",
+    "kit": [
+      "repeater",
+      "comb",
+      "mortar",
+      "winch",
+      "flak",
+      "sight"
+    ],
+    "leg": 1,
+    "reserve": 20,
+    "scrap": 33,
+    "seconds": 18.4,
+    "shot": "Opening",
+    "site": "salt",
+    "traffic": 11,
+    "wave": 1
+  },
+  "Midpoint": {
+    "commit": "53d165dfeea3768e81084fa45e30d6051d86b231",
+    "engine": "4.7.2-stable (official)",
+    "kit": [
+      "repeater",
+      "comb",
+      "mortar",
+      "winch",
+      "flak",
+      "sight"
+    ],
+    "leg": 2,
+    "reserve": 17,
+    "scrap": 76,
+    "seconds": 21.3666666666667,
+    "shot": "Midpoint",
+    "site": "salt",
+    "traffic": 6,
+    "wave": 3
+  },
+  "Final": {
+    "commit": "53d165dfeea3768e81084fa45e30d6051d86b231",
+    "engine": "4.7.2-stable (official)",
+    "kit": [
+      "repeater",
+      "comb",
+      "mortar",
+      "winch",
+      "flak",
+      "sight"
+    ],
+    "leg": 3,
+    "reserve": 10,
+    "scrap": 5,
+    "seconds": 61.7,
+    "shot": "Final",
+    "site": "salt",
+    "traffic": 7,
+    "wave": 4
+  },
+  "Play": {
+    "commit": "53d165dfeea3768e81084fa45e30d6051d86b231",
+    "engine": "4.7.2-stable (official)",
+    "first_wave": 4,
+    "frames": 720,
+    "kit": [
+      "repeater",
+      "comb",
+      "mortar",
+      "winch",
+      "flak",
+      "sight"
+    ],
+    "last_wave": 4,
+    "leg": 3,
+    "reserve": 9,
+    "scrap": 13,
+    "shot": "Play",
+    "site": "salt",
+    "start": 7606,
+    "ticks": 3600
+  },
+  "audio": {
+    "channels": 2,
+    "codec": "aac",
+    "average_dBFS": -20.1
+  }
+}

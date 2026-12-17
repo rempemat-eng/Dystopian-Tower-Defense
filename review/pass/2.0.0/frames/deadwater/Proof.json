@@ -1,0 +1,322 @@
+{
+  "site": "deadwater",
+  "index": 0,
+  "commit": "53d165dfeea3768e81084fa45e30d6051d86b231",
+  "kit": [
+    "repeater",
+    "comb",
+    "mortar",
+    "winch",
+    "pitch",
+    "flak"
+  ],
+  "legs": [
+    {
+      "spans": [
+        0,
+        4183,
+        7085,
+        10119,
+        15004
+      ],
+      "held": [
+        17,
+        17,
+        16,
+        11
+      ],
+      "scrap": [
+        114,
+        119,
+        45,
+        84
+      ]
+    },
+    {
+      "spans": [
+        0,
+        3905,
+        7922,
+        11424,
+        15154
+      ],
+      "held": [
+        20,
+        20,
+        20,
+        20
+      ],
+      "scrap": [
+        172,
+        169,
+        148,
+        31
+      ]
+    },
+    {
+      "spans": [
+        0,
+        2875,
+        5987,
+        9039,
+        15162
+      ],
+      "held": [
+        19,
+        19,
+        19,
+        19
+      ],
+      "scrap": [
+        169,
+        77,
+        53,
+        41
+      ]
+    }
+  ],
+  "waves": [
+    {
+      "leg": 1,
+      "wave": 1,
+      "name": "Water carriers",
+      "loss": 3,
+      "reach": 100.0,
+      "line": 13,
+      "busy": 0.5094,
+      "start": 0,
+      "end": 4183
+    },
+    {
+      "leg": 1,
+      "wave": 2,
+      "name": "Late brakes",
+      "loss": 0,
+      "reach": 75.5,
+      "line": 13,
+      "busy": 0.694,
+      "start": 4183,
+      "end": 7085
+    },
+    {
+      "leg": 1,
+      "wave": 3,
+      "name": "Second hook",
+      "loss": 1,
+      "reach": 100.0,
+      "line": 16,
+      "busy": 0.6777,
+      "start": 7085,
+      "end": 10119
+    },
+    {
+      "leg": 1,
+      "wave": 4,
+      "name": "Twin bowsers",
+      "loss": 5,
+      "reach": 100.0,
+      "line": 15,
+      "busy": 0.5369,
+      "start": 10119,
+      "end": 15004
+    },
+    {
+      "leg": 2,
+      "wave": 1,
+      "name": "Hook and haul",
+      "loss": 0,
+      "reach": 81.6,
+      "line": 16,
+      "busy": 0.6988,
+      "start": 0,
+      "end": 3905
+    },
+    {
+      "leg": 2,
+      "wave": 2,
+      "name": "Fence runners",
+      "loss": 0,
+      "reach": 81.0,
+      "line": 16,
+      "busy": 0.6385,
+      "start": 3905,
+      "end": 7922
+    },
+    {
+      "leg": 2,
+      "wave": 3,
+      "name": "Tanker yard",
+      "loss": 0,
+      "reach": 81.0,
+      "line": 14,
+      "busy": 0.6162,
+      "start": 7922,
+      "end": 11424
+    },
+    {
+      "leg": 2,
+      "wave": 4,
+      "name": "Cross traffic",
+      "loss": 0,
+      "reach": 75.7,
+      "line": 14,
+      "busy": 0.9019,
+      "start": 11424,
+      "end": 15154
+    },
+    {
+      "leg": 3,
+      "wave": 1,
+      "name": "Cold engines",
+      "loss": 1,
+      "reach": 100.0,
+      "line": 13,
+      "busy": 0.6765,
+      "start": 0,
+      "end": 2875
+    },
+    {
+      "leg": 3,
+      "wave": 2,
+      "name": "Empty saddle",
+      "loss": 0,
+      "reach": 76.8,
+      "line": 10,
+      "busy": 0.6992,
+      "start": 2875,
+      "end": 5987
+    },
+    {
+      "leg": 3,
+      "wave": 3,
+      "name": "Tow in tandem",
+      "loss": 0,
+      "reach": 73.7,
+      "line": 14,
+      "busy": 0.8722,
+      "start": 5987,
+      "end": 9039
+    },
+    {
+      "leg": 3,
+      "wave": 4,
+      "name": "The toll road",
+      "loss": 0,
+      "reach": 77.6,
+      "line": 16,
+      "busy": 0.8873,
+      "start": 9039,
+      "end": 15162
+    }
+  ],
+  "peak": {
+    "leg": 1,
+    "wave": 4,
+    "name": "Twin bowsers",
+    "loss": 5,
+    "reach": 100.0,
+    "line": 15,
+    "busy": 0.5369,
+    "start": 10119,
+    "end": 15004
+  },
+  "start": 10761,
+  "tilt": 35,
+  "zoom": 165,
+  "preset": "Medium",
+  "fps": 12,
+  "frames": 720,
+  "snapshots": [
+    1,
+    1,
+    4
+  ],
+  "duration": 60,
+  "Opening": {
+    "commit": "53d165dfeea3768e81084fa45e30d6051d86b231",
+    "engine": "4.7.2-stable (official)",
+    "kit": [
+      "repeater",
+      "comb",
+      "mortar",
+      "winch",
+      "pitch",
+      "flak"
+    ],
+    "leg": 1,
+    "reserve": 20,
+    "scrap": 14,
+    "seconds": 23.7,
+    "shot": "Opening",
+    "site": "deadwater",
+    "traffic": 11,
+    "wave": 1
+  },
+  "Midpoint": {
+    "commit": "53d165dfeea3768e81084fa45e30d6051d86b231",
+    "engine": "4.7.2-stable (official)",
+    "kit": [
+      "repeater",
+      "comb",
+      "mortar",
+      "winch",
+      "pitch",
+      "flak"
+    ],
+    "leg": 2,
+    "reserve": 20,
+    "scrap": 79,
+    "seconds": 34.4833333333333,
+    "shot": "Midpoint",
+    "site": "deadwater",
+    "traffic": 14,
+    "wave": 1
+  },
+  "Final": {
+    "commit": "53d165dfeea3768e81084fa45e30d6051d86b231",
+    "engine": "4.7.2-stable (official)",
+    "kit": [
+      "repeater",
+      "comb",
+      "mortar",
+      "winch",
+      "pitch",
+      "flak"
+    ],
+    "leg": 3,
+    "reserve": 19,
+    "scrap": 55,
+    "seconds": 42.3,
+    "shot": "Final",
+    "site": "deadwater",
+    "traffic": 11,
+    "wave": 4
+  },
+  "Play": {
+    "commit": "53d165dfeea3768e81084fa45e30d6051d86b231",
+    "engine": "4.7.2-stable (official)",
+    "first_wave": 4,
+    "frames": 720,
+    "kit": [
+      "repeater",
+      "comb",
+      "mortar",
+      "winch",
+      "pitch",
+      "flak"
+    ],
+    "last_wave": 4,
+    "leg": 1,
+    "reserve": 14,
+    "scrap": 84,
+    "shot": "Play",
+    "site": "deadwater",
+    "start": 10761,
+    "ticks": 3600
+  },
+  "audio": {
+    "channels": 2,
+    "codec": "aac",
+    "average_dBFS": -21.3
+  }
+}

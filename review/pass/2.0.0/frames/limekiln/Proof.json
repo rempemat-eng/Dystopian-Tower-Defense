@@ -1,0 +1,322 @@
+{
+  "site": "limekiln",
+  "index": 1,
+  "commit": "53d165dfeea3768e81084fa45e30d6051d86b231",
+  "kit": [
+    "repeater",
+    "pitch",
+    "mortar",
+    "winch",
+    "flak",
+    "comb"
+  ],
+  "legs": [
+    {
+      "spans": [
+        0,
+        3176,
+        6449,
+        9901,
+        12957
+      ],
+      "held": [
+        20,
+        19,
+        17,
+        17
+      ],
+      "scrap": [
+        99,
+        157,
+        150,
+        52
+      ]
+    },
+    {
+      "spans": [
+        0,
+        3174,
+        6067,
+        9132,
+        12375
+      ],
+      "held": [
+        20,
+        20,
+        20,
+        19
+      ],
+      "scrap": [
+        165,
+        159,
+        105,
+        145
+      ]
+    },
+    {
+      "spans": [
+        0,
+        3057,
+        6204,
+        9253,
+        14737
+      ],
+      "held": [
+        20,
+        20,
+        16,
+        16
+      ],
+      "scrap": [
+        139,
+        206,
+        132,
+        22
+      ]
+    }
+  ],
+  "waves": [
+    {
+      "leg": 1,
+      "wave": 1,
+      "name": "White load",
+      "loss": 0,
+      "reach": 63.0,
+      "line": 13,
+      "busy": 0.5882,
+      "start": 0,
+      "end": 3176
+    },
+    {
+      "leg": 1,
+      "wave": 2,
+      "name": "High wire",
+      "loss": 1,
+      "reach": 100.0,
+      "line": 16,
+      "busy": 0.7342,
+      "start": 3176,
+      "end": 6449
+    },
+    {
+      "leg": 1,
+      "wave": 3,
+      "name": "Under the belt",
+      "loss": 2,
+      "reach": 100.0,
+      "line": 18,
+      "busy": 0.675,
+      "start": 6449,
+      "end": 9901
+    },
+    {
+      "leg": 1,
+      "wave": 4,
+      "name": "Twin tips",
+      "loss": 0,
+      "reach": 70.4,
+      "line": 19,
+      "busy": 0.8213,
+      "start": 9901,
+      "end": 12957
+    },
+    {
+      "leg": 2,
+      "wave": 1,
+      "name": "Buffer stop",
+      "loss": 0,
+      "reach": 64.1,
+      "line": 18,
+      "busy": 0.6711,
+      "start": 0,
+      "end": 3174
+    },
+    {
+      "leg": 2,
+      "wave": 2,
+      "name": "Crosswind",
+      "loss": 0,
+      "reach": 61.4,
+      "line": 17,
+      "busy": 0.6619,
+      "start": 3174,
+      "end": 6067
+    },
+    {
+      "leg": 2,
+      "wave": 3,
+      "name": "Scale queue",
+      "loss": 0,
+      "reach": 62.6,
+      "line": 23,
+      "busy": 0.6829,
+      "start": 6067,
+      "end": 9132
+    },
+    {
+      "leg": 2,
+      "wave": 4,
+      "name": "Blind siding",
+      "loss": 1,
+      "reach": 100.0,
+      "line": 20,
+      "busy": 0.6725,
+      "start": 9132,
+      "end": 12375
+    },
+    {
+      "leg": 3,
+      "wave": 1,
+      "name": "Upper bench",
+      "loss": 0,
+      "reach": 65.9,
+      "line": 16,
+      "busy": 0.6683,
+      "start": 0,
+      "end": 3057
+    },
+    {
+      "leg": 3,
+      "wave": 2,
+      "name": "Dust settles",
+      "loss": 0,
+      "reach": 73.0,
+      "line": 12,
+      "busy": 0.6511,
+      "start": 3057,
+      "end": 6204
+    },
+    {
+      "leg": 3,
+      "wave": 3,
+      "name": "Split shifts",
+      "loss": 4,
+      "reach": 100.0,
+      "line": 16,
+      "busy": 0.8131,
+      "start": 6204,
+      "end": 9253
+    },
+    {
+      "leg": 3,
+      "wave": 4,
+      "name": "Last firing",
+      "loss": 0,
+      "reach": 71.1,
+      "line": 22,
+      "busy": 0.9015,
+      "start": 9253,
+      "end": 14737
+    }
+  ],
+  "peak": {
+    "leg": 3,
+    "wave": 3,
+    "name": "Split shifts",
+    "loss": 4,
+    "reach": 100.0,
+    "line": 16,
+    "busy": 0.8131,
+    "start": 6204,
+    "end": 9253
+  },
+  "start": 5623,
+  "tilt": 35,
+  "zoom": 165,
+  "preset": "Medium",
+  "fps": 12,
+  "frames": 720,
+  "snapshots": [
+    1,
+    4,
+    4
+  ],
+  "duration": 60,
+  "Opening": {
+    "commit": "53d165dfeea3768e81084fa45e30d6051d86b231",
+    "engine": "4.7.2-stable (official)",
+    "kit": [
+      "repeater",
+      "pitch",
+      "mortar",
+      "winch",
+      "flak",
+      "comb"
+    ],
+    "leg": 1,
+    "reserve": 20,
+    "scrap": 20,
+    "seconds": 17.9833333333333,
+    "shot": "Opening",
+    "site": "limekiln",
+    "traffic": 10,
+    "wave": 1
+  },
+  "Midpoint": {
+    "commit": "53d165dfeea3768e81084fa45e30d6051d86b231",
+    "engine": "4.7.2-stable (official)",
+    "kit": [
+      "repeater",
+      "pitch",
+      "mortar",
+      "winch",
+      "flak",
+      "comb"
+    ],
+    "leg": 2,
+    "reserve": 19,
+    "scrap": 112,
+    "seconds": 28.6333333333333,
+    "shot": "Midpoint",
+    "site": "limekiln",
+    "traffic": 16,
+    "wave": 4
+  },
+  "Final": {
+    "commit": "53d165dfeea3768e81084fa45e30d6051d86b231",
+    "engine": "4.7.2-stable (official)",
+    "kit": [
+      "repeater",
+      "pitch",
+      "mortar",
+      "winch",
+      "flak",
+      "comb"
+    ],
+    "leg": 3,
+    "reserve": 16,
+    "scrap": 20,
+    "seconds": 51.5,
+    "shot": "Final",
+    "site": "limekiln",
+    "traffic": 18,
+    "wave": 4
+  },
+  "Play": {
+    "commit": "53d165dfeea3768e81084fa45e30d6051d86b231",
+    "engine": "4.7.2-stable (official)",
+    "first_wave": 2,
+    "frames": 720,
+    "kit": [
+      "repeater",
+      "pitch",
+      "mortar",
+      "winch",
+      "flak",
+      "comb"
+    ],
+    "last_wave": 3,
+    "leg": 3,
+    "reserve": 16,
+    "scrap": 86,
+    "shot": "Play",
+    "site": "limekiln",
+    "start": 5623,
+    "ticks": 3600
+  },
+  "audio": {
+    "channels": 2,
+    "codec": "aac",
+    "average_dBFS": -22.5
+  }
+}

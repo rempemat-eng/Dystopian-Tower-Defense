@@ -1,0 +1,322 @@
+{
+  "site": "coast",
+  "index": 3,
+  "commit": "53d165dfeea3768e81084fa45e30d6051d86b231",
+  "kit": [
+    "repeater",
+    "standpipe",
+    "mortar",
+    "winch",
+    "flak",
+    "rack"
+  ],
+  "legs": [
+    {
+      "spans": [
+        0,
+        3107,
+        6064,
+        9071,
+        12211
+      ],
+      "held": [
+        18,
+        17,
+        15,
+        14
+      ],
+      "scrap": [
+        138,
+        85,
+        149,
+        16
+      ]
+    },
+    {
+      "spans": [
+        0,
+        2889,
+        6088,
+        9310,
+        12446
+      ],
+      "held": [
+        20,
+        20,
+        20,
+        20
+      ],
+      "scrap": [
+        130,
+        127,
+        53,
+        47
+      ]
+    },
+    {
+      "spans": [
+        0,
+        2827,
+        6495,
+        9364,
+        15177
+      ],
+      "held": [
+        20,
+        20,
+        20,
+        19
+      ],
+      "scrap": [
+        124,
+        190,
+        86,
+        17
+      ]
+    }
+  ],
+  "waves": [
+    {
+      "leg": 1,
+      "wave": 1,
+      "name": "Side floats",
+      "loss": 2,
+      "reach": 100.0,
+      "line": 18,
+      "busy": 0.5906,
+      "start": 0,
+      "end": 3107
+    },
+    {
+      "leg": 1,
+      "wave": 2,
+      "name": "Storm petrels",
+      "loss": 1,
+      "reach": 100.0,
+      "line": 17,
+      "busy": 0.6003,
+      "start": 3107,
+      "end": 6064
+    },
+    {
+      "leg": 1,
+      "wave": 3,
+      "name": "Tide gauge",
+      "loss": 2,
+      "reach": 100.0,
+      "line": 19,
+      "busy": 0.6648,
+      "start": 6064,
+      "end": 9071
+    },
+    {
+      "leg": 1,
+      "wave": 4,
+      "name": "Harbour master",
+      "loss": 1,
+      "reach": 100.0,
+      "line": 20,
+      "busy": 0.7019,
+      "start": 9071,
+      "end": 12211
+    },
+    {
+      "leg": 2,
+      "wave": 1,
+      "name": "A line astern",
+      "loss": 0,
+      "reach": 61.6,
+      "line": 21,
+      "busy": 0.5057,
+      "start": 0,
+      "end": 2889
+    },
+    {
+      "leg": 2,
+      "wave": 2,
+      "name": "Silt trap",
+      "loss": 0,
+      "reach": 60.9,
+      "line": 19,
+      "busy": 0.5649,
+      "start": 2889,
+      "end": 6088
+    },
+    {
+      "leg": 2,
+      "wave": 3,
+      "name": "Sea birds",
+      "loss": 0,
+      "reach": 64.6,
+      "line": 16,
+      "busy": 0.5587,
+      "start": 6088,
+      "end": 9310
+    },
+    {
+      "leg": 2,
+      "wave": 4,
+      "name": "Under the apron",
+      "loss": 0,
+      "reach": 65.6,
+      "line": 21,
+      "busy": 0.6671,
+      "start": 9310,
+      "end": 12446
+    },
+    {
+      "leg": 3,
+      "wave": 1,
+      "name": "Ferry escort",
+      "loss": 0,
+      "reach": 62.4,
+      "line": 16,
+      "busy": 0.5097,
+      "start": 0,
+      "end": 2827
+    },
+    {
+      "leg": 3,
+      "wave": 2,
+      "name": "Low slack",
+      "loss": 0,
+      "reach": 62.3,
+      "line": 17,
+      "busy": 0.524,
+      "start": 2827,
+      "end": 6495
+    },
+    {
+      "leg": 3,
+      "wave": 3,
+      "name": "Flood doors",
+      "loss": 0,
+      "reach": 60.5,
+      "line": 18,
+      "busy": 0.6487,
+      "start": 6495,
+      "end": 9364
+    },
+    {
+      "leg": 3,
+      "wave": 4,
+      "name": "The last gate",
+      "loss": 1,
+      "reach": 100.0,
+      "line": 25,
+      "busy": 0.8441,
+      "start": 9364,
+      "end": 15177
+    }
+  ],
+  "peak": {
+    "leg": 1,
+    "wave": 3,
+    "name": "Tide gauge",
+    "loss": 2,
+    "reach": 100.0,
+    "line": 19,
+    "busy": 0.6648,
+    "start": 6064,
+    "end": 9071
+  },
+  "start": 5441,
+  "tilt": 35,
+  "zoom": 165,
+  "preset": "Medium",
+  "fps": 12,
+  "frames": 720,
+  "snapshots": [
+    1,
+    4,
+    4
+  ],
+  "duration": 60,
+  "Opening": {
+    "commit": "53d165dfeea3768e81084fa45e30d6051d86b231",
+    "engine": "4.7.2-stable (official)",
+    "kit": [
+      "repeater",
+      "standpipe",
+      "mortar",
+      "winch",
+      "flak",
+      "rack"
+    ],
+    "leg": 1,
+    "reserve": 20,
+    "scrap": 38,
+    "seconds": 17.6,
+    "shot": "Opening",
+    "site": "coast",
+    "traffic": 13,
+    "wave": 1
+  },
+  "Midpoint": {
+    "commit": "53d165dfeea3768e81084fa45e30d6051d86b231",
+    "engine": "4.7.2-stable (official)",
+    "kit": [
+      "repeater",
+      "standpipe",
+      "mortar",
+      "winch",
+      "flak",
+      "rack"
+    ],
+    "leg": 2,
+    "reserve": 20,
+    "scrap": 11,
+    "seconds": 27.7,
+    "shot": "Midpoint",
+    "site": "coast",
+    "traffic": 19,
+    "wave": 4
+  },
+  "Final": {
+    "commit": "53d165dfeea3768e81084fa45e30d6051d86b231",
+    "engine": "4.7.2-stable (official)",
+    "kit": [
+      "repeater",
+      "standpipe",
+      "mortar",
+      "winch",
+      "flak",
+      "rack"
+    ],
+    "leg": 3,
+    "reserve": 19,
+    "scrap": 26,
+    "seconds": 48.5,
+    "shot": "Final",
+    "site": "coast",
+    "traffic": 19,
+    "wave": 4
+  },
+  "Play": {
+    "commit": "53d165dfeea3768e81084fa45e30d6051d86b231",
+    "engine": "4.7.2-stable (official)",
+    "first_wave": 2,
+    "frames": 720,
+    "kit": [
+      "repeater",
+      "standpipe",
+      "mortar",
+      "winch",
+      "flak",
+      "rack"
+    ],
+    "last_wave": 3,
+    "leg": 1,
+    "reserve": 15,
+    "scrap": 120,
+    "shot": "Play",
+    "site": "coast",
+    "start": 5441,
+    "ticks": 3600
+  },
+  "audio": {
+    "channels": 2,
+    "codec": "aac",
+    "average_dBFS": -22.6
+  }
+}

@@ -1,0 +1,322 @@
+{
+  "site": "canal",
+  "index": 4,
+  "commit": "53d165dfeea3768e81084fa45e30d6051d86b231",
+  "kit": [
+    "repeater",
+    "gang",
+    "blade",
+    "decant",
+    "sight",
+    "mortar"
+  ],
+  "legs": [
+    {
+      "spans": [
+        0,
+        2464,
+        4943,
+        7617,
+        10173
+      ],
+      "held": [
+        20,
+        20,
+        20,
+        20
+      ],
+      "scrap": [
+        164,
+        113,
+        125,
+        31
+      ]
+    },
+    {
+      "spans": [
+        0,
+        2434,
+        5075,
+        7666,
+        10375
+      ],
+      "held": [
+        20,
+        20,
+        20,
+        17
+      ],
+      "scrap": [
+        146,
+        146,
+        45,
+        59
+      ]
+    },
+    {
+      "spans": [
+        0,
+        2519,
+        4930,
+        7900,
+        13785
+      ],
+      "held": [
+        20,
+        20,
+        20,
+        14
+      ],
+      "scrap": [
+        89,
+        101,
+        37,
+        91
+      ]
+    }
+  ],
+  "waves": [
+    {
+      "leg": 1,
+      "wave": 1,
+      "name": "Short wheelbase",
+      "loss": 0,
+      "reach": 65.1,
+      "line": 8,
+      "busy": 0.6567,
+      "start": 0,
+      "end": 2464
+    },
+    {
+      "leg": 1,
+      "wave": 2,
+      "name": "Room for the boss",
+      "loss": 0,
+      "reach": 42.3,
+      "line": 7,
+      "busy": 0.5595,
+      "start": 2464,
+      "end": 4943
+    },
+    {
+      "leg": 1,
+      "wave": 3,
+      "name": "The east landing",
+      "loss": 0,
+      "reach": 63.8,
+      "line": 8,
+      "busy": 0.5984,
+      "start": 4943,
+      "end": 7617
+    },
+    {
+      "leg": 1,
+      "wave": 4,
+      "name": "Above the ropes",
+      "loss": 0,
+      "reach": 67.6,
+      "line": 6,
+      "busy": 0.6197,
+      "start": 7617,
+      "end": 10173
+    },
+    {
+      "leg": 2,
+      "wave": 1,
+      "name": "Skins on the bank",
+      "loss": 0,
+      "reach": 63.4,
+      "line": 6,
+      "busy": 0.968,
+      "start": 0,
+      "end": 2434
+    },
+    {
+      "leg": 2,
+      "wave": 2,
+      "name": "West bollards",
+      "loss": 0,
+      "reach": 60.1,
+      "line": 6,
+      "busy": 0.9364,
+      "start": 2434,
+      "end": 5075
+    },
+    {
+      "leg": 2,
+      "wave": 3,
+      "name": "Empty return",
+      "loss": 0,
+      "reach": 66.7,
+      "line": 6,
+      "busy": 0.9004,
+      "start": 5075,
+      "end": 7666
+    },
+    {
+      "leg": 2,
+      "wave": 4,
+      "name": "The head rigger",
+      "loss": 3,
+      "reach": 100.0,
+      "line": 5,
+      "busy": 0.8671,
+      "start": 7666,
+      "end": 10375
+    },
+    {
+      "leg": 3,
+      "wave": 1,
+      "name": "Short tow",
+      "loss": 0,
+      "reach": 64.3,
+      "line": 6,
+      "busy": 0.9119,
+      "start": 0,
+      "end": 2519
+    },
+    {
+      "leg": 3,
+      "wave": 2,
+      "name": "Pinch point",
+      "loss": 0,
+      "reach": 61.5,
+      "line": 7,
+      "busy": 0.9403,
+      "start": 2519,
+      "end": 4930
+    },
+    {
+      "leg": 3,
+      "wave": 3,
+      "name": "Towpath patrol",
+      "loss": 0,
+      "reach": 67.8,
+      "line": 5,
+      "busy": 0.9172,
+      "start": 4930,
+      "end": 7900
+    },
+    {
+      "leg": 3,
+      "wave": 4,
+      "name": "Dredge the cut",
+      "loss": 6,
+      "reach": 100.0,
+      "line": 6,
+      "busy": 0.8246,
+      "start": 7900,
+      "end": 13785
+    }
+  ],
+  "peak": {
+    "leg": 3,
+    "wave": 4,
+    "name": "Dredge the cut",
+    "loss": 6,
+    "reach": 100.0,
+    "line": 6,
+    "busy": 0.8246,
+    "start": 7900,
+    "end": 13785
+  },
+  "start": 9042,
+  "tilt": 35,
+  "zoom": 165,
+  "preset": "Medium",
+  "fps": 12,
+  "frames": 720,
+  "snapshots": [
+    1,
+    4,
+    4
+  ],
+  "duration": 60,
+  "Opening": {
+    "commit": "53d165dfeea3768e81084fa45e30d6051d86b231",
+    "engine": "4.7.2-stable (official)",
+    "kit": [
+      "repeater",
+      "gang",
+      "blade",
+      "decant",
+      "sight",
+      "mortar"
+    ],
+    "leg": 1,
+    "reserve": 20,
+    "scrap": 40,
+    "seconds": 13.95,
+    "shot": "Opening",
+    "site": "canal",
+    "traffic": 4,
+    "wave": 1
+  },
+  "Midpoint": {
+    "commit": "53d165dfeea3768e81084fa45e30d6051d86b231",
+    "engine": "4.7.2-stable (official)",
+    "kit": [
+      "repeater",
+      "gang",
+      "blade",
+      "decant",
+      "sight",
+      "mortar"
+    ],
+    "leg": 2,
+    "reserve": 20,
+    "scrap": 61,
+    "seconds": 23.9166666666667,
+    "shot": "Midpoint",
+    "site": "canal",
+    "traffic": 5,
+    "wave": 4
+  },
+  "Final": {
+    "commit": "53d165dfeea3768e81084fa45e30d6051d86b231",
+    "engine": "4.7.2-stable (official)",
+    "kit": [
+      "repeater",
+      "gang",
+      "blade",
+      "decant",
+      "sight",
+      "mortar"
+    ],
+    "leg": 3,
+    "reserve": 17,
+    "scrap": 77,
+    "seconds": 60.2,
+    "shot": "Final",
+    "site": "canal",
+    "traffic": 2,
+    "wave": 4
+  },
+  "Play": {
+    "commit": "53d165dfeea3768e81084fa45e30d6051d86b231",
+    "engine": "4.7.2-stable (official)",
+    "first_wave": 4,
+    "frames": 720,
+    "kit": [
+      "repeater",
+      "gang",
+      "blade",
+      "decant",
+      "sight",
+      "mortar"
+    ],
+    "last_wave": 4,
+    "leg": 3,
+    "reserve": 14,
+    "scrap": 82,
+    "shot": "Play",
+    "site": "canal",
+    "start": 9042,
+    "ticks": 3600
+  },
+  "audio": {
+    "channels": 2,
+    "codec": "aac",
+    "average_dBFS": -24.0
+  }
+}

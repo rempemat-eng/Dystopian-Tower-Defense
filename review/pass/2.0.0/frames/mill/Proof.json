@@ -1,0 +1,322 @@
+{
+  "site": "mill",
+  "index": 5,
+  "commit": "53d165dfeea3768e81084fa45e30d6051d86b231",
+  "kit": [
+    "repeater",
+    "nest",
+    "sorter",
+    "sight",
+    "mortar",
+    "watch"
+  ],
+  "legs": [
+    {
+      "spans": [
+        0,
+        2442,
+        4760,
+        7057,
+        9412
+      ],
+      "held": [
+        20,
+        20,
+        20,
+        20
+      ],
+      "scrap": [
+        113,
+        157,
+        67,
+        55
+      ]
+    },
+    {
+      "spans": [
+        0,
+        2522,
+        4457,
+        6734,
+        10545
+      ],
+      "held": [
+        18,
+        18,
+        18,
+        16
+      ],
+      "scrap": [
+        128,
+        62,
+        67,
+        55
+      ]
+    },
+    {
+      "spans": [
+        0,
+        2599,
+        5157,
+        7484,
+        12400
+      ],
+      "held": [
+        16,
+        16,
+        16,
+        12
+      ],
+      "scrap": [
+        75,
+        91,
+        56,
+        96
+      ]
+    }
+  ],
+  "waves": [
+    {
+      "leg": 1,
+      "wave": 1,
+      "name": "The mending run",
+      "loss": 0,
+      "reach": 46.3,
+      "line": 5,
+      "busy": 0.5995,
+      "start": 0,
+      "end": 2442
+    },
+    {
+      "leg": 1,
+      "wave": 2,
+      "name": "Wet hides",
+      "loss": 0,
+      "reach": 75.4,
+      "line": 6,
+      "busy": 0.679,
+      "start": 2442,
+      "end": 4760
+    },
+    {
+      "leg": 1,
+      "wave": 3,
+      "name": "The porter\u2019s cut",
+      "loss": 0,
+      "reach": 40.5,
+      "line": 6,
+      "busy": 0.5507,
+      "start": 4760,
+      "end": 7057
+    },
+    {
+      "leg": 1,
+      "wave": 4,
+      "name": "Offcuts",
+      "loss": 0,
+      "reach": 75.7,
+      "line": 4,
+      "busy": 0.5312,
+      "start": 7057,
+      "end": 9412
+    },
+    {
+      "leg": 2,
+      "wave": 1,
+      "name": "Rolls off the loom",
+      "loss": 2,
+      "reach": 100.0,
+      "line": 8,
+      "busy": 0.6669,
+      "start": 0,
+      "end": 2522
+    },
+    {
+      "leg": 2,
+      "wave": 2,
+      "name": "Bone dry",
+      "loss": 0,
+      "reach": 42.3,
+      "line": 4,
+      "busy": 0.4202,
+      "start": 2522,
+      "end": 4457
+    },
+    {
+      "leg": 2,
+      "wave": 3,
+      "name": "The back stair",
+      "loss": 0,
+      "reach": 43.9,
+      "line": 6,
+      "busy": 0.4993,
+      "start": 4457,
+      "end": 6734
+    },
+    {
+      "leg": 2,
+      "wave": 4,
+      "name": "The master fuller",
+      "loss": 2,
+      "reach": 100.0,
+      "line": 8,
+      "busy": 0.4647,
+      "start": 6734,
+      "end": 10545
+    },
+    {
+      "leg": 3,
+      "wave": 1,
+      "name": "Belt slip",
+      "loss": 4,
+      "reach": 100.0,
+      "line": 7,
+      "busy": 0.5429,
+      "start": 0,
+      "end": 2599
+    },
+    {
+      "leg": 3,
+      "wave": 2,
+      "name": "Unpaid toll",
+      "loss": 0,
+      "reach": 78.5,
+      "line": 6,
+      "busy": 0.6013,
+      "start": 2599,
+      "end": 5157
+    },
+    {
+      "leg": 3,
+      "wave": 3,
+      "name": "Paper ration",
+      "loss": 0,
+      "reach": 75.3,
+      "line": 4,
+      "busy": 0.5539,
+      "start": 5157,
+      "end": 7484
+    },
+    {
+      "leg": 3,
+      "wave": 4,
+      "name": "Last impression",
+      "loss": 4,
+      "reach": 100.0,
+      "line": 10,
+      "busy": 0.7315,
+      "start": 7484,
+      "end": 12400
+    }
+  ],
+  "peak": {
+    "leg": 3,
+    "wave": 4,
+    "name": "Last impression",
+    "loss": 4,
+    "reach": 100.0,
+    "line": 10,
+    "busy": 0.7315,
+    "start": 7484,
+    "end": 12400
+  },
+  "start": 8142,
+  "tilt": 35,
+  "zoom": 165,
+  "preset": "Medium",
+  "fps": 12,
+  "frames": 720,
+  "snapshots": [
+    1,
+    1,
+    4
+  ],
+  "duration": 60,
+  "Opening": {
+    "commit": "53d165dfeea3768e81084fa45e30d6051d86b231",
+    "engine": "4.7.2-stable (official)",
+    "kit": [
+      "repeater",
+      "nest",
+      "sorter",
+      "sight",
+      "mortar",
+      "watch"
+    ],
+    "leg": 1,
+    "reserve": 20,
+    "scrap": 27,
+    "seconds": 13.8333333333333,
+    "shot": "Opening",
+    "site": "mill",
+    "traffic": 4,
+    "wave": 1
+  },
+  "Midpoint": {
+    "commit": "53d165dfeea3768e81084fa45e30d6051d86b231",
+    "engine": "4.7.2-stable (official)",
+    "kit": [
+      "repeater",
+      "nest",
+      "sorter",
+      "sight",
+      "mortar",
+      "watch"
+    ],
+    "leg": 2,
+    "reserve": 20,
+    "scrap": 10,
+    "seconds": 22.2666666666667,
+    "shot": "Midpoint",
+    "site": "mill",
+    "traffic": 6,
+    "wave": 1
+  },
+  "Final": {
+    "commit": "53d165dfeea3768e81084fa45e30d6051d86b231",
+    "engine": "4.7.2-stable (official)",
+    "kit": [
+      "repeater",
+      "nest",
+      "sorter",
+      "sight",
+      "mortar",
+      "watch"
+    ],
+    "leg": 3,
+    "reserve": 16,
+    "scrap": 5,
+    "seconds": 48.9,
+    "shot": "Final",
+    "site": "mill",
+    "traffic": 8,
+    "wave": 4
+  },
+  "Play": {
+    "commit": "53d165dfeea3768e81084fa45e30d6051d86b231",
+    "engine": "4.7.2-stable (official)",
+    "first_wave": 4,
+    "frames": 720,
+    "kit": [
+      "repeater",
+      "nest",
+      "sorter",
+      "sight",
+      "mortar",
+      "watch"
+    ],
+    "last_wave": 4,
+    "leg": 3,
+    "reserve": 14,
+    "scrap": 26,
+    "shot": "Play",
+    "site": "mill",
+    "start": 8142,
+    "ticks": 3600
+  },
+  "audio": {
+    "channels": 2,
+    "codec": "aac",
+    "average_dBFS": -23.8
+  }
+}

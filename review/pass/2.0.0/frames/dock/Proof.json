@@ -1,0 +1,322 @@
+{
+  "site": "dock",
+  "index": 6,
+  "commit": "53d165dfeea3768e81084fa45e30d6051d86b231",
+  "kit": [
+    "repeater",
+    "scale",
+    "capstan",
+    "sight",
+    "mortar",
+    "pitch"
+  ],
+  "legs": [
+    {
+      "spans": [
+        0,
+        2847,
+        5599,
+        8104,
+        11079
+      ],
+      "held": [
+        20,
+        20,
+        20,
+        20
+      ],
+      "scrap": [
+        84,
+        140,
+        72,
+        68
+      ]
+    },
+    {
+      "spans": [
+        0,
+        2735,
+        5592,
+        8521,
+        11711
+      ],
+      "held": [
+        20,
+        20,
+        14,
+        8
+      ],
+      "scrap": [
+        96,
+        114,
+        94,
+        62
+      ]
+    },
+    {
+      "spans": [
+        0,
+        2806,
+        5696,
+        8608,
+        15070
+      ],
+      "held": [
+        20,
+        20,
+        20,
+        17
+      ],
+      "scrap": [
+        118,
+        131,
+        42,
+        79
+      ]
+    }
+  ],
+  "waves": [
+    {
+      "leg": 1,
+      "wave": 1,
+      "name": "Float test",
+      "loss": 0,
+      "reach": 67.7,
+      "line": 8,
+      "busy": 0.4647,
+      "start": 0,
+      "end": 2847
+    },
+    {
+      "leg": 1,
+      "wave": 2,
+      "name": "Double bottom",
+      "loss": 0,
+      "reach": 78.2,
+      "line": 10,
+      "busy": 0.5967,
+      "start": 2847,
+      "end": 5599
+    },
+    {
+      "leg": 1,
+      "wave": 3,
+      "name": "Spare chain",
+      "loss": 0,
+      "reach": 77.8,
+      "line": 8,
+      "busy": 0.5473,
+      "start": 5599,
+      "end": 8104
+    },
+    {
+      "leg": 1,
+      "wave": 4,
+      "name": "Heel and trim",
+      "loss": 0,
+      "reach": 70.5,
+      "line": 11,
+      "busy": 0.5583,
+      "start": 8104,
+      "end": 11079
+    },
+    {
+      "leg": 2,
+      "wave": 1,
+      "name": "Salt on the rollers",
+      "loss": 0,
+      "reach": 76.0,
+      "line": 10,
+      "busy": 0.5108,
+      "start": 0,
+      "end": 2735
+    },
+    {
+      "leg": 2,
+      "wave": 2,
+      "name": "Deckhands",
+      "loss": 0,
+      "reach": 71.3,
+      "line": 9,
+      "busy": 0.4519,
+      "start": 2735,
+      "end": 5592
+    },
+    {
+      "leg": 2,
+      "wave": 3,
+      "name": "Quay patrol",
+      "loss": 6,
+      "reach": 100.0,
+      "line": 12,
+      "busy": 0.578,
+      "start": 5592,
+      "end": 8521
+    },
+    {
+      "leg": 2,
+      "wave": 4,
+      "name": "Last Draw",
+      "loss": 6,
+      "reach": 100.0,
+      "line": 12,
+      "busy": 0.5636,
+      "start": 8521,
+      "end": 11711
+    },
+    {
+      "leg": 3,
+      "wave": 1,
+      "name": "Light draught",
+      "loss": 0,
+      "reach": 67.6,
+      "line": 8,
+      "busy": 0.4034,
+      "start": 0,
+      "end": 2806
+    },
+    {
+      "leg": 3,
+      "wave": 2,
+      "name": "White oil",
+      "loss": 0,
+      "reach": 78.2,
+      "line": 12,
+      "busy": 0.5972,
+      "start": 2806,
+      "end": 5696
+    },
+    {
+      "leg": 3,
+      "wave": 3,
+      "name": "Empty hooks",
+      "loss": 0,
+      "reach": 72.7,
+      "line": 8,
+      "busy": 0.4293,
+      "start": 5696,
+      "end": 8608
+    },
+    {
+      "leg": 3,
+      "wave": 4,
+      "name": "Workshop afloat",
+      "loss": 3,
+      "reach": 100.0,
+      "line": 10,
+      "busy": 0.6267,
+      "start": 8608,
+      "end": 15070
+    }
+  ],
+  "peak": {
+    "leg": 2,
+    "wave": 3,
+    "name": "Quay patrol",
+    "loss": 6,
+    "reach": 100.0,
+    "line": 12,
+    "busy": 0.578,
+    "start": 5592,
+    "end": 8521
+  },
+  "start": 4891,
+  "tilt": 35,
+  "zoom": 165,
+  "preset": "Medium",
+  "fps": 12,
+  "frames": 720,
+  "snapshots": [
+    1,
+    3,
+    4
+  ],
+  "duration": 60,
+  "Opening": {
+    "commit": "53d165dfeea3768e81084fa45e30d6051d86b231",
+    "engine": "4.7.2-stable (official)",
+    "kit": [
+      "repeater",
+      "scale",
+      "capstan",
+      "sight",
+      "mortar",
+      "pitch"
+    ],
+    "leg": 1,
+    "reserve": 20,
+    "scrap": 13,
+    "seconds": 16.1166666666667,
+    "shot": "Opening",
+    "site": "dock",
+    "traffic": 6,
+    "wave": 1
+  },
+  "Midpoint": {
+    "commit": "53d165dfeea3768e81084fa45e30d6051d86b231",
+    "engine": "4.7.2-stable (official)",
+    "kit": [
+      "repeater",
+      "scale",
+      "capstan",
+      "sight",
+      "mortar",
+      "pitch"
+    ],
+    "leg": 2,
+    "reserve": 17,
+    "scrap": 32,
+    "seconds": 25.8666666666667,
+    "shot": "Midpoint",
+    "site": "dock",
+    "traffic": 9,
+    "wave": 3
+  },
+  "Final": {
+    "commit": "53d165dfeea3768e81084fa45e30d6051d86b231",
+    "engine": "4.7.2-stable (official)",
+    "kit": [
+      "repeater",
+      "scale",
+      "capstan",
+      "sight",
+      "mortar",
+      "pitch"
+    ],
+    "leg": 3,
+    "reserve": 20,
+    "scrap": 62,
+    "seconds": 62.5,
+    "shot": "Final",
+    "site": "dock",
+    "traffic": 6,
+    "wave": 4
+  },
+  "Play": {
+    "commit": "53d165dfeea3768e81084fa45e30d6051d86b231",
+    "engine": "4.7.2-stable (official)",
+    "first_wave": 2,
+    "frames": 720,
+    "kit": [
+      "repeater",
+      "scale",
+      "capstan",
+      "sight",
+      "mortar",
+      "pitch"
+    ],
+    "last_wave": 3,
+    "leg": 2,
+    "reserve": 14,
+    "scrap": 39,
+    "shot": "Play",
+    "site": "dock",
+    "start": 4891,
+    "ticks": 3600
+  },
+  "audio": {
+    "channels": 2,
+    "codec": "aac",
+    "average_dBFS": -24.9
+  }
+}

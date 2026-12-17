@@ -1,0 +1,322 @@
+{
+  "site": "thaw",
+  "index": 7,
+  "commit": "53d165dfeea3768e81084fa45e30d6051d86b231",
+  "kit": [
+    "repeater",
+    "condenser",
+    "grit",
+    "sight",
+    "mortar",
+    "winch"
+  ],
+  "legs": [
+    {
+      "spans": [
+        0,
+        2724,
+        6041,
+        8981,
+        12470
+      ],
+      "held": [
+        20,
+        20,
+        20,
+        20
+      ],
+      "scrap": [
+        116,
+        104,
+        92,
+        57
+      ]
+    },
+    {
+      "spans": [
+        0,
+        3973,
+        7056,
+        10468,
+        13825
+      ],
+      "held": [
+        17,
+        17,
+        17,
+        17
+      ],
+      "scrap": [
+        161,
+        92,
+        69,
+        36
+      ]
+    },
+    {
+      "spans": [
+        0,
+        2849,
+        5941,
+        9149,
+        15015
+      ],
+      "held": [
+        20,
+        20,
+        20,
+        14
+      ],
+      "scrap": [
+        77,
+        78,
+        73,
+        40
+      ]
+    }
+  ],
+  "waves": [
+    {
+      "leg": 1,
+      "wave": 1,
+      "name": "Loose return",
+      "loss": 0,
+      "reach": 44.6,
+      "line": 9,
+      "busy": 0.4912,
+      "start": 0,
+      "end": 2724
+    },
+    {
+      "leg": 1,
+      "wave": 2,
+      "name": "Drain key",
+      "loss": 0,
+      "reach": 66.5,
+      "line": 10,
+      "busy": 0.6219,
+      "start": 2724,
+      "end": 6041
+    },
+    {
+      "leg": 1,
+      "wave": 3,
+      "name": "Frost pocket",
+      "loss": 0,
+      "reach": 62.4,
+      "line": 11,
+      "busy": 0.6714,
+      "start": 6041,
+      "end": 8981
+    },
+    {
+      "leg": 1,
+      "wave": 4,
+      "name": "Escort on the sill",
+      "loss": 0,
+      "reach": 71.3,
+      "line": 14,
+      "busy": 0.6853,
+      "start": 8981,
+      "end": 12470
+    },
+    {
+      "leg": 2,
+      "wave": 1,
+      "name": "Tracks on ice",
+      "loss": 3,
+      "reach": 100.0,
+      "line": 9,
+      "busy": 0.405,
+      "start": 0,
+      "end": 3973
+    },
+    {
+      "leg": 2,
+      "wave": 2,
+      "name": "Winter mail",
+      "loss": 0,
+      "reach": 60.3,
+      "line": 9,
+      "busy": 0.6945,
+      "start": 3973,
+      "end": 7056
+    },
+    {
+      "leg": 2,
+      "wave": 3,
+      "name": "Spray off the pond",
+      "loss": 0,
+      "reach": 68.3,
+      "line": 14,
+      "busy": 0.7151,
+      "start": 7056,
+      "end": 10468
+    },
+    {
+      "leg": 2,
+      "wave": 4,
+      "name": "Head of steam",
+      "loss": 0,
+      "reach": 63.5,
+      "line": 13,
+      "busy": 0.7444,
+      "start": 10468,
+      "end": 13825
+    },
+    {
+      "leg": 3,
+      "wave": 1,
+      "name": "Dry chimney",
+      "loss": 0,
+      "reach": 45.4,
+      "line": 9,
+      "busy": 0.5198,
+      "start": 0,
+      "end": 2849
+    },
+    {
+      "leg": 3,
+      "wave": 2,
+      "name": "South valves",
+      "loss": 0,
+      "reach": 62.3,
+      "line": 10,
+      "busy": 0.6856,
+      "start": 2849,
+      "end": 5941
+    },
+    {
+      "leg": 3,
+      "wave": 3,
+      "name": "Cold flue",
+      "loss": 0,
+      "reach": 59.9,
+      "line": 11,
+      "busy": 0.6559,
+      "start": 5941,
+      "end": 9149
+    },
+    {
+      "leg": 3,
+      "wave": 4,
+      "name": "Last boiler charge",
+      "loss": 6,
+      "reach": 100.0,
+      "line": 23,
+      "busy": 0.776,
+      "start": 9149,
+      "end": 15015
+    }
+  ],
+  "peak": {
+    "leg": 3,
+    "wave": 4,
+    "name": "Last boiler charge",
+    "loss": 6,
+    "reach": 100.0,
+    "line": 23,
+    "busy": 0.776,
+    "start": 9149,
+    "end": 15015
+  },
+  "start": 10282,
+  "tilt": 35,
+  "zoom": 165,
+  "preset": "Medium",
+  "fps": 12,
+  "frames": 720,
+  "snapshots": [
+    1,
+    1,
+    4
+  ],
+  "duration": 60,
+  "Opening": {
+    "commit": "53d165dfeea3768e81084fa45e30d6051d86b231",
+    "engine": "4.7.2-stable (official)",
+    "kit": [
+      "repeater",
+      "condenser",
+      "grit",
+      "sight",
+      "mortar",
+      "winch"
+    ],
+    "leg": 1,
+    "reserve": 20,
+    "scrap": 44,
+    "seconds": 15.4333333333333,
+    "shot": "Opening",
+    "site": "thaw",
+    "traffic": 6,
+    "wave": 1
+  },
+  "Midpoint": {
+    "commit": "53d165dfeea3768e81084fa45e30d6051d86b231",
+    "engine": "4.7.2-stable (official)",
+    "kit": [
+      "repeater",
+      "condenser",
+      "grit",
+      "sight",
+      "mortar",
+      "winch"
+    ],
+    "leg": 2,
+    "reserve": 20,
+    "scrap": 109,
+    "seconds": 35.0833333333333,
+    "shot": "Midpoint",
+    "site": "thaw",
+    "traffic": 9,
+    "wave": 1
+  },
+  "Final": {
+    "commit": "53d165dfeea3768e81084fa45e30d6051d86b231",
+    "engine": "4.7.2-stable (official)",
+    "kit": [
+      "repeater",
+      "condenser",
+      "grit",
+      "sight",
+      "mortar",
+      "winch"
+    ],
+    "leg": 3,
+    "reserve": 20,
+    "scrap": 83,
+    "seconds": 44.2,
+    "shot": "Final",
+    "site": "thaw",
+    "traffic": 19,
+    "wave": 4
+  },
+  "Play": {
+    "commit": "53d165dfeea3768e81084fa45e30d6051d86b231",
+    "engine": "4.7.2-stable (official)",
+    "first_wave": 4,
+    "frames": 720,
+    "kit": [
+      "repeater",
+      "condenser",
+      "grit",
+      "sight",
+      "mortar",
+      "winch"
+    ],
+    "last_wave": 4,
+    "leg": 3,
+    "reserve": 16,
+    "scrap": 32,
+    "shot": "Play",
+    "site": "thaw",
+    "start": 10282,
+    "ticks": 3600
+  },
+  "audio": {
+    "channels": 2,
+    "codec": "aac",
+    "average_dBFS": -23.3
+  }
+}
