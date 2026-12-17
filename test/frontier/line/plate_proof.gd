@@ -1,6 +1,7 @@
 extends SceneTree
 ## In-memory opening shift. Grant the test budget once, then use legal sites
-## and real purchases. Each state stays frozen for the three display modes.
+## and real purchases. Pass a second argument "busy" to dispatch the
+## actual late-wave convoy. Only the view changes between its six frames.
 const Stage=preload("res://src/regional/line/linked.gd")
 const Issue=preload("res://src/regional/line/commission.gd")
 const Shifts=preload("res://src/regional/line/shifts.gd")
@@ -18,6 +19,7 @@ func _initialize():call_deferred("run")
 
 func run():
 	var args:=OS.get_cmdline_user_args()
+	var busy:="busy" in args
 	var render:=DisplayServer.get_name()!="headless" and not args.is_empty()
 	var path:=args[0] if render else ""
 	if render:DirAccess.make_dir_recursive_absolute(path)
@@ -54,6 +56,21 @@ func run():
 	app.clock=1.
 	app.rigs.sync(g,app.clock)
 	app.clock+=1.
+	if busy:
+		g.wave=18
+		check(g.start_wave(),"Dispatch late convoy")
+		# Keep the final two seconds of all normal smoke, projectile and
+		# impact callbacks. The earlier ticks need only the simulation.
+		for tick in 1277:
+			if tick<1157:
+				g.step(1./60.)
+				g.events.clear()
+				app.clock+=1./60.
+			else:
+				app._process(1./60.)
+		check(g.phase=="wave" and g.enemies.size()>=8,"Crowded active road")
+		check(app.effects.any(func(e):return e.kind=="impact"),"Live impacts")
+		print("Wave ",g.wave," / traffic ",g.enemies.size()," / effects ",app.effects.size())
 	app.overlay.snap_counters()
 	var target:Dictionary=g.towers[5]
 	for zoom in [100,165]:
@@ -76,7 +93,7 @@ func run():
 			await RenderingServer.frame_post_draw
 			var shot:=root.get_texture().get_image()
 			check(shot.get_size()==Vector2i(1920,1080),"Native output")
-			var filename:="Plate%d-%s.png"%[zoom,["Always","Hover","Off"][mode]]
+			var filename:="%s%d-%s.png"%["Busy" if busy else "Plate",zoom,["Always","Hover","Off"][mode]]
 			check(shot.save_png(path.path_join(filename))==OK,"Write "+filename)
 			print(filename)
 	app.queue_free()
