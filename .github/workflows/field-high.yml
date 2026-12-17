@@ -1,0 +1,67 @@
+name: Field High on hosted macOS
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  timings:
+    runs-on: macos-15
+    timeout-minutes: 24
+    strategy:
+      fail-fast: false
+      matrix:
+        site: [siphon, draw, registry, ferry]
+    env:
+      SITE: ${{ matrix.site }}
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        sparse-checkout: |
+          src
+          art
+          test
+          tools
+    - name: Import an isolated copy of the field project
+      run: |
+        set -euo pipefail
+        python3 tools/film/field.py "$RUNNER_TEMP/field"
+        zip=Godot_v4.7.2-stable_macos.universal.zip
+        curl -fsSL --retry 3 -o "$RUNNER_TEMP/$zip" "https://github.com/godotengine/godot/releases/download/4.7.2-stable/$zip"
+        echo "c58a24e31d720be9d62f60cb5627c4e695fb72f21b0cfe1bc9ccaa9a3b3ba63e  $RUNNER_TEMP/$zip" | shasum -a 256 -c
+        ditto -x -k "$RUNNER_TEMP/$zip" "$RUNNER_TEMP"
+        cd "$RUNNER_TEMP/field"
+        engine="$RUNNER_TEMP/Godot.app/Contents/MacOS/Godot"
+        echo "GODOT=$engine" >> "$GITHUB_ENV"
+        "$engine" --headless --import > "$RUNNER_TEMP/import.log"
+    - name: Measure midpoint and final in real time on the virtual display
+      run: |
+        set -euo pipefail
+        cd "$RUNNER_TEMP/field"
+        clang -fobjc-arc -fmodules -framework Cocoa -framework CoreGraphics tools/film/display.m -o "$RUNNER_TEMP/screen"
+        "$RUNNER_TEMP/screen" "$RUNNER_TEMP/index" & helper=$!
+        trap 'kill "$helper" 2>/dev/null || :' EXIT
+        for i in {1..100}; do
+          [[ -s "$RUNNER_TEMP/index" ]] && break
+          kill -0 "$helper" 2>/dev/null || break
+          sleep .1
+        done
+        SCREEN=$(cat "$RUNNER_TEMP/index" 2>/dev/null || echo 0)
+        # Use the same 1080p virtual monitor as the films. Keep the real frame clock.
+        sed -i '' 's|^window/size/mode=2|window/size/mode=0\
+        window/size/borderless=true|;s|_override=1280|_override=1920|;s|_override=720|_override=1080|' project.godot
+        log="$RUNNER_TEMP/$SITE.log"
+        "$GODOT" --screen "$SCREEN" --windowed --resolution 1920x1080 --disable-vsync --max-fps 0 \
+          -s test/season/route.gd -- "$SITE" bench > "$log" 2>&1 || failed=$?
+        grep -E '^(HOST|MESH|HIGH) ' "$log" | while IFS= read -r line; do echo "::notice::$line"; done
+        tail -15 "$log"
+        test "${failed:-0}" -eq 0
+        test "$(grep -c '^HIGH ' "$log")" -eq 4
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: hosted-high-${{ matrix.site }}
+        path: |
+          ${{ runner.temp }}/field/test/season/mount.json
+          ${{ runner.temp }}/${{ matrix.site }}.log
+        retention-days: 7
