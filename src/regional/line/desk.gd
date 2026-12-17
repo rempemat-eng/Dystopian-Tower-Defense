@@ -10,6 +10,7 @@ const PAPER_INK:=Color("f2dfb8")
 const START:=Rect2(936,576,320,40)
 signal depart
 signal request(page:String)
+var ultra:=false
 var challenge:=false
 var infinite:=false
 var confirm_reset:=false
@@ -48,30 +49,35 @@ func show_map(keep_contract:=false):
 	show()
 	over=""
 	var previous:=contract() if keep_contract else 0
+	ultra=false
 	selected_stop(stop)
 	if previous and stamps.cleared(stop):_set_contract(previous)
 	sheet.queue_redraw()
 
 func selected_stop(index:int):
+	var keep_ultra:bool=ultra and stamps.ultra_open()
 	stop=clampi(index,0,Logbook.IDS.size()-1)
 	var first:=stop-stop%FOLD
 	if sheet.first!=first:
 		sheet.first=first
 		sheet.queue_redraw()
 		over=""
-	_set_contract(0)
+	_set_contract(3 if keep_ultra else 0)
 	confirm_reset=false
-	notice="" if stamps.available(stop) else "Hold %s to open %s."%[Logbook.NAMES[stop-1],Logbook.NAMES[stop]]
+	notice="" if stamps.available(stop) else Words.line("Hold {previous} to open {stop}.",{"previous":Words.text(Logbook.NAMES[stop-1]),"stop":Words.text(Logbook.NAMES[stop])})
 	press=""
 	queue_redraw()
 
 func contract()->int:
-	return 1 if challenge else 2 if infinite else 0
+	return 3 if ultra else 1 if challenge else 2 if infinite else 0
 
 func _set_contract(index:int):
+	if index==3 and not stamps.ultra_open():return
 	if index!=0 and not stamps.cleared(stop):
 		notice="Clear %s to open Challenge and Infinite."%Logbook.NAMES[stop]
 		return
+	ultra=index==3
+	sheet.visible=not ultra
 	challenge=index==1
 	infinite=index==2
 	mode=Logbook.Shifts.mode(stop,index)
@@ -106,10 +112,13 @@ func _input(event:InputEvent):
 			KEY_T:_open("training")
 			KEY_C:_open("challenge")
 			KEY_I:_open("infinite")
+			KEY_U:_open("ultra")
 			KEY_P:_open("campaign")
 			KEY_ENTER,KEY_KP_ENTER,KEY_SPACE:issue()
 			_:
-				if event.keycode>=KEY_1 and event.keycode<=KEY_8 and sheet.first+event.keycode-KEY_1<Logbook.IDS.size():selected_stop(sheet.first+event.keycode-KEY_1)
+				if ultra and event.keycode>=KEY_1 and event.keycode<=KEY_4:selected_stop((stop/4)*4+event.keycode-KEY_1)
+				elif ultra:return
+				elif event.keycode>=KEY_1 and event.keycode<=KEY_8 and sheet.first+event.keycode-KEY_1<Logbook.IDS.size():selected_stop(sheet.first+event.keycode-KEY_1)
 				else:return
 		get_viewport().set_input_as_handled()
 		queue_redraw()
@@ -132,6 +141,20 @@ func _input(event:InputEvent):
 
 func _open(k:String):
 	press=""
+	if k=="ultra":
+		if stamps.ultra_open():_set_contract(3)
+		else:notice="Clear Tap street to open Ultra Challenge."
+		queue_redraw()
+		return
+	if ultra:
+		if k=="title":_set_contract(0)
+		elif k=="roster":
+			if not stamps.ultra_leg(stop):request.emit(k)
+			else:notice="The six crews stay together for this contract."
+		elif k.begins_with("set"):selected_stop(k.trim_prefix("set").to_int()*4)
+		elif k in ["first_page","next_page"]:selected_stop(posmod(stop+(-4 if k=="first_page" else 4),16))
+		queue_redraw()
+		return
 	match k:
 		"first_page":
 			if sheet.first:selected_stop(FOLD-1)
@@ -155,7 +178,7 @@ func _open(k:String):
 func issue():
 	if not visible:return
 	if not stamps.available(stop):
-		notice="Hold %s to open %s."%[Logbook.NAMES[stop-1],Logbook.NAMES[stop]]
+		notice=Words.line("Hold {previous} to open {stop}.",{"previous":Words.text(Logbook.NAMES[stop-1]),"stop":Words.text(Logbook.NAMES[stop])})
 		queue_redraw()
 		return
 	# Number keys and a returning profile take the same dispatch path.
@@ -167,11 +190,13 @@ func issue():
 	depart.emit()
 
 func _text(x,y,s,n,color,width=-1,f=font):
+	s=Words.text(str(s))
 	if width>0:
 		while n>13 and f.get_string_size(s,HORIZONTAL_ALIGNMENT_LEFT,-1,n).x>width:n-=1
 	menu_text(f,Vector2(x,y),s,HORIZONTAL_ALIGNMENT_LEFT,width,n,color)
 
 func _wrap(y,s:String,n:int,colour:Color):
+	s=Words.text(s)
 	var ln:=""
 	for word in s.split(" "):
 		var proposal:=word if ln=="" else ln+" "+word
@@ -359,6 +384,9 @@ func _dispatch_note():
 func _draw():
 	_visible_plates.clear()
 	controls.clear()
+	if ultra:
+		preload("res://src/regional/line/ultra_panel.gd").draw(self)
+		return
 	controls["send"]=START
 	_space()
 	_legend()
@@ -376,6 +404,7 @@ func _draw():
 				var side:=1 if j else -1
 				var arrow:=Vector2(x+84+side*66,108)
 				draw_polyline([arrow-Vector2(4*side,6),arrow,arrow-Vector2(4*side,-6)],ICE,1.7,true)
+	if stamps.ultra_open():_tab("ultra",632,88,240,"U    ULTRA CHALLENGE")
 	for i in range(sheet.first,mini(sheet.first+FOLD,Logbook.IDS.size())):_plate(i)
 	box(904,72,416,568,WELL)
 	_ticket()

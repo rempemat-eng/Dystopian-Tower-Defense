@@ -19,6 +19,7 @@ var errors:=0
 var fast:=false
 var setup:=false
 var strict:=false
+var passive:=false
 var rounds:=0
 
 func check(ok:bool,label:String):
@@ -105,13 +106,16 @@ func encounter(index:int,book:Book,leg:int)->int:
 	var elapsed:=0
 	var held:=[]
 	var pressure:=[]
+	var wave_seconds:=[]
 	var spends:=[]
 	var speed:=2 if fast else 1
 	var opening:int=g.scrap
 	while g.phase=="build" and held.size()<4:
 		meter.start(g)
-		p.prepare(g,false)
-		check(not g.towers.is_empty(),label+"opening")
+		var start:=elapsed
+		if not passive:
+			p.prepare(g,false)
+			check(not g.towers.is_empty(),label+"opening")
 		if leg==1:
 			for post in g.towers:
 				if post.get("detector",false) or post.type=="winch":continue
@@ -122,7 +126,7 @@ func encounter(index:int,book:Book,leg:int)->int:
 			return 0
 		var clock:=0
 		while g.phase=="wave" and clock<2000:
-			p.act(g,clock)
+			if not passive:p.act(g,clock)
 			if p.failure:
 				check(false,label+p.failure)
 				return 0
@@ -141,12 +145,14 @@ func encounter(index:int,book:Book,leg:int)->int:
 		held.append(g.water)
 		pressure.append(roundi(meter.rows.back().reach))
 		spends.append(g.scrap)
+		wave_seconds.append((elapsed-start)/60.)
 	var l=g.ledger
 	check(opening+l.bounty+l.waves+l.tags+l.salvage==g.scrap+l.spent and not l.sales,label+"ledger")
 	check(not g.spell_casts and g.repairs==0,label+"paid crews only")
-	if strict:check(g.phase=="won" and g.water>0 and held.size()==4,label+"defeat")
+	if passive:check(g.phase=="lost",label+"wins with no crews")
+	elif strict:check(g.phase=="won" and g.water>0 and held.size()==4,label+"defeat")
 	print("ULTRA ",label,id," ",g.phase," ",held," reach ",pressure," scrap ",spends," seconds ",snappedf(elapsed/60.,.1))
-	print("LEG ",JSON.stringify({"stop":id,"leg":leg+1,"kit":g.tower_types(),"held":held,"scrap":spends,"seconds":elapsed/60.,"pressure":meter.rows,"work":meter.meta(),"speed":speed}))
+	print("LEG ",JSON.stringify({"stop":id,"leg":leg+1,"kit":g.tower_types(),"held":held,"scrap":spends,"seconds":elapsed/60.,"pressure":meter.rows,"times":wave_seconds,"work":meter.meta(),"speed":speed}))
 	return g.water
 
 func _initialize():
@@ -154,14 +160,30 @@ func _initialize():
 	setup="setup" in args
 	fast="fast" in args
 	strict="strict" in args
+	passive="passive" in args
 	for i in 16:
 		if args and args[0]!="all" and str(i+1) not in args[0].split(","):continue
 		var book:=Entry.signed_book()
 		var kit:=book.ultra_loadout(i)
 		var score:=0
+		var complete:=true
+		var paid:=book.balance()
 		for leg in 3:
-			score+=encounter(i,book,leg)
+			var held:=encounter(i,book,leg)
 			rounds+=1
+			if held>0 and complete:
+				score+=held
+				check(book.ultra_bank(i,leg,kit,held),"seal rejected")
+				check(book.ultra_leg(i)==(leg+1)%3,"wrong checkpoint")
+				if leg<2:
+					check(book.ultra_reserve(i)==score,"held score")
+					check(not book.ultra_assign(i,kit),"kit not locked")
+				else:check(book.ultra_best(i)==score,"combined reserve")
+			elif complete:
+				check(book.ultra_forfeit(i) and not book.ultra_leg(i),"checkpoint held on defeat")
+				complete=false
+				score=0
+			check(book.balance()==paid,"paid out training stamps")
 			check(book.ultra_loadout(i)==kit,"crew list changed")
 		if not setup:print("SCORE ",i+1," ",score)
 	check(rounds>0,"empty selection")

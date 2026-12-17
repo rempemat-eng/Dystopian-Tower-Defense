@@ -87,7 +87,7 @@ func _page(page:String):
 	desk.hide()
 	add_child(panel)
 	panel.closed.connect(_dismiss)
-	if page=="roster":panel.open(records,desk.stop)
+	if page=="roster":panel.open(records,desk.stop,desk.ultra)
 	else:panel.open(records)
 
 func _notes(list:Array,browse:=false):
@@ -138,11 +138,14 @@ func _process(_dt:float):
 
 func _commission(g,short:bool):
 	review_token=""
-	if not Commission.issue(g,records,current,short):
+	if not Commission.issue(g,records,current,short,desk.ultra):
 		push_error("Regional crew dispatch rejected")
 		return
 	if short:return
 	Shifts.apply(g,current,desk.contract())
+	if desk.ultra:
+		preload("res://src/regional/line/ultra.gd").apply(g,current,records.ultra_leg(current))
+		g.map.equipment.ultra_carried=records.ultra_reserve(current)
 	Commission.open_ground(g)
 	g.overtime=g.line_contract==2
 	g.infinite_clear.connect(_bank)
@@ -176,7 +179,7 @@ func _taught():
 
 func begin():
 	if starting or current!=-1:return
-	if not records.available(desk.stop):
+	if not records.available(desk.stop) or (desk.ultra and (not records.ultra_open() or not records.cleared(desk.stop))):
 		desk.show_map()
 		return
 	starting=true
@@ -203,6 +206,8 @@ func _dispatch():
 		host.prefs.line_mode=difficulty
 		host.profile.save()
 	var following:String=Book.NAMES[current+1] if current+1<Book.IDS.size() else ""
+	if desk.ultra:
+		following="Encounter %d"%(records.ultra_leg(current)+2) if records.ultra_leg(current)<2 else ""
 	var base:int=Book.BASE[current]
 	if base>=0:
 		active=Stage.new()
@@ -261,8 +266,25 @@ func _dispatch():
 	get_window().title="Dustline    /    "+Book.NAMES[current]
 	starting=false
 
+func _ultra_report(g):
+	# Route results are only accepted from the currently mounted stop.
+	if g.phase not in ["won","lost"] or not desk.ultra or g.map.id!=Book.IDS[current]:return
+	var leg:int=g.map.equipment.get("ultra_leg",-1)
+	if leg!=records.ultra_leg(current) or g.loadout!=records.ultra_loadout(current):return
+	if g.phase=="lost":
+		receipt=g.get_instance_id()
+		records.ultra_forfeit(current)
+		payout="Restart the contract. Your best seal stays on file."
+	elif g.wave==Shifts.count(current,3) and g.waves.size()==g.wave and records.ultra_bank(current,leg,g.loadout,g.water):
+		receipt=g.get_instance_id()
+		payout="Contract sealed. Best reserve %d of 60."%records.ultra_best(current) if leg==2 else "Encounter %d held. Continue with the same six crews."%(leg+1)
+	if records.warning:payout=records.warning
+
 func report(g):
 	if current<0 or g.get_instance_id()==receipt:return
+	if g.line_contract==3:
+		_ultra_report(g)
+		return
 	# A failed attempt can be retried on the same live game.
 	if g.phase!="won" or g.overtime:return
 	receipt=g.get_instance_id()
@@ -318,9 +340,13 @@ func home(advance:=false):
 	if starting or current<0:return
 	if advance:
 		var g:Stage.Game=get_tree().g if district else active.game
-		if g.phase!="won" or g.overtime or not records.available(current+1):return
 		if district and (get_tree().back or get_tree().relief):return
-		next=current+1
+		if desk.ultra:
+			if g.phase!="won" or g.get_instance_id()!=receipt or records.ultra_leg(current)==0:return
+			next=current
+		else:
+			if g.phase!="won" or g.overtime or not records.available(current+1):return
+			next=current+1
 	starting=true
 	call_deferred("_release",advance)
 
@@ -365,7 +391,7 @@ func _release(advance:bool):
 		host.profile.save()
 	desk.stop=next
 	get_window().title="Dustline    /    Regional Line"
-	desk.show_map()
+	desk.show_map(desk.ultra)
 	desk.notice=payout
 	payout=""
 	starting=false

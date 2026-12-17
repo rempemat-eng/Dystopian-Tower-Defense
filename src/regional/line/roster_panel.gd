@@ -27,6 +27,7 @@ const ROLES:={
 	"capstan":"Hold riders or pull down floats.",
 	"condenser":"Cool guns faster near steam.",
 	"grit":"Slow fast cabs or strip skis.","blade":"Cut plate at the verge.","nest":"Track separate light cabs."}
+var ultra:=false
 var records:Book
 var index:=-1
 var order:=[]
@@ -50,11 +51,13 @@ func _ready():
 func _process(_delta):pass
 func _unhandled_input(_event):pass
 
-func open(sheets:Book,site:int)->bool:
+func open(sheets:Book,site:int,for_ultra:=false)->bool:
+	ultra=for_ultra
+	if ultra and (not sheets.ultra_open() or sheets.ultra_leg(site)):return false
 	if not sheets.available(site):return false
 	records=sheets
 	index=site
-	order=records.loadout(site)
+	order=records.ultra_loadout(site) if ultra else records.loadout(site)
 	controls.clear()
 	_pick(0)
 	show()
@@ -91,9 +94,14 @@ func _activate(code:String):
 		_choose(code)
 	elif code=="defaults":
 		order=records.defaults(index)
+		if ultra:
+			for job in records.unlocked_jobs():
+				if order.size()>=6:break
+				if job not in order:order.append(job)
 		_pick(0)
 	elif code=="confirm":
-		if records.assign(index,order):_leave()
+		var ok:=records.ultra_assign(index,order) if ultra else records.assign(index,order)
+		if ok:_leave()
 		else:notice="Could not sign this order. The previous order still stands."
 	elif code=="cancel":_leave()
 	queue_redraw()
@@ -206,7 +214,7 @@ func _draw():
 	box(0,-Frame.extra,1280,72+Frame.extra,INK)
 	box(0,70,1280,2,BRASS)
 	stationery(self,Vector2(48,36),20)
-	_line(88,48,"CREW ORDER",32,PAPER,232)
+	_line(88,48,"ULTRA CREWS" if ultra else "CREW ORDER",32,PAPER,232)
 	_line(336,44,"REGIONAL LINE    /    %02d    %s"%[index+1,Book.NAMES[index].to_upper()],21,ICE,440)
 	_line(800,44,"%02d / %02d    CREWS ISSUED"%[records.unlocked_jobs().size(),jobs.size()],18,BRASS,200)
 	box(1016,16,1,40,RULE)
@@ -214,12 +222,13 @@ func _draw():
 	label(944,619,"ENTER    SAVE ORDER",20,INK,296,heavy)
 	_line(LEFT,96,"1–%d    SELECT A SLOT"%order.size(),16,ICE,288)
 	_line(336,96,"Choose a crew below. Two assigned crews swap places.",17,SUB,600,book)
-	_line(944,96,"%d / %d    SLOTS FULL"%[order.size(),records.capacity(index)],16,BRASS,296)
+	_line(944,96,"%d / %d    SLOTS FULL"%[order.size(),6 if ultra else records.capacity(index)],16,BRASS,296)
 	for i in order.size():_order_slot(i)
 	_line(LEFT,196,"ALL CREWS",18,BRASS,280)
 	var helper:="Reach the numbered stop to unlock a crew."
 	if records.unlocked_jobs().size()==jobs.size():helper="Training stays with a crew at every stop."
-	if index>=8:helper="Place the first crew when you arrive or choose another."
+	if ultra:helper="These six crews serve all three encounters."
+	elif index>=8:helper="Place the first crew when you arrive or choose another."
 	_line(336,196,helper,17,SUB,592,book)
 	_line(944,196,"ARROWS    BROWSE       SPACE    ASSIGN",16,ICE,296)
 	for j in jobs.size():_cell(j)

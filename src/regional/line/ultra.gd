@@ -32,7 +32,7 @@ const DIAL:={
 # is the normal road. Do not send a yard vehicle up a ferry lane.
 const ESCORT:=[
 	["hssb","","X","Two Pickers follow a Bowser ahead of the Toll collector."],
-	["tztb","1010","X","Tippers on both grades lead the Kiln rake."],
+	["tztb","1001","X","Tippers on both grades lead the Kiln rake."],
 	["dkdk","","X","Flatbeds and Gliders screen the Rail jack."],
 	["ntnt","","X","Pontoon vans and Tenders lead the Gate tug."],
 	["tppk","","X","Pinch cabs tail a tractor ahead of the Lock dredger."],
@@ -42,7 +42,7 @@ const ESCORT:=[
 	["tkkt","0000","X","Gliders fly between two tractors before the toll ram."],
 	["qzqz","0011","w","Shutters and Breakers lead on both roads."],
 	["ccko","","X","Two Augers and a Road boss lead the Kiln rake."],
-	["vlvl","0101","w","Line boats flank Pontoon vans before Ballast king."],
+	["vlvl","0110","w","Line boats flank Pontoon vans before Ballast king."],
 	["dshs","0011","j","Pickers and a flatbed race the Rail jack to wrecks."],
 	["qvnn","","w","A second plough sends skiers in front of Cornice."],
 	["dldv","0121","f","Covered drays and a Patch balloon lead the Felt press."],
@@ -72,7 +72,7 @@ static func _compact(w:Dictionary):
 	for k in w.formation.length():
 		if w.formation[k]!=" ":continue
 		spans+=1
-		if spans<4:continue
+		if spans<4 or k-spans+1<16:continue
 		w.formation=w.formation.left(k)
 		if w.has("grades"):w.grades=w.grades.left(k)
 		break
