@@ -6,7 +6,37 @@ Every picture comes from an in-engine model. The left view in each tile shares o
 
 [Side-by-side refit bar](../desk/) · [All 189 prices, totals, base figures and sale values](Prices.csv)
 
-The small equipment changes are easiest to see on II, III and the second branch upgrade in the close column. At Play, the weapon or working end carries the branch identity. A gun magazine, second supply line or sight can still be easy to miss without the current tier in the bar.
+## How the kit changes
+
+[Two issues of the three reported pairs at native Play](../Pairing.png) · [Model changes at both scales](Visibility.csv) · [Image check](../../../../tools/measure_fittings.py)
+
+**Gun nest** gets pan magazines and another course of sandbags. Q2 carries belted rounds on the outside of the gallery. E2 closes the open flank with steel shutters. **Blade crew** keeps its worn green identity plate on a steel skid. Q2 covers the second disc and connects its coolant. E2 mounts the oiler over the bar. **Standpipe** starts with the pressure gauges, then gains a pump. Look for the return loop on Q2 and the basket strainer on E2.
+
+Each row has one common start and two exclusive branches. A player sees six of the nine models on one post. Select the crew name for the close and Play images.
+
+| Crew | Issue | II | III | Q1 | Q2 | Q3 | E1 | E2 | E3 |
+|---|---|---|---|---|---|---|---|---|---|
+| [Ratchet](repeater.png) | Belt gun | Belt reel | Gun shield | Feed drum | Twin feed | Double clutch | Side deck | Range bar | Split shift |
+| [Gun nest](nest.png) | Three gunners | Pan drums | Bag wall | Fourth chair | Belt tray | Full gallery | Long shift | Armour shutters | Night relief |
+| [Long sight](sight.png) | Scoped rifle | Spotting scope | Hide skirt | High stool | Wind vane | Still hand | Low rest | Flank shield | Through ticket |
+| [Stovepipe](mortar.png) | Tube mortar | Shell crib | Blast baffles | Second pit | Loading crane | Aftershock | Listening set | Listening horns | Sounding line |
+| [Cloudburst](flak.png) | Twin flak guns | Clip bins | Optical bar | Upper pair | Clip bridge | Second ceiling | Tracking dish | Altitude dial | Low pass |
+| [Bottle rack](rack.png) | Bottle rails | Ready bottles | Launch apron | Upper bank | Feed rollers | Freight order | Call box | Blast screen | Last notice |
+| [Pitch pot](pitch.png) | Oil burner | Reserve tank | Hose reel | Twin heads | Pressure coil | Backdraught | Shutoff | Foam manifold | Clean break |
+| [Road comb](comb.png) | Spike strip | Spike cassettes | Chain return | Roll up | Verge rollers | Both verges | Gate chain | Axle clamp | Axle stop |
+| [Tow hook](winch.png) | Tow drum | Snatch block | Haul brake | High line | Counterweight | Run back | Second drum | Quick hook | Right of way |
+| [Standpipe](standpipe.png) | Water cannon | Gauge manifold | Charge pump | Accumulator | Second hose | Return main | Branch valve | Intake screen | Washdown |
+| [Line gang](gang.png) | Cable hook | Rope cutter | Crank wheel | Slack rope | Rail brake | Last trolley | Twin sheave | Twin grabs | Empty return |
+| [Gritter](grit.png) | Grit chute | Salt hopper | Bucket lift | Feed screw | Spreader | Split chute | Scrap runners | Firebox | Hot sand |
+| [Blade crew](blade.png) | Quarry saw | Spare disc rack | Coolant tank | Twin kerf | Twin guard | Through cut | Long bar | Chain oiler | Back stroke |
+| [Rag picker](sorter.png) | Stripping rolls | Dye reel | Cloth rollers | Comb roll | Bale press | Double feed | Tally beam | Cloth chute | Baling press |
+| [Stand scale](decant.png) | Weigh beam | Measure can | Dip pipe | Fast drum | Twin vents | Twin yoke | Hide rack | Drain wheel | Cross feed |
+| [Checkweigher](scale.png) | Weighing jaw | Test weights | Dial face | Tare | Brake pistons | Overweight | Duplicate | Chain fall | Goods received |
+| [Mooring post](capstan.png) | Mooring winch | Hemp coil | Bollards | Snub line | Cross bollard | Twin bitts | Float salvage | Cable drum | Barrel sling |
+| [Night watch](watch.png) | Searchlight | Battery bank | Ladder lamp | Two lamps | Arc light | Cross light | Radio shack | Shutter screen | Roll call |
+| [Condenser](condenser.png) | Cooling fan | Cooling coil | Header tank | Rain barrel | Vent stacks | Backwash | Cold return | Radiator bank | Drip tray |
+
+The check compares unscaled model areas with labels and prices cropped away. It rejects any duplicate view among the nine, then checks all 152 purchase transitions for at least 100 changed Play pixels and 400 changed close pixels. A difference must be at least 32 of 255 in a colour channel. The smallest Play change is 303 pixels. These counts catch missing parts. They cannot tell whether a human recognises a fitting, especially when its moving head turns across a feed or hose. The price bar names the installed fitting at every step.
 
 ## Gunnery
 
