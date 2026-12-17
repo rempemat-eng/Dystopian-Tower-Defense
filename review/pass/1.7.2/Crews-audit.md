@@ -37,6 +37,19 @@ Subtracting each Off frame from the corresponding Always frame gives nine distin
 
 [Dry Dock before](Tags/BeforeLift.png) · [Seven finished posts after](Tags/Maxed.png). This is Oilskins, wave 21, 43.1 seconds in. The setup uses a test budget for five actual purchases per post and three, two and one permanent ranks on Checkweigher, Mooring post and Long sight. Initially the R3 looked like a number on the lift. Projecting the bounds of the entire lift moved it too far, over the dial. The final projection follows the far steel lip. The dial and seven numbers are clear. The fixed rail still masks part of the physical Mooring post stencil beside L3 at this angle.
 
+## All crew mounts
+
+Read each row from Issue to III, then L1 through L3 and R1 through R3. The [sheet renderer](../../../test/frontier/line/shield_gallery.gd) places the fitted game models on an inspection floor. Blade crew faces up the sheet to keep the long bar in its column. Training varies from zero to three stripes for comparison. Each image uses the live projection and tag drawing code at 1920 × 1080. Use the Deadwater and Dry Dock frames above to judge them in traffic.
+
+| Posts | Fit | Play |
+|---|---|---|
+| Ratchet, Gun nest, Long sight | [100%](Mounts/Mount-01-100.png) | [165%](Mounts/Mount-01-165.png) |
+| Stovepipe, Cloudburst, Bottle rack, Pitch pot | [100%](Mounts/Mount-02-100.png) | [165%](Mounts/Mount-02-165.png) |
+| Road comb, Tow hook, Standpipe | [100%](Mounts/Mount-03-100.png) | [165%](Mounts/Mount-03-165.png) |
+| Blade crew, Line gang, Gritter | [100%](Mounts/Mount-04-100.png) | [165%](Mounts/Mount-04-165.png) |
+| Rag picker, Checkweigher, Stand scale | [100%](Mounts/Mount-05-100.png) | [165%](Mounts/Mount-05-165.png) |
+| Mooring post, Night watch, Condenser | [100%](Mounts/Mount-06-100.png) | [165%](Mounts/Mount-06-165.png) |
+
 ### What the workshop now quotes
 
 The letter is the side of the fitted mechanism. I, II and III are shared. LEFT · Q leads to L1, L2 and L3. RIGHT · E leads to R1, R2 and R3. U fits another part on the same path. The refit, selected post, receipt and Victory leader use the same fitting name. The Victory ledger previously lost the exact step when it copied a post, even if the post was sold. It now carries the step separately from crew training.

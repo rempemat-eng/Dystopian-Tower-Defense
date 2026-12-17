@@ -9,7 +9,7 @@
 | 100% | [Before](Tags/Prior100.png) | [Always](Tags/Busy100-Always.png) | [Hover](Tags/Busy100-Hover.png) | [Off](Tags/Busy100-Off.png) |
 | 165% | [Before](Tags/Prior165.png) | [Always](Tags/Busy165-Always.png) | [Hover](Tags/Busy165-Hover.png) | [Off](Tags/Busy165-Off.png) |
 
-[Seven finished crews by the lift](Tags/Maxed.png) · [Earlier positions](Tags/BeforeLift.png) · [Settings](Panels/Settings.png) · [Choose a side](Panels/Choice.png) · [Left second fitting](Panels/L2.png) · [Right final fitting](Panels/R3.png) · [Best crew](Panels/Victory.png) · [All nine steps without traffic](Tags/Plate165-Always.png)
+[All 342 shield views](Crews-audit.md#all-crew-mounts) · [Seven finished crews by the lift](Tags/Maxed.png) · [Earlier positions](Tags/BeforeLift.png) · [Settings](Panels/Settings.png) · [Choose a side](Panels/Choice.png) · [Left second fitting](Panels/L2.png) · [Right final fitting](Panels/R3.png) · [Best crew](Panels/Victory.png) · [All nine steps without traffic](Tags/Plate165-Always.png)
 
 **What changed in play.** Extra shots check reach and committed damage. An airborne shell keeps its launch equipment. A refit preserves work already done on a reload. Sight marks on both halves of the line now show the ground cut-off, an aircraft extension where relevant and Stovepipe's dead ground. The sweep found close contacts at the saw, the pourer's jacket and the outside gunner. Each got a mechanical adjustment.
 
