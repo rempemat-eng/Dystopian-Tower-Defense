@@ -25,7 +25,7 @@ static func add(post:Node3D,job:String,stage:int,branch:int):
 	var key:=job+str(mini(3,stage))+str(path)
 	match job:
 		"blade":
-			_spares(b,stage)
+			_spares(b,stage,branch==1)
 			if path>=0:
 				var head:=Metal.new()
 				if path==0:_shield(head,stage==6)
@@ -48,7 +48,7 @@ static func _run(b,path:Array,r:float,metal:Color):
 		b.pipe(a,path[i],r,metal,10)
 		b.pipe(a,a+d.normalized()*(r*1.42),r*1.36,BRASS,9)
 
-static func _spares(b,stage:int):
+static func _spares(b,stage:int,chain:bool):
 	# Two forked sleepers reach past the sweep of the rotating service
 	# step (0.86 m). Keep the discs and the saddle tank on
 	# the outboard face so the step can pass at every bearing.
@@ -72,7 +72,7 @@ static func _spares(b,stage:int):
 		b.block(heel-Y*.046,Vector3(.167,.109,.211),.024,IRON)
 		b.beam(heel-Y*.05,heel-Y*.05-X*.373,.072,.073,STEEL)
 		# A low saddle tank clears the underside of the moving chain rail.
-		var vessel:=heel+X*.111+Y*.284-Z*.11
+		var vessel:=heel+X*.111+Y*(.164 if chain else .284)-Z*.11
 		b.beam(heel,vessel,.102,.119,STEEL)
 		b.beam(heel-X*.164,heel-X*.031-Z*.148,.093,.079,STEEL)
 		b.beam(heel-X*.031-Z*.148,vessel-Z*.081,.096,.087,LEAD)

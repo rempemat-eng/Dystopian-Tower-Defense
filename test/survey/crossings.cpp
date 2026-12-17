@@ -65,8 +65,13 @@ struct Face {
 };
 struct Node{Box local,world;int start,end,left=-1,right=-1,frame=-1;};
 int tick;
+struct Surface{
+ Face world;
+ Box bounds;
+ int frame=-1;
+};
 struct Mesh{
- vector<Face> faces;
+ vector<Surface> cache;vector<Face> faces;
  vector<Node> tree;
  T transform;string name;int who;bool visible;
  int build(int a,int b){
@@ -85,6 +90,17 @@ struct Mesh{
   return index;
  }
  Box& box(Node& n){if(n.frame!=tick){n.world=n.local.pose(transform);n.frame=tick;}return n.world;}
+ Surface& posed(int i){
+  if(cache.empty()) cache.resize(faces.size());
+  auto& s=cache[i];
+  if(s.frame!=tick){
+   s.frame=tick;
+   s.world=faces[i].pose(transform);
+   s.bounds=Box();
+   for(auto v:s.world.v)s.bounds.add(v);
+  }
+  return s;
+ }
  bool collides(Mesh& m,V& hit,int x=0,int y=0){
   Node& a=tree[x];Node& b=m.tree[y];
   if(box(a).hi.y<=inspect_above||m.box(b).hi.y<=inspect_above||!box(a).overlaps(m.box(b)))return false;
@@ -92,19 +108,21 @@ struct Mesh{
    return collides(m,hit,a.left,y)||collides(m,hit,a.right,y);
   if(b.left>=0)return collides(m,hit,x,b.left)||collides(m,hit,x,b.right);
   for(int i=a.start;i<a.end;i++){
-   auto f=faces[i].pose(transform);
+   auto& s=posed(i);
+   if(!s.bounds.overlaps(m.box(b)))continue;
+   auto& f=s.world;
    for(int j=b.start;j<b.end;j++){
-    auto g=m.faces[j].pose(m.transform);
+    auto& t=m.posed(j);
+    if(!s.bounds.overlaps(t.bounds))continue;
+    auto& g=t.world;
     if(f.pierces(g,hit)||g.pierces(f,hit))return true;
    }
   }
   return false;
  }
 };
-int main(int argc,char**argv){
- bool fittings=argc==3&&string(argv[2])=="--fittings";
- if((argc!=2&&!fittings)||!(in=fopen(argv[1],"rb")))return 2;
- if(fittings)inspect_above=.24f;
+int inspect(bool fittings,bool all){
+ inspect_above=fittings?.24f:-1e6f;
  int tested=0,cycles=0,errors=0;
  for(;;){
   string key=label();if(key.empty())break;
@@ -118,8 +136,11 @@ int main(int argc,char**argv){
    part.faces.resize(number());read_all(part.faces.data(),part.faces.size()*sizeof(Face));
    if(!part.faces.empty())part.build(0,part.faces.size());
   }
-  if(fittings&&!staffed){
-   fprintf(stderr,"%s: missing a field kit on this revision\n",key.c_str());
+  // An Issue post has no secondary field hardware. Missing stock
+  // on any paid step is a fatal error, including automatic posts.
+  bool issue=all&&key.substr(key.find('/')+1)=="Issue";
+  if(fittings&&(staffed==issue)){
+   fprintf(stderr,"%s: incorrect field kit on this revision\n",key.c_str());
    errors++;
   }
   set<pair<int,int>> found;
@@ -144,5 +165,16 @@ int main(int argc,char**argv){
   cycles++;
  }
  printf("%s inspection: %d configurations, %d pairs, %d failed\n",fittings?"Fitting":"Operator",cycles,tested,errors);
- return errors||tested==0;
+ // A filter can select only automatic crews. Their triggers,
+ // release and reset are checked by the live recorder.
+ return errors||cycles==0||(!all&&tested==0);
+}
+int main(int argc,char**argv){
+ bool fittings=argc==3&&string(argv[2])=="--fittings";
+ bool all=argc==3&&string(argv[2])=="--all-stages";
+ if((argc!=2&&!fittings&&!all)||!(in=fopen(argv[1],"rb")))return 2;
+ if(!all)return inspect(fittings,false);
+ int errors=inspect(true,true);
+ rewind(in);
+ return inspect(false,true)||errors;
 }

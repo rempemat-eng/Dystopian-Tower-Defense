@@ -179,6 +179,7 @@ func _run():
 		var aims:={}
 		for index in 4*fps:
 			app._process(1./fps)
+			app.navigation.hide()
 			if g.phase!="wave" or app.modal!="" or app.tutor.practicing():return _abort(5)
 			for e in app.effects:
 				if e.kind not in ["act","shot"] or e.get("type","")!=job or e.age>0.:continue
