@@ -399,9 +399,12 @@ func start_wave() -> bool:
 	return true
 
 
+func can_change_priority(t:Dictionary)->bool:
+	return not t.is_empty() and not t.get("detector",false) and not (line_contract>=0 and t.type=="winch")
+
 func set_priority(id: int, choice: String) -> bool:
 	var t := tower_at(id)
-	if not _active() or t.is_empty() or t.get("detector",false) or choice not in PRIORITIES:
+	if not _active() or not can_change_priority(t) or choice not in PRIORITIES:
 		return false
 	if choice != t.priority:
 		t.priority = choice
@@ -1215,7 +1218,7 @@ func _drop_tank():
 	wrecks.append(w)
 	_signal("drop",w,w.value)
 	tractor.tanks-=1
-	tractor.damage=train_load(tractor.tanks)
+	tractor.damage=maxi(1,tractor.damage-train_load(tractor.tanks+1)+train_load(tractor.tanks))
 	_next_tank()
 
 func _specialty(t:Dictionary,e:Dictionary)->int:

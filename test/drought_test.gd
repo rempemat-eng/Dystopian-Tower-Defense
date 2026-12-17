@@ -9,7 +9,7 @@ const Matrix = preload("res://test/matrix_test.gd")
 class NoSalvage extends "res://src/game.gd":
 	func toggle_reel(_id:int)->bool:
 		return false
-	func collect(_id: int) -> bool:
+	func collect(_id: int, _by_hand:=true) -> bool:
 		return false
 
 var failed := 0

@@ -893,13 +893,15 @@ func sync_local(g,time:float):
 			cases[id].free()
 			cases.erase(id)
 
-# A short breath just behind the cab shows lost sight. Keep it off
+# A short breath behind the cab follows the speed burst. Keep it off
 # the windscreen, housings and damage marks. Reuse the jets between trains.
 var wisps:=[]
 func _vapour(g,time:float):
 	var count:=0
 	for e in g.enemies:
-		if not g.rules.fogged(e) or g._wet(e):continue
+		if g.line_contract>=0:
+			if e.get("steam_time",0.)<=.000001 or e.get("rinse",0.)>0. or e.get("working",false):continue
+		elif not g.rules.fogged(e) or g._wet(e):continue
 		if count==wisps.size():
 			var new_jet:=_plume(Vector3.ZERO,.927,1.52)
 			new_jet.material_override.set_shader_parameter("gain",.884)

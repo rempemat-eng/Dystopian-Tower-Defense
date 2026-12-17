@@ -228,6 +228,10 @@ func combinations():
 	check(not g._valid(t,van),"Cannot strip steel")
 	van.armor=0
 	check(g._valid(t,van),"Bare Picker eligible")
+	van.spot=.25
+	van.observer={"type":"watch"}
+	g.postings.fire(g,t,van)
+	check(van.observer.type=="watch","A sorter cannot claim an existing spotlight")
 	g=trial("scale",-1,6)
 	g.line_contract=0
 	t=g.towers.back()

@@ -37,7 +37,7 @@ const DEFAULTS:=[
 	["repeater","comb","mortar","winch","flak","sight"],
 	["repeater","standpipe","mortar","winch","flak","rack"],
 	["repeater","gang","block","decant","sight","mortar"],
-	["repeater","bell","sorter","sight","mortar","winch"],
+	["repeater","bell","sorter","sight","mortar","watch"],
 	["repeater","scale","capstan","sight","mortar","pitch"],
 	["repeater","condenser","grit","sight","mortar","winch"]]
 

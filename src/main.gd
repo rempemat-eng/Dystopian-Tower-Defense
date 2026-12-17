@@ -927,7 +927,7 @@ func action(key:String):
 				note("Reel on    /    %s s for clear loads"%game.reel_seconds() if game.tower_at(selected).reel else "Reel off    /    Click to collect")
 		"priority":
 			var t := game.tower_at(selected)
-			if t:
+			if game.can_change_priority(t):
 				var index:int = (Game.PRIORITIES.find(t.priority)+1)%Game.PRIORITIES.size()
 				if game.set_priority(selected,Game.PRIORITIES[index]):
 					checkpoint()

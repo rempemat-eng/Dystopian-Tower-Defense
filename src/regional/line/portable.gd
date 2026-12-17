@@ -237,7 +237,7 @@ func fire(g,t:Dictionary,e:Dictionary):
 		g.rules.fire(g,t,e)
 		return
 	_stroke(g,t,e)
-	if t.level!=3:return
+	if t.level!=3 and not (t.type=="gang" and t.branch==1):return
 	if (t.type=="gang" and t.branch==1) or (t.type in ["decant","sorter","block","bell"] and t.branch==0):
 		for other in g.enemies:
 			if e.id==other.id:continue
@@ -313,7 +313,7 @@ func _stroke(g,t:Dictionary,e:Dictionary):
 			e.cover=0.
 			e.wrapped=false
 			if e.type=="press":e.armor=maxi(0,e.armor-1)
-			if e.get("spot",0.)<2.:
+			if e.get("spot",0.)<=0.:
 				e.spot=2.
 				e.observer=t
 			if invoice:Return.Tools.payment(g,t,e)

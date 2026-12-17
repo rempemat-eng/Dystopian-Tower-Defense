@@ -1092,7 +1092,7 @@ func sync(game: Game,time: float) -> void:
 		scenery.advance(time)
 		if scenery.has_method("tide"):scenery.tide(game.rules.levels,game.rules.pumped if game.rules.left else -1,game.rules.surge>0)
 		if scenery.has_method("returns"):scenery.returns(game.rules.rebuilds)
-		if scenery.has_method("occupancy"):scenery.occupancy(game.towers)
+		if scenery.has_method("occupancy"):scenery.occupancy(game.towers,game.map.equipment.has("free_ground"))
 	else:
 		dust.advance(time)
 		PassWorks.stroke(beam,time*1.3)

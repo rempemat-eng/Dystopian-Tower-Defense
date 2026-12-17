@@ -46,6 +46,7 @@ class Stage extends "res://src/line_rigs.gd":
 			super(job if standard else "",pos,valid,strip)
 			mark_post(travellers,travellers.map,"" if standard else job,pos,valid)
 		else:super(job,pos,valid,strip)
+		if scenery and scenery.has_method("survey_foot"):scenery.survey_foot(valid and job!="",pos)
 		if scenery and scenery.has_method("preview_footing"):
 			scenery.preview_footing(job if valid else "",pos)
 			if ghost_type and valid:ghost.position+=footing_offset(job,pos)
@@ -679,7 +680,7 @@ func key(code:int):
 				else:say("Check scrap and crew level")
 		KEY_TAB:
 			var t:=g.tower_at(selected)
-			if t:g.set_priority(t.id,Game.PRIORITIES[(Game.PRIORITIES.find(t.priority)+1)%Game.PRIORITIES.size()])
+			if g.can_change_priority(t):g.set_priority(t.id,Game.PRIORITIES[(Game.PRIORITIES.find(t.priority)+1)%Game.PRIORITIES.size()])
 
 func paint(kind:String,t:Dictionary):
 	g.events.append({"kind":kind,"x":t.x,"z":t.z,"value":0})
@@ -850,7 +851,7 @@ func draw_hud():
 	if selected_post:
 		circle(Vector2(selected_post.x,selected_post.z),selected_post.range,Paper)
 		var spec:=g.tower_spec(selected_post.type)
-		var terms:="  /  %s  /  Tab changes target"%selected_post.priority if not selected_post.get("detector",false) else ""
+		var terms:="  /  %s  /  Tab changes target"%selected_post.priority if g.can_change_priority(selected_post) else ""
 		message="%s%s     ·     %s"%[spec.name,terms,spec.description.replace("one water","one "+unit())]
 	if g.phase=="build" and not selected_post and not chosen and (not note or life<=0.):
 		message=Books.preview(g)

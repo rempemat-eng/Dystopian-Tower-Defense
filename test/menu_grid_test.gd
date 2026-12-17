@@ -157,7 +157,11 @@ func inspect(panel,name_:String,bounds:=VIEW,back:=""):
 		"Training":
 			row(c,["crews","spells","practice"])
 			column(c,c.keys().filter(func(k):return k.begins_with("crew/")))
-			for i in 3:column(c,["node/"+str(i),"node/"+str(i+3)])
+			row(c,["node/0","node/1","node/2"])
+			row(c,["node/3","node/4"])
+			check(c.has("node/4") and not c.has("node/5"),"Three ranks plus two capstones")
+			check(absf((viewport*c["node/0"]).position.x-(viewport*c["node/3"]).position.x)<=1.,"Rank and capstone left edges")
+			check(absf((viewport*c["node/2"]).end.x-(viewport*c["node/4"]).end.x)<=1.,"Rank and capstone right edges")
 		"Spells":
 			row(c,["crews","spells","practice"])
 			for i in 3:

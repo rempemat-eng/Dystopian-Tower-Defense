@@ -100,6 +100,15 @@ func yard():
 	check(g.ledger.salvage==g.WRECK_CAP+g.WRECK_BASE,"No second credit for the crane or track gang")
 
 func tow():
+	for index in [0,4]:
+		var line:Game=Runs.issue(index,0)
+		line._place(Vector2.ZERO,"winch")
+		var hook:Dictionary=line.towers.back()
+		check(not line.can_change_priority(hook) and not line.set_priority(hook.id,"first") and hook.priority=="smart","Tow hook always uses the biggest load")
+		line._place(Vector2(1.,1.),"repeater")
+		var gun:Dictionary=line.towers.back()
+		check(line.can_change_priority(gun) and line.set_priority(gun.id,"first"),"Other posts retain manual targeting")
+		check("reel" not in line.tower_spec("winch").description and "Picker" in line.tower_paths("winch")[1].cap_description,"Tow hook card explains the current cable")
 	var g:Game=Runs.issue(0,0)
 	g.scrap=1000
 	g._place(Vector2(0.,1.),"winch")

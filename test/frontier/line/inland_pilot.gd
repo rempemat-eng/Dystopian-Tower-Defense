@@ -31,16 +31,16 @@ func prepare(g,good:bool):
 	if good:g.clear_yard()
 	buy(g,good)
 
-# Take the lock load before sweeping its wrecks. At the mill, favour
-# the lane hiding the most drays, giving the final machine precedence.
+# The capstan and blinds are automatic on the signed campaign. Only
+# the archived drill uses manual controls to replay its old orders.
 func act(g,good:bool,tick:int):
 	if not good:return
 	if g.wave>=3 and tick>0 and tick%120==0:buy(g,true)
 	if g.map.id=="canal":
-		if g.rules.prize(g):g.rules.wind(g)
+		if g.line_contract<0 and g.rules.prize(g):g.rules.wind(g)
 		for w in g.wrecks.duplicate():g.collect(w.id)
 	else:
-		if not g.rules.lock:
+		if g.line_contract<0 and not g.rules.lock:
 			var score:=[0,0]
 			for e in g.enemies:
 				if e.x>6. or e.x<(-25. if e.type=="press" else -16.) or e.z>5.:continue

@@ -861,7 +861,7 @@ static func conditions(game:Game,e:Dictionary,focused:bool)->int:
 	var state:=0
 	if game.concealed(e):state|=HIDDEN
 	if e.type!="boss" and (e.armor>0 or Game.guarded(e)):state|=ARMOUR
-	if e.get("spot",0.)>0. or e.get("relay_until",0.)>e.get("age",0.):state|=MARK
+	if e.get("spot",0.)>0. or (e.has("relay") and e.relay_until>e.age):state|=MARK
 	if focused:state|=FOCUS
 	if e.get("burn",0.)>0.:state|=BURN
 	if _slow_visible(e,game._wet(e)):state|=BRAKE_STATE

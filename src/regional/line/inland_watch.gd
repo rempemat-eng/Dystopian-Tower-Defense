@@ -56,7 +56,7 @@ const MILL:=[
 	["Belt slip",1.21,1.22,4.13,"Rbrbd hdrs Dnrd DDbR brDLB brNd RbD",
 		"Catch both drays before the Felt carrier enters the court."],
 	["The back stair",1.26,1.09,4.28,"bDr bRB HVbr nddbr brBR BdDbr rhvd rrn",
-		"Counter the second balloon with a Night porter on the long road."],
+		"Stop the second balloon before it repairs the return Bowser."],
 	["Offcuts",1.34,1.26,4.03,"zbnr lrrb nhvs DbrD nddbr brBR BdDbr nbs DbD",
 		"Watch the court when the first drays follow the balloon."],
 	["Unpaid toll",1.54,1.14,4.19,"brHVS ddlsd BDRbd rozDL Lrrb dDb DRbb Rbr",
@@ -66,11 +66,11 @@ const MILL:=[
 	["Paper ration",1.45,1.17,4.32,"Rbrb brB rBrb bRrb drBR bbrb rBRr brrb",
 		"Cover both roads as Runners slip into the junction."],
 	["Under felt",1.67,1.08,4.27,"rdnDR rDddr lDBrb nHVSd rdBr rbDdR brDB nrbr",
-		"Strip the Felt carrier before it hides a cab on the return."],
+		"Strip the Felt carrier before it shields the next cab."],
 	["Thin bleach",2.02,1.1,4.17,"rDbD rozn bddD NrRbN hvbR sDnrb ddRDb brdr",
 		"Stop the Skin carts before they can unfold spare bags."],
 	["Changing light",2.0,.98,4.27,"DrlbD hvdSD HVSbr nDrDb dLDrr LrbD bDD ndrb",
-		"Catch drays at the junction as the blinds alternate."],
+		"Cover the junction so drays from both roads come close."],
 	["Picker patrol",2.08,1.11,4.16,"dbrsR brDD DnrR brhbS rsDr rNrDB DDrrL brdb",
 		"Bank the wreck before a Picker drops its hook."],
 	["Calender rolls",2.21,1.04,4.29,"ldbdr hvbDn nDrB HDRrb Drrn DZrRB hrBd bdrDd",
@@ -91,7 +91,7 @@ static func apply(g):
 	var book:Array=MILL if mill else LOCK
 
 	if mill:
-		g.waves[0].brief="The blinds alternate while drays hide on the closed road."
+		g.waves[0].brief="Use Night watch or a close post to reveal Covered drays."
 		g.waves[1].brief="Watch for the Patch balloon trailing a Bowser through the court."
 	else:
 		g.waves[0].brief="Cover the west queue with a Line gang to cut the loaded carts."

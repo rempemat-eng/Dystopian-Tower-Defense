@@ -21,7 +21,7 @@ const TYPES := {
 	},
 	"winch": {
 		"name":"Tow hook", "cost":100, "range":4.1, "damage":15, "rate":1.5,
-		"description":"Slows one truck. Reels in wrecks but stops firing while it pulls."
+		"description":"Slows the biggest load. Equal loads favour the cab nearest the depot."
 	},
 	"sight": {
 		"name":"Long sight", "cost":115, "range":7.6, "damage":38, "rate":.92,
@@ -88,8 +88,8 @@ const BRANCHES := {
 	"winch":[
 		{"name":"High line","description":"Hold longer for 1 extra scrap",
 		 "cap_name":"Run back","cap_description":"Pull a light vehicle back. Hold it in place if blocked."},
-		{"name":"Second drum","description":"Release trucks sooner to salvage",
-		 "cap_name":"Right of way","cap_description":"With reel on, slow trucks while salvaging. Beat a Picker mid-hook."}
+		{"name":"Second drum","description":"Shoot faster with a shorter hold",
+		 "cap_name":"Right of way","cap_description":"Hit a Picker to break its hook or tow. The wreck stays on the road."}
 	],
 	"sight":[
 		{"name":"High stool","description":"Shoot through chalk at full speed",

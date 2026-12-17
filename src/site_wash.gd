@@ -3,6 +3,7 @@ extends RefCounted
 ## never quantised to a sample. Static coverage survives camera and crew
 ## changes. Fitting or selling a crew only punches its footprint out.
 const Map=preload("res://src/map.gd")
+const SHEET:=preload("res://src/regional/line/ground_survey.res")
 const STEP:=Vector2(.25,.32)
 var _id:=[]
 var _ground:={}
@@ -25,7 +26,13 @@ func _sample(g,label:String)->PackedVector2Array:
 		for column in cells.x:
 			var p:=Vector2(start.x+column*STEP.x,y)
 			if not g.map.buildable(p):continue
-			if label in ["blade","comb"] and g.comb_site(p,reach).is_empty():continue
+			if label in ["blade","comb"]:
+				if g.comb_site(p,reach).is_empty():continue
+				# A wall edge can block the line briefly as the nearest
+				# stretch of road changes. Leave a real gap in the ink.
+				if not survey.is_empty() and is_equal_approx(survey[-1].x+STEP.x,p.x) and survey[-1].y==p.y:
+					var middle:=survey[-1].lerp(p,.5)
+					if g.comb_site(middle,reach).is_empty() or not g.map.buildable(middle):continue
 			if label=="standpipe" and g.map.feed_at(p)==Vector2.INF:continue
 			survey.append(p)
 	return survey
@@ -34,7 +41,7 @@ func prepare(g,job:String):
 	var identity:=[g.get_instance_id(),g.challenge]
 	if _id!=identity:
 		_id=identity
-		_ground.clear()
+		_ground=SHEET.get_meta(g.map.id,{})
 		_last.clear()
 	var label:=_label(g,job)
 	var posts:=PackedVector2Array()
@@ -43,9 +50,10 @@ func prepare(g,job:String):
 	if _last==signature:return
 	_last=signature
 	if not _ground.has(label):_ground[label]=_sample(g,label)
-	var exclude:float=g.TOWER_SPACING*g.TOWER_SPACING
+	var exclude:float=g.TOWER_SPACING*g.TOWER_SPACING+STEP.x*STEP.x*.25
 	lines.clear()
 	for p:Vector2 in _ground[label]:
+		if g.challenge and g.map.id=="salt" and preload("res://src/hardstanding.gd").CLOSED.has_point(p):continue
 		var open:=true
 		for foot in posts:
 			if p.distance_squared_to(foot)<exclude:

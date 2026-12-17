@@ -277,7 +277,7 @@ func _dust(clouds:Array):
 	_lettering=service_plate()
 	var packed:bool=app.game.enemies.size()+app.game.wrecks.size()>=5
 	if packed: _keep_clear()
-	# Join intersecting deposits. One crossed sight marker per trail and a
+	# Join intersecting deposits. One tracking marker per trail and a
 	# density cap keep overlapping drops from painting over a queue.
 	var extent:=4.*Game.DUST_RADIUS*Game.DUST_RADIUS
 	_prepare_deposits(clouds.size())
@@ -417,13 +417,20 @@ func _blind(p:Vector2,compact:bool):
 	if compact:
 		draw_set_transform(p,0,Vector2(.76,.76))
 		p=Vector2.ZERO
-	var eye:=PackedVector2Array([p-Vector2(9,0),p-Vector2(3,5),p+Vector2(3,-5),p+Vector2(9,0),p+Vector2(3,5),p+Vector2(-3,5),p-Vector2(9,0)])
-	draw_polyline(eye,Color(INK,.92),4.5,true)
-	draw_polyline(eye,CHALK,1.4,true)
-	draw_circle(p,3,INK)
-	var slash:=Vector2(8,8)
-	draw_line(p-slash,p+slash,INK,5,true)
-	draw_line(p-slash,p+slash,Color("efac51"),2,true)
+	if app.game.line_contract>=0:
+		# A short wait for a sight picture, not a blocked shot.
+		var dial:=PackedVector2Array([p+Vector2(-5,-6),p+Vector2(5,-6),p+Vector2(-5,6),p+Vector2(5,6),p+Vector2(-5,-6)])
+		draw_polyline(dial,Color(INK,.92),4.3,true)
+		draw_polyline(dial,CHALK,1.4,true)
+		draw_line(p+Vector2(-2,4),p+Vector2(2,4),LIME,2,true)
+	else:
+		var eye:=PackedVector2Array([p-Vector2(9,0),p-Vector2(3,5),p+Vector2(3,-5),p+Vector2(9,0),p+Vector2(3,5),p+Vector2(-3,5),p-Vector2(9,0)])
+		draw_polyline(eye,Color(INK,.92),4.5,true)
+		draw_polyline(eye,CHALK,1.4,true)
+		draw_circle(p,3,INK)
+		var slash:=Vector2(8,8)
+		draw_line(p-slash,p+slash,INK,5,true)
+		draw_line(p-slash,p+slash,Color("efac51"),2,true)
 	if compact:
 		draw_set_transform(Vector2.ZERO)
 		p=at_world
@@ -432,4 +439,5 @@ func _blind(p:Vector2,compact:bool):
 		var tip:=Rect2(at,Vector2(280,24))
 		markers.append(tip)
 		draw_rect(tip,INK)
-		draw_string(FONT,at+Vector2(0,18),"DUST   /   Blocks direct ground shots past %.0f m"%Game.DUST_REACH,HORIZONTAL_ALIGNMENT_CENTER,280,16,CHALK)
+		var caption:="CHALK   /   Slower tracking until the fan passes" if app.game.line_contract>=0 else "DUST   /   Blocks direct ground shots past %.0f m"%Game.DUST_REACH
+		draw_string(FONT,at+Vector2(0,18),caption,HORIZONTAL_ALIGNMENT_CENTER,280,16,CHALK)

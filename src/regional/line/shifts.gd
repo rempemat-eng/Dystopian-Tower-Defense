@@ -126,8 +126,8 @@ const RETURNS_CHALLENGE:={
 		["Waiting room",1.68,.98,4.44,"rnk kt rrh tkp pnk rkr ntk"],
 		["Two white lines",2.07,.95,4.33,"ozr phk rtk hkn tpk nkr ttkk pnk"],
 		["Cradle run",2.84,.92,4.24,"kpt ktp knn rpk kht tks ozr ntk"],
-		["Dead rope",5.11,.75,4.13,"pkk ktp nhk hrs ozp rkt pkkkkt pkn"],
-		["East landing",7.54,.70,4.21,"kkn htpkk tkkp ozp rtnk hnkk skp kkkkt"],
+		["Dead rope",5.41,.75,4.13,"pkk ktp nhk hrs ozp rkt pkkkkt pkkn"],
+		["East landing",7.86,.70,4.21,"kkn htpkk tkkp ozp rtnk hnkk skp kkkkkkt"],
 		["Wing over dredger",8.39,.78,4.24,"tk rtpk hkn srr kkktX ozp nhkt kktp"]],
 	"mill":[
 		["Borrowed canvas",.67,1.16,4.23,"drB hvbr DRdb HVbr Bdbr"],
@@ -148,11 +148,11 @@ const RETURNS_CHALLENGE:={
 		["Truck and trailer",3.87,.77,4.44,"LLhrb Nrrs D rbrL Lhbr hsrb LLhr"],
 		["One brake left",4.39,.73,4.32,"LLhrb Nrb hhrL LWhhs bLrhr srLbr hbLhrL"]],
 	"thaw":[
-		["Turn the ponds",1.09,1.18,4.58,"brvb rbb vrb hbr rvbr brr"],
-		["Cold fingers",1.35,1.09,4.51,"vbhb hsr bvhb nrbr vbrb rhbr"],
-		["Vans in tandem",1.59,1.06,4.41,"hvvb rnrb bhsv vsbb vhhr rvnb brr"],
-		["Blocked return",1.81,1.04,4.36,"vhbr hrvr bhnv rrsv rnbh hhsr rbvb"],
-		["On both banks",2.13,.98,4.28,"hsvb rnbv hrbr vhsn brrb hvoz rvnb"],
-		["No spare steam",2.49,.96,4.32,"vhhb nvrsb vhbb ozrv hhsr rvbs nrbr"],
-		["Frost line",2.92,.93,4.18,"hvvb hbrvb nvhb rvbv hssb hvbrr hrv"],
-		["Last defrost",3.34,.91,4.16,"vhhb hsvnb rBbr bnvrs hvhsb vrbb rrbb"]]}
+		["Turn the ponds",1.15,1.18,4.58,"brvb rbb vrb hbr rvbr brr"],
+		["Cold fingers",1.44,1.09,4.51,"vbhb hsr bvhb nrbr vbrb rhbr"],
+		["Vans in tandem",1.74,1.06,4.41,"hvvb rnrb bhsv vsbb vhhr rvnb brr"],
+		["Blocked return",2.02,1.04,4.36,"vhbr hrvr bhnv rrsv rnbh hhsr rbvb"],
+		["On both banks",2.39,.98,4.28,"hsvb rnbv hrbr vhsn brrb hvoz rvnb"],
+		["No spare steam",2.81,.96,4.32,"vhhb nvrsb vhbb ozrv hhsr rvbs nrbr"],
+		["Frost line",3.31,.93,4.18,"hvvb hbrvb nvhb rvbv hssb hvbrr hrv"],
+		["Last defrost",3.78,.91,4.16,"vhhb hsvnb rBbr bnvrs hvhsb vrbb rrbb"]]}

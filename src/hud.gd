@@ -895,7 +895,7 @@ func lesson_tip()->String:
 		"limekiln":
 			if game.phase=="build":
 				match game.wave:
-					3:return "Tow hook can hold a truck or reel a wreck, one at a time."
+					3:return "Tow hook slows the truck carrying the biggest load."
 					4:return "Press V to change automatic scrap collection."
 					5:return "Buy back lost water with scrap beside the water gauge."
 		"salt":
@@ -1540,6 +1540,7 @@ func spill_status() -> String:
 func priority_hint(t:Dictionary) -> String:
 	match t.type:
 		"winch":
+			if _contract()>=0:return "Biggest load first    /    "
 			if t.level==3 and t.branch==1: return "Active Pickers, then new marks    /    "
 			return "Unmarked heavies first    /    "
 		"repeater":
@@ -1625,7 +1626,7 @@ func surge_state(t:Dictionary)->String:
 
 func refit_note(t:Dictionary,branch:int)->String:
 	var path:Dictionary=game.tower_paths(t.type)[branch]
-	if t.type=="winch" and branch==1 and game.restriction=="manual":
+	if _contract()<0 and t.type=="winch" and branch==1 and game.restriction=="manual":
 		if t.level==1:return "Shorter hold. Reel disabled."
 		return "Targets hooking Pickers first. Collect by hand."
 	if game.fitting==2 and t.type=="winch" and branch==0:
@@ -2593,7 +2594,7 @@ func debrief_tip()->Array:
 		"Toll collector":
 			return ["Cover the last bend.", "Keep firing as it charges."]
 		"Auger":
-			return ["Fit the Listening set to", "hit Augers underground."]
+			return ["Fit the Listening set to", "bypass the drill shield."]
 	if game.scrap>=100:return ["Spend spare scrap on a", "refit before the next wave."]
 	return ["Place a crew at a bend", "to cover both approaches."]
 

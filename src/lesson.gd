@@ -528,12 +528,12 @@ func _draw():
 				if key=="flak":task="Cover the flight path to hit Gliders."
 				elif key=="comb":task="Put the shed by the road to slow passing trucks."
 				elif key=="standpipe" and app.game.map.equipment.has("pressure"):
-					task="Twin chalk strokes mark a water connection."
+					task="Build where a pipe can reach the main."
 				elif salt and app.game.map.equipment.has("free_ground"):task="Place the crew on a marked salt bank."
 				elif salt:task="Put the crew on pad %02d to cover the lane."%(app.game.map.sites.find(site)+1)
 				elif key=="watch":task="Mark vehicles where another crew can hit them."
 				elif key=="pitch":task="Burn a group at a bend before it reaches a wreck."
-				elif key=="winch":task="Hold one truck or reel in a wreck."
+				elif key=="winch":task="Hold the truck with the biggest load."
 				elif coast and key==COAST_TOWER:task="The ring covers bank 2 and the deck above."
 				elif app.game.fan:task="Cover the two roads before they meet."
 				elif key=="mortar":

@@ -6,11 +6,11 @@ func make_game()->Game:return Layout.make(difficulty)
 func entries()->Dictionary:
 	return {
 		"Ferry lift":"Only one truck fits. F holds it for 3.2 seconds and opens a sling. One call each wave.",
-		"Sling carrier":"Takes 4 diesel. Secure slings screen the descent and carry six plates onto the quay.",
+		"Sling carrier":"Takes 4 diesel. Secure slings land with six extra plates.",
 		"Checkweigher":"Inspect a sling before landing. Stops the plates and lowers the draw to 2 diesel.",
 		"Tare":"Brake only freight. Overweight locks the lift for 2 s after a checked load.",
 		"Duplicate":"Collect on a stopped sling or recovered tank. Goods received pays 10 per tank.",
-		"Workshop":"Press F or set a scale to Strongest during its 2 s stop to prevent 12 plates.",
+		"Workshop":"Press F while it pauses or have a Checkweigher cover the lift to stop twelve plates.",
 		"Spillway":"Unavailable on a dry shift." if g and g.restriction=="dry_shift" else "Flood either road with seawater, even on the ferry deck."}
 
 func action(game:Game)->void:
@@ -23,7 +23,7 @@ func local_status(game:Game)->String:return game.rules.tool_status(game)
 func instructions(game:Game)->String:
 	var cab:Dictionary=game.rules.passenger(game)
 	if cab and cab.warning>0.:
-		return "Workshop stop. Press F now to prevent twelve plates." if game.rules.last_call!=game.wave else "Brake spent. Set a Checkweigher to Strongest to interrupt the workshop."
+		return "Workshop stop. Press F now to prevent twelve plates." if game.rules.last_call!=game.wave else "Brake spent. A Checkweigher beside the lift can stop the repair."
 	if game.rules.queued:return "Brake set. The next truck will wait in the lift. The shore road stays open."
 	if cab and game.rules.held>0.:
 		return "Truck held. The sling is open. Watch the shore road." if cab.type=="sling" else "Truck held. The shore road stays open."
@@ -54,7 +54,7 @@ func instructions(game:Game)->String:
 				return ("No new plates. " if game.rules.canceled else "The workshop fitted 12 plates. ")+"Stop it before it takes %d diesel."%amount
 		return "Keep the remaining loads away from the diesel tanks."
 	if game.wave>game.waves.size() or (game.line_contract<0 and game.wave>10):return "Watch the upper deck queue and cover the east bend."
-	if game.inspection():return "Save F for the halfway stop or set a Checkweigher to Strongest. Stop twelve plates."
+	if game.inspection():return "Save F for the halfway stop or cover the lift with a Checkweigher."
 	if game.line_contract==1:return "Two slings, one brake. Brake one with F and let the Checkweigher handle the other."
 	var ticket:=game.dispatch()
 	if ticket.get("brief",""):return ticket.brief

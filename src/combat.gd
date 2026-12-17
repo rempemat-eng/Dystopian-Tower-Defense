@@ -8,7 +8,7 @@ const Crews=preload("res://src/road_crews.gd")
 const Drill=preload("res://src/auger.gd")
 var auger_twice:=Drill.TWICE
 
-const CLOSE_SIGHT:=3.
+const CLOSE_SIGHT:=4.
 var map: RoadMap
 var rules: RoadMap.Rules
 # Optional per-dispatch providers. Map rules retain the final say on
@@ -79,6 +79,9 @@ func tower_spec(type: String) -> Dictionary:
 	return TYPES[type] if TYPES.has(type) else rules.tower_specs.get(type, {})
 
 func tower_paths(type: String) -> Array:
+	if type=="winch" and line_contract<0:
+		return [BRANCHES.winch[0],{"name":"Second drum","description":"Release trucks sooner to salvage",
+			"cap_name":"Right of way","cap_description":"With reel on, slow trucks while salvaging. Beat a Picker mid-hook."}]
 	if postings and postings.specs.has(type):return postings.paths[type]
 	return BRANCHES[type] if BRANCHES.has(type) else rules.paths.get(type, [])
 
@@ -271,7 +274,7 @@ func _target(t:Dictionary,exclude:=-1,filter:="")->Dictionary:
 	if t.get("detector",false):return {}
 	var best:={}
 	var rank:=-INF
-	var priority:String=t.get("priority","smart")
+	var priority:String="smart" if line_contract>=0 and t.type=="winch" else t.get("priority","smart")
 	var smart:=priority=="smart" and filter!="second"
 	for e in enemies:
 		if e.id==exclude:continue

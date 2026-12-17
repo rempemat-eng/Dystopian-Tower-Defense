@@ -7,9 +7,9 @@ func make_game()->Game:return DistrictMap.make(difficulty)
 func entries()->Dictionary:
 	return {
 		"Return ponds":"Vents alternate every 4.6 s. Traffic gets a short sprint through the steam.",
-		"Condenser":"Takes the burst of speed out of a steaming cab. Pair with a Ratchet.",
+		"Condenser":"Cools nearby guns between shots. Steam doubles the boost.",
 		"Rain barrel":"Rinse and brake. Backwash spends three catches to stop one valve nearby.",
-		"Cold return":"Brake a packed queue. Drip tray pays 12 for clicking a hooked load in range.",
+		"Cold return":"Brake a packed queue. Drip tray pays 6 extra scrap for a rinsed Bowser wreck.",
 		"Service van":"Takes 2 oil. Stops by the north pond for 2.2 s, then both ponds steam for 6.4 s.",
 		"Travelling boiler":"Stops on the middle road to thaw a fast lane for Runners.",
 		"Service stops":"Stop the cab during the count or use Backwash." if challenge else "Stop the cab during the count or wash the cab with B. Steam speeds traffic."}
@@ -44,14 +44,14 @@ func instructions(game:Game)->String:
 	var notes:=[
 		"Protect the oil tanks. Vents alternate between bends.",
 		"Stop the van by the north pond or both ponds steam. Use B to wash it." if r.spill_ready(game) else "Stop the van by the north pond or both ponds steam. Keep the north bank clear.",
-		"Pickers tow wrecks. Click a hooked tank before it leaves. Drip tray pays extra on a rescue.",
+		"Pickers tow wrecks. Click a hooked tank before it leaves.",
 		"Try a Condenser on the north bend. Let it collect steam for Backwash.",
 		"Stovepipe can work through steam. Aim for the jam behind a van.",
 		"Watch the last bend as haulers rush through the south vent.",
 		"Press J to buy 1 oil if the tanks run low. A second delivery costs more.",
 		"Pair Cold return with a hold on the bend. Its rinse slows the cabs behind a jam.",
 		"Watch for Runners passing the queue. Cover the approach to the tanks.",
-		"Put a Gritter before the first bend to stop the Ice runners’ spray.",
+		"Put a Gritter before the first bend to strip the Ice runners’ skis.",
 		"Watch the fast pair behind the Service van. Clear the steam or they slip past."
 	]
 	return notes[game.wave-1] if game.wave<=notes.size() else "Clear the steam before the convoy reaches the tanks."

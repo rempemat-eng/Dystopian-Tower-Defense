@@ -1,6 +1,6 @@
 extends Node3D
 ## Salt Exchange. The saline bed sits below the simulation plane. Only the
-## road and the eleven piles come up to tyre and foundation height.
+## road and timber cribs come up to tyre and foundation height.
 const Wear := preload("res://src/asphalt.gd")
 const MapDef := preload("res://src/map.gd")
 const Batch := preload("res://src/fieldworks.gd")
@@ -65,8 +65,15 @@ func _ready():
 	preload("res://src/asphalt.gd").new(true).lay(b,map.road,.036,Color("918575"),CAST,671,skids)
 	freight=Freight.new(map,b)
 	add_child(freight)
+	var terrain:=b
+	b=Batch.new()
+	b.fixed_upright=true
 	for i in map.sites.size():
 		_foundation(i,_at(map.sites[i]))
+	old_decks=b.finish("SurveyedDecks")
+	add_child(old_decks)
+	b=terrain
+	_make_crib()
 	_yard()
 	_return_bay()
 	fixed_surface=b.finish("SaltAndIron")
@@ -423,7 +430,57 @@ func _foundation(i:int,p:Vector3):
 
 # Once a plinth covers the paint, show only its small identification
 # plate. Re-evaluate from the tower list on sale, replay or save restore.
-func occupancy(towers:Array):
+var old_decks:MeshInstance3D
+var offered:MeshInstance3D
+var footings:Array[MeshInstance3D]=[]
+
+# The road stands above the pan floor. Bolt the level shoe to a timber
+# crib at the purchased position, retiring its legs when the crew leaves.
+func _make_crib():
+	var frame:=Batch.new()
+	frame.fixed_upright=true
+	for side in [-1.,1.]:
+		var rail:Vector3=X*.78*side
+		frame.beam(rail-Z*.95-Y*.22,rail+Z*.95-Y*.22,.183,.235,TIE)
+		for j in [-1.,1.]:
+			var base:Vector3=rail+Z*.77*j
+			frame.block(base-Y*.796,Vector3(.434,.276,.434),.047,CAST.darkened(.28))
+			frame.block(base-Y*.49,Vector3(.198,.555,.197),.021,TIE)
+			frame.block(base-Y*.488,Vector3(.222,.063,.214),.017,STEEL)
+		frame.beam(rail-Z*.71-Y*.69,rail+Z*.72-Y*.231,.096,.103,CAST.darkened(.23))
+	for i in 9:
+		var mid:=Z*(i-4)*.207-Y*.082
+		frame.beam(mid-X*.965,mid+X*.965,.2,.113,TIE.lerp(CAST,.31+.23*sin(i*7.47)))
+		if i%2==0:
+			for edge in [-1.,1.]:
+				var pin:Vector3=mid+X*edge*.793
+				frame.pipe(pin,pin+Y*.079,.031,STEEL,6)
+	offered=frame.finish("CribPreview")
+	offered.hide()
+	add_child(offered)
+
+func survey_foot(placing:bool,where:Vector2):
+	offered.visible=placing and not old_decks.visible
+	if offered.visible:offered.position=_at(where)
+
+func occupancy(towers:Array,free_ground:=false):
+	if old_decks.visible==free_ground:
+		old_decks.visible=not free_ground
+		for i in numbers.size():
+			numbers[i].visible=not free_ground
+			plaques[i].hide()
+		offered.hide()
+	for i in footings.size():footings[i].visible=free_ground and i<towers.size()
+	if free_ground:
+		while footings.size()<towers.size():
+			var frame:=offered.duplicate() as MeshInstance3D
+			frame.name="CrewCrib%d"%footings.size()
+			footings.append(frame)
+			add_child(frame)
+		for i in towers.size():
+			footings[i].show()
+			footings[i].position=Vector3(towers[i].x,0.,towers[i].z)
+		return
 	for i in numbers.size():
 		var occupied:=false
 		for t in towers:

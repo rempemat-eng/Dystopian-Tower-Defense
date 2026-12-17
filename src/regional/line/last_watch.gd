@@ -48,46 +48,46 @@ const DOCK:=[
 ]
 
 const THAW:=[
-	["Drain key",1.92,1.29,4.97,3,15,"rvbr bhsr vhnb hsr bv rrs",
+	["Drain key",2.19,1.29,4.97,3,15,"rvbr bhsr vhnb hsr bv rrs",
 		"Watch for Pickers while the vans open the steam pipes."],
-	["Winter mail",2.13,1.2,5.22,3,11,"rbnn bnr vhrb rbr nrv nrz bsr",
+	["Winter mail",2.54,1.2,5.22,3,11,"rbnn bnr vhrb rbr nrv nrz bsr",
 		"Cover the bend where Ice runners pick up speed."],
-	["Frost pocket",2.19,1.25,5.43,3,12,"vhh brnr rsvbb rshv bnr br",
+	["Frost pocket",2.57,1.25,5.43,3,12,"vhh brnr rsvbb rshv bnr br",
 		"Stop the first van to keep the Bowsers out of steam."],
-	["Dry chimney",2.05,1.31,5.34,4,15,"bbr zbbr bbzb rbbz rrzb zbr brr",
+	["Dry chimney",2.46,1.31,5.34,4,15,"bbr zbbr bbzb rbbz rrzb zbr brr",
 		"Watch the shoulder for Runners overtaking the Breakers."],
 	# Ice runners can use a van’s steam to get past the first bend.
-	["Spray off the pond",2.48,1.18,4.98,4,11,"bhsv rnbv hrbr vrs rrbb rvb nrb",
+	["Spray off the pond",3.0,1.18,4.98,4,11,"bhsv rnbv hrbr vrs rrbb rvb nrb",
 		"Slow the Ice runners before the next steam burst."],
-	["Escort on the sill",2.66,1.23,4.96,4,14,"hrvb bvrsb vhoz bbrv rsr nbb oz",
+	["Escort on the sill",3.32,1.23,4.96,4,14,"hrvb bvrsb vhoz bbrv rsr nbb oz",
 		"Stop the Road boss before it waves a Breaker past the van."],
-	["South valves",2.91,1.21,4.8,4,10,"vbrv bbvn brhv bsr rnrv hbrb rvb",
+	["South valves",3.56,1.21,4.8,4,10,"vbrv bbvn brhv bsr rnrv hbrb rvb",
 		"Clear the south bend when the second Service van gets through."],
 	# A convoy built around one valve stop, followed by open ice.
-	["Head of steam",3.44,1.04,4.74,4,9,"vbr nrbv vvrnb hsvb bnnv hrrb voz",
+	["Head of steam",4.31,1.04,4.74,4,9,"vbr nrbv vvrnb hsvb bnnv hrrb voz",
 		"Hit the lead Service van before the next three arrive."],
-	["Cold flue",2.87,1.32,5.1,4,10,"rbbr nrrb brrbb rnb rbbr nnbr bbz",
+	["Cold flue",3.62,1.32,5.1,4,10,"rbbr nrrb brrbb rnb rbbr nnbr bbz",
 		"Use this break between vans to stop Ice runners at the bend."],
-	["Skating blind",2.91,1.15,4.62,4,10,"vhsv rbrnb rvr rbnv rsbb rbnv bn",
+	["Skating blind",3.78,1.15,4.62,4,10,"vhsv rbrnb rvr rbnv rsbb rbnv bn",
 		"Set Gritters near the bends before the next steam burst."],
-	["Coal drag",3.16,1.12,4.88,4,10,"rnhv bhozz vbrn vhrb rsoz brrz brb",
+	["Coal drag",4.12,1.12,4.88,4,10,"rnhv bhozz vbrn vhrb rsoz brrz brb",
 		"Hit the Breakers before they can shove the stalled traffic."],
-	["Frost burn",3.47,1.07,4.68,4,11,"bbvnb vnbb vhbrr vrhv bzvr nbbrv bbzz",
+	["Frost burn",4.54,1.07,4.68,4,11,"bbvnb vnbb vhbrr vrhv bzvr nbbrv bbzz",
 		"Cover the oil tanks against riders rushing past the vans."],
-	["Fog in the cut",3.91,1.04,4.77,4,9,"bnvrb vhvsb rbvrr vhbr brozn bnrs vb",
+	["Fog in the cut",5.04,1.04,4.77,4,9,"bnvrb vhvsb rbvrr vhbr brozn bnrs vb",
 		"Guard the return bend against the Road boss and its escort."],
-	["Return pipes",3.57,1.23,4.84,5,14,"rnbr bbzrb vrb bzrb rrnr rhrb rrb",
+	["Return pipes",4.78,1.23,4.84,5,14,"rnbr bbzrb vrb bzrb rrnr rhrb rrb",
 		"Hold the lone Bowser wreck to slow the last riders."],
 	# Stagger the van stops before the boiler opens the fast lane.
-	["Pipe lagging",4.01,1.11,4.71,5,9,"hvnr bbsv rnrb ozbrs vbrbn rhrv rsnvr bbrb",
+	["Pipe lagging",5.28,1.11,4.71,5,9,"hvnr bbsv rnrb ozbrs vbrbn rhrv rsnvr bbrb",
 		"Aim past the first jam to catch the Road boss."],
-	["Thin ice",4.55,1.09,4.67,5,11,"vbbnr vhrb nnbb rbhvs vvoz svnb bbrzn vrvs",
+	["Thin ice",5.99,1.09,4.67,5,11,"vbbnr vhrb nnbb rbhvs vvoz svnb bbrzn vrvs",
 		"Keep a Gritter on the north road for two Ice runners in a row."],
-	["Chimney sweep",4.76,1.01,4.78,5,9,"rrnbb vnrv vhvr rsnb bbrv rrvbz rrbzr nvnb vbnr",
+	["Chimney sweep",6.15,1.01,4.78,5,9,"rrnbb vnrv vhvr rsnb bbrv rrvbz rrbzr nvnb vbnr",
 		"Cover the north valve against the string of Service vans."],
-	["Frozen head",4.83,0.99,4.54,5,8,"bbvnz hvrr rrbvr rsozz vbnnv rbrb vhrzb ozrr",
+	["Frozen head",6.47,0.99,4.54,5,8,"bbvnz hvrr rrbvr rsozz vbnnv rbrb vhrzb ozrr",
 		"Break up the two escort groups before they reach the steam."],
-	["Last boiler charge",5.19,1.01,4.62,5,9,"rbnb rs vbhr vrobs vnBbr bbnvr rvrsb rrbb",
+	["Last boiler charge",6.96,1.01,4.62,5,9,"rbnb rs vbhr vrobs vnBbr bbnvr rvrsb rrbb",
 		"Stop the Travelling boiler before it thaws the fast lane."],
 ]
 
@@ -106,9 +106,9 @@ static func apply(g):
 		# Let the first van stall a Bowser one lesson before a Picker
 		# can haul it away. The next crew follows a bank of ice runners.
 		g.waves[1].formation="vhrb bbr vbrb rbr vbb"
-		g.waves[1].scale=1.67
+		g.waves[1].scale=1.93
 		g.waves[2].formation="vbrn bbnr vhbsrv rnbbv"
-		g.waves[2].scale=1.92
+		g.waves[2].scale=2.21
 	for i in 3:g.waves[i].brief=INDUCTION[0 if dock else 1][i]
 	for row:Array in (DOCK if dock else THAW):
 		var wave:={"name":row[0],"scale":row[1],"spacing":row[2],"gap":row[3],

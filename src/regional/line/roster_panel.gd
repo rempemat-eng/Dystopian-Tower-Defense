@@ -18,11 +18,11 @@ const ROLES:={
 	"gang":"Cut carts off Chain tractors.",
 	"block":"Stop a Pinch cab from sprinting.",
 	"decant":"Drain a Skin cart early.",
-	"bell":"Reveal a cab through blinds.",
+	"bell":"Call a stronger shot for a partner.",
 	"sorter":"Strip protective felt.",
 	"scale":"Open slings before landing.",
 	"capstan":"Pull floats off a Pontoon van.",
-	"condenser":"Expose a target in steam.",
+	"condenser":"Cool nearby guns between shots.",
 	"grit":"Pull skis off Ice runners.","blade":"Cut plate at the verge.","nest":"Track separate light cabs."}
 var records:Book
 var index:=-1

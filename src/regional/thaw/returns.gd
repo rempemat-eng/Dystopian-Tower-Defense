@@ -171,7 +171,7 @@ func _warm_enter(g,e:Dictionary):
 		e.speed=e.cold_speed
 		e.erase("cold_speed")
 	e.steam_time=maxf(0.,e.get("steam_time",0.)-g.TICK)
-	if n<0 or g._wet(e) or e.get("rinse",0.)>0. or e.get("gritted",false):
+	if n<0 or g._wet(e) or e.get("rinse",0.)>0. or e.get("gritted",false) or e.get("working",false):
 		e.steam_time=0.
 		return
 	if fogged(e) and e.get("hot_bank",-1)!=n:

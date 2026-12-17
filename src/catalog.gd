@@ -152,12 +152,16 @@ func _index():
 	# Loadout order changes every run. The inspector always uses roster
 	# order so even an unequipped discovery keeps its correct portrait.
 	var registry:=Game.new()
+	var on_line:bool=app.game!=null and app.game.line_contract>=0
+	if on_line:registry.line_contract=app.game.line_contract
 	var types:=Game.TYPES.keys()
 	for i in types.size():
 		var key:String=types[i]
 		var spec:=registry.tower_spec(key)
 		var stock:=registry.tower_stats(key,1)
 		var title:String=spec.name
+		var tip:String=TOWER_TIPS[key]
+		if key=="winch" and on_line:tip="Cover the same bend with a Ratchet. Slowing the Bowser gives the gun more time."
 		var rows:=[["BUILD","%d scrap"%spec.cost],["RANGE","%s m"%stock.range],
 			["BASE HIT",str(stock.base_damage)],["CYCLE","%s / s"%stock.rate]]
 		if key=="watch":rows[2]=["SIGHTING","+30%"]
@@ -166,7 +170,7 @@ func _index():
 			rows[3]=["RESET","1 s gap"]
 		_insert(2,"t:"+key,{"title":title,"tag":"Crew %02d    /    %s"%[i+1,Shift.source(i)],"slot":HUD.tower_slot(i),
 			"stats":rows,"head":"AS ISSUED     /     LEVEL 1","text":spec.description.replace("one water","one "+unit),
-			"sub":"SHIFT NOTES","tip":TOWER_TIPS[key].replace("one water","one "+unit)})
+			"sub":"SHIFT NOTES","tip":tip.replace("one water","one "+unit)})
 		for branch in 2:
 			var path:Dictionary=registry.tower_paths(key)[branch]
 			var second:=registry.tower_stats(key,2,branch)
@@ -177,7 +181,7 @@ func _index():
 				effect=["CROSSINGS","%d / %d%s"%[second.crossings,third.crossings," heavy" if branch==1 else ""]]
 			var second_note:String=path.description
 			var third_note:String=path.cap_description
-			if key=="winch" and branch==0:
+			if key=="winch" and branch==0 and not on_line:
 				second_note+=". Safety cable limits High line to one mark."
 				third_note+=" Safety cable adds 1.5 s to Picker hooks in reach."
 			_insert(2,"b:%s:%d"%[key,branch],{"title":path.name,"tag":title+"   /   "+"QE"[branch],

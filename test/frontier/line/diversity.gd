@@ -22,16 +22,20 @@ const TOWPATH:=[
 	[9,0],[9,0],[7,"rack"],[7,0],[7,0],[2,"winch"],[2,0],[2,0],
 	[11,"repeater"],[11,1],[11,1],[5,"sight"],[5,0],[5,0],[4,"sight"],[4,0],[4,0]]
 const CROSSFIRE:=[
-	[1,"gang"],[6,"nest"],[2,"mortar"],[2,0],[0,0],[6,1],[0,0],[6,1],[2,0],
-	[1,0],[1,0],[9,"sight"],[9,1],[9,1],[3,"flak"],[3,0],[3,0],
+	[1,"gang"],[6,"nest"],[2,"mortar"],[2,0],[0,0],[6,0],[0,0],[6,0],[3,"flak"],
+	[3,0],[3,0],[2,0],[1,0],[1,0],[9,"sight"],[9,1],[9,1],
 	[11,"nest"],[11,0],[11,0],[4,"sight"],[4,0],[4,0]]
 
-# Seal Skin carts on both approaches with one scale between the two
-# courts. The blind still swings to expose the heavier dray formation.
+# Direct proximity at the two courts reveals drays for the scale.
+# The alternative builds a lamp where Long sight sees the return.
 const COURTS:=[
 	[2,"bell"],[4,"repeater"],[8,"repeater"],[2,1],[4,0],[2,1],[4,0],[8,0],
 	[3,"decant"],[8,0],[0,1],[0,1],[7,"comb"],[7,0],[7,0],[5,"mortar"],
 	[5,0],[5,0],[6,"repeater"],[6,0],[6,0],[3,0],[3,0]]
+const MILL_RETURN:=[
+	[4,"watch"],[6,"sight"],[7,"repeater"],[0,0],[7,0],[0,0],[6,0],[7,0],[6,0],
+	[8,"comb"],[8,0],[8,0],[1,"repeater"],[1,0],[1,0],[4,1],[4,1],[9,"mortar"],
+	[9,0],[9,0],[3,"bell"],[3,0],[3,0]]
 # A Mooring post beside the lift peels the Pontoon van shields away.
 # The other route uses artillery instead of guarding the lift directly.
 const BRAKE:=[
@@ -80,7 +84,7 @@ static func east_plan(index:int,variant:String)->Array:
 	var a:=variant=="a"
 	match index:
 		4:return TOWPATH if a else CROSSFIRE
-		5:return COURTS if a else East.Mill.PLANS[2]
+		5:return COURTS if a else MILL_RETURN
 		6:return East.Dock.PLANS[2]+[[8,"sight"],[8,0],[8,0],[4,"repeater"],[4,1],[4,1]] if a else BRAKE
 		_:return East.Thaw.PLANS[1] if a else East.Thaw.PLANS[3]+[[2,"grit"],[2,1],[2,1],[5,"sight"],[5,0],[5,0]]
 

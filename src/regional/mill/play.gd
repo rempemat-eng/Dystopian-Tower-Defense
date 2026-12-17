@@ -5,13 +5,13 @@ func make_game()->Game:return DistrictMap.make(difficulty)
 
 func entries()->Dictionary:
 	return {
-		"Drying blinds":"The blinds alternate every 4.2 s. Watch which road opens next.",
-		"Covered dray":"Only the dray can hide behind a closed blind. Cover the junction.",
+		"Drying blinds":"Court and returns open in turn every 4.2 s. Closed blinds armour the Felt press.",
+		"Covered dray":"Night watch or a post within 4 m can reveal the dray. Blinds do not reveal it.",
 		"Patch balloon":"Takes 2. Flies above queues. Stop its Bowser repair within 1.92 s.",
 		"Felt press":"Closed court blinds add four felt layers. Break them with quick hits.",
-		"Shift bell":"Calls a cab for one nearby crew. Pair with a Ratchet or Long sight.",
-		"Day porter":"Keeps one sighting through a blind. Hand stamp passes it to a follower.",
-		"Night porter":"Calls a hovering balloon. Knock off stops a repair and resets in eight seconds."}
+		"Shift bell":"Calls a stronger shot for a nearby crew. Pair with a Ratchet or Long sight.",
+		"Day porter":"Gives a gunner longer to hit. Hand stamp calls the next cab too.",
+		"Night porter":"Brakes a jam. Knock off can stop a repair or a heavy shove."}
 
 func action(game:Game)->void:
 	if game.line_contract>=0 or game.phase not in ["build","wave"]:return
@@ -31,7 +31,7 @@ func instructions(game:Game)->String:
 	if game.rules.warning>0.:return game.rules.latest
 	if game.wave>game.waves.size() or (game.line_contract<0 and game.wave>10):return "Another shift. The court is shorter. Keep a second crew at the water gate."
 	if game.inspection():return "Cover the court before the Felt press reaches the blinds."
-	if game.line_contract==1:return "Balloons escort Bowsers on both roads. Cover the repairs with a bell or an air crew."
+	if game.line_contract==1:return "Balloons escort Bowsers on both roads. Stop the balloons with an air crew."
 	var ticket:=game.dispatch()
 	if ticket.get("brief",""):return ticket.brief
 	var notes:=[
@@ -44,7 +44,7 @@ func instructions(game:Game)->String:
 		"Night porter calls a hovering balloon. Knock off stops the patch and resets in eight seconds.",
 		"Watch for paired Bowsers. A second heavy can clear the first wreck before you claim it.",
 		"Protect both roads where they join. A Road comb can slow a last sprint to the gate.",
-		"A Felt carrier can hide the truck behind it. Strip the roll before the blind.",
+		"A Felt carrier halves hits on the truck behind it. Strip the roll first.",
 		"Two Bowsers follow the carrier. Watch for the repair on the long road."
 	]
 	return notes[game.wave-1] if game.wave<=notes.size() else "Cover both roads where they meet at the water gate."
