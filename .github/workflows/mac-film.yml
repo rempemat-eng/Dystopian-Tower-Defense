@@ -1,0 +1,81 @@
+name: Native Mac film
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      stop:
+        description: Record a stop or all stops
+        type: choice
+        options: [all,deadwater,limekiln,salt,coast,canal,mill,dock,thaw]
+        default: deadwater
+      previous:
+        type: boolean
+        description: Record 1.6.2
+        default: false
+      probe:
+        type: boolean
+        description: Test four seconds without publishing
+        default: true
+permissions:
+  contents: write
+jobs:
+  film:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[mac-proof]') || contains(github.event.head_commit.message, '[mac-162]') || contains(github.event.head_commit.message, '[mac-now]'))
+    runs-on: macos-15
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        site: ${{ fromJSON((inputs.stop && inputs.stop != 'all') && format('["{0}"]', inputs.stop) || contains(github.event.head_commit.message, '[mac-proof]') && '["deadwater"]' || '["deadwater","limekiln","salt","coast","canal","mill","dock","thaw"]') }}
+    env:
+      STOP: ${{ matrix.site }}
+      SOURCE: ${{ (inputs.previous || contains(github.event.head_commit.message, '[mac-162]')) && 'previous' || 'current' }}
+      PROBE: ${{ inputs.probe || contains(github.event.head_commit.message, '[mac-proof]') }}
+    steps:
+    - name: Prepare the exact campaign and Godot 4.7.2
+      run: |
+        set -euo pipefail
+        git init -q
+        git sparse-checkout init --cone
+        git sparse-checkout set src art test tools
+        git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+        git fetch --filter=blob:none --quiet --no-tags --depth 1 origin "$GITHUB_SHA"
+        git checkout --quiet --detach FETCH_HEAD
+        if [[ "$SOURCE" == previous ]]; then
+          cp test/frontier/line/{film.sh,live_film.gd} "$RUNNER_TEMP"
+          git fetch --filter=blob:none --quiet --no-tags --depth 1 origin refs/tags/v1.6.2
+          git restore --source=FETCH_HEAD -- src art test project.godot main.tscn
+          cp "$RUNNER_TEMP"/{film.sh,live_film.gd} test/frontier/line/
+        fi
+        zip=Godot_v4.7.2-stable_macos.universal.zip
+        curl -fsSL --retry 3 -o "$RUNNER_TEMP/$zip" "https://github.com/godotengine/godot/releases/download/4.7.2-stable/$zip"
+        echo "c58a24e31d720be9d62f60cb5627c4e695fb72f21b0cfe1bc9ccaa9a3b3ba63e  $RUNNER_TEMP/$zip" | shasum -a 256 -c
+        ditto -x -k "$RUNNER_TEMP/$zip" "$RUNNER_TEMP"
+        engine="$RUNNER_TEMP/Godot.app/Contents/MacOS/Godot"
+        echo "GODOT=$engine" >> "$GITHUB_ENV"
+        "$engine" --headless --import > "$RUNNER_TEMP/import.log"
+        version=$(sed -n 's/^config\/version="\([0-9.]*\)"/\1/p' project.godot)
+        echo "VERSION=$version" >> "$GITHUB_ENV"
+        if ! command -v ffprobe >/dev/null; then
+          npm install --ignore-scripts --no-fund --no-audit --prefix "$RUNNER_TEMP/film" @ffmpeg-installer/darwin-arm64 @ffprobe-installer/darwin-arm64
+          for tool in ffmpeg ffprobe; do
+            bin="$RUNNER_TEMP/film/node_modules/@$tool-installer/darwin-arm64"
+            chmod +x "$bin/$tool"
+            echo "$bin" >> "$GITHUB_PATH"
+          done
+        fi
+    - name: Verify temporary desktop and capture native film
+      run: |
+        set -o pipefail
+        bash tools/film/mac.sh 2>&1 | tee "$RUNNER_TEMP/record.log" || {
+          tail -16 "$RUNNER_TEMP/record.log" | cut -c1-260 | sed 's/^/::notice::/'
+          exit 1
+        }
+    - name: Attach only verified recordings
+      if: env.PROBE != 'true'
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        cd /tmp/films
+        gh release upload "v$VERSION" "$STOP-Play.mp4" "$STOP-Frames.zip" -R "$GITHUB_REPOSITORY"
