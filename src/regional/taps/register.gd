@@ -40,6 +40,13 @@ const BLOCKS:=[
 class Town extends Game:
 	# Both marked groups are in the visible manifest from dispatch.
 	# A broken coupling may advance a release, never create extra cabs.
+	# Seat hoses at the stop line, not a frame's travel past it. Release
+	# only after the coupling has folded back in for the turn.
+	func _advance_vehicle(e:Dictionary,next:float):
+		if e.type=="manifold" and (e.get("working",false) or not e.get("spend",false)):
+			next=minf(next,map.distances.back()-rules.BERTH)
+		super._advance_vehicle(e,next)
+
 	func _spawn()->void:
 		var d:=dispatch()
 		if d.has("escorts") and rules.waiting(self,d):return

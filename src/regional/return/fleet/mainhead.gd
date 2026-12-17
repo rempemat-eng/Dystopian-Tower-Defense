@@ -407,17 +407,10 @@ func _tank(host:Node3D):
 
 # A coupling follows the preceding one at fixed pin spacing even round
 # a bend. Sampling a separate tangent for each axle would tear off a hitch.
-const RoadTrace=preload("res://src/trial_drawbar.gd")
-var trace
-var grade:=-1
-
-func run(e:Dictionary,map):
-	if grade!=e.grade:
-		grade=e.grade
-		trace=RoadTrace.new(map.route(grade),RoadTrace.BOUNDS,RoadTrace.LENGTH,map.lengths(grade)[0])
+func run(e:Dictionary,_map):
 	var count:int=3-e.stage
 	var front:float=e.distance+count*PITCH*.5
-	var pin:Vector2=trace._sample(front)
+	var pin:Vector2=e.pins[0]
 	var inverse:=transform.affine_inverse()
 	var t:float=e.age
 	roll(front,t)
@@ -425,14 +418,12 @@ func run(e:Dictionary,map):
 		var host:Node3D=trailers[i]
 		host.visible=i<count
 		if not host.visible:continue
-		var at:float=trace._preceding(pin,front,PITCH)
-		var last:Vector2=trace._sample(at)
+		var last:Vector2=e.pins[i+1]
 		var mid:Vector2=(pin+last)*.5
 		var facing:=Basis(Y,-last.angle_to_point(pin))
 		host.transform=inverse*Transform3D(facing,Vector3(mid.x,position.y,mid.y))
 		bodies[i].rotation.z=.005*sin(t*8.15-i*.71)
 		pin=last
-		front=at
 	wheel.rotation.z=t*4.76
 	outrider.rotation.x=.013*sin(t*7.8)
 	outrider.rotation.y=.029*sin(t*2.37)

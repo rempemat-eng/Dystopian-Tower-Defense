@@ -14,6 +14,8 @@ const CAB_DRAW:=4
 var tractor:Dictionary={}
 var coupling:Dictionary={}
 var drawbar:Drawbar
+var intake_rails:={}
+const BOGIE_PITCH:=2.724
 
 const Overtime=preload("res://src/overtime.gd")
 const Stock=preload("res://src/shift.gd")
@@ -817,6 +819,7 @@ func _position(enemy: Dictionary) -> void:
 	enemy.z = point.y
 	enemy.angle = bearing
 	enemy.height = rules.elevation(map,enemy.distance)
+	if enemy.get("machine","")=="mainhead":_intake(enemy)
 	if enemy.get("windborne",false):
 		# Same steady crosswind on both rows, independent of render time.
 		# The wind track stays on the mill side of the northern bluffs.
@@ -831,6 +834,32 @@ func _position(enemy: Dictionary) -> void:
 		enemy.height=3.16+.104*sin(enemy.distance*.683)
 		enemy.angle=-.176
 
+
+# Use the same four hinge stations for combat and rendering. Keep the
+# dispatch centre for traffic and gate tests. The target moves along the
+# consist as the reservoir and pump break free, then onto the intake.
+func _sever(e:Dictionary)->void:
+	e.length-=BOGIE_PITCH
+	e.distance+=BOGIE_PITCH*.5
+	_position(e)
+
+func _intake(e:Dictionary):
+	var grade:int=e.grade
+	if not intake_rails.has(grade):
+		intake_rails[grade]=Drawbar.new(map.route(grade),Drawbar.BOUNDS,Drawbar.LENGTH,map.lengths(grade)[0])
+	var trace:Drawbar=intake_rails[grade]
+	var count:int=3-e.stage
+	var front:float=e.distance+count*BOGIE_PITCH*.5
+	var pin:=trace._sample(front)
+	if not e.has("pins"):e.pins=PackedVector2Array([pin,pin,pin,pin])
+	e.pins[0]=pin
+	for n in count:
+		front=trace._preceding(pin,front,BOGIE_PITCH)
+		pin=trace._sample(front)
+		e.pins[n+1]=pin
+	var eye:Vector2=e.pins[count-1] if count>1 else e.pins[0].lerp(e.pins[1],.5)
+	e.x=eye.x
+	e.z=eye.y
 
 # Dispatch lengths also govern gate and tow timings. Include the actual
 # bumper/rack envelope at Play when it projects past the nominal body.

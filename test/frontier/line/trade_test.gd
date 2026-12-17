@@ -139,7 +139,7 @@ func action(g:Game,t:Dictionary,node:int):
 	if t.shots!=1:return
 	var normal:=1./float(t.rate)
 	match job:
-		"nest","blade","ball":
+		"nest","blade","ball","bore":
 			var expected:int=roundi(t.damage*g.Practice.factor(m,m.victim,e)) if m.has("victim") else t.damage
 			check(e.hp==5000-expected,tag+" trained hit")
 		"repeater":

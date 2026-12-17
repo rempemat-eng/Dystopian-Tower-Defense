@@ -33,7 +33,6 @@ func _build(key:String):
 		rig.taps.visible=false
 		_feet(rig,1.59,.55)
 	elif key=="clearing":_feet(rig,2.21,.61)
-	else:_feet(rig,1.66,.59)
 	return rig
 
 func _init_stock(world:Node3D,g):

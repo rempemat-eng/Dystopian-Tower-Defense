@@ -3,7 +3,7 @@ extends RefCounted
 ## decision above the last fitting. Installed crew levels remain 1, 2, 3.
 const COPY:={
 	"bore":[
-		["Pierces four cabs in a longer line.","Two rails hit up to two cabs each."],
+		["Long shot pierces four cabs.","Two rails hit two cabs each."],
 		["A shaft hits up to five cabs.","Both rails reach three cabs each."]],
 	"ball":[
 		["Hits harder but shoves less.","Shoves up to 3 cabs at once."],

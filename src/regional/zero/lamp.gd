@@ -7,12 +7,18 @@ const Patch=preload("res://src/regional/mill/shutters.gd")
 const SECONDS:=5.
 const GATES:=["Bore","Quarry","Camp"]
 const BASE:=Vector2(9.38,-3.14)
-const REACH:=13.1
+const REACH:=15.0
 const FACES:=[Vector2(-3.1,-1.11),Vector2(-1.25,-9.),Vector2(-.2,5.42)]
 var pump:=Patch.new()
 var beam:=0
 var lock:=SECONDS
 var swept:=0
+const TILT_TIME:=.36
+const CONE:=.243
+func heading()->float:
+	var current:=BASE.angle_to_point(FACES[beam])
+	return lerp_angle(current,BASE.angle_to_point(FACES[(beam+1)%3]),1.-smoothstep(0.,TILT_TIME,lock))
+
 func build_reason(_m,p:Vector2)->String:
 	if p.y< -10.95 or p.y>11.14:return "Sandstone edge"
 	if p.x>14.89 and p.y>6.4:return "Red gorge"
@@ -45,6 +51,7 @@ func lit(g,e:Dictionary)->bool:
 	if e.grade!=beam or e.distance>=g.map.merge:return false
 	var pos:=Vector2(e.x,e.z)
 	if pos.distance_squared_to(BASE)>REACH*REACH:return false
+	if BASE.direction_to(pos).dot(Vector2.from_angle(heading()))<cos(CONE):return false
 	return g.map.line_clear(BASE,pos)
 
 func after_move(g)->void:
@@ -53,7 +60,6 @@ func after_move(g)->void:
 		if lit(g,e):
 			if not e.get("lit",false):swept+=1
 			e.lit=true
-			e.lamp_until=maxf(e.get("lamp_until",0.),e.age+g.TICK*2.)
 		else:e.lit=false
 		e.concealed=g.concealed(e)
 
@@ -61,6 +67,12 @@ func remove(g,e:Dictionary):
 	if e.get("working",false):pump.remove(g,e)
 
 func finish_wave(g)->void:
+	beam=0 if g.challenge else g.wave%3
+	lock=SECONDS
+
+func decode(g,state:Dictionary)->bool:
+	if not state.is_empty():return false
 	commission_cycle(g)
+	return true
 
 func challenge_met(g)->bool:return g.water>0

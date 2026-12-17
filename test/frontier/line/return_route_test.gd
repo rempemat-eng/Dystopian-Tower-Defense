@@ -42,6 +42,7 @@ class Walk extends Node:
 				return
 			check(title.prefs.line_stop==i+1 and title.last_stop_name()==label,"Title remembers "+label)
 			if i==9:check("t:ball" in link.pending,"First draw unlocks Wrecking ball")
+			if i==13:check("t:bore" in link.pending,"Snow gallery unlocks Bore gun")
 			if i==11:check("t:ferry_hand" in link.pending,"Chain ferry unlocks Quay runner")
 			if link.panel:
 				check(not tree.live,"Dispatch waits for the card at "+label)
@@ -67,6 +68,21 @@ class Walk extends Node:
 			tree.tick(g.TICK)
 			for j in 3:await tree.process_frame
 			check(link.records.cleared(i) and tree.modal=="won","End receipt at "+label)
+			if Book.IDS[i]=="taps":
+				var earned:int=link.records.earned()
+				check(link.ending!=null and not tree.live,"The first campaign finale holds Victory")
+				link.report(g)
+				check(link.records.earned()==earned,"No repeat award after the film starts")
+				for key in [KEY_RIGHT,KEY_SPACE,KEY_ESCAPE]:
+					var event:=InputEventKey.new()
+					event.keycode=key
+					event.pressed=true
+					link._input(event)
+				check(link.ending.page==3,"First escape skips the film, keeping credits")
+				link.ending.advance()
+				for j in 3:await tree.process_frame
+				check(not link.ending and tree.live and tree.modal=="won","Closing credits restores Victory")
+				check(link.records.earned()==earned,"Closing the film never grants extra stamps")
 			check(tree.board.controls.has("keep_going"),"Infinite entry at "+label)
 			var next:=i<Book.IDS.size()-1
 			check(tree.board.controls.has("next_stop")==next,"Next button only for released stops at "+label)

@@ -34,8 +34,13 @@ const BLOCKS:=[
 	["tools",Vector2(-9.18,4.17),Vector2(1.13,.73),0.],
 	["tower",Vector2(9.38,-3.14),Vector2(.24,.24),0.],
 	["head",Vector2(19.52,-6.08),Vector2(.69,.81),0.]]
+class Spring extends Game:
+	func concealed(e:Dictionary)->bool:
+		# Seeing the tarpaulin never confers the Night watch damage bonus.
+		return not e.get("lit",false) and super.concealed(e)
+
 static func make(difficulty:=1)->Game:
-	var g:=Game.new(0,difficulty,0,definition())
+	var g:=Spring.new(0,difficulty,0,definition())
 	g.scrap=376
 	g.reserve_id="water"
 	return g

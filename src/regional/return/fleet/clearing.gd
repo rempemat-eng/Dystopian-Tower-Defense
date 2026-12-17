@@ -14,8 +14,7 @@ const WRAP:=Color("966131")
 const ICE:=Color("ccd6d0")
 const BLUE:=Color("526771")
 var screw:Node3D
-var bank:Node3D
-var snow:Array[Node3D]=[]
+var chute:Node3D
 var flakes:Array[Node3D]=[]
 var track:Array[Node3D]=[]
 
@@ -94,9 +93,11 @@ func _cut(b:B):
 	var p:=Vector3(1.529,.688,.014)
 	b.pipe(p,p+Y*.389,.126,MARK,14)
 	for dy:float in [.034,.301]:b.pipe(p+Y*dy,p+Y*(dy+.042),.149,TAR,16)
-	hose(b,[p+Y*.36,p+Y*.498+Z*.066,p+Y*.59+Z*.266,p+Y*.565+Z*.416],.117,MARK)
-	b.pipe(p+Y*.587+Z*.278,p+Y*.559+Z*.464,.133,IRON,12,.154)
-	b.pipe(p+Y*.559+Z*.464,p+Y*.557+Z*.473,.113,TAR,12)
+	var head_piece:=B.new()
+	hose(head_piece,[Y*.36,Y*.498+Z*.066,Y*.59+Z*.266,Y*.565+Z*.416],.117,MARK)
+	head_piece.pipe(Y*.587+Z*.278,Y*.559+Z*.464,.133,IRON,12,.154)
+	head_piece.pipe(Y*.559+Z*.464,Y*.557+Z*.473,.113,TAR,12)
+	chute=assemble(head_piece,"Chute",p)
 	b.pipe(p-X*.134,p+Y*.416-X*.112,.018,ASH)
 
 func _sledge(b:B):
@@ -149,7 +150,7 @@ func _init(_branch:int=-1):
 		b.pipe(Vector3(.137,.916,s*.306),Vector3(.137,.784,s*.306),.019,ASH)
 	assemble(b,"WinterTrain")
 	Enamel.dress(self,"boiler","thaw")
-	for i in 72:
+	for i in 39:
 		b=B.new()
 		b.pipe(-X*.016,X*.017,.023,ICE.darkened(.053*(i%3)),7,.008)
 		flakes.append(assemble(b,"Spindrift"))
@@ -164,12 +165,14 @@ func run(e:Dictionary,_map):
 		var tangent:=_shoe(a+.01)-_shoe(a-.01)
 		track[i].rotation.z=atan2(tangent.y,tangent.x)
 	screw.rotation.z=t*7.17
+	var charge:float=e.get("banking",0.)
+	chute.rotation.y=PI-.89*(1.-smoothstep(.0,.19,charge))
 	for i in flakes.size():
 		var k:=fposmod(.393*i+t*1.43,1.)
 		var f:=flakes[i]
-		f.visible=e.get("banking",0.)>k
+		f.visible=charge>=.19 and k<minf(1.,charge*1.65)
 		if not f.visible:continue
-		f.position=Vector3(1.53-(.389+.289*sin(i*8.))*k,1.244+.64*k-1.837*k*k,.477+(.895+.202*sin(2.81*i))*k)
+		f.position=Vector3(1.53-(.389+.289*sin(i*8.))*k,1.244+.64*k-1.837*k*k,-.459-(1.096+.192*sin(2.81*i))*k)
 		f.rotation.z=3.7*k+.847*i
 		f.scale=Vector3.ONE*(.25+1.23*absf(sin(i*.766)))*(.06+.94*sin(k*PI))
 	roll(t,d)

@@ -21,7 +21,7 @@ const REFITS:={
 	"ferry_hand":[
 		{"name":"Quick sling","description":"A lighter cradle crosses faster.","cap_name":"First ashore","cap_description":"Fire a double load on arrival."},
 		{"name":"Landing party","description":"A second hand loads heavier shot. Slower crossing.","cap_name":"Buck and ball","cap_description":"Half the blast also hits a second cab at this landing."}]}
-const PRICES:={"bore":[113,143],"ball":[108,136],"ferry_hand":[92,122]}
+const PRICES:={"bore":[113,144],"ball":[108,136],"ferry_hand":[92,122]}
 const SWING:=.67
 const PARKED:=1.70
 const END:=1.14
@@ -58,6 +58,8 @@ static func terms(job:String,level:int,branch:int)->Dictionary:
 
 static func can_target(g,t:Dictionary,e:Dictionary)->bool:
 	if g.airborne(e) or e.burrowed:return false
+	if t.type=="bore":
+		return not e.get("afloat",false)
 	if t.type=="ball":
 		return not e.has("tank") and not e.get("afloat",false) and e.get("height",0.)<=.35
 	return true
@@ -259,7 +261,7 @@ static func _drill(g,t:Dictionary):
 	var origin:Vector2=g._point(t)
 	var candidates:=[]
 	for e in g.enemies:
-		if g._can_assign(t,e) and not g._deck_shields(e):candidates.append(e)
+		if g._can_assign(t,e):candidates.append(e)
 	if candidates.is_empty():return
 	var selected:Dictionary={} if t.get("priority","smart")=="smart" else g._target(t)
 	var best:=[]
@@ -269,14 +271,15 @@ static func _drill(g,t:Dictionary):
 	for lead in candidates:
 		if selected and lead.id!=selected.id:continue
 		var aim:Vector2=g.map.anchor(lead)-origin
-		if aim.length()<1.:continue
+		if aim.length()<(1.129 if t.branch==0 else .902):continue
 		var dir:=aim.normalized()
 		var level:float=lead.get("height",0.)
 		var contacts:=[]
 		for e in candidates:
 			var d:Vector2=g.map.anchor(e)-origin
 			var along:=dir.dot(d)
-			if along<.98 or absf(e.get("height",0.)-level)>.31:continue
+			if along<(1.129 if t.branch==0 else .902) or absf(e.get("height",0.)-level)>.31:continue
+			if e.grade!=lead.grade and not g._shares_road(e,lead):continue
 			var across:=dir.cross(d)
 			if absf(across)>(.36 if t.lines==1 else .54):continue
 			contacts.append([along,across,e])

@@ -15,7 +15,7 @@ const BOOK:=[
 	["Gravel seam",1.78,1.01,3.26,"cbhrbb hrbrsc brhcbhb rbbrbh zrrbrb","Place a gun on the bend to catch Augers coming up."],
 	["Across the ridge",1.85,1.01,3.22,"kbrrnbr brbkbn rbbrrb brrknbr rrkbrbb","Leave one quick gun free to hit the second flight."],
 	["Drover convoy",1.96,.98,3.29,"rrnrbh qrbnbbr hrbsrbh rbbrbz rbhrbrb","Queue the trucks behind the train and catch the riders coming out."],
-	["Snow poles",1.84,1.04,3.36,"rrbbrb rbbrbb rbrnbn rnbrbb rrkbrk","Refit at the first bend before the boiler comes through."],
+	["Snow poles",1.84,1.04,3.36,"rrbbrb rbbrbb rbrnbn rnbrbb rbrbrb","Refit below the gallery before the boiler comes through."],
 	["Travelling fire",2.09,.96,3.21,"qrbbrbb nBrbbnn rrnbnr robrbb rrnbnrb","The reinforced boiler sends skiers racing behind the upper train."],
 	["Cold coals",1.88,1.06,3.3,"rbrbbr brbrbb rrbbhb bbrbsb rbrrbb","Get salvage off the lower bend before the last Picker arrives."],
 	["Sheet metal",2.25,.98,3.13,"zhrrbb hbsrhbr chbbrhs hrbrbz rbbrbrb","Strip the jackets from the Bowsers before they reach cover."],
@@ -29,7 +29,7 @@ const BOOK:=[
 	["Up the chute",3.01,.89,3.14,"qrbbnrn vnbnrbb rbhorsr rbbknbk rrbbhrn","Look for the skis in the first rush. Cover the last flight too."],
 	["Hollow wind",2.74,.95,3.19,"brbrbrb bbrrbb rbrbhbs rbrnnb brrbkbr","Spend the break between flights on the final approach."],
 	["All eight valves",3.18,.88,3.1,"qbbbrrh hbrbscr zbhrnnv onrbhbr rknbrrb","Thin the upper queue before the escort flies over it."],
-	["Cornice",3.45,.86,3.08,"hrbbbrr rbbwnrb rkbnrkk rhrbbrs zrrbkbo","Three fences stop mortar shells. Keep direct fire on Cornice."]]
+	["Cornice",3.45,.86,3.08,"hrbbhrr rbbwnrb hqbnrhk rhrbbrs zrrbhbo","Three fences stop mortar shells. Keep direct fire on Cornice."]]
 
 static func manifest()->Array:
 	var shifts:=[]
@@ -38,6 +38,7 @@ static func manifest()->Array:
 		var w:={"name":row[0],"scale":row[1],"spacing":row[2],"gap":row[3],"formation":row[4],
 			"brief":row[5],"bounty_cut":3,"clear_bonus":16}
 		if i==13:w.foreman="B"
-		if i>=15:w.tank_jacket=true
+		if i>=9:w.tank_jacket=true
+		if i>=17:w.scale*=1.+.036*(i-16)
 		shifts.append(w)
 	return shifts

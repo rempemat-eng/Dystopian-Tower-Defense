@@ -12,7 +12,8 @@ const JOBS:=[
 	["dray","service","carrier","press"],
 	["sling","draw","shop"],
 	["flush","sled","boiler"],
-	[],["shutter","ward"],[],["lineboat","ballast","ferry_cart"]]
+	[],["shutter","ward"],[],["lineboat","ballast","ferry_cart"],
+	[],["clearing","cornice"],[],["manifold","mainhead"]]
 var checks:=0
 var failed:=0
 func check(ok:bool,label:String):

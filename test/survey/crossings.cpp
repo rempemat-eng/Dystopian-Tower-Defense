@@ -132,12 +132,14 @@ int inspect(bool fittings,bool all){
   auto task=key.substr(0,key.find('/'));
   if(task=="ball")task="blade";
   if(task=="ferry_hand")task="gang";
+  if(task=="bore")task="flak"; // the pneumatic carriage uses the AA lever grips
   vector<Mesh> parts(count);
   bool staffed=false;
   for(auto& part:parts){
    part.name=label();part.who=number();
    if(fittings)part.who=part.name.rfind("Field_",0)==0||
-      part.name.rfind("ArcadeCableTackle",0)==0||part.name.rfind("QuayTender",0)==0;
+      part.name.rfind("ArcadeCableTackle",0)==0||part.name.rfind("QuayTender",0)==0||
+      part.name.rfind("LoadingTray",0)==0;
    staffed|=part.who>0;
    part.faces.resize(number());read_all(part.faces.data(),part.faces.size()*sizeof(Face));
    if(!part.faces.empty())part.build(0,part.faces.size());
@@ -164,6 +166,9 @@ int inspect(bool fittings,bool all){
      if(fittings&&a.name.rfind("ArcadeCableTackle",0)==0&&
          (b.name.rfind("ArcadeCab",0)==0||b.name.rfind("ArcadeTruss",0)==0))continue;
      if(fittings&&a.name.rfind("QuayTender",0)==0&&b.name.rfind("QuayBank",0)==0)continue;
+     // The bore tray has two angle irons welded to the bearing. Keep
+     // testing against every moving shaft, the breech and operator.
+     if(fittings&&a.name.rfind("LoadingTray",0)==0&&b.name.rfind("Bearing",0)==0)continue;
      // The carried load and control terminate inside the matching palm.
      if(b.who== -a.who&&(a.name=="Grip"||a.name=="Cuff"+task+"0")&&b.name!="CrankStand")continue;
      V hit;tested++;

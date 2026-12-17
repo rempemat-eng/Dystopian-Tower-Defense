@@ -82,12 +82,12 @@ const PERKS:={
 	"ball":[
 		["Heavy fall","Hit heavy trucks 15% harder.",{"victim":"heavy","yes":1.15,"no":1.}],
 		["Street sweep","Hit light traffic 15% harder.",{"victim":"heavy","yes":1.,"no":1.15}]],
-	"bore":[
-		["Close order","Hit stopped queues 15% harder.",{"victim":"jam","yes":1.15,"no":1.}],
-		["Open turnout","Hit free traffic 10% harder.",{"victim":"clear","yes":1.10,"no":1.}]],
 	"ferry_hand":[
 		["First volley","Hit 20% harder on the first shot after crossing.",{"on_landing":1.2}],
-		["Settle in","Hit 10% harder except on the first shot after crossing.",{"on_bank":1.1}]]}
+		["Settle in","Hit 10% harder except on the first shot after crossing.",{"on_bank":1.1}]],
+	"bore":[
+		["Close order","Hit stopped queues 15% harder.",{"victim":"jam","yes":1.15,"no":1.}],
+		["Open turnout","Hit free traffic 10% harder.",{"victim":"clear","yes":1.10,"no":1.}]]}
 
 static var JOBS:=_cards()
 

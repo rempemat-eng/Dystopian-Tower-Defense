@@ -910,14 +910,15 @@ func _hit(tower: Dictionary, enemy: Dictionary, damage: int, show_shot := true, 
 	if seam>0 and enemy.hp<=seam:
 		enemy.stage+=1
 		enemy.split=enemy.age
-		enemy.length-=2.724
-		enemy.distance+=1.362
-		call("_position",enemy)
+		_sever(enemy)
 		events.append({"kind":"plate","height":enemy.get("height",0.),"x":enemy.x,"z":enemy.z})
 	if enemy.type=="crawler":Drill.struck(self,enemy,previous)
 	if enemy.hp<=0:
 		tower.kills=tower.get("kills",0)+1
 		_kill(enemy)
+
+func _sever(_enemy:Dictionary)->void:
+	pass
 
 static func _has_cable(e:Dictionary)->bool:
 	return e.type=="scrapper" and (e.hook>=0 or e.tow>=0)
