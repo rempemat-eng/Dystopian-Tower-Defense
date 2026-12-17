@@ -8,6 +8,7 @@ const Frame=preload("res://src/window_frame.gd")
 const Map=preload("res://src/map.gd")
 const Face=preload("res://art/fonts/barlow-900.ttf")
 const SILL:=&"field_plate_sill"
+const OBSTRUCTION:=&"field_plate_obstruction"
 const KEY:=Color("211f1b")
 const STEEL:=Color("7e8076")
 const GOLD:=Color("c79544")
@@ -42,6 +43,17 @@ static func paint(canvas,game):
 	var type_size:=roundi(lerpf(11.,16.,(Map.magnification-1.)*.5))
 	var zoom:float=hud.ui_zoom()
 	var clear:=Rect2(2.,50.*zoom-Frame.extra,1276.,720.+2.*Frame.extra-148.*zoom)
+	# Moving foreground structures can hide the shield. Project them once
+	# for this viewport and keep the tab at the top lip of the obstruction.
+	var masks:Array[Rect2]=[]
+	var depths:=PackedFloat32Array()
+	for mesh:MeshInstance3D in view.get_tree().get_nodes_in_group(OBSTRUCTION):
+		if mesh.get_viewport()!=view or not mesh.is_visible_in_tree():continue
+		var box:=mesh.get_aabb()
+		var mask:=Rect2(camera.unproject_position(mesh.global_position)/density-offset,Vector2.ZERO)
+		for j in 8:mask=mask.expand(camera.unproject_position(mesh.to_global(box.get_endpoint(j)))/density-offset)
+		masks.append(mask)
+		depths.append(mesh.global_position.z)
 	for sill:Node3D in view.get_tree().get_nodes_in_group(SILL):
 		if not sill.is_visible_in_tree() or sill.get_viewport()!=view:continue
 		var t:Dictionary=game.tower_at(sill.get_meta(SILL))
@@ -63,10 +75,17 @@ static func paint(canvas,game):
 		var down:=pin.y>foot.y+absf(pin.x-foot.x)*1.7
 		for edge:Vector2 in [under,across] if down else [across,under]:
 			var r:=Rect2(((pin+edge-size*.5)*density).round()/density,size)
+			for i in masks.size():
+				r=_clear_deck(r,masks[i],sill.global_position.z,depths[i],density)
 			if not clear.encloses(r) or not _available(canvas.occupied,r):continue
 			_tab(canvas,r,name,type_size,t.stage==6)
 			canvas.occupied.append(r.grow(1.))
 			break
+
+static func _clear_deck(tab:Rect2,deck:Rect2,post_z:float,deck_z:float,density:float)->Rect2:
+	if post_z<deck_z and deck.intersects(tab):
+		tab.position.y=floorf((deck.position.y-1.-tab.size.y)*density)/density
+	return tab
 
 static func _available(used:Array[Rect2],r:Rect2)->bool:
 	for other in used:

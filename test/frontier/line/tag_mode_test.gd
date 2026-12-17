@@ -18,10 +18,20 @@ func _initialize():
 		if Plate.displayed(game,{"id":5,"stage":2})!=(wanted!=2):failed+=1
 		if Plate.displayed(game,{"id":8,"stage":2})!=(wanted==0):failed+=1
 		if Plate.displayed(game,{"id":5}):failed+=1
+	# Actual quay and lift depths. Only the obscured tab may move.
+	var deck:=Rect2(200,231,360,94)
+	var tab:=Rect2(297,271,20,16)
+	for density in [1.,1.5,2.7]:
+		var clear:=Plate._clear_deck(tab,deck,-1.08,2.15,density)
+		if clear.end.y>deck.position.y-1.:failed+=1
+		if clear.position.x!=tab.position.x or clear.size!=tab.size:failed+=1
+		if not is_equal_approx(clear.position.y*density,roundf(clear.position.y*density)):failed+=1
+		if Plate._clear_deck(tab,deck,5.,2.15,density)!=tab:failed+=1
+		if Plate._clear_deck(tab,Rect2(210,345,350,94),-1.08,2.15,density)!=tab:failed+=1
 	# In the title lifecycle _ready() parents both sheets. No window is mounted here.
 	line.desk.sheet.free()
 	line.desk.free()
 	line.free()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(local))
-	print("Post tag profile | 28 checks | %d failed"%failed)
+	print("Post tag profile | 43 checks | %d failed"%failed)
 	quit(int(failed>0))
