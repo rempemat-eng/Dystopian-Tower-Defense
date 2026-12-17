@@ -45,6 +45,7 @@ const BAR:=.874
 const PITCH_RADIUS:=.194
 const PERIMETER:=2.*BAR+TAU*PITCH_RADIUS
 var revision:int
+var castings:=preload("res://src/regional/line/repeated_castings.gd").new()
 
 func _init(job:String,level:int,branch:int):
 	revision=level
@@ -505,6 +506,10 @@ func _chain_pose(phase:float):
 
 const BRASS_INK=Color("c88e42")
 func act(t:Dictionary,dt:float,now:float):
+	_pose(t,dt,now)
+	castings.sync(self,t.get("stage",0))
+
+func _pose(t:Dictionary,dt:float,now:float):
 	Hands.training(self,t)
 	if t.has("stage"):preload("res://src/field_kit.gd").fit(self,t.type,t.stage,t.branch)
 	if saw:

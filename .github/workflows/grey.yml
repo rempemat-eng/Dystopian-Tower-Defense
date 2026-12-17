@@ -66,7 +66,7 @@ jobs:
             draw) run_check draw_visual_test ;;
             registry) run_check registry_motion; run_check sound_test ;;
             ferry) run_check ferry_motion ;;
-            beds) run_check beds_check; run_check beds_motion; run_check sound_test ;;
+            beds) run_check castings; run_check beds_check; run_check beds_motion; run_check sound_test ;;
             gallery) run_check gallery_motion; run_check gallery_clearance; run_check bore_test ;;
             zero) run_check zero_motion; run_check zero_visual_test; run_check zero_clearance ;;
             taps) run_check taps_survey; run_check taps_clearance; run_check hauls_test ;;

@@ -7,6 +7,7 @@ esac
 engine="${GODOT:-godot}"
 base="${2:?Use an output directory}/M4-$key"
 log="$base.log"
+trap 'echo "::error::action encoding failed at line $LINENO"; if [[ -s "$base.json" ]]; then python3 -c "import json,sys;print(\"::error::\",[(x.get(\"duration\"),x.get(\"nb_frames\")) for x in json.load(open(sys.argv[1]))[\"streams\"]])" "$base.json"; fi' ERR
 if [[ "${3:-false}" == true ]]; then
   mode=(--headless)
   screen=()
@@ -25,9 +26,16 @@ if grep -qE 'SCRIPT ERROR|^ERROR:' <(sed '/ACTION COMPLETE/q' "$log"); then
 fi
 if [[ "${3:-false}" == true ]]; then exit 0; fi
 grep -q '^ACTION COMPLETE ' "$log"
-duration=$(ffprobe -v error -select_streams v -show_entries stream=duration -of default=nw=1:nk=1 "$base.avi")
-trim=$(python3 -c 'import sys; print(max(0.,float(sys.argv[1])-6.))' "$duration")
-ffmpeg -loglevel error -y -i "$base.avi" -ss "$trim" -t 6 -pix_fmt yuv420p -vcodec libx264 -threads 2 -crf 17 -maxrate 7M -bufsize 8M -acodec aac -b:a 192k -movflags +faststart "$base.mp4"
+echo "::notice::Engine movie ready"
+count=$(ffprobe -v error -count_packets -select_streams v -show_entries stream=nb_read_packets -of default=nw=1:nk=1 "$base.avi")
+echo "::notice::Source film $count frames"
+[[ $count -ge 72 ]]
+skip=$((count-72))
+trim=$(python3 -c 'import sys; print(float(sys.argv[1])/12.)' "$skip")
+ffmpeg -loglevel error -y -threads 2 -i "$base.avi" -vf "trim=start_frame=$skip,setpts=PTS-STARTPTS" -af "atrim=start=$trim,asetpts=PTS-STARTPTS,apad=whole_dur=6" -t 6 -pix_fmt yuv420p -vcodec libx264 -threads 2 -crf 17 -maxrate 7M -bufsize 8M -acodec aac -b:a 192k -movflags +faststart "$base.mp4" 2>"$base.fflog" || {
+  tail -10 "$base.fflog" | cut -c1-180 | sed 's/^/::error::/'
+  exit 1
+}
 ffprobe -v error -show_streams -of json "$base.mp4" > "$base.json"
 python3 - "$base.json" <<'PY'
 import json,sys
