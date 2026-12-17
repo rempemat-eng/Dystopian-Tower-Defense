@@ -12,7 +12,7 @@ const BOOK={
 	13:["778168","a8c9ae","edecc5",Vector3(10,11,8),.84,.60,"ccb078","355441","65432e",.57],
 	14:["bec3c2","b8cada","fff3d7",Vector3(-15,12,6),.96,.53,"ffb71c","434c59","e6f6ff",.68],
 	15:["99664e","b6b1ca","ffbd85",Vector3(-14,6,-5),1.18,.58,"c3d5cc","477183","c15b30",.62],
-	16:["6b6575","b6bfdc","ffc88d",Vector3(-15,7,4),1.01,.57,"b4aca5","654966","e99a4c",.31]
+	16:["6b6575","c5c9ce","ffdbaf",Vector3(-15,7,4),.96,.52,"a05631","3a494d","aa8051",.18]
 }
 
 static func light(at:int,camera:Camera3D,sun:DirectionalLight3D):
@@ -87,7 +87,17 @@ const GARAGE="""
 		enamel=mix(enamel,shop_red,cap*.39);
 	}
 	enamel=mix(enamel,shop_red,band*(.49+.49*score));
-	coat=mix(coat,enamel*clamp(.61+v*1.05,.68,1.32),enamel_mask*(.97-float(issue)*.045));
+	if(field_shop==16){
+		// Tap street's repair shop puts oxide chevrons on the cab doors.
+		// Steel, copper, the crew and blackened wheel skirts retain the
+		// original cast colours under the same amber street light.
+		float chroma=max(coat.r,max(coat.g,coat.b))-min(coat.r,min(coat.g,coat.b));
+		float coverage=fabricated ? .035+.24*band : .17+.34*smoothstep(.025,.16,chroma)+.29*band;
+		float brightness=v/max(.12,dot(enamel,vec3(.26,.64,.10)));
+		coat=mix(coat,enamel*clamp(brightness,.6,1.43),coverage*enamel_mask);
+	}else{
+		coat=mix(coat,enamel*clamp(.61+v*1.05,.68,1.32),enamel_mask*(.97-float(issue)*.045));
+	}
 	// Runoff gathers lower on doors. Deposits on the upper faces follow grain,
 	// panel lips and cavities. Keep lamp glass, windscreen and tyres dark.
 	float running=1.-smoothstep(.0,.33,height+.18*(grains.r-.5));
@@ -130,7 +140,10 @@ static func finish(truck:Node3D,at:int,job:="survey"):
 	var row:Array=BOOK[at]
 	# District-owned plate and cloth isolate the static parts. Donor enamel
 	# stays on the same material instance the suspension and damage code use.
-	Finish.dress(truck,job,"survey_"+str(at))
+	# Keep the blackened draw train on its own shared material. Otherwise
+	# painting a single intake would also soot every waiting car in town.
+	var train:=at==16 and job=="mainhead"
+	Finish.dress(truck,job,"survey_"+str(at)+("_train" if train else ""))
 	var paint:=_paint_shop()
 	for piece:MeshInstance3D in truck.find_children("*","MeshInstance3D",true,false):
 		var mat:=piece.material_override as ShaderMaterial
@@ -142,3 +155,4 @@ static func finish(truck:Node3D,at:int,job:="survey"):
 		mat.set_shader_parameter("deposit",row[9])
 		mat.set_shader_parameter("frozen",at==14)
 		mat.set_shader_parameter("brine",at in [11,12])
+		if train:mat.set_shader_parameter("char_level",.68)

@@ -26,7 +26,7 @@ func light(sun,camera):
 	camera.environment.ambient_light_color=Color(row[1])
 	camera.environment.ambient_light_energy=row[5]
 	sun.position=row[3]
-	sun.light_color=Color("ffbe81")
+	sun.light_color=Color(row[2])
 	sun.light_energy=row[4]
 
 func stock_pin()->Vector3:return A.GAUGE+Y*A.H
@@ -41,7 +41,7 @@ func _floor(b:B):
 		while x<35.:
 			var width:=rng.randf_range(1.699,3.449)
 			var left:=X*x+Z*z-Y*.032
-			var c:=Color("806f6b").lerp(Color("726d73"),smoothstep(-22.,14.,x))
+			var c:=Color("807568").lerp(Color("6c7171"),smoothstep(-22.,14.,x))
 			c=c.darkened(rng.randf_range(.0,.056)+.037*cos(z*.77+x*.43))
 			var dx:=(width-.014)*X
 			var dz:=(depth-.014)*Z
