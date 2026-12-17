@@ -522,6 +522,7 @@ func _salt_lips(b:B):
 		var root:=Vector3(rng.randf_range(-17.,14.),.0022,rng.randf_range(-10.,10.))
 		for j in rng.randi_range(4,12):
 			var scatter:=root+Vector3(rng.randf_range(-.735,.74),0.,rng.randf_range(-.29,.284))
-			var size:=rng.randf_range(.036,.134)
-			b.triangle(scatter-X*size,scatter+Z*size,scatter+X*size,Color("817563"))
-			b.triangle(scatter-X*size,scatter-Z*size*.66,scatter+X*size,Color("ccb896"))
+			var chip:=X.rotated(Y,rng.randf_range(-1.1,.71))*rng.randf_range(.024,.083)
+			var edge:=chip.cross(Y)*rng.randf_range(.35,1.03)
+			var hue:=Color("ac9978").lightened(rng.randf_range(.01,.198))
+			b.quad(scatter-chip,scatter-edge*.63,scatter+chip*.79-edge*.28,scatter+edge,hue)

@@ -40,7 +40,20 @@ jobs:
       run: |
         set -eu
         ./godot --headless -s test/season/gate_test.gd
-        if [[ "$SPEED" == 1 && "$STOP" == siphon ]]; then ./godot --headless -s test/season/visual_test.gd; fi
+        if [[ "$SPEED" == 1 ]]; then
+          run_check(){
+            local code="$1"
+            timeout 240 ./godot --headless -s "test/season/$code.gd" > "$code.txt" 2>&1 || { tail -n 16 "$code.txt"; exit 1; }
+            if grep -E "SCRIPT ERROR|^ERROR:" "$code.txt"; then exit 1; fi
+            echo "::notice::CHECK $code $(tail -n 1 "$code.txt")"
+          }
+          case "$STOP" in
+            siphon) run_check siphon_motion; run_check visual_test ;;
+            draw) run_check draw_visual_test ;;
+            registry) run_check registry_motion; run_check sound_test ;;
+            ferry) run_check ferry_motion ;;
+          esac
+        fi
         printf '%s\n' good a b weak spam mortar | xargs -n1 -P 3 bash -c '
           err=0
           timeout 480 ./godot --headless -s test/season/runs.gd -- "$STOP" "$1" "$SPEED" strict > "$1.log" 2>&1 || err=$?
