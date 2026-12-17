@@ -200,7 +200,7 @@ static func mount(b,job:String,level:int,branch:int):
 					var bar:=top+X*.392+Y*(.152-i*.212)
 					b.beam(bar-X*.514,bar+X*.514,.132,.149,GREEN if i==1 else CANVAS)
 		"nest":
-			# The extra crew's two supply panniers hang below the gallery.
+			# Keep the ladder-side locker. The other side now carries the field reloads.
 			# A roofed relief station remains open on the ladder side.
 			if q:
 				for s:float in SIDES:
@@ -226,6 +226,7 @@ static func mount(b,job:String,level:int,branch:int):
 						var point:Vector3=lamp+axis*.163+vertical*.066*i
 						b.beam(point-X*.117,point+X*.117,.013,.014,IRON)
 					var frame:=Vector3(.711*s,.575,-.026)
+					if s>0.:continue
 					b.beam(frame-X*s*.194,frame+X*s*.267,.802,.074,IRON)
 					for i in 6:
 						var slat:=frame+X*s*.214-Z*(.326-.13*i)

@@ -46,7 +46,7 @@ const LOCAL:={
 const NO_RATCHET:=["sight","scale","capstan","mortar","pitch","rack"]
 var invalid:=0
 
-static func hire(g,next_watch:String)->bool:
+static func hire(g,next_watch:String,refits=null)->bool:
 	var targets:={}
 	for row:Array in LOCAL[g.map.id]:
 		var p:Vector2=g.map.sites[row[0]]
@@ -62,7 +62,8 @@ static func hire(g,next_watch:String)->bool:
 		else:
 			targets[row[0]]=targets.get(row[0],1)+1
 			if not t:return false
-			if t.level<targets[row[0]]:return g.upgrade(t.id,row[1])
+			if t.level<targets[row[0]]:
+				return refits.fit(g,t.id,row[1]) if refits else g.upgrade(t.id,row[1])
 	return false
 
 static func canal_queue()->Array:

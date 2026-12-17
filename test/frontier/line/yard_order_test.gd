@@ -84,12 +84,19 @@ class Foreman extends Node:
 		var order:="alternate" if branch else "upgrade"
 		await draw_cards()
 		if key=="standpipe" and branch==0:check_valve(post)
-		for level in [2,3]:
+		if not check(post.get("stage",0)==1,"Every issued crew opens on Issue"):return
+		for next in range(2,7):
 			var due:int=g.scrap-post.upgrade_cost
-			if level==3:check("upgrade" in yard.board.controls and not "alternate" in yard.board.controls,"One capstone on the chosen branch")
-			if not button(order if level==2 else "upgrade"):return
-			check(g.scrap==due and post.branch==branch and post.level==level,"Refit on correct fork")
+			var fork:=next==4
+			check(("alternate" in yard.board.controls)==fork,"Choose Q or E only after III")
+			yard.key(KEY_U if fork else KEY_E)
+			check(post.stage==next-1,"An inactive key cannot buy a refit")
+			if not button(order if fork else "upgrade"):return
+			check(g.scrap==due and post.stage==next and post.branch==(branch if next>=4 else -1),"Charge once on correct branch")
+			button(order if fork else "upgrade")
+			check(g.scrap==due and post.stage==next,"Stale pointer cannot purchase twice")
 			await draw_cards()
+		check(not yard.board.controls.has("upgrade") and not yard.board.controls.has("alternate"),"Refit ends at five upgrades")
 		var refund:int=g.scrap+post.refund
 		if not button("sell"):return
 		await draw_cards()

@@ -169,27 +169,30 @@ func _index():
 			rows[2]=["CROSSINGS","3"]
 			rows[3]=["RESET","1 s gap"]
 		_insert(2,"t:"+key,{"title":title,"tag":"Crew %02d    /    %s"%[i+1,Shift.source(i)],"slot":HUD.tower_slot(i),
-			"stats":rows,"head":"AS ISSUED     /     LEVEL 1","text":spec.description.replace("one water","one "+unit),
+			"stats":rows,"head":"AS ISSUED" if on_line else "AS ISSUED     /     LEVEL 1","text":spec.description.replace("one water","one "+unit),
 			"sub":"SHIFT NOTES","tip":tip.replace("one water","one "+unit)})
 		for branch in 2:
 			var path:Dictionary=registry.tower_paths(key)[branch]
-			var second:=registry.tower_stats(key,2,branch)
-			var third:=registry.tower_stats(key,3,branch)
+			var second:=registry.field_stats(key,4,branch) if on_line else registry.tower_stats(key,2,branch)
+			var third:=registry.field_stats(key,6,branch) if on_line else registry.tower_stats(key,3,branch)
+			var first_label:="QE"[branch]+"1" if on_line else "LEVEL 2"
+			var last_label:="QE"[branch]+"3" if on_line else "LEVEL 3"
 			var effect:=["BASE HIT","%d / %d"%[second.base_damage,third.base_damage]]
 			if key=="watch":effect=["SIGHTINGS","%s / %s per s"%[second.rate,third.rate]]
 			if key=="comb":
 				effect=["CROSSINGS","%d / %d%s"%[second.crossings,third.crossings," heavy" if branch==1 else ""]]
-			var second_note:String=path.description
-			var third_note:String=path.cap_description
+			var second_note:String=HUD.FieldPerks.describe(key,branch,false) if on_line else path.description
+			var third_note:String=HUD.FieldPerks.describe(key,branch,true) if on_line else path.cap_description
 			if key=="winch" and branch==0 and not on_line:
 				second_note+=". Safety cable limits High line to one mark."
 				third_note+=" Safety cable adds 1.5 s to Picker hooks in reach."
 			_insert(2,"b:%s:%d"%[key,branch],{"title":path.name,"tag":title+"   /   "+"QE"[branch],
 				"slot":HUD.tower_slot(i,branch),"branch":branch,
-				"stats":[["LEVEL 2","%d scrap"%stock.upgrade_cost],["LEVEL 3","%d scrap"%second.upgrade_cost],
+				"stats":[[first_label,"%d scrap"%(second.stage_cost if on_line else stock.upgrade_cost)],
+					[last_label,"%d scrap"%(third.stage_cost if on_line else second.upgrade_cost)],
 					["RANGE","%s / %s m"%[second.range,third.range]],effect],
-				"head":"LEVEL 2    /    "+path.name,"text":second_note,
-				"sub":"LEVEL 3    /    "+path.cap_name,"tip":third_note})
+				"head":first_label+"    /    "+path.name,"text":second_note,
+				"sub":last_label+"    /    "+path.cap_name,"tip":third_note})
 	_equipment("Spillway","Spillway","All stops","B","28 s cooldown","60 scrap","Slows traffic",
 		"Press B and click anywhere on the road to slow traffic, break a tow or stop a repair.",
 		"A flood can also stop a ram. Backflush doubles the duration and the scrap cost.")

@@ -73,6 +73,7 @@ static func attend(post:Node3D,job:String,level:int,branch:int,t:Dictionary={},n
 		hands.station(post,job,level,branch)
 		preload("res://src/district_finish.gd").dress(post,job,"",true)
 	training(hands.get_child(0),t)
+	if t.has("stage"):preload("res://src/field_kit.gd").fit(post,job,t.stage,branch,built)
 	hands.visible=built>.68
 	if hands.visible:hands.work(t,now)
 

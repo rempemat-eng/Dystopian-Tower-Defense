@@ -113,7 +113,7 @@ func tow():
 	g.scrap=1000
 	g._place(Vector2(0.,1.),"winch")
 	var t:Dictionary=g.towers.back()
-	check(g.upgrade(t.id,1) and g.upgrade(t.id,1),"Second drum and Right of way")
+	for side in [0,0,1,1,1]:check(g.upgrade(t.id,side),"Second drum and Right of way")
 	check(not g.toggle_reel(t.id) and not t.reel,"Tow hook has no salvage mode")
 	g.start_wave()
 	var load_=wreck(g)

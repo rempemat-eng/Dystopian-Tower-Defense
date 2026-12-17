@@ -1,0 +1,71 @@
+extends RefCounted
+## Regional Line field refits. Each row gives Q then E, with the first
+## decision above the last fitting. Installed crew levels remain 1, 2, 3.
+const COPY:={
+	"repeater":[
+		["Fires bursts of 14 shots.","Aims at aircraft 3 times faster."],
+		["Switches targets in a jam without losing speed.","Hits a second target, favouring aircraft."]],
+	"comb":[
+		["Refills the strip in every gap.","Flags the next cab in line."],
+		["Catches shoulder riders and keeps them in lane.","Catches 1 heavy to stop its next shove."]],
+	"mortar":[
+		["Widens blasts by about 13%.","Bypasses the drill shield."],
+		["Hits a jam twice, ending at the back of the queue.","Exposes digging Augers to allied fire for 1.25 s."]],
+	"winch":[
+		["Holds cabs for 1.4 seconds.","Fires fast with 0.43 s holds."],
+		["Pulls light cabs back or pins them if blocked.","Breaks a Picker’s hook or tow on a hit."]],
+	"sight":[
+		["Fires at full speed in dust.","Seeks 2 cabs lined up in a row."],
+		["Shot 3 pins heavies or strips an extra boss plate.","From shot 3, also hits a cab in line behind."]],
+	"pitch":[
+		["Burns a 50% wider arc.","Stops the flame short of wrecks."],
+		["Sweeps the queue and spreads fire to the next cab.","Fires closer to wrecks without burning scrap."]],
+	"flak":[
+		["Hits up to 3 aircraft at once.","Covers a longer flight path."],
+		["Leaves a burst for the next aircraft to fly by.","Fires at shoulder riders when the sky is clear."]],
+	"rack":[
+		["Fires 3 shots after a lull.","Saves shot 2 for a boss warning."],
+		["Saves a third shot for a second heavy.","Cancels one boss warning per wave across all racks."]],
+	"watch":[
+		["Marks for about 1 second.","Keeps marks for 1.5 seconds."],
+		["Marks a cab and an aircraft at once.","Any hit on a marked Picker frees the wreck."]],
+	"standpipe":[
+		["Fires twice after a lull.","Puts out fires near the hit."],
+		["A surge pushes twice along the same stretch.","Clears dust and lets a surge save 1 loose wreck."]],
+	"gang":[
+		["Brakes trucks after the cut.","Cuts 2 carts or snags 2 cabs."],
+		["Stops the truck for 0.7 seconds before braking.","Collects a freed wreck if it’s in reach."]],
+	"bell":[
+		["Calls last 2.7 seconds.","Seeks jams and slows them 45%."],
+		["Calls a second cab close behind the first.","Stops a balloon repair or blocks a heavy shove."]],
+	"scale":[
+		["Brakes loads for 2.2 seconds.","Pays 3 extra scrap per recovery."],
+		["Brakes 1 follower or holds the lift for 2 seconds.","Pays 10 extra and saves a wreck from one crush."]],
+	"condenser":[
+		["Brakes harder and rinses longer.","Slows cabs behind a jam by 47%."],
+		["After 3 rinses, stops a valve or slows nearby cabs.","Rinsed Bowser wrecks pay 6 more when collected."]],
+	"block":[
+		["Brakes cabs for 2.3 seconds.","Pays 2 scrap or 4 per Pinch cab."],
+		["Brakes a second cab close behind the first.","Cuts each load by 1, down to a minimum of 1."]],
+	"sorter":[
+		["Strips felt faster.","Pays 7 scrap per cab stripped."],
+		["Strips 2 cabs in a single pull.","Cuts each load by 1, down to a minimum of 1."]],
+	"decant":[
+		["Brakes loads for 2 seconds.","Pays 6 scrap per load cut."],
+		["Cuts 2 loads in a single stroke.","Also seals one tank on a nearby Bowser."]],
+	"capstan":[
+		["Brakes cabs for 2.6 seconds.","Pays 7 scrap per cab moored."],
+		["Stops a cab for 1.6 seconds before slowing it.","Cuts each load by 1, down to a minimum of 1."]],
+	"grit":[
+		["Slows cabs for 3 seconds.","Pays 5 scrap per cab slowed."],
+		["Slows the queue behind the target.","Clears dust and steam and keeps riders in lane."]],
+	"blade":[
+		["Cuts up to 5 plates at once.","Drops the blade in 0.34 seconds."],
+		["Deals full damage when the last plate comes off.","Hits a nearby cab for half damage on the return."]],
+	"nest":[
+		["Adds a fourth gunner.","Keeps 3 guns that hit harder."],
+		["Adds a fifth gunner and covers aircraft.","Each gun strips a plate on every third shot."]]}
+
+static func describe(job:String,branch:int,cap:bool)->String:
+	if not COPY.has(job) or branch not in [0,1]:return ""
+	return COPY[job][int(cap)][branch]

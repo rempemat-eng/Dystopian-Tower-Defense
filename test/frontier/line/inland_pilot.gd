@@ -6,13 +6,18 @@ var release:=true
 const Orders=preload("res://test/frontier/line/east_runs.gd")
 # A small watch around the transfer table, or guns on the two mill approaches.
 const LIGHT:={
-	"canal":[[1,"gang"],[6,"repeater"],[2,"sight"],[0,0],[1,1],[0,0],[6,1]],
-	"mill":[[3,"repeater"],[8,"repeater"],[7,"repeater"],[8,1],[8,1],[7,0],[0,0]]}
+	"canal":[[1,"gang"],[6,"repeater"],[2,"sight"],[0,0],[1,1],[0,0],[0,0]],
+	"mill":[[3,"repeater"],[8,"repeater"],[7,"repeater"],[8,1],[8,1],[8,1],[0,0]]}
+var refits:=preload("res://test/frontier/line/refit_order.gd").new()
 var cursor:=0
 var spilt:=false
 
 func buy(g,good:bool):
 	var plan:Array=Orders.LOCAL[g.map.id] if good else LIGHT[g.map.id]
+	if not good and (g.line_contract<0 or not g.has_method("field_stats")):
+		plan=plan.duplicate()
+		if g.map.id=="canal":plan[6]=[6,1]
+		else:plan[5]=[7,0]
 	if g.map.id=="mill" and g.challenge and good:plan=Orders.MILL_NIGHT
 	if g.map.id=="canal" and g.line_contract==0 and good:
 		plan=plan.duplicate(true)
@@ -39,20 +44,21 @@ func buy(g,good:bool):
 			var bought:=false
 			for t in g.towers:
 				if g._point(t).is_equal_approx(site):
-					bought=g.upgrade(t.id,step[1])
+					bought=refits.fit(g,t.id,step[1],good)
 					break
 			if not bought:return
 		cursor+=1
 
 func prepare(g,good:bool):
 	if good:g.clear_yard()
+	refits.visit()
 	buy(g,good)
 
 # The capstan and blinds are automatic on the signed campaign. Only
 # the archived drill uses manual controls to replay its old orders.
 func act(g,good:bool,tick:int):
 	if not good:return
-	if g.wave>=3 and tick>0 and tick%120==0:buy(g,true)
+	if refits.ready(tick,g.wave>=3 and tick>0 and tick%120==0):buy(g,true)
 	if g.map.id=="canal":
 		if g.line_contract<0 and g.rules.prize(g):g.rules.wind(g)
 		for w in g.wrecks.duplicate():g.collect(w.id)

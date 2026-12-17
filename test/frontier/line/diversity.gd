@@ -93,7 +93,7 @@ static func east_plan(index:int,variant:String)->Array:
 		_:return East.Thaw.PLANS[1] if a else East.Thaw.PLANS[3]+[[2,"grit"],[2,1],[2,1],[5,"sight"],[5,0],[5,0]]
 
 class Yard:
-	static func buy(g,orders:Array):
+	static func buy(g,orders:Array,refits):
 		while orders:
 			var step:Array=orders.front()
 			var site:Vector2=g.map.sites[step[0]]
@@ -103,7 +103,7 @@ class Yard:
 				var bought:=false
 				for t in g.towers:
 					if g._point(t).is_equal_approx(site):
-						bought=g.upgrade(t.id,step[1])
+						bought=refits.fit(g,t.id,step[1])
 						break
 				if not bought:return
 			orders.pop_front()
@@ -111,11 +111,11 @@ class Yard:
 class Inland extends "res://test/frontier/line/inland_pilot.gd":
 	var orders:Array
 	func buy(g,_good:bool):
-		Yard.buy(g,orders)
+		Yard.buy(g,orders,refits)
 class Quay extends "res://test/frontier/line/quay_pilot.gd":
 	var orders:Array
 	func buy(g,_good:bool):
-		Yard.buy(g,orders)
+		Yard.buy(g,orders,refits)
 
 # Counterfactuals can decline individual orders without touching the
 # first-visit crew list, simulation, purchase clock or control script.
@@ -190,6 +190,7 @@ func compare(index:int,variant:String,dry:bool):
 			return
 		while g.phase=="wave" and tick<2000:
 			owner.act(g,true,tick)
+			meter.purchases(g)
 			field(g)
 			meter.sample(g)
 			for frame in 6:
@@ -203,8 +204,9 @@ func compare(index:int,variant:String,dry:bool):
 			tick+=1
 		check(g.phase!="wave" and start-g.water<=g.wave_limit(),tag+" time or loss cap")
 		var fits:=0
-		for t in g.towers:fits+=t.level-1
+		for t in g.towers:fits+=t.get("stage",t.level)-1
 		meter.finish(g)
+		check(meter.classic or fits==meter.upgrades,tag+" every paid step logged")
 		rows.append([g.water,g.scrap,g.towers.size(),fits,leaks,tick])
 		if index>=4:Books.advance(g)
 	var posts:=[]
@@ -215,7 +217,7 @@ func compare(index:int,variant:String,dry:bool):
 	check(g.phase in ["won","lost"] and g.scrap>=0 and g.scrap==opening+l.sales+l.waves+l.bounty+l.salvage+l.tags-l.spent-l.repairs,tag+" ledger")
 	check(g.repairs==0 and g.spell_casts.is_empty(),tag+" no repairs or spells")
 	var left=[] if variant=="good" else (owner.orders.orders if index<4 else owner.orders)
-	report({"site":site,"order":variant,"label":NAMES.get(variant,LABELS[index][int(variant=="b")]),
+	report({"work":meter.meta(),"site":site,"order":variant,"label":NAMES.get(variant,LABELS[index][int(variant=="b")]),
 		"loadout":kits,"phase":g.phase,"wave":rows.size(),"stars":g.run_summary().stars,"water":g.water,"scrap":g.scrap,
 		"spent":l.spent,"posts":posts,"pressure":meter.rows if variant in ["a","b"] else [],"rows":rows,"unfilled":left})
 

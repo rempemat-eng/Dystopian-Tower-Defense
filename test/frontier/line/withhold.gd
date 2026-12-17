@@ -25,7 +25,7 @@ func report(row:Dictionary)->void:
 		check(t[0]!=withheld and t[3] not in vacant,"A withheld post was hired")
 	print("WITHHOLD ",JSON.stringify({"site":row.site,"order":row.order,"omit":withheld,
 		"phase":row.phase,"wave":row.wave,"water":row.water,"stars":row.stars,
-		"spent":row.spent,"scrap":row.scrap,"posts":row.posts,"left":row.unfilled.size()}))
+		"work":row.work,"spent":row.spent,"scrap":row.scrap,"posts":row.posts,"left":row.unfilled.size()}))
 
 func _initialize():
 	var args:=OS.get_cmdline_user_args()

@@ -45,6 +45,9 @@ static func step(game) -> void:
 
 
 static func obscured(game, tower: Dictionary, enemy: Dictionary) -> bool:
+	# A fresh rinse keeps long shots on this cab at full cadence. It
+	# does not erase a cloud that still affects the cab behind it.
+	if enemy.has("mist_until") and game.line_contract>=0 and enemy.mist_until>enemy.age:return false
 	# Short direct shots, overhead splash and air acquisition stay clear.
 	if tower.type == "mortar" or enemy.type == "kite" or game._in_range(tower, enemy, DUST_REACH):
 		return false

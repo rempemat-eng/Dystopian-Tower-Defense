@@ -14,6 +14,8 @@ func run():
 			var frame:=Bench.Stand.new()
 			root.add_child(frame)
 			frame.arrange(key,option,model[1])
+			# The highest stage on this carriage includes earlier stock.
+			frame.t.stage=[0,3,5,6][model[1]]
 			frame.advance(0)
 			var parts:=[]
 			var people:=[]

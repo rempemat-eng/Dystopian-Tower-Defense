@@ -5,15 +5,19 @@ var release:=true
 ## the local plant and reserves one Spillway use for the final machine.
 const Orders=preload("res://test/frontier/line/east_runs.gd")
 const BASIC:={
-	"dock":[[1,"scale"],[6,"repeater"],[0,0],[2,"capstan"],[6,0],[0,0],[6,0]],
-	"thaw":[[4,"condenser"],[0,0],[0,0],[2,"grit"],[8,"sight"],[8,1],[8,1]]}
+	"dock":[[1,"scale"],[6,"repeater"],[0,0],[2,"capstan"],[6,0],[0,0],[0,0]],
+	"thaw":[[4,"condenser"],[0,0],[0,0],[2,"grit"],[8,"sight"],[8,1],[0,0]]}
+var refits:=preload("res://test/frontier/line/refit_order.gd").new()
 var cursor:=0
 
 func buy(g,good:bool):
 	if good:
-		while Orders.hire(g,"repeater"):pass
+		while Orders.hire(g,"repeater",refits):pass
 		return
 	var plan:Array=BASIC[g.map.id]
+	if g.line_contract<0 or not g.has_method("field_stats"):
+		plan=plan.duplicate()
+		plan[6]=[6,0] if g.map.id=="dock" else [8,1]
 	while cursor<plan.size():
 		var item:Array=plan[cursor]
 		var site:Vector2=g.map.sites[item[0]]
@@ -23,18 +27,19 @@ func buy(g,good:bool):
 			var bought:=false
 			for t in g.towers:
 				if g._point(t).is_equal_approx(site):
-					bought=g.upgrade(t.id,item[1])
+					bought=refits.fit(g,t.id,item[1],good)
 					break
 			if not bought:return
 		cursor+=1
 
 func prepare(g,good:bool):
 	if good:g.clear_yard()
+	refits.visit()
 	buy(g,good)
 
 func act(g,good:bool,tick:int):
 	if not good:return
-	if g.wave>=3 and tick>0 and tick%120==0:buy(g,true)
+	if refits.ready(tick,g.wave>=3 and tick>0 and tick%120==0):buy(g,true)
 	if g.map.id=="thaw":
 		Orders.Thaw.attend(g,false,not release or g.wave!=10)
 		return

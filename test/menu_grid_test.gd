@@ -244,6 +244,43 @@ func test_size(window:Vector2i,scale:int):
 	await inspect(order,"Loadout",VIEW,"cancel")
 	order.hide()
 
+# Both paths run all five purchases in a real Regional Line duty. Classic
+# level 1–3 controls above retain their own independent regressions.
+func field_dock(window:Vector2i):
+	var original=app.game
+	var g=HUD.Game.new(0,0)
+	check(Issue.issue(g,Book.new(false),0),"campaign loadout")
+	HUD.Shifts.apply(g,0,0)
+	g.scrap=3000
+	app.game=g
+	app.modal=""
+	for branch in 2:
+		if branch:g._place(g.map.sites[1],"repeater")
+		var t:Dictionary=g.towers.back()
+		app.selected=t.id
+		for stage in range(1,7):
+			await inspect(ui,"Refit",Frame.bounds())
+			var fork:=stage==3
+			check(t.get("stage",0)==stage and t.branch==(branch if stage>=4 else -1),"wrong upgrade stage")
+			check(ui.controls.has("alternate")==fork and ui.controls.has("upgrade")== (stage!=6),"wrong upgrade controls")
+			if stage==6:break
+			var key:="alternate" if fork and branch else "upgrade"
+			var point:Vector2=ui.controls[key].get_center()
+			check(absf(window.y-(viewport*ui.controls[key]).end.y-8*ratio*ui.ui_zoom())<=1.,"field refit margin")
+			var due:int=g.scrap-t.upgrade_cost
+			var e:=InputEventKey.new()
+			e.pressed=true
+			e.keycode=KEY_U if fork else KEY_Q
+			app._input(e)
+			check(t.get("stage",0)==stage,"inactive shortcut spent scrap")
+			e.keycode=(KEY_E if branch else KEY_Q) if fork else KEY_U
+			app._input(e)
+			app.click(point)
+			check(g.scrap==due and t.get("stage",0)==stage+1,"keyboard or stale pointer charged wrong amount")
+	app.game=original
+	app.duration=0.
+	app.selected=-1
+
 func exercise():
 	app=preload("res://main.tscn").instantiate()
 	app.profile_path=""
@@ -278,6 +315,7 @@ func exercise():
 		await process_frame
 		for scale in [80,100,150]:
 			await test_size(window,scale)
+			await field_dock(window)
 			print(active," checked")
 	print("%d layouts"%runs)
 	print("Ledger grid: %d checks, %d failed"%[checks,errors])

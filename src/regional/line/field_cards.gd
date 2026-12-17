@@ -389,6 +389,20 @@ func _copy(x:float,y:float,msg:String,field:int,paint:Color):
 		label(x,y,ln,FACES[field],paint,-1,book)
 		y+=24
 
+# Two compact lines in the permanent guide only. The first-meeting
+# panel stays a single hint. Share all four descriptions with the dock.
+func _refit_rows(job:String,x:float,top:float,tint:Color):
+	for branch in 2:
+		var y:=top+branch*34
+		box(x+24,y,672,1,RULE)
+		for i in 2:
+			var pos:=x+(24 if i==0 else 290)
+			var tag:="QE"[branch]+("1" if i==0 else "3")
+			var text:=FieldPerks.describe(job,branch,i==1)
+			var size:=fit_size(text,book,17,220 if i==0 else 367)
+			label(pos+8,y+23,tag,17,tint if i==0 else BRASS,-1,heavy)
+			label(pos+36,y+23,text,size,PAPER,-1,book)
+
 func _draw():
 	if not visible:return
 	_visible_plates.clear()
@@ -417,7 +431,7 @@ func _draw():
 		var origin:=x+COPY_X
 		var title:String=data[0].to_upper()
 		var category:="HAUL BOARD    /    FINAL MACHINE" if job in ENDS else "HAUL BOARD"
-		slab(Rect2(x+24,y+80,672,208 if archive else 176),PaintCode.wash(job,INK) if crew else WELL,6)
+		slab(Rect2(x+24,y+80,672,208 if archive and not crew else 176),PaintCode.wash(job,INK) if crew else WELL,6)
 		if spell:
 			var index:=Aid.Rules.IDS.find(job)
 			category="OPTIONAL    /    %s    ·    BASE %d SCRAP    ·    %d s COOLDOWN"%[Aid.Rules.KEYS[index],Aid.Rules.COSTS[index],Aid.Rules.COOLDOWNS[index]]
@@ -435,13 +449,14 @@ func _draw():
 				label(origin,y+272,note,fit_size(note,book,17,TEXT_WIDTH[0]),mark,-1,book)
 			if crew:
 				var line:String="SMART    /    "+OrderNotes.NOTES[job]
-				label(origin,y+272,line,fit_size(line,book,17,TEXT_WIDTH[0]),mark,-1,book)
+				label(origin,y+242,line,fit_size(line,book,17,TEXT_WIDTH[0]),mark,-1,book)
 			for i in 2:
-				var top:=y+304+72*i
+				var top:=y+(264+56*i if crew else 304+72*i)
 				box(x+24,top,672,1,RULE)
-				box(x+24,top+16,3,40,mark if i==0 else BRASS)
-				label(x+40,top+32,"FIELD TIP" if i else "BEST AGAINST" if crew or spell else "COUNTER",17,mark if i==0 else BRASS,-1,heavy)
-				_copy(origin,top+32,data[i+2],i+1,PAPER if not i else SUB)
+				box(x+24,top+(8 if crew else 16),3,40,mark if i==0 else BRASS)
+				label(x+40,top+(22 if crew else 32),"FIELD TIP" if i else "BEST AGAINST" if crew or spell else "COUNTER",17,mark if i==0 else BRASS,-1,heavy)
+				_copy(origin,top+(22 if crew else 32),data[i+2],i+1,PAPER if not i else SUB)
+			if crew:_refit_rows(job,x,y+376,mark)
 	else:
 		label(x,y+216,"NO CARDS YET",30,PAPER,PANEL_WIDTH,heavy)
 		label(x,y+256,"Start a shift to meet your crews and the incoming convoy.",19,SUB,PANEL_WIDTH,book)

@@ -56,6 +56,7 @@ func _init(plan:String,play:bool):
 	active=play
 	if plan in [PLANS.Glass,"Glass",PLANS.Plate,"Plate",QUARRY.Latch,QUARRY.Prism,COAST.Beacon]:field_orders=7
 
+var refits:=preload("res://test/frontier/line/refit_order.gd").new()
 var signed_out:=false
 var transferred:=false
 
@@ -79,7 +80,7 @@ func buy():
 		if op=="s":
 			if not g.sell(idx):break
 		elif op in ["u","v"]:
-			if not g.upgrade(idx,int(op=="v")):break
+			if not refits.fit(g,idx,int(op=="v"),active):break
 		elif not g.build(g.map.sites[idx],TYPES[op]): break
 		orders.remove_at(0)
 
@@ -93,6 +94,7 @@ func prepare():
 		g.aim_fan(bearings[at])
 	if active:
 		for w in g.wrecks.duplicate(): g.collect(w.id)
+	refits.visit()
 	buy()
 	# The archived four-stop tapes predate automatic targeting. Replay
 	# their original orders. Regional Line dispatches use the live policy.
@@ -113,7 +115,10 @@ func act():
 			if boat.get("afloat",false):
 				g.rules.pump(g,boat.bank)
 				break
-	if g.wave>=field_orders and clock>0 and int(clock*4)%60==0: buy()
+	var tick:=roundi(clock*10.)
+	if g.line_contract>=0 and g.has_method("field_stats"):
+		if refits.ready(tick,g.wave>=field_orders and tick>0 and tick%150==0):buy()
+	elif g.wave>=field_orders and clock>0 and int(clock*4)%60==0:buy()
 	for w in g.wrecks.duplicate():
 		if g.rules.has_method("bank") and g.rules.bank(g,w.id):break
 		if not births.has(w.id):births[w.id]=elapsed

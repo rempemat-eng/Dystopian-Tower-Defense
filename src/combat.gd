@@ -70,7 +70,7 @@ func train_crews(terms:Dictionary,notes:Dictionary={},tips:Dictionary={})->bool:
 	# through the same tower_stats() call, including post-sale replacements.
 	var watch:Dictionary=towers[0]
 	if _practices.has(watch.type):
-		watch.merge(tower_stats(watch.type,1),true)
+		watch.merge(field_stats(watch.type,1) if watch.has("stage") else tower_stats(watch.type,1),true)
 	return true
 
 func tower_spec(type: String) -> Dictionary:
@@ -100,8 +100,23 @@ const CHOICES:={
 	"bell":[{},{"range":6.65}]
 }
 
+const FieldRefits=preload("res://src/field_refits.gd")
+
+func stage_label(stage:int,branch:int)->String:
+	return FieldRefits.label(stage,branch)
+
+func field_stats(type:String,stage:int,branch:int=0)->Dictionary:
+	return _trained(type,FieldRefits.panel(self,type,stage,branch))
+
+func issue_field_tiers():
+	for post in towers:
+		if not post.has("stage") and post.level==1:
+			post.merge(field_stats(post.type,1),true)
+
 func tower_stats(type: String, level: int, branch := 0) -> Dictionary:
-	var s:=_stock_stats(type,level,branch)
+	return _trained(type,_stock_stats(type,level,branch))
+
+func _trained(type:String,s:Dictionary)->Dictionary:
 	if s.is_empty():return s
 	if _practices.has(type):s=Practice.panel(s,type,_practices[type])
 	if _training_tips.has(type):s.training=int(_training_tips[type])%3+1
@@ -341,7 +356,7 @@ func _shoot(t:Dictionary)->void:
 	if t.type=="rack" and t.branch==1 and t.get("reserve",false):
 		# The call box listens even while the lower bank is reloading.
 		for boss in enemies:
-			if boss.type=="boss" and boss.warning>0 and _valid(t,boss) and boss.get("call_spent",false)==false:
+			if boss.type=="boss" and boss.warning>0 and _valid(t,boss) and _reserve_ready(t,boss):
 				_call(t,boss)
 				break
 	if t.cooldown>0:
@@ -444,7 +459,7 @@ func _rack(t:Dictionary,target:Dictionary)->void:
 	if t.branch==1:
 		t.reserve=true
 		t.rack=1
-		if target.hp>0 and target.warning>0 and not target.get("call_spent",false):
+		if target.type=="boss" and target.hp>0 and target.warning>0 and _reserve_ready(t,target):
 			_call(t,target)
 	elif target.hp>0:
 		_hit(t,target,t.damage,true,{},"repeat")
@@ -455,6 +470,10 @@ func _rack(t:Dictionary,target:Dictionary)->void:
 		t.rack=1
 	elif upper and target.hp>0 and t.level<3:
 		_hit(t,target,t.damage,true,{},"reserve")
+
+func _reserve_ready(t:Dictionary,target:Dictionary)->bool:
+	# A half-built call box must not use up another rack's interruption.
+	return not target.get("call_spent",false) or (t.level==3 and not _interrupt_spent)
 
 func _call(t:Dictionary,target:Dictionary):
 	t.reserve=false
@@ -552,6 +571,8 @@ func _impact(p:Dictionary):
 		if e.jammed and e.distance<best and _in_range(t,e,t.range):
 			best=e.distance
 			tail=e
+		if line_contract>=0 and p.level==3 and p.branch==1 and e.burrowed:
+			e.drill_echo=1.25
 		var damage:int=p.damage
 		if t.has("practice"):
 			damage=roundi(damage*t.practice.get("primary" if e.id==p.target else "secondary",1.))
@@ -756,6 +777,7 @@ func guarded_hit(t:Dictionary,e:Dictionary,hit:int)->int:
 	if line_contract<0 or not guarded(e):return hit
 	if e.get("burrowed",false) and t.type=="mortar" and t.branch==1:
 		return roundi(hit*1.25) if t.level==3 else hit
+	if e.get("drill_echo",0.)>0. and e.burrowed:return hit
 	return ceili(hit*.5)
 
 func _hit(tower: Dictionary, enemy: Dictionary, damage: int, show_shot := true, source := {}, extra := "", radius := -1.0) -> void:

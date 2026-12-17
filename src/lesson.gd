@@ -323,6 +323,7 @@ func _refit():
 	var copy:=Game.new(0,live.mode)
 	copy.wave=2
 	copy.loadout=["repeater","comb","mortar","winch"]
+	copy.issue_field_tiers()
 	app.game=copy
 	app.cancel()
 	app.effects.clear()
@@ -336,11 +337,13 @@ func refit_action(key:String)->bool:
 	var g:Game=app.game
 	var post:=g.tower_at(1)
 	if step=="refit" and key in ["upgrade","alternate"]:
+		if key=="alternate" and post.stage!=3:return true
 		var cost:int=post.upgrade_cost
 		if g.upgrade(1,int(key=="alternate")):
 			app.transaction("upgrade",post,-cost)
-			refund=post.refund
-			step="trade"
+			if post.stage==4:
+				refund=post.refund
+				step="trade"
 			g.sightings.clear()
 		return true
 	if step=="trade" and key=="sell" and g.sell(1):
@@ -652,10 +655,15 @@ func _draw():
 				task="Select the Ratchet inside the ring."
 				_focus(aim-Vector2(0,13),39,GOLD)
 			elif step=="refit":
-				task="Choose Q for longer bursts or E to track Gliders faster."
-				note="Choose one upgrade below. That locks in its branch."
+				var post:Dictionary=app.game.tower_at(1)
 				_card("upgrade")
-				_card("alternate")
+				if post.stage<3:
+					task="Press U to buy %s for %d scrap."%[app.game.stage_label(post.stage+1,0),post.upgrade_cost]
+					note="These upgrades last one shift. Training stamps are separate." if post.stage==1 else "After III, pick one path for this post."
+				else:
+					task="Q for longer bursts or E to track Gliders faster."
+					note="Pick one path. U buys its last two upgrades."
+					_card("alternate")
 			else:
 				task="Click Sell to get %d scrap back."%refund
 				note="Selling returns 65% and frees the site. Try it here."

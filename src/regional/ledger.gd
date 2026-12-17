@@ -5,6 +5,7 @@ extends "res://src/hud.gd"
 var driver
 var _cargo:=""
 var last_hover:={}
+var refit_hover:=""
 const KEYS:={"speed":KEY_X,"sound":KEY_M,"help":KEY_H,"pause":KEY_P,
 	"spill":KEY_B,"charge":KEY_A,"blockade":KEY_Z,"launch":KEY_SPACE,"ledger":KEY_L,"priority":KEY_TAB,
 	"upgrade":KEY_Q,"alternate":KEY_E,"reel":KEY_R,"surge":KEY_S,"sell":KEY_DELETE,"close":KEY_ESCAPE}
@@ -32,8 +33,16 @@ func _draw():
 		return
 	if not driver.g:return
 	_visible_plates.clear()
-	controls.clear()
+	refit_hover=""
 	game=driver.g
+	var post:Dictionary=game.tower_at(driver.selected)
+	if post and drawn_selection==driver.selected and drawn_level==Offer.step(post) and drawn_scale==driver.prefs.scale:
+		for key in ["upgrade","alternate","sell"]:
+			if controls.get(key,Rect2()).has_point(driver.cursor):refit_hover=key
+	drawn_selection=driver.selected
+	drawn_level=Offer.step(post)
+	drawn_scale=driver.prefs.scale
+	controls.clear()
 	last_hover.clear()
 	_space()
 	driver.draw_hud()
@@ -52,8 +61,8 @@ func _register(id:String,r:Rect2)->bool:
 		_cargo=spec.get("machine",spec.type)
 		if hit_:last_hover=spec
 	elif driver and KEYS.has(id):
-		var capstone:bool=id=="upgrade" and game.tower_at(driver.selected).get("level",0)==2
-		driver.buttons.append([controls[id],KEY_U if capstone else KEYS[id]])
+		var single:=id=="upgrade" and not Offer.fork(game.tower_at(driver.selected))
+		driver.buttons.append([controls[id],KEY_U if single else KEYS[id]])
 	elif driver and id in game.tower_types():
 		driver.buttons.append([controls[id],KEY_1+game.tower_types().find(id)])
 	return hit_

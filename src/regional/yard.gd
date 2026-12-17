@@ -98,6 +98,7 @@ class Stage extends "res://src/line_rigs.gd":
 		receiving.visible=false
 		world.add_child(receiving)
 
+const Offer=preload("res://src/field_offer.gd")
 const Board=preload("res://src/regional/ledger.gd")
 const Reserve=preload("res://src/reserve.gd")
 var tutor:=preload("res://src/lesson.gd").new()
@@ -473,6 +474,8 @@ func command(event:InputEvent):
 				return
 			for b in buttons:
 				if b[0].has_point(cursor):
+					if not modal and b[1] in [KEY_Q,KEY_E,KEY_U,KEY_DELETE]:
+						if board.drawn_selection!=selected or not board.current_offer("sell" if b[1]==KEY_DELETE else "upgrade"):return
 					key(b[1])
 					return
 			if not hold and not guide and g.phase in ["wave","build"] and _road_view().has_point(cursor):click(Map.ground(cursor))
@@ -674,10 +677,12 @@ func key(code:int):
 
 		KEY_Q,KEY_E,KEY_U,KEY_I:
 			var t:=g.tower_at(selected)
-			if t:
-				if g.upgrade(selected,int(code in [KEY_E,KEY_I]) if t.level==1 else t.branch):
+			if t and Offer.accepts(t,code):
+				var price:int=t.upgrade_cost
+				if g.upgrade(selected,Offer.branch(t,code in [KEY_E,KEY_I])):
 					paint("upgrade",t)
-				else:say("Check scrap and crew level")
+					if t.has("stage"):say(Offer.receipt(g,t,price))
+				elif price>g.scrap:say("Need %d more scrap"%(price-g.scrap))
 		KEY_TAB:
 			var t:=g.tower_at(selected)
 			if g.can_change_priority(t):g.set_priority(t.id,Game.PRIORITIES[(Game.PRIORITIES.find(t.priority)+1)%Game.PRIORITIES.size()])
@@ -848,8 +853,15 @@ func draw_hud():
 			var point:=g.spill_aim(Map.ground(cursor))
 			var err:=_preview_order(point)
 			if err:message=err+"    /    Esc to cancel"
+	var refit_hover:=""
 	if selected_post:
-		circle(Vector2(selected_post.x,selected_post.z),selected_post.range,Paper)
+		# Use the same transformed rectangles as command(). While the mouse
+		# is on an upgrade, preview its new reach and cost in this district.
+		refit_hover=board.refit_hover
+		var radius:float=selected_post.range
+		if refit_hover in ["upgrade","alternate"]:
+			radius=Offer.preview(g,selected_post,refit_hover=="alternate").range
+		circle(Vector2(selected_post.x,selected_post.z),radius,Paper)
 		var spec:=g.tower_spec(selected_post.type)
 		var terms:="  /  %s  /  Tab changes target"%selected_post.priority if g.can_change_priority(selected_post) else ""
 		message="%s%s     ·     %s"%[spec.name,terms,spec.description.replace("one water","one "+unit())]
@@ -922,6 +934,8 @@ func draw_hud():
 	elif board.last_hover:
 		var vehicle:Dictionary=board.last_hover
 		message="%s    /    %s    /    %s"%[board.vehicle_name(vehicle),board.gate_terms(vehicle,g.water,g.reserve_id,g),board.hull_label(g,vehicle)]
+	elif refit_hover=="sell":message="Sell this post for %d scrap."%selected_post.refund
+	elif refit_hover:message=board.refit_hint(selected_post,refit_hover=="alternate")
 	elif note and life>0. and not chosen:message=note
 	elif selected_post and board.controls.get("surge",Rect2()).has_point(cursor):
 		message="S    /    Surge costs 1 "+unit()+"    /    Push traffic into open road    /    "+board.surge_state(selected_post)

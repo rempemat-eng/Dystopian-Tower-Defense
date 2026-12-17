@@ -408,7 +408,7 @@ func _order():
 	_line(304,552,_label_for(focus).to_upper(),27,PAPER,291)
 	_line(600,552,timing,18,ICE,400,font)
 	box(304,576,920,1,RULE)
-	_line(304,608,"Stamps train the crew permanently. During a shift, both Q and E refits cost scrap and keep your training.",17,SUB,884,book)
+	_line(304,608,"Stamps train crews for every stop. In play, press U twice, choose Q or E, then press U twice to finish.",17,SUB,884,book)
 	_button("sign",Rect2(1016,520,208,40),("ENTER    " if active else "")+state,GOLD if active else IRON,INK if active else SUB,active)
 
 func _signed_spell(slot:int)->bool:

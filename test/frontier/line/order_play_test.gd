@@ -5,6 +5,7 @@ extends SceneTree
 const Linked=preload("res://src/regional/line/linked.gd")
 const Book=preload("res://src/regional/line/book.gd")
 const Issue=preload("res://src/regional/line/commission.gd")
+const Shifts=preload("res://src/regional/line/shifts.gd")
 const Visitors=preload("res://src/regional/line/portable.gd").VISITORS+["blade","nest"]
 const Map=preload("res://src/map.gd")
 var scene:Linked
@@ -24,6 +25,7 @@ func expect(ok:bool,why:String)->bool:
 
 func ordered(g,short:bool):
 	expect(Issue.issue(g,book,site,short),"Commission")
+	Shifts.apply(g,site,0)
 
 func paint():
 	scene._process(.016)
@@ -98,15 +100,24 @@ func play(job:String,branch:int):
 	click(p)
 	if not expect(scene.selected==id,"Pick installed post"):return
 	await paint()
-	for level in [2,3]:
-		var button:="alternate" if level==2 and branch else "upgrade"
+	for next in range(2,7):
+		var fork:=next==4
+		if not expect(scene.overlay.controls.has("alternate")==fork,"Only III offers Q and E"):return
+		var button:="alternate" if fork and branch else "upgrade"
+		for key in [KEY_U] if fork else [KEY_Q,KEY_E]:
+			var event:=InputEventKey.new()
+			event.pressed=true
+			event.keycode=key
+			scene._input(event)
+			if not expect(post.stage==next-1,"Cannot buy with an inactive key"):return
 		if not expect(scene.overlay.controls.has(button),"Upgrade offered"):return
 		move(scene.overlay.controls[button].get_center())
 		await paint()
 		money=g.scrap
 		var price:int=post.upgrade_cost
 		if not control(button):return
-		expect(post.level==level and post.branch==branch and g.scrap==money-price,"Commit correct branch and amount")
+		var level:int=[0,1,1,1,2,2,3][next]
+		expect(post.stage==next and post.level==level and post.branch==(branch if next>=4 else -1) and g.scrap==money-price,"Commit correct branch and amount")
 		await paint()
 		var actor=model(id)
 		expect(is_instance_valid(actor) and actor.get_meta("grade",actor.get_meta("revision",0))==level,"Live post revision")

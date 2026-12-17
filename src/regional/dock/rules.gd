@@ -183,6 +183,8 @@ func kill(g,e:Dictionary,w:Dictionary):
 	if w:
 		w.ticket=e.ticket
 		w.weighed=e.weighed
+	# A sling sheds its ticket here, a Bowser stays on the road.
+	elif g.postings:_pay(g,e,e.ticket)
 	else:_pay(g,e,3)
 
 func collect(g,w:Dictionary):

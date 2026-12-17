@@ -1,4 +1,5 @@
 extends Node2D
+const Offer=preload("res://src/field_offer.gd")
 const Frame=preload("res://src/window_frame.gd")
 
 signal training_finished
@@ -933,13 +934,14 @@ func action(key:String):
 					checkpoint()
 					sound.play("select")
 		"upgrade","alternate":
-			if key=="alternate" and game.tower_at(selected).get("level",0)!=1: return
 			var t := game.tower_at(selected)
-			var price:int = t.get("upgrade_cost",0)
-			if game.upgrade(selected,int(key=="alternate")):
+			if not t or (key=="alternate" and not Offer.fork(t)):return
+			var price:int=t.upgrade_cost
+			if game.upgrade(selected,Offer.branch(t,key=="alternate")):
 				checkpoint()
 				transaction("upgrade",t,-price)
-				note("%s    /    %s    •    Level %d" % [game.tower_spec(t.type).name,game.tower_paths(t.type)[t.branch].name,t.level],"")
+				if t.has("stage"):note(Offer.receipt(game,t,price),"")
+				else:note("%s    /    %s    •    Level %d" % [game.tower_spec(t.type).name,game.tower_paths(t.type)[t.branch].name,t.level],"")
 			elif price>0: note("Need %d more scrap"%(price-game.scrap),"error")
 		"sell":
 			var t := game.tower_at(selected)
@@ -1097,8 +1099,10 @@ func _input(event):
 			KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6:
 				var index:=int(event.keycode-KEY_1)
 				if index<game.tower_types().size():action(game.tower_types()[index])
-			KEY_Q, KEY_U: action("upgrade")
-			KEY_E, KEY_I: action("alternate")
+			KEY_Q, KEY_U, KEY_E, KEY_I:
+				var post:=game.tower_at(selected)
+				if Offer.accepts(post,event.keycode):
+					action("alternate" if event.keycode in [KEY_E,KEY_I] else "upgrade")
 			KEY_G: action("aim")
 			KEY_B,KEY_A,KEY_Z:
 				if not modal:action({KEY_B:"spill",KEY_A:"charge",KEY_Z:"blockade"}[event.keycode])

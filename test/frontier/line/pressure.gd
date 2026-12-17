@@ -3,6 +3,14 @@ extends RefCounted
 ## combat tenths, including the approach from the outer entry.
 var rows:=[]
 var layout:={}
+var tick:=0
+var paid:=0
+var hires:=0
+var upgrades:=0
+var branch_choices:=0
+var signature:=0
+var stages:={}
+var classic:=false
 var current:Dictionary
 var base:=0
 var quiet:=0
@@ -12,12 +20,51 @@ var before:=0
 func start(g):
 	base=g.ledger.spent
 	before=g.scrap
+	tick=0
+	paid=base
+	classic=g.line_contract<0 or not g.has_method("field_stats")
+	if not classic:
+		for t in g.towers:layout[t.id]=t.stage
 	quiet=0
 	end=g.map.distances.back()
 	current={"name":g.dispatch().name,"brief":g.dispatch().get("brief",""),"reach":0.,"left":end,
-		"idle":0,"longest":0,"empty":0,"peak":0,"purchases":[],"cash_in":before,"lead":""}
+		"idle":0,"longest":0,"empty":0,"peak":0,"purchases":[],"receipts":[],"cash_in":before,"lead":""}
+
+func meta()->Dictionary:
+	return {"hires":hires,"upgrades":upgrades,"branches":branch_choices,"signatures":signature,"stages":stages}
+
+# Sample the cash register before an absence control temporarily removes
+# the crew. At most one incremental refit per visit, plus any new posts.
+# Receipts carry tenths, post ID, current stage, branch and exact scrap.
+func purchases(g):
+	if classic or g.ledger.spent==paid:return
+	var left:int=g.ledger.spent-paid
+	var work:Dictionary
+	for t in g.towers:
+		if not layout.has(t.id):
+			hires+=1
+			var price:int=g.tower_spec(t.type).cost
+			left-=price
+			current.purchases.append(t.type+" Issue")
+			current.receipts.append([tick,t.id,1,-1,price])
+			layout[t.id]=1
+		if t.stage==layout[t.id]:continue
+		assert(not work and t.stage==layout[t.id]+1)
+		work=t
+	if work:
+		assert(left>0 and left==work.stage_cost)
+		current.purchases.append(work.type+" "+g.stage_label(work.stage,work.branch))
+		current.receipts.append([tick,work.id,work.stage,work.branch,left])
+		layout[work.id]=work.stage
+		upgrades+=1
+		branch_choices+=int(work.stage==4)
+		signature+=int(work.stage==6)
+	else:assert(left==0)
+	paid=g.ledger.spent
 
 func sample(g):
+	purchases(g)
+	tick+=1
 	var contact:=false
 	current.peak=maxi(current.peak,g.enemies.size())
 	if g.enemies.is_empty():current.empty+=1
@@ -50,8 +97,11 @@ func finish(g):
 	current.left=snappedf(current.left,.01)
 	current.spent=g.ledger.spent-base
 	current.received=g.scrap-before+current.spent
+	stages.clear()
 	for t in g.towers:
-		var code:="%s %s"%[t.type,"Issue" if t.level==1 else ("Q" if t.branch==0 else "E")+str(t.level)]
-		if layout.get(t.id,"")!=code:current.purchases.append(code)
-		layout[t.id]=code
+		if classic:
+			var code:="%s %s"%[t.type,"Issue" if t.level==1 else ("Q" if t.branch==0 else "E")+str(t.level)]
+			if layout.get(t.id,"")!=code:current.purchases.append(code)
+			layout[t.id]=code
+		else:stages[t.id]=[t.type,t.stage,t.branch]
 	rows.append(current)

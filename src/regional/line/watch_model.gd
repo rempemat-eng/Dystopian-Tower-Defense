@@ -438,6 +438,7 @@ func _chain_pose(phase:float):
 const BRASS_INK=Color("c88e42")
 func act(t:Dictionary,dt:float,now:float):
 	Hands.training(self,t)
+	if t.has("stage"):preload("res://src/field_kit.gd").fit(self,t.type,t.stage,t.branch)
 	if saw:
 		pivot.rotation.y=-t.angle
 		var span:float=t.get("wind_span",t.wind)

@@ -79,8 +79,9 @@ func shift(site:String,contract:int,style:String,speed:int):
 			spent+=1
 		check(g.phase!="wave",tag+" stalled on "+str(g.wave))
 		var refits:=0
-		for post in g.towers:refits+=post.level-1
+		for post in g.towers:refits+=post.get("stage",post.level)-1
 		meter.finish(g)
+		check(meter.classic or refits==meter.upgrades,tag+" every paid step logged")
 		check((initial if rows.is_empty() else rows.back()[0])-g.water<=g.wave_limit(),tag+" wave loss cap")
 		rows.append([g.water,g.scrap,g.towers.size(),refits,leaks,spent])
 		if index>=4:Books.advance(g)
@@ -89,7 +90,7 @@ func shift(site:String,contract:int,style:String,speed:int):
 	check(g.repairs==0 and g.spell_casts.is_empty(),tag+" no repairs or spells")
 	var seconds:=frames*speed/60.
 	var stars:int=g.run_summary().stars
-	print("REF ",JSON.stringify({"pressure":meter.rows,"spells":g.spell_casts,"speed":speed,"frames":frames,"play_seconds":frames/60.,"site":site,"mode":g.mode,"contract":contract,"player":style,"rows":rows,"phase":g.phase,
+	print("REF ",JSON.stringify({"work":meter.meta(),"pressure":meter.rows,"spells":g.spell_casts,"speed":speed,"frames":frames,"play_seconds":frames/60.,"site":site,"mode":g.mode,"contract":contract,"player":style,"rows":rows,"phase":g.phase,
 		"salvage":l.salvage,"spent":l.spent,"stock":initial,"saved":g.pickups.saved,"stars":stars,"seconds":seconds}))
 	if good:
 		check(g.phase=="won" and l.salvage>0,tag+" hold the depot with earned scrap")

@@ -1,0 +1,75 @@
+name: Field refit sheets
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  sheets:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[field-kit]'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        batch: [1, 2, 3]
+    concurrency:
+      group: field-kit-${{ matrix.batch }}
+    env:
+      BATCH: ${{ matrix.batch }}
+    steps:
+    - name: Import the exact game and font set
+      run: |
+        set -euo pipefail
+        git init -q
+        git sparse-checkout init --cone
+        git sparse-checkout set src art test tools
+        git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+        git fetch --filter=blob:none --quiet --no-tags --depth 1 origin "$GITHUB_SHA"
+        git checkout --quiet --detach FETCH_HEAD
+        zip=Godot_v4.7.2-stable_linux.x86_64.zip
+        curl -fsSL --retry 3 -o "$zip" "https://github.com/godotengine/godot/releases/download/4.7.2-stable/$zip"
+        echo "cadd3204e728a35d3f13adb7fd0d7902636b79f6b95c40c265eb73b6c35329e4  $zip" | sha256sum -c
+        unzip -q "$zip"
+        mv "${zip%.zip}" godot
+        ./godot --headless --import > import.log 2>&1
+        if grep -A2 -F 'SCRIPT ERROR' import.log; then exit 1; fi
+        sudo apt-get -qq update >/dev/null
+        sudo apt-get -qq install -y xvfb xauth libgl1-mesa-dri >/dev/null
+    - name: Render nine purchases per crew at close and Play scale
+      run: |
+        set -euo pipefail
+        export LP_NUM_THREADS=4 LIBGL_ALWAYS_SOFTWARE=1
+        mkdir -p /tmp/field
+        subset="$(( (BATCH-1)*7 )):$(( BATCH*7 ))"
+        timeout 840 xvfb-run -a -s '-screen 0 1920x1080x24 -noreset -nolisten tcp' \
+          ./godot --audio-driver Dummy --resolution 640x360 -s test/frontier/line/upgrade_proof.gd \
+          -- /tmp/field "$subset" 2>&1 | tee field.log
+        if grep -A2 -F 'SCRIPT ERROR' field.log; then exit 1; fi
+        grep -Fx 'Upgrade sheets: 7/7, 126 native views' field.log
+        cd /tmp/field
+        python3 - <<'PY'
+        import csv, struct
+        from pathlib import Path
+        ledger, = Path('.').glob('prices-*.csv')
+        with ledger.open(encoding='utf-8') as f:
+            rows = list(csv.DictReader(f))
+        sheets = {p.stem for p in Path('.').glob('*.png')}
+        assert len(rows) == 63 and len(sheets) == 7
+        assert sheets == {row['crew'] for row in rows}
+        for crew in sheets:
+            assert len({r['stage'] for r in rows if r['crew'] == crew}) == 9
+            with open(crew + '.png', 'rb') as f:
+                header = f.read(24)
+            assert header[:8] == b'\x89PNG\r\n\x1a\n'
+            assert struct.unpack('>II', header[16:24]) == (2288, 1840), crew
+        PY
+        zip -q "field-kit-$BATCH.zip" *.png prices-*.csv
+    - name: Attach only to the unpublished 1.7.1 draft
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        set -euo pipefail
+        test "$(gh release view v1.7.1 --json isDraft -q .isDraft -R "$GITHUB_REPOSITORY")" = true
+        gh release upload v1.7.1 "/tmp/field/field-kit-$BATCH.zip" --clobber -R "$GITHUB_REPOSITORY"

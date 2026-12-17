@@ -271,7 +271,7 @@ func _place(pos: Vector2, type: String) -> void:
 		"braking": 0.0, "marks": 0, "rescues": 0, "salvage": 0,
 		"level": 1, "priority": "first" if type=="comb" else "smart", "branch": -1, "angle": PI, "cooldown": 0.0, "focus": 0, "lock": -1
 	}
-	tower.merge(tower_stats(type, 1))
+	tower.merge(field_stats(type,1) if line_contract>=0 else tower_stats(type,1))
 	tower.idle=0.
 	Crews.prepare(self,tower)
 	towers.append(tower)
@@ -312,19 +312,28 @@ func build(pos: Vector2, type: String) -> bool:
 	return true
 
 
-func upgrade(id: int, branch := 0) -> bool:
+func upgrade(id: int, branch := -1) -> bool:
 	var tower := tower_at(id)
 	if not _active() or tower.is_empty() or not tower.upgrade_cost or scrap < tower.upgrade_cost:
 		return false
-	if branch not in [0, 1]:
-		return false
-	_spend(tower.upgrade_cost)
-	var progress: float = tower.cooldown * tower.rate
-	if tower.level == 1:
-		tower.branch = branch
-	sightings["b:%s:%d"%[tower.type,tower.branch]]=true
-	tower.level += 1
-	tower.merge(tower_stats(tower.type, tower.level, tower.branch), true)
+	if branch not in [-1,0,1]:return false
+	var progress:float=tower.cooldown*tower.rate
+	var shots:int=tower.shots
+	if tower.has("stage"):
+		if tower.stage==3 and branch==-1:return false
+		if tower.stage>3 and branch not in [-1,tower.branch]:return false
+		var side:int=tower.branch if tower.stage>3 else maxi(branch,0)
+		var next:=field_stats(tower.type,tower.stage+1,side)
+		if not next or next.stage_cost!=tower.upgrade_cost:return false
+		_spend(next.stage_cost)
+		tower.merge(next,true)
+		tower.shots=shots
+	else:
+		_spend(tower.upgrade_cost)
+		if tower.level==1:tower.branch=maxi(branch,0)
+		tower.level+=1
+		tower.merge(tower_stats(tower.type,tower.level,tower.branch),true)
+	if tower.branch>=0:sightings["b:%s:%d"%[tower.type,tower.branch]]=true
 	if tower.type=="comb" and tower.strip:
 		tower.strip.width=1.35 if tower.level==3 and tower.branch==0 else .75
 		if phase=="build":tower.teeth=tower.level+2
@@ -1072,6 +1081,7 @@ func _move() -> void:
 		e.velocity = _drive(e)
 		if e.slow > 0: _decay_slows(e)
 		if e.chute>0: e.chute=maxf(0.,e.chute-TICK)
+		if e.get("drill_echo",0.)>0.:e.drill_echo=maxf(0.,e.drill_echo-TICK)
 		if e.exposed > 0: e.exposed = maxf(0,e.exposed-TICK)
 		if e.horn > 0: e.horn = maxf(0,e.horn-TICK)
 	if dry_orders:DryFreight.tick(self)

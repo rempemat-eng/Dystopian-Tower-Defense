@@ -193,6 +193,9 @@ func kill(_g,e:Dictionary,w:Dictionary):
 	if e.get("stamp_value",0)>0:
 		w.stamp_value=e.stamp_value
 		w.stamp_id=e.slip
+		# Goods received straps down the load. Consume the same single
+		# protection flag as Washdown, never stack several crush saves.
+		if w.stamp_value==10:w.protected=true
 	if e.get("drip_id",-1)>0 and e.get("mist_until",0.)>e.get("age",0.):
 		w.drip_id=e.drip_id
 
@@ -351,7 +354,9 @@ func _stroke(g,t:Dictionary,e:Dictionary):
 				for cab in g.enemies:
 					if cab.has("tank") or Flight.airborne(cab) or not g._shares_road(e,cab) or not g._valid_side(t,cab):continue
 					if q and e.distance>cab.distance and e.distance-cab.distance<=4.:g._slow(cab,.54,1.5,t)
-					if invoice and cab.id!=e.id and g._in_range(e,cab,3.):_rinse(g,cab,2.)
+					if invoice and cab.id!=e.id and g._in_range(e,cab,3.):
+						_rinse(g,cab,2.)
+						if cab.type=="bike":cab.lane_lock=maxf(cab.get("lane_lock",0.),cab.distance+3.2)
 	if invoice and t.type in Relief.TERMS:_pay(g,t,e,Relief.TERMS[t.type][6])
 	t.marks+=1
 	g._signal("strip",e)

@@ -25,6 +25,7 @@ static func count(index:int,contract:int)->int:
 static func apply(g,index:int,contract:int):
 	if g.line_contract!=-1:return
 	g.line_contract=contract
+	g.issue_field_tiers()
 	# Run this after the initial commission and before drawing previews.
 	# Historical replays still issue their saved pad orders verbatim.
 	g.map.equipment.free_ground=true

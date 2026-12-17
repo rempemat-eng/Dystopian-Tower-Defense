@@ -84,7 +84,10 @@ static func score(g,t:Dictionary,e:Dictionary)->float:
 			return (4. if heavy else 0.)+group(g,e,g.blast_radius(t,e),false)+int(e.jammed)
 		"sight":
 			if e.id==t.lock:return 1e7
-			return (1e6 if heavy else 0.)+e.hp
+			# Keep a lock and prefer heavies. Low rest lines up an extra cab
+			# before consulting HP among free targets of the same class.
+			var line:bool=g.line_contract>=0 and t.branch==1 and not g._aligned(t,e).is_empty()
+			return (1e6 if heavy else 0.)+(1e5 if line else 0.)+e.hp
 		"rack","blade":return e.armor
 		"winch":
 			if g.line_contract<0 and t.level==3 and t.branch==1 and e.hook>=0:return 1000.
@@ -102,7 +105,9 @@ static func score(g,t:Dictionary,e:Dictionary)->float:
 				if g._valid(post,e):n+=1
 			return n
 		"standpipe":return 2. if e.type=="bike" else float(light)
-		"bell":return float(e.get("wrapped",false) or e.get("cover",0.)>0. or e.type=="dray")
+		"bell":
+			var cloth:bool=e.get("wrapped",false) or e.get("cover",0.)>0. or e.type=="dray"
+			return 2.*float(cloth)+float(g.line_contract>=0 and t.branch==1 and e.jammed)
 		"block":return float(e.type=="pinch")
 		"condenser":return float(e.get("working",false) or e.type in ["flush","boiler"])
 		"scale":return 3. if e.type=="shop" else (2. if e.type=="sling" else float(e.type=="hauler"))

@@ -6,6 +6,8 @@ const OrderNotes=preload("res://src/dispatch_aim.gd")
 const Notes=preload("res://src/field_notes.gd")
 const Actions=preload("res://src/spells.gd")
 const Dry=preload("res://src/dry_ticket.gd")
+const Offer=preload("res://src/field_offer.gd")
+const FieldPerks=preload("res://src/field_perks.gd")
 const Shifts=preload("res://src/regional/line/shifts.gd")
 
 var _trial_manifest:=[]
@@ -179,7 +181,7 @@ func refresh():
 	if app.selected>=0:
 		var tower:Dictionary=game.tower_at(app.selected)
 		if tower:
-			r.observe(tower.level)
+			r.observe(Offer.step(tower))
 			r.observe(tower.priority)
 			r.observe(tower.reel)
 			if tower.type=="standpipe":
@@ -220,7 +222,7 @@ func hit(p:Vector2) -> String:
 func current_offer(key: String) -> bool:
 	match key:
 		"upgrade","alternate","sell":
-			return drawn_level == app.game.tower_at(app.selected).get("level", 0)
+			return drawn_level == Offer.step(app.game.tower_at(app.selected))
 		"repair":
 			return drawn_repairs == app.game.repairs
 	return true
@@ -553,7 +555,7 @@ func _draw():
 		_summary=game.run_summary() if app.modal in ["won","lost"] else {}
 	drawn_modal = app.modal
 	drawn_selection = app.selected
-	drawn_level = game.tower_at(app.selected).get("level", 0) if app.selected >= 0 else 0
+	drawn_level = Offer.step(game.tower_at(app.selected)) if app.selected >= 0 else 0
 	drawn_repairs = game.repairs
 	drawn_scale = app.prefs.scale
 	_space()
@@ -847,7 +849,7 @@ func ready_refit()->Dictionary:
 	if game.scrap<SPARE:return {}
 	var choice:Dictionary={}
 	for post in game.towers:
-		if post.level>=3 or post.upgrade_cost>game.scrap:continue
+		if not post.upgrade_cost or post.upgrade_cost>game.scrap:continue
 		if not choice or post.upgrade_cost<choice.upgrade_cost:choice=post
 	return choice
 
@@ -860,7 +862,7 @@ func idle_tip()->String:
 
 func spend_receipt():
 	# Never compete with a deadline or the next dispatch for its text slot.
-	# Opening this ticket only selects the suggested crew. Q / E still buys.
+	# Opening this ticket only selects the suggested crew. Only the highlighted control spends scrap.
 	if game.scrap<SPARE:return
 	var post:=ready_refit()
 	if not post:return
@@ -887,7 +889,7 @@ func lesson_tip()->String:
 			if game.phase=="build":
 				if game.wave==last-2:return "Guard the last bend. The Toll collector charges in wave %d."%last
 				match game.wave:
-					3:return "Select a crew and choose one of its two upgrades."
+					3:return "Select a crew. Press U twice, then choose Q or E." if _contract()>=0 else "Select a crew and choose one of its two upgrades."
 					4:return "Spillway    /    Optional flood for %d scrap during a wave."%game.spill_cost()
 					5:return "Each light vehicle adds scrap to a wreck, up to 42."
 			elif game.wave==2 and game.wrecks:return "Click for scrap now or risk a Picker stealing a bigger haul."
@@ -1637,19 +1639,16 @@ func refit_note(t:Dictionary,branch:int)->String:
 const GAIN:=Color("afe398")
 
 func refit_delta(t:Dictionary,branch:int)->String:
-	if t.level>=3:return "Fully upgraded"
-	var next:Dictionary=game.tower_stats(t.type,t.level+1,branch)
-	var parts:=PackedStringArray()
-	var power:int=next.damage-t.damage
-	if power:parts.append("%+d hit"%power)
-	if absf(next.rate-t.rate)>.001 and t.rate>0:
-		parts.append("%+d%% speed"%roundi(100.*(next.rate/t.rate-1.)))
-	if absf(next.range-t.range)>.001 and t.range>0:
-		parts.append("%+d%% reach"%roundi(100.*(next.range/t.range-1.)))
-	if next.get("hands",0)>t.get("hands",0):parts.append("+%d crew"%(next.hands-t.hands))
-	return "   ".join(parts) if parts else "New ability, same base stats"
+	if not t.get("upgrade_cost",0):return "Fully upgraded"
+	var diff:=Offer.delta(t,Offer.preview(game,t,branch==1))
+	return diff if diff else "New ability, same base stats"
 
 func refit_benefit(t:Dictionary,branch:int)->String:
+	if t.has("stage"):
+		if t.stage==1:return "This shift only. Pick Q or E after III."
+		if t.stage==2:return "Unlocks the choice of Q or E for this post."
+		if t.stage==4:return "One more upgrade after this unlocks "+game.tower_paths(t.type)[branch].cap_name+"."
+		return FieldPerks.describe(t.type,branch,t.stage>=5)
 	if t.level!=1:return refit_note(t,branch)
 	var m:Dictionary=t.get("practice",{})
 	match t.type:
@@ -1672,32 +1671,59 @@ func _priority_key()->String:return "T"
 
 func _sale_key()->String:return ""
 
+# The fork is the only time the two cards compete for space. Keep the
+# character of the department plate, price and signed gain in both widths.
 func _refit_card(t:Dictionary,i:int,x:int,w:int):
-	var branch:int=i if t.level==1 else t.branch
+	var branch:=Offer.branch(t,i==1)
+	var fork:=Offer.fork(t)
 	var path:Dictionary=game.tower_paths(t.type)[branch]
 	var rect:=_dock_slot(x,w)
 	var available:bool=t.upgrade_cost<=game.scrap
-	if t.level<3:
-		_key("alternate" if i else "upgrade",rect,IRON if available else BASE)
+	if t.upgrade_cost:_key("alternate" if i else "upgrade",rect,IRON if available else BASE)
 	else:_enamel(rect,BASE)
-	var span:=32 if w<260 else 52
-	_post_image(t,x+4,684-span/2,span,branch,mini(3,t.level+1))
+	var span:=32 if w<260 or (fork and t.has("stage")) else 52
+	var title:String=path.name.to_upper() if fork else path.cap_name.to_upper()+"   /   "+path.name.to_upper()
+	var model_level:=mini(3,t.level+1)
+	var model_branch:=branch
+	if t.has("stage"):
+		var next:=Offer.preview(game,t,i==1)
+		model_branch=next.branch
+		model_level=next.level
+		var next_label:String=game.stage_label(next.stage,next.branch)
+		title="UPGRADE TO "+next_label
+		if next.branch>=0:
+			title=next_label+"  /  "+str(path.cap_name if next.stage==6 else path.name).to_upper()
+	_post_image(t,x+4,684-span/2,span,model_branch,model_level)
 	var left:=x+span+8
 	var room:=w-span-16
-	var title:String=path.name.to_upper()
-	if t.level>1:title=path.cap_name.to_upper()+"   /   "+title
-	if t.level<3:
-		keycap(left,659,"U" if t.level==2 else ("E" if i else "Q"))
+	if t.upgrade_cost:
+		keycap(left,659,("E" if i else "Q") if fork else "U")
 		var ink:=GOLD if available else ORANGE
 		_cost_mark(x+w-44,667,ink)
-		label(x+w-32,673,str(t.upgrade_cost),17,ink,-1,heavy)
+		label(x+w-32,673,str(t.upgrade_cost),fit_size(str(t.upgrade_cost),heavy,17,28),ink,-1,heavy)
 		label(left+24,673,title,fit_size(title,heavy,17,room-72),PAPER,-1,heavy)
-	else:
-		label(left,673,title,fit_size(title,heavy,17,room),CHALK,-1,heavy)
+	else:label(left,673,title,fit_size(title,heavy,17,room),CHALK,-1,heavy)
 	var detail:=refit_benefit(t,branch)
 	label(left,690,detail,fit_size(detail,book,15,room),PAPER,-1,book)
 	var delta:=refit_delta(t,branch)
-	label(left,706,delta,fit_size(delta,book,16,room),GAIN if t.level<3 else SUB,-1,book)
+	label(left,706,delta,fit_size(delta,book,16,room),GAIN if t.upgrade_cost else SUB,-1,book)
+
+func refit_hint(t:Dictionary,alternate:bool)->String:
+	if not t or not t.upgrade_cost:return ""
+	var branch:=Offer.branch(t,alternate)
+	var msg:String
+	if t.has("stage"):
+		msg="Upgrade %d of 5   /   "%t.stage
+		if t.stage==3:
+			msg+="Choosing %s locks this post to %s."%["QE"[branch],game.tower_paths(t.type)[branch].name]
+		else:
+			msg+=refit_benefit(t,branch)
+		msg+="    /    Costs %d scrap. Sell afterwards for %d."%[t.upgrade_cost,Offer.preview(game,t,alternate).refund]
+	else:
+		msg="Level %d    /    %s"%[t.level+1,refit_benefit(t,branch)]
+		if t.level==1:msg+="    •    Level 3    /    "+game.tower_paths(t.type)[branch].cap_name
+	if t.upgrade_cost>game.scrap:msg+="     /     Need %d more scrap"%(t.upgrade_cost-game.scrap)
+	return msg
 
 func workshop(t:Dictionary):
 	# Read from the installed post to each possible refit. Keep Back with
@@ -1706,9 +1732,15 @@ func workshop(t:Dictionary):
 	var x:=8
 	var span:=176 if wide else 232
 	var spec:Dictionary=game.tower_spec(t.type)
-	_post_image(t,x,656,32,t.branch,t.level)
+	var staged:=t.has("stage")
+	_post_image(t,x,656,27 if staged else 32,t.branch,t.level)
 	var heading:String=spec.name.to_upper()+"   /   L%d"%t.level
-	label(x+36,669,heading,fit_size(heading,heavy,17,span-40),CHALK,-1,heavy)
+	if staged:
+		heading=spec.name.to_upper()+"  /  "+game.stage_label(t.stage,t.branch).to_upper()
+		label(x+span-29,669,"%d/5"%(t.stage-1),15,AQUA,29,heavy)
+		for j in 5:box(x+j*6,683,5,3,AQUA if j<t.stage-1 else EDGE)
+	var head_room:=span-40-(32 if staged else 0)
+	label(x+36,669,heading,fit_size(heading,heavy,17,head_room),CHALK,-1,heavy)
 	var stats:=performance(t)
 	label(x+36,684,stats,fit_size(stats,book,16,span-40),IVORY,-1,book)
 	var tow:bool=_contract()<0 and t.type=="winch" and game.restriction!="manual"
@@ -1735,8 +1767,9 @@ func workshop(t:Dictionary):
 	label(back,697,"BACK",15,CHALK,40,heavy)
 	var start:=back+48
 	var step:=252 if wide else 288
-	for i in (2 if t.level==1 else 1):
-		_refit_card(t,i,start+i*step,step-4 if t.level==1 else 2*step-4)
+	var fork:=Offer.fork(t)
+	for i in (2 if fork else 1):
+		_refit_card(t,i,start+i*step,step-4 if fork else 2*step-4)
 	# A ruled, three-gutter break protects Sell even at the smallest scale.
 	var sale:=start+2*step+8
 	box(sale-6,660,1,48,RULE)
@@ -1909,12 +1942,7 @@ func hint():
 		msg="Compare upgrades. Choose one before spending scrap."
 		tint=GOLD
 	elif key in ["upgrade","alternate"]:
-		var t:Dictionary=game.tower_at(app.selected)
-		var branch:int=t.branch if t.level>1 else int(key=="alternate")
-		msg="Level %d    /    %s"%[t.level+1,refit_benefit(t,branch)]
-		if t.level==1:
-			msg+="    •    Level 3    /    "+game.tower_paths(t.type)[branch].cap_name
-		if t.upgrade_cost>game.scrap: msg+="     /     Need %d more scrap"%(t.upgrade_cost-game.scrap)
+		msg=refit_hint(game.tower_at(app.selected),key=="alternate")
 	elif key in ["aim","tool"] or (game.fan and (app.aiming or app.wind.hit(app.cursor))):
 		msg=equipment_hint()
 		tint=GOLD
@@ -1960,7 +1988,7 @@ func hint():
 		msg=spell_hint(key)
 		tint=GOLD
 	elif key=="sell":
-		msg="Recover 65% of the tower and its upgrades, rounded down"
+		msg="Sell this post for %d scrap."%game.tower_at(app.selected).get("refund",0)
 	elif app.lifting:
 		if game.rules.has_method("pump"):
 			msg=pump_hint(app.pump_target(app.cursor))
@@ -2133,6 +2161,7 @@ func _spell_notes()->Array:
 func field_notes() -> Array:
 	var pads:bool=game.map.equipment.has("piled")
 	var binding:="The fan automatically clears dust." if game.fan else "Use Q or E to choose a refit."
+	if _contract()>=0:binding="U upgrades. Choose Q or E after III."
 	if game.map.equipment.has("tool"):
 		var tool:Dictionary=game.map.equipment.tool
 		binding="%s    /    %s"%[tool.key,tool.get("guide",tool.label)]

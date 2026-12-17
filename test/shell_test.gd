@@ -124,9 +124,15 @@ func run():
 	app.click(app.tutor.aim)
 	await frame()
 	check(app.lesson=="refit" and app.selected==1,"Select the spare watch")
+	var dummy:Dictionary=app.game.tower_at(1)
+	app.action("alternate")
+	check(dummy.stage==1 and dummy.branch==-1,"No early practice branch")
+	for stage in [2,3]:
+		app.action("upgrade")
+		await frame()
+		check(dummy.stage==stage and dummy.branch==-1 and app.lesson=="refit","Keep the choice open during practice")
 	app.action("alternate")
 	await frame()
-	var dummy:Dictionary=app.game.tower_at(1)
 	check(app.lesson=="trade" and dummy.level==2 and dummy.branch==1,"Alternative refit purchased on the spare post")
 	var spare:int=app.game.scrap
 	app.action("sell")

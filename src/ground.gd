@@ -1,4 +1,5 @@
 extends Node2D
+const Offer=preload("res://src/field_offer.gd")
 const Frame=preload("res://src/window_frame.gd")
 ## Projection guides, drawn over the diorama.
 const Notes=preload("res://src/field_notes.gd")
@@ -20,7 +21,7 @@ func refresh():
 	var t:Dictionary=g.tower_at(app.selected)
 	var preview:bool=app.chosen!="" or app.aimed_spell!=""
 	var state:=[g.get_instance_id(),g.phase,g.wave,app.modal,app.lesson,app.prefs.colorblind,
-		app.selected,t.get("level",0),t.get("branch",-1),app.chosen,app.aimed_spell,
+		app.selected,Offer.step(t),t.get("branch",-1),app.chosen,app.aimed_spell,
 		app.cursor-position if preview else Vector2.ZERO,
 		app.overlay.hit(app.cursor) if t else "",
 		not app.wreck_at(app.cursor).is_empty() if (t or preview) and not app.dragging else false,
@@ -76,9 +77,8 @@ func _draw():
 	elif tower:
 		var radius:float = tower.range
 		var hover:String = app.overlay.hit(app.cursor)
-		if hover in ["upgrade","alternate"] and tower.level<3:
-			var branch:int = tower.branch if tower.level==2 else int(hover=="alternate")
-			radius = game.tower_stats(tower.type,tower.level+1,branch).range
+		if hover in ["upgrade","alternate"]:
+			radius = Offer.preview(game,tower,hover=="alternate").range
 		var center:=Map.screen(Vector2(tower.x,tower.z))
 		_range(center,radius,Survey.PAPER,tower.type not in ["mortar","flak"],tower.type=="mortar",false)
 
