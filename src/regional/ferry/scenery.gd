@@ -4,8 +4,8 @@ extends "res://src/regional/site.gd"
 const B=preload("res://src/fieldworks.gd")
 const Local=preload("res://src/regional/regions/site_kit.gd")
 const Steel=preload("res://src/yard_steel.gd")
-const Line=preload("res://test/concepts/lineboat.gd")
-const King=preload("res://test/concepts/ballast.gd")
+const Line=preload("res://src/regional/return/fleet/lineboat.gd")
+const King=preload("res://src/regional/return/fleet/ballast.gd")
 const Board=preload("res://src/map.gd")
 const Slip=preload("res://src/regional/ferry/slips.gd")
 const Stores=preload("res://src/regional/workyards.gd")
@@ -39,7 +39,7 @@ var alarm:=-10.
 var rng:=RandomNumberGenerator.new()
 
 func light(sun,camera):
-	preload("res://test/concepts/field_light.gd").light(12,camera,sun)
+	preload("res://src/regional/return/fleet/field_light.gd").light(12,camera,sun)
 
 func stock_pin()->Vector3:return GAUGE+Y*1.39
 

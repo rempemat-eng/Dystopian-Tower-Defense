@@ -2618,6 +2618,8 @@ func pause_panel():
 	label(320,560,objective,fit_size(objective,font,17,640),GOLD,640)
 	label(320,584,copy,fit_size(copy,book,17,640),SUB,640,book)
 
+func route_name()->String:return "CAMPAIGN"
+
 func leave_confirm(drops_attempt:bool,target:String):
 	_fascia(Rect2(272,176,736,368),"LEAVE THIS STOP?","WAVE %02d"%wave_number())
 	var notice:="Leaving discards this attempt and its wave backup."
@@ -2628,7 +2630,7 @@ func leave_confirm(drops_attempt:bool,target:String):
 	label(312,328,notice,20,CHALK,656,book)
 	button("resume",512,352,256,"ESC   /   STAY PAUSED",true)
 	box(312,416,656,1,EDGE)
-	var destination:="MAIN MENU" if target=="menu" else "CREW SELECTION" if Dry.active(game) else "CAMPAIGN"
+	var destination:="MAIN MENU" if target=="menu" else "CREW SELECTION" if Dry.active(game) else route_name()
 	_key("leave_now",Rect2(512,448,256,40),RUST)
 	label(512,475,"LEAVE FOR "+destination,19,PAPER,256)
 

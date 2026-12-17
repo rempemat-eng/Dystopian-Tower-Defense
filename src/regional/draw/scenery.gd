@@ -3,8 +3,8 @@ extends "res://src/regional/site.gd"
 ## The other courts have lost their glass. Keep the arcade open to the sky.
 const Quarter=preload("res://src/regional/draw/quarter.gd")
 const B=preload("res://src/fieldworks.gd")
-const Shutter=preload("res://test/concepts/shutter.gd")
-const Ward=preload("res://test/concepts/salvage.gd")
+const Shutter=preload("res://src/regional/return/fleet/shutter.gd")
+const Ward=preload("res://src/regional/return/fleet/salvage.gd")
 const Board=preload("res://src/map.gd")
 const X:=Vector3.RIGHT
 const Y:=Vector3.UP

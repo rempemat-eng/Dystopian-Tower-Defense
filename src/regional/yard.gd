@@ -1042,7 +1042,7 @@ func _pause():
 	_choice(KEY_S,624,304,336,"S   /   SETTINGS")
 	_choice(KEY_H,624,352,336,"H   /   FIELD GUIDE")
 	board.box(624,404,336,1,board.EDGE)
-	if line_home.is_valid():board.button("route",624,432,336,"LEAVE FOR CAMPAIGN")
+	if line_home.is_valid():board.button("route",624,432,336,"LEAVE FOR "+board.route_name())
 	else:_choice(KEY_ENTER,624,416,336,"RESTART STOP")
 	board.box(320,536,640,1,board.EDGE)
 	var copy:="Leaving ends this attempt and clears the wave backup." if line_home.is_valid() else "Restarting ends this attempt."
@@ -1058,7 +1058,7 @@ func _results():
 	if g.challenge:detail="Dry shift    /    No Spillway"
 	if g.overtime:detail="Overtime    /    %d waves held"%(g.wave-1)
 	if g.line_contract>=0:
-		detail=contract_title() if g.challenge else "Infinite    /    %d waves held"%g.infinite_held() if g.overtime else "Campaign    /    %d of 3 stars"%result.stars
+		detail=contract_title() if g.challenge else "Infinite    /    %d waves held"%g.infinite_held() if g.overtime else "%s    /    %d of 3 stars"%[contract_title(),result.stars]
 	if not won:detail=board.loss_reason()
 	label(240,168,g.map.title+"    /    "+detail,21,Paper,800)
 	board.box(240,184,800,1,board.EDGE)

@@ -2,6 +2,7 @@ extends "res://src/hud.gd"
 ## One annotated survey, with the dispatch docket on a separate sheet of steel.
 const Chart=preload("res://src/regional/line/relief_map.gd")
 const Logbook=preload("res://src/regional/line/book.gd")
+const FOLD:=8
 const CONTRACTS:=["campaign","challenge","infinite"]
 const MODES_Y:=288
 const STAMP_INK:=Color("203234")
@@ -22,9 +23,10 @@ var press:=""
 
 class Print extends Node2D:
 	var chart:=Chart.new()
+	var first:=0
 	var stamps
 	func box(x,y,w,h,c):draw_rect(Rect2(x,y,w,h),c)
-	func _draw():chart.print_chart(self,stamps)
+	func _draw():chart.print_chart(self,stamps,first,Logbook.IDS.size())
 
 func _fit_sheet():
 	Frame.fit(get_window())
@@ -52,6 +54,11 @@ func show_map(keep_contract:=false):
 
 func selected_stop(index:int):
 	stop=clampi(index,0,Logbook.IDS.size()-1)
+	var first:=stop-stop%FOLD
+	if sheet.first!=first:
+		sheet.first=first
+		sheet.queue_redraw()
+		over=""
 	_set_contract(0)
 	confirm_reset=false
 	notice="" if stamps.available(stop) else "Hold %s to open %s."%[Logbook.NAMES[stop-1],Logbook.NAMES[stop]]
@@ -89,8 +96,10 @@ func _input(event:InputEvent):
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		match event.keycode:
-			KEY_LEFT,KEY_UP:selected_stop((stop+7)%8)
-			KEY_RIGHT,KEY_DOWN:selected_stop((stop+1)%8)
+			KEY_LEFT,KEY_UP:selected_stop(posmod(stop-1,Logbook.IDS.size()))
+			KEY_RIGHT,KEY_DOWN:selected_stop((stop+1)%Logbook.IDS.size())
+			KEY_PAGEUP:_open("first_page")
+			KEY_PAGEDOWN:_open("next_page")
 			KEY_ESCAPE:_open("title")
 			KEY_A:_open("archive")
 			KEY_R:_open("roster")
@@ -100,7 +109,7 @@ func _input(event:InputEvent):
 			KEY_P:_open("campaign")
 			KEY_ENTER,KEY_KP_ENTER,KEY_SPACE:issue()
 			_:
-				if event.keycode>=KEY_1 and event.keycode<=KEY_8:selected_stop(event.keycode-KEY_1)
+				if event.keycode>=KEY_1 and event.keycode<=KEY_8 and sheet.first+event.keycode-KEY_1<Logbook.IDS.size():selected_stop(sheet.first+event.keycode-KEY_1)
 				else:return
 		get_viewport().set_input_as_handled()
 		queue_redraw()
@@ -116,7 +125,7 @@ func _input(event:InputEvent):
 			elif press and press==k:
 				press=""
 				if k=="send":issue()
-				elif k.begins_with("stop"):selected_stop(int(k.right(1)))
+				elif k.begins_with("stop"):selected_stop(int(k.trim_prefix("stop")))
 				else:_open(k)
 			else:press=""
 			queue_redraw()
@@ -124,6 +133,10 @@ func _input(event:InputEvent):
 func _open(k:String):
 	press=""
 	match k:
+		"first_page":
+			if sheet.first:selected_stop(FOLD-1)
+		"next_page":
+			if sheet.first==0 and Logbook.IDS.size()>FOLD:selected_stop(FOLD)
 		"reset":confirm_reset=true
 		"cancel":confirm_reset=false
 		"erase":
@@ -181,7 +194,7 @@ func _seal(p:Vector2):
 	draw_set_transform(Vector2.ZERO,0.)
 
 func _plate(i:int):
-	var site:Vector2=Chart.P[i]
+	var site:Vector2=Chart.site(i,Logbook.IDS.size())
 	var key:="stop"+str(i)
 	var chosen:=i==stop
 	var open:bool=stamps.available(i)
@@ -227,7 +240,10 @@ func _star_mark(p:Vector2,r:float,c:Color):
 	draw_colored_polygon(poly,c)
 
 func _legend():
-	for ref in [[42,120,"I    /    DRY COUNTRY",PAPER_INK],[648,620,"II    /    THE HARBOUR",ICE],[705,112,"III    /    THE NORTH",PAPER]]:
+	var regions:=[[42,120,"I    /    DRY COUNTRY",PAPER_INK],[648,620,"II    /    THE HARBOUR",ICE],[705,112,"III    /    THE NORTH",PAPER]]
+	if sheet.first:
+		regions=[[42,120,"IV    /    THE RETURN",PAPER_INK],[688,620,"CHAIN CHANNEL",ICE]]
+	for ref in regions:
 		var w:=heavy.get_string_size(ref[2],HORIZONTAL_ALIGNMENT_LEFT,-1,18).x+24
 		slab(Rect2(ref[0]-8,ref[1]-20,w,27),Color("182729c9"),2)
 		_text(ref[0],ref[1],ref[2],18,ref[3],-1,heavy)
@@ -331,8 +347,8 @@ func _ticket():
 func _dispatch_note():
 	var text:String=notice if notice else stamps.warning
 	if not text:
-		if stamps.total()==32:text="All 32 stars earned. The whole line is secure."
-		elif stamps.results.size()==8:text="All eight held. The infirmary has heat and the farms have water."
+		if stamps.total()==Logbook.IDS.size()*4:text="All %d stars earned. The whole line is secure."%stamps.total()
+		elif stamps.results.size()==Logbook.IDS.size():text="Every stop held. The towns can draw their share."
 		else:text="Hold every wave to open the next stop. Stars earn stamps."
 	_text(40,682,text,17,PAPER,472,book)
 	if stamps.cleared(stop):
@@ -346,7 +362,18 @@ func _draw():
 	controls["send"]=START
 	_space()
 	_legend()
-	for i in 8:_plate(i)
+	if Logbook.IDS.size()>FOLD:
+		for j in 2:
+			var first:=j*FOLD
+			var x:=280+176*j
+			var key:="next_page" if j else "first_page"
+			var caption:="STOPS   %02d – %02d"%[first+1,mini(first+FOLD,Logbook.IDS.size())]
+			if first==sheet.first:
+				slab(Rect2(x,88,168,40),PAPER_INK,4)
+				label(x,114,caption,18,STAMP_INK,168,heavy)
+			else:
+				_tab(key,x,88,168,caption)
+	for i in range(sheet.first,mini(sheet.first+FOLD,Logbook.IDS.size())):_plate(i)
 	box(904,72,416,568,WELL)
 	_ticket()
 	box(0,-Frame.extra,1280,72+Frame.extra,INK)
@@ -358,9 +385,9 @@ func _draw():
 	_tab("training",448,16,120,"T    TRAINING")
 	_tab("archive",576,16,120,"A    FIELD GUIDE")
 	_tab("classic",704,16,120,"QUICK PLAY")
-	_text(848,43,"%d / 8 HELD"%stamps.results.size(),17,SUB,80,heavy)
+	_text(848,43,"%d / %d HELD"%[stamps.results.size(),Logbook.IDS.size()],17,SUB,80,heavy)
 	_star_mark(Vector2(944,36),9.,GOLD)
-	_text(960,43,"%02d / 32"%stamps.total(),17,GOLD,64,heavy)
+	_text(960,43,"%02d / %d"%[stamps.total(),Logbook.IDS.size()*4],17,GOLD,64,heavy)
 	_text(1032,43,"%02d STAMPS"%stamps.balance(),17,ICE,80,heavy)
 	box(1116,16,1,40,EDGE)
 	_tab("reset",1128,16,120,"RESET LINE")
@@ -375,7 +402,7 @@ func _draw():
 		draw_rect(Frame.bounds(),Color("0b1114d9"))
 		_enamel(Rect2(336,216,608,288),INK,8)
 		_text(376,280,"RESET REGIONAL LINE?",32,GOLD,-1,heavy)
-		_text(376,328,"Erase all eight stops, training, cards and crew choices?",21,PAPER,528)
+		_text(376,328,"Erase all stops, training, cards and crew choices?",21,PAPER,528)
 		_text(376,360,"Your Quick play saves and settings stay. This cannot be undone.",19,SUB,528)
 		_tab("cancel",376,424,232,"ESC    KEEP PROGRESS")
 		_tab("erase",672,424,232,"Y    RESET THE LINE")

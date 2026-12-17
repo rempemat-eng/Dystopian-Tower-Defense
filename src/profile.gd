@@ -437,7 +437,7 @@ func reload() -> bool:
 			elif key=="zoom":
 				if _whole(value,100,300):prefs.zoom=int(value)
 			elif key=="line_stop":
-				if _whole(value,0,8):prefs.line_stop=int(value)
+				if _whole(value,0,load("res://src/regional/line/book.gd").IDS.size()):prefs.line_stop=int(value)
 			elif key in ["graphics", "tilt","line_mode","tag_mode"]:
 				# Missing tilt on an older profile keeps the standard view.
 				if _whole(value, 0, 2):prefs[key]=int(value)

@@ -8,6 +8,13 @@ signal closed
 const Aid=preload("res://src/spell_notes.gd")
 const SPELLS=Aid.CARDS
 const FIRST:={
+	"t:ball":"Swing the ball into a slow queue to push several cabs back.",
+	"t:ferry_hand":"Set the gun between roads so it can cross to a busy landing.",
+	"v:shutter":"Use Stovepipe to fire over the parked lorry’s screen.",
+	"v:ward":"Break both nets with a fast gun before a heavy shot lands.",
+	"v:lineboat":"Use Line gang to cut off the cart and halve the diesel at risk.",
+	"v:ballast":"Guard both roads before the tug releases a cart at each landing.",
+	"v:ferry_cart":"Keep a gun on each ramp to catch the carts.",
 	"v:breaker":"Clear the lead before the Breaker shoves a jam forward.",
 	"v:chief":"Stop the black car before it waves an escort past the queue.",
 	"v:draw":"Break off the trailers before they take diesel.",
@@ -61,6 +68,13 @@ const FIRST:={
 	"t:nest":"Cover a group of light vehicles with several gunners."
 }
 const CARDS:={
+	"t:ball":["Wrecking ball","A demolition crew swings a steel weight across the road to push a queue back.","Bunched trucks or a Shutter lorry screening the clinic.","Build close to a slow turn. Fast riders can escape the swing. Aircraft fly clear."],
+	"t:ferry_hand":["Quay runner","A gunner rides a ferry cable between two firing positions.","Traffic switching between two roads.","Leave room for both ends of the cable. The gun is silent while crossing."],
+	"v:shutter":["Shutter lorry","A parked lorry screens the cabs behind it for up to 4.5 seconds. It takes 3 medicine.","Lob a shell over the screen or shove the lorry with Wrecking ball.","The other door stays exposed. Keep both approaches covered."],
+	"v:ward":["Ward breaker","Two catch nets hang over the cab. Each stops one hit. The truck takes 6 medicine.","Put a fast gun ahead of your heavy guns to tear both nets.","Watch the net count before relying on a slow shot."],
+	"v:lineboat":["Line boat","The tug hauls an armoured cart. Together they take 4 diesel.","Line gang cuts the tow. The tug loses its armour and can take only 2 diesel.","Keep the bends covered after the cut. The tug can still reach the depot."],
+	"v:ballast":["Ballast king","A salvage tug brings a cart to each landing. The tug and each cart take 2 diesel apiece.","Cover both roads. The carts roll on their own after release.","Keep a gun near the berth for anything that gets through."],
+	"v:ferry_cart":["Ballast cart","Once off the tug each cart follows its own road and takes 2 diesel.","Cover both slips with fast guns before the tug arrives.","A free cart is a separate target. Stopping the tug will not stop it."],
 	"v:breaker":["Breaker","The convoy crew salvaged a rail buffer. After 1 s in a jam it shoves the cab ahead.","Aim a Stovepipe at the queue before the shove.","Leave a post beyond the bend to catch a cab that gets pushed through."],
 	"v:chief":["Road boss","The road boss waves one escort past a jam. Look for a flag on the black car.","Cover the far end of the queue to catch passing escorts.","Each car can give the signal once."],
 	"v:draw":["Last Draw","The Board sent a train for diesel. Every attached tank lets the cab haul more.","Bring down the cab or strip off a trailer.","Only the last tank is exposed. Detached tanks leave scrap."],
@@ -131,7 +145,7 @@ const TEXT_WIDTH:=[496,496,496]
 const TAB:=["CREWS","VEHICLES","SPELLS"]
 const TAB_WIDTH:=80
 
-const ENDS:=["boss","rake","jack","tug","dredger","press","shop","boiler"]
+const ENDS:=["boss","rake","jack","tug","dredger","press","shop","boiler","ward","ballast"]
 var archive:=false
 var issued:=[]
 var sections:=[[],[],[]]

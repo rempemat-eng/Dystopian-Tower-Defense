@@ -23,7 +23,7 @@ func crew(host:Node,job:String,level:int,branch:int,occupied:=true)->Node3D:
 		post.bed.contact.hide()
 		post.bed.finish(2,0.,0.)
 	post.rotation.y=Stock.SETTING
-	if occupied and job not in ["blade","nest"]:preload("res://src/shift_hands.gd").attend(post,job,level,branch)
+	if occupied and job not in ["blade","nest","ball","ferry_hand"]:preload("res://src/shift_hands.gd").attend(post,job,level,branch)
 	host.add_child(post)
 	return post
 
@@ -72,6 +72,26 @@ func _train(key:String)->Node3D:
 	return model
 
 func rolling(key:String,stop:="")->Node3D:
+	# Freeze the screen and nets in their raised poses. The two slip carts
+	# belong to the tug until release. Reuse one for the separate field card.
+	match key:
+		"shutter":
+			var lorry:=preload("res://src/regional/return/fleet/shutter.gd").new()
+			lorry.pose(3.,Vector3.ZERO)
+			return lorry
+		"ward":
+			var ward:=preload("res://src/regional/return/fleet/salvage.gd").new()
+			ward.pose(1.75,Vector3.ZERO)
+			return ward
+		"lineboat":return preload("res://src/regional/return/fleet/lineboat.gd").new()
+		"ballast","ferry_cart":
+			var tug:=preload("res://src/regional/return/fleet/ballast.gd").new()
+			if key=="ballast":return tug
+			var cart:Node3D=tug.carts.front()
+			cart.get_parent().remove_child(cart)
+			cart.position=Vector3.ZERO
+			tug.free()
+			return cart
 	var vehicle:=_issue(key)
 	preload("res://src/district_finish.gd").dress(vehicle,key,stop)
 	return vehicle

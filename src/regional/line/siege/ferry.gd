@@ -1,4 +1,4 @@
-extends "res://test/concepts/ferry.gd"
+extends "res://src/regional/return/fleet/ferry.gd"
 ## The survey uses the same shore fittings but seats the trestles at
 ## the measured berth centres. Shots and crossings use simulation time.
 const SCALE:=.84

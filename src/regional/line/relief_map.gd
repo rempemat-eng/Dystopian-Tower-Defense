@@ -79,6 +79,9 @@ func _land():
 	_l(0xcba37b,10,run)
 	_l(0x8b7658,6,run)
 	_l(0x6d8680,3,run)
+	_grid(rng)
+
+func _grid(rng:RandomNumberGenerator):
 	for i in 8400:
 		h.box(rng.randf_range(12,910),rng.randf_range(75,653),rng.randf_range(.5,2.7),.8,Color("29292c27") if i%2 else Color("f9e8cc24"))
 	for i in range(9,906,87):
@@ -86,10 +89,10 @@ func _land():
 	for j in range(98,660,87):
 		h.draw_line(Vector2(8,j),Vector2(915,j),Color("272b3030"),.8,true)
 
-func _conduit(book):
-	for i in RUNS.size():
-		var path:=_points(RUNS[i])
-		var filled:bool=book.cleared(i)
+func _conduit(book,runs:Array,source:int,count:int):
+	for i in mini(runs.size(),count-source-1):
+		var path:=_points(runs[i])
+		var filled:bool=book.cleared(source+i)
 		h.draw_polyline(path,_tint(0x483c34),12.,true)
 		h.draw_polyline(path,_tint(0xe8c087),9.,true)
 		h.draw_polyline(path,_tint(0x313b36),6.,true)
@@ -188,16 +191,135 @@ func _branch(i:int):
 			for j in 6:_rect(0x999896,x+6,-37+j*8,10,2)
 		_l(0x535055,4,[-102,-115,-75,-88,-47,-78,2,-74])
 
-func print_chart(canvas,book):
+# Second fold. Keep the outlet of the northern railhead visible at the
+# western edge. The ticket and the landmark use the same surveyed point.
+const BACK:=[Vector2(147,353),Vector2(351,234),Vector2(524,457),Vector2(763,309)]
+const EXTENDED:=[Vector2(113,288),Vector2(288,192),Vector2(479,283),Vector2(745,200),Vector2(750,406),Vector2(543,531),Vector2(354,401),Vector2(219,539)]
+const RETURN_RUNS:=[
+	[0,218,69,218,103,243,101,304,147,353],
+	[147,353,269,349,300,313,303,265,351,234],
+	[351,234,434,252,450,263,468,301,468,389,524,457],
+	[524,457,612,460,656,419,660,378,711,324,763,309]]
+const LONG_RUNS:=[
+	[0,218,40,218,71,249,113,288],[113,288,178,301,206,293,249,199,288,192],
+	[288,192,362,186,387,220,436,237,479,283],[479,283,579,295,638,250,671,203,745,200],
+	[745,200,820,231,833,309,795,374,750,406],[750,406,768,510,618,537,543,531],
+	[543,531,469,513,447,425,354,401],[354,401,270,419,266,477,219,539]]
+
+static func site(index:int,count:int)->Vector2:
+	if index<P.size():return P[index]
+	return (BACK if count<=12 else EXTENDED)[index-P.size()]
+
+func _return_land():
+	_rect(0xad7c59,0,0,911,660)
+	_slope([0,540,56,472,80,464,116,433,176,442,193,488,244,504,334,491,348,527,310,616,293,667,0,667],[6,-9],Color("89503f"),9,Color("733d3963"))
+	_slope([0,196,71,184,91,148,135,135,190,148,258,110,258,0,0,0],[4,9],Color("70433b"),9,Color("f3be7851"))
+	_slope([143,73,290,136,288,170,254,177,229,227,244,250,331,299,435,288,442,231,499,212,530,74],[4,7],Color("76625a"),7,Color("503b3748"))
+	for i in [0,1,3,4,6]:
+		for j in 3:_l(0x967868,5,[257+i*19+j*9,160+j*35,269+i*19+j*9,185+j*35])
+	_slope([377,660,395,562,355,523,389,402,417,395,466,317,547,258,552,169,616,108,778,124,733,608,600,665],[-6,-4],Color("d1af82"),9,Color("ebd5ab3e"))
+	for pan in [[412,508,449,488,482,551,438,567],[451,371,523,344,550,394,479,423],[560,423,602,405,620,459,581,475],[468,486,525,464,565,542,510,565]]:
+		_slope(pan,[3,1],Color("e0c699"),2,Color("f1d699c7"))
+	var shore:=[673,32,624,84,646,150,711,208,675,272,639,293,647,381,608,403,624,441,676,451,674,484,579,604,513,666]
+	_slope(shore+[914,666,914,32],[-6,-1],Color("376268"),6,Color("31717760"))
+	_l(0xa2b69c,2,shore)
+	var rng:=RandomNumberGenerator.new()
+	rng.seed=604709
+	for j in 120:
+		var x:=rng.randi_range(728,868)
+		var y:=rng.randi_range(78,638)
+		h.box(x,y,rng.randf_range(4.,26.),1.,Color("d5ebd629"))
+	for peak in [[130,171,48,37],[82,178,72,53],[60,412,38,35],[274,519,68,43],[186,505,84,51],[223,526,42,38],[306,489,39,33]]:
+		_peak(peak[0],peak[1],peak[2],peak[3],0x693a2f,0xb96842,false)
+	_grid(rng)
+
+func _return_stop(i:int):
+	_p(0x413934,[-147,13,-105,-27,-45,-39,94,-34,151,18,76,38,-72,39])
+	match i:
+		8:
+			# Flume, pressure break and the siphon's flywheel.
+			_house(8,4,92,0xd2a058)
+			for x in [-97,-65,-33]:
+				_l(0x353433,11,[x,-67,x,-2])
+				_l(0xcc9357,3,[x-2,-62,x-2,-5])
+			_l(0x303238,25,[-145,-72,0,-72,20,-55,52,-55,80,-30,80,6])
+			_l(0x53837c,17,[-144,-74,-2,-74,19,-58,54,-58,83,-31,83,10])
+			for x in [-136,-74,-17]:_rect(0x2c4443,x,-88,7,29)
+			_rect(0x292928,-87,-8,88,19)
+			_dot(0x352929,-46,-51,52)
+			_dot(0xba6842,-46,-51,44)
+			_dot(0x57322a,-46,-51,37)
+			for k in 8:
+				var p:=Vector2.from_angle(k*PI/4)*40.
+				_l(0xce8044,6,[-46,-51,p.x-46,p.y-51])
+			_dot(0xe8ae62,-46,-51,14)
+			_dot(IRON,-46,-51,8)
+		9:
+			# Ward signs face both streets on the clinic block.
+			for house in [[-93,66,103],[-33,93,146],[45,63,80]]:
+				var x:int=house[0]
+				var w:int=house[1]
+				var top:int=-house[2]
+				_rect(0x292f35,x,top,w,-top+9)
+				_rect(0x594740,x+23,top,w-23,-top+8)
+				_rect(0x977269,x-3,top,w+6,8)
+				for j in range(top+18,-6,21):
+					for k in range(x+7,x+w-10,17):_rect(0xdda669 if (j+k)%3 else IRON,k,j,8,11)
+			_rect(0xe5d9b8,-12,-125,49,43)
+			_rect(0x9a4035,-4,-109,33,11)
+			_rect(0x9a4035,7,-119,11,32)
+			_house(-73,8,94,0x618f84)
+			_l(IRON,5,[-115,8,-115,-39,-31,-39,-31,5])
+		10:
+			_house(-54,10,137,0xb77149)
+			_l(IRON,8,[-126,0,-94,-151,-62,0])
+			for j in 4:
+				var x:=6+j*6
+				var y:=-128+j*32
+				_l(0x453836,5,[-94-x,y,-94+x,y,-94-x-6,y+32])
+			_l(0x27282a,4,[-94,-147,-33,-135])
+			_p(0xbe5732,[-83,-159,-30,-139,-32,-126,-86,-135])
+			_l(CREAM,8,[-72,-155,-75,-133])
+			_l(CREAM,5,[-52,-146,-55,-130])
+			_l(IRON,5,[49,-68,49,-116,16,-109,82,-124])
+			for x in [16,82]:_dot(0x413532,x,-105-.23*x,11)
+			for j in 3:
+				_rect(0x5d7270,62+20*j,-25,17,30)
+				_rect(0xe4c591,62+20*j,-17,17,5)
+		11:
+			_p(0x1d4b56,[-157,1,-18,-40,164,-15,105,35,-86,39])
+			for x in [-126,104]:
+				_rect(IRON,x,-99,20,104)
+				_rect(0x97533e,x+5,-97,10,94)
+				for y in [-98,-80,-38]:_rect(CREAM,x,y,20,8)
+			_l(0x283138,5,[-115,-90,-70,-76,5,-69,59,-75,115,-90])
+			_l(0x202530,15,[-151,6,-89,-2,-11,10,82,-1,157,4])
+			_p(0x222b30,[-109,-24,113,-24,87,13,-85,15])
+			_l(0xc36743,9,[-95,-11,96,-11])
+			_rect(0xe2cfa6,-58,-54,115,29)
+			_rect(0x344a4f,-47,-48,92,14)
+			_rect(0xe0cba2,-12,-86,42,30)
+			_rect(0x32474f,-5,-82,28,12)
+			_rect(IRON,-36,-96,18,42)
+			_rect(0xb35538,-36,-86,18,10)
+
+func print_chart(canvas,book,first:=0,count:=8):
 	h=canvas
 	age=2.1
-	_land()
-	_conduit(book)
-	for i in P.size():
+	if first:
+		_return_land()
+		_conduit(book,RETURN_RUNS if count<=12 else LONG_RUNS,first-1,count)
+	else:
+		_land()
+		_conduit(book,RUNS,0,count)
+	for i in range(first,mini(first+P.size(),count)):
 		ref=Vector2.ZERO
-		origin=P[i]-Vector2(0,11)
-		factor=.466
+		origin=site(i,count)-Vector2(0,11)
+		factor=.565 if first and count<=12 else .466
 		_at()
+		if first:
+			_return_stop(i)
+			continue
 		match i:
 			0:
 				ref=Vector2(168,340)

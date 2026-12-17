@@ -112,6 +112,24 @@ func action(g:Game,t:Dictionary,node:int):
 		e.x=1.7
 		g.wrecks.append({"x":2.18,"z":.0,"value":20,"owner":-1,"hooked":false})
 	if job=="nest":t.erase("chairs")
+	if job=="ferry_hand":
+		t.yaw=0.
+		t.side=1
+		t.haul=0.
+		t.arrived=true
+		g._shoot(t)
+		var first:=roundi(t.damage*(2 if q and t.level==3 else 1)*(1.2 if node==3 else 1.))
+		var other:=roundi(t.damage*(1.1 if node==4 else 1.))
+		check(t.shots==1 and not t.arrived and e.hp==5000-first,tag+" trained arrival consumed once")
+		t.cooldown=0.
+		g._shoot(t)
+		check(t.shots==2 and e.hp==5000-first-other,tag+" trained stationed shot")
+		check(t.min_damage==mini(first,other) and t.max_damage==maxi(first,other),tag+" trained preview spans both states")
+		return
+	if job=="ball":
+		g._shoot(t)
+		check(t.lock==e.id and t.wind>0.,tag+" wind up")
+		while t.wind>g.TICK+.00001:g._shoot(t)
 	if job=="blade":
 		g._shoot(t)
 		check(t.lock==e.id and t.shots==0,tag+" cast commits")
@@ -121,7 +139,7 @@ func action(g:Game,t:Dictionary,node:int):
 	if t.shots!=1:return
 	var normal:=1./float(t.rate)
 	match job:
-		"nest","blade":
+		"nest","blade","ball":
 			var expected:int=roundi(t.damage*g.Practice.factor(m,m.victim,e)) if m.has("victim") else t.damage
 			check(e.hp==5000-expected,tag+" trained hit")
 		"repeater":
@@ -203,8 +221,8 @@ func issue():
 	var original:=stock.towers[0].duplicate(true)
 	check(Trade.KEYS==Trade.JOBS.keys() and Trade.KEYS==Trade.NAMES.keys() and Trade.KEYS==Trade.PERKS.keys(),"Stable keys")
 	for node in 5:
-		for first in [0,5,10,15]:
-			var jobs:=Trade.KEYS.slice(first,first+6 if first==15 else first+5)
+		for first in range(0,Trade.KEYS.size(),6):
+			var jobs:=Trade.KEYS.slice(first,first+6)
 			var active:={}
 			for key in jobs:
 				var word:Array=Trade.JOBS[key][node]
@@ -224,7 +242,7 @@ func issue():
 				if key=="repeater":check(t.practice==g.towers[0].practice and t.range==g.towers[0].range,"Starter and new watch match")
 				order(g,key,t,node)
 			check(stock.towers[0]==original and stock.tower_spec("repeater")==Game.TYPES.repeater,"No cross-run changes")
-	check(visits==525,"All 105 practices at level one and both in-wave levels on Q and E")
+	check(visits==Trade.KEYS.size()*25,"All practices at level one and both in-wave levels on Q and E")
 	var next:=Game.new()
 	check(not Trade.apply(next,{"repeater":-1}) and not Trade.apply(next,{"winch":"1"}) and not Trade.apply(next,{"tower":0}),"Malformed practice rejected")
 	check(Trade.apply(next,{}) and next.towers[0]==original,"Restart without a stamp is stock")

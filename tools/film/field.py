@@ -24,8 +24,6 @@ for name in ["src", "test", "tools/film"]:
 shutil.copytree(overlay/"tools/film", stage/"tools/film", dirs_exist_ok=True)
 season = stage / "test/season"
 shutil.copytree(overlay/"test/season", season, dirs_exist_ok=True)
-shutil.copytree(season/"grey", stage/"src/regional", dirs_exist_ok=True)
-subprocess.run(["git", "apply", "--unidiff-zero", "test/season/siege.diff"], cwd=stage, check=True)
 shutil.copy2(season/"live_field.gd", stage/"test/frontier/line/live_film.gd")
 shutil.copy2(source/"main.tscn", stage/"main.tscn")
 project = (source/"project.godot").read_text()
@@ -50,7 +48,7 @@ metadata = {
     "commit": subprocess.check_output(["git","rev-parse","HEAD"],cwd=source,text=True).strip(),
     "project_version": re.search(r'^config/version="([^"]+)"$',project,re.M).group(1),
     "content_sha256": checksum.hexdigest(),
-    "capture": "M3 preview, detached from campaign"
+    "capture": "Upper line, isolated from campaign saves"
 }
 (stage/"test/season/mount.json").write_text(json.dumps(metadata,indent=2)+"\n")
 print(stage, metadata, flush=True)

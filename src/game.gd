@@ -255,9 +255,13 @@ func site_reason(pos:Vector2,key:String,installed:=false)->String:
 	var blocked:=map.reason(at,installed)
 	if blocked:return blocked
 	for post in towers:
-		if at.distance_to(Vector2(post.x,post.z))<TOWER_SPACING-.000001:
+		var spacing:=TOWER_SPACING
+		if post.type=="ferry_hand":spacing+=.46
+		if key=="ferry_hand":spacing+=.46
+		if at.distance_to(Vector2(post.x,post.z))<spacing-.000001:
 			return "Pad occupied" if map.equipment.has("piled") else "Too close to another crew"
-	if key=="blade" and not installed and comb_site(at,tower_stats(key,1).range).is_empty():return "Needs a low road in reach"
+	if key=="ferry_hand" and not installed and not is_finite(Siege.alignment(map,at)):return "Needs room for both landings"
+	if key in ["blade","ball"] and not installed and comb_site(at,tower_stats(key,1).range).is_empty():return "Needs a low road in reach"
 	if key=="comb" and comb_site(at).is_empty():return "Needs a clear road verge"
 	if key=="standpipe" and not installed and map.equipment.has("pressure"):
 		if map.feed_at(at)==Vector2.INF:return "Too far from a pump or main"
@@ -277,6 +281,7 @@ func _place(pos: Vector2, type: String) -> void:
 	tower.merge(field_stats(type,1) if line_contract>=0 else tower_stats(type,1))
 	tower.idle=0.
 	Crews.prepare(self,tower)
+	if type in Siege.BASE:Siege.prepare(self,tower)
 	towers.append(tower)
 	sightings["t:"+type]=true
 	_next_tower += 1
@@ -417,6 +422,7 @@ func start_wave() -> bool:
 		if tower.type=="nest":tower.erase("chairs")
 		if tower.type=="blade":tower.drop=0.
 		Crews.prepare(self,tower)
+		if tower.type in Siege.BASE:Siege.prepare(self,tower)
 	return true
 
 
@@ -885,6 +891,8 @@ func _spawn() -> void:
 		arrived.reward=maxi(1,arrived.reward-config.bounty_cut)
 	_cursor += 1
 	_spawn_in = config.spacing
+	if config.get("paired",false) and (_cursor==1 or formation[_cursor-2]==" "):
+		_spawn_in=0.
 	if _cursor < formation.length() and formation[_cursor] == " ":
 		_cursor += 1
 		_spawn_in += config.gap
@@ -1168,15 +1176,15 @@ func _departures():
 		# Escape still counts for objectives. A closed valve cannot create
 		# another loss receipt, steal the last leak credit or sound a siren.
 		var debit:=take_at_gate(escaped.damage)
+		var end:Vector2=map.route(escaped.grade).back()
 		if limited() and debit==0:
-			_signal("cutoff",{"x":map.road.back().x,"z":map.road.back().y},0)
+			_signal("cutoff",{"x":end.x,"z":end.y},0)
 			events.back().type=escaped.type
 			events.back().forfeit=stolen
 			continue
 		last_leak = escaped.get("name", LEAK_NAMES.get(escaped.type, escaped.type))
 		var before:=water
 		_debit(debit)
-		var end:Vector2 = map.road.back()
 		_signal("leak",{"x":end.x,"z":end.y},escaped.damage)
 		events.back().type = escaped.type
 		# Keep nominal damage for the replay. The gate receipt shows
@@ -1266,7 +1274,7 @@ func _stow():
 		enemies.erase(coupling)
 
 func _shoot(t:Dictionary)->void:
-	if not coupling or (t.cooldown>TICK and t.type not in ["rack","sight","nest","blade"]):
+	if not coupling or (t.cooldown>TICK and t.type not in ["rack","sight","nest","blade","ball","ferry_hand"]):
 		super._shoot(t)
 		return
 	_expose()

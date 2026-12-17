@@ -8,6 +8,7 @@ const Quay=preload("res://src/regional/dock/rules.gd")
 const Return=preload("res://src/regional/return/duty.gd")
 const Relief=preload("res://src/regional/relief/duty.gd")
 const Boiler=preload("res://src/regional/thaw/returns.gd")
+const Siege=preload("res://src/regional/line/siege/duty.gd")
 const Extra=preload("res://src/regional/line/extra_watch.gd")
 const VISITORS:=["gang","bell","scale","condenser","block","sorter","decant","capstan","grit"]
 const HELP:={
@@ -32,9 +33,15 @@ static func apply(g,loadout:Array)->bool:
 	elif loadout.size() not in [4,5,6]:return false
 	var seen:={}
 	for key in loadout:
-		if not key is String or seen.has(key) or (not g.TYPES.has(key) and key not in VISITORS and key not in Extra.BASE):return false
+		if not key is String or seen.has(key) or (not g.TYPES.has(key) and key not in VISITORS and key not in Extra.BASE and key not in Siege.BASE):return false
 		seen[key]=true
 	var crew=new()
+	# Commissioned jobs stay private to a loadout that requested them.
+	for key in Siege.BASE:
+		if key not in loadout:continue
+		crew.specs[key]=Siege.BASE[key].duplicate()
+		crew.specs[key].description=Siege.HELP[key]
+		crew.paths[key]=Siege.REFITS[key].duplicate(true)
 	for key in Extra.BASE:
 		crew.specs[key]=Extra.BASE[key].duplicate()
 		crew.specs[key].description=Extra.HELP[key]
@@ -114,6 +121,7 @@ func _issue(key:String):
 			e.cap_description="Clear dust and steam from nearby cabs."
 
 func stats(key:String,level:int,branch:int)->Dictionary:
+	if key in Siege.BASE:return Siege.terms(key,level,branch)
 	if key in Extra.BASE:return Extra.terms(key,level,branch)
 	if key in Relief.TERMS:return Relief.Extra.stats(key,level,branch)
 	return _cards[key].tower_stats(key,level,branch)
@@ -131,6 +139,7 @@ static func _partner(g,t:Dictionary,e:Dictionary)->Dictionary:
 	return best
 
 func can_target(g,t:Dictionary,e:Dictionary)->bool:
+	if t.type in Siege.BASE:return Siege.can_target(g,t,e)
 	if t.type=="blade":return e.get("height",0.)<=.35 and not e.get("afloat",false)
 	if t.type=="nest":return true
 	if e.has("tank"):return false

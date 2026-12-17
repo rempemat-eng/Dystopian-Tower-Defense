@@ -88,7 +88,7 @@ func _initialize():
 			for job in jobs:
 				var site:=_site(g,job)
 				for side in 2:_exercise(g,job,side,tip,site)
-	expect(seen.size()==19*9*6,"Missing job, stage or training combination")
+	expect(seen.size()==Book.ISSUE.size()*9*6,"Missing job, stage or training combination")
 	for text in widths:expect(false,"Card too wide "+str(widths[text])+" "+text)
 	print("Field cards | %d unique poses and training profiles | %d checks | %d failed"%[seen.size(),checks,failed])
 	quit(int(failed>0))

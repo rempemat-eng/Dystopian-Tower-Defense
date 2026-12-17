@@ -56,6 +56,7 @@ def prepare(root, project):
     shutil.rmtree(project/"test")
     from assemble import gd_dependencies
     gd_dependencies(root, project, ["test/season/route.gd", "test/season/yard.gd"] +
+                    [str(path.relative_to(root)) for path in (root/"test/season/grey").rglob("*.gd")] +
                     [str(path.relative_to(project)) for path in (project/"src").rglob("*.gd")
                      if "res://test/" in path.read_text()])
     shutil.copyfile(HERE/"survey.gd", project/"survey.gd")

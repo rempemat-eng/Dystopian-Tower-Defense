@@ -1,10 +1,11 @@
 extends RefCounted
 ## Player dispatches. The historical shift books remain available unchanged.
-const HARDNESS:=[1,2,3,4,3,4,5,5]
-const MODES:=[0,0,1,1,1,1,1,1]
+const HARDNESS:=[1,2,3,4,3,4,5,5,3,4,4,5]
+const MODES:=[0,0,1,1,1,1,1,1,1,1,1,1]
 const CHALLENGES:=[
 	"Hand salvage","Fixed bearing","Closed ground","Flood watch",
-	"Over the lock","Night repairs","Double sling","Dry return"]
+	"Over the lock","Night repairs","Double sling","Dry return",
+	"Dry header","Cold chain","Headwind","Same tide"]
 const TWISTS:=[
 	"Collect 12 wrecks by hand.",
 	"The quarry fan cannot turn.",
@@ -13,13 +14,18 @@ const TWISTS:=[
 	"Gliders escort every tractor convoy.",
 	"Patch balloons follow Bowsers on both roads.",
 	"Sling carriers arrive in pairs for one brake.",
-	"Stop the Service vans without the Spillway."]
+	"Stop the Service vans without the Spillway.",
+	"The header wash is shut for repairs.",
+	"Shutter lorries alternate between the two doors.",
+	"The crosswind turns halfway through every wave.",
+	"Both slipways unload together."]
 
 static func mode(index:int,contract:int)->int:
 	return 1 if contract==1 else MODES[index]
 
 static func count(index:int,contract:int)->int:
 	if contract==1:return 7 if index<4 else 8
+	if index>=8:return [25,25,25,26][index-8]
 	return 18 if index<4 else 22
 
 static func apply(g,index:int,contract:int):
@@ -36,7 +42,7 @@ static func apply(g,index:int,contract:int):
 	if index>=4:
 		# The historic short books bypass the Regional Line's eastern
 		# dispatches. Commission them once for these contracts as well.
-		if g.challenge or g.overtime:
+		if index<8 and (g.challenge or g.overtime):
 			g.challenge=false
 			g.overtime=false
 			# This file is also used by the menu and HUD. Load the heavy
@@ -47,7 +53,9 @@ static func apply(g,index:int,contract:int):
 		g.restriction="dry_shift" if contract==1 and index==7 else ""
 		g.charged=g.restriction!="dry_shift"
 	g.waves=g.waves.duplicate(true)
-	if contract==1:_challenge(g,index)
+	if index>=8:
+		if contract==1:preload("res://src/regional/line/upper_contracts.gd").assemble(g)
+	elif contract==1:_challenge(g,index)
 	else:_campaign(g,index)
 	g.map.waves=g.waves
 	if g.rules.has_method("commission_cycle"):g.rules.commission_cycle(g)

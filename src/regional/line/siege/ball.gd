@@ -1,4 +1,4 @@
-extends "res://test/concepts/ball.gd"
+extends "res://src/regional/return/fleet/ball.gd"
 ## The survey shares the study's actual carriage and all nine fittings.
 ## Motion is driven by the current lock, recovery and contact time.
 const Duty=preload("res://src/regional/line/siege/duty.gd")

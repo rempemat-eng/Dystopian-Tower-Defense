@@ -27,7 +27,7 @@ var fill:=0.
 func stock_pin()->Vector3:return TANK-X*1.24+Y*1.74
 
 func light(sun,camera):
-	preload("res://test/concepts/field_light.gd").light(11,camera,sun)
+	preload("res://src/regional/return/fleet/field_light.gd").light(11,camera,sun)
 
 func _mark_road(at:Vector3)->bool:
 	# Both the survey arc and the shortcut join at these points.
@@ -302,10 +302,13 @@ func sync_local(g,_time:float):
 	_clear_stock(g.towers)
 	# Slide the drift away during the lull, without leaving a sand-coloured
 	# UI stripe on the lane when the shoulder is usable.
-	var phase:=fmod(g.rules.clock,g.rules.CYCLE)
+	var phase:=g.rules.phase()
+	direction=-1. if g.rules.reversed else 1.
 	fill=0. if g.rules.ploughed>0. else smoothstep(7.5,9.,phase)*(1.-smoothstep(16.4,17.,phase))
 	level.scale.y=clampf(g.water/20.,.002,1.)
 
+var direction:=1.
+var gust_turn:=0.
 func advance(time:float):
 	var dt:=0. if last<0. else clampf(time-last,0.,.1)
 	last=time
@@ -314,9 +317,10 @@ func advance(time:float):
 	cups.rotation.y=turn*1.41
 	vane.rotation.y=turn*1.23
 	veil.set_shader_parameter("gust",.084+.916*fill)
-	veil.set_shader_parameter("drift",turn*.786)
+	gust_turn+=direction*dt*(1.18+.22*sin(.7*time)+2.7*fill)
+	veil.set_shader_parameter("drift",gust_turn)
 	flag.rotation.z=lerpf(-.94,-.08,fill)+.042*sin(time*5.2)
-	flag.rotation.y=lerpf(.014,-.64,fill)+.038*sin(time*3.17)
+	flag.rotation.y=lerp_angle(flag.rotation.y,(PI if direction<0. else 0.)+lerpf(.014,-.64,fill)+.038*sin(time*3.17),minf(1.,dt*5.))
 	sand.visible=fill>.02
 	sand.position.z=lerpf(-.91,0.,fill)
 

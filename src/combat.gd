@@ -4,6 +4,7 @@ const Flight=preload("res://src/flight.gd")
 ## and cover independently to keep the two sides of a flyover separate.
 const RoadMap=preload("res://src/map.gd")
 const Fan=preload("res://src/rules/fan.gd")
+const Siege=preload("res://src/regional/line/siege/duty.gd")
 const Crews=preload("res://src/road_crews.gd")
 const Drill=preload("res://src/auger.gd")
 var auger_twice:=Drill.TWICE
@@ -130,7 +131,7 @@ func _trained(type:String,s:Dictionary)->Dictionary:
 	if _training_tips.has(type):s.training=int(_training_tips[type])%3+1
 	if s.has("stage"):
 		s.summary=preload("res://src/field_perks.gd").figures(s)
-	elif type in ["blade","nest"]:
+	elif type in ["blade","nest"] or type in Siege.BASE:
 		s.summary=("%d × %d   /   %s m"%[s.hands,s.damage,String.num(s.range,2)]) if type=="nest" else "%d hit   /   %s m"%[s.damage,String.num(s.range,2)]
 	elif postings and not TYPES.has(type):
 		# Visiting crews are paid for holds, calls and recoveries. They
@@ -343,6 +344,9 @@ const REPEAT_RELOAD:=.83
 const SUSTAINED_RELOAD:=.88
 func _shoot(t:Dictionary)->void:
 	if t.type=="comb" or t.get("sold",false):return
+	if t.type in Siege.BASE:
+		Siege.step(self,t)
+		return
 	if t.type in ["nest","blade"]:
 		preload("res://src/regional/line/extra_watch.gd").step(self,t)
 		return

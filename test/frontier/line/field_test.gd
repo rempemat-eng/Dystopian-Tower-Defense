@@ -27,12 +27,16 @@ func _issue(index:int,jobs:Array):
 	var record:=Book.new(false)
 	for n in index:record.results[Book.IDS[n]]={Book.CAMPAIGN:Vector2i(1,4)}
 	var team:=jobs.duplicate()
+	if "repeater" not in team:team.push_front("repeater")
 	for key in record.loadout(index):
 		if team.size()>=record.capacity(index):break
 		if key not in team:team.append(key)
 	if not record.assign(index,team):return null
 	var mode:=Shifts.mode(index,0)
-	var g=Game.new(index,mode) if index<4 else East[Book.IDS[index]].make(mode)
+	var g:Game
+	if index<4:g=Game.new(index,mode)
+	elif index<8:g=East[Book.IDS[index]].make(mode)
+	else:g=load("res://src/regional/%s/register.gd"%Book.IDS[index]).make(mode)
 	if index>=4:Books.start(g,0)
 	if not Commission.issue(g,record,index):return null
 	Shifts.apply(g,index,0)
@@ -178,6 +182,6 @@ func _initialize():
 					_pose(g,job,here,goal,side)
 			expect(fittings.size()==9,"Need nine different kit names for "+job)
 		expect(g.scrap==BUDGET-g.ledger.spent+g.ledger.sales,"Whole-stop ledger")
-	expect(roster.size()==21 and poses==21*9,"Incomplete crew or refit coverage")
+	expect(roster.size()==Book.ISSUE.size()+Book.ARCHIVE_ISSUE.size() and poses==roster.size()*9,"Incomplete crew or refit coverage")
 	print("Field refits | %d crews | %d poses | %d checks | %d failed"%[roster.size(),poses,checks,failed])
 	quit(int(failed!=0))

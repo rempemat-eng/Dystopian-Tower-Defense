@@ -13,11 +13,17 @@ static func issue(g,records:Book,index:int,short:=false)->bool:
 	if not records.available(index) or g.map.id!=Book.IDS[index]:return false
 	if not short:
 		g.convoy=g.convoy.duplicate(true)
-		DryJobs.apply(g)
-		Local.apply(g)
+		if index<8:
+			DryJobs.apply(g)
+			Local.apply(g)
+		else:
+			# The upper line owns complete local dispatches and rigs.
+			g.dry_orders=true
+			g.convoy.merge({"z":DryJobs.BREAKER.duplicate(),"o":DryJobs.CHIEF.duplicate()})
 		if not Crews.apply(g,records.loadout(index)):return false
 		if index<4:West.apply(g)
-		else:East.apply(g)
+		elif index<8:East.apply(g)
+		else:_start_post(g)
 		if records.active and not Training.apply(g,records.active):return false
 	g.spell_count=records.spell_count()
 	g.spell_levels=records.spell_levels.duplicate()
@@ -37,3 +43,21 @@ static func due(g,records:Book)->Array:
 		var id:String="v:"+str(spec.get("machine",spec.type))
 		if Book.Fields.CARDS.has(id) and not records.met.has(id) and not found.has(id):found.append(id)
 	return found
+
+# The upper line's first roster slot takes the opening turn. Some rigs
+# need a specific footprint, so check the alternate surveyed sites too.
+static func _start_post(g):
+	if g.loadout[0]=="repeater":return
+	g.scrap+=g.tower_spec("repeater").cost
+	g.towers.clear()
+	g.sightings.erase("t:repeater")
+	for job in g.loadout:
+		if g.scrap<g.tower_spec(job).cost:continue
+		var start:int=1 if g.map.id=="ferry" and job=="nest" else 0
+		for i in g.map.sites.size():
+			var at:Vector2=g.map.sites[(i+start)%g.map.sites.size()]
+			if not g.legal_site(at,job):continue
+			g.scrap-=g.tower_spec(job).cost
+			g._next_tower=1
+			g._place(g.rules.snap(g.map,at),job)
+			return

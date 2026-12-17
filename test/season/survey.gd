@@ -20,11 +20,11 @@ func run_checks():
 	if OS.get_user_data_dir().get_file()!="Dustline Field Survey Preview":
 		return fail("profile directory")
 	var sites:=["siphon","draw","registry","ferry"]
-	if Gate.SITES!=sites or Gate.Book.IDS.size()!=8:return fail("unexpected campaign or survey")
+	if Gate.SITES!=sites or Gate.Book.IDS.size()<12:return fail("unexpected campaign or survey")
 	await line.process_frame
 	for i in 4:
 		var site:String=sites[i]
-		if site in Gate.Book.IDS or not desk.visible:return fail(site+" isolation")
+		if site not in Gate.Book.IDS or not desk.visible:return fail(site+" isolation")
 		desk.selected=i
 		var choices:={}
 		for branch in 3:

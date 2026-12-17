@@ -3,7 +3,6 @@ extends RefCounted
 ## carry anything heavier than a rider. Both roads feed the same cistern.
 const Game=preload("res://src/game.gd")
 const Header=preload("res://src/regional/siphon/header.gd")
-const Duty=preload("res://src/regional/siphon/orders.gd")
 const Tickets=preload("res://src/regional/siphon/tickets.gd")
 const BRAKE:=[
 	Vector2(-31.,-10.4),Vector2(-25.,-10.25),Vector2(-20.1,-10.06),
@@ -46,7 +45,6 @@ class Shift extends Game:
 static func make(difficulty:=1)->Game:
 	var g=Shift.new(0,difficulty,0,definition())
 	g.scrap=247
-	g.loadout=Duty.ROSTER.duplicate()
 	g.dry_orders=true
 	# The collector stops in the return guns' arc before the merge.
 	g.convoy.X.toll_line=g.map.distances[21*g.map.STEP]
