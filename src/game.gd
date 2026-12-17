@@ -864,7 +864,7 @@ func _spawn() -> void:
 	if foreman:hp=roundi(hp*FOREMAN_SCALE)
 	var arrived:=_make_enemy(unit,hp,grade)
 	if foreman:arrived.foreman=true
-	if line_contract>=0 and wave>=9 and arrived.type in ["hauler","bike"]:
+	if line_contract>=0 and wave>=12 and arrived.type in ["hauler","bike"]:
 		arrived.screen=true
 	if config.has("bounty_cut") and arrived.reward>1:
 		arrived.reward=maxi(1,arrived.reward-config.bounty_cut)
