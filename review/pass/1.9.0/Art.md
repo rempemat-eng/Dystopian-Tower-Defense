@@ -23,3 +23,14 @@ The new details share the fixed scenery or existing movable skids. No extra ligh
 These are scene and motion checks. They do not measure graphics performance on a Mac.
 
 [Play comparisons at the first dispatch](Opening.md)
+
+## Travelling crew clearance
+
+The chain touched the brake cheeks on Wrecking ball L3. The wider cheek spacing also frees the turning pulley from the R3 guy. The Quay runner ejected a case into its own receiver and the first shot started inside its end cap. The case now exits sideways and the shot starts just clear of the muzzle. A second pass found the old firing line grazed a rear support at 140° on Issue and crossed the brake hand at 150° on the two-person punt. The gunner now stands forward on Issue and atop a braced firing step on the punt.
+
+The two crews completed **2,941 live poses** across all 18 fittings, including transit to the other slip. The triangle check found zero piercings in 73,284 fitting pairs and 591,574 operator pairs. It permits fixed anchoring welds and contact between each lever and its own hand. The flash cone is light. Actual pellets, moving tackle and spent cases are included. The separate ten-configuration sweep every 10° passed 97,560 operator pairs. These samples check the exercised shots and clearances, not every imaginable line through a crowd.
+
+```
+bash test/survey/check.sh --all-stages ball ferry_hand
+bash test/survey/check.sh --azimuth ball ferry_hand
+```
