@@ -7,7 +7,10 @@ varying vec2 direction;
 varying vec2 floor_point;
 void vertex(){
 	floor_point = VERTEX.xz;
+	// The camera adapts stage depth at Fit. Test visibility back in
+	// surveyed metres so the beam always clips at the same wall.
 	direction = (MODEL_MATRIX * vec4(VERTEX, 0.)).xz;
+	direction.y /= length(vec2(MODEL_MATRIX[0].z, MODEL_MATRIX[2].z));
 }
 void fragment(){
 	// Segment from the lamp to this fragment versus the footprint.

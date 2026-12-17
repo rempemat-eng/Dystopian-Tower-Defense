@@ -44,7 +44,10 @@ func _mark_road(at:Vector3)->bool:
 func _fd_finish(batch,path:Array,layer:float):
 	# Do not lay a second asphalt patch or an oil decal on the fan.
 	var trim:=path.slice(0,path.size()-9) if layer>0. else path
-	_FDWear.new(true).lay(batch,trim,.032+layer,Color("96563a"),Color("ba835e"),1682+int(layer*1000),[36,86,150])
+	var scuff:=_FDWear.new(true)
+	scuff.slick=Color("393539")
+	scuff.tar=Color("2d2a2c")
+	scuff.lay(batch,trim,.032+layer,Color("96563a"),Color("ba835e"),1682+int(layer*1000),[36,86,150])
 
 func _pump(b:B):
 	# Apron ahead of the storage plinth. The press and the loaded felt
@@ -125,7 +128,7 @@ func _stock(_fixed:B,store:Callable):
 	# Portable switchgear and packing lie close to real doors, on
 	# disposable skids. They leave with the crew when the site is used.
 	for seat:Vector3 in [Vector3(-10.36,0,-7.91),Vector3(-16.75,0,3.64),Vector3(13.46,0,-7.46),
-			Vector3(17.66,0,-6.25),Vector3(14.76,0,3.49)]:
+			Vector3(16.73,0,-7.02),Vector3(14.76,0,3.49)]:
 		var b:B=store.call()
 		Yard.skid(b,seat,1.57,1.14)
 		if seat.z>0.:
@@ -140,9 +143,9 @@ func _stock(_fixed:B,store:Callable):
 				b.beam(bar-Z*.419,bar+Z*.419,.047,.041,INK)
 				for s:float in [-1.,1.]:b.beam(bar+Z*.419*s,bar+Z*.419*s-Y*.5,.042,.042,INK)
 		else:
-			for i in range(2 if seat.x>17. else 3):
+			for i in range(2 if seat.x>16. else 3):
 				var foot:=seat+Vector3((i-1)*.468,.162,.178*sin(i*4.71))
-				var tint:=BOILER if (i%2 or seat.x>17.) else (PIPE if seat.x<0 else OX)
+				var tint:=BOILER if (i%2 or seat.x>16.) else (PIPE if seat.x<0 else OX)
 				b.pipe(foot,foot+Y*.683,.198,tint,14)
 				for h:float in [.031,.36,.638]:
 					b.pipe(foot+Y*h,foot+Y*(h+.032),.21,TIN,14)

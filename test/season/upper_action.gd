@@ -30,11 +30,17 @@ class CameraCar extends Film.Director:
 		start=at-lead_ticks
 		action_at=at
 
+	func purchases(g)->Array:
+		# Leave the west approach to one Ratchet, put a Gun nest on the
+		# east and defer upgrades. A hook on the west would cut the hose.
+		if key=="manifold" and style=="weak":return [[1,"nest"]]
+		return Gate.order(g,style)
+
 	func choose()->bool:
 		var g=Gate.issue(site,style)
 		if not g:return false
 		var watch:=Gate.new()
-		watch.plan=Gate.order(g,style)
+		watch.plan=purchases(g)
 		var at:=0
 		while g.phase=="build":
 			var n:int=g.wave
@@ -96,6 +102,7 @@ class CameraCar extends Film.Director:
 		site=DISTRICT[key]
 		style=args[1] if args.size()>1 else ("a" if key=="cornice" else "good")
 		var orders:=[style] if args.size()>1 else [style,"b","a" if style=="good" else "good","weak"]
+		if key=="manifold" and args.size()==1:orders=["weak"]
 		var found:=false
 		for mode in orders:
 			style=mode
@@ -127,7 +134,7 @@ class CameraCar extends Film.Director:
 		tree.board.set_process(false)
 		await tree.process_frame
 		new_shift()
-		pilot.plan=Gate.order(game,style)
+		pilot.plan=purchases(game)
 		if not advance_to(start-144) or not play(144):return fail("Lost live campaign")
 		anchor=goal
 		anchor=target()

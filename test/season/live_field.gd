@@ -40,11 +40,7 @@ class Director extends Node:
 		if g.wave==1:return g.enemies.front() if g.enemies else {}
 		for cab in g.enemies:
 			if g.wave==mid and cab.get("foreman",false):return cab
-			if g.wave==last:
-				if cab.type=="boss":return cab
-				# Local machines also use their working type on some roads.
-				var job:String={"beds":"jack","gallery":"cornice","zero":"press","taps":"mainhead"}.get(site,"")
-				if job and cab.get("machine",cab.type)==job:return cab
+			if g.wave==last and Gate.closing(site,cab):return cab
 		return {}
 
 	func write_proof():

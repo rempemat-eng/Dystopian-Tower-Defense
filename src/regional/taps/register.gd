@@ -19,7 +19,7 @@ const SITES:=[
 	Vector2(-11.98,2.76),Vector2(11.66,.83),
 	Vector2(-7.21,-1.22),Vector2(6.17,-3.65),
 	Vector2(-5.89,4.04),Vector2(5.05,2.99),
-	Vector2(-17.23,1.32),Vector2(13.18,-8.27),
+	Vector2(-17.23,1.32),Vector2(11.77,-8.431),
 	Vector2(-11.89,5.57),Vector2(11.53,5.82),
 	Vector2(-14.17,-4.57),Vector2(19.15,-3.21),
 	Vector2(-18.05,-8.68),Vector2(21.35,-4.4),
@@ -35,6 +35,9 @@ const BLOCKS:=[
 	["dwellings",Vector2(-23.99,-6.21),Vector2(.91,2.18),0.],
 	["dwellings",Vector2(22.93,-1.49),Vector2(1.36,1.51),0.],
 	["conduit",Vector2(.04,-6.),Vector2(.73,5.81),0.],
+	["wash",Vector2(-4.207,-9.39),Vector2(2.074,1.825),0.],
+	["loft",Vector2(15.73,-9.851),Vector2(2.832,1.562),0.],
+	["ovens",Vector2(-23.639,1.329),Vector2(1.1,2.26),0.],
 	["tap",Vector2(-1.62,6.839),Vector2(.654,.547),0.],
 	["tap",Vector2(1.62,6.839),Vector2(.654,.547),0.],
 	["valve",Vector2(.04,5.64),Vector2(.49,1.54),0.],
@@ -71,7 +74,7 @@ static func definition()->Dictionary:
 	fleet.v={"type":"service","name":"Patch balloon","windborne":true,"lee":-16.4,"hp":57,"speed":2.96,"length":1.84,"reward":3,"damage":2}
 	fleet.m={"type":"manifold","name":"Manifold truck","hp":141,"speed":2.81,"length":2.95,"link":0.,"reward":5,"damage":3,
 		"hint":"Close its hose with a Tow hook or the next raid takes one extra water."}
-	fleet.w={"type":"boss","machine":"mainhead","name":"Head of line","stage":0,"hp":425,"speed":1.82,"length":8.66,"armor":3,"reward":21,"damage":6,
+	fleet.w={"type":"boss","machine":"mainhead","name":"Head of line","stage":0,"hp":461,"speed":1.82,"length":8.66,"armor":3,"reward":21,"damage":6,
 		"hint":"Cut the tank and pump loose, then break the exposed intake."}
 	var sky:=[BATH.front(),Vector2(-16.41,-5.37),Vector2(-11.37,1.13),Vector2(-6.19,6.32),BATH.back()]
 	return {"id":"taps","title":"Tap street","rules":preload("res://src/regional/taps/taps.gd"),
@@ -80,4 +83,4 @@ static func definition()->Dictionary:
 		"shoulder":1.04,"shoulder_run":3,"sky":sky,"ridge":sky,"high_from":1,
 		"scenery":BLOCKS,"blocks":range(BLOCKS.size()-3),"rocks":[],"reservoir":Vector2.ZERO,"basin":Vector2.ZERO,
 		"bounds":Rect2(-25.,-11.78,50.,23.7),"clearance":1.98,"waves":Schedule.rows(),"convoy":fleet,
-		"equipment":{"relief":90},"palette":{},"star_water":12,"goal":2,"objective":"GUARD BOTH TAPS"}
+		"equipment":{"relief":90,"entry_scan":9.},"palette":{},"star_water":12,"goal":2,"objective":"GUARD BOTH TAPS"}

@@ -28,10 +28,10 @@ const DAYS:=[
 	["Falling head",4.08,0.75,2.01,13,"MzrBRb hBSrRb oZbrRB RCbRrb hRrbBS OZbrRb CbrBRr HRrrBs rBbrRB","Two captain groups split up. Pin their escorts on the exposed corners."],
 	["Lamp check",4.37,0.86,2.01,13,"bbrBRR bbrrRB BBBrrr rRbbBR bbRBrr rbrBRB BrRbrB rbbRBR","Scout columns try each avenue in turn. Check both defences."],
 	["Bypass open",4.29,0.77,2.01,13,"MrrbRB ozRBbr HrRsbR hBrRsB rrrMBB bZRBbr cHbrSR mbRBrR oZrBbr","Tow the first bypass truck before a Bowser reaches either tap."],
-	["Mending shift",4.36,0.75,2.01,13,"hvbRBr HSBbrr hRvsBB RBbrrR ozRBrB hvbRBr RBzRbr MbrRBb hvrBRb","The Patch balloons follow west Bowsers. Break a repair before the next pair."],
+	["Mending shift",4.54,0.75,2.01,13,"hvbRBr HSBbrr hRvsBB RBbrrR ozRBrB hvbRBr RBzRbr MbrRBb hvrBRb","The Patch balloons follow west Bowsers. Break a repair before the next pair."],
 	["First light",4.35,0.91,2.01,13,"BrrbBR bBrRbB rbkBRb RbbRrB rbBrkB BRbRrr rRbBrB","Spend the last scrap while a few light carts test the taps."],
-	["Rolling reserve",4.39,0.77,2.01,13,"rBRrBb RHbrSB CbrMRr hRbsRB d RBBRrB OzRrBb RbRBBR rBRhSb","Strip the last load first. The pump train will expose one coupling at a time."],
-	["Head of line",5.00,0.76,2.01,13,"brRBrB HBRrsB rBzRBb MBrRrB ozbRRb rhRbsB w RZBBHR CBRHHB","Break the reservoir, the pump and the intake. The east sends two escort groups."]]
+	["Rolling reserve",4.64,0.77,2.01,13,"rBRrBb RHbrSB CbrMRr hRbsRB d RBBRrB OzRrBb RbRBBR rBRhSb","Strip the last load first. The pump train will expose one coupling at a time."],
+	["Head of line",5.00,0.76,2.01,13,"brRBrB HBRrsB rBzRBb MBrRrB ozbRRb rhRbsB w RZBBHR CHRHHB","Break the reservoir, the pump and the intake. The east sends two escort groups."]]
 
 static func rows()->Array:
 	var shifts:=[]

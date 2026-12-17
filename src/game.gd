@@ -896,10 +896,13 @@ func _spawn() -> void:
 	# A trailer may still be across the entry after its cab has passed
 	# the short backward scan. A separate approach remains open.
 	if tractor and tractor.grade==grade and not airborne(unit) and tractor.tail-origin<maxf(1.25,unit.length*.5+.12):return
+	# An articulated consist needs a longer entry apron. Keep the normal
+	# approach for shorter trains and their independently timed queues.
+	var entrance:float=map.equipment.get("entry_scan",5.)
 	# The newest arrival may have overtaken a larger, slower unit at the gate.
 	for i in range(enemies.size()-1,-1,-1):
 		var rear := enemies[i]
-		if rear.distance-origin > 9.0: break
+		if rear.distance-origin > entrance: break
 		if rear.grade!=grade:continue
 		if airborne(unit) != airborne(rear): continue
 		if unit.type=="kite" and rear.distance<_gap(rear,unit)*map.glide_ratio(wave): return

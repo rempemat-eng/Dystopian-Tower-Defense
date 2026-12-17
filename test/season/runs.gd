@@ -124,6 +124,7 @@ func shift(site:String,style:String,speed:int):
 	if style in ["a","b"]:
 		check(band*2>=g.waves.size(),"alternative pressure under half the route",true)
 	if style=="good":
+		check(g.water>=12 and g.water<=17,"GOOD reserve outside 12–17",true)
 		check(seconds>=1560. and seconds<=1800.,"duration",true)
 		check(band>=ceil(g.waves.size()*.60),"pressure",true)
 		check(quiet<30.,"idle",true)

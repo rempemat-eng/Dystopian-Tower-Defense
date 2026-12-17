@@ -31,7 +31,7 @@ NAMES=dict(repeater="Ratchet",comb="Road comb",mortar="Stovepipe",winch="Tow hoo
            condenser="Condenser",sorter="Rag picker",decant="Stand scale",capstan="Mooring post",
            grit="Gritter",blade="Blade crew",nest="Gun nest",ball="Wrecking ball",ferry_hand="Quay runner",bore="Bore gun",
            clearing="Clearing train",boiler="Travelling boiler",sled="Ice runner",flush="Service van",
-           manifold="Manifold truck",dray="Covered dray",carrier="Felt carrier",service="Patch balloon",
+           manifold="Manifold truck",press="Felt press",dray="Covered dray",carrier="Felt carrier",service="Patch balloon",
            bike="Runner",buggy="Buggy",hauler="Bowser",scrapper="Picker",crawler="Auger",
            kite="Glider",chief="Road boss",breaker="Breaker",tipper="Lime tipper",flatbed="Recovery flatbed",
            tender="Tender",shutter="Shutter lorry",raft="Pontoon van",ferry_cart="Ballast cart")
@@ -117,7 +117,7 @@ def read(path):
                 # The survey issued a prebuilt starter at no charge. Real dispatches
                 # buy one crew before the first timed row. Old files without the
                 # separate opening receipt can use only those two exact prices.
-                price={"repeater":70,"mortar":130,"nest":96}.get(run.get("opener","repeater"),run.get("opening_price"))
+                price={"repeater":70,"mortar":130,"nest":96,"sight":115,"pitch":95}.get(run.get("opener","repeater"),run.get("opening_price"))
                 opening=run["spent"]-sum(p["spent"] for p in ps)
                 if "starter_paid" in run:
                     check(run["starter_paid"]==price==opening,"first post price")
@@ -296,7 +296,7 @@ def generate(path,destination):
           " ".join(checks),
           "## Findings","\n".join("- "+x for x in flags) if flags else f"All {len(sites)} GOOD builds met the timing and pressure thresholds. {len(sites)*3} mixed orders won. The {len(sites)*2} Ratchet-only and Stovepipe-only controls lost.",
           table(["Stop","Mixed wins","60–80% reach","Quiet","Easy streak","Reach by third","GOOD scrap left","Gate"],pressure),
-          "GOOD must clear at least 25 waves in 26–30 minutes of traffic, retain 12–17 reserve, keep at least 60% of waves in the 60–80% reach band, have less than 30% quiet time, and avoid more than two consecutive waves below 60% reach. Average reach must be greatest in the last third. GOOD, A and B must win with three different sets of fielded crews, at least two opening choices and at least two wins without Long sight. Chain ferry and Tap street must peak in its last three waves. A wave can take at most six reserve. All three winning orders must find a target by 4.5 seconds, have a legal target for at least half the opening wave and close with less than 150 scrap. Each alternative must have at least half its waves in the 60–80% band.",
+          "GOOD must clear at least 25 waves in 26–30 minutes of traffic, retain 12–17 reserve, keep at least 60% of waves in the 60–80% reach band, have less than 30% quiet time, and avoid more than two consecutive waves below 60% reach. Average reach must be greatest in the last third. GOOD, A and B must win with three different sets of fielded crews, at least two opening choices and at least two wins without Long sight. Chain ferry and Tap street must each peak in the final three waves. A wave can take at most six reserve. All three winning orders must find a target by 4.5 seconds, have a legal target for at least half the opening wave and close with less than 150 scrap. Each alternative must have at least half its waves in the 60–80% band.",
           "## Outcomes",table(["Stop","Store",*PLANS.values()],orders),
           "GOOD, A and B reinvest between waves and during traffic. They collect valuable or contested wrecks. WEAK builds at most four posts, buys only between waves and leaves surviving wrecks to wave-end collection. The Stovepipe control sells its opening Ratchet before wave one. The single-crew tests buy along GOOD’s route first and then try remaining sites. The [single-crew sweep](Solo.md) tests both branches separately. Neither test searches for optimal sites.",
           "## Time at normal and double speed",table(["Stop","Waves","Traffic 1×","Traffic 2×","Sitting 1×","Sitting 2×"],times),

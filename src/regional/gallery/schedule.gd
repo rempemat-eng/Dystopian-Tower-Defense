@@ -29,7 +29,7 @@ const BOOK:=[
 	["Up the chute",3.01,.89,3.14,"qrbbnrn vnbnrbb rbhorsr rbbknbk rrbbhrn","Look for the skis in the first rush. Cover the last flight too."],
 	["Hollow wind",2.74,.95,3.19,"brbrbrb bbrrbb rbrbhbs rbrnnb brrbkbr","Spend the break between flights on the final approach."],
 	["All eight valves",3.18,.88,3.1,"qbbbrrh hbrbscr zbhrnnv onrbhbr rknbrrb","Thin the upper queue before the escort flies over it."],
-	["Cornice",3.45,.86,3.08,"hrbbhrr rbbwnrb hqbnrhk rhrbbrs zrrbhbo","Three fences stop mortar shells. Keep direct fire on Cornice."]]
+	["Cornice",3.45,.86,3.08,"hrbbhrr rbbwnrb hqbnrhk rhrbbrs zrkbhbo","Three fences stop mortar shells. Keep direct fire on Cornice."]]
 
 static func manifest()->Array:
 	var shifts:=[]

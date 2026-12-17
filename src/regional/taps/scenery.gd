@@ -26,7 +26,7 @@ func light(sun,camera):
 	camera.environment.ambient_light_color=Color(row[1])
 	camera.environment.ambient_light_energy=row[5]
 	sun.position=row[3]
-	sun.light_color=Color(row[2])
+	sun.light_color=Color("ffbe81")
 	sun.light_energy=row[4]
 
 func stock_pin()->Vector3:return A.GAUGE+Y*A.H
@@ -134,6 +134,9 @@ func build_site(m):
 	_street_edge(b,m.lower)
 	var amber:=B.new()
 	Yard.court(b,amber)
+	Yard.skyline(b,amber)
+	Yard.backlot(b,amber)
+	Yard.dividing_bay(b,amber)
 	A.gallery(b)
 	A.tank(b)
 	gauge=A.gauge()
@@ -162,7 +165,7 @@ func build_site(m):
 			"cistern":Q.cistern(b,p)
 	var bath:=Vector3(-18.84,0.,5.09)
 	Yard.nameplate(b,bath+Vector3(.073,1.938,1.319),"BATH",1.313)
-	Yard.nameplate(b,Vector3(5.43,2.091,-8.018),"WASH",1.069)
+	Yard.nameplate(b,Vector3(5.43,1.956,-8.018),"WASH",1.069)
 	for mark in [[bath+Vector3(-2.2,0.,1.162),X], [Vector3(-13.89,0.,-7.23),X], [Vector3(22.548,0.,6.977),-X], [Vector3(14.445,0.,2.253),X], [Vector3(-23.186,0.,-4.41),-X], [Vector3(8.77,0.,-7.837),-X], [Vector3(18.93,0.,10.883),-X]]:
 		Yard.pole(b,amber,mark[0],2.38,mark[1])
 	windows=amber.finish("TapLanterns",true)
