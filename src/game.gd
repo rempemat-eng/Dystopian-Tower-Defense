@@ -866,6 +866,7 @@ func _boss(e: Dictionary) -> void:
 	if e.has("drought_line") and not e.warning:
 		if e.distance < e.drought_line: return
 		e.rest = 0.0
+		if e.has("toll_line"):e.presented=true
 		e.warning = e.get("ram_seconds",WARNING_SECONDS)
 		_signal("warning", e)
 		return

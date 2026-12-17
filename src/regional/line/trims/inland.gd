@@ -19,7 +19,8 @@ const CANAL:=[
 const MILL:=[
 	{1:"dBr dBrr bRdr",2:"ddr HVbr BddrB dhs",4:"Dhvbr hvrRs HVdr NLbrd",
 	 9:"hvdDR HVdDb rlsb HVSrr HOZLb Bdhv",10:"hdvsR HVdlr ldFRb HDVSr BHVdr hdv"},
-	{1:"dBr dBrr bRdr",4:"Dhvbr hdvRs HVdrD NLbrd",6:"DLrRD HVnvs dDddr HVRbd s"},
+	{1:"dBr dBrr bRdr",4:"Dhvbr hdvRs HVdrD NLbrd",6:"DLrRD HVnvs dDddr HVRbd s n",
+	 9:"hvdDR HVdDb rDlsb HVSrr HOZLb BDhv Nn"},
 	{1:"dBr dBrr bRdr",6:"DLrRD HHVnvs dDddr HVRbd SDD"}]
 
 static func apply(g):
@@ -28,7 +29,12 @@ static func apply(g):
 		for n in CANAL[g.mode]:g.waves[n-1].formation=CANAL[g.mode][n]
 		# An escort following the head of the lock train brings
 		# some of the pressure forward from the final crossing.
-		if g.mode>0:g.waves[3].formation="hhoz rpt ttn"
+		if g.mode>0:
+			g.waves[3].formation="hhoz rpt ttn"
+			g.waves[9].scale*=1.2
+		if g.mode==1:
+			g.waves[4].formation="tpn tt rht ht"
+			g.waves[4].scale=2.04
 		g.waves[0].gap+=1.
 		g.waves[1].gap+=.6 if g.mode!=2 else 0.
 		for i in range(4,10):g.waves[i].gap+=[.65,.21,0.][g.mode]
@@ -42,7 +48,12 @@ static func apply(g):
 		if g.mode==1:
 			# One covered dray tests the blind before a full skin cart.
 			g.waves[0].scale=.57
-			g.waves[3].scale=1.13
+			g.waves[3].scale=1.04
+			# Send the loaded Bowser ahead of the last unfolding cart.
+			g.waves[5].scale*=1.12
+			# A second skin cart tests the other blind once the
+			# first cart has opened up. No extra aircraft.
+			g.waves[8].scale*=1.24
 		if g.mode==0:
 			for i in range(5,10):
 				g.waves[i].scale=[1.04,1.23,1.61,1.69,1.88][i-5]

@@ -20,10 +20,12 @@ static func apply(g):
 			# The armoured approach used to assume a free flood.
 			# Give the Ratchets a clear shot before the ram accelerates.
 			g.map.equipment.drought_line=g.convoy.X.toll_line
-			g.convoy.X.hp=roundi(g.convoy.X.hp*.85)
+			# Put a real gap either side of the ram. A committed
+			# mortar can track it before the next group takes its aim.
+			g.waves[9].formation=g.waves[9].formation.replace("rbsrXrrh","rbs X rrh")
 			# One last Picker runs behind the return escorts.
 			for i in range(3,8):
-				g.waves[i].scale=[3.0,4.8,11.1,12.65,13.95][i-3]
+				g.waves[i].scale=[3.0,4.8,10.3,11.4,13.95][i-3]
 				g.waves[i].gap-=.88
 			g.waves[7].formation+=" brs"
 	else:
