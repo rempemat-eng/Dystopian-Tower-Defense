@@ -1,0 +1,82 @@
+name: Final single-crew survey
+on:
+  push:
+    branches: [campaign-qa]
+  workflow_dispatch:
+    inputs:
+      part:
+        description: Campaign controls to measure
+        type: choice
+        options: [first, last]
+        default: first
+permissions:
+  contents: read
+jobs:
+  play:
+    if: github.ref == 'refs/heads/campaign-qa' && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[crew-checks]') || contains(github.event.head_commit.message, '[crew-end]'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        site: ${{ fromJSON((inputs.part == 'last' || contains(github.event.head_commit.message, '[crew-end]')) && '["beds","gallery","zero","taps"]' || '["deadwater","limekiln","salt","coast","canal","mill","dock","thaw","siphon","draw","registry","ferry"]') }}
+        fork: [Q, E]
+    env:
+      FORK: ${{ matrix.fork }}
+      STOP: ${{ matrix.site }}
+    steps:
+    - name: Import the exact game and font set
+      run: |
+        set -euo pipefail
+        git init -q
+        git sparse-checkout init --cone
+        git sparse-checkout set src art test tools
+        git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+        git fetch --filter=blob:none --quiet --no-tags --depth 1 origin "$GITHUB_SHA"
+        git checkout --quiet --detach FETCH_HEAD
+        zip=Godot_v4.7.2-stable_linux.x86_64.zip
+        curl -fsSL --retry 3 -o "$zip" "https://github.com/godotengine/godot/releases/download/4.7.2-stable/$zip"
+        echo "cadd3204e728a35d3f13adb7fd0d7902636b79f6b95c40c265eb73b6c35329e4  $zip" | sha256sum -c
+        unzip -q "$zip"
+        mv "${zip%.zip}" godot
+        ./godot --headless --import > import.log 2>&1
+    - name: Play each solo campaign through a real loss or victory
+      run: |
+        set -euo pipefail
+        case "$STOP" in
+          siphon|draw|registry|ferry|beds|gallery|zero|taps)
+            bash test/season/solo/run.sh "$STOP" "$FORK" all
+            exit 0 ;;
+        esac
+        for group in 0 1 2 3; do echo "$FORK $group/4"; done > orders
+        if [[ "$FORK" == Q ]]; then echo "mix repeater" >> orders; fi
+        xargs -P4 -n2 bash -c '
+          set -eu
+          log="solo-$1-${2//\//-}.log"
+          ./godot --headless -s test/frontier/line/spam.gd -- "$STOP" "$1" "$2" > "$log" 2>&1 || { tail -c 1200 "$log"; exit 1; }
+          if grep -E "ERROR|SCRIPT ERROR" "$log"; then exit 1; fi
+        ' _ < orders
+        grep -h '^SPAM ' solo-*.log > played
+        python3 - <<'PY'
+        import base64,gzip,json,os,pathlib
+        jobs=json.JSONDecoder().raw_decode(pathlib.Path('src/regional/line/book.gd').read_text().split('const ISSUE:=')[1])[0]
+        expected=set()
+        for line in pathlib.Path("orders").read_text().splitlines():
+            fork,selector=line.split()
+            if "/" in selector:
+                part,total=map(int,selector.split("/"))
+                expected.update((k,fork) for n,k in enumerate(jobs) if n%total==part)
+            else:expected.add((selector,fork))
+        data=pathlib.Path("played").read_bytes()
+        for s in data.splitlines():
+            r=json.loads(s[5:])
+            expected.remove((r["job"],r["policy"]))
+            assert r["phase"] in ("won","lost") and r["site"]==os.environ["STOP"]
+            assert r["opening"]+r["sales"]+r["income"]-r["spent"]==r["scrap"]>=0
+            assert r["installed"] and all(p["job"]==r["job"] for p in r["installed"])
+            print(r["id"],r["phase"],r["wave"],r["water"])
+        assert not expected
+        receipt=base64.b64encode(gzip.compress(data,mtime=0)).decode()
+        for i in range(0,len(receipt),3400):
+            print(f'::notice::DATA {i:05d} {receipt[i:i+3400]}')
+        PY
