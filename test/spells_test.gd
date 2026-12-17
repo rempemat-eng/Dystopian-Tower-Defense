@@ -115,6 +115,11 @@ func _initialize():
 	g.water=1
 	check(g.cast_spell("spill",p) and g.water==1 and g.ledger.spent==60 and g.scrap==440,"One reserve and paid cast")
 	check(not g.cast_spell("spill",p),"No key-repeat double debit")
+	var debris:={"x":p.x,"z":p.y,"height":0.,"value":34}
+	check(preload("res://src/road_crews.gd").wet(g,debris),"Pitch pot leaves a flooded wreck intact without requiring a vehicle type")
+	debris.x+=8.
+	check(not g._wet(debris),"A loose wreck outside the pool can still scorch")
+	check(not g._wet({"x":p.x,"z":p.y,"type":"kite"}),"Aircraft above a wet wreck remain dry")
 	g.step(27.99)
 	check(not g.spill_ready(),"Cooldown runs on the combat clock")
 	g.step(.02)

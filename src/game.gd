@@ -510,7 +510,11 @@ func spill_level(e:Dictionary)->bool:
 	return absf(h-spill.get("height",0.))<=.35
 
 func _wet(e: Dictionary) -> bool:
-	return not spill.is_empty() and not airborne(e) and not e.get("burrowed",false) and spill_level(e) and _in_range(e,spill,spill.get("radius",SPILL_RADIUS))
+	# Pitch pot also asks about loose wrecks. Those are road objects
+	# with a position and deck height, but no vehicle classification.
+	if spill.is_empty() or e.get("burrowed",false):return false
+	if e.has("type") and airborne(e):return false
+	return spill_level(e) and _in_range(e,spill,spill.get("radius",SPILL_RADIUS))
 
 
 func _wash(e: Dictionary) -> void:
