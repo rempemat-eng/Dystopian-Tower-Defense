@@ -20,6 +20,7 @@ var endings:=0
 var reloads:=0
 var rows:=[]
 var replay:={}
+var final_game
 var focus:=""
 var smoke:=false
 
@@ -52,7 +53,10 @@ func play(i:int,again:bool)->Dictionary:
 		check(not book.available(i+1),"Next stop unlocked before clear")
 	var kit:Array=book.defaults(i)
 	check(kit.size()==book.capacity(i),"Bad loadout length")
-	check(not book.assign(i,["block","bell"]),"Retired crews could be hired")
+	for retired in ["block","bell"]:
+		var illegal=kit.duplicate()
+		illegal[0]=retired
+		check(not book.assign(i,illegal),"Retired crew could be hired "+retired)
 	check(book.assign(i,kit),"Loadout refused")
 	reload_book()
 	book=station.records
@@ -156,10 +160,18 @@ func play(i:int,again:bool)->Dictionary:
 		"spent":l.spent,"scrap":g.scrap,"stamps":book.earned()-before,"bank":book.balance(),"kit":kit,"built":played,"cards":learned}
 	print("JOURNEY ",JSON.stringify(entry))
 	print("COMPUTE ",key," ",elapsed)
-	if final:
-		check(g.keep_going() and g.line_contract==2 and g.infinite_held()==0 and g.towers.size()>0,"Continue Infinite")
-		check(not station.records.stamp(i,g),"Infinite opening paid twice")
+	if final:final_game=g
 	return entry
+
+func keep_going():
+	var g=final_game
+	var posts:Array=g.towers.duplicate()
+	var paid:Dictionary=station.records._snapshot()
+	check(live and not station.ending and g.phase=="won","Receipt still locked")
+	check(g.keep_going() and g.line_contract==2 and g.infinite_held()==0 and g.phase=="build","Continue Infinite")
+	check(not posts.is_empty() and g.towers==posts,"Continue lost posts")
+	check(not station.records.stamp(station.current,g) and station.records._snapshot()==paid,"Infinite opening paid twice")
+	final_game=null
 
 func finish_film():
 	var film=station.ending
@@ -198,12 +210,14 @@ func run():
 		if not row:break
 		rows.append(row)
 		if station.ending:await finish_film()
+		if final_game:keep_going()
 		if faults:break
 	if not smoke:
 		check(rows.size()==16 and endings==1,"Campaign unfinished")
 		if rows.size()==16:
 			replay=play(15,true)
-			check(replay and replay.reserve==rows[-1].reserve and replay.ticks==rows[-1].ticks,"Replay drift")
+			if final_game:keep_going()
+			check(not replay.is_empty() and replay.reserve==rows[-1].reserve and replay.ticks==rows[-1].ticks,"Replay drift")
 			check(station.records.results.size()==16,"Missing signed receipts")
 			check(station.records.unlocked_jobs().size()==Book.ISSUE.size(),"Missing crew")
 			var prior:int=station.records.balance()

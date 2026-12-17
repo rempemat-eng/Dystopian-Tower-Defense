@@ -30,7 +30,10 @@ jobs:
       run: |
         set -eu -o pipefail
         export XDG_DATA_HOME="$(mktemp -d)"
-        timeout 1560 ./godot --headless -s test/finish/journey.gd 2>&1 | tee journey.log
+        status=0
+        timeout 1560 ./godot --headless -s test/finish/journey.gd 2>&1 | tee journey.log || status=$?
+        grep -E '^JOURNEY |^PROVED |SCRIPT ERROR|^ERROR:' journey.log | head -40 | sed 's/^/::notice::/' || true
+        test "$status" -eq 0
         if grep -E 'SCRIPT ERROR|^ERROR:' journey.log; then exit 1; fi
         grep -q '^PROVED .*"cleared":16,.*"errors":0,' journey.log
         test "$(grep -c '^JOURNEY ' journey.log)" -eq 17
