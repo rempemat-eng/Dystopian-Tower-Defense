@@ -405,9 +405,15 @@ func reach(kick:float,pull:float):
 		var elbow:Vector3=parts[1]
 		var grip:Vector3=parts[4]
 		var s:float=parts[7]
-		if prone:
-			grip.x-=kick*.024
-			if s>0.:grip+=Vector3(-.028,.008,.011)*pull
+		if prone and joint:
+			# The whole bed travels under recoil. Keep the support thumb
+			# on the fore-end and roll the trigger fingers over the bolt.
+			var unit:float=joint.get_meta("assembly").size
+			var slide:float=preload("res://src/depots.gd").SIGHT_SLIDE
+			var touch:=Vector3((slide+.201)*unit,.009*unit+.012,.0515*unit+.0288)
+			if s>0.:
+				touch=Vector3((slide-.046)*unit-.013-.008*pull,-.045*unit+.003+.006*pull,.157*unit+.0193)
+			grip=worker.transform.affine_inverse()*touch
 		elif task in ["rack","mortar"]:
 			grip+=Vector3(.076,.052,.012)*pull
 		elif task=="nest":

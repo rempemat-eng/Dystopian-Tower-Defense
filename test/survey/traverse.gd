@@ -33,6 +33,31 @@ func line_check(depot:RefCounted,stage:int,branch:int):
 	for full in [false,true]:
 		Depot.detail(head,full)
 		Depot.detail(body.get_node("Plinth"),full)
+		if full:
+			# The nearest thumb and trigger finger should just brush
+			# the receiver and bolt throughout the pull, not hover.
+			var weapon:=TriangleMesh.new()
+			# Scale both triangles and ray above the determinant
+			# epsilon for this small, rounded bolt.
+			var magnify:=Transform3D.IDENTITY.scaled(Vector3.ONE*100.)
+			check(weapon.create_from_faces(magnify*head.mesh.get_faces()),"Rifle "+label)
+			for pull:float in [0.,.5,1.]:
+				hands.pose(.0,pull,.0)
+				for arm in hands.wrists:
+					var glove:=arm[3] as MeshInstance3D
+					var surface:=head.global_transform.affine_inverse()*glove.global_transform
+					var trigger:bool=arm[7]>0.
+					var bolt:=Vector3(Depot.SIGHT_SLIDE-.046,-.045,.131)*float(head.get_meta("assembly").size)
+					var tip:=Vector3.ZERO
+					var closest:float=INF
+					for vertex:Vector3 in surface*glove.mesh.get_faces():
+						var cost:=vertex.distance_squared_to(bolt) if trigger else vertex.z
+						if cost<closest:
+							closest=cost
+							tip=vertex
+					var direction:=tip.direction_to(bolt) if trigger else Vector3.FORWARD
+					check(not weapon.intersect_segment(magnify*tip,magnify*(tip+direction*.004)).is_empty(),"Glove off rifle "+label+" "+str(arm[7])+" "+str(pull))
+			hands.pose(0.,0.,0.)
 		# The muzzle face is the foremost surface at the bore axis.
 		var front:=head.position.x+head.get_aabb().end.x
 		check(absf(front-start.x)<.004,"Wrong origin "+label)
