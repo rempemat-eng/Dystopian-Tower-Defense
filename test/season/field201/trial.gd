@@ -41,7 +41,7 @@ func _initialize():
 				return
 		quit()
 		return
-	if id<0 or id>=24+CROSS.size() or mode not in ["omit","full"] or not trial(args[0],args[1],id,mode):
+	if id<0 or id>=56 or mode not in ["omit","full"] or not trial(args[0],args[1],id,mode):
 		push_error("Bad trial "+str(args))
 		quit(1)
 		return
@@ -49,9 +49,10 @@ func _initialize():
 
 func trial(site:String,seed_order:String,index:int,mode:String)->bool:
 	var width:=Book.IDS.find(site)
-	var support:=index>=16 and index<24
-	var replacement:Array=CROSS[index-24] if index>=24 else VARIANTS[index] if not support else [R,N]
-	var focus:=F if F in replacement or support and index>=20 else B if B in replacement or support else ""
+	var sweep:=index>=40
+	var support:=index>=16 and index<24 or sweep
+	var replacement:Array=CROSS[index-24] if index>=24 and not sweep else VARIANTS[index] if not support else [R,N]
+	var focus:=F if F in replacement or support and index>=20 and not sweep else B if B in replacement or support else ""
 	if focus and Book.ISSUE[focus]>=width:return true
 	var g=Gate._file(site,"register").make(1)
 	var order:=Gate.new()
@@ -90,7 +91,7 @@ func trial(site:String,seed_order:String,index:int,mode:String)->bool:
 		if pair[1] is String:
 			var old:String=pair[1]
 			var job:String=replacement[0] if old==R else replacement[1] if old==N else old
-			if index>=24 and job=="flak" and old!=job and job in kit:
+			if index>=24 and not sweep and job=="flak" and old!=job and job in kit:
 				job="mortar"
 			if support and old==support_role:
 				job=focus if pair[0]==focal_slot else plan[0][1]
@@ -155,6 +156,24 @@ func trial(site:String,seed_order:String,index:int,mode:String)->bool:
 				new_slot[other]=slot
 				break
 			if not new_slot.has(slot):return true
+	if sweep:
+		# Fit the same crane on an alternative paid plot. The displaced
+		# crew takes the original plot. Both are checked before wave 1.
+		var swap_rank:=(index-40)>>2
+		var swapped:=false
+		for other in used:
+			if other==focal_slot or roles[other] in ["blade","comb","ferry_hand","ball","standpipe"]:continue
+			if not g.legal_site(g.map.sites[new_slot[other]],B):continue
+			if not g.legal_site(g.map.sites[new_slot[focal_slot]],roles[other]):continue
+			if swap_rank>0:
+				swap_rank-=1
+				continue
+			var hold:int=new_slot[other]
+			new_slot[other]=new_slot[focal_slot]
+			new_slot[focal_slot]=hold
+			swapped=true
+			break
+		if not swapped:return true
 	for pair in plan:
 		if mode=="omit" and roles[pair[0]]==focus:continue
 		order.plan.append([new_slot[pair[0]],pair[1]])
