@@ -29,9 +29,11 @@ const STOCK:={
 	"ferry":[[32,1.94,4.95],[37,1.94,4.95],[43,1.94,4.95],[50,1.69,4.95],[62,1.69,4.95]],
 	"bore":[[67,.61,5.85],[99,.53,6.65],[132,.56,7.15],[78,.64,5.85],[92,.72,6.05]]}
 const SPECIAL:={"ball":"PUSH","ferry":"TRANSIT","bore":"LINES"}
+# The middle refit eases damage, rate and reach only. The crane ram
+# and ferry cross time retain their fork setting until the last purchase.
 const DETAIL:={
-	"ball":["1.75 m","1.75 m","1.75 m","1.04 m","1.04 m","1.04 m","1.75 m","1.86 m","1.96 m"],
-	"ferry":["1.37 s","1.37 s","1.37 s","0.87 s","0.80 s","0.72 s","1.72 s","1.66 s","1.60 s"],
+	"ball":["1.75 m","1.75 m","1.75 m","1.04 m","1.04 m","1.04 m","1.75 m","1.75 m","1.96 m"],
+	"ferry":["1.37 s","1.37 s","1.37 s","0.87 s","0.87 s","0.72 s","1.72 s","1.72 s","1.60 s"],
 	"bore":["1 × 3","1 × 3","1 × 3","1 × 4","1 × 4","1 × 5","2 × 2","2 × 2","2 × 3"]}
 const NOTE:={
 	"ball":"Push shows an unobstructed light cab. A heavy moves about half as far.",
@@ -97,6 +99,15 @@ class Docket extends Node2D:
 func render(bench)->bool:
 	var id:String=bench.id
 	if not COST.has(id):return false
+	# A repeated kit label cannot be excused by a different stage code or tip.
+	var names:={}
+	for term:String in TERMS[id]:
+		var fitting:=term.get_slice("/",0).strip_edges().to_lower()
+		if fitting=="" or names.has(fitting):
+			push_error("Missing or duplicate "+id+" fitting: "+fitting)
+			return false
+		names[fitting]=true
+	if names.size()!=9:return false
 	var ledger:=FileAccess.open(bench.output.path_join(id+"-prices.csv"),FileAccess.WRITE)
 	if not ledger:return false
 	ledger.store_csv_line(["concept","stage","fitting","hit","rate","range",SPECIAL[id].to_lower(),"price","total","next","sell"])

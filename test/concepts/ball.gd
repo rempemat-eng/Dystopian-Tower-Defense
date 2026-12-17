@@ -58,7 +58,7 @@ func _init(branch:int=-1,stage:int=0):
 	pivot=_node(self,Vector3.ZERO)
 	_base()
 	_boom()
-	_weight()
+	_weight(stage)
 	if stage>1:_tackle(stage)
 	Finish.dress(self,PEER,"",true)
 	for i in 16:
@@ -270,7 +270,7 @@ func _boom():
 			k.pipe(X*.024*cos(a)+Y*.042*sin(a),X*.024*cos(c)+Y*.042*sin(c),.011,SHADE if j>6 else GALV,6)
 		links.append(_metal(boom,k,"Link"))
 
-func _weight():
+func _weight(stage:int):
 	chain=_node(boom,Vector3.ZERO)
 	var b:=B.new()
 	var r:=radius
@@ -296,7 +296,22 @@ func _weight():
 				b.pipe(axis*(r+.027),axis*(r+.092),.045,LIGHT,6,.021)
 	b.pipe(Y*(r-.016),Y*(r+.031),.118,GALV,16,.077)
 	b.pipe(Y*(r+.026),Y*(r+.073),.068,OCHRE,12,.037)
-	_metal(chain,b,"Cast")
+	# On Split seam, two shrink-fitted wedge rims score parallel lines.
+	# Keep the tooth tips on the same contact radius as Tooth drum.
+	if stage==6 and refit==0:
+		for side:float in SIDE:
+			var shoulder:=Y*side*.078
+			var heel:=sqrt(r*r-.078*.078)-.012
+			b.pipe(shoulder-.037*Y,shoulder+.037*Y,.354,STEEL,28)
+			for s:float in SIDE:
+				b.pipe(shoulder+Y*.052*s,shoulder+Y*.032*s,heel,GALV,28,.354)
+				b.pipe(shoulder+Y*.031*s,shoulder+Y*.008*s,.354,RUST,32,.385)
+			b.pipe(shoulder-Y*.009,shoulder+Y*.009,.388,LIGHT,32)
+			for k in 10:
+				var radial:=X.rotated(Y,(k+.5)*TAU/10.)
+				var at:=shoulder+radial*.332+Y*.035*side
+				b.pipe(at,at+Y*.021*side,.018,STEEL,6)
+	_metal(chain,b,"Cast"+str(stage) if refit==0 else "Cast")
 
 # Compatible with the cut runner. Contact at frame 34, a short backward
 # displacement on impact, then the tanker gathers speed again.

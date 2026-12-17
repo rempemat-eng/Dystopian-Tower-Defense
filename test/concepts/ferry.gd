@@ -132,18 +132,43 @@ func _landing(stage:int):
 		for s:float in SIDE:
 			var foot:=Vector3(-1.29,.17,ENDS*s)
 			if refit==0:
-				var mast:=foot+Y*1.306
-				b.beam(mast-X*.223,mast+X*.241,.331,.039,SEA)
-				for d:float in SIDE:
-					b.beam(mast+X*.221*d,mast-Y*.221,.036,.036,GALV)
-					b.beam(mast+X*.221*d-Z*.16,mast+X*.221*d+Z*.16,.03,.044,ORANGE)
+				# Twin end brakes absorb the carriage at full speed, letting
+				# the gun fire as soon as it reaches the landing.
+				var hub:=foot+Y*1.435+Z*.145*s
+				b.beam(foot+Y*1.21,hub,.078,.075,SEA)
+				b.beam(foot+Y*1.24+X*.207,hub,.066,.049,GALV)
+				b.pipe(hub-Z*.122*s,hub+Z*.081*s,.144,IRON,18)
+				for j in 5:
+					var lip:=hub+Z*(j*.04-.093)*s
+					b.pipe(lip,lip+Z*.016*s,.16,SEA,20)
+				var face:=hub+Z*.077*s
+				b.pipe(face,face+.019*Z*s,.173,ORANGE,20)
+				b.pipe(face+Z*.019*s,face+.027*Z*s,.131,TAR,20)
+				for j in 5:
+					var end:=face+Y.rotated(Z,j*TAU/5.)*.131+Z*.028*s
+					b.beam(face+Z*.028*s,end,.025,.023,GALV)
+				b.pipe(face,face+Z*.063*s,.055,BRASS,10)
 			else:
-				var lid:=foot+Y*.246+Z*.148*s
-				b.block(lid,Vector3(.34,.36,.184),.019,SEA)
-				b.block(lid+Y*.179,Vector3(.376,.04,.21),.008,GALV)
+				# Keep the rungs open. A cantilevered shell tray sits to the
+				# outside of each ladder, clear of the moving carriage.
+				var tray:=foot+Y*.302-X*.458+Z*.045*s
 				for d:float in SIDE:
-					b.beam(lid+X*.121*d,foot+X*.207*d,.069,.061,IRON)
-					b.beam(lid+X*.121*d-Y*.18+Z*.09*s,lid+X*.121*d+Y*.165+Z*.09*s,.032,.027,ORANGE)
+					var bolt:=foot+Z*.075*d*s-X*.267
+					var edge:=tray+Z*.075*d*s-X*.139
+					b.beam(bolt,edge,.038,.036,IRON)
+					b.beam(edge,bolt+.304*Y,.044,.038,GALV)
+				b.block(tray,Vector3(.359,.052,.255),.013,IRON)
+				b.block(tray+.116*Y,Vector3(.325,.195,.213),.013,SEA)
+				for i in 3:
+					var shell:=tray+X*(i-1)*.096+.196*Y
+					b.pipe(shell,shell+.148*Y,.041,BRASS,11)
+					b.pipe(shell+.144*Y,shell+.205*Y,.041,IRON,11,.019)
+					b.pipe(shell+.088*Y,shell+.123*Y,.042,ORANGE,11)
+				for side:float in SIDE:
+					var rail:=tray+Z*.105*side
+					for dx:float in SIDE:
+						b.pipe(rail+X*.145*dx,rail+X*.145*dx+Y*.271,.013,IRON)
+					b.pipe(rail-X*.145+Y*.26,rail+X*.145+Y*.26,.019,GALV)
 	_metal(self,b,"Tender"+str(stage))
 
 func _roller(host:Node3D,at:Vector3,r:float,w:float,id:String)->Node3D:
