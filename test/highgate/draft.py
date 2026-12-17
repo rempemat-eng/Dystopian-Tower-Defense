@@ -40,7 +40,7 @@ def upload(repo, identity, path):
     endpoint = f"/repos/{repo}/releases/{identity}/assets?name={path.name}"
     headers = {
         "Authorization": "Bearer " + os.environ["GH_TOKEN"],
-        "Content-Type": "application/zip",
+        "Content-Type": "video/mp4" if path.suffix == ".mp4" else "application/zip",
         "Content-Length": str(path.stat().st_size),
         "Accept": "application/vnd.github+json",
         "User-Agent": "Dustline-High-Gate",
