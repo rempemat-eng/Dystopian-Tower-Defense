@@ -48,6 +48,13 @@ jobs:
           else tail -1 suite.log; fi
         done
         if [ "$PART" == 4 ];then bash test/survey/check.sh;fi
+        if [ "$PART" == 7 ];then
+          if ! bash test/survey/check.sh --all-stages >motion.log 2>&1;then
+            tail -14 motion.log | cut -c1-215 | sed 's/^/::error::/'
+            exit 1
+          fi
+          grep -E '^Regional Line motion|[0-9]+ pairs' motion.log | tail -3 | sed 's/^/::notice::/' || true
+        fi
         exit $fail
   simulate:
     if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[playtest]')

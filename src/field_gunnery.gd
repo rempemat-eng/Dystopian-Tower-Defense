@@ -28,7 +28,7 @@ static func add(post:Node3D,job:String,stage:int,branch:int):
 		"repeater":_ratchet(b,stage,q,e)
 		"nest":_nest(post,b,stage,q,e)
 		"pitch":_pitch(b,stage,q,e)
-		"sight":_sight(b,stage,q,e)
+		"sight":_sight(post,b,stage,q,e)
 		"mortar":_pit(b,stage,q,e)
 		"flak":_flak(b,stage,q,e)
 		"rack":_bottles(b,stage,q,e)
@@ -275,25 +275,20 @@ static func _pitch(b,n:int,q:bool,e:bool):
 			b.pipe(ends+Y*.419+X*.418,ends+X*.31+Z*.09,.038,GUN)
 			b.beam(ends+X*.31+Z*.09,at-Z*.21,.055,.055,GUN)
 
-static func _sight(b,n:int,q:bool,e:bool):
+static func _sight(post:Node3D,b,n:int,q:bool,e:bool):
 	# The spotting glass is low enough to keep the rifle's sweep open.
-	var foot:=Vector3(.866,.138,0)
+	var foot:=Vector3(.894 if n==6 and e else .866,.11,0)
 	_tie(b,foot)
-	var tip:=foot+Y*.202
+	var tip:=foot+Y*.072
 	for sign_:float in BOTH:
 		var leg:=foot+Z*.294*sign_
 		_tie(b,leg,.093)
 		b.beam(leg,tip,.041,.038,GUN)
 	b.pipe(foot,tip,.034,BRASS)
-	if e and n==6:
-		# Move the pair of field glasses to an outboard slide. The
-		# full length of the marksman's mat must swing over the deck.
-		b.beam(tip,tip+X*.21,.067,.042,HAMMER)
-		tip+=X*.21
 	for d:float in BOTH:
 		var lens:=tip+Z*.102*d
-		b.pipe(lens-X*.196,lens+X*.11,.056,GREEN,14,.103)
-		b.pipe(lens+X*.036,lens+X*.131,.109,HAMMER,14)
+		b.pipe(lens-X*.196,lens+X*.11,.044,GREEN,14,.085)
+		b.pipe(lens+X*.036,lens+X*.131,.09,HAMMER,14)
 		b.pipe(lens+X*.13,lens+X*.14,.082,MOUTH,14)
 		b.pipe(lens+X*.139,lens+X*.142,.048,GREEN,14)
 		b.pipe(lens-X*.222,lens-X*.131,.037,BRASS)
@@ -301,7 +296,7 @@ static func _sight(b,n:int,q:bool,e:bool):
 	if n>=3:
 		for s:float in BOTH:
 			var rim:=Z*.878*s
-			var height:=.286 if n==6 and e else .387
+			var height:=.234 if n==6 and e else .252
 			for d:float in BOTH:_tie(b,rim+X*.37*d+Y*(height-.013),.101)
 			for i in 8:
 				if s>0 and (i<3 or i>5):continue
@@ -309,25 +304,39 @@ static func _sight(b,n:int,q:bool,e:bool):
 				var toe:=pt-X*(i-3.5)*.026-Z*(.018+.013*absf(i-3.5))*s-Y*(height-.112+.02*cos(i*8.))
 				b.beam(pt,toe,.131,.038,([HIDE,Color("827459"),GREEN,DUST][(3*i+1)%4]))
 				b.beam(pt-Y*.036,toe-X*.01,.021,.042,HIDE)
-			b.pipe(rim+Y*(height-.011)-X*.594,rim+Y*(height-.011)+X*.592,.035,HAMMER)
+			b.pipe(rim+Y*(height-.011)-X*.546,rim+Y*(height-.011)+X*.542,.035,HAMMER)
+	if not q and not e:return
+	# Both tall fittings belong on the traversing litter. A fixed vane
+	# or guard on the west edge would stand in the rifle's firing arc.
+	var mobile:=B.new()
+	var rise:=1. if n==6 else .83
 	if q:
-		var heel:=Vector3(-.91,1.383,.013)
-		_tie(b,heel-Y*.822)
-		b.pipe(heel-Y*.95,heel,.029,HAMMER)
-		b.pipe(heel-Y*.026,heel+Y*.039,.046,BRASS)
-		# A faded measuring sock with open hoops, tailored down at its tail.
+		# Clamp a short wind sock to the rear post of the moving hide.
+		var heel:=Vector3(-.467,.585*rise-.142,.398)
+		var leg:=heel-X*.069
+		var top:=leg+Y*.312
+		for h in [.046,.109]:
+			mobile.beam(heel-X*.0126-Y*h,leg-Y*h,.017,.018,HAMMER)
+		mobile.pipe(leg-Y*.121,leg,.026,GUN,10)
+		mobile.pipe(leg,top,.017,HAMMER,10)
+		mobile.pipe(top-Y*.022,top+Y*.029,.026,BRASS,10)
 		for i in 6:
-			var p:=heel-Y*.142+Z*(i*.13-.17)
-			var a:=p-Y*.076*pow(maxf(i-2,0)*.37,2.)
-			var c:=p+Z*.13-Y*.076*pow(maxf(i-1,0)*.37,2.)
-			b.pipe(a,c,.113-i*.01,DUST if i!=1 else TRIM,12,.103-i*.01)
-	elif e:
+			var a:=top+Vector3(-.047*i,-.068-.003*i*i,.051*i)
+			var c:=top+Vector3(-.047*(i+1),-.068-.003*(i+1)*(i+1),.051*(i+1))
+			mobile.pipe(a,c,.074-i*.007,DUST if i!=1 else TRIM,12,.067-i*.007)
+	else:
+		# Sheet steel cheeks on the folding canvas rails, leaving the
+		# central channel open and the operator below the rolled rim.
 		for d:float in BOTH:
-			var p:=Vector3(-.936,.464,d*.225)
-			_tie(b,p,.113)
-			b.beam(p-Z*d*.223,p+Z*d*.227,.086,.456,GREEN)
-			b.beam(p-Z*d*.223+Y*.234,p+Z*d*.228+Y*.234,.104,.048,HAMMER)
-			b.beam(p-Z*d*.212+X*.05,p+Z*d*.202+X*.05,.03,.064,TRIM)
+			var rail:=Vector3(-.226,-.178+.273*rise,.053+d*.428)
+			var pad:=rail+Z*d*.067
+			for j:float in BOTH:
+				var stud:=rail+X*.249*j+Y*.009
+				mobile.pipe(stud+Z*d*.0216,stud+Z*d*.112,.011,BRASS,8)
+			mobile.beam(pad-X*.33,pad+X*.369,.059,.218,GREEN)
+			mobile.beam(pad-X*.345+Y*.11,pad+X*.381+Y*.11,.072,.029,HAMMER)
+			mobile.beam(pad-X*.314+Z*d*.031,pad+X*.369+Z*d*.031,.012,.04,TRIM)
+	M.part(post,post.get_node("Head"),mobile,"Hide")
 
 static func _pit(b,n:int,q:bool,e:bool):
 	var shelf:=Vector3(.903,.317,-.018)

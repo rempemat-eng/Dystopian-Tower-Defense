@@ -60,6 +60,7 @@ func _matrix(g,post:Dictionary):
 		g._pitch(t,e)
 		expect(is_equal_approx(g.events[0].spread,arc*1.10*1.15),"Spray includes both practice and queue bonuses")
 	if t.type in ["gang","capstan","winch"]:_line(g,t,e,cue,1)
+	if t.type=="sight":_sweep(t)
 	var key:String=t.type+str(t.level)+str(t.branch)
 	if not surveyed.has(key):
 		surveyed[key]=true
@@ -173,3 +174,30 @@ func _trail():
 		expect(later.is_equal_approx(wanted),job+" retains the right origin on recoil and zoom")
 	host.sun.free()
 	Map.magnification=old
+
+# Test all nine Long sight purchases one degree at a time. Use the
+# entire bounding box of every added fitting in its own moving frame,
+# a stricter test than checking only the triangles visible on screen.
+func _sweep(t:Dictionary):
+	var yard:=Node3D.new()
+	var post:=Depot.new().spawn("sight"+str(t.level),yard,t.branch)
+	Depot.lay_out(post,"sight")
+	preload("res://src/field_kit.gd").fit(post,"sight",t.stage,t.branch)
+	var head:=post.get_node("Head") as MeshInstance3D
+	var forward:=Depot.origin("sight",t.level,t.branch,0.)-head.position
+	var fittings:Array=post.get_meta("fittings",[])
+	expect(fittings.size()==(0 if t.stage==1 else (1 if t.stage<5 else 2)),"sight additions installed")
+	for n in 360:
+		var angle:=n*TAU/360.
+		head.rotation.y=-angle
+		var start:=head.transform*forward
+		var clear:=true
+		for zoom in [1.65,3.]:
+			var end:=Vector3(1.36,.30*Map.vehicle_height(zoom),0.).rotated(Vector3.UP,-angle)/Map.tower_scale(zoom)
+			for fit:MeshInstance3D in fittings:
+				var loc:=fit.transform
+				if fit.get_parent()==head:loc=head.transform*loc
+				var inv:=loc.affine_inverse()
+				if fit.get_aabb().intersects_segment(inv*start,inv*end)!=null:clear=false
+		expect(clear,"sight clear at bearing %d"%n)
+	yard.free()
