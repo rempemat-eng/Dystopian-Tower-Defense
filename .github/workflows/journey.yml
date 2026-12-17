@@ -1,0 +1,36 @@
+name: Campaign journey
+on:
+  workflow_dispatch:
+  push:
+    branches: ['**']
+permissions:
+  contents: read
+jobs:
+  clear:
+    if: github.ref_type == 'branch' && github.ref_name != 'main' && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[journey]'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+    - name: Import this exact commit
+      run: |
+        set -eu
+        git init -q
+        git sparse-checkout init --cone
+        git sparse-checkout set src art test tools
+        git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+        git fetch --filter=blob:none --quiet --no-tags --depth 1 origin "$GITHUB_SHA"
+        git checkout --quiet --detach FETCH_HEAD
+        zip=Godot_v4.7.2-stable_linux.x86_64.zip
+        curl -fsSL --retry 3 -o "$zip" "https://github.com/godotengine/godot/releases/download/4.7.2-stable/$zip"
+        echo "cadd3204e728a35d3f13adb7fd0d7902636b79f6b95c40c265eb73b6c35329e4  $zip" | sha256sum -c
+        unzip -q "$zip"
+        mv "${zip%.zip}" godot
+        ./godot --headless --import > import.log
+    - name: Play all 16 Campaign shifts from a blank book
+      run: |
+        set -eu -o pipefail
+        export XDG_DATA_HOME="$(mktemp -d)"
+        timeout 1560 ./godot --headless -s test/finish/journey.gd 2>&1 | tee journey.log
+        if grep -E 'SCRIPT ERROR|^ERROR:' journey.log; then exit 1; fi
+        grep -q '^PROVED .*"cleared":16,.*"errors":0,' journey.log
+        test "$(grep -c '^JOURNEY ' journey.log)" -eq 17
