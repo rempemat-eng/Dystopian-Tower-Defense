@@ -32,6 +32,7 @@ vec3 finish_print(vec3 display) {
 	vec3 trimmed = plate + vec3(clamp(shade, -.8 * room, .8 * room));
 	// Leave two levels above black on glass and deep recesses, including
 	// subpixel edges composited into the eight-bit colour buffer.
-	vec3 toe = .011 * max(vec3(0.), 1. - max(trimmed, vec3(0.)) * 48.);
+	trimmed = max(trimmed, vec3(0.));
+	vec3 toe = .011 * max(vec3(0.), vec3(1.) - trimmed * 48.);
 	return mix(plate, trimmed + toe, print_strength);
 }

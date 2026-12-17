@@ -249,6 +249,7 @@ func _reset():
 	fittings.reset()
 	relief_fittings.reset()
 	g=make_game()
+	air.set_stock(g.map.id,curtain.material)
 	signals.reset()
 	if relief:Relief.commission(g)
 	elif back:Duty.commission(g)

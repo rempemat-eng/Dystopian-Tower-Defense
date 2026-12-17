@@ -189,6 +189,7 @@ func _start():
 		_interrupt("The fixed crew order could not be placed.")
 		return
 	game=duty
+	effects_layer.set_stock(game.map.id,ink)
 	stop=mini(site,3)
 	reserve_id=game.reserve_id
 	if site>=4:

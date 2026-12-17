@@ -324,6 +324,7 @@ func new_run(resume:=false,setup:=[0,1,0],field_trial:=false):
 		var ordered:Array=setup[4] if setup.size()>4 else profile.shift(game.stop)
 		if profile.eligible(game.stop,ordered):game.set_loadout(ordered,true)
 	record=profile.reserve_record(game.stop,game.reserve_id)
+	effects_layer.set_stock(game.map.id,ink)
 	if not field_trial:profile.seen_intro=true
 	# Continue loads the run restriction independently of the selected route.
 	_log_loadout()
