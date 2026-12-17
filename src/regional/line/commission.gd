@@ -17,47 +17,14 @@ static func issue(g,records:Book,index:int,short:=false)->bool:
 			DryJobs.apply(g)
 			Local.apply(g)
 		else:
-			# The upper line owns complete local dispatches and rigs.
-			g.dry_orders=true
-			g.convoy.merge({"z":DryJobs.BREAKER.duplicate(),"o":DryJobs.CHIEF.duplicate()})
-		if not Crews.apply(g,records.loadout(index)):return false
-		if index<4:West.apply(g)
-		elif index<8:East.apply(g)
-		else:_start_post(g)
-		if records.active and not Training.apply(g,records.active):return false
-	g.spell_count=records.spell_count()
-	g.spell_levels=records.spell_levels.duplicate()
-	return true
-
-static func due(g,records:Book)->Array:
-	var found:=[]
-	for index in g.spell_count:
-		var key:String="s:"+Book.Fields.Aid.Rules.IDS[index]
-		if not records.met.has(key):found.append(key)
-	for job in records.unlocked_jobs():
-		var id:String="t:"+job
-		if not records.met.has(id):found.append(id)
-	for letter in g.dispatch().formation:
-		if letter==" " or not g.convoy.has(letter):continue
-		var spec:Dictionary=g.convoy[letter]
-		var id:String="v:"+str(spec.get("machine",spec.type))
-		if Book.Fields.CARDS.has(id) and not records.met.has(id) and not found.has(id):found.append(id)
-	return found
-
-# The upper line's first roster slot takes the opening turn. Some rigs
-# need a specific footprint, so check the alternate surveyed sites too.
-static func _start_post(g):
-	if g.loadout[0]=="repeater":return
+			# A booking starts with the same allowance as the historical starter.
+# Return its cost before the first purchase. The player places their own
+# first crew and pays its normal price, with no free sales or free moves.
+static func open_ground(g):
+	if not g.map.equipment.get("choose_opening",false):return
+	if g.wave!=1 or g.phase!="build" or g.ledger.spent or g.ledger.sales:return
+	if g.towers.size()!=1 or g.towers[0].type!="repeater" or g.towers[0].id!=1:return
 	g.scrap+=g.tower_spec("repeater").cost
 	g.towers.clear()
 	g.sightings.erase("t:repeater")
-	for job in g.loadout:
-		if g.scrap<g.tower_spec(job).cost:continue
-		var start:int=1 if g.map.id=="ferry" and job=="nest" else 0
-		for i in g.map.sites.size():
-			var at:Vector2=g.map.sites[(i+start)%g.map.sites.size()]
-			if not g.legal_site(at,job):continue
-			g.scrap-=g.tower_spec(job).cost
-			g._next_tower=1
-			g._place(g.rules.snap(g.map,at),job)
-			return
+	g._next_tower=1

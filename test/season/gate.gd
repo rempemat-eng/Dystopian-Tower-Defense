@@ -36,6 +36,9 @@ static func issue(site:String,style:="good"):
 		return null
 	if not preload("res://src/regional/line/commission.gd").issue(g,records,index):return null
 	preload("res://src/regional/line/shifts.gd").apply(g,index,0)
+	preload("res://src/regional/line/commission.gd").open_ground(g)
+	var berth:int=orders.get_script_constant_map().get("BERTH",{}).get(style,0)
+	if not g.build(g.map.sites[berth],opening):return null
 	return g
 
 static func starter(site:String,style:String)->String:

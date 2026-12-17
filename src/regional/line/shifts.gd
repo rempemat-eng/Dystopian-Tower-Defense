@@ -54,6 +54,7 @@ static func apply(g,index:int,contract:int):
 		g.charged=g.restriction!="dry_shift"
 	g.waves=g.waves.duplicate(true)
 	if index>=8:
+		g.map.equipment.choose_opening=true
 		if contract==1:preload("res://src/regional/line/upper_contracts.gd").assemble(g)
 	elif contract==1:_challenge(g,index)
 	else:_campaign(g,index)

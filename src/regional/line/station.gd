@@ -134,6 +134,7 @@ func _commission(g,short:bool):
 		return
 	if short:return
 	Shifts.apply(g,current,desk.contract())
+	Commission.open_ground(g)
 	g.overtime=g.line_contract==2
 	g.infinite_clear.connect(_bank)
 	receipt=0
