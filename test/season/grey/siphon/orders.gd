@@ -2,7 +2,7 @@ extends RefCounted
 const ROSTER:=["repeater","gang","mortar","sight","nest","winch"]
 const GOOD:=[
 	[1,"mortar"],[7,"gang"],[0,0],[4,"sight"],[1,0],[0,0],
-	[3,"nest"],[1,0],[7,1],[4,0],[3,0],[7,1],[3,0],[4,0],
+	[3,"nest"],[1,0],[7,1],[4,0],[3,0],[3,0],[7,1],[4,0],
 	[6,"winch"],[6,0],[6,0],[10,"repeater"],[10,1],[10,1],[13,"sight"],[13,0],[13,0],
 	[2,"mortar"],[2,1],[2,1],[12,"nest"],[12,1],[12,1]]
 const A:=[
