@@ -21,9 +21,11 @@ const TOWPATH:=[
 	[1,"gang"],[6,"repeater"],[9,"sight"],[0,0],[1,1],[0,0],[1,1],[6,1],[6,1],
 	[9,0],[9,0],[7,"rack"],[7,0],[7,0],[2,"winch"],[2,0],[2,0],
 	[11,"repeater"],[11,1],[11,1],[5,"sight"],[5,0],[5,0],[4,"sight"],[4,0],[4,0]]
+# A saw on the approach to the first lock strips chain tractors
+# before the riflemen can waste a burst against their full armour.
 const CROSSFIRE:=[
-	[1,"gang"],[6,"nest"],[2,"mortar"],[2,0],[0,0],[6,0],[0,0],[6,0],[3,"flak"],
-	[3,0],[3,0],[2,0],[1,0],[1,0],[5,"blade"],[5,0],[5,0],
+	[1,"gang"],[6,"nest"],[5,"blade"],[5,0],[0,0],[6,0],[0,0],[6,0],[3,"flak"],
+	[3,0],[3,0],[5,0],[1,0],[1,0],[2,"mortar"],[2,0],[2,0],
 	[11,"nest"],[11,0],[11,0],[4,"blade"],[4,1],[4,1]]
 
 # Direct proximity at the two courts reveals drays for the scale.
@@ -32,9 +34,11 @@ const COURTS:=[
 	[2,"bell"],[4,"repeater"],[8,"repeater"],[2,1],[4,0],[2,1],[4,0],[8,0],
 	[3,"decant"],[8,0],[0,1],[0,1],[7,"comb"],[7,0],[7,0],[5,"mortar"],
 	[5,0],[5,0],[6,"repeater"],[6,0],[6,0],[3,0],[3,0]]
+# Slow the fast northern approach inside the rifle's firing arc rather
+# than throwing the strip beyond the guns at the last depot merge.
 const MILL_RETURN:=[
-	[4,"watch"],[6,"sight"],[7,"repeater"],[0,0],[7,0],[0,0],[6,0],[7,0],[6,0],
-	[8,"comb"],[8,0],[8,0],[1,"repeater"],[1,0],[1,0],[4,1],[4,1],[9,"mortar"],
+	[4,"watch"],[6,"sight"],[8,"repeater"],[0,0],[8,0],[0,0],[6,0],[8,0],[6,0],
+	[7,"comb"],[1,"repeater"],[1,0],[1,0],[7,0],[7,0],[4,1],[4,1],[9,"mortar"],
 	[9,0],[9,0],[3,"bell"],[3,0],[3,0]]
 # A Mooring post beside the lift peels the Pontoon van shields away.
 # The other route uses artillery instead of guarding the lift directly.

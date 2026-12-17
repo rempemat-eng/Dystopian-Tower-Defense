@@ -17,7 +17,7 @@ permissions:
   contents: write
 jobs:
   film:
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[film-162]') || contains(github.event.head_commit.message, '[film-current]'))
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[proofs]') || contains(github.event.head_commit.message, '[film-162]') || contains(github.event.head_commit.message, '[film-current]'))
     runs-on: ubuntu-latest
     timeout-minutes: 75
     strategy:
@@ -26,6 +26,7 @@ jobs:
         site: [deadwater, limekiln, salt, coast, canal, mill, dock, thaw]
     env:
       STOP: ${{ matrix.site }}
+      PROOF: ${{ contains(github.event.head_commit.message, '[proofs]') }}
       SOURCE: ${{ (inputs.previous || contains(github.event.head_commit.message, '[film-162]')) && 'previous' || 'current' }}
       CHOICE: ${{ inputs.stop || 'all' }}
     steps:
@@ -68,12 +69,21 @@ jobs:
             limekiln|coast) wave=9 ;;
           esac
         fi
-        xvfb-run -a -s '-screen 0 1920x1080x24 -noreset -nolisten tcp' bash test/frontier/line/film.sh "$STOP" /tmp/films "$wave" whole 2>&1 | tee live.log || {
+        if [[ "$PROOF" == true ]]; then
+          take=stills
+        else
+          take=whole
+        fi
+        timeout 3600 xvfb-run -a -s '-screen 0 1920x1080x24 -noreset -nolisten tcp' bash test/frontier/line/film.sh "$STOP" /tmp/films "$wave" "$take" 2>&1 | tee live.log || {
           grep -Em4 'ERROR|failed|mismatch|Missing' live.log | cut -c1-192 | sed 's/^/::error::/' || :
           tail -5 live.log | cut -c1-190 | sed 's/^/::error::/'
           exit 1
         }
         cd /tmp/films
+        if [[ "$take" == stills ]]; then
+          zip -q "$STOP-Proof.zip" Opening.png Midpoint.png Final.png Colour.png
+          exit 0
+        fi
         python3 - <<'PY'
         import json, struct, subprocess
         data=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_streams','-of','json','Play.mp4']))
@@ -93,5 +103,13 @@ jobs:
         GH_TOKEN: ${{ github.token }}
       run: |
         cd /tmp/films
-        gh release upload "v$VERSION" "$STOP-Frames.zip" "$STOP-Play.mp4" -R "$GITHUB_REPOSITORY"
+        opt=()
+        if [[ $(gh release view "v$VERSION" -R "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft) == true ]]; then
+          opt=(--clobber)
+        fi
+        if [[ "$PROOF" == true ]]; then
+          gh release upload "v$VERSION" "$STOP-Proof.zip" -R "$GITHUB_REPOSITORY" "${opt[@]}"
+          exit 0
+        fi
+        gh release upload "v$VERSION" "$STOP-Frames.zip" "$STOP-Play.mp4" -R "$GITHUB_REPOSITORY" "${opt[@]}"
         echo "::notice::$(cat sound.txt) $(sha256sum "$STOP-Play.mp4")"

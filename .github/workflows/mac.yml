@@ -50,5 +50,6 @@ jobs:
         trap 'echo "::error::Failed at line $LINENO with status $?"' ERR
         zip="$RUNNER_TEMP/Dustline-$VERSION-macOS.zip"
         test "$(gh release view "v$VERSION" --json isDraft --jq .isDraft -R "$GITHUB_REPOSITORY")" = true
-        gh release upload "v$VERSION" "$zip" -R "$GITHUB_REPOSITORY"
+        # Rebuild only the matching private draft. Never overwrite a public package.
+        gh release upload "v$VERSION" "$zip" -R "$GITHUB_REPOSITORY" --clobber
         echo "::notice::$(sha256sum "$zip")"

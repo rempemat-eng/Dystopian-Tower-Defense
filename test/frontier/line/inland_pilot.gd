@@ -15,7 +15,13 @@ func buy(g,good:bool):
 	var plan:Array=Orders.LOCAL[g.map.id] if good else LIGHT[g.map.id]
 	if g.map.id=="mill" and g.challenge and good:plan=Orders.MILL_NIGHT
 	if g.map.id=="canal" and g.line_contract==0 and good:
-		plan=plan+[[7,"repeater"],[7,0],[7,0]]
+		plan=plan.duplicate(true)
+		# Hire the rifle above the first elbow, then use the landing
+		# scale on the recovered cart. Neither post is on the transfer.
+		plan[2]=[3,"sight"]
+		for i in plan.size():
+			if plan[i][0]==9 and plan[i][1] is String:plan[i]=[9,"decant"]
+		plan.append_array([[7,"repeater"],[7,0],[7,0]])
 	while cursor<plan.size():
 		var step:Array=plan[cursor]
 		var site:Vector2=g.map.sites[step[0]]
@@ -23,10 +29,10 @@ func buy(g,good:bool):
 		# prescribed site by the rollers. This is a free-ground order.
 		if good and g.line_contract==0 and g.map.id=="mill" and step[0]==2:
 			site=Vector2(11.8,-3.5)
-		# Catch carts at the lead-in to the lock. Save the lower
+		# Cover the cart approach with the rifle. Save the lower
 		# bracing point for the Stop block when the carts get heavier.
 		if good and g.line_contract==0 and g.map.id=="canal" and step[0] in [1,3,5]:
-			site=g.map.sites[{1:5,3:1,5:3}[step[0]]]
+			site=g.map.sites[{1:1,3:5,5:3}[step[0]]]
 		if step[1] is String:
 			if not g.build(site,step[1]):return
 		else:

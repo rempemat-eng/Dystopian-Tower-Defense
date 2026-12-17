@@ -2,6 +2,7 @@ shader_type canvas_item;
 render_mode unshaded;
 // Native panel pixels. No posterization, dither, sharpening halo or blur.
 uniform int detail = 2;
+#include "res://src/print_finish.gdshaderinc"
 uniform float dusk : hint_range(0.,1.) = 0.;
 
 void fragment() {
@@ -21,5 +22,5 @@ void fragment() {
 	// Ten percent more chroma at constant display luma, after the grade.
 	// Neutral steel, shadow values and the separate HUD remain unchanged.
 	float y = dot(paint, vec3(.2126,.7152,.0722));
-	COLOR = vec4(vec3(y) + (paint-vec3(y))*1.10, sample_px.a);
+	COLOR = vec4(finish_print(vec3(y) + (paint-vec3(y))*1.10), sample_px.a);
 }

@@ -71,7 +71,10 @@ func swatches():
 			var pixel:=frame.get_pixel(x,24)
 			var out_rgb:=Vector3(pixel.r,pixel.g,pixel.b)
 			var y:=LUMA.dot(c)
-			var expect:Vector3=Vector3.ONE*y+1.10*(c-Vector3.ONE*y)
-			check(absf(LUMA.dot(out_rgb)-y)<.005,"Maintain display luma, swatch %d tier %d"%[i,tier])
-			check((out_rgb-expect).length()<.009,"Restore 10 percent chroma, swatch %d tier %d"%[i,tier])
+			var printed:Vector3=1.10*(c-Vector3.ONE*y)
+			var pigment:=printed[printed.max_axis_index()]-printed[printed.min_axis_index()]
+			y+=.048*(y-.53)*4.*y*(1.-y)
+			var expect:Vector3=Vector3.ONE*y+(1.+.08*(1.-smoothstep(.40,.78,pigment)))*printed
+			check(absf(LUMA.dot(out_rgb)-y)<.005,"Follow the new print curve, swatch %d tier %d"%[i,tier])
+			check((out_rgb-expect).length()<.009,"Lift muted pigments without clipping, swatch %d tier %d"%[i,tier])
 	stage.free()

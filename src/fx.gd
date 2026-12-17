@@ -95,6 +95,9 @@ static func _muzzle(type: String, level: int, branch:=-1, angle:=0.) -> Vector3:
 var flights := Node2D.new()
 
 func _ready() -> void:
+	var print_material:=ShaderMaterial.new()
+	print_material.shader=preload("res://src/impact_finish.gdshader")
+	material=print_material
 	_hex.resize(6)
 	_jet.resize(3)
 	add_child(flights)

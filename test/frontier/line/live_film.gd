@@ -171,6 +171,8 @@ class Director extends Node:
 				var label:String="Opening" if n==1 else "Midpoint" if n==mid else "Final"
 				if not checked_posts():return fail("Post still under construction at "+label)
 				if not await snapshot(label,Vector2(cab.x,cab.z)*.76):return fail("Cannot write native frame")
+				if label=="Midpoint" and shot=="stills":
+					if not await grade_pair():return fail("Could not expose both world grades")
 				print(label," ",game.wave," ",cab.type,"   at ",cab.x," ",cab.z)
 			if shot=="stills":
 				print("Captured ",site," stills")
@@ -243,6 +245,25 @@ class Director extends Node:
 		await RenderingServer.frame_post_draw
 		var png:Image=tree.root.get_texture().get_image()
 		return png.get_size()==SIZE and png.save_png(out.path_join(label+".png"))==OK
+
+	func grade_pair()->bool:
+		# Resolve both looks against one retained render target. No simulation
+		# ticks, camera changes, exposure correction or image resampling.
+		var layer:ShaderMaterial=app.curtain.material if east else app.ink
+		var impacts:ShaderMaterial=app.air.material if east else app.effects_layer.material
+		var updates=app.rigs.render_target_update_mode
+		app.rigs.render_target_update_mode=SubViewport.UPDATE_DISABLED
+		var strip:=Image.create(3840,1080,false,Image.FORMAT_RGB8)
+		for j in 2:
+			for m in [layer,impacts]:m.set_shader_parameter("print_strength",float(j))
+			await tree.process_frame
+			await RenderingServer.frame_post_draw
+			var img:Image=tree.root.get_texture().get_image()
+			if img.get_size()!=SIZE:return false
+			img.convert(Image.FORMAT_RGB8)
+			strip.blit_rect(img,Rect2i(Vector2i.ZERO,SIZE),Vector2i(j*1920,0))
+		app.rigs.render_target_update_mode=updates
+		return strip.save_png(out.path_join("Colour.png"))==OK
 
 	func checked_posts()->bool:
 		if east:return true # Eastern yards use complete assemblies on spawn.
