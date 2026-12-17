@@ -7,6 +7,9 @@ class Delivery extends Rig:
 	var plates_left:=-1
 	var impulse:=.0
 	var jolted:=-INF
+	var wash_at:=-INF
+	var wash_side:=0.
+	var wash_force:=0.
 
 func display_duty(code:String,host:Node,issue:=0)->Vehicle:
 	var van:=Vehicle.new("collector" if code=="boss" else code,issue)
@@ -28,6 +31,14 @@ func _rolling_portraits():
 
 func animate(event:Dictionary,time:float):
 	super.animate(event,time)
+	if event.get("wet_push",0.)>.01:
+		var bike=instances.get(event.target_id)
+		if bike is Delivery and bike.van.key=="bike":
+			# Lean away from the water on the actual side of the frame.
+			# A blocked rear tyre or a plate never produces a false shove.
+			bike.wash_side=Vector2(event.tx-event.x,event.tz-event.z).normalized().rotated(bike.rotation.y).y
+			bike.wash_force=.63+.37*smoothstep(.04,.86,event.wet_push)
+			bike.wash_at=time
 	if event.kind=="shunt" and event.has("front"):
 		var lead=instances.get(event.front)
 		if lead is Delivery and time-lead.jolted>.38:lead.jolted=time
@@ -65,6 +76,25 @@ func socket_world(id:int,key:String)->Vector3:
 	elif rig and rig.trial and rig.trial.job==key:van=rig.trial
 	if not van or not van.socket_part:return Vector3.INF
 	return rig.transform*van.transform*van.beds[0].transform*van.socket_part.transform*van.socket_at
+
+# Stay on the sprung panel or the rider's torso, including on the frame
+# when the simulation pulls the wheels back along the lane.
+func water_contact(id:int)->Vector3:
+	var rig=instances.get(id)
+	if rig is Delivery and rig.van.visible:
+		var van:Vehicle=rig.van
+		var point:=van.center+Vector3.UP*van.bed.limits.size.y*(.61 if van.key=="bike" else .43)
+		return rig.transform*van.transform*van.bed.transform*van.bed.paint.transform*point
+	return Vector3.INF
+
+# A startled brace, compression and one rebound. Travel stops are applied
+# with the ordinary suspension in Vehicle.drive. Never offset the wheels.
+static func water_brace(age:float,side:float,amount:float)->Vector3:
+	if age<0. or age>=.48 or amount<=0.:return Vector3.ZERO
+	var shove:=smoothstep(0.,.062,age)*(1.-smoothstep(.108,.266,age))
+	var recoil:=smoothstep(.188,.301,age)*(1.-smoothstep(.301,.48,age))
+	var load:=(shove-.37*recoil)*amount
+	return Vector3(.33*side*load,.014*absf(load),.059*load)
 
 func _vehicle(e:Dictionary,time:float,dt:float):
 	var rig:=_obtain(e.id,Vehicle.duty(e),e.id)
@@ -114,6 +144,7 @@ func _vehicle(e:Dictionary,time:float,dt:float):
 		# the sprung body alone. Never shift the tyre contact or hit point.
 		if e.type=="bike":
 			ride.x+=.116*rig.travel*sin(e.distance*1.58+e.id)
+			ride+=water_brace(time-rig.wash_at,rig.wash_side,rig.wash_force)
 		elif e.type=="buggy":
 			ride.x-=.047*rig.travel*sin(e.distance*2.02+e.id)
 			ride.z-=.043 if e.get("pushing",false) else 0.

@@ -230,14 +230,22 @@ static func _spray(g,t:Dictionary,primary:Dictionary):
 		if e.type=="bike":e.lane_lock=maxf(e.get("lane_lock",0.),e.distance+2.4)
 		g._slow(e,.55,1.,t)
 		g._trace(t,e,primary,"spray",0.)
+		g.events.back().wet_source_id=primary.id
 		left-=1
 		if not left:break
 
 static func push(g,t:Dictionary,e:Dictionary,d:float,event:String):
 	g._trace(t,e,{},event,0.)
+	var cue:Dictionary=g.events.back()
+	var start:float=e.distance
 	if not e.armor:
 		if e.type=="bike":e.lane_lock=maxf(e.get("lane_lock",0.),e.distance+2.4)
 		displace(g,e,d)
+	# Only the visible reaction needs the resolved travel. Keep the shot
+	# record at the original contact for rules, logs and existing replays.
+	cue.wet_push=start-e.distance
+	var at:=preload("res://src/map.gd").anchor(e)
+	cue.wet_stop=Vector3(at.x,e.get("height",0.)+e.get("axle_rise",0.)+e.get("deck_rise",0.)+.30,at.y)
 	g._hit(t,e,t.damage,false)
 
 static func protected_load(g,t:Dictionary)->Dictionary:

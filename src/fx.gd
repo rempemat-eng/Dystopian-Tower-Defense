@@ -49,7 +49,8 @@ const RoadKit=preload("res://src/spell_fx.gd")
 var _edge:=Edge.new(4)
 var _nut_edge:=Edge.new(6)
 var _hex := PackedVector2Array()
-var _jet := PackedVector2Array()
+const Pressure=preload("res://src/pressure_stream.gd")
+var _jet:=Pressure.new()
 
 const EMPTY := {}
 const METAL := [Color("503528"),Color("322d27"),Color("3c4140"),Color("685342")]
@@ -99,7 +100,6 @@ func _ready() -> void:
 	print_material.shader=preload("res://src/impact_finish.gdshader")
 	material=print_material
 	_hex.resize(6)
-	_jet.resize(11)
 	add_child(flights)
 	flights.z_index = 1
 	flights.draw.connect(_fly_scrap)
@@ -1330,38 +1330,10 @@ func _water_jet(p:Vector2,q:Vector2,t:float,a:float,width:float,extra:String):
 			_streak(point-forward*(3.+ripple*4.),point,1.6*width,Color(FOAM,ripple*.82*a))
 		if t>.43:_sparks(q,forward,(t-.43)/.57,STEAM,5,14*width)
 		return
-	# A coherent core at the lip, breaking into aerated water as the
-	# pressure falls. Keep both endpoints exact for either branch nozzle.
-	var jet:=width*(1.28 if extra=="surge" else 1.)*clampf(Map.pixels().x/38.,.7,1.86)
-	var tail:=smoothstep(.46,.97,t)
-	for i in _jet.size():
-		var u:=lerpf(tail,1.,i/float(_jet.size()-1))
-		_jet[i]=_jet_point(p,q,t,u)
-	if tail<1.:
-		draw_polyline(_jet,Color(WATER,.46*a),4.1*jet,true)
-		draw_polyline(_jet,Color(STEAM,.72*a),1.58*jet,true)
-		for i in range(1,_jet.size()):
-			var u:=i/float(_jet.size()-1)
-			var ripple:=sin(26.*t-2.2*i)
-			var mid:=_jet[i]+side*(u*jet*ripple*1.6)
-			var wide:=jet*(1.+u*3.9)
-			_puff(mid,wide,Color(STEAM,(.42+.26*ripple)*a))
-			if ripple>-.42:
-				_streak(_jet[i-1],mid,1.25*jet,Color(LIGHT,.78*a))
-	var forward:=p.direction_to(q)
-	_puff(q,jet*(4.+6.*t),Color(STEAM,.82*a))
-	for i in _count(10):
-		var u:=fposmod(t*1.48+i*.38,1.)
-		var dir:=forward.rotated(i*2.4)
-		var at:=q+dir*jet*u*(9.+i%4*2.)-Vector2(0,jet*u*(20.-16.*u))
-		_streak(at-dir*jet*2.,at,jet,Color(STEAM,(1.-u)*a))
-		if i%3==0:_puff(at,jet*(2.+3.*u),Color(STEAM,(1.-u)*.64*a))
+	_jet.paint(self,p,q,t,a,width,extra)
 
 static func _jet_point(p:Vector2,q:Vector2,t:float,u:float)->Vector2:
-	var arch:=4.*u*(1.-u)
-	var bow:=minf(p.distance_to(q)*.058,Map.lift(.27).y)
-	var flutter:=sin(21.*u-24.*t)*u*minf(bow*.17,1.6)
-	return p.lerp(q,u)+arch*(Vector2.UP*bow+p.direction_to(q).orthogonal()*flutter)
+	return Pressure.point(p,q,t,u)
 
 # A true delayed lob. The ground burst is an independent event, so a sold
 # crew or cancelled wave cannot leave a false impact in the next phase.
@@ -1507,6 +1479,11 @@ func _shot(fx: Dictionary, p: Vector2, t: float) -> void:
 		height = Map.lift(offset.y).y
 		p += Vector2(offset.x,offset.z)*Map.pixels() - Vector2(0,height)
 	q.y -= _impact_lift(fx)
+	if fx.type=="standpipe":
+		var rig=app.get("rigs")
+		q=Pressure.contact(fx,fx.get("target_id",-1),rig,app.game,"wet_stop",q)
+		if jumping and fx.has("wet_source_id"):
+			p=Pressure.contact(fx,fx.wet_source_id,rig,app.game,"wet_source",p)
 	var load := _crossfire(fx,q)
 	var width := 1.-.55*load
 	var extra: String = fx.get("extra","")
@@ -1517,7 +1494,7 @@ func _shot(fx: Dictionary, p: Vector2, t: float) -> void:
 		_brass(base,heading,height,t)
 	elif fx.type=="nest" and not jumping:
 		_brass(p+Vector2(0,height)-heading*6.,heading,height,t)
-	if fx.type != "mortar":
+	if fx.type not in ["mortar","standpipe"]:
 		t *= 1.+load*(.85 if jumping else .44)
 		if t >= 1.: return
 	var a := (1-t*t)*(1.-.30*load)

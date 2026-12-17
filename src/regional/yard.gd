@@ -345,7 +345,7 @@ func show_step(dt:float):
 		if ev.kind in ["shot","shunt","act"]:rigs.animate(ev,elapsed)
 		if ev.kind in ["shot","shunt","act","impact","leak","salvage","kill","build","upgrade","sell","spill","charge","blockade","drop","detonate","breach"]:
 			ev.age=0.
-			ev.keep={"repeater":.14,"comb":.22,"mortar":.42,"winch":.32,"sight":.16,"rack":.32}.get(ev.type,.23) if ev.kind=="shot" else (preload("res://src/road_debris.gd").duration(ev.type) if ev.kind=="impact" else .75)
+			ev.keep={"repeater":.14,"comb":.22,"mortar":.42,"winch":.32,"sight":.16,"rack":.32,"standpipe":.38}.get(ev.type,.23) if ev.kind=="shot" else (preload("res://src/road_debris.gd").duration(ev.type) if ev.kind=="impact" else .75)
 			if ev.kind=="detonate":ev.keep=preload("res://src/spell_fx.gd").SCORCH_LIFE
 			ev.duration=ev.keep
 			preload("res://src/effect_pool.gd").place_on_cab(ev)
