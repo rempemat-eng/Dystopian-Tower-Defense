@@ -52,11 +52,14 @@ static func point(g,e:Dictionary,seconds:float)->Vector2:
 static func remaining(g,e:Dictionary)->int:
 	var hp:int=e.hp
 	if not g.pending or g.airborne(e) or (e.burrowed and g.line_contract<0) or g._deck_shields(e):return hp
-	var plates:int=e.armor
+	# Fences consume incoming mortar shells before any ordinary plate.
+	# A large hit never carries over a coupler into the next bogie.
+	var plates:int=e.armor+e.get("fences",0)
+	var joints:int=2-e.stage if e.get("machine","")=="mainhead" else 0
 	# Simultaneous landings are resolved from the back of the queue.
 	# One plate absorbs whichever lands first, even if its load is lighter.
 	var impacts:Array=g.pending
-	if impacts.size()>1 and plates:
+	if impacts.size()>1 and (plates or joints):
 		impacts=impacts.duplicate()
 		# Each shell shares a fixed flight time. Visit earlier releases
 		# first and keep reverse order only within a release tick.
@@ -90,6 +93,12 @@ static func remaining(g,e:Dictionary)->int:
 				extra=maxf(extra,maxf(.4,g.Practice.mark(e.lamp,e)))
 			hit+=roundi(hit*extra)
 		hp-=hit
+		if joints>0:
+			var floor_hp:=ceili(e.max_hp*joints/3.)
+			if hp<=floor_hp:
+				# Breaking the coupler changes the next aim point, so
+				# a later shell is no longer a committed kill.
+				return floor_hp
 		if hp<=0:return hp
 	return hp
 

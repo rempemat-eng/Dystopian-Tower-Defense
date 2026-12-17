@@ -19,9 +19,9 @@ func check():
 			await process_frame
 			await RenderingServer.frame_post_draw
 			var img:=root.get_texture().get_image()
-			var name:=["Gravity","East","Clinic","Credits"][page]
-			if img.get_size()!=Vector2i(1920,1080) or img.save_png(out.path_join(name+".png"))!=OK:
-				push_error("No 1080p plate for "+name)
+			var filename:String=["Gravity","East","Clinic","Credits"][page]
+			if img.get_size()!=Vector2i(1920,1080) or img.save_png(out.path_join(filename+".png"))!=OK:
+				push_error("No 1080p plate for "+filename)
 				quit(2)
 				return
 			screen.advance()

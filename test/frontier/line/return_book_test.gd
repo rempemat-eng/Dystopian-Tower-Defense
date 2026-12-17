@@ -107,12 +107,13 @@ func ferry_save():
 	var old:=original()
 	for i in range(8,12):
 		old.results[Book.IDS[i]]={Book.CAMPAIGN:Vector2i(2,14)}
-	old.challenges.draw=true
-	old.infinite.ferry=11
-	old.ranks.ferry_hand=[0,1,2,4]
-	old.active.ferry_hand=4
+	old.challenges["draw"]=true
+	old.infinite["ferry"]=11
+	old.ranks["ferry_hand"]=[0,1,2,4]
+	old.active["ferry_hand"]=4
 	old.met["t:ferry_hand"]=true
-	old.rosters.ferry=Book.DEFAULTS[11].duplicate()
+	old.rosters["ferry"]=Book.DEFAULTS[11].duplicate()
+	expect(old._valid(),"The source fixture is a legal signed twelve-stop ledger")
 	seal(source,old,7)
 	var hash_before:=FileAccess.get_sha256(source)
 	var book:=Ledger.new()

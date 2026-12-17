@@ -71,11 +71,28 @@ static func prime(stage:SubViewport,light:DirectionalLight3D,camera:Camera3D,loc
 	layout[Mesh.ARRAY_TEX_UV2]=uv
 	skin.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,layout)
 	_piece(view,skin,enamel,6,true)
+	# A direct hit adds a non-vertex-colour, alpha-blended pass using
+	# the cab mesh itself. The spray uses the same material settings but
+	# a different mesh format. Cover both plated and stripped cabs.
+	var hit:=spray.duplicate() as StandardMaterial3D
+	hit.albedo_color=Color(1.,.71,.38,.312)
+	_piece(view,skin,hit,9,false)
 	if local:
 		var district:ShaderMaterial=enamel.duplicate()
 		district.shader=local
+		district.set_shader_parameter("surface",preload("res://art/surface.png"))
+		district.set_shader_parameter("field_shop",11)
+		district.set_shader_parameter("brine",true)
 		_piece(view,panel.mesh,district,7,true)
 		_piece(view,skin,district,8,true)
+		# Exercise the composite draw. Material overlays have a different
+		# depth state from a second independent transparent mesh.
+		var cab:=view.get_child(-1) as MeshInstance3D
+		cab.material_overlay=hit
+		_piece(view,skin,district,8,false)
+		var wing:=view.get_child(-1) as MeshInstance3D
+		wing.position+=Vector3(.24,.68,0)
+		wing.material_overlay=hit
 	# The Glider's contact samples depth. Its screen-reading plane needs
 	# a separate draw even when all flight and body materials are resident.
 	var sail:=ShaderMaterial.new()

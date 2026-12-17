@@ -65,10 +65,10 @@ static func definition()->Dictionary:
 	fleet.z=Dry.BREAKER.duplicate()
 	fleet.o=Dry.CHIEF.duplicate()
 	fleet.d=Dry.DRAW.duplicate()
-	fleet.v={"type":"service","name":"Patch balloon","windborne":true,"lee":-4.49,"hp":57,"speed":2.96,"length":1.84,"reward":3,"damage":2}
-	fleet.m={"type":"manifold","name":"Manifold truck","hp":157,"speed":2.81,"length":2.95,"link":0.,"reward":5,"damage":3,
+	fleet.v={"type":"service","name":"Patch balloon","windborne":true,"lee":-16.4,"hp":57,"speed":2.96,"length":1.84,"reward":3,"damage":2}
+	fleet.m={"type":"manifold","name":"Manifold truck","hp":141,"speed":2.81,"length":2.95,"link":0.,"reward":5,"damage":3,
 		"hint":"Close its hose with a Tow hook or the next raid takes one extra water."}
-	fleet.w={"type":"boss","machine":"mainhead","name":"Head of line","stage":0,"hp":680,"speed":1.82,"length":8.66,"armor":3,"reward":21,"damage":6,
+	fleet.w={"type":"boss","machine":"mainhead","name":"Head of line","stage":0,"hp":536,"speed":1.82,"length":8.66,"armor":3,"reward":21,"damage":6,
 		"hint":"Cut the tank and pump loose, then break the exposed intake."}
 	var sky:=[BATH.front(),Vector2(-16.41,-5.37),Vector2(-11.37,1.13),Vector2(-6.19,6.32),BATH.back()]
 	return {"id":"taps","title":"Tap street","rules":preload("res://src/regional/taps/taps.gd"),

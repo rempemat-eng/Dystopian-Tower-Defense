@@ -35,7 +35,7 @@ static func manifest()->Array:
 	var shifts:=[]
 	for i in BOOK.size():
 		var row:Array=BOOK[i]
-		var w:={"name":row[0],"scale":row[1],"spacing":row[2],"gap":row[3],"formation":row[4],
+		var w:={"name":row[0],"scale":row[1],"spacing":row[2]*.88,"gap":row[3]*.864,"formation":row[4],
 			"brief":row[5],"bounty_cut":3,"clear_bonus":16}
 		if i==13:w.foreman="B"
 		if i>=9:w.tank_jacket=true

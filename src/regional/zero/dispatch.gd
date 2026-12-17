@@ -28,8 +28,8 @@ const DAYS:=[
 	["Lamp test",3.56,0.84,2.89,16,"dB/rbRr /dRBrrB Db/bRbr Bbr/brBb rbkB/rR /dRbBrb Rb/rRbr","Three covered loads arrive one after another. Watch the unlit gate."],
 	["Against the light",4.68,0.75,2.78,9,"ozRb/bR HVSb/rB /h/vRBbr ldBRr/b /l/dRrbr BbrRb/r RrbkRb /hBr/bRr","Felt on the road and a balloon in the air. Cover the merging traffic."],
 	["Stone train",4.95,0.71,2.76,10,"/h/sBrbR B/rHORbr /bDbrBzR Hbr/RbR /l/brBbr hvDrbR /bBrbRrB ldrBbr","Watch for a second Bowser behind the escorts. Save fire for the last gate."],
-	["Bore crew",3.82,0.84,2.86,14,"bRr/bRb DBrbr/r /hbrRbr rB/bdbR bBrr/Rbb /rbRrbB LD/brbR","A last chance to cover the pump road. The press arrives next."],
-	["At the spring",6.0,0.7,2.76,8,"/dBrrbR LDbr/bR Rrb/bRB hf/rBrb /h/vBrD/r oB/brrz lb/dRbB hsrB/rR /l/bRrbB","Strip four layers off the press. Stop the repair on the camp road."]]
+	["Bore crew",3.82,0.84,2.86,37,"bRr/bRb DBrbr/r /hbrRbr rB/bdbR bBrr/Rbb /rbRrbB LD/brbR","A last chance to cover the pump road. The press arrives next."],
+	["At the spring",7.5,0.7,2.76,8,"/dBrrbR LDbr/bR Rrb/bRB hf/rBrb /h/vBrD/r oB/brrz lb/dRbB hsrB/rR /l/bRrbB","Strip four layers off the press. Stop the repair on the camp road."]]
 static func rows()->Array:
 	var out:=[]
 	for d in DAYS:

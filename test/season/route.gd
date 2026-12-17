@@ -25,8 +25,12 @@ class Selector extends Control:
 		["sight","blade","rack"],
 		["ball","mortar","pitch"],
 		["sight","winch","pitch"],
-		["ferry_hand","mortar","rack"]]
-	const POSTS:={"repeater":"Ratchet","nest":"Gun nest","mortar":"Stovepipe","sight":"Long sight",
+		["ferry_hand","mortar","rack"],
+		["blade","mortar","watch"],
+		["bore","sight","grit"],
+		["watch","blade","sorter"],
+		["bore","flak","nest"]]
+	const POSTS:={"bore":"Bore gun","grit":"Gritter","sorter":"Rag picker","comb":"Road comb","standpipe":"Standpipe","scale":"Checkweigher","condenser":"Condenser","repeater":"Ratchet","nest":"Gun nest","mortar":"Stovepipe","sight":"Long sight",
 		"flak":"Cloudburst","watch":"Night watch","ferry_hand":"Quay runner","rack":"Bottle rack","winch":"Tow hook",
 		"gang":"Line gang","blade":"Blade crew","pitch":"Pitch pot","decant":"Stand scale","capstan":"Mooring post","ball":"Wrecking ball"}
 	var shift:=[]
@@ -47,10 +51,9 @@ class Selector extends Control:
 	func _issue_name(i:int)->String:
 		var site:String=Gate.SITES[selected]
 		var issue:String=Gate.starter(site,ISSUE[i])
-		if selected>=ANCHOR.size():return POSTS.get(issue,issue.capitalize())
 		var order:Array=Gate._file(site,"orders").get_script_constant_map()[ISSUE[i].to_upper()]
 		for pick in order:
-			if pick[1] is String and pick[1]==ANCHOR[selected][i]:
+			if pick[1] is String and pick[1]!=issue and pick[1]==ANCHOR[selected][i]:
 				return POSTS[issue]+"  +  "+POSTS[pick[1]]
 		return POSTS[issue]
 	func _write(point:Vector2,text:String,span:int,tint:Color):

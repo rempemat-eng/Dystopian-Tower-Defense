@@ -54,8 +54,8 @@ jobs:
         if [[ "$SPEED" == 1 ]]; then
           run_check(){
             local code="$1"
-            timeout 240 ./godot --headless -s "test/season/$code.gd" > "$code.txt" 2>&1 || { tail -n 16 "$code.txt"; exit 1; }
-            if grep -E "SCRIPT ERROR|^ERROR:" "$code.txt"; then exit 1; fi
+            timeout 240 ./godot --headless -s "test/season/$code.gd" > "$code.txt" 2>&1 || { tail -n 16 "$code.txt" | sed "s/^/::error::/"; fail=1; return; }
+            if grep -E "SCRIPT ERROR|^ERROR:" "$code.txt"; then fail=1; return; fi
             echo "::notice::CHECK $code $(tail -n 1 "$code.txt")"
           }
           timeout 240 ./godot --headless -s test/season/upper_test.gd -- "$STOP" > contract.txt 2>&1 || { tail -n 16 contract.txt | sed "s/^/::error::/"; fail=1; }
@@ -66,6 +66,10 @@ jobs:
             draw) run_check draw_visual_test ;;
             registry) run_check registry_motion; run_check sound_test ;;
             ferry) run_check ferry_motion ;;
+            beds) run_check beds_check; run_check sound_test ;;
+            gallery) run_check gallery_motion; run_check bore_test ;;
+            zero) run_check zero_motion ;;
+            taps) run_check taps_survey; run_check hauls_test ;;
           esac
         fi
         printf '%s\n' good a b weak spam mortar | xargs -n1 -P 3 bash -c '

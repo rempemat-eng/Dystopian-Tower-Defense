@@ -129,6 +129,21 @@ func _headworks(t:float):
 			var a:=-2.96+2.41*live
 			_l(INK,3,[join+1,y-60,join+1+10*cos(a),y-60+10*sin(a)])
 			_lamp(join+10,y-37,live,3.)
+	# Inspection walk on the hangers. Leave the gauge faces exposed.
+	for anchor in [528,957]:
+		_r(INK,anchor,360,135,10)
+		_r(BRASS,anchor,360,131,2)
+		for j in 2:
+			var x:=int(anchor)+j*122+4
+			_l(INK,5,[x,309,x,377,x+8,387])
+			_l(BRASS,2,[x+3,309,x+3,373])
+		_l(INK,4,[anchor+3,307,anchor+127,307])
+		_l(RUST,2,[anchor+5,329,anchor+126,329])
+		for i in range(8):
+			_r(0x267885,anchor+8+i*14,364,9,3)
+	for i in range(68):
+		var f:=i*43%113
+		_r(0x183951,373+int(i*139)%887,387+int(f%13)+105*(i%2),2+i%11,1+i%3,.54)
 	_crew(573,360,1.84,t,t-2.)
 	_crew(1049,361,1.51,t,t-3.8,true,true)
 	for k in 2:_r(INK,0,548+k*43,1280,6)
@@ -154,11 +169,16 @@ func _market(t:float):
 	for i in 24:
 		_r(INK,(i*721)%1280,482+(i*71)%155,38+i*11%115,1+i%7,.52)
 	for j in 4:
-		_crew(165+j*100,477.+j*11,1.51+j*.14,t,-1.,j%2==0)
-		var x:=192.+j*101
-		_r(INK,x,448+j*11,28,32)
-		_l(INK,4,[x+3,454+j*11,x+9,440+j*11,x+19,440+j*11,x+26,454+j*11])
-		_r(BRASS,x+18,451+j*11,5,17)
+		var px:float=[170.,247.,356.,452.][j]
+		var py:float=[475.,482.,492.,504.][j]
+		_r(INK,px-45,py-1,99,5,.41)
+		_crew(px,py,[1.62,1.49,1.63,1.81][j],t,(-.2 if j==0 else -1.),j!=3,j==1 or j==3)
+		var x:=px+23.
+		_r(INK,x,py-32,27,32)
+		_l(INK,4,[x+3,py-28,x+9,py-40,x+19,py-40,x+24,py-28])
+		_r(ENAMEL if j%2==0 else COPPER,x+4,py-28,17,21)
+		_r(BRASS,x+18,py-28,4,14)
+		_r(INK,x+4,py-20,17,5)
 	# The open standpipe exhausts air and three short slugs of water.
 	_r(INK,221,543,904,167)
 	_r(COPPER,219,543,915,12)
@@ -248,6 +268,7 @@ func _porter(t:float):
 	_p(0x1e5364,[588,475,782,478,789,630,604,631])
 	_r(INK,708,358,183,39)
 	_r(BONE,715,358,160,8)
+	_r(INK,733,358,119,12)
 	_r(WINE,708,379,183,8)
 	for i in 4:
 		var v:=i*45.
@@ -303,6 +324,17 @@ func _porter(t:float):
 	_p(0x54877b,[127,277,198,255,283,287,336,362,261,304,187,289])
 	_p(ENAMEL,[323,393,447,385,481,453,323,486,278,461])
 	_l(BONE,6,[401,391,436,453])
+	_p(0x225260,[160,332,227,345,216,406,150,392])
+	_l(0x64a098,4,[153,353,178,367,222,362])
+	_o(BRASS,180,360,4)
+	_l(ENAMEL,4,[131,293,172,279,201,283])
+	_l(0x154357,8,[370,456,339,441,360,444])
+	# Rolled sleeve seam, repairs and a scuffed thumb.
+	for j in range(5):
+		_l(BRASS,2,[225+j*9,436+j*4,221+j*9,445+j*4],.54)
+	for j in range(18):
+		_l(BRASS,1.5,[587+j*9,494+(j*71)%102,588+j*9+j%9,490+(j*71)%102],.40)
+
 	_p(BRASS,[458,387,522,342,537,381,483,429])
 	_p(RUST,[516,349,547,317,590,310,645,327,635,356,558,392,533,385])
 	for j in 4:

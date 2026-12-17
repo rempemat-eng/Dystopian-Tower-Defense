@@ -17,6 +17,33 @@ var screw:Node3D
 var chute:Node3D
 var flakes:Array[Node3D]=[]
 var track:Array[Node3D]=[]
+var runners:Array[MultiMesh]=[]
+var powder:Array[MultiMesh]=[]
+
+# Retain all 82 independent shoes and the three shades of blown
+# snow. Once the site's climate material is on the mesh, submit
+# those five repeated forms together instead of 121 separate draws.
+func _batch(piece:MeshInstance3D,count:int)->MultiMesh:
+	var group:=MultiMesh.new()
+	group.transform_format=MultiMesh.TRANSFORM_3D
+	group.mesh=piece.mesh
+	group.instance_count=count
+	var actor:=MultiMeshInstance3D.new()
+	actor.multimesh=group
+	actor.name=piece.name
+	actor.material_override=piece.material_override
+	actor.cast_shadow=piece.cast_shadow
+	add_child(actor)
+	return group
+
+func batch():
+	if runners:return
+	for side in 2:runners.append(_batch(track[41*side],41))
+	for colour in 3:powder.append(_batch(flakes[colour],13))
+	for mesh in track:mesh.free()
+	for mesh in flakes:mesh.free()
+	track.clear()
+	flakes.clear()
 
 func travel(t:float)->float:return (t-3.)*.926
 
@@ -159,20 +186,29 @@ func _init(_branch:int=-1):
 func run(e:Dictionary,_map):
 	var t:float=e.age
 	var d:float=e.distance
-	for i in track.size():
+	for i in 82:
 		var a:=i*4.19637/41.-d
-		track[i].position=_shoe(a)+Vector3(-.69,0.,.397*(-1. if i<41 else 1.))
+		var station:=_shoe(a)+Vector3(-.69,0.,.397*(-1. if i<41 else 1.))
 		var tangent:=_shoe(a+.01)-_shoe(a-.01)
-		track[i].rotation.z=atan2(tangent.y,tangent.x)
+		var bearing:=atan2(tangent.y,tangent.x)
+		var form:=Transform3D(Basis(Z,bearing),station)
+		if runners:runners[i/41].set_instance_transform(i%41,form)
+		else:track[i].transform=form
 	screw.rotation.z=t*7.17
 	var charge:float=e.get("banking",0.)
 	chute.rotation.y=PI-.89*(1.-smoothstep(.0,.19,charge))
-	for i in flakes.size():
+	var submitted:=[0,0,0]
+	for i in 39:
 		var k:=fposmod(.393*i+t*1.43,1.)
-		var f:=flakes[i]
-		f.visible=charge>=.19 and k<minf(1.,charge*1.65)
-		if not f.visible:continue
-		f.position=Vector3(1.53-(.389+.289*sin(i*8.))*k,1.244+.64*k-1.837*k*k,-.459-(1.096+.192*sin(2.81*i))*k)
-		f.rotation.z=3.7*k+.847*i
-		f.scale=Vector3.ONE*(.25+1.23*absf(sin(i*.766)))*(.06+.94*sin(k*PI))
+		var visible_flake:=charge>=.19 and k<minf(1.,charge*1.65)
+		if not powder:flakes[i].visible=visible_flake
+		if not visible_flake:continue
+		var tip:=Vector3(1.53-(.389+.289*sin(i*8.))*k,1.244+.64*k-1.837*k*k,-.459-(1.096+.192*sin(2.81*i))*k)
+		var gains:=Vector3.ONE*(.25+1.23*absf(sin(i*.766)))*(.06+.94*sin(k*PI))
+		var form:=Transform3D(Basis(Z,3.7*k+.847*i).scaled(gains),tip)
+		if not powder:flakes[i].transform=form
+		else:
+			powder[i%3].set_instance_transform(submitted[i%3],form)
+			submitted[i%3]+=1
+	for colour in powder.size():powder[colour].visible_instance_count=submitted[colour]
 	roll(t,d)
