@@ -47,16 +47,24 @@ func book(index:int,contract:int):
 			if index==6 and key in ["D","l","w","n","h"]:
 				var road:=1 if key in ["D","h"] else 0
 				check(g.map.traffic.grade(wave,j)==road,label+" quay / lift for "+key)
+		if index==4 and contract!=1 and n>=stages-3:
+			check("t" in traffic and "h" in traffic,label+" carts and salvageable Bowsers remain available")
+			check(wave.bounty_cut>g.waves[stages-4].bounty_cut,label+" reduced late spare parts")
+			if n<stages-1:check(traffic.count("t")<=2,label+" light convoy before the dredger")
 		if contract==1:
 			match index:
-				4:check("k" in traffic and "t" in traffic,label+" wings over the lock")
+				4:
+					check("k" in traffic and "t" in traffic,label+" wings over the lock")
+					if n>=stages-3:check("kkk" in traffic and wave.spacing<.8,label+" close Glider escort")
 				5:
 					var routes:={}
 					for j in traffic.length()-1:
 						if traffic.substr(j,2)=="hv" and wave.grades[j]==wave.grades[j+1]:
 							routes[wave.grades[j]]=true
 					check(routes.size()==2,label+" repair on each road")
-				6:check("ll" in traffic,label+" two consecutive slings")
+				6:
+					check("ll" in traffic,label+" two consecutive slings")
+					if n>=stages-4:check(wave.spacing<.8,label+" second sling follows before the lift returns")
 				7:check("v" in traffic,label+" service van")
 	var issued:Array=g.waves.duplicate(true)
 	var cash:int=g.scrap

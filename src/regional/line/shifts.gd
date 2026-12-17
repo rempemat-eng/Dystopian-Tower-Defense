@@ -58,7 +58,7 @@ const RETURNS:={
 	"canal":[
 		"rr rrr rr","rp rr tr","nrr pr rn","pr oz nrr",
 		"pnn rr rpt","kk kpr prr","rrp nkp pk","rp nk ozp",
-		"kpk rkkn pps","nrt pk krr"],
+		"kpk rkkn pps","nrz pr rr"],
 	"mill":[
 		"bDR","drRb","bDLB","NDbL","LrrB dDb","bDDlbr",
 		"rBDbr","LrbD bDD","bRbD rrb","rLbD bbrr"],
@@ -76,8 +76,8 @@ const RETURNS:={
 # machine on the last wave. Rows are name, HP scale, interval, rest, train.
 const LATE:={
 	"canal":[
-		["Brake shoes",7.06,.82,4.27,"ptpk hks ppnn ozr knkt pph pkkr ntkk ktpr"],
-		["Slack tide",7.82,.84,4.31,"nkt tkpk phrkk tnhp pkkp htk tpnk kkoz rpk"]],
+		["Brake shoes",7.06,.82,4.27,"ptpk hks ppnn ozr knkr ppr pkkr ntkk kzpr"],
+		["Slack tide",7.82,.84,4.31,"nkr rkpk pnrkk tnnp pkkp hzk zpnk kkoz rpk"]],
 	"mill":[
 		["Pulp and dye",2.59,.96,4.17,"LDbdr dvsBn Nhvlr hvrBS llrDDB HVdDd hvsr dbRdd"],
 		["Turn the cloth",2.78,.97,4.23,"HVnrr bdrlh HVSdd lhhvs nDLrr hozr Lddrr hvbD"]],
@@ -121,6 +121,11 @@ static func _east(g,index:int):
 			wave.spacing+=.12
 	for source:Array in LATE[site]:
 		g.waves.insert(g.waves.size()-1,_row(index,source))
+	if site=="canal":
+		# Fast escorts replace loaded trolleys before the dredger arrives.
+		# The lock buys fewer spare parts from these last three dispatches,
+		# while carts, wrecks and the capstan still pay in full.
+		for i in range(g.waves.size()-3,g.waves.size()):g.waves[i].bounty_cut=4
 	g.waves[-1].scale=maxf(g.waves[-1].scale,g.waves[-2].scale)
 
 # Mill capitals take the court. Dock capitals use the ferry except for
@@ -167,9 +172,9 @@ const RETURNS_CHALLENGE:={
 		["Waiting room",1.68,.98,4.44,"rnk kt rrh tkp pnk rkr ntk"],
 		["Two white lines",2.07,.95,4.33,"ozr phk rtk hkn tpk nkr ttkk pnk"],
 		["Cradle run",2.84,.92,4.24,"kpt ktp knn rpk kht tks ozr ntk"],
-		["Dead rope",4.03,.87,4.13,"pkk ktp nhk hrs ozp rkt pkkkt pkn"],
-		["East landing",5.91,.86,4.21,"kkn htpkk tkkp ozp rtnk hnkk skp kkkt"],
-		["Wing over dredger",6.86,.89,4.24,"tk rtpk hkn srr kktX ozp nhkt kktp"]],
+		["Dead rope",5.11,.75,4.13,"pkk ktp nhk hrs ozp rkt pkkkkt pkn"],
+		["East landing",7.54,.70,4.21,"kkn htpkk tkkp ozp rtnk hnkk skp kkkkt"],
+		["Wing over dredger",8.39,.78,4.24,"tk rtpk hkn srr kkktX ozp nhkt kktp"]],
 	"mill":[
 		["Borrowed canvas",.67,1.16,4.23,"drB hvbr DRdb HVbr Bdbr"],
 		["Double stitch",.83,1.12,4.17,"HBdr dhvr BDDR HVbdr Dbbr"],
@@ -183,11 +188,11 @@ const RETURNS_CHALLENGE:={
 		["First pair",.88,1.17,4.62,"LLr brb hbr rbR brb LLr"],
 		["Return tickets",1.08,1.1,4.54,"hrb LLr Nbr hsb rbR LLbr"],
 		["Check both drums",1.36,1.05,4.62,"LhsL rbbr Nrrh rbLL hsrR brrb"],
-		["Second descent",1.68,1.02,4.38,"LLhrb Nbrs hsbL LrbR ozbr hbrb rbrN"],
-		["Unsealed drums",2.18,.87,4.12,"Nhbrb LLbr rbhr ozrh hhsrR bLhrL brbb"],
-		["Lift queue",2.64,.85,3.97,"LLhrr hrrb Nhsr rbrLL hhbs rrrL Lhrb"],
-		["Truck and trailer",3.28,.9,4.44,"LLhrb Nrrs D rbrL Lhbr hsrb LLhr"],
-		["One brake left",3.72,.86,4.32,"LLhrb Nrb hhrL LWhhs bLrhr srLbr hbLhrL"]],
+		["Second descent",1.98,.89,4.38,"LLhrb Nbrs hsbL LrbR ozbr hbrb rbrN"],
+		["Unsealed drums",2.57,.74,4.12,"Nhbrb LLbr rbhr ozrh hhsrR bLhrL brbb"],
+		["Lift queue",3.12,.72,3.97,"LLhrr hrrb Nhsr rbrLL hhbs rrrL Lhrb"],
+		["Truck and trailer",3.87,.77,4.44,"LLhrb Nrrs D rbrL Lhbr hsrb LLhr"],
+		["One brake left",4.39,.73,4.32,"LLhrb Nrb hhrL LWhhs bLrhr srLbr hbLhrL"]],
 	"thaw":[
 		["Turn the ponds",1.09,1.18,4.58,"brvb rbb vrb hbr rvbr brr"],
 		["Cold fingers",1.35,1.09,4.51,"vbhb hsr bvhb nrbr vbrb rhbr"],

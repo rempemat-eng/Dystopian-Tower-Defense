@@ -89,8 +89,12 @@ func shift(site:String,contract:int,style:String,speed:int):
 		check(g.phase=="won" and l.salvage>0,tag+" hold the depot with earned scrap")
 		if contract==1:
 			check(seconds>=480. and seconds<=600.,tag+" challenge duration")
+			if site in ["canal","dock"]:
+				check(g.water>=12 and g.water<=17,tag+" challenge should test an experienced build")
 		else:
 			check(seconds>=720. and seconds<=1080.,tag+" campaign duration")
+			if site=="canal":
+				check(g.scrap<150 and g.water>=18,tag+" put recovered parts to use and hold the third star")
 			check(g.water>=(18 if index<2 else 12) and stars==Book.campaign_stars(g.water),tag+" reserve and stars")
 	else:check(g.towers.size()==4 and rows.back()[3]<=4,tag+" four posts and few refits")
 
