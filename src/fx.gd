@@ -1422,6 +1422,19 @@ func _work(fx:Dictionary,t:float):
 		elif kind=="sorter":_streak(at+drift,at+drift+Vector2(3.,-4.).rotated(i+u*4.),1.9,Color(SAND,1.-u))
 		else:_puff(at+drift,1.6+u*3.,Color(STEAM,.77*(1.-u)))
 
+# A projectile keeps the actual firing joint's release pose. Do not
+# sweep the back of the shell trail to the post's rest pose on frame two.
+# Hold offsets in model space so a zoom never drags them off the carriage.
+# Continuous beams and jets still follow the moving head.
+static func _emission(fx:Dictionary,rig,fallback:Vector3)->Vector3:
+	var scale:=1. if fx.type=="nest" else Map.tower_scale()
+	if fx.has("launch_offset"):return fx.launch_offset*scale
+	if not rig or not rig.has_method("working_tip"):return fallback
+	var local:Vector3=rig.working_tip(fx)
+	if not local.is_finite():return fallback
+	if fx.type not in ["watch","pitch","standpipe"]:fx.launch_offset=local/scale
+	return local
+
 func _shot(fx: Dictionary, p: Vector2, t: float) -> void:
 	var q := Map.screen(Vector2(fx.tx,fx.tz))-Map.lift(fx.get("target_height",0.))
 	# Match the model's horizontal bearing. Deck height changes the endpoint,
@@ -1441,11 +1454,8 @@ func _shot(fx: Dictionary, p: Vector2, t: float) -> void:
 			var age:float=fx.get("age",0.)
 			var kick:=smoothstep(.64,.991,clampf(1.-age*(2.21 if span>.45 else 2.83),0.,1.))
 			offset=seat+Vector3(span-.036*kick,.435+.11*span*kick,.167).rotated(Vector3.UP,-aim.angle())
-		if (fx.type in ["watch","pitch","standpipe"] or (t<.1 and fx.type in ["repeater","sight","flak","mortar","rack","nest"])) and app:
-			var rig=app.get("rigs")
-			if rig and rig.has_method("working_tip"):
-				var local:Vector3=rig.working_tip(fx)
-				if local.is_finite():offset=local
+		if fx.type in ["watch","pitch","standpipe","repeater","sight","flak","mortar","rack","nest"] and app:
+			offset=_emission(fx,app.get("rigs"),offset)
 		height = Map.lift(offset.y).y
 		p += Vector2(offset.x,offset.z)*Map.pixels() - Vector2(0,height)
 	q.y -= _impact_lift(fx)
