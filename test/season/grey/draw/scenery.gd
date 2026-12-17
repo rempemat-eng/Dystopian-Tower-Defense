@@ -71,7 +71,7 @@ func _runoff(b:B,p:Vector3,radius:Vector2,seed_:float):
 	var wet:=drip.finish("Runoff")
 	wet.position=p+Y*.005
 	wet.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	fixed_surface.add_child(wet)
+	add_child(wet)
 	ripples.append(wet)
 
 func _surface(b:B):
@@ -119,7 +119,7 @@ func _blower(b:B,at:Vector3):
 	fan.pipe(-Y*.016,Y*.019,.039,BRASS,10)
 	var rig:=fan.finish("ColdStoreFan")
 	rig.position=at+Y*.145
-	fixed_surface.add_child(rig)
+	add_child(rig)
 	fans.append(rig)
 	for i in 20:
 		var p:=at+Y*.171
@@ -137,10 +137,11 @@ func _door_light(b:B,at:Vector3):
 	var prism:=lamp.finish("ClinicBell",true)
 	prism.position=at+Z*.075
 	prism.visible=false
-	fixed_surface.add_child(prism)
+	add_child(prism)
 	alarms.append(prism)
 
 func advance(t:float):
+	_winch(t)
 	for j in fans.size():fans[j].rotation.y=(6.7+.73*j)*t+.531*cos(t*1.119+j)
 	for i in ripples.size():
 		var splash:=fposmod(t*(.347+.013*(i%9))+i*.381+.089*sin(t*.941+i),1.)
@@ -165,14 +166,42 @@ func _paving(b:B):
 					var end:=a+X*generator.randf_range(.08,.41)+Z*generator.randf_range(-.14,.14)
 					b.line(a,end,.018,SOOT)
 					a=end
-	# Curb remnants outside the playable ground follow the old block line.
-	for k in range(-30,30):
-		for side:float in [-1.,1.]:
-			if side<0. and k in range(19,24):continue
-			if k in range(6,10):continue
-			var pos:=Vector3(k+.47,-.014,side*12.71)
-			b.block(pos,Vector3(.94,.21,.34),.04,STONE)
-			if generator.randf()<.33:b.block(pos+Z*side*.24+Y*.157,Vector3(.92,.37,.32),.05,SOOT)
+	_outer_wall(b)
+
+func _outer_wall(b:B):
+	# The two sides of the old block have different histories. Cut gateways
+	# into the north store wall at the goods tracks and the freight road.
+	# On the south, little survives above the old plinth except fence bars.
+	var dice:=RandomNumberGenerator.new()
+	dice.seed=82649
+	for outward:float in [-1.,1.]:
+		for k in range(-30,30):
+			if outward<0. and (k in range(19,24) or k in range(6,10)):continue
+			if outward>0. and (k in range(6,9) or k in range(-12,-9)):continue
+			var p:=Vector3(k+.47,-.014,outward*12.71)
+			b.block(p,Vector3(.958,.187,.334),.038,STONE.darkened(dice.randf_range(.02,.165)))
+			var plinth:=p+Z*outward*.316
+			b.block(plinth+Y*.126,Vector3(.995,.314,.312),.027,COBBLE)
+			if outward>0. and k in range(-9,6):
+				var end:=plinth-X*.452+Y*.292
+				b.beam(end,end+Y*.461,.043,.062,IRON)
+				for h:float in [.141,.411]:
+					b.beam(end+Y*h,end+Y*h+X*(1. if k<5 else .914),.034,.031,SLATE)
+				if k==5:b.beam(end+X*.914,end+X*.914+Y*.461,.048,.068,IRON)
+				continue
+			var ht:=clampi(int(2.5+sin(k*.89)+1.67*sin(k*.331+outward)),0,5)
+			for j in 2:
+				var top:=plinth-X*(j-.5)*.5+Y*.28
+				for row in ht:
+					if row==ht-1 and dice.randf()<.31:break
+					var mat:=TILE.lerp(SOOT,dice.randf_range(.21,.83))
+					b.block(top+Y*.076,Vector3(.484,.143,.305),.025,mat)
+					top+=Y*.149
+				if ht>3:b.block(top+Y*.071,Vector3(.49,.135,.343),.016,STONE)
+				elif dice.randf()<.478:
+					var tip:=top+X*dice.randf_range(-.074,.074)
+					b.pipe(tip-Y*.029,tip+Y*.182,.016,IRON,5)
+					b.pipe(tip+Y*.182,tip+Y*.244-X*.047,.015,IRON,5)
 
 func _island(b:B,c:Vector3,size:Vector2,height:float,paint:Color):
 	var x:=size.x
@@ -276,7 +305,7 @@ func _clinic(b:B,c:Vector3):
 	# long front bumper crosses the delivery threshold on the last tick.
 	b.block(c,Vector3(3.74,.042,5.16),.118,SLATE)
 	b.block(c+X*.752+Y*.814-Z*.69,Vector3(2.117,1.646,3.687),.14,GREEN)
-	b.block(c-X*1.14+Y*.82+Z*1.94,Vector3(1.33,1.64,1.22),.069,STONE)
+	b.block(c-X*1.14+Y*.82+Z*1.622,Vector3(1.33,1.64,.604),.069,STONE)
 	b.box(c-X*1.104+Y*.864-Z*2.047,Vector3(1.36,1.706,.89),COBBLE)
 	for s:float in [-1.,1.]:
 		var west:=c-X*1.76-Z*.345+Z*s*1.224
@@ -286,6 +315,7 @@ func _clinic(b:B,c:Vector3):
 			b.block(foot+Y*.315,Vector3(.215,.644,.216),.03,BRASS)
 		b.beam(west+Y*1.61,west+Y*1.61+X*1.61,.11,.198,EDGE)
 		b.beam(south+Y*1.61,south+Y*1.61-Z*1.17,.11,.198,EDGE)
+	_service_lift(b,c)
 	var roof:=c+Y*1.806
 	b.block(roof,Vector3(3.76,.382,5.19),.082,GREEN)
 	b.block(roof+Y*.221,Vector3(3.78,.118,5.21),.061,SLATE)
@@ -305,7 +335,7 @@ func _clinic(b:B,c:Vector3):
 	# load them. Raiders empty the four rows from front to back.
 	for i in 20:
 		var box:=B.new()
-		var at:=c+X*(i%5*.555-1.11)+Z*1.242+Z*.313*(i/5)+Y*2.316
+		var at:=c+X*(i%5*.555-1.11)+Z*1.242+Z*.313*(i/5)+Y*2.343
 		box.block(at,Vector3(.52,.226,.287),.023,CREAM)
 		box.block(at+Y*.109,Vector3(.52,.059,.293),.015,STONE)
 		box.beam(at-X*.244+Y*.149,at+X*.244+Y*.149,.075,.013,IRON)
@@ -315,7 +345,7 @@ func _clinic(b:B,c:Vector3):
 			box.box(belt+Z*.147,Vector3(.039,.262,.011),DARK)
 		var rack:=box.finish("ColdCase")
 		racks.append(rack)
-		fixed_surface.add_child(rack)
+		add_child(rack)
 
 # Roof tanks take the place of broken water mains. Each has a tie-down,
 # a fill neck and a downpipe returning through the tar, inside the coping.
@@ -443,6 +473,161 @@ func _threshold(b:B,c:Vector3,dir:Vector3,length:float):
 		b.line(turn,turn+dir*length,.218,SOOT)
 	b.line(c+Y*.031+cross,c+Y*.031-cross,.048,SLATE)
 
+# Cold-chain service shaft. The street-side truck bay stays open. The
+# smaller lift to its left runs from the unloading grid to the ice locker.
+var cage:MeshInstance3D
+var drum:MeshInstance3D
+var hoist_lines:Array[MeshInstance3D]=[]
+const LIFT:=Vector3(-1.361,0.,2.224)
+func _service_lift(b:B,at:Vector3):
+	var p:=at+LIFT
+	b.block(p+Y*.04,Vector3(.809,.052,.674),.031,SLATE)
+	b.block(p-Z*.307+Y*.803,Vector3(.82,1.59,.059),.021,DARK)
+	for floor_y:float in [.124,.936]:
+		var q:=p-Z*.26+Y*floor_y
+		b.box(q+Y*.182,Vector3(.591,.352,.056),GREEN)
+		for i in 5:b.beam(q-X*.281+Y*.067*i+Z*.033,q+X*.281+Y*.067*i+Z*.033,.024,.022,SLATE)
+		b.beam(q-X*.312,q+X*.312,.109,.046,EDGE)
+	var tray:=B.new()
+	var shaft:=B.new()
+	for s:float in [-1.,1.]:
+		var track:=p+X*.358*s
+		b.beam(track,track+Y*1.591,.072,.142,IRON)
+		b.beam(track+Z*.066,track+Z*.066+Y*1.515,.048,.028,EDGE)
+		for n in 4:
+			var brace:=track+Y*(.146+n*.393)
+			b.beam(brace,brace-Z*.318,.065,.074,SLATE)
+		b.pipe(track+Y*1.454-X*.048*s,track+Y*1.454+X*.043*s,.086,STONE,12)
+		var anchor:=X*.259*s+Z*.092
+		shaft.pipe(X*.188*s,X*.304*s,.092,SOOT,16)
+		shaft.pipe(X*.286*s,X*.304*s,.111,IRON,16)
+		shaft.beam(X*.305*s-Y*.099,X*.305*s+Y*.099,.016,.024,BRASS)
+		var rope:=B.new()
+		rope.pipe(Vector3.ZERO,-Y,.01,IRON,7)
+		var line:=rope.finish("LiftChain")
+		line.position=p+anchor+Y*1.454
+		add_child(line)
+		hoist_lines.append(line)
+		tray.beam(anchor-Y*.026,anchor+Y*.041,.062,.059,DARK)
+		tray.beam(X*.31*s-Z*.217,X*.31*s+Z*.233,.041,.082,IRON)
+		tray.beam(X*.305*s+Z*.223,X*.305*s+Z*.223+Y*.227,.036,.042,BRASS)
+	shaft.pipe(-X*.347,X*.347,.036,SLATE,10)
+	drum=shaft.finish("LiftWindlass")
+	drum.position=p+Y*1.454
+	add_child(drum)
+	tray.block(Vector3.ZERO,Vector3(.601,.056,.419),.022,STONE)
+	tray.block(Y*.154,Vector3(.412,.255,.351),.029,CREAM)
+	tray.block(Y*.269,Vector3(.432,.057,.36),.025,GREEN)
+	for s:float in [-1.,1.]:
+		tray.box(X*s*.137+Y*.159+Z*.18,Vector3(.024,.277,.017),SOOT)
+		tray.box(X*s*.137+Y*.299,Vector3(.024,.015,.37),SOOT)
+	tray.beam(-X*.306+Z*.224+Y*.177,X*.306+Z*.224+Y*.177,.028,.044,IRON)
+	cage=tray.finish("DispensaryCage")
+	cage.position=p+Y*.124
+	add_child(cage)
+	# Drip rail and caged frontage lights above the ambulance ramp.
+	var brow:=at+Z*2.59+Y*1.763
+	b.beam(brow-X*1.79,brow+X*1.8,.079,.058,SLATE)
+	for i in 11:
+		var tab:=brow+X*(i*.33-1.65)
+		b.beam(tab+Y*.1,tab+Z*.043-Y*.068,.026,.031,IRON)
+		b.pipe(tab+Z*.027,tab+Z*.067,.018,EDGE,6)
+	for j in 3:
+		var sill:=at+X*(.316+j*.493)+Y*.868+Z*1.167
+		b.block(sill,Vector3(.44,.577,.083),.018,DARK)
+		for n in 5:b.beam(sill-X*.176+Y*(n-2)*.099+Z*.046,sill+X*.176+Y*(n-2)*.099+Z*.046,.039,.061,SLATE)
+	# The medical cases sit on a bolted loading grid, not unsupported
+	# over the standing seams. Empty runners show as boxes are stolen.
+	for i in 6:
+		var foot:=at+X*((i-2.5)*.555)+Y*2.21+Z*1.698
+		b.beam(foot-Z*.625,foot+Z*.645,.04,.048,IRON)
+	for j in 4:
+		var bar:=at+Z*(1.242+.313*j)+Y*2.205
+		b.beam(bar-X*1.42,bar+X*1.42,.168,.049,SLATE)
+	for s:float in [-1.,1.]:
+		var tube:=at+X*s*1.454+Y*2.242
+		b.supply(tube-Z*1.552,tube+Z*.762,.049,2.189,SLATE)
+		b.pipe(tube+Z*.762,tube+Z*.762-Y*.164,.047,IRON,10)
+		for j in 6:
+			var seam:=at+X*(j-2.5)*.578+Z*2.449*s+Y*2.198
+			b.pipe(seam,seam+Y*.018,.015,IRON,6)
+
+func _winch(seconds:float):
+	var beat:=fposmod(seconds,14.)
+	var climb:=smoothstep(1.,3.5,beat)-smoothstep(8.,10.5,beat)
+	cage.position.y=.124+.812*climb
+	drum.rotation.x=-.812*climb/.092
+	for line in hoist_lines:line.scale.y=line.position.y-cage.position.y
+
+# Former cart loading court. Wet slate trampled into the asphalt around
+# the market, scuffed concrete outside the warehouse. The channels are
+# flush, never in playable road space and never hide a post.
+func _gutter(b:B,path:Array,depth:float):
+	var travelled:=0.
+	var last:=0.
+	for i in range(1,path.size()-2):
+		var here:Vector2=path[i]
+		travelled+=here.distance_to(path[i-1])
+		if travelled-last<.369 or i>path.size()-12:continue
+		last=travelled
+		var axis:Vector2=here.direction_to(path[i+1])
+		var f:=Vector3(axis.x,0.,axis.y)
+		for side:float in [-1.,1.]:
+			if sin(travelled*.386+side+depth*7.)<-.51 or generator.randf()<.083:continue
+			var outward:=f.cross(Y)*side
+			var p:=Vector3(here.x,-.008,here.y)+outward*(1.405+generator.randf_range(-.022,.022))
+			var tone:=COBBLE if depth==0. else SLATE
+			b.beam(p-f*.174,p+f*.174,.136,.015,tone.lightened(generator.randf_range(.09,.27)))
+			if generator.randf()<.112:
+				var grate:=p+outward*.138+Y*.003
+				b.beam(grate-f*.158,grate+f*.158,.147,.011,DARK)
+				for j in 7:
+					var slot:=grate+f*(j-3)*.043+Y*.01
+					b.beam(slot-outward*.079,slot+outward*.079,.021,.014,STONE)
+
+func _reserve_yard(b:B,store:Callable):
+	# Cold store service run and the freight platform. Lines on the
+	# paving follow actual loading bays. No barricades across traffic.
+	for row in [[-16.19,-9.985,3.85],[-23.72,-.051,2.47],[-16.58,7.909,4.24],
+			[6.927,-5.342,6.911],[17.59,3.087,5.31],[-3.93,6.792,3.542]]:
+		var a:=Vector3(row[0],-.013,row[1])
+		for side:float in [-1.,1.]:
+			var edge:=a+Z*.136*side
+			b.line(edge,edge+X*row[2],.026,STONE.darkened(.087))
+		for i in int(row[2]/.274):
+			if generator.randf()>.11:
+				var stroke:=a+X*.274*i
+				b.line(stroke-Z*.116,stroke+X*.201+Z*.116,.039,STONE.darkened(generator.randf_range(.03,.22)))
+	# Trolleys, a portable oxygen bank in the triage yard, and the
+	# open roller stand serving the ambulance turnaround. Each loading
+	# unit clears as a whole if the player builds over it.
+	for row in [[-2.788,4.984,1],[-16.727,-6.351,2],[5.669,-8.716,3],[14.211,5.077,1]]:
+		_barrow(store.call(),Vector3(row[0],-.019,row[1]),row[2])
+	for row in [[-3.088,3.861,4],[14.755,4.154,7],[-21.485,2.034,5],[17.826,-7.082,3]]:
+		var p:=Vector3(row[0],-.024,row[1])
+		var rack:B=store.call()
+		rack.block(p+Y*.046,Vector3(1.479,.113,.649),.026,SOOT)
+		for s:float in [-1.,1.]:
+			var end:=p+X*.68*s
+			for side:float in [-1.,1.]:
+				var rail:=end+Z*side*.279
+				rack.beam(rail,rail+Y*.53,.053,.044,IRON)
+			rack.beam(end-Z*.308+Y*.5,end+Z*.308+Y*.5,.054,.056,IRON)
+			rack.beam(end-Z*.22+Y*.307,end+X*(-s*.282)-Z*.22+Y*.105,.046,.041,SLATE)
+			rack.beam(p+Z*.277*s-X*.68+Y*.314,p+Z*.277*s+X*.68+Y*.314,.037,.051,GREEN)
+		for k in int(row[2]):
+			var foot:=p+X*(k*.176-.517)+Y*.088
+			var paint:Color=[GREEN,STONE,IRON,SLATE][(k+row[2])%4]
+			rack.pipe(foot,foot+Y*.491,.08,paint,10)
+			rack.pipe(foot+Y*.474,foot+Y*.528,.082,EDGE,10,.036)
+			rack.pipe(foot+Y*.524,foot+Y*.582,.026,BRASS,8)
+			rack.pipe(foot+Y*.549,foot+Y*.561,.046,SLATE,9)
+		for s:float in [-1.,1.]:
+			var latch:=p+Z*.111*s+Y*.419
+			rack.beam(latch-X*.68,latch+X*.68,.031,.039,IRON)
+			rack.beam(latch-X*.68-Z*.158,latch-X*.68+Z*.158,.036,.046,SLATE)
+			rack.beam(latch+X*.68-Z*.158,latch+X*.68+Z*.158,.036,.046,SLATE)
+
 func build_site(map):
 	generator.seed=87031
 	var b:=B.new()
@@ -459,14 +644,44 @@ func build_site(map):
 			"arcade":_arcade(b,p)
 			"rail":_rail(b,p)
 			_:_block(b,p,row[2],i)
+	_gutter(b,map.road,0.)
+	_gutter(b,map.lower,1.)
 	_yard_stock(b,_depots)
+	_yard_stock(b,_reserve_yard)
 	fixed_surface.add_child(b.finish("ArcadeCourt"))
 
+# The anti-cab screen engages at .66. Raise the track above the cab
+# before the leading leaf slides out. Retraction follows the same path
+# backwards. The last leaf runs outside the wheel arch, not over the bed.
 func _raise(rig,e:Dictionary):
-	var rise:=smoothstep(0.,.59,e.screen)
-	rig.lift.position.y=.49+.489*rise
-	for i in 3:rig.wings[i].position.x=(i-1)*.847*smoothstep(.373,.66,e.screen)
+	var rise:=smoothstep(0.,.475,e.screen)
+	rig.lift.position.y=.49+.526*rise
+	for i in 3:rig.wings[i].position.x=(i-1)*.807*smoothstep(.47,.66,e.screen)
+	rig.hand.rotation.z=.021*sin(7.4*e.age)-.086*rise
 	rig.roll(e.age,e.distance)
+
+# A shallow folded rain cap makes the shield readable from end-on at
+# the freight turn. Both sliding leaves tuck under it on their own tracks.
+func _rain_cap(rig):
+	# Allow the folded tie bars and the tally badge their full depth.
+	# Keep the innermost guide clear of the insulated cases beside it.
+	for i in 3:rig.wings[i].position.z=(i-1)*.15-.072
+	var b:=B.new()
+	var lip:=Y*.713-Z*.072
+	b.block(lip,Vector3(1.032,.055,.41),.033,IRON)
+	for side:float in [-1.,1.]:
+		var end:=lip+X*.427*side
+		b.beam(end-Z*.176+Y*.029,end+Z*.176+Y*.029,.037,.017,EDGE)
+		b.box(end-Y*.046,Vector3(.104,.048,.064),SLATE)
+		for sign_:float in [-1.,1.]:
+			var rivet:=end+Z*.139*sign_+Y*.036
+			b.pipe(rivet,rivet+Y*.011,.014,IRON,6)
+		var crease:=lip+Z*.162*side+Y*.028
+		b.beam(crease-X*.504,crease+X*.504,.033,.016,STONE)
+	for j in 3:
+		var stroke:=lip+X*((j-1)*.117)+Y*.029
+		b.line(stroke-Z*.099,stroke+Z*.099+X*.036,.044,CREAM)
+	rig.lift.add_child(b.finish("ShutterRainCap"))
 
 func _burst(rig,e:Dictionary):
 	rig.roll(e.distance,e.age)
@@ -494,6 +709,7 @@ func sync_local(g,_time:float):
 			rig=null
 		if not rig:
 			rig=Shutter.new() if e.type=="shutter" else Ward.new()
+			if e.type=="shutter":_rain_cap(rig)
 			rig.set_meta("unit",e.type)
 			add_child(rig)
 			fleet[e.id]=rig
