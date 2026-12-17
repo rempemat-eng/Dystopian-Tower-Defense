@@ -50,14 +50,16 @@ func _node(parent:Node3D,p:Vector3)->Node3D:
 func _metal(parent:Node3D,b:B,id:String):
 	return Hand.piece(parent,b,"Arcade"+id+str(refit))
 
-func _init(branch:int=-1):
+func _init(branch:int=-1,stage:int=0):
 	refit=branch
+	if not stage:stage=1 if branch<0 else 6
 	if refit==0:radius=.318
 	crown=Vector3(REACH,2.19 if refit==1 else 1.84,0.)
 	pivot=_node(self,Vector3.ZERO)
 	_base()
 	_boom()
 	_weight()
+	if stage>1:_tackle(stage)
 	Finish.dress(self,PEER,"",true)
 	for i in 16:
 		var bits:=B.new()
@@ -69,6 +71,71 @@ func _init(branch:int=-1):
 		add_child(piece)
 		sparks.append(piece)
 	pose(0.,Vector3(REACH,.52,0.))
+
+func _tackle(stage:int):
+	# Bolt the auxiliary hoist and its oil reservoir to the rotating
+	# counterweight, away from the operator's ladder and the chain path.
+	var b:=B.new()
+	var axle:=Vector3(-.601,.676,.629)
+	b.block(axle-Z*.107,Vector3(.237,.345,.044),.015,GREEN)
+	b.pipe(axle-Z*.105,axle+.066*Z,.118,SHADE,18)
+	for end:float in [-.074,.067]:
+		b.pipe(axle+Z*end,axle+Z*(end+.015),.147,GALV,20)
+	for i in 7:
+		var p:=axle+Z*(i*.017-.051)
+		b.pipe(p,p+.013*Z,.124,STEEL if i!=5 else RUST,18)
+	b.pipe(axle+Z*.078,axle+Z*.094,.096,STEEL,20)
+	for j in 4:
+		var spoke:=X.rotated(Z,j*PI*.5+.25)
+		b.beam(axle+Z*.095,axle+Z*.095+spoke*.086,.021,.02,OCHRE)
+	b.pipe(axle+Z*.095,axle+Z*.126,.039,LIGHT,7)
+	b.beam(axle-.13*Y,axle-Y*.204-Z*.121,.047,.052,STEEL)
+	if stage>=3:
+		var sole:=Vector3(-.856,.45,.204)
+		b.block(sole,Vector3(.306,.077,.335),.016,GALV)
+		for d:float in SIDE:
+			var stay:=sole+Z*d*.125
+			b.beam(stay-X*.112,stay+X*.136+Y*.177,.042,.035,STEEL)
+		preload("res://src/regional/line/refit_shapes.gd").flask(b,sole+Y*.039,.521,.112,GREEN)
+		var port:=sole+Y*.537+Z*.084
+		b.pipe(port,port+Z*.17,.022,SHADE,8)
+		b.pipe(port+Z*.17,axle-Z*.083+Y*.077,.022,STEEL,8)
+	if stage>=5:
+		var heel:=Vector3(.264,.57,0.)
+		var axis:=heel.direction_to(crown)
+		var normal:=Vector3(-axis.y,axis.x,0.)
+		for s:float in SIDE:
+			if refit==0:
+				# Hydraulic brake and ram rod lie outboard of the lattice.
+				var p:=heel.lerp(crown,.28)+Z*.169*s
+				b.pipe(p,p+axis*.54,.073,GREEN,12)
+				b.pipe(p+axis*.512,p+axis*.572,.078,STEEL,12)
+				b.pipe(p+axis*.57,p+axis*.824,.031,LIGHT,10)
+				for tip:Vector3 in [p,p+axis*.827]:
+					b.pipe(tip+Z*.055*s,tip-Z*.118*s,.051,GALV,8)
+					b.beam(tip-Z*.078*s,tip-Z*.078*s+normal*.108,.047,.053,STEEL)
+			else:
+				# External guys spread the longer jib's load to both cheeks.
+				var hanger:=crown+Z*.291*s-axis*.513
+				var anchor:=heel+X*.242+Z*.346*s-Y*.14
+				b.pipe(anchor,hanger,.028,GALV,10)
+				b.pipe(anchor,anchor+anchor.direction_to(hanger)*.68,.064,GREEN,12)
+				b.beam(hanger,crown-axis*.513,.066,.077,STEEL)
+				b.pipe(hanger-Z*.065,hanger+Z*.065,.071,OCHRE,10)
+	if stage==6:
+		for s:float in SIDE:
+			if refit==0:
+				var p:=crown+Z*.102*s
+				b.pipe(p,p+.092*Z*s,.141,GALV,18)
+				b.pipe(p+.092*Z*s,p+.116*Z*s,.115,GREEN,18)
+				b.pipe(p+.116*Z*s,p+.146*Z*s,.049,OCHRE,8)
+			else:
+				var top:=TOP+Y*.236+Z*.122*s
+				b.beam(TOP+Z*.122*s,top,.058,.044,GREEN)
+				b.beam(top,crown+Z*.077*s,.031,.036,GALV)
+				b.beam(top,Vector3(-.644,.916,.122*s),.039,.044,STEEL)
+				b.pipe(top-Z*.044,top+Z*.044,.084,OCHRE,12)
+	_metal(pivot,b,"CableTackle"+str(stage))
 
 func _base():
 	var b:=B.new()
@@ -111,9 +178,9 @@ func _base():
 	# Near side operator position. Toe plate, slotted brake levers and
 	# ladder share the rotating base. Leave the outside face open.
 	var foot:=Vector3(-.078,.437,.341)
-	b.block(foot+Y*.168,Vector3(.14,.041,.165),.011,PINE)
-	b.pipe(foot,foot+.15*Y,.044,SHADE)
-	b.block(foot-X*.092+.231*Y,Vector3(.035,.158,.173),.01,PINE)
+	b.block(foot-X*.031+.127*Y,Vector3(.114,.028,.18),.011,PINE)
+	b.pipe(foot,foot+.132*Y,.041,SHADE)
+	b.block(foot-X*.109+.231*Y,Vector3(.035,.158,.173),.01,PINE)
 	for x in [-.336,.343]:
 		for z in [.185,.487]:
 			b.beam(Vector3(x,.42,z),Vector3(x-.041,1.115,z),.03,.033,STEEL)

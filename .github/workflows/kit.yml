@@ -7,13 +7,13 @@ permissions:
   contents: write
 jobs:
   render:
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[kit-180]'))
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[kit-180]') || contains(github.event.head_commit.message, '[kit-tiers]'))
     runs-on: ubuntu-latest
     timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
-        design: [ball, ferry, bore, shutter, lineboat, clearing, manifold, salvage, ballast, cornice, mainhead]
+        design: ${{ fromJSON(contains(github.event.head_commit.message, '[kit-tiers]') && '["ball","ferry","bore"]' || '["ball","ferry","bore","shutter","lineboat","clearing","manifold","salvage","ballast","cornice","mainhead"]') }}
     env:
       DESIGN: ${{ matrix.design }}
     steps:
@@ -46,8 +46,27 @@ jobs:
         }
         cd /tmp/concepts
         python3 - <<'PY'
-        import subprocess, os, json
+        import csv, subprocess, os, json, struct
         d=os.environ['DESIGN']
+        def dimensions(filename):
+            with open(filename,'rb') as f:
+                header = f.read(24)
+            assert header[:8] == b'\x89PNG\r\n\x1a\n', filename
+            return struct.unpack('>II',header[16:24])
+        assert dimensions(d+'.png') == (2304,1220)
+        if d in ('ball','ferry','bore'):
+            assert dimensions(d+'-refits.png') == (2288,1840)
+            with open(d+'-prices.csv',encoding='utf-8') as f:
+                ledger = list(csv.DictReader(f))
+            assert [r['stage'] for r in ledger]==['Issue','II','III','Q1','Q2','Q3','E1','E2','E3']
+            for branch in (ledger[3:6],ledger[6:]):
+                total=0
+                order=ledger[:3]+branch
+                for i,row in enumerate(order):
+                    total+=int(row['price'])
+                    assert row['concept']==d and int(row['price'])>0
+                    assert int(row['total'])==total and int(row['sell'])==total*65//100
+                    assert row['next']==(order[i+1]['price'] if i<5 else '0')
         parts=json.loads(subprocess.check_output(['ffprobe','-loglevel','error','-show_streams','-of','json',d+'.mp4']))['streams']
         v,a=parts
         assert v['width']==1920 and v['height']==1080 and a['codec_name']=='aac'
@@ -56,7 +75,11 @@ jobs:
         PY
         ffmpeg -i "$DESIGN.mp4" -af volumedetect -f null - 2>&1 | grep mean_volume | tee volume
         awk '/mean_volume/{if ($(NF-1)<-60) exit 1}' volume
-        zip -q "$DESIGN-study.zip" "$DESIGN.png" "$DESIGN.mp4"
+        files=("$DESIGN.png" "$DESIGN.mp4")
+        case "$DESIGN" in
+          ball|ferry|bore) files+=("$DESIGN-refits.png" "$DESIGN-prices.csv") ;;
+        esac
+        zip -q "$DESIGN-study.zip" "${files[@]}"
     - name: Supply the studio proofs to the draft
       env:
         GH_TOKEN: ${{ github.token }}

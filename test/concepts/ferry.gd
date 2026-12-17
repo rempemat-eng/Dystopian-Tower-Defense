@@ -59,14 +59,92 @@ func _node(host:Node3D,at:Vector3)->Node3D:
 func _metal(host:Node3D,b:B,id:String):
 	return Hand.piece(host,b,"Quay"+id+str(refit))
 
-func _init(branch:int=-1):
+func _init(branch:int=-1,stage:int=0):
 	refit=branch
+	if not stage:stage=1 if branch<0 else 6
 	_shore()
 	_cradle()
 	_gun()
+	if stage>1:_landing(stage)
 	Finish.dress(self,PEER,"",true)
 	_spray()
 	pose(0.,TARGET)
+
+func _landing(stage:int):
+	# All new weight is mounted on shore. The carriage and its tow
+	# remain free along both fixed wires, even with the broad gunwale.
+	var b:=B.new()
+	var heel:=Vector3(-2.253,.067,.590)
+	b.block(heel,Vector3(.513,.137,.574),.024,GALV)
+	var drum:=heel+.248*Y
+	for d:float in SIDE:
+		var rim:=drum+Z*.137*d
+		b.pipe(rim,rim+Z*.019*d,.165,SEA,18)
+		var leg:=rim+Z*.043*d
+		b.beam(leg,leg-Y*.184,.058,.067,IRON)
+		b.pipe(rim,rim+Z*d*.086,.044,ORANGE,8)
+	for i in 12:
+		var p:=drum+Z*(i*.022-.132)
+		b.pipe(p,p+.02*Z,.132,Color("ad8b59"),16)
+	b.pipe(drum-X*.129,drum-X*.129+Z*.054-Y*.162,.013,PINE)
+	if stage>=3:
+		var rail:=Vector3(-2.286,.136,.014)
+		for s:float in SIDE:
+			var foot:=rail+X*.172*s
+			b.block(foot-Y*.066,Vector3(.122,.142,.449),.02,PINE)
+			b.block(foot+Y*.006,Vector3(.097,.043,.52),.007,IRON)
+		for i in 2:
+			var p:=rail+Y*(.121+i*.188)
+			b.block(p,Vector3(.438,.173,.349),.016,SEA if i==0 else PINE)
+			b.block(p+Y*.081,Vector3(.453,.025,.357),.008,ORANGE)
+			for s:float in SIDE:
+				b.block(p+X*.13*s,Vector3(.039,.197,.36),.006,IRON)
+			b.block(p-X*.228,Vector3(.015,.052,.119),.006,CHALK)
+		var cleat:=rail+Y*.404
+		for s:float in SIDE:
+			b.beam(cleat+Z*.066*s,cleat+Z*.066*s+Y*.068,.015,.013,IRON)
+		b.pipe(cleat+Y*.068-Z*.073,cleat+Y*.068+Z*.073,.014,GALV)
+	if stage>=5:
+		if refit==0:
+			# Cover the return drum with a trimmed spray hood.
+			for side:float in SIDE:
+				var p:=heel+X*.207*side+Z*.232
+				b.pipe(p,p+.646*Y,.021,IRON)
+				b.beam(p+Y*.614,p+Y*.592-Z*.507,.049,.04,GALV)
+				b.beam(p+Y*.341,p+Y*.593-Z*.182,.026,.033,IRON)
+			for i in 6:
+				var x:=heel+Y*.646+X*(i*.081-.203)+Z*.235
+				b.beam(x,x-Z*.529-Y*.022,.083,.026,SEA if i<5 else ORANGE)
+				b.pipe(x,x-Z*.529-Y*.022,.015,GALV,8)
+		else:
+			# A load hook swings out over the ammunition staging crib.
+			var p:=heel-X*.203+Z*.193
+			b.pipe(p,p+Y*.956,.041,IRON)
+			b.pipe(p+Y*.274,p+Y*.508,.057,ORANGE)
+			var tip:=p+Y*.897-Z*.737
+			b.beam(p+Y*.899,tip,.057,.06,SEA)
+			b.beam(p+Y*.412,tip+Z*.247,.041,.041,GALV)
+			b.pipe(tip-X*.044,tip+X*.044,.067,BRASS,12)
+			b.pipe(tip,tip-Y*.273,.012,TAR)
+			b.pipe(tip-Y*.273,tip-Y*.323+Z*.049,.02,GALV)
+			b.pipe(tip-Y*.323+Z*.049,tip-Y*.286+Z*.089,.019,GALV)
+	if stage==6:
+		for s:float in SIDE:
+			var foot:=Vector3(-1.29,.17,ENDS*s)
+			if refit==0:
+				var mast:=foot+Y*1.306
+				b.beam(mast-X*.223,mast+X*.241,.331,.039,SEA)
+				for d:float in SIDE:
+					b.beam(mast+X*.221*d,mast-Y*.221,.036,.036,GALV)
+					b.beam(mast+X*.221*d-Z*.16,mast+X*.221*d+Z*.16,.03,.044,ORANGE)
+			else:
+				var lid:=foot+Y*.246+Z*.148*s
+				b.block(lid,Vector3(.34,.36,.184),.019,SEA)
+				b.block(lid+Y*.179,Vector3(.376,.04,.21),.008,GALV)
+				for d:float in SIDE:
+					b.beam(lid+X*.121*d,foot+X*.207*d,.069,.061,IRON)
+					b.beam(lid+X*.121*d-Y*.18+Z*.09*s,lid+X*.121*d+Y*.165+Z*.09*s,.032,.027,ORANGE)
+	_metal(self,b,"Tender"+str(stage))
 
 func _roller(host:Node3D,at:Vector3,r:float,w:float,id:String)->Node3D:
 	# Axis along X. A groove between the two cheeks traps the cable.
@@ -171,11 +249,13 @@ func _cradle():
 	# strut runs down the back and under the platform like a lift fork.
 	for s:float in SIDE:
 		var heel:=offset-X*(length-.018)+Z*half*s-Y*.081
-		b.beam(Vector3.ZERO,heel,.044,.041,IRON)
+		var back:=-X*(length-.063)
+		b.beam(Vector3.ZERO,back,.044,.041,IRON)
+		b.beam(back,heel,.044,.041,IRON)
 		b.beam(heel,heel+X*length*2.,.053,.06,GALV)
 		b.pipe(heel+Y*.114,heel+X*.154,.014,BRASS)
 		if refit!=0:
-			b.pipe(X*.058,heel+X*(length*.488),.016,IRON)
+			b.pipe(back,heel+X*.222,.016,IRON)
 	var bow:=X*(offset.x+length-.003)
 	b.beam(Vector3.ZERO,bow,.042,.038,IRON)
 	b.beam(bow,offset+X*(length-.003)+Y*.295,.033,.033,IRON)
@@ -238,14 +318,16 @@ func _cradle():
 	if refit==1:
 		var stool:=offset-X*.6
 		b=B.new()
-		b.block(stool+.178*Y,Vector3(.151,.042,.169),.018,PINE)
-		b.pipe(stool,stool+.165*Y,.041,IRON)
-		b.pipe(stool+Vector3(.242,.03,.068),stool+Vector3(.242,.03,.365),.017,BRASS)
+		b.block(stool-X*.03+.127*Y,Vector3(.117,.028,.172),.018,PINE)
+		b.pipe(stool,stool+.132*Y,.041,IRON)
+		b.pipe(stool+Vector3(.242,.07,.137),stool+Vector3(.242,.07,.365),.017,BRASS)
 		_metal(cage,b,"MotorSeat")
 		brake=Hand.new()
 		cage.add_child(brake)
 		brake.task="gang"
 		brake.person(brake,stool)
+		for part:Node3D in brake.worker.get_children():
+			if part.name=="Quadrantgang":part.position.x+=.031
 
 func _gun():
 	gun=_node(rider.worker,Vector3(.004,.435,.163))
@@ -291,8 +373,8 @@ func _spray():
 
 func pose(seconds:float,target:Vector3):
 	var t:=seconds
-	var start:=1.53
-	var end:=3.39 if refit==0 else 4.38 if refit==1 else 3.93
+	var start:=2.48
+	var end:=start+(.72 if refit==0 else 1.60 if refit==1 else 1.37)
 	var progress:=smoothstep(start,end,t)
 	var crossing:=clampf((t-start)/(end-start),0.,1.)
 	car.position.z=TRAVEL*(1.-2.*progress)

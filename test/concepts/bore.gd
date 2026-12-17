@@ -36,18 +36,21 @@ var seat:=Node3D.new()
 var slide:=Node3D.new()
 var hand:=Person.new()
 var branch:int
+var rank:int
 var rails:=[]
 var length:float
 var previous:=-1.
 
-func _init(refit:int=-1):
-	branch=refit
+func _init(refit:int=-1,stage:int=0):
+	rank=stage if stage>0 else 1 if refit<0 else 6
+	branch=refit if rank>=4 else -1
 	length=1.128 if branch==0 else .901
 	_footing()
 	add_child(seat)
 	seat.position=BASE
 	seat.add_child(slide)
 	_mount()
+	if rank>=2:_service()
 	if branch==1:
 		_tube(-.188)
 		_tube(.188)
@@ -93,7 +96,9 @@ func _footing():
 		b.beam(mark+X*.034,mark+Y*.034*direction+X*.025,.013,.014,LINEN)
 		for slot:float in [-.047,-.012]:
 			b.block(mark+X*slot+Y*.044*direction,Vector3(.014,.049,.004),0.,LINEN)
-	for i in branch+2:b.block(plate+Vector3(.114+.027*i,0,.026),Vector3(.016,.098,.004),.001,LINEN)
+	for i in rank:
+		var cut:=plate+Vector3(.111+.029*(i%3),.042-.086*floori(i/3.),.026)
+		b.block(cut,Vector3(.017,.055,.004),.001,LINEN)
 	# Overlapping snow on the far beam, weighted towards the north heel.
 	for i in 11:
 		var root:=Vector3(-.535+i*.078,.187,-.507)
@@ -113,13 +118,13 @@ func _mount():
 		b.pipe(pivot-X*.346-Y*.125,pivot+X*.39-Y*.125,.023,LIP,10)
 	b.beam(-Y*.32-Z*.224,-Y*.32+Z*.561,.097,.074,STEEL)
 	# The operator stands outside the recoil rails, on the rotating walk.
-	var deck:=Vector3(-.093,-.37,.473)
-	b.block(deck,Vector3(.663,.05,.326),.021,STEEL)
-	for j in 10:b.block(deck+Vector3(-.283+.063*j,.023,0),Vector3(.048,.016,.299),.005,LIP)
-	b.block(deck+Z*.166,Vector3(.635,.062,.027),.005,PAINT)
-	b.beam(Vector3(-.346,-.355,.364),Vector3(-.346,-.188,.364),.029,.029,GUN)
-	b.beam(Vector3(-.346,-.191,.364),Vector3(-.346,-.191,.582),.024,.024,STEEL)
-	b.beam(Vector3(-.346,-.19,.569),Vector3(-.346,-.36,.569),.024,.025,STEEL)
+	var deck:=Vector3(-.093,-.37,.518)
+	b.block(deck,Vector3(.663,.05,.416),.021,STEEL)
+	for j in 10:b.block(deck+Vector3(-.283+.063*j,.023,0),Vector3(.048,.016,.389),.005,LIP)
+	b.block(deck+Z*.211,Vector3(.635,.062,.027),.005,PAINT)
+	b.beam(Vector3(-.408,-.355,.424),Vector3(-.408,-.188,.424),.029,.029,GUN)
+	b.beam(Vector3(-.408,-.191,.424),Vector3(-.408,-.191,.672),.024,.024,STEEL)
+	b.beam(Vector3(-.408,-.19,.659),Vector3(-.408,-.36,.659),.024,.025,STEEL)
 	# Tank bands, non-return line, and a high pressure reservoir on Q.
 	var depot:=Vector3(-.133,-.184,-.374)
 	if branch==0:depot.y=.045
@@ -142,7 +147,7 @@ func _mount():
 	Thaw.mount(seat,b,"Bearing",Vector3.ZERO)
 	seat.add_child(hand)
 	hand.task="flak"
-	hand.person(seat,deck+Vector3(-.154,.048,0),false,false)
+	hand.person(seat,deck+Vector3(-.154,.026,.042),false,false)
 
 func _tube(lane:float):
 	var b:=B.new()
@@ -168,13 +173,15 @@ func _tube(lane:float):
 		var base:=X*(.235+.019*j)
 		b.pipe(base,base+X*.007,r+.007,HIDE,14)
 	b.block(Vector3(-.042,r*1.853,0),Vector3(.238,.064,.098),.009,GUN)
-	b.pipe(Vector3(-.17,r*2.16,0),Vector3(.09,r*2.16,0),.043,STEEL,16)
-	b.pipe(Vector3(.05,r*2.16,0),Vector3(.101,r*2.16,0),.038,BRASS,12)
-	b.pipe(Vector3(.101,r*2.16,0),Vector3(.103,r*2.16,0),.03,Color("2b4955"),12)
+	if branch!=1 or rank<6:
+		b.pipe(Vector3(-.17,r*2.16,0),Vector3(.09,r*2.16,0),.043,STEEL,16)
+		b.pipe(Vector3(.05,r*2.16,0),Vector3(.101,r*2.16,0),.038,BRASS,12)
+		b.pipe(Vector3(.101,r*2.16,0),Vector3(.103,r*2.16,0),.03,Color("2b4955"),12)
 	b.pipe(-X*.23-Y*.171,X*.334-Y*.171,.041,LIP)
 	b.pipe(-X*.405-Y*.171,-X*.089-Y*.171,.063,STEEL,12)
 	b.block(Vector3(-.273,-.115,0),Vector3(.081,.129,.071),.007,GUN)
 	b.block(Vector3(.219,-.115,0),Vector3(.077,.133,.062),.008,STEEL)
+	if rank>=5:_brace(b,tip,lane)
 	Thaw.mount(slide,b,"Projector",Z*lane)
 	rails.append({"z":lane})
 
@@ -233,3 +240,76 @@ func pose(seconds:float,target:Vector3):
 			var v:=Vector3((i%4-1)*.81,.69+i*.129,sin(i*5.4)*1.16)
 			flake.position=foot+forward*along+v*age-Y*(age*age*5.)
 			flake.basis=Basis(Quaternion(X,(v-Y*age*10.).normalized()))
+
+func _service():
+	# II • The loading tray moves with the operator's deck. The front
+	# edge clears the widest pair of recoil slides even at full travel.
+	var b:=B.new()
+	var foot:=Vector3(.395,-.351,.534)
+	b.block(foot,Vector3(.382,.074,.251),.014,STEEL)
+	b.beam(foot-X*.045,Vector3(.114,-.317,.139),.043,.069,GUN)
+	for j in 3:
+		b.block(foot+Vector3(.112*(j-1),.041,0),Vector3(.104,.021,.235),.007,HIDE)
+	b.block(foot+Y*.132,Vector3(.318,.159,.224),.019,Color("45605d"))
+	for d:float in [-.099,.099]:
+		var tongue:=foot+X*d
+		b.block(tongue+Y*.13,Vector3(.032,.163,.231),.006,GUN)
+		b.block(tongue+Y*.174+Z*.118,Vector3(.034,.045,.015),.004,BRASS)
+	b.block(foot+Y*.207,Vector3(.344,.046,.247),.009,LIP)
+	b.beam(foot+Y*.151+Z*.113-X*.052,foot+Y*.151+Z*.113+X*.052,.008,.017,SNOW)
+	# III • Three steel clearing shafts racked on a slight forward rake.
+	if rank>=3:
+		for j in 3:
+			var heel:=foot+X*((j-1)*.103)+Y*.229
+			var tip:=heel+Vector3(.046,.342,.018)
+			b.pipe(heel,tip,.033,LIP,12)
+			b.pipe(tip,tip+Y*.073,.033,GUN,12,.007)
+			b.pipe(heel,heel+Y*.093,.042,BRASS,12)
+			b.pipe(tip-Y*.064,tip-Y*.023,.037,PAINT,12)
+		for v:float in [-.151,.151]:
+			b.beam(foot+Y*.218+X*v,foot+Y*.436+X*(v+.029),.027,.036,GUN)
+		for strip:float in [-.033,.057]:
+			b.block(foot+Y*.423+X*.025+Z*strip,Vector3(.35,.054,.021),.007,STEEL)
+	if rank==6 and branch==0:
+		# Deep seam • a second receiver bottle, above the first one,
+		# on a pair of angled bearers with a common return manifold.
+		var upper:=Vector3(-.14,.306,-.57)
+		S._turn(b,upper,X,[[-.332,.04],[-.29,.109],[.184,.109],[.244,.052],[.269,.036]],[STEEL,Color("506461"),LIP,BRASS],18)
+		for d:float in [-.214,.115]:
+			var at:=upper+X*d
+			b.pipe(at,at+X*.042,.116,GUN,16)
+			var link:=Vector3(at.x,.045,-.374)
+			b.beam(at,link,.048,.054,STEEL)
+			b.beam(at,Vector3(at.x,-.247,-.364),.036,.036,LIP)
+			b.block(at+Y*.113,Vector3(.056,.026,.079),.006,SNOW)
+		S._wire(b,[upper+X*.248,upper+X*.322,Vector3(.162,.082,-.479),Vector3(.089,.051,-.374)],.021,BRASS)
+	Thaw.mount(seat,b,"LoadingTray",Vector3.ZERO)
+
+func _brace(b,tip:float,lane:float):
+	if branch==0:
+		# Long throw • a deep recoil-buffer sleeve over the forward rail.
+		var centre:=X*(tip-.363)
+		S._turn(b,centre,X,[[-.206,.075],[-.173,.131],[.132,.131],[.168,.094]],[LIP,STEEL,GUN],16)
+		for d:float in [-.153,.079]:
+			b.pipe(centre+X*d,centre+X*(d+.049),.141,PAINT,16)
+		for j in 8:
+			var rib:=centre+Y.rotated(X,j*TAU/8.)*.13
+			b.beam(rib-X*.134,rib+X*.112,.021,.018,BRASS)
+	else:
+		# Double track • split bearing, clamped from the outside. Both
+		# tubes move on one slide, including the shared slide equaliser.
+		var side:=signf(lane)
+		var yoke:=Vector3(.513,0,side*.098)
+		b.block(yoke,Vector3(.188,.223,.071),.018,Color("859288"))
+		b.pipe(yoke,yoke+Z*side*.078,.072,PAINT,12)
+		b.pipe(yoke+Z*side*.069,yoke+Z*side*.088,.034,BRASS,8)
+		b.beam(yoke,Y*.152+X*.581,.049,.038,STEEL)
+		b.beam(Y*.152+X*.581,Y*.165+X*.582-Z*lane,.056,.051,LIP)
+		if rank==6:
+			# Crosscut • twin elevated sights kept parallel by a crossbar.
+			var optic:=Vector3(-.046,.312,0)
+			for k:float in [-.097,.088]:
+				b.beam(optic+X*k,optic+X*k-Y*.169,.025,.029,BRASS)
+			S._turn(b,optic,X,[[-.19,.072],[-.148,.053],[.088,.053],[.137,.084],[.169,.084]],[GUN,STEEL,LIP,PAINT],14)
+			b.pipe(optic+X*.169,optic+X*.174,.067,Color("284b53"),16)
+			b.beam(optic,optic-Z*lane,.067,.052,GUN)

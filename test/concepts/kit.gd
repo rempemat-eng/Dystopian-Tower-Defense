@@ -8,7 +8,8 @@ const Depot=preload("res://src/depots.gd")
 const Plan=preload("res://src/map.gd")
 const Lot=preload("res://test/concepts/backlot.gd")
 const ZOOM:=1.65
-const NAMES:=["ISSUE","REFIT Q","REFIT E"]
+const NAMES:=["ISSUE","REFIT Q3","REFIT E3"]
+const Tiers=preload("res://test/concepts/tier_sheet.gd")
 
 class Caption extends Node2D:
 	const Heavy=preload("res://art/fonts/barlow-900.ttf")
@@ -258,7 +259,13 @@ func run():
 	boat=id=="lineboat"
 	width=data.get("WIDTH",9. if id=="ferry" else 7.5)
 	lighting()
-	if mode!="clip":await sheet()
+	if mode!="clip":
+		await sheet()
+		if crew and not await Tiers.new().render(self):
+			push_error("Invalid upgrade proof for "+id)
+			audio.free()
+			quit(1)
+			return
 	if mode!="stills":
 		root.add_child(audio)
 		audio.set_levels(36,92)
