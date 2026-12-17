@@ -2,10 +2,10 @@ extends RefCounted
 ## The Standpipe's coherent core and broken sheet share one transient mesh.
 ## All presentation coordinates derive from the simulation clock and camera.
 const Map=preload("res://src/map.gd")
-const SECTIONS:=19
+const SECTIONS:=39
 const BANDS:=[-1.31,-1.,-.64,-.31,.07,.49,.88,1.31]
-const INK:=[Color("49778600"),Color("315767bb"),Color("488599f2"),Color("84b4bfea"),
-	Color("d7edecff"),Color("bededdfa"),Color("8fbac6ca"),Color("b2dadd00")]
+const INK:=[Color("49778600"),Color("425b63a8"),Color("65909bcf"),Color("98bcc6e2"),
+	Color("e6f1f1f8"),Color("bededdfa"),Color("8fbac6ca"),Color("b2dadd00")]
 const FOAM:=Color("d4edef")
 const WATER:=Color("678e9e")
 var vertices:=PackedVector2Array()
@@ -65,12 +65,18 @@ func ribbon(p:Vector2,q:Vector2,t:float,alpha:float,r:float)->bool:
 		var u:=lerpf(tail,1.,float(slice)/(SECTIONS-1))
 		var wave:=sin(20.*u-31.*t)
 		var froth:=cos(39.*u-42.*t)
-		var strength:=alpha*(1.-smoothstep(.65,.99,u)*(.77+.22*froth))
+		# Pockets of air move with the water. Split the outer third into
+		# irregular strands while keeping the pressure core at the lip.
+		var broken:=smoothstep(.41,.92,u)
+		var air:=.5+.5*sin(64.*u-54.*t+1.33*froth)
+		var strength:=alpha*(1.-smoothstep(.61,.99,u)*(.79+.20*froth))*(1.-broken*air*.89)
 		var span:=r*taper(u)*(1.+(.091*wave+.044*froth)*u)
 		var at:=point(p,q,t,u)
 		for band in bands:
 			vertices[k+band]=at+normal*span*(BANDS[band]+.11*wave*u)
 			var base:Color=INK[band]
+			var glint:=maxf(0.,sin(band*4.73+46.*u-48.*t+.85*wave))
+			base=Color(base.lerp(FOAM,.40*glint*glint),base.a)
 			inks[k+band]=Color(base,base.a*strength*(.936+.064*wave))
 	return true
 
@@ -82,16 +88,20 @@ func paint(f,p:Vector2,q:Vector2,t:float,a:float,width:float,extra:String):
 		RenderingServer.canvas_item_add_triangle_array(f.get_canvas_item(),indices,vertices,inks)
 		# Foam peels off the core. The fastest drops catch the grained
 		# edge while the smallest collapse into a curtain of mist.
-		for i:int in 6+f._count(12):
+		for i:int in 9+f._count(18):
 			var life:=fposmod(i*.618+2.1*t,1.)
 			var u:=.25+.75*life
 			if u<smoothstep(.54,.98,t):continue
 			var at:=point(p,q,t,u)
-			var slip:=r*life*life*sin(i*17.8)
-			var drift:=side*slip*2.45+Vector2.DOWN*(r*life*life*1.16)
+			var slip:=r*life*life*sin(i*17.8)*(1.3+.44*absf(cos(i*6.96)))
+			var drift:=side*slip*2.45+Vector2.DOWN*(r*life*life*1.74)
 			var drop:=at+drift
 			var opacity:=a*sin(life*PI)
-			f._streak(drop-forward*r*(.54+life),drop,r*.42,Color(FOAM,.89*opacity))
+			var strand:=r*(.23+.19*absf(sin(i*8.1)))
+			f._streak(drop-forward*r*(.37+1.42*life),drop,strand,Color(FOAM,.96*opacity))
+			if i%2==0 and life>.37:
+				var bead:=drop+forward*r*.45
+				f.draw_circle(bead,strand*.68,Color(FOAM,.88*opacity),true,-1.,true)
 			if i%3==0:f._puff(drop,r*(.38+life*1.23),Color(FOAM,.52*opacity))
 	# A broad impact fan turns back towards the nozzle, then falls.
 	# Reserve a few large drops independently of the shared mist quota.
@@ -100,7 +110,7 @@ func paint(f,p:Vector2,q:Vector2,t:float,a:float,width:float,extra:String):
 	for i:int in 6+f._count(14):
 		var u:=clampf((t-(i%5)*.052)*1.55,0.,1.)
 		if u<=0. or u>=1.:continue
-		var radial:=side*sin(i*7.46)*(.24+.046*(i%5))-forward*(.02+.17*cos(i*2.3))
+		var radial:=side*sin(i*7.46)*(.27+.058*(i%5))-forward*(.11+.19*cos(i*2.3))
 		var up:=Map.lift(.24+.078*(i%4))
 		var at:=q+radial*scale*u-up*4.*u*(1.-u)+Map.lift(.23)*u
 		var heading:=(radial*scale-up*(4.-8.*u)+Map.lift(.23)).normalized()
