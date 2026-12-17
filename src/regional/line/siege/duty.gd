@@ -5,7 +5,7 @@ extends RefCounted
 const Road=preload("res://src/road_crews.gd")
 const BASE:={
 	"bore":{"name":"Bore gun","cost":154,"range":5.85,"damage":67,"rate":.61},
-	"ball":{"name":"Wrecking ball","cost":148,"range":2.56,"damage":51,"rate":.44},
+	"ball":{"name":"Wrecking ball","cost":148,"range":3.10,"damage":51,"rate":.44},
 	"ferry_hand":{"name":"Quay runner","cost":123,"range":4.95,"damage":32,"rate":1.94}}
 const HELP:={
 	"bore":"Drive a shaft through a line of cabs. Misses aircraft and buried drills.",
@@ -39,7 +39,7 @@ static func terms(job:String,level:int,branch:int)->Dictionary:
 		s.damage=[51,83,112,65,77][i]
 		s.force=1.04 if q else (1.96 if cap else 1.75)
 		s.cabs=level+1 if wide else 2
-		if wide:s.range=3.05
+		if wide:s.range=3.35
 	elif job=="bore":
 		s.damage=[67,99,132,78,92][i]
 		s.rate=[.61,.53,.56,.64,.72][i]

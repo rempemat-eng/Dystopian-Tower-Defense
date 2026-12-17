@@ -328,7 +328,9 @@ func _boom():
 	boom=_node(pivot,crown)
 	# The centre of each link stays one pitch below its predecessor.
 	# Links feed through the head as the drum winds in, never stretch.
-	for i in 31:
+	# Allow the right-hand reach and the last 13 cm of nose contact.
+	# The drum takes up the unused links on every shorter strike.
+	for i in (37 if refit==1 else 31):
 		var k:=B.new()
 		for j in 12:
 			var a:=TAU*j/12.
