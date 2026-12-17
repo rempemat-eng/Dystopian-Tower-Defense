@@ -13,7 +13,14 @@ for source in current baseline; do
   else
     git archive refs/tags/v1.7.2 -- src art test main.tscn project.godot | tar -x -C "$stage"
     cp test/frontier/line/{working_post,crew_reel}.gd "$stage/test/frontier/line/"
-    "$editor" --headless --path "$stage" --import >"$stage/import.log"
+    # Both trees use the same imported textures, fonts and music. Copy
+    # the cache only after checking their source files. The Long sight
+    # meshes are native .res files loaded from each tree separately.
+    if git diff --quiet refs/tags/v1.7.2 HEAD -- art ':!art/crew_shift.res'; then
+      cp -a "$repo/.godot" "$stage/"
+    else
+      "$editor" --headless --path "$stage" --import >"$stage/import.log"
+    fi
   fi
   export XDG_DATA_HOME="$stage/save"
   # Override maximised mode to avoid interference from the host window manager.
