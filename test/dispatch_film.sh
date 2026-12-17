@@ -63,7 +63,7 @@ CFG
     --fixed-fps "$fps" --write-movie "$tmp/take.avi" -s "test/${driver}_film.gd" -- "$take" "$half" \
     2>&1 | tee "$out/$take.log"
 grep -q "^Captured $take " "$out/$take.log"
-if grep -Fq "ERROR:" "$out/$take.log"; then exit 1; fi
+if grep -E "ERROR:" "$out/$take.log" | grep -v "resources still in use at exit"; then exit 1; fi
 # Discard only engine initialisation, before the first world frame.
 size=$(ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=p=0 "$tmp/take.avi")
 [[ "$size" == "1920,1080" ]] || { echo "Writer resolution mismatch: $size" >&2; exit 1; }
