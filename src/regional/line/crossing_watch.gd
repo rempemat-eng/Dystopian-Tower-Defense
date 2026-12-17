@@ -15,7 +15,7 @@ const SALT:=[
 		"Cover the new high flight path above the causeway."],
 	# Midpoint. The first Road boss has a reinforced hull. A flatbed
 	# runs directly behind the Bowser in the second escort.
-	["Priority crossing",7.06,0.67,4.44,"rcozrrbbrz rr zr rbbrcr bzrozbr bhdsr bbrccz rozzbrb brrrbr",
+	["Priority crossing",6.39,0.69,4.55,"rozrrbbrz rbb zr rbbrcr bzrozbr bhdsr bbrccz rozzbrb brrrbr",
 		"Stop the lead Road boss before it waves a Breaker through."],
 	["Salt sweep",5.01,1.13,5.58,"bbrr brrbr rbbbh drsbr rbrbr bbbbr rrrb",
 		"Use the gap between light patrols to improve the far bend."],

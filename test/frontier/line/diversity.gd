@@ -1,7 +1,7 @@
 extends "res://test/frontier/line/modes_runs.gd"
 ## Campaign counterfactuals. The first-arrival roster, the shutter/brake/pump
 ## policy, salvage timing and the 60 Hz dispatch clock are the reference's.
-## Only orders change. Run with -- <site> <a|b|spam>. Use -- all dry to check
+## Only orders change. Run with -- <site> <a|b|spam|mortar>. Use -- all dry to check
 ## all the first-arrival kits and opening orders without running a wave.
 const West=Previous.West
 const East=Previous.East
@@ -37,12 +37,18 @@ const COURTS:=[
 const BRAKE:=[
 	[1,"scale"],[6,"repeater"],[0,0],[2,"capstan"],[1,1],[6,0],[0,0],[6,0],[1,1],
 	[3,"sight"],[3,1],[3,1],[5,"pitch"],[5,0],[5,0],[7,"sight"],[7,0],[7,0],
-	[8,"repeater"],[8,0],[8,0],[2,0],[2,0],[10,"sight"],[10,0],[10,0]]
+	[8,"repeater"],[8,0],[8,0],[2,0],[2,0],[10,"sight"],[10,0],[10,0],[4,"repeater"],[4,1],[4,1]]
 
 # Uses the same signed purchase syntax as the western campaign pilots.
 static func west_plan(index:int,variant:String)->String:
 	if variant=="mortar":
-		return "s1 m2 u2 u2 m4 u3 u3 m3 u4 u4 m5 u5 u5 m1 u6 u6 m6 u7 u7 m15 u8 u8"
+		var pits:=["2 4 3 5 1 6 15","1 2 3 14 5 11 9","3 0 1 4 5 2 6","1 6 2 7 8 9 4"]
+		var order:="s1"
+		var id:=1
+		for position in pits[index].split(" "):
+			id+=1
+			order+=" m%s u%d u%d"%[position,id,id]
+		return order
 	if variant=="winch":
 		return "s1 w2 u2 u2 w4 v3 u3 w3 u4 u4 w5 v5 u5 w1 u6 u6 w6 v7 u7 w15 u8 u8"
 	if variant=="spam":
@@ -52,11 +58,20 @@ static func west_plan(index:int,variant:String)->String:
 			id+=1
 			order+=" r%d %s%d u%d"%[position,"v" if id%2 else "u",id,id]
 		return order
-	if variant=="a":return West.SOLD[index]+[""," m4 u7 u7"," f4 u7 u7"," u6"][index]
+	if variant=="a":
+		# Low pass also fires into the shoulder when there is no flight.
+		if index==1:return West.SOLD[1].replace("x5 u3","x5 v3")+" m4 u7 u7"
+		return West.SOLD[index]+["",""," f4 u7 u7"," u6"][index]
 	if index==1:return "v1 j2 v2 u1 u2 r1 v3 u3 j3 u4 u4 r14 v5 u5 x5 u6 u6 r11 v7 u7 r9 v8 u8"
-	return West.NO_PIT[index]+["",""," u7 u7",""][index]
+	# Fit the return post for aircraft before the last flights arrive.
+	return West.NO_PIT[index]+["",""," v7 u7",""][index]
 
 static func east_plan(index:int,variant:String)->Array:
+	if variant=="mortar":
+		var order:=[]
+		for position in [0]+SITES[index]:
+			order.append_array([[position,"mortar"],[position,0],[position,0]])
+		return order
 	if variant=="spam":
 		var order:=[[0,0],[0,0]]
 		for position in SITES[index]:
@@ -66,8 +81,8 @@ static func east_plan(index:int,variant:String)->Array:
 	match index:
 		4:return TOWPATH if a else CROSSFIRE
 		5:return COURTS if a else East.Mill.PLANS[2]
-		6:return East.Dock.PLANS[2]+[[8,"sight"],[8,0],[8,0],[5,"repeater"],[5,1],[5,1]] if a else BRAKE
-		_:return East.Thaw.PLANS[1] if a else East.Thaw.PLANS[3]+[[2,"grit"],[2,1],[2,1]]
+		6:return East.Dock.PLANS[2]+[[8,"sight"],[8,0],[8,0],[4,"repeater"],[4,1],[4,1]] if a else BRAKE
+		_:return East.Thaw.PLANS[1] if a else East.Thaw.PLANS[3]+[[2,"grit"],[2,1],[2,1],[5,"sight"],[5,0],[5,0]]
 
 class Yard:
 	static func buy(g,orders:Array):
@@ -132,6 +147,7 @@ func compare(index:int,variant:String,dry:bool):
 		return
 	Shifts.apply(g,index,0)
 	var opening:int=g.scrap
+	if index>=4 and variant=="mortar":check(g.sell(g.towers.front().id),tag+" sell starter")
 	var rows:=[]
 	while g.phase=="build" and rows.size()<g.waves.size():
 		var start:int=g.water
@@ -177,9 +193,9 @@ func _initialize():
 	for index in Book.IDS.size():
 		if sites!="all" and Book.IDS[index] not in sites.split(","):continue
 		for variant in ["a","b","spam","winch","mortar"]:
-			if index!=0 and variant in ["winch","mortar"]:continue
+			if index!=0 and variant=="winch":continue
 			if request not in ["all","dry"] and variant not in request.split(","):continue
 			compare(index,variant,request=="dry")
 			runs+=1
-	check(runs>0,"Invalid filter. Expected site and a, b or spam.")
+	check(runs>0,"Invalid filter. Expected site and a, b, spam or mortar. Deadwater also accepts winch.")
 	quit(int(errors!=0))

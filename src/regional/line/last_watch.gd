@@ -103,12 +103,12 @@ static func apply(g):
 	var dock:bool=g.map.id=="dock"
 	g.waves.resize(3)
 	if not dock:
-		# Let the first van stall the heavy cab one lesson before a Picker
-		# can haul it away. The next pair tests the switch while it resets.
+		# Let the first van stall a Bowser one lesson before a Picker
+		# can haul it away. The next crew follows a bank of ice runners.
 		g.waves[1].formation="vhrb bbr vbrb rbr vbb"
 		g.waves[1].scale=1.67
-		g.waves[2].formation="vhsbv rnrb vsnb bbv rbn"
-		g.waves[2].scale=1.86
+		g.waves[2].formation="vbrn bbnr vhbsrv rnbbv"
+		g.waves[2].scale=1.92
 	for i in 3:g.waves[i].brief=INDUCTION[0 if dock else 1][i]
 	for row:Array in (DOCK if dock else THAW):
 		var wave:={"name":row[0],"scale":row[1],"spacing":row[2],"gap":row[3],
