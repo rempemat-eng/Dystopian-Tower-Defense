@@ -51,8 +51,12 @@ const WIDTHS:=[.702,.67,.64,.576]
 const DEPTHS:=[.71,.558,.71,.597]
 # Every sill carries the same low socket on the camera-facing edge. This
 # stays below the operator platform, even when the shed follows the road.
-const SHIELD:=Vector3(-.19,.177,.952)
-const SHIELD_FACE:=SHIELD+Vector3.BACK*.036
+# An inclined casting clears the lowest boot sole (0.214) and turns the
+# stencil towards the reader. All the trades use the same bracket.
+const SHIELD:=Vector3(-.19,.108,.909)
+const UP:=Vector3(0.,.8,-.6)
+const OUT:=Vector3(0.,.6,.8)
+const SHIELD_FACE:=SHIELD+OUT*.023
 
 # Cast bedding is deliberately broken up. Never run a ring round a post.
 # Pairs of edge strips give the four trades different plans from overhead.
@@ -103,18 +107,21 @@ static func foundation(b,job:String,_level:int):
 static func badge(b,job:String,level:int):
 	var centre:=SHIELD
 	# Bolted tongue from the bedding to the foot of the shield.
-	b.block(Vector3(centre.x,.028,.68),Vector3(.295,.055,.59),.01,IRON)
-	b.block(Vector3(centre.x,.064,.922),Vector3(.444,.122,.067),.008,Color("403e34"))
-	b.block(centre,Vector3(.451,.246,.064),.017,Color("587442") if job=="blade" else tint(job))
+	b.block(Vector3(centre.x,.021,.68),Vector3(.295,.041,.59),.01,IRON)
+	b.block(Vector3(centre.x,.069,.867),Vector3(.313,.12,.053),.008,Color("403e34"))
+	b.beam(centre-UP*.097,centre+UP*.097,.451,.04,Color("587442") if job=="blade" else tint(job))
 	for line:Vector3 in bars(job):
-		b.block(centre+Vector3((line.x+.5*line.z-3.5)*.029,(3.-line.y)*.029,.034),Vector3(.029*line.z,.029,.004),.001,CHALK)
+		var p:=SHIELD_FACE+Vector3.RIGHT*(line.x+.5*line.z-3.5)*.026+UP*(3.-line.y)*.024
+		b.beam(p-UP*.012,p+UP*.012,.026*line.z,.006,CHALK)
 	for i in level:
-		b.block(centre+Vector3(-.186+.031*i,0,.034),Vector3(.021,.169,.005),.001,CHALK)
+		var p:=SHIELD_FACE+Vector3.RIGHT*(-.186+.031*i)
+		b.beam(p-UP*.071,p+UP*.071,.021,.006,CHALK)
 
 # Training stripes sit below the glyph. Never count these as shift tiers.
 static func training(b,count:int):
 	for i in mini(3,count):
-		b.block(Vector3(SHIELD.x-.135+i*.135,.028,.979),Vector3(.108,.041,.009),.003,CHALK)
+		var p:=SHIELD_FACE+Vector3.RIGHT*(-.135+i*.135)-UP*.092
+		b.beam(p-UP*.009,p+UP*.009,.106,.009,CHALK)
 
 static func issue(paint:ShaderMaterial,job:String):
 	var c:=tint(job).lerp(Color("805840"),.26)

@@ -32,6 +32,7 @@ func exercise_plate(face:MeshInstance3D):
 	require(face.get_child_count()==1,"one set of training marks")
 	var radius:=0.
 	for p:Vector3 in face.mesh.get_faces():radius=maxf(radius,Vector2(p.x,p.z).length())
+	require(face.mesh.get_aabb().end.y<.21,"casting above step")
 	require(radius<1.07,"casting radius "+str(radius))
 	for step in (12 if t.type=="comb" else 1):
 		if t.type=="comb":body.rotation.y=step*TAU/12.
