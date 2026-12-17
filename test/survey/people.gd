@@ -1,11 +1,17 @@
 extends SceneTree
 ## Export the actual deformed hierarchy from the cycle player. No stand-in
 ## capsules. Store the rigid surfaces only once per revision, then poses.
+## bash test/survey/check.sh --fittings --azimuth [job ...]
+## This extra pass samples the release pose every ten degrees. A reported
+## frame is a bearing index, starting along +X and turning towards +Z.
+const BEARINGS:=36
 const Bench=preload("res://test/frontier/line/cycle_review.gd")
 const Hands=preload("res://src/shift_hands.gd")
 func _initialize():call_deferred("run")
 func run():
 	var args:=OS.get_cmdline_user_args()
+	var around:="--azimuth" in args
+	if around:args.remove_at(args.find("--azimuth"))
 	var stream:=FileAccess.open(args[0],FileAccess.WRITE)
 	for key in Bench.R.WATCH:
 		if args.size()>1 and not key in args:continue
@@ -31,7 +37,7 @@ func run():
 				parts.append([mesh,owner,held])
 			stream.store_pascal_string(key+"/"+str(option)+"/"+str(model[1]))
 			stream.store_32(parts.size())
-			var length:=Bench.STRIKE+ceili(frame.period*Bench.RATE)+12
+			var length:=BEARINGS if around else Bench.STRIKE+ceili(frame.period*Bench.RATE)+12
 			stream.store_32(length)
 			for part in parts:
 				var node:MeshInstance3D=part[0]
@@ -41,7 +47,17 @@ func run():
 				stream.store_32(raw.size()/3)
 				stream.store_buffer(raw.to_byte_array())
 			for tick in length:
-				if tick:frame.advance(tick)
+				if around:
+					var along:=Vector2.from_angle(TAU*tick/BEARINGS)
+					frame.square=along*frame.square.length()
+					# Each gunner tracks an actual target, unlike the
+					# central swivel which uses the middle of the lane.
+					if key=="nest":
+						for i in frame.targets.size():
+							var p:=frame.square+along.orthogonal()*(i-(frame.targets.size()-1)*.5)*.542
+							frame.targets[i].position=Vector3(p.x,0.,p.y)
+					frame.advance(Bench.STRIKE)
+				elif tick:frame.advance(tick)
 				var base:Transform3D=frame.body.global_transform.affine_inverse()
 				for part in parts:
 					var node:MeshInstance3D=part[0]

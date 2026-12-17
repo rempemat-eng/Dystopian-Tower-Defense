@@ -109,14 +109,16 @@ static func _monitor(b,stage:int,branch:int):
 	var port:=base-Z*.274
 	if branch==0:
 		# Standby pressure hose folded between the two service unions.
-		var top:=port+Y*.899
+		# Keep the return bend outside the full sweep of the nozzle.
+		var rack:=port+X*.153-Z*.054
+		var top:=rack+Y*.899
 		var run:=Vector3(.802,0.,-.598).normalized()
 		var hinge:=run.cross(Y)
 		var r:=.16
 		b.pipe(port-Z*.135,port+Z*.135,.06,ENAMEL,12)
 		for k:float in SIDES:
 			var joint:=port-Z*k*.132
-			var fold:=port+run*r*k+Y*.531
+			var fold:=rack+run*r*k+Y*.531
 			b.pipe(joint,joint+Y*.149,.074,ENAMEL,12)
 			b.pipe(joint+Y*.108,joint+Y*.159,.085,BRASS,12)
 			b.pipe(joint+Y*.154,fold,.055,Color("b89557"),12)
@@ -134,10 +136,14 @@ static func _monitor(b,stage:int,branch:int):
 		b.beam(port,base-Z*.283,.092,.08,IRON)
 		b.pipe(port,port+Z*.46,.054,ENAMEL)
 		b.block(port-Y*.079,Vector3(.156,.153,.142),.022,STEEL)
-		var riser:=port+Y*.56
-		b.pipe(port,riser+Y*.237,.094,ENAMEL,12)
-		for h in [.156,.573]:
-			b.pipe(port+Y*h,port+Y*(h+.043),.126,BRASS,10)
+		# A pair of elbows moves the screen away from the twin nozzle.
+		var elbow:=port+Y*.35
+		var riser:=port+Y*.56+X*.06-Z*.171
+		b.pipe(port,elbow,.094,ENAMEL,12)
+		b.pipe(elbow,riser,.094,ENAMEL,12)
+		b.pipe(riser,riser+Y*.237,.094,ENAMEL,12)
+		for collar:Vector3 in [port+Y*.156,riser+Y*.013]:
+			b.pipe(collar,collar+Y*.043,.126,BRASS,10)
 		port=riser
 		b.pipe(port+Y*.207,port+Y*.679,.135,IRON,18,.171)
 		for j in 13:

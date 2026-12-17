@@ -49,28 +49,30 @@ static func _run(b,path:Array,r:float,metal:Color):
 		b.pipe(a,a+d.normalized()*(r*1.42),r*1.36,BRASS,9)
 
 static func _spares(b,stage:int):
-	# Blades park on edge in two forked sleepers, below the advancing arm.
+	# Two forked sleepers reach past the sweep of the rotating service
+	# step (0.86 m). Keep the discs and the narrow vertical bottle on
+	# the outboard face so the step can pass at every bearing.
 	for h:float in [.065,.234]:
-		var bar:=Vector3(.857,.086,h)
-		b.beam(bar-X*.271,bar+X*.104,.115,.105,IRON)
+		var bar:=Vector3(.949,.086,h)
+		b.beam(bar-X*.363,bar+X*.074,.115,.105,IRON)
 		for s:float in BOTH:
-			var lug:=bar+X*s*.082
+			var lug:=bar+X*s*.063
 			b.beam(lug,lug+Y*.208,.041,.042,GUIDE)
 	for s:float in BOTH:
-		var c:=Vector3(.862+s*.031,.316,.144)
+		var c:=Vector3(.949+s*.031,.316,.144)
 		b.pipe(c-X*.012,c+X*.012,.204,STEEL,24)
 		b.pipe(c-X*.017,c+X*.017,.134,LEAD,18)
 		b.pipe(c-X*.02,c+X*.02,.066,BRASS,12)
 		for j in 18:
 			var r:=Z.rotated(X,TAU*j/18.+s*.075)
 			b.beam(c+r*.194,c+r.rotated(X,.045)*.222,.036,.026,EDGE)
-	b.pipe(Vector3(.757,.316,.144),Vector3(.97,.316,.144),.024,RUST,8)
+	b.pipe(Vector3(.879,.316,.144),Vector3(1.026,.316,.144),.024,RUST,8)
 	if stage>=3:
-		var heel:=Vector3(.867,.116,-.202)
-		b.block(heel-Y*.046,Vector3(.264,.109,.284),.024,IRON)
-		b.beam(heel-Y*.05,heel-Y*.05-X*.295,.072,.073,STEEL)
-		Stock.flask(b,heel,.37,.118,GUIDE)
-		_run(b,[heel+Y*.412,heel+Y*.448,heel+Y*.448-X*.123,heel+Y*.041-X*.123],.014,RUBBER)
+		var heel:=Vector3(.948,.116,-.202)
+		b.block(heel-Y*.046,Vector3(.167,.109,.211),.024,IRON)
+		b.beam(heel-Y*.05,heel-Y*.05-X*.373,.072,.073,STEEL)
+		Stock.flask(b,heel,.316,.082,GUIDE)
+		_run(b,[heel+Y*.352,heel+Y*.399,heel+Y*.399-Z*.118,heel+Y*.041-Z*.118,heel+Y*.041-Z*.08],.014,RUBBER)
 
 static func _shield(b,full:bool):
 	# The second cowl brackets the outboard ends of the twin axle.
