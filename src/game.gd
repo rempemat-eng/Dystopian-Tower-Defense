@@ -1461,7 +1461,7 @@ func run_summary() -> Dictionary:
 	for tower in towers:
 		best = _leading_tower(best, tower)
 	var stars := 0
-	if phase == "won" and not challenge and not overtime:
+	if phase == "won" and not challenge and not overtime and line_contract != 3:
 		if line_contract==0:stars=1+int(water>=12)+int(water>=18)
 		else:stars=1+int(water>=map.star_water)+int(challenge_met())
 	return {

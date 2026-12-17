@@ -32,7 +32,13 @@ jobs:
         export XDG_DATA_HOME="$(mktemp -d)"
         status=0
         timeout 1560 ./godot --headless -s test/finish/journey.gd 2>&1 | tee journey.log || status=$?
-        grep -E '^JOURNEY |^PROVED |SCRIPT ERROR|^ERROR:' journey.log | head -40 | sed 's/^/::notice::/' || true
+        # GitHub keeps at most ten annotations of one kind per step. Group
+        # three receipts with escaped line breaks so the entire route survives.
+        python3 - <<'PY'
+        lines = [s.strip() for s in open("journey.log") if s.startswith(("JOURNEY ", "PROVED ", "SCRIPT ERROR", "ERROR:"))]
+        for i in range(0, len(lines), 3):
+            print("::notice::" + "%0A".join(s.replace("%", "%25") for s in lines[i:i+3]))
+        PY
         test "$status" -eq 0
         if grep -E 'SCRIPT ERROR|^ERROR:' journey.log; then exit 1; fi
         grep -q '^PROVED .*"cleared":16,.*"errors":0,' journey.log

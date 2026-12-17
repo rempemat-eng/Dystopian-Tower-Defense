@@ -75,6 +75,10 @@ func card(index:int):
 				var gate:int=b.formation.find(Ultra.ESCORT[index][2])
 				verify(b.formation.left(gate).contains(marker),id+" late escort")
 				verify(b.formation.length()==a.formation.length()+marker.length(),id+" replaced boss convoy")
+		g.phase="won"
+		verify(g.run_summary().stars==0,id+" awarded campaign stars")
+	ordinary.phase="won"
+	verify(ordinary.run_summary().stars==3,id+" campaign award changed")
 
 func _initialize():
 	for i in 16:card(i)

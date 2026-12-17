@@ -159,14 +159,15 @@ func build_site(m):
 		var zone:Array=m.SCENERY[i]
 		var p:=Vector3(zone[1].x,0.,zone[1].y)
 		match zone[0]:
-			"bath":Q.baths(b,p)
+			"bath":
+				Q.baths(b,p)
+				Yard.nameplate(b,p+Vector3(.073,1.938,1.319),"BATH",1.313)
+				Yard.pole(b,amber,p+Vector3(-2.2,0.,1.162),2.38,X)
 			"market":Q.market(b,p)
 			"dwellings":Q.dwelling(b,p,zone[2],i)
 			"cistern":Q.cistern(b,p)
-	var bath:=Vector3(-18.84,0.,5.09)
-	Yard.nameplate(b,bath+Vector3(.073,1.938,1.319),"BATH",1.313)
 	Yard.nameplate(b,Vector3(5.43,1.956,-8.018),"WASH",1.069)
-	for mark in [[bath+Vector3(-2.2,0.,1.162),X], [Vector3(-13.89,0.,-7.23),X], [Vector3(22.548,0.,6.977),-X], [Vector3(14.445,0.,2.253),X], [Vector3(-23.186,0.,-4.41),-X], [Vector3(8.77,0.,-7.837),-X], [Vector3(18.93,0.,10.883),-X]]:
+	for mark in [[Vector3(-13.89,0.,-7.23),X], [Vector3(22.548,0.,6.977),-X], [Vector3(14.445,0.,2.253),X], [Vector3(-23.186,0.,-4.41),-X], [Vector3(8.77,0.,-7.837),-X], [Vector3(18.93,0.,10.883),-X]]:
 		Yard.pole(b,amber,mark[0],2.38,mark[1])
 	windows=amber.finish("TapLanterns",true)
 	add_child(windows)

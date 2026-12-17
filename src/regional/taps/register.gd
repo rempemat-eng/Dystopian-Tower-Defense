@@ -26,7 +26,7 @@ const SITES:=[
 	Vector2(-4.13,5.27),Vector2(3.69,5.2)]
 const BLOCKS:=[
 	["gravity",Vector2(.04,1.78),Vector2(2.41,2.43),0.],
-	["bath",Vector2(-18.84,5.09),Vector2(3.52,1.87),0.],
+	["bath",Vector2(-22.45,5.69),Vector2(3.52,1.87),0.],
 	["market",Vector2(18.79,4.61),Vector2(4.66,2.7),0.],
 	["dwellings",Vector2(-11.34,-8.64),Vector2(2.82,1.79),0.],
 	["dwellings",Vector2(-16.77,10.05),Vector2(3.64,1.11),0.],

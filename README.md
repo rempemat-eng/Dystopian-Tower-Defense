@@ -2,7 +2,7 @@
 
 ### Mac test in three steps
 
-1. Download [**Dustline-1.9.0-macOS.zip**](https://github.com/rempemat-eng/Dystopian-Tower-Defense/releases/download/v1.9.0/Dustline-1.9.0-macOS.zip), double-click it in Finder and move **Dustline.app** to Applications.
+1. Download [**Dustline-1.10.0-macOS.zip**](https://github.com/rempemat-eng/Dystopian-Tower-Defense/releases/download/v1.10.0/Dustline-1.10.0-macOS.zip), double-click it in Finder and move **Dustline.app** to Applications.
 2. Right-click **Dustline.app**, choose **Open**, then **Open** again if offered. The app is signed locally, without an Apple developer certificate or notarization. If macOS blocks it and you trust this download, choose **Done**. Open **System Settings → Privacy & Security**, scroll to **Security** and choose **Open Anyway** for Dustline. Confirm when prompted.
 3. From the title, choose **Settings → Benchmark → Uncapped**. Keep Dustline in front at the same window size. At the end choose **Copy report**. Please include the Mac model and display scaling. For a comparison with the original run, choose **60 FPS** in the same row.
 
@@ -10,13 +10,13 @@ Each run samples 7.5 seconds of wave ten at Play on the eight original stops, fi
 
 **Show file** reveals `Dustline-benchmark-uncapped.txt` or `Dustline-benchmark.txt` in `~/Library/Application Support/Godot/app_userdata/Dustline/`. The tests leave campaign saves alone.
 
-## The return line
+## The public draw
 
-[1.9.0 review pack](review/pass/1.9.0/) · [Four shifts in motion](review/pass/1.9.0/Films.md) · [The route desk](review/pass/1.9.0/Ledger/)
+[1.10.0 review pack](review/pass/1.10.0/) · [Four shifts at Play](review/pass/1.10.0/Films.md) · [Regional Line](review/pass/1.10.0/Ledger/) · [The return line in 1.9.0](review/pass/1.9.0/)
 
-Clear The thaw line to open four more stops. Defend the water main at The long siphon, the clinic at First draw, the salt works at Wind registry and the two diesel landings at Chain ferry. Take the Wrecking ball from First draw and the Quay runner from Chain ferry back to earlier stops.
+After Chain ferry, follow the last four stops to the town taps. Defend both sides of the settling tanks, cover the switchbacks with the Bore gun, anticipate a moving quarry lamp and hold two streets against the Board's last convoy.
 
-The game reads your old eight-stop records on the first visit. It writes the extended campaign to a separate `main-06-v7.cfg`. [How progress carries over](review/pass/1.9.0/Migration.md)
+Old eight-stop and twelve-stop saves stay in place. The new campaign writes `main-06-v8.cfg` on its first save. A Chain ferry clear opens Filter beds. The first Tap street clear leads into the ending and credits. Continue from Victory to take that defence into Infinite.
 
 ## Post stage tags
 
@@ -32,7 +32,7 @@ The tab to the right of the department shield shows your current fitting. Fit II
 
 Defend the Union’s water main, clinic, diesel berth and northern boiler house against the Haul Board. A wreck can break up a queue, but leave it too long and a recovery truck can hook it. Hold at least one unit of the depot’s reserve through the last wave to open the next stop.
 
-![Regional Line](review/pass/1.9.0/Ledger/Return.png)
+![Regional Line](review/pass/1.10.0/Ledger/Taps.png)
 
 [Readability and Mac test](review/refine/) · [Text guide](TEXT.md) · [Latest inspection](review/inspection/) · [Dispatch build and test results](review/feel/) · [Vehicle, crew and map comparisons](review/roll/) · [Grid archive](review/README.md) · [Four-stop release candidate](https://github.com/rempemat-eng/Dystopian-Tower-Defense/tree/v1.3-rc1) · [Expansion plan](EXPANSION.md) · [Overtime field report](review/return/README.md)
 
@@ -50,7 +50,7 @@ In play, aim a spell with **B**, **A** or **Z**, click the road to commit or use
 
 ## Optional spells
 
-The same road rules apply at all twelve stops. Save scrap for an emergency or put it into a permanent post. Each spell has its own cooldown in combat time. All three reset between waves. The prices below are before upgrades or workshop changes.
+The same road rules apply at all sixteen stops. Save scrap for an emergency or put it into a permanent post. Each spell has its own cooldown in combat time. All three reset between waves. The prices below are before upgrades or workshop changes.
 
 | Stop | Spell | Key | Scrap | Cooldown | Use |
 |---|---|---|---:|---:|---|
@@ -60,9 +60,9 @@ The same road rules apply at all twelve stops. Save scrap for an emergency or pu
 
 Choose **Training → Spells**. Each fitting costs one training stamp and can be refunded separately. Hover over the spell in play to see installed fittings. Earlier stops keep their original teaching order. Return with later spells after unlocking them.
 
-## The twelve-stop campaign
+## The sixteen-stop campaign
 
-There are 21 active crews. Stop block and Shift bell are on the bench. Opening an old book returns their stamps once. Road comb’s Q branch cancels a Pinch cab sprint and Night watch helps guns hit a Covered dray or felt-covered cab harder. Standpipe can slow two more light vehicles in the spray behind its target.
+There are 22 active crews. Stop block and Shift bell are on the bench. Opening an old book returns their stamps once. Road comb’s Q branch cancels a Pinch cab sprint and Night watch helps guns hit a Covered dray or felt-covered cab harder. Standpipe can slow two more light vehicles in the spray behind its target.
 
 Each post has five purchases per shift. The first two improve the shared kit. The next three follow one branch. Selling returns 65% of what the post cost, rounded down. The replacement starts at Issue. Permanent Training uses stamps at the desk and follows the crew to other stops.
 
@@ -72,7 +72,7 @@ The fan, transfer table, drying blinds and steam ponds cycle on their own. You s
 
 Each stop sets the pace. Look for the five hardness bars by its name. Your depot starts with **20 water, medicine, diesel or heating oil**. Each arrival takes the amount shown on its card, up to the wave allowance. The first two Campaign stops expose four units per wave. Later stops expose six. The ram and Standpipe share that allowance. At zero the watch ends.
 
-1. Choose a stop with the arrow keys or click its plate. **Page Up** and **Page Down** switch route pages. **P** selects Campaign. **Enter** starts a watch. Stops 1–4 last 18 waves, 5–8 last 22, 9–11 last 25 and Chain ferry lasts 26. Look for a reinforced cab with a double chevron halfway through. A clear earns one star. Keep 12 units for two or 18 for three. Each new Campaign star pays two training stamps.
+1. Choose a stop with the arrow keys or click its plate. **Page Up** and **Page Down** switch route pages. **P** selects Campaign. **Enter** starts a watch. Stops 1–4 last 18 waves, 5–8 last 22, 9–11 last 25, and 12–16 last 26, 26, 27, 28 and 30. Look for a reinforced cab with a double chevron halfway through. A clear earns one star. Keep 12 units for two or 18 for three. Each new Campaign star pays two training stamps.
 2. **R** opens the crew order. Start with Ratchet, Stovepipe and Tow hook. Limekiln Cut adds Road comb alongside the other quarry crews. Previously issued Road combs stay available. Return with five at the Pass, take five to the Cut and six everywhere else. Swap any issued crew into an earlier stop. **A** opens the field guide with filed crew and vehicle cards. **Esc** dismisses a new set of cards and files them together.
 3. Hold a stop to unlock **C · Challenge** and **I · Infinite** there. Beat the seven- or eight-wave Challenge for a fourth star and two bonus stamps. Start Infinite from the map, or select **Keep going** after a win to carry your crew, refits, scrap and stock into Infinite wave one. Your first clear of Infinite waves 5, 10 and 15 pays one stamp each per stop. Your best wave and earned stamps stay banked after a loss. Repeating the same milestone pays nothing.
 4. **T** opens Training. Buy three ranks in order for one stamp each. At rank three, spend three stamps on one of two named capstones. Swap between them for free. Both **Q** and **E** refits use scrap during a shift and keep the crew’s training. **Refund all** returns every stamp spent on crews and spells. Older route books automatically refund retired crew skills and keep spell fittings, stars and records.

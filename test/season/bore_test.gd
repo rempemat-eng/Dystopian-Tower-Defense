@@ -11,7 +11,9 @@ func check(ok:bool,what:String):
 		issues+=1
 		printerr(what)
 
-func _initialize():
+func _initialize():call_deferred("inspect")
+
+func inspect():
 	var g:=Register.make()
 	check(Portable.apply(g,["repeater","mortar","watch","bore"]),"commission")
 	g.line_contract=13
@@ -28,6 +30,7 @@ func _initialize():
 			ids[name]=true
 			check(s.lines==(2 if stage>=4 and side==1 else 1),"lines "+name)
 			var rig:=Rack.new(side if stage>=4 else -1,stage)
+			root.add_child(rig)
 			g.enemies.clear()
 			for i in 7:
 				var unit:=g._make_enemy(g.convoy.r,400)
@@ -53,15 +56,22 @@ func _initialize():
 					matched+=1
 					check(e.hp==400-s.damage,"multiple shafts on one cab "+name)
 			check(matched==s.pierce*s.lines,"%s matched %d of %d"%( [name, matched,s.pierce*s.lines]))
+			var shown:=0
 			for i in 30:
 				t.since_shot=i/60.
 				rig.act(t,1./60.,i/60.)
+				var pieces:=0
 				for rail in rig.rails:
+					for spark in rail.sparks:
+						if spark.visible:pieces+=1
 					check(rail.vent.transform.is_finite() and rail.shot.transform.is_finite(),"NaN "+name)
 					if rail.shot.visible:
 						var axis:Vector3=rig.seat.basis*rig.slide.basis.x
 						var off:=Vector3(rail.shot.position)-rig.BASE-rig.seat.basis.z*float(rail.z)
 						check(off.cross(axis).length()<.0001,"missed muzzle "+name)
+				check(rig.swarf.copies.visible_instance_count==pieces,"contact particles "+name)
+				shown=maxi(shown,pieces)
+			check(shown>=13*s.lines and rig.swarf.copies.visible_instance_count==0,"full burst and decay "+name)
 			print("%s %d hit %.3f/s %.2f m %d × %d, sell %d" % [name,s.damage,s.rate,s.range,s.lines,s.pierce,s.refund])
 			rig.free()
 	print("Bore gun: ",checks," checks, ",issues," failures")
