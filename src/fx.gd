@@ -607,10 +607,11 @@ func _entry_name(map:Map,e:Dictionary)->void:
 
 func _boss_badge(e: Dictionary, bar: Rect2) -> void:
 	if e.get("trial","")=="train":
-		# The two ochre tanks are the two claims on water. The exposed
-		# load falls first. The white line below remains the cab's gauge.
+		# The ochre tanks show the actual cargo. The debit follows the
+		# reserve still at risk. The white line below is the cab's gauge.
 		var pos:=_label_slot(bar.get_center()-Vector2(0,24),106)
-		var text:="DRAW   −%d"%e.damage
+		var debit:int=app.game.take_at_gate(e.damage) if app.game.limited() else e.damage
+		var text:="DRAW   −%d"%debit if debit else "DEPOT SEALED"
 		draw_string_outline(FONT,pos,text,HORIZONTAL_ALIGNMENT_CENTER,106,14,3,INK)
 		draw_string(FONT,pos,text,HORIZONTAL_ALIGNMENT_CENTER,106,14,LIGHT)
 		for i in 2:

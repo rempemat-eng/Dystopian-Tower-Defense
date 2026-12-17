@@ -1158,6 +1158,9 @@ static func gate_terms(spec:Dictionary,remaining:int,kind:="water",live:Game=nul
 		if amount<remaining:return "Up to %d "%amount+Reserve.unit(kind)
 	return ("Takes all remaining " if amount>=remaining else "Each takes %d "%amount)+Reserve.unit(kind)
 
+func limit_note()->String:
+	return "Up to %d %s per wave for raids and abilities."%[game.wave_limit(),_unit()]
+
 func reserve_hint()->String:
 	if not game.exposure():return "Depot sealed until the next wave. Pickers can still steal wrecks."
 	return "%d %s at risk this wave. Raiders and paid abilities share the limit of %d."%[
@@ -1946,6 +1949,7 @@ func field_notes() -> Array:
 			"rear tank to cut the loss. Stop the cab to drop all."]
 	if game.reserve_id=="fuel":
 		brief[2]="Spend diesel to pump seawater. Keep one drum at the berth."
+	if game.limited():brief[2]=limit_note()
 	if game.overtime:
 		brief=["OVERTIME    /    "+inspection_label(),"Keep water above zero. Each clear counts.",
 			"Pause between waves to stand down.",ROAD_NOTES[game.map.id]]

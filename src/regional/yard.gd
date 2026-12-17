@@ -768,7 +768,8 @@ func panel():
 
 		button(Rect2(970,562,132,41),KEY_H,"H   Close",Ochre)
 		var salvage:="Click wrecks for scrap." if "winch" not in g.tower_types() else "Click wrecks or press R on a Tow hook to reel them in."
-		label(178,169,("Hold four waves." if back or relief else "Hold ten waves.")+" Each arrival costs "+unit()+". "+salvage+" Del sells the selected post.",21,Jade,913)
+		var loss_note:String=board.limit_note() if g.limited() else "Each arrival costs "+unit()+"."
+		label(178,169,("Hold four waves. " if back or relief else "Hold ten waves. ")+loss_note+" "+salvage+" Del sells the selected post.",21,Jade,913)
 		var y:=206
 		var pages:=entries()
 		if relief:pages.merge(Relief.CARDS[g.map.id])
