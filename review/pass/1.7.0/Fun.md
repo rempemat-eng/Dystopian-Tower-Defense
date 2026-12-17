@@ -15,7 +15,7 @@ The recorder observes the same game objects as the player every 0.1 combat secon
 | Ropewalk | 14/22 | 51% / 61% / 68% | W22 · 13.9 m | 2 | 4 → none | 82.9% |
 | Rag mill | 15/22 | 65% / 81% / 80% | W8 · 11.1 m | 2 | 4, 22 → 14, 22 | 100.0% |
 | Dry Dock 12 | 19/22 | 71% / 73% / 72% | W22 · 3.4 m | 0 | 11 → 11 | 94.4% |
-| The thaw line | 14/22 | 52% / 61% / 67% | W19 · 34.6 m | 2 | 9 → 22 | 100.0% |
+| The thaw line | 14/22 | 52% / 62% / 67% | W19 · 35.0 m | 2 | 9 → 22 | 100.0% |
 
 Strict target reached on **115 of 160** waves.
 
@@ -31,8 +31,8 @@ Quiet counts all traffic time with no valid target for any placed post. That inc
 | Low Tide Works | 24.4% | 1.8 s | 12.0 s · W6 | 15/18 | 1 | 1896 | 209 / 107 | 31 |
 | Ropewalk | 8.8% | 11.8 s | 8.9 s · W1 | 19/22 | 1 | 2498 | 196 / 9 | 43 |
 | Rag mill | 23.0% | 2.2 s | 7.4 s · W3 | 19/22 | 1 | 1937 | 146 / 70 | 35 |
-| Dry Dock 12 | 28.5% | 2.2 s | 14.1 s · W4 | 18/22 | 2 | 2241 | 161 / 19 | 44 |
-| The thaw line | 25.5% | 2.2 s | 14.9 s · W18 | 17/22 | 2 | 2007 | 187 / 54 | 34 |
+| Dry Dock 12 | 28.3% | 2.2 s | 14.1 s · W4 | 18/22 | 2 | 2241 | 161 / 19 | 44 |
+| The thaw line | 25.1% | 2.2 s | 14.9 s · W18 | 17/22 | 2 | 2007 | 187 / 59 | 34 |
 
 ### Which purchases earned space?
 
@@ -48,3 +48,9 @@ The refits shown below are all the branches actually purchased by GOOD. Issue co
 - **The thaw line**  Ratchet E2/E3/Issue/Q2/Q3, Condenser Issue/Q2/Q3, Gritter E2/Issue, Long sight E2/E3/Issue, Stovepipe Issue/Q2/Q3.
 
 GOOD passed over Road comb, Bottle rack, Standpipe, Blade crew, Gun nest. It used 20 of 42 branch directions. A script buying the same counter repeatedly cannot prove the other branch is worthless. The [alternate orders](Orders.md) show which substitutes won an entire campaign shift.
+
+### Pressure is one part of the result
+
+From 66 clean approaches to 115, the biggest gain is having a reason to watch between the bosses. The Cut now has no run of waves stopping before halfway. Rag mill has 15 in band and about 23% quiet, against one and roughly 58% before. The first stretch of Salt can still punish a missed aircraft counter, especially wave four. The Pass, Cut, Works and Dock have lower mean reach in the final third than in at least one earlier third. Dry Dock's last machine still reaches 94% of the road. The mean and the single closest call answer different questions.
+
+[One crew off duty](Roster.md#paid-absence-checks) and [one crew only](Orders.md) both matter. A single script of Ratchets clears all eight, with three stars on three. That makes it a forgiving answer. The mixed solutions earn more stars. On the Cut 229 scrap remains after the last payment. The last reward cannot help in that battle. On Ropewalk only nine remains. On the ice road the trained line still has relatively easy middle waves. See [the separate trained replays](Ranks.md).

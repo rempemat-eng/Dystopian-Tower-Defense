@@ -162,7 +162,7 @@ Each row includes the authored decision, followed by actual spending in the GOOD
 | 8 · Quay patrol | Catch the Breaker that the Road boss waves past the queue. | — | 89 / 0 | 132 | 20 / 20 | 73.1% | 16.4 m | 35.3 / 8.6 | 11 | 1:22 |
 | 9 · Heel and trim | Watch the last Bowser while the lift is busy. | Stovepipe Issue | 81 / 130 | 83 | 20 / 20 | 64.8% | 21.4 m | 17.5 / 10.0 | 8 | 1:16 |
 | 10 · White oil | Save the brake for the three slings after the tankers. | Stovepipe Q2 | 92 / 115 | 60 | 20 / 20 | 75.0% | 15.1 m | 10.2 / 9.6 | 11 | 1:09 |
-| 11 · Last Draw · halfway | Take both trailers off Last Draw on the long quay road. | — | 55 / 0 | 115 | 14 / 14 | 100.0% | 0.0 m | 15.7 / 7.2 | 9 | 1:17 |
+| 11 · Last Draw · halfway | Take both trailers off Last Draw on the long quay road. | — | 55 / 0 | 115 | 14 / 14 | 100.0% | 0.0 m | 13.2 / 7.1 | 10 | 1:16 |
 | 12 · Empty hooks | Cover the shoulder against Runners on the empty quay. | — | 46 / 0 | 161 | 14 / 14 | 67.0% | 21.1 m | 23.9 / 7.1 | 8 | 1:24 |
 | 13 · Tarpaulins | Use a Mooring post to fold down the Pontoon vans’ shields. | Stovepipe Q3 | 102 / 165 | 98 | 14 / 14 | 64.7% | 22.6 m | 12.3 / 5.9 | 8 | 1:16 |
 | 14 · Slipway race | Stop the escorts where the lift meets the quay. | Long sight Issue | 71 / 115 | 54 | 14 / 9 | 66.2% | 21.6 m | 16.3 / 6.8 | 9 | 1:17 |
@@ -191,13 +191,13 @@ Each row includes the authored decision, followed by actual spending in the GOOD
 | 10 · South valves | Clear the south bend when the second Service van gets through. | Ratchet E3 | 72 / 105 | 74 | 20 / 20 | 59.7% | 54.8 m | 13.4 / 10.5 | 11 | 1:18 |
 | 11 · Head of steam · halfway | Hit the lead Service van before the next three arrive. | Ratchet Issue | 86 / 70 | 90 | 20 / 18 | 67.7% | 43.9 m | 12.9 / 10.4 | 12 | 1:20 |
 | 12 · Cold flue | Use this break between vans to stop Ice runners at the bend. | Ratchet Q2 | 41 / 65 | 66 | 20 / 18 | 46.3% | 73.1 m | 22.8 / 10.9 | 8 | 1:23 |
-| 13 · Skating blind | Set Gritters near the bends before the next steam burst. | Ratchet Q3 | 69 / 105 | 30 | 20 / 16 | 64.4% | 48.5 m | 16.1 / 11.6 | 12 | 1:14 |
-| 14 · Coal drag | Hit the Breakers before they can shove the stalled traffic. | — | 109 / 0 | 139 | 20 / 10 | 62.9% | 50.5 m | 17.0 / 13.3 | 13 | 1:16 |
-| 15 · Frost burn | Cover the oil tanks against riders rushing past the vans. | Stovepipe Issue | 91 / 130 | 100 | 20 / 4 | 61.4% | 52.5 m | 11.4 / 5.8 | 13 | 1:19 |
-| 16 · Fog in the cut | Guard the return bend against the Road boss and its escort. | Stovepipe Q2 | 88 / 115 | 73 | 20 / 0 | 66.0% | 46.3 m | 10.4 / 4.8 | 13 | 1:18 |
-| 17 · Return pipes | Hold the lone Bowser wreck to slow the last riders. | — | 58 / 0 | 131 | 20 / — | 49.4% | 68.9 m | 14.3 / 7.6 | 9 | 1:19 |
-| 18 · Pipe lagging | Aim past the first jam to catch the Road boss. | Stovepipe Q3 | 84 / 165 | 50 | 20 / — | 60.9% | 53.1 m | 17.9 / 14.9 | 12 | 1:29 |
-| 19 · Thin ice | Keep a Gritter on the north road for two Ice runners in a row. | Ratchet Issue | 65 / 70 | 45 | 20 / — | 74.5% | 34.6 m | 10.9 / 6.5 | 17 | 1:31 |
-| 20 · Chimney sweep | Cover the north valve against the string of Service vans. | Ratchet E2 | 65 / 65 | 45 | 20 / — | 63.3% | 49.9 m | 10.8 / 8.6 | 15 | 1:36 |
-| 21 · Frozen head | Break up the two escort groups before they reach the steam. | — | 86 / 0 | 131 | 20 / — | 60.4% | 53.8 m | 10.3 / 5.8 | 18 | 1:28 |
-| 22 · Last boiler charge · finale | Stop the Travelling boiler before it thaws the fast lane. | Gritter E2, Ratchet E3 | 90 / 167 | 54 | 14 / — | 100.0% | 0.0 m | 14.2 / 6.0 | 24 | 1:36 |
+| 13 · Skating blind | Set Gritters near the bends before the next steam burst. | Ratchet Q3 | 69 / 105 | 30 | 20 / 14 | 68.6% | 42.7 m | 15.6 / 11.6 | 12 | 1:14 |
+| 14 · Coal drag | Hit the Breakers before they can shove the stalled traffic. | — | 109 / 0 | 139 | 20 / 8 | 64.4% | 48.4 m | 15.7 / 13.3 | 12 | 1:16 |
+| 15 · Frost burn | Cover the oil tanks against riders rushing past the vans. | Stovepipe Issue | 97 / 130 | 106 | 20 / 2 | 62.5% | 50.9 m | 10.5 / 5.8 | 13 | 1:19 |
+| 16 · Fog in the cut | Guard the return bend against the Road boss and its escort. | Stovepipe Q2 | 88 / 115 | 79 | 20 / 0 | 66.0% | 46.3 m | 10.4 / 4.8 | 14 | 1:20 |
+| 17 · Return pipes | Hold the lone Bowser wreck to slow the last riders. | — | 58 / 0 | 137 | 20 / — | 49.4% | 68.9 m | 14.3 / 7.6 | 9 | 1:19 |
+| 18 · Pipe lagging | Aim past the first jam to catch the Road boss. | Stovepipe Q3 | 78 / 165 | 50 | 20 / — | 61.0% | 53.1 m | 17.7 / 14.9 | 13 | 1:29 |
+| 19 · Thin ice | Keep a Gritter on the north road for two Ice runners in a row. | Ratchet Issue | 65 / 70 | 45 | 20 / — | 74.2% | 35.0 m | 10.4 / 6.5 | 17 | 1:32 |
+| 20 · Chimney sweep | Cover the north valve against the string of Service vans. | Ratchet E2 | 65 / 65 | 45 | 20 / — | 65.1% | 47.4 m | 10.6 / 8.6 | 15 | 1:36 |
+| 21 · Frozen head | Break up the two escort groups before they reach the steam. | — | 86 / 0 | 131 | 20 / — | 60.4% | 53.8 m | 10.2 / 5.8 | 18 | 1:28 |
+| 22 · Last boiler charge · finale | Stop the Travelling boiler before it thaws the fast lane. | Gritter E2, Ratchet E3 | 95 / 167 | 59 | 14 / — | 100.0% | 0.0 m | 13.2 / 6.0 | 24 | 1:35 |

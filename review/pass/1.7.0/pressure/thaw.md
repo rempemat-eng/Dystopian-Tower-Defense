@@ -142,10 +142,10 @@ Set Gritters near the bends before the next steam burst.
 
 | Order | Reach | Metres left | Leaks | Loss | Left | Scrap | Spent | Quiet s | Purchase |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---|
-| GOOD | 64.4% | 48.47 | 0 | 0 | 20 | 30 | 105 | 16.1 | Ratchet Q3 |
-| WEAK | 100.0% | 0.00 | 1 | 2 | 16 | 639 | 0 | 12.3 | Save |
-| Warm return | 65.0% | 47.55 | 0 | 0 | 20 | 109 | 0 | 15.1 | Save |
-| Twin pits | 49.6% | 68.57 | 0 | 0 | 20 | 133 | 0 | 22.4 | Save |
+| GOOD | 68.6% | 42.71 | 0 | 0 | 20 | 30 | 105 | 15.6 | Ratchet Q3 |
+| WEAK | 100.0% | 0.00 | 2 | 4 | 14 | 614 | 0 | 12.3 | Save |
+| Warm return | 66.9% | 44.95 | 0 | 0 | 20 | 115 | 0 | 14.9 | Save |
+| Twin pits | 49.6% | 68.57 | 0 | 0 | 20 | 139 | 0 | 20.8 | Save |
 
 ## 14 · Coal drag
 
@@ -153,10 +153,10 @@ Hit the Breakers before they can shove the stalled traffic.
 
 | Order | Reach | Metres left | Leaks | Loss | Left | Scrap | Spent | Quiet s | Purchase |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---|
-| GOOD | 62.9% | 50.45 | 0 | 0 | 20 | 139 | 0 | 17.0 | Save |
-| WEAK | 100.0% | 0.00 | 2 | 6 | 10 | 751 | 0 | 17.1 | Save |
-| Warm return | 53.6% | 63.14 | 0 | 0 | 20 | 82 | 130 | 14.4 | Stovepipe Issue |
-| Twin pits | 46.1% | 73.31 | 0 | 0 | 20 | 75 | 155 | 23.1 | Long sight E3 |
+| GOOD | 64.4% | 48.41 | 0 | 0 | 20 | 139 | 0 | 15.7 | Save |
+| WEAK | 100.0% | 0.00 | 2 | 6 | 8 | 726 | 0 | 14.6 | Save |
+| Warm return | 51.4% | 66.13 | 0 | 0 | 20 | 88 | 130 | 14.4 | Stovepipe Issue |
+| Twin pits | 46.1% | 73.31 | 0 | 0 | 20 | 87 | 155 | 23.2 | Long sight E3 |
 
 ## 15 · Frost burn
 
@@ -164,10 +164,10 @@ Cover the oil tanks against riders rushing past the vans.
 
 | Order | Reach | Metres left | Leaks | Loss | Left | Scrap | Spent | Quiet s | Purchase |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---|
-| GOOD | 61.4% | 52.50 | 0 | 0 | 20 | 100 | 130 | 11.4 | Stovepipe Issue |
-| WEAK | 100.0% | 0.00 | 5 | 6 | 4 | 829 | 0 | 11.8 | Save |
-| Warm return | 53.8% | 62.89 | 0 | 0 | 20 | 70 | 115 | 9.7 | Stovepipe Q2 |
-| Twin pits | 47.1% | 71.91 | 0 | 0 | 20 | 43 | 135 | 19.8 | Ratchet Q2 |
+| GOOD | 62.5% | 50.93 | 0 | 0 | 20 | 106 | 130 | 10.5 | Stovepipe Issue |
+| WEAK | 100.0% | 0.00 | 4 | 6 | 2 | 802 | 0 | 13.8 | Save |
+| Warm return | 59.8% | 54.67 | 0 | 0 | 20 | 76 | 115 | 9.7 | Stovepipe Q2 |
+| Twin pits | 50.0% | 67.93 | 0 | 0 | 20 | 55 | 135 | 16.9 | Ratchet Q2 |
 
 ## 16 · Fog in the cut
 
@@ -175,10 +175,10 @@ Guard the return bend against the Road boss and its escort.
 
 | Order | Reach | Metres left | Leaks | Loss | Left | Scrap | Spent | Quiet s | Purchase |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---|
-| GOOD | 66.0% | 46.29 | 0 | 0 | 20 | 73 | 115 | 10.4 | Stovepipe Q2 |
-| WEAK | 100.0% | 0.00 | 3 | 4 | 0 | 845 | 0 | 9.2 | Save |
-| Warm return | 47.5% | 71.43 | 0 | 0 | 20 | 158 | 0 | 12.8 | Save |
-| Twin pits | 52.4% | 64.68 | 0 | 0 | 20 | 38 | 105 | 13.1 | Ratchet Q3 |
+| GOOD | 66.0% | 46.29 | 0 | 0 | 20 | 79 | 115 | 10.4 | Stovepipe Q2 |
+| WEAK | 100.0% | 0.00 | 2 | 2 | 0 | 816 | 0 | 9.2 | Save |
+| Warm return | 58.9% | 55.90 | 0 | 0 | 20 | 164 | 0 | 11.4 | Save |
+| Twin pits | 55.0% | 61.22 | 0 | 0 | 20 | 50 | 105 | 10.4 | Ratchet Q3 |
 
 ## 17 · Return pipes
 
@@ -186,10 +186,10 @@ Hold the lone Bowser wreck to slow the last riders.
 
 | Order | Reach | Metres left | Leaks | Loss | Left | Scrap | Spent | Quiet s | Purchase |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---|
-| GOOD | 49.4% | 68.87 | 0 | 0 | 20 | 131 | 0 | 14.3 | Save |
+| GOOD | 49.4% | 68.87 | 0 | 0 | 20 | 137 | 0 | 14.3 | Save |
 | WEAK | — | — | — | — | — | — | — | — | — |
-| Warm return | 43.6% | 76.70 | 0 | 0 | 20 | 63 | 165 | 23.3 | Stovepipe Q3 |
-| Twin pits | 42.3% | 78.41 | 0 | 0 | 20 | 102 | 0 | 22.3 | Save |
+| Warm return | 43.6% | 76.70 | 0 | 0 | 20 | 69 | 165 | 25.7 | Stovepipe Q3 |
+| Twin pits | 42.3% | 78.41 | 0 | 0 | 20 | 44 | 70 | 21.0 | Ratchet Issue |
 
 ## 18 · Pipe lagging
 
@@ -197,10 +197,10 @@ Aim past the first jam to catch the Road boss.
 
 | Order | Reach | Metres left | Leaks | Loss | Left | Scrap | Spent | Quiet s | Purchase |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---|
-| GOOD | 60.9% | 53.15 | 0 | 0 | 20 | 50 | 165 | 17.9 | Stovepipe Q3 |
+| GOOD | 61.0% | 53.07 | 0 | 0 | 20 | 50 | 165 | 17.7 | Stovepipe Q3 |
 | WEAK | — | — | — | — | — | — | — | — | — |
-| Warm return | 45.7% | 73.84 | 0 | 0 | 20 | 47 | 100 | 23.8 | Tow hook Issue |
-| Twin pits | 46.5% | 72.75 | 0 | 0 | 20 | 63 | 135 | 21.5 | Ratchet Q2 |
+| Warm return | 45.7% | 73.84 | 0 | 0 | 20 | 47 | 100 | 19.7 | Tow hook Issue |
+| Twin pits | 43.9% | 76.25 | 0 | 0 | 20 | 81 | 65 | 19.5 | Ratchet Q2 |
 
 ## 19 · Thin ice
 
@@ -208,10 +208,10 @@ Keep a Gritter on the north road for two Ice runners in a row.
 
 | Order | Reach | Metres left | Leaks | Loss | Left | Scrap | Spent | Quiet s | Purchase |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---|
-| GOOD | 74.5% | 34.61 | 0 | 0 | 20 | 45 | 70 | 10.9 | Ratchet Issue |
+| GOOD | 74.2% | 35.04 | 0 | 0 | 20 | 45 | 70 | 10.4 | Ratchet Issue |
 | WEAK | — | — | — | — | — | — | — | — | — |
-| Warm return | 43.5% | 76.80 | 0 | 0 | 20 | 29 | 95 | 19.9 | Tow hook E2 |
-| Twin pits | 50.9% | 66.76 | 0 | 0 | 20 | 35 | 105 | 11.0 | Ratchet Q3 |
+| Warm return | 45.3% | 74.34 | 0 | 0 | 20 | 23 | 95 | 20.4 | Tow hook E2 |
+| Twin pits | 57.8% | 57.35 | 0 | 0 | 20 | 53 | 105 | 9.2 | Ratchet Q3 |
 
 ## 20 · Chimney sweep
 
@@ -219,10 +219,10 @@ Cover the north valve against the string of Service vans.
 
 | Order | Reach | Metres left | Leaks | Loss | Left | Scrap | Spent | Quiet s | Purchase |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---|
-| GOOD | 63.3% | 49.94 | 0 | 0 | 20 | 45 | 65 | 10.8 | Ratchet E2 |
+| GOOD | 65.1% | 47.40 | 0 | 0 | 20 | 45 | 65 | 10.6 | Ratchet E2 |
 | WEAK | — | — | — | — | — | — | — | — | — |
-| Warm return | 46.0% | 73.47 | 0 | 0 | 20 | 94 | 0 | 16.2 | Save |
-| Twin pits | 48.4% | 70.19 | 0 | 0 | 20 | 33 | 79 | 17.5 | Gritter Issue |
+| Warm return | 46.0% | 73.47 | 0 | 0 | 20 | 88 | 0 | 16.2 | Save |
+| Twin pits | 48.4% | 70.20 | 0 | 0 | 20 | 51 | 79 | 16.9 | Gritter Issue |
 
 ## 21 · Frozen head
 
@@ -230,10 +230,10 @@ Break up the two escort groups before they reach the steam.
 
 | Order | Reach | Metres left | Leaks | Loss | Left | Scrap | Spent | Quiet s | Purchase |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---|
-| GOOD | 60.4% | 53.80 | 0 | 0 | 20 | 131 | 0 | 10.3 | Save |
+| GOOD | 60.4% | 53.80 | 0 | 0 | 20 | 131 | 0 | 10.2 | Save |
 | WEAK | — | — | — | — | — | — | — | — | — |
-| Warm return | 48.6% | 69.97 | 0 | 0 | 20 | 67 | 125 | 12.8 | Tow hook E3 |
-| Twin pits | 49.4% | 68.87 | 0 | 0 | 20 | 85 | 62 | 7.1 | Gritter E2 |
+| Warm return | 50.2% | 67.70 | 0 | 0 | 20 | 61 | 125 | 11.5 | Tow hook E3 |
+| Twin pits | 50.7% | 67.07 | 0 | 0 | 20 | 103 | 62 | 7.1 | Gritter E2 |
 
 ## 22 · Last boiler charge
 
@@ -241,7 +241,7 @@ Stop the Travelling boiler before it thaws the fast lane.
 
 | Order | Reach | Metres left | Leaks | Loss | Left | Scrap | Spent | Quiet s | Purchase |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---|
-| GOOD | 100.0% | 0.00 | 4 | 6 | 14 | 54 | 167 | 14.2 | Gritter E2, Ratchet E3 |
+| GOOD | 100.0% | 0.00 | 4 | 6 | 14 | 59 | 167 | 13.2 | Gritter E2, Ratchet E3 |
 | WEAK | — | — | — | — | — | — | — | — | — |
-| Warm return | 100.0% | 0.00 | 4 | 6 | 14 | 144 | 0 | 15.9 | Save |
-| Twin pits | 94.2% | 7.89 | 0 | 0 | 20 | 60 | 203 | 10.2 | Gritter E3, Long sight Issue |
+| Warm return | 100.0% | 0.00 | 4 | 6 | 14 | 144 | 0 | 15.8 | Save |
+| Twin pits | 95.6% | 5.98 | 0 | 0 | 20 | 90 | 203 | 9.4 | Gritter E3, Long sight Issue |

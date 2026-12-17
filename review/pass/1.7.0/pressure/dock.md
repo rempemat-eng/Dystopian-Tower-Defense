@@ -120,10 +120,10 @@ Take both trailers off Last Draw on the long quay road.
 
 | Order | Reach | Metres left | Leaks | Loss | Left | Scrap | Spent | Quiet s | Purchase |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---|
-| GOOD | 100.0% | 0.00 | 1 | 6 | 14 | 115 | 0 | 15.7 | Save |
-| WEAK | 100.0% | 0.00 | 1 | 6 | 14 | 491 | 0 | 25.2 | Save |
-| Shells at the lift | 70.6% | 18.84 | 0 | 0 | 20 | 191 | 0 | 12.6 | Save |
-| Brake and burn | 65.7% | 20.67 | 0 | 0 | 20 | 12 | 224 | 21.8 | Pitch pot Q3 |
+| GOOD | 100.0% | 0.00 | 1 | 6 | 14 | 115 | 0 | 13.2 | Save |
+| WEAK | 100.0% | 0.00 | 1 | 6 | 14 | 508 | 0 | 19.9 | Save |
+| Shells at the lift | 73.0% | 17.27 | 0 | 0 | 20 | 32 | 165 | 13.2 | Stovepipe Q3 |
+| Brake and burn | 66.8% | 20.03 | 0 | 0 | 20 | 152 | 84 | 18.5 | Pitch pot Q2 |
 
 ## 12 · Empty hooks
 
@@ -132,9 +132,9 @@ Cover the shoulder against Runners on the empty quay.
 | Order | Reach | Metres left | Leaks | Loss | Left | Scrap | Spent | Quiet s | Purchase |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---|
 | GOOD | 67.0% | 21.12 | 0 | 0 | 14 | 161 | 0 | 23.9 | Save |
-| WEAK | 77.4% | 13.62 | 0 | 0 | 14 | 537 | 0 | 38.1 | Save |
-| Shells at the lift | 56.4% | 27.88 | 0 | 0 | 20 | 72 | 165 | 30.9 | Stovepipe Q3 |
-| Brake and burn | 49.8% | 32.15 | 0 | 0 | 20 | 70 | 0 | 35.7 | Save |
+| WEAK | 77.4% | 13.62 | 0 | 0 | 14 | 554 | 0 | 38.1 | Save |
+| Shells at the lift | 56.4% | 27.88 | 0 | 0 | 20 | 78 | 0 | 30.9 | Save |
+| Brake and burn | 49.8% | 32.15 | 0 | 0 | 20 | 70 | 140 | 35.7 | Pitch pot Q3 |
 
 ## 13 · Tarpaulins
 
@@ -143,8 +143,8 @@ Use a Mooring post to fold down the Pontoon vans’ shields.
 | Order | Reach | Metres left | Leaks | Loss | Left | Scrap | Spent | Quiet s | Purchase |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---|
 | GOOD | 64.7% | 22.57 | 0 | 0 | 14 | 98 | 165 | 12.3 | Stovepipe Q3 |
-| WEAK | 73.9% | 16.70 | 0 | 0 | 14 | 642 | 0 | 24.5 | Save |
-| Shells at the lift | 59.2% | 26.10 | 0 | 0 | 20 | 98 | 70 | 16.8 | Ratchet Issue |
+| WEAK | 73.9% | 16.70 | 0 | 0 | 14 | 659 | 0 | 24.5 | Save |
+| Shells at the lift | 59.2% | 26.10 | 0 | 0 | 20 | 104 | 70 | 16.8 | Ratchet Issue |
 | Brake and burn | 63.3% | 23.50 | 0 | 0 | 20 | 77 | 115 | 20.2 | Long sight Issue |
 
 ## 14 · Slipway race
@@ -154,8 +154,8 @@ Stop the escorts where the lift meets the quay.
 | Order | Reach | Metres left | Leaks | Loss | Left | Scrap | Spent | Quiet s | Purchase |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---|
 | GOOD | 66.2% | 21.60 | 0 | 0 | 14 | 54 | 115 | 16.3 | Long sight Issue |
-| WEAK | 100.0% | 0.00 | 2 | 5 | 9 | 682 | 0 | 19.2 | Save |
-| Shells at the lift | 60.1% | 25.55 | 0 | 0 | 20 | 104 | 65 | 16.9 | Ratchet Q2 |
+| WEAK | 100.0% | 0.00 | 2 | 5 | 9 | 699 | 0 | 19.2 | Save |
+| Shells at the lift | 60.1% | 25.55 | 0 | 0 | 20 | 110 | 65 | 16.9 | Ratchet Q2 |
 | Brake and burn | 65.1% | 22.35 | 0 | 0 | 20 | 86 | 87 | 22.5 | Long sight Q2 |
 
 ## 15 · Deadweight
@@ -165,8 +165,8 @@ Collect the first wreck before the next Bowser crushes it.
 | Order | Reach | Metres left | Leaks | Loss | Left | Scrap | Spent | Quiet s | Purchase |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---|
 | GOOD | 70.7% | 18.73 | 0 | 0 | 14 | 102 | 87 | 16.3 | Long sight Q2 |
-| WEAK | 100.0% | 0.00 | 2 | 6 | 3 | 741 | 0 | 18.0 | Save |
-| Shells at the lift | 60.4% | 25.36 | 0 | 0 | 20 | 45 | 200 | 18.5 | Ratchet Q3, Pitch pot Issue |
+| WEAK | 100.0% | 0.00 | 2 | 6 | 3 | 758 | 0 | 18.0 | Save |
+| Shells at the lift | 60.4% | 25.36 | 0 | 0 | 20 | 51 | 200 | 18.5 | Ratchet Q3, Pitch pot Issue |
 | Brake and burn | 69.3% | 19.62 | 0 | 0 | 20 | 36 | 225 | 22.2 | Long sight Q3, Ratchet Issue |
 
 ## 16 · Slipping the clutch
@@ -176,8 +176,8 @@ Watch for Breakers pushing cabs past the turn.
 | Order | Reach | Metres left | Leaks | Loss | Left | Scrap | Spent | Quiet s | Purchase |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---|
 | GOOD | 69.4% | 19.58 | 0 | 0 | 14 | 27 | 155 | 9.4 | Long sight Q3 |
-| WEAK | 100.0% | 0.00 | 2 | 3 | 0 | 769 | 0 | 11.8 | Save |
-| Shells at the lift | 61.3% | 24.77 | 0 | 0 | 20 | 41 | 84 | 20.8 | Pitch pot Q2 |
+| WEAK | 100.0% | 0.00 | 2 | 3 | 0 | 786 | 0 | 11.8 | Save |
+| Shells at the lift | 61.3% | 24.77 | 0 | 0 | 20 | 47 | 84 | 20.8 | Pitch pot Q2 |
 | Brake and burn | 66.3% | 21.58 | 0 | 0 | 20 | 73 | 65 | 13.9 | Ratchet Q2 |
 
 ## 17 · Night ferry
@@ -188,7 +188,7 @@ Save your scrap for another gun before the next heavy convoy.
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---|
 | GOOD | 67.1% | 21.04 | 0 | 0 | 14 | 30 | 70 | 15.5 | Ratchet Issue |
 | WEAK | — | — | — | — | — | — | — | — | — |
-| Shells at the lift | 60.5% | 25.29 | 0 | 0 | 20 | 114 | 0 | 17.9 | Save |
+| Shells at the lift | 60.5% | 25.29 | 0 | 0 | 20 | 120 | 0 | 17.9 | Save |
 | Brake and burn | 64.0% | 23.04 | 0 | 0 | 20 | 66 | 105 | 20.3 | Ratchet Q3 |
 
 ## 18 · Two captains
@@ -199,7 +199,7 @@ Stop the two Road bosses before they signal their escorts.
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---|
 | GOOD | 68.2% | 20.34 | 0 | 0 | 14 | 71 | 65 | 11.0 | Ratchet Q2 |
 | WEAK | — | — | — | — | — | — | — | — | — |
-| Shells at the lift | 62.1% | 23.97 | 0 | 0 | 20 | 80 | 140 | 10.4 | Pitch pot Q3 |
+| Shells at the lift | 62.1% | 23.97 | 0 | 0 | 20 | 86 | 140 | 10.4 | Pitch pot Q3 |
 | Brake and burn | 68.2% | 20.34 | 0 | 0 | 20 | 61 | 149 | 9.3 | Mooring post Q3 |
 
 ## 19 · Low on the blocks
@@ -210,7 +210,7 @@ Hold one of the paired slings before the Pontoon van.
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---|
 | GOOD | 68.4% | 20.24 | 0 | 0 | 14 | 29 | 163 | 12.1 | Mooring post Q2, Ratchet Q3 |
 | WEAK | — | — | — | — | — | — | — | — | — |
-| Shells at the lift | 65.1% | 21.05 | 0 | 0 | 20 | 98 | 115 | 16.8 | Long sight Issue |
+| Shells at the lift | 65.1% | 21.05 | 0 | 0 | 20 | 17 | 202 | 16.8 | Long sight Q2 |
 | Brake and burn | 69.3% | 19.62 | 0 | 0 | 20 | 16 | 202 | 10.3 | Long sight Q2 |
 
 ## 20 · Shore leave
@@ -221,7 +221,7 @@ Keep the last tanker apart from the two late slings.
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---|
 | GOOD | 66.9% | 21.18 | 0 | 0 | 14 | 57 | 91 | 10.2 | Mooring post Q3 |
 | WEAK | — | — | — | — | — | — | — | — | — |
-| Shells at the lift | 64.0% | 22.05 | 0 | 0 | 20 | 136 | 87 | 13.0 | Long sight Q2 |
+| Shells at the lift | 64.0% | 22.05 | 0 | 0 | 20 | 142 | 0 | 13.0 | Save |
 | Brake and burn | 66.3% | 21.56 | 0 | 0 | 20 | 174 | 0 | 3.5 | Save |
 
 ## 21 · Oilskins
@@ -232,7 +232,7 @@ Bring down both vans’ shields before the last bend.
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---|
 | GOOD | 71.0% | 18.54 | 0 | 0 | 14 | 102 | 115 | 10.1 | Long sight Issue |
 | WEAK | — | — | — | — | — | — | — | — | — |
-| Shells at the lift | 79.3% | 13.27 | 0 | 0 | 20 | 59 | 225 | 5.0 | Long sight Q3, Ratchet Issue |
+| Shells at the lift | 79.3% | 13.27 | 0 | 0 | 20 | 65 | 225 | 5.0 | Long sight Q3, Ratchet Issue |
 | Brake and burn | 71.4% | 18.30 | 0 | 0 | 20 | 62 | 290 | 3.0 | Long sight Q3, Ratchet E2 |
 
 ## 22 · Workshop afloat
@@ -243,5 +243,5 @@ Press F when the Floating workshop stops to fit armour.
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---|
 | GOOD | 94.4% | 3.35 | 0 | 0 | 14 | 19 | 242 | 9.9 | Long sight Q3 |
 | WEAK | — | — | — | — | — | — | — | — | — |
-| Shells at the lift | 84.8% | 9.13 | 0 | 0 | 20 | 40 | 170 | 10.2 | Ratchet E3 |
+| Shells at the lift | 84.8% | 9.13 | 0 | 0 | 20 | 46 | 170 | 10.2 | Ratchet E3 |
 | Brake and burn | 79.2% | 13.30 | 0 | 0 | 20 | 154 | 105 | 3.8 | Ratchet E3 |

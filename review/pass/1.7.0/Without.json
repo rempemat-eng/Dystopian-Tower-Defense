@@ -1,92 +1,4 @@
 {
-  "blade": {
-    "left": 0,
-    "omit": "blade",
-    "order": "b",
-    "phase": "won",
-    "posts": [
-      [
-        "repeater",
-        3,
-        0,
-        0
-      ],
-      [
-        "gang",
-        3,
-        0,
-        1
-      ],
-      [
-        "nest",
-        3,
-        0,
-        6
-      ],
-      [
-        "flak",
-        3,
-        0,
-        3
-      ],
-      [
-        "mortar",
-        3,
-        0,
-        2
-      ],
-      [
-        "nest",
-        3,
-        0,
-        11
-      ]
-    ],
-    "scrap": 460,
-    "site": "canal",
-    "spent": 1682,
-    "stars": 1,
-    "water": 11,
-    "wave": 22
-  },
-  "nest": {
-    "left": 9,
-    "omit": "nest",
-    "order": "b",
-    "phase": "lost",
-    "posts": [
-      [
-        "repeater",
-        3,
-        0,
-        0
-      ],
-      [
-        "gang",
-        1,
-        -1,
-        1
-      ],
-      [
-        "blade",
-        2,
-        0,
-        5
-      ],
-      [
-        "flak",
-        3,
-        0,
-        3
-      ]
-    ],
-    "scrap": 145,
-    "site": "canal",
-    "spent": 748,
-    "stars": 0,
-    "water": 0,
-    "wave": 7
-  },
   "comb": {
     "left": 0,
     "omit": "comb",
@@ -198,5 +110,93 @@
     "stars": 3,
     "water": 20,
     "wave": 22
+  },
+  "blade": {
+    "left": 0,
+    "omit": "blade",
+    "order": "b",
+    "phase": "won",
+    "posts": [
+      [
+        "repeater",
+        3,
+        0,
+        0
+      ],
+      [
+        "gang",
+        3,
+        0,
+        1
+      ],
+      [
+        "nest",
+        3,
+        0,
+        6
+      ],
+      [
+        "flak",
+        3,
+        0,
+        3
+      ],
+      [
+        "mortar",
+        3,
+        0,
+        2
+      ],
+      [
+        "nest",
+        3,
+        0,
+        11
+      ]
+    ],
+    "scrap": 460,
+    "site": "canal",
+    "spent": 1682,
+    "stars": 1,
+    "water": 11,
+    "wave": 22
+  },
+  "nest": {
+    "left": 9,
+    "omit": "nest",
+    "order": "b",
+    "phase": "lost",
+    "posts": [
+      [
+        "repeater",
+        3,
+        0,
+        0
+      ],
+      [
+        "gang",
+        1,
+        -1,
+        1
+      ],
+      [
+        "blade",
+        2,
+        0,
+        5
+      ],
+      [
+        "flak",
+        3,
+        0,
+        3
+      ]
+    ],
+    "scrap": 145,
+    "site": "canal",
+    "spent": 748,
+    "stars": 0,
+    "water": 0,
+    "wave": 7
   }
 }

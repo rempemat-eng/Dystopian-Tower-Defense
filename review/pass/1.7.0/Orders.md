@@ -84,14 +84,14 @@ A crew name on its own means issue level. Q and E name the two refit paths and 2
 | Rag mill · B · Sight on the return | 3× Ratchet Q3, Night watch E3, Long sight Q3, Road comb Q3, Stovepipe Q3, Shift bell | 24 | 2 · Shift bell Q2 at 3 |
 | Rag mill · Ratchets only | 4× Ratchet Q3, 4× Ratchet E3 | 123 | Complete |
 | Rag mill · Stovepipes only | 2× Stovepipe Q3, Stovepipe Q2 | 104 | 16 · Stovepipe Q3 at 8 |
-| Dry Dock 12 · A · Shells at the lift | 2× Ratchet Q3, 2× Long sight Q3, Checkweigher Q3, Stovepipe Q3, Pitch pot Q3, Ratchet E3 | 40 | Complete |
+| Dry Dock 12 · A · Shells at the lift | 2× Ratchet Q3, 2× Long sight Q3, Checkweigher Q3, Stovepipe Q3, Pitch pot Q3, Ratchet E3 | 46 | Complete |
 | Dry Dock 12 · B · Brake and burn | 3× Ratchet Q3, Checkweigher E3, Mooring post Q3, Long sight E3, Pitch pot Q3, 2× Long sight Q3, Ratchet E3 | 154 | Complete |
 | Dry Dock 12 · Ratchets only | 4× Ratchet Q3, 4× Ratchet E3 | 319 | Complete |
 | Dry Dock 12 · Stovepipes only | Stovepipe Q3, Stovepipe Q2 | 116 | 19 · Stovepipe Q3 at 1 |
 | The thaw line · A · Warm return | Ratchet Q3, Condenser E3, Long sight Q3, 2× Ratchet E3, Stovepipe Q3, Tow hook E3 | 144 | Complete |
-| The thaw line · B · Twin pits | 3× Ratchet Q3, 2× Stovepipe Q3, Long sight E3, Gritter E3, Long sight | 60 | 2 · Long sight Q2 at 5 |
-| The thaw line · Ratchets only | 4× Ratchet Q3, 4× Ratchet E3 | 241 | Complete |
-| The thaw line · Stovepipes only | 5× Stovepipe Q3 | 113 | 9 · Buy Stovepipe at 7 |
+| The thaw line · B · Twin pits | 3× Ratchet Q3, 2× Stovepipe Q3, Long sight E3, Gritter E3, Long sight | 90 | 2 · Long sight Q2 at 5 |
+| The thaw line · Ratchets only | 4× Ratchet Q3, 4× Ratchet E3 | 244 | Complete |
+| The thaw line · Stovepipes only | 5× Stovepipe Q3 | 101 | 9 · Buy Stovepipe at 7 |
 
 ## Controls and limits
 

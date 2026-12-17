@@ -473,47 +473,47 @@ Dry Dock 12,GOOD,10,White oil,75.0,15.09,0,0,20,60,115,10.2,9.6,11,Stovepipe Q2,
 Dry Dock 12,WEAK,10,White oil,76.9,13.91,0,0,20,430,0,18.3,12.0,10,Save,Save the brake for the three slings after the tankers.
 Dry Dock 12,Shells at the lift,10,White oil,79.9,12.89,0,0,20,48,115,6.5,6.2,10,Stovepipe Q2,Save the brake for the three slings after the tankers.
 Dry Dock 12,Brake and burn,10,White oil,66.3,21.55,0,0,20,62,250,9.8,7.2,8,"Long sight E3, Pitch pot Issue",Save the brake for the three slings after the tankers.
-Dry Dock 12,GOOD,11,Last Draw,100.0,0.0,1,6,14,115,0,15.7,7.2,9,Save,Take both trailers off Last Draw on the long quay road.
-Dry Dock 12,WEAK,11,Last Draw,100.0,0.0,1,6,14,491,0,25.2,9.4,10,Save,Take both trailers off Last Draw on the long quay road.
-Dry Dock 12,Shells at the lift,11,Last Draw,70.6,18.84,0,0,20,191,0,12.6,4.4,7,Save,Take both trailers off Last Draw on the long quay road.
-Dry Dock 12,Brake and burn,11,Last Draw,65.7,20.67,0,0,20,12,224,21.8,6.7,8,Pitch pot Q3,Take both trailers off Last Draw on the long quay road.
+Dry Dock 12,GOOD,11,Last Draw,100.0,0.0,1,6,14,115,0,13.2,7.1,10,Save,Take both trailers off Last Draw on the long quay road.
+Dry Dock 12,WEAK,11,Last Draw,100.0,0.0,1,6,14,508,0,19.9,9.3,11,Save,Take both trailers off Last Draw on the long quay road.
+Dry Dock 12,Shells at the lift,11,Last Draw,73.0,17.27,0,0,20,32,165,13.2,4.4,7,Stovepipe Q3,Take both trailers off Last Draw on the long quay road.
+Dry Dock 12,Brake and burn,11,Last Draw,66.8,20.03,0,0,20,152,84,18.5,6.6,8,Pitch pot Q2,Take both trailers off Last Draw on the long quay road.
 Dry Dock 12,GOOD,12,Empty hooks,67.0,21.12,0,0,14,161,0,23.9,7.1,8,Save,Cover the shoulder against Runners on the empty quay.
-Dry Dock 12,WEAK,12,Empty hooks,77.4,13.62,0,0,14,537,0,38.1,9.3,8,Save,Cover the shoulder against Runners on the empty quay.
-Dry Dock 12,Shells at the lift,12,Empty hooks,56.4,27.88,0,0,20,72,165,30.9,4.3,5,Stovepipe Q3,Cover the shoulder against Runners on the empty quay.
-Dry Dock 12,Brake and burn,12,Empty hooks,49.8,32.15,0,0,20,70,0,35.7,6.2,5,Save,Cover the shoulder against Runners on the empty quay.
+Dry Dock 12,WEAK,12,Empty hooks,77.4,13.62,0,0,14,554,0,38.1,9.3,8,Save,Cover the shoulder against Runners on the empty quay.
+Dry Dock 12,Shells at the lift,12,Empty hooks,56.4,27.88,0,0,20,78,0,30.9,4.3,5,Save,Cover the shoulder against Runners on the empty quay.
+Dry Dock 12,Brake and burn,12,Empty hooks,49.8,32.15,0,0,20,70,140,35.7,6.2,5,Pitch pot Q3,Cover the shoulder against Runners on the empty quay.
 Dry Dock 12,GOOD,13,Tarpaulins,64.7,22.57,0,0,14,98,165,12.3,5.9,8,Stovepipe Q3,Use a Mooring post to fold down the Pontoon vans’ shields.
-Dry Dock 12,WEAK,13,Tarpaulins,73.9,16.7,0,0,14,642,0,24.5,5.9,7,Save,Use a Mooring post to fold down the Pontoon vans’ shields.
-Dry Dock 12,Shells at the lift,13,Tarpaulins,59.2,26.1,0,0,20,98,70,16.8,5.3,5,Ratchet Issue,Use a Mooring post to fold down the Pontoon vans’ shields.
+Dry Dock 12,WEAK,13,Tarpaulins,73.9,16.7,0,0,14,659,0,24.5,5.9,7,Save,Use a Mooring post to fold down the Pontoon vans’ shields.
+Dry Dock 12,Shells at the lift,13,Tarpaulins,59.2,26.1,0,0,20,104,70,16.8,5.3,5,Ratchet Issue,Use a Mooring post to fold down the Pontoon vans’ shields.
 Dry Dock 12,Brake and burn,13,Tarpaulins,63.3,23.5,0,0,20,77,115,20.2,5.9,5,Long sight Issue,Use a Mooring post to fold down the Pontoon vans’ shields.
 Dry Dock 12,GOOD,14,Slipway race,66.2,21.6,0,0,14,54,115,16.3,6.8,9,Long sight Issue,Stop the escorts where the lift meets the quay.
-Dry Dock 12,WEAK,14,Slipway race,100.0,0.0,2,5,9,682,0,19.2,6.8,9,Save,Stop the escorts where the lift meets the quay.
-Dry Dock 12,Shells at the lift,14,Slipway race,60.1,25.55,0,0,20,104,65,16.9,5.1,6,Ratchet Q2,Stop the escorts where the lift meets the quay.
+Dry Dock 12,WEAK,14,Slipway race,100.0,0.0,2,5,9,699,0,19.2,6.8,9,Save,Stop the escorts where the lift meets the quay.
+Dry Dock 12,Shells at the lift,14,Slipway race,60.1,25.55,0,0,20,110,65,16.9,5.1,6,Ratchet Q2,Stop the escorts where the lift meets the quay.
 Dry Dock 12,Brake and burn,14,Slipway race,65.1,22.35,0,0,20,86,87,22.5,6.6,7,Long sight Q2,Stop the escorts where the lift meets the quay.
 Dry Dock 12,GOOD,15,Deadweight,70.7,18.73,0,0,14,102,87,16.3,9.2,9,Long sight Q2,Collect the first wreck before the next Bowser crushes it.
-Dry Dock 12,WEAK,15,Deadweight,100.0,0.0,2,6,3,741,0,18.0,9.7,10,Save,Collect the first wreck before the next Bowser crushes it.
-Dry Dock 12,Shells at the lift,15,Deadweight,60.4,25.36,0,0,20,45,200,18.5,6.9,7,"Ratchet Q3, Pitch pot Issue",Collect the first wreck before the next Bowser crushes it.
+Dry Dock 12,WEAK,15,Deadweight,100.0,0.0,2,6,3,758,0,18.0,9.7,10,Save,Collect the first wreck before the next Bowser crushes it.
+Dry Dock 12,Shells at the lift,15,Deadweight,60.4,25.36,0,0,20,51,200,18.5,6.9,7,"Ratchet Q3, Pitch pot Issue",Collect the first wreck before the next Bowser crushes it.
 Dry Dock 12,Brake and burn,15,Deadweight,69.3,19.62,0,0,20,36,225,22.2,8.9,8,"Long sight Q3, Ratchet Issue",Collect the first wreck before the next Bowser crushes it.
 Dry Dock 12,GOOD,16,Slipping the clutch,69.4,19.58,0,0,14,27,155,9.4,8.0,9,Long sight Q3,Watch for Breakers pushing cabs past the turn.
-Dry Dock 12,WEAK,16,Slipping the clutch,100.0,0.0,2,3,0,769,0,11.8,10.4,10,Save,Watch for Breakers pushing cabs past the turn.
-Dry Dock 12,Shells at the lift,16,Slipping the clutch,61.3,24.77,0,0,20,41,84,20.8,5.1,7,Pitch pot Q2,Watch for Breakers pushing cabs past the turn.
+Dry Dock 12,WEAK,16,Slipping the clutch,100.0,0.0,2,3,0,786,0,11.8,10.4,10,Save,Watch for Breakers pushing cabs past the turn.
+Dry Dock 12,Shells at the lift,16,Slipping the clutch,61.3,24.77,0,0,20,47,84,20.8,5.1,7,Pitch pot Q2,Watch for Breakers pushing cabs past the turn.
 Dry Dock 12,Brake and burn,16,Slipping the clutch,66.3,21.58,0,0,20,73,65,13.9,7.0,7,Ratchet Q2,Watch for Breakers pushing cabs past the turn.
 Dry Dock 12,GOOD,17,Night ferry,67.1,21.04,0,0,14,30,70,15.5,9.9,7,Ratchet Issue,Save your scrap for another gun before the next heavy convoy.
-Dry Dock 12,Shells at the lift,17,Night ferry,60.5,25.29,0,0,20,114,0,17.9,5.4,5,Save,Save your scrap for another gun before the next heavy convoy.
+Dry Dock 12,Shells at the lift,17,Night ferry,60.5,25.29,0,0,20,120,0,17.9,5.4,5,Save,Save your scrap for another gun before the next heavy convoy.
 Dry Dock 12,Brake and burn,17,Night ferry,64.0,23.04,0,0,20,66,105,20.3,7.5,6,Ratchet Q3,Save your scrap for another gun before the next heavy convoy.
 Dry Dock 12,GOOD,18,Two captains,68.2,20.34,0,0,14,71,65,11.0,8.8,8,Ratchet Q2,Stop the two Road bosses before they signal their escorts.
-Dry Dock 12,Shells at the lift,18,Two captains,62.1,23.97,0,0,20,80,140,10.4,5.1,7,Pitch pot Q3,Stop the two Road bosses before they signal their escorts.
+Dry Dock 12,Shells at the lift,18,Two captains,62.1,23.97,0,0,20,86,140,10.4,5.1,7,Pitch pot Q3,Stop the two Road bosses before they signal their escorts.
 Dry Dock 12,Brake and burn,18,Two captains,68.2,20.34,0,0,20,61,149,9.3,6.8,7,Mooring post Q3,Stop the two Road bosses before they signal their escorts.
 Dry Dock 12,GOOD,19,Low on the blocks,68.4,20.24,0,0,14,29,163,12.1,8.0,9,"Mooring post Q2, Ratchet Q3",Hold one of the paired slings before the Pontoon van.
-Dry Dock 12,Shells at the lift,19,Low on the blocks,65.1,21.05,0,0,20,98,115,16.8,5.5,8,Long sight Issue,Hold one of the paired slings before the Pontoon van.
+Dry Dock 12,Shells at the lift,19,Low on the blocks,65.1,21.05,0,0,20,17,202,16.8,5.5,8,Long sight Q2,Hold one of the paired slings before the Pontoon van.
 Dry Dock 12,Brake and burn,19,Low on the blocks,69.3,19.62,0,0,20,16,202,10.3,7.0,8,Long sight Q2,Hold one of the paired slings before the Pontoon van.
 Dry Dock 12,GOOD,20,Shore leave,66.9,21.18,0,0,14,57,91,10.2,7.9,10,Mooring post Q3,Keep the last tanker apart from the two late slings.
-Dry Dock 12,Shells at the lift,20,Shore leave,64.0,22.05,0,0,20,136,87,13.0,5.4,8,Long sight Q2,Keep the last tanker apart from the two late slings.
+Dry Dock 12,Shells at the lift,20,Shore leave,64.0,22.05,0,0,20,142,0,13.0,5.4,8,Save,Keep the last tanker apart from the two late slings.
 Dry Dock 12,Brake and burn,20,Shore leave,66.3,21.56,0,0,20,174,0,3.5,3.5,9,Save,Keep the last tanker apart from the two late slings.
 Dry Dock 12,GOOD,21,Oilskins,71.0,18.54,0,0,14,102,115,10.1,7.7,12,Long sight Issue,Bring down both vans’ shields before the last bend.
-Dry Dock 12,Shells at the lift,21,Oilskins,79.3,13.27,0,0,20,59,225,5.0,5.0,10,"Long sight Q3, Ratchet Issue",Bring down both vans’ shields before the last bend.
+Dry Dock 12,Shells at the lift,21,Oilskins,79.3,13.27,0,0,20,65,225,5.0,5.0,10,"Long sight Q3, Ratchet Issue",Bring down both vans’ shields before the last bend.
 Dry Dock 12,Brake and burn,21,Oilskins,71.4,18.3,0,0,20,62,290,3.0,3.0,9,"Long sight Q3, Ratchet E2",Bring down both vans’ shields before the last bend.
 Dry Dock 12,GOOD,22,Workshop afloat,94.4,3.35,0,0,14,19,242,9.9,7.9,12,Long sight Q3,Press F when the Floating workshop stops to fit armour.
-Dry Dock 12,Shells at the lift,22,Workshop afloat,84.8,9.13,0,0,20,40,170,10.2,5.4,9,Ratchet E3,Press F when the Floating workshop stops to fit armour.
+Dry Dock 12,Shells at the lift,22,Workshop afloat,84.8,9.13,0,0,20,46,170,10.2,5.4,9,Ratchet E3,Press F when the Floating workshop stops to fit armour.
 Dry Dock 12,Brake and burn,22,Workshop afloat,79.2,13.3,0,0,20,154,105,3.8,3.3,9,Ratchet E3,Press F when the Floating workshop stops to fit armour.
 The thaw line,GOOD,1,Ash on the return,35.2,88.12,0,0,20,119,318,38.5,10.6,5,"Ratchet Q3, Condenser Issue, Gritter Issue","Vents alternate between bends, giving traffic a short sprint."
 The thaw line,WEAK,1,Ash on the return,35.2,88.12,0,0,20,119,318,38.5,10.6,5,"Ratchet Q3, Condenser Issue, Gritter Issue","Vents alternate between bends, giving traffic a short sprint."
@@ -563,37 +563,37 @@ The thaw line,GOOD,12,Cold flue,46.3,73.09,0,0,20,66,65,22.8,10.9,8,Ratchet Q2,U
 The thaw line,WEAK,12,Cold flue,60.4,53.83,0,0,18,577,0,21.9,10.9,9,Save,Use this break between vans to stop Ice runners at the bend.
 The thaw line,Warm return,12,Cold flue,50.4,67.39,0,0,20,52,105,30.5,9.9,7,Ratchet E3,Use this break between vans to stop Ice runners at the bend.
 The thaw line,Twin pits,12,Cold flue,44.9,74.88,0,0,20,70,87,34.2,6.9,7,Long sight E2,Use this break between vans to stop Ice runners at the bend.
-The thaw line,GOOD,13,Skating blind,64.4,48.47,0,0,20,30,105,16.1,11.6,12,Ratchet Q3,Set Gritters near the bends before the next steam burst.
-The thaw line,WEAK,13,Skating blind,100.0,0.0,1,2,16,639,0,12.3,11.6,14,Save,Set Gritters near the bends before the next steam burst.
-The thaw line,Warm return,13,Skating blind,65.0,47.55,0,0,20,109,0,15.1,12.1,11,Save,Set Gritters near the bends before the next steam burst.
-The thaw line,Twin pits,13,Skating blind,49.6,68.57,0,0,20,133,0,22.4,7.8,10,Save,Set Gritters near the bends before the next steam burst.
-The thaw line,GOOD,14,Coal drag,62.9,50.45,0,0,20,139,0,17.0,13.3,13,Save,Hit the Breakers before they can shove the stalled traffic.
-The thaw line,WEAK,14,Coal drag,100.0,0.0,2,6,10,751,0,17.1,13.3,15,Save,Hit the Breakers before they can shove the stalled traffic.
-The thaw line,Warm return,14,Coal drag,53.6,63.14,0,0,20,82,130,14.4,12.5,12,Stovepipe Issue,Hit the Breakers before they can shove the stalled traffic.
-The thaw line,Twin pits,14,Coal drag,46.1,73.31,0,0,20,75,155,23.1,9.1,9,Long sight E3,Hit the Breakers before they can shove the stalled traffic.
-The thaw line,GOOD,15,Frost burn,61.4,52.5,0,0,20,100,130,11.4,5.8,13,Stovepipe Issue,Cover the oil tanks against riders rushing past the vans.
-The thaw line,WEAK,15,Frost burn,100.0,0.0,5,6,4,829,0,11.8,5.8,17,Save,Cover the oil tanks against riders rushing past the vans.
-The thaw line,Warm return,15,Frost burn,53.8,62.89,0,0,20,70,115,9.7,9.7,12,Stovepipe Q2,Cover the oil tanks against riders rushing past the vans.
-The thaw line,Twin pits,15,Frost burn,47.1,71.91,0,0,20,43,135,19.8,6.3,10,Ratchet Q2,Cover the oil tanks against riders rushing past the vans.
-The thaw line,GOOD,16,Fog in the cut,66.0,46.29,0,0,20,73,115,10.4,4.8,13,Stovepipe Q2,Guard the return bend against the Road boss and its escort.
-The thaw line,WEAK,16,Fog in the cut,100.0,0.0,3,4,0,845,0,9.2,4.8,17,Save,Guard the return bend against the Road boss and its escort.
-The thaw line,Warm return,16,Fog in the cut,47.5,71.43,0,0,20,158,0,12.8,5.8,12,Save,Guard the return bend against the Road boss and its escort.
-The thaw line,Twin pits,16,Fog in the cut,52.4,64.68,0,0,20,38,105,13.1,6.1,12,Ratchet Q3,Guard the return bend against the Road boss and its escort.
-The thaw line,GOOD,17,Return pipes,49.4,68.87,0,0,20,131,0,14.3,7.6,9,Save,Hold the lone Bowser wreck to slow the last riders.
-The thaw line,Warm return,17,Return pipes,43.6,76.7,0,0,20,63,165,23.3,10.9,8,Stovepipe Q3,Hold the lone Bowser wreck to slow the last riders.
-The thaw line,Twin pits,17,Return pipes,42.3,78.41,0,0,20,102,0,22.3,7.7,7,Save,Hold the lone Bowser wreck to slow the last riders.
-The thaw line,GOOD,18,Pipe lagging,60.9,53.15,0,0,20,50,165,17.9,14.9,12,Stovepipe Q3,Aim past the first jam to catch the Road boss.
-The thaw line,Warm return,18,Pipe lagging,45.7,73.84,0,0,20,47,100,23.8,11.9,11,Tow hook Issue,Aim past the first jam to catch the Road boss.
-The thaw line,Twin pits,18,Pipe lagging,46.5,72.75,0,0,20,63,135,21.5,10.6,9,Ratchet Q2,Aim past the first jam to catch the Road boss.
-The thaw line,GOOD,19,Thin ice,74.5,34.61,0,0,20,45,70,10.9,6.5,17,Ratchet Issue,Keep a Gritter on the north road for two Ice runners in a row.
-The thaw line,Warm return,19,Thin ice,43.5,76.8,0,0,20,29,95,19.9,7.3,13,Tow hook E2,Keep a Gritter on the north road for two Ice runners in a row.
-The thaw line,Twin pits,19,Thin ice,50.9,66.76,0,0,20,35,105,11.0,6.3,12,Ratchet Q3,Keep a Gritter on the north road for two Ice runners in a row.
-The thaw line,GOOD,20,Chimney sweep,63.3,49.94,0,0,20,45,65,10.8,8.6,15,Ratchet E2,Cover the north valve against the string of Service vans.
-The thaw line,Warm return,20,Chimney sweep,46.0,73.47,0,0,20,94,0,16.2,7.9,11,Save,Cover the north valve against the string of Service vans.
-The thaw line,Twin pits,20,Chimney sweep,48.4,70.19,0,0,20,33,79,17.5,7.9,10,Gritter Issue,Cover the north valve against the string of Service vans.
-The thaw line,GOOD,21,Frozen head,60.4,53.8,0,0,20,131,0,10.3,5.8,18,Save,Break up the two escort groups before they reach the steam.
-The thaw line,Warm return,21,Frozen head,48.6,69.97,0,0,20,67,125,12.8,6.8,15,Tow hook E3,Break up the two escort groups before they reach the steam.
-The thaw line,Twin pits,21,Frozen head,49.4,68.87,0,0,20,85,62,7.1,5.8,13,Gritter E2,Break up the two escort groups before they reach the steam.
-The thaw line,GOOD,22,Last boiler charge,100.0,0.0,4,6,14,54,167,14.2,6.0,24,"Gritter E2, Ratchet E3",Stop the Travelling boiler before it thaws the fast lane.
-The thaw line,Warm return,22,Last boiler charge,100.0,0.0,4,6,14,144,0,15.9,9.7,21,Save,Stop the Travelling boiler before it thaws the fast lane.
-The thaw line,Twin pits,22,Last boiler charge,94.2,7.89,0,0,20,60,203,10.2,5.9,19,"Gritter E3, Long sight Issue",Stop the Travelling boiler before it thaws the fast lane.
+The thaw line,GOOD,13,Skating blind,68.6,42.71,0,0,20,30,105,15.6,11.6,12,Ratchet Q3,Set Gritters near the bends before the next steam burst.
+The thaw line,WEAK,13,Skating blind,100.0,0.0,2,4,14,614,0,12.3,11.6,15,Save,Set Gritters near the bends before the next steam burst.
+The thaw line,Warm return,13,Skating blind,66.9,44.95,0,0,20,115,0,14.9,12.1,12,Save,Set Gritters near the bends before the next steam burst.
+The thaw line,Twin pits,13,Skating blind,49.6,68.57,0,0,20,139,0,20.8,7.8,10,Save,Set Gritters near the bends before the next steam burst.
+The thaw line,GOOD,14,Coal drag,64.4,48.41,0,0,20,139,0,15.7,13.3,12,Save,Hit the Breakers before they can shove the stalled traffic.
+The thaw line,WEAK,14,Coal drag,100.0,0.0,2,6,8,726,0,14.6,13.3,15,Save,Hit the Breakers before they can shove the stalled traffic.
+The thaw line,Warm return,14,Coal drag,51.4,66.13,0,0,20,88,130,14.4,12.5,12,Stovepipe Issue,Hit the Breakers before they can shove the stalled traffic.
+The thaw line,Twin pits,14,Coal drag,46.1,73.31,0,0,20,87,155,23.2,9.1,9,Long sight E3,Hit the Breakers before they can shove the stalled traffic.
+The thaw line,GOOD,15,Frost burn,62.5,50.93,0,0,20,106,130,10.5,5.8,13,Stovepipe Issue,Cover the oil tanks against riders rushing past the vans.
+The thaw line,WEAK,15,Frost burn,100.0,0.0,4,6,2,802,0,13.8,5.8,18,Save,Cover the oil tanks against riders rushing past the vans.
+The thaw line,Warm return,15,Frost burn,59.8,54.67,0,0,20,76,115,9.7,9.7,12,Stovepipe Q2,Cover the oil tanks against riders rushing past the vans.
+The thaw line,Twin pits,15,Frost burn,50.0,67.93,0,0,20,55,135,16.9,6.3,10,Ratchet Q2,Cover the oil tanks against riders rushing past the vans.
+The thaw line,GOOD,16,Fog in the cut,66.0,46.29,0,0,20,79,115,10.4,4.8,14,Stovepipe Q2,Guard the return bend against the Road boss and its escort.
+The thaw line,WEAK,16,Fog in the cut,100.0,0.0,2,2,0,816,0,9.2,4.8,18,Save,Guard the return bend against the Road boss and its escort.
+The thaw line,Warm return,16,Fog in the cut,58.9,55.9,0,0,20,164,0,11.4,5.8,12,Save,Guard the return bend against the Road boss and its escort.
+The thaw line,Twin pits,16,Fog in the cut,55.0,61.22,0,0,20,50,105,10.4,6.1,12,Ratchet Q3,Guard the return bend against the Road boss and its escort.
+The thaw line,GOOD,17,Return pipes,49.4,68.87,0,0,20,137,0,14.3,7.6,9,Save,Hold the lone Bowser wreck to slow the last riders.
+The thaw line,Warm return,17,Return pipes,43.6,76.7,0,0,20,69,165,25.7,10.9,8,Stovepipe Q3,Hold the lone Bowser wreck to slow the last riders.
+The thaw line,Twin pits,17,Return pipes,42.3,78.41,0,0,20,44,70,21.0,7.7,7,Ratchet Issue,Hold the lone Bowser wreck to slow the last riders.
+The thaw line,GOOD,18,Pipe lagging,61.0,53.07,0,0,20,50,165,17.7,14.9,13,Stovepipe Q3,Aim past the first jam to catch the Road boss.
+The thaw line,Warm return,18,Pipe lagging,45.7,73.84,0,0,20,47,100,19.7,11.9,12,Tow hook Issue,Aim past the first jam to catch the Road boss.
+The thaw line,Twin pits,18,Pipe lagging,43.9,76.25,0,0,20,81,65,19.5,10.6,9,Ratchet Q2,Aim past the first jam to catch the Road boss.
+The thaw line,GOOD,19,Thin ice,74.2,35.04,0,0,20,45,70,10.4,6.5,17,Ratchet Issue,Keep a Gritter on the north road for two Ice runners in a row.
+The thaw line,Warm return,19,Thin ice,45.3,74.34,0,0,20,23,95,20.4,7.3,13,Tow hook E2,Keep a Gritter on the north road for two Ice runners in a row.
+The thaw line,Twin pits,19,Thin ice,57.8,57.35,0,0,20,53,105,9.2,6.3,13,Ratchet Q3,Keep a Gritter on the north road for two Ice runners in a row.
+The thaw line,GOOD,20,Chimney sweep,65.1,47.4,0,0,20,45,65,10.6,8.6,15,Ratchet E2,Cover the north valve against the string of Service vans.
+The thaw line,Warm return,20,Chimney sweep,46.0,73.47,0,0,20,88,0,16.2,7.9,11,Save,Cover the north valve against the string of Service vans.
+The thaw line,Twin pits,20,Chimney sweep,48.4,70.2,0,0,20,51,79,16.9,7.9,10,Gritter Issue,Cover the north valve against the string of Service vans.
+The thaw line,GOOD,21,Frozen head,60.4,53.8,0,0,20,131,0,10.2,5.8,18,Save,Break up the two escort groups before they reach the steam.
+The thaw line,Warm return,21,Frozen head,50.2,67.7,0,0,20,61,125,11.5,6.8,15,Tow hook E3,Break up the two escort groups before they reach the steam.
+The thaw line,Twin pits,21,Frozen head,50.7,67.07,0,0,20,103,62,7.1,5.8,14,Gritter E2,Break up the two escort groups before they reach the steam.
+The thaw line,GOOD,22,Last boiler charge,100.0,0.0,4,6,14,59,167,13.2,6.0,24,"Gritter E2, Ratchet E3",Stop the Travelling boiler before it thaws the fast lane.
+The thaw line,Warm return,22,Last boiler charge,100.0,0.0,4,6,14,144,0,15.8,9.7,22,Save,Stop the Travelling boiler before it thaws the fast lane.
+The thaw line,Twin pits,22,Last boiler charge,95.6,5.98,0,0,20,90,203,9.4,5.8,20,"Gritter E3, Long sight Issue",Stop the Travelling boiler before it thaws the fast lane.
