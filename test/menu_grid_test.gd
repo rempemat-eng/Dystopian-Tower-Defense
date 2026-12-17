@@ -224,6 +224,10 @@ func test_size(window:Vector2i,scale:int):
 		await modal(state,state,Rect2(200,56,880,608))
 	route.show_map()
 	await inspect(route,"Route",VIEW,"title")
+	for i in range(8,book.IDS.size()):
+		route.selected_stop(i)
+		await inspect(route,"Route",VIEW,"title")
+	route.selected_stop(6)
 	for id in ["challenge","infinite"]:
 		route._open(id)
 		await inspect(route,id.capitalize(),VIEW,"title")
@@ -304,7 +308,7 @@ func exercise():
 	var g=app.game
 	g.scrap=600
 	check(g.build(g.map.sites[1],"repeater"),"crew placement")
-	for i in 8:book.results[book.IDS[i]]={"Standard":Vector2i(2,14)}
+	for i in book.IDS.size():book.results[book.IDS[i]]={"Standard":Vector2i(2,14)}
 	route.stamps=book
 	route.stop=6
 	for panel in [cards,route,train,order]:

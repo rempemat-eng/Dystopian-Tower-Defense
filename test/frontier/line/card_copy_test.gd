@@ -1,5 +1,5 @@
 extends SceneTree
-## Run all 14 dispatch books. Identity follows the simulation, including
+## Run the campaign and legacy dispatch books. Identity follows the simulation, including
 ## back-shift remaps of the same formation letter and the local machine.
 const Cards=preload("res://src/regional/line/field_cards.gd")
 const Book=preload("res://src/regional/line/book.gd")
@@ -50,8 +50,15 @@ func _initialize():
 			var alternate=Districts[id].make()
 			Back.commission(alternate)
 			roster(alternate)
-	check(seen.size()==51 and seen.size()==Cards.CARDS.size(),"All 51 entries remain available to archived dispatches")
-	check(seen.keys().filter(func(key):return Book._known_card(key)).size()==49,"Nineteen posts and thirty vehicles in the campaign")
+	var records:=Book.new(false)
+	for i in Book.IDS:records.results[i]={Book.CAMPAIGN:Vector2i(2,14)}
+	for index in range(8,Book.IDS.size()):
+		var game=load("res://src/regional/"+Book.IDS[index]+"/register.gd").make(1)
+		check(preload("res://src/regional/line/commission.gd").issue(game,records,index),"Issue "+Book.IDS[index])
+		roster(game)
+	for job in Book.ISSUE:verify("t:"+job,preload("res://src/regional/line/trade.gd").NAMES[job])
+	check(seen.size()==58 and seen.size()==Cards.CARDS.size(),"All 58 entries remain available to archived dispatches")
+	check(seen.keys().filter(func(key):return Book._known_card(key)).size()==56,"Twenty-one posts and thirty-five vehicles in the campaign")
 	for id in Cards.CARDS:check(id in seen,"No leftover card "+id)
 	print("Field copy     ",checks," checks, ",failed," failures")
 	quit(1 if failed else 0)

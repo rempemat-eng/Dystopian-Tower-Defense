@@ -290,6 +290,7 @@ func goto(site:Vector2,zoom:float):
 	lens.goto(site,zoom)
 	for i in 14:lens.advance(.15)
 	rigs.set_view(lens.zoom,lens.offset)
+	if is_instance_valid(air):air.queue_redraw()
 
 func _process(delta:float)->bool:
 	if live:
@@ -901,20 +902,25 @@ func draw_hud():
 	board._zone.origin.y=top_y
 	board.draw_set_transform_matrix(board._zone)
 	var grade:String=contract_title() if g.line_contract>=0 else Books.MODES[difficulty]+"    /    "+contract_title()
-	var initial:bool=g.phase=="build" and g.wave==1 and not g.ledger.spent and not g.ledger.sales
+	var free_start:bool=g.phase=="build" and g.wave==1 and g.map.equipment.get("choose_opening",false)
+	var initial:bool=free_start or (g.phase=="build" and g.wave==1 and not g.ledger.spent and not g.ledger.sales)
 	if g.line_contract>=0 and g.map.id!="dock":
 		var cycle:=local_status(g)
 		board.slab(LOCAL_TOOL,board.WELL,3)
 		label(16,75,cycle,board.fit_size(cycle,Face,18,237),Paper,237)
 	else:button(LOCAL_TOOL,KEY_F,"F    "+local_status(g),Jade,true)
-	if g.phase=="build" and not chosen and not selected_post:
+	if free_start or (g.phase=="build" and not chosen and not selected_post):
 		var road_text:String=board.foreman_label(g)
 		if not road_text:road_text=dispatch_note()
 		if initial and g.line_contract>=0:
 			if g.challenge:road_text=contract_title()+"    /    "+LineShifts.TWISTS[board.line_index]
 			elif g.overtime:road_text="Hold the depot. Earn a stamp at Infinite waves 5, 10 and 15."
-			var target:="Hold as long as you can." if g.overtime else "Defend the depot for %d waves."%g.waves.size()
-			message=target+" Raiders take "+unit()+". At zero you lose."
+			var place:String={"siphon":"cistern","draw":"clinic","registry":"bore tank","ferry":"berth"}.get(g.map.id,"depot")
+			var target:="Hold as long as you can." if g.overtime else "Defend the %s for %d waves."%[place,g.waves.size()]
+			if free_start and not selected_post and chosen and not g.towers:
+				message="Choose ground for your first crew. Raiders take "+unit()+". At zero you lose."
+			elif not chosen and not selected_post:
+				message=target+" Raiders take "+unit()+". At zero you lose."
 		elif initial:
 			button(Rect2(270,53,123,33),KEY_D,"D   "+Books.MODES[difficulty],Paper)
 			if contracts_open and not (back or relief):button(Rect2(400,53,135,33),KEY_C,"C   "+Books.TERMS[contract],Ochre)
@@ -1042,7 +1048,7 @@ func _pause():
 	_choice(KEY_S,624,304,336,"S   /   SETTINGS")
 	_choice(KEY_H,624,352,336,"H   /   FIELD GUIDE")
 	board.box(624,404,336,1,board.EDGE)
-	if line_home.is_valid():board.button("route",624,432,336,"LEAVE FOR CAMPAIGN")
+	if line_home.is_valid():board.button("route",624,432,336,"LEAVE FOR "+board.route_name())
 	else:_choice(KEY_ENTER,624,416,336,"RESTART STOP")
 	board.box(320,536,640,1,board.EDGE)
 	var copy:="Leaving ends this attempt and clears the wave backup." if line_home.is_valid() else "Restarting ends this attempt."
@@ -1058,7 +1064,7 @@ func _results():
 	if g.challenge:detail="Dry shift    /    No Spillway"
 	if g.overtime:detail="Overtime    /    %d waves held"%(g.wave-1)
 	if g.line_contract>=0:
-		detail=contract_title() if g.challenge else "Infinite    /    %d waves held"%g.infinite_held() if g.overtime else "Campaign    /    %d of 3 stars"%result.stars
+		detail=contract_title() if g.challenge else "Infinite    /    %d waves held"%g.infinite_held() if g.overtime else "%s    /    %d of 3 stars"%[contract_title(),result.stars]
 	if not won:detail=board.loss_reason()
 	label(240,168,g.map.title+"    /    "+detail,21,Paper,800)
 	board.box(240,184,800,1,board.EDGE)

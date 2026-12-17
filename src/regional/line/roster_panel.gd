@@ -5,6 +5,8 @@ signal closed
 const Book=preload("res://src/regional/line/book.gd")
 const Trade=preload("res://src/regional/line/trade.gd")
 const ROLES:={
+	"ball":"Swing a queue back.",
+	"ferry_hand":"Move one gun between roads.",
 	"repeater":"Cut down riders and aircraft.",
 	"comb":"Slow wheels at a bend.",
 	"mortar":"Hit a whole traffic jam.",
@@ -216,6 +218,7 @@ func _draw():
 	_line(LEFT,196,"ALL CREWS",18,BRASS,280)
 	var helper:="Reach the numbered stop to unlock a crew."
 	if records.unlocked_jobs().size()==jobs.size():helper="Training stays with a crew at every stop."
+	if index>=8:helper="Place the first crew when you arrive or choose another."
 	_line(336,196,helper,17,SUB,592,book)
 	_line(944,196,"ARROWS    BROWSE       SPACE    ASSIGN",16,ICE,296)
 	for j in jobs.size():_cell(j)

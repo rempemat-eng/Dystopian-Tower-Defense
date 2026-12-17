@@ -1456,6 +1456,8 @@ static func _emission(fx:Dictionary,rig,fallback:Vector3)->Vector3:
 	return local
 
 func _shot(fx: Dictionary, p: Vector2, t: float) -> void:
+	# The crane chain and cradle are moving 3D effect origins.
+	if fx.type in ["ball","ferry_hand"]:return
 	var q := Map.screen(Vector2(fx.tx,fx.tz))-Map.lift(fx.get("target_height",0.))
 	# Match the model's horizontal bearing. Deck height changes the endpoint,
 	# never the heading of a tower tracking the upper or lower carriageway.

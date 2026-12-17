@@ -1,16 +1,15 @@
 extends RefCounted
-## Test-only commissioning. Neither the production route nor the save book
-## knows these stops. Play, captures and the reference drivers all enter here.
+## Isolated orders for recording and regression. Use the same commissioning
+## as the route desk with a fresh in-memory book and no training.
 const SITES:=["siphon","draw","registry","ferry"]
 const STYLES:=["good","a","b","weak","spam","mortar"]
-const Dry=preload("res://src/dry_freight.gd")
-const Crews=preload("res://src/regional/line/portable.gd")
 const Book=preload("res://src/regional/line/book.gd")
 const KIT:=["repeater","mortar","winch","sight","comb","flak"]
 
 static func _file(site:String,part:String):
 	if site not in SITES:return null
-	var path:="res://src/regional/%s/%s.gd"%[site,part]
+	var base:="test/season/grey" if part in ["orders","play"] else "src/regional"
+	var path:="res://%s/%s/%s.gd"%[base,site,part]
 	return load(path) if ResourceLoader.exists(path) else null
 
 static func issue(site:String,style:="good"):
@@ -27,42 +26,17 @@ static func issue(site:String,style:="good"):
 	for crew in orders.ROSTER+KIT:
 		if kit.size()>=6:break
 		if crew not in kit:kit.append(crew)
-	# These two survey jobs unlock on arrival at their own stop.
-	for job in kit:
-		if job in Book.ISSUE:continue
-		if job=="ball" and site in ["draw","registry","ferry"]:continue
-		if job=="ferry_hand" and site=="ferry":continue
-		push_error("Unissued job %s at %s"%[job,site])
+	var records:=Book.new(false)
+	var index:=Book.IDS.find(site)
+	for i in index:records.results[Book.IDS[i]]={}
+	if not records.assign(index,kit):
+		push_error("Invalid issue for %s %s %s"%[site,style,kit])
 		return null
-	if kit.size()!=6 or not Crews.apply(g,kit):
-		push_error("Invalid six-crew loadout for %s %s %s"%[site,style,kit])
-		return null
-	g.line_contract=0
-	# Every detail has the same purchasing power. Commission the starter
-	# in the original footprint, charging the difference before wave one.
-	var slot:int=orders.get_script_constant_map().get("BERTH",{}).get(style,0)
-	if opening!="repeater" or slot!=0:
-		var anchor:Vector2=g.map.sites[slot]
-		var balance:int=g.scrap+g.tower_spec("repeater").cost-g.tower_spec(opening).cost
-		g.towers.clear()
-		g.sightings.erase("t:repeater")
-		if balance<0 or not g.legal_site(anchor,opening):return null
-		g.scrap=balance
-		g._next_tower=1
-		g._place(anchor,opening)
-	g.issue_field_tiers()
-	g.sweep=false
-	g.spell_count=3
-	g.reserve_id={"draw":"medicine","ferry":"fuel"}.get(site,"water")
-	g.map.equipment.free_ground=true
-	g.map.equipment.erase("numbered")
-	g.map.equipment.erase("piled")
-	g.dry_orders=true
-	g.convoy=g.convoy.duplicate(true)
-	g.convoy.merge({"z":Dry.BREAKER.duplicate(),"o":Dry.CHIEF.duplicate()})
-	g.waves=g.waves.duplicate(true)
-	g.map.waves=g.waves
-	if g.rules.has_method("commission_cycle"):g.rules.commission_cycle(g)
+	if not preload("res://src/regional/line/commission.gd").issue(g,records,index):return null
+	preload("res://src/regional/line/shifts.gd").apply(g,index,0)
+	preload("res://src/regional/line/commission.gd").open_ground(g)
+	var berth:int=orders.get_script_constant_map().get("BERTH",{}).get(style,0)
+	if not g.build(g.map.sites[berth],opening):return null
 	return g
 
 static func starter(site:String,style:String)->String:

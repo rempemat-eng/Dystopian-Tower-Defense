@@ -41,7 +41,10 @@ func trial(site:String,tip:int):
 	print("TRAINED ",JSON.stringify([site,tip,g.water,snappedf(seconds,.1),band,reach]))
 func _initialize():
 	var args:=OS.get_cmdline_user_args()
-	for site in args[0].split(",") if args.size() else Book.IDS:
+	for site in args[0].split(",") if args.size() else Book.FIRST_EIGHT:
+		if site not in Book.FIRST_EIGHT:
+			quit(2)
+			return
 		for rank in args[1].split(",") if args.size()>1 else ["2","3","4"]:
 			trial(site,int(rank))
 	quit(int(errors!=0))

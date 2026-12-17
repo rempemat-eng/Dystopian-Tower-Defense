@@ -13,11 +13,16 @@ static func issue(g,records:Book,index:int,short:=false)->bool:
 	if not records.available(index) or g.map.id!=Book.IDS[index]:return false
 	if not short:
 		g.convoy=g.convoy.duplicate(true)
-		DryJobs.apply(g)
-		Local.apply(g)
+		if index<8:
+			DryJobs.apply(g)
+			Local.apply(g)
+		else:
+			# The upper line owns complete local dispatches and rigs.
+			g.dry_orders=true
+			g.convoy.merge({"z":DryJobs.BREAKER.duplicate(),"o":DryJobs.CHIEF.duplicate()})
 		if not Crews.apply(g,records.loadout(index)):return false
 		if index<4:West.apply(g)
-		else:East.apply(g)
+		elif index<8:East.apply(g)
 		if records.active and not Training.apply(g,records.active):return false
 	g.spell_count=records.spell_count()
 	g.spell_levels=records.spell_levels.duplicate()
@@ -37,3 +42,15 @@ static func due(g,records:Book)->Array:
 		var id:String="v:"+str(spec.get("machine",spec.type))
 		if Book.Fields.CARDS.has(id) and not records.met.has(id) and not found.has(id):found.append(id)
 	return found
+
+# A booking starts with the same allowance as the historical starter.
+# Return its cost before the first purchase. The player places their own
+# first crew and pays its normal price, with no free sales or free moves.
+static func open_ground(g):
+	if not g.map.equipment.get("choose_opening",false):return
+	if g.wave!=1 or g.phase!="build" or g.ledger.spent or g.ledger.sales:return
+	if g.towers.size()!=1 or g.towers[0].type!="repeater" or g.towers[0].id!=1:return
+	g.scrap+=g.tower_spec("repeater").cost
+	g.towers.clear()
+	g.sightings.erase("t:repeater")
+	g._next_tower=1

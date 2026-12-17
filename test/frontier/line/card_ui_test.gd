@@ -58,7 +58,6 @@ func run():
 	for name_ in ["Patch balloon","Ice runner","Pontoon van","Travelling boiler","Floating workshop"]:
 		var text:=preload("res://src/hud.gd").call_sign({"name":name_,"type":"job"})
 		check(text==name_.to_upper(),"Uncut field name "+name_)
-	quit(1)
 	root.add_child(panel)
 	root.add_child(portrait)
 	panel.closed.connect(func():dismissals+=1)
@@ -110,7 +109,7 @@ func run():
 	check(panel.section==0 and panel.menu_cursor.current=="","Page Up switches index and leaves focus mode")
 	for group in [1,0]:
 		key(KEY_PAGEDOWN if group else KEY_PAGEUP)
-		check(panel.section==group and panel.listing.size()==[19,30][group],"Both tabs browse independently")
+		check(panel.section==group and panel.listing.size()==[21,35][group],"Both tabs browse independently")
 		key(KEY_R)
 		key(KEY_A)
 		key(KEY_T if group==0 else KEY_I)

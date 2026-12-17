@@ -114,6 +114,7 @@ func issue():
 				device.work({"cooldown":.5,"rate":1.},.77)
 				verify(device.trigger.rotation==stop,job+" paused mechanism")
 			if job=="nest":expected=2+revision[0] if revision[1]==0 else 4 if revision[0]>1 else 3
+			if job=="ferry_hand" and revision[1]==1:expected=2
 			verify(count==expected,job+" staffed on "+str(revision))
 			crew.free()
 	host.free()
@@ -141,7 +142,10 @@ func dispatch():
 		if id=="comb":continue
 		t.type=id
 		t.lock=-1
-		var score:float=g.Aim.score(g,t,big)
+		# A carriage has two landings and a measured bearing. Let
+		# normal placement initialise them before testing its aim.
+		var test_post:Dictionary=setup(id).tower_at(2) if id in g.Siege.BASE else t
+		var score:float=g.Aim.score(g,test_post,big)
 		verify(is_finite(score),"Finite priority "+id)
 	t.type="sight"
 	verify(g._target(t)==big,"Hold the high HP carrier")

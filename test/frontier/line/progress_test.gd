@@ -183,7 +183,7 @@ func season():
 			expect(book.stamp(i,Duty.new(i,mode,3,15)),"Final duty "+Book.NAMES[i])
 		expect(book.stamp(i,Duty.new(i,1,0,11,true)),"First challenge "+Book.NAMES[i])
 	expect(book.earned()==210 and book.total()==32,"Every legacy stamp and eight challenge stars")
-	for job in Book.ISSUE:
+	for job in book.unlocked_jobs():
 		for node in [0,1,2,4]:
 			var before:=book.balance()
 			expect(book.buy(job,node) and book.active[job]==node and before-book.balance()==book.cost(node),"Rank %s %d"%[job,node])
@@ -276,8 +276,8 @@ func campaign():
 		loss.phase="lost"
 		expect(not book.stamp(i,loss) and not book.stamp(i,ticket(i,2,10)),"Neither cashing out nor losing is a clear")
 		expect(book.earned()==before+3 and book.best_infinite(i)==21 and book.stars(i)==3,"Keep the high score after a loss")
-	expect(not book.bank_infinite(-1,10) and not book.bank_infinite(8,15) and not book.bank_infinite(0,Book.MAX_HELD+1),"Reject impossible high scores")
-	expect(book.total()==32 and book.earned()==88 and Log.new()._snapshot()==book._snapshot(),"24 campaign stars, eight challenges, 24 Infinite points")
+	expect(not book.bank_infinite(-1,10) and not book.bank_infinite(Book.IDS.size(),15) and not book.bank_infinite(0,Book.MAX_HELD+1),"Reject impossible high scores")
+	expect(book.total()==4*Book.IDS.size() and book.earned()==11*Book.IDS.size() and Log.new()._snapshot()==book._snapshot(),"Three stars, one challenge and three Infinite milestones per stop")
 	expect(book.reset_line() and Log.new().infinite.is_empty(),"Line reset clears Infinite")
 	clean()
 
@@ -289,7 +289,7 @@ func old_points():
 	prior.imported=true
 	var retired:={}
 	var active:={}
-	for job in Book.ISSUE.keys()+["bell"]:
+	for job in prior.unlocked_jobs()+["bell"]:
 		retired[job]=[0,1,2,3,4,5]
 		active[job]=5
 	for id in Book.SpellBook.IDS:

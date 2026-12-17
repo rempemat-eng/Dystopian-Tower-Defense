@@ -53,13 +53,15 @@ def render(rows, source, out):
         posts = r["installed"]
         require(r["phase"] in ("won", "lost") and r["player"] == "solo" and posts
                 and r["opening"] + r["income"] + r["sales"] == r["spent"] + r["scrap"]
-                and (r["sales"] == 0) == (r["job"] == "repeater")
+                and r["paid_opener"] and r["sales"] == 0 and r["spent"] > 0
                 and all(p["job"] == key[1] and (p["stage"] < 4 or p["branch"] == int(key[2] == "E"))
                         for p in posts), f"Invalid control {key}")
+    for site in SITES:
+        require(len({r["opening"] for r in rows if r["site"] == site}) == 1, f"Unequal starts at {site}")
     wins = [k for k in keys if table[k]["phase"] == "won"]
     lines = ["# Single-crew controls · 09 to 12", "", f"{source} · [Receipts](Solo.json)", "",
              f"**{len(wins)} of 160 orders cleared.** No spells, Training, reserve repairs or retries. "
-             "Each order keeps the free Ratchet or sells it to fund the chosen crew. The pilot completes "
+             "Each order pays full price for its first crew from the shared starting budget. The pilot completes "
              "one post at a time and searches for legal ground around blocked sites. A loss only rules out this order.",
              "", "Each pair reads **Q / E**. W gives the wave lost. A clear shows reserve left. A dash means locked.",
              "", "| Crew | " + " | ".join(SITES.values()) + " |", "|---|---|---|---|---|"]

@@ -11,7 +11,8 @@ const JOBS:=[
 	["chain","pinch","bladder","dredger"],
 	["dray","service","carrier","press"],
 	["sling","draw","shop"],
-	["flush","sled","boiler"]]
+	["flush","sled","boiler"],
+	[],["shutter","ward"],[],["lineboat","ballast","ferry_cart"]]
 var checks:=0
 var failed:=0
 func check(ok:bool,label:String):
@@ -50,15 +51,18 @@ func _initialize():
 	_pass()
 	for difficulty in 3:
 		var records:=Book.new(false)
-		for i in 8:
+		for i in Book.IDS.size():
 			var id:String=Book.IDS[i]
-			var g=Game.new(i,difficulty) if i<4 else Desks[id].make(difficulty)
+			var g:Game
+			if i<4:g=Game.new(i,difficulty)
+			elif Desks.has(id):g=Desks[id].make(difficulty)
+			else:g=load("res://src/regional/%s/register.gd"%id).make(difficulty)
 			check(Commission.issue(g,records,i),"Issue "+id)
 			check(g.spell_count==mini(3,1+i/2),"Current spell issue "+id)
 			check(g.loadout==records.loadout(i),"Roster "+id)
 			check(not Commission.issue(g,records,i),"Cannot issue twice")
 			var arrivals:=[]
-			for wave in range(1,11):
+			for wave in range(1,g.waves.size()+1):
 				g.wave=wave
 				var ids:=Commission.due(g,records)
 				for entry:String in ids:

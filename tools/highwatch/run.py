@@ -31,24 +31,15 @@ def eligibility(h,r,osproof,mode):
     if not h["release"]:notes.append("Editor or debug engine")
     if h["world"]!=[3456,2168] or h["window"]!=h["world"]:notes.append("Not at reference resolution")
     if mode!="full":notes.append("Short diagnostic only")
-    if osproof.get("preinstalled_study"):notes.append("Original controls require a clean campaign tree")
     if h["vsync"] or h["cap"] or not r["valid"] or r["drawn"]<r["frames"]-1:notes.append("Invalid or throttled draw loop")
     if abs(r["simulation_s"]-{"full":60,"probe":8,"smoke":2,"maxed":8}[mode])>.25:notes.append("Incomplete or stalled sample")
     return notes
 
 def mount_study(root,d):
     # Copy source only. Never patch a symlink to the campaign checkout.
-    grey=root/"test/season/grey"
-    diff=root/"test/season/siege.diff"
-    if not grey.is_dir() or not diff.is_file():
-        raise RuntimeError("No detached survey tree and siege patch")
-    if any((root/"src/regional"/site).exists() for site in FIELD):
-        raise RuntimeError("--mount needs a clean campaign checkout")
+    if any(not (root/"src/regional"/site).is_dir() for site in FIELD):
+        raise RuntimeError("Missing upper line campaign sites")
     shutil.copytree(root/"src",d/"src")
-    shutil.copytree(grey,d/"src/regional",dirs_exist_ok=True)
-    env={**os.environ,"GIT_CEILING_DIRECTORIES":str(d.parent)}
-    patch=sp.run(["git","apply","--unidiff-zero",str(diff)],cwd=d,env=env,capture_output=True,text=True,timeout=30)
-    if patch.returncode:raise RuntimeError("Detached siege patch failed: "+patch.stderr[:160])
 
 def run(root,site,recording,out,machine,config,prior=None):
     target=out/(site+"-"+str(recording))
@@ -148,7 +139,7 @@ def main():
     cli.add_argument("--width",type=int,default=1920);cli.add_argument("--height",type=int,default=1080)
     cli.add_argument("--screen",type=int,default=int(os.getenv("SCREEN","0")))
     cli.add_argument("--template",action="store_true")
-    cli.add_argument("--mount",action="store_true",help="Apply study files only inside private non-campaign probes")
+    cli.add_argument("--mount",action="store_true",help="Copy the upper line into a private recording tree")
     cli.add_argument("--godot",default=os.getenv("GODOT","godot"))
     args=cli.parse_args()
     args.godot=str(p.Path(shutil.which(args.godot) or args.godot).resolve())
@@ -158,8 +149,6 @@ def main():
     out.mkdir(parents=True,exist_ok=True)
     machine=hardware()
     machine["mounted_for_study"]=args.mount
-    if any((p.Path.cwd()/"src/regional"/site).exists() for site in FIELD):
-        machine["preinstalled_study"]=True
     trials=[]
     blocked=[]
     for item in sites:

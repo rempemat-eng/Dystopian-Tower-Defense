@@ -125,11 +125,11 @@ func _initialize():
 	if args.size()>3:
 		assert(args[3] in ["A","B"])
 		twice=args[3]=="B"
-	var ids:=(",".join(Book.IDS) if args.size()<1 else args[0]).split(",")
+	var ids:=(",".join(Book.FIRST_EIGHT) if args.size()<1 else args[0]).split(",")
 	for site in ids:
 		for mode in ("0,1,2" if args.size()<2 else args[1]).split(","):
 			for style in ("good,weak,plus" if args.size()<3 else args[2]).split(","):
-				if site not in Book.IDS or mode not in ["0","1","2"] or style not in ["good","weak","plus"]:
+				if site not in Book.FIRST_EIGHT or mode not in ["0","1","2"] or style not in ["good","weak","plus"]:
 					quit(2)
 					return
 				shift(site,int(mode),style)

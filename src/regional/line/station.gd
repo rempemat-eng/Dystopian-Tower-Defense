@@ -9,7 +9,11 @@ const YARDS:={
 	"canal":preload("res://src/regional/canal/play.gd"),
 	"mill":preload("res://src/regional/mill/play.gd"),
 	"dock":preload("res://src/regional/dock/play.gd"),
-	"thaw":preload("res://src/regional/thaw/play.gd")}
+	"thaw":preload("res://src/regional/thaw/play.gd"),
+	"siphon":preload("res://src/regional/siphon/play.gd"),
+	"draw":preload("res://src/regional/draw/play.gd"),
+	"registry":preload("res://src/regional/registry/play.gd"),
+	"ferry":preload("res://src/regional/ferry/play.gd")}
 signal finished(classic:bool)
 const Shifts=preload("res://src/regional/line/shifts.gd")
 const Commission=preload("res://src/regional/line/commission.gd")
@@ -130,6 +134,7 @@ func _commission(g,short:bool):
 		return
 	if short:return
 	Shifts.apply(g,current,desk.contract())
+	Commission.open_ground(g)
 	g.overtime=g.line_contract==2
 	g.infinite_clear.connect(_bank)
 	receipt=0

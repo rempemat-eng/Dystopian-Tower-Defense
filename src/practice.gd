@@ -37,6 +37,13 @@ static func mark(t:Dictionary,e:Dictionary)->float:
 	if m.has("mark"):return m.get("bonus",0.)+factor(m,m.mark,e)
 	return m.get("bonus",.3)
 
+# A crossing earns one arrival shot. Use the same rounding and order
+# of operations on the card, in hand and after a refit at the far slip.
+static func landing_damage(s:Dictionary,arrived:bool)->int:
+	var perk:Dictionary=s.get("practice",{})
+	var shells:=2 if arrived and s.get("arrival_double",false) else 1
+	return roundi(s.damage*shells*perk.get("on_landing" if arrived else "on_bank",1.))
+
 # Always start with fresh, unmodified refit terms. Repeated previews and
 # live upgrades must never compound a fitted reach, rate, hit or refund.
 static func panel(s:Dictionary,key:String,m:Dictionary)->Dictionary:
@@ -71,5 +78,10 @@ static func panel(s:Dictionary,key:String,m:Dictionary)->Dictionary:
 		s.summary="Mark %s   /   %.2f m"%[bonus,s.range]
 	s.min_damage=roundi(s.damage*low)
 	s.max_damage=roundi(s.damage*high)
+	if key=="ferry_hand":
+		var arrival:=landing_damage(s,true)
+		var stationed:=landing_damage(s,false)
+		s.min_damage=mini(arrival,stationed)
+		s.max_damage=maxi(arrival,stationed)
 	if key=="mortar":s.max_damage=roundi(s.max_damage*1.35)
 	return s

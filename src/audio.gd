@@ -22,6 +22,7 @@ const DISTRICT_SCORE := {"mill": "limekiln", "dock": "coast", "thaw": "salt",
 	"siphon":"deadwater", "draw":"limekiln", "registry":"salt", "ferry":"coast"}
 const RATE := 18000
 const COOLDOWN_MS := {
+	"ball": 275, "ferry_hand": 154,
 	"blade":201,"nest":74,"gang":212,"scale":229,"bell":380,"condenser":291,
 	"block":222,"sorter":272,"capstan":206,"grit":258,"decant":260,
 	"watch": 270, "winch": 195, "repeater": 85, "mortar": 185, "impact": 185,
@@ -33,11 +34,12 @@ const COOLDOWN_MS := {
 	"tow": 140, "drop": 115, "rush": 740, "aim_fan": 80, "scour": 1150,
 	"comb": 148, "returned": 320, "crane": 880, "repair": 630, "pump": 1130, "tide": 1600,
 }
-const COMBAT := ["blade","nest","gang","scale","bell","condenser","block","sorter","capstan","grit","decant","repeater", "mortar", "watch", "winch", "kill", "comb",
+const COMBAT := ["ball","ferry_hand","blade","nest","gang","scale","bell","condenser","block","sorter","capstan","grit","decant","repeater", "mortar", "watch", "winch", "kill", "comb",
 	"pitch", "standpipe", "flak", "sight", "rack", "impact", "wreck"]
 const ROAD := ["jam", "shunt", "plate", "crush", "strip", "tow", "drop", "rush", "scour", "returned", "drill_in", "drill_out"]
 const DISPATCH := ["start", "clear", "won", "lost", "menu"]
 const CUE_TRIM_DB := {
+	"ball": 4., "ferry_hand": 3.,
 	"charge": 4., "detonate": 9.8, "blockade": 5.4, "breach": 5.8,
 	"drill_in": 5., "drill_out": 5.8,
 	"repeater": 3.5, "sight": 4., "nest": 3.5, "flak": 3., "rack": 3.,
@@ -48,7 +50,7 @@ const CUE_TRIM_DB := {
 }
 # The searchlight shutter is mechanical. It should neither steal a
 # simultaneous gun report nor fall silent when it marks a busy convoy.
-const REPORTS := ["nest", "repeater", "sight", "flak"]
+const REPORTS := ["ferry_hand","nest", "repeater", "sight", "flak"]
 
 var _clips: Dictionary[String, AudioStreamWAV] = {}
 # A second take on the same cue keeps the rotary train on Ratchet's cooldown.
@@ -160,6 +162,22 @@ func _ready() -> void:
 	_crew_cues()
 	_yard_cues()
 	_road_kit()
+	# Contact is a separate event from the winch beginning its stroke.
+	# The heavy strike is followed by a descending rattle of slack chain.
+	_knock(.0, 94., .31, .41)
+	_plate(.011, 312., .36, .24)
+	_air(.007, 2880., .118, .17)
+	for i in 5:
+		_plate(.083 + .041 * i, 889. - 106. * i, .071, .14 - .016 * i)
+	_finish("ball")
+	# Single discharge and the two quick notes of the breech returning
+	# to battery. Keep both shorter than the cradle's fastest refit.
+	_air(.0, 3680., .053, .27)
+	_knock(.006, 164., .177, .25)
+	_tone(.024, 711., 164., .11, .093)
+	_tick(.121, 841., .16)
+	_tick(.149, 1211., .122)
+	_finish("ferry_hand")
 	_rng.state = pitch_state
 	for cue in CUE_TRIM_DB:
 		_trim[_clips[cue]] = CUE_TRIM_DB[cue]

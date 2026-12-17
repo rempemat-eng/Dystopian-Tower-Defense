@@ -21,7 +21,7 @@ func run():
 				rigs.instances.clear()
 			else:support.reset(g)
 			total+=1
-	require(total==171,"missing purchase")
+	require(total==Active.size()*STEPS.size(),"missing purchase")
 	print("Facing shields | %d fittings | %d views | %d failed"%[total,views,errors])
 	quit(int(errors>0))
 

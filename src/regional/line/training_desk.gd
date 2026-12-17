@@ -279,18 +279,19 @@ func _index():
 	_line(32,104,"CREW REGISTER",19,ICE,137)
 	_line(176,104,"%02d / %02d"%[records.unlocked_jobs().size(),index.size()],17,BRASS,70,heavy,HORIZONTAL_ALIGNMENT_RIGHT)
 	box(32,112,216,1,RULE)
+	var pitch:=mini(24,floori(504./index.size()))
 	for i in index.size():
 		var key:String=index[i]
 		var code:="crew/"+key
 		var hot:=hover==code
 		var chosen:=key==job
 		var allowed:bool=records.unlocked(key)
-		var row:=Rect2(24,120+i*24,232,24)
+		var row:=Rect2(24,120+i*pitch,232,pitch)
 		controls[code]=row
 		var y:=row.position.y
 		if chosen or hot:
 			slab(row,(GOLD if chosen else INFO).darkened(.1 if code==press else .0),2)
-		else:box(32,y+23,212,1,Color("2c4143"))
+		else:box(32,y+pitch-1,212,1,Color("2c4143"))
 		var tint:=INK if chosen else PAPER if allowed else MUTE
 		_line(34,y+18,"%02d"%(i+1),15,INK if chosen else BRASS if allowed else EDGE,29)
 		_line(68,y+18,Trade.NAMES[key],18,tint,134,font)

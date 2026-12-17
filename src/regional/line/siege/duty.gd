@@ -37,6 +37,7 @@ static func terms(job:String,level:int,branch:int)->Dictionary:
 		if wide:s.range=3.05
 	else:
 		s.damage=[32,37,43,50,62][i]
+		s.arrival_double=q and cap
 		s.cross=[1.37,.87,.72,1.72,1.60][i]
 		if wide:s.rate=1.69
 	s.base_damage=s.damage
@@ -227,7 +228,7 @@ static func _ferry(g,t:Dictionary):
 	t.since_shot=0.
 	t.cooldown=1./t.rate
 	t.shots+=1
-	var damage:int=t.damage*(2 if t.arrived and t.level==3 and t.branch==0 else 1)
+	var damage:int=g.Practice.landing_damage(t,t.arrived)
 	t.arrived=false
 	g._trace(t,target,{},"landing",0.)
 	g._hit(t,target,damage,false)

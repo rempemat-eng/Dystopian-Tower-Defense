@@ -69,7 +69,7 @@ def instrument(src):
 def main(root,d,quick):
     condition(root!=d and not d.is_relative_to(root),'Stage must be outside the live tree')
     condition(not d.exists(),'Use a fresh staging directory')
-    condition(all(not (root/'src/regional'/site).exists() for site in SITES),'Campaign needs an unmodified control tree')
+    condition(all((root/'src/regional'/site).exists() for site in SITES),'Campaign upper line missing')
     d.mkdir(parents=True)
     private=d/TRIAL
     r=d/'src'
@@ -89,7 +89,7 @@ def main(root,d,quick):
     copy_gd(r,private/'src')
     copy_gd(d/'test',private/'test')
     season=root/'test/season'
-    copy_gd(season/'grey',private/'src/regional')
+    copy_gd(season/'grey',private/'test/season/grey')
     scene=private/'test/season'
     scene.mkdir(exist_ok=True)
     # The detached film driver has its own entry point and must not
@@ -101,10 +101,10 @@ def main(root,d,quick):
     extra += [str(x.relative_to(private)) for x in private.glob('src/regional/line/siege/*.gd')]
     gd_dependencies(root,private,extra)
     for site in SITES:
-        for part in ['scenery','register','play','orders']:
+        for part in ['scenery','register','play']:
             condition((private/'src/regional'/site/(part+'.gd')).exists(),'Missing '+site+' '+part)
-    patch=root/'test/season/siege.diff'
-    sp.run(['git','apply','--unidiff-zero',str(patch)],cwd=private,env={**os.environ,'GIT_CEILING_DIRECTORIES':str(d)},check=True)
+        for part in ['orders','play']:
+            condition((private/'test/season/grey'/site/(part+'.gd')).exists(),'Missing '+site+' test '+part)
     src=instrument((root/'tools/highwatch/probe.gd').read_text())
     (d/'sampler.gd').write_text(src)
     (private/'sampler.gd').write_text(src)

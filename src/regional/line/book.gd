@@ -1,16 +1,20 @@
 extends RefCounted
 ## One line, with receipt keys kept stable across changes in travel order.
 ## Neither the old survey nor the four-stop campaign is ever written.
-const FILE="user://main-06.cfg"
+# Keep the pre-expansion book readable by older installations. The first
+# signed action commits a full copy to the expanded line's own file.
+const FILE="user://main-06-v7.cfg"
+const ORIGINAL="user://main-06.cfg"
+const FIRST_EIGHT:=["deadwater","limekiln","salt","coast","canal","mill","dock","thaw"]
 const LEGACY="user://line-eight.cfg"
-const IDS:=["deadwater","limekiln","salt","coast","canal","mill","dock","thaw"]
-const NAMES:=["Deadwater Pass","Limekiln Cut","Salt Exchange","Low Tide Works","Ropewalk","Rag mill","Dry Dock 12","The thaw line"]
-const BASE:=[0,1,2,3,-1,-1,-1,-1]
-const STOCK:=["water","water","water","water","water","water","fuel","oil"]
-const UNITS:=["WATER","WATER","WATER","WATER","WATER","WATER","DIESEL","HEATING OIL"]
-const AREA:=["DRY COUNTRY","DRY COUNTRY","DRY COUNTRY","THE HARBOUR","DRY COUNTRY","DRY COUNTRY","THE HARBOUR","THE NORTH"]
+const IDS:=["deadwater","limekiln","salt","coast","canal","mill","dock","thaw","siphon","draw","registry","ferry"]
+const NAMES:=["Deadwater Pass","Limekiln Cut","Salt Exchange","Low Tide Works","Ropewalk","Rag mill","Dry Dock 12","The thaw line","The long siphon","First draw","Wind registry","Chain ferry"]
+const BASE:=[0,1,2,3,-1,-1,-1,-1,-1,-1,-1,-1]
+const STOCK:=["water","water","water","water","water","water","fuel","oil","water","medicine","water","fuel"]
+const UNITS:=["WATER","WATER","WATER","WATER","WATER","WATER","DIESEL","HEATING OIL","WATER","MEDICINE","WATER","DIESEL"]
+const AREA:=["DRY COUNTRY","DRY COUNTRY","DRY COUNTRY","THE HARBOUR","DRY COUNTRY","DRY COUNTRY","THE HARBOUR","THE NORTH","DRY COUNTRY","THE CITY","DRY COUNTRY","THE HARBOUR"]
 const MODES:=["Relief","Standard","Drought"]
-const TITLES:=["The first draw","Chalk on the glass","Last freight","Salt in the main","No road across","Paper money","A drum for the pumps","Boilers at first light"]
+const TITLES:=["The first draw","Chalk on the glass","Last freight","Salt in the main","No road across","Paper money","A drum for the pumps","Boilers at first light","Pressure returns","A cold delivery","Reading the wind","The last ferry"]
 const BEAT:=[
 	"The Board sent its empty tankers back. The lower farms still need their morning water.",
 	"Both quarry benches are emptying. The kilns need clean water to put the fires out.",
@@ -19,7 +23,11 @@ const BEAT:=[
 	"The inland bypass runs through an old canal lock. The crew still hauls trucks across the cut.",
 	"The mill makes paper for ration books. A covered load has slipped into the sorting yard.",
 	"The pumps have one night of fuel. Keep the diesel here until the northbound ship clears.",
-	"The railhead has gone quiet. One boiler charge will keep the infirmary warm until dawn."]
+	"The railhead has gone quiet. One boiler charge will keep the infirmary warm until dawn.",
+	"The siphon still reaches the clinic. Keep enough water in the cistern to cool its medicine.",
+	"Two delivery roads lead to the same clinic. The Board wants its last medicine crates.",
+	"The bore crew needs clean water to reopen the ferry. A salt storm is closing the lake road.",
+	"Diesel for the filter beds waits at two pumps. The Board has sent its heaviest tug."]
 const MOVE:=[
 	"Build beside the junction. The same tanker comes past twice.",
 	"Cover both grades. The fan sweeps chalk off the merge.",
@@ -28,9 +36,13 @@ const MOVE:=[
 	"Cut the water cart. Cash it in or let it block the next crossing.",
 	"Keep a Night watch on the shortcut or build close to both roads.",
 	"Hold a sling on the way down or save the brake for the floating workshop.",
-	"Watch the vents. Stop the Travelling boiler before it opens the shoulder."]
-const LEVELS:=["Crossing","Two grades","Salt banks","Rising tide","Queues","Sight lines","Lift timing","Steam & ice"]
-const SLOTS:=[5,5,6,6,6,6,6,6]
+	"Watch the vents. Stop the Travelling boiler before it opens the shoulder.",
+	"Cover the return bend and the short flume. The header washes the bend every 13 seconds.",
+	"Guard both doors. A mortar can fire over a parked shutter.",
+	"Crossfire breaks Bowser armour. Watch the north cut when the wind drops.",
+	"Guard both slips. A moving gun takes time to cross the chain."]
+const LEVELS:=["Crossing","Two grades","Salt banks","Rising tide","Queues","Sight lines","Lift timing","Steam & ice","Header wash","Two doors","Crosswind","Two slips"]
+const SLOTS:=[5,5,6,6,6,6,6,6,6,6,6,6]
 const DEFAULTS:=[
 	["repeater","comb","mortar","winch","pitch"],
 	["repeater","pitch","mortar","winch","flak"],
@@ -39,7 +51,11 @@ const DEFAULTS:=[
 	["repeater","gang","blade","decant","sight","mortar"],
 	["repeater","nest","sorter","sight","mortar","watch"],
 	["repeater","scale","capstan","sight","mortar","pitch"],
-	["repeater","condenser","grit","sight","mortar","winch"]]
+	["repeater","condenser","grit","sight","mortar","winch"],
+	["repeater","gang","mortar","sight","nest","winch"],
+	["repeater","mortar","sight","nest","ball","flak"],
+	["repeater","mortar","nest","sight","comb","winch"],
+	["repeater","nest","sight","ferry_hand","watch","capstan"]]
 
 # Orders are issued on arrival. Replaying an earlier shift never relocks
 # the crew or takes away a fitting.
@@ -51,7 +67,8 @@ const ISSUE:={
 	"gang":4,"decant":4,
 	"sorter":5,
 	"scale":6,"capstan":6,
-	"condenser":7,"grit":7,"blade":4,"nest":1}
+	"condenser":7,"grit":7,"blade":4,"nest":1,
+	"ball":9,"ferry_hand":11}
 # Historical equipment and test fixtures retain both rigs. ISSUE alone
 # drives the player's training list, orders and arrival notices.
 const ARCHIVE_ISSUE:={"block":4,"bell":5}
@@ -84,9 +101,14 @@ var spell_levels:={}
 var warning:=""
 var persist:=true
 var _version:=""
+var _source_version:=""
+var _protected:=false
 
 func _path()->String:
 	return FILE
+
+func _original_path()->String:
+	return ORIGINAL if _path()==FILE else ""
 
 func _legacy_path()->String:
 	return LEGACY if _path()==FILE else ""
@@ -95,9 +117,7 @@ func _init(save_records:=true):
 	persist=save_records
 	if not persist:return
 	var path:=_path()
-	if not Store.safe(path):
-		warning="Cannot open the route book safely."
-		return
+	if not _writable_edition(path):return
 	_version=Store.version(path)
 	if _load(path):return
 	if not FileAccess.file_exists(path) and _load(path+".new"):
@@ -109,6 +129,19 @@ func _init(save_records:=true):
 		overtime_imported=true
 		warning="Unreadable route book. Starting at the Pass."
 	else:
+		var previous:=_original_path()
+		if not previous.is_empty():
+			if not _writable_edition(previous):return
+			_source_version=Store.version(previous)
+			for suffix in ["",".new",".old"]:
+				if suffix==".new" and FileAccess.file_exists(previous):continue
+				if not _load(previous+suffix):continue
+				if suffix and not warning:warning="Recovered the previous route book"
+				return
+			if Store.exists(previous):
+				_protected=true
+				warning="Earlier route book unreadable. Saving is paused."
+				return
 		var old:=_legacy_path()
 		if old.is_empty() or not Store.safe(old):return
 		for suffix in ["",".new",".old"]:
@@ -118,6 +151,16 @@ func _init(save_records:=true):
 			_apply(prior)
 			warning="Recovered the earlier route survey." if suffix else ""
 			break
+
+# Never replace a newer primary with an older backup, even on reset.
+func _writable_edition(path:String)->bool:
+	if not Store.safe(path):
+		warning="Cannot open the route book safely."
+	elif Store.newer_edition(path):
+		warning="This route book needs a newer Dustline. Saving is paused."
+	else:return true
+	_protected=true
+	return false
 
 func _snapshot()->Dictionary:
 	return {"imported":imported,"overtime_imported":overtime_imported,"infinite":infinite,
@@ -238,7 +281,7 @@ func _valid(old:=false,previous:=false)->bool:
 			if not slip is Vector2i:return false
 			if key==CAMPAIGN:
 				if slip.x!=campaign_stars(slip.y) or slip.x<1:return false
-			elif stamp_value(MODES.find(key),slip.x,slip.y)==0:return false
+			elif id not in FIRST_EIGHT or stamp_value(MODES.find(key),slip.x,slip.y)==0:return false
 	for id in challenges:
 		if not results.has(id) or not _tick(challenges[id]):return false
 	for id in infinite:
@@ -265,7 +308,10 @@ static func _tick(value:Variant)->bool:
 
 func _save(reset:=false)->bool:
 	var path:=_path()
-	if not Store.safe(path) or (persist and _version!=Store.version(path)):return false
+	if _protected or not Store.safe(path) or not _writable_edition(path) or (persist and _version!=Store.version(path)):return false
+	# A still-running eight-stop client may have written a newer result
+	# since we imported its book. Ask for a reopen before taking a copy.
+	if _version.is_empty() and not _original_path().is_empty() and _source_version!=Store.version(_original_path()):return false
 	var state:=_snapshot()
 	if not Store.stage(path,state) or _read(path+".pending")!=state:return false
 	var rotate:bool=not reset and not _read(path).is_empty()
@@ -279,10 +325,10 @@ func _save(reset:=false)->bool:
 func _commit(before:Dictionary,reset:=false,keep_result:=false)->bool:
 	if not persist or _save(reset):return true
 	if keep_result:
-		warning="Route held in memory. Could not write the route book."
+		if not _protected:warning="Route held in memory. Could not write the route book."
 		return true
 	_apply(before)
-	warning="Route book unchanged. Could not save."
+	if not _protected:warning="Route book unchanged. Could not save."
 	return false
 
 func cleared(index:int)->bool:
@@ -349,9 +395,9 @@ func earned()->int:
 			var slip:=best(stop,mode)
 			amount+=stamp_value(mode,slip.x,slip.y)
 			previous=maxi(previous,slip.x)
-		legacy_stars+=previous
+		if IDS[stop] in FIRST_EIGHT:legacy_stars+=previous
 		amount+=STAR_PAY*(stars(stop)-previous)+infinite_points(stop)
-	if legacy_stars==IDS.size()*3:amount+=2 # Paid in older editions.
+	if legacy_stars==FIRST_EIGHT.size()*3:amount+=2 # Paid in older editions.
 	return amount
 
 func balance(old:=false)->int:
@@ -390,6 +436,7 @@ func stamp(index:int,g)->bool:
 	if not available(index) or g.map.id!=IDS[index] or g.reserve_id!=STOCK[index]:return false
 	if g.mode not in range(3) or g.phase!="won" or g.overtime:return false
 	var contract:int=g.line_contract if "line_contract" in g else -1
+	if contract==-1 and g.map.id not in FIRST_EIGHT:return false
 	if contract not in [-1,0,1] or (contract>=0 and g.challenge!=(contract==1)):return false
 	var length:=10 if contract==-1 else Shifts.count(index,contract)
 	if g.waves.size()!=length or g.wave!=length:return false

@@ -3,7 +3,7 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 # Pass --fittings to measure the supply kits against their host rather
 # than the operators against every mesh. Optional crew-name filters follow.
-# --all-stages runs both passes on one capture of the active 19 × 9.
+# --all-stages runs both passes on one capture of all active crews × 9 steps.
 mode=()
 subject=test/survey/people.gd
 if [[ "${1:-}" == --all-stages ]]; then

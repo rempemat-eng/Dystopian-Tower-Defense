@@ -27,7 +27,7 @@ var fill:=0.
 func stock_pin()->Vector3:return TANK-X*1.24+Y*1.74
 
 func light(sun,camera):
-	preload("res://test/concepts/field_light.gd").light(11,camera,sun)
+	preload("res://src/regional/return/fleet/field_light.gd").light(11,camera,sun)
 
 func _mark_road(at:Vector3)->bool:
 	# Both the survey arc and the shortcut join at these points.
@@ -219,7 +219,8 @@ void fragment(){
 
 func build_site(map):
 	var b:=B.new()
-	b.block(Vector3(0,-.143,0),Vector3(80,.28,54),.12,Color("b1aa9b"))
+	var flatbed:=B.new()
+	flatbed.block(Vector3(0,-.143,0),Vector3(80,.28,54),.12,Color("b1aa9b"))
 	var geo:=Geology.new(881)
 	geo.escarpment(b,Vector3(31,-.065,-12.68),Vector3(-32,-.065,-12.84),2.04,CLAY)
 	var dice:=RandomNumberGenerator.new()
@@ -254,11 +255,16 @@ func build_site(map):
 			row.append([p,soil])
 			if i and j:
 				var corners:=[prev[i-1],prev[i],row[i],row[i-1]]
-				b.quad(corners[0][0],corners[1][0],p,corners[3][0],soil)
-				var k:=b.colors.size()-6
+				flatbed.quad(corners[0][0],corners[1][0],p,corners[3][0],soil)
+				var k:=flatbed.colors.size()-6
 				for slot in [0,1,2,2,3,0]:
-					b.colors[k]=corners[slot][1]
+					flatbed.colors[k]=corners[slot][1]
 					k+=1
+	# One horizontal skin under every road. It receives all of the
+	# working shadows. No caster or visible surface exists below it.
+	var floor_mesh:=flatbed.finish("Pan sediment")
+	floor_mesh.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(floor_mesh)
 	# Broken crust seams stop below the paving. Occasional small forks
 	# have a chalk lip on the sunward side.
 	for i in 500:
@@ -278,9 +284,23 @@ func build_site(map):
 		if slot[0]!="spine":continue
 		var base:=Vector3(slot[1].x,-.03,slot[1].y)
 		var yaw:float=slot[3]
-		for i in 9:
-			var rock:=base+X.rotated(Y,yaw)*(i-4.)*.366
-			geo.stone(b,rock,.31,.234,1.05+.26*sin(i*1.84),yaw,CLAY[0],CLAY[1],CLAY[2])
+		# A broken seam, with the low eroded end nearest each crew.
+		# Keep the same surveyed length and sight-blocking footprint.
+		var axis:=X.rotated(Y,yaw)
+		var side:=axis.cross(Y)
+		var west:=base.x<0.
+		var blocks:=[
+			[-1.192,.425,.217,.71],[-.467,.584,.207,.94],
+			[.279,.437,.191,.55],[1.047,.566,.225,.41]] if west else [
+			[-1.084,.528,.204,.49],[-.409,.412,.223,.62],
+			[.243,.51,.192,.87],[1.081,.492,.219,.67]]
+		for i in blocks.size():
+			var block_rock:Array=blocks[i]
+			var rock:=base+axis*float(block_rock[0])+side*(.019*cos(i*2.44))
+			geo.stone(b,rock,block_rock[1],block_rock[2],block_rock[3],yaw,CLAY[0],CLAY[1].lerp(CLAY[2],.16*i),CLAY[2])
+			for j in 3:
+				var ankle:=rock+axis*(.206*j-.166)+side*(.126+.028*cos(i+j*2.89))
+				geo.stone(b,ankle,.103+.029*sin(i+j),.086,.121+.046*cos(j),yaw,CLAY[0],CLAY[1],CLAY[2])
 	_pan(b,Vector3(-5.487,0,.431),3.53,1.44,.896)
 	_pan(b,Vector3(-.694,0,.206),1.187,.803,3.233)
 	_sampling_bay(b)
@@ -293,8 +313,13 @@ func build_site(map):
 	_rut(b,[Vector3(19.82,0,5.833),Vector3(21.53,0,4.059),Vector3(22.08,0,3.45)])
 	_yard_stock(b,_loose)
 	_skids.back()[0].add_child(vane)
-	_station(b)
-	_windhead(b)
+	# At Play the opposed yards often leave the camera separately.
+	var east:=B.new()
+	var wind_yard:=B.new()
+	_station(east)
+	_windhead(wind_yard)
+	add_child(east.finish("Gauge house"))
+	add_child(wind_yard.finish("Bore house"))
 	_drifts(b,map)
 	add_child(b.finish("Survey bank"))
 
@@ -302,10 +327,13 @@ func sync_local(g,_time:float):
 	_clear_stock(g.towers)
 	# Slide the drift away during the lull, without leaving a sand-coloured
 	# UI stripe on the lane when the shoulder is usable.
-	var phase:=fmod(g.rules.clock,g.rules.CYCLE)
+	var phase:float=g.rules.phase()
+	direction=-1. if g.rules.reversed else 1.
 	fill=0. if g.rules.ploughed>0. else smoothstep(7.5,9.,phase)*(1.-smoothstep(16.4,17.,phase))
 	level.scale.y=clampf(g.water/20.,.002,1.)
 
+var direction:=1.
+var gust_turn:=0.
 func advance(time:float):
 	var dt:=0. if last<0. else clampf(time-last,0.,.1)
 	last=time
@@ -314,9 +342,10 @@ func advance(time:float):
 	cups.rotation.y=turn*1.41
 	vane.rotation.y=turn*1.23
 	veil.set_shader_parameter("gust",.084+.916*fill)
-	veil.set_shader_parameter("drift",turn*.786)
+	gust_turn+=direction*dt*(1.18+.22*sin(.7*time)+2.7*fill)
+	veil.set_shader_parameter("drift",gust_turn)
 	flag.rotation.z=lerpf(-.94,-.08,fill)+.042*sin(time*5.2)
-	flag.rotation.y=lerpf(.014,-.64,fill)+.038*sin(time*3.17)
+	flag.rotation.y=lerp_angle(flag.rotation.y,(PI if direction<0. else 0.)+lerpf(.014,-.64,fill)+.038*sin(time*3.17),minf(1.,dt*5.))
 	sand.visible=fill>.02
 	sand.position.z=lerpf(-.91,0.,fill)
 
@@ -347,6 +376,19 @@ func _pan(b:B,o:Vector3,rx:float,rz:float,seed_angle:float):
 
 func _sampling_bay(b:B):
 	var p:=Vector3(-5.72,0,-1.26)
+	# One low sloping gangway. The stringers end at the first pair of
+	# piles, with a broad sleeper at the foot dug into the salt crust.
+	var shore:=p-Z*.923
+	b.box(shore+Y*.025,Vector3(.827,.083,.194),B.TIMBER,.031)
+	for sign_:float in [-1.,1.]:
+		var rail:=X*sign_*.237
+		b.beam(shore+rail+Y*.047,p+rail+Y*.106,.092,.102,B.TIMBER)
+	for i in 5:
+		var board:=shore.lerp(p,(i+.43)*.2)+Y*(.099+.012*i)
+		b.box(board,Vector3(.67+.016*cos(i),.056,.174),B.PINE.darkened(.31-.057*i),.016*sin(i))
+		for sign_:float in [-1.,1.]:
+			var pin:=board+X*sign_*.237+Y*.026
+			b.pipe(pin,pin+Y*.013,.018,B.ZINC,6)
 	for j in 11:
 		var q:=p+Z*(j*.174)
 		if j in [0,5,10]:

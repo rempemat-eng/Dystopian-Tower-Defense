@@ -25,6 +25,7 @@ func fire(g,t:Dictionary,e:Dictionary):
 	cart.fire(g,t,e)
 func step(g):
 	cart.step(g)
+	if g.challenge:return
 	clock+=g.TICK
 	due-=g.TICK
 	if due<=.000001:
@@ -39,7 +40,8 @@ func finish_wave(_g):
 	open=0.
 	cart.ropes.clear()
 func tool_status(_g)->String:
-	return "Washing  %.1f s"%open if open>0. else "Header opens in %.1f s"%due
+	if _g.challenge:return "Header shut for repairs"
+	return "West bend flooded · %.1f s"%open if open>0. else "West bend floods in %.1f s"%due
 
 # The pipes and the free-ground survey use the same centre lines.
 const SUPPLY:=[

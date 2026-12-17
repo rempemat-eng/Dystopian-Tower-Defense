@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run from a private copy of the patched survey tree, after Godot import.
+# Run from a campaign tree, after Godot import.
 # With no shard argument, run all legal jobs at this stop on one fork.
 set -euo pipefail
 SITE=${1:?siphon, draw, registry or ferry}
@@ -50,6 +50,7 @@ root=Path(os.environ['WORK'])
 site,fork=os.environ['SITE'],os.environ['FORK']
 keys=(root/'expected').read_text().split()
 rows=[json.loads(s[4:]) for f in sorted(root.glob('*.log')) for s in f.read_text().splitlines() if s.startswith('REF ')]
+assert all(r["paid_opener"] and not r["sales"] and r["opening"]+r["income"]==r["spent"]+r["scrap"] for r in rows)
 assert sorted(keys)==sorted(r['job'] for r in rows), (keys,[r['job'] for r in rows])
 raw=[]
 for row in sorted(rows,key=lambda r:keys.index(r['job'])):

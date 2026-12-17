@@ -127,11 +127,17 @@ int inspect(bool fittings,bool all){
  for(;;){
   string key=label();if(key.empty())break;
   int count=number(),frames=number();
+  // The wrecking jib reuses the saw controls and the brake hand uses
+  // the line gang crank. Their rolling cuffs end in those same grips.
+  auto task=key.substr(0,key.find('/'));
+  if(task=="ball")task="blade";
+  if(task=="ferry_hand")task="gang";
   vector<Mesh> parts(count);
   bool staffed=false;
   for(auto& part:parts){
    part.name=label();part.who=number();
-   if(fittings)part.who=part.name.rfind("Field_",0)==0;
+   if(fittings)part.who=part.name.rfind("Field_",0)==0||
+      part.name.rfind("ArcadeCableTackle",0)==0||part.name.rfind("QuayTender",0)==0;
    staffed|=part.who>0;
    part.faces.resize(number());read_all(part.faces.data(),part.faces.size()*sizeof(Face));
    if(!part.faces.empty())part.build(0,part.faces.size());
@@ -152,8 +158,14 @@ int inspect(bool fittings,bool all){
     for(int j=0;j<count;j++){
      auto& b=parts[j];
      if(!b.visible||b.tree.empty()||a.who==b.who||(b.who>0&&j<=i))continue;
+     // Integral fittings bolt above sill height on these two frames.
+     // Allow the weld to its own stationary anchor only. Still test
+     // against every operator, pulley, chain, cable and travelling part.
+     if(fittings&&a.name.rfind("ArcadeCableTackle",0)==0&&
+         (b.name.rfind("ArcadeCab",0)==0||b.name.rfind("ArcadeTruss",0)==0))continue;
+     if(fittings&&a.name.rfind("QuayTender",0)==0&&b.name.rfind("QuayBank",0)==0)continue;
      // The carried load and control terminate inside the matching palm.
-     if(b.who== -a.who&&(a.name=="Grip"||a.name=="Cuff"+key.substr(0,key.find('/'))+"0")&&b.name!="CrankStand")continue;
+     if(b.who== -a.who&&(a.name=="Grip"||a.name=="Cuff"+task+"0")&&b.name!="CrankStand")continue;
      V hit;tested++;
      if(a.collides(b,hit)&&found.insert({i,j}).second){
       printf("%s %d %d %s %s %.3f %.3f %.3f\n",key.c_str(),tick,a.who,a.name.c_str(),b.name.c_str(),hit.x,hit.y,hit.z);

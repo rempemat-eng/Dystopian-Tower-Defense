@@ -112,8 +112,11 @@ func exercise():
 		print("Toll collector / ",Matrix.Book.MODES[mode]," / ",hp," HP")
 		prior=hp
 	var records:=Matrix.Book.new(false)
-	for index in 8:
-		var g:Matrix.Game=Matrix.Game.new(index,1) if index<4 else Extra[index-4].make(1)
+	for index in Matrix.Book.IDS.size():
+		var g:Matrix.Game
+		if index<4:g=Matrix.Game.new(index,1)
+		elif index<8:g=Extra[index-4].make(1)
+		else:g=load("res://src/regional/%s/register.gd"%Matrix.Book.IDS[index]).make(1)
 		var name:String=g.map.title
 		check(Issue.issue(g,records,index),name+" issue")
 		var save:=Save.new()
@@ -137,7 +140,7 @@ func exercise():
 		save.take(g,0.)
 		g.phase="won"
 		check(not save.restore(g),name+" wins stay final")
-		records.results[Matrix.Book.IDS[index]]={"Standard":Vector2i(1,1)}
+		records.results[Matrix.Book.IDS[index]]={Matrix.Book.CAMPAIGN:Vector2i(1,1)}
 	var app:=Stage.new()
 	app.commission=func(g,short):Issue.issue(g,Matrix.Book.new(false),0,short)
 	root.add_child(app)

@@ -78,6 +78,6 @@ func _initialize():
 						_survey(g,job,at,g.tower_spec(job))
 					poses+=1
 	expect(covered>0 and planes>0 and mortars>0,"No coverage for blocked arcs")
-	expect(poses==19*9*3,"Missing trained cases")
+	expect(poses==Book.ISSUE.size()*9*3,"Missing trained cases")
 	print("Survey | %d poses | %d rays | %d blocked | %d aircraft | %d checks | %d failed"%[poses,rays,covered,planes,checks,failed])
 	quit(int(failed>0))

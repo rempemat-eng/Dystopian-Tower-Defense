@@ -9,10 +9,9 @@ class Pilot extends Gate:
 		hire.call(g,refits)
 
 static func roster(site:String)->Array:
-	var keys:=Gate.Book.ISSUE.keys()
-	if site in ["draw","registry","ferry"]:keys.append("ball")
-	if site=="ferry":keys.append("ferry_hand")
-	return keys
+	var records:=Gate.Book.new(false)
+	for i in Gate.Book.IDS.find(site):records.results[Gate.Book.IDS[i]]={}
+	return records.unlocked_jobs()
 
 func _ground(g,p:Vector2)->Vector2:
 	# The campaign survey already tests concentric rings, other saved
@@ -34,8 +33,8 @@ func solo(site:String):
 	error=""
 	unavailable=false
 	var g=Gate.issue(site,job)
-	if not g or g.towers.size()!=1 or g.towers[0].type!="repeater" or g.towers[0].stage!=1:
-		error="No issued Ratchet"
+	if not g or g.towers or g.ledger.spent or g.ledger.sales:
+		error="Expected a free choice of first footing"
 		return
 	var legal:=roster(site)
 	if job not in g.loadout or g.loadout.size()!=6 or not g.loadout.all(func(k):return k in legal):
@@ -45,16 +44,10 @@ func solo(site:String):
 		error="Unexpected challenge, Infinite, training or spell fittings"
 		return
 	opening=g.scrap
-	refund=g.towers[0].refund
-	var starter:Vector2=g._point(g.towers.front())
-	row={"site":site,"player":"solo","kit":g.loadout.duplicate(),"reserve":[],
+	refund=0
+	var starter:Vector2=g.map.sites.front()
+	row={"site":site,"player":"solo","paid_opener":true,"kit":g.loadout.duplicate(),"reserve":[],
 		"moves":[],"posts":[],"sites":[],"side":[],"ticks":0}
-	if job=="repeater":
-		ids[0]=g.towers.front().id
-		placed[0]=[1,0]
-	elif not g.sell(g.towers.front().id):
-		error="Starter sale refused"
-		return
 	# The existing all-Ratchet order starts at 0, follows GOOD's sites and
 	# then offers every other saved footing. Keep the actual hired IDs after
 	# fallback. A moved post must still get both of its paid refit goals.
@@ -67,7 +60,7 @@ func solo(site:String):
 		row.sites.append(starter if ix==0 else g.map.sites[ix])
 		row.side.append(int(tactic=="E"))
 		row.posts.append(job)
-		if k>0 or job!="repeater":row.moves.append([k,true])
+		row.moves.append([k,true])
 		row.moves.append_array([[k,false],[k,false]])
 	if not row.sites or row.sites.front()!=starter:
 		error="No starter footing"

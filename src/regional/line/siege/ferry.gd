@@ -1,5 +1,5 @@
-extends "res://test/concepts/ferry.gd"
-## The survey uses the same shore fittings but seats the trestles at
+extends "res://src/regional/return/fleet/ferry.gd"
+## Seat the trestles on the working quay. Use the same shore fittings at
 ## the measured berth centres. Shots and crossings use simulation time.
 const SCALE:=.84
 const ORIGIN:=Vector3(.52,0,0)
@@ -55,5 +55,6 @@ func act(post:Dictionary,_dt:float,time:float):
 		streak.basis=Basis(Quaternion(X,axis))
 		streak.position=origin.lerp(endpt,u)
 	cartridge.visible=age<.32 and age>.046
-	cartridge.position=Vector3(.184-age*.479,.44+age*1.13-age*age*6.5,.184+age*.723)
+	# Clear the receiver and carry handle on the ejector side.
+	cartridge.position=Vector3(.207-age*.479,.44+age*1.13-age*age*6.5,.232+age*.723)
 	cartridge.rotation.z=age*17.

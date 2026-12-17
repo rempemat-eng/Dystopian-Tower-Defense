@@ -12,8 +12,8 @@ const PAINT:={"ball":Color("628449"),"ferry":Color("bd6a32"),"bore":Color("963d2
 const STEPS:=[1,2,3,4,5,6,4,5,6]
 const SIDES:=[-1,-1,-1,0,0,0,1,1,1]
 const TERMS:={
-	"ball":["Lattice jib","Auxiliary winch","Hydraulic reserve",
-		"Tooth drum   /   Hit harder, shove less","Hydraulic brake","Split seam   /   Break two plates",
+	"ball":["Lattice jib","Auxiliary winch","Oil reserve",
+		"Tooth drum   /   Hit harder, shove less","Ram brake","Split seam   /   Break two plates",
 		"Long reach   /   Catch a third cab","Outboard stays","Chain gang   /   Carry the shove to four cabs"],
 	"ferry":["Cable cradle","Shore drum","Shore magazine",
 		"Quick sling   /   Cross faster","Drum shelter","First ashore   /   Double the first shot on arrival",

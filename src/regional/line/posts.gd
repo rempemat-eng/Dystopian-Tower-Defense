@@ -6,7 +6,7 @@ const Dock=preload("res://src/regional/dock/scenery.gd")
 const Mill=preload("res://src/regional/mill/stock.gd")
 const Thaw=preload("res://src/regional/thaw/stock.gd")
 const Rigs=preload("res://src/rigs.gd")
-const HOME:={"nest":"line","blade":"line","gang":"canal","bell":"mill","scale":"dock","condenser":"thaw"}
+const HOME:={"ball":"line","ferry_hand":"line","nest":"line","blade":"line","gang":"canal","bell":"mill","scale":"dock","condenser":"thaw"}
 var returns=preload("res://src/regional/return/works.gd").new()
 var relief=preload("res://src/regional/relief/works.gd").new()
 var live:={}
@@ -25,7 +25,17 @@ func reset(g):
 	map=g.map
 	prior=0.
 
-func _plant(job:String,level:int,branch:int)->Node3D:
+# Retain the issue fitting until each payment. A model from the same
+# carriage level can have a different purchase stage or a different fork.
+static func _grade(post:Dictionary)->int:
+	if post.type in ["ball","ferry_hand"]:
+		return 3*post.get("stage",[0,1,4,6][post.level])+post.branch
+	return post.level
+
+func _plant(job:String,level:int,branch:int,stage:=0)->Node3D:
+	if stage==0:stage=[0,1,4,6][level]
+	if job=="ball":return preload("res://src/regional/line/siege/ball.gd").new(branch if level>1 else -1,stage)
+	if job=="ferry_hand":return preload("res://src/regional/line/siege/ferry.gd").new(branch if level>1 else -1,stage)
 	if job in ["blade","nest"]:return preload("res://src/regional/line/watch_model.gd").new(job,level,branch)
 	if job=="bell":return Mill.station(level,branch)
 	if job=="condenser":return Thaw.condenser(level,branch)
@@ -46,6 +56,9 @@ func post_model(job:String)->Node3D:
 	return post
 
 func post_yaw(ground,at:Vector2)->float:
+	if preview_job=="ferry_hand":
+		var yaw:=preload("res://src/regional/line/siege/duty.gd").alignment(ground,at)
+		return yaw if is_finite(yaw) else 0.
 	return 0. if preview_job in ["bell","condenser","scale"] else returns.post_yaw(ground,at)
 
 func sync(host:Node3D,g,time:float,tier:int):
@@ -56,20 +69,20 @@ func sync(host:Node3D,g,time:float,tier:int):
 	relief.sync(host,g,time,tier)
 	for id in live.keys():
 		var post:Dictionary=g.tower_at(id)
-		if not post or live[id].get_meta("grade")!=post.level:
+		if not post or live[id].get_meta("grade")!=_grade(post):
 			live[id].free()
 			live.erase(id)
 	for post in g.towers:
 		if not post.type in HOME or HOME[post.type]==map.id:continue
 		if not live.has(post.id):
-			var frame:=_plant(post.type,post.level,post.branch)
-			frame.set_meta("grade",post.level)
+			var frame:=_plant(post.type,post.level,post.branch,post.get("stage",0))
+			frame.set_meta("grade",_grade(post))
 			frame.position=Vector3(post.x,.014,post.z)
 			if post.type=="gang":frame.rotation.y=returns.post_yaw(map,Vector2(post.x,post.z))
 			host.add_child(frame)
 			live[post.id]=frame
 		var body:Node3D=live[post.id]
-		if post.type in ["blade","nest"]:
+		if post.type in ["blade","nest","ball","ferry_hand"]:
 			body.act(post,dt,time)
 			continue
 		preload("res://src/shift_hands.gd").attend(body,post.type,post.level,post.branch,post,time)

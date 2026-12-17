@@ -14,10 +14,33 @@ func check(ok:bool,what:String):
 		push_error(what)
 		failed+=1
 
+# The crane and travelling cradle carry a separate articulated frame
+# per paid step. Their equipment is integral to the frame, so the normal
+# bolt-on mesh cache cannot describe their nine distinct silhouettes.
+func articulated(job:String):
+	var forms:={}
+	for branch in [-1,0,1]:
+		for stage in range(1 if branch<0 else 4,4 if branch<0 else 7):
+			var tag:="%s %d/%d"%[job,stage,branch]
+			var body:Node3D=store.local._plant(job,preload("res://src/field_refits.gd").RIG[stage],branch,stage)
+			root.add_child(body)
+			var meshes:=[]
+			for part:MeshInstance3D in body.find_children("*","MeshInstance3D",true,false):
+				if part.mesh and part.is_visible_in_tree():meshes.append(hash(part.mesh.get_faces()))
+			var stamp:=hash(meshes)
+			check(meshes.size()>=4 and not forms.has(stamp),tag+" integral fittings")
+			forms[stamp]=true
+			check(not body.has_meta("fittings"),tag+" no duplicate bolt-on equipment")
+			body.free()
+	check(forms.size()==9,job+" nine separate paid steps")
+
 func _initialize():call_deferred("run")
 func run():
 	for job:String in Mark.DEPTS:
 		if OS.get_cmdline_user_args().size() and not job in OS.get_cmdline_user_args():continue
+		if job in ["ball","ferry_hand"]:
+			articulated(job)
+			continue
 		var forms:=[]
 		for setup in [[1,-1],[2,0],[2,1],[3,0],[3,1]]:
 			var host:=Node3D.new()

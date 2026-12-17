@@ -100,7 +100,7 @@ func _record(g):
 			error="Unexpected fork"
 			return
 		for step in range(1,item.stage+1):
-			if step==1 and item.slot==0 and job=="repeater":continue
+			if step==1 and item.slot==0 and job=="repeater" and not row.get("paid_opener",false):continue
 			total+=g.field_stats(job,step,maxi(item.branch,0)).stage_cost
 		# Shot index resets at the start of a wave. Never present it as
 		# a cumulative total. Damage and support are cumulative.

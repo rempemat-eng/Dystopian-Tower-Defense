@@ -21,6 +21,8 @@ static func label(stage:int,branch:int)->String:
 # Issue, II and III share a rig. Q2 and E2 have a separate fitting each.
 # Use the same Q1/E1 and Q3/E3 names as the crew's branch cards.
 const FITTINGS := {
+	"ball":["Lattice jib","Auxiliary winch","Oil reserve","Ram brake","Outboard stays"],
+	"ferry_hand":["Cable cradle","Shore drum","Shore magazine","Drum shelter","Ammunition hoist"],
 	"repeater":["Belt gun","Belt reel","Gun shield","Twin feed","Range bar"],
 	"nest":["Three gunners","Pan drums","Bag wall","Belt tray","Armour shutters"],
 	"sight":["Scoped rifle","Spotting scope","Hide skirt","Wind vane","Flank shield"],

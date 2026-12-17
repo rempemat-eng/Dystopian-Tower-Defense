@@ -137,6 +137,9 @@ class Stand extends R.Plate:
 		var level:=1 if choice<0 else rank
 		t=game.tower_stats(key,level,choice)
 		t.merge({"type":key,"x":0.,"z":0.,"level":level,"branch":choice,"id":1,"shots":0,"cooldown":0.,"lock":-1,"angle":.0})
+		if key in game.Siege.BASE:
+			t.stage=[0,3,5,6][level]
+			game.Siege.prepare(game,t)
 		game.towers.append(t)
 		period=1./t.rate
 		western=stock.catalogue.catalog.has(job+"0")
@@ -193,6 +196,17 @@ class Stand extends R.Plate:
 		t.sounded=maxf(0.,.43-age) if active and key=="bell" else 0.
 		t.water=.33 if active else .0
 		if not western:
+			if key=="ball":
+				t.throw=square.length()
+				t.wind=-age if age<0. and age>=game.Siege.SWING*-1. else 0.
+				t.hit=active
+				t.cooldown=maxf(0.,period-game.Siege.SWING-age) if active else 0.
+			if key=="ferry_hand":
+				t.yaw=0.
+				t.side=1 if square.y>=0. else -1
+				t.aim_at=Vector3(square.x,.53,square.y)
+				t.since_shot=age if active else 10.
+				t.landing_age=maxf(0.,age+.39)
 			if key=="blade":
 				t.throw=square.length()
 				t.drop=maxf(0.,-age)

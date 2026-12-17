@@ -2,6 +2,12 @@ extends RefCounted
 ## Regional Line field refits. Each row gives Q then E, with the first
 ## decision above the last fitting. Installed crew levels remain 1, 2, 3.
 const COPY:={
+	"ball":[
+		["Hits harder but shoves less.","Shoves up to 3 cabs at once."],
+		["Strips 2 plates from the lead cab.","Shoves 4 cabs. Followers take half damage."]],
+	"ferry_hand":[
+		["Crosses in under a second.","Trades speed for damage."],
+		["First hit after crossing deals double damage.","A second cab on that bank takes half damage."]],
 	"repeater":[
 		["Fires bursts of 14 shots.","Aims at aircraft 3 times faster."],
 		["Switches targets in a jam without losing speed.","Hits a second target, favouring aircraft."]],
@@ -123,6 +129,8 @@ static func effect(job:String,s:Dictionary)->String:
 		"capstan":return "79%% slower for %s s"%String.num(hold+(2.6 if left else 1.3),2)
 		"grit":return "58%% slower for %s s"%String.num(hold+(3. if left else 1.73),2)
 		"blade":return "%d plates   ·   %s s wind-up"%[s.teeth,String.num(s.wind,2)]
+		"ball":return "%d cabs   ·   %s m shove"%[s.cabs,String.num(s.force,2)]
+		"ferry_hand":return "%s s crossing"%String.num(s.cross,2)
 		"nest":return "%d gunners   ·   per gun"%s.hands
 	return ""
 
@@ -141,6 +149,9 @@ static func conditions(job:String,s:Dictionary)->String:
 		"flak":
 			if m.has("lone"):return "+30% rate on lone aircraft, −20% on groups."
 			if m.has("secondary"):return "+20% on secondary hits."
+		"ferry_hand":
+			if m.has("on_landing"):return "+20% on the first hit after crossing."
+			if m.has("on_bank"):return "+10% except on the first hit after crossing."
 		"comb":
 			if m.has("last"):return "Double damage on the last pass."
 	if m.has("victim"):

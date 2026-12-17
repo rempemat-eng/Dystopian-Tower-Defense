@@ -68,6 +68,8 @@ func footing(g:Game,job:String)->Dictionary:
 func old_orders():
 	label="Pre-bench order"
 	var old:=signed()
+	for id in Book.IDS:
+		if id not in Book.FIRST_EIGHT:old.results.erase(id)
 	old.rosters={"deadwater":["block","bell","blade","nest","repeater"]}
 	var path:=old._path()
 	check(Book.Store.stage(path,old._snapshot()),"stage old order")
@@ -109,6 +111,13 @@ func contact(g:Game,t:Dictionary,mark:Dictionary):
 		cab.distance=t.strip.distance+1.5
 		cab.prior=t.strip.distance+.05
 		for i in 6:g.Crews.strip(g,t)
+	elif t.type=="ball":
+		for i in 4:g._shoot(t)
+		check(t.lock==cab.id and t.wind>0. and t.wind<g.Siege.SWING,"ball descending")
+	elif t.type=="ferry_hand":
+		for i in ceili(t.cross/g.TICK)+2:
+			g._shoot(t)
+			if t.shots:break
 	elif t.type=="nest":
 		for i in 14:g._shoot(t)
 	elif t.type=="blade":
@@ -116,7 +125,7 @@ func contact(g:Game,t:Dictionary,mark:Dictionary):
 		check(t.lock==cab.id and t.drop>0. and t.drop<t.wind_span,"blade descending")
 	else:
 		g._shoot(t)
-	if t.type!="blade":check(t.shots>0,"real release before transaction")
+	if t.type not in ["blade","ball"]:check(t.shots>0,"real release before transaction")
 
 func pause(g:Game,t:Dictionary):
 	controller.game=g
@@ -155,6 +164,7 @@ func buying(g:Game,t:Dictionary,fork:int):
 			check(is_equal_approx(hand.rest*t.rate,prior.rest*original.rate) and
 				is_equal_approx(hand.pulse*t.rate,prior.pulse*original.rate),"seat reload and recoil fraction")
 	if t.type=="blade":check(t.drop==original.drop and t.wind_span==original.wind_span,"no duplicate windup")
+	if t.type=="ball":check(t.wind==original.wind and t.hit==original.hit,"keep swing phase")
 	if t.type=="comb":
 		check(t.teeth==original.teeth,"no free strip")
 		check(is_equal_approx(t.idle*t.rate,original.idle*original.rate),"strip reset fraction")
@@ -233,7 +243,7 @@ func run():
 	for job in Book.ISSUE:
 		if OS.get_cmdline_user_args() and job not in OS.get_cmdline_user_args():continue
 		for fork in 2:visit(job,fork)
-	check(forms==9*(OS.get_cmdline_user_args().size() if OS.get_cmdline_user_args() else 19),"all field states")
+	check(forms==9*(OS.get_cmdline_user_args().size() if OS.get_cmdline_user_args() else Book.ISSUE.size()),"all field states")
 	controller.free()
 	var path:=Ledger.new(false)._path()
 	for suffix in ["",".old",".pending",".new"]:

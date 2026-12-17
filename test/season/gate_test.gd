@@ -1,6 +1,6 @@
 extends SceneTree
 ## Verify that staged stops exercise the actual rules without touching a
-## profile, paid skills, crew rosters or unlocks on the eight signed roads.
+## profile, paid skills, crew rosters or permanent unlocks.
 const Gate=preload("res://test/season/gate.gd")
 const Book=preload("res://src/regional/line/book.gd")
 const Plate=preload("res://src/stage_plate.gd")
@@ -56,7 +56,7 @@ func orders(site:String,style:String):
 		expect(g.towers.all(func(t):return t.type==key),note+" contains another crew")
 
 func post(site:String):
-	expect(site not in Book.IDS,site+" already on the signed route")
+	expect(Book.IDS.find(site)>=8,site+" missing from the upper line")
 	var g=Gate.issue(site)
 	if not g:
 		expect(false,site+" cannot open")

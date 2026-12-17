@@ -23,7 +23,8 @@ func shift(site:String,style:String,speed:int):
 	var pilot:=Gate.new()
 	pilot.plan=Gate.order(g,style)
 	check(not pilot.plan.is_empty(),"empty plan")
-	var opening:int=g.scrap
+	var starter_paid:int=g.ledger.spent
+	var opening:int=g.scrap+starter_paid
 	var initial:int=g.water
 	var weak:=style=="weak"
 	var rows:=[]
@@ -108,19 +109,18 @@ func shift(site:String,style:String,speed:int):
 	for i in 3:thirds[i]=snappedf(thirds[i]/maxi(1,sizes[i]),.1)
 	print("SUM %s %s W%d %d reserve %d scrap %dm%02ds in-band %d/%d quiet %.1f%% easy %d reach %s foreman %s boss through %s"%[tag,g.phase,rows.size(),g.water,g.scrap,int(seconds/60.),int(seconds)%60,band,rows.size(),quiet,streak,thirds,foremen,gate_hp])
 	print("REF ",JSON.stringify({"opener":Gate.starter(site,style),"work":meter.meta(),"pressure":meter.rows,"spells":g.spell_casts,"speed":speed,"frames":frames,"play_seconds":frames/60.,"site":site,"mode":g.mode,"contract":0,"player":style,"rows":rows,"phase":g.phase,
-		"salvage":l.salvage,"spent":l.spent,"stock":initial,"saved":g.pickups.saved,"stars":stars,"seconds":seconds,"band":band,"quiet":quiet,"easy":streak,"thirds":thirds}))
+		"salvage":l.salvage,"spent":l.spent,"starter_paid":starter_paid,"stock":initial,"saved":g.pickups.saved,"stars":stars,"seconds":seconds,"band":band,"quiet":quiet,"easy":streak,"thirds":thirds}))
 	if last_wave>0:return
 	check(g.phase in ["won","lost"],"unfinished")
 	if style in ["good","a","b"]:check(g.phase=="won","lost",true)
 	elif style in ["spam","mortar"]:check(g.phase=="lost","single crew won",true)
-	if site in ["siphon","draw"]:
-		if style=="good":
-			var opener:Dictionary=meter.rows[0]
-			check(opener.get("first",INF)<=4.5,"first legal shot later than 4.5 seconds",true)
-			check(opener.idle*2<=rows[0][5],"no legal target for over half the opening",true)
-		elif style in ["a","b"]:
-			check(band*2>=g.waves.size(),"alternative pressure under half the route",true)
-			check(g.scrap<150,"alternative left a refit unspent",true)
+	if style in ["good","a","b"]:
+		var opener:Dictionary=meter.rows[0]
+		check(opener.get("first",INF)<=4.5,"first legal shot later than 4.5 seconds",true)
+		check(opener.idle*2<=rows[0][5],"no legal target for over half the opening",true)
+		check(g.scrap<150,"unspent refit",true)
+	if style in ["a","b"]:
+		check(band*2>=g.waves.size(),"alternative pressure under half the route",true)
 	if style=="good":
 		check(seconds>=1560. and seconds<=1800.,"duration",true)
 		check(band>=ceil(g.waves.size()*.60),"pressure",true)

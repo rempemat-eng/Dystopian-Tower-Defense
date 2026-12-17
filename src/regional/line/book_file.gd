@@ -2,7 +2,7 @@ extends RefCounted
 ## A route book is independent of the four-stop profile and older line trial.
 ## Its check digit catches torn writes and accidental edits. No balances or
 ## unlock flags are stored. The receipts are the only source of stamps.
-const EDITION:=6
+const EDITION:=7
 const MAX_BYTES:=65536
 const PREVIOUS_PAGES:=["challenges","met","lessons","ranks","active","rosters"]
 const SPELL_PAGES:=PREVIOUS_PAGES+["spell_levels"]
@@ -16,6 +16,25 @@ static func safe(path:String)->bool:
 		var name:=path.get_file()+suffix
 		if folder.is_link(name) or folder.dir_exists(name):return false
 	return true
+
+static func exists(path:String)->bool:
+	for suffix in ["",".new",".old"]:
+		if FileAccess.file_exists(path+suffix):return true
+	return false
+
+static func newer_edition(path:String)->bool:
+	# Read only the plain format header. Do not parse unfamiliar save
+	# contents as Godot variants or attempt a downgrade.
+	for suffix in ["",".new",".old"]:
+		if not FileAccess.file_exists(path+suffix):continue
+		var file:=FileAccess.open(path+suffix,FileAccess.READ)
+		if not file:return true
+		var head:=file.get_buffer(mini(file.get_length(),256)).get_string_from_ascii()
+		file.close()
+		if not head.begins_with("[line]"):continue
+		for key in head.split("\n"):
+			if key.begins_with("edition=") and key.trim_prefix("edition=").to_int()>EDITION:return true
+	return false
 
 static func version(path:String)->String:
 	if not FileAccess.file_exists(path):return ""
@@ -36,7 +55,7 @@ static func read(path:String,ids:Array,legacy:=false)->Dictionary:
 	var data:=ConfigFile.new()
 	if data.parse(text)!=OK:return {}
 	var edition=data.get_value("line","edition",0)
-	if not edition is int or (edition!=1 if legacy else edition not in [2,3,4,5,EDITION]):return {}
+	if not edition is int or (edition!=1 if legacy else edition not in [2,3,4,5,6,EDITION]):return {}
 	var state:={"results":{},"imported":false,"spell_levels":{},"infinite":{},"overtime_imported":false,"archive":{}}
 	if legacy:
 		if data.get_section_keys("line").size()!=1:return {}
