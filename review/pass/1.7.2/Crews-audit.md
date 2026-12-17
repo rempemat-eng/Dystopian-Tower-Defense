@@ -12,7 +12,7 @@ The checks cover the 19 active crews, each at Issue, II, III, L1–L3 and R1–R
 
 ## Reading a post from the road
 
-The tab beside each department shield shows the fitting in use this shift. I, II and III are shared, then the left path runs L1 to L3 and the right path R1 to R3. A rubbed brass rim marks a finished post. The stripes below the shield still show permanent training. In Settings, **Post stage tags** offers Always, On hover and Off.
+The tab beside each department shield shows the fitting in use this shift. I, II and III are shared, then the left path runs L1 to L3 and the right path R1 to R3. A rubbed brass rim marks a finished post. The stripes beneath the shield still show permanent training. In Settings, **Post stage tags** offers Always, On hover and Off.
 
 The Deadwater check bought all nine fittings at legal sites with a test budget. It went straight to wave 18 and let the campaign convoy run for 21.28 seconds. The six native 1920 × 1080 captures freeze the same exchange of fire with 14 vehicles on the road. Only zoom and tag visibility change.
 
@@ -21,7 +21,21 @@ The Deadwater check bought all nine fittings at legal sites with a test budget. 
 | 100% | [All nine](Tags/Busy100-Always.png) | [One](Tags/Busy100-Hover.png) | [None](Tags/Busy100-Off.png) |
 | 165% | [All nine](Tags/Busy165-Always.png) | [One](Tags/Busy165-Hover.png) | [None](Tags/Busy165-Off.png) |
 
-[The same posts before dispatch](Tags/Plate165-Always.png) show the lettering against the sill without smoke. The tabs measured 20 pixels tall at 100% and 23 at 165%. All nine anchors cleared on leaving the stop.
+[The same posts before dispatch](Tags/Plate165-Always.png) show the lettering against the sill without smoke. The black edging brings the 18-pixel face to 20 pixels at 1080p. The zoom and the number of letters no longer change the dimensions. All nine anchors cleared on leaving the stop.
+
+### Why the numbers moved
+
+The early version followed two different corners of the model. Road comb could also turn that corner away from the player. A second fallback dropped the plate below the base if its preferred edge was busy. These combined to make the same fitting appear in different places.
+
+All 19 jobs now carry the same bolted foot with a forward-facing department casting. The metal tab touches the right seam. Its size follows screen density only. The shutter, the road direction and the aim of the working part cannot move the tag. A higher-priority receipt can temporarily suppress a tab instead of moving it. On Dry Dock 12, a moving deck can hide the shield itself. The paired glyph and stage then rise together to the visible edge of the lift.
+
+The [shield check](../../../test/frontier/line/shield_test.gd) exercised 171 mounted stages in 7,290 projection cases, including 12 Road comb headings, three camera tilts, three zooms and three pixel densities. Checks include facing, the mount footprint, one rank strip per trained post and seam alignment within half a native pixel. A valid projection does not guarantee a clear view through every passing truck.
+
+[Early Fit](Tags/Prior100.png) · [Revised Fit](Tags/Busy100-Always.png) · [Early Play](Tags/Prior165.png) · [Revised Play](Tags/Busy165-Always.png)
+
+Subtracting each Off frame from the corresponding Always frame gives nine distinct 26 × 20 pixel regions at 100% and the same nine sizes at 165%. On hover only one region changes in each pair. All the captures use 1920 × 1080. The plate follows the display's pixel density on a higher-resolution screen.
+
+[Dry Dock before](Tags/BeforeLift.png) · [Seven finished posts after](Tags/Maxed.png). This is Oilskins, wave 21, 43.1 seconds in. The setup uses a test budget for five actual purchases per post and three, two and one permanent ranks on Checkweigher, Mooring post and Long sight. Initially the R3 looked like a number on the lift. Projecting the bounds of the entire lift moved it too far, over the dial. The final projection follows the far steel lip. The dial and seven numbers are clear. The fixed rail still masks part of the physical Mooring post stencil beside L3 at this angle.
 
 ### What the workshop now quotes
 
@@ -47,7 +61,7 @@ The later four boards used a plain radius even where buildings stopped a shot. T
 
 The [survey test](../../../test/frontier/line/field_radius_test.gd) inverted 191,520 projected rays for placement and installed fittings at Fit, Play and close, cycling through the three tilts. Across 513 stage and training combinations, 27,534 rays met ground cover and 5,631 also checked an aircraft extension. All 235,008 assertions passed. The line joins 120 directions per circle. It is an aid to geometry. A rolling dray, active gate or truck under a deck still has to pass its individual visibility test.
 
-The eastern settings previously waited for a return to the line, and the western stop's temporary profile could not persist the choice on direct quit. Both send the change straight to the host. [Saved preferences](../../../test/frontier/line/tag_mode_test.gd) checks 28 conditions including invalid options. A legacy save without this preference starts on Always.
+The eastern settings previously waited for a return to the line, and the western stop's temporary profile could not persist the choice on direct quit. Both send the change straight to the host. [Saved preferences](../../../test/frontier/line/tag_mode_test.gd) checks 43 conditions including invalid options. A legacy save without this preference starts on Always.
 
 
 ## Fire orders and coverage
@@ -149,7 +163,49 @@ Long sight received a separate motion rerun after the vane and cheek changes. Th
 - Pitch pot initially drew equally spaced straight spokes and ignored wider training and jam bonuses. The release carries the real half-angle and the spray breaks into droplets out to the first obstruction. Standpipe has a pressure arc, white aerated water and splashes. The two ends stay on the outlet and the contact point. [Physical effects tests](../../../test/physical_fx_test.gd) passed 630 checks.
 - A held target can still move after release. Traces can outlast a vehicle by the remaining fraction of a burst. The frozen point is the impact at release for a direct hit or the plotted landing point for a delayed shell. A cable under load follows its target.
 
-### Crew clearance and motion
+### Release comparisons
+
+These are crops of corresponding video frames at native size. Each page pairs the initial recording with its replacement.
+
+| Subject | Correction |
+|---|---|
+| [Long sight](Release/sight.png) | The vane travels with the prone platform. The right shield clears the rifle at every measured bearing. |
+| [Gun nest](Release/nest.png) | Each burst starts at the corresponding gunner’s current muzzle. |
+| [Stovepipe](Release/mortar.png) | The shell tail remembers the mouth of the tube during recoil. |
+| [Pitch pot](Release/pitch.png) | Ignition starts at the tip and the spray follows the trained sweep. |
+| [Standpipe](Release/standpipe.png) | The arc meets the target with a splash. |
+| [Line gang](Release/gang.png) | The line pays out from the working end. |
+| [Mooring post](Release/capstan.png) | The cable joins the bollard and the load. The replacement dispatch uses tankers in front of the riders, so the traffic differs here. |
+
+### Visual check of the final crew clips
+
+I checked both refits for each of the 19 posts. L3 and R3 correspond to Q3 and E3 on the video slates. Frame numbers start at zero at 20 fps. I compared the release and follow-through at **14 → 20** and **94 → 100** (Cloudburst **6 → 12** and **86 → 92**). I also checked native crops where the flash, grip or launch point was hard to see. The first flash often appears one frame earlier.
+
+| Crew | What the final recordings show |
+|---|---|
+| Ratchet | Both mounts turn towards the tanker. The right-hand gun flashes at 93. The rotary barrels move more clearly than their brief flash. |
+| Gun nest | The flashes now follow the carried guns. Five gunners turn on L3 and three fire on R3. At 94 the rear flash projects close to the forward gunner's head. |
+| Long sight | The windsock is behind the rifle on L3 and the R3 shield runs alongside it. Both muzzles now fire clear to the left at 13 and 93. The net still hides the grips. |
+| Stovepipe | The shell starts at the tube at 13 and 93. The trail now follows the launch as the tube moves. The R3 arc still crosses the instruments in this view. |
+| Pitch pot | The wide and narrow sprays start at the burner. The orange streams still look like straight spokes when paused. |
+| Cloudburst | Both guns aim up and left at the Glider. The L3 flash is clear, while the R3 sight partly hides the barrels. |
+| Bottle rack | Both rail banks point towards the tanker. A small flash is visible at a loaded rail at 13 and 93. The projectile is hard to follow against the dirt. |
+| Road comb | The L3 strip stays across the lane as the bike passes. The R3 Bowser hides most of the contact point. |
+| Tow hook | Both cables stay attached at the Bowser's nose. The high and low pulls are easy to tell apart. |
+| Standpipe | Both jets start at visible outlets. At 93–94 the R3 stream clears the neighbouring nozzle. On L3 spray briefly outlasts the bike. |
+| Line gang | Both hooks now fly out and tighten against the cab by 20 and 100. The cable passes in front of the operator in this view. The near hand appears slightly beyond the lever at release. |
+| Gritter | Both operators lean towards the yellow control. Grit on the road is difficult to distinguish from the road surface. |
+| Blade crew | Both heads reach the tanker, then lift clear by 20 and 100. The R3 boom hides most of the operator during the cut. |
+| Rag picker | The operator leans towards the working rollers on both paths. The R3 scrap receipt is clearer than the stripping action. |
+| Stand scale | Both operators lean towards the handles. The R3 receipt is clear, while the L3 effect on the tanker is subtle. |
+| Checkweigher | The front dial and overhead gear distinguish the refits. Neither sample shows the precise instant the cab brakes. |
+| Mooring post | Both hooks leave the raised mount and the lines tighten towards the rider. A passing Bowser obscures the L3 attachment at 20. |
+| Night watch | The operator works below the lamp on L3 and dish on R3. The small mark on the cab reads more clearly than the beam in daylight. |
+| Condenser | Both outlets send a faint row of steam puffs towards the cab at 15–17 and 95–97. The effect fades against the pale verge. |
+
+These are sampled desert practice shots. They cannot establish clearance at every bearing, continuous finger contact or the regional interactions with carts, water and ice.
+
+## Crew clearance and motion
 
 All 19 active crews were exercised at Issue, II, III, Q1–Q3 and E1–E3. The post shield labels these paths L and R. Each post acquired a valid target, acted and completed recovery. The test drives the campaign's own attack and animation controllers against a stationary Bowser, bike or Glider. Road comb receives a truck crossing its strip. The Gun nest check waits for every gunner to complete a burst. Automatic controls must wait for a trigger and return to rest. The cuff, glove and operating lever must meet throughout the action.
 
@@ -185,10 +241,16 @@ The live recorder sampled **21,807** poses across 171 builds. Each cycle include
 | Blade crew | 9 | 1,182 | 1,296 |
 | Gun nest | 9 | 488 | 1,296 |
 
-The final mesh check used re-recorded poses for all 18 Blade crew and Gun nest builds alongside the 153 unchanged builds. It compared **415,499** fitting pairs and **2,394,476** operator pairs. No piercing contacts remained in this sample. As a negative control, a pre-fix five-gunner fixture reproduced its three known contacts.
+The interim mesh check used re-recorded poses for all 18 Blade crew and Gun nest builds alongside the 153 unchanged builds. It compared **415,499** fitting pairs and **2,394,476** operator pairs. No piercing contacts remained in this sample. As a negative control, a pre-fix five-gunner fixture reproduced its three known contacts.
 
 After the footprint fix, all **1,587 field equipment checks** passed across 19 active and two archived crews, with the original 1.07 limit. A fresh Blade crew recording passed all nine configurations and 2,478 poses, including 130,489 fitting and 566,320 operator comparisons.
 
 Run `godot --headless -s test/frontier/line/field_kit_test.gd` for the footprint and `bash test/survey/check.sh --all-stages` from the project root with Godot 4.7.2 and a C++17 compiler. To retest the three affected crews alone, append `pitch blade nest`. A failure lists crew, stage, local frame index, operator number, both parts and their intersection in post coordinates.
 
 The test compares visible rigid triangles. It allows contact at mounting feet below 0.24 road units for fittings, matching hand grips on controls and coplanar contact. Operator checks cover the full height. Numbers count pairs per pose. The test samples discrete angles and time steps, so a clean run cannot rule out every intermediate contact, a part fully enclosed by another mesh or an overlap that only appears in camera projection.
+
+### Final shield clearance
+
+The first common casting cleared the desk and camera tests but ran into the Gritter and Mooring post operators’ boots. A shorter replacement still touched Gritter at 0.214 above the base. Tilting the plate towards the player keeps the stencil visible and the upper edge below 0.21. The new test enforces this limit and the original 1.07 footprint. This change applies to all 19 jobs.
+
+The [last hosted sweep](https://github.com/rempemat-eng/Dystopian-Tower-Defense/actions/runs/50097004650) recorded the whole set again after the Long sight and shield changes. **21,807 poses, 444,280 fitting pairs, 2,579,148 operator pairs, zero reported intersections.** The operator count includes comparisons with the separately mounted castings.

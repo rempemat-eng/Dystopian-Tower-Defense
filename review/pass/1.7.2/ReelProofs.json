@@ -1,0 +1,641 @@
+{
+  "format": [
+    "job",
+    "path",
+    "events",
+    "on_frame",
+    "target_count",
+    "first_event_simulation_frame",
+    "distinct_frames",
+    "mono_rms_dbfs"
+  ],
+  "films": [
+    {
+      "key": "repeater",
+      "crew": "Ratchet",
+      "film": "https://github.com/rempemat-eng/Dystopian-Tower-Defense/releases/download/v1.7.2/Crew-repeater.mp4",
+      "size_bytes": 11451947,
+      "digest": "sha256:27f27cd8183f6f9de775bb41621785cb1fafee39c1d59a42bd694f173c7c53f8",
+      "renderer_commit": "041d3ad6dfe9502531e90cfbd129eb36bd149fd0",
+      "recorded_at": "2026-12-17T15:55:49Z",
+      "job": "https://github.com/rempemat-eng/Dystopian-Tower-Defense/actions/runs/50092029675/job/154440492905",
+      "encoded_E3_start_s": 3.95,
+      "proof": [
+        [
+          "repeater",
+          "Q3",
+          17,
+          17,
+          1,
+          14,
+          80,
+          -24.5
+        ],
+        [
+          "repeater",
+          "E3",
+          25,
+          25,
+          2,
+          14,
+          80,
+          -25.7
+        ]
+      ]
+    },
+    {
+      "key": "nest",
+      "crew": "Gun nest",
+      "film": "https://github.com/rempemat-eng/Dystopian-Tower-Defense/releases/download/v1.7.2/Crew-nest.mp4",
+      "size_bytes": 8610612,
+      "digest": "sha256:c11628eec5f6991eceea85a63fa2a7c71c039e590af82b3057a3c3cce0344f0b",
+      "renderer_commit": "041d3ad6dfe9502531e90cfbd129eb36bd149fd0",
+      "recorded_at": "2026-12-17T15:48:50Z",
+      "job": "https://github.com/rempemat-eng/Dystopian-Tower-Defense/actions/runs/50092059262/job/154440596840",
+      "encoded_E3_start_s": 3.95,
+      "proof": [
+        [
+          "nest",
+          "Q3",
+          37,
+          37,
+          5,
+          14,
+          80,
+          -25.0
+        ],
+        [
+          "nest",
+          "E3",
+          22,
+          22,
+          4,
+          14,
+          80,
+          -25.7
+        ]
+      ]
+    },
+    {
+      "key": "sight",
+      "crew": "Long sight",
+      "film": "https://github.com/rempemat-eng/Dystopian-Tower-Defense/releases/download/v1.7.2/Crew-sight.mp4",
+      "size_bytes": 8558422,
+      "digest": "sha256:491b5b473c92ad0b2941304b309890cd1928daa0100343ebec0cb072bd2e99a6",
+      "renderer_commit": "c52997bb36230f748453b55cd924efa46732af5c",
+      "recorded_at": "2026-12-17T15:59:47Z",
+      "job": "https://github.com/rempemat-eng/Dystopian-Tower-Defense/actions/runs/50093368850/job/154445286843",
+      "encoded_E3_start_s": 3.95,
+      "proof": [
+        [
+          "sight",
+          "Q3",
+          5,
+          5,
+          2,
+          14,
+          80,
+          -23.9
+        ],
+        [
+          "sight",
+          "E3",
+          5,
+          5,
+          2,
+          14,
+          80,
+          -24.0
+        ]
+      ]
+    },
+    {
+      "key": "mortar",
+      "crew": "Stovepipe",
+      "film": "https://github.com/rempemat-eng/Dystopian-Tower-Defense/releases/download/v1.7.2/Crew-mortar.mp4",
+      "size_bytes": 12910033,
+      "digest": "sha256:fb41104e792c9af242443756e7760440b34e425330fb7110412db05114721694",
+      "renderer_commit": "041d3ad6dfe9502531e90cfbd129eb36bd149fd0",
+      "recorded_at": "2026-12-17T15:51:34Z",
+      "job": "https://github.com/rempemat-eng/Dystopian-Tower-Defense/actions/runs/50092035114/job/154440515719",
+      "encoded_E3_start_s": 3.95,
+      "proof": [
+        [
+          "mortar",
+          "Q3",
+          6,
+          6,
+          3,
+          14,
+          80,
+          -18.6
+        ],
+        [
+          "mortar",
+          "E3",
+          3,
+          3,
+          2,
+          14,
+          80,
+          -20.5
+        ]
+      ]
+    },
+    {
+      "key": "flak",
+      "crew": "Cloudburst",
+      "film": "https://github.com/rempemat-eng/Dystopian-Tower-Defense/releases/download/v1.7.2/Crew-flak.mp4",
+      "size_bytes": 5857412,
+      "digest": "sha256:2bf32208fae4f7681aa12f64aaf25ba3f76ab313aef3bb4d8eb1a8c9afdf4483",
+      "renderer_commit": "041d3ad6dfe9502531e90cfbd129eb36bd149fd0",
+      "recorded_at": "2026-12-17T15:51:05Z",
+      "job": "https://github.com/rempemat-eng/Dystopian-Tower-Defense/actions/runs/50092050008/job/154440573746",
+      "encoded_E3_start_s": 3.95,
+      "proof": [
+        [
+          "flak",
+          "Q3",
+          12,
+          12,
+          6,
+          6,
+          80,
+          -23.8
+        ],
+        [
+          "flak",
+          "E3",
+          8,
+          8,
+          4,
+          6,
+          80,
+          -24.7
+        ]
+      ]
+    },
+    {
+      "key": "rack",
+      "crew": "Bottle rack",
+      "film": "https://github.com/rempemat-eng/Dystopian-Tower-Defense/releases/download/v1.7.2/Crew-rack.mp4",
+      "size_bytes": 9980194,
+      "digest": "sha256:10fa76c58636ecab30a0878e6a6ebb6bc2b715c496543658e0c25dd4737bd697",
+      "renderer_commit": "041d3ad6dfe9502531e90cfbd129eb36bd149fd0",
+      "recorded_at": "2026-12-17T15:54:12Z",
+      "job": "https://github.com/rempemat-eng/Dystopian-Tower-Defense/actions/runs/50092040560/job/154440538272",
+      "encoded_E3_start_s": 3.95,
+      "proof": [
+        [
+          "rack",
+          "Q3",
+          5,
+          5,
+          2,
+          14,
+          80,
+          -25.2
+        ],
+        [
+          "rack",
+          "E3",
+          2,
+          2,
+          1,
+          14,
+          80,
+          -38.1
+        ]
+      ]
+    },
+    {
+      "key": "pitch",
+      "crew": "Pitch pot",
+      "film": "https://github.com/rempemat-eng/Dystopian-Tower-Defense/releases/download/v1.7.2/Crew-pitch.mp4",
+      "size_bytes": 8300440,
+      "digest": "sha256:d237c0c481645496335bb4048f4d088abd7c95d0ad23b41861e684f8a9ec5b1a",
+      "renderer_commit": "690ec3f9e05c9c0462ca2c2ab4ce6bb34dc4dc3a",
+      "recorded_at": "2026-12-17T15:54:34Z",
+      "job": "https://github.com/rempemat-eng/Dystopian-Tower-Defense/actions/runs/50092507734/job/154442193296",
+      "encoded_E3_start_s": 3.95,
+      "proof": [
+        [
+          "pitch",
+          "Q3",
+          7,
+          7,
+          3,
+          14,
+          80,
+          -30.4
+        ],
+        [
+          "pitch",
+          "E3",
+          7,
+          7,
+          3,
+          14,
+          80,
+          -30.2
+        ]
+      ]
+    },
+    {
+      "key": "comb",
+      "crew": "Road comb",
+      "film": "https://github.com/rempemat-eng/Dystopian-Tower-Defense/releases/download/v1.7.2/Crew-comb.mp4",
+      "size_bytes": 9222464,
+      "digest": "sha256:93481f416e1b872a2142b881d0ec6810a74ee38b457e869e94143160db6082d2",
+      "renderer_commit": "56b93002cd98102ddd01c44f93b5578cbb61fbfd",
+      "recorded_at": "2026-12-17T15:37:17Z",
+      "job": "https://github.com/rempemat-eng/Dystopian-Tower-Defense/actions/runs/50089075361/job/154430073679",
+      "encoded_E3_start_s": 3.95,
+      "proof": [
+        [
+          "comb",
+          "Q3",
+          2,
+          2,
+          2,
+          14,
+          80,
+          -41.4
+        ],
+        [
+          "comb",
+          "E3",
+          1,
+          1,
+          1,
+          14,
+          80,
+          -46.0
+        ]
+      ]
+    },
+    {
+      "key": "winch",
+      "crew": "Tow hook",
+      "film": "https://github.com/rempemat-eng/Dystopian-Tower-Defense/releases/download/v1.7.2/Crew-winch.mp4",
+      "size_bytes": 9021597,
+      "digest": "sha256:8b23327d1e7cf578e268624008197258a6606a006ab69d48ad94ca85d94e6e0e",
+      "renderer_commit": "56b93002cd98102ddd01c44f93b5578cbb61fbfd",
+      "recorded_at": "2026-12-17T15:38:21Z",
+      "job": "https://github.com/rempemat-eng/Dystopian-Tower-Defense/actions/runs/50089075361/job/154430072434",
+      "encoded_E3_start_s": 3.95,
+      "proof": [
+        [
+          "winch",
+          "Q3",
+          7,
+          7,
+          1,
+          14,
+          80,
+          -38.6
+        ],
+        [
+          "winch",
+          "E3",
+          7,
+          7,
+          1,
+          14,
+          80,
+          -38.7
+        ]
+      ]
+    },
+    {
+      "key": "standpipe",
+      "crew": "Standpipe",
+      "film": "https://github.com/rempemat-eng/Dystopian-Tower-Defense/releases/download/v1.7.2/Crew-standpipe.mp4",
+      "size_bytes": 4989113,
+      "digest": "sha256:c9e09e5eda2daaecd86a7e5c552a8cc0c91902cdf1428f8d016d2c1070a24f9f",
+      "renderer_commit": "72e1fda6844fce06d961683ed2db9737d51ce38e",
+      "recorded_at": "2026-12-17T15:51:42Z",
+      "job": "https://github.com/rempemat-eng/Dystopian-Tower-Defense/actions/runs/50092998903/job/154443968283",
+      "encoded_E3_start_s": 3.95,
+      "proof": [
+        [
+          "standpipe",
+          "Q3",
+          7,
+          7,
+          4,
+          14,
+          80,
+          -29.7
+        ],
+        [
+          "standpipe",
+          "E3",
+          8,
+          8,
+          4,
+          14,
+          80,
+          -31.3
+        ]
+      ]
+    },
+    {
+      "key": "gang",
+      "crew": "Line gang",
+      "film": "https://github.com/rempemat-eng/Dystopian-Tower-Defense/releases/download/v1.7.2/Crew-gang.mp4",
+      "size_bytes": 9303618,
+      "digest": "sha256:fbc98def83ac83fb7955d375d7841ba7e00f59f70ef95fd53f7a79fac0ae7c5c",
+      "renderer_commit": "889d20fefc952863bdd436a4e7abcb478f77e164",
+      "recorded_at": "2026-12-17T15:47:20Z",
+      "job": "https://github.com/rempemat-eng/Dystopian-Tower-Defense/actions/runs/50091230789/job/154437677217",
+      "encoded_E3_start_s": 3.95,
+      "proof": [
+        [
+          "gang",
+          "Q3",
+          3,
+          3,
+          3,
+          14,
+          80,
+          -40.2
+        ],
+        [
+          "gang",
+          "E3",
+          3,
+          3,
+          3,
+          14,
+          80,
+          -39.1
+        ]
+      ]
+    },
+    {
+      "key": "grit",
+      "crew": "Gritter",
+      "film": "https://github.com/rempemat-eng/Dystopian-Tower-Defense/releases/download/v1.7.2/Crew-grit.mp4",
+      "size_bytes": 4615035,
+      "digest": "sha256:af32740601f51c7d372377b085cb088e2e603c21e98e6806b07ddfed0e5934e7",
+      "renderer_commit": "56b93002cd98102ddd01c44f93b5578cbb61fbfd",
+      "recorded_at": "2026-12-17T15:34:12Z",
+      "job": "https://github.com/rempemat-eng/Dystopian-Tower-Defense/actions/runs/50089075361/job/154430073134",
+      "encoded_E3_start_s": 3.95,
+      "proof": [
+        [
+          "grit",
+          "Q3",
+          4,
+          4,
+          4,
+          14,
+          80,
+          -39.7
+        ],
+        [
+          "grit",
+          "E3",
+          3,
+          3,
+          3,
+          14,
+          80,
+          -37.5
+        ]
+      ]
+    },
+    {
+      "key": "blade",
+      "crew": "Blade crew",
+      "film": "https://github.com/rempemat-eng/Dystopian-Tower-Defense/releases/download/v1.7.2/Crew-blade.mp4",
+      "size_bytes": 17136763,
+      "digest": "sha256:128ba69669f453ff43473b37d79e05f39290857b0d99a2545344f6053f079fa9",
+      "renderer_commit": "45a1baeff5d0b89e39f388752276a711f711a811",
+      "recorded_at": "2026-12-17T15:53:27Z",
+      "job": "https://github.com/rempemat-eng/Dystopian-Tower-Defense/actions/runs/50091580294/job/154438898980",
+      "encoded_E3_start_s": 3.95,
+      "proof": [
+        [
+          "blade",
+          "Q3",
+          2,
+          2,
+          1,
+          14,
+          80,
+          -40.8
+        ],
+        [
+          "blade",
+          "E3",
+          3,
+          3,
+          2,
+          14,
+          80,
+          -38.6
+        ]
+      ]
+    },
+    {
+      "key": "sorter",
+      "crew": "Rag picker",
+      "film": "https://github.com/rempemat-eng/Dystopian-Tower-Defense/releases/download/v1.7.2/Crew-sorter.mp4",
+      "size_bytes": 7963228,
+      "digest": "sha256:188cf51a5cf672f9704f2ba6124ced5383bc321a2bc5a29623ee5fbfdf91d5cd",
+      "renderer_commit": "56b93002cd98102ddd01c44f93b5578cbb61fbfd",
+      "recorded_at": "2026-12-17T15:36:19Z",
+      "job": "https://github.com/rempemat-eng/Dystopian-Tower-Defense/actions/runs/50089075361/job/154430073476",
+      "encoded_E3_start_s": 3.95,
+      "proof": [
+        [
+          "sorter",
+          "Q3",
+          4,
+          4,
+          4,
+          14,
+          80,
+          -39.2
+        ],
+        [
+          "sorter",
+          "E3",
+          3,
+          3,
+          3,
+          14,
+          80,
+          -36.9
+        ]
+      ]
+    },
+    {
+      "key": "decant",
+      "crew": "Stand scale",
+      "film": "https://github.com/rempemat-eng/Dystopian-Tower-Defense/releases/download/v1.7.2/Crew-decant.mp4",
+      "size_bytes": 9276830,
+      "digest": "sha256:d199c520b9d25a11cd86ba82dd2f4c51dd83556d3569a3f0a35daba1173bdae8",
+      "renderer_commit": "56b93002cd98102ddd01c44f93b5578cbb61fbfd",
+      "recorded_at": "2026-12-17T15:38:08Z",
+      "job": "https://github.com/rempemat-eng/Dystopian-Tower-Defense/actions/runs/50089075361/job/154430073275",
+      "encoded_E3_start_s": 3.95,
+      "proof": [
+        [
+          "decant",
+          "Q3",
+          3,
+          3,
+          3,
+          14,
+          80,
+          -39.0
+        ],
+        [
+          "decant",
+          "E3",
+          3,
+          3,
+          3,
+          14,
+          80,
+          -36.5
+        ]
+      ]
+    },
+    {
+      "key": "scale",
+      "crew": "Checkweigher",
+      "film": "https://github.com/rempemat-eng/Dystopian-Tower-Defense/releases/download/v1.7.2/Crew-scale.mp4",
+      "size_bytes": 8524599,
+      "digest": "sha256:4db5c55f5ca1a755693e874a27ecf510fc73f225d18ef3d7c0506c3894bc9394",
+      "renderer_commit": "56b93002cd98102ddd01c44f93b5578cbb61fbfd",
+      "recorded_at": "2026-12-17T15:36:05Z",
+      "job": "https://github.com/rempemat-eng/Dystopian-Tower-Defense/actions/runs/50089075361/job/154430073943",
+      "encoded_E3_start_s": 3.95,
+      "proof": [
+        [
+          "scale",
+          "Q3",
+          2,
+          2,
+          2,
+          14,
+          80,
+          -42.0
+        ],
+        [
+          "scale",
+          "E3",
+          3,
+          3,
+          3,
+          14,
+          80,
+          -40.3
+        ]
+      ]
+    },
+    {
+      "key": "capstan",
+      "crew": "Mooring post",
+      "film": "https://github.com/rempemat-eng/Dystopian-Tower-Defense/releases/download/v1.7.2/Crew-capstan.mp4",
+      "size_bytes": 8907423,
+      "digest": "sha256:2b6351ed6a468f29344abc857fade95758c7b936dab36f7d6ef4fd93aed0cc92",
+      "renderer_commit": "889d20fefc952863bdd436a4e7abcb478f77e164",
+      "recorded_at": "2026-12-17T15:48:25Z",
+      "job": "https://github.com/rempemat-eng/Dystopian-Tower-Defense/actions/runs/50091239187/job/154437704070",
+      "encoded_E3_start_s": 3.95,
+      "proof": [
+        [
+          "capstan",
+          "Q3",
+          1,
+          1,
+          1,
+          14,
+          80,
+          -42.2
+        ],
+        [
+          "capstan",
+          "E3",
+          2,
+          2,
+          2,
+          14,
+          80,
+          -37.9
+        ]
+      ]
+    },
+    {
+      "key": "watch",
+      "crew": "Night watch",
+      "film": "https://github.com/rempemat-eng/Dystopian-Tower-Defense/releases/download/v1.7.2/Crew-watch.mp4",
+      "size_bytes": 9367133,
+      "digest": "sha256:3329901b3ccb34ba46b3e1914c56e592cbaba291480c7e7bcf2dac09ab5b825c",
+      "renderer_commit": "889d20fefc952863bdd436a4e7abcb478f77e164",
+      "recorded_at": "2026-12-17T15:49:27Z",
+      "job": "https://github.com/rempemat-eng/Dystopian-Tower-Defense/actions/runs/50091223436/job/154437649399",
+      "encoded_E3_start_s": 3.95,
+      "proof": [
+        [
+          "watch",
+          "Q3",
+          10,
+          10,
+          1,
+          14,
+          80,
+          -38.5
+        ],
+        [
+          "watch",
+          "E3",
+          10,
+          10,
+          1,
+          14,
+          80,
+          -38.4
+        ]
+      ]
+    },
+    {
+      "key": "condenser",
+      "crew": "Condenser",
+      "film": "https://github.com/rempemat-eng/Dystopian-Tower-Defense/releases/download/v1.7.2/Crew-condenser.mp4",
+      "size_bytes": 8665708,
+      "digest": "sha256:46cc458f689668a46637faa1fb3aafb6bb488e1b908d4f2ee7784b276fa64e03",
+      "renderer_commit": "56b93002cd98102ddd01c44f93b5578cbb61fbfd",
+      "recorded_at": "2026-12-17T15:35:33Z",
+      "job": "https://github.com/rempemat-eng/Dystopian-Tower-Defense/actions/runs/50089075361/job/154430073204",
+      "encoded_E3_start_s": 3.95,
+      "proof": [
+        [
+          "condenser",
+          "Q3",
+          4,
+          4,
+          3,
+          14,
+          80,
+          -38.1
+        ],
+        [
+          "condenser",
+          "E3",
+          4,
+          4,
+          2,
+          14,
+          80,
+          -37.1
+        ]
+      ]
+    }
+  ]
+}
