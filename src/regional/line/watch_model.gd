@@ -254,7 +254,7 @@ func _gallery(b,side:int):
 		for j in 5:
 			if j in [1,2,3] and i==2:continue
 			for h in 2:
-				var p:Vector3=Vector3(.731,.786+h*.092,-.607+j*.293+.035*h).rotated(Y,a)
+				var p:Vector3=Vector3(.749 if n==5 else .731,.786+h*.092,-.607+j*.293+.035*h).rotated(Y,a)
 				var yaw:=a+.057*sin(j*8.2+i)
 				var v:=Z.rotated(Y,yaw)
 				var normal:=X.rotated(Y,yaw)

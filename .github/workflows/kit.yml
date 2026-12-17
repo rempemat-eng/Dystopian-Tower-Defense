@@ -87,5 +87,4 @@ jobs:
         set -euo pipefail
         cd /tmp/concepts
         test "$(gh release view v1.8.0 --json isDraft -q .isDraft -R "$GITHUB_REPOSITORY")" = true
-        test "$(gh release view v1.8.0 -R "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft)" = true
         gh release upload v1.8.0 "$DESIGN-study.zip" --clobber -R "$GITHUB_REPOSITORY"

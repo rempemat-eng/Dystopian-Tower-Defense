@@ -207,7 +207,8 @@ static func mount(b,job:String,level:int,branch:int):
 					var back:=Vector3(.651*s,.762,-.694)
 					# Two shielded task lamps over the loading benches. Bent
 					# conduit, dark metal hoods and a recessed amber lens.
-					var top:=back+Y*(.785 if s<0. else .719)
+					# The fifth chair sweeps under the right lens.
+					var top:=back+Y*(.785 if s<0. else .856 if full else .719)
 					var crown:=top+Z*.21
 					b.pipe(back-Y*.08,top-Y*.092,.031,IRON,9)
 					b.pipe(top-Y*.092,top+Z*.071,.033,STEEL,9)

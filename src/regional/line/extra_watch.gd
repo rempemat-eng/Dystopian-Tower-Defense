@@ -98,7 +98,8 @@ static func silhouette(heavy:bool)->float:
 
 static func seat(k:int,n:int)->Vector3:
 	var phi:=TAU*k/n+.236
-	return Vector3(.469*cos(phi),.711,.469*sin(phi))
+	var radius:=.515 if n==5 else .469
+	return Vector3(radius*cos(phi),.711,radius*sin(phi))
 
 static func _nest(g,t:Dictionary):
 	if not t.has("chairs"):t.chairs=[]
