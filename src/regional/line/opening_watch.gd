@@ -50,7 +50,7 @@ const PASS:=[
 		"Use a Tow hook to bunch the train behind a Bowser."],
 	["Blind return",8.76,0.69,3.55,"rbbbhrr brrbsrb rrbsbrr brbbrr brrhrbr rsbbrr rbbrbss",
 		"Protect the second crossing against two Bowsers buried in the escort."],
-	["Last recovery",10.17,0.65,3.57,"bbhssbr rbbbrrr brbrrb rsbbrb rrbbrsb hrbsbrr bbrrrbs",
+	["Last recovery",11.60,0.65,4.31,"bbhssbr rbbbrrr brbrrb rsbbrb rrbbrsb hrbsbrr bbrrrbs",
 		"Watch both ends of the loop for Pickers returning to the wrecks."],
 	["The toll road",10.80,0.65,4.10,"hhsbrrb rrbbrss brrbbrb rbsrXrrb bbrbrssr hbrshrrb rrbbrbb",
 		"Put the Toll collector under fire before it can ram the depot."],

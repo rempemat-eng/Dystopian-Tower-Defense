@@ -26,7 +26,7 @@ func prepare(g,good:bool):
 				g.map.sites=g.map.sites.duplicate()
 				g.map.sites[2]=Vector2(-9.91,3.86)
 				assert(g.legal_site(g.map.sites[2],"repeater"))
-				plan="m3 r2 u2 v1 x1 u2 v3 u3 u1 v4 u4 f10 v5 u5 w5 u6 r4 r6 u7 u6"
+				plan="m3 r2 u2 v1 x1 u2 v3 u3 u1 v4 u4 f10 v5 u5 w5 r4 u6 r6 u7 u6"
 			else:plan="m3 u1 u2 u2 u1 x1 r4"
 		# At Low Tide let the tide sweep the first road. Stand the pit
 		# by the quay elbow to cover both the bend and the return.

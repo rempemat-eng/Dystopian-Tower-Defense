@@ -44,7 +44,7 @@ const COAST:=[
 	# other bank as the tide turns. Gliders take the upper line on eight.
 	["Silt trap",2.28,0.87,4.27,"crrtb hbscrb rcnrbr bcrbt bbrbct trbsct rrcbbn bhrbtr",
 		"Cover the return lane where Augers and Tenders rejoin."],
-	["Tide gauge",2.81,0.88,3.80,"hrbsrr bbrttt btr brrbt rcbtrr rtbbbr bbrrtb bbrhbt brrtb",
+	["Tide gauge",2.81,0.88,3.80,"hrbsrr bbrttt bbr brrbb rcbtrr rrbbbr bbrrtb bbrhbt brrtb",
 		"Save the pump for the three Tenders running together."],
 	["Ferry escort",3.77,0.82,4.47,"bnrtb tbbrr nrt rtrbz hrrzbb brrbtt bbrhzr bttrrr rbb",
 		"Stop the Breaker before a shielded van reaches the queue."],

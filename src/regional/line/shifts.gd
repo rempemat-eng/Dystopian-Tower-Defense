@@ -144,7 +144,7 @@ const RETURNS_CHALLENGE:={
 		["Return tickets",1.08,1.1,4.54,"hrb LLr Nbr hsb rbR LLbr"],
 		["Check both drums",1.36,1.05,4.62,"LhsL rbbr Nrrh rbLL hsrR brrb"],
 		["Second descent",1.98,.89,4.38,"LLhrb Nbrs hsbL LrbR ozbr hbrb rbrN"],
-		["Unsealed drums",2.57,.74,4.12,"Nhbrb LLbr rbhr ozrh hhsrR bLhrL brbb"],
+		["Unsealed drums",2.30,.78,4.12,"Nhbrb LLbr rbbr ozrh bbsrR bLbrL brbb"],
 		["Lift queue",2.96,.75,3.97,"LLhrr hrrb Nhsr rbrLL hbrs rrrL Lhrb"],
 		["Truck and trailer",3.87,.77,4.44,"LLhrb Nrrs D rbrL Lhbr hsrb LLhr"],
 		["One brake left",3.88,.78,4.32,"LLhrb Nrb hhrL LWhhs bLrhr srLbr hbLhrL"]],
