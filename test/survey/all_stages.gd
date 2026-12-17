@@ -206,6 +206,25 @@ func exercise(job:String,stage:int,branch:int):
 		sample(parts)
 		remaining-=1
 	require(released,"no release")
+	if job=="ferry_hand":
+		# Empty each bank immediately after the shot. Sample both directions,
+		# including partial recoil and the reload inside the moving cradle.
+		for angle in [1.04,-1.04]:
+			g.enemies.clear()
+			target(angle-t.yaw)
+			released=false
+			var loading:=false
+			for tick in 130:
+				fire()
+				g._effects_step()
+				sync()
+				sample(parts)
+				if t.haul>0.:
+					loading=loading or t.cooldown>0.
+					require(not released and not body.flash.visible,"fired in transit")
+					for streak in body.pellets:require(not streak.visible,"pellets in transit")
+				if released:break
+			require(loading and released,"failed reload crossing")
 	var delay:int=ceili(maxf(1./t.rate,t.cooldown)/g.TICK)+16
 	if job=="nest":delay+=ceili(.084*(t.hands-1)/g.TICK)
 	for i in delay:
@@ -227,6 +246,22 @@ func exercise(job:String,stage:int,branch:int):
 		sync()
 		sample(parts)
 	require(not moved.has(false),"inert operator or trigger")
+	if job=="ball":
+		# Aim at the front bumper of the last truck in reach. The chain
+		# must stay connected to the head throughout the longest stroke.
+		target(0.,t.range).angle=0.
+		g.enemies.back().x=t.range-.001
+		released=false
+		for tick in 60:
+			fire()
+			sync()
+			sample(parts)
+			var nearest:=INF
+			for link in body.links:
+				if link.visible:nearest=minf(nearest,link.position.length())
+			require(nearest<.057,"last chain link left the pulley")
+			if released:break
+		require(released and is_equal_approx(t.throw,t.range+.13),"missed outer bumper")
 	if job=="nest":
 		for hand in t.chairs:
 			require(hand.fired>0 and hand.pulse<=.0001,"seat did not complete a burst")

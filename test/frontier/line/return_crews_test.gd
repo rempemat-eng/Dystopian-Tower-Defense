@@ -85,15 +85,16 @@ func travel(fork:int):
 	g._shoot(t)
 	check(t.shots==1 and t.lock==e.id and e.hp==1000-t.damage,"Local bank first")
 	g.enemies.erase(e)
-	for step in 7:g._shoot(t)
+	for step in 8:g._shoot(t)
 	check(t.haul==0. and east.hp==1000,"Clear the muzzle before moving")
-	for step in 4:g._shoot(t)
+	g._shoot(t)
 	check(t.haul>0. and t.cooldown>0. and east.hp==1000,"Reload on the cable")
 	var crossed:=0
 	while t.haul>0. and crossed<180:
 		check(t.shots==1 and east.hp==1000,"No shots in transit")
 		g._shoot(t)
 		crossed+=1
+	check(crossed==ceili(t.cross/g.TICK-.00001),"Carriage travels for the full crossing")
 	check(t.haul==0. and t.shots==2 and t.side==Duty.side(t,east),"Release on landing")
 	check(east.hp==1000-t.damage*(2 if fork==0 else 1),"First ashore doubles once")
 	for step in ceili(1./(t.rate*g.TICK)):g._shoot(t)
@@ -111,10 +112,38 @@ func pass_through():
 	g._shoot(t)
 	check(t.haul>0.,"A stalled truck deserves the trip")
 
+func verge_sites():
+	# Count only the reference coordinates. A player is still free to
+	# choose any clear verge. No sites or obstruction rules are edited.
+	const Commission=preload("res://src/regional/line/commission.gd")
+	const Book=Gate.Book
+	var improvement:=0
+	for id in Gate.SITES.slice(1):
+		var book:=Book.new(false)
+		var at:int=Book.IDS.find(id)
+		for prior in at:book.results[Book.IDS[prior]]={Book.CAMPAIGN:Vector2i(1,10)}
+		var g=Gate._file(id,"register").make(1)
+		check(book.assign(at,["ball","repeater","mortar","winch","comb","flak"]) and Commission.issue(g,book,at),id+" loadout")
+		Book.Shifts.apply(g,at,0)
+		Commission.open_ground(g)
+		var before:=0
+		var after:=0
+		for pos in g.map.sites:
+			if not g.legal_site(pos,"repeater"):continue
+			var old:bool=not g.comb_site(g.rules.snap(g.map,pos),2.56).is_empty()
+			var active:bool=g.legal_site(pos,"ball")
+			check(not old or active,id+" keep every old site")
+			before+=int(old)
+			after+=int(active)
+		if id!="draw" and before<after:improvement+=1
+		print("%s: %d to %d usable among %d survey sites"%[id,before,after,g.map.sites.size()])
+	check(improvement>=2,"Reach more useful positions beyond First draw")
+
 func _initialize():
 	for fork in [-1,0,1]:
 		swing(fork)
 		travel(fork)
 	pass_through()
+	verge_sites()
 	print("Return crews: %d checks, %d failed"%[checks,failed])
 	quit(int(failed>0))
