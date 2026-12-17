@@ -1,9 +1,9 @@
-name: Detached field review
+name: Upper line review
 on:
   workflow_dispatch:
     inputs:
       stop:
-        description: Preview one detached stop or all four
+        description: Record one return stop or all four
         type: choice
         options: [all, siphon, draw, registry, ferry]
         default: siphon
@@ -12,7 +12,7 @@ on:
         description: Validate four seconds and stills without retaining media
         default: true
       draft_tag:
-        description: Optional, enter v1.9.0-preview only to attach to that existing private draft from main
+        description: Optional, enter v1.9.0 only to attach to that existing private draft from main
         type: string
         required: false
         default: ''
@@ -29,13 +29,13 @@ jobs:
     env:
       STOP: ${{ matrix.site }}
       PROBE: ${{ inputs.probe }}
-      VERSION: m3-preview
+      VERSION: 1.9.0
     steps:
     - name: Reject any other destination before capture
       env:
         REQUESTED_TAG: ${{ inputs.draft_tag }}
       run: |
-        [[ -z "$REQUESTED_TAG" || ( "$REQUESTED_TAG" == "v1.9.0-preview" && "$GITHUB_REF" == refs/heads/main ) ]]
+        [[ -z "$REQUESTED_TAG" || ( "$REQUESTED_TAG" == "v1.9.0" && "$GITHUB_REF" == refs/heads/main ) ]]
     - uses: actions/checkout@v4
       with:
         persist-credentials: false
@@ -82,7 +82,7 @@ jobs:
         if-no-files-found: error
   private-draft:
     needs: film
-    if: github.ref == 'refs/heads/main' && inputs.probe == false && inputs.draft_tag == 'v1.9.0-preview'
+    if: github.ref == 'refs/heads/main' && inputs.probe == false && inputs.draft_tag == 'v1.9.0'
     permissions:
       contents: write
     runs-on: ubuntu-latest
