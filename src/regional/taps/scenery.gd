@@ -100,7 +100,13 @@ func _street_edge(b:B,road:Array):
 			a=q
 
 func _stocks(_b:B,store:Callable):
-	for pos:Vector3 in [Vector3(-8.917,0.,-4.56),Vector3(-4.269,0.,-3.438),Vector3(-22.162,0.,8.76),Vector3(10.39,0.,8.832),Vector3(20.257,0.,-1.841),Vector3(10.547,0.,-10.075)]:
+	Yard.handcart(store.call(),Vector3(-8.14,0.,-4.527),-.612,Q.TIMBER)
+	Yard.handcart(store.call(),Vector3(15.982,0.,.639),.212,Q.JADE)
+	Yard.handcart(store.call(),Vector3(-14.14,0.,3.969),-1.761,Q.IRON)
+	Yard.handcart(store.call(),Vector3(5.282,0.,-.619),1.142,Q.BRICK)
+	Yard.handcart(store.call(),Vector3(11.413,0.,9.234),-.419,Q.TIMBER)
+	Yard.laundry(store.call(),Vector3(-19.417,0.,1.596))
+	for pos:Vector3 in [Vector3(-4.269,0.,-3.438),Vector3(-22.162,0.,8.76),Vector3(20.257,0.,-1.841),Vector3(10.547,0.,-10.075)]:
 		var load_mesh:B=store.call()
 		for i in 3:
 			var axis:=pos+X*(i-1)*.324
@@ -156,7 +162,7 @@ func build_site(m):
 			"cistern":Q.cistern(b,p)
 	var bath:=Vector3(-18.84,0.,5.09)
 	Yard.nameplate(b,bath+Vector3(.073,1.938,1.319),"BATH",1.313)
-	Yard.nameplate(b,Vector3(6.62,2.091,-7.963),"WASH",1.069)
+	Yard.nameplate(b,Vector3(5.43,2.091,-8.018),"WASH",1.069)
 	for mark in [[bath+Vector3(-2.2,0.,1.162),X], [Vector3(-13.89,0.,-7.23),X], [Vector3(22.548,0.,6.977),-X], [Vector3(14.445,0.,2.253),X], [Vector3(-23.186,0.,-4.41),-X], [Vector3(8.77,0.,-7.837),-X], [Vector3(18.93,0.,10.883),-X]]:
 		Yard.pole(b,amber,mark[0],2.38,mark[1])
 	windows=amber.finish("TapLanterns",true)

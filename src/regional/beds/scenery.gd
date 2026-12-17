@@ -24,6 +24,8 @@ const LIMESTONE:=Color("776f61")
 const WATER:=Color("56a29a")
 const GLASS:=Vector3(21.412,.012,1.89)
 const HALF_DECK:=1.485
+const LADDER_ANGLE:=.857
+const FEED_X:=23.963
 var rakes:Array[MeshInstance3D]=[]
 var gates:Array[MeshInstance3D]=[]
 var fill:MeshInstance3D
@@ -191,7 +193,7 @@ func _depot(b:B):
 		var d:=X.rotated(Y,TAU*j/16.)
 		b.beam(tank+d*1.396+Y*2.32,tank+d*1.219+Y*2.465,.031,.023,IRON)
 	West.cap(b,tank,1.764,2.46,.46,"13",WASH)
-	Kit.tank_access(b,tank,1.764,2.315,1.22,.213,IRON)
+	Kit.tank_access(b,tank,1.764,2.315,LADDER_ANGLE,.213,IRON)
 	var vent:=tank+Y*2.41+Z*.119+X*.89
 	b.pipe(vent,vent+Y*.194,.077,IRON,12)
 	b.pipe(vent+Y*.19,vent+Y*.294,.148,CORK,16,.036)
@@ -257,8 +259,8 @@ func _works(b:B):
 	b.bay(plant,[B.RUST,OX,IRON,B.PATINA,IRON,LIMESTONE])
 	Kit.plate(b,plant-X*.894+Z*1.096+Y*1.251,"CLEAR",.969,.21,B.PATINA,.146)
 	b.supply(Vector3(-20.85,.193,.24),Vector3(-17.12,.179,.24),.157,-.058,WASH)
-	b.supply(Vector3(21.624,.34,5.947),Vector3(23.963,.35,5.941),.13,-.058,WASH)
-	b.supply(Vector3(23.963,.35,5.941),Vector3(23.963,.343,1.327),.127,-.058,WASH)
+	b.supply(Vector3(21.624,.34,5.947),Vector3(FEED_X,.35,5.941),.13,-.058,WASH)
+	b.supply(Vector3(FEED_X,.35,5.941),Vector3(FEED_X,.343,1.327),.127,-.058,WASH)
 	b.supply(Vector3(16.129,.619,-9.06),Vector3(14.31,.584,-9.06),.144,-.046,WASH)
 	b.pipe(Vector3(14.31,.606,-9.06),Vector3(14.31,-.315,-9.06),.149,IRON,10)
 	b.fence(Vector3(24.44,0.,-5.379),Vector3(24.654,0.,-3.016),2)

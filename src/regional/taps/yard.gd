@@ -107,3 +107,60 @@ static func nameplate(b:B,p:Vector3,line:String,w:float):
 	b.block(p,Vector3(w,.289,.121),.034,Q.NIGHT)
 	b.box(p+Z*.068,Vector3(w-.039,.246,.022),Q.JADE)
 	Ink._stamp(b,p+Z*.082,X*(w*.397),Y*.079,line)
+
+# Small removable skids belong to specific yards. A tap-service gang
+# wheels one away before a post is built in the same place.
+static func handcart(b:B,p:Vector3,yaw:float,paint:Color):
+	var u:=X.rotated(Y,yaw)
+	var d:=Z.rotated(Y,yaw)
+	var axle:=p+Y*.27
+	b.pipe(axle-d*.619,axle+d*.619,.037,Q.IRON)
+	for s:float in [-1.,1.]:
+		var wheel:=axle+d*s*.538
+		b.pipe(wheel-d*.049,wheel+d*.046,.27,Q.NIGHT,14)
+		b.pipe(wheel+d*s*.046,wheel+d*s*.06,.175,Q.GRITSTONE,14)
+		b.pipe(wheel+d*s*.06,wheel+d*s*.089,.065,COPPER)
+		var tail:=p-u*.646+d*.404*s
+		b.beam(tail,tail+Y*.391,.071,.069,Q.STRAP)
+		b.beam(tail+Y*.372,tail+Y*.542-u*.881,.065,.054,Q.TIMBER)
+		for j in 3:
+			var rail:=p+d*.436*s+Y*(j*.158+.483)
+			b.beam(rail-u*.761,rail+u*.512,.044,.097,paint.darkened(.042*j))
+		for dx:float in [-.688,.444]:
+			var post:=p+d*.458*s+u*dx
+			b.beam(post+Y*.344,post+Y*.898,.061,.055,Q.STRAP)
+	for j in 7:
+		var strut:=p+u*(j*.179-.667)+Y*.358
+		b.beam(strut-d*.457,strut+d*.457,.166,.104,Q.TIMBER.darkened(.074*cos(j)))
+	for j in 3:
+		var churn:=p+u*(j*.394-.491)+Y*.407
+		var top:=churn+Y*(.543+.058*cos(j*2.7))
+		b.pipe(churn,top,.181,Q.LEAD,12,.169)
+		b.pipe(churn+Y*.048,churn+Y*.079,.185,Q.IRON,12)
+		b.pipe(top,top+Y*.097,.164,Q.STONE,12,.085)
+		b.pipe(top+Y*.075,top+Y*.13,.097,Q.IRON,12)
+		b.pipe(top+Y*.126,top+Y*.157,.116,COPPER,12)
+
+static func laundry(b:B,p:Vector3):
+	for s:float in [-1.,1.]:
+		var upright:=p+X*1.241*s
+		b.beam(upright+Z*.444,upright-Z*.444,.164,.212,Q.IRON)
+		b.beam(upright,upright+Y*1.83,.078,.087,Q.TIMBER)
+		b.beam(upright+Z*.31,upright+Y*.445,.054,.063,STONE)
+	var a:=p-X*1.241+Y*1.775
+	var d:=p+X*1.241+Y*1.775
+	b.lead(a,d,.112,.012)
+	for i in 4:
+		var shade:Color=[Q.JADE,STONE,Q.LIME,DAMAGED][i]
+		var u:=(i+.5)*.25
+		var mid:=a.lerp(d,u)-Y*(.112*4.*u*(1.-u))
+		var lower:=mid-Y*(1.25-.114*cos(i*1.23))+Z*.161
+		for k in 5:
+			var at:=X*(k*.094-.235)
+			var high:=mid+at
+			var foot:=lower+at+Z*(.046*sin(k*1.352))
+			var prev:=lower+at+X*.094+Z*.046*sin((k+1)*1.352)
+			b.quad(high,high+X*.094,prev,foot,shade)
+			if k in [0,4]:
+				var pin:=high+X*.047
+				b.pipe(pin-Y*.033,pin+Y*.095,.012,Q.STRAP,5)

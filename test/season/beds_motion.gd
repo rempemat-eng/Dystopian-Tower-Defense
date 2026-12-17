@@ -17,6 +17,11 @@ func check(ok:bool,reason:String):
 	push_error(reason)
 
 func rakes(g,site):
+	# The two lower stiles and their rungs pass through the height of
+	# the southern pump feed. Leave room for the fitter at the foot.
+	for side:float in [-1.,1.]:
+		var toe:=Yard.Kit.stile(1.764,Yard.LADDER_ANGLE,side)
+		check(toe.x+Stop.WORKS[0][1].x-Yard.FEED_X>.381,"Pump feed blocks the bottom rung")
 	var perimeters:=[]
 	for m in site.rakes:
 		var radius:=0.
