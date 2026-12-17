@@ -26,7 +26,10 @@ const TAR=Color("272a29")
 const TIMBER=Color("69513c")
 const GAUGE=Vector3(18.60,0.,.11)
 var fleet:={}
-var hardware:={}
+const Dredger=preload("res://src/regional/ferry/dredger.gd")
+var dredger:Dredger
+var reels:Array[MeshInstance3D]=[]
+var road:Board
 var sea:ShaderMaterial
 var marker:MeshInstance3D
 var fuel:MeshInstance3D
@@ -36,11 +39,7 @@ var alarm:=-10.
 var rng:=RandomNumberGenerator.new()
 
 func light(sun,camera):
-	sun.position=Vector3(-10.5,14.4,7.05)
-	sun.light_color=Color("ffeccd")
-	sun.light_energy=1.19
-	camera.environment.ambient_light_color=Color("c6d7e5")
-	camera.environment.ambient_light_energy=.46
+	preload("res://test/concepts/field_light.gd").light(12,camera,sun)
 
 func stock_pin()->Vector3:return GAUGE+Y*1.39
 
@@ -108,8 +107,13 @@ func _ferry(b:B,p:Vector3):
 	var aft:=p-X*16.23
 	b.beam(aft-Y*.424,p-Y*.424,4.46,.703,HULL)
 	for i in 64:
-		var at:=p-X*(.125+i*.251)
-		b.beam(at-Z*2.18-Y*.064,at+Z*2.18-Y*.064,.245,.117,YARD.darkened(rng.randf_range(.11,.34)))
+		var at:=p-X*(.134+i*.253)
+		b.beam(at-Z*2.18-Y*.064,at+Z*2.18-Y*.064,.253,.117,YARD.darkened(rng.randf_range(.11,.34)))
+		# Blackened tyre run on the grating. Lateral repairs interrupt it.
+		for side:float in [-1.,1.]:
+			var scar:=at+Z*(.526*side+.031*sin(.412*i)) -Y*.003
+			if i%13!=0:b.beam(scar-Z*.227,scar+Z*.196,.235,.006,STONE.darkened(rng.randf_range(.11,.33)))
+			if i%5!=0:b.beam(at+Z*(1.067*side)-Y*.003,at+Z*(1.123*side)-Y*.003,.216,.005,WHITE.darkened(.222))
 	for side:float in [-1.,1.]:
 		var lip:=Z*side*2.194
 		b.beam(aft+lip,p+lip,.19,.224,OX)
@@ -119,25 +123,145 @@ func _ferry(b:B,p:Vector3):
 			if i:b.pipe(rod+Y*.414,rod+X*1.918+Y*.414,.025,WHITE)
 		var base:=p-X*1.07+Z*(1.786*side)
 		b.block(base+Y*.083,Vector3(1.34,.221,.59),.08,STEEL)
-		b.pipe(base-Z*.262+Y*.427,base+Z*.262+Y*.427,.26,HULL,15)
+		# A geared riding winch takes up the slow movement of the ship.
+		var drum:=B.new()
+		drum.pipe(-Z*.262,Z*.262,.248,HULL,15)
 		for n in 14:
-			var a:=base+Z*(n*.025-.178)+Y*.427
-			b.pipe(a,a+Z*.022,.27,GOLD.darkened(.09*(n%3)),15)
+			var a:=Z*(n*.025-.178)
+			drum.pipe(a,a+Z*.022,.27,GOLD.darkened(.09*(n%3)),15)
 		for s:float in [-1.,1.]:
 			var foot:=base+Z*.234*s
 			b.beam(foot,foot+Y*.481,.212,.082,OX)
+			var boss:=Z*.296*s
+			drum.pipe(Z*.263*s,boss,.29,STEEL,16)
+			drum.pipe(boss,boss+Z*.021*s,.118,OX,11)
+			drum.beam(boss+Y*.112,boss+Y*.247,.019,.038,WHITE)
+		var wheel:=drum.finish("ChainDrum")
+		wheel.position=base+Y*.427
+		add_child(wheel)
+		reels.append(wheel)
 		var land:=p+X*1.78+Z*(1.71*side)
 		b.block(land,Vector3(.371,.194,.42),.04,ZINC)
 		b.pipe(land,land+Y*.399,.104,OX,12)
 		b.pipe(land+Y*.35,land+Y*.435,.165,HULL,12)
-		b.lead(base+Y*.62,land+Y*.319,.181,.02)
+		b.lead(base+Y*.686,land+Y*.319,.117,.02)
 		b.beam(p+X*.22+Z*side*1.31,p-X*.39+Z*side*1.31,.18,.045,STEEL)
+		# Laddered cable guide and deck light, outside the tyre tracks.
+		var stanchion:=p-X*2.812+lip
+		b.pipe(stanchion,stanchion+Y*.996,.038,STEEL)
+		b.beam(stanchion+Y*.894,stanchion+Y*.961-X*.219,.066,.036,OX)
+		b.block(stanchion+Y*.865-X*.21,Vector3(.225,.19,.161),.021,TAR)
+		b.block(stanchion+Y*.861-X*.21-Z*side*.086,Vector3(.179,.122,.03),.012,Color("dbac66"))
+		var cable:=stanchion-Z*side*.349
+		b.block(cable+Y*.152,Vector3(.43,.305,.392),.021,HULL)
+		for i in 6:b.beam(cable+Y*(.036+i*.041)-X*.184-Z*side*.201,cable+Y*(.036+i*.041)+X*.148-Z*side*.201,.022,.019,STEEL)
+		b.lead(cable+Y*.203+X*.2,base+Y*.122-X*.62,.056,.024)
 	for i in 3:
 		var c:=p+Z*(i-1)*.84
 		b.beam(c-X*.51,c+X*.42,.814,.024,ZINC.darkened(.28))
 		for j in 7:
 			var u:=c-X*(.44-j*.124)+Y*.016
 			b.beam(u-Z*.344,u+Z*.344,.027,.018,STEEL)
+
+# The delivery hoses face a pair of armoured filling bays. Their concrete
+# lip begins where the road finishes. No barrier, hose, light or kerb lies
+# inside the loaded plough's stopping envelope.
+func _bay(b:B,gate:Vector2):
+	var p:=_v(gate)
+	var n:=1. if p.z<0 else -1.
+	b.block(p+X*.955-Y*.044,Vector3(1.917,.117,2.292),.099,STONE.darkened(.132))
+	for side:float in [-1.,1.]:
+		var strip:=p+Z*(1.129*side)
+		b.beam(strip+X*.024,strip+X*1.893,.094,.084,ZINC)
+		for i in 5:
+			var t:=strip+X*(.396*i)
+			b.line(t+Y*.043+X*.042,t+Y*.043+X*.22,.067,WHITE.darkened(.21))
+		var stop:=strip+X*1.719
+		b.pipe(stop,stop+Y*.365,.063,HULL)
+		b.pipe(stop+Y*.317,stop+Y*.385,.066,GOLD)
+		var tyre:=p+X*.05+Z*side*.531+Y*.018
+		for i in 4:
+			var a:=tyre+X*.237*i
+			b.line(a,a+X*.22,.15,TAR.lightened(.11))
+	Steel._stamp(b,p+X*.667+Y*.021,X*.468,-Z*.111,"DIESEL")
+	var pier:=p+Z*n*1.469
+	var cabinet:=pier+X*1.34
+	b.block(cabinet+Y*.309,Vector3(.501,.701,.431),.069,HULL)
+	b.block(cabinet+Y*.697,Vector3(.591,.105,.504),.033,OX)
+	b.block(cabinet+Y*.506-Z*n*.219,Vector3(.334,.184,.027),.01,TAR)
+	b.pipe(cabinet+Y*.503-Z*n*.224,cabinet+Y*.503-Z*n*.269,.078,ZINC,13)
+	b.pipe(cabinet+Y*.503-Z*n*.271,cabinet+Y*.503-Z*n*.274,.061,WHITE,13)
+	b.lead(cabinet+X*.195+Y*.534,pier+X*2.17+Y*.433,.237,.024)
+	# Hose rack sits in front of the feed, never across the road.
+	var axle:=pier+Y*.471+X*.616
+	for s:float in [-1.,1.]:
+		var post:=axle+X*s*.199
+		b.beam(post-Y*.49,post,.079,.117,STEEL)
+		b.pipe(post-X*.027,post+X*.027,.312,OX,16)
+	for i in 9:
+		var at:=axle+X*(i*.037-.169)
+		b.pipe(at,at+X*.036,.219,TAR if i%2 else STEEL,17)
+	b.lead(axle+Y*.218+X*.119,cabinet-X*.227+Y*.51,.12,.036)
+	b.pipe(axle-X*.275,axle+X*.276,.073,ZINC)
+	# A saddle around the manifold seats the flexible outlet.
+	var terminal:=Vector3(GAUGE.x,.437,(-3.71 if n>0 else 3.79)+1.469*n)
+	b.pipe(terminal-Z*n*.108,terminal+Z*n*.095,.127,STEEL)
+	b.pipe(terminal-Y*.14,terminal-Y*.51,.057,TIMBER)
+
+func _service(b:B):
+	# Stops are held off the edge coping. Fenders are lashed to the wet
+	# face between adjacent piles rather than hung through the timbers.
+	for i in [0,2,5,10,12,14,15,18,19,20,21,22]:
+		var a:=_v(Slip.SHORE[i-1])
+		var e:=_v(Slip.SHORE[i])
+		var span:=ceili(a.distance_to(e)/1.32)
+		var out:Vector3=-a.direction_to(e).cross(Y)
+		var along:=a.direction_to(e)
+		for j in range(0,span,3):
+			var p:=a.lerp(e,(j+.772)/span)
+			if i==0 and absf(p.z+7.42)<2.51:continue
+			var rope:=p+out*.171-Y*.338
+			for k in 13:
+				var x:=Y.rotated(out,TAU*k/13.)
+				var d:=Y.rotated(out,TAU*(k+1)/13.)
+				b.pipe(rope+x*.211,rope+d*.211,.055,TAR,7)
+			b.pipe(p+Y*.03,p+Y*.169,.054,STEEL)
+			b.pipe(p+Y*.137,p+Y*.184,.073,OX,9)
+			for side:float in [-1.,1.]:
+				b.pipe(rope+along*.09*side+Y*.193,p+Y*.12+along*side*.041,.015,TIMBER)
+	# A pair of quay ladders, both hung on the wet face.
+	for i in [14,21]:
+		var a:=_v(Slip.SHORE[i-1])
+		var e:=_v(Slip.SHORE[i])
+		var span:=ceili(a.distance_to(e)/1.32)
+		var d:=a.direction_to(e)
+		var out:Vector3=-d.cross(Y)
+		var p:=a.lerp(e,1.779/span)
+		for s:float in [-1.,1.]:
+			var rail:=p+d*s*.147
+			b.pipe(rail,rail+Y*.131,.024,OX)
+			b.pipe(rail+Y*.131,rail+Y*.131+out*.22,.024,ZINC)
+			b.pipe(rail+out*.22+Y*.131,rail+out*.22-Y*.868,.024,STEEL)
+		for k in 7:
+			var rung:=p+out*.22-Y*(.053+k*.113)
+			b.pipe(rung-d*.154,rung+d*.154,.017,OX)
+
+func _cable_lot(b:B,p:Vector3):
+	Stores.skid(b,p,1.553,.861)
+	for k in 2:
+		var c:=p+X*(k*.732-.37)+Y*.458
+		for s:float in [-1.,1.]:
+			var ear:=c+Z*.229*s
+			b.pipe(ear-Z*.026,ear+Z*.026,.288,OX if k else TIDE,15)
+			b.pipe(ear,ear+Z*s*.053,.096,STEEL)
+			b.pipe(ear+Z*s*.042,ear+Z*s*.057,.054,TAR)
+			b.beam(ear+Z*s*.032+X*.082,ear+Z*s*.032+X*.251,.017,.03,ZINC)
+		for i in 10:
+			var c1:=c+Z*(.041*i-.206)
+			b.pipe(c1,c1+Z*.042,.226,TAR if i%2 else STEEL,15)
+		for s:float in [-1.,1.]:
+			var chock:=c+X*.216*s-Y*.238
+			b.beam(chock-Z*.312,chock+Z*.312,.092,.095,TIMBER)
 
 func _tank(b:B,o:Vector3,tint:Color,code:String):
 	var h:=2.56
@@ -193,6 +317,9 @@ func _shed(b:B,p:Vector3,r:Vector2,h:float,colour:Color):
 		b.pipe(flue+Y*.965,flue+Y*1.03,.224,ZINC,16,.126)
 
 func build_site(map):
+	road=map
+	dredger=Dredger.new()
+	add_child(dredger)
 	rng.seed=12881
 	var b:=B.new()
 	b.fixed_upright=true
@@ -205,6 +332,8 @@ func build_site(map):
 			"shed":_shed(b,p,row[2],1.66,HULL if p.z<0 else ZINC)
 			"box":_shed(b,p,row[2],1.19,OX if p.z<0 else TIDE)
 	for a in [map.road[0],map.lower[0]]:_ferry(b,_v(a))
+	_service(b)
+	for a in [map.road.back(),map.lower.back()]:_bay(b,a)
 	_yard_stock(b,_stores)
 	Local.sight(b,GAUGE,HULL)
 	for ht:float in [.275,1.167]:
@@ -224,11 +353,16 @@ func build_site(map):
 
 func advance(time:float):
 	sea.set_shader_parameter("clock",time)
+	dredger.work(time)
+	for i in reels.size():
+		var phase:=time*.927+(i/2)*1.85
+		reels[i].rotation.z=sin(phase)*.291+cos(phase*.47)*.139
 
 func _rollers(boat:Line):
 	# Slip dollies fold down on departure. On land the launch rides on
 	# a two-axle chassis, with a smaller drawbar pair under the floats.
 	for hull in [boat.tug,boat.float_cart]:
+		hull.scale.x=.891
 		var b:=B.new()
 		var cargo:bool=hull==boat.float_cart
 		for axle:float in ([-.339,.32] if cargo else [-.79,.52]):
@@ -237,21 +371,39 @@ func _rollers(boat:Line):
 				var foot:=X*axle+Z*.246*s+Y*.241
 				b.beam(foot-Y*.107,foot+Y*.114,.084,.07,STEEL)
 		# Rebase tyre contact after the original waterline is lifted.
+		var hub:=Node3D.new()
+		hub.name="RollingGear"
+		hull.add_child(hub)
+		hub.scale.x=1./hull.scale.x
 		for wh in boat.wheels:
-			if wh.get_parent()==hull:wh.position.y-=.241
+			if wh.get_parent()!=hull:continue
+			wh.reparent(hub,false)
+			wh.position.x*=hull.scale.x
+			wh.position.y-=.241
 		for i in b.verts.size():b.verts[i].y-=.241
 		boat.assemble(b,"SlipDolly",Vector3.ZERO,hull)
 	for patch in boat.froth:patch.hide()
 
+# Sample the route where the tug and each free-rolling dolly actually sit.
+# End spans continue straight onto the apron rather than pinching the tow.
+func _land(hull:Node3D,e:Dictionary,reach:float):
+	var route:=road.route(e.grade)
+	var arc:=road.lengths(e.grade)
+	var at:float=e.distance+reach
+	var i:=clampi(arc.bsearch(at),1,route.size()-1)
+	var p:=route[i-1].lerp(route[i],inverse_lerp(arc[i-1],arc[i],at))
+	var offset:Vector2=(p-Vector2(e.x,e.z)).rotated(-e.angle)
+	var heading:=route[maxi(i-2,0)].angle_to_point(route[mini(i+1,route.size()-1)])
+	hull.position=Vector3(offset.x,.241,offset.y)
+	hull.rotation=Vector3(0.,e.angle-heading,0.)
+
 func _launch(rig:Line,e:Dictionary):
 	rig.roll(e.age,e.distance)
-	rig.tug.position=Vector3(.58*e.carts,.241+.005*sin(e.distance*5.),0.)
+	_land(rig.tug,e,.565 if e.carts else 0.)
 	rig.float_cart.visible=e.carts>0
 	rig.bridle.visible=rig.float_cart.visible
 	if not rig.float_cart.visible:return
-	rig.float_cart.position=Vector3(-1.464,.241+.004*cos(e.distance*6.),0.)
-	rig.tug.rotation=Vector3.ZERO
-	rig.float_cart.rotation=Vector3.ZERO
+	_land(rig.float_cart,e,-1.305)
 	var pin:=rig.tug.transform*Line.HOOK
 	var d:=rig.float_cart.transform*Line.BOW-pin
 	rig.bridle.transform=Transform3D(Basis(d,Y,d.normalized().cross(Y)),pin)
@@ -260,10 +412,14 @@ func _ballast(rig:King,e:Dictionary):
 	rig.roll(e.distance,e.age)
 	rig.radar.rotation.y=2.51*e.age
 	rig.body.visible=e.type=="boss"
-	rig.carts[0].visible=e.type!="boss" and e.grade==0
-	rig.carts[1].visible=e.type!="boss" and e.grade==1
+	rig.sprung.rotation.z=.006*sin(e.distance*3.12)
 	rig.body.position=-X*1.057
-	for i in 2:rig.carts[i].position=Vector3.ZERO
+	# Ballast carts leave different ramps, as independent vehicles. Lift
+	# each lock pin once off the ferry, then drop it back into the yoke.
+	for i in 2:
+		rig.carts[i].visible=e.type=="ferry_cart" and e.grade==i
+		rig.carts[i].position=Vector3.ZERO
+		rig.lockbars[i].position.y=.313+.098*(1.-smoothstep(.26,.58,e.age))
 
 func sync_local(g,time:float):
 	_clear_stock(g.towers)
@@ -283,7 +439,6 @@ func sync_local(g,time:float):
 			rig=null
 		if not rig:
 			rig=Line.new() if e.type=="chain" else King.new()
-			if e.type=="chain":rig.scale.x=.891
 			if e.type=="chain":_rollers(rig)
 			var shadow:=Rigs._shadow_mesh()
 			shadow.name="Wheelbase"
@@ -353,6 +508,10 @@ func _stores(b:B,add:Callable):
 	_apron(b,Vector3(-7.43,0,-9.72),Vector3(-6.6,0,-8.14))
 	_apron(b,Vector3(5.82,0,10.39),Vector3(5.84,0,6.65))
 	_apron(b,Vector3(17.5,0,10.42),Vector3(17.8,0,5.84))
+	_apron(b,Vector3(17.33,0,-5.38),Vector3(18.94,0,-8.251))
+	_apron(b,Vector3(24.406,0,-7.16),Vector3(23.235,0,6.2))
+	_apron(b,Vector3(4.6,0,-2.382),Vector3(8.677,0,.45))
+	_apron(b,Vector3(8.677,0,.45),Vector3(12.738,0,-2.48))
 	_apron(b,Vector3(10.67,0,-8.64),Vector3(4.64,0,-5.52))
 	_apron(b,Vector3(-.56,0,9.63),Vector3(-2.46,0,7.58))
 	var oil:=Color("575855")
@@ -362,8 +521,13 @@ func _stores(b:B,add:Callable):
 	_capstan(add.call(),Vector3(2.83,0.,-8.6))
 	_racks(add.call(),Vector3(10.79,0.,-9.35))
 	_capstan(add.call(),Vector3(15.28,0.,-.85))
-	Stores.cloth_skip(add.call(),Vector3(12.1,0.,1.16),TIMBER)
-	_racks(add.call(),Vector3(8.09,0.,10.07))
+	Stores.cloth_skip(add.call(),Vector3(12.1,0.,1.15),TIMBER)
+	_cable_lot(add.call(),Vector3(8.09,0.,10.07))
+	_cable_lot(add.call(),Vector3(5.029,0.,.921))
+	_cable_lot(add.call(),Vector3(20.1,0.,-8.63))
+	_racks(add.call(),Vector3(22.36,0.,-8.681))
+	_capstan(add.call(),Vector3(21.49,0.,8.196))
+	_racks(add.call(),Vector3(23.722,0.,8.158))
 	_capstan(add.call(),Vector3(-.542,0.,3.986))
 	_racks(add.call(),Vector3(-7.49,0.,4.32))
 	_capstan(add.call(),Vector3(-10.69,0.,5.09))
