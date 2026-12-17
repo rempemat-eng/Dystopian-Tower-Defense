@@ -1,5 +1,5 @@
 extends RefCounted
-## A crew keeps one training branch for the whole shift. Conditions use
+## A crew keeps its ranks and one capstone for the whole shift. Conditions use
 ## the target as it was when acquired, before its load is changed.
 const STOCK:={}
 static func matches(e:Dictionary,group:String)->bool:

@@ -61,21 +61,21 @@ const CUT:=[
 	# Switch the quarry trucks to the other bench before the first dig.
 	["High wire",1.61,.89,4.42,"RTbrbk hrrbtb bBhrSbb rrbrTB hRbbRb BbrTRs bRrb",
 		"Keep a gun on the ridge flight while Tippers slow ground fire."],
-	["Crosswind",2.7,.86,4.55,"tbrbB rthBBb Rbbrb TBrbbz bbrBB rTBrb tHbbsr",
+	["Crosswind",1.9,.86,4.55,"tbrbB rthBBb Rbbrb TBrbbz bbrBB rTBrb tHbbsr",
 		"Guard the bench outside the fan’s sweep."],
-	["Under the belt",3.5,.83,4.36,"CrtBr cbhsrB CtBcb rccbrb bBCrrT CrHTCb kkbCrb CtbBrs",
+	["Under the belt",4.35,.83,4.36,"CrtBr cbhsrB CtBcb rccbrb bBCrrT CrHTCb kkkCrb CtbBrs",
 		"Cover the place where each Auger surfaces near the belt."],
 	["Upper bench",2.49,.79,4.67,"TTbrZ RTrBb rTBbsB tbrhBz RTbBrb TrBzbr cRhrbB",
 		"Watch the far grade while the fan clears the first tipper."],
-	["Scale queue",5.1,.78,4.4,"HhTrrb CrzrbB crRbTB cBrBtz bBrrZB rthbrC CrbRRz Rctbrs",
+	["Scale queue",2.57,.78,4.56,"HhTrrb CrzrbB crRbTB cBrBtz bBrrZB rthbrC CrbRRz Rctbrs",
 		"Aim a mortar at the two Bowsers meeting at the scales."],
 	# Both tips arrive together. Breakers drive the pair into a jam on
 	# the weighbridge. The quarry releases a lighter ridge watch after it.
-	["Twin tips",5.88,.74,4.15,"brRBrb RrZzbr bhBrRb TtZzbkR TtZzbbr HtrBBz cRrTbr rzbRrB",
+	["Twin tips",6.55,.74,4.15,"brRBrb RrZzbr bhBrRb TtZzkkR TtZzbbr HtrBBz cRrTbr rzbRrB",
 		"Split the lead Tipper from the Breakers before both cuts join."],
 	["Dust settles",2.48,.91,4.54,"kbRbb bbRrrb RbKkbr hBbRr brBBb krbRrb",
 		"Use a fast gun to catch loose Gliders between the ridge patrols."],
-	["Blind siding",4.35,.79,4.48,"tBrtbs rTrrCt tbkkkb bBRThb ctrbrb bcthbs rtCbRb TbrTbr",
+	["Blind siding",5.4,.79,4.48,"tBrtbs rTrrCt tbkkkb bBRThb ctrbrb bcthbs rtCbRb TbrTbr",
 		"Keep air cover free while Tippers slow fire on the lower grade."],
 	["Split shifts",4.74,.77,4.48,"TBRbbr TBRcCr TBRbsb thbrbB tbbrZb tbcrCc TbrHBz rRbbZb",
 		"Choose which grade gets clear sight when the convoy changes sides."],
@@ -103,7 +103,8 @@ static func apply(g):
 	else:
 		# Bring the first Breaker up behind a loaded Bowser while there
 		# are still only two crews standing over the scales.
-		next[2].scale=1.65
+		next[2].scale=1.8
+		next[2].gap=3.7
 	for order:Array in (PASS if g.stop==0 else CUT):
 		var wave:Dictionary={"name":order[0],"scale":order[1],"spacing":order[2],"gap":order[3],"bounty_cut":2,"clear_bonus":13,
 			"formation":order[4],"brief":order[5]}

@@ -47,7 +47,7 @@ func commission_cycle(_g):
 
 func tool_status(_g)->String:
 	if surge>0.:return "Both vents  %.1f s"%(ceilf(surge*10.)/10.)
-	return "%s → %s  %.1f s"%["South" if hot else "North","North" if hot else "South",ceilf(lock*10.)/10.]
+	return "Steam   /   %s to %s   %.1f s"%["South" if hot else "North","North" if hot else "South",ceilf(lock*10.)/10.]
 
 func divert(g)->bool:
 	if g.line_contract>=0 or lock>0. or g.phase not in ["build","wave"]:return false

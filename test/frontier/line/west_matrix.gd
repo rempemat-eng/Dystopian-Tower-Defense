@@ -55,7 +55,7 @@ func run(stop:int,mode:int,active:bool,detail:bool):
 		check(false,"Crew issue failed at "+g.map.title)
 		return
 	Duty.apply(g)
-	if "trained" in parts:check(preload("res://src/regional/line/trade.gd").apply(g,{"repeater":5}),"Use all three tiers")
+	if "trained" in parts:check(preload("res://src/regional/line/trade.gd").apply(g,{"repeater":4}),"Use all three tiers")
 	var docket=ORDERS[stop]
 	if "sold" in parts:docket=SOLD[stop]
 	elif "flat" in parts:docket=NO_PIT[stop]

@@ -77,6 +77,7 @@ func open(data):
 	refunding=false
 	show()
 	_select(job)
+	if records.warning:message=records.warning
 
 func close():
 	if not visible:return
@@ -342,7 +343,7 @@ func _branches():
 	_line(1056,104,"1–5    INSPECT",18,BRASS,192,heavy,HORIZONTAL_ALIGNMENT_RIGHT)
 	for i in 3:
 		var x:=552+240*i
-		_pipe(Vector2(x-27,204),Vector2(x+5,204),ICE if _on_path(i,_fitted()) else EDGE)
+		_pipe(Vector2(x-24 if i else 512,204),Vector2(x,204),ICE if _on_path(i,_fitted()) else EDGE)
 		_tile(i,Rect2(Vector2(x,128),CARD))
 	_line(552,307,"AT RANK 3    /    CHOOSE ONE CAPSTONE",18,ICE,385)
 	_line(944,307,"SWAP BETWEEN THEM FOR FREE",17,BRASS,304,heavy,HORIZONTAL_ALIGNMENT_RIGHT)

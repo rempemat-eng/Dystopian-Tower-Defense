@@ -902,7 +902,7 @@ func lesson_tip()->String:
 			if game.phase=="build":
 				match game.wave:
 					3:return "Select a crew and press T to change its target."
-					4:return "Sell a crew to move your defence to a different pad."
+					4:return "Sell a crew to cover a different bend."
 	return ""
 
 # On a clear the dispatch cursor has already advanced to the next wave.

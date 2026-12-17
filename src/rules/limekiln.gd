@@ -41,7 +41,7 @@ func step(g):
 
 func tool_status(g)->String:
 	if g.restriction=="fixed":return "Fixed high"
-	return "%s  %.1f s"%["High → rail" if bench==0 else "Rail → high",ceilf(next_sweep*10.)/10.]
+	return "%s  %.1f s"%["High to rail" if bench==0 else "Rail to high",ceilf(next_sweep*10.)/10.]
 
 func build_reason(map, point: Vector2) -> String:
 	var fan: Dictionary = map.equipment.fan

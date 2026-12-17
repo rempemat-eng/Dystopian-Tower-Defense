@@ -870,7 +870,7 @@ func _make_enemy(unit: Dictionary,hp:int,grade:=0) -> Dictionary:
 		"id": _next_id, "hp": hp, "max_hp": hp, "segment": 0, "grade": grade, "distance": map.lengths(grade)[0],
 		"slow": 0.0, "drag": 1.0, "slows": {}, "marked": 0,
 		"burrowed": false, "age": 0.0, "exposed":0.0,
-		"jammed":false, "weave":0.0, "hook":-1, "hook_time":0.0, "tow":-1,
+		"jammed":false, "was_jammed":false, "weave":0.0, "hook":-1, "hook_time":0.0, "tow":-1,
 		"chute":0.0,"chute_used":false,"attempted":false, "armor":0, "warning":0.0, "rush":0.0, "rest":0.0,
 		"velocity":unit.speed,"delay":0.0,"pushing":false,"horn":0.0
 	}, true)

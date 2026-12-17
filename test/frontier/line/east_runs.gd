@@ -33,7 +33,7 @@ const LOCAL:={
 		[10,"repeater"],[10,0],[10,0],[8,"mortar"],[8,0],[8,0]],
 	"mill":[[2,"watch"],[3,"repeater"],[8,"repeater"],[2,1],[0,0],[2,1],[8,1],[0,0],
 		[1,"sorter"],[5,"sight"],[8,1],[3,0],[3,0],[5,0],[5,0],[7,"repeater"],[7,0],[7,0],
-		[4,"bell"],[4,1],[4,1],[1,1],[1,1]],
+		[4,"bell"],[4,1],[4,1],[1,1],[1,1],[6,"watch"]],
 	"dock":[[1,"scale"],[6,"repeater"],[0,0],[2,"capstan"],[1,0],[6,0],[0,0],[6,0],[1,0],
 		[3,"mortar"],[3,0],[3,0],[7,"sight"],[7,0],[7,0],[5,"repeater"],[5,0],[5,0],
 		[2,0],[2,0],[8,"sight"],[8,0],[8,0]],
@@ -109,7 +109,7 @@ func run(site:String,mode:int,plan:int,active:bool,replace_with:=""):
 		return
 	Duty.apply(g)
 	if "trained" in OS.get_cmdline_user_args():
-		if not preload("res://src/regional/line/trade.gd").apply(g,{"repeater":5}):
+		if not preload("res://src/regional/line/trade.gd").apply(g,{"repeater":4}):
 			invalid+=1
 			return
 	var canal:=Canal.new(1,active)

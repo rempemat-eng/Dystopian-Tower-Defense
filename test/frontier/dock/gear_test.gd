@@ -59,11 +59,40 @@ func lift_clearance(g,pier):
 		check(not pier.crib.visible,"Clear crib on sale")
 	else:check(false,"Quay plot accepts Stovepipe")
 
+func free_apron(pier):
+	var g:=Layout.make()
+	g.map.equipment.free_ground=true
+	g.map.equipment.erase("numbered")
+	g.scrap=1000
+	var fitted:=[]
+	for i in [2,9]:
+		var at:Vector2=Layout.PLOTS[i]+Vector2(.137,.161)
+		pier.preview_footing("mortar",at)
+		var delta:Vector3=pier.footing_offset("mortar",at)
+		var point:=Vector3(at.x,0.,at.y+delta.z)
+		check(pier.cribs.back().visible and pier.cribs.back().position==point,"Pit preview follows the free pointer")
+		check(g.build(at,"mortar"),"Install off the old mark")
+		pier.preview_footing("",at)
+		pier.sync_local(g,0.)
+		fitted.append(point)
+		for n in fitted.size():
+			check(pier.cribs[n].visible and pier.cribs[n].position==fitted[n],"Adjacent cribs stay aligned")
+	g.sell(g.towers.back().id)
+	pier.sync_local(g,0.)
+	check(pier.cribs[0].visible and not pier.cribs[1].visible,"Sale leaves only the remaining pit")
+	for n in 3:
+		var skid:Rect2=pier._skids[n][1]
+		check(pier._skids[n][0].visible,"Independent quay stock at rest")
+		pier._clear_stock([{"x":skid.get_center().x,"z":skid.get_center().y}])
+		check(not pier._skids[n][0].visible,"Moving stock vacates a new footing")
+		pier._clear_stock([])
+
 func examples():
 	var g:=Layout.make()
 	var pier:=Berth.new(g.map)
 	markings(g,pier)
 	lift_clearance(g,pier)
+	free_apron(pier)
 	pier.sync_local(g,0.)
 	check(pier.fuel.scale.y==1. and not pier.alarm.visible,"Ready fuel gauge")
 	check(is_equal_approx(pier.lift.position.y,F.RISE),"Upper deck")

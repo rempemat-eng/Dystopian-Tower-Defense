@@ -76,7 +76,7 @@ static func dray(b:B,body:Node3D,canvas:Color):
 	for z in [-.286,.286]:
 		b.pipe(Vector3(-.861,.834,z),Vector3(-.878,.568,z),.015,DULL,6)
 
-	# Draw the loose end over the cab if no porter logged the load.
+	# Keep the loose end over a hidden cab until the crew spot it.
 	# Leave the driver's slit open below the canvas brow.
 	var shroud:=B.new()
 	for side:float in [-1.,1.]:

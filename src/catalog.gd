@@ -365,7 +365,7 @@ func _basics():
 	var notes=[
 		["HOLD THE DIESEL DEPOT","Each raider takes diesel. Keep one drum to the end. Standpipe surges use diesel. Spells cost scrap."] if _reserve=="fuel" else ["HOLD THE WATER DEPOT","Raiders take water at the depot. Stop every convoy. Lose the last water and the pumps stop."],
 		["STAFF THE ROAD","Choose crews before departure. Build during a wave or take your time between convoys. Inspect a crew to pick its refit."],
-		["READ THE QUEUE","Brake lights mark a queue. After %d seconds lost, a hot engine resists further slows. Arrows point to threats off screen."%Game.DELAY_LIMIT],
+		["READ THE QUEUE","The strongest slow wins. After %d seconds lost, a hot engine resists slows. Arrows point to threats off screen."%Game.DELAY_LIMIT],
 		["SALVAGE","Light traffic raises wrecks to %d scrap. Click before a heavy or Picker arrives. Safe wrecks pay at wave clear."%Game.WRECK_CAP],
 		["KEEP A RECORD","Meet vehicles, place crews and fit each branch to record it here. Discoveries stay with the union across shifts."]]
 	if app.guide_origin in ["","pause"] and app.game.line_contract>=0:

@@ -206,6 +206,9 @@ class Director extends Node:
 		lens.goto(focus,ZOOM)
 		for i in 14:lens.advance(.15)
 		app.rigs.set_view(lens.zoom,lens.offset)
+		if not east:
+			app.navigation.refresh()
+			app.ground.queue_redraw()
 		app.rigs.render_target_update_mode=SubViewport.UPDATE_WHEN_VISIBLE
 
 	func begin()->bool:

@@ -52,7 +52,7 @@ func commission_cycle(_g):
 	lock=TRANSFER
 
 func tool_status(_g)->String:
-	return "%s → %s  %.1f s"%["Court" if open else "Returns","Returns" if open else "Court",ceilf(lock*10.)/10.]
+	return "Blinds   /   %s to %s   %.1f s"%["Court" if open else "Returns","Returns" if open else "Court",ceilf(lock*10.)/10.]
 
 func transfer()->bool:
 	if automatic or lock>0.:return false

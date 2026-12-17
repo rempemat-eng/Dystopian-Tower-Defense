@@ -15,15 +15,15 @@ const ROLES:={
 	"rack":"Strip plates in bursts.",
 	"watch":"Mark targets for other crews.",
 	"standpipe":"Push riders into traffic.",
-	"gang":"Cut carts off Chain tractors.",
-	"block":"Stop a Pinch cab from sprinting.",
-	"decant":"Drain a Skin cart early.",
-	"bell":"Call a stronger shot for a partner.",
-	"sorter":"Strip protective felt.",
-	"scale":"Open slings before landing.",
-	"capstan":"Pull floats off a Pontoon van.",
-	"condenser":"Cool nearby guns between shots.",
-	"grit":"Pull skis off Ice runners.","blade":"Cut plate at the verge.","nest":"Track separate light cabs."}
+	"gang":"Snag loads or cut carts loose.",
+	"block":"Brake cabs. Stop Pinch sprints.",
+	"decant":"Cut loads. Drain Skin carts.",
+	"bell":"Boost a hit, especially through felt.",
+	"sorter":"Strip felt or expose bare cabs.",
+	"scale":"Brake freight or open slings.",
+	"capstan":"Hold riders or pull down floats.",
+	"condenser":"Cool guns faster near steam.",
+	"grit":"Slow fast cabs or strip skis.","blade":"Cut plate at the verge.","nest":"Track separate light cabs."}
 var records:Book
 var index:=-1
 var order:=[]

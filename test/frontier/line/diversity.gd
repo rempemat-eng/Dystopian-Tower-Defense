@@ -64,7 +64,7 @@ static func west_plan(index:int,variant:String)->String:
 		return order
 	if variant=="a":
 		# Low pass also fires into the shoulder when there is no flight.
-		if index==1:return West.SOLD[1].replace("x5 u3","x5 v3")+" m4 u7 u7"
+		if index==1:return "s1 m1 j2 u2 u2 x5 v3 u3 v4 u4 m3 v5 u5 p11 u6 u6 m4 u7 u7"
 		return West.SOLD[index]+["",""," f4 u7 u7"," u6"][index]
 	if index==1:return "v1 j2 v2 u1 u2 r1 v3 u3 j3 u4 u4 r14 v5 u5 x5 u6 u6 r11 v7 u7 r9 v8 u8"
 	# Fit the return post for aircraft before the last flights arrive.

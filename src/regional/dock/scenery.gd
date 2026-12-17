@@ -321,26 +321,40 @@ func _lift(b:B):
 	drum=_piece(cog,"Brake",head+Y*.372)
 const OX=Color("753d31")
 
-# The raised deck can mask a survey preview at low tilt. The physical
-# rail keeps its depth. Plot identifiers belong to the viewport only.
-var rail_sites:={}
-# The ferry rail is above the repair apron. Set the removable pit back on
-# a short crib, keeping the surveyed footing and the old save coordinates.
+# The rail projects over the repair apron. Each pit on this bank gets
+# its own removable crib. Old plot coordinates remain valid, but the
+# preview and installed rig now follow any point on the same bank.
 const CRIB:=Vector3(0.,.68,-.235)
-var loading_foot:Vector2
 var crib:MeshInstance3D
-var preview_crib:=false
-var installed_crib:=false
+var cribs:Array[MeshInstance3D]=[]
+var preview_at:=Vector2.INF
+var installed_cribs:=0
 
 func footing_offset(job:String,at:Vector2)->Vector3:
-	return CRIB if job=="mortar" and at.is_equal_approx(loading_foot) else Vector3.ZERO
+	if job!="mortar" or at.x> -7.5 or at.y< -3. or at.y>0.:return Vector3.ZERO
+	# Pull the ring away from the rail without violating the setback
+	# from the other road behind it.
+	return Vector3(0.,CRIB.y,clampf(-2.28-at.y,CRIB.z,0.))
+
+func _set_crib(index:int,at:Vector2,delta:Vector3):
+	if cribs.size()<=index:
+		var part:=crib.duplicate() as MeshInstance3D
+		cribs.append(part)
+		add_child(part)
+	var part:=cribs[index]
+	part.position=Vector3(at.x,0.,at.y+delta.z)
+	part.show()
 
 func preview_footing(job:String,at:Vector2):
-	preview_crib=footing_offset(job,at)!=Vector3.ZERO
-	crib.visible=preview_crib or installed_crib
+	var delta:=footing_offset(job,at)
+	preview_at=at if delta!=Vector3.ZERO else Vector2.INF
+	var count:=installed_cribs
+	if preview_at.is_finite():
+		_set_crib(count,preview_at,delta)
+		count+=1
+	for i in range(count,cribs.size()):cribs[i].hide()
 
-func _repair_crib(at:Vector2):
-	loading_foot=at
+func _repair_crib():
 	var base:=B.new()
 	base.block(Y*.274,Vector3(1.894,.642,1.691),.197,Color("746c5e"))
 	base.block(Y*.599,Vector3(2.055,.157,1.746),.181,TIMBER)
@@ -356,17 +370,17 @@ func _repair_crib(at:Vector2):
 		var toe:=-X*(1.51-.212*i)+Y*h
 		base.block(toe-Y*h*.5,Vector3(.23,h+.044,.651),.022,CLAY)
 		base.beam(toe-Z*.337,toe+Z*.337,.229,.046,STEEL)
-	crib=_piece(base,"QuayCrib",Vector3(at.x,0.,at.y+CRIB.z))
+	crib=_piece(base,"QuayCrib",Vector3.ZERO)
+	cribs.append(crib)
 	crib.hide()
 
 
 func masks_site(foot:Vector2)->bool:
-	if not rail_sites.has(foot):return false
+	if foot.x> -1. or foot.y>0.:return false
 	var top:=Board.projected_foot(Vector3(foot.x,2.107,.812))
 	return foot.y+.89>=top.y
 
-func _working_lane(b:B,map):
-	for i in [1,2,3,9]:rail_sites[map.sites[i]]=true
+func _working_lane(b:B):
 	# The apron carries the workshop's overhang beyond the depot.
 	for j in 4:
 		var slab:=Vector3(24.46+1.125*j,.014,-6.199)
@@ -811,7 +825,6 @@ func _fittings(b:B,map):
 	b.fence(Vector3(10.931,0,-12.163),Vector3(27.652,0,-12.071),8)
 	b.park(Vector3(-18.947,-.018,-9.938),-.031,0,OX)
 	b.park(Vector3(21.366,-.018,5.63),-.38,1,TIDE)
-	b.park(Vector3(12.269,-.021,-9.621),.914,2,ZINC)
 
 func build_site(map):
 	rng.seed=121034
@@ -821,13 +834,13 @@ func build_site(map):
 	_lift(b)
 	_lighter(b)
 	_derrick(b)
-	_working_lane(b,map)
-	_repair_crib(map.sites[2])
+	_working_lane(b)
+	_repair_crib()
 	_receiving(b)
 	_fittings(b,map)
 	_apron(b)
 	_rescue(b)
-	_hose_stores(b)
+	_yard_stock(b,_hose_stores)
 	_yard_stock(b,preload("res://src/regional/workyards.gd").dock)
 	fixed_surface.add_child(b.finish("Pier"))
 	contact=Rigs._shadow_mesh()
@@ -920,16 +933,20 @@ func sync_local(g,time:float):
 	drum.rotation.x=g.rules.fraction*5.451
 	marks.front().visible=g.rules.held>0. or g.rules.queued or g.rules.latch>0.
 	for body in hardware.values():body.sighted=false
-	installed_crib=false
+	installed_cribs=0
 	for t in g.towers:
-		if footing_offset(t.type,Vector2(t.x,t.z))!=Vector3.ZERO:installed_crib=true
+		var foot:=Vector2(t.x,t.z)
+		var shift:=footing_offset(t.type,foot)
+		if shift!=Vector3.ZERO:
+			_set_crib(installed_cribs,foot,shift)
+			installed_cribs+=1
 		if t.type!="scale":continue
 		var key:="scale1" if t.level==1 else "scale%d%d"%[t.level,t.branch]
 		var rig:=_mount(-t.id,key)
 		rig.position=Vector3(t.x,.019,t.z)
 		rig.fire(t,tier)
 		preload("res://src/shift_hands.gd").attend(rig,t.type,t.level,t.branch,t,time)
-	crib.visible=preview_crib or installed_crib
+	preview_footing("mortar" if preview_at.is_finite() else "",preview_at)
 	for e in g.enemies:
 		if e.type not in ["sling","shop"]:continue
 		var rig:=_mount(e.id,e.type)
@@ -1013,10 +1030,15 @@ func _apron(b:B):
 			for step:Vector2 in track:row.append(step+Vector2(.146,.198)*s)
 			_FDWear.new(true).tracks(b,row,-.008,YARD,TIMBER,72+int(s*2))
 
-func _hose_stores(b:B):
+func _hose_stores(_fixed:B,store:Callable):
+	# The parked van and the two hose skids clear out like the other
+	# movable stock when a crew takes the apron.
+	var b:B=store.call()
+	b.park(Vector3(12.269,-.021,-9.621),.914,2,ZINC)
 	# Suction hose rack facing the maintenance lane. The central
 	# triangle between the road and depot stays clear for the crew.
 	for point:Vector3 in [Vector3(8.219,DRIVE,-3.948),Vector3(-.979,DRIVE,-8.984)]:
+		b=store.call()
 		for face:float in [-1.,1.]:
 			var stanchion:=point+X*face*.837
 			b.block(stanchion,Vector3(.353,.148,1.023),.022,YARD)

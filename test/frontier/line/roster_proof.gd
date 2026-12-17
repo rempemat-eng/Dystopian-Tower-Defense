@@ -94,7 +94,7 @@ class Print extends Node2D:
 		if not page:
 			line(1930,4276,1500,"IN THE FIELD",HEAD,46,ORANGE)
 			line(1930,4341,1500,"Spend scrap on one refit path during a shift. Each path ends in different hardware.",TEXT,31,TITLE)
-			line(1930,4395,1500,"Training carries over to either path. Switch training branches between shifts.",TEXT,31,TITLE)
+			line(1930,4395,1500,"Ranks stay with both refits. Swap capstones for free between shifts.",TEXT,31,TITLE)
 
 func _initialize():call_deferred("run")
 

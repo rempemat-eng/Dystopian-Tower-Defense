@@ -152,7 +152,7 @@ const RETURNS_CHALLENGE:={
 		["Cold fingers",1.56,1.09,4.51,"vbhb hsr bvhb nrbr vbrb rhbr"],
 		["Vans in tandem",1.95,1.06,4.41,"hvvb rnrb bhsv vsbb vhhr rvnb brr"],
 		["Blocked return",2.41,1.04,4.36,"vhbr hrvr bhnv rrsv rnbh hhsr rbvb"],
-		["On both banks",2.97,.98,4.28,"hsvb rnbv hrbr vhsn brrb hvoz rvnb"],
-		["No spare steam",3.64,.96,4.32,"vhhb nvrsb vhbb ozrv hhsr rvbs nrbr"],
-		["Frost line",4.09,.93,4.18,"hvvb hbrvb nvhb rvbv hssb hvbrr hrv"],
-		["Last defrost",5.61,.84,4.07,"vhhb hsvnb rBbr bnvrs hvhsb vrbb rrbb"]]}
+		["On both banks",3.48,.92,4.28,"hsvb rnbv hrbr vhsn brrb hvoz rvnb"],
+		["No spare steam",4.22,.91,4.32,"vhhb nvrsb vhbb ozrv hhsr rvbs nrbr"],
+		["Frost line",4.95,.85,4.18,"hvvb hbrvb nvhb rvbv hssb hvbrr hrv"],
+		["Last defrost",8.65,.71,3.98,"vhhb hsvnb rvonzBbr bnvrs hvhsb vrbb rrbb"]]}

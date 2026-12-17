@@ -648,7 +648,7 @@ func sync_local(g,time:float):
 				for key in ["Front","Rear"]:rig.get_node(key).rotation.z=e.distance*.97
 			"dray":
 				rig.get_node("Canvas").rotation.z=-.09 if g.rules.closed(e) else -.71
-				rig.get_node("Wrap").visible=e.get("wrapped",false)
+				rig.get_node("Wrap").visible=e.get("concealed",e.get("wrapped",false))
 	for key in fittings.keys():
 		if not fittings[key].get_meta("seen"):
 			fittings[key].queue_free()
