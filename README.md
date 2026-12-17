@@ -10,7 +10,7 @@ Each run samples 7.5 seconds of wave ten at Play on all eight stops, first on Lo
 
 **Show file** reveals `Dustline-benchmark-uncapped.txt` or `Dustline-benchmark.txt` in `~/Library/Application Support/Godot/app_userdata/Dustline/`. The tests leave campaign saves alone.
 
-[Campaign timings, stars and Victory](review/pass/1.6.0/) · [Mechanics for review](review/next/Mechanics.md) · [Spells and Auger in motion](review/pass/1.5.1/)
+[1.6.1 results and new recordings](review/pass/1.6.1/) · [Campaign timings, stars and Victory](review/pass/1.6.0/) · [Mechanics for review](review/next/Mechanics.md)
 
 [Earlier three-spell comparison](review/pass/1.5.0/Spells.mp4) · [1.5.0 balance and Auger comparison](review/pass/1.5.0/Difficulty.md) · [Map proposals](review/next/Maps.md)
 
@@ -60,6 +60,10 @@ Each stop sets the pace. Look for the five hardness bars by its name. Your depot
 See the [dispatch schedule](review/progression/) and [21-crew update](review/branch/). Gun nest unlocks at Limekiln Cut and Blade crew at Ropewalk. All regular orders are tested without training. The Regional Line saves results, lessons, discoveries, orders and training between shifts in `user://main-06.cfg`. **Retry from this wave** (Y while paused in a wave or after a loss) restores the moment before dispatch. Adjust the build before trying again. Leaving a regional shift or closing the app ends the attempt and discards that wave backup. The first visit imports completed classic and earlier survey stops by name. The original classic save stays available.
 
 **Classic diesel berth** unlocks after a water victory at Low Tide Works. Select the Works on the route and use the switch under its sign. Raiders take diesel there. Standpipe surges use diesel to pump seawater. The Spillway costs scrap. Your original water record, workshop and ending are safe. This return keeps its own best result. Older saves resume on water.
+
+### Deadwater challenge idea for Matt
+
+**Hand salvage** still asks you to collect 12 wrecks by hand. One alternative for review is **Two trades**. Keep the gate Ratchet and choose just one other crew type for all seven waves. Build as many posts of either type as you can afford, with refits and automatic salvage available as usual. Stovepipe covers the junction twice, while Tow hook can hold a heavy there for the Ratchets. The choice would come before the first convoy and shape the whole defence. This option is a proposal only.
 
 ## Standalone developer checks
 
