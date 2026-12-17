@@ -663,7 +663,15 @@ func _present(chairs:Array,rate:float,dt:float,now:float,fresh:bool,incoming:Vec
 		feeds[i].position.y=(.046 if revision<3 or not helper else -.029)*load
 		feeds[i].rotation.z=.195*load
 		tools[i].transform=Rank.mount(aim.y+.061*load,kick,absf(offset))
+		# A tucked weapon still belongs on the outside shoulder. Shift
+		# weight at the waist and incline the jacket to keep the stock
+		# off the arm. Then re-solve the elbows without moving either boot.
+		var lean:=maxf(0.,Rank.SHOULDER.z-absf(offset))
+		people[i].coat.position.z=-.59*lean
 		people[i].pose(kick,load,sin(now*3.+i))
+		if lean>.0:
+			people[i].coat.rotation.x-=3.85*lean
+			people[i].reach(kick,load)
 
 
 # A short-handed gallery can keep the exposed side free and fire from
