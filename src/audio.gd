@@ -1136,7 +1136,7 @@ func _report(cue:String):
 	var state := _rng.state
 	match cue:
 		"repeater":
-			_knock(.049, 329, .082, .174)
+			_knock(.049, 329, .026, .174)
 			_plate(.107, 1884, .086, .119)
 		"nest":
 			# Stop the light receiver ringing well before the next gun.
@@ -1166,7 +1166,7 @@ func _work_sound(cue: String) -> void:
 		"watch":
 			# Lens shutter closes. The carbon arc spits before it seats.
 			_air(.026, 6200, .095, .177)
-			_plate(.117, 1319, .081, .134)
+			_plate(.096, 1319, .081, .134)
 		"rack":
 			# Two bottles chatter against the guide as the rack rocks.
 			_tone(.043, 1732, 1707, .17, .106)
