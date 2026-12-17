@@ -242,8 +242,15 @@ class Reel extends "res://test/ultra/film.gd".Director:
 					problem="Receipt differs on W%d"%(k+1)
 					return false
 			driver.prepare(game,not east)
-			if east:app.gross=app.earned()
-			if not game.start_wave():return false
+			# Launch through the same dispatcher as a player. In particular
+			# the eastern lobby picks up the first crew before the order buys
+			# it, and the launch command puts down its placement overlay.
+			if east:
+				app.key(KEY_SPACE)
+				if app.chosen or app.selected!=-1:
+					problem="Placement cursor survived launch"
+					return false
+			else:app.action("launch")
 			tick=0
 		if game.phase!="wave":return false
 		if tick%6==0:
@@ -312,7 +319,7 @@ class Reel extends "res://test/ultra/film.gd".Director:
 			await tree.process_frame
 			frames+=1
 		if close and hits<1:return fail("No release on camera")
-		proof.releases=hits
+		if close:proof.releases=hits
 		proof.ticks=now-first
 		proof.frames=frames
 		proof.fps=fps
