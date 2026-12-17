@@ -20,7 +20,8 @@ static func issue(site:String,style:="good"):
 	var g=stop.make(1)
 	if not g or g.map.id!=site:return null
 	var plan:=order(g,style)
-	var kit:=["repeater"]
+	var opening:String=starter(site,style)
+	var kit:=[opening]
 	for step in plan:
 		if step[1] is String and step[1] not in kit:kit.append(step[1])
 	for crew in orders.ROSTER+KIT:
@@ -37,6 +38,16 @@ static func issue(site:String,style:="good"):
 		push_error("Invalid six-crew loadout for %s %s %s"%[site,style,kit])
 		return null
 	g.line_contract=0
+	# Every detail has the same purchasing power. Commission the starter
+	# in the original footprint, charging the difference before wave one.
+	if opening!="repeater":
+		var balance:int=g.scrap+g.tower_spec("repeater").cost-g.tower_spec(opening).cost
+		g.towers.clear()
+		g.sightings.erase("t:repeater")
+		if balance<0 or not g.legal_site(g.map.start_site,opening):return null
+		g.scrap=balance
+		g._next_tower=1
+		g._place(g.map.start_site,opening)
 	g.issue_field_tiers()
 	g.sweep=false
 	g.spell_count=3
@@ -51,6 +62,10 @@ static func issue(site:String,style:="good"):
 	g.map.waves=g.waves
 	if g.rules.has_method("commission_cycle"):g.rules.commission_cycle(g)
 	return g
+
+static func starter(site:String,style:String)->String:
+	var book:Dictionary=_file(site,"orders").get_script_constant_map()
+	return book.get("OPENERS",{}).get(style,"repeater")
 
 static func order(g,style:String)->Array:
 	var data:Dictionary=_file(g.map.id,"orders").get_script_constant_map()

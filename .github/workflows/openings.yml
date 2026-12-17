@@ -1,0 +1,60 @@
+name: Survey opening crews
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  evaluate:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[openings]')
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        site: [siphon,draw,registry,ferry]
+        shard: [0,1,2,3]
+    runs-on: ubuntu-latest
+    steps:
+    - name: Import the exact game and fonts
+      run: |
+        git init -q
+        git sparse-checkout init --cone
+        git sparse-checkout set src art test tools
+        git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+        git fetch --filter=blob:none --quiet --no-tags --depth 1 origin "$GITHUB_SHA"
+        git checkout --quiet --detach FETCH_HEAD
+        zip=Godot_v4.7.2-stable_linux.x86_64.zip
+        curl -fsSL --retry 3 -o "$zip" "https://github.com/godotengine/godot/releases/download/4.7.2-stable/$zip"
+        echo "cadd3204e728a35d3f13adb7fd0d7902636b79f6b95c40c265eb73b6c35329e4  $zip" | sha256sum -c
+        unzip -q "$zip"
+        mv "${zip%.zip}" godot
+        cp -R test/season/grey/* src/regional/
+        git apply --unidiff-zero test/season/siege.diff
+        ./godot --headless --import > import.log
+
+
+    - name: Compare the actual costs and outcomes of alternative kits
+      env:
+        SITE: ${{ matrix.site }}
+        SHARD: ${{ matrix.shard }}
+      run: |
+        set -eu
+        total=$(python3 test/season/explore.py "$SITE")
+        seq "$SHARD" 4 "$((total-1))" | xargs -n1 -P3 bash -c '
+          timeout 240 ./godot --headless -s test/season/runs.gd -- "$SITE" "p$1" 1 > "p$1.log" 2>&1
+          if grep -q "^SUM" "p$1.log"; then
+            grep "^SUM" "p$1.log"
+          else
+            grep -E "FLAG|ERROR" "p$1.log" | head -3
+          fi
+        ' _
+        python3 - <<'REPORT'
+        import pathlib
+        for f in sorted(pathlib.Path('.').glob('p*.log')):
+            lines=f.read_text().splitlines()
+            result=next((s for s in lines if s.startswith('SUM ')),None)
+            if result:print('::notice::'+result)
+            elif 'commission' not in ''.join(lines):
+                raise SystemExit(f'{f} failed '+''.join(lines[-5:])[:180])
+        REPORT

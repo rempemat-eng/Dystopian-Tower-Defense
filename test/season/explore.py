@@ -1,0 +1,48 @@
+"""Create candidate orders in a disposable field project. Print the winning receipts only."""
+from pathlib import Path
+import re, json, sys
+
+# Substitute the actual gun and its supply cost. Each run still uses a fresh
+# six-slot kit, the same 70-scrap opening allowance and the normal buyer.
+def read(path):
+    return {k:json.loads(v) for k,v in re.findall(r'const (\w+):=(\[.*?\])(?=\nconst|\s*$)',path.read_text(),re.S)}
+
+def candidates(site,source):
+    seen=set()
+    issued=["repeater","nest","flak","mortar"]
+    if site=="ferry": issued=["repeater","nest","ferry_hand","flak"]
+    swap=["nest","flak","rack","watch","mortar","winch","pitch","decant"]
+    if site=="ferry":swap=["nest","ferry_hand","rack","watch","flak","winch","mortar","capstan"]
+    for base in ("GOOD","A","B"):
+        for index,job in enumerate(swap):
+            # One opening with normal guns, another without either gun.
+            for start in ["repeater",issued[1+index%3]]:
+                plan=[]
+                for slot,job_or_branch in source[base]:
+                    value=job_or_branch
+                    if value=="sight":value=job
+                    if start!="repeater" and value=="repeater":value=start
+                    plan.append([slot,value])
+                key=str((start,plan))
+                if key not in seen:
+                    seen.add(key)
+                    yield {"base":base,"opening":start,"replace":job,"order":plan}
+    for start in issued[1:]:
+        for base in ("B","A","GOOD"):
+            yield {"base":base,"opening":start,"replace":"sight","order":[[slot,start if v=="repeater" else v] for slot,v in source[base]]}
+
+def mount(site):
+    dest=Path("src/regional")/site/"orders.gd"
+    source=read(dest)
+    plans=list(candidates(site,source))
+    with dest.open("a") as f:
+        print('',file=f)
+        print('const OPENERS:='+json.dumps({f'p{i}':r['opening'] for i,r in enumerate(plans)}),file=f)
+        for i,r in enumerate(plans):print(f"const P{i}:="+json.dumps(r["order"]),file=f)
+    gate=Path("test/season/gate.gd")
+    gate.write_text(gate.read_text().replace("style not in STYLES","style not in STYLES and not style.begins_with('p')"))
+    p=Path("test/season/runs.gd")
+    s=p.read_text().replace("style not in Gate.STYLES","(style not in Gate.STYLES and not style.begins_with('p'))")
+    p.write_text(s)
+    print(len(plans))
+if __name__=="__main__":mount(sys.argv[1])
