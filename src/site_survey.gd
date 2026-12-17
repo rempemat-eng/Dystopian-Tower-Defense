@@ -29,7 +29,7 @@ func prepare(g,key:String):
 		if not g.map.equipment.has("piled"):
 			# Survey from the lane outwards. Include the lower grade,
 			# stopping at its real merge rather than marking the road twice.
-			for grade in (1 if g.map.merge<0. else 2):
+			for grade in g.map.grade_count():
 				var points:Array=g.map.route(grade)
 				var chain:Array=g.map.lengths(grade)
 				var next:=1.4

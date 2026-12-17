@@ -5,6 +5,7 @@ signal closed
 const Book=preload("res://src/regional/line/book.gd")
 const Trade=preload("res://src/regional/line/trade.gd")
 const ROLES:={
+	"bore":"Pierce a straight queue.",
 	"ball":"Swing a queue back.",
 	"ferry_hand":"Move one gun between roads.",
 	"repeater":"Cut down riders and aircraft.",

@@ -164,6 +164,13 @@ class Walk extends Node:
 			g.challenge=false
 			if link.district:
 				tree.line_result.call(g)
+				if Book.IDS[i]=="taps":
+					expect(link.ending!=null and not tree.live,"The first Tap street clear opens the line film")
+					if link.ending:
+						link.ending.show_credits()
+						link.ending.advance()
+						for j in 2:await tree.process_frame
+					expect(link.ending==null and tree.live,"A single exit returns to the winning receipt")
 				expect(tree.contracts_open,"A held road opens replay contracts")
 				tree.key(KEY_B)
 				expect(not link.starting,"B is inactive on district results")
@@ -190,7 +197,7 @@ class Walk extends Node:
 		key(desk,KEY_P)
 		expect(desk.contract()==0,"P returns to Campaign")
 		# A pause return is permitted on each controller in every contract.
-		for sample in [[0,0],[2,1],[3,2],[6,1],[7,2],[8,1],[9,2],[10,1],[11,2]]:
+		for sample in [[0,0],[2,1],[3,2],[6,1],[7,2],[8,1],[9,2],[10,1],[11,2],[12,1],[13,2],[14,1],[15,2]]:
 			var i:int=sample[0]
 			var contract:int=sample[1]
 			if not desk.controls.has("stop"+str(i)):
@@ -220,7 +227,7 @@ class Walk extends Node:
 			expect(desk.visible and desk.stop==i and link.current==-1,"Pause returns to its own stop")
 		# Resume the actual defence on both controller types. Save on wave
 		# five, then lose the sixth before returning to the regional record.
-		for i in [1,6,9,11]:
+		for i in [1,6,9,11,12,13,14,15]:
 			desk.selected_stop(i)
 			desk.issue()
 			for j in 4:await tree.process_frame
@@ -234,6 +241,7 @@ class Walk extends Node:
 			else:link.active._close_shift()
 			live.queue_redraw()
 			for j in 3:await tree.process_frame
+			expect(not link.ending,"A replay skips the first-clear film")
 			expect(live.controls.has("keep_going"),"Victory button is visible")
 			var kept=records.total()
 			var baseline=records.earned()

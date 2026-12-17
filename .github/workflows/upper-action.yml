@@ -1,0 +1,87 @@
+name: Return action proofs
+on:
+  push:
+    branches: [m4-survey]
+permissions:
+  contents: read
+jobs:
+  record:
+    if: github.ref == 'refs/heads/m4-survey' && (contains(github.event.head_commit.message, '[gallery-action]') || contains(github.event.head_commit.message, '[gallery-probe]') || (contains(github.event.head_commit.message, '[taps-action]') || contains(github.event.head_commit.message, '[mainhead-action]')) || contains(github.event.head_commit.message, '[taps-probe]'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        key: ${{ fromJSON((contains(github.event.head_commit.message, '[gallery-action]') || contains(github.event.head_commit.message, '[gallery-probe]')) && '["bore","clearing","cornice"]' || contains(github.event.head_commit.message, '[mainhead-action]') && '["mainhead"]' || '["manifold","mainhead"]') }}
+    env:
+      SUBJECT: ${{ matrix.key }}
+      PROBE: ${{ contains(github.event.head_commit.message, '[gallery-probe]') || contains(github.event.head_commit.message, '[taps-probe]') }}
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        sparse-checkout: |
+          src
+          art
+          test
+          tools
+    - name: Import campaign assets with the release engine
+      run: |
+        set -euo pipefail
+        zip=Godot_v4.7.2-stable_linux.x86_64.zip
+        curl -fsSL --retry 3 -o "$zip" "https://github.com/godotengine/godot/releases/download/4.7.2-stable/$zip"
+        echo "cadd3204e728a35d3f13adb7fd0d7902636b79f6b95c40c265eb73b6c35329e4  $zip" | sha256sum -c
+        unzip -q "$zip"
+        mv "${zip%.zip}" godot
+        if [[ "$PROBE" != true ]]; then
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg xvfb xauth libgl1-mesa-dri > /dev/null
+        fi
+        ./godot --headless --import > import.log 2>&1
+    - name: Select and replay a real six-second action at 1x
+      run: |
+        set -euo pipefail
+        export GODOT=./godot LP_NUM_THREADS=4 LIBGL_ALWAYS_SOFTWARE=1
+        bash test/season/upper_action.sh "$SUBJECT" "$RUNNER_TEMP" "$PROBE"
+    - uses: actions/upload-artifact@v4
+      if: env.PROBE == 'false'
+      with:
+        name: M4-action-${{ matrix.key }}
+        path: ${{ runner.temp }}/M4-${{ matrix.key }}.mp4
+        compression-level: 0
+        retention-days: 2
+        if-no-files-found: error
+  attach:
+    needs: record
+    if: github.ref == 'refs/heads/m4-survey' && !cancelled() && (contains(github.event.head_commit.message, '[gallery-action]') || (contains(github.event.head_commit.message, '[taps-action]') || contains(github.event.head_commit.message, '[mainhead-action]'))) && !contains(github.event.head_commit.message, '[gallery-probe]') && !contains(github.event.head_commit.message, '[taps-probe]')
+    permissions:
+      contents: write
+    timeout-minutes: 4
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/download-artifact@v4
+      with:
+        pattern: M4-action-*
+        path: shots
+        merge-multiple: true
+    - name: Attach only the requested films to the existing private draft
+      env:
+        GH_TOKEN: ${{ github.token }}
+        HEAD_ONLY: ${{ contains(github.event.head_commit.message, '[mainhead-action]') }}
+        GALLERY: ${{ contains(github.event.head_commit.message, '[gallery-action]') }}
+      run: |
+        set -euo pipefail
+        check_draft(){
+          test "$(gh api "repos/$GITHUB_REPOSITORY/releases/486959186" --jq '[.tag_name,.draft] | @tsv')" = $'v1.10.0\ttrue'
+        }
+        subjects=(manifold mainhead)
+        if [[ "$GALLERY" == true ]]; then subjects=(bore clearing cornice); fi
+        if [[ "$HEAD_ONLY" == true ]]; then subjects=(mainhead); fi
+        for key in "${subjects[@]}"; do
+          file="shots/M4-$key.mp4"
+          [[ -s "$file" && ! -L "$file" ]] || continue
+          [[ $(stat -c%s "$file") -lt 8000000 ]]
+          check_draft
+          gh release upload v1.10.0 "$file" -R "$GITHUB_REPOSITORY" --clobber
+          check_draft
+        done

@@ -3,6 +3,9 @@ extends SceneTree
 ## No progression, training, spells, purchases of reserve, retries or cheats.
 const Gate=preload("res://test/season/gate.gd")
 const Pressure=preload("res://test/frontier/line/pressure.gd")
+# Optional final-wave evidence. The speed field is the commanded value.
+# Use successive road distances to measure actual movement in a queue.
+var census:=false
 var strict:=false
 var errors:=0
 var runs:=0
@@ -24,6 +27,8 @@ func shift(site:String,style:String,speed:int):
 	pilot.plan=Gate.order(g,style)
 	check(not pilot.plan.is_empty(),"empty plan")
 	var starter_paid:int=g.ledger.spent
+	var opening_price:int=g.tower_spec(Gate.starter(site,style)).cost
+	check(opening_price==starter_paid,"actual opening cost")
 	var opening:int=g.scrap+starter_paid
 	var initial:int=g.water
 	var weak:=style=="weak"
@@ -56,7 +61,7 @@ func shift(site:String,style:String,speed:int):
 		while g.phase=="wave" and ticks<2400:
 			if g.wave==g.waves.size() and not hull:
 				for e in g.enemies:
-					if e.type=="boss":
+					if Gate.closing(site,e):
 						hull=e
 						break
 			if not weak:pilot.act(g,ticks)
@@ -64,13 +69,18 @@ func shift(site:String,style:String,speed:int):
 				check(false,pilot.failure)
 				return
 			meter.sample(g)
+			if census and g.wave==g.waves.size():
+				var actors:=[]
+				for e in g.enemies:
+					actors.append([e.id,e.type,snappedf(e.distance,.01),e.jammed,snappedf(e.velocity,.01),snappedf(e.x,.01),snappedf(e.z,.01)])
+				print("TRAFFIC ",JSON.stringify([ticks,actors]))
 			for tick in range(0,6,speed):
 				g.step(speed/60.)
 				frames+=1
 				if g.phase!="wave":break
 			for ev in g.events:
 				if ev.kind in ["leak","cutoff"]:meter.gate(ev)
-				if ev.kind in ["leak","cutoff"] and ev.type=="boss" and hull:
+				if ev.kind in ["leak","cutoff"] and ev.type==Gate.finale(site) and hull:
 					gate_hp="%d/%d"%[hull.hp,hull.max_hp]
 					meter.current.boss_hp=hull.hp
 					meter.current.boss_full=hull.max_hp
@@ -109,7 +119,7 @@ func shift(site:String,style:String,speed:int):
 	for i in 3:thirds[i]=snappedf(thirds[i]/maxi(1,sizes[i]),.1)
 	print("SUM %s %s W%d %d reserve %d scrap %dm%02ds in-band %d/%d quiet %.1f%% easy %d reach %s foreman %s boss through %s"%[tag,g.phase,rows.size(),g.water,g.scrap,int(seconds/60.),int(seconds)%60,band,rows.size(),quiet,streak,thirds,foremen,gate_hp])
 	print("REF ",JSON.stringify({"opener":Gate.starter(site,style),"work":meter.meta(),"pressure":meter.rows,"spells":g.spell_casts,"speed":speed,"frames":frames,"play_seconds":frames/60.,"site":site,"mode":g.mode,"contract":0,"player":style,"rows":rows,"phase":g.phase,
-		"salvage":l.salvage,"spent":l.spent,"starter_paid":starter_paid,"stock":initial,"saved":g.pickups.saved,"stars":stars,"seconds":seconds,"band":band,"quiet":quiet,"easy":streak,"thirds":thirds}))
+		"salvage":l.salvage,"spent":l.spent,"starter_paid":starter_paid,"opening_price":opening_price,"stock":initial,"saved":g.pickups.saved,"stars":stars,"seconds":seconds,"band":band,"quiet":quiet,"easy":streak,"thirds":thirds}))
 	if last_wave>0:return
 	check(g.phase in ["won","lost"],"unfinished")
 	if style in ["good","a","b"]:check(g.phase=="won","lost",true)
@@ -122,6 +132,7 @@ func shift(site:String,style:String,speed:int):
 	if style in ["a","b"]:
 		check(band*2>=g.waves.size(),"alternative pressure under half the route",true)
 	if style=="good":
+		check(g.water>=12 and g.water<=17,"GOOD reserve outside 12–17",true)
 		check(seconds>=1560. and seconds<=1800.,"duration",true)
 		check(band>=ceil(g.waves.size()*.60),"pressure",true)
 		check(quiet<30.,"idle",true)
@@ -133,6 +144,7 @@ func shift(site:String,style:String,speed:int):
 func _initialize():
 	var args:=OS.get_cmdline_user_args()
 	strict="strict" in args
+	census="census" in args
 	if args.size()>3 and args[3].is_valid_int():last_wave=int(args[3])
 	if args.size()==0 or (strict and last_wave>0):
 		print("Use -- siphon good,a,b,weak,spam,mortar 1,2 [strict | stop_after_wave]")

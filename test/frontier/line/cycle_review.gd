@@ -161,7 +161,7 @@ class Stand extends R.Plate:
 			for node in body.find_children("*","MeshInstance3D",true,false):
 				if node.name in ["Contact","Shadow","Underside"]:node.hide()
 			body.rotation.y=Stock.Stock.SETTING
-		if key in ["nest","blade"]:body.rotation.y=0.
+		if key in ["nest","blade","bore"]:body.rotation.y=0.
 		if key=="nest":square=Vector2(.0,2.269)
 		elif key=="sight":square=Vector2(1.491,1.873)
 		elif key=="blade":square=Vector2(1.646,2.237)
@@ -201,6 +201,10 @@ class Stand extends R.Plate:
 				t.wind=-age if age<0. and age>=game.Siege.SWING*-1. else 0.
 				t.hit=active
 				t.cooldown=maxf(0.,period-game.Siege.SWING-age) if active else 0.
+			if key=="bore":
+				t.since_shot=age if active else 10.
+				t.elevation=atan2(.53-body.BASE.y,square.length())
+				t.shafts=[[square.length()/cos(t.elevation)],[]]
 			if key=="ferry_hand":
 				t.yaw=0.
 				t.side=1 if square.y>=0. else -1

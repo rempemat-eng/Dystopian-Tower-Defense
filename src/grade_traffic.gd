@@ -1,6 +1,6 @@
 extends RefCounted
 const Flight=preload("res://src/flight.gd")
-## Movement at a two-grade junction. Both roads reach the merge at the
+## Movement at a shared junction. All approaches reach the merge at the
 ## same distance. The caller supplies vehicles sorted front to back.
 
 # On the acute spur, 3.9 m upstream is the first safe stop line. The
@@ -10,7 +10,7 @@ const SCALE_ENTRY := 1.68
 const SCALE_LENGTH := 2.05
 const SCALE_EXIT := SCALE_ENTRY + SCALE_LENGTH + .65
 const TRAILER := 1.72
-const SHARED := 2
+const SHARED := 3 # Independent lanes 0..2, then the merge.
 
 
 static func outside(e:Dictionary)->bool:
@@ -77,7 +77,7 @@ static func advance(g, weigh := false) -> void:
 
 	# Only the grade with the right of way transmits pressure into the
 	# common lane. Neither queue can push the other across open air.
-	var lanes := [[], [], []]
+	var lanes := [[], [], [], []]
 	for e in g.enemies:
 		e.was_jammed = e.jammed
 		e.jammed = false
@@ -98,7 +98,7 @@ static func advance(g, weigh := false) -> void:
 
 	# One lane and one independent passing shoulder per approach. Both
 	# shoulder queues feed the same shoulder on the far side of the line.
-	var fronts := [{}, {}, {}, {}, {}, {}]
+	var fronts := [{}, {}, {}, {}, {}, {}, {}, {}]
 	# A narrow deck takes riders in line. The rider still uses the shoulder
 	# up to the gate, then eases in during the approach to the deck. Track
 	# the last chassis of either kind past the line until its trailer clears.
@@ -123,7 +123,7 @@ static func advance(g, weigh := false) -> void:
 				_weave(g, e, merge)
 			if e.distance<e.get("lane_lock",-INF) and e.delay<g.DELAY_LIMIT:
 				next=queue_rider(g,e,next,fronts[i])
-			i += 3
+			i += SHARED + 1
 		var lead: Dictionary = fronts[i]
 		var limit: float = lead.distance - gap(g, e, lead) if lead else INF
 		if weigh and e.distance <= merge + SCALE_EXIT and deck_lead and (e.distance > line or (holder and e.id == holder.id)):

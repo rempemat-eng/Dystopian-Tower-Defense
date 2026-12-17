@@ -54,7 +54,7 @@ func _eligible(t:Dictionary,code:String)->bool:
 		"flak":return false
 		"comb":return code not in ["t","c"] and not (t.stage==6 and t.branch==1 and code not in ["c","h"])
 		"blade":return code!="t"
-		"ball":return code not in ["t","c"]
+		"ball","bore":return code not in ["t","c"]
 		"ferry_hand":return code!="c"
 		"grit":return code=="b"
 		"capstan":return code in ["t","b"]

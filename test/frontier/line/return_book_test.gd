@@ -101,6 +101,44 @@ func roundtrip():
 	expect(FileAccess.get_sha256(source)==prior,"Old client keeps its untouched save")
 	clean()
 
+func ferry_save():
+	# A real edition-seven seal at the previous endpoint. Restoring a
+	# replay and matching its result cannot fund progress or start the film.
+	var old:=original()
+	for i in range(8,12):
+		old.results[Book.IDS[i]]={Book.CAMPAIGN:Vector2i(2,14)}
+	old.challenges["draw"]=true
+	old.infinite["ferry"]=11
+	old.ranks["ferry_hand"]=[0,1,2,4]
+	old.active["ferry_hand"]=4
+	old.met["t:ferry_hand"]=true
+	old.rosters["ferry"]=Book.DEFAULTS[11].duplicate()
+	expect(old._valid(),"The source fixture is a legal signed twelve-stop ledger")
+	seal(source,old,7)
+	var hash_before:=FileAccess.get_sha256(source)
+	var book:=Ledger.new()
+	expect(book.first_open()==12 and book.available(12) and not book.available(13),"Ferry opens Filter beds only")
+	expect(book._snapshot()==old._snapshot() and book.balance()==old.balance(),"Edition seven carries the exact budget and paid crew")
+	expect(not book.unlocked("bore"),"No free gallery gun")
+	var prior:=book.earned()
+	expect(not book.stamp(11,Tickets.ticket(11,0,14)) and not book.bank_infinite(11,10),"No duplicate stars or milestones")
+	expect(book.earned()==prior,"Replays cannot mint stamps")
+	expect(book.stamp(12,Tickets.ticket(12,0,14)) and book.unlocked("bore"),"Gallery issues the new gun")
+	expect(book.buy("bore",0),"Bore gun accepts stamps")
+	for i in range(13,16):
+		var before:=book.earned()
+		expect(book.stamp(i,Tickets.ticket(i,0,14)),Book.NAMES[i]+" opens in sequence")
+		var held:=book.earned()
+		expect(held>before and not book.stamp(i,Tickets.ticket(i,0,14)) and book.earned()==held,"No duplicate campaign payout")
+		book=Ledger.new()
+		expect(not book.warning and book.earned()==held and book.ranks.bore==[0],"Durable campaign receipt")
+	expect(book.first_open()==15 and not book.available(16) and book.total()>0,"The route ends at Tap street")
+	expect(book.stamp(15,Tickets.ticket(15,1,15)) and not book.stamp(15,Tickets.ticket(15,1,15)),"Final challenge pays once")
+	for held in [5,10,15,20]:expect(book.bank_infinite(15,held),"Final Infinite record")
+	expect(Ledger.new().infinite_points(15)==3 and Ledger.new().cleared(15),"Infinite capped independently of the finale")
+	expect(FileAccess.get_sha256(source)==hash_before,"The twelve-stop book is intact")
+	clean()
+
 func guard():
 	var old:=original()
 	seal(source,old,6)
@@ -142,6 +180,7 @@ func _initialize():
 		for suffix in ["",".old",".new",".pending",".tmp"]:
 			if FileAccess.file_exists(path+suffix) or DirAccess.dir_exists_absolute(path+suffix):return
 	roundtrip()
+	ferry_save()
 	guard()
 	resume()
 	print("Return ledger | %d checks | %d failed"%[checks,failed])

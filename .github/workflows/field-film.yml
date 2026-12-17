@@ -5,14 +5,14 @@ on:
       stop:
         description: Record one return stop or all four
         type: choice
-        options: [all, siphon, draw, registry, ferry]
-        default: siphon
+        options: [all, beds, gallery, zero, taps]
+        default: beds
       probe:
         type: boolean
         description: Validate four seconds and stills without retaining media
         default: true
       draft_tag:
-        description: Optional, enter v1.9.0 only to attach to that existing private draft from main
+        description: Optional, enter v1.10.0 only to attach to that existing private draft from main
         type: string
         required: false
         default: ''
@@ -25,17 +25,17 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        site: ${{ fromJSON(inputs.stop == 'all' && '["siphon","draw","registry","ferry"]' || format('["{0}"]', inputs.stop)) }}
+        site: ${{ fromJSON(inputs.stop == 'all' && '["beds","gallery","zero","taps"]' || format('["{0}"]', inputs.stop)) }}
     env:
       STOP: ${{ matrix.site }}
       PROBE: ${{ inputs.probe }}
-      VERSION: 1.9.0
+      VERSION: 1.10.0
     steps:
     - name: Reject any other destination before capture
       env:
         REQUESTED_TAG: ${{ inputs.draft_tag }}
       run: |
-        [[ -z "$REQUESTED_TAG" || ( "$REQUESTED_TAG" == "v1.9.0" && "$GITHUB_REF" == refs/heads/main ) ]]
+        [[ -z "$REQUESTED_TAG" || ( "$REQUESTED_TAG" == "v1.10.0" && "$GITHUB_REF" == refs/heads/main ) ]]
     - uses: actions/checkout@v4
       with:
         persist-credentials: false
@@ -76,13 +76,13 @@ jobs:
       uses: actions/upload-artifact@v4
       with:
         path: ${{ runner.temp }}/preview/
-        name: M3-${{ matrix.site }}-preview
+        name: M4-${{ matrix.site }}-preview
         compression-level: 0
         retention-days: 5
         if-no-files-found: error
   private-draft:
     needs: film
-    if: github.ref == 'refs/heads/main' && inputs.probe == false && inputs.draft_tag == 'v1.9.0'
+    if: github.ref == 'refs/heads/main' && inputs.probe == false && inputs.draft_tag == 'v1.10.0'
     permissions:
       contents: write
     runs-on: ubuntu-latest
@@ -94,7 +94,7 @@ jobs:
         sparse-checkout: tools/film
     - uses: actions/download-artifact@v4
       with:
-        pattern: M3-*-preview
+        pattern: M4-*-preview
         path: ${{ runner.temp }}/previews
     - name: Recheck the existing draft before attaching verified previews
       env:

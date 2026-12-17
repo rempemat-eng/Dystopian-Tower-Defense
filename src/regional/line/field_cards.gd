@@ -8,6 +8,11 @@ signal closed
 const Aid=preload("res://src/spell_notes.gd")
 const SPELLS=Aid.CARDS
 const FIRST:={
+	"t:bore":"Aim down a straight road to hit several trucks with one shot.",
+	"v:clearing":"Strip its two plough plates before the chute blocks the outside shoulder.",
+	"v:cornice":"Use direct fire while the snow fences catch shells.",
+	"v:manifold":"Use Tow hook to break the hose link before the next leak costs extra water.",
+	"v:mainhead":"Break the tank loose, then the pump, then stop the intake.",
 	"t:ball":"Swing the ball into a slow queue to push several cabs back.",
 	"t:ferry_hand":"Set the gun between roads so it can cross to a busy landing.",
 	"v:shutter":"Use Stovepipe to fire over the parked lorry’s screen.",
@@ -68,6 +73,11 @@ const FIRST:={
 	"t:nest":"Cover a group of light vehicles with several gunners."
 }
 const CARDS:={
+	"t:bore":["Bore gun","A patrol crew fires a steel shaft through a line of ground vehicles.","Tight queues on long straights.","Aim along a turnout. The shaft stops at a wall or a change of grade. It cannot hit aircraft."],
+	"v:clearing":["Clearing train","Two plough plates guard the cab as the chute throws snow onto the shoulder.","Strip the plates or aim a Bore gun along the queue.","Watch the far exit. Riders already on the shoulder can finish their pass."],
+	"v:cornice":["Cornice","Each avalanche fence catches one mortar shell and falls flat over the oil tank.","Direct fire reaches the cab while the fences are up.","Switch to shells when the last panel drops."],
+	"v:manifold":["Manifold truck","Once both hoses latch, the next leak costs one extra water. Then the link opens.","Hold the truck with Tow hook to break the connection.","Defend both avenues. A leak on either side can drain the shared tank."],
+	"v:mainhead":["Head of line","A travelling pump station draws from the main. Only the exposed joint takes damage.","Shoot away the tank, then the pump. The intake comes last.","Keep guns within reach of the next joint when a section breaks free."],
 	"t:ball":["Wrecking ball","A demolition crew swings a steel weight across the road to push a queue back.","Bunched trucks or a Shutter lorry screening the clinic.","Build close to a slow turn. Fast riders can escape the swing. Aircraft fly clear."],
 	"t:ferry_hand":["Quay runner","A gunner rides a ferry cable between two firing positions.","Traffic switching between two roads.","Leave room for both ends of the cable. The gun is silent while crossing."],
 	"v:shutter":["Shutter lorry","A parked lorry screens the cabs behind it for up to 4.5 seconds. It takes 3 medicine.","Lob a shell over the screen or shove the lorry with Wrecking ball.","The other door stays exposed. Keep both approaches covered."],
@@ -145,7 +155,7 @@ const TEXT_WIDTH:=[496,496,496]
 const TAB:=["CREWS","VEHICLES","SPELLS"]
 const TAB_WIDTH:=80
 
-const ENDS:=["boss","rake","jack","tug","dredger","press","shop","boiler","ward","ballast"]
+const ENDS:=["boss","rake","jack","tug","dredger","press","shop","boiler","ward","ballast","cornice","mainhead"]
 var archive:=false
 var issued:=[]
 var sections:=[[],[],[]]

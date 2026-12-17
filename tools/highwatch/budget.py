@@ -9,7 +9,8 @@ import statistics
 import sys
 from pathlib import Path
 
-HERE = ["siphon", "draw", "registry", "ferry"]
+UPPER = ["siphon", "draw", "registry", "ferry"]
+RETURN = ["beds", "gallery", "zero", "taps"]
 STOCK = "deadwater limekiln salt coast canal mill dock thaw".split()
 SETTINGS = dict(platform="macOS", arch="arm64", goal=[1920,1080], window=[1920,1080],
                 world=[1920,1080], preset=2, auto=False, msaa=2, shadows=True,
@@ -34,6 +35,7 @@ def metrics(scene):
 
 
 def rows(batch):
+    HERE = RETURN if set(batch) == set(RETURN) else UPPER
     if set(batch) != set(HERE):
         raise ValueError("Missing a candidate job")
     for site in HERE:

@@ -3,18 +3,19 @@ extends RefCounted
 ## Neither the old survey nor the four-stop campaign is ever written.
 # Keep the pre-expansion book readable by older installations. The first
 # signed action commits a full copy to the expanded line's own file.
-const FILE="user://main-06-v7.cfg"
+const FILE="user://main-06-v8.cfg"
+const PRIOR="user://main-06-v7.cfg"
 const ORIGINAL="user://main-06.cfg"
 const FIRST_EIGHT:=["deadwater","limekiln","salt","coast","canal","mill","dock","thaw"]
 const LEGACY="user://line-eight.cfg"
-const IDS:=["deadwater","limekiln","salt","coast","canal","mill","dock","thaw","siphon","draw","registry","ferry"]
-const NAMES:=["Deadwater Pass","Limekiln Cut","Salt Exchange","Low Tide Works","Ropewalk","Rag mill","Dry Dock 12","The thaw line","The long siphon","First draw","Wind registry","Chain ferry"]
-const BASE:=[0,1,2,3,-1,-1,-1,-1,-1,-1,-1,-1]
-const STOCK:=["water","water","water","water","water","water","fuel","oil","water","medicine","water","fuel"]
-const UNITS:=["WATER","WATER","WATER","WATER","WATER","WATER","DIESEL","HEATING OIL","WATER","MEDICINE","WATER","DIESEL"]
-const AREA:=["DRY COUNTRY","DRY COUNTRY","DRY COUNTRY","THE HARBOUR","DRY COUNTRY","DRY COUNTRY","THE HARBOUR","THE NORTH","DRY COUNTRY","THE CITY","DRY COUNTRY","THE HARBOUR"]
+const IDS:=["deadwater","limekiln","salt","coast","canal","mill","dock","thaw","siphon","draw","registry","ferry","beds","gallery","zero","taps"]
+const NAMES:=["Deadwater Pass","Limekiln Cut","Salt Exchange","Low Tide Works","Ropewalk","Rag mill","Dry Dock 12","The thaw line","The long siphon","First draw","Wind registry","Chain ferry","Filter beds","Snow gallery","Kilometre zero","Tap street"]
+const BASE:=[0,1,2,3,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1]
+const STOCK:=["water","water","water","water","water","water","fuel","oil","water","medicine","water","fuel","water","oil","water","water"]
+const UNITS:=["WATER","WATER","WATER","WATER","WATER","WATER","DIESEL","HEATING OIL","WATER","MEDICINE","WATER","DIESEL","WATER","HEATING OIL","WATER","WATER"]
+const AREA:=["DRY COUNTRY","DRY COUNTRY","DRY COUNTRY","THE HARBOUR","DRY COUNTRY","DRY COUNTRY","THE HARBOUR","THE NORTH","DRY COUNTRY","THE CITY","DRY COUNTRY","THE HARBOUR","DRY COUNTRY","THE NORTH","DRY COUNTRY","DRY COUNTRY"]
 const MODES:=["Relief","Standard","Drought"]
-const TITLES:=["The first draw","Chalk on the glass","Last freight","Salt in the main","No road across","Paper money","A drum for the pumps","Boilers at first light","Pressure returns","A cold delivery","Reading the wind","The last ferry"]
+const TITLES:=["The first draw","Chalk on the glass","Last freight","Salt in the main","No road across","Paper money","A drum for the pumps","Boilers at first light","Pressure returns","A cold delivery","Reading the wind","The last ferry","The first clear water","Oil for the ploughs","At the spring","The public draw"]
 const BEAT:=[
 	"The Board sent its empty tankers back. The lower farms still need their morning water.",
 	"Both quarry benches are emptying. The kilns need clean water to put the fires out.",
@@ -27,7 +28,11 @@ const BEAT:=[
 	"The siphon still reaches the clinic. Keep enough water in the cistern to cool its medicine.",
 	"Two delivery roads lead to the same clinic. The Board wants its last medicine crates.",
 	"The bore crew needs clean water to reopen the ferry. A salt storm is closing the lake road.",
-	"Diesel for the filter beds waits at two pumps. The Board has sent its heaviest tug."]
+	"Diesel for the filter beds waits at two pumps. The Board has sent its heaviest tug.",
+	"Ferry diesel has restarted the filters. The gallery crews need this water for the climb.",
+	"The bore road is under snow. Keep enough oil to run the ploughs to the spring.",
+	"The original intake is open. Three gates stand between the Board and the spring house.",
+	"The towns open their taps at dawn. Stop the Board from pumping out the main overnight."]
 const MOVE:=[
 	"Build beside the junction. The same tanker comes past twice.",
 	"Cover both grades. The fan sweeps chalk off the merge.",
@@ -40,9 +45,13 @@ const MOVE:=[
 	"Cover the return bend and the short flume. The header washes the bend every 13 seconds.",
 	"Guard both doors. A mortar can fire over a parked shutter.",
 	"Crossfire breaks Bowser armour. Watch the north cut when the wind drops.",
-	"Guard both slips. A moving gun takes time to cross the chain."]
-const LEVELS:=["Crossing","Two grades","Salt banks","Rising tide","Queues","Sight lines","Lift timing","Steam & ice","Header wash","Two doors","Crosswind","Two slips"]
-const SLOTS:=[5,5,6,6,6,6,6,6,6,6,6,6]
+	"Guard both slips. A moving gun takes time to cross the chain.",
+	"Build on the banks. Take a wreck before the backwash or keep it on the bridge.",
+	"Aim down the turnout. Finish the line of trucks before the snow roof hides it.",
+	"Watch the gate outside the lamp beam. A close gun spots a Covered dray.",
+	"Both avenues draw from one tank. Break the pump train at each coupling."]
+const LEVELS:=["Crossing","Two grades","Salt banks","Rising tide","Queues","Sight lines","Lift timing","Steam & ice","Header wash","Two doors","Crosswind","Two slips","Backwash","Snow roof","Three gates","Two taps"]
+const SLOTS:=[5,5,6,6,6,6,6,6,6,6,6,6,6,6,6,6]
 const DEFAULTS:=[
 	["repeater","comb","mortar","winch","pitch"],
 	["repeater","pitch","mortar","winch","flak"],
@@ -55,7 +64,11 @@ const DEFAULTS:=[
 	["repeater","gang","mortar","sight","nest","winch"],
 	["repeater","mortar","sight","nest","ball","flak"],
 	["repeater","mortar","nest","sight","comb","winch"],
-	["repeater","nest","sight","ferry_hand","watch","capstan"]]
+	["repeater","nest","sight","ferry_hand","watch","capstan"],
+	["repeater","nest","mortar","winch","watch","blade"],
+	["repeater","bore","comb","grit","nest","rack"],
+	["repeater","nest","watch","sorter","mortar","bore"],
+	["repeater","nest","winch","bore","mortar","flak"]]
 
 # Orders are issued on arrival. Replaying an earlier shift never relocks
 # the crew or takes away a fitting.
@@ -68,7 +81,7 @@ const ISSUE:={
 	"sorter":5,
 	"scale":6,"capstan":6,
 	"condenser":7,"grit":7,"blade":4,"nest":1,
-	"ball":9,"ferry_hand":11}
+	"ball":9,"ferry_hand":11,"bore":13}
 # Historical equipment and test fixtures retain both rigs. ISSUE alone
 # drives the player's training list, orders and arrival notices.
 const ARCHIVE_ISSUE:={"block":4,"bell":5}
@@ -108,7 +121,8 @@ func _path()->String:
 	return FILE
 
 func _original_path()->String:
-	return ORIGINAL if _path()==FILE else ""
+	if _path()!=FILE:return ""
+	return PRIOR if Store.exists(PRIOR) else ORIGINAL
 
 func _legacy_path()->String:
 	return LEGACY if _path()==FILE else ""

@@ -22,7 +22,7 @@ func post_model(job:String)->Node3D:
 
 func post_yaw(map,foot:Vector2)->float:
 	var near:=Vector2.INF
-	for road in [map.road,map.lower]:
+	for road in [map.road,map.lower,map.third]:
 		for v in road:
 			if foot.distance_squared_to(v)<foot.distance_squared_to(near):near=v
 	return -foot.angle_to_point(near)

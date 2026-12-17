@@ -160,7 +160,7 @@ func exercise():
 	post=g.towers.back()
 	check("Bigger blast" in hud.refit_benefit(post,0) and "Augers" in hud.refit_benefit(post,1),"Different Stovepipe refits")
 	var jobs=g.TYPES.keys()+g.postings.specs.keys()
-	check(jobs.size()==21,"All campaign and archived crews in refit comparison")
+	check(jobs.size()==preload("res://src/regional/line/trade.gd").KEYS.size()-g.Siege.BASE.size(),"All legacy crews and archived posts in refit comparison")
 	for job in jobs:
 		var issued=g.tower_stats(job,1)
 		issued.type=job

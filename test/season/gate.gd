@@ -1,7 +1,18 @@
 extends RefCounted
 ## Isolated orders for recording and regression. Use the same commissioning
 ## as the route desk with a fresh in-memory book and no training.
-const SITES:=["siphon","draw","registry","ferry"]
+const UPPER:=["siphon","draw","registry","ferry"]
+const RETURN:=["beds","gallery","zero","taps"]
+const SITES:=UPPER+RETURN
+# The return visit to the bore uses the original mill trailer intact.
+# Match the real type when the closing vehicle is a returning crew.
+static func finale(site:String)->String:return "press" if site=="zero" else "boss"
+
+static func closing(site:String,entry:Dictionary)->bool:
+	# Other returning machines can lead the midpoint or penultimate convoy.
+	if site=="taps":return entry.get("machine","")=="mainhead"
+	return entry.type==finale(site)
+
 const STYLES:=["good","a","b","weak","spam","mortar"]
 const Book=preload("res://src/regional/line/book.gd")
 const KIT:=["repeater","mortar","winch","sight","comb","flak"]

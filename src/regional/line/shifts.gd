@@ -1,11 +1,15 @@
 extends RefCounted
 ## Player dispatches. The historical shift books remain available unchanged.
-const HARDNESS:=[1,2,3,4,3,4,5,5,3,4,4,5]
-const MODES:=[0,0,1,1,1,1,1,1,1,1,1,1]
+const HARDNESS:=[1,2,3,4,3,4,5,5,3,4,4,5,4,5,5,5]
+const MODES:=[0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1]
 const CHALLENGES:=[
 	"Hand salvage","Fixed bearing","Closed ground","Flood watch",
 	"Over the lock","Night repairs","Double sling","Dry return",
-	"Dry header","Cold chain","Headwind","Same tide"]
+	"Dry header","Cold chain","Headwind","Same tide",
+	"Waste gate",
+	"Lower works",
+	"Lamp failure",
+	"Shift change"]
 const TWISTS:=[
 	"Collect 12 wrecks by hand.",
 	"The quarry fan cannot turn.",
@@ -18,14 +22,18 @@ const TWISTS:=[
 	"The header wash is shut for repairs.",
 	"Shutter lorries alternate between the two doors.",
 	"The crosswind turns halfway through every wave.",
-	"Both slipways unload together."]
+	"Both slipways unload together.",
+	"The backwash follows the first heavy truck.",
+	"The upper turnout is closed to crews.",
+	"Only the pump gate has a working lamp.",
+	"A second convoy answers each broken coupling."]
 
 static func mode(index:int,contract:int)->int:
 	return 1 if contract==1 else MODES[index]
 
 static func count(index:int,contract:int)->int:
 	if contract==1:return 7 if index<4 else 8
-	if index>=8:return [25,25,25,26][index-8]
+	if index>=8:return [25,25,25,26,26,27,28,30][index-8]
 	return 18 if index<4 else 22
 
 static func apply(g,index:int,contract:int):

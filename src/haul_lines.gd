@@ -130,7 +130,7 @@ func released(event:Dictionary,time:float):
 
 static func _port_yaw(map,point:Vector2)->float:
 	var near:=Vector2.INF
-	for road in [map.road,map.lower]:
+	for road in [map.road,map.lower,map.third]:
 		for v in road:
 			if point.distance_squared_to(v)<point.distance_squared_to(near):near=v
 	return -point.angle_to_point(near)

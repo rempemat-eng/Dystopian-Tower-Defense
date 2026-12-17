@@ -23,9 +23,21 @@ static func project(map:Map,grade:int,distance:float)->Vector2:
 static func entry(map:Map,grade:int)->float:
 	var lengths:=map.lengths(grade)
 	var line:=map.route(grade)
+	# A side entry may already be inside the frame. For a north or south
+	# road, clipping only X extrapolated metres beyond the actual lane.
+	var frame:=map.bounds.grow(-1.)
+	# The field gates align with the 48 m survey across the first roads.
+	if map.id not in ["zero","taps"]:frame=Rect2(-24.,-64.,48.,128.)
+	if frame.has_point(line[0]):return lengths[0]
 	for i in range(1,line.size()):
-		if absf(line[i].x)<=24.:
-			return lerpf(lengths[i-1],lengths[i],inverse_lerp(absf(line[i-1].x),absf(line[i].x),24.))
+		if not frame.has_point(line[i]):continue
+		var a:=line[i-1]
+		var d:=line[i]-a
+		var border:=a.clamp(frame.position,frame.end)
+		var t:=0.
+		if not is_zero_approx(d.x):t=maxf(t,(border.x-a.x)/d.x)
+		if not is_zero_approx(d.y):t=maxf(t,(border.y-a.y)/d.y)
+		return lerpf(lengths[i-1],lengths[i],clampf(t,0.,1.))
 	return lengths[0]
 
 # At Play the physical gate can be off the left edge. Follow only the
@@ -60,7 +72,7 @@ static func _mark(canvas:CanvasItem,p:Vector2,d:Vector2,k:float,c:Color):
 static func show(canvas,game,time:float,trace:bool):
 	var map:Map=game.map
 	var k:=clampf(10.*sqrt(Map.magnification),10.,16.)
-	for grade in (2 if map.merge>0 else 1):
+	for grade in map.grade_count():
 		var start:=entry(map,grade)
 		var center:=project(map,grade,start)
 		var facing:=center.direction_to(project(map,grade,start+.45))

@@ -81,7 +81,7 @@ func post(site:String):
 			if not g.convoy.has(code):
 				valid=false
 				continue
-			if g.convoy[code].type=="boss":
+			if Gate.closing(site,g.convoy[code]):
 				expect(i==g.waves.size()-1,mark+" final machine issued too early")
 				final+=1
 		expect(valid,mark+" unknown vehicle")

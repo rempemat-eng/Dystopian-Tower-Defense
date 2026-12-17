@@ -113,6 +113,15 @@ class Probe extends Node:
 		expect("route" in c and "restart" in c,"Campaign and restart remain available")
 		if stop==Book.IDS.size()-1:
 			expect(not c.has("next_stop"),"The final stop cannot loop around")
+			if Book.IDS[stop]=="taps":
+				expect(line.ending!=null and not get_tree().live,"A completed film cannot reopen Victory early")
+				button("route")
+				expect(not line.starting,"Clicks below the film cannot exit")
+				line.ending.show_credits()
+				line.ending.advance()
+				for i in 3:await get_tree().process_frame
+				await draw()
+				expect(not line.ending and get_tree().live,"Credits hand input back to the receipt")
 			button("route")
 			return
 		expect(("NEXT STOP   /   "+Book.NAMES[stop+1].to_upper()) in text,"The primary action names its destination")

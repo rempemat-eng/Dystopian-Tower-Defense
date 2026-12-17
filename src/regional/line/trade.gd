@@ -2,14 +2,14 @@ extends RefCounted
 ## Regional Line training book. Three cumulative ranks and a single capstone.
 ## Changing a capstone never changes the permanent ranks or the two on-site refits.
 const KEYS:=["repeater","comb","mortar","winch","sight","pitch","flak","rack","watch","standpipe",
-	"gang","bell","scale","condenser","block","sorter","decant","capstan","grit","blade","nest","ball","ferry_hand"]
+	"gang","bell","scale","condenser","block","sorter","decant","capstan","grit","blade","nest","ball","ferry_hand","bore"]
 const NAMES:={
 	"repeater":"Ratchet","comb":"Road comb","mortar":"Stovepipe","winch":"Tow hook",
 	"sight":"Long sight","pitch":"Pitch pot","flak":"Cloudburst","rack":"Bottle rack",
 	"watch":"Night watch","standpipe":"Standpipe","gang":"Line gang","bell":"Shift bell",
 	"scale":"Checkweigher","condenser":"Condenser","block":"Stop block","sorter":"Rag picker",
 	"decant":"Stand scale","capstan":"Mooring post","grit":"Gritter","blade":"Blade crew","nest":"Gun nest",
-	"ball":"Wrecking ball","ferry_hand":"Quay runner"}
+	"ball":"Wrecking ball","ferry_hand":"Quay runner","bore":"Bore gun"}
 # Six stamps per trained crew. KEYS includes archived jobs for replay
 # fixtures. Only the active issues in the route book can be trained.
 const STEP_PERCENT:=5
@@ -84,7 +84,10 @@ const PERKS:={
 		["Street sweep","Hit light traffic 15% harder.",{"victim":"heavy","yes":1.,"no":1.15}]],
 	"ferry_hand":[
 		["First volley","Hit 20% harder on the first shot after crossing.",{"on_landing":1.2}],
-		["Settle in","Hit 10% harder except on the first shot after crossing.",{"on_bank":1.1}]]}
+		["Settle in","Hit 10% harder except on the first shot after crossing.",{"on_bank":1.1}]],
+	"bore":[
+		["Close order","Hit stopped queues 15% harder.",{"victim":"jam","yes":1.15,"no":1.}],
+		["Open turnout","Hit free traffic 10% harder.",{"victim":"clear","yes":1.10,"no":1.}]]}
 
 static var JOBS:=_cards()
 

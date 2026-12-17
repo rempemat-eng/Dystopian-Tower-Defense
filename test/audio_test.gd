@@ -2,7 +2,7 @@ extends SceneTree
 ## Exercise the synthesized foley and looping score without a physical sound device.
 const Audio = preload("res://src/audio.gd")
 const CUES := [
-	"ball","ferry_hand",
+	"ball","ferry_hand","bore",
 	"charge","detonate","blockade","breach",
 	"drill_in","drill_out",
 	"blade","nest","gang","scale","bell","condenser","block","sorter","capstan","grit","decant",
@@ -46,7 +46,7 @@ func energy_in(clip: AudioStreamWAV, start: float, end: float) -> float:
 func check_posts(audio: Audio) -> void:
 	var jobs := preload("res://src/union_mark.gd").DEPTS.keys()
 	var actions := ["gang","scale","bell","condenser","block","sorter","capstan","grit","decant"]
-	check(jobs.size() == 23, "Every Union post has a report")
+	check(jobs.size() == 24, "Every Union post has a report")
 	for job: String in jobs:
 		audio.mute(false)
 		audio._next.clear()
@@ -56,6 +56,7 @@ func check_posts(audio: Audio) -> void:
 		check(audio._combat_streams.has(voice.stream), job + " ignores combat ducking")
 		audio.mute(true)
 	var bank := audio._clips
+	check(energy_in(bank.bore, .180, .32) > .003, "Bore gun shaft guide never seats")
 	check(energy_in(bank.ball, .07, .30) > .06, "Wrecking ball chain lacks a return stroke")
 	check(energy_in(bank.ferry_hand, .11, .18) > .01, "Quay runner breech has no latch")
 	check(energy_in(bank.nest, .10, .16) < .01, "Gun nest magazine latch closes promptly")
@@ -335,7 +336,8 @@ func check_quarry(audio: Audio) -> void:
 
 func check_district_keys(audio: Audio) -> void:
 	audio.mute(true)
-	for pair in [["mill", Audio.QUARRY], ["canal", Audio.THEMES], ["thaw", Audio.EXCHANGE], ["dock", Audio.COAST]]:
+	for pair in [["mill", Audio.QUARRY], ["canal", Audio.THEMES], ["thaw", Audio.EXCHANGE], ["dock", Audio.COAST],
+		["beds", Audio.COAST], ["gallery", Audio.EXCHANGE], ["zero", Audio.THEMES], ["taps", Audio.QUARRY]]:
 		audio.sync_music("wave", false, pair[0])
 		check(audio._score.get_sync_stream(1) == pair[1][1], "Benchmark uses the shift's wave score at " + pair[0])
 	audio.sync_music("menu", true, "dock")

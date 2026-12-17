@@ -2,6 +2,9 @@ extends RefCounted
 ## Regional Line field refits. Each row gives Q then E, with the first
 ## decision above the last fitting. Installed crew levels remain 1, 2, 3.
 const COPY:={
+	"bore":[
+		["Long shot pierces four cabs.","Two rails hit two cabs each."],
+		["A shaft hits up to five cabs.","Both rails reach three cabs each."]],
 	"ball":[
 		["Hits harder but shoves less.","Shoves up to 3 cabs at once."],
 		["Strips 2 plates from the lead cab.","Shoves 4 cabs. Followers take half damage."]],
@@ -130,6 +133,7 @@ static func effect(job:String,s:Dictionary)->String:
 		"grit":return "58%% slower for %s s"%String.num(hold+(3. if left else 1.73),2)
 		"blade":return "%d plates   ·   %s s wind-up"%[s.teeth,String.num(s.wind,2)]
 		"ball":return "%d cabs   ·   %s m shove"%[s.cabs,String.num(s.force,2)]
+		"bore":return "%d × %d cabs"%[s.lines,s.pierce]
 		"ferry_hand":return "%s s crossing"%String.num(s.cross,2)
 		"nest":return "%d gunners   ·   per gun"%s.hands
 	return ""

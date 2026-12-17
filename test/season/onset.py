@@ -9,12 +9,12 @@ import re
 import sys
 
 def prepare(site, plans):
-    if site not in ('siphon','draw','registry','ferry'):
+    if site not in ('siphon','draw','registry','ferry','beds','gallery','zero','taps'):
         raise ValueError(site)
     if not 1 <= len(plans) <= 12:
         raise ValueError('Use one to twelve alternatives')
-    if not Path("src/regional").joinpath(site, 'orders.gd').is_file():
-        raise ValueError('Mount the field driver in a scratch tree first')
+    if not Path("test/season/grey").joinpath(site, 'orders.gd').is_file():
+        raise ValueError('Missing survey orders in the temporary checkout')
     def valid(word):
         return isinstance(word,str) and re.fullmatch('[a-z][a-z_0-9]{0,20}',word)
     jobs={}
@@ -31,7 +31,7 @@ def prepare(site, plans):
         jobs[key]=plan
     # Only data literals enter the scratch order book. Never interpolate
     # operator input as a command or a resource path.
-    dest=Path("src/regional")/site/"orders.gd"
+    dest=Path("test/season/grey")/site/"orders.gd"
     text=re.sub(r'^const (OPENERS|BERTH):=.*$','',dest.read_text(),flags=re.M)
     text+='\nconst OPENERS:='+json.dumps({k:j['opening'] for k,j in jobs.items()})
     text+='\nconst BERTH:='+json.dumps({k:j.get('berth',0) for k,j in jobs.items()})

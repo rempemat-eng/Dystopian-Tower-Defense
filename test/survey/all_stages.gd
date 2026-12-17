@@ -81,7 +81,7 @@ func prepare(job:String,stage:int,branch:int):
 		body=yard.get_child(0)
 	if job not in g.Siege.BASE:
 		require(body.get_meta("fittings",[]).is_empty()==(stage==1),"field kit on the wrong rank")
-	# The two upper-line rigs mount their own hoist and tender assemblies.
+	# Upper-line rigs mount their own hoist, carriage and loading tray.
 	# The surface pass below verifies the paid kit on every post.
 	clock=0.
 	released=false
@@ -235,7 +235,7 @@ func exercise(job:String,stage:int,branch:int):
 	var sweep:=snapshots-start
 	# Release at every bearing for all swivels. Fixed control stations
 	# never slew in service. The gallery takes each target from rest.
-	if (western and job not in ["comb","winch"]) or job in ["nest","blade"]:
+	if (western and job not in ["comb","winch"]) or job in ["nest","blade","bore"]:
 		# For a point-blank cut, the chain and the slide retract closer
 		# to the service tank. Exercise both ends of that travel.
 		var bearings:=ANGLES/2 if job=="nest" else ANGLES

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""M3 road tests. Usage: python3 ledger.py path/to/REF outdir [--strict].
+"""Regional road tests. Usage: python3 ledger.py path/to/REF outdir [--strict].
 
 Reads JSONL emitted by test/season/runs.gd. A "REF " prefix is optional.
 Requires six real 1x orders per stop. Matching 2x orders are optional.
@@ -18,6 +18,10 @@ SITES={
     "draw":(10,"First draw","Medicine","Ward breaker"),
     "registry":(11,"Wind registry","Water","Kiln rake"),
     "ferry":(12,"Chain ferry","Diesel","Ballast king"),
+    "beds":(13,"Filter beds","Water","Rail jack"),
+    "gallery":(14,"Snow gallery","Heating oil","Cornice"),
+    "zero":(15,"Kilometre zero","Water","Felt press"),
+    "taps":(16,"Tap street","Water","Head of line"),
 }
 PLANS={"good":"GOOD","a":"A","b":"B","weak":"WEAK","spam":"Ratchet only","mortar":"Stovepipe only"}
 MAIN=("good","a","b","weak")
@@ -25,7 +29,9 @@ NAMES=dict(repeater="Ratchet",comb="Road comb",mortar="Stovepipe",winch="Tow hoo
            sight="Long sight",pitch="Pitch pot",flak="Cloudburst",rack="Bottle rack",
            watch="Night watch",standpipe="Standpipe",gang="Line gang",scale="Checkweigher",
            condenser="Condenser",sorter="Rag picker",decant="Stand scale",capstan="Mooring post",
-           grit="Gritter",blade="Blade crew",nest="Gun nest",ball="Wrecking ball",ferry_hand="Quay runner",
+           grit="Gritter",blade="Blade crew",nest="Gun nest",ball="Wrecking ball",ferry_hand="Quay runner",bore="Bore gun",
+           clearing="Clearing train",boiler="Travelling boiler",sled="Ice runner",flush="Service van",
+           manifold="Manifold truck",press="Felt press",dray="Covered dray",carrier="Felt carrier",service="Patch balloon",
            bike="Runner",buggy="Buggy",hauler="Bowser",scrapper="Picker",crawler="Auger",
            kite="Glider",chief="Road boss",breaker="Breaker",tipper="Lime tipper",flatbed="Recovery flatbed",
            tender="Tender",shutter="Shutter lorry",raft="Pontoon van",ferry_cart="Ballast cart")
@@ -82,6 +88,12 @@ def streak(seq):
         longest=max(current,longest)
     return longest
 
+def chapter(records):
+    seen={key[0] for key in records}
+    sites=[s for s in SITES if s in seen]
+    check(sites in (list(SITES),list(SITES)[:4],list(SITES)[4:]),"Expected a full chapter of stops")
+    return sites
+
 def read(path):
     records={}
     digest=hashlib.sha256()
@@ -105,7 +117,7 @@ def read(path):
                 # The survey issued a prebuilt starter at no charge. Real dispatches
                 # buy one crew before the first timed row. Old files without the
                 # separate opening receipt can use only those two exact prices.
-                price={"repeater":70,"mortar":130,"nest":96}[run.get("opener","repeater")]
+                price={"repeater":70,"mortar":130,"nest":96,"sight":115,"pitch":95}.get(run.get("opener","repeater"),run.get("opening_price"))
                 opening=run["spent"]-sum(p["spent"] for p in ps)
                 if "starter_paid" in run:
                     check(run["starter_paid"]==price==opening,"first post price")
@@ -128,9 +140,10 @@ def read(path):
                 records[site,style,speed]=run
             except (ValueError,KeyError,IndexError,TypeError) as e:
                 raise ValueError(f"{path.name} line {n} · {e}") from e
-    missing=[f"{s}/{p}" for s in SITES for p in PLANS if (s,p,1) not in records]
+    sites=chapter(records)
+    missing=[f"{s}/{p}" for s in sites for p in PLANS if (s,p,1) not in records]
     check(not missing,"missing 1× orders · "+", ".join(missing))
-    for site in SITES:
+    for site in sites:
         suite=[r for (s,p,k),r in records.items() if s==site]
         full=max(suite,key=lambda r:len(r["rows"]))
         for r in suite:
@@ -170,14 +183,14 @@ def gates(runs):
         "WEAK stays small":runs["weak"]["rows"][-1][2]<=4 and runs["weak"]["rows"][-1][3]<=12 and
              runs["weak"]["work"]["branches"]+runs["weak"]["work"]["signatures"]<=4,
     }
-    if g["site"]=="ferry":
+    if g["site"] in ("ferry","taps"):
         # Same risk measure as the field film. Also count very short waves
         # that cannot yield a continuous minute of footage.
         def risk(i):
             row,p=g["rows"][i],g["pressure"][i]
             debit=(g["rows"][i-1][0] if i else g["stock"])-row[0]
             return p["reach"]+3*debit+1.5*p["peak"]+15*(1-p["idle"]/row[5])
-        gateset["ferry peak in last three"]=max(range(w),key=risk)>=w-3
+        gateset["peak in last three"]=max(range(w),key=risk)>=w-3
     return gateset
 
 def purchases(p):
@@ -219,7 +232,7 @@ def per_site(site,runs):
     number,name,resource,boss=SITES[site]
     full=max(runs.values(),key=lambda r:len(r["rows"]))
     fail=[gate for gate,ok in gates(runs).items() if not ok]
-    out=[f"# {number} · {name}",f"[M3 overview](README.md) · {resource} · {len(full['rows'])} waves · {boss}",
+    out=[f"# {number} · {name}",f"[Overview](README.md) · {resource} · {len(full['rows'])} waves · {boss}",
          "**Review** · "+", ".join(fail) if fail else "GOOD passed the pressure checks. Three mixed orders won. The Ratchet and Stovepipe controls lost. Check the [full single-crew sweep](Solo.md) separately.",
          table(["Order","Opener","First contact","Outcome","Traffic 1×","In band","Quiet","Scrap left","Final posts"],
                [[PLANS[k],names(r.get("opener","repeater")),str(r["pressure"][0]["first"])+" s" if "first" in r["pressure"][0] else "—",result(r),mm(r["seconds"]),f"{r['band']}/{len(r['rows'])}",f"{r['quiet']:.1f}%",r["rows"][-1][1],fielded(r)] for k,r in runs.items()]),
@@ -248,7 +261,9 @@ def generate(path,destination):
     dest=Path(destination)
     dest.mkdir(exist_ok=True,parents=True)
     pressure,orders,times,watch,flags,checks=[],[],[],[],[],[]
-    for site,(idx,title,resource,boss) in SITES.items():
+    sites=chapter(data)
+    for site in sites:
+        idx,title,resource,boss=SITES[site]
         group={p:data[site,p,1] for p in PLANS}
         g=group["good"]
         n=len(g["rows"])
@@ -273,23 +288,23 @@ def generate(path,destination):
                           " / ".join(f"{pct:.1f}%" for pct in g["thirds"]),g["rows"][-1][1],"Review" if fails else "Pass"])
         watch.append(f"- **{title}.** "+" ".join(weak_spots(group)))
         writes(dest,link(site),per_site(site,group))
-    count=sum(max(len(data[s,k,1]["rows"]) for k in PLANS) for s in SITES)
-    sample=sum(len(data[s,p,1]["rows"]) for s in SITES for p in MAIN)
-    checks.append(f"{len(data)} reference runs, including {sum(k[2]==2 for k in data)} at 2×. The four ledgers cover {count} dispatches and {sample} wave outcomes across GOOD, A, B and WEAK. The two single-crew orders appear as controls.")
-    text=["# M3 · Upper line campaign tests",
+    count=sum(max(len(data[s,k,1]["rows"]) for k in PLANS) for s in sites)
+    sample=sum(len(data[s,p,1]["rows"]) for s in sites for p in MAIN)
+    checks.append(f"{len(data)} reference runs, including {sum(k[2]==2 for k in data)} at 2×. The {len(sites)} ledgers cover {count} dispatches and {sample} wave outcomes across GOOD, A, B and WEAK. The two single-crew orders appear as controls.")
+    text=[f"# Regional Line · {SITES[sites[0]][0]:02d} to {SITES[sites[-1]][0]:02d}",
           "The test driver commissions each stop through the campaign book, pays for a first placement and leaves the player’s save untouched. Each order begins with 20 reserve. Different starters draw their actual price from the same budget. Orders spend the initial allowance and earned scrap. Training, spells, repairs and wave retries are off.",
           " ".join(checks),
-          "## Findings","\n".join("- "+x for x in flags) if flags else "All four GOOD builds met the timing and pressure thresholds. Twelve mixed orders won. The eight Ratchet-only and Stovepipe-only controls lost.",
+          "## Findings","\n".join("- "+x for x in flags) if flags else f"All {len(sites)} GOOD builds met the timing and pressure thresholds. {len(sites)*3} mixed orders won. The {len(sites)*2} Ratchet-only and Stovepipe-only controls lost.",
           table(["Stop","Mixed wins","60–80% reach","Quiet","Easy streak","Reach by third","GOOD scrap left","Gate"],pressure),
-          "GOOD must clear at least 25 waves in 26–30 minutes of traffic, retain 12–17 reserve, keep at least 60% of waves in the 60–80% reach band, have less than 30% quiet time, and avoid more than two consecutive waves below 60% reach. Average reach must be greatest in the last third. GOOD, A and B must win with three different sets of fielded crews, at least two opening choices and at least two wins without Long sight. Chain ferry must peak in its last three waves. A wave can take at most six reserve. All three winning orders must find a target by 4.5 seconds, have a legal target for at least half the opening wave and close with less than 150 scrap. Each alternative must have at least half its waves in the 60–80% band.",
+          "GOOD must clear at least 25 waves in 26–30 minutes of traffic, retain 12–17 reserve, keep at least 60% of waves in the 60–80% reach band, have less than 30% quiet time, and avoid more than two consecutive waves below 60% reach. Average reach must be greatest in the last third. GOOD, A and B must win with three different sets of fielded crews, at least two opening choices and at least two wins without Long sight. Chain ferry and Tap street must each peak in the final three waves. A wave can take at most six reserve. All three winning orders must find a target by 4.5 seconds, have a legal target for at least half the opening wave and close with less than 150 scrap. Each alternative must have at least half its waves in the 60–80% band.",
           "## Outcomes",table(["Stop","Store",*PLANS.values()],orders),
           "GOOD, A and B reinvest between waves and during traffic. They collect valuable or contested wrecks. WEAK builds at most four posts, buys only between waves and leaves surviving wrecks to wave-end collection. The Stovepipe control sells its opening Ratchet before wave one. The single-crew tests buy along GOOD’s route first and then try remaining sites. The [single-crew sweep](Solo.md) tests both branches separately. Neither test searches for optimal sites.",
           "## Time at normal and double speed",table(["Stop","Waves","Traffic 1×","Traffic 2×","Sitting 1×","Sitting 2×"],times),
           "Traffic uses the exact combat clock excluding build breaks, reading and pauses. The wave ledgers round individual 0.1-second samples. A 2× estimate halves the measured 1× clock. Measured 2× times use their own playback frames. Both sitting estimates add 30 seconds to open and 15 seconds for each later build break.",
           "## Limits and review points","\n".join(watch),
-          "Pressure samples every 0.1 s. Quiet measures time without a legal target, including empty approaches. It does not measure how often the player clicks. A cutoff can register zero remaining metres without a reserve loss. The foreman is scheduled at wave 13 on these four layouts. Verify the formation check with the strict runner because REF carries the dispatch description but omits the foreman code. These tests measure scripted feasibility and provide no frame time or human playtest evidence.",
+          "Pressure samples every 0.1 s. Quiet measures time without a legal target, including empty approaches. It does not measure how often the player clicks. A cutoff can register zero remaining metres without a reserve loss. The reinforced cab is scheduled at the midpoint of each shift. Verify the formation check with the strict runner because REF carries the dispatch description but omits the foreman code. These tests measure scripted feasibility and provide no frame time or human playtest evidence.",
           "## Reproduction",
-          "`godot --headless -s test/season/runs.gd -- all all 1,2 strict` runs all orders on the four upper stops. Save the REF lines, with or without their prefix, then run `python3 test/season/ledger.py REF output-folder --strict`. Strict mode returns a failing status for a missed gate. The input checksum identifies the underlying run.",
+          "`godot --headless -s test/season/runs.gd -- all all 1,2 strict` runs all orders on the eight upper stops. Save the REF lines, with or without their prefix, then run `python3 test/season/ledger.py REF output-folder --strict`. Strict mode returns a failing status for a missed gate. The input checksum identifies the underlying run.",
           f"SHA-256 `{digest}`"]
     writes(dest,"README.md","\n\n".join(text))
     return flags
@@ -304,7 +319,7 @@ def main():
         flags=generate(args.ref,args.destination)
     except (ValueError,KeyError,IndexError,TypeError,OSError) as err:
         cli.error(str(err))
-    print(f"{args.destination} · 4 ledgers and README · {len(flags)} flags")
+    print(f"{args.destination} · ledgers and README · {len(flags)} flags")
     for flag in flags:print(flag)
     return int(bool(flags) and args.strict)
 

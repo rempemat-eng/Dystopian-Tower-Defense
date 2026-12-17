@@ -34,8 +34,10 @@ func verify(site:String,mode:int):
 	Commission.open_ground(g)
 	expect(g.scrap==after and g.towers.size()==1 and g.ledger.spent>0,site+" single issue")
 	if mode!=1:return
+	if site=="gallery":
+		expect(g.rules.build_reason(g.map,Vector2(10.,-2.))=="Upper turnout closed","Snow gallery loses the high site")
 	var hand:=Pilot.new()
-	hand.plan=Pilot.order(g,"good")
+	hand.plan=Pilot._file(site,"orders").get_script_constant_map().get("CHALLENGE",Pilot.order(g,"good")).duplicate(true)
 	var elapsed:=0
 	var held:=[]
 	var doors:=[]
@@ -48,12 +50,18 @@ func verify(site:String,mode:int):
 			return
 		var tick:=0
 		var reversed:=false
+		var local_effect:=false
 		while g.phase=="wave" and tick<2200:
 			hand.act(g,tick)
 			for frame in 6:
 				g.step(1./60.)
 				elapsed+=1
 				if g.phase!="wave":break
+			if site=="beds":local_effect=local_effect or g.rules.following
+			if site=="taps":local_effect=local_effect or g.rules.released==2
+			if site=="zero" and g.rules.beam!=0:
+				expect(false,"Lamp failure left the pump gate")
+				return
 			if site=="siphon" and g.rules.open>0.:
 				expect(false,"Dry header ran the wash")
 				return
@@ -63,6 +71,9 @@ func verify(site:String,mode:int):
 		expect(not hand.failure,site+" "+hand.failure)
 		expect(tick<2200,site+" unresolved roll")
 		match site:
+			"beds":expect(local_effect,"Backwash followed the first loaded truck")
+			"taps":
+				if held.size() in [4,7]:expect(local_effect,"Both coupling releases served")
 			"registry":expect(reversed,site+" wind failed to turn")
 			"draw":
 				for j in w.formation.length():
@@ -74,6 +85,8 @@ func verify(site:String,mode:int):
 	print("Contract ",site," ",g.phase," ",held," scrap ",g.scrap," minutes ",snappedf(duration,.01))
 	expect(duration>=8. and duration<=10.,site+" time")
 	expect(g.phase=="won" and held.size()==8,site+" contract")
+	expect(g.water>=12 and g.water<=17,site+" reserve")
+	expect(g.spell_casts.is_empty(),site+" no spell")
 	expect(profile.stamp(index,g) and profile.challenges.has(site),site+" challenge receipt")
 	expect(not profile.stamp(index,g),site+" duplicate stars")
 

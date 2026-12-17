@@ -16,7 +16,7 @@ static func flooded(g,u:Dictionary)->bool:
 static func comb_site(g,pos:Vector2,reach:float)->Dictionary:
 	var best:={}
 	var limit:=reach*reach+.000001
-	for grade in (2 if g.map.merge>=0. else 1):
+	for grade in g.map.grade_count():
 		var road:Array=g.map.route(grade)
 		var lengths:Array=g.map.lengths(grade)
 		for i:int in g.map.road_contact(pos,reach,grade):

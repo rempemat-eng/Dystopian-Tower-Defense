@@ -27,7 +27,7 @@ shutil.copytree(overlay/"test/season", season, dirs_exist_ok=True)
 shutil.copy2(season/"live_field.gd", stage/"test/frontier/line/live_film.gd")
 shutil.copy2(source/"main.tscn", stage/"main.tscn")
 project = (source/"project.godot").read_text()
-project = project.replace('config/name="Dustline"', 'config/name="Dustline_M3_field_recording"')
+project = project.replace('config/name="Dustline"', 'config/name="Dustline_M4_field_recording"')
 project = project.replace('run/main_scene="res://main.tscn"', '')
 (stage/"project.godot").write_text(project)
 if args.local:

@@ -7,13 +7,13 @@ const CHALK:=Color("fff0cb")
 const STONE:=Color("b3aa91")
 const IRON:=Color("667470")
 const DEPTS:={
-	"ball":2,"ferry_hand":1,
+	"ball":2,"ferry_hand":1,"bore":0,
 	"repeater":0,"nest":0,"sight":0,"mortar":0,"flak":0,"rack":0,"pitch":0,
 	"comb":1,"block":1,"winch":1,"standpipe":1,"gang":1,"grit":1,
 	"blade":2,"sorter":2,"decant":2,"scale":2,"capstan":2,
 	"watch":3,"bell":3,"condenser":3}
 const CUT:={
-	"ball":[3,4,8,16,56,56,16],"ferry_hand":[127,65,8,20,34,62,28],
+	"ball":[3,4,8,16,56,56,16],"bore":[0,42,43,126,43,42,0],"ferry_hand":[127,65,8,20,34,62,28],
 	"repeater":[0,3,126,120,16,40,68],"nest":[0,73,73,73,127,62,0],
 	"sight":[8,62,73,107,73,62,8],"mortar":[3,7,14,28,24,44,127],
 	"flak":[8,8,28,127,8,28,0],"rack":[42,42,127,107,107,127,0],

@@ -5,9 +5,9 @@ from pathlib import Path
 import shutil
 import sys
 
-number = {"siphon":"09", "draw":"10", "registry":"11", "ferry":"12"}
+number = {"beds":"13", "gallery":"14", "zero":"15", "taps":"16"}
 stop, origin, destination = sys.argv[1:]
-prefix = f"M3-{number[stop]}-{stop}"
+prefix = f"M4-{number[stop]}-{stop}"
 folder, preview = Path(origin), Path(destination)
 proof = json.loads((folder/"Field.json").read_text())
 duration = 4 if os.environ.get("PROBE") == "true" else 60

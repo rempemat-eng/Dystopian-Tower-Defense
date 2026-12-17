@@ -65,7 +65,7 @@ func _pool(g,centre:Vector2):
 	var indices:=PackedInt32Array()
 	var reach:float=_pour.radius+BANK+.3
 	_deck=g.spill_height(centre)
-	for grade in (2 if g.map.lower else 1):
+	for grade in g.map.grade_count():
 		var road:Array=g.map.route(grade)
 		var ds:Array=g.map.lengths(grade)
 		var linked:=false

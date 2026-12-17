@@ -12,7 +12,7 @@ class Sampler extends Node:
 	const Map=preload("res://src/map.gd")
 	const Meter=preload("res://src/benchmark.gd").Meter
 	const Stats=preload("res://src/render_stats.gd")
-	const Field=["siphon","draw","registry","ferry"]
+	const Field=["siphon","draw","registry","ferry","beds","gallery","zero","taps"]
 	var panel
 	var app
 	var tree

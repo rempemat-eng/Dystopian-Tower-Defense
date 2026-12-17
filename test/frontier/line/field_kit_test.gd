@@ -38,7 +38,7 @@ func _initialize():call_deferred("run")
 func run():
 	for job:String in Mark.DEPTS:
 		if OS.get_cmdline_user_args().size() and not job in OS.get_cmdline_user_args():continue
-		if job in ["ball","ferry_hand"]:
+		if job in ["ball","ferry_hand","bore"]:
 			articulated(job)
 			continue
 		var forms:=[]

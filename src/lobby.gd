@@ -18,6 +18,16 @@ func _route_control(key:String)->bool:
 	return used
 
 func action(key:String):
+	# An earned campaign film remains replayable. Quick play keeps its
+	# own original ending and is never mistaken for a sixteen-stop clear.
+	if key=="credits" and not regional and modal=="menu" and not (guide or ending):
+		var records=preload("res://src/regional/line/book.gd").new(not profile_path.is_empty())
+		if records.cleared(records.IDS.find("taps")):
+			ending=preload("res://src/regional/line/taps_ending.gd").new()
+			ending.finished.connect(close_ending)
+			add_child(ending)
+			sound.sync_music("ending",false)
+			return
 	if regional:return
 	if modal=="menu" and not (guide or ending) and key in ["regional","begin_line","resume_line"]:
 		regional=load("res://src/regional/line/station.gd").new(not profile_path.is_empty())

@@ -9,8 +9,8 @@ func _initialize():
 class Selector extends Control:
 	const Title=preload("res://art/fonts/barlow-condensed.ttf")
 	const Map=preload("res://src/map.gd")
-	const NAMES:=["The long siphon","First draw","Wind registry","Chain ferry"]
-	const DUTY:=["Water    /    Ride the pressure wash","Medicine    /    Guard the two doors","Water    /    Catch the shortcut riders","Diesel    /    Split the defence"]
+	const NAMES:=["The long siphon","First draw","Wind registry","Chain ferry","Filter beds","Snow gallery","Kilometre zero","Tap street"]
+	const DUTY:=["Water    /    Ride the pressure wash","Medicine    /    Guard the two doors","Water    /    Catch the shortcut riders","Diesel    /    Split the defence","Water    /    Read the backwash","Oil    /    Guard the ski lanes","Water    /    Watch the beam","Water    /    Break the road train"]
 	const GOLD:=Color("e4ac58")
 	const PAPER:=Color("d7d0b7")
 	const TEAL:=Color("85c4b5")
@@ -25,8 +25,12 @@ class Selector extends Control:
 		["sight","blade","rack"],
 		["ball","mortar","pitch"],
 		["sight","winch","pitch"],
-		["ferry_hand","mortar","rack"]]
-	const POSTS:={"repeater":"Ratchet","nest":"Gun nest","mortar":"Stovepipe","sight":"Long sight",
+		["ferry_hand","mortar","rack"],
+		["blade","mortar","watch"],
+		["bore","sight","grit"],
+		["watch","blade","sorter"],
+		["bore","flak","nest"]]
+	const POSTS:={"bore":"Bore gun","grit":"Gritter","sorter":"Rag picker","comb":"Road comb","standpipe":"Standpipe","scale":"Checkweigher","condenser":"Condenser","repeater":"Ratchet","nest":"Gun nest","mortar":"Stovepipe","sight":"Long sight",
 		"flak":"Cloudburst","watch":"Night watch","ferry_hand":"Quay runner","rack":"Bottle rack","winch":"Tow hook",
 		"gang":"Line gang","blade":"Blade crew","pitch":"Pitch pot","decant":"Stand scale","capstan":"Mooring post","ball":"Wrecking ball"}
 	var shift:=[]
@@ -49,7 +53,7 @@ class Selector extends Control:
 		var issue:String=Gate.starter(site,ISSUE[i])
 		var order:Array=Gate._file(site,"orders").get_script_constant_map()[ISSUE[i].to_upper()]
 		for pick in order:
-			if pick[1] is String and pick[1]==ANCHOR[selected][i]:
+			if pick[1] is String and pick[1]!=issue and pick[1]==ANCHOR[selected][i]:
 				return POSTS[issue]+"  +  "+POSTS[pick[1]]
 		return POSTS[issue]
 	func _write(point:Vector2,text:String,span:int,tint:Color):
@@ -62,11 +66,12 @@ class Selector extends Control:
 		draw_set_transform_matrix(zone)
 		_write(Vector2(178,104),"FIELD STOPS",52,PAPER)
 		_write(Vector2(178,144),"Survey shift    /    No campaign progress or profile changes",24,TEAL)
-		for i in 4:
-			var r:=_row(i)
+		for cell in 4:
+			var i:=cell+4*int(selected>=4)
+			var r:=_row(cell)
 			draw_rect(r,GOLD if i==selected else Color("263538"))
 			var at:=r.position+Vector2(24,42)
-			_write(at,"%d    /    %02d"%[i+1,9+i],22,INK if i==selected else TEAL)
+			_write(at,"%d    /    %02d"%[cell+1,9+i],22,INK if i==selected else TEAL)
 			_write(at+Vector2(120,0),NAMES[i].to_upper(),28,INK if i==selected else PAPER)
 			_write(at+Vector2(460,0),DUTY[i],22,INK if i==selected else PAPER)
 		_write(Vector2(178,513),"CHOOSE A KIT     /     Starter  +  suggested partner",20,TEAL)
@@ -91,7 +96,7 @@ class Selector extends Control:
 						return
 			for i in 4:
 				if _row(i).has_point(p):
-					selected=i
+					selected=i+4*int(selected>=4)
 					queue_redraw()
 					if e is InputEventMouseButton and e.pressed and e.button_index==MOUSE_BUTTON_LEFT:begin.call_deferred()
 					return
@@ -101,11 +106,11 @@ class Selector extends Control:
 				KEY_ESCAPE:get_tree().quit()
 				KEY_Q,KEY_W,KEY_E:order_index=[KEY_Q,KEY_W,KEY_E].find(e.keycode)
 				KEY_ENTER,KEY_SPACE:begin.call_deferred()
-				KEY_UP:selected=(selected+3)%4
-				KEY_DOWN:selected=(selected+1)%4
+				KEY_UP:selected=(selected+7)%8
+				KEY_DOWN:selected=(selected+1)%8
 				_:
 					if e.keycode>=KEY_1 and e.keycode<=KEY_4:
-						selected=e.keycode-KEY_1
+						selected=e.keycode-KEY_1+4*int(selected>=4)
 						begin.call_deferred()
 			queue_redraw()
 

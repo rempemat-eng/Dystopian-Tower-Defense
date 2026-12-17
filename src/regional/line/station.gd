@@ -13,7 +13,11 @@ const YARDS:={
 	"siphon":preload("res://src/regional/siphon/play.gd"),
 	"draw":preload("res://src/regional/draw/play.gd"),
 	"registry":preload("res://src/regional/registry/play.gd"),
-	"ferry":preload("res://src/regional/ferry/play.gd")}
+	"ferry":preload("res://src/regional/ferry/play.gd"),
+	"beds":preload("res://src/regional/beds/play.gd"),
+	"gallery":preload("res://src/regional/gallery/play.gd"),
+	"zero":preload("res://src/regional/zero/play.gd"),
+	"taps":preload("res://src/regional/taps/play.gd")}
 signal finished(classic:bool)
 const Shifts=preload("res://src/regional/line/shifts.gd")
 const Commission=preload("res://src/regional/line/commission.gd")
@@ -33,6 +37,8 @@ var fade_hud:=false
 var current:=-1
 var next:=-1
 var receipt:=0
+var ending:Control
+var closing:=false
 
 func _init(keep:=true):
 	records=Book.new(keep)
@@ -109,6 +115,9 @@ func _dismiss():
 	else:active.process_mode=Node.PROCESS_MODE_INHERIT
 
 func _process(_dt:float):
+	if ending:
+		get_tree().audio.sync_music("credits" if ending.page==ending.CREDITS else "ending",false)
+		return
 	if starting or current<0 or panel:return
 	var line:=get_tree()
 	if district:
@@ -219,7 +228,8 @@ func _dispatch():
 		active.new_run(false,[base,difficulty,0,desk.challenge])
 	else:
 		var before:=line.root.get_children()
-		line.set_script(YARDS[Book.IDS[current]])
+		var key:String=Book.IDS[current]
+		line.set_script(YARDS[key])
 		line.difficulty=difficulty
 		line.fade_hud=fade_hud
 		line.line_issue=_commission
@@ -265,7 +275,46 @@ func report(g):
 		var diff:=records.earned()-before
 		payout="%s held.    +%d training stamp%s    /    %d available"%[Book.NAMES[current],diff,"" if diff==1 else "s",records.balance()]
 
+		if first and district and current==Book.IDS.find("taps") and g.line_contract==0:
+			# Commit the award first. The film sits over a frozen Victory
+			# receipt, so Continue Infinite still inherits all paid posts.
+			var line:=get_tree()
+			line.live=false
+			ending=preload("res://src/regional/line/taps_ending.gd").new()
+			ending.finished.connect(_close_ending)
+			line.root.add_child(ending)
+			line.audio.sync_traffic([],1,true)
+			line.audio.sync_music("ending",false)
+
+func _input(event:InputEvent):
+	if not ending or closing:return
+	get_viewport().set_input_as_handled()
+	if event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT:ending.advance()
+	elif event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode in [KEY_ENTER,KEY_KP_ENTER,KEY_SPACE,KEY_RIGHT]:ending.advance()
+		elif event.keycode==KEY_ESCAPE:
+			if ending.page==ending.CREDITS:ending.advance()
+			else:ending.show_credits()
+
+func _close_ending():
+	# Keep the closing input away from the receipt below the plates.
+	if not ending or closing:return
+	closing=true
+	call_deferred("_resume_victory")
+
+func _resume_victory():
+	if ending:
+		ending.queue_free()
+		ending=null
+	closing=false
+	if district:
+		var line:=get_tree()
+		line.live=true
+		line.board.queue_redraw()
+		line.audio.sync_music("won",false)
+
 func home(advance:=false):
+	if ending:return
 	if starting or current<0:return
 	if advance:
 		var g:Stage.Game=get_tree().g if district else active.game
