@@ -139,7 +139,7 @@ func compare(index:int,variant:String,dry:bool):
 	if variant=="good":
 		g=issue(index,0)
 		owner=pilot(g,index)
-		kits=Book.new(false).loadout(index)
+		kits=g.kit if "kit" in g else []
 	elif index<4:
 		g=West.Game.new(index,difficulty)
 		var plan:=west_plan(index,variant)
@@ -185,12 +185,12 @@ func compare(index:int,variant:String,dry:bool):
 		if dry:
 			print("READY ",tag," ",kits," ",g.towers.size()," posts")
 			return
-		field(g)
 		if not g.start_wave():
 			check(false,tag+" launch")
 			return
 		while g.phase=="wave" and tick<2000:
 			owner.act(g,true,tick)
+			field(g)
 			meter.sample(g)
 			for frame in 6:
 				g.step(1./60.)
@@ -199,8 +199,8 @@ func compare(index:int,variant:String,dry:bool):
 				if ev.kind in ["leak","cutoff"]:meter.gate(ev)
 				if ev.kind=="leak":leaks[ev.type]=leaks.get(ev.type,0)+1
 			g.events.clear()
+			stand_down(g)
 			tick+=1
-		stand_down(g)
 		check(g.phase!="wave" and start-g.water<=g.wave_limit(),tag+" time or loss cap")
 		var fits:=0
 		for t in g.towers:fits+=t.level-1

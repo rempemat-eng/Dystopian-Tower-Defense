@@ -13,19 +13,19 @@ const CONTROL:={
 }
 var job:String
 var originals:Array
-var active_waves:int
+var active_waves:Dictionary
 
 func field(g):
 	originals=g.towers.duplicate()
 	g.towers.assign(originals.filter(func(t):return t.type!=job))
-	if g.towers.size()!=originals.size():active_waves+=1
+	if g.towers.size()!=originals.size():active_waves[g.wave]=true
 
 func stand_down(g):
 	g.towers.assign(originals)
 
 func report(r:Dictionary):
-	check(active_waves>0,"Order did not use "+job)
-	print("VACANT ",JSON.stringify([r.site,r.order,job,r.water,r.wave,r.phase,active_waves,r.stars]))
+	check(not active_waves.is_empty(),"Order did not use "+job)
+	print("VACANT ",JSON.stringify([r.site,r.order,job,r.water,r.wave,r.phase,active_waves.size(),r.stars]))
 
 func _initialize():
 	var args:=OS.get_cmdline_user_args()
@@ -36,7 +36,7 @@ func _initialize():
 			for key in pair[1].split(","):
 				if args.size()>1 and key not in args[1].split(","):continue
 				job=key
-				active_waves=0
+				active_waves={}
 				compare(Book.IDS.find(site),pair[0],false)
 				runs+=1
 	check(runs>0,"No omissions selected")
