@@ -79,15 +79,18 @@ jobs:
         set -euo pipefail
         set -- '0 good' '0 weak' '1 good' 'alt a' 'alt b' 'alt spam' 'alt mortar'
         if [[ $STOP == deadwater ]]; then set -- "$@" 'alt winch'; fi
+        if [[ $STOP == mill ]]; then set -- "$@" 'omit watch' 'omit comb'; fi
+        if [[ $STOP == canal ]]; then set -- "$@" 'omit blade' 'omit nest'; fi
         printf '%s\n' "$@" | xargs -n2 -P 3 bash -c '
           log="$STOP-$1-$2.log"
           runner=modes_runs
           if [[ $1 == alt ]]; then runner=diversity; shift; fi
+          if [[ $1 == omit ]]; then runner=withhold; shift; fi
           err=0
           timeout 600 ./godot --headless -s "test/frontier/line/$runner.gd" -- "$STOP" "$@" > "$log" 2>&1 || err=1
-          grep -E "^(REF|ALT) " "$log"
+          grep -E "^(REF|ALT|WITHHOLD) " "$log"
           if grep -qE "ERROR|SCRIPT ERROR" "$log" || ((err));then
-            grep -vE "^(REF|ALT) " "$log" | head -8 | sed "s/^/::error::/"
+            grep -vE "^(REF|ALT|WITHHOLD) " "$log" | head -8 | sed "s/^/::error::/"
             exit 1
           fi
         ' _ || fail=1
@@ -96,13 +99,13 @@ jobs:
         python3 - <<'PY'
         import base64, gzip, os, pathlib
         raw=b''.join(s for f in sorted(pathlib.Path('.').glob(os.environ['STOP']+'-*.log'))
-                     for s in f.read_bytes().splitlines(True) if s.startswith((b'REF ',b'ALT ')))
+                     for s in f.read_bytes().splitlines(True) if s.startswith((b'REF ',b'ALT ',b'WITHHOLD ')))
         receipt=base64.b64encode(gzip.compress(raw,mtime=0)).decode()
         for i in range(0,len(receipt),3400):
             print(f'::notice::DATA {i:05d} {receipt[i:i+3400]}')
         PY
         test "${fail:-0}" = 0
-        test "$(grep -hE '^(REF|ALT) ' "$STOP"-*.log | wc -l)" = "$(($# + 3))"
+        test "$(grep -hE '^(REF|ALT|WITHHOLD) ' "$STOP"-*.log | wc -l)" = "$(($# + 3))"
   replay:
     if: contains(github.event.head_commit.message, '[ledger-162]')
     timeout-minutes: 15
@@ -140,9 +143,9 @@ jobs:
           if [[ $1 == alt ]]; then runner=diversity; shift; fi
           err=0
           timeout 600 ./godot --headless -s "test/frontier/line/$runner.gd" -- "$STOP" "$@" > "$log" 2>&1 || err=1
-          grep -E "^(REF|ALT) " "$log"
+          grep -E "^(REF|ALT|WITHHOLD) " "$log"
           if grep -qE "ERROR|SCRIPT ERROR" "$log" || ((err));then
-            grep -vE "^(REF|ALT) " "$log" | head -8 | sed "s/^/::error::/"
+            grep -vE "^(REF|ALT|WITHHOLD) " "$log" | head -8 | sed "s/^/::error::/"
             exit 1
           fi
         ' _ || fail=1
@@ -157,4 +160,4 @@ jobs:
             print(f'::notice::DATA {i:05d} {receipt[i:i+3400]}')
         PY
         test "${fail:-0}" = 0
-        test "$(grep -hE '^(REF|ALT) ' "$STOP"-*.log | wc -l)" = "$#"
+        test "$(grep -hE '^(REF|ALT|WITHHOLD) ' "$STOP"-*.log | wc -l)" = "$#"

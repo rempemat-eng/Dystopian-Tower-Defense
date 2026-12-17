@@ -113,6 +113,14 @@ class Quay extends "res://test/frontier/line/quay_pilot.gd":
 	func buy(g,_good:bool):
 		Yard.buy(g,orders)
 
+# Counterfactuals can decline individual orders without touching the
+# first-visit crew list, simulation, purchase clock or control script.
+func purchase_order(full:Array)->Array:
+	return full
+
+func report(row:Dictionary)->void:
+	print("ALT ",JSON.stringify(row))
+
 func compare(index:int,variant:String,dry:bool):
 	var site:String=Book.IDS[index]
 	var tag:=site+" "+variant
@@ -142,6 +150,7 @@ func compare(index:int,variant:String,dry:bool):
 		owner.orders=east_plan(index,variant).duplicate(true)
 		for step in owner.orders:
 			if step[1] is String and step[1] not in kits:kits.append(step[1])
+		owner.orders=purchase_order(owner.orders)
 	var record:=Book.new(false)
 	for i in index:record.results[Book.IDS[i]]={Book.CAMPAIGN:Vector2i(1,4)}
 	for job in record.loadout(index):
@@ -191,9 +200,9 @@ func compare(index:int,variant:String,dry:bool):
 	check(g.phase in ["won","lost"] and g.scrap>=0 and g.scrap==opening+l.sales+l.waves+l.bounty+l.salvage+l.tags-l.spent-l.repairs,tag+" ledger")
 	check(g.repairs==0 and g.spell_casts.is_empty(),tag+" no repairs or spells")
 	var left=owner.orders.orders if index<4 else owner.orders
-	print("ALT ",JSON.stringify({"site":site,"order":variant,"label":NAMES.get(variant,LABELS[index][int(variant=="b")]),
+	report({"site":site,"order":variant,"label":NAMES.get(variant,LABELS[index][int(variant=="b")]),
 		"loadout":kits,"phase":g.phase,"wave":rows.size(),"stars":g.run_summary().stars,"water":g.water,"scrap":g.scrap,
-		"spent":l.spent,"posts":posts,"pressure":meter.rows if variant in ["a","b"] else [],"rows":rows,"unfilled":left}))
+		"spent":l.spent,"posts":posts,"pressure":meter.rows if variant in ["a","b"] else [],"rows":rows,"unfilled":left})
 
 func _initialize():
 	var args:=OS.get_cmdline_user_args()
