@@ -83,6 +83,30 @@ class Walk extends Node:
 				expect(not link.pending.is_empty(),"Encounter before dispatch")
 				link.panel.dismiss()
 				await tree.process_frame
+			# Inspect the actual player dispatch, including all added waves.
+			var board=tree.board if link.district else link.active.overlay
+			for n in range(1,count+1):
+				g.wave=n
+				var ticket:=g.dispatch()
+				var line:String=tree.dispatch_note() if link.district else board.dispatch_preview(g)
+				expect(not line.is_empty(),"Wave %d has a usable dispatch on %s"%[n,g.map.id])
+				if link.district and ticket.has("brief") and not g.inspection() and "D" not in ticket.formation:
+					expect(line==ticket.brief,"Authored hint follows the manifest on %s / %d"%[g.map.id,n])
+				if ticket.has("foreman"):
+					var lead:Dictionary=g.convoy[ticket.foreman]
+					var warning:String=board.foreman_label(g)
+					expect(board.vehicle_name(lead) in warning and "double chevron" in warning,"Name the reinforced cab and marker")
+					var health:int=roundi(roundi(lead.hp*ticket.scale)*g.FOREMAN_SCALE)
+					expect(("%d HP"%health) in board.hull_label(g,lead),"Manifest reports the marked cab's extra hull")
+				if i==0:
+					var lesson:String=board.lesson_tip()
+					expect(("Toll collector" in lesson)==(n>=count-2),"Warn for the actual Pass finale on wave %d"%n)
+					if n==count-1:expect("WAVE %d"%count in lesson,"Forecast names the last wave")
+				if n>1:
+					var bonus:=g.clear_bonus(n-1)
+					var receipt:String=board.clear_receipt(g,19+bonus)
+					expect(receipt.begins_with("19 earned"),"Clear receipt uses the previous wave's bonus")
+			g.wave=1
 			if link.district:
 				tree.key(KEY_C)
 				expect(not tree.contracts_open and tree.contract==0 and tree.g==g,"First shift cannot spend challenge credit")

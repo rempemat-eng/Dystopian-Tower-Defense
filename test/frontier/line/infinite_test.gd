@@ -32,14 +32,17 @@ func trip(index:int,contract:int):
 		var scrap:int=g.scrap
 		var posts:Array=g.towers.duplicate(true)
 		check(g.keep_going() and not g.keep_going(),label+"continue exactly once")
-		check(g.water==9 and g.towers==posts and g.scrap==scrap+g.CLEAR_BONUS,label+"field, stock and one normal wave grant")
+		check(g.water==9 and g.towers==posts and g.scrap==scrap+g.clear_bonus(g.waves.size()),label+"field, stock and one normal wave grant")
 		check(not g.challenge and g.restriction=="" and g.charged,label+"lift challenge restrictions")
 		if contract==1 and index==2:
 			check(g.rules.build_reason(g.map,g.map.sites[1])=="",label+"pad 02 reopens")
 	check(g.line_contract==2 and g.overtime and g.infinite_held()==0,label+"no free progress")
 	var length:int=g.waves.size()
 	var last:float=g.waves.back().scale
-	for n in range(1,22):
+	# A direct launch starts on the first campaign ticket. Always cover
+	# a complete generated book as well, even on the longer eastern stops.
+	var held_total:=maxi(21,length+5 if contract==2 else 0)
+	for n in range(1,held_total+1):
 		var order:Dictionary=g.dispatch()
 		check(order==g.dispatch() and order.formation!="",label+"stable forecast")
 		var valid:=true
@@ -68,7 +71,7 @@ func trip(index:int,contract:int):
 	g.water=0
 	g._finish_wave()
 	check(g.phase=="lost" and not receipt.stamp(index,g) and receipt.total()==stars,label+"loss does not overwrite the campaign")
-	check(receipt.earned()==before+3 and receipt.best_infinite(index)==21 and receipt.cleared(index),label+"previous rewards survive")
+	check(receipt.earned()==before+3 and receipt.best_infinite(index)==held_total and receipt.cleared(index),label+"previous rewards survive")
 
 func _initialize():
 	for index in 8:

@@ -140,7 +140,7 @@ func _dispatch(driver, opening: bool):
 	board.slab(Rect2(x,y,width,STAMP.size.y),board.WELL,4)
 	board.box(x+width-6,y+5,3,36,tone)
 	if width < STAMP.size.x: return
-	var number := g.wave if opening else g.wave-1
+	var number:int = board.wave_number(g) - int(not opening)
 	var rise := roundf(3. * (1.-smoothstep(.114,.21,time)))
 	board.slab(Rect2(x+7,y+5,48,37),board.IRON,3)
 	board.label(x+7,y+32+rise,"%02d"%number,26 if number<100 else 20,tone,48,board.heavy)
@@ -148,10 +148,11 @@ func _dispatch(driver, opening: bool):
 	var line: String
 	if opening:
 		title = g.dispatch().name.to_upper()
-		line = "%d inbound    /    Protect the %s" % [board._dispatch_size,board._stock().to_lower()]
+		line = board.foreman_label(g)
+		if not line:line = "%d inbound    /    Protect the %s" % [board._dispatch_size,board._stock().to_lower()]
 	else:
 		title = "ROAD CLEAR    /    +%d SCRAP" % driver.receipt
-		line = "%d earned    +    %d clear bonus" % [driver.receipt-Game.CLEAR_BONUS,Game.CLEAR_BONUS]
+		line = board.clear_receipt(g,driver.receipt)
 	board.label(x+66,y+20,title,board.fit_size(title,board.heavy,20,285),board.CHALK,-1,board.heavy)
 	board.label(x+66,y+38,line,board.fit_size(line,board.font,16,285),tone)
 	var passed := smoothstep(.205,.399,time)

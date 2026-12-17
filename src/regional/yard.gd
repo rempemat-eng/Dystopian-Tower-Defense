@@ -870,7 +870,8 @@ func draw_hud():
 	var initial:bool=g.phase=="build" and g.wave==1 and not g.ledger.spent and not g.ledger.sales
 	button(LOCAL_TOOL,KEY_F,"F    "+local_status(g),Jade,true)
 	if g.phase=="build" and not chosen and not selected_post:
-		var road_text:String=dispatch_note()
+		var road_text:String=board.foreman_label(g)
+		if not road_text:road_text=dispatch_note()
 		if initial and g.line_contract>=0:
 			if g.challenge:road_text=contract_title()+"    /    "+LineShifts.TWISTS[board.line_index]
 			elif g.overtime:road_text="Hold the depot. Earn a stamp at Infinite waves 5, 10 and 15."
@@ -910,7 +911,7 @@ func draw_hud():
 	elif hovered_spell:message=board.spell_hint(hovered_spell)
 	elif board.last_hover:
 		var vehicle:Dictionary=board.last_hover
-		message="%s    /    %s    /    %d HP"%[board.vehicle_name(vehicle),board.gate_terms(vehicle,g.water,g.reserve_id,g),roundi(vehicle.hp*g.dispatch().scale)]
+		message="%s    /    %s    /    %s"%[board.vehicle_name(vehicle),board.gate_terms(vehicle,g.water,g.reserve_id,g),board.hull_label(g,vehicle)]
 	elif note and life>0. and not chosen:message=note
 	elif selected_post and board.controls.get("surge",Rect2()).has_point(cursor):
 		message="S    /    Surge costs 1 "+unit()+"    /    Push traffic into open road    /    "+board.surge_state(selected_post)

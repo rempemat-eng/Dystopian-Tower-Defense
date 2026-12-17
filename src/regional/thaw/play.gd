@@ -37,7 +37,9 @@ func instructions(game:Game)->String:
 		var first:=game.tower_at(1)
 		if first and first.level==1:return "North clear. Select the east Ratchet and press Q to upgrade."
 		return "North clear. A second crew at the west bend can catch stragglers."
-	return [
+	var ticket:=game.dispatch()
+	if ticket.get("brief",""):return ticket.brief
+	var notes:=[
 		"Keep oil in the east tanks. F clears the north bend for the Ratchet.",
 		"Stop the van by the north pond or both ponds steam. Use B to wash it." if r.spill_ready(game) else "Stop the van by the north pond or both ponds steam. Keep the north bank clear.",
 		"Pickers tow wrecks. Click a hooked tank before it leaves. Drip tray pays extra on a rescue.",
@@ -49,4 +51,5 @@ func instructions(game:Game)->String:
 		"Watch for Runners passing the queue. Cover the approach to the tanks.",
 		"Put a Gritter before the first bend to stop the Ice runners’ spray.",
 		"Watch the fast pair behind the Service van. Clear the steam or they slip past."
-	][game.wave-1]
+	]
+	return notes[game.wave-1] if game.wave<=notes.size() else "Clear the steam before the convoy reaches the tanks."

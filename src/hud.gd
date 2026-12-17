@@ -752,10 +752,29 @@ func _advice(board,spec:Dictionary)->String:
 			return "Guard the last bend"
 	return spec.get("hint","")
 
+# The double chevron marks one reinforced cab. Its base type, load
+# and plate count do not change. Only the first matching hull is tougher.
+static func foreman_label(live:Game)->String:
+	var code:String=live.dispatch().get("foreman","")
+	if not code:return ""
+	return "Reinforced %s   •   double chevron"%vehicle_name(live.convoy[code])
+
+static func hull_label(live:Game,spec:Dictionary)->String:
+	var row:=live.dispatch()
+	var hp:=maxi(1,roundi(spec.hp*row.scale))
+	var code:String=row.get("foreman","")
+	if not code or live.convoy[code].type!=spec.type:return "%d HP"%hp
+	if live.phase=="wave" and live._cursor>row.formation.find(code):
+		# Once the reinforced cab is gone, all remaining hulls are standard.
+		if not live.enemies.any(func(cab):return cab.get("foreman",false)):return "%d HP"%hp
+	var special:="Double chevron %d HP"%roundi(hp*Game.FOREMAN_SCALE)
+	return special if row.formation.count(code)==1 else "%d HP   /   %s"%[hp,special]
+
 func dispatch_preview(board)->String:
 	var note:=pressure(board)
 	var advice:String=note.advice
 	if alarm.cue=="tide":advice="Bank %d floods at %d s"%[alarm.bank+1,alarm.left]
+	elif board.dispatch().has("foreman"):return ("%d inbound · %s"%[note.total,foreman_label(board)]).to_upper()
 	return ("%d inbound · %s · %s"%[note.total,note.label,advice]).to_upper()
 
 # One sign hangs off the manifest rail. The two brass stops run in first,
@@ -854,17 +873,18 @@ func lesson_tip()->String:
 	if not game.postings or game.challenge or game.overtime:return ""
 	match game.map.id:
 		"deadwater":
-			if game.wave in [9,10]:
-				var when:="WAVE 10" if game.wave==9 else "FINAL WAVE"
-				var cost:int=game.wave_limit() if game.wave==9 else game.take_at_gate(game.convoy.X.damage)
+			var last:int=game.waves.size()
+			if game.wave in [last-1,last]:
+				var when:="WAVE %d"%last if game.wave==last-1 else "FINAL WAVE"
+				var cost:int=game.wave_limit() if game.wave==last-1 else game.take_at_gate(game.convoy.X.damage)
 				if not cost:return "Depot sealed this wave."
 				return "%s   /   Toll collector can take up to %d water."%[when,cost]
 			if game.phase=="build":
+				if game.wave==last-2:return "Guard the last bend. The Toll collector charges in wave %d."%last
 				match game.wave:
 					3:return "Select a crew and choose one of its two upgrades."
 					4:return "Spillway    /    Optional flood for %d scrap during a wave."%game.spill_cost()
 					5:return "Each light vehicle adds scrap to a wreck, up to 42."
-					8:return "Guard the last bend. The Toll collector charges in wave 10."
 			elif game.wave==2 and game.wrecks:return "Click for scrap now or risk a Picker stealing a bigger haul."
 			elif game.wave==4 and can_spill():return "B    /    Click the road to slow a queue for %d scrap."%game.spill_cost()
 		"limekiln":
@@ -880,6 +900,12 @@ func lesson_tip()->String:
 					4:return "Sell a crew to move your defence to a different pad."
 	return ""
 
+# On a clear the dispatch cursor has already advanced to the next wave.
+func clear_receipt(live,paid:int)->String:
+	var bonus:int=live.clear_bonus(live.wave-1)
+	if not bonus:return "%d earned"%paid
+	return "%d earned    +    %d clear bonus"%[paid-bonus,bonus]
+
 func _dispatch():
 	# The launch card gives way to the next deadline. Keep this space
 	# clear of commands at 115% and clear of the Relief train on the right.
@@ -891,12 +917,14 @@ func _dispatch():
 	if game.phase=="build":
 		if app.wave_clear>0:
 			_stamp(1.95-app.wave_clear,wave_number()-1,"ROAD CLEAR     /     +%d SCRAP"%app.paid,
-				"%d earned    +    %d clear bonus"%[app.paid-Game.CLEAR_BONUS,Game.CLEAR_BONUS],AQUA)
+				clear_receipt(game,app.paid),AQUA)
 			return
 		text=dispatch_preview(game)
 		tint=AQUA if alarm.cue=="tide" else IVORY
 	elif opening:
-		_stamp(1.55-app.wave_intro,wave_number(),game.dispatch().name.to_upper(),"%d inbound    /    %s"%[_dispatch_size,pressure(game).label],GOLD)
+		var line:=foreman_label(game)
+		if not line:line="%d inbound    /    %s"%[_dispatch_size,pressure(game).label]
+		_stamp(1.55-app.wave_intro,wave_number(),game.dispatch().name.to_upper(),line,GOLD)
 		return
 	elif alarm.cue=="tide":tint=GOLD if alarm.left<=3 else AQUA
 	elif alarm.cue=="surge":tint=AQUA
@@ -942,7 +970,7 @@ func _dispatch():
 			var spend:=idle_tip()
 			if teach and (game.phase=="build" or game.wave in [2,4]):
 				text=teach
-				tint=ORANGE if game.wave>=9 else IVORY
+				tint=ORANGE if game.wave>=game.waves.size()-1 else IVORY
 			elif spend and not ready_refit() and not text:
 				text=spend
 				tint=GOLD
@@ -1737,7 +1765,8 @@ static func cab_receipt(live:Game,cab:Dictionary)->String:
 	if cab.get("tow",-1)>=0:
 		var w:=live._wreck(cab.tow)
 		if w:extra="    /    Towing %d scrap"%w.value
-	return "%s    /    %d of %d HP%s    /    %s"%[vehicle_name(cab),cab.hp,cab.max_hp,extra,take]
+	var title:="Reinforced "+vehicle_name(cab) if cab.get("foreman",false) else vehicle_name(cab)
+	return "%s    /    %d of %d HP%s    /    %s"%[title,cab.hp,cab.max_hp,extra,take]
 
 func track_cab(live:Game,id:int,delta:float):
 	if live.phase!="wave":id=-1
@@ -1761,15 +1790,14 @@ func vehicle_hint(id:int)->String:
 	# Rebuilds exchange a flatbed for a Buggy mid-wave. The dispatch
 	# sheet is no longer an upper bound for a live vehicle count.
 	var spec:Dictionary=game.convoy.values()[id]
-	var wave:Dictionary=game.dispatch()
 	if spec.get("trial","")=="train" and game.tractor:
 		var cab:Dictionary=game.tractor
 		if game.limited():
 			return "Last Draw   /   %s   /   %s   •   %s"%[["Cab only","1 tank","2 tanks"][cab.tanks],gate_terms(spec,game.water,game.reserve_id,game),behavior(id) if cab.tanks else "Stop the cab."]
 		return "Last Draw   /   %s   /   Takes %d water   •   %s"%[["Cab only","1 tank","2 tanks"][cab.tanks],cab.damage,"Stop the cab." if cab.tanks==0 else "Each dropped tank saves 8 water."]
 	if game.phase=="build":
-		return "%s    /    %d inbound    /    %d HP    /    %s      •      %s"%[vehicle_name(spec),lineup_counts()[spec.type],roundi(spec.hp*wave.scale),gate_terms(spec,game.water,game.reserve_id,game),behavior(id)]
-	return "%s    /    %d left    /    %d HP    /    %s      •      %s"%[vehicle_name(spec),lineup_counts()[spec.type],roundi(spec.hp*wave.scale),gate_terms(spec,game.water,game.reserve_id,game),behavior(id)]
+		return "%s    /    %d inbound    /    %s    /    %s      •      %s"%[vehicle_name(spec),lineup_counts()[spec.type],hull_label(game,spec),gate_terms(spec,game.water,game.reserve_id,game),behavior(id)]
+	return "%s    /    %d left    /    %s    /    %s      •      %s"%[vehicle_name(spec),lineup_counts()[spec.type],hull_label(game,spec),gate_terms(spec,game.water,game.reserve_id,game),behavior(id)]
 
 # Read the same five chalk vents as the rake, including its last puff
 # at the seam. The grade totals are samples, not a guarantee for a route.
@@ -1990,6 +2018,10 @@ func hint():
 			msg=air_hint(Vector2(post.x,post.z),post.range)
 	elif cab_hint and not key and app.on_board(app.cursor):
 		msg=cab_hint
+	elif game.phase=="build" and app.selected<0 and not app.chosen:
+		# Keep the short forecast, alert and inbound count on the upper
+		# rail. The longer manifest hint fits the idle strip by the dock.
+		msg=game.dispatch().get("brief","")
 	if msg:
 		# Include the glyph in the measured panel. Fix the baseline above the
 		# dock even when a long refusal or a crew description needs smaller type.

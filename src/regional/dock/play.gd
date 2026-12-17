@@ -56,7 +56,9 @@ func instructions(game:Game)->String:
 	if game.wave>game.waves.size() or (game.line_contract<0 and game.wave>10):return "Watch the upper deck queue and cover the east bend."
 	if game.inspection():return "Save F for the halfway stop or set a Checkweigher to Strongest. Stop twelve plates."
 	if game.line_contract==1:return "Two slings, one brake. Brake one with F and let the Checkweigher handle the other."
-	return [
+	var ticket:=game.dispatch()
+	if ticket.get("brief",""):return ticket.brief
+	var notes:=[
 		"Stop them reaching the diesel tanks. Press F as the first truck enters the lift.",
 		"Hire a Checkweigher beside the lift. A checked load takes 2 diesel instead of 4.",
 		"The quay stays open while the lift is held. Guard the bend behind the pumps.",
@@ -67,4 +69,5 @@ func instructions(game:Game)->String:
 		"Save the brake for the last sling. Runners take the shoulder past a queue.",
 		"Place another crew after the merge. The second wave of freight can slip past the lift.",
 		"Moored Pontoon vans lose their cover. Put a Mooring post within reach of the ferry.",
-		"Watch both roads. The Road boss can signal a Breaker past a jam on the quay."][game.wave-1]
+		"Watch both roads. The Road boss can signal a Breaker past a jam on the quay."]
+	return notes[game.wave-1] if game.wave<=notes.size() else "Watch the upper deck queue and cover the east bend."

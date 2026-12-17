@@ -642,7 +642,7 @@ func _draw():
 		"paid":
 			header="PRACTICE COMPLETE   /   +%d SCRAP"%refund
 			task="Back to wave 2 with your original posts and scrap." if not app.has_method("end_rehearsal") else "Training ends here. Your campaign is unchanged."
-			note="Keep at least 1 water through wave 10."
+			note="Keep at least 1 water through the final wave."
 	if live: anchor=Vector2(698,438) if app.game.fan else Vector2(370,424)
 	if step in ["inspect","refit","trade","paid"]:anchor=Vector2(418,429)
 	if salt:anchor=Vector2(762,450)

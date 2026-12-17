@@ -359,6 +359,10 @@ func _basics():
 		["READ THE QUEUE","Brake lights mark a queue. After %d seconds lost, a hot engine resists further slows. Arrows point to threats off screen."%Game.DELAY_LIMIT],
 		["SALVAGE","Click a loose wreck for scrap. Passing light traffic raises its value to %d. A heavy or the next wave clears it."%Game.WRECK_CAP],
 		["KEEP A RECORD","Meet vehicles, place crews and fit each branch to record it here. Discoveries stay with the union across shifts."]]
+	if app.guide_origin in ["","pause"] and app.game.line_contract>=0:
+		var unit:=HUD.Reserve.unit(_reserve)
+		var goal:="Hold %d waves."%app.game.waves.size() if not app.game.overtime else "Hold as long as you can."
+		notes[0][1]="Raiders take %s at the depot. %s At zero you lose."%[unit,goal]
 	if app.guide_origin in ["","pause"] and app.game.spell_count>1:
 		var spells:="B slows a queue. A blasts a group."
 		if app.game.spell_count>2:spells+=" Z blocks one lane."

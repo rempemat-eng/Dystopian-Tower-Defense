@@ -17,6 +17,8 @@ func instructions(run:Game)->String:
 		if run.wave>run.waves.size() or (run.line_contract<0 and run.wave>10):return "The next convoy is approaching. Keep the east tank supplied or stand down."
 		if run.inspection():return "Lock dredger steals a loose load to cross faster. Collect the load before the cable tightens."
 		if run.line_contract==1:return "Gliders cross while the tractor waits. Cover the flight path as well as the west queue."
+		var ticket:=run.dispatch()
+		if ticket.get("brief",""):return ticket.brief
 		match run.wave:
 			1:return "Protect the east tank. Place the Line gang by the west queue to cut a tractor’s water cart."
 			2:return "F holds the trolley. With a load by the west queue it earns up to 12 extra scrap instead."
@@ -29,7 +31,7 @@ func instructions(run:Game)->String:
 			9:return "Watch the new flight line. Side deck tracks Gliders faster."
 			10:return "Pinch cabs sprint out of the queue. Put a Stop block on the east road."
 			11:return "Bank the first loose cart or save F to hold the next heavy load on the table."
-			_:return "Tougher traffic returns each shift. Hold the tank or stand down between dispatches."
+			_:return "Hold a tractor on the table while the west crews work on the queue."
 	for e in run.enemies:
 		if e.has("claim"):return "Dredger on the line! Collect its load in %.1f s or the machine gets a 1 second crossing."%e.warning
 		if e.get("clutched",false) and e.distance<run.map.traffic.far:return "Load stolen. The dredger has a fast crossing. An unused brake can still hold the deck."

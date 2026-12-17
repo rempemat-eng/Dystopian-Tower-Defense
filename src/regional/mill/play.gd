@@ -31,7 +31,9 @@ func instructions(game:Game)->String:
 	if game.wave>game.waves.size() or (game.line_contract<0 and game.wave>10):return "Another shift. The court is shorter. Keep a second crew at the water gate."
 	if game.inspection():return "Keep the upper court open to deny the Felt press four layers of felt."
 	if game.line_contract==1:return "Balloons escort Bowsers on both roads. Cover the repairs with a bell or an air crew."
-	return [
+	var ticket:=game.dispatch()
+	if ticket.get("brief",""):return ticket.brief
+	var notes:=[
 		"Guard the water. Press F to see a covered dray. Miss its whole row and it hides to the junction.",
 		"A Patch balloon flies over the blinds. Use Cloudburst or a Ratchet to stop it.",
 		"During a repair, press B and click the Bowser before the 1.92 s patch finishes." if game.spell_ready("spill") else "A Patch balloon repairs one Bowser. Stop either within 1.92 s.",
@@ -43,4 +45,5 @@ func instructions(game:Game)->String:
 		"Protect both roads where they join. A Road comb can slow a last sprint to the gate.",
 		"A Felt carrier can hide the truck behind it. Strip the roll before the blind.",
 		"Two Bowsers follow the carrier. Watch for the repair on the long road."
-	][game.wave-1]
+	]
+	return notes[game.wave-1] if game.wave<=notes.size() else "Cover both roads where they meet at the water gate."
