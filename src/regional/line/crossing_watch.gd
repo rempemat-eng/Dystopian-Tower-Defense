@@ -115,7 +115,8 @@ static func apply(g):
 			g.waves[4].formation=g.waves[4].formation.replace("bbrrbz","bbrr bz")
 			g.waves[5].formation=g.waves[5].formation.replace("rbccbrrbccrbb","rbccbrr bccrbb")
 			g.waves[6].formation=g.waves[6].formation.replace("rdbbcrczb","rdbb crczb")
-			g.waves[7].formation=g.waves[7].formation.replace("bkbrkb","bkbrk b").replace("brbhrbdbk","brbhr bdbk")
+			g.waves[7].formation=g.waves[7].formation.replace("bkbrkb bb","bkbrk bbb").replace("brbhrbdbk","brbhr bdbk")
+			g.waves[7].spacing=.78
 	else:
 		# Close the gaps before the first air and freight surge. Traffic
 		# caught on the lower quay no longer waits for a second full tide.

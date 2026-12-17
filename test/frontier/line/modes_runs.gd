@@ -120,7 +120,10 @@ func shift(site:String,contract:int,style:String,speed:int):
 		check(g.towers.size()==4 and meter.branch_choices+meter.signature<=4 and rows.back()[3]<=12,tag+" four posts and few refits")
 		if index<2:
 			check(g.phase=="won" and g.water>=[6,3][index] and g.water<=[10,8][index],tag+" first two stops novice reserve")
-		elif index<4:check(rows.size()>=13,tag+" novice reaches the last third")
+		elif index==2:
+			check(rows.size()>=14,tag+" four posts survive the first wave of Salt’s final third")
+			check(rows.size()>=6 and rows[5][0]>=18,tag+" Salt opening leaves room after the first Gliders")
+		elif index==3:check(rows.size()>=13,tag+" novice reaches the last third")
 
 func _initialize():
 	var args:=OS.get_cmdline_user_args()

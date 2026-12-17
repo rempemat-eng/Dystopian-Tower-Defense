@@ -116,7 +116,7 @@ func _initialize():
 				var normal:String=campaign.waves[n].formation
 				var packed:String=tight.waves[n].formation
 				check(normal.replace(" ","")==packed.replace(" ",""),"Salt keeps every cab in the same order")
-				check(normal.count(" ")==packed.count(" ")+(2 if n==7 else 1),"Salt opens reload gaps on wave "+str(n+1))
+				check(normal.count(" ")==packed.count(" ")+1,"Salt opens reload gaps on wave "+str(n+1))
 				for patrol in normal.split(" "):
 					check(patrol.length()<=7,"Salt avoids an uninterrupted early column of eight or more")
 		check(short.start_wave(),"Challenge launches on "+short.map.id)
