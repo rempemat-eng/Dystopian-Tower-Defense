@@ -91,9 +91,33 @@ func inspect(g,key:String,machine:Node3D):
 	check(leg>.91,"Post envelope crossed "+e.name)
 	check(shoulder>0.,"Outside cleared verge "+e.name)
 
+func shoulders(g,site):
+	var nearest:=INF
+	var mount:=INF
+	for name_ in ["Upper","Lower"]:
+		var peak:MeshInstance3D=site.banks[name_]
+		check(not peak.visible,"Bank up before arrival")
+		g.rules.closure=name_
+		g.rules.bank_time=5.
+		site.sync_local(g,1.)
+		check(peak.visible and peak.scale.y>.999,"Missing fast bank")
+		for p:Vector3 in peak.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+			if p.y<.064:continue
+			var pt:=Vector2(p.x,p.z)
+			nearest=minf(nearest,g.map.distance_to_road(pt))
+			for site_at:Vector2 in Stop.SITES:mount=minf(mount,pt.distance_to(site_at))
+		g.rules.bank_time=.014
+		site.sync_local(g,2.)
+		check(not peak.visible or peak.scale.y<.02,"Dispersing")
+		g.rules.finish_wave(g)
+	check(nearest>1.298,"Plough bank clips a passing bike")
+	check(mount>.96,"Plough bank covers work area")
+	print("Nearest bank to route %.3f, post centre %.3f"%[nearest,mount])
+
 func _initialize():
 	var g:=Stop.make()
 	var site:=Site.new(g.map)
+	shoulders(g,site)
 	var train:=Clearing.new()
 	var sled:=Cornice.new()
 	inspect(g,"q",train)

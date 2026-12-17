@@ -98,6 +98,7 @@ func draw(b:B,w:B):
 			var theta:=seedling.randf_range(0.,TAU)
 			var v:=patch+X*2.815*cos(theta)+Z*.77*sin(theta)
 			v+=X*seedling.randf_range(-.5,.5)+Z*seedling.randf_range(-.52,.52)
+			if v.x< -16. and ((v.z>0. and (v.x> -20.44 or v.z<4.278))):continue
 			v.y=-.072
 			_damp_tuft(b,v)
 
@@ -105,5 +106,11 @@ func _damp_tuft(b:B,base:Vector3):
 	var dx:=Vector3(seedling.randf_range(.17,.41),0.,0.)
 	var dz:=Vector3(.014,0.,seedling.randf_range(.11,.31))
 	var p:=base+Y*seedling.randf_range(.019,.043)
-	b.quad(p-dx,p-dz,p+dx,p+dz,CLAY.lerp(Color("364b37"),seedling.randf()))
+	var tone:=CLAY.lerp(Color("364b37"),seedling.randf())
+	var edge:=p+dx
+	for j in range(1,8):
+		var theta:=j*TAU/7.
+		var to:=p+(dx*cos(theta)+dz*sin(theta))*(1.+.2*sin(j*4.+p.x))
+		b.triangle(p,edge,to,tone)
+		edge=to
 	if seedling.randf()<.51:reed(b,base,.27+seedling.randf()*.51)

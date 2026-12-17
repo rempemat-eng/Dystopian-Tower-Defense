@@ -23,7 +23,7 @@ func _init():
 	noise.seed=2151
 	noise.frequency=.26
 
-func soil(b:B):
+func soil(b:B,map):
 	var prev:=[]
 	for z in 86:
 		var row:=[]
@@ -38,6 +38,16 @@ func soil(b:B):
 			colour=colour.lerp(SILT,.63*silt).lerp(DARK,.26-.22*wash)
 			colour=colour.lerp(Color("ce7c4d"),high*(.37+.24*vein))
 			colour=colour.lerp(Color("594a41"),(1.-smoothstep(.7,1.36,Vector2((q.x-TARN.x)/5.4,(q.z-TARN.z)/2.85).length()))*.6)
+			# The roof catches the sun before the yard. Bake contact and
+			# the eastward penumbra into the dirt rather than painting the
+			# road or re-baking a new texture at every zoom.
+			var site:=Vector2(q.x,q.z)
+			for block in map.SCENERY:
+				var delta:Vector2=site-block[1]
+				if absf(delta.x)>block[2].x+3. or absf(delta.y)>block[2].y+2.:continue
+				var gap:float=(delta.abs()-block[2]).max(Vector2.ZERO).length()
+				var east:float=((delta-Vector2(.91,.37)).abs()-block[2]).max(Vector2.ZERO).length()
+				colour=colour.darkened(.24*(1.-smoothstep(0.,.66,gap))+.144*(1.-smoothstep(.0,1.36,east)))
 			row.append([q,colour])
 			if x and z:
 				var corners:=[prev[x-1],prev[x],row[x],row[x-1]]
@@ -60,14 +70,21 @@ func _ledge(b:B,from:Vector3,to:Vector3,count:int,high:float):
 	var step:=(to-from)/count
 	var side:=step.normalized().cross(Y)
 	for i in count:
-		var p:=from+step*(i+.41+rng.randf_range(-.12,.16))
-		var w:=step.length()*rng.randf_range(.55,.85)
-		var h:=high*(.44+.47*sin(PI*(i+.5)/count)+rng.randf_range(-.08,.1))
-		var d:=rng.randf_range(.65,1.19)
+		var p:=from+step*(i+.41+rng.randf_range(-.27,.21))+side*rng.randf_range(-.34,.21)
+		var w:=step.length()*rng.randf_range(.61,1.09)
+		var h:=high*(.29+.45*sin(PI*(i+.5)/count)+rng.randf_range(-.21,.19))
+		var d:=rng.randf_range(.82,1.26)
 		var a:=-atan2(step.z,step.x)+rng.randf_range(-.13,.12)
 		geo.stone(b,p,w,d,h,a,CLAY[0],CLAY[1],CLAY[2])
-		var brow:=p+Y*h*.61+side*.036
-		geo.stone(b,brow,w*.87,d*.87,h*.42,a+.033,CLAY[1],CLAY[2],CLAY[3])
+		var brow:=p+Y*h*.52+side*.096
+		if h>.55:geo.stone(b,brow,w*.96,d*.83,h*.43,a+.053,CLAY[1],CLAY[2],CLAY[3])
+		for flank:float in [-1.,1.]:
+			var root:=p+side*.817*flank
+			geo.stone(b,root,w*.889,.61,h*.346,a-.27,CLAY[0],CLAY[1],CLAY[2],true)
+			for n in rng.randi_range(3,8):
+				var pebble:=root+side*rng.randf_range(.432,.944)*flank+step*rng.randf_range(-.41,.394)+Y*.027
+				var mass:=rng.randf_range(.041,.176)
+				geo.stone(b,pebble,mass*1.452,mass,mass*1.08,a,CLAY[1],CLAY[2],CLAY[2])
 		for k in rng.randi_range(4,9):
 			var q:=p+side*rng.randf_range(.62,1.15)+step*rng.randf_range(-.42,.34)
 			var r:=rng.randf_range(.061,.39)
@@ -90,8 +107,8 @@ func shelves(b:B):
 	geo.escarpment(b,Vector3(-4.95,-.067,-12.12),Vector3(-34.,-.067,-12.45),2.08,CLAY)
 	geo.escarpment(b,Vector3(14.,-.067,-12.34),Vector3(.89,-.067,-12.33),1.21,SAND)
 	geo.escarpment(b,Vector3(-33.,-.076,12.52),Vector3(31.,-.076,12.4),1.28,CLAY)
-	_ledge(b,Vector3(-28.,-.04,-8.23),Vector3(-13.93,-.04,-8.41),8,2.54)
-	_ledge(b,Vector3(-18.94,-.04,1.91),Vector3(-27.95,-.04,2.09),6,1.92)
+	_ledge(b,Vector3(-28.,-.04,-8.23),Vector3(-13.93,-.04,-8.48),7,2.37)
+	_ledge(b,Vector3(-19.09,-.04,1.91),Vector3(-27.95,-.04,2.29),5,1.46)
 	_ledge(b,Vector3(16.91,-.04,9.86),Vector3(26.34,-.04,7.83),6,1.63)
 
 func source(b:B):
@@ -103,11 +120,11 @@ func source(b:B):
 		var a:=TAU*i/84.
 		var axis:=X*(cos(a)*5.13)+Z*(sin(a)*2.37)
 		var scale_:=.98+.08*sin(7.*a)+.043*cos(11.*a)+.036*cos(31.*a+.71)
-		var bank:=[TARN+axis*.5+Y*.012,TARN+axis*scale_*.932+Y*.012,TARN+axis*scale_+Y*.02,TARN+axis*scale_*1.087+Y*.006]
+		var bank:=[TARN+axis*(.65+.046*sin(a*7.)+.085*cos(a*4.))+Y*.012,TARN+axis*scale_*.932+Y*.012,TARN+axis*scale_+Y*.02,TARN+axis*scale_*1.087+Y*.006]
 		if last:
-			b.triangle(TARN+Y*.012,last[0],bank[0],Color("334849"))
+			b.triangle(TARN+Y*.012,last[0],bank[0],Color("3c5655"))
 			for k in 3:
-				b.quad(last[k],bank[k],bank[k+1],last[k+1],[Color("415758"),Color("5b6660"),Color("604a42")][k])
+				b.quad(last[k],bank[k],bank[k+1],last[k+1],[Color("4c6561"),Color("5b6660"),Color("604a42")][k])
 		last=bank
 		if j<84 and (bank[-1].x<18.17 or bank[-1].x>20.4):
 			var r:=rng.randf_range(.085,.35)

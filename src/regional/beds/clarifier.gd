@@ -78,9 +78,9 @@ static func basin(b:B,water:B,p:Vector3,first:bool)->MeshInstance3D:
 	for k in 49:
 		var bar:=X*(k-24)*.144+Y*.066
 		rake.beam(bar-Z*.178,bar+Z*.178,.13,.033,POWDER.darkened(.21+.073*sin(3*k)))
-		if k%2:
+		if k%2 and absi(k-24)>=5 and absi(k-24)<23:
 			var scraper:=X*(k-24)*.144
-			rake.pipe(scraper,scraper-Y*.565,.025,paint,5)
+			rake.pipe(scraper+Y*.059,scraper-Y*.565,.025,paint,5)
 	rake.pipe(-Y*.135,Y*.36,.298,IRON,18)
 	rake.pipe(Y*.14,Y*.38,.326,SAND,18)
 	rake.pipe(Y*.37,Y*.46,.359,IRON,16)

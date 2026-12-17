@@ -140,9 +140,9 @@ func _stock(_fixed:B,store:Callable):
 				b.beam(bar-Z*.419,bar+Z*.419,.047,.041,INK)
 				for s:float in [-1.,1.]:b.beam(bar+Z*.419*s,bar+Z*.419*s-Y*.5,.042,.042,INK)
 		else:
-			for i in 3:
+			for i in range(2 if seat.x>17. else 3):
 				var foot:=seat+Vector3((i-1)*.468,.162,.178*sin(i*4.71))
-				var tint:=BOILER if i%2 else PIPE
+				var tint:=BOILER if (i%2 or seat.x>17.) else (PIPE if seat.x<0 else OX)
 				b.pipe(foot,foot+Y*.683,.198,tint,14)
 				for h:float in [.031,.36,.638]:
 					b.pipe(foot+Y*h,foot+Y*(h+.032),.21,TIN,14)
@@ -150,15 +150,25 @@ func _stock(_fixed:B,store:Callable):
 	var trolley:B=store.call()
 	Yard.cloth_skip(trolley,Vector3(-5.84,0,3.72),Color("816553"))
 	var service:B=store.call()
-	service.park(Vector3(17.66,0,3.09),-.13,1,PIPE)
+	service.park(Vector3(17.66,0,3.09),.56,1,PIPE)
+	# Tie-down straps bridge the spools. Chocks stop each reel rolling
+	# towards the spring before a truck takes it back to camp.
+	var load:B=store.call()
+	Yard.skid(load,Vector3(1.27,0,8.01),2.55,1.16)
+	for i in 2:
+		Sheds.reel(load,Vector3(.64+1.25*i,.18,8.01),.58-.11*i)
+	var plain:B=store.call()
+	Yard.skid(plain,Vector3(-4.56,0,1.04),1.46,.91)
+	Sheds.reel(plain,Vector3(-4.56,.184,1.04),.42)
 
 func build_site(map):
 	var b:=B.new()
 	var rim:=Rim.new()
-	rim.soil(b)
+	rim.soil(b,map)
 	rim.shelves(b)
 	rim.source(b)
 	Sheds.buildings(b)
+	Sheds.wash(b)
 	_pump(b)
 	var end:int=map.third_distances.bsearch(map.merge)
 	_fd_pave(b,map.third.slice(0,end+1),.004)

@@ -290,6 +290,9 @@ func goto(site:Vector2,zoom:float):
 	lens.goto(site,zoom)
 	for i in 14:lens.advance(.15)
 	rigs.set_view(lens.zoom,lens.offset)
+	# A direct view jump can happen while the clock and board are
+	# stopped. Reproject the retained stage tags and live firing cues.
+	if is_instance_valid(air):air.queue_redraw()
 
 func _process(delta:float)->bool:
 	if live:

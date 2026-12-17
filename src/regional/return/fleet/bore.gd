@@ -85,20 +85,7 @@ func _footing():
 	for j in 18:
 		var v:Vector3=X.rotated(Y,TAU*j/18.)*.259
 		b.pipe(Y*.332+v,Y*.355+v,.015,GUN,6)
-	var plate:=Vector3(-.278,.166,.542)
-	b.block(plate,Vector3(.427,.203,.046),.012,PAINT)
-	S._stamp(b,plate+Z*.024+X*.036,X*.046,Y*.043,"24")
-	# A white bolt threading two broken bars. The serial number and
-	# tier marks occupy the other half of the department plate.
-	var mark:=plate-X*.105+Z*.026
-	b.block(mark,Vector3(.127,.017,.004),0.,LINEN)
-	for direction:float in [-1.,1.]:
-		b.beam(mark+X*.034,mark+Y*.034*direction+X*.025,.013,.014,LINEN)
-		for slot:float in [-.047,-.012]:
-			b.block(mark+X*slot+Y*.044*direction,Vector3(.014,.049,.004),0.,LINEN)
-	for i in rank:
-		var cut:=plate+Vector3(.111+.029*(i%3),.042-.086*floori(i/3.),.026)
-		b.block(cut,Vector3(.017,.055,.004),.001,LINEN)
+	# The live carriage attaches the standard shield and tier tag here.
 	# Overlapping snow on the far beam, weighted towards the north heel.
 	for i in 11:
 		var root:=Vector3(-.535+i*.078,.187,-.507)

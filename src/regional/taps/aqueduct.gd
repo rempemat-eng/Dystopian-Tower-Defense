@@ -22,16 +22,16 @@ const H:=2.26
 static func gallery(b:B):
 	# Stone corbels carry the maintenance way. The pier foundations
 	# extend behind the skyline, so neither pipe nor path ends in view.
-	var top:=Vector3(.04,3.15,-21.)
-	var end:=Vector3(.04,3.15,.65)
+	var top:=Vector3(.04,2.53,-21.)
+	var end:=Vector3(.04,2.53,-.329)
 	var span:=(end.z-top.z)/9.
 	for i in 10:
 		var head:=top+Z*span*i
-		var foot:=head-Y*3.15
+		var foot:=head-Y*2.53
 		if i==9:break
 		b.block(foot+Y*.208,Vector3(1.38,.61,.91),.083,GRIT)
-		b.block(head-Y*1.64,Vector3(.94,2.84,.61),.037,MARL.darkened(.048*(i%3)))
-		for h in 4:
+		b.block(head-Y*1.35,Vector3(.94,2.236,.61),.037,MARL.darkened(.048*(i%3)))
+		for h in 3:
 			var lift:=head-Y*(.46+h*.63)
 			b.block(lift,Vector3(.982,.071,.636),.025,GRIT)
 		b.block(head-Y*.296,Vector3(1.32,.18,.889),.06,LIME)
@@ -49,6 +49,9 @@ static func gallery(b:B):
 		b.pipe(joint,joint+Z*span,.342,COPPER.darkened(.046*(i%3)),16)
 		b.pipe(joint-Z*.067,joint+Z*.072,.4,IRON,18)
 		b.pipe(joint-Z*.03,joint+Z*.03,.406,BRASS if i==7 else EDGE,18)
+
+	b.pipe(end+Y*.41,end+Y*.41+Z*.563,.341,COPPER,16)
+	b.pipe(end+Y*.41,end+Y*.41+Z*.103,.381,EDGE,16)
 
 static func wheel(b:B,hub:Vector3,r:float):
 	b.pipe(hub-Y*.07,hub+Y*.11,.066,BRASS,8)

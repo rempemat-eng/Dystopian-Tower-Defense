@@ -110,9 +110,9 @@ func _verges(b:B,map):
 			var extra:=extra_width(p,side)
 			var toe:=1.103+extra+.073*cos(t*2.16)+.061*sin(t*6.15)
 			var depth:=.059+.031*cos(t*1.912+side)+.021*sin(6.91*t)
-			var spread:=.104+.094*sin(t*2.13)+.064*sin(t*1.13)
+			var spread:=.114+.078*sin(t*2.13)+.041*sin(t*1.13)
 			var row:=[]
-			for corner:Array in [[.99,.003],[1.294+extra,.004],[toe,-.003],[toe+.092,depth*.72],[1.29+extra,depth],[1.32+spread+extra,-.002]]:
+			for corner:Array in [[.99,.003],[1.294+extra,.004],[toe,-.003],[minf(toe+.079,1.284+extra),depth*.72],[1.29+extra,depth],[1.32+spread+extra,-.002]]:
 				var v:=p+axis*float(corner[0])
 				row.append(Vector3(v.x,-.011 if inside else float(corner[1]),v.y))
 			if prev:
@@ -131,9 +131,11 @@ func _verges(b:B,map):
 			if diff< -3.11 or diff>1.62:continue
 			var p:Vector2=map.road[i]
 			var axis:Vector2=map.road[i-1].direction_to(map.road[i+1]).orthogonal()
-			var toe:=p+axis*_r(1.24,1.4)
+			# Pile the heavy snow on the outside of the shoulder so a
+			# rider already overtaking has room to complete the pass.
+			var toe:=p+axis*_r(1.514,1.566)
 			var wind:=smoothstep(-3.11,-2.3,diff)*(1.-smoothstep(.8,1.62,diff))
-			cliff.stone(pile,Vector3(toe.x,-.043,toe.y),.314,.263,_r(.31,.57)*wind,-axis.angle()-PI*.5,SHADOW,ICE,SNOW)
+			cliff.stone(pile,Vector3(toe.x,-.043,toe.y),.314,.129,_r(.29,.48)*wind,-axis.angle()-PI*.5,SHADOW,ICE,SNOW)
 		var rise:=pile.finish(key+" plough discharge")
 		rise.visible=false
 		add_child(rise)
@@ -210,6 +212,7 @@ func _gallery(b:B,row:Array):
 				var ear:=bridge+normal*1.454*s+bearing*.113
 				b.pipe(ear,ear+bearing*.059,.087,IRON,10)
 				b.pipe(ear+bearing*.059,ear+bearing*.063,.064,SAND,10)
+	_plant_access(b,mid-axis*half,axis,normal,half,yaw)
 	# Lamps hung at the mouth nearest each turnout switch as the train
 	# raises its thrower. There is no pole planted in a passing lane.
 	for key:String in ["Lower","Upper"]:
@@ -357,17 +360,21 @@ func _sled(b:B,p:Vector3,n:int):
 			b.pipe(pin,pin+Z*.043,.018,BLUE,6)
 
 func _stores(fixed:B,store:Callable):
-	for row in [[-22.34,.17,3],[-20.57,-.03,2],[21.24,-3.78,4],[23.04,-3.63,3],[8.85,5.15,2],[-1.38,-5.93,3]]:
-		_sled(store.call(),Vector3(row[0],0,row[1]),row[2])
+	_sled(store.call(),Vector3(-22.34,0,.17),3)
+	_sled(store.call(),Vector3(21.24,0,-3.78),4)
+	_oil_load(store.call(),Vector3(-20.57,0,-.03),2)
+	_oil_load(store.call(),Vector3(23.04,0,-3.63),3)
+	_winch(store.call(),Vector3(8.85,0,5.15))
+	_winch(store.call(),Vector3(-1.38,0,-5.93))
 	# Worn twin runners stop at the racks. Skids can move when a crew
 	# claims the ground, the marks and chips remain pressed into the snow.
-	for row in [[-22.34,.17,-1.82],[-20.57,-.03,1.49],[21.24,-3.78,-2.986],[8.85,5.15,1.1],[-1.38,-5.93,-1.65]]:
+	for row in [[-22.34,.17,1.53],[-20.57,-.03,1.49],[21.24,-3.78,-2.986]]:
 		for lane:float in [-.405,.405]:
 			var end:=Vector3(row[0]+lane,.0011,row[1])
 			for j in 7:
 				var prev:=end
 				end+=Z*(float(row[2])/7.)+X*_r(-.035,.062)
-				if j!=5:fixed.line(prev,end,_r(.083,.137),SHADOW)
+				if j!=5:fixed.line(prev,end,_r(.057,.108),SHADOW.lerp(ICE,.31))
 
 func _reserve(name_:String)->Node3D:
 	var boiler:=name_=="boiler"
@@ -502,4 +509,83 @@ func _stands(b:B):
 		[[-7.994,9.1],[-8.23,7.08],[-9.122,5.869],[-9.782,3.088]]]:
 		var pts:=[]
 		for point in route:pts.append(Vector2(point[0],point[1]))
-		_FDWear.new(true).tracks(b,pts,.0024,SHADOW,BLUE,dice.randi_range(0,9999))
+		_FDWear.new(true).tracks(b,pts,.0024,SHADOW,BLUE.lerp(SHADOW,.51),dice.randi_range(0,9999))
+
+# A low-voltage line under the lintel feeds both warning lamps. Isolate
+# the pair from the snow sheds via the box on the western portal. Its
+# door opens onto a drained, slatted platform at the end of the sled ruts.
+func _plant_access(b:B,at:Vector3,axis:Vector3,normal:Vector3,depth:float,yaw:float):
+	var sill:=at+normal*1.527
+	var door:=sill+axis*.474
+	b.block(door+Y*.071,Vector3(.758,.156,.249),.029,CONCRETE,yaw)
+	b.block(door+Y*.609,Vector3(.601,.928,.178),.034,BLUE,yaw)
+	b.block(door+Y*.614+normal*.098,Vector3(.538,.807,.034),.012,CONCRETE,yaw)
+	for side:float in [-1.,1.]:
+		var hinge:=door+axis*.241+Y*(.616+side*.267)+normal*.119
+		b.pipe(hinge-Y*.055,hinge+Y*.055,.023,B.RUST,7)
+	for i in 4:
+		var fin:=door+Y*(.414+i*.056)+normal*.119
+		b.beam(fin-axis*.161,fin+axis*.162,.023,.022,IRON)
+	var knob:=door+Y*.849+normal*.111
+	b.pipe(knob,knob+normal*.029,.081,IRON,10)
+	b.pipe(knob+normal*.031,knob+normal*.034,.068,B.LINEN,10)
+	b.beam(knob+normal*.036,knob+normal*.036+Y*.054-axis*.037,.008,.01,B.RUST)
+	for j in 5:
+		var cap:=door+axis*(.171*j-.34)+normal*.238
+		b.beam(cap-normal*.171,cap+normal*.176,.149,.034,IRON)
+	var feed:=sill+axis*.108+Y*(SILL-.075)+normal*.102
+	b.pipe(door-axis*.242+Y*.997,feed,.027,B.ZINC,7)
+	b.pipe(feed,feed+axis*(2.*depth-.218),.024,IRON,7)
+	for shift in [0.,2.*depth-.218]:
+		var line:Vector3=feed+axis*float(shift)
+		b.pipe(line,line-Y*.981,.026,IRON,8)
+		b.pipe(line-Y*.981,line-Y*.981+axis*(-.088 if shift==0 else .088),.026,B.ZINC,8)
+	# Maintenance ladder stands one jamb over, served by the same apron.
+	var foot:=sill+axis*(depth/3.)+normal*.157
+	for side:float in [-1.,1.]:
+		var stile:=foot+axis*.176*side
+		b.pipe(stile-Y*.022,stile+Y*3.153,.022,RUST,8)
+		for h:float in [.307,1.57,2.856]:
+			var rise:=stile+Y*h
+			b.pipe(rise,sill+axis*(depth/3.)+Y*h,.015,B.ZINC,7)
+	for j in 15:
+		var rung:=foot+Y*(.151+.195*j)
+		b.pipe(rung-axis*.176,rung+axis*.176,.016,SAND if j%4==0 else B.ZINC,7)
+
+func _oil_load(b:B,p:Vector3,n:int):
+	Yard.skid(b,p,1.426,.947)
+	for i in n:
+		var at:=p+X*(-.455+.457*i)+Y*.176
+		b.pipe(at,at+Y*.619,.208,BLUE if i else RUST,16)
+		for h:float in [.007,.192,.403,.604]:
+			b.pipe(at+Y*h,at+Y*(h+.022),.22,IRON,16)
+		b.pipe(at+Y*.619,at+Y*.627,.179,B.ZINC,16)
+		b.pipe(at+X*.112+Y*.624,at+X*.112+Y*.647,.039,IRON,8)
+		var band:=at+Y*.651
+		b.beam(band-Z*.19,band+Z*.192,.048,.029,B.PINE)
+		for s:float in [-1.,1.]:
+			b.beam(band+Z*.185*s,at+Z*.358*s-Y*.054,.046,.027,B.PINE)
+	if n==2:
+		var kit:=p+X*.43+Y*.333
+		b.block(kit,Vector3(.377,.321,.58),.033,B.TIMBER)
+		for side in [-1.,1.]:
+			var cleat:=kit+Z*.174*float(side)+Y*.165
+			b.beam(cleat-X*.192,cleat+X*.191,.055,.041,B.PINE)
+
+func _winch(b:B,p:Vector3):
+	# Portable snow-fence wire winch, reeved and locked on its towing skid.
+	Yard.skid(b,p,1.54,.987)
+	var centre:=p+Y*.538
+	for s:float in [-1.,1.]:
+		var cheek:=centre+X*.403*s
+		b.pipe(cheek-X*.024,cheek+X*.024,.321,RUST,16)
+		var bearing:=centre+X*.504*s
+		for edge:float in [-1.,1.]:
+			b.beam(bearing,p+X*.504*s+Z*.303*edge+Y*.143,.084,.104,BLUE)
+		b.pipe(bearing-X*.134,bearing+X*.134,.078,IRON,9)
+		b.pipe(bearing+X*.129*s,bearing+X*.153*s,.054,SAND,8)
+	for i in 18:
+		var eye:=centre-X*(.367-i*.042)
+		b.pipe(eye-X*.016,eye+X*.024,.239+sin(i*3.81)*.013,B.ZINC if i%3 else CONCRETE,16)
+	b.pipe(centre+Y*.05+Z*.206,p+Z*.388+Y*.169,.018,IRON,8)
+	b.block(p+Z*.398+Y*.207,Vector3(.192,.093,.118),.024,B.TIMBER)

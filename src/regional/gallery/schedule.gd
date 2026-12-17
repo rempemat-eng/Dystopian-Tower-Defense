@@ -13,7 +13,7 @@ const BOOK:=[
 	["In the clear",1.43,1.08,3.47,"brbnbr rrbrbb rbkbrb rbnbrb rbrbkb","Cover the ridge. Gliders fly straight over the roof."],
 	["Western drift",1.73,1.03,3.38,"qrbrrbn bbvrnbn rbrrbh bbrobb nnrbrb","Break up the escorts before the Road boss calls them on."],
 	["Gravel seam",1.78,1.01,3.26,"cbhrbb hrbrsc brhcbhb rbbrbh zrrbrb","Place a gun on the bend to catch Augers coming up."],
-	["Across the ridge",1.85,1.01,3.22,"bbrrnbr brbnbn rbbrrb brrknbr rrnbrbb","Watch the sky between ski convoys."],
+	["Across the ridge",1.85,1.01,3.22,"bbrrnbr brbnbn rbbrrb brrnnbr rrnbrbb","Catch the pair of skiers tucked behind the riders."],
 	["Drover convoy",1.96,.98,3.29,"rrnrbh qrbnbbr hrbsrbh rbbrbz rbhrbrb","Queue the trucks behind the train and catch the riders coming out."],
 	["Snow poles",1.84,1.04,3.36,"rrbbrb rbbrbb rbrnbn rnbrbb rbrbrb","Refit below the gallery before the boiler comes through."],
 	["Travelling fire",2.09,.96,3.21,"qrbbrbb nBrbbnn rrnbnr robrbb rrnbnrb","The reinforced boiler sends skiers racing behind the upper train."],

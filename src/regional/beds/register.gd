@@ -22,7 +22,7 @@ const SITES:=[
 	Vector2(-15.12,5.98),Vector2(-14.86,-6.08),Vector2(4.67,-2.8),
 	Vector2(.64,-6.21),Vector2(4.88,1.12)]
 const WORKS:=[
-	["tank",Vector2(22.91,.04),Vector2(2.11,2.11),0.],
+	["tank",Vector2(23.362,.04),Vector2(2.11,2.11),0.],
 	["wash",Vector2(18.31,-9.08),Vector2(2.64,1.63),0.],
 	["plant",Vector2(20.42,6.73),Vector2(2.21,1.45),0.],
 	["inlet",Vector2(-22.68,1.05),Vector2(2.2,1.46),0.]]

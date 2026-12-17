@@ -22,7 +22,8 @@ const GALV:=Color("767a6f")
 const STEP:=Color("a5a08d")
 const LIMESTONE:=Color("776f61")
 const WATER:=Color("56a29a")
-const GLASS:=Vector3(20.96,.012,1.89)
+const GLASS:=Vector3(21.412,.012,1.89)
+const HALF_DECK:=1.485
 var rakes:Array[MeshInstance3D]=[]
 var gates:Array[MeshInstance3D]=[]
 var fill:MeshInstance3D
@@ -41,7 +42,14 @@ func _mark_road(p:Vector3)->bool:
 
 func _fd_pave(batch,path:Array,layer:float):
 	var first:int=batch.verts.size()
-	super._fd_pave(batch,path,layer)
+	# Keep the first vehicles on an approach instead of exposing a
+	# transverse cut through the road at the widest camera setting.
+	var row:Array=[]
+	var entry:Vector2=path.front()
+	var out:Vector2=path[1].direction_to(entry)
+	for j in range(60,0,-1):row.append(entry+out*.16*j)
+	row.append_array(path)
+	super._fd_pave(batch,row,layer)
 	for i in range(first,batch.verts.size()):
 		var v:Vector3=batch.verts[i]
 		if v.y>.025:continue
@@ -130,13 +138,13 @@ func _apron(b:B,water:B,path:Array,side:float):
 
 func _bridge(b:B):
 	var midpoint:=Vector3(15.83,0.,.04)
-	b.block(midpoint-Y*.102,Vector3(4.09,.211,2.91),.07,LIMESTONE)
+	b.block(midpoint-Y*.102,Vector3(4.09,.211,3.161),.07,LIMESTONE)
 	for side:float in [-1.,1.]:
 		var abut:=midpoint+X*(side*1.583)
 		b.block(abut-Y*.42,Vector3(.61,.432,3.36),.048,IRON)
 		b.block(abut-Y*.277,Vector3(.483,.141,3.26),.038,STEP)
 		b.beam(abut-Z*1.2+Y*.041,abut+Z*1.2+Y*.041,.032,.008,IRON)
-		var corner:=midpoint+Z*side*1.376
+		var corner:=midpoint+Z*side*HALF_DECK
 		b.beam(corner-X*1.992,corner+X*1.992,.193,.148,GALV)
 		b.beam(corner-X*1.707-Y*.172,corner+X*1.707-Y*.172,.132,.183,IRON)
 		for i in 6:
@@ -157,10 +165,10 @@ func _bridge(b:B):
 			b.beam(collar,collar-Z*.21*side,.051,.05,IRON)
 
 func _depot(b:B):
-	var tank:=Vector3(22.91,0.,.04)
+	var tank:=Vector3(Stop.WORKS[0][1].x,0.,Stop.WORKS[0][1].y)
 	# Shipping apron beyond the last axle. Both hose ends terminate in
 	# the wall of the vessel, at the side of the reversing bay.
-	b.block(tank-X*2.41-Y*.049,Vector3(1.98,.104,2.36),.13,LIMESTONE)
+	b.block(tank-X*2.636-Y*.049,Vector3(2.432,.104,2.36),.13,LIMESTONE)
 	b.pipe(tank-Y*.095,tank+Y*.217,2.016,LIMESTONE,38)
 	b.pipe(tank+Y*.212,tank+Y*.263,1.944,IRON,40)
 	b.pipe(tank+Y*.226,tank+Y*2.287,1.764,WASH,44)
@@ -187,6 +195,7 @@ func _depot(b:B):
 	var vent:=tank+Y*2.41+Z*.119+X*.89
 	b.pipe(vent,vent+Y*.194,.077,IRON,12)
 	b.pipe(vent+Y*.19,vent+Y*.294,.148,CORK,16,.036)
+	b.block(GLASS-Y*.036,Vector3(.71,.108,.549),.021,LIMESTONE)
 	fill=West.meter(b,GLASS,tank+Vector3(-.44,0.,1.41),WATER)
 	Kit.cage(b,GLASS+Y*1.32)
 	red=Kit.light().finish("Low level",true)
@@ -194,7 +203,7 @@ func _depot(b:B):
 	red.hide()
 	add_child(red)
 	add_child(fill)
-	var s:=Vector3(20.04,-.027,-1.53)
+	var s:=Vector3(20.492,-.027,-1.53)
 	b.block(s+Y*.146,Vector3(.61,.318,.57),.031,LIMESTONE)
 	b.pipe(s+Y*.257,s+Y*.95,.134,WASH,14)
 	for h in [.313,.751,.923]:
@@ -212,9 +221,9 @@ func _works(b:B):
 	var works:=Vector3(18.31,-.046,-9.08)
 	var shed:=Vector3(-22.68,-.046,1.05)
 	var plant:=Vector3(20.42,-.046,6.73)
-	West.drive(b,[Vector2(-27.,3.56),Vector2(-23.,3.33),Vector2(-19.4,3.43),Vector2(-19.12,6.16),Vector2(-19.7,8.09)],251,LIMESTONE,-.022,.746)
-	West.drive(b,[Vector2(18.54,-.87),Vector2(18.97,-4.64),Vector2(19.46,-6.73),Vector2(24.21,-6.92),Vector2(31.,-7.07)],271,LIMESTONE,-.021,.697)
-	West.drive(b,[Vector2(29.,9.84),Vector2(24.34,9.08),Vector2(20.,9.14),Vector2(18.56,8.12),Vector2(18.61,2.6),Vector2(18.89,.86)],173,LIMESTONE,-.026,.684)
+	West.drive(b,[Vector2(-37.,3.56),Vector2(-23.,3.33),Vector2(-19.4,3.43),Vector2(-19.12,6.16),Vector2(-19.7,8.09)],251,LIMESTONE,-.022,.746)
+	West.drive(b,[Vector2(18.54,-.87),Vector2(18.97,-4.64),Vector2(19.46,-6.73),Vector2(24.21,-6.92),Vector2(37.,-7.07)],271,LIMESTONE,-.021,.697)
+	West.drive(b,[Vector2(37.,9.84),Vector2(24.34,9.08),Vector2(20.,9.14),Vector2(17.64,8.53),Vector2(18.02,3.4),Vector2(18.61,2.6),Vector2(18.89,.86)],173,LIMESTONE,-.026,.684)
 	b.bay(shed,[LIMESTONE,OX,IRON,OX,B.ZINC,LIMESTONE])
 	Kit.plate(b,shed-X*1.035+Z*1.101+Y*1.267,"RAW",.96,.213,IRON,.127)
 	# Drive shaft housing, extractor and a pair of intakes by the flume.
@@ -247,19 +256,77 @@ func _works(b:B):
 	Store.vent(b,works+Y*2.315+X*.68,1.357)
 	b.bay(plant,[B.RUST,OX,IRON,B.PATINA,IRON,LIMESTONE])
 	Kit.plate(b,plant-X*.894+Z*1.096+Y*1.251,"CLEAR",.969,.21,B.PATINA,.146)
-	b.supply(Vector3(-20.85,.36,.24),Vector3(-17.12,.38,.24),.157,-.058,WASH)
+	b.supply(Vector3(-20.85,.193,.24),Vector3(-17.12,.179,.24),.157,-.058,WASH)
 	b.supply(Vector3(21.624,.34,5.947),Vector3(23.963,.35,5.941),.13,-.058,WASH)
 	b.supply(Vector3(23.963,.35,5.941),Vector3(23.963,.343,1.327),.127,-.058,WASH)
 	b.supply(Vector3(16.129,.619,-9.06),Vector3(14.31,.584,-9.06),.144,-.046,WASH)
 	b.pipe(Vector3(14.31,.606,-9.06),Vector3(14.31,-.315,-9.06),.149,IRON,10)
-	b.fence(Vector3(24.43,0.,-4.37),Vector3(24.67,0.,-1.59),2)
-	b.fence(Vector3(17.09,0.,4.05),Vector3(16.705,0.,7.987),3)
+	b.fence(Vector3(24.44,0.,-5.379),Vector3(24.654,0.,-3.016),2)
+	b.fence(Vector3(17.089,0.,3.64),Vector3(16.841,0.,8.092),3)
 	b.park(Vector3(22.91,-.051,-4.624),-.114,2,Color("60634b"))
 	Store.skid(b,Vector3(-19.37,-.061,-1.57),1.43,.851)
 	for j in 6:
 		var axis:=Vector3(-19.37,-.061,-1.57)+Z*(j%3-1)*.253+Y*(.277+int(j/3)*.203)
 		b.pipe(axis-X*.744,axis+X*.744,.114,OX if j%2 else WASH,12)
 		b.pipe(axis+X*.738,axis+X*.763,.086,IRON,12)
+
+# Filter screens, spare pump lids, coagulant barrels and the low
+# backwash manifolds ride on skids. Move a skid if its bay is occupied.
+func _stores(fixed:B,store:Callable):
+	for at:Vector3 in [Vector3(.96,0.,-3.08),Vector3(5.09,0.,3.46),Vector3(1.82,0.,2.68)]:
+		var b:B=store.call()
+		Store.skid(b,at,1.37,.94)
+		if at.z>3.:
+			for j in 2:
+				var c:=at+X*(j-.5)*.586+Y*.168
+				var hue:=WASH if j else OX
+				b.pipe(c,c+Y*.534,.251,hue,16)
+				for y in [.014,.294,.518]:
+					b.pipe(c+Y*y,c+Y*(y+.027),.258,IRON,16)
+				b.pipe(c+Y*.544,c+Y*.559,.235,hue.lightened(.1),16)
+				b.pipe(c+Y*.555-X*.156,c+Y*.609-X*.156,.041,CORK,10)
+			continue
+		if at.z<0.:
+			for x:float in [-.51,.51]:
+				for side:float in [-1.,1.]:
+					var foot:=at+X*x+Z*.321*side
+					b.beam(foot+Y*.163,at+X*x+Y*.869,.066,.079,IRON)
+			b.pipe(at-X*.624+Y*.86,at+X*.624+Y*.86,.042,OX)
+			for side:float in [-1.,1.]:
+				var seat:=at+Z*.369*side+Y*.176
+				var head:=at+Z*.071*side+Y*.817
+				b.beam(seat-X*.67,seat+X*.67,.073,.072,GALV)
+				b.beam(head-X*.67,head+X*.67,.065,.076,GALV)
+				for j in 16:
+					var dx:=X*(j-7.5)*.078
+					b.beam(seat+dx,head+dx,.044,.05,WASH if j%3 else GALV)
+		else:
+			for i in 3:
+				var p:=at+Z*(i-1)*.311+Y*.318
+				b.pipe(p-X*.701,p+X*.701,.127,OX if i==0 else GALV,12)
+				for dir:float in [-1.,1.]:
+					var tip:=p+X*.625*dir
+					b.pipe(tip,tip+X*.062*dir,.153,IRON,12)
+					b.pipe(tip+X*.072*dir,tip+X*.077*dir,.089,Color("282727"),12)
+			for pos:float in [-.4,.4]:
+				b.beam(at+X*pos-Z*.46+Y*.45,at+X*pos+Z*.46+Y*.45,.04,.02,CORK)
+				for s:float in [-1.,1.]:
+					var stud:=at+X*pos+Z*.46*s
+					b.beam(stud+Y*.163,stud+Y*.459,.043,.022,CORK)
+	# The bays drain through a pair of tapered slots between the two rakes.
+	for dx:float in [-.06,.06]:
+		var a:=Vector3(-8.705+dx,-.002,-4.198)
+		fixed.beam(a,a+Z*8.396,.063,.019,IRON)
+	for j in 52:
+		var c:=Vector3(-8.705,.009,(j-25.5)*.16)
+		fixed.beam(c-X*.13,c+X*.13,.045,.03,GALV)
+	for v:Vector3 in [Vector3(2.23,-.004,-.417),Vector3(-12.03,-.004,5.8),Vector3(-1.14,-.004,-5.96)]:
+		fixed.block(v,Vector3(1.425,.019,.81),.019,LIMESTONE)
+		for j in 8:
+			var c:=v+Z*(j-3.5)*.079+Y*.009
+			fixed.beam(c-X*.611,c+X*.612,.037,.01,IRON)
+		for dx:float in [-.441,.441]:
+			fixed.beam(v+X*dx-Z*.378+Y*.021,v+X*dx+Z*.378+Y*.021,.065,.016,GALV)
 
 func build_site(map):
 	rain.seed=713521
@@ -276,6 +343,7 @@ func build_site(map):
 		rakes.append(rake)
 	_bridge(terrain)
 	_works(terrain)
+	_yard_stock(terrain,_stores)
 	_depot(terrain)
 	fixed_surface.add_child(terrain.finish("Water filters"))
 	var flow:=water.finish("Wetland")
@@ -285,6 +353,7 @@ func build_site(map):
 	add_child(flow)
 
 func sync_local(g,t:float):
+	_clear_stock(g.towers)
 	var wash=g.rules
 	for i in 2:
 		var remaining:float=wash.until-wash.clock if wash.bank==i else 0.

@@ -38,7 +38,8 @@ const BLOCKS:=[
 	["tap",Vector2(-1.62,6.839),Vector2(.654,.547),0.],
 	["tap",Vector2(1.62,6.839),Vector2(.654,.547),0.],
 	["valve",Vector2(.04,5.64),Vector2(.49,1.54),0.],
-	["forecourt",Vector2(0.,8.713),Vector2(3.18,1.24),0.]]
+	["forecourt",Vector2(0.,8.713),Vector2(3.18,1.24),0.],
+	["queue",Vector2(0.,10.923),Vector2(3.242,.775),0.]]
 class Town extends Game:
 	# Both marked groups are in the visible manifest from dispatch.
 	# A broken coupling may advance a release, never create extra cabs.
@@ -70,13 +71,13 @@ static func definition()->Dictionary:
 	fleet.v={"type":"service","name":"Patch balloon","windborne":true,"lee":-16.4,"hp":57,"speed":2.96,"length":1.84,"reward":3,"damage":2}
 	fleet.m={"type":"manifold","name":"Manifold truck","hp":141,"speed":2.81,"length":2.95,"link":0.,"reward":5,"damage":3,
 		"hint":"Close its hose with a Tow hook or the next raid takes one extra water."}
-	fleet.w={"type":"boss","machine":"mainhead","name":"Head of line","stage":0,"hp":453,"speed":1.82,"length":8.66,"armor":3,"reward":21,"damage":6,
+	fleet.w={"type":"boss","machine":"mainhead","name":"Head of line","stage":0,"hp":425,"speed":1.82,"length":8.66,"armor":3,"reward":21,"damage":6,
 		"hint":"Cut the tank and pump loose, then break the exposed intake."}
 	var sky:=[BATH.front(),Vector2(-16.41,-5.37),Vector2(-11.37,1.13),Vector2(-6.19,6.32),BATH.back()]
 	return {"id":"taps","title":"Tap street","rules":preload("res://src/regional/taps/taps.gd"),
 		"traffic":preload("res://src/regional/taps/lanes.gd"),"backdrop":"res://src/regional/taps/scenery.gd",
 		"start":SITES.front(),"sites":SITES,"depot":BATH.back(),"road":BATH,"lower":MARKET,
 		"shoulder":1.04,"shoulder_run":3,"sky":sky,"ridge":sky,"high_from":1,
-		"scenery":BLOCKS,"blocks":range(BLOCKS.size()-2),"rocks":[],"reservoir":Vector2.ZERO,"basin":Vector2.ZERO,
+		"scenery":BLOCKS,"blocks":range(BLOCKS.size()-3),"rocks":[],"reservoir":Vector2.ZERO,"basin":Vector2.ZERO,
 		"bounds":Rect2(-25.,-11.78,50.,23.7),"clearance":1.98,"waves":Schedule.rows(),"convoy":fleet,
 		"equipment":{"relief":90},"palette":{},"star_water":12,"goal":2,"objective":"GUARD BOTH TAPS"}

@@ -87,7 +87,7 @@ func _cut(b:B):
 	b.block(Vector3(1.105,.39,0),Vector3(.22,.297,.643),.038,MARK)
 	b.block(Vector3(1.372,.359,0),Vector3(.109,.658,1.237),.048,WRAP)
 	b.block(Vector3(1.649,.656,0),Vector3(.58,.097,1.24),.03,MARK)
-	b.block(Vector3(1.641,.704,0),Vector3(.536,.029,1.166),.024,ICE)
+	b.block(Vector3(1.641,.704,0),Vector3(.536,.029,1.166),.024,ICE.darkened(.34))
 	for s:float in SIDES:
 		var pivot:=Vector3(.835,.454,.468*s)
 		var edge:=Vector3(1.359,.189,.546*s)
@@ -173,9 +173,14 @@ func _init(_branch:int=-1):
 	_tracks(b)
 	_cut(b)
 	_sledge(b)
-	cab(b,Vector3(.511,.512,0),MARK,BONE,false,false)
+	cab(b,Vector3(.511,.512,0),MARK,Color("8d7961"),false,false)
 	b.block(Vector3(-.261,.618,0.),Vector3(.87,.351,.648),.049,WRAP)
-	b.block(Vector3(-.28,.798,0.),Vector3(.849,.065,.619),.041,ICE)
+	b.block(Vector3(-.28,.798,0.),Vector3(.849,.065,.619),.041,ICE.darkened(.31))
+	# Frost collects on the seams. The louvres stay dark over the warm block.
+	for j in 6:
+		var fin:=Vector3(-.565+.109*j,.834,-.063)
+		b.block(fin,Vector3(.044,.02,.356),.006,IRON)
+		b.block(fin+X*.019+Y*.008,Vector3(.01,.012,.318),.004,TIN)
 	exhaust(b,Vector3(-.473,.743,.203),.55)
 	# Both rods are braced back into the snowplough chassis.
 	for s:float in SIDES:

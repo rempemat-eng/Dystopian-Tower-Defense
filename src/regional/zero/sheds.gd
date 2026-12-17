@@ -99,3 +99,69 @@ static func buildings(b:B):
 	shed(b,Vector3(-9.18,0,4.17),Vector2(1.13,.73),1.53,ZINC,"05")
 	track(b,[Vector2(-13.6,3.92),Vector2(-13.72,5.42),Vector2(-14.64,6.57),Vector2(-15.17,9.12)],9)
 	track(b,[Vector2(-9.4,4.93),Vector2(-9.41,5.46),Vector2(-10.96,6.62),Vector2(-12.25,6.84),Vector2(-14.61,6.63)],11)
+
+static func reel(b:B,p:Vector3,r:float):
+	var drum:=p+Y*(r+.011)
+	for side:float in [-1.,1.]:
+		var edge:=drum+X*side*.373
+		b.pipe(edge-X*.036,edge+X*.036,r,OX,16)
+		b.pipe(edge+X*side*.031,edge+X*side*.079,r*.31,IRON,10)
+		for i in 7:
+			var v:=Z.rotated(X,TAU*i/7.)
+			b.beam(edge+X*side*.039+v*r*.18,edge+X*side*.041+v*r*.946,.034,.048,LIP)
+		var shoe:=p+Z*r*.47*side+Y*.043
+		b.beam(shoe-X*.448,shoe+X*.448,.109,.085,OAK)
+	for i in 9:
+		var loop:=drum+X*(.074*i-.331)
+		b.pipe(loop,loop+X*.072,r*(.67+.005*i),IRON.lightened(.026*(i%4)),15)
+	b.beam(p-Z*(r+.038),drum+Y*r*.72-Z*.262,.047,.034,PLATE)
+	b.beam(drum+Y*r*.72-Z*.262,drum+Y*r*.729+Z*.241,.047,.034,PLATE)
+	b.beam(drum+Y*r*.729+Z*.241,p+Z*(r+.05),.047,.034,PLATE)
+
+static func wash(b:B):
+	# Decanting bench. Floc settles in the open trough and the screened
+	# water goes through a suction pump to the two rinse baths.
+	var floor_:=Vector3(9.22,.013,8.82)
+	track(b,[Vector2(4.07,4.13),Vector2(5.18,5.28),Vector2(6.88,6.33),Vector2(9.63,6.52),
+		Vector2(12.93,6.29),Vector2(15.03,5.68),Vector2(16.62,4.06),Vector2(18.,2.75),
+		Vector2(18.18,1.07),Vector2(17.13,-1.23)],2)
+	track(b,[Vector2(6.98,6.43),Vector2(4.09,6.87),Vector2(2.6,7.41),Vector2(1.32,8.)],3)
+	track(b,[Vector2(14.73,-1.47),Vector2(15.24,-2.81),Vector2(16.87,-3.66),Vector2(17.81,-5.36),Vector2(18.66,-6.24)],4)
+	track(b,[Vector2(10.34,-7.91),Vector2(11.78,-6.47),Vector2(14.24,-6.09),Vector2(16.76,-5.49),Vector2(17.4,-4.92)],6)
+	for x in 7:
+		for z in 3:
+			var slab:=floor_+Vector3((x-3)*1.184,.021,(z-1)*.866)
+			b.block(slab,Vector3(1.18,.101,.861),.032,STONE.darkened(.039*((x+z)%3)))
+	var trough:=floor_+Vector3(-2.28,.068,-.016)
+	b.block(trough+Y*.316,Vector3(3.19,.633,1.71),.074,LIP)
+	for side:float in [-1.,1.]:
+		var beam:=trough+Y*.666+Z*.814*side
+		b.beam(beam-X*1.605,beam+X*1.605,.11,.098,ZINC)
+		var end:=trough+Y*.659+X*1.536*side
+		b.beam(end-Z*.825,end+Z*.825,.109,.101,PIPE)
+		for x in 7:
+			var foot:=beam+X*(x-3)*.482+Z*side*.047
+			b.beam(foot,foot-Y*.648,.042,.074,IRON)
+	for j in 3:
+		var cell:=trough+Y*.639+X*(j-1)*1.009
+		b.block(cell,Vector3(.968,.014,1.526),.006,[Color("795543"),Color("766551"),Color("475752")][j])
+		for i in 5:
+			var ripple:=cell-X*(.281-.106*i)+Y*.011+Z*sin(5.615*i+j)*.564
+			b.line(ripple,ripple+Z*(.106+.026*i),.018,Color("8e8171"))
+	for dx:float in [-.49,.51]:
+		var grate:=trough+X*dx+Y*.7
+		b.beam(grate-Z*.804,grate+Z*.804,.041,.107,IRON)
+	var motor:=floor_+Vector3(.016,.081,0)
+	b.pump_motor(motor)
+	var mouth:=motor+Y*.442
+	b.pipe(mouth,trough+Y*.443+X*1.524,.092,PIPE,10)
+	var header:=mouth+Z*.942
+	b.pipe(mouth,header,.094,PIPE,10)
+	b.supply(header,header+X*3.17,.097,.115,PIPE)
+	for i in 2:
+		var tub:=floor_+X*(1.415+i*1.716)-Z*.241+Y*.078
+		Yard.basin(b,tub,.724 if i==0 else .637,OX if i else PIPE,Color("496d64") if i else Color("425550"))
+		b.pipe(header+X*(1.417+i*1.716),tub+Y*.406+Z*.487,.078,PIPE,10)
+	var edge:=floor_+Z*1.287
+	b.fence(edge-X*4.141,edge+X*4.128,5)
+	b.fence(edge+X*4.128,edge+X*4.128-Z*2.143,2)

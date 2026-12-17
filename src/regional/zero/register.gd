@@ -33,7 +33,8 @@ const BLOCKS:=[
 	["stores",Vector2(-12.91,2.83),Vector2(2.24,1.07),0.],
 	["tools",Vector2(-9.18,4.17),Vector2(1.13,.73),0.],
 	["tower",Vector2(9.38,-3.14),Vector2(.24,.24),0.],
-	["head",Vector2(19.52,-6.08),Vector2(.69,.81),0.]]
+	["head",Vector2(19.52,-6.08),Vector2(.69,.81),0.],
+	["wash",Vector2(9.22,8.82),Vector2(4.31,1.41),0.]]
 class Spring extends Game:
 	func concealed(e:Dictionary)->bool:
 		# Seeing the tarpaulin never confers the Night watch damage bonus.

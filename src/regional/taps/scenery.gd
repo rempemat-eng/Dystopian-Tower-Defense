@@ -1,6 +1,7 @@
 extends "res://src/regional/site.gd"
 ## Two public standpipes take water from the last gravity tank.
 ## Market and baths keep warm windows while daylight leaves the slates.
+const Yard=preload("res://src/regional/taps/yard.gd")
 const B=preload("res://src/fieldworks.gd")
 const Q=preload("res://src/regional/taps/quarter.gd")
 const A=preload("res://src/regional/taps/aqueduct.gd")
@@ -125,6 +126,8 @@ func build_site(m):
 	_floor(b)
 	_street_edge(b,m.road)
 	_street_edge(b,m.lower)
+	var amber:=B.new()
+	Yard.court(b,amber)
 	A.gallery(b)
 	A.tank(b)
 	gauge=A.gauge()
@@ -151,6 +154,13 @@ func build_site(m):
 			"market":Q.market(b,p)
 			"dwellings":Q.dwelling(b,p,zone[2],i)
 			"cistern":Q.cistern(b,p)
+	var bath:=Vector3(-18.84,0.,5.09)
+	Yard.nameplate(b,bath+Vector3(.073,1.938,1.319),"BATH",1.313)
+	Yard.nameplate(b,Vector3(6.62,2.091,-7.963),"WASH",1.069)
+	for mark in [[bath+Vector3(-2.2,0.,1.162),X], [Vector3(-13.89,0.,-7.23),X], [Vector3(22.548,0.,6.977),-X], [Vector3(14.445,0.,2.253),X], [Vector3(-23.186,0.,-4.41),-X], [Vector3(8.77,0.,-7.837),-X], [Vector3(18.93,0.,10.883),-X]]:
+		Yard.pole(b,amber,mark[0],2.38,mark[1])
+	windows=amber.finish("TapLanterns",true)
+	add_child(windows)
 	_yard_stock(b,_stocks)
 	fixed_surface.add_child(b.finish("TapQuarter"))
 	for j in 2:_reserve_balloon()
@@ -161,6 +171,14 @@ func _reserve_balloon():
 	Finish.finish(rig,16,"service")
 	rig.visible=false
 	balloons.append(rig)
+
+func advance(time:float):
+	if not windows:return
+	var fire:=.867+.022*sin(time*4.1)+.012*sin(time*7.9+.47)
+	var age:=time-flood
+	if age>=0. and age<1.14:fire+=.39*absf(sin(age*9.7))*(1.-age*.83)
+	var glass:=windows.material_override as StandardMaterial3D
+	glass.albedo_color=Color(1.,1.,1.,fire)
 
 func sync_local(g,time:float):
 	_clear_stock(g.towers)
