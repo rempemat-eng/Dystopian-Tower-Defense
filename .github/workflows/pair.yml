@@ -67,7 +67,7 @@ jobs:
         test "$PLAN" != field || controls=""
         # Same Mac for the candidate and the measured high-water marks
         # from the eight-road scan (thaw calls, pass primitives).
-        test "$PLAN" != gate || controls="thaw deadwater"
+        [[ "$PLAN" != gate && "$PLAN" != "$SITE" ]] || controls="thaw deadwater"
         if [[ "$PLAN" == controls ]]; then roads="$controls"; else roads="$controls $SITE"; fi
         for road in $roads; do
           log="$RUNNER_TEMP/$SITE-$road.log"
