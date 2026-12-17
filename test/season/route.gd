@@ -49,7 +49,7 @@ class Selector extends Control:
 		var issue:String=Gate.starter(site,ISSUE[i])
 		var order:Array=Gate._file(site,"orders").get_script_constant_map()[ISSUE[i].to_upper()]
 		for pick in order:
-			if pick[1]==ANCHOR[selected][i]:
+			if pick[1] is String and pick[1]==ANCHOR[selected][i]:
 				return POSTS[issue]+"  +  "+POSTS[pick[1]]
 		return POSTS[issue]
 	func _write(point:Vector2,text:String,span:int,tint:Color):
