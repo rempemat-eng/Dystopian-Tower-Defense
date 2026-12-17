@@ -200,14 +200,17 @@ static func _pitch(b,n:int,q:bool,e:bool):
 		for d:float in BOTH:
 			var leg:=ends+X*.239*d
 			_tie(b,leg,.099)
-			b.pipe(leg,leg+Y*(.934 if q else .65),.044,HAMMER)
+			b.pipe(leg,leg+Y*((.50 if n==6 else .934) if q else .65),.044,HAMMER)
 		if q:
-			b.pipe(ends+Y*.044,ends+Y*1.041,.142,GUN,12)
+			# The twin burners of the final rig slew over the manifold.
+			# Recess its pressure vessel below their return stroke.
+			var reach:=.50 if n==6 else 1.
+			b.pipe(ends+Y*.044,ends+Y*1.041*reach,.142,GUN,12)
 			for j in 8:
-				var foot:=ends+Y*(.479+j*.073)
-				b.pipe(foot,foot+Y*.043,.186,BRASS,20)
-			b.pipe(ends+Y*.975-X*.268,ends+Y*.975+X*.268,.055,TRIM)
-			b.pipe(ends+Y*1.03,ends+Y*1.173,.097,HAMMER,12)
+				var foot:=ends+Y*(.479+j*.073)*reach
+				b.pipe(foot,foot+Y*.043*reach,.186,BRASS,20)
+			b.pipe(ends+Y*.975*reach-X*.268,ends+Y*.975*reach+X*.268,.055,TRIM)
+			b.pipe(ends+Y*1.03*reach,ends+Y*1.173*reach,.097,HAMMER,12)
 		else:
 			for i in 3:
 				var nozzle:=ends+X*(i-1)*.225
@@ -228,6 +231,11 @@ static func _sight(b,n:int,q:bool,e:bool):
 		_tie(b,leg,.093)
 		b.beam(leg,tip,.041,.038,GUN)
 	b.pipe(foot,tip,.034,BRASS)
+	if e and n==6:
+		# Move the pair of field glasses to an outboard slide. The
+		# full length of the marksman's mat must swing over the deck.
+		b.beam(tip,tip+X*.21,.067,.042,HAMMER)
+		tip+=X*.21
 	for d:float in BOTH:
 		var lens:=tip+Z*.102*d
 		b.pipe(lens-X*.196,lens+X*.11,.056,GREEN,14,.103)
@@ -239,14 +247,15 @@ static func _sight(b,n:int,q:bool,e:bool):
 	if n>=3:
 		for s:float in BOTH:
 			var rim:=Z*.878*s
-			for d:float in BOTH:_tie(b,rim+X*.37*d+Y*.311,.101)
+			var height:=.286 if n==6 and e else .387
+			for d:float in BOTH:_tie(b,rim+X*.37*d+Y*(height-.013),.101)
 			for i in 8:
 				if s>0 and (i<3 or i>5):continue
-				var pt:=rim+Y*.387+X*.126*(i-3.5)
-				var toe:=pt-X*(i-3.5)*.026-Z*(.018+.013*absf(i-3.5))*s-Y*(.275+.02*cos(i*8.))
+				var pt:=rim+Y*height+X*.126*(i-3.5)
+				var toe:=pt-X*(i-3.5)*.026-Z*(.018+.013*absf(i-3.5))*s-Y*(height-.112+.02*cos(i*8.))
 				b.beam(pt,toe,.131,.038,([HIDE,Color("827459"),GREEN,DUST][(3*i+1)%4]))
 				b.beam(pt-Y*.036,toe-X*.01,.021,.042,HIDE)
-			b.pipe(rim+Y*.376-X*.594,rim+Y*.376+X*.592,.035,HAMMER)
+			b.pipe(rim+Y*(height-.011)-X*.594,rim+Y*(height-.011)+X*.592,.035,HAMMER)
 	if q:
 		var heel:=Vector3(-.91,1.383,.013)
 		_tie(b,heel-Y*.822)
@@ -388,13 +397,17 @@ static func _bottles(b,n:int,q:bool,e:bool):
 			b.beam(flank+Y*.405,flank+Y*.434,.148,.445,DUST)
 	if q:
 		for i in 4:
+			# The extra-long Q3 cradle traverses the whole forward quarter.
 			var spindle:=Vector3(.794-.176*i,.341+i*.208,-.812)
+			if n==6:spindle.z-=.274
 			b.pipe(spindle-Z*.117,spindle+Z*.111,.111,OX,12)
 			b.pipe(spindle+Z*.11,spindle+Z*.155,.098,HAMMER,12)
 			b.pipe(spindle+Z*.154,spindle+Z*.171,.031,BRASS,8)
 			if i>0:b.beam(spindle,spindle+X*.176-Y*.208,.163,.079,GUN)
-		_tie(b,Vector3(.419,.765,-.812))
-		b.beam(Vector3(.794,.341,-.812),Vector3(.897,.224,-.299),.079,.053,TRIM)
+		_tie(b,Vector3(.419,.419 if n==6 else .765,-.812))
+		var rail_z:=-1.086 if n==6 else -.812
+		b.beam(Vector3(.794,.341,rail_z),Vector3(.897,.224,-.299),.079,.053,TRIM)
+		if n==6:b.beam(Vector3(.419,.419,-.812),Vector3(.419,.765,rail_z),.06,.076,HAMMER)
 	elif e:
 		for d:float in BOTH:
 			var mast:=Vector3(d*.35,.347,-.891)

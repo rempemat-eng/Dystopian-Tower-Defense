@@ -134,7 +134,11 @@ static func _monitor(b,stage:int,branch:int):
 		b.beam(port,base-Z*.283,.092,.08,IRON)
 		b.pipe(port,port+Z*.46,.054,ENAMEL)
 		b.block(port-Y*.079,Vector3(.156,.153,.142),.022,STEEL)
-		b.pipe(port,port+Y*.237,.094,ENAMEL,12)
+		var riser:=port+Y*.56
+		b.pipe(port,riser+Y*.237,.094,ENAMEL,12)
+		for h in [.156,.573]:
+			b.pipe(port+Y*h,port+Y*(h+.043),.126,BRASS,10)
+		port=riser
 		b.pipe(port+Y*.207,port+Y*.679,.135,IRON,18,.171)
 		for j in 13:
 			var ray:=X.rotated(Y,TAU*j/13.)
@@ -330,14 +334,18 @@ static func _gritter(b,stage:int,branch:int):
 	if stage<5:return
 	var rear:=bed-Z*.283
 	if branch==0:
-		var spinner:=rear+Y*.844+X*.077
+		# The feed auger lifts the salt clear of the hopper lip.
+		var spinner:=rear+Y*1.416+X*.159
+		var auger:=spinner+Z*.389
+		b.pipe(hi,auger+Y*.158,.076,IRON,10)
+		b.pipe(auger+Y*.096,auger+Y*.189,.097,BRASS,12)
 		b.pipe(rear,spinner,.056,STEEL)
 		b.pipe(spinner-Y*.174,spinner-Y*.052,.108,ENAMEL,10)
 		b.pipe(spinner,spinner+Y*.041,.203,STEEL,18)
 		for i in 5:
 			b.beam(spinner+Y*.068,spinner+Y*.068+X.rotated(Y,i*TAU/5.)*.19,.035,.051,LEAD)
 		b.pipe(spinner,spinner+Y*.106,.052,IRON,8)
-		b.beam(hi-Z*.188,spinner+Y*.151,.129,.044,ZINC)
+		b.beam(auger+Y*.164,spinner+Z*.07+Y*.125,.103,.048,ZINC)
 	else:
 		var stove:=rear+Y*.272+X*.05
 		b.block(rear+Y*.031,Vector3(.199,.103,.205),.016,IRON)
