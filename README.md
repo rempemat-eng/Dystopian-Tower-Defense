@@ -2,7 +2,7 @@
 
 ### Mac test in three steps
 
-1. Download [**Dustline-1.4.8-macOS.zip**](https://github.com/rempemat-eng/Dystopian-Tower-Defense/releases/download/v1.4.8/Dustline-1.4.8-macOS.zip), double-click it in Finder and move **Dustline.app** to Applications.
+1. Download [**Dustline-1.4.9-macOS.zip**](https://github.com/rempemat-eng/Dystopian-Tower-Defense/releases/download/v1.4.9/Dustline-1.4.9-macOS.zip), double-click it in Finder and move **Dustline.app** to Applications.
 2. Right-click **Dustline.app**, choose **Open**, then **Open** again if offered. The app is signed locally, without an Apple developer certificate or notarization. If macOS blocks it and you trust this download, choose **Done**. Open **System Settings → Privacy & Security**, scroll to **Security** and choose **Open Anyway** for Dustline. Confirm when prompted.
 3. From the title, choose **Settings → Benchmark → Uncapped**. Keep Dustline in front at the same window size. At the end choose **Copy report**. Please include the Mac model and display scaling. For a comparison with the original run, choose **60 FPS** in the same row.
 
@@ -10,7 +10,7 @@ Each run samples 7.5 seconds of wave ten at Play on all eight stops, first on Lo
 
 **Show file** reveals `Dustline-benchmark-uncapped.txt` or `Dustline-benchmark.txt` in `~/Library/Application Support/Godot/app_userdata/Dustline/`. The tests leave campaign saves alone.
 
-[1.4.8 menus and Mac build](review/pass/1.4.8/) · [All 48 difficulty runs](review/pass/1.4.8/Difficulty.md) · [1.4.7 changes and measurements](review/pass/1.4.7/) · [New sound comparison](review/pass/1.4.7/Play.mp4) · [1.4.6 playtest](review/pass/Playtest.md) · [Busy wave with sound](review/pass/Play.mp4) · [1.4.5 field review](review/pass/) · [Eight native frames](review/pass/maps/) · [1.4.3 render measurements](review/pass/Render.md)
+[1.4.9 full-height Mac captures](review/pass/1.4.9/) · [1.4.8 menus and Mac build](review/pass/1.4.8/) · [All 48 difficulty runs](review/pass/1.4.8/Difficulty.md) · [1.4.7 changes and measurements](review/pass/1.4.7/) · [New sound comparison](review/pass/1.4.7/Play.mp4) · [1.4.6 playtest](review/pass/Playtest.md) · [Busy wave with sound](review/pass/Play.mp4) · [1.4.5 field review](review/pass/) · [Eight native frames](review/pass/maps/) · [1.4.3 render measurements](review/pass/Render.md)
 
 [Earlier crew cycles and Play clips](review/anim/) · [All vehicles and crews](review/roster/) · [Campaign guide and review](review/progression/) · [Regional vehicles](review/inland/kit.md) · [Dispatch and depot sounds](review/inland/feel/)
 
@@ -29,6 +29,8 @@ Choose **Begin at Deadwater** for a short playable introduction. Skip at any tim
 ## Navigating menus
 
 **Tab** moves in reading order, **Shift + Tab** moves back and **Enter** or **Space** activates a focused button. Press **Esc** to go back. On a volume slider, use **←** or **→**. In the campaign guide use **Page Up** and **Page Down** to switch indexes, or type the first letter of a name.
+
+**B** activates the Spillway in play. To leave a paused attempt, select **Leave for Campaign** and confirm. **Esc** returns to Pause and preserves the wave backup. After a win, **Next stop** names the next destination. Choose **Campaign** to review the line instead.
 
 ## The eight-stop campaign
 
@@ -130,4 +132,4 @@ Send the F3 capture with Mac model, chip, RAM, macOS, display scaling, preset, a
 
 Run `bash test/check.sh` with Godot on PATH or set `GODOT` to its executable. Add `INLAND=1` to include the four proving shifts and their grid checks. Add `FULL_MATRIX=1` for all 120 campaign replays and four challenges, and `FULL_SPEED=1` for 2× save comparisons. Use `FULL_OVERTIME=1` to play the first extended book on all four stops.
 
-See the [1.4.8 report](review/pass/1.4.8/), [earlier release report](REVIEW.md) for captures and measurements, [Mac build instructions](tools/README.md), [Godot notices](GODOT-NOTICES.txt) and [font licenses](art/fonts/).
+See the [1.4.9 report](review/pass/1.4.9/), [earlier release report](REVIEW.md) for captures and measurements, [Mac build instructions](tools/README.md), [Godot notices](GODOT-NOTICES.txt) and [font licenses](art/fonts/).

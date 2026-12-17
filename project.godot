@@ -2,7 +2,7 @@ config_version=5
 
 [application]
 config/name="Dustline"
-config/version="1.4.8"
+config/version="1.4.9"
 run/max_fps=60
 config/description="Defend eight Union depots along Main 06, from Deadwater Pass to The thaw line."
 run/main_scene="res://main.tscn"
