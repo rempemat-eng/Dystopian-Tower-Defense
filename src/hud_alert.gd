@@ -4,7 +4,7 @@ extends RefCounted
 const Signals:=preload("res://src/boss_signals.gd")
 const Recovery:=preload("res://src/rules/recovery.gd")
 const WARNINGS:={
-	"spill":"BOSS    /    +%d PLATES IN",
+	"spill":"+%d PLATES    /    "+Signals.WARNINGS.spill,
 	"ram":"TOLL COLLECTOR    /    "+Signals.WARNINGS.ram,
 	"rake":Signals.NAMES.rake+"    /    "+Signals.WARNINGS.rake,
 	"jack":Signals.NAMES.jack+"    /    "+Signals.WARNINGS.jack,

@@ -253,7 +253,7 @@ func _test():
 		board.effects.append({"kind":"shot","type":type,"x":-2.0,"z":2.0,"tx":3.0,"tz":1.,"level":3,
 			"flying":false,"jump":false,"age":0.,"duration":.25})
 	board.effects.append({"kind":"kill","value":4,"x":1.,"z":1.,"age":0.,"duration":.75,"flying":true})
-	board.effects.append({"kind":"impact","x":2.,"z":-2.,"radius":2.4,"age":0.,"duration":.38})
+	board.effects.append({"kind":"impact","type":"mortar","x":2.,"z":-2.,"radius":2.4,"age":0.,"duration":.38})
 	var extras := {"second":"flak","repeat":"rack","heat":"pitch","spot":"watch","through":"sight","surge":"standpipe","return":"standpipe","comb":"comb"}
 	for extra in extras:
 		board.effects.append({"kind":"shot","type":extras[extra],"extra":extra,"level":3,"x":1.0,"z":1.0,"tx":2.0,

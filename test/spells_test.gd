@@ -151,6 +151,19 @@ func _initialize():
 	var at:=Vector2(-14.,2.15)
 	check(g.cast_spell("blockade",at) and g.blockade.maximum>16. and g.blockade.time>5. and g.blockade.height>1.6,"Refitted high-deck barrier")
 	check(g.cast_spell("charge",at) and g.cast_spell("spill",at),"Overlapping spells keep separate timers")
-	check(g.water==20 and g.ledger.spent==185 and g.scrap==315,"All three posts paid in scrap")
+	check(g.water==20 and g.ledger.spent==185 and g.scrap==315,"All three casts paid in scrap")
+	# A retry restores the dispatch ledger, not a free second chassis.
+	g=Canal.make(1)
+	g.scrap=400
+	var before:=Rewind.new()
+	before.take(g,0.)
+	check(g.start_wave(),"Funded retry fixture")
+	var road:Vector2=g.map.road[70]
+	for id in Game.Spells.IDS:
+		check(g.cast_spell(id,road),"Paid before retry: "+id)
+	check(g.scrap==190 and g.spell_casts.size()==3,"All three paid exactly once")
+	check(before.restore(g) and g.scrap==400 and g.phase=="build","Restore money and phase")
+	check(not g.spell_timers and not g.spell_casts and not g.charge and not g.blockade and not g.spill,"Restore spell state on retry")
+	check(not before.restore(g),"No repeat refund")
 	print("Drills and last resorts: %d checks, %d failed"%[checks,failed])
 	quit(int(failed>0))

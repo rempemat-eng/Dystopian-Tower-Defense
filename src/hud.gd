@@ -2083,7 +2083,7 @@ func behavior(i:int) -> String:
 	if spec.has("trial"):
 		var entry:Array=Dry.JOBS[spec.type]
 		return entry[1]+" "+entry[2]+"."
-	if spec.type=="boss" and game.mode==2:return "Carries %d extra plates. Strip the armour early."%Game.DROUGHT_PLATES
+	if spec.type=="boss" and game.mode==2:return "Fire at the first warning, before %d plates lock on."%Game.DROUGHT_PLATES
 	if spec.has("hint"): return spec.hint
 	if spec.type=="kite" and game.fan: return "Cuts over the kilns. Flies high from wave %d."%game.map.high_from
 	if spec.type=="tipper": return "Dust blocks direct ground shots beyond 3 m."

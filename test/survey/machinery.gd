@@ -15,16 +15,16 @@ func expect(ok:bool,note:String):
 func _initialize():call_deferred("run")
 
 func run():
-	var rigs:=Sites.Rigs.new()
-	root.add_child(rigs)
+	var rigs:Sites.Rigs
 	for n in 8:
 		var g:Sites.Game=Sites.Game.new(n) if n<4 else Sites.EAST[n-4].make(1)
-		rigs.sync(g,.0)
+		rigs=Sites.mount(root,rigs,g,n>=4)
+		Sites.visit(rigs,g,.0,n>=4)
 		var s=rigs.scenery
 		var name:String=g.map.id
+		expect(rigs.receiving.site==name and rigs.receiving.visible==(n<4),name+" wrong depot instrument")
 		expect(Paint.FILL.has(name) and Paint.DEPOSITS.has(name),name+" missing regional finish")
 		expect(rigs.finish.site.get_shader_parameter("sediment")==Paint.DEPOSITS[name],name+" inherited the previous surface")
-		if n>=4:s.sync_local(g,.0)
 		match name:
 			"deadwater":
 				rigs.sync(g,1.23)

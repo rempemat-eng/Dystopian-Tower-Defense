@@ -111,7 +111,7 @@ func articulation():
 		var release:=train.beds[k].global_transform
 		e.tanks-=1
 		e.tank_hp=e.tank_max if e.tanks else 0
-		var drop:={"id":700+k,"release_station":e.distance,"trial":"train","tank":k,"distance":curve.train_axles(e.distance)[k],"segment":0}
+		var drop:={"id":700+k,"owner":-1,"release_station":e.distance,"trial":"train","tank":k,"distance":curve.train_axles(e.distance)[k],"segment":0}
 		g._position(drop)
 		g.wrecks.append(drop)
 		sync(.01)
@@ -132,7 +132,7 @@ func articulation():
 	var tank:Dictionary=convoy.bowser
 	var skin:=drive("bowser").beds[0].paint.mesh
 	g.enemies.erase(tank)
-	g.wrecks.append({"id":tank.id,"trial":"bowser","angle":tank.angle,"x":tank.x,"z":tank.z,"hooked":true,"weave":.55})
+	g.wrecks.append({"id":tank.id,"owner":convoy.picker.id,"trial":"bowser","angle":tank.angle,"x":tank.x,"z":tank.z,"hooked":true,"weave":.55})
 	sync(.1)
 	var fallen:Rigs.Rig=scene.instances[(1<<32)+tank.id]
 	check(not scene.instances.has(tank.id) and fallen.trial.beds[0].paint.mesh==skin,"Towed Bowser keeps body and retires live rig")

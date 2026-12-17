@@ -6,9 +6,9 @@ const Map=Game.Map
 const COAST_TOWER:="repeater"
 const OBJECTIVE:="PROTECT THE WATER DEPOT"
 const LAUNCH:="Press Space or click Start wave when you’re ready."
-# Surveyed positions that can see both passes, both grades, the approach
-# to the train crossing or the bank under the bridge, respectively.
-const FIRST_SITE:={"deadwater":2,"limekiln":10,"salt":8,"coast":6}
+# Surveyed positions for the crossing, quarry merge and rail approach.
+# The Works uses a separate off-grid firing position below the flyover.
+const FIRST_SITE:={"deadwater":2,"limekiln":10,"salt":8}
 const HEAD=preload("res://art/fonts/barlow-900.ttf")
 const BODY=preload("res://art/fonts/barlow-condensed.ttf")
 const HUD=preload("res://src/hud.gd")
@@ -42,7 +42,7 @@ const Chalk:=preload("res://src/site_survey.gd")
 var _survey:=Chalk.new()
 
 static func suggestion(g:Game)->String:
-	var preferred:String={"deadwater":"mortar","coast":"repeater","limekiln":"repeater","salt":"sight"}[g.map.id]
+	var preferred:String={"deadwater":"mortar","coast":COAST_TOWER,"limekiln":"repeater","salt":"sight"}[g.map.id]
 	if preferred in g.loadout and g.scrap>=g.tower_spec(preferred).cost:return preferred
 	for key in g.loadout:
 		if key not in ["flak","watch"] and g.scrap>=g.tower_spec(key).cost:return key
@@ -64,7 +64,7 @@ func first_site(map:Map) -> Vector2:
 
 func working_site(g:Game,key:String)->Vector2:
 	var anchor:Vector2=_lesson_site(g.map)
-	if g.map.id=="coast" and key==COAST_TOWER and g.site_reason(anchor,key)=="":return anchor
+	if g.map.id=="coast" and key==COAST_TOWER and g.legal_site(anchor,key) and Chalk.covers(g,key,anchor):return anchor
 	_survey.prepare(g,key)
 	var best:=Vector2.INF
 	var cost:=INF

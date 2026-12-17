@@ -127,12 +127,14 @@ func _run():
 		board.effects = pool.active
 		fx.tier = tier
 		pool.advance(0.,tier)
-		pool.push(_cue("spill"))
+		var flood:=_cue("spill")
+		flood.value=board.game.spill_cost()
+		pool.push(flood)
 		for i in 64: pool.push(_cue("jam"))
 		fx.queue_redraw()
 		await process_frame
 		await process_frame
-		_check(fx.occupied.size()==static_areas.size()+1 and fx._rewards.size()==1 and fx._rewards[0].kind=="spill","Free Spillway gets a receipt at every detail level")
+		_check(fx.occupied.size()==static_areas.size()+1 and fx._rewards.size()==1 and fx._rewards[0].kind=="spill","Paid Spillway gets a receipt at every detail level")
 		var spent := fx._particles
 		_check(spent>0 and spent+fx._count(1000)==Fx.DEBRIS[tier],"Secondary particles are bounded")
 		_check(fx._count(10)==0,"Allowance is shared between effects")

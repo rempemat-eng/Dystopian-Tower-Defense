@@ -38,7 +38,7 @@ func inspect(ui,g):
 		if g.convoy[code].type==note["class"]:counted+=1
 	check(issued.length()==note.total and counted==note.count and counted>0,"Count mismatch "+tag)
 	if g.inspection():
-		check(note["class"]=="boss" and (g.mode!=2 or "first warning" in note.advice),"Inspection priority "+tag)
+		check(note["class"]=="boss" and (g.mode!=2 or note.advice=="Strip boss armour"),"Inspection priority "+tag)
 	if g.restriction=="dry":check("Pump" not in note.advice,"No pump order on dry challenge")
 	ui.alarm.read(g)
 	var strip:String=ui.dispatch_preview(g)
