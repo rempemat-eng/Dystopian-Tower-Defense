@@ -2,13 +2,15 @@
 
 ### Mac test in three steps
 
-1. Download [**Dustline-1.4.9-macOS.zip**](https://github.com/rempemat-eng/Dystopian-Tower-Defense/releases/download/v1.4.9/Dustline-1.4.9-macOS.zip), double-click it in Finder and move **Dustline.app** to Applications.
+1. Download [**Dustline-1.5.0-macOS.zip**](https://github.com/rempemat-eng/Dystopian-Tower-Defense/releases/download/v1.5.0/Dustline-1.5.0-macOS.zip), double-click it in Finder and move **Dustline.app** to Applications.
 2. Right-click **Dustline.app**, choose **Open**, then **Open** again if offered. The app is signed locally, without an Apple developer certificate or notarization. If macOS blocks it and you trust this download, choose **Done**. Open **System Settings → Privacy & Security**, scroll to **Security** and choose **Open Anyway** for Dustline. Confirm when prompted.
 3. From the title, choose **Settings → Benchmark → Uncapped**. Keep Dustline in front at the same window size. At the end choose **Copy report**. Please include the Mac model and display scaling. For a comparison with the original run, choose **60 FPS** in the same row.
 
 Each run samples 7.5 seconds of wave ten at Play on all eight stops, first on Low, then Medium, then High. Allow about three minutes plus loading. Uncapped requests VSync off and removes the game’s frame cap for this test only. Check that the report header shows both off. The final table gives the time of the worst frame and how much time Dustline spent updating the game.
 
 **Show file** reveals `Dustline-benchmark-uncapped.txt` or `Dustline-benchmark.txt` in `~/Library/Application Support/Godot/app_userdata/Dustline/`. The tests leave campaign saves alone.
+
+[Three spells in play](review/pass/1.5.0/Spells.mp4) · [1.5.0 balance and Auger comparison](review/pass/1.5.0/Difficulty.md) · [Map proposals](review/next/Maps.md)
 
 [1.4.9 full-height Mac captures](review/pass/1.4.9/) · [1.4.8 menus and Mac build](review/pass/1.4.8/) · [All 48 difficulty runs](review/pass/1.4.8/Difficulty.md) · [1.4.7 changes and measurements](review/pass/1.4.7/) · [New sound comparison](review/pass/1.4.7/Play.mp4) · [1.4.6 playtest](review/pass/Playtest.md) · [Busy wave with sound](review/pass/Play.mp4) · [1.4.5 field review](review/pass/) · [Eight native frames](review/pass/maps/) · [1.4.3 render measurements](review/pass/Render.md)
 
@@ -24,17 +26,29 @@ Defend the Union’s water main, diesel berth and northern boiler house against 
 
 Open `project.godot` in **Godot 4.7.2 Standard**, let the import finish and press **F5**. On macOS, extract the universal ZIP in Finder and open **Dustline.app**. This test build uses ad hoc signing and lacks Apple notarization. The Mac instructions above explain how to open a verified download.
 
-Choose **Begin at Deadwater** for a short playable introduction. Skip at any time. **Training** on the title screen replays the opening without touching your record. **Campaign** opens the Regional Line. **Continue** reopens the last stop on the same difficulty. A saved classic shift stays accessible separately. **Quick Play** and **Classic Route** retain the original four-stop rules.
+Choose **Begin at Deadwater** for a short playable introduction. Skip at any time. **Training** on the title screen lets you practise the opening or spend training stamps. **Campaign** opens the Regional Line. **Continue** reopens the last stop on the same difficulty. A saved classic shift stays accessible separately. **Quick Play** and **Classic Route** retain the original four-stop rules.
 
 ## Navigating menus
 
 **Tab** moves in reading order, **Shift + Tab** moves back and **Enter** or **Space** activates a focused button. Press **Esc** to go back. On a volume slider, use **←** or **→**. In the campaign guide use **Page Up** and **Page Down** to switch indexes, or type the first letter of a name.
 
-**B** activates the Spillway in play. To leave a paused attempt, select **Leave for Campaign** and confirm. **Esc** returns to Pause and preserves the wave backup. After a win, **Next stop** names the next destination. Choose **Campaign** to review the line instead.
+In play, aim a spell with **B**, **A** or **Z**, click the road to commit or use **Esc** to cancel. To leave a paused attempt, select **Leave for Campaign** and confirm. **Esc** returns to Pause and preserves the wave backup. After a win, **Next stop** names the next destination. Choose **Campaign** to review the line instead.
+
+## Optional spells
+
+The same road rules apply at all eight stops. Save scrap for an emergency or put it into a permanent post. Each spell has its own cooldown in combat time. All three reset between waves. The prices below are before upgrades or workshop changes.
+
+| Stop | Spell | Key | Scrap | Cooldown | Use |
+|---|---|---|---:|---:|---|
+| 1 | Spillway | B | 60 | 28 s | Flood any stretch for 6 s. Break a tow, slow traffic or press B during a ram countdown to interrupt it directly. |
+| 3 | Blasting charge | A | 80 | 32 s | Aim just ahead of a ground convoy. The charge hits after 1.2 s. |
+| 5 | Roadblock | Z | 70 | 30 s | Hold one lane for up to 5 s. Heavy trucks break the chassis sooner. |
+
+Choose **Training → Spells**. Each fitting costs one training stamp and can be refunded separately. Hover over the spell in play to see installed fittings. Earlier stops keep their original teaching order. Return with later spells after unlocking them.
 
 ## The eight-stop campaign
 
-A wave exposes at most **4** units on Relief, **6** on Standard or **5** on Drought. Every arriving raider, the ram and paid releases draw from the same allowance. Repairs restore stock without reopening the tank. Each wave resets the allowance. At zero stock the watch is lost. These rules apply to the Regional Line.
+A wave exposes at most **4** units on Relief, **6** on Standard or **5** on Drought. Raids, the ram and Standpipe surges share that allowance. Spells spend scrap only. Repairs restore stock without reopening the tank. Each wave resets the allowance. At zero stock the watch is lost. These rules apply to the Regional Line.
 
 1. Choose a stop with **1–8** or click its plate. **D** changes the difficulty. **Enter** starts a watch. Before each wave, read what is coming and how much each arrival can take. Zero stock ends the watch immediately.
 2. **R** opens the crew order. Start with Ratchet, Stovepipe and Tow hook. Limekiln Cut adds Road comb alongside the other quarry crews. Previously issued Road combs stay available. Return with five at the Pass, take five to the Cut and six everywhere else. Swap any issued crew into an earlier stop. **A** opens the field guide with filed crew and vehicle cards. **Esc** dismisses a new set of cards and files them together.
@@ -43,7 +57,7 @@ A wave exposes at most **4** units on Relief, **6** on Standard or **5** on Drou
 
 See the [dispatch schedule](review/progression/) and [21-crew update](review/branch/). Gun nest unlocks at Limekiln Cut and Blade crew at Ropewalk. All regular orders are tested without training. The Regional Line saves results, lessons, discoveries, orders and training between shifts in `user://main-06.cfg`. **Retry from this wave** (Y while paused in a wave or after a loss) restores the moment before dispatch. Adjust the build before trying again. Leaving a regional shift or closing the app ends the attempt and discards that wave backup. The first visit imports completed classic and earlier survey stops by name. The original classic save stays available.
 
-**Classic diesel berth** unlocks after a water victory at Low Tide Works. Select the Works on the route and use the switch under its sign. Raiders take diesel there. The Spillway and Standpipe spend it to pump seawater. Your original water record, workshop and ending are safe. This return has its own best result in each difficulty. Older saves resume on water.
+**Classic diesel berth** unlocks after a water victory at Low Tide Works. Select the Works on the route and use the switch under its sign. Raiders take diesel there. Standpipe surges use diesel to pump seawater. The Spillway costs scrap. Your original water record, workshop and ending are safe. This return has its own best result in each difficulty. Older saves resume on water.
 
 ## Additional contracts
 
@@ -95,7 +109,7 @@ At six stars the **Crew van** trades all repair seals for one change of crew. Be
 | Select a tower, then Q or E (also U or I) | Choose a branch. Use U for its capstone. |
 | T · R · S | Cycle target priority · Toggle the Tow hook reel · Spend one unit on Standpipe surge |
 | Click a wreck · V | Salvage by hand · V takes all loose scrap between waves when shown. Otherwise V toggles pickup after three clear seconds. Hand-only challenges disable V. |
-| B then click the road | Use the Spillway once per wave to slow traffic and cut a tow. Blue grates widen the pool. Press B during the Toll collector’s countdown to stop the ram if a release is available. On Relief, Standard and Drought the warning lasts 4.5, 3.4 and 2.5 seconds respectively. If the cab reaches the depot it takes up to 4, 6 or 5 water, limited to what is left in this wave’s tank. |
+| B · A · Z | Aim Spillway, Blasting charge or Roadblock when unlocked. Click a road to pay in scrap. |
 | G then click a direction | Aim the Cut’s fan between waves. |
 | C then click a wreck or bank | Once per wave, lift a loose load at Salt or dry a bank for 16 seconds at the Works. |
 | J · Click scrap | Recover one unit from wave 5 · Inspect the ledger |
@@ -132,4 +146,4 @@ Send the F3 capture with Mac model, chip, RAM, macOS, display scaling, preset, a
 
 Run `bash test/check.sh` with Godot on PATH or set `GODOT` to its executable. Add `INLAND=1` to include the four proving shifts and their grid checks. Add `FULL_MATRIX=1` for all 120 campaign replays and four challenges, and `FULL_SPEED=1` for 2× save comparisons. Use `FULL_OVERTIME=1` to play the first extended book on all four stops.
 
-See the [1.4.9 report](review/pass/1.4.9/), [earlier release report](REVIEW.md) for captures and measurements, [Mac build instructions](tools/README.md), [Godot notices](GODOT-NOTICES.txt) and [font licenses](art/fonts/).
+See the [1.5.0 report](review/pass/1.5.0/), [earlier release report](REVIEW.md) for captures and measurements, [Mac build instructions](tools/README.md), [Godot notices](GODOT-NOTICES.txt) and [font licenses](art/fonts/).
