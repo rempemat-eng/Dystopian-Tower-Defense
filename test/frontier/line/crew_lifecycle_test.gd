@@ -116,6 +116,9 @@ func contact(g:Game,t:Dictionary,mark:Dictionary):
 		for i in 4:g._shoot(t)
 		check(t.lock==cab.id and t.wind>0. and t.wind<g.Siege.SWING,"ball descending")
 	elif t.type=="ferry_hand":
+		# Only the post ticks in this fixture. A parked cab must also
+		# report zero speed or the gunner predicts a moving target.
+		cab.velocity=0.
 		for i in ceili(t.cross/g.TICK)+2:
 			g._shoot(t)
 			if t.shots:break
