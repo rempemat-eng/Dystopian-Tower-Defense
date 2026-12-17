@@ -130,6 +130,8 @@ The avalanche patrol’s air projector sits in an oxide-trimmed recoil cradle. S
 
 ## Eight new machines
 
+[38 measured models](../pass/1.8.0/Scale.md) · [Same three machines in eight regions](../pass/1.8.0/Livery.png) · [Revision pairs](../pass/1.8.0/Changes.md)
+
 Read the shape near the roofline first. Fleet paint varies with the trade and weather. The three pale Board tallies stay in the same place on each donor body. Each encounter introduces one rule, stated on its forecast before the first movement.
 
 | Vehicle and study | Work, silhouette and warning | Player answer |

@@ -56,8 +56,28 @@ def footage(job):
         assert abs(float(streams[kind]['duration']) - n) < .05, (job, kind)
 
 
+def scale_and_fleet():
+    with (PACK / 'Scale.csv').open() as stream:
+        rows = {row['ID']:row for row in csv.DictReader(stream)}
+    assert len(rows)==38 and set(FLEET)<=rows.keys()
+    for col in ('Length','Footprint'):
+        assert max(rows,key=lambda key:float(rows[key][col]))=='mainhead'
+    assert float(rows['mainhead']['Length']) > 1.25*float(rows['draw']['Length'])
+    for new in ('salvage','ballast','cornice','mainhead'):
+        assert float(rows[new]['Length']) > 1.5*float(rows['hauler']['Length'])
+    with Image.open(PACK / 'Livery.png') as sheet:
+        assert sheet.size==(1920,1576)
+        sheet.verify()
+    for job in CREWS + FLEET:
+        left=592 if job in CREWS else 1160
+        with Image.open(PACK / 'pairs' / f'{job}.png') as pair, Image.open(KIT / f'{job}.png') as art:
+            assert pair.size==(2280-left,518)
+            assert pair.crop((0,263,2280-left,518)).tobytes()==art.crop((left,941,2280,1196)).convert('RGB').tobytes()
+
+
 def main():
-    for doc in (PLAN / 'FullGame.md', PACK / 'README.md'):
+    scale_and_fleet()
+    for doc in (PLAN / 'FullGame.md', PACK / 'README.md', PACK / 'Scale.md', PACK / 'Changes.md'):
         for link in re.findall(r'\]\(([^)]+)\)', doc.read_text()):
             if not link.startswith(('http', '#')):
                 assert (doc.parent / link.split('#')[0]).exists(), link
