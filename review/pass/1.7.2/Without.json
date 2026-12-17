@@ -1,0 +1,343 @@
+{
+  "blade": {
+    "left": 0,
+    "omit": "blade",
+    "order": "b",
+    "phase": "won",
+    "posts": [
+      [
+        "repeater",
+        3,
+        0,
+        0
+      ],
+      [
+        "gang",
+        3,
+        0,
+        1
+      ],
+      [
+        "nest",
+        3,
+        0,
+        6
+      ],
+      [
+        "flak",
+        3,
+        0,
+        3
+      ],
+      [
+        "mortar",
+        3,
+        0,
+        2
+      ],
+      [
+        "nest",
+        3,
+        0,
+        11
+      ]
+    ],
+    "scrap": 250,
+    "site": "canal",
+    "spent": 1889,
+    "stars": 2,
+    "water": 14,
+    "wave": 22,
+    "work": {
+      "branches": 6,
+      "hires": 5,
+      "signatures": 6,
+      "stages": {
+        "1": [
+          "repeater",
+          6,
+          0
+        ],
+        "2": [
+          "gang",
+          6,
+          0
+        ],
+        "3": [
+          "nest",
+          6,
+          0
+        ],
+        "4": [
+          "flak",
+          6,
+          0
+        ],
+        "5": [
+          "mortar",
+          6,
+          0
+        ],
+        "6": [
+          "nest",
+          6,
+          0
+        ]
+      },
+      "upgrades": 30
+    }
+  },
+  "nest": {
+    "left": 9,
+    "omit": "nest",
+    "order": "b",
+    "phase": "lost",
+    "posts": [
+      [
+        "repeater",
+        3,
+        0,
+        0
+      ],
+      [
+        "gang",
+        1,
+        -1,
+        1
+      ],
+      [
+        "blade",
+        2,
+        0,
+        5
+      ],
+      [
+        "flak",
+        3,
+        0,
+        3
+      ]
+    ],
+    "scrap": 79,
+    "site": "canal",
+    "spent": 814,
+    "stars": 0,
+    "water": 0,
+    "wave": 7,
+    "work": {
+      "branches": 3,
+      "hires": 3,
+      "signatures": 2,
+      "stages": {
+        "1": [
+          "repeater",
+          6,
+          0
+        ],
+        "2": [
+          "gang",
+          1,
+          -1
+        ],
+        "3": [
+          "blade",
+          4,
+          0
+        ],
+        "4": [
+          "flak",
+          6,
+          0
+        ]
+      },
+      "upgrades": 13
+    }
+  },
+  "comb": {
+    "left": 3,
+    "omit": "comb",
+    "order": "b",
+    "phase": "won",
+    "posts": [
+      [
+        "repeater",
+        3,
+        0,
+        0
+      ],
+      [
+        "watch",
+        3,
+        1,
+        4
+      ],
+      [
+        "sight",
+        3,
+        0,
+        6
+      ],
+      [
+        "repeater",
+        3,
+        0,
+        8
+      ],
+      [
+        "repeater",
+        3,
+        0,
+        1
+      ],
+      [
+        "mortar",
+        3,
+        0,
+        9
+      ]
+    ],
+    "scrap": 109,
+    "site": "mill",
+    "spent": 1892,
+    "stars": 2,
+    "water": 16,
+    "wave": 22,
+    "work": {
+      "branches": 6,
+      "hires": 5,
+      "signatures": 6,
+      "stages": {
+        "1": [
+          "repeater",
+          6,
+          0
+        ],
+        "2": [
+          "watch",
+          6,
+          1
+        ],
+        "3": [
+          "sight",
+          6,
+          0
+        ],
+        "4": [
+          "repeater",
+          6,
+          0
+        ],
+        "5": [
+          "repeater",
+          6,
+          0
+        ],
+        "6": [
+          "mortar",
+          6,
+          0
+        ]
+      },
+      "upgrades": 30
+    }
+  },
+  "watch": {
+    "left": 1,
+    "omit": "watch",
+    "order": "b",
+    "phase": "won",
+    "posts": [
+      [
+        "repeater",
+        3,
+        0,
+        0
+      ],
+      [
+        "sight",
+        3,
+        0,
+        6
+      ],
+      [
+        "repeater",
+        3,
+        0,
+        8
+      ],
+      [
+        "comb",
+        3,
+        0,
+        7
+      ],
+      [
+        "repeater",
+        3,
+        0,
+        1
+      ],
+      [
+        "mortar",
+        3,
+        0,
+        9
+      ],
+      [
+        "nest",
+        2,
+        0,
+        3
+      ]
+    ],
+    "scrap": 29,
+    "site": "mill",
+    "spent": 2040,
+    "stars": 3,
+    "water": 20,
+    "wave": 22,
+    "work": {
+      "branches": 7,
+      "hires": 6,
+      "signatures": 6,
+      "stages": {
+        "1": [
+          "repeater",
+          6,
+          0
+        ],
+        "2": [
+          "sight",
+          6,
+          0
+        ],
+        "3": [
+          "repeater",
+          6,
+          0
+        ],
+        "4": [
+          "comb",
+          6,
+          0
+        ],
+        "5": [
+          "repeater",
+          6,
+          0
+        ],
+        "6": [
+          "mortar",
+          6,
+          0
+        ],
+        "7": [
+          "nest",
+          4,
+          0
+        ]
+      },
+      "upgrades": 33
+    }
+  }
+}

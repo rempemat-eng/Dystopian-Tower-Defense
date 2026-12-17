@@ -328,8 +328,10 @@ class Sampler extends Node:
 		var ok:=true
 		while true:
 			var begin:=Time.get_ticks_usec()
-			# Keep the player driver periodic even on a slow machine.
-			while simulation+.000001>=controls*.1:
+			# A new purchase in either stress window changes the paired
+			# roster. Hands off both desks after the identical GOOD approach.
+			# The physical full run still takes every normal pilot action.
+			while mode!="maxed" and simulation+.000001>=controls*.1:
 				act(pilot,g,live_controls+controls)
 				controls+=1
 			advance_scene(dt)
@@ -350,18 +352,23 @@ class Sampler extends Node:
 				longest=maxi(longest,run_length)
 				if run_length==1:offsets.append(roundi(simulation*1000.))
 			else:run_length=0
-			if not ok or done:break
+			# Heavy virtual displays can take much longer than the game's
+			# 150 ms simulation cap per frame. Count every slow frame, and
+			# continue both stress samples to the same eight seconds of play.
+			if not ok or (done and (mode!="maxed" or simulation>=shot.seconds)):break
 		var actual:=Engine.get_frames_drawn()-drawn
 		var ranked:=periods.periods.duplicate()
 		ranked.sort()
-		if maxed:
-			for t in g.towers:
-				if t.stage!=6:ok=false
+		var stable:=true
+		if mode=="maxed":
+			var end_order:=[]
+			for t in g.towers:end_order.append([t.id,t.type,t.stage,t.branch])
+			stable=end_order==kit.final
 		var row:=periods.entry()
 		var stats:=Stats.sample(rig)
 		row.merge({"simulation_s":simulation,"over_16":above,"hitch_ms":offsets,"streak_33":longest,
 			"p99":ranked[ceili(.99*ranked.size())-1]*.001,"update_ms":spent*.001/periods.count,
 			"drawn":actual,"render":stats,"traffic":float(traffic)/periods.count,"peak":peak,
 			"wave":shot.wave,"point":shot.start,"posts":g.towers.size(),"fps":row.fps,
-			"settings_ok":ok,"valid":ok and actual>=periods.count-1 and absf(simulation-shot.seconds)<=.25 and stats.calls>0 and peak>0 and (not field or pilot.failure=="")})
+			"settings_ok":ok,"stable":stable,"valid":ok and stable and actual>=periods.count-1 and absf(simulation-shot.seconds)<=.25 and stats.calls>0 and peak>0 and (not field or pilot.failure=="")})
 		emit_row("watch",row)

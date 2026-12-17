@@ -120,11 +120,12 @@ def review_pair(good,maximum):
     for x in (good,maximum):
         h,r,k=x["host"],x["watch"],x["kits"]
         d={key:round(r[key],3) for key in ("wave","point","fps","low","p99","worst","average","slow_ms",
-                       "update_ms","frames","drawn","traffic","peak","seconds","simulation_s","over_16","streak_33")}
+                       "update_ms","frames","drawn","traffic","peak","seconds","simulation_s","over_16","streak_33",
+                       "worst_at","cost_at_worst","peak_update")}
         d.update({key:h[key] for key in ("renderer","driver","gpu","world","pitch","zoom","preset","shadows","vsync","cap")})
         d.update({key:r["render"][key] for key in ("primitives","calls","objects","video","atlas")})
         d.update(site=x["site"],fit=x["loadout"],posts=len(k["posts"]),initial=k["initial_traffic"],
-                 purchases=k["purchases"],grant=k["test_scrap"],valid=r["valid"],settings=r["settings_ok"],
+                 purchases=k["purchases"],grant=k["test_scrap"],valid=r["valid"],settings=r["settings_ok"],stable=r["stable"],finish_posts=r["posts"],
                  q=sum(t[2:]==[6,0] for t in k["final"]),e=sum(t[2:]==[6,1] for t in k["final"]))
         rows.append(d)
         print(("::notice::" if os.environ.get("GITHUB_ACTIONS") else "")+"STRESS "+json.dumps(d,separators=(",",":")),flush=True)
@@ -137,7 +138,7 @@ def review_pair(good,maximum):
     if any(t[2]!=6 or t[3]!=max(0,prior[3]) for t,prior in zip(m["final"],g["posts"])):
         raise RuntimeError("One or more fittings were not fully installed")
     if not all(x["valid"] for x in rows):
-        print("WARNING: Incomplete timing window. Treat samples as diagnostics only.")
+        raise RuntimeError("Sample incomplete. See draw count, traffic time or end roster.")
 
 def main():
     cli=argparse.ArgumentParser()
