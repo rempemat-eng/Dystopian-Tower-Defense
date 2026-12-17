@@ -53,10 +53,22 @@ def landing(source):
                     if len({start}|set(hires.values()))<=6:
                         yield {"base":"A","opening":start,"replace":counter,"order":plan}
 
+def rafts(source):
+    # A mooring crew on the diesel berth folds the floats that protect
+    # the inbound convoy. Compare a berth-first buy to hiring after the tow.
+    for key in "AB":
+        for start in ("nest","mortar","sight","repeater"):
+            for counter in ("winch","mortar","rack","sight"):
+                for front in (False,True):
+                    plan=[[slot,({2:counter,6:"capstan",9:counter if key=="A" else "mortar"}.get(slot,v) if type(v)==str else 1 if slot==6 else v)] for slot,v in source[key]]
+                    if front:plan=[i for i in plan[:8] if i[0]!=6]+[i for i in plan if i[0]==6]+[i for i in plan[8:] if i[0]!=6]
+                    if len({start}|{v for slot,v in plan if type(v)==str})<=6:
+                        yield {"base":key,"opening":start,"replace":counter,"order":plan}
+
 def mount(site):
     dest=Path("src/regional")/site/"orders.gd"
     source=read(dest)
-    plans=list(landing(source) if site=="ferry" else candidates(site,source))
+    plans=list(rafts(source) if site=="ferry" else candidates(site,source))
     dest.write_text(re.sub(r'^const OPENERS:=.*$','',dest.read_text(),flags=re.M))
     with dest.open("a") as f:
         print('',file=f)
