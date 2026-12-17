@@ -235,6 +235,8 @@ class Sampler extends Node:
 			if world.phase=="wave":return false
 		return best>0 and world.phase=="won" and (not field or order.failure=="")
 
+	func render_approach(_wave:int,_tick:int)->bool:return false
+
 	func seek()->bool:
 		pilot=driver(g)
 		var next_pulse:=Time.get_ticks_msec()+400
@@ -264,6 +266,9 @@ class Sampler extends Node:
 						await tree.process_frame
 					return intact() and g.phase=="wave"
 				act(pilot,g,i)
+				if render_approach(wave,i):
+					advance_scene(0.)
+					await tree.process_frame
 				if wave==shot.wave and i>=shot.start-8:
 					for j in 6:advance_scene(1./60.)
 				else:

@@ -4,14 +4,14 @@
 
 GOOD passed the pressure checks. Three mixed orders won. The Ratchet and Stovepipe controls lost. Check the [full single-crew sweep](Solo.md) separately.
 
-| Order | Opener | Outcome | Traffic 1× | In band | Quiet | Scrap left | Final posts |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| GOOD | Ratchet | 16 left · 2★ | 28:11 | 15/25 | 22.3% | 25 | 2 × Long sight, 2 × Ratchet, Gun nest, Line gang, Stovepipe, Tow hook |
-| A | Gun nest | 9 left · 1★ | 29:25 | 16/25 | 26.3% | 124 | 4 × Gun nest, 2 × Stovepipe, Blade crew, Bottle rack, Cloudburst, Line gang |
-| B | Stovepipe | 14 left · 2★ | 29:07 | 14/25 | 26.7% | 51 | 2 × Bottle rack, 2 × Gun nest, 2 × Ratchet, 2 × Stovepipe, Line gang, Tow hook |
-| WEAK | Ratchet | Lost W16 | 17:59 | 3/16 | 27.5% | 743 | Line gang, Long sight, Ratchet, Stovepipe |
-| Ratchet only | Ratchet | Lost W25 | 29:33 | 12/25 | 29.4% | 9 | 6 × Ratchet |
-| Stovepipe only | Ratchet | Lost W6 | 7:32 | 0/6 | 66.4% | 89 | Stovepipe |
+| Order | Opener | First contact | Outcome | Traffic 1× | In band | Quiet | Scrap left | Final posts |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| GOOD | Ratchet | 3.9 s | 16 left · 2★ | 28:11 | 15/25 | 22.3% | 25 | 2 × Long sight, 2 × Ratchet, Gun nest, Line gang, Stovepipe, Tow hook |
+| A | Gun nest | 3.4 s | 9 left · 1★ | 29:25 | 16/25 | 26.3% | 124 | 4 × Gun nest, 2 × Stovepipe, Blade crew, Bottle rack, Cloudburst, Line gang |
+| B | Stovepipe | 3.4 s | 14 left · 2★ | 29:07 | 14/25 | 26.7% | 51 | 2 × Bottle rack, 2 × Gun nest, 2 × Ratchet, 2 × Stovepipe, Line gang, Tow hook |
+| WEAK | Ratchet | 3.9 s | Lost W16 | 17:59 | 3/16 | 27.5% | 743 | Line gang, Long sight, Ratchet, Stovepipe |
+| Ratchet only | Ratchet | 9.1 s | Lost W25 | 29:33 | 12/25 | 29.4% | 9 | 6 × Ratchet |
+| Stovepipe only | Ratchet | 8.8 s | Lost W6 | 7:32 | 0/6 | 66.4% | 89 | Stovepipe |
 
 ## What to watch
 
@@ -56,7 +56,7 @@ All four orders face this same dispatch. Reserve is measured after each wave. A 
 
 Reach is the furthest progress along any entry route. Nearest is the shortest distance remaining on the road, with the leading vehicle. A leak or cutoff sets reach to 100% and distance to zero. Branch lengths differ, so the nearest vehicle need not have the largest percentage.
 
-Quiet shows the share of the wave without a legal target, then the total and longest gap in seconds. Empty counts the subset with no vehicles. Peak counts simultaneous vehicles. Scrap shows receipts, spending and closing balance. Purchases use shield labels L and R for the two refit paths. Each price pays for one step. A dash here means no purchase.
+Quiet shows the share of the wave without a legal target, then the total and longest gap in seconds. Empty counts the subset with no vehicles. Peak counts simultaneous vehicles. Scrap shows receipts, spending and closing balance. The first paid crew is already in place when wave one opens. Purchases use shield labels L and R for the two refit paths. Each price pays for one step. A dash here means no purchase.
 
 ### GOOD
 

@@ -1,7 +1,7 @@
 extends RefCounted
 ## Compile the infrequent water and collision draws on the actual backend.
 ## Loading a shader resource alone does not ask ANGLE for the Metal pipeline.
-## Use a private, single-frame viewport so no warm-up prop can enter the map,
+## Use a private viewport for a short run of frames so no warm-up prop can enter the map,
 ## its shadow atlas, a pick test, or a player's first frame.
 const Metal=preload("res://src/quarry_mesh.gd")
 
@@ -23,7 +23,7 @@ static func prime(stage:SubViewport,light:DirectionalLight3D,camera:Camera3D,loc
 	view.size=Vector2i(96,96)
 	view.msaa_3d=stage.msaa_3d
 	view.own_world_3d=true
-	view.render_target_update_mode=SubViewport.UPDATE_ONCE
+	view.render_target_update_mode=SubViewport.UPDATE_ALWAYS
 	stage.add_child(view)
 	var lens:=Camera3D.new()
 	lens.projection=Camera3D.PROJECTION_ORTHOGONAL
@@ -93,6 +93,18 @@ static func prime(stage:SubViewport,light:DirectionalLight3D,camera:Camera3D,loc
 	broken.surface_add_vertex(Vector3(0.,0.,.25))
 	broken.surface_end()
 	_piece(view,broken,panel.material_override,10,true)
+	# Match the instanced tyre and cab shadows too. A single draw of the
+	# same translucent material does not compile the instanced variant.
+	var print_batch:=MultiMeshInstance3D.new()
+	var prints:=MultiMesh.new()
+	prints.transform_format=MultiMesh.TRANSFORM_3D
+	prints.mesh=panel.mesh
+	prints.instance_count=2
+	for i in 2:prints.set_instance_transform(i,Transform3D(Basis.IDENTITY,Vector3(.55+i*.25,.0,.0)))
+	print_batch.multimesh=prints
+	print_batch.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	print_batch.material_override=contact
+	view.add_child(print_batch)
 	panel.free()
 	# A taut recovery cable is an instanced draw. Warming a normal mesh is
 	# insufficient even if both use the same vertex colours.
@@ -119,4 +131,13 @@ static func prime(stage:SubViewport,light:DirectionalLight3D,camera:Camera3D,loc
 		if chip is MeshInstance3D:hold.append(chip.material_override)
 	hold.append(tow.material_override)
 	stage.set_meta(key_id,hold)
-	RenderingServer.frame_post_draw.connect(view.queue_free,CONNECT_ONE_SHOT)
+	# Give the driver both the first draw and the repeated, resident
+	# draw with every in-flight buffer. No waiting on a GPU fence in play.
+	_settle(view)
+
+static func _settle(view:SubViewport):
+	for i in 4:
+		await RenderingServer.frame_post_draw
+		if not is_instance_valid(view):return
+	view.render_target_update_mode=SubViewport.UPDATE_DISABLED
+	view.queue_free()

@@ -16,6 +16,8 @@ class Tracker extends Compare.Paired:
 	var stop_wave:=0
 	const TICK:=.1
 
+	func render_approach(_wave:int,_tick:int)->bool:return false
+
 	func intact()->bool:
 		return rig.size==Vector2i(1920,1080) and rig.sun.shadow_enabled and rig.msaa_3d==Viewport.MSAA_4X and is_equal_approx(lens.zoom,1.65) and is_equal_approx(Map.pitch,Map.PITCH)
 
