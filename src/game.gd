@@ -870,7 +870,7 @@ func _spawn() -> void:
 	# The newest arrival may have overtaken a larger, slower unit at the gate.
 	for i in range(enemies.size()-1,-1,-1):
 		var rear := enemies[i]
-		if rear.distance-origin > 5.0: break
+		if rear.distance-origin > 9.0: break
 		if rear.grade!=grade:continue
 		if airborne(unit) != airborne(rear): continue
 		if unit.type=="kite" and rear.distance<_gap(rear,unit)*map.glide_ratio(wave): return
@@ -908,6 +908,9 @@ func _make_enemy(unit: Dictionary,hp:int,grade:=0) -> Dictionary:
 		"chute":0.0,"chute_used":false,"attempted":false, "armor":0, "warning":0.0, "rush":0.0, "rest":0.0,
 		"velocity":unit.speed,"delay":0.0,"pushing":false,"horn":0.0
 	}, true)
+	if enemy.get("machine","")=="mainhead":
+		enemy.stage=0
+		enemy.armor=unit.get("armor",3)
 	if mode == 2 and enemy.type == "boss":
 		# Approaches may start at different distances from the junction.
 		enemy.drought_line = enemy.distance + map.equipment.get("drought_line", DROUGHT_LINE)
@@ -1274,7 +1277,7 @@ func _stow():
 		enemies.erase(coupling)
 
 func _shoot(t:Dictionary)->void:
-	if not coupling or (t.cooldown>TICK and t.type not in ["rack","sight","nest","blade","ball","ferry_hand"]):
+	if not coupling or (t.cooldown>TICK and t.type not in ["rack","sight","nest","blade","ball","ferry_hand","bore"]):
 		super._shoot(t)
 		return
 	_expose()

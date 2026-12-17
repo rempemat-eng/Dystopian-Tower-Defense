@@ -1,6 +1,15 @@
 name: Road trials
 on:
   workflow_dispatch:
+    inputs:
+      group:
+        type: choice
+        description: Dispatch book
+        options:
+          - final
+          - upper
+          - all
+        default: final
   push:
     branches: [main]
 permissions:
@@ -12,7 +21,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        site: [siphon,draw,registry,ferry]
+        site: ${{ fromJSON(inputs.group == 'all' && '["siphon","draw","registry","ferry","beds","gallery","zero","taps"]' || inputs.group == 'upper' && '["siphon","draw","registry","ferry"]' || '["beds","gallery","zero","taps"]') }}
         speed: [1,2]
     runs-on: ubuntu-latest
     steps:
@@ -39,7 +48,9 @@ jobs:
         SPEED: ${{ matrix.speed }}
       run: |
         set -eu
-        ./godot --headless -s test/season/gate_test.gd
+        ./godot --headless -s test/season/gate_test.gd -- "$STOP" > gate.txt 2>&1 || { sed -n '1,30p' gate.txt | sed 's/^/::error::/'; fail=1; }
+        if grep -E "SCRIPT ERROR|^ERROR:" gate.txt; then fail=1; fi
+        echo "::notice::GATE $(tail -1 gate.txt)"
         if [[ "$SPEED" == 1 ]]; then
           run_check(){
             local code="$1"
@@ -47,9 +58,9 @@ jobs:
             if grep -E "SCRIPT ERROR|^ERROR:" "$code.txt"; then exit 1; fi
             echo "::notice::CHECK $code $(tail -n 1 "$code.txt")"
           }
-          timeout 240 ./godot --headless -s test/season/upper_test.gd -- "$STOP" > contract.txt 2>&1 || { tail -n 16 contract.txt; exit 1; }
-          if grep -E "SCRIPT ERROR|^ERROR:" contract.txt; then exit 1; fi
-          echo "::notice::CHALLENGE $(grep '^Contract ' contract.txt)"
+          timeout 240 ./godot --headless -s test/season/upper_test.gd -- "$STOP" > contract.txt 2>&1 || { tail -n 16 contract.txt | sed "s/^/::error::/"; fail=1; }
+          if grep -E "SCRIPT ERROR|^ERROR:" contract.txt; then fail=1; fi
+          echo "::notice::CHALLENGE $(grep '^Contract ' contract.txt || true)"
           case "$STOP" in
             siphon) run_check siphon_motion; run_check visual_test ;;
             draw) run_check draw_visual_test ;;
@@ -61,8 +72,9 @@ jobs:
           err=0
           timeout 480 ./godot --headless -s test/season/runs.gd -- "$STOP" "$1" "$SPEED" strict > "$1.log" 2>&1 || err=$?
           grep -E "^(SUM|FLAG) " "$1.log"
+          if grep -qE "^ERROR:|SCRIPT ERROR" "$1.log"; then err=1; fi
           if [[ "$err" != 0 ]]; then
-            grep -A2 -E "ERROR|failed|Missing" "$1.log" | head -6 | cut -c1-190 | sed "s/^/::error::/"
+            grep -A2 -E "ERROR|failed|Missing|FLAG" "$1.log" | head -6 | cut -c1-190 | sed "s/^/::error::/"
             exit "$err"
           fi
           grep -q "^SUM " "$1.log"

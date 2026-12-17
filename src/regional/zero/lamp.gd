@@ -1,0 +1,66 @@
+extends "res://src/rules/road.gd"
+## A mechanically indexed searchlight scans the three gates. A beam
+## reveals the cab while present. It never grants extra damage or pierces
+## the sheds. Killing the tender or flooding the repair still cuts the line.
+const Duty=preload("res://src/regional/return/duty.gd")
+const Patch=preload("res://src/regional/mill/shutters.gd")
+const SECONDS:=5.
+const GATES:=["Bore","Quarry","Camp"]
+const BASE:=Vector2(9.38,-3.14)
+const REACH:=13.1
+const FACES:=[Vector2(-3.1,-1.11),Vector2(-1.25,-9.),Vector2(-.2,5.42)]
+var pump:=Patch.new()
+var beam:=0
+var lock:=SECONDS
+var swept:=0
+func build_reason(_m,p:Vector2)->String:
+	if p.y< -10.95 or p.y>11.14:return "Sandstone edge"
+	if p.x>14.89 and p.y>6.4:return "Red gorge"
+	if p.x< -12.1 and p.y< -6.42:return "Sandstone shelf"
+	if p.x< -17.55 and p.y>-.08 and p.y<4.51:return "Bore wall"
+	return ""
+
+func commission_cycle(g)->void:
+	beam=0 if g.challenge else (maxi(g.wave-1,0)%3)
+	lock=SECONDS
+
+func tool_status(g)->String:
+	if g.challenge:return "Lamp fixed on bore road"
+	return "%s lamp   /   %s next   %.1f s"%[GATES[beam],GATES[(beam+1)%3],lock]
+
+func step(g)->void:
+	if not g.challenge:
+		lock-=g.TICK
+		if lock<=.00001:
+			beam=(beam+1)%3
+			lock=SECONDS
+	Duty.Sorting.unroll_felt(g)
+	for e in g.enemies:
+		if e.type=="service":pump._repair(g,e)
+		if e.type=="press" and not e.get("turned",false):
+			e.turned=true
+			e.armor=4
+
+func lit(g,e:Dictionary)->bool:
+	if e.grade!=beam or e.distance>=g.map.merge:return false
+	var pos:=Vector2(e.x,e.z)
+	if pos.distance_squared_to(BASE)>REACH*REACH:return false
+	return g.map.line_clear(BASE,pos)
+
+func after_move(g)->void:
+	for e in g.enemies:
+		if e.type!="dray":continue
+		if lit(g,e):
+			if not e.get("lit",false):swept+=1
+			e.lit=true
+			e.lamp_until=maxf(e.get("lamp_until",0.),e.age+g.TICK*2.)
+		else:e.lit=false
+		e.concealed=g.concealed(e)
+
+func remove(g,e:Dictionary):
+	if e.get("working",false):pump.remove(g,e)
+
+func finish_wave(g)->void:
+	commission_cycle(g)
+
+func challenge_met(g)->bool:return g.water>0

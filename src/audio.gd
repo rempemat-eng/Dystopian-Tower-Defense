@@ -22,7 +22,7 @@ const DISTRICT_SCORE := {"mill": "limekiln", "dock": "coast", "thaw": "salt",
 	"siphon":"deadwater", "draw":"limekiln", "registry":"salt", "ferry":"coast"}
 const RATE := 18000
 const COOLDOWN_MS := {
-	"ball": 275, "ferry_hand": 154,
+	"ball": 275, "ferry_hand": 154, "bore": 297,
 	"blade":201,"nest":74,"gang":212,"scale":229,"bell":380,"condenser":291,
 	"block":222,"sorter":272,"capstan":206,"grit":258,"decant":260,
 	"watch": 270, "winch": 195, "repeater": 85, "mortar": 185, "impact": 185,
@@ -34,12 +34,12 @@ const COOLDOWN_MS := {
 	"tow": 140, "drop": 115, "rush": 740, "aim_fan": 80, "scour": 1150,
 	"comb": 148, "returned": 320, "crane": 880, "repair": 630, "pump": 1130, "tide": 1600,
 }
-const COMBAT := ["ball","ferry_hand","blade","nest","gang","scale","bell","condenser","block","sorter","capstan","grit","decant","repeater", "mortar", "watch", "winch", "kill", "comb",
+const COMBAT := ["ball","bore","ferry_hand","blade","nest","gang","scale","bell","condenser","block","sorter","capstan","grit","decant","repeater", "mortar", "watch", "winch", "kill", "comb",
 	"pitch", "standpipe", "flak", "sight", "rack", "impact", "wreck"]
 const ROAD := ["jam", "shunt", "plate", "crush", "strip", "tow", "drop", "rush", "scour", "returned", "drill_in", "drill_out"]
 const DISPATCH := ["start", "clear", "won", "lost", "menu"]
 const CUE_TRIM_DB := {
-	"ball": 4., "ferry_hand": 3.,
+	"ball": 4., "ferry_hand": 3., "bore": 3.,
 	"charge": 4., "detonate": 9.8, "blockade": 5.4, "breach": 5.8,
 	"drill_in": 5., "drill_out": 5.8,
 	"repeater": 3.5, "sight": 4., "nest": 3.5, "flak": 3., "rack": 3.,
@@ -50,7 +50,7 @@ const CUE_TRIM_DB := {
 }
 # The searchlight shutter is mechanical. It should neither steal a
 # simultaneous gun report nor fall silent when it marks a busy convoy.
-const REPORTS := ["ferry_hand","nest", "repeater", "sight", "flak"]
+const REPORTS := ["bore","ferry_hand","nest", "repeater", "sight", "flak"]
 
 var _clips: Dictionary[String, AudioStreamWAV] = {}
 # A second take on the same cue keeps the rotary train on Ratchet's cooldown.
@@ -178,6 +178,14 @@ func _ready() -> void:
 	_tick(.121, 841., .16)
 	_tick(.149, 1211., .122)
 	_finish("ferry_hand")
+	# Compressed air escaping the collar, then the spent shaft guide seats.
+	_air(.0, 4470., .066, .23)
+	_knock(.004, 106., .205, .28)
+	_tone(.018, 995., 219., .127, .098)
+	_air(.04, 1984., .26, .117)
+	_plate(.184, 641., .122, .14)
+	_tick(.247, 917., .106)
+	_finish("bore")
 	_rng.state = pitch_state
 	for cue in CUE_TRIM_DB:
 		_trim[_clips[cue]] = CUE_TRIM_DB[cue]

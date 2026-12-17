@@ -96,6 +96,8 @@ var backdrop:String
 var objective:String
 var road:Array[Vector2]=[]
 var lower:Array[Vector2]=[]
+var third:Array[Vector2]=[]
+var third_distances:Array[float]=[0.]
 var spans:=[]
 var distances:Array[float]=[0.]
 var lower_distances:Array[float]=[0.]
@@ -158,10 +160,15 @@ func _init(index:=0,custom:Dictionary={}):
 func glide_ratio(wave:int) -> float:
 	return ridge_ratio if wave>=high_from else air_ratio
 
+func grade_count()->int:
+	return 3 if third else (2 if lower else 1)
+
 func lengths(grade: int) -> Array[float]:
+	if grade==2:return third_distances
 	return lower_distances if grade else distances
 
 func route(grade:int) -> Array[Vector2]:
+	if grade==2:return third
 	return lower if grade else road
 
 static func _compile(points:Array,out:Array[Vector2],lengths:Array[float]):
@@ -265,7 +272,7 @@ func road_contact(p:Vector2,reach:float,grade:int)->Array:
 		var cells:={}
 		var path:=route(grade)
 		for i in path.size()-1:
-			if grade and lower_distances[i]>=merge:break
+			if grade and lengths(grade)[i]>=merge:break
 			_index(cells,path[i],path[i+1],reach+.001,i)
 		_contact[id]=cells
 	return _contact[id].get(Vector2i((p/FIELD_CELL).floor()),[])

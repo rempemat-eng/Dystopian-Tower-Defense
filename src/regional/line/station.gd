@@ -13,7 +13,11 @@ const YARDS:={
 	"siphon":preload("res://src/regional/siphon/play.gd"),
 	"draw":preload("res://src/regional/draw/play.gd"),
 	"registry":preload("res://src/regional/registry/play.gd"),
-	"ferry":preload("res://src/regional/ferry/play.gd")}
+	"ferry":preload("res://src/regional/ferry/play.gd"),
+	"beds":preload("res://src/regional/beds/play.gd"),
+	"gallery":preload("res://src/regional/gallery/play.gd"),
+	"zero":preload("res://src/regional/zero/play.gd"),
+	"taps":preload("res://src/regional/taps/play.gd")}
 signal finished(classic:bool)
 const Shifts=preload("res://src/regional/line/shifts.gd")
 const Commission=preload("res://src/regional/line/commission.gd")
@@ -219,7 +223,8 @@ func _dispatch():
 		active.new_run(false,[base,difficulty,0,desk.challenge])
 	else:
 		var before:=line.root.get_children()
-		line.set_script(YARDS[Book.IDS[current]])
+		var key:String=Book.IDS[current]
+		line.set_script(YARDS[key])
 		line.difficulty=difficulty
 		line.fade_hud=fade_hud
 		line.line_issue=_commission

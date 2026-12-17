@@ -80,7 +80,7 @@ func _watch(g,z:float):
 	# the actual road to its destination before the first convoy sets out.
 	if g.wave==1 and g.phase=="build" and not app.chosen and not g.enemies:
 		_cue("DEPOT",{"x":g.map.DEPOT.x,"z":g.map.DEPOT.y},board,preload("res://src/reserve.gd").ink(g.reserve_id))
-		for grade in (2 if g.map.merge>0 else 1):
+		for grade in g.map.grade_count():
 			var gate:=GatePaint.at(g.map,grade,GatePaint.entry(g.map,grade))
 			_cue("ENTRY",{"x":gate.x,"z":gate.y},board,GatePaint.TEETH)
 

@@ -12,25 +12,34 @@ class ReserveSignal extends "res://src/regional/feel/signals.gd":
 		Notes.loss(board,state,tip,state.map.DEPOT.y<pin.z,amount,age,travel(age))
 
 class LocalStage extends Stage:
+	var hauls:=preload("res://src/regional/return/fleet/hauls.gd").new()
+	func sync(game:Game,time:float):
+		var dt:=maxf(0.,time-_last_time)
+		super.sync(game,time)
+		if game.map.id in ["gallery","taps"]:
+			hauls.sync(world,game,time,dt)
+
 	func regional_finish()->Shader:return Livery._paint_shop()
 
 	func stage_local(state:Game):
 		super(state)
 		if state.map.id=="ferry":climate="coast"
+		elif state.map.id=="gallery":climate="snow"
 
 	func _vehicle(e:Dictionary,time:float,dt:float):
 		# The local road owns the folding shutters and ferry crane.
-		if e.get("machine",e.type) in ["ward","ballast","lineboat","ferry_cart"]:return
+		if e.get("machine",e.type) in ["ward","ballast","lineboat","ferry_cart","clearing","cornice","manifold","mainhead"]:return
 		super(e,time,dt)
 
 class Desk extends Board:
 	func _build_role(job:String)->String:
+		if job=="bore":return "Pierce"
 		if job=="ball":return "Shove"
 		if job=="ferry_hand":return "Cross"
 		return super(job)
 
 	func _register_icon(cell:int,center:Vector2,span:int,opacity:=1.):
-		if _cargo not in ["lineboat","ballast","ferry_cart","shutter","ward"]:
+		if _cargo not in ["lineboat","ballast","ferry_cart","shutter","ward","clearing","cornice","manifold","mainhead"]:
 			super(cell,center,span,opacity)
 			return
 		# Repeat the identifying silhouettes from the guide at ticket size.
@@ -49,7 +58,19 @@ class Desk extends Board:
 		else:
 			box(-14,3,28,3,ink)
 			for x in [-9,9]:draw_circle(Vector2(x,8),3.,ink,true,-1.,true)
-			if _cargo=="ferry_cart":
+			if _cargo in ["clearing","cornice"]:
+				slab(Rect2(-10,-8,15,11),ink,2)
+				draw_colored_polygon([Vector2(7,-8),Vector2(14,2),Vector2(7,4)],badge)
+				if _cargo=="cornice":
+					for x in [-11,-6]:box(x,-13,3,8,badge)
+				else:box(-13,-3,7,5,badge)
+			elif _cargo in ["manifold","mainhead"]:
+				slab(Rect2(6,-7,8,10),ink,2)
+				for x in [-14,-4]:slab(Rect2(x,-5,9,8),badge,3)
+				if _cargo=="mainhead":
+					box(5,-10,10,3,badge)
+					box(-9,-12,3,8,ink)
+			elif _cargo=="ferry_cart":
 				slab(Rect2(-11,-7,22,9),badge,3)
 				box(-3,-10,6,4,badge)
 			else:
@@ -103,7 +124,7 @@ func show_step(dt:float):
 # Borrow the study pigments, not its detached photo materials. Each moving
 # cab keeps its own shader for damage, char, variant and hit response.
 const Livery=preload("res://src/regional/return/fleet/field_light.gd")
-const DISTRICTS={"siphon":9,"draw":10,"registry":11,"ferry":12}
+const DISTRICTS={"siphon":9,"draw":10,"registry":11,"ferry":12,"beds":13,"gallery":14,"zero":15,"taps":16}
 
 func _wear(shell:Node3D,job:String,stop:String):
 	if not shell or job=="chief" or shell.has_meta("survey_paint"):return

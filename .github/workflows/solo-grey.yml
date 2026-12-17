@@ -1,6 +1,15 @@
-name: Detached single-crew trials
+name: Single-crew trials
 on:
   workflow_dispatch:
+    inputs:
+      group:
+        type: choice
+        description: Dispatch book
+        options:
+          - final
+          - upper
+          - all
+        default: final
 permissions:
   contents: read
 jobs:
@@ -11,7 +20,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        site: [siphon, draw, registry, ferry]
+        site: ${{ fromJSON(inputs.group == 'all' && '["siphon","draw","registry","ferry","beds","gallery","zero","taps"]' || inputs.group == 'upper' && '["siphon","draw","registry","ferry"]' || '["beds","gallery","zero","taps"]') }}
         fork: [Q, E]
         shard: [0, 1]
     steps:
@@ -24,7 +33,7 @@ jobs:
             art
             test
             tools
-      - name: Prepare Godot and commission four trial stops
+      - name: Prepare Godot and commission trial stops
         working-directory: trial
         run: |
           set -euo pipefail

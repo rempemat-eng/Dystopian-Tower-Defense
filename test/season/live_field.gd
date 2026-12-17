@@ -1,5 +1,5 @@
 extends SceneTree
-## Detached 9–12 only. GOOD buys and salvages at the reference six-tick
+## Survey recording, stops 9–16. GOOD buys and salvages at the reference six-tick
 ## cadence. Stills and a single continuous minute use the live yard and mix.
 const SIZE:=Vector2i(1920,1080)
 const ZOOM:=1.65
@@ -39,7 +39,12 @@ class Director extends Node:
 	func lead(g)->Dictionary:
 		if g.wave==1:return g.enemies.front() if g.enemies else {}
 		for cab in g.enemies:
-			if (g.wave==mid and cab.get("foreman",false)) or cab.type=="boss":return cab
+			if g.wave==mid and cab.get("foreman",false):return cab
+			if g.wave==last:
+				if cab.type=="boss":return cab
+				# Local machines also use their working type on some roads.
+				var job:String={"beds":"jack","gallery":"cornice","zero":"press","taps":"mainhead"}.get(site,"")
+				if job and cab.get("machine",cab.type)==job:return cab
 		return {}
 
 	func write_proof():
@@ -138,7 +143,7 @@ class Director extends Node:
 		shot=args[3]
 		fps=int(args[4])
 		if site not in Gate.SITES or fps!=12 or args[2]!="final" or shot not in ["whole","stills","measure"]:
-			return fail("Detached stops only, automatic wave selection and 12 fps")
+			return fail("Use a registered upper stop, automatic wave selection and 12 fps")
 		if DirAccess.make_dir_recursive_absolute(out)!=OK or not measure():return fail("Missing complete GOOD run or marked convoy: "+site)
 		if shot=="measure":
 			tree.quit()

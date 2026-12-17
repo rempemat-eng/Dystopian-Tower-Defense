@@ -863,12 +863,10 @@ static func _restore_build(game: Game, data: Dictionary) -> Game:
 		var scorched:bool=row.get("scorched",false)
 		var minimum:=Game.scorched_price(Game.WRECK_BASE) if scorched else Game.WRECK_BASE
 		var maximum:=Game.scorched_price(Game.WRECK_CAP) if scorched else Game.WRECK_CAP
-		if not _whole(row.get("value"), minimum, maximum) or not _whole(row.get("grade"), 0, 1):
+		if not _whole(row.get("value"), minimum, maximum) or not _whole(row.get("grade"), 0, game.map.grade_count()-1):
 			return null
 		var grade := int(row.grade)
-		if grade == 1 and game.map.lower.is_empty():
-			return null
-		var first: float = game.map.lower_distances[0] if grade else 0.0
+		var first: float = game.map.lengths(grade)[0]
 		if not _number(row.get("distance"), first, game._distances.back()):
 			return null
 		var wreck := {"grade": grade, "id": int(row.id), "distance": float(row.distance), "segment": 0,

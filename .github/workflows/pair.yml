@@ -11,11 +11,11 @@ permissions:
 jobs:
   timings:
     runs-on: macos-15
-    timeout-minutes: 45
+    timeout-minutes: 55
     strategy:
       fail-fast: false
       matrix:
-        site: ${{ fromJSON(contains(fromJSON('["all","gate","field","controls"]'), inputs.group) && '["siphon","draw","registry","ferry"]' || format('["{0}"]', inputs.group)) }}
+        site: ${{ fromJSON(contains(fromJSON('["all","gate","field","controls"]'), inputs.group) && '["beds","gallery","zero","taps"]' || format('["{0}"]', inputs.group)) }}
     env:
       SITE: ${{ matrix.site }}
       PLAN: ${{ inputs.group }}
@@ -59,10 +59,10 @@ jobs:
         window/size/borderless=true|;s|_override=1280|_override=1920|;s|_override=720|_override=1080|' project.godot
         export SCREEN
         case "$SITE" in
-          siphon) controls="deadwater canal" ;;
-          draw) controls="limekiln mill" ;;
-          registry) controls="salt dock" ;;
-          ferry) controls="coast thaw" ;;
+          beds) controls="deadwater canal" ;;
+          gallery) controls="limekiln mill" ;;
+          zero) controls="salt dock" ;;
+          taps) controls="coast thaw" ;;
         esac
         test "$PLAN" != field || controls=""
         # Same Mac for the candidate and the measured high-water marks

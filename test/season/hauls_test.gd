@@ -1,0 +1,70 @@
+extends SceneTree
+const Gallery=preload("res://src/regional/gallery/register.gd")
+const Taps=preload("res://src/regional/taps/register.gd")
+const Hauls=preload("res://src/regional/return/fleet/hauls.gd")
+var checks:=0
+var issues:=0
+func check(ok:bool,what:String):
+	checks+=1
+	if not ok:
+		issues+=1
+		printerr(what)
+
+func _initialize():
+	var host:=Node3D.new()
+	var yard:=Hauls.new()
+	for id in ["gallery","taps"]:
+		var g:=Gallery.make() if id=="gallery" else Taps.make()
+		yard.sync(host,g,0.,0.)
+		check(yard.pool.size()==2,"pre-warm "+id)
+		var w:=g._make_enemy(g.convoy.w,699)
+		var v:=g._make_enemy(g.convoy.q if id=="gallery" else g.convoy.m,200)
+		var t:Dictionary=g.towers.front().duplicate()
+		t.type="mortar"
+		for tick in 241:
+			v.age=tick/30.
+			w.age=v.age
+			if id=="taps":v.link=sin(PI*tick/240.)
+			else:v.banking=sin(PI*tick/240.)
+			var f:=tick/240.
+			for e in [w,v]:
+				e.distance=lerpf(g.map.lengths(e.grade)[0],g.map.lengths(e.grade).back(),f)
+				g._position(e)
+			yard.sync(host,g,v.age,1./30.)
+			check(yard.fleet.size()==2,"actors")
+			for actor in yard.fleet.values():
+				check(actor.visible and actor.transform.is_finite(),"visibility")
+			if id=="taps":
+				var set_:Array=yard.fleet[w.id].trailers
+				for j in 2:
+					var left:Transform3D=set_[j].transform
+					var right:Transform3D=set_[j+1].transform
+					var err:float=(left*Vector3(-1.362,0.,0.)).distance_to(right*Vector3(1.362,0.,0.))
+					check(err<.001,"train pin separation %.3f"%err)
+				for j in 2:
+					check(absf(yard.fleet[v.id].collars[j].position.z)<=1.418,"hose overrun")
+			elif tick in [49,100,155,222]:
+				g._hit(t,w,35,false)
+				check(w.hp==(664 if tick==222 else 699),"Cornice stops exactly three mortars")
+		if id=="taps":
+			t.type="bore"
+			w.distance-=13.
+			var front:float=w.distance+.5*w.length
+			for i in 3:g._hit(t,w,900,false)
+			check(w.stage==0 and w.armor==0 and w.hp==699,"intake plate count")
+			for s in 2:
+				g._hit(t,w,900,false)
+				yard.sync(host,g,v.age,1./30.)
+				check(w.stage==s+1 and w.hp==233*(2-s),"intake stages")
+				check(absf(w.distance+.5*w.length-front)<.001,"no teleport on split")
+				check(not yard.fleet[w.id].trailers[2-s].visible,"lost bogie")
+		var retired=yard.fleet[w.id]
+		g.enemies.clear()
+		yard.sync(host,g,8.,1./30.)
+		check(not retired.visible and yard.fleet.is_empty(),"retire")
+		var other:=g._make_enemy(g.convoy.w,500)
+		yard.sync(host,g,8.,1./30.)
+		check(yard.fleet[other.id]==retired and retired.visible,"reuse")
+	host.free()
+	print("Upper fleet: ",checks," checks, ",issues," failures")
+	quit(1 if issues else 0)

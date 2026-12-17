@@ -23,7 +23,7 @@ func crew(host:Node,job:String,level:int,branch:int,occupied:=true)->Node3D:
 		post.bed.contact.hide()
 		post.bed.finish(2,0.,0.)
 	post.rotation.y=Stock.SETTING
-	if occupied and job not in ["blade","nest","ball","ferry_hand"]:preload("res://src/shift_hands.gd").attend(post,job,level,branch)
+	if occupied and job not in ["blade","nest","ball","ferry_hand","bore"]:preload("res://src/shift_hands.gd").attend(post,job,level,branch)
 	host.add_child(post)
 	return post
 
@@ -75,6 +75,13 @@ func rolling(key:String,stop:="")->Node3D:
 	# Freeze the screen and nets in their raised poses. The two slip carts
 	# belong to the tug until release. Reuse one for the separate field card.
 	match key:
+		"clearing":return load("res://src/regional/return/fleet/clearing.gd").new()
+		"cornice":return load("res://src/regional/return/fleet/cornice.gd").new()
+		"manifold":
+			var wagon=load("res://src/regional/return/fleet/manifold.gd").new()
+			wagon.taps.hide()
+			return wagon
+		"mainhead":return load("res://src/regional/return/fleet/mainhead.gd").new()
 		"shutter":
 			var lorry:=preload("res://src/regional/return/fleet/shutter.gd").new()
 			lorry.pose(3.,Vector3.ZERO)

@@ -35,7 +35,7 @@ func verify(site:String,mode:int):
 	expect(g.scrap==after and g.towers.size()==1 and g.ledger.spent>0,site+" single issue")
 	if mode!=1:return
 	var hand:=Pilot.new()
-	hand.plan=Pilot.order(g,"good")
+	hand.plan=Pilot._file(site,"orders").get_script_constant_map().get("CHALLENGE",Pilot.order(g,"good")).duplicate(true)
 	var elapsed:=0
 	var held:=[]
 	var doors:=[]

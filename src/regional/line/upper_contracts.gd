@@ -5,7 +5,11 @@ const STRENGTH:={
 	"siphon":[1.17,1.14,1.56,1.80,2.10,1.89,2.68,3.14],
 	"draw":[.81,.91,1.04,1.18,1.68,1.32,2.04,2.47],
 	"registry":[.86,.93,1.01,1.12,1.19,1.08,1.27,1.48],
-	"ferry":[.64,.74,.80,.93,1.26,1.14,1.34,1.54]}
+	"ferry":[.64,.74,.80,.93,1.26,1.14,1.34,1.54],
+	"beds":[.91,1.04,1.22,1.39,1.60,1.37,1.92,2.24],
+	"gallery":[.88,.97,1.08,1.28,1.46,1.27,1.65,2.05],
+	"zero":[.84,.98,1.17,1.38,1.55,1.31,1.79,2.31],
+	"taps":[.72,.92,1.09,1.21,1.52,1.22,1.70,2.00]}
 const ROWS:=[0,2,5,8,12,10,16,-1]
 
 static func assemble(g):
@@ -13,6 +17,7 @@ static func assemble(g):
 	var book:Array=[]
 	for i in ROWS.size():
 		var source:int=1 if i==1 and id in ["siphon","ferry"] else ROWS[i]
+		if i==4 and id in ["gallery","zero","taps"]:source=14 if id=="taps" else 13
 		var w:Dictionary=g.waves[source]
 		w.scale=STRENGTH[id][i]
 		w.clear_bonus=maxi(16,w.clear_bonus)

@@ -762,7 +762,8 @@ func click(at:Vector2):
 		return
 	var w:=wreck_at(Map.screen(at))
 	if w:
-		if not g.collect(w.id):say("Load already claimed")
+		if g.map.id=="beds" and g.rules.flooded(g,w):say("Wait for the apron to drain")
+		elif not g.collect(w.id):say("Load already claimed")
 		return
 	selected=_site_hover(at).get("id",-1)
 
@@ -914,7 +915,7 @@ func draw_hud():
 		if initial and g.line_contract>=0:
 			if g.challenge:road_text=contract_title()+"    /    "+LineShifts.TWISTS[board.line_index]
 			elif g.overtime:road_text="Hold the depot. Earn a stamp at Infinite waves 5, 10 and 15."
-			var place:String={"siphon":"cistern","draw":"clinic","registry":"bore tank","ferry":"berth"}.get(g.map.id,"depot")
+			var place:String={"siphon":"cistern","draw":"clinic","registry":"bore tank","ferry":"berth","beds":"clean-water tank","gallery":"boiler house","zero":"spring house","taps":"town tank"}.get(g.map.id,"depot")
 			var target:="Hold as long as you can." if g.overtime else "Defend the %s for %d waves."%[place,g.waves.size()]
 			if free_start and not selected_post and chosen and not g.towers:
 				message="Choose ground for your first crew. Raiders take "+unit()+". At zero you lose."

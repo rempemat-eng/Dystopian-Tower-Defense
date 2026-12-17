@@ -2,7 +2,7 @@ extends RefCounted
 ## A route book is independent of the four-stop profile and older line trial.
 ## Its check digit catches torn writes and accidental edits. No balances or
 ## unlock flags are stored. The receipts are the only source of stamps.
-const EDITION:=7
+const EDITION:=8
 const MAX_BYTES:=65536
 const PREVIOUS_PAGES:=["challenges","met","lessons","ranks","active","rosters"]
 const SPELL_PAGES:=PREVIOUS_PAGES+["spell_levels"]
@@ -55,7 +55,7 @@ static func read(path:String,ids:Array,legacy:=false)->Dictionary:
 	var data:=ConfigFile.new()
 	if data.parse(text)!=OK:return {}
 	var edition=data.get_value("line","edition",0)
-	if not edition is int or (edition!=1 if legacy else edition not in [2,3,4,5,6,EDITION]):return {}
+	if not edition is int or (edition!=1 if legacy else edition not in [2,3,4,5,6,7,EDITION]):return {}
 	var state:={"results":{},"imported":false,"spell_levels":{},"infinite":{},"overtime_imported":false,"archive":{}}
 	if legacy:
 		if data.get_section_keys("line").size()!=1:return {}

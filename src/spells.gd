@@ -20,7 +20,7 @@ static func site(g,p:Vector2,height:float)->Dictionary:
 	# the double crossing. The Arm's length is measured along that lane.
 	var best:=INF
 	var result:={}
-	for grade in (2 if g.map.lower else 1):
+	for grade in g.map.grade_count():
 		var path:Array=g.map.route(grade)
 		var ds:Array=g.map.lengths(grade)
 		for i in path.size()-1:

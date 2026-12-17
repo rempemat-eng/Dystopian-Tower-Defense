@@ -2,7 +2,7 @@
 # Run from a campaign tree, after Godot import.
 # With no shard argument, run all legal jobs at this stop on one fork.
 set -euo pipefail
-SITE=${1:?siphon, draw, registry or ferry}
+SITE=${1:?a site on stops 09 to 16}
 FORK=${2:?Q or E}
 SHARD=${3:-all}
 case "$FORK" in Q|E) ;; *) exit 2 ;; esac
@@ -26,7 +26,7 @@ root=Path(os.environ['WORK'])
 stamp=[s.split()[1:] for s in (root/'roster').read_text().splitlines() if s.startswith("JOBS ")]
 assert len(stamp)==1, (root/'roster').read_text()[:500]
 keys=stamp[0]
-count={'siphon':19,'draw':20,'registry':20,'ferry':21}[os.environ['SITE']]
+count={'siphon':19,'draw':20,'registry':20,'ferry':21,'beds':21,'gallery':22,'zero':22,'taps':22}[os.environ['SITE']]
 assert len(keys)==len(set(keys))==count
 shard=os.environ['SHARD']
 if shard!='all':keys=keys[int(shard)::2]

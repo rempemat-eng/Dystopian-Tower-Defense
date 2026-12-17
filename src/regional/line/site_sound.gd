@@ -45,6 +45,37 @@ func fit(a,site:String):
 			a._knock(.0,112.,.128,.28)
 			a._air(.04,1690.,.36,.12)
 			_store(a,"grab_shut",-10.)
+		"beds":
+			# The apron sluices carry a short clunk, wash and a late drain.
+			a._knock(0.,102.,.19,.31)
+			a._air(.047,980.,.72,.37)
+			a._air(.31,1720.,.95,.18)
+			_store(a,"bed_wash",-6.)
+			a._air(0.,690.,.47,.24)
+			a._plate(.24,257.,.14,.13)
+			_store(a,"bed_drain",-9.)
+		"gallery":
+			# The scrape follows an actual clearing pass, steam a hot ski run.
+			for i in 5:a._knock(i*.08,121.-i*9.,.1,.17)
+			a._air(.03,1450.,.68,.31)
+			_store(a,"bank_scrape",-6.)
+			a._tone(.0,267.,175.,.31,.026)
+			a._air(.05,2210.,.54,.36)
+			_store(a,"bank_steam",-7.)
+		"zero":
+			# One indexing pawl per click of the searchlight barrel.
+			a._plate(.0,698.,.078,.135)
+			a._plate(.06,420.,.11,.095)
+			a._knock(.065,118.,.098,.14)
+			_store(a,"beam_latch",-11.)
+		"taps":
+			a._plate(0.,680.,.094,.17)
+			a._knock(.06,92.,.13,.38)
+			a._air(.105,842.,.44,.32)
+			_store(a,"pump_coupled",-6.)
+			a._knock(.0,81.,.24,.36)
+			for i in 4:a._plate(.045*i,300.+79.*i,.19,.16)
+			_store(a,"train_cut",-5.)
 	a._rng.state=state
 
 func _flags(g,at:float)->Dictionary:
@@ -68,6 +99,16 @@ func _flags(g,at:float)->Dictionary:
 				elif e.type=="ferry_cart":flags[e.id]="chain_stop"
 			for post in g.towers:
 				if post.type=="ferry_hand" and post.get("haul",0.)>0.:flags[-post.id]="chain_stop"
+		"beds":
+			flags[&"sluice"]="bed_wash" if g.rules.bank>=0 else "bed_drain"
+		"gallery":
+			if g.rules.bank_time>0.:flags[&"snow"]="bank_scrape"
+			if g.rules.burn_time>0.:flags[&"burn"]="bank_steam"
+		"zero":
+			flags[&"ratchet"]=[g.rules.beam,"beam_latch"]
+		"taps":
+			flags[&"link"]=[g.map.traffic.links,"pump_coupled"]
+			flags[&"cars"]=[g.map.traffic.breaks,"train_cut"]
 	return flags
 
 func cues(g,at:float)->Array:

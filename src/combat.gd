@@ -854,6 +854,11 @@ func _hit(tower: Dictionary, enemy: Dictionary, damage: int, show_shot := true, 
 	if line_contract<0 and enemy.get("burrowed",false) and not (tower.type=="mortar" and tower.branch==1):return
 	var kit:=tower if fired.is_empty() else fired
 	var previous:int=enemy.hp
+	if enemy.get("fences",0)>0 and tower.type=="mortar":
+		enemy.fences-=1
+		enemy.fold_time=enemy.age
+		events.append({"kind":"plate","height":enemy.get("height",0.),"x":enemy.x,"z":enemy.z})
+		return
 	if show_shot:
 		_trace(tower,enemy,source,extra,tower.radius if radius<0. else radius)
 	if enemy.armor>0:
@@ -876,6 +881,10 @@ func _hit(tower: Dictionary, enemy: Dictionary, damage: int, show_shot := true, 
 		else:enemy.screen_hit=tower.type
 	damage=guarded_hit(kit,enemy,damage)
 	if postings:postings.assist(self,tower,enemy,damage)
+	var seam:=0
+	if enemy.get("machine","")=="mainhead" and enemy.stage<2:
+		seam=ceili(enemy.max_hp*(2.-enemy.stage)/3.)
+		damage=mini(damage,maxi(0,enemy.hp-seam))
 	if enemy.get("spot",0.)>0.:
 		# Credit the lookout with actual additional damage, excluding overkill.
 		var source_post:Dictionary=enemy.observer
@@ -887,7 +896,7 @@ func _hit(tower: Dictionary, enemy: Dictionary, damage: int, show_shot := true, 
 			if lamp and extra_rate<.4:
 				source_post=lamp
 				extra_rate=maxf(.4,Practice.mark(lamp,enemy))
-		var extra_hit:=mini(maxi(0,enemy.hp-damage),roundi(damage*extra_rate))
+		var extra_hit:=mini(maxi(0,enemy.hp-damage-seam),roundi(damage*extra_rate))
 		source_post.dealt+=extra_hit
 		enemy.hp-=extra_hit
 	if _has_cable(enemy):
@@ -898,6 +907,13 @@ func _hit(tower: Dictionary, enemy: Dictionary, damage: int, show_shot := true, 
 			_credit_rescue(tower,enemy)
 	tower.dealt=tower.get("dealt",0)+mini(enemy.hp,damage)
 	enemy.hp-=damage
+	if seam>0 and enemy.hp<=seam:
+		enemy.stage+=1
+		enemy.split=enemy.age
+		enemy.length-=2.724
+		enemy.distance+=1.362
+		call("_position",enemy)
+		events.append({"kind":"plate","height":enemy.get("height",0.),"x":enemy.x,"z":enemy.z})
 	if enemy.type=="crawler":Drill.struck(self,enemy,previous)
 	if enemy.hp<=0:
 		tower.kills=tower.get("kills",0)+1

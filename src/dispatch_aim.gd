@@ -3,6 +3,7 @@ extends RefCounted
 ## a preference nor a training pick grants sight through a wall.
 const NOTES={
 	"ball":"Swings at the front of a packed ground queue.",
+	"bore":"Threads a shaft through the longest line of visible cabs.",
 	"ferry_hand":"Holds one landing until its road clears, then crosses.",
 	"repeater":"Follows the fastest light raider until it leaves range.",
 	"mortar":"Leads heavy vehicles and aims into packed traffic.",

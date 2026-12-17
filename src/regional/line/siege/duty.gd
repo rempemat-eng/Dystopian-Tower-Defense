@@ -4,19 +4,24 @@ extends RefCounted
 ## a shot or award a second hit during a return stroke.
 const Road=preload("res://src/road_crews.gd")
 const BASE:={
+	"bore":{"name":"Bore gun","cost":154,"range":5.85,"damage":67,"rate":.61},
 	"ball":{"name":"Wrecking ball","cost":148,"range":2.56,"damage":51,"rate":.44},
 	"ferry_hand":{"name":"Quay runner","cost":123,"range":4.95,"damage":32,"rate":1.94}}
 const HELP:={
+	"bore":"Drive a shaft through a line of cabs. Misses aircraft and buried drills.",
 	"ball":"Shove a road queue backwards. Fast riders can dodge the swing.",
 	"ferry_hand":"Cover two banks. The gun falls silent while the cradle crosses."}
 const REFITS:={
+	"bore":[
+		{"name":"Long throw","description":"Longer, slower shot.","cap_name":"Deep seam","cap_description":"Carry the shot through five cabs."},
+		{"name":"Double track","description":"Two short lines.","cap_name":"Crosscut","cap_description":"Hit three cabs in each line."}],
 	"ball":[
 		{"name":"Tooth drum","description":"Hit harder but shove a shorter distance.","cap_name":"Split seam","cap_description":"Break two plates on the lead cab in one swing."},
 		{"name":"Long reach","description":"Reach farther and catch a third cab.","cap_name":"Chain gang","cap_description":"Pass the shove down four cabs. Hit each for half damage."}],
 	"ferry_hand":[
 		{"name":"Quick sling","description":"A lighter cradle crosses faster.","cap_name":"First ashore","cap_description":"Fire a double load on arrival."},
 		{"name":"Landing party","description":"A second hand loads heavier shot. Slower crossing.","cap_name":"Buck and ball","cap_description":"Half the blast also hits a second cab at this landing."}]}
-const PRICES:={"ball":[108,136],"ferry_hand":[92,122]}
+const PRICES:={"bore":[113,143],"ball":[108,136],"ferry_hand":[92,122]}
 const SWING:=.67
 const PARKED:=1.70
 const END:=1.14
@@ -35,6 +40,12 @@ static func terms(job:String,level:int,branch:int)->Dictionary:
 		s.force=1.04 if q else (1.96 if cap else 1.75)
 		s.cabs=level+1 if wide else 2
 		if wide:s.range=3.05
+	elif job=="bore":
+		s.damage=[67,99,132,78,92][i]
+		s.rate=[.61,.53,.56,.64,.72][i]
+		s.range=[5.85,6.65,7.15,5.85,6.05][i]
+		s.lines=2 if wide else 1
+		s.pierce=[3,4,5,2,3][i]
 	else:
 		s.damage=[32,37,43,50,62][i]
 		s.arrival_double=q and cap
@@ -78,7 +89,10 @@ static func alignment(ground,at:Vector2)->float:
 	return bearing
 
 static func prepare(g,t:Dictionary):
-	if t.type=="ball":
+	if t.type=="bore":
+		t.since_shot=10.
+		t.shafts=[]
+	elif t.type=="ball":
 		t.pushes=[]
 		t.wind=0.
 		t.hit=false
@@ -101,6 +115,7 @@ static func prepare(g,t:Dictionary):
 static func step(g,t:Dictionary):
 	t.cooldown=maxf(0.,t.cooldown-g.TICK)
 	if t.type=="ball":_swing(g,t)
+	elif t.type=="bore":_drill(g,t)
 	else:_ferry(g,t)
 
 static func _face(g,t:Dictionary,e:Dictionary):
@@ -235,3 +250,67 @@ static func _ferry(g,t:Dictionary):
 	if t.branch==1 and t.level==3:
 		var other:Dictionary=g._target(t,target.id)
 		if other and side(t,other)==t.side:g._hit(t,other,ceili(damage*.5),false)
+
+# One contact per cab. A twin head straddles one aim line with parallel
+# rails. A vehicle can only be hit by the nearer unspent shaft.
+static func _drill(g,t:Dictionary):
+	t.since_shot+=g.TICK
+	if t.cooldown>.00001:return
+	var origin:Vector2=g._point(t)
+	var candidates:=[]
+	for e in g.enemies:
+		if g._can_assign(t,e) and not g._deck_shields(e):candidates.append(e)
+	if candidates.is_empty():return
+	var selected:Dictionary={} if t.get("priority","smart")=="smart" else g._target(t)
+	var best:=[]
+	var score:=-INF
+	var bearing:=0.
+	var rise:=0.
+	for lead in candidates:
+		if selected and lead.id!=selected.id:continue
+		var aim:Vector2=g.map.anchor(lead)-origin
+		if aim.length()<1.:continue
+		var dir:=aim.normalized()
+		var level:float=lead.get("height",0.)
+		var contacts:=[]
+		for e in candidates:
+			var d:Vector2=g.map.anchor(e)-origin
+			var along:=dir.dot(d)
+			if along<.98 or absf(e.get("height",0.)-level)>.31:continue
+			var across:=dir.cross(d)
+			if absf(across)>(.36 if t.lines==1 else .54):continue
+			contacts.append([along,across,e])
+		contacts.sort_custom(func(a,b):return a[0]<b[0])
+		var line:=[[],[]]
+		var value:=0.
+		var keeps:=selected.is_empty()
+		for row in contacts:
+			var rail:=1 if t.lines==2 and row[1]>0 else 0
+			if line[rail].size()>=t.pierce:
+				if t.lines<2 or absf(row[1])>.15 or line[1-rail].size()>=t.pierce:continue
+				rail=1-rail
+			line[rail].append(row)
+			if selected and row[2].id==selected.id:keeps=true
+			value+=100.+row[2].damage+row[2].distance*.002
+		if value<=score or value==0. or not keeps:continue
+		score=value
+		best=line
+		bearing=dir.angle()
+		rise=atan2(level-.1,aim.length())
+	if best.is_empty():return
+	t.angle=bearing
+	t.elevation=rise
+	t.cooldown=1./t.rate
+	t.since_shot=0.
+	t.shots+=1
+	t.shafts=[[],[]]
+	var sound:=false
+	for rail in t.lines:
+		for row in best[rail]:
+			var hit:Dictionary=row[2]
+			if not g.present(hit):continue
+			if not sound:
+				g._trace(t,hit,{},"bore",0.)
+				sound=true
+			t.shafts[rail].append(row[0]/cos(rise))
+			g._hit(t,hit,t.damage,false)

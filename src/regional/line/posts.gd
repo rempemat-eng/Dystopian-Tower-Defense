@@ -6,7 +6,7 @@ const Dock=preload("res://src/regional/dock/scenery.gd")
 const Mill=preload("res://src/regional/mill/stock.gd")
 const Thaw=preload("res://src/regional/thaw/stock.gd")
 const Rigs=preload("res://src/rigs.gd")
-const HOME:={"ball":"line","ferry_hand":"line","nest":"line","blade":"line","gang":"canal","bell":"mill","scale":"dock","condenser":"thaw"}
+const HOME:={"bore":"line","ball":"line","ferry_hand":"line","nest":"line","blade":"line","gang":"canal","bell":"mill","scale":"dock","condenser":"thaw"}
 var returns=preload("res://src/regional/return/works.gd").new()
 var relief=preload("res://src/regional/relief/works.gd").new()
 var live:={}
@@ -28,13 +28,14 @@ func reset(g):
 # Retain the issue fitting until each payment. A model from the same
 # carriage level can have a different purchase stage or a different fork.
 static func _grade(post:Dictionary)->int:
-	if post.type in ["ball","ferry_hand"]:
+	if post.type in ["ball","ferry_hand","bore"]:
 		return 3*post.get("stage",[0,1,4,6][post.level])+post.branch
 	return post.level
 
 func _plant(job:String,level:int,branch:int,stage:=0)->Node3D:
 	if stage==0:stage=[0,1,4,6][level]
 	if job=="ball":return preload("res://src/regional/line/siege/ball.gd").new(branch if level>1 else -1,stage)
+	if job=="bore":return preload("res://src/regional/line/siege/bore.gd").new(branch if level>1 else -1,stage)
 	if job=="ferry_hand":return preload("res://src/regional/line/siege/ferry.gd").new(branch if level>1 else -1,stage)
 	if job in ["blade","nest"]:return preload("res://src/regional/line/watch_model.gd").new(job,level,branch)
 	if job=="bell":return Mill.station(level,branch)
@@ -82,7 +83,7 @@ func sync(host:Node3D,g,time:float,tier:int):
 			host.add_child(frame)
 			live[post.id]=frame
 		var body:Node3D=live[post.id]
-		if post.type in ["blade","nest","ball","ferry_hand"]:
+		if post.type in ["blade","nest","ball","ferry_hand","bore"]:
 			body.act(post,dt,time)
 			continue
 		preload("res://src/shift_hands.gd").attend(body,post.type,post.level,post.branch,post,time)
