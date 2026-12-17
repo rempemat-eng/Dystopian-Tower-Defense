@@ -135,7 +135,7 @@ static func _nest(post,b,n:int,q:bool,e:bool):
 	# sweep and the left-hand ladder still meets the gap in the parapet.
 	var well:=Vector3(.956,.399,0.)
 	for d:float in BOTH:
-		_tie(b,well+Z*.235*d)
+		_tie(b,well+Z*.235*d,.142,.019)
 	b.block(well,Vector3(.216,.071,.689),.017,GUN)
 	for j in 3:
 		var core:=well+Y*.035+Z*(j-1)*.222
@@ -165,18 +165,18 @@ static func _belt_tray(b,well:Vector3):
 	# Cantilever the supply roll from the two magazine-shelf bearers.
 	# The linked belt runs around the outboard roller and doubles back
 	# across the pans. Its whole path sits below the firing line.
-	var spindle:=well+X*.208+Z*.202+Y*.041
-	var guide:=spindle-Z*.612+Y*.148
+	var spindle:=well+X*.208+Z*.202+Y*.059
+	var guide:=spindle-Z*.612+Y*.13
 	for end:Vector3 in [spindle,guide]:
 		var anchor:=well+Z*(end.z*.71)
 		b.beam(anchor,end-X*.133,.058,.057,GUN)
 		b.beam(anchor-Y*.192,end-X*.133,.052,.048,HAMMER)
 		b.pipe(end-X*.15,end+X*.092,.038,GUN,12)
-	_drum(b,spindle,.272,OX)
+	_drum(b,spindle,.218,OX)
 	b.pipe(guide-X*.09,guide+X*.092,.124,GUN,16)
 	b.pipe(guide+X*.091,guide+X*.11,.088,HAMMER,12)
 	b.pipe(guide+X*.109,guide+X*.131,.041,BRASS,8)
-	var start:=spindle+Y*.293
+	var start:=spindle+Y*.275
 	b.block(start-Z*.306-Y*.045,Vector3(.16,.05,.614),.011,GREEN)
 	_belt(b,start,17,-Z)
 	for i in range(1,7):
@@ -204,20 +204,20 @@ static func _shutters(b,well:Vector3):
 	# on the shelf ends, leaving the feed accessible from the deck.
 	for d:float in BOTH:
 		var rim:=well+Z*.473*d
-		b.beam(rim-Y*.305,rim+Y*.396,.193,.063,HAMMER)
+		b.beam(rim-Y*.178,rim+Y*.396,.193,.063,HAMMER)
 		b.beam(rim-Y*.047,rim+Y*.026,.196,.071,TRIM)
-		b.beam(rim-Y*.313,rim-Z*.237*d,.051,.056,GUN)
+		b.beam(rim-Y*.144,rim-Z*.237*d,.051,.056,GUN)
 		var pin:=rim+X*.113
-		b.pipe(pin-Y*.248,pin+Y*.381,.043,GUN,12)
+		b.pipe(pin-Y*.183,pin+Y*.381,.043,GUN,12)
 		for h:float in [-.178,.244]:
 			b.pipe(pin+Y*h,pin+Y*(h+.092),.054,OX,10)
 		var side:=pin+X*.049-Z*.241*d
 		# Overlapping louvres with a deep rolled edge. Stagger the
 		# leaves so the centre join closes against a solid backing.
-		b.block(side+Y*.052,Vector3(.057,.634,.449),.006,GREEN)
+		b.block(side+Y*.097,Vector3(.057,.544,.449),.006,GREEN)
 		for i in 3:
-			var lo:=side-Y*.209+Y*.195*i
-			var hi:=lo+Y*.198+X*.048
+			var lo:=side-Y*.163+Y*.172*i
+			var hi:=lo+Y*.175+X*.048
 			b.beam(lo,hi,.049,.446,HAMMER if i==2 else GREEN)
 			b.beam(hi,hi+Y*.034,.056,.448,DUST if i==2 else GUN)
 			for k:float in BOTH:
@@ -225,7 +225,7 @@ static func _shutters(b,well:Vector3):
 				b.pipe(lug,lug+X*.044,.018,BRASS,8)
 		b.block(side+Y*.367-X*.075,Vector3(.286,.056,.445),.016,HAMMER)
 		b.block(side+Y*.327-X*.016,Vector3(.243,.038,.44),.009,TRIM)
-		b.pipe(side-Z*.204*d-Y*.211,side-Z*.204*d+Y*.39,.027,GUN,8)
+		b.pipe(side-Z*.204*d-Y*.176,side-Z*.204*d+Y*.39,.027,GUN,8)
 		for k in 3:
 			var slit:=rim+Z*.033*d+Y*(.185+.057*k)
 			b.block(slit,Vector3(.131,.021,.013),.004,GUN)
