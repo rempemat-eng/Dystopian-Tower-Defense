@@ -1,0 +1,56 @@
+name: Field opening comparison
+on:
+  workflow_dispatch:
+    inputs:
+      site:
+        type: choice
+        options: [siphon, draw, registry, ferry]
+        required: true
+      candidates:
+        type: string
+        description: JSON list of up to twelve legal purchase orders
+        required: true
+permissions:
+  contents: read
+jobs:
+  evaluate:
+    timeout-minutes: 9
+    strategy:
+      fail-fast: false
+      matrix:
+        half: [0,1]
+    runs-on: ubuntu-latest
+    steps:
+    - name: Import the exact game and fonts
+      run: |
+        git init -q
+        git sparse-checkout init --cone
+        git sparse-checkout set src art test tools
+        git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+        git fetch --filter=blob:none --quiet --no-tags --depth 1 origin "$GITHUB_SHA"
+        git checkout --quiet --detach FETCH_HEAD
+        zip=Godot_v4.7.2-stable_linux.x86_64.zip
+        curl -fsSL --retry 3 -o "$zip" "https://github.com/godotengine/godot/releases/download/4.7.2-stable/$zip"
+        echo "cadd3204e728a35d3f13adb7fd0d7902636b79f6b95c40c265eb73b6c35329e4  $zip" | sha256sum -c
+        unzip -q "$zip"
+        mv "${zip%.zip}" godot
+        cp -R test/season/grey/* src/regional/
+        git apply --unidiff-zero test/season/siege.diff
+        ./godot --headless --import > import.log
+
+
+
+    - name: Replay proposed purchases at their real prices
+      env:
+        SITE: ${{ inputs.site }}
+        HALF: ${{ matrix.half }}
+        CANDIDATES: ${{ inputs.candidates }}
+      run: |
+        set -euo pipefail
+        printf '%s' "$CANDIDATES" | python3 test/season/onset.py "$SITE" "$HALF" > trials
+        export SITE
+        xargs -r -n1 -P3 bash -c '
+          timeout 235 ./godot --headless -s test/season/runs.gd -- "$SITE" "$1" 1 > "$1.log" 2>&1
+          grep -qE "^SUM|^FLAG .*commission" "$1.log" || { tail -15 "$1.log"; exit 1; }
+        ' _ < trials
+        python3 test/season/onset.py report
