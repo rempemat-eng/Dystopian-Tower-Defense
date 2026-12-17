@@ -2,7 +2,7 @@
 
 ### Mac test in three steps
 
-1. Download [**Dustline-1.6.1-macOS.zip**](https://github.com/rempemat-eng/Dystopian-Tower-Defense/releases/download/v1.6.1/Dustline-1.6.1-macOS.zip), double-click it in Finder and move **Dustline.app** to Applications.
+1. Download [**Dustline-1.6.2-macOS.zip**](https://github.com/rempemat-eng/Dystopian-Tower-Defense/releases/download/v1.6.2/Dustline-1.6.2-macOS.zip), double-click it in Finder and move **Dustline.app** to Applications.
 2. Right-click **Dustline.app**, choose **Open**, then **Open** again if offered. The app is signed locally, without an Apple developer certificate or notarization. If macOS blocks it and you trust this download, choose **Done**. Open **System Settings → Privacy & Security**, scroll to **Security** and choose **Open Anyway** for Dustline. Confirm when prompted.
 3. From the title, choose **Settings → Benchmark → Uncapped**. Keep Dustline in front at the same window size. At the end choose **Copy report**. Please include the Mac model and display scaling. For a comparison with the original run, choose **60 FPS** in the same row.
 
@@ -10,7 +10,7 @@ Each run samples 7.5 seconds of wave ten at Play on all eight stops, first on Lo
 
 **Show file** reveals `Dustline-benchmark-uncapped.txt` or `Dustline-benchmark.txt` in `~/Library/Application Support/Godot/app_userdata/Dustline/`. The tests leave campaign saves alone.
 
-[1.6.1 results and new recordings](review/pass/1.6.1/) · [Campaign timings, stars and Victory](review/pass/1.6.0/) · [Mechanics for review](review/next/Mechanics.md)
+[1.6.2 times, pressure and build alternatives](review/pass/1.6.2/) · [1.6.1 results and new recordings](review/pass/1.6.1/) · [Campaign timings, stars and Victory](review/pass/1.6.0/) · [Mechanics for review](review/next/Mechanics.md)
 
 [Earlier three-spell comparison](review/pass/1.5.0/Spells.mp4) · [1.5.0 balance and Auger comparison](review/pass/1.5.0/Difficulty.md) · [Map proposals](review/next/Maps.md)
 
