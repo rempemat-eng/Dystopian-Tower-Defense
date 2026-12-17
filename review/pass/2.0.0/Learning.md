@@ -21,6 +21,8 @@ The Campaign route card and the opening placement bar now share one short tactic
 | 15 | Kilometre zero | Keep a gun close to a dark gate to spot Covered drays. |
 | 16 | Tap street | Cover both avenues because either tap can drain the town tank. |
 
+[First visits 01–08](First-01.png) · [First visits 09–16](First-09.png) · Matched crops from 1920 × 1080, at native size.
+
 ## Where the prompts stop
 
 The extra advice uses the existing placement area before wave one. It yields to the forecast when traffic starts and stays out of replays after a clear or a completed lesson. Challenge, Infinite and Ultra keep their own rules. The first four stops retain the skippable, hands-on lessons. Later stops use the existing dispatch and field cards. No new pause, banner or profile setting.
