@@ -39,5 +39,6 @@ static func preview(g)->String:
 		var n:=group.count(code)
 		if not n:continue
 		var spec:Dictionary=g.convoy[code]
-		labels.append("%d× %s −%d"%[n,spec.get("name",g.LEAK_NAMES.get(spec.type,spec.type)),spec.damage])
+		var amount:int=g.take_at_gate(spec.damage) if g.limited() else spec.damage
+		labels.append("%d× %s −%d"%[n,spec.get("name",g.LEAK_NAMES.get(spec.type,spec.type)),amount])
 	return "First in    /    "+"     ".join(labels)+"    "+unit(g)+" each"

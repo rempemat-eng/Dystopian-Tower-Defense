@@ -8,7 +8,7 @@ func entries()->Dictionary:
 		"Drying blinds":"F opens the court or both returns. Leave 4.2 seconds before switching back.",
 		"Covered dray":"Takes 2. Open its row once, or it hides to the merge. A Spillway strips cover.",
 		"Patch balloon":"Takes 2. Flies above queues. Stop its Bowser repair within 1.92 s.",
-		"Felt press":"Takes 10. Keep the court open or break four layers of felt with quick hits.",
+		"Felt press":"Keep the court open or break four layers of felt with quick hits.",
 		"Shift bell":"Calls a cab for one nearby crew. Pair with a Ratchet or Long sight.",
 		"Day porter":"Keeps one sighting through a blind. Hand stamp passes it to a follower.",
 		"Night porter":"Calls a hovering balloon. Knock off stops a repair and resets in eight seconds."}
@@ -39,5 +39,5 @@ func instructions(game:Game)->String:
 		"Night porter calls a hovering balloon. Knock off stops the patch and resets in eight seconds.",
 		"Watch for paired Bowsers. A second heavy can clear the first wreck before you claim it.",
 		"Protect both roads where they join. A Road comb can slow a last sprint to the gate.",
-		"The Felt press takes ten water. Keep the upper court open to deny it four layers of felt."
+		"Keep the upper court open to deny the Felt press four layers of felt."
 	][game.wave-1]

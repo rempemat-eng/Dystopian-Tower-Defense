@@ -33,7 +33,7 @@ func _initialize():
 	check(not overlay.idle_tip().is_empty(),"Unspent scrap gets a next move")
 	g.wave=9
 	g.phase="build"
-	check(overlay.lesson_tip().contains("8 water") and overlay.lesson_tip().contains("10"),"Name the ram cost one wave early")
+	check(overlay.lesson_tip().contains("6 water") and overlay.lesson_tip().contains("10"),"Name the ram cost one wave early")
 	check(Hud.ram_fill({})==0. and Hud.ram_fill({"warning":1.25,"warning_seconds":2.5})==.5 and Hud.ram_fill({"rush":1.})==1.,"Track the real warning clock")
 	overlay.free()
 	# Actively reinvest scrap, but never use B or buy water. An invisible

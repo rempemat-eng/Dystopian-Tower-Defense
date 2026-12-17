@@ -14,7 +14,7 @@ func entries()->Dictionary:
 		"Checkweigher":"Inspect a sling before landing. Stops the plates and lowers the draw to 2 diesel.",
 		"Tare":"Brake only freight. Overweight locks the lift for 2 s after a checked load.",
 		"Duplicate":"Collect on a stopped sling or recovered tank. Goods received pays 10 per tank.",
-		"Workshop":"Takes 15 diesel. Press F or set a scale to Strongest during its 2 s stop to prevent 12 plates.",
+		"Workshop":"Press F or set a scale to Strongest during its 2 s stop to prevent 12 plates.",
 		"Pump road":"Three drains past the lift. The Spillway spends diesel to pump seawater."}
 
 func action(game:Game)->void:
@@ -30,16 +30,21 @@ func instructions(game:Game)->String:
 		return "Workshop stop. Press F now to prevent twelve plates." if game.rules.last_call!=game.wave else "Brake spent. Set a Checkweigher to Strongest to interrupt the workshop."
 	if game.rules.queued:return "Brake set. The next truck will wait in the lift. The shore road stays open."
 	if cab and game.rules.held>0.:
-		return "Truck held. An open sling takes 2 diesel instead of 4. Watch the shore road." if cab.type=="sling" else "Truck held. The shore road stays open."
+		return "Truck held. The sling is open. Watch the shore road." if cab.type=="sling" else "Truck held. The shore road stays open."
 	if game.wave==1 and game.rules.last_call==1:
 		return "The brake resets next wave. Cover the bend where the two roads meet."
 	if game.wave==5 and game.convoy.has("o"):
 		for driver in game.enemies:
 			if driver.type=="chief" and not driver.flag_used:
-				if game.charged:
+				if game.charged and game.exposure()>=game.spill_cost() and game.water>game.spill_cost():
 					return "Wash the Road boss during its signal to stop the Breaker passing."
-				return "Spillway spent. Stop the Road boss before it waves the Breaker through."
+				return "Stop the Road boss before it waves the Breaker through."
 	if game.wave==9 and game.convoy.has("D"):
+		if game.limited() and (game.tractor or game._cursor<=game.dispatch().formation.find("D")):
+			var amount:=game.take_at_gate(game.tractor.damage if game.tractor else game.convoy.D.damage)
+			if not amount:return "Depot sealed. Collect loose tanks before a Picker gets them."
+			var bare:bool=game.tractor and game.tractor.tanks==0
+			return "Last Draw can take %d diesel. "%amount+("Both tanks are off. Stop the cab." if bare else "Hit the rear tank or stop the cab.")
 		if game.tractor:
 			if not game.tractor.tanks:return "Both tanks are off. Stop the cab before it takes 4 diesel."
 			return "Last Draw takes %d diesel. Hit the rear tank to save 8 or stop the cab."%game.tractor.damage
@@ -48,7 +53,9 @@ func instructions(game:Game)->String:
 	if game.wave==10 and (game.rules.canceled or game.rules.fitted):
 		for cab_ in game.enemies:
 			if cab_.type=="shop":
-				return "No new plates. Stop the workshop before it takes 15 diesel." if game.rules.canceled else "The workshop fitted 12 plates. Cover the last bend before it takes 15 diesel."
+				var amount:=game.take_at_gate(cab_.damage)
+				if not amount:return "Depot sealed until the next wave."
+				return ("No new plates. " if game.rules.canceled else "The workshop fitted 12 plates. ")+"Stop it before it takes %d diesel."%amount
 		return "Keep the remaining loads away from the diesel tanks."
 	if game.wave>10:return "Overtime. Watch the queue on the upper deck and cover the east bend."
 	return [

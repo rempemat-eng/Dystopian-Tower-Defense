@@ -388,7 +388,7 @@ func _process(delta):
 		if game.sightings:
 			if practicing:game.sightings.clear()
 			else:_discover()
-		if spilling and game.water<=game.spill_cost():
+		if spilling and (game.water<=game.spill_cost() or game.exposure()<game.spill_cost()):
 			cancel()
 			note("Keep the last "+Reserve.unit(game.reserve_id)+" in the depot","error")
 		for e in game.events:
@@ -822,6 +822,7 @@ func action(key:String):
 				cancel()
 			elif game.phase!="wave": note("Open the Spillway during a wave","error")
 			elif game.water<=game.spill_cost(): note("Keep the last "+Reserve.unit(game.reserve_id)+" in the depot","error")
+			elif game.exposure()<game.spill_cost():note("No spare supply in this wave","error")
 			elif not game.charged: note("The Spillway refills next wave","error")
 			elif game.charging_ram():
 				var cab:=game.charging_ram()

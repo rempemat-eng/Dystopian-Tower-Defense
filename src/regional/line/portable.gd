@@ -44,6 +44,9 @@ static func apply(g,loadout:Array)->bool:
 		# and a goal. Keep that implementation on its own work order.
 		if not g.rules.tower_specs.has(key):crew._issue(key)
 	g.postings=crew
+	if g.convoy.has("D") and g.convoy.D.get("trial","")=="train":
+		g.convoy.D.damage=g.train_load(2)
+		g.convoy.D.hint="Each trailer you detach cuts the load. The cab takes two."
 	g.loadout=loadout.duplicate()
 	return true
 

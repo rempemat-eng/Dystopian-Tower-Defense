@@ -81,6 +81,32 @@ var reserve_id:="water"
 var water := 20
 var wrecks: Array[Dictionary] = []
 var charged := true
+# The Union opens one service tank at dispatch. Leaks and paid releases
+# share it, even when several arrivals resolve in the same physics tick.
+var drawn_this_wave:=0
+
+func limited()->bool:
+	return postings!=null
+
+func wave_limit()->int:
+	return [4,6,5][mode] if limited() else starting_water()
+
+func exposure()->int:
+	if not limited():return water
+	return maxi(0,wave_limit()-(0 if phase=="build" else drawn_this_wave))
+
+func take_at_gate(load:int)->int:
+	return mini(water,clampi(load,0,exposure()))
+
+func train_load(tanks:int)->int:
+	if not limited():return CAB_DRAW+tanks*TANK_DRAW
+	# The cab and each trailer draw from the same finite day tank.
+	return [[2,3,4],[2,4,6],[2,3,5]][mode][tanks]
+
+func _debit(amount:int):
+	water-=amount
+	if limited():drawn_this_wave+=amount
+
 var spill := {}
 var remaining: int:
 	get:
@@ -328,6 +354,7 @@ func start_wave() -> bool:
 	for w in wrecks: _signal("discard",w,w.value)
 	wrecks.clear()
 	phase = "wave"
+	drawn_this_wave=0
 	_spawn_in = 0
 	for tower in towers:
 		tower.cooldown = 0.0
@@ -371,16 +398,16 @@ func spill_cost() -> int:
 
 func charging_ram()->Dictionary:
 	for e in enemies:
-		if e.has("toll_line") and (e.warning>0 or e.rush>0):return e
+		if e.has("toll_line") and e.warning>0:return e
 	return {}
 
 func use_spill(point: Vector2) -> bool:
 	var cost:=spill_cost()
-	if phase != "wave" or water <= cost or not charged or not map.spill_site(point):
+	if phase != "wave" or water <= cost or cost>exposure() or not charged or not map.spill_site(point):
 		return false
 	charged = false
 	free_spill=false
-	water-=cost
+	_debit(cost)
 	var site:=map.valve(point)
 	var duration:=spill_seconds(site>=0)
 	if site>=0: point=map.road[site]
@@ -393,7 +420,7 @@ func use_spill(point: Vector2) -> bool:
 
 
 func can_surge(id:int)->bool:
-	if phase!="wave" or water<=1:return false
+	if phase!="wave" or water<=1 or exposure()<1:return false
 	var t:=tower_at(id)
 	if not t or t.type!="standpipe" or t.valve>0:return false
 	return not Crews.protected_load(self,t).is_empty() or not _target(t).is_empty()
@@ -402,7 +429,7 @@ func use_surge(id:int)->bool:
 	if not can_surge(id):return false
 	var t:=tower_at(id)
 	if not Crews.surge(self,t):return false
-	water-=1
+	_debit(1)
 	t.valve=4.
 	return true
 
@@ -414,6 +441,9 @@ func _wash(e: Dictionary) -> void:
 	if e.has("burn"):e.burn=0.
 	if e.hook >= 0 or e.tow >= 0: _release(e)
 	if e.type == "boss":
+		# B can interrupt a telegraphed charge. Once the cab has
+		# committed, a manually aimed spill cannot undo that same rush.
+		if e.has("toll_line") and e.rush>0:return
 		if e.warning > 0:
 			e.erase("drought_line")
 			e.erase("claim")
@@ -735,6 +765,7 @@ func _make_enemy(unit: Dictionary,hp:int,grade:=0) -> Dictionary:
 		enemy.doors_spent=true
 		tractor=enemy
 		enemy.tanks=2
+		enemy.damage=train_load(enemy.tanks)
 		var scale:float=dispatch().scale
 		if roundi(scale*unit.hp)!=hp:scale=float(hp)/unit.hp
 		enemy.tank_max=maxi(1,roundi(TANK_HP*scale))
@@ -759,7 +790,7 @@ func _boss(e: Dictionary) -> void:
 	if e.has("drought_line") and not e.warning:
 		if e.distance < e.drought_line: return
 		e.rest = 0.0
-		e.warning = WARNING_SECONDS
+		e.warning = e.get("ram_seconds",WARNING_SECONDS)
 		_signal("warning", e)
 		return
 	# Drought already has a compulsory first charge. Do not start another
@@ -769,7 +800,7 @@ func _boss(e: Dictionary) -> void:
 		if not _wet(e):
 			e.rush=0.
 			e.rest=0.
-			e.warning=3.5
+			e.warning=e.get("ram_seconds",3.5)
 			_signal("warning",e)
 			return
 	if e.rest > 0:
@@ -798,12 +829,12 @@ func _boss(e: Dictionary) -> void:
 		for w in wrecks:
 			var at := map.traffic.wreck_distance(e,w)
 			if _shares_road(e,w) and w.owner == -1 and at > e.distance and at <= e.distance+7.0:
-				e.warning = WARNING_SECONDS
+				e.warning = e.get("ram_seconds",WARNING_SECONDS)
 				break
 		if not e.warning:
 			for lead in enemies:
 				if _shares_road(e,lead) and lead.jammed and lead.distance > e.distance and lead.distance <= e.distance+7.0:
-					e.warning = WARNING_SECONDS
+					e.warning = e.get("ram_seconds",WARNING_SECONDS)
 					break
 		if e.warning: _signal("warning",e)
 
@@ -977,9 +1008,17 @@ func _departures():
 			final_leaks += 1
 		rules.leak(self, escaped)
 		rules.remove(self, escaped)
+		# Escape still counts for objectives. A closed valve cannot create
+		# another loss receipt, steal the last leak credit or sound a siren.
+		var debit:=take_at_gate(escaped.damage)
+		if limited() and debit==0:
+			_signal("cutoff",{"x":map.road.back().x,"z":map.road.back().y},0)
+			events.back().type=escaped.type
+			events.back().forfeit=stolen
+			continue
 		last_leak = escaped.get("name", LEAK_NAMES.get(escaped.type, escaped.type))
 		var before:=water
-		water = maxi(0,water-escaped.damage)
+		_debit(debit)
 		var end:Vector2 = map.road.back()
 		_signal("leak",{"x":end.x,"z":end.y},escaped.damage)
 		events.back().type = escaped.type
@@ -1049,7 +1088,7 @@ func _drop_tank():
 	wrecks.append(w)
 	_signal("drop",w,w.value)
 	tractor.tanks-=1
-	tractor.damage=CAB_DRAW+tractor.tanks*TANK_DRAW
+	tractor.damage=train_load(tractor.tanks)
 	_next_tank()
 
 func _specialty(t:Dictionary,e:Dictionary)->int:

@@ -516,6 +516,7 @@ func key(code:int):
 			if challenge:say("Dry shift    /    No Spillway")
 			elif g.phase!="wave":say("Open the Spillway during a wave")
 			elif g.water<=g.spill_cost():say("Keep the last "+unit()+" in the depot")
+			elif g.exposure()<g.spill_cost():say("No spare supply in this wave")
 			elif g.charged:chosen="spill"
 			else:say("Spillway resets next wave")
 		KEY_S:
@@ -564,6 +565,7 @@ func wreck_at(point:Vector2)->Dictionary:
 
 func spill_refusal(point:Vector2)->String:
 	if g.water<=g.spill_cost():return "Keep the last "+unit()+" in the depot"
+	if g.exposure()<g.spill_cost():return "No spare supply in this wave"
 	if not g.map.spill_site(point):return "Choose a road or drain"
 	return ""
 
@@ -734,9 +736,11 @@ func draw_hud():
 	if not selected_post and not chosen and not guide and not hold and g.phase in ["build","wave"]:
 		board.spend_receipt()
 	signals.draw(self,selected_post)
-	if board.last_hover:
+	if board.controls.get("reserve",Rect2()).has_point(cursor):
+		message=board.reserve_hint()
+	elif board.last_hover:
 		var vehicle:Dictionary=board.last_hover
-		message="%s    /    %s    /    %d HP"%[board.vehicle_name(vehicle),board.gate_terms(vehicle,g.water,g.reserve_id),roundi(vehicle.hp*g.dispatch().scale)]
+		message="%s    /    %s    /    %d HP"%[board.vehicle_name(vehicle),board.gate_terms(vehicle,g.water,g.reserve_id,g),roundi(vehicle.hp*g.dispatch().scale)]
 	elif note and life>0. and not chosen:message=note
 	elif selected_post and board.controls.get("surge",Rect2()).has_point(cursor):
 		message="S    /    Surge costs 1 "+unit()+"    /    Push traffic into open road    /    "+board.surge_state(selected_post)

@@ -94,7 +94,7 @@ func _stop(e:Dictionary):
 	if e.type=="flush":stopped+=1
 
 func spill_ready(g)->bool:
-	return g.charged and g.water>g.spill_cost() and not g.challenge
+	return g.charged and g.water>g.spill_cost() and g.exposure()>=g.spill_cost() and not g.challenge
 
 func warning_text(g)->String:
 	var lead:={}
@@ -104,7 +104,7 @@ func warning_text(g)->String:
 		if not e.get("working",false):continue
 		if lead.is_empty() or e.type=="boiler" or (lead.type!="boiler" and e.valve<lead.valve):lead=e
 	if lead.is_empty():
-		if spent and not thaw:return "The south lane stayed frozen. Stop the boiler before it takes 16 oil."
+		if spent and not thaw:return "The south lane stayed frozen. Stop the boiler before it reaches the oil tanks."
 		if past_boiler and not thaw:return "The boiler is off the road. Keep the remaining cabs away from the tanks."
 		return ""
 	var job:="Boiler opening the fast lane" if lead.type=="boiler" else "Van opening the return"

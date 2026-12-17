@@ -20,10 +20,11 @@ func check(ok:bool,why:String):
 func _initialize():
 	call_deferred("exercise")
 
-func check_ram(mode:int):
+func check_ram(mode:int)->int:
 	var g:=Matrix.Game.new(0,mode)
 	var tag:String=Matrix.Book.MODES[mode]+" Toll collector"
-	var cap:int=[4,8,10][mode]
+	var cap:int=[4,6,5][mode]
+	var seconds:float=[4.5,3.4,2.5][mode]
 	check(Issue.issue(g,Matrix.Book.new(false),0),tag+" campaign issue")
 	var hud:=preload("res://src/hud.gd").new()
 	hud.game=g
@@ -32,24 +33,46 @@ func check_ram(mode:int):
 	g.wave=9
 	check(("%d water"%cap) in hud.lesson_tip(),tag+" advance warning")
 	g.wave=10
-	check(g.start_wave(),tag+" launch")
-	var cab:=g._make_enemy(g.convoy.X,1200)
-	check(cab.damage==cap and hud.arrival_load(g.convoy.X)==cap,tag+" forecast agrees with cab")
-	cab.distance=cab.get("drought_line",cab.toll_line)
-	g._position(cab)
-	g._boss(cab)
-	check(g.charging_ram()==cab and cab.warning>0.,tag+" charge is telegraphed")
-	check(g.use_spill(Vector2(cab.x,cab.z)) and not g.charging_ram(),tag+" Spillway stops charge")
-	# A stopped charge is still a live truck. If it reaches the depot
-	# later, its actual debit and the displayed receipt must agree.
-	var before:=g.water
-	cab.distance=g.map.distances.back()
-	g._departures()
-	check(before-g.water==cap and g.events.back().lost==cap,tag+" debit and receipt")
+	var hp:=roundi(g.convoy.X.hp*g.dispatch().scale)
+	for interrupt in [true,false]:
+		check(g.start_wave(),tag+" launch")
+		var cab:=g._make_enemy(g.convoy.X,hp)
+		check(cab.damage==cap and hud.arrival_load(g.convoy.X)==cap,tag+" forecast agrees with cab")
+		cab.distance=cab.get("drought_line",cab.toll_line)
+		g._position(cab)
+		g._boss(cab)
+		check(g.charging_ram()==cab and cab.warning==seconds and cab.warning_seconds==seconds,tag+" charge countdown")
+		for tick in range(1,roundi(seconds/g.TICK)):g._boss(cab)
+		check(g.charging_ram()==cab and hud.spill_status()=="STOP RAM",tag+" prompt through final tick")
+		var expected:=cap
+		if interrupt:
+			expected-=g.spill_cost()
+			check(g.use_spill(Vector2(cab.x,cab.z)) and not g.charging_ram() and not cab.rush,tag+" last tick interrupt")
+		else:
+			g._boss(cab)
+			check(not g.charging_ram() and cab.rush>0.,tag+" release closes B window")
+			g._wash(cab)
+			check(cab.rush>0.,tag+" late wash cannot stop a committed ram")
+		var before:=g.water
+		cab.distance=g.map.distances.back()
+		g._departures()
+		check(before-g.water==expected and g.events.back().lost==expected,tag+" debit and receipt")
+		# Restore the same full depot and release for the next attempt.
+		if interrupt:
+			g=Matrix.Game.new(0,mode)
+			check(Issue.issue(g,Matrix.Book.new(false),0),tag+" fresh shift")
+			hud.game=g
+			g.wave=10
 	hud.free()
+	return hp
 
 func exercise():
-	for mode in 3:check_ram(mode)
+	var prior:=0
+	for mode in 3:
+		var hp:=check_ram(mode)
+		check(hp>prior,"The Toll collector has more health on harder shifts")
+		print("Toll collector / ",Matrix.Book.MODES[mode]," / ",hp," HP")
+		prior=hp
 	var records:=Matrix.Book.new(false)
 	for index in 8:
 		var g:Matrix.Game=Matrix.Game.new(index,1) if index<4 else Extra[index-4].make(1)
@@ -124,7 +147,7 @@ func exercise():
 	for lost in [false,true]:
 		app.action("launch")
 		var cab:=g._make_enemy(g.convoy.X,1200)
-		check(cab.damage==8,"Max depot take")
+		check(cab.damage==6,"Max Standard depot take")
 		cab.distance=cab.toll_line
 		g._position(cab)
 		g._boss(cab)

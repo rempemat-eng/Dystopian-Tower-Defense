@@ -11,7 +11,7 @@ func entries()->Dictionary:
 		"Rain barrel":"Rinse and brake. Backwash spends three catches to stop one valve nearby.",
 		"Cold return":"Brake a packed queue. Drip tray pays 12 for clicking a hooked load in range.",
 		"Service van":"Takes 2 oil. Stops at the first grate for 2.2 s, then both ponds steam for 6.4 s.",
-		"Travelling boiler":"Takes 16 oil. Gives Runners a fast south lane if the middle grate thaws.",
+		"Travelling boiler":"Gives Runners a fast south lane if the middle grate thaws.",
 		"At the grates":"Stop the cab during the count or use Backwash." if challenge else "Stop the cab during the count or wash the grate with W. Steam hides targets."}
 
 func action(game:Game)->void:
