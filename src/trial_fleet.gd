@@ -8,6 +8,7 @@ const SURFACE=preload("res://art/surface.png")
 const BOOK="res://art/trial_fleet.res"
 const FACE=Basis(Vector3.UP,PI)
 const SEAT=.041
+const LINE_DONORS:={"bike":"runner","scrapper":"picker","hauler":"bowser","crawler":"auger"}
 static var _stock:Dictionary
 
 static func make(job:String,load_id:=-1)->Drive:
@@ -18,6 +19,8 @@ static func make(job:String,load_id:=-1)->Drive:
 	drive.job=job
 	drive.load_id=load_id
 	drive.unit=data.length/data.bounds.size.x
+	var line_job=LINE_DONORS.find_key(job)
+	var socket:String=job if line_job==null else line_job
 	for k in data.parts.size():
 		if load_id>=0 and k!=load_id:continue
 		var bed:=Bed.new()
@@ -30,6 +33,8 @@ static func make(job:String,load_id:=-1)->Drive:
 				Trim.seat(bed,drive.unit,data.bounds,job)
 				drive.road_stance(bed)
 		if job=="runner":drive.road_stance(bed)
+		# The raised Breaker body has its own mesh. Pin the fitted shell.
+		bed.pin(str(socket,k) if data.parts.size()>1 else socket)
 		if job=="picker":
 			for hinge in bed.joints:
 				if hinge.kind=="hook":drive.bind_hook(hinge)
@@ -86,12 +91,10 @@ class Bed extends Node3D:
 			add_child(j)
 			joints.append(j)
 
-	# Find a real panel seam on the body once per donor, never on a wheel
-	# or a suspension pivot. The torn plate moves with the sprung body.
-	# Socket coordinates for the transfer train and winter convoy in
-	# workshop space. A single hit on the Ropewalk train used to read
-	# back and search all three meshes in the same frame. profiles_test
-	# checks each pin against the original nearest-vertex search.
+	# Workshop-space vertices on the sprung body. Pin every donor,
+	# including a detached tank, before its first hit. Otherwise that
+	# hit reads the mesh back and walks up to 150k vertices in play.
+	# Re-bake with profiles_test.gd -- emit-hinges after changing stock.
 	const HINGE:={
 		"dredger":Vector3(-.256597400,2.697999954,1.548539400),
 		"tractor":Vector3(.364999950,1.971500039,1.260760069),
@@ -106,6 +109,23 @@ class Bed extends Node3D:
 		"snowhauler":Vector3(0.083362788,3.284497976,1.363000035),
 		"coasthauler":Vector3(0.272500038,3.425512075,1.406000018),
 		"sled":Vector3(-0.096740127,0.863000035,0.480740100),
+		"crawler":Vector3(-0.173414052,0.989267707,1.452000022),
+		"tipper":Vector3(-1.013915896,1.973990560,1.384485245),
+		"flatbed":Vector3(1.375119925,1.359999895,1.042916536),
+		"tender":Vector3(-0.086971380,1.791751027,0.844999969),
+		"collector":Vector3(0.255000114,2.917000055,1.699000001),
+		"rake":Vector3(-0.383000016,2.608000040,1.749600053),
+		"jack":Vector3(0.251999974,2.566127062,1.672196269),
+		"tug":Vector3(-0.189499974,3.263500214,1.773000002),
+		"bladder":Vector3(-0.474073142,2.208492994,0.978775263),
+		"raft":Vector3(0.636999965,1.670047283,1.392609239),
+		"sling":Vector3(-0.286500007,3.181117058,1.146284103),
+		"shop":Vector3(-0.054545403,4.033999920,1.695884347),
+		"breaker":Vector3(0.145350382,1.101486802,1.266000032),
+		"chief":Vector3(0.198610663,1.441579938,0.792073011),
+		"train0":Vector3(-8.405235291,3.363152027,1.257770181),
+		"train1":Vector3(0.323000014,3.237499952,1.521499872),
+		"train2":Vector3(9.106999397,3.237499952,1.537499905),
 	}
 	static var seams:={}
 	func pin(job:String):

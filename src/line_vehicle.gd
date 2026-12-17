@@ -4,7 +4,7 @@ extends "res://src/trial_fleet.gd".Drive
 const Stock=preload("res://src/trial_fleet.gd")
 const EXTRA="res://art/line_fleet.res"
 static var _extra:Dictionary
-const SHARED:={"bike":"runner","scrapper":"picker","hauler":"bowser","crawler":"auger"}
+const SHARED:=Stock.LINE_DONORS
 const LOCALS:=["buggy","kite","tipper","flatbed","tender"]
 const FINALS:=["collector","rake","jack","tug"]
 const LENGTHS:={"bike":1.2,"hauler":2.,"scrapper":1.4,"crawler":2.}
