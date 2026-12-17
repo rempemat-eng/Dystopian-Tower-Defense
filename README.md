@@ -2,15 +2,15 @@
 
 ### Mac test in three steps
 
-1. Download [**Dustline-1.4.7-macOS.zip**](https://github.com/rempemat-eng/Dystopian-Tower-Defense/releases/download/v1.4.7/Dustline-1.4.7-macOS.zip), double-click it in Finder and move **Dustline.app** to Applications.
-2. Right-click **Dustline.app**, choose **Open**, then **Open** again if offered. The app is signed locally, without an Apple developer certificate or notarization. If macOS blocks it, please report the message.
+1. Download [**Dustline-1.4.8-macOS.zip**](https://github.com/rempemat-eng/Dystopian-Tower-Defense/releases/download/v1.4.8/Dustline-1.4.8-macOS.zip), double-click it in Finder and move **Dustline.app** to Applications.
+2. Right-click **Dustline.app**, choose **Open**, then **Open** again if offered. The app is signed locally, without an Apple developer certificate or notarization. If macOS blocks it and you trust this download, choose **Done**. Open **System Settings → Privacy & Security**, scroll to **Security** and choose **Open Anyway** for Dustline. Confirm when prompted.
 3. From the title, choose **Settings → Benchmark → Uncapped**. Keep Dustline in front at the same window size. At the end choose **Copy report**. Please include the Mac model and display scaling. For a comparison with the original run, choose **60 FPS** in the same row.
 
 Each run samples 7.5 seconds of wave ten at Play on all eight stops, first on Low, then Medium, then High. Allow about three minutes plus loading. Uncapped requests VSync off and removes the game’s frame cap for this test only. Check that the report header shows both off. The final table gives the time of the worst frame and how much time Dustline spent updating the game.
 
 **Show file** reveals `Dustline-benchmark-uncapped.txt` or `Dustline-benchmark.txt` in `~/Library/Application Support/Godot/app_userdata/Dustline/`. The tests leave campaign saves alone.
 
-[1.4.7 changes and measurements](review/pass/1.4.7/) · [New sound comparison](review/pass/1.4.7/Play.mp4) · [1.4.6 playtest](review/pass/Playtest.md) · [Busy wave with sound](review/pass/Play.mp4) · [1.4.5 field review](review/pass/) · [Eight native frames](review/pass/maps/) · [1.4.3 render measurements](review/pass/Render.md)
+[1.4.8 menus and Mac build](review/pass/1.4.8/) · [All 48 difficulty runs](review/pass/1.4.8/Difficulty.md) · [1.4.7 changes and measurements](review/pass/1.4.7/) · [New sound comparison](review/pass/1.4.7/Play.mp4) · [1.4.6 playtest](review/pass/Playtest.md) · [Busy wave with sound](review/pass/Play.mp4) · [1.4.5 field review](review/pass/) · [Eight native frames](review/pass/maps/) · [1.4.3 render measurements](review/pass/Render.md)
 
 [Earlier crew cycles and Play clips](review/anim/) · [All vehicles and crews](review/roster/) · [Campaign guide and review](review/progression/) · [Regional vehicles](review/inland/kit.md) · [Dispatch and depot sounds](review/inland/feel/)
 
@@ -22,11 +22,17 @@ Defend the Union’s water main, diesel berth and northern boiler house against 
 
 ## Play offline
 
-Open `project.godot` in **Godot 4.7.2 Standard**, let the import finish and press **F5**. On macOS, extract the universal ZIP in Finder and open **Dustline.app**. This test build uses ad hoc signing and lacks Apple notarization. If Gatekeeper blocks launch, record the message and use the Godot project.
+Open `project.godot` in **Godot 4.7.2 Standard**, let the import finish and press **F5**. On macOS, extract the universal ZIP in Finder and open **Dustline.app**. This test build uses ad hoc signing and lacks Apple notarization. The Mac instructions above explain how to open a verified download.
 
 Choose **Begin at Deadwater** for a short playable introduction. Skip at any time. **Training** on the title screen replays the opening without touching your record. **Campaign** opens the Regional Line. **Continue** reopens the last stop on the same difficulty. A saved classic shift stays accessible separately. **Quick Play** and **Classic Route** retain the original four-stop rules.
 
+## Navigating menus
+
+**Tab** moves in reading order, **Shift + Tab** moves back and **Enter** or **Space** activates a focused button. Press **Esc** to go back. On a volume slider, use **←** or **→**. In the campaign guide use **Page Up** and **Page Down** to switch indexes, or type the first letter of a name.
+
 ## The eight-stop campaign
+
+A wave exposes at most **4** units on Relief, **6** on Standard or **5** on Drought. Every arriving raider, the ram and paid releases draw from the same allowance. Repairs restore stock without reopening the tank. Each wave resets the allowance. At zero stock the watch is lost. These rules apply to the Regional Line.
 
 1. Choose a stop with **1–8** or click its plate. **D** changes the difficulty. **Enter** starts a watch. Before each wave, read what is coming and how much each arrival can take. Zero stock ends the watch immediately.
 2. **R** opens the crew order. Start with Ratchet, Stovepipe and Tow hook. Limekiln Cut adds Road comb alongside the other quarry crews. Previously issued Road combs stay available. Return with five at the Pass, take five to the Cut and six everywhere else. Swap any issued crew into an earlier stop. **A** opens the field guide with filed crew and vehicle cards. **Esc** dismisses a new set of cards and files them together.
@@ -97,7 +103,7 @@ At six stars the **Crew van** trades all repair seals for one change of crew. Be
 | Middle drag, two-finger scroll or arrows | Pan. Click an edge alert to jump to trouble. Home or 0 fits the map. |
 | Esc · Right-click or Control-click | Back or pause · Cancel selection |
 | H · L · M | Quick help in play · Field guide · Mute |
-| F8 · Settings → Fade HUD | Fade idle bars after 1.4 seconds. Move to the top or bottom edge or press any key to restore. Placement, alerts and losses keep the desk visible. |
+| F8 · Settings → Hide game bars | Fade idle bars after 1.4 seconds. Move to the top or bottom edge or press any key to restore. Placement, alerts and losses keep the desk visible. |
 | Control + Command + F on Mac, F11 elsewhere · F3 | Toggle fullscreen · Show performance and resolution |
 
 ## Saves and upgrades
@@ -113,7 +119,7 @@ At six stars the **Crew van** trades all repair seals for one change of crew. Be
 The 1.4.5 frame test averaged 60 FPS at the cap on one M4 Max. Recheck launch, fullscreen, audio, trackpad handling and frame times on this build. Try **Fn** with function keys if macOS intercepts them.
 
 1. Launch cold, press **F3** and capture the renderer and resolution.
-2. Try Low, Medium and High, fullscreen, and 90% and 115% UI scale. Check labels and click alignment.
+2. Try Low, Medium and High, fullscreen, and 80%, 100% and 150% interface sizes. Check label alignment and Tab order. Panels fit the available space and the in-play bars stop growing at 115%.
 3. Start Low Tide Works. Pinch towards the flyover, pan, try **K** in play and pause, press **0** and return to Play. Try the pump drill.
 4. Compare 1× and 2×. Pause, change preset and resume. Record average and peak frame times and any audio dropouts.
 5. Test **Y** during a pause, then leave for the line, click a stop and return to the title. Relaunch and check zoom, settings and the last stop with **Continue**.
@@ -124,4 +130,4 @@ Send the F3 capture with Mac model, chip, RAM, macOS, display scaling, preset, a
 
 Run `bash test/check.sh` with Godot on PATH or set `GODOT` to its executable. Add `INLAND=1` to include the four proving shifts and their grid checks. Add `FULL_MATRIX=1` for all 120 campaign replays and four challenges, and `FULL_SPEED=1` for 2× save comparisons. Use `FULL_OVERTIME=1` to play the first extended book on all four stops.
 
-See the [release report](REVIEW.md) for captures and measurements, [Mac build instructions](tools/README.md), [Godot notices](GODOT-NOTICES.txt) and [font licenses](art/fonts/).
+See the [1.4.8 report](review/pass/1.4.8/), [earlier release report](REVIEW.md) for captures and measurements, [Mac build instructions](tools/README.md), [Godot notices](GODOT-NOTICES.txt) and [font licenses](art/fonts/).
