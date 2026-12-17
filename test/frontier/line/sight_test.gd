@@ -32,6 +32,7 @@ func drays():
 	for mode in 3:
 		var g=scene(5,mode)
 		var gun:Dictionary=g.towers[0]
+		gun.range=5. # Separate the vision boundary from the stock 4 m firing limit.
 		var e:=arrive(g,"d",4.25)
 		var label:="Contract %d  "%mode
 		check(not g._valid(gun,e) and Fx.conditions(g,e,false)==Fx.HIDDEN,label+"canvas closes at distance")

@@ -1660,7 +1660,7 @@ func refit_benefit(t:Dictionary,branch:int)->String:
 			if ratio<2.95:return "Switches to aircraft faster"
 			return "Switches to aircraft 3× faster"
 		"mortar":
-			return "Bigger blast, faster repeat shots" if branch==0 else "Bypass the drill shield"
+			return "Bigger blast, faster repeat shots" if branch==0 else "Pierce Augers’ drill shields"
 		"pitch":return "Wider spray, slower first burn" if branch==0 else "Narrow jet spares wrecks"
 	return refit_note(t,branch)
 
@@ -2184,7 +2184,7 @@ func behavior(i:int) -> String:
 	if spec.type=="boss" and game.mode==2:return "Fire at the first warning, before %d plates lock on."%Game.DROUGHT_PLATES
 	if spec.has("hint"): return spec.hint
 	if spec.type=="kite" and game.fan: return "Cuts over the kilns. Flies high from wave %d."%game.map.high_from
-	if spec.type=="tipper": return "Dust blocks direct ground shots beyond 3 m."
+	if spec.type=="tipper": return "Chalk slows direct fire beyond 3 m by a quarter." if game.line_contract>=0 else "Dust blocks direct ground shots beyond 3 m."
 	if spec.type=="scrapper": return "Hooks in %s s. Break its cable to free the load."%game.hook_seconds
 	if spec.type=="bike": return "Passes jams. Faster on shoulders from wave %d."%game.map.shoulder_run
 	return BEHAVIOR[vehicle_slot(spec)-5] if vehicle_slot(spec)<12 else ""

@@ -94,6 +94,7 @@ func _issue(key:String):
 			e.cap_description="Collect a rinsed Bowser’s wreck for 6 extra scrap."
 		"block":
 			q.cap_description="Brake a second cab close behind."
+			e.description="Earn 2 scrap per check, or 4 for a Pinch cab."
 			e.cap_description="Close one cargo slot on each checked cab. Minimum one."
 		"sorter":
 			q.cap_description="Strip a second cab in reach."
@@ -305,7 +306,9 @@ func _stroke(g,t:Dictionary,e:Dictionary):
 				e.speed=4.56
 				e.bolt=0.
 			g._slow(e,g.Practice.brake(t,.19),g.Practice.duration(t,e,2.33 if q else 1.29),t)
-			if invoice:Return.Tools.payment(g,t,e)
+			if invoice:
+				_pay(g,t,e,4 if e.type=="pinch" else 2)
+				if cap:e.damage=maxi(1,e.damage-1)
 		"sorter":
 			Return.Tools.cloth(g,t,e)
 			e.stripped=true

@@ -316,7 +316,7 @@ func _shoot(t:Dictionary)->void:
 		t.idle=t.get("idle",0.)+TICK
 		if t.type=="rack":t.rack=3 if t.branch==0 and t.idle>.85 else 2
 		return
-	if t.type=="mortar" and t.branch==1 and t.cooldown<=TICK:
+	if line_contract<0 and t.type=="mortar" and t.branch==1 and t.cooldown<=TICK:
 		for auger in enemies:
 			if auger.burrowed and _in_range(t,auger,t.range):
 				auger.inspected=true

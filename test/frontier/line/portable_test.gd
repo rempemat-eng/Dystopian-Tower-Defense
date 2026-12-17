@@ -108,7 +108,7 @@ func service(job:String,side:int):
 			g._kill(e)
 			var paid:=g.scrap
 			check(g.collect(e.id) and not g.collect(e.id) and g.scrap==paid+g.WRECK_BASE+(bonus if side else 0),"Pay only on a recovered tank")
-		"block":check(e.checked and (rear.checked if not side else g.scrap==before+4),"Weigh or double stop")
+		"block":check(e.checked and (rear.checked if not side else g.scrap==before+2),"Weigh or double stop")
 		"sorter":check(e.stripped and e.spot>0. and (rear.stripped if not side else g.scrap==before+7),"Unwrap a pair or sell")
 		"decant":check(e.damage==draw-1 and rear.damage==draw-1 and g.scrap==before+6*side,"Both tanks capped once")
 		"capstan":check(e.moored and e.lane_lock>e.distance and (e.tied if not side else g.scrap==before+7),"Brake a runner or recover kit")
@@ -220,6 +220,13 @@ func combinations():
 	check(g._valid(t,heavy),"A heavy no longer ignores the shoe")
 	g._shoot(t)
 	check(heavy.checked and heavy.no_shunt and heavy.drag<1.,"The shoe cancels a heavy shove")
+	g=trial("block",1,4)
+	g.line_contract=0
+	t=g.towers.back()
+	var pinch:=cab(g,"p")
+	var till:int=g.scrap
+	g.postings.fire(g,t,pinch)
+	check(g.scrap==till+4 and not g.postings.can_target(g,t,pinch),"Double ticket only once on a Pinch cab")
 	g=trial("sorter",-1)
 	g.line_contract=0
 	t=g.towers.back()
