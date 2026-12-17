@@ -796,7 +796,7 @@ func guarded_hit(t:Dictionary,e:Dictionary,hit:int)->int:
 	if e.get("screen",false) and not e.get("screen_open",false) and screened(t.type,e.type):
 		# Protect only the core, even if one shell crosses the seam.
 		var bare:int=maxi(0,e.hp-ceili(e.max_hp*.25))
-		if hit>bare:hit=bare+ceili((hit-bare)*.10)
+		if hit>bare:hit=bare+1
 	if not guarded(e):return hit
 	if e.get("burrowed",false) and t.type=="mortar" and t.branch==1:
 		return roundi(hit*1.25) if t.level==3 else hit
@@ -824,8 +824,9 @@ func _hit(tower: Dictionary, enemy: Dictionary, damage: int, show_shot := true, 
 	if tower.has("practice") and tower.practice.has("victim"):
 		damage=roundi(damage*Practice.factor(tower.practice,tower.practice.victim,enemy))
 	if enemy.get("screen",false) and not enemy.get("screen_open",false):
-		if not screened(tower.type,enemy.type) or enemy.get("spot",0.)>0.:
+		if not screened(tower.type,enemy.type) or enemy.get("spot",0.)>0. or enemy.get("screen_hit",tower.type)!=tower.type:
 			enemy.screen_open=true
+		else:enemy.screen_hit=tower.type
 	damage=guarded_hit(tower,enemy,damage)
 	if postings:postings.assist(self,tower,enemy,damage)
 	if enemy.get("spot",0.)>0.:

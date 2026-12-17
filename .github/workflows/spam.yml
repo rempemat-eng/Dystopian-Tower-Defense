@@ -3,11 +3,16 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      only:
+        description: All crews, contenders, or one active crew ID
+        type: string
+        default: all
 permissions:
   contents: read
 jobs:
   play:
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[spam]'))
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[spam]') || contains(github.event.head_commit.message, '[spam-fast]'))
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
@@ -16,6 +21,7 @@ jobs:
         site: [deadwater, limekiln, salt, coast, canal, mill, dock, thaw]
         fork: [Q, E]
     env:
+      ONLY: ${{ inputs.only || (contains(github.event.head_commit.message, '[spam-fast]') && 'contenders') || 'all' }}
       FORK: ${{ matrix.fork }}
       STOP: ${{ matrix.site }}
     steps:
@@ -37,21 +43,37 @@ jobs:
     - name: Play each solo campaign through a real loss or victory
       run: |
         set -euo pipefail
-        printf '%s\n' 0 1 2 3 | xargs -P4 -n1 bash -c '
+        python3 - <<'PY' > orders
+        import json,os,pathlib
+        jobs=json.JSONDecoder().raw_decode(pathlib.Path('src/regional/line/book.gd').read_text().split('const ISSUE:=')[1])[0]
+        only=os.environ["ONLY"]
+        if only=="all":
+            # Share the four Godot imports across all nineteen jobs.
+            for index in range(4):print(os.environ["FORK"],str(index)+"/4")
+        else:
+            wanted=["sight","mortar","nest","rack","repeater"] if only=="contenders" else [only]
+            assert all(job in jobs for job in wanted)
+            for job in wanted:print(os.environ["FORK"],job)
+        if only in ("all","contenders","repeater") and os.environ["FORK"]=="Q":
+            print("mix","repeater")
+        PY
+        xargs -P4 -n2 bash -c '
           set -eu
-          log="solo-$1.log"
-          ./godot --headless -s test/frontier/line/spam.gd -- "$STOP" "$FORK" "$1/4" > "$log" 2>&1 || { tail -c 1200 "$log"; exit 1; }
-          if [[ "$FORK" == Q && "$1" == 3 ]]; then
-            ./godot --headless -s test/frontier/line/spam.gd -- "$STOP" mix >> "$log" 2>&1 || { tail -c 1200 "$log"; exit 1; }
-          fi
+          log="solo-$1-${2//\//-}.log"
+          ./godot --headless -s test/frontier/line/spam.gd -- "$STOP" "$1" "$2" > "$log" 2>&1 || { tail -c 1200 "$log"; exit 1; }
           if grep -E "ERROR|SCRIPT ERROR" "$log"; then exit 1; fi
-        ' _
+        ' _ < orders
         grep -h '^SPAM ' solo-*.log > played
         python3 - <<'PY'
         import base64,gzip,json,os,pathlib
         jobs=json.JSONDecoder().raw_decode(pathlib.Path('src/regional/line/book.gd').read_text().split('const ISSUE:=')[1])[0]
-        expected={(j,os.environ["FORK"]) for j in jobs}
-        if os.environ["FORK"]=="Q":expected.add(("repeater","mix"))
+        expected=set()
+        for line in pathlib.Path("orders").read_text().splitlines():
+            fork,selector=line.split()
+            if "/" in selector:
+                part,total=map(int,selector.split("/"))
+                expected.update((k,fork) for n,k in enumerate(jobs) if n%total==part)
+            else:expected.add((selector,fork))
         data=pathlib.Path("played").read_bytes()
         for s in data.splitlines():
             r=json.loads(s[5:])
