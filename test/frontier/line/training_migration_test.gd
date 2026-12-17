@@ -71,9 +71,19 @@ func crew_file(path:String):
 		check(not restored.unlocked(job) and not restored.buy(job,0) and not restored.fit(job,-1) and not restored.learn(["t:"+job]),"No new issue for "+job)
 	check(restored.loadout(4)==Book.DEFAULTS[4] and restored.loadout(5)==Book.DEFAULTS[5],"Ropewalk and Rag mill replacements")
 	check(FileAccess.get_sha256(path)==prior,"Reading a save leaves it intact")
+	check(restored.import_profile(preload("res://src/profile.gd").new("")) and "Returned 8 crew stamps" in restored.warning,"Profile import preserves the receipt until the first display")
+	var interrupted:=FileAccess.open(path,FileAccess.WRITE)
+	interrupted.store_string("truncated")
+	interrupted.close()
+	restored=PrivateBook.new()
+	check("Returned 8 crew stamps" in restored.warning and restored.balance()==book.balance()+8,"A pre-migration backup also reports the refund")
 	check(restored.buy("sorter",0),"Save legal order and archived records together")
 	var saved:=PrivateBook.new()
 	check(not saved.warning and saved.balance()==book.balance()+7 and saved._snapshot()==restored._snapshot(),"Refund does not repeat")
+	for corrupt in [{"block":{"active":2}},{"bell":{"slots":{"mill":6}}},{"blade":{"ranks":[0]}}]:
+		var state:=saved._snapshot()
+		state.archive=corrupt
+		check(Book.Store.stage(path,state) and saved._read(path+".pending").is_empty(),"Reject impossible archive "+str(corrupt))
 	check(saved.reset_line() and PrivateBook.new().archive.is_empty(),"Explicit line reset also clears archived records")
 
 func _initialize():

@@ -45,8 +45,15 @@ jobs:
         subset="$(( (BATCH-1)*7 )):$(( BATCH*7 ))"
         timeout 840 xvfb-run -a -s '-screen 0 1920x1080x24 -noreset -nolisten tcp' \
           ./godot --audio-driver Dummy --resolution 640x360 -s test/frontier/line/upgrade_proof.gd \
-          -- /tmp/field "$subset" 2>&1 | tee field.log
-        if grep -A2 -F 'SCRIPT ERROR' field.log; then exit 1; fi
+          -- /tmp/field "$subset" 2>&1 | tee field.log || {
+          grep -A1 -m8 'ERROR' field.log | cut -c1-200 | sed 's/^/::error::/' || true
+          tail -4 field.log | cut -c1-180 | sed 's/^/::error::/'
+          exit 1
+        }
+        if grep -F 'SCRIPT ERROR' field.log; then
+          grep -A1 -m6 'SCRIPT ERROR' field.log | cut -c1-200 | sed 's/^/::error::/'
+          exit 1
+        fi
         grep -Fx 'Upgrade sheets: 7/7, 126 native views' field.log
         cd /tmp/field
         python3 - <<'PY'

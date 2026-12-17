@@ -9,8 +9,8 @@ const NAMES:={
 	"watch":"Night watch","standpipe":"Standpipe","gang":"Line gang","bell":"Shift bell",
 	"scale":"Checkweigher","condenser":"Condenser","block":"Stop block","sorter":"Rag picker",
 	"decant":"Stand scale","capstan":"Mooring post","grit":"Gritter","blade":"Blade crew","nest":"Gun nest"}
-# Six stamps per crew. At 24 crews plus nine spell fittings the desk
-# takes 153 of the 176 stamps available on a full sixteen-stop line.
+# Six stamps per trained crew. KEYS includes archived jobs for replay
+# fixtures. Only the active issues in the route book can be trained.
 const STEP_PERCENT:=5
 const COSTS:=[1,1,1,3,3]
 const REACH:=["winch","watch","standpipe","gang","bell","scale","condenser","block","sorter","decant","capstan","grit"]

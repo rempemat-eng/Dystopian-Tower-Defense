@@ -101,9 +101,9 @@ func _init(save_records:=true):
 	_version=Store.version(path)
 	if _load(path):return
 	if not FileAccess.file_exists(path) and _load(path+".new"):
-		warning="Recovered the interrupted route stamp"
+		if not warning:warning="Recovered the interrupted route stamp"
 	elif _load(path+".old"):
-		warning="Recovered the previous route book"
+		if not warning:warning="Recovered the previous route book"
 	elif FileAccess.file_exists(path) or FileAccess.file_exists(path+".new") or FileAccess.file_exists(path+".old"):
 		imported=true
 		overtime_imported=true
@@ -553,7 +553,7 @@ func import_profile(profile)->bool:
 	# screen has had the chance to display the migration receipt.
 	var receipt:=warning
 	var saved:=_commit(before,false,true)
-	if not warning and "Returned " in receipt:warning=receipt
+	if not warning:warning=receipt
 	return saved
 
 func _import_campaign(profile):

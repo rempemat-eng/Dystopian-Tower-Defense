@@ -147,7 +147,7 @@ const RETURNS_CHALLENGE:={
 		["Unsealed drums",2.57,.74,4.12,"Nhbrb LLbr rbhr ozrh hhsrR bLhrL brbb"],
 		["Lift queue",3.12,.72,3.97,"LLhrr hrrb Nhsr rbrLL hhbs rrrL Lhrb"],
 		["Truck and trailer",3.87,.77,4.44,"LLhrb Nrrs D rbrL Lhbr hsrb LLhr"],
-		["One brake left",4.39,.73,4.32,"LLhrb Nrb hhrL LWhhs bLrhr srLbr hbLhrL"]],
+		["One brake left",3.88,.78,4.32,"LLhrb Nrb hhrL LWhhs bLrhr srLbr hbLhrL"]],
 	"thaw":[
 		["Turn the ponds",1.25,1.18,4.58,"brvb rbb vrb hbr rvbr brr"],
 		["Cold fingers",1.56,1.09,4.51,"vbhb hsr bvhb nrbr vbrb rhbr"],

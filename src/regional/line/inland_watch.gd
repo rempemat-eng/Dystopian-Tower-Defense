@@ -41,7 +41,7 @@ const LOCK:=[
 		"A Picker can get to the Bowser wreck while the wing draws fire."],
 	["Slack tide",9.1,.84,4.97,"tnnp rkpz pnrbk nkr pkkp nzk zpnk kkoz npk",
 		"Save fire for the Road boss behind the last pair of Gliders."],
-	["Dredge the cut",8.34,.95,6.36,"nrz pr kk ktk pn X rsk krp pkk bnk",
+	["Dredge the cut",7.10,.95,6.36,"nrz pr kk ktk pn X rsk krp pkk bnk",
 		"Collect the loose cart to deny the Lock dredger a tow."]]
 
 const MILL:=[
@@ -55,9 +55,9 @@ const MILL:=[
 		"Catch the drays returning behind the balloon."],
 	["Belt slip",1.81,1.22,4.13,"Rbrbd hdrs Dnrd DDbR brDLB brNd RbD",
 		"Catch both drays before the Felt carrier enters the court."],
-	["The back stair",2.10,1.04,3.99,"bDr bRB HVbr nddbr brBR BdDbr rhbd rrn DRR",
+	["The back stair",1.91,1.04,3.99,"bDr bRB HVbr nddbr brBR BdDbr rhbd rrn DRR",
 		"Aim at the balloon before the second Bowser arrives."],
-	["Offcuts",2.24,1.17,3.85,"zbnr lrrb nhbs DbrD nddbr brBR BdDbr nbs DbD rDbr",
+	["Offcuts",2.05,1.17,3.85,"zbnr lrrb nhbs DbrD nddbr brBR BdDbr nbs DbD rDbr",
 		"Cover the court when the first drays pass the Bowser."],
 	["Unpaid toll",2.49,1.14,3.96,"brHVS ddlsd BDRbd rozDL Lrrb dDb DRbb Rbr ddR",
 		"Target the Road boss as two carriers take the court."],
@@ -69,7 +69,7 @@ const MILL:=[
 		"Strip the Felt carrier before it shields the next cab."],
 	["Thin bleach",3.24,1.1,3.81,"rDbD rozn bddD NrRbN hvbR sDnrb ddRDb brdr RbrD",
 		"Stop the Skin carts before they can unfold spare bags."],
-	["Changing light",3.32,.98,3.94,"DrlbD hrdSD HVSbr nDrDb dLDrr LrbD bDD ndrb",
+	["Changing light",3.03,.98,3.94,"DrlbD hrdSD HVSbr nDrDb dLDrr LrbD bDD ndrb",
 		"Cover the junction so drays from both roads come close."],
 	["Picker patrol",3.54,1.11,3.79,"dbrsR brDD DnrR brhbS rsDr rNrDB DDrrL brdb Dbrd",
 		"Bank the wreck before a Picker drops its hook."],

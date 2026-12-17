@@ -54,7 +54,7 @@ const THAW:=[
 		"Cover the bend where Ice runners pick up speed."],
 	["Frost pocket",2.82,1.25,5.43,3,12,"vhh brnr rsvbb rshv bnr br",
 		"Stop the first van to keep the Bowsers out of steam."],
-	["Dry chimney",2.62,1.31,4.76,4,12,"bbr zbbrb bbzb rbbzr rrzb zbrb brr",
+	["Dry chimney",3.24,1.31,4.76,4,12,"bbr zbbrb bbzb rbbzr rrzb zbrb brr",
 		"Watch the shoulder for Runners overtaking the Breakers."],
 	# Ice runners can use a van’s steam to get past the first bend.
 	["Spray off the pond",3.92,1.17,4.89,4,11,"bhsv rnbv hrbr vrs rrbb rvb nrb",
@@ -66,7 +66,7 @@ const THAW:=[
 	# A convoy built around one valve stop, followed by open ice.
 	["Head of steam",5.32,.99,4.61,4,9,"vbr nrbv vvnb hrsvb bnnv hrrb voz",
 		"Hit the lead Service van before the next three arrive."],
-	["Cold flue",4.36,1.32,5.1,4,10,"rbbr nrrb brrbb rnb rbbr nnbr bbz",
+	["Cold flue",4.82,1.32,5.1,4,10,"rbbr nrrb brrbb rnb rbbr nnbr bbz",
 		"Use this break between vans to stop Ice runners at the bend."],
 	["Skating blind",6.55,1.14,4.53,4,10,"vhsv rbrnb rvr rbnv rsbb rbnv bn",
 		"Set Gritters near the bends before the next steam burst."],
@@ -76,7 +76,7 @@ const THAW:=[
 		"Cover the oil tanks against riders rushing past the vans."],
 	["Fog in the cut",7.67,1.04,4.74,4,9,"bnvrb vhvsb rbvrr vhbr brozn bnrs vb",
 		"Guard the return bend against the Road boss and its escort."],
-	["Return pipes",6.05,1.21,4.85,5,14,"rnbr bbzrb vrb bzrb rrnr rhrb rrb",
+	["Return pipes",6.43,1.21,4.85,5,14,"rnbr bbzrb vrb bzrb rrnr rhrb rrb",
 		"Hold the lone Bowser wreck to slow the last riders."],
 	# Stagger the van stops before the boiler opens the fast lane.
 	["Pipe lagging",7.68,1.07,4.71,5,9,"hvnr bbsv rnrb ozbrs vbrbn rhrv rsnvr bbrb",

@@ -85,7 +85,7 @@ class DockDesk extends Node:
 		if station.panel:station.panel.dismiss()
 		line.live=false
 		var g=line.g
-		var at:Vector2=g.map.sites[1]
+		var at:Vector2=g.map.sites[4]
 		if not g.build(at,"scale"):
 			push_error("Checkweigher refused at "+str(at))
 			line.quit(1)
