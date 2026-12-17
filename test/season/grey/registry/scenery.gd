@@ -29,6 +29,14 @@ func stock_pin()->Vector3:return TANK-X*1.24+Y*1.74
 func light(sun,camera):
 	preload("res://test/concepts/field_light.gd").light(11,camera,sun)
 
+func _mark_road(at:Vector3)->bool:
+	# Both the survey arc and the shortcut join at these points.
+	var flat:=Vector2(at.x,at.z)
+	const Plan=preload("res://src/regional/registry/register.gd")
+	for corner:Vector2 in [Plan.CUT[3],Plan.CUT.back()]:
+		if flat.distance_squared_to(corner)<2.14*2.14:return false
+	return true
+
 func _fd_pave(batch,path:Array,layer:float):
 	# The two manifests share the western entrance. Pave it only once.
 	super._fd_pave(batch,path.slice(3*18) if layer>0. else path,layer)

@@ -20,6 +20,10 @@ func _init(map):
 static func verge(travel:float,s:float)->float:
 	return .046*sin(.739*travel+2.7*s)+.034*sin(1.94*travel-1.6*s)+.011*cos(4.02*travel+s)
 
+# Let an approach end its paint before a fork. Test both ends of each
+# strip so neither approach leaves a short line in the other lane.
+func _mark_road(_at:Vector3)->bool:return true
+
 func _fd_pave(batch,path:Array,layer:float):
 	if path.size()<2:return
 	var edges:=[-1.29,-1.07,-.934,-.719,-.399,0.,.399,.719,.934,1.07,1.29]
@@ -41,8 +45,9 @@ func _fd_pave(batch,path:Array,layer:float):
 				var tint:Color=shades[mini(j,9-j)]
 				_FDWear.panel(batch,old,row,j,tint)
 			var rise:=Vector3.UP*.011
-			if fmod(travel,1.79)<.72:_FDWear.stripe(batch,old[5]+rise,row[5]+rise,.076,Color("c6a461"))
+			if fmod(travel,1.79)<.72 and _mark_road(old[5]) and _mark_road(row[5]):_FDWear.stripe(batch,old[5]+rise,row[5]+rise,.076,Color("c6a461"))
 			for k in [2,8]:
+				if not _mark_road(old[k]) or not _mark_road(row[k]):continue
 				_FDWear.stripe(batch,old[k]+rise,row[k]+rise,.046,Color("a79677"))
 		old=row
 	_fd_finish(batch,path,layer)

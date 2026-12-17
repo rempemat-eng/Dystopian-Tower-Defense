@@ -19,6 +19,13 @@ class Selector extends Control:
 	var selected:=0
 	var order_index:=0
 	const ISSUE:=["good","a","b"]
+	# Name a signature hire in the tested order, even where two kits
+	# share an opener. The desk never spends the rest of the budget.
+	const ANCHOR:=[
+		["sight","blade","rack"],
+		["ball","mortar","pitch"],
+		["sight","winch","pitch"],
+		["ferry_hand","mortar","rack"]]
 	const POSTS:={"repeater":"Ratchet","nest":"Gun nest","mortar":"Stovepipe","sight":"Long sight",
 		"flak":"Cloudburst","watch":"Night watch","ferry_hand":"Quay runner","rack":"Bottle rack","winch":"Tow hook",
 		"gang":"Line gang","blade":"Blade crew","pitch":"Pitch pot","decant":"Stand scale","capstan":"Mooring post","ball":"Wrecking ball"}
@@ -42,7 +49,7 @@ class Selector extends Control:
 		var issue:String=Gate.starter(site,ISSUE[i])
 		var order:Array=Gate._file(site,"orders").get_script_constant_map()[ISSUE[i].to_upper()]
 		for pick in order:
-			if pick[1] is String and pick[1]!=issue:
+			if pick[1]==ANCHOR[selected][i]:
 				return POSTS[issue]+"  +  "+POSTS[pick[1]]
 		return POSTS[issue]
 	func _write(point:Vector2,text:String,span:int,tint:Color):
@@ -62,12 +69,12 @@ class Selector extends Control:
 			_write(at,"%d    /    %02d"%[i+1,9+i],22,INK if i==selected else TEAL)
 			_write(at+Vector2(120,0),NAMES[i].to_upper(),28,INK if i==selected else PAPER)
 			_write(at+Vector2(460,0),DUTY[i],22,INK if i==selected else PAPER)
-		_write(Vector2(178,513),"CHOOSE A KIT     /     First post supplied, second suggested",20,TEAL)
+		_write(Vector2(178,513),"CHOOSE A KIT     /     Starter  +  suggested partner",20,TEAL)
 		for i in 3:
 			var r:=_order(i)
 			draw_rect(r,Color("304344") if order_index==i else Color("222f32"))
 			if order_index==i:draw_rect(r,GOLD,false,2.)
-			_write(r.position+Vector2(15,24),["Q    /    CREW LEAD","W    /    ORDER A","E    /    ORDER B"][i],17,GOLD if i==order_index else TEAL)
+			_write(r.position+Vector2(15,24),["Q    /    LEAD KIT","W    /    ORDER A","E    /    ORDER B"][i],17,GOLD if i==order_index else TEAL)
 			_write(r.position+Vector2(15,51),_issue_name(i),22,PAPER)
 		draw_line(Vector2(178,625),Vector2(1102,625),TEAL)
 		_write(Vector2(178,665),"↑ ↓   Choose stop          Q W E   Choose kit          Enter or 1–4   Play          Esc   Exit",21,PAPER)

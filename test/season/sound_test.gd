@@ -41,5 +41,9 @@ func exercise():
 		check(sensor.cues(job,20.).is_empty(),key+" stray seek cue")
 		job.phase="build"
 		check(sensor.cues(job,20.2).is_empty(),key+" release in briefing")
+	a.mute(true)
+	a.queue_free()
+	await process_frame
+	await process_frame
 	print("District mechanisms ",calls," tested, failures ",faults)
 	quit(int(faults>0))

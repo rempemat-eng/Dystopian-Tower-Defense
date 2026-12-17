@@ -746,8 +746,16 @@ func _risk(marks:Array[Vector3],busy:Dictionary)->int:
 				var box:=tool*Vector3(.232,-.081,.058)-a
 				if box.distance_squared_to(axis*clampf(box.dot(axis),0.,length))<.0054:return channel
 			var operator_pose:Transform3D=heads[j].transform*people[j].worker.transform*people[j].coat.transform
+			# At a tucked stock the jacket and raised elbow can be
+			# clear of the straight capsule over the boot plate.
+			var coat:=Geometry3D.get_closest_points_between_segments(a,b,operator_pose.origin,operator_pose*Vector3(.03,.285,0.))
+			if coat[0].distance_squared_to(coat[1])<.012:return channel
 			for arm in people[j].wrists:
-				var sleeve:Transform3D=operator_pose*arm[0].transform*arm[2].transform
+				var upper:Transform3D=operator_pose*arm[0].transform
+				var elbow:=upper*Vector3(arm[1])
+				var upper_gap:=Geometry3D.get_closest_points_between_segments(a,b,upper.origin,elbow)
+				if upper_gap[0].distance_squared_to(upper_gap[1])<.0017:return channel
+				var sleeve:Transform3D=upper*arm[2].transform
 				var first:=sleeve.origin
 				var delta:=sleeve.basis.x*.99
 				var hit:=Geometry3D.get_closest_points_between_segments(a,b,first,first+delta)
@@ -814,7 +822,23 @@ func _check_lanes(chairs:Array,rate:float,now:float,incoming:Vector3,marks:Array
 	stations=original
 	_present(chairs,rate,0.,now,false,incoming,marks,busy)
 	k=_risk(marks,busy)
-	if k>=0:_brace(chairs,rate,now,incoming,marks,busy,k)
+	if k<0 or _brace(chairs,rate,now,incoming,marks,busy,k):return
+	# When five barrels converge, tuck the rear pair asymmetrically
+	# and yaw the walk less than two degrees to open the side aisle.
+	if heads.size()!=5:return
+	var centre:=marks[k].rotated(Y,traverse)
+	var flank:=-1. if centre.x<0. else 1.
+	var last:=braces.duplicate()
+	for side:float in [-1.,1.]:
+		traverse=saved+.03*side
+		var left:=.071 if side<0. else .04
+		var right:=.04 if side<0. else .071
+		braces.assign([-.204*flank,left*flank,-side*Rank.SHOULDER.z*flank,-right*flank,.204*flank])
+		_present(chairs,rate,0.,now,false,incoming,marks,busy)
+		if _risk(marks,busy)<0:return
+	traverse=saved
+	braces=last
+	_present(chairs,rate,0.,now,false,incoming,marks,busy)
 
 # If an occupied elbow still masks the target, let that pair change
 # shoulders in place. At most two hands change before a handover.

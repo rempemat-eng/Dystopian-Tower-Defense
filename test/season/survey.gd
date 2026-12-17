@@ -25,6 +25,13 @@ func run_checks():
 	for i in 4:
 		var site:String=sites[i]
 		if site in Gate.Book.IDS or not desk.visible:return fail(site+" isolation")
+		desk.selected=i
+		var choices:={}
+		for branch in 3:
+			var label:String=desk._issue_name(branch)
+			if not label.contains("  +  ") or choices.has(label) or desk.Title.get_string_size(label,HORIZONTAL_ALIGNMENT_LEFT,-1,22).x>270:
+				return fail(site+" duplicate or missing kit")
+			choices[label]=true
 		var e:=InputEventKey.new()
 		e.pressed=true
 		e.keycode=[KEY_Q,KEY_W,KEY_E][i%3]
