@@ -59,6 +59,17 @@ func _initialize():
 	var g=Taps.make()
 	berths=g.map.sites
 	fixed=g.map.SCENERY
+	# Check the entire roof projection against the west mortar and its
+	# badge. Vertical tilt changes depth alone, so the lateral gap holds
+	# even for Low tilt with the kerb behind the clerestory.
+	var bath:Array=fixed[1]
+	var mortar:Vector2=berths[8]
+	if bath[0]!="bath" or bath[1].x+bath[2].x>=mortar.x-1.38:
+		faults["Bath obscures west post"]=mortar
+	for other in fixed:
+		if other[0]=="bath":continue
+		var gap:Vector2=(bath[1]-other[1]).abs()-bath[2]-other[2]
+		if maxf(gap.x,gap.y)<.15:faults["Bath touches "+other[0]]=bath[1]
 	var head:=Head.new()
 	var rig:=Hose.new()
 	var company=g._make_enemy(g.convoy.w,500,0)

@@ -13,10 +13,52 @@ class ReserveSignal extends "res://src/regional/feel/signals.gd":
 
 class LocalStage extends Stage:
 	const Powder=preload("res://src/regional/gallery/powder.gd")
+	# The uninsulated yards berth one chassis between arrivals. Its serial
+	# selects the same donor parts as a normal spawn. Store it outside the
+	# live dictionary so targeting, picking, shadows and contacts ignore it.
+	var waiting:Delivery
+	var ticket:=-1
+	var manifest:=-1
+	var previous:=-1
+
+	func _obtain(id:int,key:String,serial:int)->Delivery:
+		if id==ticket and is_instance_valid(waiting) and key==waiting.van.key and serial==id and not instances.has(id):
+			var rig:=waiting
+			waiting=null
+			ticket=-1
+			instances[id]=rig
+			_size(rig,id)
+			rig.show()
+			return rig
+		return super(id,key,serial)
+
+	func _berth(game:Game):
+		var next:=game._next_id
+		if is_instance_valid(waiting) and (manifest!=game.get_instance_id() or ticket!=next or game.phase!="wave"):
+			waiting.queue_free()
+			waiting=null
+			ticket=-1
+		manifest=game.get_instance_id()
+		var just_arrived:=previous!=next
+		previous=next
+		if just_arrived or waiting or game.phase!="wave" or game._spawn_in<.17 or instances.has(next):return
+		var sequence:String=game.dispatch().formation
+		if game._cursor>=sequence.length():return
+		var key:String=game.convoy[sequence[game._cursor]].type
+		if key not in ["buggy","bike","hauler","scrapper"]:return
+		waiting=super._obtain(next,key,next)
+		ticket=next
+		waiting.hide()
+		instances.erase(next)
+		var region:int=DISTRICTS[game.map.id]
+		Livery.finish(waiting,region,key)
+		waiting.set_meta("survey_paint",region)
+
 	var hauls:=preload("res://src/regional/return/fleet/hauls.gd").new()
 	func sync(game:Game,time:float):
 		var dt:=maxf(0.,time-_last_time)
 		super.sync(game,time)
+		if game.map.id in ["beds","zero","taps"]:_berth(game)
 		if game.map.id in ["gallery","taps"]:
 			hauls.sync(world,game,time,dt)
 
