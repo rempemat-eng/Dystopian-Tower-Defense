@@ -90,7 +90,7 @@ func stop_test(stop:int):
 		if e.type=="tender":e.afloat=true
 		if e.type=="crawler":
 			e.burrowed=true
-			e.gallery=true
+			e.burrowed=true
 	board.sync(g,.6)
 	for e in g.enemies:exercise(g,e)
 	var boss:Dictionary=g.enemies.filter(func(e):return e.type=="boss")[0]

@@ -2,7 +2,6 @@ extends SceneTree
 ## Check the installed Salt Exchange world and its live visual state
 ## against map geometry. Headless rendering does not read pixels.
 const Salt:=preload("res://src/salt.gd")
-const Signs:=preload("res://src/soft_ground.gd")
 const MapDef:=preload("res://src/map.gd")
 var checks:=0
 var failed:=0
@@ -36,28 +35,6 @@ func _geometry(s:Salt):
 		if absf(p.y-.024)<.0001:
 			asphalt[Vector2(p.x,p.z)]=true
 	_check(asphalt.has_all(s.map.road),"Asphalt follows every sample of the simulated causeway")
-	var signs:Signs
-	for child in s.get_children():
-		if child is Signs: signs=child
-	var data:=(signs.get_child(0) as MeshInstance3D).mesh.surface_get_arrays(0)
-	for i in s.map.SPILL_SITES:
-		var anchor:=Signs.spill_anchor(i,s.map)
-		var clickable:=true
-		var nearby:=0
-		for p in data[Mesh.ARRAY_VERTEX]:
-			if p.distance_squared_to(anchor)>.95*.95: continue
-			nearby+=1
-			var at:=MapDef.projected_foot(p)
-			if s.map.valve(at)!=i: clickable=false
-		_check(nearby>0 and clickable,"Every projected valve surface selects its own grate")
-	for zone in s.map.SOFT_ZONES:
-		var anchor:=Signs.warning_anchor(zone,s.map.road,s.map)
-		var painted:=false
-		for p in data[Mesh.ARRAY_VERTEX]:
-			if p.distance_to(anchor+Vector3.UP*.67)<.51:
-				painted=true
-				break
-		_check(painted,"Each signed soft stretch has a warning marker")
 
 func _pads(s:Salt):
 	_check(s.numbers.size()==11 and s.plaques.size()==11,"Eleven pad stencils with one matching front plate each")

@@ -23,16 +23,19 @@ func run():
 		check(severe.count("h")==f.count("h")+int("h" in f) and severe==(f.insert(f.find("h")+1,"h") if "h" in f else f),"Drought escorts follow the first tanker")
 	check(Game.new().waves==stock.waves,"Drought never modifies shared data")
 	for kit in [0,1]:
-		for site in [true,false]:
+		for section in [91,105]:
 			var g:=Game.new(0,0,kit)
-			var at:Vector2=g.map.road[g.map.SPILL_SITES[0] if site else 91]
+			var at:Vector2=g.map.road[section]+Vector2(.12,-.06)
 			g.start_wave()
-			check(g.use_spill(at) and g.water==20 and not g.free_spill,"One free spill")
+			var funds:=g.scrap
+			check(g.use_spill(at) and g.water==20 and g.scrap==funds-g.spill_cost(),"Relief spends scrap too")
+			check(Vector2(g.spill.x,g.spill.z)==at,"No forced snap to a former grate")
 			check(not g.use_spill(at),"Charge still spent")
-			check(is_equal_approx(g.spill.time,(10. if site else 5.)*(.5 if kit else 1.)) and is_equal_approx(g.spill.radius,(5.5 if site else 4.)*(1.5 if kit else 1.)),"Time and radius trade")
+			check(is_equal_approx(g.spill.time,Game.SPILL_SECONDS*(.5 if kit else 1.)) and is_equal_approx(g.spill.radius,Game.SPILL_RADIUS*(1.5 if kit else 1.)),"Time and radius trade")
 			g._finish_wave()
 			g.start_wave()
-			check(g.use_spill(at) and g.water==19,"After first use charge water normally")
+			funds=g.scrap
+			check(g.use_spill(at) and g.water==20 and g.scrap==funds-g.spill_cost(),"Ready next wave at the same cost")
 	for mode in range(3):
 		for kit in [0,2]:
 			for nearby in [true,false]:

@@ -57,6 +57,9 @@ func refit_bar():
 		var crew:Rect2=ui.controls[app.game.tower_types().front()]
 		var launch:Rect2=ui.controls.launch
 		var spill:Rect2=ui.controls.spill
+		var charge:Rect2=ui.controls.charge
+		var blockade:Rect2=ui.controls.blockade
+		check(charge.size.is_equal_approx(spill.size) and blockade.size.is_equal_approx(spill.size) and spill.end.x<charge.position.x and charge.end.x<blockade.position.x and blockade.end.x<launch.position.x,"Spells occupy equal slots in B, A, Z order beside dispatch")
 		app.selected=watch.id
 		await rects()
 		var bar:Dictionary=ui.controls
@@ -67,7 +70,7 @@ func refit_bar():
 		check(bar.upgrade.end.x<bar.alternate.position.x and bar.upgrade.size.is_equal_approx(bar.alternate.size),"Equal Q and E cards in order"+tag)
 		check(bar.alternate.end.x+11.99*z<=bar.sell.position.x and bar.sell.end.x+11.99*z<=spill.position.x,"Sale isolated from both purchases and Spillway"+tag)
 		check(bar.close.end.x<bar.sell.position.x-2.*bar.upgrade.size.x,"Sale separated from Back by both choices"+tag)
-		check(bar.spill==spill and bar.launch==launch,"Refit does not move the dispatch controls"+tag)
+		check(bar.spill==spill and bar.charge==charge and bar.blockade==blockade and bar.launch==launch,"Refit does not move the dispatch controls"+tag)
 		for id in ["priority","close","upgrade","alternate","sell"]:
 			var margin:float=(720.-bar[id].end.y)*1.5
 			check(absf(margin-(720.-crew.end.y)*1.5)<.01 and absf(margin-12.*z)<.01,id+" matches the crew bar bottom inset"+tag)

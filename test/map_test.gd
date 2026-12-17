@@ -33,9 +33,7 @@ func _initialize():
 	data.title="Survey"
 	data.road=[Vector2(-22,0),Vector2(-8,0),Vector2(12,0)]
 	data.start=Vector2.ZERO+Vector2(0,2)
-	data.soft=[Vector2i(5,8)]
 	data.blocks=[]
-	data.grates=[18]
 	data.rocks=[]
 	data.scenery=[]
 	data.basin=Vector2.ZERO
@@ -48,8 +46,8 @@ func _initialize():
 	check(trial.remaining==1 and pass_run.remaining>1,"Local formation and roster")
 	check(trial.map.id=="fixture" and trial.map.equipment.has("probe") and trial.map.palette.has("salt"),"Definition carries equipment and palette")
 	check(trial.map.road.size()==37 and trial._distances.back()==34,"Length computed from the local curve")
-	check(trial.map.soft(6) and not pass_run.map.soft(6),"Dive markers")
-	check(trial.map.valve(Vector2(-8,0))==18 and not trial.map.buildable(Vector2(-8,0)),"Road, spill and build rules agree")
+	check(trial.map.spill_site(Vector2(-8,1.17)) and not trial.map.spill_site(Vector2(-8,1.19)),"Aiming stays on the road, including at a joint")
+	check(trial.map.spill_site(Vector2(-8,0)) and not trial.map.buildable(Vector2(-8,0)),"Road, spill and build rules agree")
 	check(trial.towers.front().x==0 and trial.towers.front().z==2,"Map starter")
 	check(trial.start_wave(),"Start test route")
 	trial.step(20)

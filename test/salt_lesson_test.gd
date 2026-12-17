@@ -72,7 +72,7 @@ func run():
 	var w:=drill.wrecks[0]
 	var d:Dictionary=app.tutor.driver
 	var target:Vector2=app.tutor.aim
-	var miss:=Map.screen(live.map.road[live.map.SPILL_SITES[0]])
+	var miss:=Map.screen(live.map.road[live.map.equipment.crossings[0]])
 	check(drill!=live and live.enemies.is_empty() and drill.phase=="wave","Practice traffic lives on a separate board")
 	press(KEY_SPACE)
 	press(KEY_B)
@@ -101,7 +101,7 @@ func run():
 	press(KEY_B)
 	app.click(target)
 	check(app.lesson=="lift" and not d.working and w.owner==-1 and drill._wet(d),"A real spill interrupts the crew")
-	check(not drill.charged and drill.water==live.water-1 and w.value==Game.WRECK_BASE,"Spill and wreck values until the lift")
+	check(not drill.charged and drill.water==live.water and drill.scrap==live.scrap and w.value==Game.WRECK_BASE,"Spill and wreck values until the lift")
 	await refresh()
 	app.click(target)
 	advance(50)
@@ -159,6 +159,6 @@ func run():
 	app.click(app.tutor.aim)
 	check(app.lesson=="banked","A beginner can use pointer input alone, even with Crew active")
 	advance(25)
-	check(app.game==relief and relief.free_spill and relief.water==1 and not relief.pickups.saved,"Practice cannot exhaust a free spill or the last water")
+	check(app.game==relief and relief.charged and relief.water==1 and not relief.pickups.saved,"Practice does not cost a cast or water")
 	print("Exchange lesson: %d checks, %d failed"%[checks,failures])
 	quit(1 if failures else 0)

@@ -367,13 +367,13 @@ func masks_site(foot:Vector2)->bool:
 
 func _working_lane(b:B,map):
 	for i in [1,2,3,9]:rail_sites[map.sites[i]]=true
-	# Recess the two forks under the final carrier's nose.
-	for j in 22:
-		var plate:=Vector3(23.995+.205*j,.014,-6.199)
-		b.beam(plate-Z*1.221,plate+Z*1.221,.199,.04,STEEL if j%3 else FALL)
+	# The apron carries the workshop's overhang beyond the depot.
+	for j in 4:
+		var slab:=Vector3(24.46+1.125*j,.014,-6.199)
+		b.beam(slab-Z*1.221,slab+Z*1.221,1.121,.04,STEEL.lerp(YARD,.3+.06*(j%2)))
 		for s:float in S:
-			var lane:=plate+Z*s*.969+Y*.024
-			b.line(lane-X*.102,lane+X*.102,.079,BONE if j%5 else GOLD)
+			var track:=slab+Z*s*(.452+.012*j)+Y*.024
+			b.line(track-X*.559,track+X*.559,.172,TAR.lerp(YARD,.28+.025*j))
 	for y in [-7.01,2.15]:
 		for i in 3:
 			var start:=Vector3(-25.22+i*.484,1.698 if y>0. else .049,y)
@@ -1004,15 +1004,6 @@ func _apron(b:B):
 	for j in 9:
 		var at:=Vector3(2.032+j*1.299,-.012,5.975)
 		b.line(at,at+X*.738,.061,BONE)
-	for q in [Vector3(-9.01,0,-6.79),Vector3(17.654,0,.454),Vector3(-23.176,0,-4.267)]:
-		var point:Vector3=q-Y*.014
-		b.line(point-X*.888,point+X*.888,.58,STEEL)
-		for s:float in S:
-			var lip:=point+Z*.276*s+Y*.002
-			b.line(lip-X*.886,lip+X*.886,.031,YARD)
-		for i in 17:
-			var u:=point+Y*.004+X*(i-8)*.098
-			b.line(u-Z*.26,u+Z*.26,.059,FALL)
 	# Service track around the roller store.
 	for track in [[Vector2(12.,1.61),Vector2(13.412,.396),Vector2(18.22,.623),Vector2(22.282,1.538),Vector2(22.517,4.75)],
 		[Vector2(-24.679,-7.011),Vector2(-24.92,-5.517),Vector2(-23.87,-4.241),Vector2(-20.631,-4.721)],

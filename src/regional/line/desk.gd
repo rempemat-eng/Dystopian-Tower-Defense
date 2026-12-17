@@ -238,7 +238,7 @@ func _ticket():
 		slab(rect,ENAMEL if mode==i else RULE if over==k else WELL,4)
 		if mode==i:box(rect.position.x+8,rect.end.y-4,80,2,ICE)
 		label(rect.position.x,MODES_Y+26,Logbook.MODES[i].to_upper(),17,PAPER if i==mode else SUB,96,heavy)
-	_text(936,480,["20 stock    /    One free spill, longer hooks","20 stock    /    Standard loads and hooks","15 stock    /    Extra tanker escorts"][mode],16,SUB,320)
+	_text(936,480,["20 stock    /    Pickers take longer to hook","20 stock    /    Standard loads and hooks","15 stock    /    Extra tanker escorts"][mode],16,SUB,320)
 	box(936,496,320,1,RULE)
 	if stamps.cleared(stop):
 		_text(936,536,"C    CHALLENGE"+("    HELD" if stamps.challenges.has(Logbook.IDS[stop]) else ""),17,PAPER,176,heavy)

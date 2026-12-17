@@ -59,7 +59,7 @@ static func bay(e:Dictionary)->int:
 
 func closed(e:Dictionary)->bool:
 	if e.get("windborne",false):return false
-	if e.type=="dray" and e.get("stripped",false):return false
+	if e.type=="dray" and (e.get("stripped",false) or e.get("rinsed",false)):return false
 	return e.get("wrapped",false) or e.grade!=open and bay(e)>=0
 
 func can_target(_g,t:Dictionary,e:Dictionary)->bool:
@@ -208,7 +208,11 @@ func _docket(g,e:Dictionary,here:int,covered:bool):
 		e.wrapped=false
 		return
 	var prior:int=e.get("bay",-1)
-	var identified:bool=g._wet(e) or e.distance>=g.map.merge or e.get("called",0.)>0.
+	# Washing the canvas makes the cab visible immediately in this row.
+	# A later blind can cover it again. Only the Rag picker strips it for good.
+	var wet:bool=g._wet(e)
+	e.rinsed=here>=0 and (wet or (prior==here and e.get("rinsed",false)))
+	var identified:bool=wet or e.distance>=g.map.merge or e.get("called",0.)>0.
 	if here>=0:
 		if prior!=here:e.unseen=true
 		if not covered:

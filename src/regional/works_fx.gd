@@ -11,11 +11,13 @@ func _draw():
 	if not app.g:return
 	_edge.half_pixel=.5/maxf(.5,get_screen_transform().get_scale().x)
 	_particles=0
+	occupied.clear()
 	tier=app.preset
 	var g:Game=app.g
 	_surface(g.map.palette)
 	_survey(g)
 	if g.spill:_wash(g.spill,app.elapsed)
+	RoadKit.paint(self,g)
 	_drivers.clear()
 	for e in g.enemies:
 		_dust(e,app.elapsed)
@@ -38,9 +40,11 @@ func _draw():
 			"impact":
 				if fx.type=="mortar":_shell_cloud(p,fx.age,_pressure(p),Chips.seed_for(fx.x,fx.z))
 				else:_shock(p,t,fx.radius,_pressure(p))
+			"detonate","breach":RoadKit.end_effect(self,fx,p)
 			"kill":_blast(p,t,_impact_lift(fx),Chips.seed_for(fx.x,fx.z))
 			"salvage":_pickup(fx,p,t)
 			"build","upgrade","sell":_construction(p,fx.kind,t)
 			"shunt":_bumper(p,t,fx.get("angle",0.))
 			"drop":_snap(p,t)
 			"spill":_splash(p,t,_wash_radius(g.spill))
+		if fx.kind in Game.Spells.IDS and app.hud_visible:_reward(fx)

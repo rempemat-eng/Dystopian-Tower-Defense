@@ -16,7 +16,7 @@ func check(ok:bool,why:String):
 
 func inspect(ui,g,limit:int):
 	ui.game=g
-	ui.app={"game":g,"spilling":false}
+	ui.app={"game":g,"spilling":false,"aimed_spell":""}
 	var stock:String=HUD.Reserve.unit(g.reserve_id)
 	var tag:="%s %d "%[g.map.id,g.mode]
 	check(g.limited() and "%d %s at risk"%[limit,stock] in ui.reserve_hint(),tag+"reserve hover")
@@ -44,17 +44,14 @@ func inspect(ui,g,limit:int):
 	g._debit(limit-1)
 	check("−1 "+stock in HUD.cab_receipt(g,cab),tag+"no false fatal debit")
 	g.charged=true
-	g.free_spill=false
-	g.fitting=3
-	check(not ui.can_spill(),tag+"cannot spend two with one exposed")
-	g.fitting=0
-	check(ui.can_spill(),tag+"can spend the final exposed unit")
+	g.scrap=g.spell_cost("spill")-1
+	check(not ui.can_spill(),tag+"short by one scrap")
+	g.scrap+=1
+	check(ui.can_spill(),tag+"can buy a wash with one unit exposed")
 	g._debit(1)
 	check("sealed" in ui.reserve_hint() and "sealed" in HUD.cab_receipt(g,cab),tag+"seal")
 	check(HUD.gate_debit(cab,g)=="0" and "sealed" in HUD.gate_terms(cab,g.water,g.reserve_id,g),tag+"sealed forecast")
-	check(not ui.can_spill() and ui.spill_status()=="SEALED" and ui.surge_state({})=="SEALED",tag+"paid actions closed")
-	g.free_spill=true
-	check(ui.can_spill(),tag+"free spill still available")
+	check(ui.can_spill() and ui.spill_status()!="SEALED" and ui.surge_state({})=="SEALED",tag+"only reserve-powered actions close")
 	g.phase="build"
 	g.water=1
 	check("Takes all remaining "+stock==HUD.gate_terms(cab,g.water,g.reserve_id,g),tag+"fresh wave and low reserve")

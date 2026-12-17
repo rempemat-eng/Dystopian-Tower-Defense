@@ -627,18 +627,14 @@ func _cistern(b:Batch):
 	lens=Plant.Kit.light().finish("Draw")
 	add_child(lens)
 	lens.position=lamp
-	# The receiving stripe checks the centre of a consist. Leave a full
-	# forebody's worth of hard standing ahead of the measuring point.
-	for i in 6:
-		var slab:=Vector3(24.171+i*.482,-.049,-8.05)
-		b.block(slab,Vector3(.477,.14,2.541),.014,CAST if i%4 else IRON)
+	# End the road on a kerbed apron long enough for a dredger's nose.
+	for i in 3:
+		var slab:=Vector3(24.412+i*.964,-.049,-8.05)
+		b.block(slab,Vector3(.959,.14,2.541),.014,CAST.lerp(ASH,.17+.05*i))
 		for s:float in [-1.,1.]:
-			var rail:=slab+Y*.074+Z*s*.476
-			b.line(rail-X*.237,rail+X*.236,.144,TAR)
-			b.block(slab+Z*s*1.283+Y*.048,Vector3(.471,.213,.164),.016,ASH)
-	for i in 5:
-		var stripe:=Vector3(24.03,.049,-9.042+.423*i)
-		b.line(stripe,stripe+Z*.216,.189,BONE)
+			var track:=slab+Y*.074+Z*s*.476
+			b.line(track-X*.477,track+X*.477,.15,TAR.lerp(ASH,.19))
+			b.block(slab+Z*s*1.283+Y*.048,Vector3(.953,.213,.164),.016,ASH)
 
 # Keep stone and grass extents out of the occupied footprints, and
 # keep the worn service tracks between the kerbs and their doors.

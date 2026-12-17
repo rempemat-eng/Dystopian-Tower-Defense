@@ -64,12 +64,12 @@ func fittings():
 	check(train.beds[2].strike>0. and train.beds[1].strike==0. and train.beds[0].strike==0.,"A coupling hit lights only its tank")
 	sync(0.)
 	check(train.beds[2].strike>0.,"An impact holds on pause")
-	convoy.auger.gallery=true
+	convoy.auger.burrowed=true
 	sync(.22)
 	check(not drive("auger").beds[0].visible and not drive("auger").beds[0].contact.visible,"Buried Auger hides both body and contact")
-	convoy.auger.gallery=false
+	convoy.auger.burrowed=false
 	sync(.22)
-	check(drive("auger").beds[0].visible and drive("auger").beds[0].contact.visible,"Auger returns from gallery")
+	check(drive("auger").beds[0].visible and drive("auger").beds[0].contact.visible,"Auger returns from a dig")
 	for tier in [0,1,2]:
 		scene.set_quality(tier)
 		scene.set_view([1.,1.65,3.][tier],Vector2.ZERO)
@@ -159,11 +159,11 @@ func run():
 	var resumed:=Game.new(0)
 	var auger:=resumed._make_enemy(resumed.convoy.c,100)
 	auger.trial="auger"
-	auger.gallery=true
+	auger.burrowed=true
 	scene.sync(resumed,3.)
 	var tunnel:Fleet.Drive=scene.instances[auger.id].trial
-	check(not tunnel.beds[0].visible and not tunnel.beds[0].contact.visible,"An Auger already in a gallery stays below ground during a paused join")
-	auger.gallery=false
+	check(not tunnel.beds[0].visible and not tunnel.beds[0].contact.visible,"An Auger already in a dig stays below ground during a paused join")
+	auger.burrowed=false
 	scene.sync(resumed,3.22)
 	check(tunnel.beds[0].visible and tunnel.beds[0].contact.visible,"A previously buried Auger resurfaces with its shadow")
 	var ordinary:=Game.new(0)

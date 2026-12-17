@@ -18,9 +18,9 @@ var sites:=preload("res://src/site_survey.gd").new()
 func refresh():
 	var g=app.game
 	var t:Dictionary=g.tower_at(app.selected)
-	var preview:bool=app.chosen!="" or app.spilling
+	var preview:bool=app.chosen!="" or app.aimed_spell!=""
 	var state:=[g.get_instance_id(),g.phase,g.wave,app.modal,app.lesson,app.prefs.colorblind,
-		app.selected,t.get("level",0),t.get("branch",-1),app.chosen,app.spilling,
+		app.selected,t.get("level",0),t.get("branch",-1),app.chosen,app.aimed_spell,
 		app.cursor-position if preview else Vector2.ZERO,
 		app.overlay.hit(app.cursor) if t else "",
 		not app.wreck_at(app.cursor).is_empty() if (t or preview) and not app.dragging else false,
@@ -41,19 +41,23 @@ func _draw():
 		_flight_path(sites.flight_wave(game))
 	elif game.phase=="build" and "k" in game.dispatch().formation:
 		_flight_path(game.wave)
-	if app.spilling:
+	if app.aimed_spell:
 		if app.on_board(app.cursor):
-			var point:=Map.ground(app.cursor-position)
-			var valve:int=game.map.valve(point)
-			if valve>=0:
-				var center:=Map.screen(game.map.road[valve])
-				_range(center,game.spill_radius(true),ICE,false)
-				var pos:=center+Vector2(-76,59)
-				pos.x=clampf(pos.x,4.,1124.)
-				if pos.y+23.>612.:pos.y=center.y-82.
-				Notes.tag(self,Rect2(pos,Vector2(152,23)),"GRATE   /   %s m    •    %s s"%[game.spill_radius(true),game.spill_seconds(true)],Notes.Available)
-			else:
-				_range(app.cursor-position,game.spill_radius(false),ICE if game.map.spill_site(point) else REFUSED,false)
+			var point:Vector2=game.spill_aim(Map.ground(app.cursor-position))
+			var center:Vector2=app.cursor-position
+			var radius:float=game.spell_radius(app.aimed_spell)
+			var valid:bool=game.map.spill_site(point)
+			var ink:=GOLD if app.aimed_spell=="charge" else Survey.SEAL
+			if valid and not app.spilling:
+				var lane:=Game.Spells.site(game,point,game.spill_height(point))
+				valid=not lane.is_empty()
+				# Blasts land at the cursor. Barriers cross the whole lane,
+				# centred on its axis even when aimed along the edge.
+				if valid and app.aimed_spell=="blockade":
+					center=Map.actor(lane)
+					var across:=Vector2.from_angle(lane.angle).orthogonal()*Map.pixels()*radius
+					Survey.boundary(self,[center-across,center+across],Survey.PAPER,app.prefs.colorblind)
+			_range(center,radius,ink if valid else REFUSED,false,false,false)
 		return
 	# Show legal ground as soon as a card is picked up. Hovering a
 	# salvage receipt suppresses just the ghost, keeping the survey.
@@ -128,7 +132,7 @@ func _range(p:Vector2,radius:float,c:Color,clip:bool,lob:=false,placement:=true)
 		var nominal:=PackedVector2Array()
 		for i in 121:nominal.append(p+Vector2.from_angle(TAU*i/120.)*radius*Map.pixels())
 		draw_multiline(Survey.dash(nominal,2.),Color(c,.56),1.)
-	Survey.boundary(self,points,c if invalid or safe else Survey.PAPER,safe)
+	Survey.boundary(self,points,c if invalid or safe or not placement else Survey.PAPER,safe)
 	if lob:
 		var blind:=PackedVector2Array()
 		for i in 65: blind.append(p+Vector2.from_angle(TAU*i/64.)*Game.BLIND*Map.pixels())

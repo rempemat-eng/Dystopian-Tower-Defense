@@ -50,7 +50,7 @@ func pump(g,i:int)->bool:
 	pumped=i
 	left=PUMP_DURATION
 	levels[i]=0.
-	var at:Vector2=g.map.road[g.map.SPILL_SITES[i]]
+	var at:Vector2=g.map.road[g.map.equipment.bank_stations[i]]
 	g._signal("pump",{"x":at.x,"z":at.y},i)
 	return true
 
@@ -73,7 +73,7 @@ func step(g)->void:
 	for i in 3:
 		var until:=wait(i)
 		if until==180 and not surged_or_dry(i):
-			var p:Vector2=g.map.road[g.map.SPILL_SITES[i]]
+			var p:Vector2=g.map.road[g.map.equipment.bank_stations[i]]
 			g._signal("tide",{"x":p.x,"z":p.y},i)
 		levels[i]=move_toward(levels[i],1. if flooded(i) else 0.,.04)
 	for e in g.enemies:
@@ -214,12 +214,12 @@ func build_reason(map,point:Vector2)->String:
 		for n in track.size()-1:
 			if point.distance_squared_to(Geometry2D.get_closest_point_to_segment(point,track[n],track[n+1]))<1.296*1.296:
 				return "Keep the service gates clear"
-	# Crest lights and the three valve caps have their own reserved footings.
+	# The pump on the tidal bank has a footing. Its opposite verge is clear.
 	for i in 3:
-		var valve:int=map.SPILL_SITES[i]
-		var p:Vector2=map.road[valve]
-		var offset:Vector2=map.road[valve-1].direction_to(map.road[valve+1]).orthogonal()*map.equipment.sides[i]
-		if point.distance_squared_to(p+offset*2.69)<1.42*1.42 or point.distance_squared_to(p-offset*1.39)<1.1*1.1:
+		var station:int=map.equipment.bank_stations[i]
+		var p:Vector2=map.road[station]
+		var offset:Vector2=map.road[station-1].direction_to(map.road[station+1]).orthogonal()*map.equipment.sides[i]
+		if point.distance_squared_to(p+offset*2.69)<1.42*1.42:
 			return "Pump service space"
 	# A tower footing must be legal at the highest water, even at low tide.
 	for i in 3:

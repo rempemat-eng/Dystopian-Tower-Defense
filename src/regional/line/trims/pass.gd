@@ -17,6 +17,10 @@ static func apply(g):
 			g.waves[4].scale=3.45
 			g.waves[2].gap+=.3
 		else:
+			# The armoured approach used to assume a free flood.
+			# Give the Ratchets a clear shot before the ram accelerates.
+			g.map.equipment.drought_line=g.convoy.X.toll_line
+			g.convoy.X.hp=roundi(g.convoy.X.hp*.85)
 			# One last Picker runs behind the return escorts.
 			for i in range(3,8):
 				g.waves[i].scale=[3.0,4.8,11.1,12.65,13.95][i-3]

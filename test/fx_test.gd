@@ -5,6 +5,11 @@ const Fx = preload("res://src/fx.gd")
 const Game = preload("res://src/game.gd")
 var Map := preload("res://src/map.gd").new()
 
+class Receipt extends Fx:
+	var printed:=""
+	func _text(_pos:Vector2,label:String,_tint:Color,_alpha:float,_width:int)->void:
+		printed=label
+
 class Meter extends Node2D:
 	const SCRAP_POSITION := Vector2(164,23)
 
@@ -100,12 +105,57 @@ func _readability() -> void:
 	_check(Fx._aim_reason(game,tower,{})=="WEAKEST", "No phantom override without a target")
 	_check(Fx._health_fill(true,false).get_luminance()>.95 and Fx._health_fill(true,true)!=Fx._health_fill(true,false), "High contrast uses bright distinct fills")
 	var upgraded := {"radius":5.25,"duration":8.,"time":4.}
-	_check(is_equal_approx(Fx._wash_radius(upgraded),5.25*Map.pixels().x), "Valve reaches match boosted spill radius")
-	_check(Fx._wash_remaining(upgraded)==.5, "Valve timer uses actual spill duration")
+	_check(is_equal_approx(Fx._wash_radius(upgraded),5.25*Map.pixels().x), "Fitted radius follows the paid wash")
+	_check(Fx._wash_remaining(upgraded)==.5, "Fitted timer uses actual spill duration")
 	_check(Fx._wash_remaining({"time":Game.SPILL_SECONDS*.5})==.5, "Default timer still uses the base duration")
+
+func _road_kit() -> void:
+	var readout:=Receipt.new()
+	for i in Game.Spells.IDS.size():
+		var id:String=Game.Spells.IDS[i]
+		var price:int=Game.Spells.COSTS[i]
+		var debit:={"kind":id,"value":price,"x":0.,"z":0.,"age":.1,"duration":.75}
+		readout.printed=""
+		for line in readout._payments([debit]):readout._reward(line)
+		_check(readout.printed=="−%d SCRAP"%price,id+" receipt uses scrap, never the local reserve")
+	readout.flights.free()
+	readout.free()
+	var kit:=Fx.RoadKit.new()
+	var scene:={"world":Node3D.new(),"finish":preload("res://src/traffic_paint.gd").new()}
+	root.add_child(scene.world)
+	var game:=Game.new()
+	game.charge={"x":7.,"z":2.,"height":1.3,"duration":1.2,"time":1.2}
+	game.blockade={"x":2.,"z":.4,"height":1.3,"duration":5.,"time":5.,"angle":.4,"maximum":16.,"strength":16.}
+	kit.sync(scene,game)
+	var start:=kit.bundle.position
+	var left:=kit.chassis.position
+	var length:=kit.cord.transform.basis.x.length()
+	var seated:=true
+	for i in range(1,71):
+		game.charge.time=game.charge.duration-i/60.
+		game.blockade.time=game.blockade.duration-i/60.
+		kit.sync(scene,game)
+		var ember:=kit.bundle.transform*(kit.CORD+kit.fuse(game.charge))
+		seated=seated and (kit.cord.transform*Vector3.RIGHT).is_equal_approx(ember)
+		seated=seated and (kit.cable.transform*Vector3.RIGHT).is_equal_approx(kit.runner.position+Vector3.UP*.182)
+	_check(seated,"Lit fuse and tow wire stay on their anchors during the throw and pull")
+	_check(kit.bundle.position.y<start.y and kit.bundle.position.y>1.3 and kit.cord.transform.basis.x.length()<.16*length,
+		"Fuse burns down after landing on the raised deck")
+	var pose:=kit.chassis.transform
+	var along:=Vector3(cos(game.blockade.angle),0.,sin(game.blockade.angle))
+	_check(left.distance_to(pose.origin)>.6 and is_zero_approx(pose.basis.x.dot(along)),"Blockade travels across the road and settles across traffic")
+	kit.sync(scene,game)
+	_check(kit.chassis.transform==pose,"Paused hardware holds its pose")
+	game.charge.clear()
+	game.blockade.clear()
+	kit.sync(scene,game)
+	for part in scene.world.get_children():
+		_check(not part.visible,"No debris or shadow remains after removal of "+str(part.name))
+	scene.world.free()
 
 func _test():
 	_readability()
+	_road_kit()
 	await _return_line()
 	_check(Fx._price_at(Vector2(617,632)).y<603.,"Raise a winding price above the dock")
 	_check(Fx._price_at(Vector2(22,530))==Vector2(22,540),"Keep normal receipts beneath the load")

@@ -119,7 +119,8 @@ func _process(_dt:float):
 	var ids:=Commission.due(g,records)
 	# Open on the road. The first two waves teach the kit and the first
 	# convoy in place, without a stack of blocking introduction cards.
-	if ids and current==0 and g.wave<=2 and not records.taught("deadwater"):
+	if ids and current==0 and g.wave<=2 and active.tutor.step and not records.taught("deadwater"):
+		if "s:spill" in ids:active.tutor.spill_intro=true
 		records.learn(ids)
 	elif ids:_notes(ids)
 

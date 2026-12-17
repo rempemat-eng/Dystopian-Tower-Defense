@@ -19,10 +19,15 @@ static func issue(g,records:Book,index:int,short:=false)->bool:
 		if index<4:West.apply(g)
 		else:East.apply(g)
 		if records.active and not Training.apply(g,records.active):return false
+	g.spell_count=records.spell_count()
+	g.spell_levels=records.spell_levels.duplicate()
 	return true
 
 static func due(g,records:Book)->Array:
 	var found:=[]
+	for index in g.spell_count:
+		var key:String="s:"+Book.Fields.Aid.Rules.IDS[index]
+		if not records.met.has(key):found.append(key)
 	for job in records.unlocked_jobs():
 		var id:String="t:"+job
 		if not records.met.has(id):found.append(id)

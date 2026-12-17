@@ -6,7 +6,7 @@ var driver
 var _cargo:=""
 var last_hover:={}
 const KEYS:={"speed":KEY_X,"sound":KEY_M,"help":KEY_H,"pause":KEY_P,
-	"spill":KEY_W,"launch":KEY_SPACE,"ledger":KEY_L,"priority":KEY_TAB,
+	"spill":KEY_B,"charge":KEY_A,"blockade":KEY_Z,"launch":KEY_SPACE,"ledger":KEY_L,"priority":KEY_TAB,
 	"upgrade":KEY_Q,"alternate":KEY_E,"reel":KEY_R,"surge":KEY_S,"sell":KEY_DELETE,"close":KEY_ESCAPE}
 const TRADES:={"blade":"Cut","nest":"Split","decant":"Bleed","grit":"Grit","capstan":"Moor","gang":"Cut","bell":"Relay","sorter":"Peel","block":"Brake","condenser":"Cool","scale":"Weigh"}
 
@@ -57,9 +57,6 @@ func _register(id:String,r:Rect2)->bool:
 	elif driver and id in game.tower_types():
 		driver.buttons.append([controls[id],KEY_1+game.tower_types().find(id)])
 	return hit_
-
-func keycap(x,y,key:String):
-	super.keycap(x,y,"W" if driver and key=="B" else key)
 
 func _register_icon(cell:int,center:Vector2,span:int,opacity:=1.):
 	if _cargo not in ["breaker","chief","draw","bladder","sled","raft","chain","dredger","dray","service","press","pinch","carrier","flush","boiler","sling","shop"]:

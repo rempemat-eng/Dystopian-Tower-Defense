@@ -68,8 +68,6 @@ func _clearance(g:Game,world:Node3D):
 	for pad in marks:
 		check(m.buildable(pad) and not blocked.has(pad),m.title+" crew footprint "+str(pad))
 	check(not blocked.has("snag"),m.title+" does not retain the old wash stump")
-	for p in m.warning_posts:
-		check(not m.buildable(p) and not m.buildable(p+Vector2(.71,.3)),m.title+" chevron footprint")
 	if m.id=="limekiln":
 		for q in [Vector2(-2.75,-.75),Vector2(-4,-4.5),Vector2(-24.25,-12.5)]:
 			check(not m.buildable(q),"No scaffold on a scale lamp or airfield tow")

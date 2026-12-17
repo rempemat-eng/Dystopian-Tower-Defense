@@ -12,7 +12,7 @@ const DISPATCHES:=[
 		"formation":"hsrbb hsrrbb rrbrsb hbsrbb brbrsb rsrbrbb"},
 	{"name":"Lookouts","scale":1.63,"spacing":.77,"gap":4.0,
 		"formation":"rkkbb hrrbb rkkbb rrssbb hrkkrr bkkbrs hrbbkkb"},
-	{"name":"Lower gallery","scale":2.14,"spacing":.74,"gap":3.9,
+	{"name":"Drill train","scale":2.14,"spacing":.74,"gap":3.9,
 		"formation":"crrbb hsrckk hbbbrc ccrbbbr rrscbbr kkrccbb hcrbbrs"},
 	{"name":"One car through","scale":2.86,"spacing":.69,"gap":3.95,
 		"formation":"horrb rkkbbbb rrrbsbc hrcbbbb kkbbbbb brbrbsc ccrbbbb horbhbb"},

@@ -1,6 +1,7 @@
 extends SceneTree
 ## In a clean 1920 x 1080 window, run with -s test/road_photos.gd -- /tmp/roads.
-## To compare an earlier version, run this same script from that project.
+## Use the 1.4.9 camera station at the north edge of the crossing.
+## Scripted input through the first four waves, then a threshold hit on Cut wave six.
 const Station=preload("res://src/regional/line/station.gd")
 const Map=preload("res://src/map.gd")
 const Pilot=preload("res://test/frontier/line/pass_pilot.gd")
@@ -13,6 +14,7 @@ func _initialize():
 	call_deferred("run")
 
 func snap(label:String):
+	if "--refresh-effects" in OS.get_cmdline_user_args() and label not in ["Spent","Dig","Dig-Play"]:return
 	app._process(0.)
 	app.rigs.render_target_update_mode=SubViewport.UPDATE_ONCE
 	app.overlay.snap_counters()
@@ -25,6 +27,55 @@ func snap(label:String):
 		push_error("Could not capture "+label)
 		failed=true
 	print(label," ",app.game.wave," ",app.game.phase," ",app.game.water," ",app.surveyor.zoom," ",Time.get_ticks_msec())
+
+func zoom_to(point:Vector2,zoom:float):
+	app.surveyor.goto(point,zoom)
+	for i in 14:app.surveyor.advance(.15)
+	app.rigs.set_view(app.surveyor.zoom,app.surveyor.offset)
+
+func auger():
+	# Issue the real Cut dispatch in memory. The first load on the upper
+	# approach is an Auger. Keep the camera fixed across the hit.
+	station.records.results.deadwater={"Standard":Vector2i(2,17)}
+	station.current=1
+	app.profile.set_lesson_complete(1)
+	app.new_run(false,[1,1,0])
+	var g=app.game
+	g.wave=6
+	station.records.learn(Station.Commission.due(g,station.records))
+	app.action("launch")
+	app.wave_intro=0.
+	app.cursor=Vector2(-999,-999)
+	var drill:Dictionary={}
+	for tick in 165:
+		g.step(.1)
+		app.clock+=.1
+		g.events.clear()
+		if drill.is_empty():
+			for cab in g.enemies:
+				if cab.type=="crawler" and cab.grade==0:
+					drill=cab
+					break
+		if drill and drill.x>=-6.:break
+	if not drill or drill.x< -6. or drill.hp<=0 or drill.burrowed:
+		push_error("Could not reach the upper road with a surfaced Auger.")
+		failed=true
+		return
+	var post:Dictionary=g.towers.front()
+	var point:=Vector2(-4.25,-8.35)
+	zoom_to(point,2.75)
+	await snap("Auger")
+	# Use the regular damage hook to guarantee a repeatable health
+	# crossing without waiting for a particular refit or training order.
+	g._hit(post,drill,drill.hp-roundi(.4*drill.max_hp),false)
+	for i in 11:app._process(.1)
+	if not drill.burrowed:
+		push_error("The Auger did not dig.")
+		failed=true
+		return
+	await snap("Dig")
+	zoom_to(point,1.65)
+	await snap("Dig-Play")
 
 func run():
 	folder=OS.get_cmdline_user_args()[0]
@@ -52,6 +103,8 @@ func run():
 	var g=app.game
 	for wave in range(1,5):
 		station.records.learn(Station.Commission.due(g,station.records))
+		# Bank the last wave's income for B instead of buying a refit.
+		if wave==3:pilot.orders.orders.clear()
 		pilot.prepare(g,true)
 		app.action("launch")
 		app.wave_intro=0.
@@ -61,11 +114,8 @@ func run():
 			g.step(.1)
 			app.clock+=.1
 			g.events.clear()
-	var valve:int=g.map.SPILL_SITES[1]
-	var point:Vector2=g.map.road[valve]
-	app.surveyor.goto(point,2.4)
-	for i in 14:app.surveyor.advance(.15)
-	app.rigs.set_view(app.surveyor.zoom,app.surveyor.offset)
+	var point:Vector2=g.map.road[190]
+	zoom_to(point,2.4)
 	await snap("Ready")
 	var key:=InputEventKey.new()
 	key.keycode=KEY_B
@@ -73,12 +123,18 @@ func run():
 	app._input(key)
 	app.cursor=Map.screen(point)
 	await snap("Aim")
+	var price:int=g.spell_cost("spill")
+	var money:int=g.scrap
 	app.click(app.cursor)
+	if g.scrap!=money-price:
+		push_error("The Spillway did not spend the listed scrap.")
+		failed=true
 	for i in 4:app._process(.1)
-	if g.charged or not g.spill or g.spill.radius!=g.spill_radius(true):
-		push_error("The Spillway did not catch the grate.")
+	if not g.spill or Vector2(g.spill.x,g.spill.z).distance_to(point)>.05:
+		push_error("The Spillway did not land at the selected point on the road.")
 		failed=true
 	await snap("Spent")
+	await auger()
 	station.queue_free()
 	await process_frame
 	quit(int(failed))

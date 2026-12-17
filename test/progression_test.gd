@@ -187,15 +187,17 @@ func _runs() -> void:
 				check(run.map.id == game.map.id and run.wave == game.waves.size(), "Last wave belongs to saved map")
 				check(run.water == (15 if difficulty == 2 else 20) and run.scrap == game.scrap, "Continue honors Drought starting water and scrap")
 				check(run.wrecks[0].grade == wreck.grade and run.wrecks[0].x == wreck.x and run.wrecks[0].z == wreck.z, "Rebuild graded wreck on its own road")
-				check(run.free_spill == game.free_spill and run.fan.get("angle") == game.fan.get("angle"), "Fitting charge and fan direction survive")
-				game.free_spill = false
-				check(p.save_run(game) and not Profile.new(path).restore().free_spill, "Continue cannot restore a spent spill")
+				check(run.spill_cost() == game.spill_cost() and run.fan.get("angle") == game.fan.get("angle"), "Spillway price and fan direction survive")
+				var legacy:=Profile._encode(game)
+				legacy.free_spill=true
+				var restored:=Profile._decode(legacy,p.total_stars(),Profile.VERSION,true)
+				check(restored!=null and not restored.free_spill and restored.spill_cost()==game.spill_cost(), "A legacy free charge never waives the scrap price")
 
 
 func _corruption() -> void:
 	var data := Profile._encode(Game.new(1, 2, 0))
 	for bad in [{"stop": -1}, {"stop": Profile.playable_count()}, {"mode": 1.2}, {"mode": 3}, {"fitting": -1}, {"fitting": 3},
-			{"fitting": 1}, {"fitting": 2}, {"water": 16}, {"free_spill": "yes"}, {"free_spill": true},
+			{"fitting": 1}, {"fitting": 2}, {"water": 16}, {"free_spill": "yes"}, {"free_spill": 1},
 			{"fan_angle": PI + 0.01}, {"fan_angle": -PI - 0.01}, {"fan_angle": INF}, {"fan_angle": []}]:
 		var broken := data.duplicate(true)
 		broken.merge(bad, true)

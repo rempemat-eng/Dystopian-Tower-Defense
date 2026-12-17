@@ -21,8 +21,7 @@ func _survey():
 			for p in m.route(grade):
 				if absf(p.x)<=Map.ENTRY_LIMIT:
 					check(Rect2(0,86,1280,524).has_point(Map.screen(p)),m.title+" visible lane at fit")
-		for valve in m.SPILL_SITES:
-			check(m.valve(m.road[valve])==valve and m.spill_site(m.road[valve]),"Usable grates")
+					check(m.spill_site(p),m.title+" accepts a release at every in-bounds lane sample")
 		for site in m.sites:
 			check(m.buildable(site),m.title+" placement "+str(site))
 		if m.equipment.restriction=="pad":
@@ -55,7 +54,10 @@ func _overpass():
 	g._position(bank)
 	check(Game._in_range(top,bank,1.) and top.height>2.4 and bank.height==0.,"Intake return crosses the tidal bank")
 	check(Map.actor(bank).y-Map.actor(top).y>20.,"Overlapping traffic projects at two heights")
-	check(g.use_spill(Vector2(bank.x,bank.z)) and g._wet(bank) and not g._wet(top),"A flood reaches the lower road only")
+	check(g.use_spill(Vector2(bank.x,bank.z),0.) and g._wet(bank) and not g._wet(top),"A flood reaches the lower road only")
+	var on_span:=Game.new(3)
+	on_span.start_wave()
+	check(on_span.use_spill(Vector2(top.x,top.z)) and on_span._wet(top) and not on_span._wet(bank),"Water aimed onto the deck stays off the road below")
 	g._kill(top)
 	var w:Dictionary=g.wrecks.front()
 	check(Map.actor(w)==Map.actor(top),"New wreck holds its deck position")

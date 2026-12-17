@@ -33,10 +33,8 @@ const WARNING_SECONDS := 2.0
 const DROUGHT_LINE := 19.5
 const DROUGHT_PLATES := 36
 const DROUGHT_RUSH := 8.0
-const SPILL_SECONDS := 5.0
-const SPILL_RADIUS := 4.0
-const VALVE_RADIUS := 5.5
-const VALVE_SECONDS := 10.0
+const SPILL_SECONDS := 6.0
+const SPILL_RADIUS := 4.5
 const SHOULDER_SPEED := 1.40
 const DELAY_LIMIT := 12.0
 const HEAVIES := ["hauler", "crawler", "boss"]
@@ -54,7 +52,14 @@ var _ticket_wave:=0
 var restriction:=""
 var stop:=0
 var mode:=1
-var free_spill:=false
+const Spells=preload("res://src/spells.gd")
+var free_spill:=false # Legacy save field, no longer grants a free cast.
+var spell_count:=1
+var spell_levels:Dictionary={}
+var spell_timers:Dictionary={}
+var spell_casts:Dictionary={}
+var charge:Dictionary={}
+var blockade:Dictionary={}
 var fan:Dictionary={}
 var hook_seconds:=HOOK_SECONDS
 const LEAK_NAMES := {
@@ -128,13 +133,13 @@ func _init(index:=0, difficulty:=1, kit:=0, custom:Dictionary={},trial:=false,ov
 	mode=difficulty
 	fitting=kit
 	map=Map.new(index,custom)
+	spell_count=1 if map.id in ["deadwater","limekiln"] else (2 if map.id in ["salt","coast"] else 3)
 	waves=map.waves
 	convoy=map.convoy
 	rules = map.rules
 	loadout = Stock.defaults(stop)
 	if challenge:restriction=map.equipment.get("restriction","")
 	if mode==0:
-		free_spill=true
 		sweep=restriction!="manual"
 		# On roads with a taper, retain the full allowance for the
 		# opening lessons. Gradually remove it over the last four waves.
@@ -384,41 +389,100 @@ func preview_train() -> String:
 	if mode!=0 or (not overtime and wave>waves.size()):return ""
 	return dispatch().formation.substr(_cursor).strip_edges().get_slice(" ",0)
 
-func spill_radius(valve:bool) -> float:
-	return (VALVE_RADIUS if valve else SPILL_RADIUS)*(1.5 if fitting==1 else 1.)
+func spill_radius() -> float:
+	return SPILL_RADIUS*(1.5 if fitting==1 else 1.)*(1.12 if Spells.fitted(self,"spill",2) else 1.)
 
-func spill_seconds(valve:bool) -> float:
-	var duration:=VALVE_SECONDS if valve else SPILL_SECONDS
+func spill_seconds() -> float:
+	var duration:=SPILL_SECONDS*(1.12 if Spells.fitted(self,"spill",4) else 1.)
 	if fitting==1:return duration*.5
 	return duration*2. if fitting==3 else duration
 
-func spill_cost() -> int:
-	if free_spill:return 0
-	return 2 if fitting==3 else 1
+func spill_cost()->int:
+	return spell_cost("spill")
+
+func spell_cost(id:String)->int:
+	var price:int=Spells.COSTS[Spells.IDS.find(id)]
+	if id=="spill" and fitting==3:price*=2
+	return roundi(price*.88) if Spells.fitted(self,id,1) else price
+
+func spell_cooldown(id:String)->float:
+	return spell_timers.get(id,0.)
+
+func spell_seconds(id:String)->float:
+	if id=="spill":return spill_seconds()
+	if id=="charge":return Spells.FUSE
+	return Spells.SECONDS[2]*(1.12 if Spells.fitted(self,id,4) else 1.)
+
+func spell_radius(id:String)->float:
+	if id=="spill":return spill_radius()
+	if id=="charge":return Spells.RADII[1]*(1.12 if Spells.fitted(self,id,2) else 1.)
+	return Spells.RADII[2]
+
+func spell_damage()->int:
+	return roundi(Spells.DAMAGE*(1.12 if Spells.fitted(self,"charge",4) else 1.))
+
+func spell_reason(id:String)->String:
+	var i:=Spells.IDS.find(id)
+	if i<0:return "Unknown spell"
+	if i>=spell_count:return "Unlocks at stop %d"%Spells.STOPS[i]
+	if phase!="wave":return "Available during a wave"
+	if spell_cooldown(id)>0.:return "Ready in %d s"%ceili(spell_cooldown(id))
+	if id=="spill" and (not charged or restriction=="dry_shift"):return "No Spillway on this shift"
+	if scrap<spell_cost(id):return "Need %d more scrap"%(spell_cost(id)-scrap)
+	return ""
+
+func spell_ready(id:String)->bool:
+	return spell_reason(id).is_empty()
+
+func cast_spell(id:String,point:Vector2)->bool:
+	if id=="spill":return use_spill(point)
+	if not spell_ready(id) or not map.spill_site(point):return false
+	var h:=spill_height(point)
+	var at:=Spells.site(self,point,h)
+	if not at:return false
+	if id=="blockade":
+		at.maximum=Spells.STRENGTH*(1.12 if Spells.fitted(self,id,2) else 1.)
+		at.strength=at.maximum
+		blockade=at
+	else:
+		at.x=point.x
+		at.z=point.y
+		charge=at
+	Spells.spend(self,id,at)
+	return true
 
 func charging_ram()->Dictionary:
 	for e in enemies:
 		if e.has("toll_line") and e.warning>0:return e
 	return {}
 
-# The grates, crew dock and actual release use the same readiness test.
+# The crew dock and actual release use the same readiness test.
 func spill_ready() -> bool:
-	var cost:=spill_cost()
-	return phase=="wave" and charged and water>cost and exposure()>=cost and restriction!="dry_shift"
+	return spell_ready("spill")
 
-func use_spill(point: Vector2) -> bool:
-	var cost:=spill_cost()
+# A raised road is picked where it is drawn. The lower approach
+# remains available on either side of the crossing.
+func spill_height(at:Vector2)->float:
+	if map.id=="coast" and absf(at.y-.4)<=1.18:
+		return preload("res://src/bank_span.gd").height(at.x)
+	if map.id=="dock" and absf(at.y-2.15)<=1.18 and at.x<=-2.5:
+		return rules.RISE if at.x<-7.5 else rules.RISE*(1.-rules.fraction)
+	return 0.
+
+func spill_aim(foot:Vector2)->Vector2:
+	if map.id not in ["coast","dock"]:return foot
+	var row:=.4 if map.id=="coast" else 2.15
+	var h:=spill_height(Vector2(foot.x,row))
+	var point:=foot-Map.projected_foot(Vector3.UP*h)
+	return point if absf(point.y-row)<=1.18 else foot
+
+func use_spill(point: Vector2, height:float=-1.) -> bool:
 	if not spill_ready() or not map.spill_site(point):
 		return false
 	charged = false
-	free_spill=false
-	_debit(cost)
-	var site:=map.valve(point)
-	var duration:=spill_seconds(site>=0)
-	if site>=0: point=map.road[site]
-	spill = {"x":point.x,"z":point.y,"time":duration,"duration":duration,
-		"radius":spill_radius(site>=0)}
-	_signal("spill",spill,cost)
+	if height<0.:height=spill_height(point)
+	spill={"x":point.x,"z":point.y,"height":height}
+	Spells.spend(self,"spill",spill)
 	for e in enemies:
 		if _wet(e): _wash(e)
 	return true
@@ -438,8 +502,15 @@ func use_surge(id:int)->bool:
 	t.valve=4.
 	return true
 
+func spill_level(e:Dictionary)->bool:
+	# Follow the ramp rather than painting a pool through the flyover.
+	var h:float=e.get("height",0.)
+	if map.id=="coast" and (h>.35 or spill.get("height",0.)>.35):
+		return absf(e.z-.4)<=1.18 and absf(spill.z-.4)<=1.18 and absf(h-spill_height(_point(e)))<.35 and absf(spill.get("height",0.)-spill_height(_point(spill)))<.35
+	return absf(h-spill.get("height",0.))<=.35
+
 func _wet(e: Dictionary) -> bool:
-	return not spill.is_empty() and not airborne(e) and e.get("height",0.) <= .35 and _in_range(e,spill,spill.get("radius",SPILL_RADIUS))
+	return not spill.is_empty() and not airborne(e) and not e.get("burrowed",false) and spill_level(e) and _in_range(e,spill,spill.get("radius",SPILL_RADIUS))
 
 
 func _wash(e: Dictionary) -> void:
@@ -575,7 +646,7 @@ func toggle_sweep() -> bool:
 func load_approach(e:Dictionary, w:Dictionary) -> float:
 	if (e.type!="scrapper" and e.type not in HEAVIES and not (e.get("claims_load",false) and not e.attempted)) or e.get("afloat",false):return INF
 	var at := map.traffic.wreck_distance(e,w)
-	if e.distance<at and e.distance>=at-APPROACH and not map.gallery(e,at) and _shares_road(e,w):
+	if e.distance<at and e.distance>=at-APPROACH and not e.get("burrowed",false) and _shares_road(e,w):
 		return at-e.distance
 	return INF
 
@@ -848,6 +919,9 @@ func _drive(e: Dictionary) -> float:
 	e.erase("brake_owner")
 	if e.get("working",false):return 0.
 	if airborne(e): return e.speed
+	if e.type=="crawler":
+		Drill.start(self,e)
+		if e.burrowed:return Drill.RUN/Drill.SECONDS
 	var wet := _wet(e)
 	if wet: _wash(e)
 	if e.type == "boss":
@@ -876,7 +950,7 @@ func _drive(e: Dictionary) -> float:
 	if e.warning > 0: factor = minf(factor,0.2)
 	if e.tow >= 0: factor = minf(factor,0.45)
 	for w in wrecks:
-		if e.get("gallery",false) or map.gallery(e,map.traffic.wreck_distance(e,w)) or e.get("afloat",false) or w.hooked or not _shares_road(e,w): continue
+		if e.get("afloat",false) or w.hooked or not _shares_road(e,w): continue
 		var gap:float = map.traffic.wreck_distance(e,w)-e.distance
 		if gap > 0 and gap <= 1.7 and e.type == "scrapper" and not wet and not e.attempted and w.owner == -1:
 			_start_hook(e,w)
@@ -904,7 +978,7 @@ func _cross(e: Dictionary, next: float) -> void:
 	for i in range(wrecks.size()-1,-1,-1):
 		var w := wrecks[i]
 		var at := map.traffic.wreck_distance(e,w)
-		if map.gallery(e,at) or not _shares_road(e,w) or w.owner != -1 or e.distance >= at or next < at: continue
+		if e.burrowed or not _shares_road(e,w) or w.owner != -1 or e.distance >= at or next < at: continue
 		if e.type in HEAVIES:
 			if w.erase("protected"):continue
 			wrecks.remove_at(i)
@@ -969,16 +1043,16 @@ func _move() -> void:
 
 func _advance_vehicle(e:Dictionary,next:float):
 	e.prior=e.distance
+	if blockade:next=Spells.arrest(self,e,next)
 	rules.before_advance(self, e, next)
 	if not airborne(e):
+		if e.burrowed:next=minf(next,e.dig_end)
 		if wrecks and not e.get("afloat",false): _cross(e,next)
 		e.delay = minf(DELAY_LIMIT,e.delay+maxf(0.0,TICK-(next-e.distance)/e.speed))
 	e.distance = next
 	if next < _distances.back():
 		_position(e)
-		if e.type=="crawler":
-			e.gallery = map.gallery(e,next)
-			e.burrowed = e.exposed <= 0 and e.gallery
+		if e.burrowed:Drill.advance(e,TICK)
 		if e.tow >= 0:
 			var w := _wreck(e.tow)
 			# Reel the wreck past one side of the Picker and keep its badge
@@ -1145,6 +1219,9 @@ func _finish_wave() -> void:
 			w.owner=-1
 			w.hooked=false
 	spill.clear()
+	charge.clear()
+	blockade.clear()
+	spell_timers.clear()
 	_clear_effects()
 	rules.finish_wave(self)
 	_elapsed = 0.0
@@ -1167,6 +1244,7 @@ func step(dt: float) -> void:
 		_elapsed -= TICK
 		_spawn()
 		_move()
+		if spell_timers:Spells.step(self)
 		if spill:
 			spill.time -= TICK
 			if spill.time <= 0.000001: spill.clear()

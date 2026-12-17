@@ -40,11 +40,6 @@ class Dock extends Game:
 		super._position(e)
 		if e.grade==0:
 			e.height=rules.rise(e)
-	func on_trestle(point:Vector2)->bool:
-		return point.x< -6.25 and absf(point.y-2.15)<1.5
-	func use_spill(point:Vector2)->bool:
-		# Deck steel is dry. Wash only the road under the transfer.
-		return not on_trestle(point) and super.use_spill(point)
 
 static func make(mode:=1)->Game:
 	var roster:Dictionary=Game.CONVOY.duplicate(true)
@@ -62,7 +57,7 @@ static func make(mode:=1)->Game:
 		"backdrop":"res://src/regional/dock/scenery.gd",
 		"id":"dock","title":"Dry Dock 12","start":PLOTS.front(),"sites":PLOTS,
 		"depot":OUT.back(),"road":TRESTLE,"lower":QUAY,"out":OUT,"shoulder":.99,"shoulder_run":3,
-		"sky":sky,"ridge":sky,"high_from":9,"soft":[],"grates":[7*18,10*18,14*18],
+		"sky":sky,"ridge":sky,"high_from":9,
 		"scenery":SHOPS,"blocks":range(SHOPS.size()),"rocks":[],"reservoir":Vector2.ZERO,"basin":Vector2.ZERO,
 		"bounds":Rect2(-25.5,-11.3,51.,22.9),"clearance":1.99,"waves":shifts,"convoy":roster,
 		"equipment":{"numbered":true,"relief":81,"relief_end":84,"late_from":8,"late_hp":1.045},"palette":{},"star_water":10,"goal":14,"objective":"STRIP 14 SLINGS"}

@@ -1,6 +1,11 @@
 extends RefCounted
 ## Stable catalogue order for the model sheet, field guide and route register.
 ## The five or six cards on the dock may be a different subset or order.
+# The encounter card, forecast and both field guides use the same dig rule.
+const AUGER_THRESHOLD:="67% and 33% health" if preload("res://src/auger.gd").TWICE else "half health"
+const AUGER_DIG:="Digs at "+AUGER_THRESHOLD+"."
+const AUGER_ROLE:=AUGER_DIG+" It goes under wrecks and Road comb strips."
+const AUGER_COUNTER:="Only a Stovepipe with the Listening set can hit it underground."
 const TYPES := {
 	"repeater": {
 		"name":"Ratchet", "cost":70, "range":4.0, "damage":9, "rate":3.75,
@@ -77,8 +82,8 @@ const BRANCHES := {
 	"mortar":[
 		{"name":"Second pit","description":"Bigger blast, faster repeat shots",
 		 "cap_name":"Aftershock","cap_description":"Hit a jam to send a second blast to the back of the queue."},
-		{"name":"Listening set","description":"Spots buried Augers in range",
-		 "cap_name":"Sounding line","cap_description":"Trade a blast to reveal an Auger near the tunnel exit."}
+		{"name":"Listening set","description":"Hits Augers underground",
+		 "cap_name":"Sounding line","cap_description":"Deal 25% more damage to Augers underground."}
 	],
 	"winch":[
 		{"name":"High line","description":"Hold longer for 1 extra scrap",
@@ -112,7 +117,7 @@ const BRANCHES := {
 	],
 	"watch":[
 		{"name":"Two lamps","description":"Marks last longer after a switch",
-		 "cap_name":"Cross light","cap_description":"Mark road and air together. Reveal Augers near tunnel exits."},
+		 "cap_name":"Cross light","cap_description":"Mark one vehicle on the road and one aircraft at the same time."},
 		{"name":"Radio shack","description":"Keep marks after vehicles leave",
 		 "cap_name":"Roll call","cap_description":"Hit a marked Picker to free a wreck, even in tow."}
 	],

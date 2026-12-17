@@ -26,8 +26,6 @@ const SHARED := [
 const DROUGHT_BONUS := 8
 const FAN := Vector2(1.9,-.59)
 const START := Vector2(-3.84,-5.69)
-const SOFT_ZONES := [Vector2i(46,69),Vector2i(249,278),Vector2i(406,443)]
-const SPILL_SITES := [119,202,546]
 const Base=preload("res://src/maps/deadwater.gd")
 # The enamel service number and its projected keep-clear area share
 # exactly the same roof pitch and survey datum.
@@ -96,13 +94,13 @@ static func definition() -> Dictionary:
 		"airfield":{"high":.717,"piano_keys":true},
 		"sky":[Vector2(-22.48,-11.961),Vector2(-18,-10.58),Vector2(-8,-7.15),Vector2(-2,-3),Vector2(-4,4),Vector2(-11,8.25),Vector2(-16.759,8.616)],
 		"ridge":[Vector2(-22.48,-11.961),Vector2(-17,-10.31),Vector2(-6,-8),Vector2(1,-3),Vector2(0,4),Vector2(-7,7),Vector2(-13,8.25),Vector2(-16.759,8.616)],
-		"high_from":8,"soft":SOFT_ZONES,"grates":SPILL_SITES,
+		"high_from":8,
 		"scenery":SCENERY,"blocks":[0,2,4,5,6,7,8,10,11,12,13],"rocks":[],"reservoir":Vector2.ZERO,"basin":Vector2.ZERO,
 		"bounds":Rect2(-25.50,-12.78,51.,25.65),"clearance":1.94,
-		"waves":waves,"convoy":roster,"equipment":{"restriction":"fixed","sides":[1,-1,-1],"relief":92,"relief_end":100,
-			"former_centres":{"head":Vector2(-18.11,-4.9)},"north_warning":46,"warning_station":{406:13}, # East of the pit on the same soft run.
+		"waves":waves,"convoy":roster,"equipment":{"restriction":"fixed","relief":92,"relief_end":100,
+			"former_centres":{"head":Vector2(-18.11,-4.9)},
 			"late_from":7,"late_hp":1.0+DROUGHT_BONUS*.01,
-			"hard_rule":"15 water  •  Escorts  •  +%d%% HP W7+  •  Spill on boss"%DROUGHT_BONUS,
+			"hard_rule":"15 water  •  Escorts  •  +%d%% HP W7+"%DROUGHT_BONUS,
 			"fan":{"x":FAN.x,"z":FAN.y,"angle":2.7}},
 		"palette":{"chalk":Color("a4aba3"),"slate":Color("5c6c71"),"amber":Color("e4aa54"),"blue":Color("335c6e"),"sky":Color("7fc8b7")},
 		"star_water":11,"goal":0,"objective":"NO LEAKS IN WAVES 9–10"

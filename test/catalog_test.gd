@@ -73,7 +73,10 @@ func fit(text:String,size:int,width:int):
 
 func verify_card(key:String):
 	var item:Dictionary=book.entries[key]
-	if key=="e:Spillway":check("lane below" in item.text,"The deck stays dry")
+	if key=="e:Spillway":
+		check("Press B" in item.text and "anywhere on the road" in item.text,"One release anywhere on the road")
+		check("scrap" in item.stats[2][1] and "cooldown" in item.stats[1][1],"Price and cooldown on the issue card")
+	if key=="v:crawler":check(Game.AUGER_DIG in item.text and Game.AUGER_COUNTER in item.tip,"Auger drill trigger and only counter")
 	if key=="e:CRANE":check("trailers" in item.tip,"Freight holds for tows across the rails")
 	if key=="e:PUMP":check("bank 2" in item.tip and "upper deck" in item.tip,"Explain the underpass")
 	if key=="v:bike": check("4.71" in item.text and item.stats[1][0]=="BASE SPEED","Runner distinguishes the faster salt gearing")

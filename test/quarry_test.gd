@@ -1,9 +1,6 @@
 extends SceneTree
-## Exercise the real painted meshes in headless mode. In particular the
-## grades meet at one seam, and every interactive valve still projects
-## inside the radius used to select it.
+## The grades meet on one level scale with a clear approach on both sides.
 const Quarry := preload("res://src/quarry.gd")
-const Signs := preload("res://src/soft_ground.gd")
 const MapDef := preload("res://src/map.gd")
 var checks := 0
 var failed := 0
@@ -69,38 +66,6 @@ func _apron_joins(data:Array,map:MapDef):
 		faces+=1
 		if (c-a).cross(b-a).y<=0.:reversed+=1
 	_check(faces>100 and reversed==0,"Scale approach has no folded road faces (%d reversed of %d)"%[reversed,faces])
-
-func _guides(q:Quarry,map:MapDef):
-	_check(map.warning_posts[0].y<map.road[46].y-1.5,"High-grade sign clears the LK 02 eave")
-	_check(map.warning_posts[-1].distance_to(Vector2(2.22,7.23))>2., "Keep the soft-ground sign clear of the third firing pit, even in projection")
-	_check(map.reason(map.warning_posts[-1])!="" and map.reason(Vector2(2.22,7.23))=="","Reserve the relocated footing and keep the crew site")
-	var signs:Signs
-	for child in q.get_children():
-		if child is Signs: signs=child
-	var data:=(signs.get_child(0) as MeshInstance3D).mesh.surface_get_arrays(0)
-	for zone in map.SOFT_ZONES:
-		for grade in 2:
-			if grade and map.road[zone.x]==map.lower[zone.x]: continue
-			var lane:=map.route(grade)
-			var post:=Signs.warning_anchor(zone,lane,map)
-			_check(_paint(data,post+Vector3.UP*.67,.5,Signs.AMBER),"Soft-ground sign at grade %d, segment %d" % [grade,zone.x])
-			var mid:int=(zone.x+zone.y)/2
-			for side in [-1,1]:
-				var edge:Vector3=Signs._point(mid,lane)+Signs.edge(mid,lane)*side
-				_check(_paint(data,edge,.86,Signs.AMBER) and _paint(data,edge,.86,Signs.INK),"Striped kerb on both sides of the dive zone")
-	for i in map.SPILL_SITES:
-		var pipe:=Signs.spill_anchor(i,map)
-		var valid:=true
-		for p in data[Mesh.ARRAY_VERTEX]:
-			if p.distance_squared_to(pipe)>.95*.95: continue
-			if map.valve(MapDef.projected_foot(p))!=i:
-				valid=false
-		_check(_paint(data,pipe,.8,Signs.SLAT) and not _paint(data,pipe,.42,Signs.ENAMEL) and valid,"Water feed projects to a valid spill click")
-		var upper:=Signs._point(i,map.road)
-		_check(_paint(data,upper,.3,Signs.DROP) and _paint(data,upper,.51,Signs.DRAIN),"Stamped grate covers the actual spill site")
-		if map.road[i]!=map.lower[i]:
-			var lower:=Signs._point(i,map.lower)
-			_check(not _paint(data,lower,.3,Signs.DROP) and not _paint(data,lower,.51,Signs.DRAIN),"No false grate on the lower grade")
 
 func _western_yard(data:Array,map:MapDef,duct:Vector3):
 	var overhang:=false
@@ -237,7 +202,7 @@ func _bench_and_bars(q:Quarry,data:Array):
 			if p.distance_squared_to(a)<.04 and p.distance_squared_to(b)<.04:continue
 			if is_equal_approx(p.y,a.y) and is_equal_approx(p.y,b.y):floating+=1
 		_check(floating==0,"Grade %d has no unsupported plates above the shoulder"%grade)
-		_check(_paint(data,bar+across*.89,.067,Quarry.IVORY),"Real stop bar remains on grade %d"%grade)
+		_check(not _paint(data,bar+across*.89,.067,Quarry.IVORY),"No stop bar on grade %d"%grade)
 
 func _scale(data:Array,map:MapDef):
 	const Queue=Quarry.Scale
@@ -249,9 +214,12 @@ func _scale(data:Array,map:MapDef):
 		var lip:=at+d*(Queue.SCALE_LENGTH if side>0 else 0.)
 		var toe:=lip+d*side*Quarry.TAPER-Vector3.UP*(.016 if side>0 else .004)
 		for rim:float in [-1.,1.]:
-			_check(_paint(data,lip+n*rim*1.02,.001,Quarry.IRON),"Full surveyed length of the live plate")
-			_check(_paint(data,toe+n*rim*1.105,.001,Quarry.PLATE),"Fixed flared apron reaches the road")
+			_check(_paint(data,lip+n*rim*1.02,.001,Quarry.PLATEN),"Full surveyed length of the live plate")
+			_check(_paint(data,toe+n*rim*1.105,.001,Quarry.LIP),"Fixed flared apron reaches the road")
 		_check(toe.y>=.024 and toe.y<=.045 and absf(toe.y-lip.y)/Quarry.TAPER<.04,"The loading lip meets the running surface")
+	var road:=Color("373839")
+	for paint:Color in [Quarry.PLATEN,Quarry.LIP]:
+		_check(absf(paint.get_luminance()-road.get_luminance())<.05,"Quarry scale matches the approach value")
 	var shift:=preload("res://src/regulars.gd")._issue_book
 	for job in 3:
 		var body:Mesh=shift["tipper"+str(job)].body
@@ -307,7 +275,7 @@ func _run():
 		var p:Vector3=q.origins[entry[0]]
 		_check(not map.buildable(Vector2(p.x,p.z)),"Reserved space under "+entry[0])
 	_haul_roads(map)
-	_guides(q,map)
+	_check(map.buildable(Vector2(2.22,7.23)),"Keep the third firing pit free")
 	_loading_stands(data,q.origins.stack)
 	_motion(q)
 	_lighting(q)

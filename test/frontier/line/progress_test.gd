@@ -187,7 +187,50 @@ func season():
 		team.clear()
 		expect(book.loadout(0).size()==5,"No alias into assigned roster")
 	expect(book.balance()==0 and book.ranks.size()==21,"210 stamps cover the 21 trees")
+	expect(not book.train_spell("spill",1,true),"Crew and spell training spend the same stamps")
 	expect(book.reset_line() and not book.taught("deadwater") and book.earned()==0 and book.unlocked_jobs().size()==3 and book.rosters.is_empty(),"Line reset clears all progress")
+
+func spells():
+	var book:=Log.new()
+	expect(book.spell_count()==1 and not book.train_spell("spill",1,true),"No borrowing stamps for spells")
+	expect(book.stamp(0,Duty.new(0,1,3,20)) and book.buy("repeater",0),"Initial crew receipt")
+	# A signed edition-two book must preserve all skills and earnings.
+	var old:=ConfigFile.new()
+	expect(old.load(target)==OK,"Load private stamp book")
+	old.erase_section_key("line","spell_levels")
+	old.erase_section_key("line","seal")
+	old.set_value("line","edition",2)
+	old.set_value("line","seal",old.encode_to_text().sha256_text())
+	expect(old.save(target)==OK,"Write prior release format")
+	var original:=FileAccess.get_sha256(target)
+	var restored:=Log.new()
+	expect(not restored.warning and restored._snapshot()==book._snapshot(),"Migrate pre-spell progress")
+	expect(original==FileAccess.get_sha256(target),"Read-only until the next purchase")
+	expect(not restored.train_spell("charge",2,true) and not restored.train_spell("spill",3,true),"No early spell or invalid order")
+	expect(restored.stamp(1,Duty.new(1,0,3,18)) and restored.spell_count()==2,"Issue at Salt")
+	expect(restored.stamp(2,Duty.new(2,1,2,14)) and restored.spell_count()==2,"No early Roadblock")
+	expect(restored.stamp(3,Duty.new(3,2,1,5)) and restored.spell_count()==3,"Issue at Ropewalk")
+	var prior:=restored.balance()
+	for id in Book.SpellBook.IDS:
+		for bit in [4,1,2]:
+			expect(restored.train_spell(id,bit,true) and not restored.train_spell(id,bit,true),"Buy once, in any order")
+	expect(restored.learn(["s:spill","s:charge","s:blockade"]),"Register discoveries")
+	var next:=Log.new()
+	expect(next._snapshot()==restored._snapshot() and next.balance()==prior-9,"All upgrades and discoveries round-trip")
+	var g:=preload("res://src/game.gd").new()
+	expect(preload("res://src/regional/line/commission.gd").issue(g,next,0) and g.spell_count==3,"All spells travel to the Pass")
+	expect(g.spell_levels==next.spell_levels and g.spell_cost("spill")==roundi(g.Spells.COSTS[0]*.88),"Fittings issued on departure")
+	var ticket:=preload("res://src/wave_start.gd").new()
+	ticket.take(g,0.)
+	g.phase="lost"
+	g.spell_count=1
+	g.spell_levels.clear()
+	expect(ticket.restore(g) and g.spell_count==3 and g.spell_levels==next.spell_levels,"Wave retry restores spell issue")
+	expect(next.train_spell("spill",2,false) and not next.train_spell("spill",2,false),"Refund one upgrade once")
+	expect(Log.new().spell_levels.spill==5 and g.spell_levels.spill==7 and next.balance()==prior-8,"Independently refunded stamp")
+	expect(next.reset_skills() and Log.new().spell_levels.is_empty() and next.balance()==next.earned(),"Combined training refund")
+	expect(next.train_spell("spill",2,true) and next.reset_line() and Log.new().spell_levels.is_empty(),"Route erase includes spell training")
+	clean()
 
 func bad_pages():
 	var book:=Log.new()
@@ -203,7 +246,9 @@ func bad_pages():
 		{"lessons":{"no-stop":true}},{"lessons":{"canal":true}},{"rosters":{"deadwater":["comb"]}},
 		{"rosters":{"deadwater":["comb","comb","comb","comb","comb"]}},{"rosters":{"deadwater":[1,2,3,4,5]}},
 		{"rosters":{"deadwater":["bell","comb","winch","pitch","mortar"]}},
-		{"results":{"deadwater":{"Drought":Vector2i(3,16)}}},{"results":{"coast":{"Hard":Vector2i(3,15)}}}]:
+		{"results":{"deadwater":{"Drought":Vector2i(3,16)}}},{"results":{"coast":{"Hard":Vector2i(3,15)}}},
+		{"spell_levels":{"charge":1}},{"spell_levels":{"ghost":1}},{"spell_levels":{"spill":0}},
+		{"spell_levels":{"spill":8}},{"spell_levels":{"spill":true}},{"spell_levels":{"spill":-1}}]:
 		var changed:=cleared.duplicate(true)
 		changed.merge(delta,true)
 		# Give the malformed records a matching check digit. The decoder
@@ -214,6 +259,7 @@ func bad_pages():
 	var blocker:=target+".pending"
 	expect(DirAccess.remove_absolute(blocker)==OK and DirAccess.make_dir_absolute(blocker)==OK,"Simulate an unwritable staging file")
 	expect(not book.buy("comb",0) and book._snapshot()==cleared,"No phantom purchase")
+	expect(not book.train_spell("spill",1,true) and book._snapshot()==cleared,"Unwritable spell order rolls back")
 	expect(not book.reset_line() and book._snapshot()==cleared,"No phantom erase")
 	expect(DirAccess.remove_absolute(blocker)==OK,"Unblock private staging path")
 	expect(book.buy("comb",0) and book.balance()==2 and book.buy("comb",1) and book.balance()==0,"Can spend exact funds after failed writes")
@@ -234,6 +280,7 @@ func _initialize():
 	migration()
 	accounting()
 	season()
+	spells()
 	bad_pages()
 	print("Line progress: %d checks, %d failed"%[count,failed])
 	quit(1 if failed else 0)

@@ -138,14 +138,14 @@ func run():
 					for line in row.slice(1):
 						check(ui.book.get_string_size(line,HORIZONTAL_ALIGNMENT_LEFT,-1,18).x<=400,"Help fits "+line)
 				g.start_wave()
-				g.free_spill=false
-				g.water=2
+				g.scrap=Game.Spells.COSTS[0]
+				g.water=1
 				await refresh()
 				buttons()
-				check(ui.can_spill()==(g.spill_cost()==1),"Spillway enablement follows the live cost")
+				check(ui.can_spill()==(g.spill_cost()<=g.scrap),"Spillway enablement follows the live cost")
 				check(ui.controls.has("repair"),"Wave ten keeps the repair button")
 				check(ui.controls.has("tool")==g.map.equipment.has("tool"),"Only stops with local crew equipment show C")
-				if kit==3:check(ui.spill_status()=="LAST WATER","No last-water Backflush")
+				if kit==3:check(ui.spill_status()=="NEED 60 SCRAP","Backflush needs a double scrap reserve")
 				if stop==3:check("inlet" in ui.behavior(g.convoy.keys().find("k")),"Coast Glider route shown")
 	print("Repair HUD: %d checks, %d failed"%[checks,failures])
 	quit(1 if failures else 0)

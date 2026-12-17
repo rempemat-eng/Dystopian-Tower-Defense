@@ -1,4 +1,5 @@
 extends RefCounted
+var release:=true
 ## Apply exactly the same orders in all three modes. The issued crew on
 ## site zero counts towards four. WEAK only shops between dispatches.
 ## GOOD follows the existing regional order and reinvests every 12 s.
@@ -49,6 +50,7 @@ func act(g,good:bool,tick:int):
 			if score[1-g.rules.open]>score[g.rules.open]:g.rules.transfer()
 		for w in g.wrecks.duplicate():
 			if w.value>=26 or w.get("owner",-1)>=0 or g.contested(w):g.collect(w.id)
+	if not release:return
 	if not spilt and g.wave==10 and g.charged:
 		for e in g.enemies:
 			if e.type in ["press","boss"] and e.x>=-10. and g.use_spill(g._point(e)):

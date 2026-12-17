@@ -2,7 +2,7 @@ extends RefCounted
 ## Bank calls are temporary dispatch notes attached to a surveyed point.
 const Notes=preload("res://src/field_notes.gd")
 const MapDef:=preload("res://src/map.gd")
-const Signs:=preload("res://src/soft_ground.gd")
+const Survey:=preload("res://src/road_survey.gd")
 const INK:=Color("151d27")
 const STEEL:=Color("617475")
 const CREAM:=Color("fff2ce")
@@ -13,12 +13,12 @@ const RUN:=Color("c6e5d6")
 const OFFSETS:=[Vector2(0,19),Vector2(69,-30),Vector2(-65,-26)]
 
 static func _pivot(map:MapDef,i:int)->Vector2:
-	var sample:int=map.SPILL_SITES[i]
+	var sample:int=map.equipment.bank_stations[i]
 	# P04 reads the first pump from the dry end of its gated service
-	# walk. The old diagonal from the spill grate crossed two crew sites.
+	# walk. This keeps the call clear of both crew sites.
 	# The walk stays closed to placement up to and including this elbow.
 	if i==0:return MapDef.screen(map.equipment.tracks[1][1]).round()
-	var n:=Signs.edge(sample,map.road)
+	var n:=Survey.edge(sample,map.road)
 	var p:Vector2=map.road[sample]-Vector2(n.x,n.z)*2.689*map.equipment.sides[i]
 	return (MapDef.screen(p)-MapDef.lift(.61)).round()
 

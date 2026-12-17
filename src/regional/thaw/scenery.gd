@@ -235,7 +235,7 @@ func _spruce(b:B,pos:Vector3,h:float):
 func _thaw_lane(b:B,path:Array):
 	var frost:=B.new()
 	var old:=[]
-	# The ice shoulder has a buried grate. Remove just its patchy snow
+	# The ice shoulder has a buried pipe. Remove just its patchy snow
 	# cover when the boiler opens the second return.
 	for i in range(17*18,23*18+1):
 		var p:Vector2=path[i]
@@ -301,7 +301,7 @@ func _road(b:B,map):
 const EDGE=Color("998e84")
 func _access(b:B,map):
 	# A buried steam return branches from the plenum. Only its covered
-	# channels and grate numbers remain above grade on buildable ground.
+	# channels remain above grade on buildable ground.
 	for route in [[Vector2(-20.35,1.4),Vector2(-15.27,1.4),Vector2(-8.99,4.7)],
 			[Vector2(11.45,3.79),Vector2(10.73,2.52),Vector2(10.73,-3.96),Vector2(8.13,-4.97)]]:
 		for i in range(1,route.size()):

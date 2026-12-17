@@ -34,10 +34,7 @@ const PassWorks=preload("res://src/pass_works.gd")
 var _buggy_meshes := {}
 var instances := {}
 var pass_world:=Node3D.new()
-const Signs=preload("res://src/soft_ground.gd")
-var pass_signs:Signs
-var _pass_gallery_count:=0
-var grate_lights:MeshInstance3D
+const Aprons=preload("res://src/road_survey.gd")
 var scenery:Node3D
 var backdrops:={}
 var current_set:=""
@@ -45,6 +42,7 @@ var stage_camera:Camera3D
 var world := Node3D.new()
 const Rope=preload("res://src/haul_lines.gd")
 var lines:Rope
+var road_kit:=preload("res://src/spell_fx.gd").new()
 var beam:Node3D
 var rotor:Node3D
 var buoy:Node3D
@@ -261,6 +259,7 @@ func _ready():
 	shape.free()
 	world.add_child(pass_world)
 	pass_world.add_child(terrain)
+	pass_world.add_child(Aprons.new(terrain.Map))
 	pass_world.add_child(dust)
 	for item in Map.Pass.SCENERY:
 		# Group only immobile, opaque props with the fixed terrain. The
@@ -952,9 +951,9 @@ func _vehicle(e: Dictionary, time: float, dt: float) -> void:
 		pitch=(.022*cos(drift)+.016*sin(breeze)+impact*.062)*flight
 		h=Map.glider_height(flight)+(.118*cos(drift)+.035*sin(breeze)-impact*.09)*flight+e.get("deck_rise",0.)
 	elif e.type == "crawler":
-		rig.submerged = move_toward(rig.submerged,1.0 if e.get("gallery",e.burrowed) else 0.0,dt*5.0)
+		rig.submerged = move_toward(rig.submerged,1.0 if e.burrowed else 0.0,dt*5.0)
 		h = lerpf(h,-.63,smoothstep(0,1,rig.submerged))
-		pitch += sin(PI*rig.submerged)*(-.285 if e.get("gallery",e.burrowed) else .285)
+		pitch += sin(PI*rig.submerged)*(-.285 if e.burrowed else .285)
 	var anchor:=Map.anchor(e)
 	rig.position = Vector3(anchor.x,h+e.get("height",0.)+e.get("axle_rise",0.),anchor.y)
 	rig.rotation = Vector3(roll,yaw,pitch+incline)
@@ -981,7 +980,7 @@ func _vehicle(e: Dictionary, time: float, dt: float) -> void:
 		var width:float = .215 if e.type=="bike" else (.75 if e.type=="boss" else .48)
 		var half:float = .364 if e.type=="bike" else e.length*.58
 		_ground(rig,anchor.x,anchor.y,yaw,half,width,.069+e.get("height",0.),e.get("incline",0.))
-		rig.shade.visible = not e.get("gallery",e.burrowed)
+		rig.shade.visible = not e.burrowed
 
 static func _active_plate(panel:MeshInstance3D,index:int,attached:bool,dt:float,flank:=false,stowed:=false) -> void:
 	const Coachwork = preload("res://src/coachwork.gd")
@@ -1039,24 +1038,6 @@ func vehicle_socket(id:int,key:String)->Vector2:
 	if not p.is_finite():return Vector2.INF
 	return Map.screen(Vector2(p.x,p.z))-Map.lift(p.y)
 
-# The Pass shares the terrain between campaign and Quick play. Only the
-# latter has Augers, so never bake the hatch mesh into that common terrain.
-func _road_fittings(layout):
-	if pass_signs:
-		pass_signs.free()
-		pass_signs=null
-	if layout.backdrop.is_empty():
-		_pass_gallery_count=layout.SOFT_ZONES.size()
-		pass_signs=Signs.new(layout)
-		pass_world.add_child(pass_signs)
-		finish.surface(pass_signs)
-	if grate_lights:
-		grate_lights.free()
-		grate_lights=null
-	if not layout.SPILL_SITES.is_empty():
-		grate_lights=Signs.ready_lights(layout)
-		world.add_child(grate_lights)
-
 func sync(game: Game,time: float) -> void:
 	if game.map.backdrop!=current_set:
 		if scenery:scenery.hide()
@@ -1083,9 +1064,6 @@ func sync(game: Game,time: float) -> void:
 		_sky_light()
 		set_quality(_quality)
 	var joining:=_session != game.get_instance_id()
-	# Campaign and rehearsal can amend the same live map after first sync.
-	if joining or (pass_signs and _pass_gallery_count!=game.map.SOFT_ZONES.size()):
-		_road_fittings(game.map)
 	if joining:
 		if not receiving or receiving.site!=game.map.id or receiving.resource_id!=game.reserve_id:
 			if receiving:receiving.free()
@@ -1100,7 +1078,6 @@ func sync(game: Game,time: float) -> void:
 		instances.clear()
 		_session = game.get_instance_id()
 		_last_time = time
-	if grate_lights:grate_lights.visible=game.spill_ready()
 	receiving.advance(time,game.water,game.starting_water())
 	var dt := maxf(0,time-_last_time)
 	_last_time = time
@@ -1143,6 +1120,7 @@ func sync(game: Game,time: float) -> void:
 		world.add_child(lines)
 	if joining:lines.strokes.clear()
 	lines.sync(self,game,time)
+	road_kit.sync(self,game)
 	# One draw for all contact shadows. Compact away buried, airborne and
 	# retired rigs before upload, keeping the allocation between waves.
 	var batch:=contacts.multimesh

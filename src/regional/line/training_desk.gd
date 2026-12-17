@@ -4,6 +4,15 @@ extends "res://src/hud.gd"
 const Trade=preload("res://src/regional/line/trade.gd")
 const Records=preload("res://src/regional/line/book.gd")
 const Portrait=preload("res://src/regional/line/training_plate.gd")
+const SpellData=Records.SpellBook
+const SPELL_SKILLS:=[
+	["Wider pool","Longer flood"],
+	["Wider blast","Heavier blast"],
+	["Stronger frame","Longer hold"]]
+const SPELL_EFFECTS:=[
+	["Pool radius  +12%","Duration  +12%"],
+	["Blast radius  +12%","Damage  +12%"],
+	["Durability  +12%","Duration  +12%"]]
 const PRINT:=Rect2(288,152,216,192)
 const CARD:=Vector2(216,152)
 const INFO:=Color("31494a")
@@ -24,6 +33,28 @@ var photo:Portrait
 var overflow:=false
 var available:=0
 var paid:=0
+var spell_tab:=false
+var spell_slot:=0
+var title_host
+
+# Title and campaign share one verified route book. A rehearsal remains
+# a separate practice shift and never writes a roster or receipt.
+static func open_title(host):
+	var desk=load("res://src/regional/line/training_desk.gd").new()
+	desk.name="TrainingDesk"
+	desk.title_host=host
+	var data:=Records.new(not host.profile_path.is_empty())
+	data.import_profile(host.profile)
+	var mode=host.process_mode
+	host.process_mode=Node.PROCESS_MODE_DISABLED
+	host.hide()
+	host.get_parent().add_child(desk)
+	desk.closed.connect(func():
+		host.process_mode=mode
+		host.show()
+		host.overlay.queue_redraw()
+		desk.queue_free(),CONNECT_ONE_SHOT)
+	desk.open(data)
 
 func _init():
 	hide()
@@ -40,6 +71,7 @@ func _process(_dt):pass
 
 func open(data):
 	records=data
+	spell_tab=false
 	index=Records.ISSUE.keys()
 	if job not in index:job=index[0]
 	refunding=false
@@ -94,13 +126,23 @@ func _choose(key:String):
 	message=""
 	match key:
 		"back":close()
+		"practice":
+			if not title_host:return
+			close()
+			load("res://src/rehearsal.gd").new().open(title_host)
+		"crews","spells":
+			spell_tab=key=="spells"
+			_cancel()
 		"reset":
-			if records.ranks:
+			if records.ranks or records.spell_levels:
 				_cancel()
 				refunding=true
 		"factory":
-			if records.unlocked(job):focus=-1
+			if not spell_tab and records.unlocked(job):focus=-1
 		"sign":
+			if spell_tab:
+				_sign_spell()
+				return
 			if not records.unlocked(job) or _on_path(focus,_fitted()):return
 			var done:=false
 			if _owned(focus):done=records.fit(job,focus)
@@ -108,7 +150,9 @@ func _choose(key:String):
 			else:return
 			message=Trade.path_label(_fitted())+" selected." if done else "Could not save the order."
 		_:
-			if key.begins_with("crew/"):_select(key.trim_prefix("crew/"))
+			if spell_tab:
+				if key.begins_with("spell/"):spell_slot=int(key.right(1))
+			elif key.begins_with("crew/"):_select(key.trim_prefix("crew/"))
 			elif key.begins_with("node/"):focus=int(key.right(1))
 	queue_redraw()
 
@@ -118,6 +162,9 @@ func _at_point(point:Vector2)->String:
 	return ""
 
 func _cycle(step:int):
+	if spell_tab:
+		_choose("spell/"+str(posmod(spell_slot+step,9)))
+		return
 	var current:=index.find(job)
 	_select(index[posmod(current+step,index.size())])
 
@@ -134,12 +181,17 @@ func _input(event:InputEvent):
 		match event.keycode:
 			KEY_UP:_cycle(-1)
 			KEY_DOWN:_cycle(1)
+			KEY_C:_choose("crews")
+			KEY_S:_choose("spells")
+			KEY_P:_choose("practice")
 			KEY_0:_choose("factory")
 			KEY_R:_choose("reset")
 			KEY_ENTER,KEY_KP_ENTER:_choose("sign")
 			KEY_ESCAPE:close()
 			_:
-				if event.keycode>=KEY_1 and event.keycode<=KEY_6:
+				if spell_tab and event.keycode>=KEY_1 and event.keycode<=KEY_9:
+					_choose("spell/"+str(event.keycode-KEY_1))
+				elif event.keycode>=KEY_1 and event.keycode<=KEY_6:
 					_choose("node/"+str(event.keycode-KEY_1))
 	if event is InputEventMouse:
 		app.cursor=event.position
@@ -209,8 +261,10 @@ func _title_block():
 	box(0,-Frame.extra,1280,72+Frame.extra,INK)
 	box(0,70,1280,2,BRASS)
 	stationery(self,Vector2(48,36),20)
-	_line(88,48,"CREW TRAINING",32,PAPER,232)
-	_line(336,44,"REGIONAL LINE    /    UNION DISPATCH",21,ICE,320)
+	_line(88,48,"TRAINING",32,PAPER,136)
+	_button("crews",Rect2(232,16,132,40),"C    CREWS",INFO if spell_tab else GOLD,PAPER if spell_tab else INK)
+	_button("spells",Rect2(372,16,132,40),"S    SPELLS",GOLD if spell_tab else INFO,INK if spell_tab else PAPER)
+	if title_host:_button("practice",Rect2(512,16,132,40),"P    PRACTICE",INFO,PAPER)
 	box(664,16,1,40,RULE)
 	_punch(Vector2(696,36),GOLD)
 	_line(720,48,"%02d"%available,32,GOLD,72)
@@ -361,6 +415,73 @@ func _order():
 	_line(304,608,"Buy skills with stamps. During a shift, spend scrap on either refit path. Both keep your active skills.",17,SUB,884,book)
 	_button("sign",Rect2(1016,520,208,40),("ENTER    " if active else "")+state,GOLD if active else IRON,INK if active else SUB,active)
 
+func _signed_spell(slot:int)->bool:
+	var bits:int=records.spell_levels.get(SpellData.IDS[slot/3],0)
+	return bool(bits & Records.SPELL_BITS[slot%3])
+
+func _sign_spell():
+	var id:String=SpellData.IDS[spell_slot/3]
+	var buy:=not _signed_spell(spell_slot)
+	if not records.spell_available(id) or (buy and records.balance()<1):return
+	if records.train_spell(id,Records.SPELL_BITS[spell_slot%3],buy):
+		message="Active on every stop." if buy else "Returned 1 stamp to the book."
+	else:message="Could not save the order."
+	queue_redraw()
+
+func _spell_orders():
+	_line(32,110,"REGIONAL LINE    /    SPELL UPGRADES",19,ICE,456)
+	_line(488,110,"Choose any upgrade. All three work together.",18,PAPER,530,book)
+	_line(1016,110,"1–9    CHOOSE AN UPGRADE",17,BRASS,224,heavy,HORIZONTAL_ALIGNMENT_RIGHT)
+	for i in SpellData.IDS.size():
+		var y:=128+i*120
+		var unlocked:bool=records.spell_available(SpellData.IDS[i])
+		var stop:int=SpellData.STOPS[i]-1
+		var accent:=GILT if unlocked else EDGE
+		_enamel(Rect2(24,y,272,104),INK)
+		slab(Rect2(24,y,5,104),accent,1)
+		_line(48,y+27,"STOP %02d    /    %s"%[stop+1,Records.NAMES[stop].to_upper()],16,accent,232)
+		_line(48,y+60,SpellData.NAMES[i].to_upper(),27,PAPER if unlocked else SUB,228)
+		_line(48,y+86,SpellData.KEYS[i]+"    /    READY TO TRAIN" if unlocked else "LOCKED",16,ICE if unlocked else MUTE,190)
+		if not unlocked:_lock(264,y+80,MUTE)
+		for j in 3:
+			var slot:int=3*i+j
+			var id:="spell/"+str(slot)
+			var x:=312+j*320
+			var r:=Rect2(x,y,304,104)
+			controls[id]=r
+			var fitted:=_signed_spell(slot)
+			if spell_slot==slot or hover==id:slab(r.grow(3),GOLD if spell_slot==slot else ICE,5)
+			var tint:=ENAMEL if fitted else CARD_INK if unlocked else INK
+			_enamel(r,tint.darkened(.17) if id==press else tint,4)
+			var c:=ICE if fitted else GOLD if unlocked else MUTE
+			slab(Rect2(x+16,y+13,24,22),c,2)
+			_line(x+16,y+30,str(slot+1),17,INK,24,heavy,HORIZONTAL_ALIGNMENT_CENTER)
+			_line(x+52,y+30,"ACTIVE" if fitted else "1 STAMP",16,c,232,heavy,HORIZONTAL_ALIGNMENT_RIGHT)
+			var heading:String="Scrap saving" if j==0 else SPELL_SKILLS[i][j-1]
+			var effect:String="Scrap cost  −12%" if j==0 else SPELL_EFFECTS[i][j-1]
+			_line(x+16,y+61,heading.to_upper(),23,PAPER if unlocked else SUB,272)
+			_line(x+16,y+87,effect,17,ICE if unlocked else MUTE,266,book)
+	var row:=spell_slot/3
+	var col:=spell_slot%3
+	var ready:bool=records.spell_available(SpellData.IDS[row])
+	var owned:=_signed_spell(spell_slot)
+	var enabled:=ready and (owned or available>=1)
+	var action:="REFUND" if owned else "BUY & FIT"
+	var copy:="Return one stamp and remove this upgrade." if owned else "Spend one stamp to keep this upgrade."
+	if not ready:
+		action="LOCKED"
+		copy="Reach "+Records.NAMES[SpellData.STOPS[row]-1]+" to train this spell."
+	elif not enabled:
+		action="NEED A STAMP"
+		copy="Earn stamps by clearing a stop or improving a result."
+	_enamel(Rect2(24,488,1232,144),INK,6)
+	_line(48,520,SpellData.NAMES[row].to_upper(),16,BRASS,312)
+	_line(48,552,("SCRAP SAVING" if col==0 else SPELL_SKILLS[row][col-1].to_upper()),27,PAPER,312)
+	_line(368,552,message if message else copy,18,ICE,634,book)
+	box(48,576,1184,1,RULE)
+	_line(48,608,"Crews and spells share stamps. Refund any spell upgrade here for its full cost.",17,SUB,960,book)
+	_button("sign",Rect2(1024,520,208,40),("ENTER    " if enabled else "")+action,GOLD if enabled else IRON,INK if enabled else SUB,enabled)
+
 func _footer():
 	box(0,640,1280,80+Frame.extra,INK)
 	box(0,640,1280,2,BRASS)
@@ -375,7 +496,7 @@ func _confirmation():
 	_punch(Vector2(393,267),GOLD)
 	_line(426,277,"REFUND ALL TRAINING?",27,PAPER,445)
 	box(380,296,519,1,BRASS)
-	_line(380,336,"Return "+_price(paid)+" and clear all crew training.",20,PAPER,520,book)
+	_line(380,336,"Return "+_price(paid)+" and clear all crew and spell training.",20,PAPER,520,book)
 	_line(380,368,"Your route, stars and crews stay unlocked.",18,SUB,520,book)
 	_button("cancel",Rect2(376,424,232,40),"ESC     KEEP SKILLS",GOLD,INK)
 	_button("refund",Rect2(672,424,232,40),"Y     REFUND ALL",IRON,ORANGE)
@@ -393,10 +514,12 @@ func _draw():
 	# remain visible through the hinge gaps.
 	for j in 38:box(280+26*j,78,1,562,Color(ICE,.048))
 	for j in 22:box(276,84+26*j,1003,1,Color(ICE,.048))
-	_order()
-	_index()
-	_profile()
-	_branches()
+	if spell_tab:_spell_orders()
+	else:
+		_order()
+		_index()
+		_profile()
+		_branches()
 	_title_block()
 	_footer()
 	if refunding:_confirmation()

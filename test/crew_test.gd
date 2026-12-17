@@ -34,7 +34,9 @@ func _initialize():
 		check(not g.contested(w),"Threats already ahead have no claim")
 		e.type="crawler"
 		e.distance=11.
-		check(g.contested(w)!=g.map.gallery(e,w.distance),"Underground tracks cannot threaten loads above")
+		e.burrowed=true
+		check(not g.contested(w),"Underground tracks cannot threaten loads above")
+		e.burrowed=false
 		e.type="hauler"
 		check(g.contested(w),"Danger includes heavy traffic")
 		if index==1:

@@ -736,11 +736,11 @@ static func _restore_build(game: Game, data: Dictionary) -> Game:
 	if data.has("water")==data.has("fuel"):return null
 	if not _whole(data.get("wave"), 1, limit) or not _whole(data.get(game.reserve_id), 1, game.water):
 		return null
-	if not data.get("free_spill") is bool or (data.free_spill and not game.free_spill):
+	if not data.get("free_spill") is bool:
 		return null
 	if not data.get("sweep") is bool:
 		return null
-	game.free_spill = data.free_spill
+	game.free_spill = false
 	game.sweep = data.sweep
 	if game.fan.has("angle") and not data.has("fan_angle"):
 		return null
@@ -815,7 +815,7 @@ static func _restore_build(game: Game, data: Dictionary) -> Game:
 			return null
 		var point := Vector2(row.x, row.z)
 		if game.rules.snap(game.map, point) != point or not game.site_reason(point,row.type,true).is_empty():return null
-		if game.map.equipment.has("former_centres") and game.map.reason(point) in ["Soft ground sign","Blocked by machinery"]:
+		if game.map.equipment.has("former_centres") and game.map.reason(point)=="Blocked by machinery":
 			point=_survey_repair(game,point,row.type,data.towers)
 			if not point.is_finite():return null
 		if row.type not in game.tower_types() and (row.id!=1 or point!=game.map.start_site):return null

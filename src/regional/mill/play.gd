@@ -6,7 +6,7 @@ func make_game()->Game:return DistrictMap.make(difficulty)
 func entries()->Dictionary:
 	return {
 		"Drying blinds":"F opens the court or both returns. Leave 4.2 seconds before switching back.",
-		"Covered dray":"Takes 2. Open its row once, or it hides to the merge. A Spillway strips cover.",
+		"Covered dray":"Takes 2. Open its row or wash the cab to reveal it until the next blind.",
 		"Patch balloon":"Takes 2. Flies above queues. Stop its Bowser repair within 1.92 s.",
 		"Felt press":"Keep the court open or break four layers of felt with quick hits.",
 		"Shift bell":"Calls a cab for one nearby crew. Pair with a Ratchet or Long sight.",
@@ -26,13 +26,13 @@ func instructions(game:Game)->String:
 	if game.rules.press_approach:
 		return "Keep the court open until the press has passed. Closed blinds give it four fresh layers."
 	if game.rules.alarm>0.:
-		return "Patch in progress. Stop the balloon or the Bowser." if challenge else "Patch in progress. Flood the Bowser or stop the balloon."
+		return "Patch in progress. Press B and click the Bowser or stop the balloon." if game.spell_ready("spill") else "Patch in progress. Stop the balloon or the Bowser."
 	if game.rules.warning>0.:return game.rules.latest
 	if game.wave>10:return "Another shift. The court is shorter. Keep a second crew at the water gate."
 	return [
 		"Guard the water. Press F to see a covered dray. Miss its whole row and it hides to the junction.",
 		"A Patch balloon flies over the blinds. Use Cloudburst or a Ratchet to stop it.",
-		"A Patch balloon repairs one Bowser. Stop either within 1.92 s." if challenge else "During a repair, press W and click the Bowser before the 1.92 s patch finishes.",
+		"During a repair, press B and click the Bowser before the 1.92 s patch finishes." if game.spell_ready("spill") else "A Patch balloon repairs one Bowser. Stop either within 1.92 s.",
 		"Sorting traffic turns back beside the paper rolls. One post between the rows can cover both passes.",
 		"Wrecks slow the next truck. Claim their scrap before a Picker hooks one or a Bowser crushes it.",
 		"The court runs straight to the water gate. Cover its far bend with a crew outside the blinds.",

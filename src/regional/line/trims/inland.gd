@@ -26,6 +26,9 @@ static func apply(g):
 	if g.map.id=="canal":
 		for i in 10:g.waves[i].scale=LOCK[g.mode][i]
 		for n in CANAL[g.mode]:g.waves[n-1].formation=CANAL[g.mode][n]
+		# An escort following the head of the lock train brings
+		# some of the pressure forward from the final crossing.
+		if g.mode>0:g.waves[3].formation="hhoz rpt ttn"
 		g.waves[0].gap+=1.
 		g.waves[1].gap+=.6 if g.mode!=2 else 0.
 		for i in range(4,10):g.waves[i].gap+=[.65,.21,0.][g.mode]
@@ -39,7 +42,7 @@ static func apply(g):
 		if g.mode==1:
 			# One covered dray tests the blind before a full skin cart.
 			g.waves[0].scale=.57
-			g.waves[3].scale=1.04
+			g.waves[3].scale=1.13
 		if g.mode==0:
 			for i in range(5,10):
 				g.waves[i].scale=[1.04,1.23,1.61,1.69,1.88][i-5]

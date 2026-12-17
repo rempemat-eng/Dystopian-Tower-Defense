@@ -190,7 +190,7 @@ func _local_tools():
 	var coast:=_road(3)
 	coast.wave=15
 	coast.start_wave()
-	check(coast.rules.pump(coast,1) and coast.use_spill(coast.map.road[coast.map.SPILL_SITES[0]]),"Pump and Spillway independent")
+	check(coast.rules.pump(coast,1) and coast.use_spill(coast.map.road[coast.map.equipment.pockets[0].x]),"Pump and Spillway independent")
 	coast._finish_wave()
 	check(coast.wave==16 and coast.charged and coast.rules.pumped==-1 and not coast.spill,"Tide and tools reset at inspection")
 

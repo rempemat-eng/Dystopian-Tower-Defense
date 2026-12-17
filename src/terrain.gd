@@ -546,7 +546,7 @@ func _industry():
 				Asphalt.stripe(b,point+lateral*(.251*side),point+along*.222,.068,c("d6b881"))
 
 func _crossroads():
-	# Flush scale, surveyed stop bars and a keep-clear box. The south
+	# A single flush keep-clear box. The south
 	# approach and westbound return are straight through the centre.
 	b.block(UP*.032,Vector3(2.65,.057,2.65),.292,c("48403b"))
 	for axis in [Vector3.BACK,Vector3.LEFT]:
@@ -554,12 +554,6 @@ func _crossroads():
 		for lane in [-1.,1.]:
 			var start:Vector3 = UP*.066+side*lane*.96
 			b.line(start-axis*.98,start+axis*.98,.063,c("d5b266"))
-		# The north approach has a drain immediately before the box.
-		# Keep the stop line on asphalt, clear of the working rim.
-		var bar:Vector3 = UP*.068-axis*(2.72 if axis==Vector3.BACK else 2.25)
-		for i in 5:
-			var tooth:Vector3 = bar+side*(i-2)*.346
-			b.line(tooth,tooth+axis*.18,.207,c("dec697"))
 	for k in [-1.,1.]:
 		var axis := Vector3(k,0,1).normalized()
 		for i in range(-2,3):

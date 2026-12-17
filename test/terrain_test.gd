@@ -238,16 +238,5 @@ func _run():
 	_check(Ambient._drift(0,Ambient._phase(0,3.25)).x>before.x,"Wind advances in the sand layer")
 	_check(Ambient._drift(0,Ambient._phase(0,3.0))==before,"Replaying the same clock restores dust positions")
 	_check(Ambient._drift(1,Ambient._phase(1,3.0))!=before,"Drifts are staggered")
-	var wash := preload("res://src/soft_ground.gd").new()
-	root.add_child(wash)
-	var points:PackedVector3Array=wash.get_child(0).mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
-	for zone in Map.SOFT_ZONES:
-		var continuous := true
-		for i in range(zone.x,zone.y+1):
-			var mid := Vector3(Map.road[i].x,wash.KERB_TOP,Map.road[i].y)
-			var rim := wash.edge(i)
-			if not (rim.is_normalized() and points.has(mid+rim*.9) and points.has(mid-rim*.9)):
-				continuous=false
-		_check(continuous,"Wash spans both sides of the dive zone, including its endpoints")
 	print("Terrain: %d checks, %d failed"%[checks,failures])
 	quit(1 if failures else 0)

@@ -10,9 +10,9 @@ func entries()->Dictionary:
 		"Condenser":"Exposes one cab under steam. Add a Ratchet or Long sight to stop it.",
 		"Rain barrel":"Rinse and brake. Backwash spends three catches to stop one valve nearby.",
 		"Cold return":"Brake a packed queue. Drip tray pays 12 for clicking a hooked load in range.",
-		"Service van":"Takes 2 oil. Stops at the first grate for 2.2 s, then both ponds steam for 6.4 s.",
-		"Travelling boiler":"Gives Runners a fast south lane if the middle grate thaws.",
-		"At the grates":"Stop the cab during the count or use Backwash." if challenge else "Stop the cab during the count or wash the grate with W. Steam hides targets."}
+		"Service van":"Takes 2 oil. Stops by the north pond for 2.2 s, then both ponds steam for 6.4 s.",
+		"Travelling boiler":"Stops on the middle road to thaw a fast lane for Runners.",
+		"Service stops":"Stop the cab during the count or use Backwash." if challenge else "Stop the cab during the count or wash the cab with B. Steam hides targets."}
 
 func action(game:Game)->void:
 	if game.rules.divert(game):sound("pump")
@@ -37,13 +37,13 @@ func instructions(game:Game)->String:
 		return "North clear. A second crew at the west bend can catch stragglers."
 	return [
 		"Keep oil in the east tanks. F clears the north bend for the Ratchet.",
-		"Stop the van at the first grate or both ponds steam. Use W to wash it." if r.spill_ready(game) else "Stop the van at the first grate or both ponds steam. Keep the north bank clear.",
+		"Stop the van by the north pond or both ponds steam. Use B to wash it." if r.spill_ready(game) else "Stop the van by the north pond or both ponds steam. Keep the north bank clear.",
 		"Pickers tow wrecks. Click a hooked tank before it leaves. Drip tray pays extra on a rescue.",
 		"Try a Condenser on the north bend. Let it collect steam for Backwash.",
 		"Stovepipe can work through steam. Aim for the jam behind a van.",
 		"Switch steam north when the haulers reach the lower pond. Guard the last bend.",
-		"Buy one charge with J if the reserve is low. A second delivery costs more.",
+		"Press J to buy 1 oil if the tanks run low. A second delivery costs more.",
 		"Pair Cold return with a hold on the bend. Its rinse slows the cabs behind a jam.",
 		"Watch for Runners passing the queue. Cover the approach to the tanks.",
-		"Stop the boiler at the middle grate. Give it 3.2 seconds and the south lane thaws."
+		"Stop the boiler on the middle road. Give it 3.2 seconds and the south lane thaws."
 	][game.wave-1]

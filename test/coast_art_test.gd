@@ -3,7 +3,6 @@ extends SceneTree
 ## of every Tender lane, all pump states, and deterministic squalls.
 const Coast:=preload("res://src/coast.gd")
 const MapDef:=preload("res://src/map.gd")
-const Signs:=preload("res://src/soft_ground.gd")
 var checks:=0
 var failed:=0
 
@@ -77,30 +76,7 @@ func _geometry(coast:Coast):
 					var local:Vector2=(point-entry[1]).rotated(entry[3])
 					margin=minf(margin,(local.abs()-entry[2]).max(Vector2.ZERO).length())
 			_check(margin>=.93,"Low wing clears the vehicle lanes and storage cradles")
-	var signs:Signs
-	for child in coast.get_children():
-		if child is Signs: signs=child
-	var guides:=(signs.get_child(0) as MeshInstance3D).mesh.surface_get_arrays(0)
-	for i in map.SPILL_SITES:
-		var anchor:=Signs.spill_anchor(i,map)
-		var found:=false
-		var clickable:=true
-		for p in guides[Mesh.ARRAY_VERTEX]:
-			if p.distance_squared_to(anchor)>.95*.95:continue
-			found=true
-			var projected:=MapDef.projected_foot(p)
-			if map.valve(projected)!=i: clickable=false
-		_check(found and clickable,"Valve projects to the same spill site")
-	for zone in map.SOFT_ZONES:
-		var anchor:=Signs.warning_anchor(zone,map.road,map)
-		var found:=false
-		for p in guides[Mesh.ARRAY_VERTEX]:
-			if p.distance_to(anchor+Vector3.UP*.67)<.51:
-				found=true
-				break
-		_check(found,"Signed stretch begins with a warning marker")
 
-# Verify the built surface rather than comparing tint or spacing constants.
 func _visibility(coast:Coast):
 	var data:=coast.fixed_surface.mesh.surface_get_arrays(0)
 	var vertices:PackedVector3Array=data[Mesh.ARRAY_VERTEX]
@@ -159,7 +135,7 @@ func _channels(coast:Coast):
 			var far:=n.dot(Vector2(z.x,z.z)-p)
 			if near<.91 or near>1.36 or far<1.9: covers=false
 		_check(covers,"Flood lies on the Tender side, clear of the running lane")
-		var site:int=map.SPILL_SITES[k]
+		var site:int=map.equipment.bank_stations[k]
 		var rotor:=coast.pumps[k].position
 		var offset:=Vector2(rotor.x,rotor.z)-map.road[site]
 		_check(offset.length()>2.5 and offset.length()<3.1,"Pump clears the Tender while staying on the reserved bank")

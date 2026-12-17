@@ -29,7 +29,7 @@ func check_ram(mode:int)->int:
 	var hud:=preload("res://src/hud.gd").new()
 	hud.game=g
 	g.wave=8
-	check("press B" in hud.lesson_tip(),tag+" same counter lesson")
+	check("Guard the last bend" in hud.lesson_tip() and "press B" not in hud.lesson_tip(),tag+" teach a defence without spells")
 	g.wave=9
 	check(("%d water"%cap) in hud.lesson_tip(),tag+" advance warning")
 	g.wave=10
@@ -46,8 +46,10 @@ func check_ram(mode:int)->int:
 		check(g.charging_ram()==cab and hud.spill_status()=="STOP RAM",tag+" prompt through final tick")
 		var expected:=cap
 		if interrupt:
-			expected-=g.spill_cost()
+			var held:=g.water
+			var funds:=g.scrap
 			check(g.use_spill(Vector2(cab.x,cab.z)) and not g.charging_ram() and not cab.rush,tag+" last tick interrupt")
+			check(g.water==held and g.scrap==funds-g.spill_cost(),tag+" pay for interrupt in scrap")
 		else:
 			g._boss(cab)
 			check(not g.charging_ram() and cab.rush>0.,tag+" release closes B window")
@@ -68,7 +70,7 @@ func check_ram(mode:int)->int:
 
 # Inspect the text actually drawn. A previous check of lesson_tip() alone
 # missed an early return that suppressed the tip after dispatch.
-func check_grate(app):
+func check_spill(app):
 	var g:Matrix.Game=app.game
 	var hud=app.overlay
 	var captions:=[]
@@ -78,7 +80,7 @@ func check_grate(app):
 	checkpoint.take(g,0.)
 	check(g.start_wave(),"Spillway teaching wave")
 	var advice:String=hud.lesson_tip()
-	check("Blue grates" in advice and "double" in advice,"Wave four explains the grate")
+	check("Click the road" in advice and "scrap" in advice and "B" in advice,"Wave four teaches the Spillway on ordinary road")
 	hud.queue_redraw()
 	for frame in 2:await process_frame
 	check(advice in captions,"The live tip reaches the dispatch strip")
@@ -87,13 +89,18 @@ func check_grate(app):
 	key.keycode=KEY_B
 	key.pressed=true
 	app._input(key)
-	app.cursor=Matrix.Game.Map.screen(g.map.road[g.map.SPILL_SITES[1]])
+	var at:Vector2=g.map.road[g.map.road.size()/2]
+	app.cursor=Matrix.Game.Map.screen(at)+app.layer.position
 	hud.queue_redraw()
 	for frame in 2:await process_frame
-	check(app.spilling and captions.any(func(text):return "Blue grate" in text and "twice" in text),"Aim confirms the bonus on the grate")
+	check(app.spilling and captions.any(func(text):return "Click the road" in text and "scrap" in text and "cancel" in text),"Aim uses the road and names the cancel key")
+	var held:=g.water
+	var funds:=g.scrap
 	app.click(app.cursor)
-	check(not hud.can_spill() and hud.lesson_tip()=="" and "recharges" in hud.spill_hint("B"),"Spent spills hide the active tip")
-	check(g.spill.radius>g.spill_radius(false) and g.spill.duration==2.*g.spill_seconds(false),"The pool covers more road for twice as long")
+	check(g.water==held and g.scrap==funds-g.spill_cost(),"Teaching the Spillway spends scrap only")
+	check(not hud.can_spill() and hud.lesson_tip()=="" and "Ready in" in hud.spell_hint("spill"),"Spent spills hide the active tip")
+	check(g.spill.radius==g.spill_radius() and g.spill.duration==g.spill_seconds(),"Spills always use the issue fittings")
+	check(Vector2(g.spill.x,g.spill.z).is_equal_approx(at),"Spill centred on the road click")
 	hud.text_probe=Callable()
 	check(checkpoint.restore(g),"Restore the test watch")
 
@@ -141,7 +148,7 @@ func exercise():
 	var g:=app.game
 	var hud:=app.overlay
 	hud.game=g
-	await check_grate(app)
+	await check_spill(app)
 	g._place(g.map.start_site,"repeater")
 	var post:Dictionary=g.towers.back()
 	check("7 to 14" in hud.refit_benefit(post,0) and "3× faster" in hud.refit_benefit(post,1),"Different Ratchet refits")
@@ -189,7 +196,7 @@ func exercise():
 		post.z=cab.z
 		check(g._target(post)==cab,"Smart direct fire can engage a halted cab")
 		app.action("spill")
-		check(not g.charging_ram() and not g.charged and g.water==stock-1 and not app.spilling,"Spill key directly arrests the charge")
+		check(not g.charging_ram() and not g.spell_ready("spill") and g.water==stock and g.scrap==purse-g.spill_cost() and not app.spilling,"Spill key directly arrests the charge")
 		if lost:
 			g.phase="lost"
 			g.water=0

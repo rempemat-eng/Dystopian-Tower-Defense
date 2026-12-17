@@ -79,7 +79,7 @@ func _crane():
 	check(g.contested(w),"Crew sees flatbed on approach")
 	g.step(G.TICK)
 	check(worker.working and not g.rules.bank(g,w.id) and not g.collect(w.id),"No pickup from a welding rig")
-	check(g.use_spill(Vector2(worker.x,worker.z)),"Can spend water to release the load")
+	check(g.use_spill(Vector2(worker.x,worker.z)),"Can spend scrap to release the load")
 	g.step(G.TICK)
 	check(g.rules.bank(g,w.id) and g.ledger.salvage==42 and g.pickups.saved==1,"A released load banks at full price exactly once")
 	g._kill(_unit(g,"h",28.))

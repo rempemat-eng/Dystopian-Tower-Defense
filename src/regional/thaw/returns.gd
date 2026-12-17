@@ -94,7 +94,7 @@ func _stop(e:Dictionary):
 	if e.type=="flush":stopped+=1
 
 func spill_ready(g)->bool:
-	return g.charged and g.water>g.spill_cost() and g.exposure()>=g.spill_cost() and not g.challenge
+	return not g.challenge and g.spell_ready("spill")
 
 func warning_text(g)->String:
 	var lead:={}
@@ -110,14 +110,16 @@ func warning_text(g)->String:
 	var job:="Boiler opening the fast lane" if lead.type=="boiler" else "Van opening the return"
 	var call:="Stop the cab"
 	if g.phase=="wave" and spill_ready(g) and g.map.spill_site(g._point(lead)):
-		call="Stop it or wash the grate with W"
+		call="Stop it or wash the cab with B"
 	return "%s   /   %.1f s   /   %s"%[job,lead.valve,call]
 
 func worker(g,e:Dictionary):
 	if e.get("used",false):return
 	var van:bool=e.type=="flush"
-	var grate:int=g.map.SPILL_SITES[0 if van else 1]
-	if e.distance<g.map.distances[grate]:return
+	# Crews stop beside the north pond and on the return straight.
+	# Only water reaching the cab interrupts the job.
+	var stop:int=g.map.equipment.service_stops[0 if van else 1]
+	if e.distance<g.map.distances[stop]:return
 	if not e.get("working",false):
 		e.working=true
 		e.valve=PURGE if van else WARM

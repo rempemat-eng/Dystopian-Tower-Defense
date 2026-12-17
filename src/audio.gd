@@ -36,6 +36,7 @@ const COMBAT := ["blade","nest","gang","scale","bell","condenser","block","sorte
 const ROAD := ["jam", "shunt", "plate", "crush", "strip", "tow", "drop", "rush", "scour", "returned"]
 const DISPATCH := ["start", "clear", "won", "lost", "menu"]
 const CUE_TRIM_DB := {
+	"charge": 4., "detonate": 9.8, "blockade": 5.4, "breach": 5.8,
 	"repeater": 3.5, "sight": 4., "nest": 3.5, "flak": 3., "rack": 3.,
 	"mortar": 4.8, "impact": 10.1, "kill": 1.5, "wreck": 8.5, "plate": 3.
 }
@@ -150,6 +151,7 @@ func _ready() -> void:
 	_coast_cues()
 	_crew_cues()
 	_yard_cues()
+	_road_kit()
 	_rng.state = pitch_state
 	for cue in CUE_TRIM_DB:
 		_trim[_clips[cue]] = CUE_TRIM_DB[cue]
@@ -437,7 +439,7 @@ func play(cue: String, branch := -1) -> void:
 				_horn_wait = _clips[cue].get_length() + ALERT_GAP
 			player.bus = BED if cue in ROAD and cue not in HORNS and cue != "plate" else OUTPUT
 			player.stream = _rotary if cue == "repeater" and branch == 0 else _clips[cue]
-			if cue in ["impact","wreck"]:
+			if cue in ["impact","wreck","detonate"]:
 				_duck=RELEASE
 				_balance()
 				if _music.playing:_music.volume_db=_music_db()
@@ -445,6 +447,51 @@ func play(cue: String, branch := -1) -> void:
 			player.pitch_scale = _rng.randf_range(0.92, 1.07) if battle else 1.0
 			player.play()
 			return
+
+
+# Separate the mechanically driven starts from their outcomes. The
+# report and the break-up only sound on the corresponding simulation tick.
+func _road_kit():
+	_air(0.,1328.,.195,.32)
+	_air(.031,4091.,.136,.19)
+	for i in 13:
+		var at:=.081+.041*i+_rng.randf_range(-.009,.009)
+		_air(at,5700.,.061,.19)
+		_tick(at,2881.+i*61.,.049)
+	_knock(.24,143.,.122,.33)
+	_plate(.26,637.,.074,.161)
+	_finish("charge")
+
+	# Close crack through grit followed by a slap off the quarry face.
+	_air(.0,5300.,.084,.44)
+	_tone(.008,146.,54.,.216,.261)
+	_knock(.009,100.,.286,.24)
+	_plate(.062,368.,.207,.14)
+	_air(.137,1266.,.437,.24)
+	_knock(.175,332.,.23,.183)
+	_fragments(.209,.151)
+	_finish("detonate")
+
+	# Ratchet teeth, a chain dragged across the paving and the pawl
+	# locking against the salvage chassis.
+	_knock(0.,219.,.166,.221)
+	_air(.011,964.,.323,.31)
+	for i in 7:
+		var at:=.022+.017*i+.0041*i*i
+		_plate(at,681.-32.*i,.095,.109)
+		_tick(at,1694.-57.*i,.107)
+		_air(at,2474.,.089,.156)
+	_plate(.326,286.,.174,.223)
+	_knock(.354,126.,.228,.226)
+	_finish("blockade")
+
+	_tone(.0,1215.,718.,.124,.137)
+	_air(.004,4630.,.058,.29)
+	_plate(.016,237.,.212,.206)
+	_knock(.034,154.,.179,.233)
+	_plate(.099,357.,.182,.13)
+	_fragments(.127,.096)
+	_finish("breach")
 
 
 func _controls() -> void:
@@ -1020,7 +1067,7 @@ func _horn(at: float, hz: float, end: float, length: float, gain: float) -> void
 # Three layers printed once into the mono cues. The upper partial of
 # the punch stays audible on small speakers. Two returns decay into air.
 func _report(cue:String):
-	var blast:=cue in ["impact","wreck"]
+	var blast:=cue in ["impact","wreck","detonate"]
 	var heavy:=blast or cue in ["mortar","kill"]
 	var time:=.49 if blast else (.32 if heavy else .178)
 	var low:=51. if blast else (67. if heavy else 93.)
@@ -1051,7 +1098,7 @@ func _report(cue:String):
 	for i in _mix.size():_mix[i]=.94*tanh(_mix[i]*1.66)
 
 func _finish(cue: String) -> void:
-	if cue in ["repeater","nest","sight","flak","mortar","impact","kill","wreck"]:_report(cue)
+	if cue in ["repeater","nest","sight","flak","mortar","impact","kill","wreck","detonate"]:_report(cue)
 	_clips[cue] = _record()
 
 

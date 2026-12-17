@@ -2,7 +2,7 @@ extends Node3D
 ## The intake, louvred motor hall, sluice and harbour light are separate
 ## silhouettes. Steelwork and spill light are baked into the deck batches.
 const Batch:=preload("res://src/fieldworks.gd")
-const Signs:=preload("res://src/soft_ground.gd")
+const Survey:=preload("res://src/road_survey.gd")
 const Yard:=preload("res://src/yard_steel.gd")
 const X:=Vector3.RIGHT
 const Y:=Vector3.UP
@@ -208,8 +208,8 @@ static func _blade(fly:Batch,angle:float,coat:Color):
 				fly.triangle(start+scuff,start.lerp(heel,.285)+scuff,end+scuff,HARD)
 
 func _impeller(p:Vector3,r:float):
-	var axis:=Signs.FACE
-	var up:=Signs.RISE
+	var axis:=Survey.FACE
+	var up:=Survey.RISE
 	# Recessed iron bell, gasket, face flange and intake throat.
 	Yard._turn(b,p,axis,[[-.439,r*.938],[-.077,r*1.024],[.047,r*1.02],[.084,r*.984],
 		[.084,r*.96],[.108,r*.957],[.108,r*.874],[.137,r*.868],[.185,r*.842],
@@ -581,7 +581,7 @@ func advance(time:float):
 	# impeller draws. Never jump the shaft angle on a tide change.
 	for i in impellers.size():
 		var angle:=time*(1.672+.037*i)+.067*sin(time*1.39+.73*i)
-		impellers[i].basis=Basis(X,Signs.RISE,Signs.FACE)*Basis(Z,-angle)
+		impellers[i].basis=Basis(X,Survey.RISE,Survey.FACE)*Basis(Z,-angle)
 	for i in lamps.size():
 		lamps[i].rotation.y=-(.732+i*1.25+time*(.578+.144*i))
 	sluice.position.y=1.055+.421*aperture+.014*sin(time*.382)

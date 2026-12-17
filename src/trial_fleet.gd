@@ -438,7 +438,7 @@ class Drive extends Node3D:
 		origin.y=bed.limits.position.y
 		var scale_basis:=FACE.scaled(Vector3.ONE*unit)
 		bed.transform=Transform3D(scale_basis,-(scale_basis*origin))
-		var buried:bool=e.get("gallery",e.get("burrowed",false))
+		var buried:bool=e.get("burrowed",false)
 		if job=="auger":
 			# A restored gallery can already be occupied on a paused frame.
 			submerged=float(buried) if joining else move_toward(submerged,float(buried),dt*5.)

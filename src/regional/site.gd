@@ -11,8 +11,6 @@ func _init(map):
 		var end:int=map.lower_distances.bsearch(map.merge)
 		_fd_pave(batch,map.lower.slice(0,end+1),.002)
 	_fd_pave(batch,map.road,0.)
-	for index in map.SPILL_SITES:
-		preload("res://src/soft_ground.gd").grate(batch,map,index)
 	fixed_surface=batch.finish("HaulRoad")
 	add_child(fixed_surface)
 	build_site(map)
@@ -67,12 +65,8 @@ func post_yaw(_map,_foot:Vector2)->float:return 0.
 
 func marked_foot(point:Vector2)->Vector2:return point
 
-# A Spillway draw shifts the gauge, but is no cause for a raid alarm.
-# A leak on the same tick must still trip the lamp.
+# A skill payment is scrap. It must never mask a raid on the same tick.
 func raided(g,previous_stock:int)->bool:
-	if previous_stock<=g.water:return false
-	for ev in g.events:
-		if ev.kind=="spill":previous_stock-=ev.value
 	return previous_stock>g.water
 
 func wreck_view(w:Dictionary)->Dictionary:return w

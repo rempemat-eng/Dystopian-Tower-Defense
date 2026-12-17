@@ -18,12 +18,17 @@ const PAPER=HUD.PAPER
 const PIPE=HUD.AQUA
 @onready var app=get_parent()
 var step:=""
+var spill_intro:=false
 var live:Game
 var driver:Dictionary
 var age:=0.
 var _aim_ground:Vector2
 var aim:Vector2:
-	get:return _project(_aim_ground)
+	get:
+		# Follow the moving driver while aiming the lesson's spill. Once
+		# freed the next lesson cue can point to the wreck itself again.
+		if step in ["release","rescue"]:return _project(Vector2(driver.x,driver.z))
+		return _project(_aim_ground)
 var _focus_area:=Rect2()
 var warn:=0.
 var ticks:=0
@@ -92,8 +97,9 @@ func placed():
 # brought a crew that is absent from the original four-stop roster.
 func _issued_copy()->Game:
 	var copy:=Game.new(live.stop,live.mode,live.fitting)
-	if live.map.SOFT_ZONES.is_empty():copy.map.omit_galleries()
 	copy.loadout=live.loadout.duplicate()
+	copy.spell_count=1
+	copy.spell_levels=live.spell_levels.duplicate()
 	copy.postings=live.postings
 	if live._practices:copy.train_crews(live._practices)
 	copy.waves=live.waves.duplicate(true)
@@ -113,23 +119,24 @@ func launched():
 	if app.game.challenge or app.game.overtime or app.game.map.id!="deadwater" or app.profile.lesson_complete(app.game.stop) or app.game.wave!=2:return
 	live=app.game
 	var g:=_issued_copy()
-	g.water=maxi(1+g.spill_cost(),live.water)
-	g.scrap=live.scrap
+	g.water=live.water
+	g.scrap=live.scrap+g.spill_cost()
 	g.ledger=live.ledger.duplicate()
 	g.start_wave()
 	g._spawn_in=300
 	for tower in g.towers: tower.cooldown=300.
 	app.game=g
-	# Place the practice load on the same center valve used in battle.
+	# The return leg runs through the centre of the crossing. Put the
+	# load a little upstream to keep the Picker on the first approach.
 	var bowser:=g._make_enemy(g.convoy.h,1)
-	bowser.distance=g._distances[app.game.map.SPILL_SITES[1]]
+	bowser.distance=g._distances[Map.Pass.CROSSING.x-8]
 	g._position(bowser)
 	g._kill(bowser)
 	g.events.clear()
 	driver=g._make_enemy(g.convoy.s,g.convoy.s.hp)
 	driver.distance=bowser.distance-1.5
 	g._position(driver)
-	_aim_ground=app.game.map.road[app.game.map.SPILL_SITES[1]]
+	_aim_ground=Vector2(bowser.x,bowser.z)
 	app.effects.clear()
 	step="hook"
 	age=0.
@@ -143,7 +150,6 @@ func _practice_board() -> Game:
 	live=app.game
 	var g:=_issued_copy()
 	g.water=live.water
-	g.free_spill=live.free_spill
 	app.effects.clear()
 	app.cancel()
 	app.dragging=false
@@ -165,15 +171,14 @@ func _quarry():
 
 func _exchange():
 	var g:=_practice_board()
-	# Even a run on its last water can try the spill.
-	g.water=maxi(1+g.spill_cost(),g.water)
 	g.start_wave()
 	var load:=g._make_enemy(g.convoy.h,1)
-	load.distance=g.map.distances[g.map.SPILL_SITES[1]]
+	load.distance=g.map.distances[g.map.equipment.crossings[1]]-8.
 	g._position(load)
 	g._kill(load)
 	g.events.clear()
-	g.scrap=live.scrap
+	# The exercise funds its own cast, even when the player has no scrap.
+	g.scrap=live.scrap+g.spill_cost()
 	g.ledger=live.ledger.duplicate()
 	driver=g._make_enemy(g.convoy.d,g.convoy.d.hp)
 	driver.distance=load.distance-4.2
@@ -201,7 +206,7 @@ func _coast():
 		g._position(rear)
 		lead=rear
 	driver=lead
-	# Point to unobstructed water. The grate is under the front truck.
+	# Keep the pump cue in open water, clear of the first truck.
 	var bank:int=g.map.equipment.pockets[0].x+8
 	var outward:=g.map.road[bank].direction_to(g.map.road[bank+1]).orthogonal()
 	_aim_ground=g.map.road[bank]+outward*1.72*g.map.equipment.sides[0]
@@ -221,14 +226,14 @@ func _pump(point:Vector2):
 	ticks=0
 	warn=0.
 
+func _covers_driver(g:Game,p:Vector2)->bool:
+	return Game._in_range(driver,{"x":p.x,"z":p.y},g.spill_radius())
+
 func _release(point:Vector2):
 	var g:Game=app.game
 	var p:=Map.ground(point-app.layer.position)
-	# A miss is retryable. Accept any real spill covering the crew,
-	# including one snapped to the grate under the wreck.
-	var site:=g.map.valve(p)
-	var center:Vector2=g.map.road[site] if site>=0 else p
-	if not Game._in_range(driver,{"x":center.x,"z":center.y},g.spill_radius(site>=0)) or not g.use_spill(p):
+	# Check coverage before spending the practice release.
+	if not _covers_driver(g,p) or not g.use_spill(p):
 		warn=1.
 		app.sound.play("error")
 		return
@@ -301,7 +306,6 @@ func advance(dt:float):
 var refund:=0
 func _refit():
 	var copy:=Game.new(0,live.mode)
-	if live.map.SOFT_ZONES.is_empty():copy.map.omit_galleries()
 	copy.wave=2
 	copy.loadout=["repeater","comb","mortar","winch"]
 	app.game=copy
@@ -375,7 +379,7 @@ func click(point:Vector2):
 		age=0.
 	elif step=="rescue" and app.spilling:
 		var hit:=Map.ground(point-app.layer.position)
-		if app.game.map.valve(hit)==app.game.map.SPILL_SITES[1] and g.use_spill(hit):
+		if _covers_driver(g,hit) and g.use_spill(hit):
 			app.cancel()
 			step="take"
 			age=0.
@@ -399,6 +403,7 @@ func close():
 		app.overlay.snap_counters()
 	driver={}
 	step=""
+	spill_intro=false
 
 func finish():
 	if not step:return
@@ -566,9 +571,9 @@ func _draw():
 			header="02   /   STOP THE REPAIR"
 			cue=PIPE
 			if app.spilling:
-				task="Click the blue grate to soak the flatbed." if not warn else "Aim inside the blue ring to reach the flatbed."
+				task="Click the road under the flatbed to stop the repair." if not warn else "Aim inside the blue ring to reach the flatbed."
 			else:
-				task="Press B or select Spillway to free the wreck."
+				task="Try B to free the wreck with practice scrap."
 				_card("spill")
 			_focus(aim-Vector2(10,8),85,PIPE)
 		"lift":
@@ -606,10 +611,10 @@ func _draw():
 		"rescue":
 			header="02   /   CUT THE LINE"
 			if app.spilling:
-				task="Click the blue grate for a wider, longer spill." if not warn else "Aim for the blue grate inside the ring."
+				task="Click the road under the Picker to cut its tow." if not warn else "Aim inside the ring to reach the Picker."
 				cue=PIPE
 			else:
-				task="Press B or select Spillway to free the wreck."
+				task="Try B to free the wreck with practice scrap."
 				_card("spill")
 			_focus(aim,48,PIPE)
 		"take":
@@ -650,6 +655,9 @@ func _draw():
 		elif step=="launch":
 			header="SPACE   /   START WAVE"
 			task="Raiders at the depot take the water shown above."
+			if spill_intro:
+				brief=false
+				note="Optional   /   B   Spillway slows a queue for %d scrap."%app.game.spill_cost()
 		elif step=="forecast":
 			header="WAVE 2   /   WATER TANKERS"
 			task="Click a wreck for scrap before a truck crushes it."
@@ -664,7 +672,7 @@ func _draw():
 	draw_string(HEAD,anchor+Vector2(19,25),header,HORIZONTAL_ALIGNMENT_LEFT,-1,HUD.fit_size(header,HEAD,22,389),INK)
 	draw_string(BODY,anchor+Vector2(19,62),task,HORIZONTAL_ALIGNMENT_LEFT,-1,HUD.fit_size(task,BODY,19,389),PAPER)
 	if brief:return
-	var foot:String="Practice only    /    No water spent" if live else HUD.entry_goal(app.game)
+	var foot:String="Practice only    /    Your scrap is safe." if live else HUD.entry_goal(app.game)
 	if step=="hook":foot="Practice    /    A wreck in the crossing slows both passes."
 	if live and app.game.fan:foot="Practice    /    Keep this aim or adjust before wave 2"
 	if coast and live:
@@ -672,7 +680,7 @@ func _draw():
 		elif step=="pump":foot="Practice paused    /    Dry one bank for 16 s."
 		else:foot="Stranded Tenders rejoin the road at the first gap."
 	if salt:
-		if step=="release":foot="Practice paused    /    The flatbed has locked this wreck."
+		if step=="release":foot="Practice only    /    The Union covers the Spillway cost."
 		elif live:foot="Practice    /    Water, scrap and crane charges reset."
 	if note:foot=note
 	draw_string(BODY,anchor+Vector2(19,87),foot,HORIZONTAL_ALIGNMENT_LEFT,-1,HUD.fit_size(foot,BODY,16,389),HUD.SUB)

@@ -6,7 +6,7 @@ const Wear := preload("res://src/asphalt.gd")
 const Scale := preload("res://src/grade_traffic.gd")
 const MapDef := preload("res://src/map.gd")
 const Batch := preload("res://src/fieldworks.gd")
-const Signs := preload("res://src/soft_ground.gd")
+const Survey := preload("res://src/road_survey.gd")
 const X := Vector3.RIGHT
 const UP := Vector3.UP
 const Z := Vector3.BACK
@@ -82,7 +82,7 @@ func _ready():
 	fixed_surface=b.finish("ChalkAndSteel")
 	add_child(fixed_surface)
 	add_child(glow.finish("FurnaceLight",true))
-	add_child(Signs.new(map))
+	add_child(Survey.new(map))
 	_ash()
 	_weather()
 	b = null
@@ -413,67 +413,48 @@ func _lamp(p:Vector3,height:float):
 # load cells work under the axles. Both ends of a long body can project
 # beyond them without hanging over a gap or hiding the support apron.
 const TAPER:=.46
+const LIP:=Color("403f40")
+const PLATEN:=Color("373839")
 func _apron(at:Vector3,outward:Vector3,approach:bool):
 	var across:=outward.cross(UP)
 	var toe:=at+outward*TAPER-UP*(.004 if approach else .016)
-	b.quad(at-across*1.02,toe-across*1.105,toe+across*1.105,at+across*1.02,PLATE)
+	b.quad(at-across*1.02,toe-across*1.105,toe+across*1.105,at+across*1.02,LIP)
 	# Rolled wheel paths terminate at the dark joint. Recess the two
 	# fasteners into the lip rather than planting another raised bollard.
 	for side:float in [-1.,1.]:
 		var edge:=across*side
 		var a:=at+edge*.39+UP*.001
 		var z:=toe+edge*.40+UP*.001
-		b.line(a,z,.17,TIN)
+		b.line(a,z,.17,IRON)
 		var tie:=at.lerp(toe,.48)+edge*.82+UP*.002
 		b.line(tie-outward*.063,tie+outward*.063,.137,IRON)
-		b.line(tie+UP*.001-outward*.026,tie+UP*.001+outward*.026,.053,DUST)
+		b.line(tie+UP*.001-outward*.026,tie+UP*.001+outward*.026,.053,LIP)
 	var lip:=at+UP*.003
 	b.line(lip-across*.972,lip+across*.972,.052,INK)
 
 func _bridge(i:int):
-	# Paint only the stop lines here. The real Spillway grates sit on the
-	# carriageway at the valve stations and are drawn by soft_ground.gd.
+	# The grades share a flush scale after the merge, at the same value
+	# as the asphalt. No stop instruction or warning bars on either grade.
 	var seam:=_at(map.road[i],.045)
-	for grade in 2:
-		var path:=map.route(grade)
-		var station:=map.lengths(grade).bsearch(map.merge-Scale.THROAT)
-		var t:=_at(path[station-1]).direction_to(_at(path[station+1]))
-		var edge:=t.cross(UP)
-		var bar:=_at(path[station],.052)
-		b.line(bar-edge*.89,bar+edge*.89,.12,IVORY)
-		for s:float in [-1.,1.]:
-			b.line(bar+edge*.18*s-t*.117,bar+edge*.82*s-t*.117,.06,amber)
 	var d:=_at(map.road[i+26]-map.road[i]).normalized()
 	var n:=d.cross(UP)
 	var p:=seam+d*Scale.SCALE_ENTRY
 	# One dry, unmarked, level island covers the two overlapping road ends.
 	b.line(seam-d*1.71,p-d*TAPER,2.05,Color("353637"))
-	for s:float in [-1.,1.]:
-		var tip:=seam+d*.98+UP*.002
-		b.line(tip,tip-d*.51+n*.38*s,.072,IVORY)
 	p+=UP*.004
-	b.line(p,p+d*Scale.SCALE_LENGTH,2.04,IRON)
+	b.line(p,p+d*Scale.SCALE_LENGTH,2.04,PLATEN)
 	_apron(p,-d,true)
 	_apron(p+d*Scale.SCALE_LENGTH,d,false)
 	var cell:=Scale.SCALE_LENGTH/10.
-	for k in 10:
-		var q:=p+d*((k+.5)*cell)+UP*.004
-		b.line(q-n*.87,q+n*.87,.142,Color("635e54"))
-		# Polished by the same wheel paths, oily where engines idle.
-		for off in [-.39,.39]:
-			var stripe:Vector3 = q+n*off+UP*.002
-			b.line(stripe-d*.067,stripe+d*.067,.155,TIN if k%3 else IRON)
-		var drip := q+UP*.003+n*.071*sin(k*1.92)
-		b.triangle(drip-n*.09,drip+n*.135,drip+d*.059,INK)
-		for side in [-1,1]:
-			var tip:Vector3=q+n*.63*side+UP*.005
-			b.line(tip-n*.094,tip+n*.094,.061,INK)
-	for side in [-1,1]:
-		var beam:Vector3=p+n*1.25*side
-		b.beam(beam,beam+d*Scale.SCALE_LENGTH,.17,.16,INK)
-		for k in 10:
-			var u:=beam+d*cell*k+UP*.084
-			b.line(u-n*.081,u+n*.081+d*.096,.112,amber)
+	var end:=p+d*Scale.SCALE_LENGTH
+	for side:float in [-1.,1.]:
+		var path:=n*.39*side+UP*.003
+		b.line(p+path,end+path,.161,Color("303133"))
+		var rail:=n*.979*side+UP*.005
+		b.line(p+rail,end+rail,.048,LIP)
+		for k:int in [1,4,7,9]:
+			var stud:=p+rail+d*(cell*k)+UP*.002
+			b.line(stud-d*.023,stud+d*.023,.037,IRON)
 		var lamp:Vector3=p+n*map.rules.LAMP_OUTSET*side-UP*.004
 		_lamp(lamp,.46)
 		_lamp(lamp+d*map.rules.lamp_run(side),.46)
@@ -1314,7 +1295,7 @@ func _weather():
 	sheet.free()
 
 func _cloud(i:int,p:Vector3,w:float,h:float,color:Color):
-	var billboard:=Basis(X*w,Signs.RISE*h,Signs.FACE)
+	var billboard:=Basis(X*w,Survey.RISE*h,Survey.FACE)
 	haze.multimesh.set_instance_transform(i,Transform3D(billboard,p))
 	haze.multimesh.set_instance_color(i,color)
 

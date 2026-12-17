@@ -232,7 +232,7 @@ func _van(at:Vector3):
 const BED:=3.03
 const TRACK:=1.784
 const WEIGHBRIDGE:=Rect2(-25.995,-3.03,BED+.72,TRACK)
-const CONCRETE:=Color("918570")
+const CONCRETE:=Color("524d46")
 const Shop=preload("res://src/yard_steel.gd")
 
 func _scale():
@@ -243,13 +243,11 @@ func _scale():
 	var length:=X*BED*.5
 	var width:=Z*(TRACK*.5-.11)
 	line(deck-length+Y*.001,deck+length+Y*.001,TRACK-.15,TAR)
-	line(deck-length+X*.038+Y*.002,deck+length-X*.038+Y*.002,TRACK-.22,Color("706e64"))
+	line(deck-length+X*.038+Y*.002,deck+length-X*.038+Y*.002,TRACK-.22,Color("45423f"))
 	for s:float in [-1.,1.]:
 		var margin:=deck+width*s+Y*.003
-		line(margin-length+X*.038,margin+length-X*.038,.036,ZINC)
+		line(margin-length+X*.038,margin+length-X*.038,.028,Color("595550"))
 		var end:=deck+length*s+Y*.003
-		var edge:=end+X*.256*s
-		line(edge-width,edge+width,.065,LINEN)
 		for side:float in [-1.,1.]:
 			var cell:=end-X*.14*s+Z*.632*side
 			line(cell-X*.085,cell+X*.085,.118,CAST)
@@ -260,7 +258,7 @@ func _scale():
 		var wheel:=deck+Z*.386*s+Y*.003
 		for i in 9:
 			var at:=wheel+X*((i-4)*.31)+Z*_j(.016)
-			line(at-X*.155,at+X*.155,.148,Color("524f46").darkened(_j(.073)))
+			line(at-X*.155,at+X*.155,.148,Color("3b3835").darkened(_j(.053)))
 
 func _weigh_office():
 	var hut:=_p(HARD[0].get_center())

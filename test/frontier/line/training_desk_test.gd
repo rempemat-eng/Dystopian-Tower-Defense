@@ -43,6 +43,14 @@ func _test():
 	desk.open(record)
 	for i in 2:await process_frame
 	check(desk.controls.size()>=27 and desk.index.size()==21,"Full register")
+	click("spells")
+	for i in 2:await process_frame
+	check(desk.spell_tab and not desk.overflow and "sign" not in desk.controls,"Spell order needs stamps")
+	click("spell/7")
+	key(KEY_ENTER)
+	check(not record.spell_levels and desk.spell_slot==7,"Preview a later spell without buying")
+	key(KEY_C)
+	for i in 2:await process_frame
 	click("crew/nest")
 	key(KEY_ENTER)
 	check(desk.job=="nest" and not record.ranks and not record.unlocked("nest"),"Inspect a locked tree")
@@ -54,6 +62,22 @@ func _test():
 		record.challenges[Book.IDS[i]]=true
 		for mode in 3:record.results[Book.IDS[i]][Book.MODES[mode]]=Vector2i(3,15)
 	var initial:=record.balance()
+	key(KEY_S)
+	for i in 2:await process_frame
+	for j in 9:
+		key(KEY_1+j)
+		key(KEY_ENTER,true)
+		check(desk.spell_slot==j and not desk._signed_spell(j),"Repeated key does not buy")
+		key(KEY_ENTER)
+		for i in 2:await process_frame
+		check(not desk.overflow and desk._signed_spell(j) and record.balance()==initial-j-1,"Purchase spell upgrade "+str(j))
+	click("sign")
+	check(not desk._signed_spell(8) and record.balance()==initial-8,"Refund one spell upgrade")
+	key(KEY_R)
+	for i in 2:await process_frame
+	click("refund")
+	check(record.spell_levels.is_empty() and record.balance()==initial,"Reset when no crew training bought")
+	key(KEY_C)
 	for job in desk.index:
 		desk._select(job)
 		for j in 2:await process_frame

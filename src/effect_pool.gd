@@ -8,7 +8,7 @@ const PRIORITY := {
 	"jam":0, "shunt":0, "scour":0, "plate":1, "act":1, "shot":2, "impact":3,
 	"kill":3, "strip":3, "rush":4, "returned":4, "crush":4, "theft":4,
 	"drop":4, "salvage":5, "build":5, "sell":5, "upgrade":5,
-	"leak":6, "wash":6, "spill":7, "crane":7
+	"leak":6, "wash":6, "spill":7, "charge":7, "blockade":7, "crane":7, "detonate":7, "breach":7
 }
 var active: Array[Dictionary] = []
 var limit: int = CAPACITY[2]

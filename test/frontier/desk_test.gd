@@ -310,17 +310,18 @@ class Desk extends Node:
 		check(port.announcement>1.5 and port.announcement<=1.55,"Opening stamp on the first frame")
 		key(KEY_P)
 		var when: float = port.elapsed
-		key(KEY_W)
+		key(KEY_B)
 		port._process(.11)
 		check(port.elapsed == when and not port.chosen and g.charged, "Pause freezes live dispatch")
 		key(KEY_ESCAPE)
-		key(KEY_W)
+		key(KEY_B)
 		var pos := Map.screen(g.map.road[120])
 		var water := g.water
+		var purse:=g.scrap
 		press(pos)
-		check(g.spill and g.water == water - 1 and not g.charged, "Spill from a map click")
-		key(KEY_W)
-		check(not port.chosen and g.water == water - 1, "Spill once")
+		check(g.spill and g.water == water and g.scrap==purse-g.spell_cost("spill") and not g.charged, "Spill from a map click")
+		key(KEY_B)
+		check(not port.chosen and g.water==water and g.scrap==purse-g.spell_cost("spill"),"Cooldown blocks a second payment")
 		for index in [120,137]:
 			var load_ := g._make_enemy(g.convoy.h, 1)
 			load_.distance = g.map.distances[index]
@@ -340,6 +341,7 @@ class Desk extends Node:
 		button(KEY_V)
 		key(KEY_V)
 		check(not g.wrecks and g.ledger.salvage == value, "Clear all pays once")
+		g.water-=1
 		g.wave = Game.REPAIR_WAVE
 		await redraw()
 		var cost := g.repair_cost()
@@ -354,7 +356,7 @@ class Desk extends Node:
 		var g: Game = port.g
 		check(g.challenge and not g.overtime and not g.charged, "Dry shift before dispatch")
 		key(KEY_SPACE)
-		key(KEY_W)
+		key(KEY_B)
 		check(not port.chosen and not g.use_spill(g.map.road[120]), "No spill in Dry shift")
 		finish()
 		check(g.wave == 2 and not g.charged, "Dry shift stays dry after clear")
@@ -443,31 +445,49 @@ class Desk extends Node:
 	func aiming() -> void:
 		var g: Game=port.g
 		key(KEY_SPACE)
-		key(KEY_W)
+		key(KEY_B)
 		var water:=g.water
-		var drain: Vector2=g.map.road[g.map.SPILL_SITES[0]]
-		check(port.spill_refusal(Vector2(51.,0.)) and not port.spill_refusal(drain),
-			"Dirt is refused and a marked drain works")
+		var cash:=g.scrap
+		var at:Vector2=g.map.road[120]
+		var elevation:=0.
 		if site=="dock":
-			var deck:=Vector2(-10.,2.15)
-			check("deck" in port.spill_refusal(deck),"The deck explains why it cannot be washed")
-			press(Map.screen(deck))
-			check(g.charged and port.chosen=="spill" and g.water==water,"A deck click preserves the order")
-		press(Map.screen(drain+Vector2(.16,.05)))
+			at=Vector2(-10.,2.15)
+			elevation=g.rules.RISE
+		check(port.spell_refusal(Vector2(51.,0.)) and not port.spell_refusal(at),
+			"Dirt is refused and ordinary road accepts the Spillway")
+		press(Map.screen(at)-Map.lift(elevation))
 		port.tick(0.)
-		check(g.spill and Vector2(g.spill.x,g.spill.z)==drain and g.spill.radius==g.spill_radius(true) and
-			g.water==water-1,"The drain snaps and spends one reserve unit")
+		check(g.spill and Vector2(g.spill.x,g.spill.z).is_equal_approx(at) and g.spill.radius==g.spill_radius() and
+			g.water==water and g.scrap==cash-g.spell_cost("spill"),"Aim at the road or raised deck and spend only scrap")
 		var scenery=port.rigs.scenery
 		if site=="dock":check(not scenery.alarm.visible,"No fuel alarm for a pump cost")
 		if site=="canal":check(not scenery.lens.visible,"No water alarm for a pump cost")
 		if site=="thaw":check(scenery.warning==0.,"No oil alarm for a pump cost")
 		finish()
 		key(KEY_SPACE)
-		key(KEY_W)
+		key(KEY_B)
 		check(port.chosen=="spill","Choose the next discharge")
 		finish()
 		check(port.chosen.is_empty() and g.phase=="build" and g.charged,
 			"Aim cancels cleanly when the last raider leaves")
+		for row in [["charge",KEY_A],["blockade",KEY_Z]]:
+			var skill:String=row[0]
+			key(KEY_SPACE)
+			key(row[1])
+			check(port.aimed_spell==skill,"Hotkey aims "+skill)
+			key(KEY_ESCAPE)
+			check(not port.chosen and not port.hold,"Escape exits aim without pausing")
+			await redraw()
+			button(row[1])
+			check(port.aimed_spell==skill,"Ledger button aims "+skill)
+			port.cursor=Map.screen(at)-Map.lift(elevation)
+			await redraw()
+			cash=g.scrap
+			port.click(Vector2(51.,0.))
+			check(port.aimed_spell==skill and g.scrap==cash,"Keep aiming after a miss")
+			press(Map.screen(at)-Map.lift(elevation))
+			check(not port.chosen and g.spell_cooldown(skill)>0. and g.scrap==cash-g.spell_cost(skill) and g.water==water,"Road order and cooldown for "+skill)
+			finish()
 		restart()
 
 	func cart() -> void:
@@ -490,7 +510,7 @@ class Desk extends Node:
 		restart()
 
 	func results() -> void:
-		aiming()
+		await aiming()
 		if site=="canal":cart()
 		port.g.wave = 10
 		key(KEY_SPACE)

@@ -74,7 +74,7 @@ static func make(mode:=1)->Game:
 		"id":"canal","title":"Ropewalk","rules":preload("res://src/regional/canal/rules.gd"),
 		"traffic":Route,"backdrop":"res://src/regional/canal/scenery.gd",
 		"start":PLOTS[0],"sites":PLOTS,"road":APPROACH,"depot":EXIT.back(),"out":EXIT,
-		"sky":SKY,"ridge":RIDGE,"soft":[],"grates":[7*18,11*18+4+3*18],
+		"sky":SKY,"ridge":RIDGE,
 		"shoulder":.98,"shoulder_run":6,"high_from":9,"bounds":Rect2(-25.4,-10.66,50.8,21.32),
 		"clearance":2.09,"scenery":SITES,"blocks":[0,1,2,3,5,6],"rocks":[],"reservoir":Vector2.ZERO,"basin":Vector2.ZERO,
 		"waves":waves,"convoy":convoy,"equipment":{"relief":76,"relief_end":82,"drought_line":12.6},

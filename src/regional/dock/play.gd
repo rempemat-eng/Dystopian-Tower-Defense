@@ -3,10 +3,6 @@ const Layout=preload("res://src/regional/dock/definition.gd")
 
 func make_game()->Game:return Layout.make(difficulty)
 
-func spill_refusal(point:Vector2)->String:
-	if g.on_trestle(point):return "The high deck stays dry. Wash the quay or a drain."
-	return super.spill_refusal(point)
-
 func entries()->Dictionary:
 	return {
 		"Ferry lift":"Only one truck fits. F holds it for 3.2 seconds and opens a sling. One call each wave.",
@@ -15,7 +11,7 @@ func entries()->Dictionary:
 		"Tare":"Brake only freight. Overweight locks the lift for 2 s after a checked load.",
 		"Duplicate":"Collect on a stopped sling or recovered tank. Goods received pays 10 per tank.",
 		"Workshop":"Press F or set a scale to Strongest during its 2 s stop to prevent 12 plates.",
-		"Pump road":"Three drains past the lift. The Spillway spends diesel to pump seawater."}
+		"Spillway":"Flood either road with seawater, even on the ferry deck."}
 
 func action(game:Game)->void:
 	if game.rules.call_lift(game):sound("build")
@@ -36,8 +32,8 @@ func instructions(game:Game)->String:
 	if game.wave==5 and game.convoy.has("o"):
 		for driver in game.enemies:
 			if driver.type=="chief" and not driver.flag_used:
-				if game.charged and game.exposure()>=game.spill_cost() and game.water>game.spill_cost():
-					return "Wash the Road boss during its signal to stop the Breaker passing."
+				if game.spell_ready("spill"):
+					return "Stop the Road boss before it signals or use B to interrupt the signal."
 				return "Stop the Road boss before it waves the Breaker through."
 	if game.wave==9 and game.convoy.has("D"):
 		if game.limited() and (game.tractor or game._cursor<=game.dispatch().formation.find("D")):

@@ -69,8 +69,16 @@ func enter()->bool:
 	app=host
 	await draw()
 	press("training")
+	for i in 2:await process_frame
+	var desk=root.get_node_or_null("TrainingDesk")
+	if not check(desk!=null and not host.can_process(),"Title opens training on its own"):return false
+	check(desk.controls.has_all(["crews","spells","practice"]),"Title access to crews, spells and practice")
+	desk._choose("spells")
+	for i in 2:await process_frame
+	check(desk.controls.has("spell/8") and not desk.overflow,"Spell training available from title")
+	desk._choose("practice")
 	var live=root.get_node_or_null("Rehearsal")
-	if not check(live!=null and not host.can_process(),"A single title click starts isolated training"):return false
+	if not check(live!=null and not host.can_process(),"Practice starts an isolated rehearsal"):return false
 	app=live
 	app.completed.connect(arrived)
 	app.set_process(false)
@@ -102,7 +110,6 @@ func run():
 	var baseline:=snapshot()
 	if not await enter():quit(1);return
 	await draw("01-Goal")
-	check(app.game.map.SOFT_ZONES.is_empty() and app.game.map.warning_posts.is_empty(),"No Auger galleries on the rehearsal board")
 	check(app.lesson=="place" and app.game.tower_types().size()==4,"First issue")
 	press("mortar")
 	tap(Map.screen(Vector2.ZERO))
@@ -123,7 +130,8 @@ func run():
 	await draw()
 	press("spill")
 	await draw("04-Release")
-	check(app.game.map.SOFT_ZONES.is_empty() and app.game.map.warning_posts.is_empty(),"No Auger galleries on the rehearsal board")
+	tap(Map.screen(app.game.map.road[90]))
+	check(app.game.charged and app.spilling and app.lesson=="rescue","A distant road point does not waste the practice spill")
 	tap(app.tutor.aim)
 	check(app.lesson=="take","Release the tow")
 	tap(app.tutor.aim)
@@ -132,7 +140,6 @@ func run():
 	check(app.lesson=="inspect" and app.on_board(app.tutor.aim),"See the spare crew")
 	tap(app.tutor.aim)
 	await draw("05-Refit")
-	check(app.game.map.SOFT_ZONES.is_empty() and app.game.map.warning_posts.is_empty(),"No Auger galleries on the rehearsal board")
 	press("upgrade")
 	await draw("06-Sale")
 	check(app.lesson=="trade" and app.game.towers[0].branch==0,"Refit took effect")

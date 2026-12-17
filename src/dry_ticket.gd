@@ -6,11 +6,11 @@ const Shift=preload("res://src/shift.gd")
 const DEFAULT:=["repeater","mortar","winch","sight","standpipe"]
 const JOBS:={
 	"bike":["Runner","Slips outside a queue.","Ratchet at the exit"],
-	"breaker":["Breaker","Shoves the next cab after 1 s.","Spillway stops the shove"],
-	"scrapper":["Picker","Hooks a wreck from behind.","Spillway cuts the line"],
-	"crawler":["Auger","Dives at the gallery marks.","Cover its exit"],
+	"breaker":["Breaker","Shoves the next cab after 1 s.","Hit the queue early"],
+	"scrapper":["Picker","Hooks a wreck from behind.","Stop it before it leaves"],
+	"crawler":["Auger",Game.AUGER_DIG,"Fit Listening set"],
 	"hauler":["Bowser","Crushes loose salvage.","Long sight on the approach"],
-	"chief":["Road boss","Waves one escort past a jam.","Spillway cancels the flag"],
+	"chief":["Road boss","Waves one escort past a jam.","Cover the passing lane"],
 	"boss":["Last Draw","Each trailer carries eight.","Hit the rear tank or the cab"],
 	"kite":["Glider","Cuts across both bends.","Cloudburst or Ratchet"],
 }
@@ -138,5 +138,5 @@ func draw(h):
 	else:
 		h._enamel(Rect2(846,560,242,40),h.WELL)
 		h.label(846,586,"SIGN FIVE CREWS",17,h.SUB,242)
-	h.label(192,631,["20 water. First spill free.","20 water. Spills cost water.","15 water. More Bowsers."][mode],17,h.CHALK,-1,h.book)
+	h.label(192,631,["20 water. Slower hooks.","20 water. Standard hooks.","15 water. More Bowsers."][mode],17,h.CHALK,-1,h.book)
 	h.label(687,631,"One sitting. Your campaign save stays in place.",17,h.GOLD,-1,h.book)

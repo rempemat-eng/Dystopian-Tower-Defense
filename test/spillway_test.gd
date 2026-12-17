@@ -1,10 +1,11 @@
 extends SceneTree
-## The same illuminated, clickable castings must work on every dispatch.
+## All eight stops accept free aim on the road, without a hidden snap
+## bonus at a particular station. Neither mode adds a board of road lights.
 const Game=preload("res://src/game.gd")
-const Guide=preload("res://src/soft_ground.gd")
-const Map=preload("res://src/map.gd")
 const Commission=preload("res://src/regional/line/commission.gd")
 const Desks=preload("res://test/frontier/relief/order.gd").DESKS
+# Probe former grate positions as well as ordinary lengths of lane.
+const STATIONS:=[190,202,299,108,126,144,126,95]
 var checks:=0
 var failed:=0
 
@@ -23,56 +24,45 @@ func run():
 		var id:String=book.IDS[i]
 		var g:Game=Game.new(i) if i<4 else Desks[id].make(1)
 		check(Commission.issue(g,book,i),id+" dispatch")
+		g.scrap=2*g.spill_cost()
 		check(not g.spill_ready() and g.start_wave() and g.spill_ready(),id+" opens on dispatch")
-		for index in g.map.SPILL_SITES:
-			var b:=Guide.Batch.new()
-			Guide.grate(b,g.map,index)
-			var target:Vector2=g.map.road[index]
-			check(b.colors.has(Guide.BLUE) and b.colors.has(Guide.DROP),id+" blue surround and painted drop")
-			for angle in [29,35,48]:
-				Map.pitch=deg_to_rad(angle)
-				var valid:=true
-				for v in b.verts:
-					if g.map.valve(Map.projected_foot(v))!=index:valid=false
-				check(valid,id+" whole casting targets its own valve at "+str(angle))
-			var before:=g.water
-			check(g.use_spill(target) and not g.spill_ready(),id+" grate can be used once")
-			check(g.spill.radius>g.spill_radius(false) and g.spill.duration==2.*g.spill_seconds(false),id+" bigger, twice as long")
-			check(not g.use_spill(target),id+" cannot use a spent grate")
-			g.water=before
+		check(not g.use_spill(Vector2(0,55)) and g.spill_ready() and g.scrap==2*g.spill_cost(),id+" off-road aim is free")
+		for index:int in [STATIONS[i],STATIONS[i]+18]:
+			var p:Vector2=g.map.road[index]
+			var normal:=p.direction_to(g.map.road[index+1]).orthogonal()
+			var target:=p+normal*.41
+			var scrap:=g.scrap
+			var water:=g.water
+			check(g.use_spill(target) and g.spell_cooldown("spill")>0.,id+" release starts cooldown")
+			check(g.scrap==scrap-g.spill_cost() and g.water==water,id+" road release spends only scrap")
+			check(Vector2(g.spill.x,g.spill.z).is_equal_approx(target),id+" release stays under the cursor")
+			check(g.spill.radius==g.spill_radius() and g.spill.duration==g.spill_seconds(),id+" uniform pool size and time")
+			check(not g.use_spill(target),id+" cannot spend a charge twice")
+			g.spell_timers.erase("spill")
 			g.charged=true
-			g.drawn_this_wave=0
-		g.drawn_this_wave=g.wave_limit()
-		check(not g.spill_ready(),id+" exhausted allowance")
-		g.drawn_this_wave=0
-		g.water=g.spill_cost()
-		check(not g.spill_ready(),id+" last unit protected")
+		check(not g.spill_ready() and g.scrap==0,id+" empty scrap wallet locks Spillway")
+		g.scrap=g.spill_cost()
+		g.water=1
+		check(g.spill_ready(),id+" last unit remains safe at full scrap cost")
 		book.results[id]={"Standard":Vector2i(2,12)}
-	Map.pitch=deg_to_rad(35.)
 	var rigs:=preload("res://src/rigs.gd").new()
 	root.add_child(rigs)
 	var game:=Game.new()
 	rigs.sync(game,0.)
-	var initial:ArrayMesh=rigs.pass_signs.get_child(0).mesh
-	var count:=initial.surface_get_array_len(0)
-	check(not rigs.grate_lights.visible,"Unlit between waves")
-	# A single live session can change from classic to campaign. This
-	# also exercises the extra draw on top of a retained terrain plate.
+	var aprons:=rigs.pass_world.get_node("GliderAprons")
 	Commission.issue(game,book,0)
 	rigs.sun.shadow_enabled=false
 	rigs.set_quality(0)
 	rigs.sync(game,0.)
-	check(rigs.pass_signs.get_child(0).mesh.surface_get_array_len(0)<count,"Commission removes the actual classic hatches")
 	var plate:=rigs.plate
 	game.start_wave()
 	rigs.sync(game,0.)
-	check(rigs.grate_lights.is_visible_in_tree() and plate!=null and rigs.plate==plate,"Lamp live above retained terrain")
-	var valve:int=game.map.SPILL_SITES[0]
-	check(game.use_spill(game.map.road[valve]),"Select the casting")
+	check(not rigs.world.find_child("SpillwayReady",true,false) and plate!=null and rigs.plate==plate,"No lights over the road")
+	check(game.use_spill(game.map.road[STATIONS[0]]),"Free aim in the live board")
 	rigs.sync(game,.02)
-	check(not rigs.grate_lights.visible and plate==rigs.plate,"Release switches off lamps without a bake")
+	check(plate==rigs.plate,"Release leaves the retained terrain alone")
 	rigs.sync(Game.new(),0.)
-	check(rigs.pass_signs.get_child(0).mesh.surface_get_array_len(0)==count,"New Quick play shift restores signed galleries")
+	check(rigs.pass_world.get_node("GliderAprons")==aprons,"Glider aprons remain in both modes")
 	rigs.free()
 	print("Spillway: %d checks, %d failed"%[checks,failed])
 	quit(int(failed>0))

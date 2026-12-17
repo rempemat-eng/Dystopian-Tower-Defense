@@ -4,13 +4,13 @@ extends RefCounted
 const Signals:=preload("res://src/boss_signals.gd")
 const Recovery:=preload("res://src/rules/recovery.gd")
 const WARNINGS:={
-	"spill":"SPILL ON BOSS    /    +%d PLATES",
+	"spill":"BOSS    /    +%d PLATES IN",
 	"ram":"TOLL COLLECTOR    /    "+Signals.WARNINGS.ram,
 	"rake":Signals.NAMES.rake+"    /    "+Signals.WARNINGS.rake,
 	"jack":Signals.NAMES.jack+"    /    "+Signals.WARNINGS.jack,
 	"tug":Signals.NAMES.tug+"    /    "+Signals.WARNINGS.tug,
 	"flag":"ROAD BOSS    /    STOP THE PASS",
-	"buffer":"BREAKER    /    SOAK BEFORE SHOVE",
+	"buffer":"BREAKER    /    SHOVE IN",
 	"hook":"PICKER    /    COLLECT BEFORE TOW",
 	"weld":"FLATBED    /    REBUILD IN",
 }
@@ -88,7 +88,5 @@ func text(g)->String:
 			return pattern%[bank+1,left]
 		"surge":return "SURGE    /    %d s LEFT"%left
 	var words:String=WARNINGS[cue]
-	if cue=="spill":
-		if not g.charged or g.water<=g.spill_cost():words="BOSS    /    +%d PLATES IN"
-		words=words%g.DROUGHT_PLATES
+	if cue=="spill":words=words%g.DROUGHT_PLATES
 	return "%s    %.1f s"%[words,left*.1]

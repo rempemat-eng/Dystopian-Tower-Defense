@@ -17,6 +17,7 @@ var cancel_local:=true
 var aim:=true
 var bearings:=FAN_AIMS.duplicate()
 var spills:=0
+var last_wash:=0
 var elapsed:=0.0
 var clock:=0.0
 var births:={}
@@ -126,10 +127,14 @@ func act():
 		g.repair()
 	if use_repairs and g.wave==10 and clock>55. and int(clock*4)%4==0 and g.can_repair():
 		g.repair()
-	if use_spills and g.charged:
+	# The archive orders allowed one wash per train. Now it costs scrap,
+	# hold a build budget for the next dispatch until the last machine.
+	if use_spills and last_wash!=g.wave and g.spill_ready():
+		if g.wave<10 and orders and g.scrap<g.spill_cost()+Game.START_SCRAP:return
 		for e in g.enemies:
 			if (g.wave==10 and e.type=="boss" and e.distance>g.map.distances.back()*late_hold and not e.warning) or (e.warning>0 and e.warning<=1.3 and (cancel_local or not e.has("machine") or e.has("drought_line"))) or (g.wave==2 and e.tow>=0) or (g.wave>=5 and g.wave<10 and e.jammed and e.x>-10):
 				if g.use_spill(Vector2(e.x,e.z)):
+					last_wash=g.wave
 					spills+=1
 					break
 

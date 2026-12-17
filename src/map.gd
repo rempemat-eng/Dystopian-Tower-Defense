@@ -81,8 +81,6 @@ var SCENERY:Array
 var BLOCKERS:Array
 var LAKE:Vector2
 var BASIN:Vector2
-var SOFT_ZONES:Array
-var SPILL_SITES:Array
 var high_from:int
 var shoulder_run:int
 var shoulder:float
@@ -103,7 +101,6 @@ var distances:Array[float]=[0.]
 var lower_distances:Array[float]=[0.]
 var merge:=-1.
 var airfield:Dictionary={}
-var warning_posts:=PackedVector2Array()
 var hydrants:=PackedVector2Array()
 var sky:Array[Vector2]=[]
 var sky_distances:Array[float]=[0.]
@@ -128,8 +125,6 @@ func _init(index:=0,custom:Dictionary={}):
 	BLOCKERS=d.blocks
 	LAKE=d.reservoir
 	BASIN=d.basin
-	SOFT_ZONES=d.soft
-	SPILL_SITES=d.grates
 	shoulder_run=d.shoulder_run
 	shoulder=d.shoulder
 	high_from=d.high_from
@@ -153,29 +148,12 @@ func _init(index:=0,custom:Dictionary={}):
 	for i in range(0,road.size()-1,2):
 		spans.append([road[i],road[i+2]])
 
-	# The service ring is buried. Crews can reach a pressure take-off
-	# beside a pumping building or a marked cross-road drain.
+	# The Standpipe draws from the buried main below each pumping station
+	# or directly from one of the connected works.
 	if equipment.has("pressure"):
 		for asset in SCENERY:
 			if asset[0] in equipment.pressure.plant:hydrants.append(asset[1])
-		for i in SPILL_SITES:hydrants.append(road[i])
-
-	# Cast bases under the chevron panels occupy real ground. Compile the
-	# anchors once for both the sign mesh and the crew placement preview.
-	for zone in SOFT_ZONES:
-		if zone.x+2>=road.size():continue
-		warning_posts.append(warning_anchor(zone,road))
-		if not lower.is_empty() and lower[zone.x]!=road[zone.x]:
-			warning_posts.append(warning_anchor(zone,lower))
-
-func warning_anchor(zone:Vector2i,path:Array,former:=false)->Vector2:
-	var low:bool=equipment.has("outfall") and zone==SOFT_ZONES.back()
-	var station:int=equipment.get("warning_station",{}).get(zone.x,5 if low else 1) if not former else 5 if low else 1
-	var i:=clampi(zone.x+station,1,path.size()-2)
-	var side:=-1 if low or SOFT_ZONES.find(zone)==1 else 1
-	if zone.x==equipment.get("north_warning",-1) and is_same(path,road):side=-1
-	var along:Vector2=path[i-1].direction_to(path[i+1])
-	return path[i]-along.orthogonal()*float(equipment.get("service_offset",1.766))*side
+		for station in equipment.get("bank_stations",[]):hydrants.append(road[station])
 
 func glide_ratio(wave:int) -> float:
 	return ridge_ratio if wave>=high_from else air_ratio
@@ -273,14 +251,6 @@ func reason(p:Vector2, installed:=false) -> String:
 			if p.distance_to(Geometry2D.get_closest_point_to_segment(p,path[0],path[0].move_toward(path[16],2.09)))<1.84 or p.distance_to(Geometry2D.get_closest_point_to_segment(p,path[-1],path[-1].move_toward(path[-17],1.89)))<1.84:
 				return "Glider strip"
 	if distance_to_road(p)<clearance: return "Keep the road clear"
-	for post in warning_posts:
-		if p.distance_squared_to(post)<1.222*1.222:
-			if not installed or not equipment.has("warning_station"):return "Soft ground sign"
-			for zone in SOFT_ZONES:
-				for path in [road,lower]:
-					if path and p.distance_squared_to(warning_anchor(zone,path,true))<1.222*1.222:return "Soft ground sign"
-		# The enamel diamond projects almost half a metre either side.
-		if not installed and absf(p.x-post.x)<1.33 and absf(p.y-post.y)<.9:return "Soft ground sign"
 	if BASIN!=Vector2.ZERO and ((p-LAKE)/(BASIN+Vector2(.85,.85))).length()<1: return "Reservoir"
 	var blocked := rules.build_reason(self, p)
 	if not blocked.is_empty(): return blocked
@@ -295,37 +265,8 @@ func reason(p:Vector2, installed:=false) -> String:
 func buildable(p:Vector2) -> bool:
 	return reason(p)==""
 
-# A duty without drills has neither portal stops for knockback nor sign
-# foundations to exclude from the verge. Leave the classic survey intact.
-func omit_galleries():
-	SOFT_ZONES=[]
-	warning_posts=PackedVector2Array()
-
-# Segment ranges are shared with the painted edge markers and Auger logic.
-func soft(segment:int) -> bool:
-	for zone in SOFT_ZONES:
-		if segment >= zone.x and segment < zone.y: return true
-	return false
-
-# A scout can reveal a covered Auger to weapons. Its tracks still run
-# below the road, independently of sight. Query the contact point itself
-# on the tick that crosses a portal instead of using the previous segment.
-func gallery(e:Dictionary,distance:float)->bool:
-	if e.type!="crawler":return false
-	var chain:=lengths(e.get("grade",0))
-	for zone in SOFT_ZONES:
-		if distance>=chain[zone.x] and distance<chain[zone.y]:return true
-	return false
-
-const VALVE_REACH := 2.25
-
-func valve(point:Vector2) -> int:
-	for i in SPILL_SITES:
-		if point.distance_squared_to(road[i]) <= VALVE_REACH*VALVE_REACH: return i
-	return -1
-
 func spill_site(point:Vector2) -> bool:
-	return point.is_finite() and absf(point.x)<=ENTRY_LIMIT and (valve(point)>=0 or distance_to_road(point)<=1.18)
+	return point.is_finite() and absf(point.x)<=ENTRY_LIMIT and distance_to_road(point)<=1.18
 
 # Clip both the survey arc and live sight lines against the oriented
 # footprint of each high structure. The old inscribed circles let fire

@@ -4,7 +4,7 @@ extends RefCounted
 const Map = preload("res://src/map.gd")
 const Game = preload("res://src/game.gd")
 const NAMES := {"rake":"KILN RAKE", "jack":"RAIL JACK", "tug":"GATE TUG"}
-const WARNINGS := {"spill":"SPILL", "ram":"RAM IN", "rake":"CHALK IN", "jack":"LIFT NOW", "tug":"FLOOD IN"}
+const WARNINGS := {"spill":"ARMOUR IN", "ram":"RAM IN", "rake":"CHALK IN", "jack":"LIFT NOW", "tug":"FLOOD IN"}
 const Rig = preload("res://src/final_rigs.gd")
 
 

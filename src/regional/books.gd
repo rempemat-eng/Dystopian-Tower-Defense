@@ -9,7 +9,6 @@ static func start(g,contract:int):
 	if g.challenge:
 		g.restriction="dry_shift"
 		g.charged=false
-		g.free_spill=false
 
 static func advance(g):
 	if g.phase!="build":return

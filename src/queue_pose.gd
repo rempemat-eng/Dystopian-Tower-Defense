@@ -20,7 +20,7 @@ static func step(g):
 			var preferred:float=signf(previous) if previous else (1. if e.id%2 else -1.)
 			if absf(cross.y)>.38:preferred=signf(cross.y)
 			for other:Dictionary in g.enemies:
-				if other.id==e.id or g.airborne(other) or other.get("gallery",false):continue
+				if other.id==e.id or g.airborne(other) or other.get("burrowed",false):continue
 				var separation:float=other.distance-e.distance
 				if absf(separation)>3.65 or not g._shares_road(e,other):continue
 				var delta:=Vector2(other.x-e.x,other.z-e.z)

@@ -5,6 +5,8 @@ signal closed
 
 # Title, field observation, response, practical limit or timing cue.
 # One action on first sight. The observations and exceptions stay in the guide.
+const Aid=preload("res://src/spell_notes.gd")
+const SPELLS=Aid.CARDS
 const FIRST:={
 	"v:breaker":"Clear the lead before the Breaker shoves a jam forward.",
 	"v:chief":"Stop the black car before it waves an escort past the queue.",
@@ -14,8 +16,8 @@ const FIRST:={
 	"v:hauler":"Collect wrecks before the tanker crushes them.",
 	"v:scrapper":"Stop the Picker before it tows your scrap away.",
 	"v:kite":"Cover the flight path with Cloudburst.",
-	"v:crawler":"Put a fast crew where the drill comes back up.",
-	"v:boss":"Press B when the ram starts charging to stop its rush.",
+	"v:crawler":"Fit the Listening set to hit the Auger when it digs at "+Game.AUGER_THRESHOLD+".",
+	"v:boss":"Keep the last bend under fire while the ram charges.",
 	"v:tipper":"Aim the fan across the road to clear the dust.",
 	"v:rake":"Clear the dust where the two roads join.",
 	"v:chain":"Use Line gang to cut off the water carts.",
@@ -59,31 +61,31 @@ const FIRST:={
 	"t:nest":"Cover a group of light vehicles with several gunners."
 }
 const CARDS:={
-	"v:breaker":["Breaker","The convoy crew salvaged a rail buffer. After 1 s in a jam it shoves the cab ahead.","Use a Spillway on the Breaker before the shove.","Leave a post beyond the bend to catch a cab that gets pushed through."],
-	"v:chief":["Road boss","The road boss waves one escort past a jam. Look for a flag on the black car.","Wash the car while the flag is up.","Each car can give the signal once."],
+	"v:breaker":["Breaker","The convoy crew salvaged a rail buffer. After 1 s in a jam it shoves the cab ahead.","Aim a Stovepipe at the queue before the shove.","Leave a post beyond the bend to catch a cab that gets pushed through."],
+	"v:chief":["Road boss","The road boss waves one escort past a jam. Look for a flag on the black car.","Cover the far end of the queue to catch passing escorts.","Each car can give the signal once."],
 	"v:draw":["Last Draw","The Board sent a train for diesel. Every attached tank lets the cab haul more.","Bring down the cab or strip off a trailer.","Only the last tank is exposed. Detached tanks leave scrap."],
 	"v:bike":["Runner","A courier on a light bike carries the first draw order. Riders pass queues on the shoulder.","A Ratchet can follow a bike around a bend.","Cover the outside of the turn. A queue alone will not stop a rider."],
 	"v:buggy":["Buggy","The tanker escort brakes hard in a jam. From wave 3 its striped tailboard lifts at the first stop.","A Stovepipe can hit the whole queue.","The brake opens once. Watch for the next cab to catch up."],
 	"v:hauler":["Bowser","An empty tanker shoves cabs ahead and crushes loose wrecks. Stop it to get a wreck of your own.","A Tow hook buys a Ratchet more time on the same cab.","Collect the scrap before the next heavy arrives, or keep the wreck to slow riders."],
-	"v:scrapper":["Picker","A recovery truck stops to hook a loose wreck. When it pulls away, the scrap goes with it.","Click the wreck while the hook is still down.","You have 2 s, or 3 s on Relief. Once in tow, stop the Picker or wash off the cable."],
+	"v:scrapper":["Picker","A recovery truck stops to hook a loose wreck. When it pulls away, the scrap goes with it.","Click the wreck within 2 s, or 3 s on Relief. Once in tow, stop the Picker.","Destroy the Picker to drop the wreck, or spend scrap on a Spillway to cut its tow."],
 	"v:kite":["Glider","A pilot carries orders over dry ground and open water. No queue can hold a wing.","A Ratchet or Cloudburst can hit Gliders.","Follow the flight line across the bend. Two wings together suit Cloudburst."],
-	"v:crawler":["Auger","Mine crews take the drill underground at yellow chevrons. It passes below wrecks and strips.","Cover the far end of the tunnel with a Ratchet.","Collect any loose wreck at the exit before the tracks surface."],
-	"v:boss":["Toll collector","The Board collects its toll with a heavy ram. The first wreck it crushes gives it four plates.","Take loose wrecks before the cab arrives.","While the ram charges, press B to stop the rush with the Spillway."],
+	"v:crawler":["Auger",Game.AUGER_ROLE,Game.AUGER_COUNTER,"Watch the dust trail. It waits for clear road to dig and surfaces before the depot."],
+	"v:boss":["Toll collector","The Board collects its toll with a heavy ram. The first wreck it crushes gives it four plates.","Take loose wrecks before the cab arrives.","Keep crews on the final approach. A Spillway can also interrupt the ram."],
 	"v:tipper":["Lime tipper","Chalk leaks from the quarry bed. For 3 s it hides the convoy from distant posts.","Aim the fan across the weighbridge before the wave.","A crew within 3 m can still see the cab."],
-	"v:rake":["Kiln rake","The quarry machine blows chalk across both approaches at once.","Aim the fan through the merge before dispatch.","Spill on the rake within 2.5 s of the chalk warning to stop the discharge."],
+	"v:rake":["Kiln rake","The quarry machine blows chalk across both approaches at once.","Aim the fan through the merge before dispatch.","Place a crew near the road so it can still see through the chalk."],
 	"v:chain":["Chain tractor","Two water carts shield a tractor. Each adds four plates and room for more water.","Hire a Line gang west of the lock.","Bank the cart for scrap or leave it on the road to hold traffic."],
 	"v:dredger":["Lock dredger","A loose load on the west bank gives the dredger a tow across the cut in just 1 s.","Take the marked load within 2.5 s.","With the west bank clear, save the capstan to hold the crossing."],
 	"v:dray":["Covered dray","A covered cab that slips through a closed row stays hidden until the junction.","Open its row once while it passes the blinds.","If you miss the window, a Spillway can strip the cover."],
-	"v:service":["Patch balloon","A mill fitter drifts over queues and strips under sewn felt. One repair restores 34% of a Bowser’s health.","Cloudburst and Full gallery hit the balloon.","Flood the Bowser within 1.92 s or cancel the repair with Knock off."],
+	"v:service":["Patch balloon","A mill fitter drifts over queues and strips under sewn felt. One repair restores 34% of a Bowser’s health.","Cloudburst and Full gallery hit the balloon.","Knock off interrupts the repair. A Spillway can also break the line."],
 	"v:press":["Felt press","The press can wrap itself in four layers of felt behind the court blinds.","Open the court before the press arrives.","If the wrap holds, use rapid hits to tear through it."],
-	"v:flatbed":["Recovery flatbed","The truck claims one wreck. After 2.5 s the load drives on as a Buggy with the same damage.","Soak the flatbed or stop it, then collect the wreck.","There is only one rebuild attempt per truck."],
+	"v:flatbed":["Recovery flatbed","The truck claims one wreck. After 2.5 s the load drives on as a Buggy with the same damage.","Stop the flatbed or collect the wreck before it arrives.","There is only one rebuild attempt per truck."],
 	"v:jack":["Rail jack","A loose wreck ahead of the jack can fill its rack with eight plates.","Lift the marked wreck with the yard crane.","You have 2.5 s from the lift warning. Keep a crane call in hand."],
 	"v:tender":["Amphibious tender","The tender takes to flooded ground to pass a queue. It needs space to merge back in.","Pump the bank before it arrives.","If the tender is already afloat, cover the road where it rejoins."],
-	"v:tug":["Gate tug","The harbour crew can force every bank under water for 10 s.","Spill on the tug within 2.5 s of the flood warning.","If the gates open, pump one bank dry to close that passing route."],
+	"v:tug":["Gate tug","The harbour crew can force every bank under water for 10 s.","Cover the ends of the flooded banks to catch passing Tenders.","If the gates open, pump one bank dry to close that passing route."],
 	"v:sling":["Sling carrier","The sling screens the truck on the way down. A sealed load lands with six plates and takes 4 diesel.","Inspect it with a Checkweigher before landing.","The lift brake also opens a sling. An open sling takes just 2 diesel."],
 	"v:shop":["Floating workshop","The harbour crew bolts on twelve plates while the cradle stops. Its tanks can drain a full wave’s diesel.","Keep the ferry brake for the 2 s stop.","Set a Checkweigher to Strongest to catch the same warning."],
-	"v:flush":["Service van","The fitter stops at the first grate. If the valve opens, both ponds steam for 6.4 s.","Stop the van during its 2.2 s pause.","Wash the grate or keep a charged Backwash nearby."],
-	"v:boiler":["Travelling boiler","The boiler stops at the middle grate. A thaw gives Runners a fast lane along the south bank.","Stop the boiler during its 3.2 s pause.","Wash the grate before the valve opens to keep the south lane frozen."],
+	"v:flush":["Service van","The fitter stops on the north road. If the valve opens, both ponds steam for 6.4 s.","Stop the van during its 2.2 s pause.","Keep Backwash ready. A Spillway can also interrupt the van."],
+	"v:boiler":["Travelling boiler","The boiler stops on the middle road. A thaw gives Runners a fast lane along the south bank.","Stop the boiler during its 3.2 s pause.","Keep a heavy hitter on the middle road and cover the south lane with a Ratchet."],
 	"v:pinch":["Pinch cab","Lock pilots built short cabs to fit the crossing. If held in a queue, a cab sprints off the far end.","A Stop block can prevent the sprint.","Cover the far road too. The sprint lasts 2.4 s."],
 	"v:carrier":["Felt carrier","The mill crew unrolls felt over a following cab. Direct fire loses sight of it for 3 s.","A Rag picker strips the roll from the carrier.","Keep a Stovepipe in reach. Its blast can still hit the covered cab."],
 	"v:bladder":["Skin cart","A jam gives the crew time to unfold spare skins. The cart takes 4 water instead of 2.","A Stand scale drains the cart down to 1 water.","Place it before the queue. The open skins hide the driver from Ratchets."],
@@ -91,7 +93,7 @@ const CARDS:={
 	"v:sled":["Ice runner","A courier on skis kicks up snow. Steam makes the rider faster. Spray blinds Ratchets beyond 4 m.","A Gritter strips the skis for good.","A jam or a wash stops the spray for a shorter time."],
 	"t:repeater":["Ratchet","A salvaged gate sensor follows one cab at a time.","Runners on the shoulder and Gliders over the road.","Give the crew a long view. Switching targets slows its fire."],
 	"t:comb":["Road comb","A passing axle trips the strip. The reel pulls it back to reset.","The front cab in a fast convoy. Slow it to hold up the rest.","Choose a bend already covered by another post. The strip needs a gap after three hits."],
-	"t:mortar":["Stovepipe","Quarry crews plot one blast across a patch of road. It takes time to land.","Packed vehicles in a slow queue.","Leave at least 1.65 m to the target. Cover halves the blast radius."],
+	"t:mortar":["Stovepipe","Quarry crews plot one blast across a patch of road. It takes time to land.","Packed vehicles in a slow queue.","Cover halves the blast radius. Choose the Listening set to hit Augers underground."],
 	"t:winch":["Tow hook","Recovery fitters use the same cable to hold a moving truck or pull in a wreck.","Bowsers on the move and Pickers closing on your scrap.","Fully upgrade the second branch to slow trucks while collecting wrecks."],
 	"t:sight":["Long sight","Surveyors track a heavy cab along a clear stretch of road.","Bowsers that stay in view for at least three hits.","A switch costs focus. Gliders pass above its reach."],
 	"t:pitch":["Pitch pot","Kiln hands sweep the verge with a burner. The flame reaches a short stretch of lane.","Riders packed into a turn.","Collect loose scrap first. A scorched wreck loses a quarter of its value."],
@@ -126,12 +128,13 @@ const PITCH:=48
 const ROW_HEIGHT:=40
 const FACES:=[20,20,19]
 const TEXT_WIDTH:=[496,496,496]
-const PREFIX:=["t:","v:"]
-const TAB:=["CREWS","VEHICLES"]
+const TAB:=["CREWS","VEHICLES","SPELLS"]
+const TAB_WIDTH:=80
+
 const ENDS:=["boss","rake","jack","tug","dredger","press","shop","boiler"]
 var archive:=false
 var issued:=[]
-var sections:=[[],[]]
+var sections:=[[],[],[]]
 var listing:=[]
 var section:=0
 var current:=0
@@ -153,18 +156,27 @@ func _ready():
 func _process(_delta:float):pass
 func _unhandled_input(_event):pass
 
+static func record(id:String)->Array:
+	return SPELLS[id] if id in SPELLS else CARDS[id]
+
 func show_cards(ids:Array,browse:bool=false):
 	if menu_cursor:menu_cursor.clear()
 	archive=browse
-	sections=[[],[]]
+	sections=[[],[],[]]
 	issued=[]
 	for id in ids:
-		if not id is String or id not in CARDS or id in issued:continue
+		if not id is String or (id not in CARDS and id not in SPELLS) or id in issued:continue
 		issued.append(id)
-		sections[int(id.begins_with("v:"))].append(id)
-	for group in sections:
-		group.sort_custom(func(a,b):return CARDS[a][0]<CARDS[b][0])
-	section=int(sections[0].is_empty() and not sections[1].is_empty())
+		sections[2 if id in SPELLS else int(id.begins_with("v:"))].append(id)
+	for i in 2:
+		sections[i].sort_custom(func(a,b):return CARDS[a][0]<CARDS[b][0])
+	# Keep the three keys in dock order even on a restored profile.
+	sections[2].sort_custom(func(a,b):return Aid.Rules.IDS.find(a.substr(2))<Aid.Rules.IDS.find(b.substr(2)))
+	section=0
+	for i in sections.size():
+		if sections[i]:
+			section=i
+			break
 	listing=sections[section] if archive else issued
 	current=0
 	_prefix=""
@@ -196,9 +208,9 @@ func _layout():
 	var actions:=y+page_height()-64
 	controls.clear()
 	if archive:
-		for i in 2:
+		for i in TAB.size():
 			if sections[i]:
-				controls["section"+str(i)]=Rect2(sheet_origin.x+24+136*i,y+80,128,ROW_HEIGHT)
+				controls["section"+str(i)]=Rect2(sheet_origin.x+24+(TAB_WIDTH+8)*i,y+80,TAB_WIDTH,ROW_HEIGHT)
 		for i in range(first_row(),mini(first_row()+ROWS,listing.size())):
 			controls["card"+str(i)]=Rect2(sheet_origin.x+24,y+SHELF_Y+(i-first_row())*PITCH,264,ROW_HEIGHT)
 	else:
@@ -224,7 +236,7 @@ func _act(key:String):
 		"done":
 			if archive or current+1>=listing.size():dismiss()
 			else:select_card(current+1)
-		"section0","section1":
+		"section0","section1","section2":
 			var dest:=int(key.right(1))
 			if archive and sections[dest]:
 				section=dest
@@ -243,7 +255,7 @@ func _find_name(letter:String):
 	for start:String in [_prefix+letter,letter]:
 		for i in listing.size():
 			var slot:=(current+i+int(start.length()==1))%listing.size()
-			var title:String=CARDS[listing[slot]][0]
+			var title:String=record(listing[slot])[0]
 			if title.to_upper().begins_with(start):
 				select_card(slot)
 				_prefix=start
@@ -259,7 +271,13 @@ func _input(event:InputEvent):
 			KEY_ESCAPE:dismiss()
 			KEY_LEFT,KEY_UP:_act("prev")
 			KEY_RIGHT,KEY_DOWN:_act("next")
-			KEY_PAGEUP,KEY_PAGEDOWN:_act("section"+str(1-section))
+			KEY_PAGEUP,KEY_PAGEDOWN:
+				var step:=1 if event.keycode==KEY_PAGEDOWN else -1
+				for i in range(1,TAB.size()):
+					var tab:=wrapi(section+step*i,0,TAB.size())
+					if sections[tab]:
+						_act("section"+str(tab))
+						break
 			KEY_ENTER,KEY_KP_ENTER,KEY_SPACE:_act("done")
 			KEY_HOME:select_card(0)
 			KEY_END:select_card(listing.size()-1)
@@ -299,6 +317,14 @@ static func lines(text:String,size:int,width:int)->PackedStringArray:
 	return result
 
 func _portrait(id:String,point:Vector2,span:int,slot:int):
+	if id in SPELLS:
+		# A stamped keycap in the same blueprint slot as a crew photograph.
+		var index:=Aid.Rules.IDS.find(id.substr(2))
+		var w:=roundi(span*.72)
+		var px:=roundi(w*.84)
+		slab(Rect2(point-Vector2.ONE*w*.5,Vector2.ONE*w),INK,4)
+		label(point.x-w*.5,point.y+px*.34,Aid.Rules.KEYS[index],px,GOLD,w,heavy)
+		return
 	if not _can_print:return
 	var canvas:=get_viewport_transform()*global_transform
 	var pixels:=roundi(canvas.get_scale().x*span)
@@ -321,10 +347,10 @@ func _button_face(key:String,s:String,colour:=IRON):
 func _directory():
 	var x:=sheet_origin.x
 	var y:=sheet_origin.y
-	for i in 2:
-		var text:String=TAB[i]+"  %02d"%sections[i].size()
+	for i in TAB.size():
+		var text:String=TAB[i]
 		if sections[i]:_button_face("section"+str(i),text,ENAMEL if section==i else IRON)
-		else:label(x+24+i*136,y+106,text,16,SUB,128,heavy)
+		else:label(x+24+i*(TAB_WIDTH+8),y+106,text,16,SUB,TAB_WIDTH,heavy)
 	for i in range(first_row(),mini(first_row()+ROWS,listing.size())):
 		var key:="card"+str(i)
 		var r:Rect2=controls[key]
@@ -333,7 +359,7 @@ func _directory():
 		if i==current:box(r.position.x,r.position.y+2,3,ROW_HEIGHT-4,AQUA)
 		slab(Rect2(r.position+Vector2(8,2),Vector2(40,36)),Color("b1a58c"),2)
 		_portrait(id,Vector2(r.position.x+28,r.get_center().y),36,i-first_row())
-		var name_:String=CARDS[id][0]
+		var name_:String=record(id)[0]
 		label(r.position.x+56,r.get_center().y+7,name_,fit_size(name_,font,20,200),PAPER if i==current else SUB)
 	if listing.size()>ROWS:
 		var travel:=(ROWS-1)*PITCH
@@ -373,6 +399,7 @@ func _draw():
 	var y:=sheet_origin.y
 	var id:String=listing[current] if listing else ""
 	var crew:=id.begins_with("t:")
+	var spell:=id in SPELLS
 	var job:=id.substr(2)
 	var mark:=PaintCode.tint(job).lightened(.34) if crew else GOLD
 	var r:=Rect2(sheet_origin,Vector2(PANEL_WIDTH+pad,page_height()))
@@ -381,16 +408,19 @@ func _draw():
 	_enamel(r,INK,8)
 	slab(Rect2(left+4,y+4,r.size.x-8,56),WELL,6)
 	stationery(self,Vector2(left+40,y+32),17.)
-	label(left+72,y+40,"FIELD GUIDE" if archive else "NEW CREW" if crew else "NEW VEHICLE",24,PAPER,-1,heavy)
+	label(left+72,y+40,"FIELD GUIDE" if archive else "NEW SPELL" if spell else "NEW CREW" if crew else "NEW VEHICLE",24,PAPER,-1,heavy)
 	label(x+456,y+39,"REGIONAL LINE    /    DISPATCH",17,ICE,240)
 	box(left+8,y+62,r.size.x-16,2,BRASS)
 	if archive:_directory()
 	if id:
-		var data:Array=CARDS[id]
+		var data:Array=record(id)
 		var origin:=x+COPY_X
 		var title:String=data[0].to_upper()
 		var category:="HAUL BOARD    /    FINAL MACHINE" if job in ENDS else "HAUL BOARD"
 		slab(Rect2(x+24,y+80,672,208 if archive else 176),PaintCode.wash(job,INK) if crew else WELL,6)
+		if spell:
+			var index:=Aid.Rules.IDS.find(job)
+			category="OPTIONAL    /    %s    ·    BASE %d SCRAP    ·    %d s COOLDOWN"%[Aid.Rules.KEYS[index],Aid.Rules.COSTS[index],Aid.Rules.COOLDOWNS[index]]
 		if crew:
 			category=PaintCode.TITLES[PaintCode.DEPTS[job]].to_upper()
 			slab(Rect2(origin,y+88,32,32),PaintCode.tint(job).darkened(.31),3)
@@ -398,8 +428,11 @@ func _draw():
 		_blueprint(x+32,y+(112 if archive else 96),id,mark)
 		label(origin+(40 if crew else 0),y+110,category,17,mark,-1,heavy)
 		label(origin,y+152,title,fit_size(title,heavy,38,TEXT_WIDTH[0]),PAPER,-1,heavy)
-		_copy(origin,y+184,data[1] if archive else FIRST[id],0,SUB if archive else PAPER)
+		_copy(origin,y+184,data[1] if archive else Aid.FIRST[id] if spell else FIRST[id],0,SUB if archive else PAPER)
 		if archive:
+			if spell:
+				var note:="Press the key and click the road. Each wave resets the cooldown."
+				label(origin,y+272,note,fit_size(note,book,17,TEXT_WIDTH[0]),mark,-1,book)
 			if crew:
 				var line:String="SMART    /    "+OrderNotes.NOTES[job]
 				label(origin,y+272,line,fit_size(line,book,17,TEXT_WIDTH[0]),mark,-1,book)
@@ -407,7 +440,7 @@ func _draw():
 				var top:=y+304+72*i
 				box(x+24,top,672,1,RULE)
 				box(x+24,top+16,3,40,mark if i==0 else BRASS)
-				label(x+40,top+32,"FIELD TIP" if i else "BEST AGAINST" if crew else "COUNTER",17,mark if i==0 else BRASS,-1,heavy)
+				label(x+40,top+32,"FIELD TIP" if i else "BEST AGAINST" if crew or spell else "COUNTER",17,mark if i==0 else BRASS,-1,heavy)
 				_copy(origin,top+32,data[i+2],i+1,PAPER if not i else SUB)
 	else:
 		label(x,y+216,"NO CARDS YET",30,PAPER,PANEL_WIDTH,heavy)

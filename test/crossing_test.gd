@@ -44,7 +44,7 @@ func _survey():
 	# crews also need safe clearance for the completed deck. Account for
 	# each lost grid cell so changing either survey trips this regression.
 	var protected:={"Crew fence":49,"Works apron":8,"Workshop eave":4,
-		"Too close to the rocks":10,"Soft ground sign":3}
+		"Too close to the rocks":10}
 	var fresh:=0
 	var saved:=0
 	for x in range(-103,104):
@@ -57,13 +57,13 @@ func _survey():
 			elif protected.has(why) and map.reason(p,true).is_empty():
 				protected[why]-=1
 				saved+=1
-	check(saved*.0625==289.125,"Existing crew survey: %d quarter-metre cells"%saved)
-	check(fresh*.0625==284.5,"New purchase survey: %d quarter-metre cells"%fresh)
+	check(saved*.0625==292.8125,"Existing crew survey: %d quarter-metre cells"%saved)
+	check(fresh*.0625==288.375,"New purchase survey: %d quarter-metre cells"%fresh)
 	for why in protected:
 		check(protected[why]==0,"%s clearance changed by %d cells"%[why,-protected[why]])
 	check(map.sites.size()==18 and map.sites.all(func(p):return map.buildable(p)),"All surveyed placements legal")
 	check(map.road[map.Pass.CROSSING.x]==map.road[map.Pass.CROSSING.y] and map.road[map.Pass.CROSSING.x]==Vector2.ZERO,"Both visits cross the same plate")
-	check(map.valve(Vector2.ZERO)>=0,"Crossing is a charged spill site")
+	check(map.spill_site(Vector2.ZERO),"The crossing accepts a spill from either approach")
 
 func _salvage(arm:int):
 	var g:=_road()
@@ -165,8 +165,8 @@ func _spill(arm:int):
 	g.enemies.sort_custom(g._ahead)
 	g.step(.15)
 	check(picker.hook==w.id,"Picker winds while the other queue sees the Toll collector")
-	check(g.use_spill(Vector2.ZERO) and g.spill.duration==Game.VALVE_SECONDS,
-		"The painted crossing plate is in reach of its grate")
+	check(g.use_spill(Vector2.ZERO) and g.spill.duration==Game.SPILL_SECONDS,
+		"A spill at the junction covers both approaches with normal duration")
 	check(not boss.warning and picker.hook==-1 and w.owner==-1,
 		"One spill cancels claims on both arms")
 	check(g.collect(w.id) and g.pickups.saved==1,"Claimed wreck is still redeemable")

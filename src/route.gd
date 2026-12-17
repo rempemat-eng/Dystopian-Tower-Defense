@@ -9,7 +9,7 @@ const RADIO:=[
 	"Empty on the way in. Ticketed on the way back. You’ll see the same cab twice.",
 	"Both benches are on shift. Watch the chalk at the scales.",
 	"Assay’s signed. They need the freight stamp on the other side of the line.",
-	"The deck stays dry. Tell me which bank you want us to hold."
+	"The tide stays below the bridge. Which bank do we hold?"
 ]
 const MODES:=["RELIEF","STANDARD","DROUGHT"]
 const FITS:=["STOCK","WIDE SPILL","SAFETY CABLE","BACKFLUSH","QUICK WINCH","RESERVE TANK","CREW VAN"]
@@ -26,7 +26,7 @@ const ORDERS:={
 	"salt":"East rail pad 02 closed.",
 	"coast":"Defend all three wet banks."
 }
-const RULES:=["53% HP   /   Free first spill   /   3 s hooks","1 water per spill   /   2 s hooks   /   20 water","15 water  /  Escorts  /  Spill on boss warning"]
+const RULES:=["53% HP   /   20 water   /   3 s hooks","20 water   /   2 s hooks","15 water  /  Escorts  /  Armoured boss"]
 const SHADE:=0x372e2b
 const IRON:=0x141d21
 const RUST:=0x8d4130
@@ -822,7 +822,6 @@ func _footer():
 			var opening:=str(site.equipment.get("relief",53))
 			if site.equipment.has("relief_end"):opening+="–"+str(site.equipment.relief_end)
 			rule=rule.replace("53%",opening+"%")
-		if i==1 and h.app.fitting==3:rule=rule.replace("1 water","2 water")
 		if i==2:rule=site.equipment.get("hard_rule",rule)
 		if fuel:rule=rule.replace("water","fuel")
 		if overtime:
@@ -885,10 +884,10 @@ func _spanner(p:Vector2):
 	h.draw_line(p+d,p+d*1.84,h.IRON,9,true)
 
 const NOTES:=[
-	["Spill for 5 s in a 4 m radius.","Valves give 10 s in a 5.5 m radius.","High line pays two kill marks."],
-	["50% wider spills for half the time.","Roads    /    6 m for 2.5 s","Valves    /    8.25 m for 5 s"],
+	["The Spillway costs 60 scrap.","Click anywhere on the road.","High line pays two kill marks."],
+	["A 50% wider pool that lasts","half as long. Catch a whole queue","before it breaks apart."],
 	["Run back delays Picker hooks","by 1.5 s within reach. High line","gives up its second kill mark."],
-	["Double the spill duration.","10 s on roads, 20 s on valves.","Paid spills cost 2 water."],
+	["Double the spill duration.","Each use costs twice as much","scrap. Save it for a long queue."],
 	["Tow reels take 1 s per wreck.","Reels collect up to 18 scrap.","Manual salvage pays in full."],
 	["Repair the depot for 40 scrap","instead of 80. You can only","repair once per run."],
 	["Swap one unused crew once.","Pause between waves from wave 6.","No depot repairs for the entire run."]

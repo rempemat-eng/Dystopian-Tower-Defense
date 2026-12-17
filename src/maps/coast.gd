@@ -12,8 +12,7 @@ const ROAD=[
 ]
 const POCKETS=[Vector2i(25,59),Vector2i(98,150),Vector2i(208,246)]
 const SIDES=[1.,1.,1.]
-const SOFT_ZONES=[Vector2i(64,84),Vector2i(164,189),Vector2i(249,267)]
-const SPILL_SITES=[44,108,229]
+const BANK_STATIONS=[44,108,229]
 const SCENERY=[
  ["intake",Vector2(-1.34,-4.3),Vector2(1.6,1.91),0.],
  ["hall",Vector2(-7.9,-6.3),Vector2(2.12,1.78),0.],
@@ -99,13 +98,13 @@ static func definition()->Dictionary:
 		"airfield":{"high":.06,"tow":true,"landing_rise":1.64},
 		"sky":[Vector2(-23.07,-12.287),Vector2(-18,-11.29),Vector2(-16,-5),Vector2(-12,-2.6),Vector2(-4,2.66),Vector2(5.1,3.9),Vector2(11,1.7),Vector2(14.76,-1.379),Vector2(17.66,-1.436),Vector2(19.894,-1.738)],
 		"ridge":[Vector2(-23.07,-12.287),Vector2(-18,-11.29),Vector2(-16,-5),Vector2(-8,-3),Vector2(1,-1.5),Vector2(8,-2.12),Vector2(14.76,-1.379),Vector2(17.66,-1.436),Vector2(19.894,-1.738)],
-		"high_from":8,"soft":SOFT_ZONES,"grates":SPILL_SITES,"outside":"Beyond the sea wall",
+		"high_from":8,"outside":"Beyond the sea wall",
 		"scenery":SCENERY,"blocks":[0,1,2,3,4,6,11],"rocks":[],"reservoir":Vector2.ZERO,"basin":Vector2.ZERO,
 		"bounds":Rect2(-26.2,-13.,52.4,26.),"clearance":2.04,
 		"waves":waves,"convoy":roster,"equipment":{"pressure":{"reach":4.5,"plant":["intake","hall","screens","tanks","gate","manifold","outfall","penstock","wash"]},
-			"tracks":TRACKS,"inlet":INLET,"outfall":true,"restriction":"dry","relief":90,"relief_end":99,"pockets":POCKETS,"sides":SIDES,
+			"tracks":TRACKS,"inlet":INLET,"outfall":true,"restriction":"dry","relief":90,"relief_end":99,"bank_stations":BANK_STATIONS,"pockets":POCKETS,"sides":SIDES,
 			"late_hp":1.0+DROUGHT_BONUS*.01,"late_from":6,
-			"hard_rule":"15 water · Escort +2 Tenders · +%d%% HP W6+ · Spill tug"%DROUGHT_BONUS,
+			"hard_rule":"15 water · Escort +2 Tenders · +%d%% HP W6+"%DROUGHT_BONUS,
 			"tool":{"key":"C","label":"PUMP","guide":"Dry one numbered bank for 16 s each wave.","hint":"Choose a bank to keep dry"}},
 		"palette":{"foam":Color("b2ccbb"),"estuary":Color("2d695c"),"iron":Color("33494b")},
 		"star_water":13,"goal":0,"objective":"NO TENDER LEAKS"

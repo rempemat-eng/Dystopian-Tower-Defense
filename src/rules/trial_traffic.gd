@@ -87,7 +87,7 @@ func _pressure(g):
 		var e:Dictionary=g.enemies[i]
 		if e.type in ["kite","bike"] or e.get("passing",false):continue
 		e.pushing=false
-		if rear and rear.get("gallery",false)==e.get("gallery",false) and rear_edge(e)-rear.distance<=rear.length*.5+.33+bend[rear.segment]:
+		if rear and rear.get("burrowed",false)==e.get("burrowed",false) and rear_edge(e)-rear.distance<=rear.length*.5+.33+bend[rear.segment]:
 			g._jam(e)
 			g._jam(rear)
 			if rear.type=="breaker":_buffer(g,rear,e)
@@ -106,7 +106,7 @@ func _pressure(g):
 
 func _clear(g,escort:Dictionary,lane:bool)->bool:
 	for other in g.enemies:
-		if other.id==escort.id or other.type=="kite" or other.get("gallery",false):continue
+		if other.id==escort.id or other.type=="kite" or other.get("burrowed",false):continue
 		if lane:
 			if other.type!="bike" and not other.get("passing",false):continue
 			if absf(other.distance-escort.distance)<3.5:return false
@@ -197,7 +197,7 @@ func advance(g):
 				shoulder=e
 				if e.type=="bike":
 					# Leave room for a rider to clear the entry lane before
-					# overtaking. Reserve the same space on gallery exits.
+					# overtaking. Reserve the same space on resurfacing.
 					var held:bool=e.distance<e.get("lane_lock",-INF) and e.delay<g.DELAY_LIMIT
 					var offset:=_rider_lane(g,e)
 					e.weave=move_toward(e.weave,offset,4.2*g.TICK)

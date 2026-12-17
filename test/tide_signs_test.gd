@@ -3,7 +3,7 @@ extends SceneTree
 ## particular the end of a surge is not always the next dry instant.
 const Board:=preload("res://src/tide_signs.gd")
 const MapDef:=preload("res://src/map.gd")
-const Signs:=preload("res://src/soft_ground.gd")
+const Survey:=preload("res://src/road_survey.gd")
 var checks:=0
 var failed:=0
 
@@ -72,9 +72,6 @@ func _position(map:MapDef,visible_banks:=3):
 				var n:Vector2=p.direction_to(map.road[j+1]).orthogonal()*map.equipment.sides[i]
 				if box.grow(17).has_point(MapDef.screen(p+n*1.41)): clear=false
 		_check(clear,"Widest sign leaves the road and Tender path clear")
-		var valve:=Signs.spill_anchor(map.SPILL_SITES[i],map)
-		var pixel:=MapDef.screen(Vector2(valve.x,valve.z))
-		_check(not box.grow(24).has_point(pixel),"No cover over the existing valve icon")
 	app.lifting=false
 	_check(Board.hit(app,Board.plate(map,1,true).get_center())==-1,"Passive indicators do not capture input")
 
@@ -118,9 +115,9 @@ func _tracking(map:MapDef):
 	for i in 3:
 		# Project the pump marker from its site, independently of the sign's
 		# 2D projection. Fit stretches ground depth, never post height.
-		var index:int=map.SPILL_SITES[i]
+		var index:int=map.equipment.bank_stations[i]
 		var site:Vector2=map.road[index]
-		var peg:=Vector3(site.x,.61,site.y)-Signs.edge(index,map.road)*2.689*float(map.equipment.sides[i])
+		var peg:=Vector3(site.x,.61,site.y)-Survey.edge(index,map.road)*2.689*float(map.equipment.sides[i])
 		if i==0:peg=Vector3(-10.47,0.,-4.18) # surveyed P04 elbow
 		var origin:=Board.plate(map,i,true)
 		for zoom in [1.,1.4,MapDef.PLAY_ZOOM,2.,3.]:
@@ -147,9 +144,6 @@ func _west_gate(map:MapDef):
 		_check(quiet.get_center()==target.get_center() and not map.buildable(MapDef.ground(target.get_center())),
 			"The number stays over the reserved service walk")
 		_check(Board.hit(app,target.get_center()+shift)==0,"Pump hit follows the service walk")
-		var old:=Signs.spill_anchor(map.SPILL_SITES[0],map)
-		var retired:=MapDef.screen(Vector2(old.x,old.z))+Vector2(-55,51)
-		_check(Board.hit(app,retired+shift)<0,"Old label is no longer a pump target")
 		# The Lock opening fills the three adjoining sites. Test generous
 		# footings through to the mast, including the wider aiming plate.
 		for j in 3:

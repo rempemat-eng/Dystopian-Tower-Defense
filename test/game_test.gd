@@ -313,15 +313,16 @@ func _spill():
 	point=Vector2(picker.x,picker.z)
 	_check(not g.use_spill(Map.LAKE) and not g.use_spill(Vector2.INF) and g.water==20,"No charge for invalid site")
 	g.water=1
-	_check(not g.use_spill(point),"Protect last water")
-	g.water=20
-	_check(g.use_spill(point) and not g.use_spill(point) and g.water==19,"One spill per wave costs one water")
+	g.scrap=59
+	_check(not g.use_spill(point) and g.scrap==59,"No debt for a release")
+	g.scrap=60
+	_check(g.use_spill(point) and not g.use_spill(point) and g.water==1 and g.scrap==0,"Last water stays in the tank")
 	_check(picker.tow==-1 and w.owner==-1 and g.collect(w.id),"Spill recovers moving load")
 	var glider:=_unit(g,"k",picker.distance)
 	g.step(.25)
 	_check(is_equal_approx(picker.velocity,picker.speed*.3) and glider.velocity==glider.speed,"Water slows only ground")
-	g.step(4.75)
-	_check(g.spill.is_empty() and not g.charged,"Five second effect expires")
+	g.step(5.75)
+	_check(g.spill.is_empty() and not g.charged,"Six second effect expires")
 	g._finish_wave()
 	_check(g.charged,"New wave recharges spillway")
 	g=_road()
@@ -334,17 +335,15 @@ func _spill():
 
 
 func _augers():
-	for zone in Map.SOFT_ZONES:
-		var g:=_road()
-		var e:=_unit(g,"c",g._distances[zone.x]-.08)
-		e.age=3.25
-		g.step(Game.TICK)
-		_check(not e.burrowed,"Age alone cannot trigger a dive")
-		g.step(.1)
-		_check(e.burrowed and not Game._targetable("sight",e) and not Game._targetable("mortar",e) and Game._targetable("watch",e),"Only the observer follows a submerged drill")
-		e.distance=g._distances[zone.y]
-		g.step(Game.TICK)
-		_check(not e.burrowed,"Surfaces at the painted exit")
+	var g:=_road()
+	var e:=_unit(g,"c",14.)
+	e.age=3.25
+	g.step(Game.TICK)
+	_check(not e.burrowed,"Age alone cannot trigger a dive")
+	g._hit({"type":"repeater"},e,600,false)
+	_check(e.burrowed and not Game._targetable("sight",e) and not Game._targetable("mortar",e) and not Game._targetable("watch",e),"Blind to ordinary posts")
+	g.step(2.)
+	_check(not e.burrowed,"Surfaces after two seconds")
 
 
 func _defeat():
@@ -355,20 +354,17 @@ func _defeat():
 	_check(g.phase=="lost" and g.water==0 and not g.start_wave() and not g.build(Map.start_site,"comb"),"Loss is terminal")
 
 func _pass():
-	for i in Map.SPILL_SITES:
+	for i in [80,190,300,458]:
 		var g:=_road()
-		var p:=Map.road[i]
-		_check(Map.valve(p+Vector2(2.25,0))==i and Map.valve(p+Vector2(2.26,0))<0,"Valve snap boundary")
-		_check(g.use_spill(p+Vector2(0,1.8)) and Vector2(g.spill.x,g.spill.z)==p,"Shoulder valve releases water at road center")
-		_check(g.spill.radius==5.5 and g.spill.time==10. and g.water==19,"Valve lasts twice as long at normal cost")
+		var p:Vector2=Map.road[i]+Vector2(.08,.03)
+		_check(g.use_spill(p) and Vector2(g.spill.x,g.spill.z)==p,"Point selected without snapping")
+		_check(g.spill.radius==4.5 and g.spill.time==6. and g.water==20,"Constant reach and duration")
 		var unit:=_unit(g,"r",3)
-		unit.x=p.x+5.45
+		unit.x=p.x+4.5
 		unit.z=p.y
-		_check(g._wet(unit),"Boosted reach")
-		unit.x=p.x+5.6
-		_check(not g._wet(unit),"Boosted limit")
-		g.step(10)
-		_check(not g.spill,"Reservoir drains")
+		_check(g._wet(unit),"Includes pool edge")
+		unit.x=p.x+4.6
+		_check(not g._wet(unit),"No hidden bonus")
 	for wave in [5,6]:
 		var g:=_road()
 		g.wave=wave

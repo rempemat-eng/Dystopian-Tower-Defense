@@ -78,8 +78,13 @@ func yard():
 	check(not dry.use_spill(Vector2(6.,2.15)) and dry.charged==false,"Dry shift has no auxiliary power")
 	check(dry.rules.call_lift(dry) and not dry.rules.call_lift(dry),"Dry shift still has one brake")
 	g.start_wave()
-	check(not g.use_spill(Vector2(-10.,2.15)) and g.water==20,"Cannot waste fuel under the trestle")
-	check(g.use_spill(Vector2(6.,2.15)) and g.water==19,"Discharge costs one fuel")
+	var sling:=incoming(g,"l",5.)
+	check(sling.height==g.rules.RISE and g.use_spill(g._point(sling)) and g._wet(sling),"Wash cargo on the high deck")
+	var quay:=Layout.make()
+	quay.start_wave()
+	var cash:=quay.scrap
+	check(quay.use_spill(Vector2(6.,2.15)) and quay.water==20 and quay.scrap==cash-quay.spell_cost("spill"),"Water pumped with scrap leaves the diesel intact")
+	check(g.water==quay.water and g.spill.radius==quay.spill.radius and g.spill.duration==quay.spill.duration,"Same release before and after the lift")
 
 func occupancy():
 	var g=setup()

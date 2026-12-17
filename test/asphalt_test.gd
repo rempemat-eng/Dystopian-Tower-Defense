@@ -51,7 +51,7 @@ func _paint(end:Vector3):
 
 # Every wear facet must share an edge with another one. A bare three-point
 # mark projects as a needle on the lower camera, even at native resolution.
-func _surface(b:Asphalt.Batch,what:String,kerb:=false):
+func _surface(b:Asphalt.Batch,what:String):
 	var edge_count:={}
 	var faces_up:=true
 	for i in range(0,b.verts.size(),3):
@@ -60,7 +60,6 @@ func _surface(b:Asphalt.Batch,what:String,kerb:=false):
 			var z:=b.verts[i+(j+1)%3]
 			var edge:=[a,z] if a<z else [z,a]
 			edge_count[edge]=edge_count.get(edge,0)+1
-		if kerb and (b.verts[i].y>.07 or b.verts[i].y<.040):continue
 		if b.normals[i].y<=0.:faces_up=false
 	var loose:=0
 	for i in range(0,b.verts.size(),3):
@@ -78,18 +77,12 @@ func _surface(b:Asphalt.Batch,what:String,kerb:=false):
 func _roads():
 	for id in 4:
 		var map:=preload("res://src/map.gd").new(id)
-		var signs:=preload("res://src/soft_ground.gd").new(map)
 		for lane in [map.road,map.lower]:
 			if lane.is_empty():continue
 			var b:=Asphalt.Batch.new()
 			var wear:=Asphalt.new()
 			wear.lay(b,lane,.038,Color.SANDY_BROWN,Color.SILVER,418,[32,72,112,146,177,218,278,321])
 			_surface(b,"Stop %d wear"%id)
-			b=Asphalt.Batch.new()
-			for zone in map.SOFT_ZONES:
-				signs._wash(b,zone,lane)
-			_surface(b,"Stop %d trench kerbs"%id,true)
-		signs.free()
 	var terrain:=preload("res://src/terrain.gd").new()
 	terrain.rng.seed=944
 	for size in [.066,.123]:
@@ -153,31 +146,6 @@ func _join_geometry():
 		paving[p]=material
 	_check(matched>900 and ok,"Eastern cut uses common camber shading across the diagonal and adjoining surfaces")
 	terrain.free()
-
-func _kerb_mounts():
-	const Signs:=preload("res://src/soft_ground.gd")
-	for id in 4:
-		var road:=preload("res://src/map.gd").new(id)
-		var signs:=Signs.new(road)
-		for lane in [road.road,road.lower]:
-			if lane.is_empty():continue
-			var edges:={}
-			var wash:=Asphalt.Batch.new()
-			for zone in road.SOFT_ZONES:signs._wash(wash,zone,lane)
-			for i in range(0,wash.verts.size(),3):
-				if minf(wash.verts[i].y,minf(wash.verts[i+1].y,wash.verts[i+2].y))>0.:continue
-				for k in 3:
-					var at:=wash.verts[i+k]
-					if at.y>.024:edges[Vector2(at.x,at.z)]=true
-			var secure:=true
-			for zone in road.SOFT_ZONES:
-				for i in range(zone.x,zone.y+1):
-					var n:=Signs.edge(i,lane)
-					for s:float in [-1.,1.]:
-						var bed:=Signs._point(i,lane)+n*.9*s
-						if not edges.has(Vector2(bed.x,bed.z)):secure=false
-			_check(secure,road.title+" has a buried lip under both castings")
-		signs.free()
 
 func _survey():
 	for reverse in [false,true]:
@@ -247,7 +215,6 @@ func _initialize():
 	_junction_wear()
 	_survey()
 	_join_geometry()
-	_kerb_mounts()
 	_roads()
 	_oil()
 	_paint(Vector3(12.11,.1,7.234))

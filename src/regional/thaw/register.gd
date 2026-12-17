@@ -16,7 +16,6 @@ const ROAD:=[
 const SITES:=[Vector2(12.88,-5.0),Vector2(-13.1,-3.04),Vector2(-6.3,-6.14),Vector2(-1.88,-3.58),
 	Vector2(15.23,-4.76),Vector2(8.67,2.1),Vector2(4.72,2.41),Vector2(.44,5.61),
 	Vector2(-12.57,3.58),Vector2(14.43,3.31),Vector2(19.49,1.51)]
-const GRATES:=[95,218,341]
 const SHOPS:=[
 	["heat",Vector2(-21.7,-3.6),Vector2(4.34,2.52),0.],
 	["barn",Vector2(-23.3,4.35),Vector2(3.21,2.06),0.],
@@ -75,10 +74,10 @@ static func make(mode:=1)->Game:
 		"rules":preload("res://src/regional/thaw/returns.gd"),
 		"backdrop":"res://src/regional/thaw/scenery.gd",
 		"depot":ROAD.back(),"road":ROAD,"shoulder":1.03,"shoulder_run":4,
-		"sky":ROAD,"ridge":ROAD,"high_from":9,"soft":[],"grates":GRATES,
+		"sky":ROAD,"ridge":ROAD,"high_from":9,
 		"scenery":SHOPS,"blocks":[0,1,2,3],"rocks":[],"reservoir":Vector2.ZERO,"basin":Vector2.ZERO,
 		"bounds":Rect2(-25.2,-11.2,50.4,22.64),"clearance":2.12,"waves":shifts,"convoy":roster,
-		"equipment":{"relief":75,"relief_end":82,"late_from":6,"late_hp":1.04},"palette":{},
+		"equipment":{"service_stops":[95,218],"relief":75,"relief_end":82,"late_from":6,"late_hp":1.04},"palette":{},
 		"star_water":10,"goal":3,"objective":"STOP THREE PURGES"}
 	var g:=Shift.new(0,mode,0,spec)
 	g.reserve_id="oil"

@@ -144,7 +144,3 @@ static func apply(g):
 			g.waves[i].gap-=.23
 	if g.stop<2:preload("res://src/regional/line/trims/pass.gd").apply(g)
 	else:preload("res://src/regional/line/trims/coast.gd").apply(g)
-	# The linked Pass replaces all classic drill trains. Check the actual
-	# orders after escort and difficulty changes, including challenge runs.
-	if g.stop==0 and not g.overtime and not g.waves.any(func(row):return "c" in row.formation):
-		g.map.omit_galleries()

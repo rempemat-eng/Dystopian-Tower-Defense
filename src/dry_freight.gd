@@ -5,10 +5,10 @@ const Flight=preload("res://src/flight.gd")
 const Queue=preload("res://src/grade_traffic.gd")
 const BREAKER:={"name":"Breaker","type":"breaker","trial":"breaker","length":1.59,
 	"hp":84,"speed":3.2,"reward":2,"damage":2,"compression":0.,"passing":false,
-	"hint":"Shoves after 1 s in a queue. Wash the buffer first."}
+	"hint":"Shoves after 1 s in a queue. Hit it before the shove."}
 const CHIEF:={"type":"chief","name":"Road boss","trial":"chief","speed":3.45,"length":1.8,
 	"hp":128,"damage":4,"reward":4,"flag":0.,"flag_used":false,
-	"hint":"Flags an escort past a jam. Wash the car during the signal."}
+	"hint":"Flags an escort past a jam. Cover the next bend."}
 const DRAW:={"type":"boss","machine":"draw","name":"Last Draw","trial":"train","speed":2.05,"length":2.42,
 	"hp":340,"damage":20,"reward":50,"hint":"Cut 8 from the raid per trailer. The cab takes 4."}
 
@@ -43,7 +43,7 @@ static func _next(g,cab:Dictionary,index:int,direction:int)->Dictionary:
 
 static func _contact(g,e:Dictionary,i:int):
 	var lead:=_next(g,e,i,-1)
-	if lead and not lead.get("gallery",false) and lead.distance-e.distance<=Queue.gap(g,e,lead)+.24:
+	if lead and not lead.get("burrowed",false) and lead.distance-e.distance<=Queue.gap(g,e,lead)+.24:
 		Buffer._buffer(g,e,lead)
 	elif e.compression:
 		e.spent=true

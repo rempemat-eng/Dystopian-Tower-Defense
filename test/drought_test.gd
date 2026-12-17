@@ -103,11 +103,13 @@ func _washed() -> void:
 	g = _road()
 	boss = _place(g, "X", Game.DROUGHT_LINE)
 	g.step(1.0)
-	check(g.use_spill(Vector2(boss.x, boss.z)) and g.water == 14, "The warning can be washed for one water")
+	var before:=g.scrap
+	check(g.use_spill(Vector2(boss.x, boss.z)) and g.water == 15 and g.scrap == before - g.spill_cost(),
+		"A paid wash clears the warning without draining water")
 	g.step(2.0)
 	check(not boss.has("drought_line") and not boss.warning and not boss.rush and not boss.armor,
 		"No delayed plating or repeated special warning")
-	g.step(Game.VALVE_SECONDS + 3.5)
+	g.step(Game.SPILL_SECONDS + 3.5)
 	g._kill(_place(g, "h", boss.distance + 5.0))
 	g.step(Game.TICK)
 	check(boss.warning == Game.WARNING_SECONDS, "Subsequent warnings still react to wrecks")

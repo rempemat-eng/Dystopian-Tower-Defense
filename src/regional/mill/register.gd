@@ -69,7 +69,7 @@ static func definition()->Dictionary:
 		"backdrop":"res://src/regional/mill/scenery.gd",
 		"id":"mill","title":"Rag mill","start":SITES.front(),"sites":SITES,
 		"depot":CISTERN.back(),"road":RETURN,"lower":FREIGHT,"out":CISTERN,"shoulder":.98,"shoulder_run":3,
-		"sky":sky,"ridge":sky,"high_from":9,"soft":[],"grates":[144,224,311],
+		"sky":sky,"ridge":sky,"high_from":9,
 		"scenery":SHOPS,"blocks":[0,1,2,3,4,5,6,7,8,9,10,11],"rocks":[],"reservoir":Vector2.ZERO,"basin":Vector2.ZERO,
 		"bounds":Rect2(-25.,-11.37,50.,22.94),"clearance":1.97,"waves":shifts,"convoy":roster,
 		"equipment":{"relief":81,"relief_end":91},"palette":{},"star_water":10,"goal":2,"objective":"STOP TWO REPAIRS"}

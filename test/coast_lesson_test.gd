@@ -97,7 +97,7 @@ func run():
 	var wet:Dictionary=app.tutor.driver
 	var buggy:Dictionary=drill.enemies[2]
 	var water:Vector2=app.tutor.aim
-	var other:=Map.screen(live.map.road[live.map.SPILL_SITES[1]])
+	var other:=Map.screen(live.map.road[live.map.equipment.bank_stations[1]])
 	check(drill!=live and drill.phase=="wave" and live.enemies.is_empty(),"Separate wave without live traffic")
 	check(wet.type=="tender" and wet.distance<buggy.distance and drill.rules.flooded(0),"Tender starts behind a Buggy at high tide")
 	press(KEY_C)
@@ -155,6 +155,7 @@ func run():
 	var relief:Game=app.game
 	relief.wave=2
 	relief.water=1
+	var budget:=relief.scrap
 	app.tutor.begin()
 	advance(34)
 	await refresh()
@@ -162,6 +163,6 @@ func run():
 	app.click(preload("res://src/tide_signs.gd").plate(app.game.map,0,true).get_center()+app.layer.position)
 	check(app.lesson=="dry","Number board works in the lesson at enlarged HUD scale")
 	advance(38)
-	check(app.game==relief and relief.free_spill and relief.water==1 and relief.rules.pumped<0,"Practice preserves last water and free spill")
+	check(app.game==relief and relief.charged and relief.scrap==budget and relief.water==1 and relief.rules.pumped<0,"Practice preserves scrap, the last water and Spillway readiness")
 	print("Coast lesson: %d checks, %d failed"%[checks,failures])
 	quit(1 if failures else 0)

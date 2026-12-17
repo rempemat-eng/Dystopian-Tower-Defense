@@ -32,7 +32,7 @@ const DEST:="res://review/logic"
 
 # Use the live chainage, never infer a branch from x or an overlapping road pixel.
 func section(g,e)->String:
-	if e.type=="kite" or e.burrowed or e.get("gallery",false) or abs(e.x)>27.:return ""
+	if e.type=="kite" or e.burrowed or abs(e.x)>27.:return ""
 	var n:int=e.segment
 	var band:=0
 	match g.map.id:

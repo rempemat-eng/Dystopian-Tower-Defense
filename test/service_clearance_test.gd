@@ -226,7 +226,9 @@ func _scale(map:Map):
 		flush=flush and Service.WEIGHBRIDGE.grow(.001).has_point(plan)
 		margin=maxf(margin,_distance(plan,near))
 		top=maxf(top,point.y)
-	check(flush and margin<1.09 and top<.05,"Inbound scale flush within the hover footprint and lane, %.3f m"%margin)
+	check(flush and margin<1.09 and top<.05,"Inbound scale flush within the surveyed footprint and lane, %.3f m"%margin)
+	check(not steel.colors.has(Service.LINEN),"Scale has no white stop bars")
+	check(absf(Service.CONCRETE.get_luminance()-Color("484340").get_luminance())<.055,"Approach concrete blends into the road")
 	var office:=Service.new()
 	office._weigh_office()
 	var legible:=0

@@ -4,6 +4,7 @@ const WindowControls=preload("res://src/window_controls.gd")
 const PaintCode=preload("res://src/union_mark.gd")
 const OrderNotes=preload("res://src/dispatch_aim.gd")
 const Notes=preload("res://src/field_notes.gd")
+const Actions=preload("res://src/spells.gd")
 const Dry=preload("res://src/dry_ticket.gd")
 var _trial_manifest:=[]
 func trial_specs()->Array:
@@ -88,7 +89,7 @@ func fold(dt:float):
 	if not app.prefs.get("fade_hud",false):
 		if quiet.idle:quiet.wake(self)
 		return
-	var needed:bool=app.modal!="" or app.lesson!="" or app.tutor.practicing() or app.chosen!="" or app.selected>=0 or app.dragging or app.spilling or app.aiming or app.lifting
+	var needed:bool=app.modal!="" or app.lesson!="" or app.tutor.practicing() or app.chosen!="" or app.selected>=0 or app.dragging or app.aimed_spell or app.aiming or app.lifting
 	needed=needed or app.navigation._frame.has_point(app.cursor) or (app.game.fan and app.wind.hit(app.cursor))
 	needed=needed or _loss_left>0. or app.wave_intro>0. or app.wave_clear>0. or app.duration>0. or cab_hint!="" or app.game.water!=_target.x
 	needed=needed or (alarm.cue!="" and (alarm.cue!="tide" or (app.game.phase=="wave" and alarm.left<=4))) or quiet.danger(app.game)
@@ -113,7 +114,8 @@ func refresh():
 	r.observe(game.repairs)
 	r.observe(game.sweep)
 	r.observe(game.wrecks.size())
-	r.observe(game.charged)
+	r.observe(game.spell_count)
+	for id in Actions.IDS:r.observe(ceili(game.spell_cooldown(id)*10.))
 	r.observe(app.prefs.scale)
 	r.observe(app.prefs.tilt)
 	r.observe(app.speed)
@@ -121,7 +123,7 @@ func refresh():
 	r.observe(app.selected)
 	r.observe(app.chosen)
 	r.observe(app.lifting)
-	r.observe(app.spilling)
+	r.observe(app.aimed_spell)
 	r.observe(app.aiming)
 	r.observe(app.dragging)
 	r.observe(app.lesson)
@@ -159,7 +161,7 @@ func refresh():
 		r.observe(cab.get("rest",0.)>0.)
 	if game.fan:r.observe(app.wind.hit(app.cursor))
 	# Ground targets, moving wrecks and held reels have live context text.
-	var live:bool=app.spilling or app.lifting or app.aiming or app.chosen!="" or (not game.wrecks.is_empty() and app.on_board(app.cursor) and not app.wreck_at(app.cursor).is_empty())
+	var live:bool=app.aimed_spell or app.lifting or app.aiming or app.chosen!="" or (not game.wrecks.is_empty() and app.on_board(app.cursor) and not app.wreck_at(app.cursor).is_empty())
 	r.observe(live)
 	if live or r.changed or drawn_selection!=app.selected or drawn_scale!=app.prefs.scale:queue_redraw()
 
@@ -454,7 +456,7 @@ const BEHAVIOR = [
 	"Leaves a wreck. Shoves traffic and crushes scrap.",
 	"Hooks for %.0f s. Destroy it to recover its tow."%Game.HOOK_SECONDS,
 	"Skims the lake. Flies the ridge from wave 8.",
-	"Enters a gallery. Watch for the inspection cut.",
+	Game.AUGER_DIG+" Watch its dust trail.",
 	"Jam or wreck ahead? %.0f s warning, then a 3 s ram."%Game.WARNING_SECONDS
 ]
 
@@ -544,7 +546,7 @@ func _draw():
 			if game.mode==0:_preview()
 			if app.lesson in ["","traffic"]:
 				_dispatch()
-				if not app.chosen and app.selected<0 and not app.spilling and not app.lifting and not app.aiming:
+				if not app.chosen and app.selected<0 and not app.aimed_spell and not app.lifting and not app.aiming:
 					spend_receipt()
 		elif app.lesson in ["lift","pump","vent"]:_crew()
 		if app.lesson in ["","traffic"]:hint()
@@ -687,18 +689,18 @@ func _advice(board,spec:Dictionary)->String:
 		"buggy":return "%d %s on arrival"%[manifest_take(spec,board),_unit()]
 		"hauler":return "Collect wrecks"
 		"scrapper":return "Collect before tow"
-		"crawler":return "Cover tunnel exits"
+		"crawler":return "Fit Listening set"
 		"kite":return "Ratchet or Cloudburst"
 		"tipper":return "Fan clears dust"
 		"flatbed":return "Lift wrecks early"
 		"tender":return "Guard wet banks" if board.restriction=="dry" else "Pump wet banks"
 		"boss":
-			if board.mode==2:return "Spill on first warning"
+			if board.mode==2:return "Strip boss armour"
 			match spec.get("machine",""):
 				"jack":return "Lift its marked wreck"
 				"rake":return "Fan clears dust"
 				"tug":return "Opens all gates"
-			return "Spill to stop ram"
+			return "Guard the last bend"
 	return spec.get("hint","")
 
 func dispatch_preview(board)->String:
@@ -811,11 +813,11 @@ func lesson_tip()->String:
 			if game.phase=="build":
 				match game.wave:
 					3:return "Select a crew and choose one of its two upgrades."
-					4:return "Spillway    /    Press B in a wave, then click a blue grate."
+					4:return "Spillway    /    Optional flood for %d scrap during a wave."%game.spill_cost()
 					5:return "Each light vehicle adds scrap to a wreck, up to 42."
-					8:return "When the ram charges in wave 10, press B to stop it."
+					8:return "Guard the last bend. The Toll collector charges in wave 10."
 			elif game.wave==2 and game.wrecks:return "Click for scrap now or risk a Picker stealing a bigger haul."
-			elif game.wave==4 and can_spill():return "B    /    Blue grates widen the pool and double its duration."
+			elif game.wave==4 and can_spill():return "B    /    Click the road to slow a queue for %d scrap."%game.spill_cost()
 		"limekiln":
 			if game.phase=="build":
 				match game.wave:
@@ -861,7 +863,7 @@ func _dispatch():
 		if boss.has("toll_line"):
 			var urgent:bool=boss.warning>0 or boss.rush>0
 			var debit:int=game.take_at_gate(boss.damage)
-			var counter:="B   STOP RAM" if can_spill() else ("SPILLWAY SPENT" if not game.charged else "LAST WATER")
+			var counter:=spill_status() if not can_spill() else "B   STOP RAM"
 			if boss.rush>0:counter="TOO LATE"
 			if not debit:counter="DEPOT SEALED"
 			var x0:=553.
@@ -885,7 +887,7 @@ func _dispatch():
 			return
 		tint=ORANGE if boss.warning>0 or boss.rush>0 else GOLD
 		meter=ram_fill(boss)
-	elif not app.chosen and app.selected<0 and not app.spilling and not app.lifting and not app.aiming:
+	elif not app.chosen and app.selected<0 and not app.aimed_spell and not app.lifting and not app.aiming:
 		var teach:=lesson_tip()
 		if game.phase=="build" or not text:
 			var spend:=idle_tip()
@@ -965,7 +967,7 @@ func breach_receipt()->String:
 
 func pressure_loss(amount:int,unit:="",forfeit:=0):
 	# Keep a short impression in the empty cells of the gauge. Voluntary
-	# water use (Spillway, Surge) never calls this.
+	# a Standpipe surge never calls this.
 	if _run_id!=app.game.get_instance_id():snap_counters()
 	# A later arrival in the same tick can still carry a load away
 	# but cannot take any more water or replace the decisive vehicle.
@@ -1314,13 +1316,35 @@ func top_bar():
 	_control_glyph("help",Rect2(right+129,6,45,34))
 	_control_glyph("pause",Rect2(right+178,6,50 if compact else 100,34))
 
-func _valve(x:int,y:int,available:bool):
-	var p:=Vector2(x,y)
-	var color:=AQUA if available else Color("95a6a3")
-	draw_circle(p,18,WELL,true,-1.,true)
-	draw_arc(p,14,0,TAU,20,color,4,true)
-	for i in 5: draw_line(p,p+Vector2.from_angle(i*TAU/5-.35)*14,color,3,true)
-	nut(x,y,6,IVORY)
+# The three calls keep their slots as dispatches unlock them. A clock
+# around the key refills with simulation time, including at double speed.
+func _spell_button(index:int,x:int,w:int):
+	var id:String=Actions.IDS[index]
+	var issued:bool=index<game.spell_count
+	var active:bool=app.aimed_spell==id
+	var ready:bool=game.spell_ready(id)
+	var ink:=STAMP if active else (CHALK if issued else SUB)
+	var left:float=game.spell_cooldown(id)
+	var title:String=["SPILLWAY","CHARGE","ROADBLOCK"][index]
+	if id=="spill" and ready and game.charging_ram():title="STOP RAM"
+	_key(id,_dock_slot(x,w),BASE if issued else INK,active)
+	label(x+2,675,title,fit_size(title,font,16,w-6),ink,w-4)
+	var center:=Vector2(x+16,693)
+	draw_circle(center,11.,DARK,true,-1.,true)
+	draw_arc(center,11.5,0,TAU,32,EDGE,2.,true)
+	if left>0.:
+		var fill:=1.-clampf(left/Actions.COOLDOWNS[index],0.,1.)
+		draw_arc(center,11.5,-PI*.5,TAU*fill-PI*.5,32,GOLD,2.5,true)
+	elif ready:
+		draw_arc(center,11.5,0,TAU,32,AQUA,2.,true)
+	label(x+5,698,Actions.KEYS[index],14,CHALK if issued else SUB,22,heavy)
+	if not issued:
+		label(x+29,698,"Stop %d"%Actions.STOPS[index],13,SUB,w-31)
+		return
+	var cost:int=game.spell_cost(id)
+	var color:=STAMP if active else (ORANGE if cost>game.scrap else (SUB if left>0 else GOLD))
+	nut(x+35,693,5,color)
+	label(x+40,699,str(cost),fit_size(str(cost),heavy,16,w-42),color,w-41,heavy)
 
 # Four-unit gutters. A change of loadout must never move Start or Spillway.
 func _dock_slot(x:int,w:int)->Rect2:
@@ -1381,7 +1405,6 @@ func dock():
 	box(-180,652,1640,68,INK)
 	box(-180,651,1640,1,EDGE)
 	var x:=808 if wide else 936
-	var w:=148 if wide else 168
 	for pin in [4,x-8]:
 		_stud(pin,660)
 		_stud(pin,708)
@@ -1391,15 +1414,11 @@ func dock():
 		var types:Array=game.tower_types()
 		var layout:=card_layout(types.size())
 		for i in types.size():_build_card(i,types[i],layout)
-	var available:=can_spill()
-	var left:=x+48
-	_key("spill",_dock_slot(x,w),BASE,app.spilling)
-	_valve(x+24,684,available)
-	label(left,678,"SPILLWAY",17,STAMP if app.spilling else CHALK,-1,heavy)
-	keycap(x+w-28,664,"B")
-	var status:=spill_status()
-	label(left,700,status,fit_size(status,font,16,w-56),STAMP if app.spilling else (GOLD if available else IVORY))
-	x+=w+4
+	var pitch:=68 if wide else 76
+	for index in Actions.IDS.size():
+		_spell_button(index,x,pitch-4)
+		x+=pitch
+	var w:=96 if wide else 112
 	if app.tutor.practicing():
 		_enamel(_dock_slot(x,w),INK)
 		var drill:="FAN DRILL" if game.fan else ("PUMP DRILL" if game.rules.has_method("pump") else "CRANE DRILL" if game.map.equipment.has("tool") else "REFIT DRILL" if app.lesson in ["inspect","refit","trade","paid"] else "TOW DRILL")
@@ -1408,32 +1427,30 @@ func dock():
 	elif game.phase=="build":
 		var unclaimed:bool=not game.wrecks.is_empty()
 		_key("launch",_dock_slot(x,w),ORANGE if unclaimed else AQUA)
-		for j in 2:
-			var p:=Vector2(x+12+j*10,684)
-			draw_polyline([p+Vector2(0,-10),p+Vector2(8,0),p+Vector2(0,10)],STAMP,4,true)
-		label(x+36,680,"START WAVE",fit_size("START WAVE",heavy,22,w-44),STAMP,w-44,heavy)
+		label(x+4,680,"START WAVE",fit_size("START WAVE",heavy,20,w-8),STAMP,w-8,heavy)
 		var note:="LOSE %d SCRAP"%unclaimed_value() if unclaimed else "SPACE"
-		label(x+36,700,note,fit_size(note,font,15,w-44),STAMP,w-44)
+		label(x+4,700,note,fit_size(note,font,15,w-8),STAMP,w-8)
 	else:
 		_enamel(_dock_slot(x,w),INK)
 		var count:=_dispatch_size
 		var remain:="%02d / %02d"%[_remaining,count]
-		label(x+8,684,remain,fit_size(remain,heavy,22,w-76),CHALK,w-76,heavy)
-		label(x+w-64,682,"REMAIN",15,IVORY,56)
+		label(x+4,677,remain,fit_size(remain,heavy,20,w-8),CHALK,w-8,heavy)
+		label(x,694,"REMAIN",14,IVORY,w)
 		for i in 20:
-			var pitch:=6 if wide else 7
-			box(x+16+i*pitch,698,pitch-2,6,AQUA if i*count<_remaining*20 else RULE)
+			var tick:=4 if wide else 5
+			box(x+(8 if wide else 6)+i*tick,700,tick-1,5,AQUA if i*count<_remaining*20 else RULE)
 
 func can_spill() -> bool:
-	return game.spill_ready()
+	return game.spell_ready("spill")
 
 func spill_status() -> String:
-	if game.water<=game.spill_cost(): return "LAST "+_stock()
-	if game.phase!="wave": return "IN WAVE"
-	if not game.charged: return "SPENT"
-	if game.exposure()<game.spill_cost():return "NEEDS %d"%game.spill_cost() if game.exposure() else "SEALED"
+	if game.phase!="wave":return "IN WAVE"
+	var wait:float=game.spell_cooldown("spill")
+	if wait>0.:return "READY IN %d s"%ceili(wait)
+	var cost:int=game.spell_cost("spill")
+	if game.scrap<cost:return "NEED %d SCRAP"%(cost-game.scrap)
 	if game.charging_ram():return "STOP RAM"
-	return "AIM AT ROAD" if app.spilling else ("FREE" if game.free_spill else "%d "%game.spill_cost()+_stock())
+	return "AIM AT ROAD" if app.spilling else "%d SCRAP"%cost
 
 func priority_hint(t:Dictionary) -> String:
 	match t.type:
@@ -1557,7 +1574,7 @@ func refit_benefit(t:Dictionary,branch:int)->String:
 			if ratio<2.95:return "Switches to aircraft faster"
 			return "Switches to aircraft 3× faster"
 		"mortar":
-			return "Bigger blast, faster repeat shots" if branch==0 else "Spots buried Augers in range"
+			return "Bigger blast, faster repeat shots" if branch==0 else "Hits Augers underground"
 		"pitch":return "Wider spray, slower first burn" if branch==0 else "Narrow jet spares wrecks"
 	return refit_note(t,branch)
 
@@ -1747,13 +1764,35 @@ func equipment_hint()->String:
 		return "C    /    Dry one numbered bank for 16 s each wave. The Spillway still works there."
 	return "C    /    Lift one loose wreck each wave    /    %d scrap or %d if scorched. Lifting clears the jam."%[Game.WRECK_CAP,Game.scorched_price(Game.WRECK_CAP)]
 
-func spill_hint(key:String)->String:
-	if game.water<=game.spill_cost():return "Keep the last "+_unit()+" in the depot"
-	if game.phase=="wave":
-		if not game.charged:return "Spillway recharges next wave"
-		if game.exposure()<game.spill_cost():return "Not enough "+_unit()+" available this wave."
-		if game.charging_ram():return "Press %s now to stop the ram."%key
-	return "%s    /    Click the road once per wave to slow traffic and cut tows. Blue grates make a wider pool that lasts twice as long."%key
+func _spell_timing(id:String)->String:
+	var time:float=game.spell_seconds(id)
+	var text:="%d"%roundi(time) if is_equal_approx(time,roundf(time)) else "%.1f"%time
+	return text+" s fuse" if id=="charge" else "Lasts "+text+" s"
+
+func spell_aim(id:String)->String:
+	var name_:String=Actions.NAMES[Actions.IDS.find(id)]
+	return "%s    /    Click the road    /    %s    /    %d scrap    /    Esc to cancel"%[name_,_spell_timing(id),game.spell_cost(id)]
+
+func spell_hint(id:String)->String:
+	var i:=Actions.IDS.find(id)
+	var title:="%s  %s"%[Actions.KEYS[i],Actions.NAMES[i]]
+	if i>=game.spell_count:return "%s    /    Unlocks at stop %d"%[title,Actions.STOPS[i]]
+	var use:=""
+	match id:
+		"spill":use="Slow traffic or cut a tow"
+		"charge":use="Blast ground traffic for %d damage"%game.spell_damage()
+		"blockade":use="Stop road traffic until the barrier breaks"
+	if id=="spill" and game.charging_ram():use="Press B now to stop the ram"
+	var parts:=[title,use,_spell_timing(id)]
+	var levels:int=game.spell_levels.get(id,0)
+	if levels&1:parts.append("−12% cost")
+	if levels&2:parts.append("+12% durability" if id=="blockade" else "+12% radius")
+	if levels&4:parts.append("+12% damage" if id=="charge" else "+12% duration")
+	var left:float=game.spell_cooldown(id)
+	if left>0.:parts.append("Ready in %d s"%ceili(left))
+	elif game.phase=="wave" and not game.spell_ready(id):parts.append(game.spell_reason(id))
+	else:parts.append("%d s cooldown"%Actions.COOLDOWNS[i])
+	return "   /   ".join(parts)
 
 func hint():
 	var key:=hit(app.cursor)
@@ -1827,8 +1866,8 @@ func hint():
 		if game.wrecks:
 			msg="Starting now discards %d scrap. "%unclaimed_value()+("Press V to take it first." if game.yard_ready() else "Click each wreck to recover it first.")
 			tint=ORANGE
-	elif key=="spill":
-		msg=spill_hint("B")
+	elif key in Actions.IDS:
+		msg=spell_hint(key)
 		tint=GOLD
 	elif key=="sell":
 		msg="Recover 65% of the tower and its upgrades, rounded down"
@@ -1842,21 +1881,13 @@ func hint():
 			else:
 				msg=crane_hint(wreck)
 		else:msg="Yard crane    /    Choose a loose wreck to bank    /    Lifting clears the jam"
-	elif app.spilling:
-		var point:=Map.ground(app.cursor-app.layer.position)
-		msg=("Click the road for a free spill" if game.free_spill else "Click the road to flood it for %d %s"%[game.spill_cost(),_unit()])+"    /    Esc to cancel"
+	elif app.aimed_spell:
+		var point:Vector2=game.spill_aim(Map.ground(app.cursor-app.layer.position))
+		msg=spell_aim(app.aimed_spell)
 		tint=GOLD
-		if app.on_board(app.cursor):
-			if game.map.valve(point)>=0:
-				msg="Blue grate    /    Click for a wider pool that lasts twice as long    •    Esc to cancel"
-				tint=ICE
-			elif game.map.spill_site(point):
-				var tip:="Blue grates widen the pool and double its duration"
-				if game.map.id=="coast":tip="Spills miss the raised bridge deck"
-				msg="Road    /    %s m for %s s    /    %s    •    Esc to cancel"%[game.spill_radius(false),game.spill_seconds(false),tip]
-			else:
-				msg="Aim at the road. Blue grates give a wider, longer spill.    /    Esc to cancel"
-				tint=ORANGE
+		if app.on_board(app.cursor) and not game.map.spill_site(point):
+			msg="Aim at the road.    /    Esc to cancel"
+			tint=ORANGE
 	elif wreck and not app.dragging:
 		msg=wreck_hint(wreck)
 		tint=GOLD
@@ -1889,8 +1920,8 @@ func hint():
 	elif app.duration>0:
 		msg=app.notice
 		tint=GOLD
-	elif not Dry.active(game) and game.mode==2 and game.inspection() and game.charged and game.water>game.spill_cost() and game.exposure()>=game.spill_cost() and app.selected<0:
-		msg="Drought    /    Spill on the first boss warning to prevent %d extra plates."%Game.DROUGHT_PLATES
+	elif not Dry.active(game) and game.mode==2 and game.inspection() and can_spill() and app.selected<0:
+		msg="Drought    /    Boss armour adds %d plates. Cover the final approach."%Game.DROUGHT_PLATES
 	elif game.phase=="build" and game.wave==1 and game.towers.size()<=1 and app.selected<0:
 		var order:="Drag a crew onto open ground."
 		if game.fan:order="Cover both grades. G aims the fan."
@@ -1992,8 +2023,18 @@ const ROAD_NOTES:={
 	"deadwater":"A wreck in the crossing slows both passes.",
 	"limekiln":"Watch the two grades join above the hairpins.",
 	"salt":"Gates close south to north. Freight may wait.",
-	"coast":"Bank 2 floods below. Spills miss the bridge deck."
+	"coast":"Bank 2 floods below. You can spill on either road."
 }
+
+func _spell_notes()->Array:
+	var names:=preload("res://src/spell_notes.gd").SHORT
+	var rows:=["OPTIONAL SPELLS    /    PRESS A KEY AND CLICK THE ROAD"]
+	for i in game.spell_count:
+		var id:String=Actions.IDS[i]
+		rows.append("%s    %s    /    %s    ·    %d scrap"%[Actions.KEYS[i],Actions.NAMES[i],names[i],game.spell_cost(id)])
+	if rows.size()<4:rows.append("Each spell recharges and resets between waves.")
+	if rows.size()<4:rows.append("A spill can also stop a ram or a repair.")
+	return rows
 
 func field_notes() -> Array:
 	var pads:bool=game.map.equipment.has("piled")
@@ -2013,7 +2054,7 @@ func field_notes() -> Array:
 			"Last Draw takes 4 plus 8 per tank. Hit the",
 			"rear tank to cut the loss. Stop the cab to drop all."]
 	if game.reserve_id=="fuel":
-		brief[2]="Spend diesel to pump seawater. Keep one drum at the berth."
+		brief[2]="Keep one drum at the berth. Spells cost scrap."
 	if game.limited():brief[2]=limit_note()
 	if game.overtime:
 		brief=["OVERTIME    /    "+inspection_label(),"Keep water above zero. Each clear counts.",
@@ -2026,9 +2067,7 @@ func field_notes() -> Array:
 		["SALVAGE","Wrecks start at %d. Light traffic adds 6 on the"%Game.WRECK_BASE,
 			"first two, then 3 up to %d. Heavies crush them."%Game.WRECK_CAP,
 			"A win banks loose Last Draw tanks." if Dry.active(game) else "The next wave or the end of the run clears it."],
-		["SPILLWAY    /    B","Click the road once per wave to cut cables",
-			"and slow ground traffic 70%% in %s m for %s s."%[game.spill_radius(false),game.spill_seconds(false)],
-			"Blue grates widen the pool and double its duration."],
+		_spell_notes(),
 		["BUILD    /    1–%d"%game.tower_types().size(),
 			"Only numbered pads carry towers." if pads else "Machinery blocks direct shots. Stripes mark",
 			"Choose a pad near the rail queue." if pads else "half blast radius. T cycles target priority.",
@@ -2037,12 +2076,12 @@ func field_notes() -> Array:
 
 func behavior(i:int) -> String:
 	var spec:Dictionary=game.convoy.values()[i]
-	if spec.has("toll_line"):return "Press B during the %.1f s countdown to stop the ram."%spec.ram_seconds
+	if spec.has("toll_line"):return "Keep firing during the %.1f s ram countdown."%spec.ram_seconds
 	if game.limited() and spec.get("trial","")=="train":return "Cut a trailer loose to reduce the load."
 	if spec.has("trial"):
 		var entry:Array=Dry.JOBS[spec.type]
 		return entry[1]+" "+entry[2]+"."
-	if spec.type=="boss" and game.mode==2:return "Spill on first warning or face %d extra plates."%Game.DROUGHT_PLATES
+	if spec.type=="boss" and game.mode==2:return "Carries %d extra plates. Strip the armour early."%Game.DROUGHT_PLATES
 	if spec.has("hint"): return spec.hint
 	if spec.type=="kite" and game.fan: return "Cuts over the kilns. Flies high from wave %d."%game.map.high_from
 	if spec.type=="tipper": return "Dust blocks direct ground shots beyond 3 m."
@@ -2109,7 +2148,7 @@ func ledger_rows() -> Array:
 	var opening:int=game.scrap+d.spent+d.repairs-d.bounty-d.tags-d.salvage-d.waves-d.sales
 	return [["Opening stock",opening],["Kill bounties",d.bounty],
 		["Tow hook marks",d.tags],["Wreck salvage",d.salvage],["Cleared roads",d.waves],
-		["Tower sales",d.sales],["Builds and refits",-d.spent],
+		["Tower sales",d.sales],["Crews, refits and spells",-d.spent],
 		["Crew van    /    No repairs" if game.fitting==Game.CREW_VAN else "Depot repairs    /    %d of %d"%[game.repairs,game.repair_limit()],-d.repairs]]
 
 func _accounts(x:int,right:int,start:int,pitch:int,size:int):
@@ -2437,9 +2476,9 @@ func debrief_tip()->Array:
 		"Runner","Ice runner":
 			return ["Keep a fast crew near", "the depot for stragglers."]
 		"Toll collector":
-			return ["Save the Spillway.", "Use it during the countdown."]
+			return ["Cover the last bend.", "Keep firing as it charges."]
 		"Auger":
-			return ["Cover the stretch where", "the Auger comes back up."]
+			return ["Fit the Listening set to", "hit Augers underground."]
 	if game.scrap>=100:return ["Spend spare scrap on a", "refit before the next wave."]
 	return ["Place a crew at a bend", "to cover both approaches."]
 
@@ -2552,7 +2591,7 @@ func outcome():
 		label(240,488,detail,fit_size(detail,heavy,21,776),GOLD,800,heavy)
 	else:_rating(won)
 	if not won and game.map.id=="deadwater" and game.last_leak=="Toll collector":
-		label(240,525,"Clear wrecks before the ram reaches them and use the Spillway as it charges.",17,SUB,800)
+		label(240,525,"Clear wrecks before the ram reaches them and cover the last bend.",17,SUB,800)
 	if trial and not app.prefs.dry_road:
 		button("menu",512,536,256,"MAIN MENU",true)
 		return

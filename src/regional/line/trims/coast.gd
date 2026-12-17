@@ -22,6 +22,8 @@ const TIDE_RELIEF:={
 }
 
 const TIDE_STANDARD:={
+	# Space out the first floating vans and split the last Tender pair.
+	5:[2.60,.83,4.1],
 	7:[4.55,.74,3.73],
 	8:[4.8,.74,4.1],
 	9:[7.65,.69,4.5,"rthstbc brrttbk hbbctrt bkkbkkt cttrhbb hsrcbtb bcrchrr ccbrttk"]
@@ -37,6 +39,13 @@ static func apply(g):
 		# Smaller floating sections leave space to learn the pump.
 		# Space the last Tender pair farther apart on Standard.
 		schedule=[TIDE_RELIEF,TIDE_STANDARD,{}][g.mode]
+		if g.mode==1:
+			g.waves[9].scale*=.89
+			g.waves[9].gap+=.57
+		if g.mode==2:
+			# Leave the ground crews room to strip the plate on the tug.
+			g.waves[6].scale*=.91
+			g.convoy.X.hp=roundi(g.convoy.X.hp*.87)
 	else:return
 	for n in schedule:
 		var row:Dictionary=g.waves[n-1]

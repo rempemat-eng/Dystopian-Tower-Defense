@@ -5,6 +5,8 @@ const Flight=preload("res://src/flight.gd")
 const RoadMap=preload("res://src/map.gd")
 const Fan=preload("res://src/rules/fan.gd")
 const Crews=preload("res://src/road_crews.gd")
+const Drill=preload("res://src/auger.gd")
+var auger_twice:=Drill.TWICE
 var map: RoadMap
 var rules: RoadMap.Rules
 # Optional per-dispatch providers. Map rules retain the final say on
@@ -166,7 +168,7 @@ static func _targetable(type:String, e:Dictionary) -> bool:
 	if airborne(e):return type in ["repeater","flak","watch"] or (type=="bell" and e.get("windborne",false))
 	if type=="flak":return false
 	if e.get("afloat",false) and type in ["winch","pitch","standpipe","sight","comb"]:return false
-	return not e.burrowed or e.get("exposed",0.)>0. or type=="watch"
+	return not e.burrowed
 
 static func _markable(e:Dictionary) -> bool:
 	return e.type in ["hauler","crawler","boss"]
@@ -181,13 +183,6 @@ static func _outranks(priority: String, candidate: Dictionary, incumbent: Dictio
 
 static func _point(u:Dictionary)->Vector2:
 	return Vector2(u.x,u.z)
-
-func _open_cut(e:Dictionary)->bool:
-	# A gallery has a short inspection opening beside its exit. An exposure
-	# here leads directly to the open road, never through an intact roof.
-	for zone in map.SOFT_ZONES:
-		if e.segment>=zone.y-5 and e.segment<zone.y:return true
-	return false
 
 func _deck_shields(e:Dictionary)->bool:
 	return e.get("height",0.)<.35 and rules.has_method("under_deck") and rules.under_deck(self,e)
@@ -207,7 +202,7 @@ func _valid_side(t:Dictionary,e:Dictionary)->bool:
 		if absf(e.x)>-VISIBLE_FROM:return false
 		if t.type=="flak":
 			if t.level!=3 or t.branch!=1 or e.type!="bike" or absf(e.weave)<.55:return false
-		elif t.type!="mortar" or t.branch!=1 or t.level!=3 or not e.burrowed or not _open_cut(e):
+		elif t.type!="mortar" or t.branch!=1 or not e.burrowed:
 			return false
 	if t.type=="mortar":
 		var dead:float=BLIND+t.practice.get("blind",0.) if t.has("practice") else BLIND
@@ -248,7 +243,6 @@ func _specialty(t:Dictionary,e:Dictionary)->int:
 		"flak":return int(airborne(e))
 		"mortar":return int(e.burrowed)
 		"watch":
-			if t.branch==0 and t.level==3 and e.burrowed and _open_cut(e):return 3
 			if t.branch==1 and e.hook>=0:return 2
 			return int(e.id==t.lock)
 	return 0
@@ -487,9 +481,6 @@ func _spot(t:Dictionary,e:Dictionary)->void:
 	if t.branch==1 and t.level==3:
 		e.roll_call=linger
 		e.dispatch=t
-	if e.burrowed:
-		e.inspected=true
-		if t.branch==0 and t.level==3 and _open_cut(e):e.exposed=.85
 	_trace(t,e,{},"spot",0.)
 
 func blast_radius(t:Dictionary,target:Dictionary)->float:
@@ -523,9 +514,10 @@ func _impact(p:Dictionary):
 	for e in enemies.duplicate():
 		if airborne(e) or absf(e.get("height",0.)-p.height)>.85 or not _in_range(p,e,p.radius):continue
 		if p.sound:
-			if e.id==p.target and _open_cut(e):
-				e.exposed=1.5
-				e.burrowed=false
+			# A listening round is aimed at one vibration. No reveal
+			# or splash damage for a second drill under the same shell.
+			if e.id==p.target:
+				_hit(t,e,roundi(p.damage*(1.25 if p.level==3 else 1.)),false,{},"direct")
 			continue
 		if not _targetable("mortar",e) or _deck_shields(e):continue
 		if e.jammed and e.distance<best and _in_range(t,e,t.range):
@@ -721,6 +713,8 @@ func _trace(tower: Dictionary, enemy: Dictionary, source: Dictionary, extra: Str
 
 func _hit(tower: Dictionary, enemy: Dictionary, damage: int, show_shot := true, source := {}, extra := "", radius := -1.0) -> void:
 	if enemy.hp<=0:return
+	if enemy.get("burrowed",false) and not (tower.type=="mortar" and tower.branch==1):return
+	var previous:int=enemy.hp
 	if show_shot:
 		_trace(tower,enemy,source,extra,tower.radius if radius<0. else radius)
 	if enemy.armor>0:
@@ -751,6 +745,7 @@ func _hit(tower: Dictionary, enemy: Dictionary, damage: int, show_shot := true, 
 			_credit_rescue(tower,enemy)
 	tower.dealt=tower.get("dealt",0)+mini(enemy.hp,damage)
 	enemy.hp-=damage
+	if enemy.type=="crawler":Drill.struck(self,enemy,previous)
 	if enemy.hp<=0:
 		tower.kills=tower.get("kills",0)+1
 		_kill(enemy)

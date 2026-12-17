@@ -231,7 +231,7 @@ func _initialize():
 		Books.start(shift,posture)
 		if posture==1:
 			shift.start_wave()
-			check(not shift.use_spill(m.road[g.map.SPILL_SITES[0]]),"Dry shift cuts supply")
+			check(not shift.use_spill(Vector2(0.,2.92)),"Dry shift cuts supply")
 		if posture==2:
 			shift.wave=11
 			Books.advance(shift)

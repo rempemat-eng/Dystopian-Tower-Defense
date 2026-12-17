@@ -149,11 +149,17 @@ func inspect(panel,name_:String,bounds:=VIEW,back:=""):
 				column(c,ids)
 		"Guide":
 			row(c,["prev","next"])
-			row(c,["section0","section1"])
+			row(c,["section0","section1","section2"])
 			column(c,c.keys().filter(func(k):return k.begins_with("card")))
 		"Training":
+			row(c,["crews","spells","practice"])
 			column(c,c.keys().filter(func(k):return k.begins_with("crew/")))
 			for i in 3:column(c,["node/"+str(i),"node/"+str(i+3)])
+		"Spells":
+			row(c,["crews","spells","practice"])
+			for i in 3:
+				column(c,["spell/"+str(i),"spell/"+str(i+3),"spell/"+str(i+6)])
+				row(c,["spell/"+str(3*i),"spell/"+str(3*i+1),"spell/"+str(3*i+2)])
 		"Loadout":
 			for i in 4:
 				var ids:=[]
@@ -212,13 +218,17 @@ func test_size(window:Vector2i,scale:int):
 	route.show_map()
 	await inspect(route,"Route",VIEW,"title")
 	route.hide()
-	cards.show_cards(Cards.CARDS.keys(),true)
+	cards.show_cards(Cards.CARDS.keys()+Cards.SPELLS.keys(),true)
+	await inspect(cards,"Guide",VIEW,"close")
+	cards._act("section2")
 	await inspect(cards,"Guide",VIEW,"close")
 	cards.show_cards(["t:repeater","t:mortar"],false)
 	await inspect(cards,"Crew",VIEW,"close")
 	cards.hide()
 	train.open(book)
 	await inspect(train,"Training",VIEW,"back")
+	train._choose("spells")
+	await inspect(train,"Spells",VIEW,"back")
 	train.hide()
 	order.open(book,6)
 	await inspect(order,"Loadout",VIEW,"cancel")

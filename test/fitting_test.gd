@@ -25,35 +25,39 @@ func check(ok: bool, label: String) -> void:
 
 func _backflush() -> void:
 	for kit in [0, 1, 3]:
-		for valve in [true, false]:
+		for section in [91, 105]:
 			var g := Game.new(0, 1, kit)
-			var point := g.map.road[g.map.SPILL_SITES[0] if valve else 91]
-			var duration := (10.0 if valve else 5.0) * (2.0 if kit == 3 else 0.5 if kit == 1 else 1.0)
-			var radius := (5.5 if valve else 4.0) * (1.5 if kit == 1 else 1.0)
-			var cost := 2 if kit == 3 else 1
+			var point := g.map.road[section]
+			var duration := Game.SPILL_SECONDS * (2.0 if kit == 3 else 0.5 if kit == 1 else 1.0)
+			var radius := Game.SPILL_RADIUS * (1.5 if kit == 1 else 1.0)
+			var cost:int=Game.Spells.COSTS[0]*(2 if kit==3 else 1)
 			g.start_wave()
-			g._spawn_in = 100.0
-			g.water = cost
-			check(g.spill_cost() == cost and not g.use_spill(point) and g.charged and g.water == cost,
-				"Even a double spill must leave one water")
-			g.water += 1
-			check(g.use_spill(point) and g.water == 1 and g.events.back().value == cost, "Charge the advertised amount once")
+			g._spawn_in=100.
+			g.water=1
+			g.scrap=cost-1
+			check(g.spill_cost()==cost and not g.use_spill(point) and g.charged and g.scrap==cost-1,"A failed call never spends scrap")
+			g.scrap+=1
+			check(g.use_spill(point) and g.water==1 and g.scrap==0 and g.events.back().value==cost,"Charge the advertised scrap once, even at one water")
 			check(g.spill.radius == radius and g.spill.duration == duration, "The fitting changes only its own spill dimensions")
 			g.step(duration - Game.TICK)
 			check(not g.spill.is_empty(), "Water covers the road until the last tick")
 			g.step(Game.TICK)
 			check(g.spill.is_empty() and not g.charged, "Drying out cannot recharge the valve")
 	var relief := Game.new(0, 0, 3)
-	var at := relief.map.road[relief.map.SPILL_SITES[0]]
+	var at := Vector2.ZERO
 	relief.water = 1
 	relief.start_wave()
-	check(not relief.use_spill(relief.map.LAKE) and relief.free_spill and relief.charged, "A miss preserves the free spill")
-	check(relief.spill_cost() == 0 and relief.use_spill(at) and relief.water == 1 and relief.spill.duration == 20.0,
-		"Relief grants the full double spill on the last water")
+	var price:int=Game.Spells.COSTS[0]*2
+	relief.scrap=price
+	check(not relief.use_spill(relief.map.LAKE) and relief.scrap==price and relief.charged,"A miss preserves scrap and readiness")
+	check(relief.spill_cost()==price and relief.use_spill(at) and relief.water==1 and relief.spill.duration==2.*Game.SPILL_SECONDS,
+		"Relief uses the same price, doubled by Backflush")
 	relief._finish_wave()
 	relief.start_wave()
-	relief.water = 3
-	check(relief.spill_cost() == 2 and relief.use_spill(at) and relief.water == 1, "Only the first Relief spill is free")
+	var before:=relief.scrap
+	check(relief.spell_cooldown("spill")==0. and relief.spill_cost()==price,"New wave resets time, not price")
+	relief.scrap=before+price
+	check(relief.use_spill(at) and relief.scrap==before and relief.water==1,"Next wave pays the same advertised price")
 
 
 func _load(g: Game) -> Dictionary:

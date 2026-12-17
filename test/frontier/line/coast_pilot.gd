@@ -1,4 +1,5 @@
 extends RefCounted
+var release:=true
 ## Same positions and spending across all three difficulties. Keep the
 ## sole Spillway charge for the final machine, where it can prevent a raid.
 const West=preload("res://test/frontier/line/west_matrix.gd")
@@ -29,6 +30,7 @@ func act(g,good:bool,tick:int):
 	orders.clock=tick*.1
 	orders.act()
 	orders.elapsed+=.1
+	if not release:return
 	if not counterfactual and not used and g.wave==10:
 		for e in g.enemies:
 			if e.type=="boss" and (e.warning>0 or e.distance>(.18 if g.mode==0 else .6)*g.map.distances.back()):

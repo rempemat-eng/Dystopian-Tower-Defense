@@ -92,11 +92,11 @@ class Watch extends Desk:
 		port.tick(.2)
 		check(is_equal_approx(port.announcement,1.45),"Dispatch uses wall time at double speed")
 		var hired := g.water
-		var drain:Vector2 = g.map.road[g.map.SPILL_SITES[0]]
-		check(g.use_spill(drain),"Spill available")
+		var road:Vector2 = g.map.road[g.map.road.size()/2]
+		check(g.use_spill(road),"Spill available")
 		port.tick(.04)
-		check(not signals.amount and not signals._lamp.visible and g.water<hired and
-				signals._pointer.position.y<full,"Pumping moves the float without a raid")
+		check(not signals.amount and not signals._lamp.visible and g.water==hired and
+				is_equal_approx(signals._pointer.position.y,full),"Spending scrap never moves the stock gauge")
 		var before := signals._pointer.position.y
 		var stock := g.water
 		# Clear traffic from the test lane, then let actual cabs cross

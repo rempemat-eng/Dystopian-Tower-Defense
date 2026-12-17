@@ -99,10 +99,11 @@ func play(d:Driver,speed:int)->Dictionary:
 	# clock receives one 125 ms frame, at 1x it receives two of them.
 	while g.phase=="wave" and d.clock<TIMEOUT:
 		d.act()
-		if n>10 and g.charged and g.water>2:
+		if n>10 and d.last_wash!=n and g.spill_ready():
 			for e in g.enemies:
-				if (inspection and e.type=="boss" and not e.warning and e.distance>g.map.distances.back()*.68) or (not inspection and g.water>=6 and e.jammed and e.type in Game.HEAVIES and e.x>-10):
+				if (inspection and e.type=="boss" and not e.warning and e.distance>g.map.distances.back()*.68) or (not inspection and g.scrap>=g.spill_cost()+Game.START_SCRAP and e.jammed and e.type in Game.HEAVIES and e.x>-10):
 					if g.use_spill(Vector2(e.x,e.z)):
+						d.last_wash=n
 						d.spills+=1
 						break
 		for tick in (2 if speed==1 else 1):

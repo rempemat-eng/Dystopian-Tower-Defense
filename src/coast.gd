@@ -5,7 +5,7 @@ const Span:=preload("res://src/bank_span.gd")
 const Wear := preload("res://src/asphalt.gd")
 const MapDef:=preload("res://src/map.gd")
 const Batch:=preload("res://src/fieldworks.gd")
-const Signs:=preload("res://src/soft_ground.gd")
+const Survey:=preload("res://src/road_survey.gd")
 const Yard:=preload("res://src/yard_steel.gd")
 const Works:=preload("res://src/coast_works.gd")
 const Sea:=preload("res://src/coast_water.gdshader")
@@ -90,7 +90,7 @@ func _ready():
 	fixed_surface=b.finish("SeaWall")
 	add_child(fixed_surface)
 	add_child(glow.finish("WorkLights",true))
-	add_child(Signs.new(map))
+	add_child(Survey.new(map))
 	b=null
 	glow=null
 	_squall()
@@ -236,7 +236,7 @@ func _asphalt():
 	var colors:=[INK,STEEL,BLACK,Color("8a9384"),Color("444c51"),Color("3c454c"),Color("414950")]
 	for i in map.road.size():
 		var p:=_at(map.road[i],map.rules.elevation(map,map.distances[i]))
-		var n:=Signs.edge(i,map.road)
+		var n:=Survey.edge(i,map.road)
 		var row:Array[Vector3]=[]
 		for f in [-1.164,-1.127,-1.038,-.948,-.899,-.711,-.471,.0,.471,.711,.899,.948,1.038,1.127,1.164]:
 			var h:=.024
@@ -273,11 +273,11 @@ func _asphalt():
 		Color("675c4d"),Color("877b61"),849,[22,88,118,142,187,212,234,262])
 	for i in [9,11,13]:
 		var q:=_at(map.road[i],.05)
-		var n:=Signs.edge(i,map.road)
+		var n:=Survey.edge(i,map.road)
 		for side in [-1,1]:
 			Wear.stripe(b,q,q-Y.cross(n)*.39+n*side*.53,.113,SAFE)
 	var at:=_at(map.road[-1],.049)
-	var end:=Signs.edge(map.road.size()-1,map.road)
+	var end:=Survey.edge(map.road.size()-1,map.road)
 	for j in 2:
 		for i in 10:
 			var a:=at+end*(i-5)*.206+Y.cross(end)*(.24+.21*j)
@@ -286,7 +286,7 @@ func _asphalt():
 # Godot's Vector2.orthogonal() is (y,-x). This is the same sign convention
 # as the simulation. Adjacent sections share a mitred edge at the join.
 func _seaward(k:int,i:int)->Vector3:
-	return -Signs.edge(i,map.road)*sides[k]
+	return -Survey.edge(i,map.road)*sides[k]
 
 func _inlet(i:int,side:float)->bool:
 	for k in zones.size():
@@ -378,7 +378,7 @@ func _shaft(i:int)->float:
 
 func _spin():
 	for i in pumps.size():
-		pumps[i].basis=Basis(X,Signs.RISE,Signs.FACE)*Basis(Z,_shaft(i))
+		pumps[i].basis=Basis(X,Survey.RISE,Survey.FACE)*Basis(Z,_shaft(i))
 
 func advance(time:float):
 	if time<_engaged or time<=0.:
@@ -574,11 +574,11 @@ var mist:MultiMeshInstance3D
 var splash_sites:=PackedVector3Array()
 
 func _pump(k:int):
-	var i:int=map.SPILL_SITES[k]
+	var i:int=map.equipment.bank_stations[k]
 	var bank:=_seaward(k,i)
 	var outlet:=_at(map.road[i])+bank*2.689
-	var axis:=Signs.FACE
-	var up:=Signs.RISE
+	var axis:=Survey.FACE
+	var up:=Survey.RISE
 	var center:=outlet+Y*.467
 	b.block(outlet+Y*.063,Vector3(.851,.192,.613),.109,BLACK)
 	for side in [-1.,1.]:
@@ -655,7 +655,7 @@ func _squall():
 			open.append(i)
 	for i in mist.multimesh.instance_count*5:
 		var k:=open[rng.randi_range(0,open.size()-1)]
-		splash_sites.append(_at(map.road[k],.043)+Signs.edge(k,map.road)*rng.randf_range(-.67,.67))
+		splash_sites.append(_at(map.road[k],.043)+Survey.edge(k,map.road)*rng.randf_range(-.67,.67))
 	mist.material_override=template.material_override
 	mist.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mist)

@@ -111,7 +111,7 @@ func _scene(stop: int, machine: String, title: String, call: String):
 	_check(labels.size()==1 and labels.front().get_center().distance_to(entry_point)<Map.pixels().y,"Name at inbound road for "+title)
 	_check(g.enemies==before and g.dust.is_empty(),"Painting leaves convoy and road state alone")
 	boss.drought_line = boss.distance
-	_check(_caption(g,boss)=="SPILL   1.3" and not Signals.claim(g,boss),"Drought suppresses the local signal")
+	_check(_caption(g,boss)=="ARMOUR IN   1.3" and not Signals.claim(g,boss),"Drought suppresses the local signal")
 	await b.paint()
 	boss.erase("drought_line")
 	if machine=="rake":

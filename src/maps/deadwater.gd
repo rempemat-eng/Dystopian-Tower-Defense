@@ -39,9 +39,6 @@ const sites = [
 	Vector2(-17.83,4.82),Vector2(12,7.96),Vector2(-19.90,-9.19),
 	Vector2(-12.19,4.48),Vector2(-6.15,-2.01),Vector2(2.75,-6.25),Vector2(-11.68,-7.31)
 ]
-# Cut, east throat, uphill lane. Keep both approaches to the crossing at grade.
-const SOFT_ZONES := [Vector2i(47,65),Vector2i(352,383),Vector2i(479,502)]
-const SPILL_SITES := [105,190,406,601]
 const BLOCKERS := [0,1,3,4,6,11,12,15,16]
 const CROSSING := Vector2i(11*18,30*18)
 const CONVOY := {
@@ -120,12 +117,12 @@ static func definition() -> Dictionary:
 		"id":"deadwater","title":"Deadwater Pass","start":start_site,"sites":sites,
 		"depot":DEPOT,"road":points,"shoulder":.98,"shoulder_run":6,
 		"airfield":{"high":.679},
-		"sky":path,"ridge":high,"high_from":8,"soft":SOFT_ZONES,"grates":SPILL_SITES,
+		"sky":path,"ridge":high,"high_from":8,
 		"scenery":SCENERY,"blocks":BLOCKERS,"rocks":CACTI,"reservoir":LAKE,"basin":BASIN,
 		"bounds":Rect2(-25.76,-11.51,51.52,23.02),"clearance":1.94,
 		"waves":WAVES,"convoy":CONVOY,"equipment":{"restriction":"manual","relief":53,"quota":24,
 			"late_hp":1.03,"late_from":9,
-			"hard_rule":"15 water  •  Escorts  •  +3% HP W9+  •  Spill on boss"},
+			"hard_rule":"15 water  •  Escorts  •  +3% HP W9+"},
 		"palette":{"sand":Color("ce7450"),"salt":Color("ffe899"),"edge":Color("602542")},
 		"star_water":STAR_WATER,"goal":STAR_WRECKS,"objective":"SAVE %d WRECKS"%STAR_WRECKS
 	}

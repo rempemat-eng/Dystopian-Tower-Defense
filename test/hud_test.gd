@@ -131,15 +131,28 @@ func _run():
 	g.wave=1
 	app.action("launch")
 	await refresh()
-	check(panel.can_spill() and not panel.controls.has("launch"),"Live wave grants one spill")
+	check(panel.can_spill() and not panel.controls.has("launch"),"Spillway ready during the wave")
 	app.spilling=true
-	check("ROAD" in panel.spill_status(),"Intent to spend water is explicit")
+	check("ROAD" in panel.spill_status(),"Road aim is explicit")
 	app.spilling=false
 	g.water=1
-	check(not panel.can_spill() and "LAST" in panel.spill_status(),"Last water cannot be spent")
+	g.scrap=g.spill_cost()
+	check(panel.can_spill() and "SCRAP" in panel.spill_status(),"One water still allows paid calls")
+	g.scrap-=1
+	check(not panel.can_spill() and "NEED 1 SCRAP"==panel.spill_status(),"Exact scrap shortfall")
+	g.scrap+=1
 	g.water=2
-	g.charged=false
-	check(not panel.can_spill() and panel.spill_status()=="SPENT","Spent spill is marked")
+	check(g.use_spill(Vector2.ZERO),"Paid cast at crossing")
+	check(not panel.can_spill() and "READY IN" in panel.spill_status(),"Cooldown is shown")
+	for id in Game.Spells.IDS:check(panel.controls.has(id),"Advertise "+id+" even when locked")
+	check("stop 3" in panel.spell_hint("charge") and "stop 5" in panel.spell_hint("blockade"),"Show unlock stops")
+	g.spell_count=3
+	g.spell_levels={"charge":7,"blockade":7,"spill":7}
+	for id in Game.Spells.IDS:
+		var description:String=panel.spell_hint(id)
+		check("−12% cost" in description and ("+12% radius" in description or "+12% durability" in description) and ("+12% duration" in description or "+12% damage" in description),"All three training purchases listed: "+description)
+	g.spell_levels.clear()
+	g.spell_count=1
 	for level in range(1,4):
 		var stats:Dictionary=g.tower_stats("comb",level,0)
 		fits(panel.performance(stats),panel.book,16,161)

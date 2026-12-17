@@ -1,4 +1,5 @@
 extends RefCounted
+var release:=true
 ## Four posts with four refits hold the lift or the two defrost bends.
 ## The reinvestment order spends salvage every twelve seconds, operates
 ## the local plant and reserves one Spillway use for the final machine.
@@ -35,7 +36,7 @@ func act(g,good:bool,tick:int):
 	if not good:return
 	if g.wave>=3 and tick>0 and tick%120==0:buy(g,true)
 	if g.map.id=="thaw":
-		Orders.Thaw.attend(g,false,g.wave!=10)
+		Orders.Thaw.attend(g,false,not release or g.wave!=10)
 		return
 	var cab:Dictionary=g.rules.passenger(g)
 	if cab and g.rules.last_call!=g.wave:
@@ -43,6 +44,7 @@ func act(g,good:bool,tick:int):
 			g.rules.call_lift(g)
 	for w in g.wrecks.duplicate():
 		if w.value>=26 or w.owner>=0 or g.contested(w):g.collect(w.id)
+	if not release:return
 	if g.charged and g.wave==10:
 		for e in g.enemies:
 			if e.x>2.65 and e.x<8. and e.type=="shop":

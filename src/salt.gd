@@ -4,7 +4,7 @@ extends Node3D
 const Wear := preload("res://src/asphalt.gd")
 const MapDef := preload("res://src/map.gd")
 const Batch := preload("res://src/fieldworks.gd")
-const Signs := preload("res://src/soft_ground.gd")
+const Survey := preload("res://src/road_survey.gd")
 const Shop := preload("res://src/yard_steel.gd")
 const X := Vector3.RIGHT
 const Y := Vector3.UP
@@ -72,7 +72,7 @@ func _ready():
 	fixed_surface=b.finish("SaltAndIron")
 	add_child(fixed_surface)
 	add_child(sunlit.finish("Reflections",true))
-	add_child(Signs.new(map))
+	add_child(Survey.new(map))
 	b=null
 	sunlit=null
 	_drift()
@@ -261,10 +261,6 @@ func _pans():
 func _clear_kerb(p:Vector3)->bool:
 	for span in [[13.712,-1.535],[-14.342,4.31],[-13.113,-8.383],[20.873,6.553]]:
 		if p.distance_to(Vector3(span[0],0,span[1]))<2.375:return false
-	for index in map.SPILL_SITES:
-		if p.distance_to(_at(map.road[index]))<1.325:return false
-	for zone in map.SOFT_ZONES:
-		if p.distance_to(_at(map.road[zone.x+1]))<.881:return false
 	return true
 
 func _causeway():
@@ -275,7 +271,7 @@ func _causeway():
 	var next_joint:=.6
 	for i in map.road.size():
 		var p:=_at(map.road[i])
-		var n:=Signs.edge(i,map.road)
+		var n:=Survey.edge(i,map.road)
 		var d:=Y.cross(n)
 		var row: Array[Vector3]=[]
 		for layer in [[1.354,-.892],[1.354,-.47],[1.472,-.387],[1.472,-.18],[1.472,-.02],
@@ -313,18 +309,10 @@ func _causeway():
 		previous=row
 	for i in [44,46,48,151,154,259,411,413,495,497,602,605]:
 		var p:=_at(map.road[i],.051)
-		var n:=Signs.edge(i,map.road)
+		var n:=Survey.edge(i,map.road)
 		for side in [-1,1]:
 			Wear.stripe(b,p,p+n*side*.558-Y.cross(n)*.37,.119,GOLD)
 	# Outbound continuation through the tank court reaches the east highway.
-	for idx in [map.SPILL_SITES[0],map.SPILL_SITES[1],map.SPILL_SITES[2]]:
-		var key:=Signs.spill_anchor(idx,map)
-		b.block(key-Y*.454,Vector3(1.911,.841,.851),.131,STEEL,-Y.cross(Signs.edge(idx,map.road)).angle_to(X)*signf(Signs.edge(idx,map.road).x))
-		b.pipe(key-Y*.374,key-Y*.021,.193,TEAL)
-		# Cast drain sleeves and sluices are separate from the clean main.
-	for zone in map.SOFT_ZONES:
-		var q:=Signs.warning_anchor(zone,map.road,map)
-		b.block(q-Y*.454,Vector3(.418,.881,.446),.036,STEEL)
 	var exit:=_at(map.road[-1],.05)
 	var start:=exit-Y*.027
 	var end:=Vector3(33.,start.y,start.z)
@@ -337,7 +325,7 @@ func _causeway():
 		b.beam(foot+Y*.696,foot+Y*.798,.255,.255,CAP)
 		b.beam(foot+Y*.538,foot+X*1.298+Y*.871,.097,.117,GOLD)
 		b.line(start+Z*s*1.22+Y*.01,end+Z*s*1.22+Y*.01,.05,CAST)
-	var out:=Signs.edge(map.road.size()-1,map.road)
+	var out:=Survey.edge(map.road.size()-1,map.road)
 	for row in 2:
 		for j in 10:
 			var q:=exit-Y.cross(out)*(1.24+.196*row)+out*.2*(j-5.)
@@ -423,8 +411,8 @@ func _foundation(i:int,p:Vector3):
 	# On pad eight the launch ramp passes the south lip. Use the east
 	# corner so fitting a crew cannot push its plaque through the deck.
 	if i==7: lip=p+X*1.052+Z*.709+Y*.042
-	var face:=Signs.FACE
-	var rise:=Signs.RISE
+	var face:=Survey.FACE
+	var rise:=Survey.RISE
 	tag.block(lip-Y*.246,Vector3(.516,.26,.367),.056,INK)
 	tag.quad(lip-X*.293+rise*.239,lip+X*.293+rise*.239,lip+X*.293-rise*.239,lip-X*.293-rise*.239,INK)
 	_digits(tag,i,lip+face*.015,-rise,.022,CAST.lightened(.31))
@@ -1075,8 +1063,7 @@ func _extraction():
 	for face:float in [-1.,1.]:
 		var corner:=Vector3(24.47,BED+.128,9.59+face*1.946)
 		b.beam(corner-X*1.982,corner+X*1.982,.188,.423,CAST)
-	# Three drain outlets align with the three on-road grates. The
-	# pressure main at the depot never returns the brine to a town.
+	# Separate sluices return the brine from the settling pans.
 	_sluice(Vector3(-21.267,BED,-3.461),0.)
 	_sluice(Vector3(7.785,BED,1.441),0.)
 	_sluice(Vector3(8.846,BED,9.117),0.)

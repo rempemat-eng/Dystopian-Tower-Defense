@@ -59,7 +59,7 @@ func advance(g) -> void:
 		var e: Dictionary = g.enemies[i]
 		if e.type=="kite" or Queue.outside(e) or e.get("afloat",false): continue
 		var pushing := false
-		if behind and behind.get("gallery",false)==e.get("gallery",false) and e.distance - behind.distance <= Queue.gap(g, behind, e) + 0.21:
+		if behind and behind.get("burrowed",false)==e.get("burrowed",false) and e.distance - behind.distance <= Queue.gap(g, behind, e) + 0.21:
 			g._jam(e)
 			g._jam(behind)
 			if push > e.velocity and e.hook == -1 and e.tow == -1 and not e.warning and not e.get("fold_time",0.) and not e.get("working",false) and not g._wet(e) and not Queue.cancel_shunt(g,behind):
@@ -98,7 +98,7 @@ func advance(g) -> void:
 				if absf(e.weave)<.9:next=Queue.queue_rider(g,e,next,ahead)
 				lane=g.rules.rider_lane(g,e)
 			for other in g.enemies:
-				if other.type not in ["bike", "kite"] and not other.get("gallery",false) and absf(e.distance - other.distance) < 2.7:
+				if other.type not in ["bike", "kite"] and not other.get("burrowed",false) and absf(e.distance - other.distance) < 2.7:
 					lane = g.rules.rider_lane(g, e)
 					break
 			# A tender can be approaching from either end of a flooded

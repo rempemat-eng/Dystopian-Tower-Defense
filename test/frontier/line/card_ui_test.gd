@@ -45,11 +45,16 @@ func check_grid(id:String):
 		if key in ["next","prev","done"]:
 			check(r.size.x==192,"Matched navigation widths "+id)
 		if key.begins_with("card"):check(r.size.x==264,"Index column "+id)
-		if key.begins_with("section"):check(r.size.x==128,"Matched tabs "+id)
+		if key.begins_with("section"):check(r.size.x==Cards.TAB_WIDTH,"Matched tabs "+id)
 		for other in controls:
 			if key!=other:check(not r.intersects(controls[other]),"Clean hit regions "+id+" "+key+" "+other)
 
 func run():
+	var rule:="67% and 33%" if preload("res://src/auger.gd").TWICE else "half health"
+	check(rule in Cards.FIRST["v:crawler"] and rule in Cards.CARDS["v:crawler"][1] and rule in Cards.BEHAVIOR[5],"The same drill trigger in the first encounter, guide and forecast")
+	check("Listening set" in Cards.CARDS["v:crawler"][2] and "underground" in Cards.CARDS["t:mortar"][3],"Which refit hits the dig")
+	var tow:String=Cards.CARDS["v:scrapper"][3]
+	check("Destroy" in tow and "Spillway" in tow and "scrap" in tow,"Tow recovery works without a spell")
 	for name_ in ["Patch balloon","Ice runner","Pontoon van","Travelling boiler","Floating workshop"]:
 		var text:=preload("res://src/hud.gd").call_sign({"name":name_,"type":"job"})
 		check(text==name_.to_upper(),"Uncut field name "+name_)
@@ -91,7 +96,7 @@ func run():
 	key(KEY_PAGEUP)
 	check(panel.section==1 and panel.listing==["v:bike"] and not "section0" in panel.controls,"Leave locked tabs empty")
 	click("close")
-	panel.show_cards(Cards.CARDS.keys(),true)
+	panel.show_cards(Cards.CARDS.keys()+Cards.SPELLS.keys(),true)
 	key(KEY_TAB)
 	check(panel.menu_cursor.current=="section0" and panel.section==0,"Tab focuses the first tab without changing index")
 	key(KEY_TAB,false,true)
@@ -136,6 +141,23 @@ func run():
 			for j in hits.size():
 				check(Rect2(0,0,1280,720).encloses(hits[j]),"Visible control "+id)
 				for k in j:check(not hits[j].intersects(hits[k]),"No overlapping controls on "+id)
+	click("section2")
+	check(panel.listing==Cards.SPELLS.keys(),"All three spells have a separate guide section")
+	for i in 3:
+		var id:String="s:"+Cards.Aid.Rules.IDS[i]
+		panel.select_card(i)
+		check_grid(id)
+		var record:=Cards.record(id)
+		check(record[0]==Cards.Aid.Rules.NAMES[i],"Spell title "+id)
+		check(Cards.lines(Cards.Aid.FIRST[id],Cards.FACES[0],Cards.TEXT_WIDTH[0]).size()==1,"Single line introduction "+id)
+		for j in 3:
+			check(Cards.lines(record[j+1],Cards.FACES[j],Cards.TEXT_WIDTH[j]).size()<=3-int(j>0),"Fits spell copy column "+id)
+	key(KEY_B)
+	key(KEY_L)
+	check(panel.listing[panel.current]=="s:charge","Find a spell by name")
+	panel.show_cards(["s:charge"])
+	check(panel.listing==["s:charge"] and "done" in panel.controls,"One optional spell on its first receipt")
+	check_grid("charge intro")
 	key(KEY_ESCAPE)
 	check(dismissals==4 and not panel.visible,"Return to the route")
 	print("Field guide    ",checks," checks, ",failed," failures")

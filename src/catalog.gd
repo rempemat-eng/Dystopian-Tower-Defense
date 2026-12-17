@@ -35,7 +35,7 @@ var text_probe:Callable
 const CENTER=Vector2(640,360)
 # A field entry describes the load, its warning, and one useful response.
 # Keep Board work orders separate from the union's numbered crew issues.
-const OPENING:="On Drought, use the Spillway within 2 s of SPILL to stop 36 plates and an 8 s rush."
+const OPENING:="On Drought, ARMOUR IN warns of 36 plates and an 8 s rush. Focus fire before it accelerates."
 const VEHICLE_NOTES={
 	"bike":["The Board sends signed water orders ahead by bike. Riders pass a queue on the shoulder and reach 4.71 m/s on salt.",
 		"Watch the outside edge. Riders queue at the Cut’s scale, then pass again."],
@@ -47,18 +47,17 @@ const VEHICLE_NOTES={
 		"Collect while the line is slack. Once the tow starts, free the load with a Spillway call or destroy the Picker."],
 	"kite":["A pilot carries duplicate orders to the filling clerk. The wing cuts across bends, dry ground and flooded banks.",
 		"Trace the flight line to the landing strip. A stopped convoy cannot hold a wing."],
-	"crawler":["The mine crew takes a covered inspection gallery at the yellow chevrons. An Auger below ground misses surface wrecks.",
-		"Cover the exit. The Auger can crush a loose load again as soon as the tracks are back on the road."],
-	"boss":["The first crush deploys four guard plates once. At RAM IN, spill within 2 s to stop a 3 s rush.",OPENING],
+	"crawler":[Game.AUGER_ROLE,Game.AUGER_COUNTER+" Watch its dust trail. It surfaces before the depot."],
+	"boss":["The first crush deploys four guard plates once. At RAM IN, keep firing before the 3 s rush.",OPENING],
 	"tipper":["The quarry sends road stone under a split cover. A chalk trail hangs for 3 s and breaks long ground sightings.",
 		"Aim the fan before dispatch. Cover the scale or clear one approach. Close sightings within 3 m still work."],
-	"rake":["At CHALK IN, spill within 2.5 s to stop both grades venting. Aim the fan across the scale before dispatch.",OPENING],
+	"rake":["At CHALK IN, dust covers both grades after 2.5 s. Aim the fan across the scale before dispatch.",OPENING],
 	"flatbed":["The yard crew claims a wreck for 2.5 s. After the bed drops, the same cab leaves as a Buggy with its damage intact.",
 		"Soak the truck or destroy it, then collect the load. Each flatbed gets one attempt."],
 	"jack":["One loose load 1.65–3.1 m ahead fills the rack. At LIFT NOW, bank it within 2.5 s to deny eight plates.",OPENING],
 	"tender":["Harbour pilots carry the gate key. Their launch tractor passes traffic at 5.25 m/s on flooded banks and waits to merge.",
 		"Dry the bank before the convoy arrives. A Tender already afloat needs a clear space to rejoin."],
-	"tug":["At FLOOD IN, spill within 2.5 s or the gates flood every bank for 10 s. Pump one bank to hold it dry.",OPENING]
+	"tug":["At FLOOD IN, the gates open after 2.5 s and flood every bank for 10 s. Pump one bank to hold it dry.",OPENING]
 }
 
 const TOWER_TIPS={
@@ -187,9 +186,9 @@ func _index():
 					["RANGE","%s / %s m"%[second.range,third.range]],effect],
 				"head":"LEVEL 2    /    "+path.name,"text":second_note,
 				"sub":"LEVEL 3    /    "+path.cap_name,"tip":third_note})
-	_equipment("Spillway","Spillway","All stops","B","Once a wave",cost,"4 m   /   5 s",
-		"Click the road to slow traffic by 70% and break a tow, repair or ram. At the bridge only the lane below gets wet.",
-		"Blue grates extend the pool to 5.5 m for 10 s. Keep one "+unit+" in reserve. Costs assume stock fittings.")
+	_equipment("Spillway","Spillway","All stops","B","28 s cooldown","60 scrap","Slows traffic",
+		"Press B and click anywhere on the road to slow traffic, break a tow or stop a repair.",
+		"A flood can also stop a ram. Backflush doubles the duration and the scrap cost.")
 	_equipment("CREW","Auto scrap","All stops","V","Take or toggle","No cost","3 clear seconds",
 		"V takes loose wrecks between waves. Otherwise V toggles automatic collection. Hand collection challenges disable both.",
 		"Pickers, flatbeds and heavies within 5 m behind stop the clock. In chalk, crews stay inside the fan arc.")
@@ -204,7 +203,7 @@ func _index():
 		"Free a claimed load first. Gates close south to north. Freight waits for cabs and trailers on the tracks.")
 	_equipment("PUMP","Sump pump","Low Tide Works","C","Once a wave","No cost","16 seconds",
 		"Keep one bank dry, even before a rise. The pump leaves Spillway water in the road.",
-		"Pump bank 2 to close the passing lane under the bridge. The upper deck stays dry even during a surge.")
+		"Pump bank 2 to close the passing lane under the bridge. The tide never reaches the upper deck.")
 
 func _equipment(id:String,title:String,place:String,key:String,when_:String,cost:String,effect:String,text:String,tip:String):
 	_insert(3,"e:"+id,{"title":title,"tag":place,"part":id,
@@ -355,11 +354,15 @@ func _draw():
 func _basics():
 	# The general rules stay available even on a brand new profile.
 	var notes=[
-		["HOLD THE DIESEL DEPOT","Each raider takes diesel. Keep one drum through wave ten. The Spillway and Standpipe use diesel to pump seawater."] if _reserve=="fuel" else ["HOLD THE WATER DEPOT","Raiders take water at the depot. Stop them for ten waves. Lose the last water and the pumps stop."],
+		["HOLD THE DIESEL DEPOT","Each raider takes diesel. Keep one drum through wave ten. Standpipe surges use diesel. Spells cost scrap."] if _reserve=="fuel" else ["HOLD THE WATER DEPOT","Raiders take water at the depot. Stop them for ten waves. Lose the last water and the pumps stop."],
 		["STAFF THE ROAD","Choose crews before departure. Build during a wave or take your time between convoys. Inspect a crew to pick its refit."],
 		["READ THE QUEUE","Brake lights mark a queue. After %d seconds lost, a hot engine resists further slows. Arrows point to threats off screen."%Game.DELAY_LIMIT],
 		["SALVAGE","Click a loose wreck for scrap. Passing light traffic raises its value to %d. A heavy or the next wave clears it."%Game.WRECK_CAP],
 		["KEEP A RECORD","Meet vehicles, place crews and fit each branch to record it here. Discoveries stay with the union across shifts."]]
+	if app.guide_origin in ["","pause"] and app.game.spell_count>1:
+		var spells:="B slows a queue. A blasts a group."
+		if app.game.spell_count>2:spells+=" Z blocks one lane."
+		notes[4]=["OPTIONAL SPELLS",spells+" Press the key and click the road. Each use costs scrap."]
 	for i in notes.size():
 		var y:=144+i*88
 		_txt(104,y+20,"%02d"%(i+1),18,EDGE)
@@ -370,12 +373,13 @@ func _basics():
 	_txt(704,176,"CONTROLS",21,IVORY)
 	var keys=[
 		["1–6","Choose a crew from the dock"],["SPACE","Start the next convoy"],["T","Cycle target priority"],
-		["Q / E","Choose a refit"],["F","Toggle speed"],["M","Toggle sound"],
+		["Q / E","Choose a refit"],["B","Spend scrap to slow traffic or cut a tow"],
+		["F","Toggle speed"],["M","Toggle sound"],
 		["P","Pause or resume"],["H","Open quick help"],["ESC","Cancel or go back"],
 		["PAN","Arrows, middle drag or two-finger scroll"],
 		["ZOOM","Wheel, pinch, + − or click %"],["HOME / 0","Return to the whole map"]]
 	for i in keys.size():
-		var y:=192+i*28
+		var y:=192+i*26
 		_slab(Rect2(704,y,96,24),IRON,3)
 		_txt(704,y+18,keys[i][0],15,PAPER,TITLE,96)
 		_txt(816,y+18,keys[i][1],17,PAPER,BODY)

@@ -110,7 +110,10 @@ var overlay := preload("res://src/hud.gd").new()
 var effects_layer := preload("res://src/fx.gd").new()
 var aiming:=false
 var wind:=preload("res://src/wind.gd").new()
-var spilling := false
+var aimed_spell:=""
+var spilling:bool:
+	get:return aimed_spell=="spill"
+	set(value):aimed_spell="spill" if value else ""
 var lifting:=false
 var chosen := ""
 var selected := -1
@@ -389,9 +392,10 @@ func _process(delta):
 		if game.sightings:
 			if practicing:game.sightings.clear()
 			else:_discover()
-		if spilling and (game.water<=game.spill_cost() or game.exposure()<game.spill_cost()):
+		if aimed_spell and game.phase=="wave" and not game.spell_ready(aimed_spell):
+			var why:=game.spell_reason(aimed_spell)
 			cancel()
-			note("Keep the last "+Reserve.unit(game.reserve_id)+" in the depot","error")
+			note(why,"error")
 		for e in game.events:
 			e.age = 0.0
 			e.duration = .75
@@ -402,6 +406,9 @@ func _process(delta):
 			if e.kind=="pulse":e.duration=.54
 			if e.kind=="crane":e.duration=2.
 			if e.kind in ["rush","shunt"]:rigs.animate(e,clock)
+			if e.kind=="detonate":
+				e.duration=preload("res://src/road_debris.gd").SMOKE
+				kick_age=0.
 			if e.kind=="impact":
 				e.duration=preload("res://src/road_debris.gd").duration(e.type)
 				if e.type=="mortar":kick_age=0.0
@@ -413,7 +420,7 @@ func _process(delta):
 		game.events.clear()
 		if old_phase!=game.phase and not practicing:
 			lifting=false
-			spilling = false
+			aimed_spell = ""
 			if game.phase=="build":
 				checkpoint()
 				paid=earned()-wave_income
@@ -444,7 +451,7 @@ func _process(delta):
 	if DisplayServer.get_name()!="headless":
 		if ending:sound.sync_music("credits" if ending.page==3 else "ending",false)
 		else:sound.sync_music("menu" if title_scene else game.phase,modal!="",game.map.id)
-	var inspected:=effects_layer._inspect if playing and lesson in ["","traffic"] and not chosen and not spilling and not lifting else -1
+	var inspected:=effects_layer._inspect if playing and lesson in ["","traffic"] and not chosen and not aimed_spell and not lifting else -1
 	overlay.track_cab(game,inspected,delta)
 	overlay.refresh()
 	overlay.fold(delta)
@@ -515,7 +522,7 @@ func cancel():
 	dragging=false
 	lifting=false
 	aiming=false
-	spilling = false
+	aimed_spell = ""
 	selected = -1
 	chosen = ""
 	duration = 0
@@ -762,7 +769,7 @@ func action(key:String):
 		return
 	if modal=="menu" and key=="training":
 		if process_mode!=Node.PROCESS_MODE_DISABLED:
-			load("res://src/rehearsal.gd").new().open(self)
+			load("res://src/regional/line/training_desk.gd").open_title(self)
 		return
 	if key in ["benchmark","uncapped"] and title_scene and (modal=="menu" or (modal=="settings" and return_to=="menu")):
 		modal="menu"
@@ -858,21 +865,22 @@ func action(key:String):
 				wave_clear = 0.
 				wave_intro = 0 if tutor.practicing() else 1.55
 				sound.play("start")
-		"spill":
-			if spilling:
-				cancel()
-			elif game.phase!="wave": note("Open the Spillway during a wave","error")
-			elif game.water<=game.spill_cost(): note("Keep the last "+Reserve.unit(game.reserve_id)+" in the depot","error")
-			elif game.exposure()<game.spill_cost():note("No spare supply in this wave","error")
-			elif not game.charged: note("The Spillway refills next wave","error")
-			elif game.charging_ram():
+		"spill","charge","blockade":
+			var why:=game.spell_reason(key)
+			if why:
+				note(why,"error")
+			elif key=="spill" and game.charging_ram():
+				# B interrupts the ram directly, even if a crew or another
+				# ability was selected when the countdown started.
 				var cab:=game.charging_ram()
 				cancel()
-				if game.use_spill(Vector2(cab.x,cab.z)):note("Ram stopped","spill")
+				if game.cast_spell("spill",Vector2(cab.x,cab.z)):note("Ram stopped","spill")
 				else:note("Wait for the ram to enter the road","error")
+			elif aimed_spell==key:
+				cancel()
 			else:
 				cancel()
-				spilling = true
+				aimed_spell=key
 				sound.play("select")
 		"tool":
 			if not game.map.equipment.has("tool"):return
@@ -969,6 +977,14 @@ func click(p:Vector2,placing_only:=false):
 		if wind.hit(p):action("aim")
 		else:tutor.click(p)
 		return
+	if aimed_spell:
+		var point:=game.spill_aim(Map.ground(p-layer.position))
+		if game.cast_spell(aimed_spell,point):
+			cancel()
+		else:
+			var why:=game.spell_reason(aimed_spell)
+			note(why if why else "Aim at the road","error")
+		return
 	if aiming and game.fan:
 		if game.aim_fan(wind.angle(p)):
 			aiming=false
@@ -987,11 +1003,6 @@ func click(p:Vector2,placing_only:=false):
 		var load:=wreck_at(p)
 		if load and game.rules.bank(game,load.id):cancel()
 		else:note("Choose a loose wreck. Free occupied loads first.","error")
-		return
-	if spilling:
-		if game.use_spill(Map.ground(p-layer.position)):
-			cancel()
-		else: note("Choose a road or a blue grate","error")
 		return
 	var wreck := wreck_at(p)
 	if not placing_only and wreck:
@@ -1070,7 +1081,7 @@ func _input(event):
 		match event.keycode:
 			KEY_ESCAPE:
 				if modal!="": action("resume")
-				elif chosen!="" or selected>=0 or spilling or aiming or lifting: cancel()
+				elif chosen!="" or selected>=0 or aimed_spell or aiming or lifting: cancel()
 				else: action("pause")
 			KEY_P: action("resume" if modal!="" else "pause")
 			KEY_Y:
@@ -1084,8 +1095,8 @@ func _input(event):
 			KEY_Q, KEY_U: action("upgrade")
 			KEY_E, KEY_I: action("alternate")
 			KEY_G: action("aim")
-			KEY_B:
-				if not modal:action("spill")
+			KEY_B,KEY_A,KEY_Z:
+				if not modal:action({KEY_B:"spill",KEY_A:"charge",KEY_Z:"blockade"}[event.keycode])
 			KEY_V:
 				# A repeated key before the first repaint must not also
 				# toggle the crew assigned to the next wave.

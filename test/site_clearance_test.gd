@@ -16,7 +16,7 @@ func _initialize():
 		for grade in (2 if g.map.merge>=0 else 1):
 			_survey(g,grade)
 			_trailer(stop,grade)
-			_gallery(stop,grade)
+			_drill(stop,grade)
 	print("Service clearance: %d checks, %d failed"%[checks,failed])
 	quit(int(failed!=0))
 
@@ -89,22 +89,29 @@ func _trailer(stop:int,grade:int):
 	g._release(picker)
 	check(load.owner==-1 and not load.hooked and load.value==Game.WRECK_BASE,g.map.title+" clean drop restores ownership and value")
 
-func _gallery(stop:int, grade:int):
+func _drill(stop:int,grade:int):
+	const Dig=preload("res://src/auger.gd")
 	var g:=Game.new(stop)
-	var i:int=g.map.SOFT_ZONES[0].x+3
-	var d:=g.map.lengths(grade)[i]
-	g._kill(vehicle(g,"h",d+.04,grade))
-	var crawler:Dictionary=vehicle(g,"c",d,grade)
-	crawler.burrowed=true
-	g._cross(crawler,d+.075)
-	check(g.wrecks.size()==1 and not g.contested(g.wrecks[0]),g.map.title+" load above a gallery is free")
-	crawler.burrowed=false
-	g._cross(crawler,d+.075)
-	check(g.wrecks.size()==1,g.map.title+" sighting through an inspection cut never grants physical contact")
+	var lane:=g.map.lengths(grade)
+	var crawler:Dictionary=vehicle(g,"c",lane[0],grade)
+	for d in lane:
+		crawler.distance=d
+		g._position(crawler)
+		if absf(crawler.x)<Game.Map.ENTRY_LIMIT and Dig.clear_run(g.map,crawler):break
+	var start:float=crawler.distance
+	g._kill(vehicle(g,"h",start+.04,grade))
+	g._hit(g.towers[0],crawler,500,false)
+	check(crawler.burrowed,g.map.title+" a hit triggers a dive on the first clear stretch")
+	g._cross(crawler,start+.075)
+	check(g.wrecks.size()==1 and not g.contested(g.wrecks[0]),g.map.title+" a submerged drill cannot claim a load")
+	crawler.inspected=true
+	g._cross(crawler,start+.075)
+	check(g.wrecks.size()==1,g.map.title+" detection alone cannot crush a wreck")
 	g.wrecks.clear()
-	var portal:float=g.map.lengths(grade)[g.map.SOFT_ZONES[0].y]
-	crawler.distance=portal+.01
+	var surfaced:=start+Dig.RUN
+	crawler.distance=surfaced
 	g._position(crawler)
-	g._kill(vehicle(g,"h",portal+.04,grade))
-	g._cross(crawler,portal+.075)
-	check(not g.wrecks and g.pickups.crushed==1,g.map.title+" surface contact can crush")
+	Dig.advance(crawler,g.TICK)
+	g._kill(vehicle(g,"h",surfaced+.04,grade))
+	g._cross(crawler,surfaced+.075)
+	check(not crawler.burrowed and not g.wrecks and g.pickups.crushed==1,g.map.title+" surface contact can crush")

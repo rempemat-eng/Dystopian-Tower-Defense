@@ -515,14 +515,14 @@ func _yard_details(b:B,map):
 	b.pipe(return_pipe+Y*.039,return_pipe-Y*.603,.082,COOL,10)
 	b.pipe(return_pipe-Y*.371,return_pipe-Y*.264,.104,OX,11)
 	b.pipe(return_pipe-Y*.562,return_pipe-Y*.487,.129,DULL,12)
-	# The receiving spout is behind the approach line. Bed the last
-	# six metres of the collection lane in load-bearing iron slats.
-	for i in 21:
-		var slat:=Vector3(24.46+i*.231,.028,.925)
-		b.beam(slat-Z*1.217,slat+Z*1.217,.224,.058,SLATE if i%4 else DULL)
+	# Leave enough apron beyond the tank for the press's nose. Large
+	# concrete pours and tyre wear distinguish it from a drainage rack.
+	for i in 4:
+		var slab:=Vector3(24.95+i*1.21,.028,.925)
+		b.beam(slab-Z*1.217,slab+Z*1.217,1.205,.058,SLATE.lerp(ASH,.32+.05*(i%3)))
 		for side:float in [-1.,1.]:
-			var shoulder:=slat+Z*.956*side+Y*.031
-			b.line(shoulder-X*.105,shoulder+X*.105,.077,LIME)
+			var track:=slab+Z*(.435+.013*i)*side+Y*.031
+			b.line(track-X*.599,track+X*.598,.168,TAR.lerp(ASH,.27+.02*i))
 	# A walkway and low hand rail break up the settling cells.
 	for i in 7:
 		var foot:=Vector3(16.78+1.459*i,-.013,9.073+.079*i)

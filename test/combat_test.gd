@@ -89,7 +89,7 @@ func _priority() -> void:
 	check(not g.set_priority(tower.id, "first"), "No orders after victory")
 	for type in Game.TYPES:
 		check(Game._targetable(type, unit("k", 2.0)) == (type in ["flak","watch","repeater"]), "Air target rules for " + type)
-		check(Game._targetable(type, buried) == (type == "watch"), "Soft ground cover against " + type)
+		check(not Game._targetable(type, buried), "Buried drill without a listening set against " + type)
 		outside.x = Game.VISIBLE_FROM - 0.01
 		check(not Game._targetable(type, outside), "Viewport gate for " + type)
 
@@ -192,7 +192,7 @@ func _comb():
 		Game.Crews.strip(g,tower)
 		check(auger.hp==1000 and tower.teeth==5,"Augers pass below the strip")
 	g=Game.new(3)
-	g._place(g.map.road[g.map.SPILL_SITES[0]],"comb")
+	g._place(g.map.road[g.map.equipment.bank_stations[0]],"comb")
 	tower=g.towers.back()
 	tower.teeth=2
 	g.rules.ticks=360
@@ -227,13 +227,10 @@ func _stovepipe():
 	setup("mortar",3,1)
 	var auger:=unit("c",2.)
 	auger.burrowed=true
-	auger.segment=g.map.SOFT_ZONES[0].x+1
 	shoot()
-	check(not g.pending and auger.get("inspected",false),"Listening can locate a closed gallery without hitting through its roof")
-	auger.segment=g.map.SOFT_ZONES[0].y-1
-	shoot()
+	check(g.pending and auger.get("inspected",false),"Listening can locate the drill")
 	settle()
-	check(auger.hp==1000 and auger.exposed>0. and Game._targetable("repeater",auger),"Sounding line exchanges damage for an opening")
+	check(auger.hp==1000-roundi(tower.damage*1.25) and auger.burrowed and not Game._targetable("repeater",auger),"Sounding line hits below ground without revealing the cab")
 
 func _cover():
 	setup("mortar",2,1)
@@ -407,9 +404,9 @@ func _watch():
 	var wing:=unit("k",1.)
 	var auger:=unit("c",2.)
 	auger.burrowed=true
-	auger.segment=g.map.SOFT_ZONES[0].y-1
+	var truck:=unit("h",2.4)
 	shoot()
-	check(wing.spot>0. and auger.exposed>0. and tower.dealt==0,"Cross light tracks ground and air independently")
+	check(wing.spot>0. and truck.spot>0. and not auger.has("spot") and tower.dealt==0,"Cross light tracks ground and air independently")
 	setup("watch",3,1)
 	var picker:=unit("s",1.)
 	g._kill(unit("h",1.5))
@@ -424,6 +421,12 @@ func _watch():
 func _standpipe():
 	setup("standpipe",3,0)
 	var rider:=unit("b",1.)
+	# The return pulse requires a real lane point. Reversal may now
+	# pass former tunnel mouths instead of stopping at that boundary.
+	rider.distance=15.
+	g._position(rider)
+	tower.x=rider.x-1.
+	tower.z=rider.z+1.
 	check(not g.use_surge(tower.id),"No reserve draw before dispatch")
 	g.start_wave()
 	g.water=1
@@ -461,10 +464,10 @@ func _displacement():
 			0:at=g.map.traffic.cuts[0]
 			1:at=g.map.merge
 			2:at=g.map.distances[g.map.equipment.crossings[0]]
-			_:at=g.map.distances[g.map.SOFT_ZONES[0].y]
+			_:at=g.map.distances[300]
 		vehicle.distance=at+.04
 		g._position(vehicle)
-		check(not Game.Crews.displace(g,vehicle,2.),"A reverse cannot cross a junction, merge, rail or portal")
+		check(not Game.Crews.displace(g,vehicle,2.),"A reverse cannot cross a junction, merge, rail or ramp at stop "+str(stop))
 
 func _plates():
 	setup("mortar",3,1)

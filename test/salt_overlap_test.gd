@@ -91,10 +91,9 @@ func _run():
 	check(clear_of(y.spur,y.returned.grow(.03)),"Return slide leaves a service lane")
 	check(clear_of(y.ramp,y.pump.grow(.03)),"Rising service drive clears pump shed")
 	check(y.ladders==2,"Climbing rungs stand off both container faces")
-	for i in y.map.SPILL_SITES:
-		var key:=Salt.Signs.spill_anchor(i,y.map)
-		for box in y.drains:
-			check(not box.grow(.36).has_point(key),"Sluice cannot emerge through inspection panel")
+	for box in y.drains:
+		var center:=box.get_center()
+		check(y.map.distance_to_road(Vector2(center.x,center.z))>1.45,"Sluice sits outside the causeway")
 	_hoist(y)
 	y.free()
 	print("Salt overlap: %d checks, %d failed"%[checks,failed])

@@ -30,13 +30,13 @@ const WATCH:={
 	"nest":"One light vehicle per hand. Plate turns shots aside."}
 const FLEET:=[
 	{"bike":"Passes a queue on the shoulder.","buggy":"Brakes hard at the first jam from wave 3.","hauler":"Crushes wrecks and leaves salvage when stopped.","scrapper":"Hooks a wreck, then tows the scrap away.","boss":"Crushes a wreck for four plates before a rush."},
-	{"kite":"Flies over bends, queues and strips.","crawler":"Dives under wrecks and strips at the chevrons.","tipper":"Dust hides nearby traffic from distant crews for 3 s.","breaker":"Shoves the cab ahead after 1 s in a jam.","rake":"Blows chalk across both grades at once."},
+	{"kite":"Flies over bends, queues and strips.","crawler":Game.AUGER_DIG+" Avoids strips.","tipper":"Dust hides nearby traffic from distant crews for 3 s.","breaker":"Shoves the cab ahead after 1 s in a jam.","rake":"Blows chalk across both grades at once."},
 	{"flatbed":"Rebuilds one wreck as a Buggy in 2.5 s.","chief":"Waves one escort past a jam.","jack":"Lifts a loose wreck for eight plates."},
 	{"tender":"Skirts a queue on flooded ground.","raft":"Raised floats shield it from direct fire.","tug":"Floods every bank for 10 s."},
 	{"chain":"Each attached cart adds four plates and takes 2 more water.","pinch":"Sprints off the far end after a wait at the crossing.","bladder":"Opens spare skins in a jam to take twice the water.","dredger":"Uses a loose load to get a fast tow across the cut."},
 	{"dray":"Stays hidden in a closed row until the junction.","service":"Flies over jams. Patches one Bowser in 1.92 s.","carrier":"Covers the next cab for 3 s.","press":"Adds four layers of felt behind closed blinds."},
 	{"sling":"Lands with six plates unless the sling is opened.","draw":"Each attached trailer takes 8 diesel. The cab takes 4.","shop":"Bolts on twelve plates during the ferry stop."},
-	{"flush":"Opens a grate to steam both ponds for 6.4 s.","sled":"Sprays snow and sprints through steam.","boiler":"Thaws a fast lane for Runners along the south bank."}]
+	{"flush":"Opens a valve to steam both ponds for 6.4 s.","sled":"Sprays snow and sprints through steam.","boiler":"Thaws a fast lane for Runners along the south bank."}]
 var plate:=Plate.new()
 var folder:=""
 var total:=0

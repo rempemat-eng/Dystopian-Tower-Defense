@@ -16,7 +16,6 @@ func check(ok:bool,note:String):
 
 func road_point(g)->Vector2:
 	for p:Vector2 in g.map.road:
-		if g.has_method("on_trestle") and g.on_trestle(p):continue
 		if g.map.spill_site(p):return p
 	check(false,"No legal Spillway point")
 	return Vector2.INF
@@ -57,29 +56,32 @@ func shift(index:int,mode:int):
 	check(g.water==stock and g.wave_limit()==cap and g.exposure()==cap,"Starting stock and exposed amount")
 	check(g.start_wave(),"Open wave one")
 	rush(g,cap)
-	check(g.use_spill(site)==(mode==0) and g.water==stock-cap,"Only the free Relief spill works at a closed gate")
+	var price:int=g.spell_cost("spill")
+	var cash:int=g.scrap
+	check(g.use_spill(site) and g.water==stock-cap and g.scrap==cash-price,"A sealed gate still permits a scrap purchase")
 	g._finish_wave()
 	check(g.phase=="build" and g.wave==2 and g.exposure()==cap and g.water==stock-cap,"Build preview shows a fresh allowance without restoring stock")
 	var save:=Save.new()
 	save.take(g,19.)
 	check(g.start_wave() and g.drawn_this_wave==0 and g.charged,"Dispatch resets the meter")
-	check(g.spill_cost()==1 and g.use_spill(site) and not g.use_spill(site),"Paid Spillway releases once")
-	check(g.exposure()==cap-1 and g.water==stock-cap-1,"Spillway and gate use the same stock")
-	rush(g,cap-1)
+	cash=g.scrap
+	check(g.use_spill(site) and not g.use_spill(site) and g.scrap==cash-price,"Only one payment during cooldown")
+	check(g.exposure()==cap and g.water==stock-cap,"A skill never changes the depot allowance")
+	rush(g,cap)
 	check(g.water==stock-2*cap,"Two waves, two tanks")
 	check(save.restore(g) and not save.restore(g) and g.phase=="build","Retry restores exactly one snapshot")
 	check(g.water==stock-cap and g.exposure()==cap and g.charged and not g.spill and not g.events,"No leaked charge, debit or receipt after retry")
-	check(g.start_wave() and g.drawn_this_wave==0,"Retried dispatch starts empty")
+	check(g.start_wave() and g.drawn_this_wave==0 and g.scrap==cash and g.spell_cooldown("spill")==0.,"Retry restores cost and cooldown")
 	arrive(g,cap-1,"Light freight")
 	g._departures()
-	g.fitting=3
-	check(g.spill_cost()==2 and not g.use_spill(site) and g.charged and g.exposure()==1,"Insufficient exposure for the double release")
-	g.fitting=0
-	check(g.use_spill(site) and g.exposure()==0 and g.water==stock-2*cap,"A paid spill can use the final exposed unit")
+	g.scrap=price-1
+	check(not g.use_spill(site) and g.charged and g.exposure()==1,"Insufficient scrap never consumes the charge")
+	g.scrap=cash
+	check(g.use_spill(site) and g.exposure()==1 and g.water==stock-2*cap+1,"The final exposed unit remains at risk")
 	g._finish_wave()
 	g.water=1
 	save.take(g,30.)
-	check(g.start_wave() and not g.use_spill(site) and g.take_at_gate(15)==1,"Never promise more than remains")
+	check(g.start_wave() and g.use_spill(site) and g.water==1 and g.take_at_gate(15)==1,"A wash can protect the final unit")
 	arrive(g,15,"Last")
 	g._departures()
 	check(g.events.back().lost==1 and g.water==0,"Last receipt is capped by actual stock")

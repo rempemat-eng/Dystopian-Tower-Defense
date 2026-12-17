@@ -56,6 +56,8 @@ const COST:=preload("res://src/regional/line/trade.gd").COSTS
 const CHALLENGE_BONUS:=2
 const Fields=preload("res://src/regional/line/field_cards.gd")
 const Store=preload("res://src/regional/line/book_file.gd")
+const SpellBook=preload("res://src/spells.gd")
+const SPELL_BITS:=[1,2,4]
 var rosters:={}
 var imported:=false
 var results:={}
@@ -64,6 +66,7 @@ var met:={}
 var lessons:={}
 var ranks:={}
 var active:={}
+var spell_levels:={}
 var warning:=""
 var persist:=true
 var _version:=""
@@ -102,7 +105,7 @@ func _init(save_records:=true):
 			break
 
 func _snapshot()->Dictionary:
-	return {"imported":imported,"rosters":rosters,"results":results,"challenges":challenges,"met":met,"lessons":lessons,"ranks":ranks,"active":active}.duplicate(true)
+	return {"imported":imported,"rosters":rosters,"results":results,"challenges":challenges,"met":met,"lessons":lessons,"ranks":ranks,"active":active,"spell_levels":spell_levels}.duplicate(true)
 
 func _apply(state:Dictionary):
 	imported=state.imported
@@ -113,6 +116,7 @@ func _apply(state:Dictionary):
 	lessons=state.lessons
 	ranks=state.ranks
 	active=state.active
+	spell_levels=state.spell_levels
 
 func _load(path:String)->bool:
 	var state:=_read(path)
@@ -143,7 +147,7 @@ func _valid()->bool:
 	for id in lessons:
 		if not id is String or not available(IDS.find(id)) or not _tick(lessons[id]):return false
 	for key in met:
-		if not key is String or not Fields.CARDS.has(key) or not _tick(met[key]):return false
+		if not key is String or not _known_card(key) or not _tick(met[key]):return false
 	for id in rosters:
 		if not id is String or not rosters[id] is Array or not _valid_team(IDS.find(id),rosters[id],true):return false
 	for job in ranks:
@@ -155,6 +159,10 @@ func _valid()->bool:
 			bought.append(node)
 	for job in active:
 		if not job is String or not active[job] is int or not active[job] in ranks.get(job,[]):return false
+	for id in spell_levels:
+		if not id is String or not spell_available(id):return false
+		var bits=spell_levels[id]
+		if not bits is int or bits<1 or bits>7:return false
 	return balance()>=0
 
 static func _tick(value:Variant)->bool:
@@ -227,7 +235,33 @@ func balance()->int:
 	var amount:=earned()
 	for job in ranks:
 		for node in ranks[job]:amount-=cost(node)
+	for bits in spell_levels.values():
+		for bit in SPELL_BITS:
+			if bits & bit:amount-=1
 	return amount
+
+# As with crews, a returning player keeps the furthest issue even on
+# an imported route with gaps. No separate unlock flag to desynchronise.
+func spell_count()->int:
+	for stop in range(IDS.size()-1,-1,-1):
+		if available(stop):return SpellBook.STOPS.bsearch(stop+1,false)
+	return 0
+
+func spell_available(id:String)->bool:
+	var i:=SpellBook.IDS.find(id)
+	return i>=0 and i<spell_count()
+
+# All three fittings are independent, one stamp apiece. Accept a desired
+# state so a second activation of the same order can never double-charge.
+func train_spell(id:String,bit:int,fit_upgrade:bool)->bool:
+	if bit not in SPELL_BITS or not spell_available(id):return false
+	var bits:int=spell_levels.get(id,0)
+	if bool(bits & bit)==fit_upgrade or (fit_upgrade and balance()<1):return false
+	var before:=_snapshot()
+	bits=bits|bit if fit_upgrade else bits&~bit
+	if bits:spell_levels[id]=bits
+	else:spell_levels.erase(id)
+	return _commit(before)
 
 func stamp(index:int,g)->bool:
 	if not available(index) or g.map.id!=IDS[index] or g.reserve_id!=STOCK[index]:return false
@@ -295,18 +329,22 @@ func reset_skills()->bool:
 	var before:=_snapshot()
 	active.clear()
 	ranks.clear()
+	spell_levels.clear()
 	return _commit(before)
 
 func reset_line()->bool:
 	var before:=_snapshot()
 	imported=true
-	for sheet in [results,lessons,met,challenges,ranks,active,rosters]:sheet.clear()
+	for sheet in [results,lessons,met,challenges,ranks,active,rosters,spell_levels]:sheet.clear()
 	return _commit(before,true)
+
+static func _known_card(key:String)->bool:
+	return Fields.CARDS.has(key) or Fields.SPELLS.has(key)
 
 func learn(ids:Array)->bool:
 	var fresh:=[]
 	for key in ids:
-		if not key is String or not Fields.CARDS.has(key):return false
+		if not key is String or not _known_card(key):return false
 		if not met.has(key):fresh.append(key)
 	if fresh.is_empty():return false
 	var before:=_snapshot()
@@ -376,6 +414,8 @@ func import_profile(profile)->bool:
 			results[id][MODES[mode]]=Vector2i(row.stars,row.best_water)
 		if cleared(index) and profile.challenge_wins(route)>0:challenges[id]=true
 	for key in Fields.CARDS:
+		if profile.knows(key):met[key]=true
+	for key in Fields.SPELLS:
 		if profile.knows(key):met[key]=true
 	for index in BASE.size():
 		var route:int=BASE[index]

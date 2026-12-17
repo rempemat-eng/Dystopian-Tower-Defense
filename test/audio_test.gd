@@ -2,6 +2,7 @@ extends SceneTree
 ## Exercise the synthesized foley and looping score without a physical sound device.
 const Audio = preload("res://src/audio.gd")
 const CUES := [
+	"charge","detonate","blockade","breach",
 	"blade","nest","gang","scale","bell","condenser","block","sorter","capstan","grit","decant",
 	"strip", "theft", "winch", "watch", "select", "build", "spill", "repeater",
 	"pitch", "standpipe", "sight", "flak", "rack", "impact", "mortar", "kill", "wreck", "error", "start", "leak", "salvage", "clear", "won",

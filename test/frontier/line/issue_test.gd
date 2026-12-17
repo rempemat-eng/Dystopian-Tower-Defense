@@ -20,8 +20,7 @@ func check(ok:bool,label:String):
 		failed+=1
 		push_error(label)
 
-# Check both ends of all three former galleries through the actual push
-# calculation. A removed portal must not behave as an invisible stop.
+# A removed portal must not behave as an invisible stop.
 func _push(g:Game,edge:int)->float:
 	var car:=g._make_enemy(g.convoy.r,84)
 	var initial:float=g.map.distances[edge]+.22
@@ -36,17 +35,16 @@ func _pass():
 	var records:=Book.new(false)
 	var line:=Game.new()
 	check(Commission.issue(line,records,0),"Open the Regional Line")
-	check(classic.map.SOFT_ZONES.size()==3 and classic.map.warning_posts.size()==3,"Classic drill trains keep all three galleries")
-	for p in [Vector2(-18.5,-1.25),Vector2(21.,4.25),Vector2(9.75,-7.75)]:
-		check(classic.map.reason(p)=="Soft ground sign" and line.legal_site(p,"repeater"),"Former sign frees a crew footing "+str(p))
-	for zone in classic.map.SOFT_ZONES:
-		for edge:int in [zone.x,zone.y]:
-			check(is_equal_approx(_push(classic,edge),.12) and is_equal_approx(_push(line,edge),.82),"Push limit follows the actual gallery at "+str(edge))
 	var trial:=Game.new(0,1,0,{},true)
-	check(Commission.issue(trial,records,0) and trial.map.SOFT_ZONES.is_empty(),"Challenge uses the same bare road")
+	check(Commission.issue(trial,records,0),"First stop challenge")
 	var overtime:=Game.new(0,1,0,{},false,true)
 	overtime.wave=11
-	check("c" in overtime.dispatch().formation and overtime.map.SOFT_ZONES==classic.map.SOFT_ZONES,"Return shifts keep the Auger route")
+	check("c" in overtime.dispatch().formation,"Return shifts keep the Auger")
+	for g:Game in [classic,line,trial,overtime]:
+		for p in [Vector2(-18.5,-1.25),Vector2(21.,4.25),Vector2(9.75,-7.75)]:
+			check(g.map.buildable(p),"Former sign frees a crew footing "+str(p))
+		for edge in [47,65,352,383,479,502]:
+			check(is_equal_approx(_push(g,edge),.82),"Clear reverse travel across former threshold "+str(edge))
 
 func _initialize():
 	_pass()
@@ -56,9 +54,8 @@ func _initialize():
 			var id:String=Book.IDS[i]
 			var g=Game.new(i,difficulty) if i<4 else Desks[id].make(difficulty)
 			check(Commission.issue(g,records,i),"Issue "+id)
+			check(g.spell_count==mini(3,1+i/2),"Current spell issue "+id)
 			check(g.loadout==records.loadout(i),"Roster "+id)
-			if i<4:
-				check(g.map.SOFT_ZONES.is_empty()==(i==0) and g.map.warning_posts.is_empty()==(i==0),"Only drill routes have portals and signs on "+id)
 			check(not Commission.issue(g,records,i),"Cannot issue twice")
 			var arrivals:=[]
 			for wave in range(1,11):
@@ -75,6 +72,6 @@ func _initialize():
 			check(arrivals.size()==JOBS[i].size() and arrivals.all(func(key):return JOBS[i].has(key)),"Issue order "+id+" "+str(arrivals))
 			records.results[id]={"Standard":Vector2i(2,12)}
 			if i==0:check(records.buy("repeater",0),"Fit on next departure")
-		check(records.met.size()==Book.Fields.CARDS.size(),"All cards")
+		check(records.met.size()==Book.Fields.CARDS.size()+Book.Fields.SPELLS.size(),"All cards")
 	print("Regional issue: %d checks, %d failed"%[checks,failed])
 	quit(1 if failed else 0)

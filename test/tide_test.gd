@@ -66,7 +66,7 @@ func _construction():
 			if g.map.buildable(p+normal*2.48):sealed=false
 			if g.can_build(p-normal*2.48):dry=true
 		check(sealed and dry,"Pocket %d protects the storm channel without sealing the opposite verge"%(i+1))
-		check(g.rules.nearest(g,g.map.road[g.map.SPILL_SITES[i]])==i,"Grate selects pocket %d"%(i+1))
+		check(g.rules.nearest(g,g.map.road[g.map.equipment.bank_stations[i]])==i,"Pump station selects pocket %d"%(i+1))
 	check(g.rules.nearest(g,Vector2(90,90))==-1,"No pump target away from a pocket")
 	check(g.can_build(g.map.sites[2]),"The tutorial's marked bend accepts a new tower")
 
@@ -237,19 +237,19 @@ func _surge():
 	for cancel in [true,false]:
 		var g:=train()
 		var tug:=car(g,"X",g.map.distances[48])
-		var valve:Vector2=g.map.road[g.map.SPILL_SITES[0]]
+		var target:=Vector2(tug.x,tug.z)
 		g._move()
 		check(tug.machine=="tug" and tug.warning>0 and g.rules.surge==0,"Gate tug telegraphs before flooding")
 		if cancel:
-			check(g.use_spill(valve) and tug.warning==0,"A well-aimed spill interrupts the winch")
+			check(g.use_spill(target) and tug.warning==0,"A well-aimed spill interrupts the winch")
 			for i in 180:g.step(Game.TICK)
-			check(g.rules.surge==0 and g.water==19 and not g.charged,"No surge or second cost after interruption")
+			check(g.rules.surge==0 and g.water==20 and not g.charged,"No surge or second cost after interruption")
 		else:
 			check(g.rules.pump(g,2),"Reserve one dry bank before the surge")
 			for i in 150:g._move()
 			check(g.rules.surge==600 and g.rules.flooded(0) and g.rules.flooded(1) and not g.rules.flooded(2),
 				"Surge floods the entire unprotected coast for ten seconds")
-			check(g.use_spill(valve) and g.rules.surge==600,"A late spill cannot close gates already open")
+			check(g.use_spill(target) and g.rules.surge==600,"A late spill cannot close gates already open")
 			for i in 600:g._move()
 			check(g.rules.surge==0 and g.rules.flooded(0) and not g.rules.flooded(1),"Ebb restores the underlying schedule")
 
@@ -273,7 +273,7 @@ func _viaduct():
 	g.rules.ticks=1100
 	check(g.rules.flooded(1) and g.rules.pump(g,g.rules.nearest(g,point)) and not g.rules.flooded(1),
 		"Pump at the viaduct drains the second bank")
-	check(g.use_spill(point) and g._wet(lower) and not g._wet(upper),
+	check(g.use_spill(point,0.) and g._wet(lower) and not g._wet(upper),
 		"Ground water cannot wash a truck on the raised span")
 	upper.delay=Game.DELAY_LIMIT-.001
 	for i in 12:g._move()
@@ -304,7 +304,7 @@ func _viaduct():
 		for i in 12:g._move()
 		check(not picker.pushing and not bowser.jammed and not picker.jammed and wreck.hooked,
 			"No shunting or broken tow across the span")
-		check(g.use_spill(point) and wreck.hooked==over,
+		check(g.use_spill(point,0.) and wreck.hooked==over,
 			"Spill rescues only an underpass tow")
 		g._kill(picker)
 		check(not wreck.hooked and g.collect(wreck.id) and not g.collect(wreck.id),

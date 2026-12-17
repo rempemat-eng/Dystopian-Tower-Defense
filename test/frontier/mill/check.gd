@@ -243,8 +243,9 @@ func contracts():
 			labels[row.name]=true
 			previous=row.scale
 		expect(presses==1,"Exactly one roller frame in each contract")
-		for i in g.map.SPILL_SITES:
-			expect(g.map.valve(g.map.road[i])==i and g.map.spill_site(g.map.road[i]),"Every marked drain takes the long Spillway order")
+		for road in [g.map.road,g.map.lower]:
+			var point:Vector2=road[road.size()/2]+Vector2(.13,.05)
+			expect(g.map.spill_site(point),"Either approach accepts a Spillway order")
 
 func survey():
 	var g=Book.make()
@@ -324,7 +325,7 @@ func crew_receipts():
 	var dry=Book.make(0)
 	Books.start(dry,1)
 	dry.start_wave()
-	expect(dry.challenge and not dry.use_spill(dry.map.road[144]),"Even the free opening valve is shut on Dry shift")
+	expect(dry.challenge and not dry.use_spill(dry.map.road[144]),"Dry shift blocks the Spillway even on Relief")
 	dry._finish_wave()
 	Books.advance(dry)
 	expect(not dry.charged,"A clear cannot reopen a dry valve")
@@ -339,6 +340,26 @@ func drays():
 	released._position(bare)
 	released.rules.after_move(released)
 	expect(not bare.wrapped and not released.rules.wrapped,"Keep the opened load clear after leaving the bay")
+	# Hit the dray itself on either approach, without snapping to a road fixture.
+	for grade in 2:
+		var wash:=Book.make()
+		if not grade:wash.rules.transfer()
+		wash.start_wave()
+		var dray:Dictionary=cab(wash,"d",20.,grade)
+		wash.rules.after_move(wash)
+		expect(wash.rules.closed(dray),"Blind covers this dray before the wash")
+		var point:Vector2=wash._point(dray)+Vector2(.15,.12)
+		expect(wash.use_spill(point) and wash._point(wash.spill)==point,"Spill lands at the aimed position on either road")
+		wash.rules.after_move(wash)
+		expect(not wash.rules.closed(dray),"Washing the cab reveals it in the closed blind")
+		wash.spill.clear()
+		wash.rules.after_move(wash)
+		expect(not wash.rules.closed(dray),"Keep the cab in sight through this blind")
+		if grade==0:
+			dray.distance=wash.map.distances[9*18]
+			wash._position(dray)
+			wash.rules.after_move(wash)
+			expect(wash.rules.closed(dray),"Washing one blind does not replace the Rag picker")
 	# Identification is recoverable until the last metre of the bay.
 	for action in ["miss","open","wet","stamp","retry"]:
 		var g=Book.make()
@@ -379,7 +400,7 @@ func drays():
 				e.distance=g.map.distances[9*18]
 				g._position(e)
 		r.after_move(g)
-		expect(not r.closed(e),"Reacquire at gate, valve or second opening after "+action)
+		expect(not r.closed(e),"Reacquire at the merge, wash or second opening after "+action)
 
 func hardware():
 	var Stock=preload("res://src/regional/mill/stock.gd")

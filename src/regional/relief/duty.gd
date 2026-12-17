@@ -43,7 +43,7 @@ const LESSONS:={
 	"canal":["One jam unfolds the skins over the driver. Ratchets lose sight. Put a Stand scale before the lock.",
 		"Slip the trolley off a tractor first. The scale can still drain carts after the crossing.",
 		"Two skins together? Twin yoke catches a second in reach. A long queue gives it time.",
-		"Save the wash for the Lock dredger. The Stand scale has no hold on it."],
+		"Collect loose loads before the Lock dredger grabs one for a faster crossing."],
 	"mill":["A jam doubles a cart’s draw to 4 and blinds Ratchets. A Stand scale cuts it to 1.",
 		"Both courts carry skins. Put the scale on their side of a blind or open it with F.",
 		"Keep a Bowser close to the skins. A Cross feed can close one of its tanks.",
@@ -55,7 +55,7 @@ const LESSONS:={
 	"thaw":["Ratchets lose Ice runners in snow spray beyond 4 m. Place a Gritter before the bend.",
 		"Steam speeds up Ice runners. Switch the return with F or set a Gritter on the approach.",
 		"Long sight sees through snow spray. Hot sand clears steam around an Ice runner.",
-		"Save a wash for the boiler. The Gritter only catches Ice runners."]}
+		"Use the Gritter on Ice runners. Cover the boiler’s stop with a damage crew."]}
 const DESERT:={
 	"Skin cart":"A jam unfolds skins over the driver. Takes 4 instead of 2. Ratchets lose sight.",
 	"Stand scale":"Cuts a cart to 1 water for good. Twin yoke takes a second cart in reach.",

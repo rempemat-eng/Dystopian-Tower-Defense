@@ -18,9 +18,6 @@ const SITES=[
 	Vector2(-3.7,-3.5),Vector2(4.4,-3.5),Vector2(-8,3.05),Vector2(-10.38,-3.98),
 	Vector2(-2.85,3.55),Vector2(3.9,3.35),Vector2(10.6,2.68),Vector2(-18.8,-9.84),
 	Vector2(-13.5,-3.38),Vector2(16.23,-6.69),Vector2(12.9,9.09)]
-# The soft haul strips are outside the two reversals, gates and drains.
-const SOFT_ZONES=[Vector2i(12,26),Vector2i(268,283),Vector2i(556,568)]
-const SPILL_SITES=[36,299,579]
 const SCENERY=[
 	["gantry",Vector2(-19.3,1.44),Vector2(1.34,1.91),0.],
 	["stack",Vector2(-11,-11.2),Vector2(2.45,1.31),0.],
@@ -88,10 +85,10 @@ static func definition() -> Dictionary:
 		"airfield":{"high":.06,"tow":true,"ground":-.845},
 		"sky":[Vector2(-20.38,-7.683),Vector2(-16.55,-7.891),Vector2(-9,-1.25),Vector2(-3,1.53),Vector2(4,2.06),Vector2(11,4.52),Vector2(21,2.371),Vector2(26.142,2.36)],
 		"ridge":[Vector2(-20.38,-7.683),Vector2(-16.55,-7.891),Vector2(-8,-5.68),Vector2(-2,-3.08),Vector2(4,-1.39),Vector2(12,.45),Vector2(21,2.37),Vector2(26.142,2.36)],
-		"high_from":8,"soft":SOFT_ZONES,"grates":SPILL_SITES,"outside":"Beyond the salt beds",
+		"high_from":8,"outside":"Beyond the salt beds",
 		"scenery":SCENERY,"blocks":[0,1,2,3,4,5,6,7,8,9,10],"rocks":[],"reservoir":Vector2.ZERO,"basin":Vector2.ZERO,
 		"bounds":Rect2(-25.7,-11.7,51.4,23.4),"clearance":1.94,
-		"waves":waves,"convoy":roster,"equipment":{"restriction":"pad","relief":75,"relief_end":90,"piled":true,"rebuild_limit":MAX_REBUILDS,"sides":[1,-1,1],"service_offset":1.755,"crossings":[540,342,126],"late_from":6,"late_hp":1.075,"hard_rule":"15 water  •  Escorts  •  +7.5% HP W6+  •  Spill on boss","tool":{"key":"C","label":"CRANE",
+		"waves":waves,"convoy":roster,"equipment":{"restriction":"pad","relief":75,"relief_end":90,"piled":true,"rebuild_limit":MAX_REBUILDS,"crossings":[540,342,126],"late_from":6,"late_hp":1.075,"hard_rule":"15 water  •  Escorts  •  +7.5% HP W6+","tool":{"key":"C","label":"CRANE",
 			"guide":"One lift per wave. Scorched loads pay less.","hint":"Lift a loose wreck. Scorched loads pay less."}},
 		"palette":{"halite":Color("e0ccb0"),"brine":Color("bc7377"),"iron":Color("433636")},
 		"star_water":11,"goal":0,"objective":"AT MOST ONE REBUILD"

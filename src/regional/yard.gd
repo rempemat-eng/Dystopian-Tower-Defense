@@ -1,6 +1,7 @@
 extends SceneTree
 const Frame=preload("res://src/window_frame.gd")
 ## Regional shift with a local yard, traffic and equipment controller.
+const Survey=preload("res://src/survey.gd")
 const Notes=preload("res://src/field_notes.gd")
 const Duty=preload("res://src/regional/return/duty.gd")
 const Books=preload("res://src/regional/books.gd")
@@ -106,6 +107,8 @@ var title_scene=null
 var return_to:="pause"
 var speed:int:
 	get:return pace
+var aimed_spell:String:
+	get:return chosen if chosen in Game.Spells.IDS else ""
 var spilling:bool:
 	get:return chosen=="spill"
 var modal:String:
@@ -298,7 +301,7 @@ func tick(dt:float):
 	elapsed+=dt
 	if old!=g.phase:
 		Books.advance(g)
-		if chosen=="spill" or g.phase!="build":_cancel()
+		if aimed_spell or g.phase!="build":_cancel()
 	show_step(dt)
 	if old!=g.phase:
 		if g.phase=="build":
@@ -322,9 +325,10 @@ func show_step(dt:float):
 	for ev in g.events:
 		if audio:audio.event(ev)
 		if ev.kind in ["shot","shunt"]:rigs.animate(ev,elapsed)
-		if ev.kind in ["shot","shunt","act","impact","leak","salvage","kill","build","upgrade","sell","spill","drop"]:
+		if ev.kind in ["shot","shunt","act","impact","leak","salvage","kill","build","upgrade","sell","spill","charge","blockade","drop","detonate","breach"]:
 			ev.age=0.
 			ev.keep={"repeater":.14,"comb":.22,"mortar":.42,"winch":.32,"sight":.16,"rack":.32}.get(ev.type,.23) if ev.kind=="shot" else (preload("res://src/road_debris.gd").duration(ev.type) if ev.kind=="impact" else .75)
+			if ev.kind=="detonate":ev.keep=2.
 			ev.duration=ev.keep
 			preload("res://src/effect_pool.gd").place_on_cab(ev)
 			slips.append(ev)
@@ -364,7 +368,7 @@ func refusal(at:Vector2)->String:
 	return "Need %d more scrap"%shortfall if shortfall>0 else ""
 
 func update_survey():
-	var job:=chosen if chosen and chosen!="spill" and over_ground() else ""
+	var job:=chosen if chosen and not aimed_spell and over_ground() else ""
 	var point:Vector2=Notes.foot(g,cursor) if job else Vector2.ZERO
 	var at:Vector2=g.rules.snap(g.map,point) if job else Vector2.ZERO
 	var valid:=not job.is_empty() and not refusal(point)
@@ -619,14 +623,17 @@ func key(code:int):
 				sound("build")
 			else:say("No repair window on a four-wave shift" if back or relief else "Repairs from wave 5 while short of "+unit())
 		KEY_F:action(g)
-		KEY_W:
+		KEY_B,KEY_A,KEY_Z:
+			var id:String=Game.Spells.IDS[[KEY_B,KEY_A,KEY_Z].find(code)]
+			var cancel:bool=id==aimed_spell
 			_cancel()
-			if challenge:say("Dry shift    /    No Spillway")
-			elif g.phase!="wave":say("Open the Spillway during a wave")
-			elif g.water<=g.spill_cost():say("Keep the last "+unit()+" in the depot")
-			elif g.exposure()<g.spill_cost():say("No spare supply in this wave")
-			elif g.charged:chosen="spill"
-			else:say("Spillway resets next wave")
+			note=""
+			if cancel:return
+			var err:=g.spell_reason(id)
+			if err:say(err)
+			else:
+				chosen=id
+				sound("select")
 		KEY_S:
 			if g.tower_at(selected).get("type","")!="standpipe":return
 			if g.use_surge(selected):
@@ -671,17 +678,36 @@ func wreck_at(point:Vector2)->Dictionary:
 			best=w
 	return best
 
-func spill_refusal(point:Vector2)->String:
-	if g.water<=g.spill_cost():return "Keep the last "+unit()+" in the depot"
-	if g.exposure()<g.spill_cost():return "No spare supply in this wave"
-	if not g.map.spill_site(point):return "Choose a road or a blue grate"
-	return ""
+func spell_refusal(point:Vector2)->String:
+	var err:=g.spell_reason(aimed_spell)
+	if err:return err
+	return "" if g.map.spill_site(point) else "Click the road"
+
+func _preview_order(point:Vector2)->String:
+	var reason:=spell_refusal(point)
+	var height:=g.spill_height(point)
+	var radius:=g.spell_radius(aimed_spell)
+	if not reason and not spilling:
+		var lane:=Game.Spells.site(g,point,height)
+		if not lane:reason="Click the road"
+		elif aimed_spell=="blockade":
+			point=Vector2(lane.x,lane.z)
+			var screen:=Map.actor(lane)
+			var across:=Vector2.from_angle(lane.angle).orthogonal()*radius*Map.pixels()
+			Survey.boundary(board,[screen-across,screen+across],Survey.PAPER,prefs.colorblind)
+	var centre:=Map.projected_foot(Vector3(point.x,height,point.y))
+	var ink:=Ochre if aimed_spell=="charge" else Survey.SEAL
+	circle(centre,radius,Rust if reason else ink)
+	return reason
 
 func click(at:Vector2):
 	note=""
-	if chosen=="spill":
-		if g.use_spill(at):_cancel()
-		else:say(spill_refusal(at))
+	if aimed_spell:
+		var point:=g.spill_aim(at)
+		if g.cast_spell(aimed_spell,point):_cancel()
+		else:
+			var reason:=spell_refusal(point)
+			say(reason if reason else "Click the road")
 		return
 	if chosen:
 		at=Notes.foot(g,Map.screen(at))
@@ -745,7 +771,7 @@ func draw_hud():
 		if board.showing_breach() and not guide:board._last_draw()
 		else:panel()
 		return
-	if g.spill:circle(Vector2(g.spill.x,g.spill.z),g.spill.radius,Jade)
+	if g.spill:circle(Map.projected_foot(Vector3(g.spill.x,g.spill.get("height",0.),g.spill.z)),g.spill.radius,Jade)
 	if not hud_visible:return
 	for e in g.enemies:
 		var p:=Map.actor(e)-Map.lift(2.58 if e.get("windborne",false) else 1.28)
@@ -784,7 +810,7 @@ func draw_hud():
 		Notes.tag(board,Rect2((p-Vector2(8,16)).round(),Vector2(38,22)),"+%d"%w.value,Notes.Amber)
 	var selected_post:=g.tower_at(selected)
 	var message:String=dispatch_note()
-	if chosen and chosen!="spill":
+	if chosen and not aimed_spell:
 		var pos:Vector2=Notes.foot(g,cursor)
 		var spec:=g.tower_spec(chosen)
 		message=spec.description.replace("one water","one "+unit())
@@ -793,19 +819,12 @@ func draw_hud():
 			var at:Vector2=g.rules.snap(g.map,pos)
 			circle(at,spec.range,Rust if err else Paper)
 			if err:message=err
-	if chosen=="spill":
-		message="Click a blue grate for a wider pool that lasts twice as long. Keep one "+unit()+" in reserve."
+	if aimed_spell:
+		message=board.spell_aim(aimed_spell)
 		if over_ground():
-			var point:=Map.ground(cursor)
-			var err:=spill_refusal(point)
-			if err:message=err
-			else:
-				var slot:=g.map.valve(point)
-				var drain:=slot>=0
-				var radius:=g.spill_radius(drain)
-				circle(g.map.road[slot] if drain else point,radius,Paper)
-				message="%s    /    %s radius    /    %d seconds    /    −%d %s"%[
-					"Blue grate" if drain else "Road",board.reach_text(radius),g.spill_seconds(drain),g.spill_cost(),unit()]
+			var point:=g.spill_aim(Map.ground(cursor))
+			var err:=_preview_order(point)
+			if err:message=err+"    /    Esc to cancel"
 	if selected_post:
 		circle(Vector2(selected_post.x,selected_post.z),selected_post.range,Paper)
 		var spec:=g.tower_spec(selected_post.type)
@@ -813,7 +832,7 @@ func draw_hud():
 		message="%s%s     ·     %s"%[spec.name,terms,spec.description.replace("one water","one "+unit())]
 	if g.phase=="build" and not selected_post and not chosen and (not note or life<=0.):
 		message=Books.preview(g)
-	if chosen and chosen!="spill" and not guide and not hold:
+	if chosen and not aimed_spell and not guide and not hold:
 		Notes.pads(board,g,chosen,cursor)
 		if over_ground():
 			var why:=refusal(Notes.foot(g,cursor))
@@ -859,10 +878,14 @@ func draw_hud():
 		board.spend_receipt()
 	board._space()
 	signals.draw(self,selected_post)
+	var hovered_spell:=""
+	for id in Game.Spells.IDS:
+		if board.controls.get(id,Rect2()).has_point(cursor):
+			hovered_spell=id
+			break
 	if board.controls.get("reserve",Rect2()).has_point(cursor):
 		message=board.reserve_hint()
-	elif board.controls.get("spill",Rect2()).has_point(cursor):
-		message="Dry shift    /    No Spillway" if challenge else board.spill_hint("W")
+	elif hovered_spell:message=board.spell_hint(hovered_spell)
 	elif board.last_hover:
 		var vehicle:Dictionary=board.last_hover
 		message="%s    /    %s    /    %d HP"%[board.vehicle_name(vehicle),board.gate_terms(vehicle,g.water,g.reserve_id,g),roundi(vehicle.hp*g.dispatch().scale)]
@@ -882,7 +905,7 @@ func draw_hud():
 	board.label(14,641,g.map.title.to_upper(),16,board.CHALK,-1,board.heavy)
 	var divider:=roundi(board.heavy.get_string_size(g.map.title.to_upper(),HORIZONTAL_ALIGNMENT_LEFT,-1,16).x)+28
 	board.box(divider,628,1,16,board.RULE)
-	var warning:=pending_order()
+	var warning:="" if aimed_spell or hovered_spell else pending_order()
 	label(divider+13,642,warning if warning else message,18,Ochre if warning else Paper,1018-divider)
 	label(1050,642,grade,16,Jade,210)
 
@@ -931,10 +954,11 @@ func _guide():
 		y+=pitch
 	board.box(176,520,928,1,board.EDGE)
 	label(176,548,"Stars    /    Hold the depot    ·    Keep %d %s    ·    %s"%[g.map.star_water,unit(),g.map.objective.to_lower()],19,Jade,928)
-	var spill_hint:="Dry shift    No Spillway" if challenge else "W    Blue grates widen spills and double their duration"
+	var spells:=preload("res://src/spell_notes.gd").actions(g)
 	var repairs:="" if back or relief else "       J    Buy "+unit()+" from wave 5"
-	label(176,584,spill_hint+"       V    Collect between waves"+repairs+"       Tab    Change target       Del    Sell",18,Paper,928)
-	label(176,616,"G    Graphics       T    Tilt       M    Audio       P    Pause       X    Speed       F    Local equipment       Esc    Cancel",18,Paper,928)
+	label(176,576,"Optional    /    Press a key and click the road.       "+spells,18,Paper,928)
+	label(176,600,"V    Collect between waves"+repairs+"       Tab    Change target       Del    Sell",18,Paper,928)
+	label(176,624,"G    Graphics       T    Tilt       M    Audio       P    Pause       X    Speed       F    Local equipment       Esc    Cancel",18,Paper,928)
 	board.box(176,640,928,1,board.EDGE)
 	_choice(KEY_H,544,656,192,"ESC    /    BACK",true)
 

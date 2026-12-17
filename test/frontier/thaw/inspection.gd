@@ -11,29 +11,54 @@ func check(ok:bool,what:String):
 		push_error(what)
 		failures+=1
 
-func gauge(boiler:bool):
+func gauge(g,boiler:bool):
 	var vehicle:=Site.Stock.vehicle(boiler,13)
 	var size:=Vector3.ZERO
 	var wheels:=0
+	var bogies:=0
+	var tracks:=0
+	for part in vehicle.get_children():
+		if not part is Site.Stock.Crawler:continue
+		tracks+=1
+		# The service van has one front axle. On each rear bogie it is
+		# the moving tread, not the sprocket, that contacts the asphalt.
+		for phase in [0.,.026,.052]:
+			var foot:=INF
+			for i in part.multimesh.instance_count:
+				var link:Transform3D=part.transform*Site.Stock.Crawler.link(i,phase)
+				var cleat:AABB=link*part.multimesh.mesh.get_aabb()
+				foot=minf(foot,cleat.position.y)
+			check(foot>=0. and foot<.03,"Tread meets road throughout the roll")
 	for part in vehicle.find_children("*","MeshInstance3D",true,false):
 		if part.name=="Contact":continue
 		var limits:AABB=part.get_aabb()
 		var mount:Transform3D=part.transform
-		if part.get_parent()!=vehicle:mount=part.get_parent().transform*mount
+		var parent:=part.get_parent()
+		while parent!=vehicle:
+			mount=parent.transform*mount
+			parent=parent.get_parent()
 		var extent:=mount*limits
 		size=size.max(extent.position.abs()).max(extent.end.abs())
 		if part.has_meta("radius"):
-			wheels+=1
-			check(absf(extent.position.y-.024)<.013,"Rolling plane follows the asphalt")
-	check(wheels==(8 if boiler else 4),"Axle count")
-	check(size.y<2.18 and size.z<.68,"Clears both the feed spout and the gantry")
-	check(size.x<=(1.241 if boiler else .909),"Within the cab's assigned space")
+			if not boiler and part.position.x<0.:
+				bogies+=1
+				check(absf(extent.position.y-.059)<.005,"Bogie sits inside its track")
+			else:
+				wheels+=1
+				check(absf(extent.position.y-.024)<.013,"Rolling plane follows the asphalt")
+	check(wheels==(8 if boiler else 2),"Road wheel count")
+	check(bogies==(0 if boiler else 6) and tracks==(0 if boiler else 2),"Half-track running gear")
+	check(size.y<2.18 and size.z+.3<g.map.shoulder,"Clear feed spout, arch and passing riders")
+	# Include the plough and lookout overhang, and compare against the
+	# bumper envelope used by the live queue instead of the donor cab.
+	var cab:Dictionary=g.convoy.B if boiler else g.convoy.v
+	check(size.x+g._span(cab)*.5<g._gap(cab,cab),"Overhang leaves room for the next cab")
 	vehicle.free()
 
 func _initialize():
-	gauge(false)
-	gauge(true)
 	var g=Book.make()
+	gauge(g,false)
+	gauge(g,true)
 	var site=Site.new(g.map)
 	g.scrap=4000
 	check(site.rooms.size()==20,"One window per charge on Standard")
@@ -46,7 +71,7 @@ func _initialize():
 	var service:Dictionary=g._make_enemy(g.convoy.v,85)
 	var boss:Dictionary=g._make_enemy(g.convoy.B,611)
 	for e in [service,boss]:
-		e.distance=g.map.distances[g.map.SPILL_SITES[0 if e==service else 1]]
+		e.distance=g.map.distances[g.map.equipment.service_stops[0 if e==service else 1]]
 		g._position(e)
 		e.working=true
 	g.rules.surge=.5

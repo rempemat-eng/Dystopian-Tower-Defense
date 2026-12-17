@@ -4,7 +4,7 @@ const Flight=preload("res://src/flight.gd")
 ## has one chainage and one height, even if two centre lines coincide in plan.
 
 static func wet(g,u:Dictionary)->bool:
-	if g.spill and u.get("height",0.)<=.35 and g._in_range(u,g.spill,g.spill.get("radius",g.SPILL_RADIUS)):
+	if g._wet(u):
 		return true
 	return flooded(g,u)
 
@@ -153,7 +153,7 @@ static func bank_hook(g,t:Dictionary,e:Dictionary)->void:
 		g._collect(w.id,t)
 
 # Reverse through empty road only. Respect the same road's arrival pocket,
-# gates, tow buffers and portals. Never bypass a stop or erase spent delay.
+# gates and tow buffers. Never bypass a stop or erase spent delay.
 static func displace(g,e:Dictionary,metres:float)->bool:
 	if Flight.airborne(e) or e.type=="boss" or e.tow>=0 or e.hook>=0 or e.get("working",false) or e.get("afloat",false) or e.burrowed:
 		return false
@@ -161,9 +161,6 @@ static func displace(g,e:Dictionary,metres:float)->bool:
 	var to:=maxf(lengths[0],e.distance-minf(metres,(g.DELAY_LIMIT-e.delay)*e.speed))
 	if to>=e.distance-.02:return false
 	to=maxf(to,g.map.traffic.reverse_limit(g.map,e.distance))
-	for zone in g.map.SOFT_ZONES:
-		for edge in [zone.x,zone.y]:
-			if e.distance>lengths[edge]:to=maxf(to,lengths[edge]+.1)
 	if to>=e.distance-.02:return false
 	for other in g.enemies:
 		if e.id==other.id or Flight.airborne(other) or other.get("afloat",false):continue

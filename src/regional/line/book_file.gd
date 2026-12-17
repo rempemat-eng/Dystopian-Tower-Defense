@@ -2,9 +2,10 @@ extends RefCounted
 ## A route book is independent of the four-stop profile and older line trial.
 ## Its check digit catches torn writes and accidental edits. No balances or
 ## unlock flags are stored. The receipts are the only source of stamps.
-const EDITION:=2
+const EDITION:=3
 const MAX_BYTES:=65536
-const PAGES:=["challenges","met","lessons","ranks","active","rosters"]
+const PREVIOUS_PAGES:=["challenges","met","lessons","ranks","active","rosters"]
+const PAGES:=PREVIOUS_PAGES+["spell_levels"]
 
 static func safe(path:String)->bool:
 	var folder:=DirAccess.open("user://")
@@ -33,13 +34,16 @@ static func read(path:String,ids:Array,legacy:=false)->Dictionary:
 	var data:=ConfigFile.new()
 	if data.parse(text)!=OK:return {}
 	var edition=data.get_value("line","edition",0)
-	if not edition is int or edition!=(1 if legacy else EDITION):return {}
-	var state:={"results":{},"imported":false}
+	if not edition is int or (edition!=1 if legacy else edition not in [2,EDITION]):return {}
+	var state:={"results":{},"imported":false,"spell_levels":{}}
 	if legacy:
 		if data.get_section_keys("line").size()!=1:return {}
 		for key in PAGES:state[key]={}
 	else:
-		if data.get_section_keys("line").size()!=PAGES.size()+3:return {}
+		# Read the old signed page as written. Add an empty spell ledger
+		# in memory and migrate only when a new stamp is actually saved.
+		var pages:=PREVIOUS_PAGES if edition==2 else PAGES
+		if data.get_section_keys("line").size()!=pages.size()+3:return {}
 		var seal=data.get_value("line","seal","")
 		if not seal is String or seal.length()!=64:return {}
 		data.erase_section_key("line","seal")
@@ -48,7 +52,7 @@ static func read(path:String,ids:Array,legacy:=false)->Dictionary:
 		var imported=data.get_value("line","imported")
 		if not imported is bool:return {}
 		state.imported=imported
-		for key in PAGES:
+		for key in pages:
 			if not data.has_section_key("line",key):return {}
 			var page=data.get_value("line",key)
 			if not page is Dictionary:return {}

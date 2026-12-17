@@ -89,7 +89,7 @@ func valves():
 		for action in ["leave","spill","kill","wash"]:
 			var g=Book.make()
 			var r=g.rules
-			var index:int=g.map.SPILL_SITES[0 if tag=="v" else 1]
+			var index:int=g.map.equipment.service_stops[0 if tag=="v" else 1]
 			var t=hire(g,4 if tag=="v" else 3,0)
 			g.start_wave()
 			var cab=load_cab(g,tag,index-1)
@@ -98,12 +98,16 @@ func valves():
 			cab.distance=g.map.distances[index]
 			g._position(cab)
 			r.step(g)
-			want(cab.working and g._drive(cab)==0.,"Stopped at drain")
+			want(cab.working and g._drive(cab)==0.,"Stopped at the service point")
 			var length:int=132 if tag=="v" else 192
 			for i in length-2:r.step(g)
 			want(cab.valve>0. and cab.valve==cab.warning and cab.working,"Visible warning throughout last tick")
 			match action:
-				"spill":want(g.use_spill(g._point(cab)) and g.water==19,"Pay one boiler charge")
+				"spill":
+					var point:Vector2=g._point(cab)+Vector2(.21,.18)
+					var cash:int=g.scrap
+					want(g.use_spill(point) and g.water==20 and g.scrap==cash-g.spell_cost("spill"),"Pay scrap, leave the oil alone")
+					want(g._point(g.spill)==point and g._wet(cab),"Wash covers the cab without snapping to its service stop")
 				"kill":g._kill(cab)
 				"wash":t.water=1.
 			r.step(g)
@@ -142,15 +146,15 @@ func instructions():
 	var r=g.rules
 	load_cab(g,"v",95)
 	r.step(g)
-	want("wash the grate with W" in r.warning_text(g),"Show the live valve command")
+	want("wash the cab with B" in r.warning_text(g),"Show the live wash command")
 	g.water=1
-	want("with W" not in r.warning_text(g),"Never spend the last charge")
-	g.water=10
-	g.charged=false
-	want("with W" not in r.warning_text(g),"Never suggest a second spill")
-	g.charged=true
+	want("with B" in r.warning_text(g),"The Spillway can save the last oil")
+	var cash:int=g.scrap
+	g.scrap=g.spell_cost("spill")-1
+	want("with B" not in r.warning_text(g),"No wash order without scrap")
+	g.scrap=cash
 	g.challenge=true
-	want("with W" not in r.warning_text(g),"No wash under Dry shift")
+	want("with B" not in r.warning_text(g),"No wash under Dry shift")
 	g.challenge=false
 	var boiler=load_cab(g,"B",218)
 	r.step(g)
@@ -172,14 +176,15 @@ func conserve():
 	g.rules.step(g)
 	Order.attend(g,true,true)
 	want(g.charged and g.water==20,"Hold the available wash on ordinary duty")
+	var cash:int=g.scrap
 	Order.attend(g,true)
-	want(not g.charged and g.water==19,"The usual call spends one oil at the same valve")
+	want(not g.charged and g.water==20 and g.scrap==cash-g.spell_cost("spill"),"A van wash costs scrap and preserves stock")
 
 func coils():
 	var g=Book.make()
 	var r=g.rules
 	var t=hire(g,4,0)
-	want(g.upgrade(1),"See the north grate")
+	want(g.upgrade(1),"Cover the north pond")
 	want(g.start_wave(),"Dispatch")
 	var first=load_cab(g,"v",95)
 	want(r.fogged(first) and not g._valid(g.towers[0],first),"North bank closes on the starter")
