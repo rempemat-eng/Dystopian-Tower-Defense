@@ -1,4 +1,27 @@
-# 09–12 · Field results
+# Dustline · 09–12 field survey
+
+**The live campaign still has eight stops.** This separate Mac preview lets you play four full-length greyboxes. Start with the films below to review the routes without playing. No action is needed from Matt at this stage.
+
+[Download the Mac field survey](https://github.com/rempemat-eng/Dystopian-Tower-Defense/releases/download/v1.9.0-field/Dustline-Field-Survey-1.9.0-preview-macOS.zip) · [Full roads and inlet comparison](inspection/) · [48 reference runs](#findings) · [160 single-crew trials](Solo.md) · [Approved kit revisions](../1.8.0/Changes.md)
+
+**What changed.** Two routes now compete for the same reserve on each map. The siphon favours covering two bends with one post. First draw gives Wrecking ball a parked shutter to move. Wind registry splits the light traffic from armoured loads. Chain ferry sends Quay runner between two slips, leaving an opening while the gun travels.
+
+**What passed.** All twelve mixed orders won without spells or Training. Normal-speed traffic runs from 27:22 to 28:38. At 1×, allow about 34–35 minutes including typical build breaks. First draw’s alternative B is the strongest clear at 18 medicine.
+
+**What remains open.** Chain ferry’s pressure peaks in its final third on average, but its wave 17 scores 135.38 against 135.06 in wave 26. Both take three diesel. The guns stay busy for slightly more of wave 17. Revisit the finale before admission. The art pass, moving clearance checks and physical High benchmark remain open on all four stops. No frame-rate claim follows from the capture speed.
+
+## Watch the field runs
+
+Each film shows 60 seconds of the reference shift at normal speed, with stereo game sound. The captures use the fixed 12 fps recording clock at native 1920 × 1080.
+
+| Stop | Opening | Midpoint | Final | Film | Receipts |
+|---|---|---|---|---|---|
+| 09 · The long siphon | [Opening](frames/siphon/Opening.png) | [Midpoint](frames/siphon/Midpoint.png) | [Final](frames/siphon/Final.png) | [Wave 24](https://github.com/rempemat-eng/Dystopian-Tower-Defense/releases/download/v1.9.0-field/M3-09-siphon-Play.mp4) | [Timing](frames/siphon/Proof.json) |
+| 10 · First draw | [Opening](frames/draw/Opening.png) | [Midpoint](frames/draw/Midpoint.png) | [Final](frames/draw/Final.png) | [Wave 24](https://github.com/rempemat-eng/Dystopian-Tower-Defense/releases/download/v1.9.0-field/M3-10-draw-Play.mp4) | [Timing](frames/draw/Proof.json) |
+| 11 · Wind registry | [Opening](frames/registry/Opening.png) | [Midpoint](frames/registry/Midpoint.png) | [Final](frames/registry/Final.png) | [Wave 20](https://github.com/rempemat-eng/Dystopian-Tower-Defense/releases/download/v1.9.0-field/M3-11-registry-Play.mp4) | [Timing](frames/registry/Proof.json) |
+| 12 · Chain ferry | [Opening](frames/ferry/Opening.png) | [Midpoint](frames/ferry/Midpoint.png) | [Final](frames/ferry/Final.png) | [Wave 17](https://github.com/rempemat-eng/Dystopian-Tower-Defense/releases/download/v1.9.0-field/M3-12-ferry-Play.mp4) | [Timing](frames/ferry/Proof.json) |
+
+## What the wider sweep caught
 
 **All four roads remain outside the campaign.** All 24 reference orders matched at both speeds. The 12 mixed orders won. Each starts with Ratchet and all twelve keep Long sight. The alternate orders differ in siting and final crews. Those shared picks remain a reason to try other strategies.
 
@@ -61,3 +84,19 @@ Pressure samples every 0.1 s. Quiet measures time without a legal target, includ
 `godot --headless -s test/season/runs.gd -- all all 1,2 strict` runs all orders in a tree containing the four detached stops. Save the REF lines, with or without their prefix, then run `python3 test/season/ledger.py REF output-folder --strict`. Strict mode returns a failing status for a missed gate. The input checksum identifies the underlying run.
 
 SHA-256 `9c3d7a78b5977cbbe1a4a77b0c05fd64f1f9fb2c3b190eeb53d7c5cd653fe8c7`
+
+## Try a detached shift
+
+The **Field Survey Preview** is a separate universal Mac app. It uses its own data folder. Open the extracted app, then press **1–4** for a stop and **Space** to start its first wave. Each route has a six-crew loadout, refits, spells and retry. Pause and confirm **Leave** to return to the selector. Leaving discards this test shift. Press Esc in the selector to quit.
+
+The build carries a local signature and has no Apple notarisation. The [High Gate app](../../../test/highgate/README.md) is a separate benchmark. This preview adds no campaign unlock, save entry, contract or score. [Source setup](../../../test/season/Visual.md) · [Capture recipe](../../../tools/film/Field.md)
+
+From a Git checkout of the measured source with Git, Python 3.10+ and Godot 4.7.2 available, use a fresh project directory.
+
+```sh
+stage="$(mktemp -d)/field"
+python3 tools/film/field.py "$stage"
+cd "$stage"
+godot --headless --import
+godot -s test/season/route.gd
+```
