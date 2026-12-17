@@ -5,7 +5,8 @@ const SITES:=["siphon","draw","registry","ferry"]
 const STYLES:=["good","a","b","weak","spam","mortar"]
 const Dry=preload("res://src/dry_freight.gd")
 const Crews=preload("res://src/regional/line/portable.gd")
-const KIT:=["repeater","mortar","winch","sight","comb","bell"]
+const Book=preload("res://src/regional/line/book.gd")
+const KIT:=["repeater","mortar","winch","sight","comb","flak"]
 
 static func _file(site:String,part:String):
 	if site not in SITES:return null
@@ -25,10 +26,18 @@ static func issue(site:String,style:="good"):
 	for crew in orders.ROSTER+KIT:
 		if kit.size()>=6:break
 		if crew not in kit:kit.append(crew)
+	# These two survey jobs unlock on arrival at their own stop.
+	for job in kit:
+		if job in Book.ISSUE:continue
+		if job=="ball" and site in ["draw","registry","ferry"]:continue
+		if job=="ferry_hand" and site=="ferry":continue
+		push_error("Unissued job %s at %s"%[job,site])
+		return null
 	if kit.size()!=6 or not Crews.apply(g,kit):
 		push_error("Invalid six-crew loadout for %s %s %s"%[site,style,kit])
 		return null
 	g.line_contract=0
+	g.issue_field_tiers()
 	g.sweep=false
 	g.spell_count=3
 	g.reserve_id={"draw":"medicine","ferry":"fuel"}.get(site,"water")
@@ -72,10 +81,11 @@ static func order(g,style:String)->Array:
 			out.append_array([[i,i%2],[i,i%2]])
 	return out
 
+var refits:=preload("res://test/frontier/line/refit_order.gd").new()
 var plan:=[]
 var cursor:=0
 var failure:=""
-func buy(g):
+func buy(g,full:=true):
 	while cursor<plan.size():
 		var step:Array=plan[cursor]
 		if step[0]<0 or step[0]>=g.map.sites.size():
@@ -88,7 +98,7 @@ func buy(g):
 			var matched:=false
 			for t in g.towers:
 				if not g._point(t).is_equal_approx(here):continue
-				if not g.upgrade(t.id,step[1]):return
+				if not refits.fit(g,t.id,step[1],full):return
 				matched=true
 				break
 			if not matched:
@@ -98,9 +108,10 @@ func buy(g):
 
 func prepare(g,weak:bool):
 	if not weak:g.clear_yard()
-	buy(g)
+	refits.visit()
+	buy(g,not weak)
 
 func act(g,tick:int):
-	if g.wave>=3 and tick>0 and tick%120==0:buy(g)
+	if refits.ready(tick,g.wave>=3 and tick>0 and tick%120==0):buy(g)
 	for w in g.wrecks.duplicate():
 		if w.value>=26 or w.get("owner",-1)>=0 or g.contested(w):g.collect(w.id)

@@ -78,8 +78,9 @@ func shift(site:String,style:String,speed:int):
 			ticks+=1
 		check(g.phase!="wave","stalled on "+str(g.wave))
 		var refits:=0
-		for t in g.towers:refits+=t.level-1
+		for t in g.towers:refits+=t.get("stage",t.level)-1
 		meter.finish(g)
+		check(meter.classic or refits==meter.upgrades,"every paid step logged")
 		check((initial if rows.is_empty() else rows.back()[0])-g.water<=g.wave_limit(),"wave loss cap")
 		var span:Dictionary=meter.rows.back()
 		var reach:float=span.reach
@@ -106,7 +107,7 @@ func shift(site:String,style:String,speed:int):
 	var quiet:=idle*10./maxf(seconds,.001)
 	for i in 3:thirds[i]=snappedf(thirds[i]/maxi(1,sizes[i]),.1)
 	print("SUM %s %s W%d %d reserve %d scrap %dm%02ds in-band %d/%d quiet %.1f%% easy %d reach %s foreman %s boss through %s"%[tag,g.phase,rows.size(),g.water,g.scrap,int(seconds/60.),int(seconds)%60,band,rows.size(),quiet,streak,thirds,foremen,gate_hp])
-	print("REF ",JSON.stringify({"pressure":meter.rows,"spells":g.spell_casts,"speed":speed,"frames":frames,"play_seconds":frames/60.,"site":site,"mode":g.mode,"contract":0,"player":style,"rows":rows,"phase":g.phase,
+	print("REF ",JSON.stringify({"work":meter.meta(),"pressure":meter.rows,"spells":g.spell_casts,"speed":speed,"frames":frames,"play_seconds":frames/60.,"site":site,"mode":g.mode,"contract":0,"player":style,"rows":rows,"phase":g.phase,
 		"salvage":l.salvage,"spent":l.spent,"stock":initial,"saved":g.pickups.saved,"stars":stars,"seconds":seconds,"band":band,"quiet":quiet,"easy":streak,"thirds":thirds}))
 	if last_wave>0:return
 	check(g.phase in ["won","lost"],"unfinished")
@@ -119,7 +120,7 @@ func shift(site:String,style:String,speed:int):
 		check(streak<=2,"easy streak",true)
 		check(thirds[2]>maxf(thirds[0],thirds[1]),"last third pressure",true)
 		check(foremen.any(func(w):return absf(w-g.waves.size()*.5)<=2.),"foreman",true)
-	if weak:check(g.towers.size()<=4 and rows.back()[3]<=4,"four posts and few refits")
+	if weak:check(g.towers.size()<=4 and meter.branch_choices+meter.signature<=4 and rows.back()[3]<=12,"four posts and few refits")
 
 func _initialize():
 	var args:=OS.get_cmdline_user_args()

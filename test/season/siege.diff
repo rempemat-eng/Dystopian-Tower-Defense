@@ -9,10 +9,10 @@
 +++ b/src/combat.gd
 @@ -6,0 +7 @@
 +const Siege=preload("res://src/regional/line/siege/duty.gd")
-@@ -108 +109 @@
+@@ -131 +132 @@
 -	if type in ["blade","nest"]:
 +	if type in ["blade","nest"] or type in Siege.BASE:
-@@ -309,0 +311,3 @@
+@@ -332,0 +334,3 @@
 +	if t.type in Siege.BASE:
 +		Siege.step(self,t)
 +		return
@@ -21,7 +21,7 @@
 @@ -4,0 +5,2 @@
 +	"ball":"Swings at the front of a packed ground queue.",
 +	"ferry_hand":"Holds one landing until its road clears, then crosses.",
-@@ -87,0 +90,9 @@
+@@ -90,0 +93,9 @@
 +		"ball":
 +			var trucks:=0
 +			for other in g.enemies:
@@ -33,7 +33,7 @@
 +		"ferry_hand":return float(preload("res://src/regional/line/siege/duty.gd").side(t,e)==t.side)
 --- a/src/fx.gd
 +++ b/src/fx.gd
-@@ -1406,0 +1407,2 @@
+@@ -1424,0 +1425,2 @@
 +	# The crane chain and cradle are moving 3D effect origins.
 +	if fx.type in ["ball","ferry_hand"]:return
 --- a/src/game.gd
@@ -50,9 +50,9 @@
 +	if key in ["blade","ball"] and not installed and comb_site(at,tower_stats(key,1).range).is_empty():return "Needs a low road in reach"
 @@ -276,0 +281 @@
 +	if type in Siege.BASE:Siege.prepare(self,tower)
-@@ -398,0 +404 @@
+@@ -407,0 +413 @@
 +		if tower.type in Siege.BASE:Siege.prepare(self,tower)
-@@ -1242 +1248 @@
+@@ -1252 +1258 @@
 -	if not coupling or (t.cooldown>TICK and t.type not in ["rack","sight","nest","blade"]):
 +	if not coupling or (t.cooldown>TICK and t.type not in ["rack","sight","nest","blade","ball","ferry_hand"]):
 --- a/src/regional/line/portable.gd

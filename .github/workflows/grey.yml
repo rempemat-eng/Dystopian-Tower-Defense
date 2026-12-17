@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        site: [siphon]
+        site: [siphon,draw,registry,ferry]
     runs-on: ubuntu-latest
     steps:
     - name: Import the exact game and fonts
@@ -37,6 +37,7 @@ jobs:
         STOP: ${{ matrix.site }}
       run: |
         set -eu
+        ./godot --headless -s test/season/gate_test.gd
         printf '%s\n' good a b weak spam mortar | xargs -n1 -P 3 bash -c '
           err=0
           timeout 480 ./godot --headless -s test/season/runs.gd -- "$STOP" "$1" 1 > "$1.log" 2>&1 || err=$?
