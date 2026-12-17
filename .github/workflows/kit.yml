@@ -1,0 +1,67 @@
+name: Render content kit
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  render:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[kit-180]'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        design: [ball, ferry, bore, shutter, lineboat, clearing, manifold, salvage, ballast, cornice, mainhead]
+    env:
+      DESIGN: ${{ matrix.design }}
+    steps:
+    - name: Pin editor and import game materials
+      run: |
+        set -euo pipefail
+        git init -q
+        git sparse-checkout init --cone
+        git sparse-checkout set src art test tools
+        git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+        git fetch --filter=blob:none --quiet --no-tags --depth 1 origin "$GITHUB_SHA"
+        git checkout --quiet --detach FETCH_HEAD
+        zip=Godot_v4.7.2-stable_linux.x86_64.zip
+        curl -fsSL --retry 3 -o "$zip" "https://github.com/godotengine/godot/releases/download/4.7.2-stable/$zip"
+        echo "cadd3204e728a35d3f13adb7fd0d7902636b79f6b95c40c265eb73b6c35329e4  $zip" | sha256sum -c
+        unzip -q "$zip"
+        mv "${zip%.zip}" godot
+        ./godot --headless --import > import.log
+        sudo apt-get -qq update >/dev/null
+        sudo apt-get -qq install -y ffmpeg xvfb xauth libgl1-mesa-dri >/dev/null
+    - name: Render the scale sheet and sound reel in Godot
+      run: |
+        set -euo pipefail
+        mkdir -p /tmp/concepts
+        export LP_NUM_THREADS=4 LIBGL_ALWAYS_SOFTWARE=1 GODOT=./godot
+        timeout 1080 xvfb-run -a -s '-screen 0 1920x1080x24 -noreset -nolisten tcp' bash test/concepts/render.sh "$DESIGN" /tmp/concepts 2>&1 | tee kit.log || {
+          grep -Em6 'ERROR|failed|mismatch|Missing' kit.log | cut -c1-192 | sed 's/^/::error::/' || :
+          tail -6 kit.log | cut -c1-170 | sed 's/^/::error::/'
+          exit 1
+        }
+        cd /tmp/concepts
+        python3 - <<'PY'
+        import subprocess, os, json
+        d=os.environ['DESIGN']
+        parts=json.loads(subprocess.check_output(['ffprobe','-loglevel','error','-show_streams','-of','json',d+'.mp4']))['streams']
+        v,a=parts
+        assert v['width']==1920 and v['height']==1080 and a['codec_name']=='aac'
+        expected=18 if d in ('ball','ferry','bore') else 6
+        assert max(abs(float(x['duration'])-expected) for x in parts)<0.15
+        PY
+        ffmpeg -i "$DESIGN.mp4" -af volumedetect -f null - 2>&1 | grep mean_volume | tee volume
+        awk '/mean_volume/{if ($(NF-1)<-60) exit 1}' volume
+        zip -q "$DESIGN-study.zip" "$DESIGN.png" "$DESIGN.mp4"
+    - name: Supply the studio proofs to the draft
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        set -euo pipefail
+        cd /tmp/concepts
+        test "$(gh release view v1.8.0 --json isDraft -q .isDraft -R "$GITHUB_REPOSITORY")" = true
+        gh release upload v1.8.0 "$DESIGN-study.zip" --clobber -R "$GITHUB_REPOSITORY"
