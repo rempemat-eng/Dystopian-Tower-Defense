@@ -42,7 +42,7 @@ const BOOK:=[
 	["Off the clock",1.59,1.05,3.42,"rrbrbb rbrbbk rrbbrbb bbrbbrb rrbbbr rrbbrbr","Use the break in heavy traffic to extend coverage across the cut."],
 	["Lost pegs",1.91,0.985,3.4,"zccrbbr rbzccb bbrzkrr hbsccrb bbrzkcb rrcbcrr","Stop the Breakers before they can shove the convoy through the gap."],
 	["White sky",2.06,0.965,3.53,"krrbkbb rrbrrzb ckbrbbr hssbbbr brzkbrr krbcrbr","Keep a quick crew close to the Gliders’ path."],
-	["The survey chief",2.24,0.945,3.49,"zrbbrrb hbsrbbz corzzbb zbrbbbb chrbrbs bborkrr","A plated Road boss runs between two Breakers on the cut."],
+	["The survey chief",2.24,0.945,3.49,"zrbbrrb hbsrbbz corzzbb zbrbbbb chrbrbs bborkrr","Catch the reinforced Road boss before the following Breakers reach the cut."],
 	["Lost convoy",1.89,1.005,3.53,"brbbrbr brbrrb cbrcrr rbbrrrb rbcbrr rrbbrbb","Finish a refit while the isolated cabs arrive."],
 	["Turn the load",2.31,0.945,3.49,"chbscrr zcrbrcc hsbrrcz rbcchbs bbrrkcb zzbrrbc","Break up the south queue before a Picker hooks a load."],
 	["Blowing east",2.45,0.905,3.6,"zobbrbbk rbbbzbr kbrorbbr hrrbsbb zbrrrbz rkbbbrr","Keep the fast lane covered when the gust passes."],

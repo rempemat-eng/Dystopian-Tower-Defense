@@ -1,0 +1,95 @@
+--- a/src/audio.gd
++++ b/src/audio.gd
+@@ -396 +396,3 @@
+-				play(e.type, e.get("branch", -1))
++				if e.type=="ball":play("shunt")
++				elif e.type=="ferry_hand":play("flak")
++				else:play(e.type, e.get("branch", -1))
+--- a/src/combat.gd
++++ b/src/combat.gd
+@@ -6,0 +7 @@
++const Siege=preload("res://src/regional/line/siege/duty.gd")
+@@ -108 +109 @@
+-	if type in ["blade","nest"]:
++	if type in ["blade","nest"] or type in Siege.BASE:
+@@ -309,0 +311,3 @@
++	if t.type in Siege.BASE:
++		Siege.step(self,t)
++		return
+--- a/src/dispatch_aim.gd
++++ b/src/dispatch_aim.gd
+@@ -4,0 +5,2 @@
++	"ball":"Swings at the front of a packed ground queue.",
++	"ferry_hand":"Holds one landing until its road clears, then crosses.",
+@@ -87,0 +90,9 @@
++		"ball":
++			var trucks:=0
++			for other in g.enemies:
++				if other.id==e.id or g.airborne(other) or other.burrowed or other.distance>=e.distance:continue
++				if g._shares_road(e,other) and e.distance-other.distance<=g._gap(other,e)+.46:
++					trucks+=1
++					break
++			return trucks*10.+int(heavy)
++		"ferry_hand":return float(preload("res://src/regional/line/siege/duty.gd").side(t,e)==t.side)
+--- a/src/fx.gd
++++ b/src/fx.gd
+@@ -1406,0 +1407,2 @@
++	# The crane chain and cradle are moving 3D effect origins.
++	if fx.type in ["ball","ferry_hand"]:return
+--- a/src/game.gd
++++ b/src/game.gd
+@@ -255 +255,4 @@
+-		if at.distance_to(Vector2(post.x,post.z))<TOWER_SPACING-.000001:
++		var spacing:=TOWER_SPACING
++		if post.type=="ferry_hand":spacing+=.46
++		if key=="ferry_hand":spacing+=.46
++		if at.distance_to(Vector2(post.x,post.z))<spacing-.000001:
+@@ -257 +260,2 @@
+-	if key=="blade" and not installed and comb_site(at,tower_stats(key,1).range).is_empty():return "Needs a low road in reach"
++	if key=="ferry_hand" and not installed and not is_finite(Siege.alignment(map,at)):return "Needs room for both landings"
++	if key in ["blade","ball"] and not installed and comb_site(at,tower_stats(key,1).range).is_empty():return "Needs a low road in reach"
+@@ -276,0 +281 @@
++	if type in Siege.BASE:Siege.prepare(self,tower)
+@@ -398,0 +404 @@
++		if tower.type in Siege.BASE:Siege.prepare(self,tower)
+@@ -1242 +1248 @@
+-	if not coupling or (t.cooldown>TICK and t.type not in ["rack","sight","nest","blade"]):
++	if not coupling or (t.cooldown>TICK and t.type not in ["rack","sight","nest","blade","ball","ferry_hand"]):
+--- a/src/regional/line/portable.gd
++++ b/src/regional/line/portable.gd
+@@ -10,0 +11 @@
++const Siege=preload("res://src/regional/line/siege/duty.gd")
+@@ -35 +36 @@
+-		if not key is String or seen.has(key) or (not g.TYPES.has(key) and key not in VISITORS and key not in Extra.BASE):return false
++		if not key is String or seen.has(key) or (not g.TYPES.has(key) and key not in VISITORS and key not in Extra.BASE and key not in Siege.BASE):return false
+@@ -37,0 +39,6 @@
++	# Commissioned jobs stay private to a loadout that requested them.
++	for key in Siege.BASE:
++		if key not in loadout:continue
++		crew.specs[key]=Siege.BASE[key].duplicate()
++		crew.specs[key].description=Siege.HELP[key]
++		crew.paths[key]=Siege.REFITS[key].duplicate(true)
+@@ -116,0 +124 @@
++	if key in Siege.BASE:return Siege.terms(key,level,branch)
+@@ -133,0 +142 @@
++	if t.type in Siege.BASE:return Siege.can_target(g,t,e)
+--- a/src/regional/line/portrait_stock.gd
++++ b/src/regional/line/portrait_stock.gd
+@@ -26 +26 @@
+-	if occupied and job not in ["blade","nest"]:preload("res://src/shift_hands.gd").attend(post,job,level,branch)
++	if occupied and job not in ["blade","nest","ball","ferry_hand"]:preload("res://src/shift_hands.gd").attend(post,job,level,branch)
+--- a/src/regional/line/posts.gd
++++ b/src/regional/line/posts.gd
+@@ -9 +9 @@
+-const HOME:={"nest":"line","blade":"line","gang":"canal","bell":"mill","scale":"dock","condenser":"thaw"}
++const HOME:={"ball":"line","ferry_hand":"line","nest":"line","blade":"line","gang":"canal","bell":"mill","scale":"dock","condenser":"thaw"}
+@@ -28,0 +29,2 @@
++	if job=="ball":return preload("res://src/regional/line/siege/ball.gd").new(branch if level>1 else -1)
++	if job=="ferry_hand":return preload("res://src/regional/line/siege/ferry.gd").new(branch if level>1 else -1)
+@@ -48,0 +51,3 @@
++	if preview_job=="ferry_hand":
++		var yaw:=preload("res://src/regional/line/siege/duty.gd").alignment(ground,at)
++		return yaw if is_finite(yaw) else 0.
+@@ -72 +77 @@
+-		if post.type in ["blade","nest"]:
++		if post.type in ["blade","nest","ball","ferry_hand"]:

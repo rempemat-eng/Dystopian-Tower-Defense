@@ -15,16 +15,16 @@ func step(g)->void:
 			if e.distance<g.map.distances.back()-APPROACH:continue
 			e.parked=true
 			e.bay=e.distance
-			e.working=true
+			e.parking=true
 			e.until=e.age+HOLD
 			curtains[e.id]=e
 			seen+=1
-		if e.working:
+		if e.parking:
 			if absf(e.distance-e.bay)>.12 or g._wet(e) or e.age>=e.until:
 				if e.age<e.until:pushed+=1
-				e.working=false
+				e.parking=false
 				curtains.erase(e.id)
-		e.screen=move_toward(e.screen,1. if e.working else 0.,g.TICK/RAISE)
+		e.screen=move_toward(e.screen,1. if e.parking else 0.,g.TICK/RAISE)
 
 func remove(_g,e:Dictionary)->void:
 	curtains.erase(e.id)

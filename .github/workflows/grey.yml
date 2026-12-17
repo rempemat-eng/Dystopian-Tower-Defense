@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        site: [siphon,draw,registry]
+        site: [siphon,draw,registry,ferry]
     runs-on: ubuntu-latest
     steps:
     - name: Import the exact game and fonts
@@ -29,6 +29,7 @@ jobs:
         unzip -q "$zip"
         mv "${zip%.zip}" godot
         cp -R test/season/grey/* src/regional/
+        git apply --unidiff-zero test/season/siege.diff
         ./godot --headless --import > import.log
 
     - name: Measure approaches on the survey before commissioning

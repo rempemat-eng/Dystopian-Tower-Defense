@@ -35,8 +35,8 @@ func windup(g,e:Dictionary)->bool:
 func resolve(_g,e:Dictionary)->bool:
 	e.ploughed=true
 	ploughed=9.
-	e.rush=3.
-	return true
+	# Use the ordinary three-second rush, without also starting its rest timer.
+	return false
 
 func build_reason(_map,p:Vector2)->String:
 	if ((p-Vector2(-4.,1.35))/Vector2(5.8,2.1)).length()<1.:return "Thin lake crust"

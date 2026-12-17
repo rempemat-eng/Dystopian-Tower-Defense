@@ -1,0 +1,270 @@
+extends Node3D
+## Cable pays out to meet the front bumper. Hold the mark through the
+## release, then hoist the weight and return over the empty verge.
+const Duty=preload("res://src/regional/line/siege/duty.gd")
+const REACH:=Duty.PARKED
+const B=preload("res://src/quarry_mesh.gd")
+const Hand=preload("res://src/shift_hands.gd")
+const Finish=preload("res://src/district_finish.gd")
+const X:=Vector3.RIGHT
+const Y:=Vector3.UP
+const Z:=Vector3.BACK
+const STEEL:=Color("444841")
+const SHADE:=Color("272922")
+const LIGHT:=Color("b5ac8d")
+const RUST:=Color("8b4f2f")
+const PINE:=Color("91714e")
+const GALV:=Color("87897a")
+const OCHRE:=Color("c5903f")
+const GREEN:=Color("63854a")
+const CANVAS:=Color("d4c69b")
+const SIDE:=[-1.,1.]
+const TOP:=Vector3(-.18,1.49,0.)
+const WIND:=Vector3(-.417,.762,0.)
+var refit:int
+var boom:Node3D
+var pivot:Node3D
+var winch:Node3D
+var pulley:Node3D
+var operator:=Hand.new()
+var chain:Node3D
+var links:Array[Node3D]=[]
+var radius:=.297
+var crown:Vector3
+var sparks:Array[MeshInstance3D]=[]
+
+
+func _node(parent:Node3D,p:Vector3)->Node3D:
+	var n:=Node3D.new()
+	parent.add_child(n)
+	n.position=p
+	return n
+
+func _metal(parent:Node3D,b:B,id:String):
+	return Hand.piece(parent,b,"Arcade"+id+str(refit))
+
+func _init(branch:int=-1):
+	refit=branch
+	if refit==0:radius=.318
+	crown=Vector3(REACH,2.19 if refit==1 else 1.84,0.)
+	pivot=_node(self,Vector3.ZERO)
+	_base()
+	_boom()
+	_weight()
+	Finish.dress(self,"blade","",true)
+	for i in 16:
+		var bits:=B.new()
+		if i%3:
+			bits.pipe(Vector3.ZERO,.054*X,.009,Color("ffb34b"),5,.002)
+		else:
+			bits.block(Vector3.ZERO,Vector3(.046,.032,.025),.01,RUST if i%2 else STEEL)
+		var piece:=bits.finish("Scale",i%3!=0)
+		add_child(piece)
+		sparks.append(piece)
+	act({"angle":0.,"wind":0.,"cooldown":0.,"throw":REACH,"hit":false,"swing_side":1.},0.,0.)
+
+func _base():
+	var b:=B.new()
+	# Through bolts and twin rail sleepers take the overturning load.
+	for s:float in SIDE:
+		var rail:=s*Z*.492
+		b.block(rail+Y*.055,Vector3(1.58,.116,.294),.032,PINE)
+		b.block(rail+Y*.144,Vector3(1.44,.065,.18),.012,STEEL)
+		for x:float in SIDE:
+			var foot:=rail+X*.638*x
+			b.block(foot+.154*Y,Vector3(.185,.097,.244),.018,GALV)
+			for dz:float in SIDE:
+				var stud:=foot+Z*dz*.07
+				b.pipe(stud+Y*.2,stud+Y*.238,.028,SHADE,6)
+		b.beam(rail+Y*.12-X*.24,-rail+Y*.12+X*.24,.073,.1,STEEL)
+	b.pipe(Y*.145,Y*.246,.56,STEEL,32)
+	b.pipe(Y*.23,Y*.26,.569,GALV,32)
+	b.pipe(Y*.25,Y*.327,.495,SHADE,32)
+	for j in 22:
+		var at:=X.rotated(Y,j*TAU/22.)*.53
+		b.pipe(at+Y*.26,at+Y*.283,.017,RUST if j%5==0 else STEEL,6)
+	_metal(self,b,"Footings")
+	b=B.new()
+	b.block(Y*.37,Vector3(1.414,.126,1.035),.069,GALV)
+	b.block(Y*.38,Vector3(1.425,.056,1.043),.068,GREEN)
+	# Ballast slabs clamped behind the gearbox. E needs another leaf.
+	for i in (4 if refit==1 else 3):
+		var at:=Vector3(-.612-i*.012,.477+i*.119,0)
+		b.block(at,Vector3(.237,.115,1.011),.038,[STEEL,GALV,STEEL,GREEN][i])
+		for s:float in SIDE:
+			b.block(at+Z*.289*s-X*.12,Vector3(.033,.12,.065),.009,SHADE)
+	b.block(Vector3(-.14,.574,-.351),Vector3(.662,.311,.306),.021,STEEL)
+	b.block(Vector3(-.15,.748,-.355),Vector3(.661,.066,.328),.022,GREEN)
+	for v in 6:
+		b.block(Vector3(-.378+.072*v,.565,-.504),Vector3(.035,.154,.014),.005,SHADE)
+	var exhaust:=Vector3(-.334,.77,-.405)
+	b.pipe(exhaust,exhaust+Y*.29,.033,SHADE)
+	b.pipe(exhaust+Y*.29,exhaust+Y*.346-X*.069,.034,STEEL)
+	b.pipe(exhaust+Y*.066,exhaust+Y*.22,.049,RUST,12)
+	# Near side operator position. Toe plate, slotted brake levers and
+	# ladder share the rotating base. Leave the outside face open.
+	var foot:=Vector3(-.078,.437,.341)
+	b.block(foot+Y*.168,Vector3(.14,.041,.165),.011,PINE)
+	b.pipe(foot,foot+.15*Y,.044,SHADE)
+	b.block(foot-X*.092+.231*Y,Vector3(.035,.158,.173),.01,PINE)
+	for x in [-.336,.343]:
+		for z in [.185,.487]:
+			b.beam(Vector3(x,.42,z),Vector3(x-.041,1.115,z),.03,.033,STEEL)
+	b.block(Vector3(-.021,1.127,.344),Vector3(.804,.045,.405),.038,GALV)
+	b.block(Vector3(-.021,1.115,.548),Vector3(.728,.056,.018),.007,GREEN)
+	for i in 7:
+		var x:float=-.32+i*.099
+		b.block(Vector3(x,1.156,.338),Vector3(.018,.018,.348),.006,STEEL)
+	for x in [-.203,.05]:
+		b.pipe(Vector3(x,.041,.604),Vector3(x,.459,.498),.017,STEEL)
+	for i in 4:
+		var p:=Vector3(-.207,.098+.102*i,.591-.026*i)
+		b.pipe(p,p+X*.257,.012,LIGHT)
+	var plate:=Vector3(.431,.481,.528)
+	b.block(plate,Vector3(.286,.253,.032),.014,STEEL)
+	b.block(plate+Z*.017,Vector3(.259,.224,.01),.014,GREEN)
+	b.pipe(plate+Y*.085+X*.04+Z*.025,plate+Z*.025-Y*.023-X*.026,.013,CANVAS)
+	b.pipe(plate+Z*.023-Vector3(.029,.041,0),plate+.029*Z-Vector3(.029,.041,0),.047,CANVAS,10)
+	for i in refit+1:
+		var band:=plate+Vector3(.1-i*.032,-.051,.024)
+		b.pipe(band,band+Y*.115,.009,CANVAS)
+	_metal(pivot,b,"Cab")
+	pivot.add_child(operator)
+	operator.task="blade"
+	operator.person(operator,foot)
+
+func _drum(at:Vector3,r:float,width:float,id:String)->Node3D:
+	var node:=_node(pivot,at)
+	var d:=B.new()
+	d.pipe(-Z*width,Z*width,r*.75,STEEL,20)
+	for s:float in SIDE:
+		var p:=Z*width*s
+		d.pipe(p,p-Z*.031*s,r,GALV,18)
+		d.pipe(p,p+Z*.006*s,r*.72,SHADE,18)
+		for i in 5:
+			d.beam(p,p+X.rotated(Z,i*TAU/5.)*r*.9,.022,.019,OCHRE)
+	d.pipe(-Z*(width+.034),Z*(width+.034),r*.24,STEEL,10)
+	_metal(node,d,id)
+	return node
+
+func _boom():
+	var b:=B.new()
+	var heel:=Vector3(.264,.57,0)
+	var axis:=heel.direction_to(crown)
+	var normal:=Vector3(-axis.y,axis.x,0.)
+	var bays:=7 if refit==1 else 6
+	for s:float in SIDE:
+		var z:=Z*s*.122
+		var pin:=heel+z
+		b.beam(pin,Vector3(.138,.417,z.z),.083,.078,STEEL)
+		b.beam(pin,Vector3(.405,.417,z.z),.083,.078,STEEL)
+		b.pipe(pin-Z*.083*s,pin+Z*.024*s,.082,STEEL,16)
+		b.pipe(pin,pin+Z*.054*s,.039,OCHRE,10)
+		# A-frame with a pair of guy straps fixed to the head of the jib.
+		b.beam(WIND+z,TOP+z,.046,.046,STEEL)
+		b.beam(heel+z,TOP+z,.048,.05,GALV)
+		b.pipe(TOP+z,crown+z,.014,STEEL)
+		b.pipe(WIND+z,Vector3(-.39,.4,z.z),.044,STEEL)
+		b.beam(TOP+z,Vector3(-.658,.5,z.z),.03,.036,GALV)
+		for n:float in SIDE:
+			var a:=pin+n*.105*normal
+			var tip:=crown+z*.65+n*.078*normal
+			b.beam(a,tip,.048,.043,OCHRE if n>0. else STEEL)
+			b.beam(a.lerp(tip,.17),a.lerp(tip,.36),.05,.045,GREEN)
+			if refit==1:
+				b.beam(a.lerp(tip,.67),a.lerp(tip,.81),.06,.066,GREEN)
+		for i in bays:
+			var p:=heel.lerp(crown,float(i)/bays)+z*(1.-i*.35/bays)
+			var q:=heel.lerp(crown,float(i+1)/bays)+z*(1.-(i+1)*.35/bays)
+			var off:=normal*(.096 if i%2==0 else -.096)
+			b.beam(p+off,q-off,.026,.027,GALV)
+			b.pipe(p+off,p+off+Z*.032*s,.022,STEEL,7)
+		b.pipe(crown+z*.64,crown+z*.85,.068,STEEL,16)
+	b.pipe(TOP-Z*.15,TOP+Z*.15,.041,GALV)
+	b.pipe(WIND+Y*.096,crown+Y*.093,.018,SHADE)
+	_metal(pivot,b,"Truss")
+	winch=_drum(WIND,.138,.117,"Hoist")
+	pulley=_drum(crown,.112,.075,"Snatch")
+	boom=_node(pivot,crown)
+	# The centre of each link stays one pitch below its predecessor.
+	# Links feed through the head as the drum winds in, never stretch.
+	for i in 41:
+		var k:=B.new()
+		for j in 12:
+			var a:=TAU*j/12.
+			var c:=TAU*(j+1)/12.
+			k.pipe(X*.024*cos(a)+Y*.042*sin(a),X*.024*cos(c)+Y*.042*sin(c),.011,SHADE if j>6 else GALV,6)
+		links.append(_metal(boom,k,"Link"))
+
+func _weight():
+	chain=_node(boom,Vector3.ZERO)
+	var b:=B.new()
+	var r:=radius
+	# Built-up drop weight, two cast hemispheres welded at the equator.
+	# Raised ribs follow the casting rather than a painted target decal.
+	for j in 16:
+		var a:=PI*(j/16.-.5)
+		var c:=PI*((j+1)/16.-.5)
+		var low:=r*cos(a)
+		var high:=r*cos(c)
+		var paint:=Color("4d483f").lightened(.043*cos(j*2.71)+.014*j/16.)
+		b.band(b.ring(0.,r*sin(a),0.,low,low,28),b.ring(0.,r*sin(c),0.,high,high,28),paint)
+	for h in [-.085,.073]:
+		var belt:=sqrt(r*r-h*h)
+		b.pipe(Y*(h-.016),Y*(h+.016),belt+.006,STEEL,28,belt+.004)
+	for j in (10 if refit==0 else 7):
+		var at:=X.rotated(Y,j*TAU/(10 if refit==0 else 7))
+		b.pipe(at*(r-.016),at*(r+.021),.041,RUST,7,.032)
+		if refit==0:
+			for s:float in [-1.,0.,1.]:
+				var axis:=at.rotated(at.cross(Y),.46*s)
+				b.pipe(axis*(r-.017),axis*(r+.032),.061,STEEL,7)
+				b.pipe(axis*(r+.027),axis*(r+.092),.045,LIGHT,6,.021)
+	b.pipe(Y*(r-.016),Y*(r+.031),.118,GALV,16,.077)
+	b.pipe(Y*(r+.026),Y*(r+.073),.068,OCHRE,12,.037)
+	_metal(chain,b,"Cast")
+
+
+func act(post:Dictionary,_dt:float,time:float):
+	var winding:bool=post.wind>0.
+	var recover:float=1./post.rate-Duty.SWING if post.cooldown>0. else 1.
+	var after:float=recover-post.cooldown
+	var wind:=smoothstep(0.,.71,1.-post.wind/Duty.SWING) if winding else 0.
+	var lift:=1.-smoothstep(0.,.41,1.-post.wind/Duty.SWING) if winding else smoothstep(.02,.28,after)
+	var lean:float=.97 if refit==1 else .7 if refit==0 else .88
+	var swing:float=.30
+	if winding:
+		swing=lerpf(.30,lean,wind)*cos(.5*PI*smoothstep(.69,1.,1.-post.wind/Duty.SWING))
+	elif post.cooldown>0.:
+		var rebound:float=lean*.21*exp(-after*3.8)*sin(after*12.)
+		swing=lerpf(rebound,.30,smoothstep(.15,.8,after))
+	# Rotate a rigid jig. Never scale the truss or stretch individual links.
+	swing*=post.swing_side
+	rotation.y=-post.angle
+	pivot.rotation.y=lift*post.swing_side*.64
+	var reach:float=lerpf(post.throw,REACH,lift)
+	var dy:=crown.y-.5-lift*.66
+	var dx:=reach-crown.x
+	var length:=Vector2(dx,dy).length()
+	boom.rotation=Vector3(swing,0.,atan2(dx,dy))
+	chain.position=-Y*length
+	var run:=length-radius-.055
+	for i in links.size():
+		var link:=links[i]
+		var y:=run-.061*i
+		link.visible=y>=-.038
+		link.position=-Y*y
+		link.rotation.y=i%2*PI*.5+.27
+	var spool:float=(crown.y-length)*7.+1.5*wind
+	winch.rotation.z=spool
+	pulley.rotation.z=spool*1.26
+	var strike:=exp(-after*13.) if post.cooldown>0. else 0.
+	operator.pose(strike*.69,wind*.8+sin(lift*PI)*.66,sin(time*3.))
+	for i in sparks.size():
+		var bit:=sparks[i]
+		var u:=after-.006*(i%4)
+		bit.visible=post.hit and post.cooldown>0. and u>=0. and u<.31
+		if not bit.visible:continue
+		var v:=Vector3(.7*sin(i*4.1),1.06+.25*(i%6),.55+.24*(i%5))
+		bit.position=X*post.throw+Y*.5+Z*radius*post.swing_side+v*u-Y*(7.*u*u)
+		bit.rotation=Vector3(u*7.,i*2.1+5.*u,i*1.1+7.*u)

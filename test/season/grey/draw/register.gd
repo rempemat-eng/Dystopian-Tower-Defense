@@ -37,6 +37,13 @@ const BLOCKS:=[
 	["arches",Vector2(-2.58,9.1),Vector2(3.7,1.44),0.],
 	["rail",Vector2(8.15,-9.8),Vector2(1.74,2.58),0.]]
 class Clinic extends Game:
+	# The handbrake arrests the wheels only. Being parked must not make
+	# the truck an immovable piece of equipment when the ball strikes.
+	func _drive(e:Dictionary)->float:
+		if e.get("parking",false):
+			e.erase("brake_owner")
+			return 0.
+		return super._drive(e)
 	func _valid_side(t:Dictionary,e:Dictionary)->bool:
 		return super._valid_side(t,e) and rules.can_target(self,t,e)
 	func _hit(t:Dictionary,e:Dictionary,power:int,show:=true,source:={},extra:="",radius:=-1.)->void:
@@ -61,7 +68,7 @@ static func definition()->Dictionary:
 	roster.z=Dry.BREAKER.duplicate()
 	roster.o=Dry.CHIEF.duplicate()
 	roster.q={"type":"shutter","name":"Shutter lorry","hp":154,"speed":2.82,"length":2.25,
-		"reward":4,"damage":3,"screen":0.,"parked":false,"working":false,
+		"reward":4,"damage":3,"screen":0.,"parked":false,"parking":false,
 		"hint":"Screens one ramp for 4.5 seconds. Move the lorry or shoot over it."}
 	roster.w={"type":"boss","machine":"ward","name":"Ward breaker","hp":912,"speed":2.12,"length":3.65,
 		"reward":15,"damage":6,"nets":2,"hint":"Two catch nets stop a hit each. Open with a fast gun."}
