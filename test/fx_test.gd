@@ -7,8 +7,10 @@ var Map := preload("res://src/map.gd").new()
 
 class Receipt extends Fx:
 	var printed:=""
-	func _text(_pos:Vector2,label:String,_tint:Color,_alpha:float,_width:int)->void:
-		printed=label
+	var width:=0
+	func _text(_pos:Vector2,label:String,_tint:Color,_alpha:float,space:int)->void:
+		printed+=label
+		width=space
 
 class Meter extends Node2D:
 	const SCRAP_POSITION := Vector2(164,23)
@@ -109,6 +111,18 @@ func _readability() -> void:
 	_check(Fx._wash_remaining(upgraded)==.5, "Fitted timer uses actual spill duration")
 	_check(Fx._wash_remaining({"time":Game.SPILL_SECONDS*.5})==.5, "Default timer still uses the base duration")
 
+func _scrap_receipts() -> void:
+	var readout:=Receipt.new()
+	for entry in [["kill",1,0],["kill",2,0],["kill",5,2],["kill",1,1],["salvage",18,0],["sell",107,0],["upgrade",-130,0]]:
+		var payment:={"kind":entry[0],"value":entry[1],"tag_bonus":entry[2],"x":0.,"z":0.,"age":.1,"duration":.75}
+		readout.printed=""
+		for line in readout._payments([payment]):readout._reward(line)
+		var expected:="−130 SCRAP" if payment.value<0 else "%d SCRAP"%payment.value
+		_check(readout.printed==expected,"One total including marks and units for %s, got %s"%[payment.kind,readout.printed])
+		_check(Fx.FONT.get_string_size(expected,HORIZONTAL_ALIGNMENT_LEFT,-1,18).x<=readout.width,"Room to display "+expected)
+	readout.flights.free()
+	readout.free()
+
 func _road_kit() -> void:
 	var readout:=Receipt.new()
 	for i in Game.Spells.IDS.size():
@@ -155,6 +169,7 @@ func _road_kit() -> void:
 
 func _test():
 	_readability()
+	_scrap_receipts()
 	_road_kit()
 	await _return_line()
 	_check(Fx._price_at(Vector2(617,632)).y<603.,"Raise a winding price above the dock")

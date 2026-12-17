@@ -1625,18 +1625,16 @@ func _reward(fx: Dictionary) -> void:
 	var p := Map.actor(fx)
 	if not _visible_anchor(p):return
 	p -= Vector2(0,23+28*t)
-	var label := "%+d" % int(fx.get("value",0))
+	# The simulation includes mark income in value. Show one receipt for the
+	# actual change to the scrap counter, even on a one-scrap kill.
+	var value := int(fx.get("value",0))
+	var label := ("%d SCRAP" if value >= 0 else "−%d SCRAP") % absi(value)
 	var tint := GOLD
-	var width := 34
-	var marked := int(fx.get("tag_bonus",0))
+	var width := 84
 	match fx.kind:
 		"kill":
 			if fx.get("flying",false):
 				p.y -= _impact_lift(fx)
-			if marked:
-				label = "%+d" % (fx.value-marked) if fx.value>marked else ""
-				if label:
-					width += 29
 		"strip":
 			p += Vector2(32,12)
 			label = "WRECK +%d" % fx.get("gain",Game.WRECK_STEP)
@@ -1646,8 +1644,6 @@ func _reward(fx: Dictionary) -> void:
 			# Lift quickly to clear the hitch, then hold the exact payout
 			# still long enough to read it at either simulation speed.
 			p.y+=28.*t-18.*(1.-pow(1.-minf(1.,t/.36),3.))
-			p.x-=14
-			width=48
 		"theft","crush","drop":
 			# Collecting while a hook is in flight cuts it and pays out
 			# immediately. The payment alone is the important feedback.
@@ -1665,7 +1661,7 @@ func _reward(fx: Dictionary) -> void:
 			return
 		"build", "upgrade", "sell":
 			p.y -= 29
-			width = 46
+			width = 96
 			tint = GOLD if fx.value > 0 else LIGHT
 		_: return
 	var pos: Vector2
@@ -1677,14 +1673,4 @@ func _reward(fx: Dictionary) -> void:
 		alpha *= .82
 	else:
 		pos = _label_slot(p, width)
-	if marked:
-		if label:
-			_text(pos,label,GOLD,alpha,34)
-			pos.x += 34
-		_text(pos,"+%d" % marked,ICE,alpha,29)
-	elif fx.kind == "salvage":
-		draw_rect(Rect2(pos-Vector2(0,17),Vector2(width,22)),Color(INK,alpha*.86))
-		_nut(pos+Vector2(9,-6),7,Color(GOLD,alpha))
-		_text(pos+Vector2(16,0),label,LIGHT,alpha,31)
-	else:
-		_text(pos,label,tint,alpha,width)
+	_text(pos,label,tint,alpha,width)
