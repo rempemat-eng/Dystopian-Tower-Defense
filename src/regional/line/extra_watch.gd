@@ -110,8 +110,17 @@ static func _nest(g,t:Dictionary):
 	# Lease a different cab to every ready hand. A lone survivor can
 	# take the entire burst. Resolve each hit before assigning the next.
 	var options:=[]
+	var nearest:float=(t.range+3.2)*(t.range+3.2)
+	t.incoming=Vector3.INF
 	for e in g.enemies:
 		if g._can_assign(t,e):options.append(e)
+		# Look beyond the firing line during quiet spells. This visual
+		# cue never claims an enemy or permits a shot out of range.
+		var bearing:=Vector2(e.x-t.x,e.z-t.z)
+		var d:=bearing.length_squared()
+		if d>=t.range*t.range and d<nearest:
+			nearest=d
+			t.incoming=Rank.raised(Rank.contact(e,g.airborne(e),t),g.airborne(e))
 	var claimed:={}
 	t.cooldown=0.
 	t.lock=-1

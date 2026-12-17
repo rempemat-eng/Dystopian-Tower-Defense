@@ -1,9 +1,7 @@
-extends SceneTree
+extends "res://test/frontier/line/crew_reel.gd"
 ## godot --headless -s test/survey/gallery.gd
 ## Real crew, controller, barrel transforms and occluder triangles. Sweep one
 ## lane, an oblique crossing and a mixed air/ground engagement at every tier.
-const Game=preload("res://src/game.gd")
-const Portable=preload("res://src/regional/line/portable.gd")
 const Posts=preload("res://src/regional/line/posts.gd")
 const Rank=preload("res://src/regional/line/nest_aim.gd")
 const STEPS=[[1,-1],[2,-1],[3,-1],[4,0],[5,0],[6,0],[4,1],[5,1],[6,1]]
@@ -17,7 +15,7 @@ var label:=""
 var solids:=[]
 var cache:={}
 
-func _initialize():call_deferred("run")
+
 
 func check(ok:bool,note:String):
 	tests+=1
@@ -29,7 +27,7 @@ func check(ok:bool,note:String):
 	failures[key]=1
 	if failures.size()<=22:printerr(label," ",note)
 
-func prepare(body):
+func meshes(body):
 	solids.clear()
 	for mesh:MeshInstance3D in body.find_children("*","MeshInstance3D",true,false):
 		if not mesh.mesh or mesh.name in ["Flash","Contact","Shadow"]:continue
@@ -45,7 +43,8 @@ func prepare(body):
 			cache[key]=hull
 		solids.append([mesh,owner,cache[key]])
 
-func trace(body,i:int,point:Vector3,id:int,event:Dictionary):
+func trace(body,channel:int,point:Vector3,id:int,event:Dictionary):
+	var i:int=body.station(channel)
 	var barrel:Transform3D=body.tools[i].global_transform
 	var span:float=body.flashes[i].position.x+.004
 	var muzzle:=barrel*(Vector3.RIGHT*span)
@@ -53,7 +52,7 @@ func trace(body,i:int,point:Vector3,id:int,event:Dictionary):
 	var line:=muzzle.direction_to(point)
 	check(axis.dot(line)>.999999,"barrel missed mark")
 	if event:
-		check(event.seat==i and event.target_id==id,"wrong launch")
+		check(event.seat==channel and event.target_id==id,"wrong launch")
 		var launch:Vector3=body.muzzle(event)
 		check(launch.distance_to(muzzle)<.0001,"tracer left a different muzzle")
 	for bit in solids:
@@ -73,7 +72,7 @@ func trace(body,i:int,point:Vector3,id:int,event:Dictionary):
 		var handle:=Vector3(.125,-.078,0.) if grip[7]>0. else Vector3(.276,-.081,0.)
 		check(local.distance_to(handle)<.0001,"hand off gun")
 
-func run():
+func _run():
 	var host:=Node3D.new()
 	root.add_child(host)
 	for step in STEPS:
@@ -90,7 +89,7 @@ func run():
 		var support:=Posts.new()
 		support.sync(host,g,0.,2)
 		var body=support.live[t.id]
-		prepare(body)
+		meshes(body)
 		var clock:=0.
 		for pattern in range(4):
 			var count:int=1 if pattern==0 else t.hands
@@ -135,7 +134,7 @@ func run():
 						first[event.seat]=cab.id
 						shots+=1
 					for i in t.hands:
-						if not body.flashes[i].visible:continue
+						if not body.flashes[body.station(i)].visible:continue
 						flashes+=1
 						if t.chairs[i].pulse*t.rate<.84:second[i]=true
 						trace(body,i,released[i][0],released[i][1],events.get(i,{}))
@@ -145,7 +144,45 @@ func run():
 				check(unique.size()==count,"target split")
 		support.reset(g)
 		print("Gallery ",label.get_slice(" ",0),"  ",shots," shots  ",flashes," burst poses  ",errors," failures")
+	for side in 2:reel(host,side)
 	host.free()
 	if errors:print(tally)
 	print("Nest lines: %d checks, %d shots, %d flash poses, %d failed"%[tests,shots,flashes,errors])
 	quit(int(errors>0))
+
+
+# Match the recorded live exercise: same controller, moving targets,
+# deployment and 20 Hz sampling. It includes a late group crossing the line.
+func reel(host:Node3D,side:int):
+	var take:=scout("nest",side)
+	var g=prepare("nest",side)
+	var post:Dictionary=g.towers[0]
+	for tick in take.start:
+		g.step(1./60.)
+		g.events.clear()
+	var support:=Posts.new()
+	var clock:float=take.start/60.+2.
+	support.sync(host,g,clock-1.,2)
+	support.sync(host,g,clock,2)
+	var body=support.live[post.id]
+	meshes(body)
+	var hits:=0
+	var swept:=0.
+	for frame in 80:
+		label="Live %s %d"%[g.stage_label(6,side),frame]
+		var prior:float=body.traverse
+		g.step(.05)
+		g.events.clear()
+		clock+=.05
+		support.sync(host,g,clock,2)
+		swept=maxf(swept,absf(angle_difference(prior,body.traverse)))
+		for channel in post.hands:
+			if not body.flashes[body.station(channel)].visible:continue
+			var hand:Dictionary=post.chairs[channel]
+			var mark:Vector3=body.transform*Rank.raised(hand.released,hand.air_release)
+			trace(body,channel,mark,0,{})
+			hits+=1
+	check(hits>10,"missing volley")
+	check(swept<deg_to_rad(15.),"turntable snapped")
+	print("Reel ",side," flash poses ",hits," max step ",rad_to_deg(swept))
+	support.reset(g)

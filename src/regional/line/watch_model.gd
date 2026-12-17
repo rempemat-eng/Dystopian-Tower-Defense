@@ -19,6 +19,10 @@ const BRICK=Color("8c3723")
 const Rank=preload("res://src/regional/line/nest_aim.gd")
 var rail:Node3D
 var traverse:=0.
+var last_seating:=[]
+var aligned:=false
+var stations:Array[int]=[]
+var cycles:Array[int]=[]
 var heads:=[]
 var people:=[]
 var flashes:=[]
@@ -62,10 +66,13 @@ func _new(parent:Node3D,pos:Vector3)->Node3D:
 
 # Resolve the actual hand's recoiling gun, relative to the post's ground mark.
 func muzzle(fx:Dictionary)->Vector3:
-	var i:int=fx.get("seat",0)
+	var i:int=station(fx.get("seat",0))
 	if i<0 or i>=tools.size():return Vector3.INF
 	var posed:Transform3D=heads[i].transform*tools[i].transform
 	return transform*(posed*(flashes[i].position+X*.004))-Vector3(fx.x,0.,fx.z)
+
+func station(index:int)->int:
+	return stations[index] if index>=0 and index<stations.size() else index
 
 func _saw(b,side:int):
 	# A swing table on two quarry sleepers. The counterweight clears
@@ -349,6 +356,8 @@ func _gallery(b,side:int):
 		var stand:=_new(self,Watch.seat(k,n))
 		stand.rotation.y=0.
 		heads.append(stand)
+		stations.append(k)
+		cycles.append(-1)
 		var hand:=Hands.new()
 		stand.add_child(hand)
 		hand.task="nest"
@@ -516,19 +525,118 @@ func act(t:Dictionary,dt:float,now:float):
 		if burst:marks.append(Rank.raised(hand.released,hand.air_release))
 		elif hand.has("aim") and hand.get("lock",0)>=0:marks.append(Rank.raised(hand.aim,hand.get("air",false)))
 		else:marks.append(Vector3.INF)
-	traverse=Rank.traverse(traverse,marks)
+	var fresh:=not is_same(chairs,last_seating)
+	last_seating=chairs
+	var busy:={}
+	var releases:=[]
+	for k in chairs.size():
+		var fired:int=chairs[k].get("fired",0)
+		if chairs[k].pulse*t.rate>Rank.BURST:
+			if not fresh and fired!=cycles[k]:releases.append(k)
+			else:busy[k]=true
+		cycles[k]=fired
+		if fresh:stations[k]=k
+	var heading:=Vector2.ZERO
+	var incoming:Vector3=t.get("incoming",Vector3.INF)
+	for mark in marks:
+		if mark.is_finite():heading+=Vector2.from_angle(atan2(mark.z,mark.x)*2.)
+	if heading==Vector2.ZERO and incoming.is_finite():heading=Vector2.from_angle(atan2(incoming.z,incoming.x)*2.)
+	if fresh:aligned=false
+	if not aligned and (busy or releases):
+		fresh=true
+		traverse=Rank.traverse(traverse,marks)
+	elif heading.length_squared()>.1:
+		var turn:=heading.angle()*.5
+		if absf(angle_difference(traverse,turn))>PI*.5:turn+=PI
+		traverse=rotate_toward(traverse,turn,dt*2.85)
+	if incoming.is_finite() or busy or releases:aligned=true
+	if releases:
+		cover(marks,releases,busy)
+		for k:int in releases:busy[k]=true
 	rail.rotation.y=-traverse
-	for i in chairs.size():
-		var hand:Dictionary=chairs[i]
+	for k in chairs.size():
+		var i:int=stations[k]
+		var hand:Dictionary=chairs[k]
 		var cycle:=clampf(hand.pulse*t.rate,0.,1.)
 		var kick:=smoothstep(.59,.956,cycle)*(.78+.22*cos((1.-cycle)*TAU*5.))
 		var load:=sin(minf(cycle/Rank.BURST,1.)*PI)
 		var seat:=Watch.seat(i,heads.size()).rotated(Y,-traverse)
 		heads[i].position=seat
-		var aim:=Rank.sight(marks[i]-seat) if marks[i].is_finite() else Vector2(traverse+.101*sin(now*1.58+i),0.)
+		var scan:=marks[k]
+		if not scan.is_finite():
+			# Spare hands follow the action instead of looking back at
+			# the entry in the middle of a fight.
+			scan=incoming
+			var nearest:=INF
+			for target:Vector3 in marks:
+				if not target.is_finite():continue
+				var miss:=absf(angle_difference(-heads[i].rotation.y,Rank.sight(target-seat).x))
+				if miss<nearest:
+					nearest=miss
+					scan=target
+		var aim:=Rank.sight(scan-seat) if scan.is_finite() else Vector2(-heads[i].rotation.y,0.)
+		if not fresh and not busy.has(k):
+			aim.x=rotate_toward(-heads[i].rotation.y,aim.x,dt*9.4)
+			aim.y=rotate_toward(tools[i].rotation.z,aim.y,dt*4.2)
+			# When two guns sweep past, the off-duty hand lifts the
+			# barrel away from the live line instead of crossing it.
+			for channel in busy:
+				var gun:=Watch.seat(stations[channel],heads.size()).rotated(Y,-traverse)
+				var line:=Rank.sight(marks[channel]-gun)
+				var start:=Rank.tip(gun,line,.205,0.)
+				for retry in 4:
+					var breech:=Rank.tip(seat,aim,.132,0.)
+					var tip:=Rank.tip(seat,aim,.522,0.)
+					var gap:=Geometry3D.get_closest_points_between_segments(start,marks[channel],breech,tip)
+					if gap[0].distance_squared_to(gap[1])>.007:break
+					aim.y=minf(.76,aim.y+.19)
 		heads[i].rotation.y=-aim.x
 		flashes[i].visible=cycle>.926 or (.766<cycle and cycle<.838)
 		feeds[i].position.y=(.046 if revision<3 or t.branch!=1 else -.029)*load
 		feeds[i].rotation.z=.195*load
 		tools[i].transform=Rank.mount(aim.y+.061*load,kick)
 		people[i].pose(kick,load,sin(now*3.+i))
+
+
+# A short-handed gallery can keep the exposed side free and fire from
+# the outboard gun. Solve for the whole simultaneous burst, so giving
+# the first gunner a clear line cannot block the second.
+func cover(marks:Array[Vector3],releases:Array,busy:Dictionary):
+	var free:=[]
+	for k in stations.size():
+		if not busy.has(k):free.append(k)
+	var costs:=[]
+	for k:int in releases:
+		var row:=[]
+		for candidate:int in free:
+			var i:=stations[candidate]
+			var foot:=Watch.seat(i,heads.size()).rotated(Y,-traverse)
+			var line:=Rank.sight(marks[k]-foot)
+			var swing:=absf(angle_difference(-heads[i].rotation.y,line.x))
+			var cost:=swing*swing+(.026 if candidate!=k else 0.)
+			var gap:=Rank.aisle(i,traverse,marks[k],heads.size())
+			if gap<.205:cost+=25.+(.205-gap)*50.
+			var start:=Rank.tip(foot,line,.225,0.)
+			cost+=Rank.obstacles(start,marks[k])
+			row.append(cost)
+		costs.append(row)
+	var result:={"cost":INF,"match":[]}
+	Rank.cover(costs,result,[],0.)
+	var order:=stations.duplicate()
+	var taken:={}
+	for j in releases.size():
+		var from:int=free[result.match[j]]
+		order[releases[j]]=stations[from]
+		taken[stations[from]]=true
+	var displaced:=[]
+	for k:int in free:
+		if k in releases:continue
+		if taken.has(stations[k]):displaced.append(k)
+		else:taken[stations[k]]=true
+	for k:int in displaced:
+		for source:int in free:
+			if taken.has(stations[source]):continue
+			order[k]=stations[source]
+			taken[stations[source]]=true
+			break
+	stations=order

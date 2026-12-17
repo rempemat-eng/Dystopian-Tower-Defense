@@ -44,23 +44,26 @@ static func tip(place:Vector3,angles:Vector2,span:float,kick:float)->Vector3:
 # Prefer the nearest safe orientation of the walk. A target well to
 # either side is allowed when that gun points outboard. A shot across
 # another position has to clear the helmet and both shoulders.
-static func clearance(turn:float,marks:Array[Vector3])->float:
-	var n:=marks.size()
+static func aisle(i:int,turn:float,mark:Vector3,n:int)->float:
 	var clear:=1.
-	for i in n:
+	var foot:=seat(i,n)
+	var delta:=mark.rotated(Vector3.UP,turn)-foot
+	var out:=Vector2.from_angle(sight(delta).x)
+	var shoulder:=Vector2(-out.y,out.x)*SHOULDER.z
+	for j in n:
+		if i==j:continue
+		var gap:=seat(j,n)-foot
+		var rel:=Vector2(gap.x,gap.z)-shoulder
+		if rel.dot(out)<0.:continue
+		clear=minf(clear,absf(rel.cross(out)))
+	return clear
+
+static func clearance(turn:float,marks:Array[Vector3])->float:
+	var clear:=1.
+	for i in marks.size():
 		if not marks[i].is_finite():continue
-		var from:=seat(i,n)
-		var delta:=marks[i].rotated(Vector3.UP,turn)-from
-		var yaw:=sight(delta).x
-		var out:=Vector2.from_angle(yaw)
-		var shoulder:=Vector2(-out.y,out.x)*SHOULDER.z
-		for j in n:
-			if i==j:continue
-			var gap:=seat(j,n)-from
-			var rel:=Vector2(gap.x,gap.z)-shoulder
-			if rel.dot(out)<0.:continue
-			clear=minf(clear,absf(rel.cross(out)))
-			if clear<.015:return clear
+		clear=minf(clear,aisle(i,turn,marks[i],marks.size()))
+		if clear<.015:return clear
 	return clear
 
 static func traverse(prior:float,marks:Array[Vector3])->float:
@@ -76,3 +79,28 @@ static func traverse(prior:float,marks:Array[Vector3])->float:
 				score=margin
 				best=next
 	return best
+
+
+static func cover(costs:Array,best:Dictionary,path:Array,cost:float):
+	if path.size()==costs.size():
+		best.cost=cost
+		best.match=path.duplicate()
+		return
+	var row:Array=costs[path.size()]
+	for i in row.size():
+		if i in path or cost+row[i]>=best.cost:continue
+		path.append(i)
+		cover(costs,best,path,cost+row[i])
+		path.pop_back()
+
+static func obstacles(a:Vector3,b:Vector3)->float:
+	var len:=a.distance_to(b)
+	var u:=a.direction_to(b)
+	var risk:=0.
+	for center:Vector3 in [Vector3(1.,.91,.34),Vector3(1.,.91,-.34),Vector3(1.,.91,0.),Vector3(.1,.85,-1.12),Vector3(.91,.78,-.78),Vector3(-.875,.78,-.704)]:
+		var nearest:=a+u*clampf(u.dot(center-a),0.,len)
+		if center.distance_squared_to(nearest)<.034:risk+=7.
+	if b.y<1.03:
+		var edge:=a.lerp(b,clampf((a.y-.98)/maxf(.001,a.y-b.y),0.,1.))
+		if maxf(absf(edge.x),absf(edge.z))<.85:risk+=5.
+	return risk
