@@ -1,0 +1,1137 @@
+order,stop,reserve,crew,debut,paid or issued by,damage,support credit,away,requires replay
+deadwater-171-0-00,Deadwater Pass,12,Mooring post,Dry Dock 12,8,0,107077,True,True
+deadwater-171-0-00,Deadwater Pass,12,Stovepipe,Deadwater Pass,2,210782,79234,False,True
+deadwater-171-0-00,Deadwater Pass,12,Gun nest,Limekiln Cut,1,124683,1000,True,True
+deadwater-171-0-09,Deadwater Pass,19,Stovepipe,Deadwater Pass,2,167650,70647,False,True
+deadwater-171-0-09,Deadwater Pass,19,Gun nest,Limekiln Cut,8,22872,0,True,True
+deadwater-171-0-09,Deadwater Pass,19,Long sight,Salt Exchange,1,145924,18586,True,True
+deadwater-171-0-13,Deadwater Pass,3,Stand scale,Ropewalk,5,0,244087,True,True
+deadwater-171-0-13,Deadwater Pass,3,Gun nest,Limekiln Cut,1,187091,2000,True,True
+deadwater-171-0-13,Deadwater Pass,3,Ratchet,Deadwater Pass,1,121667,2000,False,True
+deadwater-171-0-13,Deadwater Pass,3,Tow hook,Deadwater Pass,11,23627,43370,False,True
+deadwater-171-0-15,Deadwater Pass,19,Stovepipe,Deadwater Pass,1,217806,76612,False,True
+deadwater-171-0-15,Deadwater Pass,19,Pitch pot,Limekiln Cut,6,12797,0,True,True
+deadwater-171-0-15,Deadwater Pass,19,Ratchet,Deadwater Pass,1,103752,1000,False,True
+deadwater-171-0-16,Deadwater Pass,20,Stovepipe,Deadwater Pass,5,96552,32477,False,True
+deadwater-171-0-16,Deadwater Pass,20,Gun nest,Limekiln Cut,1,153916,1000,True,True
+deadwater-171-0-16,Deadwater Pass,20,Ratchet,Deadwater Pass,1,81513,1000,False,True
+deadwater-171-0-18,Deadwater Pass,8,Gun nest,Limekiln Cut,2,141945,0,True,True
+deadwater-171-0-18,Deadwater Pass,8,Long sight,Salt Exchange,1,178250,19180,True,True
+deadwater-171-0-18,Deadwater Pass,8,Night watch,Low Tide Works,6,10180,1000,True,True
+deadwater-171-1-03,Deadwater Pass,20,Stovepipe,Deadwater Pass,1,238036,80172,False,True
+deadwater-171-1-03,Deadwater Pass,20,Ratchet,Deadwater Pass,1,94452,1000,False,True
+deadwater-171-1-14,Deadwater Pass,15,Stovepipe,Deadwater Pass,2,205081,79603,False,True
+deadwater-171-1-14,Deadwater Pass,15,Gun nest,Limekiln Cut,1,115953,1000,True,True
+deadwater-171-1-14,Deadwater Pass,15,Tow hook,Deadwater Pass,8,15330,28911,False,True
+deadwater-171-1-15,Deadwater Pass,17,Stovepipe,Deadwater Pass,6,73826,22679,False,True
+deadwater-171-1-15,Deadwater Pass,17,Gun nest,Limekiln Cut,1,149108,2000,True,True
+deadwater-171-1-15,Deadwater Pass,17,Ratchet,Deadwater Pass,1,109304,0,False,True
+deadwater-171-2-00,Deadwater Pass,20,Stovepipe,Deadwater Pass,1,194620,69937,False,True
+deadwater-171-2-00,Deadwater Pass,20,Pitch pot,Limekiln Cut,12,19048,0,True,True
+deadwater-171-2-00,Deadwater Pass,20,Ratchet,Deadwater Pass,1,105662,1000,False,True
+deadwater-171-2-00,Deadwater Pass,20,Tow hook,Deadwater Pass,6,17172,37577,False,True
+deadwater-171-2-01,Deadwater Pass,17,Cloudburst,Limekiln Cut,12,5122,0,True,True
+deadwater-171-2-01,Deadwater Pass,17,Stovepipe,Deadwater Pass,1,197070,71404,False,True
+deadwater-171-2-01,Deadwater Pass,17,Ratchet,Deadwater Pass,1,110100,1000,False,True
+deadwater-171-2-01,Deadwater Pass,17,Tow hook,Deadwater Pass,6,23658,48243,False,True
+deadwater-171-2-02,Deadwater Pass,20,Stovepipe,Deadwater Pass,1,218950,66649,False,True
+deadwater-171-2-02,Deadwater Pass,20,Ratchet,Deadwater Pass,1,112349,1000,False,True
+deadwater-171-2-03,Deadwater Pass,17,Stovepipe,Deadwater Pass,1,183999,73329,False,True
+deadwater-171-2-03,Deadwater Pass,17,Ratchet,Deadwater Pass,1,106526,1000,False,True
+deadwater-171-2-03,Deadwater Pass,17,Tow hook,Deadwater Pass,6,15146,29425,False,True
+deadwater-171-2-04,Deadwater Pass,20,Gritter,The thaw line,9,0,34171,True,True
+deadwater-171-2-04,Deadwater Pass,20,Stovepipe,Deadwater Pass,1,220256,67717,False,True
+deadwater-171-2-04,Deadwater Pass,20,Ratchet,Deadwater Pass,1,101605,1000,False,True
+deadwater-171-2-04,Deadwater Pass,20,Tow hook,Deadwater Pass,6,14641,30180,False,True
+deadwater-171-2-05,Deadwater Pass,16,Road comb,Limekiln Cut,9,1159,3485,True,True
+deadwater-171-2-05,Deadwater Pass,16,Stovepipe,Deadwater Pass,1,220450,72955,False,True
+deadwater-171-2-05,Deadwater Pass,16,Ratchet,Deadwater Pass,1,100367,1000,False,True
+deadwater-171-2-05,Deadwater Pass,16,Tow hook,Deadwater Pass,6,14381,30177,False,True
+deadwater-171-2-06,Deadwater Pass,20,Stovepipe,Deadwater Pass,1,183671,66790,False,True
+deadwater-171-2-06,Deadwater Pass,20,Ratchet,Deadwater Pass,1,101834,1000,False,True
+deadwater-171-2-06,Deadwater Pass,20,Tow hook,Deadwater Pass,6,16215,22572,False,True
+deadwater-171-2-07,Deadwater Pass,20,Stovepipe,Deadwater Pass,1,197083,60922,False,True
+deadwater-171-2-07,Deadwater Pass,20,Ratchet,Deadwater Pass,1,106852,1000,False,True
+deadwater-171-2-07,Deadwater Pass,20,Tow hook,Deadwater Pass,6,32567,62011,False,True
+deadwater-171-2-08,Deadwater Pass,20,Stovepipe,Deadwater Pass,1,216994,76863,False,True
+deadwater-171-2-08,Deadwater Pass,20,Ratchet,Deadwater Pass,1,101129,1000,False,True
+deadwater-171-2-08,Deadwater Pass,20,Standpipe,Low Tide Works,7,16237,2063,True,True
+deadwater-171-2-09,Deadwater Pass,20,Stand scale,Ropewalk,12,0,39587,True,True
+deadwater-171-2-09,Deadwater Pass,20,Stovepipe,Deadwater Pass,1,200957,62280,False,True
+deadwater-171-2-09,Deadwater Pass,20,Ratchet,Deadwater Pass,1,112044,1000,False,True
+deadwater-171-2-09,Deadwater Pass,20,Tow hook,Deadwater Pass,6,23501,43482,False,True
+deadwater-171-2-10,Deadwater Pass,20,Mooring post,Dry Dock 12,10,0,40730,True,True
+deadwater-171-2-10,Deadwater Pass,20,Stovepipe,Deadwater Pass,1,218993,66985,False,True
+deadwater-171-2-10,Deadwater Pass,20,Ratchet,Deadwater Pass,1,102268,1000,False,True
+deadwater-171-2-10,Deadwater Pass,20,Tow hook,Deadwater Pass,6,15241,32638,False,True
+deadwater-171-2-11,Deadwater Pass,18,Stovepipe,Deadwater Pass,1,193625,70434,False,True
+deadwater-171-2-11,Deadwater Pass,18,Ratchet,Deadwater Pass,1,112564,1000,False,True
+deadwater-171-2-11,Deadwater Pass,18,Rag picker,Rag mill,12,7469,52250,True,True
+deadwater-171-2-11,Deadwater Pass,18,Tow hook,Deadwater Pass,6,22786,45717,False,True
+deadwater-171-2-12,Deadwater Pass,20,Stovepipe,Deadwater Pass,1,233860,80387,False,True
+deadwater-171-2-12,Deadwater Pass,20,Ratchet,Deadwater Pass,1,101289,1000,False,True
+deadwater-171-2-13,Deadwater Pass,18,Stovepipe,Deadwater Pass,1,215838,73587,False,True
+deadwater-171-2-13,Deadwater Pass,18,Gun nest,Limekiln Cut,10,5840,0,True,True
+deadwater-171-2-13,Deadwater Pass,18,Ratchet,Deadwater Pass,1,99989,1000,False,True
+deadwater-171-2-13,Deadwater Pass,18,Tow hook,Deadwater Pass,6,14601,29207,False,True
+deadwater-171-2-14,Deadwater Pass,20,Line gang,Ropewalk,12,0,39175,True,True
+deadwater-171-2-14,Deadwater Pass,20,Stovepipe,Deadwater Pass,1,203916,62188,False,True
+deadwater-171-2-14,Deadwater Pass,20,Ratchet,Deadwater Pass,1,111344,1000,False,True
+deadwater-171-2-14,Deadwater Pass,20,Tow hook,Deadwater Pass,6,21242,38956,False,True
+deadwater-171-2-15,Deadwater Pass,19,Stovepipe,Deadwater Pass,1,220232,72130,False,True
+deadwater-171-2-15,Deadwater Pass,19,Ratchet,Deadwater Pass,1,100052,1000,False,True
+deadwater-171-2-15,Deadwater Pass,19,Night watch,Low Tide Works,9,1539,0,True,True
+deadwater-171-2-15,Deadwater Pass,19,Tow hook,Deadwater Pass,6,14636,31531,False,True
+deadwater-171-2-16,Deadwater Pass,17,Blade crew,Ropewalk,7,12177,0,True,True
+deadwater-171-2-16,Deadwater Pass,17,Stovepipe,Deadwater Pass,1,217723,77035,False,True
+deadwater-171-2-16,Deadwater Pass,17,Ratchet,Deadwater Pass,1,104317,1000,False,True
+deadwater-171-2-17,Deadwater Pass,20,Condenser,The thaw line,12,0,88158,True,True
+deadwater-171-2-17,Deadwater Pass,20,Stovepipe,Deadwater Pass,1,201799,64680,False,True
+deadwater-171-2-17,Deadwater Pass,20,Ratchet,Deadwater Pass,1,113000,1000,False,True
+deadwater-171-2-17,Deadwater Pass,20,Tow hook,Deadwater Pass,6,21703,42871,False,True
+deadwater-171-4-12,Deadwater Pass,5,Gun nest,Limekiln Cut,1,119715,1000,True,True
+deadwater-171-4-12,Deadwater Pass,5,Long sight,Salt Exchange,2,212788,16257,True,True
+deadwater-171-4-13,Deadwater Pass,2,Gun nest,Limekiln Cut,1,187221,0,True,True
+deadwater-171-4-13,Deadwater Pass,2,Long sight,Salt Exchange,6,82259,5749,True,True
+deadwater-171-4-13,Deadwater Pass,2,Rag picker,Rag mill,1,12252,786710,True,True
+deadwater-171-4-13,Deadwater Pass,2,Tow hook,Deadwater Pass,4,51594,87240,False,True
+limekiln-171-0-01,Limekiln Cut,9,Cloudburst,Limekiln Cut,5,2476,0,False,True
+limekiln-171-0-01,Limekiln Cut,9,Pitch pot,Limekiln Cut,2,51229,0,False,True
+limekiln-171-0-01,Limekiln Cut,9,Long sight,Salt Exchange,1,158220,1000,True,True
+limekiln-171-0-02,Limekiln Cut,6,Cloudburst,Limekiln Cut,6,2161,0,False,True
+limekiln-171-0-02,Limekiln Cut,6,Gun nest,Limekiln Cut,3,63843,0,False,True
+limekiln-171-0-02,Limekiln Cut,6,Bottle rack,Salt Exchange,1,142139,1000,True,True
+limekiln-171-0-03,Limekiln Cut,10,Gun nest,Limekiln Cut,1,145645,0,False,True
+limekiln-171-0-03,Limekiln Cut,10,Pitch pot,Limekiln Cut,1,64996,1000,False,True
+limekiln-171-0-04,Limekiln Cut,13,Cloudburst,Limekiln Cut,5,7649,0,False,False
+limekiln-171-0-04,Limekiln Cut,13,Gun nest,Limekiln Cut,1,156719,0,False,False
+limekiln-171-0-04,Limekiln Cut,13,Pitch pot,Limekiln Cut,1,44494,0,False,False
+limekiln-171-0-05,Limekiln Cut,3,Cloudburst,Limekiln Cut,8,7549,0,False,True
+limekiln-171-0-05,Limekiln Cut,3,Stovepipe,Deadwater Pass,3,74151,18888,True,True
+limekiln-171-0-05,Limekiln Cut,3,Bottle rack,Salt Exchange,1,129518,0,True,True
+limekiln-171-0-06,Limekiln Cut,7,Gun nest,Limekiln Cut,1,142464,0,False,True
+limekiln-171-0-06,Limekiln Cut,7,Standpipe,Low Tide Works,2,66836,8550,True,True
+limekiln-171-0-08,Limekiln Cut,9,Cloudburst,Limekiln Cut,5,2476,0,False,True
+limekiln-171-0-08,Limekiln Cut,9,Pitch pot,Limekiln Cut,2,44292,0,False,True
+limekiln-171-0-08,Limekiln Cut,9,Long sight,Salt Exchange,1,165239,12030,True,True
+limekiln-171-0-09,Limekiln Cut,8,Cloudburst,Limekiln Cut,5,12113,0,False,True
+limekiln-171-0-09,Limekiln Cut,8,Pitch pot,Limekiln Cut,2,37777,0,False,True
+limekiln-171-0-09,Limekiln Cut,8,Long sight,Salt Exchange,1,158117,11436,True,True
+limekiln-171-0-10,Limekiln Cut,12,Cloudburst,Limekiln Cut,7,5296,0,False,True
+limekiln-171-0-10,Limekiln Cut,12,Stovepipe,Deadwater Pass,2,67451,2340,True,True
+limekiln-171-0-10,Limekiln Cut,12,Gun nest,Limekiln Cut,1,139291,0,False,True
+limekiln-171-0-11,Limekiln Cut,15,Cloudburst,Limekiln Cut,5,8283,0,False,False
+limekiln-171-0-11,Limekiln Cut,15,Gun nest,Limekiln Cut,1,136378,0,False,False
+limekiln-171-0-11,Limekiln Cut,15,Pitch pot,Limekiln Cut,1,54926,1000,False,False
+limekiln-171-0-12,Limekiln Cut,8,Cloudburst,Limekiln Cut,5,2476,0,False,True
+limekiln-171-0-12,Limekiln Cut,8,Pitch pot,Limekiln Cut,2,57113,0,False,True
+limekiln-171-0-12,Limekiln Cut,8,Long sight,Salt Exchange,1,152260,1000,True,True
+limekiln-171-0-13,Limekiln Cut,7,Cloudburst,Limekiln Cut,6,9694,0,False,True
+limekiln-171-0-13,Limekiln Cut,7,Long sight,Salt Exchange,1,147696,11436,True,True
+limekiln-171-0-13,Limekiln Cut,7,Standpipe,Low Tide Works,2,54081,11037,True,True
+limekiln-171-0-14,Limekiln Cut,6,Cloudburst,Limekiln Cut,6,2161,0,False,True
+limekiln-171-0-14,Limekiln Cut,6,Gun nest,Limekiln Cut,3,61914,0,False,True
+limekiln-171-0-14,Limekiln Cut,6,Bottle rack,Salt Exchange,1,139670,1000,True,True
+limekiln-171-0-15,Limekiln Cut,17,Gun nest,Limekiln Cut,1,204686,0,False,True
+limekiln-171-0-16,Limekiln Cut,6,Cloudburst,Limekiln Cut,4,8408,0,False,False
+limekiln-171-0-16,Limekiln Cut,6,Gun nest,Limekiln Cut,12,19349,0,False,False
+limekiln-171-0-16,Limekiln Cut,6,Pitch pot,Limekiln Cut,1,69082,1000,False,False
+limekiln-171-0-16,Limekiln Cut,6,Ratchet,Deadwater Pass,1,115097,0,True,False
+limekiln-171-0-17,Limekiln Cut,19,Cloudburst,Limekiln Cut,6,6082,0,False,True
+limekiln-171-0-17,Limekiln Cut,19,Stovepipe,Deadwater Pass,1,101493,9396,True,True
+limekiln-171-0-17,Limekiln Cut,19,Ratchet,Deadwater Pass,1,104903,0,True,True
+limekiln-171-1-00,Limekiln Cut,17,Gun nest,Limekiln Cut,1,209796,1000,False,True
+limekiln-171-1-01,Limekiln Cut,1,Cloudburst,Limekiln Cut,8,2161,0,False,True
+limekiln-171-1-01,Limekiln Cut,1,Stovepipe,Deadwater Pass,3,77478,0,True,True
+limekiln-171-1-01,Limekiln Cut,1,Bottle rack,Salt Exchange,1,129846,0,True,True
+limekiln-171-1-02,Limekiln Cut,5,Cloudburst,Limekiln Cut,6,8296,0,False,True
+limekiln-171-1-02,Limekiln Cut,5,Gun nest,Limekiln Cut,3,60105,0,False,True
+limekiln-171-1-02,Limekiln Cut,5,Bottle rack,Salt Exchange,1,142964,1000,True,True
+limekiln-171-1-04,Limekiln Cut,19,Gun nest,Limekiln Cut,1,40265,1000,False,True
+limekiln-171-1-04,Limekiln Cut,19,Ratchet,Deadwater Pass,1,158432,0,True,True
+limekiln-171-1-04,Limekiln Cut,19,Long sight,Salt Exchange,12,13790,0,True,True
+limekiln-171-1-05,Limekiln Cut,10,Cloudburst,Limekiln Cut,5,2476,0,False,True
+limekiln-171-1-05,Limekiln Cut,10,Gun nest,Limekiln Cut,1,162780,0,False,True
+limekiln-171-1-05,Limekiln Cut,10,Pitch pot,Limekiln Cut,1,46984,1000,False,True
+limekiln-171-1-06,Limekiln Cut,8,Cloudburst,Limekiln Cut,5,2476,0,False,True
+limekiln-171-1-06,Limekiln Cut,8,Pitch pot,Limekiln Cut,2,53478,0,False,True
+limekiln-171-1-06,Limekiln Cut,8,Long sight,Salt Exchange,1,155717,1000,True,True
+limekiln-171-1-07,Limekiln Cut,7,Cloudburst,Limekiln Cut,6,9911,0,False,True
+limekiln-171-1-07,Limekiln Cut,7,Long sight,Salt Exchange,1,142931,11040,True,True
+limekiln-171-1-07,Limekiln Cut,7,Standpipe,Low Tide Works,2,58629,11943,True,True
+limekiln-171-1-08,Limekiln Cut,6,Cloudburst,Limekiln Cut,5,2476,0,False,True
+limekiln-171-1-08,Limekiln Cut,6,Pitch pot,Limekiln Cut,2,50865,0,False,True
+limekiln-171-1-08,Limekiln Cut,6,Long sight,Salt Exchange,1,155342,1000,True,True
+limekiln-171-1-09,Limekiln Cut,7,Cloudburst,Limekiln Cut,6,9995,0,False,True
+limekiln-171-1-09,Limekiln Cut,7,Long sight,Salt Exchange,1,144558,11040,True,True
+limekiln-171-1-09,Limekiln Cut,7,Standpipe,Low Tide Works,2,55152,11013,True,True
+limekiln-171-1-11,Limekiln Cut,6,Cloudburst,Limekiln Cut,5,2476,0,False,True
+limekiln-171-1-11,Limekiln Cut,6,Pitch pot,Limekiln Cut,2,53700,0,False,True
+limekiln-171-1-11,Limekiln Cut,6,Long sight,Salt Exchange,1,155520,1000,True,True
+limekiln-171-1-12,Limekiln Cut,4,Cloudburst,Limekiln Cut,6,9942,0,False,True
+limekiln-171-1-12,Limekiln Cut,4,Long sight,Salt Exchange,1,145911,11040,True,True
+limekiln-171-1-12,Limekiln Cut,4,Standpipe,Low Tide Works,2,53405,13511,True,True
+limekiln-171-1-13,Limekiln Cut,19,Cloudburst,Limekiln Cut,6,4509,0,False,False
+limekiln-171-1-13,Limekiln Cut,19,Stovepipe,Deadwater Pass,1,70982,0,True,False
+limekiln-171-1-13,Limekiln Cut,19,Ratchet,Deadwater Pass,1,134927,0,True,False
+limekiln-171-1-14,Limekiln Cut,4,Cloudburst,Limekiln Cut,6,7969,0,False,True
+limekiln-171-1-14,Limekiln Cut,4,Long sight,Salt Exchange,1,145012,0,True,True
+limekiln-171-1-14,Limekiln Cut,4,Standpipe,Low Tide Works,2,58342,11172,True,True
+limekiln-171-1-15,Limekiln Cut,19,Condenser,The thaw line,11,0,46204,True,True
+limekiln-171-1-15,Limekiln Cut,19,Gun nest,Limekiln Cut,1,45599,1000,False,True
+limekiln-171-1-15,Limekiln Cut,19,Ratchet,Deadwater Pass,1,166888,0,True,True
+limekiln-171-1-16,Limekiln Cut,5,Cloudburst,Limekiln Cut,6,8056,0,False,True
+limekiln-171-1-16,Limekiln Cut,5,Gun nest,Limekiln Cut,3,61750,0,False,True
+limekiln-171-1-16,Limekiln Cut,5,Bottle rack,Salt Exchange,1,140478,1000,True,True
+limekiln-171-1-17,Limekiln Cut,13,Gun nest,Limekiln Cut,2,50841,0,False,True
+limekiln-171-1-17,Limekiln Cut,13,Long sight,Salt Exchange,1,153976,1000,True,True
+limekiln-171-2-00,Limekiln Cut,19,Stovepipe,Deadwater Pass,1,56027,10415,True,True
+limekiln-171-2-00,Limekiln Cut,19,Ratchet,Deadwater Pass,1,147657,0,True,True
+limekiln-171-2-00,Limekiln Cut,19,Rag picker,Rag mill,5,3486,107500,True,True
+limekiln-171-2-01,Limekiln Cut,16,Stovepipe,Deadwater Pass,1,43913,6215,True,True
+limekiln-171-2-01,Limekiln Cut,16,Bottle rack,Salt Exchange,7,46182,0,True,True
+limekiln-171-2-01,Limekiln Cut,16,Ratchet,Deadwater Pass,1,122171,0,True,True
+limekiln-171-2-02,Limekiln Cut,16,Stovepipe,Deadwater Pass,1,46794,6270,True,True
+limekiln-171-2-02,Limekiln Cut,16,Ratchet,Deadwater Pass,1,129296,0,True,True
+limekiln-171-2-02,Limekiln Cut,16,Standpipe,Low Tide Works,6,36028,4973,True,True
+limekiln-171-2-03,Limekiln Cut,16,Stovepipe,Deadwater Pass,1,34926,3821,True,False
+limekiln-171-2-03,Limekiln Cut,16,Gun nest,Limekiln Cut,6,46315,0,False,False
+limekiln-171-2-03,Limekiln Cut,16,Ratchet,Deadwater Pass,1,130961,0,True,False
+limekiln-171-2-04,Limekiln Cut,19,Stovepipe,Deadwater Pass,1,28606,2497,True,False
+limekiln-171-2-04,Limekiln Cut,19,Ratchet,Deadwater Pass,1,182269,0,True,False
+limekiln-171-2-05,Limekiln Cut,2,Stovepipe,Deadwater Pass,1,88492,33210,True,False
+limekiln-171-2-05,Limekiln Cut,2,Ratchet,Deadwater Pass,1,109234,0,True,False
+limekiln-171-2-06,Limekiln Cut,16,Line gang,Ropewalk,6,0,183483,True,True
+limekiln-171-2-06,Limekiln Cut,16,Stovepipe,Deadwater Pass,1,70838,1935,True,True
+limekiln-171-2-06,Limekiln Cut,16,Ratchet,Deadwater Pass,1,140685,0,True,True
+limekiln-171-2-07,Limekiln Cut,18,Condenser,The thaw line,5,0,213826,True,True
+limekiln-171-2-07,Limekiln Cut,18,Stovepipe,Deadwater Pass,1,52857,7281,True,True
+limekiln-171-2-07,Limekiln Cut,18,Pitch pot,Limekiln Cut,12,6328,0,False,True
+limekiln-171-2-07,Limekiln Cut,18,Ratchet,Deadwater Pass,1,153112,0,True,True
+limekiln-171-2-08,Limekiln Cut,14,Stovepipe,Deadwater Pass,1,55920,18442,True,True
+limekiln-171-2-08,Limekiln Cut,14,Ratchet,Deadwater Pass,1,147589,0,True,True
+limekiln-171-2-08,Limekiln Cut,14,Checkweigher,Dry Dock 12,5,0,235751,True,True
+limekiln-171-2-09,Limekiln Cut,16,Stovepipe,Deadwater Pass,1,51506,6992,True,False
+limekiln-171-2-09,Limekiln Cut,16,Ratchet,Deadwater Pass,1,134371,0,True,False
+limekiln-171-2-09,Limekiln Cut,16,Tow hook,Deadwater Pass,6,26233,83133,True,False
+limekiln-171-2-10,Limekiln Cut,16,Stovepipe,Deadwater Pass,1,86525,13574,True,False
+limekiln-171-2-10,Limekiln Cut,16,Ratchet,Deadwater Pass,1,125741,0,True,False
+limekiln-171-2-11,Limekiln Cut,16,Stovepipe,Deadwater Pass,1,44116,6001,True,False
+limekiln-171-2-11,Limekiln Cut,16,Pitch pot,Limekiln Cut,6,36454,0,False,False
+limekiln-171-2-11,Limekiln Cut,16,Ratchet,Deadwater Pass,1,131696,0,True,False
+limekiln-171-2-12,Limekiln Cut,18,Mooring post,Dry Dock 12,5,0,113221,True,True
+limekiln-171-2-12,Limekiln Cut,18,Stovepipe,Deadwater Pass,1,60339,12368,True,True
+limekiln-171-2-12,Limekiln Cut,18,Ratchet,Deadwater Pass,1,146909,0,True,True
+limekiln-171-2-13,Limekiln Cut,16,Blade crew,Ropewalk,6,29292,0,True,True
+limekiln-171-2-13,Limekiln Cut,16,Stovepipe,Deadwater Pass,1,53072,6511,True,True
+limekiln-171-2-13,Limekiln Cut,16,Ratchet,Deadwater Pass,1,129763,0,True,True
+limekiln-171-2-14,Limekiln Cut,17,Road comb,Limekiln Cut,5,16037,38574,False,False
+limekiln-171-2-14,Limekiln Cut,17,Stovepipe,Deadwater Pass,1,46547,3475,True,False
+limekiln-171-2-14,Limekiln Cut,17,Ratchet,Deadwater Pass,1,146574,0,True,False
+limekiln-171-2-15,Limekiln Cut,18,Stand scale,Ropewalk,5,0,248097,True,True
+limekiln-171-2-15,Limekiln Cut,18,Stovepipe,Deadwater Pass,1,31176,8031,True,True
+limekiln-171-2-15,Limekiln Cut,18,Pitch pot,Limekiln Cut,9,3764,0,False,True
+limekiln-171-2-15,Limekiln Cut,18,Ratchet,Deadwater Pass,1,177267,0,True,True
+limekiln-171-2-16,Limekiln Cut,16,Stovepipe,Deadwater Pass,1,32471,2952,True,True
+limekiln-171-2-16,Limekiln Cut,16,Ratchet,Deadwater Pass,1,130042,0,True,True
+limekiln-171-2-16,Limekiln Cut,16,Long sight,Salt Exchange,6,49753,0,True,True
+limekiln-171-2-17,Limekiln Cut,16,Gritter,The thaw line,6,0,77414,True,True
+limekiln-171-2-17,Limekiln Cut,16,Stovepipe,Deadwater Pass,1,74557,14022,True,True
+limekiln-171-2-17,Limekiln Cut,16,Ratchet,Deadwater Pass,1,137497,0,True,True
+limekiln-171-2-18,Limekiln Cut,16,Stovepipe,Deadwater Pass,1,68774,9425,True,True
+limekiln-171-2-18,Limekiln Cut,16,Ratchet,Deadwater Pass,1,136128,0,True,True
+limekiln-171-2-18,Limekiln Cut,16,Night watch,Low Tide Works,6,7194,0,True,True
+limekiln-171-3-00,Limekiln Cut,6,Blade crew,Ropewalk,4,40204,0,True,True
+limekiln-171-3-00,Limekiln Cut,6,Gun nest,Limekiln Cut,1,135565,0,False,True
+limekiln-171-3-00,Limekiln Cut,6,Pitch pot,Limekiln Cut,1,35067,0,False,True
+limekiln-171-3-01,Limekiln Cut,3,Mooring post,Dry Dock 12,4,0,159100,True,True
+limekiln-171-3-01,Limekiln Cut,3,Gun nest,Limekiln Cut,1,170517,0,False,True
+limekiln-171-3-01,Limekiln Cut,3,Pitch pot,Limekiln Cut,1,39910,0,False,True
+limekiln-171-3-08,Limekiln Cut,17,Gun nest,Limekiln Cut,1,164312,0,False,False
+limekiln-171-3-08,Limekiln Cut,17,Pitch pot,Limekiln Cut,4,47287,0,False,False
+limekiln-171-3-09,Limekiln Cut,4,Gun nest,Limekiln Cut,1,130045,0,False,False
+limekiln-171-3-09,Limekiln Cut,4,Pitch pot,Limekiln Cut,1,81554,0,False,False
+limekiln-171-3-10,Limekiln Cut,4,Gun nest,Limekiln Cut,1,126606,0,False,True
+limekiln-171-3-10,Limekiln Cut,4,Pitch pot,Limekiln Cut,1,29981,1000,False,True
+limekiln-171-3-10,Limekiln Cut,4,Bottle rack,Salt Exchange,6,55012,0,True,True
+limekiln-171-3-12,Limekiln Cut,4,Gun nest,Limekiln Cut,1,133412,0,False,True
+limekiln-171-3-12,Limekiln Cut,4,Pitch pot,Limekiln Cut,1,17509,0,False,True
+limekiln-171-3-12,Limekiln Cut,4,Long sight,Salt Exchange,5,60678,0,True,True
+limekiln-171-3-14,Limekiln Cut,3,Gun nest,Limekiln Cut,1,126584,0,False,True
+limekiln-171-3-14,Limekiln Cut,3,Pitch pot,Limekiln Cut,1,33746,0,False,True
+limekiln-171-3-14,Limekiln Cut,3,Standpipe,Low Tide Works,4,50161,12534,True,True
+limekiln-171-3-16,Limekiln Cut,13,Gun nest,Limekiln Cut,1,148254,0,False,False
+limekiln-171-3-16,Limekiln Cut,13,Pitch pot,Limekiln Cut,4,48782,0,False,False
+limekiln-171-3-16,Limekiln Cut,13,Tow hook,Deadwater Pass,1,14455,33401,True,False
+limekiln-171-4-00,Limekiln Cut,6,Blade crew,Ropewalk,2,3325,0,True,True
+limekiln-171-4-00,Limekiln Cut,6,Cloudburst,Limekiln Cut,6,2420,0,False,True
+limekiln-171-4-00,Limekiln Cut,6,Gun nest,Limekiln Cut,1,145449,0,False,True
+limekiln-171-4-00,Limekiln Cut,6,Long sight,Salt Exchange,5,59382,1810,True,True
+limekiln-171-4-03,Limekiln Cut,3,Condenser,The thaw line,1,0,29298,True,True
+limekiln-171-4-03,Limekiln Cut,3,Cloudburst,Limekiln Cut,4,2529,0,False,True
+limekiln-171-4-03,Limekiln Cut,3,Gun nest,Limekiln Cut,1,152482,0,False,True
+limekiln-171-4-03,Limekiln Cut,3,Long sight,Salt Exchange,3,55335,1306,True,True
+limekiln-171-4-04,Limekiln Cut,3,Stand scale,Ropewalk,4,0,138797,True,True
+limekiln-171-4-04,Limekiln Cut,3,Cloudburst,Limekiln Cut,5,2529,0,False,True
+limekiln-171-4-04,Limekiln Cut,3,Gun nest,Limekiln Cut,1,165651,0,False,True
+limekiln-171-4-04,Limekiln Cut,3,Pitch pot,Limekiln Cut,12,3512,0,False,True
+limekiln-171-4-04,Limekiln Cut,3,Long sight,Salt Exchange,2,40290,558,True,True
+limekiln-171-4-09,Limekiln Cut,14,Cloudburst,Limekiln Cut,6,2476,0,False,True
+limekiln-171-4-09,Limekiln Cut,14,Gun nest,Limekiln Cut,1,156561,0,False,True
+limekiln-171-4-09,Limekiln Cut,14,Pitch pot,Limekiln Cut,4,23256,1000,False,True
+limekiln-171-4-09,Limekiln Cut,14,Long sight,Salt Exchange,2,30060,1270,True,True
+limekiln-171-4-13,Limekiln Cut,15,Cloudburst,Limekiln Cut,6,2529,0,False,True
+limekiln-171-4-13,Limekiln Cut,15,Gun nest,Limekiln Cut,1,194487,0,False,True
+limekiln-171-4-13,Limekiln Cut,15,Long sight,Salt Exchange,2,13635,1000,True,True
+limekiln-171-4-13,Limekiln Cut,15,Rag picker,Rag mill,4,1357,171550,True,True
+limekiln-171-4-14,Limekiln Cut,13,Cloudburst,Limekiln Cut,6,2410,0,False,True
+limekiln-171-4-14,Limekiln Cut,13,Gun nest,Limekiln Cut,1,152576,0,False,True
+limekiln-171-4-14,Limekiln Cut,13,Long sight,Salt Exchange,2,22088,2108,True,True
+limekiln-171-4-14,Limekiln Cut,13,Standpipe,Low Tide Works,5,34736,2141,True,True
+limekiln-171-4-15,Limekiln Cut,7,Cloudburst,Limekiln Cut,6,2256,0,False,True
+limekiln-171-4-15,Limekiln Cut,7,Gun nest,Limekiln Cut,1,163314,0,False,True
+limekiln-171-4-15,Limekiln Cut,7,Long sight,Salt Exchange,2,37184,1054,True,True
+limekiln-171-4-15,Limekiln Cut,7,Night watch,Low Tide Works,4,6756,1000,True,True
+limekiln-171-4-16,Limekiln Cut,15,Cloudburst,Limekiln Cut,5,2476,0,False,True
+limekiln-171-4-16,Limekiln Cut,15,Gun nest,Limekiln Cut,1,148960,0,False,True
+limekiln-171-4-16,Limekiln Cut,15,Long sight,Salt Exchange,4,57030,1504,True,True
+limekiln-171-4-16,Limekiln Cut,15,Tow hook,Deadwater Pass,1,3094,6274,True,True
+salt-171-2-00,Salt Exchange,14,Cloudburst,Limekiln Cut,4,16303,0,True,False
+salt-171-2-00,Salt Exchange,14,Stovepipe,Deadwater Pass,1,255345,105100,True,False
+salt-171-2-00,Salt Exchange,14,Ratchet,Deadwater Pass,1,92952,0,True,False
+salt-171-2-00,Salt Exchange,14,Long sight,Salt Exchange,3,27115,1380,False,False
+salt-171-2-03,Salt Exchange,4,Stovepipe,Deadwater Pass,1,257993,109665,True,False
+salt-171-2-03,Salt Exchange,4,Ratchet,Deadwater Pass,1,128229,0,True,False
+salt-171-2-03,Salt Exchange,4,Long sight,Salt Exchange,12,1740,0,False,False
+salt-171-2-05,Salt Exchange,7,Cloudburst,Limekiln Cut,4,17278,0,True,False
+salt-171-2-05,Salt Exchange,7,Stovepipe,Deadwater Pass,1,257738,108452,True,False
+salt-171-2-05,Salt Exchange,7,Gun nest,Limekiln Cut,3,12979,0,True,False
+salt-171-2-05,Salt Exchange,7,Ratchet,Deadwater Pass,1,100254,0,True,False
+salt-171-2-06,Salt Exchange,9,Cloudburst,Limekiln Cut,3,17276,0,True,True
+salt-171-2-06,Salt Exchange,9,Stovepipe,Deadwater Pass,1,257066,107636,True,True
+salt-171-2-06,Salt Exchange,9,Ratchet,Deadwater Pass,1,113629,0,True,True
+salt-171-2-07,Salt Exchange,9,Cloudburst,Limekiln Cut,3,16547,0,True,False
+salt-171-2-07,Salt Exchange,9,Stovepipe,Deadwater Pass,1,258293,107770,True,False
+salt-171-2-07,Salt Exchange,9,Ratchet,Deadwater Pass,1,111524,0,True,False
+salt-171-2-10,Salt Exchange,9,Cloudburst,Limekiln Cut,3,17014,0,True,False
+salt-171-2-10,Salt Exchange,9,Stovepipe,Deadwater Pass,1,257262,107684,True,False
+salt-171-2-10,Salt Exchange,9,Ratchet,Deadwater Pass,1,113188,0,True,False
+salt-171-2-12,Salt Exchange,9,Cloudburst,Limekiln Cut,3,16104,0,True,True
+salt-171-2-12,Salt Exchange,9,Stovepipe,Deadwater Pass,1,257398,107403,True,True
+salt-171-2-12,Salt Exchange,9,Ratchet,Deadwater Pass,1,111139,0,True,True
+salt-171-2-12,Salt Exchange,9,Rag picker,Rag mill,12,15,1510,True,True
+salt-171-2-14,Salt Exchange,7,Stand scale,Ropewalk,12,0,1484,True,True
+salt-171-2-14,Salt Exchange,7,Cloudburst,Limekiln Cut,3,4901,0,True,True
+salt-171-2-14,Salt Exchange,7,Stovepipe,Deadwater Pass,1,257845,107938,True,True
+salt-171-2-14,Salt Exchange,7,Ratchet,Deadwater Pass,1,121268,0,True,True
+salt-171-2-18,Salt Exchange,9,Cloudburst,Limekiln Cut,3,16831,0,True,True
+salt-171-2-18,Salt Exchange,9,Stovepipe,Deadwater Pass,1,257721,107462,True,True
+salt-171-2-18,Salt Exchange,9,Ratchet,Deadwater Pass,1,111820,0,True,True
+coast-171-0-09,Low Tide Works,14,Gun nest,Limekiln Cut,1,134808,0,True,False
+coast-171-0-09,Low Tide Works,14,Ratchet,Deadwater Pass,1,173812,0,True,False
+coast-171-0-09,Low Tide Works,14,Night watch,Low Tide Works,3,35633,0,False,False
+coast-171-2-00,Low Tide Works,7,Cloudburst,Limekiln Cut,3,21611,0,True,False
+coast-171-2-00,Low Tide Works,7,Stovepipe,Deadwater Pass,1,232565,75731,True,False
+coast-171-2-00,Low Tide Works,7,Ratchet,Deadwater Pass,1,88280,0,True,False
+coast-171-2-01,Low Tide Works,12,Cloudburst,Limekiln Cut,3,21255,0,True,True
+coast-171-2-01,Low Tide Works,12,Stovepipe,Deadwater Pass,1,232027,70144,True,True
+coast-171-2-01,Low Tide Works,12,Ratchet,Deadwater Pass,1,90494,0,True,True
+coast-171-2-03,Low Tide Works,10,Cloudburst,Limekiln Cut,3,21373,0,True,True
+coast-171-2-03,Low Tide Works,10,Stovepipe,Deadwater Pass,1,225801,72329,True,True
+coast-171-2-03,Low Tide Works,10,Ratchet,Deadwater Pass,1,85358,0,True,True
+coast-171-2-04,Low Tide Works,15,Cloudburst,Limekiln Cut,3,21342,0,True,False
+coast-171-2-04,Low Tide Works,15,Stovepipe,Deadwater Pass,1,210049,67259,True,False
+coast-171-2-04,Low Tide Works,15,Ratchet,Deadwater Pass,1,85152,0,True,False
+coast-171-2-10,Low Tide Works,7,Cloudburst,Limekiln Cut,3,21272,0,True,True
+coast-171-2-10,Low Tide Works,7,Stovepipe,Deadwater Pass,1,232187,74358,True,True
+coast-171-2-10,Low Tide Works,7,Ratchet,Deadwater Pass,1,89761,0,True,True
+coast-171-2-11,Low Tide Works,17,Cloudburst,Limekiln Cut,3,21281,0,True,False
+coast-171-2-11,Low Tide Works,17,Stovepipe,Deadwater Pass,1,238362,68996,True,False
+coast-171-2-11,Low Tide Works,17,Ratchet,Deadwater Pass,1,84677,0,True,False
+coast-171-2-12,Low Tide Works,15,Cloudburst,Limekiln Cut,3,21278,0,True,False
+coast-171-2-12,Low Tide Works,15,Stovepipe,Deadwater Pass,1,223103,70952,True,False
+coast-171-2-12,Low Tide Works,15,Ratchet,Deadwater Pass,1,84696,0,True,False
+coast-171-2-14,Low Tide Works,4,Cloudburst,Limekiln Cut,3,29561,0,True,True
+coast-171-2-14,Low Tide Works,4,Gritter,The thaw line,6,0,263658,True,True
+coast-171-2-14,Low Tide Works,4,Stovepipe,Deadwater Pass,1,119732,48273,True,True
+coast-171-2-14,Low Tide Works,4,Ratchet,Deadwater Pass,1,193761,0,True,True
+coast-171-2-16,Low Tide Works,13,Stand scale,Ropewalk,6,0,555456,True,True
+coast-171-2-16,Low Tide Works,13,Cloudburst,Limekiln Cut,3,33512,0,True,True
+coast-171-2-16,Low Tide Works,13,Stovepipe,Deadwater Pass,1,96911,37588,True,True
+coast-171-2-16,Low Tide Works,13,Ratchet,Deadwater Pass,1,213679,0,True,True
+coast-171-2-18,Low Tide Works,5,Cloudburst,Limekiln Cut,3,21418,0,True,False
+coast-171-2-18,Low Tide Works,5,Stovepipe,Deadwater Pass,1,231479,74696,True,False
+coast-171-2-18,Low Tide Works,5,Ratchet,Deadwater Pass,1,89743,0,True,False
+canal-171-0-02,Ropewalk,8,Blade crew,Ropewalk,10,13117,0,False,True
+canal-171-0-02,Ropewalk,8,Pitch pot,Limekiln Cut,7,9039,0,True,True
+canal-171-0-02,Ropewalk,8,Ratchet,Deadwater Pass,1,52114,0,True,True
+canal-171-0-02,Ropewalk,8,Long sight,Salt Exchange,2,138716,84,True,True
+canal-171-0-02,Ropewalk,8,Rag picker,Rag mill,1,6815,342470,True,True
+canal-171-0-13,Ropewalk,13,Blade crew,Ropewalk,13,21756,0,False,False
+canal-171-0-13,Ropewalk,13,Stand scale,Ropewalk,11,0,10510,False,False
+canal-171-0-13,Ropewalk,13,Line gang,Ropewalk,1,0,103477,False,False
+canal-171-0-13,Ropewalk,13,Pitch pot,Limekiln Cut,7,34523,0,True,False
+canal-171-0-13,Ropewalk,13,Ratchet,Deadwater Pass,1,90881,0,True,False
+canal-171-0-13,Ropewalk,13,Long sight,Salt Exchange,2,71841,0,True,False
+canal-171-2-00,Ropewalk,20,Line gang,Ropewalk,1,0,123447,False,False
+canal-171-2-00,Ropewalk,20,Stovepipe,Deadwater Pass,8,48430,13912,True,False
+canal-171-2-00,Ropewalk,20,Ratchet,Deadwater Pass,1,68359,0,True,False
+canal-171-2-00,Ropewalk,20,Long sight,Salt Exchange,2,103116,0,True,False
+canal-171-2-01,Ropewalk,20,Line gang,Ropewalk,1,0,227630,False,True
+canal-171-2-01,Ropewalk,20,Stovepipe,Deadwater Pass,8,52118,18689,True,True
+canal-171-2-01,Ropewalk,20,Ratchet,Deadwater Pass,1,78273,0,True,True
+canal-171-2-01,Ropewalk,20,Long sight,Salt Exchange,2,61910,0,True,True
+canal-171-2-02,Ropewalk,20,Line gang,Ropewalk,1,0,228545,False,False
+canal-171-2-02,Ropewalk,20,Stovepipe,Deadwater Pass,8,52931,19186,True,False
+canal-171-2-02,Ropewalk,20,Ratchet,Deadwater Pass,1,78761,0,True,False
+canal-171-2-02,Ropewalk,20,Long sight,Salt Exchange,2,61304,0,True,False
+canal-171-2-03,Ropewalk,14,Line gang,Ropewalk,1,0,228012,False,True
+canal-171-2-03,Ropewalk,14,Stovepipe,Deadwater Pass,8,52556,18936,True,True
+canal-171-2-03,Ropewalk,14,Ratchet,Deadwater Pass,1,78421,0,True,True
+canal-171-2-03,Ropewalk,14,Long sight,Salt Exchange,2,61504,0,True,True
+canal-171-2-04,Ropewalk,19,Stand scale,Ropewalk,12,0,1484,False,True
+canal-171-2-04,Ropewalk,19,Line gang,Ropewalk,1,0,230434,False,True
+canal-171-2-04,Ropewalk,19,Stovepipe,Deadwater Pass,8,62705,23959,True,True
+canal-171-2-04,Ropewalk,19,Ratchet,Deadwater Pass,1,86495,0,True,True
+canal-171-2-04,Ropewalk,19,Long sight,Salt Exchange,2,66055,0,True,True
+canal-171-2-05,Ropewalk,12,Blade crew,Ropewalk,7,62307,0,False,False
+canal-171-2-05,Ropewalk,12,Stand scale,Ropewalk,11,0,2469,False,False
+canal-171-2-05,Ropewalk,12,Line gang,Ropewalk,1,0,223008,False,False
+canal-171-2-05,Ropewalk,12,Ratchet,Deadwater Pass,1,91811,0,True,False
+canal-171-2-05,Ropewalk,12,Long sight,Salt Exchange,2,65555,0,True,False
+canal-171-2-06,Ropewalk,20,Line gang,Ropewalk,1,0,204370,False,False
+canal-171-2-06,Ropewalk,20,Stovepipe,Deadwater Pass,8,42084,13572,True,False
+canal-171-2-06,Ropewalk,20,Ratchet,Deadwater Pass,1,70424,0,True,False
+canal-171-2-06,Ropewalk,20,Long sight,Salt Exchange,2,107397,0,True,False
+canal-171-2-08,Ropewalk,14,Line gang,Ropewalk,1,0,222107,False,False
+canal-171-2-08,Ropewalk,14,Stovepipe,Deadwater Pass,8,49961,16446,True,False
+canal-171-2-08,Ropewalk,14,Ratchet,Deadwater Pass,1,74930,0,True,False
+canal-171-2-08,Ropewalk,14,Long sight,Salt Exchange,2,62916,0,True,False
+canal-171-2-09,Ropewalk,20,Line gang,Ropewalk,1,0,110414,False,False
+canal-171-2-09,Ropewalk,20,Stovepipe,Deadwater Pass,7,64670,19829,True,False
+canal-171-2-09,Ropewalk,20,Ratchet,Deadwater Pass,1,73644,0,True,False
+canal-171-2-09,Ropewalk,20,Long sight,Salt Exchange,2,63152,0,True,False
+canal-171-2-10,Ropewalk,20,Line gang,Ropewalk,1,0,221098,False,False
+canal-171-2-10,Ropewalk,20,Stovepipe,Deadwater Pass,8,46048,14182,True,False
+canal-171-2-10,Ropewalk,20,Ratchet,Deadwater Pass,1,72319,0,True,False
+canal-171-2-10,Ropewalk,20,Long sight,Salt Exchange,2,64482,0,True,False
+canal-171-2-11,Ropewalk,20,Line gang,Ropewalk,1,0,227199,False,True
+canal-171-2-11,Ropewalk,20,Stovepipe,Deadwater Pass,8,52000,18689,True,True
+canal-171-2-11,Ropewalk,20,Ratchet,Deadwater Pass,1,78199,0,True,True
+canal-171-2-11,Ropewalk,20,Long sight,Salt Exchange,2,62173,0,True,True
+canal-171-2-12,Ropewalk,20,Line gang,Ropewalk,1,0,113139,False,False
+canal-171-2-12,Ropewalk,20,Stovepipe,Deadwater Pass,7,67191,21682,True,False
+canal-171-2-12,Ropewalk,20,Ratchet,Deadwater Pass,1,75487,0,True,False
+canal-171-2-12,Ropewalk,20,Long sight,Salt Exchange,2,60653,0,True,False
+canal-171-2-13,Ropewalk,12,Line gang,Ropewalk,1,0,231146,False,False
+canal-171-2-13,Ropewalk,12,Stovepipe,Deadwater Pass,8,52214,0,True,False
+canal-171-2-13,Ropewalk,12,Ratchet,Deadwater Pass,1,81080,0,True,False
+canal-171-2-13,Ropewalk,12,Long sight,Salt Exchange,2,60863,0,True,False
+canal-171-2-14,Ropewalk,12,Line gang,Ropewalk,1,0,228012,False,False
+canal-171-2-14,Ropewalk,12,Stovepipe,Deadwater Pass,8,50356,0,True,False
+canal-171-2-14,Ropewalk,12,Ratchet,Deadwater Pass,1,80396,0,True,False
+canal-171-2-14,Ropewalk,12,Long sight,Salt Exchange,2,61504,0,True,False
+canal-171-2-15,Ropewalk,16,Line gang,Ropewalk,1,0,232601,False,False
+canal-171-2-15,Ropewalk,16,Stovepipe,Deadwater Pass,8,59358,21295,True,False
+canal-171-2-15,Ropewalk,16,Ratchet,Deadwater Pass,1,82796,0,True,False
+canal-171-2-15,Ropewalk,16,Long sight,Salt Exchange,2,60825,0,True,False
+canal-171-2-16,Ropewalk,20,Stand scale,Ropewalk,12,0,1484,False,False
+canal-171-2-16,Ropewalk,20,Line gang,Ropewalk,1,0,220474,False,False
+canal-171-2-16,Ropewalk,20,Stovepipe,Deadwater Pass,8,53877,13758,True,False
+canal-171-2-16,Ropewalk,20,Ratchet,Deadwater Pass,1,80340,0,True,False
+canal-171-2-16,Ropewalk,20,Long sight,Salt Exchange,2,65739,0,True,False
+canal-171-2-17,Ropewalk,13,Line gang,Ropewalk,1,0,222633,False,False
+canal-171-2-17,Ropewalk,13,Stovepipe,Deadwater Pass,8,51711,18171,True,False
+canal-171-2-17,Ropewalk,13,Ratchet,Deadwater Pass,1,78650,0,True,False
+canal-171-2-17,Ropewalk,13,Long sight,Salt Exchange,2,61191,0,True,False
+canal-171-2-18,Ropewalk,18,Condenser,The thaw line,14,0,150546,True,True
+canal-171-2-18,Ropewalk,18,Line gang,Ropewalk,1,0,227134,False,True
+canal-171-2-18,Ropewalk,18,Stovepipe,Deadwater Pass,8,63756,22349,True,True
+canal-171-2-18,Ropewalk,18,Ratchet,Deadwater Pass,1,88569,0,True,True
+canal-171-2-18,Ropewalk,18,Long sight,Salt Exchange,2,67479,0,True,True
+canal-171-3-08,Ropewalk,2,Line gang,Ropewalk,1,0,232849,False,False
+canal-171-3-08,Ropewalk,2,Gun nest,Limekiln Cut,1,113805,0,True,False
+canal-171-3-08,Ropewalk,2,Pitch pot,Limekiln Cut,9,23193,0,True,False
+canal-171-3-08,Ropewalk,2,Long sight,Salt Exchange,3,60186,0,True,False
+canal-171-3-13,Ropewalk,2,Line gang,Ropewalk,1,0,198639,False,True
+canal-171-3-13,Ropewalk,2,Gun nest,Limekiln Cut,1,103995,0,True,True
+canal-171-3-13,Ropewalk,2,Pitch pot,Limekiln Cut,9,20093,0,True,True
+canal-171-3-13,Ropewalk,2,Long sight,Salt Exchange,3,89967,0,True,True
+canal-171-3-14,Ropewalk,2,Line gang,Ropewalk,1,0,234041,False,False
+canal-171-3-14,Ropewalk,2,Gun nest,Limekiln Cut,1,118437,0,True,False
+canal-171-3-14,Ropewalk,2,Pitch pot,Limekiln Cut,9,25542,0,True,False
+canal-171-3-14,Ropewalk,2,Long sight,Salt Exchange,3,60167,0,True,False
+canal-171-3-15,Ropewalk,2,Line gang,Ropewalk,1,0,232360,False,False
+canal-171-3-15,Ropewalk,2,Gun nest,Limekiln Cut,1,112802,0,True,False
+canal-171-3-15,Ropewalk,2,Pitch pot,Limekiln Cut,9,22950,0,True,False
+canal-171-3-15,Ropewalk,2,Long sight,Salt Exchange,3,60186,0,True,False
+canal-171-3-16,Ropewalk,2,Line gang,Ropewalk,1,0,233639,False,False
+canal-171-3-16,Ropewalk,2,Gun nest,Limekiln Cut,1,115682,0,True,False
+canal-171-3-16,Ropewalk,2,Pitch pot,Limekiln Cut,9,23888,0,True,False
+canal-171-3-16,Ropewalk,2,Long sight,Salt Exchange,3,60167,0,True,False
+canal-171-3-16,Ropewalk,2,Tow hook,Deadwater Pass,13,408,797,True,False
+mill-171-0-00,Rag mill,12,Stovepipe,Deadwater Pass,1,33937,3503,True,False
+mill-171-0-00,Rag mill,12,Ratchet,Deadwater Pass,1,100107,0,True,False
+mill-171-0-00,Rag mill,12,Long sight,Salt Exchange,2,13795,0,True,False
+mill-171-0-02,Rag mill,10,Ratchet,Deadwater Pass,1,119224,0,True,False
+mill-171-0-02,Rag mill,10,Long sight,Salt Exchange,2,19097,0,True,False
+mill-171-0-02,Rag mill,10,Standpipe,Low Tide Works,1,24062,724,True,False
+mill-171-0-03,Rag mill,8,Condenser,The thaw line,1,0,149909,True,True
+mill-171-0-03,Rag mill,8,Ratchet,Deadwater Pass,1,119680,0,True,True
+mill-171-0-03,Rag mill,8,Long sight,Salt Exchange,1,19190,0,True,True
+mill-171-0-05,Rag mill,7,Stand scale,Ropewalk,1,0,168698,True,False
+mill-171-0-05,Rag mill,7,Ratchet,Deadwater Pass,1,107649,0,True,False
+mill-171-0-05,Rag mill,7,Long sight,Salt Exchange,1,26994,0,True,False
+mill-171-0-06,Rag mill,6,Pitch pot,Limekiln Cut,1,25503,0,True,False
+mill-171-0-06,Rag mill,6,Ratchet,Deadwater Pass,1,107062,0,True,False
+mill-171-0-06,Rag mill,6,Long sight,Salt Exchange,1,27941,0,True,False
+mill-171-0-08,Rag mill,4,Gun nest,Limekiln Cut,1,125938,0,True,False
+mill-171-0-08,Rag mill,4,Long sight,Salt Exchange,1,37458,198,True,False
+mill-171-0-10,Rag mill,4,Blade crew,Ropewalk,1,14473,0,True,False
+mill-171-0-10,Rag mill,4,Ratchet,Deadwater Pass,1,106335,0,True,False
+mill-171-0-10,Rag mill,4,Long sight,Salt Exchange,2,22835,0,True,False
+mill-171-0-13,Rag mill,8,Road comb,Limekiln Cut,1,3858,32947,True,False
+mill-171-0-13,Rag mill,8,Ratchet,Deadwater Pass,1,118168,0,True,False
+mill-171-0-13,Rag mill,8,Long sight,Salt Exchange,1,17948,0,True,False
+mill-171-0-15,Rag mill,4,Gun nest,Limekiln Cut,1,131051,0,True,False
+mill-171-0-15,Rag mill,4,Ratchet,Deadwater Pass,1,14698,0,True,False
+mill-171-0-15,Rag mill,4,Long sight,Salt Exchange,2,16975,0,True,False
+mill-171-1-00,Rag mill,12,Pitch pot,Limekiln Cut,1,19926,0,True,False
+mill-171-1-00,Rag mill,12,Ratchet,Deadwater Pass,1,102881,0,True,False
+mill-171-1-00,Rag mill,12,Long sight,Salt Exchange,1,19353,0,True,False
+mill-171-1-07,Rag mill,7,Condenser,The thaw line,1,0,149701,True,True
+mill-171-1-07,Rag mill,7,Ratchet,Deadwater Pass,1,119593,0,True,True
+mill-171-1-07,Rag mill,7,Long sight,Salt Exchange,1,18889,0,True,True
+mill-171-1-09,Rag mill,10,Ratchet,Deadwater Pass,1,119224,0,True,False
+mill-171-1-09,Rag mill,10,Long sight,Salt Exchange,2,19097,0,True,False
+mill-171-1-09,Rag mill,10,Standpipe,Low Tide Works,1,24062,724,True,False
+mill-171-1-10,Rag mill,12,Stovepipe,Deadwater Pass,1,32505,0,True,False
+mill-171-1-10,Rag mill,12,Ratchet,Deadwater Pass,1,100487,0,True,False
+mill-171-1-10,Rag mill,12,Long sight,Salt Exchange,2,14392,0,True,False
+mill-171-1-11,Rag mill,14,Ratchet,Deadwater Pass,1,123325,0,True,False
+mill-171-1-11,Rag mill,14,Long sight,Salt Exchange,1,30175,0,True,False
+mill-171-1-11,Rag mill,14,Night watch,Low Tide Works,1,6018,0,True,False
+mill-171-1-14,Rag mill,8,Cloudburst,Limekiln Cut,1,2348,0,True,False
+mill-171-1-14,Rag mill,8,Gun nest,Limekiln Cut,1,134287,0,True,False
+mill-171-1-14,Rag mill,8,Long sight,Salt Exchange,2,26497,198,True,False
+mill-171-1-18,Rag mill,4,Line gang,Ropewalk,1,0,68171,True,False
+mill-171-1-18,Rag mill,4,Gun nest,Limekiln Cut,1,141570,0,True,False
+mill-171-1-18,Rag mill,4,Long sight,Salt Exchange,2,21475,0,True,False
+mill-171-2-01,Rag mill,14,Ratchet,Deadwater Pass,1,100679,0,True,False
+mill-171-2-01,Rag mill,14,Long sight,Salt Exchange,1,56394,0,True,False
+mill-171-2-01,Rag mill,14,Night watch,Low Tide Works,1,7002,0,True,False
+mill-171-2-07,Rag mill,12,Stovepipe,Deadwater Pass,11,19885,0,True,False
+mill-171-2-07,Rag mill,12,Ratchet,Deadwater Pass,1,101245,0,True,False
+mill-171-2-07,Rag mill,12,Long sight,Salt Exchange,1,38323,0,True,False
+mill-171-2-07,Rag mill,12,Night watch,Low Tide Works,1,6174,0,True,False
+mill-171-2-12,Rag mill,2,Ratchet,Deadwater Pass,1,127471,0,True,False
+mill-171-2-12,Rag mill,2,Rag picker,Rag mill,14,5531,54500,False,False
+mill-171-2-12,Rag mill,2,Night watch,Low Tide Works,1,8295,0,True,False
+mill-171-2-12,Rag mill,2,Tow hook,Deadwater Pass,1,22116,19216,True,False
+mill-171-2-14,Rag mill,2,Ratchet,Deadwater Pass,1,103132,0,True,False
+mill-171-2-14,Rag mill,2,Long sight,Salt Exchange,1,44696,594,True,False
+mill-171-2-14,Rag mill,2,Rag picker,Rag mill,11,7473,82250,False,False
+mill-171-2-14,Rag mill,2,Night watch,Low Tide Works,1,7322,0,True,False
+mill-171-2-15,Rag mill,10,Ratchet,Deadwater Pass,1,101608,0,True,False
+mill-171-2-15,Rag mill,10,Long sight,Salt Exchange,1,45924,540,True,False
+mill-171-2-15,Rag mill,10,Night watch,Low Tide Works,1,11961,0,True,False
+mill-171-2-18,Rag mill,10,Gun nest,Limekiln Cut,1,18932,0,True,False
+mill-171-2-18,Rag mill,10,Ratchet,Deadwater Pass,1,137127,0,True,False
+mill-171-2-18,Rag mill,10,Rag picker,Rag mill,14,7211,56000,False,False
+mill-171-2-18,Rag mill,10,Night watch,Low Tide Works,1,6761,0,True,False
+mill-171-3-04,Rag mill,4,Stand scale,Ropewalk,13,0,99186,True,False
+mill-171-3-04,Rag mill,4,Gun nest,Limekiln Cut,1,133419,0,True,False
+mill-171-3-04,Rag mill,4,Long sight,Salt Exchange,2,22507,0,True,False
+mill-171-3-04,Rag mill,4,Night watch,Low Tide Works,1,4967,0,True,False
+mill-171-3-05,Rag mill,2,Gun nest,Limekiln Cut,1,133915,0,True,False
+mill-171-3-05,Rag mill,2,Long sight,Salt Exchange,2,28108,198,True,False
+mill-171-3-08,Rag mill,6,Gun nest,Limekiln Cut,1,148329,0,True,False
+mill-171-3-08,Rag mill,6,Long sight,Salt Exchange,2,15229,0,True,False
+mill-171-3-10,Rag mill,8,Gun nest,Limekiln Cut,1,123914,0,True,False
+mill-171-3-10,Rag mill,8,Bottle rack,Salt Exchange,14,13969,0,True,False
+mill-171-3-10,Rag mill,8,Long sight,Salt Exchange,2,26027,0,True,False
+mill-171-3-10,Rag mill,8,Night watch,Low Tide Works,1,2698,0,True,False
+mill-171-3-12,Rag mill,6,Gun nest,Limekiln Cut,1,123173,0,True,False
+mill-171-3-12,Rag mill,6,Long sight,Salt Exchange,2,37822,0,True,False
+mill-171-3-12,Rag mill,6,Night watch,Low Tide Works,1,3067,0,True,False
+mill-171-3-14,Rag mill,2,Gun nest,Limekiln Cut,1,123251,0,True,False
+mill-171-3-14,Rag mill,2,Long sight,Salt Exchange,2,30383,198,True,False
+mill-171-3-14,Rag mill,2,Standpipe,Low Tide Works,14,8288,0,True,False
+mill-171-3-14,Rag mill,2,Night watch,Low Tide Works,1,2572,0,True,False
+mill-171-4-05,Rag mill,8,Cloudburst,Limekiln Cut,1,2263,0,True,False
+mill-171-4-05,Rag mill,8,Gun nest,Limekiln Cut,1,134287,0,True,False
+mill-171-4-05,Rag mill,8,Long sight,Salt Exchange,2,26574,198,True,False
+dock-171-0-01,Dry Dock 12,5,Blade crew,Ropewalk,1,12057,0,True,False
+dock-171-0-01,Dry Dock 12,5,Mooring post,Dry Dock 12,2,0,106592,False,False
+dock-171-0-01,Dry Dock 12,5,Pitch pot,Limekiln Cut,11,59438,0,True,False
+dock-171-0-01,Dry Dock 12,5,Ratchet,Deadwater Pass,1,137238,0,True,False
+dock-171-0-02,Dry Dock 12,8,Mooring post,Dry Dock 12,2,0,106478,False,False
+dock-171-0-02,Dry Dock 12,8,Pitch pot,Limekiln Cut,1,88220,0,True,False
+dock-171-0-02,Dry Dock 12,8,Ratchet,Deadwater Pass,1,63816,0,True,False
+dock-171-0-02,Dry Dock 12,8,Standpipe,Low Tide Works,11,63893,5554,True,False
+dock-171-0-03,Dry Dock 12,20,Mooring post,Dry Dock 12,3,0,100801,False,False
+dock-171-0-03,Dry Dock 12,20,Stovepipe,Deadwater Pass,13,61625,0,True,False
+dock-171-0-03,Dry Dock 12,20,Ratchet,Deadwater Pass,1,83544,0,True,False
+dock-171-0-03,Dry Dock 12,20,Long sight,Salt Exchange,1,77910,0,True,False
+dock-171-0-04,Dry Dock 12,8,Mooring post,Dry Dock 12,2,0,122945,False,False
+dock-171-0-04,Dry Dock 12,8,Gun nest,Limekiln Cut,9,93808,0,True,False
+dock-171-0-04,Dry Dock 12,8,Ratchet,Deadwater Pass,1,117062,0,True,False
+dock-171-0-04,Dry Dock 12,8,Long sight,Salt Exchange,14,4322,0,True,False
+dock-171-0-04,Dry Dock 12,8,Rag picker,Rag mill,1,7380,156500,True,False
+dock-171-0-05,Dry Dock 12,8,Mooring post,Dry Dock 12,3,0,101014,False,False
+dock-171-0-05,Dry Dock 12,8,Gun nest,Limekiln Cut,13,62078,0,True,False
+dock-171-0-05,Dry Dock 12,8,Bottle rack,Salt Exchange,1,90893,0,True,False
+dock-171-0-05,Dry Dock 12,8,Ratchet,Deadwater Pass,1,65052,0,True,False
+dock-171-0-06,Dry Dock 12,4,Mooring post,Dry Dock 12,3,0,101634,False,False
+dock-171-0-06,Dry Dock 12,4,Stovepipe,Deadwater Pass,13,58149,0,True,False
+dock-171-0-06,Dry Dock 12,4,Gun nest,Limekiln Cut,1,162618,0,True,False
+dock-171-0-07,Dry Dock 12,10,Mooring post,Dry Dock 12,2,0,107701,False,False
+dock-171-0-07,Dry Dock 12,10,Ratchet,Deadwater Pass,1,102028,0,True,False
+dock-171-0-07,Dry Dock 12,10,Standpipe,Low Tide Works,10,84565,13309,True,False
+dock-171-0-07,Dry Dock 12,10,Night watch,Low Tide Works,1,29499,0,True,False
+dock-171-0-08,Dry Dock 12,20,Mooring post,Dry Dock 12,3,0,100395,False,False
+dock-171-0-08,Dry Dock 12,20,Road comb,Limekiln Cut,1,2501,24948,True,False
+dock-171-0-08,Dry Dock 12,20,Gun nest,Limekiln Cut,11,81303,0,True,False
+dock-171-0-08,Dry Dock 12,20,Long sight,Salt Exchange,1,139275,2172,True,False
+dock-171-0-10,Dry Dock 12,16,Mooring post,Dry Dock 12,3,0,106418,False,False
+dock-171-0-10,Dry Dock 12,16,Stovepipe,Deadwater Pass,1,123267,0,True,False
+dock-171-0-10,Dry Dock 12,16,Gun nest,Limekiln Cut,10,64243,0,True,False
+dock-171-0-10,Dry Dock 12,16,Ratchet,Deadwater Pass,1,34600,0,True,False
+dock-171-0-11,Dry Dock 12,16,Mooring post,Dry Dock 12,3,0,99251,False,False
+dock-171-0-11,Dry Dock 12,16,Gun nest,Limekiln Cut,1,21424,0,True,False
+dock-171-0-11,Dry Dock 12,16,Long sight,Salt Exchange,1,158805,13716,True,False
+dock-171-0-11,Dry Dock 12,16,Standpipe,Low Tide Works,12,42938,3605,True,False
+dock-171-0-15,Dry Dock 12,9,Mooring post,Dry Dock 12,2,0,110372,False,False
+dock-171-0-15,Dry Dock 12,9,Cloudburst,Limekiln Cut,1,12184,0,True,False
+dock-171-0-15,Dry Dock 12,9,Stovepipe,Deadwater Pass,10,97850,39144,True,False
+dock-171-0-15,Dry Dock 12,9,Ratchet,Deadwater Pass,1,108158,0,True,False
+dock-171-0-16,Dry Dock 12,10,Mooring post,Dry Dock 12,2,0,124104,False,True
+dock-171-0-16,Dry Dock 12,10,Gritter,The thaw line,1,0,127751,True,True
+dock-171-0-16,Dry Dock 12,10,Gun nest,Limekiln Cut,9,104622,0,True,True
+dock-171-0-16,Dry Dock 12,10,Ratchet,Deadwater Pass,1,112071,0,True,True
+dock-171-0-16,Dry Dock 12,10,Long sight,Salt Exchange,14,6037,0,True,True
+dock-171-0-17,Dry Dock 12,10,Mooring post,Dry Dock 12,1,0,126043,False,False
+dock-171-0-17,Dry Dock 12,10,Line gang,Ropewalk,1,0,176265,True,False
+dock-171-0-17,Dry Dock 12,10,Gun nest,Limekiln Cut,9,104906,0,True,False
+dock-171-0-17,Dry Dock 12,10,Ratchet,Deadwater Pass,1,112075,0,True,False
+dock-171-0-17,Dry Dock 12,10,Long sight,Salt Exchange,14,5150,0,True,False
+dock-171-0-18,Dry Dock 12,14,Mooring post,Dry Dock 12,3,0,118499,False,False
+dock-171-0-18,Dry Dock 12,14,Gun nest,Limekiln Cut,1,151207,0,True,False
+dock-171-0-18,Dry Dock 12,14,Pitch pot,Limekiln Cut,10,70404,0,True,False
+dock-171-0-18,Dry Dock 12,14,Checkweigher,Dry Dock 12,1,0,439436,False,False
+dock-171-0-18,Dry Dock 12,14,Long sight,Salt Exchange,13,1487,0,True,False
+dock-171-1-00,Dry Dock 12,20,Mooring post,Dry Dock 12,2,0,106884,False,False
+dock-171-1-00,Dry Dock 12,20,Ratchet,Deadwater Pass,1,18695,0,True,False
+dock-171-1-00,Dry Dock 12,20,Long sight,Salt Exchange,1,160367,14904,True,False
+dock-171-1-00,Dry Dock 12,20,Standpipe,Low Tide Works,11,44116,3677,True,False
+dock-171-1-03,Dry Dock 12,20,Mooring post,Dry Dock 12,3,0,216933,False,False
+dock-171-1-03,Dry Dock 12,20,Stand scale,Ropewalk,1,0,680732,True,False
+dock-171-1-03,Dry Dock 12,20,Gun nest,Limekiln Cut,7,101816,0,True,False
+dock-171-1-03,Dry Dock 12,20,Long sight,Salt Exchange,1,121523,408,True,False
+dock-171-1-04,Dry Dock 12,12,Blade crew,Ropewalk,1,49207,0,True,False
+dock-171-1-04,Dry Dock 12,12,Mooring post,Dry Dock 12,2,0,106284,False,False
+dock-171-1-04,Dry Dock 12,12,Stovepipe,Deadwater Pass,11,87951,34851,True,False
+dock-171-1-04,Dry Dock 12,12,Ratchet,Deadwater Pass,1,82539,0,True,False
+dock-171-1-06,Dry Dock 12,14,Mooring post,Dry Dock 12,3,0,99358,False,False
+dock-171-1-06,Dry Dock 12,14,Stovepipe,Deadwater Pass,13,43794,0,True,False
+dock-171-1-06,Dry Dock 12,14,Bottle rack,Salt Exchange,1,153197,0,True,False
+dock-171-1-06,Dry Dock 12,14,Ratchet,Deadwater Pass,1,25183,0,True,False
+dock-171-1-09,Dry Dock 12,20,Mooring post,Dry Dock 12,2,0,255270,False,False
+dock-171-1-09,Dry Dock 12,20,Stovepipe,Deadwater Pass,5,134149,57818,True,False
+dock-171-1-09,Dry Dock 12,20,Ratchet,Deadwater Pass,1,76144,0,True,False
+dock-171-1-09,Dry Dock 12,20,Long sight,Salt Exchange,7,1413,0,True,False
+dock-171-1-09,Dry Dock 12,20,Rag picker,Rag mill,1,11821,862420,True,False
+dock-171-1-11,Dry Dock 12,20,Mooring post,Dry Dock 12,3,0,100281,False,False
+dock-171-1-11,Dry Dock 12,20,Gun nest,Limekiln Cut,13,61187,0,True,False
+dock-171-1-11,Dry Dock 12,20,Pitch pot,Limekiln Cut,1,79366,0,True,False
+dock-171-1-11,Dry Dock 12,20,Long sight,Salt Exchange,1,82591,0,True,False
+dock-171-1-12,Dry Dock 12,10,Mooring post,Dry Dock 12,3,0,103141,False,False
+dock-171-1-12,Dry Dock 12,10,Ratchet,Deadwater Pass,1,63075,0,True,False
+dock-171-1-12,Dry Dock 12,10,Standpipe,Low Tide Works,1,152622,15923,True,False
+dock-171-1-13,Dry Dock 12,20,Mooring post,Dry Dock 12,3,0,99775,False,False
+dock-171-1-13,Dry Dock 12,20,Gun nest,Limekiln Cut,1,163438,0,True,False
+dock-171-1-13,Dry Dock 12,20,Long sight,Salt Exchange,1,59731,594,True,False
+dock-171-1-17,Dry Dock 12,10,Mooring post,Dry Dock 12,1,0,112002,False,False
+dock-171-1-17,Dry Dock 12,10,Road comb,Limekiln Cut,1,8453,52718,True,False
+dock-171-1-17,Dry Dock 12,10,Pitch pot,Limekiln Cut,10,63977,0,True,False
+dock-171-1-17,Dry Dock 12,10,Ratchet,Deadwater Pass,1,142744,0,True,False
+dock-171-1-18,Dry Dock 12,16,Mooring post,Dry Dock 12,2,0,188576,False,False
+dock-171-1-18,Dry Dock 12,16,Pitch pot,Limekiln Cut,8,80481,0,True,False
+dock-171-1-18,Dry Dock 12,16,Ratchet,Deadwater Pass,1,139555,0,True,False
+dock-171-1-18,Dry Dock 12,16,Checkweigher,Dry Dock 12,1,0,454835,False,False
+dock-171-1-18,Dry Dock 12,16,Long sight,Salt Exchange,10,3876,0,True,False
+dock-171-2-00,Dry Dock 12,9,Stovepipe,Deadwater Pass,10,120301,56998,True,False
+dock-171-2-00,Dry Dock 12,9,Ratchet,Deadwater Pass,1,98615,0,True,False
+dock-171-2-00,Dry Dock 12,9,Checkweigher,Dry Dock 12,1,0,269238,False,False
+dock-171-2-01,Dry Dock 12,13,Line gang,Ropewalk,1,0,161259,True,False
+dock-171-2-01,Dry Dock 12,13,Stovepipe,Deadwater Pass,10,117021,46012,True,False
+dock-171-2-01,Dry Dock 12,13,Ratchet,Deadwater Pass,1,102935,0,True,False
+dock-171-2-01,Dry Dock 12,13,Checkweigher,Dry Dock 12,1,0,370439,False,False
+dock-171-2-02,Dry Dock 12,9,Mooring post,Dry Dock 12,2,0,135678,False,False
+dock-171-2-02,Dry Dock 12,9,Ratchet,Deadwater Pass,1,209088,0,True,False
+dock-171-2-02,Dry Dock 12,9,Checkweigher,Dry Dock 12,1,0,454974,False,False
+dock-171-2-02,Dry Dock 12,9,Long sight,Salt Exchange,10,13772,198,True,False
+dock-171-2-03,Dry Dock 12,7,Mooring post,Dry Dock 12,3,0,101988,False,False
+dock-171-2-03,Dry Dock 12,7,Stovepipe,Deadwater Pass,11,103904,44161,True,False
+dock-171-2-03,Dry Dock 12,7,Ratchet,Deadwater Pass,1,95138,0,True,False
+dock-171-2-03,Dry Dock 12,7,Checkweigher,Dry Dock 12,1,0,365542,False,False
+dock-171-2-03,Dry Dock 12,7,Standpipe,Low Tide Works,1,19934,0,True,False
+dock-171-2-04,Dry Dock 12,11,Mooring post,Dry Dock 12,2,0,119926,False,False
+dock-171-2-04,Dry Dock 12,11,Ratchet,Deadwater Pass,1,218763,0,True,False
+dock-171-2-04,Dry Dock 12,11,Checkweigher,Dry Dock 12,1,0,366359,False,False
+dock-171-2-04,Dry Dock 12,11,Long sight,Salt Exchange,14,3435,0,True,False
+dock-171-2-05,Dry Dock 12,13,Gritter,The thaw line,1,0,92528,True,True
+dock-171-2-05,Dry Dock 12,13,Stovepipe,Deadwater Pass,10,113964,51953,True,True
+dock-171-2-05,Dry Dock 12,13,Ratchet,Deadwater Pass,1,105822,0,True,True
+dock-171-2-05,Dry Dock 12,13,Checkweigher,Dry Dock 12,1,0,369362,False,True
+dock-171-2-07,Dry Dock 12,6,Mooring post,Dry Dock 12,2,0,107435,False,False
+dock-171-2-07,Dry Dock 12,6,Stovepipe,Deadwater Pass,10,110744,46589,True,False
+dock-171-2-07,Dry Dock 12,6,Ratchet,Deadwater Pass,1,96419,0,True,False
+dock-171-2-07,Dry Dock 12,6,Checkweigher,Dry Dock 12,1,0,365498,False,False
+dock-171-2-07,Dry Dock 12,6,Tow hook,Deadwater Pass,1,12340,18908,True,False
+dock-171-2-09,Dry Dock 12,11,Stovepipe,Deadwater Pass,10,115747,53714,True,False
+dock-171-2-09,Dry Dock 12,11,Ratchet,Deadwater Pass,1,102217,0,True,False
+dock-171-2-09,Dry Dock 12,11,Checkweigher,Dry Dock 12,1,0,366536,False,False
+dock-171-2-09,Dry Dock 12,11,Rag picker,Rag mill,1,1158,197140,True,False
+dock-171-2-11,Dry Dock 12,8,Mooring post,Dry Dock 12,2,0,107435,False,False
+dock-171-2-11,Dry Dock 12,8,Pitch pot,Limekiln Cut,10,72089,0,True,False
+dock-171-2-11,Dry Dock 12,8,Ratchet,Deadwater Pass,1,143258,0,True,False
+dock-171-2-11,Dry Dock 12,8,Checkweigher,Dry Dock 12,1,0,366467,False,False
+dock-171-2-12,Dry Dock 12,14,Mooring post,Dry Dock 12,2,0,109805,False,False
+dock-171-2-12,Dry Dock 12,14,Ratchet,Deadwater Pass,1,82349,0,True,False
+dock-171-2-12,Dry Dock 12,14,Checkweigher,Dry Dock 12,1,0,363528,False,False
+dock-171-2-12,Dry Dock 12,14,Long sight,Salt Exchange,10,141360,10459,True,False
+dock-171-2-13,Dry Dock 12,1,Mooring post,Dry Dock 12,2,0,106326,False,False
+dock-171-2-13,Dry Dock 12,1,Bottle rack,Salt Exchange,10,79484,0,True,False
+dock-171-2-13,Dry Dock 12,1,Ratchet,Deadwater Pass,1,131668,0,True,False
+dock-171-2-13,Dry Dock 12,1,Checkweigher,Dry Dock 12,1,0,366391,False,False
+dock-171-2-14,Dry Dock 12,8,Mooring post,Dry Dock 12,2,0,110544,False,False
+dock-171-2-14,Dry Dock 12,8,Road comb,Limekiln Cut,9,608,4222,True,False
+dock-171-2-14,Dry Dock 12,8,Ratchet,Deadwater Pass,1,194259,0,True,False
+dock-171-2-14,Dry Dock 12,8,Checkweigher,Dry Dock 12,1,0,365808,False,False
+dock-171-2-14,Dry Dock 12,8,Long sight,Salt Exchange,13,25900,624,True,False
+dock-171-2-16,Dry Dock 12,7,Mooring post,Dry Dock 12,2,0,113741,False,False
+dock-171-2-16,Dry Dock 12,7,Stand scale,Ropewalk,9,0,197896,True,False
+dock-171-2-16,Dry Dock 12,7,Ratchet,Deadwater Pass,1,194339,0,True,False
+dock-171-2-16,Dry Dock 12,7,Checkweigher,Dry Dock 12,1,0,363656,False,False
+dock-171-2-16,Dry Dock 12,7,Long sight,Salt Exchange,13,26744,542,True,False
+dock-171-2-17,Dry Dock 12,14,Stovepipe,Deadwater Pass,3,168546,48209,True,False
+dock-171-2-17,Dry Dock 12,14,Ratchet,Deadwater Pass,1,52520,0,True,False
+dock-171-2-17,Dry Dock 12,14,Checkweigher,Dry Dock 12,1,0,360038,False,False
+dock-171-2-18,Dry Dock 12,8,Mooring post,Dry Dock 12,2,0,109284,False,False
+dock-171-2-18,Dry Dock 12,8,Gun nest,Limekiln Cut,10,119664,0,True,False
+dock-171-2-18,Dry Dock 12,8,Ratchet,Deadwater Pass,1,98692,0,True,False
+dock-171-2-18,Dry Dock 12,8,Checkweigher,Dry Dock 12,1,0,366174,False,False
+dock-171-3-00,Dry Dock 12,14,Blade crew,Ropewalk,3,54796,0,True,False
+dock-171-3-00,Dry Dock 12,14,Gun nest,Limekiln Cut,1,106568,0,True,False
+dock-171-3-00,Dry Dock 12,14,Pitch pot,Limekiln Cut,11,56730,0,True,False
+dock-171-3-00,Dry Dock 12,14,Checkweigher,Dry Dock 12,1,0,359275,False,False
+dock-171-3-02,Dry Dock 12,11,Road comb,Limekiln Cut,3,6610,55059,True,False
+dock-171-3-02,Dry Dock 12,11,Gun nest,Limekiln Cut,1,146419,0,True,False
+dock-171-3-02,Dry Dock 12,11,Pitch pot,Limekiln Cut,11,63178,0,True,False
+dock-171-3-02,Dry Dock 12,11,Checkweigher,Dry Dock 12,1,0,365723,False,False
+dock-171-3-06,Dry Dock 12,5,Mooring post,Dry Dock 12,3,0,102608,False,False
+dock-171-3-06,Dry Dock 12,5,Line gang,Ropewalk,11,0,108372,True,False
+dock-171-3-06,Dry Dock 12,5,Gun nest,Limekiln Cut,1,207900,0,True,False
+dock-171-3-06,Dry Dock 12,5,Checkweigher,Dry Dock 12,1,0,361783,False,False
+dock-171-3-08,Dry Dock 12,14,Mooring post,Dry Dock 12,3,0,101988,False,False
+dock-171-3-08,Dry Dock 12,14,Gun nest,Limekiln Cut,1,219452,0,True,False
+dock-171-3-08,Dry Dock 12,14,Checkweigher,Dry Dock 12,1,0,362623,False,False
+dock-171-3-09,Dry Dock 12,14,Gun nest,Limekiln Cut,1,110807,0,True,False
+dock-171-3-09,Dry Dock 12,14,Pitch pot,Limekiln Cut,3,107081,0,True,False
+dock-171-3-09,Dry Dock 12,14,Checkweigher,Dry Dock 12,1,0,364178,False,False
+dock-171-3-10,Dry Dock 12,14,Gun nest,Limekiln Cut,1,89701,0,True,False
+dock-171-3-10,Dry Dock 12,14,Pitch pot,Limekiln Cut,12,52133,0,True,False
+dock-171-3-10,Dry Dock 12,14,Bottle rack,Salt Exchange,4,77811,0,True,False
+dock-171-3-10,Dry Dock 12,14,Checkweigher,Dry Dock 12,1,0,345200,False,False
+dock-171-3-11,Dry Dock 12,5,Mooring post,Dry Dock 12,3,0,101988,False,False
+dock-171-3-11,Dry Dock 12,5,Gun nest,Limekiln Cut,1,208333,0,True,False
+dock-171-3-11,Dry Dock 12,5,Checkweigher,Dry Dock 12,1,0,362623,False,False
+dock-171-3-12,Dry Dock 12,14,Mooring post,Dry Dock 12,3,0,101988,False,False
+dock-171-3-12,Dry Dock 12,14,Gun nest,Limekiln Cut,1,98824,0,True,False
+dock-171-3-12,Dry Dock 12,14,Checkweigher,Dry Dock 12,1,0,362454,False,False
+dock-171-3-12,Dry Dock 12,14,Long sight,Salt Exchange,11,123677,198,True,False
+dock-171-3-15,Dry Dock 12,14,Gun nest,Limekiln Cut,1,151504,0,True,False
+dock-171-3-15,Dry Dock 12,14,Pitch pot,Limekiln Cut,11,62766,0,True,False
+dock-171-3-15,Dry Dock 12,14,Checkweigher,Dry Dock 12,1,0,366189,False,False
+dock-171-3-15,Dry Dock 12,14,Night watch,Low Tide Works,3,1754,0,True,False
+dock-171-4-00,Dry Dock 12,14,Blade crew,Ropewalk,3,54107,0,True,False
+dock-171-4-00,Dry Dock 12,14,Gun nest,Limekiln Cut,1,63249,0,True,False
+dock-171-4-00,Dry Dock 12,14,Checkweigher,Dry Dock 12,1,0,356371,False,False
+dock-171-4-00,Dry Dock 12,14,Long sight,Salt Exchange,12,105785,7231,True,False
+dock-171-4-01,Dry Dock 12,8,Mooring post,Dry Dock 12,3,0,101988,False,False
+dock-171-4-01,Dry Dock 12,8,Gun nest,Limekiln Cut,1,210006,0,True,False
+dock-171-4-01,Dry Dock 12,8,Checkweigher,Dry Dock 12,1,0,362050,False,False
+dock-171-4-02,Dry Dock 12,13,Road comb,Limekiln Cut,3,6726,50606,True,False
+dock-171-4-02,Dry Dock 12,13,Gun nest,Limekiln Cut,1,89061,0,True,False
+dock-171-4-02,Dry Dock 12,13,Checkweigher,Dry Dock 12,1,0,364829,False,False
+dock-171-4-02,Dry Dock 12,13,Long sight,Salt Exchange,11,127604,6033,True,False
+dock-171-4-04,Dry Dock 12,15,Mooring post,Dry Dock 12,3,0,109786,False,False
+dock-171-4-04,Dry Dock 12,15,Stand scale,Ropewalk,1,0,72354,True,False
+dock-171-4-04,Dry Dock 12,15,Gun nest,Limekiln Cut,1,74199,0,True,False
+dock-171-4-04,Dry Dock 12,15,Checkweigher,Dry Dock 12,1,0,354914,False,False
+dock-171-4-04,Dry Dock 12,15,Long sight,Salt Exchange,8,149363,10956,True,False
+dock-171-4-05,Dry Dock 12,8,Mooring post,Dry Dock 12,3,0,101988,False,False
+dock-171-4-05,Dry Dock 12,8,Gun nest,Limekiln Cut,1,208471,0,True,False
+dock-171-4-05,Dry Dock 12,8,Checkweigher,Dry Dock 12,1,0,362050,False,False
+dock-171-4-06,Dry Dock 12,8,Mooring post,Dry Dock 12,3,0,102608,False,False
+dock-171-4-06,Dry Dock 12,8,Line gang,Ropewalk,11,0,106230,True,False
+dock-171-4-06,Dry Dock 12,8,Gun nest,Limekiln Cut,1,210206,0,True,False
+dock-171-4-06,Dry Dock 12,8,Checkweigher,Dry Dock 12,1,0,361210,False,False
+dock-171-4-08,Dry Dock 12,14,Mooring post,Dry Dock 12,3,0,101988,False,False
+dock-171-4-08,Dry Dock 12,14,Gun nest,Limekiln Cut,1,219631,0,True,False
+dock-171-4-08,Dry Dock 12,14,Checkweigher,Dry Dock 12,1,0,362050,False,False
+dock-171-4-09,Dry Dock 12,14,Gun nest,Limekiln Cut,1,65706,0,True,False
+dock-171-4-09,Dry Dock 12,14,Pitch pot,Limekiln Cut,3,45170,0,True,False
+dock-171-4-09,Dry Dock 12,14,Checkweigher,Dry Dock 12,1,0,361339,False,False
+dock-171-4-09,Dry Dock 12,14,Long sight,Salt Exchange,11,112123,7654,True,False
+dock-171-4-10,Dry Dock 12,12,Mooring post,Dry Dock 12,4,0,100380,False,False
+dock-171-4-10,Dry Dock 12,12,Gun nest,Limekiln Cut,1,95725,0,True,False
+dock-171-4-10,Dry Dock 12,12,Bottle rack,Salt Exchange,2,33679,0,True,False
+dock-171-4-10,Dry Dock 12,12,Checkweigher,Dry Dock 12,1,0,357923,False,False
+dock-171-4-11,Dry Dock 12,14,Gun nest,Limekiln Cut,1,103914,0,True,False
+dock-171-4-11,Dry Dock 12,14,Checkweigher,Dry Dock 12,1,0,261302,False,False
+dock-171-4-11,Dry Dock 12,14,Long sight,Salt Exchange,12,118807,11650,True,False
+dock-171-4-12,Dry Dock 12,20,Mooring post,Dry Dock 12,3,0,98125,False,False
+dock-171-4-12,Dry Dock 12,20,Gun nest,Limekiln Cut,1,17382,0,True,False
+dock-171-4-12,Dry Dock 12,20,Long sight,Salt Exchange,1,205796,1164,True,False
+dock-171-4-15,Dry Dock 12,14,Gun nest,Limekiln Cut,1,86626,0,True,False
+dock-171-4-15,Dry Dock 12,14,Checkweigher,Dry Dock 12,1,0,362006,False,False
+dock-171-4-15,Dry Dock 12,14,Long sight,Salt Exchange,11,115991,7329,True,False
+dock-171-4-15,Dry Dock 12,14,Night watch,Low Tide Works,3,20104,0,True,False
+dock-171-4-16,Dry Dock 12,14,Mooring post,Dry Dock 12,3,0,101988,False,False
+dock-171-4-16,Dry Dock 12,14,Gun nest,Limekiln Cut,1,96704,0,True,False
+dock-171-4-16,Dry Dock 12,14,Checkweigher,Dry Dock 12,1,0,361150,False,False
+dock-171-4-16,Dry Dock 12,14,Long sight,Salt Exchange,12,118541,8743,True,False
+dock-171-4-16,Dry Dock 12,14,Tow hook,Deadwater Pass,1,7672,14110,True,False
+thaw-171-0-00,The thaw line,10,Blade crew,Ropewalk,1,66574,0,True,False
+thaw-171-0-00,The thaw line,10,Gritter,The thaw line,3,0,130832,False,False
+thaw-171-0-00,The thaw line,10,Gun nest,Limekiln Cut,1,220640,0,True,False
+thaw-171-0-00,The thaw line,10,Long sight,Salt Exchange,4,26311,0,True,False
+thaw-171-0-01,The thaw line,8,Line gang,Ropewalk,1,0,147499,True,False
+thaw-171-0-01,The thaw line,8,Gritter,The thaw line,3,0,130832,False,False
+thaw-171-0-01,The thaw line,8,Gun nest,Limekiln Cut,1,276672,0,True,False
+thaw-171-0-01,The thaw line,8,Long sight,Salt Exchange,4,35123,4048,True,False
+thaw-171-0-02,The thaw line,12,Gritter,The thaw line,3,0,130492,False,False
+thaw-171-0-02,The thaw line,12,Gun nest,Limekiln Cut,1,282198,0,True,False
+thaw-171-0-02,The thaw line,12,Checkweigher,Dry Dock 12,1,0,298948,True,False
+thaw-171-0-02,The thaw line,12,Long sight,Salt Exchange,3,32241,1539,True,False
+thaw-171-0-03,The thaw line,5,Gritter,The thaw line,3,0,127161,False,False
+thaw-171-0-03,The thaw line,5,Gun nest,Limekiln Cut,1,196030,0,True,False
+thaw-171-0-03,The thaw line,5,Bottle rack,Salt Exchange,1,89717,0,True,False
+thaw-171-0-03,The thaw line,5,Long sight,Salt Exchange,4,29663,0,True,False
+thaw-171-0-04,The thaw line,4,Road comb,Limekiln Cut,1,2265,12478,True,False
+thaw-171-0-04,The thaw line,4,Gritter,The thaw line,1,0,140483,False,False
+thaw-171-0-04,The thaw line,4,Ratchet,Deadwater Pass,1,267865,0,True,False
+thaw-171-0-04,The thaw line,4,Long sight,Salt Exchange,3,39273,1843,True,False
+thaw-171-0-05,The thaw line,14,Gritter,The thaw line,3,0,130832,False,False
+thaw-171-0-05,The thaw line,14,Stovepipe,Deadwater Pass,1,138806,0,True,False
+thaw-171-0-05,The thaw line,14,Gun nest,Limekiln Cut,1,176391,0,True,False
+thaw-171-0-05,The thaw line,14,Long sight,Salt Exchange,4,8820,0,True,False
+thaw-171-0-06,The thaw line,14,Gritter,The thaw line,1,0,140483,False,False
+thaw-171-0-06,The thaw line,14,Ratchet,Deadwater Pass,1,293694,0,True,False
+thaw-171-0-06,The thaw line,14,Long sight,Salt Exchange,3,22789,2268,True,False
+thaw-171-0-07,The thaw line,6,Gritter,The thaw line,2,0,135658,False,False
+thaw-171-0-07,The thaw line,6,Ratchet,Deadwater Pass,1,167480,0,True,False
+thaw-171-0-07,The thaw line,6,Long sight,Salt Exchange,3,35395,0,True,False
+thaw-171-0-07,The thaw line,6,Standpipe,Low Tide Works,1,109705,21869,True,False
+thaw-171-0-08,The thaw line,14,Mooring post,Dry Dock 12,1,0,275311,True,False
+thaw-171-0-08,The thaw line,14,Gritter,The thaw line,3,0,161865,False,False
+thaw-171-0-08,The thaw line,14,Gun nest,Limekiln Cut,1,292657,0,True,False
+thaw-171-0-08,The thaw line,14,Pitch pot,Limekiln Cut,14,5241,0,True,False
+thaw-171-0-08,The thaw line,14,Long sight,Salt Exchange,4,22100,0,True,False
+thaw-171-0-09,The thaw line,2,Condenser,The thaw line,1,0,440469,False,False
+thaw-171-0-09,The thaw line,2,Gritter,The thaw line,1,0,140483,False,False
+thaw-171-0-09,The thaw line,2,Ratchet,Deadwater Pass,1,239264,0,True,False
+thaw-171-0-09,The thaw line,2,Long sight,Salt Exchange,3,62883,0,True,False
+thaw-171-0-10,The thaw line,14,Gritter,The thaw line,1,0,140483,False,False
+thaw-171-0-10,The thaw line,14,Pitch pot,Limekiln Cut,1,106433,0,True,False
+thaw-171-0-10,The thaw line,14,Ratchet,Deadwater Pass,1,191715,0,True,False
+thaw-171-0-10,The thaw line,14,Long sight,Salt Exchange,3,18741,1980,True,False
+thaw-171-0-12,The thaw line,14,Gritter,The thaw line,3,0,127773,False,False
+thaw-171-0-12,The thaw line,14,Gun nest,Limekiln Cut,1,85376,0,True,False
+thaw-171-0-12,The thaw line,14,Long sight,Salt Exchange,1,238455,198,True,False
+thaw-171-0-13,The thaw line,2,Gritter,The thaw line,1,0,165909,False,False
+thaw-171-0-13,The thaw line,2,Ratchet,Deadwater Pass,1,238401,0,True,False
+thaw-171-0-13,The thaw line,2,Long sight,Salt Exchange,3,68541,0,True,False
+thaw-171-0-14,The thaw line,14,Gritter,The thaw line,1,0,140483,False,False
+thaw-171-0-14,The thaw line,14,Ratchet,Deadwater Pass,1,141724,0,True,False
+thaw-171-0-14,The thaw line,14,Long sight,Salt Exchange,1,176400,13596,True,False
+thaw-171-0-15,The thaw line,12,Gritter,The thaw line,1,0,140483,False,False
+thaw-171-0-15,The thaw line,12,Ratchet,Deadwater Pass,1,237526,0,True,False
+thaw-171-0-15,The thaw line,12,Long sight,Salt Exchange,3,29205,0,True,False
+thaw-171-0-15,The thaw line,12,Night watch,Low Tide Works,1,45574,0,True,False
+thaw-171-0-16,The thaw line,14,Gritter,The thaw line,1,0,350092,False,False
+thaw-171-0-16,The thaw line,14,Ratchet,Deadwater Pass,1,269452,0,True,False
+thaw-171-0-16,The thaw line,14,Long sight,Salt Exchange,3,24134,0,True,False
+thaw-171-0-16,The thaw line,14,Rag picker,Rag mill,1,18691,817120,True,False
+thaw-171-0-16,The thaw line,14,Standpipe,Low Tide Works,8,4131,440,True,False
+thaw-171-0-17,The thaw line,14,Stand scale,Ropewalk,1,0,218043,True,False
+thaw-171-0-17,The thaw line,14,Gritter,The thaw line,2,0,135625,False,False
+thaw-171-0-17,The thaw line,14,Gun nest,Limekiln Cut,1,282121,0,True,False
+thaw-171-0-17,The thaw line,14,Long sight,Salt Exchange,3,35705,2218,True,False
+thaw-171-0-18,The thaw line,14,Gritter,The thaw line,3,0,130832,False,False
+thaw-171-0-18,The thaw line,14,Gun nest,Limekiln Cut,1,234144,0,True,False
+thaw-171-0-18,The thaw line,14,Long sight,Salt Exchange,4,20944,1212,True,False
+thaw-171-0-18,The thaw line,14,Tow hook,Deadwater Pass,1,60645,110647,True,False
+thaw-171-1-00,The thaw line,10,Gritter,The thaw line,3,0,130832,False,False
+thaw-171-1-00,The thaw line,10,Gun nest,Limekiln Cut,1,198984,0,True,False
+thaw-171-1-00,The thaw line,10,Long sight,Salt Exchange,4,23368,0,True,False
+thaw-171-1-00,The thaw line,10,Standpipe,Low Tide Works,1,93666,21936,True,False
+thaw-171-1-01,The thaw line,8,Road comb,Limekiln Cut,1,2446,15177,True,False
+thaw-171-1-01,The thaw line,8,Gritter,The thaw line,3,0,130832,False,False
+thaw-171-1-01,The thaw line,8,Gun nest,Limekiln Cut,1,266146,0,True,False
+thaw-171-1-01,The thaw line,8,Long sight,Salt Exchange,3,41643,3229,True,False
+thaw-171-1-02,The thaw line,14,Gritter,The thaw line,2,0,135658,False,False
+thaw-171-1-02,The thaw line,14,Gun nest,Limekiln Cut,1,216022,0,True,False
+thaw-171-1-02,The thaw line,14,Ratchet,Deadwater Pass,1,81780,0,True,False
+thaw-171-1-02,The thaw line,14,Long sight,Salt Exchange,3,22209,0,True,False
+thaw-171-1-03,The thaw line,2,Cloudburst,Limekiln Cut,1,14231,0,True,False
+thaw-171-1-03,The thaw line,2,Gritter,The thaw line,1,0,140483,False,False
+thaw-171-1-03,The thaw line,2,Ratchet,Deadwater Pass,1,245739,0,True,False
+thaw-171-1-03,The thaw line,2,Long sight,Salt Exchange,3,46495,0,True,False
+thaw-171-1-04,The thaw line,14,Gritter,The thaw line,1,0,156281,False,False
+thaw-171-1-04,The thaw line,14,Gun nest,Limekiln Cut,1,268865,0,True,False
+thaw-171-1-04,The thaw line,14,Long sight,Salt Exchange,4,34536,4248,True,False
+thaw-171-1-05,The thaw line,10,Gritter,The thaw line,3,0,130517,False,False
+thaw-171-1-05,The thaw line,10,Gun nest,Limekiln Cut,1,235728,0,True,False
+thaw-171-1-05,The thaw line,10,Long sight,Salt Exchange,4,21429,0,True,False
+thaw-171-1-05,The thaw line,10,Tow hook,Deadwater Pass,1,62369,70481,True,False
+thaw-171-1-06,The thaw line,14,Gritter,The thaw line,3,0,130832,False,False
+thaw-171-1-06,The thaw line,14,Gun nest,Limekiln Cut,1,161478,0,True,False
+thaw-171-1-06,The thaw line,14,Long sight,Salt Exchange,1,156354,0,True,False
+thaw-171-1-07,The thaw line,12,Line gang,Ropewalk,1,0,285081,True,False
+thaw-171-1-07,The thaw line,12,Gritter,The thaw line,1,0,140013,False,False
+thaw-171-1-07,The thaw line,12,Ratchet,Deadwater Pass,1,283811,0,True,False
+thaw-171-1-07,The thaw line,12,Long sight,Salt Exchange,3,29987,0,True,False
+thaw-171-1-08,The thaw line,14,Gritter,The thaw line,3,0,127773,False,False
+thaw-171-1-08,The thaw line,14,Gun nest,Limekiln Cut,1,81891,0,True,False
+thaw-171-1-08,The thaw line,14,Long sight,Salt Exchange,1,239848,18168,True,False
+thaw-171-1-09,The thaw line,4,Condenser,The thaw line,1,0,440698,False,False
+thaw-171-1-09,The thaw line,4,Gritter,The thaw line,1,0,140487,False,False
+thaw-171-1-09,The thaw line,4,Ratchet,Deadwater Pass,1,244708,0,True,False
+thaw-171-1-09,The thaw line,4,Long sight,Salt Exchange,3,61199,0,True,False
+thaw-171-1-10,The thaw line,8,Gritter,The thaw line,3,0,130832,False,False
+thaw-171-1-10,The thaw line,8,Gun nest,Limekiln Cut,1,232928,0,True,False
+thaw-171-1-10,The thaw line,8,Long sight,Salt Exchange,4,33819,2574,True,False
+thaw-171-1-10,The thaw line,8,Night watch,Low Tide Works,1,42339,0,True,False
+thaw-171-1-11,The thaw line,14,Stand scale,Ropewalk,1,0,587294,True,False
+thaw-171-1-11,The thaw line,14,Gritter,The thaw line,2,0,285469,False,False
+thaw-171-1-11,The thaw line,14,Stovepipe,Deadwater Pass,11,24877,0,True,False
+thaw-171-1-11,The thaw line,14,Gun nest,Limekiln Cut,1,291671,0,True,False
+thaw-171-1-11,The thaw line,14,Long sight,Salt Exchange,3,9795,1188,True,False
+thaw-171-1-12,The thaw line,14,Gritter,The thaw line,3,0,323073,False,False
+thaw-171-1-12,The thaw line,14,Stovepipe,Deadwater Pass,9,23859,0,True,False
+thaw-171-1-12,The thaw line,14,Gun nest,Limekiln Cut,1,273599,0,True,False
+thaw-171-1-12,The thaw line,14,Long sight,Salt Exchange,4,9455,990,True,False
+thaw-171-1-12,The thaw line,14,Rag picker,Rag mill,1,20667,792460,True,False
+thaw-171-1-13,The thaw line,14,Blade crew,Ropewalk,1,79496,0,True,False
+thaw-171-1-13,The thaw line,14,Gritter,The thaw line,1,0,140483,False,False
+thaw-171-1-13,The thaw line,14,Ratchet,Deadwater Pass,1,210634,0,True,False
+thaw-171-1-13,The thaw line,14,Long sight,Salt Exchange,3,23653,1782,True,False
+thaw-171-1-14,The thaw line,5,Mooring post,Dry Dock 12,1,0,133923,True,False
+thaw-171-1-14,The thaw line,5,Gritter,The thaw line,3,0,130832,False,False
+thaw-171-1-14,The thaw line,5,Gun nest,Limekiln Cut,1,264085,0,True,False
+thaw-171-1-14,The thaw line,5,Long sight,Salt Exchange,4,45329,3348,True,False
+thaw-171-1-15,The thaw line,14,Gritter,The thaw line,3,0,130832,False,False
+thaw-171-1-15,The thaw line,14,Gun nest,Limekiln Cut,1,206702,0,True,False
+thaw-171-1-15,The thaw line,14,Pitch pot,Limekiln Cut,1,94878,0,True,False
+thaw-171-1-15,The thaw line,14,Long sight,Salt Exchange,4,18596,0,True,False
+thaw-171-1-16,The thaw line,8,Gritter,The thaw line,3,0,130832,False,False
+thaw-171-1-16,The thaw line,8,Bottle rack,Salt Exchange,1,99103,0,True,False
+thaw-171-1-16,The thaw line,8,Ratchet,Deadwater Pass,1,168844,0,True,False
+thaw-171-1-16,The thaw line,8,Long sight,Salt Exchange,4,38399,0,True,False
+thaw-171-1-17,The thaw line,14,Gritter,The thaw line,2,0,135658,False,False
+thaw-171-1-17,The thaw line,14,Stovepipe,Deadwater Pass,1,194188,60847,True,False
+thaw-171-1-17,The thaw line,14,Ratchet,Deadwater Pass,1,124921,0,True,False
+thaw-171-1-17,The thaw line,14,Long sight,Salt Exchange,3,7521,0,True,False
+thaw-171-1-18,The thaw line,12,Gritter,The thaw line,3,0,130492,False,False
+thaw-171-1-18,The thaw line,12,Gun nest,Limekiln Cut,1,282189,0,True,False
+thaw-171-1-18,The thaw line,12,Checkweigher,Dry Dock 12,1,0,298948,True,False
+thaw-171-1-18,The thaw line,12,Long sight,Salt Exchange,3,31899,0,True,False
+thaw-171-2-00,The thaw line,4,Condenser,The thaw line,1,0,475355,False,False
+thaw-171-2-00,The thaw line,4,Gritter,The thaw line,1,0,140483,False,False
+thaw-171-2-00,The thaw line,4,Ratchet,Deadwater Pass,1,168818,0,True,False
+thaw-171-2-00,The thaw line,4,Long sight,Salt Exchange,3,63453,0,True,False
+thaw-171-2-00,The thaw line,4,Standpipe,Low Tide Works,9,62293,8216,True,False
+thaw-171-2-02,The thaw line,6,Condenser,The thaw line,1,0,475164,False,False
+thaw-171-2-02,The thaw line,6,Gritter,The thaw line,1,0,140483,False,False
+thaw-171-2-02,The thaw line,6,Pitch pot,Limekiln Cut,9,54347,0,True,False
+thaw-171-2-02,The thaw line,6,Ratchet,Deadwater Pass,1,170753,0,True,False
+thaw-171-2-02,The thaw line,6,Long sight,Salt Exchange,3,62525,0,True,False
+thaw-171-2-03,The thaw line,2,Condenser,The thaw line,1,0,475835,False,False
+thaw-171-2-03,The thaw line,2,Gritter,The thaw line,1,0,140483,False,False
+thaw-171-2-03,The thaw line,2,Ratchet,Deadwater Pass,1,178292,0,True,False
+thaw-171-2-03,The thaw line,2,Long sight,Salt Exchange,3,75807,0,True,False
+thaw-171-2-03,The thaw line,2,Night watch,Low Tide Works,9,22053,0,True,False
+thaw-171-2-04,The thaw line,12,Mooring post,Dry Dock 12,1,0,106587,True,False
+thaw-171-2-04,The thaw line,12,Condenser,The thaw line,1,0,468369,False,False
+thaw-171-2-04,The thaw line,12,Ratchet,Deadwater Pass,1,239830,0,True,False
+thaw-171-2-04,The thaw line,12,Long sight,Salt Exchange,3,45824,0,True,False
+thaw-171-2-05,The thaw line,3,Condenser,The thaw line,1,0,440035,False,False
+thaw-171-2-05,The thaw line,3,Gritter,The thaw line,1,0,140483,False,False
+thaw-171-2-05,The thaw line,3,Bottle rack,Salt Exchange,3,60577,0,True,False
+thaw-171-2-05,The thaw line,3,Ratchet,Deadwater Pass,1,229050,0,True,False
+thaw-171-2-06,The thaw line,4,Condenser,The thaw line,1,0,457314,False,False
+thaw-171-2-06,The thaw line,4,Stand scale,Ropewalk,9,0,163839,True,False
+thaw-171-2-06,The thaw line,4,Gritter,The thaw line,1,0,140483,False,False
+thaw-171-2-06,The thaw line,4,Ratchet,Deadwater Pass,1,189925,0,True,False
+thaw-171-2-06,The thaw line,4,Long sight,Salt Exchange,3,81359,0,True,False
+thaw-171-2-07,The thaw line,14,Condenser,The thaw line,1,0,460159,False,False
+thaw-171-2-07,The thaw line,14,Ratchet,Deadwater Pass,1,227914,0,True,False
+thaw-171-2-07,The thaw line,14,Checkweigher,Dry Dock 12,1,0,240756,True,False
+thaw-171-2-07,The thaw line,14,Long sight,Salt Exchange,3,49216,0,True,False
+thaw-171-2-08,The thaw line,12,Blade crew,Ropewalk,1,14508,0,True,False
+thaw-171-2-08,The thaw line,12,Condenser,The thaw line,1,0,451500,False,False
+thaw-171-2-08,The thaw line,12,Ratchet,Deadwater Pass,1,228368,0,True,False
+thaw-171-2-08,The thaw line,12,Long sight,Salt Exchange,3,41118,0,True,False
+thaw-171-2-09,The thaw line,11,Condenser,The thaw line,1,0,401624,False,False
+thaw-171-2-09,The thaw line,11,Ratchet,Deadwater Pass,1,197321,0,True,False
+thaw-171-2-09,The thaw line,11,Long sight,Salt Exchange,1,91739,0,True,False
+thaw-171-2-10,The thaw line,12,Condenser,The thaw line,1,0,463593,False,False
+thaw-171-2-10,The thaw line,12,Ratchet,Deadwater Pass,1,236593,0,True,False
+thaw-171-2-10,The thaw line,12,Long sight,Salt Exchange,3,45511,2196,True,False
+thaw-171-2-11,The thaw line,14,Condenser,The thaw line,1,0,473721,False,False
+thaw-171-2-11,The thaw line,14,Gritter,The thaw line,1,0,140483,False,False
+thaw-171-2-11,The thaw line,14,Stovepipe,Deadwater Pass,3,94229,27233,True,False
+thaw-171-2-11,The thaw line,14,Ratchet,Deadwater Pass,1,232150,0,True,False
+thaw-171-2-12,The thaw line,12,Condenser,The thaw line,1,0,454602,False,False
+thaw-171-2-12,The thaw line,12,Ratchet,Deadwater Pass,1,245031,0,True,False
+thaw-171-2-12,The thaw line,12,Long sight,Salt Exchange,3,36785,0,True,False
+thaw-171-2-12,The thaw line,12,Rag picker,Rag mill,1,0,131500,True,False
+thaw-171-2-13,The thaw line,9,Condenser,The thaw line,1,0,443763,False,False
+thaw-171-2-13,The thaw line,9,Gritter,The thaw line,1,0,140483,False,False
+thaw-171-2-13,The thaw line,9,Stovepipe,Deadwater Pass,14,47171,14280,True,False
+thaw-171-2-13,The thaw line,9,Ratchet,Deadwater Pass,1,276589,0,True,False
+thaw-171-2-15,The thaw line,14,Condenser,The thaw line,1,0,438119,False,False
+thaw-171-2-15,The thaw line,14,Ratchet,Deadwater Pass,1,224115,0,True,False
+thaw-171-2-15,The thaw line,14,Long sight,Salt Exchange,3,36050,0,True,False
+thaw-171-2-15,The thaw line,14,Tow hook,Deadwater Pass,1,20775,119091,True,False
+thaw-171-2-17,The thaw line,14,Condenser,The thaw line,1,0,425264,False,False
+thaw-171-2-17,The thaw line,14,Gun nest,Limekiln Cut,1,46094,0,True,False
+thaw-171-2-17,The thaw line,14,Ratchet,Deadwater Pass,1,211760,0,True,False
+thaw-171-2-17,The thaw line,14,Long sight,Salt Exchange,3,34409,0,True,False
+thaw-171-2-18,The thaw line,14,Condenser,The thaw line,1,0,463199,False,False
+thaw-171-2-18,The thaw line,14,Line gang,Ropewalk,1,0,148558,True,False
+thaw-171-2-18,The thaw line,14,Ratchet,Deadwater Pass,1,234809,0,True,False
+thaw-171-2-18,The thaw line,14,Long sight,Salt Exchange,3,45172,0,True,False
+thaw-171-3-00,The thaw line,2,Blade crew,Ropewalk,3,13800,0,True,False
+thaw-171-3-00,The thaw line,2,Condenser,The thaw line,1,0,425666,False,False
+thaw-171-3-00,The thaw line,2,Gun nest,Limekiln Cut,1,252724,0,True,False
+thaw-171-3-00,The thaw line,2,Long sight,Salt Exchange,4,43286,0,True,False
+thaw-171-3-02,The thaw line,2,Road comb,Limekiln Cut,1,2446,15177,True,False
+thaw-171-3-02,The thaw line,2,Gritter,The thaw line,3,0,130832,False,False
+thaw-171-3-02,The thaw line,2,Gun nest,Limekiln Cut,1,262956,0,True,False
+thaw-171-3-02,The thaw line,2,Long sight,Salt Exchange,3,43090,0,True,False
+thaw-171-3-03,The thaw line,4,Condenser,The thaw line,1,0,686615,False,False
+thaw-171-3-03,The thaw line,4,Gun nest,Limekiln Cut,1,262681,0,True,False
+thaw-171-3-03,The thaw line,4,Long sight,Salt Exchange,3,45608,0,True,False
+thaw-171-3-04,The thaw line,13,Stand scale,Ropewalk,1,0,218043,True,False
+thaw-171-3-04,The thaw line,13,Gritter,The thaw line,2,0,135625,False,False
+thaw-171-3-04,The thaw line,13,Gun nest,Limekiln Cut,1,276233,0,True,False
+thaw-171-3-04,The thaw line,13,Long sight,Salt Exchange,3,35552,0,True,False
+thaw-171-3-05,The thaw line,2,Condenser,The thaw line,1,0,438707,False,False
+thaw-171-3-05,The thaw line,2,Gun nest,Limekiln Cut,1,264487,0,True,False
+thaw-171-3-05,The thaw line,2,Long sight,Salt Exchange,3,44419,0,True,False
+thaw-171-3-06,The thaw line,10,Condenser,The thaw line,1,0,430871,False,False
+thaw-171-3-06,The thaw line,10,Line gang,Ropewalk,9,0,173830,True,False
+thaw-171-3-06,The thaw line,10,Gritter,The thaw line,2,0,135658,False,False
+thaw-171-3-06,The thaw line,10,Gun nest,Limekiln Cut,1,243682,0,True,False
+thaw-171-3-06,The thaw line,10,Long sight,Salt Exchange,3,64589,0,True,False
+thaw-171-3-07,The thaw line,1,Gritter,The thaw line,1,0,156243,False,False
+thaw-171-3-07,The thaw line,1,Gun nest,Limekiln Cut,1,265204,0,True,False
+thaw-171-3-07,The thaw line,1,Long sight,Salt Exchange,3,44583,0,True,False
+thaw-171-3-08,The thaw line,12,Condenser,The thaw line,1,0,401729,False,False
+thaw-171-3-08,The thaw line,12,Gun nest,Limekiln Cut,1,279666,0,True,False
+thaw-171-3-08,The thaw line,12,Long sight,Salt Exchange,4,32066,0,True,False
+thaw-171-3-09,The thaw line,8,Condenser,The thaw line,1,0,421304,False,False
+thaw-171-3-09,The thaw line,8,Gun nest,Limekiln Cut,1,249558,0,True,False
+thaw-171-3-09,The thaw line,8,Pitch pot,Limekiln Cut,3,33423,0,True,False
+thaw-171-3-09,The thaw line,8,Long sight,Salt Exchange,4,34541,0,True,False
+thaw-171-3-11,The thaw line,8,Condenser,The thaw line,1,0,419217,False,False
+thaw-171-3-11,The thaw line,8,Gritter,The thaw line,2,0,135658,False,False
+thaw-171-3-11,The thaw line,8,Gun nest,Limekiln Cut,1,245261,0,True,False
+thaw-171-3-11,The thaw line,8,Checkweigher,Dry Dock 12,10,0,197123,True,False
+thaw-171-3-11,The thaw line,8,Long sight,Salt Exchange,3,64439,0,True,False
+thaw-171-3-12,The thaw line,14,Condenser,The thaw line,1,0,424779,False,False
+thaw-171-3-12,The thaw line,14,Gritter,The thaw line,2,0,135658,False,False
+thaw-171-3-12,The thaw line,14,Gun nest,Limekiln Cut,1,208926,0,True,False
+thaw-171-3-12,The thaw line,14,Long sight,Salt Exchange,3,106691,5740,True,False
+thaw-171-3-14,The thaw line,4,Condenser,The thaw line,1,0,440423,False,False
+thaw-171-3-14,The thaw line,4,Gritter,The thaw line,2,0,135658,False,False
+thaw-171-3-14,The thaw line,4,Gun nest,Limekiln Cut,1,214935,0,True,False
+thaw-171-3-14,The thaw line,4,Long sight,Salt Exchange,3,45020,0,True,False
+thaw-171-3-14,The thaw line,4,Standpipe,Low Tide Works,10,48989,8570,True,False
+thaw-171-3-16,The thaw line,8,Gritter,The thaw line,3,0,130446,False,False
+thaw-171-3-16,The thaw line,8,Gun nest,Limekiln Cut,1,224004,0,True,False
+thaw-171-3-16,The thaw line,8,Long sight,Salt Exchange,4,25368,0,True,False
+thaw-171-3-16,The thaw line,8,Tow hook,Deadwater Pass,1,64202,70620,True,False
+thaw-171-4-00,The thaw line,12,Blade crew,Ropewalk,3,13800,0,True,False
+thaw-171-4-00,The thaw line,12,Condenser,The thaw line,1,0,424838,False,False
+thaw-171-4-00,The thaw line,12,Gun nest,Limekiln Cut,1,264269,0,True,False
+thaw-171-4-00,The thaw line,12,Long sight,Salt Exchange,4,42459,0,True,False
+thaw-171-4-01,The thaw line,14,Mooring post,Dry Dock 12,3,0,96673,True,False
+thaw-171-4-01,The thaw line,14,Condenser,The thaw line,1,0,433103,False,False
+thaw-171-4-01,The thaw line,14,Gun nest,Limekiln Cut,1,277589,0,True,False
+thaw-171-4-01,The thaw line,14,Long sight,Salt Exchange,3,44381,0,True,False
+thaw-171-4-02,The thaw line,11,Road comb,Limekiln Cut,1,26763,131979,True,False
+thaw-171-4-02,The thaw line,11,Gritter,The thaw line,3,0,130832,False,False
+thaw-171-4-02,The thaw line,11,Gun nest,Limekiln Cut,1,255536,0,True,False
+thaw-171-4-02,The thaw line,11,Long sight,Salt Exchange,4,38040,0,True,False
+thaw-171-4-03,The thaw line,11,Condenser,The thaw line,1,0,588845,False,False
+thaw-171-4-03,The thaw line,11,Gritter,The thaw line,2,0,135658,False,False
+thaw-171-4-03,The thaw line,11,Gun nest,Limekiln Cut,1,238497,0,True,False
+thaw-171-4-03,The thaw line,11,Long sight,Salt Exchange,3,80513,1249,True,False
+thaw-171-4-04,The thaw line,14,Condenser,The thaw line,1,0,436743,False,False
+thaw-171-4-04,The thaw line,14,Stand scale,Ropewalk,2,0,172930,True,False
+thaw-171-4-04,The thaw line,14,Gun nest,Limekiln Cut,1,274880,0,True,False
+thaw-171-4-04,The thaw line,14,Long sight,Salt Exchange,3,45564,0,True,False
+thaw-171-4-05,The thaw line,6,Condenser,The thaw line,1,0,447094,False,False
+thaw-171-4-05,The thaw line,6,Cloudburst,Limekiln Cut,10,5281,0,True,False
+thaw-171-4-05,The thaw line,6,Gritter,The thaw line,2,0,135658,False,False
+thaw-171-4-05,The thaw line,6,Gun nest,Limekiln Cut,1,229070,0,True,False
+thaw-171-4-05,The thaw line,6,Long sight,Salt Exchange,3,83566,871,True,False
+thaw-171-4-06,The thaw line,6,Condenser,The thaw line,1,0,450325,False,False
+thaw-171-4-06,The thaw line,6,Line gang,Ropewalk,10,0,84046,True,False
+thaw-171-4-06,The thaw line,6,Gritter,The thaw line,2,0,135658,False,False
+thaw-171-4-06,The thaw line,6,Gun nest,Limekiln Cut,1,239945,0,True,False
+thaw-171-4-06,The thaw line,6,Long sight,Salt Exchange,3,78651,1601,True,False
+thaw-171-4-07,The thaw line,8,Condenser,The thaw line,1,0,446962,False,False
+thaw-171-4-07,The thaw line,8,Gritter,The thaw line,2,0,139898,False,False
+thaw-171-4-07,The thaw line,8,Gun nest,Limekiln Cut,1,235611,0,True,False
+thaw-171-4-07,The thaw line,8,Long sight,Salt Exchange,3,82909,1426,True,False
+thaw-171-4-08,The thaw line,14,Gritter,The thaw line,3,0,130832,False,False
+thaw-171-4-08,The thaw line,14,Gun nest,Limekiln Cut,1,303655,0,True,False
+thaw-171-4-08,The thaw line,14,Long sight,Salt Exchange,4,20866,0,True,False
+thaw-171-4-09,The thaw line,12,Condenser,The thaw line,1,0,413201,False,False
+thaw-171-4-09,The thaw line,12,Gun nest,Limekiln Cut,1,257275,0,True,False
+thaw-171-4-09,The thaw line,12,Pitch pot,Limekiln Cut,3,26796,0,True,False
+thaw-171-4-09,The thaw line,12,Long sight,Salt Exchange,3,37445,0,True,False
+thaw-171-4-10,The thaw line,10,Condenser,The thaw line,1,0,442591,False,False
+thaw-171-4-10,The thaw line,10,Gritter,The thaw line,2,0,135658,False,False
+thaw-171-4-10,The thaw line,10,Gun nest,Limekiln Cut,1,273048,0,True,False
+thaw-171-4-10,The thaw line,10,Bottle rack,Salt Exchange,4,34847,0,True,False
+thaw-171-4-11,The thaw line,14,Condenser,The thaw line,1,0,425563,False,False
+thaw-171-4-11,The thaw line,14,Gun nest,Limekiln Cut,1,276457,0,True,False
+thaw-171-4-11,The thaw line,14,Checkweigher,Dry Dock 12,2,0,238462,True,False
+thaw-171-4-11,The thaw line,14,Long sight,Salt Exchange,3,45918,304,True,False
+thaw-171-4-12,The thaw line,14,Condenser,The thaw line,1,0,372578,False,False
+thaw-171-4-12,The thaw line,14,Gun nest,Limekiln Cut,1,231554,0,True,False
+thaw-171-4-12,The thaw line,14,Long sight,Salt Exchange,3,91095,0,True,False
+thaw-171-4-13,The thaw line,8,Gritter,The thaw line,3,0,130832,False,False
+thaw-171-4-13,The thaw line,8,Gun nest,Limekiln Cut,1,256270,0,True,False
+thaw-171-4-13,The thaw line,8,Long sight,Salt Exchange,4,41991,0,True,False
+thaw-171-4-13,The thaw line,8,Rag picker,Rag mill,1,21691,139750,True,False
+thaw-171-4-14,The thaw line,14,Gritter,The thaw line,3,0,130832,False,False
+thaw-171-4-14,The thaw line,14,Gun nest,Limekiln Cut,1,204001,0,True,False
+thaw-171-4-14,The thaw line,14,Long sight,Salt Exchange,4,23002,0,True,False
+thaw-171-4-14,The thaw line,14,Standpipe,Low Tide Works,1,94074,21773,True,False
+thaw-171-4-15,The thaw line,5,Condenser,The thaw line,1,0,441219,False,False
+thaw-171-4-15,The thaw line,5,Gritter,The thaw line,2,0,135658,False,False
+thaw-171-4-15,The thaw line,5,Gun nest,Limekiln Cut,1,228446,0,True,False
+thaw-171-4-15,The thaw line,5,Long sight,Salt Exchange,3,68910,1426,True,False
+thaw-171-4-15,The thaw line,5,Night watch,Low Tide Works,10,22900,0,True,False
+thaw-171-4-16,The thaw line,14,Gritter,The thaw line,3,0,130517,False,False
+thaw-171-4-16,The thaw line,14,Gun nest,Limekiln Cut,1,233482,0,True,False
+thaw-171-4-16,The thaw line,14,Long sight,Salt Exchange,4,28054,0,True,False
+thaw-171-4-16,The thaw line,14,Tow hook,Deadwater Pass,1,62447,70887,True,False

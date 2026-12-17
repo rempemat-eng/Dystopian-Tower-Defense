@@ -2,7 +2,7 @@
 
 [Review](README.md) · [Order evidence](Orders.md) · [Per-wave purchases](pressure/All.csv) · [Campaign roster](../../../src/regional/line/book.gd)
 
-**Nineteen crews are active.** A scripted win with a crew on the roster is a weak test. Use the [order search](Search.md) for service away from home and the paid absence runs below to test whether a particular post actually saved its shift.
+**Nineteen crews are active. All 19 qualified on two or more other stops.** A scripted win with a crew on the roster is a weak test. Use the [order search](Search.md) for service away from home and the paid absence runs below to test whether a particular post actually saved its shift.
 
 | Crew | Decision | Job and overlap | What survives |
 |---|---|---|---|
@@ -17,6 +17,8 @@ No live pick rates exist for the three studies. Crew numbers stay fixed across t
 This roster study counts four hand-authored first-visit orders per stop. [Build search](Search.md) explores other legal combinations separately. Its candidates are excluded from every rate, win and omission test here.
 
 Each pick rate counts first visits with the crew built at least once, out of eight stops. Including a crew in the loadout alone does not count. Repeated copies and upgrades count once. G is GOOD, W is WEAK, A and B are the two different alternative orders. The four columns include losses and stops before unlock. The eligible column pools all four orders only from the crew’s first issue onward. The win count uses G, A and B only. A win shows use. The tests below vary one job at a time. Giving its scrap back to the other crews can change the result. These are scripted choices, so they say nothing about how often a human player chooses a job.
+
+Across 728 candidate orders, one failed the survey and 314 cleared the last wave. Crew credit counts only work from posts installed in the first two thirds. Standpipe qualified on five other roads, Blade crew on five and Gun nest on seven. The first two search passes varied the starter freely. Ratchet appeared in 50% of their wins and Stovepipe in 29%. Results change when the search keeps the starter or excludes it. [Independent search and caveats](Search.md#starter-dependence).
 
 ## Job and use
 
