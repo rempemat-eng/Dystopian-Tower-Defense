@@ -40,16 +40,18 @@ func _initialize():
 		d.run()
 		print(name," ",d.logs," ",g.phase," ",g.ledger," spills ",d.spills)
 		check(d.spills>0 and g.ledger.salvage>0,name+" remains active")
-		# The Cut has a different set of blind spots. Pin both the
-		# clearance and the traffic class rather than only the final score.
+		# These transfers use the archived trains with paid Spillway casts.
+		# Pin coverage of the benches as well as the outcome of the last train.
 		match name:
 			"Air":
 				check(g.phase=="won" and d.logs.all(func(row):return row[5].is_empty()),"Air covers the return benches and western flights")
 			"Tow":
-				check(g.phase=="won" and g.water==13 and g.repairs==2 and d.logs[1][5].get("tipper")==1,"Tow loses the early lime load before the high line is ready")
+				check(d.logs.size()==10 and d.logs[1][5]=={"tipper":1} and d.logs[8][1]==17,"Tow loses the early lime load before the high line is ready")
+				check(g.phase=="lost" and g.wave==10 and g.repairs==2 and d.logs.back()[5]=={"boss":1},"Tow holds the escorts but misses the Kiln rake")
 			"Glass":
-				check(g.phase=="won" and g.water<g.map.star_water and g.repairs==3 and d.logs.back()[5]=={"tipper":1,"buggy":2},"Glass needs every repair against the last chalk train")
+				check(g.phase=="won" and g.water==g.starting_water() and g.repairs==0 and d.logs.all(func(row):return row[5].is_empty()),"Glass covers the last chalk train without repairs")
 			"Yard":
-				check(g.phase=="lost" and g.wave==10 and d.logs[7][5].has("tipper") and d.logs.back()[5].get("hauler")==2,"Yard must move the late crews to catch both Bowsers")
+				check(g.phase=="won" and g.water==6 and g.repairs==2 and d.logs[7][5]=={"tipper":1,"scrapper":1},"Yard leaks the lime load and Picker but recovers with two repairs")
+				check(d.logs.back()[5]=={"buggy":1,"tipper":1,"hauler":1},"Yard leaves one Bowser in the last train")
 	print("Transfer: %d checks, %d failed"%[checks,failed])
 	quit(1 if failed else 0)

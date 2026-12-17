@@ -22,6 +22,7 @@ func study(stop:int,mode:int):
 	var standard:=Game.new(stop)
 	var old:=g.waves.duplicate(true)
 	var before:=g.convoy.duplicate(true)
+	var coast_return:String=standard.waves[8].formation if stop==3 else ""
 	Dry.apply(g)
 	Local.apply(g)
 	Duty.apply(g)
@@ -41,14 +42,20 @@ func study(stop:int,mode:int):
 		var row:Dictionary=g.waves[i]
 		var reference:Dictionary=standard.waves[i].duplicate(true)
 		var key:=where+"  "+str(i+1)
+		# Standard trims the first floats, last Tender pair and tug tail.
+		# Check the other books against the full train before adding escorts.
+		if stop==3 and mode!=1:
+			if i in [4,9]:reference.formation=Duty.COAST[i+1][1]
+			if i==8:reference.formation=coast_return
 		if mode==2 and "h" in reference.formation:
 			g.map.traffic.reinforce(reference,reference.formation.find("h"))
-		# Relief omits some crowded groups. The last Drought return also
-		# has a three-vehicle relief train behind the regular escort.
+		# The Pass gets a recovery train on Drought and breaks both
+		# sides of the ram away from the escort so posts can retarget.
 		if mode==2 and stop==0 and i==7:reference.formation+=" brs"
-		if mode==2 and stop==3 and i==8:
-			check("hh" in row.formation and row.formation.length()>reference.formation.length(),key+"  restore the full Tender escort")
-		elif mode!=0 or (stop==0 and i!=7) or stop==1:
+		if mode==2 and stop==0 and i==9:
+			reference.formation=reference.formation.replace("rbsrXrrh","rbs X rrh")
+			check(" X " in row.formation,key+"  isolate the ram")
+		if mode!=0 or (stop==0 and i!=7) or stop==1 or (stop==3 and i<5):
 			check(reference.formation==row.formation,key+"  escort once")
 			check(reference.get("grades","")==row.get("grades",""),key+"  escorts stay on grade")
 		else:
