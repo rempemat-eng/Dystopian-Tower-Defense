@@ -9,6 +9,8 @@ const Map=preload("res://src/map.gd")
 const UP:=Vector3.UP
 const X:=Vector3.RIGHT
 const HEIGHT:=.072
+const KERB:=1.06
+const BANK:=1.63
 const LIFE:=1.45
 var sheet:MeshInstance3D
 var pipe:MeshInstance3D
@@ -61,7 +63,7 @@ func _pool(g,centre:Vector2):
 	var verts:=PackedVector3Array()
 	var uv:=PackedVector2Array()
 	var indices:=PackedInt32Array()
-	var reach:float=_pour.radius+1.3
+	var reach:float=_pour.radius+BANK+.3
 	_deck=g.spill_height(centre)
 	for grade in (2 if g.map.lower else 1):
 		var road:Array=g.map.route(grade)
@@ -79,11 +81,17 @@ func _pool(g,centre:Vector2):
 				linked=false
 				continue
 			var n:Vector2=road[maxi(0,i-1)].direction_to(road[mini(road.size()-1,i+1)]).orthogonal()
+			# Let water soak the verge, but keep the film inside the rails
+			# on raised spans, the transfer table and the moving lift deck.
+			var apron:bool=h<=.001
+			if g.map.id=="canal" and ds[i]>=g.map.traffic.near-g.map.traffic.HALF_DECK and ds[i]<=g.map.traffic.far+g.map.traffic.HALF_DECK:apron=false
+			if g.map.id=="dock" and grade==0 and ds[i]<=g.rules.MID+g.rules.EDGE:apron=false
+			var width:=BANK if apron else KERB
 			var j:=verts.size()
 			for side:float in [-1.,1.]:
-				var q:=p+n*side*1.06
+				var q:=p+n*side*width
 				verts.append(Vector3(q.x,h+HEIGHT,q.y))
-				uv.append(Vector2(side,0.))
+				uv.append(Vector2(side*width,float(apron)))
 			if linked:indices.append_array([j-2,j-1,j,j,j-1,j+1])
 			linked=true
 	if indices.is_empty():
@@ -180,6 +188,7 @@ func sync(rigs,g):
 	if casting:
 		var age:float=_pour.duration-_pour.time
 		surface.set_shader_parameter("clock",age)
+		surface.set_shader_parameter("drain",1.-smoothstep(.05,2.25,_pour.time))
 		surface.set_shader_parameter("opacity",smoothstep(0.,.45,_pour.time)*smoothstep(0.,.07,age))
 		surface.set_shader_parameter("boats",count)
 		surface.set_shader_parameter("hulls",_axles)

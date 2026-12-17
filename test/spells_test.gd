@@ -29,8 +29,39 @@ func unit(g:Game,key:String,d:float,hp:=100)->Dictionary:
 func tap(g:Game,e:Dictionary,damage:int):
 	g._hit({"id":1,"type":"repeater"},e,damage,false)
 
+const Water=preload("res://src/flood_fx.gd")
+const Winter=preload("res://src/regional/thaw/register.gd")
+const Mill=preload("res://src/regional/mill/register.gd")
+
+func _verge_widths():
+	var f:=Water.new()
+	check(Water.BANK>Water.KERB,"Spray has space to soak the verge")
+	var world:=Node3D.new()
+	f._setup({"world":world})
+	for game in [Game.new(),Game.new(1),Game.new(2),Game.new(3),Canal.make(1),Mill.make(1),Dock.make(1),Winter.make(1)]:
+		var bank:=0
+		var rail:=0
+		for i in range(0,game.map.route(0).size(),15):
+			var c:Vector2=game.map.route(0)[i]
+			game.spill={"x":c.x,"z":c.y,"height":game.spill_height(c),"radius":2.4}
+			f._pour=game.spill
+			f._pool(game,c)
+			if not f.sheet.mesh:continue
+			var mesh:=f.sheet.mesh.surface_get_arrays(0)
+			for coords in mesh[Mesh.ARRAY_TEX_UV]:
+				if coords.y > .5:
+					check(is_equal_approx(absf(coords.x),Water.BANK),"edge clearance")
+					bank+=1
+				else:
+					check(is_equal_approx(absf(coords.x),Water.KERB),"deck clearance")
+					rail+=1
+		check(bank>0,"Solid ground")
+		if game.map.id in ["dock","coast","canal"]:check(rail>0,"Rails")
+	world.free()
+
 func _initialize():
 	quit(1)
+	_verge_widths()
 	for two in [false,true]:
 		var g:=run(Game.new())
 		g.auger_twice=two
