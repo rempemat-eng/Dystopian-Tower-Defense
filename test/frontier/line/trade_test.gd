@@ -29,8 +29,9 @@ func order(g:Game,job:String,t:Dictionary,node:int):
 	check(t.range==spec.range and t.rate==spec.rate and t.damage==spec.damage,tag+" actual figures on preview")
 	var terms:Dictionary=Trade.effects(job,node)
 	var rank:=mini(3,node+1)
-	var stat:="reach" if job in Trade.REACH else "cycle"
-	check(is_equal_approx(terms[stat],.1*rank if job in Trade.REACH else 1.+.03*rank),tag+" cumulative rank")
+	var stat:="range_factor" if job in Trade.REACH else "cycle"
+	check(is_equal_approx(terms[stat],1.+.05*rank),tag+" cumulative rank")
+	check(Trade.JOBS[job][rank-1][1].contains("+%d%% total"%(5*rank)),tag+" desk agrees with issued rank")
 	check(t.training==rank,tag+" stripes never reset on fitting a capstone")
 	if node>=3:
 		var expected:=Trade.effects(job,2)
@@ -53,7 +54,7 @@ func order(g:Game,job:String,t:Dictionary,node:int):
 			var stock:=g._stock_stats(job,level,branch)
 			check(t.level==level and t.branch==(-1 if level==1 else branch) and t.practice==terms,tag+" active chain survives both refits")
 			check(t.range==preview.range and t.rate==preview.rate and t.damage==preview.damage and t.refund==stock.refund,tag+" refit preview agrees")
-			check(is_equal_approx(t.range,stock.range+terms.get("reach",0.)) and is_equal_approx(t.rate,stock.rate*terms.get("cycle",1.)),tag+" fresh rates at every level")
+			check(is_equal_approx(t.range,stock.range*terms.get("range_factor",1.)+terms.get("reach",0.)) and is_equal_approx(t.rate,stock.rate*terms.get("cycle",1.)),tag+" fresh rates at every level")
 			check(t.damage==roundi(stock.damage*terms.get("hit",1.)),tag+" posted hit")
 			action(g,t,node)
 			visits+=1

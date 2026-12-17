@@ -100,9 +100,16 @@ static func training(b,job:String,count:int):
 	var depth:float=[.71,.558,.71,.597][dept]
 	var width:float=[.702,.67,.64,.576][dept]
 	var side:=1. if job in ["pitch","gang","watch","blade","decant","mortar","rack","bell","capstan","sorter"] else -1.
-	var base:=Vector3((width-.218)*side,.124,depth+.045)
-	for i in count:
-		b.block(base+Vector3(-.166*side,.053-i*.053,.034),Vector3(.084,.025,.005),.001,CHALK)
+	# A separate, inclined steel tab on the near sill. The old strokes
+	# were under one pixel high at Play and crowded the trade glyph.
+	var base:=Vector3((width-.18)*-side,.134,depth+.032)
+	var slope:=-.42
+	var face:=Basis(Vector3.RIGHT,slope)
+	var up:=face.y
+	b.beam(base-up*.13,base+up*.13,.322,.063,IRON)
+	for i in mini(3,count):
+		var stripe:=base+face*Vector3(0.,.078-i*.078,.035)
+		b.beam(stripe-up*.022,stripe+up*.022,.24,.009,CHALK)
 
 static func issue(paint:ShaderMaterial,job:String):
 	var c:=tint(job).lerp(Color("805840"),.26)

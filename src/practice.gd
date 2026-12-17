@@ -41,7 +41,7 @@ static func mark(t:Dictionary,e:Dictionary)->float:
 # live upgrades must never compound a fitted reach, rate, hit or refund.
 static func panel(s:Dictionary,key:String,m:Dictionary)->Dictionary:
 	s.practice=m
-	s.range=snappedf(s.range+m.get("reach",0.),.001)
+	s.range=snappedf(s.range*m.get("range_factor",1.)+m.get("reach",0.),.0001)
 	s.rate*=m.get("cycle",1.)
 	s.damage=roundi(s.damage*m.get("hit",1.))
 	s.base_damage=s.damage
