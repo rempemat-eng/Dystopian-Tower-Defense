@@ -31,7 +31,7 @@ func prepare(g,good:bool):
 		# At Low Tide let the tide sweep the first road. Stand the pit
 		# by the quay elbow to cover both the bend and the return.
 		if g.stop==3 and g.line_contract==0:
-			plan="m8 u1 x2 u2 u2 u1 m1 u4 v3 u3 u4 r6 u5 u5 r7 v6 u6" if good else "m1 r6 u1 x2 u2 u2 v3"
+			plan="m8 u1 x2 u2 u2 u1 m1 u4 v3 u3 u4 r6 u5 u5 r7 v6 u6 r9 u7 u7" if good else "m1 r6 u1 x2 u2 u2 v3"
 		if good and counterfactual:plan=plan.replace("u2 u2","v2 u2")
 		orders=West.Driver.new(plan,good)
 		orders.g=g

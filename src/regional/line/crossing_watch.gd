@@ -5,7 +5,7 @@ extends RefCounted
 const SALT:=[
 	# Rebuilt cabs and rail buffers. A single heavy draws out the crane,
 	# then the Breakers try to push the next queue across the short block.
-	["Buffer crew",3.91,0.76,5.38,"bbbbrz hrbbsrd zbb rrbbzb brrds rbsrbr bbrrbz brbbr",
+	["Buffer crew",3.91,0.76,3.00,"bbbbrz hrbbsrd zbb rrbbzb brrds rbsrbr bbrrbz brbbr",
 		"Stop a Breaker before its rail buffer shoves the queue."],
 	["Drill shift",5.65,0.72,5.16,"crbrb bzr rbccbrrbccrbb rb hcbdsr rcrb bcrbr rccbbr",
 		"Cover the next turn before the Augers come up."],
@@ -17,7 +17,7 @@ const SALT:=[
 	# runs directly behind the Bowser in the second escort.
 	["Priority crossing",6.39,0.69,4.55,"rozrrbbrz rbb zr rbbrcr bzrozbr bhdsr bbrccz rozzbrb brrrbr",
 		"Stop the lead Road boss before it waves a Breaker through."],
-	["Salt sweep",5.01,1.13,5.58,"bbrr brrbr rbbbh drsbr rbrbr bbbbr rrrb",
+	["Salt sweep",5.01,1.13,2.05,"bbrr brrbr rbbbh drsbr rbrbr bbbbr rrrb",
 		"Use the gap between light patrols to improve the far bend."],
 	["Shunting limits",7.36,0.74,4.91,"rbb zrbrzzrcr zz cbrbb zrbrr brzrb brrcc rbrzzr crrbz",
 		"Aim at the middle of each pair of Breakers."],
@@ -29,7 +29,7 @@ const SALT:=[
 		"Lift the first wreck by hand to keep the crane for the second Bowser."],
 	["Broken crust",8.21,0.67,4.53,"ccbrbr ccz brrbbc crrcrc bzrbb bchdrs bccrzr ccbbrr rrrbrz",
 		"Cover the far side of the queue where the drills break through."],
-	["Empty wagons",7.63,0.98,5.7,"rbbr rbbzz zbbrb rrrrbr brbrbs rbrbbr rbbrb",
+	["Empty wagons",7.63,0.98,4.80,"rbbr rbbzz zbbrb rrrrbr brbrbs rbrbbr rbbrb",
 		"Let the first Breakers bunch up before the next rush."],
 	["Rail priority",11.02,0.65,4.64,"krbrr rkk rbcozb hbrbdr rrdkkbrrzbrbcc kkb rbb rbs brozzr",
 		"Keep air cover when both Road bosses flag their escorts ahead."],
@@ -100,8 +100,14 @@ static func apply(g):
 			"formation":row[4],"brief":row[5],"bounty_cut":7,"clear_bonus":6 if salt else 12}
 		if g.waves.size()==8:wave.foreman="o"
 		g.waves.append(wave)
-	if not salt:
+	if salt:
+		# Small patrols follow closely on the empty first block.
+		g.waves[0].gap=1.95
+	else:
 		# Close the gaps before the first air and freight surge. Traffic
 		# caught on the lower quay no longer waits for a second full tide.
-		for i in 6:g.waves[i].gap-=1.22
+		for i in 4:g.waves[i].gap-=1.22
+		# Keep the first pair of pump lessons at full spacing. From the
+		# Ferry escort onward the high tide trains run closer together.
+		for i in range(6,g.waves.size()):g.waves[i].gap-=1.63
 	if finale.has("wake"):g.waves[-1].wake=finale.wake

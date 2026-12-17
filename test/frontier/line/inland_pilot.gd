@@ -21,6 +21,10 @@ func buy(g,good:bool):
 		# prescribed site by the rollers. This is a free-ground order.
 		if good and g.line_contract==0 and g.map.id=="mill" and step[0]==2:
 			site=Vector2(11.8,-3.5)
+		# Put the scale at the lead-in to the lock. Save the lower
+		# bracing point for the Stop block when the carts get heavier.
+		if good and g.line_contract==0 and g.map.id=="canal" and step[0] in [3,5]:
+			site=g.map.sites[8-step[0]]
 		if step[1] is String:
 			if not g.build(site,step[1]):return
 		else:
