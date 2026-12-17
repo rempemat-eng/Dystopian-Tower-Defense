@@ -1,4 +1,5 @@
 extends Node2D
+const Radius=preload("res://src/field_radius.gd")
 const Offer=preload("res://src/field_offer.gd")
 const Frame=preload("res://src/window_frame.gd")
 ## Projection guides, drawn over the diorama.
@@ -58,7 +59,10 @@ func _draw():
 					center=Map.actor(lane)
 					var across:=Vector2.from_angle(lane.angle).orthogonal()*Map.pixels()*radius
 					Survey.boundary(self,[center-across,center+across],Survey.PAPER,app.prefs.colorblind)
-			_range(center,radius,ink if valid else REFUSED,false,false,false)
+			var pool:=PackedVector2Array()
+			for i in 121:pool.append(center+Vector2.from_angle(TAU*i/120.)*Map.pixels()*radius)
+			if app.prefs.colorblind:ink=Color.WHITE if valid else Color("ffb536")
+			Survey.boundary(self,pool,ink if valid or app.prefs.colorblind else REFUSED,app.prefs.colorblind)
 		return
 	# Show legal ground as soon as a card is picked up. Hovering a
 	# salvage receipt suppresses just the ghost, keeping the survey.
@@ -70,17 +74,15 @@ func _draw():
 		var pos:Vector2 = game.rules.snap(game.map,Notes.foot(game,app.cursor-position))
 		var spec:Dictionary=game.tower_spec(app.chosen)
 		var valid:bool = game.legal_site(pos,app.chosen)
-		_range(Map.screen(pos),spec.range,Survey.PAPER if valid else REFUSED,not spec.get("through",app.chosen=="mortar"),app.chosen=="mortar")
+		Radius.draw(self,game.map,pos,app.chosen,spec,Survey.PAPER if valid else REFUSED,app.prefs.colorblind,not valid)
+		_corners(Map.screen(pos),not valid)
 		var strip:Dictionary=game.comb_site(pos,spec.range) if valid and app.chosen=="comb" else {}
 		if strip:_strip(pos,strip)
 		sites.paint(self,app,pos,strip)
 	elif tower:
-		var radius:float = tower.range
 		var hover:String = app.overlay.hit(app.cursor)
-		if hover in ["upgrade","alternate"]:
-			radius = Offer.preview(game,tower,hover=="alternate").range
-		var center:=Map.screen(Vector2(tower.x,tower.z))
-		_range(center,radius,Survey.PAPER,tower.type not in ["mortar","flak"],tower.type=="mortar",false)
+		var stats:=Offer.preview(game,tower,hover=="alternate") if hover in ["upgrade","alternate"] else tower
+		Radius.draw(self,game.map,Vector2(tower.x,tower.z),tower.type,stats,Survey.PAPER,app.prefs.colorblind)
 
 		if tower.type=="comb" and tower.strip:
 			_strip(Vector2(tower.x,tower.z),tower.strip)
@@ -107,43 +109,16 @@ func _strip(site:Vector2,mark:Dictionary):
 		draw_line(tip-cap,tip+cap,Survey.TAR,3.8,true)
 		draw_line(tip-cap,tip+cap,ink,1.75,true)
 
-func _range(p:Vector2,radius:float,c:Color,clip:bool,lob:=false,placement:=true):
+func _corners(p:Vector2,invalid:bool):
 	var safe:bool=app.prefs.colorblind
-	var invalid:=c==REFUSED
-	if safe: c=Color("ffb536") if invalid else Color.WHITE
-	var origin:=Map.ground(p)
-	var points:=PackedVector2Array()
-	var blocked:=false
-	var stripes:=PackedVector2Array()
-	for i in 121:
-		var dir:=Vector2.from_angle(TAU*i/120.)
-		var reach:float=app.game.map.sight_limit(origin,dir,radius) if clip or lob else radius
-		if lob and reach<radius:
-			if not invalid and i%2==0:
-				stripes.append(p+dir*reach*Map.pixels())
-				stripes.append(p+dir*radius*Map.pixels())
-			reach=radius
-		if reach<radius: blocked=true
-		points.append(p+dir*reach*Map.pixels())
-	if stripes:
-		draw_multiline(stripes,Color("171d20",.7),2.6)
-		draw_multiline(stripes,Color("ffe256") if safe else GOLD,1.)
-	if blocked:
-		var nominal:=PackedVector2Array()
-		for i in 121:nominal.append(p+Vector2.from_angle(TAU*i/120.)*radius*Map.pixels())
-		draw_multiline(Survey.dash(nominal,2.),Color(c,.56),1.)
-	Survey.boundary(self,points,c if invalid or safe or not placement else Survey.PAPER,safe)
-	if lob:
-		var blind:=PackedVector2Array()
-		for i in 65: blind.append(p+Vector2.from_angle(TAU*i/64.)*Game.BLIND*Map.pixels())
-		Survey.boundary(self,blind,Color("ffe256") if safe else GOLD,safe)
+	var c:=REFUSED if invalid else Survey.PAPER
+	if safe:c=Color("ffb536") if invalid else Color.WHITE
 	draw_set_transform(p,0,Map.plane())
-	if placement:
-		for side in [-1,1]:
-			for end in [-1,1]:
-				var q:=Vector2(side,end)*Map.pixels().x*Map.tower_scale()*.92
-				draw_polyline([q-Vector2(side*6,0),q,q-Vector2(0,end*6)],c,1.6,true)
-	if placement and safe:
+	for side in [-1,1]:
+		for end in [-1,1]:
+			var q:=Vector2(side,end)*Map.pixels().x*Map.tower_scale()*.92
+			draw_polyline([q-Vector2(side*6,0),q,q-Vector2(0,end*6)],c,1.6,true)
+	if safe:
 		var glyph:=[Vector2(-12,1),Vector2(-3,9),Vector2(13,-10)]
 		if invalid: glyph=[Vector2(-10,-10),Vector2(10,10)]
 		for paint in [Color.BLACK,c]:

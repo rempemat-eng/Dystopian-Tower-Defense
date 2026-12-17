@@ -121,12 +121,12 @@ func inspect(panel,name_:String,bounds:=VIEW,back:=""):
 			column(c,["continue","resume_line","begin_line","regional","play","training","help","settings","quit"])
 			row(c,["sound","credits"])
 		"Settings","In game settings":
-			column(c,["fullscreen","colorblind","sound","shadows","auto_graphics","fade_hud","graphics0","tilt0"])
+			column(c,["fullscreen","colorblind","sound","shadows","auto_graphics","fade_hud","graphics0","tilt0","tag_mode0"])
 			column(c,["music_down","effects_down","scale_down"])
 			column(c,["music_up","effects_up","scale_up"])
 			column(c,["music","effects"])
 			row(c,["benchmark","uncapped"])
-			for s in ["tilt","graphics"]:row(c,[s+"0",s+"1",s+"2"])
+			for s in ["tilt","graphics","tag_mode"]:row(c,[s+"0",s+"1",s+"2"])
 		"Leave":column(c,["resume","leave_now"])
 		"won","lost":
 			row(c,["next_stop" if name_=="won" else "retry_wave","route"])

@@ -25,7 +25,7 @@ static func preview(g,post:Dictionary,alternate:bool)->Dictionary:
 
 static func receipt(g,post:Dictionary,price:int)->String:
 	var part:String=g.FieldRefits.part(g,post.type,post.stage,post.branch)
-	return "%s  /  %s  %s  ·  %d scrap spent"%[g.tower_spec(post.type).name,g.stage_label(post.stage,post.branch),part,price]
+	return "%s  /  %s  %s  ·  %d scrap spent"%[g.tower_spec(post.type).name,g.FieldRefits.tag(post.stage,post.branch),part,price]
 
 static func delta(post:Dictionary,next:Dictionary)->String:
 	var parts:=PackedStringArray()
@@ -39,3 +39,14 @@ static func delta(post:Dictionary,next:Dictionary)->String:
 		parts.append("%s%% %s"%[figure,unit])
 	if next.get("hands",0)>post.get("hands",0):parts.append("+%d crew"%(next.hands-post.hands))
 	return "   ".join(parts)
+
+static func fitting(g,job:String,s:Dictionary)->String:
+	return g.FieldRefits.tag(s.stage,s.branch)+"  "+g.FieldRefits.part(g,job,s.stage,s.branch)
+
+static func heading(g,s:Dictionary)->String:
+	return g.tower_spec(s.type).name+"  "+fitting(g,s.type,s)
+
+static func title(g,job:String,s:Dictionary,split:bool)->String:
+	var side:=""
+	if split:side="LEFT · Q   " if s.branch==0 else "RIGHT · E   "
+	return side+fitting(g,job,s)

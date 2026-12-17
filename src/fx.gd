@@ -298,6 +298,7 @@ func _draw() -> void:
 	# position-dependent receipts compete for the space above the gate.
 	var board=app.get("rigs")
 	if board and board.get("receiving"):occupied.append(board.receiving.gauge_area())
+	preload("res://src/stage_plate.gd").paint(self,game)
 	if game.map.equipment.has("pockets"):preload("res://src/tide_signs.gd").paint(self,app)
 	if game.spill:_wash(game)
 	RoadKit.paint(self,game)

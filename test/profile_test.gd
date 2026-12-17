@@ -110,15 +110,17 @@ func _settings() -> void:
 	var p := Profile.new(path)
 	check(p.prefs == Profile.DEFAULTS and p.record == Profile.EMPTY_RECORD and not p.tutorial_complete, "First boot defaults")
 	check(not p.has_run() and p.restore() == null, "No phantom continue slot")
-	p.prefs = {"zoom":165,"line_stop":6,"line_mode":2,"music": 0, "effects": 100, "scale": 115, "fullscreen": true, "colorblind": true, "muted": true, "shadows": false, "graphics": 1, "auto_graphics": false, "tilt": 2, "dry_road": true, "fade_hud": true}
+	p.prefs = {"zoom":165,"line_stop":6,"line_mode":2,"music": 0, "effects": 100, "scale": 115, "fullscreen": true, "colorblind": true, "muted": true, "shadows": false, "tag_mode": 1, "graphics": 1, "auto_graphics": false, "tilt": 2, "dry_road": true, "fade_hud": true}
 	p.tutorial_complete = true
 	check(p.save() and not FileAccess.file_exists(path + ".tmp"), "Atomic settings write leaves no temporary file")
 	var restored := Profile.new(path)
 	check(restored.prefs == p.prefs and restored.tutorial_complete, "All preferences and tutorial state survive restart")
 	p.prefs.erase("dry_road")
 	p.prefs.erase("fade_hud")
+	p.prefs.erase("tag_mode")
 	check(p.save(), "Write a profile from before the trial toggle")
 	restored = Profile.new(path)
+	check(restored.prefs.tag_mode==0,"Old profiles show every stage plate")
 	check(not restored.prefs.dry_road and not restored.prefs.fade_hud and restored.prefs.tilt==2 and restored.tutorial_complete, "Old profiles keep the trial disabled")
 	for invalid in ["true", 1, [], null]:
 		p.prefs.dry_road=invalid

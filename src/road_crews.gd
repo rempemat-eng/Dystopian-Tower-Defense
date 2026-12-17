@@ -55,7 +55,7 @@ static func prepare(g,t:Dictionary):
 
 static func strip(g,t:Dictionary):
 	var mark:Dictionary=t.strip
-	if not mark:return
+	if not mark or t.get("sold",false):return
 	t.retracted=flooded(g,mark)
 	t.gate=-1
 	if t.retracted:
@@ -68,7 +68,7 @@ static func strip(g,t:Dictionary):
 	# cannot invalidate an advancing iterator or leave a trailer attached.
 	var touched:Array
 	for e in g.enemies:
-		if Flight.airborne(e) or e.burrowed or e.get("dug_step",false) or e.get("afloat",false):continue
+		if not g.present(e) or Flight.airborne(e) or e.burrowed or e.get("dug_step",false) or e.get("afloat",false):continue
 		if not g._shares_road(e,mark):continue
 		var remain:float=mark.distance-e.distance
 		if remain>5.:break
@@ -136,7 +136,10 @@ static func line(g,t:Dictionary):
 	t.line_time=maxf(0.,t.line_time-g.TICK)
 	for e in g.enemies:
 		if e.id==t.latch:
-			if not t.line_time or e.burrowed or e.get("afloat",false) or not g._in_range(t,e,t.range) or not g.map.line_clear(g._point(t),g._point(e)):
+			# Use the same lane and line of sight as the original shot.
+			# A visible cab need not release a valid line as it starts
+			# drilling or floating in the Regional Line campaign.
+			if not t.line_time or not g._valid(t,e):
 				release_line(g,t)
 			return
 	t.latch=-1

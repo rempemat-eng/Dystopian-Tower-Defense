@@ -70,7 +70,7 @@ static func _blade(g,t:Dictionary):
 	t.lock=-1
 	t.cooldown=maxf(.31,1./t.rate-t.wind_span)
 	t.drop=0.
-	if not victim or not g._valid(t,victim):return
+	if not victim or not g._can_assign(t,victim):return
 	t.shots+=1
 	var centre:Vector2=g._point(victim)
 	var id:int=victim.id
@@ -85,7 +85,7 @@ static func _blade(g,t:Dictionary):
 		var closest:=1.44
 		var other:={}
 		for cab in g.enemies:
-			if cab.id==id or not g._valid(t,cab):continue
+			if cab.id==id or not g._can_assign(t,cab):continue
 			var d:float=g._point(cab).distance_squared_to(centre)
 			if d<closest:
 				closest=d
@@ -111,7 +111,7 @@ static func _nest(g,t:Dictionary):
 	# take the entire burst. Resolve each hit before assigning the next.
 	var options:=[]
 	for e in g.enemies:
-		if e.hp>0 and g._valid(t,e) and (not g.pending or g.Aim.remaining(g,e)>0):options.append(e)
+		if g._can_assign(t,e):options.append(e)
 	var claimed:={}
 	t.cooldown=0.
 	t.lock=-1

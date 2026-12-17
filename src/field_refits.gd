@@ -4,6 +4,14 @@ extends RefCounted
 const RIG := [0,1,1,1,2,2,3]
 const SHARED := ["","Issue","II","III"]
 
+# This is the installed equipment, independent of the training rank.
+# Keep Q and E in order ledgers and hotkeys. Plate letters refer to sides.
+static func tag(stage:int,branch:int)->String:
+	if stage<1 or stage>6:return ""
+	if stage<=3:return ["","I","II","III"][stage]
+	if branch not in [0,1]:return ""
+	return ("R" if branch==1 else "L")+str(stage-3)
+
 static func label(stage:int,branch:int)->String:
 	if stage<1 or stage>6:return ""
 	if stage<=3:return SHARED[stage]

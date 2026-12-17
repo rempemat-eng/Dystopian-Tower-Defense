@@ -98,6 +98,7 @@ class Stage extends "res://src/line_rigs.gd":
 		receiving.visible=false
 		world.add_child(receiving)
 
+const Radius=preload("res://src/field_radius.gd")
 const Offer=preload("res://src/field_offer.gd")
 const Board=preload("res://src/regional/ledger.gd")
 const Reserve=preload("res://src/reserve.gd")
@@ -348,6 +349,8 @@ func show_step(dt:float):
 				signals.debit(debit)
 				say(board.breach_receipt()+"    /    %d left"%g.water)
 		if ev.kind=="salvage" and (last_cue<0 or elapsed-last_cue>1.1):say("Salvaged    +%d scrap"%ev.value)
+	g.tag_mode=prefs.get("tag_mode",0)
+	g.tag_hover=_site_hover(Map.ground(cursor)) if g.tag_mode==1 and not chosen and not aimed_spell and over_ground() else {}
 	rigs.sync(g,elapsed)
 	rigs.scenery.sync_local(g,elapsed)
 	signals.sync(rigs.scenery,g)
@@ -403,6 +406,7 @@ func _setting(id:String):
 		"resume":key(KEY_ESCAPE)
 		"sound":key(KEY_M)
 		"fade_hud":key(KEY_F8)
+		"tag_mode0","tag_mode1","tag_mode2":prefs.tag_mode=int(id.right(1))
 		"shadows":key(KEY_L)
 		"tilt0","tilt1","tilt2":
 			tilt=int(id.right(1))
@@ -749,11 +753,13 @@ func click(at:Vector2):
 	if w:
 		if not g.collect(w.id):say("Load already claimed")
 		return
-	selected=-1
+	selected=_site_hover(at).get("id",-1)
+
+func _site_hover(at:Vector2)->Dictionary:
 	for t in g.towers:
 		if at.distance_to(Vector2(t.x,t.z))<1.21 or at.distance_to(Vector2(t.x,t.z)-Vector2(0.,1.15))<.88:
-			selected=t.id
-			break
+			return t
+	return {}
 
 func label(x:float,y:float,s:String,n:int,c:Color,width:float=-1):
 	if width>0:
@@ -846,7 +852,7 @@ func draw_hud():
 		if over_ground():
 			var err:=refusal(pos)
 			var at:Vector2=g.rules.snap(g.map,pos)
-			circle(at,spec.range,Rust if err else Paper)
+			Radius.draw(board,g.map,at,chosen,spec,Rust if err else Paper,prefs.colorblind,not err.is_empty())
 			if err:message=Notes.order(g)
 	if aimed_spell:
 		message=board.spell_aim(aimed_spell)
@@ -859,10 +865,8 @@ func draw_hud():
 		# Use the same transformed rectangles as command(). While the mouse
 		# is on an upgrade, preview its new reach and cost in this district.
 		refit_hover=board.refit_hover
-		var radius:float=selected_post.range
-		if refit_hover in ["upgrade","alternate"]:
-			radius=Offer.preview(g,selected_post,refit_hover=="alternate").range
-		circle(Vector2(selected_post.x,selected_post.z),radius,Paper)
+		var stats:=Offer.preview(g,selected_post,refit_hover=="alternate") if refit_hover in ["upgrade","alternate"] else selected_post
+		Radius.draw(board,g.map,Vector2(selected_post.x,selected_post.z),selected_post.type,stats,Paper,prefs.colorblind)
 		var spec:=g.tower_spec(selected_post.type)
 		var terms:="  /  %s  /  Tab changes target"%selected_post.priority if g.can_change_priority(selected_post) else ""
 		message="%s%s     ·     %s"%[spec.name,terms,spec.description.replace("one water","one "+unit())]

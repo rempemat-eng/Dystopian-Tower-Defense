@@ -2,6 +2,9 @@ extends "res://src/combat.gd"
 ## Convoy simulation. Movement, transactions and combat all share a fixed 60 Hz clock.
 const DryFreight=preload("res://src/dry_freight.gd")
 var dry_orders:=false
+# Session display preferences. Keep them out of saved crew orders.
+var tag_mode:=0
+var tag_hover:Dictionary={}
 const Drawbar=preload("res://src/trial_drawbar.gd")
 const TANK_HP:=145
 const TANK_DRAW:=8
@@ -317,7 +320,8 @@ func upgrade(id: int, branch := -1) -> bool:
 	if not _active() or tower.is_empty() or not tower.upgrade_cost or scrap < tower.upgrade_cost:
 		return false
 	if branch not in [-1,0,1]:return false
-	var progress:float=tower.cooldown*tower.rate
+	var old_rate:float=tower.rate
+	var progress:float=tower.cooldown*old_rate
 	var shots:int=tower.shots
 	if tower.has("stage"):
 		if tower.stage==3 and branch==-1:return false
@@ -337,6 +341,14 @@ func upgrade(id: int, branch := -1) -> bool:
 	if tower.type=="comb" and tower.strip:
 		tower.strip.width=1.35 if tower.level==3 and tower.branch==0 else .75
 		if phase=="build":tower.teeth=tower.level+2
+		elif tower.has("stage"):tower.idle*=old_rate/tower.rate
+	# The strip measures reset time in idle. Each gunner runs a separate
+	# reload and recoil clock. Preserve their fractions like the main timer.
+	if tower.type=="nest" and tower.rate!=old_rate:
+		for hand in tower.get("chairs",[]):
+			if hand.fired>0:
+				hand.rest*=old_rate/tower.rate
+				hand.pulse*=old_rate/tower.rate
 	tower.cooldown = progress / tower.rate
 	return true
 
@@ -1389,9 +1401,11 @@ static func _leading_tower(best: Dictionary, tower: Dictionary) -> Dictionary:
 	if best and best.score == score:
 		if best.damage > tower.dealt or (best.damage == tower.dealt and best.kills >= tower.kills):
 			return best
-	return {"type": tower.type, "level": tower.level, "branch": tower.branch, "score": score,
+	var lead:={"type": tower.type, "level": tower.level, "branch": tower.branch, "score": score,
 		"kills": tower.kills, "damage": tower.dealt, "braking": tower.braking,
 		"marks": tower.marks, "rescues": tower.rescues, "salvage": tower.salvage}
+	if tower.has("stage"):lead.stage=tower.stage
+	return lead
 
 
 func run_summary() -> Dictionary:

@@ -140,7 +140,9 @@ func worker(g,e:Dictionary):
 		return
 	for t in g.towers:
 		if t.type!="condenser" or t.level<3 or t.branch!=0 or t.get("water",0.)<1.:continue
-		if not g._in_range(t,e,t.range):continue
+		# A full tank may interrupt even a recently rinsed worker, but
+		# the discharge must still clear the same obstruction as a rinse.
+		if not g._valid_side(t,e):continue
 		t.stroke=.45
 		t.water=0.
 		_stop(e)

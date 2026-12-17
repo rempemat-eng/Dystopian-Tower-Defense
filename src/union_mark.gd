@@ -46,16 +46,22 @@ static func draw(canvas:CanvasItem,job:String,p:Vector2,span:float,alpha:=1.):
 		var b:=(p+s*Vector2(line.x+line.z-3.5,line.y-2.5)).round()
 		canvas.draw_rect(Rect2(a,b-a),ink)
 
+# Both the surveyor and the foundry use this front face of the sill.
+const WIDTHS:=[.702,.67,.64,.576]
+const DEPTHS:=[.71,.558,.71,.597]
+static func shield(job:String)->Vector3:
+	var side:=1. if job in ["pitch","gang","watch","blade","decant","mortar","rack","bell","capstan","sorter"] else -1.
+	return Vector3((WIDTHS[DEPTS[job]]-.218)*side,.124,DEPTHS[DEPTS[job]]+.045)
+
 # Cast bedding is deliberately broken up. Never run a ring round a post.
 # Pairs of edge strips give the four trades different plans from overhead.
 static func foundation(b,job:String,level:int):
 	var dept:int=DEPTS[job]
 	var colour:=tint(job).lerp(Color("977755"),.28)
-	var width:float=[.702,.67,.64,.576][dept]
-	var depth:float=[.71,.558,.71,.597][dept]
-	var left:=job in ["pitch","gang","watch","blade","decant","mortar","rack","bell","capstan","sorter"]
-	var side:float=1. if left else -1.
-	var centre:=Vector3((width-.218)*side,.124,depth+.045)
+	var width:float=WIDTHS[dept]
+	var depth:float=DEPTHS[dept]
+	var centre:=shield(job)
+	var side:=signf(centre.x)
 	var wood:=Color("967e64")
 	if dept==0:colour=Color("743923")
 	if job=="blade":colour=Color("596445")
@@ -104,9 +110,9 @@ static func foundation(b,job:String,level:int):
 # horizontal witness marks count training, vertical cuts count yard refits.
 static func training(b,job:String,count:int):
 	var dept:int=DEPTS[job]
-	var depth:float=[.71,.558,.71,.597][dept]
-	var width:float=[.702,.67,.64,.576][dept]
-	var side:=1. if job in ["pitch","gang","watch","blade","decant","mortar","rack","bell","capstan","sorter"] else -1.
+	var depth:float=DEPTHS[dept]
+	var width:float=WIDTHS[dept]
+	var side:=signf(shield(job).x)
 	# A separate, inclined steel tab on the near sill. The old strokes
 	# were under one pixel high at Play and crowded the trade glyph.
 	var base:=Vector3((width-.18)*-side,.134,depth+.032)

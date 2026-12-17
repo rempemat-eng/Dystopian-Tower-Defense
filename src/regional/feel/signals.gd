@@ -119,6 +119,15 @@ const Notes=preload("res://src/field_notes.gd")
 static func ticket(p: Vector2,south:=false)->Rect2:
 	return Notes.ticket(p,south)
 
+func reserve_plate_space(used:Array[Rect2],g:Game):
+	if not is_instance_valid(_meter):return
+	var bottom:=Map.screen(Map.projected_foot(_meter.position))
+	var top:=Map.screen(Map.projected_foot(_meter.position+Y*_height))
+	used.append(Rect2(top-Vector2(9,4),Vector2(18,bottom.y-top.y+8)))
+	if amount>0:
+		var south:=g.map.DEPOT.y<_meter.position.z
+		used.append(ticket(bottom if south else top,south).grow(2.))
+
 func _shortfall(board, g: Game):
 	var south := g.map.DEPOT.y < _meter.position.z
 	var foot := _meter.position if south else _meter.position + Y*_height

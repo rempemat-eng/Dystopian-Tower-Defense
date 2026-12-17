@@ -1644,11 +1644,7 @@ func refit_delta(t:Dictionary,branch:int)->String:
 	return diff if diff else "New ability, same base stats"
 
 func refit_benefit(t:Dictionary,branch:int)->String:
-	if t.has("stage"):
-		if t.stage==1:return "This shift only. Pick Q or E after III."
-		if t.stage==2:return "Unlocks the choice of Q or E for this post."
-		if t.stage==4:return "One more upgrade after this unlocks "+game.tower_paths(t.type)[branch].cap_name+"."
-		return FieldPerks.describe(t.type,branch,t.stage>=5)
+	if t.has("stage"):return FieldPerks.benefit(t.type,Offer.preview(game,t,branch==1))
 	if t.level!=1:return refit_note(t,branch)
 	var m:Dictionary=t.get("practice",{})
 	match t.type:
@@ -1687,10 +1683,27 @@ func _refit_card(t:Dictionary,i:int,x:int,w:int):
 	var model_branch:=branch
 	if t.has("stage"):
 		var next:=Offer.preview(game,t,i==1)
-		model_branch=next.branch
-		model_level=next.level
-		var next_label:String=game.stage_label(next.stage,next.branch)
-		title=next_label+"  /  "+Game.FieldRefits.part(game,t.type,next.stage,next.branch).to_upper()
+		var head:=Offer.title(game,t.type,next,fork).to_upper()
+		if not fork:
+			_post_image(t,x+4,684-span/2,span,next.branch,next.level)
+		var left:=x+6 if fork else x+span+8
+		var room:=x+w-6-left
+		var pad:=0
+		if t.upgrade_cost:
+			if not fork:
+				keycap(left,658,"U")
+				pad=24
+			var ink:=GOLD if available else ORANGE
+			_cost_mark(x+w-44,665,ink)
+			label(x+w-32,670,str(t.upgrade_cost),fit_size(str(t.upgrade_cost),heavy,16,28),ink,-1,heavy)
+		label(left+pad,670,head,fit_size(head,heavy,16,room-pad-48),PAPER,-1,heavy)
+		var detail:=FieldPerks.benefit(t.type,next)
+		var readout:=performance(next)+"   /   "+FieldPerks.effect(t.type,next)
+		var gain:=refit_delta(t,branch)
+		label(left,683,detail,fit_size(detail,book,14,room),PAPER,-1,book)
+		label(left,696,readout,fit_size(readout,book,14,room),CHALK,-1,book)
+		label(left,709,gain,fit_size(gain,book,14,room),GAIN if t.upgrade_cost else SUB,-1,book)
+		return
 	_post_image(t,x+4,684-span/2,span,model_branch,model_level)
 	var left:=x+span+8
 	var room:=w-span-16
@@ -1711,12 +1724,12 @@ func refit_hint(t:Dictionary,alternate:bool)->String:
 	var branch:=Offer.branch(t,alternate)
 	var msg:String
 	if t.has("stage"):
+		var next:=Offer.preview(game,t,alternate)
 		msg="Upgrade %d of 5   /   "%t.stage
-		if t.stage==3:
-			msg+="Choosing %s locks this post to %s."%["QE"[branch],game.tower_paths(t.type)[branch].name]
-		else:
-			msg+=refit_benefit(t,branch)
-		msg+="    /    Costs %d scrap. Sell afterwards for %d."%[t.upgrade_cost,Offer.preview(game,t,alternate).refund]
+		if t.stage==3:msg+="Locks this post to the %s path.   "%("right" if alternate else "left")
+		var note:=FieldPerks.conditions(t.type,next)
+		if note:msg+=note+"   "
+		msg+="Costs %d scrap. Sell afterwards for %d."%[t.upgrade_cost,next.refund]
 	else:
 		msg="Level %d    /    %s"%[t.level+1,refit_benefit(t,branch)]
 		if t.level==1:msg+="    •    Level 3    /    "+game.tower_paths(t.type)[branch].cap_name
@@ -1731,17 +1744,18 @@ func workshop(t:Dictionary):
 	var span:=176 if wide else 232
 	var spec:Dictionary=game.tower_spec(t.type)
 	var staged:=t.has("stage")
-	_post_image(t,x,656,27 if staged else 32,t.branch,t.level)
+	if not (wide and staged):_post_image(t,x,656,27 if staged else 32,t.branch,t.level)
 	var heading:String=spec.name.to_upper()+"   /   L%d"%t.level
-	if staged:
-		heading=spec.name.to_upper()+(" / " if wide else "  /  ")+game.stage_label(t.stage,t.branch).to_upper()
-		label(x+span-29,669,"%d/5"%(t.stage-1),15,AQUA,29,heavy)
-		for j in 5:box(x+j*6,683,5,3,AQUA if j<t.stage-1 else EDGE)
-	var inset:=32 if staged and wide else 36
-	var head_room:=span-inset-4-(29 if staged else 0)
-	label(x+inset,669,heading,fit_size(heading,heavy,17,head_room),CHALK,-1,heavy)
 	var stats:=performance(t)
-	label(x+36,684,stats,fit_size(stats,book,16,span-40),IVORY,-1,book)
+	if staged:
+		heading=Offer.heading(game,t).to_upper()
+		for j in 5:box(x+j*6,683,5,3,AQUA if j<t.stage-1 else EDGE)
+		var inset:=0 if wide else 32
+		label(x+inset,669,heading,fit_size(heading,heavy,17,span-4-inset),CHALK,-1,heavy)
+		label(x+32,684,stats,fit_size(stats,book,16,span-36),IVORY,-1,book)
+	else:
+		label(x+36,669,heading,fit_size(heading,heavy,17,span-40),CHALK,-1,heavy)
+		label(x+36,684,stats,fit_size(stats,book,16,span-40),IVORY,-1,book)
 	var tow:bool=_contract()<0 and t.type=="winch" and game.restriction!="manual"
 	var surge:bool=t.type=="standpipe"
 	var w:=(span-4)/2 if tow or surge else span
@@ -1934,8 +1948,12 @@ func hint():
 		msg=t.description if key!="standpipe" else t.description.replace("one water","one "+_unit())
 		if key=="winch" and game.restriction=="manual":
 			msg="Slows one truck. Marked heavies pay +1 scrap. This challenge requires hand collection."
-		if t.damage>0:msg+="    /    %d base damage"%t.damage
-		msg+="    /    %s range"%reach_text(t.range)
+		if _contract()>=0:
+			var terms:Dictionary=game.field_stats(key,1)
+			msg+="    /    "+performance(terms)+"   /   "+FieldPerks.effect(key,terms)
+		else:
+			if t.damage>0:msg+="    /    %d base damage"%t.damage
+			msg+="    /    %s range"%reach_text(t.range)
 		if t.cost>game.scrap:
 			msg+="     /     Need %d more scrap"%(t.cost-game.scrap)
 			tint=GOLD
@@ -2024,10 +2042,10 @@ func hint():
 			var note:="Clear footing"
 			if game.map.equipment.has("piled"):note="Open concrete pad"
 			if app.chosen=="comb":note="Strip crosses the marked lane"
-			if app.chosen=="mortar":note="Stripes halve blast radius"
+			if app.chosen=="mortar":note=FieldPerks.conditions("mortar",game.field_stats("mortar",1)) if _contract()>=0 else "Stripes halve blast radius"
 			if app.chosen=="standpipe" and game.map.equipment.has("pressure"):note="Connected to main"
 			if app.chosen in ["repeater","flak","watch"] and game.convoy.has("k"):
-				note+="    /    "+air_hint(point,spec.range)
+				note+="    /    "+air_hint(point,game.field_stats(app.chosen,1).range if _contract()>=0 else spec.range)
 			msg="%s    /    %d scrap    /    %s    •    Esc to cancel"%[spec.name,spec.cost,note]
 			tint=PAPER
 	elif game.phase=="build" and game.wrecks:
@@ -2397,7 +2415,7 @@ func _setting_size(base:int)->int:
 	return base+int(app.prefs.scale>100)+int(app.prefs.scale>115)
 
 func _setting_section(y:int,title_text:String):
-	if y>92:box(244,y-8,796,1,RULE)
+	if y>92:box(244,y-4,796,1,RULE)
 	label(248,y+24,title_text,fit_size(title_text,heavy,_setting_size(17),160),AQUA,-1,heavy)
 
 func _setting_name(y:int,title_text:String,shortcut:=""):
@@ -2467,29 +2485,32 @@ func settings():
 	_meter("effects",132,"Sound effects")
 	_setting_toggle("sound",172,"Mute all sound",app.muted,"Keeps your volume settings.","M")
 
-	_setting_section(224,"DISPLAY AND GRAPHICS")
-	_setting_toggle("fullscreen",224,"Full screen",app.prefs.fullscreen,"Ctrl + Cmd + F on Mac    ·    F11 elsewhere")
-	_setting_name(264,"Graphics quality")
-	_setting_options("graphics",264,PRESETS,app.prefs.graphics)
+	_setting_section(216,"DISPLAY AND GRAPHICS")
+	_setting_toggle("fullscreen",216,"Full screen",app.prefs.fullscreen,"Ctrl + Cmd + F on Mac    ·    F11 elsewhere")
+	_setting_name(256,"Graphics quality")
+	_setting_options("graphics",256,PRESETS,app.prefs.graphics)
 	var tier:int=app.quality.tier
-	_setting_toggle("shadows",304,"Cast shadows",tier==2 and app.prefs.shadows,DETAIL[tier])
+	_setting_toggle("shadows",296,"Cast shadows",tier==2 and app.prefs.shadows,DETAIL[tier])
 	var hint_text:="Lowers detail if the game slows down."
 	if tier<app.prefs.graphics:hint_text="Now %s. Pick a quality to try again."%PRESETS[tier].capitalize()
-	_setting_toggle("auto_graphics",344,"Automatic quality",app.prefs.auto_graphics,hint_text)
+	_setting_toggle("auto_graphics",336,"Automatic quality",app.prefs.auto_graphics,hint_text)
 
-	_setting_section(396,"CAMERA")
-	_setting_name(396,"Tilt","T" if app is SceneTree else "K")
-	_setting_options("tilt",396,TILTS,app.prefs.tilt)
+	_setting_section(380,"CAMERA")
+	_setting_name(380,"Tilt","T" if app is SceneTree else "K")
+	_setting_options("tilt",380,TILTS,app.prefs.tilt)
 
-	_setting_section(448,"GAMEPLAY")
-	_setting_toggle("fade_hud",448,"Hide game bars",app.prefs.get("fade_hud",false),"Move to the top or bottom to show them.","F8")
+	_setting_section(424,"GAMEPLAY")
+	_setting_toggle("fade_hud",424,"Hide game bars",app.prefs.get("fade_hud",false),"Move to the top or bottom to show them.","F8")
 
-	_setting_section(500,"ACCESSIBILITY")
-	_setting_toggle("colorblind",500,"Color-blind markers",app.prefs.colorblind,"Adds contrast to range and health cues.")
-	_setting_name(540,"Interface size")
-	_adjuster("scale",540)
-	slab(Rect2(SET_X+40,540,340,SET_HEIGHT),WELL)
-	label(SET_X+40,564,"%d%%"%app.prefs.scale,_setting_size(20),AQUA,340,heavy)
+	_setting_name(464,"Post stage tags")
+	_setting_options("tag_mode",464,["ALWAYS","ON HOVER","OFF"],app.prefs.get("tag_mode",0))
+
+	_setting_section(508,"ACCESSIBILITY")
+	_setting_toggle("colorblind",508,"Color-blind markers",app.prefs.colorblind,"Adds contrast to range and health cues.")
+	_setting_name(548,"Interface size")
+	_adjuster("scale",548)
+	slab(Rect2(SET_X+40,548,340,SET_HEIGHT),WELL)
+	label(SET_X+40,572,"%d%%"%app.prefs.scale,_setting_size(20),AQUA,340,heavy)
 
 	_setting_section(592,"ADVANCED")
 	_setting_name(592,"Benchmark")
@@ -2671,7 +2692,7 @@ func _best_tower(best:Dictionary):
 	draw_circle(hub,49,BASE,true,-1.,true)
 	var crew:String=game.tower_spec(best.type).name
 	if best.has("stage"):
-		crew+="  /  "+Game.FieldRefits.part(game,best.type,best.stage,best.branch)
+		crew=Offer.heading(game,best)
 	elif best.level>1:
 		var path:Dictionary=game.tower_paths(best.type)[best.branch]
 		crew+="    /    "+(path.cap_name if best.level==3 else path.name)

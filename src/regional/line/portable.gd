@@ -234,7 +234,13 @@ static func cool(g,t:Dictionary,steam:bool):
 		if gun.damage<=0 or gun.cooldown<=0. or not g._in_range(t,gun,t.range):continue
 		if gun.get("cooled_shot",-1)==gun.shots:continue
 		gun.cooled_shot=gun.shots
-		gun.cooldown=maxf(0.,gun.cooldown-(.16 if steam else .08)/gun.rate)
+		var saving:float=(.16 if steam else .08)/gun.rate
+		gun.cooldown=maxf(0.,gun.cooldown-saving)
+		# Each chair owns a firing clock. Adjust the actual hands as well
+		# as the progress indicator, never the initial stagger before firing.
+		if gun.type=="nest":
+			for hand in gun.get("chairs",[]):
+				if hand.fired>0:hand.rest=maxf(0.,hand.rest-saving)
 
 func fire(g,t:Dictionary,e:Dictionary):
 	if (t.type=="gang" and e.type=="chain") or (t.type=="scale" and e.type in ["sling","shop"]):
@@ -248,7 +254,7 @@ func fire(g,t:Dictionary,e:Dictionary):
 			if t.type in ["bell","block"]:
 				if not g._shares_road(e,other) or e.distance<=other.distance or e.distance-other.distance>3.:continue
 			if t.type=="gang" and other.type=="chain":continue # the cart must detach on its own coupling
-			if g._valid(t,other):
+			if g._can_assign(t,other):
 				_stroke(g,t,other)
 				return
 

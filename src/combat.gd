@@ -128,7 +128,9 @@ func _trained(type:String,s:Dictionary)->Dictionary:
 	if s.is_empty():return s
 	if _practices.has(type):s=Practice.panel(s,type,_practices[type])
 	if _training_tips.has(type):s.training=int(_training_tips[type])%3+1
-	if type in ["blade","nest"]:
+	if s.has("stage"):
+		s.summary=preload("res://src/field_perks.gd").figures(s)
+	elif type in ["blade","nest"]:
 		s.summary=("%d × %d   /   %s m"%[s.hands,s.damage,String.num(s.range,2)]) if type=="nest" else "%d hit   /   %s m"%[s.damage,String.num(s.range,2)]
 	elif postings and not TYPES.has(type):
 		# Visiting crews are paid for holds, calls and recoveries. They
@@ -194,8 +196,13 @@ static func _in_range(a: Dictionary, b: Dictionary, radius: float) -> bool:
 
 static func airborne(e:Dictionary)->bool:return Flight.airborne(e)
 
+# A target may survive in a pending event or a copy of the queue after
+# the truck itself has been removed. Never spend another shot on it.
+static func present(e:Dictionary)->bool:
+	return e.get("hp",1)>0 and not e.get("departed",false)
+
 static func _targetable(type:String, e:Dictionary, live:=false) -> bool:
-	if absf(e.x)>-VISIBLE_FROM:return false
+	if absf(e.x)>-VISIBLE_FROM or not present(e):return false
 	if airborne(e):return type in ["repeater","flak","watch"] or (type=="bell" and e.get("windborne",false))
 	if type=="flak":return false
 	if live:return type!="comb" or not (e.burrowed or e.get("afloat",false))
@@ -239,10 +246,12 @@ func _valid(t:Dictionary,e:Dictionary)->bool:
 # Secondary effects keep the same road, sight lines and outreach.
 # A freight brake may also catch a light cab it would never weigh.
 func _valid_side(t:Dictionary,e:Dictionary)->bool:
-	if not _in_range(t,e,t.range):return false
-	if not _targetable(t.type,e,line_contract>=0) and not (t.type=="nest" and t.level==3 and t.branch==0 and airborne(e) and absf(e.x)<=-VISIBLE_FROM):
-		if absf(e.x)>-VISIBLE_FROM:return false
-		if t.type=="flak":
+	if not _in_range(t,e,t.range) or t.get("sold",false):return false
+	if not _targetable(t.type,e,line_contract>=0):
+		if absf(e.x)>-VISIBLE_FROM or not present(e):return false
+		if t.type=="nest":
+			if t.level!=3 or t.branch!=0 or not airborne(e):return false
+		elif t.type=="flak":
 			if t.level!=3 or t.branch!=1 or e.type!="bike" or absf(e.weave)<.55:return false
 		elif t.type!="mortar" or t.branch!=1 or not e.burrowed:
 			return false
@@ -257,6 +266,11 @@ func _valid_side(t:Dictionary,e:Dictionary)->bool:
 	if freight and not freight.can_target(self,t,e):return false
 	return rules.can_target(self,t,e) and not obscured(t,e)
 
+# A dedicated second target follows the same rule as a first target.
+# Splash and automatic strips still act on every actual contact.
+func _can_assign(t:Dictionary,e:Dictionary)->bool:
+	return _valid(t,e) and (not pending or Aim.remaining(self,e)>0)
+
 func _aligned(t:Dictionary,lead:Dictionary)->Dictionary:
 	var origin:=_point(t)
 	var dir:=origin.direction_to(_point(lead))
@@ -267,7 +281,7 @@ func _aligned(t:Dictionary,lead:Dictionary)->Dictionary:
 		if e.id==lead.id or absf(e.get("height",0.)-lead.get("height",0.))>.8:continue
 		var offset:=_point(e)-origin
 		var along:=offset.dot(dir)
-		if along>distance and along<best and absf(offset.cross(dir))<.5 and _valid(t,e):
+		if along>distance and along<best and absf(offset.cross(dir))<.5 and _can_assign(t,e):
 			next=e
 			best=along
 	return next
@@ -308,8 +322,7 @@ func _target(t:Dictionary,exclude:=-1,filter:="")->Dictionary:
 				if not airborne(e):continue
 			"heavy":
 				if not _markable(e):continue
-		if not _valid(t,e):continue
-		if pending and Aim.remaining(self,e)<=0:continue
+		if not _can_assign(t,e):continue
 		# A charging toll cab takes precedence for smart direct fire.
 		# Keep real reach, sight, dead zones and player overrides intact.
 		if smart and e.get("presented",false) and e.warning>0 and t.type in ["repeater","mortar","sight","rack"]:return e
@@ -329,7 +342,7 @@ static func swap_delay(branch:int,air:bool,practice:Dictionary)->float:
 const REPEAT_RELOAD:=.83
 const SUSTAINED_RELOAD:=.88
 func _shoot(t:Dictionary)->void:
-	if t.type=="comb":return
+	if t.type=="comb" or t.get("sold",false):return
 	if t.type in ["nest","blade"]:
 		preload("res://src/regional/line/extra_watch.gd").step(self,t)
 		return
@@ -364,7 +377,7 @@ func _shoot(t:Dictionary)->void:
 	if t.type=="rack" and t.branch==1 and t.get("reserve",false):
 		# The call box listens even while the lower bank is reloading.
 		for boss in enemies:
-			if boss.type=="boss" and boss.warning>0 and _valid(t,boss) and _reserve_ready(t,boss):
+			if boss.type=="boss" and boss.warning>0 and _can_assign(t,boss) and _reserve_ready(t,boss):
 				_call(t,boss)
 				break
 	if t.cooldown>0:
@@ -504,7 +517,8 @@ func _flak(t:Dictionary,wing:Dictionary)->void:
 	var alone:=true
 	for e in enemies.duplicate():
 		if not slots and not (alone and m.has("lone")):break
-		if e.id==wing.id or (pending and Aim.remaining(self,e)<=0) or not airborne(e) or not _targetable("flak",e) or not _in_range(e,wing,m.get("flock",2.25)):continue
+		if e.id==wing.id or not airborne(e) or not _in_range(e,wing,m.get("flock",2.25)):continue
+		if not _can_assign(t,e):continue
 		alone=false
 		if not slots:break
 		_hit(t,e,roundi(t.damage*m.get("secondary",1.)),true,wing,"second")
@@ -564,18 +578,30 @@ func _blast(t:Dictionary,e:Dictionary):
 	events.back().tx=lead.x
 	events.back().tz=lead.y
 
+# Refitting during a shell's flight changes the next shell. Damage,
+# slow, shield bypass and forecast all use the rig that sent this one.
+# The shooter itself stays live for sale cancellation and damage credit.
+static func shell_kit(p:Dictionary)->Dictionary:
+	var t:Dictionary=p.tower
+	if p.get("level",t.get("level",1))==t.get("level",1) and p.get("branch",t.get("branch",-1))==t.get("branch",-1):return t
+	var terms:=t.duplicate()
+	terms.level=p.level
+	terms.branch=p.branch
+	return terms
+
 func _impact(p:Dictionary):
 	events.append({"kind":"impact","type":p.tower.type,"x":p.x,"z":p.z,"height":p.height,"radius":p.radius})
 	var t:Dictionary=p.tower
+	var kit:=shell_kit(p)
 	var tail:={}
 	var best:=INF
 	for e in enemies.duplicate():
-		if airborne(e) or absf(e.get("height",0.)-p.height)>.85 or not _in_range(p,e,p.radius) or _deck_shields(e):continue
+		if not present(e) or airborne(e) or absf(e.get("height",0.)-p.height)>.85 or not _in_range(p,e,p.radius) or _deck_shields(e):continue
 		if p.sound:
 			# A listening round is aimed at one vibration. No reveal
 			# or splash damage for a second drill under the same shell.
 			if e.id==p.target:
-				_hit(t,e,roundi(p.damage*(1.25 if p.level==3 and e.burrowed else 1.)),false,{},"direct")
+				_hit(t,e,roundi(p.damage*(1.25 if p.level==3 and e.burrowed else 1.)),false,{},"direct",-1.,kit)
 			continue
 		if not _targetable("mortar",e,line_contract>=0):continue
 		if e.jammed and e.distance<best and _in_range(t,e,t.range):
@@ -586,7 +612,7 @@ func _impact(p:Dictionary):
 		var damage:int=p.damage
 		if t.has("practice"):
 			damage=roundi(damage*t.practice.get("primary" if e.id==p.target else "secondary",1.))
-		_hit(t,e,damage,false,{},"direct" if e.id==p.target else "")
+		_hit(t,e,damage,false,{},"direct" if e.id==p.target else "",-1.,kit)
 	if p.kind=="lob" and p.jam and p.level==3 and p.branch==0 and tail:
 		var after:=p.duplicate()
 		after.kind="after"
@@ -606,7 +632,7 @@ func _delayed():
 			continue
 		if p.kind=="sky":
 			for e in enemies:
-				if airborne(e) and e.id not in p.used and _in_range(p,e,1.45) and _targetable("flak",e):
+				if airborne(e) and e.id not in p.used and _in_range(p,e,1.45) and _can_assign(p.tower,e):
 					_hit(p.tower,e,p.tower.damage,true,{},"ceiling")
 					p.time=0.
 					break
@@ -807,9 +833,10 @@ func guarded_hit(t:Dictionary,e:Dictionary,hit:int,projected_hp:=-1)->int:
 	if e.get("drill_echo",0.)>0. and e.burrowed:return hit
 	return ceili(hit*.5)
 
-func _hit(tower: Dictionary, enemy: Dictionary, damage: int, show_shot := true, source := {}, extra := "", radius := -1.0) -> void:
-	if enemy.hp<=0:return
+func _hit(tower: Dictionary, enemy: Dictionary, damage: int, show_shot := true, source := {}, extra := "", radius := -1.0, fired := {}) -> void:
+	if not present(enemy):return
 	if line_contract<0 and enemy.get("burrowed",false) and not (tower.type=="mortar" and tower.branch==1):return
+	var kit:=tower if fired.is_empty() else fired
 	var previous:int=enemy.hp
 	if show_shot:
 		_trace(tower,enemy,source,extra,tower.radius if radius<0. else radius)
@@ -822,7 +849,7 @@ func _hit(tower: Dictionary, enemy: Dictionary, damage: int, show_shot := true, 
 	if tower.type=="mortar":
 		var splash:=not show_shot and extra!="direct" and _markable(enemy)
 		if enemy.jammed:damage=roundi(damage*(1.15 if splash else JAM_MULTIPLIER))
-		if tower.level==3 and tower.branch==0:_slow(enemy,.7,.4 if splash else 1.,tower)
+		if kit.level==3 and kit.branch==0:_slow(enemy,.7,.4 if splash else 1.,tower)
 	elif tower.type=="winch":
 		_cable(tower,enemy)
 	if tower.has("practice") and tower.practice.has("victim"):
@@ -831,7 +858,7 @@ func _hit(tower: Dictionary, enemy: Dictionary, damage: int, show_shot := true, 
 		if not screened(tower.type,enemy.type) or enemy.get("spot",0.)>0. or enemy.get("screen_hit",tower.type)!=tower.type:
 			enemy.screen_open=true
 		else:enemy.screen_hit=tower.type
-	damage=guarded_hit(tower,enemy,damage)
+	damage=guarded_hit(kit,enemy,damage)
 	if postings:postings.assist(self,tower,enemy,damage)
 	if enemy.get("spot",0.)>0.:
 		# Credit the lookout with actual additional damage, excluding overkill.

@@ -16,6 +16,9 @@ func _draw():
 	var g:Game=app.g
 	_surface(g.map.palette)
 	_survey(g)
+	if app.hud_visible and g.tag_mode!=2:
+		app.signals.reserve_plate_space(occupied,g)
+		preload("res://src/stage_plate.gd").paint(self,g)
 	if g.spill:_wash(g)
 	RoadKit.paint(self,g)
 	_drivers.clear()

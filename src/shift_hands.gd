@@ -78,6 +78,7 @@ static func attend(post:Node3D,job:String,level:int,branch:int,t:Dictionary={},n
 	if hands.visible:hands.work(t,now)
 
 static func training(sill:Node3D,t:Dictionary):
+	if t.has("stage") and t.has("id"):preload("res://src/stage_plate.gd").register(sill,t.id)
 	var turns:int=t.get("training",0)
 	if turns==0 or sill.has_meta("training"):return
 	var b:=Kit.new()
@@ -99,6 +100,9 @@ func station(post:Node3D,job:String,level:int,branch:int):
 	platform=Node3D.new()
 	add_child(platform)
 	var seat:Vector3=STEP.get(job,Vector3.ZERO)
+	# The long Q3 burner sweeps past the pourer's shoulder. Move
+	# his whole walkboard, including the controls and its two braces.
+	if job=="pitch" and level==3 and branch==0:seat+=Z*.077
 	if joint:
 		platform.position=joint.position
 		match job:

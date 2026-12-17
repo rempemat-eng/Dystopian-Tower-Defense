@@ -50,7 +50,23 @@ static func remaining(g,e:Dictionary)->int:
 	var hp:int=e.hp
 	if not g.pending or g.airborne(e) or (e.burrowed and g.line_contract<0) or g._deck_shields(e):return hp
 	var plates:int=e.armor
-	for p in g.pending:
+	# Simultaneous landings are resolved from the back of the queue.
+	# One plate absorbs whichever lands first, even if its load is lighter.
+	var impacts:Array=g.pending
+	if impacts.size()>1 and plates:
+		impacts=impacts.duplicate()
+		# Each shell shares a fixed flight time. Visit earlier releases
+		# first and keep reverse order only within a release tick.
+		var a:=0
+		while a<impacts.size():
+			var b:=a+1
+			while b<impacts.size() and impacts[b].time==impacts[a].time:b+=1
+			for i in (b-a)/2:
+				var tmp=impacts[a+i]
+				impacts[a+i]=impacts[b-1-i]
+				impacts[b-1-i]=tmp
+			a=b
+	for p in impacts:
 		if p.kind not in ["lob","after"] or p.sound or p.tower.get("sold",false):continue
 		if absf(p.height-e.get("height",0.))>.85:continue
 		if point(g,e,p.time).distance_squared_to(Vector2(p.x,p.z))>p.radius*p.radius:continue
@@ -61,13 +77,23 @@ static func remaining(g,e:Dictionary)->int:
 		var mode:Dictionary=p.tower.get("practice",{})
 		if mode:d=roundi(d*mode.get("primary" if p.target==e.id else "secondary",1.))
 		if e.jammed:d=roundi(d*(1.15 if p.target!=e.id and g._markable(e) else g.JAM_MULTIPLIER))
-		hp-=g.guarded_hit(p.tower,e,d,hp)
+		if mode.has("victim"):d=roundi(d*g.Practice.factor(mode,mode.victim,e))
+		var take:float=ceilf(p.time/g.TICK-.000001)*g.TICK
+		var active:bool=e.get("spot",0.)>take
+		var hit:int=g.guarded_hit(g.shell_kit(p),e,d,hp)
+		if active:
+			var extra:float=g.Practice.mark(e.get("observer",{}),e)
+			if g.line_contract>=0 and (e.type=="dray" or e.get("cover",0.)>take) and e.get("lamp_until",0.)>e.age+take and e.get("lamp",{}):
+				extra=maxf(extra,maxf(.4,g.Practice.mark(e.lamp,e)))
+			hit+=roundi(hit*extra)
+		hp-=hit
+		if hp<=0:return hp
 	return hp
 
 static func group(g,e:Dictionary,radius:float,sky:bool)->int:
 	var number:=0
 	for other in g.enemies:
-		if other.id==e.id or g.airborne(other)!=sky:continue
+		if other.id==e.id or not g.present(other) or g.airborne(other)!=sky:continue
 		if not sky and ((other.burrowed and g.line_contract<0) or absf(e.get("height",0.)-other.get("height",0.))>.85):continue
 		if g._in_range(e,other,radius):number+=1
 	return number

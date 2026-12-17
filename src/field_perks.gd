@@ -69,3 +69,92 @@ const COPY:={
 static func describe(job:String,branch:int,cap:bool)->String:
 	if not COPY.has(job) or branch not in [0,1]:return ""
 	return COPY[job][int(cap)][branch]
+
+# Base figures at the installed rank. A gunner's rate is per gun and
+# support tools get no invented hit. Conditional bonuses stay in the hint.
+static func figures(s:Dictionary)->String:
+	var power:=""
+	if s.damage>0:
+		if s.has("hands"):power="%d×"%s.hands
+		power+="%d hit   "%s.damage
+	return "%s%s/s   %s m"%[power,String.num(s.rate,3),String.num(s.range,4)]
+
+# Quote one useful physical result at each step. Read the priced, trained
+# offer itself so e.g. Deep anchor changes both cards, not only the left.
+static func effect(job:String,s:Dictionary)->String:
+	var m:Dictionary=s.get("practice",{})
+	var left:bool=s.branch==0
+	var right:bool=s.branch==1
+	var cap:bool=s.level==3
+	var hold:float=m.get("hold",0.)
+	match job:
+		"repeater":return "%d rounds per burst"%((14 if left else 7)+m.get("burst",0))
+		"comb":
+			var hold_text:="2.5 s heavy, 1.4 s light" if m.has("weighted") else "1.8 s brake"
+			if right and cap:return "1 heavy   ·   "+("2.5 s brake" if m.has("weighted") else hold_text)
+			return "%d×  %s"%[s.crossings,hold_text] if m.has("weighted") else "%d passes   ·   %s"%[s.crossings,hold_text]
+		"mortar":
+			var direct:="   ·   %d direct"%roundi(s.damage*m.primary) if m.has("primary") else ""
+			return "%s m blast%s"%[String.num(s.radius,2),direct]
+		"winch":
+			var seconds:=hold+(1.4 if left else (.43 if right else .7))
+			var brake:=roundi(100.*((.56 if left else .42)-m.get("drag",0.)))
+			return "%d%% slower for %s s"%[brake,String.num(seconds,2)]
+		"sight":
+			var focus:Array=m.get("focus",[1.,1.,1.])
+			return "Hits   %d → %d → %d"%[roundi(s.damage*focus[0]),roundi(s.damage*1.5*focus[1]),roundi(s.damage*2.*focus[2])]
+		"pitch":
+			var angle:=roundi(rad_to_deg(2.*(.62 if left else (.235 if right else .41))))
+			return "%d° spray   ·   %s s burn"%[angle,String.num(m.get("burn",1.75),2)]
+		"flak":return "Up to %d aircraft   ·   2.25 m"%(3 if left else 2)
+		"rack":return "Strips %d plates per hit"%m.get("strip",4)
+		"watch":
+			var seconds:=.97 if left else ((2.5 if cap else 1.5) if right else .58)
+			return "+30%%   ·   %s s mark"%String.num(seconds,2)
+		"standpipe":return "%s m push   ·   1 s spray"%String.num(m.get("push",.9),3)
+		"gang":
+			var pin:=(.7 if left and cap else 0.)+(.6 if m.has("brake") else 0.)
+			var slow:="71% brake   ·   1.8 s" if left else "35% brake   ·   1.15 s"
+			return slow+("   ·   %s s stop"%String.num(pin,1) if pin else "")
+		"scale":return "77%% slower for %s s"%String.num(hold+(2.2 if left else 1.16),2)
+		"condenser":return "%s s rinse   ·   %s"%[String.num(hold+(3.25 if left else 1.95),2),"1.32 s brake" if left else "0.75 s brake"]
+		"sorter":return "2 s mark"+("   ·   1 s brake" if m.has("brake") else "")
+		"decant":return "51%% slower for %s s"%String.num(hold+(2. if left else .93),2)
+		"capstan":return "79%% slower for %s s"%String.num(hold+(2.6 if left else 1.3),2)
+		"grit":return "58%% slower for %s s"%String.num(hold+(3. if left else 1.73),2)
+		"blade":return "%d plates   ·   %s s wind-up"%[s.teeth,String.num(s.wind,2)]
+		"nest":return "%d gunners   ·   per gun"%s.hands
+	return ""
+
+# Conditional effects describe the scope of the base numbers without
+# promising a bonus against every vehicle.
+static func conditions(job:String,s:Dictionary)->String:
+	var m:Dictionary=s.get("practice",{})
+	match job:
+		"mortar":return "Full blast over cover." if m.has("open") else "Half radius over cover."
+		"watch":
+			var bonus:=" +45% on "+("aircraft." if m.mark=="kite" else "queues.") if m.has("mark") else ""
+			return "+40% on felt or drays."+bonus
+		"standpipe":return "Spray slows up to 2 light followers by 45%."
+		"repeater":
+			if m.has("cadence"):return "+15% rate against "+("aircraft." if m.cadence=="kite" else "queues.")
+		"flak":
+			if m.has("lone"):return "+30% rate on lone aircraft, −20% on groups."
+			if m.has("secondary"):return "+20% on secondary hits."
+		"comb":
+			if m.has("last"):return "Double damage on the last pass."
+	if m.has("victim"):
+		var group:String={"bike":"Runners","clear":"free traffic","heavy":"heavies","jam":"queues"}[m.victim]
+		if m.yes>1.:return "+%d%% against %s."%[roundi(100.*(m.yes-1.)),group]
+		return "+%d%% against light traffic."%roundi(100.*(m.no-1.))
+	return ""
+
+static func benefit(job:String,s:Dictionary)->String:
+	if s.stage<4:return "Choose left or right after III." if s.stage==2 else "Opens both refit choices."
+	if s.stage==5:return "One upgrade left on this path."
+	if s.stage==4 and s.branch==0:
+		if job in ["scale","decant","capstan","grit","winch"]:return "Brakes vehicles for longer."
+		if job=="watch":return "Marks last longer."
+	if job=="gang" and s.stage==6 and s.branch==0 and s.get("practice",{}).has("brake"):
+		return "Stops for 1.3 seconds before braking."
+	return describe(job,s.branch,s.stage==6)

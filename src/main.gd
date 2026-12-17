@@ -223,6 +223,7 @@ func _tilt_view():
 
 func _update_pref(key:String):
 	match key:
+		"tag_mode0","tag_mode1","tag_mode2": prefs.tag_mode=int(key.right(1))
 		"tilt0","tilt1","tilt2": set_tilt(int(key.right(1)))
 		"sound": prefs.muted=not prefs.muted
 		"graphics0","graphics1","graphics2":
@@ -432,6 +433,7 @@ func _process(delta):
 					tutor.begin()
 			else:
 				_close_shift()
+		_stage_hover()
 		rigs.sync(game,clock)
 		if rigs.scenery and rigs.scenery.has_method("hoist"):
 			var at:=Vector2.ZERO
@@ -504,6 +506,13 @@ func on_board(p:Vector2) -> bool:
 func pump_target(p:Vector2) -> int:
 	var bank:=preload("res://src/tide_signs.gd").hit(self,p)
 	return bank if bank>=0 else game.rules.nearest(game,Map.ground(p-layer.position))
+
+func _stage_hover():
+	game.tag_mode=prefs.get("tag_mode",0)
+	if game.tag_mode==1 and modal=="" and not chosen and not aimed_spell and on_board(cursor):
+		game.tag_hover=game.tower_at(tower_at_pixel(cursor))
+	elif game.tag_hover:
+		game.tag_hover={}
 
 func tower_at_pixel(p:Vector2) -> int:
 	var nearest := -1

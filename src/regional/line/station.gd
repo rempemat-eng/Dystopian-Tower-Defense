@@ -274,7 +274,7 @@ func _release(advance:bool):
 			host.prefs.zoom=roundi(line.lens.zoom*100.)
 			host.prefs.fullscreen=line.prefs.get("fullscreen",host.prefs.fullscreen)
 			host.prefs.tilt=line.tilt
-			for pref in ["graphics","scale","auto_graphics","music","effects","colorblind"]:
+			for pref in ["graphics","scale","auto_graphics","music","effects","colorblind","tag_mode"]:
 				host.prefs[pref]=line.prefs[pref]
 			host.prefs.shadows=line.prefs.get("shadows",true)
 			host.prefs.muted=line.muted
