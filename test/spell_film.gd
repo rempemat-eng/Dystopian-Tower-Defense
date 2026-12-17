@@ -56,6 +56,7 @@ func _approach()->bool:
 
 func _record():
 	root.unfocusable=true
+	root.content_scale_size=Vector2i(1280,720)
 	spell=OS.get_cmdline_user_args()[0] if OS.get_cmdline_user_args() else "spill"
 	if not ORDERS.has(spell) or root.size!=SIZE or Engine.get_write_movie_path().is_empty():
 		push_error("Run spill, charge or blockade in a native 1920x1080 movie window.")

@@ -49,13 +49,15 @@ func sync(game,time:float,joining:bool):
 		if age>=SETTLE:
 			runs.erase(id)
 			continue
-		if not visible:
-			broken.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
-			visible=true
 		_fault(game.map,cut,1.-smoothstep(.12,SETTLE,age))
 	if visible:broken.surface_end()
 
 func _face(a:Vector3,b:Vector3,c:Vector3,tint:Color):
+	# At the last fraction of the fade a run can have no raised plates.
+	# ImmediateMesh rejects closing a batch with no vertices.
+	if not visible:
+		broken.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
+		visible=true
 	var normal:=(b-a).cross(c-a).normalized()
 	if normal.y<0.:normal=-normal
 	broken.surface_set_normal(normal)

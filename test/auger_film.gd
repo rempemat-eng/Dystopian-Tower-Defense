@@ -48,6 +48,7 @@ func _approach()->bool:
 
 func _record():
 	root.unfocusable=true
+	root.content_scale_size=Vector2i(1280,720)
 	if root.size!=SIZE or Engine.get_write_movie_path().is_empty():
 		push_error("Run in a native 1920x1080 movie window.")
 		quit(1)

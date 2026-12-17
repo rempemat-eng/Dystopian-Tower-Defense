@@ -43,5 +43,15 @@ func _initialize():
 	check(Trail.depth(d,0.,0.,true)==1.,"Camera joins recover the buried pose")
 	d.burrowed=false
 	check(Trail.depth(d,1.,.05,false)>0.,"Cutter resurfaces over several frames")
+	var trail:=Trail.new()
+	var site:={"map":preload("res://src/map.gd").new(1),"enemies":[]}
+	trail.runs[1]={"grade":0,"start":4.,"tip":7.,"at":1.,"height":0.}
+	trail.sync(site,1.1,false)
+	check(trail.visible and trail.mesh.get_surface_count()==1,"Raised asphalt uses one batch")
+	trail.sync(site,1.899,false)
+	check(not trail.visible and not trail.mesh.get_surface_count(),"Hide fully settled plates before expiring their run")
+	trail.sync(site,2.,false)
+	check(trail.runs.is_empty(),"Forget the last furrow")
+	trail.free()
 	print("Road motion: %d checks, %d failed"%[count,failed])
 	quit(int(failed>0))
