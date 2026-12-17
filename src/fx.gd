@@ -1,4 +1,5 @@
 extends Node2D
+const Words=preload("res://src/access/words.gd")
 const Frame=preload("res://src/window_frame.gd")
 ## All particles are a function of simulation age. Pausing and changing speed
 ## affect debris, smoke and damage cues together, without per-particle nodes.
@@ -425,7 +426,7 @@ func _priority(t: Dictionary, selected: bool, hovered: bool) -> void:
 	if not _visible_anchor(_point(t)):return
 	if not selected and not hovered:return
 	var base:=_point(t).round()
-	var caption:=Survey.stamp(_aim_reason(app.game,t,_focus if selected else EMPTY))
+	var caption:=Survey.stamp(Words.text(_aim_reason(app.game,t,_focus if selected else EMPTY)))
 	const TYPE_SIZE:=12
 	var width:=ceili(FONT.get_string_size(caption,HORIZONTAL_ALIGNMENT_LEFT,-1,TYPE_SIZE).x)+6
 	var span:=Map.pixels().x*Map.tower_scale()
@@ -700,7 +701,7 @@ func _entry_name(map:Map,e:Dictionary)->void:
 		var box:=Rect2(anchor-Vector2(53,11),Vector2(106,22))
 		if box.position.y<84 or box.end.y>608 or not _free(box):continue
 		occupied.append(box)
-		var nameplate:=BossSignals.caption(e,"")
+		var nameplate:=Words.text(BossSignals.caption(e,""))
 		var pos:=box.position+Vector2(8,16)
 		draw_string_outline(FONT,pos,nameplate,HORIZONTAL_ALIGNMENT_CENTER,90,14,3,INK)
 		draw_string(FONT,pos,nameplate,HORIZONTAL_ALIGNMENT_CENTER,90,14,GOLD)
@@ -713,7 +714,7 @@ func _boss_badge(e: Dictionary, bar: Rect2) -> void:
 		# reserve still at risk. The white line below is the cab's gauge.
 		var pos:=_label_slot(bar.get_center()-Vector2(0,24),106)
 		var debit:int=app.game.take_at_gate(e.damage) if app.game.limited() else e.damage
-		var text:="DRAW   −%d"%debit if debit else "DEPOT SEALED"
+		var text:=Words.line("DRAW   −{debit}",{"debit":debit}) if debit else Words.text("DEPOT SEALED")
 		draw_string_outline(FONT,pos,text,HORIZONTAL_ALIGNMENT_CENTER,106,14,3,INK)
 		draw_string(FONT,pos,text,HORIZONTAL_ALIGNMENT_CENTER,106,14,LIGHT)
 		for i in 2:
@@ -731,7 +732,7 @@ func _boss_badge(e: Dictionary, bar: Rect2) -> void:
 		draw_rect(Rect2(p,Vector2(10,3)), GOLD)
 	var cue := BossSignals.warning(app.game,e)
 	if not e.rush and e.armor<=4 and cue!="miss":return
-	var caption := BossSignals.caption(e,"miss" if cue=="miss" else "")
+	var caption := Words.text(BossSignals.caption(e,"miss" if cue=="miss" else ""))
 	var accent := LIGHT if e.rush > 0 else GOLD
 	if cue: accent = LIGHT.lerp(FOAM if cue=="tug" else GOLD,.5+.5*sin(app.clock*18))
 	var pos := _label_slot(bar.get_center()-Vector2(0,21),106)
@@ -1015,7 +1016,7 @@ func _health(e: Dictionary, high_contrast: bool, urgent: bool) -> void:
 		if e.id == _inspect:
 			var pos := _label_slot(bar.get_center()-Vector2(0,46 if boss else 18),106)
 			draw_rect(Rect2(pos-Vector2(0,16),Vector2(106,19)),INK)
-			draw_string(FONT,pos-Vector2(0,2),_delay_caption(e),HORIZONTAL_ALIGNMENT_CENTER,106,15,GOLD)
+			draw_string(FONT,pos-Vector2(0,2),Words.text(_delay_caption(e)),HORIZONTAL_ALIGNMENT_CENTER,106,15,GOLD)
 
 func _nut(at: Vector2, radius: float, paint: Color) -> void:
 	for i in 6:
@@ -1070,10 +1071,10 @@ func _wreck(w: Dictionary, driver: Dictionary, time: float, contrast: bool, poin
 		elif w.get("scorched",false):
 			draw_line(nut+Vector2(-4,4),nut+Vector2(4,-4),INK,3.,true)
 			draw_line(nut+Vector2(-4,4),nut+Vector2(4,-4),EMBER,1.3,true)
-	var text:=str(w.value)
+	var text:=Words.text(str(w.value))
 	if hover and not repair and driver.is_empty():
 		var limit:=Game.scorched_price(Game.WRECK_CAP) if w.get("scorched",false) else Game.WRECK_CAP
-		var tip:="TAKE %d  /  MAX %d"%[w.value,limit]
+		var tip:=Words.line("TAKE {price}  /  MAX {limit}",{"price":w.value,"limit":limit})
 		draw_string_outline(FONT,c-Vector2(59,12),tip,HORIZONTAL_ALIGNMENT_CENTER,118,15,3,KEYLINE)
 		draw_string(FONT,c-Vector2(59,12),tip,HORIZONTAL_ALIGNMENT_CENTER,118,15,LIGHT)
 	var weight:=17 if hover or contrast else 15
@@ -1097,7 +1098,7 @@ func _wreck(w: Dictionary, driver: Dictionary, time: float, contrast: bool, poin
 			var paint:=preload("res://src/union_mark.gd").tint("winch")
 			draw_dashed_line(stem,hitch,INK,3.,4.,true,true)
 			draw_dashed_line(stem,hitch,paint,1.,4.,true,true)
-	var action:="TOWING" if w.hooked else ("REBUILD" if repair else "HOOKING")
+	var action:=Words.text("TOWING" if w.hooked else ("REBUILD" if repair else "HOOKING"))
 	draw_string_outline(FONT,pos-Vector2(0,2),action,HORIZONTAL_ALIGNMENT_CENTER,80,14,3,KEYLINE)
 	draw_string(FONT,pos-Vector2(0,2),action,HORIZONTAL_ALIGNMENT_CENTER,80,14,LIGHT if contrast else tint)
 	if not w.hooked:
@@ -1717,6 +1718,7 @@ func _label_slot(pos: Vector2, width: int) -> Vector2:
 	return start + Vector2(0,17)
 
 func _text(pos: Vector2, label: String, tint: Color, alpha: float, width: int) -> void:
+	label=Words.text(label)
 	draw_string_outline(FONT,pos,label,HORIZONTAL_ALIGNMENT_CENTER,width,18,4,Color(INK,alpha))
 	draw_string(FONT,pos,label,HORIZONTAL_ALIGNMENT_CENTER,width,18,Color(tint,alpha))
 

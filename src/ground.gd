@@ -1,4 +1,5 @@
 extends Node2D
+const Words=preload("res://src/access/words.gd")
 const Radius=preload("res://src/field_radius.gd")
 const Offer=preload("res://src/field_offer.gd")
 const Frame=preload("res://src/window_frame.gd")
@@ -153,4 +154,4 @@ func _flight_path(wave:int):
 	var pos:=peg+Vector2(-42,9 if peg.y<132. else -33)
 	pos.x=clampf(pos.x,4.,1189.)
 	draw_rect(Rect2(pos,Vector2(87,21)),Color("202728"))
-	draw_string(FONT,pos+Vector2(0,16),"GLIDERS   »",HORIZONTAL_ALIGNMENT_CENTER,87,15,GOLD)
+	draw_string(FONT,pos+Vector2(0,16),Words.text("GLIDERS   »"),HORIZONTAL_ALIGNMENT_CENTER,87,15,GOLD)

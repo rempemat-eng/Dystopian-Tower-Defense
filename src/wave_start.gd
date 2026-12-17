@@ -12,7 +12,7 @@ func forget():
 
 func take(game,now:float):
 	forget()
-	if game.phase!="build":return
+	if game.phase!="build" or game.line_contract==3:return
 	wave=game.wave
 	clock=now
 	_copy(game)

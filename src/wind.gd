@@ -1,4 +1,5 @@
 extends Node2D
+const Words=preload("res://src/access/words.gd")
 ## Limekiln's fan and chalk share the traffic clock. Everything in the wedge,
 ## including the cursor bearing, goes through the board's ground projection.
 const Map=preload("res://src/map.gd")
@@ -123,8 +124,8 @@ func _manifest(wave:Dictionary):
 		var tip:=tail+Vector2(-5 if i else 5,0)
 		draw_rect(plate,Color("171f21f2"))
 		draw_rect(Rect2(p+Vector2(plate.size.x-4 if i else 0,0),Vector2(4,27)),tint)
-		draw_string(HEAVY,text,("RAIL" if i else "HIGH")+"   %02d"%count,HORIZONTAL_ALIGNMENT_LEFT,-1,17,tint)
-		if tippers:draw_string(FONT,text+Vector2(80,0),"%d TIPPER"%tippers+("S" if tippers!=1 else ""),HORIZONTAL_ALIGNMENT_LEFT,-1,16,CHALK)
+		draw_string(HEAVY,text,Words.text("RAIL" if i else "HIGH")+"   "+Words.text("%02d"%count),HORIZONTAL_ALIGNMENT_LEFT,-1,17,tint)
+		if tippers:draw_string(FONT,text+Vector2(80,0),Words.count("{count} TIPPER","{count} TIPPERS",tippers),HORIZONTAL_ALIGNMENT_LEFT,-1,16,CHALK)
 		draw_polyline([tail-Vector2(0,5),tip,tail+Vector2(0,5)],tint,3,true)
 
 func _tag_paint(r:Rect2,tint:Color):
@@ -133,7 +134,7 @@ func _tag_paint(r:Rect2,tint:Color):
 	draw_rect(r.grow(2),INK)
 	draw_rect(r,tint)
 	draw_colored_polygon([Vector2(p.x-6,r.end.y),Vector2(p.x+6,r.end.y),Vector2(p.x,r.end.y+6)],INK)
-	draw_string(HEAVY,r.position+Vector2(0,19)*z,"CLICK TO SET",HORIZONTAL_ALIGNMENT_CENTER,r.size.x,roundi(16*z),INK)
+	draw_string(HEAVY,r.position+Vector2(0,19)*z,Words.text("CLICK TO SET"),HORIZONTAL_ALIGNMENT_CENTER,r.size.x,roundi(16*z),INK)
 
 func _projection(origin:Vector2,a:float,tint:Color):
 	var rim:=PackedVector2Array()
@@ -440,4 +441,4 @@ func _blind(p:Vector2,compact:bool):
 		markers.append(tip)
 		draw_rect(tip,INK)
 		var caption:="CHALK   /   Slower tracking until the fan passes" if app.game.line_contract>=0 else "DUST   /   Blocks direct ground shots past %.0f m"%Game.DUST_REACH
-		draw_string(FONT,at+Vector2(0,18),caption,HORIZONTAL_ALIGNMENT_CENTER,280,16,CHALK)
+		draw_string(FONT,at+Vector2(0,18),Words.text(caption),HORIZONTAL_ALIGNMENT_CENTER,280,16,CHALK)

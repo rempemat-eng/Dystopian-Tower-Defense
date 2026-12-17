@@ -1058,6 +1058,16 @@ func _input(event):
 		return
 	overlay.quiet.input(overlay,event,overlay.ui_zoom())
 	if guide:return
+	if (overlay.key_survey.visible or (event is InputEventKey and event.shift_pressed)) and not modal and not ending and not overlay.drawn_modal and not tutor.practicing() and game.phase in ["build","wave"]:
+		var area:=Rect2(0,48.*overlay.ui_zoom()-Frame.extra,1280,720.+2.*Frame.extra-118.*overlay.ui_zoom())
+		if overlay.key_survey.handle(event,cursor,area):
+			if overlay.menu_cursor:overlay.menu_cursor.clear()
+			surveyor.stop()
+			dragging=false
+			cursor=overlay.key_survey.point
+			if overlay.key_survey.submit and on_board(cursor) and not overlay.hit(cursor):click(cursor)
+			overlay.queue_redraw()
+			return
 	if not ending and overlay.drawn_modal==modal and (modal or overlay.menu_cursor or (event is InputEventKey and event.keycode==KEY_TAB)):
 		if overlay.navigate(event,true):return
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_F8 and not (event.meta_pressed or event.ctrl_pressed) and modal in ["","settings","pause"]:

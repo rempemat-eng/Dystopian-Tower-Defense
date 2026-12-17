@@ -21,7 +21,11 @@ func clear():
 func _draw():
 	var page=get_parent()
 	if current and current in page.controls:
-		draw_rect(page.controls[current].grow(-2),Color("f0c974"),false,2.)
+		# Two values keep focus legible on light chapter tabs, the gold
+		# primary action and the nearly black index alike.
+		var frame:Rect2=page.controls[current].grow(-2)
+		draw_rect(frame,Color("142227"),false,4.)
+		draw_rect(frame,Color("ffe1a1"),false,2.)
 
 func _refresh():
 	if not current:return

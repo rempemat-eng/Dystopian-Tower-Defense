@@ -196,7 +196,7 @@ func show_cards(ids:Array,browse:bool=false):
 		issued.append(id)
 		sections[2 if id in SPELLS else int(id.begins_with("v:"))].append(id)
 	for i in 2:
-		sections[i].sort_custom(func(a,b):return CARDS[a][0]<CARDS[b][0])
+		sections[i].sort_custom(func(a,b):return Words.text(CARDS[a][0])<Words.text(CARDS[b][0]))
 	# Keep the three keys in dock order even on a restored profile.
 	sections[2].sort_custom(func(a,b):return Aid.Rules.IDS.find(a.substr(2))<Aid.Rules.IDS.find(b.substr(2)))
 	section=0
@@ -215,6 +215,7 @@ func show_cards(ids:Array,browse:bool=false):
 
 func dismiss():
 	if not visible:return
+	if menu_cursor:menu_cursor.clear()
 	hide()
 	controls.clear()
 	closed.emit()
@@ -282,7 +283,7 @@ func _find_name(letter:String):
 	for start:String in [_prefix+letter,letter]:
 		for i in listing.size():
 			var slot:=(current+i+int(start.length()==1))%listing.size()
-			var title:String=record(listing[slot])[0]
+			var title:=Words.text(record(listing[slot])[0])
 			if title.to_upper().begins_with(start):
 				select_card(slot)
 				_prefix=start
@@ -294,6 +295,8 @@ func _input(event:InputEvent):
 	if navigate(event):return
 	get_viewport().set_input_as_handled()
 	if event is InputEventKey and event.pressed and not event.echo:
+		hover_key=""
+		held_key=""
 		match event.keycode:
 			KEY_ESCAPE:dismiss()
 			KEY_LEFT,KEY_UP:_act("prev")
@@ -309,8 +312,10 @@ func _input(event:InputEvent):
 			KEY_HOME:select_card(0)
 			KEY_END:select_card(listing.size()-1)
 			_:
-				if event.keycode>=KEY_A and event.keycode<=KEY_Z and not (event.ctrl_pressed or event.meta_pressed or event.alt_pressed):
-					_find_name(String.chr(event.keycode))
+				if event.ctrl_pressed or event.meta_pressed or event.alt_pressed:return
+				# Search the displayed name, respecting the active keyboard layout.
+				if event.unicode>=0x20:_find_name(String.chr(event.unicode).to_upper())
+				elif event.keycode>=KEY_A and event.keycode<=KEY_Z:_find_name(String.chr(event.keycode))
 	elif event is InputEventMouse:
 		var k:=""
 		for id in controls:
@@ -332,6 +337,7 @@ func _input(event:InputEvent):
 				_act("prev" if event.button_index==MOUSE_BUTTON_WHEEL_UP else "next")
 
 static func lines(text:String,size:int,width:int)->PackedStringArray:
+	text=Words.text(text)
 	var result:=PackedStringArray()
 	var piece:=""
 	for word in text.split(" "):
@@ -396,7 +402,7 @@ func _directory():
 	box(x+INDEX_WIDTH,y+80,1,PANEL_HEIGHT-104,RULE)
 	box(x+24,y+PANEL_HEIGHT-80,264,1,RULE)
 	for i in 2:
-		label(x+24,y+PANEL_HEIGHT-48+i*24,["PG UP  /  PG DN","A–Z"][i],16,ICE,-1,heavy)
+		label(x+24,y+PANEL_HEIGHT-48+i*24,["PG UP  /  PG DN","TYPE"][i],16,ICE,-1,heavy)
 		label(x+152,y+PANEL_HEIGHT-48+i*24,["CHANGE INDEX","FIND BY NAME"][i],16,SUB,-1,heavy)
 
 func _blueprint(x:float,y:float,id:String,_tint:Color):
@@ -456,14 +462,14 @@ func _draw():
 	if id:
 		var data:Array=record(id)
 		var origin:=x+COPY_X
-		var title:String=data[0].to_upper()
+		var title:String=Words.caps(data[0])
 		var category:="HAUL BOARD    /    FINAL MACHINE" if job in ENDS else "HAUL BOARD"
 		slab(Rect2(x+24,y+80,672,208 if archive and not crew else 176),PaintCode.wash(job,INK) if crew else WELL,6)
 		if spell:
 			var index:=Aid.Rules.IDS.find(job)
-			category="OPTIONAL    /    %s    ·    BASE %d SCRAP    ·    %d s COOLDOWN"%[Aid.Rules.KEYS[index],Aid.Rules.COSTS[index],Aid.Rules.COOLDOWNS[index]]
+			category=Words.line("OPTIONAL    /    {key}    ·    BASE {cost} SCRAP    ·    {seconds} s COOLDOWN",{"key":Aid.Rules.KEYS[index],"cost":Aid.Rules.COSTS[index],"seconds":int(Aid.Rules.COOLDOWNS[index])})
 		if crew:
-			category=PaintCode.TITLES[PaintCode.DEPTS[job]].to_upper()
+			category=Words.caps(PaintCode.TITLES[PaintCode.DEPTS[job]])
 			slab(Rect2(origin,y+88,32,32),PaintCode.tint(job).darkened(.31),3)
 			PaintCode.draw(self,job,Vector2(origin+16,y+104),28.)
 		_blueprint(x+32,y+(112 if archive and not crew else 96),id,mark)

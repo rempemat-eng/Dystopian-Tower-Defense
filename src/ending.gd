@@ -1,4 +1,5 @@
 extends Control
+const Words=preload("res://src/access/words.gd")
 const Frame=preload("res://src/window_frame.gd")
 ## The last call on the water main. All four plates are rendered in-engine
 ## at the same scale and with the same ink and hard edges as the survey.
@@ -117,7 +118,7 @@ func _gradient(y, bottom, a: Color, b: Color) -> void:
 
 
 func _text(x,y,s:String,sz:int,tint:int,bold:=true) -> void:
-	draw_string(HEAVY if bold else BOOK,Vector2(x,y),s,HORIZONTAL_ALIGNMENT_LEFT,-1,sz,_c(tint))
+	draw_string(HEAVY if bold else BOOK,Vector2(x,y),Words.text(s),HORIZONTAL_ALIGNMENT_LEFT,-1,sz,_c(tint))
 
 
 func _radio() -> void:
@@ -140,7 +141,7 @@ func _navigation() -> void:
 	_r(INK,862,676,374,27,.88)
 	_text(875,695,"CLICK  /  SPACE  /  ENTER  /  RIGHT      •      ESC   "+("CLOSE" if page==CREDITS else "CREDITS"),16,LIGHT,false)
 	var action: String = ["NEXT","NEXT","CREDITS","DONE"][page]
-	draw_string(HEAVY,Vector2(1120,y+8),action,HORIZONTAL_ALIGNMENT_RIGHT,81,19,_c(LIGHT))
+	draw_string(HEAVY,Vector2(1120,y+8),Words.text(action),HORIZONTAL_ALIGNMENT_RIGHT,81,19,_c(LIGHT))
 	_l(FLAME,3,[1212,y-6,1219,y+1,1212,y+8])
 
 

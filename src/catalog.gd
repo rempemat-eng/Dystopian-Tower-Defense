@@ -1,4 +1,5 @@
 extends Control
+const Words=preload("res://src/access/words.gd")
 ## The field guide is a view of the profile, never a source of discoveries.
 ## A closed entry draws only a stamped blank, even in the detail column.
 signal finished
@@ -307,6 +308,7 @@ func _plate(r:Rect2,paint:Color):
 	draw_mesh(app.overlay.plate_mesh(r,paint,5,_visible_plates),null)
 
 func _txt(x,y,text:String,px:int,paint:=PAPER,face:Font=TITLE,width:=-1.):
+	text=Words.text(text)
 	if text_probe.is_valid():text_probe.call(face,Vector2(x,y),text,HORIZONTAL_ALIGNMENT_CENTER if width>0 else HORIZONTAL_ALIGNMENT_LEFT,width,px,_view)
 	draw_string(face,Vector2(x,y),text,HORIZONTAL_ALIGNMENT_CENTER if width>0 else HORIZONTAL_ALIGNMENT_LEFT,width,px,paint,
 		HUD.JUSTIFY,TextServer.DIRECTION_AUTO,TextServer.ORIENTATION_HORIZONTAL,get_viewport().get_oversampling()*_view.get_scale().x)
@@ -405,6 +407,7 @@ func _basics():
 	_txt(704,558,"Inspect a crew with a click. Right-click or Control-click to cancel.",16,SUB,BODY)
 
 func _paragraph(x:int,y:int,text:String,width:int,px:=18):
+	text=Words.text(text)
 	draw_multiline_string(BODY,Vector2(x,y),text,HORIZONTAL_ALIGNMENT_LEFT,width,px,3,PAPER,
 		TextServer.BREAK_MANDATORY|TextServer.BREAK_WORD_BOUND,HUD.JUSTIFY,TextServer.DIRECTION_AUTO,
 		TextServer.ORIENTATION_HORIZONTAL,get_viewport().get_oversampling()*_view.get_scale().x)

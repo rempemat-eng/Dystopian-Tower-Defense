@@ -118,7 +118,7 @@ func _process(_dt:float):
 	if ending:
 		get_tree().audio.sync_music("credits" if ending.page==ending.CREDITS else "ending",false)
 		return
-	if starting or current<0 or panel:return
+	if starting or current<0 or panel or desk.ultra:return
 	var line:=get_tree()
 	if district:
 		if line.back or line.relief or line.hold or line.guide:return
@@ -268,7 +268,11 @@ func _dispatch():
 
 func _ultra_report(g):
 	# Route results are only accepted from the currently mounted stop.
-	if g.phase not in ["won","lost"] or not desk.ultra or g.map.id!=Book.IDS[current]:return
+	if starting or not desk.ultra or not is_inside_tree():return
+	if district:
+		if get_tree().g!=g:return
+	elif not active or active.game!=g:return
+	if g.phase not in ["won","lost"] or g.map.id!=Book.IDS[current] or g.reserve_id!=Book.STOCK[current]:return
 	var leg:int=g.map.equipment.get("ultra_leg",-1)
 	if leg!=records.ultra_leg(current) or g.loadout!=records.ultra_loadout(current):return
 	if g.phase=="lost":

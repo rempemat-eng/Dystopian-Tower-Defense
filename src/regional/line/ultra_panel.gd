@@ -2,15 +2,21 @@ extends RefCounted
 ## Four contracts per leaf. The route desk owns focus and activation.
 const Book=preload("res://src/regional/line/book.gd")
 const Rules=preload("res://src/regional/line/ultra.gd")
+static var caption:FontVariation
 const LABELS:=["BUILD GROUND","FIRING ORDER","FINAL ESCORT"]
 
 static func draw(d)->void:
+	if caption==null:
+		caption=FontVariation.new()
+		caption.base_font=d.heavy
+		caption.spacing_glyph=1
 	var r:Book=d.stamps
 	var index:int=d.stop
 	var chapter:=index/4
 	var leg:=r.ultra_leg(index)
 	var points:=r.ultra_reserve(index)
 	d._space()
+	d.draw_rect(d.Frame.bounds(),d.WELL)
 	d.box(0,-d.Frame.extra,1280,72+d.Frame.extra,d.INK)
 	d.box(0,70,1280,2,d.BRASS)
 	d._seal(Vector2(48,36))
@@ -35,16 +41,16 @@ static func draw(d)->void:
 		d.controls[key]=rect
 		d.slab(rect,edge,5)
 		d.slab(rect.grow(-2),d.ENAMEL if chosen or key==d.over else d.IRON,4)
-		d._text(56,y+33,"%02d   %s"%[at+1,Book.NAMES[at].to_upper()],22,d.PAPER,296,d.heavy)
+		d._text(56,y+33,"%02d   %s"%[at+1,Book.NAMES[at].to_upper()],22,d.PAPER,296,caption)
 		var held:=r.ultra_best(at)
 		var saved:=r.ultra_leg(at)
 		var detail:="Unsealed" if not held else "Seal    /    Best %d of 60"%held
 		if saved:detail+="    ·    %d of 3 held"%saved
 		d._text(56,y+61,detail,17,d.GOLD if held else d.ICE,296,d.book)
-	d._text(40,596,"Every clear earns a seal.",18,d.PAPER,328,d.book)
+	d._text(40,596,"Finish all three for a seal.",18,d.PAPER,328,d.book)
 	d._text(40,620,"No extra stars or training stamps.",17,d.SUB,328,d.book)
 	d.slab(Rect2(392,160,848,464),d.IRON,6)
-	d._text(416,199,Book.NAMES[index].to_upper(),28,d.PAPER,408,d.heavy)
+	d._text(416,199,Book.NAMES[index].to_upper(),28,d.PAPER,408,caption)
 	d._text(896,197,("RESERVE BANKED   %d / %d"%[points,leg*20]) if leg else "3 ENCOUNTERS   /   4 WAVES EACH",18,d.GOLD,320,d.heavy)
 	d._text(416,231,"Keep six crews. Start each encounter with fresh ground, scrap and 20 %s."%Book.UNITS[index].to_lower(),19,d.PAPER,800,d.book)
 	var notes:=Rules.notes(index)
@@ -63,7 +69,10 @@ static func draw(d)->void:
 		var role:String=Book.Fields.CARDS["t:"+kit[i]][0]
 		d.label(x,447,role,d.fit_size(role,d.heavy,18,110),d.PAPER,120,d.heavy)
 	d._text(416,498,"A loss restarts this contract. A win saves your place between encounters.",18,d.SUB,800,d.book)
-	d._tab("send",416,552,376,("ENTER    /    CONTINUE   %d OF 3"%(leg+1)) if leg else "ENTER    /    START CONTRACT",48)
+	var dispatch:=Rect2(416,552,376,48)
+	d.controls["send"]=dispatch
+	d._enamel(dispatch,d.GOLD.darkened(.1) if d.press=="send" else d.GOLD.lightened(.12) if d.over=="send" else d.GOLD,4)
+	d.label(416,583,("ENTER    /    CONTINUE   %d OF 3"%(leg+1)) if leg else "ENTER    /    START CONTRACT",19,d.INK,376,d.heavy)
 	if leg:
 		d._text(832,582,"Six crews locked until the contract ends.",18,d.ICE,384,d.book)
 	else:d._tab("roster",832,552,376,"R    /    CHOOSE SIX CREWS",48)

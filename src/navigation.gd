@@ -1,4 +1,5 @@
 extends Node2D
+const Words=preload("res://src/access/words.gd")
 const Frame=preload("res://src/window_frame.gd")
 ## The viewfinder stays pinned to the cab. Edge calls are navigation targets,
 ## never a second way to buy, collect a wreck or discharge the Spillway.
@@ -155,7 +156,7 @@ func _draw():
 		draw_line(p-Vector2(6,0),p+Vector2(6,0),ink,2,true)
 		if side>0:draw_line(p-Vector2(0,6),p+Vector2(0,6),ink,2,true)
 	var label:=("PLAY" if _last==100 else "FIT") if _hover and absf(app.cursor.x-center.x)<_frame.size.x*.23 else "%d%%"%_last
-	draw_string(TYPE,center+Vector2(-25,6),label,HORIZONTAL_ALIGNMENT_CENTER,50,16,PAPER)
+	draw_string(TYPE,center+Vector2(-25,6),Words.text(label),HORIZONTAL_ALIGNMENT_CENTER,50,16,PAPER)
 	var contrast:bool=app.prefs.colorblind
 	for cue in calls:
 		# Labels and arrows remain informative without colour. A filled flag
@@ -171,6 +172,6 @@ func _draw():
 		var arrow:=PackedVector2Array([p-d*3+d.orthogonal()*5,p+d*5,p-d*3-d.orthogonal()*5])
 		draw_polyline(arrow,STEEL,4.,true)
 		draw_polyline(arrow,STEEL if urgent and contrast else ink,1.8,true)
-		var nameplate:String=cue.title+(" %d"%cue.count if cue.count>1 else "")
+		var nameplate:String=Words.text(cue.title)+(" "+Words.text(str(cue.count)) if cue.count>1 else "")
 		draw_string_outline(TYPE,p+Vector2(9,5),nameplate,HORIZONTAL_ALIGNMENT_CENTER,58,14,3,STEEL)
 		draw_string(TYPE,p+Vector2(9,5),nameplate,HORIZONTAL_ALIGNMENT_CENTER,58,14,ink)

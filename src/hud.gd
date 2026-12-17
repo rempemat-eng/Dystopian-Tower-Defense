@@ -1,4 +1,5 @@
 extends Node2D
+const Words=preload("res://src/access/words.gd")
 const Frame=preload("res://src/window_frame.gd")
 const WindowControls=preload("res://src/window_controls.gd")
 const PaintCode=preload("res://src/union_mark.gd")
@@ -37,6 +38,7 @@ const CATALOGUE := ["repeater","comb","mortar","winch","sight","pitch","flak","r
 var controls := {}
 const Focus=preload("res://src/menu_focus.gd")
 var menu_cursor:Focus
+var key_survey:=preload("res://src/access/key_survey.gd").new()
 var text_probe:Callable
 
 func navigate(event:InputEvent,main:=false)->bool:
@@ -49,6 +51,7 @@ func navigate(event:InputEvent,main:=false)->bool:
 
 # The geometry test samples the real typeface and effective submission size.
 func menu_text(face:Font,at:Vector2,text:String,align:int,width:float,px:int,ink:Color):
+	text=Words.text(text)
 	if text_probe.is_valid():text_probe.call(face,at,text,align,width,px,_zone)
 	draw_string(face,at,text,align,width,px,ink)
 
@@ -88,8 +91,8 @@ func _infinite_stamps()->int:
 
 func _stamp_progress()->String:
 	var count:=_infinite_stamps()
-	if count>=_line_rules().INFINITE_LIMIT:return "ALL %d STAMPS BANKED"%count
-	return "STAMP %d AT WAVE %d"%[count+1,(count+1)*_line_rules().INFINITE_STEP]
+	if count>=_line_rules().INFINITE_LIMIT:return Words.line("ALL {count} STAMPS BANKED",{"count":count})
+	return Words.line("STAMP {stamp} AT WAVE {wave}",{"stamp":count+1,"wave":(count+1)*_line_rules().INFINITE_STEP})
 
 func _challenge_rule()->String:
 	if game.restriction=="manual":
@@ -138,7 +141,7 @@ func fold(dt:float):
 	needed=needed or app.navigation._frame.has_point(app.cursor) or (app.game.fan and app.wind.hit(app.cursor))
 	needed=needed or _loss_left>0. or app.wave_intro>0. or app.wave_clear>0. or app.duration>0. or cab_hint!="" or app.game.water!=_target.x
 	needed=needed or (alarm.cue!="" and (alarm.cue!="tide" or (app.game.phase=="wave" and alarm.left<=4))) or quiet.danger(app.game)
-	quiet.step(self,dt,true,app.cursor,ui_zoom(),needed)
+	quiet.step(self,dt,true,app.cursor,ui_zoom(),needed or key_survey.visible)
 
 func refresh():
 	# Menus include the animated survey, result gauges and hover controls.
@@ -178,6 +181,7 @@ func refresh():
 	r.observe(cab_hint)
 	r.observe(app.duration>0.)
 	r.observe(hit(app.cursor))
+	r.observe(key_survey.visible)
 	if app.selected>=0:
 		var tower:Dictionary=game.tower_at(app.selected)
 		if tower:
@@ -234,6 +238,7 @@ func box(x,y,w,h,color):
 # after text layout, so include that scale only in glyph rasterization.
 const JUSTIFY:=TextServer.JUSTIFICATION_KASHIDA|TextServer.JUSTIFICATION_WORD_BOUND
 func label(x,y,s,size,color=PAPER,width=-1,f=font):
+	s=Words.text(str(s))
 	if text_probe.is_valid():text_probe.call(f,Vector2(x,y),str(s),HORIZONTAL_ALIGNMENT_CENTER if width>0 else HORIZONTAL_ALIGNMENT_LEFT,width,size,_zone)
 	draw_string(f,Vector2(x,y),s,HORIZONTAL_ALIGNMENT_CENTER if width>0 else HORIZONTAL_ALIGNMENT_LEFT,width,size,color,
 		JUSTIFY,TextServer.DIRECTION_AUTO,TextServer.ORIENTATION_HORIZONTAL,get_viewport().get_oversampling()*_zone.get_scale().x)
@@ -597,6 +602,7 @@ func _draw():
 		if app.lesson in ["","traffic"]:hint()
 	_portraits.finish()
 	_space()
+	if key_survey.visible:key_survey.paint(self,app.cursor,not app.modal and not app.guide and not app.ending)
 
 func tool_status() -> String:
 	return game.rules.call("tool_status",game)
@@ -616,7 +622,7 @@ func _crew():
 		elif game.yard_ready():
 			_key("yard",r,IRON,true)
 			keycap(x+8,y+5,"V")
-			label(x+34,y+21,"TAKE %d"%unclaimed_value(),16,STAMP,90,heavy)
+			label(x+34,y+21,Words.line("TAKE {amount}",{"amount":unclaimed_value()}),16,STAMP,90,heavy)
 		else:
 			_key("sweep",r,IRON,game.sweep)
 			keycap(x+8,y+5,"V")
@@ -856,7 +862,7 @@ func ready_refit()->Dictionary:
 func idle_tip()->String:
 	if game.scrap<SPARE:return ""
 	var post:=ready_refit()
-	if post:return "View %s upgrade"%game.tower_spec(post.type).name
+	if post:return Words.line("View {crew} upgrade",{"crew":Words.text(game.tower_spec(post.type).name)})
 	if game.can_repair():return "J   Restore 1 "+_unit()
 	return "Spend spare scrap on another crew."
 
@@ -910,8 +916,8 @@ func lesson_tip()->String:
 # On a clear the dispatch cursor has already advanced to the next wave.
 func clear_receipt(live,paid:int)->String:
 	var bonus:int=live.clear_bonus(live.wave-1)
-	if not bonus:return "%d earned"%paid
-	return "%d earned    +    %d clear bonus"%[paid-bonus,bonus]
+	if not bonus:return Words.line("{earned} earned",{"earned":paid})
+	return Words.line("{earned} earned    +    {bonus} clear bonus",{"earned":paid-bonus,"bonus":bonus})
 
 func _dispatch():
 	# The launch card gives way to the next deadline. Keep this space
@@ -923,7 +929,7 @@ func _dispatch():
 	var y:=50.
 	if game.phase=="build":
 		if app.wave_clear>0:
-			_stamp(1.95-app.wave_clear,wave_number()-1,"ROAD CLEAR     /     +%d SCRAP"%app.paid,
+			_stamp(1.95-app.wave_clear,wave_number()-1,Words.line("ROAD CLEAR     /     +{scrap} SCRAP",{"scrap":app.paid}),
 				clear_receipt(game,app.paid),AQUA)
 			return
 		text=dispatch_preview(game)
@@ -966,7 +972,7 @@ func _dispatch():
 			var span:=118 if urgent and debit else 176
 			box(x0+12,foot-4,span,7,EDGE)
 			box(x0+12,foot-4,span*health,7,AQUA)
-			label(x0+span+16,foot+5,"%d / %d HP"%[boss.hp,boss.max_hp],16,IVORY,130,heavy)
+			label(x0+span+16,foot+5,Words.line("{current} / {max} HP",{"current":int(boss.hp),"max":int(boss.max_hp)}),16,IVORY,130,heavy)
 			if urgent and debit:label(x0+267,foot+5,"−%d WATER"%debit,16,GOLD,85,heavy)
 			return
 		tint=ORANGE if boss.warning>0 or boss.rush>0 else GOLD
@@ -1038,16 +1044,17 @@ func _stock()->String:
 	return Reserve.short_name(game.reserve_id)
 
 static func entry_goal(live:Game)->String:
+	if live.line_contract==3:return "Hold all four waves. A loss restarts this contract."
 	if live.line_contract==2:return "Survive as long as you can. Every five waves earn a stamp, up to three."
 	if live.reserve_id!="water":
-		return "%d waves. Raiders take %s at the depot. At zero you lose."%[live.waves.size(),Reserve.unit(live.reserve_id)]
+		return Words.line("{waves} waves. Raiders take {resource} at the depot. At zero you lose.",{"waves":live.waves.size(),"resource":Words.text(Reserve.unit(live.reserve_id))})
 	if live.overtime:return "Protect the depot. Stand down between waves before the water runs out."
-	return "%d waves. Each raider at the depot takes water. At zero you lose."%live.waves.size()
+	return Words.line("{waves} waves. Each raider at the depot takes water. At zero you lose.",{"waves":live.waves.size()})
 
 func breach_receipt()->String:
-	var subject:="%d vehicles"%_arrivals if _arrivals>1 else _hauler
-	var line:="%s reached the depot    /    −%d %s"%[subject,_lost,_unit()]
-	if _forfeit:line+="    /    %d scrap stolen"%_forfeit
+	var subject:=Words.count("{count} vehicle","{count} vehicles",_arrivals) if _arrivals>1 else _hauler
+	var line:=Words.line("{who} reached the depot    /    −{amount} {resource}",{"who":Words.text(subject),"amount":_lost,"resource":Words.text(_unit())})
+	if _forfeit:line+=Words.line("    /    {amount} scrap stolen",{"amount":_forfeit})
 	return line
 
 func pressure_loss(amount:int,unit:="",forfeit:=0):
@@ -1270,12 +1277,12 @@ static func gate_terms(spec:Dictionary,remaining:int,kind:="water",live:Game=nul
 	return ("Takes all remaining " if amount>=remaining else "Each takes %d "%amount)+Reserve.unit(kind)
 
 func limit_note()->String:
-	return "Up to %d %s per wave for raids and surges."%[game.wave_limit(),_unit()]
+	return Words.line("Up to {amount} {resource} per wave for raids and surges.",{"amount":game.wave_limit(),"resource":Words.text(_unit())})
 
 func reserve_hint()->String:
 	if not game.exposure():return "Depot sealed until the next wave. Pickers can still steal wrecks."
-	return "%d %s at risk this wave. Raiders and Standpipe surges share the limit of %d."%[
-		game.take_at_gate(game.wave_limit()),_unit(),game.wave_limit()]
+	return Words.line("{amount} {resource} at risk this wave. Raiders and Standpipe surges share the limit of {limit}.",
+		{"amount":game.take_at_gate(game.wave_limit()),"resource":Words.text(_unit()),"limit":game.wave_limit()})
 
 func _planned_vehicle(spec:Dictionary,amount:int,x:int,width:int):
 	# Preserve the bottom line for the call sign at all three UI scales.
@@ -1361,7 +1368,7 @@ func top_bar():
 		var due:=_stamp_progress() if infinite else inspection_label()
 		label(335,39,due,fit_size(due,font,15,left-346),GOLD if game.inspection() else ICE)
 	else:
-		label(260,14,"CHALLENGE" if _contract()==1 else "W A V E",12,CHALK,62)
+		label(260,14,"ULTRA %d/3"%(game.map.equipment.ultra_leg+1) if _contract()==3 else "CHALLENGE" if _contract()==1 else "W A V E",12,CHALK,62)
 		label(268,37,"%02d"%game.wave,25,CHALK,-1,heavy)
 		label(298,36,"/ %d"%game.waves.size(),14,SUB)
 		label(335,25,title_text,fit_size(title_text,heavy,21,left-346),CHALK,-1,heavy)
@@ -1515,7 +1522,7 @@ func dock():
 		var unclaimed:bool=not game.wrecks.is_empty()
 		_key("launch",_dock_slot(x,w),ORANGE if unclaimed else AQUA)
 		label(x+4,680,"START WAVE",fit_size("START WAVE",heavy,20,w-8),STAMP,w-8,heavy)
-		var note:="LOSE %d SCRAP"%unclaimed_value() if unclaimed else "SPACE"
+		var note:=Words.line("LOSE {cost} SCRAP",{"cost":unclaimed_value()}) if unclaimed else "SPACE"
 		label(x+4,700,note,fit_size(note,font,15,w-8),STAMP,w-8)
 	else:
 		_enamel(_dock_slot(x,w),INK)
@@ -1535,9 +1542,9 @@ func spill_status() -> String:
 	var wait:float=game.spell_cooldown("spill")
 	if wait>0.:return "READY IN %d s"%ceili(wait)
 	var cost:int=game.spell_cost("spill")
-	if game.scrap<cost:return "NEED %d SCRAP"%(cost-game.scrap)
+	if game.scrap<cost:return Words.line("NEED {cost} SCRAP",{"cost":cost-game.scrap})
 	if game.charging_ram():return "STOP RAM"
-	return "AIM AT ROAD" if app.spilling else "%d SCRAP"%cost
+	return "AIM AT ROAD" if app.spilling else Words.line("{amount} SCRAP",{"amount":cost})
 
 func priority_hint(t:Dictionary) -> String:
 	match t.type:
@@ -1595,6 +1602,7 @@ func _claim_hint(wreck:Dictionary) -> String:
 	return "Salvage %d scrap    /    %s    /    Heavy vehicles crush wrecks"%[wreck.value,payout]
 
 static func fit_size(text:String,face:Font,size:int,width:int)->int:
+	text=Words.text(text)
 	while size>12 and face.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x>width:size-=1
 	return size
 
@@ -1608,7 +1616,7 @@ func performance(stats:Dictionary) -> String:
 	var floor_damage:int=stats.get("min_damage",stats.damage)
 	var damage:=str(floor_damage)
 	if stats.get("max_damage",floor_damage)>floor_damage: damage+="-"+str(stats.max_damage)
-	return "%s hit   %.2f/s   %s" % [damage,stats.rate,reach_text(stats.range)]
+	return Words.line("{hit} hit   {rate}/s   {reach}",{"hit":damage,"rate":"%.2f"%stats.rate,"reach":reach_text(stats.range)})
 
 func strip_state(t:Dictionary)->String:
 	if t.retracted:return "FLOODED   /   FOLDED"
@@ -1904,21 +1912,21 @@ func equipment_hint()->String:
 func _spell_timing(id:String)->String:
 	var time:float=game.spell_seconds(id)
 	var text:="%d"%roundi(time) if is_equal_approx(time,roundf(time)) else "%.1f"%time
-	return text+" s fuse" if id=="charge" else "Lasts "+text+" s"
+	return Words.line("{duration} s fuse",{"duration":text}) if id=="charge" else Words.line("Lasts {duration} s",{"duration":text})
 
 func spell_aim(id:String)->String:
 	var name_:String=Actions.NAMES[Actions.IDS.find(id)]
-	return "%s    /    Click the road    /    %s    /    %d scrap    /    Esc to cancel"%[name_,_spell_timing(id),game.spell_cost(id)]
+	return Words.line("{spell}    /    Click the road    /    {timing}    /    {cost} scrap    /    Esc to cancel",{"spell":Words.text(name_),"timing":_spell_timing(id),"cost":game.spell_cost(id)})
 
 func spell_hint(id:String)->String:
 	var i:=Actions.IDS.find(id)
-	var title:="%s  %s"%[Actions.KEYS[i],Actions.NAMES[i]]
-	if i>=game.spell_count:return "%s    /    Unlocks at stop %d"%[title,Actions.STOPS[i]]
+	var title:="%s  %s"%[Actions.KEYS[i],Words.text(Actions.NAMES[i])]
+	if i>=game.spell_count:return Words.line("{spell}    /    Unlocks at stop {stop}",{"spell":title,"stop":Actions.STOPS[i]})
 	if id=="spill" and game.restriction=="dry_shift":return title+"    /    Unavailable on a dry shift."
 	var use:=""
 	match id:
 		"spill":use="Slow traffic or cut a tow"
-		"charge":use="Blast ground traffic for %d damage"%game.spell_damage()
+		"charge":use=Words.line("Blast ground traffic for {amount} damage",{"amount":int(game.spell_damage())})
 		"blockade":use="Stop road traffic until the barrier breaks"
 	if id=="spill" and game.spell_ready(id) and game.charging_ram():use="Press B now to stop the ram"
 	var parts:=[title,use,_spell_timing(id)]
@@ -1927,9 +1935,11 @@ func spell_hint(id:String)->String:
 	if levels&2:parts.append("+12% durability" if id=="blockade" else "+12% radius")
 	if levels&4:parts.append("+12% damage" if id=="charge" else "+12% duration")
 	var left:float=game.spell_cooldown(id)
-	if left>0.:parts.append("Ready in %d s"%ceili(left))
+	if left>0.:parts.append(Words.line("Ready in {time} s",{"time":ceili(left)}))
 	elif game.phase=="wave" and not game.spell_ready(id):parts.append(game.spell_reason(id))
-	else:parts.append("%d s cooldown"%Actions.COOLDOWNS[i])
+	else:parts.append(Words.line("{duration} s cooldown",{"duration":int(Actions.COOLDOWNS[i])}))
+	if Words.language():
+		for j in parts.size():parts[j]=Words.text(parts[j])
 	return "   /   ".join(parts)
 
 func hint():
@@ -2035,7 +2045,7 @@ func hint():
 			# The specific refusal is beside the cursor. Keep the order
 			# and price on the desk instead of repeating the refusal.
 			var offer:Dictionary=game.tower_spec(app.chosen)
-			msg="%s    /    %d scrap    /    %s    •    Esc to cancel"%[offer.name,offer.cost,Notes.order(game)]
+			msg=Words.line("{name}    /    {price} scrap    /    {reason}    •    Esc to cancel",{"name":Words.text(offer.name),"price":offer.cost,"reason":Words.text(Notes.order(game))})
 			tint=ORANGE
 		else:
 			var spec:Dictionary=game.tower_spec(app.chosen)
@@ -2046,7 +2056,7 @@ func hint():
 			if app.chosen=="standpipe" and game.map.equipment.has("pressure"):note="Connected to main"
 			if app.chosen in ["repeater","flak","watch"] and game.convoy.has("k"):
 				note+="    /    "+air_hint(point,game.field_stats(app.chosen,1).range if _contract()>=0 else spec.range)
-			msg="%s    /    %d scrap    /    %s    •    Esc to cancel"%[spec.name,spec.cost,note]
+			msg=Words.line("{name}    /    {price} scrap    /    {reason}    •    Esc to cancel",{"name":Words.text(spec.name),"price":spec.cost,"reason":Words.text(note)})
 			tint=PAPER
 	elif game.phase=="build" and game.wrecks:
 		msg=("Press V to take all %d scrap before the next wave." if game.yard_ready() else "Click the wrecks to recover %d scrap before the next wave.")%unclaimed_value()
@@ -2063,7 +2073,8 @@ func hint():
 		var order:="Drag a crew onto marked ground."
 		if game.fan:order="Cover both grades. The fan clears dust."
 		if game.map.equipment.has("piled"):order="Drag a crew to a numbered pad."
-		if game.challenge:order=Shifts.TWISTS[_line_stop()] if _contract()==1 else survey.ORDERS[game.map.id]
+		if _contract()==3:order=game.map.equipment.ultra_note
+		elif game.challenge:order=Shifts.TWISTS[_line_stop()] if _contract()==1 else survey.ORDERS[game.map.id]
 		msg=entry_goal(game)+"    /    "+order
 	elif game.overtime and game.phase=="build" and app.selected<0:
 		msg=forecast()
@@ -2198,7 +2209,10 @@ func field_notes() -> Array:
 	if game.reserve_id=="fuel":
 		brief[2]="Keep one drum at the berth. Spells cost scrap."
 	if game.limited():brief[2]=limit_note()
-	if _contract()==2:
+	if _contract()==3:
+		brief=["ULTRA    /    ENCOUNTER %d OF 3"%(game.map.equipment.ultra_leg+1),game.map.equipment.ultra_note,
+			"Keep the same six crews through all three.","A loss sends you back to the first encounter."]
+	elif _contract()==2:
 		brief=["INFINITE    /    "+_stamp_progress(),"Bank a stamp at 5, 10 and 15 waves held.",
 			"Stand down between waves. Keep all stamps.",ROAD_NOTES[game.map.id]]
 	elif _contract()==1:
@@ -2506,6 +2520,10 @@ func settings():
 	_setting_options("tag_mode",464,["ALWAYS","ON HOVER","OFF"],app.prefs.get("tag_mode",0))
 
 	_setting_section(508,"ACCESSIBILITY")
+	var move:="Shift + arrows    Move aim"
+	var use:="Shift + Enter       Click road"
+	label(248,553,move,fit_size(move,book,15,160),PAPER,-1,book)
+	label(248,574,use,fit_size(use,book,15,160),PAPER,-1,book)
 	_setting_toggle("colorblind",508,"Color-blind markers",app.prefs.colorblind,"Adds contrast to range and health cues.")
 	_setting_name(548,"Interface size")
 	_adjuster("scale",548)
@@ -2515,7 +2533,7 @@ func settings():
 	_setting_section(592,"ADVANCED")
 	_setting_name(592,"Benchmark")
 	if app.title_scene and app.return_to=="menu":
-		label(548,615,"3 min each",fit_size("3 min each",book,_setting_size(16),64),SUB,64,book)
+		label(548,615,"6 min each",fit_size("6 min each",book,_setting_size(16),64),SUB,64,book)
 		_setting_choice("benchmark",Rect2(SET_X,592,204,SET_HEIGHT),"60 FPS",false)
 		_setting_choice("uncapped",Rect2(SET_X+216,592,204,SET_HEIGHT),"UNCAPPED",false)
 	else:label(SET_X,616,"Start a benchmark from Settings on the title screen.",_setting_size(17),SUB,-1,book)
@@ -2552,8 +2570,9 @@ func _gauge(p:Vector2,amount:int,progress:float,drain:=0):
 func objective_line()->String:
 	if Dry.active(game):return "THE DRY ROAD     /     KEEP WATER THROUGH WAVE 10"
 	match _contract():
-		0:return "CAMPAIGN    /    HOLD %d WAVES    •    2 STARS AT 12 %s    •    3 AT 18"%[game.waves.size(),_stock()]
-		1:return "%s    /    %s    •    FOURTH STAR"%[Shifts.CHALLENGES[_line_stop()].to_upper(),_challenge_rule()]
+		3:return "ULTRA    /    %d OF 3    •    %s"%[game.map.equipment.ultra_leg+1,game.map.equipment.ultra_note]
+		0:return Words.line("CAMPAIGN    /    HOLD {waves} WAVES    •    2 STARS AT 12 {resource}    •    3 AT 18",{"waves":game.waves.size(),"resource":Words.text(_stock())})
+		1:return Words.line("{challenge}    /    {rule}    •    FOURTH STAR",{"challenge":Words.caps(Shifts.CHALLENGES[_line_stop()]),"rule":Words.text(_challenge_rule())})
 		2:return "INFINITE    /    %d HELD    •    BEST %d    •    %d/%d STAMPS    •    %s"%[
 			game.infinite_held(),_infinite_record(),_infinite_stamps(),_line_rules().INFINITE_LIMIT,_stamp_progress()]
 	if game.overtime:
@@ -2581,11 +2600,12 @@ func pause_panel():
 	label(320,264,heading,fit_size(heading,heavy,28,252),CHALK,256,heavy)
 	_gauge(Vector2(448,360),game.water,1.)
 	nut(376,464,11,GOLD)
-	label(400,472,"%d   SCRAP"%game.scrap,22,GOLD)
+	label(400,472,Words.line("{amount}   SCRAP",{"amount":game.scrap}),22,GOLD)
 	box(600,208,1,296,EDGE)
 	if app.lesson:button("skip_training",328,488,240,"SKIP TRAINING")
 	_menu_row("resume","RESUME",Rect2(624,208,336,40),true)
-	_menu_row("retry_wave","RETRY WAVE %02d"%wave_number(),Rect2(624,256,336,40),false,app.can_retry_wave())
+	if _contract()==3:label(624,282,"ENCOUNTER %d OF 3"%(game.map.equipment.ultra_leg+1),18,SUB,336)
+	else:_menu_row("retry_wave","RETRY WAVE %02d"%wave_number(),Rect2(624,256,336,40),false,app.can_retry_wave())
 	_menu_row("settings","SETTINGS",Rect2(624,304,336,40))
 	_menu_row("help","FIELD GUIDE",Rect2(624,352,336,40))
 	var van:bool=game.fitting==Game.CREW_VAN and not app.lesson
@@ -2603,14 +2623,15 @@ func pause_panel():
 		_menu_row("restart","RESTART STOP",Rect2(624,400,336,40))
 	var bottom:=432 if _line_exit_only() and not can_end else 464
 	box(624,bottom-16,336,1,EDGE)
-	if _line_exit_only():button("route",624,bottom,336,"LEAVE FOR CAMPAIGN")
+	if _line_exit_only():button("route",624,bottom,336,"LEAVE FOR "+route_name())
 	elif Dry.active(game) and not app.prefs.dry_road:button("menu",624,464,336,"LEAVE FOR TITLE")
 	else:
 		button("route",624,464,164,"CHANGE CREWS" if Dry.active(game) else "CAMPAIGN")
 		button("menu",796,464,164,"MAIN MENU")
 	box(320,536,640,1,EDGE)
 	var copy:="Continue restores the start of this wave." if game.phase=="wave" else "Continue restores your latest build."
-	if _contract()==2:copy="Leaving ends this run. Your best wave, stars and banked stamps stay on file."
+	if _contract()==3:copy="Return to replay this encounter. Earlier encounters stay saved."
+	elif _contract()==2:copy="Leaving ends this run. Your best wave, stars and banked stamps stay on file."
 	elif _line_exit_only():copy="Leaving ends this attempt and clears the wave backup."
 	elif game.overtime and game.phase=="build" and game.wave>1:copy="Stand down ends this shift. Campaign keeps your build for Continue."
 	elif Dry.active(game):copy="Leaving ends this trial. Your campaign checkpoint stays in place."
@@ -2618,12 +2639,13 @@ func pause_panel():
 	label(320,560,objective,fit_size(objective,font,17,640),GOLD,640)
 	label(320,584,copy,fit_size(copy,book,17,640),SUB,640,book)
 
-func route_name()->String:return "CAMPAIGN"
+func route_name()->String:return "ULTRA" if _contract()==3 else "CAMPAIGN"
 
 func leave_confirm(drops_attempt:bool,target:String):
 	_fascia(Rect2(272,176,736,368),"LEAVE THIS STOP?","WAVE %02d"%wave_number())
 	var notice:="Leaving discards this attempt and its wave backup."
-	if _contract()==2:notice="Leaving ends this run. Your best wave, stars and banked stamps stay on file."
+	if _contract()==3:notice="Return to replay this encounter. Earlier encounters stay saved."
+	elif _contract()==2:notice="Leaving ends this run. Your best wave, stars and banked stamps stay on file."
 	elif not drops_attempt:
 		notice="Continue restores the start of this wave." if game.phase=="wave" else "Continue restores your latest build."
 	label(312,296,game.map.title.to_upper(),25,GOLD,656,heavy)
@@ -2666,7 +2688,10 @@ func report_columns(best:Dictionary):
 # the divider may throw away and restart the entire shift.
 func result_actions(retry:bool,following:String,route_text:String,extra:String):
 	var upper:=[]
-	if retry:upper.append(["retry_wave","Y   /   RETRY WAVE %02d"%wave_number()])
+	if _contract()==3:
+		if following:upper.append(["next_stop",Words.line("START {stop}",{"stop":Words.caps(following)})])
+		route_text="ULTRA CONTRACTS"
+	elif retry:upper.append(["retry_wave","Y   /   RETRY WAVE %02d"%wave_number()])
 	elif following:upper.append(["next_stop","NEXT STOP   /   "+following.to_upper()])
 	if _contract() in [0,1] and game.phase=="won":upper.append(["keep_going","KEEP GOING   /   INFINITE"])
 	if route_text:upper.append(["route",route_text])
@@ -2681,6 +2706,9 @@ func result_actions(retry:bool,following:String,route_text:String,extra:String):
 		_key(upper[i][0],Rect2(x,536,width,40),IRON,i==0)
 		label(x,563,text,fit_size(text,font,19,width-16),DARK if not i else PAPER,width)
 	box(240,588,800,1,RULE)
+	if _contract()==3:
+		if extra:button(extra,480,600,320,"FIELD GUIDE")
+		return
 	if extra:button(extra,312,600,320,"FIELD GUIDE" if extra=="help" else "MAIN MENU")
 	button("restart",648 if extra else 480,600,320,"RESTART STOP")
 
@@ -2729,11 +2757,22 @@ func _rating(won:bool):
 # Campaign, challenge and Infinite share this receipt in all eight yards.
 func _contract_result(won:bool):
 	match _contract():
+		3:
+			_enamel(Rect2(240,456,800,48),IRON if won else BASE)
+			var leg:int=game.map.equipment.ultra_leg
+			var combined:int=game.map.equipment.get("ultra_carried",0)+game.water
+			var status:="Contract lost. Start from the first encounter."
+			if won:
+				if leg==2:
+					var best:int=line_book.ultra_best(_line_stop()) if line_book else combined
+					status="SEAL EARNED    /    %d OF 60 RESERVE    /    BEST %d"%[combined,best]
+				else:status="ENCOUNTER %d HELD    /    %d RESERVE BANKED    /    SIX CREWS LOCKED"%[leg+1,combined]
+			label(248,487,status,fit_size(status,heavy,20,776),GOLD if won else SUB,784,heavy)
 		0:_rating(won)
 		1:
 			_enamel(Rect2(240,456,800,48),IRON if won else BASE)
 			_star(Vector2(268,480),16.,won)
-			var text:String="FOURTH STAR    /    FIRST CLEAR EARNS %d TRAINING STAMPS"%_line_rules().CHALLENGE_BONUS if won else Shifts.TWISTS[_line_stop()]
+			var text:String=Words.line("FOURTH STAR    /    FIRST CLEAR EARNS {amount} TRAINING STAMPS",{"amount":_line_rules().CHALLENGE_BONUS}) if won else Shifts.TWISTS[_line_stop()]
 			label(296,487,text,fit_size(text,heavy,19,724),GOLD if won else SUB,728,heavy)
 		2:
 			var totals:=[str(game.infinite_held()),str(_infinite_record()),"%d / %d"%[_infinite_stamps(),_line_rules().INFINITE_LIMIT]]
@@ -2744,6 +2783,7 @@ func _contract_result(won:bool):
 				label(x+144,489,totals[i],fit_size(totals[i],heavy,25,96),GOLD,104,heavy)
 
 func wave_stamp(_mode:int,wave:int,total:int) -> String:
+	if _contract()==3:return "ULTRA    /    %d OF 3"%(game.map.equipment.ultra_leg+1)
 	if _contract()==2:return "INFINITE   /   %d HELD"%game.infinite_held()
 	var kind:="CHALLENGE" if _contract()==1 else "CAMPAIGN" if _contract()==0 else "QUICK PLAY"
 	return "%s   /   WAVE %02d OF %02d"%[kind,wave,total]
@@ -2752,7 +2792,7 @@ func loss_reason()->String:
 	if game.water>0 and game.restriction=="manual":
 		return "Manual salvage    /    %d of %d wrecks banked"%[game.hand_salvage() if _contract()>=0 else game.pickups.saved,game.map.equipment.quota]
 	if not _fatal:return "Last through the gate    /    "+game.last_leak
-	var text:="%s took the last %d %s"%[_fatal.unit,_fatal.amount,_unit()]
+	var text:=Words.line("{who} took the last {amount} {resource}",{"who":Words.text(_fatal.unit),"amount":_fatal.amount,"resource":Words.text(_unit())})
 	if _fatal.stolen:text+="    /    %d scrap stolen"%_fatal.stolen
 	return text
 

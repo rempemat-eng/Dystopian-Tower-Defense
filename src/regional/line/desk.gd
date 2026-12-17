@@ -224,7 +224,7 @@ func _plate(i:int):
 	var chosen:=i==stop
 	var open:bool=stamps.available(i)
 	var col:=GOLD if chosen else (ICE if open else Color("c4ae91"))
-	var name_:String=Logbook.NAMES[i].to_upper()
+	var name_:String=Words.caps(Logbook.NAMES[i])
 	var w:=168
 	var at:=Rect2(site.x-w*.5,site.y+4,w,32)
 	controls[key]=Rect2(at.position.x-4,site.y-64,w+8,120)
@@ -266,6 +266,7 @@ func _star_mark(p:Vector2,r:float,c:Color):
 
 func _legend():
 	var regions:=[[42,120,"I    /    DRY COUNTRY",PAPER_INK],[648,620,"II    /    THE HARBOUR",ICE],[705,112,"III    /    THE NORTH",PAPER]]
+	if stamps.ultra_open():regions[2][1]=150
 	if sheet.first:
 		regions=[[42,120,"IV    /    THE RETURN",PAPER_INK],[688,620,"CHAIN CHANNEL",ICE]]
 	for ref in regions:
@@ -302,7 +303,7 @@ func _contracts():
 func _order():
 	var title:String=Logbook.LEVELS[stop]
 	var detail:String=Logbook.MOVE[stop]
-	var length:="%d WAVES"%Logbook.Shifts.count(stop,contract())
+	var length:=Words.line("{waves} WAVES",{"waves":Logbook.Shifts.count(stop,contract())})
 	if challenge:
 		title=Logbook.Shifts.CHALLENGES[stop]
 		detail=Logbook.Shifts.TWISTS[stop]
@@ -310,12 +311,12 @@ func _order():
 		title="Endurance"
 		detail="Keep the depot supplied for as many waves as you can. Beat your own record."
 		length="NO LIMIT"
-	_text(936,356,title.to_upper(),19,GOLD,224,heavy)
+	_text(936,356,Words.caps(title),19,GOLD,224,heavy)
 	label(1168,356,length,17,PAPER,88,heavy)
 	_wrap(380,detail,16,PAPER)
 	if challenge:
 		var earned:bool=stamps.challenges.has(Logbook.IDS[stop])
-		_text(936,440,"Fourth star earned. Replay for practice." if earned else "First clear earns a fourth star and %d stamps."%Logbook.CHALLENGE_BONUS,16,ICE,320,book)
+		_text(936,440,"Fourth star earned. Replay for practice." if earned else Words.line("First clear earns a fourth star and {points} stamps.",{"points":Logbook.CHALLENGE_BONUS}),16,ICE,320,book)
 	elif infinite:
 		_text(936,440,"One stamp each for holding 5, 10 and 15 waves.",16,ICE,320,book)
 	else:
@@ -335,11 +336,11 @@ func _records():
 		_text(936,y,CONTRACTS[j].to_upper(),16,ICE if j==contract() else SUB,88,heavy)
 		if j>0:box(1032,y-21,224,1,RULE)
 	for j in 3:_star_mark(Vector2(1040+j*18,474),7.,GOLD if j<stamps.stars(stop) else RULE)
-	_text(1096,480,("Best   %d %s left"%[best,Reserve.unit(Logbook.STOCK[stop])]) if cleared else "Not yet held",16,PAPER,160,book)
+	_text(1096,480,(Words.line("Best   {remaining} {unit} left",{"remaining":best,"unit":Words.text(Reserve.unit(Logbook.STOCK[stop]))})) if cleared else "Not yet held",16,PAPER,160,book)
 	_star_mark(Vector2(1040,506),7.,ICE if stamps.challenges.has(Logbook.IDS[stop]) else RULE)
 	_text(1056,512,Logbook.Shifts.CHALLENGES[stop],17,PAPER,200,book)
-	_text(1032,544,"Best wave   %d"%record if record else "No record yet",16,PAPER,118,book)
-	_text(1160,544,"%d / %d STAMPS"%[stamps.infinite_points(stop),Logbook.INFINITE_LIMIT],16,ICE,96,heavy)
+	_text(1032,544,Words.line("Best wave   {wave}",{"wave":record}) if record else "No record yet",16,PAPER,118,book)
+	_text(1160,544,Words.line("{earned} / {total} STAMPS",{"earned":stamps.infinite_points(stop),"total":Logbook.INFINITE_LIMIT}),16,ICE,96,heavy)
 
 func _ticket():
 	var stock:String=Logbook.STOCK[stop]
@@ -349,11 +350,11 @@ func _ticket():
 	slab(Rect2(936,96,64,64),tint,4)
 	label(936,144,"%02d"%(stop+1),48,WELL,64,heavy)
 	_text(1016,116,Logbook.AREA[stop],16,tint,-1,heavy)
-	_text(1016,152,Logbook.NAMES[stop].to_upper(),32,PAPER,240,heavy)
+	_text(1016,152,Words.caps(Logbook.NAMES[stop]),32,PAPER,240,heavy)
 	box(936,176,320,1,EDGE)
 	Reserve.stamp(self,Vector2(948,199),stock,tint)
 	_text(968,206,Logbook.UNITS[stop],18,tint,128,heavy)
-	_text(1096,206,"HARDNESS  %d / 5"%Logbook.Shifts.HARDNESS[stop],16,SUB,108,heavy)
+	_text(1096,206,Words.line("HARDNESS  {level} / 5",{"level":Logbook.Shifts.HARDNESS[stop]}),16,SUB,108,heavy)
 	_hardness(Vector2(1212,205),stop)
 	_wrap(232,Logbook.BEAT[stop],17,PAPER)
 	_contracts()
@@ -367,12 +368,13 @@ func _ticket():
 		slab(Rect2(1176,584,64,24),INK,3)
 		label(1176,602,"ENTER",16,PAPER,64,heavy)
 	else:
-		label(936,603,"HOLD "+Logbook.NAMES[stop-1].to_upper()+" FIRST",19,SUB,320,heavy)
+		label(936,603,Words.line("HOLD {stop} FIRST",{"stop":Words.caps(Logbook.NAMES[stop-1])}),19,SUB,320,heavy)
 
 func _dispatch_note():
 	var text:String=notice if notice else stamps.warning
 	if not text:
-		if stamps.total()==Logbook.IDS.size()*4:text="All %d stars earned. The whole line is secure."%stamps.total()
+		if stamps.ultra_open() and stamps.ultra_seals.is_empty():text="Ultra Challenge is open. Press U for the contracts."
+		elif stamps.total()==Logbook.IDS.size()*4:text=Words.line("All {total} stars earned. The whole line is secure.",{"total":stamps.total()})
 		elif stamps.results.size()==Logbook.IDS.size():text="Every stop held. The towns can draw their share."
 		else:text="Hold every wave to open the next stop. Stars earn stamps."
 	_text(40,682,text,17,PAPER,472,book)
@@ -395,7 +397,7 @@ func _draw():
 			var first:=j*FOLD
 			var x:=280+176*j
 			var key:="next_page" if j else "first_page"
-			var caption:="STOPS   %02d – %02d"%[first+1,mini(first+FOLD,Logbook.IDS.size())]
+			var caption:=Words.line("STOPS   {first} – {last}",{"first":"%02d"%(first+1),"last":"%02d"%mini(first+FOLD,Logbook.IDS.size())})
 			if first==sheet.first:
 				slab(Rect2(x,88,168,40),PAPER_INK,4)
 				label(x,114,caption,18,STAMP_INK,168,heavy)
@@ -417,10 +419,10 @@ func _draw():
 	_tab("training",448,16,120,"T    TRAINING")
 	_tab("archive",576,16,120,"A    FIELD GUIDE")
 	_tab("classic",704,16,120,"QUICK PLAY")
-	_text(848,43,"%d / %d HELD"%[stamps.results.size(),Logbook.IDS.size()],17,SUB,80,heavy)
+	_text(848,43,Words.line("{count} / {total} HELD",{"count":stamps.results.size(),"total":Logbook.IDS.size()}),17,SUB,80,heavy)
 	_star_mark(Vector2(944,36),9.,GOLD)
 	_text(960,43,"%02d / %d"%[stamps.total(),Logbook.IDS.size()*4],17,GOLD,64,heavy)
-	_text(1032,43,"%02d STAMPS"%stamps.balance(),17,ICE,80,heavy)
+	_text(1032,43,Words.line("{count} STAMPS",{"count":"%02d"%stamps.balance()}),17,ICE,80,heavy)
 	box(1116,16,1,40,EDGE)
 	_tab("reset",1128,16,120,"RESET LINE")
 	box(0,640,1280,80+Frame.extra,INK)

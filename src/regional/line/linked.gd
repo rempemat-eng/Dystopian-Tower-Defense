@@ -64,6 +64,7 @@ func _close_shift():
 	settled.emit(game)
 
 func action(key:String):
+	if game and game.line_contract==3 and key in ["retry_wave","restart","keep_going"]:return
 	if key=="keep_going":
 		if modal=="won" and not guide and game.keep_going():
 			continued.emit()

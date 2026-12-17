@@ -165,6 +165,7 @@ var relief_fittings=preload("res://src/regional/relief/works.gd").new()
 
 func contract_title()->String:
 	if g and g.line_contract>=0:
+		if g.line_contract==3:return "Ultra %d/3"%(g.map.equipment.ultra_leg+1)
 		if g.challenge:return LineShifts.CHALLENGES[board.line_index]
 		return "Infinite" if g.overtime else "Campaign"
 	if relief:return "Second call"
@@ -309,7 +310,7 @@ func _process(delta:float)->bool:
 		board.track_cab(g,inspected,dt)
 		var reading:bool=not modal.is_empty() or chosen!="" or selected>=0 or inspected>=0 or announcement>0. or signals.amount>0 or (life>0. and note!="")
 		if fade_hud and not reading:reading=board.quiet.danger(g) or pending_order()!=""
-		board.quiet.step(board,dt,fade_hud,cursor,1.,reading)
+		board.quiet.step(board,dt,fade_hud,cursor,1.,reading or board.key_survey.visible)
 		board.queue_redraw()
 		audio.sync_traffic(g.enemies,pace,hold or guide)
 		audio.sync_music(g.phase,hold or guide,{"dock":"coast","thaw":"salt","mill":"limekiln"}.get(g.map.id,g.map.id))
@@ -475,6 +476,13 @@ func command(event:InputEvent):
 	if event is InputEventKey and event.pressed and event.keycode==KEY_TAB:
 		if not event.echo:key(KEY_TAB)
 		return
+	if (board.key_survey.visible or (event is InputEventKey and event.shift_pressed)) and not modal and not board.drawn_modal and not hold and not guide and g.phase in ["build","wave"]:
+		if board.key_survey.handle(event,cursor,_road_view()):
+			lens.stop()
+			cursor=board.key_survey.point
+			if board.key_survey.submit and over_ground() and not board.hit(cursor):click(Map.ground(cursor))
+			board.queue_redraw()
+			return
 	if not modal and lens.handle(event,cursor,_road_view().has_point(cursor)):return
 	if event is InputEventMouseButton and event.pressed:
 		if event.button_index==MOUSE_BUTTON_RIGHT:key(KEY_ESCAPE)
@@ -511,6 +519,7 @@ func next_stop_name()->String:
 # Mouse and focused controls use these named actions. There is deliberately
 # no keyboard binding for abandoning a live shift or confirming the loss.
 func menu_action(id:String)->bool:
+	if g.line_contract==3 and id in ["retry_wave","restart","keep_going"]:return false
 	if confirming_exit:
 		if id=="resume":confirming_exit=false
 		elif id=="leave_now" and line_home.is_valid():line_home.call()
@@ -777,6 +786,7 @@ func _site_hover(at:Vector2)->Dictionary:
 	return {}
 
 func label(x:float,y:float,s:String,n:int,c:Color,width:float=-1):
+	s=Board.Words.text(s)
 	if width>0:
 		while n>13 and Face.get_string_size(s,HORIZONTAL_ALIGNMENT_LEFT,-1,n).x>width:n-=1
 	board.menu_text(Face,Vector2(x,y),s,HORIZONTAL_ALIGNMENT_LEFT,width,n,c)
@@ -916,7 +926,8 @@ func draw_hud():
 		var road_text:String=board.foreman_label(g)
 		if not road_text:road_text=dispatch_note()
 		if initial and g.line_contract>=0:
-			if g.challenge:road_text=contract_title()+"    /    "+LineShifts.TWISTS[board.line_index]
+			if g.line_contract==3:road_text=g.map.equipment.ultra_note
+			elif g.challenge:road_text=contract_title()+"    /    "+LineShifts.TWISTS[board.line_index]
 			elif g.overtime:road_text="Hold the depot. Earn a stamp at Infinite waves 5, 10 and 15."
 			var place:String={"siphon":"cistern","draw":"clinic","registry":"bore tank","ferry":"berth","beds":"clean-water tank","gallery":"boiler house","zero":"spring house","taps":"town tank"}.get(g.map.id,"depot")
 			var target:="Hold as long as you can." if g.overtime else "Defend the %s for %d waves."%[place,g.waves.size()]
@@ -1067,7 +1078,7 @@ func _results():
 	if g.challenge:detail="Dry shift    /    No Spillway"
 	if g.overtime:detail="Overtime    /    %d waves held"%(g.wave-1)
 	if g.line_contract>=0:
-		detail=contract_title() if g.challenge else "Infinite    /    %d waves held"%g.infinite_held() if g.overtime else "%s    /    %d of 3 stars"%[contract_title(),result.stars]
+		detail=contract_title() if g.challenge or g.line_contract==3 else "Infinite    /    %d waves held"%g.infinite_held() if g.overtime else "%s    /    %d of 3 stars"%[contract_title(),result.stars]
 	if not won:detail=board.loss_reason()
 	label(240,168,g.map.title+"    /    "+detail,21,Paper,800)
 	board.box(240,184,800,1,board.EDGE)

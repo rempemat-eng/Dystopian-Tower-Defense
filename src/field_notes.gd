@@ -1,4 +1,5 @@
 extends RefCounted
+const Words=preload("res://src/access/words.gd")
 ## Dispatch annotations use canvas coordinates. Only the fine leader meets
 ## the road. Dimensions, glyphs and hit areas never inherit a mesh scale.
 const Map=preload("res://src/map.gd")
@@ -24,6 +25,7 @@ static func leader(canvas:CanvasItem,anchor:Vector2,box:Rect2,tone:Color):
 	canvas.draw_rect(Rect2(anchor-Vector2(2,2),Vector2(4,4)),tone)
 
 static func text(canvas:CanvasItem,box:Rect2,s:String,tone:=Paper,size:=16):
+	s=Words.text(s)
 	while size>13 and Face.get_string_size(s,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x>box.size.x-8.:size-=1
 	var base:=(box.position+Vector2(5.,(box.size.y+size*.73)*.5)).round()
 	canvas.draw_string(Face,base,s,HORIZONTAL_ALIGNMENT_CENTER,box.size.x-7.,size,tone)
@@ -93,9 +95,9 @@ static func loss(canvas:CanvasItem,g,tip:Vector2,south:bool,amount:int,age:float
 	leader(canvas,start.lerp(end,smoothstep(0.,.105,age)),body,Loss)
 	frame(canvas,body,Loss)
 	var at:=body.position
-	text(canvas,Rect2(at+Vector2(3,1),Vector2(91,22)),"−%d %s"%[amount,Stock.short_name(g.reserve_id)],Loss,17)
+	text(canvas,Rect2(at+Vector2(3,1),Vector2(91,22)),Words.line("−{amount} {resource}",{"amount":amount,"resource":Words.text(Stock.short_name(g.reserve_id))}),Loss,17)
 	canvas.draw_rect(Rect2(at+Vector2(96,6),Vector2(1,14)),Line)
-	text(canvas,Rect2(at+Vector2(94,1),Vector2(73,22)),"%02d LEFT"%g.water)
+	text(canvas,Rect2(at+Vector2(94,1),Vector2(73,22)),Words.line("{left} LEFT",{"left":"%02d"%g.water}))
 	var size:int=g.starting_water()
 	var previous:=minf(size,g.water+amount*(1.-travel))
 	for i in size:

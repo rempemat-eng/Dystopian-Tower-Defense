@@ -89,6 +89,7 @@ func close():
 	closed.emit()
 
 func _cancel():
+	if menu_cursor:menu_cursor.clear()
 	controls.clear()
 	hover=""
 	press=""
@@ -121,7 +122,7 @@ func _choose(key:String):
 			_cancel()
 			if records.reset_skills():
 				focus=0
-				message="Returned "+_price(n)+" to the book."
+				message=Words.line("Returned {cost} to the book.",{"cost":_price(n)})
 			else:message="Could not save the refund."
 		return
 	message=""
@@ -149,7 +150,7 @@ func _choose(key:String):
 			if _owned(focus):done=records.fit(job,focus)
 			elif records.can_buy(job,focus):done=records.buy(job,focus)
 			else:return
-			message=Trade.path_label(_fitted())+" selected." if done else "Could not save the order."
+			message=Words.line("{skill} selected.",{"skill":Words.text(Trade.path_label(_fitted()))}) if done else "Could not save the order."
 		_:
 			if spell_tab:
 				if key.begins_with("spell/"):spell_slot=int(key.right(1))
@@ -175,11 +176,18 @@ func _input(event:InputEvent):
 	get_viewport().set_input_as_handled()
 	if event is InputEventKey and event.pressed and not event.echo:
 		press=""
+		hover=""
 		if refunding:
 			if event.keycode==KEY_ESCAPE:_choose("cancel")
 			elif event.keycode==KEY_Y:_choose("refund")
 			return
 		match event.keycode:
+			KEY_LEFT,KEY_RIGHT:
+				var step:=1 if event.keycode==KEY_RIGHT else -1
+				if spell_tab:_cycle(step)
+				else:
+					var index_hint:=focus if focus>=0 else (4 if step>0 else 0)
+					_choose("node/"+str(posmod(index_hint+step,5)))
 			KEY_UP:_cycle(-1)
 			KEY_DOWN:_cycle(1)
 			KEY_C:_choose("crews")
@@ -213,11 +221,13 @@ func _input(event:InputEvent):
 			queue_redraw()
 
 func _line(x:float,y:float,text:String,n:int,c:Color,w:int,f:Font=heavy,align:=HORIZONTAL_ALIGNMENT_LEFT):
+	text=Words.text(text)
 	while n>13 and f.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,n).x>w:n-=1
 	if f.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,n).x>w+.5:overflow=true
 	menu_text(f,Vector2(x,y),text,align,w,n,c)
 
 func _blurb(p:Vector2,text:String,colour:Color,width:=188):
+	text=Words.text(text)
 	for n in [16,15,14]:
 		var lines:=PackedStringArray()
 		var phrase:=""
@@ -234,7 +244,7 @@ func _blurb(p:Vector2,text:String,colour:Color,width:=188):
 		return
 
 func _price(n:int)->String:
-	return "%d stamp"%n if n==1 else "%d stamps"%n
+	return Words.count("{count} stamp","{count} stamps",n)
 
 func _button(id:String,r:Rect2,caption:String,tint:Color,ink:Color,enabled:=true):
 	if enabled:controls[id]=r
@@ -270,7 +280,7 @@ func _title_block():
 	_punch(Vector2(696,36),GOLD)
 	_line(720,48,"%02d"%available,32,GOLD,72)
 	_line(792,32,"STAMPS LEFT",17,GOLD,216)
-	_line(792,52,"%d EARNED    /    %d SPENT"%[records.earned(),paid],15,SUB,216)
+	_line(792,52,Words.line("{earned} EARNED    /    {spent} SPENT",{"earned":records.earned(),"spent":paid}),15,SUB,216)
 	box(1016,16,1,40,RULE)
 	_button("reset",Rect2(1048,16,192,40),"R    REFUND ALL",IRON if paid else WELL,PAPER if paid else MUTE,paid>0)
 
@@ -311,8 +321,8 @@ func _profile():
 	var ready:bool=records.unlocked(job)
 	var tint:Color=GILT if order<5 else Color("8ebab3") if order<7 else Color("bdccd3")
 	_enamel(Rect2(280,80,232,392),tint,6)
-	_line(296,104,"%02d    /    "%(order+1)+Records.NAMES[order].to_upper(),16,INK,194)
-	_line(296,136,Trade.NAMES[job].to_upper(),31,WELL,201)
+	_line(296,104,"%02d    /    "%(order+1)+Words.caps(Records.NAMES[order]),16,INK,194)
+	_line(296,136,Words.caps(Trade.NAMES[job]),31,WELL,201)
 	box(296,144,200,1,Color(INK,.46))
 	for i in 13:box(297+16*i,155,1,184,Color(INK,.112))
 	for i in 12:box(296,158+16*i,197,1,Color(INK,.112))
@@ -331,7 +341,7 @@ func _profile():
 		draw_texture_rect(photo.get_texture(),PRINT,false)
 	box(296,352,200,1,Color(INK,.46))
 	_line(296,376,"ACTIVE" if ready else "AVAILABLE FROM",15,INK,191)
-	_line(296,400,Trade.path_label(_fitted()).to_upper() if ready else Records.NAMES[order].to_upper(),23,WELL,199)
+	_line(296,400,Words.caps(Trade.path_label(_fitted())) if ready else Words.caps(Records.NAMES[order]),23,WELL,199)
 	var factory:=_fitted()<0
 	_button("factory",Rect2(296,416,200,40),"0     NO TRAINING",INK if focus<0 else Color("3a4b45"),ICE if factory else PAPER,ready)
 
@@ -340,8 +350,8 @@ func _pipe(a:Vector2,z:Vector2,tint:Color):
 	draw_line(a,z,tint,3.,true)
 
 func _branches():
-	_line(552,104,"TRAIN IN ORDER    /    EACH RANK ADDS TO THE LAST",18,ICE,488)
-	_line(1056,104,"1–5    INSPECT",18,BRASS,192,heavy,HORIZONTAL_ALIGNMENT_RIGHT)
+	_line(552,104,"TRAIN IN ORDER    /    EACH RANK ADDS TO THE LAST",18,ICE,388)
+	_line(948,104,"LEFT / RIGHT   OR   1–5    INSPECT",18,BRASS,300,heavy,HORIZONTAL_ALIGNMENT_RIGHT)
 	for i in 3:
 		var x:=552+240*i
 		_pipe(Vector2(x-24 if i else 512,204),Vector2(x,204),ICE if _on_path(i,_fitted()) else EDGE)
@@ -373,7 +383,7 @@ func _tile(slot:int,r:Rect2):
 		var c:=GOLD if ready else MUTE
 		_punch(p+Vector2(w-103,23),c)
 		_line(p.x+w-84,p.y+28,_price(records.cost(slot)).to_upper(),16,c,74)
-	_line(p.x+12,p.y+56,name_.to_upper(),21,PAPER if ready else IVORY,w-25)
+	_line(p.x+12,p.y+56,Words.caps(name_),21,PAPER if ready else IVORY,w-25)
 	box(p.x+13,p.y+64,w-28,1,Color(PAPER,.20))
 	_blurb(p+Vector2(13,89),Trade.JOBS[job][slot][1],PAPER if fitted else SUB,w-28)
 	if slot<3:
@@ -390,27 +400,27 @@ func _order():
 	var timing:="Ranks stay active with either capstone."
 	if not ready:
 		state="CREW LOCKED"
-		timing="Reach "+Records.NAMES[Records.ISSUE[job]]+" on the Regional Line."
+		timing=Words.line("Reach {stop} on the Regional Line.",{"stop":Words.text(Records.NAMES[Records.ISSUE[job]])})
 	elif not fitted:
 		if owned:
 			state="SWITCH"
-			timing="Keep purchases and turn off training." if focus<0 else "Use "+Trade.path_label(records.branch_tip(job,focus))+" for free."
+			timing="Keep purchases and turn off training." if focus<0 else Words.line("Use {skill} for free.",{"skill":Words.text(Trade.path_label(records.branch_tip(job,focus)))})
 		elif focus>0 and not _owned(mini(2,focus-1)):
 			state="LOCKED"
-			timing="First buy "+_label_for(mini(2,focus-1))+"."
+			timing=Words.line("First buy {skill}.",{"skill":Words.text(_label_for(mini(2,focus-1)))})
 		elif not active:
 			state="NEED STAMPS"
-			timing="Earn "+_price(records.cost(focus)-available)+" more to fit "+_label_for(focus)+"."
+			timing=Words.line("Earn {cost} more to fit {skill}.",{"cost":_price(records.cost(focus)-available),"skill":Words.text(_label_for(focus))})
 		else:
 			state="BUY & FIT"
-			timing="Activate "+Trade.path_label(focus)+" for "+_price(records.cost(focus))+"."
+			timing=Words.line("Activate {skill} for {cost}.",{"skill":Words.text(Trade.path_label(focus)),"cost":_price(records.cost(focus))})
 	if message:timing=message
 	_line(304,520,"TRAINING ORDER",16,BRASS,238)
-	_line(304,552,_label_for(focus).to_upper(),27,PAPER,291)
+	_line(304,552,Words.caps(_label_for(focus)),27,PAPER,291)
 	_line(600,552,timing,18,ICE,400,font)
 	box(304,576,920,1,RULE)
 	_line(304,608,"Stamps train crews for every stop. In play, press U twice, choose Q or E, then press U twice to finish.",17,SUB,884,book)
-	_button("sign",Rect2(1016,520,208,40),("ENTER    " if active else "")+state,GOLD if active else IRON,INK if active else SUB,active)
+	_button("sign",Rect2(1016,520,208,40),("ENTER    " if active else "")+Words.text(state),GOLD if active else IRON,INK if active else SUB,active)
 
 func _signed_spell(slot:int)->bool:
 	var bits:int=records.spell_levels.get(SpellData.IDS[slot/3],0)
@@ -427,8 +437,8 @@ func _sign_spell():
 
 func _spell_orders():
 	_line(32,110,"REGIONAL LINE    /    SPELL UPGRADES",19,ICE,456)
-	_line(488,110,"Choose any upgrade. All three work together.",18,PAPER,530,book)
-	_line(1016,110,"1–9    CHOOSE AN UPGRADE",17,BRASS,224,heavy,HORIZONTAL_ALIGNMENT_RIGHT)
+	_line(488,110,"Choose any upgrade. All three work together.",18,PAPER,410,book)
+	_line(908,110,"LEFT / RIGHT   OR   1–9    CHOOSE AN UPGRADE",17,BRASS,332,heavy,HORIZONTAL_ALIGNMENT_RIGHT)
 	for i in SpellData.IDS.size():
 		var y:=128+i*120
 		var unlocked:bool=records.spell_available(SpellData.IDS[i])
@@ -436,8 +446,8 @@ func _spell_orders():
 		var accent:=GILT if unlocked else EDGE
 		_enamel(Rect2(24,y,272,104),INK)
 		slab(Rect2(24,y,5,104),accent,1)
-		_line(48,y+27,"STOP %02d    /    %s"%[stop+1,Records.NAMES[stop].to_upper()],16,accent,232)
-		_line(48,y+60,SpellData.NAMES[i].to_upper(),27,PAPER if unlocked else SUB,228)
+		_line(48,y+27,Words.line("STOP {number}    /    {name}",{"number":"%02d"%(stop+1),"name":Words.caps(Records.NAMES[stop])}),16,accent,232)
+		_line(48,y+60,Words.caps(SpellData.NAMES[i]),27,PAPER if unlocked else SUB,228)
 		_line(48,y+86,SpellData.KEYS[i]+"    /    READY TO TRAIN" if unlocked else "LOCKED",16,ICE if unlocked else MUTE,190)
 		if not unlocked:_lock(264,y+80,MUTE)
 		for j in 3:
@@ -456,7 +466,7 @@ func _spell_orders():
 			_line(x+52,y+30,"ACTIVE" if fitted else "1 STAMP",16,c,232,heavy,HORIZONTAL_ALIGNMENT_RIGHT)
 			var heading:String="Scrap saving" if j==0 else SPELL_SKILLS[i][j-1]
 			var effect:String="Scrap cost  −12%" if j==0 else SPELL_EFFECTS[i][j-1]
-			_line(x+16,y+61,heading.to_upper(),23,PAPER if unlocked else SUB,272)
+			_line(x+16,y+61,Words.caps(heading),23,PAPER if unlocked else SUB,272)
 			_line(x+16,y+87,effect,17,ICE if unlocked else MUTE,266,book)
 	var row:=spell_slot/3
 	var col:=spell_slot%3
@@ -467,17 +477,17 @@ func _spell_orders():
 	var copy:="Return one stamp and remove this upgrade." if owned else "Spend one stamp to keep this upgrade."
 	if not ready:
 		action="LOCKED"
-		copy="Reach "+Records.NAMES[SpellData.STOPS[row]-1]+" to train this spell."
+		copy=Words.line("Reach {stop} to train this spell.",{"stop":Words.text(Records.NAMES[SpellData.STOPS[row]-1])})
 	elif not enabled:
 		action="NEED A STAMP"
 		copy="Earn stamps by clearing a stop or improving a result."
 	_enamel(Rect2(24,488,1232,144),INK,6)
-	_line(48,520,SpellData.NAMES[row].to_upper(),16,BRASS,312)
+	_line(48,520,Words.caps(SpellData.NAMES[row]),16,BRASS,312)
 	_line(48,552,("SCRAP SAVING" if col==0 else SPELL_SKILLS[row][col-1].to_upper()),27,PAPER,312)
 	_line(368,552,message if message else copy,18,ICE,634,book)
 	box(48,576,1184,1,RULE)
 	_line(48,608,"Crews and spells share stamps. Refund any spell upgrade here for its full cost.",17,SUB,960,book)
-	_button("sign",Rect2(1024,520,208,40),("ENTER    " if enabled else "")+action,GOLD if enabled else IRON,INK if enabled else SUB,enabled)
+	_button("sign",Rect2(1024,520,208,40),("ENTER    " if enabled else "")+Words.text(action),GOLD if enabled else IRON,INK if enabled else SUB,enabled)
 
 func _footer():
 	box(0,640,1280,80+Frame.extra,INK)
@@ -493,7 +503,7 @@ func _confirmation():
 	_punch(Vector2(393,267),GOLD)
 	_line(426,277,"REFUND ALL TRAINING?",27,PAPER,445)
 	box(380,296,519,1,BRASS)
-	_line(380,336,"Return "+_price(paid)+" and clear all crew and spell training.",20,PAPER,520,book)
+	_line(380,336,Words.line("Return {cost} and clear all crew and spell training.",{"cost":_price(paid)}),20,PAPER,520,book)
 	_line(380,368,"Your route, stars and crews stay unlocked.",18,SUB,520,book)
 	_button("cancel",Rect2(376,424,232,40),"ESC     KEEP SKILLS",GOLD,INK)
 	_button("refund",Rect2(672,424,232,40),"Y     REFUND ALL",IRON,ORANGE)

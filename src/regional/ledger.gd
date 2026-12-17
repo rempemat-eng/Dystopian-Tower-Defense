@@ -46,6 +46,9 @@ func _draw():
 	last_hover.clear()
 	_space()
 	driver.draw_hud()
+	if key_survey.visible:
+		_space()
+		key_survey.paint(self,driver.cursor,not driver.modal and not driver.guide and not driver.hold)
 
 func reset_order():
 	_summary_time=0.
