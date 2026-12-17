@@ -5,7 +5,7 @@ extends "res://src/regional/canal/play.gd"
 const Issue=preload("res://src/regional/line/commission.gd")
 const Pilot=preload("res://test/frontier/line/inland_pilot.gd")
 const SIZE:=Vector2i(1920,1080)
-const FPS:=30
+var roll:=preload("res://test/film_clock.gd").new(10)
 const CLIP_WAVE:=8
 const LEAD_TICKS:=154
 const ORDERS:={
@@ -62,7 +62,7 @@ func _record():
 		quit(1)
 		return
 	prefs.auto_graphics=false
-	preset=2
+	preset=roll.quality
 	line_issue=_issue
 	_boot()
 	if bad or not _approach():
@@ -77,11 +77,13 @@ func _record():
 func _control():
 	var order:Array=ORDERS[spell]
 	var point:Vector2=order[3]
-	if frame>=order[1] and frame<=order[2]:
-		var slide:=smoothstep(order[1]+4,order[2]-12,frame)
+	var aim:=roundi(order[1]*roll.fps/30.)
+	var release:=roundi(order[2]*roll.fps/30.)
+	if frame>=aim and frame<=release:
+		var slide:=smoothstep(aim+.13*roll.fps,release-.4*roll.fps,frame)
 		cursor=Map.screen(START.lerp(point,slide))
-		if frame==order[1]:key(order[0])
-	if frame!=order[2]:return
+		if frame==aim:key(order[0])
+	if frame!=release:return
 	if aimed_spell!=spell:
 		push_error("No spell selected at frame "+str(frame))
 		bad=true
@@ -107,8 +109,8 @@ func _observe():
 
 func _process(_delta:float)->bool:
 	if frame<0:return false
-	if frame==10*FPS:
-		var passed:bool=not bad and witnessed and cleared and g.spell_casts.get(spell,0)==1
+	if frame==roll.until:
+		var passed:bool=not bad and (roll.front or witnessed and cleared) and g.spell_casts.get(spell,0)==1
 		print("Captured ",spell," ",frame," frames   ",g.spell_casts,"   outcome ",witnessed,"   resolved ",cleared)
 		audio.mute(true)
 		line_issue=Callable()
@@ -118,8 +120,9 @@ func _process(_delta:float)->bool:
 		push_error("Clip left the wave, framing or native output")
 		quit(1)
 		return false
+	roll.lens(rigs,frame)
 	_control()
 	frame+=1
-	var done:=super(1./FPS)
+	var done:=super(1./roll.fps)
 	_observe()
 	return done

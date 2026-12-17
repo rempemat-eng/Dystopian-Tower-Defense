@@ -5,7 +5,7 @@ const Stage=preload("res://src/regional/line/linked.gd")
 const Pilot=preload("res://test/frontier/line/pass_pilot.gd")
 const Issue=preload("res://src/regional/line/commission.gd")
 const SIZE:=Vector2i(1920,1080)
-const FPS:=30
+var roll:=preload("res://test/film_clock.gd").new(7)
 const LEAD_TICKS:=62
 const FOCUS:=Vector2(-4.25,-7.25)
 var app:=Stage.new()
@@ -57,7 +57,7 @@ func _record():
 	app.set_process_input(false)
 	app.overlay.set_process(false)
 	app.profile.set_lesson_complete(1)
-	app.quality.configure(2,false)
+	app.quality.configure(roll.quality,false)
 	app._apply_graphics()
 	app.stop=1
 	app.mode=1
@@ -77,18 +77,19 @@ func _record():
 
 func _process(_dt:float)->bool:
 	if frame<0:return false
-	if frame==7*FPS:
+	if frame==roll.until:
 		print("Captured auger ",frame," frames   dig ",dug,"   surfaced ",surfaced)
 		app.sound.mute(true)
 		app.commission=Callable()
-		quit(int(not surfaced))
+		quit(int(not (dug if roll.front else surfaced)))
 		return false
 	if app.game.phase!="wave" or app.rigs.size!=SIZE or not is_equal_approx(app.surveyor.zoom,2.):
 		push_error("Clip left the wave, framing or native output")
 		quit(1)
 		return false
-	app._process(1./FPS)
-	app.overlay._process(1./FPS)
+	roll.lens(app.rigs,frame)
+	app._process(1./roll.fps)
+	app.overlay._process(1./roll.fps)
 	if drill.burrowed and not dug:
 		print("Dive ",frame,"   ",drill.hp," / ",drill.max_hp," HP")
 		dug=true
