@@ -153,10 +153,62 @@ func test_fittings(site:String):
 		host.free()
 	expect(observed.size()==9,job+" nine visible configurations")
 
+# Use the plough mesh and the inlet's westernmost lug, rather than nominal
+# vehicle length. The last 30 cm are where a previous tap entered the blade.
+func berth():
+	var g=Gate.issue("ferry")
+	var quay=preload("res://src/regional/ferry/scenery.gd").new(g.map)
+	var plough=preload("res://test/concepts/ballast.gd").new()
+	var e=g._make_enemy(g.convoy.w,100,0)
+	var faces:=PackedVector3Array()
+	e.age=6.
+	quay._ballast(plough,e)
+	for part:MeshInstance3D in plough.body.find_children("*","MeshInstance3D",true,false):
+		if not part.mesh:continue
+		var at:=part.transform
+		var anchor:=part.get_parent()
+		while anchor!=plough:
+			at=anchor.transform*at
+			anchor=anchor.get_parent()
+		for pt in at*part.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+			if pt.x>1.:faces.append(pt)
+	expect(faces.size()>10,"Missing plough mesh")
+	var clearance:=INF
+	for index in 31:
+		e.distance=g.map.distances.back()-.3+index*.01
+		g._position(e)
+		var basis:=Basis(Vector3.UP,-e.angle)
+		for point in faces:
+			clearance=minf(clearance,quay.GAUGE.x-.34-e.x-(basis*point).x)
+	expect(clearance>.1,"Fuel inlet clips Ballast king")
+	print("Final berth clearance to the inlet lug %.3f"%clearance)
+	plough.free()
+	quay.free()
+	g=Gate.issue("ferry") # Fresh shift without the geometry probe cab.
+	# Send both carts across the end of their own slip. A fourth arrival
+	# should show a cutoff there without exceeding the six-diesel loss cap.
+	g.wave=g.waves.size()
+	g.towers.clear()
+	g.dispatch().formation="w d d d"
+	g.dispatch().grades="0 0 1 1"
+	expect(g.start_wave(),"Launch empty berth test")
+	var totals:=[]
+	for tick in 720:
+		g.step(.1)
+		for signal_record in g.events:
+			if signal_record.kind not in ["leak","cutoff"]:continue
+			var end:Vector2=g.map.route(int(totals.size()>=2)).back()
+			expect(end.is_equal_approx(Vector2(signal_record.x,signal_record.z)),"Wrong berth on loss or cutoff")
+			totals.append(signal_record.get("lost",0))
+		g.events.clear()
+		if g.phase!="wave":break
+	expect(totals==[2,2,2,0] and g.water==14,"Ballast king or its carts charged twice")
+
 func _initialize():
 	var args:=OS.get_cmdline_user_args()
 	for site in (args[0].split(",") if not args.is_empty() else Gate.SITES):
 		post(site)
+		if site=="ferry":berth()
 		if site in ["draw","ferry"]:test_fittings(site)
 	print("Season gate: %d checks, %d failed"%[count,failures])
 	quit(int(failures>0))

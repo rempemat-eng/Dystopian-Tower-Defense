@@ -7,6 +7,7 @@ func entries()->Dictionary:
 		"Wind registry":"Keep raiders out of the bore tank. Each cab that gets in takes water.",
 		"Lake cut":"Runners, Buggies and their escorts cross the lake north of the dry wash.",
 		"Survey road":"Bowsers, Pickers, Augers and the Kiln rake follow the southern bank.",
+		"Bowser jacket":"From wave 15, use different guns on a Bowser or mark it to break its armour.",
 		"Sandstone":"Direct fire needs a gap between the rock faces. Mortars can shoot over them.",
 		"Drifting sand":"After nine seconds of calm, sand closes the passing shoulder for eight seconds.",
 		"Road boss":"A signal frees an escort to pass. Cover the bend after the signal.",

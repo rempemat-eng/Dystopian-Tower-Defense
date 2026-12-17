@@ -66,6 +66,15 @@
 -		Crews.prepare(self,tower)
 +		Crews.prepare(self,tower)
 +		if tower.type in Siege.BASE:Siege.prepare(self,tower)
+@@ -1170 +1176,2 @@
+-		var debit:=take_at_gate(escaped.damage)
++		var debit:=take_at_gate(escaped.damage)
++		var end:Vector2=map.route(escaped.grade).back()
+@@ -1172 +1179 @@
+-			_signal("cutoff",{"x":map.road.back().x,"z":map.road.back().y},0)
++			_signal("cutoff",{"x":end.x,"z":end.y},0)
+@@ -1179 +1185,0 @@
+-		var end:Vector2 = map.road.back()
 @@ -1269 +1275 @@
 -	if not coupling or (t.cooldown>TICK and t.type not in ["rack","sight","nest","blade"]):
 +	if not coupling or (t.cooldown>TICK and t.type not in ["rack","sight","nest","blade","ball","ferry_hand"]):

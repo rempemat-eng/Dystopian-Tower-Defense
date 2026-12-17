@@ -24,7 +24,7 @@ const OX=Color("944b36")
 const GOLD=Color("c29545")
 const TAR=Color("272a29")
 const TIMBER=Color("69513c")
-const GAUGE=Vector3(17.91,0.,.11)
+const GAUGE=Vector3(18.60,0.,.11)
 var fleet:={}
 var hardware:={}
 var sea:ShaderMaterial
