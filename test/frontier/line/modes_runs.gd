@@ -98,13 +98,27 @@ func shift(site:String,contract:int,style:String,speed:int):
 			if site in ["canal","dock"]:
 				check(g.water>=12 and g.water<=17,tag+" challenge should test an experienced build")
 		else:
+			var streak:=0
+			var band:=0
+			var idle:=0
+			for point in meter.rows:
+				idle+=point.idle
+				streak=streak+1 if point.reach<50 else 0
+				check(streak<=2,tag+" more than two easy waves")
+				band+=int(point.reach>=60. and point.reach<=80.)
+			check(band*5>=meter.rows.size()*3,tag+" fewer than 60% of waves in the pressure band")
+			check(idle<seconds*3.,tag+" too much time with nothing in range")
 			var low:float=[1260.,1260.,1380.,1380.,1500.,1500.,1500.,1500.][index]
 			var high:float=[1365.,1365.,1485.,1485.,1605.,1605.,1710.,1710.][index]
 			check(seconds>=low and seconds<=high,tag+" campaign duration")
 			if site=="canal":
 				check(g.scrap<150 and g.water>=18,tag+" put recovered parts to use and hold the third star")
 			check(g.water>=(18 if index<2 else 12) and stars==Book.campaign_stars(g.water),tag+" reserve and stars")
-	else:check(g.towers.size()==4 and rows.back()[3]<=4,tag+" four posts and few refits")
+	else:
+		check(g.towers.size()==4 and rows.back()[3]<=4,tag+" four posts and few refits")
+		if index<2:
+			check(g.phase=="won" and g.water>=[6,3][index] and g.water<=[10,8][index],tag+" first two stops novice reserve")
+		elif index<4:check(rows.size()>=13,tag+" novice reaches the last third")
 
 func _initialize():
 	var args:=OS.get_cmdline_user_args()
