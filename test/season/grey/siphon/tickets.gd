@@ -4,9 +4,9 @@ extends RefCounted
 ## course, switching to the lower ridge once the first officer has gone.
 # Each line gives the name, strength, interval, rest, formation and watch.
 const BOOK:=[
-	["The flume riders",.96,1.04,5.58,"bbb Bbb rrr brr BbB rrr bBr",
+	["The flume riders",.96,1.29,4.77,"bbb Bbb brb brr BbB brb bBr",
 		"Put one gun on the descent and leave the Ratchet watching the riders."],
-	["Header test",1.26,.72,6.22,"bhrr rrBb Bbr rhr bBB brrb hrr",
+	["Header test",1.21,1.16,4.55,"bhrb rrBb Bbr rhr bBB brrb hrr",
 		"Watch for the wash to hold the Bowser on the return bend."],
 	["Second coupling",1.45,1.29,4.31,"trb BBbr brt rrb Bbb rrt brBr",
 		"Cut a water cart loose or hit the tractor hard on both passes."],
@@ -46,11 +46,11 @@ const BOOK:=[
 		"Catch the Auger as it surfaces in front of the tractor."],
 	["Ledge run",6.89,.88,3.75,"BBbrr brkbB bzrbk bbBBr trtb bkrBB bzck",
 		"The shelf empties into the path of the late flight."],
-	["Night signals",7.47,.94,4.04,"rozt Bbrb czrb kkbB ozrB tthbsr rrbzc",
+	["Night signals",8.09,.78,4.6,"rozt Bbrb cztb kkbB ozrB tttbsr rrbzc",
 		"Hold the second Breaker while its officer tries to wave it on."],
 	["Water to spare",5.82,1.14,4.24,"hrB hrbr bBtr tbrs bzBb ttkb bbrB",
 		"Bank loose loads before the last two crossings."],
-	["The last descent",8.1,.83,3.79,"rttczB ccbb krBrb rhrbs ozrtb cczk kBrBB brrt",
+	["The last descent",8.65,.78,3.91,"rttczB ccbr krBrb rtrbs oztto cczk kBrBB brrt",
 		"Set up a clear shot along the return for the collector behind this train."],
 	["Pay at the bend",7.25,.84,3.77,"rrtbr cBrk hrrzB rttXbr kBkrb rtBrs brkkkkB bkBr",
 		"The Toll collector stops to ram before the two roads meet. Put it under fire there."]]
