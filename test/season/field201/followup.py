@@ -7,4 +7,4 @@ for i,row in enumerate(orders[site]):
     if i%2!=int(wing):continue
     seed,variant=row
     print(seed,variant,'full')
-    if variant>=8:print(seed,variant,'omit')
+    if 8<=variant<24:print(seed,variant,'omit')

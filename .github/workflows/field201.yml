@@ -5,7 +5,7 @@ on:
       group:
         description: Mixed trial or follow-up
         type: choice
-        options: [survey, support, ball, paired]
+        options: [survey, support, ball, cross, paired]
         default: survey
   push:
     branches: [main]
@@ -13,7 +13,7 @@ permissions:
   contents: read
 jobs:
   trial:
-    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[field201]') || contains(github.event.head_commit.message, '[field201-support]') || contains(github.event.head_commit.message, '[field201-ball]')
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[field201]') || contains(github.event.head_commit.message, '[field201-support]') || contains(github.event.head_commit.message, '[field201-ball]') || contains(github.event.head_commit.message, '[field201-cross]')
     runs-on: ubuntu-latest
     timeout-minutes: 24
     strategy:
@@ -24,7 +24,7 @@ jobs:
     env:
       STOP: ${{ matrix.site }}
       WING: ${{ matrix.wing }}
-      PART: ${{ inputs.group || contains(github.event.head_commit.message, '[field201-ball]') && 'ball' || contains(github.event.head_commit.message, '[field201-support]') && 'support' || 'survey' }}
+      PART: ${{ inputs.group || contains(github.event.head_commit.message, '[field201-cross]') && 'cross' || contains(github.event.head_commit.message, '[field201-ball]') && 'ball' || contains(github.event.head_commit.message, '[field201-support]') && 'support' || 'survey' }}
     steps:
     - name: Import the exact game and font set
       run: |
@@ -46,6 +46,10 @@ jobs:
         set -euo pipefail
         if [[ $PART == paired ]]; then
           python3 test/season/field201/followup.py "$STOP" "$WING" > orders
+        elif [[ $PART == cross ]]; then
+          for seed in good a b; do
+            for ((i=24+WING;i<40;i+=2));do echo "$seed $i full";done
+          done > orders
         elif [[ $PART == ball ]]; then
           case "$STOP" in
             siphon|draw) exit 0 ;;

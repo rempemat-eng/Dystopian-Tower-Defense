@@ -17,6 +17,14 @@ const VARIANTS:=[
 	["pitch","mortar"],["mortar","pitch"],["pitch","watch"],["watch","mortar"],
 	[B,N],[R,B],[B,"watch"],["pitch",B],
 	[F,N],[R,F],[F,"watch"],["pitch",F]]
+# Direct replacements. One cover gun per plan when both staples leave.
+# All refit priorities and original placement sites remain fixed.
+const CROSS:=[
+	["sight","mortar"],["sight","pitch"],["sight","watch"],
+	["standpipe","mortar"],["winch","mortar"],["rack","mortar"],
+	["sight",N],["standpipe",N],["winch",N],["rack",N],
+	["pitch","sight"],["mortar","sight"],
+	["flak","mortar"],["mortar","flak"],["sight","flak"],["flak",N]]
 const SEEDS:=["good","a","b"]
 
 func _initialize():
@@ -33,7 +41,7 @@ func _initialize():
 				return
 		quit()
 		return
-	if id<0 or id>=24 or mode not in ["omit","full"] or not trial(args[0],args[1],id,mode):
+	if id<0 or id>=24+CROSS.size() or mode not in ["omit","full"] or not trial(args[0],args[1],id,mode):
 		push_error("Bad trial "+str(args))
 		quit(1)
 		return
@@ -41,9 +49,9 @@ func _initialize():
 
 func trial(site:String,seed_order:String,index:int,mode:String)->bool:
 	var width:=Book.IDS.find(site)
-	var support:=index>=16
-	var replacement:Array=VARIANTS[index] if not support else [R,N]
-	var focus:=F if F in replacement or index>=20 else B if B in replacement or support else ""
+	var support:=index>=16 and index<24
+	var replacement:Array=CROSS[index-24] if index>=24 else VARIANTS[index] if not support else [R,N]
+	var focus:=F if F in replacement or support and index>=20 else B if B in replacement or support else ""
 	if focus and Book.ISSUE[focus]>=width:return true
 	var g=Gate._file(site,"register").make(1)
 	var order:=Gate.new()
@@ -82,6 +90,8 @@ func trial(site:String,seed_order:String,index:int,mode:String)->bool:
 		if pair[1] is String:
 			var old:String=pair[1]
 			var job:String=replacement[0] if old==R else replacement[1] if old==N else old
+			if index>=24 and job=="flak" and old!=job and job in kit:
+				job="mortar"
 			if support and old==support_role:
 				job=focus if pair[0]==focal_slot else plan[0][1]
 			if focus and job==focus and pair[0]!=focal_slot:
