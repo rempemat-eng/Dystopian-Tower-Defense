@@ -212,12 +212,12 @@ static func mount(b,job:String,level:int,branch:int):
 			# A roofed relief station remains open on the ladder side.
 			if q:
 				for s:float in SIDES:
-					var back:=Vector3(.952*s,.516,-.755)
+					var back:=Vector3(-.875,.516,-.558) if s<0. else Vector3(.952,.516,-.755)
 					b.beam(Vector3(.53*s,.511,-.537),back,.071,.067,IRON)
 					# Two shielded task lamps over the loading benches. Bent
 					# conduit, dark metal hoods and a recessed amber lens.
 					# The lights face the loaders below the gun sweep.
-					var top:=back+Y*(.456 if full else .417 if s<0. else .406)
+					var top:=back+Y*((.456 if full else .417) if s<0. else (.379 if full else .351))
 					var crown:=top-Z*.134
 					b.pipe(back-Y*.08,top-Y*.092,.031,IRON,9)
 					b.pipe(top-Y*.092,top-Z*.071,.033,STEEL,9)

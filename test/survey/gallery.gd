@@ -137,7 +137,7 @@ func run():
 					for i in t.hands:
 						if not body.flashes[i].visible:continue
 						flashes+=1
-						if not events.has(i):second[i]=true
+						if t.chairs[i].pulse*t.rate<.84:second[i]=true
 						trace(body,i,released[i][0],released[i][1],events.get(i,{}))
 				check(first.size()==t.hands and second.size()==t.hands,"missing gunner or second pulse")
 				var unique:={}
@@ -146,6 +146,6 @@ func run():
 		support.reset(g)
 		print("Gallery ",label.get_slice(" ",0),"  ",shots," shots  ",flashes," burst poses  ",errors," failures")
 	host.free()
-	print(tally)
+	if errors:print(tally)
 	print("Nest lines: %d checks, %d shots, %d flash poses, %d failed"%[tests,shots,flashes,errors])
 	quit(int(errors>0))
