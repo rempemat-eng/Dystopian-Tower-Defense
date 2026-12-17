@@ -6,13 +6,13 @@ permissions:
   contents: read
 jobs:
   record:
-    if: github.ref == 'refs/heads/m4-survey' && (contains(github.event.head_commit.message, '[gallery-action]') || contains(github.event.head_commit.message, '[gallery-probe]') || contains(github.event.head_commit.message, '[taps-action]') || contains(github.event.head_commit.message, '[taps-probe]'))
+    if: github.ref == 'refs/heads/m4-survey' && (contains(github.event.head_commit.message, '[gallery-action]') || contains(github.event.head_commit.message, '[gallery-probe]') || (contains(github.event.head_commit.message, '[taps-action]') || contains(github.event.head_commit.message, '[mainhead-action]')) || contains(github.event.head_commit.message, '[taps-probe]'))
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        key: ${{ fromJSON((contains(github.event.head_commit.message, '[gallery-action]') || contains(github.event.head_commit.message, '[gallery-probe]')) && '["bore","clearing","cornice"]' || '["manifold","mainhead"]') }}
+        key: ${{ fromJSON((contains(github.event.head_commit.message, '[gallery-action]') || contains(github.event.head_commit.message, '[gallery-probe]')) && '["bore","clearing","cornice"]' || contains(github.event.head_commit.message, '[mainhead-action]') && '["mainhead"]' || '["manifold","mainhead"]') }}
     env:
       SUBJECT: ${{ matrix.key }}
       PROBE: ${{ contains(github.event.head_commit.message, '[gallery-probe]') || contains(github.event.head_commit.message, '[taps-probe]') }}
@@ -53,7 +53,7 @@ jobs:
         if-no-files-found: error
   attach:
     needs: record
-    if: github.ref == 'refs/heads/m4-survey' && !cancelled() && (contains(github.event.head_commit.message, '[gallery-action]') || contains(github.event.head_commit.message, '[taps-action]')) && !contains(github.event.head_commit.message, '[gallery-probe]') && !contains(github.event.head_commit.message, '[taps-probe]')
+    if: github.ref == 'refs/heads/m4-survey' && !cancelled() && (contains(github.event.head_commit.message, '[gallery-action]') || (contains(github.event.head_commit.message, '[taps-action]') || contains(github.event.head_commit.message, '[mainhead-action]'))) && !contains(github.event.head_commit.message, '[gallery-probe]') && !contains(github.event.head_commit.message, '[taps-probe]')
     permissions:
       contents: write
     timeout-minutes: 4
@@ -67,6 +67,7 @@ jobs:
     - name: Attach only the requested films to the existing private draft
       env:
         GH_TOKEN: ${{ github.token }}
+        HEAD_ONLY: ${{ contains(github.event.head_commit.message, '[mainhead-action]') }}
         GALLERY: ${{ contains(github.event.head_commit.message, '[gallery-action]') }}
       run: |
         set -euo pipefail
@@ -75,6 +76,7 @@ jobs:
         }
         subjects=(manifold mainhead)
         if [[ "$GALLERY" == true ]]; then subjects=(bore clearing cornice); fi
+        if [[ "$HEAD_ONLY" == true ]]; then subjects=(mainhead); fi
         for key in "${subjects[@]}"; do
           file="shots/M4-$key.mp4"
           [[ -s "$file" && ! -L "$file" ]] || continue
