@@ -1,0 +1,93 @@
+name: Pair field and campaign High on one Mac
+on:
+  workflow_dispatch:
+    inputs:
+      group:
+        type: choice
+        options: [all, field, controls, ferry, siphon, registry, draw]
+        default: all
+permissions:
+  contents: read
+jobs:
+  timings:
+    runs-on: macos-15
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        site: ${{ fromJSON(contains(fromJSON('["all","field","controls"]'), inputs.group) && '["siphon","draw","registry","ferry"]' || format('["{0}"]', inputs.group)) }}
+    env:
+      SITE: ${{ matrix.site }}
+      PLAN: ${{ inputs.group }}
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        sparse-checkout: |
+          src
+          art
+          test
+          tools
+    - name: Import an isolated copy of the field project
+      run: |
+        set -euo pipefail
+        python3 tools/film/field.py "$RUNNER_TEMP/field"
+        cp -R "$GITHUB_WORKSPACE/tools/highwatch" tools/
+        zip=Godot_v4.7.2-stable_macos.universal.zip
+        curl -fsSL --retry 3 -o "$RUNNER_TEMP/$zip" "https://github.com/godotengine/godot/releases/download/4.7.2-stable/$zip"
+        echo "c58a24e31d720be9d62f60cb5627c4e695fb72f21b0cfe1bc9ccaa9a3b3ba63e  $RUNNER_TEMP/$zip" | shasum -a 256 -c
+        ditto -x -k "$RUNNER_TEMP/$zip" "$RUNNER_TEMP"
+        cd "$RUNNER_TEMP/field"
+        engine="$RUNNER_TEMP/Godot.app/Contents/MacOS/Godot"
+        echo "GODOT=$engine" >> "$GITHUB_ENV"
+        "$engine" --headless --import > "$RUNNER_TEMP/import.log"
+    - name: Measure midpoint and final in real time on the virtual display
+      run: |
+        set -euo pipefail
+        cd "$RUNNER_TEMP/field"
+        clang -fobjc-arc -fmodules -framework Cocoa -framework CoreGraphics tools/film/display.m -o "$RUNNER_TEMP/screen"
+        "$RUNNER_TEMP/screen" "$RUNNER_TEMP/index" & helper=$!
+        trap 'kill "$helper" 2>/dev/null || :' EXIT
+        for i in {1..100}; do
+          [[ -s "$RUNNER_TEMP/index" ]] && break
+          kill -0 "$helper" 2>/dev/null || break
+          sleep .1
+        done
+        SCREEN=$(cat "$RUNNER_TEMP/index" 2>/dev/null || echo 0)
+        # Use the same 1080p virtual monitor as the films. Keep the real frame clock.
+        sed -i '' 's|^window/size/mode=2|window/size/mode=0\
+        window/size/borderless=true|;s|_override=1280|_override=1920|;s|_override=720|_override=1080|' project.godot
+        export SCREEN
+        case "$SITE" in
+          siphon) controls="deadwater canal" ;;
+          draw) controls="limekiln mill" ;;
+          registry) controls="salt dock" ;;
+          ferry) controls="coast thaw" ;;
+        esac
+        test "$PLAN" != field || controls=""
+        if [[ "$PLAN" == controls ]]; then roads="$controls"; else roads="$controls $SITE"; fi
+        for road in $roads; do
+          log="$RUNNER_TEMP/$SITE-$road.log"
+          failed=0
+          "$GODOT" --screen "$SCREEN" --windowed --resolution 1920x1080 --disable-vsync --max-fps 0 \
+            -s tools/highwatch/paired.gd -- "$road" probe 1920 1080 good > "$log" 2>&1 || failed=$?
+          python3 - "$log" <<'PY'
+        import gzip,base64,pathlib,sys
+        text=pathlib.Path(sys.argv[1]).read_text()
+        kept=[line for line in text.splitlines() if line.startswith(('PROXY ','TIMES '))]
+        if len([line for line in kept if line.startswith('PROXY ')])!=2:
+            print("::error::"+' '.join(text.splitlines()[-22:])[:2000])
+            raise SystemExit(1)
+        print('::notice::RENDER '+base64.b64encode(gzip.compress(('\n'.join(kept)).encode())).decode())
+        PY
+          tail -4 "$log"
+          test "$failed" -eq 0
+        done
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: hosted-high-${{ matrix.site }}
+        path: |
+          ${{ runner.temp }}/field/test/season/mount.json
+          ${{ runner.temp }}/${{ matrix.site }}-*.log
+        retention-days: 7
