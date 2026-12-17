@@ -53,7 +53,8 @@ class Caption extends Node2D:
 			draw_texture(pics[i][1],Vector2(x,941))
 
 var stock:=Stock.new()
-var audio:=preload("res://src/audio.gd").new()
+const Mixer=preload("res://src/audio.gd")
+var audio:Mixer
 var id:String
 var stop:String
 var data:Dictionary
@@ -266,10 +267,10 @@ func run():
 		await sheet()
 		if crew and not await Tiers.new().render(self):
 			push_error("Invalid upgrade proof for "+id)
-			audio.free()
 			quit(1)
 			return
 	if mode!="stills":
+		audio=Mixer.new()
 		root.add_child(audio)
 		audio.set_levels(36,92)
 		audio.sync_music("wave",false,stop)
@@ -293,6 +294,5 @@ func run():
 				motion(frame/float(fps))
 				nframes+=1
 				await process_frame
-	else:audio.free()
 	print("Captured ",id," ",nframes," frames")
 	quit()

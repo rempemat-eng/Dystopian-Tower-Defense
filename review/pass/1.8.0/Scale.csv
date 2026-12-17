@@ -1,0 +1,39 @@
+ID,Vehicle,Length,Beam,Height,Footprint
+breaker,Breaker,1.595,0.740,0.682,1.180
+chief,Road boss,1.840,0.922,0.716,1.696
+draw,Last Draw,6.566,0.948,1.765,6.227
+bike,Runner,1.221,0.546,0.741,0.666
+buggy,Buggy,1.559,1.013,0.879,1.579
+hauler,Bowser,2.012,0.848,1.453,1.707
+scrapper,Picker,1.400,0.438,0.779,0.613
+kite,Glider,1.308,2.760,0.960,3.610
+crawler,Auger,2.000,0.836,0.805,1.672
+boss,Toll collector,2.698,1.088,1.544,2.935
+tipper,Lime tipper,2.259,0.928,1.214,2.097
+rake,Kiln rake,2.616,0.990,1.394,2.589
+chain,Chain tractor,5.225,1.125,1.369,5.878
+dredger,Lock dredger,3.656,1.302,2.152,4.761
+dray,Covered dray,1.781,1.138,1.257,2.027
+service,Patch balloon,1.484,1.485,2.411,2.204
+press,Felt press,2.491,1.365,1.935,3.399
+flatbed,Recovery flatbed,2.180,0.745,1.012,1.623
+jack,Rail jack,2.607,0.946,1.625,2.466
+tender,Amphibious tender,1.852,0.915,0.958,1.694
+tug,Gate tug,2.600,0.936,1.556,2.434
+sling,Sling carrier,2.041,1.222,1.889,2.494
+shop,Floating workshop,3.420,1.314,2.254,4.495
+flush,Service van,1.970,0.932,1.263,1.836
+boiler,Travelling boiler,2.629,1.310,2.099,3.444
+pinch,Pinch cab,1.505,0.697,0.898,1.050
+carrier,Felt carrier,2.574,1.161,1.621,2.989
+bladder,Skin cart,1.566,0.830,1.074,1.300
+raft,Pontoon van,1.804,0.984,1.113,1.775
+sled,Ice runner,1.379,0.494,0.625,0.681
+shutter,Shutter lorry,2.948,1.421,1.653,4.191
+lineboat,Line boat,4.508,2.576,1.671,11.615
+clearing,Clearing train,4.177,2.191,1.444,9.152
+manifold,Manifold truck,2.875,3.282,1.356,9.435
+salvage,Ward breaker,3.592,1.326,1.847,4.763
+ballast,Ballast king,5.190,1.620,1.980,8.406
+cornice,Cornice,3.173,1.156,2.192,3.667
+mainhead,Head of line,8.551,1.902,2.321,16.267

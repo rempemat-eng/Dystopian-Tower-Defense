@@ -5,13 +5,13 @@ const Finish=preload("res://src/district_finish.gd")
 const DRAW={ "ball":10,"shutter":10,"salvage":10,"ferry":12,"lineboat":12,"ballast":12,"clearing":14,"bore":14,"cornice":14,"mainhead":16,"manifold":16 }
 # Soil, cool fill, sun, source, key, bounce, cab, doors, deposits, accumulation
 const BOOK={
-	9:["b39268","d2ccbd","ffecd3",Vector3(-9,16,6),1.04,.45,"b28b46","395654","c4a469",.45],
+	9:["aa906d","d2ccbd","ffecd3",Vector3(-9,16,6),1.04,.45,"b28b46","395654","c4a469",.45],
 	10:["957562","b9c3cb","ffebd3",Vector3(-9,12,5),.96,.51,"8c4f39","565940","bdae8c",.42],
 	11:["d5d4c5","c0c0b3","faf0ce",Vector3(-15,9,-6),.86,.61,"a57035","694034","f2ecda",.65],
 	12:["827b70","bbcddd","f0efda",Vector3(-13,10,6),.96,.54,"b56839","344e63","d4d6c3",.37],
-	13:["79865f","a8c9ae","edecc5",Vector3(10,11,8),.84,.60,"ab8748","574433","98895c",.28],
+	13:["778168","a8c9ae","edecc5",Vector3(10,11,8),.84,.60,"ab8748","574433","98895c",.28],
 	14:["bec3c2","b8cada","fff3d7",Vector3(-15,12,6),.96,.53,"bb601f","414b53","e6f0f2",.58],
-	15:["a25d43","b6b1ca","ffbd85",Vector3(-14,6,-5),1.18,.58,"af6746","385461","d89370",.49],
+	15:["99664e","b6b1ca","ffbd85",Vector3(-14,6,-5),1.18,.58,"af6746","385461","d89370",.49],
 	16:["6b6575","b6bfdc","ffc88d",Vector3(-15,7,4),1.01,.57,"845332","3f3746","b3b9ae",.28]
 }
 
