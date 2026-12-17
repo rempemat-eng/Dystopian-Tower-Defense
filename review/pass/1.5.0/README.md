@@ -64,6 +64,7 @@ The [recording driver](../../../test/spell_film.gd) checks all three debits. [Dr
 
 ### Regression notes
 
+* A live Pitch pot could query a flooded wreck as if it were an aircraft. The two older kiln orders that found this fault now exercise the fix. A separate test places debris inside and outside the water and a Glider above it. The final rerun reproduced all 120 shift records exactly.
 * A Gritter training path stacked a wash modifier that the debug build rejected. The modifier now follows the same stacking rule as other additions.
 * The crew mesh check caught missing finish tags on Bottle rack glass and Long sight netting. All 216 meshes retained their geometry. The 13 affected surfaces now use the intended glass and cloth finishes.
 * A second warning could start after a Drought Toll collector had already started its ram. The first warning now counts as its one approach.
