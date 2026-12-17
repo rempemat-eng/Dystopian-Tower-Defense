@@ -16,7 +16,7 @@ static func prices(issue:int,first:int,second:int)->Array[int]:
 	var next:=roundi(first*.33)
 	var split:=first-start-next
 	var midway:=maxi(split+1,roundi(second*.44))
-	return [0,issue,start,next,split,midway,second-midway+roundi(second*.18),0]
+	return [0,issue,start,next,split,midway,second-midway+roundi(second*.29),0]
 
 static func _between(low:Dictionary,high:Dictionary,share:float)->void:
 	for key in ["range","rate"]:
@@ -57,6 +57,12 @@ static func panel(g,job:String,stage:int,side:int)->Dictionary:
 		if job=="mortar":s.max_damage=roundi(s.damage*g.JAM_MULTIPLIER)
 		if job=="sight":s.max_damage=s.damage*2
 		if job=="watch":s.summary="Mark +30%%   /   %.2f m"%s.range
+	# Cut sustained output at the top of the two most common lines.
+	# Keep the new player's first post and introductory drills unchanged.
+	if job in ["repeater","mortar"] and stage>=5:
+		s.rate=snappedf(s.rate*(.982 if stage==5 else .962),.001)
+	if job in ["blade","nest"]:
+		s.rate=snappedf(s.rate*1.06,.001)
 	var paid:=0
 	for i in range(1,stage+1):paid+=cost[i]
 	s.stage=stage

@@ -48,7 +48,16 @@ var invalid:=0
 
 static func hire(g,next_watch:String,refits=null)->bool:
 	var targets:={}
-	for row:Array in LOCAL[g.map.id]:
+	var plan:Array=LOCAL[g.map.id]
+	if g.map.id=="dock" and g.line_contract>=0 and refits:
+		if g.challenge:
+			# One faster single-target rifle with the second lift
+			# instead of waiting for a fully upgraded pit.
+			plan=plan.slice(0,9)+[[7,"sight"],[7,1],[7,1],[3,"mortar"],[3,0],[3,0]]
+		else:
+			plan=plan.duplicate()
+			plan.insert(18,[4,"repeater"])
+	for row:Array in plan:
 		var p:Vector2=g.map.sites[row[0]]
 		var t:={}
 		for post in g.towers:

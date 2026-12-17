@@ -6,27 +6,41 @@ var release:=true
 const Orders=preload("res://test/frontier/line/east_runs.gd")
 # A small watch around the transfer table, or guns on the two mill approaches.
 const LIGHT:={
-	"canal":[[1,"gang"],[6,"repeater"],[2,"sight"],[0,0],[1,1],[0,0],[0,0]],
-	"mill":[[3,"repeater"],[8,"repeater"],[7,"repeater"],[8,1],[8,1],[8,1],[0,0]]}
+	"canal":[[1,"gang"],[6,"repeater"],[2,"sight"],[0,0],[1,1],[0,0],[6,1]],
+	"mill":[[3,"repeater"],[8,"repeater"],[7,"repeater"],[8,1],[8,1],[7,0],[0,0]]}
 var refits:=preload("res://test/frontier/line/refit_order.gd").new()
 var cursor:=0
 var spilt:=false
 
 func buy(g,good:bool):
 	var plan:Array=Orders.LOCAL[g.map.id] if good else LIGHT[g.map.id]
-	if not good and (g.line_contract<0 or not g.has_method("field_stats")):
-		plan=plan.duplicate()
-		if g.map.id=="canal":plan[6]=[6,1]
-		else:plan[5]=[7,0]
 	if g.map.id=="mill" and g.challenge and good:plan=Orders.MILL_NIGHT
+	if good and g.line_contract>=0 and "bell" not in g.tower_types() and g.map.id=="mill":
+		plan=plan.duplicate(true)
+		for step in plan:
+			if step[1]=="bell":step[1]="nest"
+		if not g.challenge:
+			# Cover both returns before finishing a single gallery.
+			plan.insert(19,[8,"repeater"])
+	if good and g.line_contract==1 and g.map.id=="canal":
+		# Aircraft follow the upper approach. Bring that Ratchet in
+		# before any more ground fittings on the crowded last two waves.
+		plan=plan.slice(0,15)+[[11,"repeater"],[11,1],[11,1],[3,1],[3,1]]
 	if g.map.id=="canal" and g.line_contract==0 and good:
 		plan=plan.duplicate(true)
-		# Hire the rifle above the first elbow, then use the landing
-		# scale on the recovered cart. Neither post is on the transfer.
+		# Cover the first elbow with a rifle and place the saw near the
+		# plate queue, clear of the transfer and both table rails.
 		plan[2]=[3,"sight"]
 		for i in plan.size():
 			if plan[i][0]==9 and plan[i][1] is String:plan[i]=[9,"decant"]
-		plan.append_array([[7,"repeater"],[7,0],[7,0]])
+		if "block" not in g.tower_types():
+			# Buy the saw and a light post on the return before
+			# committing to the expensive last two rifle fittings.
+			plan[15]=[5,"blade"]
+			plan[16]=[5,0]
+			plan[17]=[7,"repeater"]
+			plan.insert(22,[7,1])
+		else:plan.append_array([[7,"repeater"],[7,0],[7,0]])
 	while cursor<plan.size():
 		var step:Array=plan[cursor]
 		var site:Vector2=g.map.sites[step[0]]
@@ -35,7 +49,7 @@ func buy(g,good:bool):
 		if good and g.line_contract==0 and g.map.id=="mill" and step[0]==2:
 			site=Vector2(11.8,-3.5)
 		# Cover the cart approach with the rifle. Save the lower
-		# bracing point for the Stop block when the carts get heavier.
+		# bracing point for a verge crew when the carts get heavier.
 		if good and g.line_contract==0 and g.map.id=="canal" and step[0] in [1,3,5]:
 			site=g.map.sites[{1:1,3:5,5:3}[step[0]]]
 		if step[1] is String:

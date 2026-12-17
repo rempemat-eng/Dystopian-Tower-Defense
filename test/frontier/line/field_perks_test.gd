@@ -2,6 +2,7 @@ extends SceneTree
 ## Regional Line behaviour unlocked by the fork and the final fitting.
 const Game=preload("res://src/game.gd")
 const Portable=preload("res://src/regional/line/portable.gd")
+const Cards=preload("res://src/regional/line/field_cards.gd")
 const Perks=preload("res://src/field_perks.gd")
 const Dock=preload("res://src/regional/dock/rules.gd")
 var checks:=0
@@ -94,11 +95,17 @@ func tickets():
 func _initialize():
 	expect(Game.Aim.NOTES.size()==21,"Roster changed")
 	for job in Game.Aim.NOTES:
+		var card:Array=Cards.CARDS["t:"+job]
+		for field in 3:
+			expect(Cards.lines(card[field+1],Cards.FACES[field],Cards.TEXT_WIDTH[field]).size()<=2,"Card text overflow "+job+" "+str(field))
 		for cap in [false,true]:
 			var q:=Perks.describe(job,0,cap)
 			var e:=Perks.describe(job,1,cap)
 			expect(q!=e,job+" needs a distinct choice")
 			for text in [q,e]:
+				var width:=367 if cap else 220
+				var size:=Cards.fit_size(text,Cards.book,17,width)
+				expect(Cards.book.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x<=width and size>=14,job+" guide width "+text)
 				expect(text.ends_with(".") and text.length()<=(52 if cap else 32),job+" copy "+text)
 	smart_choices()
 	sand()

@@ -1282,6 +1282,17 @@ func _burner(fx:Dictionary,p:Vector2,heading:Vector2,t:float,a:float,width:float
 
 func _water_jet(p:Vector2,q:Vector2,t:float,a:float,width:float,extra:String):
 	var side:=p.direction_to(q).orthogonal()
+	if extra=="spray":
+		# Droplets fan out from the main impact. Do not redraw a
+		# full-pressure nozzle or a second beam between the cabs.
+		var forward:=p.direction_to(q)
+		for i in _count(10):
+			var u:=clampf(.05+1.4*t-.029*i,0.,1.)
+			var ripple:=sin(u*PI)
+			var point:=p.lerp(q,u)+side*sin(i*4.3)*(4.+u*6.)-Vector2(0,ripple*(7.+2.*(i%4)))
+			_streak(point-forward*(3.+ripple*4.),point,1.6*width,Color(FOAM,ripple*.82*a))
+		if t>.43:_sparks(q,forward,(t-.43)/.57,STEAM,5,14*width)
+		return
 	var jet:=width*(1.5 if extra=="surge" else 1.)
 	var from:=p.lerp(q,smoothstep(.51,1.,t))
 	var bend:=from.lerp(q,.48)+side*sin(t*18.)-Vector2(0,jet*2.)

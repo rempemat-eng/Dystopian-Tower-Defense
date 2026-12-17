@@ -1,12 +1,12 @@
 extends SceneTree
-## The same eleven visiting jobs travel west twice. Use the linked controller,
+## The currently issued visiting jobs travel west twice. Use the linked controller,
 ## its real Ledger buttons and the picking transform. Only prior clearances
 ## and test funds are supplied. No saves or live profiles are opened.
 const Linked=preload("res://src/regional/line/linked.gd")
 const Book=preload("res://src/regional/line/book.gd")
 const Issue=preload("res://src/regional/line/commission.gd")
 const Shifts=preload("res://src/regional/line/shifts.gd")
-const Visitors=preload("res://src/regional/line/portable.gd").VISITORS+["blade","nest"]
+var Visitors=(preload("res://src/regional/line/portable.gd").VISITORS+["blade","nest"]).filter(func(job):return job in Book.ISSUE)
 const Map=preload("res://src/map.gd")
 var scene:Linked
 var book:=Book.new(false)

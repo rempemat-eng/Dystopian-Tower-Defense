@@ -12,7 +12,7 @@ class Foreman extends Node:
 	const ORDERS:=[
 		["nest","blade","sight","pitch","flak","mortar"],
 		["gang","decant","grit","capstan","scale","standpipe"],
-		["bell","condenser","block","sorter","winch","standpipe"]]
+		["watch","condenser","comb","sorter","winch","standpipe"]]
 	var count:=0
 	var failed:=0
 	var completed:=0

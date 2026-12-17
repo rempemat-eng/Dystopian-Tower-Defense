@@ -439,7 +439,7 @@ func _draw():
 			category=PaintCode.TITLES[PaintCode.DEPTS[job]].to_upper()
 			slab(Rect2(origin,y+88,32,32),PaintCode.tint(job).darkened(.31),3)
 			PaintCode.draw(self,job,Vector2(origin+16,y+104),28.)
-		_blueprint(x+32,y+(112 if archive else 96),id,mark)
+		_blueprint(x+32,y+(112 if archive and not crew else 96),id,mark)
 		label(origin+(40 if crew else 0),y+110,category,17,mark,-1,heavy)
 		label(origin,y+152,title,fit_size(title,heavy,38,TEXT_WIDTH[0]),PAPER,-1,heavy)
 		_copy(origin,y+184,data[1] if archive else Aid.FIRST[id] if spell else FIRST[id],0,SUB if archive else PAPER)

@@ -89,6 +89,12 @@ static func strip(g,t:Dictionary):
 			if m.has("weighted"):hold_time+=.7 if g.Practice.matches(e,"heavy") else -.4
 			g._slow(e,m.get("brake",.45),hold_time,t)
 			if hold:e.no_shunt=true
+			if g.line_contract>=0 and t.branch==0 and e.type=="pinch":
+				# A crossing before the lock prevents the sprint. A crossing
+				# after the lock also arrests one already under way.
+				e.checked=true
+				e.bolt=0.
+				e.speed=4.56
 			if mark.width>1. and e.type=="bike":e.lane_lock=mark.distance+3.2
 		var last:bool=m.has("last") and not t.teeth and e.id==touched.back().id
 		g._hit(t,e,t.damage*2 if last else t.damage,true,{},"comb")
@@ -198,8 +204,29 @@ static func pulse(g,t:Dictionary,primary:Dictionary):
 	if t.has("practice"):
 		distance=t.practice.get("push",.9)
 		if t.practice.has("riders"):distance*=1.2 if primary.type=="bike" else .8
+	if g.line_contract>=0:_spray(g,t,primary)
 	push(g,t,primary,distance,"")
 	if ready and primary.hp>0:push(g,t,primary,distance,"second")
+
+# The main jet pushes one cab. Water splashes back from that impact
+# onto up to two light followers, never across a bend or a bridge deck.
+# No extra hits, delay credit or spray chains on surge or return pulses.
+static func _spray(g,t:Dictionary,primary:Dictionary):
+	if primary.get("afloat",false) or primary.burrowed:return
+	var left:=2
+	var at:=Vector2(primary.x,primary.z)
+	var back:=-Vector2.from_angle(primary.angle)
+	for e in g.enemies:
+		if e.type not in ["bike","buggy","pinch","sled"] or e.armor>0:continue
+		if e.distance>=primary.distance or primary.distance-e.distance>3.8:continue
+		if absf(e.get("height",0.)-primary.get("height",0.))>.35 or not g._shares_road(primary,e):continue
+		var p:=Vector2(e.x,e.z)
+		if at.direction_to(p).dot(back)<.4 or not g.map.line_clear(at,p) or not g._valid_side(t,e):continue
+		if e.type=="bike":e.lane_lock=maxf(e.get("lane_lock",0.),e.distance+2.4)
+		g._slow(e,.55,1.,t)
+		g._trace(t,e,primary,"spray",0.)
+		left-=1
+		if not left:break
 
 static func push(g,t:Dictionary,e:Dictionary,d:float,event:String):
 	g._trace(t,e,{},event,0.)

@@ -118,7 +118,7 @@ func _pose(g,job:String,site:Vector2,goal:int,side:int):
 		expect(g.scrap==start-paid and g.ledger.spent==spent+paid,"Wrong upgrade debit")
 		expect(t.stage_cost==price,"Install receipt differs from quoted price")
 		if stage==3:expect(paid==installed+old_first,"Cost through the fork must match old level two")
-		if stage==5:expect(paid==installed+old_first+old_last+roundi(old_last*.18),"Final price must include one signature premium")
+		if stage==5:expect(paid==installed+old_first+old_last+roundi(old_last*.29),"Final price must include one signature premium")
 		expect(t.shots==before.shots and is_equal_approx(t.cooldown*t.rate,.39),"Lost shot count or reload progress")
 		# Utility crews may gain only reach or speed. Damage crews can
 		# trade cadence for a heavier shot, e.g. the Gun nest E guns.
@@ -142,6 +142,13 @@ func _initialize():
 		if not g:continue
 		expect(g.towers[0].get("stage",0)==1,"Free Ratchet also needs a stage")
 		g.scrap=BUDGET
+		# Validate the public order first, then mount the archived fixture
+		# directly. A player cannot call either crew through Commission.
+		for retired in Book.ARCHIVE_ISSUE:
+			expect(retired not in g.loadout,"Archived crew in a public order")
+			if Book.ARCHIVE_ISSUE[retired]==i:
+				jobs.append(retired)
+				g.loadout[-1]=retired
 		for job:String in jobs:
 			roster[job]=true
 			var here:=_site(g,job)

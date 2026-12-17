@@ -34,7 +34,7 @@ func meta()->Dictionary:
 	return {"hires":hires,"upgrades":upgrades,"branches":branch_choices,"signatures":signature,"stages":stages}
 
 # Sample the cash register before an absence control temporarily removes
-# the crew. At most one incremental refit per visit, plus any new posts.
+# the crew. WEAK may finish a goal between waves, paying each part.
 # Receipts carry tenths, post ID, current stage, branch and exact scrap.
 func purchases(g):
 	if classic or g.ledger.spent==paid:return
@@ -49,17 +49,20 @@ func purchases(g):
 			current.receipts.append([tick,t.id,1,-1,price])
 			layout[t.id]=1
 		if t.stage==layout[t.id]:continue
-		assert(not work and t.stage==layout[t.id]+1)
+		assert(not work and t.stage>layout[t.id])
 		work=t
 	if work:
-		assert(left>0 and left==work.stage_cost)
-		current.purchases.append(work.type+" "+g.stage_label(work.stage,work.branch))
-		current.receipts.append([tick,work.id,work.stage,work.branch,left])
+		for step in range(layout[work.id]+1,work.stage+1):
+			var side:int=-1 if step<=3 else work.branch
+			var cost:int=g.field_stats(work.type,step,maxi(0,side)).stage_cost
+			left-=cost
+			current.purchases.append(work.type+" "+g.stage_label(step,side))
+			current.receipts.append([tick,work.id,step,side,cost])
+			upgrades+=1
+			branch_choices+=int(step==4)
+			signature+=int(step==6)
 		layout[work.id]=work.stage
-		upgrades+=1
-		branch_choices+=int(work.stage==4)
-		signature+=int(work.stage==6)
-	else:assert(left==0)
+	assert(left==0)
 	paid=g.ledger.spent
 
 func sample(g):

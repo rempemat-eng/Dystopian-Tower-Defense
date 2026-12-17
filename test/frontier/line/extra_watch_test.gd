@@ -97,7 +97,7 @@ func issue():
 	verify("t:nest" in notes and "t:blade" in notes,"Note cards on duty")
 	var host:=Node3D.new()
 	var stock:=Roster.new()
-	for job in book.ISSUE:
+	for job in book.ISSUE.keys()+book.ARCHIVE_ISSUE.keys():
 		for revision in [[1,-1],[2,0],[3,0],[2,1],[3,1]]:
 			var crew:=stock.crew(host,job,revision[0],revision[1])
 			var count:=0
@@ -137,7 +137,7 @@ func dispatch():
 	light.armor=0
 	g.pending.clear()
 	for id in g.Aim.NOTES:
-		verify(id in Issue.Book.ISSUE,"Registered targeting rule "+id)
+		verify(id in Issue.Book.ISSUE or id in Issue.Book.ARCHIVE_ISSUE,"Registered targeting rule "+id)
 		if id=="comb":continue
 		t.type=id
 		t.lock=-1

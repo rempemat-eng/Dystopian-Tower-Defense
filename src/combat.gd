@@ -520,9 +520,11 @@ func _spot(t:Dictionary,e:Dictionary)->void:
 	elif t.branch==0:linger=.97
 	if t.has("practice"):linger+=t.practice.get("linger",0.)
 	# Another crew's longer damage mark cannot suppress a lamp reveal.
-	if line_contract>=0 and e.type=="dray":
-		e.lamp_until=maxf(e.get("lamp_until",0.),e.get("age",0.)+linger)
-		e.concealed=false
+	if line_contract>=0:
+		if e.get("lamp_until",0.)<=e.get("age",0.)+linger:
+			e.lamp_until=e.get("age",0.)+linger
+			e.lamp=t
+		if e.type=="dray":e.concealed=false
 	if linger>=e.get("spot",0.):
 		e.spot=linger
 		e.observer=t
@@ -804,8 +806,17 @@ func _hit(tower: Dictionary, enemy: Dictionary, damage: int, show_shot := true, 
 	if postings:postings.assist(self,tower,enemy,damage)
 	if enemy.get("spot",0.)>0.:
 		# Credit the lookout with actual additional damage, excluding overkill.
-		var extra_hit:=mini(maxi(0,enemy.hp-damage),roundi(damage*Practice.mark(enemy.observer,enemy)))
-		enemy.observer.dealt+=extra_hit
+		var source_post:Dictionary=enemy.observer
+		var extra_rate:=Practice.mark(source_post,enemy)
+		# A separate strip may last longer than a lamp sighting. Pay
+		# only the strongest mark, only while the beam is in effect.
+		if line_contract>=0 and (enemy.type=="dray" or enemy.get("cover",0.)>0.) and enemy.get("lamp_until",0.)>enemy.get("age",0.):
+			var lamp:Dictionary=enemy.get("lamp",{})
+			if lamp and extra_rate<.4:
+				source_post=lamp
+				extra_rate=maxf(.4,Practice.mark(lamp,enemy))
+		var extra_hit:=mini(maxi(0,enemy.hp-damage),roundi(damage*extra_rate))
+		source_post.dealt+=extra_hit
 		enemy.hp-=extra_hit
 	if _has_cable(enemy):
 		if enemy.get("roll_call",0.)>0.:

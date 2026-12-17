@@ -6,8 +6,8 @@ const CONTROL:={
 	"limekiln":["a:flak,pitch"],
 	"salt":["good:sight"],
 	"coast":["b:standpipe,rack"],
-	"canal":["good:block,decant,gang","b:blade,nest"],
-	"mill":["good:sorter,watch,bell","b:comb,watch"],
+	"canal":["good:decant,gang","b:blade,nest"],
+	"mill":["good:sorter,watch","b:comb,watch"],
 	"dock":["good:scale,capstan"],
 	"thaw":["good:grit,condenser"]
 }

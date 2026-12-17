@@ -153,7 +153,9 @@ func _index():
 	# order so even an unequipped discovery keeps its correct portrait.
 	var registry:=Game.new()
 	var on_line:bool=app.game!=null and app.game.line_contract>=0
-	if on_line:registry.line_contract=app.game.line_contract
+	if on_line:
+		registry.line_contract=app.game.line_contract
+		registry.postings=app.game.postings
 	var types:=Game.TYPES.keys()
 	for i in types.size():
 		var key:String=types[i]

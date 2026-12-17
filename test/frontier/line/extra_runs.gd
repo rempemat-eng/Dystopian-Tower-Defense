@@ -12,7 +12,8 @@ static func assign_crew(g,short:bool)->bool:
 	var index:=1 if g.map.id=="limekiln" else 4
 	for i in index:record.results[Book.IDS[i]]={"Standard":Vector2i(2,8)}
 	var team:=record.loadout(index)
-	team[team.find("pitch" if index==1 else "block")]="nest" if index==1 else "blade"
+	var extra:="nest" if index==1 else "blade"
+	if extra not in team:team[team.find("pitch" if index==1 else "block")]=extra
 	return record.assign(index,team) and Issue.issue(g,record,index,short)
 
 static func cut(g,side:int):

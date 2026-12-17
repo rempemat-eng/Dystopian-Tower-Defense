@@ -5,8 +5,8 @@ var release:=true
 ## the local plant and reserves one Spillway use for the final machine.
 const Orders=preload("res://test/frontier/line/east_runs.gd")
 const BASIC:={
-	"dock":[[1,"scale"],[6,"repeater"],[0,0],[2,"capstan"],[6,0],[0,0],[0,0]],
-	"thaw":[[4,"condenser"],[0,0],[0,0],[2,"grit"],[8,"sight"],[8,1],[0,0]]}
+	"dock":[[1,"scale"],[6,"repeater"],[0,0],[2,"capstan"],[6,0],[0,0],[6,0]],
+	"thaw":[[4,"condenser"],[0,0],[0,0],[2,"grit"],[8,"sight"],[8,1],[8,1]]}
 var refits:=preload("res://test/frontier/line/refit_order.gd").new()
 var cursor:=0
 
@@ -15,9 +15,6 @@ func buy(g,good:bool):
 		while Orders.hire(g,"repeater",refits):pass
 		return
 	var plan:Array=BASIC[g.map.id]
-	if g.line_contract<0 or not g.has_method("field_stats"):
-		plan=plan.duplicate()
-		plan[6]=[6,0] if g.map.id=="dock" else [8,1]
 	while cursor<plan.size():
 		var item:Array=plan[cursor]
 		var site:Vector2=g.map.sites[item[0]]

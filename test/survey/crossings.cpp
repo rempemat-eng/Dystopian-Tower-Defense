@@ -40,6 +40,9 @@ struct Box {
   return {c-d,c+d};
  }
 };
+// A fitting bolts into the sill. Ignore those mounting contacts up to
+// 24 cm in fitting mode only. Operators still need full-height clearance.
+float inspect_above=-1e6f;
 struct Face {
  V v[3];
  Face pose(const T& t)const{return {t.apply(v[0]),t.apply(v[1]),t.apply(v[2])};}
@@ -55,7 +58,7 @@ struct Face {
    if(!((h>eps&&k< -eps)||(h< -eps&&k>eps)))continue;
    V p=a+(b-a)*(h/(h-k));
    float s=p.cross(w).dot(n),t=u.cross(p).dot(n);
-   if(s>=0&&t>=0&&s+t<=nn){hit=p+f.v[0];return true;}
+   if(s>=0&&t>=0&&s+t<=nn){hit=p+f.v[0];if(hit.y>inspect_above)return true;}
   }
   return false;
  }
@@ -84,7 +87,7 @@ struct Mesh{
  Box& box(Node& n){if(n.frame!=tick){n.world=n.local.pose(transform);n.frame=tick;}return n.world;}
  bool collides(Mesh& m,V& hit,int x=0,int y=0){
   Node& a=tree[x];Node& b=m.tree[y];
-  if(!box(a).overlaps(m.box(b)))return false;
+  if(box(a).hi.y<=inspect_above||m.box(b).hi.y<=inspect_above||!box(a).overlaps(m.box(b)))return false;
   if(a.left>=0&&(b.left<0||a.end-a.start>b.end-b.start))
    return collides(m,hit,a.left,y)||collides(m,hit,a.right,y);
   if(b.left>=0)return collides(m,hit,x,b.left)||collides(m,hit,x,b.right);
@@ -99,7 +102,9 @@ struct Mesh{
  }
 };
 int main(int argc,char**argv){
- if(argc!=2||!(in=fopen(argv[1],"rb")))return 2;
+ bool fittings=argc==3&&string(argv[2])=="--fittings";
+ if((argc!=2&&!fittings)||!(in=fopen(argv[1],"rb")))return 2;
+ if(fittings)inspect_above=.24f;
  int tested=0,cycles=0,errors=0;
  for(;;){
   string key=label();if(key.empty())break;
@@ -107,9 +112,15 @@ int main(int argc,char**argv){
   vector<Mesh> parts(count);
   bool staffed=false;
   for(auto& part:parts){
-   part.name=label();part.who=number();staffed|=part.who>0;
+   part.name=label();part.who=number();
+   if(fittings)part.who=part.name.rfind("Field_",0)==0;
+   staffed|=part.who>0;
    part.faces.resize(number());read_all(part.faces.data(),part.faces.size()*sizeof(Face));
    if(!part.faces.empty())part.build(0,part.faces.size());
+  }
+  if(fittings&&!staffed){
+   fprintf(stderr,"%s: missing a field kit on this revision\n",key.c_str());
+   errors++;
   }
   set<pair<int,int>> found;
   for(tick=0;tick<frames;tick++){
@@ -132,6 +143,6 @@ int main(int argc,char**argv){
   }
   cycles++;
  }
- printf("Operator inspection: %d configurations, %d pairs, %d failed\n",cycles,tested,errors);
+ printf("%s inspection: %d configurations, %d pairs, %d failed\n",fittings?"Fitting":"Operator",cycles,tested,errors);
  return errors||tested==0;
 }

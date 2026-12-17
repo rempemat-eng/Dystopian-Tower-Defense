@@ -23,6 +23,8 @@ func old_file(path:String,branches:Dictionary):
 	var data:=ConfigFile.new()
 	check(data.load(path+".pending")==OK,"Read staged fixture")
 	data.set_value("line","edition",4)
+	data.erase_section_key("line","archive")
+	data.erase_section_key("line","archive")
 	data.erase_section_key("line","seal")
 	data.set_value("line","seal",data.encode_to_text().sha256_text())
 	check(data.save(path)==OK,"Seal as edition four")

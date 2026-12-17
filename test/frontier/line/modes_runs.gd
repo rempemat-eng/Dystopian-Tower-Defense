@@ -116,7 +116,7 @@ func shift(site:String,contract:int,style:String,speed:int):
 				check(g.scrap<150 and g.water>=18,tag+" put recovered parts to use and hold the third star")
 			check(g.water>=(18 if index<2 else 12) and stars==Book.campaign_stars(g.water),tag+" reserve and stars")
 	else:
-		check(g.towers.size()==4 and rows.back()[3]<=4,tag+" four posts and few refits")
+		check(g.towers.size()==4 and meter.branch_choices+meter.signature<=4 and rows.back()[3]<=12,tag+" four posts and few refits")
 		if index<2:
 			check(g.phase=="won" and g.water>=[6,3][index] and g.water<=[10,8][index],tag+" first two stops novice reserve")
 		elif index<4:check(rows.size()>=13,tag+" novice reaches the last third")

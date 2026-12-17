@@ -97,7 +97,7 @@ func migration():
 	expect(FileAccess.get_sha256(legacy)==original,"The retired book stays untouched")
 	var reopened:=Log.new()
 	expect(not reopened.import_profile(old) and reopened._snapshot()==sheet._snapshot(),"Repeated boot cannot re-credit")
-	expect(reopened.buy("bell",0) and reopened.active.get("bell")==0,"Use a migrated mill issue")
+	expect(reopened.buy("sorter",0) and reopened.active.get("sorter")==0,"Use a migrated mill issue")
 	expect(reopened.reset_line(),"Clear the main line")
 	expect(not sheet.buy("comb",0),"A stale book cannot undo reset")
 	for suffix in ["",".old"]:
@@ -192,8 +192,8 @@ func season():
 		expect(book.assign(0,team) and job in book.loadout(0),"Return to the Pass with "+job)
 		team.clear()
 		expect(book.loadout(0).size()==5,"No alias into assigned roster")
-	expect(book.balance()==84 and book.ranks.size()==21,"Each full crew training costs six stamps")
-	expect(book.train_spell("spill",1,true) and book.balance()==83,"Crew and spell training spend the same stamps")
+	expect(book.balance()==96 and book.ranks.size()==19,"Each active crew costs six stamps to train")
+	expect(book.train_spell("spill",1,true) and book.balance()==95,"Crew and spell training spend the same stamps")
 	expect(book.reset_line() and not book.taught("deadwater") and book.earned()==0 and book.unlocked_jobs().size()==3 and book.rosters.is_empty(),"Line reset clears all progress")
 
 func spells():
@@ -206,6 +206,7 @@ func spells():
 	old.erase_section_key("line","overtime_imported")
 	old.erase_section_key("line","infinite")
 	old.erase_section_key("line","spell_levels")
+	old.erase_section_key("line","archive")
 	old.erase_section_key("line","seal")
 	old.set_value("line","edition",2)
 	old.set_value("line","seal",old.encode_to_text().sha256_text())
@@ -288,7 +289,7 @@ func old_points():
 	prior.imported=true
 	var retired:={}
 	var active:={}
-	for job in Book.ISSUE.keys().slice(0,20):
+	for job in Book.ISSUE.keys()+["bell"]:
 		retired[job]=[0,1,2,3,4,5]
 		active[job]=5
 	for id in Book.SpellBook.IDS:
@@ -296,13 +297,14 @@ func old_points():
 	expect(prior.balance()==201 and prior._save(),"Legacy receipts fund the full signed loadout")
 	var old:=ConfigFile.new()
 	expect(old.load(target)==OK,"Open signed fixture")
-	for field in ["seal","infinite","overtime_imported"]:old.erase_section_key("line",field)
+	for field in ["seal","infinite","overtime_imported","archive"]:old.erase_section_key("line",field)
 	old.set_value("line","edition",3)
 	old.set_value("line","ranks",retired)
 	old.set_value("line","active",active)
 	old.set_value("line","seal",old.encode_to_text().sha256_text())
 	expect(old.save(target)==OK,"Write pre-contract profile")
 	var book:=Log.new()
+	prior.archive={"bell":{"ranks":[0,1,2,3,4,5],"active":5,"legacy":true}}
 	expect("Returned 200 crew stamps" in book.warning and book._snapshot()==prior._snapshot() and book.balance()==201,"Refund old training and restore spells")
 	expect(book.stamp(0,ticket(0,0,20)) and book.balance()==201,"Better reserve does not reissue three old stars")
 	var profile:=Profile.new("")

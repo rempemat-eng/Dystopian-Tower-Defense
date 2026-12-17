@@ -38,7 +38,7 @@ func hired(index:int,good:bool,trained:bool):
 		for r in meter.current.receipts:
 			cash+=r[4]
 			if r[2]<2:continue
-			check(previous<r[0] and (good or r[0]==0),tag+"distinct payment clocks")
+			check(previous<r[0] if good else r[0]==0,tag+"distinct payment clocks")
 			check(r[3]==-1 if r[2]<4 else r[3] in [0,1],tag+"choose only after III")
 			var t:Dictionary=g.tower_at(r[1])
 			if r[2]>=4:check(t.branch==r[3],tag+"original branch preserved")
@@ -50,7 +50,7 @@ func hired(index:int,good:bool,trained:bool):
 		check(meter.signature>=2 and meter.branch_choices>=meter.signature,tag+"completed refits")
 		check(meter.upgrades>=meter.signature*5,tag+"five payments per completed refit")
 	else:
-		check(g.towers.size()==4 and meter.upgrades<=4 and meter.signature==0,tag+"small novice order")
+		check(g.towers.size()==4 and meter.branch_choices+meter.signature<=4 and meter.upgrades<=12,tag+"small novice order")
 
 func _initialize():
 	for index in 8:

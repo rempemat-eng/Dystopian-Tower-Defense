@@ -3,7 +3,8 @@ extends RefCounted
 ## Record one payment at a time. Revisit unfinished work two seconds
 ## later, then wait for the normal salvage check if cash has run out.
 ## The four-post novice visits only between waves and buys at most one
-## increment per instruction. Archive films retain two-click refits.
+## goal per visit, paid in separate clicks including both shared steps.
+## Archive films retain two-click refits.
 var due:=-1
 var now:=0
 
@@ -23,8 +24,11 @@ func fit(g,id:int,side:int,full:=true)->bool:
 	if not post:return false
 	if g.line_contract<0 or not post.has("stage"):return g.upgrade(id,side)
 	if due>=0:return false
-	var stage:int=post.stage
-	var key:int=0 if stage<3 else (side if stage==3 else post.branch)
-	if not g.upgrade(id,key):return false
-	due=now+20
-	return not full or post.stage in [4,6]
+	var goal:=4 if post.stage<4 else 6
+	while post.stage<goal:
+		var step:int=post.stage
+		var key:int=0 if step<3 else (side if step==3 else post.branch)
+		if not g.upgrade(id,key):return false
+		due=now+20
+		if full:break
+	return post.stage==goal

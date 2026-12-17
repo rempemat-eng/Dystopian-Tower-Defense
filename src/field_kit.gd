@@ -26,7 +26,7 @@ const SIZES={
 	"pitch":Vector3(1,.61,1),"rack":Vector3(1,.72,1),
 	"standpipe":Vector3(1,.85,.82),"gang":Vector3(1,1,.82),
 	"bell":Vector3(.83,1,1),"sorter":Vector3(1,.72,1),
-	"capstan":Vector3(1,1,.82),"grit":Vector3(.83,1,1),
+	"capstan":Vector3(1,1,.82),"grit":Vector3(.70,1,1),
 	"blade":Vector3(.83,1,1),"nest":Vector3(1,.61,1)}
 static var cache:={}
 static var finish:ShaderMaterial
