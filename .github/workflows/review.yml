@@ -23,7 +23,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        site: [deadwater, limekiln, salt, coast, canal, mill, dock, thaw]
+        site: ${{ fromJSON(contains(github.event.head_commit.message, '[east-only]') && '["canal","mill","dock","thaw"]' || '["deadwater","limekiln","salt","coast","canal","mill","dock","thaw"]') }}
     env:
       STOP: ${{ matrix.site }}
       PROOF: ${{ contains(github.event.head_commit.message, '[proofs]') }}

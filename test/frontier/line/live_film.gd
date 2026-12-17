@@ -278,7 +278,11 @@ class Director extends Node:
 		return true
 
 	func settle()->bool:
-		if east:return true
+		if east:
+			# Visiting crews use the same install mask as the first four yards.
+			app.rigs.sync(game,app.elapsed-.4)
+			app.rigs.sync(game,app.elapsed)
+			return true
 		# The simulation can skip eight waves without submitting one frame.
 		# First sight of a post starts its .324 s construction mask. Submit
 		# both endpoints before photographing, without advancing the game,
