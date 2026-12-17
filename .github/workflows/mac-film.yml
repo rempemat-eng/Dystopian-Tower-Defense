@@ -21,13 +21,13 @@ permissions:
   contents: write
 jobs:
   film:
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[mac-proof]') || contains(github.event.head_commit.message, '[mac-162]') || contains(github.event.head_commit.message, '[mac-now]'))
+    if: github.ref == 'refs/heads/main' && (contains(github.event.head_commit.message, '[refresh-fittings]') || github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[mac-proof]') || contains(github.event.head_commit.message, '[mac-162]') || contains(github.event.head_commit.message, '[mac-now]'))
     runs-on: macos-15
     timeout-minutes: 18
     strategy:
       fail-fast: false
       matrix:
-        site: ${{ fromJSON((inputs.stop && inputs.stop != 'all') && format('["{0}"]', inputs.stop) || contains(github.event.head_commit.message, '[mac-proof]') && '["deadwater"]' || '["deadwater","limekiln","salt","coast","canal","mill","dock","thaw"]') }}
+        site: ${{ fromJSON(contains(github.event.head_commit.message, '[refresh-fittings]') &&  '["canal","thaw"]' || (inputs.stop && inputs.stop != 'all') && format('["{0}"]', inputs.stop) || contains(github.event.head_commit.message, '[mac-proof]') && '["deadwater"]' || '["deadwater","limekiln","salt","coast","canal","mill","dock","thaw"]') }}
     env:
       STOP: ${{ matrix.site }}
       SOURCE: ${{ (inputs.previous || contains(github.event.head_commit.message, '[mac-162]')) && 'previous' || 'current' }}
@@ -84,4 +84,8 @@ jobs:
         GH_TOKEN: ${{ github.token }}
       run: |
         cd /tmp/films
-        gh release upload "$RELEASE_TAG" "$STOP-Play.mp4" "$STOP-Frames.zip" -R "$GITHUB_REPOSITORY"
+        opt=()
+        if [[ $(gh release view "$RELEASE_TAG" -R "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft) == true ]]; then
+          opt+=(--clobber)
+        fi
+        gh release upload "$RELEASE_TAG" "$STOP-Play.mp4" "$STOP-Frames.zip" -R "$GITHUB_REPOSITORY" "${opt[@]}"

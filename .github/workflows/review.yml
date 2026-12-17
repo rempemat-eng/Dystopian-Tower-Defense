@@ -17,16 +17,16 @@ permissions:
   contents: write
 jobs:
   film:
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[proofs]') || contains(github.event.head_commit.message, '[film-162]') || contains(github.event.head_commit.message, '[film-current]'))
+    if: github.ref == 'refs/heads/main' && (contains(github.event.head_commit.message, '[refresh-fittings]') || github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[proofs]') || contains(github.event.head_commit.message, '[film-162]') || contains(github.event.head_commit.message, '[film-current]'))
     runs-on: ubuntu-latest
     timeout-minutes: 100
     strategy:
       fail-fast: false
       matrix:
-        site: ${{ fromJSON(contains(github.event.head_commit.message, '[east-only]') && '["canal","mill","dock","thaw"]' || '["deadwater","limekiln","salt","coast","canal","mill","dock","thaw"]') }}
+        site: ${{ fromJSON(contains(github.event.head_commit.message, '[refresh-fittings]') &&  '["deadwater","canal","thaw"]' || contains(github.event.head_commit.message, '[east-only]') && '["canal","mill","dock","thaw"]' || '["deadwater","limekiln","salt","coast","canal","mill","dock","thaw"]') }}
     env:
       STOP: ${{ matrix.site }}
-      PROOF: ${{ contains(github.event.head_commit.message, '[proofs]') }}
+      PROOF: ${{ contains(github.event.head_commit.message, '[refresh-fittings]') || contains(github.event.head_commit.message, '[proofs]') }}
       SOURCE: ${{ (inputs.previous || contains(github.event.head_commit.message, '[film-162]')) && 'previous' || 'current' }}
       CHOICE: ${{ inputs.stop || 'all' }}
     steps:

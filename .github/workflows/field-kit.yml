@@ -83,4 +83,5 @@ jobs:
       run: |
         set -euo pipefail
         test "$(gh release view v1.7.1-r2 --json isDraft -q .isDraft -R "$GITHUB_REPOSITORY")" = true
+        test "$(gh release view v1.7.1-r2 -R "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft)" = true
         gh release upload v1.7.1-r2 "/tmp/field/field-kit-$BATCH.zip" --clobber -R "$GITHUB_REPOSITORY"
