@@ -43,8 +43,17 @@ func study(stop:int,mode:int):
 		var key:=where+"  "+str(i+1)
 		if mode==2 and "h" in reference.formation:
 			g.map.traffic.reinforce(reference,reference.formation.find("h"))
-		check(reference.formation==row.formation,key+"  escort once")
-		check(reference.get("grades","")==row.get("grades",""),key+"  escorts stay on grade")
+		# Relief omits some crowded groups. The last Drought return also
+		# has a three-vehicle relief train behind the regular escort.
+		if mode==2 and stop==0 and i==7:reference.formation+=" brs"
+		if mode==2 and stop==3 and i==8:
+			check("hh" in row.formation and row.formation.length()>reference.formation.length(),key+"  restore the full Tender escort")
+		elif mode!=0 or (stop==0 and i!=7) or stop==1:
+			check(reference.formation==row.formation,key+"  escort once")
+			check(reference.get("grades","")==row.get("grades",""),key+"  escorts stay on grade")
+		else:
+			check(row.formation.length()<=reference.formation.length(),key+"  no added Relief crowd")
+		check(row.name==reference.name,key+"  shared dispatch")
 		check(row.name!="" and not names.has(row.name),key+"  name")
 		names[row.name]=true
 		check(row.scale>0. and row.spacing>0. and row.gap>row.spacing,key+"  cadence")

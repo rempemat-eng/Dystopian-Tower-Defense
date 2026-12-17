@@ -142,3 +142,5 @@ static func apply(g):
 		for i in range(4,8):
 			g.waves[i].scale*=1.076
 			g.waves[i].gap-=.23
+	if g.stop<2:preload("res://src/regional/line/trims/pass.gd").apply(g)
+	else:preload("res://src/regional/line/trims/coast.gd").apply(g)

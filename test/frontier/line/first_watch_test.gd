@@ -26,7 +26,7 @@ func _initialize():
 	print("Four posts ",p.logs.map(func(row):return "%d/%d"%[row[1],row[2]]))
 	check(g.towers.size()==4 and p.logs.size()==10,"Reach the last wave with four posts")
 	if p.logs.size()==10:
-		check(p.logs[1][1]==20 and p.logs[3][1]<20,"Time to learn, then a leak by wave four")
+		check(p.logs[1][1]==20 and p.logs[5][1]<20,"Time to learn, then a leak by wave six")
 		check(p.logs[7][1]-p.logs[8][1]<6,"Wave nine avoids a double-digit drop")
 	var overlay:=Hud.new()
 	overlay.game=g
