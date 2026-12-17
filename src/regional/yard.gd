@@ -328,7 +328,7 @@ func show_step(dt:float):
 		if ev.kind in ["shot","shunt","act","impact","leak","salvage","kill","build","upgrade","sell","spill","charge","blockade","drop","detonate","breach"]:
 			ev.age=0.
 			ev.keep={"repeater":.14,"comb":.22,"mortar":.42,"winch":.32,"sight":.16,"rack":.32}.get(ev.type,.23) if ev.kind=="shot" else (preload("res://src/road_debris.gd").duration(ev.type) if ev.kind=="impact" else .75)
-			if ev.kind=="detonate":ev.keep=2.
+			if ev.kind=="detonate":ev.keep=preload("res://src/spell_fx.gd").SCORCH_LIFE
 			ev.duration=ev.keep
 			preload("res://src/effect_pool.gd").place_on_cab(ev)
 			slips.append(ev)
@@ -771,7 +771,6 @@ func draw_hud():
 		if board.showing_breach() and not guide:board._last_draw()
 		else:panel()
 		return
-	if g.spill:circle(Map.projected_foot(Vector3(g.spill.x,g.spill.get("height",0.),g.spill.z)),g.spill.radius,Jade)
 	if not hud_visible:return
 	for e in g.enemies:
 		var p:=Map.actor(e)-Map.lift(2.58 if e.get("windborne",false) else 1.28)
@@ -792,9 +791,9 @@ func draw_hud():
 		if urgent>0.:marker+="  %.1f s"%urgent
 		elif e.get("cover",0.)>0.:marker="FELT"
 		elif e.get("bolt",0.)>0.:marker="SPRINT"
-		elif e.type=="bladder" and e.get("unfolded",false):
+		elif e.type=="bladder" and e.get("unfolded",false) and cursor.distance_to(Map.actor(e))<25.:
 			var draw:=g.take_at_gate(e.damage)
-			marker="−%d"%draw if draw else ""
+			marker="TAKES %d %s"%[draw,unit().to_upper()] if draw else ""
 		elif e.get("shielded",false):marker="HULL"
 		elif e.type=="sled" and e.speed>7.:marker="SKATE"
 		if marker:
@@ -806,8 +805,8 @@ func draw_hud():
 			board.draw_line(tag,tag+Vector2(4,-7),Ink,4.)
 			board.draw_line(tag,tag+Vector2(4,-7),Jade,2.)
 	for w in g.wrecks:
-		var p:=Map.actor(rigs.scenery.wreck_view(w))+Vector2(-10,18)
-		Notes.tag(board,Rect2((p-Vector2(8,16)).round(),Vector2(38,22)),"+%d"%w.value,Notes.Amber)
+		var p:=Map.actor(rigs.scenery.wreck_view(w))
+		Notes.tag(board,Rect2((p+Vector2(-36,7)).round(),Vector2(72,22)),"%d SCRAP"%w.value,Notes.Amber)
 	var selected_post:=g.tower_at(selected)
 	var message:String=dispatch_note()
 	if chosen and not aimed_spell:

@@ -42,8 +42,6 @@ var _receipts: Array[Dictionary] = []
 # through a sale or refit. Only mounts with a live receipt survive a frame.
 var _paid_reels:={}
 var _last_reels:={}
-var _wet_marks := PackedVector3Array()
-var _last_spill: Dictionary = {}
 var _quad := PackedVector2Array([Vector2.ZERO,Vector2.ZERO,Vector2.ZERO,Vector2.ZERO])
 const Edge=preload("res://src/particle_edge.gd")
 const Chips=preload("res://src/road_debris.gd")
@@ -288,8 +286,7 @@ func _draw() -> void:
 	var board=app.get("rigs")
 	if board and board.get("receiving"):occupied.append(board.receiving.gauge_area())
 	if game.map.equipment.has("pockets"):preload("res://src/tide_signs.gd").paint(self,app)
-	if not game.spill.is_empty():
-		_wash(game.spill, time)
+	if game.spill:_wash(game)
 	RoadKit.paint(self,game)
 	_drivers.clear()
 	_firing.clear()
@@ -334,7 +331,6 @@ func _draw() -> void:
 			"kill": _blast(p,t,_impact_lift(fx),Chips.seed_for(fx.x,fx.z))
 			"build", "upgrade", "sell": _construction(p, fx.kind, t)
 			"salvage": _pickup(fx,p,t)
-			"spill": _splash(p,t,_wash_radius(game.spill))
 			"wash":
 				# Keep the protected cargo readable through a small fan of spray.
 				var spray:=p-Map.lift(.23)
@@ -452,53 +448,97 @@ func _surface(palette: Dictionary) -> void:
 	_road_dust = palette.get("foam",palette.get("chalk",palette.get("halite",SAND)))
 	_road_chip = palette.get("slate",palette.get("iron",EARTH))
 
-# Loosened soil follows the road around bends. The short row of
-# cracks ahead terminates in two breathing vents at the breakout point.
+# The ridge itself is in the depth-tested road scene. The vents, fracture
+# lip and two rising survey strokes remain readable at Fit and at Play.
+const DrillTrail=preload("res://src/drill_trail.gd")
 func _dig(e:Dictionary,time:float):
 	var m=app.game.map
+	var lift:=Map.lift(e.get("height",0.))
+	var tooled:=Map.actor(e)
 	var scale:=Map.model_scale()
-	var remaining:float=minf(e.dig_end-e.distance,e.dig_time*Game.Drill.RUN/Game.Drill.SECONDS)
-	var exit:float=e.distance+maxf(0.,remaining)
-	var start:float=maxf(e.dig_start,e.distance-2.35)
-	# Keep fragments fixed to chainage as the cab passes. The seam
-	# ahead is much finer than the collapsing furrow behind the head.
-	var last:=Map.screen(Game.Drill.at(m,e,start))
-	var ochre:=EARTH.lerp(_road_dust,.28)
-	for i in range(ceili(start*7.),ceili(exit*7.)+1):
-		var noise:=sin(i*43.57)
-		var at:=clampf((i+.28*noise)/7.,start,exit)
-		var next:=Map.screen(Game.Drill.at(m,e,at))
+	if not e.burrowed:
+		var tracks=app.rigs.drill_trail
+		if tracks and tracks.runs.has(e.id):
+			var run:Dictionary=tracks.runs[e.id]
+			_throw_dirt(Map.screen(Game.Drill.at(m,e,run.tip))-lift,time-run.at,e.angle,true)
+		return
+	var exit:=DrillTrail.forecast(e)
+	var vent:=Map.screen(Game.Drill.at(m,e,exit))-lift
+	var age:float=Game.Drill.SECONDS-e.dig_time
+	var entry:=Map.screen(Game.Drill.at(m,e,e.dig_start))-lift
+	_throw_dirt(entry+Vector2.from_angle(e.angle)*Map.pixels()*.67,age,e.angle,false)
+	var ochre:=EARTH.lerp(_road_dust,.3)
+	var last:=tooled
+	for i in range(ceili(e.distance*6.),ceili(exit*6.)+1):
+		var grain:=sin(i*34.73)
+		var at:=clampf((i+.22*grain)/6.,e.distance,exit)
+		var next:=Map.screen(Game.Drill.at(m,e,at))-lift
 		var side:=last.direction_to(next).orthogonal()
-		var weight:=clampf(1.-absf(e.distance-at)*.42,.16,1.)
-		if at<=e.distance+.08:
-			var edge:=side*noise*scale*5.
-			draw_line(last,next,Color(INK,.74*weight),maxf(1.,(6.+3.*noise)*weight*scale),true)
-			_puff(next+edge,scale*(5.+noise*2.),Color(ochre,weight*.95))
-			draw_line(next+edge,last-edge*.23,Color(EARTH.lerp(SAND,.4+.4*noise),weight*.88),scale*(2.+noise),true)
-		elif i%4!=1:
-			var crack:=side*scale*(1.45+noise*1.2)*cos(7.246*i)
-			draw_line(last,next+crack,Color(INK,.67),maxf(1.,.85*scale),true)
-			if noise>.05:_puff(next,scale*(2.+noise),Color(ochre,.64))
-		last=next
-	for i in 12:
-		var life:=fposmod(time*1.68+i*.301,1.)
-		var vent:=i<5
-		var pos:=last if vent else Map.actor(e)
-		pos+=Vector2(cos(i*7.81)*(4.+life*6.),-life*(11. if vent else 17.))*scale
-		var size:float=(3.+life*6.) if vent else (5.+life*8.)
-		_puff(pos,size*scale,Color(ochre.lerp(SAND,life),.79*(1.-life)))
-		if not vent:
-			var rock:=pos-Vector2.UP*scale*4.*life
-			draw_line(rock,rock+Vector2(1.+i%3,sin(3.9*i)*2.)*scale,Color(EARTH.darkened(.45),1.-life),1.5*scale,true)
+		var kink:=next+side*(grain*2.45*scale)
+		var strength:=clampf(1.-(at-e.distance)*.23,.3,1.)
+		draw_line(last+Vector2.UP*scale,kink+Vector2.UP*scale,Color(SAND,.55*strength),1.1*scale,true)
+		draw_line(last,kink,Color(KEYLINE,.94*strength),maxf(1.,1.8*scale*strength),true)
+		if i%3==0:
+			var fork:=kink+side*scale*(5.+3.*strength)*signf(grain)
+			draw_line(kink,fork,Color(INK,.9*strength),scale,true)
+			draw_line(fork,fork+(kink-last)*.65,Color(INK,.7*strength),.76*scale,true)
+		last=kink
+	for i in 9:
+		var life:=fposmod(time*1.87+i*.341,1.)
+		var at:=vent if i<4 else tooled
+		var pos:=at+Vector2(cos(i*7.81)*(5.+life*6.),-life*13.)*scale
+		_puff(pos,scale*(4.+life*5.),Color(ochre.lerp(SAND,life),.81*(1.-life)))
+	var r:=maxf(8.,scale*11.)
+	for side:float in [-1.,1.]:
+		var offset:=Vector2(side*r,0.)
+		draw_line(vent+offset*.58,vent+offset*1.35,KEYLINE,3.2,true)
+		draw_line(vent+offset*.58,vent+offset*1.35,GOLD,1.55,true)
+	var pulse:=fposmod(age*2.1,1.)
+	for i in 2:
+		var ink:=PackedVector2Array()
+		var point:=vent-Vector2(0,r*(.68+i*.53+.27*pulse))
+		ink.append(point+Vector2(-.52,.36)*r)
+		ink.append(point)
+		ink.append(point+Vector2(.52,.36)*r)
+		draw_polyline(ink,KEYLINE,4.4,true)
+		draw_polyline(ink,LIGHT if i==0 else GOLD,2.2,true)
+
+# Asphalt flakes follow a ballistic arc. The drill throws material back
+# from its entry and forward at breakout, then the dust settles in place.
+func _throw_dirt(p:Vector2,seconds:float,angle:float,out:bool):
+	if seconds>.79 or seconds<0.:return
+	var scale:=Map.model_scale()
+	var weight:=1. if out else .8
+	var t:=seconds/.79
+	var axis:=Vector2.from_angle(angle)*(1. if out else -1.)
+	for i in 9:
+		var drift:=axis.rotated(i*2.43)*Map.plane()*(4.+(9.+i)*sqrt(t))
+		var steam:=p+(drift+Vector2(5.*t,-22.*t*weight))*scale
+		_puff(steam,(6.+t*12.)*scale,Color(EARTH.lerp(SAND,i*.096),.84*(1.-t)*smoothstep(.0,.14,t)))
+	for i in (10+3*tier):
+		var fall:=seconds-(i%4)*.037
+		var life:=fall/(.32+.046*(i%6))
+		if not life>0. or life>=1.:continue
+		var scatter:=axis.rotated((i*2.399)+.59)
+		var foot:=p+(scatter+axis*.32)*Map.plane()*(10.+i*1.45)*life*scale
+		var altitude:=weight*4.*life*(1.-life)*(12.+i*1.46)
+		var chip:=foot+Vector2.UP*altitude*scale
+		var edge:=scatter.rotated(life*8.4)*scale*(1.7+i%3*.71)
+		var side:=edge.orthogonal()*.52
+		var alpha:=1.-smoothstep(.76,1.,life)
+		draw_line(foot-edge*.61,foot+edge*.61,Color(INK,.49*alpha),1.7*scale,true)
+		draw_colored_polygon(PackedVector2Array([chip-edge,chip-side,chip+edge*.66,chip+side*.73]),Color(INK,alpha))
+		draw_line(chip-edge,chip-side,Color(SAND,alpha),scale,true)
 
 func _dust(e: Dictionary, time: float) -> void:
 	if Game.airborne(e) or absf(e.x) > -Game.VISIBLE_FROM: return
 	var p := Map.actor(e)
 	if not _MARGIN.has_point(p): return
 	_brakes(e,time)
+	if _flood and _flood.soaked(e) and not e.has("dig_end"):return
 	var swimming: bool = e.get("afloat",false)
 	var dirt: bool = e.burrowed
-	if dirt and e.has("dig_end"):_dig(e,time)
+	if e.has("dig_end"):_dig(e,time)
 	if dirt and e.get("inspected",false):
 		# A listening crew flags the actual underground position. Do not
 		# suggest the cab can be hit until it surfaces.
@@ -506,6 +546,7 @@ func _dust(e: Dictionary, time: float) -> void:
 		draw_line(p,post,INK,3.)
 		draw_line(p,post,GOLD,1.)
 		draw_colored_polygon(PackedVector2Array([post,post+Vector2(10,3),post+Vector2(0,6)]),GOLD)
+	if dirt and e.has("dig_end"):return
 	if tier == 0 and not dirt and not e.jammed and not swimming: return
 	var travel := Vector2.from_angle(e.angle)
 	var across := travel.orthogonal()*Map.plane()
@@ -974,74 +1015,20 @@ func _wreck(w: Dictionary, driver: Dictionary, time: float, contrast: bool, poin
 		draw_rect(Rect2(first-Vector2.ONE,Vector2(52,4)),KEYLINE)
 		draw_rect(Rect2(first,Vector2(50*f,2)),GOLD)
 
-# A thin edge at the exact reach of the water, with streaks and white
-# caps confined to the road. A heavy full-screen tint would hide traffic.
+# The active pool and tyre tracks depth-test in the world. Only spray
+# gets the native canvas treatment, and there is no persistent aim ring.
 static func _wash_radius(spill: Dictionary = {}) -> float:
 	return spill.get("radius",Game.SPILL_RADIUS)*Map.pixels().x
 
 static func _wash_remaining(spill: Dictionary) -> float:
 	return clampf(spill.time/spill.get("duration",Game.SPILL_SECONDS),0,1)
 
-func _wash(spill: Dictionary, time: float) -> void:
-	var center := Vector2(spill.x,spill.z)
-	var p := Map.screen(center)-Map.lift(spill.get("height",0.))
-	var radius := _wash_radius(spill)
-	var remaining := _wash_remaining(spill)
-	var reach := radius/Map.pixels().x
-	var alpha := minf(1.,remaining*10.)
-	draw_set_transform(p,0,Map.plane())
-	for i in 40:
-		var angle:=-PI*.5+i*TAU/40.
-		var tint:=FOAM if i<remaining*40 else WATER
-		draw_arc(Vector2.ZERO,radius,angle,angle+.082,3,Color(tint,.94*alpha),1.28,true)
-	draw_set_transform(Vector2.ZERO)
-	# Only the foam travels. Cache the relevant world points and their tangents
-	# once at placement, even when the pool covers both quarry approaches.
-	if not is_same(spill,_last_spill):
-		_last_spill = spill
-		_wet_marks.clear()
-		_wet_lane(app.game.map.road,center,reach)
-		if app.game.map.merge>=0: _wet_lane(app.game.map.lower,center,reach,true)
-	var stride := 3-tier
-	for j in range(0,_wet_marks.size(),stride*2):
-		var origin := _wet_marks[j]
-		var axis := _wet_marks[j+1]
-		var i:=j/2
-		var dir := Vector2(axis.x,axis.y)
-		var swell := fmod(time*1.7+i*.296,1.)
-		var scale := (1-swell)*alpha
-		var a := Map.screen(Vector2(origin.x,origin.y))-Map.lift(origin.z)+Map.plane()*dir.orthogonal()*axis.z*Map.model_scale()*(26-5*swell)
-		var b := a + dir*Map.plane()*(6+13*swell)
-		if tier > 0: _streak(a,b,4,Color(WATER,scale))
-		draw_line(a,b,Color(FOAM if i%3 else SALT,scale),2,true)
-
-func _wet_lane(road:Array,center:Vector2,reach:float,secondary:=false):
-	for i in range(0,road.size()-1,2):
-		if secondary and app.game.map.lower_distances[i]>=app.game.map.merge:break
-		var point:Vector2 = road[i]
-		if center.distance_squared_to(point) >= reach*reach: continue
-		var height:float=app.game.rules.elevation(app.game.map,app.game.map.lengths(int(secondary))[i])
-		if app.game.map.id=="dock" and not secondary:height=app.game.spill_height(point)
-		if not app.game.spill_level({"x":point.x,"z":point.y,"height":height}):continue
-		var dir := point.direction_to(road[i+1])
-		_wet_marks.append(Vector3(point.x,point.y,height))
-		_wet_marks.append(Vector3(dir.x,dir.y,sin(i*4.31)))
-
-func _splash(p: Vector2, t: float, radius: float) -> void:
-	var r := radius*(1-pow(1-t,3))
-	var alpha := 1-t
-	draw_set_transform(p,0,Map.plane())
-	for i in 9:
-		var angle:=i*.698+.18*sin(i*5.8)
-		draw_arc(Vector2.ZERO,r*(.94+.057*sin(i*3.7)),angle,angle+.31+.16*cos(i*23.),6,Color(FOAM,alpha*.66),2.2,true)
-	draw_set_transform(Vector2.ZERO)
-	var drops := _count(34)
-	for i in drops:
-		var dir := Vector2.from_angle(i*TAU/drops)
-		var a := p + Map.plane()*dir*r*(.84+.145*sin(i*12.27))
-		a.y -= (8+i%6*8)*4*t*(1-t)
-		_puff(a,4,Color(WATER,alpha))
-		draw_line(a,a+dir*2.25-Vector2(0,3.2),Color(SALT if i%2 else FOAM,alpha),2.8,true)
+var _flood
+func _wash(g:Game):
+	var rig=app.get("rigs")
+	if rig and rig.get("road_kit"):
+		_flood=rig.road_kit.flood
+		_flood.spray(self,g)
 
 # Uniform, short hot streaks. Pressure and dust dissipate independently.
 func _streak(a:Vector2,b:Vector2,half_width:float,color:Color):

@@ -121,14 +121,14 @@ func _vehicle(e:Dictionary,time:float,dt:float):
 			ride.z+=.044*rig.travel
 		var buried:bool=e.burrowed
 		if e.type=="crawler":
-			rig.submerged=float(buried) if fresh else move_toward(rig.submerged,float(buried),dt*5.)
+			rig.submerged=DrillTrail.depth(e,rig.submerged,dt,fresh)
 			h-=.88*smoothstep(0.,1.,rig.submerged)
-			pitch+=sin(PI*rig.submerged)*(-.205 if buried else .205)
+			pitch+=DrillTrail.angle(rig.submerged,buried)
 			rig.van.visible=rig.submerged<1.
 			rig.van.submerged=rig.submerged
 		var span:=rig.van.bed.limits.size*rig.van.unit
 		_ground(rig,anchor.x,anchor.y,yaw,span.x*.546,span.z*.60,h+.028,pitch)
-		rig.shade.visible=not buried and not e.get("afloat",false)
+		rig.shade.visible=not buried and rig.submerged==0. and not e.get("afloat",false)
 	rig.position=Vector3(anchor.x,h,anchor.y)
 	rig.rotation=Vector3(roll,yaw,pitch)
 	if fresh:rig.van.resume_duty(e)

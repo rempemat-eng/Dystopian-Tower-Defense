@@ -358,7 +358,7 @@ class Drive extends Node3D:
 					var nod:=.009*cos(phase*.71) if optics else .034*cos(phase*.71)+dip*.85
 					joint.swing(Basis(joint.axis,yaw)*Basis(Vector3.BACK,nod))
 				"drill":
-					joint.swing(Basis(joint.axis,fposmod(distance*5.2+submerged*TAU,TAU)))
+					joint.swing(Basis(joint.axis,fposmod(distance*5.2+(submerged if e.get("burrowed",false) else 2.-submerged)*TAU,TAU)))
 				"shoe":
 					joint.transform=Transform3D(Basis.IDENTITY,Vector3.RIGHT*.087*smoothstep(0.,1.,e.get("compression",0.)))
 				"flag":
@@ -440,8 +440,9 @@ class Drive extends Node3D:
 		bed.transform=Transform3D(scale_basis,-(scale_basis*origin))
 		var buried:bool=e.get("burrowed",false)
 		if job=="auger":
-			# A restored gallery can already be occupied on a paused frame.
-			submerged=float(buried) if joining else move_toward(submerged,float(buried),dt*5.)
+			const DrillTrail=preload("res://src/drill_trail.gd")
+			submerged=DrillTrail.depth(e,submerged,dt,joining)
+			parent.rotate_object_local(Vector3.BACK,DrillTrail.angle(submerged,buried))
 			parent.position.y-=.85*smoothstep(0.,1.,submerged)
 			bed.visible=submerged<1.
 		bed.mark(bed.transform,.028,not buried)

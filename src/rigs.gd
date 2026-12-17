@@ -41,6 +41,8 @@ var current_set:=""
 var stage_camera:Camera3D
 var world := Node3D.new()
 const Rope=preload("res://src/haul_lines.gd")
+const DrillTrail=preload("res://src/drill_trail.gd")
+var drill_trail:DrillTrail
 var lines:Rope
 var road_kit:=preload("res://src/spell_fx.gd").new()
 var beam:Node3D
@@ -951,9 +953,10 @@ func _vehicle(e: Dictionary, time: float, dt: float) -> void:
 		pitch=(.022*cos(drift)+.016*sin(breeze)+impact*.062)*flight
 		h=Map.glider_height(flight)+(.118*cos(drift)+.035*sin(breeze)-impact*.09)*flight+e.get("deck_rise",0.)
 	elif e.type == "crawler":
-		rig.submerged = move_toward(rig.submerged,1.0 if e.burrowed else 0.0,dt*5.0)
+		rig.submerged = DrillTrail.depth(e,rig.submerged,dt,false)
 		h = lerpf(h,-.63,smoothstep(0,1,rig.submerged))
-		pitch += sin(PI*rig.submerged)*(-.285 if e.burrowed else .285)
+		pitch += DrillTrail.angle(rig.submerged,e.burrowed)
+		rig.head.visible=rig.submerged<1.
 	var anchor:=Map.anchor(e)
 	rig.position = Vector3(anchor.x,h+e.get("height",0.)+e.get("axle_rise",0.),anchor.y)
 	rig.rotation = Vector3(roll,yaw,pitch+incline)
@@ -1106,6 +1109,9 @@ func sync(game: Game,time: float) -> void:
 	for t in game.towers:
 		_tower(game,t,time,dt,joining)
 	for e in game.enemies:
+		if not drill_trail and e.get("burrowed",false) and e.has("dig_start"):
+			drill_trail=DrillTrail.new()
+			world.add_child(drill_trail)
 		if e.get("trial","")!="":_proving_rig(game.map,e,e.id,time,dt,joining)
 		else:_vehicle(e,time,dt)
 		if instances.has(e.id):preload("res://src/haul_trim.gd").ride(instances[e.id],e,time,game.map.id)
@@ -1120,6 +1126,7 @@ func sync(game: Game,time: float) -> void:
 		world.add_child(lines)
 	if joining:lines.strokes.clear()
 	lines.sync(self,game,time)
+	if drill_trail:drill_trail.sync(game,time,joining)
 	road_kit.sync(self,game)
 	# One draw for all contact shadows. Compact away buried, airborne and
 	# retired rigs before upload, keeping the allocation between waves.

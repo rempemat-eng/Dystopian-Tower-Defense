@@ -25,6 +25,7 @@ run_suite test/survey/machinery.gd
 run_suite test/game_test.gd
 run_suite test/spells_test.gd
 run_suite test/auger_sound_test.gd
+run_suite test/road_fx_test.gd
 run_suite test/stroke_test.gd
 run_suite test/load_motion_test.gd
 run_suite test/shift_beats.gd

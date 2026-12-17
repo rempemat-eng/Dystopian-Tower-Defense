@@ -407,7 +407,7 @@ func _process(delta):
 			if e.kind=="crane":e.duration=2.
 			if e.kind in ["rush","shunt"]:rigs.animate(e,clock)
 			if e.kind=="detonate":
-				e.duration=preload("res://src/road_debris.gd").SMOKE
+				e.duration=preload("res://src/spell_fx.gd").SCORCH_LIFE
 				kick_age=0.
 			if e.kind=="impact":
 				e.duration=preload("res://src/road_debris.gd").duration(e.type)

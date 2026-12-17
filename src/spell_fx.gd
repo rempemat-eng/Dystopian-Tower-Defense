@@ -18,8 +18,9 @@ const MARK:=Color("d39536")
 const RED:=Color("a93e25")
 const SPARK:=Color("ffdf86")
 const CORD:=Vector3(.036,.284,0.)
-const THROW:=.26
-const DRAG:=.38
+const SCORCH_LIFE:=5.
+const THROW:=.39
+const DRAG:=.53
 var bundle:MeshInstance3D
 var cord:MeshInstance3D
 var chassis:MeshInstance3D
@@ -27,6 +28,11 @@ var cable:MeshInstance3D
 var runner:MeshInstance3D
 var block_shadow:MeshInstance3D
 var charge_shadow:MeshInstance3D
+var links:MultiMeshInstance3D
+var shutter:MeshInstance3D
+var burn:MeshInstance3D
+var ignition:Dictionary={}
+const Spells=preload("res://src/spells.gd")
 
 # Four short cartridges in a stitched canvas cradle, held by two straps.
 # The spark advances along the angled cord until it meets the collar.
@@ -108,6 +114,15 @@ static func _chassis()->MeshInstance3D:
 		var slot:=rail+X*.786*s+Z*.044
 		b.block(slot,Vector3(.104,.074,.022),.01,RED)
 	b.pipe(X*.832+Y*.193,X*.901+Y*.193,.049,IRON,8)
+	# Shackle, hoist cleats and doubled yellow drag beam.
+	for side:float in [-1.,1.]:
+		var eye:=X*.891+Y*.193+Z*.046*side
+		b.pipe(eye-X*.074,eye,.028,CHIP)
+		b.pipe(eye,eye-Z*.046*side,.025,IRON)
+		b.beam(Vector3(.355,.449,.151*side),Vector3(.695,.449,.151*side),.071,.019,MARK)
+		var pin:=X*.73*side+Y*.54+Z*.315
+		b.pipe(pin,pin+Y*.096,.027,BLACK)
+		b.pipe(pin+Y*.064,pin+Y*.136,.036,Color("cd5925"))
 	return b.finish("SalvageChassis")
 
 static func _shadow(size:Vector2)->MeshInstance3D:
@@ -123,6 +138,60 @@ static func _rope(radius:float,color:Color)->MeshInstance3D:
 	var b:=Shop.new()
 	b.pipe(Vector3.ZERO,X,radius,color,7)
 	return b.finish("Line")
+
+# The free end feeds into a fixed winch. Shorten by recovering links,
+# never by stretching the rings into a rubber line.
+static func _links()->MultiMeshInstance3D:
+	var link:=Shop.new()
+	var last:=X*.074
+	for i in range(1,11):
+		var a:=TAU*i/10.
+		var tip:=X*.074*cos(a)+Y*.044*sin(a)
+		link.pipe(last,tip,.015,CHIP if i<5 else IRON,5)
+		last=tip
+	var model:=link.finish("Shackle")
+	var row:=MultiMeshInstance3D.new()
+	row.multimesh=MultiMesh.new()
+	row.multimesh.transform_format=MultiMesh.TRANSFORM_3D
+	row.multimesh.mesh=model.mesh
+	row.material_override=model.material_override
+	model.free()
+	row.multimesh.instance_count=24
+	return row
+
+func _recover():
+	var axis:=cable.transform.basis
+	var count:=clampi(roundi(axis.x.length()/.112),1,24)
+	links.multimesh.visible_instance_count=count
+	var bearing:=axis.orthonormalized()
+	for i in count:
+		var pose:=bearing*Basis(X,.34+PI*.5*(i%2))
+		var at:=cable.position+axis.x*((i+.5)/count)
+		links.multimesh.set_instance_transform(i,Transform3D(pose,at))
+
+static func _shutter()->MeshInstance3D:
+	var b:=Shop.new()
+	b.block(Vector3(-.177,0.,0.),Vector3(.353,.264,.03),.014,MARK)
+	for sign_:float in [-1.,1.]:
+		var rim:=Vector3(-.177,.128*sign_,0.)
+		b.beam(rim-X*.18,rim+X*.18,.043,.021,CHIP)
+	b.pipe(Y*.173,-Y*.173,.026,IRON)
+	return b.finish("BreakawayPanel")
+
+# Ground geometry keeps the soot beneath any traffic or moving load.
+static func _scorch()->MeshInstance3D:
+	var b:=Shop.new()
+	b.pool(Vector3.ZERO,Vector2(1.19,.837),Color(Color("211a16"),.87))
+	for i in 14:
+		var ray:=X.rotated(Y,i*2.4)
+		var reach:=.38+.15*sin(i*14.22)
+		b.pool(ray*reach+Y*.002,Vector2(.39,.297),Color(Color("18120c"),.73))
+		b.line(ray*reach+Y*.003,ray*reach*1.8+Y*.003,.031+.019*sin(i*1.8),Color(BLACK,.48))
+	var stain:=b.finish("PowderBurn")
+	stain.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	stain.material_override.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
+	stain.material_override.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
+	return stain
 
 static func _anchor()->MeshInstance3D:
 	var b:=Shop.new()
@@ -141,34 +210,44 @@ static func _seat(a:Dictionary)->Vector3:
 	return Vector3(a.x,a.get("height",0.)+.035,a.z)
 
 static func flight(a:Dictionary)->Transform3D:
-	var age:=maxf(0.,a.duration-a.time)
+	return _arc(a,maxf(0.,a.duration-a.time))
+
+static func _arc(a:Dictionary,age:float)->Transform3D:
 	var t:=minf(age/THROW,1.)
-	var toss:=Vector3(-1.06,.64,.221)*(1.-t)+Y*(2.46*t*(1.-t))
+	var angle:float=a.get("angle",0.)
+	var verge:=Vector3(-sin(angle),0.,cos(angle))
+	# A release over the nearest shoulder with a short down-road lead.
+	var toss:=(verge*1.56-Vector3(cos(angle),0.,sin(angle))*.86+Y*.88)*(1.-t)+Y*(6.11*t*(1.-t))
 	var bounce:=clampf((age-THROW)/.135,0.,1.)
 	toss.y+=.29*bounce*(1.-bounce)
 	var turn:=Basis(Y,.21+2.16*(1.-t))*Basis(Z,-.84*(1.-t))
-	return Transform3D(turn,_seat(a)+toss)
+	return Transform3D(turn.scaled_local(Vector3.ONE*1.23),_seat(a)+toss)
 
 static func fuse(a:Dictionary)->Vector3:
 	var left:=clampf(a.time/(a.duration-THROW),0.,1.)
-	return Vector3(.202,.242,.014)*left+Y*.046
+	return Vector3(.298,.302,.014)*left+Y*.046
 
 static func haul(a:Dictionary)->Transform3D:
 	var age:=maxf(0.,a.duration-a.time)
 	var t:=smoothstep(0.,DRAG,age)
 	var r:=Basis(Y,-a.angle-PI*.5)
 	var damaged:=1.-clampf(a.strength/float(a.maximum),0.,1.)
-	var recoil:=sin(age*17.)*.023*damaged
-	var roll:=Basis(Y,.37*(1.-t)-.072*damaged+recoil)
-	var pos:=Vector3(-.61*(1.-t),.017*sin(t*PI),-.066*damaged)
-	return Transform3D(r*roll.scaled_local(Vector3(1.,1.,.75)),_seat(a)+r*pos)
+	var batter:=pow(maxf(0.,cos(age*13.)),5.)
+	var recoil:=batter*.059*damaged
+	var roll:=Basis(Y,-.27*(1.-t)-.088*damaged+recoil)
+	var pos:=Vector3(-1.59*(1.-t),.043*absf(sin(t*PI*2.)),-.118*damaged-recoil)
+	var crush:=Vector3(1.152,1.28-.27*damaged-recoil,.75)
+	return Transform3D(r*roll.scaled_local(crush),_seat(a)+r*pos)
 
 static func _tie(mesh:MeshInstance3D,start:Vector3,end:Vector3):
 	var direction:=start.direction_to(end)
 	var up:=Z.cross(direction).normalized() if absf(direction.z)<.94 else Y.cross(direction).normalized()
 	mesh.transform=Transform3D(Basis(end-start,up,direction.cross(up)),start)
 
+var flood:=preload("res://src/flood_fx.gd").new()
+
 func sync(rigs,g):
+	flood.sync(rigs,g)
 	var a:Dictionary=g.charge
 	if a:
 		if not bundle:
@@ -178,6 +257,7 @@ func sync(rigs,g):
 			_mount(rigs,bundle)
 			_mount(rigs,cord)
 			rigs.world.add_child(charge_shadow)
+		ignition=a
 		var pose:=flight(a)
 		bundle.transform=pose
 		_tie(cord,pose*CORD,pose*(CORD+fuse(a)))
@@ -188,12 +268,29 @@ func sync(rigs,g):
 		bundle.visible=not a.is_empty()
 		cord.visible=bundle.visible
 		charge_shadow.visible=bundle.visible
+	if burn:burn.visible=false
+	if ignition and not a:
+		var age:float=Spells.COOLDOWNS[1]-g.spell_cooldown("charge")-ignition.duration
+		if age>SCORCH_LIFE:
+			ignition={}
+		else:
+			if not burn:
+				burn=_scorch()
+				rigs.world.add_child(burn)
+			burn.position=_seat(ignition)+Y*.022
+			burn.rotation.y=-ignition.get("angle",0.)
+			burn.visible=true
+			burn.material_override.albedo_color=Color(1.,1.,1.,1.-smoothstep(SCORCH_LIFE-1.5,SCORCH_LIFE,age))
 	var block:Dictionary=g.blockade
 	if block:
 		if not chassis:
 			chassis=_chassis()
 			runner=_anchor()
-			cable=_rope(.013,BLACK)
+			cable=_rope(.009,BLACK)
+			links=_links()
+			rigs.world.add_child(links)
+			shutter=_shutter()
+			_mount(rigs,shutter)
 			block_shadow=_shadow(Vector2(1.09,.478))
 			_mount(rigs,chassis)
 			_mount(rigs,runner)
@@ -203,16 +300,73 @@ func sync(rigs,g):
 		chassis.transform=pose
 		block_shadow.transform=Transform3D(pose.basis,pose.origin+Y*.01)
 		var bearing:=Basis(Y,-block.angle-PI*.5)
-		runner.transform=Transform3D(bearing,_seat(block)+bearing*X*1.036)
+		runner.transform=Transform3D(bearing,_seat(block)+bearing*X*1.271)
 		_tie(cable,pose*Vector3(.895,.193,0.),runner.position+Y*.182)
+		_recover()
+		var broken:=smoothstep(.62,.06,block.strength/float(block.maximum))
+		var kick:=sin((block.duration-block.time)*16.)*.23
+		shutter.transform=pose*Transform3D(Basis(Y,-broken*(.83+kick)),Vector3(.23,.36,-.243))
 	if chassis:
 		chassis.visible=not block.is_empty()
+		links.visible=chassis.visible
+		shutter.visible=chassis.visible
 		runner.visible=chassis.visible
 		cable.visible=chassis.visible
 		block_shadow.visible=chassis.visible
 
 static func _screen(q:Vector3)->Vector2:
 	return Map.screen(Vector2(q.x,q.z))-Map.lift(q.y)
+
+# A marked reach on the road doubles as a fuse clock. The painted
+# dashes stay on the blast radius and the warm edge burns down to zero.
+static func _fuse_ring(f,a:Dictionary):
+	var left:=clampf(a.time/a.duration,0.,1.)
+	var centre:=_screen(_seat(a))
+	var radius:float=a.radius*Map.pixels().x
+	var ember:=Color("d8813e").lerp(Color("f0c573"),smoothstep(.12,.67,left))
+	f.draw_set_transform(centre,0.,Map.plane())
+	for i in 36:
+		var angle:=TAU*(i/36.-.25)
+		var end:=angle+TAU*.021
+		f.draw_arc(Vector2.ZERO,radius,angle,end,4,Color(BLACK,.73),2.67,true)
+		var active:=clampf(36.*left-i,0.,1.)
+		if active>.02:
+			f.draw_arc(Vector2.ZERO,radius,angle,lerpf(angle,end,active),4,Color(ember,.93),1.54,true)
+	var tip:=Vector2.from_angle(TAU*(left-.25))
+	f.draw_line(tip*(radius-4.),tip*(radius+3.),Color("fff0c7"),2.,true)
+	f.draw_set_transform(Vector2.ZERO)
+
+# Keep the fuse trail attached to the arcing packet in slow motion,
+# after a pan, and if the player freezes mid throw.
+static func _trail(f,a:Dictionary,age:float,unit:float):
+	if age>THROW+.19:return
+	for i in 9:
+		var delay:=.017*(i+1)
+		var before:=age-delay
+		if before<0. or before>THROW:continue
+		var tip:=_screen(_arc(a,before)*(CORD+fuse(a)))
+		var fade:=1.-delay/.19
+		tip+=Vector2(sin(before*54.)*2.,-delay*22.)*unit
+		f._puff(tip,(2.1+delay*21.)*unit,Color(Color("cab19a"),.55*fade))
+		f._streak(tip,tip+Vector2(1.,2.)*unit,1.1,Color(SPARK,fade))
+
+static func _durability(f,block:Dictionary,pose:Transform3D):
+	var fraction:=clampf(block.strength/float(block.maximum),0.,1.)
+	var life:=clampf(block.time/block.duration,0.,1.)
+	var roof:=_screen(pose*(Y*.71))
+	var y:=minf(roof.y,minf(_screen(pose*(X*.8+Y*.54)).y,_screen(pose*(-X*.8+Y*.54)).y))
+	var corner:=Vector2(roof.x-21.,y-14.).round()
+	var rim:=Rect2(corner-Vector2(2.,2.),Vector2(46.,9.))
+	f.occupied.append(rim.grow(1.))
+	f.draw_rect(rim,Color(BLACK,.96))
+	var tint:=Color("e7c87b").lerp(Color("e07141"),1.-smoothstep(.17,.64,fraction))
+	for i in 6:
+		var mark:=Rect2(corner+Vector2(7*i,0),Vector2(6,3))
+		f.draw_rect(mark,Color("594e43"))
+		mark.size.x=ceilf(6.*clampf(6.*fraction-i,0.,1.))
+		if mark.size.x>0.:f.draw_rect(mark,tint)
+	# A hairline under the six steel segments counts down deployment time.
+	f.draw_rect(Rect2(corner+Vector2(0.,5.),Vector2(ceilf(41.*life),1.)),Color("c3bba5"))
 
 static func paint(f,g):
 	var a:Dictionary=g.charge
@@ -221,9 +375,11 @@ static func paint(f,g):
 		var at:=_screen(pose*(CORD+fuse(a)))
 		var age:float=a.duration-a.time
 		var unit:=clampf(Map.pixels().x/35.,.7,1.86)
+		_fuse_ring(f,a)
+		_trail(f,a,age,unit)
 		var urgency:=1.-smoothstep(0.,.46,a.time)
-		f._puff(at,(2.39+urgency+sin(age*58.)*.46)*unit,Color("ed6626"))
-		f._puff(at,unit*1.34,Color("fff4c1"))
+		f._puff(at,(4.1+urgency+sin(age*58.)*.63)*unit,Color("ed6626"))
+		f._puff(at,unit*2.1,Color("fff4c1"))
 		# Five staggered flecks over the short sputtering fuse.
 		for i in 5:
 			var t:=fposmod(age*7.+.264*i,1.)
@@ -240,22 +396,86 @@ static func paint(f,g):
 	if block:
 		var pose:=haul(block)
 		var age:float=block.duration-block.time
-		if age<DRAG:
-			for s:float in [-1.,1.]:
-				var q:=_screen(pose*Vector3(.59*s,.013,.251))
-				f._contact(q,age/DRAG,1.)
-		# Brake paint on the exposed ends. A hard shove spits filings.
-		if block.strength<block.maximum and fposmod(age,.67)<.118:
-			var face:=_screen(pose*Vector3(.38,.436,.365))
-			f._sparks(face,Vector2.UP,fposmod(age,.67)/.118,SPARK,3,18.)
+		var unit:=clampf(Map.pixels().x/35.,.7,1.86)
+		if age<DRAG+.39:
+			for i in 8:
+				var lift:=i*.062
+				var t:=(age-lift)/.47
+				if t<0. or t>=1.:continue
+				var past:=block.duplicate()
+				past.time=block.duration-lift
+				var at:=_screen(haul(past)*Vector3(-.59,.01,.218 if i%2 else -.218))
+				var curl:=Vector2(-3.*t,-9.*t)*unit
+				f._puff(at+curl,(4.+9.*t)*unit,Color(f._road_dust,.86*(1.-t)))
+				if i%2==0:f._contact(at,t,unit)
+			if age>.32 and age<.59:
+				var hook:=_screen(pose*Vector3(.89,.193,0.))
+				f._sparks(hook,Vector2.UP,(age-.32)/.27,SPARK,4,14.)
+		var damage:float=1.-block.strength/float(block.maximum)
+		if damage>0.:
+			var pulse:=fposmod(age,.48)
+			var face:=_screen(pose*Vector3(.488*cos(age*5.),.436,.364))
+			if pulse<.17:
+				f._sparks(face,Vector2.UP,pulse/.17,SPARK,5,27.*unit)
+				f._contact(face,pulse/.17,.78*unit)
+			if damage>.34:
+				var engine:=_screen(pose*Vector3(.54,.444,0.))
+				for i in 4:
+					var t:=fposmod(age*1.78+.25*i,1.)
+					var q:=engine+Vector2(-8.*t+sin(7.*t),-23.*t)*unit
+					f._puff(q,(4.+5.*t)*unit,Color(BLACK,damage*.85*(1.-t)))
+		_durability(f,block,pose)
+
+# The leading edge reaches the actual damage limit. A few uneven arcs
+# break up into an outward cloud, then dirt rises through the centre.
+static func _blast(f,event:Dictionary,at:Vector2,seed:float):
+	var seconds:float=event.age
+	if seconds>=1.63:return
+	var px:=Map.pixels().x
+	var unit:=clampf(px/35.,.66,1.85)
+	var strength:float=1.-f._pressure(at)*.22
+	if seconds<.62:
+		var t:=seconds/.62
+		var power:=strength*(1.-smoothstep(.17,1.,t))
+		var range_px:float=event.radius*px
+		var radius:=range_px*(1.-pow(1.-t,4.))
+		f.draw_set_transform(at,0.,Map.plane())
+		for i in 19:
+			var angle:=seed+TAU*i/19.
+			var edge:=maxf(.1,radius*(1.-.043*absf(sin(5.9*i))))
+			f.draw_arc(Vector2.ZERO,edge,angle,angle+.315,5,Color(Color("dfae74"),power*.39),(3.8-2.8*t)*unit,true)
+			if i%3:
+				f.draw_arc(Vector2.ZERO,edge,angle,angle+.26,4,Color(SPARK,power*.66),1.23*unit,true)
+		f.draw_set_transform(Vector2.ZERO)
+		for i:int in 9+f._count(14):
+			var ray:=Vector2.from_angle(i*2.4+seed)*Map.plane()
+			var hit:=at+ray*radius*(.79+.16*sin(i*9.12))
+			var grit:=Color("c68d53") if i%3 else Color("6d4935")
+			var cloud:=hit+Vector2.UP*(4.+i%4)*t*unit
+			f._puff(cloud,(3.+11.*sqrt(t))*unit,Color(grit,.77*power))
+			f._streak(hit-ray*unit*4.,hit,1.4*unit,Color(CHIP,power*.93))
+	if seconds<.29:
+		var t:=seconds/.29
+		var core:=at-Vector2(0,9.+t*14.)*unit
+		f._puff(core,(17.+7.*t)*unit,Color(Color("ee6d29"),1.-t))
+		f._puff(core,(14.-5.*t)*unit,Color(Color("ffe191"),1.-t))
+		f._puff(core,(11.-8.*t)*unit,Color(Color("fffbe5"),1.-t))
+	for i:int in 4+f._count(6):
+		var t:=(seconds-.041*i)/1.19
+		if t<=0. or t>=1.:continue
+		var height:=(36.+i%3*9.)*sqrt(t)
+		var q:=at+Vector2(sin(i*4.39+t*3.)*(4.+10.*t)+11.*t,-height)*unit
+		var tint:=Color("64422f").lerp(Color("cdac80"),float(i%4)/3.)
+		f._puff(q,(7.+10.*sqrt(t))*unit,Color(tint,.84*strength*(1.-t)))
 
 static func end_effect(f,event:Dictionary,at:Vector2):
 	var seed:=Chips.seed_for(event.x,event.z)
 	var t:=clampf(event.age/Chips.LIFE,0.,1.)
 	if event.kind=="detonate":
-		f._shell_cloud(at,event.age,f._pressure(at),seed)
+		if event.age<Chips.SMOKE:f._shell_cloud(at,event.age,f._pressure(at),seed)
+		_blast(f,event,at,seed)
 		if t<1.:
-			for i in 3+f._count(4):f._fragment(at,t,seed,i,.136,false)
+			for i:int in 5+f._count(6):f._fragment(at,t,seed,i,.136,i%4==0)
 	else:
 		# Separate the two axles instead of another fireball.
 		var width:=Vector2.from_angle(event.get("angle",0.)+PI*.5)*Map.pixels()*.56
@@ -263,4 +483,4 @@ static func end_effect(f,event:Dictionary,at:Vector2):
 			var q:=at+width*s
 			f._contact(q,t,1.28)
 			f._sparks(q-Map.lift(.27),Vector2.UP,minf(1.,2.67*t),SPARK,5,28.)
-			for i in 2+f._count(2):f._fragment(q,t,seed+s,i,.39,true)
+			for i:int in 2+f._count(2):f._fragment(q,t,seed+s,i,.39,true)

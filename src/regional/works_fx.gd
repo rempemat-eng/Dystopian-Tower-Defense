@@ -16,7 +16,7 @@ func _draw():
 	var g:Game=app.g
 	_surface(g.map.palette)
 	_survey(g)
-	if g.spill:_wash(g.spill,app.elapsed)
+	if g.spill:_wash(g)
 	RoadKit.paint(self,g)
 	_drivers.clear()
 	for e in g.enemies:
@@ -46,5 +46,4 @@ func _draw():
 			"build","upgrade","sell":_construction(p,fx.kind,t)
 			"shunt":_bumper(p,t,fx.get("angle",0.))
 			"drop":_snap(p,t)
-			"spill":_splash(p,t,_wash_radius(g.spill))
 		if fx.kind in Game.Spells.IDS and app.hud_visible:_reward(fx)
