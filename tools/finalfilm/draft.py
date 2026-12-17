@@ -43,10 +43,11 @@ def send(path):
 if __name__=='__main__':
     site=os.environ['STOP']
     prefix=f'Ultra-{SITES.index(site)+1:02}-{site}'
+    revision=prefix+'-Dusk' if site=='taps' else prefix
     expected=[prefix+'-Frames.zip',prefix+'-Play.mp4']
     if len(sys.argv)==1:
         ready=private()
-        complete=all(ready.get(n,{}).get('state')=='uploaded' for n in expected)
+        complete=all(ready.get(n.replace(prefix, revision),{}).get('state')=='uploaded' for n in expected)
         print('This draft already has both assets, skipping.' if complete else 'Existing draft verified.')
         with open(os.environ['GITHUB_OUTPUT'],'a') as f:f.write('done='+str(complete).lower()+'\n')
     else:
@@ -54,5 +55,8 @@ if __name__=='__main__':
         for name in expected:
             file=directory/name
             if file.is_symlink() or not file.is_file() or not file.stat().st_size:raise SystemExit('Missing '+name)
-        for name in expected:send(directory/name)
+        for name in expected:
+            file=directory/name
+            if prefix!=revision:file=file.rename(directory/name.replace(prefix,revision))
+            send(file)
         private()

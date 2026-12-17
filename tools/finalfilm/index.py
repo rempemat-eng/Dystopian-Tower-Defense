@@ -20,9 +20,11 @@ def index(directory):
         offset=f'{abs(delta):.1f} s'
         if delta<0:offset='−'+offset
         base=URL+f'{i:02}-{site}-'
+        if site=='taps':base+='Dusk-'
         stills=' · '.join(f'[{s}](frames/{site}/{s}.png)' for s in STILLS)
         phase=['Ground','Targeting','Escort'][peak['leg']-1]
         lines.append(f"| {i:02} · {title} | {phase} · {peak['wave']} · {peak['name']} | {peak['loss']} | {offset} | {stills} | [Play]({base}Play.mp4) · [ZIP]({base}Frames.zip) |")
+    lines.extend(['', 'The first 15 films show the initial 2.0 Ultra build. Tap street uses the revised town lighting. [Earlier Tap street film](%s16-taps-Play.mp4) · [Earlier stills](%s16-taps-Frames.zip) · [Matched lighting comparison](Dusk/README.md)'%(URL,URL)])
     (directory/'Motion.md').write_text('\n'.join(lines)+'\n')
 
 if __name__=='__main__':

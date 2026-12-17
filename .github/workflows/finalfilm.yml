@@ -13,13 +13,13 @@ permissions:
   contents: write
 jobs:
   record:
-    if: github.ref == 'refs/heads/campaign-qa' && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[ultra-film]'))
+    if: github.ref == 'refs/heads/campaign-qa' && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[ultra-film]') || contains(github.event.head_commit.message, '[town-film]'))
     runs-on: macos-15
     timeout-minutes: 28
     strategy:
       fail-fast: false
       matrix:
-        site: ${{ fromJSON((inputs.stop && inputs.stop != 'all') && format('["{0}"]', inputs.stop) || '["deadwater","limekiln","salt","coast","canal","mill","dock","thaw","siphon","draw","registry","ferry","beds","gallery","zero","taps"]') }}
+        site: ${{ fromJSON(contains(github.event.head_commit.message, '[town-film]') && '["taps"]' || (inputs.stop && inputs.stop != 'all') && format('["{0}"]', inputs.stop) || '["deadwater","limekiln","salt","coast","canal","mill","dock","thaw","siphon","draw","registry","ferry","beds","gallery","zero","taps"]') }}
     concurrency: ultra-2-film-${{ matrix.site }}
     env:
       STOP: ${{ matrix.site }}
