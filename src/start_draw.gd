@@ -54,6 +54,8 @@ static func prime(stage:SubViewport,light:DirectionalLight3D,camera:Camera3D,loc
 	_piece(view,panel.mesh,spray,2,false)
 	var soot:=ShaderMaterial.new()
 	soot.shader=preload("res://src/stack_heat.gdshader")
+	soot.set_shader_parameter("engine",Vector3(.1,.85,.35))
+	soot.set_shader_parameter("hot",true)
 	_piece(view,panel.mesh,soot,4,false)
 	var contact:StandardMaterial3D=panel.material_override.duplicate()
 	contact.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -74,6 +76,23 @@ static func prime(stage:SubViewport,light:DirectionalLight3D,camera:Camera3D,loc
 		district.shader=local
 		_piece(view,panel.mesh,district,7,true)
 		_piece(view,skin,district,8,true)
+	# The Glider's contact samples depth. Its screen-reading plane needs
+	# a separate draw even when all flight and body materials are resident.
+	var sail:=ShaderMaterial.new()
+	sail.shader=preload("res://src/glider_shadow.gdshader")
+	sail.render_priority=-5
+	sail.set_shader_parameter("slope",Vector2(.14,.04))
+	_piece(view,QuadMesh.new(),sail,11,false)
+	# The drill throws up triangles directly, with no stored UVs.
+	var broken:=ImmediateMesh.new()
+	broken.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
+	broken.surface_set_normal(Vector3.UP)
+	broken.surface_set_color(Color(.42,.38,.31))
+	broken.surface_add_vertex(Vector3(-.45,0.,-.25))
+	broken.surface_add_vertex(Vector3(.45,0.,-.25))
+	broken.surface_add_vertex(Vector3(0.,0.,.25))
+	broken.surface_end()
+	_piece(view,broken,panel.material_override,10,true)
 	panel.free()
 	# A taut recovery cable is an instanced draw. Warming a normal mesh is
 	# insufficient even if both use the same vertex colours.

@@ -440,8 +440,24 @@ func _cradle():
 	b.block(box+Y*.178,Vector3(.219,.025,.251),.008,IRON)
 	for d:float in SIDE:
 		b.block(box+X*.079*d+Y*.086,Vector3(.018,.192,.249),.005,RUST)
+	# Set the gunner forward of the fork at full rear traverse. On
+	# the two-hand punt the firing step clears the seated brake hand.
+	var footing:=offset+X*(.360 if refit==1 else .296 if refit==-1 else .159)
+	if refit==1:
+		for d:float in SIDE:
+			for s:float in SIDE:
+				var foot:=footing+X*.173*d+Z*.171*s
+				b.pipe(foot,foot+Y*.181,.029,IRON,10)
+				b.pipe(foot,foot+Y*.026,.043,RUST,10)
+			b.beam(footing+Z*.171*d+X*.173,footing+Z*.171*d-X*.173+Y*.177,.036,.035,GALV)
+		footing+=Y*.208
+		for i in 6:
+			var plank:=footing+X*.074*(i-2.5)-Y*.016
+			b.block(plank,Vector3(.071,.032,.444),.005,PINE.lightened(.047*(i%3)))
+			for d:float in SIDE:
+				b.pipe(plank+Z*.193*d,plank+Z*.193*d+Y*.016,.009,GALV,6)
 	_metal(cage,b,"Deck")
-	aim=_node(cage,offset+X*(.269 if refit==1 else .159))
+	aim=_node(cage,footing)
 	aim.add_child(rider)
 	rider.task="nest"
 	rider.uniform=2 if refit==1 else 1
