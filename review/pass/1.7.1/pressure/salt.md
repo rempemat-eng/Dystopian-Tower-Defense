@@ -127,7 +127,7 @@ Aim at the middle of each pair of Breakers.
 
 ## 12 · Pan reflections
 
-Cover the pairs of Gliders cutting across the pans.
+Mortars or mixed fire break a Bowser’s new jacket.
 
 | Order | Reach | Metres left | Leaks | Loss | Left | Scrap | Spent | Quiet s | Purchase |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---|

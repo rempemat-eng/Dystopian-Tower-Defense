@@ -127,13 +127,13 @@ Take both trailers off Last Draw on the long quay road.
 
 ## 12 · Empty hooks
 
-Cover the shoulder against Runners on the empty quay.
+Use mortars on jacketed Bowsers and fast guns on outriders.
 
 | Order | Reach | Metres left | Leaks | Loss | Left | Scrap | Spent | Quiet s | Purchase |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---|
 | GOOD | 67.0% | 21.12 | 0 | 0 | 14 | 87 | 0 | 23.6 | Save |
 | WEAK | 77.7% | 13.42 | 0 | 0 | 14 | 520 | 0 | 37.2 | Save |
-| Shells at the lift | 56.6% | 27.78 | 0 | 0 | 20 | 51 | 73 | 18.8 | Stovepipe Q2 (73) |
+| Shells at the lift | 56.6% | 27.78 | 0 | 0 | 20 | 51 | 73 | 17.4 | Stovepipe Q2 (73) |
 | Brake and burn | 49.8% | 32.15 | 0 | 0 | 20 | 62 | 119 | 35.9 | Pitch pot Q3 (119) |
 
 ## 13 · Tarpaulins
@@ -144,7 +144,7 @@ Use a Mooring post to fold down the Pontoon vans’ shields.
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---|
 | GOOD | 67.4% | 20.89 | 0 | 0 | 14 | 110 | 73 | 11.2 | Stovepipe Q2 (73) |
 | WEAK | 74.4% | 16.35 | 0 | 0 | 14 | 625 | 0 | 23.7 | Save |
-| Shells at the lift | 60.9% | 23.55 | 0 | 0 | 20 | 153 | 0 | 12.0 | Save |
+| Shells at the lift | 60.9% | 23.55 | 0 | 0 | 20 | 153 | 0 | 11.4 | Save |
 | Brake and burn | 63.3% | 23.50 | 0 | 0 | 20 | 46 | 166 | 20.2 | Long sight Issue (115), Long sight II (22), Long sight III (29) |
 
 ## 14 · Slipway race
@@ -166,7 +166,7 @@ Collect the first wreck before the next Bowser crushes it.
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---|
 | GOOD | 70.8% | 18.67 | 0 | 0 | 14 | 55 | 255 | 16.1 | Stovepipe Q3 (140), Long sight Issue (115) |
 | WEAK | 100.0% | 0.00 | 3 | 6 | 2 | 722 | 0 | 18.3 | Save |
-| Shells at the lift | 60.1% | 25.52 | 0 | 0 | 20 | 44 | 111 | 19.5 | Ratchet II (16), Ratchet III (21), Ratchet Q1 (28), Ratchet Q2 (46) |
+| Shells at the lift | 60.1% | 25.52 | 0 | 0 | 20 | 44 | 111 | 18.2 | Ratchet II (16), Ratchet III (21), Ratchet Q1 (28), Ratchet Q2 (46) |
 | Brake and burn | 69.3% | 19.62 | 0 | 0 | 20 | 37 | 239 | 22.2 | Long sight Q3 (132), Ratchet Issue (70), Ratchet II (16), Ratchet III (21) |
 
 ## 16 · Slipping the clutch
@@ -188,7 +188,7 @@ Save your scrap for another gun before the next heavy convoy.
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---|
 | GOOD | 68.6% | 20.08 | 0 | 0 | 14 | 53 | 68 | 15.1 | Long sight Q2 (68) |
 | WEAK | — | — | — | — | — | — | — | — | — |
-| Shells at the lift | 60.5% | 25.29 | 0 | 0 | 20 | 108 | 0 | 16.1 | Save |
+| Shells at the lift | 60.5% | 25.29 | 0 | 0 | 20 | 108 | 0 | 15.3 | Save |
 | Brake and burn | 64.7% | 22.61 | 0 | 0 | 20 | 39 | 187 | 20.9 | Ratchet Q3 (89), Mooring post II (15), Mooring post III (19), Mooring post Q1 (24), Mooring post Q2 (40) |
 
 ## 18 · Two captains
@@ -210,7 +210,7 @@ Hold one of the paired slings before the Pontoon van.
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---|
 | GOOD | 69.9% | 19.28 | 0 | 0 | 14 | 41 | 107 | 9.2 | Ratchet Issue (70), Ratchet II (16), Ratchet III (21) |
 | WEAK | — | — | — | — | — | — | — | — | — |
-| Shells at the lift | 66.6% | 20.13 | 0 | 0 | 20 | 106 | 62 | 16.6 | Pitch pot Q2 (62) |
+| Shells at the lift | 66.6% | 20.13 | 0 | 0 | 20 | 106 | 62 | 15.8 | Pitch pot Q2 (62) |
 | Brake and burn | 65.9% | 21.80 | 0 | 0 | 20 | 71 | 155 | 3.6 | Long sight II (22), Long sight III (29), Long sight Q1 (36), Long sight Q2 (68) |
 
 ## 20 · Shore leave

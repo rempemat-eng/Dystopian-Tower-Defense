@@ -127,7 +127,7 @@ Cover the far bank against the last pair of Augers.
 
 ## 12 · Flood doors
 
-Drain a bank when Pontoon vans and Tenders arrive together.
+Mortars or mixed fire break a Bowser’s new jacket.
 
 | Order | Reach | Metres left | Leaks | Loss | Left | Scrap | Spent | Quiet s | Purchase |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---|

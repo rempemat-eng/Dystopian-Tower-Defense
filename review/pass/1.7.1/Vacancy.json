@@ -1,23 +1,33 @@
 [
  [
-  "dock",
+  "salt",
   "good",
-  "capstan",
+  "sight",
   5,
-  22,
+  18,
   "won",
-  21,
+  6,
   1
  ],
  [
-  "dock",
-  "good",
-  "scale",
-  14,
-  22,
+  "limekiln",
+  "a",
+  "pitch",
+  17,
+  18,
   "won",
-  22,
+  3,
   2
+ ],
+ [
+  "limekiln",
+  "a",
+  "flak",
+  1,
+  18,
+  "won",
+  15,
+  1
  ],
  [
   "thaw",
@@ -38,6 +48,26 @@
   "won",
   22,
   2
+ ],
+ [
+  "coast",
+  "b",
+  "rack",
+  0,
+  12,
+  "lost",
+  5,
+  0
+ ],
+ [
+  "coast",
+  "b",
+  "standpipe",
+  0,
+  4,
+  "lost",
+  4,
+  0
  ],
  [
   "canal",
@@ -80,56 +110,6 @@
   3
  ],
  [
-  "limekiln",
-  "a",
-  "pitch",
-  17,
-  18,
-  "won",
-  3,
-  2
- ],
- [
-  "limekiln",
-  "a",
-  "flak",
-  1,
-  18,
-  "won",
-  15,
-  1
- ],
- [
-  "coast",
-  "b",
-  "rack",
-  0,
-  12,
-  "lost",
-  5,
-  0
- ],
- [
-  "coast",
-  "b",
-  "standpipe",
-  0,
-  4,
-  "lost",
-  4,
-  0
- ],
- [
-  "salt",
-  "good",
-  "sight",
-  5,
-  18,
-  "won",
-  6,
-  1
- ],
- [
   "mill",
   "b",
   "watch",
@@ -143,11 +123,11 @@
   "mill",
   "b",
   "comb",
-  20,
+  16,
   22,
   "won",
   12,
-  3
+  2
  ],
  [
   "mill",
@@ -198,5 +178,25 @@
   "won",
   13,
   1
+ ],
+ [
+  "dock",
+  "good",
+  "capstan",
+  5,
+  22,
+  "won",
+  21,
+  1
+ ],
+ [
+  "dock",
+  "good",
+  "scale",
+  14,
+  22,
+  "won",
+  22,
+  2
  ]
 ]

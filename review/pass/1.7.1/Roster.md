@@ -18,7 +18,7 @@ This roster study counts four hand-authored first-visit orders per stop. [Build 
 
 Each pick rate counts first visits with the crew built at least once, out of eight stops. Including a crew in the loadout alone does not count. Repeated copies and upgrades count once. G is GOOD, W is WEAK, A and B are the two different alternative orders. The four columns include losses and stops before unlock. The eligible column pools all four orders only from the crew’s first issue onward. The win count uses G, A and B only. A win shows use. The tests below vary one job at a time. Giving its scrap back to the other crews can change the result. These are scripted choices, so they say nothing about how often a human player chooses a job.
 
-Across 728 candidate orders, one failed the survey and 314 cleared the last wave. Crew credit counts only work from posts installed in the first two thirds. Standpipe qualified on five other roads, Blade crew on five and Gun nest on seven. The first two search passes varied the starter freely. Ratchet appeared in 50% of their wins and Stovepipe in 29%. Results change when the search keeps the starter or excludes it. [Independent search and caveats](Search.md#starter-dependence).
+The [build search](Search.md) credits only work from posts installed in the first two thirds. The [solo orders](Spam.md) isolate each crew across all eight stops. Neither study uses spells or permanent training.
 
 ## Job and use
 
@@ -31,7 +31,7 @@ Across 728 candidate orders, one failed the survey and 314 cleared the last wave
 | Cloudburst | Catch a flight of aircraft in one burst. | Tracks the busiest flight path. Only Low pass also attacks ground traffic. | Ratchet picks off individual flyers. | 3/8 | 3/8 | 3/8 | 2/8 | 11/28 | 8 | Untested |
 | Bottle rack | Strip armour from a distance. | Paired launches remove up to four plates per hit before a long reload. | Blade crew strips plate up close. | 0/8 | 0/8 | 2/8 | 1/8 | 3/24 | 3 | Untested |
 | Pitch pot | Set a tight turn full of riders alight. | Fire keeps burning after contact and costs a quarter of any scorched wreck’s value. | Stovepipe also punishes queues. | 1/8 | 0/8 | 2/8 | 1/8 | 4/28 | 4 | Untested |
-| Road comb | Trip several axles on a bend. | The strip trips three axles. Roll up also stops a Pinch cab’s sprint. | Tow hook holds one cab at a time. | 0/8 | 0/8 | 1/8 | 2/8 | 3/28 | 3 | Still cleared, -2 reserve |
+| Road comb | Trip several axles on a bend. | The strip trips three axles. Roll up also stops a Pinch cab’s sprint. | Tow hook holds one cab at a time. | 0/8 | 0/8 | 1/8 | 2/8 | 3/28 | 3 | Still cleared, -4 reserve |
 | Tow hook | Hold the most valuable load under a gun. | Keeps a cable on one prize. Right of way can break a Picker’s tow. | Line gang also hooks a load. | 2/8 | 1/8 | 4/8 | 2/8 | 9/32 | 8 | Untested |
 | Standpipe | Push escaping riders back into the queue. | A jet pushes one unplated cab and slows up to two light followers. | Mooring post also stops a pass. | 0/8 | 0/8 | 1/8 | 1/8 | 2/20 | 2 | Untested |
 | Line gang | Cut carts off a train or free a stolen wreck. | Each severed cart protects two units of reserve. Can also snag a loaded truck. | Tow hook also holds cargo. | 1/8 | 1/8 | 1/8 | 1/8 | 4/16 | 3 | Untested |
@@ -48,7 +48,7 @@ Across 728 candidate orders, one failed the survey and 314 cleared the last wave
 
 **Stovepipe** appears in 17 of 24 winning G, A and B orders. 7 winning orders manage without it. Several scripted plans rely on the same crowded bends.
 
-**Thin evidence.** Only one winning mixed order used each of these crews — Rag picker. See the independent replay results for its work away from the mill.
+**Thin evidence.** Only one winning mixed order used each of these crews — Rag picker. Test them on another stop before judging their reach.
 
 ## Where the crews appeared
 
@@ -83,9 +83,9 @@ Remove all hires and refits for that crew in order B. Leave its sites vacant, ke
 | Crew withheld | Stop | B reserve · stars | Without crew | Unspent scrap | Other G or A winners here without crew |
 |---|---|---|---|---|---|
 | Blade crew | Ropewalk | 9 · 1★ | 14 · 2★ | 250 | A |
-| Road comb | Rag mill | 20 · 3★ | 18 · 3★ | 104 | G |
+| Road comb | Rag mill | 20 · 3★ | 16 · 2★ | 109 | G |
 | Gun nest | Ropewalk | 9 · 1★ | Lost wave 7 | 79 | G, A |
-| Night watch | Rag mill | 20 · 3★ | 20 · 3★ | 33 | A |
+| Night watch | Rag mill | 20 · 3★ | 20 · 3★ | 29 | A |
 
 **Blade crew** finished behind the alternative here. Omitting it freed up earlier spending elsewhere and left 5 more reserve.
 
@@ -128,7 +128,7 @@ Withdraw one job from combat for the entire run. Buy it and pay for its refits a
 | Crew | Stop · order | Waves missing | Full reserve | Missing | Difference |
 |---|---|---:|---:|---:|---|
 | Ratchet | Deadwater Pass · G | 13 | 20 | 0 | Lost W13 |
-| Road comb | Rag mill · B | 12 | 20 | 20 | Same |
+| Road comb | Rag mill · B | 12 | 20 | 16 | -4 |
 | Stovepipe | Deadwater Pass · G | 7 | 20 | 0 | Lost W7 |
 | Tow hook | Deadwater Pass · G | 13 | 20 | 10 | -10 |
 | Long sight | Salt Exchange · G | 6 | 15 | 5 | -10 |
@@ -148,7 +148,7 @@ Withdraw one job from combat for the entire run. Buy it and pay for its refits a
 | Blade crew | Ropewalk · B | 14 | 9 | 0 | Lost W15 |
 | Gun nest | Ropewalk · B | 5 | 9 | 0 | Lost W5 |
 
-**8 of 20 checks changed a clear into a loss.** Equal reserve in 3 checks leaves the value of those posts uncertain. A tie can still mask earlier kills or more room at the gate.
+**8 of 20 checks changed a clear into a loss.** Equal reserve in 2 checks leaves the value of those posts uncertain. A tie can still mask earlier kills or more room at the gate.
 
 Higher reserve with the post withdrawn warrants another look at Checkweigher, Rag picker.
 

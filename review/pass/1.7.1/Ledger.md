@@ -17,11 +17,11 @@ Each row includes the authored decision, followed by actual spending in the GOOD
 | 9 · Twin bowsers · halfway | Hold the lead Bowser at the crossing before its mate forces a way past. | Tow hook E3 (106), Ratchet Issue (70) | 110 / 176 | 46 | 20 / 20 | 78.5% | 30.1 m | 24.4 / 15.5 | 14 | 1:40 |
 | 10 · Empty saddle | Watch the shoulder for riders while the tankers regroup. | Ratchet II (16), Ratchet III (21), Ratchet E1 (28) | 61 / 65 | 42 | 20 / 20 | 68.4% | 44.4 m | 19.8 / 8.8 | 7 | 1:16 |
 | 11 · Cross traffic | Use the return bend to catch riders that survive the first pass. | Ratchet E2 (46), Ratchet E3 (89) | 117 / 135 | 24 | 20 / 20 | 76.8% | 32.5 m | 8.3 / 4.9 | 15 | 1:35 |
-| 12 · Tow in tandem | Catch a second Picker circling behind the first. | — | 102 / 0 | 126 | 20 / 20 | 77.5% | 31.6 m | 3.7 / 1.6 | 17 | 1:17 |
+| 12 · Tow in tandem | Mortars or mixed fire break a Bowser’s new jacket. | — | 102 / 0 | 126 | 20 / 20 | 77.5% | 31.6 m | 3.7 / 1.6 | 17 | 1:17 |
 | 13 · Tankers last | Aim at the back of the pack to keep the heavy cabs in reach. | Stovepipe Issue (130), Stovepipe II (29), Stovepipe III (38) | 135 / 197 | 64 | 20 / 20 | 76.0% | 33.7 m | 14.0 / 9.0 | 18 | 1:21 |
 | 14 · Shoulder run | Catch the lead bike with a Ratchet and leave the group to the mortar. | Stovepipe Q1 (48), Stovepipe Q2 (73) | 78 / 121 | 21 | 20 / 17 | 72.1% | 39.1 m | 12.5 / 7.4 | 15 | 1:08 |
 | 15 · Gate cutters | Use a Tow hook to bunch the train behind a Bowser. | — | 124 / 0 | 145 | 20 / 17 | 69.1% | 43.4 m | 2.9 / 1.6 | 14 | 1:08 |
-| 16 · Blind return | Protect the second crossing against two Bowsers buried in the escort. | Stovepipe Q3 (140) | 100 / 140 | 105 | 20 / 16 | 69.8% | 42.4 m | 1.6 / 1.6 | 13 | 1:06 |
+| 16 · Blind return | Outriders dodge heavy shells. Cover the shoulder with a fast gun. | Stovepipe Q3 (140) | 100 / 140 | 105 | 20 / 16 | 69.8% | 42.4 m | 1.6 / 1.6 | 13 | 1:06 |
 | 17 · Last recovery | Watch both ends of the loop for Pickers returning to the wrecks. | Tow hook Issue (100), Tow hook II (24), Tow hook III (31), Tow hook E1 (40) | 108 / 195 | 18 | 20 / 12 | 72.4% | 38.7 m | 9.6 / 7.8 | 13 | 1:17 |
 | 18 · The toll road · finale | Put the Toll collector under fire before it can ram the depot. | Ratchet Issue (70), Ratchet Issue (70), Ratchet II (16) | 201 / 156 | 63 | 20 / 8 | 74.8% | 35.4 m | 3.5 / 2.0 | 15 | 1:21 |
 
@@ -37,10 +37,10 @@ Each row includes the authored decision, followed by actual spending in the GOOD
 | 6 · Under the belt | Cover the place where each Auger surfaces near the belt. | Cloudburst Issue (90), Ratchet E2 (46) | 99 / 136 | 27 | 19 / 19 | 85.5% | 16.1 m | 9.6 / 7.3 | 17 | 1:23 |
 | 7 · Upper bench | Watch the far grade while the fan clears the first tipper. | — | 87 / 0 | 114 | 19 / 19 | 62.4% | 41.9 m | 13.1 / 8.9 | 16 | 1:18 |
 | 8 · Scale queue | Aim a mortar at the two Bowsers meeting at the scales. | Ratchet E3 (89), Stovepipe II (29), Stovepipe III (38), Stovepipe Q1 (48) | 112 / 204 | 22 | 19 / 19 | 61.7% | 42.7 m | 15.5 / 9.3 | 16 | 1:24 |
-| 9 · Twin tips · halfway | Split the lead Tipper from the Breakers before both cuts join. | Stovepipe Q2 (73) | 97 / 73 | 46 | 19 / 19 | 61.8% | 42.5 m | 9.4 / 6.9 | 18 | 1:19 |
+| 9 · Twin tips · halfway | Break the lead Tipper’s plate with Ratchet or a mortar. | Stovepipe Q2 (73) | 97 / 73 | 46 | 19 / 19 | 61.8% | 42.5 m | 9.4 / 6.9 | 18 | 1:19 |
 | 10 · Dust settles | Use a fast gun to catch loose Gliders between the ridge patrols. | — | 63 / 0 | 109 | 19 / 19 | 57.2% | 47.7 m | 19.7 / 4.6 | 11 | 1:02 |
 | 11 · Blind siding | Keep air cover free while Tippers slow fire on the lower grade. | Stovepipe Q3 (140), Cloudburst II (19), Cloudburst III (25) | 95 / 184 | 20 | 19 / 18 | 60.7% | 43.8 m | 14.3 / 6.3 | 17 | 1:25 |
-| 12 · Split shifts | Choose which grade gets clear sight when the convoy changes sides. | Cloudburst Q1 (32) | 95 / 32 | 83 | 19 / 18 | 61.4% | 43.0 m | 9.0 / 5.7 | 15 | 1:20 |
+| 12 · Split shifts | Mortars or mixed fire break a Bowser’s new jacket. | Cloudburst Q1 (32) | 95 / 32 | 83 | 19 / 18 | 61.4% | 43.0 m | 9.0 / 5.7 | 15 | 1:20 |
 | 13 · Cutter teeth | Cover both sides of the merge as Augers dive beneath the queue. | Cloudburst Q2 (55), Cloudburst Q3 (106) | 95 / 161 | 17 | 19 / 18 | 62.4% | 41.9 m | 11.6 / 7.4 | 20 | 1:17 |
 | 14 · Breakbulk | Catch the Breakers at the bend before a line of Buggies forms. | — | 72 / 0 | 89 | 19 / 18 | 59.4% | 45.3 m | 11.7 / 7.4 | 16 | 1:08 |
 | 15 · Night freight | Cover the ridge flight while dust settles over the lower lane. | Pitch pot Issue (95), Pitch pot II (21), Pitch pot III (28) | 94 / 144 | 39 | 19 / 16 | 60.6% | 44.0 m | 12.5 / 7.4 | 19 | 1:16 |
@@ -63,7 +63,7 @@ Each row includes the authored decision, followed by actual spending in the GOOD
 | 9 · Priority crossing · halfway | Stop the lead Road boss before it waves a Breaker through. | Cloudburst II (19), Cloudburst III (25), Cloudburst E1 (32) | 98 / 76 | 40 | 15 / 13 | 60.4% | 45.3 m | 16.0 / 6.8 | 10 | 1:30 |
 | 10 · Salt sweep | Use the gap between light patrols to improve the far bend. | Cloudburst E2 (55) | 80 / 55 | 65 | 15 / 13 | 54.7% | 51.9 m | 16.1 / 8.5 | 8 | 1:09 |
 | 11 · Shunting limits | Aim at the middle of each pair of Breakers. | Cloudburst E3 (106) | 51 / 106 | 10 | 15 / 8 | 60.6% | 45.1 m | 16.8 / 6.0 | 11 | 1:31 |
-| 12 · Pan reflections | Cover the pairs of Gliders cutting across the pans. | — | 92 / 0 | 102 | 15 / 2 | 62.5% | 42.9 m | 12.4 / 5.5 | 11 | 1:34 |
+| 12 · Pan reflections | Mortars or mixed fire break a Bowser’s new jacket. | — | 92 / 0 | 102 | 15 / 2 | 62.5% | 42.9 m | 12.4 / 5.5 | 11 | 1:34 |
 | 13 · Second drum | Lift the first wreck by hand to keep the crane for the second Bowser. | Long sight Issue (115), Long sight II (22), Long sight III (29) | 106 / 166 | 42 | 15 / 0 | 68.8% | 35.7 m | 14.6 / 5.7 | 11 | 1:31 |
 | 14 · Broken crust | Cover the far side of the queue where the drills break through. | Long sight E1 (36), Long sight E2 (68) | 97 / 104 | 35 | 15 / — | 66.5% | 38.3 m | 7.0 / 3.7 | 13 | 1:32 |
 | 15 · Empty wagons | Let the first Breakers bunch up before the next rush. | — | 43 / 0 | 78 | 15 / — | 61.3% | 44.3 m | 12.2 / 8.9 | 10 | 1:20 |
@@ -86,7 +86,7 @@ Each row includes the authored decision, followed by actual spending in the GOOD
 | 9 · Harbour master · halfway | Break up the lead escort before the Road boss flags a Breaker through. | Cloudburst E1 (32), Cloudburst E2 (55) | 98 / 87 | 53 | 19 / 14 | 100.0% | 0.0 m | 6.5 / 2.8 | 24 | 1:26 |
 | 10 · Low slack | Use the light patrols to strengthen the far side of the bridge. | — | 66 / 0 | 119 | 19 / 14 | 62.5% | 50.5 m | 23.4 / 7.6 | 13 | 1:17 |
 | 11 · Under the apron | Cover the far bank against the last pair of Augers. | Cloudburst E3 (106), Stovepipe Q2 (73) | 93 / 179 | 33 | 19 / 8 | 68.0% | 43.0 m | 11.8 / 3.7 | 18 | 1:23 |
-| 12 · Flood doors | Drain a bank when Pontoon vans and Tenders arrive together. | — | 106 / 0 | 139 | 19 / 2 | 70.0% | 40.4 m | 6.9 / 3.1 | 18 | 1:22 |
+| 12 · Flood doors | Mortars or mixed fire break a Bowser’s new jacket. | — | 106 / 0 | 139 | 19 / 2 | 70.0% | 40.4 m | 6.9 / 3.1 | 18 | 1:22 |
 | 13 · The lock queue | Collect the first Bowser before the second crushes its wreck. | Stovepipe Q3 (140) | 89 / 140 | 88 | 17 / 0 | 100.0% | 0.0 m | 10.6 / 4.4 | 18 | 1:29 |
 | 14 · No moorings | Keep air cover while the drills draw fire at the waterline. | Ratchet Issue (70), Ratchet II (16), Ratchet III (21), Ratchet Q1 (28) | 92 / 135 | 45 | 17 / — | 67.6% | 43.6 m | 8.9 / 3.5 | 15 | 1:18 |
 | 15 · By the wall | Catch the Breakers along the sea wall between surges. | Ratchet Q2 (46) | 68 / 46 | 67 | 17 / — | 62.4% | 50.6 m | 12.6 / 4.4 | 9 | 1:13 |
@@ -109,7 +109,7 @@ Each row includes the authored decision, followed by actual spending in the GOOD
 | 9 · Above the ropes | Watch where the new flight path turns above the east bank. | Stovepipe Q1 (48) | 69 / 48 | 38 | 20 / 8 | 59.0% | 33.2 m | 6.0 / 3.6 | 7 | 1:19 |
 | 10 · Pinch point | Road comb Q1 stops a Pinch cab sprinting out of a queue. | Stovepipe Q2 (73) | 94 / 73 | 59 | 20 / 3 | 64.4% | 28.8 m | 2.6 / 1.0 | 6 | 1:22 |
 | 11 · The head rigger · halfway | Cut the foreman’s carts before the tractor reaches the table. | Stovepipe Q3 (140) | 117 / 140 | 36 | 20 / 0 | 66.2% | 27.4 m | 2.1 / 1.3 | 9 | 1:19 |
-| 12 · Towpath patrol | Catch Runners on the bend as they slip past the heavy load. | Stand scale Issue (73), Stand scale II (14) | 63 / 87 | 12 | 20 / — | 52.5% | 38.4 m | 4.2 / 1.6 | 5 | 1:17 |
+| 12 · Towpath patrol | Mortars or mixed fire break a Bowser’s new jacket. | Stand scale Issue (73), Stand scale II (14) | 63 / 87 | 12 | 20 / — | 52.5% | 38.4 m | 4.2 / 1.6 | 5 | 1:17 |
 | 13 · Snatch block | Aim at the Picker before it takes the Bowser wreck. | Stand scale III (18), Stand scale Q1 (23), Stand scale Q2 (38) | 133 / 79 | 66 | 20 / — | 62.3% | 30.5 m | 1.3 / 0.9 | 9 | 1:10 |
 | 14 · Pawl and ratchet | Cover the east bank where Breakers shove the queue forward. | Stand scale Q3 (73) | 90 / 73 | 83 | 20 / — | 66.1% | 27.4 m | 2.8 / 1.2 | 7 | 1:11 |
 | 15 · Cradle watch | Guard the flight path as two tractors queue for the deck. | Blade crew Issue (116), Blade crew II (23) | 87 / 139 | 31 | 20 / — | 64.3% | 28.9 m | 1.3 / 1.3 | 8 | 1:09 |
@@ -136,7 +136,7 @@ Each row includes the authored decision, followed by actual spending in the GOOD
 | 9 · Offcuts | Cover the court when the first drays pass the Bowser. | Long sight Q3 (132) | 63 / 132 | 14 | 20 / 18 | 80.5% | 11.7 m | 27.7 / 4.6 | 6 | 1:31 |
 | 10 · Unpaid toll | Target the Road boss as two carriers take the court. | — | 60 / 0 | 74 | 20 / 12 | 83.8% | 9.7 m | 14.7 / 4.2 | 8 | 1:21 |
 | 11 · The master fuller · halfway | Strip the foreman’s Felt carrier before the first blind. | Ratchet Issue (70), Ratchet II (16), Ratchet III (21), Ratchet E1 (28) | 77 / 135 | 16 | 20 / 7 | 77.3% | 13.6 m | 10.0 / 4.9 | 8 | 1:20 |
-| 12 · Paper ration | Cover both roads as Runners slip into the junction. | — | 37 / 0 | 53 | 20 / 7 | 74.5% | 15.3 m | 24.9 / 5.3 | 5 | 1:12 |
+| 12 · Paper ration | Mortars or mixed fire break a Bowser’s new jacket. | — | 37 / 0 | 53 | 20 / 7 | 74.5% | 15.3 m | 24.9 / 5.3 | 5 | 1:12 |
 | 13 · Under felt | Strip the Felt carrier before it shields the next cab. | Ratchet E2 (46) | 64 / 46 | 71 | 20 / 1 | 76.9% | 13.8 m | 14.2 / 6.3 | 8 | 1:28 |
 | 14 · Thin bleach | Stop the Skin carts before they can unfold spare bags. | Ratchet E3 (89) | 73 / 89 | 55 | 18 / 0 | 100.0% | 0.0 m | 9.5 / 5.7 | 8 | 1:25 |
 | 15 · Changing light | Cover the junction so drays from both roads come close. | Rag picker Issue (82), Rag picker II (15), Rag picker III (19) | 88 / 116 | 27 | 18 / — | 80.0% | 12.0 m | 8.1 / 5.3 | 10 | 1:10 |
@@ -163,7 +163,7 @@ Each row includes the authored decision, followed by actual spending in the GOOD
 | 9 · Heel and trim | Watch the last Bowser while the lift is busy. | — | 81 / 0 | 127 | 20 / 20 | 75.5% | 15.4 m | 33.2 / 11.6 | 8 | 1:17 |
 | 10 · White oil | Save the brake for the three slings after the tankers. | Stovepipe Issue (130), Stovepipe II (29), Stovepipe III (38) | 104 / 197 | 34 | 20 / 20 | 79.8% | 12.2 m | 12.1 / 9.6 | 11 | 1:10 |
 | 11 · Last Draw · halfway | Take both trailers off Last Draw on the long quay road. | Stovepipe Q1 (48) | 55 / 48 | 41 | 14 / 14 | 100.0% | 0.0 m | 13.0 / 7.1 | 10 | 1:16 |
-| 12 · Empty hooks | Cover the shoulder against Runners on the empty quay. | — | 46 / 0 | 87 | 14 / 14 | 67.0% | 21.1 m | 23.6 / 7.1 | 8 | 1:24 |
+| 12 · Empty hooks | Use mortars on jacketed Bowsers and fast guns on outriders. | — | 46 / 0 | 87 | 14 / 14 | 67.0% | 21.1 m | 23.6 / 7.1 | 8 | 1:24 |
 | 13 · Tarpaulins | Use a Mooring post to fold down the Pontoon vans’ shields. | Stovepipe Q2 (73) | 96 / 73 | 110 | 14 / 14 | 67.4% | 20.9 m | 11.2 / 5.9 | 8 | 1:17 |
 | 14 · Slipway race | Stop the escorts where the lift meets the quay. | — | 71 / 0 | 181 | 14 / 8 | 71.9% | 18.0 m | 13.6 / 6.8 | 9 | 1:17 |
 | 15 · Deadweight | Collect the first wreck before the next Bowser crushes it. | Stovepipe Q3 (140), Long sight Issue (115) | 129 / 255 | 55 | 14 / 2 | 70.8% | 18.7 m | 16.1 / 9.2 | 9 | 1:21 |
@@ -190,7 +190,7 @@ Each row includes the authored decision, followed by actual spending in the GOOD
 | 9 · Escort on the sill | Stop the Road boss before it waves a Breaker past the van. | Ratchet Issue (70), Ratchet II (16), Ratchet III (21), Ratchet E1 (28) | 92 / 135 | 31 | 20 / 20 | 64.2% | 48.7 m | 18.0 / 12.9 | 13 | 1:17 |
 | 10 · South valves | Clear the south bend when the second Service van gets through. | Ratchet E2 (46) | 90 / 46 | 75 | 20 / 20 | 62.6% | 50.9 m | 13.5 / 10.5 | 12 | 1:21 |
 | 11 · Head of steam · halfway | Hit the lead Service van before the next three arrive. | Ratchet E3 (89) | 86 / 89 | 72 | 20 / 18 | 66.4% | 45.7 m | 14.3 / 10.4 | 12 | 1:20 |
-| 12 · Cold flue | Use this break between vans to stop Ice runners at the bend. | Ratchet Issue (70), Ratchet II (16) | 64 / 86 | 50 | 20 / 18 | 58.2% | 56.8 m | 14.1 / 10.8 | 10 | 1:21 |
+| 12 · Cold flue | Use mortars on jacketed Bowsers and fast guns on outriders. | Ratchet Issue (70), Ratchet II (16) | 64 / 86 | 50 | 20 / 18 | 58.2% | 56.8 m | 14.1 / 10.8 | 10 | 1:21 |
 | 13 · Skating blind | Set Gritters near the bends before the next steam burst. | Ratchet III (21), Ratchet Q1 (28) | 63 / 49 | 64 | 20 / 14 | 64.0% | 48.9 m | 15.5 / 11.6 | 11 | 1:14 |
 | 14 · Coal drag | Hit the Breakers before they can shove the stalled traffic. | Ratchet Q2 (46), Ratchet Q3 (89) | 109 / 135 | 38 | 20 / 8 | 76.5% | 31.9 m | 17.1 / 13.3 | 15 | 1:17 |
 | 15 · Frost burn | Cover the oil tanks against riders rushing past the vans. | — | 97 / 0 | 135 | 20 / 2 | 66.4% | 45.7 m | 10.4 / 5.8 | 14 | 1:19 |

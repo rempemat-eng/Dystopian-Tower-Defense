@@ -127,7 +127,7 @@ Cut the foreman’s carts before the tractor reaches the table.
 
 ## 12 · Towpath patrol
 
-Catch Runners on the bend as they slip past the heavy load.
+Mortars or mixed fire break a Bowser’s new jacket.
 
 | Order | Reach | Metres left | Leaks | Loss | Left | Scrap | Spent | Quiet s | Purchase |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---|

@@ -127,7 +127,7 @@ Use the return bend to catch riders that survive the first pass.
 
 ## 12 · Tow in tandem
 
-Catch a second Picker circling behind the first.
+Mortars or mixed fire break a Bowser’s new jacket.
 
 | Order | Reach | Metres left | Leaks | Loss | Left | Scrap | Spent | Quiet s | Purchase |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---|
@@ -171,13 +171,13 @@ Use a Tow hook to bunch the train behind a Bowser.
 
 ## 16 · Blind return
 
-Protect the second crossing against two Bowsers buried in the escort.
+Outriders dodge heavy shells. Cover the shoulder with a fast gun.
 
 | Order | Reach | Metres left | Leaks | Loss | Left | Scrap | Spent | Quiet s | Purchase |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---|
 | GOOD | 69.8% | 42.39 | 0 | 0 | 20 | 105 | 140 | 1.6 | Stovepipe Q3 (140) |
 | WEAK | 100.0% | 0.00 | 1 | 1 | 16 | 773 | 0 | 12.8 | Save |
-| Tow yard | 31.7% | 95.85 | 0 | 0 | 19 | 81 | 140 | 10.4 | Stovepipe Q3 (140) |
+| Tow yard | 100.0% | 0.00 | 1 | 1 | 18 | 86 | 140 | 17.9 | Stovepipe Q3 (140) |
 | Split watch | 33.4% | 93.43 | 0 | 0 | 20 | 18 | 189 | 1.6 | Ratchet E3 (89), Tow hook Issue (100) |
 
 ## 17 · Last recovery
@@ -188,7 +188,7 @@ Watch both ends of the loop for Pickers returning to the wrecks.
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---|
 | GOOD | 72.4% | 38.73 | 0 | 0 | 20 | 18 | 195 | 9.6 | Tow hook Issue (100), Tow hook II (24), Tow hook III (31), Tow hook E1 (40) |
 | WEAK | 100.0% | 0.00 | 4 | 4 | 12 | 861 | 0 | 9.3 | Save |
-| Tow yard | 35.6% | 90.44 | 0 | 0 | 19 | 65 | 124 | 12.9 | Tow hook Issue (100), Tow hook II (24) |
+| Tow yard | 35.6% | 90.44 | 0 | 0 | 18 | 70 | 124 | 12.9 | Tow hook Issue (100), Tow hook II (24) |
 | Split watch | 79.6% | 28.67 | 0 | 0 | 20 | 21 | 95 | 16.2 | Tow hook II (24), Tow hook III (31), Tow hook E1 (40) |
 
 ## 18 · The toll road
@@ -199,5 +199,5 @@ Put the Toll collector under fire before it can ram the depot.
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---|
 | GOOD | 74.8% | 35.36 | 0 | 0 | 20 | 63 | 156 | 3.5 | Ratchet Issue (70), Ratchet Issue (70), Ratchet II (16) |
 | WEAK | 100.0% | 0.00 | 4 | 4 | 8 | 924 | 0 | 12.6 | Save |
-| Tow yard | 34.0% | 92.63 | 0 | 0 | 19 | 152 | 126 | 12.5 | Tow hook III (31), Tow hook E1 (40), Tow hook E2 (55) |
+| Tow yard | 34.0% | 92.63 | 0 | 0 | 18 | 157 | 126 | 12.5 | Tow hook III (31), Tow hook E1 (40), Tow hook E2 (55) |
 | Split watch | 100.0% | 0.00 | 1 | 4 | 16 | 81 | 55 | 13.1 | Tow hook E2 (55) |

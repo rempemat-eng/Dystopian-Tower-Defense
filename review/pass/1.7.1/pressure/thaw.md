@@ -127,14 +127,14 @@ Hit the lead Service van before the next three arrive.
 
 ## 12 · Cold flue
 
-Use this break between vans to stop Ice runners at the bend.
+Use mortars on jacketed Bowsers and fast guns on outriders.
 
 | Order | Reach | Metres left | Leaks | Loss | Left | Scrap | Spent | Quiet s | Purchase |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---|
 | GOOD | 58.2% | 56.79 | 0 | 0 | 20 | 50 | 86 | 14.1 | Ratchet Issue (70), Ratchet II (16) |
 | WEAK | 62.4% | 51.14 | 0 | 0 | 18 | 566 | 0 | 17.3 | Save |
 | Warm return | 52.1% | 65.15 | 0 | 0 | 20 | 28 | 95 | 21.4 | Ratchet III (21), Ratchet E1 (28), Ratchet E2 (46) |
-| Twin pits | 47.9% | 70.87 | 0 | 0 | 20 | 61 | 137 | 24.1 | Long sight Issue (115), Long sight II (22) |
+| Twin pits | 47.9% | 70.87 | 0 | 0 | 20 | 61 | 137 | 21.7 | Long sight Issue (115), Long sight II (22) |
 
 ## 13 · Skating blind
 
@@ -145,7 +145,7 @@ Set Gritters near the bends before the next steam burst.
 | GOOD | 64.0% | 48.92 | 0 | 0 | 20 | 64 | 49 | 15.5 | Ratchet III (21), Ratchet Q1 (28) |
 | WEAK | 100.0% | 0.00 | 2 | 4 | 14 | 642 | 0 | 12.3 | Save |
 | Warm return | 69.7% | 41.23 | 0 | 0 | 20 | 91 | 0 | 14.6 | Save |
-| Twin pits | 51.2% | 66.40 | 0 | 0 | 20 | 65 | 65 | 20.4 | Long sight III (29), Long sight E1 (36) |
+| Twin pits | 59.3% | 55.33 | 0 | 0 | 20 | 65 | 65 | 16.2 | Long sight III (29), Long sight E1 (36) |
 
 ## 14 · Coal drag
 

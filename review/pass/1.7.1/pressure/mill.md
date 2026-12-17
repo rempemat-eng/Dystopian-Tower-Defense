@@ -127,7 +127,7 @@ Strip the foreman’s Felt carrier before the first blind.
 
 ## 12 · Paper ration
 
-Cover both roads as Runners slip into the junction.
+Mortars or mixed fire break a Bowser’s new jacket.
 
 | Order | Reach | Metres left | Leaks | Loss | Left | Scrap | Spent | Quiet s | Purchase |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---|
@@ -143,9 +143,9 @@ Strip the Felt carrier before it shields the next cab.
 | Order | Reach | Metres left | Leaks | Loss | Left | Scrap | Spent | Quiet s | Purchase |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---|
 | GOOD | 76.9% | 13.85 | 0 | 0 | 20 | 71 | 46 | 14.2 | Ratchet E2 (46) |
-| WEAK | 100.0% | 0.00 | 2 | 6 | 1 | 765 | 0 | 28.8 | Save |
+| WEAK | 100.0% | 0.00 | 2 | 6 | 1 | 720 | 0 | 29.4 | Save |
 | Weigh both courts | 56.1% | 26.33 | 0 | 0 | 20 | 14 | 89 | 34.5 | Ratchet E3 (89) |
-| Sight on the return | 87.7% | 7.39 | 0 | 0 | 20 | 42 | 49 | 18.4 | Ratchet III (21), Ratchet Q1 (28) |
+| Sight on the return | 94.6% | 6.17 | 0 | 0 | 20 | 42 | 49 | 18.3 | Ratchet III (21), Ratchet Q1 (28) |
 
 ## 14 · Thin bleach
 
@@ -154,9 +154,9 @@ Stop the Skin carts before they can unfold spare bags.
 | Order | Reach | Metres left | Leaks | Loss | Left | Scrap | Spent | Quiet s | Purchase |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---|
 | GOOD | 100.0% | 0.00 | 1 | 2 | 18 | 55 | 89 | 9.5 | Ratchet E3 (89) |
-| WEAK | 100.0% | 0.00 | 1 | 1 | 0 | 776 | 0 | 11.6 | Save |
+| WEAK | 100.0% | 0.00 | 1 | 1 | 0 | 731 | 0 | 11.6 | Save |
 | Weigh both courts | 42.7% | 34.38 | 0 | 0 | 20 | 76 | 0 | 38.4 | Save |
-| Sight on the return | 83.0% | 10.22 | 0 | 0 | 20 | 58 | 46 | 13.0 | Ratchet Q2 (46) |
+| Sight on the return | 93.8% | 7.05 | 0 | 0 | 20 | 64 | 46 | 13.0 | Ratchet Q2 (46) |
 
 ## 15 · Changing light
 
@@ -167,7 +167,7 @@ Cover the junction so drays from both roads come close.
 | GOOD | 80.0% | 11.97 | 0 | 0 | 18 | 27 | 116 | 8.1 | Rag picker Issue (82), Rag picker II (15), Rag picker III (19) |
 | WEAK | — | — | — | — | — | — | — | — | — |
 | Weigh both courts | 47.7% | 31.38 | 0 | 0 | 20 | 40 | 112 | 32.5 | Road comb Issue (75), Road comb II (16), Road comb III (21) |
-| Sight on the return | 83.2% | 10.05 | 0 | 0 | 20 | 20 | 126 | 10.8 | Ratchet Q3 (89), Road comb II (16), Road comb III (21) |
+| Sight on the return | 94.4% | 6.36 | 0 | 0 | 20 | 26 | 126 | 10.5 | Ratchet Q3 (89), Road comb II (16), Road comb III (21) |
 
 ## 16 · Picker patrol
 
@@ -178,7 +178,7 @@ Bank the wreck before a Picker drops its hook.
 | GOOD | 76.2% | 14.29 | 0 | 0 | 18 | 28 | 62 | 8.5 | Rag picker Q1 (24), Rag picker Q2 (38) |
 | WEAK | — | — | — | — | — | — | — | — | — |
 | Weigh both courts | 47.6% | 31.45 | 0 | 0 | 20 | 34 | 69 | 36.8 | Road comb Q1 (27), Road comb Q2 (42) |
-| Sight on the return | 82.9% | 10.27 | 0 | 0 | 20 | 56 | 27 | 12.0 | Road comb Q1 (27) |
+| Sight on the return | 82.9% | 10.27 | 0 | 0 | 20 | 62 | 27 | 12.0 | Road comb Q1 (27) |
 
 ## 17 · Calender rolls
 
@@ -189,7 +189,7 @@ Watch for the second Bowser on the long road.
 | GOOD | 78.3% | 13.04 | 0 | 0 | 18 | 41 | 115 | 9.9 | Rag picker Q3 (74), Night watch II (18), Night watch III (23) |
 | WEAK | — | — | — | — | — | — | — | — | — |
 | Weigh both courts | 50.0% | 29.98 | 0 | 0 | 20 | 56 | 82 | 30.3 | Road comb Q3 (82) |
-| Sight on the return | 83.9% | 9.63 | 0 | 0 | 20 | 42 | 142 | 16.7 | Road comb Q2 (42), Road comb Q3 (82), Night watch II (18) |
+| Sight on the return | 84.4% | 9.34 | 0 | 0 | 20 | 48 | 142 | 16.4 | Road comb Q2 (42), Road comb Q3 (82), Night watch II (18) |
 
 ## 18 · Covered escort
 
@@ -200,7 +200,7 @@ Guard the lower blind as the Road boss takes the court.
 | GOOD | 78.3% | 13.04 | 0 | 0 | 18 | 59 | 77 | 6.9 | Night watch E1 (29), Night watch E2 (48) |
 | WEAK | — | — | — | — | — | — | — | — | — |
 | Weigh both courts | 49.0% | 30.59 | 0 | 0 | 20 | 139 | 0 | 26.7 | Save |
-| Sight on the return | 92.1% | 4.74 | 0 | 0 | 20 | 43 | 100 | 8.1 | Night watch III (23), Night watch E1 (29), Night watch E2 (48) |
+| Sight on the return | 92.1% | 4.74 | 0 | 0 | 20 | 49 | 100 | 8.1 | Night watch III (23), Night watch E1 (29), Night watch E2 (48) |
 
 ## 19 · Last drying
 
@@ -211,7 +211,7 @@ Cover the court and let the Rag picker strip the lone carrier.
 | GOOD | 76.2% | 14.25 | 0 | 0 | 18 | 102 | 0 | 12.6 | Save |
 | WEAK | — | — | — | — | — | — | — | — | — |
 | Weigh both courts | 40.7% | 35.54 | 0 | 0 | 20 | 23 | 159 | 39.0 | Stovepipe Issue (130), Stovepipe II (29) |
-| Sight on the return | 76.2% | 14.25 | 0 | 0 | 20 | 86 | 0 | 19.1 | Save |
+| Sight on the return | 76.2% | 14.25 | 0 | 0 | 20 | 92 | 0 | 19.1 | Save |
 
 ## 20 · Pulp and dye
 
@@ -222,7 +222,7 @@ Keep the Rag picker on the long road against the double roll.
 | GOOD | 100.0% | 0.00 | 1 | 2 | 16 | 103 | 94 | 5.4 | Night watch E3 (94) |
 | WEAK | — | — | — | — | — | — | — | — | — |
 | Weigh both courts | 45.6% | 32.63 | 0 | 0 | 20 | 39 | 86 | 31.8 | Stovepipe III (38), Stovepipe Q1 (48) |
-| Sight on the return | 98.0% | 2.31 | 0 | 0 | 20 | 88 | 94 | 7.5 | Night watch E3 (94) |
+| Sight on the return | 98.0% | 2.31 | 0 | 0 | 20 | 94 | 94 | 6.8 | Night watch E3 (94) |
 
 ## 21 · Turn the cloth
 
@@ -233,7 +233,7 @@ Cut down the court escort before the return traffic arrives.
 | GOOD | 75.7% | 14.58 | 0 | 0 | 16 | 68 | 177 | 6.9 | Gun nest Issue (96), Gun nest II (20), Gun nest III (27), Gun nest Q1 (34) |
 | WEAK | — | — | — | — | — | — | — | — | — |
 | Weigh both courts | 46.9% | 31.86 | 0 | 0 | 20 | 90 | 73 | 25.8 | Stovepipe Q2 (73) |
-| Sight on the return | 83.2% | 10.05 | 0 | 0 | 20 | 27 | 197 | 8.1 | Stovepipe Issue (130), Stovepipe II (29), Stovepipe III (38) |
+| Sight on the return | 83.2% | 10.05 | 0 | 0 | 20 | 39 | 197 | 7.2 | Stovepipe Issue (130), Stovepipe II (29), Stovepipe III (38) |
 
 ## 22 · Last impression
 
@@ -244,4 +244,4 @@ Use quick shots if the Felt press gains four layers.
 | GOOD | 100.0% | 0.00 | 1 | 2 | 14 | 73 | 70 | 11.6 | Ratchet Issue (70) |
 | WEAK | — | — | — | — | — | — | — | — | — |
 | Weigh both courts | 100.0% | 0.00 | 1 | 6 | 14 | 160 | 0 | 24.9 | Save |
-| Sight on the return | 88.3% | 7.01 | 0 | 0 | 20 | 55 | 48 | 10.5 | Stovepipe Q1 (48) |
+| Sight on the return | 94.7% | 5.28 | 0 | 0 | 20 | 67 | 48 | 10.5 | Stovepipe Q1 (48) |

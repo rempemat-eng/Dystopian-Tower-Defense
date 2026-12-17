@@ -24,10 +24,10 @@ Deadwater Pass,A,14,0.0,5,Stovepipe,Q1,48
 Deadwater Pass,A,15,0.0,5,Stovepipe,Q2,73
 Deadwater Pass,A,16,30.0,5,Stovepipe,Q3,140
 Deadwater Pass,A,17,30.0,6,Tow hook,Issue,100
-Deadwater Pass,A,17,45.0,6,Tow hook,II,24
+Deadwater Pass,A,17,30.0,6,Tow hook,II,24
 Deadwater Pass,A,18,0.0,6,Tow hook,III,31
-Deadwater Pass,A,18,30.0,6,Tow hook,E1,40
-Deadwater Pass,A,18,32.0,6,Tow hook,E2,55
+Deadwater Pass,A,18,15.0,6,Tow hook,E1,40
+Deadwater Pass,A,18,30.0,6,Tow hook,E2,55
 Deadwater Pass,B,1,0.0,2,Ratchet,Issue,70
 Deadwater Pass,B,1,0.0,1,Ratchet,II,16
 Deadwater Pass,B,1,2.0,1,Ratchet,III,21
@@ -653,19 +653,19 @@ Rag mill,B,11,12.0,5,Road comb,Issue,75
 Rag mill,B,12,0.0,6,Ratchet,Issue,70
 Rag mill,B,12,24.0,6,Ratchet,II,16
 Rag mill,B,13,0.0,6,Ratchet,III,21
-Rag mill,B,13,48.0,6,Ratchet,Q1,28
+Rag mill,B,13,60.0,6,Ratchet,Q1,28
 Rag mill,B,14,24.0,6,Ratchet,Q2,46
-Rag mill,B,15,24.0,6,Ratchet,Q3,89
-Rag mill,B,15,36.0,5,Road comb,II,16
-Rag mill,B,15,48.0,5,Road comb,III,21
-Rag mill,B,16,24.0,5,Road comb,Q1,27
+Rag mill,B,15,36.0,6,Ratchet,Q3,89
+Rag mill,B,15,38.0,5,Road comb,II,16
+Rag mill,B,15,40.0,5,Road comb,III,21
+Rag mill,B,16,12.0,5,Road comb,Q1,27
 Rag mill,B,17,0.0,5,Road comb,Q2,42
-Rag mill,B,17,48.0,5,Road comb,Q3,82
-Rag mill,B,17,72.0,2,Night watch,II,18
+Rag mill,B,17,60.0,5,Road comb,Q3,82
+Rag mill,B,17,62.0,2,Night watch,II,18
 Rag mill,B,18,0.0,2,Night watch,III,23
-Rag mill,B,18,36.0,2,Night watch,E1,29
+Rag mill,B,18,24.0,2,Night watch,E1,29
 Rag mill,B,18,60.0,2,Night watch,E2,48
-Rag mill,B,20,24.0,2,Night watch,E3,94
+Rag mill,B,20,12.0,2,Night watch,E3,94
 Rag mill,B,21,48.0,7,Stovepipe,Issue,130
 Rag mill,B,21,60.0,7,Stovepipe,II,29
 Rag mill,B,21,72.0,7,Stovepipe,III,38

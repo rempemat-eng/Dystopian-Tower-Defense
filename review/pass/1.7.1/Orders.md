@@ -1,17 +1,21 @@
 # Three campaign orders and single-crew controls
 
+**[All 19 active crews and all eight stops](Spam.md)** · [312 purchase orders](spam/Orders.csv) · [Wave outcomes](spam/Ledger.jsonl)
+
+The last two columns repeat the two historical controls. The full test adds both branch orders for each job and keeps the mixed Ratchet order. Each of its five clears fell below the matching GOOD result.
+
 Each number is the reserve left at the depot, followed by stars earned. Losses show the wave where the depot ran dry. The alternate scripts A and B change crew choices, sites and refits while keeping the first-visit conditions of GOOD. No stamps, training, spells, repairs, future unlocks or retries. Each site is linked to the [per-wave ledger](pressure/All.csv).
 
 | Stop | GOOD | A | B | Ratchet only | Stovepipe only |
 |---|---:|---:|---:|---:|---:|
-| [Deadwater Pass](pressure/deadwater.md) | 20 · 3★ | 19 · 3★ | 16 · 2★ | 16 · 2★ | 20 · 3★ |
-| [Limekiln Cut](pressure/limekiln.md) | 19 · 3★ | 17 · 2★ | 20 · 3★ | 20 · 3★ | Lost on 18 |
-| [Salt Exchange](pressure/salt.md) | 15 · 2★ | 8 · 1★ | 5 · 1★ | 10 · 1★ | Lost on 16 |
-| [Low Tide Works](pressure/coast.md) | 15 · 2★ | 8 · 1★ | 4 · 1★ | 13 · 2★ | Lost on 14 |
-| [Ropewalk](pressure/canal.md) | 20 · 3★ | 3 · 1★ | 9 · 1★ | 3 · 1★ | Lost on 4 |
-| [Rag mill](pressure/mill.md) | 14 · 2★ | 14 · 2★ | 20 · 3★ | 20 · 3★ | Lost on 11 |
-| [Dry Dock 12](pressure/dock.md) | 12 · 2★ | 20 · 3★ | 20 · 3★ | 10 · 1★ | Lost on 4 |
-| [The thaw line](pressure/thaw.md) | 14 · 2★ | 14 · 2★ | 19 · 3★ | 8 · 1★ | 14 · 2★ |
+| [Deadwater Pass](pressure/deadwater.md) | 20 · 3★ | 18 · 3★ | 16 · 2★ | Lost on 17 | 16 · 2★ |
+| [Limekiln Cut](pressure/limekiln.md) | 19 · 3★ | 17 · 2★ | 20 · 3★ | Lost on 17 | Lost on 18 |
+| [Salt Exchange](pressure/salt.md) | 15 · 2★ | 8 · 1★ | 5 · 1★ | Lost on 16 | Lost on 16 |
+| [Low Tide Works](pressure/coast.md) | 15 · 2★ | 8 · 1★ | 4 · 1★ | Lost on 14 | Lost on 14 |
+| [Ropewalk](pressure/canal.md) | 20 · 3★ | 3 · 1★ | 9 · 1★ | Lost on 18 | Lost on 4 |
+| [Rag mill](pressure/mill.md) | 14 · 2★ | 14 · 2★ | 20 · 3★ | Lost on 17 | Lost on 11 |
+| [Dry Dock 12](pressure/dock.md) | 12 · 2★ | 20 · 3★ | 20 · 3★ | Lost on 16 | Lost on 4 |
+| [The thaw line](pressure/thaw.md) | 14 · 2★ | 14 · 2★ | 19 · 3★ | Lost on 15 | Lost on 15 |
 
 **16 of 16 alternate orders cleared their stop.** On the Pass the Tow hook-only order was tested as well (Lost on 8).
 **8 of 8 stops** had three winning lineups with different crews. A different refit alone does not count.
@@ -22,14 +26,14 @@ The first number counts waves that kept their reserve with the furthest cab betw
 
 | Stop | GOOD | A | B | Leaks in A / B |
 |---|---:|---:|---:|---|
-| Deadwater Pass | 13/18 · 20% | 3/18 · 26% | 5/18 · 17% | 8 / 18 |
+| Deadwater Pass | 13/18 · 20% | 3/18 · 26% | 5/18 · 17% | 8, 16 / 18 |
 | Limekiln Cut | 14/18 · 19% | 6/18 · 32% | 0/18 · 31% | 4, 6 / None |
 | Salt Exchange | 11/18 · 17% | 4/18 · 18% | 1/18 · 14% | 4, 5, 6, 8, 11, 17, 18 / 6, 7, 16, 18 |
 | Low Tide Works | 14/18 · 23% | 8/18 · 23% | 3/18 · 21% | 5, 6, 9, 11 / 1, 2, 13, 18 |
 | Ropewalk | 15/22 · 7% | 17/22 · 24% | 15/22 · 26% | 11, 18, 19, 20, 21 / 11, 20, 22 |
 | Rag mill | 15/22 · 22% | 0/22 · 50% | 2/22 · 25% | 22 / None |
-| Dry Dock 12 | 20/22 · 29% | 19/22 · 39% | 21/22 · 30% | None / None |
-| The thaw line | 15/22 · 24% | 5/22 · 25% | 0/22 · 29% | 22 / 22 |
+| Dry Dock 12 | 20/22 · 29% | 19/22 · 38% | 21/22 · 30% | None / None |
+| The thaw line | 15/22 · 24% | 5/22 · 25% | 0/22 · 28% | 22 / 22 |
 
 ## Four crews under review
 
@@ -42,14 +46,14 @@ The omission replays keep that same six-job loadout, skip every purchase and ref
 | Blade crew | Ropewalk | 2 | Blade crew Q3 | 9 · 1★ | 14 · 2★ | +5 |
 | Gun nest | Ropewalk | 1 | Gun nest Q3, Gun nest III | 9 · 1★ | Lost on 7 | -9 |
 | Night watch | Rag mill | 1 | Night watch E3 | 20 · 3★ | 20 · 3★ | 0 |
-| Road comb | Rag mill | 11 | Road comb Q3 | 20 · 3★ | 18 · 3★ | -2 |
+| Road comb | Rag mill | 11 | Road comb Q3 | 20 · 3★ | 16 · 2★ | -4 |
 
 [Omission records](Without.json) show the resulting posts, scrap, stars and unfilled order counts. A loss has zero reserve, even if a later wave was never reached. Positive changes favour the alternative buys on this route.
 
 ## What the same-crew orders tell us
 
-- **Ratchets only** cleared 8 of 8. Three stars on Limekiln Cut, Rag mill.
-- **Stovepipes only** cleared 2 of 8. Three stars on Deadwater Pass.
+- **Ratchets only** cleared 0 of 8. No three-star finishes.
+- **Stovepipes only** cleared 1 of 8. No three-star finishes.
 
 ## Choices that changed the result
 
@@ -72,39 +76,39 @@ II and III are the two upgrades before a branch. Q1 or E1 chooses a side. The la
 
 | Stop · order | Installed at the end | Scrap left | Still queued |
 |---|---|---:|---|
-| Deadwater Pass · A · Tow yard | 3× Stovepipe Q3, Tow hook E3, Tow hook E2 | 152 | 3 · Tow hook E3 at 6 |
+| Deadwater Pass · A · Tow yard | 3× Stovepipe Q3, Tow hook E3, Tow hook E2 | 157 | 3 · Tow hook E3 at 6 |
 | Deadwater Pass · B · Split watch | 5× Ratchet E3, Tow hook Q3, Tow hook E2 | 81 | 3 · Tow hook E3 at 16 |
-| Deadwater Pass · Ratchets only | 4× Ratchet E3, 3× Ratchet Q3 | 61 | 3 · Buy Ratchet at 6 |
+| Deadwater Pass · Ratchets only | 3× Ratchet E3, 2× Ratchet Q3, Ratchet Q2 | 9 | 7 · Ratchet Q3 at 15 |
 | Deadwater Pass · Tow hooks only | Tow hook Q3, Tow hook E3, Tow hook Q1 | 73 | 13 · Tow hook Q2 at 3 |
-| Deadwater Pass · Stovepipes only | 4× Stovepipe Q3, Stovepipe III | 105 | 8 · Stovepipe Q1 at 1 |
+| Deadwater Pass · Stovepipes only | 4× Stovepipe Q3, Stovepipe III | 102 | 8 · Stovepipe Q1 at 1 |
 | Limekiln Cut · A · Upper siding | Stovepipe Q3, Gun nest E3, Cloudburst E3, Stovepipe E3, Pitch pot Q3, Stovepipe Issue | 26 | 2 · Stovepipe II at 4 |
 | Limekiln Cut · B · Nest under the fan | 3× Ratchet E3, Gun nest E3, Gun nest Q3, Cloudburst Q3, Ratchet E2 | 92 | 4 · Ratchet E3 at 11 |
-| Limekiln Cut · Ratchets only | 4× Ratchet E3, 3× Ratchet Q3, Ratchet Q1 | 97 | 1 · Ratchet Q2 at 9 |
+| Limekiln Cut · Ratchets only | 3× Ratchet E3, 3× Ratchet Q3 | 39 | 6 · Buy Ratchet at 11 |
 | Limekiln Cut · Stovepipes only | 4× Stovepipe Q3 | 178 | 9 · Buy Stovepipe at 5 |
 | Salt Exchange · A · Two rifles | Stovepipe Q3, 2× Long sight E3, Cloudburst Q3, Tow hook Q3 | 70 | 3 · Buy Long sight at 4 |
 | Salt Exchange · B · Pressure strip | 2× Ratchet E3, Road comb Q3, Long sight Q3, Tow hook Q3, Long sight E3 | 64 | 3 · Buy Ratchet at 6 |
-| Salt Exchange · Ratchets only | 4× Ratchet E3, 3× Ratchet Q3, Ratchet II | 20 | 2 · Ratchet III at 8 |
+| Salt Exchange · Ratchets only | 3× Ratchet E3, 2× Ratchet Q3, Ratchet Q2 | 59 | 7 · Ratchet Q3 at 5 |
 | Salt Exchange · Stovepipes only | 3× Stovepipe Q3, Stovepipe Q2 | 2 | 10 · Stovepipe Q3 at 4 |
 | Low Tide Works · A · Mortar quay | 2× Stovepipe Q3, Cloudburst E3, Bottle rack Q3, Standpipe Q1 | 30 | 1 · Standpipe Q2 at 8 |
 | Low Tide Works · B · Push and recover | 4× Ratchet E3, Standpipe Q3, Bottle rack Q3 | 34 | 3 · Buy Tow hook at 10 |
-| Low Tide Works · Ratchets only | 4× Ratchet E3, 3× Ratchet Q3, Ratchet Q2 | 60 | 1 · Ratchet Q3 at 4 |
+| Low Tide Works · Ratchets only | 3× Ratchet E3, 3× Ratchet Q3 | 5 | 6 · Buy Ratchet at 9 |
 | Low Tide Works · Stovepipes only | 3× Stovepipe Q3, Stovepipe Q1 | 18 | 10 · Stovepipe Q2 at 7 |
 | Ropewalk · A · Towpath rifles | Ratchet Q3, Line gang E3, Ratchet E3, Long sight Q3, Bottle rack Q3, Tow hook Q3, Ratchet E2 | 19 | 7 · Ratchet E3 at 11 |
 | Ropewalk · B · Crossfire | Ratchet Q3, Line gang Q3, Gun nest Q3, Blade crew Q3, Cloudburst Q3, Stovepipe Q3, Gun nest III | 17 | 5 · Gun nest Q1 at 11 |
-| Ropewalk · Ratchets only | 3× Ratchet Q3, 2× Ratchet E3, Ratchet III | 20 | 11 · Ratchet E1 at 3 |
+| Ropewalk · Ratchets only | 3× Ratchet Q3, Ratchet E3, Ratchet III | 9 | 14 · Ratchet E1 at 9 |
 | Ropewalk · Stovepipes only | Stovepipe Q3 | 51 | 24 · Buy Stovepipe at 1 |
 | Rag mill · A · Weigh both courts | Ratchet E3, Gun nest E3, 2× Ratchet Q3, Stand scale Issue, Road comb Q3, Stovepipe Q2 | 160 | 6 · Stovepipe Q3 at 5 |
-| Rag mill · B · Sight on the return | 3× Ratchet Q3, Night watch E3, Long sight Q3, Road comb Q3, Stovepipe Q1 | 55 | 4 · Stovepipe Q2 at 9 |
-| Rag mill · Ratchets only | 4× Ratchet Q3, 3× Ratchet E3, Ratchet E1 | 36 | 1 · Ratchet E2 at 5 |
+| Rag mill · B · Sight on the return | 3× Ratchet Q3, Night watch E3, Long sight Q3, Road comb Q3, Stovepipe Q1 | 67 | 4 · Stovepipe Q2 at 9 |
+| Rag mill · Ratchets only | 3× Ratchet Q3, 2× Ratchet E3 | 68 | 9 · Buy Ratchet at 4 |
 | Rag mill · Stovepipes only | 2× Stovepipe Q3, Stovepipe Q1 | 14 | 16 · Stovepipe Q2 at 8 |
 | Dry Dock 12 · A · Shells at the lift | 2× Ratchet Q3, Long sight Q3, Checkweigher Q3, Stovepipe Q3, Pitch pot Q3, Long sight Q2 | 151 | 4 · Long sight Q3 at 8 |
 | Dry Dock 12 · B · Brake and burn | 3× Ratchet Q3, Checkweigher E3, Mooring post Q3, Long sight E3, Pitch pot Q3, 2× Long sight Q3, Ratchet E3 | 291 | Complete |
-| Dry Dock 12 · Ratchets only | 3× Ratchet Q3, 4× Ratchet E3, Ratchet Q2 | 116 | 1 · Ratchet Q3 at 8 |
+| Dry Dock 12 · Ratchets only | 2× Ratchet Q3, 3× Ratchet E3 | 19 | 9 · Buy Ratchet at 2 |
 | Dry Dock 12 · Stovepipes only | Stovepipe Q3, Stovepipe Issue | 56 | 20 · Stovepipe II at 1 |
 | The thaw line · A · Warm return | Ratchet Q3, Condenser E3, Long sight Q3, 2× Ratchet E3, Stovepipe Q3, Tow hook E2 | 46 | 1 · Tow hook E3 at 1 |
 | The thaw line · B · Twin pits | 3× Ratchet Q3, 2× Stovepipe Q3, Long sight E3, Gritter III | 26 | 5 · Gritter E1 at 2 |
-| The thaw line · Ratchets only | 4× Ratchet Q3, 4× Ratchet E3 | 42 | Complete |
-| The thaw line · Stovepipes only | 4× Stovepipe Q3, Stovepipe Q2 | 31 | 10 · Stovepipe Q3 at 9 |
+| The thaw line · Ratchets only | 3× Ratchet Q3, 2× Ratchet E3, Ratchet III | 21 | 8 · Ratchet E1 at 7 |
+| The thaw line · Stovepipes only | 3× Stovepipe Q3 | 122 | 15 · Buy Stovepipe at 5 |
 
 ## Controls and limits
 

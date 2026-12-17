@@ -7,7 +7,7 @@ Each rank adds 5% of the crew’s untrained stat. The full book here is a stress
 | Stop | No training | 1.7.0 rank 3 | Rank 3 | Rank 3 + A | Rank 3 + B | Deepest reach | Waves in band |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | Deadwater Pass | 20 | 20 | 20 | 20 | 19 | 83.8% | 11/18 |
-| Limekiln Cut | 19 | 20 | 20 | 20 | 20 | 81.4% | 13/18 |
+| Limekiln Cut | 19 | 20 | 20 | 20 | 20 | 81.4% | 14/18 |
 | Salt Exchange | 15 | 16 | 16 | 18 | 18 | 100.0% | 8/18 |
 | Low Tide Works | 15 | 18 | 20 | 20 | 20 | 71.8% | 17/18 |
 | Ropewalk | 20 | 20 | 20 | 20 | 20 | 82.0% | 12/22 |
