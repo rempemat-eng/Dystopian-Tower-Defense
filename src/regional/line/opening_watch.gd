@@ -46,9 +46,9 @@ const PASS:=[
 	# trains pair it with queue breakers, tow crews and the toll ram.
 	["Shoulder run",11.1,0.68,4.28,"bbbrbb bbbbrr bbbhrb bbrbbb rbbbbr bbrbrb bbbbbb",
 		"Catch the lead bike with a Ratchet and leave the group to the mortar."],
-	["Gate cutters",10.9,0.7,5.2,"rrrbbr rrrhbb brrrbs rrbrbr hrrsrr brrbrb rbrhrr",
+	["Gate cutters",10.2,0.72,4.9,"rrrbsr rrrhbr brrrbs rrrrbr hrrsrr brrbrb rbrhrr",
 		"Use a Tow hook to bunch the train behind a Bowser."],
-	["Blind return",11.6,0.65,4.98,"rbbbhrr brrbsrb rrbsbrr brbbrr brrhhbr rsbbrr rbbrbss",
+	["Blind return",11.2,0.69,4.7,"rbbbhrr brrbsrb rrbsbrr brbbrr brrhrbr rsbbrr rbbrbss",
 		"Protect the second crossing against two Bowsers buried in the escort."],
 	["Last recovery",12.9,0.65,4.92,"bbhssbr rbbbrrr brbrrb rsbbrb rrbbrsb hrbsbrr bbrrrbs",
 		"Watch both ends of the loop for Pickers returning to the wrecks."],

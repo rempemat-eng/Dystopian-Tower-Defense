@@ -20,11 +20,18 @@ func prepare(g,good:bool):
 		# WEAK finishes the two starting posts before buying basic
 		# air and rear cover. Four between-wave refits in total.
 		if g.stop==2 and g.line_contract==0:
-			plan="m3 r2 u2 u2 v1 x1 v3 u3 u1 v4 u4 f5 v5 u5 w4 u6 u6" if good else "m3 u1 u2 u2 u1 x1 r4"
+			if good:
+				# Aim from the outside of the lower bank. Clone the pilot
+				# waypoints, never the terrain or its clearance rules.
+				g.map.sites=g.map.sites.duplicate()
+				g.map.sites[2]=Vector2(-9.91,3.86)
+				assert(g.legal_site(g.map.sites[2],"repeater"))
+				plan="m3 r2 u2 u2 v1 x1 v3 u3 u1 v4 u4 f10 v5 u5 w5 u6 u6 r4"
+			else:plan="m3 u1 u2 u2 u1 x1 r4"
 		# At Low Tide let the tide sweep the first road. Stand the pit
 		# by the quay elbow to cover both the bend and the return.
 		if g.stop==3 and g.line_contract==0:
-			plan="m8 u1 u2 u2 u1 x2 v3 u3 r6 u4 u4 b7 u5 u5 h9 u6" if good else "m1 r6 u1 x2 u2 u2 v3"
+			plan="m8 u1 x2 u2 u2 u1 m1 u4 v3 u3 u4 r6 u5 u5 r7 v6 u6" if good else "m1 r6 u1 x2 u2 u2 v3"
 		if good and counterfactual:plan=plan.replace("u2 u2","v2 u2")
 		orders=West.Driver.new(plan,good)
 		orders.g=g

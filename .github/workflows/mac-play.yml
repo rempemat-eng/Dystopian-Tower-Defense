@@ -32,9 +32,9 @@ jobs:
       run: |
         set -euo pipefail
         mkdir -p "$RUNNER_TEMP/stats"
-        "$GODOT" --windowed --resolution 1920x1080 --audio-driver Dummy -s test/benchmark_proof.gd -- "$RUNNER_TEMP/stats" --uncapped 2>&1 | tee "$RUNNER_TEMP/run.log" || {
-          tail -10 "$RUNNER_TEMP/run.log" | sed 's/^/::error::/'
-          exit 1
-        }
+        err=0
+        "$GODOT" --windowed --resolution 1920x1080 --audio-driver Dummy -s test/benchmark_proof.gd -- "$RUNNER_TEMP/stats" --uncapped --native > "$RUNNER_TEMP/run.log" 2>&1 || err=$?
+        sed -n '1,8p' "$RUNNER_TEMP/run.log"
+        grep -E '(^High|^GPU|^CPU|^FPS|^Compatibility|^macOS|^Dustline|^ERROR|^SCRIPT ERROR|^OpenGL|^  at:)' "$RUNNER_TEMP/run.log" |sed 's/^/::notice::/' || true
         test -s "$RUNNER_TEMP/stats/Linux.txt"
-        grep -E '(^High|^GPU|^CPU|^FPS|^Compatibility|^macOS|^Dustline)' "$RUNNER_TEMP/stats/Linux.txt" |sed 's/^/::notice::/'
+        exit "$err"

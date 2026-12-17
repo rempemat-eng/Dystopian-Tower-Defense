@@ -45,7 +45,7 @@ const LOCK:=[
 		"Collect the loose cart to deny the Lock dredger a tow."]]
 
 const MILL:=[
-	["Rolls off the loom",.75,1.08,3.67,"hvdl DRb HLV hdvRs DbLB rRD",
+	["Rolls off the loom",.75,1.08,3.58,"hvdl DRb HLV hdrRs DbLB rRD",
 		"Stop a Patch balloon before it repairs its Bowser."],
 	["Wet hides",1.07,1.18,3.73,"Dhvbr hdbRs HRdrD NLbrd NDbL rBrB",
 		"Place a post between the long road’s two passes."],
@@ -69,17 +69,17 @@ const MILL:=[
 		"Strip the Felt carrier before it shields the next cab."],
 	["Thin bleach",3.24,1.1,3.81,"rDbD rozn bddD NrRbN hvbR sDnrb ddRDb brdr RbrD",
 		"Stop the Skin carts before they can unfold spare bags."],
-	["Changing light",3.32,.98,3.94,"DrlbD hvdSD HVSbr nDrDb dLDrr LrbD bDD ndrb",
+	["Changing light",3.32,.98,3.94,"DrlbD hrdSD HVSbr nDrDb dLDrr LrbD bDD ndrb",
 		"Cover the junction so drays from both roads come close."],
-	["Picker patrol",3.54,1.11,3.86,"dbrsR brDD DnrR brhbS rsDr rNrDB DDrrL brdb Dbrd",
+	["Picker patrol",3.54,1.11,3.79,"dbrsR brDD DnrR brhbS rsDr rNrDB DDrrL brdb Dbrd",
 		"Bank the wreck before a Picker drops its hook."],
-	["Calender rolls",3.77,1.04,3.89,"ldbdr hvbDn nDrB HDRrb Drrn DZrRB hrBd bdrDd brrD",
+	["Calender rolls",3.77,1.04,3.89,"ldbdr hrbDn nDrB HDRrb Drrn DZrRB hrBd bdrDd brrD",
 		"Watch for the second Bowser on the long road."],
 	["Covered escort",3.8,.97,3.88,"rzdDR HVdDb rDlsb RRrrr HOZLb BDrr nnbr brbr",
 		"Guard the lower blind as the Road boss takes the court."],
 	["Last drying",3.64,1.08,3.79,"rdBr rrbd nbDrr bBDb rdRb lrsr bbDrn bbz rbbr",
 		"Cover the court and let the Rag picker strip the lone carrier."],
-	["Pulp and dye",4.24,.95,3.91,"LDbdr drsBn nrrlr hvrBS llrddb rndDd hvsr dbRdd rDBr",
+	["Pulp and dye",4.24,.95,3.91,"LDbdr drsBn nrrlr hbrBS llrddb rndDd hbsr dbRdd rDBr",
 		"Keep the Rag picker on the long road against the double roll."],
 	["Turn the cloth",4.37,.93,3.81,"HVnrr bdrlr rDdrh nrLrr hozr LddrD hrbd Dbrdr",
 		"Cut down the court escort before the return traffic arrives."],
@@ -116,6 +116,9 @@ static func apply(g):
 		# their pace and the last six flights keep their original shape.
 		for i in 16:
 			var dispatch:Dictionary=g.waves[i]
-			dispatch.formation=dispatch.formation.replace(" ","b ")
+			# After the first two runs the courier patrols the opening
+			# between loads. The lock cycle and total spacing are unchanged.
+			var patrol:=i>=2 and i<14
+			dispatch.formation=dispatch.formation.replace(" "," b " if patrol else "b ")
 			dispatch.spacing*=1.08
-			dispatch.gap-=1.39
+			dispatch.gap=(dispatch.gap-1.39)*(.5 if patrol else 1.)

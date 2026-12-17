@@ -100,4 +100,8 @@ static func apply(g):
 			"formation":row[4],"brief":row[5],"bounty_cut":7,"clear_bonus":6 if salt else 12}
 		if g.waves.size()==8:wave.foreman="o"
 		g.waves.append(wave)
+	if not salt:
+		# Close the gaps before the first air and freight surge. Traffic
+		# caught on the lower quay no longer waits for a second full tide.
+		for i in 6:g.waves[i].gap-=1.22
 	if finale.has("wake"):g.waves[-1].wake=finale.wake
