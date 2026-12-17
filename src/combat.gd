@@ -698,6 +698,7 @@ func _pitch(t:Dictionary,primary:Dictionary)->void:
 				reach=minf(reach,offset.length()-(.02 if clean else .35))
 	_trace(t,primary,{},"heat",maxf(0.,reach))
 	events[-1].swing=swing
+	events[-1].spread=arc
 	for e in enemies.duplicate():
 		if reach<=0. or not _in_range(t,e,reach) or not _valid(t,e) or absf(e.get("height",0.)-primary.get("height",0.))>.85:continue
 		if origin.direction_to(_point(e)).dot(dir)<min_cos:continue

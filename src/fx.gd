@@ -1264,29 +1264,58 @@ func _embers(e:Dictionary,time:float):
 
 # Project a handful of tongues inside the very same shortened sector as the
 # simulation. Never paint past a protected wreck or through a rock outcrop.
+# Burning pitch breaks up as it travels. Follow the actual sweep and
+# shorten each tongue at the first obstruction, including the protected
+# wreck on the narrow setting. Only detached smoke can rise beyond it.
 func _burner(fx:Dictionary,p:Vector2,heading:Vector2,t:float,a:float,width:float):
 	var branch:int=fx.get("branch",-1)
-	var spread:=.62 if branch==0 else (.235 if branch==1 else .41)
+	var spread:float=fx.get("spread",.62 if branch==0 else (.235 if branch==1 else .41))
 	var reach:float=fx.get("radius",0.)
 	if reach<=0.:return
 	var site:=Vector2(fx.x,fx.z)
+	var origin:=Map.screen(site)-Map.lift(fx.get("target_height",0.))
+	var scale:=clampf(Map.pixels().x/38.,.66,1.93)*width
 	var rays:=3+2*tier
-	var lift:=Map.lift(fx.get("target_height",0.))
-	var origin:=Map.screen(site)-lift
+	var swing:float=fx.get("swing",0.)
+	var sweep:=heading.rotated(swing)
+	var next_tongue:=smoothstep(.37,.95,t)
 	for i in rays:
 		var f:=i*2./(rays-1)-1.
-		var dir:=heading.rotated(f*spread+fx.get("swing",0.))
+		var phase:float=fx.x*2.51+fx.z*.63+4.67*i
+		var pulse:=sin(phase+9.*t)
+		var dir:=sweep.rotated((f+.115*pulse*(1.-absf(f)))*spread)
 		var span:float=app.game.map.sight_limit(site,dir,reach)
-		var phase:=sin(5.7*i+fx.x*.73+11.*t)
-		var strength:=.89+.08*phase-.07*absf(f)
-		var q:=origin+dir*Map.pixels()*span*strength-Vector2(0,4.+t*10.)
-		var hot:=p.lerp(q,.26+.29*t+.09*phase)
-		var w:=(2.2+2.4*(1.-absf(f)))*width
-		_streak(p.lerp(hot,t),q,w,Color(EMBER,.76*a))
-		_streak(p,hot,w*.59,Color(GOLD,.9*a))
+		if span<=0.:continue
+		var tip:=origin+dir*Map.pixels()*span
+		var end:=(.89+.095*pulse-.048*absf(f))
+		var q:=p.lerp(tip,end)+Vector2.UP*_cab_lift()
+		var side:=p.direction_to(q).orthogonal()
+		var bend:=side*(2.2*scale*cos(phase-8.*t))
+		var mid:=p.lerp(q,.54+.11*pulse)+bend
+		var radius:=scale*(.97-.34*absf(f))
+		var start:=p.lerp(mid,next_tongue)
+		# A short pale jet fans into separated burning droplets. Taper
+		# the ends rather than drawing a line to the edge of the area.
+		_quad[0]=start-side*.69*radius
+		_quad[1]=mid-side*3.1*radius
+		_quad[2]=mid+side*2.15*radius
+		_quad[3]=start+side*.69*radius
+		if next_tongue<.98:_edge.paint(self,_quad,Color("ffb552",a*.51))
+		_puff(mid,5.4*radius,Color(EMBER,.69*a))
+		for j in 3:
+			var u:=fmod(t*1.39+j/3.+i*.37,1.)
+			var drift:=sin(phase-u*7.)*radius*2.5
+			var at:=mid.lerp(q,u)+side*drift-Vector2(0.,u*u*3.*scale)
+			_puff(at,radius*(3.8+u*3.),Color("e86130",a*(.87-.23*u)))
+			_streak(at,at.lerp(mid,.125),radius*1.65,Color("ffca6f",a*(1.-.64*u)))
 		if i%2==1 and _count(1):
-			_puff(q+Vector2(5,-7)*t,3.+3.*t,Color(ASH,.79*a))
-	_ember(p,5.*width,LIGHT,.66*a)
+			_puff(q+Vector2(6,-9)*t*scale,scale*(3.+4.*t),Color(ASH,.77*a))
+	# The lead contact remains visible even at Low, between sampled tongues.
+	if site.distance_to(Vector2(fx.tx,fx.tz))<=reach+.0001:
+		var cab:=Map.screen(Vector2(fx.tx,fx.tz))-Map.lift(fx.get("target_height",0.))
+		cab.y-=_impact_lift(fx)
+		_puff(cab,scale*(4.+4.*t),Color(EMBER,.76*a))
+	if t<.5:_puff(p,2.7*scale,Color(LIGHT,.87*a))
 
 func _water_jet(p:Vector2,q:Vector2,t:float,a:float,width:float,extra:String):
 	var side:=p.direction_to(q).orthogonal()

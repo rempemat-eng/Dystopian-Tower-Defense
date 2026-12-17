@@ -51,6 +51,14 @@ func _matrix(g,post:Dictionary):
 		expect(found,"landing marker stays on the plotted road point")
 	else:
 		expect(Vector2(cue.tx,cue.tz).is_equal_approx(expected),"lateral contact")
+	if t.type=="pitch":
+		var arc:=.62 if t.branch==0 else (.235 if t.branch==1 else .41)
+		expect(is_equal_approx(cue.spread,arc),"Swept jet matches purchased angle")
+		e.jammed=true
+		t.practice={"sweep":1.10,"packed":true}
+		g.events.clear()
+		g._pitch(t,e)
+		expect(is_equal_approx(g.events[0].spread,arc*1.10*1.15),"Spray includes both practice and queue bonuses")
 	if t.type in ["gang","capstan","winch"]:_line(g,t,e,cue,1)
 	var key:String=t.type+str(t.level)+str(t.branch)
 	if not surveyed.has(key):
