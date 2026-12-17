@@ -246,6 +246,9 @@ func fire(g,t:Dictionary,e:Dictionary):
 	if (t.type=="gang" and e.type=="chain") or (t.type=="scale" and e.type in ["sling","shop"]):
 		g.rules.fire(g,t,e)
 		return
+	# The action and both lines share one release cue. Strokes can append
+	# rescue and payout events, so retain this cue before working.
+	var release:Dictionary=g.events.back() if t.type=="gang" and g.events else {}
 	_stroke(g,t,e)
 	if t.level!=3 and not (t.type=="gang" and t.branch==1):return
 	if (t.type=="gang" and t.branch==1) or (t.type in ["decant","sorter","block","bell"] and t.branch==0):
@@ -255,6 +258,7 @@ func fire(g,t:Dictionary,e:Dictionary):
 				if not g._shares_road(e,other) or e.distance<=other.distance or e.distance-other.distance>3.:continue
 			if t.type=="gang" and other.type=="chain":continue # the cart must detach on its own coupling
 			if g._can_assign(t,other):
+				if release.get("kind","")=="act" and release.tower_id==t.id:release.second_id=other.id
 				_stroke(g,t,other)
 				return
 

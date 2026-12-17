@@ -124,6 +124,9 @@ static func hitch(e:Dictionary,from:Vector3,fallen:bool)->Vector3:
 func released(event:Dictionary,time:float):
 	if event.kind=="act" and event.type in ["gang","capstan"]:
 		strokes[event.tower_id]=[event.target_id,time]
+		# One movement and sound, but a twin pull reaches both couplings.
+		if event.has("second_id"):strokes[-event.tower_id]=[event.second_id,time]
+		else:strokes.erase(-event.tower_id)
 
 static func _port_yaw(map,point:Vector2)->float:
 	var near:=Vector2.INF
@@ -142,13 +145,12 @@ func pull(eye:Vector3,bite:Vector3,f:float,deck:=0.):
 	if 0.<=f and f<1.:
 		pay(eye,bite,smoothstep(0.,.13,f)*(1.-smoothstep(.83,1.,f)),sin(PI*f),.0,deck)
 
-func _visiting(host,g,t:Dictionary,now:float):
-	if t.type=="gang" and g.map.id=="canal":return # the local transfer owns the cut cart
-	if not strokes.has(t.id):return
-	var call:Array=strokes[t.id]
+func _visiting(host,g,t:Dictionary,now:float,key:int):
+	if not strokes.has(key):return
+	var call:Array=strokes[key]
 	var f:float=(now-call[1])/pull_time(t.type)
 	if f<0. or f>=1.:
-		strokes.erase(t.id)
+		strokes.erase(key)
 		return
 	var pos:=Vector2(t.x,t.z)
 	var foot:=Vector3(t.x,.02,t.z)
@@ -161,16 +163,19 @@ func _visiting(host,g,t:Dictionary,now:float):
 		eye=host.travelling_eye(t.id)
 	if not eye.is_finite():return
 	for e in g.enemies:
-		if e.id!=call[0] or e.get("burrowed",false):continue
-		if not g.map.line_clear(pos,Vector2(e.x,e.z)) or not g._in_range(t,e,t.range):break
+		if e.id!=call[0]:continue
+		if e.type=="chain" and g.map.id=="canal":break # local scenery handles the cut cart
+		if not g._valid_side(t,e):break
 		pull(eye,hitch(e,eye,false),f,e.get("height",0.))
 		return
-	strokes.erase(t.id)
+	strokes.erase(key)
 
 func sync(host,g,now:float):
 	begin(2*g.towers.size()+g.wrecks.size(),not host.sun.shadow_enabled)
 	for t in g.towers:
-		if t.type in ["capstan","gang"]:_visiting(host,g,t,now)
+		if t.type in ["capstan","gang"]:
+			_visiting(host,g,t,now,t.id)
+			if t.type=="gang":_visiting(host,g,t,now,-t.id)
 		if t.type!="winch" or t.get("latch",-1)<0:continue
 		for cab in g.enemies:
 			if cab.id!=t.latch:continue

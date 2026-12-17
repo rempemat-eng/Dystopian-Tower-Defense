@@ -726,6 +726,9 @@ var _session:=-1
 var loose:={}
 var _roller:MeshInstance3D
 
+func gang_eye(id:int)->Vector3:
+	return posts[id].socket(Props.HEAD) if posts.has(id) else Vector3.INF
+
 class Assembly extends Node3D:
 	var key:String
 	var unit:float

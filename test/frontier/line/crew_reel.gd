@@ -11,7 +11,7 @@ const Names=preload("res://src/regional/line/trade.gd").NAMES
 const HEAD=preload("res://art/fonts/barlow-900.ttf")
 const BODY=preload("res://art/fonts/barlow-500.ttf")
 const TARGETS:={
-	"flak":"kkkkkkkkk","grit":"bbbbrrbbh","capstan":"bbrrbbrrr",
+	"flak":"kkkkkkkkk","grit":"bbbbrrbbh","capstan":"hhrrbbrrr",
 	"standpipe":"bbrbbrrbb","pitch":"rbbrbbrbb","sorter":"rrbrbrbbrr",
 	"nest":"rrbrrbrrbb","winch":"hrrhhhhrh","comb":"hbrhbrhbr"}
 var fps:=20

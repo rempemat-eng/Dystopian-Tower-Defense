@@ -165,6 +165,7 @@ var _session := 0
 var _frame := 0
 var _expired: Array[int] = []
 var _shots: Dictionary[int, float] = {}
+var _other_heads:Dictionary[int,Vector2]={}
 var _echoes: Dictionary[int,bool] = {}
 var _callbacks: Dictionary[int,bool] = {}
 var _hits: Dictionary[int, float] = {}
@@ -566,6 +567,8 @@ func animate(event: Dictionary, time: float) -> void:
 		return
 	if not event.get("jump",false):
 		_shots[event.tower_id] = time
+		if event.get("mate",false):
+			_other_heads[event.tower_id]=event.get("cab_point",Vector2(event.tx,event.tz))
 		if event.get("extra","")=="repeat":_echoes[event.tower_id]=true
 		if event.get("extra","") in ["reserve","notice"]:_callbacks[event.tower_id]=true
 	# Tracking and a projectile leaving the post do not hit a driver.
@@ -609,6 +612,9 @@ func _detail(rig:Rig):
 func working_tip(fx:Dictionary)->Vector3:
 	var rig:Rig=instances.get(-fx.get("tower_id",-1))
 	if not rig or not rig.plinth or rig.level!=fx.level:return Vector3.INF
+	if fx.get("mate",false) and rig.mate:
+		var tip:=Vector3(.322,.673,0.) if fx.type=="watch" else Vector3(1.33,.952,0.)
+		return (rig.mate.transform*(tip*float(rig.mate.get_meta("assembly").size)))*rig.scale
 	var local:=depot.origin(fx.type,fx.level,fx.get("branch",-1),0.)-rig.seat
 	return (rig.head.transform*local)*rig.scale
 
@@ -799,7 +805,11 @@ func _tower(game: Game, t: Dictionary, time: float, dt: float, joining:=false) -
 	rig.pan=yaw
 	if rig.mate:
 		var offset:=.581 if t.type=="pitch" else -.233
-		rig.mate.rotation.y=yaw+offset-move.w*.63
+		if _other_heads.has(t.id):
+			var foot:=rig.position+rig.mate.position*rig.scale
+			rig.mate.rotation.y=-Vector2(foot.x,foot.z).angle_to_point(_other_heads[t.id])
+		elif t.type not in ["repeater","watch"] or since>.09:
+			rig.mate.rotation.y=lerp_angle(rig.mate.rotation.y,yaw+offset-move.w*.63,1.-exp(-dt*19.))
 		rig.mate.rotation.z=move.z*.76
 	if rig.drum and since<.39:
 		rig.drum.rotation.x+=dt*18.*(1.-smoothstep(.06,.39,since))
@@ -1148,6 +1158,7 @@ func sync(game: Game,time: float) -> void:
 	_expired.clear()
 	_hits.clear()
 	_shots.clear()
+	_other_heads.clear()
 	_echoes.clear()
 	_callbacks.clear()
 

@@ -25,8 +25,16 @@ class Stage extends "res://src/line_rigs.gd":
 	var travellers=preload("res://src/regional/line/posts.gd").new()
 	var commissioned:=false
 	func travelling_eye(id:int)->Vector3:
-		if not travellers.live.has(id):return Vector3.INF
-		return travellers.live[id].socket(preload("res://src/regional/canal/sockets.gd").HEAD)
+		var node=travellers.live.get(id)
+		# The transfer table supplies its own rig at Ropewalk.
+		if not node and scenery and scenery.has_method("gang_eye"):return scenery.gang_eye(id)
+		return node.socket(preload("res://src/regional/canal/sockets.gd").HEAD) if node else Vector3.INF
+
+	func working_tip(fx:Dictionary)->Vector3:
+		if fx.type!="nest":return super(fx)
+		var post=travellers.live.get(fx.tower_id)
+		if not post or post.revision!=fx.level:return Vector3.INF
+		return post.muzzle(fx)
 
 	func sync(game:Game,time:float):
 		super.sync(game,time)
@@ -334,7 +342,7 @@ func show_step(dt:float):
 		if slips[i].age>=slips[i].keep:slips.remove_at(i)
 	for ev in g.events:
 		if audio:audio.event(ev)
-		if ev.kind in ["shot","shunt"]:rigs.animate(ev,elapsed)
+		if ev.kind in ["shot","shunt","act"]:rigs.animate(ev,elapsed)
 		if ev.kind in ["shot","shunt","act","impact","leak","salvage","kill","build","upgrade","sell","spill","charge","blockade","drop","detonate","breach"]:
 			ev.age=0.
 			ev.keep={"repeater":.14,"comb":.22,"mortar":.42,"winch":.32,"sight":.16,"rack":.32}.get(ev.type,.23) if ev.kind=="shot" else (preload("res://src/road_debris.gd").duration(ev.type) if ev.kind=="impact" else .75)

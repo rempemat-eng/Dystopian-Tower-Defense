@@ -411,7 +411,7 @@ func _process(delta):
 				e.duration=1.15
 			if e.kind=="pulse":e.duration=.54
 			if e.kind=="crane":e.duration=2.
-			if e.kind in ["rush","shunt"]:rigs.animate(e,clock)
+			if e.kind in ["rush","shunt","act"]:rigs.animate(e,clock)
 			if e.kind=="detonate":
 				e.duration=preload("res://src/spell_fx.gd").SCORCH_LIFE
 				kick_age=0.

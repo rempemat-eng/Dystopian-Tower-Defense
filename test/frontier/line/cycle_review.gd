@@ -73,6 +73,7 @@ class Stand extends R.Plate:
 		get:return self
 	var square:=Vector2(1.33,2.32)
 	func working_tip(fx:Dictionary)->Vector3:
+		if key=="nest":return body.muzzle(fx)
 		var delta:=Stock.Stock.origin(key,t.level,t.branch,0.)-home
 		return pitch.transform*delta
 

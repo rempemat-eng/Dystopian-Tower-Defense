@@ -185,11 +185,24 @@ static func origin(type:String,level:int,branch:int,angle:float)->Vector3:
 		"mortar":
 			end=Vector3(.35,1.92,0.) if variant==4 else Vector3(.53,1.63,0.)
 		"sight":end=Vector3(.851,.034,0.)
+		# Work from a real outlet. The centre of a forked rail, a
+		# pair of feeds or a flak fan can be open air between them.
 		"rack":
-			end=Vector3(1.59,.61,0.) if variant==4 else Vector3(.94,.38,0.)
-		"flak":end=Vector3(1.14,1.38 if variant==2 else 1.12,0.)
-		"standpipe":end=Vector3(1.48,.92,0.)
-		"watch":end=Vector3(.62,.85,0.) if variant!=4 else Vector3(.24,.42,0.)
+			if variant==4:end=Vector3(1.464,.825,.428)
+			elif variant==2:end=Vector3(.927,.746,0.)
+			else:end=Vector3(.952,.494,0.)
+		"flak":
+			if variant==4:end=Vector3(.652,1.327,.091)
+			elif variant==2:end=Vector3(.977,1.584,.162)
+			else:end=Vector3(1.138,1.182,.19)
+		"standpipe":
+			if variant==4:end=Vector3(1.525,1.,.277)
+			elif variant==2:end=Vector3(1.43,1.067,0.)
+			else:end=Vector3(1.458,1.,0.)
+		"watch":
+			if variant==4:end=Vector3(.173,.392,0.)
+			elif variant==2:end=Vector3(.315,.786,0.)
+			else:end=Vector3(.45,.998,0.)
 		"winch":
 			return Vector3(1.09 if variant==2 else 1.29,3.555 if variant==2 else (1.904 if variant==4 else 2.225),0.).rotated(Vector3.UP,SETTING)*float(joint.size)
 	var seat:Vector3=joint.at if type=="comb" else joint.at.rotated(Vector3.UP,SETTING)

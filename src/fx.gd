@@ -1441,7 +1441,7 @@ func _shot(fx: Dictionary, p: Vector2, t: float) -> void:
 			var age:float=fx.get("age",0.)
 			var kick:=smoothstep(.64,.991,clampf(1.-age*(2.21 if span>.45 else 2.83),0.,1.))
 			offset=seat+Vector3(span-.036*kick,.435+.11*span*kick,.167).rotated(Vector3.UP,-aim.angle())
-		if (fx.type in ["watch","pitch","standpipe"] or (t<.1 and fx.type in ["repeater","sight","flak","mortar","rack"])) and app:
+		if (fx.type in ["watch","pitch","standpipe"] or (t<.1 and fx.type in ["repeater","sight","flak","mortar","rack","nest"])) and app:
 			var rig=app.get("rigs")
 			if rig and rig.has_method("working_tip"):
 				var local:Vector3=rig.working_tip(fx)

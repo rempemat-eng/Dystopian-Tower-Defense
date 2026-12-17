@@ -56,6 +56,13 @@ func _new(parent:Node3D,pos:Vector3)->Node3D:
 	n.position=pos
 	return n
 
+# Resolve the actual hand's recoiling gun, relative to the post's ground mark.
+func muzzle(fx:Dictionary)->Vector3:
+	var i:int=fx.get("seat",0)
+	if i<0 or i>=tools.size():return Vector3.INF
+	var edge:=X*(Watch.silhouette(fx.get("branch",-1)==1)+.004)
+	return transform*(heads[i].transform*(tools[i].transform*edge))-Vector3(fx.x,0.,fx.z)
+
 func _saw(b,side:int):
 	# A swing table on two quarry sleepers. The counterweight clears
 	# the operator, who rides on the near side of the rotating carriage.

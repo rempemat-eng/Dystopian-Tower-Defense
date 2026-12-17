@@ -422,6 +422,7 @@ func _shoot(t:Dictionary)->void:
 			events.append({"kind":"act","type":t.type,"x":t.x,"z":t.z,"tower_id":t.id,"target_id":target.id,"height":0.,
 				"tx":target.x,"tz":target.z,"target_height":target.get("height",0.)+target.get("deck_rise",0.),
 				"flying":airborne(target),"flight":target.get("flight",1.)})
+			if target.get("sightline",0.):events.back().cab_point=RoadMap.anchor(target)
 			if postings and postings.specs.has(t.type):postings.fire(self,t,target)
 			else:rules.fire(self,t,target)
 	t.idle=0.
@@ -537,7 +538,9 @@ func _watch(t:Dictionary,target:Dictionary)->void:
 	var cross:bool=t.level==3 and t.branch==0
 	if cross:
 		var second:=_target(t,target.id,"ground" if airborne(target) else "sky")
-		if second:_spot(t,second)
+		if second:
+			_spot(t,second)
+			events.back().mate=true
 	_spot(t,target)
 	t.lock=target.id
 
@@ -627,6 +630,7 @@ func _impact(p:Dictionary):
 		after.target=tail.id
 		pending.append(after)
 		_trace(t,tail,{},"lob",p.radius)
+		events.back().erase("cab_point")
 
 func _delayed():
 	for i in range(pending.size()-1,-1,-1):
@@ -809,6 +813,8 @@ func _trace(tower: Dictionary, enemy: Dictionary, source: Dictionary, extra: Str
 	# A monitor or replay reads the legal combat coordinates. Only the
 	# rendered copy follows the vehicle's slight sideways movement.
 	if enemy.get("sightline",0.):events.back().cab_point=RoadMap.anchor(enemy)
+	if source.get("sightline",0.):events.back().source_point=RoadMap.anchor(source)
+	if tower.type=="repeater" and extra=="second":events.back().mate=true
 
 
 # Felt, raised floats and the drill plate all use the same shield.
