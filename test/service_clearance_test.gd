@@ -2,6 +2,7 @@ extends SceneTree
 ## Measure the issued deck and the generated service lines, including
 ## the actual sag and the irregularity of each span. No display needed.
 const Map=preload("res://src/map.gd")
+const Auger=preload("res://src/auger.gd")
 const Fleet=preload("res://src/fleet.gd")
 const Depot=preload("res://src/depots.gd")
 const Service=preload("res://src/pass_service.gd")
@@ -212,22 +213,38 @@ func _scale(map:Map):
 	var size:=tanker.paint.get_aabb().size
 	check(Service.BED>size.x+1. and Service.TRACK>size.z+.68,"Whole Bowser fits including the folded crane")
 	tanker.free()
-	var steel:=Service.new()
-	steel._scale()
-	var margin:=0.
-	var top:=0.
-	var near:=[]
-	var site:=Service.WEIGHBRIDGE.get_center()
-	for segment in map.spans:
-		if segment[0].distance_squared_to(site)<16.:near.append(segment)
-	var flush:=true
-	for point:Vector3 in steel.verts:
-		var plan:=Vector2(point.x,point.z)
-		flush=flush and Service.WEIGHBRIDGE.grow(.001).has_point(plan)
-		margin=maxf(margin,_distance(plan,near))
-		top=maxf(top,point.y)
-	check(flush and margin<1.09 and top<.05,"Inbound scale flush within the surveyed footprint and lane, %.3f m"%margin)
-	check(not steel.colors.has(Service.LINEN),"Scale has no white stop bars")
+	var sites:=[Vector2(-24.12,-2.138),Vector2(8.47,10.11),Vector2(-21.12,8.512)]
+	check(Service.WEIGHBRIDGES.size()==sites.size(),"Ticket, south and depot scales retained")
+	for i in Service.WEIGHBRIDGES.size():
+		var footprint:Rect2=Service.WEIGHBRIDGES[i]
+		var site:=footprint.get_center()
+		check(site.is_equal_approx(sites[i]) and not map.buildable(site),"Keep scale in the lane at "+str(site))
+		var steel:=Service.new()
+		steel._scale(footprint)
+		var margin:=0.
+		var top:=0.
+		var flush:=true
+		for point:Vector3 in steel.verts:
+			var plan:=Vector2(point.x,point.z)
+			flush=flush and footprint.grow(.001).has_point(plan)
+			margin=maxf(margin,_distance(plan,map.spans))
+			top=maxf(top,point.y)
+		check(flush and margin<1.09 and top<.05,"Scale %d flush within footprint and lane, %.3f m"%[i+1,margin])
+		check(not steel.colors.has(Service.LINEN),"No white stop bars at "+str(site))
+		var along:=0.
+		var nearest:=INF
+		for j in map.road.size():
+			var gap:=map.road[j].distance_to(site)
+			if gap<nearest:
+				nearest=gap
+				along=map.distances[j]
+		var tread:={"grade":0,"distance":along-6.,"length":1.55}
+		check(not Auger.clear_run(map,tread),"Dig cannot end beneath scale "+str(i+1))
+		tread.distance=along+1.99
+		check(not Auger.clear_run(map,tread),"Rear tread must clear scale "+str(i+1))
+		if i<2:
+			tread.distance=along+3.1
+			check(Auger.clear_run(map,tread),"No dig lock beyond scale "+str(i+1))
 	check(absf(Service.CONCRETE.get_luminance()-Color("484340").get_luminance())<.055,"Approach concrete blends into the road")
 	var office:=Service.new()
 	office._weigh_office()
@@ -236,10 +253,10 @@ func _scale(map:Map):
 	for i in office.verts.size():
 		var at:=office.verts[i]
 		var plan:=Vector2(at.x,at.z)
-		gap=minf(gap,_distance(plan,near))
+		gap=minf(gap,_distance(plan,map.spans))
 		if office.colors[i]==Service.Shop.CHALK and at.y>1.3:legible+=1
 	check(legible>40 and gap>1.56,"WEIGH stencil above the ticket window, clear of lane")
-	check(not map.buildable(site) and not map.buildable(Service.HARD[0].get_center()),"Ticket office and scale are reserved")
+	check(not map.buildable(Service.HARD[0].get_center()),"Ticket office reserved")
 	var terrain:=preload("res://src/terrain.gd").new()
 	var service:=Service.new()
 	service.paint(terrain)
@@ -248,7 +265,11 @@ func _scale(map:Map):
 		if service.colors[i]==Service.CONCRETE:
 			var p:=service.verts[i]
 			scale_points.append(Vector2(p.x,p.z))
-	check(scale_points.size()>8 and scale_points.all(func(p):return Service.WEIGHBRIDGE.grow(.001).has_point(p)),"One concrete weigh apron, no orphan scales over either pipe run")
+	for footprint:Rect2 in Service.WEIGHBRIDGES:
+		var count:=scale_points.filter(func(p):return footprint.grow(.001).has_point(p)).size()
+		check(count>8,"Concrete apron built at "+str(footprint.get_center()))
+		scale_points=scale_points.filter(func(p):return not footprint.grow(.001).has_point(p))
+	check(scale_points.is_empty(),"No extra slabs")
 	terrain.free()
 
 func _bays(map:Map,fleet:Array):

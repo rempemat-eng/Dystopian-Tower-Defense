@@ -107,7 +107,7 @@ func paint(ground):
 		line(point,next,2.28,Color("5a4c40"))
 		line(point+Y*.007,next+Y*.007,1.84,Color("423d38"))
 		line(point+Y*.012,point+Y*.012-X*.54,.043,BRASS)
-	_scale()
+	_scale(WEIGHBRIDGES[0])
 	_kerb(m)
 	_weigh_office()
 	# Keep service paths open. Only the workshop and boiler yard need fencing.
@@ -132,6 +132,10 @@ func paint(ground):
 	# A parked meter van shows the width of the off-road lay-by.
 	_van(METER_BAY)
 	_landing(m)
+	# Finish the remote scales last so their wheel rub doesn't reseed
+	# the existing fence and yard wear.
+	_scale(WEIGHBRIDGES[1])
+	_scale(WEIGHBRIDGES[2])
 	for color:Color in colors:ground.b.colors.append(color.srgb_to_linear())
 	ground.b.verts.append_array(verts)
 	ground.b.normals.append_array(normals)
@@ -227,18 +231,22 @@ func _van(at:Vector3):
 		line(limit-Z*.416,limit+Z*.362,.037,LINEN)
 	park(at+Y*.008,PI+.013,Pool.METER)
 
-# The only weighbridge is on the incoming straight outside the ticket
-# window. The two pipe crossings further down are ordinary asphalt.
+# Three flush scales: the ticket window, south road and depot approach.
+# The latter two report to the same office, without roadside controls.
 const BED:=3.03
 const TRACK:=1.784
-const WEIGHBRIDGE:=Rect2(-25.995,-3.03,BED+.72,TRACK)
+const WEIGHBRIDGES:=[
+	Rect2(-25.995,-3.03,BED+.72,TRACK),
+	Rect2(6.595,9.218,BED+.72,TRACK),
+	Rect2(-22.995,7.62,BED+.72,TRACK)
+]
 const CONCRETE:=Color("524d46")
 const Shop=preload("res://src/yard_steel.gd")
 
-func _scale():
+func _scale(footprint:Rect2):
 	# A moving slab inside a flush concrete collar. Leave narrow dark
 	# expansion joints between the bearing ends and the approach aprons.
-	var deck:=_p(WEIGHBRIDGE.get_center(),.0455)
+	var deck:=_p(footprint.get_center(),.0455)
 	block(deck-Y*.029,Vector3(BED+.72,.058,TRACK),.042,CONCRETE)
 	var length:=X*BED*.5
 	var width:=Z*(TRACK*.5-.11)

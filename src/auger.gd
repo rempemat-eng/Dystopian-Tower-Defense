@@ -37,7 +37,12 @@ static func clear_run(m,e:Dictionary)->bool:
 	if finish>lane.back()-3.:return false
 	match m.id:
 		"deadwater":
-			if e.x-half<=Pass.WEIGHBRIDGE.end.x:return false
+			# The three scales are on separate straight sections. Protect
+			# the full length of the dig in either direction of traffic.
+			var tail:=at(m,e,start)
+			var sweep:=Rect2(tail,at(m,e,finish)-tail).abs()
+			for deck:Rect2 in Pass.WEIGHBRIDGES:
+				if deck.intersects(sweep,true):return false
 			for at in m.traffic.cuts:
 				if start<=at+1.55 and finish>=at-1.55:return false
 		"limekiln":
