@@ -17,7 +17,33 @@ static func issue(g,records:Book,index:int,short:=false)->bool:
 			DryJobs.apply(g)
 			Local.apply(g)
 		else:
-			# A booking starts with the same allowance as the historical starter.
+			# The upper line owns complete local dispatches and rigs.
+			g.dry_orders=true
+			g.convoy.merge({"z":DryJobs.BREAKER.duplicate(),"o":DryJobs.CHIEF.duplicate()})
+		if not Crews.apply(g,records.loadout(index)):return false
+		if index<4:West.apply(g)
+		elif index<8:East.apply(g)
+		if records.active and not Training.apply(g,records.active):return false
+	g.spell_count=records.spell_count()
+	g.spell_levels=records.spell_levels.duplicate()
+	return true
+
+static func due(g,records:Book)->Array:
+	var found:=[]
+	for index in g.spell_count:
+		var key:String="s:"+Book.Fields.Aid.Rules.IDS[index]
+		if not records.met.has(key):found.append(key)
+	for job in records.unlocked_jobs():
+		var id:String="t:"+job
+		if not records.met.has(id):found.append(id)
+	for letter in g.dispatch().formation:
+		if letter==" " or not g.convoy.has(letter):continue
+		var spec:Dictionary=g.convoy[letter]
+		var id:String="v:"+str(spec.get("machine",spec.type))
+		if Book.Fields.CARDS.has(id) and not records.met.has(id) and not found.has(id):found.append(id)
+	return found
+
+# A booking starts with the same allowance as the historical starter.
 # Return its cost before the first purchase. The player places their own
 # first crew and pays its normal price, with no free sales or free moves.
 static func open_ground(g):

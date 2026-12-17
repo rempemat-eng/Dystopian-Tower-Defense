@@ -1,5 +1,6 @@
 extends SceneTree
 const Canal=preload("res://src/regional/canal/scenery.gd")
+const Dock=preload("res://src/regional/dock/scenery.gd")
 const Van=preload("res://src/line_vehicle.gd")
 const Issue=preload("res://src/regional/regions/issue.gd")
 const Relief=preload("res://src/regional/relief/works.gd")
@@ -16,30 +17,67 @@ func verify(ok:bool,what:String):
 		push_error(what)
 		failed+=1
 
+var baked:={}
+func socket(bed:Bed,key:String):
+	# Test a fresh first impact each time. Even donor meshes that two
+	# controllers share must be ready when either one is used first.
+	var mesh:=bed.paint.mesh
+	var mounted=Bed.seams.get(mesh)
+	Bed.seams.erase(mesh)
+	bed.finish(2,0.,.4)
+	bed.loose_plate(4.)
+	var v:=bed.skirt.position
+	Bed.seams.erase(mesh)
+	if "emit-hinges" in OS.get_cmdline_user_args() and not baked.has(key):
+		print('		"%s":Vector3(%.9f,%.9f,%.9f),'%[key,v.x,v.y,v.z])
+	baked[key]=true
+	verify(mounted!=null,key+" must not scan geometry on impact")
+	verify(mounted==v,key+" baked damage socket "+str(v))
+
 func hinges():
-	# A re-bake must keep the authored hinge on the same donor vertex.
-	# Derive the reference once using the generic fallback, outside play.
+	# Enumerate the issued stock rather than iterating the table under
+	# test. A missing socket should fail even for a new truck or trailer.
 	Lock.prepare()
 	var shadow:=Canal.Rigs._shadow_mesh()
 	var relief:=Relief.new()
-	for key in Bed.HINGE:
-		var body:Node3D
-		match key:
-			"tractor","dredger","lead","rear":body=Canal.Assembly.new(key,shadow)
-			"pinch":body=Lock.model(key)
-			"sled":body=relief.model(key)
-			"snowhauler","coasthauler":
-				body=Van.new("hauler")
-				verify(Issue.fit(body,key.trim_suffix("hauler")),"Regional tank fitted")
-			_:body=Van.new(key)
-		var bed:Bed=body.get_node("Bed") if body.has_node("Bed") else body.bed
-		var mesh:=bed.paint.mesh
-		verify(Bed.seams.get(mesh)==Bed.HINGE[key],key+" must not scan geometry on impact")
-		Bed.seams.erase(mesh)
-		bed.finish(2,0.,.4)
-		bed.loose_plate(4.)
-		verify(Bed.HINGE[key]==bed.skirt.position,key+" baked damage socket "+str(bed.skirt.position))
+	for key in Canal.SPANS:
+		var rig:=Canal.Assembly.new(key,shadow)
+		socket(rig.bed,key)
+		rig.free()
+	var cab:=Lock.model("pinch")
+	socket(cab.get_node("Bed"),"pinch")
+	cab.free()
+	for key in Relief.ROAD:
+		var body:=relief.model(key)
+		socket(body.get_node("Bed"),key)
 		body.free()
+	for key in Dock.LENGTH:
+		var rig:=Dock.Actor.new(key,shadow)
+		socket(rig.bed,key)
+		rig.free()
+	for key in Van.SHARED.keys()+Van.LOCALS+Van.FINALS:
+		var van:=Van.new(key)
+		socket(van.bed,key)
+		van.free()
+	for region in ["snow","coast"]:
+		for key in Issue.CODES.values():
+			var van:=Van.new(key)
+			verify(Issue.fit(van,region),region+" fitted "+key)
+			socket(van.bed,region+key if key=="hauler" else key)
+			van.free()
+	for job in load(Van.Stock.BOOK).get_meta("fleet"):
+		var drive:=Van.Stock.make(job)
+		var alias=Van.SHARED.find_key(job)
+		for i in drive.beds.size():
+			var key:String=job if alias==null else alias
+			if drive.beds.size()>1:key+=str(i)
+			socket(drive.beds[i],key)
+		drive.free()
+	for k in 3:
+		var drop:=Van.Stock.make("train",k)
+		socket(drop.beds[0],"train"+str(k))
+		drop.free()
+	verify(baked.size()==Bed.HINGE.size(),"No missing or stale impact sockets")
 	shadow.free()
 
 func patterns():
