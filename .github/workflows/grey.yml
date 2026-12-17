@@ -47,6 +47,9 @@ jobs:
             if grep -E "SCRIPT ERROR|^ERROR:" "$code.txt"; then exit 1; fi
             echo "::notice::CHECK $code $(tail -n 1 "$code.txt")"
           }
+          timeout 240 ./godot --headless -s test/season/upper_test.gd -- "$STOP" > contract.txt 2>&1 || { tail -n 16 contract.txt; exit 1; }
+          if grep -E "SCRIPT ERROR|^ERROR:" contract.txt; then exit 1; fi
+          echo "::notice::CHALLENGE $(grep '^Contract ' contract.txt)"
           case "$STOP" in
             siphon) run_check siphon_motion; run_check visual_test ;;
             draw) run_check draw_visual_test ;;

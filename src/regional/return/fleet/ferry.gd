@@ -530,7 +530,9 @@ func _gun():
 	else:
 		b.block(X*.227-Y*.068-Z*.038,Vector3(.064,.119,.049),.009,SEA)
 	_metal(gun,b,"Gun")
-	muzzle=_node(gun,X*length+Y*.005)
+	# The cap projects 2 mm. Start the 8 mm tracer at the lip's
+	# outer edge so an angled shot clears it on the release frame.
+	muzzle=_node(gun,X*(length+.011)+Y*.005)
 
 func _spray():
 	var b:=B.new()
@@ -596,6 +598,7 @@ func pose(seconds:float,target:Vector3):
 		streak.basis=Basis(Quaternion(X,axis))
 		streak.position=origin.lerp(endpt,u)
 	cartridge.visible=age<.32 and age>.046
-	cartridge.position=Vector3(.184-age*.479,.44+age*1.13-age*age*6.5,.184+age*.723)
+	# Clear the receiver and carry handle on the ejector side.
+	cartridge.position=Vector3(.207-age*.479,.44+age*1.13-age*age*6.5,.232+age*.723)
 	cartridge.rotation.z=age*17.
 	before=t

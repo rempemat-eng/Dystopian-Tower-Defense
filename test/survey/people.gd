@@ -40,7 +40,11 @@ func run():
 	var around:="--azimuth" in args
 	if around:args.remove_at(args.find("--azimuth"))
 	var stream:=FileAccess.open(args[0],FileAccess.WRITE)
-	for key in Bench.R.WATCH:
+	# Preserve retired fixtures and exercise all commissioned crews too.
+	var jobs:=Bench.R.WATCH.keys()
+	for entry in Bench.R.Dispatch.ISSUE:
+		if entry not in jobs:jobs.append(entry)
+	for key in jobs:
 		if args.size()>1 and not key in args:continue
 		for model in [[-1,1],[0,2],[1,2],[0,3],[1,3]]:
 			if live and (key!="nest" or model!=[0,3]):continue
@@ -57,6 +61,8 @@ func run():
 				if p is Hands and p.worker:people.append(p.worker)
 			for mesh:MeshInstance3D in frame.body.find_children("*","MeshInstance3D",true,false):
 				if mesh.mesh==null or mesh.name in ["Shadow","Contact","Underside","Flash"]:continue
+				# The flash cone begins over the bore, just like the other muzzle flashes.
+				if key=="ferry_hand" and mesh==frame.body.flash:continue
 				var owner:=0
 				for index in people.size():
 					if people[index].is_ancestor_of(mesh):owner=index+1

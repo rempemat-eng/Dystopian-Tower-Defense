@@ -55,5 +55,6 @@ func act(post:Dictionary,_dt:float,time:float):
 		streak.basis=Basis(Quaternion(X,axis))
 		streak.position=origin.lerp(endpt,u)
 	cartridge.visible=age<.32 and age>.046
-	cartridge.position=Vector3(.184-age*.479,.44+age*1.13-age*age*6.5,.184+age*.723)
+	# Clear the receiver and carry handle on the ejector side.
+	cartridge.position=Vector3(.207-age*.479,.44+age*1.13-age*age*6.5,.232+age*.723)
 	cartridge.rotation.z=age*17.

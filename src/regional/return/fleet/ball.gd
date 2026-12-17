@@ -139,14 +139,17 @@ func _tackle(stage:int):
 	if stage==6:
 		for s:float in SIDE:
 			if refit==0:
-				var p:=crown+Z*.102*s
+				# Keep the brakes outboard of the swinging chain. Bolt
+				# each one to a fixed cheek outside the turning sheave.
+				var p:=crown+Z*.231*s
+				b.pipe(crown+Z*.115*s,p,.043,STEEL,14)
 				b.pipe(p,p+.092*Z*s,.141,GALV,18)
 				b.pipe(p+.092*Z*s,p+.116*Z*s,.115,GREEN,18)
 				b.pipe(p+.116*Z*s,p+.146*Z*s,.049,OCHRE,8)
 			else:
 				var top:=TOP+Y*.236+Z*.122*s
 				b.beam(TOP+Z*.122*s,top,.058,.044,GREEN)
-				b.beam(top,crown+Z*.077*s,.031,.036,GALV)
+				b.beam(top,crown+Z*.130*s,.031,.036,GALV)
 				b.beam(top,Vector3(-.644,.916,.122*s),.039,.044,STEEL)
 				b.pipe(top-Z*.046,top+Z*.046,.084,PRIMER,12)
 				b.pipe(top+Z*.046*s,top+Z*.061*s,.061,OCHRE,12)

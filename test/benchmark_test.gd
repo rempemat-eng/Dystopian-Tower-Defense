@@ -157,8 +157,10 @@ func run():
 			check(b.stage==b.Stage.DONE and b.readings.size()==3 and b.samples.size()==24,"Complete all presets before drawing results")
 			var report:String=b.paper
 			check(b.saved and b.reports.size()==1 and b.reports[0]==report,"Submit exactly one complete report")
-			for term in ["Low ","Medium ","High ","average","worst","1% low FPS","Compatibility" if DisplayServer.get_name()!="headless" else "window","world"]+Watch.Book.NAMES:
+			for term in ["Low ","Medium ","High ","average","worst","1% low FPS","Compatibility" if DisplayServer.get_name()!="headless" else "window","world"]+Watch.Book.NAMES.slice(0,Watch.LEAD_IN.size()):
 				check(term in report,"Report includes "+term)
+			for unmeasured in Watch.Book.NAMES.slice(Watch.LEAD_IN.size()):
+				check(unmeasured not in report,"No invented scene in results for "+unmeasured)
 	check(not b.effects_layer.visible and not b.wind.visible and not b.ground.visible and not b.navigation.visible,"No flying receipts, markers or navigation over the frozen panel")
 	b._process(1.)
 	for i in 2:await process_frame

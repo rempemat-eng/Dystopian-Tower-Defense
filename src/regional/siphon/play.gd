@@ -11,7 +11,7 @@ func entries()->Dictionary:
 func local_status(game:Game)->String:return game.rules.tool_status(game)
 func instructions(game:Game)->String:
 	if game.wave==1 and not game.challenge:
-		return "Guard the cistern. Floodwater slows trucks on the west bend."
+		return "Guard the cistern. Watch for riders taking the east shortcut."
 	return game.dispatch().get("brief","Guard both approaches to the cistern.")
 
 

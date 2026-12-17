@@ -107,6 +107,8 @@ func record_meshes()->Array:
 	for mesh:MeshInstance3D in body.find_children("*","MeshInstance3D",true,false):
 		if not mesh.mesh or mesh.name in ["Flash","Shadow","Underside","Contact"]:continue
 		var part:=str(mesh.get_meta("component",mesh.name))
+		# The flash cone begins over the bore, just like the other muzzle flashes.
+		if t.type=="ferry_hand" and mesh==body.flash:continue
 		var owner:=0
 		for i in crew.size():
 			if crew[i].worker.is_ancestor_of(mesh):

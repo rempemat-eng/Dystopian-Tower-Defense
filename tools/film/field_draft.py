@@ -16,7 +16,7 @@ def draft(requested, repo):
                                     "--json","tagName,isDraft,id"],text=True)
     release = json.loads(data)
     require(release["tagName"] == requested and release["isDraft"] is True,
-            "No matching v1.9.0-preview draft. No public attachment allowed.")
+            "No matching v1.9.0 draft. No public attachment allowed.")
     return release["id"]
 
 
@@ -24,11 +24,11 @@ def main(folder):
     env = os.environ
     require(env["GITHUB_EVENT_NAME"] == "workflow_dispatch" and env["GITHUB_REF"] == "refs/heads/main",
             "Only an explicit main workflow dispatch can attach study files.")
-    tag, repo = "v1.9.0-preview", env["GITHUB_REPOSITORY"]
-    require(env["REQUESTED_TAG"] == tag, "Only v1.9.0-preview may receive detached footage.")
+    tag, repo = "v1.9.0", env["GITHUB_REPOSITORY"]
+    require(env["REQUESTED_TAG"] == tag, "Only the 1.9.0 draft may receive upper line footage.")
     numbers = {"siphon":"09", "draw":"10", "registry":"11", "ferry":"12"}
     sites = list(numbers) if env["STOP"] == "all" else [env["STOP"]]
-    require(set(sites) <= numbers.keys(),"Not a detached field stop.")
+    require(set(sites) <= numbers.keys(),"Unrecognised upper line stop.")
     files = []
     for site in sites:
         name = f"M3-{numbers[site]}-{site}"
@@ -37,9 +37,9 @@ def main(folder):
         require(all(p.is_file() and not p.is_symlink() and p.stat().st_size > 0 for p in paths),
                 f"{site} is missing verified preview assets")
         proof = json.loads(paths[-1].read_text())
-        require(proof["source"]["commit"] == env["GITHUB_SHA"] and proof["site"] == site
+        require(proof["source"]["project_version"] == "1.9.0" and proof["source"]["commit"] == env["GITHUB_SHA"] and proof["site"] == site
                 and proof["seconds"] == 60 and proof["recorded_frames"] == 720 and proof["phase"] == "won",
-                "Mismatched build, detached stop or movie length.")
+                "Mismatched build, site or movie length.")
         files.extend(paths)
     identity = draft(tag,repo)
     require(identity and identity == draft(tag,repo),"Release changed. No attachment.")
