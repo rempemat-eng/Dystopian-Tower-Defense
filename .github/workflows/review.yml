@@ -1,0 +1,90 @@
+name: Play review
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      stop:
+        description: Stop to record
+        type: choice
+        options: [all,deadwater,limekiln,salt,coast,canal,mill,dock,thaw]
+        default: all
+      previous:
+        type: boolean
+        description: Review 1.6.2
+        default: false
+permissions:
+  contents: write
+jobs:
+  film:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[film-162]') || contains(github.event.head_commit.message, '[film-current]'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        site: [deadwater, limekiln, salt, coast, canal, mill, dock, thaw]
+    env:
+      STOP: ${{ matrix.site }}
+      SOURCE: ${{ (inputs.previous || contains(github.event.head_commit.message, '[film-162]')) && 'previous' || 'current' }}
+      CHOICE: ${{ inputs.stop || 'all' }}
+    steps:
+    - name: Load the exact game and matching fonts
+      if: env.CHOICE == 'all' || env.CHOICE == env.STOP
+      run: |
+        set -euo pipefail
+        git init -q
+        git sparse-checkout init --cone
+        git sparse-checkout set src art test tools
+        git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+        git fetch --filter=blob:none --quiet --no-tags --depth 1 origin "$GITHUB_SHA"
+        git checkout --quiet --detach FETCH_HEAD
+        if [[ "$SOURCE" == "previous" ]]; then
+          cp test/frontier/line/{film.sh,live_film.gd} "$RUNNER_TEMP"
+          git fetch --filter=blob:none --quiet --no-tags --depth 1 origin refs/tags/v1.6.2
+          git restore --source=FETCH_HEAD -- src art test project.godot main.tscn
+          cp "$RUNNER_TEMP"/{film.sh,live_film.gd} test/frontier/line/
+        fi
+        zip=Godot_v4.7.2-stable_linux.x86_64.zip
+        curl -fsSL --retry 3 -o "$zip" "https://github.com/godotengine/godot/releases/download/4.7.2-stable/$zip"
+        echo "cadd3204e728a35d3f13adb7fd0d7902636b79f6b95c40c265eb73b6c35329e4  $zip" | sha256sum -c
+        unzip -q "$zip"
+        mv "${zip%.zip}" godot
+        ./godot --headless --import > import.log
+        sudo apt-get -qq update >/dev/null
+        sudo apt-get -qq install -y ffmpeg xvfb xauth libgl1-mesa-dri >/dev/null
+        version=$(sed -n 's/^config\/version="\([0-9.]*\)"/\1/p' project.godot)
+        echo "VERSION=$version" >> "$GITHUB_ENV"
+    - name: Capture one full-speed boss engagement with sound and three Play frames
+      if: env.CHOICE == 'all' || env.CHOICE == env.STOP
+      run: |
+        set -euo pipefail
+        export LP_NUM_THREADS=4 LIBGL_ALWAYS_SOFTWARE=1 GODOT=./godot
+        mkdir /tmp/films
+        xvfb-run -a -s '-screen 0 1920x1080x24 -noreset -nolisten tcp' bash test/frontier/line/film.sh "$STOP" /tmp/films final whole 2>&1 | tee live.log || {
+          grep -Em4 'ERROR|failed|mismatch|Missing' live.log | cut -c1-192 | sed 's/^/::error::/' || :
+          tail -5 live.log | cut -c1-190 | sed 's/^/::error::/'
+          exit 1
+        }
+        cd /tmp/films
+        python3 - <<'PY'
+        import json, struct, subprocess
+        data=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_streams','-of','json','Play.mp4']))
+        t={p['codec_type']:p for p in data['streams']}
+        assert 59.9<=float(t['video']['duration'])<=90.2 and t['audio']['codec_name']=='aac'
+        assert abs(float(t['audio']['duration'])-float(t['video']['duration']))<.2
+        for shot in ['Opening','Midpoint','Final']:
+            assert struct.unpack('>II',open(shot+'.png','rb').read(24)[16:24])==(1920,1080)
+        PY
+        ffmpeg -i Play.mp4 -af volumedetect -f null - 2>&1 | grep mean_volume | tee sound.txt
+        awk '/mean_volume/{if ($(NF-1)<-60) exit 1}' sound.txt
+        mv Play.mp4 "$STOP-Play.mp4"
+        zip -q "$STOP-Frames.zip" Opening.png Midpoint.png Final.png
+    - name: Attach review files without changing the Mac application
+      if: env.CHOICE == 'all' || env.CHOICE == env.STOP
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        cd /tmp/films
+        gh release upload "v$VERSION" "$STOP-Frames.zip" "$STOP-Play.mp4" -R "$GITHUB_REPOSITORY"
+        echo "::notice::$(cat sound.txt) $(sha256sum "$STOP-Play.mp4")"
