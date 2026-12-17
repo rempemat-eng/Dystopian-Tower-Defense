@@ -3,8 +3,9 @@ extends RefCounted
 ## the freight road with every other ground vehicle. Kites fly their own
 ## course, switching to the lower ridge at wave 15.
 # Each line gives the name, strength, interval, rest, formation and watch.
+# Pay for seven new escorts out of the old clear bonus.
 const BOOK:=[
-	["The flume riders",.96,1.29,4.77,"bbb Bbb brb brr BbB brb bBr",
+	["The flume riders",1.16,1.18,3.32,"bbrB rrbBb bbBr rBrbr rBbBr BbrrB",
 		"Put one gun on the descent and cover the riders on the flume."],
 	["Header test",1.26,.72,6.22,"bhrr rrBb Bbr rhr bBB brrb hrr",
 		"Watch for the wash to hold the Bowser on the return bend."],
@@ -61,7 +62,7 @@ static func watch()->Array:
 		var grades:=""
 		for c in row[4]:grades+="1" if c=="B" else "0"
 		var wave:={"name":row[0],"scale":row[1],"spacing":row[2],"gap":row[3],"formation":row[4].replace("B","b"),
-			"grades":grades,"brief":row[5],"bounty_cut":5,"clear_bonus":9}
+			"grades":grades,"brief":row[5],"bounty_cut":5,"clear_bonus":2 if shifts.is_empty() else 9}
 		if shifts.size()==12:wave.foreman="o"
 		shifts.append(wave)
 	return shifts

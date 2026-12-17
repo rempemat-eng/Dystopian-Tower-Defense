@@ -1,8 +1,9 @@
 extends RefCounted
 ## Lower case enters the market. Capitals leave the railhead. A dispatch
 ## names a defence to try rather than promising what a particular post kills.
+# Open on both roads. Five extra cabs earn their share of the old clear bonus.
 const DAYS:=[
-	["Two keys",0.71,1.31,3.81,14,"brRb BRbrB bRrRbb BrbrR RrBRb rbRrB", "Both doors serve the same medicine store. Guard the two bends."],
+	["Two keys",0.85,1.12,3.28,9,"brRBrb rBRbrB bRrRbb BrbrRB RrBRbr rbRrB", "Both doors serve the same medicine store. Guard the two bends."],
 	["Night porter",0.8,1.24,3.57,14,"QrbrB BRrRbb bbRrR QBrRb RBbrB rQbR", "A Shutter lorry screens one side of the turn. Fire from the other."],
 	["Ward round",0.98,1.16,3.52,16,"BhrRbb BrRrR qbrRb rBrrB HRRRR qrrRb", "Hold the market queue while a Bowser takes the freight road."],
 	["Last orders",1.06,1.07,3.67,14,"RhbSrR hsrRb RBbrB qrrSbR bHrRb RBsbBr", "Collect the first wreck before its Picker arrives."],
