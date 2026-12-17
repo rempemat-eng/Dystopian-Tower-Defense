@@ -1,0 +1,72 @@
+name: Ultra contract films
+on:
+  push:
+    branches: [campaign-qa]
+  workflow_dispatch:
+    inputs:
+      stop:
+        description: One stop or the entire Ultra notebook
+        type: choice
+        options: [all, deadwater, limekiln, salt, coast, canal, mill, dock, thaw, siphon, draw, registry, ferry, beds, gallery, zero, taps]
+        default: all
+permissions:
+  contents: write
+jobs:
+  record:
+    if: github.ref == 'refs/heads/campaign-qa' && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[ultra-film]'))
+    runs-on: macos-15
+    timeout-minutes: 28
+    strategy:
+      fail-fast: false
+      matrix:
+        site: ${{ fromJSON((inputs.stop && inputs.stop != 'all') && format('["{0}"]', inputs.stop) || '["deadwater","limekiln","salt","coast","canal","mill","dock","thaw","siphon","draw","registry","ferry","beds","gallery","zero","taps"]') }}
+    concurrency: ultra-2-film-${{ matrix.site }}
+    env:
+      STOP: ${{ matrix.site }}
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+    - name: Prepare only the requested revision
+      run: |
+        set -euo pipefail
+        git init -q
+        git sparse-checkout init --cone
+        git sparse-checkout set src art test tools review/pass/2.0.0/Ultra
+        git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+        git fetch --filter=blob:none --quiet --no-tags --depth 1 origin "$GITHUB_SHA"
+        git checkout --quiet --detach FETCH_HEAD
+        test -f review/pass/2.0.0/Ultra/Receipts.json
+        grep -q '^config/version="2.0.0"' project.godot
+    - name: Check the existing private draft before any capture
+      id: private
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: python3 tools/finalfilm/draft.py
+    - name: Import the staged game with Godot 4.7.2
+      if: steps.private.outputs.done == 'false'
+      run: |
+        set -euo pipefail
+        # Keep the review PNGs out of the engine import.
+        touch review/.gdignore
+        zip=Godot_v4.7.2-stable_macos.universal.zip
+        curl -fsSL --retry 3 -o "$RUNNER_TEMP/$zip" "https://github.com/godotengine/godot/releases/download/4.7.2-stable/$zip"
+        echo "c58a24e31d720be9d62f60cb5627c4e695fb72f21b0cfe1bc9ccaa9a3b3ba63e  $RUNNER_TEMP/$zip" | shasum -a 256 -c
+        ditto -x -k "$RUNNER_TEMP/$zip" "$RUNNER_TEMP"
+        engine="$RUNNER_TEMP/Godot.app/Contents/MacOS/Godot"
+        echo "GODOT=$engine" >> "$GITHUB_ENV"
+        "$engine" --headless --import > "$RUNNER_TEMP/import.log"
+        if ! command -v ffprobe >/dev/null || ! command -v ffmpeg >/dev/null; then
+          npm install --ignore-scripts --no-fund --no-audit --prefix "$RUNNER_TEMP/bin-media" @ffmpeg-installer/darwin-arm64 @ffprobe-installer/darwin-arm64
+          for tool in ffmpeg ffprobe; do
+            bin="$RUNNER_TEMP/bin-media/node_modules/@$tool-installer/darwin-arm64"
+            chmod +x "$bin/$tool"
+            echo "$bin" >> "$GITHUB_PATH"
+          done
+        fi
+    - name: Capture and verify three stills and a continuous minute
+      if: steps.private.outputs.done == 'false'
+      run: bash tools/finalfilm/capture.sh
+    - name: Attach only to the existing private draft
+      if: steps.private.outputs.done == 'false'
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: python3 tools/finalfilm/draft.py "$RUNNER_TEMP/review"

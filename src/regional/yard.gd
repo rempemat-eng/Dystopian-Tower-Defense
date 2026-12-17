@@ -934,9 +934,9 @@ func draw_hud():
 			elif g.overtime:road_text="Hold the depot. Earn a stamp at Infinite waves 5, 10 and 15."
 			var place:String={"siphon":"cistern","draw":"clinic","registry":"bore tank","ferry":"berth","beds":"clean-water tank","gallery":"boiler house","zero":"spring house","taps":"town tank"}.get(g.map.id,"depot")
 			var target:="Hold as long as you can." if g.overtime else Board.Words.line("Defend the {place} for {waves} waves.",{"place":Board.Words.text(place),"waves":g.waves.size()})
-			if free_start and not selected_post and chosen and not g.towers:
-				message=Board.Words.line("Place a crew. Raiders take {resource}. At zero you lose.",{"resource":Board.Words.text(unit())})
-			elif not chosen and not selected_post:
+			if free_start and not selected_post and chosen and not g.towers and not aimed_spell:
+				message=target+" "+Board.Words.line("Place a crew. Raiders take {resource}. At zero you lose.",{"resource":Board.Words.text(unit())})
+			elif not chosen and not selected_post and not aimed_spell:
 				message=Board.Words.text(target)+" "+Board.Words.line("Raiders take {resource}. At zero you lose.",{"resource":Board.Words.text(unit())})
 		elif initial:
 			button(Rect2(270,53,123,33),KEY_D,"D   "+Books.MODES[difficulty],Paper)
@@ -989,8 +989,8 @@ func draw_hud():
 	board.draw_set_transform_matrix(board._zone)
 	board.box(0,622,1280,28,board.WELL)
 	board.box(0,622,1280,1,board.EDGE)
-	board.label(14,641,g.map.title.to_upper(),16,board.CHALK,-1,board.heavy)
-	var divider:=roundi(board.heavy.get_string_size(g.map.title.to_upper(),HORIZONTAL_ALIGNMENT_LEFT,-1,16).x)+28
+	board.label(14,641,Board.Words.caps(g.map.title),16,board.CHALK,-1,board.heavy)
+	var divider:=roundi(board.heavy.get_string_size(Board.Words.caps(g.map.title),HORIZONTAL_ALIGNMENT_LEFT,-1,16).x)+28
 	board.box(divider,628,1,16,board.RULE)
 	var warning:="" if aimed_spell or hovered_spell else pending_order()
 	label(divider+13,642,warning if warning else message,18,Ochre if warning else Paper,1018-divider)
@@ -1025,7 +1025,7 @@ func panel():
 	board._space()
 
 func _guide():
-	board._fascia(Rect2(136,8,1008,704),"FIELD GUIDE",g.map.title.to_upper())
+	board._fascia(Rect2(136,8,1008,704),"FIELD GUIDE",Board.Words.caps(g.map.title))
 	var salvage:="Loose wrecks pay at wave clear." if g.line_contract>=0 else "Click wrecks for scrap." if "winch" not in g.tower_types() else "Click wrecks or press R on a Tow hook to reel them in."
 	var loss_note:String=board.limit_note() if g.limited() else "Each arrival costs "+unit()+"."
 	label(176,112,("Hold as long as you can. " if g.overtime else "Hold %d waves. "%g.waves.size())+loss_note+" "+salvage,19,Jade,928)
@@ -1051,9 +1051,9 @@ func _guide():
 	_choice(KEY_H,544,656,192,"ESC    /    BACK",true)
 
 func _pause():
-	board._fascia(Rect2(280,112,720,496),"PAUSED",g.map.title.to_upper())
+	board._fascia(Rect2(280,112,720,496),"PAUSED",Board.Words.caps(g.map.title))
 	board.label(320,230,"WAVE  %02d     /     %s"%[board.wave_number(g),contract_title().to_upper() if g.line_contract>=0 else Books.MODES[difficulty].to_upper()],18,Paper,256)
-	var title_:String=g.dispatch().name.to_upper()
+	var title_:String=Board.Words.caps(g.dispatch().name)
 	board.label(320,264,title_,board.fit_size(title_,board.heavy,28,252),board.CHALK,256,board.heavy)
 	board._gauge(Vector2(448,360),g.water,1.)
 	board.nut(376,464,11,board.GOLD)
@@ -1091,7 +1091,7 @@ func _results():
 	board.label(240,424,"Reserve left",17,board.SUB,256,board.book)
 	if result.best:
 		board.glyph(result.best.type,Vector2(640,304),96,1.)
-		board.label(512,400,g.tower_spec(result.best.type).name.to_upper(),18,Paper,256,board.heavy)
+		board.label(512,400,Board.Words.caps(g.tower_spec(result.best.type).name),18,Paper,256,board.heavy)
 		board.label(512,424,"Most impact this shift",17,board.SUB,256,board.book)
 	board._earnings()
 	board.box(240,440,800,1,board.EDGE)

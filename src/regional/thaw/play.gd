@@ -48,7 +48,7 @@ func instructions(game:Game)->String:
 		"Try a Condenser on the north bend. Let it collect steam for Backwash.",
 		"Stovepipe can work through steam. Aim for the jam behind a van.",
 		"Watch the last bend as haulers rush through the south vent.",
-		"Press J to buy 1 oil if the tanks run low. A second delivery costs more.",
+		"Leave room for a fast gun by the oil tanks to catch Runners." if game.line_contract>=0 else "Press J to buy 1 oil if the tanks run low. A second delivery costs more.",
 		"Pair Cold return with a hold on the bend. Its rinse slows the cabs behind a jam.",
 		"Watch for Runners passing the queue. Cover the approach to the tanks.",
 		"Put a Gritter before the first bend to strip the Ice runners’ skis.",

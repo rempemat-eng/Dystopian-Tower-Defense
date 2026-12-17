@@ -1068,6 +1068,9 @@ func _input(event):
 			if overlay.key_survey.submit and on_board(cursor) and not overlay.hit(cursor):click(cursor)
 			overlay.queue_redraw()
 			return
+	# A repeated field command on the last painted frame of Pause must
+	# never fall through to Enter's unrelated Start wave shortcut.
+	if not modal and not ending and event is InputEventKey and event.shift_pressed and event.keycode in [KEY_ENTER,KEY_KP_ENTER]:return
 	if not ending and overlay.drawn_modal==modal and (modal or overlay.menu_cursor or (event is InputEventKey and event.keycode==KEY_TAB)):
 		if overlay.navigate(event,true):return
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_F8 and not (event.meta_pressed or event.ctrl_pressed) and modal in ["","settings","pause"]:

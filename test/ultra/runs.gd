@@ -27,7 +27,7 @@ func check(ok:bool,label:String):
 	errors+=1
 	push_error(label)
 
-func order(g,index:int)->Array:
+static func order(g,index:int)->Array:
 	var result:Array=FIRST[index].duplicate(true) if index<8 else [[0,"repeater"]]+Gate.order(g,"good")
 	for slot in g.map.sites.size():
 		if not result.any(func(item):return item[0]==slot):

@@ -77,7 +77,7 @@ func working_site(g:Game,key:String)->Vector2:
 	return best if best.is_finite() else anchor
 
 func begin():
-	if app.game.reserve_id!="water" or app.game.challenge or app.game.overtime or practicing() or app.profile.lesson_complete(app.game.stop):return
+	if app.game.line_contract==3 or app.game.reserve_id!="water" or app.game.challenge or app.game.overtime or practicing() or app.profile.lesson_complete(app.game.stop):return
 	if app.game.wave==1:
 		step="place" if app.game.towers.size()==1 else "launch"
 	elif app.game.wave==2:
@@ -111,6 +111,7 @@ func _issued_copy()->Game:
 func launched():
 	# The campaign uses a real wreck in live traffic. Preserve the
 	# loan-board practice for a requested standalone rehearsal.
+	if app.game.line_contract==3:return
 	if app.game.postings and app.game.map.id=="deadwater" and app.game.wave==2 and step=="forecast":
 		finish()
 		return
@@ -520,11 +521,11 @@ func _draw():
 				key=suggestion(app.game)
 				if not key:task="Sell a post or save scrap for a crew."
 				else:
-					task="Try %s at the marked site."%app.game.tower_spec(key).name
+					task=HUD.Words.line("Try {crew} at the marked site.",{"crew":HUD.Words.text(app.game.tower_spec(key).name)})
 					if key=="mortar" and app.game.stop==0:task="Try Stovepipe or Ratchet at the crossing."
-					elif salt and key=="sight":task="Try Long sight before the train gates."
-					elif app.game.fan and key=="repeater":task="Try a Ratchet between the two grades."
-					elif coast and key==COAST_TOWER:task="Try a second Ratchet by the bridge."
+					elif salt and key=="sight":task="Try Long sight on the bank by the tracks."
+					elif app.game.fan and key=="repeater":task="Try a Ratchet where the quarry roads meet."
+					elif coast and key==COAST_TOWER:task="Cover the lower road beside the bridge."
 					_card(key)
 			else:
 				header="01   /   "+app.game.tower_spec(key).name.to_upper()
@@ -698,6 +699,8 @@ func _draw():
 	draw_mesh(app.overlay.plate_mesh(rect.grow(3),INK,8,_visible_plates),null)
 	draw_mesh(app.overlay.plate_mesh(Rect2(anchor,Vector2(422,37)),cue,6,_visible_plates),null)
 	draw_rect(Rect2(anchor+Vector2(3,40),Vector2(4,size.y-48)),cue)
+	header=HUD.Words.text(header)
+	task=HUD.Words.text(task)
 	draw_string(HEAD,anchor+Vector2(19,25),header,HORIZONTAL_ALIGNMENT_LEFT,-1,HUD.fit_size(header,HEAD,22,389),INK)
 	draw_string(BODY,anchor+Vector2(19,62),task,HORIZONTAL_ALIGNMENT_LEFT,-1,HUD.fit_size(task,BODY,19,389),PAPER)
 	if brief:return
@@ -713,9 +716,11 @@ func _draw():
 		if step=="release":foot="Practice only    /    The Union covers the Spillway cost."
 		elif live:foot="Practice    /    Water, scrap and crane charges reset."
 	if note:foot=note
+	foot=HUD.Words.text(foot)
 	draw_string(BODY,anchor+Vector2(19,87),foot,HORIZONTAL_ALIGNMENT_LEFT,-1,HUD.fit_size(foot,BODY,16,389),HUD.SUB)
 
 func _skip():
 	var skip:=skip_rect()
 	draw_mesh(app.overlay.plate_mesh(skip,PAPER if skip.has_point(app.cursor) else HUD.RUST,5,_visible_plates),null)
-	draw_string(BODY,skip.position+Vector2(0,23),"SKIP TRAINING",HORIZONTAL_ALIGNMENT_CENTER,skip.size.x,17,INK if skip.has_point(app.cursor) else PAPER)
+	var caption:=HUD.Words.text("SKIP TRAINING")
+	draw_string(BODY,skip.position+Vector2(0,23),caption,HORIZONTAL_ALIGNMENT_CENTER,skip.size.x,HUD.fit_size(caption,BODY,17,skip.size.x-6),INK if skip.has_point(app.cursor) else PAPER)

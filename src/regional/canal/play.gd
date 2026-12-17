@@ -29,7 +29,7 @@ func instructions(run:Game)->String:
 			7:return "Last trolley stops a tractor at the west bollards while your crews work on the queue."
 			8:return "Empty return takes a nearby loose load as the deck comes back."
 			9:return "Watch the new flight line. Side deck tracks Gliders faster."
-			10:return "Road comb Q1 stops a Pinch cab sprinting." if run.line_contract>=0 else "Pinch cabs sprint out of the queue. Put a Stop block on the east road."
+			10:return "Road comb L1 stops a Pinch cab sprinting." if run.line_contract>=0 else "Pinch cabs sprint out of the queue. Put a Stop block on the east road."
 			11:return "Leave a loose cart to hold light traffic or bank it before a Bowser arrives."
 			_:return "Cover the west queue while the tractor crosses."
 	for e in run.enemies:

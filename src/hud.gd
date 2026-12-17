@@ -464,7 +464,7 @@ func title():
 	var fresh:bool=not last and not app.has_save and app.profile.first_launch()
 	var first:String="resume_line" if last else "continue" if app.has_save else "begin_line"
 	var available:bool=last>0 or app.has_save or fresh
-	var place:String=app.last_stop_name().to_upper() if last else continue_label() if app.has_save else "DEADWATER PASS" if fresh else "NO ACTIVE SHIFT"
+	var place:String=Words.caps(app.last_stop_name()) if last else continue_label() if app.has_save else "DEADWATER PASS" if fresh else "NO ACTIVE SHIFT"
 	label(40,264,"LAST STOP" if last else "QUICK PLAY" if app.has_save else "FIRST STOP" if fresh else "CAMPAIGN",15,SUB)
 	box(128,258,32,1,RULE)
 	label(168,264,place,fit_size(place,heavy,18,176),AQUA,176,heavy)
@@ -882,8 +882,17 @@ func spend_receipt():
 	label(241,109,"›",18,STAMP,13,heavy)
 	_space()
 
+# The route sheet owns this line. On a first visit it replaces the generic
+# placement sentence. Keep the forecast, urgent prompts and spell aim free.
+func first_move(live:Game)->String:
+	if live.line_contract!=0 or live.phase!="build" or live.wave!=1:return ""
+	if live.challenge or live.overtime or not line_book:return ""
+	if line_index<0 or line_index>=line_book.IDS.size() or line_book.IDS[line_index]!=live.map.id:return ""
+	if line_book.cleared(line_index) or line_book.taught(live.map.id):return ""
+	return Words.text(line_book.MOVE[line_index])
+
 func lesson_tip()->String:
-	if not game.postings or game.challenge or game.overtime:return ""
+	if not game.postings or game.challenge or game.overtime or game.line_contract==3:return ""
 	match game.map.id:
 		"deadwater":
 			var last:int=game.waves.size()
@@ -903,9 +912,9 @@ func lesson_tip()->String:
 		"limekiln":
 			if game.phase=="build":
 				match game.wave:
-					3:return "Tow hook slows the truck carrying the biggest load."
-					4:return "Press V to change automatic scrap collection."
-					5:return "Buy back lost water with scrap beside the water gauge."
+					3:return "Tow hook holds the cab carrying the biggest load."
+					4:return "Loose wrecks pay at wave clear. Click early to beat a Picker." if _contract()>=0 else "Press V to change automatic scrap collection."
+					5:return "Spend scrap at the merge to cover both roads." if _contract()>=0 else "Buy back lost water with scrap beside the water gauge."
 		"salt":
 			if game.phase=="build":
 				match game.wave:
@@ -937,7 +946,7 @@ func _dispatch():
 	elif opening:
 		var line:=foreman_label(game)
 		if not line:line="%d inbound    /    %s"%[_dispatch_size,pressure(game).label]
-		_stamp(1.55-app.wave_intro,wave_number(),game.dispatch().name.to_upper(),line,GOLD)
+		_stamp(1.55-app.wave_intro,wave_number(),Words.caps(game.dispatch().name),line,GOLD)
 		return
 	elif alarm.cue=="tide":tint=GOLD if alarm.left<=3 else AQUA
 	elif alarm.cue=="surge":tint=AQUA
@@ -1190,7 +1199,7 @@ func _divider(x):
 # The top register has one shared name source. A long two-word
 # entry gets two baselines and a shorter icon row, never ellipses.
 static func call_sign(spec:Dictionary)->String:
-	return vehicle_name(spec).to_upper()
+	return Words.caps(vehicle_name(spec))
 
 static func register_lines(text:String,face:Font,width:int)->PackedStringArray:
 	if face.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,12).x<=width-3 or " " not in text:
@@ -1356,7 +1365,7 @@ func top_bar():
 			_lineup[total]=i
 			total+=1
 	var left:=453 if compact else 496
-	var title_text:String=wave.name.to_upper()
+	var title_text:String=Words.caps(wave.name)
 	if Dry.active(game):title_text="TRIAL   /   "+title_text
 	box(260,0,62,45,ENAMEL)
 	if game.overtime:
@@ -1457,7 +1466,7 @@ func _cost_mark(x,y,paint:Color,active:=false):
 
 func card_type_size(text:String,layout:Vector3i)->int:
 	var room:=layout.x-layout.y-(16 if layout.x<160 else 44)
-	return fit_size(text.to_upper(),heavy,layout.z,room)
+	return fit_size(Words.caps(text),heavy,layout.z,room)
 
 func _build_role(key:String)->String:
 	return TIPS[CATALOGUE.find(key)]
@@ -1478,7 +1487,7 @@ func _build_card(i:int,key:String,layout:Vector3i):
 	if compact:keycap(x+4+(span-19)/2,690,str(i+1))
 	else:keycap(x+pitch-32,664,str(i+1))
 	var left:=x+span+8
-	label(left,678,t.name.to_upper(),card_type_size(t.name,layout),STAMP if active else CHALK,-1,heavy)
+	label(left,678,Words.caps(t.name),card_type_size(t.name,layout),STAMP if active else CHALK,-1,heavy)
 	var paint:=STAMP if active else (GOLD if available else ORANGE)
 	_cost_mark(left+7,695,paint,active)
 	label(left+18,701,str(t.cost),18,paint,-1,heavy)
@@ -1686,12 +1695,12 @@ func _refit_card(t:Dictionary,i:int,x:int,w:int):
 	if t.upgrade_cost:_key("alternate" if i else "upgrade",rect,IRON if available else BASE)
 	else:_enamel(rect,BASE)
 	var span:=32 if w<260 or (fork and t.has("stage")) else 52
-	var title:String=path.name.to_upper() if fork else path.cap_name.to_upper()+"   /   "+path.name.to_upper()
+	var title:String=Words.caps(path.name) if fork else Words.caps(path.cap_name)+"   /   "+Words.caps(path.name)
 	var model_level:=mini(3,t.level+1)
 	var model_branch:=branch
 	if t.has("stage"):
 		var next:=Offer.preview(game,t,i==1)
-		var head:=Offer.title(game,t.type,next,fork).to_upper()
+		var head:=Words.caps(Offer.title(game,t.type,next,fork))
 		if not fork:
 			_post_image(t,x+4,684-span/2,span,next.branch,next.level)
 		var left:=x+6 if fork else x+span+8
@@ -1753,7 +1762,7 @@ func workshop(t:Dictionary):
 	var spec:Dictionary=game.tower_spec(t.type)
 	var staged:=t.has("stage")
 	if not (wide and staged):_post_image(t,x,656,27 if staged else 32,t.branch,t.level)
-	var heading:String=spec.name.to_upper()+"   /   L%d"%t.level
+	var heading:String=Words.caps(spec.name)+"   /   L%d"%t.level
 	var stats:=performance(t)
 	if staged:
 		heading=Offer.heading(game,t).to_upper()
@@ -2073,9 +2082,11 @@ func hint():
 		var order:="Drag a crew onto marked ground."
 		if game.fan:order="Cover both grades. The fan clears dust."
 		if game.map.equipment.has("piled"):order="Drag a crew to a numbered pad."
-		if _contract()==3:order=game.map.equipment.ultra_note
+		var tactic:=first_move(game)
+		if tactic:order=tactic
+		elif _contract()==3:order=game.map.equipment.ultra_note
 		elif game.challenge:order=Shifts.TWISTS[_line_stop()] if _contract()==1 else survey.ORDERS[game.map.id]
-		msg=entry_goal(game)+"    /    "+order
+		msg=entry_goal(game)+"    /    "+Words.text(order)
 	elif game.overtime and game.phase=="build" and app.selected<0:
 		msg=forecast()
 		tint=ICE
@@ -2216,7 +2227,7 @@ func field_notes() -> Array:
 		brief=["INFINITE    /    "+_stamp_progress(),"Bank a stamp at 5, 10 and 15 waves held.",
 			"Stand down between waves. Keep all stamps.",ROAD_NOTES[game.map.id]]
 	elif _contract()==1:
-		brief=["CHALLENGE    /    "+Shifts.CHALLENGES[_line_stop()].to_upper(),Shifts.TWISTS[_line_stop()],
+		brief=["CHALLENGE    /    "+Words.caps(Shifts.CHALLENGES[_line_stop()]),Shifts.TWISTS[_line_stop()],
 			"Hold %d waves for the fourth star."%game.waves.size(),ROAD_NOTES[game.map.id]]
 	elif game.overtime:
 		brief=["OVERTIME    /    "+inspection_label(),"Keep water above zero. Each clear counts.",
@@ -2265,7 +2276,7 @@ static func help_hint(tilt:int,trial:=false)->String:
 	return "H    /    Quick help    •    L    /    Field guide    •    K    /    Cycle camera tilt    "+TILTS[tilt]
 
 func guide():
-	frame(80,24,1120,608,"QUICK HELP     /     "+game.map.title.to_upper())
+	frame(80,24,1120,608,"QUICK HELP     /     "+Words.caps(game.map.title))
 	if Dry.active(game):label(976,64,"TRIAL    /    EACH LOAD",16,GOLD,192)
 	else:button("catalog",976,40,192,"L    /    FIELD GUIDE")
 	# The campaign register can include the local job, escorts and the
@@ -2284,7 +2295,7 @@ func guide():
 		var span:=mini(step-4,56)
 		if spec.has("trial"):Dry.ink(self,spec,Vector2(144,mid),span)
 		else:portrait(vehicle_slot(spec),144-span/2,mid-span/2,span)
-		var heading:=vehicle_name(spec).to_upper()
+		var heading:=Words.caps(vehicle_name(spec))
 		var markers:=mid-2
 		label(176,markers,heading,16 if compact else 18,ICE if spec.type=="kite" else GOLD)
 		label(528,markers,"−%d "%arrival_load(spec)+_stock(),15,SUB,120)
@@ -2492,7 +2503,7 @@ func _setting_options(key:String,y:int,choices:Array,selection:int):
 		_setting_choice(key+str(i),Rect2(SET_X+144*i,y,SET_BUTTON,SET_HEIGHT),choices[i],i==selection)
 
 func settings():
-	_fascia(Rect2(208,8,864,704),"SETTINGS","REGIONAL LINE" if app.title_scene else game.map.title.to_upper())
+	_fascia(Rect2(208,8,864,704),"SETTINGS","REGIONAL LINE" if app.title_scene else Words.caps(game.map.title))
 	box(416,92,1,536,RULE)
 	_setting_section(92,"AUDIO")
 	_meter("music",92,"Music")
@@ -2592,11 +2603,11 @@ func _line_exit_only()->bool:
 	return false
 
 func pause_panel():
-	_fascia(Rect2(280,112,720,496),"PAUSED",game.map.title.to_upper())
+	_fascia(Rect2(280,112,720,496),"PAUSED",Words.caps(game.map.title))
 	var wave:Dictionary=game.dispatch()
 	var status:="BUILD" if game.phase=="build" else "%d LEFT"%game.remaining
 	label(320,230,"WAVE  %02d     /     %s"%[wave_number(),status],18,IVORY,256)
-	var heading:String=wave.name.to_upper()
+	var heading:String=Words.caps(wave.name)
 	label(320,264,heading,fit_size(heading,heavy,28,252),CHALK,256,heavy)
 	_gauge(Vector2(448,360),game.water,1.)
 	nut(376,464,11,GOLD)
@@ -2648,7 +2659,7 @@ func leave_confirm(drops_attempt:bool,target:String):
 	elif _contract()==2:notice="Leaving ends this run. Your best wave, stars and banked stamps stay on file."
 	elif not drops_attempt:
 		notice="Continue restores the start of this wave." if game.phase=="wave" else "Continue restores your latest build."
-	label(312,296,game.map.title.to_upper(),25,GOLD,656,heavy)
+	label(312,296,Words.caps(game.map.title),25,GOLD,656,heavy)
 	label(312,328,notice,20,CHALK,656,book)
 	button("resume",512,352,256,"ESC   /   STAY PAUSED",true)
 	box(312,416,656,1,EDGE)
@@ -2681,7 +2692,7 @@ func report_columns(best:Dictionary):
 	var hint:=debrief_tip()
 	var cab:String=game.last_leak if game.phase=="lost" and game.last_leak else game.map.title
 	_enamel(Rect2(520,264,240,56),BASE)
-	label(528,300,cab.to_upper(),fit_size(cab.to_upper(),heavy,23,224),GOLD,224,heavy)
+	label(528,300,Words.caps(cab),fit_size(Words.caps(cab),heavy,23,224),GOLD,224,heavy)
 	for i in 2:label(512,360+i*24,hint[i],19,PAPER,256,book)
 
 # Next or retry is always first in the tab order. Only a choice below
@@ -2692,7 +2703,7 @@ func result_actions(retry:bool,following:String,route_text:String,extra:String):
 		if following:upper.append(["next_stop",Words.line("START {stop}",{"stop":Words.caps(following)})])
 		route_text="ULTRA CONTRACTS"
 	elif retry:upper.append(["retry_wave","Y   /   RETRY WAVE %02d"%wave_number()])
-	elif following:upper.append(["next_stop","NEXT STOP   /   "+following.to_upper()])
+	elif following:upper.append(["next_stop",Words.line("NEXT STOP   /   {stop}",{"stop":Words.caps(following)})])
 	if _contract() in [0,1] and game.phase=="won":upper.append(["keep_going","KEEP GOING   /   INFINITE"])
 	if route_text:upper.append(["route",route_text])
 	if upper.is_empty():
@@ -2727,7 +2738,7 @@ func _best_tower(best:Dictionary):
 		var path:Dictionary=game.tower_paths(best.type)[best.branch]
 		crew+="    /    "+(path.cap_name if best.level==3 else path.name)
 	portrait(tower_slot(CATALOGUE.find(best.type),best.branch),584,256,112,best.branch,best.level)
-	label(512,400,crew.to_upper(),fit_size(crew.to_upper(),heavy,18,248),IVORY,256,heavy)
+	label(512,400,Words.caps(crew),fit_size(Words.caps(crew),heavy,18,248),IVORY,256,heavy)
 	label(512,424,"Most impact this shift",17,SUB,256,book)
 
 func _earnings():
@@ -2846,8 +2857,8 @@ func outcome():
 
 func confirm():
 	var previous=app.checkpoint_preview()
-	_fascia(Rect2(272,176,736,368),"REPLACE CHECKPOINT?","DIESEL BERTH" if previous.reserve_id=="fuel" else previous.map.title.to_upper())
-	var notice:="%s  %02d     /     %s"%["OVERTIME" if previous.overtime else "WAVE",previous.wave,previous.dispatch().name.to_upper()]
+	_fascia(Rect2(272,176,736,368),"REPLACE CHECKPOINT?","DIESEL BERTH" if previous.reserve_id=="fuel" else Words.caps(previous.map.title))
+	var notice:="%s  %02d     /     %s"%["OVERTIME" if previous.overtime else "WAVE",previous.wave,Words.caps(previous.dispatch().name)]
 	label(312,296,notice,fit_size(notice,heavy,25,656),GOLD,656,heavy)
 	button("resume",512,320,256,"KEEP CURRENT RUN",true)
 	box(312,384,656,1,EDGE)

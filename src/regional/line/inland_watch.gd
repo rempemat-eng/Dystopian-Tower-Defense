@@ -18,7 +18,7 @@ const LOCK:=[
 	["Above the ropes",4.76,1.08,5.8,"kkrp kkr hnk oz nksnk kpk rkkn pps",
 		"Watch where the new flight path turns above the east bank."],
 	["Pinch point",4.28,1.09,5.68,"ptp krr ppr rpz pnn zhr prr pks bpk",
-		"Road comb Q1 stops a Pinch cab sprinting out of a queue."],
+		"Road comb L1 stops a Pinch cab sprinting out of a queue."],
 	["The head rigger",5.61,.91,5.2,"rpk nnkt zrpk tpk krk tkkp znpr rks prk",
 		"Cut the foreman’s carts before the tractor reaches the table."],
 	["Towpath patrol",3.8,1.17,6.23,"brb nrs hk ppb zr rrs bro kk",

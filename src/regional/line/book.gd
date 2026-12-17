@@ -34,24 +34,26 @@ const BEAT:=[
 	"The bore road is under snow. Keep enough oil to run the ploughs to the spring.",
 	"The original intake is open. Three gates stand between the Board and the spring house.",
 	"The towns open their taps at dawn. Stop the Board from pumping out the main overnight."]
+# The same sentence appears on the route ticket and beside the first
+# placement. Each gives a move that works without a particular loadout.
 const MOVE:=[
-	"Build beside the junction. The same tanker comes past twice.",
-	"Cover both grades. The fan sweeps chalk off the merge.",
-	"Build on firm ground. Lift a wreck before it turns into another truck.",
-	"Read the tide board. Drain the bank where tenders can pass the queue.",
-	"Cut the water cart. Cash it in or let it block the next crossing.",
-	"Keep a Night watch on the shortcut or build close to both roads.",
-	"Hold a sling on the way down or save the brake for the floating workshop.",
-	"Watch the vents. Stop the Travelling boiler before it opens the shoulder.",
-	"Cover the return bend and the short flume. The header washes the bend every 13 seconds.",
-	"Guard both doors. A mortar can fire over a parked shutter.",
-	"Crossfire breaks Bowser armour. Watch the north cut when the wind drops.",
-	"Guard both slips. A moving gun takes time to cross the chain.",
-	"Build on the banks. Take a wreck before the backwash or keep it on the bridge.",
-	"Aim down the turnout. Finish the line of trucks before the snow roof hides it.",
-	"Watch the gate outside the lamp beam. A close gun spots a Covered dray.",
-	"Both avenues draw from one tank. Break the pump train at each coupling."]
-const LEVELS:=["Crossing","Two grades","Salt banks","Rising tide","Queues","Sight lines","Lift timing","Steam & ice","Header wash","Two doors","Crosswind","Two slips","Backwash","Snow roof","Three gates","Two taps"]
+	"Build by the crossing to hit the same convoy twice.",
+	"Cover the bend where both quarry roads meet.",
+	"Lift a wreck with the crane before a flatbed can rebuild it.",
+	"Drain a flooded bank to stop Tenders passing the queue.",
+	"Cover the west bank while trucks wait to cross one at a time.",
+	"Build close to the shortcut to spot Covered drays.",
+	"Brake the lift with F to hold a Sling carrier in range.",
+	"Stop the Service van by the north pond before both roads speed up.",
+	"Cover the return bend where the wash slows traffic.",
+	"Fire over a shutter with shells or stop the lorry raising it.",
+	"Cover the north shoulder where riders pass between gusts.",
+	"Keep a gun at each slip so one landing never goes unguarded.",
+	"Click a wreck for scrap before the wash floods its bank.",
+	"Aim down the straight where trucks emerge from the snow roof.",
+	"Keep a gun close to a dark gate to spot Covered drays.",
+	"Cover both avenues because either tap can drain the town tank."]
+const LEVELS:=["Crossing","Quarry bend","Yard crane","Rising tide","Queues","Sight lines","Lift timing","Steam & ice","Header wash","Two doors","Crosswind","Two slips","Backwash","Snow roof","Three gates","Two taps"]
 const SLOTS:=[5,5,6,6,6,6,6,6,6,6,6,6,6,6,6,6]
 const DEFAULTS:=[
 	["repeater","comb","mortar","winch","pitch"],

@@ -1,0 +1,1013 @@
+Stop,Order,Wave,Second,Post,Crew,Tier,Scrap
+Deadwater Pass,GOOD,1,0.0,2,Stovepipe,I,130
+Deadwater Pass,GOOD,1,0.0,1,Ratchet,II,16
+Deadwater Pass,WEAK,1,0.0,2,Stovepipe,I,130
+Deadwater Pass,WEAK,1,0.0,1,Ratchet,II,16
+Deadwater Pass,A,1,0.0,2,Stovepipe,I,130
+Deadwater Pass,B,1,0.0,2,Ratchet,I,70
+Deadwater Pass,B,1,0.0,1,Ratchet,II,16
+Deadwater Pass,B,1,2.0,1,Ratchet,III,21
+Deadwater Pass,B,1,4.0,1,Ratchet,R1,28
+Deadwater Pass,B,1,6.0,2,Ratchet,II,16
+Deadwater Pass,GOOD,2,0.0,1,Ratchet,III,21
+Deadwater Pass,GOOD,2,2.0,1,Ratchet,R1,28
+Deadwater Pass,WEAK,2,0.0,1,Ratchet,III,21
+Deadwater Pass,WEAK,2,0.0,1,Ratchet,R1,28
+Deadwater Pass,A,2,0.0,3,Tow hook,I,100
+Deadwater Pass,A,2,0.0,2,Stovepipe,II,29
+Deadwater Pass,B,2,0.0,2,Ratchet,III,21
+Deadwater Pass,B,2,2.0,2,Ratchet,R1,28
+Deadwater Pass,GOOD,3,0.0,2,Stovepipe,II,29
+Deadwater Pass,GOOD,3,2.0,2,Stovepipe,III,38
+Deadwater Pass,GOOD,3,4.0,2,Stovepipe,L1,48
+Deadwater Pass,GOOD,3,30.0,2,Stovepipe,L2,73
+Deadwater Pass,WEAK,3,0.0,3,Ratchet,I,70
+Deadwater Pass,WEAK,3,0.0,2,Stovepipe,II,29
+Deadwater Pass,A,3,0.0,2,Stovepipe,III,38
+Deadwater Pass,A,3,2.0,2,Stovepipe,L1,48
+Deadwater Pass,A,3,30.0,2,Stovepipe,L2,73
+Deadwater Pass,B,3,0.0,2,Ratchet,R2,46
+Deadwater Pass,B,3,2.0,2,Ratchet,R3,89
+Deadwater Pass,B,3,30.0,1,Ratchet,R2,46
+Deadwater Pass,B,3,60.0,1,Ratchet,R3,89
+Deadwater Pass,GOOD,4,15.0,2,Stovepipe,L3,140
+Deadwater Pass,GOOD,4,45.0,1,Ratchet,R2,46
+Deadwater Pass,WEAK,4,0.0,2,Stovepipe,III,38
+Deadwater Pass,WEAK,4,0.0,2,Stovepipe,L1,48
+Deadwater Pass,A,4,45.0,2,Stovepipe,L3,140
+Deadwater Pass,A,4,60.0,3,Tow hook,II,24
+Deadwater Pass,B,4,45.0,3,Ratchet,I,70
+Deadwater Pass,B,4,45.0,3,Ratchet,II,16
+Deadwater Pass,B,4,60.0,3,Ratchet,III,21
+Deadwater Pass,GOOD,5,60.0,1,Ratchet,R3,89
+Deadwater Pass,WEAK,5,0.0,4,Tow hook,I,100
+Deadwater Pass,A,5,0.0,3,Tow hook,III,31
+Deadwater Pass,A,5,60.0,3,Tow hook,R1,40
+Deadwater Pass,B,5,0.0,3,Ratchet,R1,28
+Deadwater Pass,B,5,60.0,3,Ratchet,R2,46
+Deadwater Pass,GOOD,6,60.0,3,Tow hook,I,100
+Deadwater Pass,WEAK,6,0.0,1,Ratchet,R2,46
+Deadwater Pass,A,6,30.0,3,Tow hook,R2,55
+Deadwater Pass,B,6,60.0,3,Ratchet,R3,89
+Deadwater Pass,GOOD,7,15.0,3,Tow hook,II,24
+Deadwater Pass,GOOD,7,45.0,3,Tow hook,III,31
+Deadwater Pass,WEAK,7,0.0,1,Ratchet,R3,89
+Deadwater Pass,A,7,45.0,3,Tow hook,R3,106
+Deadwater Pass,GOOD,8,0.0,3,Tow hook,R1,40
+Deadwater Pass,GOOD,8,30.0,3,Tow hook,R2,55
+Deadwater Pass,WEAK,8,0.0,2,Stovepipe,L2,73
+Deadwater Pass,A,8,45.0,4,Stovepipe,I,130
+Deadwater Pass,A,8,45.0,4,Stovepipe,II,29
+Deadwater Pass,B,8,0.0,4,Tow hook,I,100
+Deadwater Pass,B,8,30.0,4,Tow hook,II,24
+Deadwater Pass,B,8,60.0,4,Tow hook,III,31
+Deadwater Pass,GOOD,9,0.0,3,Tow hook,R3,106
+Deadwater Pass,GOOD,9,90.0,4,Ratchet,I,70
+Deadwater Pass,WEAK,9,0.0,2,Stovepipe,L3,140
+Deadwater Pass,A,9,0.0,4,Stovepipe,III,38
+Deadwater Pass,A,9,60.0,4,Stovepipe,L1,48
+Deadwater Pass,B,9,0.0,4,Tow hook,L1,40
+Deadwater Pass,B,9,75.0,4,Tow hook,L2,55
+Deadwater Pass,GOOD,10,0.0,4,Ratchet,II,16
+Deadwater Pass,GOOD,10,2.0,4,Ratchet,III,21
+Deadwater Pass,GOOD,10,45.0,4,Ratchet,R1,28
+Deadwater Pass,A,10,0.0,4,Stovepipe,L2,73
+Deadwater Pass,GOOD,11,30.0,4,Ratchet,R2,46
+Deadwater Pass,GOOD,11,90.0,4,Ratchet,R3,89
+Deadwater Pass,A,11,60.0,4,Stovepipe,L3,140
+Deadwater Pass,B,11,0.0,4,Tow hook,L3,106
+Deadwater Pass,B,11,75.0,5,Ratchet,I,70
+Deadwater Pass,B,11,75.0,5,Ratchet,II,16
+Deadwater Pass,B,12,15.0,5,Ratchet,III,21
+Deadwater Pass,B,12,30.0,5,Ratchet,R1,28
+Deadwater Pass,B,12,60.0,5,Ratchet,R2,46
+Deadwater Pass,GOOD,13,15.0,5,Stovepipe,I,130
+Deadwater Pass,GOOD,13,60.0,5,Stovepipe,II,29
+Deadwater Pass,GOOD,13,62.0,5,Stovepipe,III,38
+Deadwater Pass,A,13,0.0,5,Stovepipe,I,130
+Deadwater Pass,A,13,30.0,5,Stovepipe,II,29
+Deadwater Pass,A,13,45.0,5,Stovepipe,III,38
+Deadwater Pass,B,13,45.0,5,Ratchet,R3,89
+Deadwater Pass,GOOD,14,0.0,5,Stovepipe,L1,48
+Deadwater Pass,GOOD,14,60.0,5,Stovepipe,L2,73
+Deadwater Pass,A,14,0.0,5,Stovepipe,L1,48
+Deadwater Pass,B,14,0.0,6,Ratchet,I,70
+Deadwater Pass,B,14,30.0,6,Ratchet,II,16
+Deadwater Pass,B,14,45.0,6,Ratchet,III,21
+Deadwater Pass,B,14,47.0,6,Ratchet,R1,28
+Deadwater Pass,A,15,0.0,5,Stovepipe,L2,73
+Deadwater Pass,B,15,45.0,6,Ratchet,R2,46
+Deadwater Pass,GOOD,16,0.0,5,Stovepipe,L3,140
+Deadwater Pass,A,16,30.0,5,Stovepipe,L3,140
+Deadwater Pass,B,16,0.0,6,Ratchet,R3,89
+Deadwater Pass,B,16,75.0,7,Tow hook,I,100
+Deadwater Pass,GOOD,17,0.0,6,Tow hook,I,100
+Deadwater Pass,GOOD,17,30.0,6,Tow hook,II,24
+Deadwater Pass,GOOD,17,60.0,6,Tow hook,III,31
+Deadwater Pass,GOOD,17,75.0,6,Tow hook,R1,40
+Deadwater Pass,A,17,30.0,6,Tow hook,I,100
+Deadwater Pass,A,17,30.0,6,Tow hook,II,24
+Deadwater Pass,B,17,30.0,7,Tow hook,II,24
+Deadwater Pass,B,17,45.0,7,Tow hook,III,31
+Deadwater Pass,B,17,75.0,7,Tow hook,R1,40
+Deadwater Pass,GOOD,18,30.0,7,Ratchet,I,70
+Deadwater Pass,GOOD,18,75.0,8,Ratchet,I,70
+Deadwater Pass,GOOD,18,75.0,7,Ratchet,II,16
+Deadwater Pass,A,18,0.0,6,Tow hook,III,31
+Deadwater Pass,A,18,15.0,6,Tow hook,R1,40
+Deadwater Pass,A,18,30.0,6,Tow hook,R2,55
+Deadwater Pass,B,18,60.0,7,Tow hook,R2,55
+Limekiln Cut,GOOD,1,0.0,2,Stovepipe,I,130
+Limekiln Cut,GOOD,1,0.0,2,Stovepipe,II,29
+Limekiln Cut,WEAK,1,0.0,2,Stovepipe,I,130
+Limekiln Cut,WEAK,1,0.0,2,Stovepipe,II,29
+Limekiln Cut,A,1,0.0,2,Stovepipe,I,130
+Limekiln Cut,B,1,0.0,1,Ratchet,II,16
+Limekiln Cut,B,1,2.0,1,Ratchet,III,21
+Limekiln Cut,B,1,4.0,1,Ratchet,R1,28
+Limekiln Cut,GOOD,2,0.0,2,Stovepipe,III,38
+Limekiln Cut,WEAK,2,0.0,2,Stovepipe,III,38
+Limekiln Cut,A,2,0.0,3,Gun nest,I,96
+Limekiln Cut,A,2,0.0,2,Stovepipe,II,29
+Limekiln Cut,B,2,0.0,2,Gun nest,I,96
+Limekiln Cut,B,2,0.0,2,Gun nest,II,20
+Limekiln Cut,B,2,2.0,2,Gun nest,III,27
+Limekiln Cut,GOOD,3,0.0,2,Stovepipe,L1,48
+Limekiln Cut,GOOD,3,2.0,1,Ratchet,II,16
+Limekiln Cut,GOOD,3,4.0,1,Ratchet,III,21
+Limekiln Cut,GOOD,3,6.0,1,Ratchet,R1,28
+Limekiln Cut,GOOD,3,30.0,2,Stovepipe,L2,73
+Limekiln Cut,WEAK,3,0.0,3,Cloudburst,I,90
+Limekiln Cut,WEAK,3,0.0,2,Stovepipe,L1,48
+Limekiln Cut,A,3,0.0,2,Stovepipe,III,38
+Limekiln Cut,A,3,2.0,2,Stovepipe,L1,48
+Limekiln Cut,A,3,30.0,2,Stovepipe,L2,73
+Limekiln Cut,B,3,0.0,2,Gun nest,R1,34
+Limekiln Cut,B,3,2.0,1,Ratchet,R2,46
+Limekiln Cut,B,3,30.0,1,Ratchet,R3,89
+Limekiln Cut,B,3,45.0,2,Gun nest,R2,52
+Limekiln Cut,GOOD,4,15.0,2,Stovepipe,L3,140
+Limekiln Cut,WEAK,4,0.0,1,Ratchet,II,16
+Limekiln Cut,WEAK,4,0.0,1,Ratchet,III,21
+Limekiln Cut,WEAK,4,0.0,1,Ratchet,L1,28
+Limekiln Cut,A,4,0.0,2,Stovepipe,L3,140
+Limekiln Cut,A,4,60.0,4,Cloudburst,I,90
+Limekiln Cut,B,4,30.0,2,Gun nest,R3,100
+Limekiln Cut,GOOD,5,45.0,3,Stovepipe,I,130
+Limekiln Cut,WEAK,5,0.0,4,Stovepipe,I,130
+Limekiln Cut,A,5,0.0,3,Gun nest,II,20
+Limekiln Cut,A,5,45.0,3,Gun nest,III,27
+Limekiln Cut,B,5,0.0,3,Ratchet,I,70
+Limekiln Cut,B,5,0.0,3,Ratchet,II,16
+Limekiln Cut,B,5,30.0,3,Ratchet,III,21
+Limekiln Cut,B,5,60.0,3,Ratchet,R1,28
+Limekiln Cut,GOOD,6,45.0,4,Cloudburst,I,90
+Limekiln Cut,GOOD,6,75.0,1,Ratchet,R2,46
+Limekiln Cut,WEAK,6,0.0,2,Stovepipe,L2,73
+Limekiln Cut,A,6,0.0,3,Gun nest,R1,34
+Limekiln Cut,A,6,30.0,3,Gun nest,R2,52
+Limekiln Cut,B,6,30.0,3,Ratchet,R2,46
+Limekiln Cut,A,7,45.0,3,Gun nest,R3,100
+Limekiln Cut,A,7,47.0,4,Cloudburst,II,19
+Limekiln Cut,B,7,30.0,3,Ratchet,R3,89
+Limekiln Cut,GOOD,8,0.0,1,Ratchet,R3,89
+Limekiln Cut,GOOD,8,30.0,3,Stovepipe,II,29
+Limekiln Cut,GOOD,8,45.0,3,Stovepipe,III,38
+Limekiln Cut,GOOD,8,75.0,3,Stovepipe,L1,48
+Limekiln Cut,WEAK,8,0.0,2,Stovepipe,L3,140
+Limekiln Cut,A,8,0.0,4,Cloudburst,III,25
+Limekiln Cut,A,8,30.0,4,Cloudburst,R1,32
+Limekiln Cut,A,8,60.0,4,Cloudburst,R2,55
+Limekiln Cut,B,8,30.0,4,Gun nest,I,96
+Limekiln Cut,B,8,30.0,4,Gun nest,II,20
+Limekiln Cut,B,8,60.0,4,Gun nest,III,27
+Limekiln Cut,GOOD,9,60.0,3,Stovepipe,L2,73
+Limekiln Cut,WEAK,9,0.0,4,Stovepipe,II,29
+Limekiln Cut,WEAK,9,0.0,4,Stovepipe,III,38
+Limekiln Cut,WEAK,9,0.0,4,Stovepipe,L1,48
+Limekiln Cut,A,9,60.0,4,Cloudburst,R3,106
+Limekiln Cut,B,9,0.0,4,Gun nest,L1,34
+Limekiln Cut,B,9,45.0,4,Gun nest,L2,52
+Limekiln Cut,B,10,45.0,4,Gun nest,L3,100
+Limekiln Cut,GOOD,11,60.0,3,Stovepipe,L3,140
+Limekiln Cut,GOOD,11,75.0,4,Cloudburst,II,19
+Limekiln Cut,GOOD,11,77.0,4,Cloudburst,III,25
+Limekiln Cut,A,11,60.0,5,Stovepipe,I,130
+Limekiln Cut,A,11,75.0,5,Stovepipe,II,29
+Limekiln Cut,B,11,60.0,5,Ratchet,I,70
+Limekiln Cut,GOOD,12,45.0,4,Cloudburst,L1,32
+Limekiln Cut,A,12,30.0,5,Stovepipe,III,38
+Limekiln Cut,B,12,0.0,5,Ratchet,II,16
+Limekiln Cut,B,12,2.0,5,Ratchet,III,21
+Limekiln Cut,B,12,30.0,5,Ratchet,R1,28
+Limekiln Cut,GOOD,13,0.0,4,Cloudburst,L2,55
+Limekiln Cut,GOOD,13,75.0,4,Cloudburst,L3,106
+Limekiln Cut,A,13,0.0,5,Stovepipe,R1,48
+Limekiln Cut,A,13,45.0,5,Stovepipe,R2,73
+Limekiln Cut,B,13,0.0,5,Ratchet,R2,46
+Limekiln Cut,B,13,45.0,5,Ratchet,R3,89
+Limekiln Cut,B,14,45.0,6,Cloudburst,I,90
+Limekiln Cut,GOOD,15,30.0,5,Pitch pot,I,95
+Limekiln Cut,GOOD,15,45.0,5,Pitch pot,II,21
+Limekiln Cut,GOOD,15,60.0,5,Pitch pot,III,28
+Limekiln Cut,A,15,15.0,5,Stovepipe,R3,140
+Limekiln Cut,B,15,0.0,6,Cloudburst,II,19
+Limekiln Cut,B,15,45.0,6,Cloudburst,III,25
+Limekiln Cut,B,15,60.0,6,Cloudburst,L1,32
+Limekiln Cut,GOOD,16,0.0,5,Pitch pot,L1,35
+Limekiln Cut,GOOD,16,75.0,6,Ratchet,I,70
+Limekiln Cut,A,16,0.0,6,Pitch pot,I,95
+Limekiln Cut,A,16,30.0,6,Pitch pot,II,21
+Limekiln Cut,A,16,60.0,6,Pitch pot,III,28
+Limekiln Cut,A,16,62.0,6,Pitch pot,L1,35
+Limekiln Cut,B,16,30.0,6,Cloudburst,L2,55
+Limekiln Cut,GOOD,17,45.0,7,Ratchet,I,70
+Limekiln Cut,GOOD,17,60.0,6,Ratchet,II,16
+Limekiln Cut,GOOD,17,62.0,6,Ratchet,III,21
+Limekiln Cut,A,17,30.0,6,Pitch pot,L2,62
+Limekiln Cut,B,17,15.0,6,Cloudburst,L3,106
+Limekiln Cut,B,17,60.0,7,Ratchet,I,70
+Limekiln Cut,GOOD,18,0.0,6,Ratchet,R1,28
+Limekiln Cut,GOOD,18,2.0,7,Ratchet,II,16
+Limekiln Cut,GOOD,18,30.0,7,Ratchet,III,21
+Limekiln Cut,GOOD,18,32.0,7,Ratchet,L1,28
+Limekiln Cut,GOOD,18,75.0,5,Pitch pot,L2,62
+Limekiln Cut,A,18,30.0,6,Pitch pot,L3,119
+Limekiln Cut,A,18,75.0,7,Stovepipe,I,130
+Limekiln Cut,B,18,0.0,7,Ratchet,II,16
+Limekiln Cut,B,18,2.0,7,Ratchet,III,21
+Limekiln Cut,B,18,30.0,7,Ratchet,R1,28
+Limekiln Cut,B,18,60.0,7,Ratchet,R2,46
+Salt Exchange,GOOD,1,0.0,2,Stovepipe,I,130
+Salt Exchange,WEAK,1,0.0,2,Stovepipe,I,130
+Salt Exchange,WEAK,1,0.0,1,Ratchet,II,16
+Salt Exchange,A,1,0.0,2,Stovepipe,I,130
+Salt Exchange,B,1,0.0,2,Road comb,I,75
+Salt Exchange,B,1,0.0,1,Ratchet,II,16
+Salt Exchange,B,1,2.0,1,Ratchet,III,21
+Salt Exchange,B,1,4.0,1,Ratchet,R1,28
+Salt Exchange,GOOD,2,0.0,3,Ratchet,I,70
+Salt Exchange,WEAK,2,0.0,1,Ratchet,III,21
+Salt Exchange,WEAK,2,0.0,1,Ratchet,L1,28
+Salt Exchange,A,2,0.0,3,Long sight,I,115
+Salt Exchange,B,2,0.0,1,Ratchet,R2,46
+Salt Exchange,GOOD,3,0.0,2,Stovepipe,II,29
+Salt Exchange,GOOD,3,2.0,2,Stovepipe,III,38
+Salt Exchange,GOOD,3,4.0,2,Stovepipe,L1,48
+Salt Exchange,GOOD,3,6.0,1,Ratchet,II,16
+Salt Exchange,GOOD,3,8.0,1,Ratchet,III,21
+Salt Exchange,GOOD,3,15.0,1,Ratchet,R1,28
+Salt Exchange,GOOD,3,60.0,4,Cloudburst,I,90
+Salt Exchange,WEAK,3,0.0,2,Stovepipe,II,29
+Salt Exchange,WEAK,3,0.0,2,Stovepipe,III,38
+Salt Exchange,WEAK,3,0.0,2,Stovepipe,L1,48
+Salt Exchange,A,3,0.0,2,Stovepipe,II,29
+Salt Exchange,A,3,2.0,2,Stovepipe,III,38
+Salt Exchange,A,3,4.0,2,Stovepipe,L1,48
+Salt Exchange,A,3,15.0,2,Stovepipe,L2,73
+Salt Exchange,B,3,0.0,1,Ratchet,R3,89
+Salt Exchange,B,3,2.0,2,Road comb,II,16
+Salt Exchange,B,3,4.0,2,Road comb,III,21
+Salt Exchange,B,3,6.0,2,Road comb,L1,27
+Salt Exchange,B,3,15.0,2,Road comb,L2,42
+Salt Exchange,B,3,60.0,2,Road comb,L3,82
+Salt Exchange,GOOD,4,30.0,2,Stovepipe,L2,73
+Salt Exchange,WEAK,4,0.0,2,Stovepipe,L2,73
+Salt Exchange,A,4,0.0,2,Stovepipe,L3,140
+Salt Exchange,A,4,30.0,3,Long sight,II,22
+Salt Exchange,A,4,32.0,3,Long sight,III,29
+Salt Exchange,A,4,45.0,3,Long sight,R1,36
+Salt Exchange,B,4,45.0,3,Long sight,I,115
+Salt Exchange,B,4,60.0,3,Long sight,II,22
+Salt Exchange,GOOD,5,30.0,2,Stovepipe,L3,140
+Salt Exchange,GOOD,5,32.0,3,Ratchet,II,16
+Salt Exchange,GOOD,5,34.0,3,Ratchet,III,21
+Salt Exchange,WEAK,5,0.0,2,Stovepipe,L3,140
+Salt Exchange,A,5,30.0,4,Cloudburst,I,90
+Salt Exchange,B,5,0.0,3,Long sight,III,29
+Salt Exchange,B,5,30.0,3,Long sight,L1,36
+Salt Exchange,B,5,60.0,3,Long sight,L2,68
+Salt Exchange,GOOD,6,0.0,3,Ratchet,R1,28
+Salt Exchange,GOOD,6,60.0,3,Ratchet,R2,46
+Salt Exchange,WEAK,6,0.0,1,Ratchet,L2,46
+Salt Exchange,A,6,45.0,3,Long sight,R2,68
+Salt Exchange,GOOD,7,30.0,3,Ratchet,R3,89
+Salt Exchange,GOOD,7,75.0,1,Ratchet,R2,46
+Salt Exchange,WEAK,7,0.0,1,Ratchet,L3,89
+Salt Exchange,A,7,45.0,3,Long sight,R3,132
+Salt Exchange,A,7,60.0,4,Cloudburst,II,19
+Salt Exchange,B,7,30.0,3,Long sight,L3,132
+Salt Exchange,GOOD,8,60.0,1,Ratchet,R3,89
+Salt Exchange,WEAK,8,0.0,3,Cloudburst,I,90
+Salt Exchange,A,8,0.0,4,Cloudburst,III,25
+Salt Exchange,A,8,60.0,4,Cloudburst,L1,32
+Salt Exchange,B,8,45.0,4,Ratchet,I,70
+Salt Exchange,B,8,60.0,4,Ratchet,II,16
+Salt Exchange,B,8,62.0,4,Ratchet,III,21
+Salt Exchange,B,8,75.0,4,Ratchet,R1,28
+Salt Exchange,GOOD,9,15.0,4,Cloudburst,II,19
+Salt Exchange,GOOD,9,60.0,4,Cloudburst,III,25
+Salt Exchange,GOOD,9,62.0,4,Cloudburst,R1,32
+Salt Exchange,WEAK,9,0.0,4,Ratchet,I,70
+Salt Exchange,A,9,0.0,4,Cloudburst,L2,55
+Salt Exchange,B,9,60.0,4,Ratchet,R2,46
+Salt Exchange,GOOD,10,30.0,4,Cloudburst,R2,55
+Salt Exchange,A,10,15.0,4,Cloudburst,L3,106
+Salt Exchange,B,10,45.0,4,Ratchet,R3,89
+Salt Exchange,GOOD,11,90.0,4,Cloudburst,R3,106
+Salt Exchange,A,12,0.0,5,Long sight,I,115
+Salt Exchange,A,12,30.0,5,Long sight,II,22
+Salt Exchange,A,12,60.0,5,Long sight,III,29
+Salt Exchange,A,12,75.0,5,Long sight,R1,36
+Salt Exchange,B,12,0.0,5,Tow hook,I,100
+Salt Exchange,B,12,45.0,5,Tow hook,II,24
+Salt Exchange,B,12,60.0,5,Tow hook,III,31
+Salt Exchange,GOOD,13,45.0,5,Long sight,I,115
+Salt Exchange,GOOD,13,45.0,5,Long sight,II,22
+Salt Exchange,GOOD,13,60.0,5,Long sight,III,29
+Salt Exchange,A,13,30.0,5,Long sight,R2,68
+Salt Exchange,B,13,0.0,5,Tow hook,L1,40
+Salt Exchange,B,13,45.0,5,Tow hook,L2,55
+Salt Exchange,GOOD,14,0.0,5,Long sight,R1,36
+Salt Exchange,GOOD,14,75.0,5,Long sight,R2,68
+Salt Exchange,A,14,75.0,5,Long sight,R3,132
+Salt Exchange,B,14,60.0,5,Tow hook,L3,106
+Salt Exchange,GOOD,16,60.0,5,Long sight,R3,132
+Salt Exchange,A,16,45.0,6,Tow hook,I,100
+Salt Exchange,A,16,60.0,6,Tow hook,II,24
+Salt Exchange,B,16,45.0,6,Long sight,I,115
+Salt Exchange,B,16,45.0,6,Long sight,II,22
+Salt Exchange,B,16,60.0,6,Long sight,III,29
+Salt Exchange,GOOD,17,45.0,6,Tow hook,I,100
+Salt Exchange,A,17,0.0,6,Tow hook,III,31
+Salt Exchange,A,17,15.0,6,Tow hook,L1,40
+Salt Exchange,A,17,75.0,6,Tow hook,L2,55
+Salt Exchange,B,17,15.0,6,Long sight,R1,36
+Salt Exchange,B,17,60.0,6,Long sight,R2,68
+Salt Exchange,GOOD,18,30.0,7,Ratchet,I,70
+Salt Exchange,GOOD,18,60.0,6,Tow hook,II,24
+Salt Exchange,GOOD,18,90.0,6,Tow hook,III,31
+Salt Exchange,GOOD,18,92.0,6,Tow hook,L1,40
+Salt Exchange,A,18,90.0,6,Tow hook,L3,106
+Salt Exchange,B,18,90.0,6,Long sight,R3,132
+Low Tide Works,GOOD,1,0.0,2,Stovepipe,I,130
+Low Tide Works,GOOD,1,0.0,1,Ratchet,II,16
+Low Tide Works,WEAK,1,0.0,2,Stovepipe,I,130
+Low Tide Works,A,1,0.0,2,Stovepipe,I,130
+Low Tide Works,A,1,0.0,2,Stovepipe,II,29
+Low Tide Works,A,1,2.0,2,Stovepipe,III,38
+Low Tide Works,B,1,0.0,2,Standpipe,I,125
+Low Tide Works,GOOD,2,0.0,1,Ratchet,III,21
+Low Tide Works,GOOD,2,2.0,1,Ratchet,L1,28
+Low Tide Works,WEAK,2,0.0,3,Ratchet,I,70
+Low Tide Works,WEAK,2,0.0,1,Ratchet,II,16
+Low Tide Works,A,2,0.0,2,Stovepipe,L1,48
+Low Tide Works,B,2,0.0,3,Ratchet,I,70
+Low Tide Works,B,2,0.0,1,Ratchet,II,16
+Low Tide Works,GOOD,3,0.0,3,Cloudburst,I,90
+Low Tide Works,GOOD,3,0.0,2,Stovepipe,II,29
+Low Tide Works,GOOD,3,2.0,2,Stovepipe,III,38
+Low Tide Works,GOOD,3,4.0,2,Stovepipe,L1,48
+Low Tide Works,GOOD,3,60.0,2,Stovepipe,L2,73
+Low Tide Works,WEAK,3,0.0,1,Ratchet,III,21
+Low Tide Works,WEAK,3,0.0,1,Ratchet,L1,28
+Low Tide Works,A,3,0.0,2,Stovepipe,L2,73
+Low Tide Works,A,3,15.0,2,Stovepipe,L3,140
+Low Tide Works,A,3,45.0,3,Cloudburst,I,90
+Low Tide Works,B,3,0.0,1,Ratchet,III,21
+Low Tide Works,B,3,2.0,1,Ratchet,R1,28
+Low Tide Works,B,3,4.0,1,Ratchet,R2,46
+Low Tide Works,B,3,6.0,1,Ratchet,R3,89
+Low Tide Works,B,3,30.0,2,Standpipe,II,26
+Low Tide Works,B,3,32.0,2,Standpipe,III,35
+Low Tide Works,GOOD,4,60.0,2,Stovepipe,L3,140
+Low Tide Works,WEAK,4,0.0,4,Cloudburst,I,90
+Low Tide Works,WEAK,4,0.0,2,Stovepipe,II,29
+Low Tide Works,WEAK,4,0.0,2,Stovepipe,III,38
+Low Tide Works,WEAK,4,0.0,2,Stovepipe,L1,48
+Low Tide Works,A,4,0.0,3,Cloudburst,II,19
+Low Tide Works,A,4,2.0,3,Cloudburst,III,25
+Low Tide Works,A,4,15.0,3,Cloudburst,R1,32
+Low Tide Works,A,4,45.0,3,Cloudburst,R2,55
+Low Tide Works,B,4,0.0,2,Standpipe,L1,44
+Low Tide Works,B,4,2.0,2,Standpipe,L2,66
+Low Tide Works,GOOD,5,0.0,1,Ratchet,L2,46
+Low Tide Works,GOOD,5,45.0,1,Ratchet,L3,89
+Low Tide Works,WEAK,5,0.0,2,Stovepipe,L2,73
+Low Tide Works,A,5,30.0,3,Cloudburst,R3,106
+Low Tide Works,B,5,0.0,2,Standpipe,L3,128
+Low Tide Works,B,5,2.0,3,Ratchet,II,16
+Low Tide Works,B,5,4.0,3,Ratchet,III,21
+Low Tide Works,B,5,30.0,3,Ratchet,R1,28
+Low Tide Works,WEAK,6,0.0,2,Stovepipe,L3,140
+Low Tide Works,A,6,75.0,4,Stovepipe,I,130
+Low Tide Works,B,6,0.0,3,Ratchet,R2,46
+Low Tide Works,GOOD,7,0.0,4,Stovepipe,I,130
+Low Tide Works,GOOD,7,0.0,4,Stovepipe,II,29
+Low Tide Works,GOOD,7,60.0,4,Stovepipe,III,38
+Low Tide Works,WEAK,7,0.0,3,Ratchet,II,16
+Low Tide Works,WEAK,7,0.0,3,Ratchet,III,21
+Low Tide Works,WEAK,7,0.0,3,Ratchet,R1,28
+Low Tide Works,A,7,0.0,4,Stovepipe,II,29
+Low Tide Works,A,7,60.0,4,Stovepipe,III,38
+Low Tide Works,A,7,62.0,4,Stovepipe,L1,48
+Low Tide Works,B,7,0.0,3,Ratchet,R3,89
+Low Tide Works,GOOD,8,0.0,4,Stovepipe,L1,48
+Low Tide Works,GOOD,8,15.0,3,Cloudburst,II,19
+Low Tide Works,GOOD,8,60.0,3,Cloudburst,III,25
+Low Tide Works,A,8,45.0,4,Stovepipe,L2,73
+Low Tide Works,B,8,60.0,4,Bottle rack,I,175
+Low Tide Works,GOOD,9,0.0,3,Cloudburst,R1,32
+Low Tide Works,GOOD,9,60.0,3,Cloudburst,R2,55
+Low Tide Works,B,9,0.0,4,Bottle rack,II,38
+Low Tide Works,B,9,60.0,4,Bottle rack,III,50
+Low Tide Works,A,10,30.0,4,Stovepipe,L3,140
+Low Tide Works,B,10,0.0,4,Bottle rack,L1,62
+Low Tide Works,GOOD,11,0.0,3,Cloudburst,R3,106
+Low Tide Works,GOOD,11,75.0,4,Stovepipe,L2,73
+Low Tide Works,B,11,30.0,4,Bottle rack,L2,84
+Low Tide Works,A,12,30.0,5,Bottle rack,I,175
+Low Tide Works,A,12,75.0,5,Bottle rack,II,38
+Low Tide Works,B,12,75.0,4,Bottle rack,L3,161
+Low Tide Works,GOOD,13,15.0,4,Stovepipe,L3,140
+Low Tide Works,A,13,15.0,5,Bottle rack,III,50
+Low Tide Works,A,13,60.0,5,Bottle rack,L1,62
+Low Tide Works,B,13,60.0,5,Ratchet,I,70
+Low Tide Works,GOOD,14,0.0,5,Ratchet,I,70
+Low Tide Works,GOOD,14,0.0,5,Ratchet,II,16
+Low Tide Works,GOOD,14,45.0,5,Ratchet,III,21
+Low Tide Works,GOOD,14,60.0,5,Ratchet,L1,28
+Low Tide Works,A,14,60.0,5,Bottle rack,L2,84
+Low Tide Works,B,14,0.0,5,Ratchet,II,16
+Low Tide Works,B,14,30.0,5,Ratchet,III,21
+Low Tide Works,B,14,60.0,5,Ratchet,R1,28
+Low Tide Works,GOOD,15,15.0,5,Ratchet,L2,46
+Low Tide Works,B,15,0.0,5,Ratchet,R2,46
+Low Tide Works,GOOD,16,45.0,5,Ratchet,L3,89
+Low Tide Works,A,16,60.0,5,Bottle rack,L3,161
+Low Tide Works,B,16,30.0,5,Ratchet,R3,89
+Low Tide Works,B,16,75.0,6,Ratchet,I,70
+Low Tide Works,GOOD,17,0.0,6,Ratchet,I,70
+Low Tide Works,GOOD,17,45.0,6,Ratchet,II,16
+Low Tide Works,GOOD,17,60.0,6,Ratchet,III,21
+Low Tide Works,B,17,15.0,6,Ratchet,II,16
+Low Tide Works,B,17,45.0,6,Ratchet,III,21
+Low Tide Works,B,17,75.0,6,Ratchet,R1,28
+Low Tide Works,GOOD,18,0.0,6,Ratchet,R1,28
+Low Tide Works,GOOD,18,75.0,7,Ratchet,I,70
+Low Tide Works,A,18,30.0,6,Standpipe,I,125
+Low Tide Works,A,18,60.0,6,Standpipe,II,26
+Low Tide Works,A,18,62.0,6,Standpipe,III,35
+Low Tide Works,A,18,75.0,6,Standpipe,L1,44
+Low Tide Works,B,18,30.0,6,Ratchet,R2,46
+Low Tide Works,B,18,105.0,6,Ratchet,R3,89
+Ropewalk,GOOD,1,0.0,2,Line gang,I,78
+Ropewalk,GOOD,1,0.0,3,Ratchet,I,70
+Ropewalk,WEAK,1,0.0,2,Line gang,I,78
+Ropewalk,WEAK,1,0.0,3,Ratchet,I,70
+Ropewalk,A,1,0.0,2,Line gang,I,78
+Ropewalk,A,1,0.0,3,Ratchet,I,70
+Ropewalk,B,1,0.0,2,Line gang,I,78
+Ropewalk,B,1,0.0,3,Gun nest,I,96
+Ropewalk,GOOD,2,0.0,4,Long sight,I,115
+Ropewalk,GOOD,2,0.0,1,Ratchet,II,16
+Ropewalk,GOOD,2,2.0,1,Ratchet,III,21
+Ropewalk,GOOD,2,4.0,1,Ratchet,L1,28
+Ropewalk,GOOD,2,6.0,2,Line gang,II,14
+Ropewalk,WEAK,2,0.0,4,Long sight,I,115
+Ropewalk,WEAK,2,0.0,1,Ratchet,II,16
+Ropewalk,WEAK,2,0.0,1,Ratchet,III,21
+Ropewalk,WEAK,2,0.0,1,Ratchet,L1,28
+Ropewalk,A,2,0.0,4,Long sight,I,115
+Ropewalk,A,2,0.0,1,Ratchet,II,16
+Ropewalk,A,2,2.0,1,Ratchet,III,21
+Ropewalk,A,2,4.0,1,Ratchet,L1,28
+Ropewalk,A,2,6.0,2,Line gang,II,14
+Ropewalk,B,2,0.0,4,Blade crew,I,116
+Ropewalk,B,2,0.0,4,Blade crew,II,23
+Ropewalk,B,2,2.0,4,Blade crew,III,31
+Ropewalk,GOOD,3,0.0,2,Line gang,III,18
+Ropewalk,GOOD,3,2.0,2,Line gang,L1,24
+Ropewalk,GOOD,3,4.0,1,Ratchet,L2,46
+Ropewalk,GOOD,3,6.0,1,Ratchet,L3,89
+Ropewalk,GOOD,3,24.0,2,Line gang,L2,38
+Ropewalk,WEAK,3,0.0,2,Line gang,II,14
+Ropewalk,WEAK,3,0.0,2,Line gang,III,18
+Ropewalk,WEAK,3,0.0,2,Line gang,R1,24
+Ropewalk,A,3,0.0,2,Line gang,III,18
+Ropewalk,A,3,2.0,2,Line gang,R1,24
+Ropewalk,A,3,4.0,1,Ratchet,L2,46
+Ropewalk,A,3,6.0,1,Ratchet,L3,89
+Ropewalk,A,3,24.0,2,Line gang,R2,38
+Ropewalk,B,3,0.0,4,Blade crew,L1,39
+Ropewalk,B,3,2.0,1,Ratchet,II,16
+Ropewalk,B,3,4.0,1,Ratchet,III,21
+Ropewalk,B,3,6.0,1,Ratchet,L1,28
+Ropewalk,B,3,8.0,3,Gun nest,II,20
+Ropewalk,B,3,10.0,3,Gun nest,III,27
+Ropewalk,B,3,24.0,3,Gun nest,L1,34
+Ropewalk,B,3,26.0,1,Ratchet,L2,46
+Ropewalk,GOOD,4,12.0,2,Line gang,L3,74
+Ropewalk,GOOD,4,14.0,3,Ratchet,II,16
+Ropewalk,GOOD,4,24.0,3,Ratchet,III,21
+Ropewalk,WEAK,4,0.0,1,Ratchet,L2,46
+Ropewalk,WEAK,4,0.0,1,Ratchet,L3,89
+Ropewalk,A,4,24.0,2,Line gang,R3,74
+Ropewalk,A,4,26.0,3,Ratchet,II,16
+Ropewalk,A,4,28.0,3,Ratchet,III,21
+Ropewalk,A,4,48.0,3,Ratchet,R1,28
+Ropewalk,B,4,24.0,1,Ratchet,L3,89
+Ropewalk,GOOD,5,0.0,3,Ratchet,R1,28
+Ropewalk,GOOD,5,24.0,3,Ratchet,R2,46
+Ropewalk,WEAK,5,0.0,3,Ratchet,II,16
+Ropewalk,WEAK,5,0.0,3,Ratchet,III,21
+Ropewalk,WEAK,5,0.0,3,Ratchet,R1,28
+Ropewalk,A,5,12.0,3,Ratchet,R2,46
+Ropewalk,B,5,12.0,3,Gun nest,L2,52
+Ropewalk,GOOD,6,36.0,3,Ratchet,R3,89
+Ropewalk,A,6,24.0,3,Ratchet,R3,89
+Ropewalk,A,6,26.0,4,Long sight,II,22
+Ropewalk,A,6,48.0,4,Long sight,III,29
+Ropewalk,B,6,24.0,3,Gun nest,L3,100
+Ropewalk,A,7,36.0,4,Long sight,L1,36
+Ropewalk,B,7,24.0,5,Cloudburst,I,90
+Ropewalk,B,7,36.0,5,Cloudburst,II,19
+Ropewalk,GOOD,8,12.0,5,Stovepipe,I,130
+Ropewalk,GOOD,8,24.0,5,Stovepipe,II,29
+Ropewalk,GOOD,8,60.0,5,Stovepipe,III,38
+Ropewalk,A,8,0.0,4,Long sight,L2,68
+Ropewalk,B,8,0.0,5,Cloudburst,III,25
+Ropewalk,B,8,12.0,5,Cloudburst,L1,32
+Ropewalk,GOOD,9,36.0,5,Stovepipe,L1,48
+Ropewalk,A,9,48.0,4,Long sight,L3,132
+Ropewalk,B,9,0.0,5,Cloudburst,L2,55
+Ropewalk,GOOD,10,36.0,5,Stovepipe,L2,73
+Ropewalk,B,10,12.0,5,Cloudburst,L3,106
+Ropewalk,GOOD,11,60.0,5,Stovepipe,L3,140
+Ropewalk,A,11,36.0,5,Bottle rack,I,175
+Ropewalk,A,11,60.0,5,Bottle rack,II,38
+Ropewalk,B,11,24.0,4,Blade crew,L2,62
+Ropewalk,GOOD,12,36.0,6,Stand scale,I,73
+Ropewalk,GOOD,12,60.0,6,Stand scale,II,14
+Ropewalk,A,12,36.0,5,Bottle rack,III,50
+Ropewalk,B,12,36.0,4,Blade crew,L3,120
+Ropewalk,B,12,38.0,2,Line gang,II,14
+Ropewalk,B,12,40.0,2,Line gang,III,18
+Ropewalk,GOOD,13,24.0,6,Stand scale,III,18
+Ropewalk,GOOD,13,26.0,6,Stand scale,L1,23
+Ropewalk,GOOD,13,36.0,6,Stand scale,L2,38
+Ropewalk,A,13,24.0,5,Bottle rack,L1,62
+Ropewalk,A,13,60.0,5,Bottle rack,L2,84
+Ropewalk,B,13,24.0,2,Line gang,L1,24
+Ropewalk,B,13,26.0,2,Line gang,L2,38
+Ropewalk,B,13,60.0,2,Line gang,L3,74
+Ropewalk,GOOD,14,24.0,6,Stand scale,L3,73
+Ropewalk,GOOD,15,24.0,7,Blade crew,I,116
+Ropewalk,GOOD,15,36.0,7,Blade crew,II,23
+Ropewalk,A,15,12.0,5,Bottle rack,L3,161
+Ropewalk,B,15,24.0,6,Stovepipe,I,130
+Ropewalk,B,15,48.0,6,Stovepipe,II,29
+Ropewalk,GOOD,16,0.0,7,Blade crew,III,31
+Ropewalk,GOOD,16,48.0,7,Blade crew,L1,39
+Ropewalk,A,16,24.0,6,Tow hook,I,100
+Ropewalk,A,16,72.0,6,Tow hook,II,24
+Ropewalk,A,16,84.0,6,Tow hook,III,31
+Ropewalk,B,16,24.0,6,Stovepipe,III,38
+Ropewalk,B,16,72.0,6,Stovepipe,L1,48
+Ropewalk,GOOD,17,0.0,8,Ratchet,I,70
+Ropewalk,A,17,72.0,6,Tow hook,L1,40
+Ropewalk,GOOD,18,36.0,9,Ratchet,I,70
+Ropewalk,GOOD,18,72.0,9,Ratchet,II,16
+Ropewalk,A,18,48.0,6,Tow hook,L2,55
+Ropewalk,B,18,24.0,6,Stovepipe,L2,73
+Ropewalk,GOOD,19,24.0,9,Ratchet,III,21
+Ropewalk,GOOD,19,48.0,9,Ratchet,R1,28
+Ropewalk,GOOD,20,24.0,9,Ratchet,R2,46
+Ropewalk,A,20,12.0,6,Tow hook,L3,106
+Ropewalk,B,20,36.0,6,Stovepipe,L3,140
+Ropewalk,GOOD,21,24.0,9,Ratchet,R3,89
+Ropewalk,GOOD,21,72.0,4,Long sight,II,22
+Ropewalk,A,21,0.0,7,Ratchet,I,70
+Ropewalk,A,21,12.0,7,Ratchet,II,16
+Ropewalk,A,21,24.0,7,Ratchet,III,21
+Ropewalk,B,21,60.0,7,Gun nest,I,96
+Ropewalk,GOOD,22,36.0,4,Long sight,III,29
+Ropewalk,A,22,0.0,7,Ratchet,R1,28
+Ropewalk,A,22,48.0,7,Ratchet,R2,46
+Ropewalk,B,22,24.0,7,Gun nest,II,20
+Ropewalk,B,22,36.0,7,Gun nest,III,27
+Rag mill,GOOD,1,0.0,2,Night watch,I,80
+Rag mill,GOOD,1,0.0,3,Long sight,I,115
+Rag mill,WEAK,1,0.0,2,Ratchet,I,70
+Rag mill,WEAK,1,0.0,3,Ratchet,I,70
+Rag mill,WEAK,1,0.0,4,Ratchet,I,70
+Rag mill,A,1,0.0,2,Gun nest,I,96
+Rag mill,A,1,0.0,3,Ratchet,I,70
+Rag mill,B,1,0.0,2,Night watch,I,80
+Rag mill,B,1,0.0,3,Long sight,I,115
+Rag mill,GOOD,2,0.0,4,Ratchet,I,70
+Rag mill,WEAK,2,0.0,3,Ratchet,II,16
+Rag mill,WEAK,2,0.0,3,Ratchet,III,21
+Rag mill,A,2,0.0,4,Ratchet,I,70
+Rag mill,A,2,0.0,2,Gun nest,II,20
+Rag mill,B,2,0.0,4,Ratchet,I,70
+Rag mill,GOOD,3,0.0,1,Ratchet,II,16
+Rag mill,GOOD,3,2.0,1,Ratchet,III,21
+Rag mill,GOOD,3,4.0,1,Ratchet,L1,28
+Rag mill,GOOD,3,6.0,4,Ratchet,II,16
+Rag mill,GOOD,3,12.0,4,Ratchet,III,21
+Rag mill,GOOD,3,14.0,4,Ratchet,L1,28
+Rag mill,GOOD,3,36.0,1,Ratchet,L2,46
+Rag mill,WEAK,3,0.0,3,Ratchet,R1,28
+Rag mill,A,3,0.0,2,Gun nest,III,27
+Rag mill,A,3,2.0,2,Gun nest,R1,34
+Rag mill,A,3,4.0,3,Ratchet,II,16
+Rag mill,A,3,6.0,3,Ratchet,III,21
+Rag mill,A,3,36.0,3,Ratchet,L1,28
+Rag mill,B,3,0.0,1,Ratchet,II,16
+Rag mill,B,3,2.0,1,Ratchet,III,21
+Rag mill,B,3,4.0,1,Ratchet,L1,28
+Rag mill,B,3,6.0,4,Ratchet,II,16
+Rag mill,B,3,12.0,4,Ratchet,III,21
+Rag mill,B,3,14.0,4,Ratchet,L1,28
+Rag mill,B,3,36.0,1,Ratchet,L2,46
+Rag mill,GOOD,4,24.0,1,Ratchet,L3,89
+Rag mill,GOOD,4,26.0,3,Long sight,II,22
+Rag mill,GOOD,4,48.0,3,Long sight,III,29
+Rag mill,WEAK,4,0.0,3,Ratchet,R2,46
+Rag mill,WEAK,4,0.0,3,Ratchet,R3,89
+Rag mill,A,4,0.0,2,Gun nest,R2,52
+Rag mill,A,4,36.0,2,Gun nest,R3,100
+Rag mill,B,4,24.0,1,Ratchet,L3,89
+Rag mill,B,4,26.0,3,Long sight,II,22
+Rag mill,B,4,48.0,3,Long sight,III,29
+Rag mill,GOOD,5,0.0,3,Long sight,L1,36
+Rag mill,GOOD,5,48.0,4,Ratchet,L2,46
+Rag mill,WEAK,5,0.0,4,Ratchet,II,16
+Rag mill,WEAK,5,0.0,4,Ratchet,III,21
+Rag mill,WEAK,5,0.0,4,Ratchet,L1,28
+Rag mill,A,5,0.0,3,Ratchet,L2,46
+Rag mill,B,5,0.0,3,Long sight,L1,36
+Rag mill,B,5,48.0,4,Ratchet,L2,46
+Rag mill,GOOD,6,60.0,4,Ratchet,L3,89
+Rag mill,WEAK,6,0.0,1,Ratchet,II,16
+Rag mill,WEAK,6,0.0,1,Ratchet,III,21
+Rag mill,WEAK,6,0.0,1,Ratchet,L1,28
+Rag mill,A,6,36.0,3,Ratchet,L3,89
+Rag mill,A,6,48.0,4,Ratchet,II,16
+Rag mill,A,6,50.0,4,Ratchet,III,21
+Rag mill,B,6,60.0,4,Ratchet,L3,89
+Rag mill,A,7,24.0,4,Ratchet,L1,28
+Rag mill,GOOD,8,24.0,3,Long sight,L2,68
+Rag mill,B,8,24.0,3,Long sight,L2,68
+Rag mill,GOOD,9,72.0,3,Long sight,L3,132
+Rag mill,A,9,0.0,5,Stand scale,I,73
+Rag mill,A,9,12.0,4,Ratchet,L2,46
+Rag mill,B,9,72.0,3,Long sight,L3,132
+Rag mill,A,10,72.0,4,Ratchet,L3,89
+Rag mill,GOOD,11,0.0,5,Ratchet,I,70
+Rag mill,GOOD,11,36.0,5,Ratchet,II,16
+Rag mill,GOOD,11,48.0,5,Ratchet,III,21
+Rag mill,GOOD,11,72.0,5,Ratchet,R1,28
+Rag mill,A,11,0.0,1,Ratchet,II,16
+Rag mill,A,11,24.0,1,Ratchet,III,21
+Rag mill,A,11,48.0,1,Ratchet,R1,28
+Rag mill,B,11,12.0,5,Road comb,I,75
+Rag mill,A,12,0.0,1,Ratchet,R2,46
+Rag mill,B,12,0.0,6,Ratchet,I,70
+Rag mill,B,12,24.0,6,Ratchet,II,16
+Rag mill,GOOD,13,0.0,5,Ratchet,R2,46
+Rag mill,A,13,72.0,1,Ratchet,R3,89
+Rag mill,B,13,0.0,6,Ratchet,III,21
+Rag mill,B,13,60.0,6,Ratchet,L1,28
+Rag mill,GOOD,14,48.0,5,Ratchet,R3,89
+Rag mill,B,14,24.0,6,Ratchet,L2,46
+Rag mill,GOOD,15,36.0,6,Rag picker,I,82
+Rag mill,GOOD,15,36.0,6,Rag picker,II,15
+Rag mill,GOOD,15,38.0,6,Rag picker,III,19
+Rag mill,A,15,0.0,6,Road comb,I,75
+Rag mill,A,15,36.0,6,Road comb,II,16
+Rag mill,A,15,38.0,6,Road comb,III,21
+Rag mill,B,15,36.0,6,Ratchet,L3,89
+Rag mill,B,15,38.0,5,Road comb,II,16
+Rag mill,B,15,40.0,5,Road comb,III,21
+Rag mill,GOOD,16,0.0,6,Rag picker,L1,24
+Rag mill,GOOD,16,48.0,6,Rag picker,L2,38
+Rag mill,A,16,0.0,6,Road comb,L1,27
+Rag mill,A,16,48.0,6,Road comb,L2,42
+Rag mill,B,16,12.0,5,Road comb,L1,27
+Rag mill,GOOD,17,48.0,6,Rag picker,L3,74
+Rag mill,GOOD,17,50.0,2,Night watch,II,18
+Rag mill,GOOD,17,72.0,2,Night watch,III,23
+Rag mill,A,17,72.0,6,Road comb,L3,82
+Rag mill,B,17,0.0,5,Road comb,L2,42
+Rag mill,B,17,60.0,5,Road comb,L3,82
+Rag mill,B,17,62.0,2,Night watch,II,18
+Rag mill,GOOD,18,0.0,2,Night watch,R1,29
+Rag mill,GOOD,18,60.0,2,Night watch,R2,48
+Rag mill,B,18,0.0,2,Night watch,III,23
+Rag mill,B,18,24.0,2,Night watch,R1,29
+Rag mill,B,18,60.0,2,Night watch,R2,48
+Rag mill,A,19,0.0,7,Stovepipe,I,130
+Rag mill,A,19,48.0,7,Stovepipe,II,29
+Rag mill,GOOD,20,0.0,2,Night watch,R3,94
+Rag mill,A,20,36.0,7,Stovepipe,III,38
+Rag mill,A,20,72.0,7,Stovepipe,L1,48
+Rag mill,B,20,12.0,2,Night watch,R3,94
+Rag mill,GOOD,21,0.0,7,Gun nest,I,96
+Rag mill,GOOD,21,36.0,7,Gun nest,II,20
+Rag mill,GOOD,21,48.0,7,Gun nest,III,27
+Rag mill,GOOD,21,60.0,7,Gun nest,L1,34
+Rag mill,A,21,48.0,7,Stovepipe,L2,73
+Rag mill,B,21,48.0,7,Stovepipe,I,130
+Rag mill,B,21,60.0,7,Stovepipe,II,29
+Rag mill,B,21,72.0,7,Stovepipe,III,38
+Rag mill,GOOD,22,12.0,8,Ratchet,I,70
+Rag mill,B,22,36.0,7,Stovepipe,L1,48
+Dry Dock 12,GOOD,1,0.0,2,Checkweigher,I,79
+Dry Dock 12,GOOD,1,0.0,3,Ratchet,I,70
+Dry Dock 12,GOOD,1,0.0,1,Ratchet,II,16
+Dry Dock 12,GOOD,1,2.0,1,Ratchet,III,21
+Dry Dock 12,GOOD,1,4.0,1,Ratchet,L1,28
+Dry Dock 12,WEAK,1,0.0,2,Checkweigher,I,79
+Dry Dock 12,WEAK,1,0.0,3,Ratchet,I,70
+Dry Dock 12,WEAK,1,0.0,1,Ratchet,II,16
+Dry Dock 12,WEAK,1,0.0,1,Ratchet,III,21
+Dry Dock 12,WEAK,1,0.0,1,Ratchet,L1,28
+Dry Dock 12,A,1,0.0,1,Ratchet,II,16
+Dry Dock 12,A,1,2.0,1,Ratchet,III,21
+Dry Dock 12,A,1,4.0,2,Long sight,I,115
+Dry Dock 12,A,1,4.0,1,Ratchet,L1,28
+Dry Dock 12,A,1,6.0,1,Ratchet,L2,46
+Dry Dock 12,B,1,0.0,2,Checkweigher,I,79
+Dry Dock 12,B,1,0.0,3,Ratchet,I,70
+Dry Dock 12,B,1,0.0,1,Ratchet,II,16
+Dry Dock 12,B,1,2.0,1,Ratchet,III,21
+Dry Dock 12,B,1,4.0,1,Ratchet,L1,28
+Dry Dock 12,GOOD,2,0.0,4,Mooring post,I,87
+Dry Dock 12,GOOD,2,0.0,2,Checkweigher,II,16
+Dry Dock 12,GOOD,2,2.0,2,Checkweigher,III,20
+Dry Dock 12,WEAK,2,0.0,4,Mooring post,I,87
+Dry Dock 12,WEAK,2,0.0,3,Ratchet,II,16
+Dry Dock 12,WEAK,2,0.0,3,Ratchet,III,21
+Dry Dock 12,A,2,0.0,1,Ratchet,L3,89
+Dry Dock 12,A,2,2.0,2,Long sight,II,22
+Dry Dock 12,B,2,0.0,4,Mooring post,I,87
+Dry Dock 12,B,2,0.0,2,Checkweigher,II,16
+Dry Dock 12,B,2,2.0,2,Checkweigher,III,20
+Dry Dock 12,GOOD,3,0.0,2,Checkweigher,L1,26
+Dry Dock 12,GOOD,3,2.0,3,Ratchet,II,16
+Dry Dock 12,GOOD,3,4.0,3,Ratchet,III,21
+Dry Dock 12,GOOD,3,36.0,3,Ratchet,L1,28
+Dry Dock 12,WEAK,3,0.0,3,Ratchet,L1,28
+Dry Dock 12,A,3,0.0,2,Long sight,III,29
+Dry Dock 12,A,3,2.0,2,Long sight,L1,36
+Dry Dock 12,B,3,0.0,2,Checkweigher,R1,26
+Dry Dock 12,B,3,2.0,3,Ratchet,II,16
+Dry Dock 12,B,3,4.0,3,Ratchet,III,21
+Dry Dock 12,B,3,36.0,3,Ratchet,L1,28
+Dry Dock 12,B,3,48.0,1,Ratchet,L2,46
+Dry Dock 12,GOOD,4,0.0,1,Ratchet,L2,46
+Dry Dock 12,GOOD,4,48.0,1,Ratchet,L3,89
+Dry Dock 12,WEAK,4,0.0,1,Ratchet,L2,46
+Dry Dock 12,A,4,0.0,2,Long sight,L2,68
+Dry Dock 12,B,4,48.0,1,Ratchet,L3,89
+Dry Dock 12,GOOD,5,60.0,3,Ratchet,L2,46
+Dry Dock 12,WEAK,5,0.0,1,Ratchet,L3,89
+Dry Dock 12,A,5,36.0,2,Long sight,L3,132
+Dry Dock 12,B,5,0.0,3,Ratchet,L2,46
+Dry Dock 12,WEAK,6,0.0,3,Ratchet,L2,46
+Dry Dock 12,A,6,36.0,3,Checkweigher,I,79
+Dry Dock 12,A,6,60.0,3,Checkweigher,II,16
+Dry Dock 12,B,6,24.0,3,Ratchet,L3,89
+Dry Dock 12,B,6,48.0,2,Checkweigher,R2,40
+Dry Dock 12,GOOD,7,0.0,3,Ratchet,L3,89
+Dry Dock 12,GOOD,7,48.0,2,Checkweigher,L2,40
+Dry Dock 12,WEAK,7,0.0,3,Ratchet,L3,89
+Dry Dock 12,A,7,0.0,3,Checkweigher,III,20
+Dry Dock 12,A,7,48.0,3,Checkweigher,L1,26
+Dry Dock 12,B,7,72.0,2,Checkweigher,R3,76
+Dry Dock 12,GOOD,8,60.0,2,Checkweigher,L3,76
+Dry Dock 12,A,8,24.0,3,Checkweigher,L2,40
+Dry Dock 12,B,8,60.0,5,Long sight,I,115
+Dry Dock 12,B,8,60.0,5,Long sight,II,22
+Dry Dock 12,B,8,72.0,5,Long sight,III,29
+Dry Dock 12,A,9,36.0,3,Checkweigher,L3,76
+Dry Dock 12,B,9,24.0,5,Long sight,R1,36
+Dry Dock 12,B,9,60.0,5,Long sight,R2,68
+Dry Dock 12,GOOD,10,24.0,5,Stovepipe,I,130
+Dry Dock 12,GOOD,10,36.0,5,Stovepipe,II,29
+Dry Dock 12,GOOD,10,48.0,5,Stovepipe,III,38
+Dry Dock 12,A,10,36.0,4,Stovepipe,I,130
+Dry Dock 12,A,10,60.0,4,Stovepipe,II,29
+Dry Dock 12,B,10,24.0,5,Long sight,R3,132
+Dry Dock 12,B,10,60.0,6,Pitch pot,I,95
+Dry Dock 12,B,10,60.0,6,Pitch pot,II,21
+Dry Dock 12,GOOD,11,60.0,5,Stovepipe,L1,48
+Dry Dock 12,A,11,48.0,4,Stovepipe,III,38
+Dry Dock 12,A,11,60.0,4,Stovepipe,L1,48
+Dry Dock 12,B,11,24.0,6,Pitch pot,III,28
+Dry Dock 12,B,11,48.0,6,Pitch pot,L1,35
+Dry Dock 12,B,11,50.0,6,Pitch pot,L2,62
+Dry Dock 12,A,12,0.0,4,Stovepipe,L2,73
+Dry Dock 12,B,12,24.0,6,Pitch pot,L3,119
+Dry Dock 12,GOOD,13,0.0,5,Stovepipe,L2,73
+Dry Dock 12,B,13,36.0,7,Long sight,I,115
+Dry Dock 12,B,13,48.0,7,Long sight,II,22
+Dry Dock 12,B,13,72.0,7,Long sight,III,29
+Dry Dock 12,A,14,0.0,4,Stovepipe,L3,140
+Dry Dock 12,A,14,72.0,5,Ratchet,I,70
+Dry Dock 12,B,14,0.0,7,Long sight,L1,36
+Dry Dock 12,B,14,60.0,7,Long sight,L2,68
+Dry Dock 12,GOOD,15,0.0,5,Stovepipe,L3,140
+Dry Dock 12,GOOD,15,36.0,6,Long sight,I,115
+Dry Dock 12,A,15,24.0,5,Ratchet,II,16
+Dry Dock 12,A,15,26.0,5,Ratchet,III,21
+Dry Dock 12,A,15,28.0,5,Ratchet,L1,28
+Dry Dock 12,A,15,48.0,5,Ratchet,L2,46
+Dry Dock 12,B,15,24.0,7,Long sight,L3,132
+Dry Dock 12,B,15,36.0,8,Ratchet,I,70
+Dry Dock 12,B,15,60.0,8,Ratchet,II,16
+Dry Dock 12,B,15,72.0,8,Ratchet,III,21
+Dry Dock 12,GOOD,16,0.0,6,Long sight,II,22
+Dry Dock 12,GOOD,16,2.0,6,Long sight,III,29
+Dry Dock 12,GOOD,16,36.0,6,Long sight,L1,36
+Dry Dock 12,A,16,36.0,5,Ratchet,L3,89
+Dry Dock 12,B,16,0.0,8,Ratchet,L1,28
+Dry Dock 12,B,16,24.0,8,Ratchet,L2,46
+Dry Dock 12,GOOD,17,48.0,6,Long sight,L2,68
+Dry Dock 12,B,17,0.0,8,Ratchet,L3,89
+Dry Dock 12,B,17,24.0,4,Mooring post,II,15
+Dry Dock 12,B,17,26.0,4,Mooring post,III,19
+Dry Dock 12,B,17,48.0,4,Mooring post,L1,24
+Dry Dock 12,B,17,50.0,4,Mooring post,L2,40
+Dry Dock 12,GOOD,18,60.0,6,Long sight,L3,132
+Dry Dock 12,A,18,0.0,6,Pitch pot,I,95
+Dry Dock 12,A,18,36.0,6,Pitch pot,II,21
+Dry Dock 12,A,18,38.0,6,Pitch pot,III,28
+Dry Dock 12,A,18,40.0,6,Pitch pot,L1,35
+Dry Dock 12,B,18,24.0,4,Mooring post,L3,77
+Dry Dock 12,B,18,84.0,9,Long sight,I,115
+Dry Dock 12,GOOD,19,48.0,7,Ratchet,I,70
+Dry Dock 12,GOOD,19,48.0,7,Ratchet,II,16
+Dry Dock 12,GOOD,19,72.0,7,Ratchet,III,21
+Dry Dock 12,A,19,36.0,6,Pitch pot,L2,62
+Dry Dock 12,B,19,0.0,9,Long sight,II,22
+Dry Dock 12,B,19,24.0,9,Long sight,III,29
+Dry Dock 12,B,19,36.0,9,Long sight,L1,36
+Dry Dock 12,B,19,60.0,9,Long sight,L2,68
+Dry Dock 12,GOOD,20,0.0,7,Ratchet,L1,28
+Dry Dock 12,GOOD,20,48.0,7,Ratchet,L2,46
+Dry Dock 12,A,20,36.0,6,Pitch pot,L3,119
+Dry Dock 12,B,20,36.0,9,Long sight,L3,132
+Dry Dock 12,GOOD,21,24.0,7,Ratchet,L3,89
+Dry Dock 12,GOOD,21,60.0,8,Ratchet,I,70
+Dry Dock 12,GOOD,21,60.0,4,Mooring post,II,15
+Dry Dock 12,GOOD,21,84.0,4,Mooring post,III,19
+Dry Dock 12,GOOD,21,86.0,4,Mooring post,L1,24
+Dry Dock 12,A,21,24.0,7,Long sight,I,115
+Dry Dock 12,A,21,36.0,7,Long sight,II,22
+Dry Dock 12,A,21,48.0,7,Long sight,III,29
+Dry Dock 12,A,21,60.0,7,Long sight,L1,36
+Dry Dock 12,B,21,0.0,10,Ratchet,I,70
+Dry Dock 12,B,21,0.0,10,Ratchet,II,16
+Dry Dock 12,B,21,12.0,10,Ratchet,III,21
+Dry Dock 12,B,21,36.0,10,Ratchet,R1,28
+Dry Dock 12,B,21,38.0,10,Ratchet,R2,46
+Dry Dock 12,B,21,72.0,10,Ratchet,R3,89
+Dry Dock 12,GOOD,22,0.0,8,Ratchet,II,16
+Dry Dock 12,GOOD,22,48.0,8,Ratchet,III,21
+Dry Dock 12,GOOD,22,72.0,8,Ratchet,L1,28
+Dry Dock 12,A,22,24.0,7,Long sight,L2,68
+The thaw line,GOOD,1,0.0,2,Condenser,I,69
+The thaw line,GOOD,1,0.0,1,Ratchet,II,16
+The thaw line,GOOD,1,2.0,1,Ratchet,III,21
+The thaw line,GOOD,1,4.0,1,Ratchet,L1,28
+The thaw line,GOOD,1,6.0,1,Ratchet,L2,46
+The thaw line,GOOD,1,8.0,3,Gritter,I,79
+The thaw line,GOOD,1,8.0,1,Ratchet,L3,89
+The thaw line,WEAK,1,0.0,2,Condenser,I,69
+The thaw line,WEAK,1,0.0,1,Ratchet,II,16
+The thaw line,WEAK,1,0.0,1,Ratchet,III,21
+The thaw line,WEAK,1,0.0,1,Ratchet,L1,28
+The thaw line,A,1,0.0,1,Ratchet,II,16
+The thaw line,A,1,2.0,1,Ratchet,III,21
+The thaw line,A,1,4.0,2,Condenser,I,69
+The thaw line,A,1,4.0,1,Ratchet,L1,28
+The thaw line,A,1,6.0,1,Ratchet,L2,46
+The thaw line,A,1,8.0,3,Long sight,I,115
+The thaw line,A,1,8.0,1,Ratchet,L3,89
+The thaw line,B,1,0.0,2,Stovepipe,I,130
+The thaw line,B,1,0.0,1,Ratchet,II,16
+The thaw line,B,1,2.0,1,Ratchet,III,21
+The thaw line,B,1,4.0,1,Ratchet,L1,28
+The thaw line,B,1,6.0,1,Ratchet,L2,46
+The thaw line,B,1,8.0,1,Ratchet,L3,89
+The thaw line,B,1,10.0,2,Stovepipe,II,29
+The thaw line,B,1,12.0,2,Stovepipe,III,38
+The thaw line,WEAK,2,0.0,3,Gritter,I,79
+The thaw line,WEAK,2,0.0,1,Ratchet,L2,46
+The thaw line,WEAK,2,0.0,1,Ratchet,L3,89
+The thaw line,A,2,0.0,2,Condenser,II,14
+The thaw line,A,2,2.0,2,Condenser,III,19
+The thaw line,GOOD,3,0.0,4,Long sight,I,115
+The thaw line,GOOD,3,0.0,2,Condenser,II,14
+The thaw line,GOOD,3,2.0,2,Condenser,III,19
+The thaw line,GOOD,3,24.0,2,Condenser,L1,24
+The thaw line,GOOD,3,48.0,2,Condenser,L2,37
+The thaw line,WEAK,3,0.0,4,Long sight,I,115
+The thaw line,WEAK,3,0.0,4,Long sight,II,22
+The thaw line,WEAK,3,0.0,4,Long sight,III,29
+The thaw line,A,3,0.0,2,Condenser,R1,24
+The thaw line,A,3,2.0,3,Long sight,II,22
+The thaw line,A,3,4.0,3,Long sight,III,29
+The thaw line,A,3,24.0,3,Long sight,L1,36
+The thaw line,A,3,48.0,2,Condenser,R2,37
+The thaw line,B,3,0.0,2,Stovepipe,L1,48
+The thaw line,B,3,24.0,2,Stovepipe,L2,73
+The thaw line,GOOD,4,48.0,2,Condenser,L3,70
+The thaw line,GOOD,4,50.0,4,Long sight,II,22
+The thaw line,WEAK,4,0.0,4,Long sight,R1,36
+The thaw line,A,4,60.0,2,Condenser,R3,70
+The thaw line,GOOD,5,0.0,4,Long sight,III,29
+The thaw line,GOOD,5,60.0,4,Long sight,R1,36
+The thaw line,WEAK,5,0.0,4,Long sight,R2,68
+The thaw line,A,5,36.0,3,Long sight,L2,68
+The thaw line,B,5,0.0,2,Stovepipe,L3,140
+The thaw line,GOOD,6,48.0,4,Long sight,R2,68
+The thaw line,WEAK,6,0.0,4,Long sight,R3,132
+The thaw line,B,6,48.0,3,Stovepipe,I,130
+The thaw line,B,6,60.0,3,Stovepipe,II,29
+The thaw line,A,7,0.0,3,Long sight,L3,132
+The thaw line,B,7,24.0,3,Stovepipe,III,38
+The thaw line,GOOD,8,0.0,4,Long sight,R3,132
+The thaw line,A,8,0.0,4,Ratchet,I,70
+The thaw line,A,8,36.0,4,Ratchet,II,16
+The thaw line,A,8,38.0,4,Ratchet,III,21
+The thaw line,A,8,60.0,4,Ratchet,R1,28
+The thaw line,B,8,0.0,3,Stovepipe,L1,48
+The thaw line,B,8,72.0,3,Stovepipe,L2,73
+The thaw line,GOOD,9,0.0,5,Ratchet,I,70
+The thaw line,GOOD,9,48.0,5,Ratchet,II,16
+The thaw line,GOOD,9,50.0,5,Ratchet,III,21
+The thaw line,GOOD,9,52.0,5,Ratchet,R1,28
+The thaw line,A,9,36.0,4,Ratchet,R2,46
+The thaw line,GOOD,10,60.0,5,Ratchet,R2,46
+The thaw line,A,10,60.0,4,Ratchet,R3,89
+The thaw line,B,10,48.0,3,Stovepipe,L3,140
+The thaw line,GOOD,11,48.0,5,Ratchet,R3,89
+The thaw line,A,11,60.0,5,Ratchet,I,70
+The thaw line,A,11,60.0,5,Ratchet,II,16
+The thaw line,GOOD,12,0.0,6,Ratchet,I,70
+The thaw line,GOOD,12,60.0,6,Ratchet,II,16
+The thaw line,A,12,0.0,5,Ratchet,III,21
+The thaw line,A,12,2.0,5,Ratchet,R1,28
+The thaw line,A,12,72.0,5,Ratchet,R2,46
+The thaw line,B,12,0.0,4,Long sight,I,115
+The thaw line,B,12,24.0,4,Long sight,II,22
+The thaw line,GOOD,13,0.0,6,Ratchet,III,21
+The thaw line,GOOD,13,2.0,6,Ratchet,L1,28
+The thaw line,B,13,0.0,4,Long sight,III,29
+The thaw line,B,13,24.0,4,Long sight,R1,36
+The thaw line,GOOD,14,0.0,6,Ratchet,L2,46
+The thaw line,GOOD,14,60.0,6,Ratchet,L3,89
+The thaw line,A,14,0.0,5,Ratchet,R3,89
+The thaw line,B,14,24.0,4,Long sight,R2,68
+The thaw line,A,15,60.0,6,Stovepipe,I,130
+The thaw line,A,15,72.0,6,Stovepipe,II,29
+The thaw line,B,15,72.0,4,Long sight,R3,132
+The thaw line,GOOD,16,0.0,7,Stovepipe,I,130
+The thaw line,GOOD,16,48.0,7,Stovepipe,II,29
+The thaw line,A,16,0.0,6,Stovepipe,III,38
+The thaw line,A,16,60.0,6,Stovepipe,L1,48
+The thaw line,B,16,0.0,5,Ratchet,I,70
+The thaw line,B,16,48.0,5,Ratchet,II,16
+The thaw line,B,16,50.0,5,Ratchet,III,21
+The thaw line,B,16,72.0,5,Ratchet,L1,28
+The thaw line,GOOD,17,0.0,7,Stovepipe,III,38
+The thaw line,A,17,72.0,6,Stovepipe,L2,73
+The thaw line,B,17,36.0,5,Ratchet,L2,46
+The thaw line,GOOD,18,0.0,7,Stovepipe,L1,48
+The thaw line,GOOD,18,84.0,7,Stovepipe,L2,73
+The thaw line,B,18,72.0,5,Ratchet,L3,89
+The thaw line,A,19,36.0,6,Stovepipe,L3,140
+The thaw line,B,19,60.0,6,Ratchet,I,70
+The thaw line,B,19,60.0,6,Ratchet,II,16
+The thaw line,B,19,72.0,6,Ratchet,III,21
+The thaw line,GOOD,20,60.0,7,Stovepipe,L3,140
+The thaw line,A,20,60.0,7,Tow hook,I,100
+The thaw line,B,20,36.0,6,Ratchet,L1,28
+The thaw line,B,20,84.0,6,Ratchet,L2,46
+The thaw line,GOOD,21,60.0,8,Ratchet,I,70
+The thaw line,GOOD,21,84.0,8,Ratchet,II,16
+The thaw line,A,21,0.0,7,Tow hook,II,24
+The thaw line,A,21,48.0,7,Tow hook,III,31
+The thaw line,GOOD,22,0.0,8,Ratchet,III,21
+The thaw line,GOOD,22,36.0,8,Ratchet,R1,28
+The thaw line,GOOD,22,60.0,8,Ratchet,R2,46
+The thaw line,A,22,0.0,7,Tow hook,R1,40
+The thaw line,A,22,60.0,7,Tow hook,R2,55
+The thaw line,B,22,0.0,6,Ratchet,L3,89
+The thaw line,B,22,60.0,7,Gritter,I,79
+The thaw line,B,22,60.0,7,Gritter,II,16
+The thaw line,B,22,62.0,7,Gritter,III,20

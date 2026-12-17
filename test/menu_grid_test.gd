@@ -137,6 +137,13 @@ func inspect(panel,name_:String,bounds:=VIEW,back:=""):
 				row(c,["route","menu"])
 				check(absf(c.route.position.x-c.resume.position.x)*ratio<=1. and absf(c.menu.end.x-c.resume.end.x)*ratio<=1.,"exit column edges")
 			else:column(c,["resume","route"])
+		"Ultra":
+			check(route.ultra and c.has("send"),"Ultra panel is unavailable")
+			row(c,["send","roster"])
+			row(c,["set0","set1","set2","set3"])
+			var ids:=c.keys().filter(func(k):return k.begins_with("stop"))
+			check(ids.size()==4,"four contracts per Ultra leaf")
+			column(c,ids)
 		"Route","Challenge","Infinite":
 			row(c,["roster","training","archive","classic"])
 			for key in route.CONTRACTS:check(key in c,"missing contract "+key)
@@ -231,6 +238,11 @@ func test_size(window:Vector2i,scale:int):
 	for id in ["challenge","infinite"]:
 		route._open(id)
 		await inspect(route,id.capitalize(),VIEW,"title")
+	route.show_map()
+	route._open("ultra")
+	for i in book.IDS.size():
+		route.selected_stop(i)
+		await inspect(route,"Ultra",VIEW,"title")
 	route.hide()
 	cards.show_cards(Cards.CARDS.keys()+Cards.SPELLS.keys(),true)
 	await inspect(cards,"Guide",VIEW,"close")
