@@ -2,7 +2,7 @@
 
 ### Mac test in three steps
 
-1. Download [**Dustline-1.7.0-macOS.zip**](https://github.com/rempemat-eng/Dystopian-Tower-Defense/releases/download/v1.7.0/Dustline-1.7.0-macOS.zip), double-click it in Finder and move **Dustline.app** to Applications.
+1. Download [**Dustline-1.7.1-macOS.zip**](https://github.com/rempemat-eng/Dystopian-Tower-Defense/releases/download/v1.7.1/Dustline-1.7.1-macOS.zip), double-click it in Finder and move **Dustline.app** to Applications.
 2. Right-click **Dustline.app**, choose **Open**, then **Open** again if offered. The app is signed locally, without an Apple developer certificate or notarization. If macOS blocks it and you trust this download, choose **Done**. Open **System Settings → Privacy & Security**, scroll to **Security** and choose **Open Anyway** for Dustline. Confirm when prompted.
 3. From the title, choose **Settings → Benchmark → Uncapped**. Keep Dustline in front at the same window size. At the end choose **Copy report**. Please include the Mac model and display scaling. For a comparison with the original run, choose **60 FPS** in the same row.
 
@@ -10,7 +10,7 @@ Each run samples 7.5 seconds of wave ten at Play on all eight stops, first on Lo
 
 **Show file** reveals `Dustline-benchmark-uncapped.txt` or `Dustline-benchmark.txt` in `~/Library/Application Support/Godot/app_userdata/Dustline/`. The tests leave campaign saves alone.
 
-[1.7.0 plays, spending and decisions](review/pass/1.7.0/) · [1.6.2 times, pressure and build alternatives](review/pass/1.6.2/) · [1.6.1 results and new recordings](review/pass/1.6.1/) · [Campaign timings, stars and Victory](review/pass/1.6.0/) · [Mechanics for review](review/next/Mechanics.md)
+[1.7.1 upgrade sheets](review/pass/1.7.1/upgrades/) · [Legal replay search](review/pass/1.7.1/Search.md) · [Tonal comparisons](review/pass/1.7.1/Colour.md) · [1.7.0 plays, spending and decisions](review/pass/1.7.0/) · [1.6.2 times, pressure and build alternatives](review/pass/1.6.2/) · [1.6.1 results and new recordings](review/pass/1.6.1/) · [Campaign timings, stars and Victory](review/pass/1.6.0/) · [Mechanics for review](review/next/Mechanics.md)
 
 [Earlier three-spell comparison](review/pass/1.5.0/Spells.mp4) · [1.5.0 balance and Auger comparison](review/pass/1.5.0/Difficulty.md) · [Map proposals](review/next/Maps.md)
 
@@ -49,6 +49,10 @@ The same road rules apply at all eight stops. Save scrap for an emergency or put
 Choose **Training → Spells**. Each fitting costs one training stamp and can be refunded separately. Hover over the spell in play to see installed fittings. Earlier stops keep their original teaching order. Return with later spells after unlocking them.
 
 ## The eight-stop campaign
+
+There are 19 active crews. Stop block and Shift bell are on the bench. Opening an old book returns their stamps once. Road comb’s Q branch cancels a Pinch cab sprint and Night watch helps guns hit a Covered dray or felt-covered cab harder. Standpipe can slow two more light vehicles in the spray behind its target.
+
+Each post has five purchases per shift. The first two improve the shared kit. The next three follow one branch. Selling returns 65% of what the post cost, rounded down. The replacement starts at Issue. Permanent Training uses stamps at the desk and follows the crew to other stops.
 
 Choose a post to see where it fits. Build on clear ground, including the quay at Dry Dock and the banks of Salt Exchange. A refusal tells you what blocks the site. Collect a loose wreck before it is crushed or stolen, or let the Union bank surviving wrecks at wave clear. Tow hook holds the most valuable cab in range. A Covered dray needs a close post or the Night watch beam.
 
@@ -115,14 +119,14 @@ At six stars the **Crew van** trades all repair seals for one change of crew. Be
 |---|---|
 | Space or Enter · F · P | Start wave · Switch 1× / 2× · Pause or resume |
 | Click a card or press its number (1–6) | Choose a crew, then click to build. Salt requires a numbered pad. |
-| Select a tower, then Q or E (also U or I) | Choose a branch. Use U for its capstone. |
+| Select a post, then U twice | Buy II and III. Choose Q or E to lock a branch for this post. U buys its next two fittings. |
 | T · R · S | Cycle target priority · Toggle the Tow hook reel · Spend one unit on Standpipe surge |
 | Click a wreck · V | Salvage by hand · V takes all loose scrap between waves when shown. Otherwise V toggles pickup after three clear seconds. Hand-only challenges disable V. |
 | B · A · Z | Aim Spillway, Blasting charge or Roadblock when unlocked. Click a road to pay in scrap. |
 | G then click a direction | Aim the Cut’s fan between waves. |
 | C then click a wreck or bank | Once per wave, lift a loose load at Salt or dry a bank for 16 seconds at the Works. |
 | J · Click scrap | Recover one unit from wave 5 · Inspect the ledger |
-| Gold upgrade ticket | With at least 250 scrap, click to compare an affordable refit. Choose a branch to spend scrap. |
+| Gold upgrade ticket | With at least 250 scrap, click to compare an affordable refit. The card shows its next price and exact sale value. |
 | Wheel, pinch or + / − | Start at Fit on a fresh profile. Zoom between 100% and 300%. The last zoom is remembered. Click the percentage to switch between Fit and 165% Play. |
 | K · Settings → Camera tilt | Cycle Standard 35°, Overhead 48° and Low 29°. Works during waves and pauses. The profile remembers your choice. |
 | Middle drag, two-finger scroll or arrows | Pan. Click an edge alert to jump to trouble. Home or 0 fits the map. |
