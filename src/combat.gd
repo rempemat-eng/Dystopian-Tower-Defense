@@ -508,6 +508,11 @@ func _call(t:Dictionary,target:Dictionary):
 		target.erase("claim")
 	_hit(t,target,t.damage,true,{},"notice")
 
+# Historic pre-Line orders used an airburst's radius to pick up a
+# second wing beyond the gun circle. Preserve those archived outcomes.
+func _flak_contact(t:Dictionary,e:Dictionary)->bool:
+	return _can_assign(t,e) if line_contract>=0 else _targetable("flak",e)
+
 func _flak(t:Dictionary,wing:Dictionary)->void:
 	var m:Dictionary=t.get("practice",Practice.STOCK)
 	_hit(t,wing,roundi(t.damage*m.get("primary",1.)))
@@ -518,7 +523,7 @@ func _flak(t:Dictionary,wing:Dictionary)->void:
 	for e in enemies.duplicate():
 		if not slots and not (alone and m.has("lone")):break
 		if e.id==wing.id or not airborne(e) or not _in_range(e,wing,m.get("flock",2.25)):continue
-		if not _can_assign(t,e):continue
+		if not _flak_contact(t,e):continue
 		alone=false
 		if not slots:break
 		_hit(t,e,roundi(t.damage*m.get("secondary",1.)),true,wing,"second")
@@ -632,7 +637,7 @@ func _delayed():
 			continue
 		if p.kind=="sky":
 			for e in enemies:
-				if airborne(e) and e.id not in p.used and _in_range(p,e,1.45) and _can_assign(p.tower,e):
+				if airborne(e) and e.id not in p.used and _in_range(p,e,1.45) and _flak_contact(p.tower,e):
 					_hit(p.tower,e,p.tower.damage,true,{},"ceiling")
 					p.time=0.
 					break

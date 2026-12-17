@@ -142,6 +142,7 @@ var fade_hud:=false
 var hud_visible:=true
 # Supplied when a shift is dispatched by Main 06.
 var line_home:=Callable()
+var remember_plate:=Callable()
 var line_next:=Callable()
 var following_stop:=""
 var confirming_exit:=false
@@ -406,7 +407,9 @@ func _setting(id:String):
 		"resume":key(KEY_ESCAPE)
 		"sound":key(KEY_M)
 		"fade_hud":key(KEY_F8)
-		"tag_mode0","tag_mode1","tag_mode2":prefs.tag_mode=int(id.right(1))
+		"tag_mode0","tag_mode1","tag_mode2":
+			prefs.tag_mode=int(id.right(1))
+			if remember_plate.is_valid():remember_plate.call(prefs.tag_mode)
 		"shadows":key(KEY_L)
 		"tilt0","tilt1","tilt2":
 			tilt=int(id.right(1))

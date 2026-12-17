@@ -50,8 +50,8 @@ func _measure(g,t:Dictionary,quote:Dictionary,fork:bool,side:int,tip:int):
 	_fit(heading.to_upper(),Hud.heavy,172)
 	_fit(t.summary,Hud.book,140)
 	_fit(title.to_upper(),Hud.heavy,188 if fork else 386)
-	_fit(t.summary+"   /   "+note,Hud.book,236 if fork else 434)
-	_fit(Perks.benefit(t.type,t),Hud.book,236 if fork else 434)
+	_fit(t.summary+"   /   "+note,Hud.book,236 if fork else 410)
+	_fit(Perks.benefit(t.type,t),Hud.book,236 if fork else 410)
 	# Rating must survive cloning and the sale ledger as well.
 	t.dealt+=10000
 	var best:Dictionary=g.run_summary().best
@@ -66,7 +66,7 @@ func _exercise(g,job:String,side:int,tip:int,site:Vector2):
 	for step in 5:
 		var fork:=Offer.fork(t)
 		var quote:=Offer.preview(g,t,side==1)
-		_fit(Offer.delta(t,quote),Hud.book,236 if fork else 434)
+		_fit(Offer.delta(t,quote),Hud.book,236 if fork else 410)
 		if not g.upgrade(t.id,side if fork else -1):
 			expect(false,"Upgrade refused")
 			return

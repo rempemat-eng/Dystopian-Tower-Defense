@@ -170,6 +170,13 @@ func begin():
 	next=current
 	call_deferred("_dispatch")
 
+# Both live controllers use temporary settings. Write this preference to
+# the persistent profile even when a player quits directly from a shift.
+func _remember_plate(mode:int):
+	if not host or mode<0 or mode>2 or host.prefs.tag_mode==mode:return
+	host.prefs.tag_mode=mode
+	if not host.profile.save():push_warning("Could not save the post stage display")
+
 func _dispatch():
 	var line:=get_tree()
 	if not records.cleared(current):
@@ -186,6 +193,7 @@ func _dispatch():
 	if base>=0:
 		active=Stage.new()
 		active.commission=_commission
+		active.remember_plate=_remember_plate
 		active.continued.connect(_continued)
 		active.overlay.bind_line(records,current)
 		active.training_finished.connect(_taught)
@@ -222,6 +230,7 @@ func _dispatch():
 			line.prefs.merge(host.prefs,true)
 			line.prefs.safe=host.prefs.colorblind
 		line.line_home=home
+		line.remember_plate=_remember_plate
 		line.line_next=home.bind(true)
 		line.following_stop=following
 		line.line_result=report
@@ -279,6 +288,7 @@ func _release(advance:bool):
 			host.prefs.shadows=line.prefs.get("shadows",true)
 			host.prefs.muted=line.muted
 		line.line_home=Callable()
+		line.remember_plate=Callable()
 		line.line_next=Callable()
 		line.line_result=Callable()
 		line.line_continue=Callable()

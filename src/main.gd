@@ -3,6 +3,7 @@ const Offer=preload("res://src/field_offer.gd")
 const Frame=preload("res://src/window_frame.gd")
 
 signal training_finished
+var remember_plate:=Callable()
 const Game = preload("res://src/game.gd")
 const Map = preload("res://src/map.gd")
 const Profile=preload("res://src/profile.gd")
@@ -223,7 +224,9 @@ func _tilt_view():
 
 func _update_pref(key:String):
 	match key:
-		"tag_mode0","tag_mode1","tag_mode2": prefs.tag_mode=int(key.right(1))
+		"tag_mode0","tag_mode1","tag_mode2":
+			prefs.tag_mode=int(key.right(1))
+			if remember_plate.is_valid():remember_plate.call(prefs.tag_mode)
 		"tilt0","tilt1","tilt2": set_tilt(int(key.right(1)))
 		"sound": prefs.muted=not prefs.muted
 		"graphics0","graphics1","graphics2":

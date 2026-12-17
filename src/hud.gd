@@ -1700,9 +1700,9 @@ func _refit_card(t:Dictionary,i:int,x:int,w:int):
 		var detail:=FieldPerks.benefit(t.type,next)
 		var readout:=performance(next)+"   /   "+FieldPerks.effect(t.type,next)
 		var gain:=refit_delta(t,branch)
-		label(left,683,detail,fit_size(detail,book,14,room),PAPER,-1,book)
-		label(left,696,readout,fit_size(readout,book,14,room),CHALK,-1,book)
-		label(left,709,gain,fit_size(gain,book,14,room),GAIN if t.upgrade_cost else SUB,-1,book)
+		label(left+pad,683,detail,fit_size(detail,book,14,room-pad),PAPER,-1,book)
+		label(left+pad,696,readout,fit_size(readout,book,14,room-pad),CHALK,-1,book)
+		label(left+pad,709,gain,fit_size(gain,book,14,room-pad),GAIN if t.upgrade_cost else SUB,-1,book)
 		return
 	_post_image(t,x+4,684-span/2,span,model_branch,model_level)
 	var left:=x+span+8

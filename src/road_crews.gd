@@ -139,7 +139,9 @@ static func line(g,t:Dictionary):
 			# Use the same lane and line of sight as the original shot.
 			# A visible cab need not release a valid line as it starts
 			# drilling or floating in the Regional Line campaign.
-			if not t.line_time or not g._valid(t,e):
+			var visible:bool=g._valid(t,e) if g.line_contract>=0 else (
+				not e.burrowed and not e.get("afloat",false) and g._in_range(t,e,t.range) and g.map.line_clear(g._point(t),g._point(e)))
+			if not t.line_time or not visible:
 				release_line(g,t)
 			return
 	t.latch=-1
