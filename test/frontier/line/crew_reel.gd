@@ -14,6 +14,7 @@ const TARGETS:={
 	"flak":"kkkkkkkkk","grit":"bbbbrrbbh","capstan":"hhrrbbrrr",
 	"standpipe":"bbrbbrrbb","pitch":"rbbrbbrbb","sorter":"rrbrbrbbrr",
 	"nest":"rrbrrbrrbb","winch":"hrrhhhhrh","comb":"hbrhbrhbr"}
+var purchases:=5 # Nine-stage stills reuse the firing exercise at earlier fittings.
 var fps:=20
 var count:=0
 var profile:={}
@@ -49,9 +50,9 @@ func prepare(crew:String,side:int):
 		push_error(crew+" at "+str(spot)+": "+g.site_reason(spot,crew))
 		return null
 	var post:Dictionary=g.towers.back()
-	for i in 5:
+	for i in purchases:
 		if not g.upgrade(post.id,side if i>=2 else 0):return null
-	if post.stage!=6 or post.branch!=side:return null
+	if post.stage!=purchases+1 or (purchases>=3 and post.branch!=side):return null
 	if not g.start_wave():return null
 	return g
 
