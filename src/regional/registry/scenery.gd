@@ -219,7 +219,8 @@ void fragment(){
 
 func build_site(map):
 	var b:=B.new()
-	b.block(Vector3(0,-.143,0),Vector3(80,.28,54),.12,Color("b1aa9b"))
+	var flatbed:=B.new()
+	flatbed.block(Vector3(0,-.143,0),Vector3(80,.28,54),.12,Color("b1aa9b"))
 	var geo:=Geology.new(881)
 	geo.escarpment(b,Vector3(31,-.065,-12.68),Vector3(-32,-.065,-12.84),2.04,CLAY)
 	var dice:=RandomNumberGenerator.new()
@@ -254,11 +255,16 @@ func build_site(map):
 			row.append([p,soil])
 			if i and j:
 				var corners:=[prev[i-1],prev[i],row[i],row[i-1]]
-				b.quad(corners[0][0],corners[1][0],p,corners[3][0],soil)
-				var k:=b.colors.size()-6
+				flatbed.quad(corners[0][0],corners[1][0],p,corners[3][0],soil)
+				var k:=flatbed.colors.size()-6
 				for slot in [0,1,2,2,3,0]:
-					b.colors[k]=corners[slot][1]
+					flatbed.colors[k]=corners[slot][1]
 					k+=1
+	# One horizontal skin under every road. It receives all of the
+	# working shadows. No caster or visible surface exists below it.
+	var floor_mesh:=flatbed.finish("Pan sediment")
+	floor_mesh.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(floor_mesh)
 	# Broken crust seams stop below the paving. Occasional small forks
 	# have a chalk lip on the sunward side.
 	for i in 500:
@@ -307,8 +313,13 @@ func build_site(map):
 	_rut(b,[Vector3(19.82,0,5.833),Vector3(21.53,0,4.059),Vector3(22.08,0,3.45)])
 	_yard_stock(b,_loose)
 	_skids.back()[0].add_child(vane)
-	_station(b)
-	_windhead(b)
+	# At Play the opposed yards often leave the camera separately.
+	var east:=B.new()
+	var wind_yard:=B.new()
+	_station(east)
+	_windhead(wind_yard)
+	add_child(east.finish("Gauge house"))
+	add_child(wind_yard.finish("Bore house"))
 	_drifts(b,map)
 	add_child(b.finish("Survey bank"))
 
