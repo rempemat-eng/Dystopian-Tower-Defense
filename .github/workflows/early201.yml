@@ -7,13 +7,13 @@ permissions:
   contents: read
 jobs:
   clear:
-    if: (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[early201]') || contains(github.event.head_commit.message, '[early201-grounds]'))
+    if: (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[early201]') || contains(github.event.head_commit.message, '[early201-grounds]') || contains(github.event.head_commit.message, '[early201-spacing]'))
     runs-on: ubuntu-latest
     timeout-minutes: 18
     strategy:
       fail-fast: false
       matrix:
-        site: ${{ fromJSON(contains(github.event.head_commit.message, '[early201-grounds]') && '["salt","mill","dock"]' || '["deadwater","limekiln","salt","coast","canal","mill","dock","thaw"]') }}
+        site: ${{ fromJSON(contains(github.event.head_commit.message, '[early201-spacing]') && '["salt","mill"]' || contains(github.event.head_commit.message, '[early201-grounds]') && '["salt","mill","dock"]' || '["deadwater","limekiln","salt","coast","canal","mill","dock","thaw"]') }}
     steps:
     - name: Import this exact commit
       run: |
@@ -32,7 +32,8 @@ jobs:
         ./godot --headless --import > import.log
     - name: Replace the starter and run every order through real purchases
       env:
-        DRIVER: ${{ contains(github.event.head_commit.message, '[early201-grounds]') && 'grounds' || 'orders' }}
+        SURVEY: ${{ contains(github.event.head_commit.message, '[early201-spacing]') && 'spacing' || 'default' }}
+        DRIVER: ${{ contains(github.event.head_commit.message, '[early201-') && 'grounds' || 'orders' }}
         STOP: ${{ matrix.site }}
       run: |
         set -euo pipefail
