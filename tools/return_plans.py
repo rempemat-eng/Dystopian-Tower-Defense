@@ -1,5 +1,5 @@
 """Draw the eight proposed route surveys. Run with Python, Pillow and NumPy.
-Usage: python3 tools/return_plans.py [09 10 ...]. All dimensions are drawing
+Usage: python3 tools/return_plans.py [09 10 ... palette]. All dimensions are drawing
 coordinates, not gameplay stats. The roads are not imported by the game.
 """
 from functools import lru_cache
@@ -365,6 +365,145 @@ def frame(p, prompt):
     print(target.relative_to(ROOT))
 
 
+# The swatches are print references, in display sRGB. A full sheet uses the
+# same drawing primitives and typefaces as the survey. Cab and load samples
+# describe a recurring job, never a faction-wide tint.
+PALETTES = {
+    9: ('The long siphon', 'High desert',
+        ('Wash sand','b39268'), ('Pipe shade','6a5642'), ('Hard noon','eed39d'),
+        ('Old turquoise','395654'), ('Dust canvas','c4a469')),
+    10: ('First draw', 'Clinic district',
+        ('Brick dust','967761'), ('Arcade soot','504946'), ('Window light','d8c8a8'),
+        ('Olive plate','45483a'), ('Ambulance ivory','bdae8c')),
+    11: ('Wind registry', 'Dry salt lake',
+        ('Salt crust','dfddd0'), ('Storm front','80796d'), ('Cut glare','f0e8ce'),
+        ('Burnt umber','573c31'), ('Dune mustard','b38c4d')),
+    12: ('Chain ferry', 'Tidal harbour',
+        ('Quay stone','928977'), ('Soundings','414f53'), ('Sea mist','c2cdca'),
+        ('Hull navy','2d424d'), ('Cork floats','bd8051')),
+    13: ('Filter beds', 'Wet reed beds',
+        ('Rush mat','879362'), ('Wet silt','3c5548'), ('Cloud break','d7dfbb'),
+        ('Pitch brown','49392e'), ('Flax canvas','c7af7d')),
+    14: ('Snow gallery', 'Mountain pass',
+        ('Packed snow','c1ccc8'), ('Ice shade','728592'), ('Sun through slots','ece2ca'),
+        ('Boiler iron','343f48'), ('Rescue ochre','d6a447')),
+    15: ('Kilometre zero', 'Spring canyon',
+        ('Red sandstone','b4684a'), ('Gorge shade','643d42'), ('Dawn rim','f4b577'),
+        ('Blue shale','344a54'), ('Pale rope','d9c6a1')),
+    16: ('Tap street', 'Market town',
+        ('Dusk paving','676272'), ('Roof slate','403e50'), ('Lantern glass','ebaf65'),
+        ('Pipe tar','332c33'), ('Tin cladding','b3b9ae')),
+}
+
+
+def palette():
+    p=Drawing(1920,1200,INK)
+    p.box(18,18,1884,1164,None,'53645d',2)
+    p.box(32,32,1856,105,FIELD)
+    p.text(64,61,'WATERWORKS UNION    /    RETURN JOURNEY    /    DESIGN STUDY',22,OFF)
+    p.text(62,103,'LIGHT AND LIVERY',49,PAPER,'black')
+    p.text(1850,83,'09 — 16',41,BRASS,'black','rm')
+    p.text(62,176,'STOP    /    TERRAIN',22,OFF)
+    for i,label in enumerate(['GROUND','SHADOW','LIGHT','HAUL BOARD   /   CAB','LOAD OR TRIM']):
+        x=423+285*i+(22 if i>=3 else 0)
+        p.text(x,176,label,23,BRASS if i>=3 else OFF)
+    for row,(number,(title,place,*swatches)) in enumerate(PALETTES.items()):
+        y=201+109*row
+        p.box(38,y,1840,102,FIELD if row%2==0 else '1a2c2f')
+        p.text(61,y+48,f'{number:02}',39,BRASS,'black')
+        p.text(136,y+37,title.upper(),25,PAPER,'black')
+        p.text(137,y+69,place,21,OFF,'book')
+        p.line([(1264,y+12),(1264,y+90)],'60716b',1)
+        for i,(label,c) in enumerate(swatches):
+            x=423+285*i+(22 if i>=3 else 0)
+            assert font(20,'book').getlength(label)/SCALE<173
+            p.box(x,y+18,83,65,c,mix(c,'e6ddc3',.42),1.25)
+            p.text(x+98,y+36,label,20,PAPER,'book')
+            p.text(x+98,y+68,'#'+c.upper(),20,OFF)
+    p.box(38,1092,1840,71,FIELD)
+    p.text(66,1127,'sRGB',25,BRASS,'black')
+    p.text(168,1127,'Keep the cab low in value. Catch light on a raised load or a worn edge. Keep department colours on Union crews.',23,PAPER,'book')
+    for x in [27,1893]:
+        for y in [27,1173]:p.bolt(x,y)
+    target=OUT/'light-and-livery.png'
+    p.image.resize((1920,1200),Image.Resampling.LANCZOS).save(target)
+    print(target.relative_to(ROOT))
+
+
+def salt_pan(p,shore):
+    # A cracked salt pan, cut by connected seams, under ribbons of moving sand.
+    c=PALETTES[11][2][1]
+    crust=Drawing(W,H,c)
+    mask=Image.new('L',crust.image.size)
+    ImageDraw.Draw(mask).polygon([scale(q) for q in shore],255)
+    rng=random.Random(717)
+    for j in range(9):
+        for i in range(14):
+            x,y=241+63*i+rng.uniform(-21,21),190+58*j+rng.uniform(-16,16)
+            edge=[axis(x,y,k*tau/8,rng.uniform(22,43),rng.uniform(-5,5)) for k in range(8)]
+            crust.poly(edge,mix(c,rng.choice(['a7ab9f','fffbec']),rng.uniform(.03,.27)))
+            crust.line(edge[:rng.randrange(3,8)],'c1c1b3',1.4)
+            crust.line(shift(edge[:3],1,2),'f9f6e6',2)
+    for i in range(1,5):
+        rim=[vector(u,(676,376),i*.056+rng.uniform(-.035,.055)) for u in shore]
+        crust.line(rim+[rim[0]],'b4b09e',2)
+    p.image.paste(crust.image,(0,0),mask)
+    p.line(shore+[shore[0]],'bab298',4)
+    for x,y,length,rise in [(22,613,126,34),(435,503,129,31),(636,336,87,43),
+                            (687,511,148,26),(821,184,108,27),(795,541,92,16)]:
+        edge=curve([(x-length,y),(x-length*.3,y-9),(x+14,y-rise-17),
+                    (x+length*.43,y-rise-24),(x+length,y-rise-21)],41)
+        for i,colour in enumerate(['ad8255','c49c62','dfba79','eacca0','f4e3c1']):
+            spine=[(u,v-rise*.19*(i+1)*sin(pi*(u-edge[0][0])/(edge[-1][0]-edge[0][0]))) for j,(u,v) in enumerate(edge)]
+            p.poly(edge+spine[::-1],colour)
+            edge=spine
+        for _ in range(43):
+            v=rng.uniform(0,1)
+            u,w=x-length+v*2*length,y-(rise+25)*v+rng.uniform(-55,25)
+            p.line([(u,w),(u+rng.uniform(14,57),w-12)],rng.choice(['ecd7b4','d8c395','f0eadf']),1.5)
+
+
+def marsh(p,points):
+    p.water(points,'3c5548')
+    rng=random.Random(int(points[0][0]+191))
+    for (x,y),a in sample(points+[points[0]],9,4):
+        if rng.random()<.18:continue
+        for _ in range(rng.randint(3,7)):
+            u,v=axis(x,y,a,rng.uniform(-7,7),rng.uniform(-10,10))
+            p.line([(u+3,v+2),(u+7,v+7)],'394937',3)
+            leaf=rng.choice(['556139','697446','a9ac6b','af944d'])
+            p.line([(u,v),(u+rng.uniform(-5,8),v-rng.uniform(6,19))],leaf,rng.uniform(1.5,4))
+
+
+def terrace(p,x,y,widths,height):
+    # Flat masonry houses round shared alleys. Small roof cisterns and one
+    # lit doorway per dwelling leave room for the two delivery avenues.
+    for i,w in enumerate(widths):
+        h=height-6*(i%2)
+        roof=['7a6b69','595967','79655f','5e5363'][i%4]
+        p.box(x+9,y+11,w,h,'353642')
+        p.box(x,y,w,h,roof,'343342',3)
+        p.box(x+5,y+5,w-10,h-10,None,mix(roof,'dcc09d',.35),3)
+        p.line([(x+4,y+4),(x+4,y+h-4)],'c68659',3)
+        p.box(x+12,y+13,13,22,'3f3944','9c8270',2)
+        if i%2==0:
+            p.dot(x+w-18,y+19,11,'35414b','a79581',2)
+            p.line([(x+w-19,y+21),(x+w-19,y+32),(x+w-7,y+32)],'b2a387',2)
+        p.box(x+12,y+h-4,18,6,'ce874a',INK)
+        p.box(x+15,y+h-2,12,2,'ffe0a8')
+        x+=w+6
+
+
+def lamp_pool(p,x,y,r):
+    glow=Image.new('RGBA',scale((r*2,r*2)))
+    tip=ImageDraw.Draw(glow)
+    for s in range(r,0,-2):
+        tip.ellipse([scale((r-s,r-s)),scale((r+s,r+s))],(255,180,81,int(122*(1-s/r)**1.6)))
+    p.image.paste(glow,scale((x-r,y-r)),glow)
+    p.dot(x,y,6,'43373c','dca873',2)
+    p.dot(x,y,3,'ffe5ad')
+
+
 def survey(number):
     def register(fn):
         SHEET[number]=fn
@@ -490,25 +629,19 @@ def clinic():
     p.call(358,404,'Market door','The Shutter lorry stops to raise an insulated screen. A Wrecking ball can push it clear of the sightline.')
     p.call(1044,350,'Freight door','An escort can use the south loading ramp while the first queue is stalled at the arcade.')
     p.call(815,505,'One cold store','Both doors draw medicine from the same cases. The arcade blocks direct shots between the two roads.')
-    p.render('Cover each door separately, or place a Shift bell in the court to call a stronger shot as the screen folds.')
+    p.render('Guard the freight door with a fast gun. Use Stovepipe to fire over the shutter on the market road.')
 
 
 @survey(11)
 def wind():
-    p=Plan(11,'Wind registry','Desert','Water','cbb183')
-    p.ridge([(-23,27),(120,32),(233,69),(416,62),(528,9),(827,-11),(-23,-12)],'987854','e7cba1')
-    p.ridge([(-7,674),(173,618),(262,670),(368,794),(514,867),(-6,878)],'8f7050','e1c494')
-    p.ridge([(1026,72),(1219,102),(1364,157),(1384,435),(1211,442),(1125,338)],'977b55','dfb679')
+    p=Plan(11,'Wind registry','Salt desert   /   Dune storm','Water','b9b5a3')
+    p.ridge([(-23,27),(120,32),(233,69),(416,62),(528,9),(827,-11),(-23,-12)],'80796d','e4ddc7')
+    p.ridge([(-7,674),(173,618),(262,670),(368,794),(514,867),(-6,878)],'766d60','e2dbc3')
+    p.ridge([(1026,72),(1219,102),(1364,157),(1384,435),(1211,442),(1125,338)],'80796d','e2dbc3')
     # Broken evaporite crust provides a light cut across the wind basin.
-    shore=[(267,396),(413,285),(472,255),(747,195),(867,229),(979,398),(1037,595),(834,530),(514,590),(359,511)]
-    p.poly(shore,'deca9f','997351',4)
-    for i in range(1,9):
-        pale=[vector(u,(676,376),i*.075+p.r.uniform(-.04,.03)) for u in shore]
-        p.line(pale+[pale[0]],'c5ad82',2)
-    for x,y in [(544,293),(611,358),(762,407),(744,252),(897,353)]:
-        for i in range(5):
-            edge=curve([(x-76+i*6,y+40+i*4),(x-10,y+i*6),(x+63-i*4,y-22+i*7)],47)
-            p.line(edge,['a7855d','b19261','c0996a','d7b47d','f2d696'][i],8)
+    shore=[(233,385),(402,249),(601,202),(764,191),(897,245),(994,345),(1042,600),
+           (964,629),(881,562),(694,545),(514,578),(396,555),(326,476)]
+    salt_pan(p,shore)
     p.yard(75,230,173,124)
     p.yard(1118,527,177,249)
     p.access((137,406),(135,320),(172,290))
@@ -540,12 +673,12 @@ def wind():
     p.dot(189,284,10,'555143',INK,2)
     p.tag(135,362,'In   /   Bore road','in')
     p.tag(167,196,'Dead wind pump')
-    p.tag(652,450,'Dry lake')
+    p.tag(552,424,'Salt crust')
     p.tag(745,129,'Light cut')
     p.tag(876,812,'Survey road')
     p.tag(1215,739,'Bore tank','end')
     p.call(331,395,'Split at the pump','The lake crust takes bikes but breaks under a loaded Bowser. The trucks have to follow the outer survey pegs.')
-    p.call(882,223,'Moving sand','A forecast crosswind shuts one shoulder of the cut. Riders lose their passing space until the next shift in the dune.')
+    p.call(882,223,'Dune storm','A forecast crosswind shuts one shoulder of the cut. Riders lose their passing space until the next shift in the dune.')
     p.call(1092,589,'One last bend','Both routes join just short of the bore tank. A Road boss can signal from the cut as the Kiln rake rounds the outside.')
     p.render('Stop riders before the two roads meet, or use the long sightline on the survey road to cut the heavy convoy down first.')
 
@@ -602,17 +735,23 @@ def ferry():
     p.tag(1149,200,'Fuel berth','end')
     p.tag(918,825,'Chain store')
     p.tag(1149,422,'Twin hoses')
-    p.call(426,218,'Outer landing','The Line boat brings a second loaded cart on a tow. It needs the same narrow landing slot as the first load.')
+    p.call(426,218,'Outer landing','The Line boat tows a loaded cart. Together they take four diesel. Keep the slip under fire all the way to the berth.')
     p.call(335,628,'Inner landing','Ferries unload in order. A Pontoon van can keep its floats up on this approach while the upper slip is busy.')
     p.call(1014,416,'No shared choke','The hoses serve one diesel berth. Neither road crosses the other, so a trapped escort buys no time on the far shore.')
-    p.render('Put Line gang on the first slip to cut the tow, or leave the pair together and spend that slot on the other landing.')
+    p.render('Put Quay runner between the slips. Add a fixed gun to cover the crossing when both ferries land together.')
 
 
 @survey(13)
 def beds():
-    p=Plan(13,'Filter beds','Desert','Water','ab8c62')
-    p.ridge([(-22,239),(104,257),(184,318),(131,417),(39,510),(-30,539)])
-    p.yard(197,218,583,402)
+    p=Plan(13,'Filter beds','Desert   /   Wet reed beds','Water','879362')
+    # Dark silt collects in the inlet drain and outfall, outside crew ground.
+    marsh(p,[(-9,574),(104,520),(139,467),(185,496),(141,592),(78,612),(-9,618)])
+    marsh(p,[(277,-8),(444,-3),(528,41),(471,73),(389,64),(318,38)])
+    marsh(p,[(196,868),(214,796),(370,775),(482,805),(601,818),(621,870)])
+    marsh(p,[(694,860),(644,794),(747,734),(833,682),(903,686),(931,786),(881,876)])
+    marsh(p,[(1166,865),(1174,754),(1259,681),(1365,671),(1372,883)])
+    p.ridge([(-22,239),(104,257),(184,318),(131,417),(39,510),(-30,539)],'4b5840','9b975e')
+    p.yard(197,218,583,402,'797d66')
     p.yard(1100,265,215,339)
     p.yard(968,68,227,161)
     p.access((1002,180),(1131,161),(1379,163))
@@ -622,7 +761,7 @@ def beds():
     p.main((65,-23),(66,99),(172,308),(285,349),(492,349))
     p.main((695,418),(833,418),(894,419),(1204,419),(1228,73),(1380,73))
     for x,w in [(239,220),(503,248)]:
-        p.water([(x,272),(x+w,272),(x+w,544),(x,544)],'52736d' if x==503 else '686c58')
+        p.water([(x,272),(x+w,272),(x+w,544),(x,544)],'446960' if x==503 else '585e41')
         for i in range(1,4):
             p.line([(x+4,272+i*68),(x+w-5,272+i*68)],'acaa88',6)
         # Suspended scraper arms turn around the wall-mounted return.
@@ -656,6 +795,7 @@ def beds():
     p.tag(612,394,'Sand bed')
     p.tag(1186,289,'Clean tank','end')
     p.tag(1052,696,'Backwash')
+    p.tag(789,775,'Reed drain')
     p.call(542,189,'Wall footings','Only the raised walls will carry a crew. The upper apron covers a straight approach and the lower one overlooks a bend.')
     p.call(457,581,'Recovery window','A scheduled backwash isolates one salvage apron at a time. Traffic keeps moving on both banks.')
     p.call(1089,484,'Shared crossing','A narrow bridge carries the last stretch over the wash channel. A Rail jack can threaten a wreck left in that queue.')
@@ -716,10 +856,18 @@ def gallery():
 
 @survey(15)
 def spring():
-    p=Plan(15,'Kilometre zero','Desert','Water','82705b')
-    p.ridge([(-6,41),(158,69),(341,57),(467,126),(418,204),(228,156),(149,188),(-5,153)],'55473e','a89271')
-    p.ridge([(-12,339),(199,367),(293,459),(213,518),(60,472),(-17,497)],'564b40','ad9976')
-    p.ridge([(905,607),(1087,566),(1385,611),(1385,882),(723,883),(663,764)],'54463e','9d805d')
+    p=Plan(15,'Kilometre zero','Red canyon   /   First light','Water','b4684a')
+    # East-facing ledges catch the sun. The dry wash stays in shade.
+    p.poly([(-9,69),(413,187),(349,206),(144,184),(59,205),(-9,185)],'643d42')
+    p.poly([(-9,351),(249,465),(165,547),(41,530),(-10,590)],'643d42')
+    p.poly([(753,882),(545,874),(562,800),(718,689),(1020,602),(1167,631),(1391,743),(1399,864)],'643d42')
+    p.ridge([(523,885),(683,800),(777,732),(926,658),(1220,617),(1143,872)],'8f4233','e78350')
+    p.ridge([(-6,41),(158,69),(341,57),(467,126),(418,204),(228,156),(149,188),(-5,153)],'763c37','f2a267')
+    p.ridge([(-12,339),(199,367),(293,459),(213,518),(60,472),(-17,497)],'713435','f6af76')
+    p.ridge([(905,607),(1087,566),(1385,611),(1385,882),(723,883),(663,764)],'713f42','f2a267')
+    p.ridge([(789,865),(899,750),(996,725),(1090,648),(1199,627),(1290,687),(1390,706),
+             (1382,865)],'873e35','e3814c')
+    p.ridge([(1075,885),(1158,765),(1245,738),(1322,764),(1377,798),(1382,887)],'753e39','ef995c')
     p.yard(774,38,265,203)
     p.yard(1101,218,213,280)
     p.yard(320,460,277,130)
@@ -762,17 +910,36 @@ def spring():
     p.tag(881,245,'Engine house')
     p.tag(366,472,'Stores')
     p.tag(1215,191,'Spring')
+    p.tag(1079,750,'Red gorge')
     p.tag(1193,497,'Pump house','end')
     p.call(698,214,'Three approaches','The engine house and stores block views across the yard. A crew guarding one gate cannot cover the other two.')
-    p.call(909,309,'Lamp sweep','The work light follows its patrol automatically. It reveals one incoming column through the dust before it swings away.')
+    p.call(909,309,'First light','Dawn reaches the rim first. A yard light sweeps the shaded gates and reveals a Covered dray in its beam.')
     p.call(1029,392,'Short delivery run','The three columns come together just before the spring. The Felt press tries to arrive with a repair balloon overhead.')
     p.render('Watch where the lamp will point next. Keep a second approach in sight with Night watch or reinforce the delivery run.')
 
 
 @survey(16)
 def taps():
-    p=Plan(16,'Tap street','Desert','Water','cba474')
-    p.ridge([(482,-21),(774,-17),(762,212),(699,228),(631,197),(589,105)],'806452','c8ab81')
+    p=Plan(16,'Tap street','Desert town   /   Dusk','Water','676272')
+    # The town wraps around the service courtyards. Alleys join streets
+    # behind the market and bathhouse, out of the carriageway.
+    p.access((99,221),(71,322),(116,437))
+    p.access((298,314),(352,231),(475,211),(479,132))
+    p.access((352,723),(296,773),(109,790),(-22,784))
+    p.access((1175,547),(1210,706),(1358,731))
+    p.access((1210,706),(1132,817),(959,831),(880,878))
+    p.access((1291,538),(1290,337),(1280,278),(1219,199))
+    terrace(p,7,65,[61],113)
+    terrace(p,6,278,[45],92)
+    terrace(p,318,121,[67,59],73)
+    terrace(p,308,25,[71,66],57)
+    terrace(p,85,672,[63,72,54],74)
+    terrace(p,19,809,[68,49,80,68],65)
+    terrace(p,826,12,[61,66],42)
+    terrace(p,1132,276,[64,56],78)
+    terrace(p,1028,699,[74,64],72)
+    terrace(p,1225,757,[65,76],68)
+    p.ridge([(482,-21),(774,-17),(762,212),(699,228),(631,197),(589,105)],'403e50','876874')
     p.yard(554,376,242,234)
     p.yard(109,390,215,225)
     p.yard(980,407,364,261)
@@ -814,7 +981,10 @@ def taps():
     for x in [563,781]:
         p.box(x-24,648,48,63,STEEL,INK,3)
         p.resources(x,679)
-    p.tag(318,94,'In   /   Bathhouse','in')
+    for x,y,r in [(77,242,85),(320,221,76),(199,623,83),(318,760,60),(601,631,98),(757,634,89),
+                  (868,197,64),(1133,368,86),(1084,535,74),(1212,549,95),(1228,701,85)]:
+        lamp_pool(p,x,y,r)
+    p.tag(302,91,'In   /   Bathhouse','in')
     p.tag(1218,73,'In   /   East avenue','in')
     p.tag(510,187,'Aqueduct')
     p.tag(679,389,'Gravity tank','end')
@@ -829,5 +999,6 @@ def taps():
 
 if __name__ == '__main__':
     OUT.mkdir(parents=True,exist_ok=True)
-    for number in (map(int,sys.argv[1:]) if len(sys.argv)>1 else SHEET):
+    if not sys.argv[1:] or 'palette' in sys.argv[1:]:palette()
+    for number in (map(int,(s for s in sys.argv[1:] if s!='palette')) if len(sys.argv)>1 else SHEET):
         SHEET[number]()

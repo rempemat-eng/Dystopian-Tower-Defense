@@ -6,11 +6,12 @@ var paint:=preload("res://src/traffic_paint.gd").new()
 var water:ShaderMaterial
 var rng:=RandomNumberGenerator.new()
 
-func yard(stop:String,boat:bool):
+func yard(stop:String,boat:bool,survey:=0):
 	rng.seed=1389
 	paint.set_map(stop)
 	paint.set_detail(2)
 	var soil:=Color({"thaw":"bec3c2","salt":"847e73","limekiln":"817c70","dock":"716b5e","coast":"706b60"}.get(stop,"9b7f65"))
+	if survey:soil=Color(preload("res://test/concepts/field_light.gd").BOOK[survey][0])
 	var b:=Batch.new()
 	for x in range(-12,12):
 		for z in range(-8,8):

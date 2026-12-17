@@ -7,6 +7,7 @@ const Hands=preload("res://src/shift_hands.gd")
 const Depot=preload("res://src/depots.gd")
 const Plan=preload("res://src/map.gd")
 const Lot=preload("res://test/concepts/backlot.gd")
+const Light=preload("res://test/concepts/field_light.gd")
 const ZOOM:=1.65
 const NAMES:=["ISSUE","REFIT Q3","REFIT E3"]
 const Tiers=preload("res://test/concepts/tier_sheet.gd")
@@ -96,6 +97,7 @@ func lighting():
 	sun.look_at(Vector3.ZERO)
 	sun.light_color=Color(1.,.89,.76).linear_to_srgb()
 	sun.light_energy=1.01
+	Light.light(Light.DRAW[id],cam,sun)
 	sun.shadow_enabled=true
 	sun.directional_shadow_mode=DirectionalLight3D.SHADOW_ORTHOGONAL
 	sun.directional_shadow_max_distance=38.
@@ -106,7 +108,7 @@ func setup(branch:int,action:bool):
 	if is_instance_valid(world):world.free()
 	world=Lot.new()
 	view.add_child(world)
-	world.yard(stop,boat)
+	world.yard(stop,boat,Light.DRAW[id])
 	rig=Node3D.new()
 	world.add_child(rig)
 	post=null
@@ -138,6 +140,7 @@ func setup(branch:int,action:bool):
 		for i in (2 if data.has("PAIR") or id=="ferry" else 1):
 			var truck:=stock.rolling(data.get("CAB","buggy" if id=="ferry" else "hauler"),stop)
 			world.add_child(truck)
+			Light.finish(truck,Light.DRAW[id])
 			traffic.append(truck)
 			if id=="ferry":
 				world.route(Vector3(0.,0.,2.65 if i==0 else -2.65),0.)

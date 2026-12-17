@@ -12,7 +12,8 @@ const TARGET:=Vector3(1.,0.,-2.7)
 const POST:="repeater"
 const SHELL=Color("775442")
 const GLASS=Color("5e7a76")
-const OLIVE=Color("747452")
+const OLIVE=Color("6a674f")
+const SCALE=Color("724536")
 var screens:Array=[]
 var ash:Array=[]
 var hull:Node3D
@@ -61,6 +62,7 @@ func _init(branch:int=-1):
 			b.beam(tooth+X*.08-Y*.017,tooth+rise+Y*.009,.062,.041,EDGE if k%2 else SHELL)
 			b.pipe(tooth+rise*.63,tooth+rise*.63+X*.055,.023,EDGE,6)
 		b.beam(n+lip+rise*.84,n+lip+Vector3(-.453,.26,-.164*s),.059,.091,IRON)
+	_demolition(b)
 	hand_at(hull,Vector3(.337,1.183,.073))
 	_crates(b)
 	for j in 2:
@@ -79,6 +81,69 @@ func _init(branch:int=-1):
 		ash.append(mount(hull,flash,"CableStrike",p+Y*.497-X*.113-Z*.435))
 	mount(hull,b,"PiercingBow")
 	pose(0.,TARGET)
+
+
+func _demolition(b):
+	# Cut-down stone carrier. Armoured skirts protect the oxygen and ice
+	# chest hoses against masonry. Leave the full wheel arcs uncovered.
+	for s:float in SIDES:
+		var out:=Z*s
+		var pad:=Vector3(.211,.354,s*.431)
+		panel(b,pad,Vector3(.624,.226,.194),IRON)
+		panel(b,pad+out*.099,Vector3(.577,.199,.029),SCALE)
+		for x:float in [-.221,.168]:
+			var strap:=pad+X*x+out*.118
+			b.beam(strap-Y*.102,strap+Y*.109,.041,.022,DARK)
+			b.pipe(strap+out*.007,strap+out*.027,.013,EDGE,7)
+		# Two steps into the cab and a recessed handrail beside its latch.
+		for h:float in [-.116,.024]:
+			var step:=pad+out*.132+X*.073+Y*h
+			panel(b,step,Vector3(.423,.022,.094),EDGE)
+			for j in 6:
+				var bar:=step+X*(j-2.5)*.062
+				b.beam(bar-out*.039,bar+out*.041,.012,.013,IRON)
+		var grip:=Vector3(.233,.684,s*.472)
+		b.pipe(grip,grip+Y*.18,.014,EDGE,9)
+		for h:float in [0.,.18]:
+			b.pipe(grip+Y*h,grip+Y*h-out*.053,.013,IRON,8)
+		# The front skid is boxed around a V of replaceable railway teeth.
+		# Twin rams seat at the rear of the blade, inside the skid shoes.
+		var anchor:=Vector3(1.19,.444,s*.257)
+		var end:=Vector3(1.64,.261,s*.279)
+		b.pipe(anchor,end,.042,EDGE,12)
+		b.pipe(anchor,anchor.lerp(end,.59),.078,IRON,14)
+		b.pipe(anchor.lerp(end,.5),anchor.lerp(end,.585),.081,SCALE,14)
+		b.pipe(end+out*.058,end-out*.058,.064,DARK,9)
+		b.beam(end-Y*.083,end+Y*.171,.113,.107,IRON)
+		var shoulder:=Vector3(1.598,.132,s*.604)
+		b.beam(shoulder,shoulder+Vector3(-.135,.474,0.),.093,.063,SCALE)
+		for i in 3:
+			var seam:=shoulder+Vector3(-.054,.163,0.)*i
+			b.pipe(seam+out*.009,seam+out*.036,.018,EDGE,6)
+		b.pipe(shoulder+Vector3(-.125,.462,0.),shoulder+Vector3(-.061,.579,0.),.053,EDGE,7,.009)
+		# Extra depth on the tandem axle mudguard, with a solid guard
+		# rail at the base of the cargo cage. The wheels still turn free.
+		var a:=Vector3(-1.56,.684,s*.535)
+		var e:=Vector3(-.176,.684,s*.535)
+		panel(b,a.lerp(e,.5),Vector3(1.391,.071,.167),IRON)
+		b.beam(a+out*.085,e+out*.085,.025,.075,SCALE)
+		bolts(b,a+out*.096,e+out*.096,out,8,.014)
+		for x:float in [-1.463,-.644]:
+			var lower:=X*x+Y*.687+out*.574
+			var upper:=X*x+Y*1.067+out*.478
+			b.beam(lower,upper,.081,.044,SHELL)
+			b.beam(upper,upper-out*.082,.041,.064,EDGE)
+			b.pipe(upper,upper+out*.047,.023,IRON,8)
+		# Vertical taillight blade and rubber skirt at the depot end.
+		var tail:=Vector3(-1.611,.51,.417*s)
+		panel(b,tail,Vector3(.058,.39,.238),SCALE)
+		b.beam(tail-Y*.165,tail-Y*.397,.189,.021,DARK)
+		marker(b,tail-X*.017,-X,.042)
+	# Rigging tally on the battered lamp shroud, under the driver slit.
+	var brow:=Vector3(1.446,.706,.0)
+	for i in 3:
+		var scrawl:=brow+Z*(i-1)*.076
+		b.beam(scrawl+X*.029,scrawl+Vector3(.028,-.097,.027),.017,.021,CHALK)
 
 func _crates(b):
 	panel(b,Vector3(-.787,.662,0.),Vector3(1.532,.119,.946),IRON)
@@ -116,6 +181,14 @@ func _net(j:int):
 		b.pipe(rail+Y*.58,rail+Y*.641-Z*s*.169,.03,EDGE,9)
 		b.pipe(rail+Y*.641-Z*s*.169,Y*.64,.031,CLAY if j else GLASS)
 		b.beam(rail+Y*.531,rail+Y*.531-Z*s*.117,.029,.021,CHALK)
+		# Riveted cheek plates hold the sacrificial net taut. Slim top
+		# straps leave the mesh open, even against a pale road shoulder.
+		var cheek:=rail+Z*s*.024
+		panel(b,cheek+Y*.35,Vector3(.098,.411,.027),SCALE if j==0 else GLASS)
+		bolts(b,cheek+Y*.18+Z*s*.014,cheek+Y*.515+Z*s*.014,Z*s,4,.012)
+		for level in [.243,.436]:
+			b.pipe(rail+Y*level,rail+Y*(level+.023),.056,EDGE,10)
+		b.beam(rail+Y*.528,rail-Z*s*.162+Y*.641,.042,.035,IRON)
 	# Diamond-knotted steel net. Both sets of cable end on the rim.
 	for y in [.028,.571]:b.pipe(Vector3(0,y,-.476),Vector3(0,y,.476),.019,EDGE)
 	for d:float in SIDES:

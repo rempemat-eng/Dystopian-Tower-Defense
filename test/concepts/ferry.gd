@@ -12,32 +12,42 @@ const REACH:=2.65
 const WIDTH:=9.0
 const STOP:="coast"
 const STILL:=.89
-const TARGET:=Vector3(1.31,.52,2.65)
+const TARGET:=Vector3(3.53,.52,2.65)
 const B=preload("res://src/quarry_mesh.gd")
 const Hand=preload("res://src/shift_hands.gd")
 const Finish=preload("res://src/district_finish.gd")
 const X:=Vector3.RIGHT
 const Y:=Vector3.UP
 const Z:=Vector3.BACK
-const IRON:=Color("424847")
-const TAR:=Color("282a25")
-const PINE:=Color("997957")
-const RUST:=Color("7e4932")
-const GALV:=Color("869186")
-const CHALK:=Color("cfccb7")
-const ORANGE:=Color("c67133")
-const BRASS:=Color("b7954a")
-const SEA:=Color("476763")
+const IRON:=Color("333e40")
+const TAR:=Color("1d2020")
+const PINE:=Color("725338")
+const RUST:=Color("89452d")
+const GALV:=Color("69736a")
+const CHALK:=Color("b7ae90")
+const ORANGE:=Color("ad5323")
+const BRASS:=Color("a27436")
+const SEA:=Color("294e4b")
 const SIDE:=[-1.,1.]
 const HEIGHT:=1.41
 const DECK:=.372
 const TRAVEL:=.981
 const ENDS:=1.359
-const WIRE:= -.085
+const WIRE:= -.312
 const SHOTS:=[.50,1.17,4.83,5.58]
 var refit:int
 var winch:Node3D
-var rider:=Hand.new()
+# The survey subclass also drives this hand. Register the stock pose
+# before the shared elbow and glove solve, including the reload stroke.
+class DeckHand extends Hand:
+	func pose(kick:float,pull:float,idle:float):
+		if carried_lmg:
+			var feed:=pull/.27
+			carried_lmg.position=Vector3(.004-.037*kick,.435+.012*kick-.007*feed,.163)
+			carried_lmg.rotation.z=.075*kick-.049*feed
+		super(kick,pull,idle)
+
+var rider:=DeckHand.new()
 var brake:Hand
 var car:Node3D
 var cage:Node3D
@@ -205,8 +215,30 @@ func _shore():
 			var y:=.31+i*.17
 			var reach:=.333-y*.193
 			b.pipe(mast+Y*y-X*reach,mast+Y*y+X*reach,.014,GALV)
-		b.beam(mast+Y*HEIGHT-X*.11,edge+Y*HEIGHT+X*(WIRE+.089),.089,.082,ORANGE)
-		b.beam(mast+Y*.949,edge+Y*HEIGHT+X*(WIRE-.025),.044,.045,IRON)
+		# A pair of old quay derricks. Heavy web, flanges, rusty fish
+		# plates and a bolted knee hold the dead end of the carrying wire.
+		var heel:=mast+Y*HEIGHT-X*.11
+		var nose:=edge+Y*HEIGHT+X*(WIRE+.073)
+		b.beam(heel,nose,.095,.104,SEA)
+		for f:float in SIDE:
+			b.beam(heel+Y*.058*f,nose+Y*.058*f,.135,.016,IRON)
+			for j in 3:
+				var fish:=heel+X*(.104+.421*j)+Z*.054*f
+				b.block(fish,Vector3(.103,.122,.016),.008,RUST)
+				for row:float in SIDE:
+					b.pipe(fish+Y*.029*row,fish+Y*.029*row+Z*.018*f,.014,GALV,6)
+		b.beam(mast+Y*.844,nose-X*.109-Y*.065,.072,.078,IRON)
+		b.beam(mast+Y*.91,nose-X*.522-Y*.069,.051,.052,SEA)
+		b.block(nose-X*.075,Vector3(.139,.19,.118),.018,ORANGE)
+		b.pipe(nose-X*.074,nose-X*.074+Z*.084*s,.055,TAR,16)
+		b.pipe(nose-X*.074+Z*.084*s,nose-X*.074+Z*.101*s,.028,BRASS,8)
+		# The shore-side ladder is fixed into two steel soles. The dented
+		# apron and small sacrificial bumper guard its bottom cleats.
+		for d:float in SIDE:
+			var toe:=mast+X*.29*d+Y*.256
+			b.block(toe,Vector3(.145,.201,.119),.018,SEA)
+			b.pipe(toe,toe+Z*.083*s,.027,IRON,8)
+			b.pipe(toe+Z*.083*s,toe+Z*.092*s,.017,BRASS,6)
 		b.pipe(mast+Y*1.5,mast+Y*1.38,.041,GALV,10)
 		b.pipe(mast+Y*1.47,mast+Y*1.53,.034,CHALK,10)
 		for i in 2:
@@ -215,9 +247,13 @@ func _shore():
 		# Return rope passes over the redirection sheave and runs down
 		# the rear truss to the winding engine at the centre.
 		_roller(self,edge+Vector3(-1.178,1.247,0),.064,.026,"End")
-		b.pipe(edge+Vector3(-1.18,1.247,.065*s),Vector3(-1.182,.446,.151*s),.012,IRON)
+		var from:=edge+Vector3(-1.18,1.247,.065*s)
+		var end:=Vector3(-1.191,.449,.141*s)
+		_rope(b,from,end,.017)
+		var clamp:=from.lerp(end,.226)
+		b.pipe(clamp,clamp+end.direction_to(from)*.076,.024,RUST,10)
 		b.beam(mast+Y*1.21,Vector3(-1.448,.091,.441*s),.047,.045,GALV)
-	b.pipe(Vector3(-1.178,1.311,-ENDS),Vector3(-1.178,1.311,ENDS),.013,IRON)
+	_rope(b,Vector3(-1.178,1.311,-ENDS),Vector3(-1.178,1.311,ENDS),.017)
 	b.pipe(Vector3(WIRE,HEIGHT,-ENDS),Vector3(WIRE,HEIGHT,ENDS),.027,IRON,14)
 	for z in SIDE:
 		b.pipe(Vector3(WIRE,HEIGHT,1.269*z),Vector3(WIRE,HEIGHT,1.324*z),.052,BRASS,12)
@@ -226,27 +262,73 @@ func _shore():
 	_house()
 	_metal(self,b,"Bank")
 
+func _rope(b:B,a:Vector3,c:Vector3,r:float):
+	b.pipe(a,c,r,TAR,10)
+	var along:=a.direction_to(c)
+	var right:=along.cross(X).normalized()
+	var length:=a.distance_to(c)
+	var turns:=ceili(length/.03)
+	var p:=a+right*r*.87
+	for i in range(1,turns+1):
+		var q:=a.lerp(c,i/float(turns))+right.rotated(along,i*PI*.56)*r*.87
+		b.pipe(p,q,.0048,BRASS if i%5 else PINE,5)
+		p=q
+
 func _house():
+	# The brake house keeps the diesel and brake bands dry. Leave the
+	# capstan face open. The two leads meet its cheeks at matching height.
 	var b:=B.new()
-	b.block(Vector3(-1.098,.054,0),Vector3(.96,.124,.96),.048,GALV)
-	b.block(Vector3(-1.16,.297,0),Vector3(.509,.363,.834),.041,SEA)
-	b.block(Vector3(-1.16,.46,0),Vector3(.524,.051,.845),.036,ORANGE)
+	var foot:=Vector3(-1.578,0.,0.)
+	b.block(foot+Vector3(.032,.048,0),Vector3(.815,.101,1.071),.03,IRON)
 	for s:float in SIDE:
-		for i in 5:
-			b.block(Vector3(-1.32+i*.077,.298,.419*s),Vector3(.041,.149,.015),.003,IRON)
-	for i in 9:
-		var x:float=-1.485+i*.072
-		b.beam(Vector3(x,.596,-.49),Vector3(x,.502,.49),.078,.026,RUST if i==3 else GALV)
-		b.pipe(Vector3(x,.611,-.493),Vector3(x,.514,.49),.013,IRON)
-		b.beam(Vector3(x,.471,-.39),Vector3(x,.584,-.39),.042,.037,PINE)
-	var chimney:=Vector3(-1.337,.524,-.275)
-	b.pipe(chimney,chimney+.284*Y,.038,IRON,12)
-	b.pipe(chimney+.265*Y,chimney+.299*Y,.064,RUST,12,.028)
-	b.block(Vector3(-.756,.179,0),Vector3(.32,.128,.403),.047,IRON)
-	b.beam(Vector3(-.618,.181,0),Vector3(-.618,.389,0),.057,.075,GALV)
-	var house:=_node(self,-.434*X)
-	winch=_roller(house,Vector3(-.757,.366,0),.148,.114,"Capstan")
-	_metal(house,b,"Station")
+		var sole:=foot+Vector3(.116,.127,.377*s)
+		b.block(sole,Vector3(.936,.079,.139),.011,PINE)
+		for d:float in SIDE:
+			var head:=sole+X*.419*d
+			b.pipe(head,head+Y*.053,.02,GALV,6)
+	b.block(foot+Y*.427,Vector3(.488,.529,.856),.023,SEA)
+	for d:float in SIDE:
+		var wall:=foot+Z*.435*d
+		b.block(wall+Y*.438,Vector3(.436,.419,.025),.012,Color("4a6054"))
+		b.block(wall+Y*.516+Z*.017*d,Vector3(.37,.166,.024),.007,TAR)
+		for i in 4:
+			var fin:=wall+Y*(.459+.041*i)+Z*.033*d
+			b.beam(fin-X*.174,fin+X*.174,.041,.013,GALV if i==3 else SEA)
+		for x:float in SIDE:
+			var column:=wall+X*.217*x
+			b.beam(column+Y*.158,column+Y*.694,.034,.046,RUST)
+			b.pipe(column+Y*.413,column+Y*.413+Z*.032*d,.011,GALV)
+		var wheel:=wall+Y*.32+Z*.045*d
+		for i in 16:
+			b.pipe(wheel+X.rotated(Z,float(i)*PI/8)*.081,wheel+X.rotated(Z,float(i+1)*PI/8)*.081,.012,ORANGE,7)
+			if i%4==0:b.beam(wheel,wheel+X.rotated(Z,float(i)*PI/8)*.08,.016,.016,IRON)
+		b.pipe(wheel-Z*.066*d,wheel+Z*.022*d,.021,BRASS,9)
+		for j in 5:
+			var p:=foot+Z*(.535*d)+Y*.709+X*(.133*j-.261)
+			var ridge:=p-Z*.535*d+Y*.081
+			b.beam(p,ridge,.138,.028,RUST if j==1 else Color("485b55"))
+			b.pipe(p+Y*.017,ridge+Y*.017,.014,IRON,9)
+			b.pipe(p+Y*.012-Z*.064*d,p+Y*.044-Z*.064*d,.009,BRASS,6)
+	b.pipe(foot-X*.333+Y*.798,foot+X*.329+Y*.798,.026,GALV,10)
+	var stack:=foot-X*.174+Y*.581-Z*.246
+	b.pipe(stack,stack+Y*.445,.044,IRON,12)
+	b.pipe(stack+Y*.24,stack+Y*.356,.066,RUST,12)
+	b.pipe(stack+Y*.441,stack+Y*.451,.036,TAR,12)
+	b.pipe(stack+Y*.47,stack+Y*.494,.069,IRON,12,.03)
+	b.beam(stack+Y*.433,stack+Y*.482,.014,.014,GALV)
+	var axle:=Vector3(-1.191,.366,0.)
+	for d:float in SIDE:
+		var mount:=axle+X*.159*d
+		b.beam(mount-Y*.201,mount,.061,.073,IRON)
+		b.beam(mount-Y*.201+Z*.166,mount,.046,.041,RUST)
+		b.pipe(mount,mount+X*.052*d,.057,BRASS,9)
+	winch=_roller(self,axle,.148,.114,"Capstan")
+	_metal(self,b,"Station")
+	b=B.new()
+	for i in 10:
+		var line:=X*(.021*i-.106)
+		b.pipe(line,line+X*.019,.157,PINE if i%3 else RUST,24)
+	_metal(winch,b,"Braided")
 
 func _cradle():
 	car=_node(self,Vector3.ZERO)
@@ -274,17 +356,22 @@ func _cradle():
 	# strut runs down the back and under the platform like a lift fork.
 	for s:float in SIDE:
 		var heel:=offset-X*(length-.018)+Z*half*s-Y*.081
-		var back:=-X*(length-.063)
-		b.beam(Vector3.ZERO,back,.044,.041,IRON)
-		b.beam(back,heel,.044,.041,IRON)
+		var back:=X*(offset.x-length+.018)
+		if s>0:b.beam(Vector3.ZERO,back,.098,.065,SEA)
+		b.beam(back,heel,.067,.075,IRON)
 		b.beam(heel,heel+X*length*2.,.053,.06,GALV)
 		b.pipe(heel+Y*.114,heel+X*.154,.014,BRASS)
 		if refit!=0:
 			b.pipe(back,heel+X*.222,.016,IRON)
-	var bow:=X*(offset.x+length-.003)
-	b.beam(Vector3.ZERO,bow,.042,.038,IRON)
-	b.beam(bow,offset+X*(length-.003)+Y*.295,.033,.033,IRON)
-	b.beam(offset+X*(length-.003)-Y*.072,offset+X*(length-.003)+Y*.295,.034,.042,IRON)
+	# The leading side is open. A triangular rear yoke carries the
+	# overhang like a dockside lift fork, clear of the gun's sweep.
+	var yoke:=offset-X*(length-.021)
+	for d:float in SIDE:
+		var knee:=yoke+Z*half*d
+		b.beam(knee+Y*.304,knee+X*.362-Y*.051,.047,.046,SEA)
+		b.beam(knee-Y*.048,knee+Y*.161,.052,.06,IRON)
+		b.pipe(knee+Y*.111,knee+Y*.111+Z*.052*d,.025,BRASS,8)
+	b.beam(yoke+Z*half,yoke-Z*half,.088,.073,IRON)
 	for i in (8 if refit==1 else 5):
 		var n:=8 if refit==1 else 5
 		var z:=2.*half/n
@@ -312,19 +399,19 @@ func _cradle():
 			b.pipe(side-X*length+Y*.096,side+X*.101,.012,CHALK)
 	if refit==0:
 		# A close-woven spray hood is lighter than the missing gunwales.
-		# The leading edge hangs above the gunner’s cap on the return.
+		# It protects the ammunition, leaving the gunner in the open.
 		for i in 6:
-			var a:=Vector3(.029,-.134,-.303+.101*i)
-			var c:=Vector3(a.x,-.134,a.z+.101)
+			var a:=Vector3(.018,-.074,-.245+.082*i)
+			var c:=Vector3(a.x,-.074,a.z+.082)
 			a.y-=.456*a.z*a.z
 			c.y-=.456*c.z*c.z
 			for s:float in SIDE:
-				b.pipe(a+X*.346*s,c+X*.346*s,.015,IRON,8)
-			b.beam(a,c,.687,.018,CHALK if i==0 else Color("627f84"))
+				b.pipe(a+X*.216*s,c+X*.216*s,.015,IRON,8)
+			b.beam(a,c,.436,.026,PINE if i==0 else Color("47534b"))
 		for s:float in SIDE:
-			b.pipe(X*.074,-Y*.132+X*.345*s,.015,GALV)
-			var hem:=Vector3(.029,-.176,.306*s)
-			b.beam(hem-X*.35,hem+X*.35,.031,.028,BRASS)
+			b.pipe(X*.074,-Y*.077+X*.218*s,.015,GALV)
+			var hem:=Vector3(.018,-.104,.246*s)
+			b.beam(hem-X*.213,hem+X*.213,.031,.028,BRASS)
 	var badge:=offset+Vector3(-.277,.084,half+.048)
 	b.block(badge,Vector3(.256,.216,.015),.014,IRON)
 	b.block(badge+Z*.01,Vector3(.229,.19,.013),.015,ORANGE)
@@ -334,12 +421,50 @@ func _cradle():
 	for i in refit+1:
 		var mark:=badge+Vector3(.092-.027*i,-.069,.017)
 		b.pipe(mark,mark+.124*Y,.007,CHALK)
+	# Welded bulwark plates, bolt heads, coaming and a lowered entry
+	# between the plates. Keep the gunner visible above the planked floor.
+	for d:float in SIDE:
+		var edge:=offset+Z*half*d
+		for u:float in SIDE:
+			var panel:=edge+Z*.024*d+X*(length-.154)*u+Y*.088
+			b.block(panel,Vector3(.219,.184,.038),.017,SEA if u>0 else RUST)
+			b.beam(panel+Vector3(.113,.095,0),panel+Vector3(-.113,.095,0),.056,.023,IRON)
+			for x:float in SIDE:
+				for y:float in SIDE:
+					var pin:=panel+X*.075*x+Y*.051*y
+					b.pipe(pin,pin+Z*.029*d,.011,BRASS,6)
+		if refit==0:
+			b.pipe(edge+Y*.023+X*.192,edge+Y*.115+X*.163,.018,IRON)
+	var box:=offset-X*(.383 if refit!=1 else .065)
+	b.block(box+Y*.089,Vector3(.216,.178,.243),.02,Color("5a543b"))
+	b.block(box+Y*.178,Vector3(.219,.025,.251),.008,IRON)
+	for d:float in SIDE:
+		b.block(box+X*.079*d+Y*.086,Vector3(.018,.192,.249),.005,RUST)
 	_metal(cage,b,"Deck")
-	aim=_node(cage,offset+X*(.182 if refit==1 else .02))
+	aim=_node(cage,offset+X*(.269 if refit==1 else .159))
 	aim.add_child(rider)
 	rider.task="nest"
 	rider.uniform=2 if refit==1 else 1
 	rider.person(rider,Vector3.ZERO,false,false)
+	rider.worker.scale=Vector3.ONE
+	# A tarred cork life collar and high-vis shoulder patches against
+	# the dark gunmetal give the firing hand a distinct top silhouette.
+	b=B.new()
+	for s:float in SIDE:
+		var neck:=Y*.171+Z*s*.052
+		b.beam(neck-X*.061,neck+X*.049,.061,.053,Color("eda64b"))
+		b.beam(neck+X*.067,neck+X*.075-Y*.09,.042,.034,Color("d68839"))
+		b.pipe(neck+X*.081-Y*.019,neck+X*.081-Y*.034,.021,CHALK)
+	b.beam(Y*.156-X*.073+Z*.078,Y*.156-X*.073-Z*.078,.057,.048,Color("b5752c"))
+	# A battered pale harbour hard hat carries a crown rib and a
+	# narrow rubber brim. The gunner stays legible under a dark boom.
+	var crown:=Y*.263+X*.041
+	var shell:=Color("f2dd9d")
+	Hand.Tailor.section(b,crown,X,Y,[[.018,.064,.06,0.],[.027,.063,.058,0.],[.032,.054,.05,0.],[.052,.047,.044,-.002],[.067,.031,.026,-.002],[.069,.016,.013,-.002]],shell,14)
+	b.beam(crown+Vector3(-.047,.052,0),crown+Vector3(.019,.07,0),.015,.009,BRASS)
+	b.beam(crown+Vector3(.019,.07,0),crown+Vector3(.045,.048,0),.015,.009,BRASS)
+	b.pipe(crown+Y*.026,crown+Y*.035,.052,ORANGE,14)
+	_metal(rider.coat,b,"Cork")
 	if refit==1:
 		var stool:=offset-X*.6
 		b=B.new()
@@ -355,26 +480,55 @@ func _cradle():
 			if part.name=="Quadrantgang":part.position.x+=.031
 
 func _gun():
+	# Salvaged deck gun. The short single tube travels light. The punt
+	# carries the three-tube breech assembly and a side drum.
 	gun=_node(rider.worker,Vector3(.004,.435,.163))
+	rider.carried_lmg=gun
 	var b:=B.new()
-	b.beam(-X*.021-Y*.029,X*.14,.048,.052,PINE)
-	b.beam(X*.115,X*.121-Y*.071,.029,.03,RUST)
-	b.block(X*.195,Vector3(.165,.073,.063),.015,GALV)
-	b.block(X*.206+Z*.033,Vector3(.061,.026,.008),.005,TAR)
-	b.block(X*.208+Z*.039,Vector3(.013,.016,.028),.004,BRASS)
-	b.block(X*.324-Y*.039,Vector3(.136,.032,.053),.018,PINE)
-	var length:=.561 if refit==1 else .44 if refit==0 else .502
-	for i in (3 if refit==1 else 1 if refit==0 else 2):
-		var pt:=Y*(i*.034-.013 if refit!=0 else .005)
-		b.pipe(pt+X*.265,pt+X*length,.02,IRON,10,.016)
-		b.pipe(pt+X*(length-.041),pt+X*length,.021,GALV,12)
-		b.pipe(pt+X*length,pt+X*(length+.002),.011,TAR,10)
+	b.beam(-X*.021-Y*.032,X*.123,.056,.068,PINE)
+	b.block(-X*.015-Y*.038,Vector3(.019,.089,.062),.008,TAR)
+	b.beam(.017*X,.103*X+.011*Y,.051,.026,Color("915331"))
+	b.block(X*.207,Vector3(.211,.089,.087),.012,IRON)
+	b.block(X*.212+Y*.045,Vector3(.209,.018,.079),.005,Color("a09e88"))
+	b.block(X*.211+Z*.044,Vector3(.084,.034,.009),.004,TAR)
+	b.pipe(X*.198+Z*.044,X*.198+Z*.08,.012,BRASS)
+	for d:float in SIDE:
+		for x:float in [.123,.288]:
+			var pin:=X*x+Z*.042*d
+			b.pipe(pin,pin+Z*.011*d,.011,GALV,7)
+	b.beam(X*.14-Y*.022,X*.112-Y*.106,.037,.038,PINE)
+	b.beam(X*.183-Y*.036,X*.177-Y*.075,.01,.01,IRON)
+	b.beam(X*.177-Y*.075,X*.129-Y*.075,.01,.01,IRON)
+	b.pipe(X*.271-Y*.023,X*.278-Y*.114,.025,IRON)
+	b.block(X*.329-Y*.047,Vector3(.119,.044,.076),.012,PINE)
+	b.block(X*.119+Y*.066,Vector3(.034,.033,.037),.006,IRON)
+	var length:=.747 if refit==1 else .606 if refit==0 else .672
+	var tubes:=3 if refit==1 else 1 if refit==0 else 2
+	for i in tubes:
+		var bore:=Y*.005+Z*(i-(tubes-1)*.5)*.05
+		b.pipe(bore+X*.281,bore+X*length,.025,IRON,12,.02)
+		b.pipe(bore+X*(length-.067),bore+X*length,.029,Color("989e92"),14)
+		b.pipe(bore+X*(length-.043),bore+X*(length-.032),.03,IRON,14)
+		b.pipe(bore+X*length,bore+X*(length+.002),.018,TAR,12)
+	var width:=.058+tubes*.049
+	for x:float in [.323,length-.173]:
+		b.block(X*x+Y*.006,Vector3(.041,.092,width),.009,BRASS if x<.4 else IRON)
+	b.block(X*(length-.173)+Y*.063,Vector3(.019,.043,.011),.003,GALV)
+	for s:float in SIDE:
+		var a:=X*.32+Y*.013+Z*s*(width*.5-.009)
+		var c:=a+X*(length-.49)
+		b.beam(a,c,.016,.058,GALV)
+		for i in 6:
+			var vent:=a.lerp(c,(i+.52)/6.)
+			b.pipe(vent,vent+Z*s*.01,.009,TAR)
+	var loop:=X*.193-Y*.152-Z*.049
+	b.pipe(X*.033-Y*.046,loop,.01,PINE)
+	b.pipe(loop,.384*X-.043*Y,.01,PINE)
 	if refit==1:
-		b.pipe(X*.219-Y*.018-Z*.081,X*.219-Y*.018-Z*.024,.066,SEA,12)
-		b.pipe(X*.219-Y*.018-Z*.09,X*.219-Y*.018-Z*.079,.039,ORANGE,10)
-	for i in 4:
-		var x:=.299+i*.015
-		b.pipe(X*x-Y*.033+Z*.026,X*x-Y*.048+Z*.026,.005,TAR)
+		b.pipe(X*.225-Y*.025-Z*.129,X*.225-Y*.025-Z*.023,.078,SEA,16)
+		b.pipe(X*.225-Y*.025-Z*.135,X*.225-Y*.025-Z*.127,.063,BRASS,16)
+	else:
+		b.block(X*.227-Y*.068-Z*.038,Vector3(.064,.119,.049),.009,SEA)
 	_metal(gun,b,"Gun")
 	muzzle=_node(gun,X*length+Y*.005)
 

@@ -2,11 +2,11 @@
 
 **The plan is one 16-stop campaign, 22 active crews and 38 enemy types.** The first eight stops, 19 active crews and 30 vehicles are playable now. The 1.8.0 studies below use Godot models, posed encounters and surveyed roads. Stops 09–12 are being measured in a detached test scene. The campaign remains closed beyond 08 until each stop passes its gates. Their times, costs, behaviours and production effort are estimates.
 
-[First eight stops](../pass/1.7.2/README.md) · [Matchups and omissions](../pass/1.7.2/Orders.md) · [Road surveys](#eight-return-routes) · [New crews](#three-new-posts) · [New traffic](#eight-new-machines) · [Release conditions](#what-must-pass)
+[First eight stops](../pass/1.7.2/README.md) · [Matchups and omissions](../pass/1.7.2/Orders.md) · [Road surveys](#eight-return-routes) · [Light and livery](#light-and-livery) · [New crews](#three-new-posts) · [New traffic](#eight-new-machines) · [Release conditions](#what-must-pass)
 
-### One night on the return line
+### The return line
 
-The Waterworks Union holds the depot stock until the towns can draw their share. The Haul Board pays crews to bring through a truck or a signed order and divert that stock to the highest bidder. One boiler charge at the northern railhead buys the clinic another night. The return train has to get the medicine home and the pumps running before the public draw at 05.40. On the last street, the Board brings enough pipe to drain the main itself.
+The Waterworks Union holds the depot stock until the towns can draw their share. The Haul Board pays crews to bring through a truck or a signed order and divert that stock to the highest bidder. One boiler charge at the northern railhead buys the clinic another night. The return train brings the medicine home. On the last day the crews start the spring pumps at dawn and reach town at dusk. They must keep the taps supplied overnight for the public draw at 05.40. On the last street, the Board brings enough pipe to drain the main itself.
 
 Every stop starts with 20 units. The forecast names the vehicle and its take. Reach zero and the depot closes. Keep one unit through the last wave to advance. Two entrances or two taps still draw on **one** counter. The first six depots hold water, even at the sea gate. The berth stores diesel, the railhead heating oil and the clinic medicine. Ten of the 16 stops are desert, three are harbour, two are northern and one is city.
 
@@ -45,18 +45,35 @@ These are route proposals. All eight use the same open-ground survey and the exi
 |---|---|---|---|---|
 | [09 · The long siphon](plans/09-the-long-siphon.png) | Desert · Water cistern | A two-bend descent brakes loaded trucks. Runners take the flume inspection road and join near the cistern. | A pressure release catches the train on the return bend. A crew there gets a second shot, but riders can beat it to the merge. | Automatic header bleed |
 | [10 · First draw](plans/10-first-draw.png) | Ruined city · Clinic medicine | Market vans and rail freight use different doors of one cold store. A collapsed arcade cuts the sightline between roads. | The Shutter lorry screens one door while the other stays open. Use the Wrecking ball to move the truck or cover the two ramps separately. | None |
-| [11 · Wind registry](plans/11-wind-registry.png) | Desert · Bore tank | The road forks at a dead wind pump. Bikes cut across the dry lake. Trucks follow survey pegs around the unstable crust. | Sand closes a shoulder of the cut. Build to hit the riders while they queue or cover the longer haul. | Forecast wind |
-| [12 · Chain ferry](plans/12-chain-ferry.png) | Harbour · Berth diesel | A missing section of coast leaves two ferry slips serving distinct hoses on one berth. There is no shared choke. | The Line boat brings a loaded trailer. Cut the tow at the ramp or let it stack up behind the first landing. | Automatic ferry cycle |
-| [13 · Filter beds](plans/13-filter-beds.png) | Desert · Clean-water tank | Roads flank two settling beds and share a narrow bridge over the wash channel. Only the retaining walls support crews. | One recovery apron floods while both roads stay open. Take a wreck before the wash or leave it in the queue. | Automatic backwash |
+| [11 · Wind registry](plans/11-wind-registry.png) | Salt desert · Bore tank | The road forks at a dead wind pump. Bikes cut across the dry lake. Trucks follow survey pegs around the unstable crust. | Sand closes a shoulder of the cut. Build to hit the riders while they queue or cover the longer haul. | Forecast wind |
+| [12 · Chain ferry](plans/12-chain-ferry.png) | Harbour · Berth diesel | A missing section of coast leaves two ferry slips serving distinct hoses on one berth. There is no shared choke. | The Line boat tows a loaded cart. Put Quay runner between the slips or cover each landing with its own gun. | Automatic ferry cycle |
+| [13 · Filter beds](plans/13-filter-beds.png) | Desert wetlands · Clean-water tank | Roads flank two settling beds and share a narrow bridge over the wash channel. Only the retaining walls support crews. | One recovery apron floods while both roads stay open. Take a wreck before the wash or leave it in the queue. | Automatic backwash |
 | [14 · Snow gallery](plans/14-snow-gallery.png) | North · Heating oil | Three traverses climb to the boiler house. An avalanche roof hides the middle stretch, leaving two open turnout yards. | The Clearing train throws snow onto a marked shoulder. Spend a crew slot above the roof to break that queue or cover the lower exit. | None |
-| [15 · Kilometre zero](plans/15-kilometre-zero.png) | Desert · Spring pump house | Bore, quarry and camp traffic passes behind separate service buildings. The roads share only the last delivery run. | A moving pool of light exposes one approach at a time. Night watch can keep a second column visible. | Automatic yard light |
-| [16 · Tap street](plans/16-tap-street.png) | Desert · Gravity tank | Separate avenues end at the bathhouse and east standpipe. Both take water from the same aqueduct. | The Manifold truck couples the taps. Stop its hose connection or keep escorts away from both ends. | Stopcock opens at dispatch |
+| [15 · Kilometre zero](plans/15-kilometre-zero.png) | Red canyon · Spring pump house | Bore, quarry and camp traffic passes behind separate service buildings. The roads share only the last delivery run. | The yard light reveals Covered drays at one gate at a time. Night watch can guard another. | Automatic yard light |
+| [16 · Tap street](plans/16-tap-street.png) | Desert town · Gravity tank | Separate avenues end at the bathhouse and east standpipe. Both take water from the same aqueduct. | The Manifold truck couples the taps. Stop its hose connection or keep escorts away from both ends. | Stopcock opens at dispatch |
 
 Treat a survey as a build proposal. Verify grades, turning circles, radius and sight lines on a playable blockout before committing to the scenery. Show a blocked shot on the placement preview. A solid roof blocks the shot for every cab under it. The Covered dray remains the only stealth type. At the spring the lamp reveals drays and lights the work yard. All ordinary traffic stays visible.
 
+### Light and livery
+
+[![Colour references for the eight return stops, with named ground, shadow, light, cab and load swatches](plans/light-and-livery.png)](plans/light-and-livery.png)
+
+These are art targets for the return journey. The four revised surveys show the intended settings. The detached 09–12 tests still use their own scenery. A returning vehicle keeps its silhouette, fittings and three white tally marks. Show the climate on the surface that takes the wear. Keep the dark cab distinct from the road, and check its roof edge against the terrain in greyscale.
+
+| Stop | What identifies the place at Play | How the Haul Board adapts |
+|---|---|---|
+| 09 · The long siphon | Hard noon light catches the bleached flume above a deep strip of pipe shadow. | Sand scours turquoise paint off the bonnet edges. Ochre canvas shades the spare drums. |
+| 10 · First draw | Broken brick arcades cast narrow bars of light across the clinic approaches. | Olive shutters protect the cab. Salvaged ivory doors on the medicine box show above the rubble. |
+| 11 · Wind registry | Slabs of white salt fracture around the dead wind pump. A dark storm front and ochre dune crests show the wind direction. Only the passing shoulder fills with sand. | Burnt umber cabs stand out on salt. Mustard filter socks flap downwind, with salt crust along the wheel arches. |
+| 12 · Chain ferry | Grey light catches tide lines on the two ferry winches and wet slipways. | Navy hulls carry cork floats. Rope rubs through the paint around the towing eyes. |
+| 13 · Filter beds | Backwash feeds green reed margins around a pair of dark settling beds. Cloud light catches wet concrete and the fresh high-water mark. Keep reeds below the walls so the build surface stays clear. | Pitch seals the lower panels. Wet silt stains the bottom edge of flax covers over the load. |
+| 14 · Snow gallery | Sunlit slots cut through blue ice shade at the gallery mouths. Keep the open turnouts bright. | Boiler iron shows below the snow line. Rescue ochre on insulated engine wraps picks out the leading cab. |
+| 15 · Kilometre zero | First light strikes red sandstone shelves above the spring. The canyon floor stays cool and shaded so the sweeping work lamp remains visible at the three gates. | Blue-grey quarry steel stands out against the warm stone. Pale rope secures the loads and red grit clings to the tyres. |
+| 16 · Tap street | Dusk settles on slate roofs, household cisterns and tight alleys around the bathhouse. Warm doorways and two tap lanterns lead the eye through town. Keep the delivery lanes free of light bloom. | Tar seals the couplings on dark cabs. Tin jackets on the hose reels pick up the last sky light, then the lamps at each tap. |
+
 ## Dispatch book
 
-The first two columns after the stop are hardness out of five and wave count. Target times use the GOOD combat clock from first entry to last clear. The 2× values halve that target. A sitting adds 30 seconds to look over the opening and 15 seconds between waves, with extra time for cards, pauses and retries left out. [Measured clocks for 01–08](../pass/1.7.2/README.md) use the same convention.
+The first two columns after the stop are hardness out of five and wave count. Target times use the GOOD combat clock from first entry to last clear. The 2× values halve that target. A sitting adds 30 seconds to look over the opening and 15 seconds between waves, with extra time for cards, pauses and retries left out. [Measured clocks for 01–08](../pass/1.7.2/Shifts.md) use the same convention.
 
 | Stop | Hardness | Waves | 1× | 2× | Sitting at 1× | Midpoint and last dispatch | Challenge after a clear |
 |---|---:|---:|---:|---:|---:|---|---|
@@ -88,7 +105,7 @@ The sheets compare an existing job, Issue and both refits under the same light. 
 A demolition hand has bolted a crane from the condemned arcade to rail sleepers. The green salvage stripe follows the jib. Start the windup on the largest approaching ground queue, breaking ties on the most valuable load nearest the door. Commit to the swing. A straggler can slip past the chain.
 
 - **Issue** hits each vehicle once on the outward arc. A light cab travels far, a heavy a short way. A bumper can pass the unused push to one follower. Stop the shove at the next junction and respect the delay limit. The return clears the road overhead.
-- **Q · Tooth drum** trades push for a studded hit against plate. **E · Long reach** adds a jib section and counterweight for a wider, slower arc.
+- **Q · Tooth drum** trades push for a studded hit against plate. **E · Long reach** adds a jib section and counterweight for a wider arc at the same swing rate.
 - Standpipe keeps riders moving back. Blade crew cuts one cab. The crane makes space in front of several heavy trucks, then leaves a long opening. Flights and spaced riders beat it.
 
 ### 23 · Quay runner · Chain ferry
@@ -99,7 +116,7 @@ A Road gang gunner rides a ship painter’s cradle. The orange brake house stays
 
 - **Issue** fires short volleys at light traffic. When the near end clears and the other gets busy, cross once, latch and resume fire. No firing or reversing en route.
 - **Q · Quick sling** sheds weight for a single barrel and fast crossing. **E · Landing party** carries a second hand and a heavier volley, costing time in transit.
-- This is one gun sharing two approaches. Line gang cuts the tow itself. An armoured cab or simultaneous unload at both slips punishes the moving gun.
+- The gun cannot fire while crossing. An armoured cab can tie it up at one slip while riders rush the other.
 
 ### 24 · Bore gun · Snow gallery
 
@@ -119,7 +136,7 @@ Read the shape near the roofline first. Fleet paint varies with the trade and we
 |---|---|---|
 | **10 · Shutter lorry** · [Sheet](../pass/1.8.0/kit/shutter.png) · [Clip](../pass/1.8.0/kit/shutter.mp4) | A narrow clinic carrier parks across a firing window. A folding shop shutter rises above the cases. A Covered dray hides itself. This truck stays visible. | Move the screen with a shove, cover the other door or lob over it. Reopen the window as soon as the truck moves. |
 | **10 · Ward breaker** · [Sheet](../pass/1.8.0/kit/salvage.png) · [Clip](../pass/1.8.0/kit/salvage.mp4) | A salvage plough carries medicine crates in a lift cage. Two folding wire nets each catch one hit. Count the upright frames. | Knock them down with fast fire before the rifle shot. A net catches one hit even if several shots arrive together. |
-| **12 · Line boat** · [Sheet](../pass/1.8.0/kit/lineboat.png) · [Clip](../pass/1.8.0/kit/lineboat.mp4) | A fendered launch tows a loaded drum cart through the slip behind it. Look for the bridle trailing the hull. | Sever the tow with Line gang or keep a gun on the cart’s own landing. |
+| **12 · Line boat** · [Sheet](../pass/1.8.0/kit/lineboat.png) · [Clip](../pass/1.8.0/kit/lineboat.mp4) | A fendered launch tows a loaded drum cart through the slip behind it. Look for the bridle trailing the hull. | Boat and cart take four diesel together. Cover their landing while Quay runner is in transit. |
 | **12 · Ballast king** · [Sheet](../pass/1.8.0/kit/ballast.png) · [Clip](../pass/1.8.0/kit/ballast.mp4) | A ferry wheelhouse between twin pontoons carries two heavy carts. One releases at each slip. | Guard both return roads independently. Transfer the cart’s take from the parent on release so no cargo counts twice. |
 | **14 · Clearing train** · [Sheet](../pass/1.8.0/kit/clearing.png) · [Clip](../pass/1.8.0/kit/clearing.mp4) | A snow blower with a trailing fuel sled banks snow onto the outside shoulder. The discharge chute turns first. | Brake the train early to keep the exit open, or fire down the resulting line. Give vehicles already on the shoulder room to finish. |
 | **14 · Cornice** · [Sheet](../pass/1.8.0/kit/cornice.png) · [Clip](../pass/1.8.0/kit/cornice.mp4) | An oil hauler carries hinged avalanche fences above the tank. Each catches one lob and falls flat. | Switch to direct fire immediately or use fast artillery to flatten the fences. No invisible shield remains. |
@@ -130,8 +147,8 @@ Read the shape near the roofline first. Fleet paint varies with the trade and we
 
 The [first-visit orders](../pass/1.7.2/Roster.md) still favour fixed guns at shared bends. Ratchet appears in 20 of 24 wins, Stovepipe in 17. The broader [replay search](../pass/1.7.1/Search.md) can replace them, but changing a crew rarely changes where the player wants to build. These three jobs change the siting decision.
 
-* At First draw, Standpipe can turn bikes but cannot push a heavy screen out of a doorway. Spend a long recovery cycle on the **Wrecking ball** only if the truck would block other guns.
-* At Chain ferry, no bend covers both slips. Moving one gun with **Quay runner** saves the second purchase at the cost of leaving one landing open. We need to see players choosing which bank to abandon.
+* At First draw, Stovepipe can lob shells over a shutter. Use **Wrecking ball** to move the lorry when several guns need a clear shot at once.
+* At Chain ferry, no bend covers both slips. **Quay runner** can switch banks when traffic eases. Simultaneous landings force a choice about where to spend scrap on a fixed gun.
 * At Snow gallery, a jam can stretch around a corner. **Bore gun** needs a straight line through it. The gun should earn its cost at a turnout and lose to a mortar when trucks stack two deep at the bend.
 
 Test the new post against a paid vacancy, then spend its whole price on the nearest existing alternative. Require a viable win without the new hire and two winning deployments on roads beyond its debut. Report both the original and the independent orders. Give the old counters the first attempt at every new threat.
@@ -165,7 +182,7 @@ Apply the [art bible](../v1.3/Art-Bible.pdf) at Play first. A person should see 
 
 | Workshops | Surfaces and light | Build cue, wave theme and loss |
 |---|---|---|
-| Desert · 01–03, 05–06, 09, 11, 13, 15–16 | Sand-blasted ochre, chalky turquoise, dark worn tyres. Lime and salt stay on top edges. Ropewalk adds pitch and hemp, Rag mill indigo and brick dust. Separate the high glare of the flume, white lake, wet beds, midnight spring and copper dawn. | Hand drum and pump knocks. Add kiln clacks, rail rhythm or loom shuttle by stop. A water loss drops the pump pitch with the level. |
+| Desert · 01–03, 05–06, 09, 11, 13, 15–16 | Sand-blasted ochre, chalky turquoise, dark worn tyres. Lime and salt stay on top edges. Ropewalk adds pitch and hemp, Rag mill indigo and brick dust. Separate the high glare of the flume, white salt storm, wet reed beds, red canyon dawn and town at dusk. | Hand drum and pump knocks. Add kiln clacks, rail rhythm or loom shuttle by stop. A water loss drops the pump pitch with the level. |
 | Harbour · 04, 07, 12 | Navy hulls, antifouling red and salt crust beneath cork floats. Rain at the gates, hard work lights at the dock, grey dawn on the slips. | Buoy bell over a slow chain beat, then bowed metal as the ferry approaches. Water at 04 keeps its valve knock. Diesel loss trips a hose coupling and stops the motor. |
 | North · 08, 14 | Dark underframes, weathered ochre rescue panels and frost on leading edges. Chains follow the wheels. Pale blue thaw gives way to sun through the gallery slots. | Boiler valve and brushed steel under a low rail pulse. The oil gauge drops as the burner coughs. |
 | City · 10 | Brick dust, ambulance ivory and scuffed olive doors. Thin light through the arcade catches shutters, glass cases and soldered mesh. | Clinic relay and a dry pair of footsteps become a syncopated shutter beat. A medicine loss empties a shelf and trips a refrigerator alarm. |
@@ -179,7 +196,7 @@ Measure every hand and muzzle against the same adult. A crew member must hold a 
 ### One stop at a time
 
 1. **Walk the road.** At Fit a new player can follow each entry to a named depot and identify the stock at risk. At Play, trace all roads, crossings, support feet, pipes and wires in a native 16 × 9 grid. Keep a Fit view and four to six overlapping 1920 × 1080 Play views of real busy traffic, each with HUD and without. Verify all tilt presets, gate clearance, placement, wrecks, push, tow, digging and every bridge level. Compare close, Play and reduced-colour views on every graphics preset.
-2. **Measure each dispatch.** Repeat the [GOOD protocol](../pass/1.7.1/Fun.md) without Training, spells, retries or reserve purchases. Use both speeds and compare receipts, pressure and time. The current line has 117 of 160 waves ending cleanly after a 60–80% approach. For each future stop require at least 60% by that strict definition, keep quiet time below 30% and allow at most two consecutive waves that fail to reach halfway. Record closest save, actual loss, capped loss and the decision each wave. The last third must contain the most dangerous sustained sequence. A shorter patrol follows each major spike.
+2. **Measure each dispatch.** Repeat the [GOOD protocol](../pass/1.7.2/Fun.md) without Training, spells, retries or reserve purchases. Use both speeds and compare receipts, pressure and time. The current line has 117 of 160 waves ending cleanly after a 60–80% approach. For each future stop require at least 60% by that strict definition, keep quiet time below 30% and allow at most two consecutive waves that fail to reach halfway. Record closest save, actual loss, capped loss and the decision each wave. The last third must contain the most dangerous sustained sequence. A shorter patrol follows each major spike.
 3. **Test the alternatives.** Require three wins with different crew lists, including one without the newly taught job. Also test four-post WEAK, single-crew repeats, a trained replay and an optional-spell run. Reject a three-star sweep by one crew and investigate a repeatable all-stop win. Aim for a purchase or useful refit every wave or two and under about 150 scrap at finish. Report shortages and unfilled buys. Retest old maps after any shared change. Watch an unfamiliar player use the forecast, bank a wreck and explain a defeat.
 4. **Check the frame budget.** On each of 16 stops require 60 FPS or better uncapped on High at native 3456 × 2168 on the M4 Max, Play 165%, VSync and frame cap off. The mean frame budget is 16.67 ms. Log cold entry and a repeat of the busiest late minute, including 1% low, worst frame, memory, draw calls, triangles, objects and shadows. Reject repeatable visible stalls even when the mean passes. Compare with Medium, Low and capped play. A software renderer can verify geometry and ordering. Only a device run establishes Mac headroom.
 
