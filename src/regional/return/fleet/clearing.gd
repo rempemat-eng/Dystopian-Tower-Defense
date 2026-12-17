@@ -170,6 +170,7 @@ func _sledge(b:B):
 
 func _init(_branch:int=-1):
 	var b:=B.new()
+	b.fixed_upright=true
 	_tracks(b)
 	_cut(b)
 	_sledge(b)

@@ -5,14 +5,27 @@ case "$1" in
   *) exit 2;;
 esac
 engine="${GODOT:-godot}"
-base="${2:?Use an output directory}/M4-$key"
+base="$(realpath "${2:?Use an output directory}")/M4-$key"
 log="$base.log"
 trap 'echo "::error::action encoding failed at line $LINENO"; if [[ -s "$base.json" ]]; then python3 -c "import json,sys;print(\"::error::\",[(x.get(\"duration\"),x.get(\"nb_frames\")) for x in json.load(open(sys.argv[1]))[\"streams\"]])" "$base.json"; fi' ERR
 if [[ "${3:-false}" == true ]]; then
   mode=(--headless)
   screen=()
 else
-  mode=(--resolution 1920x1080 --disable-vsync --write-movie "$base.avi" --fixed-fps 12)
+  # MovieWriter sizes the AVI from the project before it opens the
+  # window. Give the recorder an isolated native viewport as well.
+  stage="$base.stage"
+  mkdir -p "$stage"
+  ln -sfn "$PWD"/{art,src,test,tools,.godot,main.tscn,project.godot} "$stage/"
+  cat >"$stage/override.cfg" <<'CONFIG'
+[display]
+window/size/mode=0
+window/size/viewport_width=1920
+window/size/viewport_height=1080
+window/size/window_width_override=1920
+window/size/window_height_override=1080
+CONFIG
+  mode=(--path "$stage" --windowed --position 0,0 --resolution 1920x1080 --audio-driver Dummy --disable-vsync --write-movie "$base.avi" --fixed-fps 12)
   screen=(xvfb-run -a -s '-screen 0 1920x1080x24 -noreset -nolisten tcp')
 fi
 timeout 1590 "${screen[@]}" "$engine" "${mode[@]}" -s test/season/upper_action.gd -- "$key" > "$log" 2>&1 || {
@@ -26,6 +39,7 @@ if grep -qE 'SCRIPT ERROR|^ERROR:' <(sed '/ACTION COMPLETE/q' "$log"); then
 fi
 if [[ "${3:-false}" == true ]]; then exit 0; fi
 grep -q '^ACTION COMPLETE ' "$log"
+grep "Movie Maker mode" "$log" | sed 's/^/::notice::/'
 echo "::notice::Engine movie ready"
 count=$(ffprobe -v error -count_packets -select_streams v -show_entries stream=nb_read_packets -of default=nw=1:nk=1 "$base.avi")
 echo "::notice::Source film $count frames"

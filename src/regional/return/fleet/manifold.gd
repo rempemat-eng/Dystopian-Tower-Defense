@@ -234,6 +234,7 @@ func _supply(b:B,p:Vector3,s:float):
 func _init(_branch:int=-1):
 	taps=mount("Standposts",Vector3.ZERO)
 	var b:=B.new()
+	b.fixed_upright=true
 	_front(b)
 	b.block(Vector3(-.607,.479,0.),Vector3(1.206,.162,.692),.045,LEAD)
 	b.pipe(Vector3(-1.139,.686,0.),Vector3(.06,.686,0.),.085,OCEAN,16)

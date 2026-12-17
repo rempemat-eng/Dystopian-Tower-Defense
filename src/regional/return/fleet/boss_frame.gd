@@ -92,21 +92,21 @@ func axles(root:Node3D,b,xs:Array,r:float,span:float,hub:Color,bed:=.43):
 			for k in 3:
 				var foot:=pad+Y*(r*.28+.018*k)
 				b.beam(foot-X*(.28-k*.05),foot+X*(.28-k*.05),.043,.015,EDGE if k==2 else IRON)
-			var tire:=B.new()
+			var tire:=preload("res://src/regional/return/fleet/press_fit.gd").new()
 			tire.pipe(-side*r*.37,side*r*.38,r*.953,RUBBER,26)
-			tire.pipe(side*r*.38,side*r*.446,r*.95,RUBBER,26,r*.81)
-			tire.pipe(side*r*.447,side*r*.452,r*.75,Color("463e38"),22)
-			tire.pipe(side*r*.453,side*r*.472,r*.614,hub,19)
-			tire.pipe(side*r*.473,side*r*.476,r*.48,DARK,16)
-			tire.pipe(side*r*.475,side*r*.54,r*.33,hub,14,r*.27)
-			tire.pipe(side*r*.54,side*r*.621,r*.178,EDGE,11)
+			tire.flange(side*r*.38,side*r*.446,r*.95,RUBBER,26,r*.81)
+			tire.flange(side*r*.446,side*r*.452,r*.75,Color("463e38"),22)
+			tire.flange(side*r*.452,side*r*.472,r*.614,hub,19)
+			tire.flange(side*r*.472,side*r*.476,r*.48,DARK,16)
+			tire.flange(side*r*.475,side*r*.54,r*.33,hub,14,r*.27)
+			tire.flange(side*r*.54,side*r*.621,r*.178,EDGE,11)
 			for j in 23:
 				var ray:=X.rotated(Z,TAU*j/23.)
 				var p:=ray*r*.96
 				tire.beam(p-side*r*.36,p+side*r*.36+ray.cross(Z)*r*.11,r*.11,r*.078,Color("322e2a") if j%3 else Color("403930"))
 			for j in 8:
 				var p:=X.rotated(Z,TAU*j/8.)*r*.403+side*r*.476
-				tire.pipe(p,p+side*.015,r*.054,EDGE,6)
+				tire.flange(p,p+side*.015,r*.054,EDGE,6)
 			wheels.append([mount(root,tire,"Tread",centre+side*span),r])
 			var crown:=centre+Y*(r+.051)+side*span
 			panel(b,crown,Vector3(r*1.9,.037,r*1.02),hub.darkened(.14))

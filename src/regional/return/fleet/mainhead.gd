@@ -35,6 +35,7 @@ func _init(branch:int=-1):
 		var host:=part_at(self,X*(1-j)*PITCH,["Intake","Pump","Reservoir"][j])
 		trailers.append(host)
 		var b=B.new()
+		b.fixed_upright=true
 		frame(b,-1.147,1.127,.626,1.042,IRON)
 		axle_ids.append(wheels.size())
 		axles(host,b,[-.819,-.119,.793],.299,.549,SCALE,.61)

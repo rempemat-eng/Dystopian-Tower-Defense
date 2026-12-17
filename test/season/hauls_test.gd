@@ -10,13 +10,27 @@ func check(ok:bool,what:String):
 		issues+=1
 		printerr(what)
 
-func _initialize():
+func _initialize():call_deferred("inspect")
+
+func inspect():
 	var host:=Node3D.new()
+	root.add_child(host)
 	var yard:=Hauls.new()
 	for id in ["gallery","taps"]:
 		var g:=Gallery.make() if id=="gallery" else Taps.make()
 		yard.sync(host,g,0.,0.)
 		check(yard.pool.size()==2,"pre-warm "+id)
+		for rig in yard.groups:
+			for row in yard.groups[rig]:
+				var ref:MeshInstance3D=row.parts.front()
+				for obj:MeshInstance3D in row.parts:
+					check(ref.mesh.surface_get_arrays(0)==obj.mesh.surface_get_arrays(0),"moving geometry "+str(obj.name))
+					check(obj.layers==0 and row.holder.layers!=0 and row.holder.cast_shadow==row.original_cast,"single light and shadow pass")
+					if ref.material_override is ShaderMaterial:
+						for prop in ref.material_override.get_property_list():
+							var k:String=prop.name
+							if k.begins_with("shader_parameter/"):
+								check(ref.material_override.get(k)==obj.material_override.get(k),"different paint "+k)
 		var w:=g._make_enemy(g.convoy.w,699)
 		var v:=g._make_enemy(g.convoy.q if id=="gallery" else g.convoy.m,200)
 		var t:Dictionary=g.towers.front().duplicate()
@@ -37,6 +51,12 @@ func _initialize():
 			check(yard.fleet.size()==2,"actors")
 			for actor in yard.fleet.values():
 				check(actor.visible and actor.transform.is_finite(),"visibility")
+				if tick%15==0:
+					for row in yard.groups[actor]:
+						var active:=0
+						for part:MeshInstance3D in row.parts:
+							if part.is_visible_in_tree():active+=1
+						check(active==row.copies.visible_instance_count,"moving pieces match post visibility")
 			if id=="taps":
 				var set_:Array=yard.fleet[w.id].trailers
 				for j in 2:

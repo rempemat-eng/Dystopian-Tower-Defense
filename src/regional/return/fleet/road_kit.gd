@@ -86,21 +86,21 @@ func wheel(b:B,axle:float,r:float,track:float,hub:Color,host:Node3D=self,tread:=
 	var c:=Vector3(axle,r+.006,0)
 	b.pipe(c-Z*track,c+Z*track,r*.28,TAR,10)
 	for side:float in SIDES:
-		var w:=B.new()
+		var w:=preload("res://src/regional/return/fleet/press_fit.gd").new()
 		var a:=Z*side
 		var depth:=r*.39
 		w.pipe(-a*depth,a*depth,r*.95,TAR,24)
-		w.pipe(a*depth,a*(depth+.016),r*.84,IRON,24,r*.72)
-		w.pipe(a*(depth+.016),a*(depth+.022),r*.69,TAR,20)
-		w.pipe(a*(depth+.022),a*(depth+.031),r*.55,hub,16,r*.42)
-		w.pipe(a*(depth+.031),a*(depth+.052),r*.21,ASH,10)
+		w.flange(a*depth,a*(depth+.016),r*.84,IRON,24,r*.72)
+		w.flange(a*(depth+.016),a*(depth+.022),r*.69,TAR,20)
+		w.flange(a*(depth+.022),a*(depth+.031),r*.55,hub,16,r*.42)
+		w.flange(a*(depth+.031),a*(depth+.052),r*.21,ASH,10)
 		for j in 18:
 			var radial:=Y.rotated(Z,j*TAU/18)
 			if tread:
 				w.beam(radial*r*.956-a*depth,(radial.rotated(Z,.076))*r*.956+a*depth,.034,.019,Color("322e2c"))
 			if j%3==0:
-				var end:=radial*r*.301+a*(depth+.03)
-				w.pipe(end,end+a*.016,.009,TIN,6)
+				var end:=radial*r*.301+a*(depth+.030)
+				w.flange(end,end+a*.016,.009,TIN,6)
 		var wh:=assemble(w,"Axle",c+a*track,host)
 		wh.set_meta("wheel",r)
 		wheels.append(wh)

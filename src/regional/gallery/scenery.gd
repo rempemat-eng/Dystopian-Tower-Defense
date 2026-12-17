@@ -43,13 +43,12 @@ func light(sun,camera):Light.light(14,camera,sun)
 func set_quality(quality:int):tier=quality
 func _r(a:float,b:float)->float:return dice.randf_range(a,b)
 
-func _field(b:B,map):
-	b.block(Vector3(0,-.117,0),Vector3(82,.22,55),.034,ICE)
-	cliff.escarpment(b,Vector3(31,-.08,-12.67),Vector3(-31,-.08,-12.9),1.86,VEIN)
-	cliff.escarpment(b,Vector3(-32,-.04,13.34),Vector3(32,-.04,13.41),.83,VEIN)
-	for side:float in [-1.,1.]:
-		var near:=-5.98 if side<0. else -12.62
-		cliff.escarpment(b,Vector3(side*26.52,-.073,near if side<0 else 12.38),Vector3(side*26.61,-.073,12.35 if side<0 else near),1.27,VEIN)
+# The flat snowfield, wheel marks and road receive directional shadows
+# but have no protruding parts. Keep them together in the road draw. All
+# actual relief, snow banks, rock, foliage and plant remain casters.
+func _fd_finish(b,path:Array,layer:float):
+	super._fd_finish(b,path,layer)
+	dice.seed=15431
 	# Long drifts follow the west wind. Interpolate the snow rather
 	# than repeating noisy flecks or individual colour blocks.
 	var weather:=FastNoiseLite.new()
@@ -69,11 +68,19 @@ func _field(b:B,map):
 			if i and j:
 				var cells:=[prev[i-1],prev[i],row[i],row[i-1]]
 				b.quad(cells[0][0],cells[1][0],p,cells[3][0],soil)
-				var c:=b.colors.size()-6
+				var c:int=b.colors.size()-6
 				for k in [0,1,2,2,3,0]:
 					b.colors[c]=cells[k][1]
 					c+=1
 		prev=row
+
+func _field(b:B,map):
+	b.block(Vector3(0,-.117,0),Vector3(82,.22,55),.034,ICE)
+	cliff.escarpment(b,Vector3(31,-.08,-12.67),Vector3(-31,-.08,-12.9),1.86,VEIN)
+	cliff.escarpment(b,Vector3(-32,-.04,13.34),Vector3(32,-.04,13.41),.83,VEIN)
+	for side:float in [-1.,1.]:
+		var near:=-5.98 if side<0. else -12.62
+		cliff.escarpment(b,Vector3(side*26.52,-.073,near if side<0 else 12.38),Vector3(side*26.61,-.073,12.35 if side<0 else near),1.27,VEIN)
 	for row:Array in map.SCENERY:
 		if row[0]!="ice":continue
 		var aim:=X.rotated(Y,row[3])
@@ -387,7 +394,7 @@ func _reserve(name_:String)->Node3D:
 	return vehicle
 
 func build_site(map):
-	dice.seed=15431
+	fixed_surface.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var b:=B.new()
 	b.fixed_upright=true
 	_field(b,map)
@@ -476,7 +483,11 @@ func _pine(b:B,at:Vector3,h:float):
 		var left:=axis.cross(Y)*width
 		var green:=Color("304447").lightened(_r(.0,.063))
 		var colour:=green.lerp(ICE,_r(.377,.913)) if dice.randf()<.56 else green
-		b.pipe(start,centre,.012,B.TIMBER,5)
+		# The inner twig is buried inside the needle fan. Keep its dark
+		# seam and side profile on two crossed strips, no enclosed caps.
+		var slash:=axis.cross(Y)*.011
+		b.quad(start-slash,start+slash,centre+slash,centre-slash,B.TIMBER)
+		b.quad(start-Y*.012,start+Y*.012,centre+Y*.011,centre-Y*.011,B.TIMBER)
 		for k:float in [-1.,1.]:
 			var point:=centre+left*.338*k-Y*width*.113
 			b.triangle(start,point,end,green)

@@ -34,6 +34,7 @@ func _init(_branch:int=-1):
 	add_child(frame_rails)
 	frame_rails.name="Cradle"
 	var bed:=K.new()
+	bed.fixed_upright=true
 	# Split steering frame. The outriggers and deflector ride with the
 	# sprung body while all eight chained tyres stay on the road.
 	frame(bed,1.288,.425,.472,NAVY)

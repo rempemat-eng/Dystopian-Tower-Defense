@@ -3,6 +3,9 @@ extends SceneTree
 ## No progression, training, spells, purchases of reserve, retries or cheats.
 const Gate=preload("res://test/season/gate.gd")
 const Pressure=preload("res://test/frontier/line/pressure.gd")
+# Optional final-wave evidence. The speed field is the commanded value.
+# Use successive road distances to measure actual movement in a queue.
+var census:=false
 var strict:=false
 var errors:=0
 var runs:=0
@@ -66,6 +69,11 @@ func shift(site:String,style:String,speed:int):
 				check(false,pilot.failure)
 				return
 			meter.sample(g)
+			if census and g.wave==g.waves.size():
+				var actors:=[]
+				for e in g.enemies:
+					actors.append([e.id,e.type,snappedf(e.distance,.01),e.jammed,snappedf(e.velocity,.01),snappedf(e.x,.01),snappedf(e.z,.01)])
+				print("TRAFFIC ",JSON.stringify([ticks,actors]))
 			for tick in range(0,6,speed):
 				g.step(speed/60.)
 				frames+=1
@@ -136,6 +144,7 @@ func shift(site:String,style:String,speed:int):
 func _initialize():
 	var args:=OS.get_cmdline_user_args()
 	strict="strict" in args
+	census="census" in args
 	if args.size()>3 and args[3].is_valid_int():last_wave=int(args[3])
 	if args.size()==0 or (strict and last_wave>0):
 		print("Use -- siphon good,a,b,weak,spam,mortar 1,2 [strict | stop_after_wave]")
