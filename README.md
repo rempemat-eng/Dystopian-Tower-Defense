@@ -10,6 +10,10 @@ Each run samples 7.5 seconds of wave ten at Play on all eight stops, first on Lo
 
 **Show file** reveals `Dustline-benchmark-uncapped.txt` or `Dustline-benchmark.txt` in `~/Library/Application Support/Godot/app_userdata/Dustline/`. The tests leave campaign saves alone.
 
+## Field preview for stops 09–12
+
+The [second field survey](review/pass/1.9.0-field2/) includes a separate Mac app, four films, the three opening orders and the rendering results. It keeps a separate profile. The eight campaign stops and their saves remain unchanged. All four new roads await the physical High test.
+
 ## Post stage tags
 
 The tab to the right of the department shield shows your current fitting. Fit II and III, then commit to the left path with Q or the right path with E. The brass edge marks L3 or R3. Stripes beneath the glyph count permanent Training ranks. **Settings → Post stage tags** lets you show tags always, on hover or never.
