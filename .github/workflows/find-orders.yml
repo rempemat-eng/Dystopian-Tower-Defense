@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   play:
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[find-orders]'))
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[find-orders]') || contains(github.event.head_commit.message, '[other-orders]'))
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
@@ -15,6 +15,7 @@ jobs:
       matrix:
         site: [deadwater, limekiln, salt, coast, canal, mill, dock, thaw]
     env:
+      SECOND: ${{ contains(github.event.head_commit.message, '[other-orders]') }}
       STOP: ${{ matrix.site }}
     steps:
     - name: Import the exact game and font set
@@ -36,7 +37,11 @@ jobs:
       run: |
         set -euo pipefail
         ./godot --headless -s test/frontier/line/search.gd -- plans plans.jsonl
-        python3 tools/field_search.py plans.jsonl "$STOP" --rounds 3 > all.jsonl
+        if [ "$SECOND" = true ]; then
+          python3 tools/field_search.py plans.jsonl "$STOP" --relief-watch > all.jsonl
+        else
+          python3 tools/field_search.py plans.jsonl "$STOP" --rounds 3 > all.jsonl
+        fi
         split --numeric-suffixes --number=r/4 all.jsonl hand
         ls hand?? | xargs -P4 -n1 bash -c '
           timeout 1040 ./godot --headless -s test/frontier/line/search.gd -- "$1" "$1.ledger" > "$1.log" 2>&1 || exit 1

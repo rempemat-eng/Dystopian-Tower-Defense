@@ -46,14 +46,40 @@ def sample(plan, seed, rounds):
             else:
                 raise RuntimeError(f'No candidate for {plan["site"]} {job}')
 
+def relief_watch(plan, seed):
+    """Cross two replacement strategies with every remaining early hire."""
+    rng = random.Random("relief" + str(seed) + plan["site"])
+    crew = sorted(set(plan["available"]) - {"repeater", "mortar"})
+    base = plan["posts"]
+    for epoch, replacement in enumerate(("pitch", "sight"), start=3):
+        for turn, job in enumerate(crew):
+            swaps = {"repeater": "nest", "mortar": replacement}
+            sides = {str(k): int(epoch == 4) for k,t in enumerate(base) if t=="repeater"}
+            candidates = list(range(1, len(base)//2 + 1))
+            rng.shuffle(candidates)
+            for i in candidates:
+                if swaps.get(base[i], base[i]) == job:
+                    continue
+                posts = [job if k == i else swaps.get(t, t) for k,t in enumerate(base)]
+                if len(set(posts)) <= plan["capacity"] and len(set(posts)) >= 2:
+                    swaps[str(i)] = job
+                    sides[str(i)] = rng.randrange(2)
+                    break
+            else:
+                raise ValueError((plan["site"], job, epoch))
+            yield {"id": f'{plan["site"]}-{seed}-{epoch}-{turn:02}', "site":plan["site"],
+                   "swap":swaps, "side":sides, "replay":True, "probe":job}
+
+
 if __name__=="__main__":
     p=argparse.ArgumentParser()
     p.add_argument("plans",type=Path)
     p.add_argument("site")
     p.add_argument("--seed",default=171,type=int)
     p.add_argument("--rounds",default=1,type=int)
+    p.add_argument("--relief-watch", action="store_true")
     args=p.parse_args()
     for plan in map(json.loads,args.plans.read_text().splitlines()):
         if args.site in ("all",plan["site"]):
-            for row in sample(plan,args.seed,args.rounds):
+            for row in (relief_watch(plan,args.seed) if args.relief_watch else sample(plan,args.seed,args.rounds)):
                 print(json.dumps(row,separators=(",",":")))
