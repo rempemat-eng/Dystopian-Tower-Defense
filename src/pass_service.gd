@@ -107,19 +107,9 @@ func paint(ground):
 		line(point,next,2.28,Color("5a4c40"))
 		line(point+Y*.007,next+Y*.007,1.84,Color("423d38"))
 		line(point+Y*.012,point+Y*.012-X*.54,.043,BRASS)
-	for i in CHECKS.size():_scale(CHECKS[i],BRASS if i==0 else Color("73a69a"))
+	_scale()
 	_kerb(m)
-	# Weigh clerk. Two panes, one sliding shutter and a faded zinc roof.
-	var hut:=Vector3(-23.42,0,-4.5)
-	block(hut+Y*.46,Vector3(1.31,1.02,.84),.049,TIMBER)
-	for k in 9:
-		var at:=hut+X*(k-4)*.141+Z*.42+Y*.28
-		box(at,Vector3(.136,.633,.06),PINE.darkened(_j(.154)))
-	box(hut+Y*.747+Z*.43,Vector3(1.16,.344,.049),TAR)
-	for k in 2:
-		box(hut+Y*.748+Z*.463+X*(k-.5)*.517,Vector3(.459,.289,.047),PATINA)
-	beam(hut-X*.56+Y*.522+Z*.533,hut+X*.56+Y*.522+Z*.533,.149,.049,ZINC)
-	roof(hut-Z*.52+Y*1.154,Z*1.083-Y*.179,1.496,[ZINC,PATINA,CAST,RUST])
+	_weigh_office()
 	# Keep service paths open. Only the workshop and boiler yard need fencing.
 	_grate_access(m.SCENERY[12][1])
 	# Set the mesh fence outside the bay's skirt and awning. The
@@ -142,8 +132,6 @@ func paint(ground):
 	# A parked meter van shows the width of the off-road lay-by.
 	_van(METER_BAY)
 	_landing(m)
-	box(hut+X*.64+Y*.4,Vector3(.161,.289,.224),PATINA)
-	pipe(hut+X*.687+Y*.39,hut+X*.687-Y*.046,.032,TAR,5)
 	for color:Color in colors:ground.b.colors.append(color.srgb_to_linear())
 	ground.b.verts.append_array(verts)
 	ground.b.normals.append_array(normals)
@@ -239,34 +227,75 @@ func _van(at:Vector3):
 		line(limit-Z*.416,limit+Z*.362,.037,LINEN)
 	park(at+Y*.008,PI+.013,Pool.METER)
 
-# Full-length scales, recessed into the weigh lanes. The white stop bars
-# mark the ends of the load cells. The approaches carry on beyond them.
-const CHECKS:=[Vector3(-24.12,.022,-2.138),Vector3(8.47,.022,10.11),Vector3(-21.12,.022,8.512)]
+# The only weighbridge is on the incoming straight outside the ticket
+# window. The two pipe crossings further down are ordinary asphalt.
 const BED:=3.03
 const TRACK:=1.784
+const WEIGHBRIDGE:=Rect2(-25.995,-3.03,BED+.72,TRACK)
+const CONCRETE:=Color("918570")
+const Shop=preload("res://src/yard_steel.gd")
 
-func _scale(at:Vector3,paint:Color):
-	block(at,Vector3(BED,.027,TRACK),.042,TAR)
-	var step:=BED/12.
-	for j in 12:
-		var q:=at+X*((j-5.5)*step)+Y*.017
-		box(q,Vector3(step-.013,.006,TRACK-.103),CAST.lightened(_j(.089)))
+func _scale():
+	# A moving slab inside a flush concrete collar. Leave narrow dark
+	# expansion joints between the bearing ends and the approach aprons.
+	var deck:=_p(WEIGHBRIDGE.get_center(),.0455)
+	block(deck-Y*.029,Vector3(BED+.72,.058,TRACK),.042,CONCRETE)
+	var length:=X*BED*.5
+	var width:=Z*(TRACK*.5-.11)
+	line(deck-length+Y*.001,deck+length+Y*.001,TRACK-.15,TAR)
+	line(deck-length+X*.038+Y*.002,deck+length-X*.038+Y*.002,TRACK-.22,Color("706e64"))
+	for s:float in [-1.,1.]:
+		var margin:=deck+width*s+Y*.003
+		line(margin-length+X*.038,margin+length-X*.038,.036,ZINC)
+		var end:=deck+length*s+Y*.003
+		var edge:=end+X*.256*s
+		line(edge-width,edge+width,.065,LINEN)
 		for side:float in [-1.,1.]:
-			var wheel:=q+Z*.373*side+Y*.004
-			line(wheel-X*.116,wheel+X*.116,.146,ZINC.darkened(.32+.07*sin(1.86*j)))
-			var edge:=q+Z*.786*side+Y*.004
-			line(edge-X*.087,edge+X*.086,.059,paint)
+			var cell:=end-X*.14*s+Z*.632*side
+			line(cell-X*.085,cell+X*.085,.118,CAST)
+			for dx:float in [-.05,.05]:
+				var stud:=cell+X*dx+Y*.001
+				line(stud-X*.012,stud+X*.012,.029,ZINC)
+		# Wheel rub belongs to the slab, away from the inspection covers.
+		var wheel:=deck+Z*.386*s+Y*.003
+		for i in 9:
+			var at:=wheel+X*((i-4)*.31)+Z*_j(.016)
+			line(at-X*.155,at+X*.155,.148,Color("524f46").darkened(_j(.073)))
+
+func _weigh_office():
+	var hut:=_p(HARD[0].get_center())
+	# Ticket window, sill and meter cabinet served by a buried signal cable.
+	block(hut+Y*.642,Vector3(1.31,1.38,.84),.049,TIMBER)
+	for k in 9:
+		var at:=hut+X*(k-4)*.141+Z*.42+Y*.36
+		box(at,Vector3(.136,.797,.06),PINE.darkened(_j(.154)))
+	box(hut+Y*.965+Z*.43,Vector3(1.16,.449,.049),TAR)
+	for k in 2:
+		box(hut+Y*.969+Z*.463+X*(k-.5)*.517,Vector3(.459,.354,.047),PATINA)
+	beam(hut-X*.56+Y*.713+Z*.533,hut+X*.56+Y*.713+Z*.533,.149,.049,ZINC)
+	roof(hut-Z*.52+Y*1.549,Z*1.083-Y*.179,1.496,[ZINC,PATINA,CAST,RUST])
+	box(hut+X*.64+Y*.4,Vector3(.161,.289,.224),PATINA)
+	pipe(hut+X*.687+Y*.39,hut+X*.687-Y*.046,.032,TAR,5)
+	# The folded enamel fascia sits on two angle irons above the window.
+	var board:=hut+Y*1.456+Z*.649
 	for side:float in [-1.,1.]:
-		var rail:=at+Z*(TRACK*.5-.044)*side+Y*.019
-		beam(rail-X*1.508,rail+X*1.508,.048,.009,ZINC)
-		var heel:=at+X*side*(BED*.5-.018)+Y*.022
-		var toe:=heel+X*side*.359-Y*.015
-		var n:=Z*(TRACK*.498)
-		quad(heel-n,toe-n,toe+n,heel+n,CAST)
-		line(heel-n+Y*.002,heel+n+Y*.002,.052,LINEN)
-		for z:float in [-.692,.678]:
-			var bolt:=heel+Z*z+X*side*.079
-			pipe(bolt-Y*.004,bolt+Y*.002,.024,TAR,6)
+		var foot:=hut+X*.559*side
+		beam(foot+Y*1.207+Z*.392,foot+Y*1.33+Z*.666,.06,.046,CAST)
+	var up:=(Y-Z*.347).normalized()
+	var face:=X.cross(up)
+	Shop._panel(self,board,X*.693,up*.176,.052,ZINC)
+	Shop._panel(self,board+face*.007,X*.67,up*.157,.009,Color("293f3d"))
+	Shop._stamp(self,board+face*.014,X*.507,up*.113,"WEIGH")
+	for side:float in [-1.,1.]:
+		Shop._disk(self,board+face*.014+X*.593*side,face,.021,BRASS)
+	# Mechanical needle recessed below the ticket window.
+	var dial:=hut-X*.286+Z*.462+Y*.394
+	Shop._turn(self,dial,Z,[[-.049,.209],[.018,.21],[.037,.171]],[CAST,ZINC,LINEN],20)
+	for k in range(-4,5):
+		var radial:=Y.rotated(Z,k*.432)
+		Shop._strut(self,dial+Z*.041+radial*.119,dial+Z*.041+radial*.159,.012,TAR)
+	Shop._strut(self,dial+Z*.05,dial+Z*.05+Y.rotated(Z,1.728)*.133,.017,RUST)
+	Shop._disk(self,dial+Z*.063,Z,.026,CAST)
 
 # A raised back edge on the south shoulder makes the gravel limit visible
 # behind the checkpoint. The verge and the masonry use one survey line.

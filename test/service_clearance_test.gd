@@ -212,19 +212,42 @@ func _scale(map:Map):
 	var size:=tanker.paint.get_aabb().size
 	check(Service.BED>size.x+1. and Service.TRACK>size.z+.68,"Whole Bowser fits including the folded crane")
 	tanker.free()
-	for site:Vector3 in Service.CHECKS:
-		var steel:=Service.new()
-		steel._scale(site,Service.BRASS)
-		var margin:=0.
-		var top:=0.
-		var near:=[]
-		for segment in map.spans:
-			if segment[0].distance_squared_to(Vector2(site.x,site.z))<16.:near.append(segment)
-		for point:Vector3 in steel.verts:
-			var d:=_distance(Vector2(point.x,point.z),near)
-			margin=maxf(margin,d)
-			top=maxf(top,point.y)
-		check(margin<1.09 and top<.05,"Recessed scales inside the shoulder at %s, %.3f m"%[site,margin])
+	var steel:=Service.new()
+	steel._scale()
+	var margin:=0.
+	var top:=0.
+	var near:=[]
+	var site:=Service.WEIGHBRIDGE.get_center()
+	for segment in map.spans:
+		if segment[0].distance_squared_to(site)<16.:near.append(segment)
+	var flush:=true
+	for point:Vector3 in steel.verts:
+		var plan:=Vector2(point.x,point.z)
+		flush=flush and Service.WEIGHBRIDGE.grow(.001).has_point(plan)
+		margin=maxf(margin,_distance(plan,near))
+		top=maxf(top,point.y)
+	check(flush and margin<1.09 and top<.05,"Inbound scale flush within the hover footprint and lane, %.3f m"%margin)
+	var office:=Service.new()
+	office._weigh_office()
+	var legible:=0
+	var gap:=INF
+	for i in office.verts.size():
+		var at:=office.verts[i]
+		var plan:=Vector2(at.x,at.z)
+		gap=minf(gap,_distance(plan,near))
+		if office.colors[i]==Service.Shop.CHALK and at.y>1.3:legible+=1
+	check(legible>40 and gap>1.56,"WEIGH stencil above the ticket window, clear of lane")
+	check(not map.buildable(site) and not map.buildable(Service.HARD[0].get_center()),"Ticket office and scale are reserved")
+	var terrain:=preload("res://src/terrain.gd").new()
+	var service:=Service.new()
+	service.paint(terrain)
+	var scale_points:=[]
+	for i in service.verts.size():
+		if service.colors[i]==Service.CONCRETE:
+			var p:=service.verts[i]
+			scale_points.append(Vector2(p.x,p.z))
+	check(scale_points.size()>8 and scale_points.all(func(p):return Service.WEIGHBRIDGE.grow(.001).has_point(p)),"One concrete weigh apron, no orphan scales over either pipe run")
+	terrain.free()
 
 func _bays(map:Map,fleet:Array):
 	const Ticket=preload("res://src/dispatch.gd")

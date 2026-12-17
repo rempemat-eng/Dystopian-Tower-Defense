@@ -4,7 +4,7 @@ const PLAY_FOCUS := Vector2(-8.85,.75)
 const start_site := Vector2(-21.5, .18)
 const STAR_WATER := 10
 const STAR_WRECKS := 33
-# Crossing the scale spends the draw. The truck then clears the site to town.
+# Reaching the depot spends the draw. The truck then clears the site to town.
 const DEPOT := Vector2(-23.15, 8.48)
 const CACTI := [Vector2(-18.8,2.26),Vector2(-17.84,-10.66),Vector2(-6.23,-5.12),
 		Vector2(5.1,-10.84),Vector2(17.02,11.34),Vector2(24.85,8.89),
@@ -100,7 +100,7 @@ static func definition() -> Dictionary:
 		Vector2(23.12,-5.07),Vector2(21.82,-8.19),Vector2(19.1,-9.99),
 		Vector2(15.03,-10.09),Vector2(12.68,-9.15),Vector2(10.96,-5.81),
 		Vector2(6.19,-.99),Vector2(3.41,0),Vector2.ZERO,
-		# Repair gate, west culvert, release scale.
+		# Repair gate, west culvert, depot exit.
 		Vector2(-3.71,0),Vector2(-6.53,1.05),Vector2(-9.65,5.42),
 		Vector2(-12.21,7.21),Vector2(-17.5,8.39),DEPOT
 	]
