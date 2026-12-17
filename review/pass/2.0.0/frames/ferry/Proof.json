@@ -1,0 +1,322 @@
+{
+  "site": "ferry",
+  "index": 11,
+  "commit": "53d165dfeea3768e81084fa45e30d6051d86b231",
+  "kit": [
+    "repeater",
+    "nest",
+    "sight",
+    "ferry_hand",
+    "watch",
+    "capstan"
+  ],
+  "legs": [
+    {
+      "spans": [
+        0,
+        2274,
+        4541,
+        7039,
+        9377
+      ],
+      "held": [
+        20,
+        16,
+        13,
+        7
+      ],
+      "scrap": [
+        64,
+        115,
+        68,
+        86
+      ]
+    },
+    {
+      "spans": [
+        0,
+        2301,
+        4591,
+        6817,
+        8958
+      ],
+      "held": [
+        16,
+        14,
+        14,
+        14
+      ],
+      "scrap": [
+        118,
+        66,
+        69,
+        89
+      ]
+    },
+    {
+      "spans": [
+        0,
+        2047,
+        4198,
+        6423,
+        11003
+      ],
+      "held": [
+        18,
+        18,
+        12,
+        7
+      ],
+      "scrap": [
+        109,
+        108,
+        63,
+        38
+      ]
+    }
+  ],
+  "waves": [
+    {
+      "leg": 1,
+      "wave": 1,
+      "name": "Walking deck",
+      "loss": 0,
+      "reach": 65.6,
+      "line": 5,
+      "busy": 0.7493,
+      "start": 0,
+      "end": 2274
+    },
+    {
+      "leg": 1,
+      "wave": 2,
+      "name": "Half tide",
+      "loss": 4,
+      "reach": 100.0,
+      "line": 6,
+      "busy": 0.8491,
+      "start": 2274,
+      "end": 4541
+    },
+    {
+      "leg": 1,
+      "wave": 3,
+      "name": "Red hose",
+      "loss": 3,
+      "reach": 100.0,
+      "line": 5,
+      "busy": 0.8631,
+      "start": 4541,
+      "end": 7039
+    },
+    {
+      "leg": 1,
+      "wave": 4,
+      "name": "Lifeboat drill",
+      "loss": 6,
+      "reach": 100.0,
+      "line": 6,
+      "busy": 0.8563,
+      "start": 7039,
+      "end": 9377
+    },
+    {
+      "leg": 2,
+      "wave": 1,
+      "name": "Loose bridle",
+      "loss": 4,
+      "reach": 100.0,
+      "line": 5,
+      "busy": 0.8853,
+      "start": 0,
+      "end": 2301
+    },
+    {
+      "leg": 2,
+      "wave": 2,
+      "name": "Bottle return",
+      "loss": 2,
+      "reach": 100.0,
+      "line": 5,
+      "busy": 0.8638,
+      "start": 2301,
+      "end": 4591
+    },
+    {
+      "leg": 2,
+      "wave": 3,
+      "name": "Tern island",
+      "loss": 0,
+      "reach": 59.1,
+      "line": 5,
+      "busy": 0.8275,
+      "start": 4591,
+      "end": 6817
+    },
+    {
+      "leg": 2,
+      "wave": 4,
+      "name": "Empty cradle",
+      "loss": 0,
+      "reach": 71.8,
+      "line": 5,
+      "busy": 0.8683,
+      "start": 6817,
+      "end": 8958
+    },
+    {
+      "leg": 3,
+      "wave": 1,
+      "name": "Salvage rights",
+      "loss": 2,
+      "reach": 100.0,
+      "line": 5,
+      "busy": 0.915,
+      "start": 0,
+      "end": 2047
+    },
+    {
+      "leg": 3,
+      "wave": 2,
+      "name": "Tow in fog",
+      "loss": 0,
+      "reach": 67.9,
+      "line": 6,
+      "busy": 0.8856,
+      "start": 2047,
+      "end": 4198
+    },
+    {
+      "leg": 3,
+      "wave": 3,
+      "name": "Scupper run",
+      "loss": 6,
+      "reach": 100.0,
+      "line": 7,
+      "busy": 0.8274,
+      "start": 4198,
+      "end": 6423
+    },
+    {
+      "leg": 3,
+      "wave": 4,
+      "name": "Ballast king",
+      "loss": 5,
+      "reach": 100.0,
+      "line": 9,
+      "busy": 0.8926,
+      "start": 6423,
+      "end": 11003
+    }
+  ],
+  "peak": {
+    "leg": 3,
+    "wave": 3,
+    "name": "Scupper run",
+    "loss": 6,
+    "reach": 100.0,
+    "line": 7,
+    "busy": 0.8274,
+    "start": 4198,
+    "end": 6423
+  },
+  "start": 2793,
+  "tilt": 35,
+  "zoom": 165,
+  "preset": "Medium",
+  "fps": 12,
+  "frames": 720,
+  "snapshots": [
+    1,
+    1,
+    4
+  ],
+  "duration": 60,
+  "Opening": {
+    "commit": "53d165dfeea3768e81084fa45e30d6051d86b231",
+    "engine": "4.7.2-stable (official)",
+    "kit": [
+      "repeater",
+      "nest",
+      "sight",
+      "ferry_hand",
+      "watch",
+      "capstan"
+    ],
+    "leg": 1,
+    "reserve": 20,
+    "scrap": 21,
+    "seconds": 12.8833333333333,
+    "shot": "Opening",
+    "site": "ferry",
+    "traffic": 3,
+    "wave": 1
+  },
+  "Midpoint": {
+    "commit": "53d165dfeea3768e81084fa45e30d6051d86b231",
+    "engine": "4.7.2-stable (official)",
+    "kit": [
+      "repeater",
+      "nest",
+      "sight",
+      "ferry_hand",
+      "watch",
+      "capstan"
+    ],
+    "leg": 2,
+    "reserve": 20,
+    "scrap": 81,
+    "seconds": 20.3166666666667,
+    "shot": "Midpoint",
+    "site": "ferry",
+    "traffic": 2,
+    "wave": 1
+  },
+  "Final": {
+    "commit": "53d165dfeea3768e81084fa45e30d6051d86b231",
+    "engine": "4.7.2-stable (official)",
+    "kit": [
+      "repeater",
+      "nest",
+      "sight",
+      "ferry_hand",
+      "watch",
+      "capstan"
+    ],
+    "leg": 3,
+    "reserve": 12,
+    "scrap": 98,
+    "seconds": 36.3,
+    "shot": "Final",
+    "site": "ferry",
+    "traffic": 4,
+    "wave": 4
+  },
+  "Play": {
+    "commit": "53d165dfeea3768e81084fa45e30d6051d86b231",
+    "engine": "4.7.2-stable (official)",
+    "first_wave": 2,
+    "frames": 720,
+    "kit": [
+      "repeater",
+      "nest",
+      "sight",
+      "ferry_hand",
+      "watch",
+      "capstan"
+    ],
+    "last_wave": 3,
+    "leg": 3,
+    "reserve": 12,
+    "scrap": 34,
+    "shot": "Play",
+    "site": "ferry",
+    "start": 2793,
+    "ticks": 3600
+  },
+  "audio": {
+    "channels": 2,
+    "codec": "aac",
+    "average_dBFS": -25.2
+  }
+}

@@ -1,0 +1,322 @@
+{
+  "site": "siphon",
+  "index": 8,
+  "commit": "53d165dfeea3768e81084fa45e30d6051d86b231",
+  "kit": [
+    "repeater",
+    "gang",
+    "mortar",
+    "sight",
+    "nest",
+    "winch"
+  ],
+  "legs": [
+    {
+      "spans": [
+        0,
+        2096,
+        4231,
+        6745,
+        9378
+      ],
+      "held": [
+        16,
+        13,
+        11,
+        9
+      ],
+      "scrap": [
+        89,
+        81,
+        103,
+        74
+      ]
+    },
+    {
+      "spans": [
+        0,
+        2670,
+        5304,
+        7955,
+        10046
+      ],
+      "held": [
+        20,
+        20,
+        17,
+        17
+      ],
+      "scrap": [
+        118,
+        96,
+        108,
+        28
+      ]
+    },
+    {
+      "spans": [
+        0,
+        2782,
+        6200,
+        8616,
+        13523
+      ],
+      "held": [
+        20,
+        20,
+        20,
+        19
+      ],
+      "scrap": [
+        146,
+        156,
+        32,
+        45
+      ]
+    }
+  ],
+  "waves": [
+    {
+      "leg": 1,
+      "wave": 1,
+      "name": "Header test",
+      "loss": 4,
+      "reach": 100.0,
+      "line": 9,
+      "busy": 0.6279,
+      "start": 0,
+      "end": 2096
+    },
+    {
+      "leg": 1,
+      "wave": 2,
+      "name": "Dry race",
+      "loss": 3,
+      "reach": 100.0,
+      "line": 7,
+      "busy": 0.6768,
+      "start": 2096,
+      "end": 4231
+    },
+    {
+      "leg": 1,
+      "wave": 3,
+      "name": "Roof crew",
+      "loss": 2,
+      "reach": 100.0,
+      "line": 8,
+      "busy": 0.6253,
+      "start": 4231,
+      "end": 6745
+    },
+    {
+      "leg": 1,
+      "wave": 4,
+      "name": "Breaking ground",
+      "loss": 2,
+      "reach": 100.0,
+      "line": 8,
+      "busy": 0.7539,
+      "start": 6745,
+      "end": 9378
+    },
+    {
+      "leg": 2,
+      "wave": 1,
+      "name": "Second coupling",
+      "loss": 0,
+      "reach": 75.0,
+      "line": 6,
+      "busy": 0.6809,
+      "start": 0,
+      "end": 2670
+    },
+    {
+      "leg": 2,
+      "wave": 2,
+      "name": "Seized brakes",
+      "loss": 0,
+      "reach": 71.4,
+      "line": 5,
+      "busy": 0.5148,
+      "start": 2670,
+      "end": 5304
+    },
+    {
+      "leg": 2,
+      "wave": 3,
+      "name": "Two deep",
+      "loss": 3,
+      "reach": 100.0,
+      "line": 7,
+      "busy": 0.7759,
+      "start": 5304,
+      "end": 7955
+    },
+    {
+      "leg": 2,
+      "wave": 4,
+      "name": "Twin streams",
+      "loss": 0,
+      "reach": 77.2,
+      "line": 6,
+      "busy": 0.5065,
+      "start": 7955,
+      "end": 10046
+    },
+    {
+      "leg": 3,
+      "wave": 1,
+      "name": "Lunch carts",
+      "loss": 0,
+      "reach": 71.6,
+      "line": 6,
+      "busy": 0.7239,
+      "start": 0,
+      "end": 2782
+    },
+    {
+      "leg": 3,
+      "wave": 2,
+      "name": "The long drawbar",
+      "loss": 0,
+      "reach": 91.7,
+      "line": 10,
+      "busy": 0.835,
+      "start": 2782,
+      "end": 6200
+    },
+    {
+      "leg": 3,
+      "wave": 3,
+      "name": "Dry flags",
+      "loss": 0,
+      "reach": 62.3,
+      "line": 6,
+      "busy": 0.7144,
+      "start": 6200,
+      "end": 8616
+    },
+    {
+      "leg": 3,
+      "wave": 4,
+      "name": "Pay at the bend",
+      "loss": 1,
+      "reach": 100.0,
+      "line": 14,
+      "busy": 0.8802,
+      "start": 8616,
+      "end": 13523
+    }
+  ],
+  "peak": {
+    "leg": 1,
+    "wave": 1,
+    "name": "Header test",
+    "loss": 4,
+    "reach": 100.0,
+    "line": 9,
+    "busy": 0.6279,
+    "start": 0,
+    "end": 2096
+  },
+  "start": 0,
+  "tilt": 35,
+  "zoom": 165,
+  "preset": "Medium",
+  "fps": 12,
+  "frames": 720,
+  "snapshots": [
+    1,
+    3,
+    4
+  ],
+  "duration": 60,
+  "Opening": {
+    "commit": "53d165dfeea3768e81084fa45e30d6051d86b231",
+    "engine": "4.7.2-stable (official)",
+    "kit": [
+      "repeater",
+      "gang",
+      "mortar",
+      "sight",
+      "nest",
+      "winch"
+    ],
+    "leg": 1,
+    "reserve": 20,
+    "scrap": 4,
+    "seconds": 11.8666666666667,
+    "shot": "Opening",
+    "site": "siphon",
+    "traffic": 6,
+    "wave": 1
+  },
+  "Midpoint": {
+    "commit": "53d165dfeea3768e81084fa45e30d6051d86b231",
+    "engine": "4.7.2-stable (official)",
+    "kit": [
+      "repeater",
+      "gang",
+      "mortar",
+      "sight",
+      "nest",
+      "winch"
+    ],
+    "leg": 2,
+    "reserve": 20,
+    "scrap": 84,
+    "seconds": 23.4166666666667,
+    "shot": "Midpoint",
+    "site": "siphon",
+    "traffic": 6,
+    "wave": 3
+  },
+  "Final": {
+    "commit": "53d165dfeea3768e81084fa45e30d6051d86b231",
+    "engine": "4.7.2-stable (official)",
+    "kit": [
+      "repeater",
+      "gang",
+      "mortar",
+      "sight",
+      "nest",
+      "winch"
+    ],
+    "leg": 3,
+    "reserve": 20,
+    "scrap": 98,
+    "seconds": 43.3,
+    "shot": "Final",
+    "site": "siphon",
+    "traffic": 8,
+    "wave": 4
+  },
+  "Play": {
+    "commit": "53d165dfeea3768e81084fa45e30d6051d86b231",
+    "engine": "4.7.2-stable (official)",
+    "first_wave": 1,
+    "frames": 720,
+    "kit": [
+      "repeater",
+      "gang",
+      "mortar",
+      "sight",
+      "nest",
+      "winch"
+    ],
+    "last_wave": 2,
+    "leg": 1,
+    "reserve": 15,
+    "scrap": 31,
+    "shot": "Play",
+    "site": "siphon",
+    "start": 0,
+    "ticks": 3600
+  },
+  "audio": {
+    "channels": 2,
+    "codec": "aac",
+    "average_dBFS": -21.7
+  }
+}

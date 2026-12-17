@@ -1,0 +1,322 @@
+{
+  "site": "draw",
+  "index": 9,
+  "commit": "53d165dfeea3768e81084fa45e30d6051d86b231",
+  "kit": [
+    "repeater",
+    "mortar",
+    "sight",
+    "nest",
+    "ball",
+    "flak"
+  ],
+  "legs": [
+    {
+      "spans": [
+        0,
+        2494,
+        4928,
+        7435,
+        9899
+      ],
+      "held": [
+        20,
+        18,
+        18,
+        18
+      ],
+      "scrap": [
+        57,
+        94,
+        73,
+        79
+      ]
+    },
+    {
+      "spans": [
+        0,
+        2327,
+        4876,
+        7242,
+        9780
+      ],
+      "held": [
+        18,
+        18,
+        18,
+        18
+      ],
+      "scrap": [
+        81,
+        131,
+        41,
+        65
+      ]
+    },
+    {
+      "spans": [
+        0,
+        2391,
+        4555,
+        6950,
+        11866
+      ],
+      "held": [
+        20,
+        20,
+        18,
+        18
+      ],
+      "scrap": [
+        119,
+        168,
+        47,
+        54
+      ]
+    }
+  ],
+  "waves": [
+    {
+      "leg": 1,
+      "wave": 1,
+      "name": "Night porter",
+      "loss": 0,
+      "reach": 71.4,
+      "line": 5,
+      "busy": 0.6079,
+      "start": 0,
+      "end": 2494
+    },
+    {
+      "leg": 1,
+      "wave": 2,
+      "name": "Last orders",
+      "loss": 2,
+      "reach": 100.0,
+      "line": 7,
+      "busy": 0.6475,
+      "start": 2494,
+      "end": 4928
+    },
+    {
+      "leg": 1,
+      "wave": 3,
+      "name": "Pry bar",
+      "loss": 0,
+      "reach": 71.8,
+      "line": 6,
+      "busy": 0.6338,
+      "start": 4928,
+      "end": 7435
+    },
+    {
+      "leg": 1,
+      "wave": 4,
+      "name": "Ironmongers",
+      "loss": 0,
+      "reach": 68.5,
+      "line": 7,
+      "busy": 0.6494,
+      "start": 7435,
+      "end": 9899
+    },
+    {
+      "leg": 2,
+      "wave": 1,
+      "name": "Ward round",
+      "loss": 2,
+      "reach": 100.0,
+      "line": 8,
+      "busy": 0.7602,
+      "start": 0,
+      "end": 2327
+    },
+    {
+      "leg": 2,
+      "wave": 2,
+      "name": "Side entrance",
+      "loss": 0,
+      "reach": 65.7,
+      "line": 5,
+      "busy": 0.7834,
+      "start": 2327,
+      "end": 4876
+    },
+    {
+      "leg": 2,
+      "wave": 3,
+      "name": "Roof patrol",
+      "loss": 0,
+      "reach": 75.8,
+      "line": 6,
+      "busy": 0.7971,
+      "start": 4876,
+      "end": 7242
+    },
+    {
+      "leg": 2,
+      "wave": 4,
+      "name": "Outpatient run",
+      "loss": 0,
+      "reach": 77.4,
+      "line": 7,
+      "busy": 0.773,
+      "start": 7242,
+      "end": 9780
+    },
+    {
+      "leg": 3,
+      "wave": 1,
+      "name": "Clear the court",
+      "loss": 0,
+      "reach": 78.7,
+      "line": 7,
+      "busy": 0.7039,
+      "start": 0,
+      "end": 2391
+    },
+    {
+      "leg": 3,
+      "wave": 2,
+      "name": "Open cases",
+      "loss": 0,
+      "reach": 72.0,
+      "line": 7,
+      "busy": 0.6645,
+      "start": 2391,
+      "end": 4555
+    },
+    {
+      "leg": 3,
+      "wave": 3,
+      "name": "Locksmiths",
+      "loss": 2,
+      "reach": 100.0,
+      "line": 8,
+      "busy": 0.772,
+      "start": 4555,
+      "end": 6950
+    },
+    {
+      "leg": 3,
+      "wave": 4,
+      "name": "Ward breaker",
+      "loss": 0,
+      "reach": 85.1,
+      "line": 10,
+      "busy": 0.8523,
+      "start": 6950,
+      "end": 11866
+    }
+  ],
+  "peak": {
+    "leg": 3,
+    "wave": 3,
+    "name": "Locksmiths",
+    "loss": 2,
+    "reach": 100.0,
+    "line": 8,
+    "busy": 0.772,
+    "start": 4555,
+    "end": 6950
+  },
+  "start": 3320,
+  "tilt": 35,
+  "zoom": 165,
+  "preset": "Medium",
+  "fps": 12,
+  "frames": 720,
+  "snapshots": [
+    1,
+    1,
+    4
+  ],
+  "duration": 60,
+  "Opening": {
+    "commit": "53d165dfeea3768e81084fa45e30d6051d86b231",
+    "engine": "4.7.2-stable (official)",
+    "kit": [
+      "repeater",
+      "mortar",
+      "sight",
+      "nest",
+      "ball",
+      "flak"
+    ],
+    "leg": 1,
+    "reserve": 20,
+    "scrap": 13,
+    "seconds": 14.1166666666667,
+    "shot": "Opening",
+    "site": "draw",
+    "traffic": 4,
+    "wave": 1
+  },
+  "Midpoint": {
+    "commit": "53d165dfeea3768e81084fa45e30d6051d86b231",
+    "engine": "4.7.2-stable (official)",
+    "kit": [
+      "repeater",
+      "mortar",
+      "sight",
+      "nest",
+      "ball",
+      "flak"
+    ],
+    "leg": 2,
+    "reserve": 18,
+    "scrap": 22,
+    "seconds": 20.55,
+    "shot": "Midpoint",
+    "site": "draw",
+    "traffic": 5,
+    "wave": 1
+  },
+  "Final": {
+    "commit": "53d165dfeea3768e81084fa45e30d6051d86b231",
+    "engine": "4.7.2-stable (official)",
+    "kit": [
+      "repeater",
+      "mortar",
+      "sight",
+      "nest",
+      "ball",
+      "flak"
+    ],
+    "leg": 3,
+    "reserve": 18,
+    "scrap": 4,
+    "seconds": 47.3,
+    "shot": "Final",
+    "site": "draw",
+    "traffic": 5,
+    "wave": 4
+  },
+  "Play": {
+    "commit": "53d165dfeea3768e81084fa45e30d6051d86b231",
+    "engine": "4.7.2-stable (official)",
+    "first_wave": 2,
+    "frames": 720,
+    "kit": [
+      "repeater",
+      "mortar",
+      "sight",
+      "nest",
+      "ball",
+      "flak"
+    ],
+    "last_wave": 3,
+    "leg": 3,
+    "reserve": 18,
+    "scrap": 18,
+    "shot": "Play",
+    "site": "draw",
+    "start": 3320,
+    "ticks": 3600
+  },
+  "audio": {
+    "channels": 2,
+    "codec": "aac",
+    "average_dBFS": -23.7
+  }
+}

@@ -1,0 +1,322 @@
+{
+  "site": "zero",
+  "index": 14,
+  "commit": "53d165dfeea3768e81084fa45e30d6051d86b231",
+  "kit": [
+    "repeater",
+    "nest",
+    "watch",
+    "sorter",
+    "mortar",
+    "bore"
+  ],
+  "legs": [
+    {
+      "spans": [
+        0,
+        2419,
+        4998,
+        7272,
+        9516
+      ],
+      "held": [
+        20,
+        18,
+        16,
+        16
+      ],
+      "scrap": [
+        65,
+        114,
+        51,
+        92
+      ]
+    },
+    {
+      "spans": [
+        0,
+        2462,
+        4956,
+        7284,
+        9502
+      ],
+      "held": [
+        20,
+        20,
+        20,
+        20
+      ],
+      "scrap": [
+        121,
+        69,
+        73,
+        25
+      ]
+    },
+    {
+      "spans": [
+        0,
+        2332,
+        4572,
+        6972,
+        11326
+      ],
+      "held": [
+        20,
+        17,
+        17,
+        13
+      ],
+      "scrap": [
+        93,
+        55,
+        105,
+        99
+      ]
+    }
+  ],
+  "waves": [
+    {
+      "leg": 1,
+      "wave": 1,
+      "name": "Forecourt",
+      "loss": 0,
+      "reach": 61.6,
+      "line": 6,
+      "busy": 0.6999,
+      "start": 0,
+      "end": 2419
+    },
+    {
+      "leg": 1,
+      "wave": 2,
+      "name": "Shift bus",
+      "loss": 2,
+      "reach": 100.0,
+      "line": 6,
+      "busy": 0.7674,
+      "start": 2419,
+      "end": 4998
+    },
+    {
+      "leg": 1,
+      "wave": 3,
+      "name": "Pressure hose",
+      "loss": 2,
+      "reach": 100.0,
+      "line": 8,
+      "busy": 0.8206,
+      "start": 4998,
+      "end": 7272
+    },
+    {
+      "leg": 1,
+      "wave": 4,
+      "name": "Ledge flight",
+      "loss": 0,
+      "reach": 67.1,
+      "line": 7,
+      "busy": 0.8128,
+      "start": 7272,
+      "end": 9516
+    },
+    {
+      "leg": 2,
+      "wave": 1,
+      "name": "Red canvas",
+      "loss": 0,
+      "reach": 66.2,
+      "line": 6,
+      "busy": 0.6929,
+      "start": 0,
+      "end": 2462
+    },
+    {
+      "leg": 2,
+      "wave": 2,
+      "name": "Last shade",
+      "loss": 0,
+      "reach": 60.6,
+      "line": 5,
+      "busy": 0.7089,
+      "start": 2462,
+      "end": 4956
+    },
+    {
+      "leg": 2,
+      "wave": 3,
+      "name": "Ticket check",
+      "loss": 0,
+      "reach": 67.0,
+      "line": 6,
+      "busy": 0.8608,
+      "start": 4956,
+      "end": 7284
+    },
+    {
+      "leg": 2,
+      "wave": 4,
+      "name": "Cross draught",
+      "loss": 0,
+      "reach": 69.9,
+      "line": 9,
+      "busy": 0.8593,
+      "start": 7284,
+      "end": 9502
+    },
+    {
+      "leg": 3,
+      "wave": 1,
+      "name": "Haul bell",
+      "loss": 0,
+      "reach": 63.7,
+      "line": 7,
+      "busy": 0.8482,
+      "start": 0,
+      "end": 2332
+    },
+    {
+      "leg": 3,
+      "wave": 2,
+      "name": "Scoured cloth",
+      "loss": 3,
+      "reach": 100.0,
+      "line": 8,
+      "busy": 0.7562,
+      "start": 2332,
+      "end": 4572
+    },
+    {
+      "leg": 3,
+      "wave": 3,
+      "name": "Cut stone",
+      "loss": 0,
+      "reach": 64.1,
+      "line": 6,
+      "busy": 0.7325,
+      "start": 4572,
+      "end": 6972
+    },
+    {
+      "leg": 3,
+      "wave": 4,
+      "name": "At the spring",
+      "loss": 4,
+      "reach": 100.0,
+      "line": 11,
+      "busy": 0.8718,
+      "start": 6972,
+      "end": 11326
+    }
+  ],
+  "peak": {
+    "leg": 3,
+    "wave": 4,
+    "name": "At the spring",
+    "loss": 4,
+    "reach": 100.0,
+    "line": 11,
+    "busy": 0.8718,
+    "start": 6972,
+    "end": 11326
+  },
+  "start": 7349,
+  "tilt": 35,
+  "zoom": 165,
+  "preset": "Medium",
+  "fps": 12,
+  "frames": 720,
+  "snapshots": [
+    1,
+    4,
+    4
+  ],
+  "duration": 60,
+  "Opening": {
+    "commit": "53d165dfeea3768e81084fa45e30d6051d86b231",
+    "engine": "4.7.2-stable (official)",
+    "kit": [
+      "repeater",
+      "nest",
+      "watch",
+      "sorter",
+      "mortar",
+      "bore"
+    ],
+    "leg": 1,
+    "reserve": 20,
+    "scrap": 20,
+    "seconds": 13.7,
+    "shot": "Opening",
+    "site": "zero",
+    "traffic": 5,
+    "wave": 1
+  },
+  "Midpoint": {
+    "commit": "53d165dfeea3768e81084fa45e30d6051d86b231",
+    "engine": "4.7.2-stable (official)",
+    "kit": [
+      "repeater",
+      "nest",
+      "watch",
+      "sorter",
+      "mortar",
+      "bore"
+    ],
+    "leg": 2,
+    "reserve": 20,
+    "scrap": 81,
+    "seconds": 19.5833333333333,
+    "shot": "Midpoint",
+    "site": "zero",
+    "traffic": 8,
+    "wave": 4
+  },
+  "Final": {
+    "commit": "53d165dfeea3768e81084fa45e30d6051d86b231",
+    "engine": "4.7.2-stable (official)",
+    "kit": [
+      "repeater",
+      "nest",
+      "watch",
+      "sorter",
+      "mortar",
+      "bore"
+    ],
+    "leg": 3,
+    "reserve": 17,
+    "scrap": 130,
+    "seconds": 33.9,
+    "shot": "Final",
+    "site": "zero",
+    "traffic": 6,
+    "wave": 4
+  },
+  "Play": {
+    "commit": "53d165dfeea3768e81084fa45e30d6051d86b231",
+    "engine": "4.7.2-stable (official)",
+    "first_wave": 4,
+    "frames": 720,
+    "kit": [
+      "repeater",
+      "nest",
+      "watch",
+      "sorter",
+      "mortar",
+      "bore"
+    ],
+    "last_wave": 4,
+    "leg": 3,
+    "reserve": 13,
+    "scrap": 53,
+    "shot": "Play",
+    "site": "zero",
+    "start": 7349,
+    "ticks": 3600
+  },
+  "audio": {
+    "channels": 2,
+    "codec": "aac",
+    "average_dBFS": -23.7
+  }
+}

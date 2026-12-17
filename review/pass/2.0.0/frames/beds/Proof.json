@@ -1,0 +1,322 @@
+{
+  "site": "beds",
+  "index": 12,
+  "commit": "53d165dfeea3768e81084fa45e30d6051d86b231",
+  "kit": [
+    "repeater",
+    "nest",
+    "mortar",
+    "winch",
+    "watch",
+    "blade"
+  ],
+  "legs": [
+    {
+      "spans": [
+        0,
+        2564,
+        4994,
+        7345,
+        10088
+      ],
+      "held": [
+        20,
+        20,
+        20,
+        20
+      ],
+      "scrap": [
+        72,
+        78,
+        101,
+        41
+      ]
+    },
+    {
+      "spans": [
+        0,
+        2381,
+        4908,
+        7236,
+        9889
+      ],
+      "held": [
+        20,
+        20,
+        20,
+        20
+      ],
+      "scrap": [
+        118,
+        83,
+        51,
+        63
+      ]
+    },
+    {
+      "spans": [
+        0,
+        2262,
+        4511,
+        6684,
+        11834
+      ],
+      "held": [
+        18,
+        18,
+        18,
+        12
+      ],
+      "scrap": [
+        108,
+        59,
+        98,
+        103
+      ]
+    }
+  ],
+  "waves": [
+    {
+      "leg": 1,
+      "wave": 1,
+      "name": "First wash",
+      "loss": 0,
+      "reach": 78.1,
+      "line": 6,
+      "busy": 0.6139,
+      "start": 0,
+      "end": 2564
+    },
+    {
+      "leg": 1,
+      "wave": 2,
+      "name": "Needle valves",
+      "loss": 0,
+      "reach": 87.5,
+      "line": 7,
+      "busy": 0.7136,
+      "start": 2564,
+      "end": 4994
+    },
+    {
+      "leg": 1,
+      "wave": 3,
+      "name": "Clear stream",
+      "loss": 0,
+      "reach": 75.1,
+      "line": 6,
+      "busy": 0.7244,
+      "start": 4994,
+      "end": 7345
+    },
+    {
+      "leg": 1,
+      "wave": 4,
+      "name": "Waste pond",
+      "loss": 0,
+      "reach": 81.2,
+      "line": 7,
+      "busy": 0.6544,
+      "start": 7345,
+      "end": 10088
+    },
+    {
+      "leg": 2,
+      "wave": 1,
+      "name": "Return load",
+      "loss": 0,
+      "reach": 76.0,
+      "line": 8,
+      "busy": 0.6875,
+      "start": 0,
+      "end": 2381
+    },
+    {
+      "leg": 2,
+      "wave": 2,
+      "name": "Dry socks",
+      "loss": 0,
+      "reach": 76.1,
+      "line": 6,
+      "busy": 0.594,
+      "start": 2381,
+      "end": 4908
+    },
+    {
+      "leg": 2,
+      "wave": 3,
+      "name": "Stepping stones",
+      "loss": 0,
+      "reach": 81.7,
+      "line": 8,
+      "busy": 0.7784,
+      "start": 4908,
+      "end": 7236
+    },
+    {
+      "leg": 2,
+      "wave": 4,
+      "name": "Pitch seal",
+      "loss": 0,
+      "reach": 87.4,
+      "line": 8,
+      "busy": 0.7263,
+      "start": 7236,
+      "end": 9889
+    },
+    {
+      "leg": 3,
+      "wave": 1,
+      "name": "Top skim",
+      "loss": 2,
+      "reach": 100.0,
+      "line": 7,
+      "busy": 0.626,
+      "start": 0,
+      "end": 2262
+    },
+    {
+      "leg": 3,
+      "wave": 2,
+      "name": "Rush basket",
+      "loss": 0,
+      "reach": 75.4,
+      "line": 5,
+      "busy": 0.5731,
+      "start": 2262,
+      "end": 4511
+    },
+    {
+      "leg": 3,
+      "wave": 3,
+      "name": "Split samples",
+      "loss": 0,
+      "reach": 87.8,
+      "line": 6,
+      "busy": 0.7681,
+      "start": 4511,
+      "end": 6684
+    },
+    {
+      "leg": 3,
+      "wave": 4,
+      "name": "Clean side",
+      "loss": 6,
+      "reach": 100.0,
+      "line": 9,
+      "busy": 0.8159,
+      "start": 6684,
+      "end": 11834
+    }
+  ],
+  "peak": {
+    "leg": 3,
+    "wave": 4,
+    "name": "Clean side",
+    "loss": 6,
+    "reach": 100.0,
+    "line": 9,
+    "busy": 0.8159,
+    "start": 6684,
+    "end": 11834
+  },
+  "start": 7459,
+  "tilt": 35,
+  "zoom": 165,
+  "preset": "Medium",
+  "fps": 12,
+  "frames": 720,
+  "snapshots": [
+    1,
+    4,
+    4
+  ],
+  "duration": 60,
+  "Opening": {
+    "commit": "53d165dfeea3768e81084fa45e30d6051d86b231",
+    "engine": "4.7.2-stable (official)",
+    "kit": [
+      "repeater",
+      "nest",
+      "mortar",
+      "winch",
+      "watch",
+      "blade"
+    ],
+    "leg": 1,
+    "reserve": 20,
+    "scrap": 4,
+    "seconds": 14.5166666666667,
+    "shot": "Opening",
+    "site": "beds",
+    "traffic": 5,
+    "wave": 1
+  },
+  "Midpoint": {
+    "commit": "53d165dfeea3768e81084fa45e30d6051d86b231",
+    "engine": "4.7.2-stable (official)",
+    "kit": [
+      "repeater",
+      "nest",
+      "mortar",
+      "winch",
+      "watch",
+      "blade"
+    ],
+    "leg": 2,
+    "reserve": 20,
+    "scrap": 15,
+    "seconds": 23.4333333333333,
+    "shot": "Midpoint",
+    "site": "beds",
+    "traffic": 8,
+    "wave": 4
+  },
+  "Final": {
+    "commit": "53d165dfeea3768e81084fa45e30d6051d86b231",
+    "engine": "4.7.2-stable (official)",
+    "kit": [
+      "repeater",
+      "nest",
+      "mortar",
+      "winch",
+      "watch",
+      "blade"
+    ],
+    "leg": 3,
+    "reserve": 18,
+    "scrap": 90,
+    "seconds": 38.7,
+    "shot": "Final",
+    "site": "beds",
+    "traffic": 4,
+    "wave": 4
+  },
+  "Play": {
+    "commit": "53d165dfeea3768e81084fa45e30d6051d86b231",
+    "engine": "4.7.2-stable (official)",
+    "first_wave": 4,
+    "frames": 720,
+    "kit": [
+      "repeater",
+      "nest",
+      "mortar",
+      "winch",
+      "watch",
+      "blade"
+    ],
+    "last_wave": 4,
+    "leg": 3,
+    "reserve": 12,
+    "scrap": 79,
+    "shot": "Play",
+    "site": "beds",
+    "start": 7459,
+    "ticks": 3600
+  },
+  "audio": {
+    "channels": 2,
+    "codec": "aac",
+    "average_dBFS": -23.0
+  }
+}

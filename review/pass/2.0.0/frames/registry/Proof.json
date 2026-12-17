@@ -1,0 +1,322 @@
+{
+  "site": "registry",
+  "index": 10,
+  "commit": "53d165dfeea3768e81084fa45e30d6051d86b231",
+  "kit": [
+    "repeater",
+    "mortar",
+    "nest",
+    "sight",
+    "comb",
+    "winch"
+  ],
+  "legs": [
+    {
+      "spans": [
+        0,
+        2181,
+        4593,
+        6859,
+        9696
+      ],
+      "held": [
+        20,
+        19,
+        19,
+        13
+      ],
+      "scrap": [
+        97,
+        85,
+        74,
+        43
+      ]
+    },
+    {
+      "spans": [
+        0,
+        2347,
+        5250,
+        7783,
+        10982
+      ],
+      "held": [
+        20,
+        17,
+        17,
+        11
+      ],
+      "scrap": [
+        70,
+        76,
+        83,
+        34
+      ]
+    },
+    {
+      "spans": [
+        0,
+        2885,
+        5205,
+        7806,
+        12419
+      ],
+      "held": [
+        18,
+        18,
+        16,
+        10
+      ],
+      "scrap": [
+        115,
+        80,
+        78,
+        37
+      ]
+    }
+  ],
+  "waves": [
+    {
+      "leg": 1,
+      "wave": 1,
+      "name": "Southern limits",
+      "loss": 0,
+      "reach": 77.6,
+      "line": 5,
+      "busy": 0.6286,
+      "start": 0,
+      "end": 2181
+    },
+    {
+      "leg": 1,
+      "wave": 2,
+      "name": "Black stakes",
+      "loss": 1,
+      "reach": 100.0,
+      "line": 7,
+      "busy": 0.7065,
+      "start": 2181,
+      "end": 4593
+    },
+    {
+      "leg": 1,
+      "wave": 3,
+      "name": "Fence riders",
+      "loss": 0,
+      "reach": 72.5,
+      "line": 6,
+      "busy": 0.7326,
+      "start": 4593,
+      "end": 6859
+    },
+    {
+      "leg": 1,
+      "wave": 4,
+      "name": "Clay lenses",
+      "loss": 6,
+      "reach": 100.0,
+      "line": 9,
+      "busy": 0.7949,
+      "start": 6859,
+      "end": 9696
+    },
+    {
+      "leg": 2,
+      "wave": 1,
+      "name": "Drift warning",
+      "loss": 0,
+      "reach": 60.2,
+      "line": 6,
+      "busy": 0.6344,
+      "start": 0,
+      "end": 2347
+    },
+    {
+      "leg": 2,
+      "wave": 2,
+      "name": "Gust front",
+      "loss": 3,
+      "reach": 100.0,
+      "line": 7,
+      "busy": 0.6197,
+      "start": 2347,
+      "end": 5250
+    },
+    {
+      "leg": 2,
+      "wave": 3,
+      "name": "Two blue flags",
+      "loss": 0,
+      "reach": 59.4,
+      "line": 5,
+      "busy": 0.6281,
+      "start": 5250,
+      "end": 7783
+    },
+    {
+      "leg": 2,
+      "wave": 4,
+      "name": "Lost pegs",
+      "loss": 6,
+      "reach": 100.0,
+      "line": 8,
+      "busy": 0.7993,
+      "start": 7783,
+      "end": 10982
+    },
+    {
+      "leg": 3,
+      "wave": 1,
+      "name": "Dune face",
+      "loss": 2,
+      "reach": 100.0,
+      "line": 6,
+      "busy": 0.8128,
+      "start": 0,
+      "end": 2885
+    },
+    {
+      "leg": 3,
+      "wave": 2,
+      "name": "Off the clock",
+      "loss": 0,
+      "reach": 23.5,
+      "line": 4,
+      "busy": 0.6431,
+      "start": 2885,
+      "end": 5205
+    },
+    {
+      "leg": 3,
+      "wave": 3,
+      "name": "White sky",
+      "loss": 2,
+      "reach": 100.0,
+      "line": 7,
+      "busy": 0.6724,
+      "start": 5205,
+      "end": 7806
+    },
+    {
+      "leg": 3,
+      "wave": 4,
+      "name": "Last reading",
+      "loss": 6,
+      "reach": 100.0,
+      "line": 11,
+      "busy": 0.8179,
+      "start": 7806,
+      "end": 12419
+    }
+  ],
+  "peak": {
+    "leg": 3,
+    "wave": 4,
+    "name": "Last reading",
+    "loss": 6,
+    "reach": 100.0,
+    "line": 11,
+    "busy": 0.8179,
+    "start": 7806,
+    "end": 12419
+  },
+  "start": 8312,
+  "tilt": 35,
+  "zoom": 165,
+  "preset": "Medium",
+  "fps": 12,
+  "frames": 720,
+  "snapshots": [
+    1,
+    4,
+    4
+  ],
+  "duration": 60,
+  "Opening": {
+    "commit": "53d165dfeea3768e81084fa45e30d6051d86b231",
+    "engine": "4.7.2-stable (official)",
+    "kit": [
+      "repeater",
+      "mortar",
+      "nest",
+      "sight",
+      "comb",
+      "winch"
+    ],
+    "leg": 1,
+    "reserve": 20,
+    "scrap": 36,
+    "seconds": 12.35,
+    "shot": "Opening",
+    "site": "registry",
+    "traffic": 4,
+    "wave": 1
+  },
+  "Midpoint": {
+    "commit": "53d165dfeea3768e81084fa45e30d6051d86b231",
+    "engine": "4.7.2-stable (official)",
+    "kit": [
+      "repeater",
+      "mortar",
+      "nest",
+      "sight",
+      "comb",
+      "winch"
+    ],
+    "leg": 2,
+    "reserve": 14,
+    "scrap": 9,
+    "seconds": 28.25,
+    "shot": "Midpoint",
+    "site": "registry",
+    "traffic": 4,
+    "wave": 4
+  },
+  "Final": {
+    "commit": "53d165dfeea3768e81084fa45e30d6051d86b231",
+    "engine": "4.7.2-stable (official)",
+    "kit": [
+      "repeater",
+      "mortar",
+      "nest",
+      "sight",
+      "comb",
+      "winch"
+    ],
+    "leg": 3,
+    "reserve": 13,
+    "scrap": 114,
+    "seconds": 35.7,
+    "shot": "Final",
+    "site": "registry",
+    "traffic": 7,
+    "wave": 4
+  },
+  "Play": {
+    "commit": "53d165dfeea3768e81084fa45e30d6051d86b231",
+    "engine": "4.7.2-stable (official)",
+    "first_wave": 4,
+    "frames": 720,
+    "kit": [
+      "repeater",
+      "mortar",
+      "nest",
+      "sight",
+      "comb",
+      "winch"
+    ],
+    "last_wave": 4,
+    "leg": 3,
+    "reserve": 10,
+    "scrap": 17,
+    "shot": "Play",
+    "site": "registry",
+    "start": 8312,
+    "ticks": 3600
+  },
+  "audio": {
+    "channels": 2,
+    "codec": "aac",
+    "average_dBFS": -22.6
+  }
+}
