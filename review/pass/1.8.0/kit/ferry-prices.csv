@@ -1,0 +1,10 @@
+concept,stage,fitting,hit,rate,range,transit,price,total,next,sell
+ferry,Issue,Cable cradle,32,1.94,4.95,1.37 s,123,123,23,79
+ferry,II,Shore drum,34,1.94,4.95,1.37 s,23,146,30,94
+ferry,III,Shore magazine,35,1.94,4.95,1.37 s,30,176,39,114
+ferry,Q1,Quick sling   /   Cross faster,37,1.94,4.95,0.87 s,39,215,54,139
+ferry,Q2,Drum shelter,40,1.94,4.95,0.87 s,54,269,103,174
+ferry,Q3,First ashore   /   Double the first shot on arrival,43,1.94,4.95,0.72 s,103,372,0,241
+ferry,E1,Landing party   /   Add a loader,50,1.69,4.95,1.72 s,39,215,54,139
+ferry,E2,Ammunition hoist,56,1.69,4.95,1.72 s,54,269,103,174
+ferry,E3,Buck and ball   /   Half damage to a second cab,62,1.69,4.95,1.60 s,103,372,0,241

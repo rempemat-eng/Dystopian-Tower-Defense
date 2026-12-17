@@ -1,0 +1,10 @@
+concept,stage,fitting,hit,rate,range,lines,price,total,next,sell
+bore,Issue,Air projector,67,0.61,5.85,1 × 3,154,154,28,100
+bore,II,Loading tray,71,0.61,5.85,1 × 3,28,182,37,118
+bore,III,Shaft rack,74,0.61,5.85,1 × 3,37,219,48,142
+bore,Q1,"Long throw   /   Longer, slower shot",99,0.53,6.65,1 × 4,48,267,63,173
+bore,Q2,Recoil sleeve,116,0.545,6.9,1 × 4,63,330,123,214
+bore,Q3,Deep seam   /   Carry the shot through five cabs,132,0.56,7.15,1 × 5,123,453,0,294
+bore,E1,Double track   /   Two short lines,78,0.64,5.85,2 × 2,48,267,63,173
+bore,E2,Split bearing,85,0.68,5.95,2 × 2,63,330,123,214
+bore,E3,Crosscut   /   Hit three cabs in each line,92,0.72,6.05,2 × 3,123,453,0,294

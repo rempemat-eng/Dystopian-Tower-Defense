@@ -1,0 +1,25 @@
+crew,from,to,close pixels,play pixels
+ball,Issue,II,2093,625
+ball,II,III,1848,507
+ball,III,Q1,3262,1085
+ball,Q1,Q2,2620,777
+ball,Q2,Q3,3222,961
+ball,III,E1,14202,4200
+ball,E1,E2,3490,1115
+ball,E2,E3,4542,1382
+ferry,Issue,II,2466,1215
+ferry,II,III,1601,881
+ferry,III,Q1,7256,3833
+ferry,Q1,Q2,2486,1345
+ferry,Q2,Q3,2135,1102
+ferry,III,E1,10420,5391
+ferry,E1,E2,1512,895
+ferry,E2,E3,3154,1582
+bore,Issue,II,6122,993
+bore,II,III,2799,502
+bore,III,Q1,11744,2206
+bore,Q1,Q2,2506,542
+bore,Q2,Q3,5612,1147
+bore,III,E1,17418,3755
+bore,E1,E2,2650,602
+bore,E2,E3,5167,954

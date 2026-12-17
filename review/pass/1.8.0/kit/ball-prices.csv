@@ -1,0 +1,10 @@
+concept,stage,fitting,hit,rate,range,push,price,total,next,sell
+ball,Issue,Lattice jib,51,0.44,2.56,1.75 m,148,148,27,96
+ball,II,Auxiliary winch,56,0.44,2.56,1.75 m,27,175,36,113
+ball,III,Hydraulic reserve,60,0.44,2.56,1.75 m,36,211,45,137
+ball,Q1,"Tooth drum   /   Hit harder, shove less",83,0.44,2.56,1.04 m,45,256,60,166
+ball,Q2,Hydraulic brake,98,0.44,2.56,1.04 m,60,316,115,205
+ball,Q3,Split seam   /   Break two plates,112,0.44,2.56,1.04 m,115,431,0,280
+ball,E1,Long reach   /   Catch a third cab,65,0.44,3.05,1.75 m,45,256,60,166
+ball,E2,Outboard stays,71,0.44,3.05,1.75 m,60,316,115,205
+ball,E3,Chain gang   /   Carry the shove to four cabs,77,0.44,3.05,1.96 m,115,431,0,280
