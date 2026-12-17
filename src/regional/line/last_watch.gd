@@ -64,7 +64,7 @@ const THAW:=[
 	["South valves",4.07,1.16,4.81,4,10,"vbrv bbvn brhv bsr rnrv hbrb rvb",
 		"Clear the south bend when the second Service van gets through."],
 	# A convoy built around one valve stop, followed by open ice.
-	["Head of steam",5.92,0.75,4.99,4,9,"vbr nrbv bnnv hvvvzonn rsbr vhb rbr",
+	["Head of steam",5.32,.99,4.61,4,9,"vbr nrbv vvnb hrsvb bnnv hrrb voz",
 		"Hit the lead Service van before the next three arrive."],
 	["Cold flue",4.36,1.32,5.1,4,10,"rbbr nrrb brrbb rnb rbbr nnbr bbz",
 		"Use this break between vans to stop Ice runners at the bend."],

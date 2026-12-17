@@ -59,7 +59,7 @@ const PASS:=[
 const CUT:=[
 	# Fan timing. First show a lone ridge pilot above the tipper.
 	# Switch the quarry trucks to the other bench before the first dig.
-	["High wire",1.61,.89,4.42,"RTbrbk hrrbtb bBhrSbb rrbrTB hRbbRb BbrTRs bRrb",
+	["High wire",1.42,.89,4.42,"RTbrbk hrrbtb bBhrSbb rrbrTB hRbbRb BbrTRs bRrb",
 		"Keep a gun on the ridge flight while Tippers slow ground fire."],
 	["Crosswind",1.9,.86,4.55,"tbrbB rthBBb Rbbrb TBrbbz bbrBB rTBrb tHbbsr",
 		"Guard the bench outside the fan’s sweep."],

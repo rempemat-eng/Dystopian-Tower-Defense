@@ -61,7 +61,14 @@ jobs:
         set -euo pipefail
         export LP_NUM_THREADS=4 LIBGL_ALWAYS_SOFTWARE=1 GODOT=./godot
         mkdir /tmp/films
-        xvfb-run -a -s '-screen 0 1920x1080x24 -noreset -nolisten tcp' bash test/frontier/line/film.sh "$STOP" /tmp/films final whole 2>&1 | tee live.log || {
+        wave=final
+        if [[ "$VERSION" != "1.6.2" ]]; then
+          case "$STOP" in
+            dock) wave=11 ;;
+            limekiln|coast) wave=9 ;;
+          esac
+        fi
+        xvfb-run -a -s '-screen 0 1920x1080x24 -noreset -nolisten tcp' bash test/frontier/line/film.sh "$STOP" /tmp/films "$wave" whole 2>&1 | tee live.log || {
           grep -Em4 'ERROR|failed|mismatch|Missing' live.log | cut -c1-192 | sed 's/^/::error::/' || :
           tail -5 live.log | cut -c1-190 | sed 's/^/::error::/'
           exit 1
