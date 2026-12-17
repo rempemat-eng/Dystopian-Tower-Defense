@@ -9,94 +9,151 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/regional/yard.gd:1045
+#: src/regional/yard.gd:1065
 msgid "       J    Buy "
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/regional/yard.gd:1048
-msgid "       Tab    Change target       Del    Sell"
-msgstr ""
-
-#. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:1753
-#: src/hud.gd:1977
+#: src/hud.gd:1768
+#: src/hud.gd:1992
 msgid "     /     Need %d more scrap"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:2847
+#: src/hud.gd:2888
 msgid "    /    %d banked"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:1974
+#: src/hud.gd:1989
 msgid "    /    %d base damage"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/regional/yard.gd:363
+#: src/regional/yard.gd:366
 msgid "    /    %d left"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:1835
+#: src/hud.gd:1850
 msgid "    /    %d plate%s"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:2807
+#: src/hud.gd:2848
 msgid "    /    %d scrap stolen"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:1975
+#: src/hud.gd:1990
 msgid "    /    %s range"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/regional/yard.gd:888
+#: src/hud.gd:2299
+#: src/hud.gd:2300
+msgid "    /    Cycle camera tilt    "
+msgstr ""
+
+#. Check surrounding text. This may be a formatted fragment.
+#: src/hud.gd:2020
+msgid "    /    Double speed"
+msgstr ""
+
+#. Check surrounding text. This may be a formatted fragment.
+#: src/hud.gd:1933
+msgid "    /    Dry one numbered bank for 16 s each wave. The Spillway still works there."
+msgstr ""
+
+#. Check surrounding text. This may be a formatted fragment.
+#: src/regional/yard.gd:907
 msgid "    /    Esc to cancel"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:1837
+#: src/hud.gd:1852
 msgid "    /    Jacket · use a mortar"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:688
+#: src/hud.gd:1934
+msgid "    /    Lift one loose wreck each wave    /    %d scrap or %d if scorched. Lifting clears the jam."
+msgstr ""
+
+#. Check surrounding text. This may be a formatted fragment.
+#: src/hud.gd:2022
+msgid "    /    Mute sound"
+msgstr ""
+
+#. Check surrounding text. This may be a formatted fragment.
+#: src/hud.gd:703
 msgid "    /    Need %d more scrap"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:1837
+#: src/hud.gd:1852
 msgid "    /    Outrider · use fast guns"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:2015
-#: src/regional/yard.gd:981
+#: src/hud.gd:2012
+msgid "    /    Pause and choose Crew van to replace one crew with no posts on the road."
+msgstr ""
+
+#. Check surrounding text. This may be a formatted fragment.
+#: src/hud.gd:2024
+msgid "    /    Pause and settings"
+msgstr ""
+
+#. Check surrounding text. This may be a formatted fragment.
+#: src/hud.gd:2030
+#: src/regional/yard.gd:1000
 msgid "    /    Push traffic into open road    /    "
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/regional/line/training_desk.gd:451
+#: src/hud.gd:2300
+msgid "    /    Quick help    •    L    /    Field guide    •    "
+msgstr ""
+
+#. Check surrounding text. This may be a formatted fragment.
+#: src/regional/line/training_desk.gd:452
 msgid "    /    READY TO TRAIN"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:2823
+#: src/hud.gd:2022
+msgid "    /    Restore sound"
+msgstr ""
+
+#. Check surrounding text. This may be a formatted fragment.
+#: src/hud.gd:2020
+msgid "    /    Return to normal speed"
+msgstr ""
+
+#. Check surrounding text. This may be a formatted fragment.
+#: src/hud.gd:2034
+msgid "    /    Smart, first, last, strongest or weakest.    "
+msgstr ""
+
+#. Check surrounding text. This may be a formatted fragment.
+#: src/hud.gd:2864
 msgid "    /    Stood down between waves"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:1840
+#: src/hud.gd:2030
+#: src/regional/yard.gd:1000
+msgid "    /    Surge costs 1 "
+msgstr ""
+
+#. Check surrounding text. This may be a formatted fragment.
+#: src/hud.gd:1855
 msgid "    /    Towing %d scrap"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:1934
+#: src/hud.gd:1949
 msgid "    /    Unavailable on a dry shift."
 msgstr ""
 
@@ -107,8 +164,23 @@ msgstr ""
 
 #. Preserve named fields. Their order can change.
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:1066
+#: src/hud.gd:1081
 msgid "    /    {amount} scrap stolen"
+msgstr ""
+
+#. Check surrounding text. This may be a formatted fragment.
+#: src/regional/yard.gd:1068
+msgid "    Change target       "
+msgstr ""
+
+#. Check surrounding text. This may be a formatted fragment.
+#: src/regional/yard.gd:1070
+msgid "    Lift brake       "
+msgstr ""
+
+#. Check surrounding text. This may be a formatted fragment.
+#: src/regional/yard.gd:1068
+msgid "    Sell"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
@@ -117,7 +189,7 @@ msgid "    ·    %d of 3 held"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:1752
+#: src/hud.gd:1767
 msgid "    •    Level 3    /    "
 msgstr ""
 
@@ -127,13 +199,28 @@ msgid "   %.1fs"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:1765
+#: src/hud.gd:1780
 msgid "   /   L%d"
+msgstr ""
+
+#. Check surrounding text. This may be a formatted fragment.
+#: src/lesson.gd:686
+msgid "   /   START WAVE"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
 #: src/regional/mill/play.gd:24
 msgid "   /   Switch blinds"
+msgstr ""
+
+#. Check surrounding text. This may be a formatted fragment.
+#: src/hud.gd:980
+msgid "   STOP RAM"
+msgstr ""
+
+#. Check surrounding text. This may be a formatted fragment.
+#: src/spell_notes.gd:28
+msgid "   Spillway off"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
@@ -152,7 +239,7 @@ msgid "   ·   1 s brake"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:1833
+#: src/hud.gd:1848
 msgid "   •   Empties depot"
 msgstr ""
 
@@ -162,12 +249,12 @@ msgid "   •   INCLUDES PRE-1.3 WINS"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/regional/yard.gd:853
+#: src/regional/yard.gd:872
 msgid "  %.1f s"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/regional/yard.gd:897
+#: src/regional/yard.gd:916
 msgid "  /  %s  /  Tab changes target"
 msgstr ""
 
@@ -177,7 +264,7 @@ msgid " +45% on "
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:2598
+#: src/hud.gd:2639
 msgid " GOAL    %d       •       %s    /    %s"
 msgstr ""
 
@@ -207,7 +294,7 @@ msgid " Safety cable adds 1.5 s to Picker hooks in reach."
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:509
+#: src/hud.gd:524
 msgid " Watch its dust trail."
 msgstr ""
 
@@ -222,17 +309,22 @@ msgid " Z blocks one lane."
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/regional/yard.gd:646
+#: src/regional/yard.gd:665
 msgid " for a full shift before choosing a contract"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/regional/yard.gd:1045
+#: src/regional/yard.gd:1065
 msgid " from wave 5"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:2169
+#: src/hud.gd:2299
+msgid " or L    /    Convoy and counters    •    "
+msgstr ""
+
+#. Check surrounding text. This may be a formatted fragment.
+#: src/hud.gd:2184
 msgid " · %d upper, %d lower"
 msgstr ""
 
@@ -272,12 +364,12 @@ msgid "%02d / 16 SEALS"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/regional/yard.gd:1060
+#: src/regional/yard.gd:1081
 msgid "%d   SCRAP"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:751
+#: src/hud.gd:766
 msgid "%d %s on arrival"
 msgstr ""
 
@@ -287,7 +379,7 @@ msgid "%d / %d    SLOTS FULL"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:621
+#: src/hud.gd:636
 msgid "%d / %d BY HAND"
 msgstr ""
 
@@ -297,33 +389,33 @@ msgid "%d / %d s"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:1331
+#: src/hud.gd:1346
 msgid "%d AT RISK"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:2380
+#: src/hud.gd:2404
 msgid "%d CRUSHED    /    %d LEFT BEHIND"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:779
-#: src/hud.gd:782
+#: src/hud.gd:794
+#: src/hud.gd:797
 msgid "%d HP"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:784
+#: src/hud.gd:799
 msgid "%d HP   /   %s"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:2608
+#: src/hud.gd:2649
 msgid "%d LEFT"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:99
+#: src/hud.gd:113
 msgid "%d OF %d BY HAND"
 msgstr ""
 
@@ -333,18 +425,18 @@ msgid "%d ON DUTY"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:2597
+#: src/hud.gd:2638
 msgid "%d REBUILT"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:2595
+#: src/hud.gd:2636
 msgid "%d SAVED"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
 #: src/fx.gd:1773
-#: src/regional/yard.gd:871
+#: src/regional/yard.gd:890
 msgid "%d SCRAP"
 msgstr ""
 
@@ -360,7 +452,7 @@ msgid "%d STARS"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:2340
+#: src/hud.gd:2364
 msgid "%d STOLEN     /     %d REBUILT     /     %d CRUSHED     /     %d LEFT BEHIND"
 msgstr ""
 
@@ -380,27 +472,27 @@ msgid "%d hit   "
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:948
+#: src/hud.gd:963
 msgid "%d inbound    /    %s"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:790
+#: src/hud.gd:805
 msgid "%d inbound · %s"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:791
+#: src/hud.gd:806
 msgid "%d inbound · %s · %s"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:2129
+#: src/hud.gd:2144
 msgid "%d inbound · %s · %s  /  %s"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/regional/yard.gd:1081
+#: src/regional/yard.gd:1102
 msgid "%d of 3 stars    /    %s"
 msgstr ""
 
@@ -420,7 +512,7 @@ msgid "%d rounds per burst"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:1641
+#: src/hud.gd:1656
 #: src/rules/tidal.gd:46
 msgid "%d s"
 msgstr ""
@@ -459,7 +551,7 @@ msgid "%s     /     %d × %d     /     2 min per preset"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:2313
+#: src/hud.gd:2337
 msgid "%s     /     Esc   Pause or cancel     /     Right-click or Ctrl + click on Mac to cancel"
 msgstr ""
 
@@ -469,32 +561,32 @@ msgid "%s    %.1f s"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:2197
+#: src/hud.gd:2212
 msgid "%s    %s    /    %s    ·    %d scrap"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:1636
+#: src/hud.gd:1651
 msgid "%s    /    %d LEFT"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:1872
+#: src/hud.gd:1887
 msgid "%s    /    %d inbound    /    %s    /    %s      •      %s"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:1873
+#: src/hud.gd:1888
 msgid "%s    /    %d left    /    %s    /    %s      •      %s"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:1842
+#: src/hud.gd:1857
 msgid "%s    /    %d of %d HP%s    /    %s"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/regional/yard.gd:1085
+#: src/regional/yard.gd:1106
 msgid "%s    /    %d of 3 stars"
 msgstr ""
 
@@ -504,7 +596,7 @@ msgid "%s    /    %d scrap"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/main.gd:957
+#: src/main.gd:973
 msgid "%s    /    %s    •    Level %d"
 msgstr ""
 
@@ -514,12 +606,12 @@ msgid "%s    /    BEST DIESEL  %02d    /    %d WIN%s"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:1602
+#: src/hud.gd:1617
 msgid "%s    /    Click for %d scrap"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/spell_notes.gd:29
+#: src/spell_notes.gd:30
 msgid "%s   %s   %d scrap"
 msgstr ""
 
@@ -529,17 +621,17 @@ msgid "%s   %s total"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:903
+#: src/hud.gd:918
 msgid "%s   /   Toll collector can take up to %d water."
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:2800
+#: src/hud.gd:2841
 msgid "%s   /   WAVE %02d OF %02d"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:961
+#: src/hud.gd:976
 msgid "%s   /   −%d WATER AT DEPOT"
 msgstr ""
 
@@ -554,7 +646,7 @@ msgid "%s  /  %s  %s  ·  %d scrap spent"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:1598
+#: src/hud.gd:1613
 msgid "%s %.1f m behind    /    Click for %d scrap"
 msgstr ""
 
@@ -574,7 +666,7 @@ msgid "%s / s"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/regional/line/station.gd:302
+#: src/regional/line/station.gd:312
 msgid "%s held.    +%d training stamp%s    /    %d available"
 msgstr ""
 
@@ -642,19 +734,19 @@ msgstr ""
 msgid "+10% except on the first hit after crossing."
 msgstr ""
 
-#: src/hud.gd:1945
+#: src/hud.gd:1960
 msgid "+12% damage"
 msgstr ""
 
-#: src/hud.gd:1944
+#: src/hud.gd:1959
 msgid "+12% durability"
 msgstr ""
 
-#: src/hud.gd:1945
+#: src/hud.gd:1960
 msgid "+12% duration"
 msgstr ""
 
-#: src/hud.gd:1944
+#: src/hud.gd:1959
 msgid "+12% radius"
 msgstr ""
 
@@ -693,7 +785,7 @@ msgid ". Try the ring."
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/profile.gd:384
+#: src/profile.gd:386
 msgid ".v%d.bak"
 msgstr ""
 
@@ -701,7 +793,7 @@ msgstr ""
 msgid "/   Switch"
 msgstr ""
 
-#: src/regional/line/training_desk.gd:346
+#: src/regional/line/training_desk.gd:347
 msgid "0     NO TRAINING"
 msgstr ""
 
@@ -782,7 +874,7 @@ msgstr ""
 msgid "04   /   LOAD RECOVERED"
 msgstr ""
 
-#: src/regional/line/training_desk.gd:466
+#: src/regional/line/training_desk.gd:467
 msgid "1 STAMP"
 msgstr ""
 
@@ -799,8 +891,8 @@ msgstr ""
 msgid "1 s gap"
 msgstr ""
 
-#: src/hud.gd:1869
-#: src/hud.gd:1870
+#: src/hud.gd:1884
+#: src/hud.gd:1885
 msgid "1 tank"
 msgstr ""
 
@@ -879,8 +971,8 @@ msgstr ""
 msgid "2 s mark"
 msgstr ""
 
-#: src/hud.gd:1869
-#: src/hud.gd:1870
+#: src/hud.gd:1884
+#: src/hud.gd:1885
 msgid "2 tanks"
 msgstr ""
 
@@ -950,11 +1042,11 @@ msgstr ""
 msgid "58%% slower for %s s"
 msgstr ""
 
-#: src/hud.gd:2547
+#: src/hud.gd:2588
 msgid "6 min each"
 msgstr ""
 
-#: src/hud.gd:2548
+#: src/hud.gd:2589
 msgid "60 FPS"
 msgstr ""
 
@@ -1016,7 +1108,7 @@ msgstr ""
 msgid "A Felt carrier halves hits on the truck behind it. Strip the roll first."
 msgstr ""
 
-#: src/ending.gd:732
+#: src/ending.gd:747
 msgid "A GAME BY"
 msgstr ""
 
@@ -1098,6 +1190,10 @@ msgstr ""
 
 #: src/regional/taps/dispatch.gd:10
 msgid "A brake or a different weapon opens the new Bowser jackets."
+msgstr ""
+
+#: src/regional/line/late_patrols.gd:14
+msgid "A break after the repair crews. Cover the camp gate before the next rush."
 msgstr ""
 
 #: src/regional/line/field_cards.gd:101
@@ -1200,7 +1296,7 @@ msgstr ""
 msgid "A loss restarts this contract. A win saves your place between encounters."
 msgstr ""
 
-#: src/hud.gd:2225
+#: src/hud.gd:2249
 msgid "A loss sends you back to the first encounter."
 msgstr ""
 
@@ -1288,6 +1384,10 @@ msgstr ""
 msgid "A shaft hits up to five cabs."
 msgstr ""
 
+#: src/regional/line/late_patrols.gd:20
+msgid "A short patrol after the Gliders. Check both corners before the next tanker."
+msgstr ""
+
 #: src/regional/draw/dispatch.gd:20
 msgid "A shutter blocks shots from one side. Lob shells over the lorry."
 msgstr ""
@@ -1300,7 +1400,7 @@ msgstr ""
 msgid "A single pull strips a roll or one layer from the press."
 msgstr ""
 
-#: src/hud.gd:2199
+#: src/hud.gd:2214
 msgid "A spill can also stop a ram or a repair."
 msgstr ""
 
@@ -1328,35 +1428,35 @@ msgstr ""
 msgid "A vehicle is filed the first time it joins a convoy."
 msgstr ""
 
-#: src/hud.gd:2242
+#: src/hud.gd:2266
 msgid "A win banks loose Last Draw tanks."
 msgstr ""
 
-#: src/hud.gd:2186
+#: src/hud.gd:2201
 msgid "A wreck in the crossing slows both passes."
 msgstr ""
 
-#: src/hud.gd:2533
+#: src/hud.gd:2561
 msgid "ACCESSIBILITY"
 msgstr ""
 
-#: src/regional/line/training_desk.gd:343
-#: src/regional/line/training_desk.gd:380
-#: src/regional/line/training_desk.gd:399
-#: src/regional/line/training_desk.gd:466
+#: src/regional/line/training_desk.gd:344
+#: src/regional/line/training_desk.gd:381
+#: src/regional/line/training_desk.gd:400
+#: src/regional/line/training_desk.gd:467
 msgid "ACTIVE"
 msgstr ""
 
-#: src/hud.gd:2544
+#: src/hud.gd:2585
 msgid "ADVANCED"
 msgstr ""
 
-#: src/hud.gd:641
-#: src/hud.gd:648
+#: src/hud.gd:656
+#: src/hud.gd:663
 msgid "AIM"
 msgstr ""
 
-#: src/hud.gd:1556
+#: src/hud.gd:1571
 msgid "AIM AT ROAD"
 msgstr ""
 
@@ -1365,11 +1465,11 @@ msgid "ALL CREWS"
 msgstr ""
 
 #. Preserve named fields. Their order can change.
-#: src/hud.gd:94
+#: src/hud.gd:108
 msgid "ALL {count} STAMPS BANKED"
 msgstr ""
 
-#: src/hud.gd:2531
+#: src/hud.gd:2559
 msgid "ALWAYS"
 msgstr ""
 
@@ -1385,7 +1485,7 @@ msgstr ""
 msgid "AS ISSUED     /     LEVEL 1"
 msgstr ""
 
-#: src/hud.gd:2628
+#: src/hud.gd:2669
 msgid "AT BUILD"
 msgstr ""
 
@@ -1393,7 +1493,7 @@ msgstr ""
 msgid "AT MOST ONE REBUILD"
 msgstr ""
 
-#: src/regional/line/training_desk.gd:359
+#: src/regional/line/training_desk.gd:360
 msgid "AT RANK 3    /    CHOOSE ONE CAPSTONE"
 msgstr ""
 
@@ -1401,23 +1501,23 @@ msgstr ""
 msgid "AT RISK"
 msgstr ""
 
-#: src/hud.gd:2508
+#: src/hud.gd:2535
 msgid "AUDIO"
 msgstr ""
 
-#: src/hud.gd:629
+#: src/hud.gd:644
 msgid "AUTO SCRAP OFF"
 msgstr ""
 
-#: src/hud.gd:629
+#: src/hud.gd:644
 msgid "AUTO SCRAP ON"
 msgstr ""
 
-#: src/hud.gd:2347
+#: src/hud.gd:2371
 msgid "AVAILABLE"
 msgstr ""
 
-#: src/regional/line/training_desk.gd:343
+#: src/regional/line/training_desk.gd:344
 msgid "AVAILABLE FROM"
 msgstr ""
 
@@ -1434,21 +1534,21 @@ msgid "Accumulator"
 msgstr ""
 
 #. Preserve named fields. Their order can change.
-#: src/regional/line/training_desk.gd:416
+#: src/regional/line/training_desk.gd:417
 msgid "Activate {skill} for {cost}."
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:1569
+#: src/hud.gd:1584
 msgid "Active Pickers first    /    "
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:1562
+#: src/hud.gd:1577
 msgid "Active Pickers, then new marks    /    "
 msgstr ""
 
-#: src/regional/line/training_desk.gd:434
+#: src/regional/line/training_desk.gd:435
 msgid "Active on every stop."
 msgstr ""
 
@@ -1460,16 +1560,12 @@ msgstr ""
 msgid "Adds a fourth gunner."
 msgstr ""
 
-#: src/hud.gd:2538
-msgid "Adds contrast to range and health cues."
-msgstr ""
-
 #: src/rules/limekiln.gd:53
 #: src/rules/limekiln.gd:69
 msgid "Adit portal"
 msgstr ""
 
-#: src/regional/line/shifts.gd:164
+#: src/regional/line/shifts.gd:165
 msgid "Aerial cover"
 msgstr ""
 
@@ -1533,11 +1629,11 @@ msgstr ""
 msgid "Aim at the middle of each pair of Breakers."
 msgstr ""
 
-#: src/main.gd:1006
+#: src/main.gd:1022
 msgid "Aim at the road"
 msgstr ""
 
-#: src/hud.gd:2045
+#: src/hud.gd:2060
 msgid "Aim at the road.    /    Esc to cancel"
 msgstr ""
 
@@ -1581,7 +1677,7 @@ msgstr ""
 msgid "Aims at aircraft 3 times faster."
 msgstr ""
 
-#: src/hud.gd:35
+#: src/hud.gd:36
 msgid "Air"
 msgstr ""
 
@@ -1589,11 +1685,11 @@ msgstr ""
 msgid "Air projector"
 msgstr ""
 
-#: src/hud.gd:684
+#: src/hud.gd:699
 msgid "All depot repairs used this run."
 msgstr ""
 
-#: src/hud.gd:2361
+#: src/hud.gd:2385
 msgid "All repairs used"
 msgstr ""
 
@@ -1611,7 +1707,7 @@ msgid "All {total} stars earned. The whole line is secure."
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:1889
+#: src/hud.gd:1904
 msgid "Already worth %d scrap    /    Esc then click to save the crane."
 msgstr ""
 
@@ -1640,7 +1736,7 @@ msgid "Altitude dial"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:2238
+#: src/hud.gd:2262
 msgid "Amber below HP tracks lost time. At %.0f s, heat"
 msgstr ""
 
@@ -1734,7 +1830,7 @@ msgid "At FLOOD IN, the gates open after 2.5 s and flood every bank for 10 s. Pu
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:1831
+#: src/hud.gd:1846
 msgid "At depot   −%d %s"
 msgstr ""
 
@@ -1752,7 +1848,7 @@ msgid "At the spring"
 msgstr ""
 
 #: src/game.gd:75
-#: src/hud.gd:2682
+#: src/hud.gd:2723
 #: src/regional/line/field_cards.gd:96
 msgid "Auger"
 msgstr ""
@@ -1765,15 +1861,15 @@ msgstr ""
 msgid "Auto scrap"
 msgstr ""
 
-#: src/main.gd:933
+#: src/main.gd:949
 msgid "Auto-collect off    /    Wrecks slow traffic"
 msgstr ""
 
-#: src/main.gd:933
+#: src/main.gd:949
 msgid "Auto-collect on after 3 clear seconds    /    Click contested wrecks"
 msgstr ""
 
-#: src/hud.gd:2521
+#: src/hud.gd:2549
 msgid "Automatic quality"
 msgstr ""
 
@@ -1807,24 +1903,11 @@ msgstr ""
 msgid "Axle tally"
 msgstr ""
 
-#. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:911
-msgid "B    /    Click the road to slow a queue for %d scrap."
-msgstr ""
-
-#: src/hud.gd:965
-msgid "B   STOP RAM"
-msgstr ""
-
-#: src/spell_notes.gd:27
-msgid "B   Spillway off"
-msgstr ""
-
 #: src/catalog.gd:384
 msgid "B slows a queue. A blasts a group."
 msgstr ""
 
-#: src/hud.gd:1797
+#: src/hud.gd:1812
 msgid "BACK"
 msgstr ""
 
@@ -1859,7 +1942,7 @@ msgstr ""
 msgid "BASICS"
 msgstr ""
 
-#: src/hud.gd:471
+#: src/hud.gd:486
 msgid "BEGIN AT DEADWATER"
 msgstr ""
 
@@ -1879,7 +1962,7 @@ msgstr ""
 msgid "BEST COMPLETED WAVE    /    EACH MODE"
 msgstr ""
 
-#: src/hud.gd:2689
+#: src/hud.gd:2730
 msgid "BEST CREW"
 msgstr ""
 
@@ -1898,8 +1981,8 @@ msgstr ""
 msgid "BEST WATER   %02d"
 msgstr ""
 
-#: src/hud.gd:2793
-#: src/hud.gd:2843
+#: src/hud.gd:2834
+#: src/hud.gd:2884
 msgid "BEST WAVE"
 msgstr ""
 
@@ -1912,13 +1995,13 @@ msgid "BREAKER    /    SHOVE IN"
 msgstr ""
 
 #: src/catalog.gd:169
-#: src/hud.gd:2608
+#: src/hud.gd:2649
 msgid "BUILD"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:2244
-msgid "BUILD    /    1–%d"
+#: src/hud.gd:2268
+msgid "BUILD    /    "
 msgstr ""
 
 #: src/regional/line/ultra_panel.gd:6
@@ -1929,8 +2012,8 @@ msgstr ""
 msgid "BUILT"
 msgstr ""
 
-#: src/regional/line/training_desk.gd:415
-#: src/regional/line/training_desk.gd:476
+#: src/regional/line/training_desk.gd:416
+#: src/regional/line/training_desk.gd:477
 msgid "BUY & FIT"
 msgstr ""
 
@@ -1938,7 +2021,7 @@ msgstr ""
 msgid "Back pressure"
 msgstr ""
 
-#: src/regional/yard.gd:172
+#: src/regional/yard.gd:174
 msgid "Back shift"
 msgstr ""
 
@@ -2005,21 +2088,21 @@ msgid "Balloons escort Bowsers on both roads. Stop the balloons with an air crew
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:1903
+#: src/hud.gd:1918
 msgid "Bank %d    /    %.1f s of tide covered by a 16 s pump now    /    Click to pump"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:1902
+#: src/hud.gd:1917
 msgid "Bank %d    /    Dry for %d s. Wait to use the 16 s pump."
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:789
+#: src/hud.gd:804
 msgid "Bank %d floods at %d s"
 msgstr ""
 
-#: src/hud.gd:2189
+#: src/hud.gd:2204
 msgid "Bank 2 floods below. You can spill on either road."
 msgstr ""
 
@@ -2031,7 +2114,7 @@ msgstr ""
 msgid "Bank a released tow when it lies within reach."
 msgstr ""
 
-#: src/hud.gd:2227
+#: src/hud.gd:2251
 msgid "Bank a stamp at 5, 10 and 15 waves held."
 msgstr ""
 
@@ -2055,7 +2138,7 @@ msgstr ""
 msgid "Bank the wreck before the next Bowser crushes it."
 msgstr ""
 
-#: src/ending.gd:738
+#: src/ending.gd:753
 msgid "Barlow Condensed"
 msgstr ""
 
@@ -2104,7 +2187,7 @@ msgstr ""
 msgid "Belt tray"
 msgstr ""
 
-#: src/hud.gd:2545
+#: src/hud.gd:2586
 msgid "Benchmark"
 msgstr ""
 
@@ -2136,12 +2219,12 @@ msgid "Beyond the sea wall"
 msgstr ""
 
 #: src/crew_cards.gd:88
-#: src/hud.gd:1675
+#: src/hud.gd:1690
 msgid "Bigger blast, faster repeat shots"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:1561
+#: src/hud.gd:1576
 msgid "Biggest load first    /    "
 msgstr ""
 
@@ -2159,7 +2242,7 @@ msgstr ""
 msgid "Blade crew"
 msgstr ""
 
-#: src/hud.gd:35
+#: src/hud.gd:36
 msgid "Blast"
 msgstr ""
 
@@ -2172,7 +2255,7 @@ msgid "Blast baffles"
 msgstr ""
 
 #. Preserve named fields. Their order can change.
-#: src/hud.gd:1938
+#: src/hud.gd:1953
 msgid "Blast ground traffic for {amount} damage"
 msgstr ""
 
@@ -2184,6 +2267,7 @@ msgstr ""
 msgid "Blast screen"
 msgstr ""
 
+#: src/access/bindings.gd:19
 #: src/spells.gd:3
 msgid "Blasting charge"
 msgstr ""
@@ -2228,11 +2312,11 @@ msgid "Block the far end of a bend so the queue forms inside your crews’ range
 msgstr ""
 
 #: src/map.gd:305
-#: src/profile.gd:828
+#: src/profile.gd:832
 msgid "Blocked by machinery"
 msgstr ""
 
-#: src/regional/line/shifts.gd:181
+#: src/regional/line/shifts.gd:182
 msgid "Blocked return"
 msgstr ""
 
@@ -2282,7 +2366,7 @@ msgstr ""
 msgid "Bore gun"
 msgstr ""
 
-#: src/regional/line/shifts.gd:160
+#: src/regional/line/shifts.gd:161
 msgid "Borrowed canvas"
 msgstr ""
 
@@ -2291,12 +2375,12 @@ msgid "Borrowed light"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:2080
+#: src/hud.gd:2095
 msgid "Boss armour adds %d plates. Cover the final approach."
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:1566
+#: src/hud.gd:1581
 msgid "Boss warnings first    /    "
 msgstr ""
 
@@ -2392,7 +2476,7 @@ msgid "Bottle return"
 msgstr ""
 
 #: src/game.gd:74
-#: src/hud.gd:2674
+#: src/hud.gd:2715
 #: src/regional/line/field_cards.gd:93
 msgid "Bowser"
 msgstr ""
@@ -2554,7 +2638,11 @@ msgid "Brake the leading tractor so the next train stacks up behind it."
 msgstr ""
 
 #: src/regional/line/book.gd:46
-msgid "Brake the lift with F to hold a Sling carrier in range."
+msgid "Brake the lift to hold a Sling carrier in range."
+msgstr ""
+
+#: src/regional/line/last_watch.gd:47
+msgid "Brake the lift when the Floating workshop stops to fit armour."
 msgstr ""
 
 #: src/regional/line/last_watch.gd:14
@@ -2567,6 +2655,10 @@ msgstr ""
 
 #: src/regional/line/portable.gd:84
 msgid "Brake the truck after cutting the line."
+msgstr ""
+
+#: src/regional/dock/play.gd:13
+msgid "Brake while it pauses or have a Checkweigher cover the lift to stop twelve plates."
 msgstr ""
 
 #: src/field_perks.gd:52
@@ -2661,7 +2753,7 @@ msgstr ""
 msgid "Break the tank loose, then the pump, then stop the intake."
 msgstr ""
 
-#: src/main.gd:1030
+#: src/main.gd:1046
 msgid "Break the tow line to recover the wreck"
 msgstr ""
 
@@ -2689,7 +2781,7 @@ msgstr ""
 msgid "Breakbulk"
 msgstr ""
 
-#: src/hud.gd:2674
+#: src/hud.gd:2715
 #: src/regional/line/field_cards.gd:88
 msgid "Breaker"
 msgstr ""
@@ -2712,6 +2804,10 @@ msgstr ""
 
 #: src/overtime.gd:35
 msgid "Breakwater"
+msgstr ""
+
+#: src/hud.gd:2581
+msgid "Brief recoil on heavy impacts."
 msgstr ""
 
 #: src/regional/line/portable.gd:119
@@ -2783,7 +2879,7 @@ msgstr ""
 msgid "Build close to the shortcut to spot Covered drays."
 msgstr ""
 
-#: src/hud.gd:2245
+#: src/hud.gd:2269
 msgid "Build on marked ground. Keep a clear shot."
 msgstr ""
 
@@ -2803,7 +2899,7 @@ msgstr ""
 msgid "Bunched trucks or a Shutter lorry screening the clinic."
 msgstr ""
 
-#: src/hud.gd:35
+#: src/hud.gd:36
 msgid "Burn"
 msgstr ""
 
@@ -2827,12 +2923,12 @@ msgstr ""
 msgid "Burns packed riders at close range. Scorched wrecks pay less."
 msgstr ""
 
-#: src/hud.gd:35
+#: src/hud.gd:36
 msgid "Burst"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:1670
+#: src/hud.gd:1685
 msgid "Burst grows from %d to %d shots"
 msgstr ""
 
@@ -2840,7 +2936,7 @@ msgstr ""
 msgid "Burst seam"
 msgstr ""
 
-#: src/hud.gd:917
+#: src/hud.gd:932
 msgid "Buy back lost water with scrap beside the water gauge."
 msgstr ""
 
@@ -2860,36 +2956,27 @@ msgstr ""
 msgid "Bypasses the drill shield."
 msgstr ""
 
-#: src/hud.gd:1918
-msgid "C    /    Dry one numbered bank for 16 s each wave. The Spillway still works there."
-msgstr ""
-
-#. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:1919
-msgid "C    /    Lift one loose wreck each wave    /    %d scrap or %d if scorched. Lifting clears the jam."
-msgstr ""
-
-#: src/regional/line/training_desk.gd:276
+#: src/regional/line/training_desk.gd:277
 msgid "C    CREWS"
 msgstr ""
 
-#: src/hud.gd:2523
+#: src/hud.gd:2551
 msgid "CAMERA"
 msgstr ""
 
-#: src/hud.gd:2640
-#: src/hud.gd:2653
-#: src/hud.gd:2799
-#: src/hud.gd:2856
-#: src/hud.gd:468
-#: src/hud.gd:472
-#: src/regional/yard.gd:1100
+#: src/hud.gd:2681
+#: src/hud.gd:2694
+#: src/hud.gd:2840
+#: src/hud.gd:2897
+#: src/hud.gd:483
+#: src/hud.gd:487
+#: src/regional/yard.gd:1121
 #: src/route.gd:1197
 msgid "CAMPAIGN"
 msgstr ""
 
 #. Preserve named fields. Their order can change.
-#: src/hud.gd:2585
+#: src/hud.gd:2626
 msgid "CAMPAIGN    /    HOLD {waves} WAVES    •    2 STARS AT 12 {resource}    •    3 AT 18"
 msgstr ""
 
@@ -2901,19 +2988,19 @@ msgstr ""
 msgid "CHALK   /   Slower tracking until the fan passes"
 msgstr ""
 
-#: src/hud.gd:1380
-#: src/hud.gd:2799
+#: src/hud.gd:1395
+#: src/hud.gd:2840
 msgid "CHALLENGE"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:2230
-#: src/hud.gd:2593
+#: src/hud.gd:2254
+#: src/hud.gd:2634
 msgid "CHALLENGE    /    "
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:2592
+#: src/hud.gd:2633
 msgid "CHALLENGE    /    %d OF %d BY HAND"
 msgstr ""
 
@@ -2926,16 +3013,16 @@ msgstr ""
 msgid "CHALLENGE  /  %d WIN%s"
 msgstr ""
 
-#: src/hud.gd:2819
+#: src/hud.gd:2860
 msgid "CHALLENGE CLEAR"
 msgstr ""
 
-#: src/hud.gd:2819
+#: src/hud.gd:2860
 msgid "CHALLENGE FAILED"
 msgstr ""
 
-#: src/hud.gd:2640
-#: src/hud.gd:2856
+#: src/hud.gd:2681
+#: src/hud.gd:2897
 msgid "CHANGE CREWS"
 msgstr ""
 
@@ -2943,7 +3030,7 @@ msgstr ""
 msgid "CHANGE INDEX"
 msgstr ""
 
-#: src/hud.gd:1431
+#: src/hud.gd:1446
 msgid "CHARGE"
 msgstr ""
 
@@ -2952,7 +3039,7 @@ msgid "CHOOSE A STOP"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/ending.gd:142
+#: src/ending.gd:157
 msgid "CLICK  /  SPACE  /  ENTER  /  RIGHT      •      ESC   "
 msgstr ""
 
@@ -2960,23 +3047,27 @@ msgstr ""
 msgid "CLICK TO SET"
 msgstr ""
 
-#: src/regional/line/taps_ending.gd:281
+#: src/regional/line/taps_ending.gd:280
 msgid "CLINIC"
 msgstr ""
 
-#: src/ending.gd:142
+#: src/ending.gd:157
 msgid "CLOSE"
 msgstr ""
 
-#: src/ending.gd:780
+#: src/ending.gd:795
 msgid "COAST CLERK    /    06"
+msgstr ""
+
+#: src/access/keyboard_desk.gd:137
+msgid "CONFIRM RESET"
 msgstr ""
 
 #: src/shift_sheet.gd:99
 msgid "CONFIRM SWAP"
 msgstr ""
 
-#: src/hud.gd:471
+#: src/hud.gd:486
 msgid "CONTINUE"
 msgstr ""
 
@@ -3000,14 +3091,14 @@ msgstr ""
 msgid "CRANE"
 msgstr ""
 
-#: src/hud.gd:1527
+#: src/hud.gd:1542
 msgid "CRANE DRILL"
 msgstr ""
 
-#: src/ending.gd:142
-#: src/ending.gd:143
-#: src/ending.gd:731
-#: src/hud.gd:477
+#: src/ending.gd:157
+#: src/ending.gd:158
+#: src/ending.gd:746
+#: src/hud.gd:492
 msgid "CREDITS"
 msgstr ""
 
@@ -3017,7 +3108,7 @@ msgstr ""
 msgid "CREW"
 msgstr ""
 
-#: src/regional/line/training_desk.gd:402
+#: src/regional/line/training_desk.gd:403
 msgid "CREW LOCKED"
 msgstr ""
 
@@ -3025,29 +3116,30 @@ msgstr ""
 msgid "CREW ORDER"
 msgstr ""
 
-#: src/regional/line/training_desk.gd:289
+#: src/regional/line/training_desk.gd:290
 msgid "CREW REGISTER"
 msgstr ""
 
-#: src/hud.gd:2666
+#: src/hud.gd:2707
 msgid "CREW SELECTION"
 msgstr ""
 
-#: src/hud.gd:2626
+#: src/hud.gd:2667
 #: src/route.gd:15
 #: src/shift_sheet.gd:22
 msgid "CREW VAN"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:2629
+#: src/hud.gd:2670
 msgid "CREW VAN   /   "
 msgstr ""
 
-#: src/hud.gd:661
+#: src/hud.gd:676
 msgid "CREW VAN READY"
 msgstr ""
 
+#: src/access/keyboard_desk.gd:10
 #: src/catalog.gd:24
 #: src/regional/line/field_cards.gd:155
 #: src/route.gd:812
@@ -3065,7 +3157,7 @@ msgstr ""
 msgid "CRUSHED"
 msgstr ""
 
-#: src/hud.gd:442
+#: src/hud.gd:457
 msgid "CUT"
 msgstr ""
 
@@ -3077,8 +3169,8 @@ msgstr ""
 msgid "CYCLE"
 msgstr ""
 
-#: src/hud.gd:1869
-#: src/hud.gd:1870
+#: src/hud.gd:1884
+#: src/hud.gd:1885
 msgid "Cab only"
 msgstr ""
 
@@ -3151,14 +3243,18 @@ msgid "Calls last half a second longer."
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/main.gd:1146
+#: src/main.gd:1169
 msgid "Camera    /    "
+msgstr ""
+
+#: src/access/bindings.gd:15
+msgid "Camera tilt"
 msgstr ""
 
 #: src/regional/line/book.gd:96
 #: src/regional/line/book_file.gd:93
 #: src/regional/line/return_yard.gd:154
-#: src/regional/yard.gd:170
+#: src/regional/yard.gd:172
 msgid "Campaign"
 msgstr ""
 
@@ -3194,7 +3290,7 @@ msgstr ""
 msgid "Casks and cordage"
 msgstr ""
 
-#: src/hud.gd:2518
+#: src/hud.gd:2546
 msgid "Cast shadows"
 msgstr ""
 
@@ -3357,7 +3453,7 @@ msgstr ""
 msgid "Chalk on the glass"
 msgstr ""
 
-#: src/hud.gd:2260
+#: src/hud.gd:2284
 msgid "Chalk slows direct fire beyond 3 m by a quarter."
 msgstr ""
 
@@ -3366,15 +3462,15 @@ msgid "Chalk slows tracking until the fan sweeps it away."
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/main.gd:802
+#: src/main.gd:818
 msgid "Challenge    /    "
 msgstr ""
 
-#: src/hud.gd:1913
+#: src/hud.gd:1928
 msgid "Challenge    /    Fixed fan. Its wind still clears dust and stops Runner sprints."
 msgstr ""
 
-#: src/hud.gd:1916
+#: src/hud.gd:1931
 msgid "Challenge    /    No sump pump. The Spillway stays available."
 msgstr ""
 
@@ -3382,12 +3478,20 @@ msgstr ""
 msgid "Challenge runs award no stars."
 msgstr ""
 
+#: src/access/bindings.gd:14
+msgid "Change speed"
+msgstr ""
+
+#: src/access/bindings.gd:20
+msgid "Change target"
+msgstr ""
+
 #: src/regional/line/inland_watch.gd:72
 msgid "Changing light"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:1568
+#: src/hud.gd:1583
 msgid "Changing priority breaks focus    /    "
 msgstr ""
 
@@ -3399,7 +3503,7 @@ msgstr ""
 msgid "Check 7 cabs"
 msgstr ""
 
-#: src/regional/line/shifts.gd:171
+#: src/regional/line/shifts.gd:172
 msgid "Check both drums"
 msgstr ""
 
@@ -3431,7 +3535,7 @@ msgstr ""
 msgid "Check your roster before you start."
 msgstr ""
 
-#: src/profile.gd:478
+#: src/profile.gd:482
 msgid "Checkpoint damaged. Records and settings kept."
 msgstr ""
 
@@ -3462,10 +3566,6 @@ msgstr ""
 msgid "Choose %d more."
 msgstr ""
 
-#: src/regional/dock/play.gd:65
-msgid "Choose Q on the scale to hold freight longer or E to earn salvage tickets."
-msgstr ""
-
 #: src/maps/coast.gd:108
 msgid "Choose a bank to keep dry"
 msgstr ""
@@ -3482,11 +3582,11 @@ msgstr ""
 msgid "Choose a crew from the dock"
 msgstr ""
 
-#: src/main.gd:1025
+#: src/main.gd:1041
 msgid "Choose a loose wreck. Free occupied loads first."
 msgstr ""
 
-#: src/main.gd:1021
+#: src/main.gd:1037
 msgid "Choose a numbered bank"
 msgstr ""
 
@@ -3494,7 +3594,7 @@ msgstr ""
 msgid "Choose a numbered pad"
 msgstr ""
 
-#: src/hud.gd:2246
+#: src/hud.gd:2270
 msgid "Choose a pad near the rail queue."
 msgstr ""
 
@@ -3506,11 +3606,15 @@ msgstr ""
 msgid "Choose a safe lift while the last two escorts close in."
 msgstr ""
 
+#: src/access/keyboard_desk.gd:122
+msgid "Choose an action and press a key. Changes apply during play. Menu shortcuts stay the same."
+msgstr ""
+
 #: src/rules/exchange.gd:24
 msgid "Choose an open concrete pad"
 msgstr ""
 
-#: src/regional/line/training_desk.gd:440
+#: src/regional/line/training_desk.gd:441
 msgid "Choose any upgrade. All three work together."
 msgstr ""
 
@@ -3520,6 +3624,10 @@ msgstr ""
 
 #: src/field_perks.gd:168
 msgid "Choose left or right after III."
+msgstr ""
+
+#: src/regional/dock/play.gd:65
+msgid "Choose the left scale refit to hold freight longer or the right for salvage tickets."
 msgstr ""
 
 #: src/regional/registry/register.gd:39
@@ -3599,7 +3707,7 @@ msgstr ""
 msgid "Clear dust and steam from nearby cabs."
 msgstr ""
 
-#: src/hud.gd:2061
+#: src/hud.gd:2076
 msgid "Clear footing"
 msgstr ""
 
@@ -3609,6 +3717,10 @@ msgstr ""
 
 #: src/regional/line/opening_watch.gd:93
 msgid "Clear one grade for a long shot at the Kiln rake before the final rush."
+msgstr ""
+
+#: src/regional/line/late_patrols.gd:12
+msgid "Clear sky over the gallery. Refit a crew on the lower turn."
 msgstr ""
 
 #: src/regional/line/trade.gd:75
@@ -3655,11 +3767,11 @@ msgstr ""
 msgid "Clear this stop to unlock Challenge and Infinite."
 msgstr ""
 
-#: src/hud.gd:2852
+#: src/hud.gd:2893
 msgid "Clear wrecks before the ram reaches them and cover the last bend."
 msgstr ""
 
-#: src/hud.gd:2323
+#: src/hud.gd:2347
 msgid "Cleared roads"
 msgstr ""
 
@@ -3689,7 +3801,7 @@ msgid "Click"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:2210
+#: src/hud.gd:2234
 msgid "Click %d wrecks before the wave ends."
 msgstr ""
 
@@ -3718,15 +3830,15 @@ msgstr ""
 msgid "Click bank 1 or the water in the ring."
 msgstr ""
 
-#: src/hud.gd:2023
+#: src/hud.gd:2038
 msgid "Click each wreck to recover it first."
 msgstr ""
 
-#: src/hud.gd:2373
+#: src/hud.gd:2397
 msgid "Click early to bank scrap before a Picker or a heavy reaches it."
 msgstr ""
 
-#: src/hud.gd:910
+#: src/hud.gd:925
 msgid "Click for scrap now or risk a Picker stealing a bigger haul."
 msgstr ""
 
@@ -3743,9 +3855,9 @@ msgstr ""
 msgid "Click the ring to blow the dust off the bridge."
 msgstr ""
 
-#: src/regional/yard.gd:739
-#: src/regional/yard.gd:747
-#: src/regional/yard.gd:765
+#: src/regional/yard.gd:758
+#: src/regional/yard.gd:766
+#: src/regional/yard.gd:784
 msgid "Click the road"
 msgstr ""
 
@@ -3766,12 +3878,12 @@ msgid "Click the wreck inside the gold ring."
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:2071
+#: src/hud.gd:2086
 msgid "Click the wrecks to recover %d scrap before the next wave."
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:1599
+#: src/hud.gd:1614
 msgid "Click to take %d scrap now"
 msgstr ""
 
@@ -3780,22 +3892,22 @@ msgid "Click to take the current price. A light cab crossing a wreck can raise i
 msgstr ""
 
 #: src/spell_notes.gd:13
-msgid "Click where cabs are queuing. During a ram countdown, B targets the ram directly."
+msgid "Click where cabs are queuing. During a ram countdown, the Spillway targets the ram directly."
 msgstr ""
 
-#: src/hud.gd:2313
+#: src/hud.gd:2337
 msgid "Click wrecks early to secure their value"
 msgstr ""
 
-#: src/regional/yard.gd:1029
+#: src/regional/yard.gd:1049
 msgid "Click wrecks for scrap."
 msgstr ""
 
-#: src/regional/yard.gd:1029
+#: src/regional/yard.gd:1049
 msgid "Click wrecks or press R on a Tow hook to reel them in."
 msgstr ""
 
-#: src/regional/yard.gd:1047
+#: src/regional/yard.gd:1067
 msgid "Click wrecks to lock in the price."
 msgstr ""
 
@@ -3877,7 +3989,7 @@ msgstr ""
 msgid "Coal drag"
 msgstr ""
 
-#: src/hud.gd:435
+#: src/hud.gd:450
 msgid "Coast needs one full line before the tide turns."
 msgstr ""
 
@@ -3893,7 +4005,7 @@ msgstr ""
 msgid "Cold engines"
 msgstr ""
 
-#: src/regional/line/shifts.gd:179
+#: src/regional/line/shifts.gd:180
 msgid "Cold fingers"
 msgstr ""
 
@@ -3933,7 +4045,7 @@ msgstr ""
 msgid "Collect before the Picker. Fast fire stops armoured outriders."
 msgstr ""
 
-#: src/hud.gd:753
+#: src/hud.gd:768
 msgid "Collect before tow"
 msgstr ""
 
@@ -3977,7 +4089,7 @@ msgstr ""
 msgid "Collect while the line is slack. Once the tow starts, free the load with a Spillway call or destroy the Picker."
 msgstr ""
 
-#: src/hud.gd:752
+#: src/hud.gd:767
 msgid "Collect wrecks"
 msgstr ""
 
@@ -3985,7 +4097,7 @@ msgstr ""
 msgid "Collect wrecks before the tanker crushes them."
 msgstr ""
 
-#: src/hud.gd:2672
+#: src/hud.gd:2713
 msgid "Collect wrecks by hand"
 msgstr ""
 
@@ -3993,15 +4105,15 @@ msgstr ""
 msgid "Collects a freed wreck if it’s in reach."
 msgstr ""
 
-#: src/hud.gd:2538
-msgid "Color-blind markers"
+#: src/hud.gd:2573
+msgid "Colour-blind cues"
 msgstr ""
 
 #: src/regional/return/duty.gd:141
 msgid "Comb roll"
 msgstr ""
 
-#: src/hud.gd:1980
+#: src/hud.gd:1995
 msgid "Compare upgrades. Choose one before spending scrap."
 msgstr ""
 
@@ -4011,7 +4123,7 @@ msgstr ""
 msgid "Condenser"
 msgstr ""
 
-#: src/hud.gd:2065
+#: src/hud.gd:2080
 msgid "Connected to main"
 msgstr ""
 
@@ -4019,22 +4131,22 @@ msgstr ""
 msgid "Contact"
 msgstr ""
 
-#: src/hud.gd:2643
-#: src/hud.gd:2661
+#: src/hud.gd:2684
+#: src/hud.gd:2702
 msgid "Continue restores the start of this wave."
 msgstr ""
 
-#: src/hud.gd:2643
-#: src/hud.gd:2661
+#: src/hud.gd:2684
+#: src/hud.gd:2702
 msgid "Continue restores your latest build."
 msgstr ""
 
-#: src/hud.gd:2775
+#: src/hud.gd:2816
 msgid "Contract lost. Start from the first encounter."
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/regional/line/station.gd:284
+#: src/regional/line/station.gd:294
 msgid "Contract sealed. Best reserve %d of 60."
 msgstr ""
 
@@ -4059,7 +4171,7 @@ msgid "Coolant tank"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:1575
+#: src/hud.gd:1590
 msgid "Cooled    /    "
 msgstr ""
 
@@ -4086,44 +4198,48 @@ msgid "Cornice"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:1749
+#: src/hud.gd:1764
 msgid "Costs %d scrap. Sell afterwards for %d."
 msgstr ""
 
-#: src/main.gd:251
+#: src/main.gd:267
 msgid "Could not save preferences"
 msgstr ""
 
-#: src/main.gd:566
+#: src/main.gd:582
 msgid "Could not save route selection"
 msgstr ""
 
-#: src/regional/line/station.gd:160
+#: src/regional/line/station.gd:163
 msgid "Could not save the Infinite record"
 msgstr ""
 
-#: src/regional/line/training_desk.gd:153
-#: src/regional/line/training_desk.gd:435
+#: src/regional/line/station.gd:203
+msgid "Could not save the accessibility settings"
+msgstr ""
+
+#: src/regional/line/training_desk.gd:154
+#: src/regional/line/training_desk.gd:436
 msgid "Could not save the order."
 msgstr ""
 
-#: src/regional/line/station.gd:195
+#: src/regional/line/station.gd:198
 msgid "Could not save the post stage display"
 msgstr ""
 
-#: src/regional/line/training_desk.gd:126
+#: src/regional/line/training_desk.gd:127
 msgid "Could not save the refund."
 msgstr ""
 
-#: src/main.gd:365
+#: src/main.gd:381
 msgid "Could not save the result"
 msgstr ""
 
-#: src/profile.gd:151
+#: src/profile.gd:153
 msgid "Could not save the return shift"
 msgstr ""
 
-#: src/main.gd:258
+#: src/main.gd:274
 msgid "Could not save this checkpoint"
 msgstr ""
 
@@ -4160,7 +4276,7 @@ msgstr ""
 msgid "Cover both avenues because either tap can drain the town tank."
 msgstr ""
 
-#: src/hud.gd:2083
+#: src/hud.gd:2098
 msgid "Cover both grades. The fan clears dust."
 msgstr ""
 
@@ -4196,7 +4312,7 @@ msgstr ""
 msgid "Cover halves the blast radius. The Listening set bypasses the shield while the drill is underground."
 msgstr ""
 
-#: src/hud.gd:750
+#: src/hud.gd:765
 msgid "Cover shoulders"
 msgstr ""
 
@@ -4288,7 +4404,7 @@ msgstr ""
 msgid "Cover the flight path with Cloudburst."
 msgstr ""
 
-#: src/hud.gd:2677
+#: src/hud.gd:2718
 msgid "Cover the flight path."
 msgstr ""
 
@@ -4300,7 +4416,7 @@ msgstr ""
 msgid "Cover the junction so drays from both roads come close."
 msgstr ""
 
-#: src/hud.gd:2681
+#: src/hud.gd:2722
 msgid "Cover the last bend."
 msgstr ""
 
@@ -4332,7 +4448,7 @@ msgstr ""
 msgid "Cover the new high flight path above the causeway."
 msgstr ""
 
-#: src/hud.gd:2675
+#: src/hud.gd:2716
 msgid "Cover the next bend"
 msgstr ""
 
@@ -4467,7 +4583,7 @@ msgstr ""
 msgid "Covers more of the flight path"
 msgstr ""
 
-#: src/regional/line/shifts.gd:155
+#: src/regional/line/shifts.gd:156
 msgid "Cradle run"
 msgstr ""
 
@@ -4493,11 +4609,11 @@ msgid "Crew %02d    /    %s"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:1603
+#: src/hud.gd:1618
 msgid "Crew arriving in %.1f s    /    Click for %d scrap"
 msgstr ""
 
-#: src/hud.gd:2365
+#: src/hud.gd:2389
 msgid "Crew change used this shift."
 msgstr ""
 
@@ -4506,23 +4622,47 @@ msgstr ""
 msgid "Crew fence"
 msgstr ""
 
-#: src/main.gd:1044
+#: src/main.gd:1060
 msgid "Crew off shift"
 msgstr ""
 
-#: src/hud.gd:681
+#: src/access/bindings.gd:16
+msgid "Crew slot 1"
+msgstr ""
+
+#: src/access/bindings.gd:16
+msgid "Crew slot 2"
+msgstr ""
+
+#: src/access/bindings.gd:16
+msgid "Crew slot 3"
+msgstr ""
+
+#: src/access/bindings.gd:17
+msgid "Crew slot 4"
+msgstr ""
+
+#: src/access/bindings.gd:17
+msgid "Crew slot 5"
+msgstr ""
+
+#: src/access/bindings.gd:17
+msgid "Crew slot 6"
+msgstr ""
+
+#: src/hud.gd:696
 msgid "Crew van    /    Depot repairs unavailable this shift."
 msgstr ""
 
-#: src/hud.gd:2364
+#: src/hud.gd:2388
 msgid "Crew van    /    No depot repairs"
 msgstr ""
 
-#: src/hud.gd:2325
+#: src/hud.gd:2349
 msgid "Crew van    /    No repairs"
 msgstr ""
 
-#: src/regional/line/training_desk.gd:489
+#: src/regional/line/training_desk.gd:490
 msgid "Crews and spells share stamps. Refund any spell upgrade here for its full cost."
 msgstr ""
 
@@ -4530,7 +4670,7 @@ msgstr ""
 msgid "Crews within 3 m fire at full speed."
 msgstr ""
 
-#: src/hud.gd:2324
+#: src/hud.gd:2348
 msgid "Crews, refits and spells"
 msgstr ""
 
@@ -4600,7 +4740,7 @@ msgstr ""
 msgid "Ctrl + Cmd + F"
 msgstr ""
 
-#: src/hud.gd:2514
+#: src/hud.gd:2541
 msgid "Ctrl + Cmd + F on Mac    ·    F11 elsewhere"
 msgstr ""
 
@@ -4609,7 +4749,7 @@ msgid "Curfew"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:1569
+#: src/hud.gd:1584
 msgid "Current sighting first    /    "
 msgstr ""
 
@@ -4621,7 +4761,7 @@ msgstr ""
 msgid "Cut a load by one. Drain Skin carts down to one."
 msgstr ""
 
-#: src/hud.gd:2253
+#: src/hud.gd:2277
 msgid "Cut a trailer loose to reduce the load."
 msgstr ""
 
@@ -4720,7 +4860,7 @@ msgid "Cuts once per tractor. Slack rope slows and protects the drop. Twin sheav
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:2259
+#: src/hud.gd:2283
 msgid "Cuts over the kilns. Flies high from wave %d."
 msgstr ""
 
@@ -4745,10 +4885,14 @@ msgid "D    RESTORE DEFAULTS"
 msgstr ""
 
 #: src/ending.gd:11
-#: src/hud.gd:467
+#: src/hud.gd:482
 #: src/rehearsal.gd:8
 #: src/route.gd:6
 msgid "DEADWATER PASS"
+msgstr ""
+
+#: src/hud.gd:2580
+msgid "DEFAULT"
 msgstr ""
 
 #: src/route.gd:867
@@ -4759,7 +4903,7 @@ msgstr ""
 msgid "DEFEND THE CISTERN"
 msgstr ""
 
-#: src/regional/ledger.gd:207
+#: src/access/bindings.gd:30
 msgid "DEL"
 msgstr ""
 
@@ -4769,37 +4913,37 @@ msgid "DELAY  %.1f / %d s"
 msgstr ""
 
 #: src/fx.gd:279
-#: src/hud.gd:2690
+#: src/hud.gd:2731
 #: src/navigation.gd:77
 #: src/navigation.gd:83
 msgid "DEPOT"
 msgstr ""
 
-#: src/hud.gd:2812
-#: src/hud.gd:2817
-#: src/hud.gd:831
-#: src/regional/yard.gd:1078
+#: src/hud.gd:2853
+#: src/hud.gd:2858
+#: src/hud.gd:846
+#: src/regional/yard.gd:1099
 msgid "DEPOT DRY"
 msgstr ""
 
-#: src/hud.gd:2812
-#: src/regional/yard.gd:1078
+#: src/hud.gd:2853
+#: src/regional/yard.gd:1099
 msgid "DEPOT HELD"
 msgstr ""
 
 #: src/fx.gd:717
-#: src/hud.gd:967
-#: src/hud.gd:976
+#: src/hud.gd:982
+#: src/hud.gd:991
 msgid "DEPOT SEALED"
 msgstr ""
 
-#: src/hud.gd:442
+#: src/hud.gd:457
 #: src/regional/line/book.gd:16
 #: src/reserve.gd:6
 msgid "DIESEL"
 msgstr ""
 
-#: src/hud.gd:2860
+#: src/hud.gd:2901
 #: src/route.gd:740
 #: src/route.gd:780
 msgid "DIESEL BERTH"
@@ -4809,15 +4953,15 @@ msgstr ""
 msgid "DIFFICULTY"
 msgstr ""
 
-#: src/hud.gd:2513
+#: src/hud.gd:2540
 msgid "DISPLAY AND GRAPHICS"
 msgstr ""
 
-#: src/ending.gd:143
+#: src/ending.gd:158
 msgid "DONE"
 msgstr ""
 
-#: src/ending.gd:783
+#: src/ending.gd:798
 msgid "DRAW"
 msgstr ""
 
@@ -4834,7 +4978,7 @@ msgstr ""
 msgid "DRY COUNTRY"
 msgstr ""
 
-#: src/regional/ledger.gd:210
+#: src/regional/ledger.gd:206
 msgid "DRY SHIFT"
 msgstr ""
 
@@ -4863,7 +5007,7 @@ msgstr ""
 msgid "Dead calm"
 msgstr ""
 
-#: src/regional/line/shifts.gd:156
+#: src/regional/line/shifts.gd:157
 msgid "Dead rope"
 msgstr ""
 
@@ -4923,22 +5067,22 @@ msgid "Defend both avenues. A leak on either side can drain the shared tank."
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/regional/yard.gd:952
+#: src/regional/yard.gd:971
 msgid "Defend the depot for %d waves. Raiders take %s. At zero you lose."
 msgstr ""
 
 #. Preserve named fields. Their order can change.
-#: src/regional/yard.gd:936
+#: src/regional/yard.gd:955
 msgid "Defend the {place} for {waves} waves."
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/main.gd:923
+#: src/main.gd:939
 msgid "Depot patched    /    +1 "
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/regional/yard.gd:674
+#: src/regional/yard.gd:693
 msgid "Depot refilled    /    +1 "
 msgstr ""
 
@@ -4947,16 +5091,16 @@ msgid "Depot repair"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:2325
+#: src/hud.gd:2349
 msgid "Depot repairs    /    %d of %d"
 msgstr ""
 
-#: src/hud.gd:1284
-#: src/hud.gd:1832
+#: src/hud.gd:1299
+#: src/hud.gd:1847
 msgid "Depot sealed this wave"
 msgstr ""
 
-#: src/hud.gd:902
+#: src/hud.gd:917
 msgid "Depot sealed this wave."
 msgstr ""
 
@@ -4964,7 +5108,7 @@ msgstr ""
 msgid "Depot sealed until the next wave."
 msgstr ""
 
-#: src/hud.gd:1292
+#: src/hud.gd:1307
 msgid "Depot sealed until the next wave. Pickers can still steal wrecks."
 msgstr ""
 
@@ -5013,12 +5157,16 @@ msgstr ""
 msgid "Discard rolls"
 msgstr ""
 
+#: src/hud.gd:2573
+msgid "Distinct colours and bars on cards and tags."
+msgstr ""
+
 #: src/regional/taps/dispatch.gd:16
 msgid "Divided shift"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/main.gd:601
+#: src/main.gd:617
 msgid "Dock %d    /    %s on duty"
 msgstr ""
 
@@ -5037,7 +5185,7 @@ msgid "Double calls on drays and Buggies, halve them on others."
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:783
+#: src/hud.gd:798
 msgid "Double chevron %d HP"
 msgstr ""
 
@@ -5062,7 +5210,7 @@ msgstr ""
 msgid "Double sling"
 msgstr ""
 
-#: src/regional/line/shifts.gd:161
+#: src/regional/line/shifts.gd:162
 msgid "Double stitch"
 msgstr ""
 
@@ -5083,15 +5231,15 @@ msgstr ""
 msgid "Double track"
 msgstr ""
 
-#: src/regional/line/shifts.gd:166
+#: src/regional/line/shifts.gd:167
 msgid "Downwind"
 msgstr ""
 
-#: src/hud.gd:2082
+#: src/hud.gd:2097
 msgid "Drag a crew onto marked ground."
 msgstr ""
 
-#: src/hud.gd:2084
+#: src/hud.gd:2099
 msgid "Drag a crew to a numbered pad."
 msgstr ""
 
@@ -5226,12 +5374,12 @@ msgstr ""
 msgid "Dry return"
 msgstr ""
 
-#: src/regional/yard.gd:1082
+#: src/regional/yard.gd:1103
 msgid "Dry shift    /    No Spillway"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/regional/yard.gd:950
+#: src/regional/yard.gd:969
 msgid "Dry shift. No Spillway for all ten waves. Guard the "
 msgstr ""
 
@@ -5272,10 +5420,6 @@ msgstr ""
 msgid "Duration  +12%"
 msgstr ""
 
-#: src/regional/mill/play.gd:40
-msgid "During a repair, press B and click the Bowser before the 1.92 s patch finishes."
-msgstr ""
-
 #: src/catalog.gd:204
 msgid "During a wave"
 msgstr ""
@@ -5288,7 +5432,7 @@ msgstr ""
 msgid "Dusk patrol"
 msgstr ""
 
-#: src/hud.gd:2260
+#: src/hud.gd:2284
 msgid "Dust blocks direct ground shots beyond 3 m."
 msgstr ""
 
@@ -5309,7 +5453,7 @@ msgid "Dust settles"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:1885
+#: src/hud.gd:1900
 msgid "Dust vents covered    /    HIGH %d of 2    •    RAIL %d of 2    •    Merge %s    /    Click to set"
 msgstr ""
 
@@ -5318,13 +5462,13 @@ msgid "Dustline"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/regional/line/station.gd:266
+#: src/regional/line/station.gd:276
 msgid "Dustline    /    "
 msgstr ""
 
-#: src/regional/line/station.gd:397
+#: src/regional/line/station.gd:409
 #: src/regional/line/station.gd:62
-#: src/regional/yard.gd:228
+#: src/regional/yard.gd:231
 msgid "Dustline    /    Regional Line"
 msgstr ""
 
@@ -5337,16 +5481,16 @@ msgid "EFFECT"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:2780
+#: src/hud.gd:2821
 msgid "ENCOUNTER %d HELD    /    %d RESERVE BANKED    /    SIX CREWS LOCKED"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:2618
+#: src/hud.gd:2659
 msgid "ENCOUNTER %d OF 3"
 msgstr ""
 
-#: src/hud.gd:477
+#: src/hud.gd:492
 msgid "ENDING  /  CREDITS"
 msgstr ""
 
@@ -5354,18 +5498,18 @@ msgstr ""
 msgid "ENDLESS"
 msgstr ""
 
-#: src/ending.gd:734
+#: src/ending.gd:749
 msgid "ENGINE"
 msgstr ""
 
-#: src/hud.gd:426
+#: src/hud.gd:441
 #: src/regional/line/desk.gd:369
 msgid "ENTER"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/regional/line/training_desk.gd:423
-#: src/regional/line/training_desk.gd:490
+#: src/regional/line/training_desk.gd:424
+#: src/regional/line/training_desk.gd:491
 msgid "ENTER    "
 msgstr ""
 
@@ -5412,23 +5556,24 @@ msgid "EQUIPPED     /     "
 msgstr ""
 
 #: src/catalog.gd:399
-#: src/hud.gd:1796
+#: src/hud.gd:1811
 msgid "ESC"
 msgstr ""
 
-#: src/regional/line/training_desk.gd:508
+#: src/regional/line/training_desk.gd:509
 msgid "ESC     KEEP SKILLS"
 msgstr ""
 
+#: src/access/keyboard_desk.gd:145
 #: src/catalog.gd:368
-#: src/hud.gd:2315
-#: src/hud.gd:2381
-#: src/hud.gd:2552
+#: src/hud.gd:2339
+#: src/hud.gd:2405
+#: src/hud.gd:2593
 #: src/regional/line/desk.gd:431
 #: src/regional/line/roster_panel.gd:246
-#: src/regional/line/training_desk.gd:495
+#: src/regional/line/training_desk.gd:496
 #: src/regional/line/ultra_panel.gd:82
-#: src/regional/yard.gd:1051
+#: src/regional/yard.gd:1072
 msgid "ESC    /    BACK"
 msgstr ""
 
@@ -5469,7 +5614,7 @@ msgstr ""
 msgid "ESC   /   BACK"
 msgstr ""
 
-#: src/hud.gd:2664
+#: src/hud.gd:2705
 msgid "ESC   /   STAY PAUSED"
 msgstr ""
 
@@ -5487,7 +5632,7 @@ msgid "EXIT TRAINING"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/regional/yard.gd:1030
+#: src/regional/yard.gd:1050
 msgid "Each arrival costs "
 msgstr ""
 
@@ -5511,7 +5656,7 @@ msgstr ""
 msgid "Each cart you cut loose saves 2 water."
 msgstr ""
 
-#: src/hud.gd:1870
+#: src/hud.gd:1885
 msgid "Each dropped tank saves 8 water."
 msgstr ""
 
@@ -5527,7 +5672,7 @@ msgstr ""
 msgid "Each landing gets a cart. Guard both delivery roads."
 msgstr ""
 
-#: src/hud.gd:909
+#: src/hud.gd:924
 msgid "Each light vehicle adds scrap to a wreck, up to 42."
 msgstr ""
 
@@ -5543,12 +5688,12 @@ msgstr ""
 msgid "Each set of floats pays 7 scrap."
 msgstr ""
 
-#: src/hud.gd:2198
+#: src/hud.gd:2213
 msgid "Each spell recharges and resets between waves."
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:1286
+#: src/hud.gd:1301
 msgid "Each takes %d "
 msgstr ""
 
@@ -5593,16 +5738,16 @@ msgstr ""
 msgid "Earn 4 scrap for each checked cab."
 msgstr ""
 
-#: src/regional/line/training_desk.gd:483
+#: src/regional/line/training_desk.gd:484
 msgid "Earn stamps by clearing a stop or improving a result."
 msgstr ""
 
 #. Preserve named fields. Their order can change.
-#: src/regional/line/training_desk.gd:413
+#: src/regional/line/training_desk.gd:414
 msgid "Earn {cost} more to fit {skill}."
 msgstr ""
 
-#: src/regional/line/shifts.gd:157
+#: src/regional/line/shifts.gd:158
 msgid "East landing"
 msgstr ""
 
@@ -5665,12 +5810,12 @@ msgid "Empty wagons"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/regional/line/station.gd:210
+#: src/regional/line/station.gd:218
 msgid "Encounter %d"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/regional/line/station.gd:284
+#: src/regional/line/station.gd:294
 msgid "Encounter %d held. Continue with the same six crews."
 msgstr ""
 
@@ -5698,7 +5843,7 @@ msgstr ""
 msgid "Equipment is filed when you reach the stop that issues it."
 msgstr ""
 
-#: src/main.gd:907
+#: src/main.gd:923
 msgid "Equipment runs during waves"
 msgstr ""
 
@@ -5706,7 +5851,7 @@ msgstr ""
 msgid "Erase all stops, training, cards and crew choices?"
 msgstr ""
 
-#: src/regional/yard.gd:1049
+#: src/regional/yard.gd:1070
 msgid "Esc    Cancel"
 msgstr ""
 
@@ -5751,50 +5896,37 @@ msgstr ""
 msgid "Extra hit after a lull"
 msgstr ""
 
-#: src/regional/line/shifts.gd:152
+#: src/regional/line/shifts.gd:153
 msgid "Eye on the lock"
-msgstr ""
-
-#: src/hud.gd:2005
-msgid "F    /    Double speed"
-msgstr ""
-
-#: src/hud.gd:2005
-msgid "F    /    Return to normal speed"
-msgstr ""
-
-#. Check surrounding text. This may be a formatted fragment.
-#: src/regional/yard.gd:1049
-msgid "F    Lift brake       "
 msgstr ""
 
 #: src/catalog.gd:214
 #: src/catalog.gd:508
-#: src/hud.gd:643
+#: src/hud.gd:658
 msgid "FAN"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:633
+#: src/hud.gd:648
 msgid "FAN    /    "
 msgstr ""
 
-#: src/hud.gd:1527
+#: src/hud.gd:1542
 msgid "FAN DRILL"
 msgstr ""
 
-#: src/regional/yard.gd:854
+#: src/regional/yard.gd:873
 msgid "FELT"
 msgstr ""
 
 #: src/catalog.gd:341
-#: src/hud.gd:2621
-#: src/hud.gd:2710
-#: src/hud.gd:2721
-#: src/hud.gd:2723
-#: src/hud.gd:472
+#: src/hud.gd:2662
+#: src/hud.gd:2751
+#: src/hud.gd:2762
+#: src/hud.gd:2764
+#: src/hud.gd:487
 #: src/regional/line/field_cards.gd:458
-#: src/regional/yard.gd:1028
+#: src/regional/yard.gd:1048
 #: src/route.gd:682
 msgid "FIELD GUIDE"
 msgstr ""
@@ -5811,7 +5943,7 @@ msgstr ""
 msgid "FINAL ESCORT"
 msgstr ""
 
-#: src/hud.gd:900
+#: src/hud.gd:915
 msgid "FINAL WAVE"
 msgstr ""
 
@@ -5827,7 +5959,7 @@ msgstr ""
 msgid "FIRST DRAW  /  CLINIC"
 msgstr ""
 
-#: src/hud.gd:468
+#: src/hud.gd:483
 msgid "FIRST STOP"
 msgstr ""
 
@@ -5849,7 +5981,7 @@ msgstr ""
 msgid "FIVE CREWS    /    %d SIGNED"
 msgstr ""
 
-#: src/hud.gd:642
+#: src/hud.gd:657
 msgid "FIXED"
 msgstr ""
 
@@ -5861,12 +5993,12 @@ msgstr ""
 msgid "FLOODED"
 msgstr ""
 
-#: src/hud.gd:1631
+#: src/hud.gd:1646
 msgid "FLOODED   /   FOLDED"
 msgstr ""
 
 #. Preserve named fields. Their order can change.
-#: src/hud.gd:2786
+#: src/hud.gd:2827
 msgid "FOURTH STAR    /    FIRST CLEAR EARNS {amount} TRAINING STAMPS"
 msgstr ""
 
@@ -5874,11 +6006,11 @@ msgstr ""
 msgid "FRAME TIMES"
 msgstr ""
 
-#: src/regional/line/training_desk.gd:380
+#: src/regional/line/training_desk.gd:381
 msgid "FREE SWAP"
 msgstr ""
 
-#: src/hud.gd:671
+#: src/hud.gd:686
 msgid "FULL"
 msgstr ""
 
@@ -5886,8 +6018,8 @@ msgstr ""
 msgid "Falling head"
 msgstr ""
 
-#: src/hud.gd:756
-#: src/hud.gd:763
+#: src/hud.gd:771
+#: src/hud.gd:778
 msgid "Fan clears dust"
 msgstr ""
 
@@ -6024,7 +6156,7 @@ msgid "Fire a double load on arrival."
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:2257
+#: src/hud.gd:2281
 msgid "Fire at the first warning, before %d plates lock on."
 msgstr ""
 
@@ -6105,7 +6237,7 @@ msgid "First ashore"
 msgstr ""
 
 #. Preserve named fields. Their order can change.
-#: src/regional/line/training_desk.gd:410
+#: src/regional/line/training_desk.gd:411
 msgid "First buy {skill}."
 msgstr ""
 
@@ -6128,7 +6260,7 @@ msgid "First fitting"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:2143
+#: src/hud.gd:2158
 msgid "First group  "
 msgstr ""
 
@@ -6140,7 +6272,7 @@ msgstr ""
 msgid "First light"
 msgstr ""
 
-#: src/regional/line/shifts.gd:169
+#: src/regional/line/shifts.gd:170
 msgid "First pair"
 msgstr ""
 
@@ -6164,7 +6296,7 @@ msgstr ""
 msgid "First wash"
 msgstr ""
 
-#: src/hud.gd:754
+#: src/hud.gd:769
 msgid "Fit Listening set"
 msgstr ""
 
@@ -6176,7 +6308,7 @@ msgstr ""
 msgid "Fit one part before departure. You keep your stars."
 msgstr ""
 
-#: src/hud.gd:2683
+#: src/hud.gd:2724
 msgid "Fit the Listening set to"
 msgstr ""
 
@@ -6258,7 +6390,7 @@ msgstr ""
 msgid "Foam manifold"
 msgstr ""
 
-#: src/hud.gd:35
+#: src/hud.gd:36
 msgid "Focus"
 msgstr ""
 
@@ -6347,7 +6479,7 @@ msgstr ""
 msgid "From wave 15, use different guns on a Bowser or mark it to break its armour."
 msgstr ""
 
-#: src/hud.gd:505
+#: src/hud.gd:520
 msgid "From wave 3, brakes at its first jam. Striped tailboard."
 msgstr ""
 
@@ -6359,7 +6491,7 @@ msgstr ""
 msgid "Frost burn"
 msgstr ""
 
-#: src/regional/line/shifts.gd:184
+#: src/regional/line/shifts.gd:185
 msgid "Frost line"
 msgstr ""
 
@@ -6394,28 +6526,28 @@ msgstr ""
 msgid "Full gallery"
 msgstr ""
 
-#: src/hud.gd:2514
+#: src/hud.gd:2541
 msgid "Full screen"
 msgstr ""
 
-#: src/hud.gd:1610
+#: src/hud.gd:1625
 msgid "Full value"
 msgstr ""
 
-#: src/hud.gd:1659
+#: src/hud.gd:1674
 msgid "Fully upgraded"
 msgstr ""
 
-#: src/hud.gd:1915
+#: src/hud.gd:1930
 msgid "G    /    Aim between waves. Wind clears dust and stops Runner sprints in the highlighted area."
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/regional/yard.gd:1049
-msgid "G    Graphics       T    Tilt       M    Audio       P    Pause       X    Speed       "
+#: src/regional/yard.gd:1069
+msgid "G    Graphics       %s    Tilt       %s    Audio       %s    Pause       %s    Speed       "
 msgstr ""
 
-#: src/hud.gd:2527
+#: src/hud.gd:2555
 msgid "GAMEPLAY"
 msgstr ""
 
@@ -6494,7 +6626,7 @@ msgstr ""
 msgid "Gatehouse"
 msgstr ""
 
-#: src/hud.gd:2188
+#: src/hud.gd:2203
 msgid "Gates close south to north. Freight may wait."
 msgstr ""
 
@@ -6527,7 +6659,7 @@ msgid "Gives a gunner longer to hit. Hand stamp calls the next cab too."
 msgstr ""
 
 #: src/game.gd:75
-#: src/hud.gd:2676
+#: src/hud.gd:2717
 #: src/regional/line/field_cards.gd:95
 msgid "Glider"
 msgstr ""
@@ -6565,7 +6697,7 @@ msgid "Gliders escort every tractor convoy."
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:1567
+#: src/hud.gd:1582
 msgid "Gliders first    /    "
 msgstr ""
 
@@ -6578,7 +6710,7 @@ msgid "Gliders fly over the lock. A Ratchet near the east landing can reach both
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:1908
+#: src/hud.gd:1923
 msgid "Gliders in range for %s s"
 msgstr ""
 
@@ -6586,7 +6718,7 @@ msgstr ""
 msgid "Gliders now cross the return bend and fly along the delivery road."
 msgstr ""
 
-#: src/hud.gd:1907
+#: src/hud.gd:1922
 msgid "Gliders out of range"
 msgstr ""
 
@@ -6594,7 +6726,7 @@ msgstr ""
 msgid "Gliders pass over the tractor as it crosses the lock."
 msgstr ""
 
-#: src/ending.gd:735
+#: src/ending.gd:750
 msgid "Godot Engine contributors"
 msgstr ""
 
@@ -6607,16 +6739,16 @@ msgid "Grab the roll before the blinds. Stop the balloon before it patches the B
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/main.gd:382
+#: src/main.gd:398
 msgid "Graphics    /    Auto switched to "
 msgstr ""
 
-#: src/hud.gd:2515
+#: src/hud.gd:2543
 msgid "Graphics quality"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/regional/yard.gd:304
+#: src/regional/yard.gd:307
 msgid "Graphics switched to "
 msgstr ""
 
@@ -6641,7 +6773,7 @@ msgstr ""
 msgid "Gritter"
 msgstr ""
 
-#: src/hud.gd:2677
+#: src/hud.gd:2718
 msgid "Ground traps miss aircraft."
 msgstr ""
 
@@ -6681,12 +6813,12 @@ msgstr ""
 msgid "Guard the flight path as two tractors queue for the deck."
 msgstr ""
 
-#: src/hud.gd:765
+#: src/hud.gd:780
 msgid "Guard the last bend"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:905
+#: src/hud.gd:920
 msgid "Guard the last bend. The Toll collector charges in wave %d."
 msgstr ""
 
@@ -6714,7 +6846,7 @@ msgstr ""
 msgid "Guard the weak landing while a launch follows the van."
 msgstr ""
 
-#: src/hud.gd:758
+#: src/hud.gd:773
 msgid "Guard wet banks"
 msgstr ""
 
@@ -6726,6 +6858,10 @@ msgstr ""
 
 #: src/field_refits.gd:27
 msgid "Gun shield"
+msgstr ""
+
+#: src/hud.gd:2569
+msgid "Gunnery"
 msgstr ""
 
 #: src/regional/line/ultra.gd:28
@@ -6748,22 +6884,12 @@ msgstr ""
 msgid "Gust front"
 msgstr ""
 
-#. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:2276
-msgid "H    /    Quick help    •    L    /    Field guide    •    K    /    Cycle camera tilt    "
-msgstr ""
-
-#: src/regional/yard.gd:1067
+#: src/regional/yard.gd:1088
 msgid "H   /   FIELD GUIDE"
 msgstr ""
 
 #: src/catalog.gd:365
 msgid "H / L    CLOSE GUIDE"
-msgstr ""
-
-#. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:2275
-msgid "H or L    /    Convoy and counters    •    K    /    Cycle camera tilt    "
 msgstr ""
 
 #. Preserve named fields. Their order can change.
@@ -6772,7 +6898,7 @@ msgid "HARDNESS  {level} / 5"
 msgstr ""
 
 #: src/catalog.gd:24
-#: src/ending.gd:777
+#: src/ending.gd:792
 #: src/regional/line/field_cards.gd:466
 msgid "HAUL BOARD"
 msgstr ""
@@ -6794,7 +6920,7 @@ msgstr ""
 msgid "HEAVY"
 msgstr ""
 
-#: src/hud.gd:1634
+#: src/hud.gd:1649
 msgid "HEAVY NEXT"
 msgstr ""
 
@@ -6807,21 +6933,22 @@ msgstr ""
 msgid "HELD AT THE "
 msgstr ""
 
-#: src/hud.gd:2431
+#: src/hud.gd:2455
 #: src/wind.gd:127
 msgid "HIGH"
 msgstr ""
 
-#: src/regional/yard.gd:852
+#: src/hud.gd:2583
+#: src/regional/yard.gd:871
 msgid "HOLD"
 msgstr ""
 
-#: src/hud.gd:1780
+#: src/hud.gd:1795
 msgid "HOLD BIGGEST LOAD"
 msgstr ""
 
-#: src/hud.gd:2753
-#: src/hud.gd:2757
+#: src/hud.gd:2794
+#: src/hud.gd:2798
 msgid "HOLD THE DEPOT"
 msgstr ""
 
@@ -6855,7 +6982,7 @@ msgstr ""
 msgid "HOOKING"
 msgstr ""
 
-#: src/regional/yard.gd:859
+#: src/regional/yard.gd:878
 msgid "HULL"
 msgstr ""
 
@@ -6957,7 +7084,7 @@ msgid "Heavy grit"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:1566
+#: src/hud.gd:1581
 msgid "Heavy traffic first    /    "
 msgstr ""
 
@@ -6973,7 +7100,11 @@ msgstr ""
 msgid "Hemp coil"
 msgstr ""
 
-#: src/hud.gd:2528
+#: src/access/bindings.gd:15
+msgid "Hide bars"
+msgstr ""
+
+#: src/hud.gd:2556
 msgid "Hide game bars"
 msgstr ""
 
@@ -6989,7 +7120,7 @@ msgstr ""
 msgid "High"
 msgstr ""
 
-#: src/hud.gd:2435
+#: src/hud.gd:2459
 msgid "High adds shadows from the sun."
 msgstr ""
 
@@ -7196,7 +7327,7 @@ msgid "Hits up to two nearby aircraft per burst. Ignores road traffic."
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:2231
+#: src/hud.gd:2255
 msgid "Hold %d waves for the fourth star."
 msgstr ""
 
@@ -7206,12 +7337,12 @@ msgid "Hold %d waves."
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/regional/yard.gd:1031
+#: src/regional/yard.gd:1051
 msgid "Hold %d waves. "
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:2213
+#: src/hud.gd:2237
 msgid "Hold %d waves. Kills, marks and salvage earn scrap."
 msgstr ""
 
@@ -7223,17 +7354,17 @@ msgstr ""
 msgid "Hold a van on the lift. Keep any longer brake."
 msgstr ""
 
-#: src/hud.gd:1056
+#: src/hud.gd:1071
 msgid "Hold all four waves. A loss restarts this contract."
 msgstr ""
 
 #: src/catalog.gd:381
-#: src/regional/yard.gd:936
+#: src/regional/yard.gd:955
 msgid "Hold as long as you can."
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/regional/yard.gd:1031
+#: src/regional/yard.gd:1051
 msgid "Hold as long as you can. "
 msgstr ""
 
@@ -7297,7 +7428,7 @@ msgstr ""
 msgid "Hold the depot through the final machine."
 msgstr ""
 
-#: src/regional/yard.gd:934
+#: src/regional/yard.gd:953
 msgid "Hold the depot. Earn a stamp at Infinite waves 5, 10 and 15."
 msgstr ""
 
@@ -7354,7 +7485,7 @@ msgstr ""
 msgid "Hold the truck with the biggest load."
 msgstr ""
 
-#: src/regional/yard.gd:634
+#: src/regional/yard.gd:653
 msgid "Hold this stop first to open challenges and Overtime."
 msgstr ""
 
@@ -7381,12 +7512,12 @@ msgid "Hook and haul"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:507
+#: src/hud.gd:522
 msgid "Hooks for %.0f s. Destroy it to recover its tow."
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:2261
+#: src/hud.gd:2285
 msgid "Hooks in %s s. Break its cable to free the load."
 msgstr ""
 
@@ -7433,12 +7564,12 @@ msgstr ""
 msgid "IN LINE"
 msgstr ""
 
-#: src/hud.gd:1550
-#: src/hud.gd:1642
+#: src/hud.gd:1565
+#: src/hud.gd:1657
 msgid "IN WAVE"
 msgstr ""
 
-#: src/hud.gd:1635
+#: src/hud.gd:1650
 msgid "INBOUND"
 msgstr ""
 
@@ -7447,48 +7578,48 @@ msgstr ""
 msgid "INBOUND   /   %d RUNNERS    %d BUGGIES"
 msgstr ""
 
-#: src/hud.gd:1374
+#: src/hud.gd:1389
 msgid "INFINITE"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:2227
+#: src/hud.gd:2251
 msgid "INFINITE    /    "
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:2587
+#: src/hud.gd:2628
 msgid "INFINITE    /    %d HELD    •    BEST %d    •    %d/%d STAMPS    •    %s"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:2798
+#: src/hud.gd:2839
 msgid "INFINITE   /   %d HELD"
 msgstr ""
 
-#: src/hud.gd:2815
+#: src/hud.gd:2856
 msgid "INFINITE CLOSED"
 msgstr ""
 
-#: src/hud.gd:2815
+#: src/hud.gd:2856
 msgid "INFINITE OVER"
 msgstr ""
 
-#: src/ending.gd:778
+#: src/ending.gd:793
 msgid "INLAND  /  NO. 042"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:1268
+#: src/hud.gd:1283
 msgid "INSPECTION  +%d"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:1268
+#: src/hud.gd:1283
 msgid "INSPECTION  W%d"
 msgstr ""
 
-#: src/hud.gd:1266
+#: src/hud.gd:1281
 msgid "INSPECTION NOW"
 msgstr ""
 
@@ -7500,7 +7631,7 @@ msgstr ""
 msgid "Ice on the sill"
 msgstr ""
 
-#: src/hud.gd:2678
+#: src/hud.gd:2719
 #: src/regional/line/field_cards.gd:117
 #: src/regional/relief/duty.gd:15
 #: src/regional/relief/duty.gd:70
@@ -7532,7 +7663,7 @@ msgid "In 2.5 s it turns that wreck into a Buggy."
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:1581
+#: src/hud.gd:1596
 msgid "In tow    /    Destroy the Picker or cut its line with the Spillway to recover %d scrap"
 msgstr ""
 
@@ -7540,12 +7671,12 @@ msgstr ""
 msgid "Incoming Pontoon vans raise side plates on the lift. Install a Mooring post at the cradle."
 msgstr ""
 
-#: src/regional/yard.gd:170
+#: src/regional/yard.gd:172
 msgid "Infinite"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/regional/yard.gd:1085
+#: src/regional/yard.gd:1106
 msgid "Infinite    /    %d waves held"
 msgstr ""
 
@@ -7577,11 +7708,11 @@ msgstr ""
 msgid "Intake silt"
 msgstr ""
 
-#: src/hud.gd:2539
+#: src/hud.gd:2574
 msgid "Interface size"
 msgstr ""
 
-#: src/main.gd:1029
+#: src/main.gd:1045
 msgid "Interrupt the repair with water or destroy the flatbed"
 msgstr ""
 
@@ -7602,54 +7733,54 @@ msgid "Issued kit"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:685
+#: src/hud.gd:700
 msgid "J    /    Spend scrap to restore 1 %s. Depot full at %d."
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/regional/yard.gd:955
+#: src/regional/yard.gd:974
 msgid "J   +1 %s    −%d"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:866
+#: src/hud.gd:881
 msgid "J   Restore 1 "
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:2237
+#: src/hud.gd:2261
 msgid "Jam +%d%% blast. Heavy splash gets +15%%."
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:510
+#: src/hud.gd:525
 msgid "Jam or wreck ahead? %.0f s warning, then a 3 s ram."
 msgstr ""
 
-#: src/regional/yard.gd:949
+#: src/regional/yard.gd:968
 msgid "K   Return to full duty"
 msgstr ""
 
-#: src/regional/yard.gd:949
+#: src/regional/yard.gd:968
 msgid "K   Second call   /   4 waves"
 msgstr ""
 
-#: src/regional/yard.gd:949
+#: src/regional/yard.gd:968
 msgid "K  Second call"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:2757
+#: src/hud.gd:2798
 msgid "KEEP %d "
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:2753
+#: src/hud.gd:2794
 msgid "KEEP 12 "
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:2753
+#: src/hud.gd:2794
 msgid "KEEP 18 "
 msgstr ""
 
@@ -7657,16 +7788,24 @@ msgstr ""
 msgid "KEEP A RECORD"
 msgstr ""
 
-#: src/hud.gd:2863
+#: src/hud.gd:2904
 msgid "KEEP CURRENT RUN"
 msgstr ""
 
-#: src/hud.gd:2707
+#: src/hud.gd:2748
 msgid "KEEP GOING   /   INFINITE"
 msgstr ""
 
 #: src/catalog.gd:226
 msgid "KEY"
+msgstr ""
+
+#: src/hud.gd:2542
+msgid "KEY BINDINGS"
+msgstr ""
+
+#: src/access/keyboard_desk.gd:120
+msgid "KEYBOARD"
 msgstr ""
 
 #: src/catalog.gd:151
@@ -7689,7 +7828,7 @@ msgstr ""
 msgid "Keep a Gritter on the north road for two Ice runners in a row."
 msgstr ""
 
-#: src/hud.gd:2679
+#: src/hud.gd:2720
 msgid "Keep a fast crew near"
 msgstr ""
 
@@ -7762,12 +7901,12 @@ msgstr ""
 msgid "Keep direct fire within 3 m or use a Stovepipe to shoot over the dust."
 msgstr ""
 
-#: src/hud.gd:2681
+#: src/hud.gd:2722
 msgid "Keep firing as it charges."
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:2252
+#: src/hud.gd:2276
 msgid "Keep firing during the %.1f s ram countdown."
 msgstr ""
 
@@ -7787,7 +7926,7 @@ msgstr ""
 msgid "Keep one bank dry, even before a rise. The pump leaves Spillway water in the road."
 msgstr ""
 
-#: src/hud.gd:2221
+#: src/hud.gd:2245
 msgid "Keep one drum at the berth. Spells cost scrap."
 msgstr ""
 
@@ -7807,7 +7946,7 @@ msgstr ""
 msgid "Keep one heavy in view."
 msgstr ""
 
-#: src/regional/line/training_desk.gd:407
+#: src/regional/line/training_desk.gd:408
 msgid "Keep purchases and turn off training."
 msgstr ""
 
@@ -7924,7 +8063,7 @@ msgstr ""
 msgid "Keep the road in sight. A crossed eye means no crew can see the dray."
 msgstr ""
 
-#: src/hud.gd:2225
+#: src/hud.gd:2249
 msgid "Keep the same six crews through all three."
 msgstr ""
 
@@ -7957,7 +8096,7 @@ msgstr ""
 msgid "Keep three seats. Harder, slower hits."
 msgstr ""
 
-#: src/hud.gd:2233
+#: src/hud.gd:2257
 msgid "Keep water above zero. Each clear counts."
 msgstr ""
 
@@ -7969,11 +8108,15 @@ msgstr ""
 msgid "Keeps marks for 1.5 seconds."
 msgstr ""
 
-#: src/hud.gd:2511
+#: src/hud.gd:2538
 msgid "Keeps your volume settings."
 msgstr ""
 
-#: src/hud.gd:2322
+#: src/access/keyboard_desk.gd:38
+msgid "Keys changed for this session. Could not save the profile."
+msgstr ""
+
+#: src/hud.gd:2346
 msgid "Kill bounties"
 msgstr ""
 
@@ -8005,12 +8148,20 @@ msgstr ""
 msgid "Knock off interrupts the repair. A Spillway can also break the line."
 msgstr ""
 
-#: src/hud.gd:2281
+#: src/hud.gd:2305
 msgid "L    /    FIELD GUIDE"
 msgstr ""
 
+#: src/hud.gd:2580
+msgid "LARGE"
+msgstr ""
+
+#: src/hud.gd:2580
+msgid "LARGER"
+msgstr ""
+
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:1640
+#: src/hud.gd:1655
 msgid "LAST "
 msgstr ""
 
@@ -8026,12 +8177,12 @@ msgstr ""
 msgid "LAST DRAW    /    TWO TANKS    /    −20 WATER"
 msgstr ""
 
-#: src/hud.gd:468
+#: src/hud.gd:483
 msgid "LAST STOP"
 msgstr ""
 
 #: src/fx.gd:397
-#: src/hud.gd:1633
+#: src/hud.gd:1648
 msgid "LAYING"
 msgstr ""
 
@@ -8044,17 +8195,17 @@ msgid "LEAK"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:2637
-#: src/hud.gd:2668
-#: src/regional/yard.gd:1069
+#: src/hud.gd:2678
+#: src/hud.gd:2709
+#: src/regional/yard.gd:1090
 msgid "LEAVE FOR "
 msgstr ""
 
-#: src/hud.gd:2638
+#: src/hud.gd:2679
 msgid "LEAVE FOR TITLE"
 msgstr ""
 
-#: src/hud.gd:2656
+#: src/hud.gd:2697
 msgid "LEAVE THIS STOP?"
 msgstr ""
 
@@ -8062,17 +8213,17 @@ msgstr ""
 msgid "LEFT / RIGHT    CHANGE SECTION"
 msgstr ""
 
-#: src/regional/line/training_desk.gd:354
+#: src/regional/line/training_desk.gd:355
 msgid "LEFT / RIGHT   OR   1–5    INSPECT"
 msgstr ""
 
-#: src/regional/line/training_desk.gd:441
+#: src/regional/line/training_desk.gd:442
 msgid "LEFT / RIGHT   OR   1–9    CHOOSE AN UPGRADE"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
 #: src/field_offer.gd:51
-msgid "LEFT · Q   "
+msgid "LEFT · "
 msgstr ""
 
 #: src/catalog.gd:182
@@ -8105,23 +8256,23 @@ msgstr ""
 msgid "LOCK"
 msgstr ""
 
-#: src/regional/line/training_desk.gd:409
-#: src/regional/line/training_desk.gd:451
-#: src/regional/line/training_desk.gd:479
+#: src/regional/line/training_desk.gd:410
+#: src/regional/line/training_desk.gd:452
+#: src/regional/line/training_desk.gd:480
 #: src/rules/tidal.gd:44
 msgid "LOCKED"
 msgstr ""
 
 #. Preserve named fields. Their order can change.
-#: src/hud.gd:1534
+#: src/hud.gd:1549
 msgid "LOSE {cost} SCRAP"
 msgstr ""
 
-#: src/hud.gd:2431
+#: src/hud.gd:2455
 msgid "LOW"
 msgstr ""
 
-#: src/hud.gd:2271
+#: src/hud.gd:2295
 msgid "LOW   29°"
 msgstr ""
 
@@ -8161,12 +8312,12 @@ msgid "Last Draw"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:1869
+#: src/hud.gd:1884
 msgid "Last Draw   /   %s   /   %s   •   %s"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:1870
+#: src/hud.gd:1885
 msgid "Last Draw   /   %s   /   Takes %d water   •   %s"
 msgstr ""
 
@@ -8184,7 +8335,7 @@ msgstr ""
 msgid "Last Draw takes 4 diesel plus 8 per trailer. Cut the rear tank or stop the cab."
 msgstr ""
 
-#: src/hud.gd:2218
+#: src/hud.gd:2242
 msgid "Last Draw takes 4 plus 8 per tank. Hit the"
 msgstr ""
 
@@ -8203,7 +8354,7 @@ msgstr ""
 msgid "Last crossing"
 msgstr ""
 
-#: src/regional/line/shifts.gd:185
+#: src/regional/line/shifts.gd:186
 msgid "Last defrost"
 msgstr ""
 
@@ -8252,7 +8403,7 @@ msgid "Last tender"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:2805
+#: src/hud.gd:2846
 msgid "Last through the gate    /    "
 msgstr ""
 
@@ -8261,7 +8412,7 @@ msgid "Last trolley stops a tractor at the west bollards while your crews work o
 msgstr ""
 
 #. Preserve named fields. Their order can change.
-#: src/hud.gd:1924
+#: src/hud.gd:1939
 msgid "Lasts {duration} s"
 msgstr ""
 
@@ -8348,25 +8499,25 @@ msgstr ""
 msgid "Leaves a burst for the next aircraft to fly by."
 msgstr ""
 
-#: src/hud.gd:506
+#: src/hud.gd:521
 msgid "Leaves a wreck. Shoves traffic and crushes scrap."
 msgstr ""
 
-#: src/hud.gd:2657
+#: src/hud.gd:2698
 msgid "Leaving discards this attempt and its wave backup."
 msgstr ""
 
-#: src/hud.gd:2646
-#: src/regional/yard.gd:1072
+#: src/hud.gd:2687
+#: src/regional/yard.gd:1093
 msgid "Leaving ends this attempt and clears the wave backup."
 msgstr ""
 
-#: src/hud.gd:2645
-#: src/hud.gd:2659
+#: src/hud.gd:2686
+#: src/hud.gd:2700
 msgid "Leaving ends this run. Your best wave, stars and banked stamps stay on file."
 msgstr ""
 
-#: src/hud.gd:2648
+#: src/hud.gd:2689
 msgid "Leaving ends this trial. Your campaign checkpoint stays in place."
 msgstr ""
 
@@ -8378,6 +8529,10 @@ msgstr ""
 msgid "Ledge run"
 msgstr ""
 
+#: src/access/bindings.gd:18
+msgid "Left refit"
+msgstr ""
+
 #: src/regional/draw/dispatch.gd:15
 msgid "Let one wreck slow the next truck and bank the other."
 msgstr ""
@@ -8387,7 +8542,7 @@ msgid "Let the first Breakers bunch up before the next rush."
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:1751
+#: src/hud.gd:1766
 msgid "Level %d    /    %s"
 msgstr ""
 
@@ -8408,15 +8563,15 @@ msgid "Lift a wreck with the crane before a flatbed can rebuild it."
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:1890
+#: src/hud.gd:1905
 msgid "Lift for %d scrap    /    +%d over a click    /    Clears this jam"
 msgstr ""
 
-#: src/hud.gd:762
+#: src/hud.gd:777
 msgid "Lift its marked wreck"
 msgstr ""
 
-#: src/regional/line/shifts.gd:174
+#: src/regional/line/shifts.gd:175
 msgid "Lift queue"
 msgstr ""
 
@@ -8440,7 +8595,7 @@ msgstr ""
 msgid "Lift timing"
 msgstr ""
 
-#: src/hud.gd:757
+#: src/hud.gd:772
 msgid "Lift wrecks early"
 msgstr ""
 
@@ -8458,6 +8613,10 @@ msgstr ""
 
 #: src/regional/line/last_watch.gd:13
 msgid "Light draught"
+msgstr ""
+
+#: src/regional/line/late_patrols.gd:8
+msgid "Light patrols after the foreman. Check the bridge guns before the next tow."
 msgstr ""
 
 #: src/regional/line/field_cards.gd:37
@@ -8524,7 +8683,7 @@ msgstr ""
 msgid "Listening set"
 msgstr ""
 
-#: src/regional/yard.gd:779
+#: src/regional/yard.gd:798
 msgid "Load already claimed"
 msgstr ""
 
@@ -8542,6 +8701,10 @@ msgstr ""
 
 #: src/regional/line/field_cards.gd:83
 msgid "Lob a shell over the screen or shove the lorry with Wrecking ball."
+msgstr ""
+
+#: src/access/bindings.gd:19
+msgid "Local equipment"
 msgstr ""
 
 #: src/regional/canal/definition.gd:69
@@ -8575,7 +8738,7 @@ msgid "Locked winch"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:1746
+#: src/hud.gd:1761
 msgid "Locks this post to the %s path.   "
 msgstr ""
 
@@ -8633,7 +8796,7 @@ msgstr ""
 msgid "Longer hold"
 msgstr ""
 
-#: src/hud.gd:1652
+#: src/hud.gd:1667
 msgid "Longer hold. One kill mark."
 msgstr ""
 
@@ -8654,15 +8817,15 @@ msgstr ""
 msgid "Loose return"
 msgstr ""
 
-#: src/hud.gd:2372
+#: src/hud.gd:2396
 msgid "Loose wrecks pay at wave clear"
 msgstr ""
 
-#: src/regional/yard.gd:1029
+#: src/regional/yard.gd:1049
 msgid "Loose wrecks pay at wave clear."
 msgstr ""
 
-#: src/hud.gd:916
+#: src/hud.gd:931
 msgid "Loose wrecks pay at wave clear. Click early to beat a Picker."
 msgstr ""
 
@@ -8670,7 +8833,7 @@ msgstr ""
 msgid "Loose wrecks pay at wave clear. Only clicks count toward Hand salvage."
 msgstr ""
 
-#: src/hud.gd:2242
+#: src/hud.gd:2266
 msgid "Loose wrecks pay out at wave clear."
 msgstr ""
 
@@ -8708,7 +8871,7 @@ msgstr ""
 msgid "Low slack"
 msgstr ""
 
-#: src/hud.gd:2433
+#: src/hud.gd:2457
 msgid "Low uses fewer effects. Shadows need High."
 msgstr ""
 
@@ -8720,7 +8883,7 @@ msgstr ""
 msgid "Lower works"
 msgstr ""
 
-#: src/hud.gd:2519
+#: src/hud.gd:2547
 msgid "Lowers detail if the game slows down."
 msgstr ""
 
@@ -8728,19 +8891,11 @@ msgstr ""
 msgid "Lunch carts"
 msgstr ""
 
-#: src/hud.gd:2007
-msgid "M    /    Mute sound"
-msgstr ""
-
-#: src/hud.gd:2007
-msgid "M    /    Restore sound"
-msgstr ""
-
-#: src/hud.gd:2641
-#: src/hud.gd:2666
-#: src/hud.gd:2710
-#: src/hud.gd:2723
-#: src/hud.gd:2854
+#: src/hud.gd:2682
+#: src/hud.gd:2707
+#: src/hud.gd:2751
+#: src/hud.gd:2764
+#: src/hud.gd:2895
 msgid "MAIN MENU"
 msgstr ""
 
@@ -8752,7 +8907,7 @@ msgstr ""
 msgid "MEDICINE"
 msgstr ""
 
-#: src/hud.gd:2431
+#: src/hud.gd:2455
 msgid "MEDIUM"
 msgstr ""
 
@@ -8760,11 +8915,11 @@ msgstr ""
 msgid "MEDS"
 msgstr ""
 
-#: src/hud.gd:2594
+#: src/hud.gd:2635
 msgid "MISSED"
 msgstr ""
 
-#: src/hud.gd:480
+#: src/hud.gd:495
 msgid "MUTE"
 msgstr ""
 
@@ -8773,7 +8928,7 @@ msgid "Machine guns only chip the last quarter of a jacketed tank."
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/profile.gd:215
+#: src/profile.gd:217
 msgid "Main 06/%s/%d/%d"
 msgstr ""
 
@@ -8788,11 +8943,11 @@ msgid "Manifold trucks charge both roads before Head of line."
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:2804
+#: src/hud.gd:2845
 msgid "Manual salvage    /    %d of %d wrecks banked"
 msgstr ""
 
-#: src/hud.gd:2313
+#: src/hud.gd:2337
 msgid "Manual salvage only"
 msgstr ""
 
@@ -8870,7 +9025,7 @@ msgstr ""
 msgid "Medium"
 msgstr ""
 
-#: src/hud.gd:2434
+#: src/hud.gd:2458
 msgid "Medium uses only ground shadows."
 msgstr ""
 
@@ -8921,7 +9076,7 @@ msgstr ""
 msgid "Mooring winch"
 msgstr ""
 
-#: src/regional/line/shifts.gd:89
+#: src/regional/line/shifts.gd:90
 msgid "Mortars or mixed fire break a Bowser’s new jacket."
 msgstr ""
 
@@ -8930,8 +9085,8 @@ msgstr ""
 msgid "Most diesel held    /    %d"
 msgstr ""
 
-#: src/hud.gd:2742
-#: src/regional/yard.gd:1095
+#: src/hud.gd:2783
+#: src/regional/yard.gd:1116
 msgid "Most impact this shift"
 msgstr ""
 
@@ -8943,36 +9098,40 @@ msgstr ""
 msgid "Move one gun between roads."
 msgstr ""
 
-#: src/hud.gd:2528
+#: src/hud.gd:2556
 msgid "Move to the top or bottom to show them."
 msgstr ""
 
-#: src/hud.gd:2509
+#: src/hud.gd:2536
 msgid "Music"
 msgstr ""
 
-#: src/hud.gd:2511
+#: src/hud.gd:2538
 msgid "Mute all sound"
 msgstr ""
 
-#: src/regional/yard.gd:945
+#: src/access/bindings.gd:15
+msgid "Mute sound"
+msgstr ""
+
+#: src/regional/yard.gd:964
 msgid "N   Back shift"
 msgstr ""
 
-#: src/regional/yard.gd:945
+#: src/regional/yard.gd:964
 msgid "N   Full shift"
 msgstr ""
 
-#: src/regional/line/training_desk.gd:482
+#: src/regional/line/training_desk.gd:483
 msgid "NEED A STAMP"
 msgstr ""
 
-#: src/regional/line/training_desk.gd:412
+#: src/regional/line/training_desk.gd:413
 msgid "NEED STAMPS"
 msgstr ""
 
 #. Preserve named fields. Their order can change.
-#: src/hud.gd:1554
+#: src/hud.gd:1569
 msgid "NEED {cost} SCRAP"
 msgstr ""
 
@@ -8988,8 +9147,8 @@ msgstr ""
 msgid "NEW VEHICLE"
 msgstr ""
 
-#: src/ending.gd:143
-#: src/hud.gd:710
+#: src/ending.gd:158
+#: src/hud.gd:725
 msgid "NEXT"
 msgstr ""
 
@@ -8997,20 +9156,20 @@ msgstr ""
 msgid "NEXT   ›"
 msgstr ""
 
-#: src/ending.gd:782
+#: src/ending.gd:797
 msgid "NEXT INLAND"
 msgstr ""
 
 #. Preserve named fields. Their order can change.
-#: src/hud.gd:2706
+#: src/hud.gd:2747
 msgid "NEXT STOP   /   {stop}"
 msgstr ""
 
-#: src/hud.gd:2689
+#: src/hud.gd:2730
 msgid "NEXT TRY"
 msgstr ""
 
-#: src/hud.gd:467
+#: src/hud.gd:482
 msgid "NO ACTIVE SHIFT"
 msgstr ""
 
@@ -9055,7 +9214,7 @@ msgstr ""
 msgid "NO ROAD"
 msgstr ""
 
-#: src/hud.gd:2628
+#: src/hud.gd:2669
 msgid "NO SLOT"
 msgstr ""
 
@@ -9063,7 +9222,7 @@ msgstr ""
 msgid "NO SPARE"
 msgstr ""
 
-#: src/hud.gd:1643
+#: src/hud.gd:1658
 msgid "NO TARGET"
 msgstr ""
 
@@ -9071,11 +9230,11 @@ msgstr ""
 msgid "NO TENDER LEAKS"
 msgstr ""
 
-#: src/hud.gd:2293
+#: src/hud.gd:2317
 msgid "NOT YET SEEN"
 msgstr ""
 
-#: src/hud.gd:1676
+#: src/hud.gd:1691
 msgid "Narrow jet spares wrecks"
 msgstr ""
 
@@ -9089,11 +9248,11 @@ msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
 #: src/game.gd:493
-#: src/main.gd:1044
-#: src/main.gd:548
-#: src/main.gd:958
-#: src/regional/yard.gd:392
-#: src/regional/yard.gd:714
+#: src/main.gd:1060
+#: src/main.gd:564
+#: src/main.gd:974
+#: src/regional/yard.gd:395
+#: src/regional/yard.gd:733
 msgid "Need %d more scrap"
 msgstr ""
 
@@ -9110,8 +9269,8 @@ msgid "Needs a low road in reach"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/main.gd:937
-#: src/regional/yard.gd:695
+#: src/main.gd:953
+#: src/regional/yard.gd:714
 msgid "Needs a target, a ready valve and 2 "
 msgstr ""
 
@@ -9119,22 +9278,22 @@ msgstr ""
 msgid "Needs room for both landings"
 msgstr ""
 
-#: src/hud.gd:1661
+#: src/hud.gd:1676
 msgid "New ability, same base stats"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:1610
+#: src/hud.gd:1625
 msgid "Next light crossing adds %d    /    Limit %d"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:2361
+#: src/hud.gd:2385
 msgid "Next repair    /    %d scrap for 1 %s"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:2370
+#: src/hud.gd:2394
 msgid "Next seal after wave %d"
 msgstr ""
 
@@ -9276,7 +9435,7 @@ msgstr ""
 msgid "No posts on the west salt bank."
 msgstr ""
 
-#: src/hud.gd:2212
+#: src/hud.gd:2236
 msgid "No pump. Cover the flooded banks."
 msgstr ""
 
@@ -9284,7 +9443,7 @@ msgstr ""
 msgid "No record yet"
 msgstr ""
 
-#: src/regional/yard.gd:676
+#: src/regional/yard.gd:695
 msgid "No repair window on a four-wave shift"
 msgstr ""
 
@@ -9293,11 +9452,11 @@ msgid "No road across"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:683
+#: src/hud.gd:698
 msgid "No spare seals. Finish wave %d for another repair at %d scrap."
 msgstr ""
 
-#: src/regional/line/shifts.gd:183
+#: src/regional/line/shifts.gd:184
 msgid "No spare steam"
 msgstr ""
 
@@ -9306,7 +9465,7 @@ msgid "No sump pump"
 msgstr ""
 
 #: src/regional/line/trade.gd:114
-#: src/regional/line/training_desk.gd:115
+#: src/regional/line/training_desk.gd:116
 msgid "No training"
 msgstr ""
 
@@ -9319,7 +9478,7 @@ msgid "North clear. A second crew at the west bend can catch stragglers."
 msgstr ""
 
 #: src/regional/thaw/play.gd:40
-msgid "North clear. Select the east Ratchet and press Q to upgrade."
+msgid "North clear. Select the east Ratchet and upgrade it."
 msgstr ""
 
 #: src/regional/line/desk.gd:339
@@ -9327,17 +9486,18 @@ msgid "Not yet held"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:2520
+#: src/hud.gd:2548
 msgid "Now %s. Pick a quality to try again."
 msgstr ""
 
-#: src/regional/yard.gd:1064
+#: src/regional/yard.gd:1085
 msgid "O   /   STAND DOWN"
 msgstr ""
 
-#: src/hud.gd:1790
-#: src/hud.gd:2491
-#: src/hud.gd:2531
+#: src/hud.gd:1805
+#: src/hud.gd:2515
+#: src/hud.gd:2559
+#: src/hud.gd:2583
 msgid "OFF"
 msgstr ""
 
@@ -9345,8 +9505,8 @@ msgstr ""
 msgid "OIL"
 msgstr ""
 
-#: src/hud.gd:1790
-#: src/hud.gd:2491
+#: src/hud.gd:1805
+#: src/hud.gd:2515
 msgid "ON"
 msgstr ""
 
@@ -9363,7 +9523,7 @@ msgstr ""
 msgid "ON DUTY"
 msgstr ""
 
-#: src/hud.gd:2531
+#: src/hud.gd:2559
 msgid "ON HOVER"
 msgstr ""
 
@@ -9371,7 +9531,7 @@ msgstr ""
 msgid "ON THE ROAD"
 msgstr ""
 
-#: src/hud.gd:2594
+#: src/hud.gd:2635
 msgid "ON TRACK"
 msgstr ""
 
@@ -9402,7 +9562,7 @@ msgstr ""
 msgid "OPTIONAL SPELLS"
 msgstr ""
 
-#: src/hud.gd:2194
+#: src/hud.gd:2209
 msgid "OPTIONAL SPELLS    /    PRESS A KEY AND CLICK THE ROAD"
 msgstr ""
 
@@ -9415,32 +9575,32 @@ msgstr ""
 msgid "ORE TRAIN    /    GATES IN %d s"
 msgstr ""
 
-#: src/ending.gd:740
+#: src/ending.gd:755
 msgid "ORIGINAL SCORE"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:443
+#: src/hud.gd:458
 msgid "OT "
 msgstr ""
 
-#: src/hud.gd:2271
+#: src/hud.gd:2295
 msgid "OVERHEAD   48°"
 msgstr ""
 
-#: src/hud.gd:1374
-#: src/hud.gd:2818
-#: src/hud.gd:2861
+#: src/hud.gd:1389
+#: src/hud.gd:2859
+#: src/hud.gd:2902
 msgid "OVERTIME"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:2233
+#: src/hud.gd:2257
 msgid "OVERTIME    /    "
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:2590
+#: src/hud.gd:2631
 msgid "OVERTIME    /    %d COMPLETE    •    BEST    %d    •    %s"
 msgstr ""
 
@@ -9448,7 +9608,7 @@ msgstr ""
 msgid "OVERTIME    /    NO STARS"
 msgstr ""
 
-#: src/hud.gd:1445
+#: src/hud.gd:1460
 msgid "Off"
 msgstr ""
 
@@ -9480,7 +9640,7 @@ msgstr ""
 msgid "On Drought, ARMOUR IN warns of 36 plates and an 8 s rush. Focus fire before it accelerates."
 msgstr ""
 
-#: src/regional/line/shifts.gd:182
+#: src/regional/line/shifts.gd:183
 msgid "On both banks"
 msgstr ""
 
@@ -9501,7 +9661,7 @@ msgstr ""
 msgid "One Bowser wreck on the bridge can stop both approaches."
 msgstr ""
 
-#: src/regional/line/shifts.gd:176
+#: src/regional/line/shifts.gd:177
 msgid "One brake left"
 msgstr ""
 
@@ -9518,7 +9678,7 @@ msgid "One cart takes two diesel. Break it in the open."
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:1576
+#: src/hud.gd:1591
 msgid "One crush blocked    /    "
 msgstr ""
 
@@ -9566,7 +9726,7 @@ msgstr ""
 msgid "One upgrade left on this path."
 msgstr ""
 
-#: src/main.gd:908
+#: src/main.gd:924
 msgid "One use per wave"
 msgstr ""
 
@@ -9582,16 +9742,12 @@ msgstr ""
 msgid "Only clear ground lets crews collect scrap for you."
 msgstr ""
 
-#: src/hud.gd:2245
+#: src/hud.gd:2269
 msgid "Only numbered pads carry towers."
 msgstr ""
 
 #: src/regional/canal/play.gd:27
 msgid "Only one crossing at a time. Stovepipe hits the queue. Long sight covers the east bend."
-msgstr ""
-
-#: src/regional/dock/play.gd:8
-msgid "Only one truck fits. F holds it for 3.2 seconds and opens a sling. One call each wave."
 msgstr ""
 
 #: src/regional/line/field_cards.gd:90
@@ -9602,7 +9758,7 @@ msgstr ""
 msgid "Only the pump gate has a working lamp."
 msgstr ""
 
-#: src/hud.gd:2374
+#: src/hud.gd:2398
 msgid "Only wrecks you collect by hand count toward the contract."
 msgstr ""
 
@@ -9610,7 +9766,7 @@ msgstr ""
 msgid "Open cases"
 msgstr ""
 
-#: src/hud.gd:2062
+#: src/hud.gd:2077
 msgid "Open concrete pad"
 msgstr ""
 
@@ -9622,7 +9778,7 @@ msgstr ""
 msgid "Open quick help"
 msgstr ""
 
-#: src/hud.gd:2003
+#: src/hud.gd:2018
 msgid "Open scrap ledger"
 msgstr ""
 
@@ -9642,11 +9798,11 @@ msgstr ""
 msgid "Open turnout"
 msgstr ""
 
-#: src/hud.gd:2322
+#: src/hud.gd:2346
 msgid "Opening stock"
 msgstr ""
 
-#: src/hud.gd:764
+#: src/hud.gd:779
 msgid "Opens all gates"
 msgstr ""
 
@@ -9663,13 +9819,13 @@ msgid "Optical bar"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/regional/yard.gd:1046
+#: src/regional/yard.gd:1066
 msgid "Optional    /    Press a key and click the road.       "
 msgstr ""
 
-#. Check surrounding text. This may be a formatted fragment.
+#. Preserve named fields. Their order can change.
 #: src/lesson.gd:690
-msgid "Optional   /   B   Spillway slows a queue for %d scrap."
+msgid "Optional   /   {key}   Spillway slows a queue for {cost} scrap."
 msgstr ""
 
 #: src/field_refits.gd:24
@@ -9680,7 +9836,7 @@ msgstr ""
 msgid "Outpatient run"
 msgstr ""
 
-#: src/regional/line/shifts.gd:90
+#: src/regional/line/shifts.gd:91
 msgid "Outriders dodge heavy shells. Cover the shoulder with a fast gun."
 msgstr ""
 
@@ -9722,36 +9878,28 @@ msgid "Over the lock"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/regional/yard.gd:1083
+#: src/regional/yard.gd:1104
 msgid "Overtime    /    %d waves held"
 msgstr ""
 
-#: src/regional/yard.gd:951
+#: src/regional/yard.gd:970
 msgid "Overtime. Hold out as long as you can. Pause between waves to stand down."
-msgstr ""
-
-#: src/hud.gd:1997
-msgid "P    /    Pause and choose Crew van to replace one crew with no posts on the road."
-msgstr ""
-
-#: src/hud.gd:2009
-msgid "P    /    Pause and settings"
 msgstr ""
 
 #: src/regional/line/desk.gd:382
 msgid "P    CAMPAIGN         C    CHALLENGE         I    INFINITE"
 msgstr ""
 
-#: src/regional/line/training_desk.gd:278
+#: src/regional/line/training_desk.gd:279
 msgid "P    PRACTICE"
 msgstr ""
 
-#: src/regional/yard.gd:1062
+#: src/regional/yard.gd:1083
 #: src/rehearsal.gd:10
 msgid "P   /   RESUME"
 msgstr ""
 
-#: src/regional/line/training_desk.gd:380
+#: src/regional/line/training_desk.gd:381
 msgid "PAID"
 msgstr ""
 
@@ -9759,24 +9907,24 @@ msgstr ""
 msgid "PAN"
 msgstr ""
 
-#: src/hud.gd:442
+#: src/hud.gd:457
 msgid "PASS"
 msgstr ""
 
-#: src/regional/yard.gd:846
+#: src/regional/yard.gd:865
 msgid "PATCH"
 msgstr ""
 
-#: src/hud.gd:1193
+#: src/hud.gd:1208
 msgid "PAUSE"
 msgstr ""
 
-#: src/hud.gd:2606
-#: src/regional/yard.gd:1054
+#: src/hud.gd:2647
+#: src/regional/yard.gd:1075
 msgid "PAUSED"
 msgstr ""
 
-#: src/hud.gd:2596
+#: src/hud.gd:2637
 msgid "PENDING"
 msgstr ""
 
@@ -9784,8 +9932,8 @@ msgstr ""
 msgid "PG UP  /  PG DN"
 msgstr ""
 
-#: src/hud.gd:646
-#: src/hud.gd:648
+#: src/hud.gd:661
+#: src/hud.gd:663
 msgid "PICK"
 msgstr ""
 
@@ -9798,7 +9946,7 @@ msgid "PICKER    /    COLLECT BEFORE TOW"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/regional/yard.gd:1065
+#: src/regional/yard.gd:1086
 msgid "PLANNING WAVE %02d"
 msgstr ""
 
@@ -9806,7 +9954,7 @@ msgstr ""
 msgid "PLAY"
 msgstr ""
 
-#: src/hud.gd:1529
+#: src/hud.gd:1544
 msgid "PRACTICE"
 msgstr ""
 
@@ -9823,7 +9971,11 @@ msgstr ""
 msgid "PRESET"
 msgstr ""
 
-#: src/hud.gd:2213
+#: src/access/keyboard_desk.gd:132
+msgid "PRESS KEY"
+msgstr ""
+
+#: src/hud.gd:2237
 msgid "PROTECT THE DEPOT"
 msgstr ""
 
@@ -9831,7 +9983,7 @@ msgstr ""
 msgid "PROTECT THE DEPOT   /   ZERO WATER LOSES"
 msgstr ""
 
-#: src/hud.gd:2213
+#: src/hud.gd:2237
 msgid "PROTECT THE DIESEL DEPOT"
 msgstr ""
 
@@ -9845,7 +9997,7 @@ msgstr ""
 msgid "PUMP"
 msgstr ""
 
-#: src/hud.gd:1527
+#: src/hud.gd:1542
 msgid "PUMP DRILL"
 msgstr ""
 
@@ -9873,7 +10025,7 @@ msgstr ""
 msgid "Paired listening cups follow aircraft over the road and beyond it."
 msgstr ""
 
-#: src/hud.gd:2272
+#: src/hud.gd:2296
 msgid "Pan   /   Arrows, middle drag or two-finger scroll     Zoom   /   + −, wheel or pinch     K   /   Tilt     Home or 0   /   Whole map"
 msgstr ""
 
@@ -9903,11 +10055,11 @@ msgid "Pass the shove down four cabs. Hit each for half damage."
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:2262
+#: src/hud.gd:2286
 msgid "Passes jams. Faster on shoulders from wave %d."
 msgstr ""
 
-#: src/hud.gd:504
+#: src/hud.gd:519
 msgid "Passes jams. Faster on shoulders from wave 6."
 msgstr ""
 
@@ -9915,7 +10067,7 @@ msgstr ""
 msgid "Patch a damaged tank before or during a wave. The depot cannot hold more than its starting supply."
 msgstr ""
 
-#: src/hud.gd:2676
+#: src/hud.gd:2717
 #: src/regional/line/field_cards.gd:103
 #: src/regional/mill/play.gd:10
 #: src/regional/mill/register.gd:57
@@ -9928,23 +10080,28 @@ msgstr ""
 msgid "Patch balloons follow Bowsers on both roads."
 msgstr ""
 
-#: src/regional/line/shifts.gd:162
+#: src/regional/line/shifts.gd:163
 msgid "Patch by lantern"
 msgstr ""
 
+#. Preserve named fields. Their order can change.
 #: src/regional/mill/play.gd:30
-msgid "Patch in progress. Press B and click the Bowser or stop the balloon."
+msgid "Patch in progress. Press {key} and click the Bowser or stop the balloon."
 msgstr ""
 
 #: src/regional/mill/play.gd:30
 msgid "Patch in progress. Stop the balloon or the Bowser."
 msgstr ""
 
-#: src/regional/yard.gd:638
+#: src/access/bindings.gd:14
+msgid "Pause"
+msgstr ""
+
+#: src/regional/yard.gd:657
 msgid "Pause and restart to change the contract"
 msgstr ""
 
-#: src/hud.gd:2365
+#: src/hud.gd:2389
 msgid "Pause between waves from wave 6 for one change."
 msgstr ""
 
@@ -9952,7 +10109,7 @@ msgstr ""
 msgid "Pause between waves from wave 6."
 msgstr ""
 
-#: src/hud.gd:2234
+#: src/hud.gd:2258
 msgid "Pause between waves to stand down."
 msgstr ""
 
@@ -10042,7 +10199,7 @@ msgid "Picker"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:1584
+#: src/hud.gd:1599
 msgid "Picker attaching    /    Click now for %d scrap or break the hook with the Spillway"
 msgstr ""
 
@@ -10078,7 +10235,7 @@ msgstr ""
 msgid "Pierce"
 msgstr ""
 
-#: src/hud.gd:1675
+#: src/hud.gd:1690
 msgid "Pierce Augers’ drill shields"
 msgstr ""
 
@@ -10122,7 +10279,7 @@ msgstr ""
 msgid "Pitch seal"
 msgstr ""
 
-#: src/hud.gd:2685
+#: src/hud.gd:2726
 msgid "Place a crew at a bend"
 msgstr ""
 
@@ -10131,7 +10288,7 @@ msgid "Place a crew or fit a branch to record it."
 msgstr ""
 
 #. Preserve named fields. Their order can change.
-#: src/regional/yard.gd:938
+#: src/regional/yard.gd:957
 msgid "Place a crew. Raiders take {resource}. At zero you lose."
 msgstr ""
 
@@ -10214,7 +10371,7 @@ msgstr ""
 msgid "Post a fast gun for the riders behind the first sling."
 msgstr ""
 
-#: src/hud.gd:2530
+#: src/hud.gd:2558
 msgid "Post stage tags"
 msgstr ""
 
@@ -10256,40 +10413,12 @@ msgid "Preparing %s    /    %s"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/regional/yard.gd:646
+#: src/regional/yard.gd:665
 msgid "Press "
 msgstr ""
 
 #: src/catalog.gd:201
 msgid "Press B and click anywhere on the road to slow traffic, break a tow or stop a repair."
-msgstr ""
-
-#: src/hud.gd:1940
-msgid "Press B now to stop the ram"
-msgstr ""
-
-#: src/lesson.gd:604
-msgid "Press C or select Crane for a full payout."
-msgstr ""
-
-#: src/lesson.gd:578
-msgid "Press C or select Pump to close the passing lane."
-msgstr ""
-
-#: src/regional/line/last_watch.gd:95
-msgid "Press F to hold the first sling away from the diesel tanks."
-msgstr ""
-
-#: src/regional/line/last_watch.gd:47
-msgid "Press F when the Floating workshop stops to fit armour."
-msgstr ""
-
-#: src/regional/dock/play.gd:13
-msgid "Press F while it pauses or have a Checkweigher cover the lift to stop twelve plates."
-msgstr ""
-
-#: src/regional/line/field_cards.gd:45
-msgid "Press F while the workshop pauses in the lift to stop the repair."
 msgstr ""
 
 #: src/lesson.gd:621
@@ -10313,34 +10442,55 @@ msgstr ""
 msgid "Press Space or click Start wave when you’re ready."
 msgstr ""
 
-#: src/lesson.gd:565
-msgid "Press Space to practise saving a wreck from a Picker."
-msgstr ""
-
-#. Check surrounding text. This may be a formatted fragment.
-#: src/lesson.gd:662
-msgid "Press U to buy %s for %d scrap."
-msgstr ""
-
-#: src/hud.gd:916
+#: src/hud.gd:931
 msgid "Press V to change automatic scrap collection."
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:2071
+#: src/hud.gd:2086
 msgid "Press V to take all %d scrap before the next wave."
 msgstr ""
 
-#: src/hud.gd:2023
+#: src/hud.gd:2038
 msgid "Press V to take it first."
 msgstr ""
 
-#: src/regional/line/shifts.gd:167
+#: src/regional/line/shifts.gd:168
 msgid "Press fit"
 msgstr ""
 
 #: src/regional/line/field_cards.gd:481
 msgid "Press the key and click the road. Each wave resets the cooldown."
+msgstr ""
+
+#. Preserve named fields. Their order can change.
+#: src/hud.gd:1955
+msgid "Press {key} now to stop the ram"
+msgstr ""
+
+#. Preserve named fields. Their order can change.
+#: src/lesson.gd:555
+msgid "Press {key} or click Start wave when you’re ready."
+msgstr ""
+
+#. Preserve named fields. Their order can change.
+#: src/lesson.gd:604
+msgid "Press {key} or select Crane for a full payout."
+msgstr ""
+
+#. Preserve named fields. Their order can change.
+#: src/lesson.gd:578
+msgid "Press {key} or select Pump to close the passing lane."
+msgstr ""
+
+#. Preserve named fields. Their order can change.
+#: src/lesson.gd:662
+msgid "Press {key} to buy {step} for {cost} scrap."
+msgstr ""
+
+#. Preserve named fields. Their order can change.
+#: src/lesson.gd:565
+msgid "Press {key} to practise saving a wreck from a Picker."
 msgstr ""
 
 #: src/field_refits.gd:33
@@ -10372,7 +10522,7 @@ msgstr ""
 msgid "Protect both roads where they join. A Road comb can slow a last sprint to the gate."
 msgstr ""
 
-#: src/hud.gd:1060
+#: src/hud.gd:1075
 msgid "Protect the depot. Stand down between waves before the water runs out."
 msgstr ""
 
@@ -10412,7 +10562,7 @@ msgstr ""
 msgid "Pull down its floats with Mooring post."
 msgstr ""
 
-#: src/hud.gd:1653
+#: src/hud.gd:1668
 msgid "Pull light vehicles back. Pickers need 1.5 extra seconds in range."
 msgstr ""
 
@@ -10448,11 +10598,11 @@ msgstr ""
 msgid "Pump the bank before it arrives."
 msgstr ""
 
-#: src/hud.gd:758
+#: src/hud.gd:773
 msgid "Pump wet banks"
 msgstr ""
 
-#: src/hud.gd:35
+#: src/hud.gd:36
 msgid "Push"
 msgstr ""
 
@@ -10533,26 +10683,21 @@ msgstr ""
 msgid "Q / E"
 msgstr ""
 
-#: src/lesson.gd:665
-msgid "Q for longer bursts or E to track Gliders faster."
-msgstr ""
-
 #: src/catalog.gd:182
 #: src/catalog.gd:183
 #: src/catalog.gd:193
-#: src/regional/line/field_cards.gd:433
 msgid "QE"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:2279
+#: src/hud.gd:2303
 msgid "QUICK HELP     /     "
 msgstr ""
 
 #: src/catalog.gd:342
-#: src/hud.gd:2799
-#: src/hud.gd:468
-#: src/hud.gd:472
+#: src/hud.gd:2840
+#: src/hud.gd:483
+#: src/hud.gd:487
 #: src/regional/line/desk.gd:421
 msgid "QUICK PLAY"
 msgstr ""
@@ -10562,7 +10707,7 @@ msgid "QUICK PLAY     /     ORIGINAL FOUR"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:494
+#: src/hud.gd:509
 msgid "QUICK PLAY    /    "
 msgstr ""
 
@@ -10574,7 +10719,7 @@ msgstr ""
 msgid "QUICK WINCH"
 msgstr ""
 
-#: src/hud.gd:475
+#: src/hud.gd:490
 msgid "QUIT"
 msgstr ""
 
@@ -10623,6 +10768,10 @@ msgstr ""
 msgid "Queues"
 msgstr ""
 
+#: src/access/bindings.gd:14
+msgid "Quick help"
+msgstr ""
+
 #: src/field_refits.gd:35
 msgid "Quick hook"
 msgstr ""
@@ -10639,11 +10788,11 @@ msgstr ""
 msgid "R    /    CHOOSE SIX CREWS"
 msgstr ""
 
-#: src/hud.gd:2013
+#: src/hud.gd:2028
 msgid "R    /    Quick winch    •    1 s for up to 18 scrap. Click first for full value."
 msgstr ""
 
-#: src/hud.gd:2013
+#: src/hud.gd:2028
 msgid "R    /    Reel in one loose wreck in 2.25 s. Pickers interrupt. Click early to beat a crush."
 msgstr ""
 
@@ -10651,12 +10800,12 @@ msgstr ""
 msgid "R    CREWS"
 msgstr ""
 
-#: src/regional/line/training_desk.gd:285
+#: src/regional/line/training_desk.gd:286
 msgid "R    REFUND ALL"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:1790
+#: src/hud.gd:1805
 msgid "R  REEL "
 msgstr ""
 
@@ -10670,19 +10819,19 @@ msgid "RAIL"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:957
+#: src/hud.gd:972
 msgid "RAM IN %.1f s"
 msgstr ""
 
-#: src/hud.gd:956
+#: src/hud.gd:971
 msgid "RAM READY"
 msgstr ""
 
-#: src/hud.gd:959
+#: src/hud.gd:974
 msgid "RAM RESETTING"
 msgstr ""
 
-#: src/hud.gd:958
+#: src/hud.gd:973
 msgid "RAMMING"
 msgstr ""
 
@@ -10692,20 +10841,20 @@ msgid "RANGE"
 msgstr ""
 
 #: src/catalog.gd:376
-#: src/hud.gd:2237
+#: src/hud.gd:2261
 msgid "READ THE QUEUE"
 msgstr ""
 
-#: src/hud.gd:1635
-#: src/hud.gd:648
-#: src/main.gd:908
+#: src/hud.gd:1650
+#: src/hud.gd:663
+#: src/main.gd:924
 #: src/rules/exchange.gd:27
 #: src/rules/tidal.gd:45
 msgid "READY"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:1552
+#: src/hud.gd:1567
 msgid "READY IN %d s"
 msgstr ""
 
@@ -10719,20 +10868,20 @@ msgstr ""
 msgid "RECORDS"
 msgstr ""
 
-#: src/hud.gd:1527
+#: src/hud.gd:1542
 msgid "REFIT DRILL"
 msgstr ""
 
-#: src/regional/line/training_desk.gd:476
+#: src/regional/line/training_desk.gd:477
 msgid "REFUND"
 msgstr ""
 
-#: src/regional/line/training_desk.gd:504
+#: src/regional/line/training_desk.gd:505
 msgid "REFUND ALL TRAINING?"
 msgstr ""
 
-#: src/hud.gd:2506
-#: src/hud.gd:386
+#: src/hud.gd:2533
+#: src/hud.gd:401
 #: src/regional/line/desk.gd:417
 msgid "REGIONAL LINE"
 msgstr ""
@@ -10750,7 +10899,7 @@ msgstr ""
 msgid "REGIONAL LINE    /    DISPATCH"
 msgstr ""
 
-#: src/regional/line/training_desk.gd:439
+#: src/regional/line/training_desk.gd:440
 msgid "REGIONAL LINE    /    SPELL UPGRADES"
 msgstr ""
 
@@ -10762,7 +10911,7 @@ msgstr ""
 msgid "RELIEF"
 msgstr ""
 
-#: src/hud.gd:1541
+#: src/hud.gd:1556
 msgid "REMAIN"
 msgstr ""
 
@@ -10772,11 +10921,11 @@ msgid "REPAIR"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:2846
+#: src/hud.gd:2887
 msgid "REPAIRS    %d            WRECKS SAVED    %d            WAVES CLEARED    %d"
 msgstr ""
 
-#: src/hud.gd:2860
+#: src/hud.gd:2901
 msgid "REPLACE CHECKPOINT?"
 msgstr ""
 
@@ -10815,25 +10964,33 @@ msgstr ""
 msgid "RESTART"
 msgstr ""
 
-#: src/hud.gd:2631
-#: src/hud.gd:2634
-#: src/hud.gd:2724
-#: src/regional/yard.gd:1070
+#: src/hud.gd:2672
+#: src/hud.gd:2675
+#: src/hud.gd:2765
+#: src/regional/yard.gd:1091
 msgid "RESTART STOP"
 msgstr ""
 
-#: src/hud.gd:2617
+#: src/access/keyboard_desk.gd:137
+msgid "RESTORE DEFAULT KEYS"
+msgstr ""
+
+#: src/hud.gd:2658
 msgid "RESUME"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:2619
+#: src/hud.gd:2660
 msgid "RETRY WAVE %02d"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
 #: src/field_offer.gd:51
-msgid "RIGHT · E   "
+msgid "RIGHT · "
+msgstr ""
+
+#: src/access/keyboard_desk.gd:10
+msgid "ROAD"
 msgstr ""
 
 #: src/hud_alert.gd:12
@@ -10841,11 +10998,11 @@ msgid "ROAD BOSS    /    STOP THE PASS"
 msgstr ""
 
 #. Preserve named fields. Their order can change.
-#: src/hud.gd:941
+#: src/hud.gd:956
 msgid "ROAD CLEAR     /     +{scrap} SCRAP"
 msgstr ""
 
-#: src/hud.gd:1431
+#: src/hud.gd:1446
 msgid "ROADBLOCK"
 msgstr ""
 
@@ -10853,7 +11010,7 @@ msgstr ""
 msgid "ROUTE SURVEY"
 msgstr ""
 
-#: src/hud.gd:641
+#: src/hud.gd:656
 msgid "RUNNING"
 msgstr ""
 
@@ -10877,7 +11034,7 @@ msgstr ""
 msgid "Rag picker"
 msgstr ""
 
-#: src/regional/yard.gd:359
+#: src/regional/yard.gd:362
 msgid "Raider"
 msgstr ""
 
@@ -10895,7 +11052,7 @@ msgid "Raiders take water at the depot. Stop every convoy. Lose the last water a
 msgstr ""
 
 #. Preserve named fields. Their order can change.
-#: src/regional/yard.gd:940
+#: src/regional/yard.gd:959
 msgid "Raiders take {resource}. At zero you lose."
 msgstr ""
 
@@ -10955,7 +11112,7 @@ msgstr ""
 msgid "Ram brake"
 msgstr ""
 
-#: src/main.gd:896
+#: src/main.gd:912
 msgid "Ram stopped"
 msgstr ""
 
@@ -10982,11 +11139,11 @@ msgstr ""
 msgid "Rank 3 + perk "
 msgstr ""
 
-#: src/regional/line/training_desk.gd:400
+#: src/regional/line/training_desk.gd:401
 msgid "Ranks stay active with either capstone."
 msgstr ""
 
-#: src/hud.gd:35
+#: src/hud.gd:36
 msgid "Rapid"
 msgstr ""
 
@@ -10996,7 +11153,7 @@ msgstr ""
 msgid "Ratchet"
 msgstr ""
 
-#: src/hud.gd:755
+#: src/hud.gd:770
 msgid "Ratchet or Cloudburst"
 msgstr ""
 
@@ -11018,12 +11175,12 @@ msgid "Reach the numbered stop to unlock a crew."
 msgstr ""
 
 #. Preserve named fields. Their order can change.
-#: src/regional/line/training_desk.gd:403
+#: src/regional/line/training_desk.gd:404
 msgid "Reach {stop} on the Regional Line."
 msgstr ""
 
 #. Preserve named fields. Their order can change.
-#: src/regional/line/training_desk.gd:480
+#: src/regional/line/training_desk.gd:481
 msgid "Reach {stop} to train this spell."
 msgstr ""
 
@@ -11045,7 +11202,7 @@ msgid "Ready in %d s"
 msgstr ""
 
 #. Preserve named fields. Their order can change.
-#: src/hud.gd:1947
+#: src/hud.gd:1962
 msgid "Ready in {time} s"
 msgstr ""
 
@@ -11053,7 +11210,7 @@ msgstr ""
 msgid "Ream by ream"
 msgstr ""
 
-#: src/hud.gd:1583
+#: src/hud.gd:1598
 msgid "Rebuilding    /    Use water or stop the flatbed before the load is lost"
 msgstr ""
 
@@ -11074,7 +11231,7 @@ msgid "Recover 7 scrap from each moored cab."
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/main.gd:928
+#: src/main.gd:944
 msgid "Recovered %d scrap    /    Road clear"
 msgstr ""
 
@@ -11130,25 +11287,25 @@ msgstr ""
 msgid "Reduce two loads in one stroke."
 msgstr ""
 
-#: src/main.gd:941
+#: src/main.gd:957
 msgid "Reel off    /    Click to collect"
 msgstr ""
 
-#: src/regional/yard.gd:699
+#: src/regional/yard.gd:718
 msgid "Reel off    /    Collect wrecks by hand"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/main.gd:941
+#: src/main.gd:957
 msgid "Reel on    /    %s s for clear loads"
 msgstr ""
 
-#: src/regional/yard.gd:699
+#: src/regional/yard.gd:718
 msgid "Reel on    /    Pull loose wrecks within reach"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:1586
+#: src/hud.gd:1601
 msgid "Reeling    /    %.1f s left    •    "
 msgstr ""
 
@@ -11185,12 +11342,12 @@ msgid "Rehearsal"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:1841
+#: src/hud.gd:1856
 msgid "Reinforced "
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:773
+#: src/hud.gd:788
 msgid "Reinforced %s   •   double chevron"
 msgstr ""
 
@@ -11211,12 +11368,12 @@ msgstr ""
 msgid "Remove one drum from the load. Minimum one."
 msgstr ""
 
-#: src/regional/line/shifts.gd:165
+#: src/regional/line/shifts.gd:166
 msgid "Reopened court"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:687
+#: src/hud.gd:702
 msgid "Repair %d of %d    /    Spend %d scrap to restore 1 %s"
 msgstr ""
 
@@ -11225,16 +11382,16 @@ msgid "Repair the depot for 40 scrap"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/regional/yard.gd:676
+#: src/regional/yard.gd:695
 msgid "Repairs from wave 5 while short of "
 msgstr ""
 
-#: src/main.gd:924
+#: src/main.gd:940
 msgid "Repairs open in wave 5"
 msgstr ""
 
-#: src/hud.gd:2833
-#: src/regional/yard.gd:1091
+#: src/hud.gd:2874
+#: src/regional/yard.gd:1112
 msgid "Reserve left"
 msgstr ""
 
@@ -11258,16 +11415,20 @@ msgstr ""
 msgid "Reset speed"
 msgstr ""
 
-#: src/regional/line/station.gd:281
+#: src/regional/line/station.gd:291
 msgid "Restart the contract. Your best seal stays on file."
 msgstr ""
 
-#: src/regional/yard.gd:1072
+#: src/regional/yard.gd:1093
 msgid "Restarting ends this attempt."
 msgstr ""
 
 #: src/regional/beds/dispatch.gd:18
 msgid "Resting bed"
+msgstr ""
+
+#: src/access/keyboard_desk.gd:140
+msgid "Restore every road shortcut? Press Enter to restore or Esc to cancel."
 msgstr ""
 
 #: src/regional/line/trade.gd:39
@@ -11282,7 +11443,7 @@ msgstr ""
 msgid "Return main"
 msgstr ""
 
-#: src/regional/line/training_desk.gd:477
+#: src/regional/line/training_desk.gd:478
 msgid "Return one stamp and remove this upgrade."
 msgstr ""
 
@@ -11302,12 +11463,12 @@ msgstr ""
 msgid "Return stroke"
 msgstr ""
 
-#: src/regional/line/shifts.gd:170
+#: src/regional/line/shifts.gd:171
 msgid "Return tickets"
 msgstr ""
 
-#: src/hud.gd:2644
-#: src/hud.gd:2658
+#: src/hud.gd:2685
+#: src/hud.gd:2699
 msgid "Return to replay this encounter. Earlier encounters stay saved."
 msgstr ""
 
@@ -11320,16 +11481,16 @@ msgid "Return valve"
 msgstr ""
 
 #. Preserve named fields. Their order can change.
-#: src/regional/line/training_desk.gd:506
+#: src/regional/line/training_desk.gd:507
 msgid "Return {cost} and clear all crew and spell training."
 msgstr ""
 
-#: src/regional/line/training_desk.gd:434
+#: src/regional/line/training_desk.gd:435
 msgid "Returned 1 stamp to the book."
 msgstr ""
 
 #. Preserve named fields. Their order can change.
-#: src/regional/line/training_desk.gd:125
+#: src/regional/line/training_desk.gd:126
 msgid "Returned {cost} to the book."
 msgstr ""
 
@@ -11367,6 +11528,10 @@ msgstr ""
 
 #: src/regional/line/field_cards.gd:121
 msgid "Right of way breaks a Picker’s tow on a hit. Click the freed wreck to collect it."
+msgstr ""
+
+#: src/access/bindings.gd:18
+msgid "Right refit"
 msgstr ""
 
 #: src/regional/thaw/play.gd:11
@@ -11416,15 +11581,20 @@ msgstr ""
 msgid "Road comb L1 stops a sprint, even one in progress."
 msgstr ""
 
+#: src/hud.gd:2569
+msgid "Road gang"
+msgstr ""
+
 #: src/regional/line/trade.gd:42
 msgid "Road patrol"
 msgstr ""
 
+#: src/access/bindings.gd:19
 #: src/spells.gd:3
 msgid "Roadblock"
 msgstr ""
 
-#: src/profile.gd:468
+#: src/profile.gd:472
 msgid "Roads rebuilt. Old shift archived on save. Restart via Campaign."
 msgstr ""
 
@@ -11501,7 +11671,7 @@ msgid "Runaway grade"
 msgstr ""
 
 #: src/game.gd:74
-#: src/hud.gd:2678
+#: src/hud.gd:2719
 #: src/regional/line/field_cards.gd:91
 msgid "Runner"
 msgstr ""
@@ -11538,17 +11708,11 @@ msgstr ""
 msgid "Rush basket"
 msgstr ""
 
-#. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:2015
-#: src/regional/yard.gd:981
-msgid "S    /    Surge costs 1 "
-msgstr ""
-
-#: src/regional/line/training_desk.gd:277
+#: src/regional/line/training_desk.gd:278
 msgid "S    SPELLS"
 msgstr ""
 
-#: src/regional/yard.gd:1066
+#: src/regional/yard.gd:1087
 msgid "S   /   SETTINGS"
 msgstr ""
 
@@ -11556,7 +11720,7 @@ msgstr ""
 msgid "SAFETY CABLE"
 msgstr ""
 
-#: src/hud.gd:442
+#: src/hud.gd:457
 msgid "SALT"
 msgstr ""
 
@@ -11565,8 +11729,8 @@ msgid "SALT EXCHANGE"
 msgstr ""
 
 #: src/catalog.gd:377
-#: src/hud.gd:2240
-#: src/hud.gd:2690
+#: src/hud.gd:2264
+#: src/hud.gd:2731
 msgid "SALVAGE"
 msgstr ""
 
@@ -11575,35 +11739,35 @@ msgstr ""
 msgid "SAVE %d WRECKS"
 msgstr ""
 
-#: src/hud.gd:1350
-#: src/hud.gd:1352
+#: src/hud.gd:1365
+#: src/hud.gd:1367
 msgid "SCRAP"
 msgstr ""
 
-#: src/hud.gd:2344
+#: src/hud.gd:2368
 msgid "SCRAP LEDGER"
 msgstr ""
 
-#: src/regional/line/training_desk.gd:486
+#: src/regional/line/training_desk.gd:487
 msgid "SCRAP SAVING"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:2779
+#: src/hud.gd:2820
 msgid "SEAL EARNED    /    %d OF 60 RESERVE    /    BEST %d"
 msgstr ""
 
-#: src/hud.gd:1329
-#: src/hud.gd:1639
+#: src/hud.gd:1344
+#: src/hud.gd:1654
 msgid "SEALED"
 msgstr ""
 
-#: src/hud.gd:1809
+#: src/hud.gd:1824
 msgid "SELL"
 msgstr ""
 
-#: src/hud.gd:641
-#: src/hud.gd:648
+#: src/hud.gd:656
+#: src/hud.gd:663
 msgid "SET"
 msgstr ""
 
@@ -11612,13 +11776,18 @@ msgstr ""
 msgid "SET %d    /    STOPS %02d – %02d"
 msgstr ""
 
-#: src/hud.gd:2506
-#: src/hud.gd:2620
-#: src/hud.gd:472
+#: src/access/keyboard_desk.gd:120
+#: src/hud.gd:2533
+#: src/hud.gd:2661
+#: src/hud.gd:487
 msgid "SETTINGS"
 msgstr ""
 
-#: src/hud.gd:2817
+#: src/access/keyboard_desk.gd:10
+msgid "SHIFT"
+msgstr ""
+
+#: src/hud.gd:2858
 msgid "SHIFT CLOSED"
 msgstr ""
 
@@ -11646,11 +11815,11 @@ msgstr ""
 msgid "SIGN FIVE CREWS"
 msgstr ""
 
-#: src/regional/yard.gd:860
+#: src/regional/yard.gd:879
 msgid "SKATE"
 msgstr ""
 
-#: src/hud.gd:2616
+#: src/hud.gd:2657
 #: src/lesson.gd:725
 msgid "SKIP TRAINING"
 msgstr ""
@@ -11669,8 +11838,8 @@ msgstr ""
 msgid "SMART    /    "
 msgstr ""
 
+#: src/access/bindings.gd:29
 #: src/catalog.gd:396
-#: src/hud.gd:1534
 msgid "SPACE"
 msgstr ""
 
@@ -11678,15 +11847,11 @@ msgstr ""
 msgid "SPACE   /   ENTER"
 msgstr ""
 
-#: src/lesson.gd:686
-msgid "SPACE   /   START WAVE"
-msgstr ""
-
 #: src/regional/line/field_cards.gd:155
 msgid "SPELLS"
 msgstr ""
 
-#: src/hud.gd:1351
+#: src/hud.gd:1366
 msgid "SPEND"
 msgstr ""
 
@@ -11695,7 +11860,7 @@ msgstr ""
 msgid "SPENT"
 msgstr ""
 
-#: src/hud.gd:1431
+#: src/hud.gd:1446
 msgid "SPILLWAY"
 msgstr ""
 
@@ -11703,7 +11868,7 @@ msgstr ""
 msgid "SPOTTED"
 msgstr ""
 
-#: src/regional/yard.gd:855
+#: src/regional/yard.gd:874
 msgid "SPRINT"
 msgstr ""
 
@@ -11712,19 +11877,19 @@ msgid "STAFF THE ROAD"
 msgstr ""
 
 #. Preserve named fields. Their order can change.
-#: src/hud.gd:95
+#: src/hud.gd:109
 msgid "STAMP {stamp} AT WAVE {wave}"
 msgstr ""
 
-#: src/hud.gd:2793
+#: src/hud.gd:2834
 msgid "STAMPS BANKED"
 msgstr ""
 
-#: src/regional/line/training_desk.gd:282
+#: src/regional/line/training_desk.gd:283
 msgid "STAMPS LEFT"
 msgstr ""
 
-#: src/hud.gd:2632
+#: src/hud.gd:2673
 msgid "STAND DOWN"
 msgstr ""
 
@@ -11732,7 +11897,7 @@ msgstr ""
 msgid "STANDARD"
 msgstr ""
 
-#: src/hud.gd:2271
+#: src/hud.gd:2295
 msgid "STANDARD   35°"
 msgstr ""
 
@@ -11745,7 +11910,7 @@ msgstr ""
 msgid "START INFINITE"
 msgstr ""
 
-#: src/hud.gd:2868
+#: src/hud.gd:2909
 msgid "START OVER"
 msgstr ""
 
@@ -11757,12 +11922,12 @@ msgstr ""
 msgid "START RUN"
 msgstr ""
 
-#: src/hud.gd:1533
+#: src/hud.gd:1548
 msgid "START WAVE"
 msgstr ""
 
 #. Preserve named fields. Their order can change.
-#: src/hud.gd:2703
+#: src/hud.gd:2744
 msgid "START {stop}"
 msgstr ""
 
@@ -11774,7 +11939,7 @@ msgstr ""
 msgid "STOLEN"
 msgstr ""
 
-#: src/regional/yard.gd:1078
+#: src/regional/yard.gd:1099
 msgid "STOOD DOWN"
 msgstr ""
 
@@ -11783,8 +11948,8 @@ msgstr ""
 msgid "STOP %02d"
 msgstr ""
 
-#: src/hud.gd:1432
-#: src/hud.gd:1555
+#: src/hud.gd:1447
+#: src/hud.gd:1570
 msgid "STOP RAM"
 msgstr ""
 
@@ -11797,7 +11962,7 @@ msgid "STOP TWO REPAIRS"
 msgstr ""
 
 #. Preserve named fields. Their order can change.
-#: src/regional/line/training_desk.gd:449
+#: src/regional/line/training_desk.gd:450
 msgid "STOP {number}    /    {name}"
 msgstr ""
 
@@ -11815,15 +11980,15 @@ msgstr ""
 msgid "SURGE    /    %d s LEFT"
 msgstr ""
 
-#: src/hud.gd:1790
+#: src/hud.gd:1805
 msgid "SURGE −1"
 msgstr ""
 
-#: src/regional/line/training_desk.gd:360
+#: src/regional/line/training_desk.gd:361
 msgid "SWAP BETWEEN THEM FOR FREE"
 msgstr ""
 
-#: src/regional/line/training_desk.gd:406
+#: src/regional/line/training_desk.gd:407
 msgid "SWITCH"
 msgstr ""
 
@@ -11855,8 +12020,12 @@ msgstr ""
 msgid "Salt sweep"
 msgstr ""
 
+#: src/hud.gd:2569
+msgid "Salvage"
+msgstr ""
+
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:1611
+#: src/hud.gd:1626
 msgid "Salvage %d scrap    /    %s    /    Heavy vehicles crush wrecks"
 msgstr ""
 
@@ -11866,7 +12035,7 @@ msgid "Salvage rights"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/regional/yard.gd:364
+#: src/regional/yard.gd:367
 msgid "Salvaged    +%d scrap"
 msgstr ""
 
@@ -11890,10 +12059,6 @@ msgstr ""
 msgid "Sandstone"
 msgstr ""
 
-#: src/regional/dock/play.gd:57
-msgid "Save F for the halfway stop or cover the lift with a Checkweigher."
-msgstr ""
-
 #: src/regional/line/crossing_watch.gd:39
 msgid "Save a crane lift for the wreck marked by the Rail jack."
 msgstr ""
@@ -11912,6 +12077,10 @@ msgstr ""
 
 #: src/crew_cards.gd:120
 msgid "Save second hit for boss alerts"
+msgstr ""
+
+#: src/regional/dock/play.gd:57
+msgid "Save the brake for the halfway stop or cover the lift with a Checkweigher."
 msgstr ""
 
 #: src/regional/dock/play.gd:69
@@ -11966,7 +12135,7 @@ msgid "Scoped rifle"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:1574
+#: src/hud.gd:1589
 msgid "Scorched −25%    /    "
 msgstr ""
 
@@ -11987,15 +12156,15 @@ msgid "Scout columns try each avenue in turn. Check both defences."
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/regional/yard.gd:668
+#: src/regional/yard.gd:687
 msgid "Scrap    /    Traffic +%d     Marks +%d     Salvage +%d     Waves +%d"
 msgstr ""
 
-#: src/regional/line/training_desk.gd:468
+#: src/regional/line/training_desk.gd:469
 msgid "Scrap cost  −12%"
 msgstr ""
 
-#: src/hud.gd:2747
+#: src/hud.gd:2788
 msgid "Scrap from wrecks"
 msgstr ""
 
@@ -12003,12 +12172,16 @@ msgstr ""
 msgid "Scrap runners"
 msgstr ""
 
-#: src/regional/line/training_desk.gd:467
+#: src/regional/line/training_desk.gd:468
 msgid "Scrap saving"
 msgstr ""
 
 #: src/regional/relief/duty.gd:36
 msgid "Scrap the pontoons"
+msgstr ""
+
+#: src/hud.gd:2581
+msgid "Screen shake"
 msgstr ""
 
 #: src/regional/draw/register.gd:72
@@ -12052,7 +12225,7 @@ msgstr ""
 msgid "Searchlight"
 msgstr ""
 
-#: src/regional/yard.gd:171
+#: src/regional/yard.gd:173
 msgid "Second call"
 msgstr ""
 
@@ -12069,11 +12242,11 @@ msgid "Second cradle"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:1565
+#: src/hud.gd:1580
 msgid "Second crew tracks Gliders first    /    "
 msgstr ""
 
-#: src/regional/line/shifts.gd:172
+#: src/regional/line/shifts.gd:173
 msgid "Second descent"
 msgstr ""
 
@@ -12127,16 +12300,18 @@ msgstr ""
 msgid "Seized brakes"
 msgstr ""
 
-#: src/hud.gd:907
+#: src/hud.gd:922
 msgid "Select a crew and choose one of its two upgrades."
 msgstr ""
 
-#: src/hud.gd:921
-msgid "Select a crew and press T to change its target."
+#. Preserve named fields. Their order can change.
+#: src/hud.gd:936
+msgid "Select a crew and press {key} to change its target."
 msgstr ""
 
-#: src/hud.gd:907
-msgid "Select a crew. Press U twice, then choose Q or E."
+#. Preserve named fields. Their order can change.
+#: src/hud.gd:922
+msgid "Select a crew. Press {upgrade} twice, then choose {left} or {right}."
 msgstr ""
 
 #: src/lesson.gd:656
@@ -12147,7 +12322,7 @@ msgstr ""
 msgid "Select the crane, then click a loose wreck. Lift before a crush. A scorched load has already lost value."
 msgstr ""
 
-#: src/hud.gd:922
+#: src/hud.gd:937
 msgid "Sell a crew to cover a different bend."
 msgstr ""
 
@@ -12175,13 +12350,17 @@ msgstr ""
 msgid "Sell each set of floats for 7 scrap and cut the van’s draw to 2."
 msgstr ""
 
+#: src/access/bindings.gd:20
+msgid "Sell post"
+msgstr ""
+
 #: src/regional/return/duty.gd:32
 msgid "Sell the cloth and tie off one water container. Double feed clears a second wrap instead."
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:2029
-#: src/regional/yard.gd:977
+#: src/hud.gd:2044
+#: src/regional/yard.gd:996
 msgid "Sell this post for %d scrap."
 msgstr ""
 
@@ -12268,11 +12447,11 @@ msgstr ""
 msgid "Sheltered cabs shrug off direct fire. Strip the carrier or drop a shell behind it."
 msgstr ""
 
-#: src/hud.gd:2535
+#: src/hud.gd:2563
 msgid "Shift + Enter       Click road"
 msgstr ""
 
-#: src/hud.gd:2534
+#: src/hud.gd:2562
 msgid "Shift + arrows    Move aim"
 msgstr ""
 
@@ -12348,7 +12527,7 @@ msgstr ""
 msgid "Short wheelbase"
 msgstr ""
 
-#: src/hud.gd:1649
+#: src/hud.gd:1664
 msgid "Shorter hold. Reel disabled."
 msgstr ""
 
@@ -12433,6 +12612,10 @@ msgstr ""
 msgid "Signal approaching traffic"
 msgstr ""
 
+#: src/hud.gd:2569
+msgid "Signals"
+msgstr ""
+
 #: src/maps/coast.gd:67
 #: src/regional/line/crossing_watch.gd:45
 #: src/regional/line/west_duty.gd:44
@@ -12453,7 +12636,7 @@ msgstr ""
 msgid "Skating blind"
 msgstr ""
 
-#: src/hud.gd:508
+#: src/hud.gd:523
 msgid "Skims the lake. Flies the ridge from wave 8."
 msgstr ""
 
@@ -12476,7 +12659,7 @@ msgstr ""
 msgid "Sky signal"
 msgstr ""
 
-#: src/ending.gd:743
+#: src/ending.gd:758
 msgid "Slack Water   /   Breakers   /   Outfall"
 msgstr ""
 
@@ -12519,7 +12702,7 @@ msgstr ""
 msgid "Slip knot"
 msgstr ""
 
-#: src/hud.gd:750
+#: src/hud.gd:765
 msgid "Slip past jams"
 msgstr ""
 
@@ -12557,7 +12740,7 @@ msgstr ""
 msgid "Slow the three tractors together or cut their carts early."
 msgstr ""
 
-#: src/hud.gd:1937
+#: src/hud.gd:1952
 #: src/spell_notes.gd:21
 msgid "Slow traffic or cut a tow"
 msgstr ""
@@ -12578,7 +12761,7 @@ msgstr ""
 msgid "Slows cabs for 3 seconds."
 msgstr ""
 
-#: src/hud.gd:1969
+#: src/hud.gd:1984
 msgid "Slows one truck. Marked heavies pay +1 scrap. This challenge requires hand collection."
 msgstr ""
 
@@ -12648,7 +12831,7 @@ msgstr ""
 msgid "Sorting traffic turns back beside the paper rolls. One post between the rows can cover both passes."
 msgstr ""
 
-#: src/hud.gd:2510
+#: src/hud.gd:2537
 msgid "Sound effects"
 msgstr ""
 
@@ -12677,13 +12860,8 @@ msgid "Southern limits"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:2134
+#: src/hud.gd:2149
 msgid "Space    /    Wave %02d    •    %s"
-msgstr ""
-
-#. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:2312
-msgid "Space   Start wave       F   Speed       P   Pause       M   Sound       H   Quick help       %s   Full screen       F3   Performance"
 msgstr ""
 
 #: src/regional/mill/register.gd:39
@@ -12702,11 +12880,11 @@ msgstr ""
 msgid "Spend on fast cover before the last escort reaches the bend."
 msgstr ""
 
-#: src/regional/line/training_desk.gd:477
+#: src/regional/line/training_desk.gd:478
 msgid "Spend one stamp to keep this upgrade."
 msgstr ""
 
-#: src/hud.gd:917
+#: src/hud.gd:932
 msgid "Spend scrap at the merge to cover both roads."
 msgstr ""
 
@@ -12718,11 +12896,11 @@ msgstr ""
 msgid "Spend scrap to upgrade the spare Ratchet."
 msgstr ""
 
-#: src/hud.gd:2684
+#: src/hud.gd:2725
 msgid "Spend spare scrap on a"
 msgstr ""
 
-#: src/hud.gd:867
+#: src/hud.gd:882
 msgid "Spend spare scrap on another crew."
 msgstr ""
 
@@ -12746,6 +12924,7 @@ msgstr ""
 msgid "Spike strip"
 msgstr ""
 
+#: src/access/bindings.gd:19
 #: src/catalog.gd:200
 #: src/catalog.gd:548
 #: src/regional/dock/play.gd:14
@@ -12754,7 +12933,7 @@ msgid "Spillway"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:908
+#: src/hud.gd:923
 msgid "Spillway    /    Optional flood for %d scrap during a wave."
 msgstr ""
 
@@ -12798,7 +12977,7 @@ msgstr ""
 msgid "Splits fire by lowest health. All hands can hit one cab."
 msgstr ""
 
-#: src/hud.gd:35
+#: src/hud.gd:36
 msgid "Spot"
 msgstr ""
 
@@ -12822,15 +13001,16 @@ msgstr ""
 msgid "Stack lift"
 msgstr ""
 
-#: src/regional/line/training_desk.gd:422
-msgid "Stamps train crews for every stop. In play, press U twice, choose Q or E, then press U twice to finish."
+#. Preserve named fields. Their order can change.
+#: src/regional/line/training_desk.gd:423
+msgid "Stamps train crews for every stop. In play, press {up} twice, choose {left} or {right}, then press {up} twice to finish."
 msgstr ""
 
-#: src/hud.gd:2228
+#: src/hud.gd:2252
 msgid "Stand down between waves. Keep all stamps."
 msgstr ""
 
-#: src/hud.gd:2647
+#: src/hud.gd:2688
 msgid "Stand down ends this shift. Campaign keeps your build for Continue."
 msgstr ""
 
@@ -12850,18 +13030,27 @@ msgstr ""
 msgid "Standard issue"
 msgstr ""
 
+#: src/access/keyboard_desk.gd:108
+#: src/access/keyboard_desk.gd:94
+msgid "Standard road keys restored."
+msgstr ""
+
 #: src/crew_cards.gd:47
 #: src/regional/line/field_cards.gd:127
 #: src/regional/line/trade.gd:9
 msgid "Standpipe"
 msgstr ""
 
+#: src/access/bindings.gd:20
+msgid "Standpipe surge"
+msgstr ""
+
 #. Check surrounding text. This may be a formatted fragment.
-#: src/regional/yard.gd:1043
+#: src/regional/yard.gd:1063
 msgid "Stars    /    Hold the depot    ·    Keep %d %s    ·    %s"
 msgstr ""
 
-#: src/hud.gd:2550
+#: src/hud.gd:2591
 msgid "Start a benchmark from Settings on the title screen."
 msgstr ""
 
@@ -12873,12 +13062,16 @@ msgstr ""
 msgid "Start the next convoy"
 msgstr ""
 
+#: src/access/bindings.gd:14
+msgid "Start wave"
+msgstr ""
+
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:2023
+#: src/hud.gd:2038
 msgid "Starting now discards %d scrap. "
 msgstr ""
 
-#: src/hud.gd:2865
+#: src/hud.gd:2906
 msgid "Starting over replaces this run with a fresh build on wave 1."
 msgstr ""
 
@@ -12928,7 +13121,7 @@ msgid "Stone train"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:1445
+#: src/hud.gd:1460
 msgid "Stop %d"
 msgstr ""
 
@@ -12984,7 +13177,7 @@ msgstr ""
 msgid "Stop repairs or cancel a heavy shove."
 msgstr ""
 
-#: src/hud.gd:1939
+#: src/hud.gd:1954
 msgid "Stop road traffic until the barrier breaks"
 msgstr ""
 
@@ -13009,7 +13202,7 @@ msgid "Stop the Picker behind the second freight Bowser."
 msgstr ""
 
 #: src/regional/dock/play.gd:36
-msgid "Stop the Road boss before it signals or use B to interrupt the signal."
+msgid "Stop the Road boss before it signals or use the Spillway to interrupt the signal."
 msgstr ""
 
 #: src/regional/line/last_watch.gd:63
@@ -13065,11 +13258,11 @@ msgid "Stop the cab during the count or use Backwash."
 msgstr ""
 
 #: src/regional/thaw/play.gd:15
-msgid "Stop the cab during the count or wash the cab with B. Steam speeds traffic."
+msgid "Stop the cab during the count or use the Spillway. Steam speeds traffic."
 msgstr ""
 
-#: src/hud.gd:1869
-#: src/hud.gd:1870
+#: src/hud.gd:1884
+#: src/hud.gd:1885
 msgid "Stop the cab."
 msgstr ""
 
@@ -13118,7 +13311,7 @@ msgid "Stop the van by the north pond or both ponds steam. Keep the north bank c
 msgstr ""
 
 #: src/regional/thaw/play.gd:46
-msgid "Stop the van by the north pond or both ponds steam. Use B to wash it."
+msgid "Stop the van by the north pond or both ponds steam. Use the Spillway to wash it."
 msgstr ""
 
 #: src/regional/line/field_cards.gd:111
@@ -13126,7 +13319,7 @@ msgid "Stop the van during its 2.2 s pause."
 msgstr ""
 
 #: src/regional/dock/play.gd:62
-msgid "Stop them reaching the diesel tanks. Press F as the first truck enters the lift."
+msgid "Stop them reaching the diesel tanks. Brake as the first truck enters the lift."
 msgstr ""
 
 #: src/field_perks.gd:18
@@ -13169,6 +13362,10 @@ msgstr ""
 msgid "Storm petrels"
 msgstr ""
 
+#: src/hud.gd:2582
+msgid "Story subtitles"
+msgstr ""
+
 #: src/crew_cards.gd:19
 #: src/regional/line/field_cards.gd:120
 #: src/regional/line/trade.gd:7
@@ -13199,11 +13396,11 @@ msgstr ""
 msgid "Strip a second cab in reach."
 msgstr ""
 
-#: src/hud.gd:760
+#: src/hud.gd:775
 msgid "Strip boss armour"
 msgstr ""
 
-#: src/hud.gd:2063
+#: src/hud.gd:2078
 msgid "Strip crosses the marked lane"
 msgstr ""
 
@@ -13259,12 +13456,13 @@ msgstr ""
 msgid "Strip the skis with Gritter before the rider reaches steam."
 msgstr ""
 
-#: src/hud.gd:2064
+#: src/hud.gd:2079
 msgid "Stripes halve blast radius"
 msgstr ""
 
-#: src/hud.gd:2246
-msgid "Stripes halve blasts. T changes targeting."
+#. Preserve named fields. Their order can change.
+#: src/hud.gd:2270
+msgid "Stripes halve blasts. {key} changes targeting."
 msgstr ""
 
 #: src/field_refits.gd:40
@@ -13304,7 +13502,7 @@ msgstr ""
 msgid "Sump pump"
 msgstr ""
 
-#: src/hud.gd:1893
+#: src/hud.gd:1908
 msgid "Sump pump    /    Choose bank 1, 2 or 3 to dry for 16 s. Spillway stays active."
 msgstr ""
 
@@ -13314,8 +13512,8 @@ msgid "Sun in the cab"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/main.gd:936
-#: src/regional/yard.gd:693
+#: src/main.gd:952
+#: src/regional/yard.gd:712
 msgid "Surge    /    1 "
 msgstr ""
 
@@ -13335,7 +13533,7 @@ msgstr ""
 msgid "Surveyors track a heavy cab along a clear stretch of road."
 msgstr ""
 
-#: src/hud.gd:1057
+#: src/hud.gd:1072
 msgid "Survive as long as you can. Every five waves earn a stamp, up to three."
 msgstr ""
 
@@ -13399,29 +13597,24 @@ msgstr ""
 msgid "Switches targets in a jam without losing speed."
 msgstr ""
 
-#: src/hud.gd:1673
+#: src/hud.gd:1688
 msgid "Switches to aircraft 3× faster"
 msgstr ""
 
 #: src/crew_cards.gd:78
-#: src/hud.gd:1672
+#: src/hud.gd:1687
 msgid "Switches to aircraft faster"
-msgstr ""
-
-#. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:2019
-msgid "T    /    Smart, first, last, strongest or weakest.    "
 msgstr ""
 
 #: src/regional/line/desk.gd:419
 msgid "T    TRAINING"
 msgstr ""
 
-#: src/hud.gd:383
+#: src/hud.gd:398
 msgid "T H E    W A T E R    M A I N"
 msgstr ""
 
-#: src/regional/ledger.gd:205
+#: src/access/bindings.gd:32
 msgid "TAB"
 msgstr ""
 
@@ -13434,7 +13627,7 @@ msgid "TAKE THE WATCH"
 msgstr ""
 
 #. Preserve named fields. Their order can change.
-#: src/hud.gd:625
+#: src/hud.gd:640
 msgid "TAKE {amount}"
 msgstr ""
 
@@ -13444,7 +13637,7 @@ msgid "TAKE {price}  /  MAX {limit}"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/regional/yard.gd:858
+#: src/regional/yard.gd:877
 msgid "TAKES %d %s"
 msgstr ""
 
@@ -13457,11 +13650,11 @@ msgid "TAP STREET  /  EAST PUMP"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:1786
+#: src/hud.gd:1801
 msgid "TARGET   "
 msgstr ""
 
-#: src/regional/yard.gd:815
+#: src/regional/yard.gd:834
 msgid "THAW"
 msgstr ""
 
@@ -13469,12 +13662,12 @@ msgstr ""
 msgid "THE CITY"
 msgstr ""
 
-#: src/hud.gd:2217
-#: src/hud.gd:496
+#: src/hud.gd:2241
+#: src/hud.gd:511
 msgid "THE DRY ROAD"
 msgstr ""
 
-#: src/hud.gd:2582
+#: src/hud.gd:2623
 msgid "THE DRY ROAD     /     KEEP WATER THROUGH WAVE 10"
 msgstr ""
 
@@ -13490,11 +13683,15 @@ msgstr ""
 msgid "THE WATER MAIN"
 msgstr ""
 
+#: src/hud.gd:2583
+msgid "TIMED"
+msgstr ""
+
 #: src/catalog.gd:227
 msgid "TIMING"
 msgstr ""
 
-#: src/hud.gd:960
+#: src/hud.gd:975
 msgid "TOLL COLLECTOR"
 msgstr ""
 
@@ -13503,7 +13700,7 @@ msgstr ""
 msgid "TOLL COLLECTOR    /    "
 msgstr ""
 
-#: src/hud.gd:966
+#: src/hud.gd:981
 msgid "TOO LATE"
 msgstr ""
 
@@ -13516,7 +13713,7 @@ msgstr ""
 msgid "TOW"
 msgstr ""
 
-#: src/hud.gd:1527
+#: src/hud.gd:1542
 msgid "TOW DRILL"
 msgstr ""
 
@@ -13524,31 +13721,31 @@ msgstr ""
 msgid "TOWING"
 msgstr ""
 
-#: src/regional/line/training_desk.gd:353
+#: src/regional/line/training_desk.gd:354
 msgid "TRAIN IN ORDER    /    EACH RANK ADDS TO THE LAST"
 msgstr ""
 
-#: src/hud.gd:472
-#: src/regional/line/training_desk.gd:275
+#: src/hud.gd:487
+#: src/regional/line/training_desk.gd:276
 #: src/rehearsal.gd:16
 #: src/rehearsal.gd:8
 msgid "TRAINING"
 msgstr ""
 
-#: src/regional/line/training_desk.gd:418
+#: src/regional/line/training_desk.gd:419
 msgid "TRAINING ORDER"
 msgstr ""
 
-#: src/hud.gd:2280
+#: src/hud.gd:2304
 msgid "TRIAL    /    EACH LOAD"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:1369
+#: src/hud.gd:1384
 msgid "TRIAL   /   "
 msgstr ""
 
-#: src/hud.gd:2828
+#: src/hud.gd:2869
 msgid "TRIAL   /   CAMPAIGN UNCHANGED"
 msgstr ""
 
@@ -13556,9 +13753,13 @@ msgstr ""
 msgid "TRY AGAIN"
 msgstr ""
 
-#: src/ending.gd:737
+#: src/ending.gd:752
 #: src/regional/line/field_cards.gd:405
 msgid "TYPE"
+msgstr ""
+
+#: src/access/keyboard_desk.gd:142
+msgid "Tab moves focus. Enter chooses a key. Shift + arrows moves the sight. Shift + Enter clicks the road."
 msgstr ""
 
 #: src/maps/deadwater.gd:69
@@ -13566,7 +13767,7 @@ msgid "Tailback"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:1596
+#: src/hud.gd:1611
 msgid "Take %d now or risk up to %d    /    %s approaching"
 msgstr ""
 
@@ -13582,7 +13783,7 @@ msgstr ""
 msgid "Take loose wrecks before the cab arrives."
 msgstr ""
 
-#: src/regional/yard.gd:671
+#: src/regional/yard.gd:690
 msgid "Take loose wrecks between waves"
 msgstr ""
 
@@ -13594,7 +13795,7 @@ msgstr ""
 msgid "Take or toggle"
 msgstr ""
 
-#: src/hud.gd:437
+#: src/hud.gd:452
 msgid "Take the Pass shift."
 msgstr ""
 
@@ -13683,7 +13884,7 @@ msgid "Takes 6. Each catch net absorbs one hit. Use a rapid gun before your slow
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:1286
+#: src/hud.gd:1301
 msgid "Takes all remaining "
 msgstr ""
 
@@ -13721,12 +13922,12 @@ msgstr ""
 msgid "Target the second tractor as it queues on the west bank."
 msgstr ""
 
-#: src/hud.gd:1650
+#: src/hud.gd:1665
 msgid "Targets hooking Pickers first. Collect by hand."
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:1570
+#: src/hud.gd:1585
 msgid "Targets in range    /    "
 msgstr ""
 
@@ -13734,7 +13935,7 @@ msgstr ""
 msgid "Tarpaulins"
 msgstr ""
 
-#: src/hud.gd:2217
+#: src/hud.gd:2241
 msgid "Ten waves. Protect the water depot."
 msgstr ""
 
@@ -13746,7 +13947,11 @@ msgstr ""
 msgid "Test weights"
 msgstr ""
 
-#: src/ending.gd:739
+#: src/hud.gd:2579
+msgid "Text size"
+msgstr ""
+
+#: src/ending.gd:754
 msgid "The Barlow Project Authors   /   SIL OFL 1.1"
 msgstr ""
 
@@ -13766,12 +13971,16 @@ msgstr ""
 msgid "The Board sent its empty tankers back. The lower farms still need their morning water."
 msgstr ""
 
-#: src/hud.gd:436
+#: src/hud.gd:451
 msgid "The Board’s sent the town orders through early."
 msgstr ""
 
 #: src/regional/dock/play.gd:68
 msgid "The Bowser train crushes loose tanks. Take a load early or keep the jam."
+msgstr ""
+
+#: src/regional/line/late_patrols.gd:9
+msgid "The Gliders have gone. Refit before the next two queues."
 msgstr ""
 
 #: src/regional/registry/register.gd:60
@@ -13822,6 +14031,10 @@ msgstr ""
 msgid "The blinds switch every 4.2 seconds."
 msgstr ""
 
+#: src/regional/line/late_patrols.gd:11
+msgid "The boiler has passed. Fit a gun for the next armoured convoy."
+msgstr ""
+
 #: src/regional/line/field_cards.gd:112
 msgid "The boiler stops on the middle road. A thaw gives Runners a fast lane along the south bank."
 msgstr ""
@@ -13838,6 +14051,10 @@ msgstr ""
 msgid "The bore, quarry and camp roads meet just before the spring pump."
 msgstr ""
 
+#: src/regional/dock/play.gd:8
+msgid "The brake holds one truck for 3.2 seconds and opens a sling. One call each wave."
+msgstr ""
+
 #: src/regional/line/field_cards.gd:92
 msgid "The brake opens once. Watch for the next cab to catch up."
 msgstr ""
@@ -13846,7 +14063,7 @@ msgstr ""
 msgid "The brake resets next wave. Cover the bend where the two roads meet."
 msgstr ""
 
-#: src/main.gd:326
+#: src/main.gd:342
 msgid "The checkpoint could not be restored"
 msgstr ""
 
@@ -13890,7 +14107,7 @@ msgstr ""
 msgid "The east landing"
 msgstr ""
 
-#: src/hud.gd:2204
+#: src/hud.gd:2228
 msgid "The fan automatically clears dust."
 msgstr ""
 
@@ -13898,7 +14115,7 @@ msgstr ""
 msgid "The fan clears one approach at a time."
 msgstr ""
 
-#: src/hud.gd:2211
+#: src/hud.gd:2235
 msgid "The fan stays fixed for the whole shift."
 msgstr ""
 
@@ -13906,7 +14123,7 @@ msgstr ""
 msgid "The fan sweeps between the high and rail grades, clearing chalk at the scales."
 msgstr ""
 
-#: src/hud.gd:1912
+#: src/hud.gd:1927
 msgid "The fan sweeps both grades and clears dust automatically."
 msgstr ""
 
@@ -13934,6 +14151,10 @@ msgstr ""
 msgid "The fitter stops on the north road. If the valve opens, both ponds steam for 6.4 s."
 msgstr ""
 
+#: src/regional/line/late_patrols.gd:7
+msgid "The flatbeds have passed. Refit the crew on the sand bank."
+msgstr ""
+
 #: src/regional/siphon/tickets.gd:8
 msgid "The flume riders"
 msgstr ""
@@ -13956,6 +14177,10 @@ msgstr ""
 
 #: src/regional/line/shifts.gd:22
 msgid "The header wash is shut for repairs."
+msgstr ""
+
+#: src/regional/line/late_patrols.gd:15
+msgid "The heavy loads have passed. Refit on the long bend."
 msgstr ""
 
 #: src/regional/taps/dispatch.gd:22
@@ -14066,11 +14291,11 @@ msgstr ""
 msgid "The next water train is due at dawn. Keep the exchange open until the last wagon loads."
 msgstr ""
 
-#: src/hud.gd:2242
+#: src/hud.gd:2266
 msgid "The next wave or the end of the run clears it."
 msgstr ""
 
-#: src/regional/line/shifts.gd:163
+#: src/regional/line/shifts.gd:164
 msgid "The night porter"
 msgstr ""
 
@@ -14116,6 +14341,10 @@ msgstr ""
 
 #: src/spell_notes.gd:11
 msgid "The pump crew floods the road to slow traffic, free a tow or interrupt a ram."
+msgstr ""
+
+#: src/regional/line/late_patrols.gd:19
+msgid "The pumps are quiet. Refit the market guns before the next flight."
 msgstr ""
 
 #: src/regional/line/book.gd:27
@@ -14262,6 +14491,10 @@ msgstr ""
 msgid "The tractor and both detached carts carry diesel. Cover both ramps."
 msgstr ""
 
+#: src/regional/line/late_patrols.gd:18
+msgid "The train has passed. Refit on the road to the baths."
+msgstr ""
+
 #: src/regional/line/field_cards.gd:105
 msgid "The truck claims one wreck. After 2.5 s the load drives on as a Buggy with the same damage."
 msgstr ""
@@ -14300,6 +14533,10 @@ msgstr ""
 
 #: src/regional/line/ultra.gd:12
 msgid "The west lock yard is closed to posts."
+msgstr ""
+
+#: src/regional/line/late_patrols.gd:16
+msgid "The wind drops. Check your guns on the quarry road."
 msgstr ""
 
 #: src/regional/line/upper_contracts.gd:32
@@ -14417,7 +14654,7 @@ msgstr ""
 msgid "Tight queues on long straights."
 msgstr ""
 
-#: src/hud.gd:2524
+#: src/hud.gd:2552
 msgid "Tilt"
 msgstr ""
 
@@ -14438,8 +14675,8 @@ msgid "Toggle speed"
 msgstr ""
 
 #: src/game.gd:75
-#: src/hud.gd:2680
-#: src/hud.gd:2851
+#: src/hud.gd:2721
+#: src/hud.gd:2892
 #: src/regional/line/field_cards.gd:97
 #: src/regional/siphon/play.gd:10
 #: src/regional/siphon/register.gd:59
@@ -14477,7 +14714,7 @@ msgstr ""
 msgid "Top skim"
 msgstr ""
 
-#: src/hud.gd:35
+#: src/hud.gd:36
 msgid "Tow"
 msgstr ""
 
@@ -14495,11 +14732,11 @@ msgstr ""
 msgid "Tow hook"
 msgstr ""
 
-#: src/hud.gd:915
+#: src/hud.gd:930
 msgid "Tow hook holds the cab carrying the biggest load."
 msgstr ""
 
-#: src/hud.gd:2323
+#: src/hud.gd:2347
 msgid "Tow hook marks"
 msgstr ""
 
@@ -14523,7 +14760,7 @@ msgstr ""
 msgid "Towel carts"
 msgstr ""
 
-#: src/hud.gd:2324
+#: src/hud.gd:2348
 msgid "Tower sales"
 msgstr ""
 
@@ -14584,7 +14821,7 @@ msgstr ""
 msgid "Transfer table"
 msgstr ""
 
-#: src/hud.gd:35
+#: src/hud.gd:36
 msgid "Trap"
 msgstr ""
 
@@ -14595,7 +14832,7 @@ msgstr ""
 msgid "Travelling boiler"
 msgstr ""
 
-#: src/regional/line/shifts.gd:175
+#: src/regional/line/shifts.gd:176
 msgid "Truck and trailer"
 msgstr ""
 
@@ -14613,11 +14850,6 @@ msgstr ""
 
 #: src/spell_notes.gd:15
 msgid "Trucks bunched at a bend or crossing."
-msgstr ""
-
-#: src/lesson.gd:596
-#: src/lesson.gd:642
-msgid "Try B to free the wreck with practice scrap."
 msgstr ""
 
 #: src/lesson.gd:526
@@ -14649,6 +14881,12 @@ msgstr ""
 msgid "Try {crew} at the marked site."
 msgstr ""
 
+#. Preserve named fields. Their order can change.
+#: src/lesson.gd:596
+#: src/lesson.gd:642
+msgid "Try {key} to free the wreck with practice scrap."
+msgstr ""
+
 #: src/field_refits.gd:30
 msgid "Tube mortar"
 msgstr ""
@@ -14661,7 +14899,7 @@ msgstr ""
 msgid "Turn the load"
 msgstr ""
 
-#: src/regional/line/shifts.gd:178
+#: src/regional/line/shifts.gd:179
 msgid "Turn the ponds"
 msgstr ""
 
@@ -14831,7 +15069,7 @@ msgid "Two slings arrive together. Hold the first until the Bowser passes."
 msgstr ""
 
 #: src/regional/dock/play.gd:58
-msgid "Two slings, one brake. Brake one with F and let the Checkweigher handle the other."
+msgid "Two slings, one brake. Brake one and let the Checkweigher handle the other."
 msgstr ""
 
 #: src/regional/line/book.gd:56
@@ -14854,7 +15092,7 @@ msgstr ""
 msgid "Two waters"
 msgstr ""
 
-#: src/regional/line/shifts.gd:154
+#: src/regional/line/shifts.gd:155
 msgid "Two white lines"
 msgstr ""
 
@@ -14862,31 +15100,27 @@ msgstr ""
 msgid "U    ULTRA CHALLENGE"
 msgstr ""
 
-#: src/hud.gd:2205
-msgid "U upgrades. Choose Q or E after III."
-msgstr ""
-
-#: src/hud.gd:2653
+#: src/hud.gd:2694
 msgid "ULTRA"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:2797
+#: src/hud.gd:2838
 msgid "ULTRA    /    %d OF 3"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:2584
+#: src/hud.gd:2625
 msgid "ULTRA    /    %d OF 3    •    %s"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:2224
+#: src/hud.gd:2248
 msgid "ULTRA    /    ENCOUNTER %d OF 3"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:1380
+#: src/hud.gd:1395
 msgid "ULTRA %d/3"
 msgstr ""
 
@@ -14894,7 +15128,7 @@ msgstr ""
 msgid "ULTRA CHALLENGE"
 msgstr ""
 
-#: src/hud.gd:2704
+#: src/hud.gd:2745
 msgid "ULTRA CONTRACTS"
 msgstr ""
 
@@ -14903,11 +15137,11 @@ msgid "ULTRA CREWS"
 msgstr ""
 
 #: src/benchmark_panel.gd:21
-#: src/hud.gd:2549
+#: src/hud.gd:2590
 msgid "UNCAPPED"
 msgstr ""
 
-#: src/hud.gd:480
+#: src/hud.gd:495
 msgid "UNMUTE"
 msgstr ""
 
@@ -14923,13 +15157,13 @@ msgstr ""
 msgid "USE"
 msgstr ""
 
-#: src/hud.gd:2628
-#: src/hud.gd:670
+#: src/hud.gd:2669
+#: src/hud.gd:685
 msgid "USED"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/regional/yard.gd:168
+#: src/regional/yard.gd:170
 msgid "Ultra %d/3"
 msgstr ""
 
@@ -14959,7 +15193,7 @@ msgstr ""
 msgid "Under the belt"
 msgstr ""
 
-#: src/regional/line/shifts.gd:151
+#: src/regional/line/shifts.gd:152
 msgid "Under the wing"
 msgstr ""
 
@@ -14986,7 +15220,7 @@ msgid "Unlocks at stop %d"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:1563
+#: src/hud.gd:1578
 msgid "Unmarked heavies first    /    "
 msgstr ""
 
@@ -15003,7 +15237,7 @@ msgstr ""
 msgid "Unsealed"
 msgstr ""
 
-#: src/regional/line/shifts.gd:173
+#: src/regional/line/shifts.gd:174
 msgid "Unsealed drums"
 msgstr ""
 
@@ -15020,7 +15254,7 @@ msgid "Up the dry bed"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:1285
+#: src/hud.gd:1300
 msgid "Up to %d "
 msgstr ""
 
@@ -15034,12 +15268,16 @@ msgid "Up to 42 scrap"
 msgstr ""
 
 #. Preserve named fields. Their order can change.
-#: src/hud.gd:1289
+#: src/hud.gd:1304
 msgid "Up to {amount} {resource} per wave for raids and surges."
 msgstr ""
 
+#: src/access/bindings.gd:18
+msgid "Upgrade"
+msgstr ""
+
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:1745
+#: src/hud.gd:1760
 msgid "Upgrade %d of 5   /   "
 msgstr ""
 
@@ -15073,10 +15311,6 @@ msgstr ""
 
 #: src/regional/line/inland_watch.gd:94
 msgid "Use Night watch or a close post to reveal Covered drays."
-msgstr ""
-
-#: src/hud.gd:2204
-msgid "Use Q or E to choose a refit."
 msgstr ""
 
 #: src/regional/line/field_cards.gd:34
@@ -15115,11 +15349,15 @@ msgstr ""
 msgid "Use a fast gun to catch riders passing the Buggies."
 msgstr ""
 
+#: src/access/keyboard_desk.gd:66
+msgid "Use a single letter or 1–9. Esc cancels. System and menu keys are reserved."
+msgstr ""
+
 #: src/regional/line/field_cards.gd:13
 msgid "Use direct fire while the snow fences catch shells."
 msgstr ""
 
-#: src/regional/line/shifts.gd:89
+#: src/regional/line/shifts.gd:90
 msgid "Use mortars on jacketed Bowsers and fast guns on outriders."
 msgstr ""
 
@@ -15148,6 +15386,10 @@ msgstr ""
 msgid "Use the Listening set to bypass the drill shield at "
 msgstr ""
 
+#: src/regional/mill/play.gd:40
+msgid "Use the Spillway on the Bowser before the 1.92 s repair finishes."
+msgstr ""
+
 #: src/regional/draw/dispatch.gd:10
 msgid "Use the break in heavy traffic to catch riders passing the queue."
 msgstr ""
@@ -15166,6 +15408,14 @@ msgstr ""
 
 #: src/regional/line/crossing_watch.gd:21
 msgid "Use the gap between light patrols to improve the far bend."
+msgstr ""
+
+#: src/regional/line/last_watch.gd:95
+msgid "Use the lift brake to hold the first sling away from the diesel tanks."
+msgstr ""
+
+#: src/regional/line/field_cards.gd:45
+msgid "Use the lift brake while the workshop pauses to stop the repair."
 msgstr ""
 
 #: src/regional/ferry/dispatch.gd:11
@@ -15197,36 +15447,41 @@ msgid "Use this gap to refit before the next heavy loads."
 msgstr ""
 
 #. Preserve named fields. Their order can change.
-#: src/regional/line/training_desk.gd:407
+#: src/hud.gd:2228
+msgid "Use {left} or {right} to choose a refit."
+msgstr ""
+
+#. Preserve named fields. Their order can change.
+#: src/regional/line/training_desk.gd:408
 msgid "Use {skill} for free."
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:1988
+#: src/hud.gd:2003
 msgid "V    /    Take all %d scrap between waves. This keeps your auto-collect setting."
 msgstr ""
 
-#: src/regional/yard.gd:1047
+#: src/regional/yard.gd:1067
 msgid "V    Collect between waves"
 msgstr ""
 
-#: src/hud.gd:1991
+#: src/hud.gd:2006
 msgid "V   /   Auto-collect after 3 clear seconds. Click sooner if a Picker or heavy is within 5 m behind."
 msgstr ""
 
-#: src/hud.gd:1995
+#: src/hud.gd:2010
 msgid "V   /   Auto-collect after 3 clear seconds. Pickers, flatbeds or heavies within 5 m behind reset the timer."
 msgstr ""
 
-#: src/hud.gd:1993
+#: src/hud.gd:2008
 msgid "V   /   Auto-collect needs 3 clear seconds. While chalk hangs in the yard, the crew works only inside the fan arc."
 msgstr ""
 
-#: src/regional/yard.gd:953
+#: src/regional/yard.gd:972
 msgid "V   Take loose scrap"
 msgstr ""
 
-#: src/hud.gd:2313
+#: src/hud.gd:2337
 msgid "V   Take loose scrap between waves or toggle auto-collect"
 msgstr ""
 
@@ -15234,7 +15489,7 @@ msgstr ""
 msgid "V takes loose wrecks between waves. Otherwise V toggles automatic collection. Hand collection challenges disable both."
 msgstr ""
 
-#: src/hud.gd:669
+#: src/hud.gd:684
 msgid "VAN"
 msgstr ""
 
@@ -15242,11 +15497,11 @@ msgstr ""
 msgid "VEHICLES"
 msgstr ""
 
-#: src/regional/yard.gd:815
+#: src/regional/yard.gd:834
 msgid "VENT"
 msgstr ""
 
-#: src/regional/line/shifts.gd:180
+#: src/regional/line/shifts.gd:181
 msgid "Vans in tandem"
 msgstr ""
 
@@ -15271,15 +15526,15 @@ msgid "Verge rollers"
 msgstr ""
 
 #. Preserve named fields. Their order can change.
-#: src/hud.gd:865
+#: src/hud.gd:880
 msgid "View {crew} upgrade"
 msgstr ""
 
-#: src/regional/line/taps_ending.gd:249
+#: src/regional/line/taps_ending.gd:248
 msgid "W 16"
 msgstr ""
 
-#: src/hud.gd:1380
+#: src/hud.gd:1395
 msgid "W A V E"
 msgstr ""
 
@@ -15288,7 +15543,11 @@ msgstr ""
 msgid "W%02d"
 msgstr ""
 
-#: src/hud.gd:1632
+#: src/ending.gd:150
+msgid "WAIT FOR INPUT"
+msgstr ""
+
+#: src/hud.gd:1647
 msgid "WAITING FOR GAP"
 msgstr ""
 
@@ -15314,23 +15573,23 @@ msgstr ""
 msgid "WATER DUTY"
 msgstr ""
 
-#: src/hud.gd:2861
+#: src/hud.gd:2902
 msgid "WAVE"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:2609
-#: src/regional/yard.gd:1055
+#: src/hud.gd:2650
+#: src/regional/yard.gd:1076
 msgid "WAVE  %02d     /     %s"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:2656
+#: src/hud.gd:2697
 msgid "WAVE %02d"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:900
+#: src/hud.gd:915
 msgid "WAVE %d"
 msgstr ""
 
@@ -15343,15 +15602,15 @@ msgstr ""
 msgid "WAVE 2   /   WATER TANKERS"
 msgstr ""
 
-#: src/hud.gd:2628
+#: src/hud.gd:2669
 msgid "WAVE 6"
 msgstr ""
 
-#: src/hud.gd:2840
+#: src/hud.gd:2881
 msgid "WAVES COMPLETE"
 msgstr ""
 
-#: src/hud.gd:2793
+#: src/hud.gd:2834
 msgid "WAVES HELD"
 msgstr ""
 
@@ -15363,7 +15622,7 @@ msgstr ""
 msgid "WIDE SPILL"
 msgstr ""
 
-#: src/hud.gd:442
+#: src/hud.gd:457
 msgid "WORKS"
 msgstr ""
 
@@ -15382,15 +15641,15 @@ msgid "WRECK +%d"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:2379
+#: src/hud.gd:2403
 msgid "WRECKS    /    %d SAVED    /    %d STOLEN    /    %d REBUILT"
 msgstr ""
 
-#: src/regional/yard.gd:778
+#: src/regional/yard.gd:797
 msgid "Wait for the apron to drain"
 msgstr ""
 
-#: src/main.gd:897
+#: src/main.gd:913
 msgid "Wait for the ram to enter the road"
 msgstr ""
 
@@ -15402,7 +15661,7 @@ msgstr ""
 msgid "Waiting for rope"
 msgstr ""
 
-#: src/regional/line/shifts.gd:153
+#: src/regional/line/shifts.gd:154
 msgid "Waiting room"
 msgstr ""
 
@@ -15595,7 +15854,7 @@ msgstr ""
 msgid "Watch the shoulder for riders while the tankers regroup."
 msgstr ""
 
-#: src/hud.gd:2187
+#: src/hud.gd:2202
 msgid "Watch the two grades join above the hairpins."
 msgstr ""
 
@@ -15637,22 +15896,22 @@ msgid "Water to spare"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/regional/line/station.gd:163
+#: src/regional/line/station.gd:166
 msgid "Wave %d held    /    +1 training stamp    /    %d of 3 banked"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/main.gd:722
+#: src/main.gd:738
 msgid "Wave %d restored    /    Adjust crews before starting"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/regional/yard.gd:611
+#: src/regional/yard.gd:630
 msgid "Wave %d restored. Adjust crews before starting."
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:2214
+#: src/hud.gd:2238
 msgid "Waves 1–%d pay %d each. Keep %s above zero."
 msgstr ""
 
@@ -15716,7 +15975,7 @@ msgstr ""
 msgid "Wet hides"
 msgstr ""
 
-#: src/ending.gd:742
+#: src/ending.gd:757
 msgid "Wheel Slip   /   Glass Float   /   Points Locked"
 msgstr ""
 
@@ -15762,7 +16021,7 @@ msgstr ""
 msgid "Wider pool"
 msgstr ""
 
-#: src/hud.gd:1676
+#: src/hud.gd:1691
 msgid "Wider spray, slower first burn"
 msgstr ""
 
@@ -15789,7 +16048,7 @@ msgstr ""
 msgid "Wind vane"
 msgstr ""
 
-#: src/ending.gd:741
+#: src/ending.gd:756
 msgid "Windlass   /   Cut Loose   /   First Draw"
 msgstr ""
 
@@ -15797,7 +16056,7 @@ msgstr ""
 msgid "Windsock"
 msgstr ""
 
-#: src/regional/line/shifts.gd:158
+#: src/regional/line/shifts.gd:159
 msgid "Wing over dredger"
 msgstr ""
 
@@ -15827,12 +16086,13 @@ msgstr ""
 msgid "Workshop eave"
 msgstr ""
 
+#. Preserve named fields. Their order can change.
 #: src/regional/dock/play.gd:26
-msgid "Workshop stop. Press F now to prevent twelve plates."
+msgid "Workshop stop. Press {key} now to prevent twelve plates."
 msgstr ""
 
 #: src/catalog.gd:204
-#: src/hud.gd:2323
+#: src/hud.gd:2347
 msgid "Wreck salvage"
 msgstr ""
 
@@ -15848,11 +16108,11 @@ msgid "Wrecks slow the next truck. Claim their scrap before a Picker hooks one o
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:2240
+#: src/hud.gd:2264
 msgid "Wrecks start at %d. Light traffic adds 6 on the"
 msgstr ""
 
-#: src/regional/line/training_desk.gd:509
+#: src/regional/line/training_desk.gd:510
 msgid "Y     REFUND ALL"
 msgstr ""
 
@@ -15861,8 +16121,8 @@ msgid "Y    RESET THE LINE"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:2705
-#: src/regional/yard.gd:1063
+#: src/hud.gd:2746
+#: src/regional/yard.gd:1084
 msgid "Y   /   RETRY WAVE %02d"
 msgstr ""
 
@@ -15879,11 +16139,11 @@ msgstr ""
 msgid "Yard crane"
 msgstr ""
 
-#: src/hud.gd:2039
+#: src/hud.gd:2054
 msgid "Yard crane    /    Choose a loose wreck to bank    /    Lifting clears the jam"
 msgstr ""
 
-#: src/hud.gd:2035
+#: src/hud.gd:2050
 msgid "Yard crane    /    Free this load first. The crane only lifts loose wrecks."
 msgstr ""
 
@@ -15911,7 +16171,7 @@ msgstr ""
 msgid "Your Quick play saves and settings stay. This cannot be undone."
 msgstr ""
 
-#: src/hud.gd:2866
+#: src/hud.gd:2907
 msgid "Your best results stay on file."
 msgstr ""
 
@@ -15923,7 +16183,7 @@ msgstr ""
 msgid "Your records, supplies and settings are safe."
 msgstr ""
 
-#: src/regional/line/training_desk.gd:507
+#: src/regional/line/training_desk.gd:508
 msgid "Your route, stars and crews stay unlocked."
 msgstr ""
 
@@ -15932,21 +16192,21 @@ msgid "ZOOM"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:2369
+#: src/hud.gd:2393
 msgid "[J]   Extra %d-scrap repair after wave %d and every 5 waves after."
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:2367
+#: src/hud.gd:2391
 msgid "[J]   From wave 5. Extra %d-scrap seal after 15, 20, 25…"
 msgstr ""
 
-#: src/hud.gd:2367
+#: src/hud.gd:2391
 msgid "[J]   One portable repair from wave 5."
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:2362
+#: src/hud.gd:2386
 msgid "[J]   Repair before or during waves %d–%d."
 msgstr ""
 
@@ -15959,15 +16219,15 @@ msgstr ""
 msgid "before it breaks apart."
 msgstr ""
 
-#: src/hud.gd:2672
+#: src/hud.gd:2713
 msgid "before the next wave."
 msgstr ""
 
-#: src/regional/yard.gd:935
+#: src/regional/yard.gd:954
 msgid "boiler house"
 msgstr ""
 
-#: src/regional/yard.gd:935
+#: src/regional/yard.gd:954
 msgid "bore tank"
 msgstr ""
 
@@ -15975,11 +16235,11 @@ msgstr ""
 msgid "by 1.5 s within reach. High line"
 msgstr ""
 
-#: src/hud.gd:2683
+#: src/hud.gd:2724
 msgid "bypass the drill shield."
 msgstr ""
 
-#: src/regional/yard.gd:935
+#: src/regional/yard.gd:954
 msgid "clean-water tank"
 msgstr ""
 
@@ -15996,7 +16256,7 @@ msgid "every fifth wave. Pause to stand"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:2241
+#: src/hud.gd:2265
 msgid "first two, then 3 up to %d. Heavies crush them."
 msgstr ""
 
@@ -16030,18 +16290,18 @@ msgstr ""
 
 #: src/catalog.gd:176
 #: src/catalog.gd:177
-#: src/hud.gd:1967
-#: src/regional/yard.gd:877
-#: src/regional/yard.gd:898
-#: src/regional/yard.gd:986
+#: src/hud.gd:1982
+#: src/regional/yard.gd:1005
+#: src/regional/yard.gd:896
+#: src/regional/yard.gd:917
 msgid "one water"
 msgstr ""
 
-#: src/hud.gd:2219
+#: src/hud.gd:2243
 msgid "rear tank to cut the loss. Stop the cab to drop all."
 msgstr ""
 
-#: src/hud.gd:2684
+#: src/hud.gd:2725
 msgid "refit before the next wave."
 msgstr ""
 
@@ -16053,23 +16313,23 @@ msgstr ""
 msgid "scrap. Save it for a long queue."
 msgstr ""
 
-#: src/hud.gd:2239
+#: src/hud.gd:2263
 msgid "signals slow immunity. Hover to check the limit."
 msgstr ""
 
-#: src/regional/yard.gd:935
+#: src/regional/yard.gd:954
 msgid "spring house"
 msgstr ""
 
-#: src/hud.gd:2679
+#: src/hud.gd:2720
 msgid "the depot for stragglers."
 msgstr ""
 
-#: src/hud.gd:2685
+#: src/hud.gd:2726
 msgid "to cover both approaches."
 msgstr ""
 
-#: src/regional/yard.gd:935
+#: src/regional/yard.gd:954
 msgid "town tank"
 msgstr ""
 
@@ -16081,27 +16341,37 @@ msgstr ""
 msgid "water orders"
 msgstr ""
 
-#: src/hud.gd:2675
+#: src/hud.gd:2716
 msgid "with a second damage crew."
 msgstr ""
 
 #. Preserve named fields. Their order can change.
-#: src/hud.gd:2614
+#: src/access/keyboard_desk.gd:141
+msgid "{action}    /    Press a letter or 1–9. Esc cancels."
+msgstr ""
+
+#. Preserve named fields. Their order can change.
+#: src/access/keyboard_desk.gd:75
+msgid "{action} now uses {key}."
+msgstr ""
+
+#. Preserve named fields. Their order can change.
+#: src/hud.gd:2655
 msgid "{amount}   SCRAP"
 msgstr ""
 
 #. Preserve named fields. Their order can change.
-#: src/hud.gd:1556
+#: src/hud.gd:1571
 msgid "{amount} SCRAP"
 msgstr ""
 
 #. Preserve named fields. Their order can change.
-#: src/hud.gd:1293
+#: src/hud.gd:1308
 msgid "{amount} {resource} at risk this wave. Raiders and Standpipe surges share the limit of {limit}."
 msgstr ""
 
 #. Preserve named fields. Their order can change.
-#: src/hud.gd:2586
+#: src/hud.gd:2627
 msgid "{challenge}    /    {rule}    •    FOURTH STAR"
 msgstr ""
 
@@ -16123,31 +16393,31 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. Preserve named fields. Their order can change.
-#: src/regional/line/training_desk.gd:247
+#: src/regional/line/training_desk.gd:248
 msgid "{count} stamp"
 msgid_plural "{count} stamps"
 msgstr[0] ""
 msgstr[1] ""
 
 #. Preserve named fields. Their order can change.
-#: src/hud.gd:1064
+#: src/hud.gd:1079
 msgid "{count} vehicle"
 msgid_plural "{count} vehicles"
 msgstr[0] ""
 msgstr[1] ""
 
 #. Preserve named fields. Their order can change.
-#: src/hud.gd:984
+#: src/hud.gd:999
 msgid "{current} / {max} HP"
 msgstr ""
 
 #. Preserve named fields. Their order can change.
-#: src/hud.gd:1949
+#: src/hud.gd:1964
 msgid "{duration} s cooldown"
 msgstr ""
 
 #. Preserve named fields. Their order can change.
-#: src/hud.gd:1924
+#: src/hud.gd:1939
 msgid "{duration} s fuse"
 msgstr ""
 
@@ -16157,23 +16427,33 @@ msgid "{earned} / {total} STAMPS"
 msgstr ""
 
 #. Preserve named fields. Their order can change.
-#: src/regional/line/training_desk.gd:283
+#: src/regional/line/training_desk.gd:284
 msgid "{earned} EARNED    /    {spent} SPENT"
 msgstr ""
 
 #. Preserve named fields. Their order can change.
-#: src/hud.gd:928
+#: src/hud.gd:943
 msgid "{earned} earned"
 msgstr ""
 
 #. Preserve named fields. Their order can change.
-#: src/hud.gd:929
+#: src/hud.gd:944
 msgid "{earned} earned    +    {bonus} clear bonus"
 msgstr ""
 
 #. Preserve named fields. Their order can change.
-#: src/hud.gd:1628
+#: src/hud.gd:1643
 msgid "{hit} hit   {rate}/s   {reach}"
+msgstr ""
+
+#. Preserve named fields. Their order can change.
+#: src/access/keyboard_desk.gd:71
+msgid "{key} already controls {action}. Choose another key."
+msgstr ""
+
+#. Preserve named fields. Their order can change.
+#: src/hud.gd:2336
+msgid "{launch}   Start wave       {speed}   Speed       {pause}   Pause       {sound}   Sound       {help}   Quick help       {full}   Full screen       F3   Performance"
 msgstr ""
 
 #. Preserve named fields. Their order can change.
@@ -16182,24 +16462,39 @@ msgid "{left} LEFT"
 msgstr ""
 
 #. Preserve named fields. Their order can change.
-#: src/hud.gd:2057
-#: src/hud.gd:2068
+#: src/lesson.gd:665
+msgid "{left} for longer bursts or {right} to track Gliders faster."
+msgstr ""
+
+#. Preserve named fields. Their order can change.
+#: src/hud.gd:2072
+#: src/hud.gd:2083
 msgid "{name}    /    {price} scrap    /    {reason}    •    Esc to cancel"
 msgstr ""
 
 #. Preserve named fields. Their order can change.
-#: src/regional/line/training_desk.gd:153
+#: src/regional/line/training_desk.gd:154
 msgid "{skill} selected."
 msgstr ""
 
 #. Preserve named fields. Their order can change.
-#: src/hud.gd:1928
+#: src/hud.gd:1943
 msgid "{spell}    /    Click the road    /    {timing}    /    {cost} scrap    /    Esc to cancel"
 msgstr ""
 
 #. Preserve named fields. Their order can change.
-#: src/hud.gd:1933
+#: src/hud.gd:926
+msgid "{spell}    /    Click the road to slow a queue for {cost} scrap."
+msgstr ""
+
+#. Preserve named fields. Their order can change.
+#: src/hud.gd:1948
 msgid "{spell}    /    Unlocks at stop {stop}"
+msgstr ""
+
+#. Preserve named fields. Their order can change.
+#: src/hud.gd:2229
+msgid "{upgrade} upgrades. Choose {left} or {right} after III."
 msgstr ""
 
 #. Preserve named fields. Their order can change.
@@ -16208,22 +16503,22 @@ msgid "{waves} WAVES"
 msgstr ""
 
 #. Preserve named fields. Their order can change.
-#: src/hud.gd:1061
+#: src/hud.gd:1076
 msgid "{waves} waves. Each raider at the depot takes water. At zero you lose."
 msgstr ""
 
 #. Preserve named fields. Their order can change.
-#: src/hud.gd:1059
+#: src/hud.gd:1074
 msgid "{waves} waves. Raiders take {resource} at the depot. At zero you lose."
 msgstr ""
 
 #. Preserve named fields. Their order can change.
-#: src/hud.gd:1065
+#: src/hud.gd:1080
 msgid "{who} reached the depot    /    −{amount} {resource}"
 msgstr ""
 
 #. Preserve named fields. Their order can change.
-#: src/hud.gd:2806
+#: src/hud.gd:2847
 msgid "{who} took the last {amount} {resource}"
 msgstr ""
 
@@ -16262,16 +16557,16 @@ msgid "−%d SCRAP"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:985
+#: src/hud.gd:1000
 msgid "−%d WATER"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/hud.gd:976
+#: src/hud.gd:991
 msgid "−%d WATER AT DEPOT"
 msgstr ""
 
-#: src/hud.gd:1943
+#: src/hud.gd:1958
 msgid "−12% cost"
 msgstr ""
 

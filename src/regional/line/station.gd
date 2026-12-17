@@ -88,11 +88,14 @@ func _page(page:String):
 	add_child(panel)
 	panel.closed.connect(_dismiss)
 	if page=="roster":panel.open(records,desk.stop,desk.ultra)
-	else:panel.open(records)
+	else:
+		if host:panel.manual_bindings=host.prefs.get("bindings",{})
+		panel.open(records)
 
 func _notes(list:Array,browse:=false):
 	desk.set_process_input(false)
 	panel=Book.Fields.new()
+	if host:panel.manual_bindings=host.prefs.get("bindings",{})
 	if not browse:
 		pending=list
 		if district:get_tree().live=false

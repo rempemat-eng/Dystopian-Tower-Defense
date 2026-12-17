@@ -27,7 +27,7 @@ func instructions(game:Game)->String:
 	if game.rules.press_approach:
 		return "Closed blinds give the Felt press four layers. Keep a Ratchet near the junction."
 	if game.rules.alarm>0.:
-		return "Patch in progress. Press B and click the Bowser or stop the balloon." if game.spell_ready("spill") else "Patch in progress. Stop the balloon or the Bowser."
+		return Board.Words.line("Patch in progress. Press {key} and click the Bowser or stop the balloon.",{"key":board.key_label("spill")}) if game.spell_ready("spill") else "Patch in progress. Stop the balloon or the Bowser."
 	if game.rules.warning>0.:return game.rules.latest
 	if game.wave>game.waves.size() or (game.line_contract<0 and game.wave>10):return "Another shift. The court is shorter. Keep a second crew at the water gate."
 	if game.inspection():return "Cover the court before the Felt press reaches the blinds."
@@ -37,7 +37,7 @@ func instructions(game:Game)->String:
 	var notes:=[
 		"Guard the water. The blinds switch every 4.2 seconds. Cover both rows.",
 		"A Patch balloon flies over the blinds. Use Cloudburst or a Ratchet to stop it.",
-		"During a repair, press B and click the Bowser before the 1.92 s patch finishes." if game.spell_ready("spill") else "A Patch balloon repairs one Bowser. Stop either within 1.92 s.",
+		"Use the Spillway on the Bowser before the 1.92 s repair finishes." if game.spell_ready("spill") else "A Patch balloon repairs one Bowser. Stop either within 1.92 s.",
 		"Sorting traffic turns back beside the paper rolls. One post between the rows can cover both passes.",
 		"Wrecks slow the next truck. Claim their scrap before a Picker hooks one or a Bowser crushes it.",
 		"The court runs straight to the water gate. Cover its far bend with a crew outside the blinds.",

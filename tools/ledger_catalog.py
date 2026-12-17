@@ -19,7 +19,7 @@ hud main hud_alert hud_plate menu_focus route profile reserve dispatch dispatch_
 catalog rehearsal wind ground fx ending field_notes field_offer field_perks field_refits
 crew_cards lesson navigation quality game map coachwork spell_notes spells tutorial
 window_controls benchmark_panel play practice overtime traffic training_desk shifts issue
-field_cards ledger desk book commission roster_panel book_file portable tickets
+bindings keyboard_desk field_cards ledger desk book commission roster_panel book_file portable tickets
 definition duty site station register regional trade dispatch header roster
 upper_contracts yard watch east_duty inland inland_watch last_watch west_duty opening_watch
 screen story taps_ending first_card goals ultra roster_plan onboarding award credits

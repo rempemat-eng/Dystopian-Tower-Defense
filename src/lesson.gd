@@ -552,7 +552,7 @@ func _draw():
 				task="Press Home or 0 to bring the ring back into view."
 		"launch":
 			header=OBJECTIVE
-			task=LAUNCH
+			task=HUD.Words.line("Press {key} or click Start wave when you’re ready.",{"key":app.overlay.key_label("launch")})
 			_card("launch")
 			if app.game.stop==0:
 				var orders:String=app.game.dispatch().formation
@@ -562,7 +562,7 @@ func _draw():
 		"forecast":
 			header="WAVE 02   /   %d BOWSERS"%app.game.dispatch().formation.count("h")
 			task="Each tanker that gets through takes %d water."%app.game.convoy.h.damage
-			note="Press Space to practise saving a wreck from a Picker."
+			note=HUD.Words.line("Press {key} to practise saving a wreck from a Picker.",{"key":app.overlay.key_label("launch")})
 			_card("enemy2")
 			_card("launch")
 		"flood":
@@ -575,7 +575,7 @@ func _draw():
 			if app.lifting:
 				task="Click bank 1 or the water in the ring." if not warn else "Try the ring on the flooded left bank."
 			else:
-				task="Press C or select Pump to close the passing lane."
+				task=HUD.Words.line("Press {key} or select Pump to close the passing lane.",{"key":app.overlay.key_label("tool")})
 				_card("tool")
 			_focus(aim,27,GOLD)
 		"dry":
@@ -593,7 +593,7 @@ func _draw():
 			if app.spilling:
 				task="Click the road under the flatbed to stop the repair." if not warn else "Aim inside the blue ring to reach the flatbed."
 			else:
-				task="Try B to free the wreck with practice scrap."
+				task=HUD.Words.line("Try {key} to free the wreck with practice scrap.",{"key":app.overlay.key_label("spill")})
 				_card("spill")
 			_focus(aim-Vector2(10,8),85,PIPE)
 		"lift":
@@ -601,7 +601,7 @@ func _draw():
 			if app.lifting:
 				task="Click the loose wreck to bank %d scrap."%Game.WRECK_CAP if not warn else "Click the wreck inside the gold ring."
 			else:
-				task="Press C or select Crane for a full payout."
+				task=HUD.Words.line("Press {key} or select Crane for a full payout.",{"key":app.overlay.key_label("tool")})
 				_card("tool")
 			_focus(aim,26,GOLD)
 		"banked":
@@ -639,7 +639,7 @@ func _draw():
 				task="Click the road under the Picker to cut its tow." if not warn else "Aim inside the ring to reach the Picker."
 				cue=PIPE
 			else:
-				task="Try B to free the wreck with practice scrap."
+				task=HUD.Words.line("Try {key} to free the wreck with practice scrap.",{"key":app.overlay.key_label("spill")})
 				_card("spill")
 			_focus(aim,48,PIPE)
 		"take":
@@ -659,10 +659,10 @@ func _draw():
 				var post:Dictionary=app.game.tower_at(1)
 				_card("upgrade")
 				if post.stage<3:
-					task="Press U to buy %s for %d scrap."%[app.game.stage_label(post.stage+1,0),post.upgrade_cost]
+					task=HUD.Words.line("Press {key} to buy {step} for {cost} scrap.",{"key":app.overlay.key_label("upgrade"),"step":app.game.stage_label(post.stage+1,0),"cost":post.upgrade_cost})
 					note="These upgrades last one shift. Training stamps are separate." if post.stage==1 else "After III, pick one path for this post."
 				else:
-					task="Q for longer bursts or E to track Gliders faster."
+					task=HUD.Words.line("{left} for longer bursts or {right} to track Gliders faster.",{"left":app.overlay.key_label("left"),"right":app.overlay.key_label("right")})
 					note="Pick one path. U buys its last two upgrades."
 					_card("alternate")
 			else:
@@ -683,11 +683,11 @@ func _draw():
 			header="PROTECT THE DEPOT   /   ZERO WATER LOSES"
 			if suggestion(app.game)=="mortar":task="Put Stovepipe by the crossing to hit groups of raiders."
 		elif step=="launch":
-			header="SPACE   /   START WAVE"
+			header=app.overlay.key_label("launch")+"   /   START WAVE"
 			task="Raiders at the depot take the water shown above."
 			if spill_intro:
 				brief=false
-				note="Optional   /   B   Spillway slows a queue for %d scrap."%app.game.spill_cost()
+				note=HUD.Words.line("Optional   /   {key}   Spillway slows a queue for {cost} scrap.",{"key":app.overlay.key_label("spill"),"cost":app.game.spill_cost()})
 		elif step=="forecast":
 			header="WAVE 2   /   WATER TANKERS"
 			task="Click a wreck for scrap before a truck crushes it."

@@ -249,6 +249,8 @@ func run():
 	check(not app.aimed_spell and "Ready in" in app.notice,"Cooldown refuses a second explosive")
 	app.new_run()
 	app.game.build(site,"mortar")
+	check(not app.prefs.shake,"World movement is opt-in")
+	app._update_pref("shake")
 	press(KEY_SPACE)
 	for frame in 205:
 		app._process(.1)
@@ -266,6 +268,10 @@ func run():
 	press(KEY_P)
 	for frame in 4: app._process(.05)
 	check(app.layer.position==Vector2.ZERO,"Impact settles without drift")
+	app._update_pref("shake")
+	app.kick_age=0.
+	app._camera(.02)
+	check(app.layer.position==Vector2.ZERO and app.effects_layer.position==Vector2.ZERO,"Turning movement off keeps the next impact steady")
 	app.sound.mute(true)
 	await create_timer(.25).timeout
 	print("Scene controls: %d checks, %d failed"%[checks,failed])

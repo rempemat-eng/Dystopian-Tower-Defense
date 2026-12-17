@@ -40,14 +40,15 @@ var controls := {}
 const Focus=preload("res://src/menu_focus.gd")
 var menu_cursor:Focus
 const Bindings=preload("res://src/access/bindings.gd")
+var manual_bindings:Dictionary={}
 var keyboard:=preload("res://src/access/keyboard_desk.gd").new()
 
 func key_label(id:String)->String:
-	if not app:return Bindings.caption({},id)
+	if not app:return Bindings.caption(manual_bindings,id)
 	var standalone:bool=app is SceneTree and game and game.line_contract<0
-	if "prefs" in app:return Bindings.caption(app.prefs.get("bindings",{}),id,standalone)
-	if "host" in app and app.host:return Bindings.caption(app.host.prefs.get("bindings",{}),id)
-	return Bindings.caption({},id)
+	if "prefs" in app and app.prefs is Dictionary:return Bindings.caption(app.prefs.get("bindings",{}),id,standalone)
+	if "host" in app and app.host and "prefs" in app.host:return Bindings.caption(app.host.prefs.get("bindings",{}),id)
+	return Bindings.caption(manual_bindings,id)
 
 
 var key_survey:=preload("res://src/access/key_survey.gd").new()
@@ -918,11 +919,11 @@ func lesson_tip()->String:
 			if game.phase=="build":
 				if game.wave==last-2:return "Guard the last bend. The Toll collector charges in wave %d."%last
 				match game.wave:
-					3:return "Select a crew. Press U twice, then choose Q or E." if _contract()>=0 else "Select a crew and choose one of its two upgrades."
+					3:return Words.line("Select a crew. Press {upgrade} twice, then choose {left} or {right}.",{"upgrade":key_label("upgrade"),"left":key_label("left"),"right":key_label("right")}) if _contract()>=0 else "Select a crew and choose one of its two upgrades."
 					4:return "Spillway    /    Optional flood for %d scrap during a wave."%game.spill_cost()
 					5:return "Each light vehicle adds scrap to a wreck, up to 42."
 			elif game.wave==2 and game.wrecks:return "Click for scrap now or risk a Picker stealing a bigger haul."
-			elif game.wave==4 and can_spill():return "B    /    Click the road to slow a queue for %d scrap."%game.spill_cost()
+			elif game.wave==4 and can_spill():return Words.line("{spell}    /    Click the road to slow a queue for {cost} scrap.",{"spell":key_label("spill"),"cost":game.spill_cost()})
 		"limekiln":
 			if game.phase=="build":
 				match game.wave:
@@ -932,7 +933,7 @@ func lesson_tip()->String:
 		"salt":
 			if game.phase=="build":
 				match game.wave:
-					3:return "Select a crew and press T to change its target."
+					3:return Words.line("Select a crew and press {key} to change its target.",{"key":key_label("priority")})
 					4:return "Sell a crew to cover a different bend."
 	return ""
 
@@ -2008,7 +2009,7 @@ func hint():
 		elif game.map.equipment.has("piled"):
 			msg="V   /   Auto-collect after 3 clear seconds. Pickers, flatbeds or heavies within 5 m behind reset the timer."
 	elif key=="van_pause":
-		msg="P    /    Pause and choose Crew van to replace one crew with no posts on the road."
+		msg=key_label("pause")+"    /    Pause and choose Crew van to replace one crew with no posts on the road."
 		tint=AQUA
 	elif key=="repair":
 		msg=repair_hint()
@@ -2022,7 +2023,7 @@ func hint():
 	elif key=="pause":
 		msg=key_label("pause")+"    /    Pause and settings"
 	elif key=="help":
-		msg=help_hint(app.prefs.tilt,Dry.active(game))
+		msg=help_hint(app.prefs.tilt,Dry.active(game),key_label("help"),key_label("tilt"))
 	elif key=="reel":
 		msg="R    /    Quick winch    •    1 s for up to 18 scrap. Click first for full value." if game.fitting==4 else "R    /    Reel in one loose wreck in 2.25 s. Pickers interrupt. Click early to beat a crush."
 	elif key=="surge":
@@ -2213,13 +2214,22 @@ func _spell_notes()->Array:
 	if rows.size()<4:rows.append("A spill can also stop a ram or a repair.")
 	return rows
 
+func _crew_hotkeys()->String:
+	var keys:=PackedStringArray()
+	var stock:=true
+	for i in game.tower_types().size():
+		var key:=key_label("crew"+str(i+1))
+		if key!=str(i+1):stock=false
+		keys.append(key)
+	return "1–%d"%keys.size() if stock else "  ".join(keys)
+
 func field_notes() -> Array:
 	var pads:bool=game.map.equipment.has("piled")
-	var binding:="The fan automatically clears dust." if game.fan else "Use Q or E to choose a refit."
-	if _contract()>=0:binding="U upgrades. Choose Q or E after III."
+	var binding:String="The fan automatically clears dust." if game.fan else Words.line("Use {left} or {right} to choose a refit.",{"left":key_label("left"),"right":key_label("right")})
+	if _contract()>=0:binding=Words.line("{upgrade} upgrades. Choose {left} or {right} after III.",{"upgrade":key_label("upgrade"),"left":key_label("left"),"right":key_label("right")})
 	if game.map.equipment.has("tool"):
 		var tool:Dictionary=game.map.equipment.tool
-		binding="%s    /    %s"%[tool.key,tool.get("guide",tool.label)]
+		binding="%s    /    %s"%[key_label("tool") if tool.key=="C" else tool.key,tool.get("guide",tool.label)]
 	match game.restriction:
 		"manual":binding="Click %d wrecks before the wave ends."%game.map.equipment.quota
 		"fixed":binding="The fan stays fixed for the whole shift."
@@ -2255,9 +2265,9 @@ func field_notes() -> Array:
 			"first two, then 3 up to %d. Heavies crush them."%Game.WRECK_CAP,
 			"Loose wrecks pay out at wave clear." if _contract()>=0 else "A win banks loose Last Draw tanks." if Dry.active(game) else "The next wave or the end of the run clears it."],
 		_spell_notes(),
-		["BUILD    /    1–%d"%game.tower_types().size(),
+		["BUILD    /    "+_crew_hotkeys(),
 			"Only numbered pads carry towers." if pads else "Build on marked ground. Keep a clear shot.",
-			"Choose a pad near the rail queue." if pads else "Stripes halve blasts. T changes targeting.",
+			"Choose a pad near the rail queue." if pads else Words.line("Stripes halve blasts. {key} changes targeting.",{"key":key_label("priority")}),
 			binding]
 	]
 
@@ -2285,9 +2295,9 @@ func guide_behavior(index:int)->String:
 const TILTS:=["STANDARD   35°","OVERHEAD   48°","LOW   29°"]
 const CAMERA_KEYS:="Pan   /   Arrows, middle drag or two-finger scroll     Zoom   /   + −, wheel or pinch     K   /   Tilt     Home or 0   /   Whole map"
 
-static func help_hint(tilt:int,trial:=false)->String:
-	if trial:return "H or L    /    Convoy and counters    •    K    /    Cycle camera tilt    "+TILTS[tilt]
-	return "H    /    Quick help    •    L    /    Field guide    •    K    /    Cycle camera tilt    "+TILTS[tilt]
+static func help_hint(tilt:int,trial:=false,help_key:="H",tilt_key:="K")->String:
+	if trial:return help_key+" or L    /    Convoy and counters    •    "+tilt_key+"    /    Cycle camera tilt    "+TILTS[tilt]
+	return help_key+"    /    Quick help    •    L    /    Field guide    •    "+tilt_key+"    /    Cycle camera tilt    "+TILTS[tilt]
 
 func guide():
 	frame(80,24,1120,608,"QUICK HELP     /     "+Words.caps(game.map.title))
@@ -2323,9 +2333,9 @@ func guide():
 			label(696,y,row[j],fit_size(row[j],book,18,472),PAPER,-1,book)
 		y+=28
 	box(112,552,1056,1,EDGE)
-	label(112,576,"Space   Start wave       F   Speed       P   Pause       M   Sound       H   Quick help       %s   Full screen       F3   Performance"%WindowControls.hint(),17,PAPER,1056)
+	label(112,576,Words.line("{launch}   Start wave       {speed}   Speed       {pause}   Pause       {sound}   Sound       {help}   Quick help       {full}   Full screen       F3   Performance",{"launch":key_label("launch"),"speed":key_label("speed"),"pause":key_label("pause"),"sound":key_label("sound"),"help":key_label("help"),"full":WindowControls.hint()}),17,PAPER,1056)
 	label(112,596,"%s     /     Esc   Pause or cancel     /     Right-click or Ctrl + click on Mac to cancel"%("Click wrecks early to secure their value" if _contract()>=0 else "Manual salvage only" if game.restriction=="manual" else "V   Take loose scrap between waves or toggle auto-collect"),17,SUB,1056)
-	label(112,616,CAMERA_KEYS,17,GOLD,1056)
+	label(112,616,CAMERA_KEYS.replace(" K "," "+key_label("tilt")+" "),17,GOLD,1056)
 	button("resume",544,656,192,"ESC    /    BACK")
 
 # The running ledger and the final accounts share one signed breakdown.
@@ -2525,7 +2535,7 @@ func settings():
 	_setting_section(84,"AUDIO")
 	_meter("music",84,"Music")
 	_meter("effects",118,"Sound effects")
-	_setting_toggle("sound",152,"Mute all sound",app.muted,"Keeps your volume settings.",key_label("sound"))
+	_setting_toggle("sound",152,"Mute all sound",app.muted,"Keeps your volume settings.","M")
 
 	_setting_section(188,"DISPLAY AND GRAPHICS")
 	_setting_toggle("fullscreen",188,"Full screen",app.prefs.fullscreen,"Ctrl + Cmd + F on Mac    ·    F11 elsewhere")
@@ -2539,11 +2549,11 @@ func settings():
 	_setting_toggle("auto_graphics",290,"Automatic quality",app.prefs.auto_graphics,hint_text)
 
 	_setting_section(326,"CAMERA")
-	_setting_name(326,"Tilt",key_label("tilt"))
+	_setting_name(326,"Tilt","T" if app is SceneTree else "K")
 	_setting_options("tilt",326,TILTS,app.prefs.tilt)
 
 	_setting_section(362,"GAMEPLAY")
-	_setting_toggle("fade_hud",362,"Hide game bars",app.prefs.get("fade_hud",false),"Move to the top or bottom to show them.",key_label("fade_hud"))
+	_setting_toggle("fade_hud",362,"Hide game bars",app.prefs.get("fade_hud",false),"Move to the top or bottom to show them.","F8")
 
 	_setting_name(396,"Post stage tags")
 	_setting_options("tag_mode",396,["ALWAYS","ON HOVER","OFF"],app.prefs.get("tag_mode",0))

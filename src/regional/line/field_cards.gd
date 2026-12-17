@@ -42,7 +42,7 @@ const FIRST:={
 	"v:tender":"Pump a bank dry to stop this truck going round a jam.",
 	"v:tug":"Keep the pump ready for a flood across all three banks.",
 	"v:sling":"Open the sling before the ferry delivers an armoured load.",
-	"v:shop":"Press F while the workshop pauses in the lift to stop the repair.",
+	"v:shop":"Use the lift brake while the workshop pauses to stop the repair.",
 	"v:flush":"Stop the van before it opens the steam valve.",
 	"v:boiler":"Keep the boiler from thawing a shortcut for the bikes.",
 	"v:pinch":"Fit Road comb L1 to stop a Pinch cab sprinting.",
@@ -356,7 +356,7 @@ func _portrait(id:String,point:Vector2,span:int,slot:int):
 		var w:=roundi(span*.72)
 		var px:=roundi(w*.84)
 		slab(Rect2(point-Vector2.ONE*w*.5,Vector2.ONE*w),INK,4)
-		label(point.x-w*.5,point.y+px*.34,Aid.Rules.KEYS[index],px,GOLD,w,heavy)
+		label(point.x-w*.5,point.y+px*.34,key_label(Aid.Rules.IDS[index]),px,GOLD,w,heavy)
 		return
 	if not _can_print:return
 	var canvas:=get_viewport_transform()*global_transform
@@ -430,7 +430,7 @@ func _refit_rows(job:String,x:float,top:float,tint:Color):
 		box(x+24,y,672,1,RULE)
 		for i in 2:
 			var pos:=x+(24 if i==0 else 290)
-			var tag:="QE"[branch]+("1" if i==0 else "3")
+			var tag:=key_label("right" if branch else "left")+("1" if i==0 else "3")
 			var text:=FieldPerks.describe(job,branch,i==1)
 			var size:=fit_size(text,book,17,220 if i==0 else 367)
 			label(pos+8,y+23,tag,17,tint if i==0 else BRASS,-1,heavy)
@@ -467,7 +467,7 @@ func _draw():
 		slab(Rect2(x+24,y+80,672,208 if archive and not crew else 176),PaintCode.wash(job,INK) if crew else WELL,6)
 		if spell:
 			var index:=Aid.Rules.IDS.find(job)
-			category=Words.line("OPTIONAL    /    {key}    ·    BASE {cost} SCRAP    ·    {seconds} s COOLDOWN",{"key":Aid.Rules.KEYS[index],"cost":Aid.Rules.COSTS[index],"seconds":int(Aid.Rules.COOLDOWNS[index])})
+			category=Words.line("OPTIONAL    /    {key}    ·    BASE {cost} SCRAP    ·    {seconds} s COOLDOWN",{"key":key_label(Aid.Rules.IDS[index]),"cost":Aid.Rules.COSTS[index],"seconds":int(Aid.Rules.COOLDOWNS[index])})
 		if crew:
 			category=Words.caps(PaintCode.TITLES[PaintCode.DEPTS[job]])
 			slab(Rect2(origin,y+88,32,32),PaintCode.sign_ink(job).darkened(.31),3)

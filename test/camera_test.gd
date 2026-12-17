@@ -304,8 +304,10 @@ func run():
 	button(card,MOUSE_BUTTON_LEFT)
 	var drop:Vector2=Map.screen(app.game.map.sites[2])
 	button(drop,MOUSE_BUTTON_WHEEL_UP)
+	app.prefs.shake=true
 	app.kick_age=0.
 	app._process(.015)
+	check(app.layer.position.y==3,"Simulate a real kick during the drag")
 	check(app.dragging and lens.zoom!=lens.target_zoom and Map.screen(app.game.map.sites[2]).distance_to(drop)<.1,"Wheel keeps the live drag over its chosen ground while easing")
 	button(drop+app.layer.position,MOUSE_BUTTON_LEFT,false)
 	var placed:Dictionary=app.game.towers.back()

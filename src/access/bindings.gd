@@ -33,6 +33,7 @@ static func name_for(code:int)->String:
 	return OS.get_keycode_string(code).to_upper()
 
 static func caption(changes:Dictionary,id:String,standalone:=false)->String:
+	if not id in DEFAULT:return id.trim_prefix("crew")
 	if standalone:return name_for(DISTRICT.get(id,DEFAULT[id]))
 	return name_for(changes.get(id,DEFAULT[id]))
 
@@ -74,6 +75,7 @@ static func road_code(changes:Dictionary,code:int,district:bool)->int:
 	if id:return DISTRICT.get(id,DEFAULT[id]) if district else DEFAULT[id]
 	# Do not allow a reassigned key to keep invoking its old action.
 	if code in DEFAULT.values():return KEY_NONE
+	if code==KEY_I and "right" in changes:return KEY_NONE
 	if district and code==KEY_X:return KEY_X if "speed" not in changes else KEY_NONE
 	if district and code==KEY_TAB and "priority" in changes:return KEY_NONE
 	return code

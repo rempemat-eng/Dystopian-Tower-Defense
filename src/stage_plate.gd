@@ -73,18 +73,19 @@ static func paint(canvas,game):
 		# stage, independent of kit, heading, magnification and tilt.
 		var seam:=camera.unproject_position(sill.to_global(Mark.SHIELD_FACE+Vector3.RIGHT*.226))/density-offset
 		var r:=tab_at(seam,density)
-		var pair:=Rect2(r.position-Vector2(12.,0),r.size+Vector2(12.,0))
+		var lip:=3. if Mark.Legible.marked else 0.
+		var pair:=Rect2(r.position-Vector2(12.,lip),r.size+Vector2(12.,lip))
 		for i in masks.size():
 			pair=_clear_deck(pair,masks[i],sill.global_position.z,depths[i],density)
-		var lifted:=pair.position.y!=r.position.y
+		var lifted:=pair.position.y!=r.position.y-lip
 		if lifted or Mark.Legible.marked:
 			if not clear.encloses(pair) or not _available(canvas.occupied,pair):continue
 			# The bridge hides the original casting as it rises. Carry
 			# the whole mark to the lip. No detached numbers on the lift.
-			r.position.y=pair.position.y
-			var plate:=Rect2(pair.position,Vector2(12.,12.))
+			r.position.y=pair.position.y+lip
+			var plate:=Rect2(pair.position+Vector2(0.,lip),Vector2(12.,12.))
 			canvas.draw_rect(plate.grow(.5),KEY)
-			canvas.draw_rect(plate,Mark.sign_ink(t.type).darkened(.17))
+			canvas.draw_rect(plate,Mark.sign_ink(t.type) if Mark.Legible.marked else Mark.sign_ink(t.type).darkened(.17))
 			Mark.draw(canvas,t.type,plate.get_center(),11.)
 		elif not clear.encloses(r) or not _available(canvas.occupied,r):continue
 		_tab(canvas,r,name,TYPE_SIZE,t.stage==6,t.type)

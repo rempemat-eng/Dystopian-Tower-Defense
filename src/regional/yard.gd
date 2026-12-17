@@ -1061,11 +1061,11 @@ func _guide():
 		y+=pitch
 	board.box(176,520,928,1,board.EDGE)
 	label(176,548,board.objective_line() if g.line_contract>=0 else "Stars    /    Hold the depot    ·    Keep %d %s    ·    %s"%[g.map.star_water,unit(),g.map.objective.to_lower()],19,Jade,928)
-	var spells:=preload("res://src/spell_notes.gd").actions(g)
+	var spells:=preload("res://src/spell_notes.gd").actions(g,prefs.get("bindings",{}) if g.line_contract>=0 else {})
 	var repairs:="" if back or relief else "       J    Buy "+unit()+" from wave 5"
 	label(176,576,"Optional    /    Press a key and click the road.       "+spells,18,Paper,928)
 	var scrap:="Click wrecks to lock in the price." if g.line_contract>=0 else "V    Collect between waves"+repairs
-	label(176,600,scrap+"       Tab    Change target       Del    Sell",18,Paper,928)
+	label(176,600,scrap+"       "+board.key_label("priority")+"    Change target       "+board.key_label("sell")+"    Sell",18,Paper,928)
 	var controls:="G    Graphics       %s    Tilt       %s    Audio       %s    Pause       %s    Speed       "%[board.key_label("tilt"),board.key_label("sound"),board.key_label("pause"),board.key_label("speed")]
 	label(176,624,controls+(board.key_label("tool")+"    Lift brake       " if g.map.id=="dock" else "")+"Esc    Cancel",18,Paper,928)
 	board.box(176,640,928,1,board.EDGE)

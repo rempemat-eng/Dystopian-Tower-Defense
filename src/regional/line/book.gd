@@ -43,7 +43,7 @@ const MOVE:=[
 	"Drain a flooded bank to stop Tenders passing the queue.",
 	"Cover the west bank while trucks wait to cross one at a time.",
 	"Build close to the shortcut to spot Covered drays.",
-	"Brake the lift with F to hold a Sling carrier in range.",
+	"Brake the lift to hold a Sling carrier in range.",
 	"Stop the Service van by the north pond before both roads speed up.",
 	"Cover the return bend where the wash slows traffic.",
 	"Fire over a shutter with shells or stop the lorry raising it.",

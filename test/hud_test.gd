@@ -351,17 +351,25 @@ func _check_screens():
 		await _panel("settings",["music","effects","music_up","music_down","effects_up","effects_down","sound","fullscreen","scale_up","scale_down","tilt0","tilt1","tilt2","colorblind","resume"])
 		var settings_zoom:float=panel.menu_zoom()
 		check(not panel.controls.has("dry_road"),"No test fleet entry in player settings")
-		for key in ["sound","fullscreen","auto_graphics","fade_hud","colorblind","graphics0","graphics1","graphics2","tilt0","tilt1","tilt2"]:
+		# The expanded settings page uses 32 px controls on a 34 px pitch.
+		# Pin every toggle, every choice and the new accessibility rows.
+		var fixed:=["sound","fullscreen","shadows","auto_graphics","fade_hud","colorblind","shake"]
+		for row in ["graphics","tilt","tag_mode","text_size","story_captions"]:
+			for i in 3:fixed.append(row+str(i))
+		for key in fixed:
 			var r:Rect2=panel.controls[key]
-			check(r.size.is_equal_approx(Vector2(132,36)*settings_zoom),"Fixed-size setting "+key)
+			check(r.size.is_equal_approx(Vector2(132,32)*settings_zoom),"Fixed-size setting "+key)
+		for key in ["music_down","music_up","effects_down","effects_up","scale_down","scale_up"]:
+			check(panel.controls[key].size.is_equal_approx(Vector2(32,32)*settings_zoom),"Square nudge button "+key)
+		check(panel.controls.keyboard.size.is_equal_approx(Vector2(160,32)*settings_zoom),"Keyboard button in section column")
 		for key in ["music","effects"]:
 			var r:Rect2=panel.controls[key]
-			check(is_equal_approx(r.size.x,340.*settings_zoom),"Meter follows the fitted settings grid")
+			check(r.size.is_equal_approx(Vector2(340,32)*settings_zoom),"Meter follows the fitted settings grid")
 			check(panel.volume_at(key,r.position)==0 and panel.volume_at(key,r.end)==100,"Meter spans silence to maximum")
 			check(panel.volume_at(key,r.get_center())==50,"Center of scaled track is half volume")
 			var segments:=true
 			for i in 20:
-				var at:=r.position+Vector2(17+16*i,18)*settings_zoom
+				var at:=r.position+Vector2(17+16*i,16)*settings_zoom
 				if panel.volume_at(key,at)!=(i+1)*5: segments=false
 			check(segments,"Clicking each painted segment lights that segment")
 		await _panel("help",["resume"])

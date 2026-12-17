@@ -29,7 +29,7 @@ const DEFAULTS := {
 const RECORD_LIMITS := {"stars": 3, "wins": 999999, "best_water": 20}
 const EMPTY_RECORD := {"stars": 0, "wins": 0, "best_water": 0}
 
-var prefs := DEFAULTS.duplicate()
+var prefs := DEFAULTS.duplicate(true)
 var stop := 0
 var mode := 1
 var fitting := 0
@@ -429,7 +429,7 @@ func reload() -> bool:
 	if not _whole(data.get("version"), 1, VERSION):
 		return false
 	_legacy_version = int(data.version) if data.version < NEW_ROADS else 0
-	prefs = DEFAULTS.duplicate()
+	prefs = DEFAULTS.duplicate(true)
 	if data.get("prefs") is Dictionary:
 		for key in prefs:
 			var value = data.prefs.get(key)

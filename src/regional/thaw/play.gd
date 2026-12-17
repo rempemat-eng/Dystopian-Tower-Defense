@@ -12,7 +12,7 @@ func entries()->Dictionary:
 		"Cold return":"Brake a packed queue. Drip tray pays 6 extra scrap for a rinsed Bowser wreck.",
 		"Service van":"Takes 2 oil. Stops by the north pond for 2.2 s, then both ponds steam for 6.4 s.",
 		"Travelling boiler":"Stops on the middle road to thaw a fast lane for Runners.",
-		"Service stops":"Stop the cab during the count or use Backwash." if challenge else "Stop the cab during the count or wash the cab with B. Steam speeds traffic."}
+		"Service stops":"Stop the cab during the count or use Backwash." if challenge else "Stop the cab during the count or use the Spillway. Steam speeds traffic."}
 
 func action(game:Game)->void:
 	if game.line_contract>=0:return
@@ -37,13 +37,13 @@ func instructions(game:Game)->String:
 	if game.line_contract==1:return "No Spillway. Charge Backwash before the van stops."
 	if game.line_contract<0 and game.wave==1 and r.hot:
 		var first:=game.tower_at(1)
-		if first and first.level==1:return "North clear. Select the east Ratchet and press Q to upgrade."
+		if first and first.level==1:return "North clear. Select the east Ratchet and upgrade it."
 		return "North clear. A second crew at the west bend can catch stragglers."
 	var ticket:=game.dispatch()
 	if ticket.get("brief",""):return ticket.brief
 	var notes:=[
 		"Protect the oil tanks. Vents alternate between bends.",
-		"Stop the van by the north pond or both ponds steam. Use B to wash it." if r.spill_ready(game) else "Stop the van by the north pond or both ponds steam. Keep the north bank clear.",
+		"Stop the van by the north pond or both ponds steam. Use the Spillway to wash it." if r.spill_ready(game) else "Stop the van by the north pond or both ponds steam. Keep the north bank clear.",
 		"Pickers tow wrecks. Click a hooked tank before it leaves.",
 		"Try a Condenser on the north bend. Let it collect steam for Backwash.",
 		"Stovepipe can work through steam. Aim for the jam behind a van.",

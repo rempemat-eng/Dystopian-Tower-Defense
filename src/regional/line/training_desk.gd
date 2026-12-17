@@ -43,6 +43,7 @@ static func open_title(host):
 	var desk=load("res://src/regional/line/training_desk.gd").new()
 	desk.name="TrainingDesk"
 	desk.title_host=host
+	desk.manual_bindings=host.prefs.get("bindings",{})
 	var data:=Records.new(not host.profile_path.is_empty())
 	data.import_profile(host.profile)
 	var mode=host.process_mode
@@ -419,7 +420,7 @@ func _order():
 	_line(304,552,Words.caps(_label_for(focus)),27,PAPER,291)
 	_line(600,552,timing,18,ICE,400,font)
 	box(304,576,920,1,RULE)
-	_line(304,608,"Stamps train crews for every stop. In play, press U twice, choose Q or E, then press U twice to finish.",17,SUB,884,book)
+	_line(304,608,Words.line("Stamps train crews for every stop. In play, press {up} twice, choose {left} or {right}, then press {up} twice to finish.",{"up":key_label("upgrade"),"left":key_label("left"),"right":key_label("right")}),17,SUB,884,book)
 	_button("sign",Rect2(1016,520,208,40),("ENTER    " if active else "")+Words.text(state),GOLD if active else IRON,INK if active else SUB,active)
 
 func _signed_spell(slot:int)->bool:
@@ -448,7 +449,7 @@ func _spell_orders():
 		slab(Rect2(24,y,5,104),accent,1)
 		_line(48,y+27,Words.line("STOP {number}    /    {name}",{"number":"%02d"%(stop+1),"name":Words.caps(Records.NAMES[stop])}),16,accent,232)
 		_line(48,y+60,Words.caps(SpellData.NAMES[i]),27,PAPER if unlocked else SUB,228)
-		_line(48,y+86,SpellData.KEYS[i]+"    /    READY TO TRAIN" if unlocked else "LOCKED",16,ICE if unlocked else MUTE,190)
+		_line(48,y+86,key_label(SpellData.IDS[i])+"    /    READY TO TRAIN" if unlocked else "LOCKED",16,ICE if unlocked else MUTE,190)
 		if not unlocked:_lock(264,y+80,MUTE)
 		for j in 3:
 			var slot:int=3*i+j
