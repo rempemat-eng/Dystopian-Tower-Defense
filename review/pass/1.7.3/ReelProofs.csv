@@ -1,0 +1,9 @@
+Job,Branch,Events,In view,Recipients,First frame,Distinct frames,Mono RMS dBFS
+nest,Q3,37,37,5,14,80,-25.0
+nest,E3,22,22,4,14,80,-25.7
+sight,Q3,5,5,2,14,80,-23.9
+sight,E3,5,5,2,14,80,-24.0
+standpipe,Q3,7,7,4,14,80,-29.7
+standpipe,E3,8,8,4,14,80,-31.3
+blade,Q3,2,2,1,14,80,-40.8
+blade,E3,3,3,2,14,80,-38.6

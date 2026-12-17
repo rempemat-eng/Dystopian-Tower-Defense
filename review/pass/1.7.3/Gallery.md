@@ -6,7 +6,9 @@ The first geometry check caught shots through the shelf and lamps. Moving the la
 
 A second test replays the two four-second exercises at 20 Hz and traces 31 L3 and 22 R3 live firing poses. This caught a brush against a neighbour’s gun and a close shot through the rack. The carriage now changes heading by at most 8.16° per frame in those exercises. The separate swept motion check covered 1,784 poses, 99,086 fitting pairs and 1,219,632 operator pairs.
 
-At 2.40 s, [frame 48](Flash.csv) has two guns flashing, on targets 1 and 2. The 45.49° difference in bearing follows the road. Each row records a physical seat and the target at release. The [exporter](../../../test/survey/gallery_log.gd) follows the running scene at the film clock and traces the line through the meshes of the other crew members, their guns and the parapet.
+![2.35, 2.40 and 2.45 seconds](Compare/At240.png)
+
+The actual clip shows two flashes at 2.35 s, recoil in the middle at 2.40 s and a follow-up at 2.45 s. The [controller samples](Flash.csv) put the two guns on targets 1 and 2. The 45.49° difference in bearing follows the road. Each row records a physical seat and the target at release. The [exporter](../../../test/survey/gallery_log.gd) follows the running scene at the film clock and traces the line through the meshes of the other crew members, their guns and the parapet.
 
 A separate ready-pose test caught the carrying handle intersecting boots in three of the earlier poses. The walk now aligns before the first shot. Wave 9 also exposed seven contacts in crowded volleys. The controller checks the shoulders, grip and weapon, moves the walk slightly or assigns the shot to a clear seat. These changes leave shot timing, target and damage alone.
 
@@ -20,7 +22,7 @@ Run `godot --headless -s test/survey/gallery.gd -- --stress` for all 30,508 asse
 
 ## Repeat the checks
 
-Run these commands from an imported Godot 4.7.2 project. The CSV contains the frames on which the muzzle flash is visible. A follow-through can still point toward the last release as the crew acquires the next cab. The release ID follows the original shot.
+Run these commands from an imported Godot 4.7.2 project. The CSV reports frames when the controller flags a muzzle flash. It is a simulation log. The visible flash in the movie can fall one frame either side of that clock. A follow-through can still point toward the last release as the crew acquires the next cab. The release ID follows the original shot.
 
 ```sh
 godot --headless -s test/survey/gallery.gd -- --stress
