@@ -784,7 +784,15 @@ static func guarded(e:Dictionary)->bool:
 	return e.get("shielded",false) or e.get("cover",0.)>0. or e.get("burrowed",false)
 
 func guarded_hit(t:Dictionary,e:Dictionary,hit:int)->int:
-	if line_contract<0 or not guarded(e):return hit
+	if line_contract<0:return hit
+	# The tank shell sheds small arms until an impact breaks its jacket.
+	# Unlike a sacrificial plate it cannot be stripped by rate of fire.
+	if e.type=="hauler" and not e.get("jacket_open",false) and t.type in ["repeater","nest"]:
+		hit=ceili(hit*.14)
+	# A skidding runner can outrun a pressure wave until slowed.
+	if e.type=="sled" and t.type=="mortar" and e.get("drag",1.)>=1. and not e.get("jammed",false):
+		hit=ceili(hit*.18)
+	if not guarded(e):return hit
 	if e.get("burrowed",false) and t.type=="mortar" and t.branch==1:
 		return roundi(hit*1.25) if t.level==3 else hit
 	if e.get("drill_echo",0.)>0. and e.burrowed:return hit
@@ -810,6 +818,8 @@ func _hit(tower: Dictionary, enemy: Dictionary, damage: int, show_shot := true, 
 		_cable(tower,enemy)
 	if tower.has("practice") and tower.practice.has("victim"):
 		damage=roundi(damage*Practice.factor(tower.practice,tower.practice.victim,enemy))
+	if line_contract>=0 and enemy.type=="hauler" and tower.type not in ["repeater","nest"] and damage>0:
+		enemy.jacket_open=true
 	damage=guarded_hit(tower,enemy,damage)
 	if postings:postings.assist(self,tower,enemy,damage)
 	if enemy.get("spot",0.)>0.:
