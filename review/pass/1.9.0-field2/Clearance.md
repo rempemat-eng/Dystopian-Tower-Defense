@@ -4,6 +4,10 @@
 
 ## Gun nest
 
+[Side-by-side crops](Gallery.png) · [Revised firing reel](Crew-nest.mp4) · [Earlier reel](https://github.com/rempemat-eng/Dystopian-Tower-Defense/releases/download/v1.7.3/Crew-nest.mp4)
+
+Read left to right for the earlier and revised firing steps. The upper row shows Full gallery at 2.4 seconds. The lower row shows the other refit at 6.4 seconds. Each crop keeps the same 704 × 620 pixels from the original 1080p picture.
+
 The five-person gallery now rotates on a level tank hatch **inside** the parapet. Four timber sleepers transfer the load through the crosspieces to the original posts. The entry ladder has a gap through the bags. The ammunition store sits on a cross-brace underneath. Alternating stations put the feet and receivers at different depths. The bags use three darker canvas colours with dirt on their lower faces, folds and irregular wear. The department plate stays visible.
 
 The short reel alone missed a crossing volley in wave nine. The extended run found seven clearance failures. The revised stance draws the grip in when a sleeve would cross another gun. The separate equipment test also caught the feet under the pans, the outer belt drum and the low corners of the shutters projecting beyond the footprint. The shoes now rake inwards. The belt returns above the footing and the shutter leaves are shorter. The original clearance limits still apply.
