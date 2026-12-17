@@ -165,6 +165,29 @@ func _road_kit() -> void:
 	kit.sync(scene,game)
 	for part in scene.world.get_children():
 		_check(not part.visible,"No debris or shadow remains after removal of "+str(part.name))
+	# Aim, impact and stain all use metres, including the Training upgrade.
+	_check(kit.front(0.)==0. and kit.front(.1)<1. and kit.front(.24)==1. and kit.front(.4)==1.,"Shock front holds on the boundary before fading")
+	var rim:=0
+	for i in 20:
+		var reach:=kit.landing(i)
+		_check(reach>0. and reach<=1.,"Fragment lands inside the charge")
+		if reach==1.:rim+=1
+	_check(rim>=4,"Fragments reach the rim even on Low")
+	for bit in [0,2]:
+		game.spell_levels.charge=bit
+		var radius:=game.spell_radius("charge")
+		game.charge={"x":7.,"z":2.,"height":1.3,"duration":1.2,"time":.1,"radius":radius}
+		kit.sync(scene,game)
+		game.charge={}
+		game.spell_timers.charge=Game.Spells.COOLDOWNS[1]-1.5
+		kit.sync(scene,game)
+		var burn:=kit.burn
+		var box:=burn.get_aabb().size*burn.scale
+		_check(burn.visible and is_equal_approx(box.x,2.*radius) and is_equal_approx(box.z,2.*radius),"Scorch spans the damage area in both axes")
+		_check(burn.position.y>1.3 and burn.position.y<1.37,"Stain sits on the deck")
+		game.spell_timers.charge-=kit.SCORCH_LIFE
+		kit.sync(scene,game)
+		_check(not burn.visible,"Scorch clears")
 	scene.world.free()
 
 func _test():

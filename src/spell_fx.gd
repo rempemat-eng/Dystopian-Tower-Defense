@@ -179,14 +179,27 @@ static func _shutter()->MeshInstance3D:
 	return b.finish("BreakawayPanel")
 
 # Ground geometry keeps the soot beneath any traffic or moving load.
+# A unit disc in the road plane, scaled to the same metres as the damage
+# test. Wind-blown radials darken its broken lip without drawing an aim ring.
 static func _scorch()->MeshInstance3D:
 	var b:=Shop.new()
-	b.pool(Vector3.ZERO,Vector2(1.19,.837),Color(Color("211a16"),.87))
-	for i in 14:
-		var ray:=X.rotated(Y,i*2.4)
-		var reach:=.38+.15*sin(i*14.22)
-		b.pool(ray*reach+Y*.002,Vector2(.39,.297),Color(Color("18120c"),.73))
-		b.line(ray*reach+Y*.003,ray*reach*1.8+Y*.003,.031+.019*sin(i*1.8),Color(BLACK,.48))
+	var soot:=Color("211912")
+	var edge:=b.ring(0.,0.,0.,1.,1.,96)
+	var lip:=edge.duplicate()
+	for i in lip.size():
+		lip[i]*=.79+.069*sin(i*14.22)+.09*cos(i*2.63)
+	for i in edge.size():
+		var j:=(i+1)%edge.size()
+		var a:=.43+.13*sin(i*2.1)
+		var c:=.43+.13*sin(j*2.1)
+		b.triangle(Vector3.ZERO,lip[i],lip[j],Color(soot,.91))
+		b.colors[-2]=Color(soot,a)
+		b.colors[-1]=Color(soot,c)
+		b.triangle(lip[i],edge[i],edge[j],Color(soot,0.))
+		b.colors[-3]=Color(soot,a)
+		b.triangle(lip[i],edge[j],lip[j],Color(soot,0.))
+		b.colors[-3]=Color(soot,a)
+		b.colors[-1]=Color(soot,c)
 	var stain:=b.finish("PowderBurn")
 	stain.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	stain.material_override.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -279,6 +292,8 @@ func sync(rigs,g):
 				rigs.world.add_child(burn)
 			burn.position=_seat(ignition)+Y*.022
 			burn.rotation.y=-ignition.get("angle",0.)
+			var radius:float=ignition.radius
+			burn.scale=Vector3(radius,1.,radius)
 			burn.visible=true
 			burn.material_override.albedo_color=Color(1.,1.,1.,1.-smoothstep(SCORCH_LIFE-1.5,SCORCH_LIFE,age))
 	var block:Dictionary=g.blockade
@@ -426,56 +441,77 @@ static func paint(f,g):
 					f._puff(q,(4.+5.*t)*unit,Color(BLACK,damage*.85*(1.-t)))
 		_durability(f,block,pose)
 
-# The leading edge reaches the actual damage limit. A few uneven arcs
-# break up into an outward cloud, then dirt rises through the centre.
+# Front and fragments use fractions of the live charge radius. Clamp at
+# the damage boundary while the front still has enough contrast to read.
+static func front(seconds:float)->float:
+	return 1.-pow(1.-clampf(seconds/.24,0.,1.),2.)
+
+static func landing(i:int)->float:
+	return 1. if i%4==0 else .72+.235*cos(i*7.51)
+
+static func _ejecta(f,at:Vector2,seconds:float,r:float,seed:float):
+	for i:int in 20+f._count(14):
+		var t:=seconds/(.49+.085*(i%6))
+		if t>=1.:continue
+		var ray:=Vector2.from_angle(i*2.4+seed)*Map.plane()
+		var p:=at+ray*r*landing(i)*(1.-pow(1.-t,1.45))
+		var chip:=p-Map.lift((.55+.34*(i%5))*4.*t*(1.-t))
+		var spin:=Vector2.from_angle(i+seconds*(7.+i%7))*r*(.016+.006*(i%3))
+		var side:=spin.orthogonal()
+		var fade:=1.-smoothstep(.81,1.,t)
+		f._puff(p,r*.026,Color(BLACK,.6*fade))
+		f.draw_colored_polygon(PackedVector2Array([chip-spin,chip+side*.44,chip+spin*1.46,chip-side*.76]),Color(BLACK,fade))
+		f._streak(chip-spin,chip+side*.44,1.,Color(IRON,fade))
+		if t<.41:
+			f._streak(chip-ray*r*.067+Vector2.DOWN*r*.033,chip,r*.011,Color(SPARK,(1.-t/.41)*.95))
+
 static func _blast(f,event:Dictionary,at:Vector2,seed:float):
 	var seconds:float=event.age
-	if seconds>=1.63:return
-	var px:=Map.pixels().x
-	var unit:=clampf(px/35.,.66,1.85)
-	var strength:float=1.-f._pressure(at)*.22
-	if seconds<.62:
-		var t:=seconds/.62
-		var power:=strength*(1.-smoothstep(.17,1.,t))
-		var range_px:float=event.radius*px
-		var radius:=range_px*(1.-pow(1.-t,4.))
-		f.draw_set_transform(at,0.,Map.plane())
-		for i in 19:
-			var angle:=seed+TAU*i/19.
-			var edge:=maxf(.1,radius*(1.-.043*absf(sin(5.9*i))))
-			f.draw_arc(Vector2.ZERO,edge,angle,angle+.315,5,Color(Color("dfae74"),power*.39),(3.8-2.8*t)*unit,true)
-			if i%3:
-				f.draw_arc(Vector2.ZERO,edge,angle,angle+.26,4,Color(SPARK,power*.66),1.23*unit,true)
-		f.draw_set_transform(Vector2.ZERO)
-		for i:int in 9+f._count(14):
+	if seconds>=2.:return
+	var r:float=event.radius*Map.pixels().x
+	var extent:=front(seconds)
+	# Lift the pulverised road as a low collar, then let the finer dust
+	# rise through it. Slightly staggered crests break up the leading lip.
+	if seconds<.94:
+		var fade:=1.-smoothstep(.22,.94,seconds)
+		for i:int in 18+f._count(10):
 			var ray:=Vector2.from_angle(i*2.4+seed)*Map.plane()
-			var hit:=at+ray*radius*(.79+.16*sin(i*9.12))
-			var grit:=Color("c68d53") if i%3 else Color("6d4935")
-			var cloud:=hit+Vector2.UP*(4.+i%4)*t*unit
-			f._puff(cloud,(3.+11.*sqrt(t))*unit,Color(grit,.77*power))
-			f._streak(hit-ray*unit*4.,hit,1.4*unit,Color(CHIP,power*.93))
-	if seconds<.29:
-		var t:=seconds/.29
-		var core:=at-Vector2(0,9.+t*14.)*unit
-		f._puff(core,(17.+7.*t)*unit,Color(Color("ee6d29"),1.-t))
-		f._puff(core,(14.-5.*t)*unit,Color(Color("ffe191"),1.-t))
-		f._puff(core,(11.-8.*t)*unit,Color(Color("fffbe5"),1.-t))
-	for i:int in 4+f._count(6):
-		var t:=(seconds-.041*i)/1.19
+			var p:=at+ray*r*extent*(.76+.1*sin(i*9.12))
+			var q:=p-Map.lift(seconds*(.23+.17*(i%4)))
+			var grit:=Color("a36a40") if i%3 else Color("6b4939")
+			f._puff(q,r*(.175+.09*seconds),Color(grit,.87*fade))
+			f._puff(p,r*.11,Color(Color("e3b475"),.64*fade))
+	if seconds<.58:
+		var heat:=1.-smoothstep(.12,.58,seconds)
+		f.draw_set_transform(at,0.,Map.plane())
+		f._puff(Vector2.ZERO,r*(.32+.66*extent),Color(Color("ff9b3c"),heat))
+		f.draw_set_transform(Vector2.ZERO)
+		for i in 13:
+			var ray:=Vector2.from_angle(i*2.4+seed)*Map.plane()
+			var p:=at+ray*r*extent*(.48+.19*cos(i*4.17))-Map.lift(seconds*(1.4+.43*(i%5)))
+			f._puff(p,r*.265,Color(Color("ff6223"),heat))
+			f._puff(p,r*.157,Color(Color("ffd26c"),heat))
+		f._puff(at-Map.lift(.11+seconds*1.72),r*.43,Color(Color("fff3bd"),heat))
+		var power:=1.-smoothstep(.26,.58,seconds)
+		var edge:=maxf(.01,extent*r)
+		f.draw_set_transform(at,0.,Map.plane())
+		f.draw_arc(Vector2.ZERO,edge,0.,TAU,96,Color(Color("e8c39a"),power*.43),r*.059,true)
+		f.draw_arc(Vector2.ZERO,edge,0.,TAU,96,Color(SPARK,power*.96),maxf(1.3,r*.017),true)
+		f.draw_set_transform(Vector2.ZERO)
+	for i:int in 8+f._count(6):
+		var t:=(seconds-.041*i-.13)/1.34
 		if t<=0. or t>=1.:continue
-		var height:=(36.+i%3*9.)*sqrt(t)
-		var q:=at+Vector2(sin(i*4.39+t*3.)*(4.+10.*t)+11.*t,-height)*unit
-		var tint:=Color("64422f").lerp(Color("cdac80"),float(i%4)/3.)
-		f._puff(q,(7.+10.*sqrt(t))*unit,Color(tint,.84*strength*(1.-t)))
+		var q:=at+Vector2.RIGHT*r*(sin(i*4.39+t*3.)*(.08+.14*t)+.23*t)
+		q-=Map.lift((1.96+i%4*.53)*sqrt(t))
+		var tint:=Color("453932").lerp(Color("b68d61"),float(i%4)/3.)
+		f._puff(q,r*(.15+.25*sqrt(t)),Color(tint,.91*smoothstep(0.,.11,t)*(1.-t)))
+	if seconds<.92:_ejecta(f,at,seconds,r,seed)
 
 static func end_effect(f,event:Dictionary,at:Vector2):
 	var seed:=Chips.seed_for(event.x,event.z)
 	var t:=clampf(event.age/Chips.LIFE,0.,1.)
 	if event.kind=="detonate":
-		if event.age<Chips.SMOKE:f._shell_cloud(at,event.age,f._pressure(at),seed)
 		_blast(f,event,at,seed)
-		if t<1.:
-			for i:int in 5+f._count(6):f._fragment(at,t,seed,i,.136,i%4==0)
 	else:
 		# Separate the two axles instead of another fireball.
 		var width:=Vector2.from_angle(event.get("angle",0.)+PI*.5)*Map.pixels()*.56
