@@ -65,6 +65,7 @@ static func apply(g,index:int,contract:int):
 	if index>=8:
 		g.map.equipment.choose_opening=true
 		if contract==1:preload("res://src/regional/line/upper_contracts.gd").assemble(g)
+		elif contract==0 and index>=12:preload("res://src/regional/line/late_patrols.gd").apply(g)
 	elif contract==1:_challenge(g,index)
 	else:_campaign(g,index)
 	g.map.waves=g.waves
