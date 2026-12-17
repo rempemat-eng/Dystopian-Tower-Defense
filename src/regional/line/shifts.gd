@@ -62,6 +62,11 @@ static func _campaign(g,index:int):
 	if index==0:g.waves[2].gap+=1.21
 	if index>=4:_east(g,index)
 	WATCHES[index/2].apply(g)
+	# The second train brings tank jackets. The last two contracts
+	# cannot fly Gliders, so outriders test the fast guns there.
+	for i in range(11,g.waves.size()):
+		g.waves[i].tank_jacket=true
+		if index in [6,7]:g.waves[i].outriders=true
 
 # Keep the local lessons in the first two or three dispatches.
 const RETURNS:={

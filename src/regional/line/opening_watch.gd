@@ -79,13 +79,13 @@ const CUT:=[
 		"Keep air cover free while Tippers slow fire on the lower grade."],
 	["Split shifts",3.77,0.70,3.73,"TBRbbr TBRcCr TBRbsb thbrbB tbbrZb tbcrCc TbrHBz rRbbZb",
 		"Choose which grade gets clear sight when the convoy changes sides."],
-	["Cutter teeth",3.72,0.67,3.35,"brCcrb CcrBrb hhRCbr czBrTr TbbCcr rbCcbB crBbCZ rbRbrB",
+	["Cutter teeth",4.10,0.67,3.35,"brCcrb CcrBrb hhRCbr czBrTr TbbCcr rbCcbB crBbCZ rbRbrB",
 		"Cover both sides of the merge as Augers dive beneath the queue."],
 	["Breakbulk",4.25,0.73,3.00,"bRrrZb bBrzRb bbrZBB RbRHbR rbbrzb rBbrzb bbbRbr",
 		"Catch the Breakers at the bend before a line of Buggies forms."],
 	["Night freight",4.04,0.68,3.00,"brTHBc rkrbrC TCHbrz cBrbrr rbThBr rCBtcZ brbrrb cTrbrz",
 		"Cover the ridge flight while dust settles over the lower lane."],
-	["Red brake",4.17,0.67,3.00,"BbztcBr ZTbRbc brZrbs rCrRzbh tTzBbr crBzRB HhRbTr ZbcrRzr",
+	["Red brake",4.35,0.67,3.00,"BbztcBr ZTbRbc brZrbs rCrRzbh tTzBbr crBzRB HhRbTr ZbcrRzr",
 		"Catch each Breaker before the two Tippers reach the scales."],
 	["Borrowed light",4.70,0.65,3.10,"TkbRbrr bRckrrb rRthBbz CrcTrbr rRbchBb bTrBzbb rrRkTbr HBrbcBr",
 		"Aim down the longer grade to keep the Auger exits covered."],
@@ -115,6 +115,10 @@ static func apply(g):
 			for c in order[4]:
 				wave.formation+=c if c=="X" else c.to_lower()
 				wave.grades+=" " if c==" " else ("0" if c==c.to_upper() or c=="k" else "1")
-		if next.size()==8:wave.foreman="h" if g.stop==0 else "t"
+		if next.size()==8:
+			wave.foreman="h" if g.stop==0 else "t"
+			if g.stop==1:
+				wave.foreman_plates=1
+				wave.brief="Break the lead Tipper’s plate with Ratchet or a mortar."
 		next.append(wave)
 	g.waves=next

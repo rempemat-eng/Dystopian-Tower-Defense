@@ -864,7 +864,8 @@ func _spawn() -> void:
 	if foreman:hp=roundi(hp*FOREMAN_SCALE)
 	var arrived:=_make_enemy(unit,hp,grade)
 	if foreman:arrived.foreman=true
-	if line_contract>=0 and wave>=12 and arrived.type in ["hauler","bike"]:
+	if foreman:arrived.armor+=int(config.get("foreman_plates",0))
+	if (arrived.type=="hauler" and config.get("tank_jacket",false)) or (arrived.type=="bike" and config.get("outriders",false)):
 		arrived.screen=true
 	if config.has("bounty_cut") and arrived.reward>1:
 		arrived.reward=maxi(1,arrived.reward-config.bounty_cut)
