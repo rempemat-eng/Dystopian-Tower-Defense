@@ -96,9 +96,11 @@ func _guides(q:Quarry,map:MapDef):
 			if map.valve(MapDef.projected_foot(p))!=i:
 				valid=false
 		_check(_paint(data,pipe,.8,Signs.SLAT) and not _paint(data,pipe,.42,Signs.ENAMEL) and valid,"Water feed projects to a valid spill click")
-		_check(_paint(data,Signs._point(i,map.road),.3,Signs.DRAIN),"Grate covers the actual spill site")
+		var upper:=Signs._point(i,map.road)
+		_check(_paint(data,upper,.3,Signs.DROP) and _paint(data,upper,.51,Signs.DRAIN),"Stamped grate covers the actual spill site")
 		if map.road[i]!=map.lower[i]:
-			_check(not _paint(data,Signs._point(i,map.lower),.3,Signs.DRAIN),"No false grate on the lower grade")
+			var lower:=Signs._point(i,map.lower)
+			_check(not _paint(data,lower,.3,Signs.DROP) and not _paint(data,lower,.51,Signs.DRAIN),"No false grate on the lower grade")
 
 func _western_yard(data:Array,map:MapDef,duct:Vector3):
 	var overhang:=false

@@ -102,6 +102,7 @@ func run():
 	var baseline:=snapshot()
 	if not await enter():quit(1);return
 	await draw("01-Goal")
+	check(app.game.map.SOFT_ZONES.is_empty() and app.game.map.warning_posts.is_empty(),"No Auger galleries on the rehearsal board")
 	check(app.lesson=="place" and app.game.tower_types().size()==4,"First issue")
 	press("mortar")
 	tap(Map.screen(Vector2.ZERO))
@@ -122,6 +123,7 @@ func run():
 	await draw()
 	press("spill")
 	await draw("04-Release")
+	check(app.game.map.SOFT_ZONES.is_empty() and app.game.map.warning_posts.is_empty(),"No Auger galleries on the rehearsal board")
 	tap(app.tutor.aim)
 	check(app.lesson=="take","Release the tow")
 	tap(app.tutor.aim)
@@ -130,6 +132,7 @@ func run():
 	check(app.lesson=="inspect" and app.on_board(app.tutor.aim),"See the spare crew")
 	tap(app.tutor.aim)
 	await draw("05-Refit")
+	check(app.game.map.SOFT_ZONES.is_empty() and app.game.map.warning_posts.is_empty(),"No Auger galleries on the rehearsal board")
 	press("upgrade")
 	await draw("06-Sale")
 	check(app.lesson=="trade" and app.game.towers[0].branch==0,"Refit took effect")

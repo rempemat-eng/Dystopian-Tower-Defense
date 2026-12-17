@@ -198,6 +198,33 @@ func _survey():
 		Asphalt.panel(b,prev,row,0,Color.WHITE,reverse)
 		_check(b.colors[-1].a==1. and b.colors[-2].a==1.,"Retaining walls remain outside the wheel mask")
 
+func _flush_repairs():
+	var wear:=Asphalt.new()
+	wear.b=Asphalt.Batch.new()
+	wear.rng.seed=418
+	var p:=Vector3(1.,.038,2.)
+	wear._patch(p,Vector3.RIGHT,Vector3.BACK)
+	var edge:={}
+	var level:=true
+	for i in wear.b.verts.size():
+		var v:=wear.b.verts[i]
+		if v!=p:edge[v]=true
+		if v.y!=p.y or wear.b.colors[i]==wear.tar:level=false
+	_check(level and edge.size()>4,"One flush, broken-edged patch without a black frame")
+	# A straight reference road makes the distance from the lane centre
+	# unambiguous. The site shader reads this channel across the repair.
+	var lane:=[]
+	for i in 150:lane.append(Vector2(.25*i,0.))
+	var b:=Asphalt.Batch.new()
+	wear.lay(b,lane,.038,Color.SANDY_BROWN,Color.SILVER,418,[])
+	var painted:=0
+	var aligned:=true
+	for i in b.verts.size():
+		if b.colors[i].a==1.:continue
+		painted+=1
+		if absf(b.colors[i].a-.54-.25*absf(b.verts[i].z))>.001:aligned=false
+	_check(painted>0 and aligned,"Repairs carry the lane's tyre and dust mask")
+
 func _junction_wear():
 	var wear:=Asphalt.new()
 	var road:=preload("res://src/map.gd").new(0)
@@ -216,6 +243,7 @@ func _junction_wear():
 	_check(wear.rng.state==sequence and not wear.b.verts.is_empty(),"Other road repairs keep their original positions")
 
 func _initialize():
+	_flush_repairs()
 	_junction_wear()
 	_survey()
 	_join_geometry()

@@ -153,14 +153,23 @@ func tracks(batch:Batch,route:Array,height:float,soil:Color,ink:Color,stamp:int,
 					var a:=Vector3(-prev_axis.y,0,prev_axis.x)*prev_w
 					var z:=Vector3(-axis.y,0,axis.x)*w
 					if as_skid:
-						_rub(batch,prev,q,a,z,prev_tint,tint,soil)
+						# Keep the sand and asphalt grain through the soft ends
+						# of the tread instead of leaving black bars on the lane.
+						var middle:=soil.lerp(ink,.19)
+						var left_tint:=middle.lerp(prev_tint,.59)
+						var right_tint:=middle.lerp(tint,.59)
+						left_tint.a=.68
+						right_tint.a=.68
+						var rim:=soil
+						rim.a=.68
+						_rub(batch,prev,q,a,z,left_tint,right_tint,rim)
 					else:
 						batch.quad(prev-a,q-z,q+z,prev+a,tint)
 					if dice.randf()<depth*.88:
 						var shift_n:Vector3 = n*w*.69*side+UP*.001
 						if as_skid:
 							var scuff:=prev.lerp(q,.21)+shift_n
-							batch.line(scuff,scuff+(q-prev)*.604,w*.31,ink.lerp(tint,.89))
+							batch.line(scuff,scuff+(q-prev)*.604,w*.31,Color(ink.lerp(tint,.89),.68))
 						else:batch.line(prev+shift_n,q+shift_n,w*.44,soil.lightened(.059))
 					if not as_skid and dice.randf()<depth*.52:
 						var pit := prev.lerp(q,.49)+UP*.0016
@@ -215,8 +224,13 @@ func lay(batch:Batch, route:Array, height:float, drift:Color, grit:Color, seed_v
 			patch_at += rng.randf_range(2.4,7.)
 			var q := p+n*rng.randf_range(-.48,.48)
 			repairs.append(q)
+			var first:=b.verts.size()
 			if rng.randf()>.42: _patch(q,d,n)
 			else: _pit(q,d,n,grit,not _braking_zone(q,route,brakes))
+			# A repair is still pavement. Carry the surveyed tyre and dust
+			# channel through it, otherwise the site shader treats it as a prop.
+			for k in range(first,b.verts.size()):
+				b.colors[k].a=.54+.25*minf(1.6,absf((b.verts[k]-p).dot(n)))
 		if distance>crack_at:
 			crack_at += rng.randf_range(1.1,3.7)
 			_crack(p+UP*.006,d,n)
@@ -282,13 +296,19 @@ func _oil(pos:Vector2,next:Vector2,h:float,offset:float,repairs:PackedVector3Arr
 			_puddle(q+n*r*.108+UP*.001,d*r*.48,n*r*.41,slick,clear)
 
 func _patch(q:Vector3,d:Vector3,n:Vector3) -> void:
+	# Ragged edges on a flush tar patch. No outline, inset, highlights
+	# or extra random draws that could shift the next crack or skid.
 	var x := d*rng.randf_range(.23,.59)
 	var y := n*rng.randf_range(.14,.31)
-	b.quad(q-x-y,q+x-y,q+x+y,q-x+y,tar)
-	q += UP*.002
-	b.quad(q-x*.91-y*.83,q+x*.93-y*.86,q+x*.88+y*.85,q-x*.86+y*.78,_tone(q,repair))
-	q+=UP*.002
-	b.quad(q-x*.89+y*.45,q-x*.63+y*.59,q-x*.58+y*.8,q-x*.89+y*.81,tar)
+	var corners:=[-x*.95-y*.64,-x*.68-y*.98,x*.87-y*.83,x+y*.46,
+		x*.79+y*.93,-x*.53+y*.84,-x+y*.48]
+	var seam:=repair.lerp(tar,.32)
+	for i in corners.size():
+		var a:Vector3=q+corners[i-1]
+		var z:Vector3=q+corners[i]
+		b.triangle(q,a,z,seam)
+		b.colors[-2]=_tone(a,repair)
+		b.colors[-1]=_tone(z,repair)
 
 # Brake ribbons run up to sixteen samples. Keep compact, round damage
 # out of their path on the way in and at the tips, including the other
@@ -304,7 +324,7 @@ static func _braking_zone(q:Vector3,route:Array,brakes:Array)->bool:
 
 func _pit(q:Vector3,d:Vector3,n:Vector3,grit:Color,visible:=true) -> void:
 	_puddle(q,d*.248,n*.134,repair.lerp(grit,.22),visible)
-	_puddle(q+UP*.002,d*.204,n*.102,tar.lerp(repair,.21),visible)
+	_puddle(q+UP*.002,d*.204,n*.102,tar.lerp(repair,.61),visible)
 	for j in 3:
 		var chip := q+d*rng.randf_range(.23,.46)+n*rng.randf_range(-.18,.18)
 		if visible:_spall(chip-UP*.014,d*.042,n*.031,rubber.lerp(repair,.64))

@@ -34,6 +34,10 @@ const PassWorks=preload("res://src/pass_works.gd")
 var _buggy_meshes := {}
 var instances := {}
 var pass_world:=Node3D.new()
+const Signs=preload("res://src/soft_ground.gd")
+var pass_signs:Signs
+var _pass_gallery_count:=0
+var grate_lights:MeshInstance3D
 var scenery:Node3D
 var backdrops:={}
 var current_set:=""
@@ -257,7 +261,6 @@ func _ready():
 	shape.free()
 	world.add_child(pass_world)
 	pass_world.add_child(terrain)
-	terrain.fixed_surface.add_child(preload("res://src/soft_ground.gd").new())
 	pass_world.add_child(dust)
 	for item in Map.Pass.SCENERY:
 		# Group only immobile, opaque props with the fixed terrain. The
@@ -1036,6 +1039,24 @@ func vehicle_socket(id:int,key:String)->Vector2:
 	if not p.is_finite():return Vector2.INF
 	return Map.screen(Vector2(p.x,p.z))-Map.lift(p.y)
 
+# The Pass shares the terrain between campaign and Quick play. Only the
+# latter has Augers, so never bake the hatch mesh into that common terrain.
+func _road_fittings(layout):
+	if pass_signs:
+		pass_signs.free()
+		pass_signs=null
+	if layout.backdrop.is_empty():
+		_pass_gallery_count=layout.SOFT_ZONES.size()
+		pass_signs=Signs.new(layout)
+		pass_world.add_child(pass_signs)
+		finish.surface(pass_signs)
+	if grate_lights:
+		grate_lights.free()
+		grate_lights=null
+	if not layout.SPILL_SITES.is_empty():
+		grate_lights=Signs.ready_lights(layout)
+		world.add_child(grate_lights)
+
 func sync(game: Game,time: float) -> void:
 	if game.map.backdrop!=current_set:
 		if scenery:scenery.hide()
@@ -1062,6 +1083,9 @@ func sync(game: Game,time: float) -> void:
 		_sky_light()
 		set_quality(_quality)
 	var joining:=_session != game.get_instance_id()
+	# Campaign and rehearsal can amend the same live map after first sync.
+	if joining or (pass_signs and _pass_gallery_count!=game.map.SOFT_ZONES.size()):
+		_road_fittings(game.map)
 	if joining:
 		if not receiving or receiving.site!=game.map.id or receiving.resource_id!=game.reserve_id:
 			if receiving:receiving.free()
@@ -1076,6 +1100,7 @@ func sync(game: Game,time: float) -> void:
 		instances.clear()
 		_session = game.get_instance_id()
 		_last_time = time
+	if grate_lights:grate_lights.visible=game.spill_ready()
 	receiving.advance(time,game.water,game.starting_water())
 	var dt := maxf(0,time-_last_time)
 	_last_time = time

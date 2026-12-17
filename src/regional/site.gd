@@ -11,6 +11,8 @@ func _init(map):
 		var end:int=map.lower_distances.bsearch(map.merge)
 		_fd_pave(batch,map.lower.slice(0,end+1),.002)
 	_fd_pave(batch,map.road,0.)
+	for index in map.SPILL_SITES:
+		preload("res://src/soft_ground.gd").grate(batch,map,index)
 	fixed_surface=batch.finish("HaulRoad")
 	add_child(fixed_surface)
 	build_site(map)

@@ -51,7 +51,7 @@ func _draw():
 				var pos:=center+Vector2(-76,59)
 				pos.x=clampf(pos.x,4.,1124.)
 				if pos.y+23.>612.:pos.y=center.y-82.
-				Notes.tag(self,Rect2(pos,Vector2(152,23)),"VALVE   /   %s m    •    %s s"%[game.spill_radius(true),game.spill_seconds(true)],Notes.Available)
+				Notes.tag(self,Rect2(pos,Vector2(152,23)),"GRATE   /   %s m    •    %s s"%[game.spill_radius(true),game.spill_seconds(true)],Notes.Available)
 			else:
 				_range(app.cursor-position,game.spill_radius(false),ICE if game.map.spill_site(point) else REFUSED,false)
 		return

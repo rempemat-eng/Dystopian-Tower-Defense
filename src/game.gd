@@ -401,9 +401,14 @@ func charging_ram()->Dictionary:
 		if e.has("toll_line") and e.warning>0:return e
 	return {}
 
+# The grates, crew dock and actual release use the same readiness test.
+func spill_ready() -> bool:
+	var cost:=spill_cost()
+	return phase=="wave" and charged and water>cost and exposure()>=cost and restriction!="dry_shift"
+
 func use_spill(point: Vector2) -> bool:
 	var cost:=spill_cost()
-	if phase != "wave" or water <= cost or cost>exposure() or not charged or not map.spill_site(point):
+	if not spill_ready() or not map.spill_site(point):
 		return false
 	charged = false
 	free_spill=false

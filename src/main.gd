@@ -991,7 +991,7 @@ func click(p:Vector2,placing_only:=false):
 	if spilling:
 		if game.use_spill(Map.ground(p-layer.position)):
 			cancel()
-		else: note("Choose a point on the road","error")
+		else: note("Choose a road or a blue grate","error")
 		return
 	var wreck := wreck_at(p)
 	if not placing_only and wreck:

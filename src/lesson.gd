@@ -92,6 +92,7 @@ func placed():
 # brought a crew that is absent from the original four-stop roster.
 func _issued_copy()->Game:
 	var copy:=Game.new(live.stop,live.mode,live.fitting)
+	if live.map.SOFT_ZONES.is_empty():copy.map.omit_galleries()
 	copy.loadout=live.loadout.duplicate()
 	copy.postings=live.postings
 	if live._practices:copy.train_crews(live._practices)
@@ -300,6 +301,7 @@ func advance(dt:float):
 var refund:=0
 func _refit():
 	var copy:=Game.new(0,live.mode)
+	if live.map.SOFT_ZONES.is_empty():copy.map.omit_galleries()
 	copy.wave=2
 	copy.loadout=["repeater","comb","mortar","winch"]
 	app.game=copy
@@ -564,7 +566,7 @@ func _draw():
 			header="02   /   STOP THE REPAIR"
 			cue=PIPE
 			if app.spilling:
-				task="Click the grate to soak the flatbed." if not warn else "Aim inside the blue ring to reach the flatbed."
+				task="Click the blue grate to soak the flatbed." if not warn else "Aim inside the blue ring to reach the flatbed."
 			else:
 				task="Press B or select Spillway to free the wreck."
 				_card("spill")
@@ -604,7 +606,7 @@ func _draw():
 		"rescue":
 			header="02   /   CUT THE LINE"
 			if app.spilling:
-				task="Click the blue grate by the Picker." if not warn else "Aim for the blue grate inside the ring."
+				task="Click the blue grate for a wider, longer spill." if not warn else "Aim for the blue grate inside the ring."
 				cue=PIPE
 			else:
 				task="Press B or select Spillway to free the wreck."

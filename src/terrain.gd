@@ -554,7 +554,9 @@ func _crossroads():
 		for lane in [-1.,1.]:
 			var start:Vector3 = UP*.066+side*lane*.96
 			b.line(start-axis*.98,start+axis*.98,.063,c("d5b266"))
-		var bar:Vector3 = UP*.068-axis*2.25
+		# The north approach has a drain immediately before the box.
+		# Keep the stop line on asphalt, clear of the working rim.
+		var bar:Vector3 = UP*.068-axis*(2.72 if axis==Vector3.BACK else 2.25)
 		for i in 5:
 			var tooth:Vector3 = bar+side*(i-2)*.346
 			b.line(tooth,tooth+axis*.18,.207,c("dec697"))

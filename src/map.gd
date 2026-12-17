@@ -295,8 +295,13 @@ func reason(p:Vector2, installed:=false) -> String:
 func buildable(p:Vector2) -> bool:
 	return reason(p)==""
 
-# Segment ranges are shared with the painted edge markers and Auger logic.
+# A duty without drills has neither portal stops for knockback nor sign
+# foundations to exclude from the verge. Leave the classic survey intact.
+func omit_galleries():
+	SOFT_ZONES=[]
+	warning_posts=PackedVector2Array()
 
+# Segment ranges are shared with the painted edge markers and Auger logic.
 func soft(segment:int) -> bool:
 	for zone in SOFT_ZONES:
 		if segment >= zone.x and segment < zone.y: return true

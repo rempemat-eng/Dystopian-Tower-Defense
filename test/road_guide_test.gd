@@ -36,6 +36,31 @@ func _clickable(index:int,valve:Vector3) -> bool:
 		if Map.valve(projected)!=index: return false
 	return true
 
+func _grate(p:Vector3)->bool:
+	# The central stencil occupies the old middle slot. Look for open
+	# iron channels on the two sides, just outside its painted hub.
+	return _paint_near(p,.3,Guide.DROP)>0 and _paint_near(p,.51,Guide.DRAIN)>=12
+
+func _linked_pass():
+	const Issue=preload("res://src/regional/line/commission.gd")
+	var game:=preload("res://src/game.gd").new()
+	_check(Issue.issue(game,Issue.Book.new(false),0),"Issue the campaign road")
+	var guide:=Guide.new(game.map)
+	root.add_child(guide)
+	var data: Array=guide.get_child(0).mesh.surface_get_arrays(0)
+	points=data[Mesh.ARRAY_VERTEX]
+	colors=data[Mesh.ARRAY_COLOR]
+	for zone in Map.SOFT_ZONES:
+		var sign:=Guide.warning_anchor(zone)+Vector3.UP*.67
+		_check(_paint_near(sign,.55,Guide.AMBER)==0,"No chevron at former entrance "+str(zone.x))
+		for i:int in [zone.x,zone.y]:
+			_check(_paint_near(Guide._point(i),1.,Guide.INK)==0,"No dark ramp on open road "+str(i))
+		for i in range(zone.x,zone.y):
+			_check(_paint_near(Guide._point(i),1.12,Guide.AMBER)==0,"No warning stripes on open road "+str(i))
+	for i in game.map.SPILL_SITES:
+		_check(_grate(Guide._point(i)),"The linked Pass keeps its spill grates")
+	guide.free()
+
 func _run():
 	quit(1)
 	var guide := Guide.new()
@@ -64,11 +89,12 @@ func _run():
 	for i in Map.SPILL_SITES:
 		var p := Guide._point(i)
 		var valve := Guide.spill_anchor(i)
-		_check(not Map.soft(i) and _paint_near(p,.34,Guide.DRAIN)>0,"Blue drain across the spill site on clear asphalt")
+		_check(not Map.soft(i) and _grate(p),"Blue drain across the spill site on clear asphalt")
 		_check(_paint_near(valve,.85,Guide.PIPE)>0,"Feed pipe on the correct shoulder")
-		_check(_paint_near(valve,.42,Guide.ENAMEL)==0,"No drop at the end of a crossing")
+		_check(_paint_near(valve,.42,Guide.ENAMEL)==0 and _paint_near(valve,.42,Guide.DROP)==0,"No drop at the end of a crossing")
 		_check(_paint_near(valve,.42,Guide.SLAT)>=24,"Four recessed cover bolts")
 		_check(not Map.buildable(Vector2(valve.x,valve.z)),"A tower cannot be built on the water feed")
 		_check(_clickable(i,valve),"Clicks on raised valve also snap to the spill center")
+	_linked_pass()
 	print("Road guides: %d checks, %d failed"%[checks,failed])
 	quit(1 if failed else 0)

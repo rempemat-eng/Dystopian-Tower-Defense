@@ -124,6 +124,7 @@ grep -q "Play hulls: 7 checks, 0 failed" "$log" || { cat "$log" >&2; exit 1; }
 run_suite test/wind_test.gd
 run_suite test/dust_batch_test.gd
 run_suite test/road_guide_test.gd
+run_suite test/spillway_test.gd
 run_suite test/stress_test.gd
 run_suite test/balance_test.gd
 run_suite test/kiln_balance_test.gd

@@ -811,11 +811,11 @@ func lesson_tip()->String:
 			if game.phase=="build":
 				match game.wave:
 					3:return "Select a crew and choose one of its two upgrades."
-					4:return "Press B during the wave, then click the road to slow traffic."
+					4:return "Spillway    /    Press B in a wave, then click a blue grate."
 					5:return "Each light vehicle adds scrap to a wreck, up to 42."
 					8:return "When the ram charges in wave 10, press B to stop it."
 			elif game.wave==2 and game.wrecks:return "Click for scrap now or risk a Picker stealing a bigger haul."
-			elif game.wave==4 and can_spill():return "B   /   Spillway slows traffic for %d water."%game.spill_cost()
+			elif game.wave==4 and can_spill():return "B    /    Blue grates widen the pool and double its duration."
 		"limekiln":
 			if game.phase=="build":
 				match game.wave:
@@ -889,7 +889,7 @@ func _dispatch():
 		var teach:=lesson_tip()
 		if game.phase=="build" or not text:
 			var spend:=idle_tip()
-			if teach and (game.phase=="build" or game.wave==2):
+			if teach and (game.phase=="build" or game.wave in [2,4]):
 				text=teach
 				tint=ORANGE if game.wave>=9 else IVORY
 			elif spend and not ready_refit() and not text:
@@ -1425,7 +1425,7 @@ func dock():
 			box(x+16+i*pitch,698,pitch-2,6,AQUA if i*count<_remaining*20 else RULE)
 
 func can_spill() -> bool:
-	return game.phase=="wave" and game.charged and game.water>game.spill_cost() and game.exposure()>=game.spill_cost()
+	return game.spill_ready()
 
 func spill_status() -> String:
 	if game.water<=game.spill_cost(): return "LAST "+_stock()
@@ -1747,6 +1747,14 @@ func equipment_hint()->String:
 		return "C    /    Dry one numbered bank for 16 s each wave. The Spillway still works there."
 	return "C    /    Lift one loose wreck each wave    /    %d scrap or %d if scorched. Lifting clears the jam."%[Game.WRECK_CAP,Game.scorched_price(Game.WRECK_CAP)]
 
+func spill_hint(key:String)->String:
+	if game.water<=game.spill_cost():return "Keep the last "+_unit()+" in the depot"
+	if game.phase=="wave":
+		if not game.charged:return "Spillway recharges next wave"
+		if game.exposure()<game.spill_cost():return "Not enough "+_unit()+" available this wave."
+		if game.charging_ram():return "Press %s now to stop the ram."%key
+	return "%s    /    Click the road once per wave to slow traffic and cut tows. Blue grates make a wider pool that lasts twice as long."%key
+
 func hint():
 	var key:=hit(app.cursor)
 	var msg: String = ""
@@ -1820,10 +1828,7 @@ func hint():
 			msg="Starting now discards %d scrap. "%unclaimed_value()+("Press V to take it first." if game.yard_ready() else "Click each wreck to recover it first.")
 			tint=ORANGE
 	elif key=="spill":
-		msg="B    /    One spill per wave    /    Cut cables, stop rams, slow traffic 70%%    /    %s s on road, %s s on blue grates"%[game.spill_seconds(false),game.spill_seconds(true)]
-		if game.water<=game.spill_cost(): msg="Keep the last "+_unit()+" in the depot"
-		elif not game.charged: msg="Spillway recharges next wave"
-		elif game.exposure()<game.spill_cost(): msg="Not enough "+_unit()+" available this wave."
+		msg=spill_hint("B")
 		tint=GOLD
 	elif key=="sell":
 		msg="Recover 65% of the tower and its upgrades, rounded down"
@@ -1843,14 +1848,14 @@ func hint():
 		tint=GOLD
 		if app.on_board(app.cursor):
 			if game.map.valve(point)>=0:
-				msg="Valve    /    %s m for %s s    /    Click to open    •    Esc to cancel"%[game.spill_radius(true),game.spill_seconds(true)]
+				msg="Blue grate    /    Click for a wider pool that lasts twice as long    •    Esc to cancel"
 				tint=ICE
 			elif game.map.spill_site(point):
-				var tip:="Aim at blue grates for %s m and %s s"%[game.spill_radius(true),game.spill_seconds(true)]
+				var tip:="Blue grates widen the pool and double its duration"
 				if game.map.id=="coast":tip="Spills miss the raised bridge deck"
 				msg="Road    /    %s m for %s s    /    %s    •    Esc to cancel"%[game.spill_radius(false),game.spill_seconds(false),tip]
 			else:
-				msg="Choose a point on the road    /    Esc to cancel"
+				msg="Aim at the road. Blue grates give a wider, longer spill.    /    Esc to cancel"
 				tint=ORANGE
 	elif wreck and not app.dragging:
 		msg=wreck_hint(wreck)
@@ -2023,7 +2028,7 @@ func field_notes() -> Array:
 			"A win banks loose Last Draw tanks." if Dry.active(game) else "The next wave or the end of the run clears it."],
 		["SPILLWAY    /    B","Click the road once per wave to cut cables",
 			"and slow ground traffic 70%% in %s m for %s s."%[game.spill_radius(false),game.spill_seconds(false)],
-			"Aim at blue grates for %s m and %s s."%[game.spill_radius(true),game.spill_seconds(true)]],
+			"Blue grates widen the pool and double its duration."],
 		["BUILD    /    1–%d"%game.tower_types().size(),
 			"Only numbered pads carry towers." if pads else "Machinery blocks direct shots. Stripes mark",
 			"Choose a pad near the rail queue." if pads else "half blast radius. T cycles target priority.",

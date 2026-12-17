@@ -170,27 +170,77 @@ func _warning(b:Batch,p:Vector3):
 			var arm:Vector3 = v+RIGHT*.19*side+RISE*.11
 			b.quad(v,arm,arm-RISE*.095,v-RISE*.095,INK)
 
-# Recessed feed, mechanical couplings and a recessed drain through
-# the driving lane. The paint sits below the tyres and contact shadows.
+# A single foundry pattern for all eight stops. The drop is stencilled
+# on the flush centre plate, never on a shoulder fitting or a tyre strip.
+const BLUE:=Color("397eb0")
+const LIP:=Color("669ac1")
+const DROP:=Color("e0eddf")
+const BED:=.054
+static func grate(b:Batch,layout,i:int):
+	var p:=_point(i,layout.road)+UP*BED
+	var n:=edge(i,layout.road)
+	var t:=n.cross(UP)
+	b.line(p-n*1.05,p+n*1.05,.918,INK)
+	for s:float in [-1.,1.]:
+		var stop:=p+n*.989*s+UP*.004
+		b.line(stop-t*.443,stop+t*.443,.115,BLUE)
+		var rim:=p+t*.372*s+UP*.005
+		b.line(rim-n*.94,rim+n*.94,.148,BLUE)
+		b.line(rim-n*.93+t*.051*s+UP*.002,rim+n*.93+t*.051*s+UP*.002,.026,LIP)
+		# Exposed cast iron on two scuffed sections of the painted edge.
+		for x:float in [-.66,.47]:
+			var chip:=rim+n*(x*s)+UP*.004
+			b.line(chip+t*.025*s,chip+n*(.086+.032*s)+t*.035*s,.037,STEEL)
+		for k in 6:
+			var bar:=p+n*(.216+.13*k)*s+UP*.006
+			b.line(bar-t*.3,bar+t*.3,.081,DRAIN)
+			b.line(bar-t*.279+UP*.002,bar+t*.279+UP*.002,.038,SLAT)
+		for end:float in [-1.,1.]:
+			var pin:=stop+t*.338*end+UP*.006
+			b.line(pin-t*.025,pin+t*.025,.048,SLAT)
+	var hub:=p+UP*.011
+	b.line(hub-n*.301,hub+n*.301,.631,STEEL)
+	hub+=UP*.003
+	b.line(hub-n*.268,hub+n*.268,.574,BLUE)
+	# Point the stencil north on every casting, including the hairpins.
+	var stencil:=PackedVector3Array([hub+UP*.003-Vector3.BACK*.252])
+	for k in 11:
+		var a:=lerpf(-.52,PI+.52,k/10.)
+		stencil.append(hub+UP*.003+Vector3(.144*cos(a),0.,.045+.166*sin(a)))
+	b.cap(stencil,DROP)
+
+# Thin inspection lights let through a trace of blue along the two wet
+# channels. One depth-tested batch sits outside the baked scenery so it
+# can go dark immediately on release, even on Low. No screen-space halo.
+static func ready_lights(layout)->MeshInstance3D:
+	var b:=Batch.new()
+	for i in layout.SPILL_SITES:
+		var p:=_point(i,layout.road)+UP*(BED+.012)
+		var n:=edge(i,layout.road)
+		var t:=n.cross(UP)
+		for s:float in [-1.,1.]:
+			var a:=p+t*.356*s-n*.924
+			var z:=a+n*1.848
+			var light:=Color("80cdf8").srgb_to_linear()
+			light.a=.85
+			for sign_:float in [-1.,1.]:
+				var offset:=t*.114*sign_
+				b.quad(a,z,z+offset,a+offset,light)
+				for vertex in [-4,-3,-2]:b.colors[vertex].a=0.
+	var lamps:=b.mesh()
+	lamps.name="SpillwayReady"
+	lamps.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	lamps.material_override.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
+	lamps.material_override.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
+	lamps.hide()
+	return lamps
+
 func _spillway(b:Batch,i:int):
-	var p := _point(i,_layout.road)
-	var pipe := spill_anchor(i,_layout)
-	var side := p.direction_to(pipe)
-	var along := side.cross(UP)
-	var line := p+UP*.054
-	b.line(line-side*1.07,line+side*1.09,.78,INK)
-	for s in [-1,1]:
-		var stripe:Vector3 = line+along*.324*s+UP*.004
-		b.line(stripe-side*1.05,stripe+side*1.06,.04,STEEL)
-		var rail:Vector3 = line+along*.421*s+UP*.004
-		b.line(rail-side*.88,rail+side*.88,.057,PIPE)
-	for slot in range(-5,6):
-		var center := line+side*.17*slot+UP*.005
-		b.line(center-along*.24,center+along*.24,.093,DRAIN)
-		var tip := center+along*.24+UP*.003
-		b.line(center-along*.24+UP*.003,tip,.044,SLAT)
-		if slot%3==1:
-			b.triangle(tip+side*.049,tip-side*.049,tip-along*.154+UP*.003,Color("a06443"))
+	grate(b,_layout,i)
+	var p:=_point(i,_layout.road)
+	var pipe:=spill_anchor(i,_layout)
+	var side:=p.direction_to(pipe)
+	var along:=side.cross(UP)
 	# A flush rectangular inspection plate with a recessed lifting key.
 	# This is permanent road furniture, independent of a deployed strip.
 	var end:=p+side*1.014

@@ -289,19 +289,6 @@ func _road(b:B,map):
 					var normal:Vector3=b.normals[k]
 					b.normals[k]=normal.lerp(Y*signf(normal.y),.781).normalized()
 			old=row
-	for i in map.SPILL_SITES:
-		var p:Vector2=map.road[i]
-		var d:Vector2=map.road[i-1].direction_to(map.road[i+1])
-		var at:=Vector3(p.x,.042,p.y)
-		var along:=Vector3(d.x,0,d.y)
-		var n:=along.cross(Y)
-		b.line(at-n*.934,at+n*.934,.484,BLACK)
-		for j in 13:
-			var a:=at+n*(j*.12-.72)+Y*.005
-			b.line(a-along*.204,a+along*.204,.071,CAST if j%3 else EDGE)
-		for sign_:float in [-1.,1.]:
-			var tab:=at+n*.864*sign_+Y*.007
-			b.line(tab-along*.226,tab+along*.226,.128,AMBER)
 	# A hard-packed service link joins west boiler shed and wheel bay.
 	for path in [[Vector2(-24.6,-7.36),Vector2(-26.7,-6.84),Vector2(-27.,-.63),Vector2(-24.8,1.27),Vector2(-19.16,1.16),Vector2(-15.53,1.31)],
 		[Vector2(17.206,-6.538),Vector2(18.863,-8.311),Vector2(20.27,-9.665),Vector2(26.,-9.769)],

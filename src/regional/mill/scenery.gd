@@ -515,24 +515,6 @@ func _yard_details(b:B,map):
 	b.pipe(return_pipe+Y*.039,return_pipe-Y*.603,.082,COOL,10)
 	b.pipe(return_pipe-Y*.371,return_pipe-Y*.264,.104,OX,11)
 	b.pipe(return_pipe-Y*.562,return_pipe-Y*.487,.129,DULL,12)
-	for i in map.SPILL_SITES:
-		# Slotted flushing drains are flush with the asphalt. The
-		# twin enamel tabs say where a Spillway order lasts longer.
-		var p:Vector2=map.road[i]
-		var axis:Vector2=map.road[i-1].direction_to(map.road[i+1])
-		var along:=Vector3(axis.x,0,axis.y)
-		var n:=along.cross(Y)
-		var at:=Vector3(p.x,.044,p.y)
-		b.line(at-n*.82,at+n*.82,.422,TAR)
-		for j in 13:
-			var grate:=at+n*(j*.127-.756)+Y*.004
-			b.line(grate-along*.19,grate+along*.19,.072,ASH.darkened(.22 if j%4 else .31))
-		for side:float in [-1.,1.]:
-			var edge:=at+n*.896*side
-			b.line(edge-along*.29,edge+along*.29,.143,Color("639b8e"))
-			for s:float in [-1.,1.]:
-				var lip:=at+along*.221*s
-				b.line(lip+n*.177*side,lip+n*.773*side,.047,LINEN)
 	# The receiving spout is behind the approach line. Bed the last
 	# six metres of the collection lane in load-bearing iron slats.
 	for i in 21:

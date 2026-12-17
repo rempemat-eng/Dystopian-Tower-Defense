@@ -55,6 +55,9 @@ func _ready():
 
 func _start():
 	new_run()
+	# The title rehearsal ends on the second train, before any Augers.
+	game.map.omit_galleries()
+	rigs.sync(game,clock)
 	game.loadout=["repeater","comb","mortar","winch"]
 	overlay.queue_redraw()
 

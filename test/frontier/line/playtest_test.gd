@@ -66,6 +66,37 @@ func check_ram(mode:int)->int:
 	hud.free()
 	return hp
 
+# Inspect the text actually drawn. A previous check of lesson_tip() alone
+# missed an early return that suppressed the tip after dispatch.
+func check_grate(app):
+	var g:Matrix.Game=app.game
+	var hud=app.overlay
+	var captions:=[]
+	hud.text_probe=func(_face,_at,text,_align,_width,_size,_zone):captions.append(text)
+	g.wave=4
+	var checkpoint:=Save.new()
+	checkpoint.take(g,0.)
+	check(g.start_wave(),"Spillway teaching wave")
+	var advice:String=hud.lesson_tip()
+	check("Blue grates" in advice and "double" in advice,"Wave four explains the grate")
+	hud.queue_redraw()
+	for frame in 2:await process_frame
+	check(advice in captions,"The live tip reaches the dispatch strip")
+	captions.clear()
+	var key:=InputEventKey.new()
+	key.keycode=KEY_B
+	key.pressed=true
+	app._input(key)
+	app.cursor=Matrix.Game.Map.screen(g.map.road[g.map.SPILL_SITES[1]])
+	hud.queue_redraw()
+	for frame in 2:await process_frame
+	check(app.spilling and captions.any(func(text):return "Blue grate" in text and "twice" in text),"Aim confirms the bonus on the grate")
+	app.click(app.cursor)
+	check(not hud.can_spill() and hud.lesson_tip()=="" and "recharges" in hud.spill_hint("B"),"Spent spills hide the active tip")
+	check(g.spill.radius>g.spill_radius(false) and g.spill.duration==2.*g.spill_seconds(false),"The pool covers more road for twice as long")
+	hud.text_probe=Callable()
+	check(checkpoint.restore(g),"Restore the test watch")
+
 func exercise():
 	var prior:=0
 	for mode in 3:
@@ -110,6 +141,7 @@ func exercise():
 	var g:=app.game
 	var hud:=app.overlay
 	hud.game=g
+	await check_grate(app)
 	g._place(g.map.start_site,"repeater")
 	var post:Dictionary=g.towers.back()
 	check("7 to 14" in hud.refit_benefit(post,0) and "3× faster" in hud.refit_benefit(post,1),"Different Ratchet refits")

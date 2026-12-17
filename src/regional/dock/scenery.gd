@@ -367,22 +367,6 @@ func masks_site(foot:Vector2)->bool:
 
 func _working_lane(b:B,map):
 	for i in [1,2,3,9]:rail_sites[map.sites[i]]=true
-	for i in map.SPILL_SITES:
-		var p:Vector2=map.road[i]
-		var q:=Vector3(p.x,.048,p.y)
-		var d:Vector2=map.road[i-1].direction_to(map.road[i+1])
-		var along:=Vector3(d.x,0.,d.y)
-		var side:=along.cross(Y)
-		b.line(q-side*.821,q+side*.821,.329,TAR)
-		for j in 17:
-			var bar:=q+side*(j-8)*.098+Y*.006
-			b.line(bar-along*.172,bar+along*.172,.053,ALLOY)
-		for s:float in S:
-			var a:=q+side*s*.867
-			b.line(a-along*.291,a+along*.292,.158,TIDE.lightened(.211))
-			for z:float in S:
-				var corner:=a+along*z*.231
-				b.line(corner-side*s*.036,corner-side*s*.592,.046,BONE)
 	# Recess the two forks under the final carrier's nose.
 	for j in 22:
 		var plate:=Vector3(23.995+.205*j,.014,-6.199)

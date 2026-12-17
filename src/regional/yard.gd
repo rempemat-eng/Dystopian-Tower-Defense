@@ -674,7 +674,7 @@ func wreck_at(point:Vector2)->Dictionary:
 func spill_refusal(point:Vector2)->String:
 	if g.water<=g.spill_cost():return "Keep the last "+unit()+" in the depot"
 	if g.exposure()<g.spill_cost():return "No spare supply in this wave"
-	if not g.map.spill_site(point):return "Choose a road or drain"
+	if not g.map.spill_site(point):return "Choose a road or a blue grate"
 	return ""
 
 func click(at:Vector2):
@@ -794,7 +794,7 @@ func draw_hud():
 			circle(at,spec.range,Rust if err else Paper)
 			if err:message=err
 	if chosen=="spill":
-		message="Choose a road or drain. Keep the last "+unit()+" in reserve."
+		message="Click a blue grate for a wider pool that lasts twice as long. Keep one "+unit()+" in reserve."
 		if over_ground():
 			var point:=Map.ground(cursor)
 			var err:=spill_refusal(point)
@@ -805,7 +805,7 @@ func draw_hud():
 				var radius:=g.spill_radius(drain)
 				circle(g.map.road[slot] if drain else point,radius,Paper)
 				message="%s    /    %s radius    /    %d seconds    /    −%d %s"%[
-					"Drain" if drain else "Road",board.reach_text(radius),g.spill_seconds(drain),g.spill_cost(),unit()]
+					"Blue grate" if drain else "Road",board.reach_text(radius),g.spill_seconds(drain),g.spill_cost(),unit()]
 	if selected_post:
 		circle(Vector2(selected_post.x,selected_post.z),selected_post.range,Paper)
 		var spec:=g.tower_spec(selected_post.type)
@@ -861,6 +861,8 @@ func draw_hud():
 	signals.draw(self,selected_post)
 	if board.controls.get("reserve",Rect2()).has_point(cursor):
 		message=board.reserve_hint()
+	elif board.controls.get("spill",Rect2()).has_point(cursor):
+		message="Dry shift    /    No Spillway" if challenge else board.spill_hint("W")
 	elif board.last_hover:
 		var vehicle:Dictionary=board.last_hover
 		message="%s    /    %s    /    %d HP"%[board.vehicle_name(vehicle),board.gate_terms(vehicle,g.water,g.reserve_id,g),roundi(vehicle.hp*g.dispatch().scale)]
@@ -929,7 +931,7 @@ func _guide():
 		y+=pitch
 	board.box(176,520,928,1,board.EDGE)
 	label(176,548,"Stars    /    Hold the depot    ·    Keep %d %s    ·    %s"%[g.map.star_water,unit(),g.map.objective.to_lower()],19,Jade,928)
-	var spill_hint:="Dry shift    No Spillway" if challenge else "W    Spill on a road once per wave"
+	var spill_hint:="Dry shift    No Spillway" if challenge else "W    Blue grates widen spills and double their duration"
 	var repairs:="" if back or relief else "       J    Buy "+unit()+" from wave 5"
 	label(176,584,spill_hint+"       V    Collect between waves"+repairs+"       Tab    Change target       Del    Sell",18,Paper,928)
 	label(176,616,"G    Graphics       T    Tilt       M    Audio       P    Pause       X    Speed       F    Local equipment       Esc    Cancel",18,Paper,928)
