@@ -783,15 +783,17 @@ func _trace(tower: Dictionary, enemy: Dictionary, source: Dictionary, extra: Str
 static func guarded(e:Dictionary)->bool:
 	return e.get("shielded",false) or e.get("cover",0.)>0. or e.get("burrowed",false)
 
+static func screened(job:String,vehicle:String)->bool:
+	return job in ["repeater","nest"] if vehicle=="hauler" else job in ["mortar","sight","rack"]
+
 func guarded_hit(t:Dictionary,e:Dictionary,hit:int)->int:
 	if line_contract<0:return hit
-	# The tank shell sheds small arms until an impact breaks its jacket.
-	# Unlike a sacrificial plate it cannot be stripped by rate of fire.
-	if e.type=="hauler" and not e.get("jacket_open",false) and t.type in ["repeater","nest"]:
-		hit=ceili(hit*.14)
-	# A skidding runner can outrun a pressure wave until slowed.
-	if e.type=="sled" and t.type=="mortar" and e.get("drag",1.)>=1. and not e.get("jammed",false):
-		hit=ceili(hit*.18)
+	# The second convoy carries armoured tanks and dispatch riders.
+	# Outer panels take ordinary fire, the reinforced inner shell needs
+	# a hit from the right weapon. A mark or brake opens it to any hit.
+	if e.get("screen",false) and not e.get("screen_open",false) and e.hp<=e.max_hp*.45:
+		if screened(t.type,e.type):
+			hit=ceili(hit*.085)
 	if not guarded(e):return hit
 	if e.get("burrowed",false) and t.type=="mortar" and t.branch==1:
 		return roundi(hit*1.25) if t.level==3 else hit
@@ -818,8 +820,9 @@ func _hit(tower: Dictionary, enemy: Dictionary, damage: int, show_shot := true, 
 		_cable(tower,enemy)
 	if tower.has("practice") and tower.practice.has("victim"):
 		damage=roundi(damage*Practice.factor(tower.practice,tower.practice.victim,enemy))
-	if line_contract>=0 and enemy.type=="hauler" and tower.type not in ["repeater","nest"] and damage>0:
-		enemy.jacket_open=true
+	if enemy.get("screen",false) and not enemy.get("screen_open",false):
+		if not screened(tower.type,enemy.type) or enemy.get("spot",0.)>0. or (enemy.get("drag",1.)<1. and not enemy.get("jammed",false) and tower.type!="mortar"):
+			enemy.screen_open=true
 	damage=guarded_hit(tower,enemy,damage)
 	if postings:postings.assist(self,tower,enemy,damage)
 	if enemy.get("spot",0.)>0.:
