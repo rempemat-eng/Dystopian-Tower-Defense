@@ -48,6 +48,7 @@ func seal(path:String,book:Ledger,edition:int):
 	var cfg:=ConfigFile.new()
 	expect(cfg.load(path+".pending")==OK,"Read fixture pages")
 	cfg.erase_section_key("line","seal")
+	for field in Book.Store.ULTRA_PAGES:cfg.erase_section_key("line",field)
 	cfg.set_value("line","edition",edition)
 	cfg.set_value("line","seal",cfg.encode_to_text().sha256_text())
 	expect(cfg.save(path)==OK,"Seal edition %d"%edition)

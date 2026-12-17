@@ -75,6 +75,7 @@ func old_orders():
 	check(Book.Store.stage(path,old._snapshot()),"stage old order")
 	var cfg:=ConfigFile.new()
 	check(cfg.load(path+".pending")==OK,"read old order")
+	for field in Book.Store.ULTRA_PAGES:cfg.erase_section_key("line",field)
 	cfg.set_value("line","edition",5)
 	cfg.erase_section_key("line","archive")
 	cfg.erase_section_key("line","seal")
