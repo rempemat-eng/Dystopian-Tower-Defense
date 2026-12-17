@@ -61,7 +61,7 @@ static func remaining(g,e:Dictionary)->int:
 		var mode:Dictionary=p.tower.get("practice",{})
 		if mode:d=roundi(d*mode.get("primary" if p.target==e.id else "secondary",1.))
 		if e.jammed:d=roundi(d*(1.15 if p.target!=e.id and g._markable(e) else g.JAM_MULTIPLIER))
-		hp-=g.guarded_hit(p.tower,e,d)
+		hp-=g.guarded_hit(p.tower,e,d,hp)
 	return hp
 
 static func group(g,e:Dictionary,radius:float,sky:bool)->int:

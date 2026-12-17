@@ -1802,6 +1802,8 @@ static func cab_receipt(live:Game,cab:Dictionary)->String:
 	elif amount>=live.water:take+="   •   Empties depot"
 	var extra:=""
 	if cab.get("armor",0)>0:extra="    /    %d plate%s"%[cab.armor,"" if cab.armor==1 else "s"]
+	elif Game.protected_core(cab):
+		extra="    /    Jacket · use a mortar" if cab.type=="hauler" else "    /    Outrider · use fast guns"
 	if cab.get("tow",-1)>=0:
 		var w:=live._wreck(cab.tow)
 		if w:extra="    /    Towing %d scrap"%w.value

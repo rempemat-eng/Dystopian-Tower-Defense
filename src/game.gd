@@ -555,6 +555,7 @@ func _wet(e: Dictionary) -> bool:
 
 
 func _wash(e: Dictionary) -> void:
+	if e.get("screen",false):e.screen_open=true
 	if e.has("burn"):e.burn=0.
 	if e.hook >= 0 or e.tow >= 0: _release(e)
 	if e.type == "boss":
@@ -863,8 +864,9 @@ func _spawn() -> void:
 	var foreman:=config.has("foreman") and _cursor==formation.find(config.foreman)
 	if foreman:hp=roundi(hp*FOREMAN_SCALE)
 	var arrived:=_make_enemy(unit,hp,grade)
-	if foreman:arrived.foreman=true
-	if foreman:arrived.armor+=int(config.get("foreman_plates",0))
+	if foreman:
+		arrived.foreman=true
+		arrived.armor+=int(config.get("foreman_plates",0))
 	if (arrived.type=="hauler" and config.get("tank_jacket",false)) or (arrived.type=="bike" and config.get("outriders",false)):
 		arrived.screen=true
 	if config.has("bounty_cut") and arrived.reward>1:

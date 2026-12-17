@@ -730,7 +730,7 @@ func _clear_effects():
 static func _slow(enemy: Dictionary, factor: float, seconds: float, source := {}) -> void:
 	if airborne(enemy):
 		return
-	if enemy.get("screen",false) and factor<1. and seconds>0. and source.get("type","")!="mortar":
+	if enemy.get("screen",false) and factor<1. and seconds>0. and source and source.get("type","")!="mortar":
 		enemy.screen_open=true
 	# Each strength has an independent expiry. A short strong effect must
 	# never erase the remainder of a longer one. The strongest wins.
@@ -788,14 +788,18 @@ static func guarded(e:Dictionary)->bool:
 static func screened(job:String,vehicle:String)->bool:
 	return job in ["repeater","nest"] if vehicle=="hauler" else job in ["mortar","sight","rack"]
 
-func guarded_hit(t:Dictionary,e:Dictionary,hit:int)->int:
+static func protected_core(e:Dictionary)->bool:
+	return e.get("screen",false) and not e.get("screen_open",false) and e.get("spot",0.)<=0.
+
+func guarded_hit(t:Dictionary,e:Dictionary,hit:int,projected_hp:=-1)->int:
 	if line_contract<0:return hit
-	# The second convoy carries armoured tanks and dispatch riders.
+	# Late traffic carries armoured tanks and dispatch riders.
 	# Outer panels take ordinary fire, the reinforced inner shell needs
 	# a hit from the right weapon. A mark or brake opens it to any hit.
-	if e.get("screen",false) and not e.get("screen_open",false) and screened(t.type,e.type):
+	if protected_core(e) and screened(t.type,e.type) and e.get("screen_hit",t.type)==t.type:
 		# Protect only the core, even if one shell crosses the seam.
-		var bare:int=maxi(0,e.hp-ceili(e.max_hp*.25))
+		var hp:int=e.hp if projected_hp<0 else projected_hp
+		var bare:=maxi(0,hp-ceili(e.max_hp*.25))
 		if hit>bare:hit=bare+1
 	if not guarded(e):return hit
 	if e.get("burrowed",false) and t.type=="mortar" and t.branch==1:

@@ -62,11 +62,14 @@ static func _campaign(g,index:int):
 	if index==0:g.waves[2].gap+=1.21
 	if index>=4:_east(g,index)
 	WATCHES[index/2].apply(g)
-	# The second train brings tank jackets. The last two contracts
-	# cannot fly Gliders, so outriders test the fast guns there.
+	# Teach the outrider in one Pass convoy. Harbour and snow have
+	# little air traffic, so dispatch riders test fast fire there.
 	for i in range(11,g.waves.size()):
 		g.waves[i].tank_jacket=true
-		if index in [6,7]:g.waves[i].outriders=true
+		if index in [6,7] or (index==0 and i==15):g.waves[i].outriders=true
+	if g.waves.size()>11:
+		g.waves[11].brief="Use mortars on jacketed Bowsers and fast guns on outriders." if index in [6,7] else "Mortars or mixed fire break a Bowser’s new jacket."
+	if index==0:g.waves[15].brief="Outriders dodge heavy shells. Cover the shoulder with a fast gun."
 
 # Keep the local lessons in the first two or three dispatches.
 const RETURNS:={
