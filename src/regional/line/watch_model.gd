@@ -64,17 +64,8 @@ func _new(parent:Node3D,pos:Vector3)->Node3D:
 func muzzle(fx:Dictionary)->Vector3:
 	var i:int=fx.get("seat",0)
 	if i<0 or i>=tools.size():return Vector3.INF
-	var span:=Watch.silhouette(fx.get("branch",-1)==1)
-	var delta:=Vector2(fx.tx-fx.x,fx.tz-fx.z)
-	var air:bool=fx.get("flying",false)
-	var height:float=fx.get("target_height",0.)
-	if air:height+=Rank.Map.glider_height(fx.get("flight",1.))
-	var target:=Rank.raised(Vector3(delta.x,height,delta.y),air)
-	var at:Vector3=heads[i].position
-	var line:=Rank.sight(target-at)
-	# The time cursor may have advanced several ticks on a slow frame.
-	# Reconstruct the release on this seat even if the lock has changed.
-	return transform*Rank.tip(at,line,span,1.)-Vector3(fx.x,0.,fx.z)
+	var posed:Transform3D=heads[i].transform*tools[i].transform
+	return transform*(posed*(flashes[i].position+X*.004))-Vector3(fx.x,0.,fx.z)
 
 func _saw(b,side:int):
 	# A swing table on two quarry sleepers. The counterweight clears
