@@ -103,3 +103,58 @@ jobs:
         PY
         test "${fail:-0}" = 0
         test "$(grep -hE '^(REF|ALT) ' "$STOP"-*.log | wc -l)" = "$(($# + 3))"
+  replay:
+    if: contains(github.event.head_commit.message, '[ledger-162]')
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        site: [deadwater, limekiln, salt, coast, canal, mill, dock, thaw]
+    runs-on: ubuntu-latest
+    steps:
+    - name: Import the exact game and fonts
+      run: |
+        git init -q
+        git sparse-checkout init --cone
+        git sparse-checkout set src art test tools
+        git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+        git fetch --filter=blob:none --quiet --no-tags --depth 1 origin "$GITHUB_SHA"
+        git checkout --quiet --detach FETCH_HEAD
+        git fetch --filter=blob:none --quiet --no-tags --depth 1 origin refs/tags/v1.6.2
+        git restore --source=FETCH_HEAD -- src art project.godot
+        zip=Godot_v4.7.2-stable_linux.x86_64.zip
+        curl -fsSL --retry 3 -o "$zip" "https://github.com/godotengine/godot/releases/download/4.7.2-stable/$zip"
+        echo "cadd3204e728a35d3f13adb7fd0d7902636b79f6b95c40c265eb73b6c35329e4  $zip" | sha256sum -c
+        unzip -q "$zip"
+        mv "${zip%.zip}" godot
+        ./godot --headless --import > import.log
+    - name: Measure first visits, challenges and competing orders
+      env:
+        STOP: ${{ matrix.site }}
+      run: |
+        set -euo pipefail
+        set -- 'alt a' 'alt b'
+        printf '%s\n' "$@" | xargs -n2 -P 3 bash -c '
+          log="$STOP-$1-$2.log"
+          runner=modes_runs
+          if [[ $1 == alt ]]; then runner=diversity; shift; fi
+          err=0
+          timeout 600 ./godot --headless -s "test/frontier/line/$runner.gd" -- "$STOP" "$@" > "$log" 2>&1 || err=1
+          grep -E "^(REF|ALT) " "$log"
+          if grep -qE "ERROR|SCRIPT ERROR" "$log" || ((err));then
+            grep -vE "^(REF|ALT) " "$log" | head -8 | sed "s/^/::error::/"
+            exit 1
+          fi
+        ' _ || fail=1
+        # Keep the raw ledger in the log. A compressed receipt fits in
+        # check annotations so collection needs no write access or branch.
+        python3 - <<'PY'
+        import base64, gzip, os, pathlib
+        raw=b''.join(s for f in sorted(pathlib.Path('.').glob(os.environ['STOP']+'-*.log'))
+                     for s in f.read_bytes().splitlines(True) if s.startswith((b'REF ',b'ALT ')))
+        receipt=base64.b64encode(gzip.compress(raw,mtime=0)).decode()
+        for i in range(0,len(receipt),3400):
+            print(f'::notice::DATA {i:05d} {receipt[i:i+3400]}')
+        PY
+        test "${fail:-0}" = 0
+        test "$(grep -hE '^(REF|ALT) ' "$STOP"-*.log | wc -l)" = "$#"
