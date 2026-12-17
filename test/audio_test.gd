@@ -336,8 +336,8 @@ func check_quarry(audio: Audio) -> void:
 
 func check_district_keys(audio: Audio) -> void:
 	audio.mute(true)
-	for pair in [["mill", Audio.QUARRY], ["canal", Audio.THEMES], ["thaw", Audio.EXCHANGE], ["dock", Audio.COAST],
-		["beds", Audio.COAST], ["gallery", Audio.EXCHANGE], ["zero", Audio.THEMES], ["taps", Audio.QUARRY]]:
+	for pair in [["mill", Audio.QUARRY], ["canal", Audio.THEMES], ["thaw", Audio.NORTH], ["dock", Audio.COAST],
+		["beds", Audio.MARSH], ["gallery", Audio.NORTH], ["zero", Audio.QUARRY], ["taps", Audio.TOWN]]:
 		audio.sync_music("wave", false, pair[0])
 		check(audio._score.get_sync_stream(1) == pair[1][1], "Benchmark uses the shift's wave score at " + pair[0])
 	audio.sync_music("menu", true, "dock")

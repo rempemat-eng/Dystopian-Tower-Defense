@@ -1,0 +1,70 @@
+name: Campaign pressure
+on:
+  workflow_dispatch:
+  push:
+    branches: ['**']
+permissions:
+  contents: read
+jobs:
+  clear:
+    if: github.ref_type == 'branch' && github.ref_name != 'main' && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[journey-pressure]'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        site: [deadwater, limekiln, salt, coast, canal, mill, dock, thaw]
+    steps:
+    - name: Import this exact commit
+      run: |
+        set -eu
+        git init -q
+        git sparse-checkout init --cone
+        git sparse-checkout set src art test tools
+        git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+        git fetch --filter=blob:none --quiet --no-tags --depth 1 origin "$GITHUB_SHA"
+        git checkout --quiet --detach FETCH_HEAD
+        zip=Godot_v4.7.2-stable_linux.x86_64.zip
+        curl -fsSL --retry 3 -o "$zip" "https://github.com/godotengine/godot/releases/download/4.7.2-stable/$zip"
+        echo "cadd3204e728a35d3f13adb7fd0d7902636b79f6b95c40c265eb73b6c35329e4  $zip" | sha256sum -c
+        unzip -q "$zip"
+        mv "${zip%.zip}" godot
+        ./godot --headless --import > import.log
+    - name: Record each first visit at 1×
+      env:
+        STOP: ${{ matrix.site }}
+      run: |
+        set -euo pipefail
+        export XDG_DATA_HOME="$(mktemp -d)"
+        run_order() {
+          log=$1.txt
+          case $1 in
+            good|weak) set -- modes_runs "$STOP" 0 "$1" 1 ;;
+            a|b) set -- diversity "$STOP" "$1" ;;
+            *) return 1 ;;
+          esac
+          driver=$1
+          shift
+          status=0
+          timeout 440 ./godot --headless -s "test/frontier/line/$driver.gd" -- "$@" >"$log" 2>&1 || status=$?
+          if grep -q 'ERROR' "$log" || ((status)) || [[ $(grep -cE '^(REF|ALT) ' "$log") != 1 ]]; then
+            grep -vE '^(REF|ALT) ' "$log" | head -8 | sed 's/^/::error::/' || true
+            return 1
+          fi
+        }
+        export -f run_order
+        printf '%s\n' good weak a b | xargs -n1 -P3 bash -c 'run_order "$1"' _
+        python3 - <<'PY'
+        import base64, gzip, json, os, pathlib
+        lines = [s for key in ("good","weak","a","b")
+                 for s in pathlib.Path(key+".txt").read_bytes().splitlines(True) if s.startswith((b'REF ',b'ALT '))]
+        assert len(lines) == 4
+        for line in lines:
+            d = json.loads(line[4:])
+            assert d["site"] == os.environ["STOP"] and d.get("speed",1) == 1
+            assert len(d["pressure"]) == len(d["rows"]) > 0
+            assert d["phase"]=="won" or d.get("player")=="weak"
+        data = base64.b64encode(gzip.compress(b"".join(lines),mtime=0)).decode()
+        for i in range(0,len(data),3400):
+            print(f"::notice::DATA {i:05d} {data[i:i+3400]}")
+        PY

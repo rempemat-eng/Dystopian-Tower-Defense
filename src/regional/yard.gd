@@ -313,7 +313,7 @@ func _process(delta:float)->bool:
 		board.quiet.step(board,dt,fade_hud,cursor,1.,reading or board.key_survey.visible)
 		board.queue_redraw()
 		audio.sync_traffic(g.enemies,pace,hold or guide)
-		audio.sync_music(g.phase,hold or guide,{"dock":"coast","thaw":"salt","mill":"limekiln"}.get(g.map.id,g.map.id))
+		audio.sync_music(g.phase,hold or guide,g.map.id)
 	return false
 
 func tick(dt:float):
@@ -483,6 +483,7 @@ func command(event:InputEvent):
 			if board.key_survey.submit and over_ground() and not board.hit(cursor):click(Map.ground(cursor))
 			board.queue_redraw()
 			return
+	if not modal and event is InputEventKey and event.shift_pressed and event.keycode in [KEY_ENTER,KEY_KP_ENTER]:return
 	if not modal and lens.handle(event,cursor,_road_view().has_point(cursor)):return
 	if event is InputEventMouseButton and event.pressed:
 		if event.button_index==MOUSE_BUTTON_RIGHT:key(KEY_ESCAPE)
@@ -926,15 +927,17 @@ func draw_hud():
 		var road_text:String=board.foreman_label(g)
 		if not road_text:road_text=dispatch_note()
 		if initial and g.line_contract>=0:
-			if g.line_contract==3:road_text=g.map.equipment.ultra_note
+			var tactic:=board.first_move(g)
+			if tactic:road_text=tactic
+			elif g.line_contract==3:road_text=g.map.equipment.ultra_note
 			elif g.challenge:road_text=contract_title()+"    /    "+LineShifts.TWISTS[board.line_index]
 			elif g.overtime:road_text="Hold the depot. Earn a stamp at Infinite waves 5, 10 and 15."
 			var place:String={"siphon":"cistern","draw":"clinic","registry":"bore tank","ferry":"berth","beds":"clean-water tank","gallery":"boiler house","zero":"spring house","taps":"town tank"}.get(g.map.id,"depot")
-			var target:="Hold as long as you can." if g.overtime else "Defend the %s for %d waves."%[place,g.waves.size()]
+			var target:="Hold as long as you can." if g.overtime else Board.Words.line("Defend the {place} for {waves} waves.",{"place":Board.Words.text(place),"waves":g.waves.size()})
 			if free_start and not selected_post and chosen and not g.towers:
-				message="Choose ground for your first crew. Raiders take "+unit()+". At zero you lose."
+				message=Board.Words.line("Place a crew. Raiders take {resource}. At zero you lose.",{"resource":Board.Words.text(unit())})
 			elif not chosen and not selected_post:
-				message=target+" Raiders take "+unit()+". At zero you lose."
+				message=Board.Words.text(target)+" "+Board.Words.line("Raiders take {resource}. At zero you lose.",{"resource":Board.Words.text(unit())})
 		elif initial:
 			button(Rect2(270,53,123,33),KEY_D,"D   "+Books.MODES[difficulty],Paper)
 			if contracts_open and not (back or relief):button(Rect2(400,53,135,33),KEY_C,"C   "+Books.TERMS[contract],Ochre)
@@ -952,6 +955,7 @@ func draw_hud():
 			button(Rect2(1063,53,202,33),KEY_J,"J   +1 %s    −%d"%[unit(),g.repair_cost()],Jade)
 		if announcement<=0.:
 			var x:=(404 if back or relief or not contracts_open else 545) if initial and g.line_contract<0 else (465 if g.yard_ready() else 270)
+			road_text=Board.Words.text(road_text)
 			var span:=minf((1030 if initial else 1053)-x,Face.get_string_size(road_text,HORIZONTAL_ALIGNMENT_LEFT,-1,18).x+22.)
 			board.slab(Rect2(x,53,span,32),board.WELL)
 			label(x+10,75,road_text,18,Paper,span-20)

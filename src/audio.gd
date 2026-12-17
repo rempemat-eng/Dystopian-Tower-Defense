@@ -17,10 +17,23 @@ const COAST := [
 	preload("res://art/music/breakers.ogg"),
 ]
 const OUTFALL := preload("res://art/music/outfall.ogg")
-const SCORES := {"deadwater": THEMES, "limekiln": QUARRY, "salt": EXCHANGE, "coast": COAST}
-const DISTRICT_SCORE := {"mill": "limekiln", "dock": "coast", "thaw": "salt",
-	"siphon":"deadwater", "draw":"limekiln", "registry":"salt", "ferry":"coast",
-	"beds":"coast", "gallery":"salt", "zero":"deadwater", "taps":"limekiln"}
+const NORTH := [
+	preload("res://src/music/north_rest.ogg"),
+	preload("res://src/music/north_run.ogg"),
+]
+const TOWN := [
+	preload("res://src/music/town_rest.ogg"),
+	preload("res://src/music/town_run.ogg"),
+]
+const MARSH := [
+	preload("res://src/music/marsh_rest.ogg"),
+	preload("res://src/music/marsh_run.ogg"),
+]
+const SCORES := {"deadwater": THEMES, "limekiln": QUARRY, "salt": EXCHANGE, "coast": COAST,
+	"thaw": NORTH, "draw": TOWN, "beds": MARSH}
+const DISTRICT_SCORE := {"canal":"deadwater", "mill":"limekiln", "dock":"coast",
+	"siphon":"deadwater", "registry":"salt", "ferry":"coast",
+	"gallery":"thaw", "zero":"limekiln", "taps":"draw"}
 const RATE := 18000
 const COOLDOWN_MS := {
 	"ball": 275, "ferry_hand": 154, "bore": 297,
