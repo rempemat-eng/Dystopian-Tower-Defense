@@ -1,4 +1,4 @@
-# Dustline 1.7.1 · Five steps to a full refit
+# Dustline 1.7.1 · Revision 2 · Five steps to a full refit
 
 [Pressure and decisions](Fun.md) · [Every wave](Ledger.md) · [Competing builds](Orders.md) · [Raw runs](Shifts.json) · [Four orders per wave](pressure/All.csv)
 
@@ -10,14 +10,20 @@ A crew starts at Issue. Pay for II and III, choose Q1 or E1, then follow that br
 
 The timing and balance tables below use hand-authored orders with the crews available on first arrival. [Build search](Search.md) measures other legal combinations separately. Its candidates do not enter these reference counts.
 
-## Review in brief
+## What changed after the first issue
+
+* [Gun nest, Blade crew and Standpipe side by side](Pairing.png) show the same 165% view in both revisions. All 19 jobs have nine named builds. The comparison excludes the text when checking whether the kit changed. [Inspect the nine steps](upgrades/).
+* Late Bowsers carry a jacket. Machine guns can wear away the first three quarters. A mortar, a second type of fire, a brake or a mark opens the last quarter. Outriders on the Pass, at the dock and on the thaw line punish slow heavy shots in the same way. A vehicle with an intact defence shows the shield cue. The briefing and vehicle hover name the counter.
+* **[All 312 solo orders](Spam.md)** produced five wins. At the Pass Stovepipe finished with 16 or 3 water, and Long sight with 7 or 10. Gun nest Q kept 14 at the Cut. Ratchet lost all 24 runs. No single crew won on stops 3–8. This is strict for a player who specialises early. Other placements or earlier spending could give a better result.
+
+## What held
 
 * **Two crews sit out.** Stop block and Shift bell keep their saved history, models and tests. Their stamps return once. Road comb Q1 can stop a sprint. Night watch gives the firing line a stronger mark against drays and felt. Standpipe can drive a rider into the queue and slow two following light vehicles. The starting gun and mortar lose a little sustained fire at II and III. Blade crew and Gun nest cycle faster.
 * **Five purchases.** The same prices, previews and exclusive refit path apply from the Pass through the thaw. A GOOD order finishes four to six posts and has 30–122 scrap left. The refunded sale amount includes every paid fitting. Training ranks stay at 5% each.
-* **What held.** All eight stops cleared with three different first-visit orders without spells. Each passed the 60% pressure target, with 117 of 160 waves in band, no more than two consecutive easy waves and 6.8–28.9% quiet time. The four-post novice reached the last third on both Salt and Low Tide. Of 20 checks that withheld a paid crew without returning its money, eight turned wins into losses. They include Standpipe, Gun nest and Blade crew.
-* **Testing the roster.** All 19 active crews cleared the two-road test outside their home stop. In the broad search Ratchet was in 61 of 121 winning orders and Stovepipe in 35. An additional 82 runs won after explicitly excluding both. [Search protocol, every attempt and examples](Search.md).
+* **Campaign.** All eight stops cleared with three different first-visit orders without spells. Each passed the 60% pressure target, with 117 of 160 waves in band, no more than two consecutive easy waves and 6.8–28.9% quiet time. The four-post novice reached the last third on both Salt and Low Tide. Of 20 checks that withheld a paid crew without returning its money, eight turned wins into losses. They include Standpipe, Gun nest and Blade crew.
+* **Testing the roster.** The [independent search](Search.md) logged 310 victories in 727 completed attempts and one refused placement. Of the 120 wins in the broad search, 60 used Ratchet and 34 used Stovepipe. All 19 crews earned credit on two or more other stops. No hand-authored order counts in the two-stop test.
 * **Where I’m less sure.** Limekiln peaks early. Ropewalk still allows a perfect clear on the rehearsed route. Twelve of 24 fully trained runs were perfect. In two checks the order did better without Checkweigher or Rag picker. Replaying scripted choices can identify a weak contribution but cannot establish how often people would choose a post.
-* **For review.** Compare the single-crew replacement runs against the first-visit orders and look for fittings that disappear at 165%. Matt can wait until 2.0 for hands-on testing. The Mac app is locally signed and still needs Apple notarization. The campaign ends at stop eight. All later road surveys stay separate.
+* **For review.** The three reported cases are [paired at Play](Pairing.png). The closest view makes the small feeds and hoses easier to judge. Look at the right side of each tile to see the same model at Play. Matt can wait until 2.0 for hands-on testing. The Mac app is locally signed and still needs Apple notarization. The campaign ends at stop eight. All later road surveys stay separate.
 
 ### First visits
 
@@ -59,11 +65,11 @@ Native 1920×1080 at Play zoom, with the game mixer. Each film runs at 1×. The 
 
 | Stop | Opening | Midpoint | Final | MP4 at 1× | Four orders |
 |---|---|---|---|---|---|
-| Deadwater Pass | [Opening](frames/deadwater/Opening.png) | [Midpoint](frames/deadwater/Midpoint.png) | [Final](frames/deadwater/Final.png) | [W18 · 128 MB](https://github.com/rempemat-eng/Dystopian-Tower-Defense/releases/download/v1.7.1/deadwater-Play.mp4) | [Pressure](pressure/deadwater.md) |
-| Limekiln Cut | [Opening](frames/limekiln/Opening.png) | [Midpoint](frames/limekiln/Midpoint.png) | [Final](frames/limekiln/Final.png) | [W9 · 147 MB](https://github.com/rempemat-eng/Dystopian-Tower-Defense/releases/download/v1.7.1/limekiln-Play.mp4) | [Pressure](pressure/limekiln.md) |
-| Salt Exchange | [Opening](frames/salt/Opening.png) | [Midpoint](frames/salt/Midpoint.png) | [Final](frames/salt/Final.png) | [W18 · 158 MB](https://github.com/rempemat-eng/Dystopian-Tower-Defense/releases/download/v1.7.1/salt-Play.mp4) | [Pressure](pressure/salt.md) |
-| Low Tide Works | [Opening](frames/coast/Opening.png) | [Midpoint](frames/coast/Midpoint.png) | [Final](frames/coast/Final.png) | [W9 · 157 MB](https://github.com/rempemat-eng/Dystopian-Tower-Defense/releases/download/v1.7.1/coast-Play.mp4) | [Pressure](pressure/coast.md) |
-| Ropewalk | [Opening](frames/canal/Opening.png) | [Midpoint](frames/canal/Midpoint.png) | [Final](frames/canal/Final.png) | [W22 · 103 MB](https://github.com/rempemat-eng/Dystopian-Tower-Defense/releases/download/v1.7.1/canal-Play.mp4) | [Pressure](pressure/canal.md) |
-| Rag mill | [Opening](frames/mill/Opening.png) | [Midpoint](frames/mill/Midpoint.png) | [Final](frames/mill/Final.png) | [W22 · 68 MB](https://github.com/rempemat-eng/Dystopian-Tower-Defense/releases/download/v1.7.1/mill-Play.mp4) | [Pressure](pressure/mill.md) |
-| Dry Dock 12 | [Opening](frames/dock/Opening.png) | [Midpoint](frames/dock/Midpoint.png) | [Final](frames/dock/Final.png) | [W11 · 103 MB](https://github.com/rempemat-eng/Dystopian-Tower-Defense/releases/download/v1.7.1/dock-Play.mp4) | [Pressure](pressure/dock.md) |
-| The thaw line | [Opening](frames/thaw/Opening.png) | [Midpoint](frames/thaw/Midpoint.png) | [Final](frames/thaw/Final.png) | [W22 · 122 MB](https://github.com/rempemat-eng/Dystopian-Tower-Defense/releases/download/v1.7.1/thaw-Play.mp4) | [Pressure](pressure/thaw.md) |
+| Deadwater Pass | [Opening](frames/deadwater/Opening.png) | [Midpoint](frames/deadwater/Midpoint.png) | [Final](frames/deadwater/Final.png) | [W18 · 129 MB](https://github.com/rempemat-eng/Dystopian-Tower-Defense/releases/download/v1.7.1-r2/deadwater-Play.mp4) | [Pressure](pressure/deadwater.md) |
+| Limekiln Cut | [Opening](frames/limekiln/Opening.png) | [Midpoint](frames/limekiln/Midpoint.png) | [Final](frames/limekiln/Final.png) | [W9 · 147 MB](https://github.com/rempemat-eng/Dystopian-Tower-Defense/releases/download/v1.7.1-r2/limekiln-Play.mp4) | [Pressure](pressure/limekiln.md) |
+| Salt Exchange | [Opening](frames/salt/Opening.png) | [Midpoint](frames/salt/Midpoint.png) | [Final](frames/salt/Final.png) | [W18 · 159 MB](https://github.com/rempemat-eng/Dystopian-Tower-Defense/releases/download/v1.7.1-r2/salt-Play.mp4) | [Pressure](pressure/salt.md) |
+| Low Tide Works | [Opening](frames/coast/Opening.png) | [Midpoint](frames/coast/Midpoint.png) | [Final](frames/coast/Final.png) | [W9 · 158 MB](https://github.com/rempemat-eng/Dystopian-Tower-Defense/releases/download/v1.7.1-r2/coast-Play.mp4) | [Pressure](pressure/coast.md) |
+| Ropewalk | [Opening](frames/canal/Opening.png) | [Midpoint](frames/canal/Midpoint.png) | [Final](frames/canal/Final.png) | [W22 · 103 MB](https://github.com/rempemat-eng/Dystopian-Tower-Defense/releases/download/v1.7.1-r2/canal-Play.mp4) | [Pressure](pressure/canal.md) |
+| Rag mill | [Opening](frames/mill/Opening.png) | [Midpoint](frames/mill/Midpoint.png) | [Final](frames/mill/Final.png) | [W22 · 68 MB](https://github.com/rempemat-eng/Dystopian-Tower-Defense/releases/download/v1.7.1-r2/mill-Play.mp4) | [Pressure](pressure/mill.md) |
+| Dry Dock 12 | [Opening](frames/dock/Opening.png) | [Midpoint](frames/dock/Midpoint.png) | [Final](frames/dock/Final.png) | [W11 · 103 MB](https://github.com/rempemat-eng/Dystopian-Tower-Defense/releases/download/v1.7.1-r2/dock-Play.mp4) | [Pressure](pressure/dock.md) |
+| The thaw line | [Opening](frames/thaw/Opening.png) | [Midpoint](frames/thaw/Midpoint.png) | [Final](frames/thaw/Final.png) | [W22 · 123 MB](https://github.com/rempemat-eng/Dystopian-Tower-Defense/releases/download/v1.7.1-r2/thaw-Play.mp4) | [Pressure](pressure/thaw.md) |
