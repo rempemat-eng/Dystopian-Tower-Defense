@@ -147,7 +147,7 @@ func _recovery(wet:bool):
 	rigs.sync(g,.38)
 	check(not is_equal_approx(angle,truck.beacon.rotation.y),"Work beacon turns")
 	if wet:
-		g.spill={"x":e.x,"z":e.z}
+		check(g.start_wave() and g.use_spill(Vector2(e.x,e.z)),"A paid Spillway reaches the loaded ramp")
 		g.rules.step(g)
 		rigs.sync(g,.79)
 		check(not truck.beacon.visible and truck.ramp.rotation.z<0,"Wetting stops work and folds the ramp")
