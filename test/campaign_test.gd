@@ -61,6 +61,7 @@ func run():
 				check(e.tow==w.id,"Real hook resolves at the advertised time")
 	var app=preload("res://main.tscn").instantiate()
 	app.profile_path=""
+	app.test_difficulties=true
 	root.add_child(app)
 	app.set_process(false)
 	app.sound.mute(true)

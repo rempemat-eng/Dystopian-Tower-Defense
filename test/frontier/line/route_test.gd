@@ -1,5 +1,5 @@
 extends SceneTree
-## Real controllers and buttons. Only the end-of-tenth-wave condition
+## Real controllers and buttons. Only the end-of-final-wave condition
 ## is supplied rather than spending eight playthroughs testing a return.
 func _initialize():
 	var test:=Walk.new()
@@ -10,6 +10,7 @@ class Walk extends Node:
 	const Station=preload("res://src/regional/line/station.gd")
 	const Book=Station.Book
 	const Plate=Station.Desk
+	const Shifts=Book.Shifts
 	var checks:=0
 	var failed:=0
 	func expect(condition:bool,label:String):
@@ -59,15 +60,23 @@ class Walk extends Node:
 			expect(desk.visible and desk.stop==i and records.available(i),"Return cursor at %d"%i)
 			# A held press or release over a different post cannot launch.
 			key(desk,KEY_1+i)
-			click(desk,"mode"+str(i%3))
-			expect(desk.mode==i%3,"Mode applied")
+			var difficulty:=Shifts.mode(i,0)
+			var count:=Shifts.count(i,0)
+			expect(desk.contract()==0 and desk.mode==difficulty,"The stop sets campaign difficulty")
+			key(desk,KEY_D)
+			expect(desk.mode==difficulty and not desk.controls.has("mode0"),"No difficulty switch")
+			click(desk,"challenge")
+			expect(desk.contract()==0 and "Clear" in desk.notice,"First clear gates Challenge")
+			key(desk,KEY_I)
+			expect(desk.contract()==0 and "Clear" in desk.notice,"First clear gates Infinite")
+			click(desk,"campaign")
 			if i%2:key(desk,KEY_ENTER)
 			else:click(desk,"send")
 			for j in 3:await tree.process_frame
 			expect(not desk.visible and not link.starting and link.current==i,"One active stop")
 			var g:Station.Stage.Game=tree.g if link.district else link.active.game
-			expect(g.map.id==Book.IDS[i] and g.reserve_id==Book.STOCK[i] and g.mode==i%3,"Correct live game")
-			expect(g.wave==1 and g.waves.size()==10,"Full dispatch book")
+			expect(g.map.id==Book.IDS[i] and g.reserve_id==Book.STOCK[i] and g.mode==difficulty,"Correct live game")
+			expect(g.wave==1 and g.waves.size()==count and g.line_contract==0,"Full dispatch book")
 			expect(not records.stamp(i,g),"Early return earns no stamp")
 			expect(g.postings!=null and g.loadout==records.loadout(i),"Full roster issued")
 			if link.panel:
@@ -105,9 +114,9 @@ class Walk extends Node:
 				expect(link.active.modal=="pause","Back to pause")
 				link.active.action("resume")
 			g.phase="wave"
-			g.wave=10
+			g.wave=count
 			g._finish_wave()
-			expect(g.phase=="won","Tenth wave closes")
+			expect(g.phase=="won","Final wave closes")
 			g.overtime=true
 			expect(not records.stamp(i,g),"Overtime cannot unlock")
 			g.overtime=false
@@ -124,18 +133,37 @@ class Walk extends Node:
 				link.active._close_shift()
 				link.active.action("route")
 			for j in 4:await tree.process_frame
-			expect(records.cleared(i) and records.stars(i)>0 and records.best(i,i%3).y==g.water,"Stored per-mode result")
+			expect(records.cleared(i) and records.stars(i)>0 and records.best_campaign(i).y==g.water,"Stored the Campaign result")
 			expect(not records.stamp(i,g),"No repeat stamp")
-			expect(not records.best(i,(i+1)%3).x,"Other difficulties still unplayed")
+			expect(records.total()<=3*(i+1),"Fourth star requires the challenge")
 			expect(desk.visible and tree.root.get_child_count()==empty,"Detached driver and screen restored")
 			expect(previous==hashes(),"Trial never writes to Continue or physical book in tests")
 		expect(records.total()>=8 and records.total()<=24,"Best three stamps per stop")
-		# A sold restart cannot advance and a pause return is permitted.
-		for i in [0,2,7]:
+		# Clearing a stop unlocks both additional orders on that stop alone.
+		click(desk,"challenge")
+		expect(desk.challenge and not desk.infinite,"Mouse selects Challenge")
+		click(desk,"infinite")
+		expect(desk.infinite and not desk.challenge,"Mouse selects Infinite")
+		key(desk,KEY_R)
+		key(link.panel,KEY_ESCAPE)
+		await tree.process_frame
+		expect(desk.infinite and desk.visible,"Selecting a loadout keeps the contract")
+		key(desk,KEY_P)
+		expect(desk.contract()==0,"P returns to Campaign")
+		# A pause return is permitted on each controller in every contract.
+		for sample in [[0,0],[2,1],[3,2],[6,1],[7,2]]:
+			var i:int=sample[0]
+			var contract:int=sample[1]
 			click(desk,"stop"+str(i))
+			expect(desk.contract()==0,"Changing stops returns to Campaign")
+			key(desk,[KEY_P,KEY_C,KEY_I][contract])
+			expect(desk.contract()==contract and desk.mode==Shifts.mode(i,contract),"Hotkey selects one contract")
 			key(desk,KEY_SPACE)
 			for j in 3:await tree.process_frame
 			if link.panel:link.panel.dismiss()
+			var run=tree.g if link.district else link.active.game
+			expect(run.line_contract==contract and run.challenge==(contract==1) and run.overtime==(contract==2),"Issued contract")
+			expect(run.waves.size()==Shifts.count(i,contract),"Advertised initial length")
 			if link.district:
 				tree.key(KEY_P)
 				tree.menu_action("route")
@@ -148,5 +176,42 @@ class Walk extends Node:
 				link.active.action("leave_now")
 			for j in 4:await tree.process_frame
 			expect(desk.visible and desk.stop==i and link.current==-1,"Pause returns to its own stop")
+		# Resume the actual defence on both controller types. Save on wave
+		# five, then lose the sixth before returning to the regional record.
+		for i in [1,6]:
+			desk.selected_stop(i)
+			desk.issue()
+			for j in 4:await tree.process_frame
+			if link.panel:link.panel.dismiss()
+			var run=tree.g if link.district else link.active.game
+			var live=tree.board if link.district else link.active.overlay
+			run.wave=run.waves.size()
+			run.phase="wave"
+			run._finish_wave()
+			if link.district:tree.line_result.call(run)
+			else:link.active._close_shift()
+			live.queue_redraw()
+			for j in 3:await tree.process_frame
+			expect(live.controls.has("keep_going"),"Victory button is visible")
+			var kept=records.total()
+			var baseline=records.earned()
+			if link.district:tree.menu_action("keep_going")
+			else:link.active.action("keep_going")
+			expect(run.phase=="build" and run.overtime and run.infinite_held()==0 and desk.infinite,"First extra train")
+			for j in 5:
+				run.start_wave()
+				run._finish_wave()
+			expect(records.earned()==baseline+1 and records.best_infinite(i)==5,"Fifth receipt before defeat")
+			run.start_wave()
+			run.water=0
+			run._finish_wave()
+			if link.district:
+				tree.line_result.call(run)
+				tree.menu_action("route")
+			else:
+				link.active._close_shift()
+				link.active.action("route")
+			for j in 4:await tree.process_frame
+			expect(records.earned()==baseline+1 and records.total()==kept and records.cleared(i),"Infinite loss kept the stars and stamp")
 		print("Linked line: %d checks, %d failed"%[checks,failed])
 		tree.quit(1 if failed else 0)

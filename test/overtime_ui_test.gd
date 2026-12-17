@@ -92,6 +92,7 @@ func manifest(stop:int,mode:int):
 func run():
 	app=preload("res://main.tscn").instantiate()
 	app.profile_path=""
+	app.test_difficulties=true
 	root.add_child(app)
 	current_scene=app
 	app.set_process(false)

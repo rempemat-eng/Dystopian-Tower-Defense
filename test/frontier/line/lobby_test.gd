@@ -78,7 +78,7 @@ class Probe extends Node:
 		var map=hub.desk
 		map.text_probe=Callable()
 		check("REGIONAL LINE" in captions and "QUICK PLAY" in captions,"Line and Quick play have distinct headings")
-		var hint:Rect2=captions.get("Hold all ten waves to open the next stop. Stars earn stamps.",Rect2())
+		var hint:Rect2=captions.get("Hold every wave to open the next stop. Stars earn stamps.",Rect2())
 		var back:Rect2=map.controls.title
 		check(hint.has_area() and hint.position.y>=back.position.y and hint.end.y<=back.end.y and hint.end.x<back.position.x,"Route tip shares the footer without touching Back")
 		check(map.visible and hub.current==-1,"One exit to the line")

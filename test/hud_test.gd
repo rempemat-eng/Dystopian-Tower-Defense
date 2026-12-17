@@ -74,6 +74,10 @@ func _run():
 	app.action("play")
 	await refresh()
 	var g = app.game
+	check(g.mode==app.Shifts.mode(0,0),"Direct Quick play uses Deadwater's pace")
+	for stop in Game.Map.MAPS.size():
+		for contract in 2:
+			check(app._practice_mode(stop,2,contract==1)==app.Shifts.mode(stop,contract),"Quick play uses the selected stop's pacing even on an old profile")
 	check(panel.controls.has("spill") and not panel.can_spill(),"Spillway is visible while building but cannot be used")
 	check(panel.REGISTER.get_size()==Vector2(2560,768),"Register has ten 256px crew cells and two fleet rows")
 	check(panel.survey.RADIO.size()==Game.Map.MAPS.size(),"Every stop has a dispatch")
@@ -208,8 +212,55 @@ func _run():
 	await _check_screens()
 	_check_compact_type()
 	await _check_depot()
+	await _check_line_receipts()
 	print("HUD: %d checks, %d failed"%[checks,failures])
 	quit(1 if failures else 0)
+
+
+func _check_line_receipts():
+	var records=load("res://src/regional/line/book.gd").new(false)
+	records.results.deadwater={"Campaign":Vector2i(2,16)}
+	panel.bind_line(records,0)
+	app.new_run()
+	var g:Game=app.game
+	g.line_contract=0
+	g.phase="won"
+	g.water=18
+	g.wave=g.waves.size()
+	var copy:=[]
+	panel.text_probe=func(_face,_at,words,_align,_width,_px,_zone):copy.append(words)
+	await _panel("won",["next_stop","keep_going","route","restart"])
+	check("KEEP 12 WATER" in copy and "KEEP 18 WATER" in copy and "KEEP GOING   /   INFINITE" in copy,
+		"Campaign receipt gives both thresholds and a route into Infinite")
+	check(g.keep_going(),"Keep a campaign field for the next wave")
+	check(panel.wave_number()==1 and panel.next_repair_wave(g)==5,"An extension starts at wave one with a fresh repair clock")
+	await _panel("pause",["resume","route"])
+	check("0 HELD" in panel.objective_line() and "STAMP 1 AT WAVE 5" in panel.objective_line(),
+		"No carried-over waves count for Infinite")
+	g.wave+=9
+	records.bank_infinite(0,g.infinite_held())
+	check(panel.wave_number()==10 and "1/3 STAMPS" in panel.objective_line() and "BEST 9" in panel.objective_line(),
+		"Current, survived and banked are separate counts")
+	g.water=0
+	g.phase="lost"
+	copy.clear()
+	await _panel("lost",["route","restart"])
+	check("INFINITE   /   9 HELD" in copy and "1 / 3" in copy and not panel.controls.has("keep_going"),
+		"An Infinite defeat excludes the failed wave and retains banked stamps")
+	g=Game.new(0,1,0,{},true)
+	records.Shifts.apply(g,0,1)
+	app.game=g
+	g.pickups.saved=g.map.equipment.quota
+	g.wave=g.waves.size()
+	g.phase="won"
+	copy.clear()
+	await _panel("won",["keep_going","route"])
+	check("CHALLENGE   /   WAVE 07 OF 07" in copy and "FOURTH STAR    /    FIRST CLEAR EARNS 2 TRAINING STAMPS" in copy,
+		"The short contract has a separate, one-time reward")
+	for words:String in copy:
+		for mode:String in Game.MODES:
+			check(mode.to_upper() not in words,"No old difficulty printed on the Line receipt")
+	panel.text_probe=Callable()
 
 
 func _check_live_display():

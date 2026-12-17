@@ -2,6 +2,20 @@ extends "res://src/main.gd"
 ## The line owns its own route book. Preserve old Continue, Quick Play
 ## and the four-stop board exactly as the player left them.
 var regional:Node
+# Developers can replay all three old tuning books. The shipped four-stop
+# practice board always chooses its own pace, just like the Regional Line.
+var test_difficulties:=false
+const Shifts=preload("res://src/regional/line/shifts.gd")
+
+func _practice_mode(index:int,requested:int,is_challenge:bool)->int:
+	return requested if test_difficulties else Shifts.mode(index,int(is_challenge))
+
+func _route_control(key:String)->bool:
+	if test_difficulties:return super._route_control(key)
+	if modal=="route" and key in ["mode0","mode1","mode2"]:return true
+	var used:=super._route_control(key)
+	if used and modal=="route":mode=_practice_mode(stop,mode,challenge)
+	return used
 
 func action(key:String):
 	if regional:return

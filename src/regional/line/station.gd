@@ -11,6 +11,7 @@ const YARDS:={
 	"dock":preload("res://src/regional/dock/play.gd"),
 	"thaw":preload("res://src/regional/thaw/play.gd")}
 signal finished(classic:bool)
+const Shifts=preload("res://src/regional/line/shifts.gd")
 const Commission=preload("res://src/regional/line/commission.gd")
 var host
 var direct:=false
@@ -42,7 +43,6 @@ func add_child_after_load():
 	desk.request.connect(_page)
 	if host:
 		records.import_profile(host.profile)
-		desk.mode=host.profile.mode
 		fade_hud=host.prefs.fade_hud
 		if host.profile.first_launch():
 			host.profile.seen_intro=true
@@ -55,7 +55,6 @@ func add_child_after_load():
 		var previous:int=host.prefs.line_stop-1
 		if records.available(previous):
 			desk.selected_stop(previous)
-			desk.mode=host.prefs.line_mode
 			desk.issue()
 	elif direct and not records.results:desk.issue()
 
@@ -101,7 +100,7 @@ func _dismiss():
 		pending=[]
 	if current<0:
 		desk.set_process_input(true)
-		desk.show_map()
+		desk.show_map(true)
 	elif district:get_tree().live=true
 	else:active.process_mode=Node.PROCESS_MODE_INHERIT
 
@@ -126,7 +125,37 @@ func _process(_dt:float):
 
 func _commission(g,short:bool):
 	review_token=""
-	if not Commission.issue(g,records,current,short):push_error("Regional crew dispatch rejected")
+	if not Commission.issue(g,records,current,short):
+		push_error("Regional crew dispatch rejected")
+		return
+	if short:return
+	Shifts.apply(g,current,desk.contract())
+	g.overtime=g.line_contract==2
+	g.infinite_clear.connect(_bank)
+	receipt=0
+
+func _bank(held:int):
+	# One receipt per completed wave. A failed attempt, quit or retry can
+	# neither lose a previously earned stamp nor collect the same one twice.
+	if held<=records.best_infinite(current):return
+	var before:=records.infinite_points(current)
+	if not records.bank_infinite(current,held):
+		push_warning("Could not save the Infinite record")
+		return
+	if records.infinite_points(current)>before:
+		var note:="Wave %d held    /    +1 training stamp    /    %d of 3 banked"%[held,before+1]
+		if district:get_tree().say(note)
+		else:active.note(note)
+
+func _continued():
+	desk.challenge=false
+	desk.infinite=true
+	desk.mode=Shifts.mode(current,2)
+	payout=""
+	next=current
+	if district:
+		get_tree().difficulty=desk.mode
+	else:active.mode=desk.mode
 
 func _taught():
 	if current>=0:records.teach(Book.IDS[current])
@@ -143,17 +172,22 @@ func begin():
 
 func _dispatch():
 	var line:=get_tree()
+	if not records.cleared(current):
+		desk.challenge=false
+		desk.infinite=false
+	desk.mode=Shifts.mode(current,desk.contract())
 	var difficulty:=desk.mode
 	if host:
 		host.prefs.line_stop=current+1
 		host.prefs.line_mode=difficulty
 		host.profile.save()
-	desk.challenge=desk.challenge and records.cleared(current)
 	var following:String=Book.NAMES[current+1] if current+1<Book.IDS.size() else ""
 	var base:int=Book.BASE[current]
 	if base>=0:
 		active=Stage.new()
 		active.commission=_commission
+		active.continued.connect(_continued)
+		active.overlay.bind_line(records,current)
 		active.training_finished.connect(_taught)
 		active.return_to_line.connect(home)
 		active.following_stop=following
@@ -177,7 +211,10 @@ func _dispatch():
 		line.fade_hud=fade_hud
 		line.line_issue=_commission
 		line.contracts_open=records.cleared(current)
-		line.contract=1 if desk.challenge else 0
+		line.contract=desk.contract()
+		line.extra_time=desk.infinite
+		line.line_continue=_continued
+		line.board.bind_line(records,current)
 		line.challenge=desk.challenge
 		if host:
 			line.tilt=host.prefs.tilt
@@ -203,7 +240,7 @@ func _dispatch():
 func report(g):
 	if current<0 or g.get_instance_id()==receipt:return
 	# A failed attempt can be retried on the same live game.
-	if g.phase!="won":return
+	if g.phase!="won" or g.overtime:return
 	receipt=g.get_instance_id()
 	desk.mode=g.mode
 	var first:=not records.cleared(current)
@@ -244,6 +281,7 @@ func _release(advance:bool):
 		line.line_home=Callable()
 		line.line_next=Callable()
 		line.line_result=Callable()
+		line.line_continue=Callable()
 		for n in mounted:n.queue_free()
 		mounted.clear()
 	else:

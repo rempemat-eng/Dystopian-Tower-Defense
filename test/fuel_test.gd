@@ -104,6 +104,7 @@ func books():
 func controls():
 	var app=preload("res://main.tscn").instantiate()
 	app.profile_path=""
+	app.test_difficulties=true
 	root.add_child(app)
 	current_scene=app
 	app.set_process(false)

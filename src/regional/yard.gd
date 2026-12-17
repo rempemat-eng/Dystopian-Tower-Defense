@@ -144,12 +144,17 @@ var following_stop:=""
 var confirming_exit:=false
 var line_result:=Callable()
 var line_issue:=Callable()
+var line_continue:=Callable()
+const LineShifts=preload("res://src/regional/line/shifts.gd")
 var back:=false
 const Relief=preload("res://src/regional/relief/duty.gd")
 var relief:=false
 var relief_fittings=preload("res://src/regional/relief/works.gd").new()
 
 func contract_title()->String:
+	if g and g.line_contract>=0:
+		if g.challenge:return LineShifts.CHALLENGES[board.line_index]
+		return "Infinite" if g.overtime else "Campaign"
 	if relief:return "Second call"
 	return "Back shift" if back else Books.TERMS[contract]
 
@@ -494,6 +499,18 @@ func menu_action(id:String)->bool:
 				confirming_exit=true
 				board.queue_redraw()
 			elif modal in ["won","lost"]:line_home.call()
+		"keep_going" when modal=="won" and line_continue.is_valid():
+			if g.keep_going():
+				line_continue.call()
+				contract=2
+				challenge=false
+				extra_time=true
+				dispatch_save.forget()
+				_cancel()
+				pace=1
+				gross=earned()
+				sound("clear")
+				board.queue_redraw()
 		"next_stop" when next_stop_name()!="":line_next.call()
 		"retry_wave" when modal=="lost":key(KEY_Y)
 		"help" when modal in ["won","lost"]:key(KEY_H)
@@ -557,7 +574,7 @@ func key(code:int):
 		if audio:audio.reset_traffic()
 		rigs._session=-1
 		show_step(0.)
-		say("Wave %d restored. Adjust crews before starting."%g.wave)
+		say("Wave %d restored. Adjust crews before starting."%board.wave_number(g))
 		return
 	if code==KEY_ENTER and (g.phase in ["lost","won"] or hold):
 		if not line_home.is_valid():_reset()
@@ -577,6 +594,7 @@ func key(code:int):
 			hold=false
 			sound("won")
 		return
+	if line_issue.is_valid() and code in [KEY_C,KEY_D,KEY_N,KEY_K]:return
 	if code==KEY_N and not g.map.id in Duty.LESSONS:return
 	if code==KEY_C and not contracts_open:
 		say("Hold this stop first to open challenges and Overtime.")
@@ -848,12 +866,17 @@ func draw_hud():
 	board._space()
 	board._zone.origin.y=top_y
 	board.draw_set_transform_matrix(board._zone)
-	var grade:String=Books.MODES[difficulty]+"    /    "+contract_title()
+	var grade:String=contract_title() if g.line_contract>=0 else Books.MODES[difficulty]+"    /    "+contract_title()
 	var initial:bool=g.phase=="build" and g.wave==1 and not g.ledger.spent and not g.ledger.sales
 	button(LOCAL_TOOL,KEY_F,"F    "+local_status(g),Jade,true)
 	if g.phase=="build" and not chosen and not selected_post:
 		var road_text:String=dispatch_note()
-		if initial:
+		if initial and g.line_contract>=0:
+			if g.challenge:road_text=contract_title()+"    /    "+LineShifts.TWISTS[board.line_index]
+			elif g.overtime:road_text="Hold the depot. Earn a stamp at Infinite waves 5, 10 and 15."
+			var target:="Hold as long as you can." if g.overtime else "Defend the depot for %d waves."%g.waves.size()
+			message=target+" Raiders take "+unit()+". At zero you lose."
+		elif initial:
 			button(Rect2(270,53,123,33),KEY_D,"D   "+Books.MODES[difficulty],Paper)
 			if contracts_open and not (back or relief):button(Rect2(400,53,135,33),KEY_C,"C   "+Books.TERMS[contract],Ochre)
 			if g.map.id in Duty.LESSONS and not relief:
@@ -869,7 +892,7 @@ func draw_hud():
 		if g.wave>=Game.REPAIR_WAVE and g.repairs<g.repair_limit():
 			button(Rect2(1063,53,202,33),KEY_J,"J   +1 %s    −%d"%[unit(),g.repair_cost()],Jade)
 		if announcement<=0.:
-			var x:=(404 if back or relief or not contracts_open else 545) if initial else (465 if g.yard_ready() else 270)
+			var x:=(404 if back or relief or not contracts_open else 545) if initial and g.line_contract<0 else (465 if g.yard_ready() else 270)
 			var span:=minf((1030 if initial else 1053)-x,Face.get_string_size(road_text,HORIZONTAL_ALIGNMENT_LEFT,-1,18).x+22.)
 			board.slab(Rect2(x,53,span,32),board.WELL)
 			label(x+10,75,road_text,18,Paper,span-20)
@@ -940,7 +963,7 @@ func _guide():
 	board._fascia(Rect2(136,8,1008,704),"FIELD GUIDE",g.map.title.to_upper())
 	var salvage:="Click wrecks for scrap." if "winch" not in g.tower_types() else "Click wrecks or press R on a Tow hook to reel them in."
 	var loss_note:String=board.limit_note() if g.limited() else "Each arrival costs "+unit()+"."
-	label(176,112,("Hold four waves. " if back or relief else "Hold ten waves. ")+loss_note+" "+salvage,19,Jade,928)
+	label(176,112,("Hold as long as you can. " if g.overtime else "Hold %d waves. "%g.waves.size())+loss_note+" "+salvage,19,Jade,928)
 	var pages:=entries()
 	if relief:pages.merge(Relief.CARDS[g.map.id])
 	elif back:pages.merge(Duty.CARDS[g.map.id])
@@ -952,7 +975,7 @@ func _guide():
 		label(352,y,pages[name_],19,Paper,752)
 		y+=pitch
 	board.box(176,520,928,1,board.EDGE)
-	label(176,548,"Stars    /    Hold the depot    ·    Keep %d %s    ·    %s"%[g.map.star_water,unit(),g.map.objective.to_lower()],19,Jade,928)
+	label(176,548,board.objective_line() if g.line_contract>=0 else "Stars    /    Hold the depot    ·    Keep %d %s    ·    %s"%[g.map.star_water,unit(),g.map.objective.to_lower()],19,Jade,928)
 	var spells:=preload("res://src/spell_notes.gd").actions(g)
 	var repairs:="" if back or relief else "       J    Buy "+unit()+" from wave 5"
 	label(176,576,"Optional    /    Press a key and click the road.       "+spells,18,Paper,928)
@@ -963,7 +986,7 @@ func _guide():
 
 func _pause():
 	board._fascia(Rect2(280,112,720,496),"PAUSED",g.map.title.to_upper())
-	board.label(320,230,"WAVE  %02d     /     %s"%[g.wave,Books.MODES[difficulty].to_upper()],18,Paper,256)
+	board.label(320,230,"WAVE  %02d     /     %s"%[board.wave_number(g),contract_title().to_upper() if g.line_contract>=0 else Books.MODES[difficulty].to_upper()],18,Paper,256)
 	var title_:String=g.dispatch().name.to_upper()
 	board.label(320,264,title_,board.fit_size(title_,board.heavy,28,252),board.CHALK,256,board.heavy)
 	board._gauge(Vector2(448,360),g.water,1.)
@@ -971,9 +994,9 @@ func _pause():
 	board.label(400,472,"%d   SCRAP"%g.scrap,22,board.GOLD)
 	board.box(600,208,1,296,board.EDGE)
 	_choice(KEY_P,624,208,336,"P   /   RESUME",true)
-	if dispatch_save.ready(g):_choice(KEY_Y,624,256,336,"Y   /   RETRY WAVE %02d"%g.wave)
+	if dispatch_save.ready(g):_choice(KEY_Y,624,256,336,"Y   /   RETRY WAVE %02d"%board.wave_number(g))
 	elif g.overtime and g.wave>1 and g.phase=="build":_choice(KEY_O,624,256,336,"O   /   STAND DOWN")
-	else:board.label(624,282,"PLANNING WAVE %02d"%g.wave,17,board.SUB,336)
+	else:board.label(624,282,"PLANNING WAVE %02d"%board.wave_number(g),17,board.SUB,336)
 	_choice(KEY_S,624,304,336,"S   /   SETTINGS")
 	_choice(KEY_H,624,352,336,"H   /   FIELD GUIDE")
 	board.box(624,404,336,1,board.EDGE)
@@ -981,7 +1004,7 @@ func _pause():
 	else:_choice(KEY_ENTER,624,416,336,"RESTART STOP")
 	board.box(320,536,640,1,board.EDGE)
 	var copy:="Leaving ends this attempt and clears the wave backup." if line_home.is_valid() else "Restarting ends this attempt."
-	board.label(320,560,contract_title()+"    /    "+g.map.objective,17,board.GOLD,640)
+	board.label(320,560,board.objective_line() if g.line_contract>=0 else contract_title()+"    /    "+g.map.objective,17,board.GOLD,640)
 	board.label(320,584,copy,17,board.SUB,640,board.book)
 
 func _results():
@@ -992,6 +1015,8 @@ func _results():
 	var detail:="%d of 3 stars    /    %s"%[result.stars,g.map.objective.to_lower()]
 	if g.challenge:detail="Dry shift    /    No Spillway"
 	if g.overtime:detail="Overtime    /    %d waves held"%(g.wave-1)
+	if g.line_contract>=0:
+		detail=contract_title() if g.challenge else "Infinite    /    %d waves held"%g.infinite_held() if g.overtime else "Campaign    /    %d of 3 stars"%result.stars
 	if not won:detail=board.loss_reason()
 	label(240,168,g.map.title+"    /    "+detail,21,Paper,800)
 	board.box(240,184,800,1,board.EDGE)
@@ -1004,7 +1029,8 @@ func _results():
 		board.label(512,424,"Most impact this shift",17,board.SUB,256,board.book)
 	board._earnings()
 	board.box(240,440,800,1,board.EDGE)
-	if not g.challenge and not g.overtime:board._rating(won)
+	if g.line_contract>=0:board._contract_result(won)
+	elif not g.challenge and not g.overtime:board._rating(won)
 	board.result_actions(dispatch_save.ready(g) and not won,next_stop_name(),"CAMPAIGN" if line_home.is_valid() else "","help")
 	# The standalone desk still binds Enter to restart the same contract.
 	# Campaign shifts require an explicit choice from the results panel.

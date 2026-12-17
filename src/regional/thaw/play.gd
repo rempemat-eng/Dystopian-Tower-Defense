@@ -30,7 +30,9 @@ func instructions(game:Game)->String:
 	if urgent:return urgent
 	if r.thaw:return "South lane thawed. Runners sprint along the slush to the oil gate."
 	if r.surge:return "Both ponds steaming. Stovepipe can still hit a jam. A Condenser clears steam around one cab."
-	if game.wave>10:return "Keep the oil tanks full or stand down between waves."
+	if game.wave>game.waves.size() or (game.line_contract<0 and game.wave>10):return "Keep the oil tanks full or stand down between waves."
+	if game.inspection():return "Stop the boiler on the middle road. Give it 3.2 seconds and the south lane thaws."
+	if game.line_contract==1:return "No Spillway. Keep the north bend clear or charge Backwash before the van stops."
 	if game.wave==1 and r.hot:
 		var first:=game.tower_at(1)
 		if first and first.level==1:return "North clear. Select the east Ratchet and press Q to upgrade."
@@ -45,5 +47,6 @@ func instructions(game:Game)->String:
 		"Press J to buy 1 oil if the tanks run low. A second delivery costs more.",
 		"Pair Cold return with a hold on the bend. Its rinse slows the cabs behind a jam.",
 		"Watch for Runners passing the queue. Cover the approach to the tanks.",
-		"Stop the boiler on the middle road. Give it 3.2 seconds and the south lane thaws."
+		"Put a Gritter before the first bend to stop the Ice runners’ spray.",
+		"Watch the fast pair behind the Service van. Clear the steam or they slip past."
 	][game.wave-1]

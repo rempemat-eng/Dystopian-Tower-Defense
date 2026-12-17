@@ -11,7 +11,7 @@ func entries()->Dictionary:
 		"Tare":"Brake only freight. Overweight locks the lift for 2 s after a checked load.",
 		"Duplicate":"Collect on a stopped sling or recovered tank. Goods received pays 10 per tank.",
 		"Workshop":"Press F or set a scale to Strongest during its 2 s stop to prevent 12 plates.",
-		"Spillway":"Unavailable on a dry shift." if challenge else "Flood either road with seawater, even on the ferry deck."}
+		"Spillway":"Unavailable on a dry shift." if g and g.restriction=="dry_shift" else "Flood either road with seawater, even on the ferry deck."}
 
 func action(game:Game)->void:
 	if game.rules.call_lift(game):sound("build")
@@ -29,13 +29,13 @@ func instructions(game:Game)->String:
 		return "Truck held. The sling is open. Watch the shore road." if cab.type=="sling" else "Truck held. The shore road stays open."
 	if game.wave==1 and game.rules.last_call==1:
 		return "The brake resets next wave. Cover the bend where the two roads meet."
-	if game.wave==5 and game.convoy.has("o"):
+	if game.convoy.has("o"):
 		for driver in game.enemies:
 			if driver.type=="chief" and not driver.flag_used:
 				if game.spell_ready("spill"):
 					return "Stop the Road boss before it signals or use B to interrupt the signal."
 				return "Stop the Road boss before it waves the Breaker through."
-	if game.wave==9 and game.convoy.has("D"):
+	if game.convoy.has("D") and "D" in game.dispatch().formation:
 		if game.limited() and (game.tractor or game._cursor<=game.dispatch().formation.find("D")):
 			var amount:=game.take_at_gate(game.tractor.damage if game.tractor else game.convoy.D.damage)
 			if not amount:return "Depot sealed. Collect loose tanks before a Picker gets them."
@@ -46,14 +46,16 @@ func instructions(game:Game)->String:
 			return "Last Draw takes %d diesel. Hit the rear tank to save 8 or stop the cab."%game.tractor.damage
 		if game._cursor<=game.dispatch().formation.find("D"):
 			return "Last Draw takes 4 diesel plus 8 per trailer. Cut the rear tank or stop the cab."
-	if game.wave==10 and (game.rules.canceled or game.rules.fitted):
+	if "w" in game.dispatch().formation and (game.rules.canceled or game.rules.fitted):
 		for cab_ in game.enemies:
 			if cab_.type=="shop":
 				var amount:=game.take_at_gate(cab_.damage)
 				if not amount:return "Depot sealed until the next wave."
 				return ("No new plates. " if game.rules.canceled else "The workshop fitted 12 plates. ")+"Stop it before it takes %d diesel."%amount
 		return "Keep the remaining loads away from the diesel tanks."
-	if game.wave>10:return "Overtime. Watch the queue on the upper deck and cover the east bend."
+	if game.wave>game.waves.size() or (game.line_contract<0 and game.wave>10):return "Watch the upper deck queue and cover the east bend."
+	if game.inspection():return "Save F for the halfway stop or set a Checkweigher to Strongest. Stop twelve plates."
+	if game.line_contract==1:return "Two slings, one brake. Brake one with F and let the Checkweigher handle the other."
 	return [
 		"Stop them reaching the diesel tanks. Press F as the first truck enters the lift.",
 		"Hire a Checkweigher beside the lift. A checked load takes 2 diesel instead of 4.",
@@ -64,4 +66,5 @@ func instructions(game:Game)->String:
 		"The Bowser train crushes loose tanks. Take a load early or keep the jam.",
 		"Save the brake for the last sling. Runners take the shoulder past a queue.",
 		"Place another crew after the merge. The second wave of freight can slip past the lift.",
-		"Save F for the halfway stop or set a Checkweigher to Strongest. Stop twelve plates."][game.wave-1]
+		"Moored Pontoon vans lose their cover. Put a Mooring post within reach of the ferry.",
+		"Watch both roads. The Road boss can signal a Breaker past a jam on the quay."][game.wave-1]

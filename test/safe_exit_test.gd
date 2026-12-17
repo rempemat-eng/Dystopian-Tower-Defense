@@ -102,7 +102,7 @@ class Probe extends Node:
 	func victory(stop:int):
 		var g=stage().game
 		g.phase="wave"
-		g.wave=10
+		g.wave=g.waves.size()
 		g._finish_wave()
 		if line.district:stage().line_result.call(g)
 		else:stage()._close_shift()

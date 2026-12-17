@@ -705,7 +705,7 @@ func retry_wave():
 	overlay.snap_counters()
 	overlay.queue_redraw()
 	checkpoint()
-	note("Wave %d restored    /    Adjust crews before starting"%game.wave,"select")
+	note("Wave %d restored    /    Adjust crews before starting"%overlay.wave_number(game),"select")
 
 var leave_target:=""
 
@@ -714,10 +714,13 @@ func next_stop_name()->String:
 	if game.reserve_id!="water" or game.stop+1>=Map.MAPS.size():return ""
 	return preload("res://src/regional/line/book.gd").NAMES[game.stop+1]
 
+func _practice_mode(_index:int,requested:int,_challenge:bool)->int:
+	return requested
+
 func _continue_line():
-	# Quick play retains the classic roster, difficulty and four-stop ending.
+	# Quick play retains the classic roster and four-stop ending.
 	stop=game.stop+1
-	mode=game.mode
+	mode=_practice_mode(stop,game.mode,false)
 	challenge=false
 	overtime=false
 	reserve_id="water"
@@ -811,6 +814,7 @@ func action(key:String):
 					sound.play("error")
 					return
 				launch_setup=[stop,mode,fitting,challenge,profile.shift(stop),overtime,reserve_id]
+			launch_setup[1]=_practice_mode(launch_setup[0],launch_setup[1],launch_setup.size()>3 and launch_setup[3])
 			if has_save:
 				return_to=modal
 				preview_game=profile.restore()

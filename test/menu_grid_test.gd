@@ -137,9 +137,12 @@ func inspect(panel,name_:String,bounds:=VIEW,back:=""):
 				row(c,["route","menu"])
 				check(absf(c.route.position.x-c.resume.position.x)*ratio<=1. and absf(c.menu.end.x-c.resume.end.x)*ratio<=1.,"exit column edges")
 			else:column(c,["resume","route"])
-		"Route":
+		"Route","Challenge","Infinite":
 			row(c,["roster","training","archive","classic"])
-			row(c,["mode0","mode1","mode2"])
+			for key in route.CONTRACTS:check(key in c,"missing contract "+key)
+			row(c,route.CONTRACTS)
+			for label in labels:
+				check(label[0].capitalize() not in Book.MODES,"legacy difficulty in route")
 		"Basics","Classic fleet","Classic crews","Equipment":
 			row(c,["tab0","tab1","tab2","tab3"])
 			var per_row:=3 if classic.page==2 else 2
@@ -217,6 +220,9 @@ func test_size(window:Vector2i,scale:int):
 		await modal(state,state,Rect2(200,56,880,608))
 	route.show_map()
 	await inspect(route,"Route",VIEW,"title")
+	for id in ["challenge","infinite"]:
+		route._open(id)
+		await inspect(route,id.capitalize(),VIEW,"title")
 	route.hide()
 	cards.show_cards(Cards.CARDS.keys()+Cards.SPELLS.keys(),true)
 	await inspect(cards,"Guide",VIEW,"close")

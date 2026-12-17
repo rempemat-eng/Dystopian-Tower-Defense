@@ -5,6 +5,7 @@ signal return_to_line
 signal advance_line
 var following_stop:=""
 signal settled(g)
+signal continued
 const Yard=preload("res://src/regional/yard.gd")
 var commission:=Callable()
 
@@ -55,10 +56,27 @@ func show_title():pass
 func show_ending(_credits_only:=false):pass
 
 func _close_shift():
-	super._close_shift()
+	# This book owns both clear rewards and records. Saving to the
+	# classic ten-wave profile would credit a second, incompatible receipt.
+	modal=game.phase
+	tutor.close()
+	sound.play(modal)
 	settled.emit(game)
 
 func action(key:String):
+	if key=="keep_going":
+		if modal=="won" and not guide and game.keep_going():
+			continued.emit()
+			dispatch_save.forget()
+			modal=""
+			speed=1
+			cancel()
+			sound.play("clear")
+			overlay.queue_redraw()
+		return
+	if key=="restart" and game.line_contract==2 and modal in ["pause","won","lost"] and not guide:
+		new_run(false,[stop,mode,0])
+		return
 	if modal in ["won","lost"] and key in ["route","menu"] and not guide:
 		return_to_line.emit()
 		return

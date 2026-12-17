@@ -803,35 +803,47 @@ func _footer():
 			h._star(Vector2(51,y+94+i*33),10,true)
 			h.label(74,y+101+i*33,goals[i],20,h.CHALK,-1,h.book)
 	var width:=b-a-40
-	h.label(a+20,y+34,"DIFFICULTY",18,h.IVORY,-1,h.heavy)
-	var record:="BEST COMPLETED WAVE    /    EACH MODE" if overtime else _hardest(h.app.profile.best_for(stop),h.app.profile.prior_best(stop))
-	if fuel:
-		var result:Dictionary=h.app.profile.reserve_record(stop,"fuel",mode)
-		record=("%s    /    BEST DIESEL  %02d    /    %d WIN%s"%[MODES[mode],result.best_water,result.wins,"" if result.wins==1 else "S"]) if result.wins else "NO DIESEL CLEAR    /    "+MODES[mode]
-	if record!="":
-		var measure:float=h.font.get_string_size(record,HORIZONTAL_ALIGNMENT_LEFT,-1,16).x
-		h.label(b-20-measure,y+34,record,16,h.SUB)
-	for i in 3:
-		var r:=Rect2(a+20,y+46+49*i,width,41)
-		var active:=mode==i
-		var text:Color=h.STAMP if active else h.CHALK
-		h._key("mode"+str(i),r,h.IRON,active)
-		h.label(r.position.x+14,r.position.y+27,MODES[i],19,text,-1,h.heavy)
-		var rule:String=RULES[i]
-		if i==0:
-			var opening:=str(site.equipment.get("relief",53))
-			if site.equipment.has("relief_end"):opening+="–"+str(site.equipment.relief_end)
-			rule=rule.replace("53%",opening+"%")
-		if i==2:rule=site.equipment.get("hard_rule",rule)
-		if fuel:rule=rule.replace("water","fuel")
-		if overtime:
-			var score:int=h.app.profile.overtime_best(stop,i)
-			var stamp:="W%02d"%score if score else "—"
-			var slot:=maxf(54.,h.heavy.get_string_size(stamp,HORIZONTAL_ALIGNMENT_LEFT,-1,16).x+18.)
-			h.slab(Rect2(r.end.x-slot-6,r.position.y+6,slot,29),h.STAMP if active else h.WELL,3)
-			h.label(r.end.x-slot-6,r.position.y+26,stamp,16,h.AQUA if active else h.IVORY,slot,h.heavy)
-			h.label(r.position.x+104,r.position.y+27,rule,h.fit_size(rule,h.book,17,width-slot-119),text,-1,h.book)
-		else:h.label(r.position.x+118,r.position.y+27,rule,17,text,-1,h.book)
+	if not h.app.test_difficulties:
+		h.label(a+20,y+34,"QUICK PLAY     /     ORIGINAL FOUR",18,h.IVORY,-1,h.heavy)
+		var summary:String="Quick play has its own workshop and records."
+		var preview:String=site.waves[0].name
+		if overtime:summary="Best wave here    /    %d"%h.app.profile.overtime_best(stop,mode)
+		elif fuel:summary="Most diesel held    /    %d"%h.app.profile.reserve_record(stop,"fuel",mode).best_water
+		for row in [["OPENING",preview],["CREWS","Check your roster before you start."],["RECORDS",summary]]:
+			var py:int=y+46+["OPENING","CREWS","RECORDS"].find(row[0])*49
+			h._enamel(Rect2(a+20,py,width,41),h.WELL)
+			h.label(a+34,py+27,row[0],17,h.SUB,-1,h.heavy)
+			h.label(a+132,py+27,row[1],h.fit_size(row[1],h.book,18,width-130),h.PAPER,width-130,h.book)
+	else:
+		h.label(a+20,y+34,"DIFFICULTY",18,h.IVORY,-1,h.heavy)
+		var record:="BEST COMPLETED WAVE    /    EACH MODE" if overtime else _hardest(h.app.profile.best_for(stop),h.app.profile.prior_best(stop))
+		if fuel:
+			var result:Dictionary=h.app.profile.reserve_record(stop,"fuel",mode)
+			record=("%s    /    BEST DIESEL  %02d    /    %d WIN%s"%[MODES[mode],result.best_water,result.wins,"" if result.wins==1 else "S"]) if result.wins else "NO DIESEL CLEAR    /    "+MODES[mode]
+		if record!="":
+			var measure:float=h.font.get_string_size(record,HORIZONTAL_ALIGNMENT_LEFT,-1,16).x
+			h.label(b-20-measure,y+34,record,16,h.SUB)
+		for i in 3:
+			var r:=Rect2(a+20,y+46+49*i,width,41)
+			var active:=mode==i
+			var text:Color=h.STAMP if active else h.CHALK
+			h._key("mode"+str(i),r,h.IRON,active)
+			h.label(r.position.x+14,r.position.y+27,MODES[i],19,text,-1,h.heavy)
+			var rule:String=RULES[i]
+			if i==0:
+				var opening:=str(site.equipment.get("relief",53))
+				if site.equipment.has("relief_end"):opening+="–"+str(site.equipment.relief_end)
+				rule=rule.replace("53%",opening+"%")
+			if i==2:rule=site.equipment.get("hard_rule",rule)
+			if fuel:rule=rule.replace("water","fuel")
+			if overtime:
+				var score:int=h.app.profile.overtime_best(stop,i)
+				var stamp:="W%02d"%score if score else "—"
+				var slot:=maxf(54.,h.heavy.get_string_size(stamp,HORIZONTAL_ALIGNMENT_LEFT,-1,16).x+18.)
+				h.slab(Rect2(r.end.x-slot-6,r.position.y+6,slot,29),h.STAMP if active else h.WELL,3)
+				h.label(r.end.x-slot-6,r.position.y+26,stamp,16,h.AQUA if active else h.IVORY,slot,h.heavy)
+				h.label(r.position.x+104,r.position.y+27,rule,h.fit_size(rule,h.book,17,width-slot-119),text,-1,h.book)
+			else:h.label(r.position.x+118,r.position.y+27,rule,17,text,-1,h.book)
 	var span:=w-b-48
 	var x:=b+21
 	var half:=floorf((span-6.)*.5)
