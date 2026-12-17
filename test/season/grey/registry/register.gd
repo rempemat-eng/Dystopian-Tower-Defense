@@ -15,8 +15,8 @@ const CUT:=[
 const BORE:=[
 	Vector2(16,6.4625),Vector2(17.63,6.8025),Vector2(21.09,6.5525)]
 const SITES:=[
-	Vector2(-17.8,0.5625),Vector2(-2.52,6.5325),Vector2(9.32,0.4625),Vector2(-1.83,2.7125),
-	Vector2(4.86,4.5625),Vector2(6.7,-3.6075),Vector2(10.77,4.5325),Vector2(16.7,2.2425),
+	Vector2(-17.8,0.5625),Vector2(-3.15,5.68),Vector2(9.32,0.4625),Vector2(-1.83,2.7125),
+	Vector2(5.32,3.8),Vector2(6.7,-3.6075),Vector2(10.77,4.5325),Vector2(16.7,2.2425),
 	Vector2(16.8,9.6825),Vector2(-3.62,-9.4975),Vector2(5.37,11.3625),Vector2(8.63,-11.3375),
 	Vector2(-10.8,-1.2175),Vector2(1.01,2.4625),Vector2(3.12,-9.2575),Vector2(13.77,-7.3175),
 	Vector2(20.89,9.8625)]
@@ -26,13 +26,15 @@ const SHOPS:=[
 	["registry",Vector2(-23.,-6.0475),Vector2(2.12,1.35),0.],
 	["pump",Vector2(22.97,2.2725),Vector2(2.08,1.36),0.],
 	["water",Vector2(23.61,6.5925),Vector2(1.69,1.76),0.],
-	["supply",Vector2(23.61,4.55),Vector2(.2,1.12),0.]]
+	["supply",Vector2(23.61,4.55),Vector2(.2,1.12),0.],
+	["spine",Vector2(-3.91,7.6),Vector2(1.72,.27),.5],
+	["spine",Vector2(5.98,5.88),Vector2(1.69,.29),-.5]]
 
 # Load book. Spaces are longer gaps between sections, including the
 # gaps that let the riders get ahead while a heavy turns south.
 const BOOK:=[
 	["Pegs in the lake",0.92,1.22,3.4,"rrbrb rrbbr rbrrb rrbbr brrbb rrrb","Cover the north cut where the first Runners turn."],
-	["Southern limits",1.05,1.22,3.4,"brrbr rbrrb hrbrb rbrbr brrbr rbbrc","Set a crew on the south bank before the Bowser reaches the far bend."],
+	["Southern limits",1.05,1.22,3.4,"brrbr rbrrb hrbrb rbrbr brrbr rbbrc","Fire over the south ridge or guard the gap between the rocks."],
 	["Drift warning",1.11,1.15,3.5,"zbrbbb rbbbrb cbrbb zrbbbb rbbrbr brbbr","Catch riders behind the Breaker when sand closes the shoulder."],
 	["Black stakes",1.18,1.13,3.5,"hbsbr crbbcr hrbbrs rbbrr crbbhr brrrb","Choose when to bank each wreck on the survey road."],
 	["Gust front",1.17,1.09,3.45,"zbbrbk rrbrbb rkbbbr hbsrbb bbrbbz cbrrbb","Give the cut a clear shot at the Gliders above it."],
@@ -79,6 +81,6 @@ static func definition()->Dictionary:
 		"id":"registry","title":"Wind registry","start":SITES.front(),"sites":SITES,
 		"depot":BORE.back(),"road":SURVEY,"lower":CUT,"out":BORE,"shoulder":1.01,"shoulder_run":1,
 		"sky":sky,"ridge":sky,"high_from":9,
-		"scenery":SHOPS,"blocks":[0,1,2,3],"rocks":[],"reservoir":Vector2.ZERO,"basin":Vector2.ZERO,
+		"scenery":SHOPS,"blocks":[0,1,2,3,5,6],"rocks":[],"reservoir":Vector2.ZERO,"basin":Vector2.ZERO,
 		"bounds":Rect2(-25.,-11.4,50.,22.77),"clearance":1.97,"waves":shifts,"convoy":roster,
 		"equipment":{"relief":81,"relief_end":91},"palette":{},"star_water":12,"goal":2,"objective":"GUARD THE BORE TANK"}

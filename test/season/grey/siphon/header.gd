@@ -61,5 +61,6 @@ func build_reason(_map,p:Vector2)->String:
 	for line in ACCESS:
 		for j in range(1,line.size()):
 			if p.distance_squared_to(Geometry2D.get_closest_point_to_segment(p,line[j-1],line[j]))<2.56:return "Service drive"
+	if p.x>=20. and absf(p.y-6.58)<2.48:return "Cistern loading bay"
 	if p.distance_squared_to(FLOW)<RADIUS*RADIUS:return "Wash outlet"
 	return ""

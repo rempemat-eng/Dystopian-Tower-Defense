@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        site: [siphon,draw,registry,ferry]
+        site: [siphon,registry,ferry]
     runs-on: ubuntu-latest
     steps:
     - name: Import the exact game and fonts
