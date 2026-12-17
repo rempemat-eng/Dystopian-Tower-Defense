@@ -108,12 +108,14 @@ static func apply(g):
 		g.waves[3].formation="bbkkr rhrdb bbrb rbbhbr rrbrb brbdrb rbrbrb"
 		# Hold the last buffer pair until the bikes pass. Leave a second
 		# reload window between drills, then a salvage window before the
-		# next two Augers. Ultra keeps the tight dispatches. Salt Infinite
-		# uses its own return book.
+		# next two Augers. In the last lesson before the reinforced cab,
+		# separate the low escorts from the high flight. Ultra keeps the
+		# tight dispatches. Salt Infinite uses its own return book.
 		if g.line_contract!=3:
 			g.waves[4].formation=g.waves[4].formation.replace("bbrrbz","bbrr bz")
 			g.waves[5].formation=g.waves[5].formation.replace("rbccbrrbccrbb","rbccbrr bccrbb")
 			g.waves[6].formation=g.waves[6].formation.replace("rdbbcrczb","rdbb crczb")
+			g.waves[7].formation=g.waves[7].formation.replace("bkbrkb","bkbrk b").replace("brbhrbdbk","brbhr bdbk")
 	else:
 		# Close the gaps before the first air and freight surge. Traffic
 		# caught on the lower quay no longer waits for a second full tide.

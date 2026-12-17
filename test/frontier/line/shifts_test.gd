@@ -112,11 +112,11 @@ func _initialize():
 			var pad:Vector2=short.map.sites[1]
 			check(campaign.site_reason(pad,"flak").is_empty() and not short.build(pad,"flak"),"Pad 02 can be hired on the regular watch only")
 			var tight=Runs.issue(index,3)
-			for n in [4,5,6]:
+			for n in [4,5,6,7]:
 				var normal:String=campaign.waves[n].formation
 				var packed:String=tight.waves[n].formation
 				check(normal.replace(" ","")==packed.replace(" ",""),"Salt keeps every cab in the same order")
-				check(normal.count(" ")==packed.count(" ")+1,"Salt opens one more gap on wave "+str(n+1))
+				check(normal.count(" ")==packed.count(" ")+(2 if n==7 else 1),"Salt opens reload gaps on wave "+str(n+1))
 				for patrol in normal.split(" "):
 					check(patrol.length()<=7,"Salt avoids an uninterrupted early column of eight or more")
 		check(short.start_wave(),"Challenge launches on "+short.map.id)
