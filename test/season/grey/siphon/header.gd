@@ -47,8 +47,8 @@ const SUPPLY:=[
 	[Vector2(9.4,-11.71),Vector2(6.74,-11.37),Vector2(5.43,-7.61),
 		Vector2(4.61,-3.23),Vector2(2.86,1.18),Vector2(-3.61,1.67),NOZZLE],
 	[Vector2(14.18,-12.2),Vector2(23.48,-12.26),Vector2(24.94,-11.45)],
-	[Vector2(24.94,-6.94),Vector2(25.37,-.32),Vector2(24.91,5.44),Vector2(23.64,6.08)],
-	[Vector2(23.24,8.),Vector2(23.24,9.73)]]
+	[Vector2(24.94,-6.94),Vector2(25.37,-.32),Vector2(24.58,5.16)],
+	[Vector2(24.32,8.16),Vector2(24.31,9.74),Vector2(23.37,9.92)]]
 const SINKS:=[Vector2(24.94,-11.45),Vector2(24.94,-6.94)]
 const ACCESS:=[
 	[Vector2(-19.12,2.03),Vector2(-21.03,2.3),Vector2(-23.7,2.21),Vector2(-23.66,4.28)],

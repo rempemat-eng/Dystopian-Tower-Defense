@@ -218,9 +218,9 @@ func _cradle():
 	var badge:=offset+Vector3(-.277,.084,half+.048)
 	b.block(badge,Vector3(.256,.216,.015),.014,IRON)
 	b.block(badge+Z*.01,Vector3(.229,.19,.013),.015,ORANGE)
-	for s:float in SIDE:
-		b.pipe(badge+Vector3(-.008,.075*s,.018),badge+Vector3(-.008,.046*s,.018),.039,CHALK)
-		b.pipe(badge+Vector3(-.088,0,.018),badge+Vector3(.038,.076*s,.018),.012,CHALK)
+	for mark:Vector3 in preload("res://src/union_mark.gd").bars("ferry_hand"):
+		var origin:=badge+Vector3((mark.x+mark.z*.5-3.5)*.020-.016,(3.-mark.y)*.020,.026)
+		b.block(origin,Vector3(mark.z*.020,.020,.004),.001,CHALK)
 	for i in refit+1:
 		var mark:=badge+Vector3(.092-.027*i,-.069,.017)
 		b.pipe(mark,mark+.124*Y,.007,CHALK)

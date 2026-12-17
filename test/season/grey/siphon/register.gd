@@ -33,7 +33,7 @@ const WORKS:=[
 	["header",Vector2(13.24,-12.09),Vector2(1.13,1.06),0.],
 	["pressure",Vector2(10.43,-11.48),Vector2(1.08,.91),.03],
 	["keeper",Vector2(-23.64,4.57),Vector2(1.48,.96),-.03],
-	["cistern",Vector2(22.43,6.6),Vector2(1.94,1.86),0.],
+	["cistern",Vector2(24.46,6.6),Vector2(1.94,1.86),0.],
 	["pump",Vector2(21.44,10.47),Vector2(2.32,.92),-.04],
 	["drain",Header.NOZZLE,Vector2(.47,.48),0.],
 	["abutment",Vector2(2.52,-4.68),Vector2(1.44,4.39),.15],

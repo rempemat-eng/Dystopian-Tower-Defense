@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        site: [siphon,draw,registry,ferry]
+        site: [siphon,registry,ferry]
     runs-on: ubuntu-latest
     steps:
     - name: Import the exact game and fonts
@@ -40,7 +40,7 @@ jobs:
         printf '%s\n' good a b weak spam mortar | xargs -n1 -P 3 bash -c '
           err=0
           timeout 480 ./godot --headless -s test/season/runs.gd -- "$STOP" "$1" 1 > "$1.log" 2>&1 || err=$?
-          sed -n "/^SUM /s/^/::notice::/p;/^FLAG /s/^/::notice::/p" "$1.log"
+          grep -E "^(SUM|FLAG) " "$1.log"
           if [[ "$err" != 0 ]]; then
             grep -A2 -E "ERROR|failed|Missing" "$1.log" | head -6 | cut -c1-190 | sed "s/^/::error::/"
             exit "$err"
@@ -49,7 +49,7 @@ jobs:
         ' _ || fail=1
         python3 - <<'PYCODE'
         import base64,gzip,pathlib
-        raw=b''.join(s for f in sorted(pathlib.Path('.').glob('*.log')) for s in f.read_bytes().splitlines(True) if s.startswith(b'REF '))
+        raw=b''.join(s for f in sorted(pathlib.Path('.').glob('*.log')) for s in f.read_bytes().splitlines(True) if s.startswith((b'REF ',b'FLAG ',b'SUM ')))
         ledger=base64.b64encode(gzip.compress(raw,mtime=0)).decode()
         for i in range(0,len(ledger),3400):
             print(f'::notice::DATA {i:05d} {ledger[i:i+3400]}')

@@ -123,8 +123,9 @@ func _base():
 	var plate:=Vector3(.431,.481,.528)
 	b.block(plate,Vector3(.286,.253,.032),.014,STEEL)
 	b.block(plate+Z*.017,Vector3(.259,.224,.01),.014,GREEN)
-	b.pipe(plate+Y*.085+X*.04+Z*.025,plate+Z*.025-Y*.023-X*.026,.013,CANVAS)
-	b.pipe(plate+Z*.023-Vector3(.029,.041,0),plate+.029*Z-Vector3(.029,.041,0),.047,CANVAS,10)
+	for mark:Vector3 in preload("res://src/union_mark.gd").bars("ball"):
+		var origin:=plate+Vector3((mark.x+mark.z*.5-3.5)*.020-.016,(3.-mark.y)*.020,.026)
+		b.block(origin,Vector3(mark.z*.020,.020,.004),.001,CANVAS)
 	for i in refit+1:
 		var band:=plate+Vector3(.1-i*.032,-.051,.024)
 		b.pipe(band,band+Y*.115,.009,CANVAS)

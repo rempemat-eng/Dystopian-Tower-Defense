@@ -15,9 +15,9 @@ const INNER:=[
 	Vector2(6.63,5.08),Vector2(10.48,4.14),Vector2(13.64,3.8),Vector2(16.43,3.75)]
 const SITES:=[
 	Vector2(3.7,-1.48),Vector2(3.3,3.47),Vector2(8.52,.27),Vector2(-5.13,-8.56),
-	Vector2(-5.62,3.76),Vector2(1.28,-6.24),Vector2(2.72,8.62),Vector2(10.69,-6.11),
+	Vector2(-5.62,3.76),Vector2(1.28,-6.24),Vector2(6.15,7.61),Vector2(10.69,-6.11),
 	Vector2(10.92,6.71),Vector2(11.35,-.49),Vector2(13.8,1.45),Vector2(-.67,-6.98),
-	Vector2(-2.36,3.51),Vector2(-2.11,8.75),Vector2(-4.89,-3.43)]
+	Vector2(-3.19,3.58),Vector2(-2.11,8.75),Vector2(-2.48,-7.82)]
 const BLOCKS:=[
 	["tank",Vector2(20.63,-3.71),Vector2(2.02,2.02),0.],
 	["tank",Vector2(20.63,3.79),Vector2(2.02,2.02),0.],
@@ -28,7 +28,7 @@ const BLOCKS:=[
 	["shed",Vector2(14.75,8.87),Vector2(2.63,1.39),0.]]
 static func make(difficulty:=1)->Game:
 	var g:=Game.new(0,difficulty,0,definition())
-	g.scrap=315
+	g.scrap=354
 	g.reserve_id="fuel"
 	return g
 
