@@ -1060,7 +1060,9 @@ func _advance_vehicle(e:Dictionary,next:float):
 	e.distance = next
 	if next < _distances.back():
 		_position(e)
-		if e.burrowed:Drill.advance(e,TICK)
+		if e.burrowed:
+			Drill.advance(e,TICK)
+			if not e.burrowed:_signal("drill_out",e)
 		if e.tow >= 0:
 			var w := _wreck(e.tow)
 			# Reel the wreck past one side of the Picker and keep its badge

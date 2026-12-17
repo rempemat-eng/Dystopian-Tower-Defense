@@ -28,15 +28,17 @@ const COOLDOWN_MS := {
 	"kill": 160, "wreck": 370, "leak": 430, "salvage": 105, "select": 60, "error": 160,
 	"theft": 270, "strip": 125,
 	"jam": 2850, "shunt": 810, "plate": 145, "crush": 215,
+	"drill_in": 260, "drill_out": 175,
 	"tow": 140, "drop": 115, "rush": 740, "aim_fan": 80, "scour": 1150,
 	"comb": 148, "returned": 320, "crane": 880, "repair": 630, "pump": 1130, "tide": 1600,
 }
 const COMBAT := ["blade","nest","gang","scale","bell","condenser","block","sorter","capstan","grit","decant","repeater", "mortar", "watch", "winch", "kill", "comb",
 	"pitch", "standpipe", "flak", "sight", "rack", "impact", "wreck"]
-const ROAD := ["jam", "shunt", "plate", "crush", "strip", "tow", "drop", "rush", "scour", "returned"]
+const ROAD := ["jam", "shunt", "plate", "crush", "strip", "tow", "drop", "rush", "scour", "returned", "drill_in", "drill_out"]
 const DISPATCH := ["start", "clear", "won", "lost", "menu"]
 const CUE_TRIM_DB := {
 	"charge": 4., "detonate": 9.8, "blockade": 5.4, "breach": 5.8,
+	"drill_in": 5., "drill_out": 5.8,
 	"repeater": 3.5, "sight": 4., "nest": 3.5, "flak": 3., "rack": 3.,
 	"mortar": 4.8, "impact": 10.1, "kill": 1.5, "wreck": 8.5, "plate": 3.
 }
@@ -492,6 +494,27 @@ func _road_kit():
 	_plate(.099,357.,.182,.13)
 	_fragments(.127,.096)
 	_finish("breach")
+
+	# Chatter slows and dulls as the cutter bites below the asphalt.
+	_knock(0., 144., .17, .22)
+	_tone(.009, 346., 145., .49, .13)
+	for i in 11:
+		var at := .017 * i + .0016 * i * i
+		var gain := .23 - .011 * i
+		_knock(at, 950. - 48. * i, .065, gain)
+		_air(at, 4610. - 310. * i, .085, gain)
+	_air(.245, 430., .21, .22)
+	_finish("drill_in")
+
+	# One slab breaking up, then smaller stones dropping back onto the road.
+	_air(0., 4410., .058, .4)
+	_knock(.007, 124., .19, .24)
+	_air(.023, 936., .33, .34)
+	_knock(.037, 401., .085, .19)
+	for at in [.091, .144, .173, .266, .327]:
+		_tick(at, _rng.randf_range(1340., 2960.), .174 - .36 * at)
+		_knock(at, _rng.randf_range(480., 1210.), .079, .148 - .31 * at)
+	_finish("drill_out")
 
 
 func _controls() -> void:

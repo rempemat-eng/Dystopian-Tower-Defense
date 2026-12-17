@@ -75,6 +75,9 @@ static func start(g,e:Dictionary):
 	e.digs=e.get("digs",0)+1
 	e.spot=0.
 	if e.has("burn"):e.burn=0.
+	# A hit may arm the drill on a bridge. Sound the teeth only when
+	# the machine actually enters the road.
+	g._signal("drill_in",e)
 
 static func advance(e:Dictionary,dt:float):
 	if not e.burrowed:return
