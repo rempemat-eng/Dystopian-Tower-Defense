@@ -1046,6 +1046,9 @@ func _advance_vehicle(e:Dictionary,next:float):
 	if blockade:next=Spells.arrest(self,e,next)
 	rules.before_advance(self, e, next)
 	if not airborne(e):
+		# Strip contact is resolved after movement. An Auger can surface
+		# this tick but still cross the teeth below the road.
+		if e.type=="crawler":e.dug_step=e.burrowed
 		if e.burrowed:next=minf(next,e.dig_end)
 		if wrecks and not e.get("afloat",false): _cross(e,next)
 		e.delay = minf(DELAY_LIMIT,e.delay+maxf(0.0,TICK-(next-e.distance)/e.speed))

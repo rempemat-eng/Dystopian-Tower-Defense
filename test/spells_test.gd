@@ -61,9 +61,21 @@ func _initialize():
 	tap(g,drill,80)
 	check(not drill.burrowed and drill.dig_due,"Wait inside the crossing")
 	g.step(.7)
+	check(not drill.burrowed and drill.dig_due,"Wait for the rear tread to clear the crossing")
+	g.step(.25)
 	check(drill.burrowed,"Dive after leaving the box")
 	g.step(4.2)
 	check(drill.digs==1 and not drill.burrowed,"A single strike never queues a second run")
+	g=run(Game.new())
+	g.auger_twice=true
+	drill=unit(g,"c",14.)
+	tap(g,drill,35)
+	g._hit({"id":1,"type":"mortar","branch":1,"level":2},drill,35,false)
+	check(drill.dig_used==3 and not drill.dig_due,"A Listening hit spends the second threshold without queuing another dive")
+	g.step(2.1)
+	drill.hp=60
+	tap(g,drill,30)
+	check(drill.digs==1 and not drill.burrowed,"Repairs cannot rearm the consumed threshold")
 	for site in [Game.new(),Game.new(1),Game.new(2),Game.new(3),Canal.make(1),Dock.make(1)]:
 		var e:=unit(site,"c",site.map.distances.back()-4.)
 		check(not Auger.clear_run(site.map,e),site.map.id+" cannot enter the depot underground")
@@ -76,6 +88,26 @@ func _initialize():
 			"dock":e.distance=26.
 		site._position(e)
 		check(not Auger.clear_run(site.map,e),site.map.id+" structure blocks digging")
+		var edge:float
+		match site.map.id:
+			"deadwater":edge=site.map.traffic.cuts[1]+1.55
+			"limekiln":edge=site.map.merge+Auger.Scale.SCALE_EXIT
+			"salt":edge=site.map.distances[site.map.equipment.crossings[0]]+2.55
+			"coast":
+				# The lower road crosses the elevated arm between controls 6 and 7.
+				var centre:float=site.map.distances[6*site.map.STEP]+4.4
+				e.distance=centre-4.
+				site._position(e)
+				check(not Auger.clear_run(site.map,e),"A dive cannot run underneath the flyover")
+				edge=centre+1.31
+			"canal":edge=site.map.traffic.far+site.map.traffic.HALF_DECK
+			"dock":edge=Auger.Lift.MID+Auger.Lift.EDGE
+		e.distance=edge+.5
+		site._position(e)
+		check(not Auger.clear_run(site.map,e),site.map.id+" rear tread stays out of the structure")
+		e.distance=edge+1.2
+		site._position(e)
+		check(Auger.clear_run(site.map,e),site.map.id+" resumes digging beyond the structure")
 	g=run(Game.new())
 	var p:Vector2=g.map.road[100]
 	check(not g.cast_spell("charge",p) and not g.cast_spell("blockade",p),"Progression locks")

@@ -512,14 +512,14 @@ func _impact(p:Dictionary):
 	var tail:={}
 	var best:=INF
 	for e in enemies.duplicate():
-		if airborne(e) or absf(e.get("height",0.)-p.height)>.85 or not _in_range(p,e,p.radius):continue
+		if airborne(e) or absf(e.get("height",0.)-p.height)>.85 or not _in_range(p,e,p.radius) or _deck_shields(e):continue
 		if p.sound:
 			# A listening round is aimed at one vibration. No reveal
 			# or splash damage for a second drill under the same shell.
 			if e.id==p.target:
-				_hit(t,e,roundi(p.damage*(1.25 if p.level==3 else 1.)),false,{},"direct")
+				_hit(t,e,roundi(p.damage*(1.25 if p.level==3 and e.burrowed else 1.)),false,{},"direct")
 			continue
-		if not _targetable("mortar",e) or _deck_shields(e):continue
+		if not _targetable("mortar",e):continue
 		if e.jammed and e.distance<best and _in_range(t,e,t.range):
 			best=e.distance
 			tail=e
@@ -601,7 +601,7 @@ func _pitch(t:Dictionary,primary:Dictionary)->void:
 		if origin.direction_to(_point(e)).dot(dir)<min_cos:continue
 		var blocked:bool=e.armor>0
 		_hit(t,e,roundi(t.damage*m.get("direct",1.)),false)
-		if e.hp>0 and not blocked and not Crews.wet(self,e):
+		if e.hp>0 and not blocked and not e.burrowed and not Crews.wet(self,e):
 			_ignite(t,e,t.branch==0 and t.level==3)
 	if clean or m.has("clean"):return
 	for w in get("wrecks"):

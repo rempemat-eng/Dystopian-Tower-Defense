@@ -7,6 +7,7 @@ const SECONDS:=2.
 const Span=preload("res://src/bank_span.gd")
 const Scale=preload("res://src/grade_traffic.gd")
 const Pass=preload("res://src/pass_service.gd")
+const Lift=preload("res://src/regional/dock/rules.gd")
 
 static func struck(g,e:Dictionary,previous:int):
 	if e.hp<=0:return
@@ -19,20 +20,24 @@ static func struck(g,e:Dictionary,previous:int):
 		if (used&bit)==0 and previous*100>e.max_hp*limit and e.hp*100<=e.max_hp*limit:
 			used|=bit
 			armed=true
-	if not armed or e.burrowed:return
+	if not armed:return
 	e.dig_used=used
+	if e.burrowed:return
 	e.dig_due=true
 	start(g,e)
 
 static func clear_run(m,e:Dictionary)->bool:
-	var start:float=e.distance
-	var finish:=start+RUN
+	# Test the swept chassis, from the rear tread at entry through the
+	# drill nose at emergence. Deck joints are not safe digging ground.
+	var half:float=e.length*.5
+	var start:float=e.distance-half
+	var finish:float=e.distance+RUN+half
 	var lane:Array=m.lengths(e.grade)
 	# Leave room for the entire machine to rise before the depot.
 	if finish>lane.back()-3.:return false
 	match m.id:
 		"deadwater":
-			if e.x<Pass.WEIGHBRIDGE.end.x+.3:return false
+			if e.x-half<=Pass.WEIGHBRIDGE.end.x:return false
 			for at in m.traffic.cuts:
 				if start<=at+1.55 and finish>=at-1.55:return false
 		"limekiln":
@@ -42,10 +47,16 @@ static func clear_run(m,e:Dictionary)->bool:
 				if start<=lane[i]+2.55 and finish>=lane[i]-2.85:return false
 		"coast":
 			if start<=lane[Span.LEVEL] and finish>=lane[Span.TOE]:return false
+			# The lower road passes under the span on the sixth straight.
+			# Keep the same protected width as tidal.under_deck.
+			var approach:int=6*m.STEP
+			var exit:int=approach+m.STEP
+			if start<=lane[exit] and finish>=lane[approach]:
+				if at(m,e,start).y<=.4+1.31 and at(m,e,finish).y>=.4-1.31:return false
 		"canal":
 			if start<=m.traffic.far+m.traffic.HALF_DECK and finish>=m.traffic.near-m.traffic.HALF_DECK:return false
 		"dock":
-			if e.grade==0 and start<=preload("res://src/regional/dock/rules.gd").MID+2.5:return false
+			if e.grade==0 and start<=Lift.MID+Lift.EDGE:return false
 	return true
 
 static func start(g,e:Dictionary):
@@ -58,7 +69,7 @@ static func start(g,e:Dictionary):
 	e.dig_time=SECONDS
 	e.digs=e.get("digs",0)+1
 	e.spot=0.
-	e.burn=0.
+	if e.has("burn"):e.burn=0.
 
 static func advance(e:Dictionary,dt:float):
 	if not e.burrowed:return

@@ -191,6 +191,16 @@ func _comb():
 		auger.burrowed=true
 		Game.Crews.strip(g,tower)
 		check(auger.hp==1000 and tower.teeth==5,"Augers pass below the strip")
+		auger.distance=mark.distance-.02
+		auger.dig_end=mark.distance+.02
+		auger.dig_time=Game.TICK
+		g._advance_vehicle(auger,auger.dig_end)
+		Game.Crews.strip(g,tower)
+		check(not auger.burrowed and auger.hp==1000 and tower.teeth==5,"The final underground step clears the teeth")
+		mark.distance+=.04
+		g._advance_vehicle(auger,auger.distance+.04)
+		Game.Crews.strip(g,tower)
+		check(auger.hp<1000 and tower.teeth<5,"The next surface step catches a strip")
 	g=Game.new(3)
 	g._place(g.map.road[g.map.equipment.bank_stations[0]],"comb")
 	tower=g.towers.back()
@@ -231,6 +241,20 @@ func _stovepipe():
 	check(g.pending and auger.get("inspected",false),"Listening can locate the drill")
 	settle()
 	check(auger.hp==1000-roundi(tower.damage*1.25) and auger.burrowed and not Game._targetable("repeater",auger),"Sounding line hits below ground without revealing the cab")
+	var hp:int=auger.hp
+	shoot()
+	auger.burrowed=false
+	settle()
+	check(auger.hp==hp-tower.damage,"No underground bonus on a surfaced cab")
+	g=Game.new(3)
+	var crossing:=unit("c",7.25)
+	crossing.z=.4
+	crossing.segment=118
+	crossing.burrowed=true
+	check(g._deck_shields(crossing),"The lower crossing is shielded by the deck")
+	g._impact({"kind":"lob","sound":true,"x":crossing.x,"z":crossing.z,"height":0.,
+		"tower":tower,"target":crossing.id,"damage":tower.damage,"level":3,"branch":1,"radius":2.4,"jam":false})
+	check(crossing.hp==1000,"Even a Listening round cannot fall through the deck")
 
 func _cover():
 	setup("mortar",2,1)
@@ -351,6 +375,17 @@ func _pitch():
 	g._ignite(tower,first,false)
 	g._effects_step()
 	check(not second.has("burn"),"An expired Backdraught cannot lend an unused jump to a later ordinary burn")
+	setup("pitch")
+	var drill:=unit("c",1.25)
+	drill.distance=14.
+	drill.hp=501
+	shoot()
+	check(drill.burrowed and not drill.has("burn") and not g._burning,"The heat that triggers a dive cannot start an underground burn")
+	Game.Drill.advance(drill,Game.Drill.SECONDS)
+	shoot()
+	var at_surface:int=drill.hp
+	for i in 110:g._effects_step()
+	check(drill.hp<at_surface and not drill.has("burn") and not g._burning,"A fresh burn after resurfacing ticks and expires")
 	setup("pitch",3,1)
 	var victim:=unit("h",1.25,5)
 	shoot()

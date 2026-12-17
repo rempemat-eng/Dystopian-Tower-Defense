@@ -69,7 +69,7 @@ static func strip(g,t:Dictionary):
 	# cannot invalidate an advancing iterator or leave a trailer attached.
 	var touched:Array
 	for e in g.enemies:
-		if Flight.airborne(e) or e.burrowed or e.get("afloat",false):continue
+		if Flight.airborne(e) or e.burrowed or e.get("dug_step",false) or e.get("afloat",false):continue
 		if not g._shares_road(e,mark):continue
 		var remain:float=mark.distance-e.distance
 		if remain>5.:break
