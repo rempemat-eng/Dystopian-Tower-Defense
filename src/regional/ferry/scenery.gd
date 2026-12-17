@@ -310,7 +310,7 @@ func _buoy(b:B,p:Vector3):
 # Faded dock paint around bays, with short salt streaks at drain grilles.
 # Low-profile work marks cannot obstruct a crew or be mistaken for a pad.
 func _service_bays(b:B):
-	for spec in [[7.83,-8.31,3.71],[21.87,-.147,3.52],[3.37,-8.704,3.183],[12.377,.985,2.82]]:
+	for spec in [[7.83,-8.31,3.71],[23.37,-.147,3.52],[3.37,-8.704,3.183],[12.377,.985,2.82]]:
 		var mid:=Vector3(spec[0],-.013,spec[1])
 		for side:float in [-1.,1.]:
 			var start:Vector3=mid-X*spec[2]*.5+Z*.684*side
@@ -556,7 +556,7 @@ func _stores(b:B,add:Callable):
 	_apron(b,Vector3(5.82,0,10.39),Vector3(5.84,0,6.65))
 	_apron(b,Vector3(17.5,0,10.42),Vector3(17.8,0,5.84))
 	_apron(b,Vector3(17.33,0,-5.38),Vector3(18.94,0,-8.251))
-	_apron(b,Vector3(24.406,0,-7.16),Vector3(23.235,0,6.2))
+	_apron(b,Vector3(25.126,0,-7.16),Vector3(24.996,0,6.2))
 	_apron(b,Vector3(4.6,0,-2.382),Vector3(8.677,0,.45))
 	_apron(b,Vector3(8.677,0,.45),Vector3(12.738,0,-2.48))
 	_apron(b,Vector3(10.67,0,-8.64),Vector3(4.64,0,-5.52))
@@ -582,4 +582,4 @@ func _stores(b:B,add:Callable):
 	var van:B=add.call()
 	van.park(Vector3(7.99,-.009,-8.26),.064,1,HULL)
 	var service:B=add.call()
-	service.park(Vector3(21.851,-.008,-.102),-.144,0,TIDE)
+	service.park(Vector3(23.351,-.008,-.102),-.144,0,TIDE)

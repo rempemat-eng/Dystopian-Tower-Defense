@@ -111,7 +111,7 @@ class Probe extends Node:
 		expect(not line.starting and line.records.cleared(stop),"B cannot leave a result")
 		var c:Dictionary=hud().controls
 		expect("route" in c and "restart" in c,"Campaign and restart remain available")
-		if stop==7:
+		if stop==Book.IDS.size()-1:
 			expect(not c.has("next_stop"),"The final stop cannot loop around")
 			button("route")
 			return
@@ -168,11 +168,11 @@ class Probe extends Node:
 		button("leave_now")
 		for i in 5:await tree.process_frame
 		expect(line.current==-1 and line.desk.stop==5 and line.desk.visible,"Confirmed departure returns to this stop")
-		for i in [5,6]:line.records.results[Book.IDS[i]]={"Standard":Vector2i(2,10)}
-		line.desk.selected_stop(7)
+		for i in range(5,Book.IDS.size()-1):line.records.results[Book.IDS[i]]={"Standard":Vector2i(2,10)}
+		line.desk.selected_stop(Book.IDS.size()-1)
 		line.desk.issue()
-		await arrive(7)
-		await victory(7)
+		await arrive(Book.IDS.size()-1)
+		await victory(Book.IDS.size()-1)
 		for i in 5:await tree.process_frame
 		expect(line.current==-1 and line.desk.visible,"Return after last stop")
 		line.queue_free()

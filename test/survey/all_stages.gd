@@ -66,6 +66,7 @@ func prepare(job:String,stage:int,branch:int):
 	t=g.towers[0]
 	t.merge(g.field_stats(job,stage,branch),true)
 	g.Crews.prepare(g,t)
+	if job in g.Siege.BASE:g.Siege.prepare(g,t)
 	g.start_wave()
 	label=job+"/"+g.stage_label(stage,branch)
 	western=Game.TYPES.has(job)
@@ -78,7 +79,10 @@ func prepare(job:String,stage:int,branch:int):
 	else:
 		support.sync(yard,g,0.,2)
 		body=yard.get_child(0)
-	require(body.get_meta("fittings",[]).is_empty()==(stage==1),"field kit on the wrong rank")
+	if job not in g.Siege.BASE:
+		require(body.get_meta("fittings",[]).is_empty()==(stage==1),"field kit on the wrong rank")
+	# The two upper-line rigs mount their own hoist and tender assemblies.
+	# The surface pass below verifies the paid kit on every post.
 	clock=0.
 	released=false
 
@@ -94,6 +98,7 @@ func record_meshes()->Array:
 		if h.coat:probes.append(h.coat)
 	var expected:=0 if t.type in Hands.AUTOMATIC else 1
 	if t.type=="nest":expected=t.hands+int(t.branch==1)
+	if t.type=="ferry_hand" and t.branch==1:expected=2
 	require(crew.size()==expected and probes.size()==maxi(expected,1),"operator / automatic trigger count")
 	for node in probes:
 		first.append(node.transform)
@@ -190,7 +195,8 @@ func exercise(job:String,stage:int,branch:int):
 	if job in Hands.AUTOMATIC:
 		require(first[0].is_equal_approx(probes[0].transform),"trigger moves at rest")
 	moved.fill(false)
-	target(1.04)
+	# Force a full transit to the far berth before the first load.
+	target(-1.04-t.yaw if job=="ferry_hand" else 1.04)
 	var remaining:=120
 	while not released and remaining>0:
 		fire()
@@ -205,6 +211,9 @@ func exercise(job:String,stage:int,branch:int):
 		# attack must not hide the end of the first reload.
 		if job=="nest":
 			if t.chairs.back().fired>0:g.enemies.clear()
+			fire()
+		elif job in g.Siege.BASE:
+			g.enemies.clear()
 			fire()
 		elif job=="comb":
 			g.enemies.clear()

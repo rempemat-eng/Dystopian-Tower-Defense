@@ -131,7 +131,8 @@ int inspect(bool fittings,bool all){
   bool staffed=false;
   for(auto& part:parts){
    part.name=label();part.who=number();
-   if(fittings)part.who=part.name.rfind("Field_",0)==0;
+   if(fittings)part.who=part.name.rfind("Field_",0)==0||
+      part.name.rfind("ArcadeCableTackle",0)==0||part.name.rfind("QuayTender",0)==0;
    staffed|=part.who>0;
    part.faces.resize(number());read_all(part.faces.data(),part.faces.size()*sizeof(Face));
    if(!part.faces.empty())part.build(0,part.faces.size());

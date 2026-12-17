@@ -1,5 +1,5 @@
 extends "res://src/regional/return/fleet/ferry.gd"
-## The survey uses the same shore fittings but seats the trestles at
+## Seat the trestles on the working quay. Use the same shore fittings at
 ## the measured berth centres. Shots and crossings use simulation time.
 const SCALE:=.84
 const ORIGIN:=Vector3(.52,0,0)

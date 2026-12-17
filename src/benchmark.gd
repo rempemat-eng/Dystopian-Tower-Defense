@@ -14,6 +14,8 @@ const Book=Commission.Book
 const Yard=preload("res://src/regional/yard.gd")
 const Routes:=[preload("res://src/regional/canal/definition.gd"),preload("res://src/regional/mill/register.gd"),
 	preload("res://src/regional/dock/definition.gd"),preload("res://src/regional/thaw/register.gd")]
+# The comparable 60-second watch is a fixed set of eight calibration
+# scenes. Adding stops to the route must never index past the timer list.
 const SLICE:=7500000 # Eight equal Play views per preset.
 const Stats=preload("res://src/render_stats.gd")
 enum Stage { LOAD, WARM, WATCH, DONE, ERROR }
@@ -92,6 +94,7 @@ func _create_rig()->RoadRenderer:
 # Use ordinary issued posts and deterministic wave ten traffic on each
 # road. The temporary allowance never reaches a player profile.
 static func watch(index:=3)->Game:
+	if index<0 or index>=LEAD_IN.size():return null
 	var duty:Game=Game.new(index,1) if index<4 else Routes[index-4].make(1)
 	var book:=Book.new(false)
 	for i in index:book.results[Book.IDS[i]]={"Standard":Vector2i(1,1)}
@@ -182,7 +185,7 @@ func _discover():
 	game.sightings.clear()
 
 func _start():
-	site=samples.size()%Book.IDS.size()
+	site=samples.size()%LEAD_IN.size()
 	roster=Book.NAMES[site]
 	var duty:=watch(site)
 	if not duty:
@@ -271,7 +274,7 @@ func _sample(now:int):
 	row.stats=Stats.sample(rigs)
 	samples.append(row)
 	for us in meter.periods:combined.sample(combined.previous+us)
-	if site==Book.IDS.size()-1:
+	if site==LEAD_IN.size()-1:
 		readings.append(combined.entry())
 		combined=Meter.new(0)
 	if readings.size()==3:

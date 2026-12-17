@@ -2,22 +2,26 @@ extends RefCounted
 ## Eight local dispatches. Each starts with the normal issue, finishes with
 ## its own machine and pays for eight waves of buying, not a full shift.
 const STRENGTH:={
-	"siphon":[1.17,.90,1.56,1.80,2.10,1.89,2.68,3.14],
+	"siphon":[1.17,1.14,1.56,1.80,2.10,1.89,2.68,3.14],
 	"draw":[.81,.91,1.04,1.18,1.68,1.32,2.04,2.47],
 	"registry":[.86,.93,1.01,1.12,1.19,1.08,1.27,1.48],
-	"ferry":[.64,.69,.80,.93,1.26,1.14,1.34,1.54]}
+	"ferry":[.64,.74,.80,.93,1.26,1.14,1.34,1.54]}
 const ROWS:=[0,2,5,8,12,10,16,-1]
 
 static func assemble(g):
 	var id:String=g.map.id
 	var book:Array=[]
 	for i in ROWS.size():
-		var w:Dictionary=g.waves[ROWS[i]]
+		var source:int=1 if i==1 and id in ["siphon","ferry"] else ROWS[i]
+		var w:Dictionary=g.waves[source]
 		w.scale=STRENGTH[id][i]
 		w.clear_bonus=maxi(16,w.clear_bonus)
 		match id:
 			"siphon":
 				if i==0:w.brief="No header wash today. Guard the flume and the long bend separately."
+				if i==1:
+					w.name="Empty flume"
+					w.brief="Hold the Bowser without the help of the header."
 			"draw":_alternate(w,i)
 			"registry":
 				if i==0:w.brief="The wind turns halfway through each wave. Riders can pass during the lull."

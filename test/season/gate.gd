@@ -3,8 +3,6 @@ extends RefCounted
 ## as the route desk with a fresh in-memory book and no training.
 const SITES:=["siphon","draw","registry","ferry"]
 const STYLES:=["good","a","b","weak","spam","mortar"]
-const Dry=preload("res://src/dry_freight.gd")
-const Crews=preload("res://src/regional/line/portable.gd")
 const Book=preload("res://src/regional/line/book.gd")
 const KIT:=["repeater","mortar","winch","sight","comb","flak"]
 

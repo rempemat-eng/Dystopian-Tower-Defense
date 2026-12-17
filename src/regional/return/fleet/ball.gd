@@ -1,5 +1,5 @@
 extends Node3D
-## Study only. The crane is geared for ONE impact pass. Return over the
+## The crane is geared for a single impact pass. Return over the
 ## bonnet with the suspended ball hoisted, then lower it after traffic.
 signal cue(name:String)
 const TITLE:="Wrecking ball"

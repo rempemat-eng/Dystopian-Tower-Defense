@@ -2,6 +2,7 @@ extends SceneTree
 ## Exercise the synthesized foley and looping score without a physical sound device.
 const Audio = preload("res://src/audio.gd")
 const CUES := [
+	"ball","ferry_hand",
 	"charge","detonate","blockade","breach",
 	"drill_in","drill_out",
 	"blade","nest","gang","scale","bell","condenser","block","sorter","capstan","grit","decant",
@@ -45,7 +46,7 @@ func energy_in(clip: AudioStreamWAV, start: float, end: float) -> float:
 func check_posts(audio: Audio) -> void:
 	var jobs := preload("res://src/union_mark.gd").DEPTS.keys()
 	var actions := ["gang","scale","bell","condenser","block","sorter","capstan","grit","decant"]
-	check(jobs.size() == 21, "Every Union post has a report")
+	check(jobs.size() == 23, "Every Union post has a report")
 	for job: String in jobs:
 		audio.mute(false)
 		audio._next.clear()
@@ -55,6 +56,8 @@ func check_posts(audio: Audio) -> void:
 		check(audio._combat_streams.has(voice.stream), job + " ignores combat ducking")
 		audio.mute(true)
 	var bank := audio._clips
+	check(energy_in(bank.ball, .07, .30) > .06, "Wrecking ball chain lacks a return stroke")
+	check(energy_in(bank.ferry_hand, .11, .18) > .01, "Quay runner breech has no latch")
 	check(energy_in(bank.nest, .10, .16) < .01, "Gun nest magazine latch closes promptly")
 	check(energy_in(bank.repeater, .10, .16) > .03, "Ratchet link did not land on the sill")
 	check(energy_in(bank.sight, .2, .31) > .13, "Long sight bolt did not seat after the echo")
