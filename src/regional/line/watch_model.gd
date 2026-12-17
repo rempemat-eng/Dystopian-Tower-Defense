@@ -393,11 +393,13 @@ func _gallery(b,side:int):
 		tools.append(tool)
 		var kit:=Batch.new()
 		var span:=Watch.silhouette(steep)
-		kit.beam(Vector3(.018,.022,-.002),Vector3(.101,0.,0.),.042,.031,Color("715036"))
-		kit.block(Vector3(.184,0,0),Vector3(.214,.052,.038),.007,OIL)
+		# Recessed wrist under the rear of the receiver. The stock rests
+		# high while the trigger hand and cuff wrap under the grip.
+		kit.beam(Vector3(.018,.022,-.002),Vector3(.139,.008,0.),.033,.026,Color("715036"))
+		kit.block(Vector3(.204,.005,0),Vector3(.174,.042,.038),.007,OIL)
 		for j in 2:
 			var front:=X*(.132+.151*j)
-			kit.block(front-Y*.029+Z*.002,Vector3(.024,.035,.023),.004,Color("77573f"))
+			kit.block(front-Y*.023+Z*.002,Vector3(.018,.024,.019),.004,Color("77573f"))
 		kit.pipe(X*.278,X*span,.022 if steep else .015,FERRO)
 		kit.pipe(X*(span-.032),X*span,.021,FERRO)
 		kit.pipe(X*span,X*(span+.004),.015,OIL,10)
@@ -411,7 +413,7 @@ func _gallery(b,side:int):
 			kit.beam(hinge,hinge+Vector3(-.065,-.011,.005*sign_z),.005,.005,FERRO)
 			kit.pipe(hinge,hinge+Z*.004*sign_z,.005,PLATE,6)
 		kit.block(Vector3(.042,.025,.0),Vector3(.073,.039,.033),.006,WOOD)
-		kit.beam(X*.121,X*.121-Y*.035,.021,.017,WOOD)
+		kit.beam(X*.127,X*.127-Y*.032,.018,.016,WOOD)
 		kit.block(Vector3(.178,.034,0),Vector3(.056,.014,.019),.004,FERRO)
 		# A light broken edge on the upper silhouette survives the Play lens.
 		kit.beam(Vector3(.122,.027,.018),Vector3(.281,.027,.018),.006,.007,CHALK)
@@ -772,10 +774,13 @@ func _check_lanes(chairs:Array,rate:float,now:float,incoming:Vector3,marks:Array
 		var axis:=marks[k].rotated(Y,traverse)
 		var flank:=-1. if axis.x<0. else 1.
 		var last:=braces.duplicate()
-		for space:float in [.066,.098,.044]:
-			braces.assign([-.176*flank,space*flank,space*flank,-space*flank,.176*flank])
-			_present(chairs,rate,0.,now,false,incoming,marks,busy)
-			if _risk(marks,busy)<0:return
+		# Keep the point gun at full shoulder width when the whole
+		# rear rank fires past him on both sides.
+		for space:float in [.098,.066,.044]:
+			for centre:float in [Rank.SHOULDER.z,-Rank.SHOULDER.z,space]:
+				braces.assign([-.181*flank,space*flank,centre*flank,-space*flank,.181*flank])
+				_present(chairs,rate,0.,now,false,incoming,marks,busy)
+				if _risk(marks,busy)<0:return
 		braces=last
 		_present(chairs,rate,0.,now,false,incoming,marks,busy)
 	if _brace(chairs,rate,now,incoming,marks,busy,k):return

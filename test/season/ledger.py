@@ -136,8 +136,15 @@ def gates(runs):
     w=len(g["rows"])
     first,middle,last=g["thirds"]
     mixed={tuple(sorted(composition(r).items())) for k,r in runs.items() if k in MAIN[:3] and r["phase"]=="won" and len(composition(r))>1}
-    return {
+    # Compare the crews actually fielded, ignoring the sequence and sites.
+    teams=[composition(runs[k]) for k in MAIN[:3]]
+    overlap={frozenset(c) for c in teams}
+    openers={runs[k].get("opener","repeater") for k in MAIN[:3]}
+    gateset={
         "three mixed wins":len(mixed)==3,
+        "three distinct crew lists":len(overlap)==3,
+        "alternative starters":len(openers)>1,
+        "two orders without Long sight":sum("sight" not in c for c in teams)>=2,
         "Ratchet spam stopped":runs["spam"]["phase"]=="lost" and set(composition(runs["spam"]))=={"repeater"},
         "Stovepipe spam stopped":runs["mortar"]["phase"]=="lost" and set(composition(runs["mortar"]))=={"mortar"},
         "25+ waves":w>=25,
@@ -151,6 +158,15 @@ def gates(runs):
         "WEAK stays small":runs["weak"]["rows"][-1][2]<=4 and runs["weak"]["rows"][-1][3]<=12 and
              runs["weak"]["work"]["branches"]+runs["weak"]["work"]["signatures"]<=4,
     }
+    if g["site"]=="ferry":
+        # Same risk measure as the field film. Also count very short waves
+        # that cannot yield a continuous minute of footage.
+        def risk(i):
+            row,p=g["rows"][i],g["pressure"][i]
+            debit=(g["rows"][i-1][0] if i else g["stock"])-row[0]
+            return p["reach"]+3*debit+1.5*p["peak"]+15*(1-p["idle"]/row[5])
+        gateset["ferry peak in last three"]=max(range(w),key=risk)>=w-3
+    return gateset
 
 def purchases(p):
     out=[]
@@ -193,7 +209,7 @@ def per_site(site,runs):
     fail=[gate for gate,ok in gates(runs).items() if not ok]
     out=[f"# {number} · {name}",f"[M3 overview](README.md) · {resource} · {len(full['rows'])} waves · {boss}",
          "**Review** · "+", ".join(fail) if fail else "GOOD passed the pressure checks. Three mixed orders won. The Ratchet and Stovepipe controls lost. Check the [full single-crew sweep](Solo.md) separately.",
-         table(["Order","Opener","Outcome","Traffic 1×"],"In band","Quiet","Scrap left","Final posts"],
+         table(["Order","Opener","Outcome","Traffic 1×","In band","Quiet","Scrap left","Final posts"],
                [[PLANS[k],names(r.get("opener","repeater")),result(r),mm(r["seconds"]),f"{r['band']}/{len(r['rows'])}",f"{r['quiet']:.1f}%",r["rows"][-1][1],fielded(r)] for k,r in runs.items()]),
          "## What to watch","\n".join("- "+s for s in weak_spots(runs)),
          "## Decisions and reserve",
@@ -253,7 +269,7 @@ def generate(path,destination):
           " ".join(checks),
           "## Findings","\n".join("- "+x for x in flags) if flags else "All four GOOD builds met the timing and pressure thresholds. Twelve mixed orders won. The eight Ratchet-only and Stovepipe-only controls lost.",
           table(["Stop","Mixed wins","60–80% reach","Quiet","Easy streak","Reach by third","GOOD scrap left","Gate"],pressure),
-          "GOOD must clear at least 25 waves in 26–30 minutes of traffic, retain 12–17 reserve, keep at least 60% of waves in the 60–80% reach band, have less than 30% quiet time, and avoid more than two consecutive waves below 60% reach. Average reach must be greatest in the last third. A and B must win with different orders. A wave can take at most six reserve. The reserve and pressure targets are specific to GOOD.",
+          "GOOD must clear at least 25 waves in 26–30 minutes of traffic, retain 12–17 reserve, keep at least 60% of waves in the 60–80% reach band, have less than 30% quiet time, and avoid more than two consecutive waves below 60% reach. Average reach must be greatest in the last third. GOOD, A and B must win with three different sets of fielded crews, at least two opening choices and at least two wins without Long sight. Chain ferry must peak in its last three waves. A wave can take at most six reserve. The reserve and pressure targets are specific to GOOD.",
           "## Outcomes",table(["Stop","Store",*PLANS.values()],orders),
           "GOOD, A and B reinvest between waves and during traffic. They collect valuable or contested wrecks. WEAK builds at most four posts, buys only between waves and leaves surviving wrecks to wave-end collection. The Stovepipe control sells its issued Ratchet. The single-crew tests buy along GOOD’s route first and then try remaining sites. The [single-crew sweep](Solo.md) tests both branches separately. Neither test searches for optimal sites.",
           "## Time at normal and double speed",table(["Stop","Waves","Traffic 1×","Traffic 2×","Sitting 1×","Sitting 2×"],times),
