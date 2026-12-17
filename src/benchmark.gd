@@ -7,7 +7,7 @@ const FREE_FILE:="user://Dustline-benchmark-uncapped.txt"
 const WINDOW:=60000000
 # Offset by dispatch. The canal's first platoon has already cleared
 # the transfer table at 15 s, so sample the heavier second group.
-const LEAD_IN:=[15.,18.,24.,27.,25.5,30.,25.5,24.]
+const LEAD_IN:=[15.,18.,24.,27.,27.,30.,25.5,24.]
 const WARM_FRAMES:=12
 const Commission=preload("res://src/regional/line/commission.gd")
 const Book=Commission.Book
@@ -99,10 +99,12 @@ static func watch(index:=3)->Game:
 	duty.wave=10
 	duty.scrap=3500
 	var jobs:Array=book.loadout(index)
+	# Offset the Ropewalk order so traffic lasts through the final sample.
+	var first:=4 if index==4 else 0
 	for i in duty.map.sites.size():
 		if duty.towers.size()>=7:break
 		for j in jobs.size():
-			if duty.build(duty.map.sites[i],jobs[(i+j)%jobs.size()]):break
+			if duty.build(duty.map.sites[i],jobs[(i+j+first)%jobs.size()]):break
 	for t in duty.towers:
 		for level in 2:duty.upgrade(t.id,t.id%2)
 	if duty.towers.size()<4 or not duty.start_wave():return null
