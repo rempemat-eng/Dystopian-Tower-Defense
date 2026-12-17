@@ -13,6 +13,13 @@ class Paired extends Probe.Sampler:
 	var pre_usec:=0
 	var resumed:=0
 
+	# The fast-forward runner used to render no earlier waves before either
+	# scene. Draw the live roster and changing traffic once in each previous
+	# wave, and every second of the lead-in, keeping the same clock, cuts
+	# and camera. Use identical sampling for controls and candidates.
+	func render_approach(wave:int,tick:int)->bool:
+		return tick==150 if wave!=shot.wave else tick%10==0 and tick<shot.start-8
+
 	func driver(world):
 		# Keep the original purchase queue when advancing between windows.
 		if pilot!=null:return pilot
