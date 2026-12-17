@@ -8,18 +8,18 @@ on:
         description: Active crew key, all or smoke
         default: smoke
         type: choice
-        options: [smoke, all, repeater, comb, mortar, winch, pitch, flak, sight, rack, watch, standpipe, gang, decant, sorter, scale, capstan, condenser, grit, blade, nest]
+        options: [smoke, close, all, repeater, comb, mortar, winch, pitch, flak, sight, rack, watch, standpipe, gang, decant, sorter, scale, capstan, condenser, grit, blade, nest]
 permissions:
   contents: write
 jobs:
   record:
     runs-on: ubuntu-latest
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[crew-reels]') || contains(github.event.head_commit.message, '[crew-smoke]'))
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[crew-close]') || contains(github.event.head_commit.message, '[crew-reels]') || contains(github.event.head_commit.message, '[crew-smoke]'))
     timeout-minutes: 35
     strategy:
       fail-fast: false
       matrix:
-        job: ${{ fromJSON((inputs.job == 'smoke' || contains(github.event.head_commit.message, '[crew-smoke]')) && '["repeater","gang"]' || (inputs.job && inputs.job != 'all') && format('["{0}"]', inputs.job) || '["repeater","comb","mortar","winch","pitch","flak","sight","rack","watch","standpipe","gang","decant","sorter","scale","capstan","condenser","grit","blade","nest"]') }}
+        job: ${{ fromJSON((inputs.job == 'close' || contains(github.event.head_commit.message, '[crew-close]')) && '["nest","sight","blade","standpipe"]' || (inputs.job == 'smoke' || contains(github.event.head_commit.message, '[crew-smoke]')) && '["repeater","gang"]' || (inputs.job && inputs.job != 'all') && format('["{0}"]', inputs.job) || '["repeater","comb","mortar","winch","pitch","flak","sight","rack","watch","standpipe","gang","decant","sorter","scale","capstan","condenser","grit","blade","nest"]') }}
     concurrency:
       group: crew-reel-${{ matrix.job }}
     env:
@@ -57,5 +57,7 @@ jobs:
         GH_TOKEN: ${{ github.token }}
       run: |
         set -euo pipefail
-        test "$(gh release view v1.7.2 --json isDraft -q .isDraft -R "$GITHUB_REPOSITORY")" = true
-        gh release upload v1.7.2 "/tmp/reels/Crew-$CREW.mp4" --clobber -R "$GITHUB_REPOSITORY"
+        version=$(sed -n 's/^config\/version="\([0-9.]*\)"/\1/p' project.godot)
+        [[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+        test "$(gh release view "v$version" --json isDraft -q .isDraft -R "$GITHUB_REPOSITORY")" = true
+        gh release upload "v$version" "/tmp/reels/Crew-$CREW.mp4" --clobber -R "$GITHUB_REPOSITORY"
