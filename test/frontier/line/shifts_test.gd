@@ -72,8 +72,34 @@ func book(index:int,contract:int):
 	check(g.waves==issued and g.scrap==cash,tag+"no repeat tickets or allowance")
 	return g
 
+func halfway(index:int):
+	var g=Runs.issue(index,0)
+	g.wave=g.waves.size()/2
+	var wave:Dictionary=g.dispatch()
+	var lead:Dictionary=g.convoy[wave.foreman]
+	var index_on_road:int=wave.formation.find(wave.foreman)
+	var normal:int=roundi(lead.hp*wave.scale)
+	# Isolate arrivals, including a replay of the first one. The next
+	# vehicle of that class must have regular health.
+	var later:int=wave.formation.find(wave.foreman,index_on_road+1)
+	for slot in [index_on_road,index_on_road,later]:
+		if slot<0:continue
+		g=Runs.issue(index,0)
+		g.wave=g.waves.size()/2
+		g._cursor=slot
+		g._spawn_in=0.
+		g._spawn()
+		check(g.enemies.size()==1,"Foreman arrival at "+g.map.id)
+		if g.enemies.is_empty():continue
+		var cab:Dictionary=g.enemies[0]
+		var first:bool=slot==index_on_road
+		check(cab.get("foreman",false)==first,"Only the marked cab gets the chevrons")
+		check(cab.max_hp==(roundi(normal*g.FOREMAN_SCALE) if first else normal),"Retry repeats hull, later cabs keep normal health")
+		check(cab.type==lead.type and (cab.has("tanks") or cab.damage==lead.damage),"Reinforcement leaves the job and depot cost intact")
+
 func _initialize():
 	for index in 8:
+		halfway(index)
 		var campaign=book(index,0)
 		if not campaign:continue
 		var watch:Array=campaign.waves.duplicate(true)

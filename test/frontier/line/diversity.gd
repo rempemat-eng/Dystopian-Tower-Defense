@@ -8,8 +8,8 @@ const East=Previous.East
 const LABELS:=[
 	["Tow yard","Split watch"],["Upper siding","Nest under the fan"],
 	["Two rifles","Pressure strip"],["Mortar quay","Push and recover"],
-	["Towpath rifles","Crossfire"],["Mill junction","Sight on the return"],
-	["Shells at the lift","Long quay"],["Warm return","Twin pits"]]
+	["Towpath rifles","Crossfire"],["Weigh both courts","Sight on the return"],
+	["Shells at the lift","Brake and burn"],["Warm return","Twin pits"]]
 # All three jobs available at the very first stop get a monopoly run. A
 # stoppage here rules out a sweep *by this order* across the entire route.
 const MONOPOLIES:={"spam":"repeater","mortar":"mortar","winch":"winch"}
@@ -26,6 +26,19 @@ const CROSSFIRE:=[
 	[1,0],[1,0],[9,"sight"],[9,1],[9,1],[3,"flak"],[3,0],[3,0],
 	[11,"nest"],[11,0],[11,0],[4,"sight"],[4,0],[4,0]]
 
+# Seal Skin carts on both approaches with one scale between the two
+# courts. The blind still swings to expose the heavier dray formation.
+const COURTS:=[
+	[2,"bell"],[4,"repeater"],[8,"repeater"],[2,1],[4,0],[2,1],[4,0],[8,0],
+	[3,"decant"],[8,0],[0,1],[0,1],[7,"comb"],[7,0],[7,0],[5,"mortar"],
+	[5,0],[5,0],[6,"repeater"],[6,0],[6,0],[3,0],[3,0]]
+# A Mooring post beside the lift peels the Pontoon van shields away.
+# The other route uses artillery instead of guarding the lift directly.
+const BRAKE:=[
+	[1,"scale"],[6,"repeater"],[0,0],[2,"capstan"],[1,1],[6,0],[0,0],[6,0],[1,1],
+	[3,"sight"],[3,1],[3,1],[5,"pitch"],[5,0],[5,0],[7,"sight"],[7,0],[7,0],
+	[8,"repeater"],[8,0],[8,0],[2,0],[2,0],[10,"sight"],[10,0],[10,0]]
+
 # Uses the same signed purchase syntax as the western campaign pilots.
 static func west_plan(index:int,variant:String)->String:
 	if variant=="mortar":
@@ -39,9 +52,9 @@ static func west_plan(index:int,variant:String)->String:
 			id+=1
 			order+=" r%d %s%d u%d"%[position,"v" if id%2 else "u",id,id]
 		return order
-	if variant=="a":return West.SOLD[index]
-	if index==1:return "v1 j2 v2 u1 u2 r1 v3 u3 j3 u4 u4 r14 v5 u5 x5 u6 u6 r11 v7 u7"
-	return West.NO_PIT[index]
+	if variant=="a":return West.SOLD[index]+[""," m4 u7 u7"," f4 u7 u7"," u6"][index]
+	if index==1:return "v1 j2 v2 u1 u2 r1 v3 u3 j3 u4 u4 r14 v5 u5 x5 u6 u6 r11 v7 u7 r9 v8 u8"
+	return West.NO_PIT[index]+["",""," u7 u7",""][index]
 
 static func east_plan(index:int,variant:String)->Array:
 	if variant=="spam":
@@ -52,9 +65,9 @@ static func east_plan(index:int,variant:String)->Array:
 	var a:=variant=="a"
 	match index:
 		4:return TOWPATH if a else CROSSFIRE
-		5:return East.Mill.PLANS[1 if a else 2]
-		6:return East.Dock.PLANS[2 if a else 1]
-		_:return East.Thaw.PLANS[1 if a else 3]
+		5:return COURTS if a else East.Mill.PLANS[2]
+		6:return East.Dock.PLANS[2]+[[8,"sight"],[8,0],[8,0],[5,"repeater"],[5,1],[5,1]] if a else BRAKE
+		_:return East.Thaw.PLANS[1] if a else East.Thaw.PLANS[3]+[[2,"grit"],[2,1],[2,1]]
 
 class Yard:
 	static func buy(g,orders:Array):
