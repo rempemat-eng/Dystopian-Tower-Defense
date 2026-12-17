@@ -52,7 +52,9 @@ func prepare(g,job:String):
 	if not _ground.has(label):_ground[label]=_sample(g,label)
 	var exclude:float=g.TOWER_SPACING*g.TOWER_SPACING+STEP.x*STEP.x*.25
 	lines.clear()
+	var closure:Rect2=g.map.equipment.get("ultra_closed",Rect2())
 	for p:Vector2 in _ground[label]:
+		if closure.has_point(p):continue
 		if g.challenge and g.map.id=="salt" and preload("res://src/hardstanding.gd").CLOSED.has_point(p):continue
 		var open:=true
 		for foot in posts:

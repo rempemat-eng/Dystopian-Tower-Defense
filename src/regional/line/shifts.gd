@@ -29,9 +29,10 @@ const TWISTS:=[
 	"A second convoy answers each broken coupling."]
 
 static func mode(index:int,contract:int)->int:
-	return 1 if contract==1 else MODES[index]
+	return 1 if contract in [1,3] else MODES[index]
 
 static func count(index:int,contract:int)->int:
+	if contract==3:return 4
 	if contract==1:return 7 if index<4 else 8
 	if index>=8:return [25,25,25,26,26,27,28,30][index-8]
 	return 18 if index<4 else 22

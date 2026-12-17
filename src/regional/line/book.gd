@@ -3,8 +3,9 @@ extends RefCounted
 ## Neither the old survey nor the four-stop campaign is ever written.
 # Keep the pre-expansion book readable by older installations. The first
 # signed action commits a full copy to the expanded line's own file.
-const FILE="user://main-06-v8.cfg"
-const PRIOR="user://main-06-v7.cfg"
+const FILE="user://main-06-v9.cfg"
+const PRIOR="user://main-06-v8.cfg"
+const TWELVE="user://main-06-v7.cfg"
 const ORIGINAL="user://main-06.cfg"
 const FIRST_EIGHT:=["deadwater","limekiln","salt","coast","canal","mill","dock","thaw"]
 const LEGACY="user://line-eight.cfg"
@@ -100,6 +101,9 @@ const Store=preload("res://src/regional/line/book_file.gd")
 const SpellBook=preload("res://src/spells.gd")
 const SPELL_BITS:=[1,2,4]
 var rosters:={}
+var ultra_drafts:={}
+var ultra_seals:={}
+var ultra_runs:={}
 var archive:={}
 var imported:=false
 var overtime_imported:=false
@@ -122,7 +126,7 @@ func _path()->String:
 
 func _original_path()->String:
 	if _path()!=FILE:return ""
-	return PRIOR if Store.exists(PRIOR) else ORIGINAL
+	return PRIOR if Store.exists(PRIOR) else TWELVE if Store.exists(TWELVE) else ORIGINAL
 
 func _legacy_path()->String:
 	return LEGACY if _path()==FILE else ""
@@ -179,7 +183,8 @@ func _writable_edition(path:String)->bool:
 func _snapshot()->Dictionary:
 	return {"imported":imported,"overtime_imported":overtime_imported,"infinite":infinite,
 		"rosters":rosters,"results":results,"challenges":challenges,"met":met,"lessons":lessons,
-		"ranks":ranks,"active":active,"spell_levels":spell_levels,"archive":archive}.duplicate(true)
+		"ranks":ranks,"active":active,"spell_levels":spell_levels,"archive":archive,
+		"ultra_runs":ultra_runs,"ultra_seals":ultra_seals}.duplicate(true)
 
 func _apply(state:Dictionary):
 	imported=state.imported
@@ -187,6 +192,8 @@ func _apply(state:Dictionary):
 	infinite=state.infinite
 	rosters=state.rosters
 	archive=state.archive
+	ultra_runs=state.ultra_runs
+	ultra_seals=state.ultra_seals
 	results=state.results
 	challenges=state.challenges
 	met=state.met
@@ -315,7 +322,7 @@ func _valid(old:=false,previous:=false)->bool:
 		if not id is String or not spell_available(id):return false
 		var bits=spell_levels[id]
 		if not bits is int or bits<1 or bits>7:return false
-	return balance(old)>=0 and _valid_archive()
+	return balance(old)>=0 and _valid_archive() and _valid_ultra()
 
 static func _tick(value:Variant)->bool:
 	return value is bool and value
@@ -323,7 +330,7 @@ static func _tick(value:Variant)->bool:
 func _save(reset:=false)->bool:
 	var path:=_path()
 	if _protected or not Store.safe(path) or not _writable_edition(path) or (persist and _version!=Store.version(path)):return false
-	# A still-running eight-stop client may have written a newer result
+	# A still-running older client may have written a newer result
 	# since we imported its book. Ask for a reopen before taking a copy.
 	if _version.is_empty() and not _original_path().is_empty() and _source_version!=Store.version(_original_path()):return false
 	var state:=_snapshot()
@@ -535,8 +542,10 @@ func reset_line()->bool:
 	var before:=_snapshot()
 	imported=true
 	overtime_imported=true
-	for sheet in [results,lessons,met,challenges,infinite,ranks,active,rosters,spell_levels,archive]:sheet.clear()
-	return _commit(before,true)
+	for sheet in [results,lessons,met,challenges,infinite,ranks,active,rosters,spell_levels,archive,ultra_seals,ultra_runs]:sheet.clear()
+	if not _commit(before,true):return false
+	ultra_drafts.clear()
+	return true
 
 static func _known_card(key:String,previous:=false)->bool:
 	if key.begins_with("t:") and ARCHIVE_ISSUE.has(key.substr(2)):return previous
@@ -560,6 +569,80 @@ func teach(id:String)->bool:
 	var before:=_snapshot()
 	lessons[id]=true
 	return _commit(before)
+
+func ultra_open()->bool:
+	return cleared(IDS.size()-1)
+
+func ultra_best(index:int)->int:
+	return ultra_seals.get(IDS[index],0) if index>=0 and index<IDS.size() else 0
+
+func ultra_leg(index:int)->int:
+	return ultra_runs.get(IDS[index],{}).get("leg",0) if index>=0 and index<IDS.size() else 0
+
+func ultra_loadout(index:int)->Array:
+	if not ultra_open() or not available(index):return []
+	var id:String=IDS[index]
+	var row:Array=ultra_runs.get(id,{}).get("kit",ultra_drafts.get(id,loadout(index))).duplicate()
+	for job in unlocked_jobs():
+		if row.size()>=6:break
+		if job not in row:row.append(job)
+	return row
+
+func ultra_reserve(index:int)->int:
+	return ultra_runs.get(IDS[index],{}).get("reserve",0) if index>=0 and index<IDS.size() else 0
+
+func _ultra_kit(kit:Array)->bool:
+	if kit.size()!=6:return false
+	var seen:={}
+	for job in kit:
+		if not job is String or not unlocked(job) or seen.has(job):return false
+		seen[job]=true
+	return true
+
+func _valid_ultra()->bool:
+	if ultra_seals.is_empty() and ultra_runs.is_empty():return true
+	if not ultra_open():return false
+	for id in ultra_seals:
+		var best_score=ultra_seals[id]
+		if id not in IDS or not cleared(IDS.find(id)) or not best_score is int or best_score<3 or best_score>60:return false
+	for id in ultra_runs:
+		var slip=ultra_runs[id]
+		if id not in IDS or not cleared(IDS.find(id)) or not slip is Dictionary or slip.size()!=3:return false
+		var leg=slip.get("leg")
+		var carried=slip.get("reserve")
+		if not leg is int or leg not in [1,2] or not carried is int or carried<leg or carried>20*leg:return false
+		if not slip.get("kit") is Array or not _ultra_kit(slip.kit):return false
+	return true
+
+func ultra_assign(index:int,keys:Array)->bool:
+	if not ultra_open() or not cleared(index) or ultra_leg(index)!=0 or not _ultra_kit(keys):return false
+	ultra_drafts[IDS[index]]=keys.duplicate()
+	return true
+
+# A seal has no stamp value. Only the most recent completed leg can advance
+# the run. A failed or repeated settlement cannot claim a second reward.
+func ultra_bank(index:int,leg:int,keys:Array,reserve:int)->bool:
+	if not ultra_open() or not cleared(index) or leg!=ultra_leg(index) or reserve<1 or reserve>20:return false
+	if not _ultra_kit(keys) or keys!=ultra_loadout(index):return false
+	var id:String=IDS[index]
+	var combined:=ultra_reserve(index)+reserve
+	var before:=_snapshot()
+	if leg==2:
+		ultra_seals[id]=maxi(combined,ultra_best(index))
+		ultra_runs.erase(id)
+	else:
+		var selected:=[]
+		selected.append_array(keys)
+		ultra_runs[id]={"leg":leg+1,"kit":selected,"reserve":combined}
+	return _commit(before,false,true)
+
+func ultra_forfeit(index:int)->bool:
+	if not ultra_open() or not cleared(index):return false
+	if not ultra_leg(index):return true
+	var before:=_snapshot()
+	ultra_drafts[IDS[index]]=ultra_loadout(index)
+	ultra_runs.erase(IDS[index])
+	return _commit(before,false,true)
 
 func capacity(index:int)->int:
 	if not available(index):return 0

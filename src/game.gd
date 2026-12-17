@@ -223,6 +223,7 @@ func set_loadout(keys:Array,portable:=false)->bool:
 # The van swaps a purchase permission. A crew with a live post must
 # finish its job or sell the post first, including the starter watch.
 func can_release(slot:int)->bool:
+	if line_contract==3:return false
 	if fitting!=CREW_VAN or relieved or phase!="build" or wave<RELIEF_WAVE or water<=0:return false
 	if slot<0 or slot>=loadout.size():return false
 	for tower in towers:
@@ -283,6 +284,9 @@ func _place(pos: Vector2, type: String) -> void:
 	tower.merge(field_stats(type,1) if line_contract>=0 else tower_stats(type,1))
 	tower.idle=0.
 	Crews.prepare(self,tower)
+	if line_contract==3 and map.equipment.has("ultra_priority") and can_change_priority(tower):
+		tower.priority=map.equipment.ultra_priority
+		tower.fixed_dial=true
 	if type in Siege.BASE:Siege.prepare(self,tower)
 	towers.append(tower)
 	sightings["t:"+type]=true
@@ -429,6 +433,7 @@ func start_wave() -> bool:
 
 
 func can_change_priority(t:Dictionary)->bool:
+	if t.get("fixed_dial",false):return false
 	return not t.is_empty() and not t.get("detector",false) and not (line_contract>=0 and t.type=="winch")
 
 func set_priority(id: int, choice: String) -> bool:

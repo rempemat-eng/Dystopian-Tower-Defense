@@ -288,6 +288,7 @@ func blocks_footing(p:Vector2)->bool:
 func reason(p:Vector2, installed:=false) -> String:
 	if not p.is_finite() or p.x<bounds.position.x or p.x>bounds.end.x or p.y<bounds.position.y or p.y>bounds.end.y:
 		return outside
+	if not installed and equipment.has("ultra_closed") and equipment.ultra_closed.has_point(p):return "Yard closed"
 	if airfield:
 		for path in [sky,ridge]:
 			if p.distance_to(Geometry2D.get_closest_point_to_segment(p,path[0],path[0].move_toward(path[16],2.09)))<1.84 or p.distance_to(Geometry2D.get_closest_point_to_segment(p,path[-1],path[-1].move_toward(path[-17],1.89)))<1.84:

@@ -9,7 +9,7 @@ const East=preload("res://src/regional/line/east_duty.gd")
 const Book=preload("res://src/regional/line/book.gd")
 const Training=preload("res://src/regional/line/trade.gd")
 
-static func issue(g,records:Book,index:int,short:=false)->bool:
+static func issue(g,records:Book,index:int,short:=false,ultra:=false)->bool:
 	if not records.available(index) or g.map.id!=Book.IDS[index]:return false
 	if not short:
 		g.convoy=g.convoy.duplicate(true)
@@ -20,7 +20,7 @@ static func issue(g,records:Book,index:int,short:=false)->bool:
 			# The upper line owns complete local dispatches and rigs.
 			g.dry_orders=true
 			g.convoy.merge({"z":DryJobs.BREAKER.duplicate(),"o":DryJobs.CHIEF.duplicate()})
-		if not Crews.apply(g,records.loadout(index)):return false
+		if not Crews.apply(g,records.ultra_loadout(index) if ultra else records.loadout(index)):return false
 		if index<4:West.apply(g)
 		elif index<8:East.apply(g)
 		if records.active and not Training.apply(g,records.active):return false
