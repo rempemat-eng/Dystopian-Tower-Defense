@@ -9,7 +9,6 @@ func _boot():
 	line_issue=func(_state,_legacy):pass
 	super()
 
-func contract_title()->String:return "Field test"
 func local_status(game:Game)->String:return game.rules.tool_status(game)
 
 # Time the same callback as play. No synthetic step or script-only substitute.

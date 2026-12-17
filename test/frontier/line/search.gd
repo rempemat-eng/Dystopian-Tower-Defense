@@ -218,7 +218,7 @@ func _record(g):
 func _run(request:Dictionary):
 	source=request
 	error=""
-	var index:=Book.IDS.find(request.get("site",""))
+	var index:=Book.FIRST_EIGHT.find(request.get("site",""))
 	row={"site":request.get("site",""),"id":request.get("id",""),"probe":request.get("probe","")}
 	if not request.get("side",{}) is Dictionary or not request.get("swap",{}) is Dictionary:
 		error="Expected swap and side dictionaries"
@@ -294,7 +294,7 @@ func _initialize():
 			return
 	if args.size()>2:cut=int(args[2])
 	if args[0]=="plans":
-		for i in Book.IDS.size():_emit(_order(i).duplicate(true))
+		for i in Book.FIRST_EIGHT.size():_emit(_order(i).duplicate(true))
 	else:
 		var file:=FileAccess.open(args[0],FileAccess.READ)
 		if not file:

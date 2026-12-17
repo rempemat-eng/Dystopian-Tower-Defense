@@ -20,7 +20,8 @@ static func issue(index:int,contract:int):
 	var g
 	if index<4:g=Previous.West.Game.new(index,difficulty,0,{},contract==1,contract==2)
 	else:
-		g=Previous.East.Route[Book.IDS[index]].make(difficulty)
+		if index<8:g=Previous.East.Route[Book.IDS[index]].make(difficulty)
+		else:g=load("res://src/regional/%s/register.gd"%Book.IDS[index]).make(difficulty)
 		Books.start(g,contract)
 	if not Previous.Issue.issue(g,record,index):return null
 	Shifts.apply(g,index,contract)
@@ -123,10 +124,10 @@ func shift(site:String,contract:int,style:String,speed:int):
 
 func _initialize():
 	var args:=OS.get_cmdline_user_args()
-	for site in (",".join(Book.IDS) if args.is_empty() else args[0]).split(","):
+	for site in (",".join(Book.FIRST_EIGHT) if args.is_empty() else args[0]).split(","):
 		for contract in ("0,1" if args.size()<2 else args[1]).split(","):
 			for style in ("good,weak" if args.size()<3 else args[2]).split(","):
-				if site not in Book.IDS or contract not in ["0","1"] or style not in ["good","weak"]:
+				if site not in Book.FIRST_EIGHT or contract not in ["0","1"] or style not in ["good","weak"]:
 					quit(2)
 					return
 				if contract=="1" and style=="weak":continue

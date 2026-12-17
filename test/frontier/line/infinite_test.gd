@@ -17,7 +17,7 @@ func trip(index:int,contract:int):
 	var label:="%s / %d   "%[g.map.id,contract]
 	var receipt:=Runs.Book.new(false)
 	for site in range(index+1):
-		receipt.results[Runs.Book.IDS[site]]={"Standard":Vector2i(2,13)}
+		receipt.results[Runs.Book.IDS[site]]={Runs.Book.CAMPAIGN:Vector2i(2,13)}
 	var before:=receipt.earned()
 	var stars:=receipt.total()
 	var delivered:=[]
@@ -74,7 +74,7 @@ func trip(index:int,contract:int):
 	check(receipt.earned()==before+3 and receipt.best_infinite(index)==held_total and receipt.cleared(index),label+"previous rewards survive")
 
 func _initialize():
-	for index in 8:
+	for index in Runs.Book.IDS.size():
 		for contract in 3:trip(index,contract)
 	print("Infinite: %d checks, %d failed"%[checks,failures])
 	quit(int(failures>0))

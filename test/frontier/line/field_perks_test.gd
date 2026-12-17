@@ -214,7 +214,8 @@ func final_tools():
 	expect(auger.get("drill_echo",0.)==1.25,"1.25 seconds of allied full hits")
 
 func _initialize():
-	expect(Game.Aim.NOTES.size()==21,"Roster changed")
+	var assigned:=preload("res://src/regional/line/trade.gd").KEYS
+	expect(Game.Aim.NOTES.size()==assigned.size() and assigned.all(func(k):return Game.Aim.NOTES.has(k)),"Targeting rules for every crew")
 	for job in Game.Aim.NOTES:
 		var card:Array=Cards.CARDS["t:"+job]
 		for field in 3:

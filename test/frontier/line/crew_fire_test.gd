@@ -38,6 +38,10 @@ func _release(g,t:Dictionary):
 	g._shoot(t)
 	if t.type=="blade":
 		for i in ceili(t.wind/g.TICK):g._shoot(t)
+	if t.type=="ball":
+		for i in ceili(g.Siege.SWING/g.TICK):g._shoot(t)
+	if t.type=="ferry_hand" and t.haul>0.:
+		for i in ceili(t.cross/g.TICK):g._shoot(t)
 	if t.type=="mortar":
 		for i in ceili(g.LOB_TIME/g.TICK):g._effects_step()
 
@@ -50,6 +54,8 @@ func _eligible(t:Dictionary,code:String)->bool:
 		"flak":return false
 		"comb":return code not in ["t","c"] and not (t.stage==6 and t.branch==1 and code not in ["c","h"])
 		"blade":return code!="t"
+		"ball":return code not in ["t","c"]
+		"ferry_hand":return code!="c"
 		"grit":return code=="b"
 		"capstan":return code in ["t","b"]
 		"decant","gang","scale":return code!="b"
@@ -124,7 +130,7 @@ func _matrix(g,post:Dictionary):
 		expect(g._valid(t,cab)==(job!="mortar"),"flyover shields the lower lane from lobs")
 		cab.height=Span.RISE
 		cab.segment=Span.TOE+24
-		expect(g._valid(t,cab)==(job!="blade"),"no sawing onto a raised deck")
+		expect(g._valid(t,cab)==(job not in ["blade","ball"]),"no ground swings onto a raised deck")
 		g.rules=home
 		t.x=point.x
 		t.z=point.y
@@ -170,7 +176,7 @@ func _initialize():
 	_online()
 	_shells()
 	_water()
-	expect(released==19*9,"all active fittings")
+	expect(released==Book.ISSUE.size()*9,"all active fittings")
 	print("Live fire | %d poses | %d accepted contacts | %d checks | %d failures"%[released,answered,checks,failed])
 	quit(int(failed>0))
 

@@ -41,7 +41,7 @@ func run_checks():
 		await line.process_frame
 		if desk.visible or desk.moving or not line.get_script():return fail(site+" selector")
 		var g=line.g
-		if not g or g.map.id!=site or not line.live or line.contract_title()!="Field test":return fail(site+" boot")
+		if not g or g.map.id!=site or not line.live or line.contract_title()!="Campaign":return fail(site+" boot")
 		if g.towers[0].type!=Gate.starter(site,["good","a","b"][i%3]):return fail(site+" kit")
 		if not line.rigs.scenery or not line.board or line.board.driver!=line:return fail(site+" desk")
 		if g.wave!=1 or g.phase!="build" or g.water!=20 or g.tower_types().size()!=6 or g.waves.size()<25:return fail(site+" setup")

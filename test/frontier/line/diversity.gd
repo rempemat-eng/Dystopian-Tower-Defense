@@ -230,7 +230,7 @@ func _initialize():
 	var args:=OS.get_cmdline_user_args()
 	var sites:=args[0] if args.size() else "all"
 	var request:=args[1] if args.size()>1 else "all"
-	for index in Book.IDS.size():
+	for index in Book.FIRST_EIGHT.size():
 		if sites!="all" and Book.IDS[index] not in sites.split(","):continue
 		for variant in ["a","b","spam","winch","mortar"]:
 			if index!=0 and variant=="winch":continue

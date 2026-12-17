@@ -1,12 +1,14 @@
 extends RefCounted
 ## Ferry arrivals. Capitals leave the inner ramp. A space means a fresh
 ## unloading window. Later boats dock side by side and alternate departures.
+## Pay 15 scrap from the fourth and fifth unloadings at the end of the
+## second. A lamp on the ramp still leaves time to refit before the first boat.
 const DAYS:=[
-	["Chain tight",.64,1.29,3.92,23,"bbrbr BRbrR rBbrB bBBrr Brrbb RbRrB","Put a gun on each landing. Both hoses take the same diesel."],
-	["Walking deck",.78,1.24,3.89,23,"BrrbB bbrRB BrBbr RrrBB rrbrb RbBRbr","The cradle crosses only when its own lane clears."],
+	["Chain tight",.64,1.29,3.92,23,"bbrbr BRbrR rBbrB bBBrr Brrbb RbRrB","Guard both slips. A lamp marks cabs on the outer ramp."],
+	["Walking deck",.78,1.24,3.89,38,"BrrbB bbrRB BrBbr RrrBB rrbrb RbBRbr","The cradle crosses only when its own lane clears."],
 	["Loose bridle",.79,1.19,3.93,22,"bblRr BRbrB Lbrrb RbBRr rlBrB BrrbRB","Cover the launch all the way from the ramp to the berth."],
-	["Half tide",.91,1.09,3.77,19,"brRbBV RRbrb LrrbB RbBRr rBrBr brbBRR","Inner Pontoon vans raise floats. Fold them or hold the cab longer."],
-	["Bottle return",.98,1.2,3.63,20,"BRrrb bBrRb bRrRr RbbrBB rrrbBB RbbBr","Use the light arrivals to refit before the first tanker."],
+	["Half tide",.91,1.09,3.77,12,"brRbBV RRbrb LrrbB RbBRr rBrBr brbBRR","Inner Pontoon vans raise floats. Fold them or hold the cab longer."],
+	["Bottle return",.98,1.2,3.63,12,"BRrrb bBrRb bRrRr RbbrBB rrrbBB RbbBr","Use the light arrivals to refit before the first tanker."],
 	["Red hose",1.12,1.09,3.69,17,"bhBrB BbrHrr rrRbB RrlrB rBrBB HbbrR brRr","Strip the floats and hold the tanker in the crossfire."],
 	["Salvage rights",1.24,1.05,3.63,12,"hsbBR BrbBr hrrBR VrrbB HSRrB rrBrB BrLBb","Keep the first wreck only until the Picker closes."],
 	["Tern island",1.17,1.07,3.72,16,"kbBkR BrbkB bRrRb bbBRBr kbBRr rBkkR BrbBr","Gliders come over the outer quay. Keep one gun free."],

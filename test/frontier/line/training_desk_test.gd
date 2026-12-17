@@ -42,7 +42,7 @@ func _test():
 	check(not desk.visible and not desk.refunding,"Dormant until opened")
 	desk.open(record)
 	for i in 2:await process_frame
-	check(desk.controls.size()>=25 and desk.index.size()==19,"Full register")
+	check(desk.controls.size()>=25 and desk.index.size()==Book.ISSUE.size(),"Full register")
 	for id in Book.ARCHIVE_ISSUE:
 		check(id not in desk.index and ("crew/"+id) not in desk.controls,"No selection of archived "+id)
 	click("spells")
@@ -56,13 +56,15 @@ func _test():
 	click("crew/nest")
 	key(KEY_ENTER)
 	check(desk.job=="nest" and not record.ranks and not record.unlocked("nest"),"Inspect a locked tree")
-	key(KEY_DOWN)
+	for i in range(desk.index.find("nest"),desk.index.size()):key(KEY_DOWN)
 	key(KEY_ENTER)
 	check(desk.job=="repeater" and not record.ranks,"Cannot overspend opening book")
 	for i in 8:
 		record.results[Book.IDS[i]]={}
 		record.challenges[Book.IDS[i]]=true
 		for mode in 3:record.results[Book.IDS[i]][Book.MODES[mode]]=Vector2i(3,15)
+	for id in Book.IDS:
+		if id not in Book.FIRST_EIGHT:record.results[id]={Book.CAMPAIGN:Vector2i(2,14)}
 	var initial:=record.balance()
 	key(KEY_S)
 	for i in 2:await process_frame

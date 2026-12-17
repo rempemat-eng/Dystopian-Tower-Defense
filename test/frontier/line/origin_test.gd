@@ -22,7 +22,7 @@ func _initialize():
 	_twin()
 	_transfer()
 	_trail()
-	expect(released==19*9,"all contact poses")
+	expect(released==Book.ISSUE.size()*9,"all contact poses")
 	print("Release points | %d poses | %d assemblies | %d checks | %d failures"%[released,surveyed.size(),checks,failed])
 	quit(int(failed>0))
 
