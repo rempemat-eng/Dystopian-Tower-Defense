@@ -31,6 +31,9 @@ func test_draw():
 		var view:SubViewport=stage.get_child(-1)
 		if view.msaa_3d!=stage.msaa_3d or view.find_world_3d()==stage.find_world_3d():return fail("Incorrect render target")
 		await RenderingServer.frame_post_draw
+		var shots:=view.get_children().filter(func(n):return n is Primer.FirstShot)
+		if shots.size()!=1 or shots[0].is_processing() or shots[0].flights.visible:return fail("Primer used live effects")
+		if shots[0]._particles<=0:return fail("Tracer was never drawn")
 		var calls:=view.get_render_info(Viewport.RENDER_INFO_TYPE_VISIBLE,Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME)
 		if calls<16:return fail("Primer did not draw all material families")
 		for i in 3:

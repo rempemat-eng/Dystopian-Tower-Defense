@@ -5,6 +5,21 @@ extends RefCounted
 ## its shadow atlas, a pick test, or a player's first frame.
 const Metal=preload("res://src/quarry_mesh.gd")
 
+# Ratchet's shot uses a canvas shader with both textured and untextured
+# geometry. A 3D flash alone leaves the tracer and smoke draw cold on ANGLE.
+# Reuse the real drawing code, without connecting a game or advancing it.
+class FirstShot extends "res://src/fx.gd":
+	func _ready():
+		super._ready()
+		set_process(false)
+		flights.hide()
+		_steam_density()
+
+	func _draw():
+		_particles=0
+		_tracer(Vector2(14,47),Vector2(77,43),.1,1.,1.)
+		_brass(Vector2(14,55),Vector2.RIGHT,12.,.1)
+
 static func _piece(view:SubViewport,mesh:Mesh,mat:Material,cell:int,shadow:bool):
 	var chip:=MeshInstance3D.new()
 	chip.mesh=mesh
@@ -129,6 +144,8 @@ static func prime(stage:SubViewport,light:DirectionalLight3D,camera:Camera3D,loc
 	tow._strand(Vector3(-1.,0.,1.4),Vector3(-.3,0.,1.4),.12,Color("535357"))
 	tow.end()
 	view.add_child(tow)
+	var shot:=FirstShot.new()
+	view.add_child(shot)
 	# Indexed positions and UVs only, identical to the header wash.
 	var data:=[]
 	data.resize(Mesh.ARRAY_MAX)
@@ -147,6 +164,7 @@ static func prime(stage:SubViewport,light:DirectionalLight3D,camera:Camera3D,loc
 	for chip in view.get_children():
 		if chip is MeshInstance3D:hold.append(chip.material_override)
 	hold.append(tow.material_override)
+	hold.append(shot.material)
 	stage.set_meta(key_id,hold)
 	# Give the driver both the first draw and the repeated, resident
 	# draw with every in-flight buffer. No waiting on a GPU fence in play.

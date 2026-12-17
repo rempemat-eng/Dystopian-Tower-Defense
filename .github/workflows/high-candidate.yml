@@ -1,0 +1,145 @@
+name: 2.0.1 • paired High candidate
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  timings:
+    runs-on: macos-15
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      matrix:
+        order: [forward, reverse]
+    env:
+      SITE: ${{ matrix.order }}
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        sparse-checkout: |
+          src
+          art
+          test
+          tools
+    - uses: actions/checkout@v4
+      with:
+        path: stock
+        ref: 1da1e96c0c2fa6db45dcf13fe7c43d0f259a9fb1
+        persist-credentials: false
+        sparse-checkout: |
+          src
+          art
+          test
+          tools
+    - name: Import stock and candidate on one host
+      run: |
+        set -euo pipefail
+        zip=Godot_v4.7.2-stable_macos.universal.zip
+        curl -fsSL --retry 3 -o "$RUNNER_TEMP/$zip" "https://github.com/godotengine/godot/releases/download/4.7.2-stable/$zip"
+        echo "c58a24e31d720be9d62f60cb5627c4e695fb72f21b0cfe1bc9ccaa9a3b3ba63e  $RUNNER_TEMP/$zip" | shasum -a 256 -c
+        ditto -x -k "$RUNNER_TEMP/$zip" "$RUNNER_TEMP"
+        engine="$RUNNER_TEMP/Godot.app/Contents/MacOS/Godot"
+        echo "GODOT=$engine" >> "$GITHUB_ENV"
+        for phase in stock candidate; do
+          source="$GITHUB_WORKSPACE"
+          if [[ "$phase" == stock ]]; then source="$source/stock"; fi
+          dir="$RUNNER_TEMP/$phase"
+          python3 tools/film/field.py "$dir" --source "$source"
+          cp -R "$GITHUB_WORKSPACE/tools/highwatch" "$dir/tools/"
+          (cd "$dir" && "$engine" --headless --import > "$RUNNER_TEMP/$phase-import.log")
+        done
+    - name: Measure midpoint and final in real time on the virtual display
+      run: |
+        set -euo pipefail
+        cd "$RUNNER_TEMP/candidate"
+        clang -fobjc-arc -fmodules -framework Cocoa -framework CoreGraphics tools/film/display.m -o "$RUNNER_TEMP/screen"
+        "$RUNNER_TEMP/screen" "$RUNNER_TEMP/index" & helper=$!
+        trap 'kill "$helper" 2>/dev/null || :' EXIT
+        for i in {1..100}; do
+          [[ -s "$RUNNER_TEMP/index" ]] && break
+          kill -0 "$helper" 2>/dev/null || break
+          sleep .1
+        done
+        SCREEN=$(cat "$RUNNER_TEMP/index" 2>/dev/null || echo 0)
+        export SCREEN
+        # Match the previous hosted survey and alternate build order on
+        # independent runners to check whether first use matters.
+        for phase in stock candidate; do
+          cd "$RUNNER_TEMP/$phase"
+          sed -i '' 's|^window/size/mode=2|window/size/mode=0\
+        window/size/borderless=true|;s|_override=1280|_override=1920|;s|_override=720|_override=1080|' project.godot
+        done
+        if [[ "$SITE" == forward ]]; then
+          scenes="stock-thaw candidate-thaw stock-beds candidate-beds stock-deadwater candidate-deadwater"
+        else
+          scenes="candidate-deadwater stock-deadwater candidate-beds stock-beds candidate-thaw stock-thaw"
+        fi
+        status=0
+        for scene in $scenes; do
+          road=${scene#*-}
+          cd "$RUNNER_TEMP/${scene%-*}"
+          log="$RUNNER_TEMP/$SITE-$scene.log"
+          failed=0
+          "$GODOT" --screen "$SCREEN" --windowed --resolution 1920x1080 --disable-vsync --max-fps 0 \
+            -s tools/highwatch/paired.gd -- "$road" probe 1920 1080 good > "$log" 2>&1 || failed=$?
+          python3 - "$log" <<'PY' || status=1
+        import gzip,base64,pathlib,sys
+        text=pathlib.Path(sys.argv[1]).read_text()
+        kept=[line for line in text.splitlines() if line.startswith(('PROXY ','TIMES '))]
+        errors=[line for line in text.splitlines() if line.startswith(('SCRIPT ERROR:','ERROR:'))]
+        if errors:
+            print('::error::'+' | '.join(errors)[:2400])
+            raise SystemExit(1)
+        if len([line for line in kept if line.startswith('PROXY ')])!=2:
+            print("::error::"+' '.join([s for s in text.splitlines() if s not in kept])[-2900:])
+            raise SystemExit(1)
+        # Keep the complete log in the artifact and split compressed
+        # notices by road to stay below GitHub's ten-per-step limit.
+        stream=base64.b64encode(gzip.compress(('\n'.join(kept)).encode())).decode()
+        log=pathlib.Path(sys.argv[1])
+        with log.with_suffix('.pair').open('w') as emit:
+            for n in range(0,len(stream),4000):
+                print('::notice::PAIR '+log.stem+' '+str(n)+' '+stream[n:n+4000],file=emit)
+        PY
+          grep '^PROXY ' "$log" || true
+          test "$failed" -eq 0 || status=1
+        done
+        cat "$RUNNER_TEMP/$SITE"-*.pair > "$RUNNER_TEMP/receipt" || status=1
+        exit "$status"
+    - name: Publish raw High intervals 1
+      if: always()
+      run: |
+        if [[ -s "$RUNNER_TEMP/receipt" ]]; then sed -n '1,10p' "$RUNNER_TEMP/receipt"; fi
+    - name: Publish raw High intervals 2
+      if: always()
+      run: |
+        if [[ -s "$RUNNER_TEMP/receipt" ]]; then sed -n '11,20p' "$RUNNER_TEMP/receipt"; fi
+    - name: Publish raw High intervals 3
+      if: always()
+      run: |
+        if [[ -s "$RUNNER_TEMP/receipt" ]]; then sed -n '21,30p' "$RUNNER_TEMP/receipt"; fi
+    - name: Publish raw High intervals 4
+      if: always()
+      run: |
+        if [[ -s "$RUNNER_TEMP/receipt" ]]; then sed -n '31,40p' "$RUNNER_TEMP/receipt"; fi
+    - name: Publish raw High intervals 5
+      if: always()
+      run: |
+        if [[ -s "$RUNNER_TEMP/receipt" ]]; then sed -n '41,50p' "$RUNNER_TEMP/receipt"; fi
+    - name: Publish raw High intervals 6
+      if: always()
+      run: |
+        if [[ -s "$RUNNER_TEMP/receipt" ]]; then sed -n '51,60p' "$RUNNER_TEMP/receipt"; fi
+    - name: Publish raw High intervals 7
+      if: always()
+      run: |
+        if [[ -s "$RUNNER_TEMP/receipt" ]]; then sed -n '61,70p' "$RUNNER_TEMP/receipt"; fi
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: hosted-high-${{ matrix.order }}
+        path: |
+          ${{ runner.temp }}/stock/test/season/mount.json
+          ${{ runner.temp }}/candidate/test/season/mount.json
+          ${{ runner.temp }}/${{ matrix.order }}-*.log
+        retention-days: 7

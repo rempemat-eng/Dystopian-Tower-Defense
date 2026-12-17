@@ -44,6 +44,7 @@ var spray:Array=[]
 var stacks:Array=[]
 var latches:Array=[]
 var cases:={}
+var first_boiler:Node3D
 var stain:=Coat.new()
 var old_time:=0.
 var previous:=0
@@ -795,6 +796,13 @@ func build_site(map):
 	_windbreak(b)
 	_yard_stock(b,preload("res://src/regional/workyards.gd").thaw)
 	fixed_surface.add_child(b.finish("CinderRoad"))
+	# The packed pattern does not include the moving lookout, heat or
+	# district finish. Commission the first boiler before traffic starts.
+	first_boiler=Stock.vehicle(true,0)
+	first_boiler.hide()
+	add_child(first_boiler)
+	stain.surface(first_boiler)
+	preload("res://src/district_finish.gd").dress(first_boiler,"boiler","thaw")
 
 func set_quality(tier:int):
 	quality=tier
@@ -807,12 +815,17 @@ func _model(code:int,job:String,grade:int,branch:int)->Node3D:
 		body.free()
 		body=null
 	if not body:
-		body=Stock.condenser(grade,branch) if grade else Stock.vehicle(job=="boiler",code)
+		if job=="boiler" and first_boiler:
+			body=first_boiler
+			first_boiler=null
+			body.show()
+		else:
+			body=Stock.condenser(grade,branch) if grade else Stock.vehicle(job=="boiler",code)
+			add_child(body)
+			stain.surface(body)
 		body.name=job+str(absi(code))
 		body.set_meta("fit",token)
 		cases[code]=body
-		add_child(body)
-		stain.surface(body)
 	body.set_meta("shown",true)
 	return body
 
