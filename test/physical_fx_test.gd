@@ -60,6 +60,14 @@ static func contrast(a:Color,b:Color)->float:
 	return (a.srgb_to_linear().get_luminance()+.05)/(b.srgb_to_linear().get_luminance()+.05)
 
 func _edges():
+	var from:=Vector2(364,217)
+	var to:=Vector2(91,193)
+	for tick in 10:
+		var age:=tick*.1
+		check(Fx._jet_point(from,to,age,0.)==from,"Monitor stream leaves its lip")
+		check(Fx._jet_point(from,to,age,1.)==to,"Spray meets the exact impact")
+		check(Fx._jet_point(from,to,age,.5).y<from.lerp(to,.5).y,"Water follows an arc")
+
 	# Native coverage is independent of magnification. Vary the viewport
 	# scale (including mixed-DPI windows), rotation and winding.
 	for count in [4,6]:
