@@ -87,8 +87,13 @@ func _station(b:B):
 	b.bay(PUMP,stock)
 	b.bay(SHED,[B.RUST,B.TIMBER,B.ZINC,B.RUST,B.CAST])
 	Yard.vent(b,PUMP+Y*1.664+X*.42,1.96)
-	Local.plate(b,PUMP+Y*1.23+Z*.925-X*.97,"BORE 11",1.12,.232,B.PATINA,.12)
-	Local.plate(b,SHED+Y*1.23+Z*.925-X*.94,"WIND 11",1.2,.232,B.CAST,.12)
+	# Carry both enamel plates past the eaves on the lintel brackets.
+	for building:Vector3 in [PUMP,SHED]:
+		for edge:float in [-1.376,-.55]:
+			var lintel:=building+X*edge+Y*1.238
+			b.beam(lintel+Z*.852,lintel+Z*1.195,.041,.045,B.CAST)
+	Local.plate(b,PUMP+Y*1.23+Z*1.193-X*.97,"BORE 11",1.12,.232,B.PATINA,.12)
+	Local.plate(b,SHED+Y*1.23+Z*1.193-X*.94,"WIND 11",1.2,.232,B.CAST,.12)
 	var tower:=SHED+X*.53-Z*.22+Y*1.568
 	b.block(tower,Vector3(.84,.25,.81),.028,B.CAST)
 	for d in [X,-X,Z,-Z]:
