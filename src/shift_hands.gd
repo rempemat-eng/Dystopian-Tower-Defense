@@ -125,7 +125,9 @@ func station(post:Node3D,job:String,level:int,branch:int):
 		platform.position=joint.position
 		match job:
 			"repeater":seat=Vector3(-.322,.018,.164)
-			"sight":seat=Vector3(-.244,-.056,.13)
+			"sight":
+				var slide:float=preload("res://src/depots.gd").SIGHT_SLIDE*joint.get_meta("assembly").size
+				seat=Vector3(-.244+slide,-.056,.13)
 			"pitch":seat=Vector3(-.107,-.292,.284)
 			"flak":seat=Vector3(-.277,-.073,.303)
 			"watch":seat=Vector3(-.23,-.037,.331)
@@ -270,7 +272,7 @@ func person(parent:Node3D,seat:Vector3,flat:=false,sitting:=true):
 	var cloth:=CLOTH
 	var cap:=HELMET
 	if flat:
-		cloth=Color("ad9b72")
+		cloth=Color("d0bc8a")
 	elif hood:
 		cap=Color("c39243") if task=="watch" else SEAM
 		cloth=Color("b28142") if task=="watch" else Color("798580")
@@ -289,7 +291,7 @@ func person(parent:Node3D,seat:Vector3,flat:=false,sitting:=true):
 	var shape:String={"mortar":"ear","rack":"tin","sight":"brim","watch":"rain","capstan":"hood","standpipe":"tin","winch":"cap","gang":"cap","grit":"hood","bell":"cap","decant":"wrap"}.get(task,"visor" if visor else "tin")
 	if task=="nest":shape=["wrap","cap","hood","tin","cap","ear"][uniform]
 	cap=paint.lerp(RIM,.28 if shape!="tin" else .47)
-	if flat:cap=Color("69503b")
+	if flat:cap=Color("914424")
 	if task=="nest" and uniform==2:cap=Color("5d746b")
 	if shape=="hood":cloth=Color("6c7c76")
 	var width:float=1.+(.061 if task in ["winch","grit","pitch"] or uniform==2 else -.083 if flat or task=="bell" or uniform==1 else 0.)
@@ -301,6 +303,8 @@ func person(parent:Node3D,seat:Vector3,flat:=false,sitting:=true):
 	Tailor.face(jacket,head,ahead_dir,crown,cap,shape,(uniform+Mark.DEPTS[task])%4)
 	match task:
 		"sight":
+			# A canvas yoke breaks the jacket outline viewed from above.
+			jacket.beam(-X*.052+Y*.146-Z*.049,-X*.052+Y*.146+Z*.049,.022,.026,Color("66503b"))
 			jacket.pipe(Y*.168,Y*.202,.069,Color("955036"),12,.052)
 			jacket.beam(-X*.041+Y*.187,-X*.058+Y*.083,.039,.012,Color("733d28"))
 		"pitch","blade","sorter":

@@ -5,6 +5,9 @@ extends RefCounted
 const LIBRARY:=preload("res://art/crew_shift.res")
 const Props:=preload("res://src/props.gd")
 const LIFT:=.314
+# The pivot stays over the stand. The marksman and the optical axis
+# run forward together on a 309 mm stay (tools/crews/bench.py).
+const SIGHT_SLIDE:=.309
 var catalog:Dictionary=LIBRARY.get_meta("assemblies")
 var _surface:=StandardMaterial3D.new()
 
@@ -184,7 +187,9 @@ static func origin(type:String,level:int,branch:int,angle:float)->Vector3:
 			end=Vector3(1.9,.41,0.) if variant==4 else Vector3(1.38,.10,0.)
 		"mortar":
 			end=Vector3(.35,1.92,0.) if variant==4 else Vector3(.53,1.63,0.)
-		"sight":end=Vector3(.851,.034,0.)
+		"sight":
+			var muzzle:=1.021 if variant==0 else (1.133 if variant<=2 else 1.057)
+			end=Vector3(SIGHT_SLIDE+muzzle,.034,0.)
 		# Work from a real outlet. The centre of a forked rail, a
 		# pair of feeds or a flak fan can be open air between them.
 		"rack":

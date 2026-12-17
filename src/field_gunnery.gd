@@ -276,35 +276,35 @@ static func _pitch(b,n:int,q:bool,e:bool):
 			b.beam(ends+X*.31+Z*.09,at-Z*.21,.055,.055,GUN)
 
 static func _sight(post:Node3D,b,n:int,q:bool,e:bool):
-	# The spotting glass is low enough to keep the rifle's sweep open.
-	var foot:=Vector3(.894 if n==6 and e else .866,.11,0)
+	# A folding spotting glass at the corner of the apron. A single
+	# outboard lens lets the rifle remain the longest line on the post.
+	var foot:=Vector3(.826,.109,.016)
+	var axis:=Vector3(.81,.0,-.586).normalized()
 	_tie(b,foot)
-	var tip:=foot+Y*.072
-	for sign_:float in BOTH:
-		var leg:=foot+Z*.294*sign_
-		_tie(b,leg,.093)
-		b.beam(leg,tip,.041,.038,GUN)
-	b.pipe(foot,tip,.034,BRASS)
-	for d:float in BOTH:
-		var lens:=tip+Z*.102*d
-		b.pipe(lens-X*.196,lens+X*.11,.044,GREEN,14,.085)
-		b.pipe(lens+X*.036,lens+X*.131,.09,HAMMER,14)
-		b.pipe(lens+X*.13,lens+X*.14,.082,MOUTH,14)
-		b.pipe(lens+X*.139,lens+X*.142,.048,GREEN,14)
-		b.pipe(lens-X*.222,lens-X*.131,.037,BRASS)
-	b.pipe(tip-Z*.141,tip+Z*.141,.041,HIDE)
+	var tip:=foot+Y*.082
+	for s:float in BOTH:
+		var pad:=foot+Z*.211*s
+		_tie(b,pad,.089)
+		b.beam(pad,tip,.035,.031,GUN)
+	b.pipe(foot,tip,.032,BRASS)
+	b.pipe(tip-axis*.167,tip+axis*.129,.038,GREEN,16,.062)
+	b.pipe(tip-axis*.203,tip-axis*.131,.036,MOUTH,12)
+	b.pipe(tip+axis*.077,tip+axis*.163,.066,HAMMER,16)
+	b.pipe(tip+axis*.13,tip+axis*.151,.07,GUN,16)
+	b.pipe(tip+axis*.163,tip+axis*.169,.055,MOUTH,16)
+	b.pipe(tip+axis*.169,tip+axis*.171,.039,GREEN,16)
 	if n>=3:
-		for s:float in BOTH:
-			var rim:=Z*.878*s
-			var height:=.234 if n==6 and e else .252
-			for d:float in BOTH:_tie(b,rim+X*.37*d+Y*(height-.013),.101)
-			for i in 8:
-				if s>0 and (i<3 or i>5):continue
-				var pt:=rim+Y*height+X*.126*(i-3.5)
-				var toe:=pt-X*(i-3.5)*.026-Z*(.018+.013*absf(i-3.5))*s-Y*(height-.112+.02*cos(i*8.))
-				b.beam(pt,toe,.131,.038,([HIDE,Color("827459"),GREEN,DUST][(3*i+1)%4]))
-				b.beam(pt-Y*.036,toe-X*.01,.021,.042,HIDE)
-			b.pipe(rim+Y*(height-.011)-X*.546,rim+Y*(height-.011)+X*.542,.035,HAMMER)
+		# The skirt wraps two rear corners. Leave the approach open.
+		for sign_:float in BOTH:
+			var back:=Vector3(-.437,.207,sign_*.868)
+			var end:=back+Vector3(.504,-.012,-.075*sign_)
+			_tie(b,back,.084)
+			_tie(b,end,.084)
+			b.pipe(back,end,.019,GUN)
+			for i in 5:
+				var tip_:Vector3=back.lerp(end,.1+i*.2)
+				var edge:=tip_-Y*(.116+.019*sin(i*8.))-Z*sign_*(.027+.015*i)
+				b.beam(tip_,edge,.107,.023,[HIDE,Color("827459"),GREEN,DUST][i%4])
 	if not q and not e:return
 	# Both tall fittings belong on the traversing litter. A fixed vane
 	# or guard on the west edge would stand in the rifle's firing arc.
@@ -315,8 +315,8 @@ static func _sight(post:Node3D,b,n:int,q:bool,e:bool):
 		var heel:=Vector3(-.467,.585*rise-.142,.398)
 		var leg:=heel-X*.069
 		var top:=leg+Y*.312
-		for h in [.046,.109]:
-			mobile.beam(heel-X*.0126-Y*h,leg-Y*h,.017,.018,HAMMER)
+		for h in [.068,.116]:
+			mobile.beam(heel-X*.0122-Y*h,leg-Y*h,.017,.018,HAMMER)
 		mobile.pipe(leg-Y*.121,leg,.026,GUN,10)
 		mobile.pipe(leg,top,.017,HAMMER,10)
 		mobile.pipe(top-Y*.022,top+Y*.029,.026,BRASS,10)
@@ -325,17 +325,20 @@ static func _sight(post:Node3D,b,n:int,q:bool,e:bool):
 			var c:=top+Vector3(-.047*(i+1),-.068-.003*(i+1)*(i+1),.051*(i+1))
 			mobile.pipe(a,c,.074-i*.007,DUST if i!=1 else TRIM,12,.067-i*.007)
 	else:
-		# Sheet steel cheeks on the folding canvas rails, leaving the
-		# central channel open and the operator below the rolled rim.
-		for d:float in BOTH:
-			var rail:=Vector3(-.226,-.178+.273*rise,.053+d*.428)
-			var pad:=rail+Z*d*.067
-			for j:float in BOTH:
-				var stud:=rail+X*.249*j+Y*.009
-				mobile.pipe(stud+Z*d*.0216,stud+Z*d*.112,.011,BRASS,8)
-			mobile.beam(pad-X*.33,pad+X*.369,.059,.218,GREEN)
-			mobile.beam(pad-X*.345+Y*.11,pad+X*.381+Y*.11,.072,.029,HAMMER)
-			mobile.beam(pad-X*.314+Z*d*.031,pad+X*.369+Z*d*.031,.012,.04,TRIM)
+		# Folded scrap cheeks clamp to either side of the low rear
+		# skid. A battered nose runs down to each side of the elbow.
+		for sign_:float in BOTH:
+			var rail:=Vector3(-.276,-.123,.077+sign_*.31)
+			var pad:=rail+Z*sign_*.081
+			for d:float in BOTH:
+				var pin:=rail+X*.122*d
+				mobile.pipe(pin+Z*sign_*.0237,pin+Z*sign_*.09,.012,BRASS,8)
+			for j in 3:
+				var start:=pad+X*(j-1)*.127
+				var upper:=start+Vector3(-.012,.151*rise-.039*j,0.)
+				mobile.beam(start,upper,.137,.026,GREEN if j!=1 else Color("665b4a"))
+				mobile.beam(upper,upper+Y*.019,.137,.035,HAMMER)
+				mobile.pipe(start+Y*.033+Z*.015*sign_,start+Y*.033+Z*.021*sign_,.008,BRASS,7)
 	M.part(post,post.get_node("Head"),mobile,"Hide")
 
 static func _pit(b,n:int,q:bool,e:bool):

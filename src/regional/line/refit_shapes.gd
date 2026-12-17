@@ -78,24 +78,32 @@ static func mount(b,job:String,level:int,branch:int):
 					lantern(b,top,X,.124)
 			if not q:b.beam(Vector3(-.253,.497*rise,-.327),Vector3(-.253,.497*rise,.327),.062,.059,STEEL)
 		"sight":
-			# Rotate the angled canvas and low side screens with the litter.
+			# The shooter's back, face and glass stay visible from above.
+			# All tall pieces are aft of the boots on the moving cradle.
 			if q:
-				for s:float in SIDES:
-					var heel:=Vector3(-.467,-.142,.056+.342*s)
-					var cap:=heel+Y*.585*rise
-					b.beam(heel,cap,.024,.022,IRON)
-					b.beam(heel-Y*.035,heel-Z*.194*s-Y*.035,.029,.079,IRON)
-					b.beam(cap,cap+X*.453-Y*.076,.022,.023,IRON)
-				for j in 7:
-					var u:=Vector3(-.478,.585*rise-.135,-.244+j*.1)
-					b.beam(u,u+X*.48-Y*.078,.101,.018,GREEN.lightened(.053*(j%3)))
+				var heel:=Vector3(-.467,-.142,.398)
+				var cap:=heel+Y*.585*rise
+				b.beam(heel,heel-Z*.316,.049,.041,IRON)
+				b.beam(heel,cap,.024,.022,IRON)
+				b.beam(heel+Y*.225,heel-Z*.183,.032,.037,STEEL)
+				for h in [.05,.147]:
+					b.pipe(heel+Y*h,heel+Y*(h+.029),.031,BRASS,10)
+				# Rolled range chart tied to the vane stanchion.
+				b.pipe(cap-Y*.039,cap+Y*.019,.033,STEEL,10)
+				b.pipe(cap-Y*.035,cap-Y*.004,.035,RED,10)
 			else:
-				for s:float in SIDES:
-					var heel:=Vector3(-.226,-.178,.053+.345*s)
-					var lip:=heel+Vector3(0,.273*rise,.083*s)
-					b.beam(heel,lip,.821,.046,CANVAS)
-					b.beam(lip-X*.406,lip+X*.406,.042,.043,IRON)
-					b.beam(heel-Z*s*.211,heel,.065,.034,IRON)
+				# Skids and knee-height side rests, open ahead of the
+				# elbows. No sheet across the cheek, sight or muzzle.
+				for side:float in SIDES:
+					var rail:=Vector3(-.276,-.123,.077+side*.31)
+					b.beam(rail,rail-Z*side*.192,.039,.048,IRON)
+					b.beam(rail-X*.135,rail+X*.206,.047,.029,IRON)
+					for x in [-.123,.123]:
+						var stud:Vector3=rail+X*x
+						b.pipe(stud,stud+Y*.083,.017,STEEL,9)
+					b.pipe(rail-X*.172+Y*.082,rail+X*.171+Y*.082,.048,Color("745b3f"),15)
+					for x in [-.128,.113]:
+						b.pipe(rail+X*x+Y*.082,rail+X*(x+.028)+Y*.082,.051,IRON,12)
 		"mortar":
 			if q:
 				for s:float in SIDES:

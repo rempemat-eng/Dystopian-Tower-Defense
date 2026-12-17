@@ -15,6 +15,54 @@ func check(ok:bool,note:String):
 
 func _initialize():call_deferred("run")
 
+# Keep the actual rifle unobstructed at every paid step, including
+# the moving wind sock and the low rests. The rest of the cycle is
+# sampled in test/survey/all_stages.gd.
+func line_check(depot:RefCounted,stage:int,branch:int):
+	var level:=1 if stage<4 else (3 if stage==6 else 2)
+	var label:="%d / %d"%[stage,branch]
+	var body:Node3D=depot.spawn("sight"+str(level),root,branch)
+	Depot.lay_out(body,"sight")
+	var head:=body.get_node("Head") as MeshInstance3D
+	head.rotation.y=0.
+	Review.Hands.attend(body,"sight",level,branch,{"stage":stage},0.)
+	var hands:=body.get_node("Watch") as Review.Hands
+	var crown:Vector3=hands.coat.to_global(Vector3(-.006,.268,0.))
+	var start:=Depot.origin("sight",level,branch,0.)
+	check(start.x-crown.x>.292,"Short or detached barrel "+label)
+	for full in [false,true]:
+		Depot.detail(head,full)
+		Depot.detail(body.get_node("Plinth"),full)
+		# The muzzle face is the foremost surface at the bore axis.
+		var front:=head.position.x+head.get_aabb().end.x
+		check(absf(front-start.x)<.004,"Wrong origin "+label)
+		var fixed:=PackedVector3Array()
+		var moving:=PackedVector3Array()
+		for obj:MeshInstance3D in body.find_children("*","MeshInstance3D",true,false):
+			if not obj.is_visible_in_tree() or hands.worker.is_ancestor_of(obj):continue
+			var faces:PackedVector3Array=obj.global_transform*obj.mesh.get_faces()
+			if obj==head or head.is_ancestor_of(obj) or hands.platform.is_ancestor_of(obj):
+				moving.append_array(faces)
+			else:fixed.append_array(faces)
+		var obstacles:=TriangleMesh.new()
+		var seat:=TriangleMesh.new()
+		check(obstacles.create_from_faces(fixed) and seat.create_from_faces(moving),"Geometry "+label)
+		# An overhead sheet must never be allowed to hide the marksman,
+		# the eyepiece or the back of his working jacket.
+		for point in [crown,crown-Vector3.RIGHT*.1,start-Vector3.RIGHT*.239]:
+			var p:Vector3=point+Vector3.UP*.113
+			check(seat.intersect_segment(p,p+Vector3.UP).is_empty(),"Roof over shooter "+label)
+		var clear:=true
+		for step in 360:
+			var yaw:=-step*TAU/360.
+			var muzzle:=head.position+(start-head.position).rotated(Vector3.UP,yaw)
+			var target:=Vector3(2.,.18,0.).rotated(Vector3.UP,yaw)
+			if not obstacles.intersect_segment(muzzle,target).is_empty():clear=false
+			var local:=head.position+(target-head.position).rotated(Vector3.UP,-yaw)
+			if not seat.intersect_segment(start+Vector3.RIGHT*.006,local).is_empty():clear=false
+		check(clear,"Furniture in the firing lane "+label)
+	body.free()
+
 func verify():
 	var g:=Game.new()
 	g.towers.clear()
@@ -31,6 +79,9 @@ func verify():
 			break
 	check(found,"Need an open 2 m test bay")
 	var depot:=Depot.new()
+	for stage in [1,2,3]:line_check(depot,stage,-1)
+	for stage in [4,5,6]:
+		for branch in [0,1]:line_check(depot,stage,branch)
 	var e:=g._make_enemy(g.convoy.h,999999)
 	for rev in 5:
 		var level:int=[1,2,3,2,3][rev]

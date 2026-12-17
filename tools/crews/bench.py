@@ -233,48 +233,25 @@ def _shade(h,hi):
     beam((-.349,-1.321,h),(-.349,-1.147,h-.031),.069,.067,'iron')
 
 def _profile(k=0):
-    # Irregular two-ended hide. A taut rear selvage, sagging diagonal
-    # matches and gaps in the snagged strips break the rectangular silhouette.
-    posts=[(-1.39,.34,.434),(-1.28,-.92,.562),(.19,-.83,.505)]
-    if k in (1,2): posts[0]=(-1.39,.34,.68)
-    for x,y,z in posts:
-        cyl((x,y,-.438),(x,y,z),.027,'iron',9)
-        box((x,y,-.42),(.114,.12,.09),'wood',.009)
-    for y in (-.902,.371):
-        beam((-1.391,y,-.435),(.239,y,-.435),.066,.081,'iron')
-        beam((-.908,y,-.436),(-.025,0,-.477),.098,.082,'steel')
-    for x in (-1.34,.187):
-        beam((x,.401,-.437),(x,-.937,-.437),.067,.06,'timber')
-    a,b,c=map(Vector,posts)
-    d=Vector((-.15 if k<3 else -.52,.22,.406))
-    beam(a,d,.029,.042,'wood')
-    beam(b,c,.033,.04,'wood')
-    wire([a,b,c,d,a],.013,'twine')
-    def snag(i,j):
-        u,v=i/13.,j/11.
-        pt=a.lerp(d,u).lerp(b.lerp(c,u),v)
-        pt.z-=(.052+.027*sin(u*21.))*sin(pi*u)*sin(pi*v)
-        return pt
-    for i in range(14):wire([snag(i,j) for j in range(12)],.008,'twine')
-    for j in range(12):wire([snag(i,j) for i in range(14)],.007,'twine')
-    # At Low, individual net squares disappear during decimation.
-    # Retain the shade as staggered canvas patches with a split downwind edge.
-    if LOW_SHADE:
-        for i,j,w,h in [(0,0,4,5),(0,5,3,4),(4,1,5,5),(4,7,4,4),(10,2,3,6),(9,8,3,2)]:
-            mesh([snag(i,j),snag(i+w,j),snag(i+w,j+h),snag(i,j+h)],[(3,2,1,0)],'canvas')
-    rng=Random(773+k)
-    for i in range(13):
-        for j in range(11):
-            if rng.random()<(.33 if k<3 else .16):continue
-            if LOW_SHADE:continue
-            mesh([snag(i,j),snag(i+1,j),snag(i+1,j+1),snag(i,j+1)],[(3,2,1,0)],
-                rng.choice(['#7d7850','#a89370','#565742','#55493e','#706341']))
-    if k in [1,2]:
-        wire([c,a],.018,'twine')
-        for h in range(3):beam(a.lerp(b,h*.14),a.lerp(b,h*.14)+Vector((-.061,.005,.28)),.033,.031,'wood')
-    if k>=3:
-        for i in range(2):
-            cyl(a.lerp(b,.31+i*.21),a.lerp(b,.31+i*.21)+Vector((.63,0,.06)),.112,'canvas',10)
+    # The shade is stowed when shooting. A roll lashed to the rear
+    # crossmember leaves the scope, face, coat and both hands in daylight.
+    box((-.219,-.271,-.489),(1.78,.719,.084),'timber',.008)
+    for y in (-.54,.035):
+        beam((-1.15,y,-.522),(.361,y,-.522),.065,.054,'iron')
+    for x in (-1.147,.267):
+        beam((x,.149,-.518),(x,-.808,-.518),.071,.077,'wood')
+    if k in (1,2):
+        for y in (-.747,.084):
+            beam((-1.131,y,-.514),(-1.671,y,-.292),.044,.049,'iron')
+        cyl((-1.659,-.787,-.26),(-1.659,.124,-.26),.099,'canvas',15)
+        for y in [-.72,-.183,.053]:
+            cyl((-1.659,y,-.26),(-1.659,y+.034,-.26),.111,'leather',12)
+    # Front shoe and the dark hardwood stay are tied to a single,
+    # central turntable. The breech and grip travel with the man.
+    beam((-1.054,-.279,-.56),(.439,-.039,-.558),.116,.079,'iron')
+    cyl((-.309,0,-.593),(-.309,0,-.492),.234,'steel',21)
+    cyl((-.309,0,-.545),(-.309,0,-.509),.256,'iron',21)
+
     # Dark miniature silhouette, carried together with its canvas rest.
     box((.052,0,.009),(.521,.096,.103),'tar',.021)
     # Carved, stepped profile. The two faces share the same outline.
@@ -298,8 +275,18 @@ def _profile(k=0):
     for x in (-.071,.141):box((x,0,.088),(.042,.079,.098),'steel',.004)
     ring((-.136,0,.143),(1,0,0),.054,.012,'steel')
     ring((.227,0,.143),(1,0,0),.051,.011,'leather')
-    cyl((.247,0,.034),(.822,0,.034),.034,'tar',14,.005,.024)
-    cyl((.742,0,.034),(.851,0,.034),.039,'iron',16)
+    # A long blued barrel, barrel band and recessed muzzle. The three
+    # tips here must agree with the in-game release in depots.gd.
+    tip=1.133 if k in (1,2) else 1.057 if k else 1.021
+    cyl((.247,0,.034),(tip if LOW_SHADE else tip-.02,0,.034),.038,'tar',16,.004,.027)
+    cyl((.262,0,.034),(.426,0,.034),.046,'iron',16)
+    for x in [.314,.368,tip-.178]:
+        cyl((x,0,.034),(x+.018,0,.034),.046 if x>.4 else .05,'steel',16)
+    cyl((tip-.143,0,.034),(tip-.014,0,.034),.047,'iron',16)
+    for x in [tip-.125,tip-.091,tip-.057]:
+        cyl((x,0,.034),(x+.014,0,.034),.049,'tar',16)
+    cyl((tip-.025,0,.034),(tip-.003,0,.034),.052,'edge',16)
+    cyl((tip-.006,0,.034),(tip,0,.034),.033,'tar',16)
     box((.017,0,.091),(.209,.067,.068),'iron',.011)
     cyl((-.136,0,.143),(.216,0,.143),.054,'tar',16)
     brim=.23+(.086 if k in [1,2] else .042 if k else 0.)
@@ -362,17 +349,19 @@ def _timbers(h,rng):
             beam((-1.791,y,.033),(-1.426,y,h+.427),.066,.068,'pine')
         for i in range(1,7):
             beam((-1.79+i*.046,.335,.288*i),(-1.79+i*.046,.956,.288*i),.067,.072,'wood')
-        sheet(.611,-1.078,.809,1.465,1.029,'blue')
-        sheet(1.339,.357,.753,1.181,.84,'teal',pi/2)
-        sheet(-.678,1.036,1.171,1.364,.842,'steel')
+        # Open braced trestle. The ladder and the through truss show
+        # what supports the high seat even at the normal play camera.
+        for side in [-1,1]:
+            beam((-1.306,side*1.007,.265),(1.306,side*1.007,.265),.107,.092,'wood')
+            for x in [-1.29,1.29]:
+                box((x,side*1.007,1.358),(.187,.21,.095),'iron',.01)
+                bolt(x,side*1.11,1.352)
         for i in [-1,1]:
             beam((1.61,i*1.419,.048),(1.283,i*1.013,h-.105),.098,.104,'iron')
             box((1.61,i*1.419,.053),(.311,.304,.119),'rust')
-        _chest(-.973,-.539,0,.164,'oxide')
-        _chest(-.875,-.558,.378,-.046,'green')
         for x in [.361,.919]:
-            beam((x,-1.089,.907),(x,-1.251,.907),.082,.102,'iron')
-        _plate(.641,-1.261,.907,'L – 04','blue')
+            beam((x,-1.014,h-.251),(x,-1.253,h-.251),.082,.102,'iron')
+        _plate(.641,-1.261,h-.251,'L – 04','blue')
     else:
         sheet(-.889,-1.179,h-.049,1.184,.537,'teal')
         sheet(.408,-1.184,h-.016,1.49,.622,'iron')
@@ -387,17 +376,15 @@ def rifle(k):
     rng=Random(137+k)
     _timbers(h,rng)
     # Leave the rotating litter clear. The bags travel with the operator.
-    cyl((0,-.124,h),(0,-.124,h+.568),.166,'iron',18)
-
-    group(lambda: _profile(WATCH_TIER),(0,-.211,h+.942),-.164)
+    cyl((0,-.211,h),(0,-.211,h+.428),.166,'iron',18)
+    cyl((0,-.211,h+.119),(0,-.211,h+.269),.207,'steel',18)
+    def carriage():
+        group(lambda: _profile(WATCH_TIER),(.309,0,0))
+    group(carriage,(0,-.211,h+.942),-.164)
     # One course at deck level. The cover, mat and spotter turn as one.
     for i in [-1,1]:
         for n in range(3):
             bag(-.941+n*.937,i*1.037,h+.119,rng.uniform(-.051,.051),rng)
-    if k==1:
-        sheet(.012,-1.104,h-.393,.891,.504,'blue')
-    elif k==2:
-        sheet(-1.072,-1.21,h+.013,.791,.28,'blue')
-    else:
+    if k==0:
         bag(-1.104,-1.408,.129,-.046,rng)
         bag(-.132,-1.43,.127,.125,rng)
