@@ -1077,6 +1077,7 @@ func sync(game: Game,time: float) -> void:
 		_sky_light()
 		set_quality(_quality)
 	var joining:=_session != game.get_instance_id()
+	if joining:preload("res://src/start_draw.gd").prime(self,sun.shadow_enabled)
 	if joining:
 		if not receiving or receiving.site!=game.map.id or receiving.resource_id!=game.reserve_id:
 			if receiving:receiving.free()
