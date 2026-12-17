@@ -221,7 +221,7 @@ static func effects(job:String,tip:int)->Dictionary:
 				m.focus=m.focus.duplicate()
 				for k in 3:m.focus[k]*=tier.focus[k]
 			else:
-				assert(key in ["hold","reach","linger","strip","cart","push"])
+				assert(key in ["hold","reach","linger","strip","cart","push","rinse"])
 				m[key]+=tier[key]
 	return m
 

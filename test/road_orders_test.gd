@@ -73,7 +73,12 @@ func crossing():
 	far.distance=arms[0]-3.
 	var picker:=g._make_enemy(g.convoy.s,10)
 	picker.distance=arms[1]-2.
-	check(g.contested(w) and "Picker 2.0 m" in ui.wreck_hint(w),"Warn for the nearer vehicle on the other arm")
+	# An unclaimed wreck shows the payoff and approaching driver. Exact
+	# distances and the time remaining are shown during a reel.
+	var choice:=ui.wreck_hint(w)
+	check(g.contested(w) and is_equal_approx(g.load_approach(picker,w),2.) and "Picker approaching" in choice,
+		"Warn for the nearer vehicle on the other arm")
+	check("Take %d now or risk up to %d"%[w.value,Game.WRECK_CAP] in choice,"Show the current value and the risk ceiling")
 	w.reeling=1
 	w.wound=.25
 	var race:=ui.wreck_hint(w)
@@ -81,10 +86,10 @@ func crossing():
 	check((ui.font.get_string_size(race,HORIZONTAL_ALIGNMENT_LEFT,-1,18).x+40.)*1.15<1240.,"Race fits at maximum UI scale")
 	w.reeling=-1
 	picker.distance+=3.
-	check("Bowser 3.0 m" in ui.wreck_hint(w),"Never warn for a vehicle ahead")
+	check(g.load_approach(picker,w)==INF and is_equal_approx(g.load_approach(far,w),3.) and "Bowser approaching" in ui.wreck_hint(w),"Never warn for a vehicle ahead")
 	g.toggle_sweep()
 	far.distance-=2.
-	check(g.contested(w) and "Bowser 5.0 m" in ui.wreck_hint(w),"Same inclusive 5 m behind for the crew")
+	check(g.contested(w) and is_equal_approx(g.load_approach(far,w),5.) and "Bowser approaching" in ui.wreck_hint(w),"Same inclusive 5 m behind for the crew")
 	far.distance-=.01
 	check(not g.contested(w) and "arriving" in ui.wreck_hint(w),"Safe clock when both arms are clear")
 

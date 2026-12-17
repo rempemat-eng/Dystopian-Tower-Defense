@@ -4,6 +4,15 @@ extends SceneTree
 const Watch=preload("res://src/benchmark.gd")
 const Main=preload("res://src/main.gd")
 const Map=preload("res://src/map.gd")
+
+# Exercise the real last sample, completion and panel draw without ever
+# replacing a player's benchmark file with synthetic timings.
+class MemoryWatch extends Watch:
+	var reports:=PackedStringArray()
+	func _write()->bool:
+		reports.append(paper)
+		return true
+
 var checks:=0
 var errors:=0
 
@@ -100,6 +109,18 @@ func run():
 	b.set_process(false)
 	check(b.profile.path=="" and b.profile!=title.profile,"No checkpoint target")
 	check(Map.pitch==Map.PITCH and Map.magnification==1.,"Fixed Standard Fit")
+	b._process(.1)
+	for i in b.WARM_FRAMES:b._process(.1)
+	b._sample(b.meter.start+Watch.SLICE+1000)
+	check(b.samples.size()==1 and b.stage==b.Stage.LOAD,"First stop reached the next load")
+	b._notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	check(b.stage==b.Stage.ERROR and not b.saved and previous==files(),"Interrupted tests never publish a partial file")
+	key(b,KEY_ESCAPE)
+	for i in 3:await process_frame
+	check(title.can_process() and title.visible,"Return to title after an interrupted watch")
+	b=MemoryWatch.new()
+	b.open(title)
+	b.set_process(false)
 	var first:=[]
 	for n in 24:
 		var tier:=floori(n/8.)
@@ -124,19 +145,21 @@ func run():
 		b._sample(start+600_000)
 		check(is_equal_approx(b.clock,b.LEAD_IN[site]+.6) and b.meter.count==2,"A slow frame advances its full wall time")
 		check(b.meter.entry().worst==590.,"Worst frame is not simulation-clamped")
+		b._sample(start+Watch.SLICE+1000)
+		check(g.phase=="wave" and g.enemies.size()>=4,"Traffic until the last sample")
 		if n<23:
-			b._sample(start+Watch.SLICE+1000)
 			check(b.stage==b.Stage.LOAD and b.samples.size()==n+1,"Automatic transition")
-			check(g.phase=="wave" and g.enemies.size()>=4,"Traffic until the last sample")
+			check(b.reports.is_empty(),"No incomplete report")
 		else:
-			var report:String=b.report()
+			check(b.stage==b.Stage.DONE and b.readings.size()==3 and b.samples.size()==24,"Complete all presets before drawing results")
+			var report:String=b.paper
+			check(b.saved and b.reports.size()==1 and b.reports[0]==report,"Submit exactly one complete report")
 			for term in ["Low ","Medium ","High ","average","worst","1% low FPS","Compatibility" if DisplayServer.get_name()!="headless" else "window","world"]+Watch.Book.NAMES:
 				check(term in report,"Report includes "+term)
-			b._notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
-			check(b.stage==b.Stage.ERROR and not b.saved,"Interrupted tests never publish a partial file")
 	check(not b.effects_layer.visible and not b.wind.visible and not b.ground.visible and not b.navigation.visible,"No flying receipts, markers or navigation over the frozen panel")
-	b.stage=b.Stage.DONE
 	b._process(1.)
+	for i in 2:await process_frame
+	check(b.overlay.controls.has_all(["copy","file","exit"]),"Finished panel draws all result actions")
 	check(not b.effects_layer.flights.is_visible_in_tree() and not b.navigation.visible,"A completed report stays above traffic and flying scrap")
 	key(b,KEY_ESCAPE)
 	for i in 3:await process_frame

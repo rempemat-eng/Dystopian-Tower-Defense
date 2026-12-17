@@ -26,6 +26,17 @@ func peak(clip: AudioStreamWAV, from_ms: int, to_ms: int) -> int:
 	return value
 
 
+func rms(clip: AudioStreamWAV, from_ms: int, to_ms: int) -> float:
+	var pcm := clip.data
+	var start := roundi(clip.mix_rate * from_ms / 1000.)
+	var end := mini(roundi(clip.mix_rate * to_ms / 1000.), pcm.size() >> 1)
+	var energy := 0.
+	for i in range(start, end):
+		var sample := pcm.decode_s16(i * 2)
+		energy += sample * sample
+	return sqrt(energy / maxi(1, end - start))
+
+
 func check_events(audio: Audio) -> void:
 	var game := Game.new()
 	audio._next.clear()
@@ -41,8 +52,11 @@ func check_events(audio: Audio) -> void:
 
 	var boss := {"id":44, "hook":-1, "warning":1.75}
 	var level := audio._players[0].volume_db
+	# The depot valve is an untrimmed, unducked reference for the effects slider.
+	var dry := audio._gate.volume_db
+	check(is_equal_approx(level, dry + 3.5), "Rotary uses Ratchet's report trim")
 	audio.sync_traffic([boss], 2, false)
-	check(audio._players[0].volume_db < level, "Existing reports yield to the boss")
+	check(is_equal_approx(audio._players[0].volume_db, level - 6.), "Existing reports yield to the boss")
 	for key in ["b", "h"]:
 		game.events.clear()
 		game._kill(game._make_enemy(game.convoy[key], 1))
@@ -51,12 +65,25 @@ func check_events(audio: Audio) -> void:
 	check(game.wrecks.size() == 1 and audio._players[2].stream == audio._clips.kill and
 		audio._players[3].stream == audio._clips.wreck, "Only the Bowser leaves an audible wreck")
 	audio.play("salvage")
-	check(audio._players[3].volume_db < level and audio._players[4].volume_db == level,
-		"New combat tails duck under warnings while receipts keep their level")
+	var wreck := audio._players[3]
+	var receipt := audio._players[4]
+	check(is_equal_approx(wreck.volume_db, dry + 8.5 - 6.) and is_equal_approx(receipt.volume_db, dry),
+		"The warning lowers the trimmed wreck by 6 dB and leaves the receipt alone")
+	check(is_equal_approx(audio._players[0].volume_db, level - 6. - 6.5),
+		"The wreck also clears 6.5 dB from the continuing volley")
 	audio.set_levels(30, 47)
-	check(audio._players[0].volume_db < audio._players[4].volume_db, "Mix survives mid-warning volume change")
+	dry = audio._gate.volume_db
+	level = dry + 3.5
+	check(is_equal_approx(dry, -9. + linear_to_db(.47)) and is_equal_approx(receipt.volume_db, dry) and
+		is_equal_approx(audio._players[0].volume_db, level - 12.5), "Mix survives mid-warning volume change")
 	audio.sync_traffic([], 2, false)
-	check(audio._players[0].volume_db == audio._players[4].volume_db, "Release immediately when the warning ends")
+	check(is_equal_approx(audio._players[0].volume_db, level - 6.5) and is_equal_approx(wreck.volume_db, dry + 8.5),
+		"Only the warning releases immediately while the wreck is still landing")
+	audio._process(.1225)
+	check(is_equal_approx(audio._players[0].volume_db, level - 3.25), "The bed fades back over the wreck tail")
+	audio._process(.1225)
+	check(is_equal_approx(audio._players[0].volume_db, level) and is_equal_approx(receipt.volume_db, dry),
+		"After 245 ms the volley is back at its trimmed level and the receipt is unchanged")
 	audio.mute(true)
 
 
@@ -105,7 +132,9 @@ func run() -> void:
 	check(rotary.data != basic.data and rotary.loop_mode == AudioStreamWAV.LOOP_DISABLED, "A separate rotary one-shot")
 	check(peak(rotary, 0, 200) < 32767 and peak(rotary, 0, 10) > 1000, "Rotary attack is audible without clipping")
 	check(peak(basic, 104, 119) > 2 * peak(basic, 87, 102), "A case lands after the main report")
-	check(peak(rotary, 77, 102) > 2 * peak(basic, 77, 102), "Only the rotary clutch is still turning")
+	# The shared air return at 101 ms is a short spike in both takes. Listen
+	# for the sustained clutch through it, between the report and case drop.
+	check(rms(rotary, 77, 102) > 2 * rms(basic, 77, 102), "Only the rotary clutch is still turning")
 	check(peak(cable, 170, 187) > peak(cable, 150, 169), "Cable snaps tight after the reel speeds up")
 	check(peak(shutter, 95, 111) > peak(shutter, 80, 94) and shutter.get_length() <= .19, "Shutter closes within the glint")
 
@@ -118,15 +147,26 @@ func run() -> void:
 	check(peak(audio._clips.comb,48,63)>peak(audio._clips.comb,30,47),"Second Road comb link slaps after the first")
 	check(peak(audio._clips.flak,74,86)>peak(audio._clips.flak,60,73),"Flak has two separated transients")
 	check(peak(audio._clips.standpipe,261,270)>peak(audio._clips.standpipe,247,260),"Valve seats as the spray dies")
-	check(audio._clips.mortar.get_length()<.25 and audio._clips.impact.get_length()>.4,"Short lob and longer impact can be played on separate ticks")
+	var mortar := audio._clips.mortar
+	var landing := audio._clips.impact
+	check(mortar.get_length() / .92 < Game.LOB_TIME and landing.get_length() > .4 and
+		landing.get_length() > mortar.get_length(), "Even at the lowest pitch the lob ends before landing at 1x")
+	check(peak(mortar, 250, ceili(mortar.get_length() * 1000)) * 100 < peak(mortar, 0, 12) and
+		peak(landing, 0, 12) > 16000, "The launch is down 40 dB by 250 ms and the landing has its own attack")
 	check(peak(audio._clips.mortar, 130, 174) > peak(audio._clips.mortar, 104, 129) and
 		peak(audio._clips.sight, 221, 242) > peak(audio._clips.sight, 193, 219), "Return strokes follow the reports")
 	for cue in ["kill","impact"]:
 		var clip := audio._clips[cue]
 		check(peak(clip, 286, 313) > peak(clip, 218, 245) and
 			peak(clip, 286, 313) > peak(clip, 448, 473), cue + " debris loses energy with each bounce")
-	check(peak(audio._clips.kill, 0, 22) == 0 and peak(audio._clips.plate, 0, 21) == 0,
-		"Both body and armour responses leave the source transient audible")
+	check(peak(audio._clips.plate, 0, 21) == 0 and peak(audio._clips.plate, 22, 32) > 16000,
+		"Armour rings after the shot")
+	check(peak(audio._clips.kill, 0, 12) > 16000 and peak(audio._clips.kill, 24, 52) > 16000,
+		"A kill has its own immediate steel crack and a delayed body slam")
+	for cue in ["repeater", "mortar", "impact", "kill", "wreck"]:
+		var report := audio._clips[cue]
+		check(peak(report, 0, ceili(report.get_length() * 1000)) <= roundi(.94 * 32767),
+			cue + " keeps headroom after soft compression")
 	check(peak(audio._clips.lost, 0, 146) == 0 and peak(audio._clips.clear, 0, 160) == 0,
 		"The gate pulse has space before either outcome")
 	var voice := audio._players[0]

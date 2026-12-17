@@ -258,11 +258,11 @@ func _clearances(s:Salt):
 		for pan in Salt.SaltMap.PANS:
 			var q:Vector2=(here-Vector2(pan[0],pan[1])).rotated(pan[4]).abs()-Vector2(pan[2],pan[3])
 			if q.max(Vector2.ZERO).length()<1.45:dry=false
-		if m.soft(i):
-			if absf(here.x)<2.8 or absf(here.x)>11.99 and here.y>-4.7:open=false
+		for rail in m.equipment.crossings:
+			if absf(m.distances[i]-m.distances[rail])<2.5 and preload("res://src/auger.gd").clear_run(m,{"length":2.05,"grade":0,"distance":m.distances[i]}):open=false
 	_check(passable,"Machine corners and shoulder wheels miss piles and structures through both turns")
 	_check(dry,"Every causeway station has a continuous dry margin to each pan")
-	_check(open,"No gallery mouths or soft ground under the shunter or at the bend apices")
+	_check(open,"Rail panels never admit a burrowing Auger")
 	for site in m.sites:
 		var clear:=true
 		for pan in Salt.SaltMap.PANS:
