@@ -1051,6 +1051,8 @@ func vehicle_socket(id:int,key:String)->Vector2:
 	if not p.is_finite():return Vector2.INF
 	return Map.screen(Vector2(p.x,p.z))-Map.lift(p.y)
 
+func regional_finish()->Shader:return null
+
 func sync(game: Game,time: float) -> void:
 	if game.map.backdrop!=current_set:
 		if scenery:scenery.hide()
@@ -1077,7 +1079,7 @@ func sync(game: Game,time: float) -> void:
 		_sky_light()
 		set_quality(_quality)
 	var joining:=_session != game.get_instance_id()
-	if joining:preload("res://src/start_draw.gd").prime(self,sun.shadow_enabled)
+	if joining:preload("res://src/start_draw.gd").prime(self,sun,stage_camera,regional_finish())
 	if joining:
 		if not receiving or receiving.site!=game.map.id or receiving.resource_id!=game.reserve_id:
 			if receiving:receiving.free()
