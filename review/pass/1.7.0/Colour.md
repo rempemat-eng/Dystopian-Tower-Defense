@@ -12,7 +12,7 @@ The shared [finish](../../../src/print_finish.gdshaderinc) moves muted colours 8
 | [Low Tide Works](frames/coast/Colour.png) | +7.4% | +2.4% | +2.6% | 2.04% |
 | [Ropewalk](frames/canal/Colour.png) | +7.9% | +2.7% | +2.5% | 0.03% |
 | [Rag mill](frames/mill/Colour.png) | +7.9% | +3.0% | +3.0% | 0.00% |
-| [Dry Dock 12](frames/dock/Colour.png) | +7.5% | +2.3% | +2.5% | 2.42% |
+| [Dry Dock 12](frames/dock/Colour.png) | +7.5% | +2.3% | +2.5% | 2.44% |
 | [The thaw line](frames/thaw/Colour.png) | +7.8% | +3.7% | +3.4% | 0.01% |
 
 The middle 784 rows exclude the top and bottom controls. Chroma uses mean RGB spread. Luma contrast uses the standard deviation of display luma. The local column takes the median change across existing edges between 8 and 130 levels, using the stronger neighbour to the right or below. Clipping counts pixels that newly reach either end of any display channel. This tests retention of detail across the frame. It cannot measure how quickly a person recognises a specific post.
