@@ -1,4 +1,5 @@
 extends RefCounted
+const Legible=preload("res://src/access/legibility.gd")
 ## One cut stencil per job. A bit run is a single pass of paint, on either
 ## the Ledger or the timber. Keep the neg space open at a 22 px card size.
 const TITLES:=["Gunnery","Road gang","Salvage and weighing","Signals"]
@@ -26,7 +27,8 @@ const CUT:={
 	"watch":[1,35,55,55,35,17,56],"bell":[8,28,54,54,99,127,8],
 	"condenser":[6,38,52,8,22,50,48]}
 static func tint(key:String)->Color:return COLOURS[DEPTS[key]]
-static func wash(key:String,c:Color)->Color:return c.lerp(tint(key),.235)
+static func sign_ink(key:String)->Color:return Legible.PIGMENT[DEPTS[key]] if Legible.marked else tint(key)
+static func wash(key:String,c:Color)->Color:return c.lerp(sign_ink(key),.235)
 static func bars(job:String)->Array:
 	var out:=[]
 	for y in 7:
@@ -43,6 +45,14 @@ static func bars(job:String)->Array:
 static func draw(canvas:CanvasItem,job:String,p:Vector2,span:float,alpha:=1.):
 	var s:=span/9.
 	var ink:=Color(CHALK,alpha)
+	if Legible.marked:
+		var dept:int=DEPTS[job]
+		ink=Color(Legible.stencil(dept),alpha)
+		canvas.draw_rect(Rect2(p-Vector2.ONE*span*.5,Vector2.ONE*span),Color(sign_ink(job),alpha))
+		if span>=20.:
+			s=span/10.5
+			p.y-=s*.62
+			Legible.ticks(canvas,dept,p+Vector2(-3.7*s,3.9*s),s*1.78,ink)
 	for line:Vector3 in bars(job):
 		var a:=(p+s*Vector2(line.x-3.5,line.y-3.5)).round()
 		var b:=(p+s*Vector2(line.x+line.z-3.5,line.y-2.5)).round()

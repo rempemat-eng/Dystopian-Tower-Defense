@@ -3,6 +3,7 @@ const Words=preload("res://src/access/words.gd")
 const Frame=preload("res://src/window_frame.gd")
 const WindowControls=preload("res://src/window_controls.gd")
 const PaintCode=preload("res://src/union_mark.gd")
+const Legible=preload("res://src/access/legibility.gd")
 const OrderNotes=preload("res://src/dispatch_aim.gd")
 const Notes=preload("res://src/field_notes.gd")
 const Actions=preload("res://src/spells.gd")
@@ -38,6 +39,17 @@ const CATALOGUE := ["repeater","comb","mortar","winch","sight","pitch","flak","r
 var controls := {}
 const Focus=preload("res://src/menu_focus.gd")
 var menu_cursor:Focus
+const Bindings=preload("res://src/access/bindings.gd")
+var keyboard:=preload("res://src/access/keyboard_desk.gd").new()
+
+func key_label(id:String)->String:
+	if not app:return Bindings.caption({},id)
+	var standalone:bool=app is SceneTree and game and game.line_contract<0
+	if "prefs" in app:return Bindings.caption(app.prefs.get("bindings",{}),id,standalone)
+	if "host" in app and app.host:return Bindings.caption(app.host.prefs.get("bindings",{}),id)
+	return Bindings.caption({},id)
+
+
 var key_survey:=preload("res://src/access/key_survey.gd").new()
 var text_probe:Callable
 
@@ -52,6 +64,7 @@ func navigate(event:InputEvent,main:=false)->bool:
 # The geometry test samples the real typeface and effective submission size.
 func menu_text(face:Font,at:Vector2,text:String,align:int,width:float,px:int,ink:Color):
 	text=Words.text(text)
+	if Legible.text_size:px=Legible.fitted(face,text,px,width-2.,20)
 	if text_probe.is_valid():text_probe.call(face,at,text,align,width,px,_zone)
 	draw_string(face,at,text,align,width,px,ink)
 
@@ -239,6 +252,7 @@ func box(x,y,w,h,color):
 const JUSTIFY:=TextServer.JUSTIFICATION_KASHIDA|TextServer.JUSTIFICATION_WORD_BOUND
 func label(x,y,s,size,color=PAPER,width=-1,f=font):
 	s=Words.text(str(s))
+	if Legible.text_size:size=Legible.fitted(f,s,int(size),float(width)-4.,mini(21,floori(y/.73)) if y<20 else 21)
 	if text_probe.is_valid():text_probe.call(f,Vector2(x,y),str(s),HORIZONTAL_ALIGNMENT_CENTER if width>0 else HORIZONTAL_ALIGNMENT_LEFT,width,size,_zone)
 	draw_string(f,Vector2(x,y),s,HORIZONTAL_ALIGNMENT_CENTER if width>0 else HORIZONTAL_ALIGNMENT_LEFT,width,size,color,
 		JUSTIFY,TextServer.DIRECTION_AUTO,TextServer.ORIENTATION_HORIZONTAL,get_viewport().get_oversampling()*_zone.get_scale().x)
@@ -421,7 +435,7 @@ func _menu_row(id:String,text:String,r:Rect2,primary:=false,enabled:=true):
 	var enter:bool=primary and app.modal=="menu"
 	var room:=int(r.size.x)-(112 if enter else 96)
 	var face:Font=heavy if primary else font
-	label(x+48,p.y+7,text,fit_size(text,face,22 if primary else 20,room),ink,-1,face)
+	label(x+48,p.y+7,text,fit_size(text,face,Legible.set_size(22 if primary else 20,26),room),ink,-1,face)
 	if enter:
 		label(r.end.x-64,p.y+5,"ENTER",14,MARGIN,56)
 	elif not key.is_empty() and enabled:
@@ -648,7 +662,7 @@ func _crew():
 		var ready:=state in ["AIM","SET","READY","PICK"]
 		var active:bool=app.lifting or app.aiming
 		_key("aim" if game.fan else "tool",Rect2(x,y,150,30),IRON,active)
-		keycap(x+7,y+5,"G" if game.fan else game.map.equipment.tool.key)
+		keycap(x+7,y+5,"G" if game.fan else key_label("tool"))
 		label(x+29,y+21,nameplate,15,STAMP if active else CHALK,46,heavy)
 		slab(Rect2(x+77,y+4,68,21),WELL,3)
 		label(x+77,y+20,state,15,GOLD if ready else SUB,68,heavy)
@@ -962,7 +976,7 @@ func _dispatch():
 		if boss.has("toll_line"):
 			var urgent:bool=boss.warning>0 or boss.rush>0
 			var debit:int=game.take_at_gate(boss.damage)
-			var counter:=spill_status() if not can_spill() else "B   STOP RAM"
+			var counter:=spill_status() if not can_spill() else key_label("spill")+"   STOP RAM"
 			if boss.rush>0:counter="TOO LATE"
 			if not debit:counter="DEPOT SEALED"
 			var x0:=553.
@@ -1440,7 +1454,7 @@ func _spell_button(index:int,x:int,w:int):
 		draw_arc(center,11.5,-PI*.5,TAU*fill-PI*.5,32,GOLD,2.5,true)
 	elif ready:
 		draw_arc(center,11.5,0,TAU,32,AQUA,2.,true)
-	label(x+5,698,Actions.KEYS[index],14,CHALK if issued else SUB,22,heavy)
+	label(x+5,698,key_label(id),14,CHALK if issued else SUB,22,heavy)
 	if not issued or dry:
 		label(x+29,698,"Off" if dry else "Stop %d"%Actions.STOPS[index],13,SUB,w-31)
 		return
@@ -1466,7 +1480,7 @@ func _cost_mark(x,y,paint:Color,active:=false):
 
 func card_type_size(text:String,layout:Vector3i)->int:
 	var room:=layout.x-layout.y-(16 if layout.x<160 else 44)
-	return fit_size(Words.caps(text),heavy,layout.z,room)
+	return fit_size(Words.caps(text),heavy,Legible.set_size(layout.z,20),room)
 
 func _build_role(key:String)->String:
 	return TIPS[CATALOGUE.find(key)]
@@ -1481,11 +1495,11 @@ func _build_card(i:int,key:String,layout:Vector3i):
 	_key(key,r,PaintCode.wash(key,BASE if available else INK),active)
 	var span:=layout.y
 	var compact:=pitch<160
-	slab(Rect2(x+4,660,span,48),PaintCode.tint(key).darkened(.29),4)
+	slab(Rect2(x+4,660,span,48),PaintCode.sign_ink(key).darkened(.29),4)
 	# In the compact card, the number has its own line below the stencil.
 	PaintCode.draw(self,key,Vector2(x+4+span/2,674 if compact else 684),28 if compact else 40)
-	if compact:keycap(x+4+(span-19)/2,690,str(i+1))
-	else:keycap(x+pitch-32,664,str(i+1))
+	if compact:keycap(x+4+(span-19)/2,690,key_label("crew"+str(i+1)))
+	else:keycap(x+pitch-32,664,key_label("crew"+str(i+1)))
 	var left:=x+span+8
 	label(left,678,Words.caps(t.name),card_type_size(t.name,layout),STAMP if active else CHALK,-1,heavy)
 	var paint:=STAMP if active else (GOLD if available else ORANGE)
@@ -1494,7 +1508,7 @@ func _build_card(i:int,key:String,layout:Vector3i):
 	var sep:=left+(48 if compact else 52)
 	box(sep,688,1,14,MARGIN if active else EDGE)
 	var role:String=t.get("tip",_build_role(key))
-	label(sep+4,700,role,fit_size(role,font,15,x+pitch-sep-12),STAMP if active else SUB)
+	label(sep+4,700,role,fit_size(role,font,Legible.set_size(15,18),x+pitch-sep-12),STAMP if active else SUB)
 	if active:
 		for edge in [r.position+Vector2(1,1),r.end-Vector2(1,3)]:
 			var d:=1. if edge.x<r.get_center().x else -1.
@@ -1531,7 +1545,7 @@ func dock():
 		var unclaimed:bool=not game.wrecks.is_empty()
 		_key("launch",_dock_slot(x,w),ORANGE if unclaimed else AQUA)
 		label(x+4,680,"START WAVE",fit_size("START WAVE",heavy,20,w-8),STAMP,w-8,heavy)
-		var note:=Words.line("LOSE {cost} SCRAP",{"cost":unclaimed_value()}) if unclaimed else "SPACE"
+		var note:=Words.line("LOSE {cost} SCRAP",{"cost":unclaimed_value()}) if unclaimed else key_label("launch")
 		label(x+4,700,note,fit_size(note,font,15,w-8),STAMP,w-8)
 	else:
 		_enamel(_dock_slot(x,w),INK)
@@ -1680,9 +1694,9 @@ func _post_image(t:Dictionary,x:int,y:int,span:int,branch:int,level:int):
 	var idx:=CATALOGUE.find(t.type)
 	portrait(tower_slot(idx,branch),x,y,span,branch,level)
 
-func _priority_key()->String:return "T"
+func _priority_key()->String:return key_label("priority")
 
-func _sale_key()->String:return ""
+func _sale_key()->String:return key_label("sell")
 
 # The fork is the only time the two cards compete for space. Keep the
 # character of the department plate, price and signed gain in both widths.
@@ -1700,7 +1714,7 @@ func _refit_card(t:Dictionary,i:int,x:int,w:int):
 	var model_branch:=branch
 	if t.has("stage"):
 		var next:=Offer.preview(game,t,i==1)
-		var head:=Words.caps(Offer.title(game,t.type,next,fork))
+		var head:=Words.caps(Offer.title(game,t.type,next,fork,key_label("left"),key_label("right")))
 		if not fork:
 			_post_image(t,x+4,684-span/2,span,next.branch,next.level)
 		var left:=x+6 if fork else x+span+8
@@ -1708,7 +1722,7 @@ func _refit_card(t:Dictionary,i:int,x:int,w:int):
 		var pad:=0
 		if t.upgrade_cost:
 			if not fork:
-				keycap(left,658,"U")
+				keycap(left,658,key_label("upgrade"))
 				pad=24
 			var ink:=GOLD if available else ORANGE
 			_cost_mark(x+w-44,665,ink)
@@ -1725,7 +1739,7 @@ func _refit_card(t:Dictionary,i:int,x:int,w:int):
 	var left:=x+span+8
 	var room:=w-span-16
 	if t.upgrade_cost:
-		keycap(left,659,("E" if i else "Q") if fork else "U")
+		keycap(left,659,key_label(("right" if i else "left") if fork else "upgrade"))
 		var ink:=GOLD if available else ORANGE
 		_cost_mark(x+w-44,667,ink)
 		label(x+w-32,673,str(t.upgrade_cost),fit_size(str(t.upgrade_cost),heavy,17,28),ink,-1,heavy)
@@ -1787,7 +1801,7 @@ func workshop(t:Dictionary):
 		label(x,705,caption,fit_size(caption,heavy,16,w-8),STAMP,w,heavy)
 	if tow or surge:
 		var active:bool=t.reel if tow else game.can_surge(t.id)
-		var text:String="R  REEL "+("ON" if active else "OFF") if tow else "S  "+("SURGE −1" if active else surge_state(t))
+		var text:String="R  REEL "+("ON" if active else "OFF") if tow else key_label("surge")+"  "+("SURGE −1" if active else surge_state(t))
 		var at:=x+w+4
 		_key("reel" if tow else "surge",Rect2(at,688,w,24),(ICE if tow else AQUA) if active else IRON)
 		label(at,705,text,fit_size(text,heavy,15,w-8),STAMP if active else CHALK,w,heavy)
@@ -1915,8 +1929,8 @@ func equipment_hint()->String:
 		return "G    /    Aim between waves. Wind clears dust and stops Runner sprints in the highlighted area."
 	if game.restriction=="dry":return "Challenge    /    No sump pump. The Spillway stays available."
 	if game.rules.has_method("pump"):
-		return "C    /    Dry one numbered bank for 16 s each wave. The Spillway still works there."
-	return "C    /    Lift one loose wreck each wave    /    %d scrap or %d if scorched. Lifting clears the jam."%[Game.WRECK_CAP,Game.scorched_price(Game.WRECK_CAP)]
+		return key_label("tool")+"    /    Dry one numbered bank for 16 s each wave. The Spillway still works there."
+	return key_label("tool")+"    /    Lift one loose wreck each wave    /    %d scrap or %d if scorched. Lifting clears the jam."%[Game.WRECK_CAP,Game.scorched_price(Game.WRECK_CAP)]
 
 func _spell_timing(id:String)->String:
 	var time:float=game.spell_seconds(id)
@@ -1929,7 +1943,7 @@ func spell_aim(id:String)->String:
 
 func spell_hint(id:String)->String:
 	var i:=Actions.IDS.find(id)
-	var title:="%s  %s"%[Actions.KEYS[i],Words.text(Actions.NAMES[i])]
+	var title:="%s  %s"%[key_label(id),Words.text(Actions.NAMES[i])]
 	if i>=game.spell_count:return Words.line("{spell}    /    Unlocks at stop {stop}",{"spell":title,"stop":Actions.STOPS[i]})
 	if id=="spill" and game.restriction=="dry_shift":return title+"    /    Unavailable on a dry shift."
 	var use:=""
@@ -1937,7 +1951,7 @@ func spell_hint(id:String)->String:
 		"spill":use="Slow traffic or cut a tow"
 		"charge":use=Words.line("Blast ground traffic for {amount} damage",{"amount":int(game.spell_damage())})
 		"blockade":use="Stop road traffic until the barrier breaks"
-	if id=="spill" and game.spell_ready(id) and game.charging_ram():use="Press B now to stop the ram"
+	if id=="spill" and game.spell_ready(id) and game.charging_ram():use=Words.line("Press {key} now to stop the ram",{"key":key_label("spill")})
 	var parts:=[title,use,_spell_timing(id)]
 	var levels:int=game.spell_levels.get(id,0)
 	if levels&1:parts.append("−12% cost")
@@ -2002,21 +2016,21 @@ func hint():
 	elif key=="ledger":
 		msg="Open scrap ledger"
 	elif key=="speed":
-		msg="F    /    Return to normal speed" if app.speed==2 else "F    /    Double speed"
+		msg=key_label("speed")+("    /    Return to normal speed" if app.speed==2 else "    /    Double speed")
 	elif key=="sound":
-		msg="M    /    Restore sound" if app.muted else "M    /    Mute sound"
+		msg=key_label("sound")+("    /    Restore sound" if app.muted else "    /    Mute sound")
 	elif key=="pause":
-		msg="P    /    Pause and settings"
+		msg=key_label("pause")+"    /    Pause and settings"
 	elif key=="help":
 		msg=help_hint(app.prefs.tilt,Dry.active(game))
 	elif key=="reel":
 		msg="R    /    Quick winch    •    1 s for up to 18 scrap. Click first for full value." if game.fitting==4 else "R    /    Reel in one loose wreck in 2.25 s. Pickers interrupt. Click early to beat a crush."
 	elif key=="surge":
-		msg="S    /    Surge costs 1 "+_unit()+"    /    Push traffic into open road    /    "+surge_state(game.tower_at(app.selected))
+		msg=key_label("surge")+"    /    Surge costs 1 "+_unit()+"    /    Push traffic into open road    /    "+surge_state(game.tower_at(app.selected))
 		tint=AQUA
 	elif key=="priority":
 		var t:Dictionary=game.tower_at(app.selected)
-		msg="T    /    Smart, first, last, strongest or weakest.    "+OrderNotes.NOTES[t.type]
+		msg=key_label("priority")+"    /    Smart, first, last, strongest or weakest.    "+OrderNotes.NOTES[t.type]
 	elif key=="launch":
 		msg=launch_hint(game)
 		if game.wrecks:
@@ -2194,7 +2208,7 @@ func _spell_notes()->Array:
 	var rows:=["OPTIONAL SPELLS    /    PRESS A KEY AND CLICK THE ROAD"]
 	for i in game.spell_count:
 		var id:String=Actions.IDS[i]
-		rows.append("%s    %s    /    %s    ·    %d scrap"%[Actions.KEYS[i],Actions.NAMES[i],names[i],game.spell_cost(id)])
+		rows.append("%s    %s    /    %s    ·    %d scrap"%[key_label(id),Actions.NAMES[i],names[i],game.spell_cost(id)])
 	if rows.size()<4:rows.append("Each spell recharges and resets between waves.")
 	if rows.size()<4:rows.append("A spill can also stop a ram or a repair.")
 	return rows
@@ -2422,11 +2436,11 @@ func _star(point:Vector2,radius:float,earned:bool):
 	if earned: draw_line(shape[0],point+Vector2(0,2),CHALK,2,true)
 
 # The same label, control and hint columns serve the title and pause desks.
-# Twelve rows on a four-pixel grid, with an extra 12 pixels between groups.
+# Sixteen rows on a two-pixel grid with a full divider between groups.
 const SET_X:=620
 const SET_WIDTH:=420
 const SET_BUTTON:=132
-const SET_HEIGHT:=36
+const SET_HEIGHT:=32
 const SET_SCALES:=preload("res://src/profile.gd").SCALES
 const PRESETS:=["LOW","MEDIUM","HIGH"]
 const DETAIL:=[
@@ -2437,24 +2451,24 @@ const DETAIL:=[
 
 # Large display preferences get larger type within the same fitted sheet.
 func _setting_size(base:int)->int:
-	return base+int(app.prefs.scale>100)+int(app.prefs.scale>115)
+	return base+maxi(Legible.text_size,int(app.prefs.scale>100)+int(app.prefs.scale>115))
 
 func _setting_section(y:int,title_text:String):
-	if y>92:box(244,y-4,796,1,RULE)
-	label(248,y+24,title_text,fit_size(title_text,heavy,_setting_size(17),160),AQUA,-1,heavy)
+	if y>84:box(244,y-2,796,1,RULE)
+	label(248,y+22,title_text,fit_size(title_text,heavy,_setting_size(17),160),AQUA,-1,heavy)
 
 func _setting_name(y:int,title_text:String,shortcut:=""):
-	label(432,y+24,title_text,_setting_size(20),IVORY,-1,book)
-	if shortcut:keycap(580,y+9,shortcut)
+	label(432,y+22,title_text,_setting_size(20),IVORY,-1,book)
+	if shortcut:keycap(580,y+7,shortcut)
 
 func _setting_choice(key:String,r:Rect2,title_text:String,selected:bool):
 	_key(key,r,IRON,selected)
-	label(r.position.x,r.position.y+24,title_text,fit_size(title_text,heavy,_setting_size(18),int(r.size.x)-8),STAMP if selected else CHALK,r.size.x,heavy)
+	label(r.position.x,r.position.y+22,title_text,fit_size(title_text,heavy,_setting_size(18),int(r.size.x)-8),STAMP if selected else CHALK,r.size.x,heavy)
 
 func _meter(key:String,y:int,title_text:String):
 	var value:int=app.prefs[key]
 	_setting_name(y,title_text)
-	label(548,y+24,"%d%%"%value,_setting_size(19),AQUA,64,heavy)
+	label(548,y+22,"%d%%"%value,_setting_size(19),AQUA,64,heavy)
 	var track:=Rect2(SET_X+40,y,340,SET_HEIGHT)
 	var hot:=_register(key,track)
 	slab(track,WELL)
@@ -2463,8 +2477,8 @@ func _meter(key:String,y:int,title_text:String):
 		var col:=AQUA if lit else IRON
 		var h:=20 if i%5==4 else 16
 		var x:=track.position.x+11+i*16
-		box(x,y+18-h/2,12,h,col.lightened(.2) if hot else col)
-		if lit:box(x,y+18-h/2,12,2,CHALK)
+		box(x,y+16-h/2,12,h,col.lightened(.2) if hot else col)
+		if lit:box(x,y+16-h/2,12,2,CHALK)
 	_adjuster(key,y)
 
 func volume_at(key:String,point:Vector2) -> int:
@@ -2479,8 +2493,8 @@ func _adjuster(key:String,y:int):
 		var x:=SET_X+SET_WIDTH-SET_HEIGHT if up else SET_X
 		var limit:bool=app.prefs[key]==(bounds.y if up else bounds.x)
 		_key(key+("_up" if up else "_down"),Rect2(x,y,SET_HEIGHT,SET_HEIGHT),BASE if limit else IRON)
-		box(x+10,y+16,16,4,EDGE if limit else CHALK)
-		if up:box(x+16,y+10,4,16,EDGE if limit else CHALK)
+		box(x+8,y+14,16,4,EDGE if limit else CHALK)
+		if up:box(x+14,y+8,4,16,EDGE if limit else CHALK)
 
 func _switch(key:String,y:int,enabled:bool,x:=SET_X,w:=SET_BUTTON):
 	var r:=Rect2(x,y,w,SET_HEIGHT)
@@ -2488,66 +2502,83 @@ func _switch(key:String,y:int,enabled:bool,x:=SET_X,w:=SET_BUTTON):
 	if available:_key(key,r,IRON,enabled)
 	else:_enamel(r,BASE,4)
 	var ink:=STAMP if enabled else CHALK if available else EDGE
-	label(x+32,y+24,"ON" if enabled else "OFF",18,ink,w-44,heavy)
-	box(x+16,y+8,20,20,WELL)
+	label(x+32,y+22,"ON" if enabled else "OFF",18,ink,w-44,heavy)
+	box(x+16,y+6,20,20,WELL)
 	if enabled:
-		draw_polyline([Vector2(x+20,y+18),Vector2(x+25,y+23),Vector2(x+32,y+13)],CHALK,3,true)
+		draw_polyline([Vector2(x+20,y+16),Vector2(x+25,y+21),Vector2(x+32,y+11)],CHALK,3,true)
 
 func _setting_toggle(key:String,y:int,caption:String,state:bool,detail:String,shortcut:=""):
 	_setting_name(y,caption,shortcut)
 	_switch(key,y,state,SET_X,SET_BUTTON)
-	label(764,y+23,detail,fit_size(detail,book,_setting_size(16),276),SUB,-1,book)
+	label(764,y+21,detail,fit_size(detail,book,_setting_size(16),276),SUB,-1,book)
 
 func _setting_options(key:String,y:int,choices:Array,selection:int):
 	for i in choices.size():
 		_setting_choice(key+str(i),Rect2(SET_X+144*i,y,SET_BUTTON,SET_HEIGHT),choices[i],i==selection)
 
 func settings():
+	if keyboard.active:
+		keyboard.paint(self)
+		return
 	_fascia(Rect2(208,8,864,704),"SETTINGS","REGIONAL LINE" if app.title_scene else Words.caps(game.map.title))
-	box(416,92,1,536,RULE)
-	_setting_section(92,"AUDIO")
-	_meter("music",92,"Music")
-	_meter("effects",132,"Sound effects")
-	_setting_toggle("sound",172,"Mute all sound",app.muted,"Keeps your volume settings.","M")
+	box(416,84,1,552,RULE)
+	_setting_section(84,"AUDIO")
+	_meter("music",84,"Music")
+	_meter("effects",118,"Sound effects")
+	_setting_toggle("sound",152,"Mute all sound",app.muted,"Keeps your volume settings.",key_label("sound"))
 
-	_setting_section(216,"DISPLAY AND GRAPHICS")
-	_setting_toggle("fullscreen",216,"Full screen",app.prefs.fullscreen,"Ctrl + Cmd + F on Mac    ·    F11 elsewhere")
-	_setting_name(256,"Graphics quality")
-	_setting_options("graphics",256,PRESETS,app.prefs.graphics)
+	_setting_section(188,"DISPLAY AND GRAPHICS")
+	_setting_toggle("fullscreen",188,"Full screen",app.prefs.fullscreen,"Ctrl + Cmd + F on Mac    ·    F11 elsewhere")
+	_setting_choice("keyboard",Rect2(244,256,160,32),"KEY BINDINGS",false)
+	_setting_name(222,"Graphics quality")
+	_setting_options("graphics",222,PRESETS,app.prefs.graphics)
 	var tier:int=app.quality.tier
-	_setting_toggle("shadows",296,"Cast shadows",tier==2 and app.prefs.shadows,DETAIL[tier])
+	_setting_toggle("shadows",256,"Cast shadows",tier==2 and app.prefs.shadows,DETAIL[tier])
 	var hint_text:="Lowers detail if the game slows down."
 	if tier<app.prefs.graphics:hint_text="Now %s. Pick a quality to try again."%PRESETS[tier].capitalize()
-	_setting_toggle("auto_graphics",336,"Automatic quality",app.prefs.auto_graphics,hint_text)
+	_setting_toggle("auto_graphics",290,"Automatic quality",app.prefs.auto_graphics,hint_text)
 
-	_setting_section(380,"CAMERA")
-	_setting_name(380,"Tilt","T" if app is SceneTree else "K")
-	_setting_options("tilt",380,TILTS,app.prefs.tilt)
+	_setting_section(326,"CAMERA")
+	_setting_name(326,"Tilt",key_label("tilt"))
+	_setting_options("tilt",326,TILTS,app.prefs.tilt)
 
-	_setting_section(424,"GAMEPLAY")
-	_setting_toggle("fade_hud",424,"Hide game bars",app.prefs.get("fade_hud",false),"Move to the top or bottom to show them.","F8")
+	_setting_section(362,"GAMEPLAY")
+	_setting_toggle("fade_hud",362,"Hide game bars",app.prefs.get("fade_hud",false),"Move to the top or bottom to show them.",key_label("fade_hud"))
 
-	_setting_name(464,"Post stage tags")
-	_setting_options("tag_mode",464,["ALWAYS","ON HOVER","OFF"],app.prefs.get("tag_mode",0))
+	_setting_name(396,"Post stage tags")
+	_setting_options("tag_mode",396,["ALWAYS","ON HOVER","OFF"],app.prefs.get("tag_mode",0))
 
-	_setting_section(508,"ACCESSIBILITY")
+	_setting_section(432,"ACCESSIBILITY")
 	var move:="Shift + arrows    Move aim"
 	var use:="Shift + Enter       Click road"
-	label(248,553,move,fit_size(move,book,15,160),PAPER,-1,book)
-	label(248,574,use,fit_size(use,book,15,160),PAPER,-1,book)
-	_setting_toggle("colorblind",508,"Color-blind markers",app.prefs.colorblind,"Adds contrast to range and health cues.")
-	_setting_name(548,"Interface size")
-	_adjuster("scale",548)
-	slab(Rect2(SET_X+40,548,340,SET_HEIGHT),WELL)
-	label(SET_X+40,572,"%d%%"%app.prefs.scale,_setting_size(20),AQUA,340,heavy)
+	for dept in 4:
+		var y:=462+20*dept
+		var ink:Color=Legible.PIGMENT[dept] if app.prefs.colorblind else PaintCode.COLOURS[dept]
+		slab(Rect2(248,y,24,16),ink,2)
+		if app.prefs.colorblind:Legible.ticks(self,dept,Vector2(251,y+6),4.5,Legible.stencil(dept))
+		var sample:String=["Gunnery","Road gang","Salvage","Signals"][dept]
+		label(280,y+13,sample,15,PAPER,-1,book)
+	label(248,565,move,fit_size(move,book,15,160),PAPER,-1,book)
+	label(248,586,use,fit_size(use,book,15,160),PAPER,-1,book)
+	_setting_toggle("colorblind",432,"Colour-blind cues",app.prefs.colorblind,"Distinct colours and bars on cards and tags.")
+	_setting_name(466,"Interface size")
+	_adjuster("scale",466)
+	slab(Rect2(SET_X+40,466,340,SET_HEIGHT),WELL)
+	label(SET_X+40,488,"%d%%"%app.prefs.scale,_setting_size(20),AQUA,340,heavy)
 
-	_setting_section(592,"ADVANCED")
-	_setting_name(592,"Benchmark")
+	_setting_name(500,"Text size")
+	_setting_options("text_size",500,["DEFAULT","LARGE","LARGER"],app.prefs.get("text_size",0))
+	_setting_toggle("shake",534,"Screen shake",app.prefs.get("shake",false),"Brief recoil on heavy impacts.")
+	_setting_name(568,"Story subtitles")
+	_setting_options("story_captions",568,["TIMED","HOLD","OFF"],app.prefs.get("story_captions",0))
+
+	_setting_section(604,"ADVANCED")
+	_setting_name(604,"Benchmark")
 	if app.title_scene and app.return_to=="menu":
-		label(548,615,"6 min each",fit_size("6 min each",book,_setting_size(16),64),SUB,64,book)
-		_setting_choice("benchmark",Rect2(SET_X,592,204,SET_HEIGHT),"60 FPS",false)
-		_setting_choice("uncapped",Rect2(SET_X+216,592,204,SET_HEIGHT),"UNCAPPED",false)
-	else:label(SET_X,616,"Start a benchmark from Settings on the title screen.",_setting_size(17),SUB,-1,book)
+		label(548,626,"6 min each",fit_size("6 min each",book,_setting_size(16),64),SUB,64,book)
+		_setting_choice("benchmark",Rect2(SET_X,604,204,SET_HEIGHT),"60 FPS",false)
+		_setting_choice("uncapped",Rect2(SET_X+216,604,204,SET_HEIGHT),"UNCAPPED",false)
+	else:label(SET_X,626,"Start a benchmark from Settings on the title screen.",_setting_size(17),SUB,-1,book)
 	box(244,640,796,1,EDGE)
 	button("resume",544,656,192,"ESC    /    BACK",true)
 

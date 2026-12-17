@@ -20,6 +20,20 @@ func inspect():
 		var g:=Gallery.make() if id=="gallery" else Taps.make()
 		yard.sync(host,g,0.,0.)
 		check(yard.pool.size()==2,"pre-warm "+id)
+		if id=="taps":
+			# The draw train's baked soot is specific to the boss. It must
+			# never darken the neighbouring truck or the town's lamp glass.
+			var garage:=Hauls.Livery.Finish.finishes
+			var intake:ShaderMaterial=garage.get("survey_16_trainPlate")
+			var lorry:ShaderMaterial=garage.get("survey_16Plate")
+			check(intake!=null and lorry!=null and intake!=lorry,"separate blackened steel")
+			if intake and lorry:
+				check(intake.shader==lorry.shader,"shared Tap street shader")
+				check(intake.get_shader_parameter("field_shop")==16,"district finish")
+				check(intake.get_shader_parameter("char_level")>.5,"boss soot")
+				check(not lorry.get_shader_parameter("char_level"),"intake soot stays on the train")
+			var bounce:=Color(Hauls.Livery.BOOK[16][1])
+			check(bounce.b-bounce.r<.05 and bounce.b>=bounce.g,"cool neutral town fill")
 		for rig in yard.groups:
 			for row in yard.groups[rig]:
 				var ref:MeshInstance3D=row.parts.front()

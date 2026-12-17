@@ -4,6 +4,8 @@ const Frame=preload("res://src/window_frame.gd")
 
 signal training_finished
 var remember_plate:=Callable()
+var remember_access:=Callable()
+const AccessPrefs=preload("res://src/access/legibility.gd")
 const Game = preload("res://src/game.gd")
 const Map = preload("res://src/map.gd")
 const Profile=preload("res://src/profile.gd")
@@ -87,6 +89,7 @@ func close_guide():
 func show_ending(credits_only:=false):
 	if ending:return
 	ending=preload("res://src/ending.gd").new()
+	ending.configure(prefs)
 	ending.finished.connect(close_ending)
 	add_child(ending)
 	if credits_only:ending.show_credits()
@@ -184,6 +187,10 @@ func _mount_shift():
 	get_window().size_changed.connect(_apply_graphics)
 
 func _apply_settings(window_change:=false):
+	AccessPrefs.configure(prefs)
+	if not prefs.get("shake",false):
+		kick_age=1.
+		_camera(0.)
 	muted=prefs.muted
 	sound.set_levels(prefs.music,prefs.effects)
 	sound.mute(muted)
@@ -223,6 +230,9 @@ func _tilt_view():
 	overlay.queue_redraw()
 
 func _update_pref(key:String):
+	if key=="keyboard":
+		overlay.keyboard.open(overlay)
+		return
 	match key:
 		"tag_mode0","tag_mode1","tag_mode2":
 			prefs.tag_mode=int(key.right(1))
@@ -238,7 +248,9 @@ func _update_pref(key:String):
 		"shadows":
 			if quality.tier<2:return
 			prefs.shadows=not prefs.shadows
-		"colorblind","fullscreen","dry_road","fade_hud": prefs[key]=not prefs[key]
+		"colorblind","fullscreen","dry_road","fade_hud","shake": prefs[key]=not prefs[key]
+		"text_size0","text_size1","text_size2","story_captions0","story_captions1","story_captions2":
+			prefs[key.left(-1)]=int(key.right(1))
 		"music","effects": prefs[key]=overlay.volume_at(key,cursor)
 		"music_up","music_down","effects_up","effects_down":
 			var channel:=key.get_slice("_",0)
@@ -248,6 +260,10 @@ func _update_pref(key:String):
 			prefs.scale=SCALES[clampi(i,0,SCALES.size()-1)]
 		_: return
 	_apply_settings(key=="fullscreen")
+	if remember_access.is_valid():
+		var setting:=key.left(-1) if key.begins_with("text_size") or key.begins_with("story_captions") else "scale" if key.begins_with("scale_") else key
+		if setting in AccessPrefs.PREFS:remember_access.call(setting,prefs[setting])
+	overlay.queue_redraw()
 	if not profile.save(): push_warning("Could not save preferences")
 	sound.play("select")
 
@@ -487,7 +503,7 @@ func _camera(delta:float):
 	# An immediate downward impact, one small rebound, and rest. The HUD
 	# and cursor stay fixed, and all three world layers move as one.
 	var lift := 0.0
-	if kick_age < .17:
+	if prefs.get("shake",false) and kick_age < .17:
 		lift = 3.0*cos(kick_age*38.0)*exp(-kick_age*12.0)
 		kick_age += delta
 	layer.position = Vector2(0,roundf(lift))
@@ -1053,6 +1069,11 @@ func click(p:Vector2,placing_only:=false):
 		sound.play("select")
 
 func _input(event):
+	if modal=="settings" and overlay.keyboard.active:
+		overlay.keyboard.input(overlay,event)
+		return
+	if not modal and not ending and not guide and event is InputEventKey:
+		event=overlay.Bindings.road_input(event,prefs,false)
 	if preload("res://src/window_controls.gd").matches(event):
 		toggle_fullscreen()
 		return
@@ -1129,6 +1150,8 @@ func _input(event):
 				var post:=game.tower_at(selected)
 				if Offer.accepts(post,event.keycode):
 					action("alternate" if event.keycode in [KEY_E,KEY_I] else "upgrade")
+			KEY_DELETE:
+				if not modal and selected>=0:action("sell")
 			KEY_G: action("aim")
 			KEY_B,KEY_A,KEY_Z:
 				if not modal:action({KEY_B:"spill",KEY_A:"charge",KEY_Z:"blockade"}[event.keycode])

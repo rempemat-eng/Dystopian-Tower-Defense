@@ -151,6 +151,8 @@ var hud_visible:=true
 # Supplied when a shift is dispatched by Main 06.
 var line_home:=Callable()
 var remember_plate:=Callable()
+var remember_access:=Callable()
+const AccessPrefs=preload("res://src/access/legibility.gd")
 var line_next:=Callable()
 var following_stop:=""
 var confirming_exit:=false
@@ -214,6 +216,7 @@ func _initialize():
 	call_deferred("_boot")
 
 func _boot():
+	AccessPrefs.configure(prefs)
 	prefs.safe=prefs.colorblind
 	prefs.graphics=preset
 	prefs.tilt=tilt
@@ -415,6 +418,9 @@ func _apply_preset():
 	curtain.material.set_shader_parameter("detail",preset)
 
 func _setting(id:String):
+	if id=="keyboard":
+		board.keyboard.open(board)
+		return
 	match id:
 		"resume":key(KEY_ESCAPE)
 		"sound":key(KEY_M)
@@ -440,12 +446,20 @@ func _setting(id:String):
 		"scale_up","scale_down":
 			var idx:=Profile.SCALES.find(int(prefs.scale))+(1 if id=="scale_up" else -1)
 			prefs.scale=Profile.SCALES[clampi(idx,0,Profile.SCALES.size()-1)]
+		"shake":prefs.shake=not prefs.shake
+		"text_size0","text_size1","text_size2","story_captions0","story_captions1","story_captions2":
+			prefs[id.left(-1)]=int(id.right(1))
 		"colorblind":
 			prefs.colorblind=not prefs.colorblind
 			prefs.safe=prefs.colorblind
 		"fullscreen":
 			prefs.fullscreen=not prefs.fullscreen
 			Board.WindowControls.set_mode(root,prefs.fullscreen)
+	AccessPrefs.configure(prefs)
+	if remember_access.is_valid():
+		var setting:=id.left(-1) if id.begins_with("text_size") or id.begins_with("story_captions") else "scale" if id.begins_with("scale_") else id
+		if setting in AccessPrefs.PREFS:remember_access.call(setting,prefs[setting])
+	air.queue_redraw()
 	board.queue_redraw()
 
 func _navigate(event:InputEvent)->bool:
@@ -465,6 +479,11 @@ func _navigate(event:InputEvent)->bool:
 
 func command(event:InputEvent):
 	if not live:return
+	if modal=="settings" and board.keyboard.active:
+		board.keyboard.input(board,event)
+		return
+	if not modal and g.line_contract>=0 and event is InputEventKey:
+		event=Board.Bindings.road_input(event,prefs,true)
 	if preload("res://src/window_controls.gd").matches(event):
 		prefs.fullscreen=not prefs.get("fullscreen",false)
 		preload("res://src/window_controls.gd").set_mode(root,prefs.fullscreen)
@@ -922,7 +941,7 @@ func draw_hud():
 		var cycle:=local_status(g)
 		board.slab(LOCAL_TOOL,board.WELL,3)
 		label(16,75,cycle,board.fit_size(cycle,Face,18,237),Paper,237)
-	else:button(LOCAL_TOOL,KEY_F,"F    "+local_status(g),Jade,true)
+	else:button(LOCAL_TOOL,KEY_F,board.key_label("tool")+"    "+local_status(g),Jade,true)
 	if free_start or (g.phase=="build" and not chosen and not selected_post):
 		var road_text:String=board.foreman_label(g)
 		if not road_text:road_text=dispatch_note()
@@ -978,7 +997,7 @@ func draw_hud():
 	elif refit_hover:message=board.refit_hint(selected_post,refit_hover=="alternate")
 	elif note and life>0. and not chosen:message=note
 	elif selected_post and board.controls.get("surge",Rect2()).has_point(cursor):
-		message="S    /    Surge costs 1 "+unit()+"    /    Push traffic into open road    /    "+board.surge_state(selected_post)
+		message=board.key_label("surge")+"    /    Surge costs 1 "+unit()+"    /    Push traffic into open road    /    "+board.surge_state(selected_post)
 	elif not chosen and not selected_post:
 		if g.phase=="wave" and board.cab_hint and over_ground():message=board.cab_hint
 		for key in g.tower_types():
@@ -1014,6 +1033,7 @@ func panel():
 	elif guide:_guide()
 	elif pause_settings:
 		board.settings()
+		if board.keyboard.active:return
 		# Preserve the district shortcuts for cycling the graphics and camera.
 		var keys:={"resume":KEY_ESCAPE,"fade_hud":KEY_F8,"shadows":KEY_L}
 		keys["graphics"+str((preset+1)%3)]=KEY_G
@@ -1046,7 +1066,8 @@ func _guide():
 	label(176,576,"Optional    /    Press a key and click the road.       "+spells,18,Paper,928)
 	var scrap:="Click wrecks to lock in the price." if g.line_contract>=0 else "V    Collect between waves"+repairs
 	label(176,600,scrap+"       Tab    Change target       Del    Sell",18,Paper,928)
-	label(176,624,"G    Graphics       T    Tilt       M    Audio       P    Pause       X    Speed       "+("F    Lift brake       " if g.map.id=="dock" else "")+"Esc    Cancel",18,Paper,928)
+	var controls:="G    Graphics       %s    Tilt       %s    Audio       %s    Pause       %s    Speed       "%[board.key_label("tilt"),board.key_label("sound"),board.key_label("pause"),board.key_label("speed")]
+	label(176,624,controls+(board.key_label("tool")+"    Lift brake       " if g.map.id=="dock" else "")+"Esc    Cancel",18,Paper,928)
 	board.box(176,640,928,1,board.EDGE)
 	_choice(KEY_H,544,656,192,"ESC    /    BACK",true)
 

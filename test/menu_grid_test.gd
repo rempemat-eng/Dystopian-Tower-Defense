@@ -121,12 +121,12 @@ func inspect(panel,name_:String,bounds:=VIEW,back:=""):
 			column(c,["continue","resume_line","begin_line","regional","play","training","help","settings","quit"])
 			row(c,["sound","credits"])
 		"Settings","In game settings":
-			column(c,["fullscreen","colorblind","sound","shadows","auto_graphics","fade_hud","graphics0","tilt0","tag_mode0"])
+			column(c,["fullscreen","colorblind","text_size0","story_captions0","shake","sound","shadows","auto_graphics","fade_hud","graphics0","tilt0","tag_mode0"])
 			column(c,["music_down","effects_down","scale_down"])
 			column(c,["music_up","effects_up","scale_up"])
 			column(c,["music","effects"])
 			row(c,["benchmark","uncapped"])
-			for s in ["tilt","graphics","tag_mode"]:row(c,[s+"0",s+"1",s+"2"])
+			for s in ["tilt","graphics","tag_mode","text_size","story_captions"]:row(c,[s+"0",s+"1",s+"2"])
 		"Leave":column(c,["resume","leave_now"])
 		"won","lost":
 			row(c,["next_stop" if name_=="won" else "retry_wave","route"])
@@ -330,9 +330,13 @@ func exercise():
 		root.size=window
 		await process_frame
 		for scale in [80,100,150]:
-			await test_size(window,scale)
-			await field_dock(window)
-			print(active," checked")
+			for text_step in 3:
+				app.prefs.text_size=text_step
+				app.prefs.colorblind=text_step>0
+				HUD.Legible.configure(app.prefs)
+				await test_size(window,scale)
+				await field_dock(window)
+				print(active," / type size ",text_step," checked")
 	print("%d layouts"%runs)
 	print("Ledger grid: %d checks, %d failed"%[checks,errors])
 	quit(int(errors>0))

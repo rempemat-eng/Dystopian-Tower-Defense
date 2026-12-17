@@ -77,18 +77,18 @@ static func paint(canvas,game):
 		for i in masks.size():
 			pair=_clear_deck(pair,masks[i],sill.global_position.z,depths[i],density)
 		var lifted:=pair.position.y!=r.position.y
-		if lifted:
+		if lifted or Mark.Legible.marked:
 			if not clear.encloses(pair) or not _available(canvas.occupied,pair):continue
 			# The bridge hides the original casting as it rises. Carry
 			# the whole mark to the lip. No detached numbers on the lift.
 			r.position.y=pair.position.y
 			var plate:=Rect2(pair.position,Vector2(12.,12.))
 			canvas.draw_rect(plate.grow(.5),KEY)
-			canvas.draw_rect(plate,Mark.tint(t.type).darkened(.17))
+			canvas.draw_rect(plate,Mark.sign_ink(t.type).darkened(.17))
 			Mark.draw(canvas,t.type,plate.get_center(),11.)
 		elif not clear.encloses(r) or not _available(canvas.occupied,r):continue
-		_tab(canvas,r,name,TYPE_SIZE,t.stage==6)
-		canvas.occupied.append((pair if lifted else r).grow(1.))
+		_tab(canvas,r,name,TYPE_SIZE,t.stage==6,t.type)
+		canvas.occupied.append((pair if lifted or Mark.Legible.marked else r).grow(1.))
 
 static func tab_at(seam:Vector2,density:float)->Rect2:
 	return Rect2(((seam+Vector2(.5,-TAB.y*.5))*density).round()/density,TAB)
@@ -103,8 +103,9 @@ static func _available(used:Array[Rect2],r:Rect2)->bool:
 		if r.intersects(other):return false
 	return true
 
-static func _tab(c:CanvasItem,r:Rect2,s:String,size:int,full:bool):
-	var metal:=GOLD if full else STEEL
+static func _tab(c:CanvasItem,r:Rect2,s:String,size:int,full:bool,job:=""):
+	var safe:=Mark.Legible.marked and job in Mark.DEPTS
+	var metal:=GOLD if full else Mark.sign_ink(job) if safe else STEEL
 	var at:=r.position
 	c.draw_rect(r.grow(.5),KEY)
 	c.draw_rect(r,metal)
@@ -114,4 +115,9 @@ static func _tab(c:CanvasItem,r:Rect2,s:String,size:int,full:bool):
 	c.draw_rect(Rect2(at+Vector2(r.size.x*.73,0),Vector2(1.4,.77)),KEY)
 	c.draw_rect(Rect2(at+Vector2(1.35,1.5),Vector2(1.,1.)),metal)
 	c.draw_rect(Rect2(r.end-Vector2(2.35,2.5),Vector2(1.,1.)),metal)
+	if safe:
+		# One to four punched marks on a separate lip retain meaning in grey.
+		var dept:int=Mark.DEPTS[job]
+		c.draw_rect(Rect2(at.x,at.y-3.,r.size.x,3.),KEY)
+		Mark.Legible.ticks(c,dept,at+Vector2(1.,-3.),3.7,LETTER)
 	c.draw_string(Face,at+Vector2(0.,roundf((r.size.y+.7*size)*.5)),s,HORIZONTAL_ALIGNMENT_CENTER,r.size.x,size,LETTER)

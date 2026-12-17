@@ -26,10 +26,10 @@ func _draw():
 	else:_porter(age+(PAGE_SECONDS if page==CREDITS else 0.))
 	_at()
 	if page==CREDITS:_credits()
-	else:_call()
+	elif story_captions!=2:_call()
 	_navigation()
 	var shade:=1.-smoothstep(0.,.25,age)
-	if page<CREDITS:shade+=smoothstep(PAGE_SECONDS-.28,PAGE_SECONDS,age)
+	if page<CREDITS and story_captions!=1:shade+=smoothstep(PAGE_SECONDS-.28,PAGE_SECONDS,age)
 	if shade>0.:draw_rect(Frame.bounds(),_c(INK,shade))
 
 func _call():
@@ -38,8 +38,7 @@ func _call():
 	for i in 7:
 		var length:float=6.+(6.+6.*sin(i*2.48))*absf(cos(i*.74+age*6.))
 		_r(WATER,58+i*5,610-length*.5,3,length)
-	_text(106,617,tr(LINE[page]),20,BUTTER)
-	_text(54,670,tr(VOICE[page]),45,LIGHT)
+	_caption(LINE[page],VOICE[page])
 
 func _town(t:float,y:float):
 	var sx:float=[927.,830.,765.][mini(2,page)]

@@ -24,6 +24,7 @@ func action(key:String):
 		var records=preload("res://src/regional/line/book.gd").new(not profile_path.is_empty())
 		if records.cleared(records.IDS.find("taps")):
 			ending=preload("res://src/regional/line/taps_ending.gd").new()
+			ending.configure(prefs)
 			ending.finished.connect(close_ending)
 			add_child(ending)
 			sound.sync_music("ending",false)

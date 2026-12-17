@@ -24,6 +24,19 @@ const BUTTER := 0xffdc8a
 const LIGHT := 0xfff5cb
 var page := 0
 var age := 0.0
+var story_captions:=0
+var text_step:=0
+
+func configure(prefs:Dictionary):
+	story_captions=int(prefs.get("story_captions",0))
+	text_step=int(prefs.get("text_size",0))
+
+func _caption(station:String,phrase:String):
+	var n:int=[45,51,58][text_step]
+	while n>20 and HEAVY.get_string_size(Words.text(phrase),HORIZONTAL_ALIGNMENT_LEFT,-1,n).x>938:n-=1
+	_text(106,612 if n>50 else 617,station,20+text_step*2,BUTTER)
+	_text(54,670,phrase,n,LIGHT)
+
 var _done := false
 
 
@@ -55,7 +68,9 @@ func show_credits() -> void:
 
 func _process(delta: float) -> void:
 	age += delta
-	if page < CREDITS and age >= PAGE_SECONDS: advance()
+	if page<CREDITS and age>=PAGE_SECONDS:
+		if story_captions==1:age=PAGE_SECONDS
+		else:advance()
 	queue_redraw()
 
 
@@ -70,11 +85,11 @@ func _draw() -> void:
 	if page == CREDITS:
 		_credits()
 	else:
-		_radio()
+		if story_captions!=2:_radio()
 		if page==2:_draw_ticket(age)
 	_navigation()
 	var shade := 1.-smoothstep(0.,.24,age)
-	if page != CREDITS: shade += smoothstep(PAGE_SECONDS-.23,PAGE_SECONDS,age)
+	if page != CREDITS and story_captions!=1: shade += smoothstep(PAGE_SECONDS-.23,PAGE_SECONDS,age)
 	if shade > 0.: draw_rect(Frame.bounds(),Color("17182b",shade))
 
 
@@ -127,12 +142,12 @@ func _radio() -> void:
 	for i in 7:
 		var high := (5.+absf(sin(.8*i+.1))*sin(.49*i)*16.)*(.84+.16*sin(7*age+i))
 		_r(0x73e8d4,58+i*5,610-high*.5,3,high)
-	_text(106,617,STATIONS[page],20,BUTTER)
-	_text(54,670,RADIO[page],45,LIGHT)
+	_caption(STATIONS[page],RADIO[page])
 
 
 func _navigation() -> void:
 	var y := 655
+	if page<CREDITS and story_captions==1:_text(1023,634,"WAIT FOR INPUT",16,LIGHT,false)
 	if page < CREDITS:
 		for i in 3:
 			_r(0x645871,1023+i*36,y,30,3)

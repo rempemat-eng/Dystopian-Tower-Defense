@@ -448,7 +448,7 @@ func _draw():
 	var crew:=id.begins_with("t:")
 	var spell:=id in SPELLS
 	var job:=id.substr(2)
-	var mark:=PaintCode.tint(job).lightened(.34) if crew else GOLD
+	var mark:=PaintCode.sign_ink(job).lightened(.34) if crew else GOLD
 	var r:=Rect2(sheet_origin,Vector2(PANEL_WIDTH+pad,page_height()))
 	draw_rect(Frame.bounds(),Color("071314cf"))
 	slab(r.grow(3.),BRASS,9)
@@ -470,7 +470,7 @@ func _draw():
 			category=Words.line("OPTIONAL    /    {key}    ·    BASE {cost} SCRAP    ·    {seconds} s COOLDOWN",{"key":Aid.Rules.KEYS[index],"cost":Aid.Rules.COSTS[index],"seconds":int(Aid.Rules.COOLDOWNS[index])})
 		if crew:
 			category=Words.caps(PaintCode.TITLES[PaintCode.DEPTS[job]])
-			slab(Rect2(origin,y+88,32,32),PaintCode.tint(job).darkened(.31),3)
+			slab(Rect2(origin,y+88,32,32),PaintCode.sign_ink(job).darkened(.31),3)
 			PaintCode.draw(self,job,Vector2(origin+16,y+104),28.)
 		_blueprint(x+32,y+(112 if archive and not crew else 96),id,mark)
 		label(origin+(40 if crew else 0),y+110,category,17,mark,-1,heavy)

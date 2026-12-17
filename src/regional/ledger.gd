@@ -202,9 +202,5 @@ func _post_image(t:Dictionary,x:int,y:int,span:int,branch:int,level:int):
 	if driver:glyph(t.type,Vector2(x+span/2,y+span/2),span-4)
 	else:super._post_image(t,x,y,span,branch,level)
 
-func _priority_key()->String:return "TAB" if driver else super._priority_key()
-
-func _sale_key()->String:return "DEL" if driver else super._sale_key()
-
 func spill_status()->String:
 	return "DRY SHIFT" if driver and game.restriction=="dry_shift" else super.spill_status()

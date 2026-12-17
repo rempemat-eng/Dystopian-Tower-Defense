@@ -19,7 +19,9 @@ const FITTING_STARS := [0, 2, 4, 6, 8, 10, 6]
 const MAX_BYTES := 256 * 1024
 const SCALES := [80, 90, 100, 115, 150]
 const DEFAULTS := {
+	"bindings":{},
 	"music": 65, "effects": 85, "scale": 100, "fullscreen": false,
+	"text_size":0, "shake":false, "story_captions":0,
 	"colorblind": false, "shadows": true, "muted": false,
 	"zoom":100,"line_stop":0,"line_mode":1,
 	"tag_mode": 0, "graphics": 2, "auto_graphics": true, "tilt": 0, "dry_road": false, "fade_hud": false
@@ -434,11 +436,13 @@ func reload() -> bool:
 			if prefs[key] is bool:
 				if value is bool:
 					prefs[key] = value
+			elif key=="bindings":
+				prefs.bindings=preload("res://src/access/bindings.gd").clean(value)
 			elif key=="zoom":
 				if _whole(value,100,300):prefs.zoom=int(value)
 			elif key=="line_stop":
 				if _whole(value,0,load("res://src/regional/line/book.gd").IDS.size()):prefs.line_stop=int(value)
-			elif key in ["graphics", "tilt","line_mode","tag_mode"]:
+			elif key in ["graphics", "tilt","line_mode","tag_mode","text_size","story_captions"]:
 				# Missing tilt on an older profile keeps the standard view.
 				if _whole(value, 0, 2):prefs[key]=int(value)
 			elif key == "scale":

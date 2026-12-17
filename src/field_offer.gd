@@ -46,7 +46,7 @@ static func fitting(g,job:String,s:Dictionary)->String:
 static func heading(g,s:Dictionary)->String:
 	return g.tower_spec(s.type).name+"  "+fitting(g,s.type,s)
 
-static func title(g,job:String,s:Dictionary,split:bool)->String:
+static func title(g,job:String,s:Dictionary,split:bool,left:="Q",right:="E")->String:
 	var side:=""
-	if split:side="LEFT · Q   " if s.branch==0 else "RIGHT · E   "
+	if split:side=("LEFT · "+left if s.branch==0 else "RIGHT · "+right)+"   "
 	return side+fitting(g,job,s)

@@ -165,7 +165,7 @@ func _line(x:float,y:float,s:String,n:int,ink:Color,w:int,f:Font=heavy):
 	menu_text(f,Vector2(x,y),s,HORIZONTAL_ALIGNMENT_LEFT,w,size,ink)
 
 func _mark(job:String,p:Vector2,size:int,alpha:=1.):
-	slab(Rect2(p-Vector2.ONE*size*.5,Vector2.ONE*size),Color(PaintCode.tint(job).darkened(.27),alpha),3)
+	slab(Rect2(p-Vector2.ONE*size*.5,Vector2.ONE*size),Color(PaintCode.sign_ink(job).darkened(.27),alpha),3)
 	PaintCode.draw(self,job,p,size,alpha)
 
 func _practice(job:String)->String:

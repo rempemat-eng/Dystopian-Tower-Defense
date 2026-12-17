@@ -194,6 +194,11 @@ func _remember_plate(mode:int):
 	host.prefs.tag_mode=mode
 	if not host.profile.save():push_warning("Could not save the post stage display")
 
+func _remember_access(key:String,value:Variant):
+	if not host or key not in preload("res://src/access/legibility.gd").PREFS:return
+	host.prefs[key]=value.duplicate(true) if value is Dictionary else value
+	if not host.profile.save():push_warning("Could not save the accessibility settings")
+
 func _dispatch():
 	var line:=get_tree()
 	if not records.cleared(current):
@@ -213,6 +218,7 @@ func _dispatch():
 		active=Stage.new()
 		active.commission=_commission
 		active.remember_plate=_remember_plate
+		active.remember_access=_remember_access
 		active.continued.connect(_continued)
 		active.overlay.bind_line(records,current)
 		active.training_finished.connect(_taught)
@@ -251,6 +257,7 @@ func _dispatch():
 			line.prefs.safe=host.prefs.colorblind
 		line.line_home=home
 		line.remember_plate=_remember_plate
+		line.remember_access=_remember_access
 		line.line_next=home.bind(true)
 		line.following_stop=following
 		line.line_result=report
@@ -307,6 +314,7 @@ func report(g):
 			var line:=get_tree()
 			line.live=false
 			ending=preload("res://src/regional/line/taps_ending.gd").new()
+			ending.configure(line.prefs)
 			ending.finished.connect(_close_ending)
 			line.root.add_child(ending)
 			line.audio.sync_traffic([],1,true)
@@ -367,12 +375,13 @@ func _release(advance:bool):
 			host.prefs.zoom=roundi(line.lens.zoom*100.)
 			host.prefs.fullscreen=line.prefs.get("fullscreen",host.prefs.fullscreen)
 			host.prefs.tilt=line.tilt
-			for pref in ["graphics","scale","auto_graphics","music","effects","colorblind","tag_mode"]:
-				host.prefs[pref]=line.prefs[pref]
+			for pref in ["graphics","scale","auto_graphics","music","effects","colorblind","tag_mode","text_size","story_captions","shake","bindings"]:
+				if line.prefs.has(pref):host.prefs[pref]=line.prefs[pref]
 			host.prefs.shadows=line.prefs.get("shadows",true)
 			host.prefs.muted=line.muted
 		line.line_home=Callable()
 		line.remember_plate=Callable()
+		line.remember_access=Callable()
 		line.line_next=Callable()
 		line.line_result=Callable()
 		line.line_continue=Callable()
