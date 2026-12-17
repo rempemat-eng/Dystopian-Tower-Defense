@@ -4,19 +4,23 @@ extends "res://src/main.gd"
 const Sheet=preload("res://src/benchmark_panel.gd")
 const FILE:="user://Dustline-benchmark.txt"
 const FREE_FILE:="user://Dustline-benchmark-uncapped.txt"
-const WINDOW:=60000000
-# Offset by dispatch. The canal's first platoon has already cleared
-# the transfer table at 15 s, so sample the heavier second group.
-const LEAD_IN:=[15.,18.,24.,27.,27.,30.,25.5,24.]
+const SLICE:=7_500_000
 const WARM_FRAMES:=12
 const Commission=preload("res://src/regional/line/commission.gd")
 const Book=Commission.Book
-const Yard=preload("res://src/regional/yard.gd")
-const Routes:=[preload("res://src/regional/canal/definition.gd"),preload("res://src/regional/mill/register.gd"),
-	preload("res://src/regional/dock/definition.gd"),preload("res://src/regional/thaw/register.gd")]
-# The comparable 60-second watch is a fixed set of eight calibration
-# scenes. Adding stops to the route must never index past the timer list.
-const SLICE:=7500000 # Eight equal Play views per preset.
+const Yard=preload("res://src/regional/line/return_yard.gd")
+const Routes:=[
+	preload("res://src/regional/canal/definition.gd"),preload("res://src/regional/mill/register.gd"),
+	preload("res://src/regional/dock/definition.gd"),preload("res://src/regional/thaw/register.gd"),
+	preload("res://src/regional/siphon/register.gd"),preload("res://src/regional/draw/register.gd"),
+	preload("res://src/regional/registry/register.gd"),preload("res://src/regional/ferry/register.gd"),
+	preload("res://src/regional/beds/register.gd"),preload("res://src/regional/gallery/register.gd"),
+	preload("res://src/regional/zero/register.gd"),preload("res://src/regional/taps/register.gd")]
+# Peak convoy windows within each final wave. Sample the same stretch
+# on every preset, including the clearing train and the Head of line.
+const LEAD_IN:=[56.5,33.5,72.,49.,61.,45.5,66.5,60.,60.,50.,36.5,51.,41.5,40.,41.,55.]
+const WINDOW:=SLICE*16
+const DURATION:=WINDOW/1000000
 const Stats=preload("res://src/render_stats.gd")
 enum Stage { LOAD, WARM, WATCH, DONE, ERROR }
 
@@ -61,10 +65,13 @@ class Meter:
 	func entry()->Dictionary:
 		var ranked:=periods.duplicate()
 		ranked.sort()
+		var middle:float=(ranked[count/2]+ranked[(count-1)/2])*.5 if count else 0.
+		var hitches:=0
+		while hitches<count and ranked[-1-hitches]>middle*3.:hitches+=1
 		var n:=ceili(count/100.)
 		var tail:=0
 		for i in n:tail+=ranked[-i-1]
-		return {"low":1000000.*n/maxi(1,tail),"slow_ms":.001*tail/maxi(1,n),"frames":count,"seconds":duration(),"average":duration()*1000./maxi(count,1),
+		return {"median":middle*.001,"hitches":hitches,"low":1000000.*n/maxi(1,tail),"slow_ms":.001*tail/maxi(1,n),"frames":count,"seconds":duration(),"average":duration()*1000./maxi(count,1),
 			"worst":worst*.001,"worst_at":worst_at*.000001,"cost_at_worst":cost_at_worst*.001,
 			"peak_update":peak_update*.001,"peak_at":peak_at*.000001,"over_budget":over_budget,"fps":count/maxf(duration(),.000001)}
 
@@ -87,40 +94,108 @@ var samples:Array[Dictionary]=[]
 var combined:=Meter.new(0)
 var site:=0
 var roster:=""
+var _checkpoints:={}
+var _duty:Game
+var _progress:=0.
+var plant:=preload("res://src/regional/line/site_sound.gd").new()
 
 func _create_rig()->RoadRenderer:
-	return Yard.Stage.new()
+	return Yard.LocalStage.new()
 
-# Use ordinary issued posts and deterministic wave ten traffic on each
-# road. The temporary allowance never reaches a player profile.
-static func watch(index:=3)->Game:
-	if index<0 or index>=LEAD_IN.size():return null
-	var duty:Game=Game.new(index,1) if index<4 else Routes[index-4].make(1)
+# Seven legal sites per district, one for each default loadout slot
+# plus a second Ratchet. Build through the same checks as the campaign.
+const UPPER_PLACEMENTS:=[
+	[0,7,1,4,3,6,10],
+	[0,7,4,1,9,2,6],
+	[0,1,5,4,6,7,2],
+	[0,1,4,2,3,6,7],
+	[0,1,2,7,10,3,4],
+	[0,2,12,3,10,20,4],
+	[0,1,3,6,2,4,8],
+	[0,1,2,3,5,6,4]]
+
+static func assemble(index:int)->Game:
+	if index<0 or index>=Book.IDS.size():return null
+	var mode:=Book.Shifts.mode(index,0)
+	var duty:Game=Game.new(index,mode) if index<4 else Routes[index-4].make(mode)
 	var book:=Book.new(false)
-	for i in index:book.results[Book.IDS[i]]={"Standard":Vector2i(1,1)}
+	for i in index:book.results[Book.IDS[i]]={}
 	if not Commission.issue(duty,book,index):return null
-	duty.wave=10
+	Book.Shifts.apply(duty,index,0)
+	Commission.open_ground(duty)
 	duty.scrap=3500
 	var jobs:Array=book.loadout(index)
-	# Offset the Ropewalk order so traffic lasts through the final sample.
-	var first:=4 if index==4 else 0
-	for i in duty.map.sites.size():
-		if duty.towers.size()>=7:break
-		for j in jobs.size():
-			if duty.build(duty.map.sites[i],jobs[(i+j+first)%jobs.size()]):break
+	if index>=8:
+		var sites:Array=UPPER_PLACEMENTS[index-8]
+		for i in sites.size():
+			var job:String=jobs[i%jobs.size()]
+			if not duty.build(duty.map.sites[sites[i]],job):return null
+	else:
+		for i in duty.map.sites.size():
+			if duty.towers.size()>=7:break
+			for j in jobs.size():
+				if duty.build(duty.map.sites[i],jobs[(i+j)%jobs.size()]):break
 	for t in duty.towers:
-		for level in 2:duty.upgrade(t.id,t.id%2)
-	if duty.towers.size()<4 or not duty.start_wave():return null
-	duty.step(LEAD_IN[index])
-	duty.events.clear()
-	duty.sightings.clear()
+		for level in (1 if index==4 else 3):
+			if not duty.upgrade(t.id,t.id%2):return null
 	return duty
+
+static func watch(index:=3)->Game:
+	var duty:=assemble(index)
+	if not duty:return null
+	duty.wave=duty.waves.size()
+	if duty.towers.size()<4 or not duty.start_wave():return null
+	return duty
+
+# Commission once in memory. Between presets restore the same local
+# controllers and formations. Never serialize a checkpoint to the save file.
+func _prepare()->Game:
+	if not _duty:
+		if _checkpoints.has(site):
+			var page:Dictionary=_checkpoints[site]
+			var state:Game=page.game
+			if not page.snapshot.restore(state):
+				_interrupt("Could not restore the benchmark convoy.")
+				return null
+			_duty=state
+			_progress=LEAD_IN[site]
+		else:
+			_duty=watch(site)
+			if not _duty:
+				_interrupt("The fixed crew order could not be placed.")
+				return null
+			_progress=0.
+			overlay.queue_redraw()
+	# Keep Escape and window notifications alive during long dispatches.
+	var until:=Time.get_ticks_usec()+40_000
+	while _progress<LEAD_IN[site]:
+		var advance:=minf(.5,LEAD_IN[site]-_progress)
+		_duty.step(advance)
+		_progress+=advance
+		_duty.events.clear()
+		_duty.sightings.clear()
+		if _duty.phase!="wave":
+			_interrupt("The fixed dispatch ended before the test.")
+			return null
+		if Time.get_ticks_usec()>=until:return null
+	var ready_shift:=_duty
+	_duty=null
+	if readings.size()<2:
+		var snapshot:=preload("res://src/wave_start.gd").new()
+		snapshot.wave=ready_shift.wave
+		snapshot._copy(ready_shift)
+		_checkpoints[site]={"game":ready_shift,"snapshot":snapshot}
+	else:_checkpoints.erase(site)
+	return ready_shift
 
 func _advance_scene(dt:float):
 	super._process(dt)
 	if site>=4:
 		rigs.scenery.sync_local(game,clock)
 		if rigs.climate!="":Yard.Stage.Issue.furnish(rigs,game,quality.tier)
+		if site>=8:
+			Yard.paint_fleet(rigs,game)
+			for cue in plant.cues(game,clock):sound.play(cue)
 
 var uncapped:=false
 var _previous_update:=0
@@ -145,11 +220,10 @@ func open(title,free_run:=false):
 	var id:int=title.get_window().get_window_id()
 	before={"fps":Engine.max_fps,"vsync":DisplayServer.window_get_vsync_mode(id),"window":id,"mode":host.process_mode,"pitch":Map.pitch,"zoom":Map.magnification,"offset":Map.translation,
 		"updates":host.title_scene.view.render_target_update_mode}
-	if uncapped:
-		_changed_limits=true
-		Engine.max_fps=0
-		if DisplayServer.get_name()!="headless":
-			DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED,id)
+	_changed_limits=true
+	Engine.max_fps=0 if uncapped else 60
+	if DisplayServer.get_name()!="headless":
+		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED if uncapped else DisplayServer.VSYNC_ENABLED,id)
 	_observed_fps=Engine.max_fps
 	_observed_sync=DisplayServer.window_get_vsync_mode(id)
 	host.process_mode=Node.PROCESS_MODE_DISABLED
@@ -187,11 +261,19 @@ func _discover():
 func _start():
 	site=samples.size()%LEAD_IN.size()
 	roster=Book.NAMES[site]
-	var duty:=watch(site)
-	if not duty:
-		_interrupt("The fixed crew order could not be placed.")
-		return
+	var duty:=_prepare()
+	if not duty:return
+	# Release the previous rig's articulated haulers when leaving their road.
+	# The campaign normally creates a new renderer on each regional transfer.
+	# Our clips jump directly from wave to wave. There is no intervening
+	# build frame in which the campaign normally empties its waiting bay.
+	if is_instance_valid(rigs.waiting):rigs.waiting.free()
+	rigs.waiting=null
+	rigs.ticket=-1
+	rigs.previous=-1
+	if game.map.id in ["gallery","taps"]:rigs.hauls._init_stock(rigs.world,duty)
 	game=duty
+	if site>=8 and readings.is_empty():plant.fit(sound,game.map.id)
 	effects_layer.set_stock(game.map.id,ink)
 	stop=mini(site,3)
 	reserve_id=game.reserve_id
@@ -221,9 +303,15 @@ func _start():
 	overlay.snap_counters()
 	stage=Stage.WARM
 	warming=WARM_FRAMES
-	seconds=floori(site*7.5)
+	seconds=floori(site*SLICE*.000001)
 	meter=null
 	_advance_scene(0.)
+	# Keep only the active yard. Otherwise a 16-stop watch measures a
+	# growing hidden collection of worlds absent from ordinary play.
+	for key in rigs.backdrops.keys():
+		if key==game.map.backdrop:continue
+		rigs.backdrops[key].free()
+		rigs.backdrops.erase(key)
 	overlay.queue_redraw()
 
 func _process(_delta):
@@ -260,8 +348,8 @@ func _sample(now:int):
 		game.step(dt-.15)
 		clock+=dt-.15
 	_advance_scene(minf(.15,dt))
-	if seconds!=floori(site*7.5+elapsed):
-		seconds=floori(site*7.5+elapsed)
+	if seconds!=floori(site*SLICE*.000001+elapsed):
+		seconds=floori(site*SLICE*.000001+elapsed)
 		overlay.queue_redraw()
 	if game.phase!="wave":
 		_interrupt("The fixed dispatch ended early.")
@@ -271,6 +359,7 @@ func _sample(now:int):
 	var row:=meter.entry()
 	row.stop=site
 	row.tier=quality.tier
+	row.wave=game.wave
 	row.stats=Stats.sample(rigs)
 	samples.append(row)
 	for us in meter.periods:combined.sample(combined.previous+us)
@@ -311,26 +400,35 @@ func report()->String:
 		"%s  %s    /    window %d x %d    /    world %d x %d"%[driver,RenderingServer.get_current_rendering_driver_name(),window_size.x,window_size.y,rendered.x,rendered.y],
 		"FPS cap %s    /    VSync %s    /    auto off    /    High shadows on"%[
 			str(_observed_fps) if _observed_fps else "off",["off","on","adaptive","mailbox"][_observed_sync]],
-		"Eight stops    /    wave 10    /    7.5 s per stop    /    Standard tilt    /    Play 165%"])
+		"16 campaign finales    /    7.5 s per stop    /    Standard tilt    /    Play 165%",
+		"At 60 FPS each frame has 16.67 ms. Lower frame times and higher FPS are better."])
 	if uncapped:
 		lines.append("Uncapped requested. Both FPS cap and VSync should read off.")
 		if _observed_sync!=DisplayServer.VSYNC_DISABLED:lines.append("This display driver still reports VSync enabled.")
 	for i in readings.size():
 		var row:=readings[i]
-		lines.append("%s    %.2f ms average    %.2f ms worst    %.1f FPS    %d frames in %.3f s"%[
-			quality.NAMES[i],row.average,row.worst,row.fps,row.frames,row.seconds])
+		var busiest:Dictionary=samples[i*Book.IDS.size()]
+		var stalls:=0
+		for scene in samples:
+			if scene.tier!=i:continue
+			if scene.average>busiest.average:busiest=scene
+			if scene.hitches:stalls+=1
+		lines.append("%s    %.2f ms average    %.2f ms worst    %.1f FPS    %.1f FPS 1%% low    %d frames in %.3f s"%[
+			quality.NAMES[i],row.average,row.worst,row.fps,row.low,row.frames,row.seconds])
+		lines.append("  Slowest average at %s (%.1f FPS). Stops with spikes over three times their median frame time: %d."%[
+			Book.NAMES[busiest.stop],busiest.fps,stalls])
 	lines.append("1% low FPS = reciprocal of mean slowest 1% of frame times, rounded up to whole frames.")
-	lines.append("Preset | Stop | Start s | Average ms | 1% low FPS | Slowest 1% ms | Worst ms | Frames | Seconds | Calls | Primitives | Objects | Shadow lights | Atlas px | Particle slots | Video MiB")
+	lines.append("Preset | Stop | Wave | Start s | FPS | Average ms | 1% low FPS | Slowest 1% ms | Worst ms | Frames | Seconds | Calls | Primitives | Objects | Shadow lights | Atlas px | Particle slots | Video MiB")
 	for row in samples:
 		var r:Dictionary=row.stats
-		lines.append("%s | %s | %.1f | %.3f | %.2f | %.3f | %.3f | %d | %.3f | %d | %d | %d | %d | %d | %d | %s"%[
-			quality.NAMES[row.tier],Book.NAMES[row.stop],LEAD_IN[row.stop],row.average,row.low,row.slow_ms,row.worst,row.frames,row.seconds,
+		lines.append("%s | %s | %d | %.1f | %.2f | %.3f | %.2f | %.3f | %.3f | %d | %.3f | %d | %d | %d | %d | %d | %d | %s"%[
+			quality.NAMES[row.tier],Book.NAMES[row.stop],row.wave,LEAD_IN[row.stop],row.fps,row.average,row.low,row.slow_ms,row.worst,row.frames,row.seconds,
 			r.calls,r.primitives,r.objects,r.sun_count,r.atlas,r.particle_slots,"%.1f"%(r.video/1048576.) if r.video else "unavailable"])
-	lines.append("Worst frames include rendering and presentation. Update is CPU time in the game callback. Times are seconds into wave 10.")
-	lines.append("Preset | Stop | Frames over 20 ms | Worst at s | Update then ms | Max update ms | Max update at s")
+	lines.append("Worst frames include rendering and presentation. Update is CPU time in the game callback. Times are seconds into the final wave.")
+	lines.append("Preset | Stop | Median ms | Spikes over 3x median | Frames over 20 ms | Worst at s | Update then ms | Max update ms | Max update at s")
 	for row in samples:
-		lines.append("%s | %s | %d | %.3f | %.3f | %.3f | %.3f"%[quality.NAMES[row.tier],Book.NAMES[row.stop],
-			row.over_budget,LEAD_IN[row.stop]+row.worst_at,row.cost_at_worst,row.peak_update,LEAD_IN[row.stop]+row.peak_at])
+		lines.append("%s | %s | %.3f | %d | %d | %.3f | %.3f | %.3f | %.3f"%[quality.NAMES[row.tier],Book.NAMES[row.stop],
+			row.median,row.hitches,row.over_budget,LEAD_IN[row.stop]+row.worst_at,row.cost_at_worst,row.peak_update,LEAD_IN[row.stop]+row.peak_at])
 	return "\n".join(lines)+"\n"
 
 func _write()->bool:

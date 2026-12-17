@@ -13,10 +13,52 @@ class ReserveSignal extends "res://src/regional/feel/signals.gd":
 
 class LocalStage extends Stage:
 	const Powder=preload("res://src/regional/gallery/powder.gd")
+	# The uninsulated yards berth one chassis between arrivals. Its serial
+	# selects the same donor parts as a normal spawn. Store it outside the
+	# live dictionary so targeting, picking, shadows and contacts ignore it.
+	var waiting:Delivery
+	var ticket:=-1
+	var manifest:=-1
+	var previous:=-1
+
+	func _obtain(id:int,key:String,serial:int)->Delivery:
+		if id==ticket and is_instance_valid(waiting) and key==waiting.van.key and serial==id and not instances.has(id):
+			var rig:=waiting
+			waiting=null
+			ticket=-1
+			instances[id]=rig
+			_size(rig,id)
+			rig.show()
+			return rig
+		return super(id,key,serial)
+
+	func _berth(game:Game):
+		var next:=game._next_id
+		if is_instance_valid(waiting) and (manifest!=game.get_instance_id() or ticket!=next or game.phase!="wave"):
+			waiting.queue_free()
+			waiting=null
+			ticket=-1
+		manifest=game.get_instance_id()
+		var just_arrived:=previous!=next
+		previous=next
+		if just_arrived or waiting or game.phase!="wave" or game._spawn_in<.17 or instances.has(next):return
+		var sequence:String=game.dispatch().formation
+		if game._cursor>=sequence.length():return
+		var key:String=game.convoy[sequence[game._cursor]].type
+		if key not in ["buggy","bike","hauler","scrapper"]:return
+		waiting=super._obtain(next,key,next)
+		ticket=next
+		waiting.hide()
+		instances.erase(next)
+		var region:int=DISTRICTS[game.map.id]
+		Livery.finish(waiting,region,key)
+		waiting.set_meta("survey_paint",region)
+
 	var hauls:=preload("res://src/regional/return/fleet/hauls.gd").new()
 	func sync(game:Game,time:float):
 		var dt:=maxf(0.,time-_last_time)
 		super.sync(game,time)
+		if game.map.id in ["beds","zero","taps"]:_berth(game)
 		if game.map.id in ["gallery","taps"]:
 			hauls.sync(world,game,time,dt)
 
@@ -124,31 +166,31 @@ func show_step(dt:float):
 				if event.type!="gang" or enemy.type!="chain":rigs.lines.released(event,elapsed)
 				break
 	super(dt)
-	_fleet_paint()
+	paint_fleet(rigs,g)
 
 # Borrow the study pigments, not its detached photo materials. Each moving
 # cab keeps its own shader for damage, char, variant and hit response.
 const Livery=preload("res://src/regional/return/fleet/field_light.gd")
 const DISTRICTS={"siphon":9,"draw":10,"registry":11,"ferry":12,"beds":13,"gallery":14,"zero":15,"taps":16}
 
-func _wear(shell:Node3D,job:String,stop:String):
+static func _wear(shell:Node3D,job:String,stop:String):
 	if not shell or job=="chief" or shell.has_meta("survey_paint"):return
 	var at:int=DISTRICTS[stop]
 	Livery.finish(shell,at,job)
 	shell.set_meta("survey_paint",at)
 
-func _fleet_paint():
-	var district:String=g.map.id
+static func paint_fleet(stage:LocalStage,state:Game):
+	var district:String=state.map.id
 	if district not in DISTRICTS:return
 	if district=="siphon":
-		for cart in rigs.scenery.carts.values():_wear(cart,"chain",district)
-	for wreck in g.wrecks:
-		if not wreck.get("cart",false):_wear(rigs.instances.get((1 << 32)+wreck.id),"hauler",district)
-	for e in g.enemies:
-		var shell=rigs.instances.get(e.id)
-		if not shell:shell=rigs.travellers.returns.fixtures.get(e.id)
-		if not shell:shell=rigs.travellers.relief.fixtures.get(e.id)
-		if not shell and "fleet" in rigs.scenery:shell=rigs.scenery.fleet.get(e.id)
+		for cart in stage.scenery.carts.values():_wear(cart,"chain",district)
+	for wreck in state.wrecks:
+		if not wreck.get("cart",false):_wear(stage.instances.get((1 << 32)+wreck.id),"hauler",district)
+	for e in state.enemies:
+		var shell=stage.instances.get(e.id)
+		if not shell:shell=stage.travellers.returns.fixtures.get(e.id)
+		if not shell:shell=stage.travellers.relief.fixtures.get(e.id)
+		if not shell and "fleet" in stage.scenery:shell=stage.scenery.fleet.get(e.id)
 		if shell is Array:
 			for member in shell:_wear(member,e.type,district)
 		elif shell:_wear(shell,e.type,district)

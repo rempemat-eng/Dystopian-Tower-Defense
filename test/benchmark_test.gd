@@ -37,7 +37,10 @@ func measure():
 	for i in 101:distribution.sample(distribution.previous+(30000 if i==0 else 10000))
 	var tail:=distribution.entry()
 	check(is_equal_approx(tail.low,50.) and is_equal_approx(tail.slow_ms,20.),"Mean of two slowest frames for 101 samples")
-	var m:=Watch.Meter.new(12_000)
+	var single:=Watch.Meter.new(0)
+	for instant in [10000,20000,30000,60000,90001]:single.sample(instant)
+	check(single.entry().median==10. and single.entry().hitches==1,"Only stalls over three times the median count as spikes")
+	var m:=Watch.Meter.new(12_000,60_000_000)
 	check(not m.sample(12_000) and m.count==0,"No zero-length interval")
 	for t in [22_000,38_000,60_000,72_000]:m.sample(t)
 	var e:=m.entry()
@@ -50,7 +53,7 @@ func measure():
 
 func files()->Array:
 	var hashes:=[]
-	for path:String in [Watch.Profile.PATH,Watch.Profile.ORIGINAL,Watch.FILE,Watch.FREE_FILE]:
+	for path:String in [Watch.Profile.PATH,Watch.Profile.ORIGINAL,Watch.Book.FILE,Watch.Book.PRIOR,Watch.Book.TWELVE,Watch.Book.ORIGINAL,Watch.Book.LEGACY,Watch.FILE,Watch.FREE_FILE]:
 		hashes.append(FileAccess.get_sha256(path) if FileAccess.file_exists(path) else "")
 	return hashes
 
@@ -60,10 +63,16 @@ func key(target,code:int):
 	ev.pressed=true
 	target._input(ev)
 
+func prepare(worker):
+	for i in 201:
+		if worker.stage!=worker.Stage.LOAD:return
+		worker._process(.1)
+	check(false,"The scene should have reached the warm-up")
+
 func run():
 	measure()
-	check(Watch.Routes.size()+4==Watch.LEAD_IN.size(),"Every calibration position has a scene")
-	check(Watch.LEAD_IN.size()*Watch.SLICE==Watch.WINDOW,"Comparable minute per preset after route extension")
+	check(Watch.Book.IDS.size()==16 and Watch.Routes.size()+4==16 and Watch.LEAD_IN.size()==16,"Every calibration position has a scene")
+	check(Watch.LEAD_IN.size()*Watch.SLICE==Watch.WINDOW,"Two minutes per preset")
 	check(Watch.watch(Watch.LEAD_IN.size())==null and Watch.watch(-1)==null,"No invalid calibration routes")
 	var previous:=files()
 	var title:=Main.new()
@@ -112,7 +121,7 @@ func run():
 	b.set_process(false)
 	check(b.profile.path=="" and b.profile!=title.profile,"No checkpoint target")
 	check(Map.pitch==Map.PITCH and Map.magnification==1.,"Fixed Standard Fit")
-	b._process(.1)
+	prepare(b)
 	for i in b.WARM_FRAMES:b._process(.1)
 	b._sample(b.meter.start+Watch.SLICE+1000)
 	check(b.samples.size()==1 and b.stage==b.Stage.LOAD,"First stop reached the next load")
@@ -125,16 +134,25 @@ func run():
 	b.open(title)
 	b.set_process(false)
 	var first:=[]
-	for n in 24:
-		var tier:=floori(n/8.)
-		var site:=n%8
-		b._process(.1)
+	var last:=[]
+	for n in 48:
+		var tier:=floori(n/16.)
+		var site:=n%16
+		prepare(b)
+		await process_frame
 		var g=b.game
 		print("Entering ",n," ",g.map.id," vehicles ",g.enemies.size()," posts ",g.towers.size())
 		check(b.stage==b.Stage.WARM and not b.meter,"Construction and lead-in do not count")
 		if b.stage!=b.Stage.WARM:break
-		check(g.map.id==Watch.Book.IDS[site] and g.wave==10 and g.phase=="wave" and g.towers.size()>=4,"Real final shift with a full defence")
+		check(g.map.id==Watch.Book.IDS[site] and g.wave==Watch.Book.Shifts.count(site,0) and g.line_contract==0 and g.phase=="wave" and g.towers.size()>=4,"Real final shift with a full defence")
 		check(is_equal_approx(Map.magnification,1.65),"Play framing")
+		if site>=8:
+			check(b.rigs is Watch.Yard.LocalStage,"Current regional campaign renderer")
+			for job in Watch.Book.DEFAULTS[site]:
+				check(g.towers.any(func(t):return t.type==job),"Show "+g.map.id+" crew "+str(job))
+			check(not b.rigs.hauls.fleet or site in [13,15],"No trucks from a previous stop")
+		check(not is_instance_valid(b.rigs.waiting) or b.rigs.manifest==g.get_instance_id(),"No parked cab from a previous campaign")
+		check(b.rigs.backdrops.size()<=1,"No hidden stop left in the video memory sample")
 		check(g.enemies.size()>=6,"Already busy at first measured frame")
 		var fleet=[g.water,g.scrap,g._cursor,hash(g.enemies.map(func(c):return [c.id,c.type,c.distance]))]
 		if tier==0:first.append(fleet)
@@ -150,12 +168,17 @@ func run():
 		check(b.meter.entry().worst==590.,"Worst frame is not simulation-clamped")
 		b._sample(start+Watch.SLICE+1000)
 		check(g.phase=="wave" and g.enemies.size()>=4,"Traffic until the last sample")
-		if n<23:
+		var end_state=[g.water,g.scrap,g._cursor,hash(g.enemies.map(func(c):return [c.id,c.type,c.distance]))]
+		if tier==0:last.append(end_state)
+		check(end_state==last[site],"Restored dispatch produces identical results for "+g.map.id)
+		if n<47:
 			check(b.stage==b.Stage.LOAD and b.samples.size()==n+1,"Automatic transition")
 			check(b.reports.is_empty(),"No incomplete report")
 		else:
-			check(b.stage==b.Stage.DONE and b.readings.size()==3 and b.samples.size()==24,"Complete all presets before drawing results")
+			check(b.stage==b.Stage.DONE and b.readings.size()==3 and b.samples.size()==48,"Complete all presets before drawing results")
+			check(b._checkpoints.is_empty(),"No retained convoy checkpoints")
 			var report:String=b.paper
+			check(report.count(" | ")>48*20 and "16 campaign finales" in report and "Spikes over 3x median" in report,"Full timing and spike report")
 			check(b.saved and b.reports.size()==1 and b.reports[0]==report,"Submit exactly one complete report")
 			for term in ["Low ","Medium ","High ","average","worst","1% low FPS","Compatibility" if DisplayServer.get_name()!="headless" else "window","world"]+Watch.Book.NAMES.slice(0,Watch.LEAD_IN.size()):
 				check(term in report,"Report includes "+term)
