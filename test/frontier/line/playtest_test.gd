@@ -20,7 +20,36 @@ func check(ok:bool,why:String):
 func _initialize():
 	call_deferred("exercise")
 
+func check_ram(mode:int):
+	var g:=Matrix.Game.new(0,mode)
+	var tag:String=Matrix.Book.MODES[mode]+" Toll collector"
+	var cap:int=[4,8,10][mode]
+	check(Issue.issue(g,Matrix.Book.new(false),0),tag+" campaign issue")
+	var hud:=preload("res://src/hud.gd").new()
+	hud.game=g
+	g.wave=8
+	check("press B" in hud.lesson_tip(),tag+" same counter lesson")
+	g.wave=9
+	check(("%d water"%cap) in hud.lesson_tip(),tag+" advance warning")
+	g.wave=10
+	check(g.start_wave(),tag+" launch")
+	var cab:=g._make_enemy(g.convoy.X,1200)
+	check(cab.damage==cap and hud.arrival_load(g.convoy.X)==cap,tag+" forecast agrees with cab")
+	cab.distance=cab.get("drought_line",cab.toll_line)
+	g._position(cab)
+	g._boss(cab)
+	check(g.charging_ram()==cab and cab.warning>0.,tag+" charge is telegraphed")
+	check(g.use_spill(Vector2(cab.x,cab.z)) and not g.charging_ram(),tag+" Spillway stops charge")
+	# A stopped charge is still a live truck. If it reaches the depot
+	# later, its actual debit and the displayed receipt must agree.
+	var before:=g.water
+	cab.distance=g.map.distances.back()
+	g._departures()
+	check(before-g.water==cap and g.events.back().lost==cap,tag+" debit and receipt")
+	hud.free()
+
 func exercise():
+	for mode in 3:check_ram(mode)
 	var records:=Matrix.Book.new(false)
 	for index in 8:
 		var g:Matrix.Game=Matrix.Game.new(index,1) if index<4 else Extra[index-4].make(1)

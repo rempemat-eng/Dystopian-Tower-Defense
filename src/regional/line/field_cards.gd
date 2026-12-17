@@ -15,7 +15,7 @@ const FIRST:={
 	"v:scrapper":"Stop the Picker before it tows your scrap away.",
 	"v:kite":"Cover the flight path with Cloudburst.",
 	"v:crawler":"Put a fast crew where the drill comes back up.",
-	"v:boss":"Press B as the ram charges or risk losing eight water at the depot.",
+	"v:boss":"Press B when the ram starts charging to stop its rush.",
 	"v:tipper":"Aim the fan across the road to clear the dust.",
 	"v:rake":"Clear the dust where the two roads join.",
 	"v:chain":"Use Line gang to cut off the water carts.",

@@ -87,7 +87,7 @@ At six stars the **Crew van** trades all repair seals for one change of crew. Be
 | Select a tower, then Q or E (also U or I) | Choose a branch. Use U for its capstone. |
 | T · R · S | Cycle target priority · Toggle the Tow hook reel · Spend one unit on Standpipe surge |
 | Click a wreck · V | Salvage by hand · V takes all loose scrap between waves when shown. Otherwise V toggles pickup after three clear seconds. Hand-only challenges disable V. |
-| B then click the road | Use the Spillway once per wave to slow traffic and cut a tow. Blue grates widen the pool. During the campaign Toll collector’s charge, B alone stops the ram if a release is available and at least one water will remain. Reaching the depot still costs eight water. |
+| B then click the road | Use the Spillway once per wave to slow traffic and cut a tow. Blue grates widen the pool. During the campaign Toll collector’s charge, B alone stops the ram if a release is available and at least one water will remain. If the cab reaches the depot it takes 4 water on Relief, 8 on Standard or 10 on Drought. |
 | G then click a direction | Aim the Cut’s fan between waves. |
 | C then click a wreck or bank | Once per wave, lift a loose load at Salt or dry a bank for 16 seconds at the Works. |
 | J · Click scrap | Recover one unit from wave 5 · Inspect the ledger |
