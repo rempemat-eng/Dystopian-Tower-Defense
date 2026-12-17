@@ -19,7 +19,7 @@ jobs:
   film:
     if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[proofs]') || contains(github.event.head_commit.message, '[film-162]') || contains(github.event.head_commit.message, '[film-current]'))
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    timeout-minutes: 100
     strategy:
       fail-fast: false
       matrix:
@@ -74,7 +74,7 @@ jobs:
         else
           take=whole
         fi
-        timeout 3600 xvfb-run -a -s '-screen 0 1920x1080x24 -noreset -nolisten tcp' bash test/frontier/line/film.sh "$STOP" /tmp/films "$wave" "$take" 2>&1 | tee live.log || {
+        timeout 5400 xvfb-run -a -s '-screen 0 1920x1080x24 -noreset -nolisten tcp' bash test/frontier/line/film.sh "$STOP" /tmp/films "$wave" "$take" 2>&1 | tee live.log || {
           grep -Em4 'ERROR|failed|mismatch|Missing' live.log | cut -c1-192 | sed 's/^/::error::/' || :
           tail -5 live.log | cut -c1-190 | sed 's/^/::error::/'
           exit 1

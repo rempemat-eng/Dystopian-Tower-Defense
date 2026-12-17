@@ -81,10 +81,12 @@ class Director extends Node:
 		spans[last+1]=clock
 		var end:int=spans[wave+1]-30
 		var ticks:=60/fps
-		# Take the last 75 seconds at most, leading in with the end of
-		# the previous convoy if the requested wave runs under one minute.
-		length=clampi((end-int(spans[wave]))/ticks,60*fps,75*fps)
+		# One continuous minute, including the marked machine if this
+		# is a boss wave. Keep the lead-in when a convoy runs short.
+		length=60*fps
 		start=end-length*ticks
+		if marks.has(wave):
+			start=mini(start,marks[wave]-2*60)
 		if start<0:
 			start=0
 			length=mini(length,clock/ticks)
@@ -197,6 +199,8 @@ class Director extends Node:
 		var end:int=length/2 if shot=="front" else length
 		var stride:=60/fps
 		for frame in end:
+			if frame%(fps*5)==0:
+				print("Film ",site," ",frame,"/",end," wave ",game.wave,"  ",Time.get_ticks_msec()," ms")
 			focus=focus.lerp(centre(),1.-exp(-1.7/fps))
 			lens.goto(focus,ZOOM)
 			if not play(stride):return fail("Dispatch ended too soon")

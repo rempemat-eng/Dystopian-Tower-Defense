@@ -33,9 +33,14 @@ CFG
 export XDG_DATA_HOME="$tmp/profile"
 log="$out/$site-$shot.log"
 movie=()
-if [[ "$shot" != stills && "$shot" != brief ]]; then movie=(--write-movie "$tmp/play.avi"); fi
+# A failed deferred call must not leave the window recording indefinitely.
+limit=40
+if [[ "$shot" != stills && "$shot" != brief ]]; then
+    movie=(--write-movie "$tmp/play.avi")
+    limit=$((limit+60*fps))
+fi
 "${GODOT:-godot}" --path "$tmp/stage" --windowed --resolution 1920x1080 --position 0,0 --audio-driver Dummy \
-    --fixed-fps "$fps" "${movie[@]}" -s test/frontier/line/live_film.gd -- "$site" "$out" "$wave" "$shot" "$fps" \
+    --fixed-fps "$fps" --quit-after "$limit" "${movie[@]}" -s test/frontier/line/live_film.gd -- "$site" "$out" "$wave" "$shot" "$fps" \
     2>&1 | tee "$log"
 grep -q "^Captured $site " "$log"
 if grep -E "ERROR:" "$log" | grep -v "resources still in use at exit"; then exit 1; fi
