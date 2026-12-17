@@ -1,0 +1,405 @@
+extends RefCounted
+## Visible, functional fittings, measured from the carrier's local origin.
+## Fixed ground pieces have their own feet and a bearer to the old frame.
+## The field pan moves with the weapon, including its own loading stroke.
+const M=preload("res://src/field_mount.gd")
+const B=preload("res://src/quarry_mesh.gd")
+const Stock=preload("res://src/regional/line/refit_shapes.gd")
+const X:=Vector3.RIGHT
+const Y:=Vector3.UP
+const Z:=Vector3.BACK
+const BOTH:=[-1.,1.]
+const GUN:=Color("373a37")
+const MOUTH:=Color("211e19")
+const GREEN:=Color("52625a")
+const TRIM:=Color("833c29")
+const OX:=Color("874e2d")
+const HAMMER:=Color("817e71")
+const BRASS:=Color("b78943")
+const DUST:=Color("c1aa88")
+const CHALK:=Color("d5c9aa")
+const HIDE:=Color("937753")
+
+static func add(post:Node3D,job:String,stage:int,branch:int):
+	var b:=B.new()
+	var q:=stage>=5 and branch==0
+	var e:=stage>=5 and branch==1
+	match job:
+		"repeater":_ratchet(b,stage,q,e)
+		"nest":_nest(post,b,stage,q,e)
+		"pitch":_pitch(b,stage,q,e)
+		"sight":_sight(b,stage,q,e)
+		"mortar":_pit(b,stage,q,e)
+		"flak":_flak(b,stage,q,e)
+		"rack":_bottles(b,stage,q,e)
+	M.part(post,post,b,"Service")
+
+static func _tie(b,foot:Vector3,r:=.142):
+	var inward:=Vector3(-foot.x,0,-foot.z).normalized()
+	var at:=Vector3(foot.x,.061,foot.z)
+	b.beam(at,at+inward*.42,.095,.068,HIDE)
+	b.block(at,Vector3(r,.12,r),.013,HAMMER)
+	b.block(at+Y*.052,Vector3(r+.012,.027,r+.012),.011,GUN)
+	for s:float in BOTH:
+		var bolt:=at+Vector3(s*.042,.061,s*.042)
+		b.pipe(bolt,bolt+Y*.017,.012,BRASS,6)
+	b.beam(at,foot,.065,.074,GUN)
+
+static func _bin(b,at:Vector3,colour:Color):
+	b.block(at,Vector3(.236,.197,.349),.02,colour)
+	b.block(at+Y*.094,Vector3(.261,.035,.371),.005,colour.lightened(.09))
+	for d:float in BOTH:
+		var strap:=at+Z*d*.103
+		b.block(strap,Vector3(.251,.223,.028),.004,GUN)
+		b.block(strap+X*.126+Y*.033,Vector3(.027,.051,.039),.004,BRASS)
+	b.block(at+Z*.176,Vector3(.112,.041,.011),.003,DUST)
+
+static func _drum(b,hub:Vector3,r:float,paint:Color):
+	b.pipe(hub-X*.079,hub+X*.083,r*.938,paint,24)
+	for d:float in BOTH:
+		var end:=hub+X*.082*d
+		b.pipe(end,end+X*.014*d,r,GUN,24)
+		b.pipe(end+X*.014*d,end+X*.021*d,r*.869,paint,24)
+		for i in 5:
+			var v:=Z.rotated(X,.61+i*TAU/5.)
+			b.beam(end+X*.02*d,end+X*.02*d+v*r*.792,.031,.018,HAMMER)
+	b.pipe(hub-.141*X,hub+.14*X,r*.207,BRASS,8)
+
+static func _belt(b,p:Vector3,n:int,axis:Vector3):
+	for j in n:
+		var pin:=p+axis*(j*.038)
+		b.pipe(pin-X*.045,pin+X*.042,.016,BRASS,8)
+		b.pipe(pin+X*.042,pin+X*.074,.013,OX,8,.006)
+		b.pipe(pin-X*.021,pin-X*.002,.019,GUN,8)
+	var end:=p+axis*((n-1)*.038)
+	b.beam(p-X*.009,end-X*.009,.017,.022,GUN)
+
+static func _ratchet(b,n:int,q:bool,e:bool):
+	var hub:=Vector3(.847,.47,.022)
+	_tie(b,hub-X*.115)
+	_drum(b,hub,.287,GREEN)
+	_belt(b,hub+Y*.304-Z*.201,11,Z)
+	b.block(hub+Y*.277,Vector3(.171,.051,.454),.009,TRIM)
+	if n>=3:
+		for s:float in BOTH:
+			# Face plates leave a central channel clear for the automatic gun.
+			var heel:=Vector3(.362,.353,.763*s)
+			_tie(b,heel)
+			var lip:=heel+Y*.584+X*.072+Z*.052*s
+			b.beam(heel,lip,.485,.062,GREEN)
+			b.beam(lip,lip+Y*.072,.484,.068,HAMMER)
+			b.beam(heel+Y*.133,heel+Y*.215,.486,.086,TRIM)
+			for d:float in BOTH:
+				var p:=lip-Y*.092+X*.184*d
+				b.pipe(p-Z*.083,p+Z*.083,.022,BRASS,8)
+	if q:
+		for d:float in BOTH:
+			var p:=Vector3(-.851,.797,.265*d)
+			_tie(b,p+X*.106)
+			_drum(b,p,.215,OX)
+			b.beam(p+Y*.193,p+Y*.513-Z*.061*d,.162,.069,GUN)
+			_belt(b,p+Y*.203+Z*.023*d,9,(Y-Z*.19*d).normalized())
+	elif e:
+		var tip:=Vector3(-.893,1.57,0)
+		_tie(b,tip)
+		b.pipe(tip-Y*.92,tip,.054,HAMMER)
+		b.pipe(tip-Z*.549,tip+Z*.549,.069,GREEN,14)
+		for d:float in BOTH:
+			var p:=tip+Z*.431*d
+			b.beam(tip-Y*.297,p,.042,.051,GUN)
+			b.pipe(p-X*.103,p+.146*X,.093,HIDE,12)
+			b.pipe(p+X*.145,p+X*.179,.097,BRASS,12)
+			b.pipe(p+X*.179,p+X*.181,.076,MOUTH,12)
+
+static func _nest(post,b,n:int,q:bool,e:bool):
+	if n<=3:
+		post.set_meta("issue_feeds",post.feeds.duplicate())
+		for i in post.tools.size():
+			var feed:MeshInstance3D=post.feeds[i]
+			feed.hide()
+			var pan:=B.new()
+			pan.pipe(Y*.0413-X*.051,Y*.068-X*.051,.008,GUN)
+			pan.beam(Y*.055-X*.049,Y*.055+X*.014,.026,.026,GUN)
+			pan.pipe(Y*.061,Y*.123,.086,GREEN,20)
+			pan.pipe(Y*.11,Y*.123,.091,DUST,20)
+			pan.pipe(Y*.122,Y*.131,.082,HAMMER,20)
+			for j in 7:
+				var spoke:=X.rotated(Y,TAU*j/7.)
+				pan.beam(Y*.132+spoke*.012,Y*.132+spoke*.077,.009,.007,GUN)
+			pan.pipe(Y*.128,Y*.141,.021,BRASS,12)
+			var part:=M.part(post,post.tools[i],pan,"Pan")
+			part.position=feed.position+X*.014
+			post.feeds[i]=part
+	# Drum changer outside the gallery. Operators keep an uninterrupted
+	# sweep and the left-hand ladder still meets the gap in the parapet.
+	var well:=Vector3(.931,.554,0.)
+	for d:float in BOTH:
+		_tie(b,well+Z*.235*d)
+	b.block(well,Vector3(.216,.071,.689),.017,GUN)
+	for j in 3:
+		var core:=well+Y*.035+Z*(j-1)*.222
+		for i in 3:
+			var foot:=core+Y*.062*i
+			b.pipe(foot,foot+Y*.053,.099,GREEN,18)
+			b.pipe(foot+Y*.053,foot+Y*.063,.10,BRASS if i==2 else HAMMER,18)
+		b.pipe(core+Y*.19,core+Y*.209,.029,GUN,12)
+	if n>=3:
+		for d:float in BOTH:
+			if d<0 and post.helper:continue
+			var line:=Vector3(.035,.662,.92*d)
+			for s:float in BOTH:_tie(b,line+X*.31*s,.101)
+			b.block(line,Vector3(1.326,.072,.164),.015,HIDE)
+			for j in 4:
+				var center:=line+X*(j-.5*3.)*.319+Y*.112
+				var v:=X.rotated(Y,.026*sin(j*3.25))
+				b.pipe(center-v*.153,center+v*.153,.079,[HIDE,DUST,Color("9c845e")][j%3],11,.071)
+				b.pipe(center+v*.143,center+v*.166,.044,HIDE,9,.022)
+				b.beam(center-v*.131+Z*.073*d,center+v*.129+Z*.073*d,.01,.013,DUST)
+	if q:
+		for d:float in BOTH:
+			var end:=well+Z*.41*d
+			b.beam(end-Y*.029,end+Y*.275,.039,.056,GUN)
+			b.beam(end-Y*.029,end-Z*.132*d+Y*.009,.039,.056,TRIM)
+			b.pipe(end+Y*.269-X*.089,end+Y*.269+X*.089,.053,BRASS,10)
+		b.block(well+Y*.28,Vector3(.172,.043,.795),.006,GREEN)
+		_belt(b,well+Y*.322-Z*.385,21,Z)
+		_belt(b,well+Y*.292+Z*.467,9,-Y)
+	if e:
+		for d:float in BOTH:
+			var rim:=well+Z*.473*d
+			b.beam(rim-Y*.305,rim+Y*.396,.193,.063,HAMMER)
+			b.beam(rim-Y*.047,rim+Y*.026,.196,.071,TRIM)
+			b.beam(rim-Y*.313,rim-Z*.201*d-Y*.177,.051,.056,GUN)
+			for k in 3:
+				var slit:=rim+X*.044+Y*(.198+.058*k)
+				b.block(slit,Vector3(.035,.021,.148),.004,GUN)
+
+static func _pitch(b,n:int,q:bool,e:bool):
+	# A service bowser with a capped sight gauge feeds the burner.
+	var at:=Vector3(.885,.131,.059)
+	_tie(b,at,.213)
+	Stock.flask(b,at,.522,.144,OX)
+	b.pipe(at+X*.149+Y*.106,at+X*.149+Y*.48,.024,GUN)
+	b.pipe(at+X*.163+Y*.166,at+X*.163+Y*.397,.016,CHALK)
+	for d:float in BOTH:
+		var a:=at+Y*(.289+.189*d)
+		b.pipe(a,a+X*.178,.027,HAMMER)
+	b.pipe(at+Y*.616,at+Y*.616-Z*.214,.036,GUN)
+	b.pipe(at+Y*.616-Z*.207,at-Z*.207,.033,GUN)
+	b.beam(at-Z*.212,at-X*.422-Z*.209,.106,.072,OX)
+	if n>=3:
+		var hub:=Vector3(-.881,.46,.107)
+		_tie(b,hub+X*.109)
+		_drum(b,hub,.292,GUN)
+		for k in 6:
+			var start:=hub+X*(k*.024-.07)
+			b.pipe(start,start+X*.02,.272,OX.lightened(k*.032),18)
+		b.pipe(hub-Z*.254,hub-Z*.194-Y*.342,.028,GUN)
+	if q or e:
+		var ends:=Vector3(.104,.142,-.921)
+		for d:float in BOTH:
+			var leg:=ends+X*.239*d
+			_tie(b,leg,.099)
+			b.pipe(leg,leg+Y*(.934 if q else .65),.044,HAMMER)
+		if q:
+			b.pipe(ends+Y*.044,ends+Y*1.041,.142,GUN,12)
+			for j in 8:
+				var foot:=ends+Y*(.479+j*.073)
+				b.pipe(foot,foot+Y*.043,.186,BRASS,20)
+			b.pipe(ends+Y*.975-X*.268,ends+Y*.975+X*.268,.055,TRIM)
+			b.pipe(ends+Y*1.03,ends+Y*1.173,.097,HAMMER,12)
+		else:
+			for i in 3:
+				var nozzle:=ends+X*(i-1)*.225
+				b.pipe(nozzle,nozzle+Y*.733,.082,BRASS,12)
+				b.pipe(nozzle+Y*.676,nozzle+Y*.789,.102,GREEN,12)
+				b.pipe(nozzle+Y*.787,nozzle+Y*.808,.064,CHALK,12)
+			b.pipe(ends+Y*.42-X*.422,ends+Y*.42+X*.422,.063,HAMMER)
+			b.pipe(ends+Y*.419+X*.418,ends+X*.31+Z*.09,.038,GUN)
+			b.beam(ends+X*.31+Z*.09,at-Z*.21,.055,.055,GUN)
+
+static func _sight(b,n:int,q:bool,e:bool):
+	# The spotting glass is low enough to keep the rifle's sweep open.
+	var foot:=Vector3(.866,.138,0)
+	_tie(b,foot)
+	var tip:=foot+Y*.202
+	for sign_:float in BOTH:
+		var leg:=foot+Z*.294*sign_
+		_tie(b,leg,.093)
+		b.beam(leg,tip,.041,.038,GUN)
+	b.pipe(foot,tip,.034,BRASS)
+	for d:float in BOTH:
+		var lens:=tip+Z*.102*d
+		b.pipe(lens-X*.196,lens+X*.11,.056,GREEN,14,.103)
+		b.pipe(lens+X*.036,lens+X*.131,.109,HAMMER,14)
+		b.pipe(lens+X*.13,lens+X*.14,.082,MOUTH,14)
+		b.pipe(lens+X*.139,lens+X*.142,.048,GREEN,14)
+		b.pipe(lens-X*.222,lens-X*.131,.037,BRASS)
+	b.pipe(tip-Z*.141,tip+Z*.141,.041,HIDE)
+	if n>=3:
+		for s:float in BOTH:
+			var rim:=Z*.878*s
+			for d:float in BOTH:_tie(b,rim+X*.37*d+Y*.311,.101)
+			for i in 8:
+				if s>0 and (i<3 or i>5):continue
+				var pt:=rim+Y*.387+X*.126*(i-3.5)
+				var toe:=pt-X*(i-3.5)*.026-Z*(.018+.013*absf(i-3.5))*s-Y*(.275+.02*cos(i*8.))
+				b.beam(pt,toe,.131,.038,([HIDE,Color("827459"),GREEN,DUST][(3*i+1)%4]))
+				b.beam(pt-Y*.036,toe-X*.01,.021,.042,HIDE)
+			b.pipe(rim+Y*.376-X*.594,rim+Y*.376+X*.592,.035,HAMMER)
+	if q:
+		var heel:=Vector3(-.91,1.383,.013)
+		_tie(b,heel-Y*.822)
+		b.pipe(heel-Y*.95,heel,.029,HAMMER)
+		b.pipe(heel-Y*.026,heel+Y*.039,.046,BRASS)
+		# A faded measuring sock with open hoops, tailored down at its tail.
+		for i in 6:
+			var p:=heel-Y*.142+Z*(i*.13-.17)
+			var a:=p-Y*.076*pow(maxf(i-2,0)*.37,2.)
+			var c:=p+Z*.13-Y*.076*pow(maxf(i-1,0)*.37,2.)
+			b.pipe(a,c,.113-i*.01,DUST if i!=1 else TRIM,12,.103-i*.01)
+	elif e:
+		for d:float in BOTH:
+			var p:=Vector3(-.936,.464,d*.225)
+			_tie(b,p,.113)
+			b.beam(p-Z*d*.223,p+Z*d*.227,.086,.456,GREEN)
+			b.beam(p-Z*d*.223+Y*.234,p+Z*d*.228+Y*.234,.104,.048,HAMMER)
+			b.beam(p-Z*d*.212+X*.05,p+Z*d*.202+X*.05,.03,.064,TRIM)
+
+static func _pit(b,n:int,q:bool,e:bool):
+	var shelf:=Vector3(.903,.317,-.018)
+	for d:float in BOTH:
+		var p:=shelf+Z*.305*d
+		_tie(b,p,.132)
+		b.block(p+Y*.068,Vector3(.181,.179,.031),.004,GUN)
+	b.block(shelf,Vector3(.182,.064,.717),.009,HIDE)
+	for i in 5:
+		var p:=shelf+Z*.119*(i-2)+Y*.032
+		b.pipe(p,p+Y*.245,.051,GREEN,12)
+		b.pipe(p+Y*.211,p+Y*.235,.053,DUST,12)
+		b.pipe(p+Y*.244,p+Y*.326,.051,HAMMER,12,.018)
+		b.pipe(p+Y*.324,p+Y*.341,.018,BRASS)
+	for d:float in BOTH:
+		var line:=shelf+Y*.145+X*.069*d
+		b.beam(line-Z*.328,line+Z*.328,.034,.074,OX)
+	if n>=3:
+		for d:float in BOTH:
+			for i in 3:
+				var axis:=Z.rotated(Y,d*(.14+i*.222))
+				var toe:=-axis*.884+Y*.241
+				_tie(b,toe,.115)
+				var cap:=toe+Y*(.558-.091*i)-axis*.041
+				b.beam(toe,cap,.227,.055,HAMMER if i!=1 else GREEN)
+				b.beam(cap-Y*.133,cap-Y*.086,.222,.063,DUST)
+				b.beam(cap,cap+Y*.039,.232,.07,GUN)
+	if q:
+		# Short loading tackle on the magazine side of the pit.
+		var upper:=Vector3(.856,1.561,-.317)
+		b.beam(shelf-Z*.305,upper,.069,.068,GUN)
+		b.beam(upper,upper+Z*.633,.113,.072,TRIM)
+		b.beam(upper-Y*.364,upper+Z*.375,.046,.044,HAMMER)
+		var end:=upper+Z*.53
+		b.pipe(end-X*.059,end+X*.059,.091,BRASS,14)
+		b.pipe(end,end-Y*.421,.016,GUN)
+		b.pipe(end-Y*.424,end-Y*.493,.04,HIDE,10,.093)
+		b.pipe(end-Y*.493,end-Y*.522,.095,GUN,10)
+	elif e:
+		var crown:=Vector3(-.948,1.218,0.)
+		_tie(b,crown)
+		for d:float in BOTH:
+			var ear:=crown+Z*.175*d
+			b.beam(crown-Y*.177,ear,.063,.066,HAMMER)
+			b.pipe(ear-Y*.068,ear+Y*.106,.074,OX,16,.154)
+			b.pipe(ear+Y*.102,ear+Y*.131,.159,BRASS,16)
+			b.pipe(ear+Y*.131,ear+Y*.136,.123,MOUTH,16)
+
+static func _flak(b,n:int,q:bool,e:bool):
+	for d:float in BOTH:
+		var c:=Vector3(.838,.281,d*.236)
+		_tie(b,c)
+		_bin(b,c,GREEN)
+		for j in 5:
+			var p:=c+Z*(.053*j-.103)+Y*.102
+			b.pipe(p,p+Y*.338,.026,BRASS,10)
+			b.pipe(p+Y*.316,p+Y*.44,.028,GUN,10,.009)
+		for s:float in BOTH:
+			var lip:=c+Y*.25+X*.061*s
+			b.beam(lip-Z*.142,lip+Z*.142,.077,.093,HAMMER)
+			b.beam(lip-Y*.15,lip,.038,.058,TRIM)
+	if n>=3:
+		var p:=Vector3(-.865,.611,.025)
+		for d:float in BOTH:
+			var side:=p+Z*.337*d
+			_tie(b,side)
+			b.pipe(side-X*.139,side+X*.162,.087,HIDE,12)
+			b.pipe(side+X*.126,side+X*.17,.105,HAMMER,12)
+			b.pipe(side+X*.17,side+X*.172,.073,MOUTH,12)
+		b.pipe(p-Z*.48,p+Z*.48,.072,GREEN,16)
+		b.pipe(p-Z*.16,p+Z*.16,.112,GUN,12)
+	if q:
+		# Paired loaded clips on an inclined hand-fed return rail.
+		var heel:=-Z*.882+Y*.32
+		for d:float in BOTH:_tie(b,heel+X*.317*d,.113)
+		b.beam(heel-X*.339,heel+X*.339,.148,.079,GUN)
+		for i in 2:
+			var toe:=heel+X*(.324*i-.203)
+			var head:=toe-X*.239+Y*.762
+			b.beam(toe,head,.14,.16,OX)
+			for k in 6:
+				var bar:=toe.lerp(head,.169+k*.15)
+				b.pipe(bar-Z*.155,bar+Z*.155,.043,BRASS,10)
+				b.pipe(bar+Z*.151,bar+Z*.202,.042,GUN,10,.016)
+	elif e:
+		var centre:=Vector3(-.095,1.227,-.929)
+		_tie(b,centre)
+		b.pipe(centre-Z*.072,centre+Z*.084,.296,GREEN,24)
+		b.pipe(centre+Z*.082,centre+Z*.098,.266,DUST,24)
+		for i in 12:
+			var ray:=X.rotated(Z,i*.379-.56)
+			b.beam(centre+Z*.1+ray*.184,centre+Z*.101+ray*.244,.018,.012,GUN)
+		b.pipe(centre+Z*.091,centre+Z*.138,.036,BRASS,8)
+		b.beam(centre+Z*.123,centre+Z*.123+X*.134+Y*.16,.027,.021,TRIM)
+
+static func _bottles(b,n:int,q:bool,e:bool):
+	for sign_:float in BOTH:
+		var rail:=Vector3(.873,.208,sign_*.313)
+		_tie(b,rail,.138)
+		b.beam(rail,rail+Y*.218,.065,.072,HIDE)
+	var stock:=Vector3(.873,.212,0)
+	b.block(stock,Vector3(.214,.077,.731),.008,HIDE)
+	for i in 4:
+		var p:=stock+Y*.028+Z*(i-1.5)*.153
+		b.pipe(p,p+Y*.279,.071,GREEN,12)
+		b.pipe(p+Y*.277,p+Y*.327,.071,GREEN,12,.031)
+		b.pipe(p+Y*.312,p+Y*.399,.027,Color("587b66"),12)
+		b.pipe(p+Y*.383,p+Y*.403,.037,HIDE)
+		b.pipe(p+Y*.401,p+Y*.432+Z*.016,.01,DUST)
+	for d:float in BOTH:
+		var edge:=stock+X*d*.091+Y*.167
+		b.beam(edge-Z*.347,edge+Z*.347,.043,.092,TRIM)
+	if n>=3:
+		for s:float in BOTH:
+			var flank:=Vector3(-.886,.237,s*.261)
+			_tie(b,flank)
+			b.beam(flank,flank+Y*.387,.103,.46,HIDE)
+			for j in 5:
+				var slat:=flank+Y*(.06+j*.076)
+				b.beam(slat-Z*.229,slat+Z*.229,.124,.066,GREEN if j%3 else HAMMER)
+			b.beam(flank+Y*.405,flank+Y*.434,.148,.445,DUST)
+	if q:
+		for i in 4:
+			var spindle:=Vector3(.794-.176*i,.341+i*.208,-.812)
+			b.pipe(spindle-Z*.117,spindle+Z*.111,.111,OX,12)
+			b.pipe(spindle+Z*.11,spindle+Z*.155,.098,HAMMER,12)
+			b.pipe(spindle+Z*.154,spindle+Z*.171,.031,BRASS,8)
+			if i>0:b.beam(spindle,spindle+X*.176-Y*.208,.163,.079,GUN)
+		_tie(b,Vector3(.419,.765,-.812))
+		b.beam(Vector3(.794,.341,-.812),Vector3(.897,.224,-.299),.079,.053,TRIM)
+	elif e:
+		for d:float in BOTH:
+			var mast:=Vector3(d*.35,.347,-.891)
+			_tie(b,mast,.101)
+			b.beam(mast,mast+Y*.634,.057,.059,GUN)
+		for i in 6:
+			var plank:=Vector3(.0,.551+i*.136,-.876)
+			b.beam(plank-X*.603,plank+X*.603,.082,.134,HAMMER if i!=3 else TRIM)

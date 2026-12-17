@@ -107,7 +107,7 @@ func _saw(b,side:int):
 	var arm:=Batch.new()
 	arm.block(Vector3(-.452,.024,0),Vector3(.433,.329,.485),.049,OIL)
 	for n in 4:arm.block(Vector3(-.571+n*.079,.025,.244),Vector3(.042,.291,.017),.004,PLATE)
-	arm.beam(-X*.289,X*.72,.161,.176,Color("61a546"))
+	arm.beam(-X*.289,X*.72,.161,.176,Color("566244"))
 	arm.pipe(Y*.113,X*.531+Y*.11,.053,FERRO)
 	arm.pipe(Vector3(.059,.11,0),Vector3(-.168,.186,0),.031,OIL)
 	# Laminated counterweight behind the bearing, cover latches and drive.
