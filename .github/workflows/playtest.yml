@@ -161,3 +161,39 @@ jobs:
         PY
         test "${fail:-0}" = 0
         test "$(grep -hE '^(REF|ALT|WITHHOLD) ' "$STOP"-*.log | wc -l)" = "$#"
+  contribution:
+    if: contains(github.event.head_commit.message, '[vacancies]')
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        site: [deadwater, limekiln, salt, coast, canal, mill, dock, thaw]
+    runs-on: ubuntu-latest
+    steps:
+    - name: Import the exact game and fonts
+      run: |
+        git init -q
+        git sparse-checkout init --cone
+        git sparse-checkout set src art test tools
+        git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+        git fetch --filter=blob:none --quiet --no-tags --depth 1 origin "$GITHUB_SHA"
+        git checkout --quiet --detach FETCH_HEAD
+        zip=Godot_v4.7.2-stable_linux.x86_64.zip
+        curl -fsSL --retry 3 -o "$zip" "https://github.com/godotengine/godot/releases/download/4.7.2-stable/$zip"
+        echo "cadd3204e728a35d3f13adb7fd0d7902636b79f6b95c40c265eb73b6c35329e4  $zip" | sha256sum -c
+        unzip -q "$zip"
+        mv "${zip%.zip}" godot
+        ./godot --headless --import > import.log
+    - name: Stand one job down without spending the savings
+      env:
+        STOP: ${{ matrix.site }}
+      run: |
+        set -eu
+        err=0
+        timeout 640 ./godot --headless -s test/frontier/line/vacancy.gd -- "$STOP" > stand.log 2>&1 || err=$?
+        sed -n '/^VACANT /s/^/::notice::/p' stand.log
+        if [[ "$err" != 0 ]]; then
+          grep -A4 -E 'ERROR|failed|Missing' stand.log | head -20 | cut -c1-190 | sed 's/^/::error::/'
+          exit "$err"
+        fi
+        grep -q '^VACANT ' stand.log

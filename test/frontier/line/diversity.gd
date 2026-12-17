@@ -125,6 +125,10 @@ func purchase_order(full:Array)->Array:
 func report(row:Dictionary)->void:
 	print("ALT ",JSON.stringify(row))
 
+# Hooks for the paid vacancy control. Normal tests have no absent posts.
+func field(_g):pass
+func stand_down(_g):pass
+
 func compare(index:int,variant:String,dry:bool):
 	var site:String=Book.IDS[index]
 	var tag:=site+" "+variant
@@ -132,7 +136,11 @@ func compare(index:int,variant:String,dry:bool):
 	var kits:=["repeater"] # The first post is already on site.
 	var difficulty:=Shifts.mode(index,0)
 	var g
-	if index<4:
+	if variant=="good":
+		g=issue(index,0)
+		owner=pilot(g,index)
+		kits=Book.new(false).loadout(index)
+	elif index<4:
 		g=West.Game.new(index,difficulty)
 		var plan:=west_plan(index,variant)
 		for op in plan.split(" ",false):
@@ -155,14 +163,15 @@ func compare(index:int,variant:String,dry:bool):
 		for step in owner.orders:
 			if step[1] is String and step[1] not in kits:kits.append(step[1])
 		owner.orders=purchase_order(owner.orders)
-	var record:=Book.new(false)
-	for i in index:record.results[Book.IDS[i]]={Book.CAMPAIGN:Vector2i(1,4)}
-	for job in record.loadout(index):
-		if kits.size()<record.capacity(index) and job not in kits:kits.append(job)
-	if not record.assign(index,kits) or not Previous.Issue.issue(g,record,index):
-		check(false,tag+" invalid first-arrival kit "+str(kits))
-		return
-	Shifts.apply(g,index,0)
+	if variant!="good":
+		var record:=Book.new(false)
+		for i in index:record.results[Book.IDS[i]]={Book.CAMPAIGN:Vector2i(1,4)}
+		for job in record.loadout(index):
+			if kits.size()<record.capacity(index) and job not in kits:kits.append(job)
+		if not record.assign(index,kits) or not Previous.Issue.issue(g,record,index):
+			check(false,tag+" invalid first-arrival kit "+str(kits))
+			return
+		Shifts.apply(g,index,0)
 	var opening:int=g.scrap
 	if index>=4 and variant=="mortar":check(g.sell(g.towers.front().id),tag+" sell starter")
 	var rows:=[]
@@ -176,6 +185,7 @@ func compare(index:int,variant:String,dry:bool):
 		if dry:
 			print("READY ",tag," ",kits," ",g.towers.size()," posts")
 			return
+		field(g)
 		if not g.start_wave():
 			check(false,tag+" launch")
 			return
@@ -190,6 +200,7 @@ func compare(index:int,variant:String,dry:bool):
 				if ev.kind=="leak":leaks[ev.type]=leaks.get(ev.type,0)+1
 			g.events.clear()
 			tick+=1
+		stand_down(g)
 		check(g.phase!="wave" and start-g.water<=g.wave_limit(),tag+" time or loss cap")
 		var fits:=0
 		for t in g.towers:fits+=t.level-1
@@ -198,12 +209,12 @@ func compare(index:int,variant:String,dry:bool):
 		if index>=4:Books.advance(g)
 	var posts:=[]
 	for t in g.towers:
-		check(t.type in kits and (variant not in MONOPOLIES or t.type==MONOPOLIES[variant]),tag+" off roster")
+		check(variant=="good" or (t.type in kits and (variant not in MONOPOLIES or t.type==MONOPOLIES[variant])),tag+" off roster")
 		posts.append([t.type,t.level,t.branch,g.map.sites.find(g._point(t))])
 	var l=g.ledger
 	check(g.phase in ["won","lost"] and g.scrap>=0 and g.scrap==opening+l.sales+l.waves+l.bounty+l.salvage+l.tags-l.spent-l.repairs,tag+" ledger")
 	check(g.repairs==0 and g.spell_casts.is_empty(),tag+" no repairs or spells")
-	var left=owner.orders.orders if index<4 else owner.orders
+	var left=[] if variant=="good" else (owner.orders.orders if index<4 else owner.orders)
 	report({"site":site,"order":variant,"label":NAMES.get(variant,LABELS[index][int(variant=="b")]),
 		"loadout":kits,"phase":g.phase,"wave":rows.size(),"stars":g.run_summary().stars,"water":g.water,"scrap":g.scrap,
 		"spent":l.spent,"posts":posts,"pressure":meter.rows if variant in ["a","b"] else [],"rows":rows,"unfilled":left})
