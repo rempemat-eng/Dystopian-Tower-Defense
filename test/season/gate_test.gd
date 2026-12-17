@@ -23,6 +23,9 @@ func orders(site:String,style:String):
 	pilot.plan=Gate.order(g,style)
 	expect(not pilot.plan.is_empty(),note+" missing instructions")
 	expect(g.tower_types().size()==6 and g.towers.size()==1,note+" six slots plus one starter")
+	expect(g.towers[0].type==Gate.starter(site,style),note+" starter does not match desk")
+	var standard=Gate.issue(site,"good")
+	expect(g.scrap+g.towers[0].paid==standard.scrap+standard.towers[0].paid,note+" opening budget")
 	if style=="mortar":expect(g.sell(g.towers[0].id),note+" cannot sell starter")
 	# This geometry fixture is deliberately fully funded. The reference
 	# runner never uses this test balance and checks its entire ledger.

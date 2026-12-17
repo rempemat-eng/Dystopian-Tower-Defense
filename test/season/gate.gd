@@ -40,14 +40,16 @@ static func issue(site:String,style:="good"):
 	g.line_contract=0
 	# Every detail has the same purchasing power. Commission the starter
 	# in the original footprint, charging the difference before wave one.
-	if opening!="repeater":
+	var slot:int=orders.get_script_constant_map().get("BERTH",{}).get(style,0)
+	if opening!="repeater" or slot!=0:
+		var anchor:Vector2=g.map.sites[slot]
 		var balance:int=g.scrap+g.tower_spec("repeater").cost-g.tower_spec(opening).cost
 		g.towers.clear()
 		g.sightings.erase("t:repeater")
-		if balance<0 or not g.legal_site(g.map.start_site,opening):return null
+		if balance<0 or not g.legal_site(anchor,opening):return null
 		g.scrap=balance
 		g._next_tower=1
-		g._place(g.map.start_site,opening)
+		g._place(anchor,opening)
 	g.issue_field_tiers()
 	g.sweep=false
 	g.spell_count=3

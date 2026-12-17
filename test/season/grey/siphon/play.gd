@@ -1,6 +1,6 @@
 extends "res://test/season/yard.gd"
 
-func make_game()->Game:return Gate.issue("siphon")
+func make_game()->Game:return Gate.issue("siphon",field_order)
 func entries()->Dictionary:
 	return {
 		"Brake road":"Heavy traffic passes the same western bank twice.",

@@ -17,6 +17,11 @@ class Selector extends Control:
 	const INK:=Color("141e20")
 	var moving:=false
 	var selected:=0
+	var order_index:=0
+	const ISSUE:=["good","a","b"]
+	const POSTS:={"repeater":"Ratchet","nest":"Gun nest","mortar":"Stovepipe","sight":"Long sight",
+		"flak":"Cloudburst","watch":"Night watch","ferry_hand":"Quay runner","rack":"Bottle rack","winch":"Tow hook",
+		"gang":"Line gang","blade":"Blade crew","pitch":"Pitch pot","decant":"Stand scale","capstan":"Mooring post","ball":"Wrecking ball"}
 	var shift:=[]
 	var zone:=Transform2D.IDENTITY
 	var prefs:={}
@@ -30,7 +35,16 @@ class Selector extends Control:
 			selected=Gate.SITES.find(args[0])
 			begin.call_deferred()
 
-	func _row(i:int)->Rect2:return Rect2(178,196+86*i,924,72)
+	func _row(i:int)->Rect2:return Rect2(178,173+80*i,924,66)
+	func _order(i:int)->Rect2:return Rect2(178+312*i,528,300,68)
+	func _issue_name(i:int)->String:
+		var site:String=Gate.SITES[selected]
+		var issue:String=Gate.starter(site,ISSUE[i])
+		var order:Array=Gate._file(site,"orders").get_script_constant_map()[ISSUE[i].to_upper()]
+		for pick in order:
+			if pick[1] is String and pick[1]!=issue:
+				return POSTS[issue]+"  +  "+POSTS[pick[1]]
+		return POSTS[issue]
 	func _write(point:Vector2,text:String,span:int,tint:Color):
 		draw_string(Title,point,text,HORIZONTAL_ALIGNMENT_LEFT,-1,span,tint)
 
@@ -44,17 +58,30 @@ class Selector extends Control:
 		for i in 4:
 			var r:=_row(i)
 			draw_rect(r,GOLD if i==selected else Color("263538"))
-			var at:=r.position+Vector2(24,45)
+			var at:=r.position+Vector2(24,42)
 			_write(at,"%d    /    %02d"%[i+1,9+i],22,INK if i==selected else TEAL)
 			_write(at+Vector2(120,0),NAMES[i].to_upper(),28,INK if i==selected else PAPER)
 			_write(at+Vector2(460,0),DUTY[i],22,INK if i==selected else PAPER)
-		draw_line(Vector2(178,558),Vector2(1102,558),TEAL)
-		_write(Vector2(178,604),"1–4   Select and play              ↑ ↓   Choose              Enter   Start              Esc   Exit",21,PAPER)
+		_write(Vector2(178,513),"CHOOSE A KIT     /     First post supplied, second suggested",20,TEAL)
+		for i in 3:
+			var r:=_order(i)
+			draw_rect(r,Color("304344") if order_index==i else Color("222f32"))
+			if order_index==i:draw_rect(r,GOLD,false,2.)
+			_write(r.position+Vector2(15,24),["Q    /    CREW LEAD","W    /    ORDER A","E    /    ORDER B"][i],17,GOLD if i==order_index else TEAL)
+			_write(r.position+Vector2(15,51),_issue_name(i),22,PAPER)
+		draw_line(Vector2(178,625),Vector2(1102,625),TEAL)
+		_write(Vector2(178,665),"↑ ↓   Choose stop          Q W E   Choose kit          Enter or 1–4   Play          Esc   Exit",21,PAPER)
 
 	func _input(e:InputEvent):
 		if not visible or moving:return
 		if e is InputEventMouse:
 			var p:Vector2=zone.affine_inverse()*e.position
+			if e is InputEventMouseButton and e.pressed and e.button_index==MOUSE_BUTTON_LEFT:
+				for i in 3:
+					if _order(i).has_point(p):
+						order_index=i
+						queue_redraw()
+						return
 			for i in 4:
 				if _row(i).has_point(p):
 					selected=i
@@ -65,6 +92,7 @@ class Selector extends Control:
 			get_viewport().set_input_as_handled()
 			match e.keycode:
 				KEY_ESCAPE:get_tree().quit()
+				KEY_Q,KEY_W,KEY_E:order_index=[KEY_Q,KEY_W,KEY_E].find(e.keycode)
 				KEY_ENTER,KEY_SPACE:begin.call_deferred()
 				KEY_UP:selected=(selected+3)%4
 				KEY_DOWN:selected=(selected+1)%4
@@ -86,6 +114,7 @@ class Selector extends Control:
 		var line=get_tree()
 		var before:Array=line.root.get_children()
 		line.set_script(scene)
+		line.field_order=ISSUE[order_index]
 		line.line_home=home
 		if prefs:
 			line.prefs.merge(prefs,true)

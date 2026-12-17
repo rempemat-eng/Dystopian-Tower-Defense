@@ -193,8 +193,8 @@ def per_site(site,runs):
     fail=[gate for gate,ok in gates(runs).items() if not ok]
     out=[f"# {number} · {name}",f"[M3 overview](README.md) · {resource} · {len(full['rows'])} waves · {boss}",
          "**Review** · "+", ".join(fail) if fail else "GOOD passed the pressure checks. Three mixed orders won. The Ratchet and Stovepipe controls lost. Check the [full single-crew sweep](Solo.md) separately.",
-         table(["Order","Outcome","Traffic 1×","In band","Quiet","Scrap left","Final posts"],
-               [[PLANS[k],result(r),mm(r["seconds"]),f"{r['band']}/{len(r['rows'])}",f"{r['quiet']:.1f}%",r["rows"][-1][1],fielded(r)] for k,r in runs.items()]),
+         table(["Order","Opener","Outcome","Traffic 1×"],"In band","Quiet","Scrap left","Final posts"],
+               [[PLANS[k],names(r.get("opener","repeater")),result(r),mm(r["seconds"]),f"{r['band']}/{len(r['rows'])}",f"{r['quiet']:.1f}%",r["rows"][-1][1],fielded(r)] for k,r in runs.items()]),
          "## What to watch","\n".join("- "+s for s in weak_spots(runs)),
          "## Decisions and reserve",
          "All four orders face this same dispatch. Reserve is measured after each wave. A dash means the order already lost.",
@@ -249,7 +249,7 @@ def generate(path,destination):
     sample=sum(len(data[s,p,1]["rows"]) for s in SITES for p in MAIN)
     checks.append(f"{len(data)} reference runs, including {sum(k[2]==2 for k in data)} at 2×. The four ledgers cover {count} dispatches and {sample} wave outcomes across GOOD, A, B and WEAK. The two single-crew orders appear as controls.")
     text=["# M3 · Detached road tests",
-          "These four greyboxes run through the test gate. They do not unlock campaign stops or write progression. Each order begins with 20 reserve and an issued Ratchet. Orders spend the initial allowance and earned scrap. Training, spells, repairs and wave retries are off.",
+          "These four field stops run through the test gate. They do not unlock campaign stops or write progression. Each order begins with 20 reserve. Different starters draw their actual price from the same budget. Orders spend the initial allowance and earned scrap. Training, spells, repairs and wave retries are off.",
           " ".join(checks),
           "## Findings","\n".join("- "+x for x in flags) if flags else "All four GOOD builds met the timing and pressure thresholds. Twelve mixed orders won. The eight Ratchet-only and Stovepipe-only controls lost.",
           table(["Stop","Mixed wins","60–80% reach","Quiet","Easy streak","Reach by third","GOOD scrap left","Gate"],pressure),

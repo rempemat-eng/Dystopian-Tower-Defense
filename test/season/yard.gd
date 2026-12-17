@@ -74,6 +74,7 @@ class Desk extends Board:
 		super(retry,following,"FIELD STOPS" if route_text else "",extra)
 		actions=false
 
+var field_order:="good"
 var plant:=preload("res://test/season/site_sound.gd").new()
 
 func _boot():

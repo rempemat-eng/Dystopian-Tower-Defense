@@ -22,7 +22,9 @@ IDENTITY = "com.rempemat.dustline.survey"
 SITES = ("siphon", "draw", "registry", "ferry")
 README = """Dustline Field Survey Preview   /   Standalone test for macOS
 
-Open Dustline Field Survey Preview.app. Choose a row or press 1 to 4.
+Open Dustline Field Survey Preview.app. Choose a kit with Q, W or E.
+The first crew is installed and paid for. The second is a suggestion.
+Choose a stop with the arrows and press Enter, click a row or press 1 to 4.
 1   The long siphon    2   First draw    3   Wind registry    4   Chain ferry
 
 Press Space to dispatch a wave. Press Esc to pause. To change stops, choose

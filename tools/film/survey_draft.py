@@ -34,7 +34,7 @@ def stage(folder):
     require(re.fullmatch("[a-f0-9]{40}",sha),"Invalid review commit")
     drafts = {r["tag_name"]:r for r in api("?per_page=25") if r["draft"] and r["prerelease"]}
     source = drafts["v1.9.0-preview"]
-    target = drafts["v1.9.0-field"]
+    target = drafts["v1.9.0-field2"]
     require(target["target_commitish"]==sha, "The draft points at a different field build")
     existing = {a["name"]:a for a in target["assets"]}
     assets = {a["name"]:a for a in source["assets"] if a["state"]=="uploaded"}
@@ -59,7 +59,7 @@ def stage(folder):
     for path in queue:
         digest = "sha256:"+hashlib.sha256(path.read_bytes()).hexdigest()
         state=api("/"+str(target["id"]))
-        require(state["tag_name"]=="v1.9.0-field" and state["draft"],"Review draft changed")
+        require(state["tag_name"]=="v1.9.0-field2" and state["draft"],"Review draft changed")
         item=existing.get(path.name) or upload(repo,target["id"],path)
         require(item["state"]=="uploaded" and item["digest"]==digest,"Wrong asset checksum")
         print(path.name,digest,flush=True)

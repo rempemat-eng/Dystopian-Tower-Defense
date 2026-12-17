@@ -5,7 +5,7 @@ extends RefCounted
 # Each line gives the name, strength, interval, rest, formation and watch.
 const BOOK:=[
 	["The flume riders",.96,1.29,4.77,"bbb Bbb brb brr BbB brb bBr",
-		"Put one gun on the descent and leave the Ratchet watching the riders."],
+		"Put one gun on the descent and cover the riders on the flume."],
 	["Header test",1.26,.72,6.22,"bhrr rrBb Bbr rhr bBB brrb hrr",
 		"Watch for the wash to hold the Bowser on the return bend."],
 	["Second coupling",1.45,1.29,4.31,"trb BBbr brt rrb Bbb rrt brBr",

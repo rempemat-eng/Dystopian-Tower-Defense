@@ -1,6 +1,6 @@
 extends "res://test/season/yard.gd"
 
-func make_game()->Game:return preload("res://test/season/gate.gd").issue("ferry")
+func make_game()->Game:return preload("res://test/season/gate.gd").issue("ferry",field_order)
 
 func entries()->Dictionary:
 	return {

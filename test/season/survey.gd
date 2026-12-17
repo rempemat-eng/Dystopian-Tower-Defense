@@ -27,12 +27,15 @@ func run_checks():
 		if site in Gate.Book.IDS or not desk.visible:return fail(site+" isolation")
 		var e:=InputEventKey.new()
 		e.pressed=true
+		e.keycode=[KEY_Q,KEY_W,KEY_E][i%3]
+		desk._input(e)
 		e.keycode=KEY_1+i
 		desk._input(e)
 		await line.process_frame
 		if desk.visible or desk.moving or not line.get_script():return fail(site+" selector")
 		var g=line.g
 		if not g or g.map.id!=site or not line.live or line.contract_title()!="Field test":return fail(site+" boot")
+		if g.towers[0].type!=Gate.starter(site,["good","a","b"][i%3]):return fail(site+" kit")
 		if not line.rigs.scenery or not line.board or line.board.driver!=line:return fail(site+" desk")
 		if g.wave!=1 or g.phase!="build" or g.water!=20 or g.tower_types().size()!=6 or g.waves.size()<25:return fail(site+" setup")
 		if line.line_result.is_valid() or line.line_next.is_valid() or line.line_continue.is_valid():return fail(site+" campaign hooks")
