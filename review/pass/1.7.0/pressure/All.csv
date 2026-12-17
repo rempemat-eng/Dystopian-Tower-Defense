@@ -1,0 +1,599 @@
+Stop,Order,Wave,Name,Reach %,Remaining distance m,Leaking cabs,Reserve lost,Left,Closing scrap,Spent,Quiet seconds,Longest quiet seconds,Peak traffic,Order placed,Decision
+Deadwater Pass,GOOD,1,First shift,8.3,128.69,0,0,20,90,130,27.4,5.0,3,"Ratchet Issue, Stovepipe Issue",Cover the bend and both passes through the crossing.
+Deadwater Pass,WEAK,1,First shift,8.3,128.69,0,0,20,90,130,27.4,5.0,3,"Ratchet Issue, Stovepipe Issue",Cover the bend and both passes through the crossing.
+Deadwater Pass,Tow yard,1,First shift,31.2,96.51,0,0,20,135,130,43.1,9.1,8,Stovepipe Issue,Cover the bend and both passes through the crossing.
+Deadwater Pass,Split watch,1,First shift,5.0,133.42,0,0,20,85,135,38.8,5.2,3,"Ratchet E2, Ratchet Issue",Cover the bend and both passes through the crossing.
+Deadwater Pass,GOOD,2,Water carriers,7.4,130.05,0,0,20,177,65,32.5,5.0,4,Ratchet E2,Bank the wreck before the next Bowser crushes it.
+Deadwater Pass,WEAK,2,Water carriers,7.4,130.05,0,0,20,126,65,32.5,5.0,4,Ratchet E2,Bank the wreck before the next Bowser crushes it.
+Deadwater Pass,Tow yard,2,Water carriers,32.3,95.08,0,0,20,166,100,30.7,10.1,9,Tow hook Issue,Bank the wreck before the next Bowser crushes it.
+Deadwater Pass,Split watch,2,Water carriers,7.4,130.05,0,0,20,172,65,32.5,5.0,4,Ratchet E2,Bank the wreck before the next Bowser crushes it.
+Deadwater Pass,GOOD,3,Hook and haul,76.4,33.09,0,0,20,41,280,24.0,10.0,12,Stovepipe Q3,Protect the first wreck from the Picker coming up behind it.
+Deadwater Pass,WEAK,3,Hook and haul,81.9,25.35,0,0,20,158,70,39.9,29.8,13,Ratchet Issue,Protect the first wreck from the Picker coming up behind it.
+Deadwater Pass,Tow yard,3,Hook and haul,87.6,17.35,0,0,20,192,115,19.3,9.9,15,Stovepipe Q2,Protect the first wreck from the Picker coming up behind it.
+Deadwater Pass,Split watch,3,Hook and haul,34.0,92.6,0,0,20,106,210,13.0,3.9,14,"Ratchet E3, Ratchet E3",Protect the first wreck from the Picker coming up behind it.
+Deadwater Pass,GOOD,4,Late brakes,27.1,102.37,0,0,20,27,105,16.4,2.4,9,Ratchet E3,Set a mortar to cover the second train entering the crossing.
+Deadwater Pass,WEAK,4,Late brakes,80.5,27.43,0,0,20,125,115,8.6,2.9,10,Stovepipe Q2,Set a mortar to cover the second train entering the crossing.
+Deadwater Pass,Tow yard,4,Late brakes,29.7,98.69,0,0,20,114,165,26.2,9.9,9,Stovepipe Q3,Set a mortar to cover the second train entering the crossing.
+Deadwater Pass,Split watch,4,Late brakes,29.1,99.48,0,0,20,62,135,22.7,6.9,8,Ratchet E2,Set a mortar to cover the second train entering the crossing.
+Deadwater Pass,GOOD,5,Fence runners,78.6,30.01,0,0,20,96,0,24.1,7.2,12,Save,Use a fast gun to catch riders passing the Buggies.
+Deadwater Pass,WEAK,5,Fence runners,81.1,26.53,0,0,20,119,100,11.9,7.3,14,Tow hook Issue,Use a fast gun to catch riders passing the Buggies.
+Deadwater Pass,Tow yard,5,Fence runners,79.9,28.18,0,0,20,89,95,19.4,8.1,14,Tow hook E2,Use a fast gun to catch riders passing the Buggies.
+Deadwater Pass,Split watch,5,Fence runners,32.7,94.51,0,0,20,32,105,9.3,2.5,12,Ratchet E3,Use a fast gun to catch riders passing the Buggies.
+Deadwater Pass,GOOD,6,Second hook,27.8,101.37,0,0,20,87,100,15.5,2.5,10,Tow hook Issue,Cover the back of each Bowser where two Pickers follow.
+Deadwater Pass,WEAK,6,Second hook,35.2,90.91,0,0,20,89,105,13.7,2.9,11,Ratchet E3,Cover the back of each Bowser where two Pickers follow.
+Deadwater Pass,Tow yard,6,Second hook,80.6,27.18,0,0,20,63,125,25.1,8.5,11,Tow hook E3,Cover the back of each Bowser where two Pickers follow.
+Deadwater Pass,Split watch,6,Second hook,29.9,98.47,0,0,20,117,0,15.6,2.8,11,Save,Cover the back of each Bowser where two Pickers follow.
+Deadwater Pass,GOOD,7,Cold engines,76.4,33.11,0,0,20,88,95,13.1,3.6,10,Tow hook E2,Aim into the slower knot of Buggies on the return road.
+Deadwater Pass,WEAK,7,Cold engines,80.0,28.08,0,0,20,181,0,5.9,1.6,11,Save,Aim into the slower knot of Buggies on the return road.
+Deadwater Pass,Tow yard,7,Cold engines,31.0,96.9,0,0,20,167,0,12.0,8.1,10,Save,Aim into the slower knot of Buggies on the return road.
+Deadwater Pass,Split watch,7,Cold engines,32.6,94.56,0,0,20,121,100,12.8,1.7,9,Tow hook Issue,Aim into the slower knot of Buggies on the return road.
+Deadwater Pass,GOOD,8,Tanker yard,72.2,38.96,0,0,20,32,195,6.8,1.6,11,"Tow hook E3, Ratchet Issue",Bank a lead wreck before the next Bowser shoves through.
+Deadwater Pass,WEAK,8,Tanker yard,81.5,26.02,0,0,20,104,165,9.0,2.1,12,Stovepipe Q3,Bank a lead wreck before the next Bowser shoves through.
+Deadwater Pass,Tow yard,8,Tanker yard,100.0,0.0,1,1,19,45,245,16.3,7.7,13,Stovepipe Q2,Bank a lead wreck before the next Bowser shoves through.
+Deadwater Pass,Split watch,8,Tanker yard,76.3,33.26,0,0,20,123,95,8.0,1.8,10,Tow hook Q2,Bank a lead wreck before the next Bowser shoves through.
+Deadwater Pass,GOOD,9,Twin bowsers,75.1,35.02,0,0,20,76,65,9.7,3.3,14,Ratchet E2,Hold the lead Bowser at the crossing before its mate forces a way past.
+Deadwater Pass,WEAK,9,Twin bowsers,82.8,24.1,0,0,20,195,0,9.5,3.3,13,Save,Hold the lead Bowser at the crossing before its mate forces a way past.
+Deadwater Pass,Tow yard,9,Twin bowsers,82.2,25.04,0,0,19,179,0,14.9,8.6,13,Save,Hold the lead Bowser at the crossing before its mate forces a way past.
+Deadwater Pass,Split watch,9,Twin bowsers,80.7,27.05,0,0,20,124,125,6.9,3.1,13,Tow hook Q3,Hold the lead Bowser at the crossing before its mate forces a way past.
+Deadwater Pass,GOOD,10,Empty saddle,68.4,44.4,0,0,20,32,105,20.0,8.9,7,Ratchet E3,Watch the shoulder for riders while the tankers regroup.
+Deadwater Pass,WEAK,10,Empty saddle,29.1,99.57,0,0,20,257,0,11.6,2.4,8,Save,Watch the shoulder for riders while the tankers regroup.
+Deadwater Pass,Tow yard,10,Empty saddle,75.2,34.85,0,0,19,76,165,23.1,7.7,8,Stovepipe Q3,Watch the shoulder for riders while the tankers regroup.
+Deadwater Pass,Split watch,10,Empty saddle,28.4,100.49,0,0,20,52,135,13.0,4.6,8,Ratchet E2,Watch the shoulder for riders while the tankers regroup.
+Deadwater Pass,GOOD,11,Cross traffic,75.4,34.57,0,0,20,133,0,10.6,4.5,16,Save,Use the return bend to catch riders that survive the first pass.
+Deadwater Pass,WEAK,11,Cross traffic,80.8,26.95,0,0,20,335,0,10.2,8.3,13,Save,Use the return bend to catch riders that survive the first pass.
+Deadwater Pass,Tow yard,11,Cross traffic,76.3,33.24,0,0,19,60,130,12.1,7.8,10,Stovepipe Issue,Use the return bend to catch riders that survive the first pass.
+Deadwater Pass,Split watch,11,Cross traffic,32.9,94.25,0,0,20,45,105,7.8,5.6,11,Ratchet E3,Use the return bend to catch riders that survive the first pass.
+Deadwater Pass,GOOD,12,Tow in tandem,79.6,28.67,0,0,20,111,130,2.9,1.6,15,Stovepipe Issue,Catch a second Picker circling behind the first.
+Deadwater Pass,WEAK,12,Tow in tandem,82.1,25.15,0,0,20,433,0,7.0,4.0,16,Save,Catch a second Picker circling behind the first.
+Deadwater Pass,Tow yard,12,Tow in tandem,75.1,34.96,0,0,19,55,115,11.2,7.7,11,Stovepipe Q2,Catch a second Picker circling behind the first.
+Deadwater Pass,Split watch,12,Tow in tandem,76.3,33.33,0,0,20,69,70,2.6,1.6,13,Ratchet Issue,Catch a second Picker circling behind the first.
+Deadwater Pass,GOOD,13,Tankers last,77.5,31.56,0,0,20,120,115,15.0,12.2,19,Stovepipe Q2,Aim at the back of the pack to keep the heavy cabs in reach.
+Deadwater Pass,WEAK,13,Tankers last,100.0,0.0,1,1,19,552,0,13.4,10.0,21,Save,Aim at the back of the pack to keep the heavy cabs in reach.
+Deadwater Pass,Tow yard,13,Tankers last,79.6,28.67,0,0,19,163,0,12.3,7.7,12,Save,Aim at the back of the pack to keep the heavy cabs in reach.
+Deadwater Pass,Split watch,13,Tankers last,77.4,31.7,0,0,20,115,65,1.9,1.2,13,Ratchet E2,Aim at the back of the pack to keep the heavy cabs in reach.
+Deadwater Pass,GOOD,14,Shoulder run,73.6,37.08,0,0,20,27,165,10.1,7.1,17,Stovepipe Q3,Catch the lead bike with a Ratchet and leave the group to the mortar.
+Deadwater Pass,WEAK,14,Shoulder run,100.0,0.0,1,1,18,648,0,8.7,2.6,21,Save,Catch the lead bike with a Ratchet and leave the group to the mortar.
+Deadwater Pass,Tow yard,14,Shoulder run,35.0,91.28,0,0,19,83,165,12.7,7.7,11,Stovepipe Q3,Catch the lead bike with a Ratchet and leave the group to the mortar.
+Deadwater Pass,Split watch,14,Shoulder run,77.9,30.97,0,0,20,96,105,13.7,10.1,13,Ratchet E3,Catch the lead bike with a Ratchet and leave the group to the mortar.
+Deadwater Pass,GOOD,15,Gate cutters,71.3,40.34,0,0,20,40,100,5.4,1.6,12,Tow hook Issue,Use a Tow hook to bunch the train behind a Bowser.
+Deadwater Pass,WEAK,15,Gate cutters,100.0,0.0,2,2,16,770,0,5.8,2.0,18,Save,Use a Tow hook to bunch the train behind a Bowser.
+Deadwater Pass,Tow yard,15,Gate cutters,33.9,92.77,0,0,19,110,100,17.0,8.5,12,Tow hook Issue,Use a Tow hook to bunch the train behind a Bowser.
+Deadwater Pass,Split watch,15,Gate cutters,80.5,27.44,0,0,20,108,100,6.7,2.6,20,Tow hook Issue,Use a Tow hook to bunch the train behind a Bowser.
+Deadwater Pass,GOOD,16,Blind return,68.4,44.39,0,0,20,53,95,1.7,1.6,13,Tow hook E2,Protect the second crossing against two Bowsers buried in the escort.
+Deadwater Pass,WEAK,16,Blind return,100.0,0.0,2,2,14,909,0,14.3,6.7,21,Save,Protect the second crossing against two Bowsers buried in the escort.
+Deadwater Pass,Tow yard,16,Blind return,76.3,33.2,0,0,19,129,95,11.0,7.7,13,Tow hook E2,Protect the second crossing against two Bowsers buried in the escort.
+Deadwater Pass,Split watch,16,Blind return,77.1,32.2,0,0,20,111,95,1.6,1.6,17,Tow hook E2,Protect the second crossing against two Bowsers buried in the escort.
+Deadwater Pass,GOOD,17,Last recovery,73.1,37.77,0,0,20,42,125,8.6,5.1,13,Tow hook E3,Watch both ends of the loop for Pickers returning to the wrecks.
+Deadwater Pass,WEAK,17,Last recovery,100.0,0.0,3,4,10,990,0,10.5,5.7,19,Save,Watch both ends of the loop for Pickers returning to the wrecks.
+Deadwater Pass,Tow yard,17,Last recovery,75.0,35.03,0,0,19,124,125,13.6,7.7,12,Tow hook E3,Watch both ends of the loop for Pickers returning to the wrecks.
+Deadwater Pass,Split watch,17,Last recovery,79.8,28.33,0,0,20,84,125,16.1,14.9,19,Tow hook E3,Watch both ends of the loop for Pickers returning to the wrecks.
+Deadwater Pass,GOOD,18,The toll road,70.3,41.72,0,0,20,103,135,11.4,7.3,14,Ratchet Q2,Put the Toll collector under fire before it can ram the depot.
+Deadwater Pass,WEAK,18,The toll road,100.0,0.0,4,4,6,1096,0,11.6,4.7,23,Save,Put the Toll collector under fire before it can ram the depot.
+Deadwater Pass,Tow yard,18,The toll road,71.9,39.4,0,0,19,80,245,10.8,9.0,14,Stovepipe Q2,Put the Toll collector under fire before it can ram the depot.
+Deadwater Pass,Split watch,18,The toll road,87.2,17.95,0,0,20,81,195,3.8,2.0,18,Tow hook E2,Put the Toll collector under fire before it can ram the depot.
+Limekiln Cut,GOOD,1,Gate check,61.3,43.15,0,0,20,92,130,32.8,6.9,8,"Ratchet Issue, Stovepipe Issue",Cover the weighbridge where both grades meet.
+Limekiln Cut,WEAK,1,Gate check,34.4,73.12,0,0,20,92,130,34.1,6.9,7,"Ratchet Issue, Stovepipe Issue",Cover the weighbridge where both grades meet.
+Limekiln Cut,Upper siding,1,Gate check,38.4,68.73,0,0,20,137,130,46.3,8.5,7,Stovepipe Issue,Cover the weighbridge where both grades meet.
+Limekiln Cut,Nest under the fan,1,Gate check,31.6,76.32,0,0,20,157,65,45.3,7.2,6,Ratchet E2,Cover the weighbridge where both grades meet.
+Limekiln Cut,GOOD,2,White load,67.5,36.19,0,0,20,231,0,27.3,6.9,12,Save,Watch the fan clear chalk behind the first Lime tipper.
+Limekiln Cut,WEAK,2,White load,37.8,69.32,0,0,20,216,0,22.5,6.9,10,Save,Watch the fan clear chalk behind the first Lime tipper.
+Limekiln Cut,Upper siding,2,White load,34.5,72.67,0,0,20,162,96,34.0,8.9,9,Gun nest Issue,Watch the fan clear chalk behind the first Lime tipper.
+Limekiln Cut,Nest under the fan,2,White load,32.1,75.68,0,0,20,182,96,36.3,6.7,8,Gun nest Issue,Watch the fan clear chalk behind the first Lime tipper.
+Limekiln Cut,GOOD,3,Buffer stop,65.8,38.01,0,0,20,53,345,19.4,8.1,17,"Ratchet E2, Stovepipe Q3",Separate the first Breaker from the queue before it shoves.
+Limekiln Cut,WEAK,3,Buffer stop,100.0,0.0,1,1,19,135,205,11.0,6.8,12,"Stovepipe Q2, Cloudburst Issue",Separate the first Breaker from the queue before it shoves.
+Limekiln Cut,Upper siding,3,Buffer stop,39.1,67.94,0,0,20,61,280,18.3,8.8,12,Stovepipe Q3,Separate the first Breaker from the queue before it shoves.
+Limekiln Cut,Nest under the fan,3,Buffer stop,32.6,75.15,0,0,20,163,186,26.1,6.5,11,"Ratchet E3, Gun nest E2",Separate the first Breaker from the queue before it shoves.
+Limekiln Cut,GOOD,4,High wire,100.0,0.0,1,1,19,157,0,17.1,7.6,15,Save,Keep a gun on the ridge flight while Tippers slow ground fire.
+Limekiln Cut,WEAK,4,High wire,47.8,57.9,0,0,19,139,65,24.8,7.7,11,Ratchet Q2,Keep a gun on the ridge flight while Tippers slow ground fire.
+Limekiln Cut,Upper siding,4,High wire,100.0,0.0,1,1,19,87,90,28.7,9.5,11,Cloudburst Issue,Keep a gun on the ridge flight while Tippers slow ground fire.
+Limekiln Cut,Nest under the fan,4,High wire,36.2,70.87,0,0,20,80,188,42.7,7.5,10,"Gun nest E3, Ratchet Issue",Keep a gun on the ridge flight while Tippers slow ground fire.
+Limekiln Cut,GOOD,5,Crosswind,61.4,43.08,0,0,19,118,130,12.8,7.7,14,Stovepipe Issue,Guard the bench outside the fan’s sweep.
+Limekiln Cut,WEAK,5,Crosswind,58.2,46.58,0,0,19,100,130,11.4,7.8,9,Stovepipe Issue,Guard the bench outside the fan’s sweep.
+Limekiln Cut,Upper siding,5,Crosswind,34.6,72.96,0,0,19,97,81,33.5,8.1,10,Gun nest E2,Guard the bench outside the fan’s sweep.
+Limekiln Cut,Nest under the fan,5,Crosswind,31.7,76.21,0,0,20,100,65,34.9,7.6,8,Ratchet E2,Guard the bench outside the fan’s sweep.
+Limekiln Cut,GOOD,6,Under the belt,60.3,44.23,0,0,19,112,105,15.4,7.2,13,Ratchet E3,Cover the place where each Auger surfaces near the belt.
+Limekiln Cut,WEAK,6,Under the belt,85.5,16.05,0,0,19,193,0,7.4,7.4,14,Save,Cover the place where each Auger surfaces near the belt.
+Limekiln Cut,Upper siding,6,Under the belt,100.0,0.0,2,2,17,70,118,27.1,9.5,12,Gun nest E3,Cover the place where each Auger surfaces near the belt.
+Limekiln Cut,Nest under the fan,6,Under the belt,48.8,56.82,0,0,20,88,105,22.3,7.2,11,Ratchet E3,Cover the place where each Auger surfaces near the belt.
+Limekiln Cut,GOOD,7,Upper bench,57.5,47.35,0,0,19,84,115,18.5,8.8,14,Stovepipe Q2,Watch the far grade while the fan clears the first tipper.
+Limekiln Cut,WEAK,7,Upper bench,46.2,60.03,0,0,19,115,165,9.5,9.1,11,Stovepipe Q3,Watch the far grade while the fan clears the first tipper.
+Limekiln Cut,Upper siding,7,Upper bench,34.9,72.59,0,0,17,81,76,27.2,9.4,10,Cloudburst E2,Watch the far grade while the fan clears the first tipper.
+Limekiln Cut,Nest under the fan,7,Upper bench,32.8,74.89,0,0,20,79,96,20.9,8.8,10,Gun nest Issue,Watch the far grade while the fan clears the first tipper.
+Limekiln Cut,GOOD,8,Scale queue,59.9,44.69,0,0,19,31,165,16.1,9.3,16,Stovepipe Q3,Aim a mortar at the two Bowsers meeting at the scales.
+Limekiln Cut,WEAK,8,Scale queue,64.8,39.23,0,0,19,94,115,10.9,9.7,14,Stovepipe Q2,Aim a mortar at the two Bowsers meeting at the scales.
+Limekiln Cut,Upper siding,8,Scale queue,37.6,69.62,0,0,17,68,125,23.3,10.2,13,Cloudburst E3,Aim a mortar at the two Bowsers meeting at the scales.
+Limekiln Cut,Nest under the fan,8,Scale queue,33.3,74.34,0,0,20,110,81,22.1,9.3,11,Gun nest Q2,Aim a mortar at the two Bowsers meeting at the scales.
+Limekiln Cut,GOOD,9,Twin tips,60.5,43.85,0,0,19,38,90,11.4,6.9,17,Cloudburst Issue,Split the lead Tipper from the Breakers before both cuts join.
+Limekiln Cut,WEAK,9,Twin tips,77.9,24.55,0,0,19,227,0,7.1,7.1,16,Save,Split the lead Tipper from the Breakers before both cuts join.
+Limekiln Cut,Upper siding,9,Twin tips,69.1,34.26,0,0,17,41,130,17.2,7.7,14,Stovepipe Issue,Split the lead Tipper from the Breakers before both cuts join.
+Limekiln Cut,Nest under the fan,9,Twin tips,43.6,62.59,0,0,20,89,118,12.0,6.9,12,Gun nest Q3,Split the lead Tipper from the Breakers before both cuts join.
+Limekiln Cut,GOOD,10,Dust settles,54.9,50.31,0,0,19,101,0,17.3,4.1,9,Save,Use a fast gun to catch loose Gliders between the ridge patrols.
+Limekiln Cut,WEAK,10,Dust settles,77.5,24.96,0,0,19,302,0,11.7,4.2,9,Save,Use a fast gun to catch loose Gliders between the ridge patrols.
+Limekiln Cut,Upper siding,10,Dust settles,67.3,36.29,0,0,17,104,0,33.9,8.6,8,Save,Use a fast gun to catch loose Gliders between the ridge patrols.
+Limekiln Cut,Nest under the fan,10,Dust settles,39.2,67.45,0,0,20,82,70,27.2,4.1,8,Ratchet Issue,Use a fast gun to catch loose Gliders between the ridge patrols.
+Limekiln Cut,GOOD,11,Blind siding,60.2,44.37,0,0,19,120,76,14.5,6.3,17,Cloudburst Q2,Keep air cover free while Tippers slow fire on the lower grade.
+Limekiln Cut,WEAK,11,Blind siding,100.0,0.0,1,1,18,444,0,8.7,6.5,16,Save,Keep air cover free while Tippers slow fire on the lower grade.
+Limekiln Cut,Upper siding,11,Blind siding,68.8,34.67,0,0,17,84,115,18.6,8.6,11,Stovepipe E2,Keep air cover free while Tippers slow fire on the lower grade.
+Limekiln Cut,Nest under the fan,11,Blind siding,42.5,63.81,0,0,20,112,65,13.1,6.3,11,Ratchet E2,Keep air cover free while Tippers slow fire on the lower grade.
+Limekiln Cut,GOOD,12,Split shifts,63.1,41.17,0,0,19,90,125,9.1,5.7,15,Cloudburst Q3,Choose which grade gets clear sight when the convoy changes sides.
+Limekiln Cut,WEAK,12,Split shifts,70.6,32.76,0,0,18,521,0,7.4,5.9,15,Save,Choose which grade gets clear sight when the convoy changes sides.
+Limekiln Cut,Upper siding,12,Split shifts,52.0,53.53,0,0,17,185,0,15.9,8.0,14,Save,Choose which grade gets clear sight when the convoy changes sides.
+Limekiln Cut,Nest under the fan,12,Split shifts,35.0,72.51,0,0,20,102,105,13.2,5.7,11,Ratchet E3,Choose which grade gets clear sight when the convoy changes sides.
+Limekiln Cut,GOOD,13,Cutter teeth,60.4,44.13,0,0,19,90,95,9.0,7.4,20,Pitch pot Issue,Cover both sides of the merge as Augers dive beneath the queue.
+Limekiln Cut,WEAK,13,Cutter teeth,100.0,0.0,1,2,16,579,0,10.3,7.6,18,Save,Cover both sides of the merge as Augers dive beneath the queue.
+Limekiln Cut,Upper siding,13,Cutter teeth,51.9,53.61,0,0,17,115,165,11.2,7.7,14,Stovepipe E3,Cover both sides of the merge as Augers dive beneath the queue.
+Limekiln Cut,Nest under the fan,13,Cutter teeth,35.0,72.54,0,0,20,31,166,10.4,7.4,12,Cloudburst Q2,Cover both sides of the merge as Augers dive beneath the queue.
+Limekiln Cut,GOOD,14,Breakbulk,61.4,43.01,0,0,19,84,84,12.7,7.4,15,Pitch pot Q2,Catch the Breakers at the bend before a line of Buggies forms.
+Limekiln Cut,WEAK,14,Breakbulk,73.3,29.67,0,0,16,675,0,7.6,7.6,13,Save,Catch the Breakers at the bend before a line of Buggies forms.
+Limekiln Cut,Upper siding,14,Breakbulk,36.5,70.48,0,0,17,92,95,18.3,7.7,12,Pitch pot Issue,Catch the Breakers at the bend before a line of Buggies forms.
+Limekiln Cut,Nest under the fan,14,Breakbulk,33.1,74.65,0,0,20,103,0,14.3,7.4,10,Save,Catch the Breakers at the bend before a line of Buggies forms.
+Limekiln Cut,GOOD,15,Night freight,61.8,42.59,0,0,19,62,140,11.8,7.4,18,Pitch pot Q3,Cover the ridge flight while dust settles over the lower lane.
+Limekiln Cut,WEAK,15,Night freight,100.0,0.0,3,4,12,730,0,14.7,7.6,18,Save,Cover the ridge flight while dust settles over the lower lane.
+Limekiln Cut,Upper siding,15,Night freight,66.8,36.83,0,0,17,116,84,13.5,7.7,13,Pitch pot Q2,Cover the ridge flight while dust settles over the lower lane.
+Limekiln Cut,Nest under the fan,15,Night freight,40.6,65.97,0,0,20,72,125,8.6,7.4,12,Cloudburst Q3,Cover the ridge flight while dust settles over the lower lane.
+Limekiln Cut,GOOD,16,Red brake,59.8,44.87,0,0,19,42,135,7.5,5.6,18,Ratchet E2,Catch each Breaker before the two Tippers reach the scales.
+Limekiln Cut,WEAK,16,Red brake,75.3,27.58,0,0,12,809,0,5.8,5.8,18,Save,Catch each Breaker before the two Tippers reach the scales.
+Limekiln Cut,Upper siding,16,Red brake,37.4,69.79,0,0,17,87,140,13.4,7.8,13,Pitch pot Q3,Catch each Breaker before the two Tippers reach the scales.
+Limekiln Cut,Nest under the fan,16,Red brake,35.2,72.25,0,0,20,117,70,8.0,5.6,12,Ratchet Issue,Catch each Breaker before the two Tippers reach the scales.
+Limekiln Cut,GOOD,17,Borrowed light,60.7,43.87,0,0,19,57,105,8.4,4.7,21,Ratchet E3,Aim down the longer grade to keep the Auger exits covered.
+Limekiln Cut,WEAK,17,Borrowed light,100.0,0.0,3,4,8,931,0,6.5,4.9,22,Save,Aim down the longer grade to keep the Auger exits covered.
+Limekiln Cut,Upper siding,17,Borrowed light,70.5,32.78,0,0,17,55,130,13.2,9.0,16,Stovepipe Issue,Aim down the longer grade to keep the Auger exits covered.
+Limekiln Cut,Nest under the fan,17,Borrowed light,43.5,62.73,0,0,20,67,170,7.3,4.7,13,Ratchet E3,Aim down the longer grade to keep the Auger exits covered.
+Limekiln Cut,GOOD,18,Last firing,62.7,41.41,0,0,19,229,0,10.5,8.8,20,Save,Clear one grade for a long shot at the Kiln rake before the final rush.
+Limekiln Cut,WEAK,18,Last firing,100.0,0.0,2,4,4,1023,0,17.0,9.1,24,Save,Clear one grade for a long shot at the Kiln rake before the final rush.
+Limekiln Cut,Upper siding,18,Last firing,70.7,32.51,0,0,17,118,115,10.4,9.4,16,Stovepipe Q2,Clear one grade for a long shot at the Kiln rake before the final rush.
+Limekiln Cut,Nest under the fan,18,Last firing,43.9,62.32,0,0,20,104,135,9.6,8.8,14,Ratchet E2,Clear one grade for a long shot at the Kiln rake before the final rush.
+Salt Exchange,GOOD,1,Third axle,21.6,89.7,0,0,20,87,130,17.6,3.5,4,"Ratchet Issue, Stovepipe Issue",Cover two stretches of the causeway from the same bank.
+Salt Exchange,WEAK,1,Third axle,21.6,89.7,0,0,20,87,130,17.6,3.5,4,"Ratchet Issue, Stovepipe Issue",Cover two stretches of the causeway from the same bank.
+Salt Exchange,Two rifles,1,Third axle,59.1,46.82,0,0,20,132,130,19.3,3.5,5,Stovepipe Issue,Cover two stretches of the causeway from the same bank.
+Salt Exchange,Pressure strip,1,Third axle,56.6,49.7,0,0,20,77,140,26.7,4.9,7,"Ratchet E2, Road comb Issue",Cover two stretches of the causeway from the same bank.
+Salt Exchange,GOOD,2,Backhaul,62.1,43.32,0,0,20,162,70,15.6,5.7,6,Ratchet Issue,Lift a Bowser wreck before a flatbed can rebuild it.
+Salt Exchange,WEAK,2,Backhaul,23.4,87.68,0,0,20,152,65,20.6,5.7,5,Ratchet Q2,Lift a Bowser wreck before a flatbed can rebuild it.
+Salt Exchange,Two rifles,2,Backhaul,21.3,90.03,0,0,20,162,115,30.1,5.7,5,Long sight Issue,Lift a Bowser wreck before a flatbed can rebuild it.
+Salt Exchange,Pressure strip,2,Backhaul,100.0,0.0,4,6,14,177,0,32.6,9.0,10,Save,Lift a Bowser wreck before a flatbed can rebuild it.
+Salt Exchange,GOOD,3,Cable rights,65.7,39.25,0,0,20,42,280,17.8,4.3,10,Stovepipe Q3,Take the first wreck by hand if you need the crane for the Picker.
+Salt Exchange,WEAK,3,Cable rights,63.2,42.08,0,0,20,119,115,25.6,9.8,6,Stovepipe Q2,Take the first wreck by hand if you need the crane for the Picker.
+Salt Exchange,Two rifles,3,Cable rights,53.4,53.32,0,0,20,48,280,13.8,4.0,7,Stovepipe Q3,Take the first wreck by hand if you need the crane for the Picker.
+Salt Exchange,Pressure strip,3,Cable rights,57.6,48.58,0,0,14,84,265,29.5,7.3,11,"Ratchet E3, Road comb Q3",Take the first wreck by hand if you need the crane for the Picker.
+Salt Exchange,GOOD,4,Mirror light,100.0,0.0,4,4,16,113,65,40.4,5.3,7,Ratchet E2,Cover the low flight path across the salt pans.
+Salt Exchange,WEAK,4,Mirror light,100.0,0.0,4,4,16,234,0,15.6,3.0,7,Save,Cover the low flight path across the salt pans.
+Salt Exchange,Two rifles,4,Mirror light,100.0,0.0,4,4,16,97,87,35.2,5.1,7,Long sight E2,Cover the low flight path across the salt pans.
+Salt Exchange,Pressure strip,4,Mirror light,54.9,51.62,0,0,14,119,115,24.5,4.8,10,Long sight Issue,Cover the low flight path across the salt pans.
+Salt Exchange,GOOD,5,Buffer crew,68.4,36.2,0,0,16,49,155,10.7,6.2,10,"Ratchet E2, Cloudburst Issue",Stop a Breaker before its rail buffer shoves the queue.
+Salt Exchange,WEAK,5,Buffer crew,100.0,0.0,2,2,14,158,165,10.9,6.3,8,Stovepipe Q3,Stop a Breaker before its rail buffer shoves the queue.
+Salt Exchange,Two rifles,5,Buffer crew,100.0,0.0,1,1,15,97,90,16.3,6.7,7,Cloudburst Issue,Stop a Breaker before its rail buffer shoves the queue.
+Salt Exchange,Pressure strip,5,Buffer crew,56.9,49.32,0,0,14,123,87,6.4,4.8,12,Long sight Q2,Stop a Breaker before its rail buffer shoves the queue.
+Salt Exchange,GOOD,6,Drill shift,100.0,0.0,1,1,15,34,105,14.6,7.1,12,Ratchet E3,Cover the next turn before the Augers come up.
+Salt Exchange,WEAK,6,Drill shift,56.1,50.28,0,0,14,102,105,13.4,3.7,11,Ratchet Q3,Cover the next turn before the Augers come up.
+Salt Exchange,Two rifles,6,Drill shift,100.0,0.0,1,1,14,32,155,11.5,3.7,11,Long sight E3,Cover the next turn before the Augers come up.
+Salt Exchange,Pressure strip,6,Drill shift,100.0,0.0,4,6,8,53,155,10.4,5.5,15,Long sight Q3,Cover the next turn before the Augers come up.
+Salt Exchange,GOOD,7,Salvage rights,61.6,43.92,0,0,15,43,105,5.6,2.9,11,Ratchet E3,Choose which of the two recovery trains gets the crane.
+Salt Exchange,WEAK,7,Salvage rights,100.0,0.0,1,1,13,98,90,14.0,7.9,9,Cloudburst Issue,Choose which of the two recovery trains gets the crane.
+Salt Exchange,Two rifles,7,Salvage rights,51.2,55.82,0,0,14,64,76,17.2,3.4,9,Cloudburst Q2,Choose which of the two recovery trains gets the crane.
+Salt Exchange,Pressure strip,7,Salvage rights,58.2,47.86,0,0,8,32,135,6.5,4.8,10,Ratchet E2,Choose which of the two recovery trains gets the crane.
+Salt Exchange,GOOD,8,Sun in the cab,60.1,45.65,0,0,15,57,76,18.3,5.5,8,Cloudburst E2,Cover the new high flight path above the causeway.
+Salt Exchange,WEAK,8,Sun in the cab,75.6,27.96,0,0,13,76,70,16.4,5.5,8,Ratchet Issue,Cover the new high flight path above the causeway.
+Salt Exchange,Two rifles,8,Sun in the cab,100.0,0.0,1,1,13,28,125,12.6,4.5,7,Cloudburst Q3,Cover the new high flight path above the causeway.
+Salt Exchange,Pressure strip,8,Sun in the cab,49.7,57.56,0,0,8,17,105,6.8,2.7,8,Ratchet E3,Cover the new high flight path above the causeway.
+Salt Exchange,GOOD,9,Priority crossing,60.0,45.75,0,0,15,30,125,13.6,4.9,10,Cloudburst E3,Stop the lead Road boss before it waves a Breaker through.
+Salt Exchange,WEAK,9,Priority crossing,76.7,26.7,0,0,13,132,0,13.8,5.4,10,Save,Stop the lead Road boss before it waves a Breaker through.
+Salt Exchange,Two rifles,9,Priority crossing,52.9,53.93,0,0,13,11,115,14.0,4.9,9,Long sight Issue,Stop the lead Road boss before it waves a Breaker through.
+Salt Exchange,Pressure strip,9,Priority crossing,55.9,50.48,0,0,8,15,100,5.5,5.5,11,Tow hook Issue,Stop the lead Road boss before it waves a Breaker through.
+Salt Exchange,GOOD,10,Salt sweep,51.4,55.65,0,0,15,110,0,3.4,2.9,6,Save,Use the gap between light patrols to improve the far bend.
+Salt Exchange,WEAK,10,Salt sweep,52.9,53.85,0,0,13,212,0,3.3,2.9,7,Save,Use the gap between light patrols to improve the far bend.
+Salt Exchange,Two rifles,10,Salt sweep,23.6,87.46,0,0,13,91,0,7.0,2.9,6,Save,Use the gap between light patrols to improve the far bend.
+Salt Exchange,Pressure strip,10,Salt sweep,26.2,84.42,0,0,8,95,0,6.7,3.3,7,Save,Use the gap between light patrols to improve the far bend.
+Salt Exchange,GOOD,11,Shunting limits,61.0,44.67,0,0,15,46,115,14.6,5.4,11,Long sight Issue,Aim at the middle of each pair of Breakers.
+Salt Exchange,WEAK,11,Shunting limits,100.0,0.0,3,5,8,260,0,14.2,9.2,12,Save,Aim at the middle of each pair of Breakers.
+Salt Exchange,Two rifles,11,Shunting limits,49.4,57.94,0,0,13,55,87,13.7,3.0,8,Long sight E2,Aim at the middle of each pair of Breakers.
+Salt Exchange,Pressure strip,11,Shunting limits,49.4,57.94,0,0,8,51,95,5.8,3.4,9,Tow hook Q2,Aim at the middle of each pair of Breakers.
+Salt Exchange,GOOD,12,Pan reflections,61.2,44.37,0,0,15,51,87,13.4,5.5,11,Long sight E2,Cover the pairs of Gliders cutting across the pans.
+Salt Exchange,WEAK,12,Pan reflections,100.0,0.0,6,6,2,326,0,8.0,3.4,16,Save,Cover the pairs of Gliders cutting across the pans.
+Salt Exchange,Two rifles,12,Pan reflections,74.4,29.25,0,0,13,147,0,9.5,4.5,9,Save,Cover the pairs of Gliders cutting across the pans.
+Salt Exchange,Pressure strip,12,Pan reflections,49.2,58.17,0,0,8,18,125,3.6,1.8,8,Tow hook Q3,Cover the pairs of Gliders cutting across the pans.
+Salt Exchange,GOOD,13,Second drum,69.9,34.4,0,0,15,157,0,16.5,7.3,10,Save,Lift the first wreck by hand to keep the crane for the second Bowser.
+Salt Exchange,WEAK,13,Second drum,100.0,0.0,2,2,0,349,0,6.7,4.3,16,Save,Lift the first wreck by hand to keep the crane for the second Bowser.
+Salt Exchange,Two rifles,13,Second drum,52.4,54.49,0,0,13,98,155,9.6,4.3,10,Long sight E3,Lift the first wreck by hand to keep the crane for the second Bowser.
+Salt Exchange,Pressure strip,13,Second drum,46.6,61.08,0,0,8,15,115,5.5,4.8,10,Long sight Issue,Lift the first wreck by hand to keep the crane for the second Bowser.
+Salt Exchange,GOOD,14,Broken crust,70.1,34.22,0,0,15,99,155,7.8,3.8,12,Long sight E3,Cover the far side of the queue where the drills break through.
+Salt Exchange,Two rifles,14,Broken crust,57.5,48.64,0,0,13,95,100,4.4,3.7,10,Tow hook Issue,Cover the far side of the queue where the drills break through.
+Salt Exchange,Pressure strip,14,Broken crust,52.5,54.33,0,0,8,27,87,4.0,4.0,14,Long sight E2,Cover the far side of the queue where the drills break through.
+Salt Exchange,GOOD,15,Empty wagons,58.6,47.38,0,0,15,42,100,10.8,7.3,9,Tow hook Issue,Let the first Breakers bunch up before the next rush.
+Salt Exchange,Two rifles,15,Empty wagons,49.4,57.94,0,0,13,43,95,8.7,3.3,6,Tow hook Q2,Let the first Breakers bunch up before the next rush.
+Salt Exchange,Pressure strip,15,Empty wagons,45.2,62.76,0,0,8,70,0,7.2,3.6,9,Save,Let the first Breakers bunch up before the next rush.
+Salt Exchange,GOOD,16,Rail priority,66.2,38.72,0,0,15,44,95,6.1,3.4,16,Tow hook Q2,Keep air cover when both Road bosses flag their escorts ahead.
+Salt Exchange,Two rifles,16,Rail priority,60.1,45.68,0,0,13,14,125,11.3,4.3,15,Tow hook Q3,Keep air cover when both Road bosses flag their escorts ahead.
+Salt Exchange,Pressure strip,16,Rail priority,100.0,0.0,2,3,5,11,155,1.8,1.8,18,Long sight E3,Keep air cover when both Road bosses flag their escorts ahead.
+Salt Exchange,GOOD,17,Empty return,69.9,34.42,0,0,15,42,125,3.2,3.2,17,Tow hook Q3,Choose a safe lift while the last two escorts close in.
+Salt Exchange,Two rifles,17,Empty return,100.0,0.0,1,1,12,132,0,3.2,3.2,17,Save,Choose a safe lift while the last two escorts close in.
+Salt Exchange,Pressure strip,17,Empty return,61.2,44.35,0,0,5,76,70,3.6,3.6,19,Ratchet Issue,Choose a safe lift while the last two escorts close in.
+Salt Exchange,GOOD,18,No free track,100.0,0.0,1,1,14,142,70,3.7,3.7,19,Ratchet Issue,Save a crane lift for the wreck marked by the Rail jack.
+Salt Exchange,Two rifles,18,No free track,100.0,0.0,1,1,11,173,115,3.7,3.7,22,Long sight Issue,Save a crane lift for the wreck marked by the Rail jack.
+Salt Exchange,Pressure strip,18,No free track,100.0,0.0,3,3,2,72,170,4.7,4.1,21,Ratchet E3,Save a crane lift for the wreck marked by the Rail jack.
+Low Tide Works,GOOD,1,First sounding,64.0,48.4,0,0,20,103,130,36.9,4.6,14,"Ratchet Issue, Stovepipe Issue",Cover the bank where the first Tender can pass.
+Low Tide Works,WEAK,1,First sounding,68.4,42.48,0,0,20,103,130,55.9,19.9,5,"Ratchet Issue, Stovepipe Issue",Cover the bank where the first Tender can pass.
+Low Tide Works,Mortar quay,1,First sounding,72.1,37.57,0,0,20,148,130,34.5,5.2,10,Stovepipe Issue,Cover the bank where the first Tender can pass.
+Low Tide Works,Push and recover,1,First sounding,100.0,0.0,1,2,18,106,125,46.6,17.2,10,"Ratchet Issue, Standpipe Issue",Cover the bank where the first Tender can pass.
+Low Tide Works,GOOD,2,Side floats,65.9,45.81,0,0,20,209,65,36.5,4.9,18,Ratchet Q2,Pump a bank dry to bring down the Pontoon van’s floats.
+Low Tide Works,WEAK,2,Side floats,69.3,41.36,0,0,20,138,70,30.2,8.9,9,Ratchet Issue,Pump a bank dry to bring down the Pontoon van’s floats.
+Low Tide Works,Mortar quay,2,Side floats,70.8,39.31,0,0,20,204,115,41.9,6.7,7,Stovepipe Q2,Pump a bank dry to bring down the Pontoon van’s floats.
+Low Tide Works,Push and recover,2,Side floats,100.0,0.0,3,6,12,211,70,26.1,6.6,20,Ratchet Issue,Pump a bank dry to bring down the Pontoon van’s floats.
+Low Tide Works,GOOD,3,A line astern,61.9,51.28,0,0,20,166,205,31.5,5.2,23,"Stovepipe Q2, Cloudburst Issue",Take the wreck before a Picker tows it through the bend.
+Low Tide Works,WEAK,3,A line astern,85.8,19.11,0,0,20,250,65,25.2,5.1,10,Ratchet Q2,Take the wreck before a Picker tows it through the bend.
+Low Tide Works,Mortar quay,3,A line astern,12.9,117.13,0,0,20,111,255,35.3,4.8,6,"Stovepipe Q3, Cloudburst Issue",Take the wreck before a Picker tows it through the bend.
+Low Tide Works,Push and recover,3,A line astern,31.3,92.4,0,0,12,104,275,24.7,5.7,7,"Ratchet E3, Standpipe Q2",Take the wreck before a Picker tows it through the bend.
+Low Tide Works,GOOD,4,Storm petrels,60.3,53.35,0,0,20,157,165,24.2,3.0,20,Stovepipe Q3,Cover the wings crossing above the flooded bank.
+Low Tide Works,WEAK,4,Storm petrels,35.2,87.22,0,0,20,174,205,15.0,3.4,8,"Stovepipe Q2, Cloudburst Issue",Cover the wings crossing above the flooded bank.
+Low Tide Works,Mortar quay,4,Storm petrels,68.1,42.91,0,0,20,72,201,31.7,14.1,7,Cloudburst E3,Cover the wings crossing above the flooded bank.
+Low Tide Works,Push and recover,4,Storm petrels,31.5,92.14,0,0,12,122,150,18.2,6.2,9,Standpipe Q3,Cover the wings crossing above the flooded bank.
+Low Tide Works,GOOD,5,Silt trap,62.3,50.73,0,0,20,150,105,44.7,10.0,16,Ratchet Q3,Cover the return lane where Augers and Tenders rejoin.
+Low Tide Works,WEAK,5,Silt trap,67.7,43.5,0,0,20,83,165,38.9,4.2,7,Stovepipe Q3,Cover the return lane where Augers and Tenders rejoin.
+Low Tide Works,Mortar quay,5,Silt trap,100.0,0.0,1,2,18,163,0,38.6,11.1,9,Save,Cover the return lane where Augers and Tenders rejoin.
+Low Tide Works,Push and recover,5,Silt trap,33.6,89.34,0,0,12,137,65,35.9,8.5,10,Ratchet E2,Cover the return lane where Augers and Tenders rejoin.
+Low Tide Works,GOOD,6,Tide gauge,65.5,46.44,0,0,20,115,130,35.8,12.0,15,Stovepipe Issue,Save the pump for the three Tenders running together.
+Low Tide Works,WEAK,6,Tide gauge,81.6,24.69,0,0,20,95,65,47.8,10.8,6,Ratchet E2,Save the pump for the three Tenders running together.
+Low Tide Works,Mortar quay,6,Tide gauge,70.7,39.45,0,0,18,128,130,35.0,9.7,9,Stovepipe Issue,Save the pump for the three Tenders running together.
+Low Tide Works,Push and recover,6,Tide gauge,68.4,42.51,0,0,12,127,105,23.7,3.9,11,Ratchet E3,Save the pump for the three Tenders running together.
+Low Tide Works,GOOD,7,Ferry escort,60.7,52.91,0,0,20,27,191,20.8,7.4,12,"Cloudburst E2, Stovepipe Q2",Stop the Breaker before a shielded van reaches the queue.
+Low Tide Works,WEAK,7,Ferry escort,84.1,21.41,0,0,20,180,0,22.7,9.1,10,Save,Stop the Breaker before a shielded van reaches the queue.
+Low Tide Works,Mortar quay,7,Ferry escort,72.7,36.7,0,0,18,110,115,11.1,2.9,9,Stovepipe Q2,Stop the Breaker before a shielded van reaches the queue.
+Low Tide Works,Push and recover,7,Ferry escort,81.2,25.33,0,0,12,49,175,8.3,2.6,14,Bottle rack Issue,Stop the Breaker before a shielded van reaches the queue.
+Low Tide Works,GOOD,8,Sea birds,62.3,50.73,0,0,20,100,0,21.9,7.3,12,Save,Check the new flight path before the tide turns.
+Low Tide Works,WEAK,8,Sea birds,70.6,39.54,0,0,20,277,0,21.2,11.2,9,Save,Check the new flight path before the tide turns.
+Low Tide Works,Mortar quay,8,Sea birds,69.8,40.62,0,0,18,18,165,16.6,7.7,9,Stovepipe Q3,Check the new flight path before the tide turns.
+Low Tide Works,Push and recover,8,Sea birds,63.1,49.64,0,0,12,122,0,9.2,2.2,10,Save,Check the new flight path before the tide turns.
+Low Tide Works,GOOD,9,Harbour master,100.0,0.0,1,1,19,79,125,11.1,4.4,21,Cloudburst E3,Break up the lead escort before the Road boss flags a Breaker through.
+Low Tide Works,WEAK,9,Harbour master,100.0,0.0,3,6,14,408,0,10.6,6.7,22,Save,Break up the lead escort before the Road boss flags a Breaker through.
+Low Tide Works,Mortar quay,9,Harbour master,100.0,0.0,1,1,17,122,0,11.3,3.2,14,Save,Break up the lead escort before the Road boss flags a Breaker through.
+Low Tide Works,Push and recover,9,Harbour master,100.0,0.0,2,6,6,80,150,16.2,8.8,19,Bottle rack Q2,Break up the lead escort before the Road boss flags a Breaker through.
+Low Tide Works,GOOD,10,Low slack,59.7,54.18,0,0,19,145,0,26.6,7.6,9,Save,Use the light patrols to strengthen the far side of the bridge.
+Low Tide Works,WEAK,10,Low slack,82.1,24.09,0,0,14,498,0,7.9,2.8,10,Save,Use the light patrols to strengthen the far side of the bridge.
+Low Tide Works,Mortar quay,10,Low slack,31.3,92.35,0,0,17,13,175,10.0,3.2,8,Bottle rack Issue,Use the light patrols to strengthen the far side of the bridge.
+Low Tide Works,Push and recover,10,Low slack,35.7,86.44,0,0,6,146,0,18.0,5.2,10,Save,Use the light patrols to strengthen the far side of the bridge.
+Low Tide Works,GOOD,11,Under the apron,100.0,0.0,1,2,17,78,165,18.5,3.7,21,Stovepipe Q3,Cover the far bank against the last pair of Augers.
+Low Tide Works,WEAK,11,Under the apron,100.0,0.0,4,6,8,569,0,14.9,3.9,20,Save,Cover the far bank against the last pair of Augers.
+Low Tide Works,Mortar quay,11,Under the apron,68.1,42.85,0,0,17,112,0,6.6,3.9,10,Save,Cover the far bank against the last pair of Augers.
+Low Tide Works,Push and recover,11,Under the apron,100.0,0.0,1,2,4,48,190,10.7,4.2,17,Bottle rack Q3,Cover the far bank against the last pair of Augers.
+Low Tide Works,GOOD,12,Flood doors,66.8,44.7,0,0,17,43,135,3.8,3.1,15,Ratchet Q2,Drain a bank when Pontoon vans and Tenders arrive together.
+Low Tide Works,WEAK,12,Flood doors,100.0,0.0,3,6,2,688,0,7.1,3.4,25,Save,Drain a bank when Pontoon vans and Tenders arrive together.
+Low Tide Works,Mortar quay,12,Flood doors,38.5,82.67,0,0,17,68,150,3.4,3.4,12,Bottle rack Q2,Drain a bank when Pontoon vans and Tenders arrive together.
+Low Tide Works,Push and recover,12,Flood doors,90.8,12.36,0,0,4,78,70,9.6,3.1,18,Ratchet Issue,Drain a bank when Pontoon vans and Tenders arrive together.
+Low Tide Works,GOOD,13,The lock queue,66.6,44.89,0,0,17,28,105,7.1,4.4,17,Ratchet Q3,Collect the first Bowser before the second crushes its wreck.
+Low Tide Works,WEAK,13,The lock queue,100.0,0.0,1,2,0,711,0,4.9,4.8,26,Save,Collect the first Bowser before the second crushes its wreck.
+Low Tide Works,Mortar quay,13,The lock queue,37.6,83.9,0,0,17,176,0,8.9,4.8,12,Save,Collect the first Bowser before the second crushes its wreck.
+Low Tide Works,Push and recover,13,The lock queue,87.5,16.76,0,0,4,97,65,5.5,4.4,16,Ratchet E2,Collect the first Bowser before the second crushes its wreck.
+Low Tide Works,GOOD,14,No moorings,64.4,47.83,0,0,17,44,70,6.6,2.6,14,Ratchet Issue,Keep air cover while the drills draw fire at the waterline.
+Low Tide Works,Mortar quay,14,No moorings,39.6,81.29,0,0,17,78,190,7.2,2.9,13,Bottle rack Q3,Keep air cover while the drills draw fire at the waterline.
+Low Tide Works,Push and recover,14,No moorings,85.0,20.17,0,0,4,78,105,17.9,9.6,16,Ratchet E3,Keep air cover while the drills draw fire at the waterline.
+Low Tide Works,GOOD,15,By the wall,57.9,56.67,0,0,17,47,65,11.5,5.9,9,Ratchet E2,Catch the Breakers along the sea wall between surges.
+Low Tide Works,Mortar quay,15,By the wall,33.2,89.8,0,0,17,27,125,3.8,2.9,10,Standpipe Issue,Catch the Breakers along the sea wall between surges.
+Low Tide Works,Push and recover,15,By the wall,38.9,82.21,0,0,4,76,70,4.9,2.6,11,Ratchet Issue,Catch the Breakers along the sea wall between surges.
+Low Tide Works,GOOD,16,Green water,60.0,53.8,0,0,17,109,0,6.0,4.2,13,Save,Choose which of the two tow crews to stop at the flooded bend.
+Low Tide Works,Mortar quay,16,Green water,67.7,43.48,0,0,17,125,0,7.3,4.5,14,Save,Choose which of the two tow crews to stop at the flooded bend.
+Low Tide Works,Push and recover,16,Green water,82.7,23.26,0,0,4,109,65,7.2,4.2,17,Ratchet E2,Choose which of the two tow crews to stop at the flooded bend.
+Low Tide Works,GOOD,17,Surge watch,67.6,43.51,0,0,17,21,175,6.3,3.5,14,"Ratchet E3, Ratchet Issue",Hold the pump for the Tenders behind the second Road boss.
+Low Tide Works,Mortar quay,17,Surge watch,61.2,52.13,0,0,17,101,105,10.8,6.6,13,Standpipe Q2,Hold the pump for the Tenders behind the second Road boss.
+Low Tide Works,Push and recover,17,Surge watch,82.2,24.0,0,0,4,91,105,7.1,3.5,17,Ratchet E3,Hold the pump for the Tenders behind the second Road boss.
+Low Tide Works,GOOD,18,The last gate,68.7,42.1,0,0,17,107,65,2.6,2.6,20,Ratchet Q2,Drain one bank after the Gate tug forces all three gates open.
+Low Tide Works,Mortar quay,18,The last gate,79.8,27.22,0,0,17,96,150,5.6,2.9,16,Standpipe Q3,Drain one bank after the Gate tug forces all three gates open.
+Low Tide Works,Push and recover,18,The last gate,90.4,12.88,0,0,4,130,100,4.6,2.6,20,Tow hook Issue,Drain one bank after the Gate tug forces all three gates open.
+Ropewalk,GOOD,1,First trolley,68.2,25.73,0,0,20,196,148,34.5,8.9,6,"Ratchet Issue, Line gang Issue, Ratchet Issue",Cover the west queue with a Line gang to cut the loaded carts.
+Ropewalk,WEAK,1,First trolley,68.1,25.83,0,0,20,232,148,35.1,8.9,7,"Ratchet Issue, Line gang Issue, Ratchet Issue",Cover the west queue with a Line gang to cut the loaded carts.
+Ropewalk,Towpath rifles,1,First trolley,68.2,25.73,0,0,20,196,148,34.5,8.9,6,"Ratchet Issue, Line gang Issue, Ratchet Issue",Cover the west queue with a Line gang to cut the loaded carts.
+Ropewalk,Crossfire,1,First trolley,63.6,29.42,0,0,20,170,174,34.8,8.9,6,"Ratchet Issue, Line gang Issue, Gun nest Issue",Cover the west queue with a Line gang to cut the loaded carts.
+Ropewalk,GOOD,2,Short wheelbase,40.1,48.48,0,0,20,194,180,6.9,2.6,5,"Ratchet Q2, Long sight Issue",Collect a loose cart or leave it to stall the next crossing.
+Ropewalk,WEAK,2,Short wheelbase,37.9,50.27,0,0,20,272,180,35.7,8.3,6,"Ratchet Q2, Long sight Issue",Collect a loose cart or leave it to stall the next crossing.
+Ropewalk,Towpath rifles,2,Short wheelbase,66.3,27.3,0,0,20,194,180,29.8,8.9,7,"Ratchet Q2, Long sight Issue",Collect a loose cart or leave it to stall the next crossing.
+Ropewalk,Crossfire,2,Short wheelbase,65.0,28.29,0,0,20,232,116,23.5,4.7,5,Blade crew Issue,Collect a loose cart or leave it to stall the next crossing.
+Ropewalk,GOOD,3,Skins on the bank,61.8,30.88,0,0,20,53,248,3.5,1.3,6,"Ratchet Q3, Line gang Q3",Drain the Skin carts before they reach the table.
+Ropewalk,WEAK,3,Skins on the bank,36.7,51.27,0,0,20,191,226,40.1,8.9,6,"Ratchet Q3, Line gang E2, Ratchet E2",Drain the Skin carts before they reach the table.
+Ropewalk,Towpath rifles,3,Skins on the bank,42.5,46.54,0,0,20,51,248,33.0,8.9,6,"Ratchet Q3, Line gang E3",Drain the Skin carts before they reach the table.
+Ropewalk,Crossfire,3,Skins on the bank,59.8,32.55,0,0,20,90,239,28.3,3.8,5,"Ratchet Q2, Gun nest Q2, Blade crew Q2",Drain the Skin carts before they reach the table.
+Ropewalk,GOOD,4,Room for the boss,39.8,48.73,0,0,20,58,65,1.6,1.6,6,Ratchet E2,Break the Road boss’s escort before the queue crosses.
+Ropewalk,WEAK,4,Room for the boss,40.9,47.83,0,0,20,343,0,30.5,10.3,7,Save,Break the Road boss’s escort before the queue crosses.
+Ropewalk,Towpath rifles,4,Room for the boss,67.5,26.3,0,0,20,67,65,26.8,10.3,7,Ratchet E2,Break the Road boss’s escort before the queue crosses.
+Ropewalk,Crossfire,4,Room for the boss,61.7,31.03,0,0,20,62,105,16.6,4.0,6,Ratchet Q3,Break the Road boss’s escort before the queue crosses.
+Ropewalk,GOOD,5,West bollards,40.5,48.19,0,0,20,48,105,4.7,1.8,6,Ratchet E3,Cut the first cart and collect it before the Bowser arrives.
+Ropewalk,WEAK,5,West bollards,41.1,47.67,0,0,20,494,0,39.2,8.4,6,Save,Cut the first cart and collect it before the Bowser arrives.
+Ropewalk,Towpath rifles,5,West bollards,62.4,30.44,0,0,20,67,105,32.2,8.6,6,Ratchet E3,Cut the first cart and collect it before the Bowser arrives.
+Ropewalk,Crossfire,5,West bollards,39.1,49.32,0,0,20,41,118,29.3,4.1,4,Gun nest Q3,Cut the first cart and collect it before the Bowser arrives.
+Ropewalk,GOOD,6,The east landing,62.9,30.02,0,0,20,129,0,10.4,2.1,8,Save,Cover the east landing against Gliders flying over the table.
+Ropewalk,WEAK,6,The east landing,61.8,30.88,0,0,20,697,0,36.6,6.7,6,Save,Cover the east landing against Gliders flying over the table.
+Ropewalk,Towpath rifles,6,The east landing,64.1,29.09,0,0,20,71,87,27.9,6.7,8,Long sight Q2,Cover the east landing against Gliders flying over the table.
+Ropewalk,Crossfire,6,The east landing,59.5,32.79,0,0,20,34,90,23.8,3.8,8,Cloudburst Issue,Cover the east landing against Gliders flying over the table.
+Ropewalk,GOOD,7,Short tow,40.8,47.95,0,0,20,84,130,6.4,2.8,7,Stovepipe Issue,Claim the Bowser wreck before the next Picker drops its hook.
+Ropewalk,WEAK,7,Short tow,100.0,0.0,2,2,18,853,0,28.4,8.9,8,Save,Claim the Bowser wreck before the next Picker drops its hook.
+Ropewalk,Towpath rifles,7,Short tow,67.5,26.29,0,0,20,155,0,30.0,9.2,9,Save,Claim the Bowser wreck before the next Picker drops its hook.
+Ropewalk,Crossfire,7,Short tow,62.6,30.28,0,0,20,38,76,20.3,3.2,7,Cloudburst Q2,Claim the Bowser wreck before the next Picker drops its hook.
+Ropewalk,GOOD,8,Empty return,63.8,29.31,0,0,20,54,115,3.0,1.4,7,Stovepipe Q2,Target the second tractor as it queues on the west bank.
+Ropewalk,WEAK,8,Empty return,100.0,0.0,4,5,13,1054,0,24.1,8.4,7,Save,Target the second tractor as it queues on the west bank.
+Ropewalk,Towpath rifles,8,Empty return,68.7,25.37,0,0,20,95,155,12.7,8.6,7,Long sight Q3,Target the second tractor as it queues on the west bank.
+Ropewalk,Crossfire,8,Empty return,62.1,30.66,0,0,20,125,0,13.7,3.6,7,Save,Target the second tractor as it queues on the west bank.
+Ropewalk,GOOD,9,Above the ropes,56.3,35.38,0,0,20,123,0,6.2,3.6,6,Save,Watch where the new flight path turns above the east bank.
+Ropewalk,WEAK,9,Above the ropes,100.0,0.0,4,6,7,1130,0,18.2,5.5,9,Save,Watch where the new flight path turns above the east bank.
+Ropewalk,Towpath rifles,9,Above the ropes,69.9,24.38,0,0,20,164,0,15.0,5.5,9,Save,Watch where the new flight path turns above the east bank.
+Ropewalk,Crossfire,9,Above the ropes,65.5,27.95,0,0,20,69,125,15.3,3.8,7,Cloudburst Q3,Watch where the new flight path turns above the east bank.
+Ropewalk,GOOD,10,Pinch point,63.9,29.23,0,0,20,52,165,2.8,1.2,6,Stovepipe Q3,Stop block can brake a Pinch cab as it sprints out of the queue.
+Ropewalk,WEAK,10,Pinch point,100.0,0.0,5,5,2,1184,0,20.8,5.8,8,Save,Stop block can brake a Pinch cab as it sprints out of the queue.
+Ropewalk,Towpath rifles,10,Pinch point,68.4,25.6,0,0,20,82,175,14.5,6.0,7,Bottle rack Issue,Stop block can brake a Pinch cab as it sprints out of the queue.
+Ropewalk,Crossfire,10,Pinch point,67.4,26.36,0,0,20,17,141,13.8,2.3,6,Blade crew Q3,Stop block can brake a Pinch cab as it sprints out of the queue.
+Ropewalk,GOOD,11,The head rigger,67.5,26.3,0,0,20,41,128,2.2,1.3,9,Stand scale Q2,Cut the foreman’s carts before the tractor reaches the table.
+Ropewalk,WEAK,11,The head rigger,100.0,0.0,1,2,0,1190,0,7.5,7.5,9,Save,Cut the foreman’s carts before the tractor reaches the table.
+Ropewalk,Towpath rifles,11,The head rigger,74.5,20.67,0,0,20,58,150,11.2,7.5,11,Bottle rack Q2,Cut the foreman’s carts before the tractor reaches the table.
+Ropewalk,Crossfire,11,The head rigger,67.9,25.97,0,0,20,80,56,8.0,3.9,9,Line gang Q2,Cut the foreman’s carts before the tractor reaches the table.
+Ropewalk,GOOD,12,Towpath patrol,46.0,43.72,0,0,20,18,86,3.3,1.7,5,Stand scale Q3,Catch Runners on the bend as they slip past the heavy load.
+Ropewalk,Towpath rifles,12,Towpath patrol,61.6,31.12,0,0,20,121,0,23.8,6.1,7,Save,Catch Runners on the bend as they slip past the heavy load.
+Ropewalk,Crossfire,12,Towpath patrol,61.2,31.42,0,0,20,56,87,34.8,3.9,4,Line gang Q3,Catch Runners on the bend as they slip past the heavy load.
+Ropewalk,GOOD,13,Snatch block,64.1,29.04,0,0,20,31,132,1.2,0.9,9,Stop block E2,Aim at the Picker before it takes the Bowser wreck.
+Ropewalk,Towpath rifles,13,Snatch block,66.0,27.53,0,0,20,62,190,9.8,6.0,9,Bottle rack Q3,Aim at the Picker before it takes the Bowser wreck.
+Ropewalk,Crossfire,13,Snatch block,67.8,26.03,0,0,20,59,130,10.5,2.3,9,Stovepipe Issue,Aim at the Picker before it takes the Bowser wreck.
+Ropewalk,GOOD,14,Pawl and ratchet,64.3,28.88,0,0,20,22,157,2.1,1.2,7,"Stop block E3, Ratchet Issue",Cover the east bank where Breakers shove the queue forward.
+Ropewalk,Towpath rifles,14,Pawl and ratchet,66.7,26.95,0,0,20,52,100,7.9,7.9,9,Tow hook Issue,Cover the east bank where Breakers shove the queue forward.
+Ropewalk,Crossfire,14,Pawl and ratchet,63.7,29.38,0,0,20,34,115,11.3,3.0,8,Stovepipe Q2,Cover the east bank where Breakers shove the queue forward.
+Ropewalk,GOOD,15,Cradle watch,61.9,30.8,0,0,20,98,65,2.4,1.3,7,Ratchet E2,Guard the flight path as two tractors queue for the deck.
+Ropewalk,Towpath rifles,15,Cradle watch,66.1,27.44,0,0,20,54,95,11.5,7.6,9,Tow hook Q2,Guard the flight path as two tractors queue for the deck.
+Ropewalk,Crossfire,15,Cradle watch,61.2,31.43,0,0,20,121,0,19.4,3.9,7,Save,Guard the flight path as two tractors queue for the deck.
+Ropewalk,GOOD,16,Lift the hawser,68.2,25.72,0,0,20,80,192,1.4,1.3,7,"Long sight E2, Ratchet E3",Clear the first wing before the Road boss reaches the bend.
+Ropewalk,Towpath rifles,16,Lift the hawser,68.0,25.91,0,0,20,45,125,10.5,6.5,11,Tow hook Q3,Clear the first wing before the Road boss reaches the bend.
+Ropewalk,Crossfire,16,Lift the hawser,63.1,29.88,0,0,20,72,165,12.1,3.2,8,Stovepipe Q3,Clear the first wing before the Road boss reaches the bend.
+Ropewalk,GOOD,17,Sand ballast,53.9,37.3,0,0,20,157,0,2.6,1.0,5,Save,Runners test the shoulder while the Skin carts fill the lock.
+Ropewalk,Towpath rifles,17,Sand ballast,59.0,33.18,0,0,20,74,0,13.7,7.4,6,Save,Runners test the shoulder while the Skin carts fill the lock.
+Ropewalk,Crossfire,17,Sand ballast,43.4,45.82,0,0,20,101,0,26.1,3.3,5,Save,Runners test the shoulder while the Skin carts fill the lock.
+Ropewalk,GOOD,18,Tight draw,65.3,28.08,0,0,20,111,155,4.6,1.9,5,Long sight E3,Brake Pinch cabs before they sprint from behind the tractor.
+Ropewalk,Towpath rifles,18,Tight draw,100.0,0.0,1,1,19,71,70,7.1,5.5,11,Ratchet Issue,Brake Pinch cabs before they sprint from behind the tractor.
+Ropewalk,Crossfire,18,Tight draw,42.5,46.54,0,0,20,62,96,24.4,3.8,7,Gun nest Issue,Brake Pinch cabs before they sprint from behind the tractor.
+Ropewalk,GOOD,19,Full cradle,66.8,26.87,0,0,20,83,115,3.8,2.0,6,Long sight Issue,Gliders pass over the tractor as it crosses the lock.
+Ropewalk,Towpath rifles,19,Full cradle,85.5,11.71,0,0,19,76,65,8.1,6.3,10,Ratchet E2,Gliders pass over the tractor as it crosses the lock.
+Ropewalk,Crossfire,19,Full cradle,62.1,30.66,0,0,20,40,81,19.0,3.3,8,Gun nest Q2,Gliders pass over the tractor as it crosses the lock.
+Ropewalk,GOOD,20,Brake shoes,68.8,25.27,0,0,20,121,87,3.0,1.3,6,Long sight Q2,A Picker can get to the Bowser wreck while the wing draws fire.
+Ropewalk,Towpath rifles,20,Brake shoes,86.0,11.31,0,0,19,63,105,6.1,6.0,12,Ratchet E3,A Picker can get to the Bowser wreck while the wing draws fire.
+Ropewalk,Crossfire,20,Brake shoes,63.6,29.49,0,0,20,13,118,15.5,2.6,7,Gun nest Q3,A Picker can get to the Bowser wreck while the wing draws fire.
+Ropewalk,GOOD,21,Slack tide,79.6,16.52,0,0,20,38,155,7.0,1.6,7,Long sight Q3,Save fire for the Road boss behind the last pair of Gliders.
+Ropewalk,Towpath rifles,21,Slack tide,84.0,12.91,0,0,19,22,115,11.3,8.6,12,Long sight Issue,Save fire for the Road boss behind the last pair of Gliders.
+Ropewalk,Crossfire,21,Slack tide,61.1,31.52,0,0,20,76,0,15.7,3.6,8,Save,Save fire for the Road boss behind the last pair of Gliders.
+Ropewalk,GOOD,22,Dredge the cut,82.9,13.88,0,0,20,9,70,22.0,7.9,5,Ratchet Issue,Collect the loose cart to deny the Lock dredger a tow.
+Ropewalk,Towpath rifles,22,Dredge the cut,86.1,11.23,0,0,19,85,0,1.2,1.1,7,Save,Collect the loose cart to deny the Lock dredger a tow.
+Ropewalk,Crossfire,22,Dredge the cut,100.0,0.0,1,6,14,7,116,18.8,5.6,6,Blade crew Issue,Collect the loose cart to deny the Lock dredger a tow.
+Rag mill,GOOD,1,Canvas on the court,69.5,18.26,0,0,20,74,195,18.2,5.2,4,"Ratchet Issue, Night watch Issue, Long sight Issue",Use Night watch or a close post to reveal Covered drays.
+Rag mill,WEAK,1,Canvas on the court,42.3,34.6,0,0,20,59,210,21.6,5.2,4,"Ratchet Issue, Ratchet Issue, Ratchet Issue, Ratchet Issue",Use Night watch or a close post to reveal Covered drays.
+Rag mill,Weigh both courts,1,Canvas on the court,48.8,30.73,0,0,20,68,201,22.9,5.2,4,"Ratchet Issue, Shift bell Issue, Ratchet Issue, Ratchet Issue",Use Night watch or a close post to reveal Covered drays.
+Rag mill,Sight on the return,1,Canvas on the court,69.5,18.26,0,0,20,74,195,18.2,5.2,4,"Ratchet Issue, Night watch Issue, Long sight Issue",Use Night watch or a close post to reveal Covered drays.
+Rag mill,GOOD,2,The mending run,79.8,12.12,0,0,20,99,70,11.1,5.3,8,Ratchet Issue,Watch for the Patch balloon trailing a Bowser through the court.
+Rag mill,WEAK,2,The mending run,81.6,11.06,0,0,20,148,0,16.2,5.3,7,Save,Watch for the Patch balloon trailing a Bowser through the court.
+Rag mill,Weigh both courts,2,The mending run,90.5,5.7,0,0,20,103,54,16.8,5.3,8,Shift bell E2,Watch for the Patch balloon trailing a Bowser through the court.
+Rag mill,Sight on the return,2,The mending run,89.7,6.2,0,0,20,99,70,11.4,5.3,8,Ratchet Issue,Watch for the Patch balloon trailing a Bowser through the court.
+Rag mill,GOOD,3,Rolls off the loom,41.5,35.06,0,0,20,112,130,24.3,7.4,6,"Ratchet Q2, Ratchet Q2",Stop a Patch balloon before it repairs its Bowser.
+Rag mill,WEAK,3,Rolls off the loom,96.0,4.57,0,0,20,238,65,20.6,7.7,12,Ratchet E2,Stop a Patch balloon before it repairs its Bowser.
+Rag mill,Weigh both courts,3,Rolls off the loom,52.1,28.76,0,0,20,92,148,19.2,7.7,8,"Shift bell E3, Ratchet Q2",Stop a Patch balloon before it repairs its Bowser.
+Rag mill,Sight on the return,3,Rolls off the loom,41.5,35.06,0,0,20,112,130,24.3,7.4,6,"Ratchet Q2, Ratchet Q2",Stop a Patch balloon before it repairs its Bowser.
+Rag mill,GOOD,4,Wet hides,37.0,37.8,0,0,20,146,105,32.5,5.5,5,Ratchet Q3,Place a post between the long road’s two passes.
+Rag mill,WEAK,4,Wet hides,95.3,5.4,0,0,20,145,235,19.9,5.3,9,"Ratchet Q2, Ratchet E3, Ratchet Q2",Place a post between the long road’s two passes.
+Rag mill,Weigh both courts,4,Wet hides,53.9,27.65,0,0,20,114,105,15.8,5.3,8,Ratchet Q3,Place a post between the long road’s two passes.
+Rag mill,Sight on the return,4,Wet hides,37.0,37.8,0,0,20,146,105,32.5,5.5,5,Ratchet Q3,Place a post between the long road’s two passes.
+Rag mill,GOOD,5,Bone dry,75.9,14.47,0,0,20,96,87,32.9,4.9,5,Long sight Q2,Target the Skin cart before the riders start a queue.
+Rag mill,WEAK,5,Bone dry,95.7,4.87,0,0,20,182,0,22.4,5.1,7,Save,Target the Skin cart before the riders start a queue.
+Rag mill,Weigh both courts,5,Bone dry,55.2,26.85,0,0,20,13,138,22.8,5.3,6,"Ratchet Q2, Stand scale Issue",Target the Skin cart before the riders start a queue.
+Rag mill,Sight on the return,5,Bone dry,85.9,8.47,0,0,20,96,87,32.9,4.9,5,Long sight Q2,Target the Skin cart before the riders start a queue.
+Rag mill,GOOD,6,The porter’s cut,75.5,14.69,0,0,20,73,105,26.7,5.5,6,Ratchet Q3,Catch the drays returning behind the balloon.
+Rag mill,WEAK,6,The porter’s cut,96.2,4.34,0,0,20,291,0,32.4,11.0,10,Save,Catch the drays returning behind the balloon.
+Rag mill,Weigh both courts,6,The porter’s cut,94.5,6.25,0,0,20,89,0,19.5,5.2,8,Save,Catch the drays returning behind the balloon.
+Rag mill,Sight on the return,6,The porter’s cut,86.1,8.31,0,0,20,73,105,26.7,5.5,6,Ratchet Q3,Catch the drays returning behind the balloon.
+Rag mill,GOOD,7,Belt slip,75.9,14.47,0,0,20,125,0,19.3,5.8,6,Save,Catch both drays before the Felt carrier enters the court.
+Rag mill,WEAK,7,Belt slip,100.0,0.0,1,2,18,363,0,30.4,8.0,13,Save,Catch both drays before the Felt carrier enters the court.
+Rag mill,Weigh both courts,7,Belt slip,57.1,25.76,0,0,20,36,105,18.2,5.8,8,Ratchet Q3,Catch both drays before the Felt carrier enters the court.
+Rag mill,Sight on the return,7,Belt slip,88.4,6.97,0,0,20,125,0,18.9,5.8,6,Save,Catch both drays before the Felt carrier enters the court.
+Rag mill,GOOD,8,The back stair,81.5,11.12,0,0,20,56,155,22.9,5.3,7,Long sight Q3,Aim at the balloon before the second Bowser arrives.
+Rag mill,WEAK,8,The back stair,100.0,0.0,1,2,16,448,0,28.9,9.4,10,Save,Aim at the balloon before the second Bowser arrives.
+Rag mill,Weigh both courts,8,The back stair,99.1,0.99,0,0,20,51,65,16.6,4.6,7,Ratchet E2,Aim at the balloon before the second Bowser arrives.
+Rag mill,Sight on the return,8,The back stair,91.5,5.12,0,0,20,56,155,22.7,5.3,7,Long sight Q3,Aim at the balloon before the second Bowser arrives.
+Rag mill,GOOD,9,Offcuts,76.1,14.35,0,0,20,49,70,24.6,4.6,6,Ratchet Issue,Cover the court when the first drays pass the Bowser.
+Rag mill,WEAK,9,Offcuts,97.7,2.64,0,0,16,526,0,36.1,7.3,13,Save,Cover the court when the first drays pass the Bowser.
+Rag mill,Weigh both courts,9,Offcuts,95.3,5.41,0,0,20,114,0,22.2,4.7,6,Save,Cover the court when the first drays pass the Bowser.
+Rag mill,Sight on the return,9,Offcuts,80.7,11.6,0,0,20,44,75,26.0,4.6,6,Road comb Issue,Cover the court when the first drays pass the Bowser.
+Rag mill,GOOD,10,Unpaid toll,80.2,11.89,0,0,20,44,65,15.1,4.2,8,Ratchet E2,Target the Road boss as two carriers take the court.
+Rag mill,WEAK,10,Unpaid toll,100.0,0.0,2,6,10,599,0,31.5,16.3,12,Save,Target the Road boss as two carriers take the court.
+Rag mill,Weigh both courts,10,Unpaid toll,49.4,30.35,0,0,20,69,105,29.1,4.4,7,Ratchet E3,Target the Road boss as two carriers take the court.
+Rag mill,Sight on the return,10,Unpaid toll,95.1,5.57,0,0,20,34,70,15.1,4.2,9,Ratchet Issue,Target the Road boss as two carriers take the court.
+Rag mill,GOOD,11,The master fuller,76.0,14.41,0,0,20,16,105,10.7,4.9,8,Ratchet E3,Strip the foreman’s Felt carrier before the first blind.
+Rag mill,WEAK,11,The master fuller,100.0,0.0,2,5,5,672,0,24.4,5.1,16,Save,Strip the foreman’s Felt carrier before the first blind.
+Rag mill,Weigh both courts,11,The master fuller,49.2,30.49,0,0,20,71,75,24.8,4.9,7,Road comb Issue,Strip the foreman’s Felt carrier before the first blind.
+Rag mill,Sight on the return,11,The master fuller,94.6,6.21,0,0,20,46,65,20.4,4.9,8,Ratchet Q2,Strip the foreman’s Felt carrier before the first blind.
+Rag mill,GOOD,12,Paper ration,73.9,15.66,0,0,20,53,0,25.6,5.3,5,Save,Cover both roads as Runners slip into the junction.
+Rag mill,WEAK,12,Paper ration,96.2,4.33,0,0,5,709,0,36.5,8.2,10,Save,Cover both roads as Runners slip into the junction.
+Rag mill,Weigh both courts,12,Paper ration,43.1,34.1,0,0,20,44,64,32.1,5.3,4,Road comb Q2,Cover both roads as Runners slip into the junction.
+Rag mill,Sight on the return,12,Paper ration,75.8,14.54,0,0,20,83,0,38.0,5.2,4,Save,Cover both roads as Runners slip into the junction.
+Rag mill,GOOD,13,Under felt,76.2,14.29,0,0,20,35,82,19.1,6.3,8,Rag picker Issue,Strip the Felt carrier before it shields the next cab.
+Rag mill,WEAK,13,Under felt,100.0,0.0,2,5,0,716,0,8.2,6.6,15,Save,Strip the Felt carrier before it shields the next cab.
+Rag mill,Weigh both courts,13,Under felt,51.0,29.41,0,0,20,24,96,21.8,6.3,7,Road comb Q3,Strip the Felt carrier before it shields the next cab.
+Rag mill,Sight on the return,13,Under felt,84.2,9.46,0,0,20,42,105,22.8,6.2,8,Ratchet Q3,Strip the Felt carrier before it shields the next cab.
+Rag mill,GOOD,14,Thin bleach,100.0,0.0,1,2,18,50,58,11.9,5.7,8,Rag picker Q2,Stop the Skin carts before they can unfold spare bags.
+Rag mill,Weigh both courts,14,Thin bleach,51.8,28.88,0,0,20,86,0,19.6,5.7,6,Save,Stop the Skin carts before they can unfold spare bags.
+Rag mill,Sight on the return,14,Thin bleach,80.7,11.6,0,0,20,40,64,20.6,5.3,6,Road comb Q2,Stop the Skin carts before they can unfold spare bags.
+Rag mill,GOOD,15,Changing light,81.3,11.22,0,0,18,51,87,8.2,5.3,10,Rag picker Q3,Cover the junction so drays from both roads come close.
+Rag mill,Weigh both courts,15,Changing light,80.7,11.6,0,0,20,44,130,15.0,5.3,9,Stovepipe Issue,Cover the junction so drays from both roads come close.
+Rag mill,Sight on the return,15,Changing light,83.2,10.05,0,0,20,32,96,10.4,5.3,8,Road comb Q3,Cover the junction so drays from both roads come close.
+Rag mill,GOOD,16,Picker patrol,76.2,14.29,0,0,18,44,70,8.1,4.9,7,Night watch E2,Bank the wreck before a Picker drops its hook.
+Rag mill,Weigh both courts,16,Picker patrol,54.8,27.1,0,0,20,107,0,22.6,4.9,5,Save,Bank the wreck before a Picker drops its hook.
+Rag mill,Sight on the return,16,Picker patrol,82.0,10.78,0,0,20,95,0,11.0,4.9,7,Save,Bank the wreck before a Picker drops its hook.
+Rag mill,GOOD,17,Calender rolls,78.3,13.04,0,0,18,62,110,9.4,5.4,8,Night watch E3,Watch for the second Bowser on the long road.
+Rag mill,Weigh both courts,17,Calender rolls,51.5,29.07,0,0,20,114,115,23.9,5.4,8,Stovepipe Q2,Watch for the second Bowser on the long road.
+Rag mill,Sight on the return,17,Calender rolls,83.9,9.63,0,0,20,43,180,14.8,5.0,8,Night watch E3,Watch for the second Bowser on the long road.
+Rag mill,GOOD,18,Covered escort,75.7,14.58,0,0,18,36,115,7.0,5.7,10,Shift bell Q2,Guard the lower blind as the Road boss takes the court.
+Rag mill,Weigh both courts,18,Covered escort,85.8,8.53,0,0,20,38,165,19.9,5.7,7,Stovepipe Q3,Guard the lower blind as the Road boss takes the court.
+Rag mill,Sight on the return,18,Covered escort,90.4,5.78,0,0,20,14,130,8.2,5.3,9,Stovepipe Issue,Guard the lower blind as the Road boss takes the court.
+Rag mill,GOOD,19,Last drying,76.2,14.25,0,0,18,79,0,12.7,6.3,7,Save,Cover the court and let the Rag picker strip the lone carrier.
+Rag mill,Weigh both courts,19,Last drying,49.3,30.38,0,0,20,11,70,34.3,6.3,5,Ratchet Issue,Cover the court and let the Rag picker strip the lone carrier.
+Rag mill,Sight on the return,19,Last drying,76.2,14.25,0,0,20,57,0,21.1,6.0,6,Save,Cover the court and let the Rag picker strip the lone carrier.
+Rag mill,GOOD,20,Pulp and dye,77.9,13.22,0,0,18,92,83,6.2,5.4,9,Shift bell Q3,Keep the Rag picker on the long road against the double roll.
+Rag mill,Weigh both courts,20,Pulp and dye,54.7,27.2,0,0,20,42,65,27.9,5.4,6,Ratchet Q2,Keep the Rag picker on the long road against the double roll.
+Rag mill,Sight on the return,20,Pulp and dye,83.7,9.8,0,0,20,38,115,7.4,5.4,8,Stovepipe Q2,Keep the Rag picker on the long road against the double roll.
+Rag mill,GOOD,21,Turn the cloth,77.4,13.56,0,0,18,110,130,6.8,6.8,10,Stovepipe Issue,Cut down the court escort before the return traffic arrives.
+Rag mill,Weigh both courts,21,Turn the cloth,80.5,11.72,0,0,20,79,105,21.2,6.8,6,Ratchet Q3,Cut down the court escort before the return traffic arrives.
+Rag mill,Sight on the return,21,Turn the cloth,77.8,13.31,0,0,20,174,0,8.1,6.4,8,Save,Cut down the court escort before the return traffic arrives.
+Rag mill,GOOD,22,Last impression,100.0,0.0,1,2,16,70,115,8.8,5.6,11,Stovepipe Q2,Use quick shots if the Felt press gains four layers.
+Rag mill,Weigh both courts,22,Last impression,100.0,0.0,1,6,14,94,55,21.1,5.7,7,Stand scale Q2,Use quick shots if the Felt press gains four layers.
+Rag mill,Sight on the return,22,Last impression,87.9,7.26,0,0,20,24,226,10.8,5.3,9,"Stovepipe Q3, Shift bell Issue",Use quick shots if the Felt press gains four layers.
+Dry Dock 12,GOOD,1,Drums in the sling,67.0,19.86,0,0,20,126,214,42.2,10.0,5,"Ratchet Q2, Checkweigher Issue, Ratchet Issue",Press F to hold the first sling away from the diesel tanks.
+Dry Dock 12,WEAK,1,Drums in the sling,67.0,19.86,0,0,20,126,214,42.2,10.0,5,"Ratchet Q2, Checkweigher Issue, Ratchet Issue",Press F to hold the first sling away from the diesel tanks.
+Dry Dock 12,Shells at the lift,1,Drums in the sling,64.0,21.68,0,0,20,55,285,43.6,9.8,5,"Ratchet Q3, Long sight Issue",Press F to hold the first sling away from the diesel tanks.
+Dry Dock 12,Brake and burn,1,Drums in the sling,67.0,19.86,0,0,20,126,214,42.2,10.0,5,"Ratchet Q2, Checkweigher Issue, Ratchet Issue",Press F to hold the first sling away from the diesel tanks.
+Dry Dock 12,GOOD,2,Float test,65.9,20.63,0,0,20,111,87,32.5,10.8,7,Mooring post Issue,Hire a Checkweigher beside the lift to strip loaded slings.
+Dry Dock 12,WEAK,2,Float test,65.9,20.63,0,0,20,111,87,31.7,10.8,7,Mooring post Issue,Hire a Checkweigher beside the lift to strip loaded slings.
+Dry Dock 12,Shells at the lift,2,Float test,65.7,20.67,0,0,20,133,0,38.1,9.6,6,Save,Hire a Checkweigher beside the lift to strip loaded slings.
+Dry Dock 12,Brake and burn,2,Float test,65.9,20.63,0,0,20,111,87,32.5,10.8,7,Mooring post Issue,Hire a Checkweigher beside the lift to strip loaded slings.
+Dry Dock 12,GOOD,3,Salt on the rollers,75.1,15.94,0,0,20,68,127,29.8,10.1,8,"Checkweigher Q2, Ratchet Q2",Guard the quay while the brake holds the ferry.
+Dry Dock 12,WEAK,3,Salt on the rollers,68.1,19.2,0,0,20,112,65,23.7,10.1,7,Ratchet Q2,Guard the quay while the brake holds the ferry.
+Dry Dock 12,Shells at the lift,3,Salt on the rollers,63.9,21.73,0,0,20,124,87,38.8,8.8,7,Long sight Q2,Guard the quay while the brake holds the ferry.
+Dry Dock 12,Brake and burn,3,Salt on the rollers,75.1,15.94,0,0,20,74,127,25.8,10.1,7,"Checkweigher E2, Ratchet Q2",Guard the quay while the brake holds the ferry.
+Dry Dock 12,GOOD,4,Double bottom,82.2,11.39,0,0,20,57,105,29.3,14.1,9,Ratchet Q3,Hold the lift while your guns hit the two Bowsers below.
+Dry Dock 12,WEAK,4,Double bottom,65.7,20.67,0,0,20,89,105,33.9,11.8,8,Ratchet Q3,Hold the lift while your guns hit the two Bowsers below.
+Dry Dock 12,Shells at the lift,4,Double bottom,67.8,19.42,0,0,20,75,155,47.4,12.1,8,Long sight Q3,Hold the lift while your guns hit the two Bowsers below.
+Dry Dock 12,Brake and burn,4,Double bottom,82.2,11.39,0,0,20,78,105,30.2,11.5,9,Ratchet Q3,Hold the lift while your guns hit the two Bowsers below.
+Dry Dock 12,GOOD,5,Deckhands,66.5,20.21,0,0,20,118,0,40.2,11.4,8,Save,Post a fast gun for the riders behind the first sling.
+Dry Dock 12,WEAK,5,Deckhands,67.7,19.47,0,0,20,150,0,36.2,11.1,8,Save,Post a fast gun for the riders behind the first sling.
+Dry Dock 12,Shells at the lift,5,Deckhands,65.0,21.1,0,0,20,51,79,57.2,11.1,8,Checkweigher Issue,Post a fast gun for the riders behind the first sling.
+Dry Dock 12,Brake and burn,5,Deckhands,67.6,19.53,0,0,20,49,105,37.7,11.1,8,Ratchet Q3,Post a fast gun for the riders behind the first sling.
+Dry Dock 12,GOOD,6,Spare chain,71.7,17.03,0,0,20,85,105,32.3,7.1,9,Ratchet Q3,Watch for the Picker right behind the first Bowser.
+Dry Dock 12,WEAK,6,Spare chain,73.2,16.16,0,0,20,99,105,30.7,7.1,9,Ratchet Q3,Watch for the Picker right behind the first Bowser.
+Dry Dock 12,Shells at the lift,6,Spare chain,67.6,20.75,0,0,20,61,62,46.0,14.3,7,Checkweigher Q2,Watch for the Picker right behind the first Bowser.
+Dry Dock 12,Brake and burn,6,Spare chain,73.2,16.16,0,0,20,56,90,30.7,7.1,9,Checkweigher E3,Watch for the Picker right behind the first Bowser.
+Dry Dock 12,GOOD,7,Light draught,67.1,19.8,0,0,20,43,90,48.9,12.7,7,Checkweigher Q3,Brake the lone sling to split it from the Breakers.
+Dry Dock 12,WEAK,7,Light draught,67.0,19.86,0,0,20,147,0,46.5,10.6,7,Save,Brake the lone sling to split it from the Breakers.
+Dry Dock 12,Shells at the lift,7,Light draught,64.6,21.32,0,0,20,19,90,68.6,12.6,7,Checkweigher Q3,Brake the lone sling to split it from the Breakers.
+Dry Dock 12,Brake and burn,7,Light draught,67.0,19.86,0,0,20,107,0,45.6,10.0,7,Save,Brake the lone sling to split it from the Breakers.
+Dry Dock 12,GOOD,8,Quay patrol,73.1,16.44,0,0,20,132,0,35.3,8.6,11,Save,Catch the Breaker that the Road boss waves past the queue.
+Dry Dock 12,WEAK,8,Quay patrol,72.6,16.53,0,0,20,230,0,21.6,9.3,11,Save,Catch the Breaker that the Road boss waves past the queue.
+Dry Dock 12,Shells at the lift,8,Quay patrol,65.0,21.1,0,0,20,102,0,53.5,8.6,11,Save,Catch the Breaker that the Road boss waves past the queue.
+Dry Dock 12,Brake and burn,8,Quay patrol,74.5,16.29,0,0,20,29,202,17.3,8.6,10,Long sight E2,Catch the Breaker that the Road boss waves past the queue.
+Dry Dock 12,GOOD,9,Heel and trim,64.8,21.43,0,0,20,83,130,17.5,10.0,8,Stovepipe Issue,Watch the last Bowser while the lift is busy.
+Dry Dock 12,WEAK,9,Heel and trim,70.4,18.95,0,0,20,293,0,26.2,8.7,8,Save,Watch the last Bowser while the lift is busy.
+Dry Dock 12,Shells at the lift,9,Heel and trim,67.8,19.42,0,0,20,53,130,36.6,10.1,8,Stovepipe Issue,Watch the last Bowser while the lift is busy.
+Dry Dock 12,Brake and burn,9,Heel and trim,63.9,23.11,0,0,20,154,0,17.9,7.6,7,Save,Watch the last Bowser while the lift is busy.
+Dry Dock 12,GOOD,10,White oil,75.0,15.09,0,0,20,60,115,10.2,9.6,11,Stovepipe Q2,Save the brake for the three slings after the tankers.
+Dry Dock 12,WEAK,10,White oil,76.9,13.91,0,0,20,430,0,18.3,12.0,10,Save,Save the brake for the three slings after the tankers.
+Dry Dock 12,Shells at the lift,10,White oil,79.9,12.89,0,0,20,48,115,6.5,6.2,10,Stovepipe Q2,Save the brake for the three slings after the tankers.
+Dry Dock 12,Brake and burn,10,White oil,66.3,21.55,0,0,20,62,250,9.8,7.2,8,"Long sight E3, Pitch pot Issue",Save the brake for the three slings after the tankers.
+Dry Dock 12,GOOD,11,Last Draw,100.0,0.0,1,6,14,115,0,15.7,7.2,9,Save,Take both trailers off Last Draw on the long quay road.
+Dry Dock 12,WEAK,11,Last Draw,100.0,0.0,1,6,14,491,0,25.2,9.4,10,Save,Take both trailers off Last Draw on the long quay road.
+Dry Dock 12,Shells at the lift,11,Last Draw,70.6,18.84,0,0,20,191,0,12.6,4.4,7,Save,Take both trailers off Last Draw on the long quay road.
+Dry Dock 12,Brake and burn,11,Last Draw,65.7,20.67,0,0,20,12,224,21.8,6.7,8,Pitch pot Q3,Take both trailers off Last Draw on the long quay road.
+Dry Dock 12,GOOD,12,Empty hooks,67.0,21.12,0,0,14,161,0,23.9,7.1,8,Save,Cover the shoulder against Runners on the empty quay.
+Dry Dock 12,WEAK,12,Empty hooks,77.4,13.62,0,0,14,537,0,38.1,9.3,8,Save,Cover the shoulder against Runners on the empty quay.
+Dry Dock 12,Shells at the lift,12,Empty hooks,56.4,27.88,0,0,20,72,165,30.9,4.3,5,Stovepipe Q3,Cover the shoulder against Runners on the empty quay.
+Dry Dock 12,Brake and burn,12,Empty hooks,49.8,32.15,0,0,20,70,0,35.7,6.2,5,Save,Cover the shoulder against Runners on the empty quay.
+Dry Dock 12,GOOD,13,Tarpaulins,64.7,22.57,0,0,14,98,165,12.3,5.9,8,Stovepipe Q3,Use a Mooring post to fold down the Pontoon vans’ shields.
+Dry Dock 12,WEAK,13,Tarpaulins,73.9,16.7,0,0,14,642,0,24.5,5.9,7,Save,Use a Mooring post to fold down the Pontoon vans’ shields.
+Dry Dock 12,Shells at the lift,13,Tarpaulins,59.2,26.1,0,0,20,98,70,16.8,5.3,5,Ratchet Issue,Use a Mooring post to fold down the Pontoon vans’ shields.
+Dry Dock 12,Brake and burn,13,Tarpaulins,63.3,23.5,0,0,20,77,115,20.2,5.9,5,Long sight Issue,Use a Mooring post to fold down the Pontoon vans’ shields.
+Dry Dock 12,GOOD,14,Slipway race,66.2,21.6,0,0,14,54,115,16.3,6.8,9,Long sight Issue,Stop the escorts where the lift meets the quay.
+Dry Dock 12,WEAK,14,Slipway race,100.0,0.0,2,5,9,682,0,19.2,6.8,9,Save,Stop the escorts where the lift meets the quay.
+Dry Dock 12,Shells at the lift,14,Slipway race,60.1,25.55,0,0,20,104,65,16.9,5.1,6,Ratchet Q2,Stop the escorts where the lift meets the quay.
+Dry Dock 12,Brake and burn,14,Slipway race,65.1,22.35,0,0,20,86,87,22.5,6.6,7,Long sight Q2,Stop the escorts where the lift meets the quay.
+Dry Dock 12,GOOD,15,Deadweight,70.7,18.73,0,0,14,102,87,16.3,9.2,9,Long sight Q2,Collect the first wreck before the next Bowser crushes it.
+Dry Dock 12,WEAK,15,Deadweight,100.0,0.0,2,6,3,741,0,18.0,9.7,10,Save,Collect the first wreck before the next Bowser crushes it.
+Dry Dock 12,Shells at the lift,15,Deadweight,60.4,25.36,0,0,20,45,200,18.5,6.9,7,"Ratchet Q3, Pitch pot Issue",Collect the first wreck before the next Bowser crushes it.
+Dry Dock 12,Brake and burn,15,Deadweight,69.3,19.62,0,0,20,36,225,22.2,8.9,8,"Long sight Q3, Ratchet Issue",Collect the first wreck before the next Bowser crushes it.
+Dry Dock 12,GOOD,16,Slipping the clutch,69.4,19.58,0,0,14,27,155,9.4,8.0,9,Long sight Q3,Watch for Breakers pushing cabs past the turn.
+Dry Dock 12,WEAK,16,Slipping the clutch,100.0,0.0,2,3,0,769,0,11.8,10.4,10,Save,Watch for Breakers pushing cabs past the turn.
+Dry Dock 12,Shells at the lift,16,Slipping the clutch,61.3,24.77,0,0,20,41,84,20.8,5.1,7,Pitch pot Q2,Watch for Breakers pushing cabs past the turn.
+Dry Dock 12,Brake and burn,16,Slipping the clutch,66.3,21.58,0,0,20,73,65,13.9,7.0,7,Ratchet Q2,Watch for Breakers pushing cabs past the turn.
+Dry Dock 12,GOOD,17,Night ferry,67.1,21.04,0,0,14,30,70,15.5,9.9,7,Ratchet Issue,Save your scrap for another gun before the next heavy convoy.
+Dry Dock 12,Shells at the lift,17,Night ferry,60.5,25.29,0,0,20,114,0,17.9,5.4,5,Save,Save your scrap for another gun before the next heavy convoy.
+Dry Dock 12,Brake and burn,17,Night ferry,64.0,23.04,0,0,20,66,105,20.3,7.5,6,Ratchet Q3,Save your scrap for another gun before the next heavy convoy.
+Dry Dock 12,GOOD,18,Two captains,68.2,20.34,0,0,14,71,65,11.0,8.8,8,Ratchet Q2,Stop the two Road bosses before they signal their escorts.
+Dry Dock 12,Shells at the lift,18,Two captains,62.1,23.97,0,0,20,80,140,10.4,5.1,7,Pitch pot Q3,Stop the two Road bosses before they signal their escorts.
+Dry Dock 12,Brake and burn,18,Two captains,68.2,20.34,0,0,20,61,149,9.3,6.8,7,Mooring post Q3,Stop the two Road bosses before they signal their escorts.
+Dry Dock 12,GOOD,19,Low on the blocks,68.4,20.24,0,0,14,29,163,12.1,8.0,9,"Mooring post Q2, Ratchet Q3",Hold one of the paired slings before the Pontoon van.
+Dry Dock 12,Shells at the lift,19,Low on the blocks,65.1,21.05,0,0,20,98,115,16.8,5.5,8,Long sight Issue,Hold one of the paired slings before the Pontoon van.
+Dry Dock 12,Brake and burn,19,Low on the blocks,69.3,19.62,0,0,20,16,202,10.3,7.0,8,Long sight Q2,Hold one of the paired slings before the Pontoon van.
+Dry Dock 12,GOOD,20,Shore leave,66.9,21.18,0,0,14,57,91,10.2,7.9,10,Mooring post Q3,Keep the last tanker apart from the two late slings.
+Dry Dock 12,Shells at the lift,20,Shore leave,64.0,22.05,0,0,20,136,87,13.0,5.4,8,Long sight Q2,Keep the last tanker apart from the two late slings.
+Dry Dock 12,Brake and burn,20,Shore leave,66.3,21.56,0,0,20,174,0,3.5,3.5,9,Save,Keep the last tanker apart from the two late slings.
+Dry Dock 12,GOOD,21,Oilskins,71.0,18.54,0,0,14,102,115,10.1,7.7,12,Long sight Issue,Bring down both vans’ shields before the last bend.
+Dry Dock 12,Shells at the lift,21,Oilskins,79.3,13.27,0,0,20,59,225,5.0,5.0,10,"Long sight Q3, Ratchet Issue",Bring down both vans’ shields before the last bend.
+Dry Dock 12,Brake and burn,21,Oilskins,71.4,18.3,0,0,20,62,290,3.0,3.0,9,"Long sight Q3, Ratchet E2",Bring down both vans’ shields before the last bend.
+Dry Dock 12,GOOD,22,Workshop afloat,94.4,3.35,0,0,14,19,242,9.9,7.9,12,Long sight Q3,Press F when the Floating workshop stops to fit armour.
+Dry Dock 12,Shells at the lift,22,Workshop afloat,84.8,9.13,0,0,20,40,170,10.2,5.4,9,Ratchet E3,Press F when the Floating workshop stops to fit armour.
+Dry Dock 12,Brake and burn,22,Workshop afloat,79.2,13.3,0,0,20,154,105,3.8,3.3,9,Ratchet E3,Press F when the Floating workshop stops to fit armour.
+The thaw line,GOOD,1,Ash on the return,35.2,88.12,0,0,20,119,318,38.5,10.6,5,"Ratchet Q3, Condenser Issue, Gritter Issue","Vents alternate between bends, giving traffic a short sprint."
+The thaw line,WEAK,1,Ash on the return,35.2,88.12,0,0,20,119,318,38.5,10.6,5,"Ratchet Q3, Condenser Issue, Gritter Issue","Vents alternate between bends, giving traffic a short sprint."
+The thaw line,Warm return,1,Ash on the return,31.9,92.62,0,0,20,83,354,37.1,9.7,5,"Ratchet Q3, Condenser Issue, Long sight Issue","Vents alternate between bends, giving traffic a short sprint."
+The thaw line,Twin pits,1,Ash on the return,33.2,90.86,0,0,20,137,300,38.3,9.6,5,"Ratchet Q3, Stovepipe Issue","Vents alternate between bends, giving traffic a short sprint."
+The thaw line,GOOD,2,Loose return,35.8,87.31,0,0,20,83,115,30.1,11.6,7,Long sight Issue,Stop the Service van before it floods both bends with steam.
+The thaw line,WEAK,2,Loose return,35.8,87.31,0,0,20,92,115,30.1,11.6,7,Long sight Issue,Stop the Service van before it floods both bends with steam.
+The thaw line,Warm return,2,Loose return,44.2,75.91,0,0,20,105,57,30.9,11.7,8,Condenser E2,Stop the Service van before it floods both bends with steam.
+The thaw line,Twin pits,2,Loose return,42.3,78.47,0,0,20,101,115,31.4,11.6,7,Stovepipe Q2,Stop the Service van before it floods both bends with steam.
+The thaw line,GOOD,3,Tracks on ice,63.3,49.93,0,0,20,109,57,23.0,11.6,9,Condenser Q2,Collect a Bowser wreck before the Picker tows it away.
+The thaw line,WEAK,3,Tracks on ice,56.1,59.66,0,0,20,103,87,22.7,11.6,9,Long sight E2,Collect a Bowser wreck before the Picker tows it away.
+The thaw line,Warm return,3,Tracks on ice,49.9,68.11,0,0,20,101,87,21.4,10.6,9,Long sight Q2,Collect a Bowser wreck before the Picker tows it away.
+The thaw line,Twin pits,3,Tracks on ice,49.6,68.54,0,0,20,184,0,21.9,10.6,9,Save,Collect a Bowser wreck before the Picker tows it away.
+The thaw line,GOOD,4,Drain key,66.8,45.18,0,0,20,33,170,31.2,12.2,8,"Condenser Q3, Long sight E2",Watch for Pickers while the vans open the steam pipes.
+The thaw line,WEAK,4,Drain key,44.1,76.04,0,0,20,185,0,29.2,12.1,8,Save,Watch for Pickers while the vans open the steam pipes.
+The thaw line,Warm return,4,Drain key,48.9,69.5,0,0,20,112,83,25.9,8.0,10,Condenser E3,Watch for Pickers while the vans open the steam pipes.
+The thaw line,Twin pits,4,Drain key,46.2,73.17,0,0,20,113,165,33.6,10.7,10,Stovepipe Q3,Watch for Pickers while the vans open the steam pipes.
+The thaw line,GOOD,5,Winter mail,59.3,55.34,0,0,20,93,0,20.9,9.8,9,Save,Cover the bend where Ice runners pick up speed.
+The thaw line,WEAK,5,Winter mail,58.5,56.4,0,0,20,90,155,22.9,9.8,9,Long sight E3,Cover the bend where Ice runners pick up speed.
+The thaw line,Warm return,5,Winter mail,53.5,63.25,0,0,20,17,155,22.6,7.5,8,Long sight Q3,Cover the bend where Ice runners pick up speed.
+The thaw line,Twin pits,5,Winter mail,49.3,68.91,0,0,20,43,130,25.2,10.2,8,Stovepipe Issue,Cover the bend where Ice runners pick up speed.
+The thaw line,GOOD,6,Frost pocket,61.8,51.98,0,0,20,187,0,25.1,11.6,10,Save,Stop the first van to keep the Bowsers out of steam.
+The thaw line,WEAK,6,Frost pocket,59.4,55.19,0,0,20,172,0,25.8,11.6,9,Save,Stop the first van to keep the Bowsers out of steam.
+The thaw line,Warm return,6,Frost pocket,45.2,74.54,0,0,20,41,70,26.4,12.1,9,Ratchet Issue,Stop the first van to keep the Bowsers out of steam.
+The thaw line,Twin pits,6,Frost pocket,49.3,68.94,0,0,20,137,0,27.1,11.6,9,Save,Stop the first van to keep the Bowsers out of steam.
+The thaw line,GOOD,7,Dry chimney,44.8,75.12,0,0,20,72,155,39.7,6.1,8,Long sight E3,Watch the shoulder for Runners overtaking the Breakers.
+The thaw line,WEAK,7,Dry chimney,56.0,59.83,0,0,20,212,0,41.0,6.1,8,Save,Watch the shoulder for Runners overtaking the Breakers.
+The thaw line,Warm return,7,Dry chimney,42.1,78.75,0,0,20,16,65,38.5,9.7,7,Ratchet E2,Watch the shoulder for Runners overtaking the Breakers.
+The thaw line,Twin pits,7,Dry chimney,41.5,79.6,0,0,20,62,115,41.0,9.6,7,Stovepipe Q2,Watch the shoulder for Runners overtaking the Breakers.
+The thaw line,GOOD,8,Spray off the pond,64.0,49.01,0,0,20,74,70,18.1,10.6,12,Ratchet Issue,Slow the Ice runners before the next steam burst.
+The thaw line,WEAK,8,Spray off the pond,61.2,52.7,0,0,20,272,0,20.9,10.6,12,Save,Slow the Ice runners before the next steam burst.
+The thaw line,Warm return,8,Spray off the pond,52.2,65.06,0,0,20,94,0,22.2,9.7,11,Save,Slow the Ice runners before the next steam burst.
+The thaw line,Twin pits,8,Spray off the pond,49.3,68.96,0,0,20,152,0,23.4,9.6,11,Save,Slow the Ice runners before the next steam burst.
+The thaw line,GOOD,9,Escort on the sill,61.9,51.76,0,0,20,107,65,16.5,12.9,12,Ratchet E2,Stop the Road boss before it waves a Breaker past the van.
+The thaw line,WEAK,9,Escort on the sill,64.5,48.26,0,0,20,334,0,19.2,12.8,12,Save,Stop the Road boss before it waves a Breaker past the van.
+The thaw line,Warm return,9,Escort on the sill,50.4,67.45,0,0,20,81,105,20.7,11.9,11,Ratchet E3,Stop the Road boss before it waves a Breaker past the van.
+The thaw line,Twin pits,9,Escort on the sill,49.9,68.14,0,0,20,67,165,24.4,11.7,11,Stovepipe Q3,Stop the Road boss before it waves a Breaker past the van.
+The thaw line,GOOD,10,South valves,59.7,54.8,0,0,20,74,105,13.4,10.5,11,Ratchet E3,Clear the south bend when the second Service van gets through.
+The thaw line,WEAK,10,South valves,63.0,50.33,0,0,20,421,0,13.4,10.5,11,Save,Clear the south bend when the second Service van gets through.
+The thaw line,Warm return,10,South valves,59.1,55.68,0,0,20,30,135,13.0,9.9,10,Ratchet E2,Clear the south bend when the second Service van gets through.
+The thaw line,Twin pits,10,South valves,45.1,74.63,0,0,20,139,0,30.6,6.6,7,Save,Clear the south bend when the second Service van gets through.
+The thaw line,GOOD,11,Head of steam,67.7,43.91,0,0,20,90,70,12.9,10.4,12,Ratchet Issue,Hit the lead Service van before the next three arrive.
+The thaw line,WEAK,11,Head of steam,100.0,0.0,1,2,18,536,0,12.9,10.4,14,Save,Hit the lead Service van before the next three arrive.
+The thaw line,Warm return,11,Head of steam,64.6,48.08,0,0,20,116,0,12.6,9.8,12,Save,Hit the lead Service van before the next three arrive.
+The thaw line,Twin pits,11,Head of steam,48.4,70.14,0,0,20,116,115,17.7,6.4,9,Long sight Issue,Hit the lead Service van before the next three arrive.
+The thaw line,GOOD,12,Cold flue,46.3,73.09,0,0,20,66,65,22.8,10.9,8,Ratchet Q2,Use this break between vans to stop Ice runners at the bend.
+The thaw line,WEAK,12,Cold flue,60.4,53.83,0,0,18,577,0,21.9,10.9,9,Save,Use this break between vans to stop Ice runners at the bend.
+The thaw line,Warm return,12,Cold flue,50.4,67.39,0,0,20,52,105,30.5,9.9,7,Ratchet E3,Use this break between vans to stop Ice runners at the bend.
+The thaw line,Twin pits,12,Cold flue,44.9,74.88,0,0,20,70,87,34.2,6.9,7,Long sight E2,Use this break between vans to stop Ice runners at the bend.
+The thaw line,GOOD,13,Skating blind,64.4,48.47,0,0,20,30,105,16.1,11.6,12,Ratchet Q3,Set Gritters near the bends before the next steam burst.
+The thaw line,WEAK,13,Skating blind,100.0,0.0,1,2,16,639,0,12.3,11.6,14,Save,Set Gritters near the bends before the next steam burst.
+The thaw line,Warm return,13,Skating blind,65.0,47.55,0,0,20,109,0,15.1,12.1,11,Save,Set Gritters near the bends before the next steam burst.
+The thaw line,Twin pits,13,Skating blind,49.6,68.57,0,0,20,133,0,22.4,7.8,10,Save,Set Gritters near the bends before the next steam burst.
+The thaw line,GOOD,14,Coal drag,62.9,50.45,0,0,20,139,0,17.0,13.3,13,Save,Hit the Breakers before they can shove the stalled traffic.
+The thaw line,WEAK,14,Coal drag,100.0,0.0,2,6,10,751,0,17.1,13.3,15,Save,Hit the Breakers before they can shove the stalled traffic.
+The thaw line,Warm return,14,Coal drag,53.6,63.14,0,0,20,82,130,14.4,12.5,12,Stovepipe Issue,Hit the Breakers before they can shove the stalled traffic.
+The thaw line,Twin pits,14,Coal drag,46.1,73.31,0,0,20,75,155,23.1,9.1,9,Long sight E3,Hit the Breakers before they can shove the stalled traffic.
+The thaw line,GOOD,15,Frost burn,61.4,52.5,0,0,20,100,130,11.4,5.8,13,Stovepipe Issue,Cover the oil tanks against riders rushing past the vans.
+The thaw line,WEAK,15,Frost burn,100.0,0.0,5,6,4,829,0,11.8,5.8,17,Save,Cover the oil tanks against riders rushing past the vans.
+The thaw line,Warm return,15,Frost burn,53.8,62.89,0,0,20,70,115,9.7,9.7,12,Stovepipe Q2,Cover the oil tanks against riders rushing past the vans.
+The thaw line,Twin pits,15,Frost burn,47.1,71.91,0,0,20,43,135,19.8,6.3,10,Ratchet Q2,Cover the oil tanks against riders rushing past the vans.
+The thaw line,GOOD,16,Fog in the cut,66.0,46.29,0,0,20,73,115,10.4,4.8,13,Stovepipe Q2,Guard the return bend against the Road boss and its escort.
+The thaw line,WEAK,16,Fog in the cut,100.0,0.0,3,4,0,845,0,9.2,4.8,17,Save,Guard the return bend against the Road boss and its escort.
+The thaw line,Warm return,16,Fog in the cut,47.5,71.43,0,0,20,158,0,12.8,5.8,12,Save,Guard the return bend against the Road boss and its escort.
+The thaw line,Twin pits,16,Fog in the cut,52.4,64.68,0,0,20,38,105,13.1,6.1,12,Ratchet Q3,Guard the return bend against the Road boss and its escort.
+The thaw line,GOOD,17,Return pipes,49.4,68.87,0,0,20,131,0,14.3,7.6,9,Save,Hold the lone Bowser wreck to slow the last riders.
+The thaw line,Warm return,17,Return pipes,43.6,76.7,0,0,20,63,165,23.3,10.9,8,Stovepipe Q3,Hold the lone Bowser wreck to slow the last riders.
+The thaw line,Twin pits,17,Return pipes,42.3,78.41,0,0,20,102,0,22.3,7.7,7,Save,Hold the lone Bowser wreck to slow the last riders.
+The thaw line,GOOD,18,Pipe lagging,60.9,53.15,0,0,20,50,165,17.9,14.9,12,Stovepipe Q3,Aim past the first jam to catch the Road boss.
+The thaw line,Warm return,18,Pipe lagging,45.7,73.84,0,0,20,47,100,23.8,11.9,11,Tow hook Issue,Aim past the first jam to catch the Road boss.
+The thaw line,Twin pits,18,Pipe lagging,46.5,72.75,0,0,20,63,135,21.5,10.6,9,Ratchet Q2,Aim past the first jam to catch the Road boss.
+The thaw line,GOOD,19,Thin ice,74.5,34.61,0,0,20,45,70,10.9,6.5,17,Ratchet Issue,Keep a Gritter on the north road for two Ice runners in a row.
+The thaw line,Warm return,19,Thin ice,43.5,76.8,0,0,20,29,95,19.9,7.3,13,Tow hook E2,Keep a Gritter on the north road for two Ice runners in a row.
+The thaw line,Twin pits,19,Thin ice,50.9,66.76,0,0,20,35,105,11.0,6.3,12,Ratchet Q3,Keep a Gritter on the north road for two Ice runners in a row.
+The thaw line,GOOD,20,Chimney sweep,63.3,49.94,0,0,20,45,65,10.8,8.6,15,Ratchet E2,Cover the north valve against the string of Service vans.
+The thaw line,Warm return,20,Chimney sweep,46.0,73.47,0,0,20,94,0,16.2,7.9,11,Save,Cover the north valve against the string of Service vans.
+The thaw line,Twin pits,20,Chimney sweep,48.4,70.19,0,0,20,33,79,17.5,7.9,10,Gritter Issue,Cover the north valve against the string of Service vans.
+The thaw line,GOOD,21,Frozen head,60.4,53.8,0,0,20,131,0,10.3,5.8,18,Save,Break up the two escort groups before they reach the steam.
+The thaw line,Warm return,21,Frozen head,48.6,69.97,0,0,20,67,125,12.8,6.8,15,Tow hook E3,Break up the two escort groups before they reach the steam.
+The thaw line,Twin pits,21,Frozen head,49.4,68.87,0,0,20,85,62,7.1,5.8,13,Gritter E2,Break up the two escort groups before they reach the steam.
+The thaw line,GOOD,22,Last boiler charge,100.0,0.0,4,6,14,54,167,14.2,6.0,24,"Gritter E2, Ratchet E3",Stop the Travelling boiler before it thaws the fast lane.
+The thaw line,Warm return,22,Last boiler charge,100.0,0.0,4,6,14,144,0,15.9,9.7,21,Save,Stop the Travelling boiler before it thaws the fast lane.
+The thaw line,Twin pits,22,Last boiler charge,94.2,7.89,0,0,20,60,203,10.2,5.9,19,"Gritter E3, Long sight Issue",Stop the Travelling boiler before it thaws the fast lane.
