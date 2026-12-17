@@ -18,7 +18,8 @@ const COAST := [
 ]
 const OUTFALL := preload("res://art/music/outfall.ogg")
 const SCORES := {"deadwater": THEMES, "limekiln": QUARRY, "salt": EXCHANGE, "coast": COAST}
-const DISTRICT_SCORE := {"mill": "limekiln", "dock": "coast", "thaw": "salt"}
+const DISTRICT_SCORE := {"mill": "limekiln", "dock": "coast", "thaw": "salt",
+	"siphon":"deadwater", "draw":"limekiln", "registry":"salt", "ferry":"coast"}
 const RATE := 18000
 const COOLDOWN_MS := {
 	"blade":201,"nest":74,"gang":212,"scale":229,"bell":380,"condenser":291,

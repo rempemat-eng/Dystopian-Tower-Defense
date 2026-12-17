@@ -74,6 +74,8 @@ class Desk extends Board:
 		super(retry,following,"FIELD STOPS" if route_text else "",extra)
 		actions=false
 
+var plant:=preload("res://test/season/site_sound.gd").new()
+
 func _boot():
 	board.free()
 	board=Desk.new()
@@ -87,6 +89,7 @@ func _boot():
 	contracts_open=false
 	line_issue=func(_state,_legacy):pass
 	super()
+	plant.fit(audio,g.map.id)
 
 func contract_title()->String:return "Field test"
 
@@ -111,6 +114,8 @@ func _process(delta:float)->bool:
 # The cut cart has its own travelling hitch. All other portable rig
 # strokes use the shared moving rope, including chases beyond the bend.
 func show_step(dt:float):
+	if dt>0. and audio:
+		for cue in plant.cues(g,elapsed):sound(cue)
 	if rigs.lines:
 		for event in g.events:
 			if event.kind!="act" or event.type not in ["gang","capstan"]:continue
