@@ -2,7 +2,7 @@
 
 ### Mac test in three steps
 
-1. Download [**Dustline-1.7.1-macOS.zip**](https://github.com/rempemat-eng/Dystopian-Tower-Defense/releases/download/v1.7.1-r2/Dustline-1.7.1-macOS.zip), double-click it in Finder and move **Dustline.app** to Applications.
+1. Download [**Dustline-1.7.2-macOS.zip**](https://github.com/rempemat-eng/Dystopian-Tower-Defense/releases/download/v1.7.2/Dustline-1.7.2-macOS.zip), double-click it in Finder and move **Dustline.app** to Applications.
 2. Right-click **Dustline.app**, choose **Open**, then **Open** again if offered. The app is signed locally, without an Apple developer certificate or notarization. If macOS blocks it and you trust this download, choose **Done**. Open **System Settings → Privacy & Security**, scroll to **Security** and choose **Open Anyway** for Dustline. Confirm when prompted.
 3. From the title, choose **Settings → Benchmark → Uncapped**. Keep Dustline in front at the same window size. At the end choose **Copy report**. Please include the Mac model and display scaling. For a comparison with the original run, choose **60 FPS** in the same row.
 
@@ -10,7 +10,11 @@ Each run samples 7.5 seconds of wave ten at Play on all eight stops, first on Lo
 
 **Show file** reveals `Dustline-benchmark-uncapped.txt` or `Dustline-benchmark.txt` in `~/Library/Application Support/Godot/app_userdata/Dustline/`. The tests leave campaign saves alone.
 
-[1.7.1 revision 2](review/pass/1.7.1/) · [All solo controls](review/pass/1.7.1/Spam.md) · [Upgrade sheets](review/pass/1.7.1/upgrades/) · [Legal replay search](review/pass/1.7.1/Search.md) · [Tonal comparisons](review/pass/1.7.1/Colour.md) · [1.7.0 plays, spending and decisions](review/pass/1.7.0/) · [1.6.2 times, pressure and build alternatives](review/pass/1.6.2/) · [1.6.1 results and new recordings](review/pass/1.6.1/) · [Campaign timings, stars and Victory](review/pass/1.6.0/) · [Mechanics for review](review/next/Mechanics.md)
+## Post stage tags
+
+The tab to the right of the department shield shows your current fitting. Fit II and III, then commit to the left path with Q or the right path with E. The brass edge marks L3 or R3. Stripes beneath the glyph count permanent Training ranks. **Settings → Post stage tags** lets you show tags always, on hover or never.
+
+[1.7.2 campaign review](review/pass/1.7.2/) · [Crew checks and findings](review/pass/1.7.2/Crews-audit.md) · [Watch 19 paired firing trials](review/pass/1.7.2/Reels.md) · [1.7.1 revision 2](review/pass/1.7.1/) · [All solo controls](review/pass/1.7.1/Spam.md) · [Upgrade sheets](review/pass/1.7.1/upgrades/) · [Legal replay search](review/pass/1.7.1/Search.md) · [Tonal comparisons](review/pass/1.7.1/Colour.md) · [1.7.0 plays, spending and decisions](review/pass/1.7.0/) · [1.6.2 times, pressure and build alternatives](review/pass/1.6.2/) · [1.6.1 results and new recordings](review/pass/1.6.1/) · [Campaign timings, stars and Victory](review/pass/1.6.0/) · [Mechanics for review](review/next/Mechanics.md)
 
 [Earlier three-spell comparison](review/pass/1.5.0/Spells.mp4) · [1.5.0 balance and Auger comparison](review/pass/1.5.0/Difficulty.md) · [Map proposals](review/next/Maps.md)
 
