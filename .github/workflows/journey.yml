@@ -1,4 +1,4 @@
-name: Campaign journey
+name: Campaign journey, fresh route and four-post control
 on:
   workflow_dispatch:
   push:
@@ -8,6 +8,10 @@ permissions:
 jobs:
   clear:
     if: github.ref_type == 'branch' && github.ref_name != 'main' && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[journey]'))
+    strategy:
+      fail-fast: false
+      matrix:
+        pilot: [journey, four_posts]
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -31,15 +35,20 @@ jobs:
         set -eu -o pipefail
         export XDG_DATA_HOME="$(mktemp -d)"
         status=0
-        timeout 1560 ./godot --headless -s test/finish/journey.gd 2>&1 | tee journey.log || status=$?
+        timeout 1560 ./godot --headless -s test/finish/${{ matrix.pilot }}.gd 2>&1 | tee journey.log || status=$?
         # GitHub keeps at most ten annotations of one kind per step. Group
         # three receipts with escaped line breaks so the entire route survives.
         python3 - <<'PY'
-        lines = [s.strip() for s in open("journey.log") if s.startswith(("JOURNEY ", "PROVED ", "SCRIPT ERROR", "ERROR:"))]
+        lines = [s.strip() for s in open("journey.log") if s.startswith(("JOURNEY ", "PROVED ", "FOUR ", "FOUR_END ", "SCRIPT ERROR", "ERROR:"))]
         for i in range(0, len(lines), 3):
             print("::notice::" + "%0A".join(s.replace("%", "%25") for s in lines[i:i+3]))
         PY
         test "$status" -eq 0
         if grep -E 'SCRIPT ERROR|^ERROR:' journey.log; then exit 1; fi
+        if [[ "${{ matrix.pilot }}" == four_posts ]];then
+          grep -q "^FOUR_END .* 0 failed" journey.log
+          test "$(grep -c '^FOUR ' journey.log)" -eq 16
+          exit 0
+        fi
         grep -q '^PROVED .*"cleared":16,.*"errors":0,' journey.log
         test "$(grep -c '^JOURNEY ' journey.log)" -eq 17

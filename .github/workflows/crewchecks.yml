@@ -80,3 +80,44 @@ jobs:
         for i in range(0,len(receipt),3400):
             print(f'::notice::DATA {i:05d} {receipt[i:i+3400]}')
         PY
+
+  substitute:
+    if: github.ref == 'refs/heads/campaign-qa' && (inputs.part == 'last' || contains(github.event.head_commit.message, '[crew-end]') || contains(github.event.head_commit.message, '[nest-swap]'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 16
+    strategy:
+      fail-fast: false
+      matrix:
+        site: [siphon, draw, registry, ferry, beds, gallery, zero, taps]
+    env:
+      STOP: ${{ matrix.site }}
+    steps:
+    - name: Import the exact game and font set
+      run: |
+        set -euo pipefail
+        git init -q
+        git sparse-checkout init --cone
+        git sparse-checkout set src art test tools
+        git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+        git fetch --filter=blob:none --quiet --no-tags --depth 1 origin "$GITHUB_SHA"
+        git checkout --quiet --detach FETCH_HEAD
+        zip=Godot_v4.7.2-stable_linux.x86_64.zip
+        curl -fsSL --retry 3 -o "$zip" "https://github.com/godotengine/godot/releases/download/4.7.2-stable/$zip"
+        echo "cadd3204e728a35d3f13adb7fd0d7902636b79f6b95c40c265eb73b6c35329e4  $zip" | sha256sum -c
+        unzip -q "$zip"
+        mv "${zip%.zip}" godot
+        ./godot --headless --import > import.log 2>&1
+    - name: Replace every Gun nest with each of four other jobs on its original site
+      run: |
+        set -euo pipefail
+        for order in good a b; do
+          for job in pitch repeater flak mortar; do echo "$order $job"; done
+        done | xargs -P4 -n2 bash -c '
+          set -eu
+          log="swap-$1-$2.log"
+          ./godot --headless -s test/season/solo/substitute.gd -- "$STOP" "$1" "$2" > "$log" 2>&1 || { head -c 1500 "$log"; exit 1; }
+          if grep -E "ERROR|SCRIPT ERROR" "$log"; then exit 1; fi
+          grep -Eq "^(FREE |SWAP )" "$log"
+        ' _
+        grep -h '^SWAP ' swap-*.log > played
+        gzip -c played | base64 -w 0 | fold -w 3000 | awk '{print "::notice::DATA " NR " " $0}'
