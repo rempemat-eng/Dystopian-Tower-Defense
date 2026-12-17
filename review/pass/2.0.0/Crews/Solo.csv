@@ -1,0 +1,695 @@
+Stop,Crew,Fork,Availability,Result,Wave,Reserve,Stars,Posts,Spent,Closing scrap
+01 · Deadwater Pass,Ratchet,E,First visit,lost,17,0,0,6,1415,46
+01 · Deadwater Pass,Ratchet,Q,First visit,lost,16,0,0,6,1415,41
+01 · Deadwater Pass,Ratchet,mix,First visit,lost,17,0,0,6,1461,9
+01 · Deadwater Pass,Road comb,E,Replay,lost,5,0,0,2,354,3
+01 · Deadwater Pass,Road comb,Q,Replay,lost,6,0,0,2,375,11
+01 · Deadwater Pass,Stovepipe,E,First visit,won,18,3,1,4,1832,116
+01 · Deadwater Pass,Stovepipe,Q,First visit,won,18,16,2,5,2029,102
+01 · Deadwater Pass,Tow hook,E,First visit,lost,7,0,0,2,712,88
+01 · Deadwater Pass,Tow hook,Q,First visit,lost,7,0,0,2,712,86
+01 · Deadwater Pass,Pitch pot,E,Replay,lost,7,0,0,2,601,25
+01 · Deadwater Pass,Pitch pot,Q,Replay,lost,8,0,0,2,601,102
+01 · Deadwater Pass,Cloudburst,E,Replay,lost,5,0,0,1,221,78
+01 · Deadwater Pass,Cloudburst,Q,Replay,lost,5,0,0,1,221,78
+01 · Deadwater Pass,Long sight,E,Replay,won,18,10,1,5,2010,117
+01 · Deadwater Pass,Long sight,Q,Replay,won,18,7,1,5,2010,113
+01 · Deadwater Pass,Bottle rack,E,Replay,lost,5,0,0,1,409,134
+01 · Deadwater Pass,Bottle rack,Q,Replay,lost,5,0,0,1,570,91
+01 · Deadwater Pass,Night watch,E,Replay,lost,5,0,0,1,292,7
+01 · Deadwater Pass,Night watch,Q,Replay,lost,5,0,0,1,292,7
+01 · Deadwater Pass,Standpipe,E,Replay,lost,6,0,0,1,424,26
+01 · Deadwater Pass,Standpipe,Q,Replay,lost,7,0,0,2,549,9
+01 · Deadwater Pass,Line gang,E,Replay,lost,5,0,0,1,246,53
+01 · Deadwater Pass,Line gang,Q,Replay,lost,5,0,0,1,246,53
+01 · Deadwater Pass,Stand scale,E,Replay,lost,5,0,0,3,717,44
+01 · Deadwater Pass,Stand scale,Q,Replay,lost,5,0,0,1,239,60
+01 · Deadwater Pass,Rag picker,E,Replay,lost,5,0,0,6,1342,35
+01 · Deadwater Pass,Rag picker,Q,Replay,lost,5,0,0,1,252,47
+01 · Deadwater Pass,Checkweigher,E,Replay,lost,5,0,0,1,257,42
+01 · Deadwater Pass,Checkweigher,Q,Replay,lost,5,0,0,1,257,42
+01 · Deadwater Pass,Mooring post,E,Replay,lost,5,0,0,3,786,73
+01 · Deadwater Pass,Mooring post,Q,Replay,lost,5,0,0,1,262,37
+01 · Deadwater Pass,Condenser,E,Replay,lost,5,0,0,1,233,66
+01 · Deadwater Pass,Condenser,Q,Replay,lost,5,0,0,1,233,66
+01 · Deadwater Pass,Gritter,E,Replay,lost,5,0,0,3,651,43
+01 · Deadwater Pass,Gritter,Q,Replay,lost,5,0,0,1,255,44
+01 · Deadwater Pass,Blade crew,E,Replay,lost,5,0,0,1,391,52
+01 · Deadwater Pass,Blade crew,Q,Replay,lost,5,0,0,1,391,62
+01 · Deadwater Pass,Gun nest,E,Replay,lost,16,0,0,5,1412,13
+01 · Deadwater Pass,Gun nest,Q,Replay,lost,15,0,0,4,1316,53
+01 · Deadwater Pass,Wrecking ball,E,Replay,lost,5,0,0,1,256,43
+01 · Deadwater Pass,Wrecking ball,Q,Replay,lost,5,0,0,1,256,43
+01 · Deadwater Pass,Quay runner,E,Replay,lost,6,0,0,1,372,71
+01 · Deadwater Pass,Quay runner,Q,Replay,lost,6,0,0,1,372,34
+01 · Deadwater Pass,Bore gun,E,Replay,lost,6,0,0,1,453,31
+01 · Deadwater Pass,Bore gun,Q,Replay,lost,6,0,0,1,453,94
+02 · Limekiln Cut,Ratchet,E,First visit,lost,17,0,0,6,1550,39
+02 · Limekiln Cut,Ratchet,Q,First visit,lost,17,0,0,7,1620,4
+02 · Limekiln Cut,Ratchet,mix,First visit,lost,17,0,0,6,1550,39
+02 · Limekiln Cut,Road comb,E,First visit,lost,5,0,0,1,263,46
+02 · Limekiln Cut,Road comb,Q,First visit,lost,5,0,0,1,263,57
+02 · Limekiln Cut,Stovepipe,E,First visit,lost,17,0,0,4,1832,73
+02 · Limekiln Cut,Stovepipe,Q,First visit,lost,18,0,0,4,1832,178
+02 · Limekiln Cut,Tow hook,E,First visit,lost,8,0,0,3,962,92
+02 · Limekiln Cut,Tow hook,Q,First visit,lost,9,0,0,4,1168,43
+02 · Limekiln Cut,Pitch pot,E,First visit,lost,8,0,0,3,864,6
+02 · Limekiln Cut,Pitch pot,Q,First visit,lost,7,0,0,2,720,15
+02 · Limekiln Cut,Cloudburst,E,First visit,lost,5,0,0,1,221,79
+02 · Limekiln Cut,Cloudburst,Q,First visit,lost,5,0,0,1,221,79
+02 · Limekiln Cut,Long sight,E,Replay,lost,17,0,0,5,1810,46
+02 · Limekiln Cut,Long sight,Q,Replay,lost,17,0,0,5,1878,27
+02 · Limekiln Cut,Bottle rack,E,Replay,lost,5,0,0,1,570,77
+02 · Limekiln Cut,Bottle rack,Q,Replay,lost,5,0,0,1,570,138
+02 · Limekiln Cut,Night watch,E,Replay,lost,5,0,0,1,292,7
+02 · Limekiln Cut,Night watch,Q,Replay,lost,5,0,0,1,292,7
+02 · Limekiln Cut,Standpipe,E,Replay,lost,6,0,0,2,575,29
+02 · Limekiln Cut,Standpipe,Q,Replay,lost,7,0,0,2,720,82
+02 · Limekiln Cut,Line gang,E,Replay,lost,5,0,0,1,246,53
+02 · Limekiln Cut,Line gang,Q,Replay,lost,5,0,0,1,246,53
+02 · Limekiln Cut,Stand scale,E,Replay,lost,5,0,0,3,717,74
+02 · Limekiln Cut,Stand scale,Q,Replay,lost,5,0,0,1,239,60
+02 · Limekiln Cut,Rag picker,E,Replay,lost,5,0,0,5,1260,89
+02 · Limekiln Cut,Rag picker,Q,Replay,lost,5,0,0,1,252,47
+02 · Limekiln Cut,Checkweigher,E,Replay,lost,5,0,0,1,257,42
+02 · Limekiln Cut,Checkweigher,Q,Replay,lost,5,0,0,1,257,42
+02 · Limekiln Cut,Mooring post,E,Replay,lost,5,0,0,3,709,66
+02 · Limekiln Cut,Mooring post,Q,Replay,lost,5,0,0,1,262,37
+02 · Limekiln Cut,Condenser,E,Replay,lost,5,0,0,1,233,66
+02 · Limekiln Cut,Condenser,Q,Replay,lost,5,0,0,1,233,66
+02 · Limekiln Cut,Gritter,E,Replay,lost,5,0,0,3,625,14
+02 · Limekiln Cut,Gritter,Q,Replay,lost,5,0,0,1,255,44
+02 · Limekiln Cut,Blade crew,E,Replay,lost,5,0,0,2,530,10
+02 · Limekiln Cut,Blade crew,Q,Replay,lost,5,0,0,2,530,19
+02 · Limekiln Cut,Gun nest,E,First visit,lost,13,0,0,4,1316,69
+02 · Limekiln Cut,Gun nest,Q,First visit,won,18,14,2,6,1974,80
+02 · Limekiln Cut,Wrecking ball,E,Replay,lost,5,0,0,1,316,28
+02 · Limekiln Cut,Wrecking ball,Q,Replay,lost,5,0,0,1,316,42
+02 · Limekiln Cut,Quay runner,E,Replay,lost,5,0,0,1,372,6
+02 · Limekiln Cut,Quay runner,Q,Replay,lost,5,0,0,1,269,76
+02 · Limekiln Cut,Bore gun,E,Replay,lost,6,0,0,2,720,22
+02 · Limekiln Cut,Bore gun,Q,Replay,lost,6,0,0,2,720,46
+03 · Salt Exchange,Ratchet,E,First visit,lost,17,0,0,6,1461,88
+03 · Salt Exchange,Ratchet,Q,First visit,lost,9,0,0,4,921,63
+03 · Salt Exchange,Ratchet,mix,First visit,lost,16,0,0,6,1461,59
+03 · Salt Exchange,Road comb,E,First visit,lost,4,0,0,1,263,28
+03 · Salt Exchange,Road comb,Q,First visit,lost,4,0,0,1,263,30
+03 · Salt Exchange,Stovepipe,E,First visit,lost,8,0,0,2,776,129
+03 · Salt Exchange,Stovepipe,Q,First visit,lost,16,0,0,4,1692,2
+03 · Salt Exchange,Tow hook,E,First visit,lost,6,0,0,2,712,49
+03 · Salt Exchange,Tow hook,Q,First visit,lost,6,0,0,2,712,92
+03 · Salt Exchange,Pitch pot,E,First visit,lost,6,0,0,2,601,98
+03 · Salt Exchange,Pitch pot,Q,First visit,lost,7,0,0,3,899,12
+03 · Salt Exchange,Cloudburst,E,First visit,lost,4,0,0,1,221,69
+03 · Salt Exchange,Cloudburst,Q,First visit,lost,4,0,0,1,221,69
+03 · Salt Exchange,Long sight,E,First visit,lost,16,0,0,4,1608,52
+03 · Salt Exchange,Long sight,Q,First visit,lost,16,0,0,4,1608,35
+03 · Salt Exchange,Bottle rack,E,First visit,lost,4,0,0,1,409,154
+03 · Salt Exchange,Bottle rack,Q,First visit,lost,4,0,0,1,570,78
+03 · Salt Exchange,Night watch,E,Replay,lost,4,0,0,1,198,88
+03 · Salt Exchange,Night watch,Q,Replay,lost,4,0,0,1,198,88
+03 · Salt Exchange,Standpipe,E,Replay,lost,5,0,0,1,424,95
+03 · Salt Exchange,Standpipe,Q,Replay,lost,5,0,0,2,610,11
+03 · Salt Exchange,Line gang,E,Replay,lost,4,0,0,1,246,40
+03 · Salt Exchange,Line gang,Q,Replay,lost,4,0,0,1,246,40
+03 · Salt Exchange,Stand scale,E,Replay,lost,4,0,0,3,583,15
+03 · Salt Exchange,Stand scale,Q,Replay,lost,4,0,0,1,239,47
+03 · Salt Exchange,Rag picker,E,Replay,lost,4,0,0,3,682,66
+03 · Salt Exchange,Rag picker,Q,Replay,lost,4,0,0,1,252,34
+03 · Salt Exchange,Checkweigher,E,Replay,lost,4,0,0,1,257,29
+03 · Salt Exchange,Checkweigher,Q,Replay,lost,4,0,0,1,257,29
+03 · Salt Exchange,Mooring post,E,Replay,lost,4,0,0,2,524,49
+03 · Salt Exchange,Mooring post,Q,Replay,lost,4,0,0,1,262,24
+03 · Salt Exchange,Condenser,E,Replay,lost,4,0,0,1,233,53
+03 · Salt Exchange,Condenser,Q,Replay,lost,4,0,0,1,233,53
+03 · Salt Exchange,Gritter,E,Replay,lost,4,0,0,2,396,35
+03 · Salt Exchange,Gritter,Q,Replay,lost,4,0,0,1,255,31
+03 · Salt Exchange,Blade crew,E,Replay,lost,4,0,0,1,391,23
+03 · Salt Exchange,Blade crew,Q,Replay,lost,4,0,0,1,271,15
+03 · Salt Exchange,Gun nest,E,First visit,lost,13,0,0,4,1316,50
+03 · Salt Exchange,Gun nest,Q,First visit,lost,13,0,0,4,1316,49
+03 · Salt Exchange,Wrecking ball,E,Replay,lost,4,0,0,1,256,30
+03 · Salt Exchange,Wrecking ball,Q,Replay,lost,4,0,0,1,256,30
+03 · Salt Exchange,Quay runner,E,Replay,lost,4,0,0,2,518,16
+03 · Salt Exchange,Quay runner,Q,Replay,lost,4,0,0,2,548,10
+03 · Salt Exchange,Bore gun,E,Replay,lost,5,0,0,1,453,136
+03 · Salt Exchange,Bore gun,Q,Replay,lost,5,0,0,1,453,144
+04 · Low Tide Works,Ratchet,E,First visit,lost,15,0,0,6,1461,86
+04 · Low Tide Works,Ratchet,Q,First visit,lost,13,0,0,6,1461,34
+04 · Low Tide Works,Ratchet,mix,First visit,lost,14,0,0,6,1550,5
+04 · Low Tide Works,Road comb,E,First visit,lost,4,0,0,1,263,27
+04 · Low Tide Works,Road comb,Q,First visit,lost,4,0,0,1,263,29
+04 · Low Tide Works,Stovepipe,E,First visit,lost,13,0,0,3,1374,101
+04 · Low Tide Works,Stovepipe,Q,First visit,lost,14,0,0,4,1619,18
+04 · Low Tide Works,Tow hook,E,First visit,lost,4,0,0,2,606,20
+04 · Low Tide Works,Tow hook,Q,First visit,lost,4,0,0,2,606,28
+04 · Low Tide Works,Pitch pot,E,First visit,lost,4,0,0,1,360,14
+04 · Low Tide Works,Pitch pot,Q,First visit,lost,4,0,0,1,241,104
+04 · Low Tide Works,Cloudburst,E,First visit,lost,4,0,0,1,221,83
+04 · Low Tide Works,Cloudburst,Q,First visit,lost,4,0,0,1,221,83
+04 · Low Tide Works,Long sight,E,First visit,lost,13,0,0,4,1476,115
+04 · Low Tide Works,Long sight,Q,First visit,lost,13,0,0,4,1476,113
+04 · Low Tide Works,Bottle rack,E,First visit,lost,4,0,0,1,570,56
+04 · Low Tide Works,Bottle rack,Q,First visit,lost,4,0,0,1,570,66
+04 · Low Tide Works,Night watch,E,First visit,lost,4,0,0,1,198,88
+04 · Low Tide Works,Night watch,Q,First visit,lost,4,0,0,1,198,88
+04 · Low Tide Works,Standpipe,E,First visit,lost,4,0,0,1,424,15
+04 · Low Tide Works,Standpipe,Q,First visit,lost,4,0,0,2,549,2
+04 · Low Tide Works,Line gang,E,Replay,lost,4,0,0,1,246,40
+04 · Low Tide Works,Line gang,Q,Replay,lost,4,0,0,1,246,40
+04 · Low Tide Works,Stand scale,E,Replay,lost,4,0,0,3,717,7
+04 · Low Tide Works,Stand scale,Q,Replay,lost,4,0,0,1,239,47
+04 · Low Tide Works,Rag picker,E,Replay,lost,4,0,0,4,1008,62
+04 · Low Tide Works,Rag picker,Q,Replay,lost,4,0,0,1,252,34
+04 · Low Tide Works,Checkweigher,E,Replay,lost,4,0,0,1,257,29
+04 · Low Tide Works,Checkweigher,Q,Replay,lost,4,0,0,1,257,29
+04 · Low Tide Works,Mooring post,E,Replay,lost,4,0,0,3,709,4
+04 · Low Tide Works,Mooring post,Q,Replay,lost,4,0,0,1,262,24
+04 · Low Tide Works,Condenser,E,Replay,lost,4,0,0,1,233,53
+04 · Low Tide Works,Condenser,Q,Replay,lost,4,0,0,1,233,53
+04 · Low Tide Works,Gritter,E,Replay,lost,4,0,0,2,435,71
+04 · Low Tide Works,Gritter,Q,Replay,lost,4,0,0,1,255,31
+04 · Low Tide Works,Blade crew,E,Replay,lost,4,0,0,1,271,76
+04 · Low Tide Works,Blade crew,Q,Replay,lost,4,0,0,1,271,77
+04 · Low Tide Works,Gun nest,E,First visit,lost,12,0,0,5,1412,10
+04 · Low Tide Works,Gun nest,Q,First visit,lost,16,0,0,5,1645,78
+04 · Low Tide Works,Wrecking ball,E,Replay,lost,4,0,0,1,256,30
+04 · Low Tide Works,Wrecking ball,Q,Replay,lost,4,0,0,1,256,30
+04 · Low Tide Works,Quay runner,E,Replay,lost,4,0,0,2,495,23
+04 · Low Tide Works,Quay runner,Q,Replay,lost,4,0,0,2,495,20
+04 · Low Tide Works,Bore gun,E,Replay,lost,4,0,0,1,453,130
+04 · Low Tide Works,Bore gun,Q,Replay,lost,4,0,0,2,607,27
+05 · Ropewalk,Ratchet,E,First visit,lost,16,0,0,4,1010,63
+05 · Ropewalk,Ratchet,Q,First visit,lost,13,0,0,4,921,17
+05 · Ropewalk,Ratchet,mix,First visit,lost,18,0,0,5,1117,9
+05 · Ropewalk,Road comb,E,First visit,lost,4,0,0,2,338,9
+05 · Ropewalk,Road comb,Q,First visit,lost,4,0,0,2,375,2
+05 · Ropewalk,Stovepipe,E,First visit,lost,4,0,0,1,458,51
+05 · Ropewalk,Stovepipe,Q,First visit,lost,4,0,0,1,458,51
+05 · Ropewalk,Tow hook,E,First visit,lost,4,0,0,2,480,36
+05 · Ropewalk,Tow hook,Q,First visit,lost,4,0,0,2,511,11
+05 · Ropewalk,Pitch pot,E,First visit,lost,4,0,0,2,476,21
+05 · Ropewalk,Pitch pot,Q,First visit,lost,4,0,0,2,476,20
+05 · Ropewalk,Cloudburst,E,First visit,lost,4,0,0,1,327,29
+05 · Ropewalk,Cloudburst,Q,First visit,lost,4,0,0,1,327,20
+05 · Ropewalk,Long sight,E,First visit,lost,8,0,0,2,672,50
+05 · Ropewalk,Long sight,Q,First visit,lost,8,0,0,2,672,46
+05 · Ropewalk,Bottle rack,E,First visit,lost,4,0,0,1,409,51
+05 · Ropewalk,Bottle rack,Q,First visit,lost,5,0,0,1,570,26
+05 · Ropewalk,Night watch,E,First visit,lost,4,0,0,1,292,55
+05 · Ropewalk,Night watch,Q,First visit,lost,4,0,0,1,292,55
+05 · Ropewalk,Standpipe,E,First visit,lost,4,0,0,1,424,53
+05 · Ropewalk,Standpipe,Q,First visit,lost,4,0,0,1,424,54
+05 · Ropewalk,Line gang,E,First visit,lost,4,0,0,3,570,7
+05 · Ropewalk,Line gang,Q,First visit,lost,4,0,0,2,492,66
+05 · Ropewalk,Stand scale,E,First visit,lost,4,0,0,3,606,35
+05 · Ropewalk,Stand scale,Q,First visit,lost,4,0,0,2,344,3
+05 · Ropewalk,Rag picker,E,Replay,lost,4,0,0,3,756,11
+05 · Ropewalk,Rag picker,Q,Replay,lost,4,0,0,2,334,13
+05 · Ropewalk,Checkweigher,E,Replay,lost,4,0,0,2,336,11
+05 · Ropewalk,Checkweigher,Q,Replay,lost,4,0,0,2,336,11
+05 · Ropewalk,Mooring post,E,Replay,lost,4,0,0,2,364,18
+05 · Ropewalk,Mooring post,Q,Replay,lost,4,0,0,1,262,85
+05 · Ropewalk,Condenser,E,Replay,lost,4,0,0,2,335,12
+05 · Ropewalk,Condenser,Q,Replay,lost,4,0,0,2,335,12
+05 · Ropewalk,Gritter,E,Replay,lost,4,0,0,2,370,2
+05 · Ropewalk,Gritter,Q,Replay,lost,4,0,0,2,334,13
+05 · Ropewalk,Blade crew,E,First visit,lost,4,0,0,1,391,105
+05 · Ropewalk,Blade crew,Q,First visit,lost,4,0,0,1,391,80
+05 · Ropewalk,Gun nest,E,First visit,lost,4,0,0,2,506,5
+05 · Ropewalk,Gun nest,Q,First visit,lost,4,0,0,2,506,5
+05 · Ropewalk,Wrecking ball,E,Replay,lost,4,0,0,1,316,96
+05 · Ropewalk,Wrecking ball,Q,Replay,lost,4,0,0,1,316,38
+05 · Ropewalk,Quay runner,E,Replay,lost,4,0,0,2,495,18
+05 · Ropewalk,Quay runner,Q,Replay,lost,4,0,0,1,372,115
+05 · Ropewalk,Bore gun,E,Replay,lost,4,0,0,1,330,109
+05 · Ropewalk,Bore gun,Q,Replay,lost,4,0,0,1,330,73
+06 · Rag mill,Ratchet,E,First visit,lost,17,0,0,5,1280,59
+06 · Rag mill,Ratchet,Q,First visit,lost,17,0,0,5,1280,57
+06 · Rag mill,Ratchet,mix,First visit,lost,17,0,0,5,1280,68
+06 · Rag mill,Road comb,E,First visit,lost,4,0,0,2,338,12
+06 · Rag mill,Road comb,Q,First visit,lost,4,0,0,2,375,8
+06 · Rag mill,Stovepipe,E,First visit,lost,11,0,0,3,1113,39
+06 · Rag mill,Stovepipe,Q,First visit,lost,11,0,0,3,1161,14
+06 · Rag mill,Tow hook,E,First visit,lost,6,0,0,2,712,26
+06 · Rag mill,Tow hook,Q,First visit,lost,11,0,0,3,1068,74
+06 · Rag mill,Pitch pot,E,First visit,lost,11,0,0,3,1080,45
+06 · Rag mill,Pitch pot,Q,First visit,lost,11,0,0,3,961,101
+06 · Rag mill,Cloudburst,E,First visit,lost,4,0,0,1,327,34
+06 · Rag mill,Cloudburst,Q,First visit,lost,4,0,0,1,327,31
+06 · Rag mill,Long sight,E,First visit,lost,11,0,0,3,1074,67
+06 · Rag mill,Long sight,Q,First visit,lost,11,0,0,3,1074,67
+06 · Rag mill,Bottle rack,E,First visit,lost,4,0,0,1,570,66
+06 · Rag mill,Bottle rack,Q,First visit,lost,4,0,0,1,570,63
+06 · Rag mill,Night watch,E,First visit,lost,4,0,0,1,292,58
+06 · Rag mill,Night watch,Q,First visit,lost,4,0,0,1,292,58
+06 · Rag mill,Standpipe,E,First visit,lost,10,0,0,3,999,12
+06 · Rag mill,Standpipe,Q,First visit,lost,11,0,0,3,1078,29
+06 · Rag mill,Line gang,E,First visit,lost,4,0,0,2,338,12
+06 · Rag mill,Line gang,Q,First visit,lost,4,0,0,2,338,12
+06 · Rag mill,Stand scale,E,First visit,lost,4,0,0,3,644,24
+06 · Rag mill,Stand scale,Q,First visit,lost,4,0,0,2,344,6
+06 · Rag mill,Rag picker,E,First visit,lost,4,0,0,3,756,49
+06 · Rag mill,Rag picker,Q,First visit,lost,4,0,0,2,349,1
+06 · Rag mill,Checkweigher,E,Replay,lost,4,0,0,2,336,14
+06 · Rag mill,Checkweigher,Q,Replay,lost,4,0,0,2,336,14
+06 · Rag mill,Mooring post,E,Replay,lost,4,0,0,2,407,34
+06 · Rag mill,Mooring post,Q,Replay,lost,4,0,0,2,349,1
+06 · Rag mill,Condenser,E,Replay,lost,4,0,0,2,335,15
+06 · Rag mill,Condenser,Q,Replay,lost,4,0,0,2,335,15
+06 · Rag mill,Gritter,E,Replay,lost,4,0,0,2,396,19
+06 · Rag mill,Gritter,Q,Replay,lost,4,0,0,2,350,0
+06 · Rag mill,Blade crew,E,First visit,lost,6,0,0,2,662,86
+06 · Rag mill,Blade crew,Q,First visit,lost,4,0,0,2,530,29
+06 · Rag mill,Gun nest,E,First visit,lost,11,0,0,4,1103,20
+06 · Rag mill,Gun nest,Q,First visit,lost,17,0,0,4,1316,62
+06 · Rag mill,Wrecking ball,E,Replay,lost,4,0,0,1,316,49
+06 · Rag mill,Wrecking ball,Q,Replay,lost,4,0,0,1,316,34
+06 · Rag mill,Quay runner,E,Replay,lost,4,0,0,1,372,100
+06 · Rag mill,Quay runner,Q,Replay,lost,4,0,0,1,372,85
+06 · Rag mill,Bore gun,E,Replay,lost,6,0,0,2,720,56
+06 · Rag mill,Bore gun,Q,Replay,lost,5,0,0,2,672,29
+07 · Dry Dock 12,Ratchet,E,First visit,lost,16,0,0,5,1280,13
+07 · Dry Dock 12,Ratchet,Q,First visit,lost,15,0,0,5,1191,54
+07 · Dry Dock 12,Ratchet,mix,First visit,lost,16,0,0,5,1280,19
+07 · Dry Dock 12,Road comb,E,First visit,lost,4,0,0,2,402,24
+07 · Dry Dock 12,Road comb,Q,First visit,lost,4,0,0,2,402,41
+07 · Dry Dock 12,Stovepipe,E,First visit,lost,4,0,0,2,588,49
+07 · Dry Dock 12,Stovepipe,Q,First visit,lost,4,0,0,2,588,56
+07 · Dry Dock 12,Tow hook,E,First visit,lost,10,0,0,3,1068,11
+07 · Dry Dock 12,Tow hook,Q,First visit,lost,18,0,0,5,1674,56
+07 · Dry Dock 12,Pitch pot,E,First visit,lost,4,0,0,2,539,16
+07 · Dry Dock 12,Pitch pot,Q,First visit,lost,4,0,0,2,504,30
+07 · Dry Dock 12,Cloudburst,E,First visit,lost,4,0,0,2,417,14
+07 · Dry Dock 12,Cloudburst,Q,First visit,lost,4,0,0,2,417,9
+07 · Dry Dock 12,Long sight,E,First visit,lost,15,0,0,4,1476,2
+07 · Dry Dock 12,Long sight,Q,First visit,lost,15,0,0,4,1408,64
+07 · Dry Dock 12,Bottle rack,E,First visit,lost,4,0,0,1,570,33
+07 · Dry Dock 12,Bottle rack,Q,First visit,lost,14,0,0,3,1403,4
+07 · Dry Dock 12,Night watch,E,First visit,lost,4,0,0,2,413,13
+07 · Dry Dock 12,Night watch,Q,First visit,lost,4,0,0,2,413,13
+07 · Dry Dock 12,Standpipe,E,First visit,lost,4,0,0,1,424,124
+07 · Dry Dock 12,Standpipe,Q,First visit,lost,4,0,0,2,549,7
+07 · Dry Dock 12,Line gang,E,First visit,lost,4,0,0,2,418,8
+07 · Dry Dock 12,Line gang,Q,First visit,lost,4,0,0,2,418,8
+07 · Dry Dock 12,Stand scale,E,First visit,lost,4,0,0,3,606,6
+07 · Dry Dock 12,Stand scale,Q,First visit,lost,4,0,0,2,405,21
+07 · Dry Dock 12,Rag picker,E,First visit,lost,4,0,0,3,682,59
+07 · Dry Dock 12,Rag picker,Q,First visit,lost,4,0,0,2,392,34
+07 · Dry Dock 12,Checkweigher,E,First visit,lost,4,0,0,2,398,28
+07 · Dry Dock 12,Checkweigher,Q,First visit,lost,4,0,0,2,398,28
+07 · Dry Dock 12,Mooring post,E,First visit,lost,4,0,0,2,447,7
+07 · Dry Dock 12,Mooring post,Q,First visit,lost,4,0,0,2,407,19
+07 · Dry Dock 12,Condenser,E,Replay,lost,4,0,0,2,396,30
+07 · Dry Dock 12,Condenser,Q,Replay,lost,4,0,0,2,396,30
+07 · Dry Dock 12,Gritter,E,Replay,lost,4,0,0,2,435,21
+07 · Dry Dock 12,Gritter,Q,Replay,lost,4,0,0,2,396,30
+07 · Dry Dock 12,Blade crew,E,First visit,lost,4,0,0,2,561,7
+07 · Dry Dock 12,Blade crew,Q,First visit,lost,4,0,0,2,530,6
+07 · Dry Dock 12,Gun nest,E,First visit,lost,13,0,0,4,1164,32
+07 · Dry Dock 12,Gun nest,Q,First visit,lost,10,0,0,3,887,97
+07 · Dry Dock 12,Wrecking ball,E,Replay,lost,4,0,0,1,431,8
+07 · Dry Dock 12,Wrecking ball,Q,Replay,lost,4,0,0,1,316,110
+07 · Dry Dock 12,Quay runner,E,Replay,lost,4,0,0,1,372,81
+07 · Dry Dock 12,Quay runner,Q,Replay,lost,4,0,0,2,518,28
+07 · Dry Dock 12,Bore gun,E,Replay,lost,4,0,0,1,453,141
+07 · Dry Dock 12,Bore gun,Q,Replay,lost,4,0,0,1,453,142
+08 · The thaw line,Ratchet,E,First visit,lost,16,0,0,6,1366,13
+08 · The thaw line,Ratchet,Q,First visit,lost,15,0,0,6,1387,19
+08 · The thaw line,Ratchet,mix,First visit,lost,15,0,0,6,1387,21
+08 · The thaw line,Road comb,E,First visit,lost,4,0,0,2,444,79
+08 · The thaw line,Road comb,Q,First visit,lost,5,0,0,2,526,38
+08 · The thaw line,Stovepipe,E,First visit,lost,15,0,0,4,1504,3
+08 · The thaw line,Stovepipe,Q,First visit,lost,15,0,0,3,1374,122
+08 · The thaw line,Tow hook,E,First visit,lost,11,0,0,4,1263,24
+08 · The thaw line,Tow hook,Q,First visit,lost,13,0,0,4,1424,10
+08 · The thaw line,Pitch pot,E,First visit,lost,11,0,0,3,1080,44
+08 · The thaw line,Pitch pot,Q,First visit,lost,16,0,0,4,1440,64
+08 · The thaw line,Cloudburst,E,First visit,lost,4,0,0,2,493,42
+08 · The thaw line,Cloudburst,Q,First visit,lost,4,0,0,2,493,30
+08 · The thaw line,Long sight,E,First visit,lost,15,0,0,4,1476,68
+08 · The thaw line,Long sight,Q,First visit,lost,15,0,0,4,1476,80
+08 · The thaw line,Bottle rack,E,First visit,lost,5,0,0,1,570,146
+08 · The thaw line,Bottle rack,Q,First visit,lost,14,0,0,3,1465,15
+08 · The thaw line,Night watch,E,First visit,lost,4,0,0,2,490,33
+08 · The thaw line,Night watch,Q,First visit,lost,4,0,0,2,490,33
+08 · The thaw line,Standpipe,E,First visit,lost,14,0,0,4,1397,3
+08 · The thaw line,Standpipe,Q,First visit,lost,16,0,0,4,1568,52
+08 · The thaw line,Line gang,E,First visit,lost,4,0,0,2,492,31
+08 · The thaw line,Line gang,Q,First visit,lost,4,0,0,2,492,31
+08 · The thaw line,Stand scale,E,First visit,lost,4,0,0,3,717,16
+08 · The thaw line,Stand scale,Q,First visit,lost,4,0,0,2,478,45
+08 · The thaw line,Rag picker,E,First visit,lost,4,0,0,4,934,16
+08 · The thaw line,Rag picker,Q,First visit,lost,4,0,0,2,504,19
+08 · The thaw line,Checkweigher,E,First visit,lost,4,0,0,2,514,9
+08 · The thaw line,Checkweigher,Q,First visit,lost,4,0,0,2,514,9
+08 · The thaw line,Mooring post,E,First visit,lost,4,0,0,3,669,36
+08 · The thaw line,Mooring post,Q,First visit,lost,4,0,0,2,447,76
+08 · The thaw line,Condenser,E,First visit,lost,4,0,0,2,466,57
+08 · The thaw line,Condenser,Q,First visit,lost,4,0,0,2,466,57
+08 · The thaw line,Gritter,E,First visit,lost,4,0,0,3,651,42
+08 · The thaw line,Gritter,Q,First visit,lost,4,0,0,2,510,13
+08 · The thaw line,Blade crew,E,First visit,lost,5,0,0,2,662,8
+08 · The thaw line,Blade crew,Q,First visit,lost,4,0,0,2,530,22
+08 · The thaw line,Gun nest,E,First visit,lost,16,0,0,4,1316,92
+08 · The thaw line,Gun nest,Q,First visit,lost,16,0,0,4,1316,88
+08 · The thaw line,Wrecking ball,E,Replay,lost,4,0,0,1,431,98
+08 · The thaw line,Wrecking ball,Q,Replay,lost,4,0,0,1,431,92
+08 · The thaw line,Quay runner,E,Replay,lost,4,0,0,2,587,11
+08 · The thaw line,Quay runner,Q,Replay,lost,5,0,0,2,641,31
+08 · The thaw line,Bore gun,E,Replay,lost,5,0,0,2,720,35
+08 · The thaw line,Bore gun,Q,Replay,lost,7,0,0,2,906,27
+09 · The long siphon,Ratchet,E,First visit,lost,25,0,0,6,1457,10
+09 · The long siphon,Ratchet,Q,First visit,lost,21,0,0,5,1166,9
+09 · The long siphon,Road comb,E,First visit,lost,4,0,0,1,263,74
+09 · The long siphon,Road comb,Q,First visit,lost,4,0,0,2,338,11
+09 · The long siphon,Stovepipe,E,First visit,lost,6,0,0,1,458,107
+09 · The long siphon,Stovepipe,Q,First visit,lost,7,0,0,1,458,129
+09 · The long siphon,Tow hook,E,First visit,lost,4,0,0,1,356,34
+09 · The long siphon,Tow hook,Q,First visit,lost,8,0,0,2,606,76
+09 · The long siphon,Pitch pot,E,First visit,lost,4,0,0,1,241,115
+09 · The long siphon,Pitch pot,Q,First visit,lost,4,0,0,1,241,115
+09 · The long siphon,Cloudburst,E,First visit,lost,4,0,0,1,327,13
+09 · The long siphon,Cloudburst,Q,First visit,lost,4,0,0,1,327,10
+09 · The long siphon,Long sight,E,First visit,lost,12,0,0,2,804,59
+09 · The long siphon,Long sight,Q,First visit,lost,13,0,0,2,804,82
+09 · The long siphon,Bottle rack,E,First visit,lost,4,0,0,1,409,109
+09 · The long siphon,Bottle rack,Q,First visit,lost,5,0,0,1,409,145
+09 · The long siphon,Night watch,E,First visit,lost,4,0,0,1,292,45
+09 · The long siphon,Night watch,Q,First visit,lost,4,0,0,1,292,45
+09 · The long siphon,Standpipe,E,First visit,lost,4,0,0,1,296,115
+09 · The long siphon,Standpipe,Q,First visit,lost,5,0,0,1,424,110
+09 · The long siphon,Line gang,E,First visit,lost,4,0,0,2,418,37
+09 · The long siphon,Line gang,Q,First visit,lost,4,0,0,2,418,8
+09 · The long siphon,Stand scale,E,First visit,lost,4,0,0,2,326,11
+09 · The long siphon,Stand scale,Q,First visit,lost,4,0,0,2,326,11
+09 · The long siphon,Rag picker,E,First visit,lost,4,0,0,4,872,39
+09 · The long siphon,Rag picker,Q,First visit,lost,4,0,0,2,334,3
+09 · The long siphon,Checkweigher,E,First visit,lost,4,0,0,2,336,1
+09 · The long siphon,Checkweigher,Q,First visit,lost,4,0,0,2,336,1
+09 · The long siphon,Mooring post,E,First visit,lost,4,0,0,3,611,27
+09 · The long siphon,Mooring post,Q,First visit,lost,4,0,0,1,262,75
+09 · The long siphon,Condenser,E,First visit,lost,4,0,0,2,335,2
+09 · The long siphon,Condenser,Q,First visit,lost,4,0,0,2,335,2
+09 · The long siphon,Gritter,E,First visit,lost,4,0,0,2,510,42
+09 · The long siphon,Gritter,Q,First visit,lost,4,0,0,2,334,3
+09 · The long siphon,Blade crew,E,First visit,lost,4,0,0,1,271,85
+09 · The long siphon,Blade crew,Q,First visit,lost,4,0,0,1,271,84
+09 · The long siphon,Gun nest,E,First visit,lost,7,0,0,2,558,31
+09 · The long siphon,Gun nest,Q,First visit,lost,7,0,0,2,558,36
+10 · First draw,Ratchet,E,First visit,lost,25,0,0,8,2071,96
+10 · First draw,Ratchet,Q,First visit,lost,24,0,0,8,2071,78
+10 · First draw,Road comb,E,First visit,lost,4,0,0,1,263,45
+10 · First draw,Road comb,Q,First visit,lost,4,0,0,1,263,67
+10 · First draw,Stovepipe,E,First visit,lost,4,0,0,1,318,66
+10 · First draw,Stovepipe,Q,First visit,lost,4,0,0,1,318,66
+10 · First draw,Tow hook,E,First visit,lost,4,0,0,1,356,33
+10 · First draw,Tow hook,Q,First visit,lost,4,0,0,1,356,34
+10 · First draw,Pitch pot,E,First visit,lost,4,0,0,1,360,23
+10 · First draw,Pitch pot,Q,First visit,lost,4,0,0,1,360,23
+10 · First draw,Cloudburst,E,First visit,lost,4,0,0,1,221,86
+10 · First draw,Cloudburst,Q,First visit,lost,4,0,0,1,221,86
+10 · First draw,Long sight,E,First visit,lost,4,0,0,1,270,120
+10 · First draw,Long sight,Q,First visit,lost,4,0,0,1,270,120
+10 · First draw,Bottle rack,E,First visit,lost,4,0,0,1,325,61
+10 · First draw,Bottle rack,Q,First visit,lost,4,0,0,1,325,63
+10 · First draw,Night watch,E,First visit,lost,4,0,0,1,292,15
+10 · First draw,Night watch,Q,First visit,lost,4,0,0,1,292,15
+10 · First draw,Standpipe,E,First visit,lost,4,0,0,1,296,82
+10 · First draw,Standpipe,Q,First visit,lost,4,0,0,1,296,82
+10 · First draw,Line gang,E,First visit,lost,4,0,0,1,246,61
+10 · First draw,Line gang,Q,First visit,lost,4,0,0,1,246,61
+10 · First draw,Stand scale,E,First visit,lost,4,0,0,3,565,12
+10 · First draw,Stand scale,Q,First visit,lost,4,0,0,1,239,68
+10 · First draw,Rag picker,E,First visit,lost,4,0,0,4,872,16
+10 · First draw,Rag picker,Q,First visit,lost,4,0,0,1,252,55
+10 · First draw,Checkweigher,E,First visit,lost,4,0,0,1,257,50
+10 · First draw,Checkweigher,Q,First visit,lost,4,0,0,1,257,50
+10 · First draw,Mooring post,E,First visit,lost,4,0,0,2,447,49
+10 · First draw,Mooring post,Q,First visit,lost,4,0,0,1,262,45
+10 · First draw,Condenser,E,First visit,lost,4,0,0,2,302,5
+10 · First draw,Condenser,Q,First visit,lost,4,0,0,2,302,5
+10 · First draw,Gritter,E,First visit,lost,4,0,0,2,396,36
+10 · First draw,Gritter,Q,First visit,lost,4,0,0,1,255,52
+10 · First draw,Blade crew,E,First visit,lost,4,0,0,1,271,114
+10 · First draw,Blade crew,Q,First visit,lost,4,0,0,1,271,74
+10 · First draw,Gun nest,E,First visit,lost,4,0,0,1,329,55
+10 · First draw,Gun nest,Q,First visit,lost,4,0,0,1,329,49
+10 · First draw,Wrecking ball,E,First visit,lost,4,0,0,1,316,1
+10 · First draw,Wrecking ball,Q,First visit,lost,4,0,0,1,316,18
+11 · Wind registry,Ratchet,E,First visit,lost,15,0,0,5,1261,64
+11 · Wind registry,Ratchet,Q,First visit,lost,12,0,0,4,1080,19
+11 · Wind registry,Road comb,E,First visit,lost,4,0,0,2,354,13
+11 · Wind registry,Road comb,Q,First visit,lost,4,0,0,2,354,13
+11 · Wind registry,Stovepipe,E,First visit,lost,11,0,0,3,1075,16
+11 · Wind registry,Stovepipe,Q,First visit,lost,16,0,0,3,1374,113
+11 · Wind registry,Tow hook,E,First visit,lost,6,0,0,2,606,67
+11 · Wind registry,Tow hook,Q,First visit,lost,6,0,0,2,712,11
+11 · Wind registry,Pitch pot,E,First visit,lost,7,0,0,2,720,44
+11 · Wind registry,Pitch pot,Q,First visit,lost,9,0,0,3,836,8
+11 · Wind registry,Cloudburst,E,First visit,lost,4,0,0,1,327,70
+11 · Wind registry,Cloudburst,Q,First visit,lost,4,0,0,1,327,40
+11 · Wind registry,Long sight,E,First visit,lost,12,0,0,3,1074,99
+11 · Wind registry,Long sight,Q,First visit,lost,12,0,0,3,1074,102
+11 · Wind registry,Bottle rack,E,First visit,lost,4,0,0,1,409,80
+11 · Wind registry,Bottle rack,Q,First visit,lost,4,0,0,1,409,80
+11 · Wind registry,Night watch,E,First visit,lost,4,0,0,1,292,75
+11 · Wind registry,Night watch,Q,First visit,lost,4,0,0,1,292,75
+11 · Wind registry,Standpipe,E,First visit,lost,4,0,0,1,424,68
+11 · Wind registry,Standpipe,Q,First visit,lost,7,0,0,2,720,74
+11 · Wind registry,Line gang,E,First visit,lost,4,0,0,2,356,11
+11 · Wind registry,Line gang,Q,First visit,lost,4,0,0,2,356,11
+11 · Wind registry,Stand scale,E,First visit,lost,4,0,0,3,644,41
+11 · Wind registry,Stand scale,Q,First visit,lost,4,0,0,2,367,0
+11 · Wind registry,Rag picker,E,First visit,lost,4,0,0,4,1008,66
+11 · Wind registry,Rag picker,Q,First visit,lost,4,0,0,2,349,18
+11 · Wind registry,Checkweigher,E,First visit,lost,4,0,0,2,352,15
+11 · Wind registry,Checkweigher,Q,First visit,lost,4,0,0,2,352,15
+11 · Wind registry,Mooring post,E,First visit,lost,4,0,0,3,669,41
+11 · Wind registry,Mooring post,Q,First visit,lost,4,0,0,2,364,3
+11 · Wind registry,Condenser,E,First visit,lost,4,0,0,2,359,8
+11 · Wind registry,Condenser,Q,First visit,lost,4,0,0,2,359,8
+11 · Wind registry,Gritter,E,First visit,lost,4,0,0,3,589,23
+11 · Wind registry,Gritter,Q,First visit,lost,4,0,0,2,350,17
+11 · Wind registry,Blade crew,E,First visit,lost,4,0,0,1,391,94
+11 · Wind registry,Blade crew,Q,First visit,lost,4,0,0,1,391,72
+11 · Wind registry,Gun nest,E,First visit,lost,16,0,0,4,1316,63
+11 · Wind registry,Gun nest,Q,First visit,lost,19,0,0,5,1545,43
+11 · Wind registry,Wrecking ball,E,First visit,lost,4,0,0,1,316,55
+11 · Wind registry,Wrecking ball,Q,First visit,lost,4,0,0,1,316,76
+12 · Chain ferry,Ratchet,E,First visit,lost,16,0,0,6,1531,9
+12 · Chain ferry,Ratchet,Q,First visit,lost,15,0,0,6,1420,11
+12 · Chain ferry,Road comb,E,First visit,lost,4,0,0,2,526,1
+12 · Chain ferry,Road comb,Q,First visit,lost,4,0,0,2,526,37
+12 · Chain ferry,Stovepipe,E,First visit,lost,4,0,0,1,458,118
+12 · Chain ferry,Stovepipe,Q,First visit,lost,4,0,0,1,458,118
+12 · Chain ferry,Tow hook,E,First visit,lost,4,0,0,2,551,41
+12 · Chain ferry,Tow hook,Q,First visit,lost,6,0,0,2,606,80
+12 · Chain ferry,Pitch pot,E,First visit,lost,7,0,0,2,720,88
+12 · Chain ferry,Pitch pot,Q,First visit,lost,7,0,0,2,720,82
+12 · Chain ferry,Cloudburst,E,First visit,lost,4,0,0,2,493,30
+12 · Chain ferry,Cloudburst,Q,First visit,lost,4,0,0,2,493,14
+12 · Chain ferry,Long sight,E,First visit,lost,19,0,0,5,1774,22
+12 · Chain ferry,Long sight,Q,First visit,lost,19,0,0,5,1774,28
+12 · Chain ferry,Bottle rack,E,First visit,lost,4,0,0,1,409,156
+12 · Chain ferry,Bottle rack,Q,First visit,lost,4,0,0,1,409,156
+12 · Chain ferry,Night watch,E,First visit,lost,4,0,0,2,490,17
+12 · Chain ferry,Night watch,Q,First visit,lost,4,0,0,2,490,17
+12 · Chain ferry,Standpipe,E,First visit,lost,4,0,0,2,549,17
+12 · Chain ferry,Standpipe,Q,First visit,lost,4,0,0,2,549,17
+12 · Chain ferry,Line gang,E,First visit,lost,4,0,0,2,492,39
+12 · Chain ferry,Line gang,Q,First visit,lost,4,0,0,2,492,39
+12 · Chain ferry,Stand scale,E,First visit,lost,4,0,0,3,717,78
+12 · Chain ferry,Stand scale,Q,First visit,lost,4,0,0,2,478,29
+12 · Chain ferry,Rag picker,E,First visit,lost,4,0,0,5,1105,25
+12 · Chain ferry,Rag picker,Q,First visit,lost,4,0,0,2,504,3
+12 · Chain ferry,Checkweigher,E,First visit,lost,4,0,0,2,438,69
+12 · Chain ferry,Checkweigher,Q,First visit,lost,4,0,0,2,438,69
+12 · Chain ferry,Mooring post,E,First visit,lost,4,0,0,3,786,50
+12 · Chain ferry,Mooring post,Q,First visit,lost,4,0,0,2,447,60
+12 · Chain ferry,Condenser,E,First visit,lost,4,0,0,2,466,41
+12 · Chain ferry,Condenser,Q,First visit,lost,4,0,0,2,466,41
+12 · Chain ferry,Gritter,E,First visit,lost,4,0,0,3,690,27
+12 · Chain ferry,Gritter,Q,First visit,lost,4,0,0,2,435,72
+12 · Chain ferry,Blade crew,E,First visit,lost,4,0,0,2,561,13
+12 · Chain ferry,Blade crew,Q,First visit,lost,4,0,0,2,561,9
+12 · Chain ferry,Gun nest,E,First visit,lost,9,0,0,3,887,96
+12 · Chain ferry,Gun nest,Q,First visit,lost,9,0,0,3,887,94
+12 · Chain ferry,Wrecking ball,E,First visit,lost,4,0,0,1,431,111
+12 · Chain ferry,Wrecking ball,Q,First visit,lost,4,0,0,1,431,98
+12 · Chain ferry,Quay runner,E,First visit,lost,4,0,0,2,548,2
+12 · Chain ferry,Quay runner,Q,First visit,lost,4,0,0,2,548,12
+13 · Filter beds,Ratchet,E,First visit,lost,9,0,0,4,945,8
+13 · Filter beds,Ratchet,Q,First visit,lost,9,0,0,4,917,27
+13 · Filter beds,Road comb,E,First visit,lost,4,0,0,2,444,30
+13 · Filter beds,Road comb,Q,First visit,lost,4,0,0,2,444,63
+13 · Filter beds,Stovepipe,E,First visit,lost,6,0,0,2,703,63
+13 · Filter beds,Stovepipe,Q,First visit,lost,6,0,0,2,703,69
+13 · Filter beds,Tow hook,E,First visit,lost,4,0,0,2,606,81
+13 · Filter beds,Tow hook,Q,First visit,lost,6,0,0,2,712,93
+13 · Filter beds,Pitch pot,E,First visit,lost,4,0,0,2,601,40
+13 · Filter beds,Pitch pot,Q,First visit,lost,6,0,0,2,720,27
+13 · Filter beds,Cloudburst,E,First visit,lost,4,0,0,2,461,7
+13 · Filter beds,Cloudburst,Q,First visit,lost,4,0,0,2,436,23
+13 · Filter beds,Long sight,E,First visit,lost,6,0,0,2,804,15
+13 · Filter beds,Long sight,Q,First visit,lost,6,0,0,2,804,15
+13 · Filter beds,Bottle rack,E,First visit,lost,4,0,0,1,570,49
+13 · Filter beds,Bottle rack,Q,First visit,lost,4,0,0,1,570,49
+13 · Filter beds,Night watch,E,First visit,lost,4,0,0,2,442,17
+13 · Filter beds,Night watch,Q,First visit,lost,4,0,0,2,442,17
+13 · Filter beds,Standpipe,E,First visit,lost,4,0,0,2,549,24
+13 · Filter beds,Standpipe,Q,First visit,lost,4,0,0,2,610,16
+13 · Filter beds,Line gang,E,First visit,lost,4,0,0,2,418,41
+13 · Filter beds,Line gang,Q,First visit,lost,4,0,0,2,418,41
+13 · Filter beds,Stand scale,E,First visit,lost,4,0,0,4,790,11
+13 · Filter beds,Stand scale,Q,First visit,lost,4,0,0,2,405,54
+13 · Filter beds,Rag picker,E,First visit,lost,4,0,0,5,1148,32
+13 · Filter beds,Rag picker,Q,First visit,lost,4,0,0,2,430,29
+13 · Filter beds,Checkweigher,E,First visit,lost,4,0,0,2,438,21
+13 · Filter beds,Checkweigher,Q,First visit,lost,4,0,0,2,438,21
+13 · Filter beds,Mooring post,E,First visit,lost,4,0,0,3,709,65
+13 · Filter beds,Mooring post,Q,First visit,lost,4,0,0,2,447,12
+13 · Filter beds,Condenser,E,First visit,lost,4,0,0,2,396,63
+13 · Filter beds,Condenser,Q,First visit,lost,4,0,0,2,396,63
+13 · Filter beds,Gritter,E,First visit,lost,4,0,0,3,651,33
+13 · Filter beds,Gritter,Q,First visit,lost,4,0,0,2,435,24
+13 · Filter beds,Blade crew,E,First visit,lost,4,0,0,2,600,29
+13 · Filter beds,Blade crew,Q,First visit,lost,4,0,0,2,600,29
+13 · Filter beds,Gun nest,E,First visit,lost,8,0,0,3,835,25
+13 · Filter beds,Gun nest,Q,First visit,lost,8,0,0,3,835,28
+13 · Filter beds,Wrecking ball,E,First visit,lost,4,0,0,1,431,59
+13 · Filter beds,Wrecking ball,Q,First visit,lost,4,0,0,1,431,49
+13 · Filter beds,Quay runner,E,First visit,lost,4,0,0,2,495,18
+13 · Filter beds,Quay runner,Q,First visit,lost,4,0,0,2,548,14
+14 · Snow gallery,Ratchet,E,First visit,lost,16,0,0,5,1350,15
+14 · Snow gallery,Ratchet,Q,First visit,lost,16,0,0,6,1436,18
+14 · Snow gallery,Road comb,E,First visit,lost,4,0,0,2,375,20
+14 · Snow gallery,Road comb,Q,First visit,lost,4,0,0,2,402,39
+14 · Snow gallery,Stovepipe,E,First visit,lost,25,0,0,6,2608,60
+14 · Snow gallery,Stovepipe,Q,First visit,lost,24,0,0,6,2487,52
+14 · Snow gallery,Tow hook,E,First visit,lost,6,0,0,2,712,87
+14 · Snow gallery,Tow hook,Q,First visit,lost,22,0,0,7,2331,55
+14 · Snow gallery,Pitch pot,E,First visit,lost,14,0,0,4,1440,18
+14 · Snow gallery,Pitch pot,Q,First visit,lost,18,0,0,5,1681,59
+14 · Snow gallery,Cloudburst,E,First visit,lost,4,0,0,2,417,8
+14 · Snow gallery,Cloudburst,Q,First visit,lost,4,0,0,1,327,68
+14 · Snow gallery,Long sight,E,First visit,lost,27,0,0,8,3084,6
+14 · Snow gallery,Long sight,Q,First visit,lost,27,0,0,8,3084,5
+14 · Snow gallery,Bottle rack,E,First visit,lost,4,0,0,1,570,47
+14 · Snow gallery,Bottle rack,Q,First visit,lost,4,0,0,1,570,51
+14 · Snow gallery,Night watch,E,First visit,lost,4,0,0,2,390,5
+14 · Snow gallery,Night watch,Q,First visit,lost,4,0,0,2,390,5
+14 · Snow gallery,Standpipe,E,First visit,lost,14,0,0,4,1458,19
+14 · Snow gallery,Standpipe,Q,First visit,lost,22,0,0,5,2120,95
+14 · Snow gallery,Line gang,E,First visit,lost,4,0,0,2,380,15
+14 · Snow gallery,Line gang,Q,First visit,lost,4,0,0,2,380,15
+14 · Snow gallery,Stand scale,E,First visit,lost,4,0,0,3,644,81
+14 · Snow gallery,Stand scale,Q,First visit,lost,4,0,0,2,367,28
+14 · Snow gallery,Rag picker,E,First visit,lost,4,0,0,5,1090,47
+14 · Snow gallery,Rag picker,Q,First visit,lost,4,0,0,2,392,3
+14 · Snow gallery,Checkweigher,E,First visit,lost,4,0,0,2,372,23
+14 · Snow gallery,Checkweigher,Q,First visit,lost,4,0,0,2,372,23
+14 · Snow gallery,Mooring post,E,First visit,lost,4,0,0,3,709,57
+14 · Snow gallery,Mooring post,Q,First visit,lost,4,0,0,2,383,12
+14 · Snow gallery,Condenser,E,First visit,lost,4,0,0,2,359,36
+14 · Snow gallery,Condenser,Q,First visit,lost,4,0,0,2,359,36
+14 · Snow gallery,Gritter,E,First visit,lost,4,0,0,3,651,24
+14 · Snow gallery,Gritter,Q,First visit,lost,4,0,0,2,370,25
+14 · Snow gallery,Blade crew,E,First visit,lost,5,0,0,2,662,71
+14 · Snow gallery,Blade crew,Q,First visit,lost,4,0,0,1,391,70
+14 · Snow gallery,Gun nest,E,First visit,lost,16,0,0,4,1316,67
+14 · Snow gallery,Gun nest,Q,First visit,lost,12,0,0,4,1216,37
+14 · Snow gallery,Wrecking ball,E,First visit,lost,4,0,0,1,316,86
+14 · Snow gallery,Wrecking ball,Q,First visit,lost,4,0,0,1,316,83
+14 · Snow gallery,Quay runner,E,First visit,lost,4,0,0,1,372,84
+14 · Snow gallery,Quay runner,Q,First visit,lost,4,0,0,2,518,25
+14 · Snow gallery,Bore gun,E,First visit,lost,4,0,0,1,453,147
+14 · Snow gallery,Bore gun,Q,First visit,lost,5,0,0,2,720,39
+15 · Kilometre zero,Ratchet,E,First visit,lost,16,0,0,5,1350,58
+15 · Kilometre zero,Ratchet,Q,First visit,lost,16,0,0,5,1350,26
+15 · Kilometre zero,Road comb,E,First visit,lost,4,0,0,2,526,0
+15 · Kilometre zero,Road comb,Q,First visit,lost,4,0,0,2,526,19
+15 · Kilometre zero,Stovepipe,E,First visit,lost,16,0,0,4,1504,60
+15 · Kilometre zero,Stovepipe,Q,First visit,lost,16,0,0,4,1533,74
+15 · Kilometre zero,Tow hook,E,First visit,lost,10,0,0,3,1068,3
+15 · Kilometre zero,Tow hook,Q,First visit,lost,16,0,0,4,1424,68
+15 · Kilometre zero,Pitch pot,E,First visit,lost,10,0,0,3,961,71
+15 · Kilometre zero,Pitch pot,Q,First visit,lost,10,0,0,3,961,68
+15 · Kilometre zero,Cloudburst,E,First visit,lost,4,0,0,2,493,25
+15 · Kilometre zero,Cloudburst,Q,First visit,lost,4,0,0,2,493,20
+15 · Kilometre zero,Long sight,E,First visit,lost,18,0,0,4,1608,26
+15 · Kilometre zero,Long sight,Q,First visit,lost,18,0,0,4,1608,26
+15 · Kilometre zero,Bottle rack,E,First visit,lost,4,0,0,1,570,30
+15 · Kilometre zero,Bottle rack,Q,First visit,lost,4,0,0,1,570,30
+15 · Kilometre zero,Night watch,E,First visit,lost,4,0,0,2,490,23
+15 · Kilometre zero,Night watch,Q,First visit,lost,4,0,0,2,490,23
+15 · Kilometre zero,Standpipe,E,First visit,lost,6,0,0,2,654,61
+15 · Kilometre zero,Standpipe,Q,First visit,lost,6,0,0,2,654,61
+15 · Kilometre zero,Line gang,E,First visit,lost,4,0,0,2,492,21
+15 · Kilometre zero,Line gang,Q,First visit,lost,4,0,0,2,492,21
+15 · Kilometre zero,Stand scale,E,First visit,lost,4,0,0,4,804,9
+15 · Kilometre zero,Stand scale,Q,First visit,lost,4,0,0,2,478,35
+15 · Kilometre zero,Rag picker,E,First visit,lost,4,0,0,5,1186,20
+15 · Kilometre zero,Rag picker,Q,First visit,lost,4,0,0,2,504,9
+15 · Kilometre zero,Checkweigher,E,First visit,lost,4,0,0,2,438,75
+15 · Kilometre zero,Checkweigher,Q,First visit,lost,4,0,0,2,438,75
+15 · Kilometre zero,Mooring post,E,First visit,lost,4,0,0,3,786,70
+15 · Kilometre zero,Mooring post,Q,First visit,lost,4,0,0,2,447,66
+15 · Kilometre zero,Condenser,E,First visit,lost,4,0,0,2,466,47
+15 · Kilometre zero,Condenser,Q,First visit,lost,4,0,0,2,466,47
+15 · Kilometre zero,Gritter,E,First visit,lost,4,0,0,3,690,68
+15 · Kilometre zero,Gritter,Q,First visit,lost,4,0,0,2,510,3
+15 · Kilometre zero,Blade crew,E,First visit,lost,6,0,0,2,662,67
+15 · Kilometre zero,Blade crew,Q,First visit,lost,6,0,0,2,662,48
+15 · Kilometre zero,Gun nest,E,First visit,lost,14,0,0,4,1216,54
+15 · Kilometre zero,Gun nest,Q,First visit,lost,20,0,0,5,1645,15
+15 · Kilometre zero,Wrecking ball,E,First visit,lost,4,0,0,1,431,122
+15 · Kilometre zero,Wrecking ball,Q,First visit,lost,4,0,0,1,431,116
+15 · Kilometre zero,Quay runner,E,First visit,lost,4,0,0,2,518,29
+15 · Kilometre zero,Quay runner,Q,First visit,lost,4,0,0,2,548,30
+15 · Kilometre zero,Bore gun,E,First visit,lost,6,0,0,2,672,51
+15 · Kilometre zero,Bore gun,Q,First visit,lost,6,0,0,2,720,79
+16 · Tap street,Ratchet,E,First visit,lost,9,0,0,4,945,33
+16 · Tap street,Ratchet,Q,First visit,lost,9,0,0,4,945,41
+16 · Tap street,Road comb,E,First visit,lost,4,0,0,2,444,9
+16 · Tap street,Road comb,Q,First visit,lost,4,0,0,2,444,28
+16 · Tap street,Stovepipe,E,First visit,lost,4,0,0,1,458,112
+16 · Tap street,Stovepipe,Q,First visit,lost,4,0,0,1,458,118
+16 · Tap street,Tow hook,E,First visit,lost,4,0,0,2,551,51
+16 · Tap street,Tow hook,Q,First visit,lost,4,0,0,2,551,62
+16 · Tap street,Pitch pot,E,First visit,lost,4,0,0,2,539,35
+16 · Tap street,Pitch pot,Q,First visit,lost,4,0,0,2,539,19
+16 · Tap street,Cloudburst,E,First visit,lost,4,0,0,2,461,2
+16 · Tap street,Cloudburst,Q,First visit,lost,4,0,0,2,436,17
+16 · Tap street,Long sight,E,First visit,lost,4,0,0,2,604,20
+16 · Tap street,Long sight,Q,First visit,lost,4,0,0,2,604,20
+16 · Tap street,Bottle rack,E,First visit,lost,4,0,0,1,570,16
+16 · Tap street,Bottle rack,Q,First visit,lost,4,0,0,1,570,35
+16 · Tap street,Night watch,E,First visit,lost,4,0,0,2,442,11
+16 · Tap street,Night watch,Q,First visit,lost,4,0,0,2,442,11
+16 · Tap street,Standpipe,E,First visit,lost,4,0,0,1,424,121
+16 · Tap street,Standpipe,Q,First visit,lost,4,0,0,2,575,32
+16 · Tap street,Line gang,E,First visit,lost,4,0,0,2,418,35
+16 · Tap street,Line gang,Q,First visit,lost,4,0,0,2,418,35
+16 · Tap street,Stand scale,E,First visit,lost,4,0,0,3,717,96
+16 · Tap street,Stand scale,Q,First visit,lost,4,0,0,2,405,48
+16 · Tap street,Rag picker,E,First visit,lost,4,0,0,5,1148,61
+16 · Tap street,Rag picker,Q,First visit,lost,4,0,0,2,430,23
+16 · Tap street,Checkweigher,E,First visit,lost,4,0,0,2,438,15
+16 · Tap street,Checkweigher,Q,First visit,lost,4,0,0,2,438,15
+16 · Tap street,Mooring post,E,First visit,lost,4,0,0,3,709,80
+16 · Tap street,Mooring post,Q,First visit,lost,4,0,0,2,447,6
+16 · Tap street,Condenser,E,First visit,lost,4,0,0,2,396,57
+16 · Tap street,Condenser,Q,First visit,lost,4,0,0,2,396,57
+16 · Tap street,Gritter,E,First visit,lost,4,0,0,3,651,42
+16 · Tap street,Gritter,Q,First visit,lost,4,0,0,2,435,18
+16 · Tap street,Blade crew,E,First visit,lost,4,0,0,2,561,29
+16 · Tap street,Blade crew,Q,First visit,lost,4,0,0,2,561,32
+16 · Tap street,Gun nest,E,First visit,lost,6,0,0,3,774,6
+16 · Tap street,Gun nest,Q,First visit,lost,6,0,0,3,774,6
+16 · Tap street,Wrecking ball,E,First visit,lost,4,0,0,1,431,33
+16 · Tap street,Wrecking ball,Q,First visit,lost,4,0,0,1,431,54
+16 · Tap street,Quay runner,E,First visit,lost,4,0,0,2,495,12
+16 · Tap street,Quay runner,Q,First visit,lost,4,0,0,2,548,1
+16 · Tap street,Bore gun,E,First visit,lost,4,0,0,1,453,140
+16 · Tap street,Bore gun,Q,First visit,lost,4,0,0,1,453,152

@@ -1,0 +1,89 @@
+Stop,Order,Substitute,Slots,Reached,Original,Result,Wave,Reserve,Stars,Posts,Spent,Closing scrap
+09 · The long siphon,GOOD,Ratchet,2,1,16,won,25,14,2,8,2674,42
+09 · The long siphon,GOOD,Pitch pot,2,1,16,won,25,1,1,8,2632,111
+09 · The long siphon,GOOD,Cloudburst,2,1,16,won,25,17,2,8,2731,22
+09 · The long siphon,GOOD,Stovepipe,2,1,16,won,25,2,1,8,2730,82
+09 · The long siphon,A,Ratchet,4,4,9,won,25,11,1,10,3530,295
+09 · The long siphon,A,Pitch pot,4,2,9,lost,10,0,0,5,1166,45
+09 · The long siphon,A,Cloudburst,4,1,9,lost,4,0,0,4,549,18
+09 · The long siphon,A,Stovepipe,4,2,9,lost,15,0,0,5,1620,10
+09 · The long siphon,B,Ratchet,2,2,14,won,25,13,2,10,3649,53
+09 · The long siphon,B,Pitch pot,2,2,14,won,25,7,1,10,3702,62
+09 · The long siphon,B,Cloudburst,2,2,14,won,25,14,2,10,3691,48
+09 · The long siphon,B,Stovepipe,2,1,14,won,25,6,1,9,3656,63
+10 · First draw,GOOD,Ratchet,3,1,14,won,25,13,2,8,2254,75
+10 · First draw,GOOD,Pitch pot,3,1,14,won,25,2,1,8,2268,30
+10 · First draw,GOOD,Cloudburst,3,1,14,lost,4,0,0,3,371,19
+10 · First draw,GOOD,Stovepipe,3,1,14,lost,24,0,0,8,2096,54
+10 · First draw,A,Ratchet,3,3,17,won,25,5,1,9,2268,51
+10 · First draw,A,Pitch pot,3,2,17,lost,24,0,0,8,2006,31
+10 · First draw,A,Cloudburst,3,1,17,lost,4,0,0,3,371,17
+10 · First draw,A,Stovepipe,3,2,17,lost,24,0,0,7,1939,166
+10 · First draw,B,Ratchet,3,2,13,won,25,14,2,9,2204,111
+10 · First draw,B,Pitch pot,3,2,13,lost,17,0,0,6,1401,83
+10 · First draw,B,Cloudburst,3,1,13,lost,4,0,0,3,371,16
+10 · First draw,B,Stovepipe,3,2,13,lost,24,0,0,8,2171,30
+11 · Wind registry,GOOD,Ratchet,2,1,16,won,25,11,1,7,2317,89
+11 · Wind registry,GOOD,Pitch pot,2,1,16,won,25,4,1,7,2321,69
+11 · Wind registry,GOOD,Cloudburst,2,1,16,lost,4,0,0,3,422,42
+11 · Wind registry,GOOD,Stovepipe,2,1,16,lost,13,0,0,3,1046,138
+11 · Wind registry,A,Ratchet,2,1,10,won,25,10,1,7,2263,98
+11 · Wind registry,A,Pitch pot,2,1,10,won,25,8,1,7,2307,50
+11 · Wind registry,A,Cloudburst,2,1,10,lost,20,0,0,5,1783,17
+11 · Wind registry,A,Stovepipe,2,1,10,won,25,7,1,7,2340,19
+11 · Wind registry,B,Ratchet,2,1,14,won,25,14,2,7,2329,46
+11 · Wind registry,B,Pitch pot,2,1,14,won,25,13,2,7,2332,42
+11 · Wind registry,B,Cloudburst,2,1,14,won,25,3,1,7,2299,68
+11 · Wind registry,B,Stovepipe,2,1,14,won,25,14,2,6,2296,79
+12 · Chain ferry,GOOD,Ratchet,1,1,15,won,26,19,3,9,2420,71
+12 · Chain ferry,GOOD,Pitch pot,1,1,15,lost,26,0,0,8,2243,136
+12 · Chain ferry,GOOD,Cloudburst,1,1,15,lost,4,0,0,3,542,25
+12 · Chain ferry,GOOD,Stovepipe,1,1,15,lost,26,0,0,8,2341,52
+12 · Chain ferry,A,Ratchet,1,1,8,won,26,10,1,8,2453,30
+12 · Chain ferry,A,Pitch pot,1,1,8,lost,17,0,0,7,1544,75
+12 · Chain ferry,A,Cloudburst,1,1,8,lost,4,0,0,3,542,25
+12 · Chain ferry,A,Stovepipe,1,1,8,lost,19,0,0,7,1715,122
+13 · Filter beds,GOOD,Ratchet,2,2,14,won,26,15,2,10,3115,81
+13 · Filter beds,GOOD,Pitch pot,2,2,14,won,26,8,1,10,3063,71
+13 · Filter beds,GOOD,Cloudburst,2,1,14,lost,7,0,0,4,807,58
+13 · Filter beds,GOOD,Stovepipe,2,2,14,won,26,12,2,10,3235,29
+13 · Filter beds,A,Ratchet,4,3,15,won,26,18,3,10,3106,28
+13 · Filter beds,A,Pitch pot,4,3,15,won,26,13,2,10,3021,51
+13 · Filter beds,A,Cloudburst,4,1,15,lost,7,0,0,4,807,58
+13 · Filter beds,A,Stovepipe,4,3,15,won,26,12,2,10,3087,95
+13 · Filter beds,B,Ratchet,2,2,19,won,26,19,3,10,2976,123
+13 · Filter beds,B,Pitch pot,2,2,19,won,26,19,3,10,3037,110
+13 · Filter beds,B,Cloudburst,2,1,19,lost,8,0,0,6,1024,21
+13 · Filter beds,B,Stovepipe,2,2,19,won,26,19,3,10,3171,80
+14 · Snow gallery,GOOD,Ratchet,2,2,13,won,27,13,2,9,2992,91
+14 · Snow gallery,GOOD,Pitch pot,2,2,13,won,27,13,2,8,2916,109
+14 · Snow gallery,GOOD,Cloudburst,2,1,13,lost,22,0,0,7,2164,118
+14 · Snow gallery,GOOD,Stovepipe,2,2,13,won,27,6,1,8,2871,142
+14 · Snow gallery,A,Ratchet,2,2,13,won,27,16,2,9,2967,108
+14 · Snow gallery,A,Pitch pot,2,2,13,won,27,13,2,8,2715,97
+14 · Snow gallery,A,Cloudburst,2,2,13,won,27,13,2,9,2939,92
+14 · Snow gallery,A,Stovepipe,2,2,13,won,27,13,2,8,2911,31
+15 · Kilometre zero,GOOD,Ratchet,3,2,16,won,28,20,3,9,2618,62
+15 · Kilometre zero,GOOD,Pitch pot,3,2,16,won,28,6,1,8,2551,123
+15 · Kilometre zero,GOOD,Cloudburst,3,1,16,lost,4,0,0,3,542,43
+15 · Kilometre zero,GOOD,Stovepipe,3,2,16,won,28,7,1,8,2747,57
+15 · Kilometre zero,A,Ratchet,3,2,12,won,28,20,3,9,2671,86
+15 · Kilometre zero,A,Pitch pot,3,2,12,won,28,9,1,8,2604,165
+15 · Kilometre zero,A,Cloudburst,3,1,12,lost,4,0,0,3,542,43
+15 · Kilometre zero,A,Stovepipe,3,2,12,won,28,11,1,8,2727,96
+15 · Kilometre zero,B,Ratchet,3,2,14,won,28,14,2,9,2698,64
+15 · Kilometre zero,B,Pitch pot,3,2,14,won,28,8,1,8,2668,59
+15 · Kilometre zero,B,Cloudburst,3,2,14,lost,28,0,0,8,2602,94
+15 · Kilometre zero,B,Stovepipe,3,2,14,won,28,10,1,8,2705,66
+16 · Tap street,GOOD,Ratchet,3,2,14,won,30,13,2,10,3394,80
+16 · Tap street,GOOD,Pitch pot,3,2,14,won,30,8,1,9,3329,102
+16 · Tap street,GOOD,Cloudburst,3,1,14,lost,4,0,0,4,601,42
+16 · Tap street,GOOD,Stovepipe,3,2,14,won,30,13,2,9,3385,139
+16 · Tap street,A,Ratchet,3,2,14,won,30,13,2,10,3436,55
+16 · Tap street,A,Pitch pot,3,2,14,won,30,6,1,9,3322,95
+16 · Tap street,A,Cloudburst,3,1,14,lost,4,0,0,4,601,42
+16 · Tap street,A,Stovepipe,3,2,14,won,30,13,2,9,3424,98
+16 · Tap street,B,Ratchet,3,2,4,lost,30,0,0,10,3347,102
+16 · Tap street,B,Pitch pot,3,2,4,won,30,1,1,10,3372,32
+16 · Tap street,B,Cloudburst,3,1,4,lost,5,0,0,4,690,54
+16 · Tap street,B,Stovepipe,3,2,4,won,30,1,1,9,3313,160
